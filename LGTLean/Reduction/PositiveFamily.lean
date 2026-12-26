@@ -12,8 +12,9 @@ import LGTLean.Reduction.PositiveGroundState
 Let `φ_i` be finitely many orthogonal vectors, not normalized, whose span is invariant under a
 self-adjoint operator `H`. If the elements `⟨φ_i, H φ_j⟩` for `i ≠ j` are nonpositive after
 multiplication of the vectors by phases and connect all vectors, then the lowest eigenvalue of `H`
-in the span is simple, is separated from the others by a gap, and its eigenvector has a nonzero
-overlap with every `φ_i` (`LGT.exists_unique_groundState_of_family`).
+in the span is simple, is separated from the others by a gap, and its eigenvector can
+be chosen with positive overlaps, up to the phases, with all `φ_i`
+(`LGT.exists_unique_groundState_of_family`).
 
 The signs are a hypothesis on the family. For the states of an interacting system the family
 consists of common eigenvectors of the diagonal terms, for instance of the numbers and of the
@@ -50,7 +51,7 @@ private theorem exists_unique_groundState_of_orthonormal [Nonempty ι] [Decidabl
     (hconn : ∀ Z : Set ι, Z.Nonempty →
       (∀ i ∈ Z, ∀ j, basisInner b (φ i) (H (φ j)) ≠ 0 → j ∈ Z) → Z = Set.univ) :
     ∃ (E Δ : ℝ) (Φ : M), 0 < Δ ∧ Φ ∈ Submodule.span ℂ (Set.range φ) ∧ Φ ≠ 0 ∧
-      H Φ = (E : ℂ) • Φ ∧ (∀ i, basisInner b (φ i) Φ ≠ 0) ∧
+      H Φ = (E : ℂ) • Φ ∧ (∀ i, 0 < z i * basisInner b (φ i) Φ) ∧
       ∀ Ψ ∈ Submodule.span ℂ (Set.range φ), ∀ μ : ℂ, Ψ ≠ 0 → H Ψ = μ • Ψ →
         (μ = E ∧ Ψ ∈ Submodule.span ℂ {Φ}) ∨ ((E + Δ : ℝ) : ℂ) ≤ μ := by
   have := Fintype.ofFinite ι
@@ -121,7 +122,7 @@ theorem exists_unique_groundState_of_family [Nonempty ι] (h0 : ∀ i, φ i ≠ 
     (hconn : ∀ Z : Set ι, Z.Nonempty →
       (∀ i ∈ Z, ∀ j, basisInner b (φ i) (H (φ j)) ≠ 0 → j ∈ Z) → Z = Set.univ) :
     ∃ (E Δ : ℝ) (Φ : M), 0 < Δ ∧ Φ ∈ Submodule.span ℂ (Set.range φ) ∧ Φ ≠ 0 ∧
-      H Φ = (E : ℂ) • Φ ∧ (∀ i, basisInner b (φ i) Φ ≠ 0) ∧
+      H Φ = (E : ℂ) • Φ ∧ (∀ i, 0 < z i * basisInner b (φ i) Φ) ∧
       ∀ Ψ ∈ Submodule.span ℂ (Set.range φ), ∀ μ : ℂ, Ψ ≠ 0 → H Ψ = μ • Ψ →
         (μ = E ∧ Ψ ∈ Submodule.span ℂ {Φ}) ∨ ((E + Δ : ℝ) : ℂ) ≤ μ := by
   classical
@@ -176,7 +177,10 @@ theorem exists_unique_groundState_of_family [Nonempty ι] (h0 : ∀ i, φ i ≠ 
     hconn Z hZ fun i hi j hj ↦ hZ' i hi j (by
       rw [hel]
       exact mul_ne_zero (hm i j) hj)
-  exact ⟨E, Δ, Φ, h1, h2, h3, h4, fun i h ↦ h5 i (by rw [hin, h, mul_zero]), h6⟩
+  refine ⟨E, Δ, Φ, h1, h2, h3, h4, fun i ↦ ?_, h6⟩
+  have h7 := h5 i
+  rw [hin, mul_left_comm] at h7
+  exact (mul_pos_iff_of_pos_left (Complex.zero_lt_real.2 (hc0 i))).1 h7
 
 end LGT
 

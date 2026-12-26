@@ -44,8 +44,9 @@ toric code the stability of the four levels and of the gap is a theorem of arXiv
 searches found no theorem up to the critical point, which is no evidence that there is none. See
 `docs/conjectures/toric_code_critical_point.md`.
 
-**Scope.** Two space dimensions and the group `ℤ₂`. It is not claimed that the four levels split for
-`a > l |β|`, and nothing is said about `g` near the critical point.
+**Scope.** Two space dimensions and the group `ℤ₂`. That the four levels split for `a > l |β|`
+is `LGT.Z2.exists_sharp_phases` (`LGTLean/Examples/Z2Square/PhaseDiagram.lean`), for even `L`.
+Nothing is said about `g` near the critical point.
 -/
 
 open Finset Filter LGT.Ising

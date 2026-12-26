@@ -159,7 +159,8 @@ The steps of the proof of the densities:
 
 ## 6. The crystal for `d = 1`, `k = 1`: a proof on paper
 
-**Not in Lean.** This is a proof on paper; the constants were not worked out. An earlier version of step 3 averaged the terms over the translation once, which is not enough; the present one (2026-12-26) replaces it.
+**The claim is not in Lean.** This is a proof on paper; the constants were not worked out. In Lean are step 1, and step 3 as a general theorem (`LGT.PatternGap.exists_isGappedGroundSpaceOn_of_balancedPair`), whose hypotheses are not yet verified for the model.
+An earlier version of step 3 averaged the terms over the translation once, which is not enough; the present one (2026-12-26) replaces it.
 
 *Setting.* The ring `ℤ/L`, `4 | L`, no plaquettes, `N ≥ 3`, hopping amplitudes invariant under the translation `S` by two sites (equal absolute values are not enough: the phase around the ring cannot be removed by phases at the vertices). The
 vertices of `A` are `i ∈ ℤ/ℓ`, `ℓ = L/2` even, and `z ∈ B` lies between `i` and `i + 1`. Let `h = N(μ - μ_c)`, `0 < h < 2W`: the interior of the plateau `k = 1`.
@@ -177,11 +178,12 @@ change the terms between the states without energy by the square of the creators
 function `Φ₀ + κ₁ Σ_i ν_i + W Σ_z ν_i ν_{i+1}` for every filling, and the coefficients of the `ν_S` are unique, so `Σ_X c_X(S)` is `κ₁` for one vertex, `W` for a pair of neighbours, and `0` for every other `S ≠ ∅`. So as functions on all configurations, with
 `ν_i` = "the vertex `i` is full", the terms add up to the sum of the wall energies exactly. A term `P_X g_X P_X` differs from `g_X` only where there is an energy of at least `J` inside `X`; this is a small perturbation relative to that energy.
 
-*Step 3: the remainder, where the two patterns are different locally.* What is left between the states without energy are local terms `V_X` of the size `O(a⁵J)`, small compared with `W`. In the two patterns `p₀, p₁` a term on a small set has two values `c_X(p₀)`, `c_X(p₁)`. The
+*Step 3: the remainder, where the two patterns are different locally* (in Lean for two patterns in general, see below). What is left between the states without energy are local terms `V_X` of the size `O(a⁵J)`, small compared with `W`. In the two patterns `p₀, p₁` a term on a small set has two values `c_X(p₀)`, `c_X(p₁)`. The
 stability theorem in Lean (`LGT.PatternGap.exists_isGappedGroundSpaceOn`) needs them to be equal, for every operator of the local spaces (`LGT.PatternGap.IsPatternSpace.scalar`), since it is an iteration and the commutators of one step are the terms of the next. Averaging the
 terms over the translation at the start is therefore not enough, and averaging in every step replaces `X` by `X ∪ SX`, which for general sets halves the rate of the exponential weight. Neither is needed; it is enough to move numbers:
 
-- *The sets.* The supports are connected, in the sense that two neighbouring vertices `i, i + 1 ∈ X` of `A` come with the star `{i, z, i + 1}`. Then a configuration without energy inside `X`, `X` smaller than the ring, is `p₀` or `p₁` on `X`.
+- *The sets.* The supports are intervals of the ring, that is sets of consecutive vertices of `A` and `B` with the links between them; the union of two intervals that meet is one. They are chosen once, before the first splitting: every support is replaced by the smallest interval that
+  contains it and the stars next to it, since a term that moves a baryon from `i` to `i + 1` changes the energies of the stars on both sides. In particular two neighbouring vertices `i, i + 1 ∈ X` of `A` come with the star `{i, z, i + 1}`. Then a configuration without energy inside `X`, `X` smaller than the ring, is `p₀` or `p₁` on `X`.
 - *No element between the patterns.* An operator on `X` must not change an energy whose star is not inside `X`. To go from `p₀` to `p₁` on `X` one has to change the last vertex of `A` in `X`, whose second star is not inside `X`, and with it the energy of that star. So
   `P_X V_X P_X` is diagonal, with the values `c_X(p₀)`, `c_X(p₁)`.
 - *The splitting.* Let `ε_i = ± 1` with `p₀ = {i : ε_i = 1}`, `d_i = 2ν_i - 1`, so that `ε_i d_i` is `1` in `p₀` and `-1` in `p₁`. With `α_X = (c_X(p₀) + c_X(p₁))/2`, `δ_X = (c_X(p₀) - c_X(p₁))/2` and `D_X` the mean of `ε_i d_i` over the vertices `i` of `A` in `X`, the
@@ -193,9 +195,16 @@ terms over the translation at the start is therefore not enough, and averaging i
 The new family is equivariant again. In every step the size of the terms grows by a constant factor, from the fixed size of a star, and the supports do not grow. The creators are not changed by the splitting and go down quadratically (`LGT.PatternGap.IsStage.exists_next`: from `u` to
 `4800 u²/δ²`), so the iteration closes as before. Sets that are not small compared with the ring give the error `O(L e^{-cL}) W`.
 
+*In Lean.* `LGT.PatternGap.IsBalancedPair` collects the properties used: the functions `d_i` of the cells with their signs, a symmetry that permutes them transitively and changes the signs, and `Σ_i d_i = Σ_z g_z` with functions `g_z` on the stars that vanish without energy. From these the splitting
+follows with the constant `3 + m e^{κ₀ s₀}`, where a site is in at most `m` stars and a star has at most `s₀` sites (`LGT.PatternGap.IsBalancedPair.hasSplitting`). The recursion for invariant families is `LGT.PatternGap.HasSplitting.hasStepRule`, and the result, two eigenvectors in a window
+`2η`, `η = 3J|𝔼|e^{-κ₀n₀/2}`, and the gap `(1 - Ca)Δ₀` above it, is `LGT.PatternGap.exists_isGappedGroundSpaceOn_of_balancedPair`. That the hypotheses can be satisfied is shown by an example,
+the antiferromagnetic Ising ring with a small translation-invariant interaction (`LGT.AlternatingRing.exists_isGappedGroundSpaceOn`). For the crystal it remains to verify them: steps 2, 4 and 5 for the flux steps, and the supports. The translation of the fermions, with its signs, is a symmetry
+of the energies of the first scale (`LGT.YangMills.MatterSites.isEnergySymmetry_fockSymmetry`).
+
 *Step 4: equivariance.* Each step is the exponential of a sum of explicit local terms, functions of the terms before the step that commute with relabelling: the parts of `V_X` with respect to `P_X`, the division by the energy, commutators, and convergent series of them. So if the
-family before the step is equivariant, that after it is. For the effective terms this is in Lean (`LGT.PatternGap.IsEnergySymmetry.effectiveTerms_conjFamily`). The steps in Lean give the remainder by an existence statement; for the flux steps it comes with its series of commutators
-(`LGT.PatternGap.IsFluxStage.exists_next`), which determines it.
+family before the step is equivariant, that after it is. For the effective terms this is in Lean (`LGT.PatternGap.IsEnergySymmetry.effectiveTerms_conjFamily`). For the steps of the recursion it is in Lean too: the solution of the linear equation
+is a series of such functions (`LGT.PatternGap.IsEnergySymmetry.conj_solution`). For the flux steps the remainder comes with its series of commutators (`LGT.PatternGap.IsFluxStage.exists_next`), which determines it. There is a second way, which needs no property of the steps: if the sum of a family
+commutes with `T_S`, the mean of `T_S^{-k} V_{S^k X} T_S^k` over the cyclic group generated by the translation is an equivariant family with the same sum, supports and bounds.
 
 *Step 5: two technical points.* (a) The stability theorem asks that the patterns are the only configurations without energy, on all configurations. A partly filled vertex of `A` without flux on its links has none; it does not occur in gauge-invariant states, so one can
 give it an energy by hand. (b) The number of quarks is `N` times the number of full vertices up to a sum of local functions that vanish without energy (`LGT.YangMills.MatterSites.abs_sub_fullNumber_le`); with `μ - M = O(θ²/J)` this is a small perturbation.

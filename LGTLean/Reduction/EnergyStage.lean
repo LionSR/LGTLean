@@ -87,20 +87,82 @@ structure IsStage (h : B → (𝔼 → κ) → ℝ) (I : B → Finset 𝔼) (J :
   creator_column : ∀ X, HasColumn (energyLabel h I X) 1 (K X) fun _ ↦ k X * J
   creator_weight : HasWeight c k u
 
-/-- **One step.** -/
-theorem IsStage.exists_next (hs : IsStage h I J 𝒞 c A u V K v k) (h𝒞 : IsPatternSpace h I 𝒞 n₀)
-    (hJ : 0 < J) (hh : ∀ b x, h b x = 0 ∨ J ≤ h b x) (hI : ∀ b, (I b).Nonempty) (hn₀ : 0 < n₀)
+/-- The solution of the linear equation of a stage, with its series. -/
+theorem IsStage.exists_solution (hs : IsStage h I J 𝒞 c A u V K v k)
+    (h𝒞 : IsPatternSpace h I 𝒞 n₀) (hJ : 0 < J) (hh : ∀ b x, h b x = 0 ∨ J ≤ h b x)
+    (hI : ∀ b, (I b).Nonempty) (hc0 : 0 ≤ c) (hA0 : 0 ≤ A) (hA : A ≤ 1 / 4) (hu0 : 0 ≤ u) :
+    ∃ (O : Finset 𝔼 → ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ) (t : Finset 𝔼 → B → ℝ),
+      (∀ X, O X ∈ 𝒞 X) ∧ (∀ X, IsCreator h I X (O X) (t X)) ∧
+      (∀ X, patternCut h I X * O X = 0) ∧
+      (∀ e, ∑ X with e ∈ X, Real.exp (c * X.card) * ∑ b, t X b ≤ 2 * (J * u)) ∧
+      (∀ Z, O Z = invEnergy h I Z J hJ hh * (K Z - linearTerm h I V O Z)) ∧
+      (∀ Z, patternCut h I Z * (K Z - linearTerm h I V O Z) = 0) ∧
+      ∀ Z, HasSum (fun j ↦ solutionTerm (I := I) hJ hh V K j Z) (O Z) := by
+  have hVa : ∀ X, IsAdmissible h I X (V X) := fun X ↦ h𝒞.admissible X _ (hs.bounded.mem X)
+  have hPV : ∀ X, patternCut h I X * V X = 0 := fun X ↦ by
+    have h1 := congrArg star (hs.mul_pattern X)
+    rwa [star_mul, star_patternCut, (hs.isSelfAdjoint X).star_eq, star_zero] at h1
+  -- the weights of `v`
+  have hv0 := hs.bounded.nonneg
+  have hvw : HasWeight c v A := hs.weight.of_le fun X ↦ by
+    nlinarith [hv0 X, mul_nonneg (Nat.cast_nonneg X.card : (0 : ℝ) ≤ X.card) (hv0 X)]
+  have hvw' : HasWeight c (fun X ↦ X.card * v X) A := hs.weight.of_le fun X ↦ by
+    nlinarith [hv0 X]
+  have h𝒞V : ∀ X Y, (X ∩ Y).Nonempty → ∀ T ∈ 𝒞 X, V Y * T * patternCut h I (X ∪ Y) ∈ 𝒞 (X ∪ Y) :=
+    fun X Y hXY T hT ↦ by
+    refine h𝒞.mul_cut ?_
+    rw [Finset.union_comm]
+    exact h𝒞.mul_mem Y X (by rwa [Finset.inter_comm]) _ (hs.bounded.mem Y) _ hT
+  exact exists_linear_solution (V := V) (K := K) (v := v)
+    (k := fun X ↦ k X * J) (n := J * u) hc0 hJ hh hI hVa hs.bounded.column hv0 hs.mul_pattern hPV
+    hvw hvw' hA0 (by linarith) 𝒞 h𝒞.isClosed h𝒞.admissible
+    (fun Z T hT ↦ h𝒞.diagonal_mul Z T hT _ (fun l ↦ ((labelEnergy l)⁻¹ : ℝ))
+      fun ψ x ↦ invEnergy_apply hJ hh ψ x) h𝒞V hs.creator_mem hs.creator_mul hs.mul_creator
+    hs.creator_column (fun e ↦ by
+      have h1 := (hs.creator_weight.const_mul hJ.le) e
+      simpa only [mul_comm J] using h1) (by positivity)
+
+/-- The generator of a step from the solution of the linear equation. -/
+def stepGenerator (O : Finset 𝔼 → ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ) (X : Finset 𝔼) :
+    ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ :=
+  O X - star (O X)
+
+variable (h I) in
+/-- The terms of the first order of a step. -/
+def stepFirst (V O : Finset 𝔼 → ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ) (Z : Finset 𝔼) :
+    ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ :=
+  commFamily (stepGenerator O) V Z + (linearTerm h I V O Z + star (linearTerm h I V O Z))
+
+/-- **The conjugation of one step**, for a solution `O` of the linear equation: the new terms are
+`V_X`, those of the first order `Q_X`, which vanish on the patterns, and those of higher order
+`T₁ X + T₂ X`, which are given by series of commutators. -/
+theorem IsStage.exists_step (hs : IsStage h I J 𝒞 c A u V K v k) (h𝒞 : IsPatternSpace h I 𝒞 n₀)
+    (hJ : 0 < J) (hh : ∀ b x, h b x = 0 ∨ J ≤ h b x) (hI : ∀ b, (I b).Nonempty)
     {δ : ℝ} (hδ : 0 < δ) (hδ1 : δ ≤ 1) (hc : 3 * δ ≤ c) (hA0 : 0 ≤ A) (hA : A ≤ 1 / 4) (hu0 : 0 ≤ u)
-    (hu : u ≤ δ / 300) :
-    ∃ (U R : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ) (E : ℝ)
-      (V' K' : Finset 𝔼 → ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ) (v' k' : Finset 𝔼 → ℝ),
-      IsStage h I J 𝒞 (c - 3 * δ) (A + 100 * u / δ ^ 2) (4800 * u ^ 2 / δ ^ 2) V' K' v' k' ∧
-      ‖R‖ ≤ J * (Fintype.card 𝔼 * (Real.exp (-((c - 3 * δ) * n₀)) * (4800 * u ^ 2 / δ ^ 2))) ∧
-      IsEquivalent (fun x ↦ ∑ b, h b x) U (∑ X, V X + ∑ X, (K X + star (K X)))
-        ((E : ℂ) • 1 + R + (∑ X, V' X + ∑ X, (K' X + star (K' X)))) ∧
+    (hu : u ≤ δ / 300)
+    {O : Finset 𝔼 → ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ} {t : Finset 𝔼 → B → ℝ}
+    (hOm : ∀ X, O X ∈ 𝒞 X) (hOc : ∀ X, IsCreator h I X (O X) (t X))
+    (hPO : ∀ X, patternCut h I X * O X = 0)
+    (hOw : ∀ e, ∑ X with e ∈ X, Real.exp (c * X.card) * ∑ b, t X b ≤ 2 * (J * u))
+    (hOe : ∀ Z, O Z = invEnergy h I Z J hJ hh * (K Z - linearTerm h I V O Z))
+    (hOp : ∀ Z, patternCut h I Z * (K Z - linearTerm h I V O Z) = 0) :
+    ∃ (T₁ T₂ : Finset 𝔼 → ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ) (q τ : Finset 𝔼 → ℝ),
+      IsBoundedFamily h I J 𝒞 (stepFirst h I V O) q ∧ (∀ X, IsSelfAdjoint (stepFirst h I V O X)) ∧
+      (∀ X, stepFirst h I V O X * patternCut h I X = 0) ∧ HasWeight (c - δ) q (14 * u / δ) ∧
+      IsBoundedFamily h I J 𝒞 (fun X ↦ T₁ X + T₂ X) τ ∧ (∀ X, IsSelfAdjoint (T₁ X + T₂ X)) ∧
+      HasWeight (c - δ - δ) τ (4800 * u ^ 2 / δ ^ 2) ∧
+      (∀ X, HasSum (fun n : ℕ ↦ ((((n + 1 + 1).factorial : ℝ)⁻¹ : ℝ) : ℂ) •
+        (commFamily (stepGenerator O))^[n + 1]
+          (fun Z ↦ stepFirst h I V O Z - (K Z + star (K Z))) X) (T₁ X)) ∧
+      (∀ X, HasSum (fun n : ℕ ↦ ((((n + 1).factorial : ℝ)⁻¹ : ℝ) : ℂ) •
+        (commFamily (stepGenerator O))^[n + 1] (fun Z ↦ K Z + star (K Z)) X) (T₂ X)) ∧
+      IsEquivalent (fun x ↦ ∑ b, h b x) (exp (∑ X, stepGenerator O X))
+        (∑ X, V X + ∑ X, (K X + star (K X)))
+        (∑ X, V X + ∑ X, stepFirst h I V O X + ∑ X, (T₁ X + T₂ X)) ∧
       (∀ (F : Submodule ℂ (ConfigL2 𝔼 κ)), IsClosed (F : Set (ConfigL2 𝔼 κ)) →
-        (∀ X, ∀ T ∈ 𝒞 X, ∀ ψ ∈ F, T ψ ∈ F) → ∀ ψ ∈ F, U ψ ∈ F) ∧
-      IsQuasiLocal h I J 𝒞 c (c - 3 * δ) (262 * u / δ) U ∧ IsNearlyLocal 𝒞 (8 * u) U := by
+        (∀ X, ∀ T ∈ 𝒞 X, ∀ ψ ∈ F, T ψ ∈ F) → ∀ ψ ∈ F, exp (∑ X, stepGenerator O X) ψ ∈ F) ∧
+      IsQuasiLocal h I J 𝒞 c (c - 3 * δ) (262 * u / δ) (exp (∑ X, stepGenerator O X)) ∧
+      IsNearlyLocal 𝒞 (8 * u) (exp (∑ X, stepGenerator O X)) := by
   classical
   have hc0 : 0 ≤ c := by linarith
   have hpos : ∀ b x, 0 ≤ h b x := fun b x ↦ by
@@ -123,18 +185,9 @@ theorem IsStage.exists_next (hs : IsStage h I J 𝒞 c A u V K v k) (h𝒞 : IsP
     refine h𝒞.mul_cut ?_
     rw [Finset.union_comm]
     exact h𝒞.mul_mem Y X (by rwa [Finset.inter_comm]) _ (hs.bounded.mem Y) _ hT
-  -- the linear equation
-  obtain ⟨O, t, hOm, hOc, hPO, hOw, hOe, hOp⟩ := exists_linear_solution (V := V) (K := K) (v := v)
-    (k := fun X ↦ k X * J) (n := J * u) hc0 hJ hh hI hVa hs.bounded.column hv0 hs.mul_pattern hPV
-    hvw hvw' hA0 (by linarith) 𝒞 h𝒞.isClosed h𝒞.admissible
-    (fun Z T hT ↦ h𝒞.diagonal_mul Z T hT _ (fun l ↦ ((labelEnergy l)⁻¹ : ℝ))
-      fun ψ x ↦ invEnergy_apply hJ hh ψ x) h𝒞V hs.creator_mem hs.creator_mul hs.mul_creator
-    hs.creator_column (fun e ↦ by
-      have h1 := (hs.creator_weight.const_mul hJ.le) e
-      simpa only [mul_comm J] using h1) (by positivity)
   let L := linearTerm h I V O
   let M := fun X ↦ K X - L X
-  let S := fun X ↦ O X - star (O X)
+  let S := stepGenerator O
   let o : Finset 𝔼 → ℝ := fun X ↦ 2 * ((∑ b, t X b) / J)
   let l : Finset 𝔼 → ℝ := fun X ↦ linearSize I v t X / J
   have ht0 : ∀ X, 0 ≤ ∑ b, t X b := fun X ↦ Finset.sum_nonneg fun b _ ↦ (hOc X).nonneg b
@@ -164,7 +217,7 @@ theorem IsStage.exists_next (hs : IsStage h I J 𝒞 c A u V K v k) (h𝒞 : IsP
     · have h3 : J⁻¹ * ((A + A) * (2 * (J * u))) = 4 * A * u := by field_simp; ring
       rw [h3]; nlinarith
   -- the terms of first order
-  let Q := fun Z ↦ commFamily S V Z + (L Z + star (L Z))
+  let Q := stepFirst h I V O
   let q : Finset 𝔼 → ℝ := fun Z ↦ 6 * commSize o v Z + 2 * l Z
   -- a creator and its adjoint relative to the energy
   have hcreator : ∀ {X : Finset 𝔼} {T : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ} {r : ℝ}, 0 ≤ r →
@@ -312,86 +365,6 @@ theorem IsStage.exists_next (hs : IsStage h I J 𝒞 c A u V K v k) (h𝒞 : IsP
       _ = Real.exp 1 * (1728 * (u ^ 2 / δ ^ 2)) := by ring
       _ ≤ 2.72 * (1728 * (u ^ 2 / δ ^ 2)) := mul_le_mul_of_nonneg_right he (by positivity)
       _ ≤ _ := by nlinarith
-  -- the parts of the new terms
-  choose e R N hTe hR0 hRn hNm hNs hNP hNc using fun Z ↦
-    h𝒞.exists_parts hJ (hTm Z) ((hT₁a Z).add (hT₂a Z)) (hτ0 Z) (hTc Z)
-  let V' := fun Z ↦ V Z + Q Z + N Z
-  let v' : Finset 𝔼 → ℝ := fun Z ↦ v Z + (q Z + 2 * τ Z)
-  let K' := fun Z ↦ creatorPart h I Z (T Z)
-  have hstage : IsStage h I J 𝒞 (c - 3 * δ) (A + 100 * u / δ ^ 2) θ V' K' v' τ :=
-    { bounded :=
-        { mem := fun Z ↦ Submodule.add_mem _ (Submodule.add_mem _ (hs.bounded.mem Z) (hQb.mem Z))
-            (hNm Z)
-          nonneg := fun Z ↦ add_nonneg (hv0 Z)
-            (add_nonneg (hq0 Z) (mul_nonneg zero_le_two (hτ0 Z)))
-          column := fun Z ↦ (HasColumn.add (HasColumn.add (hs.bounded.column Z) (hQb.column Z)
-            fun _ ↦ zero_le_one) (hNc Z) fun _ ↦ zero_le_one).mono fun l ↦ le_of_eq (by ring) }
-      isSelfAdjoint := fun Z ↦ ((hs.isSelfAdjoint Z).add (hQs Z)).add (hNs Z)
-      mul_pattern := fun Z ↦ by
-        change (V Z + Q Z + N Z) * _ = 0
-        rw [add_mul, add_mul, hs.mul_pattern, hQP, hNP, add_zero, add_zero]
-      weight := by
-        have h1 := hs.weight.mono (c' := c - 3 * δ) (fun X ↦ mul_nonneg (by positivity) (hv0 X))
-          (by linarith) le_rfl
-        have h2 : HasWeight (c - δ - δ) (fun Z ↦ q Z + 2 * τ Z) (14 * u / δ + 2 * θ) :=
-          (hqw.mono hq0 (by linarith) le_rfl).add (hτw.const_mul (by norm_num))
-        have h3 := h2.one_add_card_mul (fun Z ↦ add_nonneg (hq0 Z)
-          (mul_nonneg zero_le_two (hτ0 Z))) hδ hδ1 (by positivity)
-        rw [show c - δ - δ - δ = c - 3 * δ by ring] at h3
-        refine fun e' ↦ le_trans (le_of_eq (Finset.sum_congr rfl fun Z _ ↦ ?_))
-          (((h1.add h3) e').trans (add_le_add le_rfl ?_))
-        · simp only [v']; ring
-        · have h4 : θ ≤ 16 * (u / δ) := by
-            have h5 : θ = 4800 * (u / δ) * (u / δ) := by rw [hθ]; ring
-            have h6 : u / δ ≤ 1 / 300 := by rw [div_le_iff₀ hδ]; linarith
-            rw [h5]
-            nlinarith [mul_le_mul_of_nonneg_left h6 (by positivity : (0 : ℝ) ≤ 4800 * (u / δ))]
-          have h7 : 100 * u / δ ^ 2 = 2 / δ * (50 * (u / δ)) := by ring
-          rw [h7]
-          refine mul_le_mul_of_nonneg_left ?_ (by positivity)
-          have h8 : 14 * u / δ = 14 * (u / δ) := by ring
-          have h9 : 0 ≤ u / δ := by positivity
-          rw [h8]; linarith
-      creator_mem := fun Z ↦ h𝒞.creatorPart_mem (hTm Z)
-      creator_mul := fun Z ↦ creatorPart_mul_patternCut
-      mul_creator := fun Z ↦ patternCut_mul_creatorPart
-      creator_nonneg := hτ0
-      creator_column := fun Z ↦ hasColumn_creatorPart hJ.le (hTc Z)
-      creator_weight := hτw.mono hτ0 (by linarith) le_rfl }
-  -- the remainder
-  have hRsum : ‖∑ Z, R Z‖ ≤
-      J * (Fintype.card 𝔼 * (Real.exp (-((c - 3 * δ) * n₀)) * θ)) := by
-    have h1 : ∀ Z, ‖R Z‖ ≤ ∑ e' ∈ Z, J * (Real.exp (-((c - 3 * δ) * n₀)) *
-        (Real.exp ((c - 3 * δ) * Z.card) * τ Z)) := fun Z ↦ by
-      have hterm0 : ∀ e' ∈ Z, 0 ≤ J * (Real.exp (-((c - 3 * δ) * n₀)) *
-          (Real.exp ((c - 3 * δ) * Z.card) * τ Z)) := fun _ _ ↦
-        mul_nonneg hJ.le (mul_nonneg (Real.exp_pos _).le
-          (mul_nonneg (Real.exp_pos _).le (hτ0 Z)))
-      by_cases hZ : Z.card < n₀
-      · rw [hR0 Z hZ, norm_zero]
-        exact Finset.sum_nonneg hterm0
-      · push Not at hZ
-        obtain ⟨e', he'⟩ := Finset.card_pos.1 (hn₀.trans_le hZ)
-        refine le_trans ?_ (Finset.single_le_sum hterm0 he')
-        refine (hRn Z).trans ?_
-        rw [mul_comm, ← mul_assoc (Real.exp _), ← Real.exp_add]
-        refine mul_le_mul_of_nonneg_left (le_mul_of_one_le_left (hτ0 Z) (Real.one_le_exp ?_)) hJ.le
-        have h2 : (n₀ : ℝ) ≤ Z.card := by exact_mod_cast hZ
-        nlinarith [mul_le_mul_of_nonneg_left h2 (by linarith : 0 ≤ c - 3 * δ)]
-    refine (norm_sum_le _ _).trans ((Finset.sum_le_sum fun Z _ ↦ h1 Z).trans ?_)
-    have h3 : ∑ Z, ∑ e' ∈ Z, J * (Real.exp (-((c - 3 * δ) * n₀)) *
-        (Real.exp ((c - 3 * δ) * Z.card) * τ Z)) = J * ∑ e', Real.exp (-((c - 3 * δ) * n₀)) *
-          ∑ Z with e' ∈ Z, Real.exp ((c - 3 * δ) * Z.card) * τ Z := by
-      rw [Finset.mul_sum]
-      simp only [Finset.mul_sum]
-      rw [Finset.sum_comm' (t' := Finset.univ) (s' := fun e' ↦ Finset.univ.filter fun Z ↦ e' ∈ Z)
-        fun Z e' ↦ by simp]
-    rw [h3]
-    refine mul_le_mul_of_nonneg_left ?_ hJ.le
-    refine (Finset.sum_le_card_nsmul _ _ (Real.exp (-((c - 3 * δ) * n₀)) * θ) fun e' _ ↦
-      mul_le_mul_of_nonneg_left (hτw.mono hτ0 (by linarith) le_rfl e')
-        (Real.exp_pos _).le).trans (le_of_eq ?_)
-    rw [Finset.card_univ, nsmul_eq_mul]
   -- the unitary operator
   let Stot := ∑ X, S X
   have hStot : star Stot = -Stot := by
@@ -477,13 +450,13 @@ theorem IsStage.exists_next (hs : IsStage h I J 𝒞 c A u V K v k) (h𝒞 : IsP
     have h2 : ∀ n : ℕ, (Stot ^ n) ψ ∈ F := fun n ↦ by
       induction n with
       | zero => exact hψ
-      | succ n ih => rw [pow_succ', ContinuousLinearMap.mul_apply]; exact h1 _ ih
+      | succ n ih => rw [pow_succ', mul_apply_eq_comp]; exact h1 _ ih
     have h3 := (exp_series_hasSum_exp' (𝕂 := ℂ) Stot).mapL
       (ContinuousLinearMap.apply ℂ (ConfigL2 𝔼 κ) ψ)
     exact hFc.mem_of_tendsto h3 (Eventually.of_forall fun s ↦
       Submodule.sum_mem _ fun n _ ↦ Submodule.smul_mem _ _ (h2 n))
-  refine ⟨exp Stot, ∑ Z, R Z, ∑ Z, e Z, V', K', v', τ, hstage, hRsum,
-    ⟨hU, fun ψ φ hφ x ↦ ?_, hback⟩, hinvar,
+  refine ⟨T₁, T₂, q, τ, hQb, hQs, hQP, hqw, ⟨hTm, hτ0, hTc⟩, fun Z ↦ (hT₁a Z).add (hT₂a Z), hτw,
+    hT₁s, hT₂s, ⟨hU, fun ψ φ hφ x ↦ ?_, hback⟩, hinvar,
     (isQuasiLocal_exp h𝒞.toIsLocalSpace hJ hSm hSs ho0 hSo (by linarith) hδ how (by positivity)
       hsmall).mono (by linarith) ?_,
     (isNearlyLocal_exp hSm hSs ho0 hSo hc0 how).mono (by linarith)⟩
@@ -493,17 +466,9 @@ theorem IsStage.exists_next (hs : IsStage h I J 𝒞 c A u V K v k) (h𝒞 : IsP
   have h1 := hG.exp_apply hF hφ x
   set F := ∑' n : ℕ, ((n + 1).factorial : ℂ)⁻¹ • ((adMap Stot) ^ n) (∑ X, G X) with hFdef
   set A₀ := ∑ X, V X + ∑ X, (K X + star (K X)) with hA₀
-  have h2 : ((∑ Z, e Z : ℝ) : ℂ) • (1 : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ) + ∑ Z, R Z +
-      (∑ X, V' X + ∑ X, (K' X + star (K' X))) = F + exp Stot * A₀ * exp (-Stot) := by
-    rw [hid, ← hQsum]
-    have h3 : ∑ Z, T Z = ∑ Z, (((e Z : ℂ) • (1 : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ)) + R Z +
-        (K' Z + star (K' Z)) + N Z) := Finset.sum_congr rfl fun Z _ ↦ hTe Z
-    have h4 : ∑ Z, T Z = ∑ Z, T₁ Z + ∑ Z, T₂ Z := Finset.sum_add_distrib
-    rw [add_assoc _ (∑ Z, T₁ Z), ← h4, h3]
-    simp only [V', Finset.sum_add_distrib]
-    push_cast
-    rw [Finset.sum_smul]
-    abel
+  have h2 : ∑ X, V X + ∑ X, stepFirst h I V O X + ∑ Z, (T₁ Z + T₂ Z) =
+      F + exp Stot * A₀ * exp (-Stot) := by
+    rw [hid, ← hQsum, Finset.sum_add_distrib, ← add_assoc]
   rw [h2]
   have h5 : (exp Stot * A₀ * exp (-Stot)) (exp Stot ψ) = exp Stot (A₀ ψ) := by
     have h6 : exp Stot * A₀ * exp (-Stot) * exp Stot = exp Stot * A₀ := by
@@ -513,6 +478,133 @@ theorem IsStage.exists_next (hs : IsStage h I J 𝒞 c A u V K v k) (h𝒞 : IsP
     (F (exp Stot ψ) x + (exp Stot * A₀ * exp (-Stot)) (exp Stot ψ) x)
   rw [h5, h1]
   ring
+
+omit [Fintype B] in
+/-- **The terms on large sets are exponentially small**: their sum is at most
+`J |𝔼| e^{-c n₀} θ`. -/
+theorem norm_sum_large_le {R : Finset 𝔼 → ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ} {τ : Finset 𝔼 → ℝ}
+    {θ : ℝ} (hc : 0 ≤ c) (hJ : 0 ≤ J) (hn₀ : 0 < n₀) (hτ0 : ∀ Z, 0 ≤ τ Z)
+    (hR0 : ∀ Z, Z.card < n₀ → R Z = 0) (hRn : ∀ Z, ‖R Z‖ ≤ τ Z * J) (hτw : HasWeight c τ θ) :
+    ‖∑ Z, R Z‖ ≤ J * (Fintype.card 𝔼 * (Real.exp (-(c * n₀)) * θ)) := by
+  have h1 : ∀ Z, ‖R Z‖ ≤ ∑ e' ∈ Z, J * (Real.exp (-(c * n₀)) *
+      (Real.exp (c * Z.card) * τ Z)) := fun Z ↦ by
+    have hterm0 : ∀ e' ∈ Z, 0 ≤ J * (Real.exp (-(c * n₀)) * (Real.exp (c * Z.card) * τ Z)) :=
+      fun _ _ ↦ mul_nonneg hJ (mul_nonneg (Real.exp_pos _).le
+        (mul_nonneg (Real.exp_pos _).le (hτ0 Z)))
+    by_cases hZ : Z.card < n₀
+    · rw [hR0 Z hZ, norm_zero]
+      exact Finset.sum_nonneg hterm0
+    · push Not at hZ
+      obtain ⟨e', he'⟩ := Finset.card_pos.1 (hn₀.trans_le hZ)
+      refine le_trans ?_ (Finset.single_le_sum hterm0 he')
+      refine (hRn Z).trans ?_
+      rw [mul_comm, ← mul_assoc (Real.exp _), ← Real.exp_add]
+      refine mul_le_mul_of_nonneg_left (le_mul_of_one_le_left (hτ0 Z) (Real.one_le_exp ?_)) hJ
+      have h2 : (n₀ : ℝ) ≤ Z.card := by exact_mod_cast hZ
+      nlinarith [mul_le_mul_of_nonneg_left h2 hc]
+  refine (norm_sum_le _ _).trans ((Finset.sum_le_sum fun Z _ ↦ h1 Z).trans ?_)
+  have h3 : ∑ Z, ∑ e' ∈ Z, J * (Real.exp (-(c * n₀)) * (Real.exp (c * Z.card) * τ Z)) =
+      J * ∑ e', Real.exp (-(c * n₀)) * ∑ Z with e' ∈ Z, Real.exp (c * Z.card) * τ Z := by
+    rw [Finset.mul_sum]
+    simp only [Finset.mul_sum]
+    rw [Finset.sum_comm' (t' := Finset.univ) (s' := fun e' ↦ Finset.univ.filter fun Z ↦ e' ∈ Z)
+      fun Z e' ↦ by simp]
+  rw [h3]
+  refine mul_le_mul_of_nonneg_left ?_ hJ
+  refine (Finset.sum_le_card_nsmul _ _ (Real.exp (-(c * n₀)) * θ) fun e' _ ↦
+    mul_le_mul_of_nonneg_left (hτw e') (Real.exp_pos _).le).trans (le_of_eq ?_)
+  rw [Finset.card_univ, nsmul_eq_mul]
+
+/-- **One step.** -/
+theorem IsStage.exists_next (hs : IsStage h I J 𝒞 c A u V K v k) (h𝒞 : IsPatternSpace h I 𝒞 n₀)
+    (hJ : 0 < J) (hh : ∀ b x, h b x = 0 ∨ J ≤ h b x) (hI : ∀ b, (I b).Nonempty) (hn₀ : 0 < n₀)
+    {δ : ℝ} (hδ : 0 < δ) (hδ1 : δ ≤ 1) (hc : 3 * δ ≤ c) (hA0 : 0 ≤ A) (hA : A ≤ 1 / 4) (hu0 : 0 ≤ u)
+    (hu : u ≤ δ / 300) :
+    ∃ (U R : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ) (E : ℝ)
+      (V' K' : Finset 𝔼 → ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ) (v' k' : Finset 𝔼 → ℝ),
+      IsStage h I J 𝒞 (c - 3 * δ) (A + 100 * u / δ ^ 2) (4800 * u ^ 2 / δ ^ 2) V' K' v' k' ∧
+      ‖R‖ ≤ J * (Fintype.card 𝔼 * (Real.exp (-((c - 3 * δ) * n₀)) * (4800 * u ^ 2 / δ ^ 2))) ∧
+      IsEquivalent (fun x ↦ ∑ b, h b x) U (∑ X, V X + ∑ X, (K X + star (K X)))
+        ((E : ℂ) • 1 + R + (∑ X, V' X + ∑ X, (K' X + star (K' X)))) ∧
+      (∀ (F : Submodule ℂ (ConfigL2 𝔼 κ)), IsClosed (F : Set (ConfigL2 𝔼 κ)) →
+        (∀ X, ∀ T ∈ 𝒞 X, ∀ ψ ∈ F, T ψ ∈ F) → ∀ ψ ∈ F, U ψ ∈ F) ∧
+      IsQuasiLocal h I J 𝒞 c (c - 3 * δ) (262 * u / δ) U ∧ IsNearlyLocal 𝒞 (8 * u) U := by
+  classical
+  have hv0 := hs.bounded.nonneg
+  obtain ⟨O, t, hOm, hOc, hPO, hOw, hOe, hOp, -⟩ :=
+    hs.exists_solution h𝒞 hJ hh hI (by linarith) hA0 hA hu0
+  obtain ⟨T₁, T₂, q, τ, hQb, hQs, hQP, hqw, hTb, hTs, hτw, -, -, hequiv, hinvar, hquasi, hnear⟩ :=
+    hs.exists_step h𝒞 hJ hh hI hδ hδ1 hc hA0 hA hu0 hu hOm hOc hPO hOw hOe hOp
+  have hq0 := hQb.nonneg
+  have hτ0 := hTb.nonneg
+  have hTm := hTb.mem
+  have hTc := hTb.column
+  let Q := stepFirst h I V O
+  let T := fun Z ↦ T₁ Z + T₂ Z
+  set θ := 4800 * u ^ 2 / δ ^ 2 with hθ
+  have hθ0 : 0 ≤ θ := by positivity
+  -- the parts of the new terms
+  choose e R N hTe hR0 hRn hNm hNs hNP hNc using fun Z ↦
+    h𝒞.exists_parts hJ (hTb.mem Z) (hTs Z) (hτ0 Z) (hTb.column Z)
+  let V' := fun Z ↦ V Z + Q Z + N Z
+  let v' : Finset 𝔼 → ℝ := fun Z ↦ v Z + (q Z + 2 * τ Z)
+  let K' := fun Z ↦ creatorPart h I Z (T Z)
+  have hstage : IsStage h I J 𝒞 (c - 3 * δ) (A + 100 * u / δ ^ 2) θ V' K' v' τ :=
+    { bounded :=
+        { mem := fun Z ↦ Submodule.add_mem _ (Submodule.add_mem _ (hs.bounded.mem Z) (hQb.mem Z))
+            (hNm Z)
+          nonneg := fun Z ↦ add_nonneg (hv0 Z)
+            (add_nonneg (hq0 Z) (mul_nonneg zero_le_two (hτ0 Z)))
+          column := fun Z ↦ (HasColumn.add (HasColumn.add (hs.bounded.column Z) (hQb.column Z)
+            fun _ ↦ zero_le_one) (hNc Z) fun _ ↦ zero_le_one).mono fun l ↦ le_of_eq (by ring) }
+      isSelfAdjoint := fun Z ↦ ((hs.isSelfAdjoint Z).add (hQs Z)).add (hNs Z)
+      mul_pattern := fun Z ↦ by
+        change (V Z + Q Z + N Z) * _ = 0
+        rw [add_mul, add_mul, hs.mul_pattern, hQP, hNP, add_zero, add_zero]
+      weight := by
+        have h1 := hs.weight.mono (c' := c - 3 * δ) (fun X ↦ mul_nonneg (by positivity) (hv0 X))
+          (by linarith) le_rfl
+        have h2 : HasWeight (c - δ - δ) (fun Z ↦ q Z + 2 * τ Z) (14 * u / δ + 2 * θ) :=
+          (hqw.mono hq0 (by linarith) le_rfl).add (hτw.const_mul (by norm_num))
+        have h3 := h2.one_add_card_mul (fun Z ↦ add_nonneg (hq0 Z)
+          (mul_nonneg zero_le_two (hτ0 Z))) hδ hδ1 (by positivity)
+        rw [show c - δ - δ - δ = c - 3 * δ by ring] at h3
+        refine fun e' ↦ le_trans (le_of_eq (Finset.sum_congr rfl fun Z _ ↦ ?_))
+          (((h1.add h3) e').trans (add_le_add le_rfl ?_))
+        · simp only [v']; ring
+        · have h4 : θ ≤ 16 * (u / δ) := by
+            have h5 : θ = 4800 * (u / δ) * (u / δ) := by rw [hθ]; ring
+            have h6 : u / δ ≤ 1 / 300 := by rw [div_le_iff₀ hδ]; linarith
+            rw [h5]
+            nlinarith [mul_le_mul_of_nonneg_left h6 (by positivity : (0 : ℝ) ≤ 4800 * (u / δ))]
+          have h7 : 100 * u / δ ^ 2 = 2 / δ * (50 * (u / δ)) := by ring
+          rw [h7]
+          refine mul_le_mul_of_nonneg_left ?_ (by positivity)
+          have h8 : 14 * u / δ = 14 * (u / δ) := by ring
+          have h9 : 0 ≤ u / δ := by positivity
+          rw [h8]; linarith
+      creator_mem := fun Z ↦ h𝒞.creatorPart_mem (hTm Z)
+      creator_mul := fun Z ↦ creatorPart_mul_patternCut
+      mul_creator := fun Z ↦ patternCut_mul_creatorPart
+      creator_nonneg := hτ0
+      creator_column := fun Z ↦ hasColumn_creatorPart hJ.le (hTc Z)
+      creator_weight := hτw.mono hτ0 (by linarith) le_rfl }
+  -- the remainder
+  have hRsum := norm_sum_large_le (c := c - 3 * δ) (θ := θ) (by linarith) hJ.le hn₀ hτ0 hR0 hRn
+    (hτw.mono hτ0 (by linarith) le_rfl)
+  have h2 : ((∑ Z, e Z : ℝ) : ℂ) • (1 : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ) + ∑ Z, R Z +
+      (∑ X, V' X + ∑ X, (K' X + star (K' X))) =
+        ∑ X, V X + ∑ X, stepFirst h I V O X + ∑ X, (T₁ X + T₂ X) := by
+    have h3 : ∑ Z, (T₁ Z + T₂ Z) = ∑ Z, (((e Z : ℂ) • (1 : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ)) +
+        R Z + (K' Z + star (K' Z)) + N Z) := Finset.sum_congr rfl fun Z _ ↦ hTe Z
+    rw [h3]
+    simp only [V', Finset.sum_add_distrib]
+    push_cast
+    rw [Finset.sum_smul]
+    abel
+  refine ⟨_, ∑ Z, R Z, ∑ Z, e Z, V', K', v', τ, hstage, hRsum, ?_, hinvar, hquasi, hnear⟩
+  rw [h2]
+  exact hequiv
 
 end PatternGap
 
