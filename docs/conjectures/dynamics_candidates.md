@@ -328,3 +328,71 @@ model "is scarred in dimensions larger than one" and cites arXiv:2108.10324.
   scales as `L^{-1/4}` if the eigenstates are replaced by equal superpositions, "as obtained from Monte
   Carlo simulation". This should follow from the estimates in `Models/TJz/Binomial.lean`, but it is a
   statement on an approximation.
+
+## arXiv:2307.01993 (version 1): the freezing transition of the particle-conserving East model
+
+Line numbers refer to `main.tex`. Particles hop between neighbouring sites `l` and `l + 1` of an open chain
+if there is a particle within the distance `r` to the left of `l`. A site is frozen if its occupation is
+the same in all configurations of a Krylov sector, and `⟨n_F⟩` is the fraction of frozen sites,
+averaged over all configurations with the density `n` (line 121).
+
+**The claims from numerics:**
+
+- line 121, from `10³` samples with `L = 10³`: "`⟨n_F⟩` is zero for `n > 0.5` (thermal phase) and becomes
+  nonzero for `n < 0.5` (frozen phase). Furthermore, we find that near the transition,
+  `⟨n_F⟩ ∼ (n_c - n)^β` with `β = 1`";
+- line 145: the sizes of the thermal regions have a distribution `P(l) ∼ l^{-3/2}` near the critical
+  point, and `ξ = ⟨l²⟩ / ⟨l⟩ ∼ (n_c - n)^{-ν}` "with `ν ≈ 2`"; the same is reported for `r = 2`.
+
+The source derives `n_c = 1 / (1 + r)` from the largest sector (line 126 and before).
+
+### Proposal: the exact order parameter
+
+For every range `r ≥ 1`, with `n_c = 1 / (r + 1)`, in the limit `L → ∞` at the density `n`:
+
+`⟨n_F⟩ = 1 - (n / n_c)²` for `n ≤ n_c`, and `⟨n_F⟩ = 0` for `n_c ≤ n < 1`.
+
+So `β = 1`, with the amplitude `2 / n_c`.
+
+Status: a proof on paper and numerics, nothing in Lean.
+
+- Let a walk go up by `r` at a particle and down by `1` at a hole. An allowed hop from or to the site
+  `l` does not change the set of records, the sites where the walk is lower than ever before: the
+  particle within the distance `r` to the left keeps the walk above its former minimum at `l`.
+- Every record and the `r` sites before it are holes in the whole sector, and a site after a record
+  that is not a record is a particle in the whole sector. So these sites are frozen.
+- All other sites change, except in the last `r` sites and in a run of particles at the right end of
+  the chain. This follows by moving all particles to the left of the site as far to the right as
+  possible.
+- The number of records is minus the minimum of the walk, `L (1 - n / n_c)` to leading order. After a
+  record there is a particle with the probability `n`, and this is the start of a thermal region, which
+  has `r + 1` further frozen sites. Hence `⟨n_F⟩ = (1 - n / n_c) (1 + (r + 1) n)`.
+- With independent sites, the length of a thermal region and the frozen sites behind it is the time
+  at which the walk first reaches `-1`. This gives `P(l) ∼ l^{-3/2}` at `n_c`, and with the variance
+  `(r+1)² n (1-n) / (1 - n/n_c)³` of this time also `ν = 2`.
+
+Numerics (`scripts/east_freezing.py`): the three statements on the frozen sites hold for all
+configurations with `L ≤ 11`, `r = 1, 2, 3`. Samples with `L = 4 · 10⁵` give `0.8387`, `0.3608` for `r = 1`,
+`n = 0.2, 0.4` (formula `0.84`, `0.36`) and `0.9112`, `0.1906` for `r = 2`, `n = 0.1, 0.3` (formula `0.91`,
+`0.19`).
+
+What is known:
+
+- The abstract of the source (line 44) says that "analytic solutions of various diagnostics" and
+  simulations give "a set of exact critical exponents". The only analytic results in it are the size of
+  the largest sector and `n_c`; `β`, `ν` and the distribution are read from simulations (lines 121, 145).
+- arXiv:2004.00096 argues for the exponents `3/2` and `ν = 2` in an approximate model of a chain with
+  conserved dipole moment, by a random walk. So the values of the exponents are not new. The new
+  part would be the exact function `1 - (n / n_c)²` and a proof for this model.
+- arXiv:2503.09452 has the size of the largest sector for general range, and arXiv:2210.02469 an exact
+  solution for a model with conserved dipole moment. A keyword search of these papers and of
+  arXiv:2210.15607, 2409.15943 and 2501.13930, and two web searches, found no formula for `⟨n_F⟩` in the
+  East model.
+
+### Looked at and not pursued
+
+- arXiv:2108.10324, line 1137: the authors expect that the operators for the colours of the unpaired
+  sites generate the commutant of the pair-flip model in one dimension. This follows at once, since
+  their joint eigenvalues distinguish all patterns.
+- arXiv:2604.15820, line 176: all fragments of the spin-1 dipole-conserving chain are not yet
+  characterized. This is a question and not a claim.
