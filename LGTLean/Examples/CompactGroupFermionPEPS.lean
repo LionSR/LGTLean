@@ -179,8 +179,8 @@ entangled pair state, within the same distance, with bond spaces of at most four
 dimension. The states of a vertex are labelled by the occupied modes `x_v(S)` of the network in such
 a way that `z` acts on them as `(-1)^{|x_v(S)|}`. -/
 theorem HasGaussPEPS.labelledFermionic {n₁ : Type*} [Fintype n₁] [LinearOrder n₁]
- 
-        {x : Vertex L → Finset n → Finset n₁} (hx : ∀ v, Function.Injective (x v)) {st : Finset (κ × Finset n)} {A w ε : ℝ}
+    {x : Vertex L → Finset n → Finset n₁} (hx : ∀ v, Function.Injective (x v))
+    {st : Finset (κ × Finset n)} {A w ε : ℝ}
     {Ω : ConfigL2 (Link L ⊕ Vertex L) (κ × Finset n)} (hL : 1 ≤ L)
     (H : ∀ j : ∀ v, ({e : Link L ⊕ Vertex L // siteVertex e = v} → ↥st) ↪
       Fin (Fintype.card ↥st ^ 3), HasGaussPEPS b bm matter o μ₀ j A w ε Ω)
