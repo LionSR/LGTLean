@@ -39,9 +39,9 @@ flip of all spins. There is one eigenvalue near the bottom for each `s`
 of Perron and Frobenius (`Matrix.IsHermitian.top_comp_eq`).
 
 **What is known.** For weak coupling and every `ℤ_N` the library has the degeneracy with explicit
-constants in `LGTLean/Examples/TorusTopologicalDegeneracy.lean`. For weak local perturbations of the toric code the stability of the four levels
-and of the gap is a theorem of arXiv:1001.0344. Three searches found no theorem up to the critical
-point, which is no evidence that there is none. See
+constants in `LGTLean/Examples/TorusTopologicalDegeneracy.lean`. For weak local perturbations of the
+toric code the stability of the four levels and of the gap is a theorem of arXiv:1001.0344. Three
+searches found no theorem up to the critical point, which is no evidence that there is none. See
 `docs/conjectures/toric_code_critical_point.md`.
 
 **Scope.** Two space dimensions and the group `ℤ₂`. It is not claimed that the four levels split for
