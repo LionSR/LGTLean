@@ -558,13 +558,13 @@ private theorem transform_size {m δ a : ℝ} (hm0 : 0 < m) (hm1 : m ≤ 1) (ha0
   · linarith [mul_nonneg h2 h1]
   · linarith [mul_nonneg (by linarith : 0 ≤ 16 * a) h1]
 
-/-- **The transformation.** The setting is that of `LGT.PatternGap.exists_gap`. There are a unitary
+/-- **The transformation, with bounds from both sides.** The setting is that of `LGT.PatternGap.exists_gap`. There are a unitary
 operator `U` and a number `E` such that `U` preserves the closed spaces that all `𝒞_X` preserve, `H`
 is `E` up to `η` on the functions that `U` maps to the functions on the patterns, `U` is
 quasi-local and nearly local, and
 `(1 - C a) ⟨U ψ, H₀ U ψ⟩ - η ‖ψ‖² ≤ ⟨ψ, H ψ⟩ - E ‖ψ‖² ≤ (1 + C a) ⟨U ψ, H₀ U ψ⟩ + η ‖ψ‖²` in the
 domain of `H`, which `U*` preserves. -/
-theorem exists_transform {κ₀ : ℝ} (hκ : 0 < κ₀) :
+theorem exists_transform_two_sided {κ₀ : ℝ} (hκ : 0 < κ₀) :
     ∃ a₀ C : ℝ, 0 < a₀ ∧ 0 ≤ C ∧ C * a₀ ≤ 1 / 4 ∧ ∀ {𝔼 κ B : Type*} [Fintype 𝔼] [DecidableEq 𝔼]
       [Fintype B] {h : B → (𝔼 → κ) → ℝ} {I : B → Finset 𝔼} {J : ℝ} {n₀ : ℕ}
       {𝒞 : Finset 𝔼 → Submodule ℂ (ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ)}
@@ -812,6 +812,38 @@ theorem exists_transform {κ₀ : ℝ} (hκ : 0 < κ₀) :
   · rw [hC]
     exact (transform_size hm0 hm1 ha0 (n := n)).2
 
+/-- **The transformation.** The setting is that of `LGT.PatternGap.exists_gap`. There are a unitary
+operator `U` and a number `E` such that `U` preserves the closed spaces that all `𝒞_X` preserve, `H`
+is `E` up to `η` on the functions that `U` maps to the functions on the patterns, `U` is
+quasi-local and nearly local, and
+`(1 - C a) ⟨U ψ, H₀ U ψ⟩ ≤ ⟨ψ, H ψ⟩ - E ‖ψ‖² + η ‖ψ‖²` in the domain of `H`. -/
+theorem exists_transform {κ₀ : ℝ} (hκ : 0 < κ₀) :
+    ∃ a₀ C : ℝ, 0 < a₀ ∧ 0 ≤ C ∧ C * a₀ ≤ 1 / 4 ∧ ∀ {𝔼 κ B : Type*} [Fintype 𝔼] [DecidableEq 𝔼]
+      [Fintype B] {h : B → (𝔼 → κ) → ℝ} {I : B → Finset 𝔼} {J : ℝ} {n₀ : ℕ}
+      {𝒞 : Finset 𝔼 → Submodule ℂ (ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ)}
+      {V : Finset 𝔼 → ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ} {v : Finset 𝔼 → ℝ} {a : ℝ},
+      0 < J → 0 < n₀ → (∀ b x, h b x = 0 ∨ J ≤ h b x) → (∀ b, (I b).Nonempty) →
+      IsPatternSpace h I 𝒞 n₀ → IsBoundedFamily h I J 𝒞 V v → (∀ X, IsSelfAdjoint (V X)) →
+      HasWeight κ₀ v a → 0 ≤ a → a ≤ a₀ →
+      ∃ (U : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ) (E : ℝ),
+        U ∈ unitary (ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ) ∧
+        (∀ (F : Submodule ℂ (ConfigL2 𝔼 κ)), IsClosed (F : Set (ConfigL2 𝔼 κ)) →
+          (∀ X, ∀ T ∈ 𝒞 X, ∀ ψ ∈ F, T ψ ∈ F) → ∀ ψ ∈ F, U ψ ∈ F) ∧
+        (∀ ψ, (∀ x, (∃ b, h b x ≠ 0) → U ψ x = 0) → ∃ φ : ConfigL2 𝔼 κ,
+          ‖φ‖ ≤ 3 * J * Fintype.card 𝔼 * Real.exp (-(κ₀ / 2 * n₀)) * ‖ψ‖ ∧
+          ∀ x, (∑ b, h b x : ℝ) * ψ x + (∑ X, V X) ψ x = E * ψ x + φ x) ∧
+        (∀ ψ φ : ConfigL2 𝔼 κ, (∀ x, φ x = (∑ b, h b x : ℝ) * ψ x) →
+          Summable (fun x ↦ (∑ b, h b x) * ‖U ψ x‖ ^ 2) ∧
+          (1 - C * a) * ∑' x, (∑ b, h b x) * ‖U ψ x‖ ^ 2 ≤
+            (⟪ψ, φ + (∑ X, V X) ψ⟫_ℂ).re - E * ‖ψ‖ ^ 2 +
+              3 * J * Fintype.card 𝔼 * Real.exp (-(κ₀ / 2 * n₀)) * ‖ψ‖ ^ 2) ∧
+        IsQuasiLocal h I J 𝒞 κ₀ (κ₀ / 2) (C * a) U ∧ IsNearlyLocal 𝒞 (C * a) U := by
+  obtain ⟨a₀, C, ha₀, hC, hCa, H⟩ := exists_transform_two_sided hκ
+  refine ⟨a₀, C, ha₀, hC, hCa, ?_⟩
+  intro 𝔼 κ B _ _ _ h I J n₀ 𝒞 V v a hJ hn₀ hh hI h𝒞 hV hVs hw ha0 ha
+  obtain ⟨U, E, hU, hF, hlow, hform, -, hQ, hN⟩ := H hJ hn₀ hh hI h𝒞 hV hVs hw ha0 ha
+  exact ⟨U, E, hU, hF, hlow, fun ψ φ hφ ↦ ⟨(hform ψ φ hφ).1, (hform ψ φ hφ).2.1⟩, hQ, hN⟩
+
 /-- **The ground states, the gap and the local observables.** For every `κ₀ > 0` there
 are `a₀ > 0` and `C ≥ 0` with `C a₀ ≤ 1` and the following property. Let `h_b ≥ 0` be finitely many
 energies of the configurations of finitely many sites, with values in `{0} ∪ [J, ∞)`, where `h_b`
@@ -871,7 +903,7 @@ theorem exists_gap_observable {κ₀ : ℝ} (hκ : 0 < κ₀) :
   obtain ⟨a₀, C, ha₀, hC, hCa, H⟩ := exists_transform hκ
   refine ⟨a₀, C, ha₀, hC, hCa.trans (by norm_num), ?_⟩
   intro 𝔼 κ B _ _ _ h I J n₀ 𝒞 V v a hJ hn₀ hh hI h𝒞 hV hVs hw ha0 ha
-  obtain ⟨U, E, hU, hF, hlow, hform, -, hQ, hN⟩ := H hJ hn₀ hh hI h𝒞 hV hVs hw ha0 ha
+  obtain ⟨U, E, hU, hF, hlow, hform, hQ, hN⟩ := H hJ hn₀ hh hI h𝒞 hV hVs hw ha0 ha
   have ha1 : C * a ≤ 1 / 4 := (mul_le_mul_of_nonneg_left ha hC).trans hCa
   have hCa0 : 0 ≤ C * a := mul_nonneg hC ha0
   have hpos : ∀ b x, 0 ≤ h b x := fun b x ↦ by
@@ -890,15 +922,15 @@ theorem exists_gap_observable {κ₀ : ℝ} (hκ : 0 < κ₀) :
     have h1 : 0 ≤ (1 - C * a) * ∑' x, (∑ b, h b x) * ‖U ψ x‖ ^ 2 :=
       mul_nonneg (by linarith) (tsum_nonneg fun x ↦
         mul_nonneg (Finset.sum_nonneg fun b _ ↦ hpos b x) (sq_nonneg _))
-    linarith [(hform ψ φ hφ).2.1]
+    linarith [(hform ψ φ hφ).2]
   · -- the gap
-    obtain ⟨h1, h2, -⟩ := hform ψ φ hφ
+    obtain ⟨h1, h2⟩ := hform ψ φ hφ
     have h3 := hgap (U ψ) (hF F hFc hF' ψ hψF) hψ h1
     rw [hUnorm] at h3
     have h4 := mul_le_mul_of_nonneg_left h3 (by linarith : 0 ≤ 1 - C * a)
     linarith
   · -- the local observables
-    obtain ⟨hD, hDle, -⟩ := hform ψ φ hφ
+    obtain ⟨hD, hDle⟩ := hform ψ φ hφ
     set χ := U ψ with hχ
     set D := ∑' x, (∑ b, h b x) * ‖χ x‖ ^ 2 with hDdef
     set Y := (⟪ψ, φ + (∑ X, V X) ψ⟫_ℂ).re - E * ‖ψ‖ ^ 2 + η * ‖ψ‖ ^ 2 with hY

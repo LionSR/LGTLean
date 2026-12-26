@@ -146,7 +146,7 @@ theorem exists_isGappedGroundStateOn_of_pattern {κ₀ : ℝ} (hκ : 0 < κ₀) 
           (∀ X, ∀ T ∈ 𝒞 X, ∀ ψ ∈ F₁, T ψ ∈ F₁) → ∀ x, ketL2 x ∈ F₁ →
           HasTrialState F₁ (fun x ↦ ∑ b, h b x) (∑ X, V X)
             (E + (1 + C * a) * ∑ b, h b x + 2 * η) := by
-  obtain ⟨a₀, C, ha₀, hC, hCa', H⟩ := exists_transform hκ
+  obtain ⟨a₀, C, ha₀, hC, hCa', H⟩ := exists_transform_two_sided hκ
   have hCa : C * a₀ ≤ 1 := hCa'.trans (by norm_num)
   refine ⟨a₀, C, ha₀, hC, hCa, ?_⟩
   intro 𝔼 κ B _ _ _ h I J n₀ 𝒞 V v a hJ hn₀ hh hI h𝒞 hV hVs hw ha0 ha p F F' d' S D Δ₀ η hpat
