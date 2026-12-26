@@ -970,12 +970,16 @@ import LGTLean.Models.TJz.TimeAverage
 import LGTLean.Models.TimeEvolutionFermion.Boost
 import LGTLean.Models.TimeEvolutionFermion.Determinant
 import LGTLean.Models.TimeEvolutionFermion.Positivity
+import LGTLean.Models.TransferMatrix.CenterElements
+import LGTLean.Models.TransferMatrix.CommutatorMeasure
 import LGTLean.Models.TransferMatrix.GroupGaussian
 import LGTLean.Models.TransferMatrix.GroupRoots
 import LGTLean.Models.TransferMatrix.HeatEstimates
 import LGTLean.Models.TransferMatrix.HeatFamily
 import LGTLean.Models.TransferMatrix.LinkWeights
 import LGTLean.Models.TransferMatrix.LocalEnergy
+import LGTLean.Models.TransferMatrix.LoopOrder
+import LGTLean.Models.TransferMatrix.PolyakovOrder
 import LGTLean.Models.TransferMatrix.SmoothExpansion
 import LGTLean.Models.TransferMatrix.Smoothing
 import LGTLean.Models.TransferMatrix.TemporalWeight
