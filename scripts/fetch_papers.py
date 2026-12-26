@@ -352,6 +352,7 @@ PAPERS: dict[str, int] = {
     "hep-lat/0001011": 5,
     "hep-lat/0003006": 3,
     "hep-lat/9710066": 1,
+    "cond-mat/9709068": 1,
 }
 
 USER_AGENT = "arxiv-source-fetch/1.0"
