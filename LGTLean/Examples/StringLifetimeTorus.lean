@@ -183,13 +183,13 @@ theorem isOnSite_quarkNet (hb : IsIrrepBasis R b) :
 include hU hl hr in
 /-- The gauge-invariant functions of the sites in `Y` are observables. -/
 theorem mulOp_mem_quarkNet (hb : IsIrrepBasis R b) {Y : Finset (E ⊕ V)}
-    {g : (E ⊕ V → (Σ J, d J × d J) × Finset n) → ℝ} (hg : ∀ z, |g z| ≤ 1)
+    {g : (E ⊕ V → (Σ J, d J × d J) × Finset n) → ℝ} {c : ℝ} (hg : ∀ z, |g z| ≤ c)
     (hgS : ∀ z w, SameSector (quarkCount f) z w → g z = g w)
     (hgY : ∀ z w : E ⊕ V → (Σ J, d J × d J) × Finset n, (∀ s ∈ Y, z s = w s) → g z = g w) :
-    mulOp g 1 hg ∈ (quarkNet b o Λ rk).region Y := by
+    mulOp g c hg ∈ (quarkNet b o Λ rk).region Y := by
   classical
   have hM := (MatterLattice.isFermionMatter_fock_lattice (V := V) hU).unitary
-  have h2 : ∀ w, mulOp g 1 hg (ketL2 w) = (g w : ℂ) • ketL2 w := fun w ↦
+  have h2 : ∀ w, mulOp g c hg (ketL2 w) = (g w : ℂ) • ketL2 w := fun w ↦
     lp.ext (funext fun z' ↦ by
       rw [mulOp_apply, lp.coeFn_smul, Pi.smul_apply, smul_eq_mul, ketL2_apply]
       by_cases h0 : z' = w
@@ -198,10 +198,10 @@ theorem mulOp_mem_quarkNet (hb : IsIrrepBasis R b) {Y : Finset (E ⊕ V)}
   refine mem_gaugeEvenNet.2 ⟨?_, fun k ↦ ext_ketL2_apply fun z w ↦ ?_, fun x y hxy u ↦ ?_⟩
   · let _ := rankOrder rk
     exact mulOp_mem_fermionRegion _ hgY
-  · change mulOp g 1 hg (MatterSites.gaugeL2 b (FermionFock.basis n) Λ
+  · change mulOp g c hg (MatterSites.gaugeL2 b (FermionFock.basis n) Λ
         (fun _ ↦ FermionFock.matter D) k (ketL2 w)) z =
       MatterSites.gaugeL2 b (FermionFock.basis n) Λ (fun _ ↦ FermionFock.matter D) k
-        (mulOp g 1 hg (ketL2 w)) z
+        (mulOp g c hg (ketL2 w)) z
     rw [h2, map_smul, mulOp_apply, lp.coeFn_smul, Pi.smul_apply, smul_eq_mul]
     by_cases h0 : MatterSites.gaugeL2 b (FermionFock.basis n) Λ (fun _ ↦ FermionFock.matter D) k
         (ketL2 w) z = 0
