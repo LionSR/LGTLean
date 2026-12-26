@@ -1,7 +1,8 @@
 # The lifetime of a string between two static charges
 
-Status: paper check before a formalization. Of this note only the general theorem on a reference state that need not have the least energy is in Lean
-(`LGT.PatternGap.exists_referenceState`, `LGTLean/Reduction/ReferenceRecursion.lean`), with the repair of section 2(a). Nothing on `SU(N)` is. The aim as first stated, a time `exp(c M/(a C_F))` for
+Status: paper check before a formalization. Of this note two things are in Lean: the general theorem on a reference state that need not have the least energy
+(`LGT.PatternGap.exists_referenceState`, `LGTLean/Reduction/ReferenceRecursion.lean`), with the repair of section 2(a), and item 3 of section 4 for a finite gauge group
+(`LGT.FiniteGroupFermion.exists_dressing_quarkNumber`). Nothing on `SU(N)` is. The aim as first stated, a time `exp(c M/(a C_F))` for
 every `D`, is supported in `D = 1` only. In `D ≥ 2` the condition on the energies fails, and the aim should be changed (section 4).
 
 ## 1. Setting
