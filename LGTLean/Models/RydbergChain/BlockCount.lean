@@ -12,18 +12,18 @@ import Mathlib.Tactic.LinearCombination
 # The number of words in blocks of length three and four
 
 `blockCount n` is the number of words of total length `n` in two letters of length `3` and `4`:
-`a₀ = 1`, `a₁ = a₂ = 0`, `a₃ = 1` and `a_{n+4} = a_{n+1} + a_n`. In the constrained `U(1)` lattice gauge
-theory of arXiv:2505.18143 the letters are the charged and the neutral clusters of charges, each
-with the least vacuum next to it.
+`a₀ = 1`, `a₁ = a₂ = 0`, `a₃ = 1` and `a_{n+4} = a_{n+1} + a_n`. In the constrained `U(1)` lattice
+gauge theory of arXiv:2505.18143 the letters are the charged and the neutral clusters of charges,
+each with the least vacuum next to it.
 
 Let `η = 1.2207…` be the positive root of `η⁴ = η + 1` (`growth`). Then `a_n / η^n` converges to a
 positive number (`exists_tendsto_blockCount_div`).
 
 The proof uses no other root of the polynomial. The numbers `b_n = a_n / η^n` satisfy
 `b_{n+4} = α b_{n+1} + β b_n` with `α = η⁻³`, `β = η⁻⁴` and `α + β = 1`. So
-`b_{n+3} + b_{n+2} + b_{n+1} + β b_n` is constant, while the same expression in the squares decreases by
-`α β (b_{n+1} - b_n)²`. Hence `b_{n+1} - b_n → 0`, and the constant sum gives the limit.
--/
+`b_{n+3} + b_{n+2} + b_{n+1} + β b_n` is constant, while the same expression in the squares
+decreases by `α β (b_{n+1} - b_n)²`. Hence `b_{n+1} - b_n → 0`, and the constant sum gives the
+limit. -/
 
 open Filter Topology
 
@@ -116,7 +116,8 @@ theorem tendsto_of_convex_recurrence {α β : ℝ} (hα : 0 < α) (hβ : 0 < β)
   have hbdd : BddBelow (Set.range S) := ⟨0, by rintro _ ⟨n, rfl⟩; positivity⟩
   have hlim := tendsto_atTop_ciInf hanti hbdd
   have h2 : Tendsto (fun n ↦ (1 - β) * β * (b (n + 1) - b n) ^ 2) atTop (𝓝 0) := by
-    simpa only [← hS, sub_self, Function.comp_def] using hlim.sub (hlim.comp (tendsto_add_atTop_nat 1))
+    simpa only [← hS, sub_self, Function.comp_def] using
+      hlim.sub (hlim.comp (tendsto_add_atTop_nat 1))
   have h3 : Tendsto (fun n ↦ b (n + 1) - b n) atTop (𝓝 0) := by
     have h4 := h2.const_mul ((1 - β) * β)⁻¹
     have hne : (1 - β) * β ≠ 0 := (mul_pos hα hβ).ne'

@@ -12,14 +12,13 @@ import Mathlib.Tactic.IntervalCases
 
 For the constrained `U(1)` lattice gauge theory of arXiv:2505.18143v1, `main.tex`, two
 configurations of the Rydberg chain lie in the same fragment if and only if the clusters of charges
-have the same net charges, read from left to right (`reachable_iff`). The source states this in words
-(line 89, and lines 702-704) and counts the fragments with it.
+have the same net charges, read from left to right (`reachable_iff`). The source states this in
+words (line 89, and lines 702-704) and counts the fragments with it.
 
 A configuration of `N` atoms, padded with two atoms in the ground state at each end and closed by an
-excited atom, is a word of length `N + 5` (`word`). It is given by the lengths of its runs of atoms in
-the ground state (`runs`), and all lists of runs with `IsRunList` and the total length `N + 5` occur
-(`exists_config`). A flip of an atom is a step `RunStep` or its inverse.
--/
+excited atom, is a word of length `N + 5` (`word`). It is given by the lengths of its runs of atoms
+in the ground state (`runs`), and all lists of runs with `IsRunList` and the total length `N + 5`
+occur (`exists_config`). A flip of an atom is a step `RunStep` or its inverse. -/
 
 namespace LGT.RydbergChain
 
@@ -89,7 +88,7 @@ theorem eq_append_of_getElem? {w : List Bool} {j : ℕ} {a b c d e : Bool} (ha :
 
 theorem wordStep_flip {s : Fin N → Bool} {j : Fin N} (hj : CanFlip s j) (h : s j = false) :
     WordStep (word s) (word (flip s j)) := by
-  have hN := j.2
+  have hN := j.isLt
   obtain ⟨h1, h3, h04⟩ := hj
   have hlen : (word s).length = N + 5 := length_word s
   have e := eq_append_of_getElem? (getElem?_word s (i := j) (by omega))
@@ -131,7 +130,8 @@ theorem exists_flip_of_wordStep {s s' : Fin N → Bool} (h : WordStep (word s) (
       rw [h1] at h0 h4
       simp only [List.getElem?_append_right le_rfl, Nat.sub_self, List.getElem?_cons_zero,
         Option.some_inj] at h0
-      simp at h4
+      simp only [List.getElem?_append_right (Nat.le_add_right _ _), Nat.add_sub_cancel_left,
+        List.getElem?_cons_succ, List.getElem?_cons_zero, Option.some_inj] at h4
       change padded s u.length ≠ padded s (u.length + 4)
       rwa [← h0, ← h4]
     · apply word_injective
@@ -148,12 +148,12 @@ theorem exists_flip_of_wordStep {s s' : Fin N → Bool} (h : WordStep (word s) (
   | right u v => exact key u v true false (by simp) hw hw'
 
 theorem adj_iff_wordStep (c c' : Config N) :
-    (fragmentGraph N).Adj c c' ↔ WordStep (word c.1) (word c'.1) ∨
-      WordStep (word c'.1) (word c.1) := by
+    (fragmentGraph N).Adj c c' ↔ WordStep (word c.val) (word c'.val) ∨
+      WordStep (word c'.val) (word c.val) := by
   constructor
   · rintro ⟨j, hj, h⟩
     rw [h]
-    cases hs : c.1 j with
+    cases hs : c.val j with
     | false => exact .inl (wordStep_flip hj hs)
     | true =>
       right
@@ -306,15 +306,15 @@ theorem isRunList_of_decode_eq_word {s : Fin N → Bool} (hs : IsBlockaded s) {l
         rcases this with rfl | rfl <;> simp at hr
 
 /-- Every configuration is given by a list of runs. -/
-theorem exists_runs (c : Config N) : ∃ l, decode l = word c.1 ∧ IsRunList l := by
-  obtain ⟨l, hl⟩ := exists_decode_eq (false :: false :: (List.ofFn c.1 ++ [false, false]))
-  have h : decode l = word c.1 := by rw [hl]; simp [word]
-  exact ⟨l, h, isRunList_of_decode_eq_word c.2 h⟩
+theorem exists_runs (c : Config N) : ∃ l, decode l = word c.val ∧ IsRunList l := by
+  obtain ⟨l, hl⟩ := exists_decode_eq (false :: false :: (List.ofFn c.val ++ [false, false]))
+  have h : decode l = word c.val := by rw [hl]; simp [word]
+  exact ⟨l, h, isRunList_of_decode_eq_word c.property h⟩
 
 /-- The lengths of the runs of atoms in the ground state, in the padded chain. -/
 noncomputable def runs (c : Config N) : List ℕ := (exists_runs c).choose
 
-theorem decode_runs (c : Config N) : decode (runs c) = word c.1 := (exists_runs c).choose_spec.1
+theorem decode_runs (c : Config N) : decode (runs c) = word c.val := (exists_runs c).choose_spec.1
 
 theorem isRunList_runs (c : Config N) : IsRunList (runs c) := (exists_runs c).choose_spec.2
 

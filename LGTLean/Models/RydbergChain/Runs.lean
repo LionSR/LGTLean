@@ -17,12 +17,11 @@ atoms is a cluster of charges, with a net charge if the run is even, and a run o
 to the vacuum between two clusters.
 
 A flip of the constrained Hamiltonian splits a run `m + 2` with `m ≥ 2` into `m, 1` or `1, m`, or it
-undoes such a splitting (`RunStep`). The splitting `m, 1` needs an excited atom to the right and `1, m`
-one to the left. So the parities of the runs of at least two atoms are conserved
+undoes such a splitting (`RunStep`). The splitting `m, 1` needs an excited atom to the right and
+`1, m` one to the left. So the parities of the runs of at least two atoms are conserved
 (`RunStep.pattern_eq`), and this is the only conserved quantity: every list of runs is connected to
 the one where all other runs are as short as possible and the first run takes the rest
-(`exists_eqvGen_runStep`).
--/
+(`exists_eqvGen_runStep`). -/
 
 namespace LGT.RydbergChain
 

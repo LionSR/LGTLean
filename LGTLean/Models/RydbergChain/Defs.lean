@@ -15,18 +15,19 @@ localization in a Rydberg simulator of `U(1)` lattice gauge theory*), line 629, 
 ```
 H = (Ω / 2) Σ_i (P_{i-1} X_i P_{i+1}) (P_{i-2} Q_{i+2} + Q_{i-2} P_{i+2}),
 ```
-where `P` and `Q` project onto the ground state and the excited state of an atom. The source calls it
-the "PPXPQ + QPXPP" model and identifies it (lines 651-669) with a constrained `U(1)` quantum link
-chain in which the clusters of charges grow and shrink.
+where `P` and `Q` project onto the ground state and the excited state of an atom. The source calls
+it the "PPXPQ + QPXPP" model and identifies it (lines 651-669) with a constrained `U(1)` quantum
+link chain in which the clusters of charges grow and shrink.
 
-**Boundary convention.** As in the source (line 78), the chain has `N` atoms and two fictitious atoms
-in the ground state are added at each end, so that there are `N + 4` atoms in total, and `N + 3` matter
-sites in the gauge theory. The Hilbert space is that of the configurations without neighbouring
-excited atoms (`Config`), which `H` leaves invariant (`isBlockaded_of_hamiltonian_ne_zero`).
+**Boundary convention.** As in the source (line 78), the chain has `N` atoms and two fictitious
+atoms in the ground state are added at each end, so that there are `N + 4` atoms in total, and
+`N + 3` matter sites in the gauge theory. The Hilbert space is that of the configurations without
+neighbouring excited atoms (`Config`), which `H` leaves invariant
+(`isBlockaded_of_hamiltonian_ne_zero`).
 
 A *fragment* is a connected component of the graph of configurations in which two of them are joined
-if `H` has a matrix element between them (`fragmentGraph`, `fragmentGraph_adj_iff`). It is the span of
-the configurations that the dynamics can reach from one of them, the set that the source counts.
+if `H` has a matrix element between them (`fragmentGraph`, `fragmentGraph_adj_iff`). It is the span
+of the configurations that the dynamics can reach from one of them, the set that the source counts.
 -/
 
 namespace LGT.RydbergChain
@@ -55,7 +56,8 @@ def excitedProj (N i : ℕ) : Matrix (Fin N → Bool) (Fin N → Bool) ℂ :=
 def pauliX (j : Fin N) : Matrix (Fin N → Bool) (Fin N → Bool) ℂ :=
   of fun s s' ↦ if s' = flip s j then 1 else 0
 
-/-- The constrained Hamiltonian `(Ω/2) Σ_i (P_{i-1} X_i P_{i+1}) (P_{i-2} Q_{i+2} + Q_{i-2} P_{i+2})`. -/
+/-- The constrained Hamiltonian
+`(Ω/2) Σ_i (P_{i-1} X_i P_{i+1}) (P_{i-2} Q_{i+2} + Q_{i-2} P_{i+2})`. -/
 noncomputable def hamiltonian (N : ℕ) (Ω : ℝ) : Matrix (Fin N → Bool) (Fin N → Bool) ℂ :=
   ((Ω : ℂ) / 2) • ∑ j : Fin N,
     groundProj N (j + 1) * pauliX j * groundProj N (j + 3) *
@@ -152,13 +154,13 @@ abbrev Config (N : ℕ) : Type := {s : Fin N → Bool // IsBlockaded s}
 
 /-- The graph of configurations, with an edge for each possible flip. -/
 def fragmentGraph (N : ℕ) : SimpleGraph (Config N) where
-  Adj c c' := ∃ j, CanFlip c.1 j ∧ c'.1 = flip c.1 j
+  Adj c c' := ∃ j, CanFlip c.val j ∧ c'.val = flip c.val j
   symm := ⟨fun _ _ ⟨j, hj, h⟩ ↦ ⟨j, by rw [h]; exact canFlip_flip.2 hj, by rw [h, flip_flip]⟩⟩
   loopless := ⟨fun c ⟨j, _, h⟩ ↦ by simpa [flip] using congrFun h j⟩
 
 /-- Two configurations are joined exactly if the Hamiltonian has a matrix element between them. -/
 theorem fragmentGraph_adj_iff {Ω : ℝ} (hΩ : Ω ≠ 0) (c c' : Config N) :
-    (fragmentGraph N).Adj c c' ↔ hamiltonian N Ω c.1 c'.1 ≠ 0 :=
+    (fragmentGraph N).Adj c c' ↔ hamiltonian N Ω c.val c'.val ≠ 0 :=
   (hamiltonian_apply_ne_zero_iff hΩ _ _).symm
 
 /-- The fragments of the space of configurations. -/
