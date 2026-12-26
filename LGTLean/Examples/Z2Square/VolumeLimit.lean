@@ -229,8 +229,8 @@ theorem exists_insertion_independence {M : Set ℕ} {κ b J h C₀ c₀ C θ : �
         exact mem_map.2 ⟨x, hx, h1 L n hn v⟩
       · obtain ⟨x, hx, h1⟩ := (exists_common_cell (m := m) hkR ha hb (if e.2 then 0 else 1)).1
         exact mem_map.2 ⟨x, hx, h1 L n hn v⟩
-  have h1 := H κ ⟨hκ.le, le_rfl⟩ M hbad hcell R hRR L m hm s hs n hn o φ
-    (3 ^ (2 * (2 * r ^ 2))) (fun O O' hO ↦ by
+  have h1 := H κ ⟨hκ.le, le_rfl⟩ M hbad hcell R hRR L m hm s hs n hn o φ (3 ^ (2 * (2 * r ^ 2)))
+    (fun O O' hO ↦ by
       rw [hφG]
       refine hG _ _ ?_
       rw [← innerPart_inter_map, ← innerPart_inter_map, hO])
@@ -421,8 +421,11 @@ theorem exists_limitExpectation : ∃ l : ℝ, 0 < l ∧ ∀ {a β : ℝ}, 0 < a
   have hcrit : HasFiniteCriterion a β :=
     hasFiniteCriterion_of_lt (fun ha hβ h2 ↦ ((H ha hβ).2.1 h2).2) ha hβ h1
   obtain ⟨h₁, hh₁, hcov⟩ := exists_hasCellCovariance ha.le hβ hJ hcrit
-  obtain ⟨h₂, hh₂, -, c, g, hc, hg, L₀, C₁, c₁, L₁, hC₁, hc₁, H₁⟩ :=
-    exists_lowStates_twoTimeMean ha hβ hJ hh₁ hcrit hcov
+  obtain ⟨h₄, hh₄, hbox⟩ := exists_hasBoxDecay_of_criterion ha.le hβ hJ hcrit
+  obtain ⟨c, g, hc, hg, L₀, C₁, c₁, L₁, hC₁, hc₁, H₁⟩ :=
+    exists_lowStates_twoTimeMean ha ⟨ha.le, le_rfl⟩ hβ hJ hh₁ hh₄ hcrit hbox hcov
+  set h₂ := min h₁ h₄ with hh₂'
+  have hh₂ : 0 < h₂ := lt_min hh₁ hh₄
   obtain ⟨h₃, hh₃, H₂⟩ := exists_abs_twoTimeMean_sub_limitMean_le ha hβ hJ hcrit
   choose C₂ c₂ hC₂ hc₂ L₂ H₂ using H₂
   rw [abs_of_neg hβ, mul_neg]

@@ -176,7 +176,8 @@ theorem exists_hasUniformLocalOrder {κ₀ β J : ℝ} (hκ₀ : 0 < κ₀) (hβ
   obtain ⟨h₂, hh₂, hbox⟩ := exists_hasBoxDecay_of_criterion_uniform hκ₀.le hβ hJ h
   refine ⟨min h₁ h₂, lt_min hh₁ hh₂, fun κ hκ ↦ ?_⟩
   obtain ⟨C, c, g, hc, hg, L₀, C', c', L', hc', H⟩ :=
-    exists_lowStates_local_of_covariance hκ₀ hκ hβ hJ hh₁ hh₂ (hasFiniteCriterion_mono hκ.1 hκ.2 hβ h) (hbox κ hκ) hcov
+    exists_lowStates_local_of_covariance hκ₀ hκ hβ hJ hh₁ hh₂
+      (hasFiniteCriterion_mono hκ.1 hκ.2 hβ h) (hbox κ hκ) hcov
   refine ⟨C, c, g, hc, hg, L₀, fun r ↦ 4 ^ (2 * r ^ 2) * |C' r|, c', L', hc',
     fun L _ hL h hh ↦ ?_⟩
   obtain ⟨ψ, h3, h4⟩ := H L hL h hh
