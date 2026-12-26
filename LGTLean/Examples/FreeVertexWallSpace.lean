@@ -277,12 +277,12 @@ theorem abs_card_sub_one_le {k : ℕ} (hk : k ≤ 2) : |(k : ℝ) - 1| ≤ 1 := 
 section Balance
 
 variable [Nonempty n] {σV : Equiv.Perm V} {σE : Equiv.Perm E} {σP : Equiv.Perm P}
-  {e₁ e₂ : V → E} {ν₀ : V → Bool} (hR : IsRing Λ s σV e₁ e₂ ν₀)
+  {e₁ e₂ : V → E} (hR : IsWallRing Λ s σV e₁ e₂)
 
 include hR
 
 omit [Nonempty n] [LinearOrder n] [Fintype n] [Fintype V] in
-theorem IsRing.fullNeighbours_le (ν : V → Bool) {z : V} (hz : s z = true) :
+theorem IsWallRing.fullNeighbours_le (ν : V → Bool) {z : V} (hz : s z = true) :
     fullNeighbours Λ s ν z ≤ 2 := by
   obtain ⟨v, hv, rfl⟩ := hR.exists_eq z hz
   rw [hR.fullNeighbours_eq _ hv]
@@ -290,7 +290,7 @@ theorem IsRing.fullNeighbours_le (ν : V → Bool) {z : V} (hz : s z = true) :
 
 omit [Nonempty n] [LinearOrder n] in
 /-- **The sum of the functions of the cells is that of the stars**: `∑_v d_v = ∑_z (n_z - 1)`. -/
-theorem IsRing.sum_eq (hs : ∀ e, s (Λ.dst e) = !s (Λ.src e)) (x : E ⊕ V → κ × Finset n) :
+theorem IsWallRing.sum_eq (hs : ∀ e, s (Λ.dst e) = !s (Λ.src e)) (x : E ⊕ V → κ × Finset n) :
     ∑ v : {v // s v = false}, fillSign (isOff false x v.val) =
       ∑ z : {z // s z = true}, ((fullNeighbours Λ s (isOff false x) z.val : ℝ) - 1) := by
   let φ : {v // s v = false} → {z // s z = true} := fun v ↦
@@ -325,37 +325,20 @@ variable [TopologicalSpace G] [CompactSpace G] [MeasurableSpace G] [BorelSpace G
     Commute (diagonalEnd b fun k ↦ (u g e k : ℂ)) (rightHom D x))
   (hm : IsFreeModel o u Ji m₀ s a₀ C ev n T Λ J)
 
-include hU in
-omit [CompactSpace G] [MeasurableSpace G] [BorelSpace G] [IsTopologicalGroup G] [Nonempty n] in
-/-- The translation exchanges the two alternating states. -/
-theorem IsRing.map_alternatingState (a : Bool) : ∃ z : ℂ, ‖z‖ = 1 ∧
-    fockSymmetry b Λ r σV σE (ketL2 (alternatingState n E o s ν₀ a)) =
-      z • ketL2 (alternatingState n E o s ν₀ (!a)) := by
-  have h1 : alternatingState (κ := κ) n E o s ν₀ a =
-      alternatingState n E o s ν₀ (!a) ∘ MatterLattice.siteEquiv σV σE := by
-    funext c
-    rcases c with e | v
-    · rfl
-    · change (o, fill n (s v || (ν₀ v ^^ a))) = (o, fill n (s (σV v) || (ν₀ (σV v) ^^ !a)))
-      cases hv : s v
-      · rw [hR.sublattice, hv, hR.alternating v hv]
-        cases ν₀ v <;> cases a <;> rfl
-      · rw [hR.sublattice, hv, Bool.true_or, Bool.true_or]
-  rw [h1]
-  exact fockSymmetry_ketL2 r hU _
-
 include hb htr hm in
-/-- **The two alternating states satisfy the hypotheses on two patterns that are different
-locally**, on the sets with fewer sites than `A` has vertices. The number of the links at a vertex
-is at most `q`. -/
-theorem IsRing.isBalancedPair (hσ : MatterLattice.IsLatticeSymmetry Λ plaq σV σE σP) {q : ℕ}
+/-- **The alternating fillings of the arcs of a ring** satisfy the hypotheses on two patterns on
+every small set, on the sets with fewer sites than `A` has vertices: `ν_X` alternates on `X`. The
+number of the links at a vertex is at most `q`. The filling `ν₁` occurs in the data only. -/
+theorem IsWallRing.isLocallyBalanced (hσ : MatterLattice.IsLatticeSymmetry Λ plaq σV σE σP) {q : ℕ}
     (hq : ∀ v, (Finset.univ.filter fun e ↦ Λ.src e = v ∨ Λ.dst e = v).card ≤ q)
-    (hD₀ : D₀ ≠ 0) (hh : 0 < h / 2) (hW : 0 < W - h / 2) :
-    IsBalancedPair (Sum.elim (freeEnergy (n := n) o u s m₀ Ji) (wallEnergy Λ s D₀ h W))
+    (hD₀ : D₀ ≠ 0) (hh : 0 < h / 2) (hW : 0 < W - h / 2) (ν₁ : V → Bool)
+    {ν : Finset (E ⊕ V) → V → Bool} (hν : ∀ X, X.card < Fintype.card {v // s v = false} →
+      ∀ v, s v = false → (.inr v : E ⊕ V) ∈ X → (.inr (σV v) : E ⊕ V) ∈ X →
+        ν X (σV v) = !ν X v) :
+    IsLocallyBalanced (Sum.elim (freeEnergy (n := n) o u s m₀ Ji) (wallEnergy Λ s D₀ h W))
       (Sum.elim freeSupport (scaleSupport Λ s)) (wallSpace b Λ o u Ji m₀ s D₀ h W r)
       (Fintype.card {v // s v = false}) (MatterLattice.siteEquiv σV σE)
-      (fockSymmetry b Λ r σV σE) (alternatingState n E o s ν₀ false)
-      (alternatingState n E o s ν₀ true) (wallData Λ s ν₀)
+      (fockSymmetry b Λ r σV σE) (fun X a ↦ alternatingState n E o s (ν X) a) (wallData Λ s ν₁)
       (σV.subtypePerm fun v ↦ by rw [hR.sublattice]) (σV.subtypePerm fun v ↦ by rw [hR.sublattice])
       (1 + q) (1 + 2 * q) := by
   have hs := hm.bipartite
@@ -363,15 +346,15 @@ theorem IsRing.isBalancedPair (hσ : MatterLattice.IsLatticeSymmetry Λ plaq σV
       ∀ A ∈ wallSpace b Λ o u Ji m₀ s D₀ h W r X, ∀ x : E ⊕ V → κ × Finset n,
         (∀ i, Sum.elim freeSupport (scaleSupport Λ s) i ⊆ X →
           Sum.elim (freeEnergy o u s m₀ Ji) (wallEnergy Λ s D₀ h W) i x = 0) →
-        (∀ c ∈ X, x c = alternatingState n E o s ν₀ a c) →
+        (∀ c ∈ X, x c = alternatingState n E o s (ν X) a c) →
         patternCut (Sum.elim (freeEnergy o u s m₀ Ji) (wallEnergy Λ s D₀ h W))
           (Sum.elim freeSupport (scaleSupport Λ s)) X (A (ketL2 x)) =
-            A (ketL2 (alternatingState n E o s ν₀ a)) (alternatingState n E o s ν₀ a) •
+            A (ketL2 (alternatingState n E o s (ν X) a)) (alternatingState n E o s (ν X) a) •
               ketL2 x := fun a X hXc A hA x hx hxa ↦ by
     by_cases hX : X ∈ connectedUnions (fullStar Λ s)
     · obtain ⟨h1, h2, -⟩ := (mem_wallSpaceUniv r).1 (classSpace_le X hA)
       exact patternCut_apply_of_separates h1 h2 hx hxa fun y hyx hout hy ↦
-        hR.exists_separates hm hD₀ hh hW hX hXc hx hy hyx hout
+        hR.exists_separates hm (hν X hXc) hD₀ hh hW hX hXc hx hy hyx hout
     · have h1 : A = 0 := by
         rwa [wallSpace, classSpace_of_notMem hX, Submodule.mem_bot] at hA
       subst h1
@@ -380,54 +363,49 @@ theorem IsRing.isBalancedPair (hσ : MatterLattice.IsLatticeSymmetry Λ plaq σV
   have hdmem : ∀ v x, |fillSign (isOff (n := n) (κ := κ) (E := E) (V := V) false x v)| ≤ 1 :=
     fun v x ↦ (abs_fillSign _).le
   exact
-    { energy_zero := hR.energy_alternatingState hm false
-      energy_one := hR.energy_alternatingState hm true
-      eq_or_eq := fun X _ hX x hx ↦
-        hR.eq_or_eq_alternatingState hm hD₀ hh hW (mem_of_classSpace_ne_bot hX) hx
-      apply_zero := happly false
-      apply_one := happly true
-      eq_of_no_cell := fun X hX hno e he ↦ by
+    { energy_zero := fun X hXc _ a i hi ↦ hR.energy_alternatingState hm (hν X hXc) a i hi
+      eq_or_eq := fun X hXc hX x hx ↦
+        (hR.eq_or_eq_alternatingState hm (hν X hXc) hD₀ hh hW (mem_of_classSpace_ne_bot hX) hx).elim
+          (fun h ↦ ⟨false, h⟩) fun h ↦ ⟨true, h⟩
+      apply_eq := fun X hXc A hA a x hx hxa ↦ happly a X hXc A hA x hx hxa
+      eq_of_no_cell := fun X _ hX hno e he ↦ by
         obtain ⟨Q, -, hQ⟩ := mem_of_classSpace_ne_bot hX
         rw [hQ] at he
         obtain ⟨z, hz, -⟩ := Finset.mem_biUnion.1 he
         obtain ⟨v, hv, hvz⟩ := hR.exists_free_mem hs z
         exact absurd (Finset.singleton_subset_iff.2 (hQ ▸ Finset.mem_biUnion.2 ⟨z, hz, hvz⟩))
           (hno ⟨v, hv⟩)
-      map_zero := hR.map_alternatingState r hU false
-      map_one := hR.map_alternatingState r hU true
+      d_mul_self := fun X _ _ v _ ↦ by
+        change fillSign (isOff false (alternatingState n E o s (ν X) false) v.val) *
+          fillSign (isOff false (alternatingState n E o s (ν X) false) v.val) = 1
+        cases isOff false (alternatingState (κ := κ) n E o s (ν X) false) v.val <;> simp [fillSign]
+      d_true := fun X _ _ v _ ↦ by
+        change fillSign (isOff false (alternatingState n E o s (ν X) true) v.val) =
+          -fillSign (isOff false (alternatingState n E o s (ν X) false) v.val)
+        rw [isOff_alternatingState v.property, isOff_alternatingState v.property]
+        cases ν X v.val <;> simp [fillSign]
+      map_pattern := fun X a ↦ by
+        obtain ⟨z, hz, h1⟩ := fockSymmetry_ketL2 (b := b) (Λ := Λ) (σV := σV) (σE := σE) r hU
+          (alternatingState (κ := κ) n E o s (ν X) a ∘ (MatterLattice.siteEquiv σV σE).symm)
+        refine ⟨_, z, hz, Eq.trans (congrArg _ (congrArg _ (funext fun c ↦ ?_))) h1⟩
+        exact (congrArg _ ((MatterLattice.siteEquiv σV σE).symm_apply_apply c)).symm
       one_mem := fun X hX ↦ diagonal_mem_wallSpace r hU hb htr (mem_of_classSpace_ne_bot hX)
         (e := fun _ ↦ 1) (fun ψ x ↦ (one_mul _).symm) fun _ _ _ _ _ ↦ rfl
       cell_mem := fun X hX v hv ↦ diagonal_mem_wallSpace r hU hb htr
         (mem_of_classSpace_ne_bot hX) (unitDiagonal_apply (hdmem v.val)) fun x y _ h2 _ ↦ by
-          rw [show (wallData Λ s ν₀).d v x = fillSign (isOff false x v.val) from rfl,
-            show (wallData Λ s ν₀).d v y = fillSign (isOff false y v.val) from rfl,
+          rw [show (wallData Λ s ν₁).d v x = fillSign (isOff false x v.val) from rfl,
+            show (wallData Λ s ν₁).d v y = fillSign (isOff false y v.val) from rfl,
             isOff_congr (h2 v.val (Finset.singleton_subset_iff.1 hv))]
       cell_nonempty := fun v ↦ Finset.singleton_nonempty _
       abs_d_le := fun v x ↦ hdmem v.val x
       d_local := fun v x y hxy ↦ congrArg fillSign
         (isOff_congr (by rw [hxy _ (Finset.mem_singleton_self _)]))
-      d_zero := fun v ↦ by
-        change fillSign (isOff false (alternatingState n E o s ν₀ false) v.val) = _
-        rw [isOff_alternatingState v.property, Bool.xor_false]
-        rfl
-      d_one := fun v ↦ by
-        change fillSign (isOff false (alternatingState n E o s ν₀ true) v.val) =
-          -fillSign (ν₀ v.val)
-        rw [isOff_alternatingState v.property]
-        cases ν₀ v.val <;> simp [fillSign]
-      sign_mul_self := fun v ↦ by
-        change fillSign _ * fillSign _ = 1
-        cases ν₀ v.val <;> simp [fillSign]
       cell_map := fun v ↦ by
         change ({.inr (σV v.val)} : Finset (E ⊕ V)) = ({.inr v.val} : Finset (E ⊕ V)).map _
         rw [Finset.map_singleton]
         rfl
       d_map := fun v x y hxy ↦ congrArg fillSign (isOff_of_eq
         (eq_of_fockSymmetry_ne_zero r hU hxy (.inr v.val)))
-      sign_map := fun v ↦ by
-        change fillSign (ν₀ (σV v.val)) = -fillSign (ν₀ v.val)
-        rw [hR.alternating _ v.property]
-        cases ν₀ v.val <;> simp [fillSign]
       transitive := fun v w ↦ by
         obtain ⟨k, hk⟩ := hR.transitive v.val w.val v.property w.property
         refine ⟨k, Subtype.ext ?_⟩
@@ -445,9 +423,9 @@ theorem IsRing.isBalancedPair (hσ : MatterLattice.IsLatticeSymmetry Λ plaq σV
               fullNeighbours Λ s (isOff false y) z.val := by
             refine congrArg Finset.card (Finset.filter_congr fun e _ ↦ and_congr_right fun he ↦ ?_)
             rw [isOff_congr (h2 (freeEnd Λ s e) (inr_mem_fullStar.2 (.inr ⟨e, he, rfl⟩)))]
-          rw [show (wallData Λ s ν₀).g z x =
+          rw [show (wallData Λ s ν₁).g z x =
               (fullNeighbours Λ s (isOff false x) z.val : ℝ) - 1 from rfl,
-            show (wallData Λ s ν₀).g z y =
+            show (wallData Λ s ν₁).g z y =
               (fullNeighbours Λ s (isOff false y) z.val : ℝ) - 1 from rfl, h3]
       g_eq_zero := fun z x hx ↦ by
         obtain ⟨v, hv, h1⟩ := hR.exists_eq z.val z.property
@@ -471,6 +449,98 @@ theorem IsRing.isBalancedPair (hσ : MatterLattice.IsLatticeSymmetry Λ plaq σV
         refine Finset.card_le_card_of_injOn Subtype.val (fun z hz ↦ ?_)
           Subtype.val_injective.injOn
         exact Finset.mem_filter.2 ⟨Finset.mem_univ _, (Finset.mem_filter.1 hz).2⟩ }
+
+omit hR in
+include hU in
+omit [CompactSpace G] [MeasurableSpace G] [BorelSpace G] [IsTopologicalGroup G] [Nonempty n] in
+/-- The translation exchanges the two alternating states. -/
+theorem IsRing.map_alternatingState {ν₀ : V → Bool} (hR : IsRing Λ s σV e₁ e₂ ν₀) (a : Bool) :
+    ∃ z : ℂ, ‖z‖ = 1 ∧
+    fockSymmetry b Λ r σV σE (ketL2 (alternatingState n E o s ν₀ a)) =
+      z • ketL2 (alternatingState n E o s ν₀ (!a)) := by
+  have h1 : alternatingState (κ := κ) n E o s ν₀ a =
+      alternatingState n E o s ν₀ (!a) ∘ MatterLattice.siteEquiv σV σE := by
+    funext c
+    rcases c with e | v
+    · rfl
+    · change (o, fill n (s v || (ν₀ v ^^ a))) = (o, fill n (s (σV v) || (ν₀ (σV v) ^^ !a)))
+      cases hv : s v
+      · rw [hR.sublattice, hv, hR.alternating v hv]
+        cases ν₀ v <;> cases a <;> rfl
+      · rw [hR.sublattice, hv, Bool.true_or, Bool.true_or]
+  rw [h1]
+  exact fockSymmetry_ketL2 r hU _
+
+omit hR in
+include hb htr hm in
+/-- **The two alternating states satisfy the hypotheses on two patterns that are different
+locally**, on the sets with fewer sites than `A` has vertices. The number of the links at a vertex
+is at most `q`. -/
+theorem IsRing.isBalancedPair {ν₀ : V → Bool} (hR : IsRing Λ s σV e₁ e₂ ν₀)
+    (hσ : MatterLattice.IsLatticeSymmetry Λ plaq σV σE σP) {q : ℕ}
+    (hq : ∀ v, (Finset.univ.filter fun e ↦ Λ.src e = v ∨ Λ.dst e = v).card ≤ q)
+    (hD₀ : D₀ ≠ 0) (hh : 0 < h / 2) (hW : 0 < W - h / 2) :
+    IsBalancedPair (Sum.elim (freeEnergy (n := n) o u s m₀ Ji) (wallEnergy Λ s D₀ h W))
+      (Sum.elim freeSupport (scaleSupport Λ s)) (wallSpace b Λ o u Ji m₀ s D₀ h W r)
+      (Fintype.card {v // s v = false}) (MatterLattice.siteEquiv σV σE)
+      (fockSymmetry b Λ r σV σE) (alternatingState n E o s ν₀ false)
+      (alternatingState n E o s ν₀ true) (wallData Λ s ν₀)
+      (σV.subtypePerm fun v ↦ by rw [hR.sublattice]) (σV.subtypePerm fun v ↦ by rw [hR.sublattice])
+      (1 + q) (1 + 2 * q) := by
+  have hL := hR.isLocallyBalanced r hU hb htr hm hσ hq hD₀ hh hW ν₀ (ν := fun _ ↦ ν₀)
+    fun _ _ v hv _ _ ↦ hR.alternating v hv
+  exact
+    { energy_zero := fun i ↦ hR.energy_alternatingState hm (X := Finset.univ)
+        (fun v hv _ _ ↦ hR.alternating v hv) false i (Finset.subset_univ _)
+      energy_one := fun i ↦ hR.energy_alternatingState hm (X := Finset.univ)
+        (fun v hv _ _ ↦ hR.alternating v hv) true i (Finset.subset_univ _)
+      eq_or_eq := fun X hXc hX x hx ↦ by
+        obtain ⟨a, ha⟩ := hL.eq_or_eq X hXc hX x hx
+        cases a
+        exacts [.inl ha, .inr ha]
+      apply_zero := fun X hXc A hA x hx hxa ↦ hL.apply_eq X hXc A hA false x hx hxa
+      apply_one := fun X hXc A hA x hx hxa ↦ hL.apply_eq X hXc A hA true x hx hxa
+      eq_of_no_cell := fun X hX hno e he ↦ by
+        obtain ⟨Q, -, hQ⟩ := mem_of_classSpace_ne_bot hX
+        rw [hQ] at he
+        obtain ⟨z, hz, -⟩ := Finset.mem_biUnion.1 he
+        obtain ⟨v, hv, hvz⟩ := hR.exists_free_mem hm.bipartite z
+        exact absurd (Finset.singleton_subset_iff.2 (hQ ▸ Finset.mem_biUnion.2 ⟨z, hz, hvz⟩))
+          (hno ⟨v, hv⟩)
+      map_zero := hR.map_alternatingState r hU false
+      map_one := hR.map_alternatingState r hU true
+      d_zero := fun v ↦ by
+        change fillSign (isOff false (alternatingState n E o s ν₀ false) v.val) = _
+        rw [isOff_alternatingState v.property, Bool.xor_false]
+        rfl
+      d_one := fun v ↦ by
+        change fillSign (isOff false (alternatingState n E o s ν₀ true) v.val) =
+          -fillSign (ν₀ v.val)
+        rw [isOff_alternatingState v.property]
+        cases ν₀ v.val <;> simp [fillSign]
+      sign_mul_self := fun v ↦ by
+        change fillSign _ * fillSign _ = 1
+        cases ν₀ v.val <;> simp [fillSign]
+      sign_map := fun v ↦ by
+        change fillSign (ν₀ (σV v.val)) = -fillSign (ν₀ v.val)
+        rw [hR.alternating _ v.property]
+        cases ν₀ v.val <;> simp [fillSign]
+      one_mem := hL.one_mem
+      cell_mem := hL.cell_mem
+      cell_nonempty := hL.cell_nonempty
+      abs_d_le := hL.abs_d_le
+      d_local := hL.d_local
+      cell_map := hL.cell_map
+      d_map := hL.d_map
+      transitive := hL.transitive
+      sum_eq := hL.sum_eq
+      abs_g_le := hL.abs_g_le
+      star_mem := hL.star_mem
+      g_eq_zero := hL.g_eq_zero
+      star_map := hL.star_map
+      g_map := hL.g_map
+      star_card := hL.star_card
+      star_count := hL.star_count }
 
 end Balance
 
