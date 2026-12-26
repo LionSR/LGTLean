@@ -19,7 +19,8 @@ representation belong to `A` and its complex conjugate `A'` only, and let the ot
   representation `A` runs around the plaquette in one or the other orientation;
 * nothing else below `a (4 c + g)`
 
-(`LGT.YangMills.electric_levels_torus`).
+(`LGT.YangMills.electric_levels_torus`). The states with the energy `4 a c` have an orthonormal basis
+labelled by these pairs (`LGT.YangMills.exists_plaquette_states`).
 -/
 
 open Finset Matrix ManyBody MeasureTheory LGT.CompactGroup LGT.FluxTail LGT.RepFunctions
@@ -228,6 +229,7 @@ variable {g : ℝ} (hc : 0 < c) (hg : g ≤ c)
 
 include hc hg hgap hA
 
+omit hA in
 /-- **The configurations of low energy of a gauge-invariant state**: no flux, or flux in the
 representation `A` or its conjugate around one plaquette. -/
 theorem eq_vacuum_or_exists_squareLabel {w : ConfigL2 ((Fin D → ZMod L) × Fin D) (Σ J, d J × d J)}
@@ -317,23 +319,23 @@ theorem eq_vacuum_or_exists_squareLabel {w : ConfigL2 ((Fin D → ZMod L) × Fin
   exact hoff e e1 e2 e3 e4
 
 open Classical in
-/-- **The lowest levels of the electric energy on the torus.** Let the period be `L ≥ 5`, let `A`
-and `A'` be complex conjugate representations with the energy `c > 0`, and let all representations
-with an energy below `c + g`, `0 < g ≤ c`, be trivial, `A` or `A'`. Let `m` be the number of the
-plaquettes, times two if `A ≠ A'`. Then the levels of `a Σ_e C(J_e)` on the gauge-invariant states
-are `e_0 = 0`, `e_1 = … = e_m = 4 a c`, and `e_{m+1} ≥ a (4 c + g)` if there are so many states. -/
-theorem electric_levels_torus (hg0 : 0 < g) (hCA : C A = c) (hCA' : C A' = c) {a : ℝ} (ha : 0 < a)
-    {m : ℕ} (hm : m = Fintype.card (PlaquetteIndex L D) * ({A, A'} : Finset ι).card) :
-    (∀ k ≤ m, (levelBounds (invariantLinks b (hypercubicTorus L D))
-      (fun x ↦ ∑ e, a * C (x e).1) 0 k).Nonempty) ∧
-    level (invariantLinks b (hypercubicTorus L D)) (fun x ↦ ∑ e, a * C (x e).1) 0 0 = 0 ∧
-    (∀ k, 1 ≤ k → k ≤ m →
-      level (invariantLinks b (hypercubicTorus L D)) (fun x ↦ ∑ e, a * C (x e).1) 0 k =
-        4 * a * c) ∧
-    ((levelBounds (invariantLinks b (hypercubicTorus L D))
-      (fun x ↦ ∑ e, a * C (x e).1) 0 (m + 1)).Nonempty →
-      a * (4 * c + g) ≤
-        level (invariantLinks b (hypercubicTorus L D)) (fun x ↦ ∑ e, a * C (x e).1) 0 (m + 1)) := by
+/-- **The states of flux around the plaquettes.** Let the period be `L ≥ 5`, let `A` and `A'` be
+complex conjugate representations with the energy `c > 0`, and let all representations with an
+energy below `c + g`, `g ≤ c`, be trivial, `A` or `A'`. There are orthonormal gauge-invariant
+states `u_i`, labelled by the plaquettes with a member of `{A, A'}`, such that
+
+* `u_i` is supported on configurations with the electric energy `4 a c` and with flux exactly on
+  the links of the plaquette;
+* a gauge-invariant state orthogonal to all `u_i` is supported on the state without flux and on the
+  configurations with at least the energy `a (4 c + g)`. -/
+theorem exists_plaquette_states (hCA : C A = c) (hCA' : C A' = c) {a : ℝ}
+    (ha : 0 < a) : ∃ u : PlaquetteIndex L D × ({A, A'} : Finset ι) →
+      ConfigL2 ((Fin D → ZMod L) × Fin D) (Σ J, d J × d J),
+      (∀ i, u i ∈ invariantLinks b (hypercubicTorus L D)) ∧ Orthonormal ℂ u ∧
+      (∀ i x, u i x ≠ 0 → ∑ e, a * C (x e).1 = 4 * a * c ∧
+        ∀ e, e ∈ (hypercubicSquares L D i.1).2.links ↔ x e ≠ o) ∧
+      ∀ w ∈ invariantLinks b (hypercubicTorus L D), (∀ i, ⟪u i, w⟫_ℂ = 0) → ∀ x, w x ≠ 0 →
+        (x = fun _ ↦ o) ∨ a * (4 * c + g) ≤ ∑ e, a * C (x e).1 := by
   have hCo : C o.1 = 0 := hb.ev_vacuum
   have hC0 : ∀ k : Σ J, d J × d J, 0 ≤ C k.1 := fun k ↦ by
     by_cases h : k = o
@@ -385,26 +387,26 @@ theorem electric_levels_torus (hg0 : 0 < g) (hCA : C A = c) (hCA' : C A' = c) {a
     have := (hbar J hJ).2.1
     rw [h, hCo] at this
     exact hc.ne this
+  have hlinks : ∀ i : I, ∀ e, e ∈ (hypercubicSquares L D i.1).2.links ↔ lab i e ≠ o.1 := by
+    intro i e
+    obtain ⟨g1, g2, g3, g4⟩ := squareLabel_values hL o.1 i.1 i.2.val (bar i.2.val)
+    have hJ := hAo _ (hImem i)
+    have hJ' : bar i.2.val ≠ o.1 := fun h ↦ by
+      have := (hbar _ (hImem i)).2.2
+      rw [h, hCo] at this
+      exact hc.ne this
+    rw [mem_links_iff]
+    constructor
+    · rintro (rfl | rfl | rfl | rfl)
+      · change squareLabel _ _ _ _ _ ≠ _; rwa [g1]
+      · change squareLabel _ _ _ _ _ ≠ _; rwa [g2]
+      · change squareLabel _ _ _ _ _ ≠ _; rwa [g3]
+      · change squareLabel _ _ _ _ _ ≠ _; rwa [g4]
+    · intro h
+      by_contra h0
+      push Not at h0
+      exact h (squareLabel_off o.1 i.1 _ _ e h0.1 h0.2.1 h0.2.2.1 h0.2.2.2)
   have hlabinj : Function.Injective lab := fun i i' h ↦ by
-    have hlinks : ∀ i : I, ∀ e, e ∈ (hypercubicSquares L D i.1).2.links ↔ lab i e ≠ o.1 := by
-      intro i e
-      obtain ⟨g1, g2, g3, g4⟩ := squareLabel_values hL o.1 i.1 i.2.val (bar i.2.val)
-      have hJ := hAo _ (hImem i)
-      have hJ' : bar i.2.val ≠ o.1 := fun h ↦ by
-        have := (hbar _ (hImem i)).2.2
-        rw [h, hCo] at this
-        exact hc.ne this
-      rw [mem_links_iff]
-      constructor
-      · rintro (rfl | rfl | rfl | rfl)
-        · change squareLabel _ _ _ _ _ ≠ _; rwa [g1]
-        · change squareLabel _ _ _ _ _ ≠ _; rwa [g2]
-        · change squareLabel _ _ _ _ _ ≠ _; rwa [g3]
-        · change squareLabel _ _ _ _ _ ≠ _; rwa [g4]
-      · intro h
-        by_contra h0
-        push Not at h0
-        exact h (squareLabel_off o.1 i.1 _ _ e h0.1 h0.2.1 h0.2.2.1 h0.2.2.2)
     have h1 : i.1 = i'.1 := links_injective hL (Finset.ext fun e ↦ by
       rw [hlinks, hlinks, h])
     refine Prod.ext h1 (Subtype.ext ?_)
@@ -427,86 +429,41 @@ theorem electric_levels_torus (hg0 : 0 < g) (hCA : C A = c) (hCA' : C A' = c) {a
   have husupp : ∀ i x, u i x ≠ 0 → (fun e ↦ (x e).1) = lab i := fun i x hx ↦ by
     by_contra h
     exact hx (sectorVector_apply_of_ne _ _ h)
-  let v : ConfigL2 ((Fin D → ZMod L) × Fin D) (Σ J, d J × d J) := ketL2 fun _ ↦ o
-  have hvsupp : ∀ x, v x ≠ 0 → x = fun _ ↦ o := fun x hx ↦ by
-    by_contra h
-    exact hx (by rw [ketL2_apply, ite_eq_right h])
   have hinner : ∀ φ ψ : ConfigL2 ((Fin D → ZMod L) × Fin D) (Σ J, d J × d J),
       (∀ x, φ x = 0 ∨ ψ x = 0) → ⟪φ, ψ⟫_ℂ = 0 := fun φ ψ h ↦ by
     rw [lp.inner_eq_tsum]
     refine (tsum_congr fun x ↦ ?_).trans tsum_zero
     rw [RCLike.inner_apply]
     rcases h x with h | h <;> simp [h]
-  let ex := Fintype.equivFinOfCardEq (α := I) (n := m) (by
-    rw [hm, Fintype.card_prod, Fintype.card_coe])
-  have hli : LinearIndependent ℂ (Fin.cons v (u ∘ ex.symm) :
-      Fin (m + 1) → ConfigL2 ((Fin D → ZMod L) × Fin D) (Σ J, d J × d J)) := by
-    refine linearIndependent_of_ne_zero_of_inner_eq_zero (𝕜 := ℂ) (fun i ↦ ?_) fun i i' hii ↦ ?_
-    · refine Fin.cases ?_ (fun i ↦ ?_) i
-      · rw [Fin.cons_zero]
-        intro h
-        have h1 := congrArg (fun φ : ConfigL2 _ _ ↦ φ fun _ ↦ o) h
-        simp [v, ketL2_apply] at h1
-      · rw [Fin.cons_succ]; exact hu0 _
-    · have hvu : ∀ i x, v x = 0 ∨ u i x = 0 := fun i x ↦ by
-        by_contra! h
-        have h1 := husupp i x h.2
-        rw [hvsupp x h.1] at h1
-        exact hlabne i h1.symm
-      induction i using Fin.cases with
-      | zero =>
-        induction i' using Fin.cases with
-        | zero => exact absurd rfl hii
-        | succ i' => exact hinner v (u (ex.symm i')) (hvu _)
-      | succ i =>
-        induction i' using Fin.cases with
-        | zero => exact hinner (u (ex.symm i)) v fun x ↦ (hvu _ x).symm
-        | succ i' =>
-          refine hinner (u (ex.symm i)) (u (ex.symm i')) fun x ↦ ?_
-          by_contra! h
-          have h1 := hlabinj ((husupp _ x h.1).symm.trans (husupp _ x h.2))
-          exact hii (congrArg Fin.succ (ex.symm.injective h1))
   have hscale : ∀ x : (Fin D → ZMod L) × Fin D → Σ J, d J × d J,
       ∑ e, a * C (x e).1 = a * ∑ e, C (x e).1 := fun x ↦ (Finset.mul_sum _ _ _).symm
-  have hvac : ∀ w ∈ invariantLinks b (hypercubicTorus L D), ⟪v, w⟫_ℂ = 0 → w (fun _ ↦ o) = 0 :=
-    fun w _ h ↦ by rwa [inner_ketL2] at h
-  refine level_of_band (fun x ↦ Finset.sum_nonneg fun e _ ↦ mul_nonneg ha.le (hC0 _))
-    (ε := 4 * a * c) (γ := a * (4 * c + g)) (by positivity) (ketL2_vacuum_mem_invariantLinks hb)
-    (fun i ↦ hu _) hli (fun x ↦ ?_) (fun i x ↦ ?_) (fun w hw hwv x hx ↦ ?_)
-    fun w hw hwv hwu x hx ↦ ?_
-  · by_cases h : v x = 0
-    · exact (congrArg _ h).trans (mul_zero _)
-    · rw [hvsupp x h]
-      simp [hCo]
-  · by_cases h : u (ex.symm i) x = 0
-    · change _ * u (ex.symm i) x = _ * u (ex.symm i) x
-      rw [h, mul_zero, mul_zero]
-    · have h1 := husupp _ x h
-      have h2 : ∑ e, a * C (x e).1 = 4 * a * c := by
-        rw [← hlabE (ex.symm i), ← h1]
-      change ((∑ e, a * C (x e).1 : ℝ) : ℂ) * u (ex.symm i) x = _ * u (ex.symm i) x
-      rw [h2]
-  · by_contra hlt
-    rw [hscale] at hlt
-    have h1 : ∑ e, C (x e).1 < 4 * c := by
-      by_contra h
-      exact hlt (by nlinarith [mul_le_mul_of_nonneg_left (not_lt.1 h) ha.le])
-    rcases eq_vacuum_or_exists_squareLabel hL hb hR hO hA hc hg hgap hw hx (by linarith) with
-      h | ⟨p, J, J', hJ, hJJ, h⟩
-    · rw [h] at hx; exact hx (hvac w hw hwv)
-    · have h2 : J' = bar J := hJJ.unique (hbar J hJ).1
-      have h3 := hlabE (p, ⟨J, by simpa using hJ⟩)
-      rw [show lab (p, ⟨J, by simpa using hJ⟩) = fun e ↦ (x e).1 from by rw [h, h2], hscale] at h3
-      have h4 : ∑ e, C (x e).1 = 4 * c := mul_left_cancel₀ ha.ne' (by linarith)
-      linarith
-  · by_contra hlt
+  have hso : ∀ x : Σ J, d J × d J, x.1 ≠ o.1 ↔ x ≠ o := fun x ↦ by
+    refine not_congr ⟨fun hx ↦ ?_, fun hx ↦ by rw [hx]⟩
+    have hsub := hO.subsingleton
+    obtain ⟨J, αβ⟩ := x
+    obtain rfl : J = o.1 := hx
+    exact Sigma.ext rfl (heq_of_eq (Subsingleton.elim _ _))
+  have hsm : ∀ i x, (((‖u i‖⁻¹ : ℝ) : ℂ) • u i) x ≠ 0 → u i x ≠ 0 := fun i x h h0 ↦ h (by
+    change ((‖u i‖⁻¹ : ℝ) : ℂ) * u i x = 0
+    rw [h0, mul_zero])
+  refine ⟨fun i ↦ ((‖u i‖⁻¹ : ℝ) : ℂ) • u i, fun i ↦ Submodule.smul_mem _ _ (hu i), ⟨fun i ↦ ?_,
+    fun i i' hii ↦ hinner _ _ fun x ↦ ?_⟩, fun i x hx ↦ ?_, fun w hw hwu x hx ↦ ?_⟩
+  · rw [norm_smul, Complex.norm_real, norm_inv, norm_norm,
+      inv_mul_cancel₀ (norm_ne_zero_iff.2 (hu0 i))]
+  · by_contra! h
+    exact hii (hlabinj ((husupp _ x (hsm i x h.1)).symm.trans (husupp _ x (hsm i' x h.2))))
+  · have h1 := husupp i x (hsm i x hx)
+    refine ⟨by rw [← hlabE i, ← h1], fun e ↦ ?_⟩
+    rw [hlinks, ← h1]
+    exact hso (x e)
+  · refine or_iff_not_imp_right.2 fun hlt ↦ ?_
     rw [hscale] at hlt
     have h1 : ∑ e, C (x e).1 < 4 * c + g := by
       by_contra h
       exact hlt (mul_le_mul_of_nonneg_left (not_lt.1 h) ha.le)
-    rcases eq_vacuum_or_exists_squareLabel hL hb hR hO hA hc hg hgap hw hx h1 with
+    rcases eq_vacuum_or_exists_squareLabel hL hb hR hO hc hg hgap hw hx h1 with
       h | ⟨p, J, J', hJ, hJJ, h⟩
-    · rw [h] at hx; exact hx (hvac w hw hwv)
+    · exact h
     · have h2 : J' = bar J := hJJ.unique (hbar J hJ).1
       let i : I := (p, ⟨J, by simpa using hJ⟩)
       have hi : (fun e ↦ (x e).1) = lab i := by rw [h, h2]
@@ -526,10 +483,115 @@ theorem electric_levels_torus (hg0 : 0 < g) (hCA : C A = c) (hCA' : C A' = c) {a
         by_cases hy : u i y = 0
         · simp [hy]
         · rw [hr' y (husupp i y hy)]; ring
-      have h6 : ⟪u (ex.symm (ex i)), w⟫_ℂ = 0 := hwu (ex i)
-      rw [Equiv.symm_apply_apply, h5] at h6
+      have h6 : ⟪u i, w⟫_ℂ = 0 := by
+        have h7 := hwu i
+        rw [inner_smul_left] at h7
+        refine (mul_eq_zero.1 h7).resolve_left ?_
+        rw [Complex.conj_ofReal]
+        exact Complex.ofReal_ne_zero.2 (inv_ne_zero (norm_ne_zero_iff.2 (hu0 i)))
+      rw [h5] at h6
       have h7 : r = 0 := (mul_eq_zero.1 h6).resolve_right (inner_self_ne_zero.2 (hu0 i))
-      exact hx (by rw [hr' x hi, h7, zero_mul])
+      exact (hx (by rw [hr' x hi, h7, zero_mul])).elim
+
+open Classical in
+/-- **The lowest levels of the electric energy on the torus.** Let the period be `L ≥ 5`, let `A`
+and `A'` be complex conjugate representations with the energy `c > 0`, and let all representations
+with an energy below `c + g`, `0 < g ≤ c`, be trivial, `A` or `A'`. Let `m` be the number of the
+plaquettes, times two if `A ≠ A'`. Then the levels of `a Σ_e C(J_e)` on the gauge-invariant states
+are `e_0 = 0`, `e_1 = … = e_m = 4 a c`, and `e_{m+1} ≥ a (4 c + g)` if there are so many states. -/
+theorem electric_levels_torus (hg0 : 0 < g) (hCA : C A = c) (hCA' : C A' = c) {a : ℝ} (ha : 0 < a)
+    {m : ℕ} (hm : m = Fintype.card (PlaquetteIndex L D) * ({A, A'} : Finset ι).card) :
+    (∀ k ≤ m, (levelBounds (invariantLinks b (hypercubicTorus L D))
+      (fun x ↦ ∑ e, a * C (x e).1) 0 k).Nonempty) ∧
+    level (invariantLinks b (hypercubicTorus L D)) (fun x ↦ ∑ e, a * C (x e).1) 0 0 = 0 ∧
+    (∀ k, 1 ≤ k → k ≤ m →
+      level (invariantLinks b (hypercubicTorus L D)) (fun x ↦ ∑ e, a * C (x e).1) 0 k =
+        4 * a * c) ∧
+    ((levelBounds (invariantLinks b (hypercubicTorus L D))
+      (fun x ↦ ∑ e, a * C (x e).1) 0 (m + 1)).Nonempty →
+      a * (4 * c + g) ≤
+        level (invariantLinks b (hypercubicTorus L D)) (fun x ↦ ∑ e, a * C (x e).1) 0 (m + 1)) := by
+  have hCo : C o.1 = 0 := hb.ev_vacuum
+  have hC0 : ∀ k : Σ J, d J × d J, 0 ≤ C k.1 := fun k ↦ by
+    by_cases h : k = o
+    · rw [h, hCo]
+    · exact hc.le.trans (hb.le_ev k h)
+  obtain ⟨u, hu, huo, husupp, huw⟩ :=
+    exists_plaquette_states (L := L) (D := D) hL hb hR hO hA hc hg hgap hCA hCA' ha
+  let v : ConfigL2 ((Fin D → ZMod L) × Fin D) (Σ J, d J × d J) := ketL2 fun _ ↦ o
+  have hvsupp : ∀ x, v x ≠ 0 → x = fun _ ↦ o := fun x hx ↦ by
+    by_contra h
+    exact hx (by rw [ketL2_apply, ite_eq_right h])
+  have hvu : ∀ i, ⟪v, u i⟫_ℂ = 0 := fun i ↦ by
+    rw [inner_ketL2]
+    by_contra h
+    have h1 := (husupp i _ h).1
+    simp only [hCo, mul_zero, Finset.sum_const_zero] at h1
+    have : 0 < 4 * a * c := by positivity
+    linarith
+  let ex := Fintype.equivFinOfCardEq (α := PlaquetteIndex L D × ({A, A'} : Finset ι)) (n := m) (by
+    rw [hm, Fintype.card_prod, Fintype.card_coe])
+  have hli : LinearIndependent ℂ (Fin.cons v (u ∘ ex.symm) :
+      Fin (m + 1) → ConfigL2 ((Fin D → ZMod L) × Fin D) (Σ J, d J × d J)) := by
+    refine linearIndependent_of_ne_zero_of_inner_eq_zero (𝕜 := ℂ) (fun i ↦ ?_) fun i i' hii ↦ ?_
+    · refine Fin.cases ?_ (fun i ↦ ?_) i
+      · rw [Fin.cons_zero]
+        intro h
+        have h1 := congrArg (fun φ : ConfigL2 _ _ ↦ φ fun _ ↦ o) h
+        simp [v, ketL2_apply] at h1
+      · rw [Fin.cons_succ]; exact huo.ne_zero _
+    · induction i using Fin.cases with
+      | zero =>
+        induction i' using Fin.cases with
+        | zero => exact absurd rfl hii
+        | succ i' => exact hvu (ex.symm i')
+      | succ i =>
+        induction i' using Fin.cases with
+        | zero => exact inner_eq_zero_symm.1 (hvu (ex.symm i))
+        | succ i' => exact huo.2 fun h ↦ hii (congrArg Fin.succ (ex.symm.injective h))
+  have hscale : ∀ x : (Fin D → ZMod L) × Fin D → Σ J, d J × d J,
+      ∑ e, a * C (x e).1 = a * ∑ e, C (x e).1 := fun x ↦ (Finset.mul_sum _ _ _).symm
+  have hvac : ∀ w ∈ invariantLinks b (hypercubicTorus L D), ⟪v, w⟫_ℂ = 0 → w (fun _ ↦ o) = 0 :=
+    fun w _ h ↦ by rwa [inner_ketL2] at h
+  refine level_of_band (fun x ↦ Finset.sum_nonneg fun e _ ↦ mul_nonneg ha.le (hC0 _))
+    (ε := 4 * a * c) (γ := a * (4 * c + g)) (by positivity) (ketL2_vacuum_mem_invariantLinks hb)
+    (fun i ↦ hu _) hli (fun x ↦ ?_) (fun i x ↦ ?_) (fun w hw hwv x hx ↦ ?_)
+    fun w hw hwv hwu x hx ↦ ?_
+  · by_cases h : v x = 0
+    · exact (congrArg _ h).trans (mul_zero _)
+    · rw [hvsupp x h]
+      simp [hCo]
+  · by_cases h : u (ex.symm i) x = 0
+    · change _ * u (ex.symm i) x = _ * u (ex.symm i) x
+      rw [h, mul_zero, mul_zero]
+    · change ((∑ e, a * C (x e).1 : ℝ) : ℂ) * u (ex.symm i) x = _ * u (ex.symm i) x
+      rw [(husupp _ x h).1]
+  · by_contra hlt
+    rw [hscale] at hlt
+    have h1 : ∑ e, C (x e).1 < 4 * c := by
+      by_contra h
+      exact hlt (by nlinarith [mul_le_mul_of_nonneg_left (not_lt.1 h) ha.le])
+    -- a component along the states of the plaquettes has the energy `4 a c`
+    set w' := w - ∑ i, ⟪u i, w⟫_ℂ • u i with hw'
+    have h2 : w' x = w x := by
+      rw [hw', lp.coeFn_sub, Pi.sub_apply, lp.coeFn_sum, Finset.sum_apply,
+        Finset.sum_eq_zero fun i _ ↦ ?_, sub_zero]
+      change ⟪u i, w⟫_ℂ * u i x = 0
+      by_contra h
+      have h3 := (husupp i x (right_ne_zero_of_mul h)).1
+      rw [hscale] at h3
+      nlinarith
+    have h3 : w' ∈ invariantLinks b (hypercubicTorus L D) :=
+      Submodule.sub_mem _ hw (Submodule.sum_mem _ fun i _ ↦ Submodule.smul_mem _ _ (hu i))
+    have h4 : ∀ i, ⟪u i, w'⟫_ℂ = 0 := fun i ↦ by
+      rw [hw', inner_sub_right, huo.inner_right_fintype, sub_self]
+    rcases huw w' h3 h4 x (by rwa [h2]) with h | h
+    · rw [h] at hx; exact hx (hvac w hw hwv)
+    · rw [hscale] at h
+      nlinarith
+  · rcases huw w hw (fun i ↦ by simpa using hwu (ex i)) x hx with h | h
+    · rw [h] at hx; exact (hx (hvac w hw hwv)).elim
+    · exact h
 
 end Levels
 

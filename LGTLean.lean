@@ -1277,6 +1277,7 @@ import LGTLean.Models.YangMills.GaugeRemoval
 import LGTLean.Models.YangMills.GaugeThermal
 import LGTLean.Models.YangMills.GaussLaw
 import LGTLean.Models.YangMills.GlueballLevels
+import LGTLean.Models.YangMills.GlueballParticle
 import LGTLean.Models.YangMills.GradedBasis
 import LGTLean.Models.YangMills.HaarInner
 import LGTLean.Models.YangMills.HaarValue
@@ -1341,6 +1342,7 @@ import LGTLean.Models.YangMills.PlaquetteSectors
 import LGTLean.Models.YangMills.PlaquetteVariance
 import LGTLean.Models.YangMills.PositionTerms
 import LGTLean.Models.YangMills.PositiveWaves
+import LGTLean.Models.YangMills.PureGaugeBand
 import LGTLean.Models.YangMills.PureGaugeLevels
 import LGTLean.Models.YangMills.QuarkClasses
 import LGTLean.Models.YangMills.QuasiLocalBasisChange
@@ -2263,6 +2265,7 @@ import LGTLean.Reduction.AddedTerms
 import LGTLean.Reduction.BandFrame
 import LGTLean.Reduction.BandGraph
 import LGTLean.Reduction.BandLocality
+import LGTLean.Reduction.BandSpan
 import LGTLean.Reduction.BlockEnergy
 import LGTLean.Reduction.BlockGauge
 import LGTLean.Reduction.BlockOperators
@@ -2305,6 +2308,7 @@ import LGTLean.Reduction.ConfigClustering
 import LGTLean.Reduction.ConfigClusteringOn
 import LGTLean.Reduction.ConfigLimitState
 import LGTLean.Reduction.ConjugationBound
+import LGTLean.Reduction.ConnectedLinks
 import LGTLean.Reduction.ConstrainedGap
 import LGTLean.Reduction.ContractiveLinkNorms
 import LGTLean.Reduction.ControlledPermutation

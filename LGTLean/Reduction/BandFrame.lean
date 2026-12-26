@@ -323,8 +323,8 @@ theorem exists_invariant_graph (hJ : 0 < J) (hd0 : ∀ x, 0 ≤ d x) (hε : 0 �
 supported where `d = ε₀`. There are operators `Z` and `h` with `Z* Z = Q`, `Z Q = Z`,
 `Q h = h = h Q` and `(d + K) Z ψ = Z h ψ`. If `α` is a conjugation with `e^F` such that
 `‖α (R K R)‖ ≤ s` and the same holds for `-F`, then `‖α Z‖ ≤ 2` and
-`‖α (h - ε₀ Q)‖ ≤ 4 (ε₀ + J) s`; for `F = 0` these are bounds of the norms. The operators `Z` and `h` lie in every closed star subalgebra that contains
-`K` and the bounded functions of `d`. -/
+`‖α (h - ε₀ Q)‖ ≤ 4 (ε₀ + J) s`; for `F = 0` these are bounds of the norms. The operators `Z` and
+`h` lie in every closed star subalgebra that contains `K` and the bounded functions of `d`. -/
 theorem exists_band_frame (hJ : 0 < J) (hd0 : ∀ x, 0 ≤ d x) (hε : 0 ≤ ε₀) (hδ : 0 < δ)
     (hd : ∀ x, d x = ε₀ ∨ δ ≤ |d x - ε₀|) (hs : ‖rootOp d J hJ hd0 * K * rootOp d J hJ hd0‖ ≤ s)
     (hsq : 16 * ((ε₀ + J) / J * ((1 + (ε₀ + J) / δ) * s)) ≤ 1) :

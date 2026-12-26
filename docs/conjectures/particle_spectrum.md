@@ -1,6 +1,6 @@
 # The particle spectrum at strong coupling
 
-Status: **the levels and the band of glueballs in Lean** (sections 1–3); for the band as a one-particle space with exponentially decaying hopping there is a paper argument (section 4), and the dispersion relation is open. No novelty is claimed for the levels (section 5).
+Status: **the levels, the band of glueballs, and the band as a one-particle space with exponentially decaying hopping in Lean** (sections 1–4); the dispersion relation is open. No novelty is claimed for the levels (section 5).
 
 ## 1. All levels at once
 
@@ -36,16 +36,25 @@ A Casimir number can belong to many representations, so a plaquette is not bound
 
 `g` in Lean is the distance of `C_F` to the next Casimir number, at most `C_F`; it is not computed. On paper, with `C₂` the least Casimir number above `C_F`, `C₂ = 2` for `N = 2`, `3` for `N = 3`, `(N - 2)(N + 1)/N` for `N ≥ 4`, the distance from `4 a C_F` to the next level of `H₀` is `a min(2 C_F, 4 (C₂ - C_F))` for `L ≥ 6`, and `a min(C_F, 4 (C₂ - C_F))` for `L = 5`, where a loop around the torus has five links.
 
-The theorem is a statement on eigenvalues in a finite volume. It does not show that the states of the band are localized excitations that move.
+The theorem is a statement on eigenvalues in a finite volume. For the states see section 4.
 
-## 4. The band as a one-particle space (paper argument; only step 3 is in Lean)
+## 4. The band as a one-particle space
 
-**Claim.** In the setting of section 3 there is an orthonormal basis `φ_i` of the spectral subspace of the band, labelled by the plaquettes with an orientation, with `|⟨φ_i, H φ_j⟩ - (E_0 + 4 a C_F) δ_ij| ≤ K θ e^{-c dist(i,j)}`, uniformly in `L`.
+**Theorem** (`LGT.YangMills.exists_glueball_particle`, `Examples/GlueballBand.lean`). In the setting of section 3 with `θ > 0` there is an orthonormal basis `Φ_i` of the spectral subspace of the band, `i = (p, s)` with a plaquette `p` and `1 ≤ s ≤ n_c`, and a Hermitian matrix `t` with
+
+`H Φ_j = Σ_i t_ij Φ_i`, `|t_ij - (E_0 + 4 a C_F) δ_ij| ≤ K θ e^{-dist(i,j)/2}`.
+
+`K` depends on `N` and `D` only. `dist` is the distance of the base points of the plaquettes in the maximum norm on the torus. For a compact group whose least Casimir number belongs to one representation and its conjugate: `LGT.YangMills.exists_glueball_basis`. For any isolated value of the electric energy on a finite lattice: `LGT.YangMills.exists_band_pureGauge`. Without gauge theory: `LGT.PatternGap.exists_local_band`.
+
+*Proof.*
 
 1. *After the transformation* of section 1, `H' = U (H - E) U* = H₀ + Σ_X W_X + D`. Every `W_X` vanishes on the states without energy in `X`, from both sides, and is small relative to the energy in `X`, with a weight `e^{κ|X|}`. `‖D‖ ≤ η`, with `η → 0` for `n₀ → ∞` at a fixed volume.
-2. *Weights.* The recursion has to be done with connected sets `X` only; the spaces of operators allow this, since the union of two connected sets that meet is connected. Let `F_i(x)` be the least number of sites in a connected set that contains `i` and all excited sites of `x`. If `⟨x, W_X y⟩ ≠ 0`, then `X` contains excited sites of `x` and of `y`, and `x = y` outside `X`, so `|F_i(x) - F_i(y)| ≤ |X|`. For a fixed configuration outside `X` the conjugation with `e^{εF_i}` changes a norm at most by the factor `e^{ε|X|}`. So `e^{εF_i} (Σ_X W_X) e^{-εF_i}` has the same bound relative to `H₀` with other constants, for `ε < κ`. `F_i` is bounded at a fixed volume, so the conjugate of `D` is as small as one likes, too.
-3. *The graph.* Let `Q` be the projection on the unperturbed band. There `H₀ = ε₀ = 4 a C_F` exactly. The range of `Q + X`, `X = (1 - Q) X Q`, is invariant if `X = S (X Q W (Q + X) - W (Q + X))`, `S = (H₀ - ε₀)⁻¹ (1 - Q)`. After multiplication with powers of `H₀ + J` this is `y = T y Q w (Q + y) - S' w (Q + y)` with `‖S'‖, ‖T‖ ≤ q`, `‖w‖ ≤ s`, and it has a solution with `‖y‖ ≤ 4 q s` if `8 q s ≤ 1`. The weights `e^{εF_i}` commute with `H₀` and `Q`, so all conjugates of `y` have the same bound (`LGT.exists_bandGraph_conj`, `Reduction/BandGraph.lean`). No resolvent on a contour is needed.
-4. *The hopping matrix.* `H' (Q + X) = (Q + X) h̃`, `h̃ = ε₀ Q + Q W (Q + X)`. On the state `i` of the band `F_i` has its least value, so the elements of `h̃` and of `X* X` decay like `e^{-ε dist(i,j)}`. Then `h = (1 + X*X)^{1/2} h̃ (1 + X*X)^{-1/2}`, with the power series of the roots, which has to be estimated with the conjugates by `e^{ε' dist(i, ·)}`. The eigenvalues of `h̃` are near `ε₀`, so by section 3 the range of `Q + X` is the spectral subspace of the band.
+2. *Weights* (`Reduction/WeightedFamily.lean`, `Reduction/BandLocality.lean`). The recursion is done with connected sets `X` of links only; this is allowed, since the union of two connected sets that meet is connected. For a set `A` of links let `F_A(x)` be the least number of links in a connected set that contains `A` and all links of `x` with flux. If `⟨x, W_X y⟩ ≠ 0`, then `X` contains links with flux of `x` and of `y`, and `x = y` outside `X`, so `|F_A(x) - F_A(y)| ≤ |X|`. Let `G(x)` be the least value of `F_A` on the configurations that agree with `x` outside `X` and have flux in `X`. Then `F_A - G ∈ [0, |X|]`, and `G(x) = G(y)` if `⟨x, W_X y⟩ ≠ 0`. So the conjugation with `e^{εF_A}` costs the factor `e^{ε|X|}`, and `e^{εF_A} (Σ_X W_X) e^{-εF_A}` has the same bound relative to `H₀`, with the weight `κ - ε` left. `F_A` is bounded at a fixed volume, so the conjugate of `D` is as small as one likes, too.
+3. *The graph* (`LGT.exists_invariant_graph`). Let `Q` be the projection on the functions with `H₀ = ε₀ = 4 a C_F`. The other values of `H₀` have a distance from `ε₀` that does not depend on the number of links (`LGT.exists_gap_sum`). The range of `Q + X`, `X = (1 - Q) X Q`, is invariant if `X = S (X Q W (Q + X) - W (Q + X))`, `S = (H₀ - ε₀)⁻¹ (1 - Q)`. After multiplication with powers of `H₀ + J` this is `y = T y Q w (Q + y) - S' w (Q + y)` with `‖S'‖, ‖T‖ ≤ q`, `‖w‖ ≤ s`, and it has a solution with `‖y‖ ≤ 4 q s` if `8 q s ≤ 1`. The weights `e^{εF_A}` commute with `H₀` and `Q`, so all conjugates of `y` have the same bound. No resolvent on a contour is needed.
+4. *The hopping matrix* (`LGT.exists_band_frame`). `H' (Q + X) = (Q + X) h̃`, `h̃ = ε₀ Q + Q W (Q + X)`. With `v = (1 + X*X)^{-1/2}`, from a fixed point equation, so that its conjugates are bounded, too, `Z = (Q + X) v` satisfies `Z* Z = Q` and `H' Z = Z h`, and the conjugates of `h - ε₀ Q` are of the order `θ`. A state `u_i` of flux around the plaquette `i` lives on configurations with one value of `F_i`, four. On the state `u_j` the value of `F_i` is larger than `dist(i,j)`. This gives the decay of `⟨u_i, h u_j⟩`, and `Φ_i = U* Z u_i`.
+5. *The whole band* (`LGT.eq_span_of_gap`). `H - E_0 - ε₀` is of the order `θ` on the span of the `Φ_i`. By section 3 the rest of the spectrum has a larger distance, so the span lies in the spectral subspace of the band, and the dimensions agree.
+
+The theorem gives upper bounds. It does not show that a hopping element is different from zero, and it says nothing on the basis under translations. The localization of the states `Φ_i` themselves is not part of the statement.
 
 **A dispersion relation** needs in addition a basis that is covariant under translations; `U` is not known to commute with them. One route is to project the states `b_i Ω`, `b_i` the local operator that creates a plaquette, on the band. Not checked.
 
