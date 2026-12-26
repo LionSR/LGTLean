@@ -218,6 +218,7 @@ import LGTLean.Examples.IsingGaugeZeroTemperature
 import LGTLean.Examples.IsingInfrared
 import LGTLean.Examples.IsingLongTime
 import LGTLean.Examples.IsingLowSpectrum
+import LGTLean.Examples.IsingMixing
 import LGTLean.Examples.IsingOddLevel
 import LGTLean.Examples.IsingSharpness
 import LGTLean.Examples.IsingSusceptibility
@@ -1626,6 +1627,7 @@ import LGTLean.Net.HopRepresentation
 import LGTLean.Net.HoppingGraph
 import LGTLean.Net.HoppingLie
 import LGTLean.Net.InfiniteVolumeRegister
+import LGTLean.Net.InfluenceInequality
 import LGTLean.Net.InterlacedDrive
 import LGTLean.Net.InvariantConstraints
 import LGTLean.Net.InvariantFilter.LocalSymmetry
