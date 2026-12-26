@@ -37,11 +37,7 @@ The sign does not disappear in the sum over the baryon numbers of both sites at 
 the summed weight is negative for `μ_B/T = 0.1` and larger values. In random samples with three or four sites the
 summed weight was negative in some configurations already for `μ_B = 0`.
 
-**Without baryons** no negative weight was found: about 350 000 random closed sequences for `SU(3)` on two, three and four
-sites, and about 240 000 for `SU(2)` on three, four and six sites. A possible proof: reverse the sign of `E_{ud'}`
-and `E_{d'u}`. This changes the trace at a site by a sign, and the product of these signs over the lattice is `1`. In the
-basis of monomials in the four raising operators the changed operators have nonnegative entries for at most `N_c` pions.
-The upper half of the states has not been treated.
+**Without baryons** all weights are nonnegative; this is proved, together with a rule for the sign of every weight.
 
 **Status.** Refuted, with proofs in Lean on the identification above. See `strong_coupling_two_flavors.md`, also for the
 size of the effect.
@@ -80,6 +76,38 @@ for `|tr P| ≥ 1` and, in the Bernstein form, for `|tr P| ≤ 1`. For `N_f = 5`
 `cosh(3μ/T) - 1`, which is a sum of a square and positive terms. The positive factor `2^{-3 N_t N_f}` of the source is left
 out. The threshold `5.11` for fictitious noninteger `N_f` is not treated.
 
+## Scalar QCD at strong coupling with more than three flavors
+
+**The claim.** F. Bruckmann, J. Wellnhofer, arXiv:1710.08243, abstract, line 25: "For higher flavor number we analyse
+examples for a potential sign problem in the baryon sector and conjecture that all weights are positive upon exploring
+the current conservation of each flavor." Line 243: "In our opinion, these examples point at the positivity of all
+diagrammatic weights even for N_f > 3, when flavor dependent constraints, i.e., the conservation of each flavor current,
+are used at all sites. … Using these finer constraints means to break down the flavor-summed exponents {j,…,n̄} into
+flavor-dependent exponents through multinomials." The source proves positivity for `N_f ≤ 3`. A search in December 2026
+found no later paper that settles the question; it was not exhaustive.
+
+**Status: refuted in Lean for flavor-dependent exponents and `N_f ≥ 5`** (`LGTLean/DualWeights/ScalarBaryons.lean`,
+`weight_plaquette_neg`). Two baryons run around one plaquette. Their flavors are `125, 345` on the first link, `135, 245` on
+the second and `145, 235` on the last two. After the integration over the scalar fields the weight is negative, for every
+mass. There are no mesons, and every flavor current is conserved.
+
+*Proof.* The products `a = d₁₂₅ d₃₄₅`, `b = d₁₃₅ d₂₄₅`, `c = d₁₄₅ d₂₃₅` satisfy the Plücker relation `a - b + c = 0` and have the
+same norm. So `⟨a,b⟩ = ⟨b,c⟩ = D/2` and `⟨c,a⟩ = -D/2`, and the weight is `-D⁴/8` up to a positive factor. An exact computation with
+unit Gaussian weight gives `D = 48`.
+
+**What is not refuted.**
+
+- The conjecture can be read for the weights at given flavor-summed exponents, after the integration over the fields. In
+  the example the sum over the three pairs on every link is `tr G⁴ > 0` with the matrix `G` of the overlaps.
+- In that reading, mesons do not matter. With `Φ` the matrix of the fields of a site, `X, Y, Z` depend on `Φ Φ†` only, and
+  the determinants factor into a positive function of `Φ Φ†` and a part that depends on the flavor rotation. The sign is
+  that of a closed network of projectors on the representation of `U(N_f)` with `p` columns of length three.
+- For `N_f = 4` this projector is the symmetrizer on `p` copies of `ℂ⁴`, and the network is a sum of positive terms. So the
+  conjecture holds for `N_f = 4` in this reading. This is a proof on paper, not in Lean.
+- For `N_f = 5, 6` the networks tested numerically were all positive: up to seven sites with `p = 2` for `N_f = 5`, six
+  sites for `N_f = 6`, and up to six sites with `p = 3` for `N_f = 5` (random samples of graphs). This is open.
+- `N_f = 4` with flavor-dependent exponents was not decided.
+
 ## Others
 
 | Claim | Source | Remark |
@@ -87,4 +115,6 @@ out. The threshold `5.11` for fictitious noninteger `N_f` is not treated.
 | "for `2³`, `2²×4`, and `2⁴` lattices the product `Z_3` subsets always give positive weights (as was verified on samples of 200 configurations)" | arXiv:1310.6645, line 272 | Proved for `N_t = 2` in arXiv:1508.03522. For `2² × 4` the counterexample in `center_subsets.md` applies at small mass |
 | Dual weights of Polyakov loop models with static quarks "appear to be strictly positive" | Borisenko, Chelnokov, Voloshyn, arXiv:2005.11073, line 48 | The text gives the reason: products of Littlewood–Richardson coefficients and Schur functions of positive arguments |
 | Baryon bag determinants are positive | Orasch, Chandrasekharan, Gattringer, Törek, arXiv:1910.09249, line 151 | Argument in arXiv:1802.09417 |
+| The first thousand `SU(2)_k` and Laughlin theories violate the spectral criterion for sign-free Hamiltonians | arXiv:2005.05343, line 475; arXiv:2005.05566, line 1688 | Proved for all members in Lean, see `modular_spectrum.md` |
+| "Every sign-free bosonic non-Abelian topological order is compatible with time-reversal symmetry" | arXiv:2503.21925, near line 475 | A conjecture; open, not examined further |
 | Complex fermion bags nearly cancel and simple bags dominate | Chandrasekharan, Li, arXiv:1008.5146 | A belief about sizes, not about a sign |

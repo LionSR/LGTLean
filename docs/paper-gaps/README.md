@@ -729,4 +729,15 @@ Notes:
 - `strong_coupling_two_flavors.tex` (scope restriction, open): arXiv:2212.11328 and
   arXiv:2112.11875 state that two-flavor strong coupling QCD in continuous time
   has no sign problem. Negative weights are proved for a Fock space model of the
-  sites; its derivation from the lattice path integral is on paper.
+  sites; its derivation from the lattice path integral is on paper. The same model with three
+  flavors is used without a separate numerical check of the site integrals.
+- `mm21_pair_flip_charges.tex` (local correction, resolved): arXiv:2108.10324
+  expects that all configurations of the pair-flip model on the square lattice
+  with at least one dimer are connected. The conserved charges of the source
+  exclude this as it stands; it is proved on rectangles for each value of the
+  charges.
+- `bw17_scalar_qcd_flavor_exponents.tex` (scope restriction, open): arXiv:1710.08243
+  expects positive weights of scalar QCD at strong coupling for more than three
+  flavors when every flavor current is conserved. A negative weight is proved for
+  five or more flavors with the flavors fixed on each link; the weight summed over
+  the flavors at fixed exponents is not treated.

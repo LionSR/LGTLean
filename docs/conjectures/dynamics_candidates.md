@@ -252,3 +252,168 @@ its asymptotics `(1/3) √(2 / (π L x (1-x)))` by a saddle point approximation 
 and notes that the `q_k` alone do not give the best bound. So the factor on the diagonal follows
 from it. A keyword search in that source found no statement on correlations between different sites, on the
 conjecture or on its rate, and two web searches found none either.
+
+## arXiv:2108.10324 (version 2): the pair-flip model in two dimensions
+
+Line numbers refer to `draft_fragmentation.tex`. Each site has one of `m` colours, and the
+Hamiltonian changes the colour of two neighbours that have the same colour. In one dimension the
+model is fragmented for `m ≥ 3`. In two dimensions the configurations without two neighbours of the
+same colour are frozen, and their number grows exponentially with the area for `m ≥ 3`.
+
+**The claim** (lines 1183-1185): "We do not find any Krylov subspaces of larger dimensions, it is likely
+that all configurations with at least one dimer can be connected […]. We have numerically verified
+this for small system sizes on a square lattice."
+
+Since the numbers of sites of each colour on one sublattice minus those on the other are conserved,
+"all" has to be read as "all with the same values of these charges" (the source calls them the
+conventional symmetries, line 1193).
+
+### Proposal: a proof for every rectangle
+
+Statement: on the `a × b` square lattice with open boundaries, `a, b ≥ 2`, and for every `m`, two
+configurations that both have a pair of neighbours of the same colour are connected by the moves if
+and only if they have the same charges.
+
+**Proved in Lean** (`LGTLean/Models/PairFlip/`):
+
+| Statement | Theorem |
+|---|---|
+| Two configurations are joined by a move exactly if the Hamiltonian, with generic couplings `g^{αβ} + conj g^{βα} ≠ 0`, has a matrix element between them, on every graph | `moveGraph_adj_iff` |
+| The charges are conserved on every bipartite graph | `charge_eq_of_reachable` |
+| On a flexible bipartite graph with at least two neighbours for each vertex: same fragment if and only if same charges, for configurations with a dimer | `reachable_iff_charge_eq` |
+| The same on the `a × b` rectangle, `a, b ≥ 2`, for every set of colours | `rectangle_reachable_iff` |
+| Number of fragments: proper colourings, plus the values of the charges of the other configurations | `rectangle_card_fragment` |
+
+A set of vertices is *flexible* if it is connected and a dimer on any edge in it can exchange any two
+other vertices on the same side. Flexible sets that share an edge and one more vertex on each side
+have a flexible union (`IsFlexible.union`), so that the general theorem also applies to other lattices
+made of `2 × 3` blocks; only the rectangles are worked out. The growth of the number of colourings, the
+number of values of the charges, periodic boundaries and the examples of graphs for which the
+statement fails are not in Lean.
+
+The sketch that led to the proof:
+
+- A pair of neighbours `u, v` of the same colour (a dimer) can take any colour. If `w` is another
+  neighbour of `v`, the dimer moves from `u v` to `v w`, and the colour of `w` moves to `u`, on the same
+  sublattice.
+- At a site with three neighbours, three such moves around it exchange the colours of the two
+  neighbours outside the dimer and return the dimer.
+- In a `2 × 3` rectangle this gives the exchange of any two sites of one sublattice outside the dimer.
+  Two regions with this property whose intersection contains a square have it together: the
+  square holds the dimer and one more site of each sublattice. So every larger rectangle has it.
+- If a colour is present on both sublattices outside the dimer, exchanges make two of its sites
+  neighbours, and this new dimer is recoloured. At the end each colour except one is on one
+  sublattice only, in a number given by the charges, and exchanges connect any two such
+  configurations. The `2 × 2` square has no exchanges and is a finite case.
+
+Consequence: the number of Krylov subspaces is the number of `m`-colourings plus the number of
+values of the charges with a dimer. The first grows exponentially, the second as a power of the area.
+
+A condition on the graph is needed. On a cycle with six sites and `m = 4` there are two classes with the
+same charges. A site with three neighbours alone does not give all exchanges either, for example on
+some trees.
+
+Numerics: a separate program found one class for each value of the charges on the rectangles `2 × n`,
+`n ≤ 7`, and `3 × 3`, `3 × 4`, `3 × 5`, `4 × 4` for `m = 3`, on `2 × 3`, `2 × 4`, `2 × 5`, `3 × 3`, `3 × 4` for `m = 4`,
+on `2 × 3`, `2 × 4`, `3 × 3` for `m = 5`, and on `4 × 4` with periodic boundaries for `m = 3`.
+`scripts/pair_flip_grids.py` repeats the smaller cases.
+
+What is known: two web searches and a keyword search in arXiv:1805.07168, 2304.04792, 2308.00738,
+2404.07825, 2406.19386 and 2611.19470 found no proof. arXiv:2404.07825 (line 62) states in passing that the
+model "is scarred in dimensions larger than one" and cites arXiv:2108.10324.
+
+### Looked at and not pursued
+
+- arXiv:1910.06341, line 378: the width of the distribution of `S_{L/2} S_{L/2+1}` over the eigenstates
+  scales as `L^{-1/4}` if the eigenstates are replaced by equal superpositions, "as obtained from Monte
+  Carlo simulation". This should follow from the estimates in `Models/TJz/Binomial.lean`, but it is a
+  statement on an approximation.
+
+## arXiv:2307.01993 (version 1): the freezing transition of the particle-conserving East model
+
+Line numbers refer to `main.tex`. Particles hop between neighbouring sites `l` and `l + 1` of an open chain
+if there is a particle within the distance `r` to the left of `l`. A site is frozen if its occupation is
+the same in all configurations of a Krylov sector, and `⟨n_F⟩` is the fraction of frozen sites,
+averaged over all configurations with the density `n` (line 121).
+
+**The claims from numerics:**
+
+- line 121, from `10³` samples with `L = 10³`: "`⟨n_F⟩` is zero for `n > 0.5` (thermal phase) and becomes
+  nonzero for `n < 0.5` (frozen phase). Furthermore, we find that near the transition,
+  `⟨n_F⟩ ∼ (n_c - n)^β` with `β = 1`";
+- line 145: the sizes of the thermal regions have a distribution `P(l) ∼ l^{-3/2}` near the critical
+  point, and `ξ = ⟨l²⟩ / ⟨l⟩ ∼ (n_c - n)^{-ν}` "with `ν ≈ 2`"; the same is reported for `r = 2`.
+
+The source derives `n_c = 1 / (1 + r)` from the largest sector (line 126 and before).
+
+### Proposal: the exact order parameter
+
+For every range `r ≥ 1`, with `n_c = 1 / (r + 1)`, in the limit `L → ∞` at the density `n`:
+
+`⟨n_F⟩ = 1 - (n / n_c)²` for `n ≤ n_c`, and `⟨n_F⟩ = 0` for `n_c ≤ n < 1`.
+
+So `β = 1`, with the amplitude `2 / n_c`.
+
+**Proved in Lean** (`LGTLean/Models/EastModel/`), for every range `r ≥ 1` and the average of the source over all
+configurations with a fixed number of particles:
+
+| Statement | Theorem |
+|---|---|
+| The hops conserve the records of the walk | `Connected.isRecord_iff` |
+| The sites determined by the records are frozen | `IsHoleSite.frozen`, `IsFirstSite.frozen` |
+| No others, except near the right end of the chain | `Frozen.isHoleSite_or`, `Frozen.isFirstSite_or` |
+| Number of frozen sites up to an error at the right end, for each configuration | `le_numFrozen_add`, `numFrozen_le` |
+| Limit `max 0 (1 - (n / n_c)²)` for `N_L / L → n < 1` | `tendsto_frozenFraction` |
+| `n_c = 1 / (r + 1)` and `β = 1` with the amplitude `2 / n_c`, as consequences | `frozenLimit_eq_zero_iff`, `tendsto_frozenLimit_div` |
+
+The error of the average number of frozen sites is at most of the order `√L`, relative to the average
+number of records (`abs_avg_numFrozen_sub_le`). The model is one of particles with a kinetic
+constraint and not a gauge theory. The distribution `P(l)` and the exponent `ν` are not in Lean, and
+neither is the version with independent sites.
+
+An independent enumeration by another session, for `r = 1` and `n = 0.4`, gives `0.760, 0.603, 0.540,
+0.505` for `L = 5, 10, 15, 20`, with an extrapolation near `0.35`: the corrections for short chains are
+large.
+
+The sketch that led to the proof:
+
+- Let a walk go up by `r` at a particle and down by `1` at a hole. An allowed hop from or to the site
+  `l` does not change the set of records, the sites where the walk is lower than ever before: the
+  particle within the distance `r` to the left keeps the walk above its former minimum at `l`.
+- Every record and the `r` sites before it are holes in the whole sector, and a site after a record
+  that is not a record is a particle in the whole sector. So these sites are frozen.
+- All other sites change, except in the last `r` sites and in a run of particles at the right end of
+  the chain. This follows by moving all particles to the left of the site as far to the right as
+  possible.
+- The number of records is minus the minimum of the walk, `L (1 - n / n_c)` to leading order. After a
+  record there is a particle with the probability `n`, and this is the start of a thermal region, which
+  has `r + 1` further frozen sites. Hence `⟨n_F⟩ = (1 - n / n_c) (1 + (r + 1) n)`.
+- With independent sites, the length of a thermal region and the frozen sites behind it is the time
+  at which the walk first reaches `-1`. This gives `P(l) ∼ l^{-3/2}` at `n_c`, and with the variance
+  `(r+1)² n (1-n) / (1 - n/n_c)³` of this time also `ν = 2`.
+
+Numerics (`scripts/east_freezing.py`): the three statements on the frozen sites hold for all
+configurations with `L ≤ 11`, `r = 1, 2, 3`. Samples with `L = 4 · 10⁵` give `0.8387`, `0.3608` for `r = 1`,
+`n = 0.2, 0.4` (formula `0.84`, `0.36`) and `0.9112`, `0.1906` for `r = 2`, `n = 0.1, 0.3` (formula `0.91`,
+`0.19`).
+
+What is known:
+
+- The abstract of the source (line 44) says that "analytic solutions of various diagnostics" and
+  simulations give "a set of exact critical exponents". The only analytic results in it are the size of
+  the largest sector and `n_c`; `β`, `ν` and the distribution are read from simulations (lines 121, 145).
+- arXiv:2004.00096 argues for the exponents `3/2` and `ν = 2` in an approximate model of a chain with
+  conserved dipole moment, by a random walk. So the values of the exponents are not new. The new
+  part would be the exact function `1 - (n / n_c)²` and a proof for this model.
+- arXiv:2503.09452 has the size of the largest sector for general range, and arXiv:2210.02469 an exact
+  solution for a model with conserved dipole moment. A keyword search of these papers and of
+  arXiv:2210.15607, 2409.15943 and 2501.13930, and two web searches, found no formula for `⟨n_F⟩` in the
+  East model.
+
+### Looked at and not pursued
+
+- arXiv:2108.10324, line 1137: the authors expect that the operators for the colours of the unpaired
+  sites generate the commutant of the pair-flip model in one dimension. This follows at once, since
+  their joint eigenvalues distinguish all patterns.
+- arXiv:2604.15820, line 176: all fragments of the spin-1 dipole-conserving chain are not yet
+  characterized. This is a question and not a claim.

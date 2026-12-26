@@ -1,6 +1,6 @@
 # The area law for several nearly degenerate ground states
 
-**Status, 2026-12-26. Theorem B is proved in Lean for the parity of the number of the fermions on lattices placed in the plane (`Examples/ParitySectorVacua.lean`), and so is the bound of the entropy of a superposition. Theorem A is a paper argument, unrefereed; so is everything else for which no declaration is named.** The area laws of `physical_gap.md` ask for *one* ground state with a gap above it. If a discrete symmetry is broken there are several vacua whose energies approach each other as the lattice grows, so that hypothesis fails with a `Δ` that does not depend on `L`. This is what one expects for massless staggered fermions.
+**Status, 2026-12-26. Theorem A is proved in Lean for spins**, that is for finitely many states at a site, a Hamiltonian of finite range on any finite region of the plane, and an order parameter on a ball of fixed radius: `LGT.exists_regionEntropy_le_of_orderParameter` (`States/OrderParameterAreaLaw.lean`). **For gauge theories Theorem A is a paper argument, unrefereed.** Theorem B is proved in Lean for the parity of the fermions on lattices placed in the plane (`Examples/ParitySectorVacua.lean`), and so is the bound of the entropy of a superposition. Everything else for which no declaration is named is a paper argument. The area laws of `physical_gap.md` ask for *one* ground state with a gap above it. If a discrete symmetry is broken there are several vacua whose energies approach each other as the lattice grows, so that hypothesis fails with a `Δ` that does not depend on `L`. This is what one expects for massless staggered fermions.
 
 ## The question and the verdict
 
@@ -33,6 +33,8 @@ So it is enough to have *some* basis of `W` with the area law, at the cost of th
 **Conclusion.** `S_φ(R) ≤ C |∂R|` for every unit vector `φ ∈ W`, where `C` depends on the bounds of the interaction, `Δ`, `q`, `ℓ` and `ε`, and not on `L`. The planar area law for a unique ground state is used once for each vacuum. It is needed for `H` with one more bounded term on a ball of fixed size.
 
 *The case of interest.* For staggered fermions let the translation by one site be broken, with two vacua. Then `A` is the density `(-1)^v ψ†_v ψ_v` at one vertex, up to a factor. The eigenstates in `W` may be even and odd superpositions, but the eigenvalues of `P A P` are near `± σ`, with `σ` the condensate, so `ε` is of the order `σ`. That there are such vacua with a gap above them is an expectation and not proved.
+
+**In Lean, for spins** (`LGT.exists_regionEntropy_le_of_orderParameter`). For numbers `q` of states at a site, `R`, `ℓ`, `k`, `J`, `Δ > 0` and `ε > 0` there are `C` and `δ₀ > 0` such that `S(D; φ) ≤ C (|∂D| + 1)` for every set `D` of sites and every unit vector `φ` in the span of the `v_1, …, v_k`, if `δ ≤ δ₀`, the energies on the span are in `[E₀, E₀ + δ]` and those on its complement at least `E₀ + Δ` (`LGT.IsGappedVacua`), and `A` on a ball of radius `ℓ` has `⟨v_i, A v_j⟩ = m_j δ_ij` with `|m_i - m_j| ≥ ε`. Two steps are simpler than below: the penalty is `(4Δ/ε²)(Ã_r - m_j)²`, so that no smooth function of an operator is needed (`Net/VacuumPenalty.lean`), and `P` is replaced by the filter itself in step 3 (`Net/FilteredIntertwiner.lean`). `δ₀` is not explicit.
 
 ### Step 1: an observable that maps `W` to itself
 
@@ -83,17 +85,51 @@ because `|B_r| ≤ C (1 + r)²` and `‖D_r‖²` decays faster than every power
 ### What changes for the links of a gauge theory
 
 - *The mean electric energy, (M).* On the torus `W` is invariant under the translations by the period, since they commute with `H`. So the maximally mixed state `P/q` is invariant, and the present argument bounds its mean energy of a link. For a unit vector `φ ∈ W` it follows that `⟨φ, u_e φ⟩ ≤ q tr(u_e P/q)`. **The factor `q` is the only change.** `H_j` is not translation invariant, but `χ_j` is close to `v_j`: `P_{χ_j}(u_e > s) ≤ 2 P_{v_j}(u_e > s) + 2 ‖χ_j - v_j‖² ≤ 1/4` for `s` large. So one uses the area law with (M) as a hypothesis (`LGT.YangMills.IsLinkBasis.exists_fermionEntropy_le_torus_of_electric_of_isFermionMatter` is that for `H` itself).
-- *`a_j` on infinitely many states of a link.* It has to be a finite sum of products and to change the heights by a bounded amount. Cut it off at a height `M₀` on its ball: `Q a_j Q + (1 - Q)`, `Q` the projection on heights at most `M₀`. The change is small on `W` by the tails of the heights in the vectors of `W`, and `Q` is gauge invariant. A term that changes the height by at most `M₀` is allowed after the height is made coarser (`IsPlanarHamiltonian.coarsen`).
-- *`log d` in step 3.* It is replaced by the entropies of the links in `χ` and in `D_r χ`. For these one needs moments of the heights in `V(t) χ`. A bounded term raises a height by at most one, so `‖e^{s f_e} V(t) χ‖ ≤ e^{c|t|} ‖e^{s f_e} χ‖`; with the decay of `f̂` the tails of `D_r χ` are stretched exponentials, and all powers of the heights have bounded means.
+- *The penalty on infinitely many states of a link.* It has to be a finite sum of products and to change the heights by a bounded amount. Let `S` be the sites of the ball, `H_S` the on-site energies in `S` and the terms of `H` supported in `S`, and `X = ∫ ĝ(t) e^{itH_S} A e^{-itH_S} dt`. `X` acts on `S` exactly, is even and commutes with the gauge transformations, since each term and `A` do, and it is within `η` of `Ã` if the ball is large. Let `Q` be the restriction to the configurations in which all links of `S` have a height of at most `M₀`, `Y = X - m_j`, `y₀ ≥ ‖Y‖`, and
+
+  `h_j = λ (Q Y² Q + y₀² (1 - Q))`, `λ = 8 Δ/ε²`.
+
+  Then `h_j` commutes with `Q`, equals the number `λ y₀²` on the range of `1 - Q`, and `0 ≤ h_j ≤ λ y₀²`. **`h_j ≥ (λ/2) Y²` for every `M₀`**: `‖Y φ‖² ≤ 2 ‖Y Q φ‖² + 2 y₀² ‖(1 - Q) φ‖²`. So the lower bound of the energy needs no bound of the heights. The upper bound, for `v_j` only, is `⟨v_j, h_j v_j⟩ ≤ 2 λ ‖Y v_j‖² + 3 λ y₀² ‖(1 - Q) v_j‖²`, and the last term is small for a large `M₀` by (M) for `W` and Markov's inequality, since `S` has a bounded number of links. `λ y₀²` does not depend on `M₀`.
+- *`log d` in step 3.* It is replaced by moments of the heights, see the next section.
 - *Fermions.* `A` is even, so `Ã`, `a_j` and `K` are, and they are local in the same sense as the terms of `H`.
 
 These four points were thought through less carefully than the case of spins.
+
+### Step 3 with infinitely many states at a site
+
+*Paper argument.* Let `χ` be the unique ground state of `H_j = H + h_j` on the physical states, `u = K χ ∈ W`, and `K = Σ_r D_r` with `D_r` on the ball `B_r`, `‖D_r‖ ≤ d_r = C e^{-c r^α}`. Let `f_e` be the height of the site `e`. A term changes a height by at most one and has norm at most `τ`, at most `n` terms act on a site, and the on-site energy satisfies `u_e ≤ c (1 + f_e)^a` and `tr e^{-β u_e} ≤ Z`. For a vector `y` that is not normalized let `S(R; y)` be `‖y‖²` times the entropy of the normalized vector. **Claim:** `S(R; u) ≤ C (S(R; χ) + 1)`.
+
+*(a) What is needed.* As for spins, `S(R; D_r χ)` is at most `S(R ∖ B_r; D_r χ) + S(R ∩ B_r; D_r χ)`. The first summand is at most `d_r² S(R ∖ B_r; χ)`, which does not use the number of states, and `S(R ∖ B_r; χ) ≤ S(R; χ) + S(R ∩ B_r; χ)`. By the variational principle for the entropy,
+
+`S(R ∩ B_r; y) ≤ Σ_{e ∈ B_r} (β ⟨y, u_e y⟩ + ‖y‖² log Z)`.
+
+So it is enough that `⟨χ, u_e χ⟩` is bounded and that **`⟨D_r χ, u_e D_r χ⟩ ≤ C d_r` for `e ∈ B_r`**. Then all sums over `r` converge as before, since `|B_r| ≤ C (1 + r)²` and `d_r` decays faster than every power.
+
+*(b) The heights in `χ`.* By (M) and the gap of `H_j` on the physical states, `‖1_{f_e > M} χ‖ ≤ C e^{-s M}` for some `s > 0` that does not depend on `L` ("The cutoff" in `physical_gap.md`; `LGT.LocalCutoff.exists_norm_cut_height_sq_le`). So `‖e^{s' f_e} χ‖ ≤ C` for `s' < s`.
+
+*(c) The evolution raises the heights slowly.* Let `F = min(f_e, m)`. The on-site energies commute with `F`. A term `T` at `e` is the sum of its parts `T^{(k)}` that change `F` by `k`, and `e^{s' F} T e^{-s' F}` has norm at most `C τ e^{s'}`, for each `m`. So `e^{s' F} e^{itH_r} e^{-s' F}` solves the same equation with a perturbation of norm at most `C n τ e^{s'}`, and its norm is at most `e^{v |t|}` with `v = C n τ e^{s'}`. The same holds for `H_j` restricted to `B_r`: `h_j` maps the configurations with heights at most `M₀` in its ball to themselves and is a number on the others, so that `‖e^{s' F} h_j e^{-s' F}‖ ≤ e^{s' M₀} ‖h_j‖`. With `m → ∞`, for `V_r(t) = e^{itH_r} e^{-itH_{j,r}}`,
+
+`‖e^{s' f_e} V_r(t) χ‖ ≤ C e^{v |t|}`, uniformly in `r` and `L`.
+
+*(d) The tails of `D_r χ`.* `D_r = ∫ f̂(t) e^{it(E' - E₀)} (V_r(t) - V_{r-1}(t)) dt` with `|f̂(t)| ≤ C e^{-c |t|^α}`. For `|t| ≤ s' M / (2 v)` use (c), and for larger `|t|` the decay of `f̂`:
+
+`‖1_{f_e > M} D_r χ‖ ≤ C e^{-s' M/2} + C e^{-c' M^α} ≤ C e^{-c'' M^α}`, uniformly in `r`.
+
+On the other hand this norm is at most `d_r`. **The square is at most the product of the two bounds**, `‖1_{f_e > M} D_r χ‖² ≤ C d_r e^{-c'' M^α}`. Hence `⟨D_r χ, u_e D_r χ⟩ ≤ C d_r Σ_M (2 + M)^a e^{-c'' M^α} = C' d_r`, which is (a). ∎
+
+`K_r` must here be the integral of the evolutions *with the terms in `B_r`*, and not a conditional expectation as for spins: there is no normalized trace on the operators of a link, and (c) uses the form of `V_r(t)`. That `V_r(t)` is near `V(t)` is the propagation bound for the evolved `h_j`, which does not see the on-site energies.
+
+*Fermions.* `D_r` is even, so in an order of the vertices in which `R ∖ B_r` comes first and then `B_r`, it has no strings outside of `B_r` and acts on the second factor only. In the entropy of `R ∩ B_r` the order does not matter for (a), because the bound uses the heights only, which are diagonal, and the finite number of states of the matter.
+
+*What does not work.* If one cuts off the heights in `B_r` at a level `M_r` that grows with `r`, the differences `Q_{r+1} K_{r+1} - Q_r K_r` are small on `χ` but not in norm. Then the factor `d_r²` in the first bound of (a) is lost: the state of `R ∖ B_r` conditioned on a rare event in `B_r` may have a large entropy.
+
+*For Lean.* The entropy inequalities in (a) hold for vectors cut off to finite boxes, where they are in QICLean, and pass to the limit by `LGT.BoxEntropy.tendsto_regionEntropy_boxState`; a cutoff by a box does not increase the weighted entropy. The variational bound is `LGT.siteEntropy_le_of_energy`.
 
 ## Theorem B: low states in different sectors of an on-site symmetry
 
 Let `U = ⊗_v U_v`, `U^m = 1`, commute with all terms, and let `W` be spanned by vectors `φ_χ`, **at most one in each sector** `U = χ`. If `δ < Δ`, then in each of these sectors `φ_χ` is the ground state with a gap of at least `Δ - δ`, since a vector of the sector orthogonal to `φ_χ` is orthogonal to `W`. So the area law in a sector and Lemma 2 with `c = 1` are enough. Here the gap is needed only in the sectors that occur in `W`, and the energies in the other sectors play no role.
 
-- *Fermion parity.* **Proved in Lean** for every compact matrix group on lattices placed in the plane, with the parity of the number of all fermions (so `q ≤ 2`) and with (M) for each low state as a second hypothesis: `LGT.YangMills.IsLinkBasis.exists_fermionEntropy_le_of_parity_sectors`, and for `SU(N)` `LGT.YangMills.exists_fermionEntropy_le_of_parity_sectors_specialUnitary`. The entropy of every normalized state in the span is at most `q C |∂A| + q log q`. The hypothesis on the energies is `LGT.FluxTail.IsGappedGroundSpaceOn`.
+- *Fermion parity.* **Proved in Lean** for lattices placed in the plane, with (M) for each low state as a second hypothesis: `LGT.YangMills.IsLinkBasis.exists_fermionEntropy_le_of_parities`, and for `SU(N)` on the open square `LGT.YangMills.exists_fermionEntropy_le_openSquare_of_parities`. The entropy of every normalized state in the span is at most `q C |∂A| + q log q`. The hypothesis on the energies is `LGT.FluxTail.IsGappedGroundSpaceOn`.
 - *`ℤ_m`.* The same proof should work with an auxiliary `ℤ_m` gauge field in place of the `ℤ₂` field. The enlarged theory has the sector as its physical space, the flux of the auxiliary field is a local symmetry, and the entropy changes by at most `log m` for a link of the boundary. Not written out; the torus needs the folding of the present proof.
 
 This covers even and odd superpositions of vacua that are exchanged by an on-site symmetry. **It does not cover massless staggered fermions**, where the broken symmetry contains a translation: a translation is not a product of operators of single sites, and there is no such auxiliary field.
@@ -119,12 +155,9 @@ The condition of Theorem A is almost a dichotomy. For an `A` as in Theorem A on 
 
 For vacua that are the same on all balls of polylogarithmic radius the constraints with `P` exist, and the steps from the surprisal on have to be proved for `W`. We have neither a proof nor a counterexample. With matter in the fundamental representation of `SU(N)` one does not expect such vacua; without it, in a deconfined phase, one does.
 
-## What a proof in Lean would need
+## What is left for a proof in Lean for gauge theories
 
-1. Lemmas 1 and 2. **Done**, in the form above.
-2. Steps 1 and 2 for a finite system: the filtered observable, its restriction to `W`, a smooth function of it and the truncation. The filtered evolution and its localization with large on-site terms exist (`Net/ProductTerms/PositiveConstraints.lean`, `Net/ProductTerms/RegionLocalization.lean`).
-3. The area law for `H` with one more local term, as a statement about the planar theorem (`LGT.LocalCutoff.exists_configEntropy_le_of_height_le`). For fermions on the torus this goes through the folding and the sign dressing again, which are written for the Kogut–Susskind terms. **This is the largest piece.**
-4. Step 3, the interaction picture and the sum over the balls.
-5. The four points on links. The cutoff could also be made first, which would bring all but (M) back to spins.
-
-Theorem B for the fermion parity is **done**. The next target is Theorem A for planar Hamiltonians with finitely many states at a site.
+1. Lemmas 1 and 2, Theorem B for the fermion parity, and Theorem A for spins are **done**.
+2. The area law for `H` with a finite family of additional bounded, even and gauge-invariant terms on balls, for lattices placed in the plane. For fermions this goes through the sign dressing, which is written for the Kogut–Susskind terms. **This is the largest piece.** The torus then follows by folding.
+3. The steps on filtered operators without a bound of the number of states of a link: the filter, the penalty with a cutoff of the heights, and step 3 with the moments of the heights ("Step 3 with infinitely many states at a site").
+4. (M) for `W` on the torus.
