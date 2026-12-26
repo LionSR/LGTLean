@@ -122,9 +122,9 @@ theorem pow_le_dotProduct_pow {A : Matrix ι ι ℝ} (hA : A.IsSymm) {x : ι →
 theorem pow_nonneg_entries {A : Matrix ι ι ℝ} (hA : ∀ p q, 0 ≤ A p q) (k : ℕ) (p q : ι) :
     0 ≤ (A ^ k) p q := by
   induction k generalizing p q with
-  | zero => rw [pow_zero, one_apply]; positivity
+  | zero => rw [pow_zero, Matrix.one_apply]; positivity
   | succ k ih =>
-    rw [pow_succ, mul_apply]
+    rw [pow_succ, Matrix.mul_apply]
     exact sum_nonneg fun r _ ↦ mul_nonneg (ih p r) (hA r q)
 
 theorem dotProduct_pow_le_walkSum {A : Matrix ι ι ℝ} (hA : ∀ p q, 0 ≤ A p q) {x : ι → ℝ}

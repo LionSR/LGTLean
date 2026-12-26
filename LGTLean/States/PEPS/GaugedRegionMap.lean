@@ -40,7 +40,7 @@ lattice. This file settles that case, for a connected region `Γ` and injective 
   Hamiltonian term of the source.
 
 **Scope restriction (finite gauge group):** the source allows a compact group. Recorded in
-`docs/paper-gaps/hvscv15_corners.tex`.
+`docs/paper-gaps/hvscv15_gauging_normalization.tex`.
 
 Source: arXiv:1407.1025v2, lines 189–212: the claim of `G`-injectivity (line 189), the region and
 the footnote on corners (line 193), the orthogonality of the bulk states (lines 200–204), and the

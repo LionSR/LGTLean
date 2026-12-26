@@ -40,7 +40,7 @@ lemma phase_ofAngles {n : ℕ} (s : Fin n → ℤ) (a : Fin n → ℝ) :
     phase s (ofAngles a) = Complex.exp (-Complex.I * ∑ i, s i * a i) := by
   rw [phase, Complex.ofReal_sum, mul_sum, Complex.exp_sum]
   refine prod_congr rfl fun i _ ↦ ?_
-  rw [ofAngles, fourier_coe_apply]
+  rw [ofAngles, AddCircle.fourier_coe_apply]
   congr 1
   have : (Real.pi : ℂ) ≠ 0 := Complex.ofReal_ne_zero.2 Real.pi_ne_zero
   push_cast

@@ -20,7 +20,8 @@ the gauge violation is improved from `O(t^{4.5})` to `O(t^{6.9–7.1})` (line 38
 post-processing strictly eliminates inter-irrep contributions, it prevents the wavefunction from
 leaking into unphysical irrep subspaces at any time scale" (line 417).
 
-This file considers the exact average over the gauge group `U(1)ⁿ` at each insertion.
+**Corrected (false-source, leakage):** see `docs/paper-gaps/lc26_gauge_twirl.tex`. This file
+considers the exact average over the gauge group `U(1)ⁿ` at each insertion.
 
 * `average_leak`: the averaged probability of leaving the physical sector is the sum of the
   probabilities over all sequences of sectors.
@@ -46,7 +47,7 @@ measure of `U(1)ⁿ`. -/
 abbrev Angles (n : ℕ) : Type := Fin n → UnitAddCircle
 
 /-- The character `e^{-i s·a}` for `a = 2πx`. -/
-noncomputable def phase (s : Fin n → ℤ) (x : Angles n) : ℂ := ∏ i, fourier (-s i) (x i)
+noncomputable def phase (s : Fin n → ℤ) (x : Angles n) : ℂ := ∏ i, AddCircle.fourier (-s i) (x i)
 
 /-- The joint eigenspaces of commuting Gauss operators `G_1, …, G_n` with integer eigenvalues:
 orthogonal projections `proj k` with sum one, on which `G_i` has the value `charge k i`. -/
@@ -96,28 +97,28 @@ lemma phase_zero (s : Fin n → ℤ) : phase s 0 = 1 := by simp [phase]
 lemma phase_zero_left (x : Angles n) : phase 0 x = 1 := by simp [phase]
 
 lemma phase_add (s : Fin n → ℤ) (x y : Angles n) : phase s (x + y) = phase s x * phase s y := by
-  simp [phase, ← prod_mul_distrib, fourier_apply, smul_add, AddCircle.toCircle_add]
+  simp [phase, ← prod_mul_distrib, AddCircle.fourier_apply, smul_add, AddCircle.toCircle_add]
 
 lemma star_phase_mul (s t : Fin n → ℤ) (x : Angles n) :
     (starRingEnd ℂ) (phase s x) * phase t x = phase (t - s) x := by
   simp only [phase, map_prod, ← prod_mul_distrib]
   refine prod_congr rfl fun i _ ↦ ?_
-  rw [← fourier_neg, ← fourier_add]
+  rw [← AddCircle.fourier_neg, ← AddCircle.fourier_add]
   congr 2; simp [sub_eq_add_neg]
 
 lemma continuous_phase (s : Fin n → ℤ) : Continuous (phase s) :=
-  continuous_finsetProd _ fun i _ ↦ (fourier (-s i)).continuous.comp (continuous_apply i)
+  continuous_finsetProd _ fun i _ ↦ (AddCircle.fourier (-s i)).continuous.comp (continuous_apply i)
 
 lemma integral_fourier (k : ℤ) :
-    ∫ x : UnitAddCircle, fourier k x = if k = 0 then (1 : ℂ) else 0 := by
+    ∫ x : UnitAddCircle, AddCircle.fourier k x = if k = 0 then (1 : ℂ) else 0 := by
   split_ifs with h
   · subst h; simp [measureReal_def]
-  · exact integral_eq_zero_of_add_right_eq_neg (fourier_add_half_inv_index h one_pos)
+  · exact integral_eq_zero_of_add_right_eq_neg (AddCircle.fourier_add_half_inv_index h one_pos)
 
 /-- The average of a character over the gauge group. -/
 lemma integral_phase (s : Fin n → ℤ) : ∫ x, phase s x = if s = 0 then 1 else 0 := by
   simp only [phase]
-  rw [integral_fintype_prod_volume_eq_prod (fun i (x : UnitAddCircle) ↦ (fourier (-s i) x : ℂ))]
+  rw [integral_fintype_prod_volume_eq_prod (fun i (x : UnitAddCircle) ↦ (AddCircle.fourier (-s i) x : ℂ))]
   simp only [integral_fourier, neg_eq_zero, prod_ite_zero, prod_const_one, mem_univ, true_implies,
     funext_iff, Pi.zero_apply]
 
@@ -137,7 +138,7 @@ lemma Sectors.gauge_add (S : Sectors n ι E) (x y : Angles n) :
 
 /-- The circuit is linear in each inserted operator. -/
 noncomputable def circuitMap {m : ℕ} (V₀ : Module.End ℂ E) (V : Fin m → Module.End ℂ E) :
-    MultilinearMap ℂ (fun _ : Fin m ↦ Module.End ℂ E) (Module.End ℂ E) :=
+    MultilinearMap (RingHom.id ℂ) (fun _ : Fin m ↦ Module.End ℂ E) (Module.End ℂ E) :=
   (LinearMap.mulLeft ℂ V₀).compMultilinearMap
     ((MultilinearMap.mkPiAlgebraFin ℂ m (Module.End ℂ E)).compLinearMap
       fun j ↦ LinearMap.mulRight ℂ (V j))
