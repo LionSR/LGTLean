@@ -12,16 +12,16 @@ import QICLean.Analysis.Majorization.CompoundMatrix
 /-!
 # The number of `SU(N)` invariants of fermions grows at most like a power of `N`
 
-`fermionMatrix M W` is the matrix of `W` on the states of fermions with `N` colors and `M` flavors, the
-`M`-th tensor power of the exterior algebra of `ℂ^N`. Its average over `SU(N)` is the projector on
-the invariants (`projector`), with diagonal entries `weightOf A ≥ 0`, and
+`fermionMatrix M W` is the matrix of `W` on the states of fermions with `N` colors and `M` flavors,
+the `M`-th tensor power of the exterior algebra of `ℂ^N`. Its average over `SU(N)` is the projector
+on the invariants (`projector`), with diagonal entries `weightOf A ≥ 0`, and
 `∫ det(1 + h W)^M dW = ∑_A h^{|A|} weightOf A`.
 
 `sum_weightOf_le`: the sum of the diagonal entries is at most `(N + 1)^(2^M)`.
 
 *Proof.* The absolute values of the entries `T_{AB}` do not change under permutations of the colors,
-which are in `SU(N)` up to signs. So `T_{AA} = ∑_B |T_{AB}|² ≥ n T_{AA}²`, where `n` is the number of
-images of `A`, and the sum of `T_{AA}` over the images is at most `1`. The number of classes of
+which are in `SU(N)` up to signs. So `T_{AA} = ∑_B |T_{AB}|² ≥ n T_{AA}²`, where `n` is the number
+of images of `A`, and the sum of `T_{AA}` over the images is at most `1`. The number of classes of
 states `A` under permutations is at most `(N + 1)^(2^M)`.
 
 These statements mention no gauge theory and belong in QICLean. They are used in

@@ -21,12 +21,13 @@ following). For fixed `h₁ > 1` and `N_c → ∞` this file proves
 
 For `N_f = 2` these are the entries `(4 ln h₁ / N_τ) N_c` and `-12 N_c` of the table in line 883.
 
-*Proof.* `det(1 + h W) = h^N det(1 + h⁻¹ W⁻¹)`, so it suffices to show `z₀(q) → 1` and `z₍₁₁₎(q) → 0`
-for `q < 1`. The coefficient of `q^k` in `z₀(q)` vanishes unless `N` divides `k`, and the sum of
-all coefficients is at most `(N + 1)^(2^M)`, `M = 2 N_f` (`sum_weightOf_le`).
+*Proof.* `det(1 + h W) = h^N det(1 + h⁻¹ W⁻¹)`, so it suffices to show `z₀(q) → 1` and
+`z₍₁₁₎(q) → 0` for `q < 1`. The coefficient of `q^k` in `z₀(q)` vanishes unless `N` divides `k`,
+and the sum of all coefficients is at most `(N + 1)^(2^M)`, `M = 2 N_f` (`sum_weightOf_le`).
 
-**Scope restriction (effective theory):** the formula of the source for the free energy to order `κ²`
-is taken as the definition (`pressureTwo`). Its derivation from the determinant is not formalized.
+**Scope restriction (effective theory):** the formula of the source for the free energy to order
+`κ²` is taken as the definition (`pressureTwo`). Its derivation from the determinant is not
+formalized.
 -/
 
 open Matrix MeasureTheory Finset Filter Topology LGT.DualWeights
