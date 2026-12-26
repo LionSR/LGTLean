@@ -1086,6 +1086,7 @@ import LGTLean.Models.YangMills.PositionTerms
 import LGTLean.Models.YangMills.QuasiLocalBasisChange
 import LGTLean.Models.YangMills.ReducedHamiltonian
 import LGTLean.Models.YangMills.ReflectedLattice
+import LGTLean.Models.YangMills.ReflectedTrace
 import LGTLean.Models.YangMills.RegisterSize
 import LGTLean.Models.YangMills.RepresentationLabels
 import LGTLean.Models.YangMills.Screening
