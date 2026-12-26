@@ -38,6 +38,8 @@ between this one and that with topological order.
 
 open Finset Matrix
 
+set_option linter.unusedSectionVars false
+
 noncomputable section
 
 namespace LGT.Z2

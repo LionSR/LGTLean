@@ -35,6 +35,8 @@ Here it is a statement about the operators on every finite torus.
 
 open Finset Matrix
 
+set_option linter.unusedSectionVars false
+
 noncomputable section
 
 namespace LGT.Z2
