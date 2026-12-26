@@ -2202,6 +2202,8 @@ import LGTLean.StrongCoupling.Fermions
 import LGTLean.StrongCoupling.HadronStates
 import LGTLean.StrongCoupling.HadronTrace
 import LGTLean.StrongCoupling.NegativeWeight
+import LGTLean.StrongCoupling.PositiveBasis
+import LGTLean.StrongCoupling.SignRule
 import LGTLean.StrongCoupling.ZeroDensity
 import LGTLean.SubsetMethod.Certificates
 import LGTLean.SubsetMethod.Determinant

@@ -2,7 +2,9 @@
 
 **Status: refuted for the model of the site states that is derived here on paper from the lattice action.** Proved in Lean for that model, for `SU(3)`
 and two flavors in the chiral limit: configurations of pion exchanges with negative weight exist at nonzero baryon
-number, in every basis of the hadron states, and also after the sum over the baryon numbers of all sites.
+number, in every basis of the hadron states, and also after the sum over the baryon numbers of all sites. The sign of
+every weight is known: without baryons all weights are nonnegative, and a baryon contributes a sign `-1` for every
+exchange of one of the four pions that acts at its site.
 
 ## The claim
 
@@ -29,6 +31,9 @@ The argument given is the diagonalization of the static lines and examples of ma
 | In every basis of the hadron states a sequence of intermediate states has a negative weight | `exists_path_neg` |
 | The sum over the baryon numbers of both sites is negative for `10/9 ≤ exp(μ_B/T) ≤ 39` | `summedWeight_neg` |
 | Three sites, eight exchanges, `μ_B = 0`, summed over all baryon numbers: `-368/729` | `summedWeight_chain` |
+| A basis with nonnegative matrix elements for every baryon number, up to a sign of the operators | `PositiveTable.exists_nonneg_basis` |
+| `(-1)^n` times the weight is nonnegative, for all sites, baryon numbers and exchanges | `sign_mul_weight_nonneg` |
+| All weights are nonnegative if every site has baryon number zero | `weight_nonneg_of_neutral` |
 
 No declaration uses an axiom besides `propext`, `Classical.choice` and `Quot.sound`. In the first example the traces for
 the baryon numbers `-2, …, 2` are `0, 1, -40, 36, 0` at one site and `0, 36, -40, 1, 0` at the other, and
@@ -93,10 +98,22 @@ So the sign problem is mild on these lattices. Up to the enumerated orders the s
 was not studied, and nothing is claimed about the results of the simulations in the source. What fails is the absence
 of negative weights.
 
-## Without baryons
+## The sign of every weight
 
-If every site has baryon number zero, no negative weight was found in about 350 000 random sequences for `SU(3)` and
-240 000 for `SU(2)`. A proof idea is described in `positivity_claims.md`; the question is open.
+Let `n` count, over the sites with nonzero baryon number, the exchanges of the pion with the labels `u, d'` that act at
+the site. Then `(-1)^n w ≥ 0` for every configuration on any finite set of sites, for fixed baryon numbers of the sites.
+So the claim of the source is true for this model without baryons, and with baryons the sign is explicit.
+
+*Proof.* At baryon number zero every color carries a pair of the four labels, and the hadron states are the polynomials
+of degree `N_c` in the six pairs modulo one quadratic relation (the coordinate ring of the Grassmannian of planes in
+`ℂ⁴`). After reversing the sign of `E_{ud'}` and `E_{d'u}` the relation reads `p₀ p₁ = z₁₁ z₂₂ + z₁₂ z₂₁`, and the operators act
+on the six variables with nonnegative coefficients. The monomials without `p₀ p₁` are a basis, and rewriting `p₀ p₁` keeps
+all coefficients nonnegative. For the baryon numbers `±1` the monomials in the four labels are such a basis without a
+change of sign. An exchange acts at two sites, so the two changes of sign cancel if both have baryon number zero.
+
+This argument is for every number of colors. The proof in Lean is for `SU(3)`, with the basis and the 216 relations as tables
+that the kernel checks. The choice of the pair `u, d'` is a convention; any other of the four pions gives an equivalent
+rule. Whether such a rule exists for three flavors was not studied.
 
 ## Prior work
 
