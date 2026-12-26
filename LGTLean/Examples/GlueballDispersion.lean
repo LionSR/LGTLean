@@ -127,7 +127,8 @@ open Classical in
 /-- **The glueballs of `SU(N)` at a given momentum.** There is an orthonormal basis `b` of the
 functions of a link, the matrix elements of the irreducible representations `J` with the electric
 energies `C(J)`, and there are `x₀, g, K > 0` and `K'` that depend on `N` and `D` only, with the
-following property. On the hypercubic torus of period `L ≥ 5` and dimension `D` let the coupling `β_{μν}` of a
+following property.
+On the hypercubic torus of period `L ≥ 5` and dimension `D` let the coupling `β_{μν}` of a
 plaquette depend on its directions only, let `0 < a`, `0 < θ ≤ x₀ a`, `|β_{μν}| ≤ θ`, let `n_c = 1`
 for `N = 2` and `n_c = 2` otherwise, and let `m` be the number of the plaquettes times `n_c`. Then
 `H = a Σ_e E_e² + Σ_p (β_p tr U_p + h.c.)` has orthonormal gauge-invariant eigenvectors
