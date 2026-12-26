@@ -425,6 +425,7 @@ import LGTLean.Reduction.GroundStateSector
 import LGTLean.Reduction.HeisenbergPicture
 import LGTLean.Reduction.InfiniteVolume
 import LGTLean.Reduction.InfiniteVolumeGroundState
+import LGTLean.Reduction.HoppingMatter
 import LGTLean.Reduction.HypercubicEnergyDensity
 import LGTLean.Reduction.HypercubicGauge
 import LGTLean.Reduction.LeastSector
