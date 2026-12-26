@@ -2,7 +2,7 @@
 
 Lean files in `LGTLean/Net/`: `PolygonCell.lean`, `ValenceBondIndependence.lean`, `ValenceBondCubic.lean`,
 `EulerianRelations.lean`, `EulerianCount.lean`, `EulerianSplit.lean`, `EulerianCut.lean`, `EulerianExact.lean`,
-`EulerianRank.lean`.
+`EulerianRank.lean`, `EulerianFixed.lean`.
 
 > we conjecture that all cells where the `n` inner sites form a single polygon, and each inner site is linked to
 > exactly one of `n` boundary sites, have the local independence property. Examples of such cells, for which we have
@@ -21,6 +21,7 @@ Lean files in `LGTLean/Net/`: `PolygonCell.lean`, `ValenceBondIndependence.lean`
 | The checkerboard lattice of arXiv:2607.15813 on every torus: at least `N_p + 2` | Lean, `EulerianState.finrank_span_ket_torus_add_le` |
 | Exactly `V + 2` on 4-edge-connected 4-regular multigraphs | Lean, `EulerianState.finrank_span_ket_add_eq` |
 | Exactly `N_p + 2` for the checkerboard lattice on every `a × b` torus, `a, b ≥ 2` | Lean, `EulerianState.finrank_span_ket_torus_add_eq` |
+| The coverings that contain one given singlet are independent, on these graphs and tori | Lean, `EulerianState.linearIndependent_ket_of_fixed`, `linearIndependent_ket_torus_of_fixed` |
 | 18 coverings and rank 12 on the `2 × 2` torus | Lean, `EulerianState.finrank_span_ket_torus_two` |
 | Exactly `V + 2` on every connected 4-regular graph | false |
 
@@ -134,5 +135,10 @@ computation.
 **Consequence.** The number of independent coverings on an `a × b` torus, `a, b ≥ 2`, is the number of six-vertex configurations minus `N_p + 2`.
 So the two numbers are not equal, and the growth with the size is the same.
 
-The proof in the source that coverings with a few fixed singlets are independent uses two finite statements given as "Numerical Result"
-(lines 662–676). They are not proved here.
+**One fixed singlet is enough** (Lean: `Net/EulerianFixed.lean`). The source proves that the coverings are independent if the covering of "a finite
+number (as low as 4) of adjacent checkerboard squares" is fixed (line 417). The proof uses three finite statements checked by computer, the "Numerical Results"
+(the first two in lines 662–676). By the theorem above a single fixed singlet suffices, without them. A relation between the coverings that contain it is
+`ε_S f(S)`, where the affine function `f` vanishes on all other coverings. Among these are a covering `T` and its reversal, those in which one of the two
+arrows is reversed. So the constant of `f` is zero, `f` is odd under reversal, and it vanishes everywhere, because the
+reversal of a covering that contains the singlet does not contain it. A single fixed arrow is not enough, since `1 + s_e` is a relation. The finite statements themselves, which
+are about strips with open ends, are not proved here.

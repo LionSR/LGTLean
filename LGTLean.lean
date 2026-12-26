@@ -516,6 +516,7 @@ import LGTLean.Net.DrivenEvolution
 import LGTLean.Net.EulerianCount
 import LGTLean.Net.EulerianCut
 import LGTLean.Net.EulerianExact
+import LGTLean.Net.EulerianFixed
 import LGTLean.Net.EulerianRank
 import LGTLean.Net.EulerianRelations
 import LGTLean.Net.EulerianSplit

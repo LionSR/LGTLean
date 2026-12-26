@@ -2741,4 +2741,5 @@ covered by such cells. For graphs of degree at most three the only connected exc
 (`Net/ValenceBondCubic.lean`). On 4-edge-connected
 4-regular multigraphs the states with one singlet at each vertex have exactly `|V| + 2` relations (`Net/Eulerian*.lean`), so on every
 `a × b` torus, `a, b ≥ 2`, the coverings of the checkerboard lattice span a space of dimension `#(six-vertex) - a b - 2`; this
-answers a question of arXiv:2607.15813. These files are to be moved to QICLean.
+answers a question of arXiv:2607.15813. The coverings that contain one given singlet are independent
+(`Net/EulerianFixed.lean`). These files are to be moved to QICLean.
