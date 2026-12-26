@@ -3,10 +3,18 @@
 **Checked independently** by another session, by hand and with its own programs: the proof for circumference 4 (sections 0 to 5) was
 found correct. Section 6 was only run again. Sections 7 and 8 were added after this check.
 
-**Status: argument on paper, with finite checks by computer.** In Lean are Fact 0 and section 2 (Lemmas 1 and 2, with
-`Γ` replaced by a quotient, see there). Sections 1 (for the windows of 18 columns), 3, 4 and 5 are not in Lean, and so the claim is not.
-Written to be checked by someone who has not seen the rest. The model and the literature are in
-`dynamics_candidates.md`, section on arXiv:2011.10055.
+**Status: proved in Lean for circumference 4**, in the form of sections 7 and 8 and without explicit constants:
+
+| Statement | Theorem in `LGTLean/Models/BilayerDimer/` |
+|---|---|
+| There are `C` and `ρ < 1` such that every fragment has at most `C ρ^X N_X` states, for every length `X` | `exists_card_fragment_le` |
+| The sector `W = 0`, `𝒬 = 0` has at least `N_X / (A (X + 1)³)` states, for `X ≥ 4` | `card_state_le_sector` |
+| **Every fragment has at most `C (X + 1)³ ρ^X` times the number of states of this sector**, for `X ≥ 4` | `exists_card_fragment_le_sector` |
+| The sector is a union of fragments; `𝒬 = Σ_φ φ Q_φ` | `fragment_subset_sector`, `totalCharge_eq_sum` |
+
+Not in Lean: the explicit constants of sections 3 to 5, the sectors with other values of `W` and `𝒬`, and circumference 6 (section 6).
+
+The model and the literature are in `dynamics_candidates.md`, section on arXiv:2011.10055.
 
 ## Statement
 
@@ -204,7 +212,7 @@ the part of the sector.
 
 ## 8. A shorter proof of the main bound
 
-This form needs no marked windows and no minimum over 70 × 70 pairs, gives a better rate, and is the one for Lean. It bounds `|F| / N_X` for every
+This form needs no marked windows and no minimum over 70 × 70 pairs, and is the one in Lean. It bounds `|F| / N_X` for every
 fragment, whatever its flux; sections 4 and 7 then give the part of a sector.
 
 Let `H = Γ ⋊ ℤ` with a generator `t`, `t a_φ t^{-1} = a_{φ+1}`. A column with the mask `m` on its left has the element

@@ -2561,9 +2561,9 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   the flux and the chiral subcharges, and `2^n` frozen states with the same values on the cylinder of
   length `4n`, so that these labels do not determine the fragments; conservation of the
   ordered word of the interlayer dimers, and `4^n` states of length `12n` in different fragments with
-  flux and subcharges zero; a bound for the number of ways to exchange closed pieces with the same
-  word (`Net/PingPongCount.lean`), the first step towards strong fragmentation without flux, which
-  is an argument on paper in `docs/conjectures/bilayer_dimer_flux_free.md`. For open strips with two floors
+  flux and subcharges zero; strong fragmentation without flux at circumference 4 (every fragment has an
+  exponentially small part of the states with both global charges zero, by a ping-pong bound in `ℓ²`,
+  `Net/PingPongCount.lean`), see `docs/conjectures/bilayer_dimer_flux_free.md`. For open strips with two floors
   an exponential number of fragments with equal twist is known from arXiv:1912.12102 and
   arXiv:2209.03109. See `docs/conjectures/dynamics_candidates.md`
 - [x] infinite sets of sites: every bound of the local transformation, the Lieb–Robinson bounds and
@@ -3810,6 +3810,10 @@ volume (the library's own statements; the question is in the outlook of 2110.069
 - [ ] a translation-invariant limit at every coupling, for example by averaging over translations;
   uniqueness among all ground states in infinite volume at strong coupling
 - [ ] the GNS representation of a ground state and its positive Hamiltonian
+- [x] `Models/Schwinger/ChargeSectors.lean`, `ChargeSectorsTenSites.lean`: the ordering of the charge sectors
+  of the lattice Schwinger model conjectured in arXiv:2409.13510 fails for some negative masses, on the lattice of the
+  source and on every even number of sites; `m ≥ 0` is open, record in
+  `docs/conjectures/one_dimensional_hamiltonian.md`
 
 Notes for whoever continues:
 
@@ -4106,6 +4110,11 @@ for every `N`, as `sp(2^{n-1})` and as a direct sum of `su(2^{N-1})` over half o
 classification of Pauli Lie algebras; the source has a fit. Left: the ladder. `Net/TransvectionClosure.lean`,
 `Net/PauliVector.lean`, `Net/PauliString.lean`, `Net/PauliLie.lean`, `Net/CornerSu.lean` and `Net/PauliSectors.lean` are to
 be moved to QICLean.
+
+Barren plateaus of the same circuits (`Models/Z2Chain/GradientVariance.lean`, `Models/Z2Ladder/GradientVariance.lean`, record in
+[`conjectures/z2_circuit_variance.md`](conjectures/z2_circuit_variance.md)): at fixed depth the variance of the derivative of the
+energy has a lower bound that does not depend on the size, on the chain and on the ladder. For deep circuits the variance
+decreases exponentially, on paper. Left: the other angles of GI, and the circuit ZZ. `Net/PauliCircuit.lean` is to be moved to QICLean.
 
 Particle number conserving rotations on a graph (`Net/HoppingLie.lean`, `Net/HoppingGraph.lean`, record in
 [`conjectures/number_conserving_rotations.md`](conjectures/number_conserving_rotations.md)): on a connected graph with a triangle

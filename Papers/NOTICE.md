@@ -376,6 +376,7 @@ their publishers. The top-level `LICENSE` does not apply to them.
 | [arXiv:2409.13510v1](https://arxiv.org/abs/2409.13510v1) | Simulating the Schwinger Model with a Regularized Variational Quantum Imaginary Time Evolution | Xiao-Wei Li, Fei Li, Jiapei Zhuang, Man-Hong Yung | `main.tex` | CC BY 4.0 |
 | [arXiv:2411.01079v1](https://arxiv.org/abs/2411.01079v1) | Adiabatic state preparation for digital quantum simulations of QED in 1 + 1D | Matteo D'Anna, Marina Krstic Marinkovic, Joao C. Pinto Barros | `apssamp.tex` | CC BY 4.0 |
 | [arXiv:2610.27080v1](https://arxiv.org/abs/2610.27080v1) | Rényi multi-entropy of graph states and the $n -> 1$ limit | Sriram Akella, Abhijit Gadde | `main.tex` | CC BY 4.0 |
+| [arXiv:2512.04174v1](https://arxiv.org/abs/2512.04174v1) | Deformed LDPC codes with spontaneously broken non-invertible duality symmetries | Pranay Gorantla, Tzu-Chen Huang | `Deformed_graph.tex` | non-exclusive-distrib 1.0 |
 
 arXiv:2410.18947, arXiv:2206.08909 and arXiv:2110.06942 are published under CC BY 4.0 and could be vendored with
 attribution; they are kept link only so that the directory has one rule.

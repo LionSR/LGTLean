@@ -124,6 +124,97 @@ theorem PingPong.energy_le [Fintype ι] {e : ι → Γ} (h : PingPong e) (f : Γ
     _ ≤ 2 * (n * energy f) + 2 * n * energy f := by gcongr
     _ = _ := by ring
 
+/-! ### Bounds for the norm -/
+
+/-- The norm of `f` in `ℓ²` is at most `c`. -/
+def NormLE (f : Γ → ℝ≥0) (c : ℝ≥0) : Prop := energy f ≤ ((c ^ 2 : ℝ≥0) : ℝ≥0∞)
+
+omit [Group Γ] in
+theorem NormLE.apply_le {f : Γ → ℝ≥0} {c : ℝ≥0} (h : NormLE f c) (g : Γ) : f g ≤ c := by
+  have h1 := (le_tsum (fun w ↦ ((f w ^ 2 : ℝ≥0) : ℝ≥0∞)) g).trans h
+  exact (pow_le_pow_iff_left₀ zero_le zero_le two_ne_zero).1 (ENNReal.coe_le_coe.1 h1)
+
+omit [Group Γ] in
+theorem NormLE.mono {f : Γ → ℝ≥0} {c d : ℝ≥0} (h : NormLE f c) (hcd : c ≤ d) : NormLE f d :=
+  h.trans (ENNReal.coe_le_coe.2 (pow_le_pow_left₀ zero_le hcd 2))
+
+theorem NormLE.translate {f : Γ → ℝ≥0} {c : ℝ≥0} (h : NormLE f c) (u : Γ) :
+    NormLE (fun w ↦ f (u⁻¹ * w)) c := by
+  rwa [NormLE, energy_translate]
+
+omit [Group Γ] in
+theorem normLE_zero (c : ℝ≥0) : NormLE (fun _ : Γ ↦ 0) c := by simp [NormLE, energy]
+
+omit [Group Γ] in
+/-- A function with the value 1 at one element and 0 otherwise. -/
+theorem normLE_single [DecidableEq Γ] (u : Γ) : NormLE (fun w ↦ if w = u then 1 else 0) 1 := by
+  rw [NormLE, energy, tsum_eq_single u fun w hw ↦ by simp [hw]]
+  simp
+
+omit [Group Γ] in
+theorem NormLE.add {f g : Γ → ℝ≥0} {c d : ℝ≥0} (hf : NormLE f c) (hg : NormLE g d) :
+    NormLE (fun w ↦ f w + g w) (c + d) := by
+  rcases eq_or_ne c 0 with rfl | hc
+  · have : ∀ w, f w = 0 := fun w ↦ le_antisymm (hf.apply_le w) zero_le
+    simpa [this] using hg
+  rcases eq_or_ne d 0 with rfl | hd
+  · have : ∀ w, g w = 0 := fun w ↦ le_antisymm (hg.apply_le w) zero_le
+    simpa [this] using hf
+  -- `(a + b)² ≤ (c + d) (a² / c + b² / d)`
+  have key (a b : ℝ≥0) : (a + b) ^ 2 ≤ (c + d) * c⁻¹ * a ^ 2 + (c + d) * d⁻¹ * b ^ 2 := by
+    have hc' : (0 : ℝ) < c := by positivity
+    have hd' : (0 : ℝ) < d := by positivity
+    rw [← NNReal.coe_le_coe]
+    push_cast
+    have e : ((c : ℝ) + d) * (c : ℝ)⁻¹ * a ^ 2 + (c + d) * (d : ℝ)⁻¹ * b ^ 2 - (a + b) ^ 2 =
+        (d * a - c * b) ^ 2 / (c * d) := by
+      field_simp
+      ring
+    have : (0 : ℝ) ≤ (d * a - c * b) ^ 2 / (c * d) := by positivity
+    linarith
+  calc energy (fun w ↦ f w + g w)
+      ≤ ∑' w, ((((c + d) * c⁻¹ : ℝ≥0) : ℝ≥0∞) * ((f w ^ 2 : ℝ≥0) : ℝ≥0∞) +
+          (((c + d) * d⁻¹ : ℝ≥0) : ℝ≥0∞) * ((g w ^ 2 : ℝ≥0) : ℝ≥0∞)) := by
+        refine tsum_le_tsum fun w ↦ ?_
+        have := ENNReal.coe_le_coe.2 (key (f w) (g w))
+        rw [← ENNReal.coe_mul, ← ENNReal.coe_mul, ← ENNReal.coe_add]
+        exact this
+    _ = (((c + d) * c⁻¹ : ℝ≥0) : ℝ≥0∞) * energy f + (((c + d) * d⁻¹ : ℝ≥0) : ℝ≥0∞) * energy g := by
+        rw [tsum_add, ENNReal.tsum_mul_left, ENNReal.tsum_mul_left]
+        rfl
+    _ ≤ (((c + d) * c⁻¹ : ℝ≥0) : ℝ≥0∞) * ((c ^ 2 : ℝ≥0) : ℝ≥0∞) +
+          (((c + d) * d⁻¹ : ℝ≥0) : ℝ≥0∞) * ((d ^ 2 : ℝ≥0) : ℝ≥0∞) := by
+        gcongr
+        · exact hf
+        · exact hg
+    _ = _ := by
+        rw [← ENNReal.coe_mul, ← ENNReal.coe_mul, ← ENNReal.coe_add]
+        congr 1
+        field_simp
+
+omit [Group Γ] in
+theorem NormLE.sum {κ : Type*} (s : Finset κ) {f : κ → Γ → ℝ≥0} {c : κ → ℝ≥0}
+    (h : ∀ i ∈ s, NormLE (f i) (c i)) : NormLE (fun w ↦ ∑ i ∈ s, f i w) (∑ i ∈ s, c i) := by
+  classical
+  induction s using Finset.induction_on with
+  | empty => simpa using normLE_zero (Γ := Γ) 0
+  | insert a s ha ih =>
+    simp only [sum_insert ha]
+    exact (h a (mem_insert_self _ _)).add (ih fun i hi ↦ h i (mem_insert_of_mem hi))
+
+/-- The norm of the sum of `n` translates by elements that play ping-pong. -/
+theorem PingPong.normLE [Fintype ι] {e : ι → Γ} (h : PingPong e) {f : Γ → ℝ≥0} {c d : ℝ≥0}
+    (hf : NormLE f c) (hd : 4 * (Fintype.card ι : ℝ≥0) ≤ d ^ 2) :
+    NormLE (fun w ↦ ∑ i, f ((e i)⁻¹ * w)) (d * c) := by
+  refine (h.energy_le f).trans ?_
+  calc _ ≤ ((4 * (Fintype.card ι : ℝ≥0) : ℝ≥0) : ℝ≥0∞) * ((c ^ 2 : ℝ≥0) : ℝ≥0∞) := by
+        push_cast
+        gcongr
+        exact_mod_cast hf
+    _ ≤ _ := by
+        rw [← ENNReal.coe_mul, mul_pow]
+        exact ENNReal.coe_le_coe.2 (by gcongr)
+
 /-! ### Counting products -/
 
 /-- The product `u 0 * e 0 (b 0) * u 1 * e 1 (b 1) * ⋯ * v`. -/
