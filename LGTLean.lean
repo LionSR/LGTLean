@@ -1927,6 +1927,7 @@ import LGTLean.Reduction.EigenstateCut
 import LGTLean.Reduction.EncodeRange
 import LGTLean.Reduction.EnergyColumn
 import LGTLean.Reduction.EnergyConjugation
+import LGTLean.Reduction.EnergyConjugationStep
 import LGTLean.Reduction.EnergyCreator
 import LGTLean.Reduction.EnergyDensity
 import LGTLean.Reduction.EnergyDensityGauge
@@ -2023,6 +2024,7 @@ import LGTLean.Reduction.GaussPenaltyUniform
 import LGTLean.Reduction.GaussPenaltyWindow
 import LGTLean.Reduction.GaussRotationProtection
 import LGTLean.Reduction.GaussScheduleProtection
+import LGTLean.Reduction.GradedFamily
 import LGTLean.Reduction.GroundStateBox
 import LGTLean.Reduction.GroundStateBoxOn
 import LGTLean.Reduction.GroundStateExistence
@@ -2182,7 +2184,16 @@ import LGTLean.Reduction.UniformTrotter.TrialState
 import LGTLean.Reduction.UniformTrotter.TruncatedGates
 import LGTLean.Reduction.VacuumCreator
 import LGTLean.Reduction.VacuumEquation
+import LGTLean.Reduction.VacuumExchange
+import LGTLean.Reduction.VacuumGrading
+import LGTLean.Reduction.VacuumPair
+import LGTLean.Reduction.VacuumPairGap
+import LGTLean.Reduction.VacuumPairGenerator
+import LGTLean.Reduction.VacuumPairStates
+import LGTLean.Reduction.VacuumPairStep
+import LGTLean.Reduction.VacuumParts
 import LGTLean.Reduction.VacuumPenaltyGap
+import LGTLean.Reduction.VacuumStage
 import LGTLean.Reduction.VariationalGap
 import LGTLean.Reduction.WeakCouplingGroundState
 import LGTLean.Reduction.WeakCouplingTwist

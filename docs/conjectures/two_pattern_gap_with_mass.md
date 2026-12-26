@@ -1,6 +1,6 @@
 # The gap above two patterns with a small mass
 
-Status: paper argument with one independent reading (section 7), nothing in Lean. It extends Theorem A of `two_pattern_gap.md`
+Status: the general theorem is proved in Lean (`LGT.PatternGap.exists_vacuum_transform`, `LGT.PatternGap.exists_vacuum_isGappedGroundSpaceOn`, `LGTLean/Reduction/VacuumPairGap.lean` and `VacuumPairStates.lean`): one ground state with a gap of the order of `min(J, μ|𝔼|)`, or two low states in a small volume, for a vacuum and a false vacuum that a symmetry of the terms exchanges up to the mass. That massless quarks with a small mass added satisfy its hypotheses is a paper argument with one independent reading (section 7), not in Lean. It extends Theorem A of `two_pattern_gap.md`
 (Lean: `LGT.PatternGap.exists_gap`). Constants depend on the dimension, `N` and `κ₀` only and are not computed.
 
 ## 1. Statement
