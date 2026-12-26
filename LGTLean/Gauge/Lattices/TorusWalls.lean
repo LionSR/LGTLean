@@ -22,9 +22,9 @@ the translations in the directions of `I`, so in one of the other directions the
 
 The same with probabilities `a_x ∈ [0, 1]` in place of the signs: for independent random signs that
 are `+` with the probabilities `a_x`, the mean number of the links with different signs is
-`Σ_{(x, y)} (a_x (1 - a_y) + a_y (1 - a_x))`, and it is at least `2 D` times the probability that the signs
-are not all equal. So if the `a_x` are multiples of `1/N` and not all zero or all one, the sum is
-at least `2 D/N` (`LGT.TorusWalls.two_mul_div_le_sum_walls`).
+`Σ_{(x, y)} (a_x (1 - a_y) + a_y (1 - a_x))`, and it is at least `2 D` times the probability
+that the signs are not all equal. So if the `a_x` are multiples of `1/N` and not all zero or all
+one, the sum is at least `2 D/N` (`LGT.TorusWalls.two_mul_div_le_sum_walls`).
 
 For the lattice gauge theory with staggered fermions at strong coupling `N a_x` is the number of the
 quarks or holes at a vertex, and the sum is the energy of the walls between the two vacua; see
