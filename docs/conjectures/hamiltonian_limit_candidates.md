@@ -569,7 +569,8 @@ by computing the latter for ensembles of small lattice size", with a footnote: a
   between the two fields the Pfaffian vanishes (`LGT.ReducedStaggered.exists_pfaffian_eq_zero`). The operator
   `LGT.ReducedStaggered.fermionMatrix` is transcribed from `covdif`; the source does not state the boundary condition.
 * Reason. In the real basis `ψ = ∑ σ_A χ_A` of the source the matrix is real and antisymmetric, so all its eigenvalues are
-  imaginary: the exception named in the footnote is the general case. With links diagonal in this basis the matrix is a
+  imaginary, and quartets in the complex plane do not occur. The footnote names the right mechanism, imaginary pairs that
+  cross the origin; what fails is that this is an exception. With links diagonal in this basis the matrix is a
   sum of four staggered matrices with `±1` links; their determinants are `256, 256, 256, -256`.
 * The lattice of extent two is special, since the two neighbours of a site in one direction coincide. Numerically the sign
   changes in the same way on `2³ × 4` and `4⁴`.
@@ -580,4 +581,37 @@ by computing the latter for ensembles of small lattice size", with a footnote: a
 * What it means. The algorithm of the source uses `|Pf|`, in a range of `β` where the sign is not constant in the tests
   above. This does not show that the condensate reported there is wrong; its simulations were not repeated.
 * No mention of the sign was found in one web search and in the later papers at hand that cite the source.
-* If only one of the two groups is gauged, the Pfaffian was positive in all tests. A proof is in preparation.
+* If only the first group is gauged, `V = 1`, the Pfaffian has one sign for every lattice, every link field and every field `φ`
+  in the Lie algebra of this group (`LGT.ReducedStaggered.exists_pfaffian_oneGroup_eq`, `OneGroup.lean`): up to a constant
+  it is `det D ≥ 0` for the operator `D` on doublets.
+  The field has to belong to the gauged group: with only `V` gauged and `φ` in the adjoint representation of the first group
+  both signs occur (numerically, 2 of 60 random fields here and 17 of 300 in the independent check).
+* The theorems take `φ` antihermitian, which makes the matrix real. The source is not explicit: its pairing of eigenvalues
+  needs this, but its weight `Tr φ²/(2λ²)` is Gaussian for a Hermitian `φ`. The counterexample has `φ = 0`.
+* Another session of this project reproduced the sign change with its own code from the source. It found a field with four
+  changed links on `2⁴` with block determinants `256, 256, -256, 256`, and both signs also with periodic boundary conditions.
+  For independent Haar-distributed links and `φ = 0` it found 1469 of 3000 Pfaffians negative on `2⁴`, 185 of 400 on `4 × 2³`
+  and 10 of 16 on `4⁴`; with `V = 1` none was negative.
+
+**11. One reduced staggered doublet of `SU(2)`: the Pfaffian has one sign, without exception (Lean).** Two claims of the same
+group of authors, known from simulations up to an exception or altogether:
+
+* Catterall and Butt, arXiv:1810.00853v1, `SU2.tex`, lines 180–184: the structure of the spectrum "ensures that the Pfaffian
+  is positive definite", with a footnote: "An exception to this can occur if the fermion operator develops a purely real
+  eigenvalue which is then unpaired. We have seen no sign of such eigenvalues in our simulations."
+* Catterall, Galvez, Hubisz, Mehta and Veernala, arXiv:1112.1855v2, `4fermiPRD.tex`, footnote in line 367: "In practice we
+  observe that the Pfaffian is in fact not only real but also always positive definite so multiples of two flavors
+  should be possible too." Its simulations have four flavours and the weight `Pf²`, so they do not depend on the sign.
+
+In Lean: `LGT.ReducedStaggered.exists_pfaffian_doublet_eq` (`LGTLean/Models/ReducedStaggered/Doublet.lean`).
+
+* Hypotheses: the lattice `(ℤ/L)^d` with `L` even and `d ≥ 1`, links in `SU(2)`, arbitrary real hopping coefficients `r_μ(x)`, and the
+  site mass `m ε(x) ε_{ab}` with real `m`. The first paper has `r = ½ η_μ(x)`, with its one-link mass also a real addition to `r`.
+  The second has `r = η_μ(x) + G φ_μ(x) ε(x) ξ_μ(x)` with a real scalar field and `m = 0`. The boundary condition is part of `r`.
+* Statement: the Pfaffian is a constant, which depends only on the lattice and the order of the variables, times a
+  nonnegative number. "Positive definite" has to be read as "not negative". So the exception of the first paper does not
+  occur, and in the second paper the odd multiples of two flavours have no sign problem, as the authors expected.
+* Proof. Between even and odd sites the matrix has quaternion entries, so its determinant is not negative. With the mass one
+  eliminates the even sites; the Pfaffian is `det Q` for the quaternionic square root `Q` of `m² + B† B`.
+* The arguments are short and use only the pseudoreality that the authors use. The point is that they need no numerical input.
+

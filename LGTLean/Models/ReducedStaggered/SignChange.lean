@@ -19,9 +19,12 @@ by computing the latter for ensembles of small lattice size", with the footnote 
 eigenvalues come only in pairs which allows for a sign change if such an eigenvalue crosses the
 origin. While this is logically possible we have not seen any sign of this in our simulations."
 
-In the real basis `χ_A` the matrix is real and antisymmetric, so all its eigenvalues are
-imaginary, and the case of the footnote is the general one. This file gives an explicit field on
-the `2⁴` lattice, antiperiodic in the last direction, with `φ = 0`:
+In the real basis `χ_A` the matrix is real and antisymmetric, so all its eigenvalues are imaginary:
+quartets that are neither real nor imaginary do not occur, and the case of the footnote, whose
+mechanism the source names correctly, is the general one and not an exception.
+
+This file gives an explicit field on the `2⁴` lattice, antiperiodic in the last direction, with
+`φ = 0`:
 
 * `LGT.ReducedStaggered.pfaffian_flipped_eq_neg`: for link fields `U`, `V` in `SU(2)` that differ
   from `1` on five links, the Pfaffian is minus that of the trivial field `U = V = 1`, which is
@@ -35,7 +38,7 @@ algorithm of the source uses, differs from the Pfaffian by a sign that is not co
 
 ## The field
 
-On the five links the adjoint action `χ ↦ U χ V†` is diagonal in the basis `σ_A`, with entries
+On the five links the action `χ ↦ U χ V†` is diagonal in the basis `σ_A`, with entries
 `±1`. The fermion matrix is then the direct sum of four staggered matrices with link variables
 `±1`, one for each `A`. Between the even and the odd sites they are integer matrices of size
 eight, with determinants `256, 256, 256, -256`; for the trivial field all four are `256`.

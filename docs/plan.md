@@ -4084,7 +4084,10 @@ limit.
 
 **Reduced staggered fermions with gauge group `SU(2) × SU(2)`** (`Models/ReducedStaggered/`, same record): the Pfaffian of
 arXiv:2111.01001v1, stated there to be generically positive, changes sign when both groups are gauged
-(`LGT.ReducedStaggered.pfaffian_flipped_eq_neg`). Left: positivity when one group is gauged.
+(`LGT.ReducedStaggered.pfaffian_flipped_eq_neg`). With one gauged group it has one sign
+(`LGT.ReducedStaggered.exists_pfaffian_oneGroup_eq`), and so has the Pfaffian of one doublet with a staggered mass
+(`LGT.ReducedStaggered.exists_pfaffian_doublet_eq`), as arXiv:1810.00853v1 and arXiv:1112.1855v2 found in simulations. To be
+moved to QICLean: `Models/ReducedStaggered/QuaternionicPfaffian.lean`.
 
 **Two fermion determinants** (same record): for the two-dimensional fermion of arXiv:hep-lat/0001011v5 the product
 `det Λ · ∏_x det U₀(x)` is nonnegative for every `U(N)` gauge field
