@@ -382,6 +382,8 @@ their publishers. The top-level `LICENSE` does not apply to them.
 | [arXiv:2503.20566v3](https://arxiv.org/abs/2503.20566v3) | Accurate Gauge-Invariant Tensor Network Simulations for Abelian Lattice Gauge Theory in (2+1)D: ground state and real-time dynamics | Yantao Wu, Wen-Yuan Liu | `main_v2.tex` | CC BY 4.0 |
 | [arXiv:1108.2276v1](https://arxiv.org/abs/1108.2276v1) | Dualities and the phase diagram of the $p$-clock model | G. Ortiz, E. Cobanera, Z. Nussinov | `duality_BKT.tex` | arXiv non-exclusive |
 | [arXiv:2405.14830v2](https://arxiv.org/abs/2405.14830v2) | Deep learning lattice gauge theories | Anuj Apte, Anthony Ashmore, Clay Cordova, Tzu-Chen Huang | `main.tex` | arXiv non-exclusive |
+| [arXiv:2208.03333v2](https://arxiv.org/abs/2208.03333v2) | Overcoming exponential scaling with system size in Trotter-Suzuki implementations of constrained Hamiltonians: 2+1 U(1) lattice gauge theories | Dorota M. Grabowska, Christopher Kane, Benjamin Nachman, Christian W. Bauer | `NewMain_V2.tex` | CC BY 4.0 |
+| [arXiv:2606.20242v1](https://arxiv.org/abs/2606.20242v1) | Mitigating Trotter Errors via Post-Processed Symmetry Restoration | Sangjin Lee, Sangkook Choi | `CTEM.tex` | non-exclusive-distrib 1.0 |
 
 arXiv:2410.18947, arXiv:2206.08909 and arXiv:2110.06942 are published under CC BY 4.0 and could be vendored with
 attribution; they are kept link only so that the directory has one rule.

@@ -272,27 +272,6 @@ theorem IsInvariantEigenbasis.nonempty {J : Type*} {φ : J → ℓ²((∀ v, κM
   exact h0 (toL2_injective (productBasis bM fun _ : E ↦ b)
     (by rw [map_zero, ← norm_eq_zero, ← sq_eq_zero_iff, h3]))
 
-omit [Fintype V] [DecidableEq V] [DecidableEq E] in
-/-- **The Gibbs state of the pure theory on all states exists** at every temperature. -/
-theorem IsLinkBasis.exists_isPureThermal (hT : IsColourBasis T) (hev : ∀ k, 0 ≤ ev k)
-    (plaq : P → Σ x : V, Λ.Path x x) (ha : ∀ e, 0 < a e) (β : P → ℂ) {β₀ : ℝ} (hβ₀ : 0 < β₀) :
-    ∃ (η : Type (max uE uκ)) (ψ : η → ConfigL2 E κ) (lam p : η → ℝ) (z : ℝ),
-      IsPureThermal hb Λ plaq a β β₀ ψ lam p z := by
-  classical
-  have h0 : (⊤ : Submodule ℂ (ConfigL2 E κ)) ≠ ⊥ := fun h1 ↦ by
-    have h2 : (ketL2 fun _ ↦ o : ConfigL2 E κ) ∈ (⊥ : Submodule ℂ (ConfigL2 E κ)) :=
-      h1 ▸ Submodule.mem_top
-    have h3 := orthonormal_ketL2.1 (fun _ : E ↦ o)
-    rw [(Submodule.mem_bot ℂ).1 h2, norm_zero] at h3
-    exact zero_ne_one h3
-  obtain ⟨η, ψ, lam, p, z, h1, -, h2, -⟩ := LGT.exists_isThermalFamily
-    (T := ∑ i, hb.magneticOperator (β i) (plaq i).2.steps)
-    (fun k ↦ Finset.sum_nonneg fun e _ ↦ mul_nonneg (ha e).le (hev (k e))) hβ₀
-    (hb.summable_exp_electric hT ha hβ₀)
-    (isSelfAdjoint_sum _ fun _ _ ↦ hb.isSelfAdjoint_magneticOperator _ _) ⊤
-    isClosed_univ h0 (fun _ _ ↦ Submodule.mem_top) fun _ _ _ _ _ ↦ Submodule.mem_top
-  exact ⟨η, ψ, lam, p, z, h1, fun x ↦ h2 x Submodule.mem_top⟩
-
 end Existence
 
 section Partition

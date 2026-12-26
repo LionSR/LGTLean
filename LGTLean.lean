@@ -174,6 +174,8 @@ import LGTLean.Examples.MPS.D10
 import LGTLean.Examples.MPS.GlobalSymmCounterexample
 import LGTLean.Examples.MPS.NonUnitaryGauge
 import LGTLean.Examples.MPS.SU2Gauss
+import LGTLean.Examples.MagneticDeconfinement
+import LGTLean.Examples.MagneticDeconfinementTrace
 import LGTLean.Examples.MassiveFalseVacuum
 import LGTLean.Examples.MassiveQuarkAreaLaw
 import LGTLean.Examples.MassiveVacuum

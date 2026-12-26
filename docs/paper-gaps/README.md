@@ -392,24 +392,10 @@ Notes:
   gauge group with links in the representation basis, on every lattice, finite or
   infinite, and with every matter. The spectrum, gap, ground-space degeneracy, loop
   operators and duality of the `ℤ₂` theory go beyond the sources.
-- `zcr16_u1_strong_coupling_gap.tex` (scope restriction, resolved): the
-- `qd_torus_scope.tex` (scope restriction, open): the ground space of the
-  quantum double of a finite group in the gauge-invariant sector
-  (arXiv:1409.3085, lines 603–605) is described on every lattice by the gauge
-  orbits of flat configurations; its dimension, not in the sources, is
-  computed on the `L × L` square torus (commuting pairs up to conjugation), on
-  the hypercubic torus of any dimension (commuting tuples) and on closed
-  surfaces.
-- `z2_square_scope.tex` (scope restriction, open): the strong-coupling
-  statements of arXiv:1503.02312 (lines 1075–1157) are formalized for `ℤ₂` on
-  finite lattices, with the gap `8κ` on the `L × L` torus for `L ≥ 4`; the
-  toric-code limit (arXiv:1407.1025, lines 249–283) on the torus without the
-  ground-space degeneracy; Wegner's duality, not in the sources, under two
-  hypotheses on the plaquettes that hold on the open rectangle.
 - `z4_square_scope.tex` (scope restriction, open): the equivalence of the `ℤ₄`
   theory with two copies of the `ℤ₂` theory (arXiv:2503.20566) is proved on open
   rectangles without charges; on a torus the spectra differ.
-- `zcr16_u1_strong_coupling_gap.tex` (scope restriction, open): the
+- `zcr16_u1_strong_coupling_gap.tex` (scope restriction, resolved): the
   strong-coupling spectrum of compact QED without charges (arXiv:1503.02312,
   lines 1075–1132) is formalized on every lattice, finite or infinite, with the
   gap `2g²` of the plaquette excitation on `ℤ^d`, `d ≥ 2`, and on the `L × L`
