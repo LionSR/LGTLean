@@ -3,10 +3,10 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
+import LGTLean.Gauge.Lattices.HypercubicTorusConnected
 import LGTLean.Gauge.ShortestPath
 import LGTLean.Models.YangMills.BrokenString
 import LGTLean.Models.YangMills.CentralChargeBound
-import LGTLean.Realization.HypercubicWindings
 
 /-!
 # String breaking in the static potential of `SU(N)` with dynamical quarks
@@ -17,7 +17,7 @@ hypercubic torus of any dimension `d ≥ 1` and side `L`, without truncation of 
 `H = a Σ_e E_e² + Σ_p (β_p tr U_p + h.c.) + Σ_x m_x ψ†_x ψ_x + Σ_e (t_e ψ†_x U_e ψ_y + h.c.)`,
 
 with `|β_p|, |t_e| ≤ θ` and a staggered mass, `m_x = ± M` with opposite signs at neighbouring
-vertices. Let `E₀` be the lowest energy, `E(x, y)` the one with a static quark at `x` and a static
+vertices, which exists for even `L` (`LGT.YangMills.exists_isStaggeredMass`). Let `E₀` be the lowest energy, `E(x, y)` the one with a static quark at `x` and a static
 antiquark at `y ≠ x`, `r` the distance of `x` and `y`, `σ = a C_F` with `C_F = (N² - 1)/(2N)`, and
 `Δ = min(σ, M)`. If `256 e N d θ ≤ Δ`, then
 
@@ -169,8 +169,8 @@ theorem add_min_mul_le_pairEnergy (hD : Continuous D) (hU : ∀ g, D g ∈ unita
   have h6 : Real.exp 1 * (√2 ^ 4 * v / Δ) * ((2 * z : ℕ) : ℝ) * (3 * ((4 : ℕ) : ℝ) + 4) ≤ 1 := by
     rw [h4]
     push_cast
-    rw [show Real.exp 1 * (4 * v / Δ) * (2 * z) * (3 * 4 + 4) = 128 * Real.exp 1 * z * v / Δ by ring,
-      div_le_one hΔ]
+    rw [show Real.exp 1 * (4 * v / Δ) * (2 * z) * (3 * 4 + 4) =
+      128 * Real.exp 1 * z * v / Δ by ring, div_le_one hΔ]
     exact hweak
   have h7 := hK.add_min_mul_le_minMaxValue_static
     (bW := fun v ↦ Pi.basisFun ℂ ((pairColour x y v).Index n)) (R := pairRep D x y) μ hD hU hT
@@ -272,6 +272,16 @@ variable {L d : ℕ} [NeZero L] [LinearOrder (Fin d → ZMod L)] {n : Type u} [F
   (μ : Measure (specialUnitaryGroup n ℂ)) [IsFiniteMeasure μ] [μ.IsMulLeftInvariant]
   [μ.IsOpenPosMeasure]
 
+omit [LinearOrder (Fin d → ZMod L)] in
+/-- A torus with two different vertices has a side of at least two. -/
+theorem fact_one_lt_of_ne {x y : Fin d → ZMod L} (hxy : x ≠ y) : Fact (1 < L) := by
+  refine ⟨?_⟩
+  by_contra h
+  obtain rfl : L = 1 := by
+    have := NeZero.ne L
+    omega
+  exact hxy (Subsingleton.elim x y)
+
 /-- The lowest energy with a static quark at `x` and a static antiquark at `y`. -/
 theorem staticEnergy_pairColour {a : (Fin d → ZMod L) × Fin d → ℝ} {m : (Fin d → ZMod L) → ℝ}
     {β : (Fin d → ZMod L) × {μν : Fin d × Fin d // μν.1 < μν.2} → ℂ}
@@ -282,7 +292,202 @@ theorem staticEnergy_pairColour {a : (Fin d → ZMod L) × Fin d → ℝ} {m : (
         (fun _ ↦ parity) x y :=
   rfl
 
+variable {a₀ M θ : ℝ} {m : (Fin d → ZMod L) → ℝ}
+  {β : (Fin d → ZMod L) × {μν : Fin d × Fin d // μν.1 < μν.2} → ℂ}
+  {t : (Fin d → ZMod L) × Fin d → ℂ}
+
+/-- **The static potential of `SU(N)` with dynamical quarks grows linearly until the string can
+break**: with `σ = a C_F`, `|m_x| ≥ M` of any signs, `|β_p|, |t_e| ≤ θ`, `Δ = min(σ, M)` and
+`256 e N d θ ≤ Δ`,
+
+`E(x, y) ≥ E₀ + (1 - 64 e N d θ/Δ) min(σ r, 2 M)`
+
+if every path from `x` to `y` has at least `r` links. -/
+theorem add_min_mul_le_staticEnergy (hd : 1 ≤ d) (ha : 0 < a₀) (hM : 0 < M) (hθ : 0 ≤ θ)
+    (hm : ∀ x, M ≤ |m x|) (hβ : ∀ p, ‖β p‖ ≤ θ) (ht : ∀ e, ‖t e‖ ≤ θ)
+    (hstrong : 256 * Real.exp 1 * Fintype.card n * d * θ ≤ min (a₀ * fundamentalCasimir n) M)
+    {x y : Fin d → ZMod L} (hxy : x ≠ y) {r : ℕ}
+    (hr : ∀ p : (hypercubicTorus L d).Path x y, r ≤ p.length) :
+    minMaxValue (fun _ ↦ basis n) μ
+          (massiveHamiltonian (Λ := hypercubicTorus L d) hT β (hypercubicSquares L d) t
+            (fun _ ↦ a₀) m)
+          (system (hypercubicTorus L d) fun x ↦ massiveMatter (specialUnitaryHom n) (m x)).physical
+            0 +
+        (1 - 64 * Real.exp 1 * Fintype.card n * d * θ / min (a₀ * fundamentalCasimir n) M) *
+          min (a₀ * fundamentalCasimir n * r) (2 * M) ≤
+      staticEnergy (Λ := hypercubicTorus L d) μ hT (fun _ ↦ a₀) β (hypercubicSquares L d) m t
+        (pairColour x y) := by
+  have : Fact (1 < L) := fact_one_lt_of_ne hxy
+  have hC : 0 < fundamentalCasimir n := fundamentalCasimir_pos
+  have hΔ : 0 < min (a₀ * fundamentalCasimir n) M := lt_min (by positivity) hM
+  have hN : (0 : ℝ) ≤ Fintype.card n := Nat.cast_nonneg _
+  have hlen : ∀ p, (hypercubicSquares L d p).2.length ≤ 4 := fun p ↦ by
+    simp [hypercubicSquares, hypercubicPlaquette, Lattice.Path.length]
+  have hq : ∀ e, #{p | e ∈ (hypercubicSquares L d p).2.links} ≤ 2 * (d - 1) := fun e ↦ by
+    convert card_filter_mem_links_hypercubicSquares_le e
+  have hz : ∀ x, #{e | x = (hypercubicTorus L d).src e ∨ x = (hypercubicTorus L d).dst e} ≤
+      2 * d := fun x ↦ by
+    convert card_filter_incident_hypercubicTorus_le x
+  obtain ⟨g, hg, ζ, hζ1, hζ0, hgζ⟩ := exists_mem_center_specialUnitaryGroup n
+  have hζ : ‖ζ‖ = 1 := by
+    obtain ⟨i⟩ := (inferInstance : Nonempty n)
+    have h1 := congrFun (congrFun (mem_unitaryGroup_iff.1 (specialUnitaryHom_mem_unitaryGroup g)) i)
+      i
+    rw [hgζ, star_smul, star_one, smul_mul_smul_comm, one_mul, Matrix.smul_apply,
+      Matrix.one_apply_eq, smul_eq_mul, mul_one, Complex.star_def, Complex.mul_conj'] at h1
+    have h2 : ‖ζ‖ ^ 2 = 1 := by exact_mod_cast h1
+    exact (pow_eq_one_iff_of_nonneg (norm_nonneg _) two_ne_zero).1 h2
+  obtain ⟨p⟩ := hypercubicTorus_connected x y
+  have h0 := physical_massiveMatter_ne_bot (Λ := hypercubicTorus L d) (D := specialUnitaryHom n) m
+  have hne := physical_pair_ne_bot μ continuous_specialUnitaryHom
+    specialUnitaryHom_mem_unitaryGroup hT hxy h0 p fun _ ↦ basis n
+  have h1 := add_min_mul_le_pairEnergy (Λ := hypercubicTorus L d) (μ := μ) (hT := hT) (β := β)
+    (plaq := hypercubicSquares L d) (ε := t) (m := m) (v := Fintype.card n * θ)
+    continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup
+    (hasLinkGap_specialUnitary hT) hΔ le_rfl (min_le_left _ _) (min_le_right _ _) hm
+    (mul_nonneg hN hθ) (fun p ↦ mul_le_mul_of_nonneg_left (hβ p) hN)
+    (fun e ↦ mul_le_mul_of_nonneg_left (ht e) hN) hlen hq hz (by omega) (by
+      push_cast
+      linarith) hg hζ hζ1 hgζ hxy hr hne
+  rw [staticEnergy_pairColour]
+  refine le_trans (le_of_eq ?_) h1
+  congr 3
+  push_cast
+  ring
+
+/-- **The static potential of `SU(N)` with staggered quarks is linear and then constant**: the
+bounds of the module docstring, for a shortest path `p` from `x` to `y`. -/
+theorem staticEnergy_staggered_mem_Icc (hd : 1 ≤ d) (ha : 0 < a₀) (hM : 0 < M) (hθ : 0 ≤ θ)
+    (hm : IsStaggeredMass L d M m) (hβ : ∀ p, ‖β p‖ ≤ θ) (ht : ∀ e, ‖t e‖ ≤ θ)
+    (hstrong : 256 * Real.exp 1 * Fintype.card n * d * θ ≤ min (a₀ * fundamentalCasimir n) M)
+    {x y : Fin d → ZMod L} (hxy : x ≠ y) (p : (hypercubicTorus L d).Path x y)
+    (hp : ∀ p' : (hypercubicTorus L d).Path x y, p.length ≤ p'.length) :
+    staticEnergy (Λ := hypercubicTorus L d) μ hT (fun _ ↦ a₀) β (hypercubicSquares L d) m t
+          (pairColour x y) -
+        minMaxValue (fun _ ↦ basis n) μ
+          (massiveHamiltonian (Λ := hypercubicTorus L d) hT β (hypercubicSquares L d) t
+            (fun _ ↦ a₀) m)
+          (system (hypercubicTorus L d) fun x ↦ massiveMatter (specialUnitaryHom n) (m x)).physical
+            0 ∈
+      Set.Icc
+        ((1 - 64 * Real.exp 1 * Fintype.card n * d * θ / min (a₀ * fundamentalCasimir n) M) *
+          min (a₀ * fundamentalCasimir n * p.length) (2 * M))
+        (min (a₀ * fundamentalCasimir n * p.length)
+          (2 * M + 2 * (a₀ * fundamentalCasimir n) + 16 * Fintype.card n * d * θ)) := by
+  have : Fact (1 < L) := fact_one_lt_of_ne hxy
+  have hC : 0 < fundamentalCasimir n := fundamentalCasimir_pos
+  have hΔ : 0 < min (a₀ * fundamentalCasimir n) M := lt_min (by positivity) hM
+  have hN : (0 : ℝ) ≤ Fintype.card n := Nat.cast_nonneg _
+  have hmM : ∀ x, M ≤ |m x| := fun x ↦ (hm.abs_eq x).ge
+  have h0 := physical_massiveMatter_ne_bot (Λ := hypercubicTorus L d) (D := specialUnitaryHom n) m
+  have htr : ∀ i, (T i).val.trace = 0 := fun i ↦ (mem_lieAlgebra_specialUnitary _).1 (T i).property
+  have hCas := hT.sum_mul_self_eq_fundamentalCasimir
+  have hlower := add_min_mul_le_staticEnergy hT μ hd ha hM hθ hmM hβ ht hstrong hxy hp
+  refine ⟨by linarith, le_min ?_ ?_⟩
+  · have h1 := minMaxValue_pair_le_string (Λ := hypercubicTorus L d)
+      (K := massiveCouplings (hypercubicTorus L d) hT (fun _ ↦ a₀) β (hypercubicSquares L d) m t)
+      (bM := fun _ ↦ basis n) (τ := fun _ ↦ parity) μ continuous_specialUnitaryHom
+      specialUnitaryHom_mem_unitaryGroup hT ha.le (fun _ ↦ rfl) hCas htr
+      (fun v ↦ isFermionSite_massiveMatter _ (m v)) hxy h0 p
+      (Lattice.Path.card_links_eq_length_of_shortest p hp)
+    rw [staticEnergy_pairColour, sub_le_iff_le_add']
+    exact h1
+  · obtain ⟨x', p₁, hx', hp₁, hp₁1⟩ := hm.exists_path_neg hM hd x
+    obtain ⟨y', p₂, hy', hp₂, hp₂1⟩ := hm.exists_path_pos hM hd y
+    have hlen : ∀ p, (hypercubicSquares L d p).2.length ≤ 4 := fun p ↦ by
+      simp [hypercubicSquares, hypercubicPlaquette, Lattice.Path.length]
+    have hq : ∀ e, #{p | e ∈ (hypercubicSquares L d p).2.links} ≤ 2 * (d - 1) := fun e ↦ by
+      convert card_filter_mem_links_hypercubicSquares_le e
+    have hz : ∀ x, #{e | x = (hypercubicTorus L d).src e ∨ x = (hypercubicTorus L d).dst e} ≤
+        2 * d := fun x ↦ by
+      convert card_filter_incident_hypercubicTorus_le x
+    have hθ' : 0 ≤ Real.exp 1 * Fintype.card n * d * θ := by positivity
+    have h1 := pairEnergy_le_broken (Λ := hypercubicTorus L d) (μ := μ) (hT := hT) (β := β)
+      (plaq := hypercubicSquares L d) (ε := t) (m := m) (v := Fintype.card n * θ)
+      continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup
+      (hasLinkGap_specialUnitary hT) hΔ (min_le_left _ _)
+      (fun x ↦ (min_le_right _ _).trans (hmM x))
+      (mul_nonneg hN hθ) (fun p ↦ mul_le_mul_of_nonneg_left (hβ p) hN)
+      (fun e ↦ mul_le_mul_of_nonneg_left (ht e) hN) hlen hq hz (by omega) (by
+        push_cast
+        linarith) hCas htr hxy hx' hy' p₁ (by convert hp₁) p₂ (by convert hp₂)
+    have h2 : hoppingCost n (hypercubicTorus L d) t x' y' ≤ 8 * Fintype.card n * d * θ := by
+      have h3 := sum_norm_incident_hypercubicTorus_le ht ({x', y'} : Finset (Fin d → ZMod L))
+      have h4 : ((({x', y'} : Finset (Fin d → ZMod L)).card : ℕ) : ℝ) ≤ 2 := by
+        exact_mod_cast Finset.card_le_two
+      have h5 : ∑ e with (hypercubicTorus L d).src e = x' ∨ (hypercubicTorus L d).dst e = x' ∨
+          (hypercubicTorus L d).src e = y' ∨ (hypercubicTorus L d).dst e = y', ‖t e‖ ≤
+            2 * (2 * d * θ) := by
+        refine le_trans (le_of_eq (Finset.sum_congr (Finset.filter_congr fun e _ ↦ ?_)
+          fun _ _ ↦ rfl)) (h3.trans (mul_le_mul_of_nonneg_right h4 (by positivity)))
+        simp only [Finset.mem_insert, Finset.mem_singleton]
+        tauto
+      rw [hoppingCost]
+      nlinarith [mul_le_mul_of_nonneg_left h5 hN]
+    have h6 : ((p₁.length : ℝ) + p₂.length) ≤ 2 := by
+      have h7 : (p₁.length : ℝ) ≤ 1 := by exact_mod_cast hp₁1
+      have h8 : (p₂.length : ℝ) ≤ 1 := by exact_mod_cast hp₂1
+      linarith
+    have h9 := mul_le_mul_of_nonneg_left h6 (by positivity : 0 ≤ a₀ * fundamentalCasimir n)
+    rw [hm.abs_eq, hm.abs_eq] at h1
+    rw [staticEnergy_pairColour, sub_le_iff_le_add']
+    refine h1.trans ?_
+    linarith
+
 end SpecialUnitary
+
+/-- **String breaking in the static potential of `SU(N)` with staggered quarks**, `N ≥ 2`, in any
+dimension `d ≥ 1`. For every `δ > 0` there is a number `x₀ > 0` with the following property. Let
+`σ = a C_F` be the energy of a link in the defining representation, `M > 0` the staggered mass, and
+let the couplings of the plaquettes and of the hopping terms be at most `θ ≤ x₀ min(σ, M)`. Then for
+every side `L` and all vertices `x ≠ y`, at the distance `r = |p|`,
+
+`(1 - δ) min(σ r, 2 M) ≤ E(x, y) - E₀ ≤ min(σ r, 2 M + 2 σ + 16 N d θ)`.
+
+The number `x₀` does not depend on `L`, on `x` and `y`, or on `a` and `M`. -/
+theorem exists_quark_string_breaking (n : Type u) [Fintype n] [LinearOrder n] [Nontrivial n]
+    {d : ℕ} (hd : 1 ≤ d) {δ : ℝ} (hδ : 0 < δ) :
+    ∃ x₀ : ℝ, 0 < x₀ ∧ ∀ (L : ℕ) [NeZero L] [LinearOrder (Fin d → ZMod L)] {ι : Type}
+      [Fintype ι] [DecidableEq ι] {T : ι → lieAlgebra (specialUnitaryHom n)} (hT : IsColourBasis T)
+      (μ : Measure (specialUnitaryGroup n ℂ)) [IsFiniteMeasure μ] [μ.IsMulLeftInvariant]
+      [μ.IsOpenPosMeasure] {a₀ M θ : ℝ} {m : (Fin d → ZMod L) → ℝ}
+      {β : (Fin d → ZMod L) × {μν : Fin d × Fin d // μν.1 < μν.2} → ℂ}
+      {t : (Fin d → ZMod L) × Fin d → ℂ}, 0 < a₀ → 0 < M → 0 ≤ θ →
+      θ ≤ x₀ * min (a₀ * fundamentalCasimir n) M → IsStaggeredMass L d M m →
+      (∀ p, ‖β p‖ ≤ θ) → (∀ e, ‖t e‖ ≤ θ) →
+      ∀ {x y : Fin d → ZMod L}, x ≠ y → ∀ p : (hypercubicTorus L d).Path x y,
+        (∀ p' : (hypercubicTorus L d).Path x y, p.length ≤ p'.length) →
+        staticEnergy (Λ := hypercubicTorus L d) μ hT (fun _ ↦ a₀) β (hypercubicSquares L d) m t
+              (pairColour x y) -
+            minMaxValue (fun _ ↦ basis n) μ
+              (massiveHamiltonian (Λ := hypercubicTorus L d) hT β (hypercubicSquares L d) t
+                (fun _ ↦ a₀) m)
+              (system (hypercubicTorus L d) fun x ↦
+                massiveMatter (specialUnitaryHom n) (m x)).physical 0 ∈
+          Set.Icc ((1 - δ) * min (a₀ * fundamentalCasimir n * p.length) (2 * M))
+            (min (a₀ * fundamentalCasimir n * p.length)
+              (2 * M + 2 * (a₀ * fundamentalCasimir n) + 16 * Fintype.card n * d * θ)) := by
+  have hN : (0 : ℝ) < Fintype.card n := by exact_mod_cast Fintype.card_pos
+  have hd' : (0 : ℝ) < d := by exact_mod_cast hd
+  have hK : 0 < 256 * Real.exp 1 * Fintype.card n * d := by positivity
+  refine ⟨min 1 δ / (256 * Real.exp 1 * Fintype.card n * d), div_pos (lt_min one_pos hδ) hK, ?_⟩
+  intro L _ _ ι _ _ T hT μ _ _ _ a₀ M θ m β t ha hM hθ hθx hm hβ ht x y hxy p hp
+  have hC : 0 < fundamentalCasimir n := fundamentalCasimir_pos
+  set Δ := min (a₀ * fundamentalCasimir n) M with hΔdef
+  have hΔ : 0 < Δ := lt_min (by positivity) hM
+  have h1 : 256 * Real.exp 1 * Fintype.card n * d * θ ≤ min 1 δ * Δ := by
+    rw [div_mul_eq_mul_div, le_div_iff₀ hK] at hθx
+    linarith
+  have h2 : 256 * Real.exp 1 * Fintype.card n * d * θ ≤ Δ :=
+    h1.trans (mul_le_of_le_one_left hΔ.le (min_le_left _ _))
+  have h3 : 64 * Real.exp 1 * Fintype.card n * d * θ / Δ ≤ δ := by
+    rw [div_le_iff₀ hΔ]
+    have h4 := h1.trans (mul_le_mul_of_nonneg_right (min_le_right 1 δ) hΔ.le)
+    have h5 : 0 ≤ Real.exp 1 * Fintype.card n * d * θ := by positivity
+    linarith
+  obtain ⟨h4, h5⟩ := staticEnergy_staggered_mem_Icc hT μ hd ha hM hθ hm hβ ht h2 hxy p hp
+  refine ⟨le_trans (mul_le_mul_of_nonneg_right (by linarith) ?_) h4, h5⟩
+  exact le_min (by positivity) (by positivity)
 
 end YangMills
 
