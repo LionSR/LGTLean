@@ -267,8 +267,8 @@ theorem IsStaggeredMass.exists_colour {L d N : ℕ} [NeZero L] {M : ℝ} {m : (F
     exact_mod_cast h2
 
 /-- **The model on the torus**: the energies `u` of the links, the full sublattice `s` and the
-energy `κ₁` of one full vertex of the empty sublattice, with the couplings as bounded families for every
-exponential weight. -/
+energy `κ₁` of one full vertex of the empty sublattice, with the couplings as bounded families for
+every exponential weight. -/
 structure IsTorusModel {N : ℕ} {ι : Type*} [Fintype ι]
     (T : ι → lieAlgebra (specialUnitaryHom (Fin N))) {κ : Type}
     (b : Module.Basis κ ℂ (Space (specialUnitaryHom (Fin N)))) (ev : κ → ℝ) (o : κ) {d L : ℕ}
@@ -377,8 +377,8 @@ theorem IsQuarkLinkBasis.exists_isTorusModel {N : ℕ}
     (card_fermionSites_le fun p ↦ card_links_hypercubicSquares p)
     (fun c ↦ by convert card_filter_fermionSites_hypercubicTorus_le hd c) (c₀ := c₀) hc₀
   have hcoup : ∀ c₀ : ℝ, 0 ≤ c₀ → ∃ w, IsBoundedFamily
-      (freeEnergy o (splitEnergy (fun _ ↦ a₀) ev u₀) s (2 * M) (Δ / 4)) freeSupport (Δ / 4) (freeSpace b (hypercubicTorus L d) o
-        (splitEnergy (fun _ ↦ a₀) ev u₀) (Δ / 4) (2 * M) s r)
+      (freeEnergy o (splitEnergy (fun _ ↦ a₀) ev u₀) s (2 * M) (Δ / 4)) freeSupport (Δ / 4)
+      (freeSpace b (hypercubicTorus L d) o (splitEnergy (fun _ ↦ a₀) ev u₀) (Δ / 4) (2 * M) s r)
       (∑ i, couplingFamily b (hypercubicTorus L d) (hypercubicSquares L d) β t r i) w ∧
         HasWeight c₀ w (couplingConstant N d c₀ * θ / (Δ / 4)) := fun c₀ hc₀ ↦ by
     obtain ⟨w, hw, hwt⟩ := hfam c₀ hc₀
