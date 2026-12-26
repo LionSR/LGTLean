@@ -33,7 +33,7 @@ Hamiltonian, with a bound for the gap.
 product of `X_e` over the four links at every vertex; `LGT.QubitField.exists_gap` applies.
 
 **Not proved here.** The constant `96 e` is not optimal, and nothing is said about the region
-between this one and that with topological order.
+between this one and that with topological order (`LGT.Z2.exists_twoFieldPhases`).
 -/
 
 open Finset Matrix

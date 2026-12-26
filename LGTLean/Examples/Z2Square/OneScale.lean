@@ -208,9 +208,9 @@ theorem oscillation_le {κ β J : ℝ} (hκ : 0 ≤ κ) (hβ : β < 0) (hJ : 0 �
   exact (mul_le_mul_of_nonneg_left (h3.trans ((half_pow_le M R (r - 1)).trans h4))
     zero_le_two).trans (by linarith)
 
-/-- **The influence of the boundary at one scale**, with fewer constants. -/
-theorem exists_oscillation_le_pow {κ β J : ℝ} (hκ : 0 ≤ κ) (hβ : β < 0) (hJ : 0 < J) (M R : ℕ) :
-    ∃ C c : ℝ, 0 ≤ C ∧ 0 < c ∧ ∀ m : ℕ, IsGoodStep κ β M R m → ∀ r : ℕ, 0 < r →
+/-- **The influence of the boundary at one scale**, with constants that do not depend on `κ`. -/
+theorem exists_oscillation_le_pow {β J : ℝ} (hβ : β < 0) (hJ : 0 < J) (M R : ℕ) :
+    ∃ C c : ℝ, 0 ≤ C ∧ 0 < c ∧ ∀ κ : ℝ, 0 ≤ κ → ∀ m : ℕ, IsGoodStep κ β M R m → ∀ r : ℕ, 0 < r →
       ∀ s : ℝ, 0 ≤ s → ∀ i : BoxPlaq (scaleSides r m) ⊕ BoxLink (scaleSides r m),
         (∀ j, (cellCorner i j : ℕ) = blockSide 2 (m + 1) j * r) →
           oscillation (boxSet (scaleSides r m))
@@ -223,7 +223,7 @@ theorem exists_oscillation_le_pow {κ β J : ℝ} (hκ : 0 ≤ κ) (hβ : β < 0
           C * (s * r ^ 3 + r ^ 3 * Real.exp (-(c * r))) := by
   set c := min (2 * J) (dualRate M R) with hc
   refine ⟨81 + 9 * Real.exp (2 * J) + 17, c, by positivity, lt_min (by linarith) (dualRate_pos M R),
-    fun m hm r hr s hs i hi ↦ (oscillation_le hκ hβ hJ.le hm hr hs i hi).trans ?_⟩
+    fun κ hκ m hm r hr s hs i hi ↦ (oscillation_le hκ hβ hJ.le hm hr hs i hi).trans ?_⟩
   have hr1 : (1 : ℝ) ≤ r := Nat.one_le_cast.2 hr
   have h1 : Real.exp (-(2 * J * r)) ≤ Real.exp (-(c * r)) := Real.exp_le_exp.2 (by
     have := mul_le_mul_of_nonneg_right (min_le_left (2 * J) (dualRate M R)) (Nat.cast_nonneg' r)
