@@ -3588,6 +3588,9 @@ volume (the library's own statements; the question is in the outlook of 2110.069
 - [x] `DualWeights/ChiralModelVertex.lean`: the vertex functions of the weak coupling expansion of the
   principal chiral model are positive, stated without proof in arXiv:1705.03368; self-contained, record
   in `docs/conjectures/positivity_claims.md`
+- [x] `DualWeights/DecouplingOperators.lean`: the decoupling operators of `SU(N)` link integrals are
+  dependent, a question left open in arXiv:1911.08389; self-contained, record in
+  `docs/conjectures/positivity_claims.md`
 - [x] `StrongCoupling/`: negative weights in two-flavor strong coupling QCD in continuous time at
   nonzero baryon number, against arXiv:2212.11328 and arXiv:2112.11875, and the sign of every weight; the model of a site is
   derived on paper; for three flavors a negative weight without baryons; self-contained, record in `docs/conjectures/strong_coupling_two_flavors.md`
