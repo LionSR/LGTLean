@@ -5,6 +5,7 @@ Authors: LGTLean contributors
 -/
 import LGTLean.Examples.MasslessThermal
 import LGTLean.Examples.PatternTorus
+import LGTLean.Examples.StaggeredTransition
 import LGTLean.Examples.ThermalDisorder
 import LGTLean.Reduction.ThermalExchange
 
@@ -236,17 +237,25 @@ theorem IsLinkBasis.exists_covariance_le_torus {G : Type*} [Group G] {n : Type*}
 
 /-! ### The staggered density -/
 
-/-- **The staggered density** `s_v = (-1)^v (2 n_v/N - 1)` of a configuration. It is one at every
-vertex if the even vertices are full and the odd ones empty, and minus one in the opposite case. -/
-def staggeredDensity {κ : Type*} {L d : ℕ} (N : ℕ) (v : Fin d → ZMod L)
+/-- **The staggered density** `s_v = (-1)^v (2 n_v/N - 1)` of a configuration on the torus. It is
+one at every vertex if the even vertices are full and the odd ones empty, and minus one in the
+opposite case. -/
+abbrev torusStaggeredDensity {κ : Type*} {L d : ℕ} (N : ℕ) (v : Fin d → ZMod L)
     (x : ((Fin d → ZMod L) × Fin d) ⊕ (Fin d → ZMod L) → κ × Finset (Fin N)) : ℝ :=
-  (if evenVertex L d v then 1 else -1) * (2 * #(x (.inr v)).2 / N - 1)
+  staggeredDensity (Fin N) (evenVertex L d) v (x (.inr v)).2
 
-theorem abs_staggeredDensity_le {κ : Type*} {L d N : ℕ} (v : Fin d → ZMod L)
+theorem torusStaggeredDensity_eq {κ : Type*} {L d N : ℕ} (v : Fin d → ZMod L)
     (x : ((Fin d → ZMod L) × Fin d) ⊕ (Fin d → ZMod L) → κ × Finset (Fin N)) :
-    |staggeredDensity N v x| ≤ 1 := by
+    torusStaggeredDensity N v x =
+      (if evenVertex L d v then 1 else -1) * (2 * #(x (.inr v)).2 / N - 1) := by
+  rw [torusStaggeredDensity, staggeredDensity, Fintype.card_fin]
+  split_ifs <;> ring
+
+theorem abs_torusStaggeredDensity_le {κ : Type*} {L d N : ℕ} (v : Fin d → ZMod L)
+    (x : ((Fin d → ZMod L) × Fin d) ⊕ (Fin d → ZMod L) → κ × Finset (Fin N)) :
+    |torusStaggeredDensity N v x| ≤ 1 := by
   have h1 : |(if evenVertex L d v then 1 else -1 : ℝ)| = 1 := by split_ifs <;> simp
-  rw [staggeredDensity, abs_mul, h1, one_mul, abs_le]
+  rw [torusStaggeredDensity_eq, abs_mul, h1, one_mul, abs_le]
   have h2 : (#(x (.inr v)).2 : ℝ) ≤ N := by
     exact_mod_cast (card_le_univ _).trans_eq (Fintype.card_fin N)
   have h3 : (0 : ℝ) ≤ #(x (.inr v)).2 := Nat.cast_nonneg _
@@ -288,9 +297,9 @@ theorem exists_staggered_correlation_le_torus {N : ℕ} (hN : 2 ≤ N)
           IsQuarkGibbsState b ev o a t β r β₀ ψ lam p z) ∧
         ∀ {η : Type} {ψ : η → _} {lam p : η → ℝ} {z : ℝ},
           IsQuarkGibbsState b ev o a t β r β₀ ψ lam p z →
-          (∀ v, configMean p ψ (staggeredDensity N v) = 0) ∧
+          (∀ v, configMean p ψ (torusStaggeredDensity N v) = 0) ∧
           ∀ v w, v ≠ w →
-            |configMean p ψ fun x ↦ staggeredDensity N v x * staggeredDensity N w x| ≤
+            |configMean p ψ fun x ↦ torusStaggeredDensity N v x * torusStaggeredDensity N w x| ≤
               covarianceConst (2 * 2 ^ N) 1 1 1 1 * Real.exp (-latticeDist v w) := by
   classical
   have : Nontrivial (Fin N) := Fin.nontrivial_iff_two_le.2 hN
@@ -341,14 +350,14 @@ theorem exists_staggered_correlation_le_torus {N : ℕ} (hN : 2 ≤ N)
   have hCi : ∀ φ χ, ⟪Cj φ, Cj χ⟫_ℂ = ⟪φ, χ⟫_ℂ := fun φ χ ↦ by
     rw [← ContinuousLinearMap.adjoint_inner_right]
     exact congrArg _ (DFunLike.congr_fun (Unitary.mem_iff.1 hCj.mem_unitary).1 χ)
-  have hmean : ∀ v, configMean p ψ (staggeredDensity N v) = 0 := fun v ↦ by
+  have hmean : ∀ v, configMean p ψ (torusStaggeredDensity N v) = 0 := fun v ↦ by
     have h1 := hG.thermal.mean_eq_zero_of_exchange
       (isSelfAdjoint_sum _ fun i _ ↦ hF.isSelfAdjoint hf.unitary r i)
       (𝓥 := physicalSubspace b (FermionFock.basis (Fin N)) (hypercubicTorus L d)
         (fun _ ↦ FermionFock.matter (specialUnitaryHom (Fin N))) o ∅)
-      hG.physical hG.complete hCi hCjF hCt (fun x y hxy ↦ ?_) (abs_staggeredDensity_le v)
+      hG.physical hG.complete hCi hCjF hCt (fun x y hxy ↦ ?_) (abs_torusStaggeredDensity_le v)
       fun x y hxy ↦ ?_
-    · exact_mod_cast (hG.thermal.hasSum_configMean (abs_staggeredDensity_le v)).unique h1
+    · exact_mod_cast (hG.thermal.hasSum_configMean (abs_torusStaggeredDensity_le v)).unique h1
     · rw [latticeEnergy, latticeEnergy]
       congr 1
       exact sum_congr rfl fun e _ ↦ congrArg (a * ·) (hCj.electric x y hxy true e)
@@ -360,7 +369,7 @@ theorem exists_staggered_correlation_le_torus {N : ℕ} (hN : 2 ≤ N)
       have h4 : (N : ℝ) ≠ 0 := by
         have : N ≠ 0 := by omega
         exact_mod_cast this
-      rw [staggeredDensity, staggeredDensity, h3]
+      rw [torusStaggeredDensity_eq, torusStaggeredDensity_eq, h3]
       field_simp
       ring
   refine ⟨hmean, fun v w hvw ↦ ?_⟩
@@ -368,31 +377,32 @@ theorem exists_staggered_correlation_le_torus {N : ℕ} (hN : 2 ≤ N)
   set A : Fin 2 →
       ConfigL2 (((Fin d → ZMod L) × Fin d) ⊕ (Fin d → ZMod L)) (κ × Finset (Fin N)) →L[ℂ]
         ConfigL2 (((Fin d → ZMod L) × Fin d) ⊕ (Fin d → ZMod L)) (κ × Finset (Fin N)) :=
-    fun i ↦ mulOp (staggeredDensity N (![w, v] i)) 1 (abs_staggeredDensity_le _) with hA
+    fun i ↦ mulOp (torusStaggeredDensity N (![w, v] i)) 1 (abs_torusStaggeredDensity_le _) with hA
   have hAn : ∀ i, ‖A i‖ ≤ 1 := fun i ↦ ContinuousLinearMap.opNorm_le_bound _ zero_le_one
     fun φ ↦ norm_mulOp_apply_le _ _ _ zero_le_one φ
   have hprod : ∀ x : ((Fin d → ZMod L) × Fin d) ⊕ (Fin d → ZMod L) → κ × Finset (Fin N),
-      |staggeredDensity N v x * staggeredDensity N w x| ≤ 1 := fun x ↦ by
+      |torusStaggeredDensity N v x * torusStaggeredDensity N w x| ≤ 1 := fun x ↦ by
     rw [abs_mul]
-    exact (mul_le_mul (abs_staggeredDensity_le v x) (abs_staggeredDensity_le w x) (abs_nonneg _)
-      zero_le_one).trans_eq (one_mul 1)
-  have hA01 : A 0 * A 1 = mulOp (fun x ↦ staggeredDensity N v x * staggeredDensity N w x) 1
+    exact (mul_le_mul (abs_torusStaggeredDensity_le v x) (abs_torusStaggeredDensity_le w x)
+      (abs_nonneg _) zero_le_one).trans_eq (one_mul 1)
+  have hA01 : A 0 * A 1 = mulOp
+      (fun x ↦ torusStaggeredDensity N v x * torusStaggeredDensity N w x) 1
       hprod := ContinuousLinearMap.ext fun φ ↦ lp.ext (funext fun x ↦ by
-    change (staggeredDensity N w x : ℂ) * ((staggeredDensity N v x : ℂ) * φ x) = _
+    change (torusStaggeredDensity N w x : ℂ) * ((torusStaggeredDensity N v x : ℂ) * φ x) = _
     rw [mulOp_apply]
     push_cast
     ring)
   have key := H L hL2 ha hβ₀ htθ hβθ hya hθ hG (A := A) (R := fun i ↦ {.inr (![w, v] i)})
     (ℓ := latticeDist v w) (fun i ↦ (isSiteNet_evenNet _ _ r).mulOp_mem _ _ fun x x' hx ↦ by
-      rw [staggeredDensity, staggeredDensity, hx]) (by simpa using hvw.symm)
+      rw [torusStaggeredDensity_eq, torusStaggeredDensity_eq, hx]) (by simpa using hvw.symm)
     (fun i ↦ singleton_nonempty _) (fun v' hv' w' hw' ↦ by
       rw [singleton_biUnion] at hv' hw'
       rw [mem_singleton.1 hv', mem_singleton.1 hw']
       exact le_rfl)
     (hA01 ▸ hG.thermal.hasSum_configMean hprod)
-    (hG.thermal.hasSum_configMean (abs_staggeredDensity_le _))
-    (hG.thermal.hasSum_configMean (abs_staggeredDensity_le _))
-  have hzero : ∀ i, configMean p ψ (staggeredDensity N (![w, v] i)) = 0 := fun i ↦ hmean _
+    (hG.thermal.hasSum_configMean (abs_torusStaggeredDensity_le _))
+    (hG.thermal.hasSum_configMean (abs_torusStaggeredDensity_le _))
+  have hzero : ∀ i, configMean p ψ (torusStaggeredDensity N (![w, v] i)) = 0 := fun i ↦ hmean _
   rw [hzero, Complex.ofReal_zero, zero_mul, sub_zero, Complex.norm_real, Real.norm_eq_abs] at key
   have hc1 : ∀ i, #(({.inr (![w, v] i)} : Finset (((Fin d → ZMod L) × Fin d) ⊕
       (Fin d → ZMod L))).biUnion (siteEnds (hypercubicTorus L d))) = 1 := fun i ↦ by
