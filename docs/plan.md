@@ -2053,6 +2053,15 @@ volume (the library's own statements; the question is in the outlook of 2110.069
   given time and accuracy does not depend on the volume, `N = O(ε^{-1/2} log(1/ε)²)`
 - [ ] the same with matter
 - [ ] the same for `SU(2)`
+- [x] gauge invariance from a local penalty: for errors that violate Gauss' law and the penalty
+  `Γ Σ_x w(G_x)` the local observables are those of the gauge theory and the violations of Gauss' law
+  stay small, up to `C (1 + t)^{2d+1}/Γ` with `C` independent of the volume
+  (`Net/AveragedEvolution.lean`, `Net/PenaltyDynamics.lean`, `Net/PenaltyStates.lean`,
+  `Reduction/DiagonalPenalty.lean`, to QICLean; `Examples/EmergentGaugeInvariance.lean`), for `U(1)`
+  with charged matter in `Examples/EmergentLatticeQED.lean`
+- [ ] the same to higher orders in `1/Γ`, up to times exponentially long in `Γ` as in 1509.05386, and
+  with the plaquettes of second order in the effective theory; a constant that does not grow with the
+  truncation of the electric energy; fermions; nonabelian groups
 - [x] the limit of infinite volume of the untruncated dynamics on local observables: for an
   unbounded on-site diagonal term and uniformly bounded local terms of finite range the evolutions
   with finitely many terms converge in norm, uniformly in bounded times and with an explicit rate
