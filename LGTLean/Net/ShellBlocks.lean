@@ -26,9 +26,9 @@ Results, for every set of allowed links and uniformly in the box and in `m`:
 
 * `LGT.CubicCells.sum_hull_step_le` — **the hull of the cluster of a link `ℓ` in space contains the
   blocks `y` and `z` with a probability of at most
-  `c ℓ e^{-κ/2 (d(y, ρ ℓ) + d(ρ ℓ, z))}`**, `c ℓ = 6 q e^{3κ}`, `ρ ℓ` the block of `ℓ`.
+  `c ℓ e^{-κ/2 (d(y, ρ ℓ) + d(ρ ℓ, z))}`**, `c ℓ = 6 q e^{2κ}`, `ρ ℓ` the block of `ℓ`.
 * `LGT.CubicCells.sum_stepWeight_le` — the sum of `c ℓ` over the links of a block is at most
-  `24 s e^{3κ}`.
+  `24 s e^{2κ}`.
 * `LGT.CubicCells.sum_exp_blockDist_le` — the sum of `e^{-a d(x, y)}` over all blocks `y` is at most
   `(2 / (1 - e^{-a/3}))³`.
 
@@ -119,11 +119,10 @@ def spaceLinkSet (n : Fin 3 → ℕ) (τ : Fin 3) : Set (BoxLink n) := {l | l.va
 def IsEnd (K : Finset (BoxLink n)) (x : BoxVertex n) : Prop := ∃ l ∈ K, x ∈ linkEnds l
 
 variable (τ m) in
-/-- The blocks in the hull of a set of links, with one more block below in every direction: a
-plaquette of the hull has a side there. -/
+/-- The blocks in the hull of a set of links. -/
 def hullBlocks (K : Finset (BoxLink n)) : Set (Block n) :=
-  {b | ∀ i, (∃ x, IsEnd K x ∧ (vertexBlock τ m x i : ℕ) ≤ b i + 1) ∧
-    ∃ x, IsEnd K x ∧ (b i : ℕ) ≤ vertexBlock τ m x i}
+  {b | ∀ i, (∃ x, IsEnd K x ∧ vertexBlock τ m x i ≤ b i) ∧
+    ∃ x, IsEnd K x ∧ b i ≤ vertexBlock τ m x i}
 
 variable (τ m) in
 /-- The set of links has two vertices at a distance of at least `w`. -/
@@ -151,10 +150,10 @@ theorem reach_of_isEnd {O : Finset (BoxLink n)} {b : Finset (BoxVertex n)} {x : 
   obtain ⟨h1, v, hv, h2⟩ := mem_cluster.1 hl
   exact .step h2 h1 hv hx
 
-/-- **A block in the hull is not farther away than a vertex**, up to two blocks. -/
+/-- **A block in the hull is not farther away than a vertex**, up to the size of a block. -/
 theorem exists_far_vertex (hm : 0 < m) {K : Finset (BoxLink n)} {b : Block n}
     (hb : b ∈ hullBlocks τ m K) (u : BoxVertex n) :
-    ∃ x, IsEnd K x ∧ blockDist b (vertexBlock τ m u) - 2 ≤
+    ∃ x, IsEnd K x ∧ blockDist b (vertexBlock τ m u) - 1 ≤
       dist (vertexPos τ m u) (vertexPos τ m x) := by
   -- the coordinate with the largest difference
   obtain ⟨i, -, hi⟩ := exists_max_image univ
@@ -164,8 +163,7 @@ theorem exists_far_vertex (hm : 0 < m) {K : Finset (BoxLink n)} {b : Block n}
     (dist_pi_le_iff dist_nonneg).2 fun j ↦ hi j (mem_univ j)
   obtain ⟨⟨x, hx, hxb⟩, y, hy, hyb⟩ := hb i
   have hu := vertexPos_mem (τ := τ) hm u i
-  have hxb' : blockPos (vertexBlock τ m x) i ≤ blockPos b i + 1 := by
-    unfold blockPos; exact_mod_cast hxb
+  have hxb' : blockPos (vertexBlock τ m x) i ≤ blockPos b i := Nat.cast_le.2 hxb
   have hyb' : blockPos b i ≤ blockPos (vertexBlock τ m y) i := Nat.cast_le.2 hyb
   have hx' := vertexPos_mem (τ := τ) hm x i
   have hy' := vertexPos_mem (τ := τ) hm y i
@@ -191,7 +189,7 @@ def linkBlock (τ : Fin 3) (m : ℕ) (l : BoxLink n) : Block n := vertexBlock τ
 
 /-- The weight of a link in the bound for a step. -/
 def stepWeight (τ : Fin 3) (κ q : ℝ) (l : BoxLink n) : ℝ :=
-  if l.val.2 = τ then 0 else 6 * q * Real.exp (3 * κ)
+  if l.val.2 = τ then 0 else 6 * q * Real.exp (2 * κ)
 
 theorem stepWeight_nonneg {κ q : ℝ} (hq : 0 ≤ q) (l : BoxLink n) : 0 ≤ stepWeight τ κ q l := by
   unfold stepWeight
@@ -224,7 +222,7 @@ theorem sum_hull_step_le (hm : 0 < m) {J s κ q : ℝ} (hJ : 0 < J) (hs : 0 ≤ 
   · rw [sum_eq_zero fun O hO ↦ ?_, stepWeight, ite_eq_left hℓ, zero_mul, zero_mul]
     obtain ⟨-, v, -, -, h1, -⟩ := mem_filter.1 hO
     exact absurd hℓ h1
-  set R : ℝ := (blockDist y (linkBlock τ m ℓ) + blockDist (linkBlock τ m ℓ) z) / 2 - 2 with hR
+  set R : ℝ := (blockDist y (linkBlock τ m ℓ) + blockDist (linkBlock τ m ℓ) z) / 2 - 1 with hR
   refine le_trans (sum_le_sum_of_subset_of_nonneg (fun O hO ↦ ?_) fun O _ _ ↦ hw O)
     ((sum_link_reach_le hm hJ hs hκ hκJ hq hq1 hqs hsmall D hℓ R).trans (le_of_eq ?_))
   · obtain ⟨h0, v, hv, h1, -, h2, h3⟩ := mem_filter.1 hO
@@ -240,7 +238,7 @@ theorem sum_hull_step_le (hm : 0 < m) {J s κ q : ℝ} (hJ : 0 < J) (hs : 0 ≤ 
     rcases le_total (blockDist y (linkBlock τ m ℓ)) (blockDist (linkBlock τ m ℓ) z) with h | h
     · exact ⟨x', by rw [Set.mem_ofPred_eq]; linarith, (Reach.start hv).trans (reach_of_isEnd hx₁)⟩
     · exact ⟨x, by rw [Set.mem_ofPred_eq]; linarith, (Reach.start hv).trans (reach_of_isEnd hx)⟩
-  · rw [stepWeight, ite_eq_right hℓ, mul_assoc (6 * q) (Real.exp (3 * κ)), ← Real.exp_add]
+  · rw [stepWeight, ite_eq_right hℓ, mul_assoc (6 * q) (Real.exp (2 * κ)), ← Real.exp_add]
     congr 3
     rw [hR]
     ring
@@ -271,17 +269,17 @@ theorem card_blockLinks_le (hm : 0 < m) (u : Block n) :
 /-- **The sum of the weights over the links of a block.** This is the hypothesis `hε`. -/
 theorem sum_stepWeight_le (hm : 0 < m) {s κ q : ℝ} (hq : 0 ≤ q) (hqs : q ≤ 2 * (1 / m * s))
     (u : Block n) : ∑ l with linkBlock τ m l = u, stepWeight τ κ q l ≤
-      24 * s * Real.exp (3 * κ) := by
+      24 * s * Real.exp (2 * κ) := by
   have hm0 : (0 : ℝ) < m := Nat.cast_pos.2 hm
   have h1 : ∑ l with linkBlock τ m l = u, stepWeight τ κ q l =
-      ∑ l : BoxLink n with linkBlock τ m l = u ∧ l.val.2 ≠ τ, 6 * q * Real.exp (3 * κ) := by
+      ∑ l : BoxLink n with linkBlock τ m l = u ∧ l.val.2 ≠ τ, 6 * q * Real.exp (2 * κ) := by
     rw [← filter_filter, sum_filter (s := univ.filter _)]
     exact sum_congr rfl fun l _ ↦ by unfold stepWeight; split_ifs <;> simp_all
   rw [h1, sum_const, nsmul_eq_mul]
   have h2 := card_blockLinks_le (τ := τ) hm u
   have h3 : (((univ : Finset (BoxLink n)).filter fun l ↦
       linkBlock τ m l = u ∧ l.val.2 ≠ τ).card : ℝ) ≤ 2 * m := by exact_mod_cast h2
-  calc _ ≤ 2 * (m : ℝ) * (6 * (2 * (1 / m * s)) * Real.exp (3 * κ)) :=
+  calc _ ≤ 2 * (m : ℝ) * (6 * (2 * (1 / m * s)) * Real.exp (2 * κ)) :=
         mul_le_mul h3 (by gcongr) (by positivity) (by positivity)
     _ = _ := by field_simp; ring
 
