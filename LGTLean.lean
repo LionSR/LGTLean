@@ -1912,6 +1912,7 @@ import LGTLean.Reduction.GroundStateSymmetry
 import LGTLean.Reduction.GroundStateTransform
 import LGTLean.Reduction.GroupFourierNorm
 import LGTLean.Reduction.HeightConcentration
+import LGTLean.Reduction.HeightGrowth
 import LGTLean.Reduction.HeisenbergPicture
 import LGTLean.Reduction.HypercubicEnergyDensity
 import LGTLean.Reduction.HypercubicGauge
