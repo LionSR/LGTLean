@@ -62,6 +62,8 @@ QICLean.
 * `ManyBody.PeriodicDrive.norm_conj_evolution_sub_flow_le` — a drive, at the times `t ∈ T ℤ`.
 * `ManyBody.PeriodicDrive.norm_conj_sub_flow_le` — a drive, at every time.
 * `ManyBody.CommutatorSolution.norm_flow_sub_flow_effective_le` — the static case.
+* `ManyBody.CommutatorSolution.norm_conj_flow_sub_flow_effective_le` — the static case in the
+  dressed frame, where the light cone enters only with the factor `2^{-n}`.
 * `ManyBody.PeriodicDrive.exists_local_approx`, `ManyBody.CommutatorSolution.exists_local_approx` —
   on a graph, with the best number of steps.
 -/
@@ -452,7 +454,7 @@ variable {n : ℕ} (hl : 0 < lam) (hκ' : 0 ≤ κ') (h : κ' < κ₀) (hn : 0 <
 include hC hN hcl hH hHs hl hκ' h hn hlam hHf hω hμ hP hPu hB
 
 /-- The commutators of `e^{is (λ N + D̂)} B e^{-is (λ N + D̂)}` with the terms of a potential. -/
-private theorem sum_norm_lie_flow_effective_le {Ψ : Finset V → A} (hΨ : IsLocal 𝔄 Ψ) {p : ℝ}
+theorem sum_norm_lie_flow_effective_le {Ψ : Finset V → A} (hΨ : IsLocal 𝔄 Ψ) {p : ℝ}
     (hp : NormLE 0 Ψ p) {s t : ℝ} (hst : |s| ≤ |t|) :
     ∑ Z ∈ Λ.powerset, ‖⁅Ψ Z, flow (lam • N Λ + totalOn Λ (C.diagPot lam H n)) s B⁆‖ ≤
       2 * ‖B‖ * coneSum Λ ω (lrRate (localNorm κ₀ (fun Z ↦ C.diag Z (H Z)) +
@@ -555,6 +557,54 @@ theorem norm_flow_sub_flow_effective_le (t : ℝ) :
   refine (norm_sub_le _ _).trans ((add_le_add ((norm_add_le _ _).trans (add_le_add h1 h3))
     (hdress le_rfl)).trans_eq ?_)
   ring
+
+/-- **The evolution of a local observable in the dressed frame**: for `λ ≥ n λ₀` and every `t`,
+`‖Y e^{itG} B e^{-itG} Y* - e^{it (λ N + D̂)} B e^{-it (λ N + D̂)}‖ ≤
+  2 ‖B‖ ‖V‖_{κ₀} (2 c |S₀| / λ + |t| 2^{-n} L(t))`, `G = λ N + H`.
+The volume `L(t)` of the light cone enters only with the factor `2^{-n}`: the dressing of the
+observable is compared with the identity at the time zero, and not at the time `t`. -/
+theorem norm_conj_flow_sub_flow_effective_le (t : ℝ) :
+    ‖C.rotationOn lam H Λ n * flow (lam • N Λ + totalOn Λ H) t B *
+        star (C.rotationOn lam H Λ n) -
+      flow (lam • N Λ + totalOn Λ (C.diagPot lam H n)) t B‖ ≤
+      2 * ‖B‖ * localNorm κ₀ (fun Z ↦ H Z - C.diag Z (H Z)) *
+        (2 * c / lam * #S₀ + |t| * (1 / 2) ^ n *
+          coneSum Λ ω (lrRate (localNorm κ₀ (fun Z ↦ C.diag Z (H Z)) +
+            localNorm κ₀ (fun Z ↦ H Z - C.diag Z (H Z))) κ' μ * |t|)) := by
+  set v := localNorm κ₀ (fun Z ↦ H Z - C.diag Z (H Z)) with hvdef
+  set L := coneSum Λ ω (lrRate (localNorm κ₀ (fun Z ↦ C.diag Z (H Z)) + v) κ' μ * |t|) with hL
+  set G := lam • N Λ + totalOn Λ H with hG
+  set E := lam • N Λ + totalOn Λ (C.diagPot lam H n) with hE
+  set W := totalOn Λ (C.offDiagPot lam H n) with hW
+  set Y := C.rotationOn lam H Λ n with hYdef
+  have hY : Y ∈ unitary A := hC.rotationOn_mem_unitary hHs Λ n
+  have hEs : IsSelfAdjoint E := isSelfAdjoint_hamiltonian hN (hC.star_diagPot hHs n) lam
+  have hWs : IsSelfAdjoint W := isSelfAdjoint_totalOn (hC.star_offDiagPot hHs n) Λ
+  have hconj : Y * G * star Y = E + W := by
+    rw [hYdef, hC.star_rotationOn hHs]
+    exact C.rotationOn_conj hcl hH hl.ne' Λ n
+  have hB0 : B ∈ 𝔄.region S₀ := by simpa only [flow_zero] using hB 0
+  have h1 : ‖Y * B * star Y - B‖ ≤ 4 * c / lam * #S₀ * ‖B‖ * v :=
+    norm_conj_rotation_sub_le_card hC hcl hH hHs hl hκ' h hn hlam hHf hB0
+  have h3 : ‖flow (E + W) t B - flow E t B‖ ≤ |t| * (2 * ‖B‖ * L * ((1 / 2) ^ n * v)) := by
+    refine norm_flow_sub_flow_le (hEs.add hWs) hEs B fun s hs ↦ ?_
+    have h4 : |s| ≤ |t| := by
+      have := Set.abs_sub_left_of_mem_uIcc hs
+      simpa using this
+    have h5 : ⁅E + W - E, flow E s B⁆ = ∑ Z ∈ Λ.powerset, ⁅C.offDiagPot lam H n Z, flow E s B⁆ := by
+      rw [add_sub_cancel_left]
+      simp only [Ring.lie_def, hW, totalOn, sum_mul, mul_sum, sum_sub_distrib]
+    rw [h5]
+    refine (norm_sum_le _ _).trans (sum_norm_lie_flow_effective_le hC hN hcl hH hHs hl hκ' h hn hlam
+      hHf hω hμ hP hPu hB (C.isLocal_offDiagPot hcl hH n) ?_ h4)
+    exact (C.normLE_offDiagPot_half_pow hl hκ' h hn hlam .one hHf).mono_rate .one hκ'
+  have h6 : Y * flow G t B * star Y - flow E t B =
+      flow (E + W) t (Y * B * star Y - B) + (flow (E + W) t B - flow E t B) := by
+    rw [conj_flow _ _ hY, hconj, flow_sub]
+    abel
+  rw [h6]
+  rw [← norm_flow_eq (hEs.add hWs) t] at h1
+  exact ((norm_add_le _ _).trans (add_le_add h1 h3)).trans_eq (by ring)
 
 end Order
 

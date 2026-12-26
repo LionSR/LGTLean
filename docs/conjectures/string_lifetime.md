@@ -63,10 +63,13 @@ single reference configuration.
    of the minimum. Then `excess ≤ (ℓ₀ + 1) Δ`, and the terms of relative size `θ/a` are still paid if `ℓ₀ θ/a` is small. The general
    theorem has to be proved with a constant `k` in place of 2 and with a smallness condition that is linear in `1/k`; that the condition is linear has not been checked in
    the grading step. Section 3 allows at most `(a/θ)²` in the second entry.
-3. **The string may move but does not break.** For a time `exp(c M/a)` and in every `D` the density of quarks should stay small, with any
-   couplings, if the start has no quarks and little flux. This is conservation of a dressed number of quarks. The electric energy
-   is unbounded: a hopping term at a link with a large representation changes the energy by an amount that is comparable
-   with `M`, so the usual theorems for bounded local terms do not apply directly. Open.
+3. **The string may move but does not break.** For a time `exp(c M/a)` and in every `D` the density of quarks stays small, with any
+   couplings, if the start has no quarks. This is conservation of a dressed number of quarks. **Proved for a finite gauge group**, on the
+   torus and uniformly in the volume: `LGT.FiniteGroupFermion.exists_dressing_quarkNumber` in `Models/FiniteGroupFermion/QuarkNumber.lean`. The state that is
+   prepared is `Y* ψ`, with `ψ` any state without quarks and `Y` a unitary that differs from the identity by the order `J/M` in the local observables; it is not the bare
+   state `ψ`. The local strength `J` contains the bound of the electric energy of a link, so the exponent `M/J` depends on the cutoff if the finite
+   group, or a truncation, stands for a compact group. The untruncated compact group is **open**: the electric energy is unbounded, and a hopping term at
+   a link with a large representation changes the energy by an amount that is comparable with `M`, so the theorems for bounded local terms do not apply.
 
 **Contrast with the ground state.** For the same static charges the least energy should be at most `E₀ + 2M + const`, uniformly in `r`: apply to the ground state
 without static charges, near `x` and near `y`, the gauge-invariant operators that screen each static charge with one quark, and bound the commutator with `H`.
