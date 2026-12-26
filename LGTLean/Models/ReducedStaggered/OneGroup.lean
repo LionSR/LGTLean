@@ -16,9 +16,14 @@ nonnegative multiple of a constant that does not depend on `U` and `φ`
 (`LGT.ReducedStaggered.exists_pfaffian_oneGroup_eq`). With both groups gauged this fails
 (`LGT.ReducedStaggered.pfaffian_flipped_eq_neg`).
 
-The scalar field is antihermitian here, `φ = i ∑ φ_a σ_a` with real `φ_a`. This is the case in
-which the fermion matrix is real, as the pairing of eigenvalues in lines 262–266 of the source
-requires.
+The scalar field takes values in the Lie algebra of the gauged group, as in the source. This is
+needed: with a scalar field in the adjoint representation of the other group the Pfaffian takes both
+signs (numerically).
+
+The scalar field is antihermitian here, `φ = i ∑ φ_a σ_a` with real `φ_a`. The source is not explicit:
+the pairing of eigenvalues in lines 262–266 requires an antihermitian `φ`, for which the fermion
+matrix is real, while the weight `Tr φ² / (2λ²)` of line 178 is Gaussian for a Hermitian one, for which
+the Yukawa term is imaginary. The theorem is about the first case.
 
 ## Proof
 

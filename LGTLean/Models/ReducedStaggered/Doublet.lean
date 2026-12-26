@@ -26,7 +26,8 @@ and `m`. Two actions of the literature are of this form.
   `4fermiPRD.tex`, `finalS-latt`: `r_μ(x) = η_μ(x) + G φ_μ(x) ε(x) ξ_μ(x)` and `m = 0`, for a real
   scalar field `φ_μ` (there an average over a hypercube) and real `G`. A footnote (line 367) says:
   "In practice we observe that the Pfaffian is in fact not only real but also always positive
-  definite".
+  definite". The simulations of that source have four flavours and the weight `Pf²`, so they do not
+  depend on this.
 
 `LGT.ReducedStaggered.exists_pfaffian_doublet_eq`: for every link field in `SU(2)`, all real
 `r_μ(x)` and `m`, the Pfaffian is a nonnegative multiple of a constant that depends only on the

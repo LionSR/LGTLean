@@ -569,7 +569,8 @@ by computing the latter for ensembles of small lattice size", with a footnote: a
   between the two fields the Pfaffian vanishes (`LGT.ReducedStaggered.exists_pfaffian_eq_zero`). The operator
   `LGT.ReducedStaggered.fermionMatrix` is transcribed from `covdif`; the source does not state the boundary condition.
 * Reason. In the real basis `ψ = ∑ σ_A χ_A` of the source the matrix is real and antisymmetric, so all its eigenvalues are
-  imaginary: the exception named in the footnote is the general case. With links diagonal in this basis the matrix is a
+  imaginary, and quartets in the complex plane do not occur. The footnote names the right mechanism, imaginary pairs that
+  cross the origin; what fails is that this is an exception. With links diagonal in this basis the matrix is a
   sum of four staggered matrices with `±1` links; their determinants are `256, 256, 256, -256`.
 * The lattice of extent two is special, since the two neighbours of a site in one direction coincide. Numerically the sign
   changes in the same way on `2³ × 4` and `4⁴`.
@@ -583,6 +584,12 @@ by computing the latter for ensembles of small lattice size", with a footnote: a
 * If only the first group is gauged, `V = 1`, the Pfaffian has one sign for every lattice, every link field and every field `φ`
   in the Lie algebra of this group (`LGT.ReducedStaggered.exists_pfaffian_oneGroup_eq`, `OneGroup.lean`): up to a constant
   it is `det D ≥ 0` for the operator `D` on doublets.
+  The field has to belong to the gauged group: with only `V` gauged and `φ` in the adjoint representation of the first group
+  both signs occur (numerically, 2 of 60 random fields here and 17 of 300 in the independent check).
+* The theorems take `φ` antihermitian, which makes the matrix real. The source is not explicit: its pairing of eigenvalues
+  needs this, but its weight `Tr φ²/(2λ²)` is Gaussian for a Hermitian `φ`. The counterexample has `φ = 0`.
+* Another session of this project reproduced the sign change with its own code from the source. It found a field with four
+  changed links on `2⁴` with block determinants `256, 256, -256, 256`, and both signs also with periodic boundary conditions.
 
 **11. One reduced staggered doublet of `SU(2)`: the Pfaffian has one sign, without exception (Lean).** Two claims of the same
 group of authors, known from simulations up to an exception or altogether:
@@ -592,7 +599,7 @@ group of authors, known from simulations up to an exception or altogether:
   eigenvalue which is then unpaired. We have seen no sign of such eigenvalues in our simulations."
 * Catterall, Galvez, Hubisz, Mehta and Veernala, arXiv:1112.1855v2, `4fermiPRD.tex`, footnote in line 367: "In practice we
   observe that the Pfaffian is in fact not only real but also always positive definite so multiples of two flavors
-  should be possible too."
+  should be possible too." Its simulations have four flavours and the weight `Pf²`, so they do not depend on the sign.
 
 In Lean: `LGT.ReducedStaggered.exists_pfaffian_doublet_eq` (`LGTLean/Models/ReducedStaggered/Doublet.lean`).
 
