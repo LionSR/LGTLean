@@ -15,20 +15,28 @@ import LGTLean.States.PEPS.Fermionic.SumNetwork
 projected entangled pair state near a ground state with a gap on the gauge-invariant states, for a
 group with an element that acts as the parity of the fermions. `SU(3)` has none. This file proves
 the theorem for the groups on which `(g, s) ↦ s` is a representative function of `G × ℤ₂`
-(`LGT.RepFunctions.HasSign`), among them `SU(N)` with odd `N`, **in the even sector**.
+(`LGT.RepFunctions.HasSign`), among them `SU(N)` with odd `N`, **in every parity sector**.
 
 **The theorem** (`LGT.YangMills.IsLinkBasis.exists_hasFermionicPEPS_of_sector_gap`). Let `Ψ` be a
-gauge-invariant ground state in the parity sector of the signs `σ_v`, where the parity of the
-fermions at the vertex `v` is `σ_v (-1)^{|S|}` for the occupied modes `S`, with a gap `Δ > 0` on the
+gauge-invariant ground state in the parity sector of the signs `σ_v`, with a gap `Δ > 0` on the
 gauge-invariant states of this sector, and let the electric energy of every link be larger than `ε`
-with probability at most `1/4`. Then `Ψ` is within `3/(L + 1)` of a gauge-invariant fermionic
-projected entangled pair state with bond spaces of dimension at most `A (L + 1)^w`
-(`LGT.YangMills.MatterSites.HasFermionicPEPS`).
+with probability at most `1/4`. Let the states of a vertex `v` be labelled by sets `x_v(S)` of modes
+such that the parity of the fermions is `σ_v (-1)^{|x_v(S)|}`. Then `Ψ` is within `3/(L + 1)` of a
+gauge-invariant fermionic projected entangled pair state with the physical modes of the labels and
+bond spaces of dimension at most `A (L + 1)^w`
+(`LGT.YangMills.MatterSites.HasLabelledFermionicPEPS`).
 
-**Which sector.** For the fermions of `LGT.FermionFock.matter` the parity is `(-1)^{|S|}`, so
-`σ_v = 1` for all `v`, and the states of the sector have an even number of fermions on every
-connected component of the lattice. **The odd sector is not covered**: the networks used here have
-even tensors, and the state of such a network has an even number of fermions.
+**The even sector.** For the fermions of `LGT.FermionFock.matter` the parity is `(-1)^{|S|}`. With
+`σ_v = 1` for all `v` the labels are the occupied modes `S`. The states of the sector have an even
+number of fermions on every connected component of the lattice.
+
+**The other sectors.** The networks have even tensors, so their states have an even number of
+fermions. For an odd number let the vertices of a set `Q` carry **one more mode that is always
+occupied** (`LGT.YangMills.MatterSites.addMode`), and let `σ_v = -1` for `v` in `Q`. Then the parity
+of the fermions on a connected component is that of the number of the vertices of `Q` there, and
+`Ψ` with the additional fermions is near a network with even tensors. For one baryon of `SU(3)` one
+vertex is enough, and it can be any vertex. Without the additional mode, this is a network with an
+odd tensor at each vertex of `Q`; this last reading is not formalized.
 
 **Both properties of `Ψ` are hypotheses**, as for the area law in
 `LGTLean/Examples/PlacedFermionAreaLaw.lean`. The exponent `w` is very large.
@@ -42,7 +50,7 @@ network need not be free of flux. The adjoint of `J` sums over the auxiliary fie
 physical index of the vertex where it begins, so **the sum over `ε` is a sum over physical indices,
 and it is again a fermionic network with the same virtual modes**, whose tensors are the sums of the
 tensors (`LGT.FermionicPEPS.projectedState_sumNetwork`). It is normalized at the cost of a factor
-two in the distance (`LGT.YangMills.MatterSites.HasFermionicPEPS.of_signIsometry`).
+two in the distance (`LGT.YangMills.MatterSites.HasLabelledFermionicPEPS.of_signIsometry`).
 -/
 
 open ManyBody MeasureTheory LGT.FluxTail LGT.LocalCutoff LGT.BoxEntropy LGT.PlanarLinks
@@ -84,15 +92,17 @@ theorem idleValue_addSign (ε : Link L → Bool) (k : Link L ⊕ Vertex L → κ
 /-- **From a network of the theory of `G × ℤ₂` near `J Ψ` to one of the theory of `G` near `Ψ`.**
 The sum over the auxiliary field is a sum over physical indices, so that the bond spaces are the
 same. The distance is doubled by the normalization. -/
-theorem HasFermionicPEPS.of_signIsometry (hF : IsFermionMatter bm matter τ q)
+theorem HasLabelledFermionicPEPS.of_signIsometry {n₁ : Type*} [Fintype n₁] [LinearOrder n₁]
+    {x : Vertex L → Finset n → Finset n₁} (hF : IsFermionMatter bm matter τ q)
     (hσ : ∀ v, σ v * σ v = 1) (hl : ∀ g, IsAdjoint b (leftHom D g) (leftHom D g⁻¹))
     (hr : ∀ g, IsAdjoint b (rightHom D g) (rightHom D g⁻¹)) {st : Finset (κ × Finset n)}
-    {st' : Finset ((κ × Bool) × Finset n)} (hst : ∀ x ∈ st', (x.1.1, x.2) ∈ st) {r : Vertex L ↪ ℕ}
+    {st' : Finset ((κ × Bool) × Finset n)} (hst : ∀ y ∈ st', (y.1.1, y.2) ∈ st) {r : Vertex L ↪ ℕ}
     {Dmax ε : ℝ} (hε : ε < 1) {Ψ : ConfigL2 (Link L ⊕ Vertex L) (κ × Finset n)} (hΨ : ‖Ψ‖ = 1)
     (hsec : Ψ ∈ paritySector κ (squareLinks L) σ q)
-    (H : HasFermionicPEPS (signBasis h b) bm (signMatter hF.string hσ) (o, false) μ₀ st' r Dmax ε
+    (H : HasLabelledFermionicPEPS x (signBasis h b) bm (signMatter hF.string hσ) (o, false) μ₀ st' r
+      Dmax ε
       (signIsometry κ (squareLinks L) σ q Ψ)) :
-    HasFermionicPEPS b bm matter o μ₀ st r Dmax (2 * ε) Ψ := by
+    HasLabelledFermionicPEPS x b bm matter o μ₀ st r Dmax (2 * ε) Ψ := by
   classical
   let _ := rankOrder r
   let _ := squareBondOrder L
@@ -120,23 +130,24 @@ theorem HasFermionicPEPS.of_signIsometry (hF : IsFermionMatter bm matter τ q)
     rw [← hΨ]
     exact (abs_norm_sub_norm_le _ _).trans hdist
   have hpos : 0 < ‖χ₀‖ := by linarith [(abs_le.1 hnorm).2]
-  set x : ℂ := ((‖χ₀‖⁻¹ : ℝ) : ℂ) with hx
-  have hx0 : ‖x‖ = ‖χ₀‖⁻¹ := by
-    rw [hx, Complex.norm_real, Real.norm_of_nonneg (inv_nonneg.2 hpos.le)]
-  have hxval : ∀ k, (x • χ₀) k = x * χ₀ k := fun k ↦ by
+  set w₀ : ℂ := ((‖χ₀‖⁻¹ : ℝ) : ℂ) with hw
+  have hx0 : ‖w₀‖ = ‖χ₀‖⁻¹ := by
+    rw [hw, Complex.norm_real, Real.norm_of_nonneg (inv_nonneg.2 hpos.le)]
+  have hxval : ∀ k, (w₀ • χ₀) k = w₀ * χ₀ k := fun k ↦ by
     rw [lp.coeFn_smul, Pi.smul_apply, smul_eq_mul]
-  refine ⟨x • χ₀, x * c * y, N, fun l ↦ sumNetwork (squareLinks L).src fun δ ↦ T fun e ↦ (l e, δ e),
+  refine ⟨w₀ • χ₀, w₀ * c * y, N,
+    fun l ↦ sumNetwork (squareLinks L).src fun δ ↦ T fun e ↦ (l e, δ e),
     ?_, ?_, fun g ↦ ?_, fun k s hk ↦ ?_, fun k hk s ↦ ?_, h6, fun l l' v hv ↦ ?_, fun l l' ↦ ?_,
     fun l ↦ ?_⟩
   · rw [norm_smul, hx0, inv_mul_cancel₀ hpos.ne']
-  · have h10 : ‖χ₀ - x • χ₀‖ ≤ ε := by
-      have h11 : χ₀ - x • χ₀ = (1 - x) • χ₀ := by rw [sub_smul, one_smul]
-      have h12 : ‖(1 : ℂ) - x‖ = |1 - ‖χ₀‖⁻¹| := by
-        rw [hx, ← Complex.ofReal_one, ← Complex.ofReal_sub, Complex.norm_real, Real.norm_eq_abs]
+  · have h10 : ‖χ₀ - w₀ • χ₀‖ ≤ ε := by
+      have h11 : χ₀ - w₀ • χ₀ = (1 - w₀) • χ₀ := by rw [sub_smul, one_smul]
+      have h12 : ‖(1 : ℂ) - w₀‖ = |1 - ‖χ₀‖⁻¹| := by
+        rw [hw, ← Complex.ofReal_one, ← Complex.ofReal_sub, Complex.norm_real, Real.norm_eq_abs]
       rw [h11, norm_smul, h12]
       nth_rw 2 [← abs_of_pos hpos]
       rwa [← abs_mul, sub_mul, one_mul, inv_mul_cancel₀ hpos.ne', abs_sub_comm]
-    calc _ = ‖(Ψ - χ₀) + (χ₀ - x • χ₀)‖ := by rw [sub_add_sub_cancel]
+    calc _ = ‖(Ψ - χ₀) + (χ₀ - w₀ • χ₀)‖ := by rw [sub_add_sub_cancel]
       _ ≤ ε + ε := (norm_add_le _ _).trans (add_le_add hdist h10)
       _ = _ := (two_mul ε).symm
   · rw [map_smul, hχ₀, gaugeL2_signCoisometry (h := h) hF.string hσ hF.string_apply
@@ -155,8 +166,8 @@ theorem HasFermionicPEPS.of_signIsometry (hF : IsFermionMatter bm matter τ q)
   · exact h8 _ _
   · rw [projectedState_sumNetwork (fun δ δ' v hv ↦ h7 _ _ v fun e he ↦ by rw [hv e he])
       fun _ _ ↦ h8 _ _, Finset.smul_sum]
-    have h10 : ∀ S : Vertex L → Finset n, (x • χ₀) (joinConfig o μ₀ l S) =
-        ∑ δ : Link L → Bool, x * c * χ (joinConfig (o, false) μ₀ (fun e ↦ (l e, δ e)) S) := by
+    have h10 : ∀ S : Vertex L → Finset n, (w₀ • χ₀) (joinConfig o μ₀ l S) =
+        ∑ δ : Link L → Bool, w₀ * c * χ (joinConfig (o, false) μ₀ (fun e ↦ (l e, δ e)) S) := by
       intro S
       rw [hxval, hval, ← mul_assoc, Finset.mul_sum]
       exact Finset.sum_congr rfl fun δ _ ↦ by rw [addSign_joinConfig]
@@ -167,6 +178,28 @@ theorem HasFermionicPEPS.of_signIsometry (hF : IsFermionMatter bm matter τ q)
     rw [h9]
 
 end Transform
+
+/-- **The occupied modes with one more mode at the vertices of `Q`**, the largest one, which is
+always occupied there. -/
+def addMode {V n : Type*} [DecidableEq V] [DecidableEq n] (Q : Finset V) (v : V) (S : Finset n) :
+    Finset (WithTop n) :=
+  if v ∈ Q then insert ⊤ (S.map Function.Embedding.coeWithTop) else
+    S.map Function.Embedding.coeWithTop
+
+theorem addMode_injective {V n : Type*} [DecidableEq V] [DecidableEq n] (Q : Finset V) (v : V) :
+    Function.Injective (addMode (n := n) Q v) := fun S S' h ↦ by
+  ext a
+  have h1 : ∀ T : Finset n, (a : WithTop n) ∈ addMode Q v T ↔ a ∈ T := fun T ↦ by
+    unfold addMode
+    split_ifs <;> simp
+  rw [← h1, h, h1]
+
+theorem card_addMode {V n : Type*} [DecidableEq V] [DecidableEq n] (Q : Finset V) (v : V)
+    (S : Finset n) : (addMode Q v S).card = S.card + if v ∈ Q then 1 else 0 := by
+  unfold addMode
+  split_ifs
+  · rw [Finset.card_insert_of_notMem (by simp), Finset.card_map]
+  · rw [Finset.card_map, add_zero]
 
 /-- The states of a site of the enlarged theory below a height give states of the theory of `G`. -/
 theorem mem_states_of_enlarged {κ m : Type*} {f : κ → ℕ} {N : ℕ} {x : (κ × Bool) × m}
@@ -182,26 +215,28 @@ theorem mem_states_of_enlarged {κ m : Type*} {f : κ → ℕ} {N : ℕ} {x : (�
   simpa [states, h3] using h1
 
 /-- **Ground states with fermions are near gauge-invariant fermionic projected entangled pair
-states, for a group without a parity element, from a gap on the gauge-invariant states of the even
+states, for a group without a parity element, from a gap on the gauge-invariant states of one parity
 sector.** Let the sign be a representative function of `G × ℤ₂` (`LGT.RepFunctions.HasSign`), as for
 `SU(N)` with odd `N`, let `b` be an orthonormal basis of eigenvectors of the electric energy of a
 link, and let the states of a vertex be labelled by the occupied modes `S`. For all bounds
 `0 < a₀ ≤ a₁`, `B`, `M₁`, every gap `Δ > 0` and every `ε` there are `C > 0`, `K`, `h₀`, `A` and `w`
 with the following property. Let `L ≥ 1`, let the couplings and the matter satisfy the bounds
 (`LGT.YangMills.MatterLattice.IsBoundedLatticeMatter`), let the matter be canonical fermions
-(`LGT.YangMills.MatterSites.IsFermionMatter`) whose parity at the vertex `v` is `σ_v (-1)^{|S|}`
-with signs `σ_v`, and let `r` be any order of the vertices. Let `Ψ` be a normalized eigenvector of
+(`LGT.YangMills.MatterSites.IsFermionMatter`) whose parity at the vertex `v` is
+`σ_v (-1)^{|x_v(S)|}` with signs `σ_v` and injective maps `x_v` to sets of modes, and let `r` be any
+order of the vertices. Let `Ψ` be a normalized eigenvector of
 the Hamiltonian in the space of the physical states of the sector of the signs `σ_v`
 (`LGT.YangMills.MatterSites.paritySector`), with
 
 * a gap `Δ` **on the physical states of the sector**;
 * `P(ev(k_e) > ε) ≤ 1/4` for every link `e`.
 
-Then `Ψ` is within `3/(L + 1)` of a vector as in `LGT.YangMills.MatterSites.HasFermionicPEPS`, on
-the states of the links with `E² ≤ C ((K + 1) ⌈log (L + 1 + h₀)⌉ + K)²`, with bond spaces of
+Then `Ψ` is within `3/(L + 1)` of a vector as in
+`LGT.YangMills.MatterSites.HasLabelledFermionicPEPS`, on the states of the links with
+`E² ≤ C ((K + 1) ⌈log (L + 1 + h₀)⌉ + K)²`, with bond spaces of
 dimension at most `A (L + 1)^w`.
 
-**Both properties of `Ψ` are hypotheses. The other sectors are not covered.** -/
+**Both properties of `Ψ` are hypotheses.** -/
 theorem _root_.LGT.YangMills.IsLinkBasis.exists_hasFermionicPEPS_of_sector_gap {G : Type*}
     [Group G] {n' : Type*} [Fintype n'] [DecidableEq n'] {D : G →* Matrix n' n' ℂ} {κ n : Type*}
     [Fintype n] [LinearOrder n] {Mm : Type*} [AddCommGroup Mm] [Module ℂ Mm]
@@ -212,22 +247,23 @@ theorem _root_.LGT.YangMills.IsLinkBasis.exists_hasFermionicPEPS_of_sector_gap {
     {b : Module.Basis κ ℂ (Space D)} {ev : κ → ℝ} {o : κ} {c : ℝ}
     (hb : IsLinkBasis μ hD hU T b ev o c) (hT : IsColourBasis T)
     (hTh : ∀ c, (T c).val.IsHermitian) (hsign : HasSign D) (bm : Module.Basis (Finset n) ℂ Mm)
-    (μ₀ : Finset n)
+    (μ₀ : Finset n) {n₁ : Type*} [Fintype n₁] [LinearOrder n₁]
     {a₀ a₁ B M₁ Δ : ℝ} (ha₀ : 0 < a₀) (ha₁ : a₀ ≤ a₁) (hB : 0 ≤ B) (hΔ : 0 < Δ) (ε : ℝ) :
     ∃ (C : ℝ) (K h₀ : ℕ) (A w : ℝ), 0 < C ∧ 0 < A ∧ 0 < w ∧ ∀ {L : ℕ}
       {matter : Vertex L → Matter D (Module.End ℂ Mm)} {a : Link L → ℝ} {β : Corner L → ℂ}
       {t : Link L → ℂ} {M : Vertex L → Finset n → ℝ} {τ : Vertex L → Module.End ℂ Mm}
-      {q : Vertex L → Finset n → ℂ} {σ : Vertex L → ℂ}
+      {q : Vertex L → Finset n → ℂ} {σ : Vertex L → ℂ} {x : Vertex L → Finset n → Finset n₁}
       {Ψ : ConfigL2 (Link L ⊕ Vertex L) (κ × Finset n)} {E₀ : ℝ}, 1 ≤ L →
       IsBoundedLatticeMatter bm matter a β t M a₀ a₁ B M₁ → IsFermionMatter bm matter τ q →
-      (∀ v, σ v * σ v = 1) → (∀ v S, q v S = σ v * (-1) ^ S.card) → ∀ r : Vertex L ↪ ℕ,
+      (∀ v, σ v * σ v = 1) → (∀ v, Function.Injective (x v)) →
+      (∀ v S, q v S = σ v * (-1) ^ (x v S).card) → ∀ r : Vertex L ↪ ℕ,
       IsGappedGroundStateOn (physicalSubspace b bm (squareLinks L) matter o μ₀ ⊓
           paritySector κ (squareLinks L) σ q) (latticeEnergy ev a M)
         (∑ p, couplingTerm (fermionEnd b bm matter τ r) (fermionEndAdjoint b bm matter τ r) β t p)
         Ψ E₀ Δ →
       (∀ e : Link L, ‖cut {k : Link L ⊕ Vertex L → κ × Finset n | ε < ev (k (.inl e)).1} Ψ‖ ^ 2 ≤
         1 / 4) →
-      HasFermionicPEPS b bm matter o μ₀
+      HasLabelledFermionicPEPS x b bm matter o μ₀
         (states (fun x : κ × Finset n ↦ casimirHeight C (ev x.1))
           ((K + 1) * uniformHeight (L + 1 + h₀) + K))
         r (A * ((L + 1 : ℕ) : ℝ) ^ w) (3 / (L + 1 : ℕ)) Ψ := by
@@ -257,7 +293,7 @@ theorem _root_.LGT.YangMills.IsLinkBasis.exists_hasFermionicPEPS_of_sector_gap {
   set W : ℝ := max (K₀ * Real.exp (d * K)) 1 * (Real.exp 1 * (1 + h₀)) ^ (d * (K + 1)) with hW
   have hW0 : 0 < W := by positivity
   refine ⟨C, K, h₀, 4 * (W ^ 6 * A), 6 * (d * (K + 1) : ℕ) + w, hC, by positivity, by positivity,
-    fun {L matter a β t M τ q σ Ψ E₀} hL h hF hσ hqσ r hΨ hε ↦ ?_⟩
+    fun {L matter a β t M τ q σ x Ψ E₀} hL h hF hσ hx hqσ r hΨ hε ↦ ?_⟩
   obtain ⟨Tm, S, u, 𝒰, Sg, hP, hprod, hU', hgap, hcut, hphys⟩ := H₁ h hF hσ r r hΨ hε
   have hl := fun g ↦ (hb.isAdjoint_translations g).1
   have hr := fun g ↦ (hb.isAdjoint_translations g).2
@@ -289,7 +325,8 @@ theorem _root_.LGT.YangMills.IsLinkBasis.exists_hasFermionicPEPS_of_sector_gap {
     congr 2
     push_cast
     ring
-  have h2 := HasGaussPEPS.fermionic hL h1 hF' hs (fun v S ↦ by rw [hF.string_apply, hqσ]) hl' hr'
+  have h2 := HasGaussPEPS.labelledFermionic hx hL h1 hF' hs (fun v S ↦ by rw [hF.string_apply, hqσ])
+    hl' hr'
     hM' r
   -- the order does not change
   have h3 : orderSignL2 (signBasis hsign b) bm (squareLinks L) (signMatter hF.string hσ) (1, -1) r Ω
@@ -309,7 +346,7 @@ theorem _root_.LGT.YangMills.IsLinkBasis.exists_hasFermionicPEPS_of_sector_gap {
     simp [pairSignValue]
   rw [h3] at h2
   have hLR : (2 : ℝ) ≤ ((L + 1 : ℕ) : ℝ) := by exact_mod_cast Nat.succ_le_succ hL
-  have h6 := HasFermionicPEPS.of_signIsometry hF hσ hl hr
+  have h6 := HasLabelledFermionicPEPS.of_signIsometry hF hσ hl hr
     (st := states (fun x : κ × Finset n ↦ casimirHeight C (ev x.1))
       ((K + 1) * uniformHeight (L + 1 + h₀) + K))
     (fun x hx ↦ mem_states_of_enlarged (f := fun k ↦ casimirHeight C (ev k)) hx)

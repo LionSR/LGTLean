@@ -3447,8 +3447,9 @@ With a parity element the area law for fermions on the torus follows from the ga
 **for every compact matrix group, `SU(3)` included, it follows from the gap alone as well** (`Examples/{PlaneEdgeField,PlacedFermionTerms,PlacedFermionGap,PlacedFermionAreaLaw,OpenSquarePlane,TorusEveryGroup}.lean`,
 `Reduction/{EdgeSymmetry,EdgeSymmetryFactors,EdgeSymmetryFamily,EdgeLift,EdgeDressing,PositionSign,PositionParity,PositionParityGap,PositionParityEntropy}.lean`, `Models/YangMills/PositionTerms.lean`, `Gauge/LocalHopping.lean`,
 `LGT.YangMills.exists_fermionEntropy_le_torus_specialUnitary`), by an auxiliary `ℤ₂` field on the edges of the plane; the general statement is for lattices placed in a region of the plane without holes;
-left are the corollary on the open square for odd `N`, one treatment of the auxiliary field instead of two (`SignIsometry` and `EdgeLift`), tensor networks on the torus, and tensor networks for the groups without a parity element in a sector with an odd number of fermions; in the even sector
-they are proved (`Examples/{CompactGroupSignFermionPEPS,SpecialUnitaryLightFermionPEPS}.lean`, `Models/YangMills/SignCoisometry.lean`, `States/PEPS/Fermionic/SumNetwork.lean`).
+the gap is needed only for one parity of the number of the fermions (`Models/YangMills/FermionParity.lean`). Left are tensor networks on the torus. The area law uses the auxiliary field on the edges of the plane
+(`EdgeLift`), the tensor networks for `SU(N)` with odd `N`, on `squareLinks L`, in every parity sector, the one on the links (`SignIsometry`), since a link is a physical index of a vertex
+(`Examples/{CompactGroupSignFermionPEPS,SpecialUnitaryLightFermionPEPS}.lean`, `Models/YangMills/SignCoisometry.lean`, `States/PEPS/Fermionic/SumNetwork.lean`).
 At a temperature above zero the mutual information obeys an area law without a gap, on all states of the links and vertices
 (`Net/{ThermalFamily,ThermalEntropy,DensityExpectation}.lean`, `Reduction/{ThermalState,ThermalAreaLaw}.lean`, `Examples/CompactGroupThermal.lean`, `LGT.YangMills.exists_thermalState_specialUnitary`);
 on the gauge-invariant states it holds for lattices with translations (`Net/{KernelOperator,SectorTrial,SymmetricThermal,SectorSeparator,SeparatorThermal,PartSymmetry}.lean`, `Reduction/{SymmetricThermalAreaLaw,SiteEnergyEntropy,ThermalMeanEnergy}.lean`,
