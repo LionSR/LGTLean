@@ -118,6 +118,8 @@ import LGTLean.Examples.FermionClustering
 import LGTLean.Examples.FermionLatticePlanar
 import LGTLean.Examples.FermionThermalNetwork
 import LGTLean.Examples.FillingGapTorus
+import LGTLean.Examples.FillingIndex
+import LGTLean.Examples.FillingIndexTorus
 import LGTLean.Examples.FluxExcitation
 import LGTLean.Examples.FluxPictureU1
 import LGTLean.Examples.FluxTailU1

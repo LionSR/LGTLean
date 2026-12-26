@@ -259,6 +259,8 @@ their publishers. The top-level `LICENSE` does not apply to them.
 | [arXiv:2603.20792v5](https://arxiv.org/abs/2603.20792v5) | A Phase-Space Geometric Measure of Magic in Qubit Systems | Soumyojyoti Dutta,  Tushar | `main.tex` | CC BY 4.0 |
 | [arXiv:cond-mat/0508554v3](https://arxiv.org/abs/cond-mat/0508554v3) | Solving Gapped Hamiltonians Locally | M. B. Hastings | `proj3new.tex` | non-exclusive-distrib 1.0 |
 | [arXiv:cond-mat/0305505v6](https://arxiv.org/abs/cond-mat/0305505v6) | Lieb-Schultz-Mattis in Higher Dimensions | M. B. Hastings | `lsmlong.tex` | assumed 1991–2003 |
+| [arXiv:1810.07351v3](https://arxiv.org/abs/1810.07351v3) | A many-body index for quantum charge transport | Sven Bachmann, Alex Bols, Wojciech De Roeck, Martin Fraas | `Index_Re.tex` | non-exclusive-distrib 1.0 |
+| [arXiv:2001.06458v3](https://arxiv.org/abs/2001.06458v3) | Rational indices for quantum ground state sectors | Sven Bachmann, Alex Bols, Wojciech De Roeck, Martin Fraas | `ARationalIndex_Resub_2.tex` | non-exclusive-distrib 1.0 |
 | [arXiv:2112.02090v1](https://arxiv.org/abs/2112.02090v1) | Qubit Regularization and Qubit Embedding Algebras | Hanqing Liu, Shailesh Chandrasekharan | `body.tex` | CC BY-NC-ND 4.0 |
 | [arXiv:2505.02553v3](https://arxiv.org/abs/2505.02553v3) | Exponential improvement in quantum simulations of bosons | Masanori Hanada, Shunji Matsuura, Emanuele Mendicelli, Enrico Rinaldi | `arxiv_v3.tex` | CC BY 4.0 |
 | [arXiv:2110.00968v2](https://arxiv.org/abs/2110.00968v2) | Coarse grained intermolecular interactions on quantum processors | Lewis W. Anderson, Martin Kiffner, Panagiotis Kl. Barkoutsos, Ivano Tavernelli, Jason Crain, Dieter Jaksch | `main.tex` | CC BY 4.0 |

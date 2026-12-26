@@ -153,16 +153,12 @@ variable [Fintype E] [Fintype Pq] {f : κ → ℕ} {q : V → m → ℂ}
 
 include hF hU
 
-/-- **The symmetry commutes with the sum of the plaquettes and the hopping terms.** -/
-theorem fermionSymmetry_sum {β : Pq → ℂ} {t : E → ℂ} (hβ : ∀ p, β (σP p) = β p)
-    (ht : ∀ e, t (σE e) = t e) (ψ : ConfigL2 (E ⊕ V) (κ × m)) :
-    fermionSymmetry b bm Λ matter τ r σV σE
-        ((∑ p, fermionCoupling b bm Λ matter τ r pl β t p) ψ) =
-      (∑ p, fermionCoupling b bm Λ matter τ r pl β t p)
+/-- **The symmetry permutes the plaquettes and the hopping terms.** -/
+theorem fermionSymmetry_fermionCoupling {β : Pq → ℂ} {t : E → ℂ} (hβ : ∀ p, β (σP p) = β p)
+    (ht : ∀ e, t (σE e) = t e) (p : Pq ⊕ E) (ψ : ConfigL2 (E ⊕ V) (κ × m)) :
+    fermionSymmetry b bm Λ matter τ r σV σE (fermionCoupling b bm Λ matter τ r pl β t p ψ) =
+      fermionCoupling b bm Λ matter τ r pl β t (Equiv.sumCongr σP σE p)
         (fermionSymmetry b bm Λ matter τ r σV σE ψ) := by
-  rw [_root_.sum_apply, _root_.sum_apply, map_sum,
-    ← Equiv.sum_comp (Equiv.sumCongr σP σE) fun p ↦ fermionCoupling b bm Λ matter τ r pl β t p _]
-  refine Finset.sum_congr rfl fun p _ ↦ ?_
   have hz : Sum.elim β t (Equiv.sumCongr σP σE p) = Sum.elim β t p := by
     rcases p with p | e
     exacts [hβ p, ht e]
@@ -186,6 +182,18 @@ theorem fermionSymmetry_sum {β : Pq → ℂ} {t : E → ℂ} (hβ : ∀ p, β (
   change reorderL2 b bm Λ matter τ (movedRank r σV) r (relabelL2 _ _) = _
   rw [h6]
   exact h7.symm
+
+/-- **The symmetry commutes with the sum of the plaquettes and the hopping terms.** -/
+theorem fermionSymmetry_sum {β : Pq → ℂ} {t : E → ℂ} (hβ : ∀ p, β (σP p) = β p)
+    (ht : ∀ e, t (σE e) = t e) (ψ : ConfigL2 (E ⊕ V) (κ × m)) :
+    fermionSymmetry b bm Λ matter τ r σV σE
+        ((∑ p, fermionCoupling b bm Λ matter τ r pl β t p) ψ) =
+      (∑ p, fermionCoupling b bm Λ matter τ r pl β t p)
+        (fermionSymmetry b bm Λ matter τ r σV σE ψ) := by
+  rw [_root_.sum_apply, _root_.sum_apply, map_sum,
+    ← Equiv.sum_comp (Equiv.sumCongr σP σE) fun p ↦ fermionCoupling b bm Λ matter τ r pl β t p _]
+  exact Finset.sum_congr rfl fun p _ ↦
+    h.fermionSymmetry_fermionCoupling hm hτσ r hF hU hβ ht p ψ
 
 end IsLatticeSymmetry
 

@@ -31,6 +31,12 @@ with an operator `M_i` for each end, since `M₁` and `M₂` are nearly uncorrel
 (`LGTLean/Reduction/ChargeIndex.lean`). For the arc without its first step `M₂` is the same and `M₁`
 is translated by one step, which does not change its mean value.
 
+The proof follows the index theorem of Bachmann, Bols, De Roeck and Fraas, arXiv:1810.07351v3,
+`thm:main` (lines 419–424), and its application to translations (lines 815–829), for finite systems
+of spins with bounded terms and a charge with integer values. Here the energies of the sites may be
+unbounded, the gap is needed on `𝒦` only, and the integrality of the charge is replaced by the
+condition on the phase of one step.
+
 The file mentions no gauge theory and belongs in QICLean.
 -/
 
