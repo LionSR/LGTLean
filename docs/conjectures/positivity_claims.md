@@ -150,6 +150,58 @@ randomly chosen connected graphs:
 
 No proof is known to us, and no work on it is planned.
 
+## Vertex functions of the principal chiral model
+
+**The claim.** P. V. Buividovich, A. Davody, arXiv:1705.03368, line 1712: "An important property of the vertex functions is
+that they are positive for all values of q₁, …, q_{2v+1}. While we don't have an explicit proof of this statement, in our
+Monte-Carlo simulations with over 10¹⁴ Metropolis updates in total we have explicitly checked that the values of vertex
+function were always positive." The definition is in line 1690; for small momenta the source proves it in an appendix.
+
+**Status: proved in Lean** (`LGTLean/DualWeights/ChiralModelVertex.lean`: `vertex_eq`, `vertex_pos`), for every number of
+legs, every dimension and every bare mass `m₀ ≠ 0`; in the source `m₀² = λ/4`.
+
+*Proof.* With `S_j = q₁ + ⋯ + q_j` and `S₀ = 0` the vertex function is
+`m₀² + ∑_μ |∑_{j=0}^{2v+1} (-1)^j exp(i S_{j,μ})|²`. This follows from `4 sin²(x/2) = 2 - 2 cos x`, and from the fact that an
+alternating sum of an even number of ones vanishes. A search in December 2026 found no published proof; it was not
+exhaustive. The expansion itself keeps its sign problem, from the signs `(-λ/8)^v` of the orders.
+
+## Decoupling operators for `SU(N)`: are they independent?
+
+**The question.** G. Gagliardi, W. Unger, arXiv:1911.08389, line 455: "For SU(N) the situation is not completely clear as
+we could not prove that the Decoupling Operators corresponding to the SU(N) contributions (non-zero q) are independent.
+The question whether the complexity can be reduced using a different parameterization is thus still open." The operators
+`P^ρ` are defined in `DecouplingOperators`, and their number `n_ρ` in `numberOfOperators` (line 298).
+
+**Answer: they are dependent**, and the number of terms can be reduced, for `N ≥ 2`, `q ≥ 1` and `(q, p) ≠ (1, 0)`.
+**Status: proved in Lean** (`LGTLean/DualWeights/DecouplingOperators.lean`), except for the formula at the end.
+
+| Statement | Declaration |
+|---|---|
+| The operators `P^ρ`, for all `N, q, p`; the partitions `(α, β)` | `operator`, `Partition` |
+| The relation, for all coefficients | `sum_operator_moved` |
+| The operators are linearly dependent | `not_linearIndependent` |
+| `∑_ρ P^ρ P^ρ` can be written with fewer terms | `exists_fewer_terms` |
+| The smallest number of terms is the dimension of the span of the operators | `isLeast_terms` |
+| For `q = p = 1` it is `N`, with `N + 1` operators; for `SU(3)` `3` and `4` | `isLeast_terms_one`, `card_partition_one` |
+
+*Proof.* Exchange the `N` indices of a block and one more index. The alternating sum of the `N + 1` operators is
+antisymmetric in `N + 1` indices with `N` values, so it vanishes. For `q = 2, p = 0, N = 2` the relation is
+`ε₁₂ε₃₄ - ε₁₃ε₂₄ + ε₁₄ε₂₃ = 0`.
+
+**The smallest number in general (on paper, not in Lean).** The operators span the invariants of `SU(N)` in the tensor
+product, so by Schur–Weyl duality the smallest number is `∑_λ f_λ f_{λ + (q^N)}`, over the partitions `λ` of `p` with at most `N`
+parts. This was compared with the rank of the tensors in nine cases, all in agreement. The last column of the table is
+this number for six of them.
+
+| `(N, q, p)` | `n_ρ` in the source | Rank of the operators = smallest number |
+|---|---|---|
+| (2, 1, 1) | 3 | 2 |
+| (2, 1, 2) | 12 | 5 |
+| (2, 2, 1) | 15 | 5 |
+| (3, 1, 1) | 4 | 3 |
+| (3, 1, 2) | 20 | 11 |
+| (3, 2, 0) | 10 | 5 |
+
 ## Others
 
 | Claim | Source | Remark |
@@ -159,4 +211,5 @@ No proof is known to us, and no work on it is planned.
 | Baryon bag determinants are positive | Orasch, Chandrasekharan, Gattringer, Törek, arXiv:1910.09249, line 151 | Argument in arXiv:1802.09417 |
 | The first thousand `SU(2)_k` and Laughlin theories violate the spectral criterion for sign-free Hamiltonians | arXiv:2005.05343, line 475; arXiv:2005.05566, line 1688 | Proved for all members in Lean, see `modular_spectrum.md` |
 | "Every sign-free bosonic non-Abelian topological order is compatible with time-reversal symmetry" | arXiv:2503.21925, near line 475 | A conjecture; open, not examined further |
+| Complex `Z_N` and `PT`-symmetric models: "each universality class contains at least one model with a manifestly positive representation" | arXiv:2110.14009, line 206 | A conjecture, too general to be a precise statement |
 | Complex fermion bags nearly cancel and simple bags dominate | Chandrasekharan, Li, arXiv:1008.5146 | A belief about sizes, not about a sign |

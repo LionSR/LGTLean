@@ -28,7 +28,7 @@ are arbitrary Hermitian matrices here. Zeros are not excluded.
 ## Reference
 
 * K. Steinhauer, U. Wenger, arXiv:1410.0235v1, `lfoSYMQM.tex`: `Φ`, line 256; the sector `n_f = 0`,
-  equation `canonical determinant in nf0 sector`; the claim, line 1027.
+  equation `canonical determinant in nf0 sector`; the claim, line 1026.
 -/
 
 open Matrix ComplexConjugate
@@ -98,7 +98,7 @@ theorem exists_det_yukawa_eq_ofReal {T : ι → Matrix n n ℂ} {X : Fin 3 → M
 
 /-- **The canonical determinant of the sector `n_f = 0` is nonnegative**: `∏_t det Φ(t) ≥ 0` for
 every configuration of the Hermitian fields `X_i(t)`. This proves the observation of
-arXiv:1410.0235v1, `lfoSYMQM.tex`, line 1027. -/
+arXiv:1410.0235v1, `lfoSYMQM.tex`, line 1026. -/
 theorem exists_prod_det_yukawa_eq_ofReal {L : ℕ} {T : ι → Matrix n n ℂ}
     {X : Fin L → Fin 3 → Matrix n n ℂ} (hT : ∀ a, (T a).IsHermitian)
     (hX : ∀ t i, (X t i).IsHermitian) :

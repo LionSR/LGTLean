@@ -99,3 +99,19 @@ Mechanism of (F), on paper. The generating function in `h` is `Σ_λ f^λ χ^λ(
 splittings of `μ`. The poles nearest to zero are `h = ±1/(d−1)`, from `λ = (d)` and `(1^d)`, and their residue is proportional to
 `∏_{c=1}^{d−1} (d−1−c+ct)`. At the zero with index `c` the poles `±1/(d−2)` give a term proportional to `(a−2)(d−2+m_1)`,
 `a = (d−1)/c`, `m_1` the number of parts equal to one. Its factor `a − 2` changes sign at the zero `−1`.
+
+## Eighth search, 2026-12-26: generalized symmetries and anomalies on the lattice
+
+Twenty arXiv queries, 269 papers not seen in the earlier searches, the TeX of about 36 read
+for conjectures.
+
+- **Settled:** arXiv:2612.10180v2, symmetries of the Onsager charges of staggered fermions in
+  general dimension; see `staggered_onsager_flavor.md`.
+- **Second candidate, open:** arXiv:2501.12514v3, line 547, `eq:DDdagger`: "We conjecture that
+  the dual formula to be" D^{(g)} D^{(g)†} = ∑_ĝ χ_ĝ(g) Õ_ĝ for the duality operator from the
+  g-twisted sector when a finite group is gauged. For the standard lattice gauging map it should
+  follow from column orthogonality of characters; the source gives no general definition of
+  D^{(g)}, and neither the argument nor a numerical check has been carried out.
+- Not pursued: 2412.01886 (statistics of excitations and cohomology of Eilenberg–MacLane
+  spaces), 2608.12455 (Conjecture 1, line 1000, fermionic symmetries in 2+1 dimensions),
+  2611.22928 (non-invertible cellular automata, line 1343, partly proved in a companion paper).

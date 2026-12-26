@@ -29,24 +29,84 @@ involutions, and the two families commute. A charge is an antisymmetric real mat
 of this space: Q_S has off-diagonal blocks Θ_S, −Θ_Sᵀ, and G_{S,T} has diagonal blocks
 Θ_S−Θ_Sᵀ and −(Θ_T−Θ_Tᵀ).
 
-## Answer (argument on paper; Lean status below)
+## What the caption leaves open, and the reading used
 
-- For every d the charges Q_S, G_{S,T} span **all** antisymmetric matrices commuting with
-  every Γ_i⊗1: they generate the whole internal symmetry of the continuum kinetic term.
-- The subalgebra commuting with Q_0 is u(2ⁿ) for d=2n and u(2ⁿ⁻¹)⊕u(2ⁿ⁻¹) for d=2n−1.
-  Claim 1 is therefore true for every d, and the listed symmetry is the centralizer of
-  the particle number.
-- The whole algebra has dimension 2ᵈ + 2·#{S : |S| ≡ 2,3 mod 4}. By the classification
-  of real Clifford algebras it is, for d ≡ 0,…,7 mod 8: so, so⊕so, so, u, sp, sp⊕sp, sp, u.
-  For d=4 it is sp(4), of dimension 36, which settles claim 2.
-- Claim 3 needs more charges than it names: Q_0, Q_i, G_ij span a Lie algebra of dimension
-  1+d(d+1)/2, which is smaller than the listed one for every d≥3 (7<8, 11<16, 16<32).
-  The source itself adds Q_A for d=3 and Q_xyzw, G_{i,xyzw} for d=4.
-- The commutators of the Q_S alone give everything unless d ≡ 3 mod 4, where exactly the
-  axial charge is missing (15 of 16 for d=3).
+**"In the continuum limit".** Section on 2+1 dimensions, `2+1D-stg-system_v9.tex`, line 161: the
+limit L → ∞ with the momentum labels n_i of the modes kept fixed. Line 101 (and
+`4+1D-stg-system_v9.tex`, line 192): the translation S_i² by one unit cell "acts trivially on the
+low-energy modes". A charge then acts on the 2ᵈ modes by a constant matrix (2+1D file, lines
+153–157; 4+1D file, lines 269–281). This is the leading order in momentum, the action of the
+shifts on the zero modes described above. **The limit L → ∞ itself is not formalized.**
 
-`scripts/check_onsager_flavor.py 5` confirms the dimensions for d≤5.
+**"A part of the Onsager charges".** The charges used by the source are:
 
-## Lean
+| d | charges | place | number |
+|---|---|---|---|
+| 1 | Q_0, Q_1 | 2+1D file, line 434, citing 2409.12220 | 2 |
+| 2 | Q_0, Q_x, Q_y, G_xy = −i[Q_x,Q_y] | 2+1D file, lines 153–173 | 4 |
+| 3 | Q_0, Q_i, G_ij, and Q_A = −½ G_{S_T,−S_T}, S_T = product of the three shifts | 3+1D file, lines 193, 237–243, 532 | 8 |
+| 4 | Q_0, Q_i, Q_xyzw, G_ij, G_{i,xyzw} = −i[Q_i,Q_xyzw] | 4+1D file, lines 245–285 | 16 |
 
-In progress.
+This is one charge for each set S of directions, up to sign and a factor 2: Q_S if Θ_S is
+symmetric (|S| ≡ 0, 1 mod 4), and a G acting by Θ_S on both components if it is antisymmetric.
+It is also the set of all combinations of charges that commute with Q_0 on the zero modes. Both
+descriptions make sense for every d and give the same space (`span_numberCharge`), and they
+reproduce the table for d = 1, 2, 3, 4, with the two factors for odd d.
+
+For d > 4 the source names no charges. That the family continues in this way is therefore **our
+reading** of the conjecture. If the caption is read as "some part of the charges generates this
+symmetry", the same theorem proves it.
+
+## Answer
+
+1. **True for every d.** All charges Q_S, G_{S,T} together span *all* antisymmetric matrices
+   commuting with every Γ_i⊗1, the whole internal symmetry of the kinetic term. Those
+   commuting with Q_0 form u(2ⁿ) for d=2n and u(2ⁿ⁻¹)⊕u(2ⁿ⁻¹) for d=2n−1. They are spanned by
+   the Q_S with Θ_S symmetric and, for Θ_S antisymmetric, by the charges acting by Θ_S on both
+   components, which are the G_{g,g⁻¹}.
+2. **Confirmed.** For d=4 the whole algebra has dimension 36, against 16 for U(1)×SU(4).
+3. **Too few charges are named.** Q_0, Q_i, G_ij span a Lie algebra of dimension at most
+   1+d(d+1)/2 < 2ᵈ for d≥3. The source itself adds Q_A for d=3, and Q_xyzw and G_{i,xyzw}
+   for d=4, in the later sections; the table refers to "a part of" the charges and is
+   not affected.
+4. The iterated commutators of the Q_g alone give the whole algebra exactly when
+   d ≢ 3 (mod 4). For d ≡ 3 (mod 4) the axial charge, a G_{g,h}, is not among them. This
+   agrees with arXiv:2610.31653 for d=3, where the axial charge is central.
+
+## Proved in Lean
+
+Directory `LGTLean/Examples/StaggeredOnsager/`, namespace `LGT.StaggeredOnsager`.
+
+| Statement | Declaration |
+|---|---|
+| On (ℤ/L)ᵈ, L even, shifts commute with the kinetic operator | `hop_latticeShift` |
+| Its zero modes are the functions of the parities | `hop_eq_zero_iff` |
+| Shifts act on them by Θ_S; the kinetic operator is ∑ Γ_i ⊗ (difference in direction i) | `latticeShift_comp_parity`, `hop_mul_comp_parity` |
+| Commutators of Majorana bilinears are commutators of matrices | `bilinear_lie` |
+| The charges span the whole flavor symmetry, every d | `span_charges` |
+| Fixed particle number, d=2n: u(2ⁿ) | `numberFlavor_even` |
+| Fixed particle number, d=2n+1: u(2ⁿ)×u(2ⁿ) | `numberFlavor_odd` |
+| The family of charges read off from d ≤ 4 spans it | `span_numberCharge` |
+| Dimensions 2ᵈ, 2ᵈ+2a, and 36 for d=4 | `finrank_numberFlavor`, `finrank_flavor`, `finrank_flavor_four` |
+| Single shifts do not suffice for d≥3 | `finrank_singleShift_le`, `finrank_singleShift_lt` |
+| Commutators of the Q_g | `lieSpan_chargeQ`, `axial_mem`, `axial_notMem` |
+
+The continuum limit is the source's: phases e^{ik·s} of a fixed shift tend to 1, so the
+charges act on the 2ᵈ zero modes. In Lean it is this action on the zero modes; no limit of
+Fock-space operators is taken. The isomorphisms are of Lie algebras, not of groups.
+
+## Not in Lean
+
+- The type of the whole algebra. By the classification of real Clifford algebras
+  (Cl_{d,0} ⊗ M₂(ℝ)) it is, for d ≡ 0,…,7 (mod 8): so, so⊕so, so, u, sp, sp⊕sp, sp, u; thus
+  sp(4), compact of rank 4, for d=4.
+- Which of the two factors is left- and which right-handed for d=2n−1: they are the
+  eigenspaces of the product of all the shifts.
+- Anomalies, boundary modes and interactions, which the source also discusses.
+
+## Numerical check
+
+`scripts/check_onsager_flavor.py 5` computes the dimensions for d≤5: whole algebra 2, 6, 16,
+36, 72; commutators of the Q_g 2, 6, 15, 36, 72; single shifts 2, 4, 7, 11, 16; table 2, 4,
+8, 16, 32. The charges of the table above for d ≤ 4, built from their
+definitions, commute with Q_0 and both span and generate 2, 4, 8 and 16 dimensions.

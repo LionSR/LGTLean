@@ -101,8 +101,8 @@ lemma taste_mul_taste (S T : Parity d) :
     taste 𝕜 S * taste 𝕜 T = sgn 𝕜 (twist T S) • taste 𝕜 (S + T) := by
   ext r q
   rw [taste_mul_apply]
-  simp only [taste, of_apply, Matrix.smul_apply, smul_eq_mul, add_assoc, twist_add_right, twist_add_left,
-    sgn_add, mul_ite, mul_zero]
+  simp only [taste, of_apply, Matrix.smul_apply, smul_eq_mul, add_assoc, twist_add_right,
+    twist_add_left, sgn_add, mul_ite, mul_zero]
   split_ifs <;> ring
 
 lemma velocity_mul_velocity (S T : Parity d) :

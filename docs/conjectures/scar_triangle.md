@@ -126,6 +126,12 @@ square lattice in particular, are superpositions of products of singlets without
 triplet above is a ground state with total spin one on a periodic square lattice, so this statement
 does not hold in that generality. The argument there treats one plaquette at a time.
 
+## In terms of `SU(2)`
+
+The scars with `O_kin = 2m` are the vectors with `S^x = -m` of an `SU(2)`-invariant space `W`, the states without spin 2 on the four spins around each inactive plaquette. (This was found independently on another branch.) In this language
+"all scars have `h` or `h ± 1` clockwise plaquettes" says that `W` has no component of spin two or more, for all even `Lx, Ly ≥ 4`; this is `nearEqualScars_eq_sublatticeScars`, in Lean. `unequalScars_ne_bot` says that `W` contains a triplet. The open question is whether it contains only one beyond
+`4 × 4`.
+
 ## Open
 
 * Uniqueness of the triplet for lattices other than `4 × 4`, where there are three. The reduction to

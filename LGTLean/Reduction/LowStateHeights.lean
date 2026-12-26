@@ -46,9 +46,10 @@ local notation "𝐖" => Submodule.span ℂ (Set.range Ψ)
 
 omit [Finite J] in
 include h in
-/-- On `W` the Hamiltonian is defined, maps to `W`, and is at least `E₀`. -/
+/-- On `W` the Hamiltonian is defined, maps to `W`, and lies between `E₀` and `E₀ + δ`. -/
 theorem exists_energy_of_mem_span [Finite J] {w : ℓ²(X, ℂ)} (hw : w ∈ 𝐖) :
-    ∃ v ∈ 𝐖, (∀ k, v k = d k * w k + T w k) ∧ E₀ * ‖w‖ ^ 2 ≤ (⟪w, v⟫_ℂ).re := by
+    ∃ v ∈ 𝐖, (∀ k, v k = d k * w k + T w k) ∧ E₀ * ‖w‖ ^ 2 ≤ (⟪w, v⟫_ℂ).re ∧
+      (⟪w, v⟫_ℂ).re ≤ (E₀ + δ) * ‖w‖ ^ 2 := by
   have _ := Fintype.ofFinite J
   obtain ⟨c, rfl⟩ := (Submodule.mem_span_range_iff_exists_fun ℂ).1 hw
   refine ⟨∑ j, (c j * E j) • Ψ j, Submodule.sum_mem _ fun j _ ↦ Submodule.smul_mem _ _
@@ -67,13 +68,13 @@ theorem exists_energy_of_mem_span [Finite J] {w : ℓ²(X, ℂ)} (hw : w ∈ �
         refine Eq.trans (Finset.sum_congr rfl fun j _ ↦ ?_) h3
         exact (Complex.conj_mul' (c j)).symm
       exact_mod_cast h4.symm
-    rw [h1, h2, Complex.re_sum, Finset.mul_sum]
-    refine Finset.sum_le_sum fun j _ ↦ ?_
-    have h3 : (starRingEnd ℂ (c j) * (c j * E j)).re = E j * ‖c j‖ ^ 2 := by
+    have h3 : ∀ j, (starRingEnd ℂ (c j) * (c j * E j)).re = E j * ‖c j‖ ^ 2 := fun j ↦ by
       rw [← mul_assoc, Complex.conj_mul', ← Complex.ofReal_pow, ← Complex.ofReal_mul,
         Complex.ofReal_re, mul_comm]
-    rw [h3]
-    exact mul_le_mul_of_nonneg_right (h.le_energy j) (sq_nonneg _)
+    rw [h1, h2, Complex.re_sum, Finset.mul_sum, Finset.mul_sum]
+    simp only [h3]
+    exact ⟨Finset.sum_le_sum fun j _ ↦ mul_le_mul_of_nonneg_right (h.le_energy j) (sq_nonneg _),
+      Finset.sum_le_sum fun j _ ↦ mul_le_mul_of_nonneg_right (h.energy_le j) (sq_nonneg _)⟩
 
 include h hB hmono hex hBK in
 /-- **The energy of the finitely supported vectors of `K`** is at least
@@ -84,7 +85,7 @@ theorem le_energyForm (hT : IsSelfAdjoint T) [(𝐖).HasOrthogonalProjection] {y
   obtain ⟨η, hη⟩ := exists_diag_of_finite (d := d) hfin
   set w := (𝐖).starProjection y with hw
   have hwW : w ∈ 𝐖 := (𝐖).starProjection_apply_mem y
-  obtain ⟨v, hvW, hv, hvE⟩ := h.exists_energy_of_mem_span hwW
+  obtain ⟨v, hvW, hv, hvE, -⟩ := h.exists_energy_of_mem_span hwW
   set u := y - w with hu
   have huW : ∀ x ∈ 𝐖, ⟪x, u⟫_ℂ = 0 :=
     (Submodule.mem_orthogonal _ _).1 ((𝐖).sub_starProjection_mem_orthogonal y)
