@@ -1,6 +1,6 @@
 # Deconfinement at positive temperature in Hamiltonian lattice gauge theory
 
-**Status, 2026-12-26: not finished.** Proved in Lean are theorems on a classical spin model with values in `SU(N)` (section 2). That this model is the pure gauge theory at the temperature `T` is a paper argument (section 3), so there is **no theorem on deconfinement in Lean yet**.
+**Status, 2026-12-26: not finished.** Proved in Lean are theorems on a classical spin model with values in `SU(N)` (section 2). That the kernel of `e^{-s E²}` has the properties of a heat family is a paper argument (section 3), so there is **no theorem on deconfinement in Lean yet**.
 
 ## 1. The setting
 
@@ -26,13 +26,16 @@ where `p_s = e^{-s E²}` is the heat kernel. With `Z = ∫ Z(g) dg`, a static qu
 3. **The definitions for the gauge theory** (`LGTLean/Models/YangMills/LoopLaw.lean`), with plaquettes and without a cutoff: `Z(g) = Tr e^{-H/T} Γ(g)` (`LGT.YangMills.loopPartition`), `Z_{xy}` (`LGT.YangMills.staticPartition`) and `F(x, y)` (`LGT.YangMills.staticFreeEnergy`). `Z(g)` does not depend on the eigenvectors (`LGT.YangMills.loopPartition_eq`).
 4. **Laws comparable with a kernel weight** (`LGT.IsReflectedLaw.law_order`). The first theorem also holds for a reflection positive weight `W` with `c₁^{|V|} Π K ≤ W ≤ c₂^{|V|} Π K`, with `c₂/c₁` in the condition. This is the form for `Z(g)` with plaquettes, if the two hypotheses are proved.
 
+5. **The product formula** (`LGT.YangMills.loopPartition_electric`): `Tr e^{-H/T} Γ(g) = Π_e K_s(g_x, g_y)` for `H = Σ_e a_e E_e²`, without a cutoff, on every finite lattice and for every compact matrix group. Here `p_s(v) = k_s(v, 1)` with the kernel `k_s` of `e^{-s E²}`.
+6. **Reflection positivity with plaquettes** (`LGT.YangMills.IsPureThermal.integral_loopPartition_nonneg`): `∫ Z(g) F(g) F(g ∘ ϑ)‾ dg ≥ 0` for `H = a Σ E² + β Σ (tr U_p + h.c.)` with one real `β ≤ 0`, matrices of determinant one, `L` even, at every temperature. With `Z ≥ 0` this gives the hypothesis `LGT.IsReflectedLaw` (`LGT.YangMills.IsPureThermal.isReflectedLaw`).
+
 ## 3. What is missing
 
 * **The heat kernel is a heat family.** Paper argument; in Lean only the invariance of the partial sums `Σ_{k ∈ F} e^{-s E_k} (b_k(u))* b_k(v)` and their value `Σ_{k ∈ F} e^{-s E_k}` on the diagonal (`LGT.RepFunctions.levelKernel_mul_left`, `LGT.RepFunctions.levelKernel_self`). The second moment is exact, `∫ p_s(u) (N - Re tr u) du = N (1 - e^{-s C_F})`. The second property is `d - Re χ(u) ≤ C ‖u - 1‖² C_λ d` with `x e^{-x} ≤ 1`. The third follows from the inequality of Nash type `p_{2s}(1) ≤ (C r²/s) p_s(1) + 2 / vol(r)` with `r² = ε s`, iterated from the bound `p_s(1) ≤ Z (1 + 1/s)^{2N²}`, which is in Lean (`LGT.RepFunctions.exists_sum_exp_casimir_le_pow`). Positivity: `e^{-s E²}` is the limit of `exp (-(s/ε²) (1 - A_ε))` with averages `A_ε` of translations.
-* **The identification** `Tr e^{-H/T} Γ(g) = Π_e K_s(g_x, g_y)` on the space of wave functions of the library, and of `Z_{xy}` with the partition function of static charges.
+* **The identification** of `Z_{xy}` with the partition function of static charges.
 * **Low temperature.** For `s ≥ y₀` one has `K_s = 1 + O(e^{-s C_F})`, and `Z_{xy}/Z ≤ C e^{-c |x - y|}` in every dimension by the expansion in the links with `K_s ≠ 1`. Not in Lean.
 * Together these would give a deconfinement transition of the strong-coupling Hamiltonian in every `D ≥ 2`, with `a/T` between `s₀` and `y₀`.
-* **Plaquettes.** For `Z(g)` with a magnetic term neither the reflection positivity nor the comparison with `Π K_s` is proved. There is no statement on the continuum limit.
+* **Plaquettes.** For `Z(g)` with a magnetic term `Z(g) ≥ 0` and the comparison with `Π K_s` are not proved. There is no statement on the continuum limit.
 
 ## 4. The proof of section 2
 

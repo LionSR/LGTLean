@@ -2954,6 +2954,9 @@ Stage 16, started:
   (`Examples/LoopLawReflection.lean`, `LGT.YangMills.IsPureThermal.integral_loopPartition_nonneg`; below a cutoff
   `Examples/TorusReflectedLoops.lean`, on a lattice with a reflection `Models/YangMills/ReflectedLoops.lean`; integrals of
   positive definite kernels in `Net/KernelSampling.lean`, to be moved to QICLean)
+- [x] the law of the Polyakov loops of the electric energy alone is a product over the links, `Z(g) = Π_e K_{β₀ a_e}(g_v, g_w)`,
+  `K_s(x, y) = ∫ p_s(x u y⁻¹ u⁻¹) du` with the kernel `p_s` of `e^{-s E²}`, on every finite lattice and for every compact matrix
+  group (`Examples/LoopLawElectric.lean`, `LGT.YangMills.loopPartition_electric`)
 - [ ] `Z(g) ≥ 0` and the comparison with the electric theory, which with this and `Net/KernelTorusOrder.lean` are to give the
   order of the Polyakov loops at high temperature
 - [ ] the same at every single vertex, and continuity in the mass of the density in the window of temperatures of
