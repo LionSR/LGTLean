@@ -33,8 +33,8 @@ with couplings that do not change under the translation by one step in **one** d
   multiple of the denominator of `Q/(N L)`.
 
 **What it does not say.** The gap is a hypothesis. At a fractional filling the ground states of
-large tori may be gapless or nearly degenerate; the theorem does not decide between them. At half filling, `2 Q = N L^d`, the number `Q/(N L) = L^{d-1}/2` is an
-integer for `d ≥ 2` and even `L`, and the theorem says nothing. The signs of massless staggered
+large tori may be gapless or nearly degenerate; the theorem does not decide between them. At half
+filling, `2 Q = N L^d`, the number `Q/(N L) = L^{d-1}/2` is an integer for `d ≥ 2` and even `L`, and the theorem says nothing. The signs of massless staggered
 fermions on the torus need an even `L` for `d ≥ 2`; the theorem then concerns other fillings, and at
 half filling lattices with an odd cross section, to which
 `LGT.YangMills.IsLinkBasis.exists_norm_exp_filling_sub_one_le` applies. Record:
@@ -306,8 +306,8 @@ theorem IsLinkBasis.exists_norm_exp_filling_torus_le (hT : IsColourBasis T)
   simpa using h1
 
 /-- **The number of vacua at fractional filling.** For all `d`, `β₀`, `s > 0` and `q` there is an
-`L₀` such that for every `L ≥ L₀`, on the torus `(ℤ/L)^d`: if a Kogut–Susskind Hamiltonian with quarks,
-with couplings `|β_p|, |t_e| ≤ β₀` that do not change under the translation by one step in one
+`L₀` such that for every `L ≥ L₀`, on the torus `(ℤ/L)^d`: if a Kogut–Susskind Hamiltonian with
+quarks, with couplings `|β_p|, |t_e| ≤ β₀` that do not change under the translation by one step in one
 direction, and with any electric couplings and on-site energies, has `q` orthonormal eigenstates
 among the gauge-invariant states with `Q` quarks, with energies in `[E₀, E₀ + δ]`, and all other
 such states have energies of at least `E₀ + Δ`, `2 δ + 2 s < Δ`, then `q Q/(N L)` is an integer. So
