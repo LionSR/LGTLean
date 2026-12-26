@@ -321,7 +321,7 @@ theorem IsQuarkModel.exists_wall_form (hm : IsQuarkModel n T plaq o ev a u C Je)
         (∀ X, ∀ O ∈ symmetricSpace (patternEnergy Λ o u J Ji) (patternSupport Λ)
           (vertexParity (E := E) (κ := κ) (fockSign V n) ∅) vertexRel (linkSupports Λ)
             (energySymmetries b Λ o Cj) X, ∀ ψ ∈ F, O ψ ∈ F) → ∀ ψ ∈ F, U ψ ∈ F) ∧
-      IsQuasiLocal (patternEnergy Λ o u 0 Ji) (patternSupport Λ) Je
+      IsQuasiLocalAbove (patternEnergy Λ o u 0 Ji) (patternSupport Λ) Je
         (symmetricSpace (patternEnergy Λ o u J Ji) (patternSupport Λ)
           (vertexParity (E := E) (κ := κ) (fockSign V n) ∅) vertexRel (linkSupports Λ)
             (energySymmetries b Λ o Cj)) c₀ (c₀ - 4 * δ) (1100 * A / δ) U ∧

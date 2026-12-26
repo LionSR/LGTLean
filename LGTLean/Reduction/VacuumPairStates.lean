@@ -60,12 +60,13 @@ theorem exists_vacuum_isGappedGroundSpaceOn {κ₀ : ℝ} (hκ : 0 < κ₀) {θ 
     (hθ1 : θ ≤ 1) :
     ∃ a₀ C₀ : ℝ, 0 < a₀ ∧ 0 ≤ C₀ ∧ C₀ * a₀ ≤ 1 / 4 ∧ ∀ {𝔼 κ B ι : Type*} [Fintype 𝔼]
       [DecidableEq 𝔼] [Fintype B] [Fintype ι] {h : B → (𝔼 → κ) → ℝ} {I : B → Finset 𝔼}
-      {a q : 𝔼 → κ} {J μ : ℝ} {n₀ : ℕ} {Sm : Finset 𝔼 → Prop} {Λ : Finset 𝔼 → Set (B → ℝ)}
+      {a q : 𝔼 → κ} {J μ : ℝ} {n₀ : ℕ} {𝒮 : Set (Finset 𝔼)}
+      {Sm : Finset 𝔼 → Prop} {Λ : Finset 𝔼 → Set (B → ℝ)}
       {𝒞 : Finset 𝔼 → Submodule ℂ (ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ)}
       {C : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ} {f : Finset 𝔼 → (B → ℝ) → B → ℝ}
       {V : Finset 𝔼 → ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ} {v : Finset 𝔼 → ℝ} {α η : ℝ},
-      0 < J → 0 < μ → 0 < n₀ → (∀ b, (I b).Nonempty) → IsVacuumSpace h I a q Sm 𝒞 n₀ →
-      IsVacuumPair h I J θ μ a q Sm Λ → IsExchange h I μ a q Sm 𝒞 C f →
+      0 < J → 0 < μ → 0 < n₀ → (∀ b, (I b).Nonempty) → IsVacuumSpace h I a q 𝒮 Sm 𝒞 n₀ →
+      IsVacuumPair h I J θ μ a q 𝒮 Sm Λ → IsExchange h I μ a q Sm 𝒞 C f →
       IsBoundedFamily h I J 𝒞 V v → (∀ X, IsSelfAdjoint (V X)) → V ∅ = 0 →
       (∀ X, Sm X → HasEnergyColumn h I J X (V X - conj C (V X)) (μ / J * v X)) →
       HasWeight κ₀ v α → 0 ≤ α → α ≤ a₀ → 0 < η →
@@ -92,7 +93,7 @@ theorem exists_vacuum_isGappedGroundSpaceOn {κ₀ : ℝ} (hκ : 0 < κ₀) {θ 
   classical
   obtain ⟨a₀, C₀, ha₀, hC₀, hCa, H⟩ := exists_vacuum_transform hκ hθ hθ1
   refine ⟨a₀, C₀, ha₀, hC₀, hCa, ?_⟩
-  intro 𝔼 κ B ι _ _ _ _ h I a q J μ n₀ Sm Λ 𝒞 C f V v α η hJ hμ hn₀ hI h𝒞 hp hC hV hVs hVe hVg hw
+  intro 𝔼 κ B ι _ _ _ _ h I a q J μ n₀ 𝒮 Sm Λ 𝒞 C f V v α η hJ hμ hn₀ hI h𝒞 hp hC hV hVs hVe hVg hw
     hα0 hα hη hη' p F d' S D m Δ₀ hpi hm hpm hFc hpF hF𝒞 hphase hd' hdd hFS hD hDmono hDex hgap hηΔ
   obtain ⟨U, E, hU, hUF, hdom', -, hform, hQ⟩ :=
     H hJ hμ hn₀ hI h𝒞 hp hC hV hVs hVe hVg hw hα0 hα hη hη'

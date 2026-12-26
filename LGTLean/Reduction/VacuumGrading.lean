@@ -32,7 +32,7 @@ namespace LGT
 namespace PatternGap
 
 variable {𝔼 κ B : Type*} [Fintype 𝔼] [DecidableEq 𝔼] [Fintype B] {h : B → (𝔼 → κ) → ℝ}
-  {I : B → Finset 𝔼} {a q : 𝔼 → κ} {J θ μ : ℝ} {n₀ : ℕ} {Sm : Finset 𝔼 → Prop}
+  {I : B → Finset 𝔼} {a q : 𝔼 → κ} {J θ μ : ℝ} {n₀ : ℕ} {𝒮 : Set (Finset 𝔼)} {Sm : Finset 𝔼 → Prop}
   {Λ : Finset 𝔼 → Set (B → ℝ)}
   {𝒞 : Finset 𝔼 → Submodule ℂ (ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ)}
   {C : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ} {f : Finset 𝔼 → (B → ℝ) → B → ℝ}
@@ -159,7 +159,7 @@ where `u` is the size of `K`. The same holds for the terms of the two linear equ
 of the exponential weight is lost. -/
 theorem IsCreatorPair.exists_difference {hJ : 0 < J} {hθJ : 0 < θ * J}
     (hO : IsCreatorPair h I J θ a q Sm Λ 𝒞 V K d hJ hθJ c (4 * (u * J)) Oa Oq ta tq)
-    (h𝒞 : IsVacuumSpace h I a q Sm 𝒞 n₀) (hp : IsVacuumPair h I J θ μ a q Sm Λ)
+    (h𝒞 : IsVacuumSpace h I a q 𝒮 Sm 𝒞 n₀) (hp : IsVacuumPair h I J θ μ a q 𝒮 Sm Λ)
     (hC : IsExchange h I μ a q Sm 𝒞 C f) (hθ1 : θ ≤ 1) (hμ : 0 ≤ μ)
     (hI : ∀ b, (I b).Nonempty) (hδ : 0 < δ) (hδ1 : δ ≤ 1) (hc : δ ≤ c)
     (hV : IsBoundedFamily h I J 𝒞 V v) (hVs : ∀ X, IsSelfAdjoint (V X))
@@ -192,7 +192,7 @@ theorem IsCreatorPair.exists_difference {hJ : 0 < J} {hθJ : 0 < θ * J}
   have huJ : 0 ≤ u * J := mul_nonneg hu hJ.le
   have hlow0 : lowCut h I Λ ∅ = 1 := by
     refine ContinuousLinearMap.ext fun ψ ↦ lp.ext (funext fun x ↦ ?_)
-    refine lowCut_apply_of_mem ((hp.mem_iff ∅ _).2 (.inl ?_)) ψ
+    refine lowCut_apply_of_mem (hp.mem_a ∅ ?_) ψ
     funext b
     have h1 : ¬I b ⊆ ∅ := fun h0 ↦ Finset.not_nonempty_empty ((hI b).mono h0)
     rw [energyLabel, energyLabel, ite_eq_right h1, ite_eq_right h1]
@@ -320,33 +320,48 @@ theorem IsCreatorPair.exists_difference {hJ : 0 < J} {hθJ : 0 < θ * J}
   have hLV : ∀ X, lowCut h I Λ X * V X = 0 := fun X ↦ by
     have h1 := congrArg star (hVL X)
     rwa [star_mul, IsVacuumPair.star_lowCut, (hVs X).star_eq, star_zero] at h1
+  have hdS : ∀ X ∉ 𝒮, d X = 0 := fun X hX ↦ h𝒞.eq_zero_of_notMem hX (hdm X)
+  have hVS : ∀ X ∉ 𝒮, V X = 0 := fun X hX ↦ h𝒞.eq_zero X hX _ (hV.mem X)
   have hlowT : ∀ (X Y : Finset 𝔼) (e e' : ℂ) (p : 𝔼 → κ) (N T : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ),
-      lowCut h I Λ Y * N = 0 → lowCut h I Λ X * T = 0 →
+      (X ∩ Y).Nonempty → (Y ∉ 𝒮 → N = 0 ∧ e = 0 ∧ e' = 0) → lowCut h I Λ Y * N = 0 →
+        lowCut h I Λ X * T = 0 →
         lowCut h I Λ (X ∪ Y) * ((N + e • vacCut h I p Y - e' • 1) * T) = 0 :=
-    fun X Y e e' p N T hN hT ↦ by
-    have h1 := hp.lowCut_mul_eq_zero (Finset.subset_union_right (s₁ := X)) hN
-    have h2 := hp.lowCut_mul_eq_zero (Finset.subset_union_left (s₂ := Y)) hT
+    fun X Y e e' p N T hXY hY0 hN hT ↦ by
+    by_cases hX : X ∈ 𝒮
+    swap
+    · rw [hp.lowCut_of_notMem hX, one_mul] at hT
+      rw [hT, mul_zero, mul_zero]
+    by_cases hY : Y ∈ 𝒮
+    swap
+    · obtain ⟨h1, h2, h3⟩ := hY0 hY
+      rw [h1, h2, h3, zero_smul, zero_smul, add_zero, sub_zero, zero_mul, mul_zero]
+    have hU := h𝒞.union_mem X hX Y hY hXY
+    have h1 := hp.lowCut_mul_eq_zero hU (Finset.subset_union_right (s₁ := X)) hN
+    have h2 := hp.lowCut_mul_eq_zero hU (Finset.subset_union_left (s₂ := Y)) hT
     rw [sub_mul, add_mul, mul_sub, mul_add, ← mul_assoc, h1, zero_mul, zero_add, smul_mul_assoc,
       mul_smul_comm, ← mul_assoc, hcomm, mul_assoc, h2, mul_zero, smul_zero, smul_mul_assoc,
       one_mul, mul_smul_comm, h2, smul_zero, sub_zero]
-  have hΛW : ∀ X Y, ∀ T : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ, lowCut h I Λ X * T = 0 →
-      lowCut h I Λ (X ∪ Y) * (W Y * T) = 0 := fun X Y T hT ↦ by
-    have h1 := hlowT X Y (d Y) 0 q (V Y) T (hLV Y) hT
+  have hΛW : ∀ X Y, (X ∩ Y).Nonempty → ∀ T : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ,
+      lowCut h I Λ X * T = 0 → lowCut h I Λ (X ∪ Y) * (W Y * T) = 0 := fun X Y hXY T hT ↦ by
+    have h1 := hlowT X Y (d Y) 0 q (V Y) T hXY
+      (fun hY ↦ ⟨hVS Y hY, by rw [hdS Y hY, Complex.ofReal_zero], rfl⟩) (hLV Y) hT
     rwa [zero_smul, sub_zero] at h1
-  have hΛW' : ∀ X Y, ∀ T : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ, lowCut h I Λ X * T = 0 →
-      lowCut h I Λ (X ∪ Y) * (W' Y * T) = 0 := fun X Y T hT ↦
-    hlowT X Y (d Y) (d Y) q (V Y) T (hLV Y) hT
-  have hΛVD : ∀ X Y, Sm (X ∪ Y) → ∀ T : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ,
+  have hΛW' : ∀ X Y, (X ∩ Y).Nonempty → ∀ T : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ,
+      lowCut h I Λ X * T = 0 → lowCut h I Λ (X ∪ Y) * (W' Y * T) = 0 := fun X Y hXY T hT ↦
+    hlowT X Y (d Y) (d Y) q (V Y) T hXY (fun hY ↦ ⟨hVS Y hY, by
+      rw [hdS Y hY, Complex.ofReal_zero], by rw [hdS Y hY, Complex.ofReal_zero]⟩) (hLV Y) hT
+  have hΛVD : ∀ X Y, (X ∩ Y).Nonempty → Sm (X ∪ Y) → ∀ T : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ,
       lowCut h I Λ X * T = 0 → lowCut h I Λ (X ∪ Y) * (D Y * T) = 0 := by
-    intro X Y hXY T hT
+    intro X Y hne hXY T hT
     have hY := hp.small_mono Y _ Finset.subset_union_right hXY
-    have h1 := hlowT X Y (d Y) 0 a (conj C (V Y)) T
+    have h1 := hlowT X Y (d Y) 0 a (conj C (V Y)) T hne
+      (fun hY ↦ ⟨by rw [hVS Y hY, hc00], by rw [hdS Y hY, Complex.ofReal_zero], rfl⟩)
       (hLconj Y hY _ (fun h0 ↦ by rw [h0, hV0]) (hLV Y)) hT
     have h2 : D Y = W' Y - conj C (W Y) := ite_eq_left hY
     have h3 : conj C (W Y) = conj C (V Y) + (d Y : ℂ) • vacCut h I a Y - (0 : ℂ) • 1 := by
       change conj C (V Y + (d Y : ℂ) • vacCut h I q Y) = _
       rw [conj_add, conj_smul, hC.conj_vacCut' hY, zero_smul, sub_zero]
-    rw [h2, sub_mul, mul_sub, hΛW' X Y T hT, h3, h1, sub_zero]
+    rw [h2, sub_mul, mul_sub, hΛW' X Y hne T hT, h3, h1, sub_zero]
   have hMcomm : ∀ Z, Sm Z → ∀ (l : B → ℝ), labelCut (energyLabel h I Z) l * M Z =
       M Z * labelCut (energyLabel h I Z) l := fun Z hZ l ↦ by
     refine ContinuousLinearMap.ext fun ψ ↦ lp.ext (funext fun x ↦ ?_)
@@ -507,12 +522,12 @@ theorem IsCreatorPair.exists_difference {hJ : 0 < J} {hθJ : 0 < θ * J}
   have hW'col : ∀ Y, Sm Y → HasColumn (energyLabel h I Y) 1 (W' Y)
       fun l ↦ 2 * v Y * excess h q l + |d Y| := fun Y hY ↦
     hasColumn_withShift_small hp hJ hY (hv0 Y) (hV.column Y) (hVL Y)
-  have hΛ'W : ∀ X Y, Sm (X ∪ Y) → ∀ T : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ,
-      lowCut h I Λ' X * T = 0 → lowCut h I Λ' (X ∪ Y) * (W' Y * T) = 0 := fun X Y hXY T hT ↦ by
+  have hΛ'W : ∀ X Y, (X ∩ Y).Nonempty → Sm (X ∪ Y) → ∀ T : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ,
+      lowCut h I Λ' X * T = 0 → lowCut h I Λ' (X ∪ Y) * (W' Y * T) = 0 := fun X Y hne hXY T hT ↦ by
     have h1 := hp.small_mono X _ (Finset.subset_union_left (s₂ := Y)) hXY
     rw [hΛs _ hXY]
     rw [hΛs _ h1] at hT
-    exact hΛW' X Y T hT
+    exact hΛW' X Y hne T hT
   have hvw1 := (hvw.mono hv0 hc2 le_rfl).const_mul (r := 2) zero_le_two
   have hvw2 : HasWeight (c - δ) (fun Y ↦ Y.card * (2 * v Y)) (2 * A) := fun e ↦ by
     refine le_trans (le_of_eq (Finset.sum_congr rfl fun X _ ↦ ?_)) (((hvw'.mono (fun X ↦
@@ -622,7 +637,7 @@ theorem IsCreatorPair.exists_difference {hJ : 0 < J} {hθJ : 0 < θ * J}
       rw [hK0, h1, zero_mul, sub_zero]
     have hLLa : lowCut h I Λ Z * (K Z * vacCut h I a Z - La Z) = 0 := by
       rw [mul_sub, ← mul_assoc, hLK, zero_mul,
-        lowCut_mul_linearTermAt (fun X Y _ T hT ↦ hΛW X Y T hT) hO.low_a, sub_zero]
+        lowCut_mul_linearTermAt (fun X Y hXY _ T hT ↦ hΛW X Y hXY T hT) hO.low_a, sub_zero]
     -- the conjugated equation of the vacuum
     have hconj : conj C (K Z * vacCut h I a Z - La Z) = conj C (K Z) * vacCut h I q Z -
         linearTermAt h I q Sm (fun Y ↦ conj C (W Y)) O' Z := by

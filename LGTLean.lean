@@ -112,6 +112,7 @@ import LGTLean.Examples.D3
 import LGTLean.Examples.D3QuantumDouble
 import LGTLean.Examples.D3QuantumDoubleCubic
 import LGTLean.Examples.D4WilsonLoops
+import LGTLean.Examples.DensityOperatorNetwork
 import LGTLean.Examples.DihedralDigital
 import LGTLean.Examples.EvenFermionClustering
 import LGTLean.Examples.FermionClustering
@@ -458,6 +459,7 @@ import LGTLean.Gauge.CyclicCover
 import LGTLean.Gauge.DiracSea
 import LGTLean.Gauge.Divergence
 import LGTLean.Gauge.DivergenceFree
+import LGTLean.Gauge.DoubledSign
 import LGTLean.Gauge.FermionicKogutSusskind
 import LGTLean.Gauge.FiniteFlow
 import LGTLean.Gauge.FlowDecomposition
@@ -2301,6 +2303,7 @@ import LGTLean.States.PEPS.Fermionic.BondProjector
 import LGTLean.States.PEPS.Fermionic.ClusterNetwork
 import LGTLean.States.PEPS.Fermionic.ClusterSign
 import LGTLean.States.PEPS.Fermionic.Defs
+import LGTLean.States.PEPS.Fermionic.DensityNetwork
 import LGTLean.States.PEPS.Fermionic.ElectricExpectation
 import LGTLean.States.PEPS.Fermionic.ElectricInsertion
 import LGTLean.States.PEPS.Fermionic.ExpansionNetwork

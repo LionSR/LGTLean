@@ -28,7 +28,7 @@ namespace LGT
 namespace PatternGap
 
 variable {𝔼 κ B : Type*} [Fintype 𝔼] [DecidableEq 𝔼] [Fintype B] {h : B → (𝔼 → κ) → ℝ}
-  {I : B → Finset 𝔼} {a q : 𝔼 → κ} {J θ μ : ℝ} {n₀ : ℕ} {Sm : Finset 𝔼 → Prop}
+  {I : B → Finset 𝔼} {a q : 𝔼 → κ} {J θ μ : ℝ} {n₀ : ℕ} {𝒮 : Set (Finset 𝔼)} {Sm : Finset 𝔼 → Prop}
   {Λ : Finset 𝔼 → Set (B → ℝ)}
   {𝒞 : Finset 𝔼 → Submodule ℂ (ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ)}
   {C : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ} {f : Finset 𝔼 → (B → ℝ) → B → ℝ}
@@ -38,11 +38,14 @@ variable {𝔼 κ B : Type*} [Fintype 𝔼] [DecidableEq 𝔼] [Fintype B] {h : 
 
 omit [Fintype 𝔼] in
 /-- The columns of the low configurations. -/
-theorem IsVacuumPair.hasColumn_mul_lowCut (hp : IsVacuumPair h I J θ μ a q Sm Λ) (hJ : 0 < J)
+theorem IsVacuumPair.hasColumn_mul_lowCut (hp : IsVacuumPair h I J θ μ a q 𝒮 Sm Λ) (hJ : 0 < J)
     {X : Finset 𝔼} {T : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ} {t : ℝ} (ht : 0 ≤ t)
-    (hT : HasEnergyColumn h I J X T t) :
+    (hT0 : X ∉ 𝒮 → T = 0)     (hT : HasEnergyColumn h I J X T t) :
     HasColumn (energyLabel h I X) 1 (T * lowCut h I Λ X) fun _ ↦ t * J := by
   classical
+  by_cases hS : X ∈ 𝒮
+  swap
+  · rw [hT0 hS, zero_mul]; exact HasColumn.zero fun _ ↦ mul_nonneg ht hJ.le
   intro l F
   have h2 : lowCut h I Λ X * labelCut (energyLabel h I X) l =
       if l ∈ Λ X then labelCut (energyLabel h I X) l else 0 := by
@@ -60,7 +63,7 @@ theorem IsVacuumPair.hasColumn_mul_lowCut (hp : IsVacuumPair h I J θ μ a q Sm 
     have h1 := hT l F
     simp only [mul_assoc] at h1
     refine h1.trans (mul_le_mul_of_nonneg_left (max_le ?_ le_rfl) ht)
-    rcases (hp.mem_iff X l).1 hl with rfl | ⟨hX, rfl⟩
+    rcases (hp.mem_iff X hS l).1 hl with rfl | ⟨hX, rfl⟩
     · rw [hp.label_zero, labelEnergy_zero]; exact hJ.le
     · have := hp.cap_small X q hX
       rwa [excess_self, zero_add] at this
@@ -93,8 +96,8 @@ theorem hasEnergyColumn_excited {X : Finset 𝔼} {T : ConfigL2 𝔼 κ →L[ℂ
 
 /-- **A stage from a sum of local operators.** `V` and `d` are the interaction and the differences
 of an earlier stage, and `T` are further operators. -/
-theorem exists_stage (h𝒞 : IsVacuumSpace h I a q Sm 𝒞 n₀)
-    (hp : IsVacuumPair h I J θ μ a q Sm Λ) (hC : IsExchange h I μ a q Sm 𝒞 C f) (hJ : 0 < J)
+theorem exists_stage (h𝒞 : IsVacuumSpace h I a q 𝒮 Sm 𝒞 n₀)
+    (hp : IsVacuumPair h I J θ μ a q 𝒮 Sm Λ) (hC : IsExchange h I μ a q Sm 𝒞 C f) (hJ : 0 < J)
     (hμ : 0 ≤ μ) (hn₀ : 0 < n₀) (hc : 0 ≤ c) (hV : IsBoundedFamily h I J 𝒞 V v)
     (hVs : ∀ X, IsSelfAdjoint (V X)) (hVL : ∀ X, V X * lowCut h I Λ X = 0)
     (hVg : ∀ X, Sm X → HasEnergyColumn h I J X (V X - conj C (V X)) (μ / J * v X))
@@ -126,18 +129,20 @@ theorem exists_stage (h𝒞 : IsVacuumSpace h I a q Sm 𝒞 n₀)
       HasEnergyColumn h I J X N (2 * τ X) ∧
       (Sm X → HasEnergyColumn h I J X (N - conj C N) (μ / J * τ X)) := by
     intro X
-    rcases X.eq_empty_or_nonempty with rfl | hX
-    · refine ⟨0, 0, 0, 0, by rw [hTe]; simp, by
+    by_cases h00 : T X = 0
+    · refine ⟨0, 0, 0, 0, by rw [h00]; simp, by
         rw [abs_zero]; exact mul_nonneg hμ (hτ0 _), fun _ ↦ rfl, fun _ ↦ rfl, by
         rw [Complex.ofReal_zero, zero_smul]; exact Submodule.zero_mem _, fun _ ↦ rfl, fun _ ↦ rfl,
-        by rw [norm_zero]; have := hτ0 ∅; positivity, Submodule.zero_mem _, .zero _, zero_mul _,
+        by rw [norm_zero]; have := hτ0 X; positivity, Submodule.zero_mem _, .zero _, zero_mul _,
         HasColumn.zero fun l ↦ mul_nonneg (mul_nonneg zero_le_two (hτ0 _))
           (hJ.le.trans (le_max_right _ _)), fun _ ↦ ?_⟩
       rw [conj_zero, sub_zero]
       exact HasColumn.zero fun l ↦ mul_nonneg (mul_nonneg hm0 (hτ0 _))
         (hJ.le.trans (le_max_right _ _))
+    have hX : X.Nonempty := Finset.nonempty_iff_ne_empty.2 fun h0 ↦ h00 (by rw [h0, hTe])
+    have hXS : X ∈ 𝒮 := by_contra fun h0 ↦ h00 (h𝒞.eq_zero X h0 _ (hT.mem X))
     obtain ⟨e, d₁, R, N, h1, h2, h3, h4, -, h6, h7, h8, h9, h10, h11, h12, h13, h14⟩ :=
-      h𝒞.exists_parts hp hJ hX (hT.mem X) (hTs X) (hτ0 X) (hT.column X)
+      h𝒞.exists_parts hp hJ hXS hX (hT.mem X) (hTs X) (hτ0 X) (hT.column X)
     refine ⟨e, d₁, R, N, h1, ?_, h4, fun h0 ↦ absurd h0 hX.ne_empty, h6, h7, h13, h8, h9, h10, h11,
       h12, fun hS ↦ ?_⟩
     · -- the difference of the constants
@@ -212,7 +217,8 @@ theorem exists_stage (h𝒞 : IsVacuumSpace h I a q Sm 𝒞 n₀)
       creator_nonneg := hτ0
       creator_column := fun X ↦ by
         have h14 := hasColumn_sub_lowCut_mul (Λ := Λ) (fun _ ↦ zero_le_one)
-          (hp.hasColumn_mul_lowCut hJ (hτ0 X) (hT.column X))
+          (hp.hasColumn_mul_lowCut hJ (hτ0 X)
+            (fun h0 ↦ h𝒞.eq_zero X h0 _ (hT.mem X)) (hT.column X))
         rwa [← mul_assoc] at h14
       creator_weight := hτw
       graded := fun X hX ↦ by
@@ -235,7 +241,9 @@ theorem exists_stage (h𝒞 : IsVacuumSpace h I a q Sm 𝒞 n₀)
             noncomm_ring
         rw [h14]
         exact (hasColumn_sub_lowCut_mul (Λ := Λ) (fun _ ↦ zero_le_one) (hp.hasColumn_mul_lowCut hJ
-          (mul_nonneg hm0 (hτ0 X)) (hTg X hX))).mono fun _ ↦ le_of_eq (mul_assoc _ _ _) }
+          (mul_nonneg hm0 (hτ0 X)) (fun h0 ↦ by
+            rw [h𝒞.eq_zero X h0 _ (hT.mem X), conj_zero, sub_zero]) (hTg X hX))).mono
+              fun _ ↦ le_of_eq (mul_assoc _ _ _) }
   refine ⟨∑ X, e X, ∑ X, R X, _, K', _, hstage, ?_, ?_, fun hlarge ↦ ?_⟩
   · have h14 : ∑ X, T X = ∑ X, ((e X : ℂ) • 1 + (d₁ X : ℂ) • vacCut h I q X + R X +
         (K' X + star (K' X)) + N X) := Finset.sum_congr rfl fun X _ ↦ h1 X
@@ -264,7 +272,7 @@ theorem exists_stage (h𝒞 : IsVacuumSpace h I a q Sm 𝒞 n₀)
 /-- **One step.** With `x = u / (θ δ²)` the creators of size `u` are replaced by creators of the
 size `3.6 · 10⁸ x²`. -/
 theorem IsPairStage.exists_next (hs : IsPairStage h I J μ Sm Λ 𝒞 C c A u V K d v r k)
-    (h𝒞 : IsVacuumSpace h I a q Sm 𝒞 n₀) (hp : IsVacuumPair h I J θ μ a q Sm Λ)
+    (h𝒞 : IsVacuumSpace h I a q 𝒮 Sm 𝒞 n₀) (hp : IsVacuumPair h I J θ μ a q 𝒮 Sm Λ)
     (hC : IsExchange h I μ a q Sm 𝒞 C f) (hJ : 0 < J) (hθ : 0 < θ) (hθ1 : θ ≤ 1) (hμ : 0 < μ)
     (hI : ∀ b, (I b).Nonempty) (hn₀ : 0 < n₀) (hδ : 0 < δ) (hδ1 : δ ≤ 1) (hc : 4 * δ ≤ c)
     (hA0 : 0 ≤ A) (hA : A ≤ θ / 32) (hu0 : 0 ≤ u) (hu : 80000 * (u / (θ * δ ^ 2)) ≤ 1) :
@@ -441,7 +449,7 @@ private theorem step_quasi {x y p : ℝ} (hx : 0 ≤ x) (hx1 : 1600 * x ≤ 1 / 
 
 /-- **Finitely many steps.** -/
 theorem IsPairStage.exists_iterate (hs : IsPairStage h I J μ Sm Λ 𝒞 C c A u V K d v r k)
-    (h𝒞 : IsVacuumSpace h I a q Sm 𝒞 n₀) (hp : IsVacuumPair h I J θ μ a q Sm Λ)
+    (h𝒞 : IsVacuumSpace h I a q 𝒮 Sm 𝒞 n₀) (hp : IsVacuumPair h I J θ μ a q 𝒮 Sm Λ)
     (hC : IsExchange h I μ a q Sm 𝒞 C f) (hJ : 0 < J) (hθ : 0 < θ) (hθ1 : θ ≤ 1) (hμ : 0 < μ)
     (hI : ∀ b, (I b).Nonempty) (hn₀ : 0 < n₀) (hδ : 0 < δ) (hδ1 : δ ≤ 1) {c' : ℝ} (hc' : 0 ≤ c')
     (hc : c' + 8 * δ ≤ c) (hA0 : 0 ≤ A) (hu0 : 0 ≤ u) (hu : 12000000000 * u ≤ θ ^ 2 * δ ^ 4)
