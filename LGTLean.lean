@@ -174,6 +174,7 @@ import LGTLean.Examples.FreeVertexUniform
 import LGTLean.Examples.FreeVertexVacuum
 import LGTLean.Examples.FreeVertexWords
 import LGTLean.Examples.FreeVertices
+import LGTLean.Examples.FrozenMeson
 import LGTLean.Examples.GaugeAlgebraAreaLaw
 import LGTLean.Examples.GaugeInvariantEigenbasis
 import LGTLean.Examples.GaugeInvariantPartition
@@ -241,6 +242,10 @@ import LGTLean.Examples.MasslessVacuaTorus
 import LGTLean.Examples.MasslessWalls
 import LGTLean.Examples.MatterClustering
 import LGTLean.Examples.MatterLatticePlanar
+import LGTLean.Examples.MesonGap
+import LGTLean.Examples.MesonLabels
+import LGTLean.Examples.MesonReference
+import LGTLean.Examples.MesonVector
 import LGTLean.Examples.MetastableString
 import LGTLean.Examples.MetastableStringTorus
 import LGTLean.Examples.MinMaxGroundState
@@ -1316,8 +1321,10 @@ import LGTLean.Models.YangMills.PlaquetteProducts
 import LGTLean.Models.YangMills.PlaquetteVariance
 import LGTLean.Models.YangMills.PositionTerms
 import LGTLean.Models.YangMills.PositiveWaves
+import LGTLean.Models.YangMills.QuarkClasses
 import LGTLean.Models.YangMills.QuasiLocalBasisChange
 import LGTLean.Models.YangMills.ReducedHamiltonian
+import LGTLean.Models.YangMills.ReferenceSpace
 import LGTLean.Models.YangMills.ReflectedGauge
 import LGTLean.Models.YangMills.ReflectedLattice
 import LGTLean.Models.YangMills.ReflectedLoops
@@ -1374,6 +1381,8 @@ import LGTLean.Models.YangMills.VacuumLink
 import LGTLean.Models.YangMills.VacuumState
 import LGTLean.Models.YangMills.VertexGauge
 import LGTLean.Models.YangMills.VertexGaugeProducts
+import LGTLean.Models.YangMills.VertexLabels
+import LGTLean.Models.YangMills.VertexLegs
 import LGTLean.Models.YangMills.VertexRelabelling
 import LGTLean.Models.YangMills.VertexRotation
 import LGTLean.Models.YangMills.WilsonConjugation

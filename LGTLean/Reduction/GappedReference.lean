@@ -13,12 +13,13 @@ import LGTLean.Reduction.UnboundedSplitting
 Let `d` be a real function on `X`, the unperturbed energy, and let `Ω` be a vector of `ℓ²(X)` with a
 definite energy, for example a straight string of flux between two static charges. `Ω` need not have
 the least energy. `LGT.IsGappedReference` describes that every change of `Ω` by a local operator on
-a small set costs an energy of at least `g`:
+a small set changes the energy by at least `g`, upwards or downwards:
 
-* for every small set `Z` there is a local projection `P_Z` with `P_Z Ω = Ω`, on whose range a local
-  operator `T` on `Z` is a number, `P_Z T P_Z = c P_Z`;
-* the vectors in the range of `(1 - P_Z) T P_Z` have an energy `e_Z` inside `Z` that is higher by at
-  least `g`. This is required for every state in the range of `P_Z`, whatever it is outside `Z`.
+* for every small set `Z` there is a local projection `P_Z` with `P_Z Ω = Ω`, and
+  `P_Z T Ω = c Ω` for every local operator `T` on `Z`;
+* the vectors in the range of `(1 - P_Z) T P_Z` have an energy `e_Z` inside `Z` that is higher or
+  lower by at least `g`. This is required for every state in the range of `P_Z`,
+  whatever it is outside `Z`.
 
 In comparison with `LGT.PatternGap.IsReference` the energy of a change is not required to control
 the sum of the absolute values of the local changes, and `P_Z` need not be a projection on labels.
@@ -57,20 +58,21 @@ structure IsGappedReference (𝔄 : LocalNet ℂ V (ℓ²(X, ℂ) →L[ℂ] ℓ�
   /-- A local operator changes the energy only inside its set. -/
   energy : ∀ Z, Sm Z → ∀ T ∈ 𝔄.region Z, ∀ x y, T (ketL2 y) x ≠ 0 → d x - d y = e Z x - e Z y
   low : ∀ Z, Sm Z → ∀ ψ x, P Z ψ x ≠ 0 → e Z x = E Z
-  gap : ∀ Z, Sm Z → ∀ T ∈ 𝔄.region Z, ∀ ψ x, ((1 - P Z) * T * P Z) ψ x ≠ 0 → E Z + g ≤ e Z x
-  scalar : ∀ Z, Sm Z → ∀ T ∈ 𝔄.region Z, ∃ c : ℂ, P Z * T * P Z = c • P Z
+  /-- A change on a small set changes the energy, upwards or downwards. -/
+  gap : ∀ Z, Sm Z → ∀ T ∈ 𝔄.region Z, ∀ ψ x, ((1 - P Z) * T * P Z) ψ x ≠ 0 → g ≤ |e Z x - E Z|
+  scalar : ∀ Z, Sm Z → ∀ T ∈ 𝔄.region Z, ∃ c : ℂ, P Z (T Ω) = c • Ω
   norm_state : ‖Ω‖ = 1
   proj_state : ∀ Z, Sm Z → P Z Ω = Ω
   energy_state : ∀ x, Ω x ≠ 0 → d x = E₀
 
 /-- The inverse of the change of the energy, cut off below `g`. -/
-def changeInv (g E a : ℝ) : ℝ := if E + g ≤ a then (a - E)⁻¹ else 0
+def changeInv (g E a : ℝ) : ℝ := if g ≤ |a - E| then (a - E)⁻¹ else 0
 
 theorem abs_changeInv_le {g : ℝ} (hg : 0 < g) (E a : ℝ) : |changeInv g E a| ≤ g⁻¹ := by
   rw [changeInv]
   split_ifs with h
-  · rw [abs_of_nonneg (inv_nonneg.2 (by linarith))]
-    exact inv_anti₀ hg (by linarith)
+  · rw [abs_inv]
+    exact inv_anti₀ hg h
   · rw [abs_zero]; positivity
 
 namespace IsGappedReference
@@ -162,7 +164,7 @@ theorem hasEnergyCommutator_up (hZ : Sm Z) (hT : T ∈ 𝔄.region Z) :
   have hg := hR.gap_pos
   have h4 : ((d x : ℂ) - d y) * changeInv g (E Z) (e Z x) = 1 := by
     rw [changeInv, ite_eq_left h1, ← Complex.ofReal_sub, h2, h3, ← Complex.ofReal_mul,
-      mul_inv_cancel₀ (by linarith), Complex.ofReal_one]
+      mul_inv_cancel₀ (abs_pos.1 (hg.trans_le h1)), Complex.ofReal_one]
   linear_combination (-K (ketL2 y) x) * h4
 
 theorem hasEnergyCommutator_down (hZ : Sm Z) (hT : T ∈ 𝔄.region Z) :
@@ -305,13 +307,13 @@ theorem exists_diag_state (hZ : Sm Z) (hT : T ∈ 𝔄.region Z) (hTs : IsSelfAd
           (1 - P Z) * P Z * T * (1 - P Z) * P Z := by noncomm_ring
     rw [h3, h1, h2, hPP]
     simp
-  have h2 : T * P Z = c • P Z := by
+  have h2 : T * P Z = P Z * T * P Z := by
     have h3 : T * P Z = P Z * T * P Z + (1 - P Z) * T * P Z := by noncomm_ring
-    rw [h3, h1, add_zero, hc]
+    rwa [h1, add_zero] at h3
   have h3 : T Ω = c • Ω := by
     have h4 := DFunLike.congr_fun h2 Ω
-    change T (P Z Ω) = c • P Z Ω at h4
-    rwa [hR.proj_state Z hZ] at h4
+    change T (P Z Ω) = P Z (T (P Z Ω)) at h4
+    rwa [hR.proj_state Z hZ, hc] at h4
   refine ⟨c.re, ?_⟩
   have h5 : starRingEnd ℂ c = c := by
     have h6 : inner ℂ (T Ω) Ω = inner ℂ Ω (T Ω) := by

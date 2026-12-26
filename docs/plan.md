@@ -4385,6 +4385,10 @@ plaquettes, on the torus, a string along an axis is metastable (`Examples/String
 a gap for the changes on small sets (`Reduction/GappedReference*.lean`); record in
 [`conjectures/string_lifetime.md`](conjectures/string_lifetime.md). It is not the lowest state with its static charges if it is
 long (`Examples/MetastableStringTorus.lean`, `LGT.YangMills.exists_metastable_string_torus`). Open: a box with `D ≥ 2`.
+On the chain a long meson without static charges is frozen: the quark, the hole and the string stay where they are for an
+exponentially long time (`Examples/FrozenMeson.lean`, `LGT.YangMills.exists_frozen_meson_specialUnitary`); record in
+[`conjectures/frozen_mesons.md`](conjectures/frozen_mesons.md).
+
 The defining representation of `SU(N)` is the only irreducible
 one with the Casimir number `C_F` and the triality one (`Realization/FundamentalUniqueness.lean`,
 `LGT.RepFunctions.eq_fundamental_of_casimir_eq`; invariant tensors of `sl_N` in `Realization/InvariantTensor.lean`, for QICLean);
