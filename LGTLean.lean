@@ -126,6 +126,7 @@ import LGTLean.Examples.FluxPictureU1
 import LGTLean.Examples.FluxTailU1
 import LGTLean.Examples.GaugeAlgebraAreaLaw
 import LGTLean.Examples.GaugeOrderParameter
+import LGTLean.Examples.GaussCells
 import LGTLean.Examples.GaussianOverlap
 import LGTLean.Examples.GraphFermionNetwork
 import LGTLean.Examples.HalfFillingRing
@@ -153,11 +154,13 @@ import LGTLean.Examples.MassiveQuarkAreaLaw
 import LGTLean.Examples.MassiveVacuum
 import LGTLean.Examples.MassiveVacuumTorus
 import LGTLean.Examples.MasslessRelativeBound
+import LGTLean.Examples.MasslessStaggeredOrder
 import LGTLean.Examples.MasslessThermal
 import LGTLean.Examples.MasslessVacua
 import LGTLean.Examples.MasslessVacuaInfinite
 import LGTLean.Examples.MasslessVacuaSquare
 import LGTLean.Examples.MasslessVacuaTorus
+import LGTLean.Examples.MasslessWalls
 import LGTLean.Examples.MatterClustering
 import LGTLean.Examples.MatterLatticePlanar
 import LGTLean.Examples.MinMaxGroundState
@@ -416,6 +419,8 @@ import LGTLean.Examples.StrongCouplingUntruncated
 import LGTLean.Examples.StrongCouplingWeighted
 import LGTLean.Examples.SumGaussLaw
 import LGTLean.Examples.SurfaceQuantumDouble
+import LGTLean.Examples.ThermalDisorder
+import LGTLean.Examples.ThermalDisorderTorus
 import LGTLean.Examples.ThetaModular
 import LGTLean.Examples.TorusAddedInteraction
 import LGTLean.Examples.TorusDeconfinedInformation
@@ -1179,6 +1184,7 @@ import LGTLean.Net.Charge
 import LGTLean.Net.ChargeCost
 import LGTLean.Net.ChargeTransport
 import LGTLean.Net.Chessboard
+import LGTLean.Net.ChessboardTorus
 import LGTLean.Net.ChiralCurrent
 import LGTLean.Net.CircuitControl
 import LGTLean.Net.CircuitSubspace
@@ -1263,6 +1269,7 @@ import LGTLean.Net.GaussianForm
 import LGTLean.Net.GeneratedNet
 import LGTLean.Net.GeneratorClosure
 import LGTLean.Net.GeneratorGap
+import LGTLean.Net.GibbsParts
 import LGTLean.Net.GibbsState
 import LGTLean.Net.GluedHalves
 import LGTLean.Net.GraphLiebRobinson
@@ -1426,6 +1433,7 @@ import LGTLean.Net.PenaltyProjection
 import LGTLean.Net.PeriodicAverage
 import LGTLean.Net.PeriodicFunctions
 import LGTLean.Net.PeriodicKernel
+import LGTLean.Net.PlaneContours
 import LGTLean.Net.PoissonFilter
 import LGTLean.Net.PoissonMoments
 import LGTLean.Net.PoissonSummation
@@ -1522,6 +1530,7 @@ import LGTLean.Net.ReflectionPositivity
 import LGTLean.Net.ReflectionProjection
 import LGTLean.Net.ReflectionTransfer
 import LGTLean.Net.RegionRedundantInformation
+import LGTLean.Net.RegionTrace
 import LGTLean.Net.RegisterCircuit
 import LGTLean.Net.RegisterCorrelation
 import LGTLean.Net.RegisterCorrelationCircuit
@@ -1626,7 +1635,11 @@ import LGTLean.Net.ThermalCutoff
 import LGTLean.Net.ThermalEntropy
 import LGTLean.Net.ThermalFamily
 import LGTLean.Net.ThermalNetwork
+import LGTLean.Net.ThermalPolymerSum
+import LGTLean.Net.ThermalPolymers
 import LGTLean.Net.TorusCellDegree
+import LGTLean.Net.TorusPeierls
+import LGTLean.Net.TorusReflection
 import LGTLean.Net.TrialTransfer
 import LGTLean.Net.TridiagonalDeterminant
 import LGTLean.Net.Trotter
@@ -1913,6 +1926,7 @@ import LGTLean.Reduction.CompactStates
 import LGTLean.Reduction.ConfigClustering
 import LGTLean.Reduction.ConfigClusteringOn
 import LGTLean.Reduction.ConfigLimitState
+import LGTLean.Reduction.ConjugationBound
 import LGTLean.Reduction.ConstrainedGap
 import LGTLean.Reduction.ContractiveLinkNorms
 import LGTLean.Reduction.ControlledPermutation
@@ -1990,7 +2004,9 @@ import LGTLean.Reduction.EnergyObservable
 import LGTLean.Reduction.EnergyParts
 import LGTLean.Reduction.EnergyStage
 import LGTLean.Reduction.EnergyStep
+import LGTLean.Reduction.ExponentialMoment
 import LGTLean.Reduction.ExternalCharge
+import LGTLean.Reduction.FalseVacuumTerms
 import LGTLean.Reduction.FamilyProjection
 import LGTLean.Reduction.FermionAverage
 import LGTLean.Reduction.FermionElimination.AuxiliaryModes
@@ -2120,8 +2136,11 @@ import LGTLean.Reduction.LocalTruncation
 import LGTLean.Reduction.LowEigenvectors
 import LGTLean.Reduction.LowSpaceClustering
 import LGTLean.Reduction.LowStateHeights
+import LGTLean.Reduction.MetastableDynamics
 import LGTLean.Reduction.NearVacuumEntropy
 import LGTLean.Reduction.NetExtension
+import LGTLean.Reduction.NormLocal
+import LGTLean.Reduction.OccupationDistribution
 import LGTLean.Reduction.OneComponentNorms
 import LGTLean.Reduction.OperatorEntropy
 import LGTLean.Reduction.OrderParameterValues
@@ -2161,6 +2180,7 @@ import LGTLean.Reduction.ProductVacuum.EntropyBound
 import LGTLean.Reduction.ProductVacuum.ExchangeDressing
 import LGTLean.Reduction.ProductVacuum.ExcitationNorm
 import LGTLean.Reduction.ProductVacuum.Expectation
+import LGTLean.Reduction.ProductVacuum.FermionMatrixNet
 import LGTLean.Reduction.ProductVacuum.FermionNet
 import LGTLean.Reduction.ProductVacuum.FermionNetDynamics
 import LGTLean.Reduction.ProductVacuum.FermionOperatorEntropy
@@ -2170,6 +2190,7 @@ import LGTLean.Reduction.ProductVacuum.FillingGap
 import LGTLean.Reduction.ProductVacuum.FlipModel
 import LGTLean.Reduction.ProductVacuum.Gap
 import LGTLean.Reduction.ProductVacuum.GasCorrelation
+import LGTLean.Reduction.ProductVacuum.GaussLattice
 import LGTLean.Reduction.ProductVacuum.GroundVector
 import LGTLean.Reduction.ProductVacuum.HardCoreGas
 import LGTLean.Reduction.ProductVacuum.HeightCutoff
@@ -2193,6 +2214,7 @@ import LGTLean.Reduction.ProductVacuum.SiteOperator
 import LGTLean.Reduction.ProductVacuum.Splitting
 import LGTLean.Reduction.ProductVacuum.Subsystem
 import LGTLean.Reduction.ProductVacuum.Symmetry
+import LGTLean.Reduction.ProductVacuum.ThermalDecay
 import LGTLean.Reduction.ProductVacuum.TruncationSymmetry
 import LGTLean.Reduction.Propagator
 import LGTLean.Reduction.RingFilling
@@ -2217,6 +2239,7 @@ import LGTLean.Reduction.SubspaceGroundEnergy
 import LGTLean.Reduction.SymmetricThermalAreaLaw
 import LGTLean.Reduction.ThermalAreaLaw
 import LGTLean.Reduction.ThermalCutoffLimit
+import LGTLean.Reduction.ThermalExchange
 import LGTLean.Reduction.ThermalMeanEnergy
 import LGTLean.Reduction.ThermalNetworkBound
 import LGTLean.Reduction.ThermalNetworkCutoff

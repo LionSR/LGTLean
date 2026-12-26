@@ -2934,8 +2934,17 @@ Stage 16, started:
   uniformly in the volume (`Examples/MasslessThermal.lean`, `LGT.YangMills.exists_sum_mean_badLink_le_torus`; the
   lower bound of `H` by the energy of flux and walls in `Examples/MasslessRelativeBound.lean`, the general bound in
   `Reduction/ThermalRelativeBound.lean`, the partition function of the walls in `Models/YangMills/PatternPartition.lean`)
-- [ ] a density of such links is exponentially improbable: `⟨e^{2κ N_bad}⟩ ≤ e^{ε |Λ|}` for fixed `κ` at small `x₀`; it is
-  the input of a Peierls argument for the staggered density at positive temperature, `D ≥ 2`
+- [x] a density of such links is exponentially improbable: for every `ϑ` and `ε`, `⟨e^{ϑ N_bad}⟩ ≤ e^{ε L^D}` for
+  `θ ≤ x₀(ϑ, ε) a` and low temperature, and every event with at least `m` such links has a probability of at most
+  `e^{-ϑ m + ε L^D}` (`Examples/MasslessWalls.lean`, `LGT.YangMills.exists_exp_badLink_le_torus`; an estimate of the
+  type of Agmon in `Reduction/{ConjugationBound,ExponentialMoment}.lean`, to be moved to QICLean)
+- [x] a Peierls argument for the staggered density at positive temperature, `D ≥ 2`, `4 ∣ L`, from this bound and
+  chessboard estimates: if the distribution of the numbers of fermions is reflection positive, `⟨s_x s_y⟩ ≥ 1 - δ` for all
+  `x`, `y`, uniformly in the volume (`Examples/MasslessStaggeredOrder.lean`,
+  `LGT.YangMills.exists_staggered_order_of_reflectionPositive`; the parts without a gauge theory in
+  `Net/{ChessboardTorus,TorusReflection,PlaneContours,TorusPeierls}.lean`, to be moved to QICLean)
+- [ ] reflection positivity of this distribution (`LGT.IsTorusReflectionPositive`) for flux `π`, antiperiodic boundary
+  conditions and plaquette coefficients of one sign, which removes the hypothesis
 - [x] pure `SU(N)` without truncation, the electric energy alone: the gap of one link is
   `C_F = (N² − 1)/(2N)`, the least nonzero eigenvalue of `H_E` on gauge-invariant states is `(g²/2) C_F` times
   the girth, and the energy of a static quark and antiquark is `(g²/2) C_F dist(x, y)`
@@ -4016,12 +4025,20 @@ law holds on the square torus with constants independent of the mass and the vol
 (`Examples/{PatternElectric,MassiveQuarkAreaLaw}.lean`, `LGT.YangMills.exists_areaLaw_mass_squareTorus`). Left: the comparison
 with the theorems for larger masses, which use holes at the vertices with a negative mass.
 
+The lifetime of the false vacuum (`Reduction/{NormLocal,FalseVacuumTerms,MetastableDynamics}.lean`), general theorems without
+a gauge theory: a state near the false vacuum is an exact eigenvector up to local terms that are exponentially small in the
+ratio of the wall energy to the mass (`LGT.PatternGap.exists_falseVacuum`), and the means of local operators in such a
+state change slowly, uniformly in the volume (`LGT.PatternGap.norm_inner_localDynamics_sub_le`). Left: the instance for
+quarks with a small mass.
+
 Massless quarks at positive temperature, record in
 [`conjectures/chiral_order_temperature.md`](conjectures/chiral_order_temperature.md): the mean density of walls is small at low
 temperature (`Examples/MasslessThermal.lean`). Tools for long-range order in `D ≥ 2`: reflection positivity for finite
 matrices with fermions (`Net/ReflectionPositivity.lean`), the chessboard estimate on a cycle (`Net/Chessboard.lean`), a link
-with a midpoint (`Realization/SplitLink.lean`). Left: reflection positivity of the lattice theory, the exponential moment of
-the number of walls, the count of contours, and the decay of correlations at higher temperature.
+with a midpoint (`Realization/SplitLink.lean`). The exponential moment of the number of walls is bounded
+(`Examples/MasslessWalls.lean`), and reflection positivity of the numbers of fermions implies long-range order
+(`Examples/MasslessStaggeredOrder.lean`). Left: reflection positivity of the lattice theory, and the decay of
+correlations at higher temperature for the gauge theory (without it: `Reduction/ProductVacuum/ThermalDecay.lean`).
 
 Thermal states with fermions as contractions of even fermionic operators (`Gauge/DoubledSign.lean`,
 `States/PEPS/Fermionic/DensityNetwork.lean`, `Examples/DensityOperatorNetwork.lean`, record in section 3 of
