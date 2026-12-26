@@ -289,6 +289,32 @@ theorem card_patternSupport_le {V E : Type*} [DecidableEq V] [DecidableEq E] [Fi
   rw [mul_comm]
   exact_mod_cast h1
 
+/-- A function of the states of the sites in `X₀` commutes with the local operators on the other
+sites. -/
+theorem commute_of_diagonal {κ V E : Type*} [DecidableEq V] [DecidableEq E] [Fintype V] [Fintype E]
+    {n : Type*} [Fintype n] {B : Type*} {h : B → (E ⊕ V → κ × Finset n) → ℝ}
+    {I : B → Finset (E ⊕ V)} {𝒮 : Set (Finset (E ⊕ V))}
+    {𝒲 : Set (ConfigL2 (E ⊕ V) (κ × Finset n) →L[ℂ] ConfigL2 (E ⊕ V) (κ × Finset n))}
+    {q : V → Finset n → ℂ} (r : V ↪ ℕ) {X₀ : Finset (E ⊕ V)} {f : (E ⊕ V → κ × Finset n) → ℂ}
+    {A O : ConfigL2 (E ⊕ V) (κ × Finset n) →L[ℂ] ConfigL2 (E ⊕ V) (κ × Finset n)}
+    (hA : ∀ ψ x, A ψ x = f x * ψ x)
+    (hf : ∀ x y : E ⊕ V → κ × Finset n, (∀ s ∈ X₀, x s = y s) → f x = f y)
+    {X : Finset (E ⊕ V)} (hX : Disjoint X₀ X)
+    (hO : letI := rankOrder r
+      O ∈ symmetricSpace h I (vertexParity (E := E) (κ := κ) q ∅) vertexRel 𝒮 𝒲 X) :
+    Commute A O := by
+  classical
+  let _ := rankOrder r
+  have h1 : A ∈ symmetricSpace h I (vertexParity (E := E) (κ := κ) q ∅) vertexRel
+      Set.univ ∅ X₀ :=
+    diagonal_mem_symmetricSpace (Set.mem_univ _) hA hf (fun U hU' ↦ hU'.elim)
+  have h2 := ((mem_symmetricSpace (Set.mem_univ _)).1 h1).1
+  by_cases hX' : X ∈ 𝒮
+  · exact (fermionNet (isOddOrder_vertexParity q ∅)).commute_of_disjoint
+      hX h2 ((mem_symmetricSpace hX').1 hO).1
+  · rw [eq_zero_of_mem_symmetricSpace hX' hO]
+    exact Commute.zero_right _
+
 /-- The density at a vertex commutes with the local operators on the other sites. -/
 theorem commute_density {κ V E : Type*} [DecidableEq V] [DecidableEq E] [Fintype V] [Fintype E]
     {n : Type*} [Fintype n] {B : Type*} {h : B → (E ⊕ V → κ × Finset n) → ℝ}
@@ -300,19 +326,10 @@ theorem commute_density {κ V E : Type*} [DecidableEq V] [DecidableEq E] [Fintyp
     {X : Finset (E ⊕ V)} (hX : .inr v₀ ∉ X)
     (hO : letI := rankOrder r
       O ∈ symmetricSpace h I (vertexParity (E := E) (κ := κ) q ∅) vertexRel 𝒮 𝒲 X) :
-    Commute A O := by
-  classical
-  let _ := rankOrder r
-  have h1 : A ∈ symmetricSpace h I (vertexParity (E := E) (κ := κ) q ∅) vertexRel
-      Set.univ ∅ {.inr v₀} :=
-    diagonal_mem_symmetricSpace (Set.mem_univ _) hA
-      (fun x y hxy ↦ by rw [hxy _ (Finset.mem_singleton_self _)]) (fun U hU' ↦ hU'.elim)
-  have h2 := ((mem_symmetricSpace (Set.mem_univ _)).1 h1).1
-  by_cases hX' : X ∈ 𝒮
-  · exact (fermionNet (isOddOrder_vertexParity q ∅)).commute_of_disjoint
-      (Finset.disjoint_singleton_left.2 hX) h2 ((mem_symmetricSpace hX').1 hO).1
-  · rw [eq_zero_of_mem_symmetricSpace hX' hO]
-    exact Commute.zero_right _
+    Commute A O :=
+  commute_of_diagonal r (X₀ := {.inr v₀}) hA
+    (fun x y hxy ↦ by rw [hxy _ (Finset.mem_singleton_self _)])
+    (Finset.disjoint_singleton_left.2 hX) hO
 
 /-- The identity is in the space of the sites of a link. -/
 theorem one_mem_symmetricSpace_hopSites {κ V E : Type*} [DecidableEq V] [DecidableEq E]

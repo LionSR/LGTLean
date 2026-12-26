@@ -151,6 +151,8 @@ import LGTLean.Examples.MPS.NonUnitaryGauge
 import LGTLean.Examples.MPS.SU2Gauss
 import LGTLean.Examples.MassiveVacuum
 import LGTLean.Examples.MassiveVacuumTorus
+import LGTLean.Examples.MasslessRelativeBound
+import LGTLean.Examples.MasslessThermal
 import LGTLean.Examples.MasslessVacua
 import LGTLean.Examples.MasslessVacuaInfinite
 import LGTLean.Examples.MasslessVacuaSquare
@@ -1064,6 +1066,7 @@ import LGTLean.Models.YangMills.ParitySectorGauss
 import LGTLean.Models.YangMills.PatternEnergy
 import LGTLean.Models.YangMills.PatternMass
 import LGTLean.Models.YangMills.PatternMassSpace
+import LGTLean.Models.YangMills.PatternPartition
 import LGTLean.Models.YangMills.PenaltyOperator
 import LGTLean.Models.YangMills.PhysicalHamiltonian
 import LGTLean.Models.YangMills.PhysicalProjection
@@ -2196,6 +2199,7 @@ import LGTLean.Reduction.ThermalMeanEnergy
 import LGTLean.Reduction.ThermalNetworkBound
 import LGTLean.Reduction.ThermalNetworkCutoff
 import LGTLean.Reduction.ThermalNetworkDecode
+import LGTLean.Reduction.ThermalRelativeBound
 import LGTLean.Reduction.ThermalState
 import LGTLean.Reduction.TiltedState
 import LGTLean.Reduction.TrialGroundState
