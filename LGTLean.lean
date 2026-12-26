@@ -163,6 +163,7 @@ import LGTLean.Examples.HalfFillingRing
 import LGTLean.Examples.HiggsStringBreaking
 import LGTLean.Examples.HoppingNumbers
 import LGTLean.Examples.InvariantVacuumU1
+import LGTLean.Examples.IsingGauge
 import LGTLean.Examples.LightQuarks
 import LGTLean.Examples.LoopLawElectric
 import LGTLean.Examples.LoopLawReflection
@@ -1460,6 +1461,7 @@ import LGTLean.Net.InvariantFilter.Symmetry
 import LGTLean.Net.InvariantProjection
 import LGTLean.Net.InvariantSector
 import LGTLean.Net.IrreducibleSubspaces
+import LGTLean.Net.IsingCorrelations
 import LGTLean.Net.JacobiCounterexample
 import LGTLean.Net.KatoRellich
 import LGTLean.Net.KernelDecay
