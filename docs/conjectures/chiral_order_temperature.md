@@ -147,6 +147,18 @@ This is a statement of exponential localization, in the sense of Fröhlich and L
 
 The decay of the correlations at high temperature is a separate statement. It is not proved here, so "phase transition" is not claimed.
 
+*Added 2026-12-26.* The decay at high temperature is now proved in Lean, see section 4.1. The conclusion on a phase transition is still not claimed, since the order is not proved.
+
+### 4.1 No order at higher temperature
+
+Written out in `thermal_disorder.md`. There are `ε₀`, `y₀ > 0`, `C`, that depend on `N` and `D` only, such that for `SU(N)`, `N ≥ 2`, massless quarks, even `L`, real `t_e`, `β_p` of any sign with `|t_e|, |β_p| ≤ θ`, and
+
+`θ/ε₀ ≤ T ≤ a/y₀`,
+
+the Gibbs state on the gauge-invariant states satisfies `⟨s_x⟩ = 0` and `|⟨s_x s_y⟩| ≤ C e^{-|x - y|}` for `x ≠ y`, uniformly in the volume (`LGT.YangMills.exists_staggered_correlation_le_torus`). The boundary conditions of 2.3 are included. No reflection positivity is used.
+
+With the claim of section 1 this would give, for `θ/a` below a constant, long-range order for `T ≤ J/b₀` and none for `θ/ε₀ ≤ T ≤ a/y₀`, hence a transition between the two. With a staggered mass of any size the connected correlations also decay in this window (`LGT.YangMills.IsLinkBasis.exists_covariance_le_torus_mass`).
+
 ## 5. The way to Lean
 
 The states of a link are infinitely many. The restriction to a box of electric energies that is the same on both halves is `p ⊗ p̄`, and it maps `B ⊗ B̄` to `(pBp) ⊗ (pBp)‾`. So the restricted Hamiltonian has the structure of 2 *exactly*, and the theorem is needed for finite matrices only. The limit is the convergence of the Gibbs states of the restricted Hamiltonians, which the library has for thermal networks. Steps, in order:

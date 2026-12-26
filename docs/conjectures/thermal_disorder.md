@@ -23,6 +23,8 @@ then for even operators `A`, `B` of disjoint regions
 
 in every dimension. It is not empty for `θ ≤ (ε₀/y₀) a`, that is at strong coupling.
 
+**With masses** (`LGT.YangMills.IsLinkBasis.exists_covariance_le_torus_mass`). The same holds for arbitrary real masses `M_v`, for example a staggered mass `M (-1)^v` of any size, with the same `ε₀`, `y₀` and `C`: the matter at a vertex is summed exactly, so its energies do not have to be small. For groups with determinants other than one, the vertices with a negative mass carry the usual background charge. The statement is on the decay of correlations in a finite volume. That the equilibrium state of the infinite system is unique is not stated.
+
 **The staggered density** (`LGT.YangMills.exists_staggered_correlation_le_torus`). For `SU(N)`, `N ≥ 2`, massless quarks, even `L` and real `t_e`, `β_p` of any sign, the Gibbs state exists, `⟨s_v⟩ = 0` for `s_v = (-1)^v (2 n_v/N - 1)`, and `|⟨s_v s_w⟩| ≤ C(N) e^{-|v - w|}` for `v ≠ w`. The boundary conditions of `chiral_order_temperature.md` are included, since signs do not matter.
 
 ## 2. The proof
