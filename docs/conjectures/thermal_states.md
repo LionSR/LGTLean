@@ -47,13 +47,14 @@ Let `ρ` be the Gibbs state on the gauge-invariant states, `ρ = P e^{-βH}/tr(P
 
 **Not proved:** a bound uniform in `β`; a bound without a symmetry of the lattice, where step 4 bounds the mean energy only on average over the links.
 
-## 3. Tensor networks for the Gibbs state (paper argument; steps 1–3 in Lean for matrices)
+## 3. Tensor networks for the Gibbs state (paper argument; steps 1–3 and 5 in Lean for finite systems)
 
 **In Lean** (`Net/ThermalCluster.lean`), for matrices of any size: `ClusterExpansion.exists_traceNorm_gibbs_sub_truncatedGibbs_le`. Let `H` be Hermitian, of **any norm**, let `h_k` be `N` Hermitian terms with `‖h_k‖ ≤ J` and a graph on the labels `k` with degrees at most `Δ`, and let the projection `P` commute with `H` and all `h_k`. There is `τ₀(J, Δ) > 0` such that for even `M` with `β/M ≤ τ₀` and `4 M N 2^{-ℓ} ≤ ε ≤ 1` the operator `σ = P K̃^M` is positive and `‖P e^{-βH}/tr(P e^{-βH}) - σ/tr σ‖₁ ≤ ε`, with `K̃` the operator of step 2 for `τ = β/M`.
 
 * *Locality is not used in this estimate.* Let `Z ⊆ 𝒫` be the union of the large clusters and `R` the terms that do not touch it. The sum of `W_{Z ∪ Y'}` over all `Y' ⊆ R` is `Σ_{X ⊆ Z} (-1)^{|Z \ X|} e^{-τ(u + T_R + T_X)}`, by inclusion and exclusion alone. The bound needs neither that the `h_k` commute nor that `u` is a sum over sites.
 * The method, the operator `K̃` and Hölder's inequality with several factors were already in QICLean (`ClusterExpansion`, after Hastings, arXiv:cond-mat/0508554v3; `Matrix.IsHermitian.norm_trace_list_prod_mul_exp_neg_smul_le`), for `H = Σ_k h_k` with *all* terms bounded. New is that `H` is arbitrary, and the subspace.
-* **Not in Lean**: that `K̃` is a tensor network (step 5), which does use locality; the cutoff (step 4), and so every statement for the untruncated gauge theory.
+* **The network** (step 5; `Net/OperatorNetwork.lean`, `Net/PolymerNetwork.lean`, `Net/ThermalNetwork.lean`): for `H = Σ_s u_s + Σ_k h_k` with `u_s` on the site `s`, of any norm, and `h_k` on at most `q` sites that are connected by the bonds, every restriction of `K̃` to at most `D₀` states of each site is a tensor network with bond dimensions at most `1 + (Δ + 1) ℓ max(1, Δ²)^ℓ D₀^{2qℓ}` (`ManyBody.exists_hasOperatorNetwork_truncatedGibbs`). The number of all states of a site does not enter, which is what step 4 needs. Powers and products multiply the bond dimensions, so for sites with at most `D₀` states and `P` a product of operators on connected sets of at most `q` sites, at most `r` of them at a site, **the Gibbs state on the range of `P` is within `ε` of a tensor network with bond dimensions `(1 + D₀^{2q})^r (1 + (Δ + 1) ℓ max(1, Δ²)^ℓ D₀^{2qℓ})^M`** (`ManyBody.exists_network_gibbs`). On a graph such an operator is a network of TNLean (`ManyBody.HasOperatorNetwork.exists_network`).
+* **Not in Lean**: the cutoff (step 4), and so every statement for the untruncated gauge theory.
 
 **Claim.** Let `H = u + Σ_{p ∈ 𝒫} T_p` on a finite lattice, `n` the number of the terms *and of the sites*, `‖T_p‖ ≤ J`, every term acting on at most a fixed number of sites and touching at most `Δ` others, and the energies `u = Σ_s u_s ≥ 0` of the links and vertices not bounded. Let `P` be the projection onto the gauge-invariant states, `ρ = P e^{-βH}/Z_P`, `Z_P = tr(P e^{-βH})`. Assume
 
@@ -100,7 +101,7 @@ After the `M`-th root, `β/M = τ`: it is enough that `τ c h²/8 ≥ C n (1 + �
 
 **Checked by a second reading (2026-12-26).** Steps 1, 2, 3 and 5 hold as written. In step 1 the operators `K̃` and `K̂` are self-adjoint, since every `W_Y` is, and the positivity of `P K̂^M` uses that `M` is even. In step 3 the expansions of the `W_C` for several `C` are merged into one ordered product; for one `C` the terms of all orders add up to `(e^{τJ} - 1)^{|C|}`, the sum over the maps from the terms of the expansion *onto* `C`. In step 5 the count of the states has to be that of the sites, so `n` counts them too. What had to be changed is the claim for `β → 0`, the assumptions (a)–(c), which were not stated, and step 4.
 
-**What this is not.** It is not a statement about ground states: `M` grows like `β`. No efficient contraction is claimed. Steps 1–3 are in Lean for matrices, see the beginning of this section; the finite-dimensional method for bounded Hamiltonians is that of cluster expansions, see arXiv:1406.2973 for its use there.
+**What this is not.** It is not a statement about ground states: `M` grows like `β`. No efficient contraction is claimed. Steps 1–3 and 5 are in Lean for finite systems, see the beginning of this section; the finite-dimensional method for bounded Hamiltonians is that of cluster expansions, see arXiv:1406.2973 for its use there.
 
 ## 4. Other work
 

@@ -174,6 +174,82 @@ theorem extendL2_mem_fermionRegion (hp : ∀ e, p e o = 0) {S : Finset 𝔼}
       ite_eq_left h3, ite_eq_left h4, ← mul_assoc, ← mul_assoc, sign_mul_self, sign_mul_self,
       restrictTo_congr h1, restrictTo_congr h2]
 
+/-! ### Odd operators -/
+
+/-- The sign of the total parity, on the functions of finite support. -/
+def parityEnd (p : 𝔼 → κ → ZMod 2) : Module.End ℂ ((𝔼 → κ) →₀ ℂ) :=
+  (configBasisL2 𝔼 κ).constr ℂ fun x ↦ sign (parity (X := fun _ : 𝔼 ↦ κ) p x) • configBasisL2 𝔼 κ x
+
+omit [DecidableEq 𝔼] [DecidableEq κ] in
+theorem parityEnd_basis (x : 𝔼 → κ) : parityEnd p (configBasisL2 𝔼 κ x) =
+    sign (parity (X := fun _ : 𝔼 ↦ κ) p x) • configBasisL2 𝔼 κ x :=
+  (configBasisL2 𝔼 κ).constr_basis ℂ _ x
+
+/-- **An odd local operator times the total parity is local.** -/
+theorem IsOddLocal.mul_parityEnd_mem (hp : ∀ e, p e o = 0) {S : Finset 𝔼}
+    {A : Module.End ℂ ((𝔼 → κ) →₀ ℂ)}
+    (hA : IsOddLocal (X := fun _ : 𝔼 ↦ κ) (configBasisL2 𝔼 κ) p
+      (.fermionic (o := fun _ ↦ o) p r hp) S A) :
+    A * parityEnd p ∈ localAlgebra (X := fun _ : 𝔼 ↦ κ) (configBasisL2 𝔼 κ)
+      (.fermionic (o := fun _ ↦ o) p r hp) S := by
+  refine mem_localAlgebra_iff.2 ⟨fun x hx ↦ ?_, fun e he ↦ (hA.commute_excitedProj e he).mul_left
+    ((configBasisL2 𝔼 κ).ext fun y ↦ ?_)⟩
+  · have h1 : parityEnd p * createEnd (X := fun _ : 𝔼 ↦ κ) (configBasisL2 𝔼 κ)
+        (.fermionic (o := fun _ ↦ o) p r hp) x =
+          sign (parity (X := fun _ : 𝔼 ↦ κ) p x) • (createEnd (X := fun _ : 𝔼 ↦ κ)
+            (configBasisL2 𝔼 κ) (.fermionic (o := fun _ ↦ o) p r hp) x * parityEnd p) := by
+      refine (configBasisL2 𝔼 κ).ext fun y ↦ ?_
+      rw [LinearMap.smul_apply, mul_apply_eq_comp, mul_apply_eq_comp, parityEnd_basis, map_smul,
+        createEnd_basis]
+      split_ifs with h
+      · rw [map_smul, parityEnd_basis, parity_join hp h, sign_add]
+        simp only [smul_smul]
+        congr 1
+        ring
+      · simp
+    rw [Commute, SemiconjBy, mul_assoc, h1, mul_smul_comm, ← mul_assoc, hA.mul_createEnd x hx,
+      smul_mul_assoc, smul_smul, sign_mul_self, one_smul, mul_assoc]
+  · rw [mul_apply_eq_comp, mul_apply_eq_comp, parityEnd_basis, map_smul, excitedProj_basis]
+    split_ifs
+    · simp
+    · rw [parityEnd_basis]
+
+/-- **A bounded odd local operator that changes the parity is an odd operator of its sites.** -/
+theorem isOddIn_extendL2 (hp : ∀ e, p e o = 0) {S : Finset 𝔼}
+    {A : Module.End ℂ ((𝔼 → κ) →₀ ℂ)} {C : ℝ} (hC : IsL2Bounded (configBasisL2 𝔼 κ) A C)
+    (hA : IsOddLocal (X := fun _ : 𝔼 ↦ κ) (configBasisL2 𝔼 κ) p
+      (.fermionic (o := fun _ ↦ o) p r hp) S A)
+    (hpar : ∀ x y, (configBasisL2 𝔼 κ).repr (A (configBasisL2 𝔼 κ y)) x ≠ 0 →
+      parity (X := fun _ : 𝔼 ↦ κ) p x = parity (X := fun _ : 𝔼 ↦ κ) p y + 1) :
+    IsOddIn p r S (extendL2 (configBasisL2 𝔼 κ) A) := by
+  have h1 (x y : 𝔼 → κ) : (extendL2 (configBasisL2 𝔼 κ) A *
+      signOp (parity (X := fun _ : 𝔼 ↦ κ) p)) (ketL2 y) x =
+        (configBasisL2 𝔼 κ).repr ((A * parityEnd p) (configBasisL2 𝔼 κ y)) x := by
+    change extendL2 _ A (signOp _ (ketL2 y)) x = _
+    rw [signOp_ketL2, map_smul, lp.coeFn_smul, Pi.smul_apply, extendL2_ketL2_apply hC,
+      mul_apply_eq_comp, parityEnd_basis, map_smul, map_smul, Finsupp.smul_apply]
+  have hA' := hA.mul_parityEnd_mem hp
+  constructor
+  · rw [mem_configNet_region_iff]
+    simp only [signOp_mul_mul_apply, h1]
+    refine ⟨fun x y ⟨e, he, hne⟩ ↦ ?_, fun x y x' y' h1 h2 h3 h4 ↦ ?_⟩
+    · rw [repr_apply_of_mem_localAlgebra hp hA', ite_eq_right fun h ↦ hne (h e he), mul_zero]
+    · rw [repr_apply_of_mem_localAlgebra hp hA' x y, repr_apply_of_mem_localAlgebra hp hA' x' y',
+        ite_eq_left h3, ite_eq_left h4, ← mul_assoc, ← mul_assoc, sign_mul_self, sign_mul_self,
+        restrictTo_congr h1, restrictTo_congr h2]
+  · refine ext_ketL2_apply fun x y ↦ ?_
+    have h2 : (-(extendL2 (configBasisL2 𝔼 κ) A * signOp (parity (X := fun _ : 𝔼 ↦ κ) p)))
+        (ketL2 y) x = -((extendL2 (configBasisL2 𝔼 κ) A *
+          signOp (parity (X := fun _ : 𝔼 ↦ κ) p)) (ketL2 y) x) := rfl
+    rw [h2]
+    change signOp _ (extendL2 _ A (ketL2 y)) x = -(extendL2 _ A (signOp _ (ketL2 y)) x)
+    rw [signOp_apply, signOp_ketL2, map_smul, lp.coeFn_smul, Pi.smul_apply, smul_eq_mul,
+      extendL2_ketL2_apply hC]
+    by_cases h : (configBasisL2 𝔼 κ).repr (A (configBasisL2 𝔼 κ y)) x = 0
+    · rw [h, mul_zero, mul_zero, neg_zero]
+    · rw [hpar x y h, sign_add, sign_one]
+      ring
+
 end ProductVacuum
 
 namespace YangMills
@@ -205,6 +281,19 @@ theorem star_mem_evenNet {t : V → m → ℂ} {μ₀ : m} {r : V ↪ ℕ} {S : 
     star O ∈ (evenNet (E := E) κ t μ₀ r).region S :=
   letI := rankOrder r
   star_mem_fermionRegion hO
+
+/-- **An odd operator of the links and fermions in `S`**, with the Jordan–Wigner strings in the
+order `r` of the vertices, such as a product of an odd number of the `ψ_v`, `ψ†_v` with `v` in `S`.
+-/
+def IsOddOperator (t : V → m → ℂ) (μ₀ : m) (r : V ↪ ℕ) (S : Finset (E ⊕ V))
+    (O : ConfigL2 (E ⊕ V) (κ × m) →L[ℂ] ConfigL2 (E ⊕ V) (κ × m)) : Prop :=
+  letI := rankOrder r
+  IsOddIn (vertexParity (E := E) (κ := κ) t μ₀) vertexRel S O
+
+/-- The total parity of the fermions, relative to the state `μ₀` at every vertex. -/
+def totalParity (κ : Type*) (t : V → m → ℂ) (μ₀ : m) :
+    ConfigL2 (E ⊕ V) (κ × m) →L[ℂ] ConfigL2 (E ⊕ V) (κ × m) :=
+  signOp (parity (X := fun _ : E ⊕ V ↦ κ × m) (vertexParity t μ₀))
 
 end Net
 
@@ -269,6 +358,34 @@ theorem fermionCoupling_mem_evenNet [Nonempty κ] (hU : IsUnitaryLink b f (linkU
     exacts [commute_jwStringOn_wilsonLoop _, commute_jwStringOn_fermionHopping h.string _]
   · rcases p with p | e
     exacts [commute_jwStringOn_wilsonLoop _, commute_jwStringOn_fermionHopping h.string _]
+
+open Classical in
+/-- **A bounded odd local operator that anticommutes with the total parity is an odd operator of its
+sites.** -/
+theorem isOddIn_extendL2 (o : κ) {S : Finset (E ⊕ V)}
+    {A : Module.End ℂ ((E ⊕ V → κ × m) →₀ ℂ)} {C : ℝ} (hC : IsL2Bounded 𝐁 A C)
+    (hA : letI := rankOrder r
+      IsOddLocal (X := fun _ : E ⊕ V ↦ κ × m) 𝐁 (vertexParity q μ₀) (exchange q o μ₀) S A)
+    (hpar : (𝐒).jwStringOn τ Finset.univ * A = -(A * (𝐒).jwStringOn τ Finset.univ)) :
+    IsOddOperator q μ₀ r S (extendL2 𝐁 A) := by
+  let _ := rankOrder r
+  refine ProductVacuum.isOddIn_extendL2 (o := (o, μ₀)) (vertexParity_vacuum q o μ₀) hC hA
+    fun x y hxy ↦ ?_
+  have h3 : ∀ k : E ⊕ V → κ × m,
+      parity (X := fun _ : E ⊕ V ↦ κ × m) (vertexParity q μ₀) k =
+        ∑ v, vertexParity (E := E) q μ₀ (.inr v) (k (.inr v)) := fun k ↦ by
+    rw [parity, Fintype.sum_sum_type]
+    simp [vertexParity]
+  have h1 := eq_of_eigenvector_of_repr_ne_zero
+    (jwStringOn_configBasis (Λ := Λ) (matter := matter) (b := b) (μ₀ := μ₀) h.string_apply
+      h.mul_self Finset.univ) (x := A (𝐁 y)) (by
+      rw [← mul_apply_eq_comp, hpar, LinearMap.neg_apply, mul_apply_eq_comp,
+        jwStringOn_configBasis (μ₀ := μ₀) h.string_apply h.mul_self, map_smul, ← neg_smul]) hxy
+  have h2 : ∏ v, q v μ₀ ≠ 0 := Finset.prod_ne_zero_iff.2 fun v _ h0 ↦ by
+    have := string_value_mul_self h.string_apply h.mul_self v μ₀
+    simp [h0] at this
+  rw [h3, h3]
+  exact eq_add_one_of_neg_sign (mul_left_cancel₀ h2 (by rw [mul_neg]; exact h1.symm))
 
 end IsFermionMatter
 

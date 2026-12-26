@@ -6,9 +6,11 @@ Authors: LGTLean contributors
 import Mathlib.Algebra.Lie.Classical
 import Mathlib.Algebra.Lie.SkewAdjoint
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
+import Mathlib.FieldTheory.IsAlgClosed.Basic
 import Mathlib.LinearAlgebra.BilinearForm.Properties
 import Mathlib.LinearAlgebra.Dimension.Constructions
 import Mathlib.LinearAlgebra.Matrix.Trace
+import Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 /-!
 # The orthogonal Lie algebra of a symmetric form
@@ -18,7 +20,9 @@ algebra `so(J)` of the operators that are skew for `J` has dimension at most `d(
 (`LGT.QubitEmbedding.finrank_skewAdjoint_le`), so that no Lie algebra of operators that preserves
 such a form is isomorphic to `sl(D)` with `d ≤ D` and `2 ≤ D`
 (`LGT.QubitEmbedding.isEmpty_equiv_sl`). Conversely `so(J)` is spanned by the operators
-`x ∧ y = J(y, ·) x - J(x, ·) y` (`LGT.QubitEmbedding.skewAdjoint_le_of_wedge_mem`).
+`x ∧ y = J(y, ·) x - J(x, ·) y` (`LGT.QubitEmbedding.skewAdjoint_le_of_wedge_mem`), and over an
+algebraically closed field it is the Lie algebra of the antisymmetric `d × d` matrices
+(`LGT.QubitEmbedding.nonempty_equiv_so`).
 
 These statements mention no gauge theory and belong in QICLean or Mathlib.
 -/
@@ -130,6 +134,43 @@ theorem wedge_apply (x y v : E) : wedge J x y v = J y v • x - J x v • y :=
 
 variable {J}
 
+theorem wedge_self (x : E) : wedge J x x = 0 :=
+  sub_self _
+
+theorem wedge_add_left (x x' y : E) : wedge J (x + x') y = wedge J x y + wedge J x' y :=
+  LinearMap.ext fun v ↦ by
+    simp only [wedge_apply, map_add, LinearMap.add_apply]
+    module
+
+theorem wedge_smul_left (r : K) (x y : E) : wedge J (r • x) y = r • wedge J x y :=
+  LinearMap.ext fun v ↦ by
+    simp only [wedge_apply, map_smul, LinearMap.smul_apply, smul_eq_mul]
+    module
+
+/-- If the operators `w ∧ e` belong to `W` for `w` in a spanning set, then all `x ∧ e` do. -/
+theorem wedge_mem_of_span {V : Type*} [AddCommGroup V] [Module K V] {s : Set V}
+    {J : LinearMap.BilinForm K (Submodule.span K s)} {e : Submodule.span K s}
+    {W : Submodule K (Module.End K (Submodule.span K s))}
+    (h : ∀ w (hw : w ∈ s), wedge J ⟨w, Submodule.subset_span hw⟩ e ∈ W)
+    (x : Submodule.span K s) : wedge J x e ∈ W := by
+  obtain ⟨x, hx⟩ := x
+  induction hx using Submodule.span_induction with
+  | mem w hw => exact h w hw
+  | zero =>
+    have := wedge_smul_left (J := J) 0 0 e
+    rw [zero_smul, zero_smul] at this
+    change wedge J 0 e ∈ W
+    rw [this]
+    exact zero_mem _
+  | add x y hx hy h h' =>
+    change wedge J (⟨x, hx⟩ + ⟨y, hy⟩) e ∈ W
+    rw [wedge_add_left]
+    exact add_mem h h'
+  | smul r x hx h =>
+    change wedge J (r • ⟨x, hx⟩) e ∈ W
+    rw [wedge_smul_left]
+    exact W.smul_mem r h
+
 theorem wedge_mem (hs : ∀ x y, J x y = J y x) (x y : E) :
     wedge J x y ∈ skewAdjointLieSubalgebra J := by
   refine mem_skewAdjointLieSubalgebra.2 fun u v ↦ ?_
@@ -183,7 +224,96 @@ theorem skewAdjoint_le_of_wedge_mem [CharZero K] [FiniteDimensional K E]
   have := W.smul_mem (2 : K)⁻¹ h2
   rwa [inv_smul_smul₀ two_ne_zero] at this
 
+/-- **The operators `x ∧ e` generate `so(J)`**, for a vector `e` with `J(e, e) = 1`. -/
+theorem skewAdjoint_le_of_wedge_unit_mem [CharZero K] [FiniteDimensional K E]
+    (hs : ∀ x y, J x y = J y x) (hn : ∀ x, (∀ y, J x y = 0) → x = 0) {e : E} (he : J e e = 1)
+    {𝔤 : LieSubalgebra K (Module.End K E)} (h : ∀ x, wedge J x e ∈ 𝔤) :
+    skewAdjointLieSubalgebra J ≤ 𝔤 := by
+  refine skewAdjoint_le_of_wedge_mem (W := 𝔤.toSubmodule) hs hn fun x y ↦ ?_
+  have hx' : J (x - J x e • e) e = 0 := by simp [he]
+  have hy' : J (y - J y e • e) e = 0 := by simp [he]
+  have h1 := lie_wedge hs hx' hy'
+  have h2 : wedge J x y = -⁅wedge J (x - J x e • e) e, wedge J (y - J y e • e) e⁆ +
+      J y e • wedge J x e - J x e • wedge J y e := by
+    rw [h1, he]
+    refine LinearMap.ext fun v ↦ ?_
+    simp only [wedge_apply, map_sub, map_smul, LinearMap.sub_apply, LinearMap.add_apply,
+      LinearMap.neg_apply, LinearMap.smul_apply, smul_eq_mul]
+    module
+  rw [h2]
+  exact sub_mem (add_mem (neg_mem (𝔤.lie_mem (h _) (h _))) (𝔤.smul_mem _ (h x)))
+    (𝔤.smul_mem _ (h y))
+
 end Wedge
+
+/-! ### The matrix form -/
+
+section Matrix
+
+variable {K E : Type*} [Field K] [IsAlgClosed K] [CharZero K] [AddCommGroup E] [Module K E]
+  [FiniteDimensional K E] {J : LinearMap.BilinForm K E}
+
+/-- Over an algebraically closed field a nondegenerate symmetric form has an orthonormal basis. -/
+theorem exists_orthonormal_basis (hs : ∀ x y, J x y = J y x)
+    (hn : ∀ x, (∀ y, J x y = 0) → x = 0) :
+    ∃ b : Basis (Fin (finrank K E)) K E, ∀ i j, J (b i) (b j) = if i = j then 1 else 0 := by
+  have : Invertible (2 : K) := invertibleOfNonzero two_ne_zero
+  obtain ⟨v, hv⟩ := LinearMap.BilinForm.exists_orthogonal_basis (B := J) ⟨fun x y ↦ hs x y⟩
+  have hv' : ∀ i j, i ≠ j → J (v i) (v j) = 0 := fun i j hij ↦ hv hij
+  have h0 : ∀ i, J (v i) (v i) ≠ 0 := fun i hi ↦ v.ne_zero i <| hn _ fun y ↦ by
+    have : J (v i) = 0 := v.ext fun j ↦ by
+      rcases eq_or_ne i j with rfl | hij
+      · exact hi
+      · exact hv' i j hij
+    rw [this, LinearMap.zero_apply]
+  choose r hr using fun i ↦ IsAlgClosed.exists_pow_nat_eq (J (v i) (v i)) (n := 2) two_pos
+  have hr0 : ∀ i, r i ≠ 0 := fun i hi ↦ h0 i (by rw [← hr, hi]; ring)
+  refine ⟨v.isUnitSMul (w := fun i ↦ (r i)⁻¹) fun i ↦ (inv_ne_zero (hr0 i)).isUnit, fun i j ↦ ?_⟩
+  simp only [Basis.isUnitSMul_apply, map_smul, LinearMap.smul_apply, smul_eq_mul]
+  rcases eq_or_ne i j with rfl | hij
+  · rw [← hr]
+    field_simp [hr0 i]
+    simp
+  · simp [hv' i j hij, hij]
+
+/-- **`so(J)` is the Lie algebra of the antisymmetric matrices** of size `dim E`, over an
+algebraically closed field. -/
+theorem nonempty_equiv_so (hs : ∀ x y, J x y = J y x) (hn : ∀ x, (∀ y, J x y = 0) → x = 0) :
+    Nonempty (skewAdjointLieSubalgebra J ≃ₗ⁅K⁆
+      LieAlgebra.Orthogonal.so (Fin (finrank K E)) K) := by
+  obtain ⟨b, hb⟩ := exists_orthonormal_basis hs hn
+  let e := (LinearMap.toMatrixAlgEquiv b).toLieEquiv
+  have hrepr : ∀ x i, J x (b i) = b.repr x i := fun x i ↦ by
+    have h : J (∑ j, b.repr x j • b j) (b i) = b.repr x i := by
+      rw [map_sum, LinearMap.sum_apply]
+      simp [hb]
+    rw [← h, b.sum_repr]
+  have hmem : ∀ A : Module.End K E,
+      A ∈ skewAdjointLieSubalgebra J ↔ e A ∈ LieAlgebra.Orthogonal.so (Fin (finrank K E)) K := by
+    intro A
+    have he : ∀ i j, e A i j = J (A (b j)) (b i) := fun i j ↦ by
+      rw [hrepr]
+      exact LinearMap.toMatrixAlgEquiv_apply b A i j
+    rw [mem_skewAdjointLieSubalgebra, LieAlgebra.Orthogonal.mem_so]
+    constructor
+    · intro h
+      ext i j
+      rw [Matrix.transpose_apply, Matrix.neg_apply, he, he, h, hs]
+    · intro h x y
+      have h' : J ∘ₗ A = -(J.compl₂ A) := b.ext fun i ↦ b.ext fun j ↦ by
+        have := congrFun (congrFun h i) j
+        rw [Matrix.transpose_apply, Matrix.neg_apply, he, he, hs _ (b i)] at this
+        simpa using this
+      simpa using LinearMap.congr_fun (LinearMap.congr_fun h' x) y
+  refine ⟨LieEquiv.ofSubalgebras _ _ e (LieSubalgebra.ext _ _ fun M ↦ ?_)⟩
+  rw [LieSubalgebra.mem_map]
+  constructor
+  · rintro ⟨A, hA, rfl⟩
+    exact (hmem A).1 hA
+  · intro hM
+    exact ⟨e.symm M, (hmem _).2 (by simpa using hM), by simp⟩
+
+end Matrix
 
 end QubitEmbedding
 

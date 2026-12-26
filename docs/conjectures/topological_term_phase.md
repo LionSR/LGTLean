@@ -1,6 +1,6 @@
-# The topological term in the whole weak-coupling phase of the `ℤ_N` theory
+# The topological term of the `ℤ_N` theory at weak coupling, not only at the fixed point
 
-**Status, 2026-12-25.** A paper note, unrefereed. Theorem 2 is in Lean, and so are steps 2 to 4 of Theorem 1 for a general weak perturbation of a product vacuum, without gauge theory; Theorem 1 is not. Otherwise nothing here is in Lean unless a declaration is named. It continues
+**Status, 2026-12-26.** A paper note, unrefereed. Theorem 2 is in Lean, and so is Theorem 1 for every finite abelian group on every lattice on which each configuration of fluxes occurs and each configuration without flux is a pure gauge (`LGT.AbelianDuality.exists_groundState_information`). The open rectangle is such a lattice, and for the annulus of links around a box the theorem is stated for `ℤ_N` with all constants (`LGT.AbelianDuality.exists_groundState_information_rectangle`). Otherwise nothing here is in Lean unless a declaration is named. It continues
 [gap_and_confinement.md](gap_and_confinement.md), where the bound `I(A:C|B) ≥ log N` is proved at the fixed point.
 
 ## Statement
@@ -15,6 +15,8 @@ only in `A`. Let `r` be the distance from `γ` to `B` and to the plaquettes at w
 
 For an annulus in which `B` has two components `B₁`, `B₂`, such a `γ` of length `O(|∂B₁| + r)` is a loop around `B₁`. It exists if `B₁` and `B₂` have a distance of at least `2 r + O(1)`, and **one** of
 them has a distance of at least `r + O(1)` from the boundary of the rectangle. The width of the annulus does not enter.
+
+The theorem covers `|λ| ≤ Δ_N / (96 e)`, a neighbourhood of the fixed point whose size does not depend on the volume. It does not reach the phase transition, and nothing is proved for couplings between the two regimes.
 
 **Theorem 2 (paper).** Let `Ω` be a gauge-invariant ground state with a gap `Δ` on the gauge-invariant states. Let the part `T_C(z)` of the 't Hooft loop have a nontrivial holonomy around `k` plaquettes only, those at
 its ends (`k = 2` in the plane). Then `|⟨Ω, T_C(z) Ω⟩|² ≥ 1 - 4 k/Δ`, and every state with a charge `ω'` in `W` satisfies `|1 - ω'| (1 - 4 k/Δ)^{1/2} ≤ δ_AB + δ_BC`.
@@ -59,9 +61,16 @@ and the gap gives `Δ (1 - |⟨Ω, T Ω⟩|²) ≤ 4 k`. The lemma of section 2 
 The argument needs no strong coupling expansion and no locality.
 
 **In Lean.** For every finite gauge group and lattice, from a gap: `LGT.GroupElement.exists_visible_charge_of_hasGroundStateGap`; at strong coupling on the torus of any size `L ≥ 4`, without a hypothesis on
-the gap: `LGT.GroupElement.exists_visible_charge_torus`. For a compact matrix group without a cutoff, from a gap: `LGT.YangMills.IsLinkBasis.norm_one_sub_mul_sqrt_le_of_gap`. There
+the gap: `LGT.GroupElement.exists_visible_charge_torus`. For the `ℤ_N` theory on the open rectangle, the model and the regions of Theorem 1, `|⟨Ω, T_C(z) Ω⟩|² ≥ 1 - 4/(λ Δ_N) ≥ 1/2` for `λ Δ_N² ≥ 2 (Δ_N + 16)`: `LGT.AbelianDuality.exists_visible_charge_rectangle`. For a compact matrix group without a cutoff, from a gap: `LGT.YangMills.IsLinkBasis.norm_one_sub_mul_sqrt_le_of_gap`. There
 the bound is `1 - |⟨Ω, T Ω⟩|² ≤ (2 Σ_{p ∈ R} ‖M_p‖ / Δ)²`, `R` the ends and `M_p` the energy of a plaquette, which is the better one for a large gap. It comes from
 `(H - E₀) T Ω = Σ_{p ∈ R} [M_p, T] Ω` in place of the mean energy.
+
+**In Lean, with constants.** Let every link be in at most `k ≥ 2` plaquettes and every plaquette have at most `D ≥ 2` links, and let `Σ_h |c(h)|` be the bound of the kinetic energy of a link, `2 |λ|` here.
+If `2 e 2^{k/2} D (k+1) Σ_h |c(h)| ≤ Δ`, the gap is at least `Δ k/(k+1)`, and with `n` the number of the plaquettes that touch `B` or are at the ends of `T_C`, `|⟨K T_C(z)⟩| ≤ 8 |γ| (1 + n r) e^{-r/2} ‖K‖`.
+For the square lattice this is `96 e |λ| ≤ Δ_N`. The number `|1 - ω^z|^{-1}` does not enter because for every `z ≠ 1` some character has `|1 - χ(z)| ≥ 1`.
+
+For a box of `(l+1) × (h+1)` vertices, `B` the links at its bottom and its top, `A` and `C` those on its right and its left, `h ≥ 2 r`, and the distance `r + 1` from the left, the right and the upper boundary, the
+theorem in Lean is `I(A:C|B) ≥ log N - 4 ((N-1) ε/2)^{1/2} log(e N)` with `ε = 16 (l+h+2r+3) (1 + 2(l+2) r) e^{-r/2}`.
 
 ## What changed against the first sketch
 
@@ -90,11 +99,15 @@ Theorem 1 is what one expects from these. A short search found no statement of i
 
 ## Lean
 
-| Step | Exists | Missing |
+| Step | Lean | Missing |
 |---|---|---|
 | Entropy from the bound of `⟨K T_C⟩` | `ManyBody.log_card_sub_le_conditionalMutualInformation` | |
-| 1, gap | the weak-coupling theorem; the duality for `N = 2` | the duality as an isometry, for `ℤ_N` with phases |
-| 2, twist, for a general weak perturbation of a product vacuum | done, `LGT.ProductVacuum.norm_one_sub_mul_norm_expectation_le_of_twist` | its application to the dual model |
-| 3, chain of steps | done, `ManyBody.norm_expectation_sub_le_of_chain` | |
-| 4, commutator | done, `ManyBody.norm_lie_flow_le_of_commute` | its application to the dual model |
-| Theorem 2 | done | |
+| 1, duality as an isometry, for a finite abelian group | `LGT.AbelianDuality.hilbertHamiltonian_pullback` | |
+| 1, gap | `LGT.ProductVacuum.exists_ground_twistHamiltonian` | |
+| 2, twist | `LGT.ProductVacuum.norm_one_sub_mul_norm_expectation_le_of_twist`, `LGT.AbelianDuality.norm_one_sub_mul_norm_inner_le` | |
+| 3, chain of steps | `ManyBody.norm_expectation_sub_le_of_chain` | |
+| 4, commutator | `ManyBody.norm_lie_flow_le_of_commute` | |
+| The open rectangle | `LGT.AbelianDuality.flux_rectangle_surjective`, `LGT.AbelianDuality.exists_gaugeAct_of_flux_rectangle_eq_one` | |
+| Theorem 1, for all regions with a path `γ` | `LGT.AbelianDuality.exists_groundState_information` | |
+| Theorem 1, for the annulus around a box | `LGT.AbelianDuality.exists_groundState_information_rectangle` | |
+| Theorem 2 | `LGT.GroupElement.exists_visible_charge_of_hasGroundStateGap`, `LGT.AbelianDuality.exists_visible_charge_rectangle` | |

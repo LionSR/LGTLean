@@ -58,6 +58,16 @@ The singlets with $k$ quarks of each color have the dimensions
 $1,20,50,20,1$ for $k=0,\dots,4$, in sum 92. The baryon number is $k-2$ up to a
 convention of sign, which does not affect the results.
 
+\section{Three flavors}
+
+The same model with the six labels $u,d,u',d',s,s'$ is used for three flavors
+(\texttt{LGTLean/StrongCoupling/ThreeFlavors.lean}). There the weight is summed
+over the hadron states of a site with given numbers of quarks with the labels
+$s,s'$, which the exchange of light pions conserves, and not over these numbers.
+So the negative weight without baryons is one of a fixed content of strange
+quarks at every site. The sum over the contents was evaluated numerically only,
+see \texttt{docs/conjectures/strong\_coupling\_two\_flavors.md}.
+
 \section{Verification}
 
 A numerical evaluation of the Haar and Grassmann integrals of one site agrees with

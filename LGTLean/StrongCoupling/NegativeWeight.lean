@@ -27,7 +27,8 @@ zero,   and four pion exchanges have the weight `-160/9` after the sum over all 
 * `summedWeight_neg`: the weight of these exchanges stays negative after the sum over the baryon
   numbers of both sites, for every baryon chemical potential with `10/9 ≤ exp(μ_B/T) ≤ 39`.
 
-Without baryons no negative weight is known; see `docs/conjectures/strong_coupling_two_flavors.md`.
+Without baryons all weights are nonnegative, and with baryons their sign is known; see
+`LGTLean/StrongCoupling/SignRule.lean`.
 -/
 
 open Finset
