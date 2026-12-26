@@ -381,3 +381,30 @@ this is the analytic expression valid for any `Q`" (table for `Q ≤ 14`).
   count for `x ⊗ x` as a theorem. Its proof counts the strings of each `|n+1⟩⟨n| + h.c.` and does not consider that
   their coefficients could cancel in the sum over `n`; it gives the upper bound. The non-vanishing is the missing part.
 * Checked: the full expansion for `Q ≤ 6`, and all sums for `m ≤ 14`; the least absolute value is 0.2626.
+
+## Third search: statements found in simulations and left without proof
+
+2026-12-26. The same sources and about 90 further ones were searched for claims that rest on numerical checks.
+
+**3. No sign problem for the mirror fermions of a Yukawa–Higgs model at `h ≥ 1`: true (Lean).** Giedt and Poppitz,
+arXiv:hep-lat/0701004v2, `chilatt3.tex`, line 797: "There is no sign problem for the fermion determinant at `h > 1`. We
+have no analytic proof for arbitrary `φ_x` background ... based on our simulations of the determinant in many (tens of
+millions) arbitrary `φ` backgrounds, not a single configuration has lead to a negative determinant for `h > 1`. The results
+... suggest that it should be possible to find an analytic proof of positivity." The model is two-dimensional, with a
+charged and a neutral Ginsparg–Wilson fermion, a unitary Higgs field `φ_x = e^{iη_x}`, zero gauge field and infinite
+Yukawa coupling; `h` is the ratio of the Majorana to the Dirac coupling.
+
+* In Lean (`LGTLean/Models/MirrorFermion/`): `LGT.MirrorFermion.exists_det_neuberger_eq_ofReal`. For every lattice size
+  `N`, every configuration `η` and every `h ≥ 1`, the determinant of the matrix of the source, with the factor
+  `∏ (1 - λ_k*)` of its measure, is `(-1)^{N²}` times a nonnegative real number. The matrix is transcribed from
+  `diracmirror`; the sign `(-1)^{N²}` depends on the order of the Grassmann variables.
+* Proof. With the symmetric unitary matrix `X_{kp} = Φ*_{k+p}`, a Schur complement and `|λ_k - 1| = 1`, the determinant
+  becomes that of `[[U, V], [-V*, U*]]` with `U = √(h²-1) (1 - λ*/2)` and `V = -h (λ*/2) e^{-iφ} X`, where `*` is the
+  complex conjugate of the entries. Such a matrix commutes with an antiunitary map of square `-1`, so its determinant is
+  not negative. For `h < 1` the square root is imaginary and the argument fails, as the simulations show.
+* "Positive" has to be read as "not negative": the determinant vanishes at `h = 1`, and by the formulas of the source for
+  constant `φ` also at some `h > 1`.
+* Checked numerically with the matrix of the source for `N = 2, 3, 4`: one sign for `h ≥ 1.05` in all random
+  configurations, both signs for `h = 0.5, 0.9` and `N = 3, 4`.
+* No earlier proof was found (two web searches and the later papers of the authors). Kikukawa, arXiv:1710.11101v4, argues
+  for a semidefinite determinant in a different model, with an `SO(6)` spin field.

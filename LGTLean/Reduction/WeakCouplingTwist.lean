@@ -20,7 +20,8 @@ than `r` from those of `γ`. Then in the ground state `Ω` of `H`
 `|1 - ω| |⟨Ω, A Ω⟩| ≤ 2 |γ| (4 ‖A‖ e^{-δ r/(4 w)} + C₀ r/(2 w) e^{-r/2})`
 
 (`LGT.ProductVacuum.norm_one_sub_mul_norm_expectation_le_of_twist`), with constants that do not
-depend on the number of the sites. `A` need not be local.
+depend on the number of the sites. `A` need not be local. It follows from a statement for any change
+of the terms of `γ` (`LGT.ProductVacuum.norm_expectation_sub_le_of_change`).
 
 *Proof.* Twist the terms of `γ` one after the other. Every Hamiltonian on the way is a weak
 perturbation of the product vacuum, so the gap is at least `δ`, and every step is a small local
@@ -135,7 +136,7 @@ private theorem expectation_eq_of_ground {n : Type*} [Fintype n] [DecidableEq n]
   simp
 
 /-- The ground state of a Hamiltonian conjugated with a unitary. -/
-private theorem ground_conj {n : Type*} [Fintype n] [DecidableEq n] {H W A : Matrix n n ℂ}
+theorem ground_conj {n : Type*} [Fintype n] [DecidableEq n] {H W A : Matrix n n ℂ}
     (hW : W ∈ unitaryGroup n ℂ) {E δ : ℝ} (hgap : IsGapped H E δ) {Ω : EuclideanSpace ℂ n}
     (hline : groundSpace H E = Submodule.span ℂ {Ω}) (hΩ : ‖Ω‖ = 1) {ω : ℂ}
     (hA : Wᴴ * A * W = ω • A) :
@@ -164,6 +165,145 @@ private theorem ground_conj {n : Type*} [Fintype n] [DecidableEq n] {H W A : Mat
   · rw [@norm_eq_sqrt_re_inner ℂ, hadj, hmul, hWW, toLpLin_one, LinearMap.id_apply,
       ← @norm_eq_sqrt_re_inner ℂ, hΩ]
   · rw [hadj, hmul, hmul, hA, map_smul, LinearMap.smul_apply, inner_smul_right]
+
+/-- **A distant change of the terms changes the ground state little.** Let
+`H = Σ_x ε_x + Σ_e h_e` be a weak perturbation of a product vacuum, with the gap
+`δ = Δ - 2 e 2^{k/2} v d` on all states, terms of norm at most `v` on at most `k` sites and at most
+`d` at a site, `k, d ≥ 1`, `v > 0`, `2 v ≤ δ/4`. Let `h'` be terms with the same properties and
+`h'_e = h_e` for `e ∉ γ`. For every `e ∈ γ` let `d_e` be a function of the sites that vanishes on
+`S e` and changes by at most one within the support of a term, and let there be a set `N` of terms,
+each with a site with `d_e ≥ r`, such that the evolution of `A` under the energies commutes with
+`h_{e'}` and `h'_{e'}` for all `e' ∉ N`. Then, with `u = k d v` and `w = 2 e u`, the expectation
+values of `A` in the two ground states differ by at most
+`2 |γ| (4 ‖A‖ e^{-δ r/(4 w)} + 4 ‖A‖ v (|N| v/u) r/(2 w) e^{-r/2})`. -/
+theorem norm_expectation_sub_le_of_change
+    (hw : IsWeakCoupling o ε S Δ (√2 ^ k * v) k d) (hd : 1 ≤ d) (hv0 : 0 < v)
+    {h h' : ι → Matrix (Config X) (Config X) ℂ} (hhS : ∀ e, h e ∈ supportedOperators X (S e))
+    (hh : ∀ e, (h e).IsHermitian) (hv : ∀ e, ‖h e‖ ≤ v)
+    (hhS' : ∀ e, h' e ∈ supportedOperators X (S e))
+    (hh' : ∀ e, (h' e).IsHermitian) (hv' : ∀ e, ‖h' e‖ ≤ v) {δ : ℝ} (hδ0 : 0 < δ)
+    (hδ : δ = Δ - 2 * Real.exp 1 * (√2 ^ k * v) * d) (hvδ : 2 * v ≤ δ / 4) {γ : Finset ι}
+    (hγ : ∀ e ∉ γ, h' e = h e) {A : Matrix (Config X) (Config X) ℂ}
+    {N : Finset ι} {dist : ι → P → ℕ} {r : ℕ}
+    (hdist : ∀ e ∈ γ, ∀ e', ∀ x ∈ S e', ∀ y ∈ S e', dist e x ≤ dist e y + 1)
+    (hdist0 : ∀ e ∈ γ, ∀ x ∈ S e, dist e x = 0) (hN : ∀ e ∈ γ, ∀ e' ∈ N, ∃ x ∈ S e', r ≤ dist e x)
+    (hNγ : ∀ e ∈ γ, e ∉ N)
+    (hAh : ∀ e ∉ N, ∀ t, Commute (h e)
+      (heisenbergEvolution (diagonal (fun x ↦ (energy ε x : ℂ))) t A))
+    (hAh' : ∀ e ∉ N, ∀ t, Commute (h' e)
+      (heisenbergEvolution (diagonal (fun x ↦ (energy ε x : ℂ))) t A))
+    {E E₁ : ℝ} {Ω Ω₁ : EuclideanSpace ℂ (Config X)} (hΩ : ‖Ω‖ = 1) (hΩ₁ : ‖Ω₁‖ = 1)
+    (hline : groundSpace (twistHamiltonian ε h) E = Submodule.span ℂ {Ω})
+    (hgap : IsGapped (twistHamiltonian ε h) E δ)
+    (hline₁ : groundSpace (twistHamiltonian ε h') E₁ = Submodule.span ℂ {Ω₁})
+    (hgap₁ : IsGapped (twistHamiltonian ε h') E₁ δ) :
+    ‖⟪Ω₁, toEuclideanLin A Ω₁⟫_ℂ - ⟪Ω, toEuclideanLin A Ω⟫_ℂ‖ ≤
+      2 * γ.card * (4 * ‖A‖ * Real.exp (-(δ * r) / (4 * (2 * Real.exp 1 * (k * d * v)))) +
+        (2 * ‖A‖ * (2 * v) * (N.card * v / (k * d * v))) *
+          (r / (2 * (2 * Real.exp 1 * (k * d * v)))) * Real.exp (-r / 2)) := by
+  classical
+  have hk1 : (1 : ℝ) ≤ k := by exact_mod_cast hw.one_le
+  have hd1 : (1 : ℝ) ≤ d := by exact_mod_cast hd
+  have hu0 : 0 < k * d * v := by positivity
+  -- the chain
+  obtain ⟨l, hl, hlγ⟩ : ∃ l : List ι, l.Nodup ∧ l.toFinset = γ :=
+    ⟨γ.toList, γ.nodup_toList, γ.toList_toFinset⟩
+  have hlen : l.length = γ.card := by rw [← hlγ, List.toFinset_card_of_nodup hl]
+  set f : ℕ → ι → Matrix (Config X) (Config X) ℂ := fun j e ↦ if e ∈ l.take j then h' e else h e
+    with hf
+  have hfS (j e) : f j e ∈ supportedOperators X (S e) := by
+    simp only [hf]; split_ifs; exacts [hhS' e, hhS e]
+  have hfh (j e) : (f j e).IsHermitian := by simp only [hf]; split_ifs; exacts [hh' e, hh e]
+  have hfv (j e) : ‖f j e‖ ≤ v := by simp only [hf]; split_ifs; exacts [hv' e, hv e]
+  have hfA (j) (e) (he : e ∉ N) (t : ℝ) : Commute (f j e)
+      (heisenbergEvolution (diagonal (fun x ↦ (energy ε x : ℂ))) t A) := by
+    simp only [hf]; split_ifs; exacts [hAh' e he t, hAh e he t]
+  choose E' Ω' hΩ' hgap' hline' using fun j ↦ exists_ground_twistHamiltonian hw (hfS j) (hfh j)
+    (hfv j)
+  rw [← hδ] at hgap'
+  have hstep (j) (hj : j < l.length) : twistHamiltonian ε (f (j + 1)) - twistHamiltonian ε (f j) =
+      h' l[j] - h l[j] := by
+    have h1 (e) : f (j + 1) e - f j e = if e = l[j] then h' l[j] - h l[j] else 0 := by
+      have h2 : l.take (j + 1) = l.take j ++ [l[j]] := (List.take_concat_get' l j hj).symm
+      have h3 : l[j] ∉ l.take j := fun h3 ↦ by
+        have h4 := List.nodup_iff_injective_get.1 hl
+        obtain ⟨i, hi, h5⟩ := List.mem_take_iff_getElem.1 h3
+        have h6 := (List.Nodup.getElem_inj_iff hl).1 h5
+        omega
+      simp only [hf, h2, List.mem_append, List.mem_singleton]
+      by_cases he : e = l[j]
+      · subst he; simp [h3]
+      · simp [he]
+    rw [twistHamiltonian, twistHamiltonian, add_sub_add_left_eq_sub, ← Finset.sum_sub_distrib]
+    simp only [h1, Finset.sum_ite_eq', Finset.mem_univ, ite_true]
+  have hnear (j j' : _) : ∑ e ∈ ManyBody.near S j', ‖f j e‖ ≤ k * d * v := by
+    refine (sum_near_le_sum_sites (fun e ↦ norm_nonneg _) j').trans ?_
+    have h1 (z : P) : ∑ e with z ∈ S e, ‖f j e‖ ≤ d * v := by
+      refine (Finset.sum_le_card_nsmul _ _ v fun e _ ↦ hfv j e).trans ?_
+      rw [nsmul_eq_mul]
+      exact mul_le_mul_of_nonneg_right (by exact_mod_cast hw.card_terms_le z) hv0.le
+    refine (Finset.sum_le_card_nsmul _ _ _ fun z _ ↦ h1 z).trans ?_
+    rw [nsmul_eq_mul, mul_assoc]
+    exact mul_le_mul_of_nonneg_right (by exact_mod_cast hw.card_support_le j') (by positivity)
+  have hchain := norm_expectation_sub_le_of_chain (M := l.length)
+    (H := fun j ↦ twistHamiltonian ε (f j)) (E := E') (Ω := Ω') (Δ := δ) hδ0
+    (fun j _ ↦ isHermitian_twistHamiltonian (hfh j)) (fun j _ ↦ hgap' j) (fun j _ ↦ hline' j)
+    (fun j _ ↦ hΩ' j) (fun j hj ↦ by
+      rw [hstep j hj]
+      refine (norm_sub_le _ _).trans ?_
+      linarith [hv' l[j], hv l[j]]) A (C₀ := 2 * ‖A‖ * (2 * v) * (N.card * v / (k * d * v)))
+    (w := 2 * Real.exp 1 * (k * d * v)) (r := r) (by positivity) (by positivity) (by positivity)
+    fun j hj t ↦ by
+      have hmem : l[j] ∈ γ := by rw [← hlγ]; exact List.mem_toFinset.2 (List.getElem_mem hj)
+      rw [hstep j hj]
+      set B := h' l[j] - h l[j] with hB
+      have hBv : ‖B‖ ≤ 2 * v := (norm_sub_le _ _).trans (by linarith [hv' l[j], hv l[j]])
+      have hNl := hNγ _ hmem
+      have h1 := norm_lie_flow_le_of_commute (𝔄 := matrixNet X)
+        (D := fun p ↦ diagonal fun x : Config X ↦ (ε p (x p) : ℂ)) (h := f j) (S := S)
+        (v := k * d * v) (d := dist l[j]) (Y := S l[j]) (r := r) (N := N) (m := N.card * v)
+        (B := B) (X := A)
+        (fun p ↦ mem_matrixNet_region.2 (diagonal_site_mem p))
+        (fun p ↦ (isHermitian_diagonal_of_self_adjoint _
+          (funext fun _ ↦ Complex.conj_ofReal _)).isSelfAdjoint)
+        (fun e ↦ mem_matrixNet_region.2 (hfS j e)) (fun e ↦ (hfh j e).isSelfAdjoint) hu0
+        (hnear j) (hdist _ hmem) (hdist0 _ hmem) (hN _ hmem)
+        ((Finset.sum_le_card_nsmul _ _ v fun e _ ↦ hfv j e).trans_eq (nsmul_eq_mul _ _))
+        (mem_matrixNet_region.2 (sub_mem (hhS' _) (hhS _))) (fun s ↦ by
+          rw [← diagonal_energy_eq_sum]
+          exact ((hAh' _ hNl s).sub_left (hAh _ hNl s)).symm) (fun e he s ↦ by
+          rw [← diagonal_energy_eq_sum]
+          exact hfA j e he s) t
+      rw [← diagonal_energy_eq_sum, Ring.lie_def, norm_sub_rev] at h1
+      refine h1.trans ?_
+      have h2 : (0 : ℝ) ≤ N.card * v / (k * d * v) := by positivity
+      set x := Real.exp (2 * Real.exp 1 * (k * d * v) * |t|) with hx
+      have h3 : 0 ≤ x - 1 := sub_nonneg.2 (Real.one_le_exp (by positivity))
+      have h4 : x - 1 ≤ x := by linarith
+      calc _ ≤ 2 * ‖A‖ * (2 * v) * (N.card * v / (k * d * v)) * Real.exp (-r) * x := by
+            refine mul_le_mul ?_ h4 h3 (by positivity)
+            gcongr
+        _ = _ := by ring
+  -- the first Hamiltonian
+  have h0 : f 0 = h := by funext e; simp [hf]
+  have hE0 : ⟪Ω' 0, toEuclideanLin A (Ω' 0)⟫_ℂ = ⟪Ω, toEuclideanLin A Ω⟫_ℂ := by
+    have h1 := hgap' 0
+    have h2 := hline' 0
+    rw [h0] at h1 h2
+    exact expectation_eq_of_ground hδ0 hgap h1 hline h2 hΩ (hΩ' 0) A
+  -- the last Hamiltonian
+  have hlast : f l.length = h' := by
+    funext e
+    simp only [hf, List.take_length]
+    split_ifs with he
+    · rfl
+    · exact (hγ e fun h2 ↦ he (List.mem_toFinset.1 (hlγ ▸ h2))).symm
+  have hEM : ⟪Ω' l.length, toEuclideanLin A (Ω' l.length)⟫_ℂ = ⟪Ω₁, toEuclideanLin A Ω₁⟫_ℂ := by
+    have h1 := hgap' l.length
+    have h2 := hline' l.length
+    rw [hlast] at h1 h2
+    exact expectation_eq_of_ground hδ0 hgap₁ h1 hline₁ h2 hΩ₁ (hΩ' l.length) A
+  rwa [hE0, hEM, hlen] at hchain
 
 /-- **An observable that a distant twist changes by a phase has a small expectation value.** Let
 `H = Σ_x ε_x + Σ_e h_e` be a weak perturbation of a product vacuum, with the gap
@@ -202,9 +342,6 @@ theorem norm_one_sub_mul_norm_expectation_le_of_twist
   classical
   have hWW : Wᴴ * W = 1 := mem_unitaryGroup_iff'.1 hW
   have hWW' : W * Wᴴ = 1 := mem_unitaryGroup_iff.1 hW
-  have hk1 : (1 : ℝ) ≤ k := by exact_mod_cast hw.one_le
-  have hd1 : (1 : ℝ) ≤ d := by exact_mod_cast hd
-  have hu0 : 0 < k * d * v := by positivity
   -- the twisted terms
   set h' : ι → Matrix (Config X) (Config X) ℂ := fun e ↦ W * h e * Wᴴ with hh'
   have hh'h (e) : (h' e).IsHermitian := isHermitian_mul_mul_conjTranspose W (hh e)
@@ -213,112 +350,19 @@ theorem norm_one_sub_mul_norm_expectation_le_of_twist
       have h2 : Wᴴ ∈ unitary (Matrix (Config X) (Config X) ℂ) := Unitary.star_mem hW
       rw [hh', CStarRing.norm_mul_mem_unitary _ h2, CStarRing.norm_mem_unitary_mul _ hW]
     rw [h1]; exact hv e
-  -- the chain
-  obtain ⟨l, hl, hlγ⟩ : ∃ l : List ι, l.Nodup ∧ l.toFinset = γ :=
-    ⟨γ.toList, γ.nodup_toList, γ.toList_toFinset⟩
-  have hlen : l.length = γ.card := by rw [← hlγ, List.toFinset_card_of_nodup hl]
-  set f : ℕ → ι → Matrix (Config X) (Config X) ℂ := fun j e ↦ if e ∈ l.take j then h' e else h e
-    with hf
-  have hfS (j e) : f j e ∈ supportedOperators X (S e) := by
-    simp only [hf]; split_ifs; exacts [hWS e, hhS e]
-  have hfh (j e) : (f j e).IsHermitian := by simp only [hf]; split_ifs; exacts [hh'h e, hh e]
-  have hfv (j e) : ‖f j e‖ ≤ v := by simp only [hf]; split_ifs; exacts [hh'v e, hv e]
-  have hfA (j) (e) (he : e ∉ N) (t : ℝ) : Commute (f j e)
-      (heisenbergEvolution (diagonal (fun x ↦ (energy ε x : ℂ))) t A) := by
-    simp only [hf]; split_ifs; exacts [hAW e he t, hAh e he t]
-  choose E' Ω' hΩ' hgap' hline' using fun j ↦ exists_ground_twistHamiltonian hw (hfS j) (hfh j)
-    (hfv j)
-  rw [← hδ] at hgap'
-  have hstep (j) (hj : j < l.length) : twistHamiltonian ε (f (j + 1)) - twistHamiltonian ε (f j) =
-      h' l[j] - h l[j] := by
-    have h1 (e) : f (j + 1) e - f j e = if e = l[j] then h' l[j] - h l[j] else 0 := by
-      have h2 : l.take (j + 1) = l.take j ++ [l[j]] := (List.take_concat_get' l j hj).symm
-      have h3 : l[j] ∉ l.take j := fun h3 ↦ by
-        have h4 := List.nodup_iff_injective_get.1 hl
-        obtain ⟨i, hi, h5⟩ := List.mem_take_iff_getElem.1 h3
-        have h6 := (List.Nodup.getElem_inj_iff hl).1 h5
-        omega
-      simp only [hf, h2, List.mem_append, List.mem_singleton]
-      by_cases he : e = l[j]
-      · subst he; simp [h3]
-      · simp [he]
-    rw [twistHamiltonian, twistHamiltonian, add_sub_add_left_eq_sub, ← Finset.sum_sub_distrib]
-    simp only [h1, Finset.sum_ite_eq', Finset.mem_univ, ite_true]
-  have hnear (j j' : _) : ∑ e ∈ ManyBody.near S j', ‖f j e‖ ≤ k * d * v := by
-    refine (sum_near_le_sum_sites (fun e ↦ norm_nonneg _) j').trans ?_
-    have h1 (z : P) : ∑ e with z ∈ S e, ‖f j e‖ ≤ d * v := by
-      refine (Finset.sum_le_card_nsmul _ _ v fun e _ ↦ hfv j e).trans ?_
-      rw [nsmul_eq_mul]
-      exact mul_le_mul_of_nonneg_right (by exact_mod_cast hw.card_terms_le z) hv0.le
-    refine (Finset.sum_le_card_nsmul _ _ _ fun z _ ↦ h1 z).trans ?_
-    rw [nsmul_eq_mul, mul_assoc]
-    exact mul_le_mul_of_nonneg_right (by exact_mod_cast hw.card_support_le j') (by positivity)
-  have hchain := norm_expectation_sub_le_of_chain (M := l.length)
-    (H := fun j ↦ twistHamiltonian ε (f j)) (E := E') (Ω := Ω') (Δ := δ) hδ0
-    (fun j _ ↦ isHermitian_twistHamiltonian (hfh j)) (fun j _ ↦ hgap' j) (fun j _ ↦ hline' j)
-    (fun j _ ↦ hΩ' j) (fun j hj ↦ by
-      rw [hstep j hj]
-      refine (norm_sub_le _ _).trans ?_
-      linarith [hh'v l[j], hv l[j]]) A (C₀ := 2 * ‖A‖ * (2 * v) * (N.card * v / (k * d * v)))
-    (w := 2 * Real.exp 1 * (k * d * v)) (r := r) (by positivity) (by positivity) (by positivity)
-    fun j hj t ↦ by
-      have hmem : l[j] ∈ γ := by rw [← hlγ]; exact List.mem_toFinset.2 (List.getElem_mem hj)
-      rw [hstep j hj]
-      set B := h' l[j] - h l[j] with hB
-      have hBv : ‖B‖ ≤ 2 * v := (norm_sub_le _ _).trans (by linarith [hh'v l[j], hv l[j]])
-      have hNl := hNγ _ hmem
-      have h1 := norm_lie_flow_le_of_commute (𝔄 := matrixNet X)
-        (D := fun p ↦ diagonal fun x : Config X ↦ (ε p (x p) : ℂ)) (h := f j) (S := S)
-        (v := k * d * v) (d := dist l[j]) (Y := S l[j]) (r := r) (N := N) (m := N.card * v)
-        (B := B) (X := A)
-        (fun p ↦ mem_matrixNet_region.2 (diagonal_site_mem p))
-        (fun p ↦ (isHermitian_diagonal_of_self_adjoint _
-          (funext fun _ ↦ Complex.conj_ofReal _)).isSelfAdjoint)
-        (fun e ↦ mem_matrixNet_region.2 (hfS j e)) (fun e ↦ (hfh j e).isSelfAdjoint) hu0
-        (hnear j) (hdist _ hmem) (hdist0 _ hmem) (hN _ hmem)
-        ((Finset.sum_le_card_nsmul _ _ v fun e _ ↦ hfv j e).trans_eq (nsmul_eq_mul _ _))
-        (mem_matrixNet_region.2 (sub_mem (hWS _) (hhS _))) (fun s ↦ by
-          rw [← diagonal_energy_eq_sum]
-          exact ((hAW _ hNl s).sub_left (hAh _ hNl s)).symm) (fun e he s ↦ by
-          rw [← diagonal_energy_eq_sum]
-          exact hfA j e he s) t
-      rw [← diagonal_energy_eq_sum, Ring.lie_def, norm_sub_rev] at h1
-      refine h1.trans ?_
-      have h2 : (0 : ℝ) ≤ N.card * v / (k * d * v) := by positivity
-      set x := Real.exp (2 * Real.exp 1 * (k * d * v) * |t|) with hx
-      have h3 : 0 ≤ x - 1 := sub_nonneg.2 (Real.one_le_exp (by positivity))
-      have h4 : x - 1 ≤ x := by linarith
-      calc _ ≤ 2 * ‖A‖ * (2 * v) * (N.card * v / (k * d * v)) * Real.exp (-r) * x := by
-            refine mul_le_mul ?_ h4 h3 (by positivity)
-            gcongr
-        _ = _ := by ring
-  -- the first Hamiltonian
-  have h0 : f 0 = h := by funext e; simp [hf]
-  have hE0 : ⟪Ω' 0, toEuclideanLin A (Ω' 0)⟫_ℂ = ⟪Ω, toEuclideanLin A Ω⟫_ℂ := by
-    have h1 := hgap' 0
-    have h2 := hline' 0
-    rw [h0] at h1 h2
-    exact expectation_eq_of_ground hδ0 hgap h1 hline h2 hΩ (hΩ' 0) A
-  -- the last Hamiltonian
-  have hlast : twistHamiltonian ε (f l.length) = W * twistHamiltonian ε h * Wᴴ := by
-    have h1 (e) : f l.length e = W * h e * Wᴴ := by
-      simp only [hf, List.take_length]
-      split_ifs with he
-      · rfl
-      · rw [(hWh e fun h2 ↦ he (List.mem_toFinset.1 (hlγ ▸ h2))).eq, Matrix.mul_assoc, hWW',
-          Matrix.mul_one]
+  have hlast : twistHamiltonian ε h' = W * twistHamiltonian ε h * Wᴴ := by
     rw [twistHamiltonian, twistHamiltonian, Matrix.mul_add, Matrix.add_mul, hWD.eq,
       Matrix.mul_assoc, hWW', Matrix.mul_one, Finset.mul_sum, Finset.sum_mul]
-    exact congrArg _ (Finset.sum_congr rfl fun e _ ↦ h1 e)
-  have hEM : ⟪Ω' l.length, toEuclideanLin A (Ω' l.length)⟫_ℂ =
-      ω * ⟪Ω, toEuclideanLin A Ω⟫_ℂ := by
-    obtain ⟨h1, h2, h3, h4⟩ := ground_conj hW hgap hline hΩ hA
-    rw [← hlast] at h1 h2
-    rw [expectation_eq_of_ground hδ0 h1 (hgap' l.length) h2 (hline' l.length) h3 (hΩ' l.length) A,
-      h4]
-  rw [hE0, hEM, hlen] at hchain
+  obtain ⟨h1, h2, h3, h4⟩ := ground_conj hW hgap hline hΩ hA
+  rw [← hlast] at h1 h2
+  have h5 := norm_expectation_sub_le_of_change hw hd hv0 hhS hh hv hWS hh'h hh'v hδ0 hδ hvδ
+    (fun e he ↦ by
+      change W * h e * Wᴴ = h e
+      rw [(hWh e he).eq, Matrix.mul_assoc, hWW', Matrix.mul_one])
+    hdist hdist0 hN hNγ hAh hAW hΩ h3 hline hgap h2 h1
+  rw [h4] at h5
   rw [← norm_mul]
-  refine le_trans (le_of_eq ?_) hchain
+  refine le_trans (le_of_eq ?_) h5
   rw [← norm_neg]
   congr 1
   ring

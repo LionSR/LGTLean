@@ -1,0 +1,39 @@
+\documentclass{article}
+
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\input{command}
+
+\title{Scalar QCD at Strong Coupling: Flavor-Dependent Exponents}
+\author{}
+\date{2026-12-26}
+
+\begin{document}
+\maketitle
+\gapnote{scope-restriction}{open}
+
+\section{Source}
+
+Bruckmann and Wellnhofer, arXiv:1710.08243, on $SU(3)$ gauge theory with $N_f$
+scalar quarks at strong coupling. The weights contain powers of
+$\det J=\frac1{3!}\sum_{f,g,h}d_{fgh}(y)\,d_{fgh}(x)^*$ on every link (\TeX{} lines
+157--164). For $N_f>3$ the source proposes to break up the exponents summed over the
+flavors into flavor-dependent ones (line 243), and expects ``the positivity of all
+diagrammatic weights even for $N_f>3$, when flavor dependent constraints, i.e., the
+conservation of each flavor current, are used at all sites''. The abstract
+conjectures ``that all weights are positive''.
+
+\section{Deviation}
+
+The formalization (\texttt{LGTLean/DualWeights/ScalarBaryons.lean}) fixes the flavors
+of the baryon on each link, which is the reading with flavor-dependent exponents.
+It proves a negative weight for $N_f\ge5$ (\texttt{weight\_plaquette\_neg}). The
+factor of each link that does not depend on the fields is positive and is left out.
+
+Not decided in Lean: the weight that is summed over the flavors at fixed exponents
+$n,\bar n$ of the determinants, and $N_f=4$ with flavor-dependent exponents. See
+\texttt{docs/conjectures/positivity\_claims.md}.
+
+\end{document}

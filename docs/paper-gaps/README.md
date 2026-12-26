@@ -736,3 +736,12 @@ Notes:
   with at least one dimer are connected. The conserved charges of the source
   exclude this as it stands; it is proved on rectangles for each value of the
   charges.
+- `bw17_scalar_qcd_flavor_exponents.tex` (scope restriction, open): arXiv:1710.08243
+  expects positive weights of scalar QCD at strong coupling for more than three
+  flavors when every flavor current is conserved. A negative weight is proved for
+  five or more flavors with the flavors fixed on each link; the weight summed over
+  the flavors at fixed exponents is not treated.
+- `ms26_pair_correlator_index.tex` (local correction, resolved): the formula
+  `master201` of arXiv:2611.34829 prints the index `i` on both factors; the
+  second is defined with `Y_{jj}` and carries `j` in the formalization, as in
+  line 296 of the source.

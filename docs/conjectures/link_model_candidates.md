@@ -108,7 +108,7 @@ The dimension […] is therefore a multiple of three and scales linearly with `N
   of `su(2)` and a centre of dimension two, is proved in arXiv:2405.00898v1 (abstract). The method for family `E` is of the same kind, so only the statement could be new.
 * Computed here (`numerics/z2_ansatz_lie_algebra.py`, floating point), for `N = 4, 6, 8, 10, 12, 14`: subspace of dimension `3, 6, 9, 18, 27, 54` and Lie algebra of
   dimension `3, 6, 6, 9, 9, 12`. The values `27` and `9` at `N = 12` are those of the source. So `ν = ⌈N/4⌉`.
-* Chosen. Proof on paper for all even `N ≥ 4` and exact computation for `N ≤ 16`: [`z2_ansatz_lie_algebra.md`](z2_ansatz_lie_algebra.md).
+* Chosen. Proved in Lean for all even `N ≥ 4`, with `ν = ⌈N/4⌉`; exact computation for `N ≤ 16`: [`z2_ansatz_lie_algebra.md`](z2_ansatz_lie_algebra.md).
 
 The other families of the source (lines 548–562) generate all of `u(d)`, `su(d)` or `so(d)` in the same computations. A proof for every `N` would need a controllability argument and looks much harder.
 

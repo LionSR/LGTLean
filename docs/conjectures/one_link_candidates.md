@@ -78,10 +78,24 @@ Line numbers refer to the TeX sources.
 
 | Target | Sentence | Test | Remark |
 |---|---|---|---|
-| **(E) Character expansion of the Itzykson–Zuber pair correlator**, arXiv:2611.34829, line 210, and arXiv:2612.07961, lines 3945 and 4218 | "We propose the following Schur formula […] at arbitrary matrix size `N`"; a general proof is listed among "the most important open problems" | Exact agreement for `N = 2, 3, 4`, `\|λ\| ≤ 6, 6, 5`, with one case of three removable boxes that the source does not check | **Best candidate.** Proof on paper found, see `iz_pair_correlator.md`; QICLean has most of the tools |
+| **(E) Character expansion of the Itzykson–Zuber pair correlator**, arXiv:2611.34829, line 210, and arXiv:2612.07961, lines 3945 and 4218 | "We propose the following Schur formula […] at arbitrary matrix size `N`"; a general proof is listed among "the most important open problems" | Exact agreement for `N = 2, 3, 4`, `\|λ\| ≤ 6, 6, 5`, with one case of three removable boxes that the source does not check | **Formalized** in Lean for every `N` (`LGT.OneLink.hasSum_pairTerm`), see `iz_pair_correlator.md`; a removed preprint had claimed a proof |
 | Real roots and interlacing of the deformed monotone Hurwitz numbers, from integrals over Grassmannians, arXiv:2308.04015, lines 909 and 926 | "conjecture on the basis of overwhelming empirical evidence" | 1430 checks of the authors | Precise; no recursion that preserves interlacing is known to us. The limit of the roots as `g → ∞`, line 945, looks easier |
 | Correction terms in the left tail of the higher Tracy–Widom distributions of multicritical unitary models, arXiv:2105.00509, line 1192 | "using the analogy to the `p = 2` case […] we can conjecture" | none here | Needs Riemann–Hilbert analysis |
 | Endpoint `n = N²/4` of the density of states in the counting of two-matrix singlets, quoted in arXiv:2609.12588, line 1212 | "numerical evidence" | none here | No closed statement at finite `N` |
 | Validity of quenched Eguchi–Kawai reduction at large coupling, arXiv:2009.09539, line 221 | "remains a conjecture" | – | Out of reach |
 
 The bound on Weingarten functions up to `n = o(N^{2/3})` conjectured by Collins and Matsumoto is proved in arXiv:2502.15892.
+
+## Seventh search, 2026-12-26
+
+The runners-up of the sixth search, then 21 more keyword queries on arXiv abstracts (38 further papers). Not exhaustive.
+
+| Target | Sentence | Test | Remark |
+|---|---|---|---|
+| **(F) Zeros of the deformed monotone Hurwitz polynomials at large genus**, from integrals over Grassmannians, arXiv:2308.04015, lines 945–951, `con:largeg` | "As `g → ∞`, the roots […] approach the values `−(d−2)/1, −(d−3)/2, …, −1/(d−2), 0`. Moreover, the convergence to a number less than `−1` is increasing from below" | `scripts/check_deformed_hurwitz_roots.py`: eleven profiles with `d ≤ 6`, `g = 8, …, 16` | Checked and set aside. **Not open in its eventual form.** An anonymous unrefereed preprint, Zenodo 24546686 (2026-11-26), claims it for every profile, and states that the limits already follow from work of Accadia, Lewański and Ruzza (arXiv:2604.12880), of which only the abstract was read here. We found the same mechanism before seeing it, below. **False from the start of the sequence**: for `(2,2)` the smallest zero is `−2`, the limit, at `g = 0` and `−2.079` at `g = 1`; also observed in the preprint |
+| Real roots at genus zero | arXiv:2308.04015, `con:realrooted` | – | Claimed as proved in arXiv:2612.31266; positive genus open |
+
+Mechanism of (F), on paper. The generating function in `h` is `Σ_λ f^λ χ^λ(μ)/d! ∏_□ (1−(1−t)hc)/(1−hc)`, minus products over the
+splittings of `μ`. The poles nearest to zero are `h = ±1/(d−1)`, from `λ = (d)` and `(1^d)`, and their residue is proportional to
+`∏_{c=1}^{d−1} (d−1−c+ct)`. At the zero with index `c` the poles `±1/(d−2)` give a term proportional to `(a−2)(d−2+m_1)`,
+`a = (d−1)/c`, `m_1` the number of parts equal to one. Its factor `a − 2` changes sign at the zero `−1`.
