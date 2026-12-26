@@ -350,6 +350,133 @@ theorem hasFermionicNetwork_decode {q : V → m → ℂ} {x₀ : V}
     simp only [hb]
     ring
 
+/-- **From a network for the encoded state to a fermionic network for the state.** `σ` is the matrix
+of `LGT.exists_network_thermal_bound_of_loc` for the encoded system, with commuting projections
+`P_v` that act on few sites and the projection onto the range of the encoding, which is not local.
+The matrix for the state itself is invariant under every `U` that corresponds to a `U'` with
+`U' σ = σ`. -/
+theorem exists_fermionicNetwork_of_encoded [Nonempty V] {q : V → m → ℂ} {x₀ : V}
+    (hw : w = freeParity x₀ (positionParity κ (fun _ ↦ 1) (srcPos Λ) q))
+    (hsec : ∀ y : ConfigL2 (E ⊕ V) (κ × m), y ∈ PositionParity.sector Λ w)
+    {u : (E ⊕ V) ⊕ E → (κ × m) × Bool → ℝ} (hu : ∀ y l b', u y (l.1, b') = u y l)
+    (hu₀ : ∀ f l, u (.inr f) (o, false) ≤ u (.inr f) l) {ν : Type*}
+    {PP : ν ⊕ Unit → ConfigL2 ((E ⊕ V) ⊕ E) ((κ × m) × Bool) →L[ℂ]
+      ConfigL2 ((E ⊕ V) ⊕ E) ((κ × m) × Bool)}
+    (hPJ : PP (.inr ()) = encode Λ w o ∘L ContinuousLinearMap.adjoint (encode Λ w o))
+    (hPPs : ∀ i, IsStarProjection (PP i)) (hPPc : ∀ i i', Commute (PP i) (PP i'))
+    (hPPu : ∀ i x y, PP i (ketL2 y) x ≠ 0 → ∀ e, u e (x e) = u e (y e))
+    (hlevel : ∀ e, ∀ x ∈ s e, ∀ y, u e y ≤ u e x → y ∈ s e)
+    {σ Q : Matrix (∀ y, s y) (∀ y, s y) ℂ} {d : (E × Bool) × Bool → ℕ} (hσ : σ.PosSemidef)
+    (hσ1 : (Q * σ).trace = 1)
+    (hQ : IsFixedProjectionOf (fun i ↦ compressMatrix (boxConfig s) (PP i)) Q)
+    (hPσ : ∀ v, compressMatrix (boxConfig s) (PP (.inl v)) * σ = σ)
+    (hG : ∀ K K', σ K K' ≠ 0 → ∀ v, v ≠ x₀ → gaussSign Λ w v (boxConfig s K) = 1)
+    (hnet : HasOperatorNetwork (fieldBonds Λ) d σ) {η : Type*}
+    {ψ : η → ConfigL2 (E ⊕ V) (κ × m)} {p : η → ℝ} {ε : ℝ} (hε : 0 ≤ ε)
+    (hO : ∀ (O : ConfigL2 ((E ⊕ V) ⊕ E) ((κ × m) × Bool) →L[ℂ]
+        ConfigL2 ((E ⊕ V) ⊕ E) ((κ × m) × Bool)) {x : ℂ},
+      HasSum (fun k ↦ (p k : ℂ) * ⟪encode Λ w o (ψ k), O (encode Λ w o (ψ k))⟫_ℂ) x →
+      ‖x - (Q * σ * compressMatrix (boxConfig s) O).trace‖ ≤ ε * ‖O‖) :
+    ∃ (s₀ : E ⊕ V → Finset (κ × m)) (ρ : Matrix (∀ e, s₀ e) (∀ e, s₀ e) ℂ),
+      ρ.PosSemidef ∧ ρ.trace = 1 ∧ HasFermionicNetwork Λ q x₀ d ρ ∧
+      (∀ (U : ConfigL2 (E ⊕ V) (κ × m) →L[ℂ] ConfigL2 (E ⊕ V) (κ × m))
+        (U' : ConfigL2 ((E ⊕ V) ⊕ E) ((κ × m) × Bool) →L[ℂ]
+          ConfigL2 ((E ⊕ V) ⊕ E) ((κ × m) × Bool)),
+        (∀ y, U' (encode Λ w o y) = encode Λ w o (U y)) → Commute (PP (.inr ())) U' →
+        compressMatrix (boxConfig s) U' * σ = σ →
+        (∀ x y e, u (.inl e) (x e, false) ≠ u (.inl e) (y e, false) → U (ketL2 y) x = 0) →
+        compressMatrix (boxConfig s₀) U * ρ = ρ) ∧
+      ∀ (O : ConfigL2 (E ⊕ V) (κ × m) →L[ℂ] ConfigL2 (E ⊕ V) (κ × m)) {x : ℂ},
+        HasSum (fun k ↦ (p k : ℂ) * ⟪ψ k, O (ψ k)⟫_ℂ) x →
+        ‖x - (ρ * compressMatrix (boxConfig s₀) O).trace‖ ≤ ε * ‖O‖ := by
+  classical
+  set J := encode Λ w o with hJdef
+  have hJi : ∀ y y', ⟪J y, J y'⟫_ℂ = ⟪y, y'⟫_ℂ := fun y y' ↦ inner_encode (hsec y) y'
+  have hJ := adjoint_comp_self_of_inner hJi
+  have hJJ : ∀ y, ContinuousLinearMap.adjoint J (J y) = y := fun y ↦ DFunLike.congr_fun hJ y
+  have hne : ∀ y, ∃ l, l ∈ s y := by
+    by_contra h0
+    push Not at h0
+    obtain ⟨y, hy⟩ := h0
+    have h1 : IsEmpty (∀ y, s y) := ⟨fun K ↦ hy _ (K y).property⟩
+    rw [Matrix.trace, Finset.univ_eq_empty, Finset.sum_empty] at hσ1
+    exact zero_ne_one hσ1
+  set s₀ : E ⊕ V → Finset (κ × m) := fun e ↦ (s (.inl e)).image Prod.fst with hs₀
+  have hs₀m : ∀ e x b', (x, b') ∈ s (.inl e) ↔ x ∈ s₀ e := fun e x b' ↦ by
+    refine ⟨fun hx ↦ mem_image.2 ⟨_, hx, rfl⟩, fun hx ↦ ?_⟩
+    obtain ⟨⟨x', b''⟩, hx', rfl⟩ := mem_image.1 hx
+    exact hlevel _ _ hx' _ (hu _ (x', b'') b').le
+  have h₀ : ∀ e, ∀ x ∈ s₀ e, (x, false) ∈ s (.inl e) := fun e x hx ↦ (hs₀m e x false).2 hx
+  have h₁ : ∀ f b', ((o, b') : (κ × m) × Bool) ∈ s (.inr f) := fun f b' ↦ by
+    obtain ⟨l, hl'⟩ := hne (.inr f)
+    exact hlevel _ l hl' _ ((hu _ (o, false) b').trans_le (hu₀ f l))
+  have hJ₁ : ∀ k, ∀ K, (∀ K', boxConfig s K' ≠ K) → J (ketL2 (boxConfig s₀ k)) K = 0 := by
+    intro k K hK
+    by_contra h2
+    obtain ⟨ε', k', hK', -, hk⟩ := exists_of_encode_ne_zero h2
+    have h3 : boxConfig s₀ k = k' := by
+      by_contra h4
+      rw [ketL2_apply] at hk
+      simp [Ne.symm h4] at hk
+    refine hK (fun y ↦ boxState h₀ h₁ y (joinField k ε' y)) ?_
+    rw [boxConfig_boxState, h3, ← hK']
+  have hJ₂ : ∀ K, ∀ k, (∀ k', boxConfig s₀ k' ≠ k) → J (ketL2 k) (boxConfig s K) = 0 := by
+    intro K k hk
+    by_contra h2
+    obtain ⟨ε', k', hK', -, hk'⟩ := exists_of_encode_ne_zero h2
+    have h3 : k = k' := by
+      by_contra h4
+      rw [ketL2_apply] at hk'
+      simp [Ne.symm h4] at hk'
+    subst h3
+    refine hk (fun e ↦ ⟨k e, ?_⟩) rfl
+    have h5 := (K (.inl e)).property
+    have h6 : (K (.inl e)).val = (k e, false) := congrFun hK' (.inl e)
+    rw [h6] at h5
+    exact (hs₀m e _ false).1 h5
+  have hcons : ∀ i a, ∀ x, (∀ b, boxConfig s b ≠ x) → PP i (ketL2 x) (boxConfig s a) = 0 := by
+    intro i a x hx
+    by_contra h2
+    have h3 := hPPu i _ x h2
+    exact hx (fun e ↦ ⟨x e, hlevel e _ (a e).property _ (h3 e).ge⟩) rfl
+  have hQJ : Q * σ = compressMatrix (boxConfig s) (J ∘L ContinuousLinearMap.adjoint J) * σ := by
+    rw [← hPJ]
+    refine fixedProjection_mul_eq (O := fun i ↦ compressMatrix (boxConfig s) (PP i)) hQ (.inr ())
+      ?_ ?_ (fun i ↦ ?_) fun i hi ↦ ?_
+    · rw [IsHermitian, conjTranspose_compressMatrix, (hPPs _).isSelfAdjoint.adjoint_eq]
+    · rw [← compressMatrix_mul_of_conserve _ (hcons _), (hPPs _).isIdempotentElem.eq]
+    · exact commute_compressMatrix_of_conserve _ (hcons i) (hPPs i).isSelfAdjoint
+        (hPPs _).isSelfAdjoint (hPPc i _)
+    · rcases i with v | u
+      · exact hPσ v
+      · exact absurd rfl hi
+  obtain ⟨hρ, hρ1, hρO⟩ := decode_state (j := boxConfig s) (j₀ := boxConfig s₀) hJ hJ₁ hJ₂ hσ hQJ
+    hσ1
+  refine ⟨s₀, _, hρ, hρ1, hasFermionicNetwork_decode h₀ h₁ hw hσ.isHermitian hG hnet,
+    fun U U' hUJ hUc hUσ hU₀ ↦ ?_, fun O x hx ↦ ?_⟩
+  · rw [hPJ] at hUc
+    refine decode_symmetry hJ hJ₁ (ContinuousLinearMap.ext hUJ) hUc (fun k z hz ↦ ?_) hUσ
+    by_contra h2
+    refine hz (fun e ↦ ⟨z e, (hs₀m e _ false).1 (hlevel _ _ (h₀ e _ (k e).property) _ ?_)⟩) rfl
+    by_contra h3
+    exact h2 (hU₀ _ _ e fun h4 ↦ h3 h4.ge)
+  · rw [hρO]
+    have h2 : ‖J ∘L O ∘L ContinuousLinearMap.adjoint J‖ ≤ ‖O‖ := by
+      have h3 : ‖J‖ ≤ 1 := J.opNorm_le_bound zero_le_one fun y ↦ by
+        rw [one_mul]; exact (norm_encode (hsec y)).le
+      have h4 : ‖ContinuousLinearMap.adjoint J‖ ≤ 1 := by
+        rwa [LinearIsometryEquiv.norm_map]
+      calc _ ≤ ‖J‖ * (‖O‖ * ‖ContinuousLinearMap.adjoint J‖) :=
+            (ContinuousLinearMap.opNorm_comp_le _ _).trans (mul_le_mul_of_nonneg_left
+              (ContinuousLinearMap.opNorm_comp_le _ _) (norm_nonneg _))
+        _ ≤ 1 * (‖O‖ * 1) := by gcongr
+        _ = _ := by ring
+    refine (hO (J ∘L O ∘L ContinuousLinearMap.adjoint J) (hx.congr_fun fun k ↦ ?_)).trans
+      (mul_le_mul_of_nonneg_left h2 hε)
+    change _ * ⟪J (ψ k), J (O (ContinuousLinearMap.adjoint J (J (ψ k))))⟫_ℂ = _
+    rw [hJJ, hJi]
+
+
 end Decode
 
 /-! ### The theorem -/
@@ -370,6 +497,19 @@ def HasFermionicApproximation {V E : Type*} [Fintype V] [LinearOrder V] [Fintype
       HasSum (fun k ↦ (p k : ℂ) * ⟪ψ k, O (ψ k)⟫_ℂ) x →
       ‖x - (σ * compressMatrix (boxConfig s) O).trace‖ ≤ ε * ‖O‖
 
+/-- The parts of `HasFermionicApproximation`. -/
+theorem hasFermionicApproximation_of {V E : Type*} [Fintype V] [LinearOrder V] [Fintype E]
+    [DecidableEq E] {κ m : Type*} {Λ : Lattice V E} {q : V → m → ℂ} {x₀ : V}
+    {𝒰 : Set (ConfigL2 (E ⊕ V) (κ × m) →L[ℂ] ConfigL2 (E ⊕ V) (κ × m))} {η : Type*}
+    {ψ : η → ConfigL2 (E ⊕ V) (κ × m)} {p : η → ℝ} {ε χ : ℝ} {s : E ⊕ V → Finset (κ × m)}
+    {σ : Matrix (∀ e, s e) (∀ e, s e) ℂ} {d : (E × Bool) × Bool → ℕ} (h₁ : σ.PosSemidef)
+    (h₂ : σ.trace = 1) (h₃ : ∀ U ∈ 𝒰, compressMatrix (boxConfig s) U * σ = σ)
+    (h₄ : HasFermionicNetwork Λ q x₀ d σ) (h₅ : ∀ b, (d b : ℝ) ≤ χ)
+    (h₆ : ∀ (O : ConfigL2 (E ⊕ V) (κ × m) →L[ℂ] ConfigL2 (E ⊕ V) (κ × m)) {x : ℂ},
+      HasSum (fun k ↦ (p k : ℂ) * ⟪ψ k, O (ψ k)⟫_ℂ) x →
+      ‖x - (σ * compressMatrix (boxConfig s) O).trace‖ ≤ ε * ‖O‖) :
+    HasFermionicApproximation Λ q x₀ 𝒰 ψ p ε χ := ⟨s, σ, d, h₁, h₂, h₃, h₄, h₅, h₆⟩
+
 section Main
 
 variable [TopologicalSpace G] [CompactSpace G] [MeasurableSpace G] [BorelSpace G]
@@ -378,39 +518,102 @@ variable [TopologicalSpace G] [CompactSpace G] [MeasurableSpace G] [BorelSpace G
   {hU : ∀ g, D g ∈ Matrix.unitaryGroup n ℂ} {T : ι → lieAlgebra D}
   {b : Module.Basis κ ℂ (Space D)} {ev : κ → ℝ} {o : κ} {c : ℝ}
 
-theorem IsLinkBasis.exists_fermionic_thermal_network [Finite m]
-    (hb : IsLinkBasis μ hD hU T b ev o c)
-    (hT : IsColourBasis T) (hc : 0 < c) (bm : Module.Basis m ℂ Mm) (μ₀ : m) (d : ℕ)
-    {a₀ B M₁ : ℝ} (ha₀ : 0 < a₀) (hB : 0 ≤ B) :
-    ∃ C : ℝ, 0 ≤ C ∧ ∀ {V E Pq : Type*} [Fintype V] [DecidableEq V] [Nonempty V]
+/-- The symmetries do not change the electric energies. -/
+theorem physicalSymmetries_conserve_electric (hb : IsLinkBasis μ hD hU T b ev o c)
+    (hT : IsColourBasis T) {V E : Type*} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E]
+    {Λ : Lattice V E} {matter : V → Matter D (Module.End ℂ Mm)} {bm : Module.Basis m ℂ Mm} {μ₀ : m}
+    (hM : ∀ v, IsUnitaryMatter bm (matter v)) {a : E → ℝ} {a₀ : ℝ}
+    {U : ConfigL2 (E ⊕ V) (κ × m) →L[ℂ] ConfigL2 (E ⊕ V) (κ × m)}
+    (hU' : U ∈ physicalSymmetries b bm Λ matter o μ₀) {x y : E ⊕ V → κ × m} (s : E ⊕ V)
+    (hxy : electricWeight a a₀ s * ev (x s).1 ≠ electricWeight a a₀ s * ev (y s).1) :
+    U (ketL2 y) x = 0 := by
+  have hinv := siteWeight_eq_of_gaugeMatrices (Λ := Λ) (matter := matter) (a := a) (a₀ := a₀)
+    (μ₀ := μ₀) (bm := bm) (M := fun _ _ ↦ 0) hT hb.casimir_eq fun x g ↦ by
+      have h1 : diagonalEnd bm (fun _ ↦ ((0 : ℝ) : ℂ)) = 0 := bm.ext fun k ↦ by
+        rw [diagonalEnd_basis]; simp
+      rw [h1]
+      exact Commute.zero_right _
+  refine physicalSymmetries_conserve (fun g ↦ (hb.isAdjoint_translations g).1)
+    (fun g ↦ (hb.isAdjoint_translations g).2) hM o μ₀ hinv U hU' x y s fun h ↦ hxy ?_
+  rcases s with e | v <;> simpa [siteWeight, matterWeight] using h
+
+/-- **The encoded system**: the terms `T'` and the local projections `PF` of a gauge theory with
+fermions, in the system with a qubit at every link. -/
+structure IsEncodedSystem {V E Pq : Type*} [Fintype V] [LinearOrder V] [Fintype E] [DecidableEq E]
+    (b : Module.Basis κ ℂ (Space D)) (bm : Module.Basis m ℂ Mm) (ev : κ → ℝ) (o : κ) (μ₀ : m)
+    (Λ : Lattice V E) (pl : Pq → Σ x : V, Λ.Path x x) (matter : V → Matter D (Module.End ℂ Mm))
+    (a : E → ℝ) (a₀ J₀ : ℝ) (w : V → (E ⊕ V → κ × m) → ℂ) (x₀ : V)
+    (H : (Pq ⊕ E) ⊕ V → ConfigL2 (E ⊕ V) (κ × m) →L[ℂ] ConfigL2 (E ⊕ V) (κ × m))
+    (T' : (Pq ⊕ E) ⊕ V → ConfigL2 ((E ⊕ V) ⊕ E) ((κ × m) × Bool) →L[ℂ]
+      ConfigL2 ((E ⊕ V) ⊕ E) ((κ × m) × Bool))
+    (PF : (V ⊕ (E ⊕ V)) ⊕ (((E ⊕ V) ⊕ E) ⊕ (V ⊕ Empty)) →
+      ConfigL2 ((E ⊕ V) ⊕ E) ((κ × m) × Bool) →L[ℂ] ConfigL2 ((E ⊕ V) ⊕ E) ((κ × m) × Bool)) :
+    Prop where
+  /-- The terms are local. -/
+  term_mem : ∀ k, T' k ∈ (configNet _ _).region (starSites Λ (termVertices Λ pl k))
+  /-- The terms are self-adjoint. -/
+  isSelfAdjoint : ∀ k, IsSelfAdjoint (T' k)
+  /-- The norms. -/
+  norm_le : ∀ k, ‖T' k‖ ≤ J₀
+  /-- The terms on the encoded functions. -/
+  term_encode : ∀ k y, T' k (encode Λ w (o, μ₀) y) = encode Λ w (o, μ₀) (H k y)
+  /-- The projections are local. -/
+  proj_mem : ∀ v, PF v ∈ (configNet _ _).region (starSites Λ {conditionVertex Λ v})
+  /-- They are projections. -/
+  isStarProjection : ∀ v, IsStarProjection (PF v)
+  /-- They commute. -/
+  commute : ∀ v v', Commute (PF v) (PF v')
+  /-- They commute with the terms. -/
+  commute_term : ∀ v k, Commute (PF v) (T' k)
+  /-- They do not change the energies. -/
+  conserve : ∀ v x y, PF v (ketL2 y) x ≠ 0 →
+    ∀ e, fieldEnergy a a₀ ev e (x e) = fieldEnergy a a₀ ev e (y e)
+  /-- They commute with the projection onto the range of the encoding. -/
+  commute_range : ∀ v, Commute (PF v)
+    (encode Λ w (o, μ₀) ∘L ContinuousLinearMap.adjoint (encode Λ w (o, μ₀)))
+  /-- So do the terms. -/
+  commute_range_term : ∀ k, Commute
+    (encode Λ w (o, μ₀) ∘L ContinuousLinearMap.adjoint (encode Λ w (o, μ₀))) (T' k)
+  /-- They fix exactly the encoded physical functions. -/
+  fix_iff : ∀ y, (∀ v, PF v (encode Λ w (o, μ₀) y) = encode Λ w (o, μ₀) y) ↔
+    y ∈ physicalSubspace b bm Λ matter o μ₀
+  /-- A matrix that they fix obeys the Gauss laws. -/
+  gauss : ∀ {s : (E ⊕ V) ⊕ E → Finset ((κ × m) × Bool)}, (∀ e, ∀ x ∈ s e, ∀ y,
+      fieldEnergy a a₀ ev e x = fieldEnergy a a₀ ev e y → y ∈ s e) →
+    ∀ {σ : Matrix (∀ y, s y) (∀ y, s y) ℂ}, (∀ v, compressMatrix (boxConfig s) (PF v) * σ = σ) →
+      ∀ K K', σ K K' ≠ 0 → ∀ v, v ≠ x₀ → gaussSign Λ w v (boxConfig s K) = 1
+  /-- It is invariant under the symmetries. -/
+  symmetry : ∀ U ∈ physicalSymmetries b bm Λ matter o μ₀,
+    ∃ U' : ConfigL2 ((E ⊕ V) ⊕ E) ((κ × m) × Bool) →L[ℂ] ConfigL2 ((E ⊕ V) ⊕ E) ((κ × m) × Bool),
+      (∀ y, U' (encode Λ w (o, μ₀) y) = encode Λ w (o, μ₀) (U y)) ∧
+      Commute (encode Λ w (o, μ₀) ∘L ContinuousLinearMap.adjoint (encode Λ w (o, μ₀))) U' ∧
+      ∀ {s : (E ⊕ V) ⊕ E → Finset ((κ × m) × Bool)}, (∀ e, ∀ x ∈ s e, ∀ y,
+          fieldEnergy a a₀ ev e x = fieldEnergy a a₀ ev e y → y ∈ s e) →
+        ∀ {σ : Matrix (∀ y, s y) (∀ y, s y) ℂ},
+          (∀ v, compressMatrix (boxConfig s) (PF v) * σ = σ) →
+            compressMatrix (boxConfig s) U' * σ = σ
+
+/-- **The encoded system exists** for canonical fermions on any connected lattice with square
+plaquettes. -/
+theorem IsLinkBasis.exists_isEncodedSystem (hb : IsLinkBasis μ hD hU T b ev o c)
+    (hT : IsColourBasis T) {bm : Module.Basis m ℂ Mm} {μ₀ : m}
+    {a₀ a₁ B M₁ C₁ : ℝ} (hC₁ : 0 < C₁)
+    (hf : IsUnitaryLink b (fun k ↦ casimirHeight C₁ (ev k)) (linkU D) (linkUrev D))
+    {V E Pq : Type*} [Fintype V] [DecidableEq V]
       [Fintype E] [DecidableEq E] [Fintype Pq] {Λ : Lattice V E} {pl : Pq → Σ x : V, Λ.Path x x}
       {matter : V → Matter D (Module.End ℂ Mm)}
       {a : E → ℝ} {β : Pq → ℂ} {t : E → ℂ} {M : V → m → ℝ} {τ : V → Module.End ℂ Mm}
-      {q : V → m → ℂ} {a₁ : ℝ} {χ : V → Mm} {r : V ↪ ℕ} {x₀ : V},
-      (∀ x y, Nonempty (Λ.Path x y)) → (∀ x, ∃ e, Λ.src e = x ∨ Λ.dst e = x) →
-      MatterLattice.IsSquareLattice Λ pl → IsBoundedLatticeMatter bm matter a β t M a₀ a₁ B M₁ →
-      IsFermionMatter bm matter τ q → (∀ v, χ v ≠ 0) →
-      (∀ v g, ((matter v).charge g).val (χ v) = χ v) →
-      (∀ v, #{k : Pq ⊕ E | .inr v ∈ termRegion Λ pl k} ≤ d) → (∀ x, r x ≤ r x₀) →
-      ∀ {β₀ : ℝ}, 0 < β₀ → ∀ {η : Type*} {ψ : η → ConfigL2 (E ⊕ V) (κ × m)} {lam p : η → ℝ}
-        {z : ℝ}, IsFermionGibbsState b bm ev o μ₀ Λ matter τ r pl a M β t β₀ ψ lam p z →
-      ∀ ε : ℝ, 0 < ε → ε ≤ 1 →
-        letI := rankOrder r
-        HasFermionicApproximation Λ q x₀ (physicalSymmetries b bm Λ matter o μ₀) ψ p ε
-          (Real.exp (C * (1 + β₀) * Real.log ((Fintype.card V + 2 * Fintype.card E +
-            Fintype.card Pq) * (1 + β₀ + 1 / β₀) / ε) ^ 2)) := by
+      {q : V → m → ℂ} (r : V ↪ ℕ) {x₀ : V}
+      (hconn : ∀ x y, Nonempty (Λ.Path x y)) (hedge : ∀ x, ∃ e, Λ.src e = x ∨ Λ.dst e = x)
+      (hΛ : MatterLattice.IsSquareLattice Λ pl)
+      (h : IsBoundedLatticeMatter bm matter a β t M a₀ a₁ B M₁)
+      (hF : IsFermionMatter bm matter τ q) (hx₀ : ∀ x, r x ≤ r x₀) :
+    letI := rankOrder r
+    ∃ T' PF, IsEncodedSystem b bm ev o μ₀ Λ pl matter a a₀
+      (2 * (max (Fintype.card n) 1 : ℕ) * max B M₁)
+      (freeParity x₀ (positionParity κ (fun _ ↦ (1 : ℂ)) (srcPos Λ) q)) x₀
+      (fermionFullTerm b bm Λ matter τ r pl M β t M₁) T' PF := by
   classical
-  obtain ⟨z₀, hz₀, hZ⟩ := hb.exists_partition_fieldEnergy_le (m := m) hT hc μ₀ ha₀
-  obtain ⟨C₁, hC₁, hCD⟩ := exists_coeff_mem_casimirCutoff hb.casimir_eq
-  have hf := isUnitaryLink_linkU hD hU μ hT hb.haarInner_eq hC₁ hb.casimir_eq hCD
-  set N₁ : ℕ := max (Fintype.card n) 1 with hN₁
-  obtain ⟨C, hC, key⟩ := exists_network_thermal_bound_of_loc
-    (8 * (2 * d + 1) * (2 * (d + 1))) (8 * (2 * d + 1)) (2 * (3 * d + 4))
-    (2 * Fintype.card n ^ 2) (J := 2 * N₁ * max B M₁) (e₀ := 0)
-    (by positivity) hz₀ le_rfl
-  refine ⟨C, hC, ?_⟩
-  intro V E Pq _ _ _ _ _ _ Λ pl matter a β t M τ q a₁ χ r x₀ hconn hedge hΛ h hF hχ0 hχ hd hx₀ β₀
-    hβ₀ η ψ lam p z hψ ε hε hε1
   letI : LinearOrder V := rankOrder r
   have _ : Nonempty m := ⟨μ₀⟩
   set pos : E ⊕ V → V := srcPos Λ with hpos
@@ -499,12 +702,137 @@ theorem IsLinkBasis.exists_fermionic_thermal_network [Finite m]
       ∀ i, ∀ a ∈ symmetryFamily b bm Λ matter o μ₀ i,
         extendL2 (configBasisL2 (E ⊕ V) (κ × m)) a.1 y = y :=
     fun y ↦ mem_physicalSubspace_iff hl hr h.unitary o μ₀
-  have hfixP : ∀ y ∈ physicalSubspace b bm Λ matter o μ₀, ∀ v, familyProjection fam v (J y) = J y := by
+  have hfixP : ∀ y ∈ physicalSubspace b bm Λ matter o μ₀, ∀ v,
+      familyProjection fam v (J y) = J y := by
     rintro y hy (i | v) <;> refine familyProjection_apply_eq_self_iff.2 fun a ha ↦ ?_
     · obtain ⟨a₀, ha₀, rfl⟩ := ha
       exact (hUenc i a₀ ha₀ y).trans (congrArg J ((hphys y).1 hy i a₀ ha₀))
     · exact hfixE v a ha y
-  -- the Gibbs state of the encoded system
+  refine ⟨T', familyProjection fam,
+    { term_mem := fun k ↦ (configNet _ _).mono (dressedSites_subset_starSites r k)
+        ((hSd k).hasSiteProducts _).mem_region
+      isSelfAdjoint := hTs
+      norm_le := fun k ↦ ((hSd k).norm_le _).trans (mul_le_mul_of_nonneg_left (h.norm_coupling_le k)
+        (by positivity))
+      term_encode := hTenc
+      proj_mem := fun v ↦ (configNet _ _).mono (enlargedSites_subset_starSites r v)
+        (hfam.familyProjection_mem v)
+      isStarProjection := isStarProjection_familyProjection fam
+      commute := hfam.commute_familyProjection_familyProjection
+      commute_term := hfam.commute_familyProjection_term
+      conserve := fun v x y hxy e ↦ hfam.familyProjection_conserve v hxy e
+      commute_range := fun v ↦ hfam.commute_familyProjection (hJpU v)
+      commute_range_term := hJpT
+      fix_iff := fun y ↦ ⟨fun hy ↦ (hphys y).2 fun i a' ha' ↦ ?_, fun hy ↦ hfixP y hy⟩
+      gauss := fun {s} hlevel' {σ} hσ K K' h2 v hv ↦ ?_
+      symmetry := fun U hU' ↦ ?_ }⟩
+  · have h3 := familyProjection_apply_eq_self_iff.1 (hy (.inl i)) _ ⟨a', ha', rfl⟩
+    rw [← hJJ (extendL2 _ a'.1 _), ← hUenc i a' ha' y]
+    exact (congrArg _ h3).trans (hJJ y)
+  · obtain ⟨A, A', hA⟩ := exists_gaussFactors (Γ := Λ) (B := b.tensorProduct bm) (pos := pos)
+      (σ := fun _ ↦ 1) (fun _ ↦ one_mul 1) hqs (hedge v).choose_spec
+    have h3 : gaussEnd Λ w v = gaussEnd Λ (PositionParity.siteParity (fun _ ↦ 1) pos
+        (siteSign E κ q)) v := gaussEnd_freeParity_of_ne hv
+    have hmem : extendL2 (configBasisL2 ((E ⊕ V) ⊕ E) ((κ × m) × Bool)) (gaussEnd Λ w v) ∈
+        familyOperators fam (.inr (.inr (.inl v))) :=
+      ⟨(gaussEnd Λ w v, A), ⟨rfl, A', by rw [h3]; exact hA⟩, rfl⟩
+    exact eq_one_of_diagonalEnd_mul (gaussSign_mul_self (freeParity_mul_self hw2) v)
+      (compressMatrix_fixedProjection_mul hlevel'
+        (fun x y e hxy ↦ hfam.familyOperators_conserve hmem e x y hxy) hmem (hσ _)) h2
+  · obtain ⟨i, a', ha', rfl⟩ : ∃ i, ∃ a' ∈ symmetryFamily b bm Λ matter o μ₀ i,
+        extendL2 (configBasisL2 (E ⊕ V) (κ × m)) a'.1 = U := by
+      rcases hU' with ⟨v, g, rfl⟩ | ⟨s', rfl⟩
+      exacts [⟨.inl v, _, gauge_mem_symmetryFamily o μ₀ v g, rfl⟩, ⟨.inr s', _, rfl, rfl⟩]
+    have hmem : extendL2 (configBasisL2 ((E ⊕ V) ⊕ E) ((κ × m) × Bool)) (liftEnd E a'.1) ∈
+        familyOperators fam (.inl i) := ⟨_, ⟨a', ha', rfl⟩, rfl⟩
+    exact ⟨_, hUenc i a' ha', hJpU _ _ hmem, fun {s} hlevel' {σ} hσ ↦
+      compressMatrix_fixedProjection_mul hlevel'
+        (fun x y e hxy ↦ hfam.familyOperators_conserve hmem e x y hxy) hmem (hσ _)⟩
+
+/-- The local projections, and the projection onto the range of the encoding. -/
+def withRange {V E ν : Type*} [Fintype V] [LinearOrder V] [Fintype E] [DecidableEq E]
+    (Λ : Lattice V E) (w : V → (E ⊕ V → κ × m) → ℂ) (o' : κ × m)
+    (PF : ν → ConfigL2 ((E ⊕ V) ⊕ E) ((κ × m) × Bool) →L[ℂ]
+      ConfigL2 ((E ⊕ V) ⊕ E) ((κ × m) × Bool)) :
+    ν ⊕ Unit → ConfigL2 ((E ⊕ V) ⊕ E) ((κ × m) × Bool) →L[ℂ]
+      ConfigL2 ((E ⊕ V) ⊕ E) ((κ × m) × Bool) :=
+  Sum.elim PF fun _ ↦ encode Λ w o' ∘L ContinuousLinearMap.adjoint (encode Λ w o')
+
+omit [TopologicalSpace G] [CompactSpace G] [MeasurableSpace G] [BorelSpace G]
+  [IsTopologicalGroup G] in
+/-- The properties of all projections. -/
+theorem IsEncodedSystem.projections {V E Pq : Type*} [Fintype V] [LinearOrder V] [Fintype E]
+    [DecidableEq E] {bm : Module.Basis m ℂ Mm} {μ₀ : m} {Λ : Lattice V E}
+    {pl : Pq → Σ x : V, Λ.Path x x} {matter : V → Matter D (Module.End ℂ Mm)} {a : E → ℝ}
+    {a₀ J₀ : ℝ} {w : V → (E ⊕ V → κ × m) → ℂ} {x₀ : V}
+    {H : (Pq ⊕ E) ⊕ V → ConfigL2 (E ⊕ V) (κ × m) →L[ℂ] ConfigL2 (E ⊕ V) (κ × m)}
+    {T' : (Pq ⊕ E) ⊕ V → ConfigL2 ((E ⊕ V) ⊕ E) ((κ × m) × Bool) →L[ℂ]
+      ConfigL2 ((E ⊕ V) ⊕ E) ((κ × m) × Bool)}
+    {PF : (V ⊕ (E ⊕ V)) ⊕ (((E ⊕ V) ⊕ E) ⊕ (V ⊕ Empty)) →
+      ConfigL2 ((E ⊕ V) ⊕ E) ((κ × m) × Bool) →L[ℂ] ConfigL2 ((E ⊕ V) ⊕ E) ((κ × m) × Bool)}
+    (hS : IsEncodedSystem b bm ev o μ₀ Λ pl matter a a₀ J₀ w x₀ H T' PF)
+    (hsec : ∀ y : ConfigL2 (E ⊕ V) (κ × m), y ∈ PositionParity.sector Λ w)
+ :
+    (∀ i, IsStarProjection (withRange Λ w (o, μ₀) PF i)) ∧
+      (∀ i i', Commute (withRange Λ w (o, μ₀) PF i) (withRange Λ w (o, μ₀) PF i')) ∧
+      (∀ i k, Commute (withRange Λ w (o, μ₀) PF i) (T' k)) ∧
+      (∀ i x y, withRange Λ w (o, μ₀) PF i (ketL2 y) x ≠ 0 →
+        ∀ e, fieldEnergy a a₀ ev e (x e) = fieldEnergy a a₀ ev e (y e)) ∧
+      ∀ y ∈ physicalSubspace b bm Λ matter o μ₀, ∀ i,
+        withRange Λ w (o, μ₀) PF i (encode Λ w (o, μ₀) y) = encode Λ w (o, μ₀) y := by
+  have hJ := adjoint_comp_self_of_inner fun y y' ↦ inner_encode (o := (o, μ₀)) (hsec y) y'
+  have hPPs : ∀ i, IsStarProjection (withRange Λ w (o, μ₀) PF i) := by
+    rintro (v | u)
+    exacts [hS.isStarProjection v, isStarProjection_range hJ]
+  have hPPc : ∀ i i', Commute (withRange Λ w (o, μ₀) PF i) (withRange Λ w (o, μ₀) PF i') := by
+    rintro (v | u) (v' | u')
+    exacts [hS.commute v v', hS.commute_range v, (hS.commute_range v').symm, .refl _]
+  have hPPT : ∀ i k, Commute (withRange Λ w (o, μ₀) PF i) (T' k) := by
+    rintro (v | u) k
+    exacts [hS.commute_term v k, hS.commute_range_term k]
+  have hPPu : ∀ i x y, withRange Λ w (o, μ₀) PF i (ketL2 y) x ≠ 0 →
+      ∀ e, fieldEnergy a a₀ ev e (x e) = fieldEnergy a a₀ ev e (y e) := by
+    rintro (v | u) x y hxy e
+    · exact hS.conserve v x y hxy e
+    · obtain ⟨ε₁, ε₂, k, rfl, rfl⟩ := encode_range_apply_ne_zero hxy
+      rcases e with e | e <;> rfl
+  have hPPJ : ∀ y ∈ physicalSubspace b bm Λ matter o μ₀, ∀ i,
+      withRange Λ w (o, μ₀) PF i (encode Λ w (o, μ₀) y) = encode Λ w (o, μ₀) y := by
+    rintro y hy (v | u)
+    exacts [(hS.fix_iff y).2 hy v, range_apply_self hJ y]
+  exact ⟨hPPs, hPPc, hPPT, hPPu, hPPJ⟩
+
+/-- **The encoded Gibbs state**: a thermal family on the functions that all projections fix, and a
+function without electric energy among them. -/
+theorem IsEncodedSystem.thermal (hb : IsLinkBasis μ hD hU T b ev o c) (hc : 0 < c)
+    {V E Pq : Type*} [Fintype V] [LinearOrder V] [Fintype E]
+    [DecidableEq E] [Fintype Pq] {bm : Module.Basis m ℂ Mm} {μ₀ : m} {Λ : Lattice V E}
+    {pl : Pq → Σ x : V, Λ.Path x x} {matter : V → Matter D (Module.End ℂ Mm)} {a : E → ℝ}
+    {a₀ J₀ : ℝ} {w : V → (E ⊕ V → κ × m) → ℂ} {x₀ : V}
+    {H : (Pq ⊕ E) ⊕ V → ConfigL2 (E ⊕ V) (κ × m) →L[ℂ] ConfigL2 (E ⊕ V) (κ × m)}
+    {T' : (Pq ⊕ E) ⊕ V → ConfigL2 ((E ⊕ V) ⊕ E) ((κ × m) × Bool) →L[ℂ]
+      ConfigL2 ((E ⊕ V) ⊕ E) ((κ × m) × Bool)}
+    {PF : (V ⊕ (E ⊕ V)) ⊕ (((E ⊕ V) ⊕ E) ⊕ (V ⊕ Empty)) →
+      ConfigL2 ((E ⊕ V) ⊕ E) ((κ × m) × Bool) →L[ℂ] ConfigL2 ((E ⊕ V) ⊕ E) ((κ × m) × Bool)}
+    (hS : IsEncodedSystem b bm ev o μ₀ Λ pl matter a a₀ J₀ w x₀ H T' PF)
+    (hsec : ∀ y : ConfigL2 (E ⊕ V) (κ × m), y ∈ PositionParity.sector Λ w)
+    (ha₀ : 0 < a₀) (ha : ∀ e, a₀ ≤ a e) (hM : ∀ v, IsUnitaryMatter bm (matter v)) {χ : V → Mm}
+    (hχ0 : ∀ v, χ v ≠ 0) (hχ : ∀ v g, ((matter v).charge g).val (χ v) = χ v) {β₀ z : ℝ} {η : Type*}
+    {ψ : η → ConfigL2 (E ⊕ V) (κ × m)} {lam p : η → ℝ}
+    (hψ : IsThermalFamily (fun k ↦ ∑ s, (electricWeight a a₀ s * ev (k s).1 + 0)) (∑ k, H k) β₀ ψ
+      lam p z)
+    (hcψ : ∀ x ∈ physicalSubspace b bm Λ matter o μ₀,
+      HasSum (fun k ↦ ‖⟪ψ k, x⟫_ℂ‖ ^ 2) (‖x‖ ^ 2)) :
+    IsThermalFamily (fun K ↦ ∑ y, fieldEnergy a a₀ ev y (K y)) (∑ k, T' k) β₀
+        (fun k ↦ encode Λ w (o, μ₀) (ψ k)) lam p z ∧
+      (∀ x, (∀ i, withRange Λ w (o, μ₀) PF i x = x) →
+        HasSum (fun k ↦ ‖⟪encode Λ w (o, μ₀) (ψ k), x⟫_ℂ‖ ^ 2) (‖x‖ ^ 2)) ∧
+      ∃ y ∈ physicalSubspace b bm Λ matter o μ₀, ‖encode Λ w (o, μ₀) y‖ = 1 ∧
+        HasSum (fun K : (E ⊕ V) ⊕ E → (κ × m) × Bool ↦
+          (∑ y, fieldEnergy a a₀ ev y (K y)) * ‖encode Λ w (o, μ₀) y K‖ ^ 2) 0 := by
+  set J := encode Λ w (o, μ₀) with hJdef
+  have hJi : ∀ y y', ⟪J y, J y'⟫_ℂ = ⟪y, y'⟫_ℂ := fun y y' ↦ inner_encode (hsec y) y'
+  have hJ := adjoint_comp_self_of_inner hJi
   have hu0 : ∀ ε' (k : E ⊕ V → κ × m), ∑ y : (E ⊕ V) ⊕ E,
       fieldEnergy a a₀ ev y (addEdges (o, μ₀) ε' k y) =
         ∑ s, (electricWeight a a₀ s * ev (k s).1 + 0) := fun ε' k ↦ by
@@ -517,9 +845,171 @@ theorem IsLinkBasis.exists_fermionic_thermal_network [Finite m]
   have hG := isThermalFamily_encode_family (Γ := Λ) (w := w) (o := (o, μ₀))
     (u' := fun K ↦ ∑ y, fieldEnergy a a₀ ev y (K y)) (T' := ∑ k, T' k) hu0 (fun y ↦ by
       rw [_root_.sum_apply, _root_.sum_apply, map_sum]
-      exact Finset.sum_congr rfl fun k _ ↦ hTenc k y)
-    (hψ.isThermalFamily (a₀ := a₀) h.mass_le hb.ev_vacuum) fun k ↦ hsec _
-  sorry
+      exact Finset.sum_congr rfl fun k _ ↦ hS.term_encode k y)
+    hψ fun k ↦ hsec _
+  -- a state with a small energy
+  obtain ⟨y, hyP, hy1, hy0⟩ := hb.exists_vacuum_state (Λ := Λ) (μ₀ := μ₀) hc ha₀ ha
+    hM hχ0 hχ
+  have hyE : HasSum (fun K : (E ⊕ V) ⊕ E → (κ × m) × Bool ↦
+      (∑ y, fieldEnergy a a₀ ev y (K y)) * ‖J y K‖ ^ 2) 0 := by
+    refine hasSum_zero.congr_fun fun K ↦ ?_
+    have h1 := encode_diag (Γ := Λ) (w := w) (o := (o, μ₀))
+      (d' := fun K ↦ ∑ y, fieldEnergy a a₀ ev y (K y)) hu0 (ψ := y) (η := 0) (fun k ↦ by
+        rcases mul_eq_zero.1 (hy0 k) with h2 | h2
+        · rw [h2, Complex.ofReal_zero, zero_mul]; rfl
+        · rw [norm_eq_zero.1 (pow_eq_zero_iff two_ne_zero |>.1 h2), mul_zero]; rfl) K
+    rw [map_zero] at h1
+    rcases mul_eq_zero.1 h1.symm with h3 | h3
+    · rw [Complex.ofReal_eq_zero.1 h3, zero_mul]
+    · rw [show J y K = 0 from h3, norm_zero]; ring
+  have hcomp : ∀ x, (∀ i, withRange Λ w (o, μ₀) PF i x = x) →
+      HasSum (fun k ↦ ‖⟪J (ψ k), x⟫_ℂ‖ ^ 2) (‖x‖ ^ 2) := fun x hx ↦ by
+    have h1 : J (ContinuousLinearMap.adjoint J x) = x := hx (.inr ())
+    have h5 := hcψ _ ((hS.fix_iff (ContinuousLinearMap.adjoint J x)).1 fun v ↦ by
+      have h2 : PF v x = x := hx (.inl v)
+      rw [← h1] at h2
+      exact h2)
+    rw [← norm_encode (o := (o, μ₀)) (hsec _)] at h5
+    change HasSum _ (‖J _‖ ^ 2) at h5
+    rw [h1] at h5
+    refine h5.congr_fun fun k ↦ ?_
+    rw [← hJi, h1]
+  exact ⟨hG, hcomp, y, hyP, (norm_encode (hsec y)).trans hy1, hyE⟩
+
+theorem IsLinkBasis.exists_fermionic_thermal_network [Finite m]
+    (hb : IsLinkBasis μ hD hU T b ev o c)
+    (hT : IsColourBasis T) (hc : 0 < c) (bm : Module.Basis m ℂ Mm) (μ₀ : m) (d : ℕ)
+    {a₀ B M₁ : ℝ} (ha₀ : 0 < a₀) (hB : 0 ≤ B) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ {V E Pq : Type*} [Fintype V] [DecidableEq V] [Nonempty V]
+      [Fintype E] [DecidableEq E] [Fintype Pq] {Λ : Lattice V E} {pl : Pq → Σ x : V, Λ.Path x x}
+      {matter : V → Matter D (Module.End ℂ Mm)}
+      {a : E → ℝ} {β : Pq → ℂ} {t : E → ℂ} {M : V → m → ℝ} {τ : V → Module.End ℂ Mm}
+      {q : V → m → ℂ} {a₁ : ℝ} {χ : V → Mm} {r : V ↪ ℕ} {x₀ : V},
+      (∀ x y, Nonempty (Λ.Path x y)) → (∀ x, ∃ e, Λ.src e = x ∨ Λ.dst e = x) →
+      MatterLattice.IsSquareLattice Λ pl → IsBoundedLatticeMatter bm matter a β t M a₀ a₁ B M₁ →
+      IsFermionMatter bm matter τ q → (∀ v, χ v ≠ 0) →
+      (∀ v g, ((matter v).charge g).val (χ v) = χ v) →
+      (∀ v, #{k : Pq ⊕ E | .inr v ∈ termRegion Λ pl k} ≤ d) → (∀ x, r x ≤ r x₀) →
+      ∀ {β₀ : ℝ}, 0 < β₀ → ∀ {η : Type*} {ψ : η → ConfigL2 (E ⊕ V) (κ × m)} {lam p : η → ℝ}
+        {z : ℝ}, IsFermionGibbsState b bm ev o μ₀ Λ matter τ r pl a M β t β₀ ψ lam p z →
+      ∀ ε : ℝ, 0 < ε → ε ≤ 1 →
+        letI := rankOrder r
+        HasFermionicApproximation Λ q x₀ (physicalSymmetries b bm Λ matter o μ₀) ψ p ε
+          (Real.exp (C * (1 + β₀) * Real.log ((Fintype.card V + 2 * Fintype.card E +
+            Fintype.card Pq) * (1 + β₀ + 1 / β₀) / ε) ^ 2)) := by
+  classical
+  obtain ⟨z₀, hz₀, hZ⟩ := hb.exists_partition_fieldEnergy_le (m := m) hT hc μ₀ ha₀
+  obtain ⟨C₁, hC₁, hCD⟩ := exists_coeff_mem_casimirCutoff hb.casimir_eq
+  have hf := isUnitaryLink_linkU hD hU μ hT hb.haarInner_eq hC₁ hb.casimir_eq hCD
+  set N₁ : ℕ := max (Fintype.card n) 1 with hN₁
+  obtain ⟨C, hC, key⟩ := exists_network_thermal_bound_of_loc
+    (8 * (2 * d + 1) * (2 * (d + 1))) (8 * (2 * d + 1)) (2 * (3 * d + 4))
+    (2 * Fintype.card n ^ 2) (J := 2 * N₁ * max B M₁) (e₀ := 0)
+    (by positivity) hz₀ le_rfl
+  refine ⟨C, hC, ?_⟩
+  intro V E Pq _ _ _ _ _ _ Λ pl matter a β t M τ q a₁ χ r x₀ hconn hedge hΛ h hF hχ0 hχ hd hx₀ β₀
+    hβ₀ η ψ lam p z hψ ε hε hε1
+  letI : LinearOrder V := rankOrder r
+  have _ : Nonempty m := ⟨μ₀⟩
+  have hq2 : ∀ v ν, q v ν * q v ν = 1 :=
+    string_value_mul_self hF.string_apply fun v ↦ (hF.string v).mul_self
+  have hqs : ∀ s x, siteSign E κ q s x * siteSign E κ q s x = 1 := by
+    rintro (e | v) x
+    exacts [one_mul 1, hq2 v _]
+  obtain ⟨T', PF, hS⟩ := hb.exists_isEncodedSystem hT hC₁ hf (μ₀ := μ₀) r hconn hedge hΛ h hF hx₀
+  set w := freeParity x₀ (positionParity κ (fun _ ↦ (1 : ℂ)) (srcPos Λ) q) with hw
+  have hsec : ∀ y : ConfigL2 (E ⊕ V) (κ × m), y ∈ PositionParity.sector Λ w :=
+    sector_freeParity hconn (siteParity_mul_self (S := E ⊕ V) (α := κ × m)
+      (σ := fun _ : V ↦ (1 : ℂ)) (fun _ ↦ one_mul 1) hqs (srcPos Λ))
+  obtain ⟨hPPs, hPPc, hPPT, hPPu, hPPJ⟩ := hS.projections hsec
+  obtain ⟨hG, hcomp, y, hyP, hy1, hyE⟩ := hS.thermal hb hc hsec ha₀ h.le_electric h.unitary hχ0 hχ
+    (hψ.isThermalFamily (a₀ := a₀) h.mass_le hb.ev_vacuum) hψ.complete
+  -- the geometry
+  have hlinks : ∀ q, (pl q).2.links.Nonempty ∧ #(pl q).2.links ≤ 4 := fun q ↦ by
+    refine ⟨links_nonempty_of_length_ne_zero _ ?_,
+      (Lattice.Path.card_links_le_length _).trans_eq (hΛ.length_eq q)⟩
+    rw [hΛ.length_eq q]
+    norm_num
+  have hvert : ∀ v, #{e : E | Λ.src e = v ∨ Λ.dst e = v} ≤ d := fun v ↦ by
+    refine le_trans (card_le_card_of_injOn (Sum.inr : E → Pq ⊕ E) (fun e he ↦ ?_)
+      Sum.inr_injective.injOn) (hd v)
+    have h4 := (mem_filter.1 (mem_coe.1 he)).2
+    refine mem_coe.2 (mem_filter.2 ⟨mem_univ _, ?_⟩)
+    simpa [termRegion, hopSites, eq_comm] using h4
+  have hw' : ∀ y : (E ⊕ V) ⊕ E, 0 ≤ Sum.elim (electricWeight a a₀) (fun _ ↦ a₀) y := by
+    rintro ((e | v) | f)
+    exacts [ha₀.le.trans (h.le_electric e), ha₀.le, ha₀.le]
+  have hNr : (0 : ℝ) ≤ Fintype.card V ∧ (0 : ℝ) ≤ Fintype.card E ∧ (0 : ℝ) ≤ Fintype.card Pq :=
+    ⟨by positivity, by positivity, by positivity⟩
+  have hcardS : ∀ k, #(starSites Λ (termVertices Λ pl k)) ≤ 8 * (2 * d + 1) := fun k ↦
+    (card_starSites_le hvert _).trans (Nat.mul_le_mul_right _
+      (card_termVertices_le (fun p ↦ (hlinks p).2) k))
+  have hdeg := SimpleGraph.degree_overlapGraph_le_mul
+    (S := fun k : (Pq ⊕ E) ⊕ V ↦ starSites Λ (termVertices Λ pl k)) (d := 2 * (d + 1)) hcardS
+    fun y ↦ by
+      convert card_filter_starSites_le (Λ := Λ) (univ : Finset ((Pq ⊕ E) ⊕ V))
+        (A := termVertices Λ pl) (card_filter_termVertices_le hd) y
+  obtain ⟨s, σ, Q, D', hlevel, hσ, hσ1, hQσ, hQ, hPσ, hnet, hbond, hO⟩ := key
+    (inc := fieldBonds Λ) (u := fieldEnergy a a₀ ev) (T := T')
+    (S := fun k : (Pq ⊕ E) ⊕ V ↦ starSites Λ (termVertices Λ pl k)) (P := withRange Λ w (o, μ₀) PF)
+    (R := Sum.elim (fun v ↦ starSites Λ {conditionVertex Λ v}) fun _ ↦ ∅)
+    (loc := univ.map Function.Embedding.inl) (χ := encode Λ w (o, μ₀) y)
+    (N := Fintype.card V + 2 * Fintype.card E + Fintype.card Pq) exists_fieldBonds
+    (fun y l ↦ by rw [fieldEnergy_eq]; exact mul_nonneg (hw' y) (hb.ev_nonneg hc _))
+    hS.term_mem hS.isSelfAdjoint hS.norm_le
+    (fun k ↦ starSites_nonempty (termVertices_nonempty (fun p ↦ (hlinks p).1) k))
+    (fun k ↦ isBondConnected_starSites (isLinkConnected_termVertices (fun p ↦ (hlinks p).1) k))
+    hcardS hdeg
+    (fun i hi ↦ by
+      obtain ⟨v, -, rfl⟩ := mem_map.1 hi
+      exact hS.proj_mem v)
+    hPPs
+    (fun i hi ↦ by
+      obtain ⟨v, -, rfl⟩ := mem_map.1 hi
+      exact starSites_nonempty (singleton_nonempty _))
+    (fun i hi ↦ by
+      obtain ⟨v, -, rfl⟩ := mem_map.1 hi
+      exact isBondConnected_starSites (isLinkConnected_singleton _))
+    (fun i hi ↦ by
+      obtain ⟨v, -, rfl⟩ := mem_map.1 hi
+      refine (card_starSites_le hvert _).trans ?_
+      rw [card_singleton]
+      omega)
+    (fun y ↦ by
+      rw [filter_map, card_map]
+      convert card_filter_starSites_le (Λ := Λ) univ (A := fun v ↦ {conditionVertex Λ v})
+        (N := 3 * d + 4) (fun v ↦ by
+          simpa only [mem_singleton] using card_filter_conditionVertex_le hvert v) y
+      exact Iff.rfl)
+    hPPc hPPT hPPu (hZ h.le_electric)
+    (by
+      rw [Fintype.card_sum, Fintype.card_sum]
+      push_cast
+      linarith)
+    (by
+      rw [Fintype.card_sum, Fintype.card_sum]
+      push_cast
+      linarith)
+    hy1 (hPPJ y hyP) hyE (by rw [zero_mul]) hβ₀ hG
+    (fun k ↦ hPPJ _ (hψ.physical k)) hcomp hε hε1
+  have hlevel' : ∀ e, ∀ x ∈ s e, ∀ y, fieldEnergy a a₀ ev e x = fieldEnergy a a₀ ev e y →
+      y ∈ s e := fun e x hx y hxy ↦ hlevel e x hx y hxy.ge
+  have hPσ' : ∀ v, compressMatrix (boxConfig s) (PF v) * σ = σ := fun v ↦
+    hPσ (.inl v) (mem_map.2 ⟨v, mem_univ v, rfl⟩)
+  obtain ⟨s₀, ρ, hρ, hρ1, hρn, hρU, hρO⟩ := exists_fermionicNetwork_of_encoded hw hsec
+    (u := fieldEnergy a a₀ ev) (fun y l b' ↦ by rw [fieldEnergy_eq, fieldEnergy_eq])
+    (fun f l ↦ by
+      rw [fieldEnergy_eq, fieldEnergy_eq, hb.ev_vacuum, mul_zero]
+      exact mul_nonneg ha₀.le (hb.ev_nonneg hc _)) (PP := withRange Λ w (o, μ₀) PF)
+    rfl hPPs hPPc hPPu hlevel hσ hσ1 hQ
+    hPσ' (hS.gauss hlevel' hPσ') hnet hε.le hO
+  refine hasFermionicApproximation_of hρ hρ1 (fun U hU' ↦ ?_) hρn hbond hρO
+  obtain ⟨U', h1, h2, h3⟩ := hS.symmetry U hU'
+  refine hρU U U' h1 h2 (h3 hlevel' hPσ')
+    fun x y e hxy ↦ physicalSymmetries_conserve_electric hb hT hF.unitary (a := a) (a₀ := a₀) hU' e
+      fun h4 ↦ hxy ?_
+  rw [fieldEnergy_eq, fieldEnergy_eq]
+  exact h4
 
 end Main
 

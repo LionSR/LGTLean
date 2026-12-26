@@ -3,6 +3,7 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
+import LGTLean.Net.ProductFormula.MomentGrowth
 import LGTLean.Reduction.ThermalNetworkCutoff
 
 /-!
@@ -173,6 +174,24 @@ theorem fixedProjection_mul_eq {ν : Type*} {O : ν → Matrix A A ℂ} {Q σ : 
     · rw [hi, ← Matrix.mul_assoc, h2]
     · rw [← Matrix.mul_assoc, (hc i).eq, Matrix.mul_assoc, hσ i hi]
   rw [← h5, ← Matrix.mul_assoc, h3]
+
+omit [DecidableEq A] [Fintype A₀] [DecidableEq A₀] in
+/-- A matrix that a diagonal sign fixes vanishes where the sign is not one. -/
+theorem eq_one_of_diagonalEnd_mul {M : Type*} [AddCommGroup M] [Module ℂ M]
+    {B : Module.Basis Z ℂ M} {j : A ↪ Z} {g : Z → ℂ} (hg : ∀ x, g x * g x = 1) {σ : Matrix A A ℂ}
+    (h : compressMatrix j (extendL2 B (diagonalEnd B g)) * σ = σ) {a a' : A} (h0 : σ a a' ≠ 0) :
+    g (j a) = 1 := by
+  classical
+  have h1 : compressMatrix j (extendL2 B (diagonalEnd B g)) = diagonal fun a ↦ g (j a) := by
+    ext c c'
+    have hn : ∀ x, ‖g x‖ ≤ 1 := fun x ↦ by
+      rcases mul_self_eq_one_iff.1 (hg x) with h | h <;> rw [h] <;> simp
+    rw [compressMatrix_apply, ManyBody.extendL2_diagonalEnd_apply zero_le_one hn, ketL2_apply]
+    by_cases hc : c = c' <;> simp [hc]
+  rw [h1] at h
+  have h2 := congrFun (congrFun h a) a'
+  rw [diagonal_mul] at h2
+  exact mul_right_cancel₀ h0 (h2.trans (one_mul _).symm)
 
 end LGT
 
