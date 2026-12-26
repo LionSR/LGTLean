@@ -3968,3 +3968,10 @@ covered by such cells. For graphs of degree at most three the only connected exc
 `a × b` torus, `a, b ≥ 2`, the coverings of the checkerboard lattice span a space of dimension `#(six-vertex) - a b - 2`; this
 answers a question of arXiv:2607.15813. The coverings that contain one given singlet are independent
 (`Net/EulerianFixed.lean`). These files are to be moved to QICLean.
+
+The gap at fractional filling (`Models/YangMills/TwistOperator.lean`, `Models/YangMills/FillingGap.lean`,
+`Examples/FillingGapTorus.lean`, record in [`conjectures/filling_gap.md`](conjectures/filling_gap.md)): on a lattice with
+a periodic direction of length `L` and a number of baryons per step that is not an integer, the gap of a gauge theory with
+`N` colours and the center `ℤ_N` is at most `4 π² t₀ S/(N L²)`, for `S` links along the direction, at every coupling.
+Left: a cross section that grows with `L`, which needs the argument of Hastings with a propagation bound.
+`Reduction/TwistedGroundState.lean` is to be moved to QICLean.

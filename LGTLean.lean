@@ -117,6 +117,7 @@ import LGTLean.Examples.EvenFermionClustering
 import LGTLean.Examples.FermionClustering
 import LGTLean.Examples.FermionLatticePlanar
 import LGTLean.Examples.FermionThermalNetwork
+import LGTLean.Examples.FillingGapTorus
 import LGTLean.Examples.FluxExcitation
 import LGTLean.Examples.FluxPictureU1
 import LGTLean.Examples.FluxTailU1
@@ -531,6 +532,7 @@ import LGTLean.Gauge.Matter
 import LGTLean.Gauge.MatterAlone
 import LGTLean.Gauge.MatterFactor
 import LGTLean.Gauge.MatterMap
+import LGTLean.Gauge.MatterRotation
 import LGTLean.Gauge.MatterSystem
 import LGTLean.Gauge.OrientationReversal
 import LGTLean.Gauge.PathNodup
@@ -1000,6 +1002,7 @@ import LGTLean.Models.YangMills.FermionTranslation
 import LGTLean.Models.YangMills.FermionVacuumLink
 import LGTLean.Models.YangMills.Fermions
 import LGTLean.Models.YangMills.FillingCoupling
+import LGTLean.Models.YangMills.FillingGap
 import LGTLean.Models.YangMills.FluxReach
 import LGTLean.Models.YangMills.FluxSymmetry
 import LGTLean.Models.YangMills.FluxTail
@@ -1085,6 +1088,7 @@ import LGTLean.Models.YangMills.StrongCouplingGap
 import LGTLean.Models.YangMills.StrongCouplingGroundVector
 import LGTLean.Models.YangMills.StrongCouplingSpectrum
 import LGTLean.Models.YangMills.SymmetryProjections
+import LGTLean.Models.YangMills.TwistOperator
 import LGTLean.Models.YangMills.UnitaryStrongCoupling
 import LGTLean.Models.YangMills.VacuumCorrelation
 import LGTLean.Models.YangMills.VacuumCorrelationCircuit
@@ -2170,6 +2174,7 @@ import LGTLean.Reduction.TiltedState
 import LGTLean.Reduction.TrialGroundState
 import LGTLean.Reduction.TruncatedLinkSystem
 import LGTLean.Reduction.TruncatedSeries
+import LGTLean.Reduction.TwistedGroundState
 import LGTLean.Reduction.TwoPatterns
 import LGTLean.Reduction.TwoScaleGroundState
 import LGTLean.Reduction.TwoVacua
