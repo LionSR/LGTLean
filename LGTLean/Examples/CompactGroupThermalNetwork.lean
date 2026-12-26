@@ -35,9 +35,11 @@ the bond dimension is quasi-polynomial in `K/ε`.
 * `LGT.YangMills.exists_thermal_network_specialUnitary` — pure `SU(N)` theory with the
   Kogut–Susskind couplings on the torus `(ℤ_L)^d`, every `N ≥ 2`, `d` and `g ≠ 0`.
 
-**What is not proved.** Fermions are not covered: with the Jordan–Wigner strings the hopping terms
-are not local. The bound grows with `β₀`; nothing is said about ground states. That the positive
-operator `σ` has a purification with a small bond dimension is not stated, and no efficient
+Fermions are in `LGTLean/Examples/FermionThermalNetwork.lean`: with the Jordan–Wigner strings the
+hopping terms are not local, and the state is first encoded in a system with an auxiliary field.
+
+**What is not proved.** The bound grows with `β₀`; nothing is said about ground states. That the
+positive operator `σ` has a purification with a small bond dimension is not stated, and no efficient
 contraction is claimed.
 
 *Proof.* `LGT.exists_network_thermal_bound` for the energies of the links and vertices. The

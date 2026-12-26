@@ -12,6 +12,47 @@ import LGTLean.Reduction.PositionParityThermal
 
 /-!
 # Tensor networks for the thermal states of a compact lattice gauge theory with fermions
+
+Let `H = Σ_e a_e E_e² + Σ_v M_v + Σ_p (β_p tr U_p + h.c.) + Σ_e (t_e ψ†_x U_e ψ_y + h.c.)` be the
+Hamiltonian of a compact group of `N × N` matrices with canonical fermions at the vertices of a
+finite lattice, **without a cutoff of the electric field**, and let `ρ` be its Gibbs state on the
+gauge-invariant states at the inverse temperature `β₀`. The lattice is placed in a region of the
+plane (`LGT.YangMills.MatterLattice.IsPlacedLattice`), for example an open square or a folded torus.
+
+In the Jordan–Wigner transformation the hopping terms have strings and are not local. So the state
+is **encoded** in a system with one more qubit at every edge of the region of the plane, by an
+operator `𝒥` (`LGT.YangMills.fermionEncoding`):
+
+* `𝒥` is an isometry on the space of all states (`LGT.YangMills.inner_fermionEncoding`), and it
+  keeps the states of the links and the vertices
+  (`LGT.YangMills.fermionEncoding_apply_of_eigen`);
+* every plaquette and every hopping term, with its strings, acts on the encoded states as a
+  self-adjoint operator on the links, vertices and edges near the term
+  (`LGT.YangMills.exists_local_term_fermionEncoding`).
+
+**The theorem** (`LGT.YangMills.IsLinkBasis.exists_fermion_thermal_network`). For every `β₀ > 0`
+and `0 < ε ≤ 1` there is a density matrix `σ` on finitely many states of every link, vertex and
+edge with `|tr (𝒥 ρ 𝒥† O) - tr (σ O)| ≤ ε ‖O‖` for all bounded operators `O` of the encoded system.
+It is a tensor network with a tensor at every link, vertex and edge and bonds between those at a
+common position, of dimension at most `exp (C (1 + β₀) log² (K (1 + β₀ + 1/β₀)/ε))`, `K` the number
+of the vertices, links, plaquettes and edges. It is invariant, exactly, under the gauge
+transformations and the other local conditions on the encoded states
+(`LGT.YangMills.encodedSymmetries`). `C` does not depend on the size of the lattice, on `β₀` or on
+`ε`. The Gibbs state exists (`LGT.YangMills.IsLinkBasis.exists_isFermionGibbsState`), and it
+contains the states of both parities of the number of the fermions.
+
+**What is not proved.** The tensor network is one for the encoded state. `𝒥` contains a sign of
+pairs of distant edges, and it is not claimed that `ρ` itself, in the basis of the Jordan–Wigner
+transformation, or as a network of fermionic tensors, has small bond dimensions. The lattice has two
+space dimensions: in more dimensions it is not proved here that plaquettes fill the closed paths.
+The bound grows with `β₀`; nothing is said about ground states. No purification of `σ` and no
+efficient contraction is claimed.
+
+*Proof.* The encoded Gibbs state is the Gibbs state of a local Hamiltonian on the functions fixed by
+commuting local projections (`LGT.PositionParity.isThermalFamily_encode`), and
+`LGT.exists_network_thermal_bound` applies. The Gauss law of the auxiliary field is not imposed at
+the last position `x₀`, so that both parities of the number of the fermions occur
+(`LGTLean/Models/YangMills/FreeParity.lean`). See `docs/conjectures/thermal_states.md`, section 3.
 -/
 
 open Finset ManyBody Matrix MeasureTheory LGT.RepFunctions LGT.LocalCutoff LGT.PositionParity
@@ -26,8 +67,10 @@ namespace YangMills
 
 open MatterSites MatterLattice GaugeSystem
 
+universe uκ um uV uE
+
 variable {G : Type*} [Group G] {n : Type*} [Fintype n] [DecidableEq n] {D : G →* Matrix n n ℂ}
-  {κ m : Type*} {Mm : Type*} [AddCommGroup Mm] [Module ℂ Mm]
+  {κ : Type uκ} {m : Type um} {Mm : Type*} [AddCommGroup Mm] [Module ℂ Mm]
 
 /-- **The Gibbs state on the gauge-invariant states with fermions**, of the Hamiltonian
 `H = Σ_e a_e E_e² + Σ_v M_v + Σ_p (β_p tr U_p + h.c.) + Σ_e (t_e ψ†_x U_e ψ_y + h.c.)` with the
@@ -88,7 +131,7 @@ variable {V E Pq P F Q : Type*} [Fintype V] [DecidableEq V] [Fintype E] [Decidab
   {Λ : Lattice V E} {matter : V → Matter D (Module.End ℂ Mm)} {τ : V → Module.End ℂ Mm}
   {q : V → m → ℂ} {r : V ↪ ℕ} {pl : Pq → Σ x : V, Λ.Path x x} {a : E → ℝ} {M : V → m → ℝ}
   {β : Pq → ℂ} {t : E → ℂ} {β₀ a₀ a₁ B M₁ : ℝ} {η : Type*} {ψ : η → ConfigL2 (E ⊕ V) (κ × m)}
-  {lam p : η → ℝ} {z : ℝ}
+  {lam p : η → ℝ} {z : ℝ} {f : κ → ℕ}
 
 variable (b bm Λ matter τ r pl β t M M₁) in
 /-- All bounded terms: the plaquettes, the hopping terms with their strings, and the masses. -/
@@ -97,6 +140,57 @@ def fermionFullTerm (k : (Pq ⊕ E) ⊕ V) :
   letI := rankOrder r
   hermitianTerm (Sum.elim (Sum.elim β t) (fun _ ↦ ((M₁ / 2 : ℝ) : ℂ)) k)
     (fullTerm b bm Λ pl matter τ M M₁ k) (fullTermAdjoint b bm Λ pl matter τ M M₁ k)
+
+/-- **The terms commute with the symmetries**, the masses included. -/
+theorem commute_fermionFullTerm (hF : IsFermionMatter bm matter τ q)
+    (h : IsBoundedLatticeMatter bm matter a β t M a₀ a₁ B M₁)
+    (hf : IsUnitaryLink b f (linkU D) (linkUrev D))
+    (hl : ∀ g, IsAdjoint b (leftHom D g) (leftHom D g⁻¹))
+    (hr : ∀ g, IsAdjoint b (rightHom D g) (rightHom D g⁻¹)) (r : V ↪ ℕ) (o : κ) (μ₀ : m)
+    (k : (Pq ⊕ E) ⊕ V) : ∀ U ∈ physicalSymmetries b bm Λ matter o μ₀,
+      Commute (fermionFullTerm b bm Λ matter τ r pl M β t M₁ k) U := by
+  rcases k with k | v
+  · rintro _ (⟨v, g, rfl⟩ | ⟨s, rfl⟩)
+    · exact (hF.commute_gaugeL2 hf r hl hr _ k).symm
+    · exact (hF.commute_idleSign hf r o μ₀ s k).symm
+  · have h1 := isSiteTerm_massUnitary (b := b) (bm := bm) (E := E) f M₁ M v
+    rintro _ (⟨w, g, rfl⟩ | ⟨s, rfl⟩)
+    · obtain ⟨h2, h3⟩ := h.conj_gauge_massUnitary (b := b) (Λ := Λ) (Pi.mulSingle w g) v
+      exact (commute_gaugeL2_hermitianTerm hl hr hF.unitary h1 _ _ h2 h3).symm
+    · obtain ⟨-, h2⟩ := MatterSites.commute_idleSign (V := V) (E := E) (b := b) (bm := bm) o μ₀ s
+      exact (commute_extendL2 (isL2Bounded_idleSign o μ₀ s) (h1.isL2Bounded_smul_add _)
+        (((h2 v _).smul_right _).add_right ((h2 v _).smul_right _))).symm
+
+theorem isSelfAdjoint_fermionFullTerm (hF : IsFermionMatter bm matter τ q)
+    (hf : IsUnitaryLink b f (linkU D) (linkUrev D)) (r : V ↪ ℕ) (k : (Pq ⊕ E) ⊕ V) :
+    IsSelfAdjoint (fermionFullTerm b bm Λ matter τ r pl M β t M₁ k) := by
+  rcases k with k | v
+  · exact hF.isSelfAdjoint hf r k
+  · exact (isSiteTerm_massUnitary (b := b) (bm := bm) (E := E) f M₁ M v).isSelfAdjoint _
+
+/-- The masses as bounded terms. -/
+theorem sum_fermionFullTerm_apply (hM : ∀ v μ, |M v μ| ≤ M₁) (y : ConfigL2 (E ⊕ V) (κ × m))
+    (x : E ⊕ V → κ × m) : (∑ k, fermionFullTerm b bm Λ matter τ r pl M β t M₁ k) y x =
+      (∑ q, fermionCoupling b bm Λ matter τ r pl β t q) y x +
+        (∑ v, M v (x (.inr v)).2 : ℝ) * y x := by
+  rw [Fintype.sum_sum_type, _root_.add_apply, lp.coeFn_add, Pi.add_apply]
+  congr 1
+  rw [_root_.sum_apply, lp.coeFn_sum, Finset.sum_apply, Complex.ofReal_sum, Finset.sum_mul]
+  exact Finset.sum_congr rfl fun v _ ↦ hermitianTerm_massUnitary_apply hM v y x
+
+/-- The electric energy of a gauge-invariant state, with that of the idle factors. -/
+theorem sum_electricWeight_mul (hev0 : ev o = 0) {y : ConfigL2 (E ⊕ V) (κ × m)}
+    (hy : y ∈ physicalSubspace b bm Λ matter o μ₀) (x : E ⊕ V → κ × m) :
+    ((∑ s, (electricWeight a a₀ s * ev (x s).1 + 0) : ℝ) : ℂ) * y x =
+      ((∑ e, a e * ev (x (.inl e)).1 : ℝ) : ℂ) * y x := by
+  by_cases h0 : y x = 0
+  · rw [h0, mul_zero, mul_zero]
+  · rw [Fintype.sum_sum_type]
+    have h3 : ∑ v, (electricWeight a a₀ (.inr v) * ev (x (.inr v)).1 + 0) = 0 :=
+      Finset.sum_eq_zero fun v _ ↦ by
+        rw [fst_eq_of_mem_physicalSubspace hy h0 v, hev0, mul_zero, add_zero]
+    rw [h3]
+    simp [electricWeight]
 
 /-- **The Gibbs state as a thermal family** with the masses among the bounded terms, and with the
 electric energy of the idle factors. -/
@@ -107,23 +201,9 @@ theorem IsFermionGibbsState.isThermalFamily
       (∑ k, fermionFullTerm b bm Λ matter τ r pl M β t M₁ k) β₀ ψ lam p z where
   orthonormal := h.orthonormal
   eigen k x := by
-    have h1 : (∑ k, fermionFullTerm b bm Λ matter τ r pl M β t M₁ k) (ψ k) x =
-        (∑ q, fermionCoupling b bm Λ matter τ r pl β t q) (ψ k) x +
-          (∑ v, M v (x (.inr v)).2 : ℝ) * ψ k x := by
-      rw [Fintype.sum_sum_type, _root_.add_apply, lp.coeFn_add, Pi.add_apply]
-      congr 1
-      rw [_root_.sum_apply, lp.coeFn_sum, Finset.sum_apply, Complex.ofReal_sum, Finset.sum_mul]
-      exact Finset.sum_congr rfl fun v _ ↦ hermitianTerm_massUnitary_apply hM v (ψ k) x
-    have h2 : ((∑ s, (electricWeight a a₀ s * ev (x s).1 + 0) : ℝ) : ℂ) * ψ k x =
-        ((∑ e, a e * ev (x (.inl e)).1 : ℝ) : ℂ) * ψ k x := by
-      by_cases h0 : ψ k x = 0
-      · rw [h0, mul_zero, mul_zero]
-      · rw [Fintype.sum_sum_type]
-        have h3 : ∑ v, (electricWeight a a₀ (.inr v) * ev (x (.inr v)).1 + 0) = 0 :=
-          Finset.sum_eq_zero fun v _ ↦ by
-            rw [fst_eq_of_mem_physicalSubspace (h.physical k) h0 v, hev0, mul_zero, add_zero]
-        rw [h3]
-        simp [electricWeight]
+    have h1 := sum_fermionFullTerm_apply (b := b) (bm := bm) (Λ := Λ) (matter := matter) (τ := τ)
+      (r := r) (pl := pl) (β := β) (t := t) hM (ψ k) x
+    have h2 := sum_electricWeight_mul (a := a) (a₀ := a₀) hev0 (h.physical k) x
     have h4 := h.eigen k x
     rw [latticeEnergy, Complex.ofReal_add] at h4
     rw [h1, h2]
@@ -138,7 +218,7 @@ theorem IsFermionGibbsState.isThermalFamily
   hasSum := h.hasSum
 
 variable {Λ' : Finset (ℤ × ℤ)} {φ : P ≃ ↥Λ'} {pos : E ⊕ V → P} {Γ : Lattice P F}
-  {plaq : Q → Σ x : P, Γ.Path x x} {ctr : Q → ↥Λ'} {b₀ d d' : ℕ} {f : κ → ℕ} {x₀ : P}
+  {plaq : Q → Σ x : P, Γ.Path x x} {ctr : Q → ↥Λ'} {b₀ d d' : ℕ} {x₀ : P}
 
 /-- **Every term is dressed**, without a condition on the auxiliary field at the last position. -/
 theorem exists_dressedTerm_freeParity (hF : IsFermionMatter bm matter τ q)
@@ -254,6 +334,53 @@ theorem exists_isUnitaryProductFamily_encoded (r : V ↪ ℕ) (hF : IsFermionMat
     fun y ↦ (card_filter_conditionSites_le hΛ hΓ y).trans (by
       simp only [h𝔅, matterBounds]; exact le_rfl)
 
+/-- **The encoding is an isometry.** -/
+theorem inner_fermionEncoding (hF : IsFermionMatter bm matter τ q)
+    (hconn : (planeDomainGraph Λ').Preconnected) (hΓ : IsPlaneGraph φ Γ plaq ctr d') (o : κ)
+    (μ₀ : m) (y y' : ConfigL2 (E ⊕ V) (κ × m)) :
+    ⟪fermionEncoding κ Γ pos q x₀ o μ₀ y, fermionEncoding κ Γ pos q x₀ o μ₀ y'⟫_ℂ = ⟪y, y'⟫_ℂ := by
+  have hq2 : ∀ v ν, q v ν * q v ν = 1 :=
+    string_value_mul_self hF.string_apply fun v ↦ (hF.string v).mul_self
+  refine inner_encode (sector_freeParity (hΓ.nonempty_path hconn)
+    (siteParity_mul_self (fun _ ↦ one_mul 1) ?_ pos) y) y'
+  rintro (e | v) x
+  exacts [one_mul 1, hq2 v _]
+
+omit [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E] in
+/-- **The encoding keeps the states of the links and vertices**: a function of the state of one site
+is a function of the state of the same site. -/
+theorem fermionEncoding_apply_of_eigen [Fintype V] [Fintype E] (s : E ⊕ V) (g : κ × m → ℝ)
+    {y y' : ConfigL2 (E ⊕ V) (κ × m)} (h : ∀ k, y' k = g (k s) * y k)
+    (K : (E ⊕ V) ⊕ F → (κ × m) × Bool) :
+    fermionEncoding κ Γ pos q x₀ o μ₀ y' K =
+      g (K (.inl s)).1 * fermionEncoding κ Γ pos q x₀ o μ₀ y K :=
+  encode_diag (d := fun k ↦ g (k s)) (d' := fun K ↦ g (K (.inl s)).1) (fun _ _ ↦ rfl) h K
+
+/-- **The encoding makes the Hamiltonian local.** Every plaquette and every hopping term, with its
+strings, acts on the encoded states as a self-adjoint operator on the links, vertices and edges
+near the term. -/
+theorem exists_local_term_fermionEncoding (hF : IsFermionMatter bm matter τ q)
+    (hΛ : IsPlacedLattice Λ pl (φ ∘ pos) b₀ d) (hΓ : IsPlaneGraph φ Γ plaq ctr d')
+    (h : IsBoundedLatticeMatter bm matter a β t M a₀ a₁ B M₁)
+    (hf : IsUnitaryLink b f (linkU D) (linkUrev D))
+    (hpos : ∀ v w, pos (.inr v) < pos (.inr w) → r v < r w) (hx₀ : ∀ x, x ≤ x₀) (o : κ) (μ₀ : m)
+    (k : Pq ⊕ E) :
+    ∃ T' ∈ (configNet ((E ⊕ V) ⊕ F) ((κ × m) × Bool)).region
+        (ballRegion φ pos Γ (termCentre φ pl pos (.inl k)) 2),
+      IsSelfAdjoint T' ∧ ∀ y, T' (fermionEncoding κ Γ pos q x₀ o μ₀ y) =
+        fermionEncoding κ Γ pos q x₀ o μ₀ (fermionCoupling b bm Λ matter τ r pl β t k y) := by
+  classical
+  obtain ⟨Y, Y', hY, hYs, -⟩ :=
+    exists_dressedTerm_freeParity (b := b) (r := r) hF hΛ hΓ h hf hx₀ o μ₀ (.inl k)
+  have hSd := isSiteTerm_dressedEnd (F := F) (R := termFlips Γ Λ pos (.inl k : (Pq ⊕ E) ⊕ V))
+    (Z := (termFlips Γ Λ pos (.inl k : (Pq ⊕ E) ⊕ V)).biUnion Γ.dressing) hYs
+  letI := rankOrder r
+  have hXb := isL2Bounded_fullTerm (Λ := Λ) (pl := pl) hF hf M M₁ (.inl k)
+  exact ⟨_, (configNet _ _).mono
+      (subset_ballRegion (edist_dressedSites_rank_le (Λ := Λ) (pl := pl) hΛ hΓ hpos (.inl k)))
+      ((hSd.hasSiteProducts (Sum.elim β t k)).mem_region), hSd.isSelfAdjoint _,
+    fun y ↦ hY.hermitianTerm_dress_lift hYs hXb.1 hXb.2 _ y⟩
+
 end Lemmas
 
 section Main
@@ -342,7 +469,23 @@ theorem IsLinkBasis.exists_vacuum_state (hb : IsLinkBasis μ hD hU T b ev o c) (
   rw [h4]
   exact h3
 
-/-- **Tensor networks for the thermal states of a compact lattice gauge theory with fermions.** -/
+/-- **Tensor networks for the thermal states of a compact lattice gauge theory with fermions**, at
+every coupling and temperature and without a cutoff of the electric field. Let the lattice be placed
+in a connected region of the plane, with at most `b₀` links and vertices at a position and at most
+`d` plaquettes at a link and links at a vertex, and let `Γ` be the graph of the region, whose
+plaquettes fill every closed set of edges. Let the matter be canonical fermions with a
+gauge-invariant vector `χ_v ≠ 0` at every vertex, for example the empty state, and masses of any
+sign, and let the positions be sorted in the order `r` of the vertices in the Jordan–Wigner
+transformation. Let `x₀` be the last position. Given bounds `a₀ > 0` of the electric couplings from
+below, `B` of the magnetic couplings and the hopping amplitudes and `M₁` of the masses, there is `C`
+such that for every inverse temperature `β₀ > 0`, every Gibbs state on the gauge-invariant states
+and every `0 < ε ≤ 1` there is a density matrix within `ε` of the encoded Gibbs state in trace norm,
+invariant under the local conditions on the encoded states, that is a tensor network with bond
+dimensions at most
+
+`exp (C (1 + β₀) log² (K (1 + β₀ + 1/β₀)/ε))`,
+
+`K` the number of the vertices, links, plaquettes and edges. -/
 theorem IsLinkBasis.exists_fermion_thermal_network [Finite m] (hb : IsLinkBasis μ hD hU T b ev o c)
     (hT : IsColourBasis T) (hc : 0 < c) (bm : Module.Basis m ℂ Mm) (μ₀ : m) (b₀ d d' : ℕ)
     {a₀ B M₁ : ℝ} (ha₀ : 0 < a₀) (hB : 0 ≤ B) :
@@ -530,6 +673,80 @@ theorem IsLinkBasis.exists_fermion_thermal_network [Finite m] (hb : IsLinkBasis 
   obtain ⟨v, hv⟩ := Set.mem_iUnion.1 hU'
   exact compressMatrix_fixedProjection_mul hlevel
     (fun x y e hxy ↦ hfam.familyOperators_conserve hv e x y hxy) hv (hPσ v)
+
+/-- **The Gibbs state with fermions exists** at every temperature. The masses can have both
+signs. -/
+theorem IsLinkBasis.exists_isFermionGibbsState [Finite m] (hb : IsLinkBasis μ hD hU T b ev o c)
+    (hT : IsColourBasis T) (hc : 0 < c) {f : κ → ℕ} (hf : IsUnitaryLink b f (linkU D) (linkUrev D))
+    {V : Type uV} {E : Type uE} {Pq : Type*} [Fintype V] [DecidableEq V] [Fintype E]
+    [DecidableEq E] [Fintype Pq] {Λ : Lattice V E} {pl : Pq → Σ x : V, Λ.Path x x}
+    {matter : V → Matter D (Module.End ℂ Mm)} {μ₀ : m} {a : E → ℝ} {β : Pq → ℂ} {t : E → ℂ}
+    {M : V → m → ℝ} {τ : V → Module.End ℂ Mm} {q : V → m → ℂ} {a₀ a₁ B M₁ : ℝ} {χ : V → Mm}
+    (ha₀ : 0 < a₀) (h : IsBoundedLatticeMatter bm matter a β t M a₀ a₁ B M₁)
+    (hF : IsFermionMatter bm matter τ q) (hχ0 : ∀ v, χ v ≠ 0)
+    (hχ : ∀ v g, ((matter v).charge g).val (χ v) = χ v) (r : V ↪ ℕ) {β₀ : ℝ} (hβ₀ : 0 < β₀) :
+    ∃ (η : Type (max uκ um uV uE)) (ψ : η → ConfigL2 (E ⊕ V) (κ × m)) (lam p : η → ℝ) (z : ℝ),
+      IsFermionGibbsState b bm ev o μ₀ Λ matter τ r pl a M β t β₀ ψ lam p z := by
+  classical
+  have hl := fun g ↦ (hb.isAdjoint_translations g).1
+  have hr := fun g ↦ (hb.isAdjoint_translations g).2
+  set u : E ⊕ V → κ × m → ℝ := fun s x ↦ electricWeight a a₀ s * ev x.1 + 0 with hu
+  have hus : ∀ s x, siteWeight ev a a₀ 0 μ₀ (fun _ _ ↦ 0) s x = u s x := fun s x ↦ by
+    rcases s with e | v <;> simp [hu, siteWeight, matterWeight]
+  have hu0 : ∀ k : E ⊕ V → κ × m, 0 ≤ ∑ s, u s (k s) := fun k ↦ sum_nonneg fun s _ ↦ by
+    refine add_nonneg (mul_nonneg ?_ (hb.ev_nonneg hc _)) le_rfl
+    rcases s with e | v
+    exacts [ha₀.le.trans (h.le_electric e), ha₀.le]
+  set H := ∑ k, fermionFullTerm b bm Λ matter τ r pl M β t M₁ k with hH
+  have hHs : IsSelfAdjoint H :=
+    isSelfAdjoint_sum _ fun k _ ↦ isSelfAdjoint_fermionFullTerm hF hf r k
+  have hs : Summable fun k : E ⊕ V → κ × m ↦ Real.exp (-(β₀ * ∑ s, u s (k s))) := by
+    refine summable_exp_neg_sum fun s ↦ ?_
+    simpa only [hus] using hb.summable_exp_siteWeight (M := fun _ _ ↦ 0) (μ₀ := μ₀) (Δ₀ := 0) hT
+      (fun e ↦ ha₀.trans_le (h.le_electric e)) ha₀ hβ₀ s
+  have hinv := siteWeight_eq_of_gaugeMatrices (Λ := Λ) (matter := matter) (a := a) (a₀ := a₀)
+    (μ₀ := μ₀) (bm := bm) (M := fun _ _ ↦ 0) hT hb.casimir_eq fun x g ↦ by
+      have h1 : diagonalEnd bm (fun _ ↦ ((0 : ℝ) : ℂ)) = 0 := bm.ext fun k ↦ by
+        rw [diagonalEnd_basis]; simp
+      rw [h1]
+      exact Commute.zero_right _
+  simp only [hus] at hinv
+  have hcons := physicalSymmetries_conserve hl hr hF.unitary o μ₀ hinv
+  have h𝓥 : ∀ x, x ∈ physicalSubspace b bm Λ matter o μ₀ ↔
+      ∀ U ∈ physicalSymmetries b bm Λ matter o μ₀, U x = x := fun x ↦
+    mem_physicalSubspace_iff_symmetries hl hr hF.unitary o μ₀
+  have hclosed : IsClosed (physicalSubspace b bm Λ matter o μ₀ :
+      Set (ConfigL2 (E ⊕ V) (κ × m))) := by
+    have h1 : (physicalSubspace b bm Λ matter o μ₀ : Set (ConfigL2 (E ⊕ V) (κ × m))) =
+        fixedSpace (physicalSymmetries b bm Λ matter o μ₀) := Set.ext h𝓥
+    rw [h1]
+    exact isClosed_fixedSpace _
+  obtain ⟨y, hyP, hy1, -⟩ := hb.exists_trialState (Λ := Λ) (μ₀ := μ₀) h hχ0 hχ
+  have hne : physicalSubspace b bm Λ matter o μ₀ ≠ ⊥ := fun h0 ↦ by
+    rw [h0, Submodule.mem_bot] at hyP
+    rw [hyP, norm_zero] at hy1
+    exact zero_ne_one hy1
+  have hHP : ∀ x ∈ physicalSubspace b bm Λ matter o μ₀,
+      H x ∈ physicalSubspace b bm Λ matter o μ₀ := fun x hx ↦ by
+    refine (h𝓥 _).2 fun U hU ↦ ?_
+    have h1 : Commute U H := Commute.sum_right _ _ _ fun k _ ↦
+      (commute_fermionFullTerm hF h hf hl hr r o μ₀ k U hU).symm
+    rw [← mul_apply_eq_comp, h1.eq, mul_apply_eq_comp, (h𝓥 x).1 hx U hU]
+  obtain ⟨η, ψ, lam, p, z, h1, h2, h3, -⟩ := exists_isThermalFamily hu0 hβ₀ hs hHs
+    (physicalSubspace b bm Λ matter o μ₀) hclosed hne hHP fun g C hC x hx ↦ by
+      refine (h𝓥 _).2 fun U hU ↦ ?_
+      rw [commute_mulOp_of_conserve (hcons U hU) g C hC, (h𝓥 x).1 hx U hU]
+  refine ⟨η, ψ, lam, p, z,
+    { physical := h2
+      orthonormal := h1.orthonormal
+      complete := h3
+      eigen := fun k x ↦ ?_
+      weight_eq := h1.weight_eq
+      hasSum := h1.hasSum }⟩
+  have h4 := h1.eigen k x
+  rw [hH, sum_fermionFullTerm_apply h.mass_le, sum_electricWeight_mul hb.ev_vacuum (h2 k)] at h4
+  rw [latticeEnergy, Complex.ofReal_add]
+  linear_combination h4
 
 end Main
 
