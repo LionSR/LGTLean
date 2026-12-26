@@ -43,5 +43,5 @@ The basis and its elements are standard in representation theory; the sources we
 
 ## 6. Open
 
-* The breaking of the string at resonance, as for `SU(2)` (`su2_string_breaking.md`). For this a lower bound of the elements of the hops along a path from the string to the broken string is needed.
+* The breaking of the string at resonance is proved in `sun_string_breaking.md`, for one order of the staggered masses.
 * Several flavours. Then the labels of the chains do not determine the state.

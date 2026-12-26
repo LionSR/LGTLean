@@ -402,16 +402,101 @@ theorem range_words_eq [FiniteDimensional ℂ F] (hk : k ≤ n) {a : κ → ℕ 
   · obtain ⟨z, rfl⟩ := Submodule.mem_span_singleton.1 (mem_span_of_killed h he hk ha hχ hkill)
     exact ⟨Finsupp.single [] z, words_single _ _⟩
 
+/-! ### The square of the charge of a diagram -/
+
+/-- The square of the charge of the unitary group for a diagram with the rows `d`. -/
+def rowValue {N : ℕ} (d : Fin N → ℤ) : ℤ :=
+  ∑ r, d r ^ 2 + ∑ r : Fin N, ((N : ℤ) - 1 - 2 * r) * d r
+
+/-- The square of the charge for the numbers `a_p` of the boxes in the columns. -/
+def columnValue (N m : ℕ) (a : ℕ → ℤ) : ℤ :=
+  ((N : ℤ) + m) * ∑ p ∈ range m, a p - ∑ p ∈ range m, a p * a p -
+    ∑ p ∈ range m, ((m : ℤ) - 1 - 2 * p) * a p
+
+/-- **The square of the charge by columns and by rows.** -/
+theorem columnValue_eq {N m : ℕ} {x : ℕ → Finset (Fin N)}
+    (hx : StrictAnti (StripPaths.level x m)) (hn : StripPaths.Nested m x) :
+    columnValue N m (fun p ↦ #(x p)) = rowValue (StripPaths.count x m) := by
+  classical
+  -- the sums over the boxes, one row after the other
+  have hodd : ∀ j : ℕ, ∑ p ∈ range j, (2 * (p : ℤ) + 1) = (j : ℤ) ^ 2 := fun j ↦ by
+    induction j with
+    | zero => simp
+    | succ j ih => rw [sum_range_succ, ih]; push_cast; ring
+  have hcard : ∀ p, (#(x p) : ℤ) = ∑ r, if r ∈ x p then 1 else 0 := fun p ↦ by simp
+  have e1 : ∑ p ∈ range m, (#(x p) : ℤ) = ∑ r, StripPaths.count x m r := by
+    simp only [hcard, StripPaths.count]
+    exact sum_comm
+  have e2 : ∑ p ∈ range m, (2 * (p : ℤ) + 1) * #(x p) = ∑ r, StripPaths.count x m r ^ 2 := by
+    simp only [hcard, mul_sum]
+    rw [sum_comm]
+    refine sum_congr rfl fun r _ ↦ ?_
+    have h0 : 0 ≤ StripPaths.count x m r := sum_nonneg fun w _ ↦ by split_ifs <;> omega
+    have h1 := StripPaths.count_le x m r
+    obtain ⟨j, hj⟩ := Int.eq_ofNat_of_zero_le h0
+    rw [hj, ← hodd j]
+    rw [← sum_subset (range_subset_range.2 (by omega : j ≤ m))]
+    · refine sum_congr rfl fun p hp ↦ ?_
+      have hp := mem_range.1 hp
+      rw [ite_eq_left ((hn.mem_iff (by omega) r).2 (by rw [hj]; exact_mod_cast hp)), mul_one]
+    · intro p hp hp'
+      rw [ite_eq_right, mul_zero]
+      rw [hn.mem_iff (mem_range.1 hp), hj]
+      have := mt mem_range.2 hp'
+      omega
+  have e3 : ∑ p ∈ range m, (#(x p) : ℤ) * #(x p) =
+      ∑ r : Fin N, (2 * (r : ℤ) + 1) * StripPaths.count x m r := by
+    have h1 : ∀ p ∈ range m, (#(x p) : ℤ) * #(x p) =
+        ∑ r : Fin N, (2 * (r : ℤ) + 1) * if r ∈ x p then 1 else 0 := fun p hp ↦ by
+      -- the column is the set of the first rows
+      have h2 : x p = univ.filter fun r : Fin N ↦ (r : ℕ) < #(x p) := by
+        refine StripPaths.eq_of_isLower (fun i j hj hij ↦
+          hn.isLower hx (mem_range.1 hp) hj hij) (fun i j hj hij ↦ ?_) ?_
+        · rw [mem_filter] at hj ⊢
+          exact ⟨mem_univ i, lt_of_le_of_lt hij hj.2⟩
+        · have h3 : #(x p) ≤ N := (card_le_univ _).trans_eq (Fintype.card_fin N)
+          rw [Fin.card_filter_val_lt, min_eq_right h3]
+      have h3 : #(x p) ≤ N := (card_le_univ _).trans_eq (Fintype.card_fin N)
+      have h4 : ∀ r : Fin N, r ∈ x p ↔ (r : ℕ) < #(x p) := fun r ↦ by
+        conv_lhs => rw [h2]
+        simp
+      simp only [h4]
+      rw [Fin.sum_univ_eq_sum_range (fun r ↦ (2 * (r : ℤ) + 1) * if r < #(x p) then 1 else 0) N,
+        ← sum_subset (range_subset_range.2 h3) (fun r _ hr ↦ by
+          rw [ite_eq_right (mt mem_range.2 hr), mul_zero])]
+      refine Eq.trans ?_ (sum_congr rfl fun r hr ↦ ?_ :
+        ∑ r ∈ range #(x p), (2 * (r : ℤ) + 1) = _)
+      · rw [hodd, sq]
+      · rw [ite_eq_left (mem_range.1 hr), mul_one]
+    rw [sum_congr rfl h1, sum_comm]
+    refine sum_congr rfl fun r _ ↦ ?_
+    rw [← mul_sum]
+    rfl
+  have e4 : ∑ p ∈ range m, ((m : ℤ) - 1 - 2 * p) * #(x p) =
+      m * ∑ p ∈ range m, (#(x p) : ℤ) - ∑ p ∈ range m, (2 * (p : ℤ) + 1) * #(x p) := by
+    rw [mul_sum, ← sum_sub_distrib]
+    exact sum_congr rfl fun p _ ↦ by ring
+  have e5 : ∑ r : Fin N, ((N : ℤ) - 1 - 2 * r) * StripPaths.count x m r =
+      N * ∑ r, StripPaths.count x m r -
+        ∑ r : Fin N, (2 * (r : ℤ) + 1) * StripPaths.count x m r := by
+    rw [mul_sum, ← sum_sub_distrib]
+    exact sum_congr rfl fun r _ ↦ by ring
+  simp only [columnValue, rowValue]
+  rw [e4, e5, e2, e3, e1]
+  ring
+
 include hb h he in
 /-- **The states with the colour charge of `k` full vertices have an orthonormal basis of chains of
 diagrams**, with nonnegative elements of the hops, in which the numbers of the vertices and the
-squares of the charges of all initial parts are diagonal. -/
+squares of the charges of all initial parts are diagonal, with the values
+`LGT.ColourChain.rowValue`. -/
 theorem exists_chainBasis [FiniteDimensional ℂ F] (hk : k ≤ n) {a : κ → ℕ → ℕ} {Θ : F}
     (ha : IsOccupation b cd c e n k a Θ) (hΘ : IsFull b cd c e n k Θ) :
     ∃ φ : StripPaths.Chain (Fintype.card α) n k → F,
       StripPaths.IsChainBasis b (left cd c e) (right cd c e) (number cd c e n) φ ∧
       Submodule.span ℂ (Set.range φ) = chargeSpace cd c e n k ∧
-      ∀ m ≤ n, ∀ x, ∃ z : ℂ, chargeSquare cd c e m (φ x) = z • φ x := by
+      ∀ m ≤ n, ∀ x, chargeSquare cd c e m (φ x) =
+        ((rowValue (StripPaths.count x.val m) : ℤ) : ℂ) • φ x := by
   classical
   have hR := isHopRep hb h he
   have hT := isTop_full h he hk hΘ
@@ -421,13 +506,6 @@ theorem exists_chainBasis [FiniteDimensional ℂ F] (hk : k ≤ n) {a : κ → �
   · -- the eigenvalue on the chains with decreasing first strips
     let g : (ℕ → ℂ) → ℂ := fun a ↦ ((Fintype.card α : ℂ) + m) * ∑ p ∈ range m, a p -
       ∑ p ∈ range m, a p * a p - ∑ p ∈ range m, ((m : ℂ) - 1 - 2 * p) * a p
-    have hgc : ∀ a a' : ℕ → ℂ, (∀ p ∈ range m, a p = a' p) → g a = g a' := fun a a' h1 ↦ by
-      have e1 := sum_congr rfl h1
-      have e2 : ∑ p ∈ range m, a p * a p = ∑ p ∈ range m, a' p * a' p :=
-        sum_congr rfl fun p hp ↦ by rw [h1 p hp]
-      have e3 : ∑ p ∈ range m, ((m : ℂ) - 1 - 2 * p) * a p =
-          ∑ p ∈ range m, ((m : ℂ) - 1 - 2 * p) * a' p := sum_congr rfl fun p hp ↦ by rw [h1 p hp]
-      simp only [g, e1, e2, e3]
     have hg : ∀ x : StripPaths.Chain (Fintype.card α) n k, StripPaths.Nested m x.val →
         chargeSquare cd c e m (φ x) = g (fun p ↦ #(x.val p)) • φ x := fun x hx ↦ by
       have h1 : ∀ v, v + 1 < m → left cd c e v (φ x) = 0 := fun v hv ↦ by
@@ -452,25 +530,28 @@ theorem exists_chainBasis [FiniteDimensional ℂ F] (hk : k ≤ n) {a : κ → �
           ((m : ℂ) - 1 - 2 * p) • colourHop cd c (e p) (e p) (φ x) =
             (((m : ℂ) - 1 - 2 * p) * #(x.val p)) • φ x),
         ← sum_smul, ← sum_smul, ← sum_smul, smul_smul, ← sub_smul, ← sub_smul]
-    let ζ : (Fin (Fintype.card α) → ℤ) → ℂ := fun d ↦
-      if hd : ∃ x : StripPaths.Chain (Fintype.card α) n k,
-        StripPaths.Nested m x.val ∧ StripPaths.count x.val m = d then
-          g (fun p ↦ #(hd.choose.val p)) else 0
-    refine ⟨ζ (StripPaths.count x.val m), hdiag m hm (chargeSquare cd c e m) (fun w hw ↦ ?_)
-      (fun u ↦ ?_) ζ (fun x hx ↦ ?_) x⟩
+    refine hdiag m hm (chargeSquare cd c e m) (fun w hw ↦ ?_) (fun u ↦ ?_)
+      (fun d ↦ ((rowValue d : ℤ) : ℂ)) (fun x hx ↦ ?_) x
     · exact chargeSquare_mul fun i j ↦
         partialCharge_mul_right h he hm (by omega) (by omega) i j
     · exact chargeSquare_mul fun i j ↦ partialCharge_mul_number h he hm u i j
-    · have hd : ∃ y : StripPaths.Chain (Fintype.card α) n k,
-          StripPaths.Nested m y.val ∧ StripPaths.count y.val m = StripPaths.count x.val m :=
-        ⟨x, hx, rfl⟩
-      rw [hg x hx]
-      congr 1
-      simp only [ζ]
-      rw [dite_eq_left hd]
-      have h1 : ∀ p ∈ range m, #(x.val p) = #(hd.choose.val p) := fun p hp ↦ by
-        rw [hx.eq_of_count hd.choose_spec.1 hd.choose_spec.2.symm (mem_range.1 hp)]
-      exact hgc _ _ fun p hp ↦ by rw [h1 p hp]
+    · rw [hg x hx, ← columnValue_eq (x.property.anti m) hx]
+      simp only [g, columnValue]
+      push_cast
+      rfl
+
+include hb h he in
+/-- The basis of chains of diagrams, for a given number `N` of colours. -/
+theorem exists_chainBasis_of_card [FiniteDimensional ℂ F] {N : ℕ} (hN : Fintype.card α = N)
+    (hk : k ≤ n) {a : κ → ℕ → ℕ} {Θ : F} (ha : IsOccupation b cd c e n k a Θ)
+    (hΘ : IsFull b cd c e n k Θ) :
+    ∃ φ : StripPaths.Chain N n k → F,
+      StripPaths.IsChainBasis b (left cd c e) (right cd c e) (number cd c e n) φ ∧
+      Submodule.span ℂ (Set.range φ) = chargeSpace cd c e n k ∧
+      ∀ m ≤ n, ∀ x, chargeSquare cd c e m (φ x) =
+        ((rowValue (StripPaths.count x.val m) : ℤ) : ℂ) • φ x := by
+  subst hN
+  exact exists_chainBasis hb h he hk ha hΘ
 
 end
 

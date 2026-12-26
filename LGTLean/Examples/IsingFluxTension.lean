@@ -174,27 +174,18 @@ theorem signedCircleSum_mul_exp_le {w K₁ K₂ : ℝ} (hw : 0 ≤ w) (hw1 : w <
 
 /-! ### The energy of the seam -/
 
-/-- **A closed seam has an energy proportional to its length** where the finite criterion fails at
-a smaller coupling. The eigenvalues are those of `-H`. -/
-theorem exists_flux_tension {a β ρ a₂ : ℝ} (ha : 0 < a) (hβ : β < 0)
-    (hno : ¬ HasFiniteCriterion a β) (hρ : 1 < ρ) (ha₂ : ρ * a < a₂) :
-    ∃ σ : ℝ, 0 < σ ∧ ∃ L₀ : ℕ, ∀ (l : ℕ) [NeZero l], Even l → L₀ ≤ l → ∀ Λ : ℝ,
-      IsGreatest (Set.range (isHermitian_twistedMatrix (l := l) (fun _ ↦ 1) a₂
-        (-(2 * (β / ρ)))).eigenvalues) Λ → ∀ (s : Fin 2 → ℤˣ) (ν : Fin 2), s ν = -1 → ∀ i,
-          sectorEigenvalue (L := l) a₂ (-(2 * (β / ρ))) s i ≤ Λ - σ * l := by
-  obtain ⟨c, hc, L₀, hL₀⟩ := exists_torus_order ha hβ hno hρ
-  have hρ0 : 0 < ρ := by linarith
-  set b := -(2 * (β / ρ)) with hbdef
-  have hb : 0 < b := by
-    have := div_neg_of_neg_of_pos hβ hρ0
-    rw [hbdef]
-    linarith
-  have ha₁ : 0 < ρ * a := by positivity
-  have ha₂0 : 0 < a₂ := ha₁.trans ha₂
-  refine ⟨(a₂ - ρ * a) * (2 * c ^ 2), mul_pos (sub_pos.2 ha₂) (by positivity), L₀,
-    fun l _ hl hlL Λ hΛ s ν hs i ↦ ?_⟩
-  set σ := (a₂ - ρ * a) * (2 * c ^ 2) with hσ
-  obtain ⟨T₀, hT₀⟩ := eventually_atTop.1 (hL₀ l hl hlL)
+/-- **A closed seam costs energy** if all pairs of spins at equal times are correlated at a smaller
+coupling `a₁`. The eigenvalues are those of `-H`. -/
+theorem sectorEigenvalue_le_of_order (l : ℕ) [NeZero l] {a₁ a₂ b c : ℝ} (ha₁ : 0 ≤ a₁)
+    (ha₂ : a₁ < a₂) (hb : 0 < b) (hc : 0 < c)
+    (h : ∀ᶠ T : ℕ in atTop, ∀ᶠ m : ℕ in atTop, ∀ (N : ℕ) [NeZero N], N = T * (m + 1) →
+      ∀ u v : Box (sides l N), u none = v none →
+        c ≤ timePair l N (stepTime b m) (a₁ / (m + 1)) u v) {Λ : ℝ}
+    (hΛ : IsGreatest (Set.range (isHermitian_twistedMatrix (l := l) (fun _ ↦ 1) a₂
+      b).eigenvalues) Λ) {s : Fin 2 → ℤˣ} {ν : Fin 2} (hs : s ν = -1) (i) :
+    sectorEigenvalue (L := l) a₂ b s i ≤ Λ - (a₂ - a₁) * (2 * c ^ 2) * l := by
+  set σ := (a₂ - a₁) * (2 * c ^ 2) with hσ
+  obtain ⟨T₀, hT₀⟩ := eventually_atTop.1 h
   -- the traces
   have htr : ∀ T : ℕ, T₀ + 1 ≤ T → twistedTrace (l := l) (torusSign s) a₂ b T *
       Real.exp (σ * l * T) ≤ twistedTrace (l := l) (fun _ ↦ 1) a₂ b T := fun T hT ↦ by
@@ -204,9 +195,9 @@ theorem exists_flux_tension {a β ρ a₂ : ℝ} (ha : 0 < a) (hβ : β < 0)
     filter_upwards [hT₀ T (by omega)] with m hm
     have hm0 : (0 : ℝ) < m + 1 := by positivity
     have h1 := signedCircleSum_mul_exp_le (l := l) (N := T * (m + 1)) (stepTime_pos b m).le
-      (stepTime_lt_one hb m) (by positivity : 0 ≤ ρ * a / ((m : ℝ) + 1))
+      (stepTime_lt_one hb m) (div_nonneg ha₁ hm0.le)
       (div_le_div_of_nonneg_right ha₂.le hm0.le) hs hc (hm (T * (m + 1)) rfl)
-    have h2 : (a₂ / ((m : ℝ) + 1) - ρ * a / (m + 1)) * ((T * (m + 1) : ℕ) * l * (2 * c ^ 2)) =
+    have h2 : (a₂ / ((m : ℝ) + 1) - a₁ / (m + 1)) * ((T * (m + 1) : ℕ) * l * (2 * c ^ 2)) =
         σ * l * T := by
       rw [hσ]
       push_cast
@@ -229,6 +220,27 @@ theorem exists_flux_tension {a β ρ a₂ : ℝ} (ha : 0 < a) (hβ : β < 0)
           (fun _ _ ↦ (Real.exp_pos _).le) (mem_univ i)) (Real.exp_pos _).le
   have h1 := hΛ.2 ⟨j, rfl⟩
   linarith
+
+/-- **A closed seam has an energy proportional to its length** where the finite criterion fails at
+a smaller coupling. The eigenvalues are those of `-H`. -/
+theorem exists_flux_tension {a β ρ a₂ : ℝ} (ha : 0 < a) (hβ : β < 0)
+    (hno : ¬ HasFiniteCriterion a β) (hρ : 1 < ρ) (ha₂ : ρ * a < a₂) :
+    ∃ σ : ℝ, 0 < σ ∧ ∃ L₀ : ℕ, ∀ (l : ℕ) [NeZero l], Even l → L₀ ≤ l → ∀ Λ : ℝ,
+      IsGreatest (Set.range (isHermitian_twistedMatrix (l := l) (fun _ ↦ 1) a₂
+        (-(2 * (β / ρ)))).eigenvalues) Λ → ∀ (s : Fin 2 → ℤˣ) (ν : Fin 2), s ν = -1 → ∀ i,
+          sectorEigenvalue (L := l) a₂ (-(2 * (β / ρ))) s i ≤ Λ - σ * l := by
+  obtain ⟨c, hc, L₀, hL₀⟩ := exists_torus_order ha hβ hno hρ
+  have hρ0 : 0 < ρ := by linarith
+  set b := -(2 * (β / ρ)) with hbdef
+  have hb : 0 < b := by
+    have := div_neg_of_neg_of_pos hβ hρ0
+    rw [hbdef]
+    linarith
+  have ha₁ : 0 < ρ * a := by positivity
+  have ha₂0 : 0 < a₂ := ha₁.trans ha₂
+  refine ⟨(a₂ - ρ * a) * (2 * c ^ 2), mul_pos (sub_pos.2 ha₂) (by positivity), L₀,
+    fun l _ hl hlL Λ hΛ s ν hs i ↦ ?_⟩
+  exact sectorEigenvalue_le_of_order l ha₁.le ha₂ hb hc (hL₀ l hl hlL) hΛ hs i
 
 /-- **The energy of the seam above the critical value** `l₀` of the `ℤ₂` gauge theory. -/
 theorem flux_tension_of_lt {l₀ : ℝ} (hl₀ : 0 < l₀) (h : ∀ {a β : ℝ}, 0 < a → β < 0 →
