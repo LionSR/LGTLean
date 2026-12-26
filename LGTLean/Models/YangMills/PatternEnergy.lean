@@ -65,21 +65,17 @@ theorem two_mul_div_le_sum_wallEnergy {D L : ℕ} [NeZero L] (hL : 2 ≤ L) {N :
   have hN' : (N : ℝ) ≠ 0 := by exact_mod_cast hN.ne'
   refine (TorusWalls.two_mul_div_le_sum_walls hL hN (n := fun x ↦ if c x then N - k x else k x)
     (fun x ↦ ?_) ?_ ?_).trans_eq (Finset.sum_congr rfl fun e _ ↦ ?_)
-  · beta_reduce
-    split_ifs
+  · split_ifs
     exacts [Nat.sub_le _ _, hk x]
   · obtain ⟨x, hx⟩ := h0
     refine ⟨x, ?_⟩
     have := hk x
-    beta_reduce
     split_ifs at hx ⊢ <;> omega
   · obtain ⟨x, hx⟩ := h1
     refine ⟨x, ?_⟩
     have := hk x
-    beta_reduce
     split_ifs at hx ⊢ <;> omega
-  · beta_reduce
-    rw [hc]
+  · rw [hc]
     have h2 := hk e.1
     have h3 := hk (TorusWalls.next e.1 e.2)
     rw [wallEnergy]
@@ -150,13 +146,13 @@ def pattern (o : κ) (c : V → Bool) : E ⊕ V → κ × Finset n
 
 /-- **A connected set of links**: every set of vertices that contains both ends or no end of each of
 the links contains the ends of all of them or of none. -/
-def IsLinkConnected (Λ : Lattice V E) (F : Finset E) : Prop :=
+def IsConnectedLinkSet (Λ : Lattice V E) (F : Finset E) : Prop :=
   F.Nonempty ∧ ∀ A : Set V, (∀ e ∈ F, Λ.src e ∈ A ↔ Λ.dst e ∈ A) →
     (∀ e ∈ F, Λ.src e ∈ A) ∨ ∀ e ∈ F, Λ.src e ∉ A
 
 /-- **The supports**: the unions of the sites of the links over connected sets of links. -/
 def linkSupports (Λ : Lattice V E) : Set (Finset (E ⊕ V)) :=
-  {X | ∃ F : Finset E, IsLinkConnected Λ F ∧ X = F.biUnion (hopSites Λ)}
+  {X | ∃ F : Finset E, IsConnectedLinkSet Λ F ∧ X = F.biUnion (hopSites Λ)}
 
 variable {Λ : Lattice V E} {o : κ} {u : Bool → E → κ → ℝ} {J Ji Je : ℝ} {c : V → Bool}
 
@@ -172,10 +168,10 @@ theorem inl_mem_biUnion {F : Finset E} {e : E} :
   simp [Finset.mem_biUnion, inl_mem_hopSites]
 
 /-- The union of two connected sets of links whose sites meet is connected. -/
-theorem IsLinkConnected.union {F F' : Finset E} (h : IsLinkConnected Λ F)
-    (h' : IsLinkConnected Λ F')
+theorem IsConnectedLinkSet.union {F F' : Finset E} (h : IsConnectedLinkSet Λ F)
+    (h' : IsConnectedLinkSet Λ F')
     (hne : (F.biUnion (hopSites Λ) ∩ F'.biUnion (hopSites Λ)).Nonempty) :
-    IsLinkConnected Λ (F ∪ F') := by
+    IsConnectedLinkSet Λ (F ∪ F') := by
   refine ⟨h.1.mono Finset.subset_union_left, fun A hA ↦ ?_⟩
   have hA1 : ∀ e ∈ F, Λ.src e ∈ A ↔ Λ.dst e ∈ A := fun e he ↦ hA e (Finset.mem_union_left _ he)
   have hA2 : ∀ e ∈ F', Λ.src e ∈ A ↔ Λ.dst e ∈ A := fun e he ↦ hA e (Finset.mem_union_right _ he)
@@ -641,7 +637,7 @@ theorem le_sum_patternEnergy [Fintype V] [Fintype E] (hc : ∀ e, c (Λ.dst e) =
   · by_contra! h1
     exact hzero hc h1
   · by_contra! h1
-    refine hzero (c' := fun v ↦ !c v) (fun e ↦ by beta_reduce; rw [hc]) fun v ↦ (h1 v).trans ?_
+    refine hzero (c' := fun v ↦ !c v) (fun e ↦ by rw [hc]) fun v ↦ (h1 v).trans ?_
     cases c v <;> simp
 
 /-! ### The torus -/

@@ -14,11 +14,14 @@ restriction to the label `l`. An operator `V` has the column bound `w` with the 
 (`LGT.HasColumn.mul`): the bound of the first operator is the weight for the second. There may be
 infinitely many labels.
 
+* `LGT.HasColumn.norm_inner_le`: the test of Schur for the blocks of the labels, a bound of the
+  matrix elements `⟨φ, V ψ⟩` of a self-adjoint `V` by its columns.
+
 The file mentions no gauge theory and belongs in QICLean.
 -/
 
 open LGT.FluxTail Filter Topology
-open scoped lp
+open scoped lp InnerProductSpace
 
 noncomputable section
 
@@ -177,6 +180,113 @@ theorem refine {L₂ : Type*} {ℓ₂ : X → L₂} {f : L₂ → L} (h : HasCol
     _ ≤ w (f l) := h (f l) _
 
 end HasColumn
+
+/-! ### Matrix elements -/
+
+section Bilinear
+
+variable {X L : Type*} {ℓ : X → L} {V : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)} {g : L → ℝ}
+
+/-- A finitely supported vector is the sum of its parts with the labels that occur. -/
+theorem sum_labelCut_cut [DecidableEq L] (ψ : ℓ²(X, ℂ)) (S : Finset X) {F : Finset L}
+    (hF : S.image ℓ ⊆ F) :
+    ∑ k ∈ F, labelCut ℓ k (cut (S : Set X) ψ) = cut (S : Set X) ψ := by
+  refine lp.ext (funext fun x ↦ ?_)
+  rw [lp.coeFn_sum, Finset.sum_apply]
+  simp only [labelCut_apply]
+  rw [Finset.sum_ite_eq]
+  by_cases hx : x ∈ (S : Set X)
+  · rw [ite_eq_left (hF (Finset.mem_image_of_mem _ hx))]
+  · rw [cut_apply_of_notMem hx, ite_self]
+
+/-- The weighted sum of the squares of the parts. -/
+theorem sum_mul_norm_sq_labelCut_cut [DecidableEq L] (ψ : ℓ²(X, ℂ)) (S : Finset X) (g : L → ℝ) :
+    ∑ l ∈ S.image ℓ, g l * ‖labelCut ℓ l (cut (S : Set X) ψ)‖ ^ 2 =
+      ∑ x ∈ S, g (ℓ x) * ‖ψ x‖ ^ 2 := by
+  classical
+  have h5 : ∀ l, ‖labelCut ℓ l (cut (S : Set X) ψ)‖ ^ 2 =
+      ∑ x ∈ S with ℓ x = l, ‖ψ x‖ ^ 2 := fun l ↦ by
+    rw [← tsum_norm_sq, tsum_eq_sum (s := S.filter fun x ↦ ℓ x = l)]
+    · refine Finset.sum_congr rfl fun x hx ↦ ?_
+      obtain ⟨hx1, hx2⟩ := Finset.mem_filter.1 hx
+      rw [labelCut_apply, ite_eq_left hx2, cut_apply_of_mem (Finset.mem_coe.2 hx1)]
+    · intro x hx
+      rw [labelCut_apply]
+      split_ifs with hx2
+      · rw [cut_apply_of_notMem fun hx1 ↦ hx (Finset.mem_filter.2
+          ⟨Finset.mem_coe.1 hx1, hx2⟩), norm_zero, zero_pow two_ne_zero]
+      · rw [norm_zero, zero_pow two_ne_zero]
+  rw [← Finset.sum_fiberwise_of_maps_to (t := S.image ℓ)
+    (fun x hx ↦ Finset.mem_image_of_mem ℓ hx)]
+  refine Finset.sum_congr rfl fun l _ ↦ ?_
+  rw [h5, Finset.mul_sum]
+  refine Finset.sum_congr rfl fun x hx ↦ ?_
+  rw [(Finset.mem_filter.1 hx).2]
+
+/-- **The matrix elements of a self-adjoint operator with bounded columns**, the test of Schur for
+the blocks of the labels. If `∑_{l'} ‖p_{l'} V p_l‖ ≤ g(l)` for all labels `l`, then
+`|⟨φ, V ψ⟩| ≤ (∑_x g(ℓ x) |φ(x)|² + ∑_x g(ℓ x) |ψ(x)|²) / 2`. -/
+theorem HasColumn.norm_inner_le (hV : IsSelfAdjoint V) (hv : HasColumn ℓ 1 V g)
+    {φ ψ : ℓ²(X, ℂ)} (hφ : Summable fun x ↦ g (ℓ x) * ‖φ x‖ ^ 2)
+    (hψ : Summable fun x ↦ g (ℓ x) * ‖ψ x‖ ^ 2) :
+    ‖⟪φ, V ψ⟫_ℂ‖ ≤ (∑' x, g (ℓ x) * ‖φ x‖ ^ 2 + ∑' x, g (ℓ x) * ‖ψ x‖ ^ 2) / 2 := by
+  classical
+  have hstar : ∀ k, star (labelCut ℓ k) = labelCut ℓ k := fun k ↦ (isSelfAdjoint_cut _).star_eq
+  have hself : ∀ k (a b : ℓ²(X, ℂ)), ⟪labelCut ℓ k a, b⟫_ℂ = ⟪a, labelCut ℓ k b⟫_ℂ :=
+    fun k a b ↦ (ContinuousLinearMap.isSelfAdjoint_iff_isSymmetric.1
+      (hstar k : IsSelfAdjoint (labelCut ℓ k))) a b
+  have hidem : ∀ k (a : ℓ²(X, ℂ)), labelCut ℓ k (labelCut ℓ k a) = labelCut ℓ k a :=
+    fun k a ↦ DFunLike.congr_fun (labelCut_mul_self k) a
+  let m : L → L → ℝ := fun k l ↦ ‖labelCut ℓ k * V * labelCut ℓ l‖
+  have hmsymm : ∀ k l, m k l = m l k := fun k l ↦ by
+    have h1 : star (labelCut ℓ k * V * labelCut ℓ l) = labelCut ℓ l * V * labelCut ℓ k := by
+      rw [star_mul, star_mul, hstar, hstar, hV.star_eq, mul_assoc]
+    change ‖_‖ = ‖_‖
+    rw [← h1, norm_star]
+  have hcol : ∀ l (F : Finset L), ∑ k ∈ F, m k l ≤ g l := fun l F ↦ by simpa using hv l F
+  have hg : ∀ l, 0 ≤ g l := hv.nonneg
+  -- finite sets of configurations
+  have key : ∀ S : Finset X, ‖⟪cut (S : Set X) φ, V (cut (S : Set X) ψ)⟫_ℂ‖ ≤
+      (∑' x, g (ℓ x) * ‖φ x‖ ^ 2 + ∑' x, g (ℓ x) * ‖ψ x‖ ^ 2) / 2 := fun S ↦ by
+    set F := S.image ℓ with hF
+    let n : ℓ²(X, ℂ) → L → ℝ := fun χ k ↦ ‖labelCut ℓ k (cut (S : Set X) χ)‖
+    have h1 : ⟪cut (S : Set X) φ, V (cut (S : Set X) ψ)⟫_ℂ = ∑ k ∈ F, ∑ l ∈ F,
+        ⟪labelCut ℓ k (cut (S : Set X) φ),
+          (labelCut ℓ k * V * labelCut ℓ l) (labelCut ℓ l (cut (S : Set X) ψ))⟫_ℂ := by
+      conv_lhs => rw [← sum_labelCut_cut (ℓ := ℓ) φ S subset_rfl,
+        ← sum_labelCut_cut (ℓ := ℓ) ψ S subset_rfl, map_sum, sum_inner]
+      refine Finset.sum_congr rfl fun k _ ↦ ?_
+      rw [inner_sum]
+      refine Finset.sum_congr rfl fun l _ ↦ ?_
+      change _ = ⟪labelCut ℓ k _, labelCut ℓ k (V (labelCut ℓ l (labelCut ℓ l _)))⟫_ℂ
+      rw [hidem, ← hself, hidem]
+    have h2 : ‖⟪cut (S : Set X) φ, V (cut (S : Set X) ψ)⟫_ℂ‖ ≤
+        ∑ k ∈ F, ∑ l ∈ F, (m k l * n ψ l ^ 2 / 2 + m l k * n φ k ^ 2 / 2) := by
+      rw [h1]
+      refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun k _ ↦ (norm_sum_le _ _).trans
+        (Finset.sum_le_sum fun l _ ↦ (norm_inner_le_norm _ _).trans ?_))
+      refine (mul_le_mul_of_nonneg_left (ContinuousLinearMap.le_opNorm _ _)
+        (norm_nonneg _)).trans ?_
+      change n φ k * (m k l * n ψ l) ≤ _
+      rw [hmsymm l k]
+      have h5 : 0 ≤ m k l := norm_nonneg _
+      nlinarith [mul_nonneg h5 (sq_nonneg (n φ k - n ψ l))]
+    have h3 : ∀ χ, ∑ l ∈ F, ∑ k ∈ F, m k l * n χ l ^ 2 / 2 ≤
+        (∑ x ∈ S, g (ℓ x) * ‖χ x‖ ^ 2) / 2 := fun χ ↦ by
+      rw [← sum_mul_norm_sq_labelCut_cut χ S g, Finset.sum_div]
+      refine Finset.sum_le_sum fun l _ ↦ ?_
+      rw [← Finset.sum_div, ← Finset.sum_mul]
+      exact div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_right (hcol l F) (sq_nonneg _))
+        zero_le_two
+    simp only [Finset.sum_add_distrib] at h2
+    rw [Finset.sum_comm (f := fun k l ↦ m k l * n ψ l ^ 2 / 2)] at h2
+    have h4 := hφ.sum_le_tsum S fun x _ ↦ mul_nonneg (hg _) (sq_nonneg _)
+    have h5 := hψ.sum_le_tsum S fun x _ ↦ mul_nonneg (hg _) (sq_nonneg _)
+    linarith [h3 φ, h3 ψ]
+  exact le_of_tendsto' ((tendsto_cut φ).inner
+    ((V.continuous.tendsto _).comp (tendsto_cut ψ))).norm key
+
+end Bilinear
 
 end LGT
 

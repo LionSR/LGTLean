@@ -13,8 +13,10 @@ on a subspace `K` above finitely many states `Ψ_j` with energies in `[E₀, E�
 (`LGT.FluxTail.IsGappedGroundSpaceOn`), and let `W` be their span. For a gauge theory `K` is the
 space of the gauge-invariant states.
 
-* `LGT.FluxTail.IsGappedGroundSpaceOn.le_energyForm`: every finitely supported `y` in `K` has the
-  energy `E₀ ‖y‖² + Δ (‖y‖² - ‖P_W y‖²)` at least.
+* `LGT.FluxTail.IsGappedGroundSpaceOn.le_inner_of_forall_eq`,
+  `LGT.FluxTail.IsGappedGroundSpaceOn.le_energyForm`: every `y` in `K` that is in the domain of
+  `H`, for example every finitely supported one, has an energy of at least
+  `E₀ ‖y‖² + Δ (‖y‖² - ‖P_W y‖²)`.
 * `LGT.LocalCutoff.exists_norm_cut_height_sq_le_of_isGappedGroundSpaceOn`: **the heights have
   exponential tails in all states of `W`**, if `δ ≤ Δ / 4` and the height of the site exceeds `m`
   with probability at most `1/4` in every normalized state of `W`.
@@ -76,6 +78,75 @@ theorem exists_energy_of_mem_span [Finite J] {w : ℓ²(X, ℂ)} (hw : w ∈ �
     exact ⟨Finset.sum_le_sum fun j _ ↦ mul_le_mul_of_nonneg_right (h.le_energy j) (sq_nonneg _),
       Finset.sum_le_sum fun j _ ↦ mul_le_mul_of_nonneg_right (h.energy_le j) (sq_nonneg _)⟩
 
+omit [Finite J] in
+include h in
+/-- On `W` the Hamiltonian differs from `E₀` by an operator of norm at most `δ`. -/
+theorem exists_energy_sub_of_mem_span [Finite J] (hδ : 0 ≤ δ) {w : ℓ²(X, ℂ)} (hw : w ∈ 𝐖) :
+    ∃ r : ℓ²(X, ℂ), ‖r‖ ≤ δ * ‖w‖ ∧ ∀ k, E₀ * w k + r k = d k * w k + T w k := by
+  have _ := Fintype.ofFinite J
+  obtain ⟨c, rfl⟩ := (Submodule.mem_span_range_iff_exists_fun ℂ).1 hw
+  have h2 : ∀ c : J → ℂ, ‖∑ j, c j • Ψ j‖ ^ 2 = ∑ j, ‖c j‖ ^ 2 := fun c ↦ by
+    have h3 := inner_self_eq_norm_sq_to_K (𝕜 := ℂ) (∑ j, c j • Ψ j)
+    rw [h.orthonormal.inner_sum c c Finset.univ] at h3
+    have h4 : ((∑ j, ‖c j‖ ^ 2 : ℝ) : ℂ) = ((‖∑ j, c j • Ψ j‖ ^ 2 : ℝ) : ℂ) := by
+      push_cast
+      refine Eq.trans (Finset.sum_congr rfl fun j _ ↦ ?_) h3
+      exact (Complex.conj_mul' (c j)).symm
+    exact_mod_cast h4.symm
+  refine ⟨∑ j, (c j * (E j - E₀ : ℝ)) • Ψ j, ?_, fun k ↦ ?_⟩
+  · refine abs_le_of_sq_le_sq' ?_ (by positivity) |>.2
+    rw [mul_pow, h2, h2, Finset.mul_sum]
+    refine Finset.sum_le_sum fun j _ ↦ ?_
+    rw [norm_mul, mul_pow, mul_comm, Complex.norm_real, Real.norm_eq_abs, sq_abs]
+    exact mul_le_mul_of_nonneg_right (pow_le_pow_left₀ (sub_nonneg.2 (h.le_energy j))
+      (by linarith [h.energy_le j]) 2) (sq_nonneg _)
+  · simp only [map_sum, map_smul, lp.coeFn_sum, Finset.sum_apply, lp.coeFn_smul, Pi.smul_apply,
+      smul_eq_mul, Finset.mul_sum, ← Finset.sum_add_distrib]
+    refine Finset.sum_congr rfl fun j _ ↦ ?_
+    push_cast
+    linear_combination -c j * h.eigen j k
+
+include h hB hmono hex hBK in
+/-- **The energy of the vectors of `K` in the domain of the Hamiltonian**: if `y = d x + T x` is in
+`ℓ²(X)`, then `⟨x, y⟩` is at least `E₀ ‖x‖² + Δ (‖x‖² - ‖P_W x‖²)`. -/
+theorem le_inner_of_forall_eq (hT : IsSelfAdjoint T) [(𝐖).HasOrthogonalProjection]
+    {x y : ℓ²(X, ℂ)} (hy : ∀ k, y k = d k * x k + T x k) (hx : x ∈ K) :
+    E₀ * ‖x‖ ^ 2 + Δ * (‖x‖ ^ 2 - ‖(𝐖).starProjection x‖ ^ 2) ≤ (⟪x, y⟫_ℂ).re := by
+  set w := (𝐖).starProjection x with hw
+  have hwW : w ∈ 𝐖 := (𝐖).starProjection_apply_mem x
+  obtain ⟨v, hvW, hv, hvE, -⟩ := h.exists_energy_of_mem_span hwW
+  set u := x - w with hu
+  have huW : ∀ x ∈ 𝐖, ⟪x, u⟫_ℂ = 0 :=
+    (Submodule.mem_orthogonal _ _).1 ((𝐖).sub_starProjection_mem_orthogonal x)
+  have hWK : 𝐖 ≤ K := by
+    rw [Submodule.span_le]
+    rintro _ ⟨j, rfl⟩
+    exact h.mem j
+  set z := y - v with hz
+  have hzx : ∀ k, z k = d k * u k + T u k := fun k ↦ by
+    simp only [hz, hu, map_sub, lp.coeFn_sub, Pi.sub_apply, hy, hv]
+    ring
+  have h1 := h.gap_of_forall_eq hB hmono hex hBK hzx (K.sub_mem hx (hWK hwW)) fun j ↦
+    huW _ (Submodule.subset_span ⟨j, rfl⟩)
+  -- the energy is the sum of the two parts
+  have hgraph := fun {a b : ℓ²(X, ℂ)} ↦ mem_graph_diagonalAddFlow (d := d) hT (x := a) (y := b)
+  have h2 : ⟪v, u⟫_ℂ = ⟪w, z⟫_ℂ := UnitaryFlow.inner_generator _ (hgraph.2 hv) (hgraph.2 hzx)
+  have h3 : ⟪u, v⟫_ℂ = 0 := by rw [← inner_conj_symm, huW v hvW, map_zero]
+  have e2 : x = u + w := by rw [hu, sub_add_cancel]
+  have h4 : (⟪x, y⟫_ℂ).re = (⟪u, z⟫_ℂ).re + (⟪w, v⟫_ℂ).re := by
+    have e1 : y = z + v := by rw [hz, sub_add_cancel]
+    rw [e1, ← Complex.add_re]
+    nth_rw 1 [e2]
+    rw [inner_add_left, inner_add_right, inner_add_right, h3, ← h2, huW v hvW, Complex.add_re]
+    simp
+  have h5 : ‖x‖ ^ 2 = ‖u‖ ^ 2 + ‖w‖ ^ 2 := by
+    have h6 := norm_add_sq_eq_norm_sq_add_norm_sq_of_inner_eq_zero (𝕜 := ℂ) u w (by
+      rw [← inner_conj_symm, huW w hwW, map_zero])
+    rw [← e2] at h6
+    simpa only [sq] using h6
+  rw [h4, h5]
+  nlinarith
+
 include h hB hmono hex hBK in
 /-- **The energy of the finitely supported vectors of `K`** is at least
 `E₀ ‖y‖² + Δ (‖y‖² - ‖P_W y‖²)`. -/
@@ -83,42 +154,9 @@ theorem le_energyForm (hT : IsSelfAdjoint T) [(𝐖).HasOrthogonalProjection] {y
     (hy : y ∈ K) (hfin : (Function.support y).Finite) :
     E₀ * ‖y‖ ^ 2 + Δ * (‖y‖ ^ 2 - ‖(𝐖).starProjection y‖ ^ 2) ≤ energyForm d T y := by
   obtain ⟨η, hη⟩ := exists_diag_of_finite (d := d) hfin
-  set w := (𝐖).starProjection y with hw
-  have hwW : w ∈ 𝐖 := (𝐖).starProjection_apply_mem y
-  obtain ⟨v, hvW, hv, hvE, -⟩ := h.exists_energy_of_mem_span hwW
-  set u := y - w with hu
-  have huW : ∀ x ∈ 𝐖, ⟪x, u⟫_ℂ = 0 :=
-    (Submodule.mem_orthogonal _ _).1 ((𝐖).sub_starProjection_mem_orthogonal y)
-  have hWK : 𝐖 ≤ K := by
-    rw [Submodule.span_le]
-    rintro _ ⟨j, rfl⟩
-    exact h.mem j
-  set z := η + T y - v with hz
-  have hzx : ∀ k, z k = d k * u k + T u k := fun k ↦ by
-    simp only [hz, hu, map_sub, lp.coeFn_sub, lp.coeFn_add, Pi.sub_apply, Pi.add_apply, hη, hv]
-    ring
-  have h1 := h.gap_of_forall_eq hB hmono hex hBK hzx (K.sub_mem hy (hWK hwW)) fun j ↦
-    huW _ (Submodule.subset_span ⟨j, rfl⟩)
-  -- the energy is the sum of the two parts
-  have hgraph := fun {a b : ℓ²(X, ℂ)} ↦ mem_graph_diagonalAddFlow (d := d) hT (x := a) (y := b)
-  have h2 : ⟪v, u⟫_ℂ = ⟪w, z⟫_ℂ := UnitaryFlow.inner_generator _ (hgraph.2 hv) (hgraph.2 hzx)
-  have h3 : ⟪u, v⟫_ℂ = 0 := by rw [← inner_conj_symm, huW v hvW, map_zero]
-  have h4 : energyForm d T y = (⟪u, z⟫_ℂ).re + (⟪w, v⟫_ℂ).re := by
-    rw [energyForm, tsum_diag_eq_inner hη, ← Complex.add_re, ← inner_add_right]
-    have e1 : η + T y = z + v := by rw [hz, sub_add_cancel]
-    have e2 : y = u + w := by rw [hu, sub_add_cancel]
-    rw [e1]
-    nth_rw 1 [e2]
-    rw [inner_add_left, inner_add_right, inner_add_right, h3, ← h2, huW v hvW, Complex.add_re]
-    simp
-  have h5 : ‖y‖ ^ 2 = ‖u‖ ^ 2 + ‖w‖ ^ 2 := by
-    have e2 : y = u + w := by rw [hu, sub_add_cancel]
-    have h6 := norm_add_sq_eq_norm_sq_add_norm_sq_of_inner_eq_zero (𝕜 := ℂ) u w (by
-      rw [← inner_conj_symm, huW w hwW, map_zero])
-    rw [← e2] at h6
-    simpa only [sq] using h6
-  rw [h4, h5]
-  nlinarith
+  refine (h.le_inner_of_forall_eq hB hmono hex hBK hT (y := η + T y) (fun k ↦ by
+    rw [lp.coeFn_add, Pi.add_apply, hη]) hy).trans (le_of_eq ?_)
+  rw [energyForm, tsum_diag_eq_inner hη, ← Complex.add_re, ← inner_add_right]
 
 end IsGappedGroundSpaceOn
 

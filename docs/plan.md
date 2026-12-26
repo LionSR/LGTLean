@@ -2881,7 +2881,13 @@ Stage 16, started:
 - [x] the local operators that commute with the charge conjugation cannot distinguish or connect the two
   patterns of massless staggered quarks, in the form that `LGT.PatternGap.exists_gap` needs, and the gap
   `2 D J/N` of `H₀` on the torus (`Reduction/TwoPatterns.lean`, `Models/YangMills/PatternEnergy.lean`,
-  `LGT.YangMills.MatterSites.IsConjugationOp.isPatternSpace`)
+  `LGT.YangMills.MatterSites.IsConjugationOp.isPatternSpace`); these operators may also be required to
+  commute with the gauge transformations, and then they preserve the gauge-invariant states
+  (`Examples/PatternSymmetry.lean`)
+- [x] a gap above two low states, a symmetry that exchanges `A` and `1 - A`, and small local energies in the
+  low states give an orthonormal basis of the low space in which `A` is diagonal with two values at a distance
+  close to one, uniformly in the volume (`Reduction/OrderParameterValues.lean`,
+  `LGT.FluxTail.IsGappedGroundSpaceOn.exists_separated_values`, to be moved to QICLean)
 - [ ] the transformation of the Hamiltonian with massless quarks to `H₀` with small local corrections
 - [x] pure `SU(N)` without truncation, the electric energy alone: the gap of one link is
   `C_F = (N² − 1)/(2N)`, the least nonzero eigenvalue of `H_E` on gauge-invariant states is `(g²/2) C_F` times
