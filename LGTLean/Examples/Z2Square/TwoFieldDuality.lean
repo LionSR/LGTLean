@@ -3,6 +3,7 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
+import LGTLean.Examples.Z2Square.OneScale
 import LGTLean.Examples.Z2Square.ToricCodeField
 import LGTLean.Examples.Z2Square.TrivialPhase
 
@@ -280,12 +281,18 @@ theorem exitWeight_stepPlane_mono {M : Option (Fin 2) → ℕ} [∀ i, NeZero (M
     exitWeight M (stepPlane a β m) S x ≤ exitWeight M (stepPlane a' β m) S x :=
   exitWeight_mono (stepPlane_nonneg ha hβ.le m) (stepPlane_mono haa β m) (stepPlane_lt_one hβ m) S x
 
+/-- The time steps with the finite criterion, for a given box, are the more the smaller the electric
+coupling. -/
+theorem isGoodStep_mono {a a' β : ℝ} (ha : 0 ≤ a) (haa : a ≤ a') (hβ : β < 0) {M R m : ℕ}
+    (H : IsGoodStep a' β M R m) : IsGoodStep a β M R m := by
+  obtain ⟨S, hS, x₀, hx₀, h1⟩ := H
+  exact ⟨S, hS, x₀, hx₀, (exitWeight_stepPlane_mono ha haa hβ m S x₀).trans h1⟩
+
 /-- The finite criterion for the decay of the dual spins is monotone in the electric coupling. -/
 theorem hasFiniteCriterion_mono {a a' β : ℝ} (ha : 0 ≤ a) (haa : a ≤ a')
     (hβ : β < 0) (H : HasFiniteCriterion a' β) : HasFiniteCriterion a β := by
-  obtain ⟨M, R, H⟩ := H
-  exact ⟨M, R, H.mono fun m ⟨S, hS, x₀, hx₀, h1⟩ ↦
-    ⟨S, hS, x₀, hx₀, (exitWeight_stepPlane_mono ha haa hβ m S x₀).trans h1⟩⟩
+  obtain ⟨M, R, H⟩ := hasFiniteCriterion_iff.1 H
+  exact hasFiniteCriterion_iff.2 ⟨M, R, H.mono fun m ↦ isGoodStep_mono ha haa hβ⟩
 
 /-- **Topological order on both axes**, the origin included. `l` is the critical value of the `ℤ₂`
 gauge theory: the gauge theory has topological order if and only if `κ < l b / 2`. -/
