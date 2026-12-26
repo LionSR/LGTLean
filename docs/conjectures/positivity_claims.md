@@ -3,7 +3,7 @@
 Search of 2026-12-26 for statements that a representation of a lattice gauge theory has positive weights or
 no sign problem. It covered `hep-lat` abstracts and the TeX sources of about 60 papers on dual, flux, subset, fermion
 bag and tensor network formulations. It is not complete. Line numbers refer to the TeX sources on arXiv. Nothing
-on this page is formalized.
+on this page is formalized, except where a separate record is named.
 
 ## Two-flavor lattice QCD at strong coupling in continuous time
 
@@ -43,8 +43,8 @@ and `E_{d'u}`. This changes the trace at a site by a sign, and the product of th
 basis of monomials in the four raising operators the changed operators have nonnegative entries for at most `N_c` pions.
 The upper half of the states has not been treated.
 
-**Status.** Refuted numerically with small exact integers, on the identification above; no search result discusses
-negative weights at nonzero baryon number. How often they occur in the simulations of the source is not known.
+**Status.** Refuted, with proofs in Lean on the identification above. See `strong_coupling_two_flavors.md`, also for the
+size of the effect.
 
 ## Center subsets in one-dimensional QCD with several flavors
 
