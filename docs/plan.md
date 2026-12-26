@@ -3044,7 +3044,12 @@ Stage 16, started:
   `ω 1`, `ω ≠ 1` (`Examples/MagneticConfinement.lean`, `LGT.YangMills.exists_norm_staticPartition_window_le`; the expansion with
   static matter in `Reduction/ThermalCharges.lean`), and with it both phases of `SU(N)` for one pair `(a, β)`, `|β| ≤ x₀ a`
   (`Examples/MagneticTransition.lean`, `LGT.YangMills.exists_magnetic_transition`)
-- [ ] the same for all `T ≤ a/y₀`, down to `T → 0` at fixed `β ≠ 0`
+- [x] the same for all `0 < T ≤ a/y₀` at fixed `β ≠ 0`, `|β| ≤ x₀ a`, with a string tension independent of `T` and `L`, and
+  `E_{xy} - E₀ ≥ a (σ |x-y| - c)`: `LGT.YangMills.exists_magnetic_string_tension`, on general lattices
+  `LGT.YangMills.exists_norm_staticPartition_pow_le` (`Examples/MagneticKernels.lean`, `Examples/MagneticStringTension.lean`;
+  without gauge theory `Reduction/PathPolymers.lean`, `Reduction/PathKernels.lean`, `Reduction/StrongProductFormula.lean`,
+  `Reduction/DominatedSlices.lean`, `Net/KernelDomination.lean`, which belong in QICLean)
+- [ ] confinement at low temperature for larger `|β|/a`; one critical temperature
 - [x] reflection positivity of this distribution (`LGT.IsTorusReflectionPositive`) for staggered amplitudes (flux `π`) with
   antiperiodic boundary conditions, `4 ∣ L` and one plaquette coefficient `β ≤ 0`, at every temperature
   (`LGT.YangMills.IsGaugeGibbs.isTorusReflectionPositive`), and with it long-range order without this hypothesis
