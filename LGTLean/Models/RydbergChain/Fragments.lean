@@ -13,7 +13,7 @@ import Mathlib.Tactic.IntervalCases
 For the constrained `U(1)` lattice gauge theory of arXiv:2505.18143v1, `main.tex`, two
 configurations of the Rydberg chain lie in the same fragment if and only if the clusters of charges
 have the same net charges, read from left to right (`reachable_iff`). The source states this in
-words (line 89, and lines 702-704) and counts the fragments with it.
+words (line 88, and line 704) and counts the fragments with it.
 
 A configuration of `N` atoms, padded with two atoms in the ground state at each end and closed by an
 excited atom, is a word of length `N + 5` (`word`). It is given by the lengths of its runs of atoms
