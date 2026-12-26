@@ -1033,6 +1033,7 @@ import LGTLean.Models.YangMills.OnePlaquette
 import LGTLean.Models.YangMills.OpenChain
 import LGTLean.Models.YangMills.ParityBasis
 import LGTLean.Models.YangMills.ParitySectorGauss
+import LGTLean.Models.YangMills.PatternEnergy
 import LGTLean.Models.YangMills.PenaltyOperator
 import LGTLean.Models.YangMills.PhysicalHamiltonian
 import LGTLean.Models.YangMills.PhysicalProjection
@@ -2123,6 +2124,7 @@ import LGTLean.Reduction.TiltedState
 import LGTLean.Reduction.TrialGroundState
 import LGTLean.Reduction.TruncatedLinkSystem
 import LGTLean.Reduction.TruncatedSeries
+import LGTLean.Reduction.TwoPatterns
 import LGTLean.Reduction.TwoScaleGroundState
 import LGTLean.Reduction.UniformSystem
 import LGTLean.Reduction.UniformTrotter.CommutingUnitaries
