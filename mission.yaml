@@ -27,48 +27,54 @@ reading:
     covers: How a local symmetry acts on the virtual level of a tensor network.
 
 tasks:
-  # Theorems to prove, with what the library already has.
-  - id: lgt-loop-lattice
-    title: Plaquettes from fermions that move around loops, on a whole lattice
+  # Open formalization targets building on what the library already has.
+  - id: lgt-toric-code-critical
+    title: Topological order and gap of the 2D Z2 gauge theory up to its critical point
     kind: formal
-    paper: arxiv/1303.5040
-    url: https://github.com/LionSR/LGTLean/blob/main/LGTLean/Examples/LoopMethodFermion.lean
+    url: https://github.com/LionSR/LGTLean/blob/main/docs/conjectures/toric_code_critical_point.md
     summary: >-
-      The library derives the effective plaquette term for one plaquette with two fermion species. On a lattice,
-      neighbouring plaquettes share the fermions.
-      Done when: the fourth-order effective Hamiltonian and an error bound hold on a square lattice of any size.
-    why: This is how the proposal makes magnetic interactions in two dimensions from two-body processes.
-    adds: Fourth-order perturbation theory for hops that do not commute.
-  - id: lgt-penalty-uniform
-    title: Gauge invariance from an energy penalty, at any lattice size
+      The library proves a sharp zero-temperature transition at a single ratio l for the 2D Z2 gauge theory
+      (LGT.GroupElement.exists_sharp_zeroTemperature_transition) and the classical circle-trace comparison of
+      section 4 (LGT.Ising.circleSum_pow_le). The remaining steps for exponential four-fold topological degeneracy
+      and a uniform gap for all a < l |beta| are written as a paper argument.
+      Done when: Lean proves the four exponentially close sectors and uniform gap above them for every a < l |beta|.
+    why: Extends rigorous topological order of the toric code in a field from perturbation theory up to the critical point.
+    adds: Continuous-time trace comparison and sector splitting from the finite decay criterion.
+  - id: lgt-quark-crystal-1d
+    title: Baryon crystal on the k = 1 plateau of strong-coupling SU(N) quark matter
     kind: formal
-    paper: arxiv/1503.02312
-    url: https://github.com/LionSR/LGTLean/blob/main/docs/paper-gaps/zcr16_penalty_second_order.tex
+    url: https://github.com/LionSR/LGTLean/blob/main/docs/conjectures/quark_matter_onset.md
     summary: >-
-      The library bounds the error of the second-order effective Hamiltonian, but the bound uses the norm of the whole
-      perturbation and gets worse with the size of the lattice.
-      Done when: the error per site is bounded by local norms, with constants that do not depend on the size.
-    why: Experiments with atoms rely on such a penalty and grow in size.
-    adds: Local perturbation theory for a sum of penalties.
-  - id: lgt-gaussian-peps
-    title: Fermionic Gaussian PEPS with a local gauge symmetry
+      The library proves the Silver Blaze vacuum up to the onset mu_c (LGT.YangMills.exists_vacuum_up_to_onset) and
+      the 2d-step density staircase (LGT.YangMills.exists_quark_matter_phases) for SU(N), N >= 3. Section 7 of
+      quark_matter_onset.md outlines the two-fold broken crystal with a uniform gap on the k = 1 plateau in 1D,
+      requiring an equivariant iteration of the local block-diagonalization step.
+      Done when: Lean proves the equivariant iteration and the gapped alternating crystal on the ring for 4 | L.
+    why: Proves crystalline order and a gap inside a dense quark-matter plateau beyond the vacuum and filled limits.
+    adds: Translation-equivariant local Schrieffer-Wolff iteration for degenerate patterns.
+  - id: lgt-su3-seventh-casimir
+    title: Nondegeneracy of the seventh Casimir operator at a trivalent SU(3) vertex
     kind: formal
-    paper: arxiv/1710.11013
-    url: https://github.com/LionSR/LGTLean/blob/main/docs/plan.md
+    paper: arxiv/2407.19181
+    url: https://github.com/LionSR/LGTLean/blob/main/docs/conjectures/seventh_casimir.md
     summary: >-
-      Zohar and Cirac write a gauged fermionic PEPS as a sum over gauge fields of Gaussian states of the matter. Wilson loops
-      then become averages over a probability distribution.
-      Done when: Lean proves the gauge invariance, this expansion and the formula for the norm, for any finite gauge group.
-    why: It is the basis of variational Monte Carlo without a sign problem for gauge theories with fermions.
-    adds: Gaussian fermionic states and their overlaps.
+      The library proves that the lowest eigenvalue of C_T = (T_A T_B)† T_A T_B is zero and nondegenerate in every
+      irrep sector (LGT.SU3Vertex.isLeast_eigenvalue, finrank_sector_inf_ker) and that the cubic missing-label
+      operator has nondegenerate spectrum in every sector. Nondegeneracy of all eigenvalues of C_T is checked by
+      computer algebra in dimensions 3 and 4 and remains open from dimension 5 on.
+      Done when: Lean proves nondegeneracy of C_T in every sector (or exhibits a degenerate sector).
+    why: Resolves the missing-label problem for the loop-string-hadron formulation of SU(3) lattice gauge theory.
+    adds: Spectral simplicity for totally positive or tridiagonal intertwiner matrices.
 
   # Open problem.
   - id: lgt-z2-gap-range
-    title: How far the gap of the two-dimensional Z2 theory can be proved
+    title: Uniform-in-volume gap and confinement across the full 2D Z2 phase diagram
     kind: open problem
-    url: https://github.com/LionSR/LGTLean/blob/main/LGTLean/Examples/Z2Square/StrongCouplingGap.lean
+    url: https://github.com/LionSR/LGTLean/blob/main/docs/conjectures/z2_quantum_transition.md
     summary: >-
-      The library proves that this theory is dual to the transverse-field Ising model, whose transition is found numerically
-      at a ratio of field to coupling of about 3.04. It proves a gap at every size up to a ratio of 0.4.
-      Done when: Lean proves a gap at every size for a larger range of this ratio.
-    why: Perturbation theory proves a gap only far from the transition. A finite computation may reach further.
+      The library proves a single sharp zero-temperature threshold l between bounded static-charge energy (a < l |beta|,
+      uniform in L) and linear confinement (a > l |beta|, for L >= L_0(r)), plus a perturbative gap at strong and weak
+      coupling. Open: a linear confinement bound uniform in L for all a > l |beta|, a rigorous gap up to the critical
+      point from both sides, and sharper certified bounds on the critical ratio l itself.
+      Done when: Lean proves a uniform-in-L gap or confinement bound reaching closer to l, or tightens bounds on l.
+    why: Bridges perturbative stability proofs and the exact critical point of the 2D Z2 gauge theory.
