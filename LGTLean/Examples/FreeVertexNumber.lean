@@ -84,7 +84,8 @@ theorem abs_sub_fullNumber_le {χ : ConfigL2 (E ⊕ V) (κ × Finset n)}
     · rw [h, hm.vacuum, hm.vacuum]; simp
     · rw [le_div_iff₀ hJ]
       linarith [hm.le_electric false e _ h, hm.le_electric true e _ h]
-  let w : V → ℝ := fun v ↦ (if s v then m₀ * (Fintype.card n - ((y (.inr v)).2.card : ℝ)) else 0) / J
+  let w : V → ℝ := fun v ↦
+    (if s v then m₀ * (Fintype.card n - ((y (.inr v)).2.card : ℝ)) else 0) / J
   have hle : ∀ v, ((y (.inr v)).2.card : ℝ) ≤ Fintype.card n := fun v ↦ by
     exact_mod_cast (y (.inr v)).2.card_le_univ
   have hw0 : ∀ v, 0 ≤ w v := fun v ↦ by
@@ -132,8 +133,9 @@ theorem abs_sub_fullNumber_le {χ : ConfigL2 (E ⊕ V) (κ × Finset n)}
           have h3 : q e = 1 := ite_eq_right h2
           have h4 : (1 : ℝ) ≤ ∑ e, ((if Λ.src e = v then q e else 0) +
               if Λ.dst e = v then q e else 0) := by
-            refine le_trans ?_ (Finset.single_le_sum (f := fun e ↦ (if Λ.src e = v then q e else 0) +
-              if Λ.dst e = v then q e else 0) (fun e _ ↦ add_nonneg
+            refine le_trans ?_ (Finset.single_le_sum (f := fun e ↦
+              (if Λ.src e = v then q e else 0) + if Λ.dst e = v then q e else 0)
+              (fun e _ ↦ add_nonneg
                 (by split_ifs; exacts [hq0 e, le_rfl]) (by split_ifs; exacts [hq0 e, le_rfl]))
                   (Finset.mem_univ e))
             simp only [h3]
@@ -153,8 +155,8 @@ theorem abs_sub_fullNumber_le {χ : ConfigL2 (E ⊕ V) (κ × Finset n)}
       ∑ e, 2 * q e := by
     rw [Finset.sum_comm]
     refine Finset.sum_congr rfl fun e _ ↦ ?_
-    rw [Finset.sum_add_distrib, Finset.sum_ite_eq, Finset.sum_ite_eq, ite_eq_left (Finset.mem_univ _),
-      ite_eq_left (Finset.mem_univ _), two_mul]
+    rw [Finset.sum_add_distrib, Finset.sum_ite_eq, Finset.sum_ite_eq,
+      ite_eq_left (Finset.mem_univ _), ite_eq_left (Finset.mem_univ _), two_mul]
   have h3 : 0 ≤ ∑ c, if idleValue o ∅ c y = 1 then 0 else Ji := Finset.sum_nonneg fun c _ ↦ by
     split_ifs
     exacts [le_rfl, hJ.le.trans hm.le_idle]
@@ -223,7 +225,9 @@ theorem energies_of_fillings [Fintype P] (hN : 3 ≤ Fintype.card n) (hdet : ∀
     set χ := U ψ with hχ
     have hχK := hU1 ψ hψ
     have hn1 : ∑' y, ‖χ y‖ ^ 2 = 1 := by
-      have h2 : ‖χ‖ = 1 := by rw [hχ, ← hψ1]; exact ContinuousLinearMap.norm_map_of_mem_unitary hU0 ψ
+      have h2 : ‖χ‖ = 1 := by
+        rw [hχ, ← hψ1]
+        exact ContinuousLinearMap.norm_map_of_mem_unitary hU0 ψ
       rw [FluxTail.tsum_norm_sq, h2, one_pow]
     have hns : Summable fun y ↦ ‖χ y‖ ^ 2 := FluxTail.summable_norm_sq χ
     have hΦs : Summable fun y ↦ fillingEnergy b plaq β t r hm (fillingOf y) * ‖χ y‖ ^ 2 := by
@@ -265,7 +269,8 @@ theorem energies_of_fillings [Fintype P] (hN : 3 ≤ Fintype.card n) (hdet : ∀
     obtain ⟨U, hU0, -, hU2, -, hU4⟩ := exists_form_fillings r hm hU hUl hb htr hζ hz₀ hN hsp hT hτ
       ha0 ha (Fintype.card n * fullNumber s ν) rfl
     refine ⟨_, hU2 _ (ketL2_fillingState_mem hU hb hdet ν), ?_, hU4 ν⟩
-    rw [ContinuousLinearMap.norm_map_of_mem_unitary (Unitary.star_mem hU0), LocalCutoff.norm_ketL2_eq_one]
+    rw [ContinuousLinearMap.norm_map_of_mem_unitary (Unitary.star_mem hU0),
+      LocalCutoff.norm_ketL2_eq_one]
 
 end MatterSites
 

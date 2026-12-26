@@ -104,7 +104,43 @@ variable [Nonempty n] [TopologicalSpace G] [CompactSpace G] [MeasurableSpace G] 
     Commute (diagonalEnd b fun k ↦ (u g e k : ℂ)) (rightHom D x))
   {z₀ : G} {ζ : ℂ} (hζ : IsPrimitiveRoot ζ (Fintype.card n)) (hz₀ : D z₀ = ζ • 1)
 
-include hUl hb htr hζ hz₀
+include hm hUl hb
+
+/-- **The couplings have no elements between the states without energy**, and none of them is
+on the empty set. -/
+theorem patternPart_couplingFamily [Fintype P] (hsp : HasSimplePlaquettes plaq) :
+    (∀ X, patternPart (freeEnergy o u s m₀ Ji) freeSupport X
+      ((∑ i, couplingFamily b Λ plaq β t r i) X) = 0) ∧
+        (∑ i, couplingFamily b Λ plaq β t r i) ∅ = 0 := by
+  have hTX : ∀ X, X ∉ Set.range (fermionSites (Λ := Λ) plaq) →
+      (∑ i, couplingFamily b Λ plaq β t r i) X = 0 := fun X hX ↦ by
+    rw [Finset.sum_apply]
+    exact Finset.sum_eq_zero fun i _ ↦ ite_eq_right fun h ↦ hX ⟨i, h⟩
+  have hTP : ∀ X, patternPart (freeEnergy o u s m₀ Ji) freeSupport X
+      ((∑ i, couplingFamily b Λ plaq β t r i) X) = 0 := fun X ↦ by
+    have h1 : ∀ i, patternPart (freeEnergy o u s m₀ Ji) freeSupport X
+        (couplingFamily b Λ plaq β t r i X) = 0 := fun i ↦ by
+      rw [couplingFamily]
+      split_ifs with h
+      · subst h
+        exact hm.patternPart_quarkTerm hU hUl r hb hsp i
+      · rw [patternPart, mul_zero, zero_mul]
+    rw [Finset.sum_apply, patternPart, Finset.mul_sum, Finset.sum_mul]
+    exact Finset.sum_eq_zero fun i _ ↦ h1 i
+  have hT₀ : (∑ i, couplingFamily b Λ plaq β t r i) ∅ = 0 := hTX _ (by
+    rintro ⟨i, hi⟩
+    rcases i with p | e
+    · have h1 := hsp.four_le p
+      have h2 := Finset.map_eq_empty.1 hi
+      rw [h2] at h1
+      simp at h1
+    · have h1 : (.inl e : E ⊕ V) ∈ hopSites Λ e := inl_mem_hopSites.2 rfl
+      have h2 : hopSites Λ e = ∅ := hi
+      rw [h2] at h1
+      exact absurd h1 (Finset.notMem_empty _))
+  exact ⟨hTP, hT₀⟩
+
+include htr hζ hz₀
 
 /-- **The energies in the fourth order** on the gauge-invariant states with `M₁` fermions. The
 couplings are a family of the size `a ≤ 1/400` with the weight `e^{4 |X|}`. -/
@@ -136,32 +172,7 @@ theorem exists_form_fillings [Fintype P] (hN : 3 ≤ Fintype.card n)
   have hr := fun g ↦ (hb.isAdjoint_translations g).2
   have hvac : ∀ ν i, freeEnergy (n := n) o u s m₀ Ji i (fillingState n E o s ν) = 0 := fun ν i ↦
     (isFreeVacuum_fillingState ν).freeEnergy_eq_zero hm.vacuum i
-  have hTX : ∀ X, X ∉ Set.range (fermionSites (Λ := Λ) plaq) →
-      (∑ i, couplingFamily b Λ plaq β t r i) X = 0 := fun X hX ↦ by
-    rw [Finset.sum_apply]
-    exact Finset.sum_eq_zero fun i _ ↦ ite_eq_right fun h ↦ hX ⟨i, h⟩
-  have hTP : ∀ X, patternPart (freeEnergy o u s m₀ Ji) freeSupport X
-      ((∑ i, couplingFamily b Λ plaq β t r i) X) = 0 := fun X ↦ by
-    have h1 : ∀ i, patternPart (freeEnergy o u s m₀ Ji) freeSupport X
-        (couplingFamily b Λ plaq β t r i X) = 0 := fun i ↦ by
-      rw [couplingFamily]
-      split_ifs with h
-      · subst h
-        exact hm.patternPart_quarkTerm hU hUl r hb hsp i
-      · rw [patternPart, mul_zero, zero_mul]
-    rw [Finset.sum_apply, patternPart, Finset.mul_sum, Finset.sum_mul]
-    exact Finset.sum_eq_zero fun i _ ↦ h1 i
-  have hT₀ : (∑ i, couplingFamily b Λ plaq β t r i) ∅ = 0 := hTX _ (by
-    rintro ⟨i, hi⟩
-    rcases i with p | e
-    · have h1 := hsp.four_le p
-      have h2 := Finset.map_eq_empty.1 hi
-      rw [h2] at h1
-      simp at h1
-    · have h1 : (.inl e : E ⊕ V) ∈ hopSites Λ e := inl_mem_hopSites.2 rfl
-      have h2 : hopSites Λ e = ∅ := hi
-      rw [h2] at h1
-      exact absurd h1 (Finset.notMem_empty _))
+  obtain ⟨hTP, hT₀⟩ := patternPart_couplingFamily r hm hU hUl hb hsp (β := β) (t := t)
   have ha4 : a ^ 4 ≤ (1 / 400) ^ 4 := pow_le_pow_left₀ ha0.le ha 4
   obtain ⟨U, hU0, hU1, hU2, hU3, hU4⟩ := exists_effective_energy (c := 4) (δ := 1)
     (A := 3 * (6 * a + 2 * 10 ^ 9 * a ^ 4 * a)) (N := withLinks Λ)
