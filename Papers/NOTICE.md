@@ -409,6 +409,9 @@ their publishers. The top-level `LICENSE` does not apply to them.
 | [arXiv:hep-lat/0211018v2](https://arxiv.org/abs/hep-lat/0211018v2) | Lattice gauge theory with baryons at strong coupling | Barak Bringoltz, Benjamin Svetitsky | `baryons.tex` | assumed 1991–2003 |
 | [arXiv:hep-lat/0612010v1](https://arxiv.org/abs/hep-lat/0612010v1) | Chiral crystals in strong-coupling lattice QCD at nonzero chemical potential | Barak Bringoltz | `strong_coupling_MF.tex` | assumed 1991–2003 |
 | [arXiv:1403.0664v2](https://arxiv.org/abs/1403.0664v2) | Chiral symmetry in $SU(N_c)$ gauge theories at high density | E. T. Tomboulis | `cpcr-h1.tex` | non-exclusive-distrib 1.0 |
+| [arXiv:2504.13760v1](https://arxiv.org/abs/2504.13760v1) | Realizing string breaking dynamics in a $Z_2$ lattice gauge theory on quantum hardware | Constantia Alexandrou, Andreas Athenodorou, Kostas Blekos, Georgios Polykratis, Stefan Kühn | `draft.tex` | CC BY 4.0 |
+| [arXiv:2507.01950v1](https://arxiv.org/abs/2507.01950v1) | String Breaking Dynamics and Glueball Formation in a $2+1$D Lattice Gauge Theory | Kaidi Xu, Umberto Borla, Sergej Moroz, Jad C. Halimeh | `main.tex` | CC BY 4.0 |
+| [arXiv:2509.08868v2](https://arxiv.org/abs/2509.08868v2) | Real-Time String Dynamics in a $2+1$D Non-Abelian Lattice Gauge Theory: String Breaking, Glueball Formation, Baryon Blockade, and Tension Reduction | Giovanni Cataldi, Simone Orlando, Jad C. Halimeh | `main.tex` | non-exclusive-distrib 1.0 |
 
 arXiv:2410.18947, arXiv:2206.08909 and arXiv:2110.06942 are published under CC BY 4.0 and could be vendored with
 attribution; they are kept link only so that the directory has one rule.

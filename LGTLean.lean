@@ -395,6 +395,7 @@ import LGTLean.Examples.PEPS.UntruncatedGroundState
 import LGTLean.Examples.PEPS.UntruncatedRepresentationBasis
 import LGTLean.Examples.PEPS.VirtualGaussLaw
 import LGTLean.Examples.PEPS.Z2GaugeHiggs
+import LGTLean.Examples.PairChainStates
 import LGTLean.Examples.ParitySectorVacua
 import LGTLean.Examples.PatternCreators
 import LGTLean.Examples.PatternElectric
@@ -505,6 +506,7 @@ import LGTLean.Examples.StringDressing
 import LGTLean.Examples.StringLifetime
 import LGTLean.Examples.StringLifetimeTorus
 import LGTLean.Examples.StringMetastable
+import LGTLean.Examples.StringResonance
 import LGTLean.Examples.StringTensionUpper
 import LGTLean.Examples.StringTerms
 import LGTLean.Examples.StrongCouplingAbelian
@@ -2505,6 +2507,7 @@ import LGTLean.Reduction.OneComponentNorms
 import LGTLean.Reduction.OperatorEntropy
 import LGTLean.Reduction.OrderParameterValues
 import LGTLean.Reduction.OrthonormalNear
+import LGTLean.Reduction.PairChain
 import LGTLean.Reduction.ParityOrders
 import LGTLean.Reduction.PathKernels
 import LGTLean.Reduction.PathPolymers
@@ -2643,6 +2646,7 @@ import LGTLean.Reduction.TruncatedSeries
 import LGTLean.Reduction.TwistedGroundState
 import LGTLean.Reduction.TwistedPartition
 import LGTLean.Reduction.TwistedPartitionShift
+import LGTLean.Reduction.TwoLevelResonance
 import LGTLean.Reduction.TwoPatterns
 import LGTLean.Reduction.TwoScaleGroundState
 import LGTLean.Reduction.TwoVacua

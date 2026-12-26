@@ -4394,6 +4394,11 @@ second order in the hopping, the energy of the gauge field is conserved up to th
 every flux the string keeps almost all of its links (`LGT.FiniteGroupFermion.sum_noFlux_chain_le`). Open: a single link, other
 groups, no cutoff; record in [`conjectures/bare_string_quench.md`](conjectures/bare_string_quench.md).
 
+At the resonance `2 M ≈ L a` the bare string of a finite chain does break, at a time that is exponential in the mass
+(`Reduction/{TwoLevelResonance,PairChain}.lean`, `Examples/{PairChainStates,StringResonance}.lean`,
+`LGT.FiniteGroupFermion.exists_string_breaking`): one colour, an odd number of links. Open: more colours, masses away from
+the resonance, long strings; record in [`conjectures/string_resonance.md`](conjectures/string_resonance.md).
+
 Massless quarks at positive temperature, record in
 [`conjectures/chiral_order_temperature.md`](conjectures/chiral_order_temperature.md): the mean density of walls is small at low
 temperature (`Examples/MasslessThermal.lean`). Tools for long-range order in `D ≥ 2`: reflection positivity for finite
