@@ -87,7 +87,7 @@ structure IsStage (h : B → (𝔼 → κ) → ℝ) (I : B → Finset 𝔼) (J :
   creator_column : ∀ X, HasColumn (energyLabel h I X) 1 (K X) fun _ ↦ k X * J
   creator_weight : HasWeight c k u
 
-/-- The solution of the linear equation of a stage. -/
+/-- The solution of the linear equation of a stage, with its series. -/
 theorem IsStage.exists_solution (hs : IsStage h I J 𝒞 c A u V K v k)
     (h𝒞 : IsPatternSpace h I 𝒞 n₀) (hJ : 0 < J) (hh : ∀ b x, h b x = 0 ∨ J ≤ h b x)
     (hI : ∀ b, (I b).Nonempty) (hc0 : 0 ≤ c) (hA0 : 0 ≤ A) (hA : A ≤ 1 / 4) (hu0 : 0 ≤ u) :
@@ -96,7 +96,8 @@ theorem IsStage.exists_solution (hs : IsStage h I J 𝒞 c A u V K v k)
       (∀ X, patternCut h I X * O X = 0) ∧
       (∀ e, ∑ X with e ∈ X, Real.exp (c * X.card) * ∑ b, t X b ≤ 2 * (J * u)) ∧
       (∀ Z, O Z = invEnergy h I Z J hJ hh * (K Z - linearTerm h I V O Z)) ∧
-      ∀ Z, patternCut h I Z * (K Z - linearTerm h I V O Z) = 0 := by
+      (∀ Z, patternCut h I Z * (K Z - linearTerm h I V O Z) = 0) ∧
+      ∀ Z, HasSum (fun j ↦ solutionTerm (I := I) hJ hh V K j Z) (O Z) := by
   have hVa : ∀ X, IsAdmissible h I X (V X) := fun X ↦ h𝒞.admissible X _ (hs.bounded.mem X)
   have hPV : ∀ X, patternCut h I X * V X = 0 := fun X ↦ by
     have h1 := congrArg star (hs.mul_pattern X)
@@ -120,6 +121,7 @@ theorem IsStage.exists_solution (hs : IsStage h I J 𝒞 c A u V K v k)
     hs.creator_column (fun e ↦ by
       have h1 := (hs.creator_weight.const_mul hJ.le) e
       simpa only [mul_comm J] using h1) (by positivity)
+
 /-- The generator of a step from the solution of the linear equation. -/
 def stepGenerator (O : Finset 𝔼 → ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ) (X : Finset 𝔼) :
     ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ :=
@@ -493,7 +495,7 @@ theorem IsStage.exists_next (hs : IsStage h I J 𝒞 c A u V K v k) (h𝒞 : IsP
       IsQuasiLocal h I J 𝒞 c (c - 3 * δ) (262 * u / δ) U ∧ IsNearlyLocal 𝒞 (8 * u) U := by
   classical
   have hv0 := hs.bounded.nonneg
-  obtain ⟨O, t, hOm, hOc, hPO, hOw, hOe, hOp⟩ :=
+  obtain ⟨O, t, hOm, hOc, hPO, hOw, hOe, hOp, -⟩ :=
     hs.exists_solution h𝒞 hJ hh hI (by linarith) hA0 hA hu0
   obtain ⟨T₁, T₂, q, τ, hQb, hQs, hQP, hqw, hTb, hTs, hτw, -, -, hequiv, hinvar, hquasi, hnear⟩ :=
     hs.exists_step h𝒞 hJ hh hI hδ hδ1 hc hA0 hA hu0 hu hOm hOc hPO hOw hOe hOp

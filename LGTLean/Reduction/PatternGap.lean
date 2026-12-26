@@ -600,9 +600,9 @@ private theorem transform_size {m δ a : ℝ} (hm0 : 0 < m) (hm1 : m ≤ 1) (ha0
   · linarith [mul_nonneg (by linarith : 0 ≤ 16 * a) h1]
 
 /-- **The transformation from a rule for the steps.** The interaction is, up to a constant and a
-small operator, a stage with creators of the size `a`, and there is a rule for the steps with the constant
-`C_s`. The conclusions are those of `LGT.PatternGap.exists_transform_two_sided`; `a₀` and `C` depend
-on `κ₀` and `C_s` only. -/
+small operator, a stage with creators of the size `a`, and there is a rule for the steps with the
+constant `C_s`. The conclusions are those of `LGT.PatternGap.exists_transform_two_sided`; `a₀` and
+`C` depend on `κ₀` and `C_s` only. -/
 theorem exists_transform_of_rule {κ₀ : ℝ} (hκ : 0 < κ₀) {Cs : ℝ} (hCs : 1 ≤ Cs) :
     ∃ a₀ C : ℝ, 0 < a₀ ∧ 0 ≤ C ∧ C * a₀ ≤ 1 / 4 ∧ ∀ {𝔼 κ B : Type*} [Fintype 𝔼] [DecidableEq 𝔼]
       [Fintype B] {h : B → (𝔼 → κ) → ℝ} {I : B → Finset 𝔼} {J : ℝ} {n₀ : ℕ}
@@ -928,6 +928,102 @@ theorem exists_transform {κ₀ : ℝ} (hκ : 0 < κ₀) :
   have h1 := (abs_le.1 (hform ψ φ hφ).2).1
   linarith
 
+/-- **The properties of the transformation** `U` of `LGT.PatternGap.exists_transform_two_sided`,
+with the energy `E`, the error `η` and the size `r`. -/
+structure IsTransform [Fintype 𝔼] (h : B → (𝔼 → κ) → ℝ) (I : B → Finset 𝔼) (J : ℝ)
+    (𝒞 : Finset 𝔼 → Submodule ℂ (ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ))
+    (V : Finset 𝔼 → ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ) (κ₀ η r : ℝ)
+    (U : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ) (E : ℝ) : Prop where
+  mem_unitary : U ∈ unitary (ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ)
+  /-- `U` preserves the closed spaces that all `𝒞_X` preserve. -/
+  map_mem : ∀ F : Submodule ℂ (ConfigL2 𝔼 κ), IsClosed (F : Set (ConfigL2 𝔼 κ)) →
+    (∀ X, ∀ T ∈ 𝒞 X, ∀ ψ ∈ F, T ψ ∈ F) → ∀ ψ ∈ F, U ψ ∈ F
+  /-- The operator is `E` up to `η` on the functions that `U` maps to the patterns. -/
+  low : ∀ ψ, (∀ x, (∃ b, h b x ≠ 0) → U ψ x = 0) → ∃ φ : ConfigL2 𝔼 κ, ‖φ‖ ≤ η * ‖ψ‖ ∧
+    ∀ x, (∑ b, h b x : ℝ) * ψ x + (∑ X, V X) ψ x = E * ψ x + φ x
+  /-- The form of the operator. -/
+  form : ∀ ψ φ : ConfigL2 𝔼 κ, (∀ x, φ x = (∑ b, h b x : ℝ) * ψ x) →
+    Summable (fun x ↦ (∑ b, h b x) * ‖U ψ x‖ ^ 2) ∧
+    |(⟪ψ, φ + (∑ X, V X) ψ⟫_ℂ).re - E * ‖ψ‖ ^ 2 - ∑' x, (∑ b, h b x) * ‖U ψ x‖ ^ 2| ≤
+      r * ∑' x, (∑ b, h b x) * ‖U ψ x‖ ^ 2 + η * ‖ψ‖ ^ 2
+  isQuasiLocal : IsQuasiLocal h I J 𝒞 κ₀ (κ₀ / 2) r U
+  isNearlyLocal : IsNearlyLocal 𝒞 r U
+
+/-- **The ground states, the gap and the local observables from the transformation**: the lower
+bound of the operator, the gap above the functions on the patterns, and the bounds of the local
+observables that vanish on the patterns. -/
+theorem IsTransform.gap_observable [Fintype 𝔼]
+    {𝒞 : Finset 𝔼 → Submodule ℂ (ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ)}
+    {V : Finset 𝔼 → ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ} {κ₀ η r E : ℝ}
+    {U : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ} (hT : IsTransform h I J 𝒞 V κ₀ η r U E) (hκ : 0 < κ₀)
+    (hJ : 0 < J) (hh : ∀ b x, h b x = 0 ∨ J ≤ h b x) (hCa0 : 0 ≤ r) (ha1 : r ≤ 1 / 4) :
+    (∀ ψ φ : ConfigL2 𝔼 κ, (∀ x, φ x = (∑ b, h b x : ℝ) * ψ x) →
+      (E - η) * ‖ψ‖ ^ 2 ≤ (⟪ψ, φ + (∑ X, V X) ψ⟫_ℂ).re) ∧
+    (∀ (F : Submodule ℂ (ConfigL2 𝔼 κ)) (Δ₀ : ℝ), IsClosed (F : Set (ConfigL2 𝔼 κ)) →
+      (∀ X, ∀ T ∈ 𝒞 X, ∀ ψ ∈ F, T ψ ∈ F) → 0 ≤ Δ₀ →
+      (∀ χ ∈ F, (∀ x, (∀ b, h b x = 0) → χ x = 0) →
+        Summable (fun x ↦ (∑ b, h b x) * ‖χ x‖ ^ 2) →
+          Δ₀ * ‖χ‖ ^ 2 ≤ ∑' x, (∑ b, h b x) * ‖χ x‖ ^ 2) →
+      ∀ ψ ∈ F, (∀ x, (∀ b, h b x = 0) → U ψ x = 0) → ∀ φ : ConfigL2 𝔼 κ,
+        (∀ x, φ x = (∑ b, h b x : ℝ) * ψ x) →
+        (E + (1 - r) * Δ₀ - η) * ‖ψ‖ ^ 2 ≤ (⟪ψ, φ + (∑ X, V X) ψ⟫_ℂ).re) ∧
+    ∀ (X₀ : Finset 𝔼) (A : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ) (α : ℝ), X₀.Nonempty → A ∈ 𝒞 X₀ →
+      IsSelfAdjoint A → 0 ≤ α → HasEnergyColumn h I J X₀ A α → A * patternCut h I X₀ = 0 →
+      ∀ ψ φ : ConfigL2 𝔼 κ, (∀ x, φ x = (∑ b, h b x : ℝ) * ψ x) →
+        |(⟪ψ, A ψ⟫_ℂ).re| ≤ α * Real.exp (κ₀ * X₀.card) * (r * J * ‖ψ‖ ^ 2 +
+          3 * ((⟪ψ, φ + (∑ X, V X) ψ⟫_ℂ).re - E * ‖ψ‖ ^ 2 + η * ‖ψ‖ ^ 2)) := by
+  have hpos : ∀ b x, 0 ≤ h b x := fun b x ↦ by
+    rcases hh b x with h0 | h0
+    exacts [h0.ge, hJ.le.trans h0]
+  have hU2 : ∀ ψ, star U (U ψ) = ψ := DFunLike.congr_fun (Unitary.mem_iff.1 hT.mem_unitary).1
+  have hUnorm : ∀ ψ, ‖U ψ‖ = ‖ψ‖ := fun ψ ↦ by
+    have h1 : ⟪U ψ, U ψ⟫_ℂ = ⟪ψ, ψ⟫_ℂ := by
+      rw [← ContinuousLinearMap.adjoint_inner_right]
+      exact congrArg _ (hU2 ψ)
+    rw [@norm_eq_sqrt_re_inner ℂ, @norm_eq_sqrt_re_inner ℂ, h1]
+  have hform : ∀ ψ φ : ConfigL2 𝔼 κ, (∀ x, φ x = (∑ b, h b x : ℝ) * ψ x) →
+      Summable (fun x ↦ (∑ b, h b x) * ‖U ψ x‖ ^ 2) ∧
+      (1 - r) * ∑' x, (∑ b, h b x) * ‖U ψ x‖ ^ 2 ≤
+        (⟪ψ, φ + (∑ X, V X) ψ⟫_ℂ).re - E * ‖ψ‖ ^ 2 + η * ‖ψ‖ ^ 2 := fun ψ φ hφ ↦ by
+    obtain ⟨h1, h2⟩ := hT.form ψ φ hφ
+    exact ⟨h1, by linarith [(abs_le.1 h2).1]⟩
+  refine ⟨fun ψ φ hφ ↦ ?_, fun F Δ₀ hFc hF' hΔ₀ hgap ψ hψF hψ φ hφ ↦ ?_,
+    fun X₀ A α hX₀ hA hAs hα hAα hAP ψ φ hφ ↦ ?_⟩
+  · -- the lower bound
+    have h1 : 0 ≤ (1 - r) * ∑' x, (∑ b, h b x) * ‖U ψ x‖ ^ 2 :=
+      mul_nonneg (by linarith) (tsum_nonneg fun x ↦
+        mul_nonneg (Finset.sum_nonneg fun b _ ↦ hpos b x) (sq_nonneg _))
+    linarith [(hform ψ φ hφ).2]
+  · -- the gap
+    obtain ⟨h1, h2⟩ := hform ψ φ hφ
+    have h3 := hgap (U ψ) (hT.map_mem F hFc hF' ψ hψF) hψ h1
+    rw [hUnorm] at h3
+    have h4 := mul_le_mul_of_nonneg_left h3 (by linarith : 0 ≤ 1 - r)
+    linarith
+  · -- the local observables
+    obtain ⟨hD, hDle⟩ := hform ψ φ hφ
+    set χ := U ψ with hχ
+    set D := ∑' x, (∑ b, h b x) * ‖χ x‖ ^ 2 with hDdef
+    set Y := (⟪ψ, φ + (∑ X, V X) ψ⟫_ℂ).re - E * ‖ψ‖ ^ 2 + η * ‖ψ‖ ^ 2 with hY
+    have hD0 : 0 ≤ D := tsum_nonneg fun x ↦
+      mul_nonneg (Finset.sum_nonneg fun b _ ↦ hpos b x) (sq_nonneg _)
+    have hDY : D ≤ 4 / 3 * Y := by nlinarith
+    set ε := Real.exp (κ₀ * X₀.card) with hε
+    have hε1 : 1 ≤ ε := Real.one_le_exp (by positivity)
+    have h6 := hT.isQuasiLocal.abs_inner_le hJ hh hT.mem_unitary (by positivity) hCa0 hX₀ hA hAs hα hAα hAP hD
+    have hY0 : 0 ≤ Y := by linarith
+    have hJψ : 0 ≤ J * ‖ψ‖ ^ 2 := by positivity
+    have h7 : D ≤ ε * D := le_mul_of_one_le_left hD0 hε1
+    have h8 : r * ε * D ≤ 1 / 4 * (ε * D) := by
+      rw [mul_assoc]
+      exact mul_le_mul_of_nonneg_right ha1 (by positivity)
+    have h9 : ε * D ≤ ε * (4 / 3 * Y) := mul_le_mul_of_nonneg_left hDY (by positivity)
+    have h10 : 0 ≤ ε * Y := by positivity
+    refine h6.trans ?_
+    rw [mul_assoc α]
+    refine mul_le_mul_of_nonneg_left ?_ hα
+    linarith
+
 /-- **The ground states, the gap and the local observables.** For every `κ₀ > 0` there
 are `a₀ > 0` and `C ≥ 0` with `C a₀ ≤ 1` and the following property. Let `h_b ≥ 0` be finitely many
 energies of the configurations of finitely many sites, with values in `{0} ∪ [J, ∞)`, where `h_b`
@@ -984,58 +1080,14 @@ theorem exists_gap_observable {κ₀ : ℝ} (hκ : 0 < κ₀) :
               3 * ((⟪ψ, φ + (∑ X, V X) ψ⟫_ℂ).re - E * ‖ψ‖ ^ 2 +
                 3 * J * Fintype.card 𝔼 * Real.exp (-(κ₀ / 2 * n₀)) * ‖ψ‖ ^ 2))) ∧
         IsNearlyLocal 𝒞 (C * a) U := by
-  obtain ⟨a₀, C, ha₀, hC, hCa, H⟩ := exists_transform hκ
+  obtain ⟨a₀, C, ha₀, hC, hCa, H⟩ := exists_transform_two_sided hκ
   refine ⟨a₀, C, ha₀, hC, hCa.trans (by norm_num), ?_⟩
   intro 𝔼 κ B _ _ _ h I J n₀ 𝒞 V v a hJ hn₀ hh hI h𝒞 hV hVs hw ha0 ha
-  obtain ⟨U, E, hU, hF, hlow, hform, hQ, hN⟩ := H hJ hn₀ hh hI h𝒞 hV hVs hw ha0 ha
-  have ha1 : C * a ≤ 1 / 4 := (mul_le_mul_of_nonneg_left ha hC).trans hCa
-  have hCa0 : 0 ≤ C * a := mul_nonneg hC ha0
-  have hpos : ∀ b x, 0 ≤ h b x := fun b x ↦ by
-    rcases hh b x with h0 | h0
-    exacts [h0.ge, hJ.le.trans h0]
-  set η : ℝ := 3 * J * Fintype.card 𝔼 * Real.exp (-(κ₀ / 2 * n₀)) with hη
-  have hU2 : ∀ ψ, star U (U ψ) = ψ := DFunLike.congr_fun (Unitary.mem_iff.1 hU).1
-  have hUnorm : ∀ ψ, ‖U ψ‖ = ‖ψ‖ := fun ψ ↦ by
-    have h1 : ⟪U ψ, U ψ⟫_ℂ = ⟪ψ, ψ⟫_ℂ := by
-      rw [← ContinuousLinearMap.adjoint_inner_right]
-      exact congrArg _ (hU2 ψ)
-    rw [@norm_eq_sqrt_re_inner ℂ, @norm_eq_sqrt_re_inner ℂ, h1]
-  refine ⟨U, E, hU, hF, fun ψ φ hφ ↦ ?_, hlow, fun F Δ₀ hFc hF' hΔ₀ hgap ψ hψF hψ φ hφ ↦ ?_,
-    fun X₀ A α hX₀ hA hAs hα hAα hAP ψ φ hφ ↦ ?_, hN⟩
-  · -- the lower bound
-    have h1 : 0 ≤ (1 - C * a) * ∑' x, (∑ b, h b x) * ‖U ψ x‖ ^ 2 :=
-      mul_nonneg (by linarith) (tsum_nonneg fun x ↦
-        mul_nonneg (Finset.sum_nonneg fun b _ ↦ hpos b x) (sq_nonneg _))
-    linarith [(hform ψ φ hφ).2]
-  · -- the gap
-    obtain ⟨h1, h2⟩ := hform ψ φ hφ
-    have h3 := hgap (U ψ) (hF F hFc hF' ψ hψF) hψ h1
-    rw [hUnorm] at h3
-    have h4 := mul_le_mul_of_nonneg_left h3 (by linarith : 0 ≤ 1 - C * a)
-    linarith
-  · -- the local observables
-    obtain ⟨hD, hDle⟩ := hform ψ φ hφ
-    set χ := U ψ with hχ
-    set D := ∑' x, (∑ b, h b x) * ‖χ x‖ ^ 2 with hDdef
-    set Y := (⟪ψ, φ + (∑ X, V X) ψ⟫_ℂ).re - E * ‖ψ‖ ^ 2 + η * ‖ψ‖ ^ 2 with hY
-    have hD0 : 0 ≤ D := tsum_nonneg fun x ↦
-      mul_nonneg (Finset.sum_nonneg fun b _ ↦ hpos b x) (sq_nonneg _)
-    have hDY : D ≤ 4 / 3 * Y := by nlinarith
-    set ε := Real.exp (κ₀ * X₀.card) with hε
-    have hε1 : 1 ≤ ε := Real.one_le_exp (by positivity)
-    have h6 := hQ.abs_inner_le hJ hh hU (by positivity) hCa0 hX₀ hA hAs hα hAα hAP hD
-    have hY0 : 0 ≤ Y := by linarith
-    have hJψ : 0 ≤ J * ‖ψ‖ ^ 2 := by positivity
-    have h7 : D ≤ ε * D := le_mul_of_one_le_left hD0 hε1
-    have h8 : C * a * ε * D ≤ 1 / 4 * (ε * D) := by
-      rw [mul_assoc]
-      exact mul_le_mul_of_nonneg_right ha1 (by positivity)
-    have h9 : ε * D ≤ ε * (4 / 3 * Y) := mul_le_mul_of_nonneg_left hDY (by positivity)
-    have h10 : 0 ≤ ε * Y := by positivity
-    refine h6.trans ?_
-    rw [mul_assoc α]
-    refine mul_le_mul_of_nonneg_left ?_ hα
-    linarith
+  obtain ⟨U, E, hU, hF, hlow, hform, hQ, hN, -⟩ := H hJ hn₀ hh hI h𝒞 hV hVs hw ha0 ha
+  have hT : IsTransform h I J 𝒞 V κ₀ _ (C * a) U E := ⟨hU, hF, hlow, hform, hQ, hN⟩
+  obtain ⟨h1, h2, h3⟩ := hT.gap_observable hκ hJ hh (mul_nonneg hC ha0)
+    ((mul_le_mul_of_nonneg_left ha hC).trans hCa)
+  exact ⟨U, E, hU, hF, h1, hlow, h2, h3, hN⟩
 
 /-- **The ground states and the gap above several patterns are stable.** For every `κ₀ > 0` there
 are `a₀ > 0` and `C ≥ 0` with `C a₀ ≤ 1` and the following property. Let `h_b ≥ 0` be finitely many
