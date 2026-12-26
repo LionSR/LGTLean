@@ -107,15 +107,16 @@ theorem prod_ite_torus (v : Fin D → ZMod L) (u : (Fin D → ZMod L) × Fin D �
 end Torus
 
 variable [MeasurableSpace (specialUnitaryGroup (Fin N) ℂ)]
-  [BorelSpace (specialUnitaryGroup (Fin N) ℂ)] {μ : Measure (specialUnitaryGroup (Fin N) ℂ)}
-  [IsProbabilityMeasure μ]
-  {b : Module.Basis (Σ J, d J × d J) ℂ (Space D₀)} {κ : Type*} [Fintype κ] [DecidableEq κ]
-  {T : κ → lieAlgebra D₀} {C : ι → ℝ} {o : Σ J, d J × d J}
+variable [BorelSpace (specialUnitaryGroup (Fin N) ℂ)]
+variable {μ : Measure (specialUnitaryGroup (Fin N) ℂ)} [IsProbabilityMeasure μ]
+variable {b : Module.Basis (Σ J, d J × d J) ℂ (Space (specialUnitaryHom (Fin N)))}
+variable {κ : Type*} [Fintype κ] [DecidableEq κ] {T : κ → lieAlgebra (specialUnitaryHom (Fin N))}
+variable {C : ι → ℝ} {o : Σ J, d J × d J}
 
 omit [DecidableEq κ] in
 /-- **The second gap of the electric energy**: there is `δ₀ > 0` such that no Casimir number lies
 strictly between `c₁` and `c₁ + δ₀`. -/
-theorem exists_second_gap {c : ℝ}
+theorem exists_second_gap (R : IrrepFamily (specialUnitaryGroup (Fin N) ℂ) d) {c : ℝ}
     (hlb : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup T b
       (fun x ↦ C x.1) o c) (c₁ : ℝ) : ∃ δ₀ : ℝ, 0 < δ₀ ∧ ∀ J, c₁ < C J → c₁ + δ₀ ≤ C J := by
   have hfin : {y : ℝ | ∃ J, C J = y ∧ c₁ < y ∧ y ≤ c₁ + 1}.Finite := by
@@ -185,7 +186,7 @@ theorem exists_stringGap (hN : 2 ≤ N) (hb : IsIrrepBasis R b) (hT : IsColourBa
   have : Nontrivial (Fin N) := Fin.nontrivial_iff_two_le.2 hN
   set cF := fundamentalCasimir (Fin N) with hcF
   have hcF0 : 0 < cF := fundamentalCasimir_pos
-  obtain ⟨δ₀, hδ₀, hgap⟩ := exists_second_gap (R := R) hlb cF
+  obtain ⟨δ₀, hδ₀, hgap⟩ := exists_second_gap R hlb cF
   choose u hu using exists_unit_centre R hz₀
   -- the labels
   have hne : ∀ J : ι, ∃ a : d J, True := fun J ↦ by
