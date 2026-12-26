@@ -18,9 +18,9 @@ fillings in the orders two to four are, with the chemical potential,
 
 `n_z` the number of the full neighbours of the vertex `z` of the other sublattice, and
 `0 < h < 2 W`. If the terms of the fifth order are small compared to `J₂ = min(h / 2, W - h / 2)`,
-the Hamiltonian has on the gauge-invariant states, for all numbers of fermions together, two low energies, in a
-window that is exponentially small in the length of the ring, and the gap `(1 - ε) J₂` above them
-(`LGT.YangMills.MatterSites.exists_crystal`).
+the Hamiltonian has on the gauge-invariant states, for all numbers of fermions together, two low
+energies, in a window that is exponentially small in the length of the ring, and the gap
+`2 (1 - ε) J₂` above them (`LGT.YangMills.MatterSites.exists_crystal`).
 
 The energies `D₀` that `LGT.YangMills.MatterSites.wallEnergy` gives to the vertices of `A` that are
 neither empty nor full do not occur in the Hamiltonian. On the gauge-invariant states such a vertex
@@ -408,8 +408,127 @@ theorem IsRing.eq_or_eq_univ {G : Type*} [Group G] {n : Type*} [Fintype n] [Line
   cases h2 : (ν₀ v₀ ^^ isOff false x v₀)
   exacts [.inl (key _ h2), .inr (key _ h2)]
 
+/-- **Walls come in pairs**: if there is a wall on a ring, there is a second one. -/
+theorem IsRing.exists_second_wall {V E : Type*} [Fintype V] {Λ : Lattice V E} {s : V → Bool}
+    {σ : Equiv.Perm V} {e₁ e₂ : V → E} {ν₀ : V → Bool} (hR : IsRing Λ s σ e₁ e₂ ν₀) (ν : V → Bool)
+    {v : V} (hv : s v = false) (h : ν (σ v) = ν v) :
+    ∃ v', s v' = false ∧ v' ≠ v ∧ ν (σ v') = ν v' := by
+  classical
+  let k : V → Bool := fun w ↦ ν₀ w ^^ ν w
+  have hk : ∀ w, s w = false → (ν (σ w) = ν w ↔ k (σ w) = !k w) := fun w hw ↦ by
+    simp only [k, hR.alternating w hw]
+    cases ν₀ w <;> cases ν w <;> cases ν (σ w) <;> decide
+  set A := Finset.univ.filter fun w ↦ s w = false ∧ k w = true with hA
+  set A' := Finset.univ.filter fun w ↦ s w = false ∧ k (σ w) = true with hA'
+  have h1 : A'.card = A.card := Finset.card_equiv σ fun w ↦ by
+    simp only [hA, hA', Finset.mem_filter, Finset.mem_univ, true_and, hR.sublattice]
+  have h2 : (A' \ A).card = (A \ A').card := Finset.card_sdiff_comm h1
+  have h3 := (hk v hv).1 h
+  cases h4 : k v
+  · rw [h4, Bool.not_false] at h3
+    have h5 : v ∈ A' \ A := by simp [hA, hA', hv, h3, h4]
+    obtain ⟨w, hw⟩ := Finset.card_pos.1 (h2 ▸ Finset.card_pos.2 ⟨v, h5⟩)
+    simp only [hA, hA', Finset.mem_sdiff, Finset.mem_filter, Finset.mem_univ, true_and, not_and,
+      Bool.not_eq_true] at hw
+    refine ⟨w, hw.1.1, fun h6 ↦ ?_, (hk w hw.1.1).2 ?_⟩
+    · rw [h6, h4] at hw; exact Bool.false_ne_true hw.1.2
+    · rw [hw.2 hw.1.1, hw.1.2]; rfl
+  · rw [h4, Bool.not_true] at h3
+    have h5 : v ∈ A \ A' := by simp [hA, hA', hv, h3, h4]
+    obtain ⟨w, hw⟩ := Finset.card_pos.1 (h2.symm ▸ Finset.card_pos.2 ⟨v, h5⟩)
+    simp only [hA, hA', Finset.mem_sdiff, Finset.mem_filter, Finset.mem_univ, true_and, not_and,
+      Bool.not_eq_true] at hw
+    have h7 := hw.2 hw.1.1
+    refine ⟨w, hw.1.1, fun h6 ↦ ?_, (hk w hw.1.1).2 ?_⟩
+    · rw [h6, h4] at h7; exact Bool.false_ne_true h7.symm
+    · rw [h7, hw.1.2]; rfl
+
+/-- **The energy above the two alternating states** is at least that of two walls, on the
+configurations that occur in gauge-invariant states. -/
+theorem IsRing.two_mul_le_energy {G : Type*} [Group G] {n : Type*} [Fintype n] [LinearOrder n]
+    [Nonempty n] {D : G →* Matrix n n ℂ} {κ V E ι : Type*} [DecidableEq V] [DecidableEq E]
+    [Fintype V] [Fintype E] [Fintype ι] [TopologicalSpace G] [CompactSpace G] [MeasurableSpace G]
+    [BorelSpace G] [IsTopologicalGroup G] {b : Module.Basis κ ℂ (Space D)} {Λ : Lattice V E}
+    {o : κ} {u : Bool → E → κ → ℝ} {Ji m₀ a₀ C J D₀ h W J₂ : ℝ} {s : V → Bool} {ev : κ → ℝ}
+    {T : ι → lieAlgebra D} {μ : Measure G}
+    [IsProbabilityMeasure μ] [μ.IsMulLeftInvariant] {hD : Continuous D}
+    {hU : ∀ g, D g ∈ Matrix.unitaryGroup n ℂ} {c : ℝ} (hb : IsLinkBasis μ hD hU T b ev o c)
+    {z₀ : G} {ζ : ℂ} (hζ : IsPrimitiveRoot ζ (Fintype.card n)) (hz₀ : D z₀ = ζ • 1)
+    {σ : Equiv.Perm V} {e₁ e₂ : V → E} {ν₀ : V → Bool} (hR : IsRing Λ s σ e₁ e₂ ν₀)
+    (hm : IsFreeModel o u Ji m₀ s a₀ C ev n T Λ J) (hA : ∃ v, s v = false) (hJ₂ : 0 < J₂)
+    (hD₀ : J₂ ≤ D₀) (hh : J₂ ≤ h / 2) (hW : J₂ ≤ W - h / 2) (hJ : 2 * J₂ ≤ J)
+    {ψ : ConfigL2 (E ⊕ V) (κ × Finset n)}
+    (hψ : ψ ∈ physicalSubspace b (FermionFock.basis n) Λ (fun _ : V ↦ FermionFock.matter D) o ∅)
+    {x : E ⊕ V → κ × Finset n} (hx : ψ x ≠ 0) (h₀ : x ≠ alternatingState n E o s ν₀ false)
+    (h₁ : x ≠ alternatingState n E o s ν₀ true) :
+    2 * J₂ ≤ ∑ i, Sum.elim (freeEnergy o u s m₀ Ji) (wallEnergy Λ s D₀ h W) i x := by
+  classical
+  have hle : ∀ i, Sum.elim (freeEnergy o u s m₀ Ji) (wallEnergy Λ s D₀ h W) i x = 0 ∨
+      J₂ ≤ Sum.elim (freeEnergy o u s m₀ Ji) (wallEnergy Λ s D₀ h W) i x := fun i ↦ by
+    rcases i with i | i
+    · exact (hm.eq_zero_or_le i x).imp id fun h ↦ by
+        change _ ≤ freeEnergy o u s m₀ Ji i x
+        linarith
+    · exact wallEnergy_eq_zero_or_le hD₀ hh hW i x
+  have hpos : ∀ i, 0 ≤ Sum.elim (freeEnergy o u s m₀ Ji) (wallEnergy Λ s D₀ h W) i x := fun i ↦
+    (hle i).elim (fun h ↦ h.ge) fun h ↦ hJ₂.le.trans h
+  by_cases h0 : ∀ i, freeEnergy o u s m₀ Ji i x = 0
+  swap
+  · push Not at h0
+    obtain ⟨i, hi⟩ := h0
+    refine (hJ.trans ((hm.eq_zero_or_le i x).resolve_left hi)).trans ?_
+    exact Finset.single_le_sum (f := fun i ↦ Sum.elim (freeEnergy o u s m₀ Ji)
+      (wallEnergy Λ s D₀ h W) i x) (fun j _ ↦ hpos j) (Finset.mem_univ (.inl i))
+  -- no energy of the first scale
+  have h2 : ∀ v, (x (.inr v)).2 = fill n (s v || fillingOf x v) := fun v ↦ congrArg Prod.snd
+    (eq_fillingState_of_mem hm hU hb hζ hz₀ hψ hx (X := Finset.univ)
+      (energyLabel_eq_zero_iff.2 fun i _ ↦ h0 i) (Finset.mem_univ _))
+  have hh0 : 0 < h / 2 := hJ₂.trans_le hh
+  have hW0 : 0 < W - h / 2 := hJ₂.trans_le hW
+  have hwall : ∀ v, s v = false → isOff false x (σ v) = isOff false x v →
+      J₂ ≤ Sum.elim (freeEnergy o u s m₀ Ji) (wallEnergy Λ s D₀ h W)
+        (.inr (.inr (fullEnd Λ s (e₁ v)))) x := fun v hv h3 ↦ by
+    refine (hle _).resolve_left fun h4 ↦ ?_
+    change wallEnergy Λ s D₀ h W (.inr (fullEnd Λ s (e₁ v))) x = 0 at h4
+    rw [hR.wallEnergy_eq hm.bipartite hv] at h4
+    have h5 := eq_not_of_wallValue hh0 hW0 h4
+    rw [h3] at h5
+    revert h5
+    cases isOff false x v <;> simp
+  obtain ⟨v, hv, h3⟩ : ∃ v, s v = false ∧ isOff false x (σ v) = isOff false x v := by
+    by_contra h4
+    push Not at h4
+    refine (hR.eq_or_eq_univ hm (D₀ := D₀) (hJ₂.trans_le hD₀).ne' hh0 hW0 hA
+      fun i ↦ ?_).elim h₀ h₁
+    rcases i with i | v | z
+    · exact h0 i
+    · change (if s v = false ∧ (x (.inr v)).2.card ≠ 0 ∧ (x (.inr v)).2.card ≠ Fintype.card n
+        then D₀ else 0) = 0
+      rw [ite_eq_right]
+      rintro ⟨-, h6, h7⟩
+      rw [h2] at h6 h7
+      revert h6 h7
+      cases (s v || fillingOf x v) <;> simp [fill]
+    · change wallEnergy Λ s D₀ h W (.inr z) x = 0
+      cases hz : s z
+      · simp only [wallEnergy, hz]; rfl
+      · obtain ⟨v, hv, rfl⟩ := hR.exists_eq z hz
+        rw [hR.wallEnergy_eq hm.bipartite hv]
+        have h5 := h4 v hv
+        revert h5
+        cases isOff false x v <;> cases isOff false x (σ v) <;> simp [wallValue]
+  obtain ⟨v', hv', hne, h4⟩ := hR.exists_second_wall _ hv h3
+  have hne' : (.inr (.inr (fullEnd Λ s (e₁ v'))) : (E × Bool ⊕ (V ⊕ (E ⊕ V))) ⊕ (V ⊕ V)) ≠
+      .inr (.inr (fullEnd Λ s (e₁ v))) := fun h5 ↦
+    hne (hR.injective _ _ hv' hv (Sum.inr.inj (Sum.inr.inj h5)))
+  calc 2 * J₂ ≤ _ := by linarith [hwall v' hv' h4, hwall v hv h3]
+    _ = ∑ i ∈ {.inr (.inr (fullEnd Λ s (e₁ v'))), .inr (.inr (fullEnd Λ s (e₁ v)))},
+        Sum.elim (freeEnergy o u s m₀ Ji) (wallEnergy Λ s D₀ h W) i x :=
+      (Finset.sum_pair hne').symm
+    _ ≤ _ := Finset.sum_le_sum_of_subset_of_nonneg (Finset.subset_univ _) fun i _ _ ↦ hpos i
+
 /-- **The low states of the second problem**: terms of the size `a₃` relative to the energies of
-both scales leave two low states with the gap `(1 - ε) J₂`. -/
+both scales leave two low states with the gap `2 (1 - ε) J₂`. -/
 theorem exists_crystal_scale {G : Type*} [Group G] {n : Type*} [Fintype n] [LinearOrder n]
     [Nonempty n] {D : G →* Matrix n n ℂ} {κ ι : Type*} [Fintype ι] [DecidableEq ι]
     [TopologicalSpace G] [CompactSpace G] [MeasurableSpace G] [BorelSpace G]
@@ -417,7 +536,8 @@ theorem exists_crystal_scale {G : Type*} [Group G] {n : Type*} [Fintype n] [Line
     {hD : Continuous D} {hU : ∀ g, D g ∈ Matrix.unitaryGroup n ℂ}
     {T : ι → lieAlgebra D} (hT : IsColourBasis T) {b : Module.Basis κ ℂ (Space D)} {ev : κ → ℝ}
     {o : κ} {c : ℝ} (hc : 0 ≤ c) (hb : IsLinkBasis μ hD hU T b ev o c)
-    (hdet : ∀ g, (D g).det = 1) (q : ℕ) {ε : ℝ} (hε : 0 < ε) :
+    (hdet : ∀ g, (D g).det = 1) {z₀ : G} {ζ : ℂ} (hζ : IsPrimitiveRoot ζ (Fintype.card n))
+    (hz₀ : D z₀ = ζ • 1) (q : ℕ) {ε : ℝ} (hε : 0 < ε) :
     ∃ a₃ : ℝ, 0 < a₃ ∧ ∀ {V E P : Type*} [DecidableEq V] [DecidableEq E] [Fintype V] [Fintype E]
       {Λ : Lattice V E} {plaq : P → Σ x : V, Λ.Path x x} {u : Bool → E → κ → ℝ}
       {Ji m₀ a₀ C J : ℝ} {s : V → Bool} (r : V ↪ ℕ),
@@ -428,19 +548,19 @@ theorem exists_crystal_scale {G : Type*} [Group G] {n : Type*} [Fintype n] [Line
       ∀ {σV : Equiv.Perm V} {σE : Equiv.Perm E} {σP : Equiv.Perm P} {e₁ e₂ : V → E}
         {ν₀ : V → Bool}, MatterLattice.IsLatticeSymmetry Λ plaq σV σE σP →
       (∀ g e k, u g (σE e) k = u g e k) → IsRing Λ s σV e₁ e₂ ν₀ → (∃ v, s v = false) →
-      ∀ {J₂ h W : ℝ}, 0 < J₂ → J₂ ≤ J → J₂ ≤ h / 2 → J₂ ≤ W - h / 2 →
+      ∀ {J₂ h W : ℝ}, 0 < J₂ → 2 * J₂ ≤ J → J₂ ≤ h / 2 → J₂ ≤ W - h / 2 →
       ∀ {Vt : OpFamily (E ⊕ V) (κ × Finset n)} {v : Finset (E ⊕ V) → ℝ},
       IsBoundedFamily (Sum.elim (freeEnergy o u s m₀ Ji) (wallEnergy Λ s J₂ h W))
         (Sum.elim freeSupport (scaleSupport Λ s)) J₂ (wallSpace b Λ o u Ji m₀ s J₂ h W r) Vt v →
       (∀ Y, IsSelfAdjoint (Vt Y)) →
       conjFamily (MatterLattice.siteEquiv σV σE) (fockSymmetry b Λ r σV σE) Vt = Vt →
       HasWeight 1 v a₃ → ∀ {η : ℝ}, η = 3 * J₂ * Fintype.card (E ⊕ V) *
-        Real.exp (-(1 / 2 * Fintype.card {v // s v = false})) → 2 * η < (1 - ε) * J₂ →
+        Real.exp (-(1 / 2 * Fintype.card {v // s v = false})) → 2 * η < (1 - ε) * (2 * J₂) →
       ∃ (Ψ : Fin 2 → ConfigL2 (E ⊕ V) (κ × Finset n)) (E' : Fin 2 → ℝ) (E₀ : ℝ),
         IsGappedGroundSpaceOn
           (physicalSubspace b (FermionFock.basis n) Λ (fun _ : V ↦ FermionFock.matter D) o ∅)
           (fun x ↦ ∑ i, Sum.elim (freeEnergy o u s m₀ Ji) (wallEnergy Λ s J₂ h W) i x)
-          (∑ Y, Vt Y) Ψ E' E₀ (2 * η) ((1 - ε) * J₂) ∧
+          (∑ Y, Vt Y) Ψ E' E₀ (2 * η) ((1 - ε) * (2 * J₂)) ∧
         ∀ i, Ψ i ∈ numberSubspace κ V E (Finset.card : Finset n → ℕ)
           (Fintype.card n * fullNumber s ν₀) := by
   obtain ⟨a₂, C₂, ha₂, hC₂, -, H⟩ :=
@@ -527,7 +647,7 @@ theorem exists_crystal_scale {G : Type*} [Group G] {n : Type*} [Fintype n] [Line
     exact (ketL2_fillingState_mem (Λ := Λ) hU hb hdet _).2
   have hle : ∀ i x, h₂ i x = 0 ∨ J₂ ≤ h₂ i x := fun i x ↦ by
     rcases i with i | i
-    · exact (hmod.eq_zero_or_le i x).imp id fun h ↦ hJ₂J.trans h
+    · exact (hmod.eq_zero_or_le i x).imp id fun h ↦ (by linarith : J₂ ≤ J).trans h
     · exact wallEnergy_eq_zero_or_le le_rfl hJh hJW i x
   have hne : alternatingState (κ := κ) n E o s ν₀ false ≠ alternatingState n E o s ν₀ true := by
     obtain ⟨v, hv⟩ := hA
@@ -536,7 +656,7 @@ theorem exists_crystal_scale {G : Type*} [Group G] {n : Type*} [Fintype n] [Line
   have hC1 := mul_le_mul_of_nonneg_right hCa₃ hJ₂0.le
   obtain ⟨Ψ, E', E₀, h1, -, hF⟩ := H (I := Sum.elim freeSupport (scaleSupport Λ s)) (F := K)
     (d' := d') (S := {x | ∀ v, (x (.inr v)).1 = o}) (D := MatterLattice.energyBox E V (Finset n) ev)
-    (Δ₀ := J₂) (η := η) hJ₂0 (Fintype.card_pos_iff.2 (hA.elim fun v hv ↦ ⟨⟨v, hv⟩⟩)) hle
+    (Δ₀ := 2 * J₂) (η := η) hJ₂0 (Fintype.card_pos_iff.2 (hA.elim fun v hv ↦ ⟨⟨v, hv⟩⟩)) hle
     (fun i ↦ by
       rcases i with i | i
       exacts [freeSupport_nonempty i, scaleSupport_nonempty i])
@@ -546,20 +666,14 @@ theorem exists_crystal_scale {G : Type*} [Group G] {n : Type*} [Fintype n] [Line
     (fun x hx ↦ hR.eq_or_eq_univ hmod hJ₂0.ne' hh0 hW0 hA hx) hKc (hket false) (hket true)
     (fun X A hA ψ hψ ↦ freeSpace_apply_mem_physicalSubspace hl hr hU r (hfree hA) hψ)
     hphaseK hd' hdd (fun ψ hψ x hx ↦ apply_eq_zero_of_idle _ _ hψ hx) hfin
-    MatterLattice.monotone_energyBox (MatterLattice.exists_mem_energyBox hev) hJ₂0.le
+    MatterLattice.monotone_energyBox (MatterLattice.exists_mem_energyBox hev) (by linarith)
     (fun χ hχ h0 h0' hsum ↦ by
       rw [← tsum_norm_sq, ← tsum_mul_left]
-      refine ((FluxTail.summable_norm_sq χ).mul_left J₂).tsum_le_tsum (fun x ↦ ?_) hsum
-      by_cases hx : ∀ i, h₂ i x = 0
-      · have h2 : χ x = 0 := by
-          rcases hR.eq_or_eq_univ hmod hJ₂0.ne' hh0 hW0 hA hx with rfl | rfl
-          exacts [h0, h0']
-        simp [h2]
-      · push Not at hx
-        obtain ⟨i, hi⟩ := hx
-        refine mul_le_mul_of_nonneg_right (((hle i x).resolve_left hi).trans ?_) (sq_nonneg _)
-        exact Finset.single_le_sum (f := fun i ↦ h₂ i x) (fun j _ ↦ (hle j x).elim
-          (fun h ↦ h.ge) fun h ↦ hJ₂0.le.trans h) (Finset.mem_univ i))
+      refine ((FluxTail.summable_norm_sq χ).mul_left (2 * J₂)).tsum_le_tsum (fun x ↦ ?_) hsum
+      by_cases hx : χ x = 0
+      · simp [hx]
+      · exact mul_le_mul_of_nonneg_right (hR.two_mul_le_energy hb hζ hz₀ hmod hA hJ₂0 le_rfl hJh
+          hJW hJ₂J hχ hx (fun h ↦ hx (h ▸ h0)) fun h ↦ hx (h ▸ h0')) (sq_nonneg _))
     hη (by linarith)
   exact ⟨Ψ, E', E₀, ⟨h1.mem, h1.orthonormal, h1.eigen, h1.le_energy, h1.energy_le,
     fun y hy hfin h0 ↦ (mul_le_mul_of_nonneg_right (by linarith) (sq_nonneg _)).trans
@@ -576,12 +690,13 @@ number `N`, the largest number `q` of links at a vertex, and `ε`. The hypothese
 * couplings that are a bounded family of the size `a ≤ a₁` with the exponential weight `c₀`;
 * `N |ξ| ≤ a₁ J`, `0 < J₂ ≤ a₁ J`, `a⁵ J ≤ a₁ J₂` and `J₂ ≤ min(h / 2, W - h / 2)`;
 * the form of the energies of the fillings;
-* a long ring: `2 η < (1 - ε) J₂` for `η = 3 J₂ (|E| + |V|) e^{-|A| / 2}`.
+* a long ring: `2 η < 2 (1 - ε) J₂` for `η = 3 J₂ (|E| + |V|) e^{-|A| / 2}`.
 
 On all gauge-invariant states the operator `H₀ + ∑_i t_i - ξ n`, `n` the number of the fermions, has
 two orthonormal eigenvectors with energies in `[E₀, E₀ + 2 η]`, and it is at least
-`E₀ + (1 - ε) J₂` on the vectors that are orthogonal to both. The two eigenvectors have exactly the
-number of fermions of the alternating filling. -/
+`E₀ + 2 (1 - ε) J₂` on the vectors that are orthogonal to both: walls come in pairs
+(`LGT.YangMills.MatterSites.IsRing.exists_second_wall`), and one of them costs at least `J₂`. The two
+eigenvectors have exactly the number of fermions of the alternating filling. -/
 theorem exists_crystal {G : Type*} [Group G] {n : Type*} [Fintype n] [LinearOrder n]
     [Nonempty n] {D : G →* Matrix n n ℂ} {κ ι : Type*} [Fintype ι] [DecidableEq ι]
     [TopologicalSpace G] [CompactSpace G] [MeasurableSpace G] [BorelSpace G]
@@ -612,15 +727,15 @@ theorem exists_crystal {G : Type*} [Group G] {n : Type*} [Fintype n] [LinearOrde
       (∀ ν : V → Bool, fillingEnergy b plaq β t r hm ν - ξ * (Fintype.card n * fullNumber s ν) =
         e₀ + ∑ z, if s z = true then wallValue h W (fullNeighbours Λ s ν z) else 0) →
       ∀ {η : ℝ}, η = 3 * J₂ * Fintype.card (E ⊕ V) *
-        Real.exp (-(1 / 2 * Fintype.card {v // s v = false})) → 2 * η < (1 - ε) * J₂ →
+        Real.exp (-(1 / 2 * Fintype.card {v // s v = false})) → 2 * η < (1 - ε) * (2 * J₂) →
       ∃ (Ψ : Fin 2 → ConfigL2 (E ⊕ V) (κ × Finset n)) (E' : Fin 2 → ℝ) (E₀ : ℝ),
         IsGappedGroundSpaceOn
           (physicalSubspace b (FermionFock.basis n) Λ (fun _ : V ↦ FermionFock.matter D) o ∅)
           (fun x ↦ ∑ i, freeEnergy o u s m₀ Ji i x - ξ * (totalNumber Finset.card x : ℕ))
-          (∑ i, quarkTerm b Λ plaq β t r i) Ψ E' E₀ (2 * η) ((1 - ε) * J₂) ∧
+          (∑ i, quarkTerm b Λ plaq β t r i) Ψ E' E₀ (2 * η) ((1 - ε) * (2 * J₂)) ∧
         ∀ i, Ψ i ∈ numberSubspace κ V E (Finset.card : Finset n → ℕ)
           (Fintype.card n * fullNumber s ν₀) := by
-  obtain ⟨a₃, ha₃, H₂⟩ := exists_crystal_scale hT hc hb hdet q hε
+  obtain ⟨a₃, ha₃, H₂⟩ := exists_crystal_scale hT hc hb hdet hζ hz₀ q hε
   obtain ⟨a₁, c₀, ha₁, hc₀, ha₁', H₁⟩ := exists_scaled_terms_of hb hUl hζ hz₀ hN
     ((1 + 2 * q) * (1 + q)) ((1 + q) * (1 + 2 * q)) (by nlinarith) (half_pos ha₃)
   set k₀ : ℝ := ((1 + q) * (1 + 2 * q) : ℕ) * Real.exp (1 * ((1 + 2 * q) * (1 + q) : ℕ)) with hk₀
@@ -634,9 +749,10 @@ theorem exists_crystal {G : Type*} [Group G] {n : Type*} [Fintype n] [LinearOrde
   classical
   have hJ := hmod.pos
   have hmin : min a₁ (a₃ / 2 / k₀) ≤ a₁ := min_le_left _ _
-  have hJ₂J' : J₂ ≤ J := hJ₂J.trans (by
-    have h1 : min a₁ (a₃ / 2 / k₀) ≤ 1 := hmin.trans (ha₁'.trans (by norm_num))
-    exact mul_le_of_le_one_left hJ.le h1)
+  have hJ₂J' : 2 * J₂ ≤ J := by
+    have h1 : min a₁ (a₃ / 2 / k₀) ≤ 1 / 2 := hmin.trans (ha₁'.trans (by norm_num))
+    have h2 := mul_le_mul_of_nonneg_right h1 hJ.le
+    linarith
   have hsp : HasSimplePlaquettes plaq := ⟨fun p ↦ isEmptyElim p, fun p ↦ isEmptyElim p,
     fun p ↦ isEmptyElim p⟩
   -- the couplings on connected sets

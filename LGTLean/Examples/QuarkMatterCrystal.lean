@@ -25,14 +25,15 @@ empty sublattice contains a baryon.
 
 `LGT.YangMills.IsQuarkLinkBasis.exists_crystal`: **there are two crystal states and a gap, uniformly
 in the length of the ring.** For every `ε > 0` there are `x₀, C₀ > 0`, which depend on `N` and `ε`
-only, with the following property. Let `θ ≤ x₀ Δ` and `12 L e^{-L/4} < 1 - ε`, and let the hopping
+only, with the following property. Let `θ ≤ x₀ Δ` and `6 L e^{-L/4} < 1 - ε`, and let the hopping
 amplitudes be invariant under the translation by two sites. Then there is `μ_c` with
 `|μ_c - M - 2 τ² / (2 M + σ)| ≤ C₀ θ⁴ / Δ³` such that for `0 < ε' ≤ 1`, **in the window
 `ε' W ≤ h ≤ (2 - ε') W` and for couplings with `θ⁵ / Δ⁴ ≤ x₀ ε' W`**, on the gauge-invariant states
 with all numbers of quarks together,
 
-* `H` has two orthonormal eigenvectors with energies in `[E₀, E₀ + 12 L e^{-L/4} J₂]`,
-  `J₂ = min(h / 2, W - h / 2)`, and `H ≥ E₀ + (1 - ε) J₂` on the vectors orthogonal to both;
+* `H` has two orthonormal eigenvectors with energies in `[E₀, E₀ + 6 L e^{-L/4} D]`,
+  `D = min(h, 2 W - h)`, and `H ≥ E₀ + (1 - ε) D` on the vectors orthogonal to both: one baryon less
+  costs the energy `h`, one more costs `2 W - h`;
 * both have exactly `3 N L / 4` quarks: the filled sublattice and one baryon on every second vertex
   of the other one.
 
@@ -43,10 +44,8 @@ of the window at fixed couplings. The condition on `L` depends on `ε` only.
 
 **What is not shown.** The low vectors are obtained by a unitary operator from the two alternating
 fillings; that their densities of baryons alternate, a long-range order in the ground states, is not
-stated here. The gap `min(h / 2, W - h / 2)` is the energy of one wall. On a ring walls come in
-pairs, so a gap near `min(h, 2 W - h)` is expected; it is not shown. The theorem is on the site
-picture of the states (`LGT.YangMills.MatterSites.physicalSubspace`), at strong coupling and a fixed
-lattice spacing; nothing is claimed on the continuum limit. In dimension one there is no magnetic
+stated here. The theorem is on the site picture of the states
+(`LGT.YangMills.MatterSites.physicalSubspace`), at strong coupling and a fixed lattice spacing; nothing is claimed on the continuum limit. In dimension one there is no magnetic
 energy, and nothing is claimed for `d ≥ 2`.
 -/
 
@@ -134,7 +133,7 @@ theorem IsQuarkLinkBasis.exists_crystal_ring (hN : 3 ≤ N) (hT : IsColourBasis 
     {κ : Type} {b : Module.Basis κ ℂ (Space (specialUnitaryHom (Fin N)))} {ev : κ → ℝ} {o : κ}
     (hq : IsQuarkLinkBasis μ T b ev o) {ε : ℝ} (hε : 0 < ε) :
     ∃ x₀ : ℝ, 0 < x₀ ∧ ∀ {L : ℕ} [NeZero L], 4 ∣ L →
-      12 * L * Real.exp (-(L / 4)) < 1 - ε →
+      6 * L * Real.exp (-(L / 4)) < 1 - ε →
       ∀ (r : (Fin 1 → ZMod L) ↪ ℕ) {a₀ M θ τ : ℝ} {m : (Fin 1 → ZMod L) → ℝ}
         {β : (Fin 1 → ZMod L) × {μν : Fin 1 × Fin 1 // μν.1 < μν.2} → ℂ}
         {t : (Fin 1 → ZMod L) × Fin 1 → ℂ}
@@ -152,10 +151,10 @@ theorem IsQuarkLinkBasis.exists_crystal_ring (hN : 3 ≤ N) (hT : IsColourBasis 
             (fun _ ↦ FermionFock.matter (specialUnitaryHom (Fin N))) o ∅)
           (MatterLattice.latticeEnergy ev (fun _ ↦ a₀) fun v S ↦ (m v - s') * S.card)
           (∑ i, quarkTerm b (hypercubicTorus L 1) (hypercubicSquares L 1) β t r i) Ψ E' E₀
-          (12 * L * Real.exp (-(L / 4)) * min (h / 2)
-            (repulsion (Fin N) (a₀ * fundamentalCasimir (Fin N)) (2 * M) * τ ^ 4 - h / 2))
-          ((1 - ε) * min (h / 2)
-            (repulsion (Fin N) (a₀ * fundamentalCasimir (Fin N)) (2 * M) * τ ^ 4 - h / 2)) ∧
+          (6 * L * Real.exp (-(L / 4)) * min h (2 *
+            (repulsion (Fin N) (a₀ * fundamentalCasimir (Fin N)) (2 * M) * τ ^ 4) - h))
+          ((1 - ε) * min h (2 *
+            (repulsion (Fin N) (a₀ * fundamentalCasimir (Fin N)) (2 * M) * τ ^ 4) - h)) ∧
         ∃ Q : ℕ, 4 * Q = 3 * N * L ∧ ∀ i, Ψ i ∈ numberSubspace κ (Fin 1 → ZMod L)
           ((Fin 1 → ZMod L) × Fin 1) (Finset.card : Finset (Fin N) → ℕ) Q := by
   classical
@@ -222,10 +221,13 @@ theorem IsQuarkLinkBasis.exists_crystal_ring (hN : 3 ≤ N) (hT : IsColourBasis 
     rw [Fintype.card_sum, Fintype.card_prod, hcV]
     push_cast
     simp; ring
-  have hη : 12 * L * Real.exp (-(L / 4)) * J₂ = 2 * (3 * J₂ *
+  have hmin : min h (2 * W - h) = 2 * J₂ := by
+    rw [hJ₂, mul_min_of_nonneg _ _ (by norm_num : (0 : ℝ) ≤ 2)]
+    congr 1 <;> ring
+  have hη : 6 * L * Real.exp (-(L / 4)) * min h (2 * W - h) = 2 * (3 * J₂ *
       Fintype.card ((Fin 1 → ZMod L) × Fin 1 ⊕ (Fin 1 → ZMod L)) *
         Real.exp (-(1 / 2 * Fintype.card {v // s v = false}))) := by
-    rw [hcA, hcE, show (1 / 2 * (L / 2) : ℝ) = L / 4 by ring]; ring
+    rw [hmin, hcA, hcE, show (1 / 2 * (L / 2) : ℝ) = L / 4 by ring]; ring
   have hv : ∃ v, s v = false := by
     have h6 : 0 < Fintype.card {v // s v = false} := by
       have : (0 : ℝ) < Fintype.card {v // s v = false} := by
@@ -251,8 +253,8 @@ theorem IsQuarkLinkBasis.exists_crystal_ring (hN : 3 ≤ N) (hT : IsColourBasis 
       have h6 := hmod.filling.wall (card_freeEnd_torus hs hL3) hR (s' - M) ν
       rw [hhξ] at h6
       exact h6) rfl
-    (by rw [← hη]; exact mul_lt_mul_of_pos_right hLε h3)
-  rw [← hη] at hE₀
+    (by rw [← hη, hmin]; exact mul_lt_mul_of_pos_right hLε (by linarith))
+  rw [← hη, ← hmin] at hE₀
   refine ⟨Ψ, _, _, hE₀.congr_on (E' := -(2 * M * (Fintype.card (Fin N) *
     (Finset.univ.filter fun v ↦ s v = true).card))) fun ψ hψ x ↦ ?_, _, ?_, hQ⟩
   swap
@@ -287,7 +289,7 @@ theorem IsQuarkLinkBasis.exists_crystal (hN : 3 ≤ N) (hT : IsColourBasis T)
     {κ : Type} {b : Module.Basis κ ℂ (Space (specialUnitaryHom (Fin N)))} {ev : κ → ℝ} {o : κ}
     (hq : IsQuarkLinkBasis μ T b ev o) {ε : ℝ} (hε : 0 < ε) :
     ∃ x₀ C₀ : ℝ, 0 < x₀ ∧ 0 < C₀ ∧ ∀ {L : ℕ} [NeZero L], 4 ∣ L →
-      12 * L * Real.exp (-(L / 4)) < 1 - ε →
+      6 * L * Real.exp (-(L / 4)) < 1 - ε →
       ∀ (r : (Fin 1 → ZMod L) ↪ ℕ) {a₀ M θ τ : ℝ} {m : (Fin 1 → ZMod L) → ℝ}
         (β : (Fin 1 → ZMod L) × {μν : Fin 1 × Fin 1 // μν.1 < μν.2} → ℂ)
         {t : (Fin 1 → ZMod L) × Fin 1 → ℂ},
@@ -306,8 +308,7 @@ theorem IsQuarkLinkBasis.exists_crystal (hN : 3 ≤ N) (hT : IsColourBasis T)
               (fun _ ↦ FermionFock.matter (specialUnitaryHom (Fin N))) o ∅)
             (MatterLattice.latticeEnergy ev (fun _ ↦ a₀) fun v S ↦ (m v - s') * S.card)
             (∑ i, quarkTerm b (hypercubicTorus L 1) (hypercubicSquares L 1) β t r i) Ψ E' E₀
-            (12 * L * Real.exp (-(L / 4)) * min (h / 2) (W - h / 2))
-            ((1 - ε) * min (h / 2) (W - h / 2)) ∧
+            (6 * L * Real.exp (-(L / 4)) * min h (2 * W - h)) ((1 - ε) * min h (2 * W - h)) ∧
           ∃ Q : ℕ, 4 * Q = 3 * N * L ∧ ∀ i, Ψ i ∈ numberSubspace κ (Fin 1 → ZMod L)
             ((Fin 1 → ZMod L) × Fin 1) (Finset.card : Finset (Fin N) → ℕ) Q := by
   obtain ⟨x₁, hx₁, H₁⟩ := hq.exists_crystal_ring hN hT hε

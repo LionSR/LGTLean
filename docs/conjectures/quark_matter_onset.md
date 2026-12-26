@@ -155,30 +155,30 @@ The steps of the proof of the densities:
 8. The second order of `κ₁`, and no third order: a coupling that occurs once averages to zero over the centre, and the energy of one hopping term does not depend on the phase of its amplitude
    (`LGT.PatternGap.lowWords_sum_eq`, `LGT.YangMills.MatterSites.abs_oneFilled_sub_second_le`).
 
-**Open.** The fourth-order term of `μ_c`, which is of the size of the steps; `d = 1`: the size of the gap above the two crystal states at `k = 1` and the order in them (section 6; the two states and a gap are proved); for `d ≥ 2` which of the many fillings are selected by higher orders; the density at the steps; whether baryons attract each other at the order `w`.
+**Open.** The fourth-order term of `μ_c`, which is of the size of the steps; `d = 1`: the long-range order in the two crystal states at `k = 1` (section 6; the two states and the gap are proved); for `d ≥ 2` which of the many fillings are selected by higher orders; the density at the steps; whether baryons attract each other at the order `w`.
 
 ## 6. The crystal for `d = 1`, `k = 1`
 
 **The theorem in Lean** is `LGT.YangMills.IsQuarkLinkBasis.exists_crystal` (`LGTLean/Examples/QuarkMatterCrystal.lean`), for `SU(N)`, `N ≥ 3`, without truncation of the links, on the site picture of the gauge-invariant states. For every `ε > 0` there are `x₀, C₀ > 0`,
-which depend on `N` and `ε` only, such that for `θ ≤ x₀ Δ`, `Δ = min(σ, M)`, `|t_e| = τ ≤ θ`, hopping amplitudes invariant under the translation by two sites, and `12 L e^{-L/4} < 1 - ε`, there is `μ_c` (it may depend on `L`) with
+which depend on `N` and `ε` only, such that for `θ ≤ x₀ Δ`, `Δ = min(σ, M)`, `|t_e| = τ ≤ θ`, hopping amplitudes invariant under the translation by two sites, and `6 L e^{-L/4} < 1 - ε`, there is `μ_c` (it may depend on `L`) with
 `|μ_c - M - 2τ²/(2M + σ)| ≤ C₀ θ⁴/Δ³`, and with `h = N(μ - μ_c)`, in the window `ε'W ≤ h ≤ (2 - ε')W` and for `θ⁵/Δ⁴ ≤ x₀ ε' W`:
 
-- `H - μ𝒩` has two orthonormal eigenvectors with energies in `[E₀, E₀ + 12 L e^{-L/4} J₂]`, `J₂ = min(h/2, W - h/2)`, and `H - μ𝒩 ≥ E₀ + (1 - ε) J₂` on the gauge-invariant vectors orthogonal to both, for all numbers of quarks together;
+- `H - μ𝒩` has two orthonormal eigenvectors with energies in `[E₀, E₀ + 6 L e^{-L/4} D]`, `D = min(h, 2W - h)`, and `H - μ𝒩 ≥ E₀ + (1 - ε) D` on the gauge-invariant vectors orthogonal to both, for all numbers of quarks together;
 - both have exactly `3NL/4` quarks.
 
 The bound on the couplings depends on the position in the window: with `τ = ρθ`, `W = Rτ⁴`, it is `θ ≤ x₀ ε' ρ⁴ R Δ⁴`, linear in the distance `ε'` from the ends.
 
-*Not in Lean:* the gap `(1 - ε) min(h, 2W - h)` of the claim below, which is twice as large, since walls come in pairs; that the two states have the order of the two alternating fillings; the corresponding statement for the closed operator on the Hilbert space.
+*Not in Lean:* that the two states have the order of the two alternating fillings; the corresponding statement for the closed operator on the Hilbert space.
 The rest of this section is the argument as it was written on paper, with notes on what is in Lean.
 
 *Setting.* The ring `ℤ/L`, `4 | L`, no plaquettes, `N ≥ 3`, hopping amplitudes invariant under the translation `S` by two sites (equal absolute values are not enough: the phase around the ring cannot be removed by phases at the vertices). The
 vertices of `A` are `i ∈ ℤ/ℓ`, `ℓ = L/2` even, and `z ∈ B` lies between `i` and `i + 1`. Let `h = N(μ - μ_c)`, `0 < h < 2W`: the interior of the plateau `k = 1`.
 
-*Claim (on paper; in Lean with the gap above).* For `ε > 0` there is `x₀(ε, N, M/σ)` such that for `θ ≤ x₀ min(σ, M)`, `θ ≤ 2|t_e|`, and `εW ≤ h ≤ (2 - ε)W`, the operator `H - μ𝒩` on the gauge-invariant states has exactly two low energies, at a distance
+*Claim (in Lean, except the last sentence).* For `ε > 0` there is `x₀(ε, N, M/σ)` such that for `θ ≤ x₀ min(σ, M)`, `θ ≤ 2|t_e|`, and `εW ≤ h ≤ (2 - ε)W`, the operator `H - μ𝒩` on the gauge-invariant states has exactly two low energies, at a distance
 `O(L e^{-cL}) W`, and all others are higher by at least `(1 - ε) min(h, 2W - h)`. The translation `S` maps the span of the two states to itself and exchanges, up to small terms, the two states of a basis in which every second vertex of `A` is filled.
 
 *The energies.* Relative to `n_z = 1` a vertex `z` with `n_z = 0` costs `h/2` and one with `n_z = 2` costs `W - h/2`. The number of `z` with `n_z ≠ 1`, that is of equal neighbours in a word of `ℓ` letters `0, 1` on a ring, is even for even `ℓ`. So the lowest
-energy above the two alternating fillings is `min(h, W, 2W - h) = min(h, 2W - h)`: a removed baryon, or one more.
+energy above the two alternating fillings is `min(h, W, 2W - h) = min(h, 2W - h)`: a removed baryon, or one more (in Lean: `LGT.YangMills.MatterSites.IsRing.two_mul_le_energy`).
 
 *Step 1: four Schrieffer–Wolff steps instead of two* (now in Lean: `LGT.PatternGap.exists_effective_stage`). After two steps the terms that create flux have the size `a³J`, which is not small compared with `W ~ a⁴J`. Two more steps of the same kind (`LGT.PatternGap.IsFluxStage.exists_next`) make them `O(a⁵J)`. They
 change the terms between the states without energy by the square of the creators, `O(a⁶J)`.
