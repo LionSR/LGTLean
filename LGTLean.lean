@@ -1561,6 +1561,7 @@ import LGTLean.Net.CovariantShift
 import LGTLean.Net.CrossingTermTails
 import LGTLean.Net.CubeCocycle
 import LGTLean.Net.CubicCells
+import LGTLean.Net.CubicOscillation
 import LGTLean.Net.CurveEvolution
 import LGTLean.Net.CutPenalty
 import LGTLean.Net.CutoffDecay
