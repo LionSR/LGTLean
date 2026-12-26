@@ -425,7 +425,9 @@ import LGTLean.Examples.QKogutSusskindGap
 import LGTLean.Examples.QKogutSusskindLimit
 import LGTLean.Examples.QKogutSusskindRate
 import LGTLean.Examples.QuantumLinkFlip
+import LGTLean.Examples.QuarkEnergyBridge
 import LGTLean.Examples.QuarkMatterDensity
+import LGTLean.Examples.QuarkMatterPhases
 import LGTLean.Examples.QuarkMatterStaircase
 import LGTLean.Examples.QuarkStringBreaking
 import LGTLean.Examples.RectangleVisibleCharge

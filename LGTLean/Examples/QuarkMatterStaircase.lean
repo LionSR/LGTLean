@@ -48,8 +48,8 @@ only in the order `t^{2 N}`, which is higher than the fourth, and the moments of
 **What is not shown.** The state of lowest energy need not be unique, and it is not claimed that it
 is a crystal or has a gap; for `d ≥ 2` there are many fillings with `n_z = k`. The number `μ_c` is
 known to the second order only; its uncertainty is of the order of the steps. The theorem is on the
-site picture of the states (`LGT.YangMills.MatterSites.physicalSubspace`); it is not stated for
-`LGT.YangMills.quarkEnergy`. The parameters are those of strong coupling at a fixed lattice spacing;
+site picture of the states (`LGT.YangMills.MatterSites.physicalSubspace`); that for the lowest energies
+`LGT.YangMills.quarkEnergy` is in `LGTLean/Examples/QuarkMatterPhases.lean`. The parameters are those of strong coupling at a fixed lattice spacing;
 nothing is claimed on the continuum limit.
 -/
 
@@ -264,19 +264,16 @@ theorem IsStaggeredMass.exists_colour {L d N : ℕ} [NeZero L] {M : ℝ} {m : (F
     rw [h3]
     exact_mod_cast h2
 
-/-- **The densities of quark matter in `SU(N)`, `N ≥ 3`, at strong coupling.** The constants `x₀`
-and `C₀` depend on `N` and `d` only. Let `4 d ∣ L`, let the quarks have staggered masses `± M` and
-hopping amplitudes with `|t_e| = τ`, and let `β_p` depend only on the plane of the plaquette; all
-couplings are at most `θ ≤ x₀ min(σ, M)`, `σ = a₀ C_F`. There is `μ_c` with
-`|μ_c - (M + 2 d τ² / (2 M + σ))| ≤ C₀ θ⁴ / min(σ, M)³` such that for `k = 0, …, 2 d` and
-all chemical potentials `μ'` between `μ_c + (2 d W / N) (k - 1) + η` and `μ_c + (2 d W / N) k - η`,
-with `W = (2 N / (σ + 2 M)³ + N / (σ (σ + 2 M)²)) τ⁴`:
-
-if `N₁` quarks have the energy `e`, and `e - μ' N₁` is the lowest value for all numbers of quarks,
-up to `ε`, then `N₁` differs from `(N |V| / 2) (1 + k / (2 d))` by at most
-`(ε + C₀ θ⁵ |V| / min(σ, M)⁴) / η`. The link basis exists:
-`LGT.YangMills.exists_quarkModel_specialUnitary`. -/
-theorem IsQuarkLinkBasis.exists_densities {N : ℕ} (hN : 3 ≤ N)
+/-- **The corners of the energy as a function of the number of quarks in `SU(N)`, `N ≥ 3`, at strong
+coupling.** The constants `x₀` and `C₀` depend on `N` and `d` only. Let `4 d ∣ L`, let the quarks
+have staggered masses `± M` and hopping amplitudes with `|t_e| = τ`, and let `β_p` depend only on
+the plane of the plaquette; all couplings are at most `θ ≤ x₀ min(σ, M)`, `σ = a₀ C_F`. There is
+`μ_c` with `|μ_c - (M + 2 d τ² / (2 M + σ))| ≤ C₀ θ⁴ / min(σ, M)³` such that for `k = 0, …, 2 d`
+there is a state with `M₁ = (N |V| / 2) (1 + k / (2 d))` quarks, and the energies `e` of all states
+with any number `N₁` of quarks lie above the two lines through its energy with the slopes `μ_c + (2
+d W / N) j`, `j = k - 1, k`, up to `C₀ θ⁵ |V| / min(σ, M)⁴`. Here `W = (2 N / (σ + 2 M)³ + N / (σ (σ
++ 2 M)²)) τ⁴`. -/
+theorem IsQuarkLinkBasis.exists_corners {N : ℕ} (hN : 3 ≤ N)
     [MeasurableSpace (specialUnitaryGroup (Fin N) ℂ)] [BorelSpace (specialUnitaryGroup (Fin N) ℂ)]
     {μ : Measure (specialUnitaryGroup (Fin N) ℂ)} [IsProbabilityMeasure μ] [μ.IsMulLeftInvariant]
     {ι : Type*} [Fintype ι] {T : ι → lieAlgebra (specialUnitaryHom (Fin N))} {κ : Type}
@@ -291,18 +288,16 @@ theorem IsQuarkLinkBasis.exists_densities {N : ℕ} (hN : 3 ≤ N)
       θ ≤ x₀ * min (a₀ * fundamentalCasimir (Fin N)) M →
       ∃ μc : ℝ, |μc - (M + 2 * d * τ ^ 2 / (2 * M + a₀ * fundamentalCasimir (Fin N)))| ≤
           C₀ * θ ^ 4 / min (a₀ * fundamentalCasimir (Fin N)) M ^ 3 ∧
-        ∀ k ≤ 2 * d, ∀ {μ' η ε : ℝ}, 0 < η →
-        μc + 2 * d * (repulsion (Fin N) (a₀ * fundamentalCasimir (Fin N)) (2 * M) * τ ^ 4) / N *
-          (k - 1) + η ≤ μ' →
-        μ' ≤ μc + 2 * d *
-          (repulsion (Fin N) (a₀ * fundamentalCasimir (Fin N)) (2 * M) * τ ^ 4) / N * k - η →
-        ∀ {N₁ : ℕ} {e : ℝ}, e ∈ quarkEnergies b ev o (hypercubicTorus L d) (hypercubicSquares L d)
-          β t a₀ m r N₁ →
-        (∀ N₂ : ℕ, ∀ e' ∈ quarkEnergies b ev o (hypercubicTorus L d) (hypercubicSquares L d)
-          β t a₀ m r N₂, e - μ' * N₁ ≤ e' - μ' * N₂ + ε) →
-        |(N₁ : ℝ) - N * Fintype.card (Fin d → ZMod L) / 2 * (1 + k / (2 * d))| ≤
-          (ε + C₀ * θ ^ 5 / min (a₀ * fundamentalCasimir (Fin N)) M ^ 4 *
-            Fintype.card (Fin d → ZMod L)) / η := by
+        ∀ k ≤ 2 * d, ∃ M₁ : ℕ,
+          (M₁ : ℝ) = N * Fintype.card (Fin d → ZMod L) / 2 * (1 + k / (2 * d)) ∧
+          ∃ e₀ ∈ quarkEnergies b ev o (hypercubicTorus L d) (hypercubicSquares L d) β t a₀ m r M₁,
+          ∀ N₁ : ℕ, ∀ e ∈ quarkEnergies b ev o (hypercubicTorus L d) (hypercubicSquares L d)
+            β t a₀ m r N₁, ∀ j : ℝ, j = k - 1 ∨ j = k →
+            e₀ + (μc + 2 * d *
+              (repulsion (Fin N) (a₀ * fundamentalCasimir (Fin N)) (2 * M) * τ ^ 4) / N * j) *
+                (N₁ - M₁) -
+              C₀ * θ ^ 5 / min (a₀ * fundamentalCasimir (Fin N)) M ^ 4 *
+                Fintype.card (Fin d → ZMod L) ≤ e := by
   classical
   have : NeZero N := ⟨by omega⟩
   have : NeZero d := ⟨by omega⟩
@@ -430,9 +425,8 @@ theorem IsQuarkLinkBasis.exists_densities {N : ℕ} (hN : 3 ≤ N)
     have h3 : 0 ≤ 2 * 10 ^ 9 * (4 * K) ^ 5 * ((d : ℝ) + 1) := by positivity
     have h4 : 0 ≤ K ^ 4 := by positivity
     linarith
-  intro k hk μ' η ε hη h₀ h₁ N₁ e he hmin
+  intro k hk
   obtain ⟨ν, hν⟩ := exists_filling_torus hs hL hk
-  obtain ⟨ψ, hψ, hψ1, φ, hφ, rfl⟩ := (mem_quarkEnergies_iff (Ji := Δ / 4) hQm.add_eq hms r).1 he
   have hk' : (k : ℝ) ≤ 2 * d := by exact_mod_cast hk
   have hk0 : (0 : ℝ) ≤ k := Nat.cast_nonneg k
   -- the slopes
@@ -444,17 +438,13 @@ theorem IsQuarkLinkBasis.exists_densities {N : ℕ} (hN : 3 ≤ N)
     have h1 := hslope κ₁ j hκ hj
     rw [← hξ, abs_mul, abs_of_pos (by linarith : (0 : ℝ) < N)] at h1
     rwa [Fintype.card_fin]
-  have key := abs_sub_le_of_isMin r hfree hU hUl hb hζ' hz₀ htr (by rwa [Fintype.card_fin])
-    (fun g ↦ (Matrix.mem_specialUnitaryGroup_iff.1 g.property).2) hsp hw hwt' ha0 ha
-    hE (card_freeEnd_torus hs hL3) hν
+  obtain ⟨ψ', hψ', hψ'1, φ', hφ', key⟩ := exists_tangents r hfree hU hUl hb hζ' hz₀ htr
+    (by rwa [Fintype.card_fin]) (fun g ↦ (Matrix.mem_specialUnitaryGroup_iff.1 g.property).2) hsp hw
+    hwt' ha0 ha hE (card_freeEnd_torus hs hL3) hν
     (ξ₀ := κ₁ / N + 2 * d * (W * τ ^ 4) / N * (k - 1)) (ξ₁ := κ₁ / N + 2 * d * (W * τ ^ 4) / N * k)
     (by rw [Fintype.card_fin]; exact hξ _) (by rw [Fintype.card_fin]; exact hξ _)
     (hslope' _ (abs_le.2 ⟨by linarith, by linarith⟩))
-    (hslope' _ (abs_le.2 ⟨by linarith, by linarith⟩)) (s' := μ' - M) (ε := ε) hη (by linarith)
-    (by linarith) hψ hψ1 hφ fun ψ' hψ' hψ'1 φ' hφ' ↦ by
-      have h1 := hmin _ _ ((mem_quarkEnergies_iff (Ji := Δ / 4) hQm.add_eq hms r).2
-        ⟨ψ', hψ', hψ'1, φ', hφ', rfl⟩)
-      linarith
+    (hslope' _ (abs_le.2 ⟨by linarith, by linarith⟩))
   -- the number of the quarks of the filling
   have hcount : ((2 * d : ℕ) : ℝ) * freeNumber s ν =
       k * (Finset.univ.filter fun v ↦ s v = true).card := by
@@ -469,23 +459,86 @@ theorem IsQuarkLinkBasis.exists_densities {N : ℕ} (hN : 3 ≤ N)
       exact hcount
     rw [h1]
     ring
-  rw [hnum] at key
-  refine key.trans (div_le_div_of_nonneg_right (add_le_add_right ?_ _) hη.le)
+  refine ⟨_, hnum, _, (mem_quarkEnergies_iff (Ji := Δ / 4) hQm.add_eq hms r).2
+    ⟨ψ', hψ', hψ'1, φ', hφ', rfl⟩, fun N₁ e he j hj ↦ ?_⟩
+  obtain ⟨ψ, hψ, hψ1, φ, hφ, rfl⟩ := (mem_quarkEnergies_iff (Ji := Δ / 4) hQm.add_eq hms r).1 he
+  have h0 := key N₁ ψ hψ hψ1 φ hφ (κ₁ / N + 2 * d * (W * τ ^ 4) / N * j)
+    (hj.imp (fun h ↦ by rw [h]) fun h ↦ by rw [h])
   -- the error
   have hcard : (Fintype.card (((Fin d → ZMod L) × Fin d) ⊕ (Fin d → ZMod L)) : ℝ) =
       (d + 1) * Fintype.card (Fin d → ZMod L) := by
     rw [Fintype.card_sum, Fintype.card_prod, Fintype.card_fin]; push_cast; ring
-  rw [hcard]
+  rw [hcard] at h0
   have h1 : 6 * 10 ^ 9 * a ^ 5 * (Δ / 4) * ((d + 1) * (Fintype.card (Fin d → ZMod L) : ℝ)) =
       3 / 2 * 10 ^ 9 * (4 * K) ^ 5 * (d + 1) * θ ^ 5 / Δ ^ 4 * Fintype.card (Fin d → ZMod L) := by
     rw [hadef]; field_simp; ring
-  rw [h1]
-  refine mul_le_mul_of_nonneg_right (div_le_div_of_nonneg_right
-    (mul_le_mul_of_nonneg_right ?_ (by positivity)) (by positivity)) (by positivity)
-  have h2 : 0 ≤ (4 * K) ^ 5 * ((d : ℝ) + 1) := by positivity
-  have h3 : 0 ≤ K ^ 4 := by positivity
+  rw [h1] at h0
+  have h4 : 3 / 2 * 10 ^ 9 * (4 * K) ^ 5 * (d + 1) * θ ^ 5 / Δ ^ 4 *
+      Fintype.card (Fin d → ZMod L) ≤ (4 * 10 ^ 7 * K ^ 4 + 2 * 10 ^ 9 * (4 * K) ^ 5 * (d + 1)) *
+        θ ^ 5 / Δ ^ 4 * Fintype.card (Fin d → ZMod L) := by
+    refine mul_le_mul_of_nonneg_right (div_le_div_of_nonneg_right
+      (mul_le_mul_of_nonneg_right ?_ (by positivity)) (by positivity)) (by positivity)
+    have h2 : 0 ≤ (4 * K) ^ 5 * ((d : ℝ) + 1) := by positivity
+    have h3 : 0 ≤ K ^ 4 := by positivity
+    linarith
   linarith
 
+
+/-- **The minimum of a function above two lines through one corner**, up to an error. -/
+theorem abs_sub_le_of_corner {e e₀ x N₁ M₁ x₀ x₁ η ε C : ℝ} (hη : 0 < η)
+    (h₀ : e₀ + x₀ * (N₁ - M₁) - C ≤ e) (h₁ : e₀ + x₁ * (N₁ - M₁) - C ≤ e) (hx₀ : x₀ + η ≤ x)
+    (hx₁ : x ≤ x₁ - η) (hmin : e - x * N₁ ≤ e₀ - x * M₁ + ε) : |N₁ - M₁| ≤ (ε + C) / η := by
+  rw [le_div_iff₀ hη]
+  rcases abs_cases (N₁ - M₁) with ⟨h3, h4⟩ | ⟨h3, h4⟩ <;> rw [h3] <;> nlinarith
+
+/-- **The densities of quark matter in `SU(N)`, `N ≥ 3`, at strong coupling.** The constants `x₀`
+and `C₀` depend on `N` and `d` only. Let `4 d ∣ L`, let the quarks have staggered masses `± M` and
+hopping amplitudes with `|t_e| = τ`, and let `β_p` depend only on the plane of the plaquette; all
+couplings are at most `θ ≤ x₀ min(σ, M)`, `σ = a₀ C_F`. There is `μ_c` with
+`|μ_c - (M + 2 d τ² / (2 M + σ))| ≤ C₀ θ⁴ / min(σ, M)³` such that for `k = 0, …, 2 d` and
+all chemical potentials `μ'` between `μ_c + (2 d W / N) (k - 1) + η` and `μ_c + (2 d W / N) k - η`,
+with `W = (2 N / (σ + 2 M)³ + N / (σ (σ + 2 M)²)) τ⁴`:
+
+if `N₁` quarks have the energy `e`, and `e - μ' N₁` is the lowest value for all numbers of quarks,
+up to `ε`, then `N₁` differs from `(N |V| / 2) (1 + k / (2 d))` by at most
+`(ε + C₀ θ⁵ |V| / min(σ, M)⁴) / η`. The link basis exists:
+`LGT.YangMills.exists_quarkModel_specialUnitary`. -/
+theorem IsQuarkLinkBasis.exists_densities {N : ℕ} (hN : 3 ≤ N)
+    [MeasurableSpace (specialUnitaryGroup (Fin N) ℂ)] [BorelSpace (specialUnitaryGroup (Fin N) ℂ)]
+    {μ : Measure (specialUnitaryGroup (Fin N) ℂ)} [IsProbabilityMeasure μ] [μ.IsMulLeftInvariant]
+    {ι : Type*} [Fintype ι] {T : ι → lieAlgebra (specialUnitaryHom (Fin N))} {κ : Type}
+    {b : Module.Basis κ ℂ (Space (specialUnitaryHom (Fin N)))} {ev : κ → ℝ} {o : κ}
+    (hq : IsQuarkLinkBasis μ T b ev o) {d : ℕ} (hd : 1 ≤ d) :
+    ∃ x₀ C₀ : ℝ, 0 < x₀ ∧ 0 < C₀ ∧ ∀ {L : ℕ} [NeZero L], 4 * d ∣ L →
+      ∀ (r : (Fin d → ZMod L) ↪ ℕ) {a₀ M θ τ : ℝ} {m : (Fin d → ZMod L) → ℝ}
+        {β : (Fin d → ZMod L) × {μν : Fin d × Fin d // μν.1 < μν.2} → ℂ}
+        {t : (Fin d → ZMod L) × Fin d → ℂ},
+      0 < a₀ → 0 < M → 0 < θ → IsStaggeredMass L d M m →
+      (∀ p, ‖β p‖ ≤ θ) → (∀ p p', p.2 = p'.2 → β p = β p') → (∀ e, ‖t e‖ = τ) → τ ≤ θ →
+      θ ≤ x₀ * min (a₀ * fundamentalCasimir (Fin N)) M →
+      ∃ μc : ℝ, |μc - (M + 2 * d * τ ^ 2 / (2 * M + a₀ * fundamentalCasimir (Fin N)))| ≤
+          C₀ * θ ^ 4 / min (a₀ * fundamentalCasimir (Fin N)) M ^ 3 ∧
+        ∀ k ≤ 2 * d, ∀ {μ' η ε : ℝ}, 0 < η →
+        μc + 2 * d * (repulsion (Fin N) (a₀ * fundamentalCasimir (Fin N)) (2 * M) * τ ^ 4) / N *
+          (k - 1) + η ≤ μ' →
+        μ' ≤ μc + 2 * d *
+          (repulsion (Fin N) (a₀ * fundamentalCasimir (Fin N)) (2 * M) * τ ^ 4) / N * k - η →
+        ∀ {N₁ : ℕ} {e : ℝ}, e ∈ quarkEnergies b ev o (hypercubicTorus L d) (hypercubicSquares L d)
+          β t a₀ m r N₁ →
+        (∀ N₂ : ℕ, ∀ e' ∈ quarkEnergies b ev o (hypercubicTorus L d) (hypercubicSquares L d)
+          β t a₀ m r N₂, e - μ' * N₁ ≤ e' - μ' * N₂ + ε) →
+        |(N₁ : ℝ) - N * Fintype.card (Fin d → ZMod L) / 2 * (1 + k / (2 * d))| ≤
+          (ε + C₀ * θ ^ 5 / min (a₀ * fundamentalCasimir (Fin N)) M ^ 4 *
+            Fintype.card (Fin d → ZMod L)) / η := by
+  obtain ⟨x₀, C₀, hx₀, hC₀, H⟩ := hq.exists_corners hN hd
+  refine ⟨x₀, C₀, hx₀, hC₀, ?_⟩
+  intro L _ hL r a₀ M θ τ m β t ha₀ hM hθ hm hβ hβt ht hτ hle
+  obtain ⟨μc, hμc, H⟩ := H hL r ha₀ hM hθ hm hβ hβt ht hτ hle
+  refine ⟨μc, hμc, fun k hk μ' η ε hη h₀ h₁ N₁ e he hmin ↦ ?_⟩
+  obtain ⟨M₁, hM₁, e₀, he₀, H⟩ := H k hk
+  rw [← hM₁]
+  exact abs_sub_le_of_corner hη (H N₁ e he _ (.inl rfl)) (H N₁ e he _ (.inr rfl)) h₀ h₁
+    (hmin M₁ e₀ he₀)
 
 end YangMills
 

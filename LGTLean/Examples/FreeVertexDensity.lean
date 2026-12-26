@@ -20,9 +20,8 @@ filling with `n_z = k` for all `z` (`LGT.YangMills.MatterSites.fillingEnergy_of_
 
 So the energies of the sectors with a given number of fermions lie above a convex function that is
 linear between its corners at `n_z = k`, and touch it there, up to an error of the fifth order for
-every site. The corner `k` has the slopes `ξ_{k-1}` and `ξ_k`, `N ξ_j = κ + q W j`, and at the
-chemical potential `s` with `ξ_{k-1} + η ≤ s ≤ ξ_k - η` the number of the fermions is that of the
-corner, up to the error divided by `η` (`LGT.YangMills.MatterSites.abs_sub_le_of_isMin`).
+every site. The corner `k` has the slopes `ξ_{k-1}` and `ξ_k`, `N ξ_j = κ + q W j`
+(`LGT.YangMills.MatterSites.exists_tangents`).
 
 It is not claimed that the filling with `n_z = k` is unique, and nothing is said on the gap.
 -/
@@ -211,11 +210,12 @@ end Filling
 
 include hUl hb hζ hz₀ htr
 
-/-- **The densities.** Let `N ξ_j = κ₁ + q W j`, and let `ν` be a filling with `k` full neighbours
-of every vertex of `B`. If a gauge-invariant state with `N₁` fermions minimizes the energy at the
-chemical potential `s'`, up to `ε`, and `ξ_{k-1} + η ≤ s' ≤ ξ_k - η`, then `N₁` differs from the
-number of the fermions of `ν` by at most `(ε + 6·10⁹ a⁵ J |E ⊕ V|) / η`. -/
-theorem abs_sub_le_of_isMin [Fintype P] (hN : 3 ≤ Fintype.card n) (hdet : ∀ g, (D g).det = 1)
+/-- **The corners of the energy.** Let `N ξ_j = κ₁ + q W j`, and let `ν` be a filling with `k` full
+neighbours of every vertex of `B`. There is a gauge-invariant state with the number `M₁` of fermions
+of `ν` such that the energies of all gauge-invariant states, as a function of the number `N₁` of the
+fermions, lie above the two lines through its energy with the slopes `ξ_{k-1}` and `ξ_k`, up to
+`6·10⁹ a⁵ J |E ⊕ V|`. -/
+theorem exists_tangents [Fintype P] (hN : 3 ≤ Fintype.card n) (hdet : ∀ g, (D g).det = 1)
     (hsp : HasSimplePlaquettes plaq) {τ : Finset (E ⊕ V) → ℝ} {a : ℝ}
     (hT : IsBoundedFamily (freeEnergy o u s m₀ Ji) freeSupport J (freeSpace b Λ o u Ji m₀ s r)
       (∑ i, couplingFamily b Λ plaq β t r i) τ) (hτ : HasWeight 4 τ a) (ha0 : 0 < a)
@@ -223,24 +223,22 @@ theorem abs_sub_le_of_isMin [Fintype P] (hN : 3 ≤ Fintype.card n) (hdet : ∀ 
     (hq : ∀ x, s x = false → (Finset.univ.filter fun e ↦ freeEnd Λ s e = x).card = q)
     {ν : V → Bool} {k : ℕ} (hk : ∀ z, s z = true → fullNeighbours Λ s ν z = k) {ξ₀ ξ₁ : ℝ}
     (hξ₀ : Fintype.card n * ξ₀ = κ₁ + q * W * (k - 1)) (hξ₁ : Fintype.card n * ξ₁ = κ₁ + q * W * k)
-    (hξ₀J : Fintype.card n * |ξ₀| ≤ J / 2) (hξ₁J : Fintype.card n * |ξ₁| ≤ J / 2)
-    {s' η ε : ℝ} (hη : 0 < η) (hs₀ : ξ₀ + η ≤ s') (hs₁ : s' ≤ ξ₁ - η) {N₁ : ℕ}
-    {ψ : ConfigL2 (E ⊕ V) (κ × Finset n)}
-    (hψ : ψ ∈ physicalSubspace b (FermionFock.basis n) Λ (fun _ : V ↦ FermionFock.matter D) o ∅ ⊓
-      numberSubspace κ V E Finset.card N₁) (hψ1 : ‖ψ‖ = 1) {φ : ConfigL2 (E ⊕ V) (κ × Finset n)}
-    (hφ : ∀ x, φ x = ((∑ i, freeEnergy o u s m₀ Ji i x : ℝ) : ℂ) * ψ x)
-    (hmin : ∀ ψ' ∈ physicalSubspace b (FermionFock.basis n) Λ (fun _ : V ↦ FermionFock.matter D)
-      o ∅ ⊓ numberSubspace κ V E Finset.card (Fintype.card n * fullNumber s ν), ‖ψ'‖ = 1 →
-      ∀ φ' : ConfigL2 (E ⊕ V) (κ × Finset n),
-        (∀ x, φ' x = ((∑ i, freeEnergy o u s m₀ Ji i x : ℝ) : ℂ) * ψ' x) →
-      (⟪ψ, φ + (∑ i, quarkTerm b Λ plaq β t r i) ψ⟫_ℂ).re - s' * N₁ ≤
-        (⟪ψ', φ' + (∑ i, quarkTerm b Λ plaq β t r i) ψ'⟫_ℂ).re -
-          s' * (Fintype.card n * fullNumber s ν : ℕ) + ε) :
-    |(N₁ : ℝ) - (Fintype.card n * fullNumber s ν : ℕ)| ≤
-      (ε + 6 * 10 ^ 9 * a ^ 5 * J * Fintype.card (E ⊕ V)) / η := by
+    (hξ₀J : Fintype.card n * |ξ₀| ≤ J / 2) (hξ₁J : Fintype.card n * |ξ₁| ≤ J / 2) :
+    ∃ ψ' ∈ physicalSubspace b (FermionFock.basis n) Λ (fun _ : V ↦ FermionFock.matter D) o ∅ ⊓
+        numberSubspace κ V E Finset.card (Fintype.card n * fullNumber s ν), ‖ψ'‖ = 1 ∧
+      ∃ φ' : ConfigL2 (E ⊕ V) (κ × Finset n),
+        (∀ x, φ' x = ((∑ i, freeEnergy o u s m₀ Ji i x : ℝ) : ℂ) * ψ' x) ∧
+      ∀ N₁, ∀ ψ ∈ physicalSubspace b (FermionFock.basis n) Λ (fun _ : V ↦ FermionFock.matter D)
+        o ∅ ⊓ numberSubspace κ V E Finset.card N₁, ‖ψ‖ = 1 → ∀ φ : ConfigL2 (E ⊕ V) (κ × Finset n),
+        (∀ x, φ x = ((∑ i, freeEnergy o u s m₀ Ji i x : ℝ) : ℂ) * ψ x) →
+        ∀ ξ, ξ = ξ₀ ∨ ξ = ξ₁ →
+        (⟪ψ', φ' + (∑ i, quarkTerm b Λ plaq β t r i) ψ'⟫_ℂ).re +
+            ξ * (N₁ - (Fintype.card n * fullNumber s ν : ℕ)) -
+              6 * 10 ^ 9 * a ^ 5 * J * Fintype.card (E ⊕ V) ≤
+          (⟪ψ, φ + (∑ i, quarkTerm b Λ plaq β t r i) ψ⟫_ℂ).re := by
   obtain ⟨hlow, hup⟩ := energies_of_fillings r hm hU hUl hb hζ hz₀ hN hdet htr hsp hT hτ ha0 ha
   obtain ⟨ψ', hψ', hψ'1, φ', hφ', hle⟩ := hup ν
-  have h0 := hmin ψ' hψ' hψ'1 φ' hφ'
+  refine ⟨ψ', hψ', hψ'1, φ', hφ', fun N₁ ψ hψ hψ1 φ hφ ↦ ?_⟩
   have hF : ∀ ν', (fullNumber s ν' : ℝ) =
       (Finset.univ.filter fun v ↦ s v = true).card + freeNumber s ν' := fun ν' ↦ by
     rw [fullNumber_eq]; push_cast; rfl
@@ -261,7 +259,7 @@ theorem abs_sub_le_of_isMin [Fintype P] (hN : 3 ≤ Fintype.card n) (hdet : ∀ 
   -- the two slopes
   have key : ∀ (j : ℤ) (ξ : ℝ), (j : ℝ) = k ∨ (j : ℝ) = k - 1 →
       Fintype.card n * ξ = κ₁ + q * W * j → Fintype.card n * |ξ| ≤ J / 2 →
-      (ξ - s') * (N₁ - (Fintype.card n * fullNumber s ν : ℕ)) ≤ ε + 6 * 10 ^ 9 * err := by
+      e₂ + ξ * (N₁ - (Fintype.card n * fullNumber s ν : ℕ)) - 6 * 10 ^ 9 * err ≤ e₁ := by
     intro j ξ hj hξ hξJ
     have h1 := hlow N₁ (Φ₀ - B * (W * (j * (j + 1) / 2)) - Fintype.card n * ξ * B) ξ hξJ
       (fun ν' ↦ by
@@ -282,15 +280,9 @@ theorem abs_sub_le_of_isMin [Fintype P] (hN : 3 ≤ Fintype.card n) (hdet : ∀ 
       · linear_combination (W * k) * hcount
       · linear_combination (W * (k - 1)) * hcount
     linarith
-  rw [le_div_iff₀ hη]
-  have h1 := key k ξ₁ (.inl (by simp)) (by rw [hξ₁]; push_cast; ring) hξ₁J
-  have h2 := key (k - 1) ξ₀ (.inr (by push_cast; ring)) (by rw [hξ₀]; push_cast; ring) hξ₀J
-  rcases abs_cases ((N₁ : ℝ) - (Fintype.card n * fullNumber s ν : ℕ)) with ⟨h3, h4⟩ | ⟨h3, h4⟩
-  · rw [h3, mul_comm]
-    exact (mul_le_mul_of_nonneg_right (by linarith) h4).trans h1
-  · rw [h3]
-    refine le_trans ?_ h2
-    nlinarith
+  rintro ξ (rfl | rfl)
+  · exact key (k - 1) _ (.inr (by push_cast; ring)) (by rw [hξ₀]; push_cast; ring) hξ₀J
+  · exact key k _ (.inl (by simp)) (by rw [hξ₁]; push_cast; ring) hξ₁J
 
 end MatterSites
 

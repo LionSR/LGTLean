@@ -1,7 +1,7 @@
 # Quark matter in `SU(N)` at strong coupling: the onset and the first densities
 
 Status: section 1 is proved in Lean, and section 2 up to an error proportional to the volume (`LGTLean/Examples/BaryonOnset.lean`, `QuarkMatterDensity.lean`, `BaryonOnsetSecondOrder.lean`). The
-staircase of densities of section 4 is proved in Lean for `N ≥ 3`, every `d` and `4d | L` (`LGT.YangMills.IsQuarkLinkBasis.exists_densities` in `LGTLean/Examples/QuarkMatterStaircase.lean`), with the
+staircase of densities of section 4 is proved in Lean for `N ≥ 3`, every `d` and `4d | L` (`LGT.YangMills.exists_quark_matter_phases` in `LGTLean/Examples/QuarkMatterPhases.lean`), with the
 restrictions listed in section 5. Crystals, gaps, uniqueness and the fourth-order term of `μ_c` are not proved.
 
 Setting: `SU(N)`, one colour multiplet of quarks per vertex, `H = a Σ E² + Σ m_x ψ†ψ +` plaquettes `+` hopping, `m_x = ± M` staggered, all couplings at
@@ -107,13 +107,15 @@ the number `N₁` of quarks of a gauge-invariant state with the lowest energy at
 
 `|N₁ - (N|V|/2)(1 + k/(2d))| ≤ C₀ θ⁵ |V| / (min(σ, M)⁴ η)`.
 
-If the energy at `μ` is the lowest one up to `ε`, the bound has `ε/η` in addition. The interval for `k = 0` begins at `μ_c - 2dW/N`; below it, and above the last one, section 1 and the bounds of section 2 apply.
+If the energy at `μ` is the lowest one up to `ε`, the bound has `ε/η` in addition. 
 
 *The numbers.* The constants are far from optimal: `x₀` contains a factor `(4N² + 1)^{-64}`. The theorem has content when `C₀θ⁵/min(σ, M)⁴` is small compared with the width `2dW/N`, that is for `τ` of the order `θ` and `θ/min(σ, M)` small, depending on
 `N`, `d` and the ratio `M/σ`.
 
-*Scope.* The states are those of the site picture (`LGT.YangMills.MatterSites.physicalSubspace`), as in the theorems on massless quarks; the identification with the algebraic picture of `LGT.YangMills.quarkEnergy` of sections 1 and 2 is not formalized.
-
+**The onset theorems and the staircase in one statement**: `LGT.YangMills.exists_quark_matter_phases` (`LGTLean/Examples/QuarkMatterPhases.lean`), for the lowest energies `E(N₁) = quarkEnergy` of section 1. For `θ ≤ x₀ min(σ, M)` and `δ = 160 e N d θ`: a unique
+gapped ground state for `|μ| ≤ M - δ` and for `μ ≥ M + δ`, with exactly `n₀` and `2n₀` quarks inside these ranges; and for all `μ`, with `x_j = μ_c + (2dW/N) j` and `M_k = n₀(1 + k/(2d))`, `N₁ - M_k ≤ C₀θ⁵|V|/(Δ⁴(x_k - μ))` for `μ < x_k` and
+`M_k - N₁ ≤ C₀θ⁵|V|/(Δ⁴(μ - x_{k-1}))` for `μ > x_{k-1}`, `Δ = min(σ, M)`. The proof works in the site picture; the lowest energy in the tensor product is the infimum of the mean energies there (`LGT.YangMills.minMaxValueOn_numberSector_eq_sInf`).
+Between `M - δ` and `M + δ` nothing is said on uniqueness or a gap.
 
 The steps of the proof:
 
@@ -126,7 +128,7 @@ The steps of the proof:
 5. Two fillings are not connected: `N` quarks have to leave one vertex and go to another one, `2N ≥ 6` hops (`LGT.YangMills.MatterSites.effectiveTerms_apply_eq_zero`). **This fails for `N = 2`.**
 6. The number of quarks is that of the filling up to a multiple of the energy, by Gauss' law (`LGT.YangMills.MatterSites.abs_sub_fullNumber_le`).
 7. The convex function of section 4 and its tangents (`le_fillingEnergy`), the filling with `n_z = k` (`exists_filling_torus`), and the densities on every bipartite lattice with `q` links at the vertices of `A` that has such fillings
-   (`LGT.YangMills.MatterSites.abs_sub_le_of_isMin`).
+   (`LGT.YangMills.MatterSites.exists_tangents`).
 
 8. The second order of `κ₁`, and no third order: a coupling that occurs once averages to zero over the centre, and the energy of one hopping term does not depend on the phase of its amplitude
    (`LGT.PatternGap.lowWords_sum_eq`, `LGT.YangMills.MatterSites.abs_oneFilled_sub_second_le`).
