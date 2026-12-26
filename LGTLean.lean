@@ -474,6 +474,7 @@ import LGTLean.Examples.WegnerDual.Connected
 import LGTLean.Examples.WegnerDual.ConstrainedGap
 import LGTLean.Examples.WegnerDual.GroundSpace
 import LGTLean.Examples.WegnerDual.Homology
+import LGTLean.Examples.WegnerDual.LocalComparison
 import LGTLean.Examples.WegnerDual.Moves
 import LGTLean.Examples.WegnerDual.Shape
 import LGTLean.Examples.WegnerDual.TranslationAverage
