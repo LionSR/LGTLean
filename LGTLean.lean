@@ -304,6 +304,7 @@ import LGTLean.Examples.PatternSymmetry
 import LGTLean.Examples.PatternTerms
 import LGTLean.Examples.PatternVacua
 import LGTLean.Examples.PatternWalls
+import LGTLean.Examples.PatternWallsUniform
 import LGTLean.Examples.PenaltyPlaquette
 import LGTLean.Examples.PenaltyPlaquetteCQED
 import LGTLean.Examples.PenaltyPlaquetteElectric

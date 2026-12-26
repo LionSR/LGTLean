@@ -21,7 +21,8 @@ of two local Schrieffer–Wolff steps, that transforms `H` to
 
 with the energies `w_e` of the walls (`LGT.wallEnergy`), the energy `C` of one flux quantum, a
 number `E'`, and local operators `V_X` in the spaces of the two patterns. The bound of `V` is
-explicit and does not depend on the size of the lattice. Relative to the energy `J/N` of a wall it is
+explicit and does not depend on the size of the lattice. Relative to the energy `J/N` of a wall it
+is
 
 `7 A + 5 r² A Je N/J + O(θ²)`, `A = O(θ)`, `r = O(θ)`,
 
