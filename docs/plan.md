@@ -4350,6 +4350,16 @@ state with the wrong filling at every vertex whose local means are nearly consta
 `LGT.YangMills.MatterSites.IsPatternEnergy.isSmallClass_torus`: the regions in which the walls outweigh the mass). The proof is
 described in section 9 of [`conjectures/two_pattern_gap_with_mass.md`](conjectures/two_pattern_gap_with_mass.md).
 
+The lifetime of a string of flux in `SU(N)` on an open chain with heavy staggered quarks, uniform in the length of the
+string and of the chain and without a cutoff (`Examples/{StringTerms,StringDressing,StringLifetime}.lean`,
+`LGT.YangMills.exists_isLongLivedString_specialUnitary`). The static charges are sectors of the Gauss law
+(`Models/YangMills/{ChargedVertex,StringFlux,StringVector}.lean`); a local change of the string costs energy
+(`Models/YangMills/{StringEnergy,StringReference}.lean`); the state is an instance of
+`LGT.PatternGap.exists_referenceState` with the projection on the sector (`Reduction/{ReferenceColours,ReferenceSector}.lean`).
+The observables are even and gauge invariant. Open: the comparison with the energy of the broken string, the mean electric energy,
+the start in the bare string and `D ≥ 2`; record in
+[`conjectures/string_lifetime_chain.md`](conjectures/string_lifetime_chain.md).
+
 Massless quarks at positive temperature, record in
 [`conjectures/chiral_order_temperature.md`](conjectures/chiral_order_temperature.md): the mean density of walls is small at low
 temperature (`Examples/MasslessThermal.lean`). Tools for long-range order in `D ≥ 2`: reflection positivity for finite
