@@ -38,7 +38,8 @@ electric energy at small `a / T` is stable under it
 Nothing is said on low temperatures with the magnetic term, hence nothing on a transition for
 `β ≠ 0`, and nothing on the continuum limit, in which `a` and `β` are taken to their limits at a
 fixed physical temperature. `Z` and `Z_{xy}` are defined as the averages over the gauge
-transformations.
+transformations. The families of eigenvectors in the hypotheses exist
+(`LGT.YangMills.IsLinkBasis.exists_isPureThermal`).
 -/
 
 open ManyBody Matrix MeasureTheory LGT.RepFunctions LGT.TransferMatrix
@@ -46,9 +47,50 @@ open scoped ComplexOrder
 
 noncomputable section
 
+universe uκ uE
+
 namespace LGT
 
 namespace YangMills
+
+/-! ### The Gibbs state -/
+
+section Existence
+
+variable {G : Type*} [Group G] [TopologicalSpace G] [CompactSpace G] [MeasurableSpace G]
+  [BorelSpace G] [IsTopologicalGroup G] {μ : Measure G} [IsProbabilityMeasure μ]
+  [μ.IsMulLeftInvariant] [μ.IsOpenPosMeasure] {n : Type*} [Fintype n] [DecidableEq n]
+  {D : G →* Matrix n n ℂ} {hD : Continuous D} {hU : ∀ g, D g ∈ Matrix.unitaryGroup n ℂ}
+  {ι : Type*} [Fintype ι] [DecidableEq ι] {T : ι → lieAlgebra D} {κ : Type uκ}
+  {b : Module.Basis κ ℂ (Space D)} {ev : κ → ℝ} {o : κ} {c₀ : ℝ} {V P : Type*} {E : Type uE}
+  [Fintype V] [Fintype E] [Fintype P]
+
+/-- **The Gibbs state of the pure theory exists** at every coupling and every temperature. -/
+theorem IsLinkBasis.exists_isPureThermal (hb : IsLinkBasis μ hD hU T b ev o c₀)
+    (hT : IsColourBasis T) (Λ : Lattice V E) (plaq : P → Σ x : V, Λ.Path x x) {a : E → ℝ}
+    (ha : ∀ e, 0 < a e) (β : P → ℂ) {β₀ : ℝ} (hβ₀ : 0 < β₀) :
+    ∃ (η : Type (max uκ uE)) (ψ : η → ConfigL2 E κ) (lam p : η → ℝ) (z : ℝ),
+      IsPureThermal hb Λ plaq a β β₀ ψ lam p z := by
+  classical
+  have hs : Summable fun x : E → κ ↦ Real.exp (-(β₀ * ∑ e, a e * ev (x e))) :=
+    (isPureThermal_ketL2 (hb := hb) (Λ := Λ) (plaq := plaq) hT ha hβ₀).thermal.summable_exp
+  have hne : (⊤ : Submodule ℂ (ConfigL2 E κ)) ≠ ⊥ := fun h ↦ by
+    have h1 : (ketL2 (fun _ : E ↦ o) : ConfigL2 E κ) ∈ (⊥ : Submodule ℂ (ConfigL2 E κ)) :=
+      h ▸ Submodule.mem_top
+    have h2 := orthonormal_ketL2.1 (fun _ : E ↦ o)
+    rw [(Submodule.mem_bot ℂ).1 h1, norm_zero] at h2
+    exact zero_ne_one h2
+  obtain ⟨η, ψ, lam, p, z, h1, -, h2, -⟩ := LGT.exists_isThermalFamily
+    (fun x ↦ Finset.sum_nonneg fun e _ ↦ mul_nonneg (ha e).le
+      (hb.ev_nonneg_of_isColourBasis hT _)) hβ₀ hs
+    (isSelfAdjoint_sum Finset.univ fun i _ ↦
+      hb.isSelfAdjoint_magneticOperator (β i) (plaq i).2.steps) ⊤ isClosed_univ hne
+    (fun _ _ ↦ Submodule.mem_top) fun _ _ _ _ _ ↦ Submodule.mem_top
+  exact ⟨η, ψ, lam, p, z, h1, fun x ↦ h2 x Submodule.mem_top⟩
+
+end Existence
+
+/-! ### The theorem -/
 
 variable {n : Type*} [Fintype n] [LinearOrder n]
   [MeasurableSpace (specialUnitaryGroup n ℂ)] [BorelSpace (specialUnitaryGroup n ℂ)]
@@ -59,7 +101,7 @@ variable {n : Type*} [Fintype n] [LinearOrder n]
 variable (hb : IsLinkBasis ν continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup T b ev
   o c₀) (hc₀ : 0 ≤ c₀) (hT : IsColourBasis T) (hTh : ∀ i, (T i).val.IsHermitian)
 
-omit [ν.IsHaarMeasure] in
+omit [ν.IsHaarMeasure] [IsProbabilityMeasure ν] [BorelSpace (specialUnitaryGroup n ℂ)] in
 /-- The integral of a real law of the loops. -/
 theorem re_integral_loopPartition {V E η : Type*} [Fintype V] [DecidableEq V] [Fintype E]
     [DecidableEq E] {Λ : Lattice V E} {β₀ : ℝ} {ψ : η → ConfigL2 E κ} {lam : η → ℝ}

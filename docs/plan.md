@@ -2993,6 +2993,11 @@ Stage 16, started:
   `M = Σ_p 2 |β_p| N` (`Models/YangMills/PositiveWaves.lean`, `LGT.YangMills.IsPureThermal.loopPartition_nonneg`, `re_loopPartition_mem_Icc`),
   from the diamagnetic inequality, without kernels: semigroups that preserve a cone and traces of positive operators
   (`Net/TracePositivity.lean`, `Reduction/{PositiveResolvent,PositiveTrace}.lean`)
+- [x] deconfinement at high temperature with the magnetic term: `SU(N)`, `a > 0`, one coefficient `β ≤ 0` of any size, `(ℤ/L)^D`,
+  `D ≥ 2`, without a cutoff; for `T ≥ T₀(a, β)` and `L ≥ L₀(T)`, `4 ∣ L`, `F(x, y) ≤ -T log (N² (1 - ε))` for all vertices
+  (`Examples/MagneticDeconfinement.lean`, `LGT.YangMills.exists_deconfinement_temperature`, `exists_staticFreeEnergy_le`;
+  record in [`conjectures/deconfinement_temperature.md`](conjectures/deconfinement_temperature.md))
+- [ ] confinement at low temperature with the magnetic term, uniformly in the volume, and with it both phases at one `β ≠ 0`
 - [x] reflection positivity of this distribution (`LGT.IsTorusReflectionPositive`) for staggered amplitudes (flux `π`) with
   antiperiodic boundary conditions, `4 ∣ L` and one plaquette coefficient `β ≤ 0`, at every temperature
   (`LGT.YangMills.IsGaugeGibbs.isTorusReflectionPositive`), and with it long-range order without this hypothesis
