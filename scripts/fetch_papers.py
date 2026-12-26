@@ -44,6 +44,7 @@ PAPERS: dict[str, int] = {
     "2409.10612": 2,
     "2410.18947": 2,
     "2512.04174": 1,
+    "2606.20242": 1,
 }
 
 USER_AGENT = "arxiv-source-fetch/1.0"

@@ -1690,6 +1690,11 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   least `6` (`LGT.WegnerDual.hasEigenvalue_hamiltonian`), for Potts-like terms; the clock-like terms of
   2512.04174 have the same ground space and a gap bound that depends on `N`; open: a uniform one; record in
   `docs/conjectures/wegner_zn_ground_states.md`
+- [x] The leakage out of the physical space for Trotter circuits with gauge transformations between the
+  layers, against claims of 2606.20242: the average over the gauge group neither removes it nor raises
+  its order (`LGT.GaugeTwirl.Sectors.plainLeak_le`), and the four sets of angles do not evaluate the
+  average (`LGT.GaugeTwirl.average_sourceAngles_ne_integral`); record in
+  `docs/conjectures/gauge_twirl_trotter_leakage.md`
 
 Notes for whoever continues:
 
