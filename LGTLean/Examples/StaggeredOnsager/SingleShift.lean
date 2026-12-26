@@ -3,21 +3,18 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
-import LGTLean.Examples.StaggeredOnsager.Flavor
+import LGTLean.Examples.StaggeredOnsager.Dimensions
+import Mathlib.Algebra.BigOperators.Intervals
+import Mathlib.LinearAlgebra.Dimension.Finite
 
 /-!
 # What the single shifts and the charges `Q_g` generate
 
-* `finrank_numberFlavor`: the flavor symmetry with fixed particle number has dimension `2ᵈ`.
-* `finrank_flavor`: the whole flavor symmetry has dimension `2ᵈ + 2a`, with `a` the number of
-  antisymmetric shifts; for `d = 4` it is `36` (`finrank_flavor_four`), larger than the
-  dimension `16` of `U(1) × SU(4)`, as expected in arXiv:2612.10180, Section on `4 + 1`
-  dimensions.
-* `finrank_singleShift_lt`: the charges `Q₀`, `Qᵢ`, `G_{ij}` of a single shift, named in
+* `finrank_singleShift_le`: the charges `Q₀`, `Qᵢ`, `G_{ij}` of a single shift, named in
   arXiv:2612.10180 after eq. (def-onsagercharge-Gij-singleshift) as the generators of the
   symmetries of its table, span a Lie algebra of dimension at most `1 + d + d (d - 1) / 2`.
-  For `d ≥ 3` this is less than the dimension `2ᵈ` of the entry of the table, so the charges of
-  multiple shifts are needed.
+  For `d ≥ 3` this is less than the dimension `2ᵈ` of the entry of the table
+  (`finrank_singleShift_lt`), so the charges of multiple shifts are needed.
 * `axial_notMem`: for `d ≡ 3 (mod 4)` the axial charge is not a combination of iterated
   commutators of the charges `Q_g`.
 -/
@@ -30,147 +27,311 @@ attribute [local instance 100] LieRing.ofAssociativeRing
 
 variable {d : ℕ}
 
-/-! ### Dimensions -/
+section Triple
 
-lemma apply_zero_right {M : Matrix (Parity d) (Parity d) ℝ}
-    (hM : ∀ i, Commute M (velocity ℝ (Pi.single i 1))) (S : Parity d) :
-    M S 0 = sgn ℝ (twist S S) * M 0 S := by
-  conv_lhs => rw [eq_sum_taste hM, Matrix.sum_apply]
-  rw [sum_eq_single S]
-  · simp [taste, parity_add_self, mul_comm]
-  · intro T _ hT
-    simp only [taste, smul_apply, of_apply, smul_eq_mul]
-    rw [ite_eq_right, mul_zero]
-    exact fun h ↦ hT (by simpa using ((eq_add_iff S 0 T).1 h).symm)
-  · simp
+variable {L ι : Type*} [LieRing L] [LieAlgebra ℝ L]
 
-lemma apply_eq_zero_of_symm {M : Matrix (Parity d) (Parity d) ℝ}
-    (hM : ∀ i, Commute M (velocity ℝ (Pi.single i 1))) (h : Mᵀ = M) {S : Parity d}
-    (hS : twist S S = 1) : M 0 S = 0 := by
-  have h1 := apply_zero_right hM S
-  have h2 : M S 0 = M 0 S := congrFun₂ h 0 S
-  rw [h2, hS, sgn_one] at h1
-  linarith
+/-- If the double commutators of the `xᵢ` are combinations of the `xᵢ`, the Lie algebra they
+generate is spanned by the `xᵢ` and their commutators. -/
+lemma lieSpan_le_of_triple (x : ι → L)
+    (h : ∀ i j k, ⁅⁅x i, x j⁆, x k⁆ ∈ Submodule.span ℝ (Set.range x)) :
+    (LieSubalgebra.lieSpan ℝ L (Set.range x)).toSubmodule ≤
+      Submodule.span ℝ (Set.range x) ⊔
+        Submodule.span ℝ (Set.range fun p : ι × ι ↦ ⁅x p.1, x p.2⁆) := by
+  set V := Submodule.span ℝ (Set.range x) with hV
+  set W := Submodule.span ℝ (Set.range fun p : ι × ι ↦ ⁅x p.1, x p.2⁆) with hW
+  have hx (i) : x i ∈ V := Submodule.subset_span ⟨i, rfl⟩
+  have hw (i j) : ⁅x i, x j⁆ ∈ W := Submodule.subset_span ⟨(i, j), rfl⟩
+  have VV {a b : L} (ha : a ∈ V) (hb : b ∈ V) : ⁅a, b⁆ ∈ W := by
+    induction ha using Submodule.span_induction with
+    | mem a ha =>
+      obtain ⟨i, rfl⟩ := ha
+      induction hb using Submodule.span_induction with
+      | mem b hb => obtain ⟨j, rfl⟩ := hb; exact hw i j
+      | zero => simp
+      | add b c _ _ hb hc => rw [lie_add]; exact add_mem hb hc
+      | smul c b _ hb => rw [lie_smul]; exact W.smul_mem _ hb
+    | zero => simp
+    | add b c _ _ hb hc => rw [add_lie]; exact add_mem hb hc
+    | smul c b _ hb => rw [smul_lie]; exact W.smul_mem _ hb
+  have WV {a b : L} (ha : a ∈ W) (hb : b ∈ V) : ⁅a, b⁆ ∈ V := by
+    induction ha using Submodule.span_induction with
+    | mem a ha =>
+      obtain ⟨p, rfl⟩ := ha
+      induction hb using Submodule.span_induction with
+      | mem b hb => obtain ⟨j, rfl⟩ := hb; exact h _ _ _
+      | zero => simp
+      | add b c _ _ hb hc => rw [lie_add]; exact add_mem hb hc
+      | smul c b _ hb => rw [lie_smul]; exact V.smul_mem _ hb
+    | zero => simp
+    | add b c _ _ hb hc => rw [add_lie]; exact add_mem hb hc
+    | smul c b _ hb => rw [smul_lie]; exact V.smul_mem _ hb
+  have WW {a b : L} (ha : a ∈ W) (hb : b ∈ W) : ⁅a, b⁆ ∈ W := by
+    induction hb using Submodule.span_induction with
+    | mem b hb =>
+      obtain ⟨p, rfl⟩ := hb
+      change ⁅a, ⁅x p.1, x p.2⁆⁆ ∈ W
+      rw [leibniz_lie]
+      exact add_mem (VV (WV ha (hx _)) (hx _)) (VV (hx _) (WV ha (hx _)))
+    | zero => simp
+    | add b c _ _ hb hc => rw [lie_add]; exact add_mem hb hc
+    | smul c b _ hb => rw [lie_smul]; exact W.smul_mem _ hb
+  let K : LieSubalgebra ℝ L :=
+    { V ⊔ W with
+      lie_mem' := by
+        intro a b ha hb
+        obtain ⟨a₁, h1, a₂, h2, rfl⟩ := Submodule.mem_sup.1 ha
+        obtain ⟨b₁, h3, b₂, h4, rfl⟩ := Submodule.mem_sup.1 hb
+        rw [add_lie, lie_add, lie_add]
+        refine add_mem (add_mem (Submodule.mem_sup_right (VV h1 h3)) (Submodule.mem_sup_left ?_))
+          (add_mem (Submodule.mem_sup_left (WV h2 h3)) (Submodule.mem_sup_right (WW h2 h4)))
+        rw [← lie_skew]; exact neg_mem (WV h4 h1) }
+  have : LieSubalgebra.lieSpan ℝ L (Set.range x) ≤ K :=
+    LieSubalgebra.lieSpan_le.2 (by rintro _ ⟨i, rfl⟩; exact Submodule.mem_sup_left (hx i))
+  exact this
 
-lemma apply_eq_zero_of_antisymm {M : Matrix (Parity d) (Parity d) ℝ}
-    (hM : ∀ i, Commute M (velocity ℝ (Pi.single i 1))) (h : Mᵀ = -M) {S : Parity d}
-    (hS : twist S S = 0) : M 0 S = 0 := by
-  have h1 := apply_zero_right hM S
-  have h2 : M S 0 = -M 0 S := congrFun₂ h 0 S
-  rw [h2, hS, sgn_zero] at h1
-  linarith
+end Triple
 
-lemma eq_zero_of_row {M : Matrix (Parity d) (Parity d) ℝ}
-    (hM : ∀ i, Commute M (velocity ℝ (Pi.single i 1))) (h : ∀ S, M 0 S = 0) : M = 0 := by
-  rw [eq_sum_taste hM]; simp [h]
+/-- The charges `Q₀` and `Qᵢ` of no shift and of a single shift. -/
+def singleQ : Option (Fin d) → Bilinear d
+  | none => chargeQ 0
+  | some i => chargeQ (Pi.single i 1)
 
-/-- The shifts which are antisymmetric matrices: those of `|S| ≡ 2, 3 (mod 4)` directions. -/
-abbrev Antisymm (d : ℕ) : Type := {S : Parity d // twist S S = 1}
+/-- The Lie algebra generated by `Q₀` and the `Qᵢ`; it contains `G_{ij} = -i [Qᵢ, Qⱼ]`. -/
+def singleShift (d : ℕ) : LieSubalgebra ℝ (Bilinear d) :=
+  LieSubalgebra.lieSpan ℝ _ (Set.range (singleQ (d := d)))
 
-lemma taste_transpose_antisymm (S : Antisymm d) : (taste ℝ S.1)ᵀ = -taste ℝ S.1 := by
-  rw [transpose_taste, S.2, sgn_one, neg_one_smul]
+lemma twist_single_self (i : Fin d) : twist (Pi.single i 1 : Parity d) (Pi.single i 1) = 0 := by
+  refine sum_eq_zero fun j _ ↦ sum_eq_zero fun l _ ↦ ?_
+  split_ifs with hjl
+  · by_cases hj : j = i
+    · subst hj; simp [hjl.ne']
+    · simp [hj]
+  · rfl
 
-/-- The coordinates of a flavor charge. -/
-def flavorRow (d : ℕ) :
-    flavor d →ₗ[ℝ] (Parity d → ℝ) × (Antisymm d → ℝ) × (Antisymm d → ℝ) where
-  toFun X := (fun S ↦ X.1 (Sum.inl 0) (Sum.inr S), fun S ↦ X.1 (Sum.inl 0) (Sum.inl S.1),
-    fun S ↦ X.1 (Sum.inr 0) (Sum.inr S.1))
-  map_add' _ _ := rfl
-  map_smul' _ _ := rfl
+lemma chargeQ_single (i : Fin d) : chargeQ (Pi.single i 1) =
+    fromBlocks 0 (taste ℝ (Pi.single i 1)) (-taste ℝ (Pi.single i 1)) 0 := by
+  rw [chargeQ, transpose_taste, twist_single_self, sgn_zero, one_smul]
 
-lemma flavorRow_bijective (d : ℕ) : Function.Bijective (flavorRow d) := by
-  constructor
-  · refine (injective_iff_map_eq_zero _).2 ?_
-    rintro ⟨X, hX⟩ h0
-    obtain ⟨P, R, R', P', rfl⟩ : ∃ A B C D, X = fromBlocks A B C D :=
-      ⟨_, _, _, _, (fromBlocks_toBlocks X).symm⟩
-    obtain ⟨ht, hc⟩ := mem_flavor.1 hX
-    rw [fromBlocks_transpose, fromBlocks_neg, fromBlocks_inj] at ht
-    obtain ⟨h1, -, h3, h4⟩ := ht
-    have hc' (i : Fin d) := (commute_kinetic_iff i).1 (hc i)
-    have hR : R = 0 := eq_zero_of_row (fun i ↦ (hc' i).1.2) fun S ↦
-      congrFun (congrArg Prod.fst h0) S
-    have hP : P = 0 := eq_zero_of_row (fun i ↦ (hc' i).1.1) fun S ↦ by
-      rcases eq_zero_or_one (twist S S) with h | h
-      · exact apply_eq_zero_of_antisymm (fun i ↦ (hc' i).1.1) h1 h
-      · exact congrFun (congrArg (fun x ↦ x.2.1) h0) ⟨S, h⟩
-    have hP' : P' = 0 := eq_zero_of_row (fun i ↦ (hc' i).2.2) fun S ↦ by
-      rcases eq_zero_or_one (twist S S) with h | h
-      · exact apply_eq_zero_of_antisymm (fun i ↦ (hc' i).2.2) h4 h
-      · exact congrFun (congrArg (fun x ↦ x.2.2) h0) ⟨S, h⟩
-    have hR' : R' = 0 := by rw [← neg_eq_zero, ← h3, hR, transpose_zero]
-    exact Subtype.ext (by simp [hR, hP, hP', hR'])
-  · rintro ⟨r, p, q⟩
-    have hs (c : Antisymm d → ℝ) : (∑ S, c S • taste ℝ S.1)ᵀ = -∑ S, c S • taste ℝ S.1 := by
-      simp [transpose_sum, taste_transpose_antisymm, sum_neg_distrib]
-    have hv (c : Antisymm d → ℝ) (i : Fin d) :
-        Commute (∑ S, c S • taste ℝ S.1) (velocity ℝ (Pi.single i 1)) :=
-      Commute.sum_left _ _ _ fun S _ ↦ (taste_commute_velocity _ _).smul_left _
-    have hv' (i : Fin d) : Commute (∑ S, r S • taste ℝ S) (velocity ℝ (Pi.single i 1)) :=
-      Commute.sum_left _ _ _ fun S _ ↦ (taste_commute_velocity _ _).smul_left _
-    have hv'' (i : Fin d) : Commute (∑ S, r S • taste ℝ S)ᵀ (velocity ℝ (Pi.single i 1)) := by
-      simp only [transpose_sum, transpose_smul]
-      exact Commute.sum_left _ _ _ fun S _ ↦
-        (transpose_taste_commute_velocity _ _).smul_left _
-    refine ⟨⟨fromBlocks (∑ S, p S • taste ℝ S.1) (∑ S, r S • taste ℝ S)
-      (-(∑ S, r S • taste ℝ S)ᵀ) (∑ S, q S • taste ℝ S.1), ?_, fun i ↦
-        (commute_kinetic_iff i).2 ⟨⟨hv p i, hv' i⟩, (hv'' i).neg_left, hv q i⟩⟩, ?_⟩
-    · rw [fromBlocks_transpose, fromBlocks_neg, hs, hs]; simp
-    · refine Prod.ext (funext fun S ↦ ?_) (Prod.ext (funext fun S ↦ ?_) (funext fun S ↦ ?_)) <;>
-        simp [flavorRow, Matrix.sum_apply, taste, Subtype.val_inj]
+lemma singleQ_mem (i : Option (Fin d)) : singleQ i ∈ numberFlavor d := by
+  cases i with
+  | none => exact ⟨chargeQ_mem _, Commute.refl _⟩
+  | some i =>
+    rw [singleQ, chargeQ_single]
+    exact mem_numberFlavor.2 ⟨⟨rfl, rfl⟩, ⟨by simp, by
+      rw [transpose_taste, twist_single_self, sgn_zero, one_smul]⟩,
+      fun j ↦ ⟨Commute.zero_left _, taste_commute_velocity _ _⟩⟩
 
-/-- The dimension of the flavor symmetry generated by all the Onsager charges. -/
-theorem finrank_flavor (d : ℕ) :
-    Module.finrank ℝ (flavor d) = 2 ^ d + 2 * Fintype.card (Antisymm d) := by
-  rw [(LinearEquiv.ofBijective _ (flavorRow_bijective d)).finrank_eq, Module.finrank_prod,
-    Module.finrank_prod, Module.finrank_fintype_fun_eq_card, Module.finrank_fintype_fun_eq_card,
-    two_mul]
-  simp [ZMod.card]
+lemma singleShift_le (d : ℕ) : singleShift d ≤ numberFlavor d :=
+  LieSubalgebra.lieSpan_le.2 (by rintro _ ⟨i, rfl⟩; exact singleQ_mem i)
 
-/-- For `d = 4` all the Onsager charges give a symmetry of dimension `36`. -/
-theorem finrank_flavor_four : Module.finrank ℝ (flavor 4) = 36 := by
-  rw [finrank_flavor, show Fintype.card (Antisymm 4) = 10 from by decide +kernel]
+lemma isClifford_taste : IsClifford fun i : Fin d ↦ taste ℝ (Pi.single i 1 : Parity d) := by
+  refine ⟨fun i ↦ ?_, fun i j hij ↦ ?_⟩
+  · rw [taste_mul_taste, twist_single_self, parity_add_self, taste_zero, sgn_zero, one_smul]
+  · have h : twist (Pi.single j 1 : Parity d) (Pi.single i 1) =
+        twist (Pi.single i 1 : Parity d) (Pi.single j 1) + 1 := by
+      have h1 := twist_single_add (Pi.single i 1 : Parity d) j
+      have h2 : ∑ k, (Pi.single i 1 : Parity d) k = 1 := by simp
+      rw [h2, Pi.single_eq_of_ne hij.symm, add_zero] at h1
+      generalize twist (Pi.single i 1 : Parity d) (Pi.single j 1) = a at h1 ⊢
+      generalize twist (Pi.single j 1 : Parity d) (Pi.single i 1) = b at h1 ⊢
+      rw [← h1, ← add_assoc, CharTwo.add_self_eq_zero, zero_add]
+    rw [taste_mul_taste, taste_mul_taste, h, sgn_add, add_comm (Pi.single j 1)]
+    simp
 
-/-- The coordinates of a flavor charge commuting with the particle number. -/
-def numberRow (d : ℕ) : numberFlavor d →ₗ[ℝ] (Parity d → ℝ) where
-  toFun X S := X.1 (Sum.inl 0) (Sum.inl S) + X.1 (Sum.inl 0) (Sum.inr S)
-  map_add' _ _ := by ext; simp; ring
-  map_smul' _ _ := by ext; simp; ring
+lemma lie_none (X : Option (Fin d)) : ⁅singleQ none, singleQ X⁆ = 0 := by
+  rw [Ring.lie_def, sub_eq_zero]
+  exact (singleQ_mem X).2.eq.symm
 
-lemma numberRow_bijective (d : ℕ) : Function.Bijective (numberRow d) := by
-  constructor
-  · refine (injective_iff_map_eq_zero _).2 ?_
-    rintro ⟨X, hX⟩ h0
-    obtain ⟨P, R, R', P', rfl⟩ : ∃ A B C D, X = fromBlocks A B C D :=
-      ⟨_, _, _, _, (fromBlocks_toBlocks X).symm⟩
-    obtain ⟨⟨h1, h2⟩, ⟨h3, h4⟩, hc⟩ := mem_numberFlavor.1 hX
-    have h5 (S : Parity d) : P 0 S + R 0 S = 0 := congrFun h0 S
-    have h6 (S : Parity d) : P 0 S = 0 ∧ R 0 S = 0 := by
-      rcases eq_zero_or_one (twist S S) with h | h
-      · have := apply_eq_zero_of_antisymm (fun i ↦ (hc i).1) h3 h
-        exact ⟨this, by simpa [this] using h5 S⟩
-      · have := apply_eq_zero_of_symm (fun i ↦ (hc i).2) h4 h
-        exact ⟨by simpa [this] using h5 S, this⟩
-    have hP := eq_zero_of_row (fun i ↦ (hc i).1) fun S ↦ (h6 S).1
-    have hR := eq_zero_of_row (fun i ↦ (hc i).2) fun S ↦ (h6 S).2
-    exact Subtype.ext (by simp [h1, h2, hP, hR])
-  · rw [← LinearMap.range_eq_top, eq_top_iff, ← (Pi.basisFun ℝ (Parity d)).span_eq,
-      Submodule.span_le]
+lemma lie_some (i j : Fin d) (hij : i ≠ j) :
+    ⁅singleQ (some i), singleQ (some j)⁆ = (-2 : ℝ) • fromBlocks
+      (taste ℝ (Pi.single i 1) * taste ℝ (Pi.single j 1)) 0 0
+      (taste ℝ (Pi.single i 1) * taste ℝ (Pi.single j 1)) := by
+  have h := isClifford_taste.anticomm j i hij.symm
+  simp only [Ring.lie_def, singleQ, chargeQ_single, fromBlocks_multiply, fromBlocks_smul,
+    sub_eq_add_neg, fromBlocks_neg, fromBlocks_add]
+  congr 1 <;> simp [h, neg_smul, two_smul]
+
+lemma triple (i j k : Option (Fin d)) : ⁅⁅singleQ i, singleQ j⁆, singleQ k⁆ ∈
+    Submodule.span ℝ (Set.range (singleQ (d := d))) := by
+  have hx (i) : singleQ i ∈ Submodule.span ℝ (Set.range (singleQ (d := d))) :=
+    Submodule.subset_span ⟨i, rfl⟩
+  rcases i with - | i
+  · rw [lie_none, zero_lie]; exact zero_mem _
+  rcases j with - | j
+  · rw [← lie_skew, lie_none, neg_zero, zero_lie]; exact zero_mem _
+  rcases k with - | k
+  · have : ⁅⁅singleQ (some i), singleQ (some j)⁆, singleQ (none : Option (Fin d))⁆ = 0 := by
+      rw [← lie_skew, leibniz_lie, lie_none, lie_none]; simp
+    rw [this]; exact zero_mem _
+  rcases eq_or_ne i j with rfl | hij
+  · rw [lie_self, zero_lie]; exact zero_mem _
+  have hc := isClifford_taste (d := d)
+  set t : Fin d → Matrix (Parity d) (Parity d) ℝ := fun i ↦ taste ℝ (Pi.single i 1) with ht
+  have key (M : Matrix (Parity d) (Parity d) ℝ) :
+      ⁅(-2 : ℝ) • fromBlocks (t i * t j) 0 0 (t i * t j), fromBlocks 0 (t k) (-t k) 0⁆ =
+        (-2 : ℝ) • fromBlocks 0 (t i * t j * t k - t k * (t i * t j))
+          (-(t i * t j * t k - t k * (t i * t j))) 0 := by
+    rw [smul_lie]
+    congr 1
+    simp only [Ring.lie_def, fromBlocks_multiply, sub_eq_add_neg, fromBlocks_neg, fromBlocks_add]
+    congr 1 <;> simp <;> abel
+  have hk : singleQ (some k) = fromBlocks 0 (t k) (-t k) 0 := chargeQ_single k
+  rw [lie_some i j hij, hk, key 0]
+  refine Submodule.smul_mem _ _ ?_
+  rcases eq_or_ne j k with rfl | hjk
+  · have e : t i * t j * t j - t j * (t i * t j) = (2 : ℝ) • t i := by
+      rw [mul_assoc, hc.mul_self, ← mul_assoc, hc.anticomm j i hij.symm, neg_mul, mul_assoc,
+        hc.mul_self, two_smul]
+      simp
+    have : fromBlocks 0 ((2 : ℝ) • t i) (-((2 : ℝ) • t i)) 0 = (2 : ℝ) • singleQ (some i) := by
+      rw [singleQ, chargeQ_single, fromBlocks_smul]; simp [ht]
+    rw [e, this]; exact Submodule.smul_mem _ _ (hx _)
+  rcases eq_or_ne i k with rfl | hik
+  · have e : t i * t j * t i - t i * (t i * t j) = (-2 : ℝ) • t j := by
+      rw [mul_assoc, hc.anticomm j i hij.symm, mul_neg, ← mul_assoc, hc.mul_self, one_mul,
+        neg_smul, two_smul]
+      abel
+    have : fromBlocks 0 ((-2 : ℝ) • t j) (-((-2 : ℝ) • t j)) 0 =
+        (-2 : ℝ) • singleQ (some j) := by
+      rw [singleQ, chargeQ_single, fromBlocks_smul]; simp [ht]
+    rw [e, this]; exact Submodule.smul_mem _ _ (hx _)
+  · have e : t i * t j * t k - t k * (t i * t j) = 0 := by
+      rw [mul_assoc, hc.anticomm j k hjk, mul_neg, ← mul_assoc, hc.anticomm i k hik, neg_mul,
+        neg_neg, mul_assoc, sub_self]
+    rw [e]; simp
+
+/-- **The charges of a single shift are few**: `Q₀`, the `Qᵢ` and the `G_{ij}` span a Lie algebra
+of dimension at most `1 + d + d (d - 1) / 2`. -/
+theorem finrank_singleShift_le (d : ℕ) :
+    Module.finrank ℝ (singleShift d) ≤ d + 1 + ∑ i ∈ range d, i := by
+  classical
+  let y : (Σ j : Fin d, Fin j) → Bilinear d := fun p ↦
+    ⁅singleQ (some ⟨p.2, p.2.2.trans p.1.2⟩), singleQ (some p.1)⁆
+  have hW : Submodule.span ℝ (Set.range fun p : Option (Fin d) × Option (Fin d) ↦
+      ⁅singleQ p.1, singleQ p.2⁆) ≤ Submodule.span ℝ (Set.range y) := by
+    refine Submodule.span_le.2 ?_
+    rintro _ ⟨⟨i, j⟩, rfl⟩
+    rcases i with - | i
+    · simp [lie_none]
+    rcases j with - | j
+    · change ⁅_, _⁆ ∈ _
+      rw [← lie_skew, lie_none, neg_zero]; exact zero_mem _
+    rcases lt_trichotomy i j with h | rfl | h
+    · exact Submodule.subset_span ⟨⟨j, ⟨i, h⟩⟩, rfl⟩
+    · simp
+    · change ⁅_, _⁆ ∈ _
+      rw [← lie_skew]
+      exact neg_mem (Submodule.subset_span ⟨⟨i, ⟨j, h⟩⟩, rfl⟩)
+  have h1 := (lieSpan_le_of_triple (singleQ (d := d)) triple).trans (sup_le_sup_left hW _)
+  calc Module.finrank ℝ (singleShift d) ≤ _ := Submodule.finrank_mono h1
+    _ ≤ _ := Submodule.finrank_add_le_finrank_add_finrank _ _
+    _ ≤ _ := add_le_add (finrank_range_le_card _) (finrank_range_le_card _)
+    _ = _ := by
+      rw [Fintype.card_option, Fintype.card_fin, Fintype.card_sigma]
+      simp only [Fintype.card_fin]
+      rw [Fin.sum_univ_eq_sum_range (fun i ↦ i)]
+
+/-- **The charges named in the source do not suffice**: for `d ≥ 3` the charges `Q₀`, `Qᵢ`,
+`G_{ij}` generate a proper subalgebra of the flavor symmetry with fixed particle number. -/
+theorem finrank_singleShift_lt (hd : 3 ≤ d) :
+    Module.finrank ℝ (singleShift d) < Module.finrank ℝ (numberFlavor d) := by
+  refine (finrank_singleShift_le d).trans_lt ?_
+  rw [finrank_numberFlavor]
+  induction d, hd using Nat.le_induction with
+  | base => decide
+  | succ d hd ih =>
+    have : d + 1 ≤ 2 ^ d := Nat.lt_two_pow_self
+    rw [sum_range_succ, pow_succ]; omega
+
+/-! ### The axial charge -/
+
+/-- The axial charge `½ (G_{1…d, 0} - G_{0, 1…d})`: the product of all the shifts, acting on both
+Majorana components. For `d = 3` it is the charge `Q_A` of arXiv:2612.10180. -/
+noncomputable def axial (d : ℕ) : Bilinear d :=
+  (1 / 2 : ℝ) • (chargeG 1 0 - chargeG 0 1)
+
+lemma sum_twist_one (S : Parity d) (hd : Odd d) : twist S 1 = twist 1 S := by
+  have h1 : twist S 1 + twist 1 S = ∑ i, ∑ l, (if i < l then S i else 0) +
+      ∑ i, ∑ l, (if l < i then S i else 0) := by
+    rw [twist, twist]; congr 1
+    · simp
+    · rw [sum_comm]; simp
+  have h2 : twist S 1 + twist 1 S = 0 := by
+    rw [h1, ← sum_add_distrib]
+    have h3 (i : Fin d) : ∑ l, (if i < l then S i else 0) + ∑ l, (if l < i then S i else 0) =
+        ∑ l : Fin d, S i - S i := by
+      rw [eq_sub_iff_add_eq, ← sum_add_distrib]
+      nth_rw 2 [show S i = ∑ l, if l = i then S i else 0 by simp]
+      rw [← sum_add_distrib]
+      refine sum_congr rfl fun l _ ↦ ?_
+      rcases lt_trichotomy i l with h | h | h
+      · simp [h, h.ne', h.not_gt]
+      · simp [h]
+      · simp [h, h.ne, h.not_gt]
+    simp only [h3, sum_const, card_univ, Fintype.card_fin, nsmul_eq_mul]
+    rw [(ZMod.natCast_eq_one_iff_odd).2 hd]; simp
+  rw [← sub_eq_zero, sub_eq_add_neg, ← h2]
+  congr 1
+  exact neg_eq_of_add_eq_zero_left (CharTwo.add_self_eq_zero _)
+
+lemma twist_one_one (k : ℕ) : twist (1 : Parity (4 * k + 3)) 1 = 1 := by
+  have h (n : ℕ) : twist (1 : Parity n) 1 = ((∑ i ∈ range n, i : ℕ) : ZMod 2) := by
+    unfold twist
+    rw [sum_comm]
+    simp only [Pi.one_apply, mul_one, sum_boole]
+    rw [← Fin.sum_univ_eq_sum_range (fun i ↦ i), Nat.cast_sum]
+    exact sum_congr rfl fun i _ ↦ by simp [Fin.card_filter_lt_right]
+  rw [h]
+  have h2 := sum_range_id_mul_two (4 * k + 3)
+  have h3 : ∑ i ∈ range (4 * k + 3), i = 2 * (4 * k * k + 5 * k + 1) + 1 := by
+    have : (4 * k + 3) * (4 * k + 3 - 1) = (2 * (4 * k * k + 5 * k + 1) + 1) * 2 := by
+      rw [show 4 * k + 3 - 1 = 4 * k + 2 from rfl]; ring
+    omega
+  rw [h3]; push_cast; rw [CharTwo.two_eq_zero]; ring
+
+lemma axial_eq (k : ℕ) : axial (4 * k + 3) = fromBlocks (taste ℝ 1) 0 0 (taste ℝ 1) := by
+  rw [axial, chargeG, chargeG, transpose_taste, twist_one_one]
+  simp only [taste_zero, transpose_one, sub_self, neg_zero, sgn_one, neg_one_smul,
+    sub_eq_add_neg, fromBlocks_neg, fromBlocks_add, fromBlocks_smul, neg_neg, smul_zero, zero_add,
+    add_zero]
+  rw [← two_smul ℝ (taste ℝ (1 : Parity (4 * k + 3))), smul_smul]
+  norm_num
+
+/-- The axial charge belongs to the flavor symmetry. -/
+theorem axial_mem (d : ℕ) : axial d ∈ flavor d :=
+  (flavor d).smul_mem _ (sub_mem (chargeG_mem _ _) (chargeG_mem _ _))
+
+/-- **The axial charge is not generated by the `Q_g`** when `d ≡ 3 (mod 4)`: it is not a
+combination of iterated commutators of the charges `Q_g`. -/
+theorem axial_notMem (k : ℕ) :
+    axial (4 * k + 3) ∉ LieSubalgebra.lieSpan ℝ _ (Set.range (chargeQ (d := 4 * k + 3))) := by
+  set C := axial (4 * k + 3) with hC
+  have hC' := axial_eq k
+  have hcomm (S : Parity (4 * k + 3)) : Commute (taste ℝ S) (taste ℝ 1) := by
+    rw [Commute, SemiconjBy, taste_mul_taste, taste_mul_taste, add_comm S,
+      sum_twist_one S ⟨2 * k + 1, by ring⟩]
+  let N : LieSubalgebra ℝ (Bilinear (4 * k + 3)) :=
+    { carrier := {X | Commute X C ∧ trace (X * C) = 0}
+      add_mem' := fun hX hY ↦ ⟨hX.1.add_left hY.1, by rw [add_mul, trace_add, hX.2, hY.2, add_zero]⟩
+      zero_mem' := ⟨Commute.zero_left _, by simp⟩
+      smul_mem' := fun c X hX ↦ ⟨hX.1.smul_left c, by rw [smul_mul, trace_smul, hX.2, smul_zero]⟩
+      lie_mem' := fun {X Y} hX hY ↦ ⟨(hX.1.mul_left hY.1).sub_left (hY.1.mul_left hX.1), by
+        rw [Ring.lie_def, sub_mul, trace_sub, mul_assoc, hY.1.eq, ← mul_assoc, trace_mul_comm,
+          ← mul_assoc, sub_self]⟩ }
+  have hle : LieSubalgebra.lieSpan ℝ _ (Set.range (chargeQ (d := 4 * k + 3))) ≤ N := by
+    refine LieSubalgebra.lieSpan_le.2 ?_
     rintro _ ⟨S, rfl⟩
-    rcases eq_zero_or_one (twist S S) with h | h
-    · refine ⟨⟨fromBlocks 0 (taste ℝ S) (-taste ℝ S) 0, mem_numberFlavor.2 ⟨⟨rfl, rfl⟩,
-        ⟨by simp, by rw [transpose_taste, h, sgn_zero, one_smul]⟩,
-        fun i ↦ ⟨Commute.zero_left _, taste_commute_velocity _ _⟩⟩⟩, ?_⟩
-      ext T; simp [numberRow, taste, Pi.single_apply]
-    · refine ⟨⟨fromBlocks (taste ℝ S) 0 (-0) (taste ℝ S), mem_numberFlavor.2 ⟨⟨rfl, rfl⟩,
-        ⟨by rw [transpose_taste, h, sgn_one, neg_one_smul], by simp⟩,
-        fun i ↦ ⟨taste_commute_velocity _ _, Commute.zero_left _⟩⟩⟩, ?_⟩
-      ext T; simp [numberRow, taste, Pi.single_apply]
-
-/-- The flavor symmetry with fixed particle number has dimension `2ᵈ`. -/
-theorem finrank_numberFlavor (d : ℕ) : Module.finrank ℝ (numberFlavor d) = 2 ^ d := by
-  rw [(LinearEquiv.ofBijective _ (numberRow_bijective d)).finrank_eq,
-    Module.finrank_fintype_fun_eq_card]
-  simp [ZMod.card]
+    have h1 : (taste ℝ S)ᵀ * taste ℝ 1 = taste ℝ 1 * (taste ℝ S)ᵀ := by
+      rw [transpose_taste, smul_mul, (hcomm S).eq, mul_smul]
+    refine ⟨?_, ?_⟩
+    · rw [hC']
+      simp [Commute, SemiconjBy, chargeQ, fromBlocks_multiply, (hcomm S).eq, h1]
+    · rw [hC']
+      simp [chargeQ, fromBlocks_multiply, trace_fromBlocks]
+  intro h
+  have h0 : trace (C * C) = 0 := (hle h).2
+  rw [hC', fromBlocks_multiply, taste_mul_taste, twist_one_one, parity_add_self] at h0
+  simp [trace_fromBlocks, trace_neg] at h0
 
 end LGT.StaggeredOnsager
