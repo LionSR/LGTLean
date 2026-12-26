@@ -638,6 +638,7 @@ import LGTLean.Examples.WegnerDual.TranslationAverage
 import LGTLean.Examples.Z2GaugeHiggs
 import LGTLean.Examples.Z2Square
 import LGTLean.Examples.Z2Square.BoxDecay
+import LGTLean.Examples.Z2Square.CellCorrelation
 import LGTLean.Examples.Z2Square.ClassicalModel
 import LGTLean.Examples.Z2Square.ConfigTrace
 import LGTLean.Examples.Z2Square.CriticalPoint
@@ -1713,7 +1714,9 @@ import LGTLean.Net.HoppingGraph
 import LGTLean.Net.HoppingLie
 import LGTLean.Net.InfiniteVolumeRegister
 import LGTLean.Net.InfluenceInequality
+import LGTLean.Net.InnerBox
 import LGTLean.Net.InnerLinks
+import LGTLean.Net.InnerShells
 import LGTLean.Net.InterlacedDrive
 import LGTLean.Net.InvariantConstraints
 import LGTLean.Net.InvariantFilter.LocalSymmetry

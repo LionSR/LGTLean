@@ -5,13 +5,15 @@ Authors: LGTLean contributors
 -/
 import LGTLean.Net.PlaquetteSteps
 import LGTLean.Net.ProductDomination
+import LGTLean.Net.InnerBox
 import LGTLean.Net.ShellChains
 
 /-!
 # The conditional probability that a shell is not good
 
 Let `K = [lo, hi] ⊂ K' = [lo', hi']` be sub-boxes of a box. In the random clusters of its plaquettes
-and links all elements outside of `K'` are given, with any values.
+and links all elements outside of `K'` are given, with any values. The box can be a part of a larger
+system, for example of a torus.
 
 * `LGT.SpinClusters.mean_map` — a mean if only elements in the range of a map can be open.
 * `LGT.CubicCells.IsBadDual` — the event `LGT.Clusters.IsBad` for all closed plaquettes and open
@@ -294,29 +296,37 @@ theorem sum_links_eq {lo hi : Fin 3 → ℕ} {P : BoxPlaq n ⊕ BoxLink n → �
 
 /-! ### The conditional law -/
 
+/-- A box in itself. -/
+theorem isBox_refl (n : Fin 3 → ℕ) :
+    IsBox (boxSet n) (boxSet n) (.refl _) (.refl _) := ⟨fun e ↦ map_refl.symm⟩
+
 open scoped Classical in
-/-- **The conditional probability that a shell is not good.** See the module docstring. -/
-theorem mean_notGood_le {τ : Fin 3} {m ρ R : ℕ} {lo hi lo' hi' : Fin 3 → ℕ}
+/-- **The conditional probability that a shell is not good**, for a box inside of a larger system
+`S`, with any values of all elements of `S` outside of `K'`. See the module docstring. -/
+theorem mean_notGood_le {V E : Type*} [Fintype V] [DecidableEq V] [Fintype E]
+    [DecidableEq E] {S : E → Finset V} {ι : BoxLink n ↪ V} {j : BoxPlaq n ⊕ BoxLink n ↪ E}
+    (hbox : IsBox (boxSet n) S ι j) {τ : Fin 3} {m ρ R : ℕ} {lo hi lo' hi' : Fin 3 → ℕ}
     (hm : 0 < m) (hR : 0 < R) (hK : ∀ j, lo j ≤ hi j) (hn : ∀ j, hi' j ≤ n j)
     (hK' : ∀ j, lo' j < hi' j)
     (hlo : ∀ j, lo' j / blockSide τ m j + (2 * R + 2 * ρ + 4) ≤ lo j / blockSide τ m j)
     (hhi : ∀ j, hi j / blockSide τ m j + (2 * R + 2 * ρ + 4) ≤ hi' j / blockSide τ m j)
-    {P : BoxPlaq n ⊕ BoxLink n → ℝ} (hP0 : ∀ e, 0 ≤ P e) (hP1 : ∀ e, P e ≤ 1)
+    {P : E → ℝ} (hP0 : ∀ e, 0 ≤ P e) (hP1 : ∀ e, P e ≤ 1)
     {q : BoxPlaq n → ℝ} (hq0 : ∀ p, 0 < q p) (hq1 : ∀ p, q p ≤ 1)
-    (hPq : ∀ p ∈ plaqsIn lo' hi', P (.inl p) = q p) {p : BoxLink n → ℝ} (hp0 : ∀ l, 0 ≤ p l)
-    (hp1 : ∀ l, p l < 1) (hPp : ∀ l ∈ linksIn lo' hi', P (.inr l) = p l) {ε : ℝ}
+    (hPq : ∀ p ∈ plaqsIn lo' hi', P (j (.inl p)) = q p) {p : BoxLink n → ℝ} (hp0 : ∀ l, 0 ≤ p l)
+    (hp1 : ∀ l, p l < 1) (hPp : ∀ l ∈ linksIn lo' hi', P (j (.inr l)) = p l) {ε : ℝ}
     (hε : ∑ O₁ ∈ (plaqSet n lo' hi').powerset, ∑ O₂ ∈ (linkSet n lo' hi').powerset with
         IsBadDual τ m ρ R lo hi lo' hi' O₁ O₂,
         clusterWeight (subEnds lo' hi') (closedOdds q) O₁ *
           oddsWeight (fun l ↦ p l / (1 - p l)) O₂ ≤
       ε * ((∑ O ∈ (plaqSet n lo' hi').powerset, clusterWeight (subEnds lo' hi') (closedOdds q) O) *
         ∑ O ∈ (linkSet n lo' hi').powerset, oddsWeight (fun l ↦ p l / (1 - p l)) O))
-    (η : Finset (BoxPlaq n ⊕ BoxLink n)) :
-    mean (boxSet n) (outerValues (cellsIn lo' hi') P η) (fun O ↦
-      if O ∩ (cellsIn lo' hi' \ cellsIn lo hi) ∈ goodShells lo hi lo' hi' then 0 else 1) ≤ ε := by
-  set P' := outerValues (cellsIn lo' hi') P η with hP'
-  have hP'0 := outerValues_nonneg (cellsIn (n := n) lo' hi') hP0 η
-  have hP'1 := outerValues_le_one (cellsIn (n := n) lo' hi') hP1 η
+    (η : Finset E) :
+    mean S (outerValues ((cellsIn lo' hi').map j) P η) (fun O ↦
+      if innerPart j O ∩ (cellsIn lo' hi' \ cellsIn lo hi) ∈ goodShells lo hi lo' hi' then 0
+        else 1) ≤ ε := by
+  set P' := outerValues ((cellsIn lo' hi').map j) P η with hP'
+  have hP'0 := outerValues_nonneg ((cellsIn (n := n) lo' hi').map j) hP0 η
+  have hP'1 := outerValues_le_one ((cellsIn (n := n) lo' hi').map j) hP1 η
   set D₁ := plaqSet n lo' hi' with hD₁
   set D₂ := linkSet n lo' hi' with hD₂
   set w₁ := clusterWeight (subEnds (n := n) lo' hi') (closedOdds q) with hw₁
@@ -342,26 +352,27 @@ theorem mean_notGood_le {τ : Fin 3} {m ρ R : ℕ} {lo hi lo' hi' : Fin 3 → �
       · simp only [hI, h, h.mono h1 h2, ite_true, le_refl]
       · simp only [hI, h, ite_false]
         exact hI0 O₁' O₂'
-  set K : Finset (BoxPlaq n ⊕ BoxLink n) := univ.map (linkEmb n) with hKdef
-  have hinl : ∀ p : BoxPlaq n, (Sum.inl p : BoxPlaq n ⊕ BoxLink n) ∉ K := fun p h ↦ by
-    obtain ⟨l, -, hl⟩ := mem_map.1 h
+  set K : Finset E := (univ.map (linkEmb n)).map j with hKdef
+  have hinl : ∀ p : BoxPlaq n, j (.inl p) ∉ K := fun p h ↦ by
+    obtain ⟨l, -, hl⟩ := mem_map.1 ((mem_map' j).1 h)
     exact Sum.inr_ne_inl hl
-  have hinr : ∀ l : BoxLink n, (Sum.inr l : BoxPlaq n ⊕ BoxLink n) ∈ K := fun l ↦
-    mem_map_of_mem (linkEmb n) (mem_univ l)
-  have hclosed : ∀ B : Finset (BoxPlaq n ⊕ BoxLink n),
-      closedIn lo' hi' (B \ K) = closedIn lo' hi' B := fun B ↦ by
+  have hinr : ∀ l : BoxLink n, j (.inr l) ∈ K := fun l ↦
+    mem_map_of_mem j (mem_map_of_mem (linkEmb n) (mem_univ l))
+  have hclosed : ∀ B : Finset E,
+      closedIn lo' hi' (innerPart j (B \ K)) = closedIn lo' hi' (innerPart j B) := fun B ↦ by
     refine filter_congr fun p _ ↦ not_congr ?_
-    rw [Finset.mem_sdiff]
+    rw [mem_innerPart, mem_innerPart, Finset.mem_sdiff]
     exact and_iff_left (hinl p)
-  have hopen : ∀ A : Finset (BoxPlaq n ⊕ BoxLink n),
-      openIn lo' hi' (A ∩ K) = openIn lo' hi' A := fun A ↦ by
+  have hopen : ∀ A : Finset E,
+      openIn lo' hi' (innerPart j (A ∩ K)) = openIn lo' hi' (innerPart j A) := fun A ↦ by
     refine filter_congr fun l _ ↦ ?_
-    rw [mem_inter]
+    rw [mem_innerPart, mem_innerPart, mem_inter]
     exact and_iff_left (hinr l)
   -- the domination
-  have h1 : mean (boxSet n) P' (fun O ↦
-      if O ∩ (cellsIn lo' hi' \ cellsIn lo hi) ∈ goodShells lo hi lo' hi' then 0 else 1) ≤
-      mean (boxSet n) P' fun O ↦ I (closedIn lo' hi' (O \ K)) (openIn lo' hi' (O ∩ K)) := by
+  have h1 : mean S P' (fun O ↦
+      if innerPart j O ∩ (cellsIn lo' hi' \ cellsIn lo hi) ∈ goodShells lo hi lo' hi' then 0
+        else 1) ≤ mean S P' fun O ↦ I (closedIn lo' hi' (innerPart j (O \ K)))
+          (openIn lo' hi' (innerPart j (O ∩ K))) := by
     refine mean_mono hP'0 hP'1 fun O ↦ ?_
     rw [hclosed, hopen]
     split_ifs with h
@@ -369,44 +380,77 @@ theorem mean_notGood_le {τ : Fin 3} {m ρ R : ℕ} {lo hi lo' hi' : Fin 3 → �
     · simp only [hI, isBadDual_of_notMem_goodShells hm hR hK hn hlo hhi h, ite_true, le_refl]
   set qD : BoxPlaq n ⊕ BoxLink n → ℝ :=
     Sum.elim (fun p ↦ if p ∈ D₁ then q p else 0) fun _ ↦ 0 with hqD
-  have h2 := mean_le_product (S := boxSet n) hP'0 hP'1 K (q := qD)
+  set qE : E → ℝ := fun e ↦ if h : ∃ e', j e' = e then qD h.choose else 0 with hqE
+  have hqj : ∀ e', qE (j e') = qD e' := fun e' ↦ by
+    have h : ∃ e'', j e'' = j e' := ⟨e', rfl⟩
+    rw [hqE]
+    dsimp only
+    rw [dite_eq_left h, j.injective h.choose_spec]
+  have hq0' : ∀ e, e ∉ Set.range j → qE e = 0 := fun e he ↦ dite_eq_right he
+  have hcases : ∀ e, (∃ x, j (.inl x) = e) ∨ (∃ l, j (.inr l) = e) ∨ e ∉ Set.range j :=
+    fun e ↦ by
+      by_cases h : e ∈ Set.range j
+      · obtain ⟨x | l, rfl⟩ := h
+        exacts [.inl ⟨x, rfl⟩, .inr (.inl ⟨l, rfl⟩)]
+      · exact .inr (.inr h)
+  have h2 := mean_le_product (S := S) hP'0 hP'1 K (q := qE)
     (fun e ↦ by
-      rcases e with x | l
-      · change 0 ≤ if x ∈ D₁ then q x else 0
+      rcases hcases e with ⟨x, rfl⟩ | ⟨l, rfl⟩ | h
+      · rw [hqj]
+        change 0 ≤ if x ∈ D₁ then q x else 0
         split_ifs
         exacts [(hq0 x).le, le_rfl]
-      · exact le_rfl)
+      · rw [hqj]
+        exact le_rfl
+      · rw [hq0' e h])
     (fun e he ↦ by
-      rcases e with x | l
+      rcases hcases e with ⟨x, rfl⟩ | ⟨l, rfl⟩ | h
       · exact absurd he (hinl x)
-      · rfl)
+      · rw [hqj]
+        rfl
+      · exact hq0' e h)
     (fun e ↦ by
-      rcases e with x | l
-      · change (if x ∈ D₁ then q x else 0) ≤ P' (.inl x)
+      rcases hcases e with ⟨x, rfl⟩ | ⟨l, rfl⟩ | h
+      · rw [hqj]
+        change (if x ∈ D₁ then q x else 0) ≤ P' (j (.inl x))
         split_ifs with h
         · have h3 := mem_plaqSet.1 h
-          rw [hP', outerValues, ite_eq_left (mem_cellsIn_inl.2 h3), hPq x h3]
+          rw [hP', outerValues, ite_eq_left (mem_map_of_mem j (mem_cellsIn_inl.2 h3)), hPq x h3]
         · exact hP'0 _
-      · exact hP'0 _)
-    (F := fun A B ↦ I (closedIn lo' hi' B) (openIn lo' hi' A)) (fun _ _ ↦ hI0 _ _)
+      · rw [hqj]
+        exact hP'0 _
+      · rw [hq0' e h]
+        exact hP'0 _)
+    (F := fun A B ↦ I (closedIn lo' hi' (innerPart j B)) (openIn lo' hi' (innerPart j A)))
+    (fun _ _ ↦ hI0 _ _)
     (fun B A A' h ↦ hImono subset_rfl fun l hl ↦ mem_filter.2
-      ⟨(mem_filter.1 hl).1, h (mem_filter.1 hl).2⟩)
+      ⟨(mem_filter.1 hl).1, innerPart_mono h (mem_filter.1 hl).2⟩)
     fun A B B' h ↦ hImono (fun x hx ↦ mem_filter.2
-      ⟨(mem_filter.1 hx).1, fun h3 ↦ (mem_filter.1 hx).2 (h h3)⟩) subset_rfl
+      ⟨(mem_filter.1 hx).1, fun h3 ↦ (mem_filter.1 hx).2 (innerPart_mono h h3)⟩) subset_rfl
   simp only [hopen, hclosed] at h1 h2
   -- the plaquettes
   set J : Finset (BoxLink n) → ℝ := fun O₂ ↦
     mean (boxSet n) qD fun B ↦ I (closedIn lo' hi' B) O₂ with hJ
   have h3 : ∀ O₂, J O₂ * Z₁ = ∑ O₁ ∈ D₁.powerset, I O₁ O₂ * w₁ O₁ := fun O₂ ↦
     mean_plaqs_eq hK' hn hq0 hq1 fun O₁ ↦ I O₁ O₂
+  -- only the elements of the box count
+  have h5 : ∀ A : Finset E, mean S qE (fun B ↦ I (closedIn lo' hi' (innerPart j B))
+      (openIn lo' hi' (innerPart j A))) = J (openIn lo' hi' (innerPart j A)) := fun A ↦ by
+    rw [mean_map S j hq0']
+    simp only [innerPart_map, hqj]
+    exact hbox.mean_comp qD _
+  simp only [h5] at h2
+  rw [sum_bernoulli_innerPart j P' fun A ↦ J (openIn lo' hi' A)] at h2
   -- the links
-  have h4 : (∑ A, bernoulli P' A * J (openIn lo' hi' A)) * Z₂ = ∑ X ∈ D₂.powerset, w₂ X * J X :=
-    sum_links_eq (P := P') (fun l hl ↦ by
-      rw [hP', outerValues, ite_eq_left (mem_cellsIn_inr.2 hl), hPp l hl]) hp1 J
+  have h4 : (∑ A, bernoulli (P' ∘ j) A * J (openIn lo' hi' A)) * Z₂ =
+      ∑ X ∈ D₂.powerset, w₂ X * J X :=
+    sum_links_eq (P := P' ∘ j) (fun l hl ↦ by
+      rw [Function.comp_apply, hP', outerValues,
+        ite_eq_left (mem_map_of_mem j (mem_cellsIn_inr.2 hl)), hPp l hl]) hp1 J
   refine (h1.trans h2).trans ?_
   refine le_of_mul_le_mul_right ?_ (mul_pos hZ₁0 hZ₂0)
   refine le_trans (le_of_eq ?_) hε
-  calc _ = ((∑ A, bernoulli P' A * J (openIn lo' hi' A)) * Z₂) * Z₁ := by ring
+  calc _ = ((∑ A, bernoulli (P' ∘ j) A * J (openIn lo' hi' A)) * Z₂) * Z₁ := by ring
     _ = ∑ X ∈ D₂.powerset, w₂ X * ∑ O₁ ∈ D₁.powerset, I O₁ X * w₁ O₁ := by
         rw [h4, sum_mul]
         exact sum_congr rfl fun X _ ↦ by rw [mul_assoc, h3]
