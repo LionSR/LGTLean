@@ -1747,6 +1747,7 @@ import LGTLean.Net.LightCone
 import LGTLean.Net.LightConeHamiltonian
 import LGTLean.Net.LightConeSteps
 import LGTLean.Net.LineInsertion
+import LGTLean.Net.LinePercolation
 import LGTLean.Net.LocalCore
 import LGTLean.Net.LocalFlow
 import LGTLean.Net.LocalIntertwiner
