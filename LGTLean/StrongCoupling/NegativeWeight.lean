@@ -10,16 +10,17 @@ import LGTLean.StrongCoupling.HadronTrace
 
 P. Pattanaik and W. Unger write lattice QCD with two flavors of staggered quarks, in the strong
 coupling and continuous time limit, as a sum over configurations of pion exchanges between static
-sites. arXiv:2212.11328, abstract (TeX lines 44–46): "We have extended this formalism to two flavors,
-and after a resummation, there is no sign problem both for non-zero baryon and isospin chemical
-potential." arXiv:2112.11875, TeX line 526: "Some matrix elements are negative, but in the
+sites. arXiv:2212.11328, abstract (TeX lines 44–46): "We have extended this formalism to two
+flavors, and after a resummation, there is no sign problem both for non-zero baryon and isospin
+chemical potential." arXiv:2112.11875, TeX line 526: "Some matrix elements are negative, but in the
 combination of a closed charged meson loop the total weight remains positive."
 
-This file shows that there are configurations with negative weight for the gauge group `SU(3)` in the
-chiral limit. The model of a site and its operators is that of `LGTLean/StrongCoupling/HadronStates.lean`.
+This file shows that there are configurations with negative weight for the gauge group `SU(3)` in
+the chiral limit. The model of a site and its operators is that of
+`LGTLean/StrongCoupling/HadronStates.lean`.
 
-* `weight_exchanges`: two neighboring sites, one with baryon number one and one with baryon number zero,
-  and four pion exchanges have the weight `-160/9` after the sum over all hadron states.
+* `weight_exchanges`: two neighboring sites, one with baryon number one and one with baryon number
+zero,   and four pion exchanges have the weight `-160/9` after the sum over all hadron states.
 * `exists_path_neg`: so in every basis of the hadron states of the two sites there is a sequence of
   intermediate states with a negative product of matrix elements. No choice of basis and no
   resummation of hadron states makes all weights nonnegative.
@@ -55,9 +56,9 @@ structure Exchange (V : Type*) where
 def localOperators (l : List (Exchange V)) (x : V) : List (Fin 4 × Fin 4) :=
   l.flatMap fun e ↦ if e.source = x then [(e.a, e.b)] else if e.target = x then [(e.b, e.a)] else []
 
-/-- **The weight of a configuration.** The site `x` has the baryon number `k x - 2`, and the exchanges
-of the list take place in the order of time, the last one of the list first. The weight is the
-trace over the hadron states of all sites of the product of the operators `J_{ab}(x) J_{ba}(y)`
+/-- **The weight of a configuration.** The site `x` has the baryon number `k x - 2`, and the
+exchanges of the list take place in the order of time, the last one of the list first. The weight is
+the trace over the hadron states of all sites of the product of the operators `J_{ab}(x) J_{ba}(y)`
 with `J = E / √3`. It factors over the sites. -/
 noncomputable def weight (k : V → ℕ) (l : List (Exchange V)) : ℂ :=
   (3 : ℂ)⁻¹ ^ l.length * ∏ x, LinearMap.trace ℂ _ (pionProduct (k x) (localOperators l x))
@@ -70,8 +71,8 @@ end Weight
 
 /-! ### The example -/
 
-/-- Four pion exchanges between two sites. The labels `0, 1` are `u, d` and `2, 3` are `u', d'`. In the
-order of time the first site is acted on by `E_{uu'}`, `E_{u'd}`, `E_{dd'}`, `E_{d'u}`. -/
+/-- Four pion exchanges between two sites. The labels `0, 1` are `u, d` and `2, 3` are `u', d'`. In
+the order of time the first site is acted on by `E_{uu'}`, `E_{u'd}`, `E_{dd'}`, `E_{d'u}`. -/
 def exchanges : List (Exchange (Fin 2)) :=
   [⟨0, 1, 3, 0⟩, ⟨0, 1, 1, 3⟩, ⟨0, 1, 2, 1⟩, ⟨0, 1, 0, 2⟩]
 
@@ -165,7 +166,8 @@ theorem weight_exchanges : weight ![3, 2] exchanges = -(160 / 9) := by
   rw [h, weight_eq]
   norm_num [firstTraces, secondTraces]
 
-/-- **The sum over the baryon numbers of both sites stays negative** for `10/9 ≤ exp(μ_B/T) ≤ 39`. -/
+/-- **The sum over the baryon numbers of both sites stays negative** for `10/9 ≤ exp(μ_B/T) ≤ 39`.
+-/
 theorem summedWeight_neg {h : ℝ} (h1 : 10 / 9 ≤ h) (h2 : h ≤ 39) :
     ∃ w : ℝ, summedWeight h exchanges = w ∧ w < 0 := by
   have h0 : 0 < h := by linarith
@@ -176,13 +178,19 @@ theorem summedWeight_neg {h : ℝ} (h1 : 10 / 9 ≤ h) (h2 : h ≤ 39) :
     rw [← Equiv.sum_comp (finTwoArrowEquiv (Fin 5)).symm, Fintype.sum_prod_type]
     simp only [finTwoArrowEquiv_symm_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
       Fin.sum_univ_five, firstTraces, secondTraces]
-    sorry
+    simp only [Matrix.cons_val_two, Matrix.cons_val_three, Matrix.cons_val_four]
+    push_cast
+    norm_num [zpow_neg]
+    field_simp
+    ring
   · have h3 : 0 < 36 * h ^ 2 - 40 * h + 1 := by nlinarith
     have h4 : h ^ 2 - 40 * h + 36 < 0 := by nlinarith
     have h5 := mul_neg_of_pos_of_neg h3 h4
     have h6 : 0 < h ^ 2 := by positivity
     have := div_neg_of_neg_of_pos h5 h6
-    positivity_or
+    have h7 : (0 : ℝ) < 3⁻¹ ^ 4 := by positivity
+    exact mul_neg_of_pos_of_neg h7 this
+
 /-! ### Every basis -/
 
 /-- The trace of a product of four operators as a sum over closed sequences of basis states. -/
@@ -199,9 +207,9 @@ theorem trace_four {K ι : Type*} [AddCommGroup K] [Module ℂ K] [Fintype ι] [
     sum_congr rfl fun l _ ↦ ?_
   ring
 
-/-- **In every basis there is a negative path.** Choose any bases of the hadron states of the two sites,
-with baryon number one and zero. Then there are intermediate states `i` at the first and `j` at the
-second site for which the product of the matrix elements of the four exchanges has a negative
+/-- **In every basis there is a negative path.** Choose any bases of the hadron states of the two
+sites, with baryon number one and zero. Then there are intermediate states `i` at the first and `j`
+at the second site for which the product of the matrix elements of the four exchanges has a negative
 real part. -/
 theorem exists_path_neg {ι κ : Type*} [Fintype ι] [DecidableEq ι] [Fintype κ] [DecidableEq κ]
     (b : Module.Basis ι ℂ (hadronStates 3)) (c : Module.Basis κ ℂ (hadronStates 2)) :
@@ -221,8 +229,12 @@ theorem exists_path_neg {ι κ : Type*} [Fintype ι] [DecidableEq ι] [Fintype �
       pionOn 3 3 0 * (pionOn 3 1 3 * (pionOn 3 2 1 * pionOn 3 0 2)) := by simp [pionProduct]
   have h4 : pionProduct 2 [(0, 3), (3, 1), (1, 2), (2, 0)] =
       pionOn 2 0 3 * (pionOn 2 3 1 * (pionOn 2 1 2 * pionOn 2 2 0)) := by simp [pionProduct]
-  have h5 := (trace_four b _ _ _ _).symm.trans ((congrArg _ h3.symm).trans h1)
-  have h6 := (trace_four c _ _ _ _).symm.trans ((congrArg _ h4.symm).trans h2)
+  have e1 := trace_four (K := hadronStates 3) b (pionOn 3 3 0) (pionOn 3 1 3) (pionOn 3 2 1)
+    (pionOn 3 0 2)
+  have e2 := trace_four (K := hadronStates 2) c (pionOn 2 0 3) (pionOn 2 3 1) (pionOn 2 1 2)
+    (pionOn 2 2 0)
+  have h5 := e1.symm.trans ((congrArg (LinearMap.trace ℂ (hadronStates 3)) h3.symm).trans h1)
+  have h6 := e2.symm.trans ((congrArg (LinearMap.trace ℂ (hadronStates 2)) h4.symm).trans h2)
   have h7 := congrArg Complex.re (congrArg₂ (· * ·) h5 h6)
   simp only [sum_mul_sum, Complex.re_sum] at h7
   have h8 := sum_nonneg fun i (_ : i ∈ univ) ↦ sum_nonneg fun j (_ : j ∈ univ) ↦ hcon i j
