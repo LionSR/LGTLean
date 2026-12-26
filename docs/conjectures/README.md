@@ -185,6 +185,8 @@ The two phases of the same theory in one statement: `z2_phase_diagram.md`. In Le
 
 The same theory with a second field and with dynamical charges: `z2_two_fields.md`, an exposition of the whole proof for a reader who is not an author. In Lean: topological order in rectangles around both field axes up to the critical point, one gapped phase for strong fields, and no path between them with a uniform gap (`LGT.Z2.exists_twoFieldPhases`, `LGT.Z2.exists_higgsPhases`, `LGT.Z2.exists_not_uniform`).
 
+A first-order quantum phase transition for finite gauge groups of large order: `large_group_quantum_transition.md`, an assessment on paper with a short proof for the limit of large order; nothing of it is in Lean.
+
 The lifetime of a string of flux in `SU(N)` with heavy quarks: `string_lifetime_chain.md` (`D = 1`, in Lean) and `string_lifetime.md` (every `D`, a string along an axis, in Lean on the torus, `LGT.YangMills.exists_metastable_string_specialUnitary`, and `LGT.YangMills.exists_metastable_string_torus` with a state of less energy; a paper argument on a box).
 
 The quench from a bare string for a finite gauge group with heavy quarks: `bare_string_quench.md`. In Lean for averages over the lattice (`LGT.FiniteGroupFermion.sum_noFlux_chain_le`); a bound for a single link is open.
