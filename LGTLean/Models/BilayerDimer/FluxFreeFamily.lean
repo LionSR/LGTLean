@@ -25,10 +25,9 @@ the pattern `ε, ε', -ε, -ε'`, so that all subcharges vanish.
 The states are not said to be frozen: that they are in different fragments follows from the
 conservation of the word.
 
-**What this does not show.** Nothing is said on the size of the fragments. The statement of the
-source that the model is only weakly fragmented without flux (line 503) is about the part of the
-states in the largest fragment and is neither proved nor refuted here; an argument on paper against
-it is in `docs/conjectures/dynamics_candidates.md`.
+**What this does not show.** Nothing is said here on the size of the fragments. That every fragment
+is exponentially small at this circumference, also without flux, is in
+`LGTLean/Models/BilayerDimer/FluxFreeSector.lean`.
 -/
 
 open Finset

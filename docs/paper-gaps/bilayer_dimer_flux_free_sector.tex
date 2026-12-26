@@ -1,0 +1,43 @@
+\documentclass{article}
+
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\input{command}
+
+\title{Fragmentation of the Bilayer Dimer Model without Flux}
+\author{}
+\date{2026-12-26}
+
+\begin{document}
+\maketitle
+\gapnote{scope-restriction}{open}
+
+\section{Source}
+
+arXiv:2011.10055v1, source file \texttt{main.tex}, lines 497--503. For the flux
+$W=0$ the source shows a figure for the circumference $6$ and concludes from the
+values of the charges $Q_\varphi$ that the Hilbert space is only weakly
+fragmented in this sector.
+
+\section{What is proved}
+
+On the open cylinder of circumference $4$ and length $X\ge4$ every fragment, the
+class of the states connected by flips, has at most
+$C(X+1)^3\rho^X$ times the number of the states with $W=0$ and $\mathcal Q=0$,
+with constants $C$ and $\rho<1$ that do not depend on $X$
+(\path{LGTLean/Models/BilayerDimer/FluxFreeSector.lean},
+\texttt{exists\_card\_fragment\_le\_sector}). This is strong fragmentation, in
+contrast with the conclusion of the source. The invariant that the source does
+not use is the word of the dimers between the layers in a partially commutative
+group.
+
+\section{What is missing}
+
+The circumference $6$ of the source's figure. An argument on paper is in
+\path{docs/conjectures/bilayer_dimer_flux_free.md}, Section 6. Nothing is proved
+for a circumference that grows with the length, and the theorem does not
+contradict a statement on that limit.
+
+\end{document}

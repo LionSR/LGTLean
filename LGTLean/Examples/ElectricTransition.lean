@@ -28,9 +28,9 @@ energy of a static quark at `x` and an antiquark at `y` is `F(x, y) = -T log (Z_
 The Gibbs state exists at every temperature on every finite lattice
 (`LGT.YangMills.isPureThermal_ketL2`), and `Z`, `Z_{xy}` do not depend on the eigenvectors.
 
-That there is one critical temperature, and the order of the transition, are not proved. The electric
-Hamiltonian is the Kogut–Susskind Hamiltonian at infinite coupling in units of the electric energy.
-There is no statement on the theory with the magnetic term, or on the continuum limit.
+That there is one critical temperature, and the order of the transition, are not proved. The
+electric Hamiltonian is the Kogut–Susskind Hamiltonian at infinite coupling in units of the electric
+energy. There is no statement on the theory with the magnetic term, or on the continuum limit.
 -/
 
 open ManyBody Matrix MeasureTheory LGT.RepFunctions LGT.TransferMatrix

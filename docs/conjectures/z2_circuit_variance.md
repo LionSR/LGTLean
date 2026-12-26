@@ -4,7 +4,7 @@ Question: arXiv:2507.19203v4 has the title "Barren-plateau free variational quan
 [`z2_pauli_circuits.md`](z2_pauli_circuits.md)?
 
 **Answer.** Not for deep circuits. For circuits deep enough to be a 2-design on the group they generate, the variance of the cost decreases exponentially in the number of qubits, for both circuits. The source's own data for GI at 9 and 12 layers have already
-reached this limit. For a fixed number `L` of layers the variance has a lower bound that does not depend on the size, and for `L = O(log n)` it decreases at most as a power of `n` (last section, proof on paper). So the title is correct for shallow
+reached this limit. For a fixed number `L` of layers the variance has a lower bound that does not depend on the size, and for `L = O(log n)` it decreases at most as a power of `n` (section on fixed depth; in Lean for one kind of angle on each lattice). So the title is correct for shallow
 circuits, up to logarithmic depth, and wrong for deep ones.
 
 | Statement | Status |
@@ -12,7 +12,9 @@ circuits, up to logarithmic depth, and wrong for deep ones.
 | The Lie algebras on the chain | Lean, `LGT.Z2Chain.giLie_restrict_bijective`, `mem_zzLie_iff_symplectic` |
 | The limits for the variance below, from the Lie algebras | paper, by the theorem of arXiv:2309.09342; not in Lean |
 | The Lie algebras on the ladder | exact computation for one and two plaquettes; for all sizes by the classification, see below |
-| Fixed depth: a lower bound for the variance of the derivative that does not depend on the size | paper, with a known method; not in Lean |
+| Fixed depth: for GI on the ladder with any number of plaquettes and `L` layers, `Var ∂C ≥ μ² 8^{-L}` for the angle of a plaquette gate | Lean, `LGT.Z2Ladder.variance_ladder_ge`; the method is known |
+| Fixed depth: for GI on the chain, `Var ∂C ≥ μ² 4^{-L}` for the angle of a hopping gate on an interior bond | Lean, `LGT.Z2Chain.variance_chain_ge` |
+| Fixed depth: the other angles of GI, and ZZ | paper |
 | The number of layers at which the limit is reached | numerical |
 
 ## What the source claims
@@ -101,6 +103,10 @@ The bounds hold for every size, every position of the gate and every layer, and 
 For the other angles of GI the path has to change: from `X_l` at a hopping gate to the product of the two strings, which anticommutes with `Z` on both sites and with `X_l`, and back at a hopping gate of the layer before; in the last layer it starts at the hopping term of `H`. The number of anticommuting gates in a layer is
 bounded, since the strings on the path live on one bond. So **for every angle of GI, `Var ∂_k C ≥ c · b^{-L}` with constants `c, b` that do not depend on the size** (here with the hopping gates before the `Z` and `X` gates in each layer, as in the figure of the source). For ZZ the angles of `X` on the links in the first layer have zero
 derivative, since the initial state is an eigenvector.
+
+**In Lean.** `ManyBody.variance_deriv_cost_ge` (`LGTLean/Net/PauliCircuit.lean`) is the bound from one path for any circuit of Pauli rotations, any state and any combination of Pauli strings. The proof does not use the random walk: the cost is a combination of products of the functions `1, cos, sin` of the angles, these products
+are orthogonal, so the variance is a sum of squares, and one square is kept. The gates are proved to be `exp(-iθP/2)` (`ManyBody.pauliRot_eq_exp`), the angles are independent and uniform on `[0, 2π]`, and the cost is `⟨Uψ, H Uψ⟩` with the Hamiltonian of the source after the Jordan–Wigner transformation, which was done by hand.
+The order of the gates may differ from layer to layer, the occupation of the sites in the initial state is arbitrary, and so are `J`, `m`, `μ`. On the ladder the Lean bound has the constant `μ²`, from one horizontal link; the constant `2 μ²` in the table uses both.
 
 **Check.** `numerics/z2_circuit_pauli_walk.py` samples the walk. It reproduces the simulations above (`P = 1, 2, 3`: `0.342, 0.095, 0.035` at 3 layers for a plaquette in the middle). For 3 layers the variance for this plaquette is `0.022 ± 0.004` at `P = 8` and `0.024 ± 0.009` at `P = 20` for GI, and `0.090 ± 0.009` and `0.079 ± 0.016` for ZZ. For `P = 6`
 and 3 layers all angles were sampled: the smallest variance for GI is `0.004`, and the only zeros for ZZ are the 19 angles named above.

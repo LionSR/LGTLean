@@ -474,10 +474,13 @@ import LGTLean.Examples.U1Square
 import LGTLean.Examples.VacuumAreaLawTorus
 import LGTLean.Examples.VillainApproximation
 import LGTLean.Examples.WegnerDual.Connected
+import LGTLean.Examples.WegnerDual.ConstrainedGap
 import LGTLean.Examples.WegnerDual.GroundSpace
 import LGTLean.Examples.WegnerDual.Homology
+import LGTLean.Examples.WegnerDual.LocalComparison
 import LGTLean.Examples.WegnerDual.Moves
 import LGTLean.Examples.WegnerDual.Shape
+import LGTLean.Examples.WegnerDual.TranslationAverage
 import LGTLean.Examples.Z2GaugeHiggs
 import LGTLean.Examples.Z2Square
 import LGTLean.Examples.Z2Square.Duality
@@ -640,10 +643,14 @@ import LGTLean.HeavyDense.Pressure
 import LGTLean.HeavyDense.SaturatedDeterminant
 import LGTLean.HeavyDense.TraceMoments
 import LGTLean.Models.AbelianHiggs.Defs
+import LGTLean.Models.BilayerDimer.Columns
 import LGTLean.Models.BilayerDimer.FluxFreeFamily
+import LGTLean.Models.BilayerDimer.FluxFreeSector
 import LGTLean.Models.BilayerDimer.FrozenFamily
+import LGTLean.Models.BilayerDimer.LargestFragment
 import LGTLean.Models.BilayerDimer.OrderedWord
 import LGTLean.Models.BilayerDimer.Subcharges
+import LGTLean.Models.BilayerDimer.Windows
 import LGTLean.Models.BilayerDimer.WordCount
 import LGTLean.Models.BoseMatter.Defs
 import LGTLean.Models.BoseMatter.Dynamics
@@ -981,6 +988,8 @@ import LGTLean.Models.SU3Vertex.SectorInvariance
 import LGTLean.Models.SU3Vertex.SeventhCasimir
 import LGTLean.Models.SYMQuantumMechanics.ZeroFermionSector
 import LGTLean.Models.Schwinger.ChainTree
+import LGTLean.Models.Schwinger.ChargeSectors
+import LGTLean.Models.Schwinger.ChargeSectorsTenSites
 import LGTLean.Models.Schwinger.ChargeTransport
 import LGTLean.Models.Schwinger.Cutoff
 import LGTLean.Models.Schwinger.Defs
@@ -1213,8 +1222,10 @@ import LGTLean.Models.YangMills.WilsonConjugation
 import LGTLean.Models.YangMills.WilsonLoopAreaLaw
 import LGTLean.Models.YangMills.WilsonLoopCells
 import LGTLean.Models.Z2Chain.Generated
+import LGTLean.Models.Z2Chain.GradientVariance
 import LGTLean.Models.Z2Chain.LieAlgebra
 import LGTLean.Models.Z2Chain.Strings
+import LGTLean.Models.Z2Ladder.GradientVariance
 import LGTLean.Models.Z2Pseudogenerator.BondAction
 import LGTLean.Models.Z2Pseudogenerator.Defs
 import LGTLean.Models.Z2Pseudogenerator.DimerState
@@ -1525,6 +1536,7 @@ import LGTLean.Net.PaddedSites
 import LGTLean.Net.PairSign
 import LGTLean.Net.PartSymmetry
 import LGTLean.Net.PartialFlip
+import LGTLean.Net.PauliCircuit
 import LGTLean.Net.PauliLie
 import LGTLean.Net.PauliSectors
 import LGTLean.Net.PauliString
