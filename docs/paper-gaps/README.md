@@ -128,6 +128,10 @@ Notes:
   with finite bond dimension the state is an invariant vector for arbitrary matter
   and link spaces and any group (`LGT.PEPS.tensorState_mem_physical`);
   the converse theorems and the group averages are for finite index sets.
+- `hvscv15_corners.tex` (local correction, resolved): the blocked tensor of a gauged projected
+  entangled pair state on a connected region is `G`-injective on the boundary legs exactly when no
+  vertex has two of them (arXiv:1407.1025, which sets corners aside in a footnote; arXiv:1412.5604,
+  whose proof does not mention them). With one label for every boundary vertex it always is.
 - `hvscv15_gauging_normalization.tex` (local correction, resolved): the identity
   `G†G = ∫dg U(g)` of arXiv:1407.1025 (lines 105–118, 143) holds with the factor
   `|G|^{1-|V|}` for an orthonormal group-element basis, and only on a connected

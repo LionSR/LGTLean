@@ -44,7 +44,10 @@ lattice. This file settles that case, for a connected region `Γ` and injective 
 
 Source: arXiv:1407.1025v2, lines 189–212: the claim of `G`-injectivity (line 189), the region and
 the footnote on corners (line 193), the orthogonality of the bulk states (lines 200–204), and the
-parent Hamiltonian (lines 209–218). The definition of `G`-injectivity is on line 1273.
+parent Hamiltonian (lines 209–218). The definition of `G`-injectivity is on line 1273. The proof of
+`G`-injectivity through `G_Γ† G_Γ`, for a connected region and without mention of corners, is in
+arXiv:1412.5604v3, lines 1339–1370; its first steps are those of
+`LGT.PEPS.gaugedRegionMap_gaugeAct`.
 
 ## Main definitions
 

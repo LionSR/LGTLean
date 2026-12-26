@@ -18,7 +18,8 @@ finite group `G` at every vertex. Gauging it for `G = ℤ₂` gives the smallest
 * a plaquette of the square lattice, four vertices with two boundary legs each: the rank is `8`,
   and the invariant boundary vectors have dimension `128` (`LGT.GaugedCorner.plaquette`).
 
-For a `G`-injective map the two numbers are equal. The source, arXiv:1407.1025v2, excludes these
+For a `G`-injective map the two numbers are equal. The map used here is the blocked tensor of the
+gauged state by `LGT.PEPS.curryPhys_comp_blockedMap`. The source, arXiv:1407.1025v2, excludes these
 regions in a footnote (line 193).
 -/
 
