@@ -157,10 +157,20 @@ theorem gauge_staticComponent [Fintype E] {g : V → G} {ω : V → ℂ}
         change ω v • ((matter v).charge (g v) : Module.End ℂ (MM v))
           (chargeCoord (MM v) (bW v) (k v) (x ⊗ₜ[ℂ] w)) = _
         rw [LinearMap.comp_apply, Matter.coe_charge_withStatic, TensorProduct.map_tmul,
-          chargeCoord_tmul, chargeCoord_tmul, hω, LinearEquiv.map_smul, Finsupp.smul_apply, map_smul,
-          smul_eq_mul, mul_smul]
+          chargeCoord_tmul, chargeCoord_tmul, hω, LinearEquiv.map_smul, Finsupp.smul_apply,
+          map_smul, smul_eq_mul, mul_smul]
     exact LinearMap.congr_fun h1 (m v)
   exact LinearMap.congr_fun h Φ
+
+/-- **The components of a gauge-invariant state** have the opposite of the charges of the static
+charges. -/
+theorem prod_smul_gauge_staticComponent [Fintype E] {g : V → G} {ω : V → ℂ}
+    (hω : ∀ v w, R v (g v) w = ω v • w)
+    {Φ : (⨂[ℂ] v, (MM v ⊗[ℂ] W v)) ⊗[ℂ] (⨂[ℂ] e, ML e)}
+    (hΦ : Φ ∈ (tensor Λ link fun v ↦ (matter v).withStatic (R v)).physical) :
+    (∏ v, ω v) • ((tensor Λ link matter).gauge g : Module.End ℂ _)
+      (staticComponent ML MM bW k Φ) = staticComponent ML MM bW k Φ := by
+  rw [gauge_staticComponent bW k hω, (mem_physical_iff _ Φ).1 hΦ g]
 
 end Hamiltonian
 

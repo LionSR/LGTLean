@@ -310,7 +310,7 @@ theorem exists_isLinkBasis_central (μ : Measure G) [IsFiniteMeasure μ]
     [μ.IsMulLeftInvariant] [μ.IsOpenPosMeasure] (hD : Continuous D)
     (hU : ∀ g, D g ∈ Matrix.unitaryGroup n ℂ) (hT : IsColourBasis T) {c : ℝ}
     (hc : HasLinkGap T c) {z : G} {ζ : ℂ} (hζ : ‖ζ‖ = 1) (hz : D z = ζ • 1) :
-    ∃ (κ : Type) (b : Module.Basis κ ℂ (Space D)) (ev : κ → ℝ) (o : κ) (q : κ → ℤ),
+    ∃ (κ : Type u) (b : Module.Basis κ ℂ (Space D)) (ev : κ → ℝ) (o : κ) (q : κ → ℤ),
       IsLinkBasis μ hD hU T b ev o c ∧ ∀ k, leftHom D z (b k) = ζ ^ q k • b k := by
   classical
   have hζ0 : ζ ≠ 0 := fun h ↦ by simp [h] at hζ
@@ -400,7 +400,10 @@ theorem exists_isLinkBasis_central (μ : Measure G) [IsFiniteMeasure μ]
     obtain ⟨_, q, rfl⟩ := u
     exact ⟨q, h1⟩
   choose q hq using key
-  exact ⟨κ, b, ev, o, q, hb, hq⟩
+  refine ⟨ULift.{u} κ, b.reindex Equiv.ulift.symm, fun k ↦ ev k.down, ⟨o⟩, fun k ↦ q k.down,
+    ⟨fun f f' ↦ by rw [hb.haarInner_eq, basisInner_reindex], fun k ↦ by simpa using hb.casimir_eq _,
+      by simpa using hb.vacuum, hb.ev_vacuum, fun k hk ↦ hb.le_ev _ fun h ↦ hk (congrArg ULift.up h),
+      fun r ↦ (hb.finite r).preimage Equiv.ulift.injective.injOn⟩, fun k ↦ by simpa using hq k.down⟩
 
 end YangMills
 
