@@ -35,11 +35,13 @@ keywords and by the citations of the sources, last on 2026-12-25, and it can hav
 | `NoncompliantProtection` | With the sequence `(-1)^{j+1}` linear protection holds for times of the order `V`, in every volume, and fails at times of the order `V/λ²` for one initial state on six sites | Left open in arXiv:2104.07040 | Link spin 1/2. The worst case over the initial states; the initial state of the source is not covered |
 | `OneLinkLargeN` | The large-`N` form of the one-link integral of `SU(N)` | A conjecture of arXiv:2008.00773 | Every coefficient in powers of `h` converges. Convergence at a fixed `h ≠ 0` is open |
 | `Linearization` | The linearization of lattice gauge theory on a polygon fails for links in `S⁷`. For links in `S²` it holds with all four vertex units and fails with the three imaginary ones | A conjecture of arXiv:2012.02591 | For `S²` the answer depends on the reading; both are stated |
-| `CompactQEDAreaLaw` | A gap implies the area law for compact QED in 2+1 dimensions, with a constant that depends neither on the volume nor on a cutoff, since there is none | The area law from a gap is known for spins with finitely many states | **The gap is a hypothesis**, proved only for `g⁴ ≥ 40 e`. Nothing about the continuum limit |
+| `CompactQEDAreaLaw` | A gap implies the area law for compact QED in 2+1 dimensions, with a constant that depends neither on the volume nor on a cutoff, since there is none | The area law from a gap is known for spins with finitely many states | **The gap is a hypothesis**, proved in this comparator file for `g⁴ ≥ 40 e` (tightened in the library to `g⁴ ≥ 21` and generalized to compact matrix groups and canonical fermions; see [`docs/new-results/README.md`](../docs/new-results/README.md)). Nothing about the continuum limit |
 
 None of these is a statement about the mass gap of the four-dimensional continuum theory. The
 quotations from the sources and further remarks are in
-[`docs/conjectures/README.md`](../docs/conjectures/README.md).
+[`docs/conjectures/README.md`](../docs/conjectures/README.md), and a thematic index of all new
+results and significant enhancements (including those added after 2026-12-25) is in
+[`docs/new-results/README.md`](../docs/new-results/README.md).
 
 ## How to run it
 

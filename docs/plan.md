@@ -3102,6 +3102,16 @@ Stage 16, started:
   topological order holds if and only if `a < l |β|`: `LGT.Z2.exists_topologicalOrder_iff` (`Examples/Z2Square/CriticalPoint.lean`,
   `Examples/Ising{TwoTimes,LongTime,EvenGap,CriticalFlux}.lean`); open: the gap within the sector without flux for all
   `a > l |β|`, a second field
+- [x] local indistinguishability of the four lowest states for all `a < l |β|`, for products of `X_e` and `W_p` with at
+  most `n` factors: `LGT.Z2.exists_localIndistinguishability` (`Examples/Z2Square/LocalIndistinguishability.lean`,
+  `Examples/{IsingLocalStates,BoxDecay}.lean`, `Net/BoundaryInfluence.lean`); open: a constant that is uniform for all
+  operators of norm one on regions of a size proportional to `L`, and that `X_e`, `W_p` generate the gauge-invariant
+  operators of contractible regions
+- [x] the inequality of J. Ding, J. Song and R. Sun, arXiv:2107.09243: the influence of one spin on another and the
+  truncated correlations are largest without external fields, for every finite ferromagnetic Ising model
+  (`LGT.Ising.influence_le`, `LGT.Ising.covariance_le`, `Net/InfluenceInequality.lean`), and exponential mixing of pairs
+  of spins for all domains and all fields, uniform in the time step (`LGT.Ising.exists_mixing`,
+  `Examples/IsingMixing.lean`); these belong in QICLean
 - [x] deconfinement for `U(1)` in `D ≥ 3` without the magnetic term, for all distances and every even `L`:
   `LGT.YangMills.circle_deconfinement` (`Examples/CircleDeconfinement.lean`; without gauge theory `Net/PhaseReflection.lean`,
   `Net/PhaseInfraredBound.lean`, `Net/PhaseTorusOrder.lean`, `Net/TorusFlow.lean`, `Net/CircleHeatKernel.lean`, which belong
@@ -4447,6 +4457,12 @@ string for `SU(2)` at the resonance `2 M ≈ (3/4) a k`, and its survival for al
 `2 M ≈ k a C_F` (`Reduction/{StripString,StripStringBreaking}.lean`, `Examples/SUNStringBreaking.lean`,
 `LGT.FermionChain.exists_string_breaking`), for one order of the staggered masses; for `N ≥ 3` the other order has no broken
 string with two quarks and is open; record in [`conjectures/sun_string_breaking.md`](conjectures/sun_string_breaking.md).
+At the resonance the string breaks and forms again, at all times, with the probabilities `sin² (Ω τ)` and `cos² (Ω τ)`; near it
+the formula of Rabi holds (`Reduction/{TwoLevelOscillation,StringOscillation,StripStringOscillation}.lean`,
+`Examples/SUNStringOscillation.lean`, `LGT.FermionChain.exists_string_oscillation`, `LGT.FermionChain.exists_string_rabi`). `Ω` is
+bounded from both sides by the power `k` of the hopping. For one colour `Ω ≤ M (7 θ / M)^k`, so that `Ω` is known up to `C^k`
+(`Reduction/{ArcWeight,MatchingSum,TwoLevelSupersolution,PairChainOscillation}.lean`, `Examples/StringOscillation.lean`,
+`LGT.FiniteGroupFermion.exists_string_oscillation`). Open: this upper bound, with the mass in the place of the energy of one link, for `SU(N)`; record in [`conjectures/sun_string_oscillation.md`](conjectures/sun_string_oscillation.md).
 For massless fermions and an even number of sites the ground state is unique among all numbers of fermions together, at half
 filling, by the pseudospin (`Reduction/{SpinHalfChainPairs,SpinHalfChainVacuum}.lean`, `Examples/SU2ChainVacuum.lean`,
 `LGT.SU2OpenChain.exists_unique_vacuum`). Open: the same with a staggered mass; record in
@@ -4484,3 +4500,9 @@ Reflection positivity (`Net/ReflectionPositivity.lean`, `Net/Chessboard.lean`, `
 [`conjectures/chiral_order_temperature.md`](conjectures/chiral_order_temperature.md)): the abstract theorem for finite
 matrices, with odd operators across the cut, the splitting of a cut link at its midpoint, the mirror images of a link and of a vertex, two halves joined by cut sites, a cut link below an energy cutoff, and the chessboard estimate on a cycle. The Gibbs state of a lattice gauge theory with massless fermions on a finite lattice with a reflection is reflection
 positive (`IsGaugeGibbs.nonneg_of_reflection`), if the squares have the form of a hypothesis, and the torus with its squares is an instance (`hasReflectedSquares_torus`). The files in `Net` are to be moved to QICLean.
+
+All energy levels above one pattern (`Reduction/EnergyLevels.lean`, `Reduction/PatternLevels.lean`): for `H = Σ_b h_b + Σ_X V_X` with a single unperturbed pattern `p` and relatively bounded local perturbations `V_X` of decay rate `κ₀` and strength `a ≤ a₀`, every min–max level `E_k(H)` on a closed invariant subspace containing `1_p` satisfies `|E_k(H) - E_0(H) - e_k| ≤ C a e_k` (`LGT.PatternGap.exists_levels`), uniformly in volume, `k`, the energies, and the local dimension. Both files mention no gauge theory and belong in QICLean.
+
+Ising partition functions on circles in time of different lengths (`Net/JoinedExcess.lean`, `Examples/BoundaryDecay.lean`, `Examples/CircleTrace.lean`, record in section 4 of [`conjectures/toric_code_critical_point.md`](conjectures/toric_code_critical_point.md)): under the finite decay criterion on `(ℤ/l)² × ℤ/N`, `Z_N(K)^q ≤ e^{q (l² w^N + 2 l² N K 2^{-n})} Z_{qN}(K)` (`LGT.Ising.circleSum_pow_le`), formalizing the classical trace comparison towards topological order of the 2D `ℤ₂` gauge theory up to its sharp critical point `a < l |β|`.
+
+A consolidated thematic index of all new results and significant enhancements across the integrated branches is in [`docs/new-results/README.md`](new-results/README.md).

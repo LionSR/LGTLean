@@ -160,7 +160,7 @@ end Energies
 /-! ### The torus -/
 
 /-- The repulsion of two baryons in terms of the smaller one of the two energies. -/
-private theorem repulsion_le {n : Type*} [Fintype n] {σ m₀ Δ : ℝ} (hΔ : 0 < Δ) (hσ : Δ ≤ σ)
+theorem repulsion_le {n : Type*} [Fintype n] {σ m₀ Δ : ℝ} (hΔ : 0 < Δ) (hσ : Δ ≤ σ)
     (hm₀ : 0 ≤ m₀) : repulsion n σ m₀ ≤ 3 * Fintype.card n / Δ ^ 3 := by
   have h1 : Δ ≤ σ + m₀ := by linarith
   have h2 : Δ ^ 3 ≤ (σ + m₀) ^ 3 := pow_le_pow_left₀ hΔ.le h1 3
@@ -289,6 +289,8 @@ structure IsTorusModel {N : ℕ} {ι : Type*} [Fintype ι]
   commute : ∀ g e x, Commute (diagonalEnd b fun k ↦ (u g e k : ℂ))
       (leftHom (specialUnitaryHom (Fin N)) x) ∧
     Commute (diagonalEnd b fun k ↦ (u g e k : ℂ)) (rightHom (specialUnitaryHom (Fin N)) x)
+  /-- All links have the same energies. -/
+  link_eq : ∀ g e e', u g e = u g e'
   /-- The energies of the fillings. -/
   filling : HasFillingEnergy r free b (hypercubicSquares L d) β t κ₁
     (repulsion (Fin N) (a₀ * fundamentalCasimir (Fin N)) (2 * M) * τ ^ 4)
@@ -316,7 +318,7 @@ theorem IsQuarkLinkBasis.exists_isTorusModel {N : ℕ}
     {ι : Type*} [Fintype ι] {T : ι → lieAlgebra (specialUnitaryHom (Fin N))} {κ : Type}
     {b : Module.Basis κ ℂ (Space (specialUnitaryHom (Fin N)))} {ev : κ → ℝ} {o : κ}
     (hN : 3 ≤ N) (hq : IsQuarkLinkBasis μ T b ev o) {d : ℕ} (hd : 1 ≤ d) {L : ℕ} [NeZero L]
-    (hL : 4 * d ∣ L) (r : (Fin d → ZMod L) ↪ ℕ) {a₀ M θ τ : ℝ} {m : (Fin d → ZMod L) → ℝ}
+    (hL3 : 3 ≤ L) (r : (Fin d → ZMod L) ↪ ℕ) {a₀ M θ τ : ℝ} {m : (Fin d → ZMod L) → ℝ}
     {β : (Fin d → ZMod L) × {μν : Fin d × Fin d // μν.1 < μν.2} → ℂ}
     {t : (Fin d → ZMod L) × Fin d → ℂ} (ha₀ : 0 < a₀) (hM : 0 < M) (hθ : 0 < θ)
     (hm : IsStaggeredMass L d M m) (hβ : ∀ p, ‖β p‖ ≤ θ) (hβt : ∀ p p', p.2 = p'.2 → β p = β p')
@@ -338,7 +340,6 @@ theorem IsQuarkLinkBasis.exists_isTorusModel {N : ℕ}
   set K := couplingConstant N d 4 with hKdef
   have hK : 4 * d * N ≤ K := le_couplingConstant (by norm_num)
   have hK0 : 0 < K := lt_of_lt_of_le (by positivity) hK
-  have hL3 : 3 ≤ L := by have := Nat.le_of_dvd (NeZero.pos L) hL; omega
   have : Fact (1 < L) := ⟨by omega⟩
   set σ := a₀ * fundamentalCasimir (Fin N) with hσ
   have hσ0 : 0 < σ := mul_pos ha₀ hC
@@ -435,8 +436,41 @@ theorem IsQuarkLinkBasis.exists_isTorusModel {N : ℕ}
   have hκ := abs_fillingEnergy_oneFilled_sub_le r hfree hU hUl hb htr hsp hw hwt' ha0 ha x₀
   set κ₁ := fillingEnergy b (hypercubicSquares L d) β t r hfree (oneFilled x₀) -
     fillingEnergy b (hypercubicSquares L d) β t r hfree fun _ ↦ false
-  refine ⟨_, s, κ₁, hfree, hms, hB, htr, hE, hcoup, ?_, hκ⟩
+  refine ⟨_, s, κ₁, hfree, hms, hB, htr, fun _ _ _ ↦ rfl, hE, hcoup, ?_, hκ⟩
   rwa [Fintype.card_fin] at hκ₂
+
+/-- **The onset** `μ_c = M + κ₁ / N` to the second order. -/
+theorem IsTorusModel.abs_onset_sub_le {N : ℕ} (hN : 1 ≤ N) {ι : Type*} [Fintype ι]
+    {T : ι → lieAlgebra (specialUnitaryHom (Fin N))} {κ : Type}
+    {b : Module.Basis κ ℂ (Space (specialUnitaryHom (Fin N)))} {ev : κ → ℝ} {o : κ} {d L : ℕ}
+    [NeZero L] {r : (Fin d → ZMod L) ↪ ℕ} {a₀ M θ τ : ℝ} {m : (Fin d → ZMod L) → ℝ}
+    {β : (Fin d → ZMod L) × {μν : Fin d × Fin d // μν.1 < μν.2} → ℂ}
+    {t : (Fin d → ZMod L) × Fin d → ℂ} {u : Bool → (Fin d → ZMod L) × Fin d → κ → ℝ}
+    {s : (Fin d → ZMod L) → Bool} {κ₁ : ℝ} (hmod : IsTorusModel T b ev o r a₀ M θ τ m β t u s κ₁)
+    (ha₀ : 0 < a₀) (hM : 0 < M) [Nontrivial (Fin N)] :
+    |M + κ₁ / N - (M + 2 * d * τ ^ 2 / (2 * M + a₀ * fundamentalCasimir (Fin N)))| ≤
+      384 * 10 ^ 5 * couplingConstant N d 4 ^ 4 * θ ^ 4 /
+        min (a₀ * fundamentalCasimir (Fin N)) M ^ 3 := by
+  have hκ₂ := hmod.abs_sub_le
+  have hN' : (1 : ℝ) ≤ N := by exact_mod_cast hN
+  have hN0 : (0 : ℝ) < N := by linarith
+  set σ := a₀ * fundamentalCasimir (Fin N) with hσ
+  have hσ0 : 0 < σ := mul_pos ha₀ fundamentalCasimir_pos
+  set Δ := min σ M with hΔdef
+  have hΔ : 0 < Δ := lt_min hσ0 hM
+  set K := couplingConstant N d 4
+  have hD0 : 0 < 2 * M + σ := by linarith
+  have h1 : M + κ₁ / N - (M + 2 * d * τ ^ 2 / (2 * M + σ)) =
+      (κ₁ - (2 * d : ℕ) * (N * τ ^ 2 / (σ + 2 * M))) / N := by
+    rw [add_comm σ]
+    push_cast
+    field_simp
+    ring
+  have h2 : 6 * 10 ^ 5 * (K * θ / (Δ / 4)) ^ 4 * (Δ / 4) =
+      384 * 10 ^ 5 * K ^ 4 * θ ^ 4 / Δ ^ 3 := by field_simp; ring
+  rw [h2] at hκ₂
+  rw [h1, abs_div, abs_of_pos hN0]
+  exact (div_le_self (abs_nonneg _) hN').trans hκ₂
 
 /-- **The corners of the energy as a function of the number of quarks in `SU(N)`, `N ≥ 3`, at strong
 coupling.** The constants `x₀` and `C₀` depend on `N` and `d` only. Let `4 d ∣ L`, let the quarks
@@ -493,9 +527,9 @@ theorem IsQuarkLinkBasis.exists_corners {N : ℕ} (hN : 3 ≤ N)
   refine ⟨1 / (1600 * K), 4 * 10 ^ 7 * K ^ 4 + 2 * 10 ^ 9 * (4 * K) ^ 5 * (d + 1), by positivity,
     by positivity, ?_⟩
   intro L _ hL r a₀ M θ τ m β t ha₀ hM hθ hm hβ hβt ht hτ hle
-  obtain ⟨u, s, κ₁, hmod⟩ := IsQuarkLinkBasis.exists_isTorusModel hN
-    ⟨u₀, hb, ⟨f, hUl⟩, hu, hQ, hmodel⟩ hd hL r ha₀ hM hθ hm hβ hβt ht hτ hle
   have hL3 : 3 ≤ L := by have := Nat.le_of_dvd (NeZero.pos L) hL; omega
+  obtain ⟨u, s, κ₁, hmod⟩ := IsQuarkLinkBasis.exists_isTorusModel hN
+    ⟨u₀, hb, ⟨f, hUl⟩, hu, hQ, hmodel⟩ hd hL3 r ha₀ hM hθ hm hβ hβt ht hτ hle
   have : Fact (1 < L) := ⟨by omega⟩
   have hs := hmod.free.bipartite
   have hms := hmod.mass_eq
@@ -526,17 +560,7 @@ theorem IsQuarkLinkBasis.exists_corners {N : ℕ} (hN : 3 ≤ N)
   have hζ' : IsPrimitiveRoot (ζ : ℂ) (Fintype.card (Fin N)) := IsPrimitiveRoot.coe_units_iff.2 hζ
   have hD0 : 0 < 2 * M + σ := by linarith
   refine ⟨u, s, κ₁, hmod, ?_, ?_⟩
-  · have h1 : M + κ₁ / N - (M + 2 * d * τ ^ 2 / (2 * M + σ)) =
-        (κ₁ - (2 * d : ℕ) * (N * τ ^ 2 / (σ + 2 * M))) / N := by
-      rw [add_comm σ]
-      push_cast
-      field_simp
-      ring
-    have h2 : 6 * 10 ^ 5 * a ^ 4 * (Δ / 4) = 384 * 10 ^ 5 * K ^ 4 * θ ^ 4 / Δ ^ 3 := by
-      rw [hadef]; field_simp; ring
-    rw [h2] at hκ₂
-    rw [h1, abs_div, abs_of_pos (by linarith : (0 : ℝ) < N)]
-    refine (div_le_self (abs_nonneg _) (by linarith)).trans (hκ₂.trans ?_)
+  · refine (hmod.abs_onset_sub_le (by omega) ha₀ hM).trans ?_
     refine div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_right ?_ (by positivity))
       (by positivity)
     have h3 : 0 ≤ 2 * 10 ^ 9 * (4 * K) ^ 5 * ((d : ℝ) + 1) := by positivity

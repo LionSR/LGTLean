@@ -366,16 +366,19 @@ theorem eq_fillingState_nearFilling {χ : ConfigL2 (E ⊕ V) (κ × Finset n)}
     · rfl
 
 include hU hUl hb hζ hz₀ htr in
-/-- **The effective terms are diagonal on the gauge-invariant states** without energy near `X`. -/
-theorem patternPart_effectiveTerms_apply (hN : 3 ≤ Fintype.card n) (ξ : ℝ) {X : Finset (E ⊕ V)}
+/-- **The effective terms are diagonal on the gauge-invariant states** without energy in a
+set that contains `X` and the links at `X`. -/
+theorem patternPart_effectiveTerms_apply_of_subset (hN : 3 ≤ Fintype.card n) (ξ : ℝ)
+    {X Y : Finset (E ⊕ V)}
+    (hwX : withLinks Λ X ⊆ Y)
     {O : ConfigL2 (E ⊕ V) (κ × Finset n) →L[ℂ] ConfigL2 (E ⊕ V) (κ × Finset n)}
     (hO : ∀ ψ x, O ψ x = (localEnergy b plaq β t g r hm ξ X x : ℂ) * ψ x)
     {χ : ConfigL2 (E ⊕ V) (κ × Finset n)}
     (hχ : χ ∈ physicalSubspace b (FermionFock.basis n) Λ (fun _ : V ↦ FermionFock.matter D) o ∅) :
     patternPart (freeEnergy o u s m₀ Ji) freeSupport X (effectiveTerms freeSupport hm.pos
       (hm.eq_zero_or_le (n := n)) (∑ i, couplingFamily b Λ plaq β t r i) X)
-        (patternCut (freeEnergy o u s m₀ Ji) freeSupport (nearSites Λ s X) χ) =
-      O (patternCut (freeEnergy o u s m₀ Ji) freeSupport (nearSites Λ s X) χ) := by
+        (patternCut (freeEnergy o u s m₀ Ji) freeSupport Y χ) =
+      O (patternCut (freeEnergy o u s m₀ Ji) freeSupport Y χ) := by
   classical
   let _ := rankOrder r
   have hl := fun g ↦ (hb.isAdjoint_translations g).1
@@ -387,37 +390,36 @@ theorem patternPart_effectiveTerms_apply (hN : 3 ≤ Fintype.card n) (ξ : ℝ) 
   have hFs : IsSelfAdjoint F := isSelfAdjoint_effectiveTerms hm.pos hm.eq_zero_or_le
     (isSelfAdjoint_couplingFamily hU r hUl Finset.univ) X
   set h := freeEnergy (n := n) o u s m₀ Ji with hh
-  set χ₁ := patternCut h freeSupport (nearSites Λ s X) χ with hχ₁
+  set χ₁ := patternCut h freeSupport Y χ with hχ₁
   have hχ₁K : χ₁ ∈ physicalSubspace b (FermionFock.basis n) Λ
       (fun _ : V ↦ FermionFock.matter D) o ∅ := by
     refine mul_mem_physicalSubspace (fun ψ x ↦ patternCut_apply_eq ψ x) (fun g x y hxy ↦ ?_) hχ
     have h1 := isNumberSymmetry_of_mem_freeSymmetries (Λ := Λ) (o := o) (u := u) hU hb htr
       (U := gaugeL2 b (FermionFock.basis n) Λ (fun _ : V ↦ FermionFock.matter D) g)
       (.inl (.inr (.inl ⟨g, rfl⟩)))
-    have h2 : energyLabel h freeSupport (nearSites Λ s X) x =
-        energyLabel h freeSupport (nearSites Λ s X) y := funext fun i ↦ by
+    have h2 : energyLabel h freeSupport Y x =
+        energyLabel h freeSupport Y y := funext fun i ↦ by
       have h3 : h i x = h i y := h1.freeEnergy_eq i hxy
       rw [energyLabel, energyLabel, h3]
     rw [h2]
   -- the support of `χ₁`
-  have hsupp : ∀ y, χ₁ y ≠ 0 → ∀ i, freeSupport i ⊆ nearSites Λ s X → h i y = 0 := fun y hy ↦ by
+  have hsupp : ∀ y, χ₁ y ≠ 0 → ∀ i, freeSupport i ⊆ Y → h i y = 0 := fun y hy ↦ by
     refine energyLabel_eq_zero_iff.1 ?_
     by_contra h0
     refine hy ?_
     rw [hχ₁, patternCut, labelCut_apply, ite_eq_right h0]
   have hP : patternCut h freeSupport X χ₁ = χ₁ :=
     DFunLike.congr_fun (patternCut_mul_patternCut (h := h) (I := freeSupport)
-      (subset_nearSites (Λ := Λ) (s := s) X)) χ
+      ((subset_withLinks X).trans hwX)) χ
   refine lp.ext (funext fun x ↦ ?_)
   change patternCut h freeSupport X (F (patternCut h freeSupport X χ₁)) x = O χ₁ x
   rw [hP, hO, patternCut, labelCut_apply]
-  have hwX : withLinks Λ X ⊆ nearSites Λ s X := withLinks_subset_nearSites X
   by_cases hx : energyLabel h freeSupport X x = 0
   swap
   · have h1 : χ₁ x = 0 := by
       by_contra h0
       exact hx (energyLabel_eq_zero_iff.2 fun i hi ↦
-        hsupp x h0 i (hi.trans (subset_nearSites X)))
+        hsupp x h0 i (hi.trans ((subset_withLinks X).trans hwX)))
     rw [ite_eq_right hx, h1, mul_zero]
   rw [ite_eq_left hx]
   by_cases h00 : F χ₁ x = 0 ∧ χ₁ x = 0
@@ -470,6 +472,20 @@ theorem patternPart_effectiveTerms_apply (hN : 3 ≤ Fintype.card n) (ξ : ℝ) 
     rw [hFs.star_eq] at h3
     exact h3.symm
   rw [hval, hloc, mul_comm]
+
+include hU hUl hb hζ hz₀ htr in
+/-- **The effective terms are diagonal on the gauge-invariant states** without energy near `X`. -/
+theorem patternPart_effectiveTerms_apply (hN : 3 ≤ Fintype.card n) (ξ : ℝ) {X : Finset (E ⊕ V)}
+    {O : ConfigL2 (E ⊕ V) (κ × Finset n) →L[ℂ] ConfigL2 (E ⊕ V) (κ × Finset n)}
+    (hO : ∀ ψ x, O ψ x = (localEnergy b plaq β t g r hm ξ X x : ℂ) * ψ x)
+    {χ : ConfigL2 (E ⊕ V) (κ × Finset n)}
+    (hχ : χ ∈ physicalSubspace b (FermionFock.basis n) Λ (fun _ : V ↦ FermionFock.matter D) o ∅) :
+    patternPart (freeEnergy o u s m₀ Ji) freeSupport X (effectiveTerms freeSupport hm.pos
+      (hm.eq_zero_or_le (n := n)) (∑ i, couplingFamily b Λ plaq β t r i) X)
+        (patternCut (freeEnergy o u s m₀ Ji) freeSupport (nearSites Λ s X) χ) =
+      O (patternCut (freeEnergy o u s m₀ Ji) freeSupport (nearSites Λ s X) χ) :=
+  patternPart_effectiveTerms_apply_of_subset r hm hU hUl hb hζ hz₀ htr hN ξ
+    (withLinks_subset_nearSites X) hO hχ
 
 end Diagonal
 

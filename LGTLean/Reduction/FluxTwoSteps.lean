@@ -326,7 +326,9 @@ theorem commFamily_creators_add (hJ : 0 < J) (hh : ∀ b x, h b x = 0 ∨ J ≤ 
 /-- **The effective operator to the fourth order above a degenerate low space.** Two local
 Schrieffer–Wolff steps transform `H₀ + ∑_X T_X` to `H₀ + ∑_X T'_X`, whose creators have the third
 order, and whose terms between the states without energy are those of
-`LGT.PatternGap.effectiveTerms` up to the fifth order. -/
+`LGT.PatternGap.effectiveTerms` up to the fifth order. The new terms have every property of the
+families that the operations of a step preserve (`LGT.PatternGap.IsStepStable`), and the unitary
+operator is nearly local (`LGT.PatternGap.IsNearlyLocal`). -/
 theorem exists_effective_fourth (h𝒞 : IsPatternSpace h I 𝒞 n₀) (hJ : 0 < J)
     (hh : ∀ b x, h b x = 0 ∨ J ≤ h b x) (hT : IsBoundedFamily h I J 𝒞 T τ)
     (hTs : ∀ X, IsSelfAdjoint (T X)) (hTP : ∀ X, patternPart h I X (T X) = 0) (hT₀ : T ∅ = 0)
@@ -340,7 +342,9 @@ theorem exists_effective_fourth (h𝒞 : IsPatternSpace h I 𝒞 n₀) (hJ : 0 <
       HasWeight (c - 4 * δ) ℓ (2 * 10 ^ 9 * (a / δ) ^ 4 * a) ∧
       IsEquivalent (fun x ↦ ∑ b, h b x) U (∑ X, T X) (∑ X, T' X) ∧
       (∀ (F : Submodule ℂ (ConfigL2 𝔼 κ)), IsClosed (F : Set (ConfigL2 𝔼 κ)) →
-        (∀ X, ∀ A ∈ 𝒞 X, ∀ ψ ∈ F, A ψ ∈ F) → ∀ ψ ∈ F, U ψ ∈ F) := by
+        (∀ X, ∀ A ∈ 𝒞 X, ∀ ψ ∈ F, A ψ ∈ F) → ∀ ψ ∈ F, U ψ ∈ F) ∧
+      (∀ 𝓕 : (Finset 𝔼 → ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ) → Prop,
+        IsStepStable h I hJ hh 𝓕 → 𝓕 T → 𝓕 T') ∧ IsNearlyLocal 𝒞 (6 * a) U := by
   set r := a / δ with hr
   have hr0 : 0 ≤ r := by positivity
   have hr1 : r ≤ 1 / 400 := by rw [hr, div_le_iff₀ hδ]; linarith
@@ -350,7 +354,7 @@ theorem exists_effective_fourth (h𝒞 : IsPatternSpace h I 𝒞 n₀) (hJ : 0 <
   -- the first step
   have hs : IsFluxStage h I J 𝒞 c a a T τ τ :=
     ⟨hT, hTs, hT.nonneg, fun X ↦ hasColumn_creatorPart hJ.le (hT.column X), hτw, hτw⟩
-  obtain ⟨U, Q₀, q₀, α, hQ₀, hQ₀w, hA, hAw, hs₁, hU, hF, -, -, -, -, hser⟩ :=
+  obtain ⟨U, Q₀, q₀, α, hQ₀, hQ₀w, hA, hAw, hs₁, hU, hF, -, hN, -, -, hser⟩ :=
     hs.exists_next h𝒞 hJ hh hδ (by linarith) ha0 le_rfl ha
   obtain ⟨Q₁, q₁, hQ₁, -, hQ₁w, hQ₁e⟩ := exists_remainder_fourth h𝒞 hJ hh hT hTs hs.creator_nonneg
     hs.creator_column hτw hτw hδ (by linarith) ha0 le_rfl ha hser
@@ -363,7 +367,7 @@ theorem exists_effective_fourth (h𝒞 : IsPatternSpace h I 𝒞 n₀) (hJ : 0 <
       _ ≤ 150 * (a / 400) := by gcongr
       _ ≤ δ / 400 := by linarith
   -- the second step
-  obtain ⟨U', Q₂, q₂, α', hQ₂, hQ₂w, hA', hA'w, hs₂, hU', hF', -, -, -, -, hser'⟩ :=
+  obtain ⟨U', Q₂, q₂, α', hQ₂, hQ₂w, hA', hA'w, hs₂, hU', hF', -, hN', -, -, hser'⟩ :=
     hs₁.exists_next h𝒞 hJ hh hδ (by linarith) (by positivity) (by nlinarith) hu1
   -- the sizes of the terms of the second order and of the rest
   have hQ₀z : HasSize h I J 𝒞 (c - 2 * δ) Q₀ (16000 * r ^ 2 * a) := ⟨q₀, hQ₀, hQ₀w⟩
@@ -428,7 +432,10 @@ theorem exists_effective_fourth (h𝒞 : IsPatternSpace h I 𝒞 n₀) (hJ : 0 <
     hempty (hempty hT₀ (eq_zero_of_hasSum_empty (hser ∅))) (eq_zero_of_hasSum_empty (hser' ∅)),
     fun X ↦ ?_, hw.nonneg, fun X ↦ norm_patternPart_le hJ.le (hw.column X),
     hww.mono hw.nonneg le_rfl ?_, hU.trans hU',
-    fun F hFc hF₀ ψ hψ ↦ hF' F hFc hF₀ _ (hF F hFc hF₀ ψ hψ)⟩
+    fun F hFc hF₀ ψ hψ ↦ hF' F hFc hF₀ _ (hF F hFc hF₀ ψ hψ),
+    fun 𝓕 h𝓕 hT𝓕 ↦ h𝓕.next (h𝓕.next hT𝓕 hser) hser',
+    (hN'.mul hN (norm_le_one_of_mem_unitary hU.mem_unitary)
+      (norm_le_one_of_mem_unitary hU'.mem_unitary)).mono (by nlinarith)⟩
   · nlinarith [mul_le_mul_of_nonneg_right hr2 ha0]
   · exact hthird
   · rw [patternPart_add, patternPart_diagonalPair (hs₁.isSelfAdjoint X), hT₁P, fluxTerms,
