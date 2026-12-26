@@ -3824,9 +3824,11 @@ volume (the library's own statements; the question is in the outlook of 2110.069
 - [ ] a translation-invariant limit at every coupling, for example by averaging over translations;
   uniqueness among all ground states in infinite volume at strong coupling
 - [ ] the GNS representation of a ground state and its positive Hamiltonian
-- [x] `Models/Schwinger/ChargeSectors.lean`, `ChargeSectorsTenSites.lean`: the ordering of the charge sectors
-  of the lattice Schwinger model conjectured in arXiv:2409.13510 fails for some negative masses, on the lattice of the
-  source and on every even number of sites; for `m ≥ 0` it is partly proved on paper, record in
+- [x] `Models/Schwinger/ChargeSectorOrdering.lean`, `ChargeSectors.lean`, `ChargeSectorsTenSites.lean`: the
+  ordering of the charge sectors of the lattice Schwinger model conjectured in arXiv:2409.13510. The half `q ≥ 0`
+  holds for every even number of sites and every mass (with `HeightExchange`, `WalkEnergy`, `HeightSystem`,
+  `HeightOrdering`); the half `q ≤ 0` is equivalent to one inequality, which fails for some negative masses, also on the
+  lattice of the source. For `m ≥ 0` that inequality is partly proved on paper, record in
   `docs/conjectures/one_dimensional_hamiltonian.md` and `docs/conjectures/charge_sector_ordering.md`
 
 Notes for whoever continues:

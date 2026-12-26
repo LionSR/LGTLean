@@ -1000,6 +1000,7 @@ import LGTLean.Models.SU3Vertex.SectorInvariance
 import LGTLean.Models.SU3Vertex.SeventhCasimir
 import LGTLean.Models.SYMQuantumMechanics.ZeroFermionSector
 import LGTLean.Models.Schwinger.ChainTree
+import LGTLean.Models.Schwinger.ChargeSectorOrdering
 import LGTLean.Models.Schwinger.ChargeSectors
 import LGTLean.Models.Schwinger.ChargeSectorsTenSites
 import LGTLean.Models.Schwinger.ChargeTransport
@@ -1022,12 +1023,15 @@ import LGTLean.Models.Schwinger.GaugeRemoval
 import LGTLean.Models.Schwinger.GaussLaw
 import LGTLean.Models.Schwinger.GaussSector
 import LGTLean.Models.Schwinger.HeightExchange
+import LGTLean.Models.Schwinger.HeightOrdering
+import LGTLean.Models.Schwinger.HeightSystem
 import LGTLean.Models.Schwinger.LinearPotential
 import LGTLean.Models.Schwinger.LinkNoise
 import LGTLean.Models.Schwinger.Source
 import LGTLean.Models.Schwinger.Species
 import LGTLean.Models.Schwinger.StrongCoupling
 import LGTLean.Models.Schwinger.Truncation
+import LGTLean.Models.Schwinger.WalkEnergy
 import LGTLean.Models.StaggeredRing.Shift
 import LGTLean.Models.StaggeredRing.Translation
 import LGTLean.Models.StrictConfinement.Defs
