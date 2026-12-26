@@ -121,7 +121,8 @@ variable {Z η : Type*} {u : Z → ℝ} {T : ℓ²(Z, ℂ) →L[ℂ] ℓ²(Z, �
   {lam : η → ℝ} {A B : ℝ → ℓ²(Z, ℂ) →L[ℂ] ℓ²(Z, ℂ)} {M K h₀ : ℝ}
 
 /-- The part `A(h) = e^{-h u}` converges strongly to the identity. -/
-theorem tendsto_diagonal (hu : ∀ x, 0 ≤ u x) (hA : ∀ h f x, A h f x = Real.exp (-(h * u x)) * f x)
+theorem tendsto_diagonal (hu : ∀ x, 0 ≤ u x)
+    (hA : ∀ h, 0 < h → ∀ f x, A h f x = Real.exp (-(h * u x)) * f x)
     {s : ℕ → ℝ} (hs0 : ∀ n, 0 < s n) (hs : Tendsto s atTop (𝓝 0)) (f : ℓ²(Z, ℂ)) :
     Tendsto (fun n ↦ A (s n) f) atTop (𝓝 f) := by
   rw [← tendsto_sub_nhds_zero_iff]
@@ -136,7 +137,7 @@ theorem tendsto_diagonal (hu : ∀ x, 0 ≤ u x) (hA : ∀ h f x, A h f x = Real
     have h2 := (h1.tendsto 0).comp hs
     simpa [Function.comp_def] using h2
   · change A (s n) f x - f x = _
-    rw [hA]
+    rw [hA _ (hs0 n)]
     push_cast
     ring
 
@@ -164,18 +165,18 @@ theorem tendsto_exp_quotient {s : ℕ → ℝ} (hs : Tendsto s atTop (𝓝 0)) (
   rw [neg_sq, ← sq_abs, sq]
 
 variable (hu : ∀ x, 0 ≤ u x) (hv : ∀ k x, (u x : ℂ) * v k x + T (v k) x = lam k * v k x)
-  (hA : ∀ h f x, A h f x = Real.exp (-(h * u x)) * f x)
+  (hA : ∀ h, 0 < h → ∀ f x, A h f x = Real.exp (-(h * u x)) * f x)
   (hBn : ∀ h, 0 < h → ‖B h‖ ≤ Real.exp (h * M))
   (hh₀ : 0 < h₀) (hB : ∀ h, 0 < h → h ≤ h₀ → ∀ f, ‖B h f - f + (h : ℂ) • T f‖ ≤ K * h ^ 2 * ‖f‖)
 
 include hu hA in
-theorem norm_diagonal_le {h : ℝ} (hh : 0 ≤ h) : ‖A h‖ ≤ 1 := by
+theorem norm_diagonal_le {h : ℝ} (hh : 0 < h) : ‖A h‖ ≤ 1 := by
   have h1 : ∀ x, |Real.exp (-(h * u x))| ≤ 1 := fun x ↦ by
     rw [abs_of_pos (Real.exp_pos _), Real.exp_le_one_iff]
-    have := mul_nonneg hh (hu x)
+    have := mul_nonneg hh.le (hu x)
     linarith
   have h2 : A h = mulOp (fun x ↦ Real.exp (-(h * u x))) 1 h1 :=
-    ContinuousLinearMap.ext fun f ↦ lp.ext (funext fun x ↦ by rw [hA, mulOp_apply])
+    ContinuousLinearMap.ext fun f ↦ lp.ext (funext fun x ↦ by rw [hA h hh, mulOp_apply])
   refine ContinuousLinearMap.opNorm_le_bound _ zero_le_one fun f ↦ ?_
   rw [h2]
   refine (abs_le_of_sq_le_sq' ?_ (by positivity)).2
@@ -206,7 +207,7 @@ theorem tendsto_step (k : η) {s : ℕ → ℝ} (hs0 : ∀ n, 0 < s n) (hs : Ten
       (fun n x ↦ abs_exp_quotient_le (mul_nonneg (hs0 n).le (hu x)))
       (fun x ↦ tendsto_exp_quotient hs (u x)) fun n x ↦ ?_
     change ((s n)⁻¹ : ℂ) * (A (s n) ψ x - ψ x + (s n : ℂ) * w x) = _
-    rw [hA, hwx]
+    rw [hA _ (hs0 n), hwx]
     have hsn : (s n : ℂ) ≠ 0 := Complex.ofReal_ne_zero.2 (hs0 n).ne'
     rcases (hu x).eq_or_lt with h0 | h0
     · rw [← h0]
@@ -234,7 +235,7 @@ theorem tendsto_step (k : η) {s : ℕ → ℝ} (hs0 : ∀ n, 0 < s n) (hs : Ten
     push_cast
     module
   have e2 : ‖A (s n) (B (s n) ψ - ψ + (s n : ℂ) • T ψ)‖ ≤ K * s n ^ 2 * ‖ψ‖ :=
-    ((A (s n)).le_of_opNorm_le (norm_diagonal_le hu hA (hs0 n).le) _).trans
+    ((A (s n)).le_of_opNorm_le (norm_diagonal_le hu hA (hs0 n)) _).trans
       ((one_mul _).trans_le (hB _ (hs0 n) hn ψ))
   have e3 : ‖A (s n) ψ - ψ + (s n : ℂ) • w‖ = s n * ‖R n‖ := by
     rw [hR]
@@ -292,7 +293,7 @@ theorem tendsto_product_formula (hM : 0 ≤ M) {t : ℝ} (ht : 0 < t) {W : ℓ²
     simp only [h1]
     simpa using hs.const_sub t
   have hAB : ∀ n, ‖A (s n) * B (s n)‖ ≤ Real.exp (s n * M) := fun n ↦
-    (norm_mul_le _ _).trans ((mul_le_mul (norm_diagonal_le hu hA (hs0 n).le) (hBn _ (hs0 n))
+    (norm_mul_le _ _).trans ((mul_le_mul (norm_diagonal_le hu hA (hs0 n)) (hBn _ (hs0 n))
       (norm_nonneg _) zero_le_one).trans_eq (one_mul _))
   have hpow : ∀ n, ‖(A (s n) * B (s n)) ^ n‖ ≤ Real.exp (t * M) := fun n ↦ by
     refine (norm_clm_pow_le (hAB n) n).trans ?_
@@ -300,7 +301,7 @@ theorem tendsto_product_formula (hM : 0 ≤ M) {t : ℝ} (ht : 0 < t) {W : ℓ²
     exact Real.exp_le_exp.2 (mul_le_mul_of_nonneg_right (hns n) hM)
   have hcl := isClosed_setOf_tendsto_apply (W := W)
     (Q := fun n ↦ (A (s n) * B (s n)) ^ n * A (s n)) (K := Real.exp (t * M)) fun n ↦
-      (norm_mul_le _ _).trans ((mul_le_mul (hpow n) (norm_diagonal_le hu hA (hs0 n).le)
+      (norm_mul_le _ _).trans ((mul_le_mul (hpow n) (norm_diagonal_le hu hA (hs0 n))
         (norm_nonneg _) (Real.exp_pos _).le).trans_eq (mul_one _))
   -- the eigenvectors
   have key : ∀ k, Tendsto (fun n ↦ ((A (s n) * B (s n)) ^ n * A (s n)) (v k)) atTop
