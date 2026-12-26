@@ -269,7 +269,8 @@ and `C₀` depend on `N` and `d` only. Let `4 d ∣ L`, let the quarks have stag
 hopping amplitudes with `|t_e| = τ`, and let `β_p` depend only on the plane of the plaquette; all
 couplings are at most `θ ≤ x₀ min(σ, M)`, `σ = a₀ C_F`. There is `μ_c` with
 `|μ_c - (M + 2 d τ² / (2 M + σ))| ≤ C₀ θ⁴ / min(σ, M)³` such that for `k = 0, …, 2 d` and
-all chemical potentials `μ'` between `μ_c + (2 d W / N) (k - 1) + η` and `μ_c + (2 d W / N) k - η`, with `W = (2 N / (σ + 2 M)³ + N / (σ (σ + 2 M)²)) τ⁴`:
+all chemical potentials `μ'` between `μ_c + (2 d W / N) (k - 1) + η` and `μ_c + (2 d W / N) k - η`,
+with `W = (2 N / (σ + 2 M)³ + N / (σ (σ + 2 M)²)) τ⁴`:
 
 if `N₁` quarks have the energy `e`, and `e - μ' N₁` is the lowest value for all numbers of quarks,
 up to `ε`, then `N₁` differs from `(N |V| / 2) (1 + k / (2 d))` by at most
