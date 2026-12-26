@@ -1152,6 +1152,7 @@ import LGTLean.Models.YangMills.PatternMassSpace
 import LGTLean.Models.YangMills.PatternMassTorus
 import LGTLean.Models.YangMills.PatternPartition
 import LGTLean.Models.YangMills.PenaltyOperator
+import LGTLean.Models.YangMills.PhaseLinks
 import LGTLean.Models.YangMills.PhysicalHamiltonian
 import LGTLean.Models.YangMills.PhysicalProjection
 import LGTLean.Models.YangMills.PhysicalSpace
