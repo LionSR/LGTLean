@@ -511,6 +511,8 @@ import LGTLean.Models.BoseMatter.Defs
 import LGTLean.Models.BoseMatter.Dynamics
 import LGTLean.Models.BoseMatter.SelfAdjoint
 import LGTLean.Models.BoseMatter.StrongCoupling
+import LGTLean.Models.BosonPauli.PauliCount
+import LGTLean.Models.BosonPauli.SquareRoots
 import LGTLean.Models.ChargedScalar.Bogoliubov
 import LGTLean.Models.ChargedScalar.Bounds
 import LGTLean.Models.ChargedScalar.Defs
@@ -719,6 +721,7 @@ import LGTLean.Models.QuantumLinkSU2.SymmetricLimit
 import LGTLean.Models.QuantumLinkSU2.SymmetricPower
 import LGTLean.Models.QuantumLinkSU2.SymmetricRepresentation
 import LGTLean.Models.QubitEmbedding.Algebra
+import LGTLean.Models.QubitEmbedding.Fundamental
 import LGTLean.Models.QubitEmbedding.Minors
 import LGTLean.Models.QubitEmbedding.SkewAdjoint
 import LGTLean.Models.RepBasisLattice.FermionElimination
