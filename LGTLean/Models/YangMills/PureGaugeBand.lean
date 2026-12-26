@@ -21,6 +21,8 @@ for states `φ`, `ψ` with flux on the links in `A` and in `A'`, respectively, w
 least number of links of a connected set that contains `A`, and `|E - E_0| ≤ K θ` for the energy
 `E_0` of the ground state (`LGT.YangMills.exists_band_pureGauge`). The constants `x₀` and `K` depend
 on the group, on `y` and on the number of plaquettes at a link, not on the size of the lattice.
+The theorem also gives the matrix elements between the vectors `Z φ` and the states that the
+operator of a plaquette creates from the ground state.
 
 *Proof.* `LGT.PatternGap.exists_local_band`. The values of `Σ_e E_e²` near `y` are discrete,
 uniformly in the number of the links (`LGT.exists_gap_sum`).
@@ -79,7 +81,12 @@ functions supported on the configurations with `a Σ_e C(x_e) = a y`. Then there
 * `‖k - (E + a y) Q‖ ≤ K θ`;
 * `|⟨φ, (k - (E + a y) Q) ψ⟩| ≤ K θ e^{-(N(A ∪ A') - N(A)) / 2} ‖φ‖ ‖ψ‖` if `φ` and `ψ` are
   supported on configurations with flux exactly on the links in `A` and in `A'`, respectively, where
-  `N(A)` is the least number of links of a connected set that contains `A`. -/
+  `N(A)` is the least number of links of a connected set that contains `A`;
+* for a normalized eigenvector `Ω` of `H` with the eigenvalue `E_0` there is a number `ζ`,
+  `1/2 ≤ |ζ| ≤ 1`, such that for the operator `B = z tr U_p + h.c.`, `|z| ≤ 1`, of a plaquette `p`
+  and all `φ = Q φ` with flux exactly on the links in `A'`
+  `|⟨Z φ, B Ω⟩ - ζ ⟨φ, B 1⟩| ≤ K (θ / a) e^{-N(p ∪ A') / 2} ‖φ‖`, where `1` is the state without
+  flux. -/
 theorem exists_band_pureGauge [Nonempty n] (hc : 0 < c) (hR : IsIrrepBasis R b)
     (hb : IsLinkBasis μ hD hU T b (fun x ↦ C x.1) o c) (hO : IsIrrepLabel b C ℓ o.1 c M)
     (ho : Subsingleton (d o.1)) (hfin : ∀ r, {k : Σ J, d J × d J | C k.1 ≤ r}.Finite) (q : ℕ)
@@ -103,13 +110,26 @@ theorem exists_band_pureGauge [Nonempty n] (hc : 0 < c) (hR : IsIrrepBasis R b)
           (∑ p, hb.magneticOperator (β p) (plaq p).2.steps) 0 - E₁| ≤ K * θ ∧
         ‖k - ((E₁ + a * y : ℝ) : ℂ) •
           bandCut (fun x : E → Σ J, d J × d J ↦ ∑ e, a * C (x e).1) (a * y)‖ ≤ K * θ ∧
-        ∀ (A A' : Finset E) (φ ψ : ConfigL2 E (Σ J, d J × d J)),
+        (∀ (A A' : Finset E) (φ ψ : ConfigL2 E (Σ J, d J × d J)),
           (∀ x, φ x ≠ 0 → excitedSites (fun _ ↦ o) x = A) →
           (∀ x, ψ x ≠ 0 → excitedSites (fun _ ↦ o) x = A') →
           ‖⟪φ, (k - ((E₁ + a * y : ℝ) : ℂ) •
               bandCut (fun x : E → Σ J, d J × d J ↦ ∑ e, a * C (x e).1) (a * y)) ψ⟫_ℂ‖ ≤
             K * θ * Real.exp (-(((coverSize (connectedLinks Λ Γ) (A ∪ A') : ℝ) -
-              coverSize (connectedLinks Λ Γ) A) / 2)) * ‖φ‖ * ‖ψ‖ := by
+              coverSize (connectedLinks Λ Γ) A) / 2)) * ‖φ‖ * ‖ψ‖) ∧
+        ∀ Ω : ConfigL2 E (Σ J, d J × d J), ‖Ω‖ = 1 →
+          (∀ x, ((∑ e, a * C (x e).1 : ℝ) : ℂ) * Ω x +
+            (∑ p, hb.magneticOperator (β p) (plaq p).2.steps) Ω x =
+              level (invariantLinks b Λ) (fun x ↦ ∑ e, a * C (x e).1)
+                (∑ p, hb.magneticOperator (β p) (plaq p).2.steps) 0 * Ω x) →
+          ∃ ζ : ℂ, 1 / 2 ≤ ‖ζ‖ ∧ ‖ζ‖ ≤ 1 ∧ ∀ (p : P) (z : ℂ), ‖z‖ ≤ 1 →
+            ∀ (A' : Finset E) (φ : ConfigL2 E (Σ J, d J × d J)),
+              bandCut (fun x ↦ ∑ e, a * C (x e).1) (a * y) φ = φ →
+              (∀ x, φ x ≠ 0 → excitedSites (fun _ ↦ o) x = A') →
+              ‖⟪Z φ, hb.magneticOperator z (plaq p).2.steps Ω⟫_ℂ -
+                  ζ * ⟪φ, hb.magneticOperator z (plaq p).2.steps (ketL2 fun _ ↦ o)⟫_ℂ‖ ≤
+                K * (θ / a) * Real.exp (-((coverSize (connectedLinks Λ Γ)
+                  ((plaq p).2.links ∪ A') : ℝ) / 2)) * ‖φ‖ := by
   obtain ⟨a₀, K₀, ha₀, hK₀, H⟩ := exists_local_band (κ₀ := 1) one_pos
   have hCc : ∀ k : Σ J, d J × d J, C k.1 = 0 ∨ c ≤ C k.1 := fun k ↦ by
     by_cases h : k = o
@@ -120,10 +140,17 @@ theorem exists_band_pureGauge [Nonempty n] (hc : 0 < c) (hR : IsIrrepBasis R b)
   have hK₁0 : 0 < K₁ := plaquetteFamilySize_pos Fintype.card_pos hc
   set S : ℝ := 16 * ((y + c / 4) / (c / 4) * ((1 + (y + c / 4) / δ) * (K₀ * K₁))) with hS
   have hS0 : 0 < S := by positivity
-  set K : ℝ := 4 * ((y + c / 4) * (K₀ * K₁)) + c / 4 * K₁ with hK
+  set w := plaquetteStrength (Fintype.card n) M c with hw
+  have hw0 : 0 < w := by
+    have : (0 : ℝ) < Fintype.card n := by exact_mod_cast Fintype.card_pos
+    rw [hw, plaquetteStrength]
+    positivity
+  set K₂ : ℝ := K₁ * (11 * ((y + c / 4) / (c / 4) * (1 + (y + c / 4) / δ)) * K₀ *
+    (Real.exp 4 * (w * (c / 4))) + 1) with hK₂
+  set K : ℝ := 4 * ((y + c / 4) * (K₀ * K₁)) + c / 4 * K₁ + K₂ with hK
   refine ⟨min (a₀ / K₁) S⁻¹, K, by positivity, by positivity, ?_⟩
   intro V E P _ _ _ _ _ Λ plaq β a θ Γ h4 hq hΓ ha hθ hθx hβ
-  obtain ⟨𝒞, Vt, v, hh, h𝒞, hloc, h𝒞𝒮, hinv, hV, hVsa, hW, hVs⟩ := exists_family_pureGauge
+  obtain ⟨𝒞, Vt, v, hh, h𝒞, hloc, h𝒞𝒮, hinv, hV, hVsa, hW, hVs, hplaq⟩ := exists_family_pureGauge
     (𝒮 := connectedLinks Λ Γ) hc hR hb hO ho h4 hq ha hθ.le hβ union_mem_connectedLinks hΓ
   have hθa : 0 < θ / a := by positivity
   have hθa' : θ / a ≤ min (a₀ / K₁) S⁻¹ := (div_le_iff₀ ha).2 hθx
@@ -144,7 +171,7 @@ theorem exists_band_pureGauge [Nonempty n] (hc : 0 < c) (hR : IsIrrepBasis R b)
     rcases hgap x with h | h
     · exact .inl (by rw [h])
     · exact .inr (mul_le_mul_of_nonneg_left h ha.le)
-  obtain ⟨Z, k, E₁, h1, h2, h3, h3', h5, h6, h7, h8, h9, h10⟩ :=
+  obtain ⟨Z, k, E₁, h1, h2, h3, h3', h5, h6, h7, h8, h9, h10, h11⟩ :=
     H (h := splitEnergy C ℓ a) (by positivity : 0 < a * c / 4) hh
       (fun i ↦ Finset.singleton_nonempty _)
       (fun i x y hxy ↦ by
@@ -155,10 +182,11 @@ theorem exists_band_pureGauge [Nonempty n] (hc : 0 < c) (hR : IsIrrepBasis R b)
       (fun g m hg ψ hψ ↦ by
         simp only [sum_splitEnergy] at hg ⊢
         exact mulOp_electric_mem_invariantLinks hR hb g m hg hψ)
-      (by positivity) (by positivity) hsumE hS1
-  simp only [hVs, sum_splitEnergy] at h1 h2 h3 h3' h7 h8 h9 h10
-  have hKθ' : K * θ = 4 * ((y + c / 4) * (K₀ * K₁)) * θ + c / 4 * K₁ * θ := by rw [hK]; ring
-  have hθ₁ : 0 ≤ c / 4 * K₁ * θ := by positivity
+      (by positivity) (by positivity) hsumE hS1 (2 * (Fintype.card n : ℝ) ^ 5) (by positivity)
+  simp only [hVs, sum_splitEnergy] at h1 h2 h3 h3' h7 h8 h9 h10 h11
+  have hKθ' : K * θ = 4 * ((y + c / 4) * (K₀ * K₁)) * θ + (c / 4 * K₁ * θ + K₂ * θ) := by
+    rw [hK]; ring
+  have hθ₁ : 0 ≤ c / 4 * K₁ * θ + K₂ * θ := by positivity
   have hθ₂ : 0 ≤ 4 * ((y + c / 4) * (K₀ * K₁)) * θ := by positivity
   have hKθ : 4 * ((a * y + a * c / 4) * (K₀ * (K₁ * (θ / a)))) ≤ K * θ := by
     have h : 4 * ((a * y + a * c / 4) * (K₀ * (K₁ * (θ / a)))) =
@@ -166,13 +194,50 @@ theorem exists_band_pureGauge [Nonempty n] (hc : 0 < c) (hR : IsIrrepBasis R b)
     rw [h, hKθ']
     exact le_add_of_nonneg_right hθ₁
   refine ⟨Z, k, E₁, h1, h2, h3, h3', h5, h6, h7, h8.trans ?_, h9.trans hKθ,
-    fun A A' φ ψ hφ hψ ↦ (h10 A A' φ ψ hφ hψ).trans ?_⟩
+    fun A A' φ ψ hφ hψ ↦ (h10 A A' φ ψ hφ hψ).trans ?_, fun Ω hΩ hΩe ↦ ?_⟩
   · have h : a * c / 4 * (K₁ * (θ / a)) = c / 4 * K₁ * θ := by field_simp
     rw [h, hKθ']
-    exact le_add_of_nonneg_left hθ₂
+    have : 0 ≤ K₂ * θ := by positivity
+    linarith
   · have h : ∀ t : ℝ, 1 / 2 * t = t / 2 := fun t ↦ by ring
     rw [h]
     gcongr
+  · -- the created states
+    obtain ⟨ζ, hζ, hζ', H'⟩ := h11 (fun x hx ↦ funext fun e ↦ eq_vacuum_of_label_eq_zero hc hO ho
+      ((mul_eq_zero.1 (hx (e, true) : a * ℓ (x e).1 = 0)).resolve_left ha.ne')) Ω hΩ hΩe
+    refine ⟨ζ, hζ, hζ', fun p z hz A' φ hQφ hφ ↦ ?_⟩
+    obtain ⟨hpm, hpc⟩ := hplaq p z
+    have h12 : ‖hb.magneticOperator z (plaq p).2.steps‖ ≤ 2 * (Fintype.card n : ℝ) ^ 5 := by
+      refine (hb.norm_magneticOperator_le _ _).trans ?_
+      rw [h4 p]
+      calc _ ≤ 2 * 1 * (Fintype.card n : ℝ) ^ 5 := by gcongr
+        _ = _ := by ring
+    have hne : (plaq p).2.links.Nonempty := by
+      obtain ⟨t, ht⟩ := List.exists_mem_of_length_pos (by rw [h4 p]; norm_num :
+        0 < (plaq p).2.steps.length)
+      exact ⟨t.1, (Lattice.Path.mem_links_iff _).2 (List.mem_map_of_mem (f := Prod.fst) ht)⟩
+    have hcard : ((plaq p).2.links.card : ℝ) ≤ 4 := by
+      exact_mod_cast (Lattice.Path.card_links_le_length _).trans
+        (by rw [← h4 p, Lattice.Path.length_steps])
+    refine (H' _ hne (hΓ p) _ hpm (hb.isSelfAdjoint_magneticOperator _ _) h12 _ (by positivity) hpc
+      A' φ hQφ hφ).trans (mul_le_mul_of_nonneg_right ?_ (norm_nonneg _))
+    have h13 : (a * y + a * c / 4) / (a * c / 4) = (y + c / 4) / (c / 4) := by field_simp
+    have h14 : (a * y + a * c / 4) / (a * δ) = (y + c / 4) / δ := by field_simp
+    have h15 : w * (‖z‖ / a) * (a * c / 4) ≤ w * (c / 4) := by
+      calc _ = ‖z‖ * (w * (c / 4)) := by field_simp
+        _ ≤ 1 * (w * (c / 4)) := by gcongr
+        _ = _ := one_mul _
+    have h16 : K₂ ≤ K := by
+      rw [hK]
+      exact le_add_of_nonneg_left (by positivity)
+    have h17 : ∀ t : ℝ, 1 / 2 * t = t / 2 := fun t ↦ by ring
+    rw [h13, h14, h17, one_mul]
+    set Eν := Real.exp (-((coverSize (connectedLinks Λ Γ)
+      ((plaq p).2.links ∪ A') : ℝ) / 2)) with hEν
+    calc _ ≤ K₁ * (θ / a) * Eν * (11 * ((y + c / 4) / (c / 4) * (1 + (y + c / 4) / δ)) * K₀ *
+          (Real.exp 4 * (w * (c / 4))) + 1) := by gcongr
+      _ = K₂ * (θ / a) * Eν := by rw [hK₂]; ring
+      _ ≤ _ := by gcongr
 
 end YangMills
 

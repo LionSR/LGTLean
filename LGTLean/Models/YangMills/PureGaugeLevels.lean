@@ -275,6 +275,18 @@ theorem splitEnergy_vacuum {E : Type*} {a : ℝ} (hO : IsIrrepLabel b C ℓ o.1 
   · change a * ℓ o.1 = 0
     rw [hO.vacuum, mul_zero]
 
+omit [TopologicalSpace G] [CompactSpace G] [MeasurableSpace G] [BorelSpace G]
+  [IsTopologicalGroup G] [∀ J, Fintype (d J)] [∀ J, DecidableEq (d J)] in
+/-- The label vanishes in the state without flux only. -/
+theorem eq_vacuum_of_label_eq_zero (hc : 0 < c) (hO : IsIrrepLabel b C ℓ o.1 c M)
+    (ho : Subsingleton (d o.1)) {x : Σ J, d J × d J} (hx : ℓ x.1 = 0) : x = o := by
+  have h1 : x.1 = o.1 := by
+    by_contra h
+    linarith [hO.le _ h]
+  obtain ⟨J, αβ⟩ := x
+  obtain rfl : J = o.1 := h1
+  exact Sigma.ext rfl (heq_of_eq (Subsingleton.elim _ _))
+
 /-- The size of the family of the plaquettes relative to `θ / a`, at most `q` of them at a link. -/
 def plaquetteFamilySize (N M q : ℕ) (c : ℝ) : ℝ :=
   (q + 1) * Real.exp (1 * (4 : ℕ)) * plaquetteStrength N M c
@@ -311,7 +323,11 @@ theorem exists_family_pureGauge [Nonempty n] (hc : 0 < c) (hR : IsIrrepBasis R b
       IsBoundedFamily (splitEnergy C ℓ a) (fun i : E × Bool ↦ {i.1}) (a * c / 4) 𝒞 Vt v ∧
       (∀ X, IsSelfAdjoint (Vt X)) ∧
       HasWeight 1 v (plaquetteFamilySize (Fintype.card n) M q c * (θ / a)) ∧
-      ∑ X, Vt X = ∑ p, hb.magneticOperator (β p) (plaq p).2.steps := by
+      ∑ X, Vt X = ∑ p, hb.magneticOperator (β p) (plaq p).2.steps ∧
+      ∀ p (z : ℂ), hb.magneticOperator z (plaq p).2.steps ∈ 𝒞 (plaq p).2.links ∧
+        HasEnergyColumn (splitEnergy C ℓ a) (fun i : E × Bool ↦ {i.1}) (a * c / 4) (plaq p).2.links
+          (hb.magneticOperator z (plaq p).2.steps)
+          (plaquetteStrength (Fintype.card n) M c * (‖z‖ / a)) := by
   set w := plaquetteStrength (Fintype.card n) M c with hw
   have hN : (0 : ℝ) < Fintype.card n := by exact_mod_cast Fintype.card_pos
   have hw0 : 0 < w := by
@@ -320,13 +336,7 @@ theorem exists_family_pureGauge [Nonempty n] (hc : 0 < c) (hR : IsIrrepBasis R b
   classical
   have hne : Nonempty (Σ J, d J × d J) := ⟨o⟩
   -- the energies
-  have hℓo : ∀ x : Σ J, d J × d J, ℓ x.1 = 0 → x = o := fun x hx ↦ by
-    have h1 : x.1 = o.1 := by
-      by_contra h
-      linarith [hO.le _ h]
-    obtain ⟨J, αβ⟩ := x
-    obtain rfl : J = o.1 := h1
-    exact Sigma.ext rfl (heq_of_eq (Subsingleton.elim _ _))
+  have hℓo := fun x hx ↦ eq_vacuum_of_label_eq_zero hc hO ho (x := x) hx
   have hJ : 0 < a * c / 4 := by positivity
   have hh : ∀ (i : E × Bool) (x : E → Σ J, d J × d J), splitEnergy C ℓ a i x = 0 ∨
       a * c / 4 ≤ splitEnergy C ℓ a i x := by
@@ -380,27 +390,25 @@ theorem exists_family_pureGauge [Nonempty n] (hc : 0 < c) (hR : IsIrrepBasis R b
     (Lattice.Path.mem_links_iff _).2 (List.mem_map_of_mem (f := Prod.fst) ht)
   have hcard : ∀ p, (plaq p).2.links.card ≤ 4 := fun p ↦
     (Lattice.Path.card_links_le_length _).trans (by rw [← h4 p, Lattice.Path.length_steps])
-  have hreg : ∀ p, hb.magneticOperator (β p) (plaq p).2.steps ∈
-      (configNet E (Σ J, d J × d J)).region (plaq p).2.links := fun p ↦
+  have hreg : ∀ p (z : ℂ), hb.magneticOperator z (plaq p).2.steps ∈
+      (configNet E (Σ J, d J × d J)).region (plaq p).2.links := fun p z ↦
     hb.magneticOperator_mem (hsteps p) _
-  have hmem : ∀ p, hb.magneticOperator (β p) (plaq p).2.steps ∈
-      symmetricSpace (splitEnergy C ℓ a) I p₀ r₀ 𝒮 𝒲 (plaq p).2.links := fun p ↦ by
-    have h1 : hb.magneticOperator (β p) (plaq p).2.steps ∈ fermionRegion p₀ r₀ (plaq p).2.links :=
-      MatterSites.mem_fermionRegion_of_configNet (hreg p) fun _ _ _ _ ↦ rfl
+  have hmem : ∀ p (z : ℂ), hb.magneticOperator z (plaq p).2.steps ∈
+      symmetricSpace (splitEnergy C ℓ a) I p₀ r₀ 𝒮 𝒲 (plaq p).2.links := fun p z ↦ by
+    have h1 : hb.magneticOperator z (plaq p).2.steps ∈ fermionRegion p₀ r₀ (plaq p).2.links :=
+      MatterSites.mem_fermionRegion_of_configNet (hreg p z) fun _ _ _ _ ↦ rfl
     refine (mem_symmetricSpace (hplaq p)).2 ⟨h1, fun i hi x y hxy ↦ ?_, ?_⟩
     · refine hhI i x y fun e he ↦ ?_
       by_contra hne
       refine hxy (apply_eq_zero_of_mem_fermionRegion h1 ⟨e, fun h ↦ hi ?_, hne⟩)
       exact Finset.singleton_subset_iff.2 (Finset.mem_singleton.1 he ▸ h)
     · rintro _ ⟨g, rfl⟩
-      exact commute_linksGaugeL2_magneticOperator hb g (β p) (plaq p)
-  have hcol : ∀ p, HasEnergyColumn (splitEnergy C ℓ a) I (a * c / 4) (plaq p).2.links
-      (hb.magneticOperator (β p) (plaq p).2.steps) (w * (θ / a)) := fun p ↦ by
-    have h1 : ‖hb.magneticOperator (β p) (plaq p).2.steps‖ ≤ 2 * θ * (Fintype.card n : ℝ) ^ 5 := by
+      exact commute_linksGaugeL2_magneticOperator hb g z (plaq p)
+  have hcol : ∀ p (z : ℂ), HasEnergyColumn (splitEnergy C ℓ a) I (a * c / 4) (plaq p).2.links
+      (hb.magneticOperator z (plaq p).2.steps) (w * (‖z‖ / a)) := fun p z ↦ by
+    have h1 : ‖hb.magneticOperator z (plaq p).2.steps‖ ≤ 2 * ‖z‖ * (Fintype.card n : ℝ) ^ 5 := by
       refine (hb.norm_magneticOperator_le _ _).trans ?_
       rw [h4 p]
-      have := hβ p
-      gcongr
     have hu := hO.isFluxLabel ho
     choose S hS hS' using exists_finset_label_magneticOperator (E := E) hb hu
     have hℓC : ∃ φ : ℝ → ℝ, ∀ J, C J = φ (ℓ J) :=
@@ -431,7 +439,7 @@ theorem exists_family_pureGauge [Nonempty n] (hc : 0 < c) (hR : IsIrrepBasis R b
           rw [← hy, energyLabel, ite_eq_left hi]
           rfl
         rw [h5, mul_div_cancel_left₀ _ ha.ne']
-      refine Finset.mem_image.2 ⟨_, hS' _ (β p) _ (h4 p) x y i.1 h3 hxy, ?_⟩
+      refine Finset.mem_image.2 ⟨_, hS' _ z _ (h4 p) x y i.1 h3 hxy, ?_⟩
       rw [splitEnergy, hφ]
   -- the interaction
   let Vt : Finset E → ConfigL2 E (Σ J, d J × d J) →L[ℂ] ConfigL2 E (Σ J, d J × d J) :=
@@ -444,9 +452,13 @@ theorem exists_family_pureGauge [Nonempty n] (hc : 0 < c) (hR : IsIrrepBasis R b
     refine ⟨fun X ↦ Submodule.sum_mem _ fun p hp ↦ ?_,
       fun X ↦ Finset.sum_nonneg fun _ _ ↦ by positivity, fun X ↦ ?_⟩
     · rw [← (Finset.mem_filter.1 hp).2]
-      exact hmem p
+      exact hmem p _
     · refine (hasColumn_sum _ fun p hp ↦ ?_).mono fun l ↦ le_of_eq (Finset.sum_mul _ _ _).symm
-      have h1 := hcol p
+      have h1 : HasEnergyColumn (splitEnergy C ℓ a) I (a * c / 4) (plaq p).2.links
+          (hb.magneticOperator (β p) (plaq p).2.steps) (w * (θ / a)) :=
+        (hcol p (β p)).mono fun l ↦ by
+          have := hβ p
+          gcongr
       rw [(Finset.mem_filter.1 hp).2] at h1
       exact h1
   have hW : HasWeight 1 (fun X ↦ ∑ p with (plaq p).2.links = X, w * (θ / a)) 
@@ -458,7 +470,8 @@ theorem exists_family_pureGauge [Nonempty n] (hc : 0 < c) (hR : IsIrrepBasis R b
         linarith)
   refine ⟨symmetricSpace (splitEnergy C ℓ a) I p₀ r₀ 𝒮 𝒲, Vt, _, hh, h𝒞, fun X A hA x y hxy ↦ ?_,
     fun X A hA hA0 ↦ ?_, fun X A hA ψ hψ ↦ ?_, hV,
-    fun X ↦ isSelfAdjoint_sum _ fun p _ ↦ hb.isSelfAdjoint_magneticOperator _ _, hW, hVs⟩
+    fun X ↦ isSelfAdjoint_sum _ fun p _ ↦ hb.isSelfAdjoint_magneticOperator _ _, hW, hVs,
+    fun p z ↦ ⟨hmem p z, hcol p z⟩⟩
   · by_cases hX : X ∈ 𝒮
     · exact apply_eq_zero_of_mem_fermionRegion ((mem_symmetricSpace hX).1 hA).1 hxy
     · rw [eq_zero_of_mem_symmetricSpace hX hA]
@@ -509,7 +522,7 @@ theorem exists_levels_pureGauge [Nonempty n] (hc : 0 < c) (hR : IsIrrepBasis R b
   · calc K₀ * K₁ * (a₀ / K₁) = K₀ * a₀ := by field_simp
       _ ≤ 1 / 4 := hKa
   intro V E P _ _ _ _ _ Λ plaq β a θ h4 hq ha hθ hθx hβ k hk
-  obtain ⟨𝒞, Vt, v, hh, h𝒞, -, -, hinv, hV, hVsa, hW, hVs⟩ := exists_family_pureGauge
+  obtain ⟨𝒞, Vt, v, hh, h𝒞, -, -, hinv, hV, hVsa, hW, hVs, -⟩ := exists_family_pureGauge
     (𝒮 := Set.univ) hc hR hb hO ho h4 hq ha hθ hβ (fun _ _ _ _ _ ↦ Set.mem_univ _)
       fun _ ↦ Set.mem_univ _
   have hsmall : K₁ * (θ / a) ≤ a₀ := by

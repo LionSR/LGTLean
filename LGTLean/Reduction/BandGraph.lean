@@ -170,35 +170,37 @@ theorem exists_bandGraph (hQ : ‖Q‖ ≤ 1) (hw : ‖w‖ ≤ s) (hS : ‖S‖
 def rootMap {𝓐 : Type*} [NormedRing 𝓐] [NormedAlgebra ℂ 𝓐] (g u : 𝓐) : 𝓐 :=
   (-(1 / 2) : ℂ) • (u * u + g * ((1 + u) * (1 + u)))
 
-/-- The ball of the radius `1/4` is preserved. -/
-theorem norm_rootMap_le {𝓐 : Type*} [NormedRing 𝓐] [NormedAlgebra ℂ 𝓐] {g u : 𝓐}
-    (h0 : ‖(1 : 𝓐)‖ ≤ 1) (hg : ‖g‖ ≤ 1 / 16) (hu : ‖u‖ ≤ 1 / 4) : ‖rootMap g u‖ ≤ 1 / 4 := by
+/-- The ball of the radius `2 γ` is preserved. -/
+theorem norm_rootMap_le {𝓐 : Type*} [NormedRing 𝓐] [NormedAlgebra ℂ 𝓐] {g u : 𝓐} {γ : ℝ}
+    (h0 : ‖(1 : 𝓐)‖ ≤ 1) (hg : ‖g‖ ≤ γ) (hγ : γ ≤ 1 / 16) (hu : ‖u‖ ≤ 2 * γ) :
+    ‖rootMap g u‖ ≤ 2 * γ := by
+  have hγ0 : 0 ≤ γ := (norm_nonneg _).trans hg
   have h1 : ‖1 + u‖ ≤ 5 / 4 := (norm_add_le _ _).trans (by linarith)
   have hhalf : ‖(-(1 / 2) : ℂ)‖ = 1 / 2 := by norm_num
-  have h2 : ‖u * u‖ ≤ 1 / 4 * (1 / 4) :=
-    (norm_mul_le _ _).trans (mul_le_mul hu hu (norm_nonneg _) (by norm_num))
-  have h3 : ‖g * ((1 + u) * (1 + u))‖ ≤ 1 / 16 * (5 / 4 * (5 / 4)) :=
+  have h2 : ‖u * u‖ ≤ 2 * γ * (1 / 4) :=
+    (norm_mul_le _ _).trans (mul_le_mul hu (by linarith) (norm_nonneg _) (by linarith))
+  have h3 : ‖g * ((1 + u) * (1 + u))‖ ≤ γ * (5 / 4 * (5 / 4)) :=
     (norm_mul_le _ _).trans (mul_le_mul hg ((norm_mul_le _ _).trans
-      (mul_le_mul h1 h1 (norm_nonneg _) (by norm_num))) (norm_nonneg _)
-        (by norm_num))
+      (mul_le_mul h1 h1 (norm_nonneg _) (by norm_num))) (norm_nonneg _) hγ0)
   rw [rootMap, norm_smul, hhalf]
   linarith [norm_add_le (u * u) (g * ((1 + u) * (1 + u)))]
 
-/-- **The operator `(1 + g)^{-1/2}`** for `‖g‖ ≤ 1/16`: there is `u` with `‖u‖ ≤ 1/4` that commutes
-with `g`, with `(1 + g) (1 + u)² = 1`, in every closed set that contains zero and that the map
-`LGT.rootMap g` preserves. -/
+/-- **The operator `(1 + g)^{-1/2}`** for `‖g‖ ≤ γ ≤ 1/16`: there is `u` with `‖u‖ ≤ 2 γ` that
+commutes with `g`, with `(1 + g) (1 + u)² = 1`, in every closed set that contains zero and that the
+map `LGT.rootMap g` preserves. -/
 theorem exists_inverse_root {𝓐 : Type*} [NormedRing 𝓐] [NormedAlgebra ℂ 𝓐] [CompleteSpace 𝓐]
-    {g : 𝓐} (h0 : ‖(1 : 𝓐)‖ ≤ 1) (hg : ‖g‖ ≤ 1 / 16) : ∃ u : 𝓐, (1 + g) * ((1 + u) * (1 + u)) = 1 ∧
-      Commute g u ∧ ‖u‖ ≤ 1 / 4 ∧ ∀ M : Set 𝓐, IsClosed M → 0 ∈ M →
-        (∀ u ∈ M, ‖u‖ ≤ 1 / 4 → rootMap g u ∈ M) → u ∈ M := by
-  have h1 : ∀ u : 𝓐, ‖u‖ ≤ 1 / 4 → ‖1 + u‖ ≤ 5 / 4 :=
+    {g : 𝓐} {γ : ℝ} (h0 : ‖(1 : 𝓐)‖ ≤ 1) (hg : ‖g‖ ≤ γ) (hγ : γ ≤ 1 / 16) :
+    ∃ u : 𝓐, (1 + g) * ((1 + u) * (1 + u)) = 1 ∧ Commute g u ∧ ‖u‖ ≤ 2 * γ ∧
+      ∀ M : Set 𝓐, IsClosed M → 0 ∈ M → (∀ u ∈ M, ‖u‖ ≤ 2 * γ → rootMap g u ∈ M) → u ∈ M := by
+  have hγ0 : 0 ≤ γ := (norm_nonneg _).trans hg
+  have h1 : ∀ u : 𝓐, ‖u‖ ≤ 2 * γ → ‖1 + u‖ ≤ 5 / 4 :=
     fun u hu ↦ (norm_add_le _ _).trans (by linarith)
   have hhalf : ‖(-(1 / 2) : ℂ)‖ = 1 / 2 := by norm_num
   have hcont : Continuous (rootMap g) := by
     change Continuous fun u ↦ (-(1 / 2) : ℂ) • (u * u + g * ((1 + u) * (1 + u)))
     fun_prop
-  obtain ⟨u, hu, hu1, hu2⟩ := exists_fixedPoint_of_half (by norm_num) hcont
-    (fun u hu ↦ norm_rootMap_le h0 hg hu)
+  obtain ⟨u, hu, hu1, hu2⟩ := exists_fixedPoint_of_half (by linarith) hcont
+    (fun u hu ↦ norm_rootMap_le h0 hg hγ hu)
     fun u u' hu hu' ↦ by
       set D := ‖u - u'‖ with hD
       have hD0 : 0 ≤ D := norm_nonneg _
@@ -208,15 +210,15 @@ theorem exists_inverse_root {𝓐 : Type*} [NormedRing 𝓐] [NormedAlgebra ℂ 
         congr 1
         noncomm_ring
       have h3 : ‖u * (u - u')‖ ≤ 1 / 4 * D :=
-        (norm_mul_le _ _).trans (mul_le_mul_of_nonneg_right hu hD0)
+        (norm_mul_le _ _).trans (mul_le_mul_of_nonneg_right (by linarith) hD0)
       have h4 : ‖(u - u') * u'‖ ≤ D * (1 / 4) :=
-        (norm_mul_le _ _).trans (mul_le_mul_of_nonneg_left hu' hD0)
+        (norm_mul_le _ _).trans (mul_le_mul_of_nonneg_left (by linarith) hD0)
       have h5 : ‖(1 + u) * (u - u') + (u - u') * (1 + u')‖ ≤ 5 / 4 * D + D * (5 / 4) :=
         (norm_add_le _ _).trans (add_le_add
           ((norm_mul_le _ _).trans (mul_le_mul_of_nonneg_right (h1 u hu) hD0))
           ((norm_mul_le _ _).trans (mul_le_mul_of_nonneg_left (h1 u' hu') hD0)))
       have h6 := (norm_mul_le g ((1 + u) * (u - u') + (u - u') * (1 + u'))).trans
-        (mul_le_mul hg h5 (norm_nonneg _) (by norm_num))
+        (mul_le_mul (hg.trans hγ) h5 (norm_nonneg _) (by norm_num))
       have h7 := (norm_add_le (u * (u - u') + (u - u') * u')
         (g * ((1 + u) * (u - u') + (u - u') * (1 + u')))).trans
           (add_le_add ((norm_add_le _ _).trans (add_le_add h3 h4)) h6)
@@ -238,6 +240,24 @@ theorem exists_inverse_root {𝓐 : Type*} [NormedRing 𝓐] [NormedAlgebra ℂ 
     have h4 : Commute g (1 + u) := (Commute.one_right g).add_right h3
     exact (((h3.mul_right h3).add_right ((Commute.refl g).mul_right (h4.mul_right h4))).smul_right
       (-(1 / 2) : ℂ))
+
+/-- **The root of a self-adjoint element is self-adjoint**: a point with the last property in
+`LGT.exists_inverse_root` for a self-adjoint `g`. -/
+theorem star_eq_of_rootMap {𝓐 : Type*} [NormedRing 𝓐] [NormedAlgebra ℂ 𝓐] [StarRing 𝓐]
+    [ContinuousStar 𝓐] [StarModule ℂ 𝓐] {g u : 𝓐} {r : ℝ} (hgs : star g = g)
+    (huM : ∀ M : Set 𝓐, IsClosed M → 0 ∈ M → (∀ u ∈ M, ‖u‖ ≤ r → rootMap g u ∈ M) → u ∈ M) :
+    star u = u := by
+  refine (huM {u | star u = u ∧ g * u = u * g} ((isClosed_eq continuous_star continuous_id).inter
+    (isClosed_eq (by fun_prop) (by fun_prop))) (by simp) fun u hu _ ↦ ?_).1
+  have h3 : Commute g u := hu.2
+  have h4 : Commute g (1 + u) := (Commute.one_right g).add_right h3
+  have h5 : Commute g ((1 + u) * (1 + u)) := h4.mul_right h4
+  refine ⟨?_, ((h3.mul_right h3).add_right ((Commute.refl g).mul_right h5)).smul_right
+    (-(1 / 2) : ℂ)⟩
+  rw [rootMap, star_smul, star_add, star_mul, star_mul, star_mul, star_add, star_one, hu.1, hgs,
+    ← h5.eq]
+  congr 1
+  norm_num
 
 end LGT
 

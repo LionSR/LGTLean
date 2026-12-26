@@ -111,6 +111,12 @@ theorem expConj_ketL2_apply (hF : ∀ x, |F x| ≤ M) (A : ℓ²(X, ℂ) →L[�
   change (Real.exp (F x) : ℂ) * ((Real.exp (-F y) : ℂ) * A (ketL2 y) x) = _
   rw [← mul_assoc, ← Complex.ofReal_mul, ← Real.exp_add, sub_eq_add_neg]
 
+/-- The conjugation with the weight one. -/
+theorem expConj_zero (hM : ∀ _ : X, |(0 : ℝ)| ≤ M) (A : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)) :
+    expConj (fun _ ↦ 0) M hM A = A :=
+  ext_ketL2_apply fun x y ↦ by
+    rw [expConj_ketL2_apply, sub_self, Real.exp_zero, Complex.ofReal_one, one_mul]
+
 /-- The multiplications by functions are fixed. -/
 theorem expConj_mulOp (hF : ∀ x, |F x| ≤ M) {G : X → ℝ} {C : ℝ} (hG : ∀ x, |G x| ≤ C) :
     expConj F M hF (mulOp G C hG) = mulOp G C hG := by

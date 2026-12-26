@@ -2308,13 +2308,13 @@ import LGTLean.Reduction.ClusterRemoval
 import LGTLean.Reduction.ClusterSector
 import LGTLean.Reduction.ClusterSystemGap
 import LGTLean.Reduction.CoarseHeight
+import LGTLean.Reduction.ColourChain
+import LGTLean.Reduction.ColourChainBasis
 import LGTLean.Reduction.ColourSinglet.Dimension
 import LGTLean.Reduction.ColourSinglet.Flux
 import LGTLean.Reduction.ColourSinglet.Hamiltonian
 import LGTLean.Reduction.ColourSinglet.Hopping
 import LGTLean.Reduction.ColourSinglet.Truncation
-import LGTLean.Reduction.ColourChain
-import LGTLean.Reduction.ColourChainBasis
 import LGTLean.Reduction.ColumnBound
 import LGTLean.Reduction.ColumnReach
 import LGTLean.Reduction.ColumnRelabel
@@ -2332,6 +2332,8 @@ import LGTLean.Reduction.ConnectedLinks
 import LGTLean.Reduction.ConstrainedGap
 import LGTLean.Reduction.ContractiveLinkNorms
 import LGTLean.Reduction.ControlledPermutation
+import LGTLean.Reduction.CovariantFrame
+import LGTLean.Reduction.CreatedStates
 import LGTLean.Reduction.CutProducts
 import LGTLean.Reduction.DecayOfCorrelations
 import LGTLean.Reduction.DegenerateGroundSpace
