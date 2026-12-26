@@ -23,8 +23,8 @@ gap, `k = 1`, is `LGT.PatternGap.exists_isGappedGroundStateOn_of_pattern`.
 
 *Proof.* The unitary operator `U` of `LGT.PatternGap.exists_transform_two_sided` gives a bound of
 the quadratic form of `U H U* - E - H₀` by `C a H₀ + η` with `η` exponentially small in the
-number `n₀` of sites below which a local operator is a number on the patterns. With one pattern `n₀` is
-arbitrary. `U` depends on `n₀`, but the levels do not (`LGT.FluxTail.abs_level_sub_le`).
+number `n₀` of sites below which a local operator is a number on the patterns. With one pattern `n₀`
+is arbitrary. `U` depends on `n₀`, but the levels do not (`LGT.FluxTail.abs_level_sub_le`).
 
 The file mentions no gauge theory and belongs in QICLean.
 -/
@@ -42,8 +42,8 @@ namespace PatternGap
 `LGT.PatternGap.exists_gap_observable`, for all sizes `n₀`. Let the energies vanish in the
 configuration `p`, and let `F` be a closed subspace that contains `1_p` and is preserved by the
 local operators. Then the levels of `H = ∑_b h_b + ∑_X V_X` on `F` satisfy
-`|E_k - E_0 - e_k| ≤ C a e_k`, `e_k` the levels of `∑_b h_b` on `F`, for every `k` such that `F` has `k + 1` independent vectors in
-the domain. -/
+`|E_k - E_0 - e_k| ≤ C a e_k`, `e_k` the levels of `∑_b h_b` on `F`, for every `k` such that `F` has
+`k + 1` independent vectors in the domain. -/
 theorem exists_levels {κ₀ : ℝ} (hκ : 0 < κ₀) :
     ∃ a₀ C : ℝ, 0 < a₀ ∧ 0 ≤ C ∧ C * a₀ ≤ 1 / 4 ∧ ∀ {𝔼 κ B : Type*} [Fintype 𝔼] [DecidableEq 𝔼]
       [Fintype B] {h : B → (𝔼 → κ) → ℝ} {I : B → Finset 𝔼} {J : ℝ}
