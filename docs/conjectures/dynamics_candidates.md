@@ -567,6 +567,7 @@ The ratio `n_1 / n_0` decreases with `L` in this range, away from `1`.
 | The states of the sector are the stacks of states of the layers with total flux zero | `sectorEquiv` |
 | `n_0^{L_z}` of them have the flux zero in every layer | `card_zeroStacks` |
 | `Z^{L_z} / (a b L_z + 1)² ≤ N_total ≤ Z^{L_z}` for `L_z` even and layers of `a × b` sites with `Z` states | `layerCount_pow_le`, `card_maximalSector_le` |
+| The states with flux zero in every layer form one fragment, for `a` and `b` even | `reflTransGen_isFlip_iff` |
 | `-(1/L) ln (N_largest / N_total)` is `ln (Z / n_0)` up to `2 ln(L³ + 1) / L`, if `n_0 > 0` | `abs_rate_sub_log_le` |
 
 **Conditional** on `WindingLimit`, the limit of the windings of an `L × L` layer from arXiv:1310.2603:
@@ -578,7 +579,9 @@ The ratio `n_1 / n_0` decreases with `L` in this range, away from `1`.
 | `N_largest / N_total ≥ e^{cL} e^{-L ln(5)/2}` for some `c > 0` and all large `L`, against claim 2 | `exists_exp_mul_le_ratio` |
 
 Not in Lean: the limit itself, which needs Kasteleyn's formula on the torus with its asymptotics, and that
-the stacks with winding `(0, 0)` form one fragment.
+the fragment of the stacks with winding `(0, 0)` is the largest one. Its connectedness uses
+`QuantumDimer.DimerLoop.reflTransGen_move` with `M = 1`, taken over with `Net/HeightMoves.lean` from the
+branch `claude/lgt-scar-triangle` without changes.
 
 What is known: two web searches found no correction of these claims. The published version is Phys. Rev. D,
 DOI 10.1103/4kzq-t1zs; it was not opened, and it could differ from version 1.

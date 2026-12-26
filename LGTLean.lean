@@ -254,6 +254,7 @@ import LGTLean.Models.AbelianHiggs.Defs
 import LGTLean.Models.BoseMatter.Defs
 import LGTLean.Models.BoseMatter.StrongCoupling
 import LGTLean.Models.CompactGroupFermion.Hypercubic
+import LGTLean.Models.CubicDimer.Connected
 import LGTLean.Models.CubicDimer.Count
 import LGTLean.Models.CubicDimer.DecayRate
 import LGTLean.Models.CubicDimer.Defs
@@ -339,6 +340,7 @@ import LGTLean.Models.PureGauge.SquareSurfaceQuantumDouble
 import LGTLean.Models.PureGauge.SquareSurfaceRefinedQuantumDouble
 import LGTLean.Models.PureGauge.StrongCouplingGap
 import LGTLean.Models.PureGauge.TorusVortices
+import LGTLean.Models.QuantumDimer.DimerLoop
 import LGTLean.Models.QuantumLink.Defs
 import LGTLean.Models.QuantumLink.FourSites
 import LGTLean.Models.QuantumLink.IndefiniteProtection
@@ -569,6 +571,7 @@ import LGTLean.Net.GroundVectorLimit
 import LGTLean.Net.HaarMean
 import LGTLean.Net.HeatBath
 import LGTLean.Net.HeatBathHamiltonian
+import LGTLean.Net.HeightMoves
 import LGTLean.Net.HeightRecursion
 import LGTLean.Net.HermitianNorm
 import LGTLean.Net.InterlacedDrive
