@@ -1,6 +1,6 @@
 # A first-order quantum phase transition for gauge groups of large order: an assessment
 
-**Status.** December 2026. **Section 2 is proved in Lean**, for every finite group. Section 3, a jump of the slope at finite large `q` for abelian groups, is a complete proof **on paper**; no independent reader has checked it, and only its last step, Lemma 3.2, which is independent of the model, is in Lean.
+**Status.** December 2026. **Section 2 is proved in Lean**, for every finite group. Section 3, a jump of the slope at finite large `q`, for every finite group, is a complete proof **on paper**; no independent reader has checked it, and only its last step, Lemma 3.2, which is independent of the model, is in Lean.
 
 **Result.** *For large `q` the ground-state energy per area is not differentiable at one value of `a/b`, and its slope jumps by nearly its largest possible value.* That both phases with their gaps and degeneracies are stable **up to** the transition is a separate and much larger problem, see section 4.
 
@@ -33,158 +33,171 @@ and the lower bound holds for every eigenvector, gauge invariant or not.
 
 Where the energy is differentiable, `x` is its slope in `a` per plaquette (Hellmann–Feynman; not in Lean, where the statement is on `x` itself). So for a given accuracy `ε` the slope goes from above `2 - ε` to below `ε` in a window of the width `O(b/(ε√q))` about `a = b/2`. **This is a crossover that becomes sharp for `q → ∞`, for abelian and nonabelian groups. It is not a transition at finite `q`**: the slope could still be continuous.
 
-## 3. A jump at finite `q`
+## 3. A jump at finite `q`, for every finite group
 
-**Status of this section: a complete proof on paper for abelian `G`, not read by anyone else, and not in Lean except for Lemma 3.2.** The step where it could fail, the entropy of the interfaces, is 3.4; a reader may start there.
+**Status of this section: a complete proof on paper, not read by anyone else, and not in Lean except for Lemma 3.2.** It replaces an earlier proof for abelian groups, by duality and random clusters, in which a referee found two errors that could be repaired (the reflections of the chessboard estimate, and a case of a line that is cut only once). The present proof follows the link variables themselves in time. It uses no duality, no clusters and no closed time, and `G` need not be abelian.
 
-**Theorem 3.1 (paper).** *There are functions `ε(q) → 0`, `q → ∞`, and a number `q₀` such that for every abelian group with `q ≥ q₀` elements and every `b > 0` the limit `e(a) = lim_{L→∞} E₀(L)/L²` exists and is concave in `a`, and there is a number `a_c` with*
+**Theorem 3.1 (paper).** *There are functions `ε(q) → 0`, `q → ∞`, and a number `q₀`, such that for every finite group with `q ≥ q₀` elements, abelian or not, and every `a > 0`, the limit `e(b) = lim_{L→∞} E₀(L)/L²` over the multiples of 4 exists, is concave in `b`, and there is a number `b_c` with `|b_c - 2a| ≤ C a/√q` such that*
 
-`e'(a) ≥ 2 - ε(q)` *for almost all `0 < a < a_c`, and `e'(a) ≤ ε(q)` for almost all `a > a_c`; `|a_c - b/2| ≤ C b/√q`.*
+*all slopes of `e` before `b_c` are at least `1 - ε(q)`, and all slopes after `b_c` are at most `ε(q)`.*
 
-*Here `E₀(L)` is the lowest energy of the gauge-invariant states on the `L × L` torus.* So `e` has a corner at `a_c`: a first-order transition at zero temperature, in the sense of the energy. The proof gives `ε(q) = C (q^{-15/64} log q)^{1/64}`, and `q₀` is astronomically large.
+*Here `E₀(L)` is the lowest energy of the gauge-invariant states on the `L × L` torus.* The slope of `e` in `b` is the density of the excited plaquettes. So `e` has a corner at `b_c`: a first-order transition at zero temperature in the sense of the energy. The proof gives `ε(q) = C q^{-1/448}`, and `q₀` is astronomically large.
 
-### 3.1 The Potts model
+### 3.1 The law of the histories
 
-Let `V = (ℤ/L)²`, `N = L²`, and on the functions of `s : V → {1, …, q}`
+Let `N = L²`, `E` the set of the `2N` links. On the functions of `g ∈ G^E`
 
-`H = 2aN + bN - M_a`, `M_a = a Σ_{⟨ij⟩} δ_{s_i s_j} + b Σ_i E_i`,
+`H = 2aN + bN - M`, `M = b Σ_p Q_p + a Σ_e P_e`.
 
-`E_i` the projection on the constants in `s_i`; all its matrix elements are `1/q`. *For abelian `G` the gauge theory is this model:* the gauge-invariant states are the functions of the fluxes through the links with zero divergence; such a flux is, up to its two winding numbers, the difference of a `Ĝ`-valued spin on the plaquettes. `P_e` becomes `δ` for the two plaquettes at `e`, `Q_p` becomes `E_p`. So the gauge theory is the sum over `q²` twisted boundary conditions of the model on the states that are invariant under the global `Ĝ`. A twist changes at most `2L` terms, each of a norm of at most `a`, so it changes `E₀/L²` by at most `2a/L`. By Perron and Frobenius the lowest state of the untwisted model is invariant. **So the gauge theory and the Potts model on all states have the same `e(a)`.** The limit exists, since for open boxes the lowest energy is additive up to `O(a)` times the length of the cuts. This is the only place where `G` abelian is used, see 3.7.
+`Q_p` is the multiplication with `1{holonomy of p is 1}`; call `p` *flat* in `g` if this is `1`. `P_e` replaces the value at `e` by a uniform one: its matrix element between two configurations that differ at most at `e` is `1/q`.
 
-**Time.** Let `τ = 16 (log q)/b`, `L ∈ 4ℕ`, `L ≥ 8`, `T = Lτ`, `Z(a) = Tr e^{T M_a}`, and `b/4 ≤ a ≤ b`. The time is a circle of the length `T`. By the formula of Feynman and Kac `Z(a)` is a sum over piecewise constant paths `t ↦ s(t)`, and `Z(a)⁻¹` times the weight is a probability `P_a` on the paths, invariant under translations in space and time. Let `ρ` be the law of the spins at the times `nτ`, `n ∈ ℤ/L`: a law on configurations on the torus `(ℤ/L)³`,
+*Gauge invariance.* `e^{tM}` has positive matrix elements for `t > 0`, so the largest eigenvalue of `M` is simple, with a positive eigenvector (Perron–Frobenius). `M` commutes with the gauge transformations, so this vector is gauge invariant. **Hence `E₀(L)` is the lowest energy on all states**, and the Gauss law plays no role below. The limit `e(b)` exists, since the lowest energies of open boxes are additive up to `O(a + b)` times the length of the cuts.
 
-`ρ(g) = Z⁻¹ Π_n ⟨g_n| e^{τM_a} |g_{n+1}⟩`.
+*Parameters.* `a ≤ b ≤ 4a`, `τ = 4 (log q)/a`, `L ∈ 4ℕ`, `T = Lτ`, `Z(b) = Tr e^{TM}`. Then
 
-`|(1/(NT)) log Z(a) - λ_max(M_a)/N| ≤ (log q)/T`, which vanishes for `L → ∞`.
+`Z ≥ e^{max(b, 2a) N T}` (3.1)
 
-### 3.2 Reflection positivity
+(trivial holonomy everywhere; the uniform state), and `|(NT)⁻¹ log Z - λ_max(M)/N| ≤ 2 (log q)/T → 0`. Let `ρ` be the law of `(g_n)`, `n ∈ ℤ/L`, `g_n ∈ G^E`, with `ρ(g) = Z⁻¹ Π_n ⟨g_n|K|g_{n+1}⟩`, `K = e^{τM}`.
 
-*`ρ` is reflection positive for the reflections `x ↦ 2c - x` of each of the three coordinates.* The two planes of the reflection are at `c` and `c + L/2` and consist of vertices.
+### 3.2 Cells, reflection positivity and the chessboard estimate
 
-* *Time.* Given `g` at the two times `c` and `c + L/2`, the two halves are independent, and since `e^{τM_a}` is symmetric they have the same law up to the reflection.
-* *Space.* Take the law of the paths. The interaction is between neighbours, and the `E_i` act on single sites. So given the whole paths of the sites in the two planes, the paths in the two halves are independent, with the same law up to the reflection. A function `F` of the grid spins in one half, planes included, has therefore `⟨F · θF̄⟩ = ⟨|⟨F | paths in the planes⟩|²⟩ ≥ 0`.
+A *cell* is a pair `x = (p, n)`, a plaquette and the *slab* of times from `n` to `n + 1`. The cells form the torus `(ℤ/L)³`. The cell `x` *sees* the values of the four links of `p` at the times `n` and `n + 1`. It is
 
-This is what `LGT.Potts.hasFewMixedCubes` needs. A cube `x + {0,1}³` is *mixed* if among its 12 links there are some with equal and some with different spins at the ends (`LGT.Potts.IsMixedCube`). For each of the 8 classes `σ ∈ {0,1}³` let `A_σ` be the event that all cubes with the corners `2β + σ`, `β ∈ (ℤ/(L/2))³`, are mixed. **To show: `ρ(A_σ) ≤ v^m`, `m = (L/2)³` the number of these cubes, with `v → 0` for `q → ∞`, uniformly in `L` and `a`.** Then the hypothesis of the library holds with `u = v^{1/32}`.
+* *ordered* if all four values are the same at `n` and `n + 1`, and `p` is flat at both times;
+* *disordered* if all four values are different at `n` and `n + 1`, and `p` is not flat at both times;
+* *bad* otherwise.
 
-### 3.3 The expansion
+*Neighbours.* Two neighbouring cells in space have a link in common, two in time a plaquette at a time. So an ordered and a disordered cell are never neighbours: **between them there is a bad cell.**
 
-Expand `e^{T M_a}` in its two sums. On each link `⟨ij⟩ × [0, T)` there are *bridges* with the rate `a`; at a bridge the two spins are equal. On each line `i × [0, T)` there are *cuts* with the rate `b`; each has a factor `1/q`, and there the spin may change. With `k` the number of the clusters
+*Reflections.* A reflection of the torus of the cells through the common faces of neighbouring cells is `k ↦ 2c + 1 - k` in one coordinate, as in the library (`LGT.reflectVertex`, `LGT.halfTorus`). Its planes contain links and vertices of the lattice in space, or are at two times `n`. A link that is reversed gets the inverse value. This preserves "flat", the `P_e`, and the three kinds of cells. *`ρ` is reflection positive:*
 
-`Z = Σ ∫ a^{#bridges} b^{#cuts} q^{k - #cuts}`, (3.1)
+* *Time.* Given `g` at the two times of the planes, the two halves are independent. Since `K` is symmetric, they have the same law up to the reflection.
+* *Space.* The law of the whole histories (3.3 for the discrete form, or Feynman–Kac) is a product of factors, one for each plaquette and each link. The planes contain two lines of links, each plaquette is on one side, and each other link too. So given the histories of the links in the planes, the two halves are independent, with the same law up to the reflection.
 
-the integral over the positions; and given bridges and cuts, the clusters have independent uniform colours. A line with `n ≥ 1` cuts is divided into `n` *segments*; a line without a cut is one segment, called *uncut*. A segment is of the type `O` if it has a bridge, and of the type `D` if not. A `D`-segment is a cluster by itself. A cut is *marked* if one of the two segments at it is of the type `O`. Notation:
+In both cases `⟨F · θF̄⟩ = ⟨|⟨F | planes⟩|²⟩ ≥ 0` for every function `F` of what the cells of one half see, planes included. No positivity of a kernel is needed, because the planes contain the variables that couple the halves.
 
-* `n_O` the number of the `O`-segments that are not uncut, `J` the number of the marked cuts. `J ≤ 2 n_O`.
-* `k_D` the number of the uncut `D`-lines, `k_O` the number of the clusters of type `O` that contain an uncut line.
-* `|O|`, `|D|` the total lengths, `|O| + |D| = NT`. `ov` the length of the overlaps of `O` with `O` on neighbouring lines, `I` that of `O` with `D`. Since every site has four neighbours, `4|O| = 2 ov + I`.
-* `Λ ≤ ov` the length of the overlaps of pairs of neighbouring `O`-segments **in different clusters**.
+*Chessboard estimate* (as `ReflectionMaximum.chessboard_torus`): for every set `X` of cells
 
-**(a) The power of `q`.** `k - #cuts` is the sum of `1 - n_c` over the clusters, `n_c` the number of the segments of `c` that are not uncut. For a `D`-segment that is not uncut this is `0`. An `O`-cluster has at least two segments, so if none is uncut, `1 - n_c ≤ -n_c/2`. In all other cases `1 - n_c ≤ 1 - n_c/2`. Hence
+`ρ(all cells in X are bad) ≤ ρ(all cells are bad)^{|X|/L³}`. (3.2)
 
-`q^{k - #cuts} ≤ q^{k_D + k_O} q^{-n_O/2} ≤ q^{k_D + k_O} q^{-J/4}`. (3.2)
+Let the *even* plaquettes be those with an even sum of the coordinates. **Every link is in exactly one even plaquette.** Let `m = L³/2` be the number of the cells over them. **To show: `ρ(all cells over even plaquettes are bad) ≤ v^m`, with `v → 0` for `q → ∞`, uniformly in `L ≥ 480` and `b ∈ [a, 4a]`.** Then every set `X` of cells is bad with a probability of at most `u^{|X|}`, `u = v^{1/2}`.
 
-**(b) Many clusters that go around in time are expensive.** *If `k_O ≥ 2`, then `I + 2Λ ≥ 4T k_O`.* Such a cluster `c` contains at each time a set of sites that is not empty and not everything, and this set has at least 4 boundary links in the torus. Each is an overlap of `c` with `D` or with another `O`-cluster. Sum over `c` and integrate; an overlap with `D` is counted once, one of two `O`-clusters at most twice. ∎ Since `aT ≥ (b/4) · 8τ ≥ log q`, in all cases
+### 3.3 Histories in discrete time
 
-`q^{k_O} ≤ q e^{aI/4 + aΛ/2}`. (3.3)
+Let `r ∈ ℕ`, `δ = τ/r`, `R = Lr`, and replace `K` by `K_r = (Π_e (1 + δa P_e) · e^{δb Σ_p Q_p})^r`, the links in a fixed order. `K_r → K`. All bounds below are uniform in `r`, so they hold for `ρ`.
 
-**(c) The energy.** The cuts that are not marked are inside of `D`. Integrated over their positions they give at most `e^{b|D|}`, and the bridges at most `e^{a·ov}`. By the identity above
+A *history* consists of configurations `g(0), g(1), …, g(R) = g(0)`, and for every link `e` and every *slot* `t = 0, …, R - 1`, from `t` to `t + 1`, of the choice of `1` or of `δa P_e` in the factor. In the second case we say that `e` has a *cut* in the slot. Its weight is
 
-`b|D| + a·ov = b|D| + 2a|O| - aI/2 ≤ max(2a, b) NT - aI/2`. (3.4)
+`Π_{t=1}^{R} e^{δb · #{flat plaquettes in g(t)}} · Π_{cuts} (δa/q)`, (3.3)
 
-The first term is at most `log Z`, since the largest eigenvalue of `M_a` is at least `max(2a, b) N` (constant configurations; the uniform state).
+and without a cut the value at `e` does not change. The time `n` of 3.2 is `t = nr`. **From now on the condition `g(R) = g(0)` is used only to say that the slab `L - 1` ends with `g(0)`; the time is an interval.** A *run* of `e` is a maximal interval of times without a cut of `e`. It is *initial* if it contains `t = 0`.
 
-**(d) The bridges with the factor `e^{aΛ/2}`.** Fix the cuts and the types. The overlap of `O` with `O` on a link consists of intervals `R_1, …, R_r` between consecutive marked cuts on its two lines, and the sum of their number over all links is at most `2N + 4J`. If there is a bridge in `R_j`, the two segments are in the same cluster. So `Λ ≤ Σ_j |R_j| 1{no bridge in R_j}`, and the integral over the bridges of `e^{aΛ/2}` is at most
+**Types.** A run of `e` is of the type `O` if at some time in it one of the two plaquettes at `e` is flat, and of the type `D` if not. So the type is a function `σ(e, t) ∈ {O, D}`, constant between cuts. A cut is *marked* if one of the two runs at it is of the type `O`. `J` is the number of the marked cuts.
 
-`Π_j (e^{a|R_j|} + e^{a|R_j|/2}) ≤ 2^{2N + 4J} e^{a·ov}`. (3.5)
+**Special cuts.** The updates have an order, first by the slot and then by the link. A cut of `e` is *special* if the new value at `e` makes one of the two plaquettes at `e` flat, together with the values that the other links have at this moment, or if it is the value that `e` had at the beginning of the slab. For given values of everything before, there are at most three such values. `S` is the number of the special cuts.
 
-*This is the point where the colours of neighbouring `O`-clusters are under control without a sum over the partitions into clusters.*
+**Lemma 3.3 (order costs).** `J ≤ 14 S + 2N`.
 
-**(e) Uncut `D`-lines.** For a line of the type `D` everywhere, the sum over its cuts with the factor `q` for no cut is `e^{bT} - 1 + q ≤ 2 e^{bT}`, as `bT ≥ log q`.
+*Proof.* Let `w` be an `O`-run of `e` that is not initial, and let the plaquette `p` at `e` be flat at a time `t` in `w`. Consider the four runs of the links of `p` that contain `t`, and let `w*` be the one that started last in the order of the updates. It is not initial, since `w` is not. At the moment of its start the other three runs have started and not ended, so their links have the values that they have at the time `t`. With the new value `p` is flat. *So `w*` starts with a special cut.* The run `w` contains this moment, or `w = w*`. Since `e` is one of at most seven links (the link of `w*` and the six others in its two plaquettes), and since `e` and the moment determine `w`, at most seven runs `w` lead to the same cut. So there are at most `7S` runs of the type `O` that are not initial. Every marked cut is the start of an `O`-run or the end of one. The number of the ends is at most that of all `O`-runs, `7S + 2N`. ∎
 
-### 3.4 Entropy against cost
+This is where the order `q` of the group enters: *a flat plaquette fixes the value of its last link.* It is true in every group, and it is the only property of the group that is used.
 
-First without any condition on the configuration, to see the entropy. The types are given by a type for each line without a marked cut, at most `2^N`, and by one of the three types `OO, OD, DO` for each marked cut. So by (3.2)–(3.5) and (e) the sum (3.1) is at most
+**Lemma 3.4 (energy).** *At each time, with `n_D` the number of the links of the type `D`, `n_mix` the number of the plaquettes with links of both types, and `n_ex` the number of the plaquettes that are not flat, although all four links are of the type `O`,*
 
-`q e^{max(2a,b)NT} · 2^N · 2^N · 4^N · Σ_J (3 · 16 · b q^{-1/4})^J (NT)^J/J!` `= 16^N q exp(48 b q^{-1/4} NT) e^{max(2a,b)NT}`, (3.6)
+`b · #flat + a n_D ≤ max(b, 2a) N - (b/4) n_mix - b n_ex`.
 
-with a factor `e^{-aI/4}` still unused. **All the entropy of the interfaces is in two factors:**
+*Proof.* A flat plaquette has four links of the type `O`. So `1{p flat}` is at most `1/4` of the number of its links of the type `O`, minus `1/4` if `p` is mixed, minus `1` if `p` is one of the `n_ex`. Each link is in two plaquettes, so `#flat ≤ (2N - n_D)/2 - n_mix/4 - n_ex`. Now `(b/2)(2N - n_D) + a n_D ≤ max(b/2, a) · 2N`. ∎
 
-* `exp(48 b q^{-1/4} NT)`: the positions and types of the ends. Since `NT = L³τ = 8mτ`, this is `exp(6144 q^{-1/4} (log q) m)`, at most `e^m` for large `q`. The small power of `q` wins, because the time step `τ` is only of the order `log q`.
-* `16^N ≤ 16^m`, as `N = 8m/L ≤ m`: interfaces, once started, are straight lines in time, so there is no entropy per unit of time at all. It is paid at the ends.
+### 3.4 A bad cell has a reason
 
-And `q ≤ q^{m/64}`, since `m ≥ 64`.
+**Lemma 3.5.** *Let the cell `(p, n)` be bad. Then one of the following occurs in its slab:*
 
-**A mixed cube costs a power of `q`.** Consider a cube of the class, four sites `x + {0,1}²` in the *slab* of times from `nτ` to `(n+1)τ`. For different cubes of the class these sets (four lines times slab) are disjoint. *If the cube is mixed, one of the following occurs in it:*
+* **(α)** *one of the four links of `p` has a marked cut;*
+* **(β)** *(α) does not occur, and `p` has links of both types during the whole slab;*
+* **(γ)** *(α) does not occur, all four links are of the type `O`, and `p` is not flat during the whole slab;*
+* **(δ₁)** *one of the four links is of the type `D` during the whole slab and has no cut in it;*
+* **(δ₂)** *one of the four links is of the type `D` during the whole slab and has a special cut in it.*
 
-* **(α)** there is a marked cut on one of the four lines in the slab;
-* **(β)** one of its four links has a site of type `O` and one of type `D` during the whole slab;
-* **(γ)** one of its four links has both sites in `O`-segments during the whole slab, and no bridge in the slab;
-* **(δ₁)** one of the four lines is of type `D` in the whole slab and has no cut in it;
-* **(δ₂)** all four lines are of type `D` in the whole slab, and one of the 12 links of the cube joins two *different* `D`-segments with the same colour.
+*Proof.* Without (α) the types do not change in the slab, and a link of the type `O` has no cut in it. If both types occur, (β). If all four are `O`, all four values are constant, so `p` is flat always or never. In the first case the cell would be ordered; so (γ). If all four are `D`, then `p` is never flat in the slab, by the definition of the type. Since the cell is not disordered, one link `e` has the same value at the two ends. If it has no cut, (δ₁). If it has cuts, the last one gives it the value that it had at the beginning of the slab; this cut is special: (δ₂). ∎
 
-*Proof.* Without (α) the types do not change in the slab. If both types occur, (β). If all are `O`, each site stays in one segment, so the links in time are equal; as the cube is mixed, a link in space has different spins, its two segments are in different clusters, and there is no bridge between them: (γ). If all are `D`, some link has equal spins: either both ends are in the same segment, then it is a link in time and (δ₁), or not, then (δ₂). ∎
+### 3.5 The sum
 
-Choose for each of the `m` cubes one of these cases, with its line or link: at most `1 + 8 + 4 + 4 + 12 = 29` choices. For a given choice, let `m_α, …` be the numbers of the cubes with each case. We repeat (3.6) with these conditions.
+Let all `m` cells over even plaquettes be bad. Choose for each of them a case, and in (δ₁), (δ₂) the link: at most `1 + 1 + 1 + 4 + 4 = 11` choices. Fix the choice; `m_α, …` are the numbers of the cells with each case. The sets (four links) × (slab) of different cells over even plaquettes are disjoint.
 
-* **(α)** The marked cuts are bounded by Poisson points with the rate `48 b q^{-1/4}` on each line. The probability of a point on four lines in the slab is at most `4τ · 48 b q^{-1/4} = 3072 q^{-1/4} log q`, independently for different cubes.
-* **(β)** `I ≥ τ m_β`, so the unused `e^{-aI/4}` is at most `(e^{-aτ/4})^{m_β} ≤ q^{-m_β}`.
-* **(γ)** In (3.5) let `g_j` conditions "no bridge in the slab" be in `R_j`, `g_j τ ≤ |R_j|`. The bound becomes `e^{a(|R_j| - g_jτ)} + e^{a|R_j|/2} ≤ 2 e^{a|R_j|} e^{-a g_j τ/2}`. So each such cube costs `e^{-aτ/2} ≤ q^{-2}`.
-* **(δ₁)** A slab without a cut on a `D`-line takes `e^{-bτ}` from `e^{b|D|}`. On a line that is `D` everywhere with `g` such slabs the sum in (e) is at most `e^{b(T - gτ)} + q ≤ 2 e^{bT} e^{-bgτ/2}`, as `gτ ≤ T` and `q ≤ e^{bT/2}`. So each costs at most `e^{-bτ/2} = q^{-8}`.
-* **(δ₂)** *Equal colours by chance.* The chosen links are the edges of a graph on the `D`-segments, and the probability that all have equal ends is `q^{-r}`, `r` the rank of this graph. It would be `q^{-m_δ₂}` without cycles. Two chosen links in cubes over different squares have different lines. Two in cubes over the same square, in the slabs `n` and `n' = n + 2, n + 4, …`, can have a segment in common only if it covers all slabs between, in particular **all the slabs `n + 1, …` that are between the cubes of the class**. Call such a slab over a square *covered* if a `D`-segment on one of its four lines covers it. Let `g` be the number of the covered slabs. If a slab is not covered, the links before and after it have no segment in common. So over a square the number of the components of the graph is at least the number of the links minus the number of the covered slabs, and `r ≥ m_δ₂ - g`. By (δ₁) every covered slab costs `q^{-8}`; these slabs are different from those of the class. For each slab between there are 5 choices, not covered or one of four lines. So the total factor is at most `q^{-m_δ₂} Π (1 + 4 q · q^{-8}) ≤ q^{-m_δ₂} 5^m`.
+*The order of the summation.* The weight of a history is bounded by a function of the types `σ`, of the set of the cuts, and of the set of the special cuts. For given sets of cuts and special cuts the number of the histories is at most `q^{2N} q^{#cuts - S} 3^S`: the values at `t = 0`, and then one after the other. So the sum is at most
 
-**The sum.** Together, and divided by `Z ≥ e^{max(2a,b)NT}`,
+`q^{2N} Σ_σ Σ_{cuts, special cuts} e^{δb Σ_t #flat} (δa)^{#cuts} (3/q)^S`, (3.4)
 
-`ρ(A_σ) ≤ q^{m/64} 16^m e^m 5^m [3072 q^{-1/4} log q + 8 q^{-1} + 4 q^{-2} + 4 q^{-8} + 12 q^{-1}]^m ≤ v^m`,
+where `#flat` is replaced by the bound of Lemma 3.4, `σ` changes only at cuts, and the conditions (α), (β), (γ), (δ₁), (δ₂) and Lemma 3.3 hold. We use:
 
-`v = C q^{-15/64} log q`, (3.7)
+* `q^{-S} ≤ q^{-S/2} q^{-(J - 2N)/28}`, by Lemma 3.3;
+* for (α): `1 ≤ q^{-1/56} q^{J_x/56}`, `J_x ≥ 1` the number of the marked cuts in the cell. Over all cells of the case (α) this is at most `q^{-m_α/56} q^{J/56}`;
+* for (δ₂): in the same way `1 ≤ q^{-1/4} q^{S_x/4}`, together at most `q^{-m_{δ₂}/4} q^{S/4}`;
+* for (β) and (γ) the energy in Lemma 3.4: factors `e^{-bτ/4} ≤ q^{-1}` and `e^{-bτ} ≤ q^{-4}` for each cell;
+* for (δ₁): there is no cut in the slab at this link.
 
-for `L ≥ 8` and `q` so large that `6144 q^{-1/4} log q ≤ 1`, with a number `C`. ∎
+After that a cut that is not marked has the weight `δa (1 + 3 q^{-1/4})`, and a marked one at most `4 δa q^{-1/56}`. *Nothing but a product over links and slots is left.* Distribute `a n_D` and `(b/2)(2N - n_D)` over the links, and take out `e^{δ max(b/2, a)}` for each link and slot. For one link there remains a sum over the sequences of types with the factors
 
-*Check.* (3.2) with `J ≤ 2 n_O`, the identity in (c), the number of the intervals in (d) and the inequality (b) were tested on 20000 random configurations of bridges and cuts on the tori with `L = 3, 4`, about 8000 of them with `k_O ≥ 2`, without a violation. This is a test of the counting and not of the integrals.
+| from `t` to `t + 1` | factor, at most |
+|---|---|
+| `D → D` | `(1 + δa(1 + 3q^{-1/4})) e^{-δa} ≤ 1 + 3 δa q^{-1/4}` |
+| `D → D`, in a slab with the condition (δ₁) at this link | `e^{-δa}` |
+| `O → O` | `1 + 4 δa q^{-1/56}` |
+| `O → D`, `D → O` | `4 δa q^{-1/56}` |
 
-### 3.5 Two links at any two times
+In a slab with (δ₁) the link is of the type `D` all the time, which gives `e^{-aτ} = q^{-4}`. So the sum for one link is at most `2 exp(11 a T q^{-1/56})` times these factors: *there is no entropy per unit of time besides the ends.* Together, with (3.1),
 
-By 3.2, (3.7) and `LGT.Potts.ordered_disordered_le`, for all links `e, e'` in space and all `n, n'`, with `δ_e(t) = 1` if the spins at the ends of `e` are equal at the time `t`,
+`ρ(all even cells bad) ≤ 2^{2N} q^{2N(1 + 1/28)} exp(22 N a T q^{-1/56}) · [q^{-1/56} + q^{-1} + q^{-4} + 4 q^{-4} + 4 q^{-1/4}]^m`. (3.5)
 
-`P_a(δ_e(nτ) = 1, δ_{e'}(n'τ) = 0) ≤ κ`, `κ = (768 e + 2) v^{1/32}`. (3.8)
+Now `2N = 4m/L` and `aT = 4L log q`. The exponential is `exp(176 m q^{-1/56} log q)`, at most `e^m` for large `q`. The first two factors are at most `(2q^{29/28})^{4m/L} ≤ 2^m q^{m/112}` for `L ≥ 480`. Hence
 
-*For arbitrary times the same holds with `2κ`.* Let `G(t) = P_a(δ_e(0) = 1, δ_e(t) = 1) = Z⁻¹ Tr(δ_e e^{tM} δ_e e^{(T-t)M})`. In a basis of eigenvectors this is a sum of functions `c e^{tx + (T-t)y}`, `c ≥ 0`. So `G` is convex, and it is symmetric about `T/2`, hence decreasing on `[0, T/2]`. Therefore for `0 ≤ s ≤ τ`
+`ρ(all even cells bad) ≤ v^m`, `v = C q^{-1/112}`. (3.6) ∎
 
-`P_a(δ_e(0) = 1, δ_e(s) = 0) = G(0) - G(s) ≤ G(0) - G(τ) ≤ κ`,
+The values at the time `0` cost `q^{2N}`; this is a term of the order `L²` against `m ~ L³`, which is why no closed time is needed.
 
-and `P_a(δ_e(0) = 1, δ_{e'}(nτ + s) = 0) ≤ P_a(δ_e(0) = 1, δ_{e'}(nτ) = 0) + P_a(δ_{e'}(nτ) = 1, δ_{e'}(nτ + s) = 0) ≤ 2κ`.
+*Check by machine.* Lemma 3.3 with its two steps, Lemma 3.4 and Lemma 3.5 (one of the cases always occurs) held in 6000 random histories for the groups `ℤ₂`, `ℤ₃` and `S₃` on tori with `L = 2, 3, 4`, with about 100000 bad cells of all five kinds. This tests the combinatorics and not (3.5).
 
-So the finite law `ρ` is enough; no law of paths is needed in the chessboard estimate.
+### 3.6 Two plaquettes at any two times
 
-### 3.6 From coexistence to the jump
+By 3.2 and (3.6), sets of bad cells have a probability of at most `u^{|X|}`, `u = C q^{-1/224}`. Between ordered and other cells there is a bad one, so Peierls' argument in the coordinate planes applies as in `LGT.Potts.ordered_disordered_le`. If `p` is flat at the time `n` and `p'` is not flat at `n'`, then one of the cells `(p, n)`, `(p', n')` is bad, or the first is ordered and the second is not. So
 
-Let `Y = (1/(2NT)) Σ_e ∫ δ_e(t) dt ∈ [0, 1]`. By 3.5, `⟨Y(1 - Y)⟩_a ≤ 2κ`. Let `g_L(a) = (1/(NT)) log Z(a)`, `g_L → g`, `g(a) = 2a + b - e(a)`.
+`ρ(p flat at n, p' not flat at n') ≤ κ`, `κ = C u`. (3.7)
 
-**Lemma 3.2 (Lean: `LGT.PressureJump.exists_jump`, `Net/PressureJump.lean`).** *Let `ν_n` be finite measures on `[0, 1]`, `V_n → ∞`, `Z_n(a) = ∫ e^{aV_n y} dν_n(y)`, and let `V_n⁻¹ log Z_n(a) → f(a)` for all `a` in an interval `(A, B)`. Let `0 < η < 1/2`, and for every such `a` let `⟨y(1 - y)⟩ ≤ η²/2` in the law `Z_n(a)⁻¹ e^{aV_n y} ν_n`, for large `n`. Then there is `c ∈ [A, B]` such that all slopes `(f(y) - f(x))/(y - x)` with `x < y < c` are at most `η`, and all with `c < x < y` are at least `1 - η`.*
+*For arbitrary times the same holds with `2κ`.* Let `f_p(t) = 1{p is flat at the time t}` in the law of the histories in continuous time, and `F(t) = ⟨f_p(0) f_p(t)⟩ = Z⁻¹ Tr(Q_p e^{tM} Q_p e^{(T-t)M})`. In a basis of eigenvectors this is a sum of functions `c e^{tx + (T-t)y}`, `c ≥ 0`. So `F` is convex, and symmetric about `T/2`, hence decreasing on `[0, T/2]`. Therefore for `0 ≤ s ≤ τ`
 
-*Proof.* `y(1 - y) ≥ η/2` for `η ≤ y ≤ 1 - η`, so at every `a` the law gives at least the weight `1/4` to `y ≥ 1 - η` or to `y ≤ η`. One of the two happens for infinitely many `n`. In the first case `Z_n(a + δ) ≥ e^{δV_n(1 - η)} Z_n(a)/4` for these `n`, so `f(a + δ) - f(a) ≥ (1 - η) δ` for all `δ > 0`: call `a` *up*. In the second case `f(a) - f(a - δ) ≤ ηδ` in the same way. Since `η < 1 - η`, all points after a point that is up are up. Let `c` be the infimum of these. ∎
+`⟨f_p(0)(1 - f_p(s))⟩ = F(0) - F(s) ≤ F(0) - F(τ) ≤ κ`,
 
-Neither convexity nor differentiability is needed. In the application `V = 2NT`, `ν` is the image under `Y` of the path measure at `a = 0`, since `∫ Σ_e δ_e(t) dt = 2NT Y`, and `f = g/2`. By 3.5 the hypothesis holds with `η = √(4κ)`, for `b/4 < a < b`. So the slopes of `g` are at most `2η` before a point `a_c ∈ [b/4, b]`, and at least `2(1 - η)` after it.
+and `⟨f_p(0)(1 - f_{p'}(nτ + s))⟩ ≤ ⟨f_p(0)(1 - f_{p'}(nτ))⟩ + ⟨f_{p'}(nτ)(1 - f_{p'}(nτ + s))⟩ ≤ 2κ`.
 
-*The place of `a_c`.* By the same proof as in section 2, `max(2a, b) ≤ λ_max(M_a)/N ≤ max(2a, b) + √(2ab/q)`, so also `max(2a,b) ≤ g(a) ≤ max(2a,b) + √(2ab/q)`. The convex function `g` has therefore slopes of at most `(g(b/2) - g(a))/(b/2 - a) ≤ (b/√q)/(b/2 - a)` before `a < b/2`, and of at least `2 - (b/√q)/(a - b/2)` after `a > b/2`. This excludes that `a_c` is an end of the interval, extends the statement on the slopes to all `a > 0`, and gives `|a_c - b/2| ≤ C b/√q`. Since `e' = 2 - g'`, Theorem 3.1 follows with `ε = 2η`. ∎
+### 3.7 From coexistence to the jump
 
-### 3.7 Two questions
+Let `Y = (NT)⁻¹ Σ_p ∫ f_p(t) dt ∈ [0, 1]`. By 3.6 `⟨Y(1 - Y)⟩ ≤ 2κ`, for all `b ∈ [a, 4a]`, `L ≥ 480`.
 
-**What needs `G` abelian?** Only the duality in 3.1. Sections 3.2 to 3.6 are about the Potts model with `q` colours, for every integer `q`. For a nonabelian group the same expansion can be made in the gauge theory itself, with the projections `P_e` and `Q_p` as points in time. In place of `q^{k}` there is the number of the configurations of the links in space and time that satisfy the conditions, which is a number of homomorphisms from the fundamental group of a two-dimensional complex to `G`. For abelian `G` it depends on the homology only, and (3.2) is a statement on a rank. For nonabelian `G` linked and knotted clusters count more, and I have no bound to replace (a). The rest (energy, ends, reflection positivity, the last step 3.6) does not seem to depend on `G`. *So for nonabelian groups section 2 is proved, and the jump is open here.*
+**Lemma 3.2 (Lean: `LGT.PressureJump.exists_jump`, `Net/PressureJump.lean`).** *Let `ν_n` be finite measures on `[0, 1]`, not zero, `V_n → ∞`, `Z_n(b) = ∫ e^{bV_n y} dν_n(y)`, and let `V_n⁻¹ log Z_n(b) → f(b)` for all `b` in an interval `(A, B)`. Let `0 < η < 1/2`, and for every such `b` let `⟨y(1 - y)⟩ ≤ η²/2` in the law `Z_n(b)⁻¹ e^{bV_n y} ν_n`, for large `n`. Then there is `c ∈ [A, B]` such that all slopes `(f(y) - f(x))/(y - x)` with `x < y < c` are at most `η`, and all with `c < x < y` are at least `1 - η`.*
 
-**Can one take first `L → ∞` at a fixed temperature and then `T → 0`?** In principle yes, but it is not easier. The estimate (3.7) holds on `(ℤ/L)² × ℤ/L₀` with `T = L₀τ` for every `L₀ ∈ 4ℕ`, `L₀ ≥ 8`, uniformly: `T` is used only in `aT ≥ log q`, `bT ≥ 2 log q`, `N ≤ m` and `q ≤ q^{m/64}`. But the chessboard estimate and Peierls' argument are in the library on the torus with equal sides; for fixed `L₀` the argument in planes has to be changed, since in a plane `L × L₀` a pair of short walls around the time costs only `v^{O(L₀)}`, with an entropy `O(L)`. (In the planes in space and for two points on one line in time this does not happen, so it can be repaired.) It would give more: a first-order transition at every temperature below a value of the order `b/log q`, with slopes near `0` and `2` uniformly, and the limit `T → 0` of a family of such convex functions has the same property. For the ground state alone `T = Lτ` is shorter, since the two limits are one.
+*Proof.* `y(1 - y) ≥ η/2` for `η ≤ y ≤ 1 - η`, so at every `b` the law gives at least the weight `1/4` to `y ≥ 1 - η` or to `y ≤ η`. One of the two happens for infinitely many `n`. In the first case `Z_n(b + s) ≥ e^{sV_n(1 - η)} Z_n(b)/4` for these `n`, so `f(b + s) - f(b) ≥ (1 - η) s` for all `s > 0`: call `b` *up*. In the second case `f(b) - f(b - s) ≤ ηs` in the same way. Since `η < 1 - η`, all points after a point that is up are up. Let `c` be the infimum of these. ∎
 
-### 3.8 What has to be built in Lean
+In the application `V = NT`, `ν` is the image under `Y` of the measure on the histories without the factor of the plaquettes, and `f(b) = lim (NT)⁻¹ log Z(b) = 2a + b - e(b)`. The hypothesis holds with `η = √(4κ)`, on `(a, 4a)`. So the slopes of `f` are at most `η` before a point `b_c`, and at least `1 - η` after it; for `e` the slopes are `1` minus these. This is the theorem on `(a, 4a)`, with `ε = η`.
 
-1. The duality in 3.1 for the energy per area, or first the theorem for the Potts model alone.
-2. The expansion (3.1). *In discrete time:* `(1 + Δa δ)` on links and `(1 + Δb E)` on sites with `Δ = τ/r`, `r → ∞`, so that all sums are finite; (3.2)–(3.7) are finite inequalities with constants that do not depend on `r`, and `ρ` is the limit by the product formula. Every `R_j` and every slab consists of steps, and `(1 + Δa)^{|R_j|/Δ} ≤ e^{a|R_j|}` goes in the right direction. For `Z` from below use the trial states for the exact operator.
-3. Reflection positivity 3.2 of the marginal: the present `LGT.IsReflectedLaw` is shown for product kernels; here it is the conditional independence of two halves.
-4. 3.5 and the place of `a_c`: short. Lemma 3.2 is done.
+*The place of `b_c`.* By section 2, `max(b, 2a) ≤ f(b) ≤ max(b, 2a) + √(2ab/q)`. `f` is convex. So its slopes before `b < 2a` are at most `(f(2a) - f(b))/(2a - b) ≤ (2a/√q)/(2a - b)`, and those after `b > 2a` at least `1 - (2a/√q)/(b - 2a)`. This excludes that `b_c` is an end of the interval, extends the statement to all `b > 0`, and gives `|b_c - 2a| ≤ C a/√q`. ∎
+
+### 3.8 Two questions
+
+**What needs `G` abelian?** Nothing. In the earlier proof it was the duality to the Potts model. The same argument for the Potts model with `q` colours (spins in place of links, equal neighbours in place of flat plaquettes) gives the corresponding theorem for every integer `q`.
+
+**Can one take first `L → ∞` at a fixed temperature and then `T → 0`?** With this proof not directly: the values at the time `0` cost `q^{2N}`, which is small against `v^{-m}` only if the number of the time steps is large, here at least 480. For a fixed number `L₀ ≥ 480` of steps the bound (3.6) holds, but Peierls' argument would have to be adapted to a torus with different sides. `T = Lτ` is shorter for the ground state.
+
+### 3.9 What has to be built in Lean
+
+1. Lemmas 3.3, 3.4, 3.5: finite combinatorics of histories in discrete time.
+2. The sum (3.5), for every `r`. The only analysis is `1 + x ≤ e^x`.
+3. The law of the cells: reflection positivity, by conditional independence, for the finite sums with `K_r` or for `K`; (3.2) from `ReflectionMaximum.chessboard_torus`; Peierls' argument for bad cells, which is that of `Net/PottsOrder.lean` with other names.
+4. The limit `r → ∞` in (3.6), 3.6, 3.7 and the limit `e(b)`.
 
 ## 4. What this does not give
 
 * The `q²` levels with exponentially small distances for all `a < a_c`, one gapped ground state for all `a > a_c`, and both at `a_c`. Away from the transition by a fixed amount an expansion should do; up to it one needs the theory of Pirogov and Sinai, with metastable free energies, in continuous time. The theorem of C. Borgs, R. Kotecký and D. Ueltschi (Commun. Math. Phys. 181 (1996), abstract read) is of this type, for small quantum perturbations of a classical Hamiltonian. `P_e` and `Q_p` do not commute, but `‖P_e Q_p‖ = q^{-1/2}`, so the two families are nearly orthogonal, and a version of that theory should apply. I did not find it stated for this model.
-* The rate at which `a_c(L)` converges, `q₀` of a realistic size, the jump for nonabelian groups (3.7).
+* The rate at which `a_c(L)` converges, `q₀` of a realistic size.
 
 ## 5. Literature
 
