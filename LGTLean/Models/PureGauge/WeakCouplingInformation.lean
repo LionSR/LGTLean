@@ -69,7 +69,7 @@ structure IsWeaklyCoupled (c : G → ℂ) (v : P → G → ℝ) (Δ : ℝ) (k D 
 variable {plaq} {c : G → ℂ} {v : P → G → ℝ} {Δ : ℝ} {k D : ℕ}
 
 /-- The bound of the dual terms that is used. -/
-private def termBound (Δ : ℝ) (k D : ℕ) : ℝ := Δ / (2 * Real.exp 1 * √2 ^ k * D * (k + 1))
+def termBound (Δ : ℝ) (k D : ℕ) : ℝ := Δ / (2 * Real.exp 1 * √2 ^ k * D * (k + 1))
 
 namespace IsWeaklyCoupled
 
@@ -94,7 +94,7 @@ private theorem termBound_eq :
   field_simp
 
 omit [Fintype E] [DecidableEq P] [DecidableEq G] in
-private theorem gap_eq :
+theorem gap_eq :
     Δ * k / (k + 1) = Δ - 2 * Real.exp 1 * (√2 ^ k * termBound Δ k D) * D := by
   have h1 : (0 : ℝ) < k + 1 := by positivity
   have h2 := hw.termBound_eq
@@ -113,7 +113,7 @@ private theorem norm_le (e : E) : ‖dualTerm plaq c e‖ ≤ termBound Δ k D :
 
 omit [DecidableEq G] in
 /-- The dual model is a weak perturbation of a product vacuum. -/
-private theorem isWeakCoupling :
+theorem isWeakCoupling :
     ProductVacuum.IsWeakCoupling (X := fun _ : P ↦ G) (fun _ ↦ 1) (fun p a ↦ v p 1 - v p a)
       (plaquettesAt plaq) Δ (√2 ^ k * termBound Δ k D) k D where
   energy_vacuum p := sub_self _
@@ -156,6 +156,164 @@ private theorem commute_evolution {M : Matrix (Config fun _ : P ↦ G) (Config f
     · simp [hM u w h p hp]
   rw [← Complex.ofReal_sub, ← Complex.ofReal_sub, h1]
 
+namespace IsWeaklyCoupled
+
+omit [Fintype E] in
+theorem norm_phasedTerm_le (hw : IsWeaklyCoupled plaq c v Δ k D) {η : (E → G) →* ℂ}
+    (hη : ∀ g, ‖η g‖ = 1) (e : E) : ‖phasedTerm plaq η c e‖ ≤ termBound Δ k D := by
+  have h1 : (0 : ℝ) < k := by exact_mod_cast (by have := hw.two_le_left; omega : 0 < k)
+  have h2 : (0 : ℝ) < D := by exact_mod_cast (by have := hw.two_le_right; omega : 0 < D)
+  refine (norm_dualTerm_le plaq _ e).trans ?_
+  simp only [norm_mul, hη, mul_one]
+  unfold termBound
+  rw [le_div_iff₀ (by positivity)]
+  have h3 := hw.weak
+  linarith
+
+/-- **The ground state of the dual model with phases**, for all functions of the fluxes. -/
+theorem exists_ground_phases (hw : IsWeaklyCoupled plaq c v Δ k D) {η : (E → G) →* ℂ}
+    (hη : ∀ g, ‖η g‖ = 1) :
+    ∃ (E₀ : ℝ) (f : EuclideanSpace ℂ (Config fun _ : P ↦ G)), ‖f‖ = 1 ∧
+      IsGapped (ProductVacuum.twistHamiltonian (fun p a ↦ v p 1 - v p a) (phasedTerm plaq η c)) E₀
+        (Δ * k / (k + 1)) ∧
+      groundSpace (ProductVacuum.twistHamiltonian (fun p a ↦ v p 1 - v p a)
+        (phasedTerm plaq η c)) E₀ = Submodule.span ℂ {f} := by
+  rw [hw.gap_eq]
+  exact ProductVacuum.exists_ground_twistHamiltonian hw.isWeakCoupling
+    (fun e ↦ dualTerm_mem plaq _ e) (isHermitian_phasedTerm plaq hη hw.inv)
+    (hw.norm_phasedTerm_le hη)
+
+end IsWeaklyCoupled
+
+/-- **Phases on distant links change the ground state little.** Let `η` and `η'` be characters of
+the configurations that agree on the links outside `γ`. Let `M` be a matrix on the functions of the
+fluxes that changes only the fluxes in `F` and commutes with the terms of the links without a
+plaquette in `F`, and let the plaquettes at the links of `γ` have at least the distance `r ≥ 1` from
+`F`. Then the expectation values of `M` in the ground states with the phases `η` and `η'` differ by
+at most `8 |γ| (1 + |F| r) e^{-r/2} ‖M‖`. -/
+theorem norm_expectation_sub_le_of_phases (hw : IsWeaklyCoupled plaq c v Δ k D)
+    {η η' : (E → G) →* ℂ} (hη : ∀ g, ‖η g‖ = 1) (hη' : ∀ g, ‖η' g‖ = 1) {γ : Finset E}
+    (hγ : ∀ e ∉ γ, ∀ a, η' (Pi.mulSingle e a) = η (Pi.mulSingle e a)) {E₀ E₁ : ℝ}
+    {f f' : EuclideanSpace ℂ (Config fun _ : P ↦ G)} (hf : ‖f‖ = 1) (hf' : ‖f'‖ = 1)
+    (hline : groundSpace (ProductVacuum.twistHamiltonian (fun p a ↦ v p 1 - v p a)
+      (phasedTerm plaq η c)) E₀ = Submodule.span ℂ {f})
+    (hgap : IsGapped (ProductVacuum.twistHamiltonian (fun p a ↦ v p 1 - v p a)
+      (phasedTerm plaq η c)) E₀ (Δ * k / (k + 1)))
+    (hline' : groundSpace (ProductVacuum.twistHamiltonian (fun p a ↦ v p 1 - v p a)
+      (phasedTerm plaq η' c)) E₁ = Submodule.span ℂ {f'})
+    (hgap' : IsGapped (ProductVacuum.twistHamiltonian (fun p a ↦ v p 1 - v p a)
+      (phasedTerm plaq η' c)) E₁ (Δ * k / (k + 1)))
+    {M : Matrix (Config fun _ : P ↦ G) (Config fun _ : P ↦ G) ℂ} {F : Finset P}
+    (hM : ∀ u w, M u w ≠ 0 → ∀ p ∉ F, u p = w p)
+    (hMs : ∀ e, (∀ p ∈ F, e ∉ (plaq p).2.links) → ∀ a u w,
+      M (flux plaq (Pi.mulSingle e a) * u) (flux plaq (Pi.mulSingle e a) * w) = M u w)
+    {dist : P → P → ℕ} (hd0 : ∀ p, dist p p = 0)
+    (hd1 : ∀ p e, ∀ p₁ ∈ plaquettesAt plaq e, ∀ p₂ ∈ plaquettesAt plaq e,
+      dist p p₁ ≤ dist p p₂ + 1) {r : ℕ} (hr : 0 < r)
+    (hrF : ∀ e ∈ γ, ∀ p ∈ plaquettesAt plaq e, ∀ p' ∈ F, r ≤ dist p p') :
+    ‖⟪f', toEuclideanLin M f'⟫_ℂ - ⟪f, toEuclideanLin M f⟫_ℂ‖ ≤
+      8 * γ.card * (1 + F.card * r) * Real.exp (-r / 2) * ‖M‖ := by
+  classical
+  set N : Finset E := F.biUnion fun p ↦ (plaq p).2.links with hN
+  have hcomm (e : E) (he : e ∉ N) (a : G) (t : ℝ) :
+      Commute (translation (flux plaq (Pi.mulSingle e a)))
+        (heisenbergEvolution (diagonal fun x : Config (fun _ : P ↦ G) ↦
+          (ProductVacuum.energy (fun p a ↦ v p 1 - v p a) x : ℂ)) t M) := by
+    have he' (p) (hp : p ∈ F) : e ∉ (plaq p).2.links := fun h ↦
+      he (Finset.mem_biUnion.2 ⟨p, hp, h⟩)
+    exact commute_evolution hM (fun p hp ↦ flux_mulSingle_eq_one plaq (fun h ↦ he' p hp
+      (Finset.mem_filter.1 h).2) a) (hMs e he' a) _ t
+  -- the distance from a link of the path
+  let dl (e : E) (p : P) : ℕ :=
+    if h : (plaquettesAt plaq e).Nonempty then (plaquettesAt plaq e).inf' h (dist · p) else r
+  have hδ : 0 < Δ * k / (k + 1) := by
+    have h1 : (0 : ℝ) < k := by exact_mod_cast (by have := hw.two_le_left; omega : 0 < k)
+    have := hw.pos
+    positivity
+  have hv0 := hw.termBound_pos
+  have hk2 : (2 : ℝ) ≤ k := by exact_mod_cast hw.two_le_left
+  have hD2 : (2 : ℝ) ≤ D := by exact_mod_cast hw.two_le_right
+  have he1 : (2 : ℝ) ≤ Real.exp 1 := by linarith [Real.add_one_le_exp (1 : ℝ)]
+  have h2k : (2 : ℝ) ≤ √2 ^ k := by
+    calc (2 : ℝ) = √2 ^ 2 := (Real.sq_sqrt zero_le_two).symm
+      _ ≤ √2 ^ k := pow_le_pow_right₀ (Real.one_le_sqrt.2 one_le_two) hw.two_le_left
+  set b := termBound Δ k D with hb
+  -- the gap in terms of the bound of the terms
+  have hgapb : 2 * Real.exp 1 * (2 * b) * D * k ≤ Δ * k / (k + 1) := by
+    rw [le_div_iff₀ (by positivity)]
+    calc 2 * Real.exp 1 * (2 * b) * D * k * (k + 1) =
+        (2 * Real.exp 1 * (2 * b) * D * (k + 1)) * k := by ring
+      _ ≤ (2 * Real.exp 1 * (√2 ^ k * b) * D * (k + 1)) * k := by gcongr
+      _ = Δ * k := by rw [hw.termBound_eq]
+  refine (ProductVacuum.norm_expectation_sub_le_of_change (N := N) (dist := dl) (r := r) (γ := γ)
+    hw.isWeakCoupling (by have := hw.two_le_right; omega) hv0
+    (fun e ↦ dualTerm_mem plaq _ e) (isHermitian_phasedTerm plaq hη hw.inv)
+    (hw.norm_phasedTerm_le hη) (fun e ↦ dualTerm_mem plaq _ e)
+    (isHermitian_phasedTerm plaq hη' hw.inv) (hw.norm_phasedTerm_le hη') hδ hw.gap_eq
+    (by
+      have h1 : 2 * 2 * (2 * b) * 2 * 2 ≤ 2 * Real.exp 1 * (2 * b) * D * k := by gcongr
+      linarith)
+    (fun e he ↦ by simp only [hγ e he])
+    (fun e _ e' p₁ h₁ p₂ h₂ ↦ by
+      simp only [dl]
+      split_ifs with h
+      · obtain ⟨p, hp, h3⟩ := Finset.exists_mem_eq_inf' h (dist · p₂)
+        rw [h3]
+        exact (Finset.inf'_le _ hp).trans (hd1 p e' p₁ h₁ p₂ h₂)
+      · omega)
+    (fun e _ p hp ↦ by
+      have h : (plaquettesAt plaq e).Nonempty := ⟨p, hp⟩
+      simp only [dl, h, dite_true]
+      exact Nat.le_zero.1 ((Finset.inf'_le _ hp).trans (hd0 p).le))
+    (fun e he e' he' ↦ by
+      obtain ⟨p, hp, h1⟩ := Finset.mem_biUnion.1 he'
+      refine ⟨p, Finset.mem_filter.2 ⟨Finset.mem_univ p, h1⟩, ?_⟩
+      simp only [dl]
+      split_ifs with h
+      · exact Finset.le_inf' _ _ fun p' hp' ↦ hrF e he p' hp' p hp
+      · exact le_rfl)
+    (fun e he he' ↦ by
+      obtain ⟨p, hp, h1⟩ := Finset.mem_biUnion.1 he'
+      have h2 := hrF e he p (Finset.mem_filter.2 ⟨Finset.mem_univ p, h1⟩) p hp
+      rw [hd0] at h2
+      omega)
+    (fun e he t ↦ Commute.sum_left _ _ _ fun h _ ↦ (hcomm e he h t).smul_left _)
+    (fun e he t ↦ Commute.sum_left _ _ _ fun h _ ↦ (hcomm e he h t).smul_left _)
+    hf hf' hline hgap hline' hgap').trans ?_
+  have hNc : (N.card : ℝ) ≤ D * F.card := by
+    have h1 : N.card ≤ F.card * D := Finset.card_biUnion_le_card_mul _ _ _ fun p _ ↦
+      hw.card_links_le p
+    calc (N.card : ℝ) ≤ (F.card * D : ℕ) := by exact_mod_cast h1
+      _ = D * F.card := by push_cast; ring
+  have hexp : Real.exp (-(Δ * k / (k + 1) * r) / (4 * (2 * Real.exp 1 * (k * D * b)))) ≤
+      Real.exp (-r / 2) := by
+    refine Real.exp_le_exp.2 ?_
+    rw [div_le_iff₀ (by positivity)]
+    have h1 : 2 * Real.exp 1 * (2 * b) * D * k * r ≤ Δ * k / (k + 1) * r := by gcongr
+    linarith
+  have hsec : 2 * ‖M‖ * (2 * b) * (N.card * b / (k * D * b)) *
+      (r / (2 * (2 * Real.exp 1 * (k * D * b)))) ≤ 4 * ‖M‖ * (F.card * r) := by
+    have h1 : 2 * ‖M‖ * (2 * b) * (N.card * b / (k * D * b)) *
+        (r / (2 * (2 * Real.exp 1 * (k * D * b)))) =
+          4 * ‖M‖ * (N.card * r / (4 * Real.exp 1 * (k * D) * (k * D))) := by
+      field_simp
+    rw [h1]
+    refine mul_le_mul_of_nonneg_left ?_ (by positivity)
+    rw [div_le_iff₀ (by positivity)]
+    calc (N.card : ℝ) * r ≤ (D * F.card) * r := by gcongr
+      _ = F.card * r * (1 * (1 * D)) := by ring
+      _ ≤ F.card * r * (4 * Real.exp 1 * (k * D) * (k * D)) := by
+          have h2 : (1 : ℝ) ≤ k * D := by nlinarith
+          have h3 : (D : ℝ) ≤ k * D := by nlinarith
+          have h4 : 1 * (1 * (D : ℝ)) ≤ 4 * Real.exp 1 * (k * D) * (k * D) := by
+            rw [mul_assoc]
+            gcongr
+            linarith
+          gcongr
+  calc _ ≤ 2 * (γ.card : ℝ) * (4 * ‖M‖ * Real.exp (-r / 2) +
+        4 * ‖M‖ * (F.card * r) * Real.exp (-r / 2)) := by gcongr
+    _ = 8 * γ.card * (1 + F.card * r) * Real.exp (-r / 2) * ‖M‖ := by ring
+
 /-- **The bound for one ground state of the dual model.** Let `A` be a matrix on the functions of
 the links with `A(x, y) = 0` unless `x = d y` on the links outside `B`, that commutes with the
 translations of the links outside `B`, and let `F` contain the plaquettes with a link in `B` and
@@ -197,7 +355,7 @@ theorem norm_one_sub_mul_norm_inner_le (hw : IsWeaklyCoupled plaq c v Δ k D)
   have hθΦ (g : E → G) : θ (flux plaq g) = χ (q.holonomy g) := congrArg χ (hlift g)
   set M : Matrix (Config fun _ : P ↦ G) (Config fun _ : P ↦ G) ℂ :=
     (pullback (flux (G := G) plaq))ᴴ * A * pullback (flux (G := G) plaq) with hMdef
-  have hMA : ‖M‖ ≤ ‖A‖ := norm_compress_le hsurj A
+  have hMA : ‖M‖ ≤ ‖A‖ := norm_compress_le A
   -- the matrix elements of the observable
   have hM (u w) (h : M u w ≠ 0) : (∀ p ∉ F, u p = w p) ∧ θ u = χ (q.holonomy d) * θ w := by
     obtain ⟨y, z, rfl, rfl, h1⟩ := exists_of_compress_ne_zero h
@@ -211,144 +369,52 @@ theorem norm_one_sub_mul_norm_inner_le (hw : IsWeaklyCoupled plaq c v Δ k D)
     refine ⟨fun p hp ↦ ?_, ?_⟩
     · rw [flux_apply, flux_apply, h3 _ (hFB p hp), hFd p hp, one_mul]
     · rw [hθΦ, hθΦ, h3 q hqB, map_mul]
-  -- the terms with which the observable does not commute
-  set N : Finset E := F.biUnion fun p ↦ (plaq p).2.links with hN
-  have hcomm (e : E) (he : e ∉ N) (a : G) (t : ℝ) :
-      Commute (translation (flux plaq (Pi.mulSingle e a)))
-        (heisenbergEvolution (diagonal fun x : Config (fun _ : P ↦ G) ↦
-          (ProductVacuum.energy (fun p a ↦ v p 1 - v p a) x : ℂ)) t M) := by
-    have h1 (p) (hp : p ∈ F) : flux plaq (Pi.mulSingle e a) p = 1 :=
-      flux_mulSingle_eq_one plaq (fun h ↦ he (Finset.mem_biUnion.2
-        ⟨p, hp, (Finset.mem_filter.1 h).2⟩)) a
-    refine commute_evolution (fun u w h ↦ (hM u w h).1) h1 (fun u w ↦ ?_) _ t
-    by_cases heB : e ∈ B
-    · have h2 : flux plaq (Pi.mulSingle e a) = 1 := funext fun p ↦ by
-        by_cases hp : p ∈ F
-        · exact h1 p hp
-        · exact flux_mulSingle_eq_one plaq (fun h ↦ Finset.disjoint_left.1 (hFB p hp)
-            (Finset.mem_filter.1 h).2 heB) a
-      rw [h2, one_mul, one_mul]
-    · refine compress_translate (hAs _ fun e' he' ↦ ?_) u w
-      have h3 : e' ≠ e := fun h ↦ heB (h ▸ he')
-      exact Pi.mulSingle_eq_of_ne (M := fun _ : E ↦ G) h3 a
-  -- the distance from a link of the path
-  let dl (e : E) (p : P) : ℕ :=
-    if h : (plaquettesAt plaq e).Nonempty then (plaquettesAt plaq e).inf' h (dist · p) else r
   have hW := twist_mem hθ
-  have hδ : 0 < Δ * k / (k + 1) := by
-    have h1 : (0 : ℝ) < k := by exact_mod_cast (by have := hw.two_le_left; omega : 0 < k)
-    have := hw.pos
-    positivity
-  have hv0 := hw.termBound_pos
-  have hk2 : (2 : ℝ) ≤ k := by exact_mod_cast hw.two_le_left
-  have hD2 : (2 : ℝ) ≤ D := by exact_mod_cast hw.two_le_right
-  have he1 : (2 : ℝ) ≤ Real.exp 1 := by linarith [Real.add_one_le_exp (1 : ℝ)]
-  have h2k : (2 : ℝ) ≤ √2 ^ k := by
-    calc (2 : ℝ) = √2 ^ 2 := (Real.sq_sqrt zero_le_two).symm
-      _ ≤ √2 ^ k := pow_le_pow_right₀ (Real.one_le_sqrt.2 one_le_two) hw.two_le_left
-  set b := termBound Δ k D with hb
-  -- the gap in terms of the bound of the terms
-  have hgap' : 2 * Real.exp 1 * (2 * b) * D * k ≤ Δ * k / (k + 1) := by
-    rw [le_div_iff₀ (by positivity)]
-    calc 2 * Real.exp 1 * (2 * b) * D * k * (k + 1) =
-        (2 * Real.exp 1 * (2 * b) * D * (k + 1)) * k := by ring
-      _ ≤ (2 * Real.exp 1 * (√2 ^ k * b) * D * (k + 1)) * k := by gcongr
-      _ = Δ * k := by rw [hw.termBound_eq]
-  have hmain := ProductVacuum.norm_one_sub_mul_norm_expectation_le_of_twist
-    (h := dualTerm plaq c) (W := twist θ) (γ := q.links) (A := M) (N := N) (dist := dl) (r := r)
-    (ω := star (χ (q.holonomy d))) hw.isWeakCoupling (by have := hw.two_le_right; omega) hv0
-    (dualTerm_mem plaq c) (isHermitian_dualTerm plaq hw.inv) hw.norm_le hδ hw.gap_eq
-    (by
-      have h1 : 2 * 2 * (2 * b) * 2 * 2 ≤ 2 * Real.exp 1 * (2 * b) * D * k := by gcongr
-      linarith)
-    hW (fun e ↦ by
-      rw [twist_dualTerm plaq hθ]
-      exact sum_mem fun h _ ↦ SMulMemClass.smul_mem _ (translation_mem_supportedOperators
-        fun _ hp ↦ flux_mulSingle_eq_one plaq hp h))
-    (commute_diagonal _ _)
-    (fun e he ↦ by
-      have h1 : twist θ * dualTerm plaq c e * (twist θ)ᴴ = dualTerm plaq c e := by
-        rw [twist_dualTerm plaq hθ, dualTerm]
-        refine Finset.sum_congr rfl fun h _ ↦ ?_
-        rw [hθΦ, holonomy_mulSingle_eq_one _ he, map_one, mul_one]
-      calc twist θ * dualTerm plaq c e =
-          twist θ * dualTerm plaq c e * ((twist θ)ᴴ * twist θ) := by
-            rw [show (twist θ)ᴴ * twist θ = 1 from mem_unitaryGroup_iff'.1 hW, Matrix.mul_one]
-        _ = dualTerm plaq c e * twist θ := by rw [← Matrix.mul_assoc, h1])
-    (by
-      ext u w
-      rw [twist, diagonal_conjTranspose, mul_diagonal, diagonal_mul, Matrix.smul_apply, smul_eq_mul]
-      by_cases h : M u w = 0
-      · rw [h]; simp
-      · rw [Pi.star_apply, (hM u w h).2, star_mul', mul_right_comm, mul_assoc (star _),
-          mul_comm (star (θ w)), twist_mul_conj hθ, mul_one])
-    (fun e _ e' p₁ h₁ p₂ h₂ ↦ by
-      simp only [dl]
-      split_ifs with h
-      · obtain ⟨p, hp, h3⟩ := Finset.exists_mem_eq_inf' h (dist · p₂)
-        rw [h3]
-        exact (Finset.inf'_le _ hp).trans (hd1 p e' p₁ h₁ p₂ h₂)
-      · omega)
-    (fun e _ p hp ↦ by
-      have h : (plaquettesAt plaq e).Nonempty := ⟨p, hp⟩
-      simp only [dl, h, dite_true]
-      exact Nat.le_zero.1 ((Finset.inf'_le _ hp).trans (hd0 p).le))
-    (fun e he e' he' ↦ by
-      obtain ⟨p, hp, h1⟩ := Finset.mem_biUnion.1 he'
-      refine ⟨p, Finset.mem_filter.2 ⟨Finset.mem_univ p, h1⟩, ?_⟩
-      simp only [dl]
-      split_ifs with h
-      · exact Finset.le_inf' _ _ fun p' hp' ↦ hrF e he p' hp' p hp
-      · exact le_rfl)
-    (fun e he he' ↦ by
-      obtain ⟨p, hp, h1⟩ := Finset.mem_biUnion.1 he'
-      have h2 := hrF e he p (Finset.mem_filter.2 ⟨Finset.mem_univ p, h1⟩) p hp
-      rw [hd0] at h2
-      omega)
-    (fun e he t ↦ Commute.sum_left _ _ _ fun h _ ↦ (hcomm e he h t).smul_left _)
-    (fun e he t ↦ by
-      rw [twist_dualTerm plaq hθ]
-      exact Commute.sum_left _ _ _ fun h _ ↦ (hcomm e he h t).smul_left _)
-    hf hline hgap
+  have hWA : (twist θ)ᴴ * M * twist θ = star (χ (q.holonomy d)) • M := by
+    ext u w
+    rw [twist, diagonal_conjTranspose, mul_diagonal, diagonal_mul, Matrix.smul_apply, smul_eq_mul]
+    by_cases h : M u w = 0
+    · rw [h]; simp
+    · rw [Pi.star_apply, (hM u w h).2, star_mul', mul_right_comm, mul_assoc (star _),
+        mul_comm (star (θ w)), twist_mul_conj hθ, mul_one]
+  obtain ⟨h1, h2, h3, h4⟩ := ProductVacuum.ground_conj hW hgap hline hf hWA
+  have hconj : twist θ * ProductVacuum.twistHamiltonian (fun p a ↦ v p 1 - v p a)
+      (dualTerm plaq c) * (twist θ)ᴴ = ProductVacuum.twistHamiltonian (fun p a ↦ v p 1 - v p a)
+        (phasedTerm plaq (θ.comp (flux plaq)) c) := by
+    have hc : Commute (twist θ) (diagonal fun x : Config (fun _ : P ↦ G) ↦
+        (ProductVacuum.energy (fun p a ↦ v p 1 - v p a) x : ℂ)) := commute_diagonal _ _
+    rw [ProductVacuum.twistHamiltonian, ProductVacuum.twistHamiltonian, Matrix.mul_add,
+      Matrix.add_mul, hc.eq, Matrix.mul_assoc,
+      show twist θ * (twist θ)ᴴ = 1 from mem_unitaryGroup_iff.1 hW, Matrix.mul_one, Finset.mul_sum,
+      Finset.sum_mul]
+    exact congrArg _ (Finset.sum_congr rfl fun e _ ↦ twist_dualTerm plaq hθ c e)
+  rw [hconj] at h1 h2
+  have h0 : phasedTerm plaq 1 c = dualTerm plaq c := funext fun e ↦ phasedTerm_one plaq c e
+  rw [← h0] at hline hgap
+  have hmain := norm_expectation_sub_le_of_phases hw (η := 1) (η' := θ.comp (flux plaq))
+    (γ := q.links) (by simp) (fun g ↦ hθ _)
+    (fun e he a ↦ by
+      change θ (flux plaq _) = 1
+      rw [hθΦ, holonomy_mulSingle_eq_one _ he, map_one])
+    hf h3 hline hgap h2 h1 (M := M) (F := F) (fun u w h ↦ (hM u w h).1)
+    (fun e he a u w ↦ by
+      by_cases heB : e ∈ B
+      · have h5 : flux plaq (Pi.mulSingle e a) = 1 := funext fun p ↦ by
+          refine flux_mulSingle_eq_one plaq (fun h ↦ ?_) a
+          have h6 := (Finset.mem_filter.1 h).2
+          by_cases hp : p ∈ F
+          · exact he p hp h6
+          · exact Finset.disjoint_left.1 (hFB p hp) h6 heB
+        rw [h5, one_mul, one_mul]
+      · refine compress_translate (hAs _ fun e' he' ↦ ?_) u w
+        have h5 : e' ≠ e := fun h ↦ heB (h ▸ he')
+        exact Pi.mulSingle_eq_of_ne (M := fun _ : E ↦ G) h5 a)
+    hd0 hd1 hr hrF
   have hstar : ‖1 - star (χ (q.holonomy d))‖ = ‖1 - χ (q.holonomy d)‖ := by
     rw [← norm_star, star_sub, star_one, star_star]
-  rw [hstar] at hmain
+  rw [h4, ← sub_one_mul, norm_mul, norm_sub_rev, hstar] at hmain
   rw [inner_pullback_mul]
-  refine hmain.trans ?_
-  have hNc : (N.card : ℝ) ≤ D * F.card := by
-    have h1 : N.card ≤ F.card * D := Finset.card_biUnion_le_card_mul _ _ _ fun p _ ↦
-      hw.card_links_le p
-    calc (N.card : ℝ) ≤ (F.card * D : ℕ) := by exact_mod_cast h1
-      _ = D * F.card := by push_cast; ring
-  have hexp : Real.exp (-(Δ * k / (k + 1) * r) / (4 * (2 * Real.exp 1 * (k * D * b)))) ≤
-      Real.exp (-r / 2) := by
-    refine Real.exp_le_exp.2 ?_
-    rw [div_le_iff₀ (by positivity)]
-    have h1 : 2 * Real.exp 1 * (2 * b) * D * k * r ≤ Δ * k / (k + 1) * r := by gcongr
-    linarith
-  have hsec : 2 * ‖M‖ * (2 * b) * (N.card * b / (k * D * b)) *
-      (r / (2 * (2 * Real.exp 1 * (k * D * b)))) ≤ 4 * ‖M‖ * (F.card * r) := by
-    have h1 : 2 * ‖M‖ * (2 * b) * (N.card * b / (k * D * b)) *
-        (r / (2 * (2 * Real.exp 1 * (k * D * b)))) =
-          4 * ‖M‖ * (N.card * r / (4 * Real.exp 1 * (k * D) * (k * D))) := by
-      field_simp
-    rw [h1]
-    refine mul_le_mul_of_nonneg_left ?_ (by positivity)
-    rw [div_le_iff₀ (by positivity)]
-    calc (N.card : ℝ) * r ≤ (D * F.card) * r := by gcongr
-      _ = F.card * r * (1 * (1 * D)) := by ring
-      _ ≤ F.card * r * (4 * Real.exp 1 * (k * D) * (k * D)) := by
-          have h2 : (1 : ℝ) ≤ k * D := by nlinarith
-          have h3 : (D : ℝ) ≤ k * D := by nlinarith
-          have h4 : 1 * (1 * (D : ℝ)) ≤ 4 * Real.exp 1 * (k * D) * (k * D) := by
-            rw [mul_assoc]
-            gcongr
-            linarith
-          gcongr
-  calc _ ≤ 2 * (q.links.card : ℝ) * (4 * ‖M‖ * Real.exp (-r / 2) +
-        4 * ‖M‖ * (F.card * r) * Real.exp (-r / 2)) := by gcongr
-    _ = 8 * q.links.card * (1 + F.card * r) * Real.exp (-r / 2) * ‖M‖ := by ring
-    _ ≤ _ := by gcongr
+  exact hmain.trans (mul_le_mul_of_nonneg_left hMA (by positivity))
 
 /-! ### The operators on `B` times an 't Hooft line -/
 

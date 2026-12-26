@@ -367,6 +367,7 @@ import LGTLean.Examples.TorusFermionEnergy
 import LGTLean.Examples.TorusHeavyQuarks
 import LGTLean.Examples.TorusMatterAreaLaw
 import LGTLean.Examples.TorusPlaced
+import LGTLean.Examples.TorusTopologicalDegeneracy
 import LGTLean.Examples.TorusUnitCell
 import LGTLean.Examples.TorusWindingLoops
 import LGTLean.Examples.U1Square
@@ -705,6 +706,7 @@ import LGTLean.Models.PureGauge.Ring
 import LGTLean.Models.PureGauge.SquareSurfaceQuantumDouble
 import LGTLean.Models.PureGauge.SquareSurfaceRefinedQuantumDouble
 import LGTLean.Models.PureGauge.StrongCouplingGap
+import LGTLean.Models.PureGauge.TopologicalSectors
 import LGTLean.Models.PureGauge.TorusVortices
 import LGTLean.Models.PureGauge.VisibleCharge
 import LGTLean.Models.PureGauge.WeakCouplingInformation

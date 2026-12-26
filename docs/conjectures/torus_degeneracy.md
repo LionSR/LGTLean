@@ -1,6 +1,6 @@
 # The degeneracy of the `ℤ_N` theory on the torus at weak coupling
 
-**Status, 2026-12-26.** A paper proof, unrefereed and not in Lean, with a numerical check. The parts that exist in Lean are named. It continues [topological_term_phase.md](topological_term_phase.md).
+**Status, 2026-12-26.** Proved in Lean, with constants: `LGT.AbelianDuality.exists_topological_degeneracy_torus` for `ℤ_N`, and `LGT.AbelianDuality.exists_degenerate_groundStates_torus` for every finite abelian group. The text below is the paper version, unrefereed, with a numerical check. It continues [topological_term_phase.md](topological_term_phase.md).
 
 `H = -Σ_p (W_p + W_p†) - λ Σ_e (X_e + X_e†)` on the periodic `L × L'` lattice, `L, L' ≥ 2`, on the gauge-invariant states; `Δ_N = 2 - 2 cos(2π/N)`, `96 e |λ| ≤ Δ_N`.
 
@@ -57,10 +57,15 @@ couplings and an elementary proof by duality. No novelty is claimed.
 
 ## Lean
 
-| Step | Exists | Missing |
-|---|---|---|
-| Neutral ground state, double gap | `LGT.ProductVacuum.IsWeakPerturbationL2.exists_isDressedVacuum` | its use for the dual model |
-| Duality with a constraint and phases | the isometry when all fluxes occur, `LGT.AbelianDuality.pullback` | the version on `Q = 1`, the sectors |
-| Paths and flat configurations on the torus | for signs, `LGTLean/Gauge/Lattices/SquareTorusWindings.lean` | for a finite abelian group |
-| Change of the terms on a path | inside the proof of `LGT.ProductVacuum.norm_one_sub_mul_norm_expectation_le_of_twist` | as a statement of its own |
-| The energies and the count | | all |
+In Lean the bound of 3 is `L L' (4 |λ| + 2) 8 (L + L') (1 + 5 r) e^{-r/2}` for `1 ≤ r ≤ min(⌊L/2⌋, ⌊L'/2⌋) - 2`, and that of 2 is `8 (L + L') (1 + n r) e^{-r/2} ‖K‖`. If the bound of 3 is less than `4 Δ_N / 3`, the
+gauge-invariant eigenvectors with an energy less than `4 Δ_N / 3` above all `E_χ` span a space of dimension `N²`.
+
+| Step | Declaration |
+|---|---|
+| Neutral ground state, double gap | `LGT.AbelianDuality.IsWeaklyCoupled.exists_ground_neutral` |
+| Duality with a constraint and phases | `LGT.AbelianDuality.hilbertHamiltonian_phasedPullback`, `LGT.AbelianDuality.IsWeaklyCoupled.exists_isSectorGroundState` |
+| Fluxes and windings on the torus | `LGT.AbelianDuality.exists_flux_torus_eq`, `LGT.AbelianDuality.exists_gaugeAct_of_flux_torus` |
+| Change of the terms on a path | `LGT.ProductVacuum.norm_expectation_sub_le_of_change`, `LGT.AbelianDuality.norm_expectation_sub_le_of_phases` |
+| Indistinguishability | `LGT.AbelianDuality.IsWeaklyCoupled.norm_expectation_sub_le_of_sectors`, `LGT.AbelianDuality.inner_eq_zero_of_sector` |
+| Energies | `LGT.AbelianDuality.IsWeaklyCoupled.abs_energy_sub_le` |
+| Count | `LGT.AbelianDuality.mem_span_or_le_of_sectors` |
