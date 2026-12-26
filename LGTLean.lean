@@ -31,6 +31,7 @@ import LGTLean.Examples.AddedFermionAreaLaw
 import LGTLean.Examples.AddedFermionTerms
 import LGTLean.Examples.AddedInteraction
 import LGTLean.Examples.BosonicLinkPhases
+import LGTLean.Examples.ChargeConjugation
 import LGTLean.Examples.ClassPreservingWilsonLoops
 import LGTLean.Examples.CompactGroupAreaLaw
 import LGTLean.Examples.CompactGroupClustering
@@ -1622,6 +1623,7 @@ import LGTLean.Realization.Compression
 import LGTLean.Realization.ConfigurationMatrix
 import LGTLean.Realization.ConfigurationValue
 import LGTLean.Realization.ConjugateDerivative
+import LGTLean.Realization.ConjugateLink
 import LGTLean.Realization.CutoffFlux
 import LGTLean.Realization.DiagonalRep
 import LGTLean.Realization.ElectricEnergy
@@ -1814,6 +1816,7 @@ import LGTLean.Reduction.BlockOperators
 import LGTLean.Reduction.BoxCompression
 import LGTLean.Reduction.BoxEntropy
 import LGTLean.Reduction.BoxEntropyBasis
+import LGTLean.Reduction.ChargeConjugation
 import LGTLean.Reduction.ChirpedGaussLaw
 import LGTLean.Reduction.ClusterAlgebra
 import LGTLean.Reduction.ClusterEquation
