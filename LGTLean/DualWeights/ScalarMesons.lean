@@ -28,6 +28,7 @@ the order of the flavors in `d`.
 **Scope restriction (configurations):** the definition covers configurations with the exponents of
 `Y` and `Z` equal to zero. Only the sites of the block are included; any other site of a lattice
 gives a positive factor. The weight for flavor-summed exponents is not treated.
+See `docs/paper-gaps/bw17_scalar_qcd_flavor_exponents.tex`.
 -/
 
 open MeasureTheory Complex ComplexConjugate

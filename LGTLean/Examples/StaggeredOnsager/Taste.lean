@@ -101,7 +101,7 @@ lemma taste_mul_taste (S T : Parity d) :
     taste 𝕜 S * taste 𝕜 T = sgn 𝕜 (twist T S) • taste 𝕜 (S + T) := by
   ext r q
   rw [taste_mul_apply]
-  simp only [taste, of_apply, smul_apply, smul_eq_mul, add_assoc, twist_add_right, twist_add_left,
+  simp only [taste, of_apply, Matrix.smul_apply, smul_eq_mul, add_assoc, twist_add_right, twist_add_left,
     sgn_add, mul_ite, mul_zero]
   split_ifs <;> ring
 
@@ -109,7 +109,7 @@ lemma velocity_mul_velocity (S T : Parity d) :
     velocity 𝕜 S * velocity 𝕜 T = sgn 𝕜 (twist S T) • velocity 𝕜 (S + T) := by
   ext r q
   rw [velocity_mul_apply]
-  simp only [velocity, of_apply, smul_apply, smul_eq_mul, add_assoc, twist_add_right,
+  simp only [velocity, of_apply, Matrix.smul_apply, smul_eq_mul, add_assoc, twist_add_right,
     twist_add_left, sgn_add, mul_ite, mul_zero]
   split_ifs <;> ring
 
@@ -123,7 +123,7 @@ lemma taste_commute_velocity (S T : Parity d) : Commute (taste 𝕜 S) (velocity
 
 lemma transpose_taste (S : Parity d) : (taste 𝕜 S)ᵀ = sgn 𝕜 (twist S S) • taste 𝕜 S := by
   ext r q
-  simp only [taste, transpose_apply, of_apply, smul_apply, smul_eq_mul, mul_ite, mul_zero]
+  simp only [taste, transpose_apply, of_apply, Matrix.smul_apply, smul_eq_mul, mul_ite, mul_zero]
   by_cases h : q = r + S
   · rw [ite_eq_left h, ite_eq_left ((eq_add_iff r q S).1 h), h, twist_add_right, sgn_add, mul_comm]
   · rw [ite_eq_right h, ite_eq_right fun h' ↦ h ((eq_add_iff q r S).1 h')]
@@ -131,7 +131,7 @@ lemma transpose_taste (S : Parity d) : (taste 𝕜 S)ᵀ = sgn 𝕜 (twist S S) 
 lemma transpose_velocity (S : Parity d) :
     (velocity 𝕜 S)ᵀ = sgn 𝕜 (twist S S) • velocity 𝕜 S := by
   ext r q
-  simp only [velocity, transpose_apply, of_apply, smul_apply, smul_eq_mul, mul_ite, mul_zero]
+  simp only [velocity, transpose_apply, of_apply, Matrix.smul_apply, smul_eq_mul, mul_ite, mul_zero]
   by_cases h : q = r + S
   · rw [ite_eq_left h, ite_eq_left ((eq_add_iff r q S).1 h), h, twist_add_left, sgn_add, mul_comm]
   · rw [ite_eq_right h, ite_eq_right fun h' ↦ h ((eq_add_iff q r S).1 h')]

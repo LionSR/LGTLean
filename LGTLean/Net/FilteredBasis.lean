@@ -77,12 +77,14 @@ theorem exists_orthonormal_eigenbasis_filtered (hT : T.IsSymmetric) (hF : Monoto
     rintro ⟨h, i⟩ ⟨h', i'⟩
     obtain hlt | rfl | hlt := lt_trichotomy h h'
     · rw [ite_eq_right fun h0 ↦ hlt.ne (congrArg Sigma.fst h0), ← inner_conj_symm,
-        inner_eq_zero_of_mem_filtrationLayer hF hlt (hvmem ⟨h', i'⟩) (filtrationLayer_le _ (hvmem ⟨h, i⟩)), map_zero]
+        inner_eq_zero_of_mem_filtrationLayer hF hlt (hvmem ⟨h', i'⟩)
+          (filtrationLayer_le _ (hvmem ⟨h, i⟩)), map_zero]
     · have h1 := orthonormal_iff_ite.1 (u h).orthonormal i i'
       refine (Submodule.coe_inner _ _ _).symm.trans (h1.trans (if_congr ?_ rfl rfl))
       simp
     · rw [ite_eq_right fun h0 ↦ hlt.ne' (congrArg Sigma.fst h0)]
-      exact inner_eq_zero_of_mem_filtrationLayer hF hlt (hvmem ⟨h, i⟩) (filtrationLayer_le _ (hvmem ⟨h', i'⟩))
+      exact inner_eq_zero_of_mem_filtrationLayer hF hlt (hvmem ⟨h, i⟩)
+        (filtrationLayer_le _ (hvmem ⟨h', i'⟩))
   have hG : ∀ h, filtrationLayer F h ≤ Submodule.span ℂ (Set.range v) := fun h x hx ↦ by
     have h1 := (u h).sum_repr ⟨x, hx⟩
     have h2 : x = ∑ i, (u h).repr ⟨x, hx⟩ i • v ⟨h, i⟩ := by

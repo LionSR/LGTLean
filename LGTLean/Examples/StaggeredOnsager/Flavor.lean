@@ -78,7 +78,8 @@ def antiHermitianProd : antiHermitian (A × B) ≃ₗ⁅ℝ⁆ antiHermitian A �
 end SkewHermitian
 
 /-- The Lie algebra `u(N)` of the unitary group `U(N)`. -/
-noncomputable abbrev unitaryLie (N : ℕ) : LieSubalgebra ℝ (Matrix (Fin N) (Fin N) ℂ) := antiHermitian _
+noncomputable abbrev unitaryLie (N : ℕ) : LieSubalgebra ℝ (Matrix (Fin N) (Fin N) ℂ) :=
+  antiHermitian _
 
 /-- The combinations of Onsager charges which commute with the particle number `Q₀`. -/
 def numberFlavor (d : ℕ) : LieSubalgebra ℝ (Bilinear d) where
@@ -96,7 +97,7 @@ def toComplex (P R : Matrix (Parity d) (Parity d) ℝ) : Matrix (Parity d) (Pari
 lemma toComplex_mul (P R P' R' : Matrix (Parity d) (Parity d) ℝ) :
     toComplex P R * toComplex P' R' = toComplex (P * P' - R * R') (P * R' + R * P') := by
   ext r q
-  simp only [toComplex, mul_apply, of_apply, Matrix.sub_apply, Matrix.add_apply]
+  simp only [toComplex, Matrix.mul_apply, of_apply, Matrix.sub_apply, Matrix.add_apply]
   apply Complex.ext <;> simp [Complex.re_sum, Complex.im_sum, sum_sub_distrib, sum_add_distrib]
 
 lemma velocity_eq_toComplex (S : Parity d) : velocity ℂ S = toComplex (velocity ℝ S) 0 := by
