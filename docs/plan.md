@@ -3023,7 +3023,12 @@ Stage 16, started:
   `exists_deconfinement_and_areaLaw`). Path kernels with the charges of the centre in `Reduction/ChargedPathKernels.lean`, traces
   as double integrals of two kernels in `Reduction/KernelTraces.lean`, expectation values over the invariant vectors in
   `Reduction/InvariantTraceObservable.lean`, to be moved to QICLean
-- [ ] the spatial Wilson loops at low temperature with `β ≠ 0`, where `|β|/T` is not small
+- [x] the area law of the spatial Wilson loops at **every** `T > 0` for `|β| ≤ x₀ a`, for compact groups with a gap of the
+  electric energy, without a cutoff (`Examples/SpatialAreaLawAllTemperatures.lean`,
+  `LGT.YangMills.exists_norm_thermal_wilsonLoop_le_of_ratio`, `exists_spatial_areaLaw_of_ratio` for `SU(N)` on the torus). Time
+  slabs as kernels of independent variables in `Reduction/CellKernels.lean`, the expansion for groups of variables in
+  `Net/ColouredSurface.lean`, to be moved to QICLean
+- [ ] the spatial Wilson loops where neither `|β|/T` nor `|β|/a` is small; finite groups at low temperature with `β ≠ 0`
 - [x] the low-temperature half for a finite group with the magnetic term, `w ≥ 0`: a string tension for every `0 < T ≤ a/y₀` and for
   the lowest energies, `|β| ≤ x₀ a`, `β` of either sign (`Examples/FiniteGroupStringTension.lean` on every finite lattice,
   `Examples/FiniteGroupMagneticTransition.lean` on the torus, `LGT.GroupElement.hasMagneticStringTension`; `ℤ_N`, `Q₈`), and both

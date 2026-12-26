@@ -226,11 +226,14 @@ end IsChargedWeight
 
 variable {Y : Type u} [MeasurableSpace Y] {μ : Measure Y} [IsProbabilityMeasure μ]
 
-/-- **A kernel given by paths with charges.** -/
-def IsChargedPathKernel (z : Y → Y) (T : P → Finset E) (bd : P → E → ZMod m) (c : P → ℝ)
-    (K : (E → Y) → (E → Y) → ℝ) : Prop :=
-  ∃ (Ω : Type u) (_ : MeasurableSpace Ω) (ρ : Measure Ω) (_ : IsProbabilityMeasure ρ) (τ : Ω → Ω)
+/-- **A kernel given by paths with charges.** The paths of a link `e` between `x` and `y` have the
+weights `k_e(x, y, ω)` with the integral `q_e(x, y)`. -/
+def IsChargedPathKernel (z : Y → Y) (T : P → Finset E) (bd : P → E → ZMod m) (q : E → Y → Y → ℝ)
+    (c : P → ℝ) (K : (E → Y) → (E → Y) → ℝ) : Prop :=
+  ∃ (Ω : Type u) (_ : MeasurableSpace Ω) (_ : StandardBorelSpace Ω) (ρ : Measure Ω)
+    (_ : IsProbabilityMeasure ρ) (τ : Ω → Ω)
     (k : E → Y → Y → Ω → ℝ) (f : P → ZMod m → (E → Ω) → ℝ), MeasurePreserving τ ρ ρ ∧
+    τ^[m] = id ∧ (∀ e x y, ∫ ω, k e x y ω ∂ρ = q e x y) ∧
     (∀ e, Measurable fun p : Y × Y × Ω ↦ k e p.1 p.2.1 p.2.2) ∧ (∀ e x y ω, 0 ≤ k e x y ω) ∧
     (∃ C, ∀ e x y ω, k e x y ω ≤ C) ∧ (∀ e x y ω, k e (z x) (z y) (τ ω) = k e x y ω) ∧
     IsChargedWeight τ T bd c f ∧
@@ -240,32 +243,46 @@ def IsChargedPathKernel (z : Y → Y) (T : P → Finset E) (bd : P → E → ZMo
 theorem IsChargedPathKernel.base (z : Y → Y) (T : P → Finset E) (bd : P → E → ZMod m)
     {q : E → Y → Y → ℝ} (hq : ∀ e, Measurable (Function.uncurry (q e))) (hq0 : ∀ e x y, 0 ≤ q e x y)
     (hqC : ∃ C, ∀ e x y, q e x y ≤ C) (hqz : ∀ e x y, q e (z x) (z y) = q e x y) :
-    IsChargedPathKernel z T bd 0 fun x y ↦ ∏ e, q e (x e) (y e) := by
+    IsChargedPathKernel z T bd q 0 fun x y ↦ ∏ e, q e (x e) (y e) := by
   obtain ⟨C, hC⟩ := hqC
-  refine ⟨PUnit, inferInstance, Measure.dirac PUnit.unit, inferInstance, id, fun e x y _ ↦ q e x y,
-    fun _ _ _ ↦ 1, .id _, fun e ↦ (hq e).comp (measurable_fst.prodMk measurable_snd.fst),
+  refine ⟨PUnit, inferInstance, inferInstance, Measure.dirac PUnit.unit, inferInstance, id,
+    fun e x y _ ↦ q e x y, fun _ _ _ ↦ 1, .id _, Function.iterate_id _, fun e x y ↦ by simp,
+    fun e ↦ (hq e).comp (measurable_fst.prodMk measurable_snd.fst),
     fun e x y _ ↦ hq0 e x y, ⟨C, fun e x y _ ↦ hC e x y⟩, fun e x y _ ↦ hqz e x y,
     ⟨fun p j ↦ measurable_const, fun _ _ _ _ _ ↦ rfl, fun _ _ _ _ ↦ rfl, fun p j ω ↦ by simp⟩,
     fun x y ↦ by simp⟩
 
 /-- **One more point of the paths.** -/
-theorem IsChargedPathKernel.step {z : Y → Y} (hz : MeasurePreserving z μ μ) {T : P → Finset E}
-    {bd : P → E → ZMod m} {q' : E → Y → Y → ℝ} {c c' : P → ℝ} {K : (E → Y) → (E → Y) → ℝ}
-    (h : IsChargedPathKernel z T bd c K) {w : P → ZMod m → (E → Y) → ℝ}
+theorem IsChargedPathKernel.step [StandardBorelSpace Y] {z : Y → Y} (hzm : z^[m] = id)
+    (hz : MeasurePreserving z μ μ) {T : P → Finset E}
+    {bd : P → E → ZMod m} {q q' q'' : E → Y → Y → ℝ} {c c' : P → ℝ}
+    {K : (E → Y) → (E → Y) → ℝ} (h : IsChargedPathKernel z T bd q c K)
+    {w : P → ZMod m → (E → Y) → ℝ}
     (hw : IsChargedWeight z T bd c' w) (hq : ∀ e, Measurable (Function.uncurry (q' e)))
     (hq0 : ∀ e x y, 0 ≤ q' e x y) (hqC : ∃ C, ∀ e x y, q' e x y ≤ C)
-    (hqz : ∀ e x y, q' e (z x) (z y) = q' e x y) :
-    IsChargedPathKernel z T bd (c + c') fun x y ↦
+    (hqz : ∀ e x y, q' e (z x) (z y) = q' e x y)
+    (hqq : ∀ e x y, ∫ u, q e x u * q' e u y ∂μ = q'' e x y) :
+    IsChargedPathKernel z T bd q'' (c + c') fun x y ↦
       ∫ u, K x u * ((∏ p, w p 0 u) * ∏ e, q' e (u e) (y e)) ∂Measure.pi fun _ : E ↦ μ := by
   classical
-  obtain ⟨Ω, _, ρ, _, τ, k, f, hτ, hk, hk0, ⟨C, hC⟩, hkz, hf, hK⟩ := h
+  obtain ⟨Ω, _, _, ρ, _, τ, k, f, hτ, hτm, hkq, hk, hk0, ⟨C, hC⟩, hkz, hf, hK⟩ := h
   obtain ⟨C', hC'⟩ := hqC
-  refine ⟨Ω × Y, inferInstance, ρ.prod μ, inferInstance, Prod.map τ z,
+  refine ⟨Ω × Y, inferInstance, inferInstance, ρ.prod μ, inferInstance, Prod.map τ z,
     fun e x y ζ ↦ k e x ζ.2 ζ.1 * q' e ζ.2 y,
-    fun p j ζ ↦ f p j (fun e ↦ (ζ e).1) * w p j fun e ↦ (ζ e).2, hτ.prod hz, fun e ↦ ?_,
+    fun p j ζ ↦ f p j (fun e ↦ (ζ e).1) * w p j fun e ↦ (ζ e).2, hτ.prod hz,
+    by rw [Prod.map_iterate, hτm, hzm, Prod.map_id], fun e x y ↦ ?_, fun e ↦ ?_,
     fun e x y ζ ↦ mul_nonneg (hk0 _ _ _ _) (hq0 _ _ _), ⟨C * C', fun e x y ζ ↦
       mul_le_mul (hC _ _ _ _) (hC' _ _ _) (hq0 _ _ _) ((hk0 e x ζ.2 ζ.1).trans (hC _ _ _ _))⟩,
     fun e x y ζ ↦ by simp only [Prod.map_fst, Prod.map_snd, hkz, hqz], hf.prod hw, fun x y ↦ ?_⟩
+  · have h1 : Measurable fun ζ : Ω × Y ↦ k e x ζ.2 ζ.1 * q' e ζ.2 y :=
+      ((hk e).comp (measurable_const.prodMk (measurable_snd.prodMk measurable_fst))).mul
+        ((hq e).comp (measurable_snd.prodMk measurable_const))
+    rw [integral_prod_symm _ (Integrable.of_bound (C := C * C') h1.aestronglyMeasurable
+      (.of_forall fun ζ ↦ by
+        rw [Real.norm_of_nonneg (mul_nonneg (hk0 _ _ _ _) (hq0 _ _ _))]
+        exact mul_le_mul (hC _ _ _ _) (hC' _ _ _) (hq0 _ _ _)
+          ((hk0 e x ζ.2 ζ.1).trans (hC _ _ _ _)))), ← hqq]
+    simp only [integral_mul_const, hkq]
   · exact ((hk e).comp (measurable_fst.prodMk (measurable_snd.snd.snd.prodMk
       measurable_snd.snd.fst))).mul ((hq e).comp (measurable_snd.snd.snd.prodMk measurable_snd.fst))
   · -- the integral over the paths
@@ -314,29 +331,90 @@ theorem IsChargedPathKernel.step {z : Y → Y} (hz : MeasurePreserving z μ μ) 
     beta_reduce
     rw [hF, hK, ← integral_mul_const]
 
+omit [DecidableEq E] in
+/-- A kernel in front of an integral over the intermediate points. -/
+theorem integral_kernel_assoc {K₁ K : (E → Y) → (E → Y) → ℝ} {r : (E → Y) → ℝ}
+    (h₁ : Measurable (Function.uncurry K₁)) (h : Measurable (Function.uncurry K))
+    (hr : Measurable r) {C₁ C R : ℝ} (hC₁ : ∀ x y, |K₁ x y| ≤ C₁) (hC : ∀ x y, |K x y| ≤ C)
+    (hR : ∀ y, |r y| ≤ R) (x : E → Y) :
+    ∫ v, K₁ x v * ∫ u, K v u * r u ∂Measure.pi (fun _ : E ↦ μ) ∂Measure.pi (fun _ : E ↦ μ) =
+      ∫ u, (∫ v, K₁ x v * K v u ∂Measure.pi fun _ : E ↦ μ) * r u ∂Measure.pi fun _ : E ↦ μ := by
+  have h1 : ∀ v, K₁ x v * ∫ u, K v u * r u ∂Measure.pi (fun _ : E ↦ μ) =
+      ∫ u, K₁ x v * K v u * r u ∂Measure.pi (fun _ : E ↦ μ) := fun v ↦ by
+    rw [← integral_const_mul]
+    simp only [mul_assoc]
+  simp only [h1, ← integral_mul_const]
+  refine integral_integral_swap (Integrable.of_bound (C := C₁ * C * R) ?_ (.of_forall fun ζ ↦ ?_))
+  · exact (((h₁.comp (measurable_const.prodMk measurable_fst)).mul h).mul
+      (hr.comp measurable_snd)).aestronglyMeasurable
+  · simp only [Function.uncurry]
+    rw [Real.norm_eq_abs, abs_mul, abs_mul]
+    have h2 := (abs_nonneg _).trans (hC₁ x x)
+    have h3 := (abs_nonneg _).trans (hC x x)
+    exact mul_le_mul (mul_le_mul (hC₁ _ _) (hC _ _) (abs_nonneg _) h2) (hR _) (abs_nonneg _)
+      (mul_nonneg h2 h3)
+
 /-- **The kernels of `(A B)^n A` are given by paths with charges**, for an operator `A` with a
-product kernel and the multiplication `B` by `Π_p w_{p,0}`. -/
-theorem HasKernel.exists_isChargedPathKernel {𝓗 : Type*} [NormedAddCommGroup 𝓗]
+product kernel and the multiplication `B` by `Π_p w_{p,0}`, also with a product kernel `q₁` in
+front. The integrals of the weights of the paths are the iterated kernels of the links. -/
+theorem HasKernel.exists_isChargedPathKernel [StandardBorelSpace Y] {𝓗 : Type*}
+    [NormedAddCommGroup 𝓗]
     [InnerProductSpace ℂ 𝓗] {J : 𝓗 ≃ₗᵢ[ℂ] Lp ℂ 2 (Measure.pi fun _ : E ↦ μ)} {A B : 𝓗 →L[ℂ] 𝓗}
-    {z : Y → Y} (hz : MeasurePreserving z μ μ) {T : P → Finset E} {bd : P → E → ZMod m}
+    {z : Y → Y} (hzm : z^[m] = id) (hz : MeasurePreserving z μ μ) {T : P → Finset E}
+    {bd : P → E → ZMod m}
     {q : E → Y → Y → ℝ} (hA : HasKernel J A fun x y ↦ ∏ e, q e (x e) (y e))
     (hq : ∀ e, Measurable (Function.uncurry (q e))) (hq0 : ∀ e x y, 0 ≤ q e x y)
     (hqC : ∃ C, ∀ e x y, q e x y ≤ C) (hqz : ∀ e x y, q e (z x) (z y) = q e x y)
     {w : P → ZMod m → (E → Y) → ℝ} {c : P → ℝ} (hw : IsChargedWeight z T bd c w)
     (hB : ∀ f, J (B f) =ᵐ[Measure.pi fun _ : E ↦ μ] fun u ↦ ((∏ p, w p 0 u : ℝ) : ℂ) * J f u)
-    (n : ℕ) : ∃ K, HasKernel J ((A * B) ^ n * A) K ∧ IsChargedPathKernel z T bd (n • c) K := by
+    {Q Q' : ℕ → E → Y → Y → ℝ} (hQ0 : Q 0 = q)
+    (hQ : ∀ n e x y, ∫ u, Q n e x u * q e u y ∂μ = Q (n + 1) e x y) {q₁ : E → Y → Y → ℝ}
+    (hq₁ : ∀ e, Measurable (Function.uncurry (q₁ e))) {C₁ : ℝ} (hq₁C : ∀ x y : E → Y,
+      |∏ e, q₁ e (x e) (y e)| ≤ C₁)
+    (hQ'0 : ∀ e x y, ∫ u, q₁ e x u * q e u y ∂μ = Q' 0 e x y)
+    (hQ' : ∀ n e x y, ∫ u, Q' n e x u * q e u y ∂μ = Q' (n + 1) e x y)
+    (hQ'm : ∀ e, Measurable (Function.uncurry (Q' 0 e))) (hQ'p : ∀ e x y, 0 ≤ Q' 0 e x y)
+    (hQ'C : ∃ C, ∀ e x y, Q' 0 e x y ≤ C) (hQ'z : ∀ e x y, Q' 0 e (z x) (z y) = Q' 0 e x y)
+    (n : ℕ) : ∃ K, HasKernel J ((A * B) ^ n * A) K ∧
+      IsChargedPathKernel z T bd (Q n) (n • c) K ∧
+      IsChargedPathKernel z T bd (Q' n) (n • c) fun x y ↦
+        ∫ v, (∏ e, q₁ e (x e) (v e)) * K v y ∂Measure.pi fun _ : E ↦ μ := by
+  have hq₁m : Measurable (Function.uncurry fun x y : E → Y ↦ ∏ e, q₁ e (x e) (y e)) :=
+    Finset.measurable_prod _ fun e _ ↦ by
+      have h1 : Measurable fun a : (E → Y) × (E → Y) ↦ (a.1 e, a.2 e) := by fun_prop
+      exact (hq₁ e).comp h1
   induction n with
   | zero =>
-    refine ⟨_, by simpa using hA, ?_⟩
-    rw [zero_smul]
-    exact .base z T bd hq hq0 hqC hqz
+    refine ⟨_, by simpa using hA, ?_, ?_⟩
+    · rw [zero_smul, hQ0]
+      exact .base z T bd hq hq0 hqC hqz
+    · rw [zero_smul]
+      convert IsChargedPathKernel.base z T bd hQ'm hQ'p hQ'C hQ'z using 3 with x y
+      simp only [← Finset.prod_mul_distrib]
+      rw [integral_fintype_prod_eq_prod (𝕜 := ℝ) (fun e u ↦ q₁ e (x e) u * q e u (y e))]
+      exact Finset.prod_congr rfl fun e _ ↦ hQ'0 e _ _
   | succ n ih =>
-    obtain ⟨K, hK, hKp⟩ := ih
+    obtain ⟨K, hK, hKp, hKq⟩ := ih
     refine ⟨fun x y ↦ ∫ u, K x u * ((∏ p, w p 0 u) * ∏ e, q e (u e) (y e))
-      ∂Measure.pi fun _ : E ↦ μ, ?_, ?_⟩
+      ∂Measure.pi fun _ : E ↦ μ, ?_, ?_, ?_⟩
     rotate_left 1
-    · have h1 := hKp.step (μ := μ) hz hw hq hq0 hqC hqz
+    · have h1 := hKp.step (μ := μ) hzm hz hw hq hq0 hqC hqz (hQ n)
       rwa [← succ_nsmul] at h1
+    · have h1 := hKq.step (μ := μ) hzm hz hw hq hq0 hqC hqz (hQ' n)
+      rw [← succ_nsmul] at h1
+      convert h1 using 3 with x y
+      obtain ⟨C, hC⟩ := hK.bounded
+      obtain ⟨C', hC'⟩ := hA.bounded
+      refine integral_kernel_assoc hq₁m hK.measurable (Measurable.mul
+        (Finset.measurable_prod _ fun p _ ↦ hw.measurable p 0)
+        (hA.measurable.comp (measurable_id.prodMk measurable_const))) hq₁C hC
+        (R := (∏ p, Real.exp (c p)) * C') (fun u ↦ ?_) x
+      change |(∏ p, w p 0 u) * ∏ e, q e (u e) (y e)| ≤ _
+      rw [abs_mul]
+      refine mul_le_mul ?_ (hC' _ _) (abs_nonneg _)
+        (Finset.prod_nonneg fun _ _ ↦ (Real.exp_pos _).le)
+      rw [abs_of_nonneg (Finset.prod_nonneg fun p _ ↦ (hw.pos p 0 u).le)]
+      exact Finset.prod_le_prod₀ (fun p _ ↦ (hw.pos p 0 u).le) fun p _ ↦ (hw.mem p 0 u).2
     · have h1 := hK.mul hA (b := fun u ↦ ∏ p, w p 0 u) (C := ∏ p, Real.exp (c p))
         (Finset.measurable_prod _ fun p _ ↦ hw.measurable p 0) (fun u ↦ by
           rw [abs_of_nonneg (Finset.prod_nonneg fun p _ ↦ (hw.pos p 0 u).le)]
@@ -384,7 +462,7 @@ have the charge `d(e)`, `d(e) = 0` for `e ∉ S`, such that at least `A` of the 
 compensate the charge. Then the integral of `Π_e q_e(x_e, y_e) K(y, a(x)) Φ(x)` is at most
 `M r^A 2^{|S|}` times that without `Φ`. -/
 theorem IsChargedPathKernel.norm_integral_le [DecidableEq P] (hz : MeasurePreserving z μ μ)
-    (h : IsChargedPathKernel z T bd c K) {c₀ : ℝ} (hc0 : 0 ≤ c₀)
+    {q₀ : E → Y → Y → ℝ} (h : IsChargedPathKernel z T bd q₀ c K) {c₀ : ℝ} (hc0 : 0 ≤ c₀)
     (hc₀ : ∀ p, c p ≤ c₀) (hbd : ∀ p, ∀ e ∉ T p, bd p e = 0) {q : E → Y → Y → ℝ}
     (hq : ∀ e, Measurable (Function.uncurry (q e))) (hq0 : ∀ e x y, 0 ≤ q e x y)
     (hqC : ∃ C, ∀ e x y, q e x y ≤ C) (hqz : ∀ e x y, q e (z x) (z y) = q e x y)
@@ -399,7 +477,7 @@ theorem IsChargedPathKernel.norm_integral_le [DecidableEq P] (hz : MeasurePreser
         ∂Measure.pi (fun _ : E ↦ μ) ∂Measure.pi (fun _ : E ↦ μ)‖ ≤
       M * (r ^ A * 2 ^ #S) * ∫ x, ∫ y, (∏ e, q e (x e) (y e)) * K y (fun e ↦ a e (x e))
         ∂Measure.pi (fun _ : E ↦ μ) ∂Measure.pi (fun _ : E ↦ μ) := by
-  obtain ⟨Ω, _, ρ, _, τ, k, f, hτ, hk, hk0, ⟨C, hC⟩, hkz, hf, hK⟩ := h
+  obtain ⟨Ω, _, _, ρ, _, τ, k, f, hτ, -, -, hk, hk0, ⟨C, hC⟩, hkz, hf, hK⟩ := h
   obtain ⟨C', hC'⟩ := hqC
   -- the measures of the links
   set δ : E → (Y × Y) × Ω → ℝ := fun e ξ ↦ q e ξ.1.1 ξ.1.2 * k e ξ.1.2 (a e ξ.1.1) ξ.2 with hδ

@@ -430,6 +430,7 @@ import LGTLean.Examples.SelectedVacuum
 import LGTLean.Examples.SelectedVacuumAreaLaw
 import LGTLean.Examples.SelectedVacuumTorus
 import LGTLean.Examples.SpatialAreaLaw
+import LGTLean.Examples.SpatialAreaLawAllTemperatures
 import LGTLean.Examples.SpatialAreaLawTorus
 import LGTLean.Examples.SpecialUnitaryFermionThermal
 import LGTLean.Examples.SpecialUnitaryFermionicNetwork
@@ -1397,6 +1398,7 @@ import LGTLean.Net.CircuitSubspace
 import LGTLean.Net.ClassHeatKernel
 import LGTLean.Net.ClassKernelOrder
 import LGTLean.Net.ClusterCounting
+import LGTLean.Net.ColouredSurface
 import LGTLean.Net.ColumnChain
 import LGTLean.Net.ColumnChainDegree
 import LGTLean.Net.ColumnSchurTest
@@ -2167,6 +2169,7 @@ import LGTLean.Reduction.BlockOperators
 import LGTLean.Reduction.BoxCompression
 import LGTLean.Reduction.BoxEntropy
 import LGTLean.Reduction.BoxEntropyBasis
+import LGTLean.Reduction.CellKernels
 import LGTLean.Reduction.ChargeConjugation
 import LGTLean.Reduction.ChargeEnds
 import LGTLean.Reduction.ChargeIndex
