@@ -4457,6 +4457,11 @@ string for `SU(2)` at the resonance `2 M ≈ (3/4) a k`, and its survival for al
 `2 M ≈ k a C_F` (`Reduction/{StripString,StripStringBreaking}.lean`, `Examples/SUNStringBreaking.lean`,
 `LGT.FermionChain.exists_string_breaking`), for one order of the staggered masses; for `N ≥ 3` the other order has no broken
 string with two quarks and is open; record in [`conjectures/sun_string_breaking.md`](conjectures/sun_string_breaking.md).
+At the resonance the string breaks and forms again, at all times, with the probabilities `sin² (Ω τ)` and `cos² (Ω τ)`; near it
+the formula of Rabi holds (`Reduction/{TwoLevelOscillation,StringOscillation,StripStringOscillation}.lean`,
+`Examples/SUNStringOscillation.lean`, `LGT.FermionChain.exists_string_oscillation`, `LGT.FermionChain.exists_string_rabi`). `Ω` is
+bounded from both sides by the power `k` of the hopping. Open: an upper bound of `Ω` with the mass in the place of the energy of one
+link; record in [`conjectures/sun_string_oscillation.md`](conjectures/sun_string_oscillation.md).
 For massless fermions and an even number of sites the ground state is unique among all numbers of fermions together, at half
 filling, by the pseudospin (`Reduction/{SpinHalfChainPairs,SpinHalfChainVacuum}.lean`, `Examples/SU2ChainVacuum.lean`,
 `LGT.SU2OpenChain.exists_unique_vacuum`). Open: the same with a staggered mass; record in

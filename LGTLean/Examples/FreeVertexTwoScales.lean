@@ -251,12 +251,13 @@ theorem exists_scaled_terms_of {G : Type*} [Group G] {n : Type*} [Fintype n] [Li
             ((fillingEnergy b plaq β t r hm (nearFilling g x) +
               ξ * ((totalNumber Finset.card x : ℝ) -
                 Fintype.card n * fullNumber s (nearFilling g x)) : ℝ) : ℂ) * ψ x) ∧
-        ∀ {σV : Equiv.Perm V} {σE : Equiv.Perm E} {σP : Equiv.Perm P},
+        (∀ {σV : Equiv.Perm V} {σE : Equiv.Perm E} {σP : Equiv.Perm P},
           MatterLattice.IsLatticeSymmetry Λ plaq σV σE σP → (∀ v, s (σV v) = s v) →
           (∀ g e k, u g (σE e) k = u g e k) → (∀ p, β (σP p) = β p) → (∀ e, t (σE e) = t e) →
           (∀ X, N (X.map (MatterLattice.siteEquiv σV σE).toEmbedding) =
             (N X).map (MatterLattice.siteEquiv σV σE).toEmbedding) →
-          conjFamily (MatterLattice.siteEquiv σV σE) (fockSymmetry b Λ r σV σE) Vt = Vt := by
+          conjFamily (MatterLattice.siteEquiv σV σE) (fockSymmetry b Λ r σV σE) Vt = Vt) ∧
+        IsNearlyLocal (freeSpace b Λ o u Ji m₀ s r) (7 * a) U := by
   -- the constants
   set M := Fintype.card n + 1 with hM
   set c' : ℝ := 1 + 2 * Real.log M with hc'
@@ -292,7 +293,7 @@ theorem exists_scaled_terms_of {G : Type*} [Group G] {n : Type*} [Fintype n] [Li
     (Λ := Λ) (plaq := plaq) (β := β) (t := t)
   set F := effectiveTerms freeSupport hJ (hmod.eq_zero_or_le (n := n))
     (∑ i, couplingFamily b Λ plaq β t r i) with hF
-  obtain ⟨U, T', L, τ', k, ℓ, hs, hL, hℓ0, hℓ, hℓw, hUeq, hUF, hT'S⟩ :=
+  obtain ⟨U, T', L, τ', k, ℓ, hs, hL, hℓ0, hℓ, hℓw, hUeq, hUF, hT'S, hUN⟩ :=
     exists_effective_stage (δ := 1) h𝒞 hJ (hmod.eq_zero_or_le (n := n)) hTb hTs hTP hT₀ hτ ha0
       one_pos ha4 (by linarith)
   obtain ⟨w, hw0, hw, hww⟩ := exists_norm_patternPart_effectiveTerms_le (δ := 1) h𝒞 hJ
@@ -376,7 +377,8 @@ theorem exists_scaled_terms_of {G : Type*} [Group G] {n : Type*} [Fintype n] [Li
     sum_couplingFamily_apply r Finset.univ
   rw [hsum] at hUeq
   refine ⟨U, _, _, v, hV, hVs, hvw', hUeq, fun K₁ h1 h2 ↦ ?_, fun ψ hψ x ↦ ?_,
-    fun {σV σE σP} h hs' hu hβ ht hNσ ↦ ?_⟩
+    fun {σV σE σP} h hs' hu hβ ht hNσ ↦ ?_,
+    fun X₀ A hA ↦ hUN X₀ A fun X hX T hT ↦ hA X hX T (classSpace_le X hT)⟩
   · have h3 : ∀ X, ∀ A ∈ classSpace 𝒮 (freeSpace b Λ o u Ji m₀ s r) X, ∀ ψ ∈ K₁, A ψ ∈ K₁ :=
       fun X A hA ↦ h2 X A (classSpace_le X hA)
     exact ⟨hUF K₁ h1 h3, star_apply_mem_of_forall h𝒞.star_mem hUF h1 h3⟩
