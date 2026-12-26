@@ -666,6 +666,7 @@ import LGTLean.Models.BilayerDimer.FluxFreeFamily
 import LGTLean.Models.BilayerDimer.FluxFreeSector
 import LGTLean.Models.BilayerDimer.FrozenFamily
 import LGTLean.Models.BilayerDimer.LabelSets
+import LGTLean.Models.BilayerDimer.LabelsWithoutFlux
 import LGTLean.Models.BilayerDimer.LargestFragment
 import LGTLean.Models.BilayerDimer.OrderedWord
 import LGTLean.Models.BilayerDimer.SignedSum

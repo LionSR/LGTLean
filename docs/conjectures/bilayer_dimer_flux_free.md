@@ -11,6 +11,7 @@ circumference 6 of the figure in arXiv:2011.10055.
 | **Every fragment has at most `C ρ^X` times the number of states with `W = 0`**, the comparison of the source | `exists_card_fragment_le_flux_zero` |
 | **Finite flux: every fragment with `|W| ≤ (1 - η) X` has at most `C ρ^X` times the number of states with the same `W`** | `exists_card_fragment_le_flux` |
 | **Finite flux: for `ε X ≤ |W| ≤ (1 - η) X` every set of states with flux `W` and given values of all `Q_φ` has at most `C ρ^X` times the number of states with flux `W`** | `exists_card_labels_le` |
+| At `W = 0` the sets with given `Q_φ` are not exponentially small, and one of them contains exponentially many fragments | `exists_large_label_set`, `exists_many_fragments` |
 | The sector is a union of fragments; `𝒬 = Σ_φ φ Q_φ` | `fragment_subset_sector`, `totalCharge_eq_sum` |
 | `𝒬` is the sum of the corner charges, `eq:S3.5` of the source, on the cylinder | `cornerSum_eq`, `mem_sector_iff` |
 
@@ -356,7 +357,12 @@ In Lean only the signs near the levels vary, and the average in step 1 is the or
 
 ## 12. The sets with given `Q_φ` without flux: not exponentially small
 
-**Status: argument on paper, not in Lean.** It was proposed by the session that made the independent checks, and checked here step by step.
+**Status.** The claim was proposed by the session that made the independent checks. A weaker form, which is enough for the consequences, is in Lean (`LabelsWithoutFlux.lean`), for every even circumference `2r`:
+
+- `exists_large_label_set`: for every `σ < 1` there is `c > 0` such that for all `X` some set of states with `W = 0` and given `Q_φ` has at least the part `c σ^X` of the states with `W = 0`.
+- `exists_many_fragments`: for `2r ≥ 4` there are `c > 0` and `τ > 1` such that for all `X` there are `c τ^X` states with `W = 0` and the same values of all `Q_φ`, no two of them connected by flips.
+
+The bound `exp(-C √X log X)` itself is on paper only.
 
 **Claim.** Let `r ≥ 2`. There is `C` such that for every `X ≥ 2` some set of states with `W = 0` and given values of all `Q_φ` has at least the part `exp(-C √X log X)` of the states with `W = 0`.
 
@@ -375,9 +381,6 @@ In Lean only the signs near the levels vary, and the average in step 1 is the or
 
 **The exponent.** The heuristic picture is a lamplighter walk, with a return probability of about `e^{-c X^{1/3}}`: a path that stays in a strip of width `h` costs `e^{-c X/h²}`, and leaves only about `h` labels free. This is a heuristic and not proved. In step 2 the blocks return to 0 at
 fixed places, which costs more than to stay in a strip. The samples up to `X = 80` do not decide the exponent.
-
-**For Lean** the weaker form is enough for both consequences: for every `σ < 1` there is `c > 0` such that for all `X` some set of labels has at least the part `c σ^X`. There `L` is fixed, and the number of sets of labels is a polynomial in `X`. Estimated 200 to 300 lines, with the
-corollary on the number of fragments.
 
 ## Sampling
 
