@@ -19,13 +19,18 @@ the energy with respect to the angle of a plaquette gate is at least `μ² 8 ^ (
 of them once and is repeated `L` times (line 325); the links start in the state `|+⟩` (line 334);
 the cost is the energy (line 386). The theorem holds for every order of the gates in a layer,
 every occupation of the sites in the initial state and all values of the parameters of the
-Hamiltonian. The source does not state the distribution of the angles; here they are independent
-and uniform on `[0, 2 π]`. The penalty terms of the source are constant on a sector of the Gauss
-law, which GI preserves, and are left out.
+Hamiltonian. The source does not
+state the distribution of the angles; here they are independent and uniform on `[0, 2 π]`, which is
+consistent with its data. The penalty terms of the source are constant on a sector of the Gauss law,
+which GI preserves, and are left out.
+
+On a horizontal bond the source prints the gates `X Z Z Y` and `Y Z Z X`, while its Jordan–Wigner
+transformation gives `X Z Z X` and `Y Z Z Y` for the hopping term of the Hamiltonian. The gates are
+taken as printed. The bound does not depend on this, since only the `Z` on the link enters.
 
 The title of the source claims that the circuit is free of barren plateaus, and the evidence is
-numerical. The bound proves this at every fixed depth. It does not hold for deep circuits: see
-`docs/conjectures/z2_circuit_variance.md`.
+numerical. The bound proves this at every fixed depth for the plaquette angles. It does not hold for
+deep circuits: see `docs/conjectures/z2_circuit_variance.md`.
 -/
 
 open Matrix ManyBody ManyBody.PauliVector ManyBody.FormTwo ProbabilityTheory
@@ -213,11 +218,11 @@ theorem card_gates (x : Fin P) (y : Fin 2) :
   rw [h, Finset.card_eq_three]
   exact ⟨_, _, _, by simp, by simp, by simp, rfl⟩
 
-/-- **No barren plateau at fixed depth, on the ladder.** For the circuit GI of arXiv:2507.19203v4
-with any number of layers, each of which contains every gate once in any order, for independent
-uniform angles, and for a plaquette gate `k`, the variance of the derivative of the energy with
-respect to the angle of `k` is at least `μ² 8 ^ (-L)`, with `L` the number of layers. The bound does
-not depend on the number `P` of plaquettes. -/
+/-- **No barren plateau at fixed depth for the plaquette angles of the ladder.** For the circuit
+GI of arXiv:2507.19203v4 with any number of layers, each of which contains every gate once in any
+order, for independent uniform angles, and for a plaquette gate `k`, the variance of the
+derivative of the energy with respect to the angle of `k` is at least `μ² 8 ^ (-L)`, with `L` the
+number of layers. The bound does not depend on the number `P` of plaquettes. -/
 theorem variance_ladder_ge (t M μ : ℝ) (σ : Site P → ZMod 2) (layers : List (List (Gate P)))
     (hl : ∀ l ∈ layers, l.Nodup ∧ ∀ x, x ∈ l) {x : Fin P} (k : Fin layers.flatten.length)
     (hk : layers.flatten.get k = .inr (.inl x)) :
