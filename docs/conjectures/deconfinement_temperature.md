@@ -23,13 +23,16 @@ where `p_s = e^{-s E²}` is the heat kernel. With `Z = ∫ Z(g) dg`, a static qu
 
    Then for every `ε > 0` there is `s₀` such that for `s ≤ s₀` and `L ≥ L₀(s)`, `4 ∣ L`, the mean of `Re tr g_x (tr g_y)*` in the model with the weight `Π K_s` is at least `N² (1 - ε)` for all `x`, `y`.
 
+3. **The definitions for the gauge theory** (`LGTLean/Models/YangMills/LoopLaw.lean`), with plaquettes and without a cutoff: `Z(g) = Tr e^{-H/T} Γ(g)` (`LGT.YangMills.loopPartition`), `Z_{xy}` (`LGT.YangMills.staticPartition`) and `F(x, y)` (`LGT.YangMills.staticFreeEnergy`). `Z(g)` does not depend on the eigenvectors (`LGT.YangMills.loopPartition_eq`).
+4. **Laws comparable with a kernel weight** (`LGT.IsReflectedLaw.law_order`). The first theorem also holds for a reflection positive weight `W` with `c₁^{|V|} Π K ≤ W ≤ c₂^{|V|} Π K`, with `c₂/c₁` in the condition. This is the form for `Z(g)` with plaquettes, if the two hypotheses are proved.
+
 ## 3. What is missing
 
 * **The heat kernel is a heat family.** Paper argument. The second moment is exact, `∫ p_s(u) (N - Re tr u) du = N (1 - e^{-s C_F})`. The second property is `d - Re χ(u) ≤ C ‖u - 1‖² C_λ d` with `x e^{-x} ≤ 1`. The third follows from the inequality of Nash type `p_{2s}(1) ≤ (C r²/s) p_s(1) + 2 / vol(r)` with `r² = ε s`, iterated from the bound `p_s(1) ≤ Z (1 + 1/s)^{2N²}`, which is in Lean (`LGT.RepFunctions.exists_sum_exp_casimir_le_pow`). Positivity: `e^{-s E²}` is the limit of `exp (-(s/ε²) (1 - A_ε))` with averages `A_ε` of translations.
 * **The identification** `Tr e^{-H/T} Γ(g) = Π_e K_s(g_x, g_y)` on the space of wave functions of the library, and of `Z_{xy}` with the partition function of static charges.
 * **Low temperature.** For `s ≥ y₀` one has `K_s = 1 + O(e^{-s C_F})`, and `Z_{xy}/Z ≤ C e^{-c |x - y|}` in every dimension by the expansion in the links with `K_s ≠ 1`. Not in Lean.
 * Together these would give a deconfinement transition of the strong-coupling Hamiltonian in every `D ≥ 2`, with `a/T` between `s₀` and `y₀`.
-* **Plaquettes.** Nothing is proved with a magnetic term. There is no statement on the continuum limit.
+* **Plaquettes.** For `Z(g)` with a magnetic term neither the reflection positivity nor the comparison with `Π K_s` is proved. There is no statement on the continuum limit.
 
 ## 4. The proof of section 2
 

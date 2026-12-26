@@ -50,11 +50,15 @@ Signs of the real `t_e` do not matter, so the staggered phases of the fermions a
 
 ## 4. What is not proved
 
-* *`SU(N)`, `N ≥ 3`.* The staggered density is then not in a multiplet with charged operators, and the theorem of section 3 says nothing. The symmetry that exchanges the two sublattices is discrete, and order at `T > 0`, `D = 2` is expected at strong coupling: `chiral_order_temperature.md`. That is a paper argument with an unproved step, so a difference between `N = 2` and `N ≥ 3` is not established here.
+* *`SU(N)`, `N ≥ 3`.* The staggered density is then not in a multiplet with charged operators, and the theorem of section 3 says nothing.
 * *`D ≥ 3`.* The shells grow faster and the bound on the sum over the links is lost.
 * *`T = 0`.* The exponents tend to zero. For `N = 2` a unique ground state is invariant under the `SU(2)` of section 2, and the identity of section 2 holds in it; with a gap uniform in the volume the usual clustering would exclude order. This is not in Lean.
 * *A quasi-long-range phase.* The theorem allows a slow power law. For the `SU(2)` symmetry of section 2 exponential decay is expected at every `T > 0`, as in two-dimensional magnets with a non-abelian symmetry; this is not proved.
 * The infinite volume is not constructed, and there is no statement on the continuum limit. The exponents are not optimized.
+
+### 4.1 Two colours against three or more, `D = 2`
+
+For `SU(N)`, `N ≥ 3`, on the torus `(ℤ/L)²` with `4 ∣ L`, the staggered hopping amplitudes of modulus `θ` with antiperiodic boundary conditions in both directions, one coefficient `β ≤ 0` of all plaquettes, `|β| ≤ K θ`, and `θ ≤ x₀ a`, the staggered density is ordered at low temperature: `⟨s_v s_w⟩ ≥ 1 - δ` for all `v`, `w` and `L ≥ L₀`, if `T ≤ j/y₀`, `j = θ²/(a C_F)` (`LGT.YangMills.exists_staggered_order_of_nonpos`, by reflection positivity, `chiral_order_temperature.md`). For `SU(2)` with the same couplings section 3 excludes order at every `T > 0`. So for these couplings the difference between `N = 2` and `N ≥ 3` in two dimensions is a pair of theorems. For other couplings the order for `N ≥ 3` is not proved.
 
 ## 5. The proof
 
