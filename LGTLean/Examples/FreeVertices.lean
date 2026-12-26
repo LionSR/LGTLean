@@ -3,6 +3,7 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
+import LGTLean.Examples.FillingGapTorus
 import LGTLean.Examples.HoppingNumbers
 import LGTLean.Examples.MassiveVacuum
 import LGTLean.Examples.PatternCreators
@@ -139,16 +140,77 @@ theorem IsNumberSymmetry.freeEnergy_eq
 
 variable [Fintype V] [Fintype E]
 
+/-! ### The number of the fermions -/
+
+/-- The number of the fermions in a configuration. -/
+abbrev fermionCount (x : E ⊕ V → κ × Finset n) : ℕ := totalNumber (κ := κ) Finset.card x
+
+variable (b Λ) in
+/-- The phase `ζ` for every fermion. -/
+def numberPhase (ζ : ℂˣ) : ConfigL2 (E ⊕ V) (κ × Finset n) →L[ℂ] ConfigL2 (E ⊕ V) (κ × Finset n) :=
+  twistL2 (FermionFock.basis n) Finset.card b Λ (fun _ : V ↦ FermionFock.matter D) 1 fun _ ↦ ζ
+
+theorem numberPhase_apply (hl : ∀ g, IsAdjoint b (leftHom D g) (leftHom D g⁻¹)) {ζ : ℂˣ}
+    (hζ : ‖(ζ : ℂ)‖ = 1) (ψ : ConfigL2 (E ⊕ V) (κ × Finset n)) (x : E ⊕ V → κ × Finset n) :
+    numberPhase b Λ ζ ψ x = (ζ : ℂ) ^ fermionCount x * ψ x := by
+  rw [numberPhase, twistL2, extendL2_apply_of_eigen (isL2Bounded_twist hl fun _ ↦ hζ)
+    (fun k ↦ twist_one_left_basis (fun _ ↦ ζ) k), Finset.prod_pow_eq_pow_sum]
+  rfl
+
+/-- An operator that commutes with the phases preserves the number of the fermions. -/
+theorem fermionCount_eq_of_commute (hl : ∀ g, IsAdjoint b (leftHom D g) (leftHom D g⁻¹))
+    {A : ConfigL2 (E ⊕ V) (κ × Finset n) →L[ℂ] ConfigL2 (E ⊕ V) (κ × Finset n)}
+    (hA : ∀ ζ : ℂˣ, ‖(ζ : ℂ)‖ = 1 → Commute (numberPhase b Λ ζ) A)
+    {x y : E ⊕ V → κ × Finset n} (hxy : A (ketL2 y) x ≠ 0) : fermionCount x = fermionCount y := by
+  set M := fermionCount x + fermionCount y + 1 with hM
+  have hprim := Complex.isPrimitiveRoot_exp M (by omega)
+  set w := Complex.exp (2 * Real.pi * Complex.I / M) with hw
+  have hn : ‖w‖ = 1 := hprim.norm'_eq_one (by omega)
+  let ζ : ℂˣ := Units.mk0 w (by rw [hw]; exact Complex.exp_ne_zero _)
+  have h1 := DFunLike.congr_fun (hA ζ hn).eq (ketL2 y)
+  have h2 : numberPhase b Λ ζ (ketL2 y) = (w ^ fermionCount y) • ketL2 y :=
+    lp.ext (funext fun k ↦ by
+      rw [numberPhase_apply hl hn, lp.coeFn_smul, Pi.smul_apply, smul_eq_mul, ketL2_apply]
+      by_cases hk : k = y
+      · rw [hk]; rfl
+      · rw [ite_eq_right hk, mul_zero, mul_zero])
+  change numberPhase b Λ ζ (A (ketL2 y)) = A (numberPhase b Λ ζ (ketL2 y)) at h1
+  have h3 := congrArg (fun φ : ConfigL2 (E ⊕ V) (κ × Finset n) ↦ φ x) h1
+  simp only [h2, map_smul] at h3
+  rw [numberPhase_apply hl hn] at h3
+  exact hprim.pow_inj (by omega) (by omega) (mul_right_cancel₀ hxy h3)
+
+variable (b Λ) in
+/-- **The symmetries of the local operators**: the gauge transformations, the signs of the idle
+factors, and the phases of the fermions. -/
+def freeSymmetries (o : κ) :
+    Set (ConfigL2 (E ⊕ V) (κ × Finset n) →L[ℂ] ConfigL2 (E ⊕ V) (κ × Finset n)) :=
+  energySymmetries b Λ o 1 ∪ {W | ∃ ζ : ℂˣ, ‖(ζ : ℂ)‖ = 1 ∧ W = numberPhase b Λ ζ}
+
+theorem isNumberSymmetry_numberPhase (hl : ∀ g, IsAdjoint b (leftHom D g) (leftHom D g⁻¹))
+    {ζ : ℂˣ} (hζ : ‖(ζ : ℂ)‖ = 1) : IsNumberSymmetry (n := n) o u (numberPhase b Λ ζ) := by
+  have h1 : ∀ x y : E ⊕ V → κ × Finset n, numberPhase b Λ ζ (ketL2 y) x ≠ 0 → x = y :=
+    fun x y h ↦ by
+      by_contra h0
+      rw [numberPhase_apply hl hζ, ketL2_apply, ite_eq_right h0, mul_zero] at h
+      exact h rfl
+  exact
+    { mem_unitary := twistL2_mem_unitary hl fun _ ↦ hζ
+      electric := fun x y hxy _ _ ↦ by rw [h1 x y hxy]
+      card_eq_or := fun x y hxy ↦ .inl fun _ ↦ by rw [h1 x y hxy]
+      idle := fun x y hxy _ ↦ by rw [h1 x y hxy]
+      card_eq := fun x y hxy _ ↦ by rw [h1 x y hxy] }
+
 /-! ### The local operators -/
 
 variable (b Λ o u s m₀ Ji) in
-/-- **The even local operators that commute with the gauge transformations** and with the signs of
-the idle factors. -/
+/-- **The even local operators that commute with the gauge transformations**, with the signs of
+the idle factors, and with the number of the fermions. -/
 def freeSpace (r : V ↪ ℕ) : Finset (E ⊕ V) →
     Submodule ℂ (ConfigL2 (E ⊕ V) (κ × Finset n) →L[ℂ] ConfigL2 (E ⊕ V) (κ × Finset n)) :=
   letI := rankOrder r
   symmetricSpace (freeEnergy o u s m₀ Ji) freeSupport
-    (vertexParity (E := E) (κ := κ) (fockSign V n) ∅) vertexRel Set.univ (energySymmetries b Λ o 1)
+    (vertexParity (E := E) (κ := κ) (fockSign V n) ∅) vertexRel Set.univ (freeSymmetries b Λ o)
 
 variable (hl : ∀ g, IsAdjoint b (leftHom D g) (leftHom D g⁻¹))
   (hr : ∀ g, IsAdjoint b (rightHom D g) (rightHom D g⁻¹))
@@ -176,7 +238,10 @@ theorem isPatternSpace_free
     IsPatternSpace (freeEnergy (n := n) o u s m₀ Ji) freeSupport
       (freeSpace b Λ o u Ji m₀ s r) 0 := by
   let _ := rankOrder r
-  have hsym := isNumberSymmetry_of_mem (Λ := Λ) (o := o) hl hr hU hu
+  have hsym : ∀ U ∈ freeSymmetries (n := n) b Λ o, IsNumberSymmetry o u U := by
+    rintro U (hU' | ⟨ζ, hζ, rfl⟩)
+    exacts [isNumberSymmetry_of_mem (Λ := Λ) (o := o) hl hr hU hu U hU',
+      isNumberSymmetry_numberPhase hl hζ]
   exact isPatternSpace_symmetricSpace_zero (isOddOrder_vertexParity _ ∅)
     (fun _ _ _ _ _ ↦ Set.mem_univ _) (fun U hU' ↦ (hsym U hU').mem_unitary)
     (fun X hX A hA ↦ ((mem_symmetricSpace hX).1 hA).2.1)
@@ -189,7 +254,7 @@ theorem mem_freeSpace {X : Finset (E ⊕ V)}
     letI := rankOrder r
     A ∈ freeSpace b Λ o u Ji m₀ s r X ↔
       A ∈ fermionRegion (vertexParity (E := E) (κ := κ) (fockSign V n) ∅) vertexRel X ∧
-        ∀ U ∈ energySymmetries b Λ o 1, Commute U A := by
+        ∀ U ∈ freeSymmetries b Λ o, Commute U A := by
   let _ := rankOrder r
   exact (mem_symmetricSpace (Set.mem_univ X)).trans
     ⟨fun h ↦ ⟨h.1, h.2.2⟩, fun h ↦ ⟨h.1, isAdmissible_of_mem_fermionRegion r h.1, h.2⟩⟩
@@ -200,9 +265,51 @@ theorem freeSpace_apply_mem_physicalSubspace {X : Finset (E ⊕ V)}
     (hA : A ∈ freeSpace b Λ o u Ji m₀ s r X) {ψ : ConfigL2 (E ⊕ V) (κ × Finset n)}
     (hψ : ψ ∈ physicalSubspace b (FermionFock.basis n) Λ (fun _ : V ↦ FermionFock.matter D) o ∅) :
     A ψ ∈ physicalSubspace b (FermionFock.basis n) Λ (fun _ : V ↦ FermionFock.matter D) o ∅ :=
-  apply_mem_physicalSubspace (C := 1) hl hr hU ((mem_freeSpace r).1 hA).2 hψ
+  apply_mem_physicalSubspace (C := 1) hl hr hU
+    (fun U hU' ↦ ((mem_freeSpace r).1 hA).2 U (.inl hU')) hψ
+
+omit hr hU in
+/-- The local operators preserve the number of the fermions. -/
+theorem fermionCount_eq_of_mem_freeSpace {X : Finset (E ⊕ V)}
+    {A : ConfigL2 (E ⊕ V) (κ × Finset n) →L[ℂ] ConfigL2 (E ⊕ V) (κ × Finset n)}
+    (hA : A ∈ freeSpace b Λ o u Ji m₀ s r X) {x y : E ⊕ V → κ × Finset n}
+    (hxy : A (ketL2 y) x ≠ 0) : fermionCount x = fermionCount y :=
+  fermionCount_eq_of_commute hl
+    (fun ζ hζ ↦ ((mem_freeSpace r).1 hA).2 _ (.inr ⟨ζ, hζ, rfl⟩)) hxy
+
+omit hr hU in
+/-- The local operators preserve the states with a given number of fermions. -/
+theorem freeSpace_apply_mem_numberSubspace {X : Finset (E ⊕ V)}
+    {A : ConfigL2 (E ⊕ V) (κ × Finset n) →L[ℂ] ConfigL2 (E ⊕ V) (κ × Finset n)}
+    (hA : A ∈ freeSpace b Λ o u Ji m₀ s r X) {M : ℕ} {ψ : ConfigL2 (E ⊕ V) (κ × Finset n)}
+    (hψ : ψ ∈ numberSubspace κ V E Finset.card M) :
+    A ψ ∈ numberSubspace κ V E Finset.card M := fun x hx ↦ by
+  refine (hasSum_apply_ketL2 A ψ x).unique ?_
+  refine (hasSum_zero (α := ℂ) (β := E ⊕ V → κ × Finset n)).congr_fun fun y ↦ ?_
+  by_cases hy : fermionCount y = M
+  · have h1 : A (ketL2 y) x = 0 := by
+      by_contra h0
+      exact hx ((fermionCount_eq_of_mem_freeSpace hl r hA h0).trans hy)
+    rw [h1, mul_zero]
+  · rw [hψ y hy, zero_mul]
 
 /-! ### The couplings -/
+
+omit hl hr in
+/-- The couplings preserve the number of the fermions. -/
+theorem fermionCount_of_quarkTerm_ne_zero (hUl : IsUnitaryLink b f (linkU D) (linkUrev D))
+    (i : P ⊕ E) {x y : E ⊕ V → κ × Finset n}
+    (h : quarkTerm b Λ plaq β t r i (ketL2 y) x ≠ 0) : fermionCount x = fermionCount y := by
+  rcases i with p | e
+  · exact Finset.sum_congr rfl fun v _ ↦ card_of_quarkTerm_plaquette_ne_zero hU hUl r p h v
+  · have key : ∀ a a' : V, ∑ v, (((if a = v then 1 else 0) + if a' = v then -1 else 0 : ℝ)) = 0 :=
+      fun a a' ↦ by simp [Finset.sum_add_distrib]
+    have h1 : ((fermionCount x : ℕ) : ℝ) = (fermionCount y : ℕ) := by
+      rw [fermionCount, fermionCount, totalNumber, totalNumber]
+      push_cast
+      rcases card_of_quarkTerm_hop_ne_zero hU hUl r e h with h2 | h2 <;>
+        rw [Finset.sum_congr rfl fun v _ ↦ h2 v, Finset.sum_add_distrib, key, add_zero]
+    exact_mod_cast h1
 
 /-- **The couplings are local operators.** -/
 theorem quarkTerm_mem_freeSpace [Nonempty κ]
@@ -211,8 +318,23 @@ theorem quarkTerm_mem_freeSpace [Nonempty κ]
   let _ := rankOrder r
   have hF := MatterLattice.isFermionMatter_fock_lattice (V := V) hU
   refine (mem_freeSpace r).2 ⟨hF.fermionCoupling_mem_evenNet r hUl i, ?_⟩
-  rintro _ (rfl | ⟨g, rfl⟩ | ⟨c, rfl⟩)
-  exacts [Commute.one_left _, hF.commute_gaugeL2 hUl r hl hr g i, hF.commute_idleSign hUl r o ∅ c i]
+  rintro _ ((rfl | ⟨g, rfl⟩ | ⟨c, rfl⟩) | ⟨ζ, hζ, rfl⟩)
+  · exact Commute.one_left _
+  · exact hF.commute_gaugeL2 hUl r hl hr g i
+  · exact hF.commute_idleSign hUl r o ∅ c i
+  · refine ext_ketL2_apply fun x y ↦ ?_
+    change numberPhase b Λ ζ (quarkTerm b Λ plaq β t r i (ketL2 y)) x =
+      quarkTerm b Λ plaq β t r i (numberPhase b Λ ζ (ketL2 y)) x
+    have h2 : numberPhase b Λ ζ (ketL2 y) = ((ζ : ℂ) ^ fermionCount y) • ketL2 y :=
+      lp.ext (funext fun k ↦ by
+        rw [numberPhase_apply hl hζ, lp.coeFn_smul, Pi.smul_apply, smul_eq_mul, ketL2_apply]
+        by_cases hk : k = y
+        · rw [hk]
+        · rw [ite_eq_right hk, mul_zero, mul_zero])
+    rw [h2, map_smul, numberPhase_apply hl hζ, lp.coeFn_smul, Pi.smul_apply, smul_eq_mul]
+    by_cases h0 : quarkTerm b Λ plaq β t r i (ketL2 y) x = 0
+    · rw [h0, mul_zero, mul_zero]
+    · rw [fermionCount_of_quarkTerm_ne_zero hU r hUl i h0]
 
 variable (b Λ plaq β t) in
 /-- **The family of a coupling**: the plaquette or the hopping term on its sites. -/

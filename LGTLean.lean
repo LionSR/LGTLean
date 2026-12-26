@@ -2247,6 +2247,7 @@ import LGTLean.Reduction.EdgeSymmetry
 import LGTLean.Reduction.EdgeSymmetryFactors
 import LGTLean.Reduction.EdgeSymmetryFamily
 import LGTLean.Reduction.EffectivePair
+import LGTLean.Reduction.EffectiveReach
 import LGTLean.Reduction.EffectiveSeries
 import LGTLean.Reduction.EffectiveStar
 import LGTLean.Reduction.EffectiveSymmetry
