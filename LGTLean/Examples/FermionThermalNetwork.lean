@@ -316,12 +316,14 @@ theorem exists_isUnitaryProductFamily_encoded (r : V ↪ ℕ) (hF : IsFermionMat
     (fun w s hs s' hs' ↦ (hΛ.toIsPlacement.edist_symmetrySites_le w s hs s' hs').trans
       (by simp only [h𝔅, matterBounds]; norm_num))
     fun s ↦ (card_symmetrySites_le s).trans (by simp only [h𝔅, matterBounds]; omega)
-  have hflip : ∀ p : (Pq ⊕ E) ⊕ V, termFlips Γ Λ pos p = ∅ ∨ ∃ f, termFlips Γ Λ pos p = {f} := by
+  have hflip : ∀ p : (Pq ⊕ E) ⊕ V, ∃ I, IsEdgeString Γ I (termFlips Γ Λ pos p)
+      ((termFlips Γ Λ pos p).biUnion Γ.dressing) := by
     rintro ((p | e) | v)
-    · exact .inl rfl
+    · exact ⟨∅, isEdgeString_empty⟩
     · rcases isEdgeOf_linkEdge hΛ.toIsPlacement hΓ e with ⟨h3, -⟩ | ⟨f, h3, -⟩
-      exacts [.inl h3, .inr ⟨f, h3⟩]
-    · exact .inl rfl
+      · rw [h3]; exact ⟨∅, isEdgeString_empty⟩
+      · rw [h3, Finset.singleton_biUnion]; exact ⟨_, isEdgeString_singleton f⟩
+    · exact ⟨∅, isEdgeString_empty⟩
   exact isUnitaryProductFamily_enlarged (Γ := Γ)
     (w := freeParity x₀ (positionParity κ (fun _ ↦ 1) pos q))
     (o := (o, μ₀)) (pos := pos) (plaq := plaq) (D := 𝔅) (ps' := fieldPos φ pos Γ)

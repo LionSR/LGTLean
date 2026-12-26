@@ -158,7 +158,7 @@ theorem mem_links_of_pathBits {x y : P} (p : Γ.Path x y) {f : F} (hf : pathBits
 
 variable [Fintype I] [Fintype Q] {pos : S → P} {plaq : Q → Σ x : P, Γ.Path x x}
   {𝒜 : I → Set (Module.End ℂ ((S → α) →₀ ℂ) × (S → Module.End ℂ M))} {Sg : I → Finset S}
-  {Pt : Type*} {Y Y' : Pt → Module.End ℂ ((S → α) →₀ ℂ)} {R : Pt → Finset F} {z : Pt → ℂ}
+  {Pt : Type*} {Y Y' : Pt → Module.End ℂ ((S → α) →₀ ℂ)} {R Z : Pt → Finset F} {z : Pt → ℂ}
 
 /-- **The family is a local symmetry of the dressed Hamiltonian.** `𝒜` is a family of products of
 unitary operators for the system itself, stated here for a Hamiltonian without interaction terms,
@@ -170,7 +170,7 @@ theorem isUnitaryProductFamily_enlarged {D₀ D : PlanarBounds} {Λ' : Finset (�
     {A : Pt → Finset S} {C : ℝ} {N : ℕ} (hY : ∀ p, IsSiteTerm f (A p) (Y p) (Y' p) C N)
     (hYs : ∀ p, ShiftsParity Γ w (bitsOf (R p)) (extendL2 (configBasisL2 S α) (Y p)) ∧
       ShiftsParity Γ w (bitsOf (R p)) (extendL2 (configBasisL2 S α) (Y' p)))
-    (hR : ∀ p, R p = ∅ ∨ ∃ f, R p = {f})
+    (hR : ∀ p, ∃ I, IsEdgeString Γ I (R p) (Z p))
     (h𝒜Y : ∀ i, ∀ a ∈ 𝒜 i, ∀ p, Commute a.1 (Y p) ∧ Commute a.1 (Y' p))
     (h𝒜s : ∀ i, ∀ a ∈ 𝒜 i,
       ShiftsParity Γ w (fun _ ↦ false) (extendL2 (configBasisL2 S α) a.1))
@@ -179,8 +179,8 @@ theorem isUnitaryProductFamily_enlarged {D₀ D : PlanarBounds} {Λ' : Finset (�
       (planeDomainGraph Λ').edist (ps' y) (ps' y') ≤ D.R)
     (hcard : ∀ y, (Finset.univ.filter fun i ↦ y ∈ enlargedSites Γ pos plaq Sg i).card ≤ D.n) :
     IsUnitaryProductFamily (qubitBasis B) D ps'
-      (fun p ↦ hermitianTerm (z p) (liftEnd F (Y p) * edgeEnd S α (R p) ((R p).biUnion Γ.dressing))
-        (liftEnd F (Y' p) * edgeEndAdjoint S α (R p) ((R p).biUnion Γ.dressing)))
+      (fun p ↦ hermitianTerm (z p) (liftEnd F (Y p) * edgeEnd S α (R p) (Z p))
+        (liftEnd F (Y' p) * edgeEndAdjoint S α (R p) (Z p)))
       (fun l : α × Bool ↦ f l.1) (fun y l ↦ Sum.elim u uF y l.1)
       (enlargedFamily B Γ w o pos plaq 𝒜) (enlargedSites Γ pos plaq Sg) := by
   classical
@@ -195,16 +195,16 @@ theorem isUnitaryProductFamily_enlarged {D₀ D : PlanarBounds} {Λ' : Finset (�
     fun h ↦ h.product.isL2Bounded h.product_adjoint h.isAdjoint h.adjoint_mul
   -- a member that commutes with the two operators of a term
   have hterm : ∀ {X : Module.End ℂ ((S ⊕ F → α × Bool) →₀ ℂ)}, IsL2Bounded 𝐂 X 1 →
-      (∀ p, Commute X (liftEnd F (Y p) * edgeEnd S α (R p) ((R p).biUnion Γ.dressing)) ∧
-        Commute X (liftEnd F (Y' p) * edgeEnd S α (R p) ((R p).biUnion Γ.dressing))) →
+      (∀ p, Commute X (liftEnd F (Y p) * edgeEnd S α (R p) (Z p)) ∧
+        Commute X (liftEnd F (Y' p) * edgeEnd S α (R p) (Z p))) →
       ∀ p, Commute (extendL2 𝐂 X) (hermitianTerm (z p)
-        (liftEnd F (Y p) * edgeEnd S α (R p) ((R p).biUnion Γ.dressing))
-        (liftEnd F (Y' p) * edgeEndAdjoint S α (R p) ((R p).biUnion Γ.dressing))) := by
+        (liftEnd F (Y p) * edgeEnd S α (R p) (Z p))
+        (liftEnd F (Y' p) * edgeEndAdjoint S α (R p) (Z p))) := by
     intro X hX hc p
-    have hd := isSiteTerm_dressedEnd (F := F) (R := R p) (Z := (R p).biUnion Γ.dressing) (hY p)
+    have hd := isSiteTerm_dressedEnd (F := F) (R := R p) (Z := Z p) (hY p)
     have h2 := hd.isL2Bounded_smul_add (z p)
     have h3 : Commute X (liftEnd F (Y' p) *
-        edgeEndAdjoint S α (R p) ((R p).biUnion Γ.dressing)) := by
+        edgeEndAdjoint S α (R p) (Z p)) := by
       rw [edgeEndAdjoint, mul_smul_comm]
       exact (hc p).2.smul_right _
     have h4 := ((hc p).1.smul_right (z p)).add_right (h3.smul_right (star (z p)))
@@ -323,7 +323,8 @@ theorem isUnitaryProductFamily_enlarged {D₀ D : PlanarBounds} {Λ' : Finset (�
       · obtain ⟨A', h1⟩ := hsnd (.inr (.inr p')) a ha
         refine hterm (hb h1) fun p ↦ ?_
         rw [ha.1]
-        have h2 := commute_fluxEnd_edgeEnd (S := S) (α := α) (hclosed p') (hR p)
+        obtain ⟨I, hI⟩ := hR p
+        have h2 := commute_fluxEnd_edgeEnd (S := S) (α := α) (hclosed p') hI
         exact ⟨(commute_liftEnd_fluxEnd _ _).symm.mul_right h2,
           (commute_liftEnd_fluxEnd _ _).symm.mul_right h2⟩
     nonempty := by
