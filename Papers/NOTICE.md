@@ -271,6 +271,8 @@ their publishers. The top-level `LICENSE` does not apply to them.
 | [arXiv:2404.18447v2](https://arxiv.org/abs/2404.18447v2) | The PRODSAT phase of random quantum satisfiability | Joon Lee, Nicolas Macris, Jean Bernoulli Ravelomanana, Perrine Vantalon | `Conclusion.tex` | CC BY 4.0 |
 | [arXiv:2206.06472v5](https://arxiv.org/abs/2206.06472v5) | Trimer covers in the triangular grid: twenty mostly open problems | James Propp | `arxiv-2026-12-09.tex` | CC BY 4.0 |
 | [arXiv:2602.22515v1](https://arxiv.org/abs/2602.22515v1) | Confined and Deconfined Phases of Qubit Regularized Lattice Gauge Theories | Shailesh Chandrasekharan | `paper.tex` | CC BY 4.0 |
+| [arXiv:2607.06050v2](https://arxiv.org/abs/2607.06050v2) | Genuine Multi-Entropy in the Toric Code | Sriram Akella, Norihiro Iizuka, Akihiro Miyata | `main.tex` | non-exclusive-distrib 1.0 |
+| [arXiv:2612.15680v1](https://arxiv.org/abs/2612.15680v1) | Collapse of Genuine Multi-Entropy in Gaussian States | Hugo A. Camargo, Norihiro Iizuka, Mitsuhiro Nishida | `GM_Gaussianv1.tex` | non-exclusive-distrib 1.0 |
 
 arXiv:2410.18947, arXiv:2206.08909 and arXiv:2110.06942 are published under CC BY 4.0 and could be vendored with
 attribution; they are kept link only so that the directory has one rule.

@@ -22,7 +22,8 @@ have numerically verified this for small system sizes on a square lattice."
 
 **Local fix (charges):** the sentence is read as a statement for each value of the charges of
 `eq:PFsymmetries`. These are introduced in lines 949-957 for every bipartite lattice and are
-conserved, so that configurations with different charges are not connected.
+conserved, so that configurations with different charges are not connected. See
+`docs/paper-gaps/mm21_pair_flip_charges.tex`.
 
 The proof builds the rectangle from blocks of `2 × 3` sites. Some condition on the graph is needed:
 on a cycle with six vertices and four colours the statement is false, by direct enumeration

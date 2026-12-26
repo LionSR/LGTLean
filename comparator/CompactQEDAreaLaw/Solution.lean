@@ -3,7 +3,7 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
-import LGTLean.Examples.CompactQEDScan
+import LGTLean.Examples.CompactQEDAreaLaw
 
 /-!
 # The area law for compact QED in 2+1 dimensions without a cutoff, given the gap: proofs
@@ -188,8 +188,9 @@ theorem mem_region {A : Finset (Vertex L)} {v : Vertex L} :
 
 theorem linksOf_eq (A : Finset (Vertex L)) : linksOf A = LGT.CompactQED.linksOf (region A) := by
   ext e
-  rw [LGT.CompactQED.mem_linksOf, mem_region, linksOf, Finset.mem_filter]
-  exact and_iff_right (Finset.mem_univ e)
+  rw [linksOf, Finset.mem_filter, ← mem_region (A := A)]
+  simp only [LGT.CompactQED.linksOf, ManyBody.mem_sitesOver, Finset.mem_univ, true_and]
+  exact Iff.rfl
 
 theorem card_edgeBoundary_le (A : Finset (Vertex L)) :
     (ManyBody.edgeBoundary (ManyBody.planeDomainGraph (ManyBody.rectangularDomain L L))

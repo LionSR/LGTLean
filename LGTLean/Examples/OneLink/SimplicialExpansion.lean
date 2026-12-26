@@ -9,8 +9,8 @@ import LGTLean.Examples.OneLink.SimplicialExistence
 /-!
 # The `1/d` expansion of the simplicial chiral models at criticality
 
-hep-lat/9609003, after `β_c d = 1`: "The combinations `(a_c + b_c)/2` and `a_c b_c` admit a `1/d`
-expansion, and the coefficients of the expansion are found numerically to be integer numbers up to
+hep-lat/9609003, after `β_c d = 1`: the combinations `(a_c + b_c)/2` and `a_c b_c` have a `1/d`
+expansion, "and the coefficients of the expansion are found numerically to be integer numbers up to
 order `d ^ {-8}`." Here the coefficients are proved to be integers to all orders
 (`LGT.OneLink.exists_integer_expansion`), for the solutions `LGT.OneLink.IsCriticalDensity` of the
 critical equation whose support shrinks as `d → ∞`, which is the regime of the source's expansion.
