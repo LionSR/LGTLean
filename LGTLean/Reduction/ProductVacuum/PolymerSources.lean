@@ -8,8 +8,8 @@ import LGTLean.Reduction.ProductVacuum.ThermalDecay
 /-!
 # Two sources in a polymer expansion
 
-Let `A C` be numbers for the finite sets `C` of polymers `γ` with the sites `J γ`, multiplicative for
-sets without a common site, with `|A C| ≤ Π_{γ ∈ C} v γ` and small `v`. Let `s₀` and `s₁` be two
+Let `A C` be numbers for the finite sets `C` of polymers `γ` with the sites `J γ`, multiplicative
+for sets without a common site, with `|A C| ≤ Π_{γ ∈ C} v γ` and small `v`. Let `s₀` and `s₁` be two
 polymers at one site each, the *sources*. The sums `S₀₀`, `S₁₀`, `S₀₁`, `S₁₁` over the sets that
 contain none of the sources, at most `s₀`, at most `s₁`, and any of them satisfy
 

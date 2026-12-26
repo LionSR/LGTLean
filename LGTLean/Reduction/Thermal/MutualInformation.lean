@@ -51,13 +51,13 @@ variable {m n : Type*} [Fintype m] [Fintype n] [DecidableEq m] [DecidableEq n] {
 def incl (ι : m → n) : Matrix n m ℂ := (1 : Matrix n n ℂ).submatrix id ι
 
 omit [Fintype m] [Fintype n] [DecidableEq m] in
-theorem incl_apply (i : n) (k : m) : incl ι i k = if i = ι k then 1 else 0 := one_apply
+theorem incl_apply (i : n) (k : m) : incl ι i k = if i = ι k then 1 else 0 := Matrix.one_apply
 
 omit [Fintype m] [DecidableEq m] in
 theorem conjTranspose_incl_mul_mul_incl (M : Matrix n n ℂ) :
     (incl ι)ᴴ * M * incl ι = M.submatrix ι ι := by
   ext k l
-  simp [mul_apply, incl_apply]
+  simp [Matrix.mul_apply, incl_apply]
 
 omit [Fintype m] in
 theorem conjTranspose_incl_mul_incl (hι : ι.Injective) : (incl ι)ᴴ * incl ι = 1 := by
@@ -71,9 +71,9 @@ def extend (ι : m → n) (M : Matrix m m ℂ) : Matrix n n ℂ := incl ι * M *
 omit [Fintype n] [DecidableEq m] in
 theorem extend_apply' (M : Matrix m m ℂ) (i j : n) :
     extend ι M i j = ∑ k, ∑ l, if i = ι k ∧ j = ι l then M k l else 0 := by
-  rw [extend, mul_apply, Finset.sum_comm]
+  rw [extend, Matrix.mul_apply, Finset.sum_comm]
   refine Finset.sum_congr rfl fun l _ ↦ ?_
-  rw [mul_apply, conjTranspose_apply, incl_apply, Finset.sum_mul]
+  rw [Matrix.mul_apply, conjTranspose_apply, incl_apply, Finset.sum_mul]
   refine Finset.sum_congr rfl fun k _ ↦ ?_
   rw [incl_apply]
   by_cases h1 : i = ι k <;> by_cases h2 : j = ι l <;> simp [h1, h2]
@@ -374,7 +374,7 @@ theorem constrainedGibbs_eq (h : ∀ x y, H x y ≠ 0 → (C x ↔ C y)) :
   set HC := H.submatrix (Subtype.val : {x // C x} → n) Subtype.val
   have hVV : V * Vᴴ = diagonal fun x ↦ if C x then 1 else 0 := by
     ext x y
-    rw [mul_apply, diagonal_apply]
+    rw [Matrix.mul_apply, diagonal_apply]
     simp only [conjTranspose_apply, V, incl_apply]
     by_cases hx : C x
     · rw [Finset.sum_eq_single ⟨x, hx⟩]
@@ -394,7 +394,7 @@ theorem constrainedGibbs_eq (h : ∀ x y, H x y ≠ 0 → (C x ↔ C y)) :
   have hinter : Vᴴ * (-H) = -HC * Vᴴ := by
     rw [Matrix.mul_neg, Matrix.neg_mul, neg_inj]
     ext x y
-    rw [mul_apply, mul_apply]
+    rw [Matrix.mul_apply, Matrix.mul_apply]
     simp only [conjTranspose_apply, V, incl_apply, HC, submatrix_apply]
     rw [Finset.sum_eq_single x.1 (fun z _ hz ↦ by simp [hz]) (by simp)]
     by_cases hy : C y
@@ -427,7 +427,7 @@ theorem gibbs_submatrix {m n : Type*} [Fintype m] [Fintype n] [DecidableEq m] [D
     have h := mul_exp_eq_exp_mul_of_mul_eq (incl e) (-(H.submatrix e e)) (-H) (by
       rw [Matrix.mul_neg, Matrix.neg_mul, neg_inj]
       ext x y
-      rw [mul_apply, mul_apply]
+      rw [Matrix.mul_apply, Matrix.mul_apply]
       simp only [incl_apply, submatrix_apply]
       rw [Finset.sum_eq_single (e.symm x) (fun z _ hz ↦ ?_) (by simp),
         Finset.sum_eq_single (e y) (fun z _ hz ↦ by simp [hz]) (by simp)]
@@ -478,7 +478,7 @@ theorem submatrix_sectorIncl_kronecker (A : Matrix a a ℂ) (B : Matrix b b ℂ)
   by_cases hq : q = q'
   · subst hq
     rw [blockDiagonal'_apply_eq]
-    simp [sectorIncl, one_apply, Subtype.ext_iff]
+    simp [sectorIncl, Matrix.one_apply, Subtype.ext_iff]
   · rw [blockDiagonal'_apply_ne _ _ _ hq]
     have hx : x.1 ≠ x'.1 := fun h ↦ hq (Subtype.ext (x.2.symm.trans ((congrArg f h).trans x'.2)))
     have hy : y.1 ≠ y'.1 := fun h ↦ hq (Subtype.ext (y.2.symm.trans ((congrArg g h).trans y'.2)))
