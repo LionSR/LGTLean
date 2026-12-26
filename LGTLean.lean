@@ -2247,6 +2247,7 @@ import LGTLean.Reduction.EffectivePair
 import LGTLean.Reduction.EffectiveSeries
 import LGTLean.Reduction.EffectiveStar
 import LGTLean.Reduction.EffectiveSymmetry
+import LGTLean.Reduction.EffectiveTwo
 import LGTLean.Reduction.EffectiveVacua
 import LGTLean.Reduction.EffectiveWords
 import LGTLean.Reduction.EigenstateCut
