@@ -645,6 +645,7 @@ import LGTLean.Examples.Z2Square.OneScale
 import LGTLean.Examples.Z2Square.PhaseDiagram
 import LGTLean.Examples.Z2Square.QuantumDouble
 import LGTLean.Examples.Z2Square.SecondField
+import LGTLean.Examples.Z2Square.ShellInputs
 import LGTLean.Examples.Z2Square.StrongCoupling
 import LGTLean.Examples.Z2Square.StrongCouplingGap
 import LGTLean.Examples.Z2Square.TopologicalOrder
@@ -1524,6 +1525,8 @@ import LGTLean.Net.AngleMonotone
 import LGTLean.Net.AveragedEvolution
 import LGTLean.Net.AveragedGenerator
 import LGTLean.Net.BadShell
+import LGTLean.Net.BadShellBound
+import LGTLean.Net.BadShellLaw
 import LGTLean.Net.BallPoincare
 import LGTLean.Net.BasisAdjoint
 import LGTLean.Net.BasisCompression

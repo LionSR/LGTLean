@@ -37,7 +37,7 @@ namespace LGT.Z2
 open GroupElement
 
 /-- The sides of the box with `r` blocks to each side of its middle. -/
-def scaleSides (r m : ℕ) (j : Fin 3) : ℕ := 2 * blockSide 2 (m + 1) j * r
+def scaleSides (r m : ℕ) (j : Fin 3) : ℕ := 2 * (blockSide 2 (m + 1) j * r)
 
 /-- The error of the inner links in units of the box. -/
 theorem linkError_le {J s : ℝ} (hJ : 0 ≤ J) (hs : 0 ≤ s) {r : ℕ} (hr : 0 < r) (m : ℕ) :
@@ -57,8 +57,7 @@ theorem linkError_le {J s : ℝ} (hJ : 0 ≤ J) (hs : 0 ≤ s) {r : ℕ} (hr : 0
     field_simp
   have hrm : 1 ≤ (m + 1) * r := Nat.mul_pos m.succ_pos hr
   have h2 : scaleSides r m 2 - 1 - (m + 1) * r = (m + 1) * r - 1 := by
-    change 2 * (m + 1) * r - 1 - (m + 1) * r = _
-    rw [mul_assoc]
+    change 2 * ((m + 1) * r) - 1 - (m + 1) * r = _
     omega
   have hq' : q ^ ((m + 1) * r - 1) ≤ Real.exp (2 * J) * Real.exp (-(2 * J * r)) := by
     rw [← hq]
@@ -77,16 +76,16 @@ theorem linkError_le {J s : ℝ} (hJ : 0 ≤ J) (hs : 0 ≤ s) {r : ℕ} (hr : 0
     have h3 : Fintype.card (BoxLink (scaleSides r m)) ≤
         Fintype.card (BoxVertex (scaleSides r m) × Fin 3) := Fintype.card_subtype_le _
     have h4 : Fintype.card (BoxVertex (scaleSides r m) × Fin 3) =
-        (2 * 1 * r + 1) * (2 * 1 * r + 1) * (2 * (m + 1) * r + 1) * 3 := by
+        (2 * (1 * r) + 1) * (2 * (1 * r) + 1) * (2 * ((m + 1) * r) + 1) * 3 := by
       rw [Fintype.card_prod, Fintype.card_pi, Fin.prod_univ_three]
       simp only [Fintype.card_fin]
       rfl
     have h5 : (Fintype.card (BoxLink (scaleSides r m)) : ℝ) ≤
-        (2 * 1 * r + 1) * (2 * 1 * r + 1) * (2 * (m + 1) * r + 1) * 3 := by
+        (2 * (1 * r) + 1) * (2 * (1 * r) + 1) * (2 * ((m + 1) * r) + 1) * 3 := by
       exact_mod_cast h3.trans h4.le
-    rw [mul_one] at h5
+    rw [one_mul] at h5
     refine h5.trans ?_
-    have h6 : 2 * ((m : ℝ) + 1) * r + 1 ≤ (2 * r + 1) * (m + 1) := by nlinarith
+    have h6 : 2 * (((m : ℝ) + 1) * r) + 1 ≤ (2 * r + 1) * (m + 1) := by nlinarith
     calc _ ≤ (2 * (r : ℝ) + 1) * (2 * r + 1) * ((2 * r + 1) * (m + 1)) * 3 := by gcongr
       _ = _ := by ring
   have h3 : Real.tanh (1 / ((m : ℝ) + 1) * s) ≤ 1 / ((m : ℝ) + 1) * s := tanh_le_self hd
@@ -95,8 +94,8 @@ theorem linkError_le {J s : ℝ} (hJ : 0 ≤ J) (hs : 0 ≤ s) {r : ℕ} (hr : 0
   refine add_le_add ?_ ?_
   · calc _ ≤ 3 * (2 * (r : ℝ) + 1) ^ 3 * (m + 1) * (1 / ((m : ℝ) + 1) * s) := by gcongr
       _ = _ := by field_simp
-  · change (((2 * 1 * r + 1) * (2 * 1 * r + 1) : ℕ) : ℝ) * _ ≤ _
-    rw [mul_one]
+  · change (((2 * (1 * r) + 1) * (2 * (1 * r) + 1) : ℕ) : ℝ) * _ ≤ _
+    rw [one_mul]
     push_cast
     calc _ ≤ (2 * (r : ℝ) + 1) * (2 * r + 1) *
           (Real.exp (-(2 * J * r)) + Real.exp (2 * J) * Real.exp (-(2 * J * r))) := by gcongr
@@ -142,8 +141,7 @@ theorem oscillation_le {κ β J : ℝ} (hκ : 0 ≤ κ) (hβ : β < 0) (hJ : 0 �
   have hmid : ∀ j, 0 < (cellCorner i j : ℕ) ∧ (cellCorner i j : ℕ) < scaleSides r m j := fun j ↦ by
     have h1 : 0 < blockSide 2 (m + 1) j * r := Nat.mul_pos (hbs j) hr
     rw [hi j]
-    change _ ∧ _ < 2 * blockSide 2 (m + 1) j * r
-    rw [mul_assoc]
+    change _ ∧ _ < 2 * (blockSide 2 (m + 1) j * r)
     omega
   have h2 : (cellCorner i 2 : ℕ) = (m + 1) * r := hi 2
   rcases i with p | i
@@ -190,8 +188,7 @@ theorem oscillation_le {κ β J : ℝ} (hκ : 0 ≤ κ) (hβ : β < 0) (hJ : 0 �
         have h6 : blockSide 2 (m + 1) j * r =
             blockSide 2 (m + 1) j * (r - 1) + blockSide 2 (m + 1) j := by
           rw [← Nat.mul_succ, Nat.succ_eq_add_one, Nat.sub_add_cancel hr]
-        change 0 + _ ≤ _ ∧ _ < 2 * blockSide 2 (m + 1) j * r
-        rw [mul_assoc]
+        change 0 + _ ≤ _ ∧ _ < 2 * (blockSide 2 (m + 1) j * r)
         omega
   simp only [collapse_zero] at h3
   have h4 : 2 * Real.exp (-(dualRate M R * (r - 1 : ℕ))) ≤
