@@ -12,11 +12,41 @@ import LGTLean.Reduction.PathPolymers
 import LGTLean.Reduction.StrongProductFormula
 
 /-!
-# Placeholder
+# The kernels of the Kogut–Susskind Hamiltonian, and two static charges after a short time
+
+The pure gauge theory of a compact group `G` of unitary `N × N` matrices on a finite lattice,
+`H = Σ_e a_e E_e² + Σ_p (β_p tr U_p + h.c.)`, `a_e > 0`, couplings of any phases, without a cutoff
+of the links. The states are the functions in `L²(G^E)`.
+
+* **The heat kernel.** `e^{-Σ_e s_e E_e²}` has the kernel `Π_e p_{s_e}(U_e⁻¹ U'_e)`, with the heat
+  density `p_s` of a link (`LGT.YangMills.IsLinkBasis.hasKernel_heat`). With the gap `c₀` of the
+  electric energy of a link, `|p_s - 1| ≤ M e^{-s c₀}` for `s ≥ 1`
+  (`LGT.YangMills.IsLinkBasis.exists_abs_heatDensity_sub_one_le`).
+* **Two charges.** Let `G` contain a central element `z₀`, let `φ` and `ψ` be continuous functions
+  on `G`, `|φ|, |ψ| ≤ 1`, with `φ(z₀ g) = ω φ(g)`, `ψ(z₀ g) = ω' ψ(g)`, `ω, ω' ≠ 1`, for example
+  matrix elements of `D` and of its conjugate, and let `Γ(g)` be the gauge transformations. If
+  `|p_{t a_e} - 1|` and `e^{2 t |β_p| N} - 1` are small, then `|f| ≤ f'` implies
+
+  `|e^{-t H} ∫ φ(g_x) ψ(g_y) Γ(g) f dg| ≤ C e^{-|x-y|} e^{-t H} ∫ Γ(g) f' dg`
+
+  (`LGT.YangMills.IsLinkBasis.opDominated_average`), with an absolute constant `C`.
+
+*Proof.* `e^{-t H}` is the strong limit of the products of `e^{-h H_E}` and `e^{-h V}`
+(`LGTLean/Reduction/StrongProductFormula.lean`). The kernels of these products between two
+configurations `U` and `g · U'` are integrals over paths of the links with positive weights
+(`LGTLean/Reduction/PathKernels.lean`). For fixed `U` and `U'` they are the weights of a classical
+model with the spins `g_v`. The mass of the paths of a link is `p_{t a_e}`, close to one, and the
+magnetic term gives a factor close to one for every plaquette, for any number of steps. A centre
+transformation changes neither, so the expansion of `LGTLean/Reduction/PathPolymers.lean` gives the
+decay in `|x-y|`, uniformly in `U`, `U'` and the number of steps.
 -/
 
 open ManyBody Matrix MeasureTheory LGT.RepFunctions Filter Topology
 open scoped InnerProductSpace lp TensorProduct ComplexOrder
+
+set_option linter.unusedDecidableInType false
+set_option linter.unusedFintypeInType false
+set_option linter.unusedSectionVars false
 
 noncomputable section
 
@@ -35,7 +65,7 @@ variable {G : Type*} [Group G] {n : Type*} [Fintype n] [DecidableEq n] {D : G �
 /-- The basis states have a dense span. -/
 theorem ketL2_mem_closure {A : Type*} (f : ℓ²(A, ℂ)) :
     f ∈ closure (Submodule.span ℂ (Set.range fun k ↦ (ketL2 k : ℓ²(A, ℂ))) : Set ℓ²(A, ℂ)) :=
-  mem_closure_of_tendsto (hasSum_smul_ketL2 f) (.of_forall fun F ↦ Submodule.sum_mem _ fun k _ ↦
+  mem_closure_of_tendsto (hasSum_smul_ketL2 f) (.of_forall fun _ ↦ Submodule.sum_mem _ fun k _ ↦
     Submodule.smul_mem _ _ (Submodule.subset_span ⟨k, rfl⟩))
 
 /-! ### The heat kernel of a link -/
@@ -329,7 +359,8 @@ theorem plaquetteValue_gaugeAct (p : P) (g : V → G) (u : E → G) :
     plaquetteValue D β plaq p (GroupElement.gaugeAct (Λ := Λ) g u) =
       plaquetteValue D β plaq p u := by
   have h1 : ∀ {v : V} (l : Λ.Path v v),
-      (D (l.holonomy (GroupElement.gaugeAct (Λ := Λ) g u))).trace = (D (l.holonomy u)).trace := fun {v} l ↦ by
+      (D (l.holonomy (GroupElement.gaugeAct (Λ := Λ) g u))).trace =
+        (D (l.holonomy u)).trace := fun {v} l ↦ by
     rw [GroupElement.holonomy_gaugeAct, map_mul, map_mul, Matrix.trace_mul_comm, ← mul_assoc,
       ← map_mul, inv_mul_cancel, map_one, one_mul]
   rw [plaquetteValue, plaquetteValue, h1, h1]
@@ -589,8 +620,8 @@ include hT hinj in
 /-- **The averages with two charges after a short time.** Let `t > 0`, `|p_{t a_e} - 1| ≤ δ` for the
 heat kernels of the links and `e^{2 t |β_p| N} - 1 ≤ θ`, with `δ` and `θ` small. Let `φ` and `ψ` be
 functions on the group that are multiplied by numbers `≠ 1` under the multiplication by a central
-element. Then `e^{-t H} ∫ φ(g_x) ψ(g_y) Γ(g) dg` is dominated by `C e^{-ℓ(x)} e^{-t H} ∫ Γ(g) dg`. -/
-theorem IsLinkBasis.opDominated_average
+element. Then `e^{-t H} ∫ φ(g_x) ψ(g_y) Γ(g) dg` is dominated by `C e^{-ℓ(x)} e^{-t H} ∫ Γ(g) dg`.
+-/ theorem IsLinkBasis.opDominated_average
     {J : ConfigL2 E κ ≃ₗᵢ[ℂ] Lp ℂ 2 (Measure.pi fun _ : E ↦ μ)}
     (hJ : ∀ ψ, J (toL2 (configBasis b V E) ψ) = waveLp V E μ hD ψ) (ha : ∀ e, 0 < a e)
     (hv : ∀ k x, ((∑ e, a e * ev (x e) : ℝ) : ℂ) * v k x +

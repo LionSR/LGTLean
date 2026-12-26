@@ -76,7 +76,7 @@ theorem slices {K : Type*} [Fintype K] {U : ℝ → 𝓗 →L[ℂ] 𝓗}
     (hpos : ∀ s, 0 ≤ s → OpDominated J (U s) (U s))
     {P : K → K → 𝓗 →L[ℂ] 𝓗} {P₀ : 𝓗 →L[ℂ] 𝓗} (hP : ∀ a b, ∑ c, P a c * P c b = P a b)
     (hP₀ : P₀ * P₀ = P₀) (hPU : ∀ a b s, 0 ≤ s → P a b * U s = U s * P a b)
-    (hP₀U : ∀ s, 0 ≤ s → P₀ * U s = U s * P₀) {s ε : ℝ} (hs : 0 ≤ s) (hε : 0 ≤ ε)
+    (hP₀U : ∀ s, 0 ≤ s → P₀ * U s = U s * P₀) {s ε : ℝ} (hs : 0 ≤ s)
     (h : ∀ a b, OpDominated J (U s * P a b) ((ε : ℂ) • (U s * P₀))) (m : ℕ) {t : ℝ}
     (ht : (m + 1) * s ≤ t) (a b : K) :
     OpDominated J (U t * P a b)

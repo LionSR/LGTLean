@@ -33,6 +33,10 @@ This file mentions no gauge theory; it belongs in QICLean.
 
 open Finset MeasureTheory ManyBody
 
+set_option linter.unusedDecidableInType false
+set_option linter.unusedFintypeInType false
+set_option linter.unusedSectionVars false
+
 noncomputable section
 
 namespace LGT
@@ -426,7 +430,7 @@ omit H in
 def _root_.LGT.pathBound (T : P → Finset E) (δ θ t : ℝ) : P ⊕ (E ⊕ Fin 2) → ℝ :=
   Sum.elim (fun p ↦ θ * 2 ^ #(T p)) (Sum.elim (fun _ ↦ δ) fun _ ↦ t)
 
-theorem norm_pathFun_le (hδ0 : 0 ≤ δ) (hδ : δ ≤ 1) (hθ : 0 ≤ θ) {t : ℝ} (ht : 0 ≤ t)
+theorem norm_pathFun_le (hδ0 : 0 ≤ δ) (hδ : δ ≤ 1) (hθ : 0 ≤ θ) {t : ℝ} (_ht : 0 ≤ t)
     (hφt : ∀ i x, ‖φ i x‖ ≤ t) (C : Finset (P ⊕ (E ⊕ Fin 2))) (g : V → X) :
     ‖pathFun src dst k f T ρ pt φ C g‖ ≤ ∏ γ ∈ C, pathBound T δ θ t γ := by
   have h1 : ∏ γ ∈ C, pathBound T δ θ t γ = (∏ p ∈ C.toLeft, (θ * 2 ^ #(T p))) *

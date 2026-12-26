@@ -27,6 +27,10 @@ This file mentions no gauge theory; it belongs in QICLean.
 open MeasureTheory Filter Topology
 open scoped InnerProductSpace ComplexOrder
 
+set_option linter.unusedDecidableInType false
+set_option linter.unusedFintypeInType false
+set_option linter.unusedSectionVars false
+
 noncomputable section
 
 namespace LGT

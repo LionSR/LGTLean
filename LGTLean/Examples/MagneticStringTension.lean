@@ -7,11 +7,45 @@ import LGTLean.Examples.MagneticKernels
 import LGTLean.Realization.CompactIsotypic
 
 /-!
-# Placeholder
+# Confinement of static charges at every low temperature, with the magnetic term
+
+For the pure gauge theory of a compact group of unitary `N × N` matrices that contains `ω 1`,
+`ω ≠ 1`, with a gap of the electric energy of a link, let
+
+`H = Σ_e a_e E_e² + Σ_p (β_p tr U_p + h.c.)`
+
+on a finite lattice, without a cutoff of the links, and let `Z` and `Z_{xy}` be the partition
+functions on the gauge-invariant states without charges, and with a static charge `D` at `x` and its
+conjugate at `y`. If the time `β₁` satisfies `β₁ a_e ≥ y₀` and `β₁ |β_p| ≤ ε₀`, then
+
+`|Z_{xy}| ≤ (C e^{-|x-y|})^{m+1} Z` at the inverse temperature `β₀`, if `(m + 1) β₁ ≤ β₀`
+
+(`LGT.YangMills.exists_norm_staticPartition_pow_le`). The constants depend on the group and on the
+number of links and plaquettes at a vertex, not on the size of the lattice. So
+`F(x, y) = -(1/β₀) log (Z_{xy}/Z)` grows linearly in `|x-y|` with a slope of at least `1/(2β₁)`,
+for every temperature `1/β₀ ≤ 1/β₁`.
+
+*Proof.* Let `P_{ab}`, `a = (i, j)`, `b = (k, l)`, be the average of `Γ(g)` with
+`D(g_x)_{ik} (D(g_y)_{jl})*`, and `P₀` that with `1`. Then `Σ_c P_{ac} P_{cb} = P_{ab}`
+(`LGT.CompactGroup.sum_averageOp_mul`), `Z_{xy} = Σ_a Tr (e^{-β₀ H} P_{aa})` and
+`Z = Tr (e^{-β₀ H} P₀)`. After the time `β₁` the operator `e^{-β₁ H} P_{ab}` is dominated by
+`C e^{-|x-y|} e^{-β₁ H} P₀` (`LGTLean/Examples/MagneticKernels.lean`), and `H` commutes with the
+averages, so every time slice gives a factor (`LGT.OpDominated.slices`). Domination passes to the
+traces.
+
+This is stronger at low temperatures than `LGTLean/Examples/MagneticConfinement.lean`, where the
+whole time is expanded and `β₀ |β_p| ≤ ε₀` is needed.
+
+**Scope.** The magnetic term is small compared with the electric term, `|β_p| ≤ (ε₀/y₀) min a_e`.
+There is no statement on the continuum limit.
 -/
 
 open ManyBody Matrix MeasureTheory LGT.RepFunctions Filter Topology LGT.FluxTail
 open scoped InnerProductSpace lp TensorProduct ComplexOrder
+
+set_option linter.unusedDecidableInType false
+set_option linter.unusedFintypeInType false
+set_option linter.unusedSectionVars false
 
 noncomputable section
 
@@ -83,7 +117,8 @@ theorem electricStep_linksGaugeL2 (ha : ∀ e, 0 ≤ a e) {h : ℝ} (hh : 0 ≤ 
       linksGaugeL2 b Λ g (electricStep ev a h f) := by
   classical
   have hev := hb.ev_nonneg_of_isColourBasis hT
-  have h1 : electricStep ev a h * linksGaugeL2 b Λ g = linksGaugeL2 b Λ g * electricStep ev a h := by
+  have h1 : electricStep ev a h * linksGaugeL2 b Λ g =
+      linksGaugeL2 b Λ g * electricStep ev a h := by
     refine ext_ketL2 fun y ↦ lp.ext (funext fun x ↦ ?_)
     change electricStep ev a h (linksGaugeL2 b Λ g (ketL2 y)) x =
       linksGaugeL2 b Λ g (electricStep ev a h (ketL2 y)) x
@@ -232,7 +267,8 @@ omit [CompactSpace G] [MeasurableSpace G] [BorelSpace G] [IsTopologicalGroup G] 
 theorem pairElement_mul (x y : V) (g h : V → G) (i j : n × n) :
     ∑ k, pairElement hD x y i k g * pairElement hD x y k j h = pairElement hD x y i j (g * h) := by
   change ∑ k : n × n, (D (g x) i.1 k.1 * star (D (g y) i.2 k.2)) *
-    (D (h x) k.1 j.1 * star (D (h y) k.2 j.2)) = D (g x * h x) i.1 j.1 * star (D (g y * h y) i.2 j.2)
+    (D (h x) k.1 j.1 * star (D (h y) k.2 j.2)) =
+      D (g x * h x) i.1 j.1 * star (D (g y * h y) i.2 j.2)
   rw [map_mul, map_mul, Matrix.mul_apply, Matrix.mul_apply, star_sum, Finset.sum_mul_sum,
     Fintype.sum_prod_type]
   refine Finset.sum_congr rfl fun k _ ↦ Finset.sum_congr rfl fun l _ ↦ ?_
@@ -247,7 +283,7 @@ theorem IsPureThermal.norm_staticPartition_le_pow [SecondCountableTopology G]
     (hinj : Function.Injective D) (ha : ∀ e, 0 < a e)
     {J : ConfigL2 E κ ≃ₗᵢ[ℂ] Lp ℂ 2 (Measure.pi fun _ : E ↦ μ)}
     (hJ : ∀ ψ, J (toL2 (configBasis b V E) ψ) = waveLp V E μ hD ψ) {β₁ : ℝ} (hβ₁ : 0 < β₁) (m : ℕ)
-    (hm : (m + 1) * β₁ ≤ β₀) {ε : ℝ} (hε : 0 ≤ ε) (x y : V)
+    (hm : (m + 1) * β₁ ≤ β₀) {ε : ℝ} (x y : V)
     (hshort : ∀ {v : HilbertBasis η ℂ (ConfigL2 E κ)} (_ : ⇑v = ψ)
       {W : ConfigL2 E κ →L[ℂ] ConfigL2 E κ}
       (_ : ∀ k, W (v k) = (Real.exp (-(β₁ * lam k)) : ℂ) • v k) (i j : n × n),
@@ -336,7 +372,7 @@ theorem IsPureThermal.norm_staticPartition_le_pow [SecondCountableTopology G]
   have hA1 : A 1 * A 1 = A 1 := CompactGroup.averageOp_mul π hρ fun g ↦ by simp
   have hsl := OpDominated.slices (J := J) hUadd hpos (P := fun i j ↦ A (pairElement hD x y i j))
     (P₀ := A 1) (CompactGroup.sum_averageOp_mul π hρ (pairElement_mul x y)) hA1
-    (fun i j s hs ↦ hAU _ s hs) (fun s hs ↦ hAU _ s hs) hβ₁.le hε (fun i j ↦ by
+    (fun i j s hs ↦ hAU _ s hs) (fun s hs ↦ hAU _ s hs) hβ₁.le (fun i j ↦ by
       have h1 := (hshort hv (hW β₁ hβ₁.le) i j).smul (c := (Real.exp (-(β₁ * ‖S‖)) : ℂ))
         (r := Real.exp (-(β₁ * ‖S‖))) (by
           rw [Complex.norm_real, Real.norm_of_nonneg (Real.exp_pos _).le])
@@ -468,7 +504,7 @@ theorem exists_norm_staticPartition_pow_le [Nonempty n]
   have hzD : ∀ g i j, D (z₀ * g) i j = ω * D g i j := fun g i j ↦ by
     rw [map_mul, hz₀, Matrix.smul_mul, one_mul, Matrix.smul_apply, smul_eq_mul]
   refine (h.norm_staticPartition_le_pow hT hinj ha hJ hβ₁ m hm
-    (ε := K * Real.exp (-(ℓ x : ℝ))) (by positivity) x y fun {v} hv {W} hW i j ↦ ?_).trans_eq
+    (ε := K * Real.exp (-(ℓ x : ℝ))) x y fun {v} hv {W} hW i j ↦ ?_).trans_eq
       (by rw [← mul_assoc (N ^ 2)])
   exact hb.opDominated_average hT hinj hJ ha (v := v) (lam := lam) (fun k x ↦ by
       rw [hv]

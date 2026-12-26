@@ -3,7 +3,6 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
-import LGTLean.Examples.MagneticConfinement
 import LGTLean.Examples.MagneticDeconfinementTrace
 import LGTLean.Examples.MagneticStringTension
 import LGTLean.Examples.PatternTorus
@@ -19,23 +18,26 @@ with the electric and the magnetic term,
 
 Let `ω'_i` be the energies of the gauge-invariant states and `ω_j` those with a static quark at `x`
 and a static antiquark at `y ≠ x`, and `F(x, y) = -T log (Σ_j e^{-ω_j / T} / Σ_i e^{-ω'_i / T})`.
-With positive constants that depend on `N` and `d` (`LGT.YangMills.exists_magnetic_transition`):
+With positive constants that depend on `N` and `d` (`LGT.YangMills.exists_magnetic_transition`,
+`LGT.YangMills.exists_magnetic_string_tension`):
 
-* for `|β|/ε₀ ≤ T ≤ a/y₀` and every `L ≥ 2`, `F(x, y) ≥ T |x-y| - T log C`: **linear confinement**;
+* for **every** `0 < T ≤ a/y₀` and every `L ≥ 2`, `F(x, y) ≥ a (σ |x-y| - c)`: **linear
+  confinement**, with a string tension `σ a > 0` that depends neither on the temperature nor on `L`;
+* for the lowest energies, `E_{xy} - E₀ ≥ a (σ |x-y| - c)`;
 * for `T ≥ a/s₀` and all `L ≥ L₀(T)`, `4 ∣ L`, `F(x, y) ≤ -T log (N²/2)` at every distance: **no
   confinement**.
 
-`s₀ < y₀`, so the second temperatures are higher, and `x₀ y₀ < ε₀`, so the window of the first is
-not empty. The theorem states the inequalities between the sums; they hold for all families of
-eigenvectors, which exist (`LGT.YangMills.IsLinkBasis.exists_isInvariantEigenbasis`).
+`s₀ < y₀`, so the second temperatures are higher. The first two statements hold for both signs of
+`β`. The theorems state inequalities between the sums; they hold for all families of eigenvectors,
+which exist (`LGT.YangMills.IsLinkBasis.exists_isInvariantEigenbasis`).
 
-*Proof.* `LGTLean/Examples/MagneticConfinement.lean` and
+*Proof.* `LGTLean/Examples/MagneticStringTension.lean` and
 `LGTLean/Examples/MagneticDeconfinement.lean`.
 
 **Scope.** The magnetic term is small compared with the electric term. The theorem is about two
-ranges of temperature: nothing is proved between them, on the number of transitions or their order,
-nor below the window for `β ≠ 0`. The lattice spacing is fixed, and there is no statement on the
-continuum limit, in which `|β|/a → ∞`.
+ranges of temperature: nothing is proved between them, on the number of transitions or their order.
+The lattice spacing is fixed, and there is no statement on the continuum limit, in which
+`|β|/a → ∞`.
 -/
 
 open ManyBody Matrix MeasureTheory LGT.RepFunctions LGT.QuantumDouble
@@ -237,7 +239,8 @@ theorem exists_magnetic_string_tension [Nontrivial n] (hc : 0 < c₀) (d : ℕ) 
 
 include hb hT hTh in
 /-- **Confinement and deconfinement for the Kogut–Susskind Hamiltonian of `SU(N)` with its magnetic
-term.** Let `N ≥ 2` and `d ≥ 2`. There are positive constants with `s₀ < y₀`, which depend on `N` and `d`, such that the following holds for
+term.** Let `N ≥ 2` and `d ≥ 2`. There are positive constants with `s₀ < y₀`, which depend on `N`
+and `d`, such that the following holds for
 
 `H = a Σ_e E_e² + β Σ_p (tr U_p + h.c.)`, `a > 0`, `β ≤ 0`, `|β| ≤ x₀ a`,
 
