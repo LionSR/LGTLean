@@ -220,8 +220,8 @@ theorem continuous_izTrace (x y : Fin N → ℂ) : Continuous fun U : unitaryGro
 `Y = diag y`, is the sum over the partitions `λ ≠ ∅` with at most `N` rows, ordered by their size,
 and over their corners.
 
-**Local fix (index of the second factor):** the source prints `P^{(i)}(Y)`, defined with `Y_{jj}`; here
-it is `P^{(j)}(Y)`, see `docs/paper-gaps/ms26_pair_correlator_index.tex`. -/
+**Local fix (index of the second factor):** the source prints `P^{(i)}(Y)`, defined with `Y_{jj}`;
+here it is `P^{(j)}(Y)`, see `docs/paper-gaps/ms26_pair_correlator_index.tex`. -/
 theorem hasSum_pairTerm (μ : Measure (unitaryGroup (Fin N) ℂ)) [IsProbabilityMeasure μ]
     [μ.IsMulLeftInvariant] (x y : Fin N → ℂ) (i j : Fin N) :
     HasSum (fun n ↦ pairTerm i j x y (n + 1))
