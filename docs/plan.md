@@ -2965,6 +2965,11 @@ Stage 16, started:
   `β ≤ 0`, and under reflection positivity otherwise (`Examples/ThermalPhases.lean`,
   `LGT.YangMills.IsQuarkLinkBasis.exists_thermal_transition_torus`, `exists_order_and_disorder_torus`); one definition of
   the Gibbs state with a mass function (`LGT.YangMills.IsFermionGibbs`, `Models/YangMills/GaugeGibbs.lean`)
+- [x] pure theory without a cutoff, any compact matrix group and finite lattice: `Tr (e^{-H/T} Γ(g)) ≥ 0` for every gauge
+  transformation, and `e^{-M/T} ≤ Tr (e^{-H/T} Γ(g)) / Tr (e^{-H_E/T} Γ(g)) ≤ e^{M/T}` in the form without the quotient,
+  `M = Σ_p 2 |β_p| N` (`Models/YangMills/PositiveWaves.lean`, `LGT.YangMills.IsLinkBasis.twisted_nonneg`, `twisted_mem_Icc`),
+  from the diamagnetic inequality, without kernels: semigroups that preserve a cone and traces of positive operators
+  (`Net/TracePositivity.lean`, `Reduction/{PositiveResolvent,PositiveTrace}.lean`)
 - [x] reflection positivity of this distribution (`LGT.IsTorusReflectionPositive`) for staggered amplitudes (flux `π`) with
   antiperiodic boundary conditions, `4 ∣ L` and one plaquette coefficient `β ≤ 0`, at every temperature
   (`LGT.YangMills.IsGaugeGibbs.isTorusReflectionPositive`), and with it long-range order without this hypothesis

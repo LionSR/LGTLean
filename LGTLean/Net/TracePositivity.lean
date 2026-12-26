@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import Mathlib.Analysis.InnerProductSpace.Orthonormal
+import Mathlib.MeasureTheory.Function.AEEqOfIntegral
 import Mathlib.MeasureTheory.Function.L2Space
 import Mathlib.MeasureTheory.Function.SimpleFuncDenseLp
 
@@ -83,6 +84,73 @@ theorem inner_indicatorL2_indicatorL2 {S S' : Set X} (hS : MeasurableSet S)
     ⟪indicatorL2 ρ hS, indicatorL2 ρ hS'⟫_ℂ = ((ρ.real (S ∩ S') : ℝ) : ℂ) := by
   rw [indicatorL2, indicatorL2, L2.inner_indicatorConstLp_one_indicatorConstLp_one]
   rfl
+
+/-! ### The cone of the functions that are not negative -/
+
+section Cone
+
+variable {𝓗 : Type*} [NormedAddCommGroup 𝓗] [InnerProductSpace ℂ 𝓗]
+
+/-- **The vectors whose functions are not negative**, for an identification `J` of a Hilbert space
+with `L²(ρ)`. The condition is tested on the indicator functions. -/
+def posCone (J : 𝓗 ≃ₗᵢ[ℂ] Lp ℂ 2 ρ) : Set 𝓗 :=
+  {φ | ∀ (S : Set X) (hS : MeasurableSet S), 0 ≤ ⟪indicatorL2 ρ hS, J φ⟫_ℂ}
+
+variable {J : 𝓗 ≃ₗᵢ[ℂ] Lp ℂ 2 ρ}
+
+theorem isClosed_posCone : IsClosed (posCone J) := by
+  simp only [posCone, Set.ofPred_forall]
+  refine isClosed_iInter fun S ↦ isClosed_iInter fun hS ↦ ?_
+  have h1 : Continuous fun φ : 𝓗 ↦ ⟪indicatorL2 ρ hS, J φ⟫_ℂ :=
+    continuous_const.inner J.continuous
+  exact isClosed_Ici.preimage h1
+
+theorem add_mem_posCone {x y : 𝓗} (hx : x ∈ posCone J) (hy : y ∈ posCone J) :
+    x + y ∈ posCone J := fun S hS ↦ by
+  rw [map_add, inner_add_right]
+  exact add_nonneg (hx S hS) (hy S hS)
+
+theorem smul_mem_posCone {r : ℝ} (hr : 0 ≤ r) {x : 𝓗} (hx : x ∈ posCone J) :
+    (r : ℂ) • x ∈ posCone J := fun S hS ↦ by
+  rw [map_smul, inner_smul_right]
+  exact mul_nonneg (by exact_mod_cast hr) (hx S hS)
+
+theorem inner_indicatorL2 {S : Set X} (hS : MeasurableSet S) (f : Lp ℂ 2 ρ) :
+    ⟪indicatorL2 ρ hS, f⟫_ℂ = ∫ u in S, f u ∂ρ :=
+  L2.inner_indicatorConstLp_one hS _ _
+
+/-- The vectors of the cone are those with a function that is not negative almost everywhere. -/
+theorem mem_posCone_iff {φ : 𝓗} : φ ∈ posCone J ↔ ∀ᵐ u ∂ρ, 0 ≤ J φ u := by
+  have hint : Integrable (J φ) ρ := (Lp.memLp (J φ)).integrable one_le_two
+  constructor
+  · intro h
+    have h1 : ∀ᵐ u ∂ρ, 0 ≤ (J φ u).re := by
+      refine ae_nonneg_of_forall_setIntegral_nonneg hint.re fun S hS _ ↦ ?_
+      have h2 := h S hS
+      rw [inner_indicatorL2] at h2
+      have h3 := (Complex.le_def.1 h2).1
+      rw [Complex.zero_re] at h3
+      exact h3.trans_eq (integral_re hint.integrableOn).symm
+    have h2 : (fun u ↦ (J φ u).im) =ᵐ[ρ] 0 := by
+      refine hint.im.ae_eq_zero_of_forall_setIntegral_eq_zero fun S hS _ ↦ ?_
+      have h2 := h S hS
+      rw [inner_indicatorL2] at h2
+      have h3 := (Complex.le_def.1 h2).2
+      rw [Complex.zero_im] at h3
+      exact (integral_im hint.integrableOn).trans h3.symm
+    filter_upwards [h1, h2] with u h3 h4
+    exact Complex.le_def.2 ⟨h3, h4.symm⟩
+  · intro h S hS
+    rw [inner_indicatorL2]
+    exact integral_nonneg_of_ae (ae_restrict_of_ae h)
+
+/-- The indicator functions are in the cone. -/
+theorem symm_indicatorL2_mem_posCone {S : Set X} (hS : MeasurableSet S) :
+    J.symm (indicatorL2 ρ hS) ∈ posCone J := fun S' hS' ↦ by
+  rw [J.apply_symm_apply, inner_indicatorL2_indicatorL2]
+  exact_mod_cast measureReal_nonneg
+
+end Cone
 
 /-- **Finitely many vectors are close to functions that are constant on the sets of one partition**:
 there are finitely many multiples of indicator functions that are orthonormal, such that the
