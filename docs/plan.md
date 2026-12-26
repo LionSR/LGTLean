@@ -2949,6 +2949,11 @@ Stage 16, started:
   (`Examples/ThermalStaggeredTransition.lean`,
   `LGT.YangMills.exists_thermal_firstOrderTransition_of_reflectionPositive`; the general theorem, long-range order implies
   a jump of the order parameter, in `Reduction/ThermalFieldJump.lean`, to be moved to QICLean)
+- [ ] the Polyakov loops of the pure theory with the magnetic term, `β ≤ 0`, matrices of determinant one: reflection positivity
+  of their law. Done **below an energy cutoff**: `tr (e^{-b₀ H} Γ(g))` is a positive definite kernel in the values of `g` on the
+  two halves of the torus, `L` even (`Examples/TorusReflectedLoops.lean`, `LGT.YangMills.sum_trace_torusGauge_nonneg`; on a
+  lattice with a reflection `Models/YangMills/ReflectedLoops.lean`), and such kernels have nonnegative integrals against
+  `F(g) F(h)‾` (`Net/KernelSampling.lean`, to be moved to QICLean). Left: the limit of the cutoff
 - [ ] the same at every single vertex, and continuity in the mass of the density in the window of temperatures of
   `Examples/ThermalDisorderTorus.lean`
 - [x] no long-range order for `θ/ε₀ ≤ T ≤ a/y₀`: exponential decay of the correlations of even operators in the Gibbs state

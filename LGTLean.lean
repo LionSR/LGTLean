@@ -441,6 +441,7 @@ import LGTLean.Examples.TorusFermionEnergy
 import LGTLean.Examples.TorusHeavyQuarks
 import LGTLean.Examples.TorusMatterAreaLaw
 import LGTLean.Examples.TorusPlaced
+import LGTLean.Examples.TorusReflectedLoops
 import LGTLean.Examples.TorusReflectedSquares
 import LGTLean.Examples.TorusReflectionPositivity
 import LGTLean.Examples.TorusTermBalls
@@ -1329,6 +1330,7 @@ import LGTLean.Net.KatoRellich
 import LGTLean.Net.KernelForest
 import LGTLean.Net.KernelOperator
 import LGTLean.Net.KernelReflection
+import LGTLean.Net.KernelSampling
 import LGTLean.Net.KernelTorusOrder
 import LGTLean.Net.LadderPhase
 import LGTLean.Net.LaplaceProduct

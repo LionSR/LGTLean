@@ -119,42 +119,6 @@ namespace YangMills
 
 open MatterSites LatticeReflection
 
-/-! ### An adapted order of the vertices -/
-
-section Order
-
-variable {VT ET : Type*} {Λ : Lattice VT ET} {V C E : Type*} [Fintype V]
-  (R : LatticeReflection Λ V C E)
-
-/-- **An order of the vertices adapted to a reflection**: first the left half, and then the right
-one in the order of the mirror images. -/
-def LatticeReflection.adaptedRank : VT ↪ ℕ where
-  toFun x := Sum.elim (fun v ↦ (Fintype.equivFin V v : ℕ))
-    (fun v ↦ Fintype.card V + (Fintype.equivFin V v : ℕ)) (R.vert.symm x)
-  inj' := by
-    refine Function.Injective.comp (g := Sum.elim (fun v ↦ (Fintype.equivFin V v : ℕ))
-      fun v ↦ Fintype.card V + (Fintype.equivFin V v : ℕ)) ?_ R.vert.symm.injective
-    rintro (v | v) (w | w) h <;> simp only [Sum.elim_inl, Sum.elim_inr] at h
-    · exact congrArg _ ((Fintype.equivFin V).injective (Fin.ext h))
-    · have := (Fintype.equivFin V v).isLt
-      omega
-    · have := (Fintype.equivFin V w).isLt
-      omega
-    · exact congrArg _ ((Fintype.equivFin V).injective (Fin.ext (by omega)))
-
-theorem LatticeReflection.isAdapted_adaptedRank : R.IsAdapted R.adaptedRank where
-  left_lt_right v w := by
-    have := (Fintype.equivFin V v).isLt
-    simp only [adaptedRank, Function.Embedding.coeFn_mk, Equiv.symm_apply_apply, Sum.elim_inl,
-      Sum.elim_inr]
-    omega
-  right_lt_right v w := by
-    simp only [adaptedRank, Function.Embedding.coeFn_mk, Equiv.symm_apply_apply, Sum.elim_inl,
-      Sum.elim_inr]
-    omega
-
-end Order
-
 /-! ### The Gibbs state in another order of the vertices -/
 
 section Reorder
