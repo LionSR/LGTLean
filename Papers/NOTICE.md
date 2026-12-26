@@ -304,6 +304,8 @@ their publishers. The top-level `LICENSE` does not apply to them.
 | [arXiv:1310.2603v2](https://arxiv.org/abs/1310.2603v2) | On the asymptotics of dimers on tori | R. W. Kenyon, N. Sun, D. B. Wilson | `torus.tex` | non-exclusive-distrib 1.0 |
 | [arXiv:1601.06354v1](https://arxiv.org/abs/1601.06354v1) | Domino Tilings of the Torus | F. Impellizieri | `Diss_Fillipo.tex` | non-exclusive-distrib 1.0 |
 | [arXiv:1912.04300v3](https://arxiv.org/abs/1912.04300v3) | Hilbert-Space Fragmentation from Strict Confinement | Z.-C. Yang, F. Liu, A. V. Gorshkov, T. Iadecola | `manuscript_v3.tex` | non-exclusive-distrib 1.0 |
+| [arXiv:2604.12880v1](https://arxiv.org/abs/2604.12880v1) | On the large genus of Hurwitz numbers | Davide Accadia, Danilo Lewański, Giulio Ruzza | `main_large_g.tex` | non-exclusive-distrib 1.0 |
+| [arXiv:2612.31266v1](https://arxiv.org/abs/2612.31266v1) | Simple real zeros of genus-zero deformed monotone Hurwitz polynomials | Bowen Zuo, Xiaojuan Luo | `real-rootedness.tex` | non-exclusive-distrib 1.0 |
 
 arXiv:2410.18947, arXiv:2206.08909 and arXiv:2110.06942 are published under CC BY 4.0 and could be vendored with
 attribution; they are kept link only so that the directory has one rule.
