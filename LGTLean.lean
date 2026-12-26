@@ -410,6 +410,8 @@ import LGTLean.Models.QubitEmbedding.Minors
 import LGTLean.Models.QubitEmbedding.RankTwo
 import LGTLean.Models.QubitEmbedding.SkewAdjoint
 import LGTLean.Models.QubitEmbedding.TupleMinors
+import LGTLean.Models.ReducedStaggered.Operator
+import LGTLean.Models.ReducedStaggered.SignChange
 import LGTLean.Models.RepBasisLattice.FermionElimination
 import LGTLean.Models.RepBasisLattice.FockFermion
 import LGTLean.Models.RepBasisLattice.HypercubicFermionElimination
