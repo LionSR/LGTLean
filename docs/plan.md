@@ -4030,8 +4030,9 @@ Massless quarks at positive temperature, record in
 [`conjectures/chiral_order_temperature.md`](conjectures/chiral_order_temperature.md): the mean density of walls is small at low
 temperature (`Examples/MasslessThermal.lean`). Tools for long-range order in `D ≥ 2`: reflection positivity for finite
 matrices with fermions (`Net/ReflectionPositivity.lean`), the chessboard estimate on a cycle (`Net/Chessboard.lean`), a link
-with a midpoint (`Realization/SplitLink.lean`). Left: reflection positivity of the lattice theory, the exponential moment of
-the number of walls, the count of contours, and the decay of correlations at higher temperature.
+with a midpoint (`Realization/SplitLink.lean`). The exponential moment of the number of walls is bounded
+(`Examples/MasslessWalls.lean`). Left: reflection positivity of the lattice theory, the count of contours, and the decay of
+correlations at higher temperature for the gauge theory (without it: `Reduction/ProductVacuum/ThermalDecay.lean`).
 
 Thermal states with fermions as contractions of even fermionic operators (`Gauge/DoubledSign.lean`,
 `States/PEPS/Fermionic/DensityNetwork.lean`, `Examples/DensityOperatorNetwork.lean`, record in section 3 of
