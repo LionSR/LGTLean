@@ -455,6 +455,6 @@ If `x ↔ y` in the wired model and `x` is not joined to `o`, explore the cluste
 | 13 oscillation | 2, 3 | **yes**, `openProb_sub_le` |
 | 14 good shells decouple | 8 | **yes**: `LGT.CubicCells.mean_congr_of_isGood`, `openProb_congr_of_isGood`, with the combined cluster `Reached` and `IsGood`; "not good" is increasing: `IsGood.mono` (`Net/GoodShell.lean`) |
 | 15 bad shells are rare | B1, B2, 9 | the deterministic part: a shell that is not good is bad in the sense of `LGT.Clusters.IsBad`, `LGT.CubicCells.isBadShell_of_notMem_goodShells` (`Net/ShellChains.lean`), for a distance of at least `2R + 2ρ + 4` blocks; the probability: no |
-| 16 iteration | 13, 14, 15 as hypotheses | **yes**, `openProb_sub_le_exp` |
+| 16 iteration | 13, 14, 15 as hypotheses | **yes**, `openProb_sub_le_exp`; for the cells of a box, with the good shells of Lemma 14 and the order of the constants: `LGT.CubicCells.openProb_sub_le_exp_depth` (`Net/ShellScales.lean`), with 13 and 15 as hypotheses |
 | 17 one scale | 6, B1, 9 (ii) | no |
 | estimate in one box | 13 to 17 | no; the consequence for the levels: **yes**, `LGT.Z2.exists_twoFieldOrder_of_boxDecay` |

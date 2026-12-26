@@ -2048,6 +2048,7 @@ import LGTLean.Net.ShellBlocks
 import LGTLean.Net.ShellChains
 import LGTLean.Net.ShellComparison
 import LGTLean.Net.ShellIteration
+import LGTLean.Net.ShellScales
 import LGTLean.Net.SignedIsing
 import LGTLean.Net.SimpleTopEigenvalue
 import LGTLean.Net.SimultaneousCutoff
