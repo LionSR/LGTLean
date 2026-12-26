@@ -48,7 +48,8 @@ def ringLink (a : ZMod L) (v : Fin 1 → ZMod L) : (Fin 1 → ZMod L) × Fin 1 :
 variable {s : (Fin 1 → ZMod L) → Bool}
   (hs : ∀ e, s ((hypercubicTorus L 1).dst e) = !s ((hypercubicTorus L 1).src e))
 
-private theorem funOne_ext {v v' : Fin 1 → ZMod L} (h : v 0 = v' 0) : v = v' :=
+/-- A site of the ring is given by one number. -/
+theorem funOne_ext {v v' : Fin 1 → ZMod L} (h : v 0 = v' 0) : v = v' :=
   funext fun i ↦ by rw [Subsingleton.elim i 0, h]
 
 include hs
@@ -60,7 +61,8 @@ private theorem colour_step (v : Fin 1 → ZMod L) : s (fun i ↦ v i + 1) = !s 
     simp)
   rwa [h2] at h1
 
-private theorem colour_add_nat (v : Fin 1 → ZMod L) (k : ℕ) :
+/-- The two sublattices alternate along the ring. -/
+theorem colour_add_nat (v : Fin 1 → ZMod L) (k : ℕ) :
     s (fun i ↦ v i + k) = (s v ^^ decide (k % 2 = 1)) := by
   induction k with
   | zero => simp

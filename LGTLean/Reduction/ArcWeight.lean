@@ -19,10 +19,10 @@ bound of its amplitude in the string,
 with the Catalan number `C_s`; at the distance `2 m + 1`, where the energy vanishes, the last factor
 is one.
 
-* `LGT.ArcWeight.sum_antidiagonal_le`: two pairs merge to one. The recursion of the Catalan numbers
-  is used here.
-* `LGT.ArcWeight.sum_shift_le`: the sum over all hops that replace a pair by two others.
-* `LGT.ArcWeight.weight_last_le`: the weight at the full distance is at most
+* `LGT.ArcWeight.IsNear.sum_antidiagonal_le`: two pairs merge to one. The recursion of the
+  Catalan numbers is used here.
+* `LGT.ArcWeight.IsNear.sum_shift_le`: the sum over all hops that replace a pair by two others.
+* `LGT.ArcWeight.IsNear.weight_last_le`: the weight at the full distance is at most
   `(7 θ / M)^(2 m + 1) / 2`, `L = 2 M`.
 
 The statements mention no gauge theory; the file moves to QICLean.
@@ -265,6 +265,55 @@ def shift (m : ℕ) (L a θ : ℝ) (p q v : ℕ) : ℝ :=
   if v % 2 = p % 2 then arc m L a θ (len v q) * arc m L a θ (len (v + 1) p)
     else arc m L a θ (len v p) * arc m L a θ (len (v + 1) q)
 
+/-- The weight of the pair of the quarks at `2 i` and `2 j + 1`. -/
+def pairWeight (m : ℕ) (L a θ : ℝ) (i j : ℕ) : ℝ := arc m L a θ (len (2 * i) (2 * j + 1))
+
+/-- The new pair of neighbours after the hop on the link `v`. -/
+theorem pairWeight_link (v : ℕ) : pairWeight m L a θ ((v + 1) / 2) (v / 2) = weight m L a θ 0 := by
+  rw [pairWeight, arc, len]
+  congr 1
+  omega
+
+/-- The two pairs that replace the pair of `2 x` and `2 y + 1` after the hop on the link `v`. -/
+theorem pairWeight_mul_pairWeight (v x y : ℕ) :
+    pairWeight m L a θ ((v + 1) / 2) y * pairWeight m L a θ x (v / 2) =
+      shift m L a θ (min (2 * x) (2 * y + 1)) (max (2 * x) (2 * y + 1)) v := by
+  rw [shift, pairWeight, pairWeight]
+  rcases Nat.mod_two_eq_zero_or_one v with h | h <;>
+    rcases Nat.lt_or_ge (2 * x) (2 * y + 1) with h6 | h6
+  · rw [min_eq_left h6.le, max_eq_right h6.le, ite_eq_left (by omega)]
+    congr 2 <;> simp only [len] <;> omega
+  · rw [min_eq_right h6, max_eq_left h6, ite_eq_right (by omega)]
+    congr 2 <;> simp only [len] <;> omega
+  · rw [min_eq_left h6.le, max_eq_right h6.le, ite_eq_right (by omega), mul_comm]
+    congr 2 <;> simp only [len] <;> omega
+  · rw [min_eq_right h6, max_eq_left h6, ite_eq_left (by omega), mul_comm]
+    congr 2 <;> simp only [len] <;> omega
+
+/-- The numbers at the even and at the odd positions. -/
+theorem sum_range_two_mul {M : Type*} [AddCommMonoid M] (n : ℕ) (G : ℕ → M) :
+    ∑ v ∈ range (2 * n), G v = ∑ i ∈ range n, G (2 * i) + ∑ i ∈ range n, G (2 * i + 1) := by
+  induction n with
+  | zero => simp
+  | succ n ih =>
+    rw [show 2 * (n + 1) = 2 * n + 1 + 1 by ring, sum_range_succ, sum_range_succ, ih,
+      sum_range_succ, sum_range_succ]
+    abel
+
+/-- The links between two sites. -/
+theorem sum_between {p q n : ℕ} (hp : p ≤ n) (hq : q ≤ n) :
+    ∑ e ∈ range n, |(if p ≤ e then (1 : ℤ) else 0) - if q ≤ e then 1 else 0| = len p q := by
+  have h1 : ∀ e ∈ range n, |(if p ≤ e then (1 : ℤ) else 0) - if q ≤ e then 1 else 0| =
+      if e ∈ Ico (min p q) (max p q) then 1 else 0 := fun e _ ↦ by
+    simp only [mem_Ico]
+    split_ifs <;> first | omega | simp
+  rw [sum_congr rfl h1, sum_ite_mem, inter_eq_right.2 fun e he ↦ ?_, sum_const, Nat.card_Ico,
+    len]
+  · simp only [nsmul_eq_mul, mul_one]
+    omega
+  · have := mem_Ico.1 he
+    exact mem_range.2 (by omega)
+
 theorem sum_pow_le {x : ℝ} (hx : 0 ≤ x) (hx' : x ≤ 1 / 50) :
     ∀ n : ℕ, ∑ v ∈ range n, x ^ (v + 1) ≤ 1 / 49
   | 0 => by norm_num
@@ -447,6 +496,56 @@ theorem sum_shift_le {p q : ℕ} (hpq : p < q) (hodd : (q - p) % 2 = 1) (hq : q 
   have h14 := mul_le_mul_of_nonneg_right h8 hu.le
   have h15 : 0 < a * A := mul_pos ha hu
   rw [mul_add, mul_add, mul_add] at h9
+  linarith
+
+theorem pairWeight_pos (i j : ℕ) : 0 < pairWeight m L a θ i j := h.arc_pos _
+
+/-- The same with the hops at the sites of the pair itself, where a second quark can be created if
+there are more colours. -/
+theorem sum_shift_all_le {p q : ℕ} (hpq : p < q) (hodd : (q - p) % 2 = 1) (hq : q ≤ 2 * m + 1) :
+    θ * (if q = p + 1 then 1 else 0) + θ * ∑ v ∈ range (2 * m + 1), shift m L a θ p q v ≤
+      (2 / 5 * cost m L a ((q - p) / 2) + a / 25) * arc m L a θ (q - p) := by
+  have h1 := h.sum_shift_le hpq hodd hq
+  have hu := h.arc_pos (q - p)
+  have hw := h.weight_pos 0
+  have h2 : ∑ v ∈ range (2 * m + 1) with ¬(v ≠ p ∧ v + 1 ≠ p ∧ v ≠ q ∧ v + 1 ≠ q),
+      shift m L a θ p q v ≤ 4 * (weight m L a θ 0 * arc m L a θ (q - p)) := by
+    have h3 : ∀ v ∈ (range (2 * m + 1)).filter fun v ↦
+        ¬(v ≠ p ∧ v + 1 ≠ p ∧ v ≠ q ∧ v + 1 ≠ q),
+          shift m L a θ p q v ≤ weight m L a θ 0 * arc m L a θ (q - p) := fun v hv ↦ by
+      have hv := (mem_filter.1 hv).2
+      refine le_of_eq ?_
+      have hz : ∀ n, n / 2 = 0 → arc m L a θ n = weight m L a θ 0 := fun n hn ↦ by rw [arc, hn]
+      have hc : ∀ n, n = q - p → arc m L a θ n = arc m L a θ (q - p) := fun n hn ↦ by rw [hn]
+      rw [shift]
+      rcases (by omega : v = p ∨ v + 1 = p ∨ v = q ∨ v + 1 = q) with rfl | rfl | rfl | rfl
+      · rw [ite_eq_left rfl, hc (len v q) (by simp only [len]; omega),
+          hz (len (v + 1) v) (by simp only [len]; omega), mul_comm]
+      · rw [ite_eq_right (by omega), hz _ (by simp only [len]; omega),
+          hc _ (by simp only [len]; omega)]
+      · rw [ite_eq_right (by omega), hc (len v p) (by simp only [len]; omega),
+          hz (len (v + 1) v) (by simp only [len]; omega), mul_comm]
+      · rw [ite_eq_left (by omega), hz _ (by simp only [len]; omega),
+          hc _ (by simp only [len]; omega)]
+    refine (sum_le_card_nsmul _ _ _ h3).trans ?_
+    rw [nsmul_eq_mul]
+    refine mul_le_mul_of_nonneg_right ?_ (mul_nonneg hw.le hu.le)
+    have h4 : #((range (2 * m + 1)).filter fun v ↦ ¬(v ≠ p ∧ v + 1 ≠ p ∧ v ≠ q ∧ v + 1 ≠ q)) ≤
+        #({p, p - 1, q, q - 1} : Finset ℕ) := card_le_card fun v hv ↦ by
+      have hv := (mem_filter.1 hv).2
+      simp only [mem_insert, mem_singleton]
+      omega
+    exact_mod_cast h4.trans card_le_four
+  have h5 : θ * weight m L a θ 0 ≤ a / 290 := by
+    rw [weight_zero, show θ * (4 * (θ / L)) = 4 * θ ^ 2 / L by ring,
+      div_le_div_iff₀ h.mass_pos (by norm_num)]
+    have h6 : θ ^ 2 ≤ (a / 20) ^ 2 := pow_le_pow_left₀ h.hop_pos.le h.hop_le 2
+    nlinarith [h.mass_ge, h.pos]
+  rw [← sum_filter_add_sum_filter_not (range (2 * m + 1)) fun v ↦
+    v ≠ p ∧ v + 1 ≠ p ∧ v ≠ q ∧ v + 1 ≠ q]
+  have h6 := mul_le_mul_of_nonneg_left h2 h.hop_pos.le
+  have h7 := mul_le_mul_of_nonneg_right h5 hu.le
+  have h8 := mul_pos h.pos hu
   linarith
 
 /-- The hops that create a pair of neighbours. -/
