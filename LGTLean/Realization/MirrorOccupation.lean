@@ -102,6 +102,22 @@ theorem mirrorVertices_mul_diagonal (f : (V → Finset n) → ℂ) :
     rw [Finset.prod_eq_zero (Finset.mem_univ v) (fockMatrix_mirrorVertex_eq_zero _ hv), mul_zero,
       zero_mul]
 
+/-- The parity commutes with the functions of the occupied modes. -/
+theorem parityMatrix_mul_diagonal (f : (V → Finset n) → ℂ) :
+    parityMatrix n V * diagonal f = diagonal f * parityMatrix n V := by
+  have h : fockMatrix (parity : Module.End ℂ (Fock n)) = diagonal fun s ↦ (-1 : ℂ) ^ s.card := by
+    ext s t
+    rw [fockMatrix_apply, parity_apply, involute_basis, map_smul, Finsupp.smul_apply,
+      (basis n).repr_self, Finsupp.single_apply, diagonal_apply]
+    by_cases hst : s = t
+    · simp [hst]
+    · simp [hst, Ne.symm hst]
+  rw [parityMatrix]
+  simp only [h, piKronecker_diagonal, diagonal_mul_diagonal]
+  congr 1
+  funext s
+  exact mul_comm _ _
+
 end FermionFock
 
 namespace RepFunctions
