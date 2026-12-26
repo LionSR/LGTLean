@@ -645,7 +645,9 @@ import LGTLean.Examples.Z2Square.DualFourier
 import LGTLean.Examples.Z2Square.Duality
 import LGTLean.Examples.Z2Square.FermionSpinHamiltonian
 import LGTLean.Examples.Z2Square.FieldInterval
+import LGTLean.Examples.Z2Square.LinkCorrelation
 import LGTLean.Examples.Z2Square.LocalIndistinguishability
+import LGTLean.Examples.Z2Square.LocalOrder
 import LGTLean.Examples.Z2Square.OneScale
 import LGTLean.Examples.Z2Square.PhaseDiagram
 import LGTLean.Examples.Z2Square.QuantumDouble
@@ -1334,6 +1336,7 @@ import LGTLean.Models.YangMills.GaugeAlgebraSectors
 import LGTLean.Models.YangMills.GaugeElectric
 import LGTLean.Models.YangMills.GaugeEnergies
 import LGTLean.Models.YangMills.GaugeGibbs
+import LGTLean.Models.YangMills.GaugeInvariantLoops
 import LGTLean.Models.YangMills.GaugeInvariantSector
 import LGTLean.Models.YangMills.GaugeInvariantVectors
 import LGTLean.Models.YangMills.GaugeProductSymmetry
@@ -1788,6 +1791,7 @@ import LGTLean.Net.Leakage.Truncation
 import LGTLean.Net.Leakage.UnboundedObservable
 import LGTLean.Net.Leakage.Window
 import LGTLean.Net.Leakage.WindowNet
+import LGTLean.Net.LevelBlocks
 import LGTLean.Net.LiebRobinson
 import LGTLean.Net.LightCone
 import LGTLean.Net.LightConeHamiltonian
@@ -2137,6 +2141,7 @@ import LGTLean.Net.Trotter
 import LGTLean.Net.TrotterLocal
 import LGTLean.Net.TruncationOrder
 import LGTLean.Net.TwistedComparison
+import LGTLean.Net.TwoBoxes
 import LGTLean.Net.TwoPhaseShift
 import LGTLean.Net.UniformCutoff
 import LGTLean.Net.UnitaryCenter
@@ -2678,6 +2683,7 @@ import LGTLean.Reduction.InvolutionFamily
 import LGTLean.Reduction.KernelTraces
 import LGTLean.Reduction.LeastSector
 import LGTLean.Reduction.LimitState
+import LGTLean.Reduction.LimitVectors
 import LGTLean.Reduction.LinkNet
 import LGTLean.Reduction.LinkNetDynamics
 import LGTLean.Reduction.LinkRelabelling
