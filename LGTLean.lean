@@ -1793,6 +1793,7 @@ import LGTLean.Realization.LoopPotential
 import LGTLean.Realization.MagneticBasis
 import LGTLean.Realization.MatterFieldAlgebra
 import LGTLean.Realization.MatterLoopAlgebra
+import LGTLean.Realization.MirrorFermions
 import LGTLean.Realization.MirrorLink
 import LGTLean.Realization.MirrorVertex
 import LGTLean.Realization.MultilinearIntegral
