@@ -1072,6 +1072,10 @@ import LGTLean.Net.EntanglementEntropy
 import LGTLean.Net.EntropyZeroRows
 import LGTLean.Net.EssentialSelfAdjoint
 import LGTLean.Net.EulerianCount
+import LGTLean.Net.EulerianCut
+import LGTLean.Net.EulerianExact
+import LGTLean.Net.EulerianFixed
+import LGTLean.Net.EulerianRank
 import LGTLean.Net.EulerianRelations
 import LGTLean.Net.EulerianSplit
 import LGTLean.Net.ExponentialFamily

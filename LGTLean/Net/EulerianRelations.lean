@@ -308,8 +308,8 @@ theorem exists_sign_relation [Nonempty V] (ends : E → Bool → V) :
         · exact sum_congr rfl fun e _ ↦ by ring
     _ = 0 := by simp [k0, k1]
 
-/-- **The states of the balanced orientations are linearly dependent** as soon as there is one: their
-number is larger than the dimension of the space that they span. -/
+/-- **The states of the balanced orientations are linearly dependent** as soon as there is one:
+their number is larger than the dimension of the space that they span. -/
 theorem not_linearIndependent_ket [Nonempty V] (ends : E → Bool → V)
     (h : ∃ S, IsBalanced ends S) :
     ¬ LinearIndependent ℂ fun S : {S // IsBalanced ends S} ↦ ket ends S.val := by
