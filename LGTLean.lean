@@ -441,6 +441,7 @@ import LGTLean.Examples.PlacedFermionAreaLaw
 import LGTLean.Examples.PlacedFermionGap
 import LGTLean.Examples.PlacedFermionTerms
 import LGTLean.Examples.PlaneEdgeField
+import LGTLean.Examples.PureGaugeSpectrum
 import LGTLean.Examples.QKogutSusskindGap
 import LGTLean.Examples.QKogutSusskindLimit
 import LGTLean.Examples.QKogutSusskindRate
@@ -1321,6 +1322,7 @@ import LGTLean.Models.YangMills.PlaquetteProducts
 import LGTLean.Models.YangMills.PlaquetteVariance
 import LGTLean.Models.YangMills.PositionTerms
 import LGTLean.Models.YangMills.PositiveWaves
+import LGTLean.Models.YangMills.PureGaugeLevels
 import LGTLean.Models.YangMills.QuarkClasses
 import LGTLean.Models.YangMills.QuasiLocalBasisChange
 import LGTLean.Models.YangMills.ReducedHamiltonian

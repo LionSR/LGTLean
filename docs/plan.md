@@ -4389,6 +4389,12 @@ On the chain a long meson without static charges is frozen: the quark, the hole 
 exponentially long time (`Examples/FrozenMeson.lean`, `LGT.YangMills.exists_frozen_meson_specialUnitary`); record in
 [`conjectures/frozen_mesons.md`](conjectures/frozen_mesons.md).
 
+All levels above one pattern (`Reduction/PatternLevels.lean`, `LGT.PatternGap.exists_levels`): the levels of the Hamiltonian are
+those of the unperturbed energy up to a relative error, uniformly in the volume and in the level. For the pure gauge theory at
+strong coupling, without a cutoff: `Models/YangMills/PureGaugeLevels.lean`, `Examples/PureGaugeSpectrum.lean`
+(`LGT.YangMills.exists_spectrum_specialUnitary`). Next: the band of glueballs; record in
+[`conjectures/particle_spectrum.md`](conjectures/particle_spectrum.md).
+
 The defining representation of `SU(N)` is the only irreducible
 one with the Casimir number `C_F` and the triality one (`Realization/FundamentalUniqueness.lean`,
 `LGT.RepFunctions.eq_fundamental_of_casimir_eq`; invariant tensors of `sl_N` in `Realization/InvariantTensor.lean`, for QICLean);

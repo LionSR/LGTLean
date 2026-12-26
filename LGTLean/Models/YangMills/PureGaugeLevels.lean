@@ -26,15 +26,17 @@ ground state is a level of the electric energy up to a relative error of the ord
 
 where `e_0 = 0 ≤ e_1 ≤ …` are the levels of `a Σ_e E_e²` with multiplicity
 (`LGT.YangMills.exists_levels_pureGauge`). The constants depend on the group and on the number of
-plaquettes at a link: neither on the size of the lattice nor on `k`.
+plaquettes at a link: neither on the size of the lattice nor on `k`. The levels are the eigenvalues
+of `H` with multiplicity (`LGT.YangMills.exists_eigenvectors_pureGauge`).
 
 *Proof.* `LGT.PatternGap.exists_levels`, with the state without flux as the only pattern. The
 electric energy `a C(J)` of a link is split into `a ℓ(J)` and `a (C(J) - ℓ(J))`, with a number
-`ℓ(J)` that determines the representation `J` (`LGT.YangMills.IsIrrepLabel`): a plaquette reaches
-boundedly many representations of a link, uniformly in the initial one.
+`ℓ(J)` that determines the representation `J` (`LGT.YangMills.IsIrrepLabel`): a plaquette
+reaches boundedly many representations of a link, uniformly in the initial one.
 -/
 
-open Matrix ManyBody MeasureTheory LGT.CompactGroup LGT.FluxTail LGT.PatternGap LGT.ProductVacuum LGT.RepFunctions
+open Matrix ManyBody MeasureTheory LGT.CompactGroup LGT.FluxTail LGT.PatternGap LGT.ProductVacuum
+  LGT.RepFunctions
 open scoped InnerProductSpace lp TensorProduct
 
 noncomputable section
@@ -402,9 +404,9 @@ theorem exists_levels_pureGauge [Nonempty n] (hc : 0 < c) (hR : IsIrrepBasis R b
       rw [hw, plaquetteStrength]
       field_simp
     · let φ' : {i : E × Bool // I i ⊆ (plaq p).2.links} → (plaq p).2.links × Bool := fun i ↦
-        (⟨i.1.1, Finset.singleton_subset_iff.1 i.2⟩, i.1.2)
+        (⟨i.val.1, Finset.singleton_subset_iff.1 i.property⟩, i.val.2)
       have hφ' : Function.Injective φ' := fun i j hij ↦ by
-        have h3 := congrArg (fun z ↦ (z.1.1, z.2)) hij
+        have h3 := congrArg (fun z ↦ (z.1.val, z.2)) hij
         exact Subtype.ext h3
       calc _ ≤ Nat.card ((plaq p).2.links × Bool) := Nat.card_le_card_of_injective φ' hφ'
         _ = (plaq p).2.links.card * 2 := by simp
@@ -463,6 +465,88 @@ theorem exists_levels_pureGauge [Nonempty n] (hc : 0 < c) (hR : IsIrrepBasis R b
     isClosed_invariantLinks (ketL2_vacuum_mem_invariantLinks hb) hinv k
   simp only [hVs, sum_splitEnergy] at key
   exact (key hk).trans (le_of_eq (congrArg (· * _) (mul_assoc _ _ _).symm))
+
+omit [∀ J, Fintype (d J)] [∀ J, DecidableEq (d J)] in
+/-- Finitely many configurations have an electric energy below a given number. -/
+theorem tendsto_electricEnergy {E : Type*} [Fintype E] {a : ℝ} (ha : 0 < a) (hC : ∀ J, 0 ≤ C J)
+    (hfin : ∀ r, {k : Σ J, d J × d J | C k.1 ≤ r}.Finite) :
+    Filter.Tendsto (fun x : E → Σ J, d J × d J ↦ ∑ e, a * C (x e).1) Filter.cofinite
+      Filter.atTop := by
+  refine Filter.tendsto_atTop.2 fun r ↦ ?_
+  rw [Filter.eventually_cofinite]
+  refine (Set.Finite.pi' (t := fun _ : E ↦ {k : Σ J, d J × d J | C k.1 ≤ r / a})
+    fun _ ↦ hfin _).subset fun x hx e ↦ ?_
+  have h1 : a * C (x e).1 ≤ ∑ e, a * C (x e).1 :=
+    Finset.single_le_sum (f := fun e ↦ a * C (x e).1) (fun e _ ↦ mul_nonneg ha.le (hC _))
+      (Finset.mem_univ e)
+  have h2 : ∑ e, a * C (x e).1 < r := not_le.1 hx
+  change C (x e).1 ≤ r / a
+  rw [le_div_iff₀ ha]
+  linarith
+
+/-- An operator that does not change `f` and fixes `ψ` fixes `e^{-i s f} ψ`. -/
+theorem apply_phase_eq_self {X : Type*} {U : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)} {f : X → ℝ}
+    (hU : ∀ x y, U (ketL2 y) x ≠ 0 → f x = f y) (s : ℝ) {ψ : ℓ²(X, ℂ)} (hψ : U ψ = ψ) :
+    U (LGT.UniformTrotter.phase f s ψ) = LGT.UniformTrotter.phase f s ψ := by
+  refine lp.ext (funext fun x ↦ ?_)
+  have h1 := apply_eq_mul_of_forall_ne_zero (U := U)
+    (f := fun x ↦ Complex.exp (((-(s * f x) : ℝ) : ℂ) * Complex.I))
+    (g := fun x ↦ Complex.exp (((-(s * f x) : ℝ) : ℂ) * Complex.I))
+    (fun x y hxy ↦ by rw [hU x y hxy]) (LGT.UniformTrotter.phase_apply f s ψ) x
+  rw [h1, hψ, LGT.UniformTrotter.phase_apply]
+
+/-- **The levels are the eigenvalues of the Hamiltonian** of the pure gauge theory on the
+gauge-invariant states, for all couplings `a > 0` and `β_p`: there are `m` orthonormal
+gauge-invariant eigenvectors with the first `m` levels as eigenvalues, and the energy of a
+gauge-invariant state that is orthogonal to them is at least the next level. -/
+theorem exists_eigenvectors_pureGauge (hc : 0 ≤ c) (hR : IsIrrepBasis R b)
+    (hb : IsLinkBasis μ hD hU T b (fun x ↦ C x.1) o c) {V E P : Type*} [Fintype V]
+    [DecidableEq V] [Fintype E] [DecidableEq E] [Fintype P] {Λ : Lattice V E}
+    (plaq : P → Σ x : V, Λ.Path x x) (β : P → ℂ) {a : ℝ} (ha : 0 < a) {m : ℕ}
+    (hm : ∀ j < m, (levelBounds (invariantLinks b Λ) (fun x ↦ ∑ e, a * C (x e).1) 0 j).Nonempty) :
+    ∃ Ψ : Fin m → ConfigL2 E (Σ J, d J × d J), (∀ j, Ψ j ∈ invariantLinks b Λ) ∧
+      Orthonormal ℂ Ψ ∧
+      (∀ (j : Fin m) x, ((∑ e, a * C (x e).1 : ℝ) : ℂ) * Ψ j x +
+        (∑ p, hb.magneticOperator (β p) (plaq p).2.steps) (Ψ j) x =
+          level (invariantLinks b Λ) (fun x ↦ ∑ e, a * C (x e).1)
+            (∑ p, hb.magneticOperator (β p) (plaq p).2.steps) j * Ψ j x) ∧
+      ∀ w ∈ invariantLinks b Λ, (∀ i, ⟪Ψ i, w⟫_ℂ = 0) → ∀ z : ConfigL2 E (Σ J, d J × d J),
+        (∀ x, z x = ((∑ e, a * C (x e).1 : ℝ) : ℂ) * w x +
+          (∑ p, hb.magneticOperator (β p) (plaq p).2.steps) w x) →
+        level (invariantLinks b Λ) (fun x ↦ ∑ e, a * C (x e).1)
+          (∑ p, hb.magneticOperator (β p) (plaq p).2.steps) m * ‖w‖ ^ 2 ≤ (⟪w, z⟫_ℂ).re := by
+  have hC : ∀ k : Σ J, d J × d J, 0 ≤ C k.1 := fun k ↦ by
+    by_cases h : k = o
+    · rw [h]; exact hb.ev_vacuum.ge
+    · exact hc.trans (hb.le_ev k h)
+  have hC' : ∀ J, 0 ≤ C J := fun J ↦ by
+    obtain ⟨i⟩ := nonempty_of_isIrreducible _ (R.irreducible J)
+    exact hC ⟨J, i, i⟩
+  have := (isClosed_invariantLinks (b := b) (Λ := Λ)).completeSpace_coe
+  have hsym : ∀ (g : V → G) (x y : E → Σ J, d J × d J), linksGaugeL2 b Λ g (ketL2 y) x ≠ 0 →
+      ∑ e, a * C (x e).1 = ∑ e, a * C (y e).1 := fun g x y hxy ↦ by
+    rw [linksGaugeL2_ketL2 hb] at hxy
+    exact Finset.sum_congr rfl fun e _ ↦ by
+      rw [fst_eq_of_repr_leftRight_ne_zero hR _ _
+        (Finset.prod_ne_zero_iff.1 hxy e (Finset.mem_univ _))]
+  have hlim := tendsto_electricEnergy (E := E) ha hC' hb.finite
+  refine exists_eigenvectors_level (m := 0) (S := Set.univ)
+    (B := fun N : ℕ ↦ {x : E → Σ J, d J × d J | ∑ e, a * C (x e).1 ≤ N})
+    (fun x ↦ Finset.sum_nonneg fun e _ ↦ mul_nonneg ha.le (hC _)) hlim (fun _ _ ↦ rfl)
+    (fun _ _ x hx ↦ absurd (Set.mem_univ x) hx)
+    (isSelfAdjoint_sum _ fun p _ ↦ hb.isSelfAdjoint_magneticOperator _ _) (fun ψ hψ ↦ ?_)
+    (fun s ψ hψ ↦ ?_) (fun N ↦ ?_) (fun N N' h x (hx : _ ≤ (N : ℝ)) ↦
+      show _ ≤ (N' : ℝ) from hx.trans (Nat.cast_le.2 h))
+    (fun x ↦ exists_nat_ge (∑ e, a * C (x e).1)) fun j hj ↦ levelBounds_nonempty (hm j hj)
+  · rw [_root_.sum_apply]
+    refine Submodule.sum_mem _ fun p _ ↦ mem_invariantLinks.2 fun g ↦ ?_
+    refine (DFunLike.congr_fun
+      (commute_linksGaugeL2_magneticOperator hb g (β p) (plaq p)).eq ψ).trans ?_
+    exact congrArg (hb.magneticOperator (β p) (plaq p).2.steps) (mem_invariantLinks.1 hψ g)
+  · exact mem_invariantLinks.2 fun g ↦
+      apply_phase_eq_self (hsym g) s (mem_invariantLinks.1 hψ g)
+  · have h1 := Filter.eventually_cofinite.1 (hlim.eventually_gt_atTop (N : ℝ))
+    simpa only [not_lt] using h1
 
 end Levels
 
