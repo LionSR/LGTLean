@@ -2019,6 +2019,7 @@ import LGTLean.Reduction.ProductVacuum.DiagonalConjugation
 import LGTLean.Reduction.ProductVacuum.DressedOverlap
 import LGTLean.Reduction.ProductVacuum.DressingOrders
 import LGTLean.Reduction.ProductVacuum.DynamicalMatter
+import LGTLean.Reduction.ProductVacuum.EnergySplitting
 import LGTLean.Reduction.ProductVacuum.EntropyBound
 import LGTLean.Reduction.ProductVacuum.ExchangeDressing
 import LGTLean.Reduction.ProductVacuum.ExcitationNorm

@@ -3,6 +3,7 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
+import LGTLean.Reduction.ProductVacuum.ExchangeDressing
 import LGTLean.Reduction.ProductVacuum.OperatorNorm
 import LGTLean.Reduction.ProductVacuum.Symmetry
 
@@ -25,8 +26,10 @@ vacuum, have the energy `Σ_{x_e ≠ o_e} g_e ≥ M`
 constants do not depend on the number of sites, of their states or of the terms.
 
 For terms that are small compared with `Δ` alone this is
-`LGT.ProductVacuum.IsWeakPerturbationIn.exists_isDressedVacuum`, with other constants. The case of
-two scales, light and heavy sites, in terms of operator norms, is
+`LGT.ProductVacuum.IsWeakPerturbationIn.exists_isDressedVacuum`, with other constants. The vacuum
+energy is analytic in the couplings of the terms
+(`LGT.ProductVacuum.IsRelativelyWeak.exists_analytic_energy`). The case of two scales, light and
+heavy sites, in terms of operator norms, is
 `LGT.ProductVacuum.IsTwoScale.exists_isDressedVacuum`: the vacuum may be coupled to a heavy
 excitation by a term of the size of the light gap, and terms that act on a heavy excitation have to
 be small compared with the heavy gap only.
@@ -39,7 +42,7 @@ conjugation of `D_i` with `e^{a†(T)}` is exact, `e^{-a†(T)} D_i e^{a†(T)} 
 This file mentions no gauge theory; it belongs in QICLean.
 -/
 
-open ManyBody
+open ManyBody Metric
 open scoped ENNReal Matrix
 
 noncomputable section
@@ -50,6 +53,17 @@ namespace ProductVacuum
 
 variable {E : Type*} [Fintype E] [DecidableEq E] {X : E → Type*} [∀ e, Fintype (X e)]
   [∀ e, DecidableEq (X e)] {o : Config X} {ι : Type*} [Fintype ι]
+
+/-- **A dressed vacuum with a gap in terms of an energy**: a dressed vacuum of `H` with gap `δ`,
+such that every other eigenvalue with an eigenvector of the charge `c` is at least `s M` above it,
+if the configurations of the charge `c`, other than the vacuum, have `Σ_{x_e ≠ o_e} g_e ≥ M`. -/
+structure IsScaledVacuum (o : Config X) {Q : Type*} [AddCommGroup Q]
+    (H : Matrix (Config X) (Config X) ℂ) (g : E → ℝ) (s δ : ℝ) (q : Config X → Q) (E₀ : ℂ)
+    (ψ : Config X → ℂ) : Prop extends IsDressedVacuum o H δ q E₀ ψ where
+  /-- The other eigenvalues with an eigenvector of the charge `c`. -/
+  energy_gap : ∀ (c : Q) (M : ℝ), (∀ x, q x = c → x ≠ o → M ≤ ∑ e ∈ excited o x, g e) →
+    ∀ (lam : ℂ) (φ : Config X → ℂ), φ ≠ 0 → H *ᵥ φ = lam • φ → (∀ x, q x ≠ c → φ x = 0) →
+      lam ≠ E₀ → E₀.re + s * M ≤ lam.re
 
 /-- **Terms that are small compared with the energy on their support.** -/
 structure IsRelativelyWeak (σ : ExchangeFactor o) (p : ℝ≥0∞) [Fact (1 ≤ p)] (ε : ∀ e, X e → ℝ)
@@ -592,6 +606,27 @@ theorem loss_lt_one : 4 * Real.exp 1 * η * d < 1 := by
   have h3 : 0 ≤ Real.exp 1 * η * d := by have := h.nonneg; positivity
   nlinarith
 
+/-- A solution of the cluster equation in the ball is a dressing. -/
+private theorem isDressingWith_of_solution (hTc : σ.IsCentralFun T) (hT0 : T o = 0)
+    (hT : ∀ e, blockNorm p o (weigh o (siteWeight g e) T) ≤ Δ / (2 * k))
+    (heq : ∀ x ≠ o, (energy ε x : ℂ) * T x =
+      -(conjExp (creation σ T) (ofMatrix (∑ i, A i)) (ket o) x)) :
+    IsDressingWith σ (Matrix.diagonal (fun x ↦ (energy ε x : ℂ)) + ∑ i, A i)
+      (fun I ↦ (1 - 4 * Real.exp 1 * η * d) * ∑ e ∈ I, g e) T
+      (conjExp (creation σ T) (ofMatrix (∑ i, A i)) (ket o) o) := by
+  have hΔ := h.gap_pos
+  have hη := h.nonneg
+  have hloss := sub_pos.2 h.loss_lt_one
+  refine isDressingWith_of_sub_le (p := p) h.isWeakCoupling.energy_eq_zero hT0
+    (ℓ := fun I ↦ 4 * Real.exp 1 * η * d * ∑ e ∈ I, g e)
+    (fun I ↦ mul_nonneg (by positivity) (h.tot_nonneg I)) (by simp) (mul_pos hloss hΔ)
+    (fun I hI ↦ ?_) (fun x _ ↦ ?_) (h.conjExp_sub_le hTc hT heq)
+  · obtain ⟨e, he⟩ := hI
+    exact mul_le_mul_of_nonneg_left ((h.le_gap e).trans
+      (Finset.single_le_sum (fun e _ ↦ h.gap_nonneg e) he)) hloss.le
+  · rw [← add_mul, add_sub_cancel, one_mul]
+    exact h.sum_gap_le_energy x
+
 /-- **The dressing of a product vacuum by terms that are small compared with the energy on their
 support.** Let `L` be a subspace of central functions that the cluster equation preserves. There is
 `T` in `L` such that `e^T` dresses the vacuum, and the other eigenvalues are at least
@@ -602,49 +637,22 @@ theorem exists_isDressingWith (L : Submodule ℂ (Config X → ℂ))
       (fun I ↦ (1 - 4 * Real.exp 1 * η * d) * ∑ e ∈ I, g e) T E₀ := by
   have hk : (0 : ℝ) < k := by exact_mod_cast h.one_le
   have hΔ := h.gap_pos
-  have hη := h.nonneg
-  have hloss := sub_pos.2 h.loss_lt_one
   obtain ⟨T, hTL, hT0, hT, heq⟩ := h.isWeakCoupling.exists_cluster_solution_of_weight (p := p)
     L hL (w := siteWeight g) hΔ h.siteWeight_nonneg
     (fun e I he ↦ (h.le_gap e).trans (h.le_siteWeight he)) (r := Δ / (2 * k)) (by positivity)
     fun T hT h1 e ↦ h.clusterStep_le (hLc T hT) h1 e
-  refine ⟨T, hTL, _, isDressingWith_of_sub_le (p := p) h.isWeakCoupling.energy_eq_zero hT0
-    (ℓ := fun I ↦ 4 * Real.exp 1 * η * d * ∑ e ∈ I, g e)
-    (fun I ↦ mul_nonneg (by positivity) (h.tot_nonneg I)) (by simp) (mul_pos hloss hΔ)
-    (fun I hI ↦ ?_) (fun x _ ↦ ?_) (h.conjExp_sub_le (hLc T hTL) hT heq)⟩
-  · obtain ⟨e, he⟩ := hI
-    exact mul_le_mul_of_nonneg_left ((h.le_gap e).trans
-      (Finset.single_le_sum (fun e _ ↦ h.gap_nonneg e) he)) hloss.le
-  · rw [← add_mul, add_sub_cancel, one_mul]
-    exact h.sum_gap_le_energy x
+  exact ⟨T, hTL, _, h.isDressingWith_of_solution (hLc T hTL) hT0 hT heq⟩
 
-/-- **The dressed vacuum of a product vacuum with excitations on several scales.** Let
-`H = Σ_e ε_e + Σ_i A_i` with terms that are small compared with the energy on their support
-(`LGT.ProductVacuum.IsRelativelyWeak`), and let `q` be a charge that is additive over disjoint
-excitations and preserved by the terms, such that the neutral configurations are central. Then `H`
-has a simple eigenvalue `E₀` with a neutral eigenvector `ψ` of component one on the vacuum. Every
-other eigenvalue `λ` with an eigenvector of the charge `c` satisfies
-`Re λ ≥ Re E₀ + (1 - 4 e η d) M`, if the configurations of the charge `c` other than the vacuum have
-the energy `Σ_{x_e ≠ o_e} g_e ≥ M`; every other eigenvalue has this property with `M = Δ`. -/
-theorem exists_isDressedVacuum {Q : Type*} [AddCommGroup Q] {q : Config X → Q}
-    (hq : ∀ x y, Apart o x y → q (join o x y) = q x + q y)
-    (hσ : ∀ x, q x = 0 → σ.IsCentral x) (hA : ∀ i x y, A i x y ≠ 0 → q x = q y) :
-    ∃ E₀ ψ, IsDressedVacuum o (Matrix.diagonal (fun x ↦ (energy ε x : ℂ)) + ∑ i, A i)
-        ((1 - 4 * Real.exp 1 * η * d) * Δ) q E₀ ψ ∧
-      ∀ (c : Q) (M : ℝ), (∀ x, q x = c → x ≠ o → M ≤ ∑ e ∈ excited o x, g e) →
-        ∀ (lam : ℂ) (φ : Config X → ℂ), φ ≠ 0 →
-          (Matrix.diagonal (fun x ↦ (energy ε x : ℂ)) + ∑ i, A i) *ᵥ φ = lam • φ →
-          (∀ x, q x ≠ c → φ x = 0) → lam ≠ E₀ →
-          E₀.re + (1 - 4 * Real.exp 1 * η * d) * M ≤ lam.re := by
+/-- The dressed vacuum of a neutral dressing. -/
+private theorem isScaledVacuum_of_dressing {Q : Type*} [AddCommGroup Q] {q : Config X → Q}
+    (hq : ∀ x y, Apart o x y → q (join o x y) = q x + q y) (hTq : ∀ x, q x ≠ 0 → T x = 0)
+    {E₀ : ℂ} (hT : IsDressingWith σ (Matrix.diagonal (fun x ↦ (energy ε x : ℂ)) + ∑ i, A i)
+      (fun I ↦ (1 - 4 * Real.exp 1 * η * d) * ∑ e ∈ I, g e) T E₀) :
+    IsScaledVacuum o (Matrix.diagonal (fun x ↦ (energy ε x : ℂ)) + ∑ i, A i) g
+      (1 - 4 * Real.exp 1 * η * d) ((1 - 4 * Real.exp 1 * η * d) * Δ) q E₀
+      (WithLp.ofLp (NormedSpace.exp (creation σ T) (ket o))) := by
   classical
   have hloss := sub_pos.2 h.loss_lt_one
-  obtain ⟨T, hTq, E₀, hT⟩ := h.exists_isDressingWith
-    { carrier := {T | ∀ x, q x ≠ 0 → T x = 0}
-      add_mem' := fun h1 h2 x hx ↦ by simp [h1 x hx, h2 x hx]
-      zero_mem' := fun _ _ ↦ rfl
-      smul_mem' := fun c T h1 x hx ↦ by simp [h1 x hx] }
-    (fun T hT x hx ↦ hσ x (not_not.1 fun h0 ↦ hx (hT x h0)))
-    fun T hT ↦ clusterStep_eq_zero_of_charge hq hA hT
   have hD : IsDressing σ (Matrix.diagonal (fun x ↦ (energy ε x : ℂ)) + ∑ i, A i)
       ((1 - 4 * Real.exp 1 * η * d) * Δ) T E₀ :=
     ⟨hT.apply_vacuum, hT.mulVec_eq, hT.eq_smul, fun n lam φ hφ hHφ hne hn ↦
@@ -652,7 +660,7 @@ theorem exists_isDressedVacuum {Q : Type*} [AddCommGroup Q] {q : Config X → Q}
         rw [mul_assoc]
         refine mul_le_mul_of_nonneg_left (le_trans ?_ (h.mul_card_le_tot _)) hloss.le
         exact mul_le_mul_of_nonneg_left (by exact_mod_cast hn x hx hxo) h.gap_pos.le⟩
-  refine ⟨E₀, _, hD.isDressedVacuum_of_charge hq hTq, fun c M hM lam φ hφ hHφ hc hne ↦
+  refine ⟨hD.isDressedVacuum_of_charge hq hTq, fun c M hM lam φ hφ hHφ hc hne ↦
     hT.gap _ lam φ hφ hHφ hne fun x hx hxo ↦ mul_le_mul_of_nonneg_left (hM x ?_ hxo) hloss.le⟩
   by_contra hqx
   refine hx ?_
@@ -666,6 +674,141 @@ theorem exists_isDressedVacuum {Q : Type*} [AddCommGroup Q] {q : Config X → Q}
     · simp [hy]
     · simp [hy, hc y hy]
   simpa [mul_apply_eq_comp, h3, hqx] using h2
+
+/-- **The dressed vacuum of a product vacuum with excitations on several scales.** Let
+`H = Σ_e ε_e + Σ_i A_i` with terms that are small compared with the energy on their support
+(`LGT.ProductVacuum.IsRelativelyWeak`), and let `q` be a charge that is additive over disjoint
+excitations and preserved by the terms, such that the neutral configurations are central. Then `H`
+has a simple eigenvalue `E₀` with a neutral eigenvector `ψ` of component one on the vacuum. Every
+other eigenvalue `λ` with an eigenvector of the charge `c` satisfies
+`Re λ ≥ Re E₀ + (1 - 4 e η d) M`, if the configurations of the charge `c` other than the vacuum have
+the energy `Σ_{x_e ≠ o_e} g_e ≥ M`; every other eigenvalue has this property with `M = Δ`. -/
+theorem exists_isDressedVacuum {Q : Type*} [AddCommGroup Q] {q : Config X → Q}
+    (hq : IsCentralCharge σ A q) :
+    ∃ E₀ ψ, IsScaledVacuum o (Matrix.diagonal (fun x ↦ (energy ε x : ℂ)) + ∑ i, A i) g
+      (1 - 4 * Real.exp 1 * η * d) ((1 - 4 * Real.exp 1 * η * d) * Δ) q E₀ ψ := by
+  obtain ⟨T, hTq, E₀, hT⟩ := h.exists_isDressingWith
+    { carrier := {T | ∀ x, q x ≠ 0 → T x = 0}
+      add_mem' := fun h1 h2 x hx ↦ by simp [h1 x hx, h2 x hx]
+      zero_mem' := fun _ _ ↦ rfl
+      smul_mem' := fun c T h1 x hx ↦ by simp [h1 x hx] }
+    (fun T hT ↦ hq.isCentralFun hT)
+    fun T hT ↦ clusterStep_eq_zero_of_charge hq.join_eq hq.eq_of_ne_zero hT
+  exact ⟨E₀, _, h.isScaledVacuum_of_dressing hq.join_eq hTq hT⟩
+
+/-! ### The vacuum energy as a function of the couplings -/
+
+/-- Couplings of absolute value at most one keep the terms relatively weak. -/
+theorem smul {c : ι → ℂ} (hc : ‖c‖ ≤ 1) :
+    IsRelativelyWeak σ p ε S (fun i ↦ c i • A i) g Δ η k d :=
+  { h with
+    isLocal := fun i ↦ (h.isLocal i).smul (c i)
+    term_le := fun i f ↦ by
+      rw [Matrix.smul_mulVec, blockNorm_smul]
+      exact (mul_le_of_le_one_left (blockNorm_nonneg p o _) ((norm_le_pi_norm c i).trans hc)).trans
+        (h.term_le i f) }
+
+private theorem clusterIterateWith_mem {Q : Type*} [AddCommGroup Q] {q : Config X → Q}
+    (hq : IsCentralCharge σ A q) {c : ι → ℂ} (hc : ‖c‖ ≤ 1) (n : ℕ) :
+    clusterIterateWith σ ε A n c o = 0 ∧
+      ∀ e, blockNorm p o (weigh o (siteWeight g e) (clusterIterateWith σ ε A n c)) ≤
+        Δ / (2 * k) := by
+  induction n with
+  | zero =>
+    refine ⟨rfl, fun e ↦ ?_⟩
+    have h1 : weigh o (siteWeight g e) (0 : Config X → ℂ) = 0 := funext fun x ↦ mul_zero _
+    rw [clusterIterateWith_zero, h1, blockNorm_zero]
+    have := h.gap_pos
+    positivity
+  | succ n ih =>
+    rw [clusterIterateWith_succ]
+    exact ⟨by simp [clusterStep, h.isWeakCoupling.energy_eq_zero],
+      (h.smul hc).clusterStep_le (hq.isCentralFun (hq.clusterIterateWith_eq_zero c n)) ih.2⟩
+
+private theorem hasBoundedIterates {Q : Type*} [AddCommGroup Q] {q : Config X → Q}
+    (hq : IsCentralCharge σ A q) : HasBoundedIterates σ ε A (1 / (2 * k)) := fun m c hc ↦ by
+  obtain ⟨h0, h1⟩ := h.clusterIterateWith_mem hq hc m
+  have hΔ := h.gap_pos
+  rw [pi_norm_le_iff_of_nonneg (by positivity)]
+  intro x
+  by_cases hx : x = o
+  · rw [hx, h0, norm_zero]
+    positivity
+  · obtain ⟨e, he⟩ := Function.ne_iff.mp hx
+    have h2 : Δ * ‖clusterIterateWith σ ε A m c x‖ ≤ Δ / (2 * k) := by
+      refine le_trans ?_ ((norm_apply_le_blockNorm p o _ x).trans (h1 e))
+      rw [weigh, norm_mul, Complex.norm_real, Real.norm_of_nonneg (h.siteWeight_nonneg e _)]
+      exact mul_le_mul_of_nonneg_right
+        ((h.le_gap e).trans (h.le_siteWeight ((mem_excited o).2 he))) (norm_nonneg _)
+    refine le_of_mul_le_mul_left (h2.trans (le_of_eq ?_)) hΔ
+    rw [mul_one_div]
+
+/-- **The vacuum energy is analytic in the couplings.** Let the terms `A_i` be small compared with
+the energy on their support. For complex couplings `c` with `|c_i| < 1` the matrix
+`Σ_e ε_e + Σ_i c_i A_i` has a dressed vacuum of an energy `𝓔(c)` that is analytic along every
+analytic family of couplings, with `|𝓔(c)| ≤ (3/2) e η Δ n`, `n` the number of terms. -/
+theorem exists_analytic_energy {Q : Type*} [AddCommGroup Q] {q : Config X → Q}
+    (hq : IsCentralCharge σ A q) : ∃ 𝓔 : (ι → ℂ) → ℂ,
+      (∀ c, ‖c‖ < 1 → ∃ ψ, IsScaledVacuum o
+        (Matrix.diagonal (fun x ↦ (energy ε x : ℂ)) + ∑ i, c i • A i) g
+        (1 - 4 * Real.exp 1 * η * d) ((1 - 4 * Real.exp 1 * η * d) * Δ) q (𝓔 c) ψ) ∧
+      (∀ c, ‖c‖ < 1 → ‖𝓔 c‖ ≤ 3 / 2 * Real.exp 1 * η * Δ * Fintype.card ι) ∧
+      ∀ (U : Set ℂ) (γ : ℂ → ι → ℂ), IsOpen U → DifferentiableOn ℂ γ U → (∀ z ∈ U, ‖γ z‖ < 1) →
+        DifferentiableOn ℂ (fun z ↦ 𝓔 (γ z)) U := by
+  have hB := h.hasBoundedIterates hq
+  have hk : (0 : ℝ) < k := by exact_mod_cast h.one_le
+  have hη := h.nonneg
+  have hΔ := h.gap_pos
+  have hmem {c : ι → ℂ} (hc : ‖c‖ < 1) : (∀ x, q x ≠ 0 → dressingWith σ ε A c x = 0) ∧
+      dressingWith σ ε A c o = 0 ∧
+      ∀ e, blockNorm p o (weigh o (siteWeight g e) (dressingWith σ ε A c)) ≤ Δ / (2 * k) := by
+    have ht := hB.tendsto hc
+    refine ⟨fun x hx ↦ ?_, ?_, fun e ↦ ?_⟩
+    · refine tendsto_nhds_unique ((tendsto_pi_nhds.1 ht) x) ?_
+      simp only [fun n ↦ hq.clusterIterateWith_eq_zero (ε := ε) c n x hx]
+      exact tendsto_const_nhds
+    · refine tendsto_nhds_unique ((tendsto_pi_nhds.1 ht) o) ?_
+      simp only [(h.clusterIterateWith_mem hq hc.le _).1]
+      exact tendsto_const_nhds
+    · have hcont : Continuous fun T ↦ blockNorm p o (weigh o (siteWeight g e) T) :=
+        (continuous_blockNorm p o).comp
+          (continuous_pi fun x ↦ continuous_const.mul (continuous_apply x))
+      exact le_of_tendsto ((hcont.tendsto _).comp ht)
+        (.of_forall fun n ↦ (h.clusterIterateWith_mem hq hc.le n).2 e)
+  refine ⟨fun c ↦ conjExp (creation σ (dressingWith σ ε A c)) (ofMatrix (∑ i, c i • A i))
+    (ket o) o, fun c hc ↦ ⟨_, (h.smul hc.le).isScaledVacuum_of_dressing hq.join_eq (hmem hc).1
+      ((h.smul hc.le).isDressingWith_of_solution (hq.isCentralFun (hmem hc).1) (hmem hc).2.1
+        (hmem hc).2.2 fun x hx ↦ ?_)⟩, fun c hc ↦ ?_, fun U γ hU hγ hγ1 ↦ ?_⟩
+  · have h5 : (energy ε x : ℂ) ≠ 0 :=
+      Complex.ofReal_ne_zero.mpr (h.isWeakCoupling.energy_pos hx).ne'
+    conv_lhs => rw [← hB.dressingWith_eq hc, clusterStep]
+    field_simp
+  · obtain ⟨h1, -, h2⟩ := hmem hc
+    have h3 (i : ι) : ‖conjExp (creation σ (dressingWith σ ε A c)) (ofMatrix (c i • A i))
+        (ket o) o‖ ≤ 3 / 2 * Real.exp 1 * η * Δ := by
+      refine (norm_apply_le_blockNorm p o _ o).trans ?_
+      rw [(h.smul hc.le).conjExp_term (hq.isCentralFun h1) i, mul_apply_eq_comp]
+      refine (blockNorm_apply_le p o _ _).trans ((mul_le_mul
+        ((h.smul hc.le).blockOpNorm_conj_le (hq.isCentralFun h1) h2 i)
+        ((h.smul hc.le).second_vacuum_le h2 i) (blockNorm_nonneg p o _)
+        (by positivity)).trans (le_of_eq (by ring)))
+    beta_reduce
+    rw [ofMatrix_sum, conjExp_sum]
+    simp only [sum_apply, WithLp.ofLp_sum, Finset.sum_apply]
+    refine (norm_sum_le _ _).trans ((Finset.sum_le_sum fun i _ ↦ h3 i).trans (le_of_eq ?_))
+    rw [Finset.sum_const, nsmul_eq_mul, Finset.card_univ, mul_comm]
+  · have h1 := (differentiable_creationWith σ).comp_differentiableOn
+      (hB.differentiableOn_dressingWith hU hγ hγ1)
+    have hexp : ∀ {B : ℂ → L1 (Config X) →L[ℂ] L1 (Config X)}, DifferentiableOn ℂ B U →
+        DifferentiableOn ℂ (fun z ↦ NormedSpace.exp (B z)) U := fun {B} hB z hz ↦
+      DifferentiableAt.comp_differentiableWithinAt (g := NormedSpace.exp) (f := B) z
+        (NormedSpace.exp_analytic (𝕂 := ℂ) (B z)).differentiableAt (hB z hz)
+    have h2 : DifferentiableOn ℂ (fun z ↦ ofMatrix (∑ i, γ z i • A i)) U := by
+      simp only [ofMatrix_sum, ofMatrix_smul]
+      refine DifferentiableOn.fun_sum fun i _ ↦ ?_
+      exact (differentiableOn_pi.1 hγ i).smul_const _
+    exact (differentiable_apply_apply (ket o) o).comp_differentiableOn
+      (((hexp h1.fun_neg).mul h2).mul (hexp h1))
 
 end IsRelativelyWeak
 
@@ -706,6 +849,25 @@ theorem IsDressedVacuum.of_conj {Q : Type*} [AddCommGroup Q] {q : Config X → Q
     have h1 := congrFun (h.eq_smul _ (heig hφ)) x
     simp only [Pi.smul_apply, smul_eq_mul, hwo, one_mul] at h1 ⊢
     rw [mul_left_comm, ← h1, inv_mul_cancel_left₀ (hw x)]
+
+/-- The energies of the charges are the same for a conjugated matrix. -/
+theorem IsScaledVacuum.of_conj {Q : Type*} [AddCommGroup Q] {q : Config X → Q}
+    {H H' : Matrix (Config X) (Config X) ℂ} {w : Config X → ℂ} (hw : ∀ x, w x ≠ 0) (hwo : w o = 1)
+    (hH : ∀ x y, H' x y = w x * H x y * (w y)⁻¹) {g : E → ℝ} {s δ : ℝ} {E₀ : ℂ}
+    {ψ : Config X → ℂ} (h : IsScaledVacuum o H' g s δ q E₀ ψ) :
+    IsScaledVacuum o H g s δ q E₀ fun x ↦ (w x)⁻¹ * ψ x where
+  toIsDressedVacuum := h.toIsDressedVacuum.of_conj hw hwo hH
+  energy_gap c M hM lam φ hφ0 hφ hc hne := by
+    refine h.energy_gap c M hM lam (fun x ↦ w x * φ x) ?_ ?_
+      (fun x hx ↦ by rw [hc x hx, mul_zero]) hne
+    · exact fun h0 ↦ hφ0 (funext fun x ↦ (mul_eq_zero.1 (congrFun h0 x)).resolve_left (hw x))
+    · funext x
+      have h3 := congrFun hφ x
+      simp only [Matrix.mulVec, dotProduct, Pi.smul_apply, smul_eq_mul, hH] at h3 ⊢
+      rw [mul_left_comm, ← h3, Finset.mul_sum]
+      refine Finset.sum_congr rfl fun y _ ↦ ?_
+      have := hw y
+      field_simp
 
 /-! ### Two scales -/
 
@@ -1057,6 +1219,39 @@ private theorem isRelativelyWeak (hη : 0 ≤ η) : IsRelativelyWeak σ 2 ε S (
           add_le_add (mul_le_mul h7 h4 (by positivity) hη) (mul_le_mul h8 h5 (by positivity) hη)
       _ = _ := by rw [← mul_add, h6]
 
+/-- The loss of the gap is less than one: `4 e η d ≤ 4/7`. -/
+theorem loss_lt_one (hη : 0 ≤ η) : 4 * Real.exp 1 * η * d < 1 :=
+  (h.isRelativelyWeak hη).loss_lt_one
+
+omit [∀ e, Fintype (X e)] h in
+/-- The conjugated Hamiltonian. -/
+private theorem conj_apply (hω : 0 < ω) (B : ι → Matrix (Config X) (Config X) ℂ)
+    (x y : Config X) :
+    (Matrix.diagonal (fun x ↦ (energy ε x : ℂ)) + ∑ i, conjTerm o heavy ω B i) x y =
+      (heavyWeight o heavy ω Finset.univ x : ℂ) *
+        (Matrix.diagonal (fun x ↦ (energy ε x : ℂ)) + ∑ i, B i) x y *
+        (heavyWeight o heavy ω Finset.univ y : ℂ)⁻¹ := by
+  rw [Matrix.add_apply, Matrix.add_apply, Matrix.sum_apply, Matrix.sum_apply, mul_add, add_mul,
+    Finset.mul_sum, Finset.sum_mul]
+  congr 1
+  by_cases hxy : x = y
+  · subst hxy
+    rw [mul_right_comm, mul_inv_cancel₀, one_mul]
+    exact Complex.ofReal_ne_zero.2 (pow_pos hω _).ne'
+  · rw [Matrix.diagonal_apply_ne _ hxy, mul_zero, zero_mul]
+
+omit [∀ e, Fintype (X e)] h in
+private theorem heavyWeight_vacuum (s : Finset E) : heavyWeight o heavy ω s o = 1 :=
+  heavyWeight_low fun ⟨_, _, _, he⟩ ↦ he rfl
+
+omit [∀ e, Fintype (X e)] [Fintype ι] h in
+private theorem isCentralCharge_conj {Q : Type*} [AddCommGroup Q] {q : Config X → Q}
+    (hq : IsCentralCharge σ A q) : IsCentralCharge σ (conjTerm o heavy ω A) q where
+  join_eq := hq.join_eq
+  eq_of_ne_zero i x y hxy :=
+    hq.eq_of_ne_zero i x y (right_ne_zero_of_mul (left_ne_zero_of_mul hxy))
+  isCentral := hq.isCentral
+
 /-- **The dressed vacuum of a product vacuum with light and heavy excitations.** Let `H` be as in
 `LGT.ProductVacuum.IsTwoScale`, and let `q` be a charge that is additive over disjoint excitations
 and preserved by the terms, such that the neutral configurations are central. Then `H` has a dressed
@@ -1065,43 +1260,37 @@ eigenvector of the charge `c` satisfies `Re λ ≥ Re E₀ + (1 - 4 e η d) M`, 
 the charge `c` other than the vacuum have at least the energy `M`, where a heavy excitation counts
 `Δ'` and a light one `Δ`. -/
 theorem exists_isDressedVacuum (hη : 0 ≤ η) {Q : Type*} [AddCommGroup Q] {q : Config X → Q}
-    (hq : ∀ x y, Apart o x y → q (join o x y) = q x + q y)
-    (hσ : ∀ x, q x = 0 → σ.IsCentral x) (hA : ∀ i x y, A i x y ≠ 0 → q x = q y) :
-    ∃ E₀ ψ, IsDressedVacuum o (Matrix.diagonal (fun x ↦ (energy ε x : ℂ)) + ∑ i, A i)
-        ((1 - 4 * Real.exp 1 * η * d) * Δ) q E₀ ψ ∧
-      ∀ (c : Q) (M : ℝ), (∀ x, q x = c → x ≠ o →
-          M ≤ ∑ e ∈ excited o x, if e ∈ heavy then Δ' else Δ) →
-        ∀ (lam : ℂ) (φ : Config X → ℂ), φ ≠ 0 →
-          (Matrix.diagonal (fun x ↦ (energy ε x : ℂ)) + ∑ i, A i) *ᵥ φ = lam • φ →
-          (∀ x, q x ≠ c → φ x = 0) → lam ≠ E₀ →
-          E₀.re + (1 - 4 * Real.exp 1 * η * d) * M ≤ lam.re := by
-  obtain ⟨E₀, ψ, h1, h2⟩ := (h.isRelativelyWeak hη).exists_isDressedVacuum hq hσ
-    fun i x y hxy ↦ hA i x y (right_ne_zero_of_mul (left_ne_zero_of_mul hxy))
-  set w : Config X → ℂ := fun x ↦ (heavyWeight o heavy ω Finset.univ x : ℂ) with hw
-  have hw0 (x) : w x ≠ 0 := h.weight_ne Finset.univ x
-  have hwo : w o = 1 := by
-    simp only [hw]
-    rw [heavyWeight_low (fun ⟨e, _, _, he⟩ ↦ he rfl), Complex.ofReal_one]
-  have hH (x y : Config X) :
-      (Matrix.diagonal (fun x ↦ (energy ε x : ℂ)) + ∑ i, conjTerm o heavy ω A i) x y =
-        w x * (Matrix.diagonal (fun x ↦ (energy ε x : ℂ)) + ∑ i, A i) x y * (w y)⁻¹ := by
-    rw [Matrix.add_apply, Matrix.add_apply, Matrix.sum_apply, Matrix.sum_apply, mul_add, add_mul,
-      Finset.mul_sum, Finset.sum_mul]
-    congr 1
-    by_cases hxy : x = y
-    · subst hxy
-      rw [mul_right_comm, mul_inv_cancel₀ (hw0 x), one_mul]
-    · rw [Matrix.diagonal_apply_ne _ hxy, mul_zero, zero_mul]
-  refine ⟨E₀, _, h1.of_conj hw0 hwo hH, fun c M hM lam φ hφ0 hφ hc hne ↦
-    h2 c M hM lam (fun x ↦ w x * φ x) ?_ ?_ (fun x hx ↦ by rw [hc x hx, mul_zero]) hne⟩
-  · exact fun h0 ↦ hφ0 (funext fun x ↦ (mul_eq_zero.1 (congrFun h0 x)).resolve_left (hw0 x))
-  · funext x
-    have h3 := congrFun hφ x
-    simp only [Matrix.mulVec, dotProduct, Pi.smul_apply, smul_eq_mul, hH] at h3 ⊢
-    rw [mul_left_comm, ← h3, Finset.mul_sum]
-    refine Finset.sum_congr rfl fun y _ ↦ ?_
-    have := hw0 y
-    field_simp
+    (hq : IsCentralCharge σ A q) :
+    ∃ E₀ ψ, IsScaledVacuum o (Matrix.diagonal (fun x ↦ (energy ε x : ℂ)) + ∑ i, A i)
+      (fun e ↦ if e ∈ heavy then Δ' else Δ) (1 - 4 * Real.exp 1 * η * d)
+      ((1 - 4 * Real.exp 1 * η * d) * Δ) q E₀ ψ := by
+  obtain ⟨E₀, ψ, h1⟩ := (h.isRelativelyWeak hη).exists_isDressedVacuum (isCentralCharge_conj hq)
+  exact ⟨E₀, _, h1.of_conj (fun x ↦ h.weight_ne Finset.univ x)
+    (by rw [heavyWeight_vacuum, Complex.ofReal_one]) (conj_apply h.weight_pos A)⟩
+
+/-- **The vacuum energy is analytic in the couplings**, for light and heavy excitations; see
+`LGT.ProductVacuum.IsRelativelyWeak.exists_analytic_energy`. -/
+theorem exists_analytic_energy (hη : 0 ≤ η) {Q : Type*} [AddCommGroup Q] {q : Config X → Q}
+    (hq : IsCentralCharge σ A q) : ∃ 𝓔 : (ι → ℂ) → ℂ,
+      (∀ c, ‖c‖ < 1 → ∃ ψ, IsScaledVacuum o
+        (Matrix.diagonal (fun x ↦ (energy ε x : ℂ)) + ∑ i, c i • A i)
+        (fun e ↦ if e ∈ heavy then Δ' else Δ)
+        (1 - 4 * Real.exp 1 * η * d) ((1 - 4 * Real.exp 1 * η * d) * Δ) q (𝓔 c) ψ) ∧
+      (∀ c, ‖c‖ < 1 → ‖𝓔 c‖ ≤ 3 / 2 * Real.exp 1 * η * Δ * Fintype.card ι) ∧
+      ∀ (U : Set ℂ) (γ : ℂ → ι → ℂ), IsOpen U → DifferentiableOn ℂ γ U → (∀ z ∈ U, ‖γ z‖ < 1) →
+        DifferentiableOn ℂ (fun z ↦ 𝓔 (γ z)) U := by
+  obtain ⟨𝓔, h1, h2, h3⟩ :=
+    (h.isRelativelyWeak hη).exists_analytic_energy (isCentralCharge_conj hq)
+  refine ⟨𝓔, fun c hc ↦ ?_, h2, h3⟩
+  obtain ⟨ψ, hψ⟩ := h1 c hc
+  have h4 : (fun i ↦ c i • conjTerm o heavy ω A i) = conjTerm o heavy ω fun i ↦ c i • A i := by
+    funext i x y
+    simp only [conjTerm, Matrix.smul_apply, Matrix.of_apply, smul_eq_mul]
+    ring
+  simp only [congrFun h4] at hψ
+  exact ⟨_, hψ.of_conj (fun x ↦ h.weight_ne Finset.univ x)
+    (by rw [heavyWeight_vacuum, Complex.ofReal_one])
+    (conj_apply h.weight_pos fun i ↦ c i • A i)⟩
 
 end IsTwoScale
 
