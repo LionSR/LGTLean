@@ -1638,6 +1638,12 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   (`IsDivergenceFree.eq_zero_of_flow_eq_zero`); the identification of `μ_k(H_KS)` with the
   spectrum of the closure stays out of scope
 - [x] `Lattice.Path.flow_append` and `flow_reverse` live in `Gauge/Lattice.lean`
+- [x] the classical Gauss's law code of arXiv:2608.00165 in `D ≥ 2` dimensions: from distance
+  `≥ d`, `8 n_out ≥ ((2D+3)d + d mod 2) N`; for `d = 3` the minimal length is `(D+1)N`
+  (`Examples/GaussLawCode.lean`; note `mnhyb26_gauss_code_dimensions.tex`)
+- [x] Lemma `lemma:asymptotic_optimality` of arXiv:2405.19293, corrected: CSS codes
+  `[[n, dN, ≥ 3]]` with `n ≤ M + 2 log₂ M + 17`, `M = N + dN`; eq. `rlog` gives no integer `r`
+  for `M = 64` (`Examples/GaussLawCSS.lean`; note `srw24_css_hamming_length.tex`)
 
 Notes for whoever continues:
 
