@@ -343,7 +343,8 @@ theorem IsLinkBasis.IsInfiniteDispersion.exists_approximate_eigenvector {K' : �
     (fun k hk ↦ hL₀ (by omega) (by omega) (h i) _ (ofReal_mem_momentumStrip k) hk)
     (N := N) (by omega) hκ0.le hNκ
   obtain ⟨u, w, huw, huM, hu, hw⟩ := exists_mem_graph_of_projections hR hT hP
-    (fun i ↦ by omega) h hs hg hK hθ hsm hsm' hg' hy hgo hgy hM hMl (J := Fin 2 → Fin N) (fun x μ ↦ ((x μ).val : ℤ))
+    (fun i ↦ by omega) h hs hg hK hθ hsm hsm' hg' hy hgo hgy hM hMl (J := Fin 2 → Fin N)
+    (fun x μ ↦ ((x μ).val : ℤ))
     (fun _ ↦ squareDirections) (fun x ↦ ∏ μ, Complex.exp (Complex.I * k₀ μ) ^ (x μ).val) z
     (A := N / 3) (B := κ * N) (ε := κ * N)
     ((eventually_ge_atTop (N + L₀)).mono fun i hi ↦ (key i hi).1)
@@ -381,7 +382,8 @@ theorem IsLinkBasis.IsInfiniteDispersion.mem_spectrumSet {K' : ℝ} {F : (Fin 2 
 /-- **The glueball is an excitation in the gauge-invariant sector of the infinite system**: for
 every real momentum `k` the energy `F(k)` is in the spectrum of the Hamiltonian restricted to the
 closed span of the vectors `X Ω` with gauge-invariant quasi-local operators `X`. -/
-theorem IsLinkBasis.IsInfiniteDispersion.mem_spectrumSet_gaugeInvariantFlow {K' : ℝ} {F : (Fin 2 → ℂ) → ℂ}
+theorem IsLinkBasis.IsInfiniteDispersion.mem_spectrumSet_gaugeInvariantFlow {K' : ℝ}
+    {F : (Fin 2 → ℂ) → ℂ}
     (hF : hb.IsInfiniteDispersion β a θ K g K' F) (hR : IsIrrepBasis R b) (hT : IsColourBasis T)
     (hs : IsUniformStrongCoupling (Fintype.card (Fin 2)) 2 c a β ρ) (hg : 0 < g) (hK : 0 ≤ K)
     (hθ : 0 ≤ θ) (hsm : K * (θ / a) * (3 + g) ≤ g / 2) (hsm' : 4 * (K * θ) ≤ bandGap a g)
