@@ -178,7 +178,6 @@ The lifetime of a string of flux in `SU(N)` with heavy quarks: `string_lifetime_
 The quench from a bare string for a finite gauge group with heavy quarks: `bare_string_quench.md`. In Lean for averages over the lattice (`LGT.FiniteGroupFermion.sum_noFlux_chain_le`); a bound for a single link is open.
 
 The breaking of the string at resonance, at a time that is exponential in the mass: `string_resonance.md`, in Lean for one colour on a chain (`LGT.FiniteGroupFermion.exists_string_breaking`).
-Confinement freezes long mesons in `D = 1`, without static charges: `frozen_mesons.md` (a paper argument; false for `D ≥ 2`).
 Confinement freezes long mesons in `D = 1`, without static charges: `frozen_mesons.md` (in Lean, `LGT.YangMills.exists_frozen_meson_specialUnitary`; false for `D ≥ 2`, on paper).
 
 String breaking in the static potential of `SU(N)` with staggered quarks at strong coupling: `static_string_breaking.md`. In Lean, without a cutoff and with constants independent of the volume, the distance and the ratio of the mass and the string tension: `(1 - δ) min(σ r, 2M) ≤ E(x, y) - E₀ ≤ min(σ r, 2M + 2σ + 16 N d θ)` (`LGT.YangMills.exists_quark_string_breaking`).
