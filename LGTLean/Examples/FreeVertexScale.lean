@@ -60,7 +60,7 @@ def isOff (x : E ⊕ V → κ × Finset n) (v : V) : Bool :=
 
 variable (Λ s) in
 /-- A vertex `z` with the ends in `A` of the links at `z`, if `z ∈ B`. -/
-def starSites (z : V) : Finset (E ⊕ V) :=
+def scaleStar (z : V) : Finset (E ⊕ V) :=
   (insert z ((Finset.univ.filter fun e ↦ fullEnd Λ s e = z).image (freeEnd Λ s))).map
     Function.Embedding.inr
 
@@ -74,22 +74,22 @@ variable (Λ s) in
 /-- The supports of the energies of the second scale. -/
 def scaleSupport : V ⊕ V → Finset (E ⊕ V)
   | .inl v => {.inr v}
-  | .inr z => starSites Λ s z
+  | .inr z => scaleStar Λ s z
 
 omit [Fintype V] in
-theorem inr_mem_starSites {z v : V} : (.inr v : E ⊕ V) ∈ starSites Λ s z ↔
+theorem inr_mem_scaleStar {z v : V} : (.inr v : E ⊕ V) ∈ scaleStar Λ s z ↔
     v = z ∨ ∃ e, fullEnd Λ s e = z ∧ freeEnd Λ s e = v := by
-  simp [starSites]
+  simp [scaleStar]
 
 omit [Fintype V] in
-theorem inl_notMem_starSites {z : V} {e : E} : (.inl e : E ⊕ V) ∉ starSites Λ s z := by
-  simp [starSites]
+theorem inl_notMem_scaleStar {z : V} {e : E} : (.inl e : E ⊕ V) ∉ scaleStar Λ s z := by
+  simp [scaleStar]
 
 omit [Fintype V] in
 theorem scaleSupport_nonempty (i : V ⊕ V) : (scaleSupport Λ s i).Nonempty := by
   rcases i with v | z
   · exact Finset.singleton_nonempty _
-  · exact ⟨.inr z, inr_mem_starSites.2 (.inl rfl)⟩
+  · exact ⟨.inr z, inr_mem_scaleStar.2 (.inl rfl)⟩
 
 omit [Fintype V] [LinearOrder n] in
 /-- The energies are functions of the numbers of the fermions on their supports. -/
@@ -102,7 +102,7 @@ theorem scaleEnergy_congr (i : V ⊕ V)
     simp only [scaleEnergy, h1]
   · have h1 : fullNeighbours Λ s (isOff g x) z = fullNeighbours Λ s (isOff g y) z := by
       refine congrArg Finset.card (Finset.filter_congr fun e _ ↦ and_congr_right fun he ↦ ?_)
-      rw [isOff, isOff, h (freeEnd Λ s e) (inr_mem_starSites.2 (.inr ⟨e, he, rfl⟩))]
+      rw [isOff, isOff, h (freeEnd Λ s e) (inr_mem_scaleStar.2 (.inr ⟨e, he, rfl⟩))]
     simp only [scaleEnergy, h1]
 
 omit [Fintype V] [LinearOrder n] in
@@ -195,8 +195,8 @@ theorem scaleEnergy_eq_zero (h : ∀ v, s v = false → isOff g x v = false)
 variable (Λ s) in
 /-- **The set outside of which an operator on `X` changes no energy**, with the links at `X`. -/
 def nearSites (X : Finset (E ⊕ V)) : Finset (E ⊕ V) :=
-  withLinks Λ X ∪ (Finset.univ.filter fun z ↦ (starSites Λ s z ∩ X).Nonempty).biUnion
-    (starSites Λ s)
+  withLinks Λ X ∪ (Finset.univ.filter fun z ↦ (scaleStar Λ s z ∩ X).Nonempty).biUnion
+    (scaleStar Λ s)
 
 theorem withLinks_subset_nearSites (X : Finset (E ⊕ V)) : withLinks Λ X ⊆ nearSites Λ s X :=
   Finset.subset_union_left
@@ -210,7 +210,7 @@ theorem disjoint_of_not_subset_nearSites {X : Finset (E ⊕ V)} {i : V ⊕ V}
   rcases i with v | z
   · obtain rfl := Finset.mem_singleton.1 hc
     exact Finset.singleton_subset_iff.2 (subset_nearSites X hX)
-  · exact (Finset.subset_biUnion_of_mem (starSites Λ s) (Finset.mem_filter.2 ⟨Finset.mem_univ z,
+  · exact (Finset.subset_biUnion_of_mem (scaleStar Λ s) (Finset.mem_filter.2 ⟨Finset.mem_univ z,
       c, Finset.mem_inter.2 ⟨hc, hX⟩⟩)).trans Finset.subset_union_right)
 
 section Degree
@@ -236,21 +236,21 @@ theorem card_freeEnd_le (z : V) : (Finset.univ.filter fun e ↦ freeEnd Λ s e =
     exacts [.inr h1, .inl h1]⟩).trans (hq z)
 
 omit [Fintype V] in
-theorem card_starSites_le (z : V) : (starSites Λ s z).card ≤ 1 + q := by
-  rw [starSites, Finset.card_map, add_comm]
+theorem card_scaleStar_le (z : V) : (scaleStar Λ s z).card ≤ 1 + q := by
+  rw [scaleStar, Finset.card_map, add_comm]
   exact (Finset.card_insert_le _ _).trans (Nat.succ_le_succ
     (Finset.card_image_le.trans (card_fullEnd_le hq z)))
 
 /-- The stars that contain a site. -/
 theorem card_stars_le (c : E ⊕ V) :
-    (Finset.univ.filter fun z ↦ c ∈ starSites Λ s z).card ≤ 1 + q := by
+    (Finset.univ.filter fun z ↦ c ∈ scaleStar Λ s z).card ≤ 1 + q := by
   rcases c with e | v
-  · rw [Finset.filter_false_of_mem fun z _ ↦ inl_notMem_starSites]
+  · rw [Finset.filter_false_of_mem fun z _ ↦ inl_notMem_scaleStar]
     simp
-  · have h1 : (Finset.univ.filter fun z ↦ (.inr v : E ⊕ V) ∈ starSites Λ s z) ⊆
+  · have h1 : (Finset.univ.filter fun z ↦ (.inr v : E ⊕ V) ∈ scaleStar Λ s z) ⊆
         insert v ((Finset.univ.filter fun e ↦ freeEnd Λ s e = v).image (fullEnd Λ s)) := by
       intro z hz
-      rcases inr_mem_starSites.1 (Finset.mem_filter.1 hz).2 with rfl | ⟨e, h1, h2⟩
+      rcases inr_mem_scaleStar.1 (Finset.mem_filter.1 hz).2 with rfl | ⟨e, h1, h2⟩
       · exact Finset.mem_insert_self _ _
       · exact Finset.mem_insert_of_mem (Finset.mem_image.2
           ⟨e, Finset.mem_filter.2 ⟨Finset.mem_univ _, h2⟩, h1⟩)
@@ -276,18 +276,18 @@ theorem card_nearSites_le (X : Finset (E ⊕ V)) :
     refine (Finset.card_union_le _ _).trans ?_
     rw [Finset.card_map]
     linarith
-  have h2 : (Finset.univ.filter fun z ↦ (starSites Λ s z ∩ X).Nonempty).card ≤
+  have h2 : (Finset.univ.filter fun z ↦ (scaleStar Λ s z ∩ X).Nonempty).card ≤
       (1 + q) * X.card := by
-    have h3 : (Finset.univ.filter fun z ↦ (starSites Λ s z ∩ X).Nonempty) ⊆
-        X.biUnion fun c ↦ Finset.univ.filter fun z ↦ c ∈ starSites Λ s z := fun z hz ↦ by
+    have h3 : (Finset.univ.filter fun z ↦ (scaleStar Λ s z ∩ X).Nonempty) ⊆
+        X.biUnion fun c ↦ Finset.univ.filter fun z ↦ c ∈ scaleStar Λ s z := fun z hz ↦ by
       obtain ⟨c, hc⟩ := (Finset.mem_filter.1 hz).2
       obtain ⟨h4, h5⟩ := Finset.mem_inter.1 hc
       exact Finset.mem_biUnion.2 ⟨c, h5, Finset.mem_filter.2 ⟨Finset.mem_univ _, h4⟩⟩
     refine (Finset.card_le_card h3).trans ((Finset.card_biUnion_le_card_mul X _ (1 + q)
       fun c _ ↦ card_stars_le hq c).trans (le_of_eq (mul_comm _ _)))
   have h3 := (Finset.card_biUnion_le_card_mul
-    (Finset.univ.filter fun z ↦ (starSites Λ s z ∩ X).Nonempty) (starSites Λ s) (1 + q)
-      fun z _ ↦ card_starSites_le hq z).trans (Nat.mul_le_mul_right _ h2)
+    (Finset.univ.filter fun z ↦ (scaleStar Λ s z ∩ X).Nonempty) (scaleStar Λ s) (1 + q)
+      fun z _ ↦ card_scaleStar_le hq z).trans (Nat.mul_le_mul_right _ h2)
   refine (Finset.card_union_le _ _).trans ((Nat.add_le_add h1 h3).trans (le_of_eq ?_))
   ring
 
@@ -305,12 +305,12 @@ theorem exists_near (c : E ⊕ V) : ∃ S : Finset (E ⊕ V), S.card ≤ 3 + (1 
         rcases (Finset.mem_filter.1 h1).2 with h | h
         exacts [⟨_, by simp, h⟩, ⟨_, by simp, h⟩]
     · obtain ⟨z, -, h1⟩ := Finset.mem_biUnion.1 h
-      exact absurd h1 inl_notMem_starSites
+      exact absurd h1 inl_notMem_scaleStar
   · refine ⟨insert (.inr v) ((Finset.univ.filter fun z ↦ (.inr v : E ⊕ V) ∈
-      starSites Λ s z).biUnion (starSites Λ s)), ?_, fun X hX ↦ ?_⟩
+      scaleStar Λ s z).biUnion (scaleStar Λ s)), ?_, fun X hX ↦ ?_⟩
     · have h1 := (Finset.card_biUnion_le_card_mul (Finset.univ.filter fun z ↦
-        (.inr v : E ⊕ V) ∈ starSites Λ s z) (starSites Λ s) (1 + q)
-          fun z _ ↦ card_starSites_le hq z).trans (Nat.mul_le_mul_right _ (card_stars_le hq _))
+        (.inr v : E ⊕ V) ∈ scaleStar Λ s z) (scaleStar Λ s) (1 + q)
+          fun z _ ↦ card_scaleStar_le hq z).trans (Nat.mul_le_mul_right _ (card_stars_le hq _))
       refine (Finset.card_insert_le _ _).trans ?_
       omega
     · rcases Finset.mem_union.1 hX with h | h
