@@ -233,6 +233,34 @@ their publishers. The top-level `LICENSE` does not apply to them.
 | [arXiv:1501.04571v2](https://arxiv.org/abs/1501.04571v2) | Local Perturbations Perturb -Exponentially- Locally | W. De Roeck, M. Schütz | `ImpurityArxiv2.tex` | non-exclusive-distrib 1.0 |
 | [arXiv:1001.0344v1](https://arxiv.org/abs/1001.0344v1) | Topological quantum order: stability under local perturbations | S. Bravyi, M. Hastings, S. Michalakis | `long_proof.tex` | non-exclusive-distrib 1.0 |
 | [arXiv:2409.04395v2](https://arxiv.org/abs/2409.04395v2) | Suppressing Gauge Drift in Quantum Simulations with Gauge Transformations | C. Ball | `main.tex` | CC BY 4.0 |
+| [arXiv:1108.2712v1](https://arxiv.org/abs/1108.2712v1) | Large Representation Recurrences in Large N Random Unitary Matrix Models | J. L. Karczmarek, G. W. Semenoff | `paper.tex` | non-exclusive-distrib 1.0 |
+| [arXiv:1908.03136v2](https://arxiv.org/abs/1908.03136v2) | QCD in the heavy dense regime for general $N_c$: On the existence of quarkyonic matter | O. Philipsen, J. Scheunert | `nc.tex` | non-exclusive-distrib 1.0 |
+| [arXiv:2102.11305v2](https://arxiv.org/abs/2102.11305v2) | Multiple phases and meromorphic deformations of unitary matrix models | L. Santilli, M. Tierz | `defGWW-final.tex` | non-exclusive-distrib 1.0 |
+| [arXiv:2111.07103v1](https://arxiv.org/abs/2111.07103v1) | The 't Hooft-Veneziano limit of the Polyakov loop models | O. Borisenko, V. Chelnokov, S. Voloshyn | `paper.tex` | non-exclusive-distrib 1.0 |
+| [arXiv:2311.03907v1](https://arxiv.org/abs/2311.03907v1) | The Polyakov loop models in the large N limit: Correlation function and screening masses | O. Borisenko, V. Chelnokov, S. Voloshyn | `paper.tex` | non-exclusive-distrib 1.0 |
+| [arXiv:2507.00689v3](https://arxiv.org/abs/2507.00689v3) | Polyakov loop model with exact static quark determinant in the 't Hooft-Veneziano limit: U(N) case | S. Voloshyn | `main7.tex` | CC BY 4.0 |
+| [arXiv:2512.07026v3](https://arxiv.org/abs/2512.07026v3) | Polyakov loop model with exact static quark determinant in the 't Hooft-Veneziano limit: SU(N) case | S. Voloshyn | `SUN_Polyakov_v4-1.tex` | CC BY 4.0 |
+| [arXiv:hep-lat/9307016v1](https://arxiv.org/abs/hep-lat/9307016v1) | On Spin and Matrix Models in the Complex Plane | P. H. Damgaard, U. M. Heller | `complex.tex` | assumed 1991–2003 |
+| [arXiv:hep-lat/9609003v1](https://arxiv.org/abs/hep-lat/9609003v1) | The large-N expansion of unitary-matrix models | P. Rossi, M. Campostrini, E. Vicari | `main.tex` | assumed 1991–2003 |
+| [arXiv:hep-th/9508015v1](https://arxiv.org/abs/hep-th/9508015v1) | Critical Behavior of Simplicial Chiral Models | R. C. Brower, M. Campostrini, K. Orginos, P. Rossi, C.-I. Tan, E. Vicari | `paper.tex` | assumed 1991–2003 |
+| [arXiv:1707.09625v2](https://arxiv.org/abs/1707.09625v2) | Large $N$ expansion of Wilson loops in the Gross-Witten-Wadia matrix model | E. Alfinito, M. Beccaria | `GWW5.tex` | non-exclusive-distrib 1.0 |
+| [arXiv:2506.04400v1](https://arxiv.org/abs/2506.04400v1) | Determinants of Random Unitary Pencils | M. T. Jury, G. Roman | `Determinants-of-Random-Unitary-Pencils-20250602.tex` | non-exclusive-distrib 1.0 |
+| [arXiv:2612.20536v1](https://arxiv.org/abs/2612.20536v1) | Resurgence of Itzykson--Zuber integrals beyond the unitary group: Stokes constants from Dunkl kernels | O. Morikawa | `main.tex` | non-exclusive-distrib 1.0 |
+| [arXiv:1910.06341v2](https://arxiv.org/abs/1910.06341v2) | Statistical localization: from strong fragmentation to strong edge modes | T. Rakovszky, P. Sala, R. Verresen, M. Knap, F. Pollmann | `sliom_0220.tex` | non-exclusive-distrib 1.0 |
+| [arXiv:2108.10324v2](https://arxiv.org/abs/2108.10324v2) | Hilbert Space Fragmentation and Commutant Algebras | S. Moudgalya, O. I. Motrunich | `draft_fragmentation.tex` | non-exclusive-distrib 1.0 |
+| [arXiv:1509.00246v3](https://arxiv.org/abs/1509.00246v3) | Confinement and string breaking for QED$_2$ in the Hamiltonian picture | Boye Buyens, Jutho Haegeman, Henri Verschelde, Frank Verstraete, Karel Van Acoleyen | `paperSB.tex` | non-exclusive-distrib 1.0 |
+| [arXiv:2608.16588v1](https://arxiv.org/abs/2608.16588v1) | Ground states on the C*-algebras of Fell bundles over étale groupoids | Md Amir Hossain | `Ground-states.tex` | non-exclusive-distrib 1.0 |
+| [arXiv:0712.3820v2](https://arxiv.org/abs/0712.3820v2) | Lieb-Robinson Bounds for Harmonic and Anharmonic Lattice Systems | Bruno Nachtergaele, Hillel Raz, Benjamin Schlein, Robert Sims | `main.tex` | assumed 1991–2003 |
+| [arXiv:1211.7322v1](https://arxiv.org/abs/1211.7322v1) | New algorithms and new results for strong coupling LQCD | Wolfgang Unger, Philippe de Forcrand | `SC_SSE.tex` | non-exclusive-distrib 1.0 |
+| [arXiv:2206.12538v2](https://arxiv.org/abs/2206.12538v2) | Bootstrapping the Ising Model on the Lattice | Minjae Cho, Barak Gabai, Ying-Hsuan Lin, Victor A. Rodriguez, Joshua Sandor, Xi Yin | `Isingbootstrapv2.tex` | non-exclusive-distrib 1.0 |
+| [arXiv:2309.01016v2](https://arxiv.org/abs/2309.01016v2) | Bootstrap, Markov Chain Monte Carlo, and LP/SDP Hierarchy for the Lattice Ising Model | Minjae Cho, Xin Sun | `glauber.tex` | non-exclusive-distrib 1.0 |
+| [arXiv:2512.16777v2](https://arxiv.org/abs/2512.16777v2) | Triangle Criterion: a mixed-state magic criterion with applications in distillation and detection | Zhenhuan Liu, Tobias Haug, Qi Ye, Zi-Wen Liu, Ingo Roth | `Version2.tex` | non-exclusive-distrib 1.0 |
+| [arXiv:2602.22336v2](https://arxiv.org/abs/2602.22336v2) | Basis-independent stabilizerness and maximally noisy magic states | Michael Zurel, Jack Davis | `main.tex` | non-exclusive-distrib 1.0 |
+| [arXiv:2603.20792v5](https://arxiv.org/abs/2603.20792v5) | A Phase-Space Geometric Measure of Magic in Qubit Systems | Soumyojyoti Dutta,  Tushar | `main.tex` | CC BY 4.0 |
+| [arXiv:cond-mat/0508554v3](https://arxiv.org/abs/cond-mat/0508554v3) | Solving Gapped Hamiltonians Locally | M. B. Hastings | `proj3new.tex` | non-exclusive-distrib 1.0 |
+| [arXiv:2112.02090v1](https://arxiv.org/abs/2112.02090v1) | Qubit Regularization and Qubit Embedding Algebras | Hanqing Liu, Shailesh Chandrasekharan | `body.tex` | CC BY-NC-ND 4.0 |
+| [arXiv:2505.02553v3](https://arxiv.org/abs/2505.02553v3) | Exponential improvement in quantum simulations of bosons | Masanori Hanada, Shunji Matsuura, Emanuele Mendicelli, Enrico Rinaldi | `arxiv_v3.tex` | CC BY 4.0 |
+| [arXiv:2110.00968v2](https://arxiv.org/abs/2110.00968v2) | Coarse grained intermolecular interactions on quantum processors | Lewis W. Anderson, Martin Kiffner, Panagiotis Kl. Barkoutsos, Ivano Tavernelli, Jason Crain, Dieter Jaksch | `main.tex` | CC BY 4.0 |
 
 arXiv:2410.18947, arXiv:2206.08909 and arXiv:2110.06942 are published under CC BY 4.0 and could be vendored with
 attribution; they are kept link only so that the directory has one rule.

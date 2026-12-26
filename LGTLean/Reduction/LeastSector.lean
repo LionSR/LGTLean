@@ -36,9 +36,16 @@ Cauchy and Schwarz, and the result is invariant under the translations by `Z`
 
 The statements mention no gauge theory; the file moves to QICLean with `LGT.FluxTail`.
 
+The same argument bounds the energy from below when the characters `χ_j` in the diagonal term are
+multiplied by phases, for a gauge theory a background electric field; the Fourier transform of a
+state then enters with phases, which the absolute values remove.
+
 ## Main results
 
 * `LGT.FluxTail.exists_trivialSector` — the state of the trivial sector made from any state.
+* `LGT.FluxTail.groundEnergy_trivialSector_mul_le`,
+  `LGT.FluxTail.groundEnergy_univ_mul_le_of_phases` — **phases in the diagonal term do not lower the
+  energy**.
 * `LGT.FluxTail.groundEnergy_trivialSector`, `LGT.FluxTail.groundEnergy_subgroup` — **the least
   energy is that of the trivial sector**.
 -/
@@ -126,13 +133,13 @@ theorem dft_invDft (h : AddChar A ℂ → ℂ) : dft (invDft h) = h := by
 
 /-- **The state of the trivial sector made from any state.** Let `Z` be a group of characters of a
 finite commutative group `A`. For every `ψ` there is a `φ` supported where all `ζ ∈ Z` are trivial
-with the same correlations as `√|Z| ψ` at all distances on which `Z` is trivial, and with no smaller
-mean of the real part of any character. -/
+with the same correlations as `√|Z| ψ` at all distances on which `Z` is trivial, and with the mean
+of the real part of any character no smaller than the modulus of its mean in `√|Z| ψ`. -/
 theorem exists_trivialSector (Z : AddSubgroup (AddChar A ℂ)) [Fintype Z] (ψ : A → ℂ) :
     ∃ φ : A → ℂ, (∀ a, φ a ≠ 0 → ∀ ζ ∈ Z, ζ a = 1) ∧
       (∀ w, (∀ ζ ∈ Z, ζ w = 1) → ∑ a, conj (φ a) * φ (a + w) =
         Fintype.card Z * ∑ a, conj (ψ a) * ψ (a + w)) ∧
-      ∀ χ : AddChar A ℂ, Fintype.card Z * ∑ a, (χ a).re * ‖ψ a‖ ^ 2 ≤
+      ∀ χ : AddChar A ℂ, Fintype.card Z * ‖∑ a, χ a * ‖ψ a‖ ^ 2‖ ≤
         ∑ a, (χ a).re * ‖φ a‖ ^ 2 := by
   have hA : (0 : ℝ) < Fintype.card A := Nat.cast_pos.2 Fintype.card_pos
   have hA' : (Fintype.card A : ℂ) ≠ 0 := Nat.cast_ne_zero.2 Fintype.card_ne_zero
@@ -184,16 +191,23 @@ theorem exists_trivialSector (Z : AddSubgroup (AddChar A ℂ)) [Fintype Z] (ψ :
       _ = _ := by
           rw [sum_comm, sum_congr rfl fun ζ _ ↦ h2 ζ, sum_const, card_univ, nsmul_eq_mul]
   · -- the characters
-    have h1 : ∀ θ : A → ℂ, Fintype.card A * ∑ a, (χ a).re * ‖θ a‖ ^ 2 =
-        (∑ η, conj (dft θ η) * dft θ (χ + η)).re := fun θ ↦ by
+    have h0 : ∀ θ : A → ℂ, Fintype.card A * ∑ a, χ a * (‖θ a‖ : ℂ) ^ 2 =
+        ∑ η, conj (dft θ η) * dft θ (χ + η) := fun θ ↦ by
       have h2 := sum_conj_dft_mul_dft θ fun a ↦ χ a * θ a
       simp_rw [dft_mul_char] at h2
-      rw [h2, ← Complex.ofReal_natCast, Complex.re_ofReal_mul, Complex.re_sum]
+      rw [h2]
+      refine congrArg _ (sum_congr rfl fun a _ ↦ ?_)
+      rw [mul_left_comm, Complex.conj_mul']
+    have h1 : ∀ θ : A → ℂ, Fintype.card A * ∑ a, (χ a).re * ‖θ a‖ ^ 2 =
+        (∑ η, conj (dft θ η) * dft θ (χ + η)).re := fun θ ↦ by
+      rw [← h0, ← Complex.ofReal_natCast, Complex.re_ofReal_mul, Complex.re_sum]
       congr 1
-      refine sum_congr rfl fun a _ ↦ ?_
-      rw [mul_left_comm, Complex.conj_mul', ← Complex.ofReal_pow, Complex.re_mul_ofReal]
+      exact sum_congr rfl fun a _ ↦ by rw [← Complex.ofReal_pow, Complex.re_mul_ofReal]
+    have h1' : Fintype.card A * ‖∑ a, χ a * (‖ψ a‖ : ℂ) ^ 2‖ =
+        ‖∑ η, conj (dft ψ η) * dft ψ (χ + η)‖ := by
+      rw [← h0, norm_mul, Complex.norm_natCast]
     refine le_of_mul_le_mul_left ?_ hA
-    rw [mul_left_comm, h1, h1]
+    rw [mul_left_comm, h1', h1]
     have h3 : (∑ η, conj (dft φ η) * dft φ (χ + η)).re = ∑ η, H η * H (χ + η) := by
       rw [Complex.re_sum]
       refine sum_congr rfl fun η _ ↦ ?_
@@ -206,8 +220,7 @@ theorem exists_trivialSector (Z : AddSubgroup (AddChar A ℂ)) [Fintype Z] (ψ :
     rw [h3]
     calc _ ≤ Fintype.card Z * ∑ η, ‖dft ψ η‖ * ‖dft ψ (χ + η)‖ := by
           refine mul_le_mul_of_nonneg_left ?_ (Nat.cast_nonneg _)
-          rw [Complex.re_sum]
-          refine sum_le_sum fun η _ ↦ (Complex.re_le_norm _).trans (le_of_eq ?_)
+          refine (norm_sum_le _ _).trans (le_of_eq (sum_congr rfl fun η _ ↦ ?_))
           rw [norm_mul, RCLike.norm_conj]
       _ = ∑ η, ∑ ζ : Z, ‖dft ψ (η + ζ)‖ * ‖dft ψ (χ + η + ζ)‖ := by
           rw [sum_comm, sum_congr rfl fun ζ _ ↦ h4 ζ, sum_const, card_univ, nsmul_eq_mul]
@@ -243,27 +256,24 @@ theorem energy_eq_of_translations (𝓗 : HopData A K) {w : K → A} {c : K → 
   refine sum_congr rfl fun k _ ↦ ?_
   rw [sum_add_distrib, mul_sum, mul_sum]
 
-/-- **The least energy is that of the trivial sector.** On a finite commutative group `A` of
-configurations let `H` have the diagonal term `c₀ - Σ_j α_j Re χ_j`, `α_j ≥ 0`, `χ_j` characters of
-`A`, and hopping terms that are translations by `w_k` with constant coefficients of any phase. Let
-`Z` be a group of characters that are trivial on all `w_k`. The least energy of `H` is attained in
-the sector of the configurations on which all `ζ ∈ Z` are trivial. -/
-theorem groundEnergy_trivialSector {J : Type*} [Fintype J] (𝓗 : HopData A K) {w : K → A} {c : K → ℂ}
-    (hperm : ∀ k a, 𝓗.perm k a = a + w k) (hcoeff : ∀ k a, 𝓗.coeff k a = c k) {c₀ : ℝ} {α : J → ℝ}
-    (hα : ∀ j, 0 ≤ α j) {χ : J → AddChar A ℂ}
+/-- **The diamagnetic inequality with phases.** On a finite commutative group `A` of configurations
+let `H` have the diagonal term `c₀ - Σ_j α_j Re χ_j`, `α_j ≥ 0`, `χ_j` characters of `A`, and
+hopping terms that are translations by `w_k` with constant coefficients of any phase. Let `Z` be a
+group of characters that are trivial on all `w_k`. The least energy of `H` in the sector of the
+configurations on which all `ζ ∈ Z` are trivial is a lower bound of the energy of every state, also
+if the characters `χ_j` in the diagonal term are multiplied by numbers `u_j` with `|u_j| ≤ 1`. -/
+theorem groundEnergy_trivialSector_mul_le {J : Type*} [Fintype J] (𝓗 : HopData A K) {w : K → A}
+    {c : K → ℂ} (hperm : ∀ k a, 𝓗.perm k a = a + w k) (hcoeff : ∀ k a, 𝓗.coeff k a = c k) {c₀ : ℝ}
+    {α : J → ℝ} (hα : ∀ j, 0 ≤ α j) {χ : J → AddChar A ℂ}
     (hdiag : ∀ a, 𝓗.diag a = c₀ - ∑ j, α j * (χ j a).re) (Z : AddSubgroup (AddChar A ℂ))
-    (hZ : ∀ ζ ∈ Z, ∀ k, ζ (w k) = 1) :
-    groundEnergy 𝓗.diag (hoppingPart 𝓗) {a | ∀ ζ ∈ Z, ζ a = 1} =
-      groundEnergy 𝓗.diag (hoppingPart 𝓗) Set.univ := by
+    (hZ : ∀ ζ ∈ Z, ∀ k, ζ (w k) = 1) {u : J → ℂ} (hu : ∀ j, ‖u j‖ ≤ 1) (y : ℓ²(A, ℂ)) :
+    groundEnergy 𝓗.diag (hoppingPart 𝓗) {a | ∀ ζ ∈ Z, ζ a = 1} * ‖y‖ ^ 2 ≤
+      energy (fun a ↦ c₀ - ∑ j, α j * (u j * χ j a).re) (hoppingPart 𝓗) y := by
   classical
   have : Fintype Z := Fintype.ofFinite Z
-  have hd0 : ∃ d₀, ∀ a, d₀ ≤ 𝓗.diag a :=
+  obtain ⟨d₀, hd0⟩ : ∃ d₀, ∀ a, d₀ ≤ 𝓗.diag a :=
     ⟨-∑ a, |𝓗.diag a|, fun a ↦ neg_le.1 ((neg_le_abs _).trans
       (single_le_sum (f := fun a ↦ |𝓗.diag a|) (fun _ _ ↦ abs_nonneg _) (mem_univ a)))⟩
-  obtain ⟨d₀, hd0⟩ := hd0
-  have hne : {a : A | ∀ ζ ∈ Z, ζ a = 1}.Nonempty := ⟨0, fun ζ _ ↦ AddChar.map_zero_eq_one ζ⟩
-  refine le_antisymm (le_groundEnergy ⟨0, trivial⟩ fun y _ ↦ ?_)
-    (groundEnergy_anti hd0 _ hne (Set.subset_univ _))
   obtain ⟨φ, hφs, hφw, hφχ⟩ := exists_trivialSector Z y
   set z : ℓ²(A, ℂ) := ⟨φ, memℓp_two_iff.2 (hasSum_fintype _).summable⟩ with hz
   have hzs : z ∈ trialStates {a | ∀ ζ ∈ Z, ζ a = 1} := ⟨Set.toFinite _, hφs⟩
@@ -274,21 +284,41 @@ theorem groundEnergy_trivialSector {J : Type*} [Fintype J] (𝓗 : HopData A K) 
       ← Complex.ofReal_natCast, ← Complex.ofReal_mul, Complex.ofReal_re] at h1
     rw [← tsum_norm_sq, ← tsum_norm_sq, tsum_fintype, tsum_fintype]
     exact h1
-  have henergy : energy 𝓗.diag (hoppingPart 𝓗) z ≤
-      Fintype.card Z * energy 𝓗.diag (hoppingPart 𝓗) y := by
-    rw [energy_eq_of_translations 𝓗 hperm hcoeff, energy_eq_of_translations 𝓗 hperm hcoeff, mul_add]
+  have henergy : energy 𝓗.diag (hoppingPart 𝓗) z ≤ Fintype.card Z *
+      energy (fun a ↦ c₀ - ∑ j, α j * (u j * χ j a).re) (hoppingPart 𝓗) y := by
+    have hy : energy (fun a ↦ c₀ - ∑ j, α j * (u j * χ j a).re) (hoppingPart 𝓗) y =
+        ∑ a, (c₀ - ∑ j, α j * (u j * χ j a).re) * ‖y a‖ ^ 2 +
+          (energy 𝓗.diag (hoppingPart 𝓗) y - ∑ a, 𝓗.diag a * ‖y a‖ ^ 2) := by
+      rw [energy, energy, tsum_fintype, tsum_fintype, add_sub_cancel_left]
+    rw [hy, energy_eq_of_translations 𝓗 hperm hcoeff, energy_eq_of_translations 𝓗 hperm hcoeff,
+      add_sub_cancel_left, mul_add]
     refine add_le_add ?_ (le_of_eq ?_)
-    · have h2 : ∀ u : ℓ²(A, ℂ), ∑ a, 𝓗.diag a * ‖u a‖ ^ 2 =
-          c₀ * ‖u‖ ^ 2 - ∑ j, α j * ∑ a, (χ j a).re * ‖u a‖ ^ 2 := fun u ↦ by
-        rw [← tsum_norm_sq, tsum_fintype, mul_sum]
-        simp_rw [hdiag, sub_mul, sum_mul, mul_sum]
+    · have h2 : ∀ (v : J → ℂ) (x : A → ℂ), ∑ a, (c₀ - ∑ j, α j * (v j * χ j a).re) * ‖x a‖ ^ 2 =
+          c₀ * ∑ a, ‖x a‖ ^ 2 - ∑ j, α j * (v j * ∑ a, χ j a * (‖x a‖ : ℂ) ^ 2).re := fun v x ↦ by
+        have h3 : ∀ j, (v j * ∑ a, χ j a * (‖x a‖ : ℂ) ^ 2).re =
+            ∑ a, (v j * χ j a).re * ‖x a‖ ^ 2 := fun j ↦ by
+          rw [mul_sum, Complex.re_sum]
+          exact sum_congr rfl fun a _ ↦ by
+            rw [← mul_assoc, ← Complex.ofReal_pow, Complex.re_mul_ofReal]
+        simp_rw [h3, sub_mul, sum_mul, mul_sum]
         rw [sum_sub_distrib, sum_comm]
         simp_rw [mul_assoc]
-      rw [h2, h2, hnorm, mul_sub, mul_sum]
-      have h3 : ∑ j, Fintype.card Z * (α j * ∑ a, (χ j a).re * ‖y a‖ ^ 2) ≤
-          ∑ j, α j * ∑ a, (χ j a).re * ‖z a‖ ^ 2 := sum_le_sum fun j _ ↦ by
-        rw [mul_left_comm]
-        exact mul_le_mul_of_nonneg_left (hφχ (χ j)) (hα j)
+      have h4 : ∀ a, 𝓗.diag a = c₀ - ∑ j, α j * (1 * χ j a).re := fun a ↦ by
+        simp_rw [hdiag, one_mul]
+      simp_rw [h4]
+      rw [h2 (fun _ ↦ 1) z, h2 u y]
+      have h5 : ∑ a, ‖z a‖ ^ 2 = Fintype.card Z * ∑ a, ‖y a‖ ^ 2 := by
+        rwa [← tsum_norm_sq, ← tsum_norm_sq, tsum_fintype, tsum_fintype] at hnorm
+      have h3 : ∑ j, Fintype.card Z * (α j * (u j * ∑ a, χ j a * (‖y a‖ : ℂ) ^ 2).re) ≤
+          ∑ j, α j * (1 * ∑ a, χ j a * (‖z a‖ : ℂ) ^ 2).re := sum_le_sum fun j _ ↦ by
+        rw [mul_left_comm, one_mul, Complex.re_sum]
+        refine mul_le_mul_of_nonneg_left (le_trans ?_ ((hφχ (χ j)).trans (le_of_eq ?_))) (hα j)
+        · refine mul_le_mul_of_nonneg_left ((Complex.re_le_norm _).trans ?_) hcard.le
+          rw [norm_mul]
+          exact mul_le_of_le_one_left (norm_nonneg _) (hu j)
+        · exact sum_congr rfl fun a _ ↦ by rw [← Complex.ofReal_pow, Complex.re_mul_ofReal]
+      rw [← mul_sum] at h3
+      rw [h5]
       linarith
     · rw [← Complex.re_ofReal_mul, Complex.ofReal_natCast, mul_sum]
       refine congrArg _ (sum_congr rfl fun k _ ↦ ?_)
@@ -302,6 +332,41 @@ theorem groundEnergy_trivialSector {J : Type*} [Fintype J] (𝓗 : HopData A K) 
   rw [hnorm] at h6
   refine le_of_mul_le_mul_left ?_ hcard
   linarith
+
+/-- **The least energy is that of the trivial sector.** On a finite commutative group `A` of
+configurations let `H` have the diagonal term `c₀ - Σ_j α_j Re χ_j`, `α_j ≥ 0`, `χ_j` characters of
+`A`, and hopping terms that are translations by `w_k` with constant coefficients of any phase. Let
+`Z` be a group of characters that are trivial on all `w_k`. The least energy of `H` is attained in
+the sector of the configurations on which all `ζ ∈ Z` are trivial. -/
+theorem groundEnergy_trivialSector {J : Type*} [Fintype J] (𝓗 : HopData A K) {w : K → A} {c : K → ℂ}
+    (hperm : ∀ k a, 𝓗.perm k a = a + w k) (hcoeff : ∀ k a, 𝓗.coeff k a = c k) {c₀ : ℝ} {α : J → ℝ}
+    (hα : ∀ j, 0 ≤ α j) {χ : J → AddChar A ℂ}
+    (hdiag : ∀ a, 𝓗.diag a = c₀ - ∑ j, α j * (χ j a).re) (Z : AddSubgroup (AddChar A ℂ))
+    (hZ : ∀ ζ ∈ Z, ∀ k, ζ (w k) = 1) :
+    groundEnergy 𝓗.diag (hoppingPart 𝓗) {a | ∀ ζ ∈ Z, ζ a = 1} =
+      groundEnergy 𝓗.diag (hoppingPart 𝓗) Set.univ := by
+  obtain ⟨d₀, hd0⟩ : ∃ d₀, ∀ a, d₀ ≤ 𝓗.diag a :=
+    ⟨-∑ a, |𝓗.diag a|, fun a ↦ neg_le.1 ((neg_le_abs _).trans
+      (single_le_sum (f := fun a ↦ |𝓗.diag a|) (fun _ _ ↦ abs_nonneg _) (mem_univ a)))⟩
+  refine le_antisymm (le_groundEnergy ⟨0, trivial⟩ fun y _ ↦ ?_)
+    (groundEnergy_anti hd0 _ ⟨0, fun ζ _ ↦ AddChar.map_zero_eq_one ζ⟩ (Set.subset_univ _))
+  have h := groundEnergy_trivialSector_mul_le 𝓗 hperm hcoeff hα hdiag Z hZ (u := fun _ ↦ 1)
+    (fun _ ↦ norm_one.le) y
+  rwa [show (fun a ↦ c₀ - ∑ j, α j * (1 * χ j a).re) = 𝓗.diag from
+    funext fun a ↦ by simp_rw [hdiag, one_mul]] at h
+
+/-- **The diamagnetic inequality with phases, over all sectors**
+(`LGT.FluxTail.groundEnergy_trivialSector_mul_le`). -/
+theorem groundEnergy_univ_mul_le_of_phases {J : Type*} [Fintype J] (𝓗 : HopData A K) {w : K → A}
+    {c : K → ℂ} (hperm : ∀ k a, 𝓗.perm k a = a + w k) (hcoeff : ∀ k a, 𝓗.coeff k a = c k) {c₀ : ℝ}
+    {α : J → ℝ} (hα : ∀ j, 0 ≤ α j) {χ : J → AddChar A ℂ}
+    (hdiag : ∀ a, 𝓗.diag a = c₀ - ∑ j, α j * (χ j a).re) {u : J → ℂ} (hu : ∀ j, ‖u j‖ ≤ 1)
+    (y : ℓ²(A, ℂ)) : groundEnergy 𝓗.diag (hoppingPart 𝓗) Set.univ * ‖y‖ ^ 2 ≤
+      energy (fun a ↦ c₀ - ∑ j, α j * (u j * χ j a).re) (hoppingPart 𝓗) y := by
+  have h : ∀ ζ ∈ (⊥ : AddSubgroup (AddChar A ℂ)), ∀ k, ζ (w k) = 1 := fun ζ hζ k ↦ by
+    rw [AddSubgroup.mem_bot.1 hζ, AddChar.zero_apply]
+  rw [← groundEnergy_trivialSector 𝓗 hperm hcoeff hα hdiag ⊥ h]
+  exact groundEnergy_trivialSector_mul_le 𝓗 hperm hcoeff hα hdiag ⊥ h hu y
 
 /-- **The least energy is attained on every subgroup that contains the translations.** On a finite
 commutative group `A` of configurations let `H` have the diagonal term `c₀ - Σ_j α_j Re χ_j`,

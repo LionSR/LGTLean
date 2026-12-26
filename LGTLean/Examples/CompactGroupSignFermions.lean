@@ -22,7 +22,7 @@ of the auxiliary field are added to this.
   symmetry of the Hamiltonian without strings, made of products of unitary operators of the sites
   (`LGT.YangMills.MatterSites.exists_isUnitaryProductFamily_squareFlux`).
 
-The area law is in `LGTLean/Examples/CompactGroupSignFermionAreaLaw.lean`.
+The planar Hamiltonian is in `LGTLean/Examples/CompactGroupSignFermionPlanar.lean`.
 -/
 open ManyBody MeasureTheory LGT.FluxTail LGT.LocalCutoff LGT.BoxEntropy LGT.PlanarLinks
 open scoped InnerProductSpace lp TensorProduct ENNReal

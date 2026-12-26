@@ -13,9 +13,9 @@ If a central element `z` of the gauge group acts as the parity of the fermions, 
 at every vertex, **the Gauss law fixes the parity sector**: every physical state lies in the sector
 of the signs `c_v` (`LGT.YangMills.MatterSites.physicalSubspace_le_paritySector`). So a gap on the
 physical states of the sector of a nonzero state is one on all physical states
-(`LGT.YangMills.MatterSites.physicalSubspace_inf_paritySector`), and the two conditions on the gap
-in `LGTLean/Examples/CompactGroupSignFermionAreaLaw.lean` agree for these groups. For a group
-without a parity element, such as `SU(3)`, physical states of both parities exist.
+(`LGT.YangMills.MatterSites.physicalSubspace_inf_paritySector`), and a gap on one
+sector is no weaker hypothesis for these groups. For a group without a
+parity element, such as `SU(3)`, physical states of both parities exist.
 -/
 
 open ManyBody LGT.LocalCutoff

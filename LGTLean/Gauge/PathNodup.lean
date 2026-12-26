@@ -22,6 +22,12 @@ theorem Lattice.Path.links_eq_toFinset_linkList {V E : Type*} [DecidableEq E] {�
   | _, _, .backward e p => by
     simp [Lattice.Path.links, Lattice.Path.links_eq_toFinset_linkList p]
 
+/-- The link of a step of a path is a link of the path. -/
+theorem Lattice.Path.mem_links_of_mem_steps {V E : Type*} [DecidableEq E] {Λ : Lattice V E}
+    {x y : V} (p : Λ.Path x y) {s : E × Bool} (hs : s ∈ p.steps) : s.1 ∈ p.links := by
+  rw [Lattice.Path.links_eq_toFinset_linkList, List.mem_toFinset]
+  exact List.mem_map_of_mem hs
+
 /-- A path with as many different links as steps uses no link twice. -/
 theorem Lattice.Path.nodup_linkList_of_card {V E : Type*} [DecidableEq E] {Λ : Lattice V E}
     {x y : V} {p : Λ.Path x y} (hp : p.links.card = p.length) : p.linkList.Nodup := by

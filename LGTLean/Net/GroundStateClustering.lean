@@ -24,9 +24,10 @@ operator on the sites in `Z`, where `d ≥ r ≥ 1`.
 * **Clustering** (`ManyBody.exists_clustering_onsite`): if `H` has a unique ground state `Φ`, with a
   gap `Δ`, then `|⟨B X⟩ - ⟨B⟩ ⟨X⟩| ≤ C (|Z| + 1) ‖X‖ ‖B‖ e^{-κ r}`, with `C` and `κ > 0` that
   depend on `Δ` and `v` only.
-* **Clustering with a gap on a sector** (`ManyBody.exists_clustering_onsite_of_commute`): the same
+* **Clustering with a gap on a sector** (`ManyBody.exists_clustering_onsite_net`): the same
   if only `H + Q` has the gap, for a matrix `Q` that commutes with `H` and with `B`, such as a
-  penalty for the vectors outside of an invariant subspace. `Q` need not be local.
+  penalty for the vectors outside of an invariant subspace. `Q` need not be local. The local
+  operators are those of any net of algebras of matrices, not only the operators on tensor factors.
 
 **The norms of the on-site terms, the numbers of sites and of states and the dimension do not
 enter.** The first is the bound of `LGTLean/Net/GraphLiebRobinson.lean`, in the form that is needed
@@ -93,9 +94,11 @@ omit [Fintype V] in
 /-- The same for the terms that meet a given one. -/
 theorem sum_near_le_sum_sites {f : K → ℝ} (hf : ∀ k, 0 ≤ f k) (j : K) :
     ∑ k ∈ near S j, f k ≤ ∑ z ∈ S j, ∑ k with z ∈ S k, f k := by
-  refine le_trans (le_of_eq (sum_congr (filter_congr fun k _ ↦ ?_) fun _ _ ↦ rfl))
-    (sum_filter_not_disjoint_le hf (S j))
-  rw [disjoint_comm]
+  have h : near S j = univ.filter fun k ↦ ¬Disjoint (S k) (S j) := by
+    ext k
+    simp [mem_near, disjoint_comm]
+  rw [h]
+  exact sum_filter_not_disjoint_le hf (S j)
 
 private theorem norm_lie_flow_le_of_commute_aux (hD : ∀ x, D x ∈ 𝔄.region {x})
     (hDs : ∀ x, IsSelfAdjoint (D x)) (hh : ∀ k, h k ∈ 𝔄.region (S k))
@@ -281,26 +284,23 @@ theorem exists_gaussian_cost_le (Δ v : ℝ) (hΔ : 0 < Δ) (hv : 0 < v) :
 
 section Matrices
 
-variable {V K : Type*} [Fintype V] [DecidableEq V] [Fintype K] {𝒳 : V → Type*}
-  [∀ x, Fintype (𝒳 x)] [∀ x, DecidableEq (𝒳 x)] {S : K → Finset V}
-  {D : V → Matrix (Config 𝒳) (Config 𝒳) ℂ} {h : K → Matrix (Config 𝒳) (Config 𝒳) ℂ}
+variable {n V K : Type*} [Fintype n] [DecidableEq n] [Fintype V] [DecidableEq V] [Fintype K]
+  {𝔄 : LocalNet ℂ V (Matrix n n ℂ)} {S : K → Finset V} {D : V → Matrix n n ℂ}
+  {h : K → Matrix n n ℂ}
 
-/-- The bound of the propagation for matrices. -/
-theorem norm_heisenberg_commutator_le_onsite (hD : ∀ x, D x ∈ supportedOperators 𝒳 {x})
-    (hDs : ∀ x, (D x).IsHermitian) (hh : ∀ k, h k ∈ supportedOperators 𝒳 (S k))
+/-- The bound of the propagation for matrices, in any net. -/
+theorem norm_heisenberg_commutator_le_onsite (hD : ∀ x, D x ∈ 𝔄.region {x})
+    (hDs : ∀ x, (D x).IsHermitian) (hh : ∀ k, h k ∈ 𝔄.region (S k))
     (hhs : ∀ k, (h k).IsHermitian) {v : ℝ} (hv0 : 0 < v) (hv : ∀ j, ∑ k ∈ near S j, ‖h k‖ ≤ v)
     {d : V → ℕ} (hd : ∀ k, ∀ x ∈ S k, ∀ y ∈ S k, d x ≤ d y + 1) {Y Z : Finset V}
     (hY : ∀ y ∈ Y, d y = 0) {r : ℕ} (hr : 1 ≤ r) (hZ : ∀ z ∈ Z, r ≤ d z)
-    {B X : Matrix (Config 𝒳) (Config 𝒳) ℂ} (hB : B ∈ supportedOperators 𝒳 Y)
-    (hX : X ∈ supportedOperators 𝒳 Z) (t : ℝ) :
+    {B X : Matrix n n ℂ} (hB : B ∈ 𝔄.region Y) (hX : X ∈ 𝔄.region Z) (t : ℝ) :
     ‖heisenbergEvolution (∑ x, D x + ∑ k, h k) t B * X -
       X * heisenbergEvolution (∑ x, D x + ∑ k, h k) t B‖ ≤
         2 * ‖X‖ * ‖B‖ * Z.card * Real.exp (-r) *
           (Real.exp (2 * Real.exp 1 * v * |t|) - 1) := by
-  have h1 := norm_lie_flow_le_exp_sub_one (𝔄 := matrixNet 𝒳) (D := D) (h := h) (S := S)
-    (fun x ↦ mem_matrixNet_region.2 (hD x)) (fun x ↦ (hDs x).isSelfAdjoint)
-    (fun k ↦ mem_matrixNet_region.2 (hh k)) (fun k ↦ (hhs k).isSelfAdjoint) hv0 hv hd hY hr hZ
-    (mem_matrixNet_region.2 hB) (mem_matrixNet_region.2 hX) t
+  have h1 := norm_lie_flow_le_exp_sub_one (D := D) (h := h) (S := S) hD
+    (fun x ↦ (hDs x).isSelfAdjoint) hh (fun k ↦ (hhs k).isSelfAdjoint) hv0 hv hd hY hr hZ hB hX t
   have h2 : flow (∑ x, D x + ∑ k, h k) t B = heisenbergEvolution (∑ x, D x + ∑ k, h k) t B := rfl
   rwa [h2, Ring.lie_def, norm_sub_rev] at h1
 
@@ -340,40 +340,40 @@ private theorem norm_covariance_le {n : Type*} [Fintype n] [DecidableEq n] {H : 
 
 /-- **Exponential clustering with a further part of the Hamiltonian that commutes with the rest.**
 For every `Δ > 0` and `v > 0` there are `C` and `κ > 0` such that: let `H = ∑_x D_x + ∑_k h_k` be a
-Hermitian matrix of a system with finitely many sites and states, `D_x` on the site `x` and `h_k` on
-`S k`, with `v` at least the sum of `‖h_k‖` over the terms that meet a given one. Let `Q` be a
-Hermitian matrix that commutes with `H`, and let `H + Q` have a unique ground state `Φ`, `‖Φ‖ = 1`,
-with the gap `Δ`. Let `d` change by at most one within the support of a term. For `B` on sites with
-`d = 0` **that commutes with `Q`**, and `X` on sites `Z` with `d ≥ r ≥ 1`,
+Hermitian matrix, with `D_x` on the site `x` and `h_k` on `S k` **in any net of algebras of
+matrices**, such as that of the operators on the sites or that of the even operators of fermions,
+with `v` at least the sum of `‖h_k‖` over the terms that meet a given one. Let `Q` be a Hermitian
+matrix that commutes with `H`, and let `H + Q` have a unique ground state `Φ`, `‖Φ‖ = 1`, with the
+gap `Δ`. Let `d` change by at most one within the support of a term. For `B` on sites with `d = 0`
+**that commutes with `Q`**, and `X` on sites `Z` with `d ≥ r ≥ 1`,
 `|⟨B X⟩ - ⟨B⟩ ⟨X⟩| ≤ C (|Z| + 1) ‖B‖ ‖X‖ e^{-κ r}` in the state `Φ`. Neither the locality nor the
 norm of `Q` enters, and nothing else is asked of `X`. -/
-theorem exists_clustering_onsite_of_commute {Δ v : ℝ} (hΔ : 0 < Δ) (hv0 : 0 < v) :
+theorem exists_clustering_onsite_net {Δ v : ℝ} (hΔ : 0 < Δ) (hv0 : 0 < v) :
     ∃ C κ : ℝ, 0 < C ∧ 0 < κ ∧ ∀ {V K : Type*} [Fintype V] [DecidableEq V] [Fintype K]
-      {𝒳 : V → Type*} [∀ x, Fintype (𝒳 x)] [∀ x, DecidableEq (𝒳 x)]
-      {S : K → Finset V} {D : V → Matrix (Config 𝒳) (Config 𝒳) ℂ}
-      {h : K → Matrix (Config 𝒳) (Config 𝒳) ℂ} {Q : Matrix (Config 𝒳) (Config 𝒳) ℂ},
-      (∀ x, D x ∈ supportedOperators 𝒳 {x}) →
-      (∀ x, (D x).IsHermitian) → (∀ k, h k ∈ supportedOperators 𝒳 (S k)) →
+      {n : Type*} [Fintype n] [DecidableEq n] {𝔄 : LocalNet ℂ V (Matrix n n ℂ)}
+      {S : K → Finset V} {D : V → Matrix n n ℂ} {h : K → Matrix n n ℂ} {Q : Matrix n n ℂ},
+      (∀ x, D x ∈ 𝔄.region {x}) →
+      (∀ x, (D x).IsHermitian) → (∀ k, h k ∈ 𝔄.region (S k)) →
       (∀ k, (h k).IsHermitian) → (∀ j, ∑ k ∈ near S j, ‖h k‖ ≤ v) → Q.IsHermitian →
       Commute (∑ x, D x + ∑ k, h k) Q →
-      ∀ {E₀ : ℝ} {Φ : EuclideanSpace ℂ (Config 𝒳)}, IsGapped (∑ x, D x + ∑ k, h k + Q) E₀ Δ →
+      ∀ {E₀ : ℝ} {Φ : EuclideanSpace ℂ n}, IsGapped (∑ x, D x + ∑ k, h k + Q) E₀ Δ →
       groundSpace (∑ x, D x + ∑ k, h k + Q) E₀ = Submodule.span ℂ {Φ} → ‖Φ‖ = 1 →
       ∀ {d : V → ℕ}, (∀ k, ∀ x ∈ S k, ∀ y ∈ S k, d x ≤ d y + 1) →
       ∀ {Y Z : Finset V}, (∀ y ∈ Y, d y = 0) → ∀ {r : ℕ}, 1 ≤ r → (∀ z ∈ Z, r ≤ d z) →
-      ∀ {B X : Matrix (Config 𝒳) (Config 𝒳) ℂ}, B ∈ supportedOperators 𝒳 Y → Commute B Q →
-        X ∈ supportedOperators 𝒳 Z →
+      ∀ {B X : Matrix n n ℂ}, B ∈ 𝔄.region Y → Commute B Q →
+        X ∈ 𝔄.region Z →
         ‖⟪Φ, toEuclideanCLM (𝕜 := ℂ) (B * X) Φ⟫_ℂ -
           ⟪Φ, toEuclideanCLM (𝕜 := ℂ) B Φ⟫_ℂ * ⟪Φ, toEuclideanCLM (𝕜 := ℂ) X Φ⟫_ℂ‖ ≤
           C * (Z.card + 1) * ‖B‖ * ‖X‖ * Real.exp (-κ * r) := by
   have hw : 0 < 2 * Real.exp 1 * v := by positivity
   obtain ⟨C, κ, hC, hκ, hrate⟩ := exists_gaussian_cost_le Δ (2 * Real.exp 1 * v) hΔ hw
   refine ⟨2 * C, κ, by positivity, hκ, ?_⟩
-  intro V K _ _ _ 𝒳 _ _ S D h Q hD hDs hh hhs hv hQ hHQ E₀ Φ hgap hline hΦ d hd Y Z hY r hr hZ B X
+  intro V K _ _ _ n _ _ 𝔄 S D h Q hD hDs hh hhs hv hQ hHQ E₀ Φ hgap hline hΦ d hd Y Z hY r hr hZ B X
     hB hBQ hX
   obtain ⟨p, T, hp, hT, hcost⟩ := hrate Z.card (by positivity) r (by exact_mod_cast hr)
-  have hB₀ : centeredObservable Φ B ∈ supportedOperators 𝒳 Y :=
-    centeredObservable_mem Φ (S := (supportedOperators 𝒳 Y).toSubalgebra.toSubmodule)
-      (one_mem (supportedOperators 𝒳 Y)) hB
+  have hB₀ : centeredObservable Φ B ∈ 𝔄.region Y :=
+    centeredObservable_mem Φ (S := Subalgebra.toSubmodule (𝔄.region Y))
+      (one_mem (𝔄.region Y)) hB
   have hB₀Q : Commute (centeredObservable Φ B) Q :=
     hBQ.sub_left ((Commute.one_left Q).smul_left _)
   have hH : (∑ x, D x + ∑ k, h k).IsHermitian :=
@@ -387,7 +387,7 @@ theorem exists_clustering_onsite_of_commute {Δ v : ℝ} (hΔ : 0 < Δ) (hv0 : 0
   exact norm_heisenberg_commutator_le_onsite hD hDs hh hhs hv0 hv hd hY hr hZ hB₀ hX t
 
 /-- **Exponential clustering with on-site terms of any size**: the case `Q = 0` of
-`ManyBody.exists_clustering_onsite_of_commute`, for all operators. -/
+`ManyBody.exists_clustering_onsite_net`, for all operators on the sites. -/
 theorem exists_clustering_onsite {Δ v : ℝ} (hΔ : 0 < Δ) (hv0 : 0 < v) :
     ∃ C κ : ℝ, 0 < C ∧ 0 < κ ∧ ∀ {V K : Type*} [Fintype V] [DecidableEq V] [Fintype K]
       {𝒳 : V → Type*} [∀ x, Fintype (𝒳 x)] [∀ x, DecidableEq (𝒳 x)]
@@ -404,11 +404,13 @@ theorem exists_clustering_onsite {Δ v : ℝ} (hΔ : 0 < Δ) (hv0 : 0 < v) :
         ‖⟪Φ, toEuclideanCLM (𝕜 := ℂ) (B * X) Φ⟫_ℂ -
           ⟪Φ, toEuclideanCLM (𝕜 := ℂ) B Φ⟫_ℂ * ⟪Φ, toEuclideanCLM (𝕜 := ℂ) X Φ⟫_ℂ‖ ≤
           C * (Z.card + 1) * ‖B‖ * ‖X‖ * Real.exp (-κ * r) := by
-  obtain ⟨C, κ, hC, hκ, H⟩ := exists_clustering_onsite_of_commute hΔ hv0
+  obtain ⟨C, κ, hC, hκ, H⟩ := exists_clustering_onsite_net hΔ hv0
   refine ⟨C, κ, hC, hκ, ?_⟩
   intro V K _ _ _ 𝒳 _ _ S D h hD hDs hh hhs hv E₀ Φ hgap hline hΦ d hd Y Z hY r hr hZ B X hB hX
   rw [← add_zero (∑ x, D x + ∑ k, h k)] at hgap hline
-  exact H hD hDs hh hhs hv isHermitian_zero (Commute.zero_right _) hgap hline hΦ hd hY hr hZ hB
-    (Commute.zero_right _) hX
+  exact H (𝔄 := matrixNet 𝒳) (fun x ↦ mem_matrixNet_region.2 (hD x)) hDs
+    (fun k ↦ mem_matrixNet_region.2 (hh k)) hhs hv isHermitian_zero (Commute.zero_right _) hgap
+    hline hΦ hd hY hr hZ (mem_matrixNet_region.2 hB) (Commute.zero_right _)
+    (mem_matrixNet_region.2 hX)
 
 end ManyBody

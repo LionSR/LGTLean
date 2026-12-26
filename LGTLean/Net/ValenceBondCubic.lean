@@ -238,8 +238,8 @@ theorem nonempty_cell_of_square (hdeg : ∀ v (S : Finset V), (∀ w ∈ S, H.Ad
     fin_cases i <;> fin_cases j <;> first
       | rfl
       | (revert hij
-         simp [hf, hab.ne, hab.ne', hbc.ne, hbc.ne', hax.ne, hax.ne', hcx.ne, hcx.ne',
-           hac, hac.symm,
+         simp [hf, hab.ne, hab.ne', hbc.ne, hbc.ne', hax.ne, hax.ne', hcx.ne, hcx.ne', hac,
+          hac.symm,
           hxb, hxb.symm])
   have fadj : ∀ i, H.Adj (f i) (f (i + 1)) := by
     intro i

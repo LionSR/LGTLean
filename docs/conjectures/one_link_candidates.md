@@ -1,0 +1,71 @@
+# Candidates after the `SU(N)` one-link integral
+
+Search of 2026-12-25 for claims that their authors leave unproved, about group integrals, large-`N`
+formulas and exactly solvable lattice gauge models. The TeX sources on arXiv were searched by
+keyword; the search was not exhaustive.
+
+| Claim | Source | Remark |
+|---|---|---|
+| The numerators `B_s(z)` of the coefficients of the planar one-link integral, `R_s(u) = u B_s(−u)/(1+u)^{3s+1}`, count the description trees of type `(2,2)` with `s` edges by the statistic `ν − 2` | Voloshyn, arXiv:2611.11670, `eq:gww-tree-refinement`; arXiv:2609.31189; OEIS A336110 | **Chosen.** Stated as a conjecture, checked there for `s ≤ 9`; checked here for `s ≤ 18`. No proof found. **Proved** in Lean for every `s`, see `description_trees.md` |
+| Leading term of the `SU(N)` Weingarten function: `Wg^{N,q}(σ) = N^{−r} (N!)^{−q} (δ_{σ,1} + O(1/N))` | Borisenko, Chelnokov, Voloshyn, arXiv:1812.06069, `WgSUN_asymp` | False for `q ≥ 2`: the prefactor is `∏_{i<N} i!/(i+q)!`, for `q = 2` equal to `1/(N! (N+1)!)`; true for `q ≤ 1`. Second choice. **Refuted** in Lean for `q ≥ 2`, with the correct leading term proved, see `weingarten_su_asymptotics.md` |
+| No further phase transition of the mean-field `SU(N)` Polyakov-loop model above its critical surface: "we could not prove it analytically" | arXiv:2111.00474, text after `Fren_sun_large_beta` | Reachable with the free energy proved here, but the claim depends on the range of couplings. Third choice. **Proved** in Lean for `S_g = b ρ²`, `0 ≤ b < 1`, with the source's saddle-point free energy, see `polyakov_no_further_transition.md` |
+| Factorization of the generic discriminant of the hierarchy of differential recursions | arXiv:2609.31189, Conjecture "Universal discriminant" | Resultants of growing degree; far from the present tools |
+| Orders of the transitions of a unitary matrix model with determinant insertions, "more rigorous ways" wanted | arXiv:2102.11305, conclusions | Not one precise statement |
+| Eigenvalue-density formula for the average of characters at a large representation | arXiv:1108.2712 | Asymptotic conjecture supported by a saddle point; status after 2011 not checked |
+| Pressure `p ~ N_c` in the baryon-condensed regime of heavy dense QCD to all orders in the hopping expansion | arXiv:1908.03136 | Known through three orders; no closed statement to all orders |
+| Exact Polyakov-loop models with static determinant at large `N` | arXiv:2512.07026, arXiv:2507.00689 | Derivations by saddle point, no isolated conjecture found |
+
+## Second search, 2026-12-25
+
+The later papers of the same authors, and the literature on principal chiral and Polyakov-loop models at
+large `N`. The keyword search covered the TeX sources of about a dozen papers.
+
+| Claim | Source | Remark |
+|---|---|---|
+| The critical surface of the simplicial chiral models is `β_c = 1/d` for all `d` | hep-th/9508015, hep-lat/9609003 | Stated as a conjecture from numerics, solved there for `d ≤ 4` and `d → ∞`. **Proved** in Lean from the source's effective action, see `simplicial_chiral_critical.md` |
+| At criticality, `(a_c + b_c)/2` and `a_c b_c` have `1/d` expansions with integer coefficients | hep-lat/9609003, after `β_c d = 1` | "found numerically to be integer numbers up to order `d^{−8}`". **Proved** in Lean to all orders, see `simplicial_integer_expansion.md` |
+| Chiral chains with `L ≥ 7`: `β_c < 1/2` and exponent `α = −1` | hep-lat/9609003, Section on chiral chains | "We expect"; a scenario from strong-coupling series, no solution known for `L ≥ 5` |
+| The large-`N` transition of the two-dimensional principal chiral model is the limit of the determinant transition of `U(N)` | Green and Samuel, quoted in hep-lat/9609003 | Called a conjecture there; partial Monte Carlo support; out of reach |
+| Complex and real screening masses in three regions, with no transition between them | arXiv:2111.07103, 2311.03907 | The free-energy part is `polyakov_no_further_transition.md`; the masses come from a quadratic expansion around the saddle point |
+
+## Third search, 2026-12-25
+
+The statements that the review hep-lat/9609003 marks as numerical, expected or conjectured.
+
+| Claim | Kind of evidence there | Remark |
+|---|---|---|
+| Integer coefficients of the `1/d` expansions at the criticality of the simplicial models | fits through order 8 | **Chosen and proved**, see `simplicial_integer_expansion.md` |
+| First-order transition for `d > 4`, `r_c = a_c² > 0` | numerical | **Proved** in Lean for every `d > 4`, uniformly in `N` (`exists_critical_ge`), and for the limit `N → ∞` (`simplicial_first_order`), see `simplicial_chiral_critical.md` |
+| Chiral chains with `L ≥ 7` have `β_c < 1/2` and `α = −1` | "we expect", strong-coupling series | No solution is known for `L ≥ 5`, no equation to start from |
+| Hyperscaling `2ν = 2 − α` for the double-scaling exponents of chiral chains, "expected to hold for all `L`" | numerical at `L = 4`, a few percent | `ν` is defined through complex zeros at finite `N`; no precise statement for general `L` |
+| The transition of the two-dimensional principal chiral model is the limit of the determinant transition of `U(N)` (Green and Samuel) | partial Monte Carlo | Out of reach |
+
+## Fourth search, 2026-12-25: zeros of the one-plaquette partition function
+
+`Z_N(x) = det I_{j−k}(x)`, `x = 2/g²`, `x = N t`; `κ(t) = |t e^{√(1−t²)}/(1+√(1−t²))|`, so that `κ < 1`
+near `t = 0` is Kapteyn's domain for Bessel functions. The two best targets. Both are now proved in Lean, (A)
+without the approach of the zeros to the boundary; see `one_plaquette_zeros.md`. The table is as written before:
+
+| Target | Source | Test | Idea |
+|---|---|---|---|
+| **(A) No zero of `Z_N` in the single-cut strong-coupling region `κ(t) ≤ 1`**, and the zeros reach its boundary as `N → ∞` | hep-lat/9307016, footnote before Table `tab:Bess_zeros` (TeX lines 1234–1240): the exact domain of the zeros at `N = ∞` "is an interesting open problem which remains to be solved", with a form "conjectured […] on the basis of numerical evidence" by Kölbig and Rühl, Z. Phys. C 12 (1982) 135. 2604.00095, TeX lines 471 and 481: "The zeros are evidently aligning with the large-N instanton condensation lines", "We expect the zeros to densely fill the whole multi-cut region" | `scripts/check_gww_zeros.py`: every zero found has `κ > 1`; the least value is 1.89, 1.54, 1.30 for `N = 4, 6, 10`, and 1.18 for `N = 16` in a separate run | The Borodin–Okounkov formula `e^{−x²/4} Z_N = det(1 − K_N)` and Kapteyn's inequality `\|J_m(m t)\| ≤ κ(t)^m` bound the trace norm of `K_N` by a multiple of `κ^{2N}`. This gives no zeros on compact subsets of `κ < 1` for large `N`. An `N`-uniform statement up to `κ = 1`, and the density of the zeros outside, are harder |
+| **(B) For even `N` no zero is purely imaginary** | hep-lat/9307016, TeX lines 1224–1231: zeros come in quadruplets "unless it is purely imaginary"; 2604.00095, TeX line 481: "in each the upper and lower half plane, there are `N/2` trajectories of zeros". The statement (B) is ours, read off from these | the same script: `Z_N(iy) > 0` for `N = 2, 4, 6, 8` at `y = 0.1, …, 39.9`; 11 or 12 sign changes for `N = 1, 3, 5, 7` | `N = 2`: `J_0² + J_1² > 0`. In general the determinant splits as `det(I_{j−k} − I_{j+k}) · det(I_{j−k} + I_{j+k})` with shifted indices, and at `x = iy` the two factors should be complex conjugates; it remains that the real and imaginary parts have no common zero |
+
+The identification of the boundary of the strong-coupling region with `κ = 1` is ours, from the instanton
+action `arccosh(1/t) − √(1−t²)`. The paper of Kölbig and Rühl was not available here, and the search for
+proofs was not exhaustive.
+
+## Fifth search, 2026-12-25: unproved statements on unitary matrix models
+
+Ten keyword queries on arXiv abstracts and the TeX sources of about twenty papers; not exhaustive. Line numbers
+refer to the TeX sources. **(C) is now proved** in Lean with the bound `k − 1`, see `gww_master_field.md`; **(D)** is
+proved in Lean for the formal series, together with the forms for `W_3` and `⟨Tr U Tr U²⟩_c`, see `gww_genus_expansion.md`. The table is as written before.
+
+| Target | Sentence | Test | Provable? |
+|---|---|---|---|
+| **(C) The "master field" of the Gross–Witten–Wadia model**, Okuyama, arXiv:1705.06542, lines 688–711, `eq:master-wind` | "it is natural to conjecture that the `N×N` matrix `M_0^{-1}M_1` can be thought of as a 'master field' of GWW model"; "we have checked numerically that the expectation values of winding Wilson loops are also reproduced from the trace of master field in the large `N` limit": `⟨Tr U^k⟩ = Tr (M_0^{-1}M_1)^k`, `N ≫ 1` | `scripts/check_gww_master_field.py`: the difference is at most 0.34 for `k ≤ 4`, `N = 3, 10, 25`, `g = 1/2, 1, 3/2, 4`. Where both sides are exponentially small they differ by a factor of about `k`, so the relation holds at order `N` only | **Yes, short.** `M_0^{-1}M_1` is multiplication by `z` compressed to the polynomials of degree `< N`, and `M_0^{-1}M_k` the same for `z^k`. Both `(M_0^{-1}M_1)^k` and `M_0^{-1}M_k` are contractions for the inner product `M_0` and agree on the polynomials of degree `< N − k`. So the traces differ by at most `2k`, for every `N`, every `g` and every positive weight on the circle. The argument is standard for orthogonal polynomials on the circle. In Lean the formula `⟨Tr U^k⟩ = Tr M_0^{-1}M_k` (`eq:exact-tr`, proved in the source) is needed too |
+| **(D) The form of the genus expansion in the gapped phase**, arXiv:1707.09625, lines 991 and 1190–1192 | "the starting point is an educated guess for the `g` dependence of the coefficients […] Such expressions should be proved rigorously": the coefficient of `N^{−2p}`, `p ≥ 2`, in `W_1` is `(g−1)^{2−3p} Σ_{n≤p−2} c_{p,n} g^n` | Not tested here | **Probably, longer.** For `W_1` the discrete Painlevé II equation gives a recursion for the coefficients as rational functions of `g`. The order of the pole at `g = 1` should follow by induction; the regularity at `g = 0` and the degree of the numerator need a cancellation. The forms for `W_k`, `k ≥ 2`, are further statements |
+
+Considered and set aside: the conjecture on the first Borel singularities of Itzykson–Zuber integrals (arXiv:2612.20536,
+`conj:stokes`, proved there for `N = 2`), precise but far from the present tools; the limit of moments of determinants
+of random unitary pencils (arXiv:2506.04400), whose missing part is an analytic domain of convergence.

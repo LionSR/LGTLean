@@ -81,6 +81,46 @@ end MatterSites
 
 open MatterSites
 
+/-- **Fermions with any bounded masses satisfy the conditions on the matter**, on every lattice. -/
+theorem MatterLattice.isBoundedLatticeMatter_fock {G : Type*} [Group G] {n : Type*} [Fintype n]
+    [LinearOrder n] {D : G →* Matrix n n ℂ} {V E Pq : Type*}
+    (hU : ∀ g, D g ∈ Matrix.unitaryGroup n ℂ) {a : E → ℝ} {β : Pq → ℂ} {t : E → ℂ} {m : V → ℝ}
+    {a₀ a₁ B m₁ : ℝ} (h0 : ∀ e, a₀ ≤ a e) (h1 : ∀ e, a e ≤ a₁) (hβ : ∀ p, ‖β p‖ ≤ B)
+    (ht : ∀ e, ‖t e‖ ≤ B) (hm : ∀ v, |m v| ≤ m₁) :
+    IsBoundedLatticeMatter (FermionFock.basis n) (fun _ : V ↦ FermionFock.matter D) a β t
+      (fun v s ↦ m v * s.card) a₀ a₁ B (m₁ * Fintype.card n) := by
+  -- the conditions on the matter are conditions on one vertex
+  have h2 (v : V) := isBoundedMatter_fock (L := 0) hU (a := fun _ ↦ 0) (β := fun _ ↦ 0)
+    (t := fun _ ↦ 0) (m := fun _ ↦ m v) (a₀ := 0) (a₁ := 0) (B := 0) (m₁ := m₁) (fun _ ↦ le_rfl)
+    (fun _ ↦ le_rfl) (fun _ ↦ by simp) (fun _ ↦ by simp) fun _ ↦ hm v
+  exact ⟨h0, h1, hβ, ht, fun v ↦ (h2 v).mass_le 0, fun v ↦ (h2 v).unitary 0,
+    fun v ↦ (h2 v).mass_invariant 0⟩
+
+/-- The fermions with the colours `n` are canonical fermions, on every lattice and for every
+representation. -/
+theorem MatterLattice.isFermionMatter_fock_lattice {G : Type*} [Group G] {n : Type*} [Fintype n]
+    [LinearOrder n] {D : G →* Matrix n n ℂ} {V : Type*} (hU : ∀ g, D g ∈ Matrix.unitaryGroup n ℂ) :
+    IsFermionMatter (FermionFock.basis n) (fun _ : V ↦ FermionFock.matter D)
+      (fun _ ↦ FermionFock.parity) fun _ (s : Finset n) ↦ (-1) ^ s.card where
+  string _ := FermionFock.isJWString_parity D
+  car _ := FermionFock.isCAR D
+  isAdjoint_string _ := (FermionFock.isFermionSite_massiveMatter D 0).isAdjoint_string
+  string_apply _ s := FermionFock.involute_basis s
+  unitary := fun _ ↦ (isBoundedMatter_fock (L := 0) (a := fun _ ↦ 0) (β := fun _ ↦ 0)
+    (t := fun _ ↦ 0) (m := fun _ ↦ 0) (a₀ := 0) (a₁ := 0) (B := 0) (m₁ := 0) hU (fun _ ↦ le_rfl)
+    (fun _ ↦ le_rfl) (fun _ ↦ by simp) (fun _ ↦ by simp) fun _ ↦ by simp).unitary 0
+
+/-- The conditions on the couplings and on the matter for the Kogut–Susskind Hamiltonian. -/
+theorem MatterSites.isBoundedMatter_kogutSusskind {n : Type*} [Fintype n] [LinearOrder n] {L : ℕ}
+    {g t₀ m₁ : ℝ} {t : Link L → ℂ} {m : Vertex L → ℝ} (ht : ∀ e, ‖t e‖ ≤ t₀)
+    (hm : ∀ v, |m v| ≤ m₁) : IsBoundedLatticeMatter (FermionFock.basis n)
+      (fun _ : Vertex L ↦ FermionFock.matter (specialUnitaryHom n)) (fun _ : Link L ↦ g ^ 2 / 2)
+      (fun _ : Corner L ↦ -(1 / (2 * (g : ℂ) ^ 2))) t (fun v s ↦ m v * s.card) (g ^ 2 / 2)
+      (g ^ 2 / 2) (max (1 / (2 * g ^ 2)) t₀) (m₁ * Fintype.card n) :=
+  isBoundedMatter_fock specialUnitaryHom_mem_unitaryGroup (fun _ ↦ le_rfl) (fun _ ↦ le_rfl)
+    (fun _ ↦ (norm_magnetic_coupling g).trans_le (le_max_left _ _))
+    (fun e ↦ (ht e).trans (le_max_right _ _)) hm
+
 /-- **`SU(N)` with `N` even and fermions of any mass, at any coupling.** Let `n` be the set of
 colours, `N = |n|` even and at least two, `g ≠ 0`, let `t₀` and `m₁` be bounds of the hopping
 amplitudes and of the masses, `Δ > 0` and `ε` any number. There are an orthonormal basis `b` of the
