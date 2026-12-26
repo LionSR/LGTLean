@@ -467,6 +467,8 @@ import LGTLean.Examples.ThermalDisorder
 import LGTLean.Examples.ThermalDisorderTorus
 import LGTLean.Examples.ThermalPhases
 import LGTLean.Examples.ThermalStaggeredTransition
+import LGTLean.Examples.ThermalWilsonLoops
+import LGTLean.Examples.ThermalWilsonLoopsTorus
 import LGTLean.Examples.ThetaModular
 import LGTLean.Examples.TorusAddedInteraction
 import LGTLean.Examples.TorusDeconfinedInformation
@@ -607,6 +609,7 @@ import LGTLean.Gauge.Lattices.SurfacePolygon
 import LGTLean.Gauge.Lattices.TorusFolding
 import LGTLean.Gauge.Lattices.TorusFoldingPlane
 import LGTLean.Gauge.Lattices.TorusIsoperimetry
+import LGTLean.Gauge.Lattices.TorusRectangleArea
 import LGTLean.Gauge.Lattices.TorusSublattices
 import LGTLean.Gauge.Lattices.TorusWalls
 import LGTLean.Gauge.Leafless
@@ -1589,6 +1592,7 @@ import LGTLean.Net.PaddedSites
 import LGTLean.Net.PairSign
 import LGTLean.Net.PartSymmetry
 import LGTLean.Net.PartialFlip
+import LGTLean.Net.PathTrace
 import LGTLean.Net.PauliCircuit
 import LGTLean.Net.PauliLie
 import LGTLean.Net.PauliSectors
@@ -1793,6 +1797,7 @@ import LGTLean.Net.StoquasticGroundState
 import LGTLean.Net.SubspaceEnergy
 import LGTLean.Net.SumOfSquares
 import LGTLean.Net.SuperpositionEntropy
+import LGTLean.Net.SurfaceExpansion
 import LGTLean.Net.SymmetricBasis
 import LGTLean.Net.SymmetricThermal
 import LGTLean.Net.SymmetrySectors
