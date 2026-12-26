@@ -112,6 +112,7 @@ import LGTLean.Examples.D3
 import LGTLean.Examples.D3QuantumDouble
 import LGTLean.Examples.D3QuantumDoubleCubic
 import LGTLean.Examples.D4WilsonLoops
+import LGTLean.Examples.DensityOperatorNetwork
 import LGTLean.Examples.DihedralDigital
 import LGTLean.Examples.EvenFermionClustering
 import LGTLean.Examples.FermionClustering
