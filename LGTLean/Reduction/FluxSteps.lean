@@ -172,7 +172,8 @@ theorem IsFluxStage.exists_next (hs : IsFluxStage h I J 𝒞 c a u T τ k)
         (∀ X, ∀ A ∈ 𝒞 X, ∀ ψ ∈ F, A ψ ∈ F) → ∀ ψ ∈ F, U ψ ∈ F) ∧
       IsQuasiLocalAbove h I J 𝒞 c (c - 2 * δ) (132 * (u / δ)) U ∧ IsNearlyLocal 𝒞 (4 * u) U ∧
       HasConjBound 𝒞 c (2 * u) U ∧ HasLocalInverse 𝒞 c (2 * δ) (132 * (u / δ)) U := by
-  obtain ⟨U, Q, q, hQ, hQs, hQw, hU, hF, hUQ, hUN, hUC⟩ := exists_flux_step h𝒞 hJ hh hs.bounded
+  obtain ⟨U, Q, q, hQ, hQs, hQw, hU, hF, hUQ, hUN, hUC₁, hUC₂, -⟩ :=
+    exists_flux_step h𝒞 hJ hh hs.bounded
     hs.isSelfAdjoint hs.creator_nonneg hs.creator_column hs.weight hs.creator_weight hδ hc hu0
     hua hu
   have ha0 : 0 ≤ a := hu0.trans hua
@@ -240,7 +241,7 @@ theorem IsFluxStage.exists_next (hs : IsFluxStage h I J 𝒞 c a u T τ k)
         (HasColumn.add (hRb.column X) (hAb.column X) fun _ ↦ zero_le_one).mono
           fun l ↦ le_of_eq (by ring)⟩,
       fun X ↦ (hRs X).add (hAs X), hAb.nonneg, fun X ↦ ?_, fun e ↦ ?_, hαw⟩, ?_, hF, hUQ,
-    hUN, hUC⟩
+    hUN, hUC₁, hUC₂⟩
   · rw [creatorPart_add, creatorPart_diagonalPair (hs.isSelfAdjoint X), zero_add]
     exact hasColumn_creatorPart hJ.le (hAb.column X)
   · have h1 := ((((hs.weight.add how).mono hRb.nonneg (by linarith : c - 2 * δ ≤ c) le_rfl).add

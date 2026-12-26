@@ -60,6 +60,7 @@ sites, and `T` may be unbounded. See `docs/paper-gaps/bdl11_local_vacuum.tex`.
 ## Main results
 
 * `ManyBody.IsLocalVacuum.le_inner`, `ManyBody.IsLocalVacuum.exists_trial` — the two bounds.
+* `ManyBody.IsLocalVacuum.le_inner_add_of_commute` — the lower bound for a degenerate vacuum.
 * `ManyBody.IsLocalVacuum.abs_lowestEnergy_sub_le` — the ground state energy.
 * `ManyBody.IsLocalVacuum.gap_of_blockDiagonal` — the uniform gap for block-diagonal terms.
 -/
@@ -311,13 +312,18 @@ theorem le_inner_sum_of_commute (hv0 : ∀ a, 0 ≤ v a) (hDn : ∀ a, ‖D a‖
   rw [h3]
   linarith
 
-include h hVs hDs hX hk hJ0 hJ in
-/-- **The terms of second order**: with `K = k J` and `4 c K ≤ 1`,
-`⟨x, Σ_p X_p x⟩ ≥ Σ_p ⟨Ω, X_p Ω⟩ ‖x‖² - 6 J Σ_l ‖x - P_{l} x‖² - 2 (c K)² Σ_a v_a ‖x‖²`. -/
-theorem le_inner_sum_secondTerm (hc : 4 * (c * (k * J)) ≤ 1) (x : E) :
-    (∑ p, (⟪Ω, LocalStep.secondTerm V D S p Ω⟫_ℂ).re) * ‖x‖ ^ 2 -
+include h hk hJ0 hJ in
+/-- **A family of terms for the pairs of overlapping regions**, each a scalar on the vacuum of its
+region and of the size of a term of second order: with `K = k J` and `4 c K ≤ 1`,
+`⟨x, Σ_p Y_p x⟩ ≥ Σ_p ⟨Ω, Y_p Ω⟩ ‖x‖² - 6 J Σ_l ‖x - P_{l} x‖² - 2 (c K)² Σ_a v_a ‖x‖²`. -/
+theorem le_inner_sum_pairs {Y : ι × ι → E →L[ℂ] E} (hYs : ∀ p, IsSelfAdjoint (Y p))
+    (hYn : ∀ p, ‖Y p‖ ≤ 2 * c * (v p.1 * v p.2))
+    (hY0 : ∀ p, Disjoint (supp p.1) (supp p.2) → Y p = 0)
+    (hY : ∀ a b, ¬Disjoint (supp a) (supp b) → IsVacuumScalar (P (supp a ∪ supp b)) Ω (Y (a, b)))
+    (hc : 4 * (c * (k * J)) ≤ 1) (x : E) :
+    (∑ p, (⟪Ω, Y p Ω⟫_ℂ).re) * ‖x‖ ^ 2 -
         6 * J * ∑ l, ‖x - P {l} x‖ ^ 2 - 2 * (c * (k * J)) ^ 2 * (∑ a, v a) * ‖x‖ ^ 2 ≤
-      (⟪x, (∑ p, LocalStep.secondTerm V D S p) x⟫_ℂ).re := by
+      (⟪x, (∑ p, Y p) x⟫_ℂ).re := by
   set K : ℝ := k * J with hKdef
   have hK0 : 0 ≤ K := by positivity
   have h0 := h.bound_nonneg
@@ -337,21 +343,21 @@ theorem le_inner_sum_secondTerm (hc : 4 * (c * (k * J)) ≤ 1) (x : E) :
     · exact hf p (not_not.mpr hp)
     · rfl
   -- the bound of each term
-  have hterm : ∀ p ∈ s, (⟪Ω, LocalStep.secondTerm V D S p Ω⟫_ℂ).re * ‖x‖ ^ 2 -
+  have hterm : ∀ p ∈ s, (⟪Ω, Y p Ω⟫_ℂ).re * ‖x‖ ^ 2 -
       (4 * c + 2 / K) * (v p.1 * v p.2 * ‖x - P (supp p.1 ∪ supp p.2) x‖ ^ 2) -
         2 * c ^ 2 * K * (v p.1 * v p.2) * ‖x‖ ^ 2 ≤
-      (⟪x, LocalStep.secondTerm V D S p x⟫_ℂ).re := fun p hp ↦ by
+      (⟪x, Y p x⟫_ℂ).re := fun p hp ↦ by
     have hp' : ¬Disjoint (supp p.1) (supp p.2) := (mem_filter.mp hp).2
     have hv1 := h0 p.1
     have hv2 := h0 p.2
-    have hn := h.norm_secondTerm_le p
+    have hn := hYn p
     have hP := hv.isStarProjection (supp p.1 ∪ supp p.2)
-    have h2 := (hX p.1 p.2 hp').le_inner hP hv.norm_vacuum (h.isSelfAdjoint_secondTerm hVs hDs p)
+    have h2 := (hY p.1 p.2 hp').le_inner hP hv.norm_vacuum (hYs p)
       hn (α := 2 * (v p.1 * v p.2) / K) (β := 2 * c ^ 2 * K * (v p.1 * v p.2)) (by positivity)
       (by positivity) ?_ x
     · refine le_trans (le_of_eq ?_) h2
       ring
-    · have hle : ‖P (supp p.1 ∪ supp p.2) * LocalStep.secondTerm V D S p *
+    · have hle : ‖P (supp p.1 ∪ supp p.2) * Y p *
           (1 - P (supp p.1 ∪ supp p.2))‖ ≤ 2 * c * (v p.1 * v p.2) := by
         refine (norm_mul_le _ _).trans (le_trans ?_ hn)
         refine (mul_le_of_le_one_right (norm_nonneg _) hP.one_sub.norm_le).trans ?_
@@ -399,9 +405,19 @@ theorem le_inner_sum_secondTerm (hc : 4 * (c * (k * J)) ≤ 1) (x : E) :
   have h6 : (4 * c + 2 / K) * ∑ p ∈ s, v p.1 * v p.2 * ‖x - P (supp p.1 ∪ supp p.2) x‖ ^ 2 ≤
       (4 * c + 2 / K) * (2 * (J * K) * ∑ l, ‖x - P {l} x‖ ^ 2) := by gcongr
   rw [_root_.sum_apply, inner_sum, Complex.re_sum,
-    hsum _ fun p hp ↦ by rw [h.secondTerm_eq_zero hp]; simp,
-    hsum _ fun p hp ↦ by rw [h.secondTerm_eq_zero hp]; simp]
+    hsum _ fun p hp ↦ by rw [hY0 p (not_not.1 hp)]; simp,
+    hsum _ fun p hp ↦ by rw [hY0 p (not_not.1 hp)]; simp]
   linarith
+
+include h hVs hDs hX hk hJ0 hJ in
+/-- **The terms of second order**: with `K = k J` and `4 c K ≤ 1`,
+`⟨x, Σ_p X_p x⟩ ≥ Σ_p ⟨Ω, X_p Ω⟩ ‖x‖² - 6 J Σ_l ‖x - P_{l} x‖² - 2 (c K)² Σ_a v_a ‖x‖²`. -/
+theorem le_inner_sum_secondTerm (hc : 4 * (c * (k * J)) ≤ 1) (x : E) :
+    (∑ p, (⟪Ω, LocalStep.secondTerm V D S p Ω⟫_ℂ).re) * ‖x‖ ^ 2 -
+        6 * J * ∑ l, ‖x - P {l} x‖ ^ 2 - 2 * (c * (k * J)) ^ 2 * (∑ a, v a) * ‖x‖ ^ 2 ≤
+      (⟪x, (∑ p, LocalStep.secondTerm V D S p) x⟫_ℂ).re := by
+  exact hv.le_inner_sum_pairs h hk hJ0 hJ (h.isSelfAdjoint_secondTerm hVs hDs) h.norm_secondTerm_le
+    (fun p hp ↦ h.secondTerm_eq_zero (not_not.2 hp)) hX hc x
 
 omit hv [Fintype Λ] in
 include h hk hJ0 hJ in
@@ -453,6 +469,47 @@ theorem le_inner (hT : IsSelfAdjoint T) (hc : 4 * (c * (k * J)) ≤ 1) {x y : E}
   rw [norm_exp_apply hS] at h2 h3 h4 h5
   rw [ContinuousLinearMap.coe_coe] at h2
   rw [secondOrderEnergy]
+  linarith
+
+omit hX in
+/-- **The lower bound for a degenerate second order.** The terms of second order need not be scalars
+on the vacuum of their regions: they are `X_p = Y_p + (X_p - Y_p)` with scalars `Y_p`, and the sum
+`N` of the rests commutes with the generator, for example because it is a conserved number. Then
+`⟨x, (T + V) x⟩ ≥ (E₂ - 8 (c K)² Σ_a v_a) ‖x‖² + ⟨x, N x⟩`, where `E₂` is the energy to second order
+with `Y_p` in place of `X_p`. -/
+theorem le_inner_add_of_commute {Y : ι × ι → E →L[ℂ] E} (hYs : ∀ p, IsSelfAdjoint (Y p))
+    (hYn : ∀ p, ‖Y p‖ ≤ 2 * c * (v p.1 * v p.2))
+    (hY0 : ∀ p, Disjoint (supp p.1) (supp p.2) → Y p = 0)
+    (hY : ∀ a b, ¬Disjoint (supp a) (supp b) → IsVacuumScalar (P (supp a ∪ supp b)) Ω (Y (a, b)))
+    {N : E →L[ℂ] E} (hN : ∑ p, LocalStep.secondTerm V D S p = ∑ p, Y p + N)
+    (hNS : Commute N (∑ a, S a)) (hT : IsSelfAdjoint T) (hJΔ : 8 * J ≤ Δ)
+    (hc : 4 * (c * (k * J)) ≤ 1) {x y : E}
+    (hxy : (x, y) ∈ (((∑ a, V a : E →L[ℂ] E) : E →ₗ[ℂ] E) +ᵥ T).graph) :
+    (e₀ + ∑ a, (⟪Ω, D a Ω⟫_ℂ).re + ∑ p, (⟪Ω, Y p Ω⟫_ℂ).re -
+        8 * (c * (k * J)) ^ 2 * ∑ a, v a) * ‖x‖ ^ 2 + (⟪x, N x⟫_ℂ).re ≤ (⟪x, y⟫_ℂ).re := by
+  have hS := h.star_sum_gen
+  have hVV : IsSelfAdjoint (∑ a, V a) := isSelfAdjoint_sum _ fun a _ ↦ hVs a
+  have hDD : IsSelfAdjoint (∑ a, D a) := isSelfAdjoint_sum _ fun a _ ↦ hDs a
+  have h1 := (mem_graph_exp_rotated_iff hT hS (hVV.sub hDD) hVV h.sum_mem_graph).mpr hxy
+  rw [LinearPMap.mem_graph_vadd_iff] at h1
+  have h2 := hv.le_inner_graph h1
+  have h3 := hv.le_inner_sum_of_commute hDs hDc hD hJ h.bound_nonneg h.norm_diag_le
+    (exp (∑ a, S a) x)
+  have h4 := hv.le_inner_sum_pairs h hk hJ0 hJ hYs hYn hY0 hY hc (exp (∑ a, S a) x)
+  have h5 := (abs_le.mp (abs_re_inner_rotated_sub_le h hk hJ0 hJ (exp (∑ a, S a) x))).1
+  rw [inner_sub_right, inner_exp_exp hS, Complex.sub_re] at h2
+  have h6 : 0 ≤ (c * (k * J)) ^ 2 * (∑ a, v a) * ‖x‖ ^ 2 :=
+    mul_nonneg (mul_nonneg (sq_nonneg _) (sum_nonneg fun a _ ↦ h.bound_nonneg a)) (sq_nonneg _)
+  have h7 : ⟪exp (∑ a, S a) x, N (exp (∑ a, S a) x)⟫_ℂ = ⟪x, N x⟫_ℂ := by
+    have h8 : N (exp (∑ a, S a) x) = exp (∑ a, S a) (N x) :=
+      congrArg (fun A : E →L[ℂ] E ↦ A x) hNS.exp_right.eq
+    rw [h8, inner_exp_exp hS]
+  have h8 : 0 ≤ (Δ - 8 * J) *
+      ∑ l, ‖exp (∑ a, S a) x - P {l} (exp (∑ a, S a) x)‖ ^ 2 :=
+    mul_nonneg (by linarith) (sum_nonneg fun _ _ ↦ sq_nonneg _)
+  rw [hN, add_apply, inner_add_right, Complex.add_re, h7] at h5
+  rw [norm_exp_apply hS] at h2 h3 h4 h5
+  rw [ContinuousLinearMap.coe_coe] at h2
   linarith
 
 omit hDc hD hX in

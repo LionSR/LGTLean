@@ -38,6 +38,7 @@ import LGTLean.Examples.BosonicLinkPhases
 import LGTLean.Examples.ChargeConjugation
 import LGTLean.Examples.ChargeDecay
 import LGTLean.Examples.ChargeDecayTorus
+import LGTLean.Examples.CircleDeconfinement
 import LGTLean.Examples.ClassPreservingWilsonLoops
 import LGTLean.Examples.ClusterDuality.Chain
 import LGTLean.Examples.ClusterDuality.SelfDual
@@ -1187,6 +1188,7 @@ import LGTLean.Models.YangMills.FluxReach
 import LGTLean.Models.YangMills.FluxSymmetry
 import LGTLean.Models.YangMills.FluxTail
 import LGTLean.Models.YangMills.FreeParity
+import LGTLean.Models.YangMills.FreeSublattice
 import LGTLean.Models.YangMills.GapFromRegister
 import LGTLean.Models.YangMills.GaugeAlgebraEntropy
 import LGTLean.Models.YangMills.GaugeAlgebraSectors
@@ -1369,6 +1371,7 @@ import LGTLean.Net.ChargeTransport
 import LGTLean.Net.Chessboard
 import LGTLean.Net.ChessboardTorus
 import LGTLean.Net.ChiralCurrent
+import LGTLean.Net.CircleHeatKernel
 import LGTLean.Net.CircuitControl
 import LGTLean.Net.CircuitSubspace
 import LGTLean.Net.ClassHeatKernel
@@ -1648,6 +1651,9 @@ import LGTLean.Net.PenaltyStates
 import LGTLean.Net.PeriodicAverage
 import LGTLean.Net.PeriodicFunctions
 import LGTLean.Net.PeriodicKernel
+import LGTLean.Net.PhaseInfraredBound
+import LGTLean.Net.PhaseReflection
+import LGTLean.Net.PhaseTorusOrder
 import LGTLean.Net.PingPongCount
 import LGTLean.Net.PlaneContours
 import LGTLean.Net.PoissonFilter
@@ -1773,6 +1779,7 @@ import LGTLean.Net.SchriefferWolff.ClusterGrowth
 import LGTLean.Net.SchriefferWolff.Clusters
 import LGTLean.Net.SchriefferWolff.Coefficients
 import LGTLean.Net.SchriefferWolff.ConjugationStep
+import LGTLean.Net.SchriefferWolff.DegenerateVacuum
 import LGTLean.Net.SchriefferWolff.DiagonalOperator
 import LGTLean.Net.SchriefferWolff.DirectRotation
 import LGTLean.Net.SchriefferWolff.DirectRotationProduct
@@ -1868,6 +1875,7 @@ import LGTLean.Net.ThermalPolymerSum
 import LGTLean.Net.ThermalPolymers
 import LGTLean.Net.TorusBoundary
 import LGTLean.Net.TorusCellDegree
+import LGTLean.Net.TorusFlow
 import LGTLean.Net.TorusFold
 import LGTLean.Net.TorusPeierls
 import LGTLean.Net.TorusReflection
@@ -2314,6 +2322,7 @@ import LGTLean.Reduction.FluxPotential
 import LGTLean.Reduction.FluxSecondOrder
 import LGTLean.Reduction.FluxSpread
 import LGTLean.Reduction.FluxStep
+import LGTLean.Reduction.FluxStepFourth
 import LGTLean.Reduction.FluxSteps
 import LGTLean.Reduction.FluxTail
 import LGTLean.Reduction.FluxTailBasis
