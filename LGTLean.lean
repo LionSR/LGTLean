@@ -2322,6 +2322,7 @@ import LGTLean.Reduction.FluxPotential
 import LGTLean.Reduction.FluxSecondOrder
 import LGTLean.Reduction.FluxSpread
 import LGTLean.Reduction.FluxStep
+import LGTLean.Reduction.FluxStepFourth
 import LGTLean.Reduction.FluxSteps
 import LGTLean.Reduction.FluxTail
 import LGTLean.Reduction.FluxTailBasis
