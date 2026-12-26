@@ -2645,8 +2645,8 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
 - [x] The form of the genus expansions of the same model at `g > 1` (1707.09625, Eqs. (3.43), (3.47), (3.57)),
   for the formal series, to all orders (`LGT.OneLink.Genus.genus_form`, `cubic_form`, `pair_form`), and the
   exact finite-`N` identities behind it: discrete Painlevé II, Schur flow, Toda, and `⟨Tr U⟩` by reflection
-  coefficients (`LGT.OneLink.plaqAlpha_painleve`, `integral_re_trace`); open: that the formal series is
-  asymptotic to the integral; record in `docs/conjectures/gww_genus_expansion.md`
+  coefficients (`LGT.OneLink.plaqAlpha_painleve`, `integral_re_trace`); for `⟨Tr U⟩/N` the series is
+  asymptotic to the integral to every order at fixed `g > 1` (`LGT.OneLink.Genus.exists_wilson_expansion`); record in `docs/conjectures/gww_genus_expansion.md`
 - [x] Zeros of the `U(N)` one-plaquette partition function at complex coupling: none in Kapteyn's
   domain, for every `N` (`LGT.OneLink.integral_ne_zero_of_kapteyn_le_one`), and none on the imaginary
   axis for even `N` (`integral_exp_I_mul_pos`); open: their limit as `N → ∞`; record in

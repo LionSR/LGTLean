@@ -27,7 +27,7 @@ Together these are Eq. (3.43) of E. Alfinito and M. Beccaria, arXiv:1707.09625, 
 observation on the first terms and used as an ansatz; the end of Section 3.3 says that "such
 expressions should be proved rigorously".  As in the source, `W_1` is the formal series obtained
 from the recursion of Periwal and Shevitz.  That this series is asymptotic to the integral as
-`N → ∞` at fixed `g > 1` is **not** proved here.
+`N → ∞` at fixed `g > 1` is proved in `LGTLean.Examples.OneLink.GenusAsymptotics`.
 
 The mechanism is a cancellation: `u = α(ξ) α(ξ + h)` equals `1 - ξ - h/2` up to terms of lower
 weight (`IsGenusSolution.bd_u`), so that `α² α(ξ + h) α(ξ - h)` contributes no term of top weight
