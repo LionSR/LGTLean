@@ -22,15 +22,16 @@ distribution of the numbers `n_x` in the Gibbs state on the gauge-invariant stat
 positive** (`LGT.IsTorusReflectionPositive`), then `⟨s_x s_y⟩ ≥ 1 - δ` for all vertices `x`, `y`.
 
 **Conditional statement.** Reflection positivity is a hypothesis of the theorem. It is not proved
-here. It is not expected for all hopping amplitudes that the theorem admits, because it depends on
-their phases: it needs the flux `π` in every plaquette and suitable boundary conditions, and real
-coefficients of the plaquettes of one sign.
+here, and it is not claimed for all hopping amplitudes and plaquette coefficients that the theorem
+admits. The case in which it is expected is described in
+`docs/conjectures/chiral_order_temperature.md`.
 
 *Proof.* The probability of `(L/2)^D` bad links is at most `r^{2^{D+1} (L/2)^D}` for any given
 `r > 0` (`LGT.YangMills.exists_exp_badLink_le_torus`). The rest is a statement on probability
 distributions on the torus (`LGT.IsTorusReflectionPositive.staggered_order`).
 
-The order is that of a discrete symmetry, `x ↦ x + e₁`, at a fixed lattice spacing.
+The statement concerns a fixed lattice spacing. It says nothing on the continuum limit, and nothing
+on higher temperatures.
 -/
 
 open ManyBody MeasureTheory LGT.FluxTail

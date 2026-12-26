@@ -153,6 +153,7 @@ import LGTLean.Examples.MassiveQuarkAreaLaw
 import LGTLean.Examples.MassiveVacuum
 import LGTLean.Examples.MassiveVacuumTorus
 import LGTLean.Examples.MasslessRelativeBound
+import LGTLean.Examples.MasslessStaggeredOrder
 import LGTLean.Examples.MasslessThermal
 import LGTLean.Examples.MasslessVacua
 import LGTLean.Examples.MasslessVacuaInfinite
@@ -2128,6 +2129,7 @@ import LGTLean.Reduction.MetastableDynamics
 import LGTLean.Reduction.NearVacuumEntropy
 import LGTLean.Reduction.NetExtension
 import LGTLean.Reduction.NormLocal
+import LGTLean.Reduction.OccupationDistribution
 import LGTLean.Reduction.OneComponentNorms
 import LGTLean.Reduction.OperatorEntropy
 import LGTLean.Reduction.OrderParameterValues

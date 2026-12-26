@@ -2938,8 +2938,13 @@ Stage 16, started:
   `θ ≤ x₀(ϑ, ε) a` and low temperature, and every event with at least `m` such links has a probability of at most
   `e^{-ϑ m + ε L^D}` (`Examples/MasslessWalls.lean`, `LGT.YangMills.exists_exp_badLink_le_torus`; an estimate of the
   type of Agmon in `Reduction/{ConjugationBound,ExponentialMoment}.lean`, to be moved to QICLean)
-- [ ] a Peierls argument for the staggered density at positive temperature, `D ≥ 2`, from this bound and chessboard
-  estimates
+- [x] a Peierls argument for the staggered density at positive temperature, `D ≥ 2`, `4 ∣ L`, from this bound and
+  chessboard estimates: if the distribution of the numbers of fermions is reflection positive, `⟨s_x s_y⟩ ≥ 1 - δ` for all
+  `x`, `y`, uniformly in the volume (`Examples/MasslessStaggeredOrder.lean`,
+  `LGT.YangMills.exists_staggered_order_of_reflectionPositive`; the parts without a gauge theory in
+  `Net/{ChessboardTorus,TorusReflection,PlaneContours,TorusPeierls}.lean`, to be moved to QICLean)
+- [ ] reflection positivity of this distribution (`LGT.IsTorusReflectionPositive`) for flux `π`, antiperiodic boundary
+  conditions and plaquette coefficients of one sign, which removes the hypothesis
 - [x] pure `SU(N)` without truncation, the electric energy alone: the gap of one link is
   `C_F = (N² − 1)/(2N)`, the least nonzero eigenvalue of `H_E` on gauge-invariant states is `(g²/2) C_F` times
   the girth, and the energy of a static quark and antiquark is `(g²/2) C_F dist(x, y)`
@@ -4031,7 +4036,8 @@ Massless quarks at positive temperature, record in
 temperature (`Examples/MasslessThermal.lean`). Tools for long-range order in `D ≥ 2`: reflection positivity for finite
 matrices with fermions (`Net/ReflectionPositivity.lean`), the chessboard estimate on a cycle (`Net/Chessboard.lean`), a link
 with a midpoint (`Realization/SplitLink.lean`). The exponential moment of the number of walls is bounded
-(`Examples/MasslessWalls.lean`). Left: reflection positivity of the lattice theory, the count of contours, and the decay of
+(`Examples/MasslessWalls.lean`), and reflection positivity of the numbers of fermions implies long-range order
+(`Examples/MasslessStaggeredOrder.lean`). Left: reflection positivity of the lattice theory, and the decay of
 correlations at higher temperature for the gauge theory (without it: `Reduction/ProductVacuum/ThermalDecay.lean`).
 
 Thermal states with fermions as contractions of even fermionic operators (`Gauge/DoubledSign.lean`,
