@@ -4372,7 +4372,7 @@ with the distance (`Examples/ScreenedCharges.lean`, on every finite lattice, wit
 lowest state (`Examples/MetastableString.lean`, `LGT.YangMills.exists_metastable_string`). The trial state is that of the
 tensor product model (`Models/YangMills/BrokenString.lean`), carried to the space of configurations by an isometry that
 preserves the energies and the gauge transformations (`Models/YangMills/{SiteBridge,MassiveBridge}.lean`,
-`Gauge/SystemPair.lean`). Open: the mean electric energy, the start in the bare string; record in
+`Gauge/SystemPair.lean`). Open: the mean electric energy, the start in the bare string (for a finite gauge group see the next paragraph); record in
 [`conjectures/string_lifetime_chain.md`](conjectures/string_lifetime_chain.md). For every `D ≥ 1`, with
 plaquettes, on the torus, a string along an axis is metastable (`Examples/StringLifetimeTorus.lean`,
 `LGT.YangMills.exists_metastable_string_specialUnitary`), as an instance of a general theorem on a reference state with
@@ -4383,6 +4383,12 @@ The defining representation of `SU(N)` is the only irreducible
 one with the Casimir number `C_F` and the triality one (`Realization/FundamentalUniqueness.lean`,
 `LGT.RepFunctions.eq_fundamental_of_casimir_eq`; invariant tensors of `sl_N` in `Realization/InvariantTensor.lean`, for QICLean);
 the theorem on the string does not need it.
+
+A quench from the bare string, for a finite gauge group on any finite lattice (`Net/LocalSchriefferWolff/Quench.lean`,
+`Models/FiniteGroupFermion/StringQuench.lean`, `Examples/BareStringQuench.lean`): the mean density of the quarks stays of the
+second order in the hopping, the energy of the gauge field is conserved up to that order, and on a chain with one energy for
+every flux the string keeps almost all of its links (`LGT.FiniteGroupFermion.sum_noFlux_chain_le`). Open: a single link, other
+groups, no cutoff; record in [`conjectures/bare_string_quench.md`](conjectures/bare_string_quench.md).
 
 Massless quarks at positive temperature, record in
 [`conjectures/chiral_order_temperature.md`](conjectures/chiral_order_temperature.md): the mean density of walls is small at low

@@ -31,6 +31,7 @@ import LGTLean.Examples.AbelianShiftGap
 import LGTLean.Examples.AddedFermionAreaLaw
 import LGTLean.Examples.AddedFermionTerms
 import LGTLean.Examples.AddedInteraction
+import LGTLean.Examples.BareStringQuench
 import LGTLean.Examples.BaryonDecay
 import LGTLean.Examples.BaryonOnset
 import LGTLean.Examples.BaryonOnsetSecondOrder
@@ -790,6 +791,7 @@ import LGTLean.Models.FiniteGroupFermion.LoopMethod
 import LGTLean.Models.FiniteGroupFermion.PhaseCancellation
 import LGTLean.Models.FiniteGroupFermion.QuarkNumber
 import LGTLean.Models.FiniteGroupFermion.SquareLattices
+import LGTLean.Models.FiniteGroupFermion.StringQuench
 import LGTLean.Models.FiniteGroupFermion.TrotterClosedForm
 import LGTLean.Models.FiniteGroupFermion.TrotterHypercubic
 import LGTLean.Models.FiniteGroupFermion.TrotterLocalObservable
@@ -1656,6 +1658,7 @@ import LGTLean.Net.LocalSchriefferWolff.LocalObservables
 import LGTLean.Net.LocalSchriefferWolff.LocalObservablesOptimality
 import LGTLean.Net.LocalSchriefferWolff.LocalTerms
 import LGTLean.Net.LocalSchriefferWolff.Potential
+import LGTLean.Net.LocalSchriefferWolff.Quench
 import LGTLean.Net.LocalSchriefferWolff.RegionComparison
 import LGTLean.Net.LocalSchriefferWolff.RegionSplitting
 import LGTLean.Net.LocalSchriefferWolff.SecondOrder
