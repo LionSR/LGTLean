@@ -2260,7 +2260,9 @@ import LGTLean.Realization.VectorIntegral
 import LGTLean.Realization.WeightGap
 import LGTLean.Realization.WilsonLoopAlgebra
 import LGTLean.Reduction.AddedTerms
+import LGTLean.Reduction.BandFrame
 import LGTLean.Reduction.BandGraph
+import LGTLean.Reduction.BandLocality
 import LGTLean.Reduction.BlockEnergy
 import LGTLean.Reduction.BlockGauge
 import LGTLean.Reduction.BlockOperators
