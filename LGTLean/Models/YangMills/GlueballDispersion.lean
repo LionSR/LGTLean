@@ -315,7 +315,7 @@ private theorem exists_covariant_plaquette_basis {X : Type*} {d : X → ℝ}
           Real.exp (-((hypercubicNeighbours L D).dist i.1.1 j.1.1 / 4))) ∧
       (∀ v p s, Sh v (Φ' (p, s)) = lam v • Φ' (plaquetteShift v p, s)) ∧
       (∀ v p s q s', t' (plaquetteShift v p, s) (plaquetteShift v q, s') = t' (p, s) (q, s')) ∧
-      ∀ z : PlaquetteIndex L D × S → PlaquetteIndex L D × S → ℂ,
+      (∀ z : PlaquetteIndex L D × S → PlaquetteIndex L D × S → ℂ,
         (∀ i j, ‖t i j - (if i = j then e else 0) - z i j‖ ≤ K₁ * (θ ^ 3 / a ^ 2) *
           Real.exp (-((hypercubicNeighbours L D).dist i.1.1 j.1.1 / 2))) →
         (∀ i j, ‖z i j‖ ≤ K₂ * (θ ^ 2 / a) *
@@ -323,14 +323,20 @@ private theorem exists_covariant_plaquette_basis {X : Type*} {d : X → ℝ}
         ∀ i j, ‖t' i j - (if i = j then e else 0) - z i j‖ ≤
           (K₁ + 28 * (plaquetteSum D (Fintype.card S) * K₁ *
             (plaquetteSum D (Fintype.card S) * (K₁ + K₂)))) * (θ ^ 3 / a ^ 2) *
-              Real.exp (-((hypercubicNeighbours L D).dist i.1.1 j.1.1 / 4)) := by
+              Real.exp (-((hypercubicNeighbours L D).dist i.1.1 j.1.1 / 4))) ∧
+      ∀ (C : ℓ²(X, ℂ) →ₗ⋆[ℂ] ℓ²(X, ℂ)) (z : ℂ), (∀ a b, ⟪C a, C b⟫_ℂ = ⟪b, a⟫_ℂ) →
+        (∀ a, C (C a) = a) →
+        (∀ a ∈ Submodule.span ℂ (Set.range Φ), C a ∈ Submodule.span ℂ (Set.range Φ)) →
+        (∀ a y : ℓ²(X, ℂ), (∀ x, y x = d x * a x + B a x) →
+          ∀ x, C y x = d x * C a x + B (C a) x) →
+        ‖z‖ = 1 → (∀ i, C (gs i) = z • gs i) → ∀ i j, (t' i j).im = 0 := by
   set N : ℝ := plaquetteSum D (Fintype.card S) with hN
   have hN1 : 1 ≤ N := one_le_plaquetteSum _ _
   set ρ : PlaquetteIndex L D × S → PlaquetteIndex L D × S → ℝ := fun i j ↦
     ((hypercubicNeighbours L D).dist i.1.1 j.1.1 : ℝ) with hρ
   have hhalf : ∀ y : ℝ, y / 2 = 1 / 2 * y := fun y ↦ by ring
   have hζ0 : ζ ≠ 0 := norm_pos_iff.1 (lt_of_lt_of_le (by norm_num) hζ)
-  obtain ⟨Φ', t', h1, h2, h3, h4, h5, h6, h7, h8⟩ := exists_covariant_band_basis
+  obtain ⟨Φ', t', h1, h2, h3, h4, h5, h6, h7, h8, hreal⟩ := exists_covariant_band_basis
     (d := d) (T := B) (ρ := ρ) (κ := 1 / 2) (N := N) (ε := e) (K := K₁ * θ) (S := Sh)
     (π := fun v ↦ Equiv.prodCongr (plaquetteShift v) (Equiv.refl _)) (lam := lam) (g := gs)
     (η := K₁ * (θ / a))
@@ -352,7 +358,7 @@ private theorem exists_covariant_plaquette_basis {X : Type*} {d : X → ℝ}
         (e := fun i j ↦ if i = j then e else 0) hz hz' (fun K' hK' h i j ↦
           h8 K' hK' (fun i j ↦ by
             have h9 := h i j
-            rwa [hhalf] at h9) i j) le_rfl i j⟩
+            rwa [hhalf] at h9) i j) le_rfl i j, hreal⟩
   have h9 := h5 i j
   have h10 : 1 / 2 / 2 * ρ i j = ρ i j / 4 := by ring
   rwa [h10] at h9
@@ -374,7 +380,9 @@ for `L ≥ 5` and `0 < θ ≤ x₀ a`, `|β_{μν}| ≤ θ`, there are eigenvect
 * if the magnetic energy has no matrix elements between the states `tr U_p 1`, and the value zero in
   the state `1` without flux, then `t_{ij} - (E_0 + 4 a c) δ_{ij}` is the second order of
   perturbation theory `LGT.PatternGap.secondForm` for these states, up to
-  `K (θ³ / a²) e^{-dist(i, j) / 4}`. -/
+  `K (θ³ / a²) e^{-dist(i, j) / 4}`;
+* if there is an antiunitary operator `J` with `J² = 1` that preserves the gauge-invariant states
+  and commutes with `H` and with the operators `tr U_p` of the orientations in `S`, then `t` is real. -/
 theorem exists_covariant_glueball_basis [Nonempty n] (hc : 0 < c) (hR : IsIrrepBasis R b)
     (hb : IsLinkBasis μ hD hU T b (fun x ↦ C x.1) o c) (hℓ : IsIrrepLabel b C ℓ o.1 c M)
     (hO : IsTrivialIrrep R o.1) (hfin : ∀ r, {k : Σ J, d J × d J | C k.1 ≤ r}.Finite)
@@ -437,7 +445,20 @@ theorem exists_covariant_glueball_basis [Nonempty n] (hc : 0 < c) (hR : IsIrrepB
                 (hb.loopOperator (orientedSteps i.1 (r i.2)) (ketL2 fun _ ↦ o))
                 (hb.loopOperator (orientedSteps j.1 (r j.2)) (ketL2 fun _ ↦ o))‖ ≤
             K * (θ ^ 3 / a ^ 2) *
-              Real.exp (-((hypercubicNeighbours L D).dist i.1.1 j.1.1 / 4))) := by
+              Real.exp (-((hypercubicNeighbours L D).dist i.1.1 j.1.1 / 4))) ∧
+        ∀ J : ConfigL2 ((Fin D → ZMod L) × Fin D) (Σ J, d J × d J) →ₗ⋆[ℂ]
+            ConfigL2 ((Fin D → ZMod L) × Fin D) (Σ J, d J × d J),
+          (∀ u w, ⟪J u, J w⟫_ℂ = ⟪w, u⟫_ℂ) → (∀ w, J (J w) = w) →
+          (∀ w ∈ invariantLinks b (hypercubicTorus L D),
+            J w ∈ invariantLinks b (hypercubicTorus L D)) →
+          (∀ w z : ConfigL2 ((Fin D → ZMod L) × Fin D) (Σ J, d J × d J),
+            (∀ x, z x = ((∑ e, a * C (x e).1 : ℝ) : ℂ) * w x + (∑ p : PlaquetteIndex L D,
+              hb.magneticOperator (β p.2) (hypercubicSquares L D p).2.steps) w x) →
+            ∀ x, J z x = ((∑ e, a * C (x e).1 : ℝ) : ℂ) * J w x + (∑ p : PlaquetteIndex L D,
+              hb.magneticOperator (β p.2) (hypercubicSquares L D p).2.steps) (J w) x) →
+          (∀ (p : PlaquetteIndex L D) s w, J (hb.loopOperator (orientedSteps p (r s)) w) =
+            hb.loopOperator (orientedSteps p (r s)) (J w)) →
+          ∀ i j, (t i j).im = 0 := by
   obtain ⟨x₁, K₁, hx₁, hK₁, H⟩ :=
     exists_glueball_frame hc hR hb hℓ hO hfin hA hg0 hg hgap hCA hCA' D
   obtain ⟨K₂, hK₂, H₂⟩ :=
@@ -514,7 +535,7 @@ theorem exists_covariant_glueball_basis [Nonempty n] (hc : 0 < c) (hR : IsIrrepB
   have hgs : ∀ i j, ‖⟪Φ j, gs i⟫_ℂ - if j = i then ζ else 0‖ ≤ K₁ * (θ / a) *
       Real.exp (-(1 / 2 * ((hypercubicNeighbours L D).dist j.1.1 i.1.1 : ℝ))) := fun i j ↦
     hb.norm_inner_created_sub_le hw (fun p z hz ↦ hcr p z hz j) i
-  obtain ⟨Φ', t', h1, h2, h3, h4, h5, h6, h7, h8'⟩ := exists_covariant_plaquette_basis
+  obtain ⟨Φ', t', h1, h2, h3, h4, h5, h6, h7, h8', hreal⟩ := exists_covariant_plaquette_basis
     (d := fun x : (Fin D → ZMod L) × Fin D → Σ J, d J × d J ↦ ∑ e, a * C (x e).1) (B := B)
     (e := ((E 0 + 4 * a * c : ℝ) : ℂ)) (K₁ := K₁) (K₂ := K₂) (θ := θ) (a := a) (Sh := Sh)
     (lam := lam) (gs := gs) (ζ := ζ) hΦ ht hHΦ (fun i j ↦ by convert htε i j)
@@ -533,7 +554,7 @@ theorem exists_covariant_glueball_basis [Nonempty n] (hc : 0 < c) (hR : IsIrrepB
   refine ⟨Ψ, E, Φ', t', lam, hΨF, hΨ, hΨE, fun k hk ↦ (hEk k hk).trans (by gcongr),
     fun w hw z hz hwΨ ↦ (mul_le_mul_of_nonneg_right (by gcongr) (sq_nonneg _)).trans
       (hγ w hw z hz hwΨ), h1, h2.trans hspan, h4, h3, fun i j ↦ ?_, hlam1, hShΨ, h6, h7,
-    fun hz₁ hz₂ i j ↦ ?_⟩
+    fun hz₁ hz₂ i j ↦ ?_, fun J hJ hJJ hJF hJH hJW ↦ ?_⟩
   · have h11 := (h5 i j).trans (mul_le_mul_of_nonneg_right h9 (Real.exp_pos _).le)
     convert h11
   · have hf := H₂ (β := fun p ↦ β p.2) hL ha hθ (fun p ↦ hβ p.2) hm (pl := Prod.fst)
@@ -542,6 +563,17 @@ theorem exists_covariant_glueball_basis [Nonempty n] (hc : 0 < c) (hR : IsIrrepB
       (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right h10 (by positivity))
         (Real.exp_pos _).le)
     convert h11
+  · obtain ⟨z, hz, hJ0, hJΨ⟩ : ∃ z : ℂ, ‖z‖ = 1 ∧ J (Ψ 0) = z • Ψ 0 ∧
+        ∀ w ∈ Submodule.span ℂ (Set.range fun i : Fin m ↦ Ψ i.succ),
+          J w ∈ Submodule.span ℂ (Set.range fun i : Fin m ↦ Ψ i.succ) := by
+      clear_value Sh B
+      exact exists_phase_conj_of_gap (d := fun x : (Fin D → ZMod L) × Fin D → Σ J, d J × d J ↦
+        ∑ e, a * C (x e).1) hTs hΨF hΨ hΨE hγ hE0 hEγ hJ hJF hJH
+    refine hreal J z hJ hJJ (fun w hw ↦ ?_) hJH hz fun i ↦ ?_
+    · rw [hspan] at hw ⊢
+      exact hJΨ w hw
+    · change J (hb.loopOperator _ (Ψ 0)) = z • hb.loopOperator _ (Ψ 0)
+      rw [hJW, hJ0, map_smul]
 
 end YangMills
 

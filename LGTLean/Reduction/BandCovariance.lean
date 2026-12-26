@@ -136,6 +136,39 @@ theorem exists_phase_of_gap (hEγ : ∀ i, E i < γ) {𝒱 : Type*} {S : 𝒱 �
   have h2 := hSn v (Ψ 0)
   rwa [h1, norm_smul, hΨ.1 0, mul_one] at h2
 
+/-- **An antiunitary symmetry on the ground state and on the band**: it multiplies the ground state
+by a phase and preserves the span of `Ψ_1, …, Ψ_m`. -/
+theorem exists_phase_conj_of_gap (hEγ : ∀ i, E i < γ) {C : ℓ²(X, ℂ) →ₗ⋆[ℂ] ℓ²(X, ℂ)}
+    (hC : ∀ a b, ⟪C a, C b⟫_ℂ = ⟪b, a⟫_ℂ) (hCF : ∀ a ∈ F, C a ∈ F)
+    (hCH : ∀ a z : ℓ²(X, ℂ), (∀ x, z x = d x * a x + T a x) →
+      ∀ x, C z x = d x * C a x + T (C a) x) :
+    ∃ z : ℂ, ‖z‖ = 1 ∧ C (Ψ 0) = z • Ψ 0 ∧
+      ∀ a ∈ Submodule.span ℂ (Set.range fun i : Fin m ↦ Ψ i.succ),
+        C a ∈ Submodule.span ℂ (Set.range fun i : Fin m ↦ Ψ i.succ) := by
+  have key : ∀ i x, (d x : ℂ) * C (Ψ i) x + T (C (Ψ i)) x = E i * C (Ψ i) x := fun i x ↦ by
+    have h2 := hCH (Ψ i) ((E i : ℂ) • Ψ i) (fun x ↦ (hE i x).symm) x
+    rw [map_smulₛₗ, Complex.conj_ofReal] at h2
+    exact h2.symm
+  have h1 := eq_smul_of_gap hT hΨF hΨ hE hγ hE0 (hEγ 0) (hCF _ (hΨF 0)) (key 0)
+  refine ⟨⟪Ψ 0, C (Ψ 0)⟫_ℂ, ?_, h1, fun a ha ↦ ?_⟩
+  · have h2 := hC (Ψ 0) (Ψ 0)
+    rw [inner_self_eq_norm_sq_to_K, inner_self_eq_norm_sq_to_K] at h2
+    have h3 : ‖C (Ψ 0)‖ ^ 2 = ‖Ψ 0‖ ^ 2 := by exact_mod_cast h2
+    have h4 := (sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _)).1 h3
+    rwa [h1, norm_smul, hΨ.1 0, mul_one] at h4
+  · induction ha using Submodule.span_induction with
+    | mem a ha =>
+      obtain ⟨i, rfl⟩ := ha
+      obtain ⟨h3, h4⟩ := eq_sum_of_gap hT hΨF hΨ hE hγ (hEγ i.succ) (hCF _ (hΨF i.succ))
+        (key i.succ)
+      change C (Ψ i.succ) ∈ Submodule.span ℂ (Set.range fun i : Fin m ↦ Ψ i.succ)
+      rw [h4, Fin.sum_univ_succ, h3 0 (hE0 _ (Fin.succ_ne_zero i)).symm, zero_smul, zero_add]
+      exact Submodule.sum_mem _ fun j _ ↦ Submodule.smul_mem _ _
+        (Submodule.subset_span ⟨j, rfl⟩)
+    | zero => rw [map_zero]; exact Submodule.zero_mem _
+    | add a a' _ _ h h' => rw [map_add]; exact Submodule.add_mem _ h h'
+    | smul r a _ h => rw [map_smulₛₗ]; exact Submodule.smul_mem _ _ h
+
 end Gap
 
 /-- **A covariant basis of a band.** Let `W` be a subspace with an orthonormal basis `Φ_i` in which
@@ -146,7 +179,9 @@ be isometries that preserve `W` and commute with `H`, and let `g_i` be vectors w
 basis `Φ'_i` of `W` and a Hermitian matrix `t'` with
 
 * `H Φ'_j = ∑_i t'_{ij} Φ'_i` and `|t'_{ij} - ε δ_{ij}| ≤ 2 N K e^{-κ ρ(i, j) / 2}`;
-* `S_v Φ'_i = λ_v Φ'_{π_v i}` and `t'_{π_v i, π_v j} = t'_{ij}`. -/
+* `S_v Φ'_i = λ_v Φ'_{π_v i}` and `t'_{π_v i, π_v j} = t'_{ij}`;
+* `t'` is real, if there is an antiunitary operator `C` with `C² = 1` that preserves `W`, commutes
+  with `H` and maps all `g_i` to `z g_i` with one phase `z`. -/
 theorem exists_covariant_band_basis {ι 𝒱 : Type*} [Fintype ι] [DecidableEq ι] {ρ : ι → ι → ℝ}
     {κ N : ℝ} (hρ : ∀ i, ρ i i = 0) (hρ0 : ∀ i j, 0 ≤ ρ i j)
     (hρs : ∀ i j, ρ i j = ρ j i) (hρt : ∀ i j k, ρ i k ≤ ρ i j + ρ j k) (hκ : 0 ≤ κ) (hN0 : 0 ≤ N)
@@ -169,10 +204,16 @@ theorem exists_covariant_band_basis {ι 𝒱 : Type*} [Fintype ι] [DecidableEq 
       (∀ i j, ‖t' i j - if i = j then ε else 0‖ ≤
         2 * (N * K) * Real.exp (-(κ / 2 * ρ i j))) ∧
       (∀ v i, S v (Φ' i) = lam v • Φ' (π v i)) ∧ (∀ v i j, t' (π v i) (π v j) = t' i j) ∧
-      ∀ K' : ℝ, 0 ≤ K' →
+      (∀ K' : ℝ, 0 ≤ K' →
         (∀ i j, ‖t i j - if i = j then ε else 0‖ ≤ K' * Real.exp (-(κ * ρ i j))) →
         ∀ i j, ‖t' i j - t i j‖ ≤
-          14 * (N * (η / ‖ζ‖) * (N * K')) * Real.exp (-(κ / 2 * ρ i j)) := by
+          14 * (N * (η / ‖ζ‖) * (N * K')) * Real.exp (-(κ / 2 * ρ i j))) ∧
+      ∀ (C : ℓ²(X, ℂ) →ₗ⋆[ℂ] ℓ²(X, ℂ)) (z : ℂ), (∀ a b, ⟪C a, C b⟫_ℂ = ⟪b, a⟫_ℂ) →
+        (∀ a, C (C a) = a) →
+        (∀ a ∈ Submodule.span ℂ (Set.range Φ), C a ∈ Submodule.span ℂ (Set.range Φ)) →
+        (∀ a y : ℓ²(X, ℂ), (∀ x, y x = d x * a x + T a x) →
+          ∀ x, C y x = d x * C a x + T (C a) x) →
+        ‖z‖ = 1 → (∀ i, C (g i) = z • g i) → ∀ i j, (t' i j).im = 0 := by
   set W := Submodule.span ℂ (Set.range Φ) with hW
   have hWf : FiniteDimensional ℂ W := FiniteDimensional.span_of_finite ℂ (Set.finite_range _)
   have hζ0 : 0 < ‖ζ‖ := norm_pos_iff.2 hζ
@@ -232,7 +273,7 @@ theorem exists_covariant_band_basis {ι 𝒱 : Type*} [Fintype ι] [DecidableEq 
       · rw [sub_zero, sub_zero]
     rw [h1, norm_mul, norm_inv, div_eq_inv_mul, mul_assoc]
     exact mul_le_mul_of_nonneg_left (hg i j) (inv_nonneg.2 (norm_nonneg _))
-  obtain ⟨V, hV, hVS, hVt⟩ := exists_covariant_frame hρ hρ0 hρs hρt hκ hN0 hN hΦ
+  obtain ⟨V, hV, hVS, hVt, hVC⟩ := exists_covariant_frame hρ hρ0 hρs hρt hκ hN0 hN hΦ
     (f := fun i ↦ ζ⁻¹ • P (g i)) hf (by positivity : 0 ≤ η / ‖ζ‖) hA (by
       rw [mul_div_assoc', div_le_iff₀ hζ0]
       linarith)
@@ -285,7 +326,7 @@ theorem exists_covariant_band_basis {ι 𝒱 : Type*} [Fintype ι] [DecidableEq 
     rfl
   refine ⟨Φ', t', hΦ', ?_, ?_, hHΦ',
     fun i j ↦ (hVt t ε K hK htε i j).1, hcov, fun v i j ↦ ?_,
-    fun K' hK' h i j ↦ (hVt t ε K' hK' h i j).2⟩
+    fun K' hK' h i j ↦ (hVt t ε K' hK' h i j).2, fun C z hC hCC hCW hCH hz hCg ↦ ?_⟩
   · refine Submodule.eq_of_le_of_finrank_eq (Submodule.span_le.2 ?_) ?_
     · rintro _ ⟨j, rfl⟩
       exact hΦ'W j
@@ -303,6 +344,30 @@ theorem exists_covariant_band_basis {ι 𝒱 : Type*} [Fintype ι] [DecidableEq 
     rw [hel, h1, hcov, inner_smul_left, inner_smul_right, hel, ← mul_assoc, Complex.conj_mul',
       hlam] at h2
     simpa using h2
+  · -- the antiunitary operator commutes with the projection
+    have hCP : ∀ y, C (P y) = P (C y) := fun y ↦ by
+      refine (hPu _ _ (hCW _ (hPW y)) fun b hb ↦ ?_).symm
+      rw [← map_sub, ← hCC b, hC, ← inner_conj_symm, hPo y _ (hCW b hb), map_zero]
+    have hw : ‖starRingEnd ℂ ζ⁻¹ * ζ * z‖ = 1 := by
+      rw [norm_mul, norm_mul, hz, RCLike.norm_conj, norm_inv, inv_mul_cancel₀ hζ0.ne', one_mul]
+    have hCf : ∀ j, C (ζ⁻¹ • P (g j)) = (starRingEnd ℂ ζ⁻¹ * ζ * z) • ζ⁻¹ • P (g j) := fun j ↦ by
+      have h1 : P (z • g j) = z • P (g j) := by
+        simp only [P, inner_smul_right, mul_smul, Finset.smul_sum]
+      rw [map_smulₛₗ, hCP, hCg, h1, smul_smul, smul_smul]
+      congr 1
+      field_simp
+    have hCΦ : ∀ j, C (Φ' j) = (starRingEnd ℂ ζ⁻¹ * ζ * z) • Φ' j := hVC C _ hC hw hCf
+    intro i j
+    have h1 : C (∑ k, t' k j • Φ' k) = (starRingEnd ℂ ζ⁻¹ * ζ * z) • ∑ k, t' k j • Φ' k :=
+      lp.ext (funext fun x ↦ by
+        rw [hCH _ _ (hHv j) x, hCΦ, map_smul]
+        change (d x : ℂ) * (_ * Φ' j x) + _ * T (Φ' j) x = _ * (∑ k, t' k j • Φ' k) x
+        rw [hHv]
+        ring)
+    have h2 := hC (Φ' i) (∑ k, t' k j • Φ' k)
+    rw [h1, hCΦ, inner_smul_left, inner_smul_right, hel, ← mul_assoc, Complex.conj_mul', hw,
+      ← inner_conj_symm, hel] at h2
+    exact Complex.conj_eq_iff_im.1 (by simpa using h2.symm)
 
 /-- **Plane waves.** Let `t` be the matrix of `H = d + T` in the vectors `Φ_{x, q}`, where `x` is in
 a finite commutative group and `t` is invariant under its translations. For a character `χ` the
