@@ -23,10 +23,9 @@ gauge-invariant states and `Z_{xy}` that with static charges at `x ≠ y`.
   there is `T_c ∈ (0, ∞)`, a multiple of `a`, such that the free energy of the two charges grows at
   least linearly in their distance, uniformly in `L`, for every `T < T_c`, and for no `T > T_c`.
 
-**Scope.** Above `T_c` only the absence of a linear bound that is uniform in `L` is proved. That the
-free energy is bounded at every `T > T_c`, the sharpness of the transition, is not proved here; it
-is known to be bounded for `T ≥ T₁` with some `T₁ ≥ T_c`
-(`LGT.GroupElement.exists_transition_zmod`).
+**Scope.** Above `T_c` only the absence of a linear bound that is uniform in `L` is proved in this
+file. That the free energy stays bounded at every `T > T_c`, the sharpness of the transition, is
+`LGT.GroupElement.exists_sharp_transition` in `LGTLean/Examples/IsingSharpness.lean`.
 -/
 
 open Matrix Finset
@@ -167,7 +166,7 @@ omit [Fintype V] [DecidableEq V] [DecidableEq E] in
 theorem loopWeight_eq (s : ℝ) (g : V → Multiplicative (ZMod 2)) :
     loopWeight Λ (ClassHeat.laplace (cyclicWeight 2)) s g =
       Ising.weight Λ.src Λ.dst (fun _ ↦ Real.exp (-(2 * s))) fun v ↦ signEquiv (g v) :=
-  prod_congr rfl fun e _ ↦ loop_cyclicWeight_two _ _ _
+  prod_congr rfl fun _ _ ↦ loop_cyclicWeight_two _ _ _
 
 /-- **Two static charges of the `ℤ₂` theory are two spins of the Ising model**:
 `Z_{xy} = ⟨σ_x σ_y⟩ Z` and `Z > 0`, `tanh K = e^{-2 a/T}`, on every finite lattice. -/

@@ -3,12 +3,35 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
+import Mathlib.Algebra.BigOperators.Field
+import Mathlib.Algebra.Order.BigOperators.Ring.Finset
+import Mathlib.Basic.Real.Basic
 import Mathlib.Combinatorics.SetFamily.FourFunctions
 import Mathlib.GroupTheory.Index
-import Mathlib.Tactic
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.LinearCombination
+import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.Ring
 
 /-!
-# Placeholder
+# Random-cluster weights for subgroups of a finite abelian group
+
+Let `𝒢` be a finite abelian group, `K_e`, `e ∈ E`, subgroups, one for every link, and `D` a
+subgroup. A set `ω` of open links has the weight
+
+`w_D(ω) = Π_{e ∈ ω} a_e · |D ∩ ⋂_{e ∈ ω} K_e|`, `a_e ≥ 0` (`LGT.RandomCluster.weight`).
+
+For spins `±1` at the vertices of a graph, with `K_e` the configurations with equal spins at the
+ends of `e`, this is the random-cluster model with two colours, and a smaller `D` describes spins
+that are fixed at a boundary. The number of clusters is not needed.
+
+* **Stochastic domination** (`LGT.RandomCluster.sum_mul_weight_mul_le`): for `D' ≤ D` the mean of an
+  increasing function is at least as large for `D'`. This is Holley's inequality of Mathlib, with
+  `|H| |H'| ≤ |H ∩ H'| |K|` for subgroups `H, H' ≤ K` (`LGT.RandomCluster.card_mul_card_le`).
+* The sum over the sets with and without a link (`LGT.RandomCluster.sum_mul_weight_eq`).
+
+This file mentions no gauge theory; it belongs in QICLean.
 -/
 
 open Finset
@@ -127,7 +150,8 @@ theorem sum_mul_weight_eq (e : E) (D : Subgroup 𝒢) (f : Finset E → ℝ) :
   have h1 : ∀ ω : Finset E, e ∈ ω → ∏ i ∈ ω, Function.update a e 0 i = 0 := fun ω h ↦
     prod_eq_zero h (Function.update_self ..)
   have h2 : ∀ ω : Finset E, e ∉ ω → ∏ i ∈ ω, Function.update a e 0 i = ∏ i ∈ ω, a i :=
-    fun ω h ↦ prod_congr rfl fun i hi ↦ Function.update_of_ne (fun h' ↦ h (by rw [← h']; exact hi)) _ _
+    fun ω h ↦ prod_congr rfl fun i hi ↦
+      Function.update_of_ne (fun h' ↦ h (by rw [← h']; exact hi)) _ _
   have h3 : ∀ g : Finset E → ℝ, ∑ ω, g ω = ∑ ω with e ∉ ω, (g ω + g (insert e ω)) := fun g ↦ by
     rw [sum_add_distrib, ← sum_filter_add_sum_filter_not univ fun ω ↦ e ∉ ω]
     congr 1

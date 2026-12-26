@@ -3057,7 +3057,12 @@ Stage 16, started:
   `LGT.YangMills.exists_norm_staticPartition_pow_le` (`Examples/MagneticKernels.lean`, `Examples/MagneticStringTension.lean`;
   without gauge theory `Reduction/PathPolymers.lean`, `Reduction/PathKernels.lean`, `Reduction/StrongProductFormula.lean`,
   `Reduction/DominatedSlices.lean`, `Net/KernelDomination.lean`, which belong in QICLean)
-- [ ] confinement at low temperature for larger `|β|/a`; one critical temperature
+- [x] one sharp critical temperature for `ℤ₂` without the magnetic term: `LGT.GroupElement.exists_sharp_transition`
+  (`Examples/IsingGauge.lean`, `Examples/IsingSharpness.lean`; the Ising model without gauge theory in
+  `Net/IsingCorrelations.lean`, `Net/IsingSimonLieb.lean`, `Net/RandomCluster.lean`, `Net/IsingRandomCluster.lean`,
+  `Net/IsingWiredFree.lean`, which belong in QICLean)
+- [ ] the bound above `T_c` uniform in the distance up to the order of `L`; `ℤ₂` with the magnetic term; other groups
+- [ ] confinement at low temperature for larger `|β|/a`
 - [x] reflection positivity of this distribution (`LGT.IsTorusReflectionPositive`) for staggered amplitudes (flux `π`) with
   antiperiodic boundary conditions, `4 ∣ L` and one plaquette coefficient `β ≤ 0`, at every temperature
   (`LGT.YangMills.IsGaugeGibbs.isTorusReflectionPositive`), and with it long-range order without this hypothesis

@@ -7,7 +7,30 @@ import LGTLean.Net.IsingRandomCluster
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 
 /-!
-# Placeholder
+# The effect of a boundary on the correlations of the Ising model
+
+The random-cluster form of the Ising model (`LGTLean/Net/IsingRandomCluster.lean`), for spins in a
+subgroup `D` of the configurations. For `D' ≤ D` let `X(x, y) = ⟨σ_x σ_y⟩_{D'} - ⟨σ_x σ_y⟩_D ≥ 0`
+(`LGT.Ising.excess`, `LGT.Ising.excess_nonneg`).
+
+* **The effect spreads along a link** `e` from `b` to `c`:
+  `X(x, c) ≤ (2 + a_e)/a_e X(x, b) + X(b, c)` (`LGT.Ising.excess_le`). So the correlations at any
+  fixed distance are close to each other if those of neighbours are.
+* **At some coupling the effect is small.** Let `D'` be the configurations with the spin `+1` on `B`
+  and `D` all configurations. In every interval `(s₁, s₂)` there is a coupling at which the sum of
+  `X` over all links is at most of the order of `|B|` and of the number of links that touch `B`
+  (`LGT.Ising.exists_sum_excess_le`).
+* Positive association, `⟨χ⟩ ⟨χ'⟩ ≤ ⟨χ χ'⟩`, for the spins in a subgroup
+  (`LGT.Ising.clusterMean_mul_le`).
+
+*Proof.* For the first statement, the conditional means given all links but `e` depend on the
+partition of `x, b, c` by the other links only, and the combination
+`(2 + a)/a · 1{x ~ b} + 1{b ~ c} - 1{x ~ c}` of them increases when this partition gets coarser. For
+the second one, the sum of `X` over the links is `2 (1 + s)` times the derivative of the difference
+of the logarithms of the two partition functions, which is bounded by the size of the boundary, and
+the mean value theorem applies.
+
+This file mentions no gauge theory; it belongs in QICLean.
 -/
 
 open Finset LGT.RandomCluster
@@ -47,7 +70,8 @@ theorem groupMean_mono (ha : ∀ e, 0 ≤ a e) (hD : D' ≤ D) {F : Subgroup (V 
     fun ω ω' h ↦ by simpa using hF _ _ (comp_mono (K := K) (le_refl D) (hm h))
   have h2 : ∑ ω, F (comp K D (ω.erase e)) * RandomCluster.weight K a D' ω ≤
       ∑ ω, F (comp K D' (ω.erase e)) * RandomCluster.weight K a D' ω := sum_le_sum fun ω _ ↦
-    mul_le_mul_of_nonneg_right (hF _ _ (comp_mono hD subset_rfl)) (RandomCluster.weight_nonneg ha D' ω)
+    mul_le_mul_of_nonneg_right (hF _ _ (comp_mono hD subset_rfl))
+      (RandomCluster.weight_nonneg ha D' ω)
   simp only [add_mul, sum_add_distrib, ← mul_sum] at h1
   rw [groupMean, groupMean, div_le_div_iff₀ hZ hZ']
   have h3 := mul_le_mul_of_nonneg_right h2 hZ.le
@@ -126,7 +150,8 @@ theorem clusterMean_eq_groupMean (ha : ∀ e, 0 ≤ a e) (χ : (V → ℤˣ) →
     have hpos : (1 + a e * ratio src dst e H) ≠ 0 := by
       have := mul_nonneg (ha e) hr.le
       positivity
-    rw [erase_eq_of_notMem he, h1, comp_insert, h2, RandomCluster.weight, RandomCluster.weight, h2, ← hH, hK,
+    rw [erase_eq_of_notMem he, h1, comp_insert, h2, RandomCluster.weight,
+      RandomCluster.weight, h2, ← hH, hK,
       card_inf_equalEnds, condMean]
     field_simp
 
@@ -266,7 +291,8 @@ theorem excess_nonneg (ha : ∀ e, 0 ≤ a e) (hD : D' ≤ D) (χ : (V → ℤˣ
     (fun ω ↦ trivOn_nonneg _ _) fun ω ω' h ↦ trivOn_anti χ (comp_mono (le_refl D) h)
   have h2 : ∑ ω, trivOn χ (comp K D ω) * RandomCluster.weight K a D' ω ≤
       ∑ ω, trivOn χ (comp K D' ω) * RandomCluster.weight K a D' ω := sum_le_sum fun ω _ ↦
-    mul_le_mul_of_nonneg_right (trivOn_anti χ (comp_mono hD subset_rfl)) (RandomCluster.weight_nonneg ha D' ω)
+    mul_le_mul_of_nonneg_right (trivOn_anti χ (comp_mono hD subset_rfl))
+      (RandomCluster.weight_nonneg ha D' ω)
   rw [excess, sub_nonneg, clusterMean, clusterMean, div_le_div_iff₀ hZ hZ']
   exact h1.trans (mul_le_mul_of_nonneg_right h2 hZ.le)
 
@@ -288,7 +314,7 @@ theorem clusterMean_mul_le (ha : ∀ e, 0 ≤ a e) (χ χ' : (V → ℤˣ) →* 
     rw [mul_comm]
     refine mul_le_mul_of_nonneg_right ?_ (RandomCluster.weight_nonneg ha D ω)
     unfold trivOn
-    split_ifs with h3 h4 h5 <;> try norm_num
+    split_ifs with h3 h4 h5 <;> norm_num
     exact (h5 fun σ hσ ↦ by rw [MonoidHom.mul_apply, h3 σ hσ, h4 σ hσ, one_mul]).elim
   simp only [mul_comm (RandomCluster.weight K a D _) (trivOn _ _)] at h1
   rw [clusterMean, clusterMean, clusterMean, div_mul_div_comm, div_le_div_iff₀ (mul_pos hZ hZ) hZ]
@@ -348,7 +374,8 @@ theorem partition_pos {s : ℝ} (hs : 0 ≤ s) (D : Subgroup (V → ℤˣ)) :
 /-- The derivative of the logarithm of the partition function. -/
 theorem hasDerivAt_log_partition {s : ℝ} (hs : 0 ≤ s) (D : Subgroup (V → ℤˣ)) :
     HasDerivAt (fun s ↦ Real.log (partition src dst D s))
-      ((∑ e : E, (1 + clusterMean src dst (fun _ ↦ s) D (bondHom src dst e))) / (2 * (1 + s))) s := by
+      ((∑ e : E, (1 + clusterMean src dst (fun _ ↦ s) D (bondHom src dst e))) /
+        (2 * (1 + s))) s := by
   classical
   have hP := partition_pos (src := src) (dst := dst) hs D
   have h1s : (1 + s) ≠ 0 := by linarith

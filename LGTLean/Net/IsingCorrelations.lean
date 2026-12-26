@@ -3,12 +3,18 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
+import Mathlib.Algebra.BigOperators.Field
+import Mathlib.Algebra.GroupWithZero.Units.Fintype
 import Mathlib.Algebra.Order.BigOperators.Ring.Finset
-import Mathlib.Algebra.Order.Star.Basic
-import Mathlib.Data.Fintype.Units
-import Mathlib.Data.Real.Basic
+import Mathlib.Basic.Real.Basic
 import Mathlib.Data.Finset.SymmDiff
-import Mathlib.Tactic
+import Mathlib.Tactic.Abel
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.LinearCombination
+import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.Ring
 
 /-!
 # The inequalities of Griffiths for the Ising model on a finite graph
@@ -33,6 +39,10 @@ This file mentions no gauge theory; it belongs in QICLean.
 open Finset
 open scoped symmDiff
 
+set_option linter.unusedDecidableInType false
+set_option linter.unusedFintypeInType false
+set_option linter.unusedSectionVars false
+
 noncomputable section
 
 namespace LGT.Ising
@@ -54,9 +64,9 @@ theorem unit_eq (u : ℤˣ) : ((u : ℤ) : ℝ) = 1 ∨ ((u : ℤ) : ℝ) = -1 :
 omit [Fintype V] in
 theorem spin_mul_spin (A B : Finset V) (σ : V → ℤˣ) : spin A σ * spin B σ = spin (A ∆ B) σ := by
   have h1 : spin A σ = spin (A \ B) σ * spin (A ∩ B) σ := by
-    rw [spin, spin, spin, mul_comm, prod_inter_mul_prod_diff]
+    rw [spin, spin, spin, mul_comm, prod_inter_mul_prod_sdiff]
   have h2 : spin B σ = spin (B \ A) σ * spin (A ∩ B) σ := by
-    rw [spin, spin, spin, mul_comm, inter_comm, prod_inter_mul_prod_diff]
+    rw [spin, spin, spin, mul_comm, inter_comm, prod_inter_mul_prod_sdiff]
   have h3 : spin (A ∩ B) σ * spin (A ∩ B) σ = 1 := by
     rw [spin, ← prod_mul_distrib]
     exact prod_eq_one fun v _ ↦ unit_sq _

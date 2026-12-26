@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Net.IsingCorrelations
+import Mathlib.Algebra.BigOperators.Pi
 import Mathlib.Data.ZMod.Basic
 
 /-!
@@ -25,6 +26,10 @@ of `M` inside `S` joins `x` to a vertex `u` with a link `e = uv` of `M` that lea
 boundary `{x, u}`. If `T` and `e` are chosen as functions of `M`, this map is injective, since `M`
 is known from its values, and it changes the weight by the factor `t_e`. The sets of links take the
 place of the random currents in the usual proof, so no infinite sums occur.
+
+The inequality in this form, with the free mean inside `S`, is Lemma `lem:finiteCriterion:ising` of
+H. Duminil-Copin, V. Tassion, arXiv:1502.03050v3, stated there for the infinite volume and proved
+with the backbone of the random currents.
 
 This file mentions no gauge theory; it belongs in QICLean.
 -/
