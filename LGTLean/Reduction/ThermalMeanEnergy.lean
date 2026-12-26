@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Net.SiteRelabelling
+import LGTLean.Net.SquareRootDistance
 import LGTLean.Reduction.SiteEnergyEntropy
 
 /-!
@@ -133,44 +134,6 @@ theorem mean_potential_le (hu : ∀ x, 0 ≤ u x) (hT : IsSelfAdjoint T) (hβ : 
     _ = _ := by field_simp; ring
 
 omit h
-
-/-- A vector with full components is the sum of its components. -/
-theorem _root_.Orthonormal.hasSum_smul_of_hasSum_sq {𝓗 : Type*} [NormedAddCommGroup 𝓗]
-    [InnerProductSpace ℂ 𝓗] [CompleteSpace 𝓗] {v : η → 𝓗} (hv : Orthonormal ℂ v) {y : 𝓗}
-    (hy : HasSum (fun k ↦ ‖⟪v k, y⟫_ℂ‖ ^ 2) (‖y‖ ^ 2)) : HasSum (fun k ↦ ⟪v k, y⟫_ℂ • v k) y := by
-  classical
-  have h1 : ∀ F : Finset η, ‖y - ∑ k ∈ F, ⟪v k, y⟫_ℂ • v k‖ ^ 2 =
-      ‖y‖ ^ 2 - ∑ k ∈ F, ‖⟪v k, y⟫_ℂ‖ ^ 2 := fun F ↦ by
-    have h2 : ⟪y, ∑ k ∈ F, ⟪v k, y⟫_ℂ • v k⟫_ℂ = ((∑ k ∈ F, ‖⟪v k, y⟫_ℂ‖ ^ 2 : ℝ) : ℂ) := by
-      rw [inner_sum, Complex.ofReal_sum]
-      refine Finset.sum_congr rfl fun k _ ↦ ?_
-      rw [inner_smul_right, ← inner_conj_symm y, Complex.mul_conj', Complex.ofReal_pow]
-    have h3 : ‖∑ k ∈ F, ⟪v k, y⟫_ℂ • v k‖ ^ 2 = ∑ k ∈ F, ‖⟪v k, y⟫_ℂ‖ ^ 2 := by
-      have h4 := hv.inner_sum (fun k ↦ ⟪v k, y⟫_ℂ) (fun k ↦ ⟪v k, y⟫_ℂ) F
-      rw [inner_self_eq_norm_sq_to_K] at h4
-      have h5 : ∑ k ∈ F, (starRingEnd ℂ) ⟪v k, y⟫_ℂ * ⟪v k, y⟫_ℂ =
-          ((∑ k ∈ F, ‖⟪v k, y⟫_ℂ‖ ^ 2 : ℝ) : ℂ) := by
-        rw [Complex.ofReal_sum]
-        exact Finset.sum_congr rfl fun k _ ↦ by rw [Complex.conj_mul', Complex.ofReal_pow]
-      rw [h5] at h4
-      exact Complex.ofReal_injective (by rw [Complex.ofReal_pow]; exact h4)
-    rw [@norm_sub_sq ℂ, h2, h3]
-    change ‖y‖ ^ 2 - 2 * (((∑ k ∈ F, ‖⟪v k, y⟫_ℂ‖ ^ 2 : ℝ) : ℂ)).re + _ = _
-    rw [Complex.ofReal_re]
-    ring
-  have h2 : Filter.Tendsto (fun F : Finset η ↦ ‖y - ∑ k ∈ F, ⟪v k, y⟫_ℂ • v k‖ ^ 2) Filter.atTop
-      (nhds 0) := by
-    simp only [h1]
-    have h3 : Filter.Tendsto (fun F : Finset η ↦ ∑ k ∈ F, ‖⟪v k, y⟫_ℂ‖ ^ 2) Filter.atTop
-      (nhds (‖y‖ ^ 2)) := hy
-    have h4 := h3.const_sub (‖y‖ ^ 2)
-    rwa [sub_self] at h4
-  have h3 := h2.sqrt
-  simp only [Real.sqrt_sq (norm_nonneg _), Real.sqrt_zero] at h3
-  have h4 := tendsto_zero_iff_norm_tendsto_zero.2 h3
-  have h5 := h4.const_sub y
-  simp only [sub_sub_cancel, sub_zero] at h5
-  exact h5
 
 /-- Eigenvectors of `u + T` with different eigenvalues are orthogonal. -/
 theorem inner_eq_zero_of_ne (h : IsThermalFamily u T β ψ lam p z)
