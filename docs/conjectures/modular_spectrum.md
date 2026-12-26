@@ -37,5 +37,5 @@ For the bosonic families the physical conclusion has another argument in the lit
 papers cited there derive sign problems from a nonzero central charge. So the new part is that the spectral criterion
 detects every member of the families. A search in December 2026 found no proof of this; it was not exhaustive.
 
-The conjecture of arXiv:2005.05343, line 479, that all phases with non-abelian excitations have intrinsic sign
+The conjecture of arXiv:2005.05343, line 490, that all phases with non-abelian excitations have intrinsic sign
 problems, is contradicted by the sign-free quantum doubles of arXiv:2503.21925 and arXiv:2509.03708.

@@ -199,8 +199,8 @@ theorem not_isUnionOfCompleteSets_laughlinBoson {q : ℕ} (hq : Even q) (h0 : 0 
   generalize s * j = w at *
   omega
 
-/-- For every odd `q` the eigenvalues of `T` of the fermionic Laughlin phase at filling `1/q` are not
-a union of complete sets of roots of unity. -/
+/-- For every odd `q` the eigenvalues of `T` of the fermionic Laughlin phase at filling `1/q` are
+not a union of complete sets of roots of unity. -/
 theorem not_isUnionOfCompleteSets_laughlinFermion {q : ℕ} (hq : Odd q) :
     ¬ IsUnionOfCompleteSets (laughlinFermionSpectrum q) := by
   intro H
