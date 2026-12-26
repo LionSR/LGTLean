@@ -1085,6 +1085,7 @@ import LGTLean.Models.YangMills.PlaquetteVariance
 import LGTLean.Models.YangMills.PositionTerms
 import LGTLean.Models.YangMills.QuasiLocalBasisChange
 import LGTLean.Models.YangMills.ReducedHamiltonian
+import LGTLean.Models.YangMills.ReflectedLattice
 import LGTLean.Models.YangMills.RegisterSize
 import LGTLean.Models.YangMills.RepresentationLabels
 import LGTLean.Models.YangMills.Screening
@@ -1678,6 +1679,7 @@ import LGTLean.Realization.ConfigurationValue
 import LGTLean.Realization.ConjugateDerivative
 import LGTLean.Realization.ConjugateLink
 import LGTLean.Realization.CutLink
+import LGTLean.Realization.CutLinkDirection
 import LGTLean.Realization.CutoffFlux
 import LGTLean.Realization.DiagonalRep
 import LGTLean.Realization.ElectricEnergy
@@ -1794,6 +1796,7 @@ import LGTLean.Realization.MatterLoopAlgebra
 import LGTLean.Realization.MirrorFermions
 import LGTLean.Realization.MirrorHalf
 import LGTLean.Realization.MirrorLink
+import LGTLean.Realization.MirrorPhase
 import LGTLean.Realization.MirrorVertex
 import LGTLean.Realization.MultilinearIntegral
 import LGTLean.Realization.NaiveFermion
