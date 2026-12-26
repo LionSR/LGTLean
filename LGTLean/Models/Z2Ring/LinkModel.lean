@@ -181,7 +181,8 @@ theorem raise_mem (h2 : 2 ≤ N) (hT : hopTerm Finset.univ ∈ 𝔨) (hG : gauge
     convert h using 1
     refine LinearMap.ext fun f ↦ funext fun x ↦ ?_
     change (raise true f x + raise false f x) =
-      1 / 2 * (hopTerm Finset.univ f x + 1 / 2 * ⁅gaugeTerm (N := N) Finset.univ, hopTerm (N := N) Finset.univ⁆ f x)
+      1 / 2 * (hopTerm Finset.univ f x +
+        1 / 2 * ⁅gaugeTerm (N := N) Finset.univ, hopTerm (N := N) Finset.univ⁆ f x)
     rw [gaugeTerm, hopTerm, lie_diag_flips]
     change (∑ n : Fin N, _) + (∑ n : Fin N, _) =
       1 / 2 * ((∑ n : Fin N, _) + 1 / 2 * ∑ n : Fin N, _)

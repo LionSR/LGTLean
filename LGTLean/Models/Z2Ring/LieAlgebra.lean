@@ -368,8 +368,8 @@ theorem finrank_cyclicLie (hN : Even N) (h4 : 4 ≤ N) :
 that the circuits with layers `exp(-iα H_hop) exp(-iβ H_m)` make from the initial state. Source:
 arXiv:2606.05719v1, line 344. -/
 theorem span_circuitState :
-    Submodule.span ℂ {v | IsCircuitState (hop N) (mass N) (initial N) v} =
+    Submodule.span ℂ {v | IsCircuitState [hop N, mass N] (initial N) v} =
       cyclicSubspace (hop N) (mass N) (initial N) :=
-  span_isCircuitState _ _ _
+  span_isCircuitState _ _
 
 end LGT.Z2Ring

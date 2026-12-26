@@ -484,7 +484,9 @@ import LGTLean.Models.YangMills.UnitaryStrongCoupling
 import LGTLean.Models.YangMills.VacuumGaugeInvariance
 import LGTLean.Models.YangMills.VacuumState
 import LGTLean.Models.YangMills.WilsonConjugation
+import LGTLean.Models.Z2Ring.Control
 import LGTLean.Models.Z2Ring.LieAlgebra
+import LGTLean.Models.Z2Ring.LinkControl
 import LGTLean.Models.Z2Ring.LinkModel
 import LGTLean.Models.Z2Ring.Qubits
 import LGTLean.Models.Z2Ring.Spectrum
@@ -497,6 +499,7 @@ import LGTLean.Net.CellDegree
 import LGTLean.Net.CellLadder
 import LGTLean.Net.CenteredPrimitive
 import LGTLean.Net.ChiralCurrent
+import LGTLean.Net.CircuitControl
 import LGTLean.Net.CircuitSubspace
 import LGTLean.Net.ColumnChain
 import LGTLean.Net.ColumnChainDegree
