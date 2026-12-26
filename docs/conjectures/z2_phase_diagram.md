@@ -1,6 +1,6 @@
 # The two phases of the ℤ₂ gauge theory in two space dimensions
 
-Status: sections 1 and 2 are **proved in Lean** (`LGT.Z2.exists_sharp_phases`, `LGT.Z2.exists_topologicalOrder_iff`, `LGT.Z2.exists_localIndistinguishability`). Section 3 (a gap of the confined phase) is a paper check of a literature proof, without a proof here. Section 4 (a second field): the theorem of 4.4 is **proved in Lean** for every `J > 0`, `LGT.Z2.exists_uniformTwoFieldOrder` (`Examples/Z2Square/TwoFieldOrder.lean`), with the main estimate by the proof in 4.5. The first argument recorded there, for `J ≥ J₀`, is wrong at step 6 and is not used. Section 5 (the diagram in two fields) is **proved in Lean** as far as it goes, `LGT.Z2.exists_twoFieldPhases`. No human expert has read the proofs.
+Status: sections 1 and 2 are **proved in Lean** (`LGT.Z2.exists_sharp_phases`, `LGT.Z2.exists_topologicalOrder_iff`, `LGT.Z2.exists_localIndistinguishability`). Section 3 (a gap of the confined phase) is a paper check of a literature proof, without a proof here. Section 4 (a second field): the theorem of 4.4 is **proved in Lean** for every `J > 0`, `LGT.Z2.exists_uniformTwoFieldOrder` (`Examples/Z2Square/TwoFieldOrder.lean`), with the main estimate by the proof in 4.5 (`LGT.Z2.exists_hasBoxDecay_of_criterion`). The first argument recorded there, for `J ≥ J₀`, is wrong at step 6 and is not used. Section 5 (the diagram in two fields) is **proved in Lean** as far as it goes, `LGT.Z2.exists_twoFieldPhases` and `LGT.Z2.exists_twoFieldOrder_rectangle`. No human expert has read the proofs.
 
 `H = a Σ_e (1 - X_e) - b Σ_p W_p`, `a, b > 0`, `b = 2|β|`, with the Gauss law on the torus `(ℤ/L)²`. `E₀` is the lowest energy and `l` the critical value of `toric_code_critical_point.md`.
 
@@ -90,11 +90,17 @@ For small `a` *and* `λ` (compared with `b` and `J`) this is a theorem, arXiv:10
 
 ### 4.1 Statement
 
-**Claim (open).** Let `a < l|β|`. There are `J₀(a, b)` and, for `J ≥ J₀`, `λ₀(a, b, J) > 0` such that for `|λ| ≤ λ₀` there are `C, c, g > 0` with: for all large `L` exactly four eigenvalues of `H_λ` lie below `E_0(λ) + g`, counted with multiplicity, and these four differ by at most `C e^{-cL}`.
+**Theorem (in Lean, `LGT.Z2.exists_uniformTwoFieldOrder`, `Examples/Z2Square/TwoFieldOrder.lean`).** Let `a < l|β|`, `b = 2|β|` and `J > 0`. There is `λ₀ > 0` and there are `C, c > 0`, `g > 0` and `L₀` such that for all real `|λ| ≤ λ₀` and all `L ≥ L₀` the Hamiltonian `H_λ` has on the space of all states four linearly independent eigenvectors with energies within `C e^{-cL}` of each other, and every eigenvector is in their span or has an energy that is higher by at least `g`.
+
+The proof is that of 4.4 with the estimate in one box from 4.5. `λ₀` can be chosen for all `a ≤ a₀ < l|β|` at once, see section 5. *Limits:* no value of `λ₀`, which may tend to `0` for `a → l|β|` and for `J → 0`; the theorem is about the levels, and that the four states look alike locally is proved for `λ = 0` only.
+
+The rest of 4.1, 4.2 and 4.3 is about an earlier argument, for large `J` only, which is wrong at one step. It is kept because it shows where such arguments fail.
+
+**Claim of the earlier argument.** Let `a < l|β|`. There are `J₀(a, b)` and, for `J ≥ J₀`, `λ₀(a, b, J) > 0` such that for `|λ| ≤ λ₀` there are `C, c, g > 0` with: for all large `L` exactly four eigenvalues of `H_λ` lie below `E_0(λ) + g`, counted with multiplicity, and these four differ by at most `C e^{-cL}`.
 
 The sign of `λ` plays no role: conjugation with the product of all `X_e` changes it and leaves the other terms. So let `λ ≥ 0`; then all weights below are positive, and this is used.
 
-**Status: open.** The argument in 4.2 does not prove the claim: step 6 (a) is wrong, and steps 6 (b), 6 (c), 7 (a) and (7.1) rest on it. Steps 2 to 5 and step 8 were checked independently and are correct up to details; step 8 is conditional on (7.1). No counterexample to the claim is known.
+**Status.** The claim follows from the theorem above, but the argument in 4.2 does not prove it: step 6 (a) is wrong, and steps 6 (b), 6 (c), 7 (a) and (7.1) rest on it. Steps 2 to 5 and step 8 were checked independently and are correct up to details; step 8 is conditional on (7.1).
 
 *The error.* Step 6 (a) says that a block `B` of the complement contributes at most `C(ℓ) e^{-θ d(B, T)}` to `|log Z_V^γ/Z_V|`. Step 5 (b), which is used for it, needs the same fixed spins after the flip that identifies the signs, and the complement also has the spins of the other tubes of `G` as fixed spins. If the surface of `γ` passes between two tubes of `G`, the flip changes the spins of one of them, and the block between them contributes a constant, however far `T` is.
 
@@ -188,12 +194,12 @@ Also `F(2u) ≤ e^{-u x_0} F(u)`, so `e^{-u x_0} ≥ 1/2`. With `y_j(u) = e^{-u(
 
 *The splitting.* For `u = L/3` and the four levels, `y_j(u)` is close to `1` at `u₁`, is continuous in `u`, and by (8.1) never takes a value near `1/2` for `u₁ ≤ u ≤ L/3`; so `y_j(L/3) ≥ 1/2`. So `(1 - y_j)² ≤ C L³ e^{-cL/3}` and `x_j - x_0 ≤ C e^{-c'L}`. ∎
 
-### 4.3 What is used, and what is open
+### 4.3 What the earlier argument uses, and what fails
 
 * *From the literature:* the inequality of Ding, Song and Sun, now in Lean for every finite graph: `LGT.Ising.influence_le`, `LGT.Ising.covariance_le` (`Net/InfluenceInequality.lean`). *From the library:* the finite criterion for every `a < l|β|`, the decay for all domains and all fields uniformly in the time step, `LGT.Ising.exists_mixing` (`Examples/IsingMixing.lean`), and the pure model in step 7 (b).
-* *Not in Lean:* steps 3 to 8. The library has the decay for infinitely many time steps, not for all small ones; for the limit of small time steps this is enough.
+* *Not in Lean:* steps 3 to 8 of this argument. The library has the decay for infinitely many time steps, not for all small ones; for the limit of small time steps this is enough.
 * *What fails:* step 6 (a) and what depends on it, see 4.1.
-* *Why `J ≥ J₀`:* a charge at rest costs `e^{-2Jℓ}` in a block, without a factor `λ`, and this has to beat `C(ℓ)`, where `ℓ` is at least the correlation length of the dual spins. For small `J` the line of a charge at rest has to be treated as a particle. The argument then needs mixing for the spins next to a line, where the signs are frustrated and the inequality is not known. **Open.** `J₀` tends to infinity in this argument as `a → l|β|`, since `C(ℓ)` grows like `e^{Caℓ³}`.
+* *Why `J ≥ J₀`:* a charge at rest costs `e^{-2Jℓ}` in a block, without a factor `λ`, and this has to beat `C(ℓ)`, where `ℓ` is at least the correlation length of the dual spins. For small `J` the line of a charge at rest has to be treated as a particle. The argument then needs mixing for the spins next to a line, where the signs are frustrated and the inequality is not known. The argument of 4.4 does not need it. `J₀` tends to infinity in this argument as `a → l|β|`, since `C(ℓ)` grows like `e^{Caℓ³}`.
 
 Two searches found no theorem of this kind for all `a < l|β|`, which is no evidence that there is none. The theorems they found start from a frustration-free Hamiltonian with commuting or general terms (arXiv:1001.0344; arXiv:1109.1588, abstract only). That the two regions beyond the topological phase are connected (Fradkin and Shenker) is a separate statement about large fields and is not used.
 
@@ -362,7 +368,7 @@ To know `T_b` means: the links of `T_b` are open as given, those at its boundary
 
 ### 4.5 The estimate in one box from one scale
 
-**Status.** Paper proof, read by one independent reader (an AI), who also tested Lemma 14 by computer on small boxes; no human expert has read it. It replaces Lemmas 10 and 11 of 4.4 (the exploration), which remain as a second proof. It proves the same estimate: the mean of a link in the middle of a box with side `2R` changes by at most `C e^{-cR}` between free and fixed links on the boundary (`LGT.Z2.HasBoxDecay`). The reduction to one box (Lemma 13), the decoupling by a good shell (Lemma 14), the iteration (Lemma 16) and the estimate at one scale (Lemma 17) are in Lean. Lemma 15 is in Lean with the decay of the correlations of the dual Ising model in a sub-box as a hypothesis (`LGT.CubicCells.exists_notGood_le`), and this decay, Lemma 9 (ii) for pairs of cubes, is in Lean too (`LGT.Z2.hasDualDecay`). The assembly is `LGT.Z2.exists_hasRareBadShells`, `LGT.Z2.hasSmallOscillation` and `LGT.Z2.exists_hasBoxDecay_of_criterion`, so the theorem of 4.4 is a theorem of this library.
+**Status.** **Proved in Lean** (`LGT.Z2.exists_hasRareBadShells`, `LGT.Z2.hasSmallOscillation`, `LGT.Z2.exists_hasBoxDecay_of_criterion`, and `LGT.Z2.exists_uniformTwoFieldOrder` in `Examples/Z2Square/TwoFieldOrder.lean`; no human expert has read the proofs). It replaces Lemmas 10 and 11 of 4.4 (the exploration), which remain as a second paper proof, and proves the estimate in one box (`LGT.Z2.HasBoxDecay`) and hence the theorem of 4.4 for every `a < l|β|` and every `J > 0`.
 
 *Notation* of 4.4: the elements of a box are its plaquettes and links; `ω` is the set of the closed plaquettes as bonds between cubes; blocks have the side 1 in space and time; `e^{-2Δa}`, `tanh(Δb)`, `tanh(Δλ)`, `e^{-2ΔJ}` are the couplings `t_i`. `P ≤ P'` are the laws `f` and `w` on the box `Λ` with free links and with fixed links on `∂Λ`, and `q(i) = P'(i open) - P(i open) ≥ 0`. `d(i)` is the distance of `i` from `∂Λ`. For an element `i₀` let `K_0 ⊂ K_1 ⊂ … ⊂ K_n` be closed boxes around it, `K_j` with the distance `2^j s` from `i₀` to its boundary, up to rounding, `n` the largest number for which `K_n` does not meet `∂Λ`; `Q_j = K_{j+1} ∖ K_j`. The distance of `K_j` and `∂K_{j+1}` is `2^j s`.
 
@@ -452,12 +458,12 @@ Let `c = ½ min(κ, κ₁)`. The kernels satisfy `Σ_{b'} e^{-2c d(b, b')} e^{c 
 |---|---|---|
 | 13 oscillation | 2, 3 | **yes**, `openProb_sub_le` |
 | 14 good shells decouple | 8 | **yes**: `LGT.CubicCells.mean_congr_of_isGood`, `openProb_congr_of_isGood`, with the combined cluster `Reached` and `IsGood`; "not good" is increasing: `IsGood.mono` (`Net/GoodShell.lean`) |
-| 15 bad shells are rare | B1, B2, 9 | with 9 (ii) as the hypotheses `HasFreeDecay`, `HasWiredDecay`: **yes**, `LGT.CubicCells.exists_notGood_le` (`Net/BadShellBound.lean`), from the reduction to a product law `mean_notGood_le` (`Net/BadShellLaw.lean`), the deterministic part `isBadShell_of_notMem_goodShells` (`Net/ShellChains.lean`, for a distance of at least `2R + 2ρ + 4` blocks) and the chains `LGT.Clusters.sum_isBad_le` (`Net/BadShell.lean`) |
+| 15 bad shells are rare | B1, B2, 9 | **yes**: `LGT.Z2.exists_hasRareBadShells` (`Examples/Z2Square/RareShells.lean`), from `LGT.CubicCells.exists_notGood_le` (`Net/BadShellBound.lean`), `mean_notGood_le` (`Net/BadShellLaw.lean`), `isBadShell_of_notMem_goodShells` (`Net/ShellChains.lean`), `LGT.Clusters.sum_isBad_le` (`Net/BadShell.lean`), and `hasDualDecay` |
 | 16 iteration | 13, 14, 15 as hypotheses | **yes**, `openProb_sub_le_exp`; for the cells of a box, with the good shells of Lemma 14 and the order of the constants: `LGT.CubicCells.openProb_sub_le_exp_depth` (`Net/ShellScales.lean`), with 13 and 15 as hypotheses |
 | 9 (ii) decay of the dual model, for two cubes and for a cube and the outside of a sub-box | the finite criterion | **yes**: `LGT.Z2.cubes_mean_le`, `LGT.Z2.exterior_mean_le` (`Examples/Z2Square/DualDecay.lean`), `LGT.Z2.hasDualDecay` (`Examples/Z2Square/ShellInputs.lean`) |
 | 17 one scale | the finite criterion | **yes**, `LGT.Z2.oscillation_le` (`Examples/Z2Square/OneScale.lean`) |
-| estimate in one box | 13 to 17 | from 15 and 17 as hypotheses: **yes**, `LGT.Z2.exists_hasBoxDecay`, and with them the four levels for every `a < l\|β\|`, `LGT.Z2.exists_twoFieldOrder_of_shells` (`Examples/Z2Square/BoxDecay.lean`) |
-| the theorem of 4.4 | all of the above | **yes**, `LGT.Z2.exists_uniformTwoFieldOrder` (`Examples/Z2Square/TwoFieldOrder.lean`) |
+| estimate in one box | 13 to 17 | **yes**: `LGT.Z2.exists_hasBoxDecay_of_criterion` (`Examples/Z2Square/TwoFieldOrder.lean`, assembling `LGT.Z2.exists_hasBoxDecay` and `LGT.Z2.exists_twoFieldOrder_of_shells` from `Examples/Z2Square/BoxDecay.lean`) |
+| the theorem of 4.4 | all of the above | **yes**: `LGT.Z2.exists_uniformTwoFieldOrder` (`Examples/Z2Square/TwoFieldOrder.lean`) and on rectangles around both axes `LGT.Z2.exists_twoFieldOrder_rectangle`, `LGT.Z2.exists_twoFieldPhases` (`Examples/Z2Square/TwoFieldPhases.lean`) |
 
 ## 5. The other parts of the diagram in two fields
 

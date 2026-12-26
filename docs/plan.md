@@ -3093,7 +3093,7 @@ Stage 16, started:
   the toric code in a field along one axis on the space of all states, `LGT.Z2.exists_toricCodeOrder`
   (`Examples/Z2Square/ToricCodeField.lean`); without gauge theory `Examples/{BoundaryDecay,CircleTrace,TwistedIsingTrace,TorusSeam,IsingTraceBounds,IsingLowSpectrum}.lean`,
   `Net/{JoinedExcess,TraceSpectrum,SimpleTopEigenvalue}.lean`, which belong in QICLean; note
-  `docs/conjectures/toric_code_critical_point.md`; open: `D ≥ 3`, a field along a second axis
+  `docs/conjectures/toric_code_critical_point.md`; open: `D ≥ 3`; a field along a second axis: below
 - [x] both phases of the `ℤ₂` gauge theory, `D = 2`, with one critical value: `LGT.Z2.exists_sharp_phases`
   (`Examples/Z2Square/PhaseDiagram.lean`): the electric flux around an even torus costs at least `σL` for all `a > l |β|`,
   and the energy of one reversed plaquette is uniform below `l |β|` and at most `C L^{-1/2}` at and above it; without gauge
@@ -3101,26 +3101,30 @@ Stage 16, started:
   `Net/{FieldResponse,ColumnInfrared,BlockShift}.lean`, which belong in QICLean; note `docs/conjectures/z2_phase_diagram.md`;
   topological order holds if and only if `a < l |β|`: `LGT.Z2.exists_topologicalOrder_iff` (`Examples/Z2Square/CriticalPoint.lean`,
   `Examples/Ising{TwoTimes,LongTime,EvenGap,CriticalFlux}.lean`); open: the gap within the sector without flux for all
-  `a > l |β|`, a second field
+  `a > l |β|`
 - [x] local indistinguishability of the four lowest states for all `a < l |β|`, for products of `X_e` and `W_p` with at
   most `n` factors: `LGT.Z2.exists_localIndistinguishability` (`Examples/Z2Square/LocalIndistinguishability.lean`,
   `Examples/{IsingLocalStates,BoxDecay}.lean`, `Net/BoundaryInfluence.lean`); open: a constant that is uniform for all
   operators of norm one on regions of a size proportional to `L`, and that `X_e`, `W_p` generate the gauge-invariant
   operators of contractible regions
-- [ ] the four levels for a second field `h Σ_e Z_e` at every `a < l |β|` and `J > 0`. In Lean only the reduction to one
-  estimate, `LGT.Z2.HasBoxDecay`: the mean of a link in the middle of a box with side `2R` changes by at most `C e^{-cR}`
-  between free and fixed links at the boundary. It implies four levels within `C e^{-cL}` and a uniform gap on the space of
-  all states (`LGT.Z2.exists_twoFieldOrder_of_boxDecay`, `Examples/Z2Square/{ConfigTrace,SecondField,ClassicalModel}.lean`,
-  `Net/Trace{Levels,Intertwiner}.lean`, `Net/{SpinClusters,BoxMeans,CubicCells}.lean`). The estimate is not proved; paper arguments are in sections 4.4 and 4.5 of
-  `docs/conjectures/z2_phase_diagram.md`. Of 4.5 the influence of the boundary at one scale is in Lean, uniformly in the
-  time step (`LGT.Z2.oscillation_le`, `Examples/Z2Square/{OneScale,DualDecay}.lean`, `Examples/BoxDualDecay.lean`,
-  `Net/{LinkRemoval,InnerLinks,MeanDuality,CollapsedGraph,OneScale}.lean`), and the iteration from this scale
-  (`LGT.SpinClusters.openProb_sub_le_exp`); that most shells decouple the inside from the outside is open in Lean. Of the other lemmas the linking of link clusters with dual clusters, the factorization
-  of the weight, the surfaces in sub-boxes and the exponential moments of clusters of independent links are in Lean
-  (`Net/{ClusterLinking,LinkingWeights,OuterChains,BoxHomology,BoxCells,BoxExact,BoxShell,GoodShell,ClusterGrowth,BoxClusterMoments}.lean`).
-  The estimate follows from two statements on boxes of one size, that shells through which clusters connect are rare and
-  that the surface of a box has a small influence on its middle (`LGT.Z2.exists_twoFieldOrder_of_shells`,
-  `Examples/Z2Square/BoxDecay.lean`, `Net/{ShellChains,ShellScales}.lean`)
+- [x] the four levels and the uniform gap for the toric code in a second field `h Σ_e Z_e`, on the space of all states, for
+  every `a < l |β|`, every `J > 0` and all `|h| ≤ h₀(a, β, J)`, with constants common to these `h`:
+  `LGT.Z2.exists_uniformTwoFieldOrder` (`Examples/Z2Square/TwoFieldOrder.lean`). The levels are carried from `h = 0` by an
+  estimate for the mean of one link in a box (`LGT.Z2.exists_twoFieldOrder_of_boxDecay`,
+  `Examples/Z2Square/{ConfigTrace,SecondField,ClassicalModel,FieldInterval}.lean`, `Net/Trace{Levels,Intertwiner}.lean`,
+  `Net/{SpinClusters,BoxMeans,CubicCells}.lean`). The estimate follows by induction on the size of the box: shells through
+  which clusters connect are rare (`Examples/Z2Square/{RareShells,DualDecay,ShellInputs}.lean`,
+  `Net/{ShellIteration,ProductDomination,BadShell,BadShellLaw,BadShellBound,ShellBlocks,ShellChains,ShellScales}.lean`),
+  the others decouple the inside from the outside (`Net/{GoodShell,ClusterLinking,LinkingWeights,OuterChains}.lean`,
+  `Net/Box{Cells,Exact,Homology,Shell,ClusterMoments}.lean`, `Net/ClusterGrowth.lean`), and the induction starts at one scale
+  (`LGT.Z2.oscillation_le`, `Examples/Z2Square/{OneScale,BoxDecay}.lean`, `Examples/BoxDualDecay.lean`,
+  `Net/{LinkRemoval,InnerLinks,MeanDuality,CollapsedGraph,OneScale}.lean`). What does not mention gauge theory belongs in
+  QICLean. `h₀` is uniform in `a ≤ a₀ < l |β|`, and by
+  duality the ordered region in the plane of the two fields contains an open neighbourhood of both segments of the axes; for
+  strong fields there is one ground state with a gap (`LGT.Z2.exists_twoFieldPhases`,
+  `Examples/Z2Square/{TwoFieldPhases,TwoFieldDuality,TrivialPhase}.lean`, `Reduction/Qubit{FieldGap,Duality}.lean`). Note:
+  sections 4.4, 4.5 and 5 of `docs/conjectures/z2_phase_diagram.md`; open: local indistinguishability of the four states for
+  `h ≠ 0`, and the boundary of the ordered region
 - [x] the inequality of J. Ding, J. Song and R. Sun, arXiv:2107.09243: the influence of one spin on another and the
   truncated correlations are largest without external fields, for every finite ferromagnetic Ising model
   (`LGT.Ising.influence_le`, `LGT.Ising.covariance_le`, `Net/InfluenceInequality.lean`), and exponential mixing of pairs
