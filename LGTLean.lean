@@ -1176,6 +1176,7 @@ import LGTLean.Net.Charge
 import LGTLean.Net.ChargeCost
 import LGTLean.Net.ChargeTransport
 import LGTLean.Net.Chessboard
+import LGTLean.Net.ChessboardTorus
 import LGTLean.Net.ChiralCurrent
 import LGTLean.Net.CircuitControl
 import LGTLean.Net.CircuitSubspace
@@ -1423,6 +1424,7 @@ import LGTLean.Net.PenaltyProjection
 import LGTLean.Net.PeriodicAverage
 import LGTLean.Net.PeriodicFunctions
 import LGTLean.Net.PeriodicKernel
+import LGTLean.Net.PlaneContours
 import LGTLean.Net.PoissonFilter
 import LGTLean.Net.PoissonMoments
 import LGTLean.Net.PoissonSummation
@@ -1625,6 +1627,8 @@ import LGTLean.Net.ThermalFamily
 import LGTLean.Net.ThermalNetwork
 import LGTLean.Net.ThermalPolymers
 import LGTLean.Net.TorusCellDegree
+import LGTLean.Net.TorusPeierls
+import LGTLean.Net.TorusReflection
 import LGTLean.Net.TrialTransfer
 import LGTLean.Net.TridiagonalDeterminant
 import LGTLean.Net.Trotter
