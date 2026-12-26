@@ -182,6 +182,7 @@ import LGTLean.Examples.IsingGauge
 import LGTLean.Examples.IsingGaugeBounded
 import LGTLean.Examples.IsingGaugeDualEnergies
 import LGTLean.Examples.IsingGaugeDuality
+import LGTLean.Examples.IsingGaugeLinear
 import LGTLean.Examples.IsingGaugeMagnetic
 import LGTLean.Examples.IsingGaugePlane
 import LGTLean.Examples.IsingGaugeWeakElectric
@@ -444,6 +445,8 @@ import LGTLean.Examples.SeamBox
 import LGTLean.Examples.SelectedVacuum
 import LGTLean.Examples.SelectedVacuumAreaLaw
 import LGTLean.Examples.SelectedVacuumTorus
+import LGTLean.Examples.SpaceTimeExcess
+import LGTLean.Examples.SpaceTimeOrder
 import LGTLean.Examples.SpatialAreaLaw
 import LGTLean.Examples.SpatialAreaLawAllTemperatures
 import LGTLean.Examples.SpatialAreaLawTorus
@@ -1397,6 +1400,7 @@ import LGTLean.Net.BasisInner
 import LGTLean.Net.BasisL2
 import LGTLean.Net.BlockLevels
 import LGTLean.Net.BlockSchurTest
+import LGTLean.Net.BoundaryCost
 import LGTLean.Net.BoundedPerturbation
 import LGTLean.Net.BranchEntropy
 import LGTLean.Net.CellDegree
@@ -1555,6 +1559,7 @@ import LGTLean.Net.KernelOperator
 import LGTLean.Net.KernelReflection
 import LGTLean.Net.KernelSampling
 import LGTLean.Net.KernelTorusOrder
+import LGTLean.Net.LadderExcess
 import LGTLean.Net.LadderPhase
 import LGTLean.Net.LaplaceProduct
 import LGTLean.Net.LaplaceResolvent
@@ -1869,6 +1874,7 @@ import LGTLean.Net.SchriefferWolff.UnboundedOperator
 import LGTLean.Net.SchriefferWolff.VacuumConfigurations
 import LGTLean.Net.SchriefferWolff.VacuumEnergy
 import LGTLean.Net.SeamCluster
+import LGTLean.Net.SeamEnergy
 import LGTLean.Net.SectorDecomposition
 import LGTLean.Net.SectorEntropy
 import LGTLean.Net.SectorSeparator
