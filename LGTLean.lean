@@ -28,6 +28,7 @@ import LGTLean.Examples.OneLink.DescriptionTreeCount
 import LGTLean.Examples.OneLink.DescriptionTreeSeries
 import LGTLean.Examples.OneLink.DetCondition
 import LGTLean.Examples.OneLink.DiscretePainleve
+import LGTLean.Examples.OneLink.DiscreteDecay
 import LGTLean.Examples.OneLink.EqualCharge
 import LGTLean.Examples.OneLink.Evaluation
 import LGTLean.Examples.OneLink.FixedCoupling
@@ -36,6 +37,7 @@ import LGTLean.Examples.OneLink.GenusExpansion
 import LGTLean.Examples.OneLink.GenusForm
 import LGTLean.Examples.OneLink.GenusLoops
 import LGTLean.Examples.OneLink.GenusShift
+import LGTLean.Examples.OneLink.GenusTaylor
 import LGTLean.Examples.OneLink.GroupComparison
 import LGTLean.Examples.OneLink.HaarIntegral
 import LGTLean.Examples.OneLink.HaarMoment
