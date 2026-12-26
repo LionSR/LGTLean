@@ -10,6 +10,43 @@ import LGTLean.Reduction.ThermalNetworkDecode
 
 /-!
 # Fermionic tensor networks for thermal states in any dimension
+
+Let `H = Σ_e a_e E_e² + Σ_v M_v + Σ_p (β_p tr U_p + h.c.) + Σ_e (t_e ψ†_x U_e ψ_y + h.c.)` be the
+Hamiltonian of a compact group of `N × N` matrices with canonical fermions at the vertices of a
+connected finite lattice of any dimension, **without a cutoff of the electric field**, and let `ρ`
+be its Gibbs state on the gauge-invariant states at the inverse temperature `β₀`.
+
+**A fermionic tensor network** (`LGT.YangMills.HasFermionicNetwork`), for an order of the vertices,
+is a matrix
+
+`ρ(k, l) = Σ_{ε, ε'} W(ε) W(ε') N((k, ε), (l, ε'))`
+
+with a tensor network `N` of numbers that has bits `ε_e` and `ε'_e` at every link, and with the sign
+`W(ε)` of the pairs of links that interlace and are both occupied. The tensors are even: the parity
+of the occupied links at a vertex is that of the fermions there. The contraction of tensors of
+fermionic modes has this form (for states see `LGT.FermionicPEPS.projectedState_ofTensors`); that
+`N` comes from a contraction of fermionic operators is not a statement of this file.
+
+**The theorem** (`LGT.YangMills.IsLinkBasis.exists_fermionic_thermal_network`). For every `β₀ > 0`
+and `0 < ε ≤ 1` there is a gauge-invariant density matrix `σ` on finitely many states of every link
+and vertex with `|tr (ρ O) - tr (σ O)| ≤ ε ‖O‖` for all bounded operators `O`, that is
+`‖ρ - σ‖₁ ≤ ε`, that is a fermionic tensor network with bonds between the links and their ends, of
+dimensions at most `exp (C (1 + β₀) log² (K (1 + β₀ + 1/β₀)/ε))`, `K` the number of the vertices and
+plaquettes and twice that of the links. `C` does not depend on the size of the lattice, on `β₀` or
+on `ε`. The masses can have both signs.
+
+In contrast to `LGTLean/Examples/FermionThermalNetwork.lean` the network is one for `ρ` itself and
+not for an encoded state, and the lattice need not be placed in a plane.
+
+*Proof.* The encoding `𝒥` in the system with a qubit at every link of the lattice makes the hopping
+terms local, on every graph. The projection onto its range `𝒥 𝒥†` is not local, since it contains
+the fluxes of the qubits through all closed paths. But it commutes with the Hamiltonian, and
+`LGT.exists_network_thermal_bound_of_loc` needs only this: it gives a network `σ'` of the local
+projections, with `𝒥 𝒥† σ'` close to `𝒥 ρ 𝒥†`. Then `σ = 𝒥† σ' 𝒥` is close to `ρ`
+(`LGT.decode_state`), and the matrix elements of `𝒥` are the signs `W(ε)`.
+
+**What is not proved.** The bound grows with `β₀`; nothing is said about ground states. No
+purification of `σ` and no efficient contraction is claimed.
 -/
 
 open Finset ManyBody Matrix MeasureTheory LGT.RepFunctions LGT.LocalCutoff LGT.PositionParity
@@ -876,6 +913,21 @@ theorem IsEncodedSystem.thermal (hb : IsLinkBasis μ hD hU T b ev o c) (hc : 0 <
     rw [← hJi, h1]
   exact ⟨hG, hcomp, y, hyP, (norm_encode (hsec y)).trans hy1, hyE⟩
 
+/-- **Fermionic tensor networks for the thermal states of a compact lattice gauge theory with
+fermions**, in any dimension, at every coupling and temperature and without a cutoff of the electric
+field. Let the lattice be finite and connected, with plaquettes of four different links, a link at
+every vertex and at most `d` plaquettes and links at a vertex. Let the matter be canonical fermions
+with a gauge-invariant vector `χ_v ≠ 0` at every vertex, for example the empty state, and masses of
+any sign. Let `r` be any order of the vertices in the Jordan–Wigner transformation, with the last
+vertex `x₀`. Given bounds `a₀ > 0` of the electric couplings from below, `B` of the magnetic
+couplings and the hopping amplitudes and `M₁` of the masses, there is `C` such that for every
+inverse temperature `β₀ > 0`, every Gibbs state on the gauge-invariant states and every
+`0 < ε ≤ 1` there is a gauge-invariant density matrix within `ε` of it in trace norm that is a
+fermionic tensor network with bond dimensions at most
+
+`exp (C (1 + β₀) log² (K (1 + β₀ + 1/β₀)/ε))`,
+
+`K` the number of the vertices and plaquettes and twice that of the links. -/
 theorem IsLinkBasis.exists_fermionic_thermal_network [Finite m]
     (hb : IsLinkBasis μ hD hU T b ev o c)
     (hT : IsColourBasis T) (hc : 0 < c) (bm : Module.Basis m ℂ Mm) (μ₀ : m) (d : ℕ)

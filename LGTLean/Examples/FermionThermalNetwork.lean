@@ -41,10 +41,8 @@ transformations and the other local conditions on the encoded states
 `ε`. The Gibbs state exists (`LGT.YangMills.IsLinkBasis.exists_isFermionGibbsState`), and it
 contains the states of both parities of the number of the fermions.
 
-**What is not proved.** The tensor network is one for the encoded state. `𝒥` contains a sign of
-pairs of distant edges, and it is not claimed that `ρ` itself, in the basis of the Jordan–Wigner
-transformation, or as a network of fermionic tensors, has small bond dimensions. The lattice has two
-space dimensions: in more dimensions it is not proved here that plaquettes fill the closed paths.
+**What is not proved.** The tensor network is one for the encoded state. For a fermionic network for
+`ρ` itself, on any lattice of any dimension, see `LGTLean/Examples/GraphFermionNetwork.lean`.
 The bound grows with `β₀`; nothing is said about ground states. No purification of `σ` and no
 efficient contraction is claimed.
 
