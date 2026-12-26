@@ -113,8 +113,8 @@ theorem trotterPow_apply (c : G → ℝ) (s : ℝ) (v : (E → G) → ℝ) (n : 
   · simp
 
 /-- The matrix elements of `A Σ_g c(g) S(g)`. -/
-theorem mul_sum_pull_act_apply [Fintype V] [DecidableEq V] (src dst : E → V) (A : Matrix (E → G) (E → G) ℂ)
-    (a : (V → G) → ℂ) (U U' : E → G) :
+theorem mul_sum_pull_act_apply [Fintype V] [DecidableEq V] (src dst : E → V)
+    (A : Matrix (E → G) (E → G) ℂ) (a : (V → G) → ℂ) (U U' : E → G) :
     (A * ∑ g : V → G, a g • pull (act src dst g)) U U' =
       ∑ g : V → G, a g * A U fun e ↦ g (src e) * U' e * (g (dst e))⁻¹ := by
   rw [Matrix.mul_sum, Matrix.sum_apply]
