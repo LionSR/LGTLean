@@ -131,6 +131,61 @@ theorem levelBounds_nonempty_of_le {j : ℕ} (hjk : j ≤ k) (h : (levelBounds K
   rintro _ ⟨i, rfl⟩
   exact ⟨_, rfl⟩
 
+/-- An orthonormal family of `k + 1` vectors of `K` in the domain gives a bound at level `k`. -/
+theorem levelBounds_nonempty_of_orthonormal {a z : Fin (k + 1) → ℓ²(X, ℂ)} (ha : Orthonormal ℂ a)
+    (haK : ∀ i, a i ∈ K) (hz : ∀ i x, z i x = d x * a i x) : (levelBounds K d 0 k).Nonempty := by
+  refine ⟨∑ i, ‖z i‖, a, ha.linearIndependent, haK, fun w hw ↦ ?_⟩
+  obtain ⟨c, rfl⟩ := (Submodule.mem_span_range_iff_exists_fun ℂ).1 hw
+  refine ⟨∑ i, c i • z i, fun x ↦ ?_, ?_⟩
+  · rw [lp.coeFn_sum, lp.coeFn_sum, Finset.sum_apply, Finset.sum_apply, Finset.mul_sum]
+    change _ = _ + (0 : ℂ)
+    rw [add_zero]
+    refine Finset.sum_congr rfl fun i _ ↦ ?_
+    change c i * z i x = d x * (c i * a i x)
+    rw [hz]
+    ring
+  · set w := ∑ i, c i • a i with hw'
+    have hc : ∀ i, ‖c i‖ ≤ ‖w‖ := fun i ↦ by
+      have h1 : ⟪a i, w⟫_ℂ = c i := ha.inner_right_fintype c i
+      rw [← h1]
+      simpa [ha.1 i] using norm_inner_le_norm (𝕜 := ℂ) (a i) w
+    have h2 : ‖∑ i, c i • z i‖ ≤ ∑ i, ‖w‖ * ‖z i‖ :=
+      norm_sum_le_of_le _ fun i _ ↦ by
+        rw [norm_smul]
+        exact mul_le_mul_of_nonneg_right (hc i) (norm_nonneg _)
+    rw [← Finset.mul_sum] at h2
+    refine ((Complex.re_le_norm _).trans (norm_inner_le_norm _ _)).trans ?_
+    calc ‖w‖ * ‖∑ i, c i • z i‖ ≤ ‖w‖ * (‖w‖ * ∑ i, ‖z i‖) :=
+          mul_le_mul_of_nonneg_left h2 (norm_nonneg _)
+      _ = _ := by ring
+
+/-- A further vector of `K` in the domain, orthogonal to `k` orthonormal eigenvectors, gives a bound
+at level `k`. -/
+theorem levelBounds_nonempty_of_eigen {Ψ : Fin k → ℓ²(X, ℂ)} {E : Fin k → ℝ}
+    (hΨK : ∀ j, Ψ j ∈ K) (hΨ : Orthonormal ℂ Ψ)
+    (hE : ∀ j x, d x * Ψ j x + T (Ψ j) x = E j * Ψ j x) {w z : ℓ²(X, ℂ)} (hw : w ∈ K)
+    (hw0 : w ≠ 0) (hwΨ : ∀ j, ⟪Ψ j, w⟫_ℂ = 0) (hz : ∀ x, z x = d x * w x + T w x) :
+    (levelBounds K d 0 k).Nonempty := by
+  have hn : ‖w‖ ≠ 0 := norm_ne_zero_iff.2 hw0
+  refine levelBounds_nonempty_of_orthonormal
+    (a := (Fin.snoc Ψ (((‖w‖⁻¹ : ℝ) : ℂ) • w) : Fin (k + 1) → ℓ²(X, ℂ)))
+    (z := (Fin.snoc (fun j ↦ (E j : ℂ) • Ψ j - T (Ψ j))
+      (((‖w‖⁻¹ : ℝ) : ℂ) • (z - T w)) : Fin (k + 1) → ℓ²(X, ℂ)))
+    (orthonormal_snoc hΨ ?_ fun j ↦ ?_) (fun j ↦ ?_) fun j x ↦ ?_
+  · rw [norm_smul, Complex.norm_real, norm_inv, norm_norm, inv_mul_cancel₀ hn]
+  · rw [inner_smul_right, hwΨ, mul_zero]
+  · refine Fin.lastCases ?_ (fun j ↦ ?_) j
+    · rw [Fin.snoc_last]; exact K.smul_mem _ hw
+    · rw [Fin.snoc_castSucc]; exact hΨK j
+  · refine Fin.lastCases ?_ (fun j ↦ ?_) j
+    · rw [Fin.snoc_last, Fin.snoc_last]
+      change ((‖w‖⁻¹ : ℝ) : ℂ) * (z x - T w x) = d x * (((‖w‖⁻¹ : ℝ) : ℂ) * w x)
+      rw [hz]
+      ring
+    · rw [Fin.snoc_castSucc, Fin.snoc_castSucc]
+      change (E j : ℂ) * Ψ j x - T (Ψ j) x = d x * Ψ j x
+      linear_combination -hE j x
+
 /-! ### The levels are the eigenvalues -/
 
 /-- `n` orthonormal eigenvectors whose energies are the first `n` levels, below all other energies.
