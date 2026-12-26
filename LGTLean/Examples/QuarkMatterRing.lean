@@ -19,8 +19,8 @@ changes along every link. For `4 ∣ L` it satisfies the conditions of
 If the energy of a filling with `K` full free vertices is `Φ₀ + κ₁ K + W ∑_z n_z (n_z - 1) / 2`,
 `n_z` the number of the full neighbours of `z`, then with a chemical potential `ξ` and
 `h = N ξ - κ₁` it is, up to a constant, the sum over the vertices `z` of the other sublattice of
-`h / 2`, `0`, `W - h / 2` for `n_z = 0, 1, 2` (`LGT.YangMills.MatterSites.HasFillingEnergy.wall`), because
-`2 K = ∑_z n_z` on a ring.
+`h / 2`, `0`, `W - h / 2` for `n_z = 0, 1, 2` (`LGT.YangMills.MatterSites.HasFillingEnergy.wall`),
+because `2 K = ∑_z n_z` on a ring.
 -/
 
 open ManyBody MeasureTheory LGT.FluxTail LGT.LocalCutoff LGT.PatternGap LGT.ProductVacuum

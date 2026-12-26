@@ -18,9 +18,9 @@ fillings in the orders two to four are, with the chemical potential,
 
 `n_z` the number of the full neighbours of the vertex `z` of the other sublattice, and
 `0 < h < 2 W`. If the terms of the fifth order are small compared to `J₂ = min(h / 2, W - h / 2)`,
-the Hamiltonian has on the gauge-invariant states, for all numbers of fermions together, two low energies, in a
-window that is exponentially small in the length of the ring, and the gap `(1 - ε) J₂` above them
-(`LGT.YangMills.MatterSites.exists_crystal`).
+the Hamiltonian has on the gauge-invariant states, for all numbers of fermions together, two low
+energies, in a window that is exponentially small in the length of the ring, and the gap
+`(1 - ε) J₂` above them (`LGT.YangMills.MatterSites.exists_crystal`).
 
 The energies `D₀` that `LGT.YangMills.MatterSites.wallEnergy` gives to the vertices of `A` that are
 neither empty nor full do not occur in the Hamiltonian. On the gauge-invariant states such a vertex
