@@ -1835,6 +1835,7 @@ import LGTLean.Reduction.ColourSinglet.Hamiltonian
 import LGTLean.Reduction.ColourSinglet.Hopping
 import LGTLean.Reduction.ColourSinglet.Truncation
 import LGTLean.Reduction.ColumnBound
+import LGTLean.Reduction.ColumnRelabel
 import LGTLean.Reduction.CommonEigenvector
 import LGTLean.Reduction.CommutingSymmetry
 import LGTLean.Reduction.CompactGroupProtection
