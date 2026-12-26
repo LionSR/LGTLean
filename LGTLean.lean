@@ -423,6 +423,8 @@ import LGTLean.Models.Schwinger.Species
 import LGTLean.Models.Schwinger.Truncation
 import LGTLean.Models.StaggeredRing.Shift
 import LGTLean.Models.StaggeredRing.Translation
+import LGTLean.Models.StrictConfinement.Defs
+import LGTLean.Models.StrictConfinement.StrongFragmentation
 import LGTLean.Models.TJz.Binomial
 import LGTLean.Models.TJz.Bulk
 import LGTLean.Models.TJz.Correlations
