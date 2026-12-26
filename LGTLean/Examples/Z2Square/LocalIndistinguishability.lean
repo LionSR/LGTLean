@@ -20,8 +20,10 @@ in a ball of radius `L/8`. For every `κ < l |β|`, `l` the critical value of
 * `|⟨ψ_s, O ψ_s⟩ - ⟨ψ_1, O ψ_1⟩| ≤ C e^{-cL}` for normalized states
 
 (`LGT.Z2.HasLocalIndistinguishability`, `LGT.Z2.exists_localIndistinguishability`). Together with
-the four exponentially close levels and the gap above them this is topological order in the sense of
-S. Bravyi, M. B. Hastings and S. Michalakis, arXiv:1001.0344, for the operators above.
+the four exponentially close levels and the gap above them this is topological order for operators
+on regions of a fixed size. The condition of S. Bravyi, M. B. Hastings and S. Michalakis,
+arXiv:1001.0344, is stronger: it asks for squares with a side that grows with `L`, and for a second
+property of the ground states of smaller regions.
 
 *Proof.* The operators `O` commute with the 't Hooft loops, which gives the first statement. In the
 dual Ising model `ψ_s` is the ground state with periodic or antiperiodic boundary conditions, `X_e`
