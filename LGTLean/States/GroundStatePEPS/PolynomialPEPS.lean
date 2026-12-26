@@ -35,6 +35,10 @@ coefficient `-c` with `48 e c < Δ`. Then for every `L` the ground state is uniq
 least `Δ - 8 e c`, and is within `2 / L` of a gauge-invariant projected entangled pair state of bond
 dimension at most `C L^κ`, with constants that do not depend on `L`.
 
+Both follow from a theorem on variables of any kind at the vertices of the square and a local
+constraint in place of Gauss' law (`LGT.GroundStatePEPS.exists_isGridPEPS_of_isGapped`). It is also
+used for theories with fermions, in `LGTLean/States/GroundStatePEPS/Fermions.lean`.
+
 The gauge-invariant projected entangled pair states with electric fluxes on the bonds were
 introduced as a variational class in arXiv:1407.1025 and arXiv:1511.08426, where they are motivated
 by the area law. The theorems say that this class contains approximations of the ground states with
@@ -62,16 +66,46 @@ namespace LGT
 
 namespace GroundStatePEPS
 
-universe u
+universe u v
 
 variable {B G : Type*} [Fintype B] [DecidableEq B] [Nontrivial B] [AddCommGroup G]
 
 omit [DecidableEq B] in
-/-- The dimension of the space of a vertex, which carries two links. -/
-theorem two_le_card_vertex : 2 ≤ Fintype.card (Fin 2 → B) := by
-  have h := Fintype.one_lt_card (α := B)
-  rw [Fintype.card_fun, Fintype.card_fin]
-  nlinarith
+/-- The dimension of the space of a vertex, which carries `k` variables. -/
+theorem two_le_card_vertex {k : ℕ} (hk : 0 < k) : 2 ≤ Fintype.card (Fin k → B) := by
+  have : Nonempty (Fin k) := ⟨⟨0, hk⟩⟩
+  exact Fintype.one_lt_card
+
+/-- **The ground state of a gapped local Hamiltonian of variables on a grid that obeys a local
+constraint** is approximated by a projected entangled pair state of polynomial bond dimension that
+obeys the constraint exactly. The variables have the values `B`, at most `k` of them sit at a
+vertex, the terms of the Hamiltonian have the range `R` and the norm at most `J`, every variable
+occurs in at most `n` of them, the gap is at least `Δ`, and the constraint needs `m` labels on the
+edges. The constants depend on these numbers only. -/
+theorem exists_isGridPEPS_of_isGapped (b₀ : B) {k R m : ℕ} (hk : 0 < k) (hR : 1 ≤ R) (hm : 0 < m)
+    (n : ℕ) {J Δ : ℝ} (hJ0 : 0 ≤ J) (hΔ : 0 < Δ) :
+    ∃ C c : ℝ, 0 < C ∧ 0 < c ∧ ∀ L : ℕ, 2 ≤ L → ∀ (I : Type v) [Fintype I] [DecidableEq I]
+      (pos : I ↪ SquareLatticeVertex L L × Fin k) (K : Type u) [Fintype K] (S : K → Finset I)
+      (Φ : Interaction (fun _ : I ↦ B) S), (∀ j, HasGridRange pos R (S j)) →
+      (∀ i, (univ.filter fun j ↦ i ∈ S j).card ≤ n) → (∀ j, (Φ.term j).IsHermitian) →
+      (∀ j, ‖Φ.term j‖ ≤ J) → ∀ (E₀ : ℝ) (Ω : EuclideanSpace ℂ (I → B)),
+      ‖Ω‖ = 1 → IsGapped Φ.hamiltonian E₀ Δ →
+      groundSpace Φ.hamiltonian E₀ = Submodule.span ℂ {Ω} → ∀ Q : (I → B) → Prop,
+      IsLocalConstraint pos b₀ m Q → (∀ l, Ω l ≠ 0 → Q l) →
+      ∃ Ψ : EuclideanSpace ℂ (I → B), ‖Ψ‖ = 1 ∧ ‖Ψ - Ω‖ ≤ 2 / L ∧ (∀ l, Ψ l ≠ 0 → Q l) ∧
+        IsGridPEPS pos b₀ (C * (L : ℝ) ^ c) Ψ := by
+  set q := Fintype.card (Fin k → B) with hq
+  set J' : ℝ := ((k * n + k : ℕ) : ℝ) * (J + Δ) with hJ'
+  refine ⟨rangePEPSBondPrefactor q R J' Δ * m, rangePEPSBondExponent q R J' Δ,
+    mul_pos (rangePEPSBondPrefactor_pos _ _ _ _) (by exact_mod_cast hm),
+    rangePEPSBondExponent_pos _ _ _ _, ?_⟩
+  intro L hL I _ _ pos K _ S Φ hS hn hh hJ E₀ Ω hΩ hgap hspan Q hQ hs
+  have h1 := rangePolynomialPEPSApproximation_explicit (two_le_card_vertex hk) hR
+    (mul_pos (by exact_mod_cast (by omega : 0 < k * n + k)) (by positivity)) hΔ L hL _
+    (isRangeSquareGroundState_of_card_le pos (Fintype.equivFin _).symm b₀ Φ hS hn hh hJ0 hJ hΔ hΩ
+      hgap hspan)
+  obtain ⟨Ψ, h2, h3, h4, h5⟩ := exists_isGridPEPS_of_constraint hQ hm hL _ hΩ hs h1
+  exact ⟨Ψ, h2, h3, h4, by rwa [mul_right_comm] at h5⟩
 
 /-- **The ground state of a gapped gauge theory in 2+1 dimensions is a gauge-invariant projected
 entangled pair state of polynomial bond dimension.** -/
@@ -88,19 +122,11 @@ theorem exists_isLinkPEPS_of_isGapped (b₀ : B) {val : B → G} (hb : val b₀ 
       ∃ Ψ : EuclideanSpace ℂ (HypercubicOpenLink L 2 → B), ‖Ψ‖ = 1 ∧ ‖Ψ - Ω‖ ≤ 2 / L ∧
         (∀ l, Ψ l ≠ 0 → ∀ v, (hypercubicOpen L 2).divergence (fun e ↦ val (l e)) v = s v) ∧
           IsLinkPEPS b₀ (C * (L : ℝ) ^ c) Ψ := by
-  set q := Fintype.card (Fin 2 → B) with hq
-  set J' : ℝ := ((2 * n + 2 : ℕ) : ℝ) * (J + Δ) with hJ'
-  have hB : 0 < Fintype.card B := Fintype.card_pos
-  refine ⟨rangePEPSBondPrefactor q 2 J' Δ * Fintype.card B, rangePEPSBondExponent q 2 J' Δ,
-    mul_pos (rangePEPSBondPrefactor_pos _ _ _ _) (by exact_mod_cast hB),
-    rangePEPSBondExponent_pos _ _ _ _, ?_⟩
-  intro L hL K _ S Φ hS hn hh hJ E₀ Ω hΩ hgap hspan s hs
-  have h1 := rangePolynomialPEPSApproximation_explicit two_le_card_vertex one_le_two
-    (mul_pos (by positivity) (by positivity)) hΔ L hL _
-    (isRangeSquareGroundState_of_isAround (Fintype.equivFin _).symm b₀ Φ hS hn hh hJ0 hJ hΔ hΩ hgap
-      hspan)
-  obtain ⟨Ψ, h2, h3, h4, h5⟩ := exists_isLinkPEPS_of_gauss _ hb hL hΩ hs h1
-  exact ⟨Ψ, h2, h3, h4, by rwa [mul_right_comm] at h5⟩
+  obtain ⟨C, c, hC, hc, h⟩ := exists_isGridPEPS_of_isGapped.{u, 0} b₀ (k := 2) (R := 2) two_pos
+    one_le_two (m := Fintype.card B) Fintype.card_pos n hJ0 hΔ
+  exact ⟨C, c, hC, hc, fun L hL K _ S Φ hS hn hh hJ E₀ Ω hΩ hgap hspan s hs ↦
+    h L hL _ (linkPos L) K S Φ (fun j ↦ (hS j).hasGridRange) hn hh hJ E₀ Ω hΩ hgap hspan _
+      (isLocalConstraint_gauss hb s) hs⟩
 
 /-- **A gap among the physical states is enough.** -/
 theorem exists_isLinkPEPS_of_physical_gap (b₀ : B) {val : B → G} (hb : val b₀ = 0) (n : ℕ)
@@ -125,20 +151,19 @@ theorem exists_isLinkPEPS_of_physical_gap (b₀ : B) {val : B → G} (hb : val b
         (∀ l, Ψ l ≠ 0 → (hypercubicOpen L 2).divergence (fun e ↦ val (l e)) = s) ∧
           IsLinkPEPS b₀ (C * (L : ℝ) ^ c) Ψ := by
   classical
-  set q := Fintype.card (Fin 2 → B) with hq
-  set J' : ℝ := ((2 * (n + 2) + 2 : ℕ) : ℝ) * (J + Δ + Δ) with hJ'
-  have hB : 0 < Fintype.card B := Fintype.card_pos
-  refine ⟨rangePEPSBondPrefactor q 2 J' Δ * Fintype.card B, rangePEPSBondExponent q 2 J' Δ,
-    mul_pos (rangePEPSBondPrefactor_pos _ _ _ _) (by exact_mod_cast hB),
-    rangePEPSBondExponent_pos _ _ _ _, ?_⟩
-  intro L hL K _ S Φ hS hn hh hJ hG E₀ hE s Ω hΩ hs hΩE hgap
-  have h1 := rangePolynomialPEPSApproximation_explicit two_le_card_vertex one_le_two
-    (mul_pos (by positivity) (by positivity)) hΔ L hL _
-    (isRangeSquareGroundState_of_physical_gap hL (Fintype.equivFin _).symm b₀ Φ hS hn hh hJ0 hJ hG
-      hΔ hE hΩ hs hΩE hgap)
-  obtain ⟨Ψ, h2, h3, h4, h5⟩ := exists_isLinkPEPS_of_gauss _ hb hL hΩ
-    (fun l hl ↦ congrFun (hs l hl)) h1
-  exact ⟨Ψ, h2, h3, fun l hl ↦ funext (h4 l hl), by rwa [mul_right_comm] at h5⟩
+  obtain ⟨C, c, hC, hc, h⟩ := exists_isLinkPEPS_of_isGapped.{u} b₀ hb (n + 2) (add_nonneg hJ0 hΔ.le)
+    hΔ
+  refine ⟨C, c, hC, hc, fun L hL K _ S Φ hS hn hh hJ hG E₀ hE s Ω hΩ hs hΩE hgap ↦ ?_⟩
+  obtain ⟨h1, h2⟩ := isGapped_penalizedInteraction Φ hh hG hΔ hE hΩ hs hΩE hgap
+  have hS' : ∀ j, IsAround (Sum.elim S starLinks j) := Sum.rec hS (isAround_starLinks hL)
+  have hn' (e) : (univ.filter fun j ↦ e ∈ Sum.elim S starLinks j).card ≤ n + 2 := by
+    rw [card_filter, Fintype.sum_sum_type, ← card_filter, ← card_filter]
+    exact Nat.add_le_add (hn e) (card_filter_starLinks_le e)
+  obtain ⟨Ψ, h3, h4, h5, h6⟩ := h L hL _ _ (penalizedInteraction Φ val s Δ) hS' hn'
+    (isHermitian_penalizedInteraction Φ hh val s Δ)
+    (norm_penalizedInteraction_le Φ hJ0 hJ val s hΔ.le) E₀ Ω hΩ h1 h2 s fun l hl ↦
+      congrFun (hs l hl)
+  exact ⟨Ψ, h3, h4, fun l hl ↦ funext (h5 l hl), h6⟩
 
 /-! ### Strong coupling -/
 
