@@ -11,6 +11,7 @@ import LGTLean.DualWeights.NegativeTerm
 import LGTLean.DualWeights.NegativeWeight
 import LGTLean.DualWeights.ResolvedWeight
 import LGTLean.DualWeights.ScalarBaryons
+import LGTLean.DualWeights.ScalarMesons
 import LGTLean.DualWeights.SpecialUnitaryHaar
 import LGTLean.DualWeights.UnitaryTerm
 import LGTLean.Euclidean.ImaginaryUnits
@@ -109,9 +110,11 @@ import LGTLean.Examples.DihedralDigital
 import LGTLean.Examples.EvenFermionClustering
 import LGTLean.Examples.FermionClustering
 import LGTLean.Examples.FermionLatticePlanar
+import LGTLean.Examples.FermionThermalNetwork
 import LGTLean.Examples.FluxPictureU1
 import LGTLean.Examples.FluxTailU1
 import LGTLean.Examples.GaugeAlgebraAreaLaw
+import LGTLean.Examples.GaugeOrderParameter
 import LGTLean.Examples.GaussianOverlap
 import LGTLean.Examples.HiggsStringBreaking
 import LGTLean.Examples.InvariantVacuumU1
@@ -305,6 +308,7 @@ import LGTLean.Examples.PenaltySpinDiracAlternative
 import LGTLean.Examples.PenaltySpinFermion
 import LGTLean.Examples.PenaltySpinSpectrum
 import LGTLean.Examples.PeriodicGaussianSums
+import LGTLean.Examples.PlacedBonds
 import LGTLean.Examples.PlacedFermionAreaLaw
 import LGTLean.Examples.PlacedFermionGap
 import LGTLean.Examples.PlacedFermionTerms
@@ -323,6 +327,7 @@ import LGTLean.Examples.SU2HalfGenerators
 import LGTLean.Examples.SU2HalfHyperfine
 import LGTLean.Examples.SU2Prepotential
 import LGTLean.Examples.SchwingerBosons
+import LGTLean.Examples.SpecialUnitaryFermionThermal
 import LGTLean.Examples.SpecialUnitaryFermions
 import LGTLean.Examples.SpecialUnitaryLightFermionPEPS
 import LGTLean.Examples.SpecialUnitaryLightFermions
@@ -337,6 +342,12 @@ import LGTLean.Examples.SquareLinkNeighbours
 import LGTLean.Examples.StaggeredFermionAreaLaw
 import LGTLean.Examples.StaggeredFermionPEPS
 import LGTLean.Examples.StaggeredFlavours
+import LGTLean.Examples.StaggeredOnsager.Charges
+import LGTLean.Examples.StaggeredOnsager.Clifford
+import LGTLean.Examples.StaggeredOnsager.Flavor
+import LGTLean.Examples.StaggeredOnsager.Generators
+import LGTLean.Examples.StaggeredOnsager.Taste
+import LGTLean.Examples.StaggeredOnsager.TasteAlgebra
 import LGTLean.Examples.StaggeredPhases
 import LGTLean.Examples.StaggeredQEDScreening
 import LGTLean.Examples.StaggeredQEDStringBreaking
@@ -542,6 +553,9 @@ import LGTLean.Models.ChargedScalar.StrongCoupling
 import LGTLean.Models.CompactGroupFermion.Hypercubic
 import LGTLean.Models.CompactGroupFermion.LoopMethod
 import LGTLean.Models.CompactGroupFermion.Rotation
+import LGTLean.Models.CubicDimer.Count
+import LGTLean.Models.CubicDimer.DecayRate
+import LGTLean.Models.CubicDimer.Defs
 import LGTLean.Models.Digitization.GridDisplacement
 import LGTLean.Models.Digitization.LevelLimit
 import LGTLean.Models.Digitization.ShiftAverage
@@ -844,6 +858,7 @@ import LGTLean.Models.SU3Vertex.Invariant
 import LGTLean.Models.SU3Vertex.RationalOverlaps
 import LGTLean.Models.SU3Vertex.SectorInvariance
 import LGTLean.Models.SU3Vertex.SeventhCasimir
+import LGTLean.Models.SYMQuantumMechanics.ZeroFermionSector
 import LGTLean.Models.Schwinger.ChainTree
 import LGTLean.Models.Schwinger.ChargeTransport
 import LGTLean.Models.Schwinger.Cutoff
@@ -872,6 +887,8 @@ import LGTLean.Models.Schwinger.StrongCoupling
 import LGTLean.Models.Schwinger.Truncation
 import LGTLean.Models.StaggeredRing.Shift
 import LGTLean.Models.StaggeredRing.Translation
+import LGTLean.Models.StrictConfinement.Defs
+import LGTLean.Models.StrictConfinement.StrongFragmentation
 import LGTLean.Models.TJz.Binomial
 import LGTLean.Models.TJz.Bulk
 import LGTLean.Models.TJz.Correlations
@@ -941,6 +958,7 @@ import LGTLean.Models.YangMills.Fermions
 import LGTLean.Models.YangMills.FillingCoupling
 import LGTLean.Models.YangMills.FluxSymmetry
 import LGTLean.Models.YangMills.FluxTail
+import LGTLean.Models.YangMills.FreeParity
 import LGTLean.Models.YangMills.GapFromRegister
 import LGTLean.Models.YangMills.GaugeAlgebraEntropy
 import LGTLean.Models.YangMills.GaugeAlgebraSectors
@@ -1038,7 +1056,11 @@ import LGTLean.Models.Z2Pseudogenerator.PeriodicWeights
 import LGTLean.Models.Z2Pseudogenerator.PowerProtection
 import LGTLean.Models.Z2Pseudogenerator.Resonance
 import LGTLean.Models.Z2Pseudogenerator.Violation
+import LGTLean.Models.Z2Ring.Control
 import LGTLean.Models.Z2Ring.LieAlgebra
+import LGTLean.Models.Z2Ring.LinkControl
+import LGTLean.Models.Z2Ring.LinkModel
+import LGTLean.Models.Z2Ring.LinkTrace
 import LGTLean.Models.Z2Ring.Qubits
 import LGTLean.Models.Z2Ring.Spectrum
 import LGTLean.Models.Z2Staircase.Action
@@ -1081,6 +1103,7 @@ import LGTLean.Net.ChannelMass
 import LGTLean.Net.Charge
 import LGTLean.Net.ChargeCost
 import LGTLean.Net.ChiralCurrent
+import LGTLean.Net.CircuitControl
 import LGTLean.Net.CircuitSubspace
 import LGTLean.Net.ClusterCounting
 import LGTLean.Net.ColumnChain
@@ -1101,6 +1124,7 @@ import LGTLean.Net.CosetLength
 import LGTLean.Net.CovariantShift
 import LGTLean.Net.CrossingTermTails
 import LGTLean.Net.CubeCocycle
+import LGTLean.Net.CutPenalty
 import LGTLean.Net.CutoffDecay
 import LGTLean.Net.CutoffFlow
 import LGTLean.Net.CutoffHeight
@@ -1410,6 +1434,7 @@ import LGTLean.Net.QuadraticForm
 import LGTLean.Net.QuasiLocal
 import LGTLean.Net.QuasiLocalDynamics
 import LGTLean.Net.QuasiLocalPropagator
+import LGTLean.Net.RankOneLie
 import LGTLean.Net.RedundantInformation
 import LGTLean.Net.ReflectionMaximum
 import LGTLean.Net.RegionRedundantInformation
@@ -1848,6 +1873,7 @@ import LGTLean.Reduction.EnergyDensityProduct
 import LGTLean.Reduction.EnergyDensityShift
 import LGTLean.Reduction.EnergyDerivative
 import LGTLean.Reduction.ExternalCharge
+import LGTLean.Reduction.FamilyProjection
 import LGTLean.Reduction.FermionAverage
 import LGTLean.Reduction.FermionElimination.AuxiliaryModes
 import LGTLean.Reduction.FermionElimination.AuxiliaryU1
@@ -1893,6 +1919,7 @@ import LGTLean.Reduction.FermionFockCAR
 import LGTLean.Reduction.FermionOneParticle
 import LGTLean.Reduction.FermionScreening
 import LGTLean.Reduction.FilledFermionBilinear
+import LGTLean.Reduction.FilteredHeights
 import LGTLean.Reduction.FilteredOrderParameter
 import LGTLean.Reduction.FiniteVolume
 import LGTLean.Reduction.FluxDuality
@@ -1937,6 +1964,7 @@ import LGTLean.Reduction.GroundStateSymmetry
 import LGTLean.Reduction.GroundStateTransform
 import LGTLean.Reduction.GroupFourierNorm
 import LGTLean.Reduction.HeightConcentration
+import LGTLean.Reduction.HeightGrowth
 import LGTLean.Reduction.HeisenbergPicture
 import LGTLean.Reduction.HypercubicEnergyDensity
 import LGTLean.Reduction.HypercubicGauge
@@ -1962,13 +1990,16 @@ import LGTLean.Reduction.LocalStability
 import LGTLean.Reduction.LocalTail
 import LGTLean.Reduction.LocalTransfer
 import LGTLean.Reduction.LocalTruncation
+import LGTLean.Reduction.LowStateHeights
 import LGTLean.Reduction.NetExtension
 import LGTLean.Reduction.OneComponentNorms
 import LGTLean.Reduction.ParityOrders
+import LGTLean.Reduction.PenaltyHeightGrowth
 import LGTLean.Reduction.PlanarSymmetry
 import LGTLean.Reduction.PositionParity
 import LGTLean.Reduction.PositionParityEntropy
 import LGTLean.Reduction.PositionParityGap
+import LGTLean.Reduction.PositionParityThermal
 import LGTLean.Reduction.PositionSign
 import LGTLean.Reduction.PositiveEnergy
 import LGTLean.Reduction.PositiveGroundState
@@ -1993,6 +2024,7 @@ import LGTLean.Reduction.ProductVacuum.ExchangeDressing
 import LGTLean.Reduction.ProductVacuum.ExcitationNorm
 import LGTLean.Reduction.ProductVacuum.Expectation
 import LGTLean.Reduction.ProductVacuum.FermionNet
+import LGTLean.Reduction.ProductVacuum.FermionNetDynamics
 import LGTLean.Reduction.ProductVacuum.FermionicCut
 import LGTLean.Reduction.ProductVacuum.FillingBound
 import LGTLean.Reduction.ProductVacuum.FillingGap

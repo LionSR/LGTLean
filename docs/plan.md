@@ -2544,6 +2544,15 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   (`Models/EastModel/`), a kinetically constrained model and not a gauge theory: the fraction of
   frozen sites converges to `1 - (n / n_c)²` below `n_c = 1 / (r + 1)`. See
   `docs/conjectures/dynamics_candidates.md`
+- [x] strong fragmentation from strict confinement, arXiv:1912.04300 (`Models/StrictConfinement/`): in
+  the spin chain of the strongly confined `ℤ₂` gauge theory with fermions, a fragment is at most the
+  part `(4 / φ) L² (φ / 2)^L` of the largest symmetry sector. The step from the gauge theory to the spin
+  chain is not formalized. See `docs/conjectures/dynamics_candidates.md`
+- [x] fragmentation of the cubic dimer model with maximal winding, arXiv:2508.03802
+  (`Models/CubicDimer/`): the decomposition into layers and bounds on the number of states. That the
+  part of the largest fragment decays with a smaller rate than the source claims is conditional on the
+  limit of the windings of dimers on a torus (arXiv:1310.2603), a named hypothesis `WindingLimit`. See
+  `docs/conjectures/dynamics_candidates.md`
 - [x] infinite sets of sites: every bound of the local transformation, the Lieb–Robinson bounds and
   the driven version in finite regions of any set of sites, with constants and effective potentials
   that do not depend on the region, for norms with any submultiplicative weight; the
@@ -3573,8 +3582,8 @@ volume (the library's own statements; the question is in the outlook of 2110.069
 - [x] `DualWeights/`: the strong coupling expansion of pure `SU(N)` Yang–Mills theory has negative
   weights `W(n, n̄)` for all `N ≥ 2` and `d ≥ 4`, and negative terms `W(n, n̄, λ)` for `U(2)` and
   `SU(2)` and `d ≥ 3`, against arXiv:1811.02817 and arXiv:1911.08389 (Euclidean); self-contained, record in `docs/conjectures/dual_yang_mills_weights.md`
-- [x] `DualWeights/ScalarBaryons.lean`: scalar QCD at strong coupling with `N_f ≥ 5` flavors has a
-  negative weight for given baryon flavors on the links, against the conjecture of arXiv:1710.08243
+- [x] `DualWeights/ScalarBaryons.lean`, `DualWeights/ScalarMesons.lean`: scalar QCD at strong coupling
+  with `N_f ≥ 4` flavors has a negative weight for flavor-dependent exponents, against the conjecture of arXiv:1710.08243
   (Euclidean); self-contained, record in `docs/conjectures/positivity_claims.md`
 - [x] `StrongCoupling/`: negative weights in two-flavor strong coupling QCD in continuous time at
   nonzero baryon number, against arXiv:2212.11328 and arXiv:2112.11875, and the sign of every weight; the model of a site is
@@ -3737,7 +3746,7 @@ At a temperature above zero the mutual information obeys an area law without a g
 (`Net/{ThermalFamily,ThermalEntropy,DensityExpectation}.lean`, `Reduction/{ThermalState,ThermalAreaLaw}.lean`, `Examples/CompactGroupThermal.lean`, `LGT.YangMills.exists_thermalState_specialUnitary`);
 on the gauge-invariant states it holds for lattices with translations (`Net/{KernelOperator,SectorTrial,SymmetricThermal,SectorSeparator,SeparatorThermal,PartSymmetry}.lean`, `Reduction/{SymmetricThermalAreaLaw,SiteEnergyEntropy,ThermalMeanEnergy}.lean`,
 `Models/YangMills/GaugeThermal.lean`, `Examples/{CompactGroupPhysicalThermal,SpecialUnitaryPhysicalThermal}.lean`, `LGT.YangMills.exists_physicalThermalState_specialUnitary`);
-the thermal state on the gauge-invariant states is within `ε` of a gauge-invariant tensor network with a bond dimension that is quasi-polynomial in the size of the lattice, without a cutoff, for matter operators that commute at different vertices (`Net/{OperatorNetwork,PolymerNetwork,ThermalCluster,ThermalNetwork,SquareRootDistance,ThermalCutoff,ThermalCompression}.lean`, `Reduction/{ThermalNetworkCutoff,ThermalNetworkBound}.lean`, `Models/YangMills/SymmetryProjections.lean`, `States/PEPS/{OperatorNetwork,LatticeBonds}.lean`, `Examples/CompactGroupThermalNetwork.lean`, `LGT.YangMills.IsLinkBasis.exists_thermal_network`); with fermions this is on paper only, see `docs/conjectures/thermal_states.md`.
+the thermal state on the gauge-invariant states is within `ε` of a gauge-invariant tensor network with a bond dimension that is quasi-polynomial in the size of the lattice, without a cutoff, for matter operators that commute at different vertices (`Net/{OperatorNetwork,PolymerNetwork,ThermalCluster,ThermalNetwork,SquareRootDistance,ThermalCutoff,ThermalCompression}.lean`, `Reduction/{ThermalNetworkCutoff,ThermalNetworkBound}.lean`, `Models/YangMills/SymmetryProjections.lean`, `States/PEPS/{OperatorNetwork,LatticeBonds}.lean`, `Examples/CompactGroupThermalNetwork.lean`, `LGT.YangMills.IsLinkBasis.exists_thermal_network`); with fermions, in two space dimensions, the same holds for the state in an encoding with an auxiliary `ℤ₂` field that makes the hopping terms local (`Reduction/{FamilyProjection,PositionParityThermal}.lean`, `Models/YangMills/FreeParity.lean`, `Examples/{PlacedBonds,FermionThermalNetwork,SpecialUnitaryFermionThermal}.lean`, `LGT.YangMills.IsLinkBasis.exists_fermion_thermal_network`); open: more than two space dimensions, and a network without the encoding, see `docs/conjectures/thermal_states.md`.
 The same bounds hold for the algebra of the gauge-invariant operators of a region (`Examples/GaugeAlgebraAreaLaw.lean`,
 `Net/{Ampliation,DensityOperator,IrreducibleSubspaces,AlgebraEntropy,AlgebraEntropyLower}.lean`, to be moved to QICLean), and for
 the gauge field of a compact matrix group this entropy is the sum over the sectors of the electric centre
@@ -3872,7 +3881,10 @@ extreme, a statement given without proof in arXiv:2305.07012, and a frozen extre
 Variational circuits for the `ℤ₂` gauge theory on a ring (`Models/Z2Ring/`, record in
 [`conjectures/z2_ansatz_lie_algebra.md`](conjectures/z2_ansatz_lie_algebra.md)): the Lie algebra generated by the hopping and mass terms on the
 subspace of the initial state is `su(2)^{⊕⌈N/4⌉}` for every even `N ≥ 4`, a statement read off numerical data in arXiv:2606.05719.
-`Net/SU2Current.lean`, `Net/ChiralCurrent.lean`, `Net/CyclicLieAlgebra.lean`, `Net/CircuitSubspace.lean` and
+For the families `B` and `C` of circuits of that paper, with the gauge term, it is `su(W)`, and for the family `A` it contains `su(W)`. Left: the trace of the
+mass term for the family `A`, and the family `D`.
+`Net/SU2Current.lean`, `Net/ChiralCurrent.lean`, `Net/CyclicLieAlgebra.lean`, `Net/CircuitSubspace.lean`,
+`Net/CircuitControl.lean`, `Net/RankOneLie.lean` and
 `Realization/FermionChiralCurrent.lean` are to be moved to QICLean.
 
 Nearest neighbour valence bond states (`Net/PolygonCell.lean`, `Net/ValenceBondIndependence.lean`, record in

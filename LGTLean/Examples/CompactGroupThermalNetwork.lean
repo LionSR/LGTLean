@@ -35,9 +35,11 @@ the bond dimension is quasi-polynomial in `K/ε`.
 * `LGT.YangMills.exists_thermal_network_specialUnitary` — pure `SU(N)` theory with the
   Kogut–Susskind couplings on the torus `(ℤ_L)^d`, every `N ≥ 2`, `d` and `g ≠ 0`.
 
-**What is not proved.** Fermions are not covered: with the Jordan–Wigner strings the hopping terms
-are not local. The bound grows with `β₀`; nothing is said about ground states. That the positive
-operator `σ` has a purification with a small bond dimension is not stated, and no efficient
+Fermions are in `LGTLean/Examples/FermionThermalNetwork.lean`: with the Jordan–Wigner strings the
+hopping terms are not local, and the state is first encoded in a system with an auxiliary field.
+
+**What is not proved.** The bound grows with `β₀`; nothing is said about ground states. That the
+positive operator `σ` has a purification with a small bond dimension is not stated, and no efficient
 contraction is claimed.
 
 *Proof.* `LGT.exists_network_thermal_bound` for the energies of the links and vertices. The
@@ -87,22 +89,6 @@ structure IsLatticeGibbsState {V : Type uV} {E : Type uE} {P : Type*} [Fintype V
   weight_eq : ∀ k, p k = Real.exp (-(β₀ * lam k)) / z
   /-- Their sum is one. -/
   hasSum : HasSum p 1
-
-/-- **A gauge-invariant tensor network near a state** `ρ = ∑_k p_k |ψ_k⟩⟨ψ_k|` in trace norm: a
-density matrix `σ` between finitely many states `s` of every link and vertex, invariant under the
-symmetries `𝒰`, with `|tr (ρ O) - tr (σ O)| ≤ ε ‖O‖` for all bounded operators `O`, that is a
-tensor network with tensors at the links and vertices and bonds between a link and its ends, of
-bond dimension at most `χ`. -/
-def HasNetworkApproximation {V : Type uV} {E : Type uE} [Fintype V] [DecidableEq V]
-    [Fintype E] [DecidableEq E] {X : Type*} (Λ : Lattice V E)
-    (𝒰 : Set (ConfigL2 (E ⊕ V) X →L[ℂ] ConfigL2 (E ⊕ V) X)) {η : Type*}
-    (ψ : η → ConfigL2 (E ⊕ V) X) (p : η → ℝ) (ε χ : ℝ) : Prop :=
-  ∃ (s : E ⊕ V → Finset X) (σ : Matrix (∀ e, s e) (∀ e, s e) ℂ) (d : E × Bool → ℕ),
-    σ.PosSemidef ∧ σ.trace = 1 ∧ (∀ U ∈ 𝒰, compressMatrix (boxConfig s) U * σ = σ) ∧
-    HasOperatorNetwork (incidence Λ) d σ ∧ (∀ b, (d b : ℝ) ≤ χ) ∧
-    ∀ (O : ConfigL2 (E ⊕ V) X →L[ℂ] ConfigL2 (E ⊕ V) X) {x : ℂ},
-      HasSum (fun k ↦ (p k : ℂ) * ⟪ψ k, O (ψ k)⟫_ℂ) x →
-      ‖x - (σ * compressMatrix (boxConfig s) O).trace‖ ≤ ε * ‖O‖
 
 variable [TopologicalSpace G] [CompactSpace G] [MeasurableSpace G] [BorelSpace G]
   [IsTopologicalGroup G] {ι : Type*} [Fintype ι] [DecidableEq ι] {μ : Measure G}
@@ -225,7 +211,7 @@ theorem IsLinkBasis.exists_thermal_network [Finite m] (hb : IsLinkBasis μ hD hU
       ∃ (η : Type (max uκ um uV uE)) (ψ : η → ConfigL2 (E ⊕ V) (κ × m)) (lam p : η → ℝ) (z : ℝ),
         IsLatticeGibbsState b bm ev o μ₀ Λ matter plaq a M β t β₀ ψ lam p z ∧
         ∀ ε : ℝ, 0 < ε → ε ≤ 1 →
-          HasNetworkApproximation Λ (physicalSymmetries b bm Λ matter o μ₀) ψ p ε
+          HasNetworkApproximation (incidence Λ) (physicalSymmetries b bm Λ matter o μ₀) ψ p ε
             (Real.exp (C * (1 + β₀) * Real.log ((Fintype.card V + Fintype.card E + Fintype.card P) *
               (1 + β₀ + 1 / β₀) / ε) ^ 2)) := by
   classical
@@ -372,20 +358,8 @@ theorem IsLinkBasis.exists_thermal_network [Finite m] (hb : IsLinkBasis μ hD hU
     (fun k ↦ (mem_physicalSubspace_iff_localProjection hl hr hMu o μ₀).1 (h2 k))
     (fun x hx ↦ h3 x ((mem_physicalSubspace_iff_localProjection hl hr hMu o μ₀).2 hx)) hε hε1
   refine ⟨s, σ, D', hσ, hσ1, fun U hU ↦ ?_, hnet, hbond, hO⟩
-  -- the symmetries
   obtain ⟨i, hi⟩ := mem_physicalSymmetries_iff.1 hU
-  have h4 : U * localProjection b bm Λ matter o μ₀ i = localProjection b bm Λ matter o μ₀ i := by
-    refine ContinuousLinearMap.ext fun x ↦ ?_
-    refine fixedProjection_apply_eq_self_iff.1 ?_ U hi
-    exact congrArg (fun X : ConfigL2 (E ⊕ V) (κ × m) →L[ℂ] _ ↦ X x)
-      (isStarProjection_localProjection o μ₀ i).isIdempotentElem.eq
-  have h5 : ∀ a, ∀ x, (∀ b, boxConfig s b ≠ x) → U (ketL2 x) (boxConfig s a) = 0 := fun a x hx ↦ by
-    by_contra h0
-    have h6 : ∀ s', u s' (boxConfig s a s') = u s' (x s') := fun s' ↦ by
-      by_contra h7
-      exact h0 (hcons U hU _ _ s' h7)
-    exact hx (fun s' ↦ ⟨x s', hlevel s' _ (a s').property _ (h6 s')⟩) rfl
-  rw [← hPσ i, ← Matrix.mul_assoc, ← compressMatrix_mul_of_conserve _ h5, h4]
+  exact compressMatrix_fixedProjection_mul hlevel (hcons U hU) hi (hPσ i)
 
 /-! ### The pure theory -/
 
@@ -477,7 +451,7 @@ theorem exists_thermal_network_specialUnitary (hT : IsColourBasis T) :
               (hypercubicPlaquettes L d) (fun _ ↦ g ^ 2 / 2) (fun _ _ ↦ 0)
               (fun _ ↦ -(1 / (2 * (g : ℂ) ^ 2))) (fun _ ↦ 0) β₀ ψ lam p z ∧
             ∀ ε : ℝ, 0 < ε → ε ≤ 1 →
-              HasNetworkApproximation (hypercubicTorus L d)
+              HasNetworkApproximation (incidence (hypercubicTorus L d))
                 (physicalSymmetries b (Module.Basis.singleton Unit ℂ) (hypercubicTorus L d)
                   (fun _ ↦ Matter.trivial (specialUnitaryHom n) (Module.End ℂ ℂ)) o ()) ψ p ε
                 (Real.exp (C * (1 + β₀) * Real.log ((Fintype.card (Fin d → ZMod L) +

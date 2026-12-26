@@ -300,16 +300,20 @@ their publishers. The top-level `LICENSE` does not apply to them.
 | [arXiv:2104.06423v1](https://arxiv.org/abs/2104.06423v1) | Permanent of random matrices from representation theory: moments, numerics, concentration, and comments on hardness of boson-sampling | Sepehr Nezami | `general.tex` | non-exclusive-distrib 1.0 |
 | [arXiv:hep-lat/0701004v2](https://arxiv.org/abs/hep-lat/0701004v2) | Chiral Lattice Gauge Theories and The Strong Coupling Dynamics of a Yukawa-Higgs Model with Ginsparg-Wilson Fermions | Joel Giedt, Erich Poppitz | `chilatt3.tex` | assumed 1991-2003 |
 | [arXiv:1710.11101v4](https://arxiv.org/abs/1710.11101v4) | Why is the mission impossible? Decoupling the mirror Ginsparg-Wilson fermions in the lattice models for two-dimensional abelian chiral gauge theories | Yoshio Kikukawa | `mirrorGWF2-replace3.tex` | arXiv nonexclusive |
-| [arXiv:hep-lat/0310062v2](https://arxiv.org/abs/hep-lat/0310062v2) | The chiral condensate of strongly coupled QCD in the 't Hooft limit | G. Grignani, D. Marmottini, P. Sodano | `main.tex` | assumed 1991-2003 |
-| [arXiv:hep-lat/9912038v1](https://arxiv.org/abs/hep-lat/9912038v1) | The Strongly Coupled 't Hooft Model on the Lattice | F. Berruto, G. Grignani, P. Sodano | `main.tex` | assumed 1991-2003 |
-| [arXiv:2010.15337v3](https://arxiv.org/abs/2010.15337v3) | Quasi-Locality Bounds for Quantum Lattice Systems. Part II. Perturbations of Frustration-Free Spin Models with Gapped Ground States | B. Nachtergaele, R. Sims, A. Young | `main.tex` | arXiv nonexclusive |
-| [arXiv:2209.06031v7](https://arxiv.org/abs/2209.06031v7) | Spontaneous Mass Generation and Chiral Symmetry Breaking in a Lattice Nambu–Jona-Lasinio Model | Y. Goto, T. Koma | `main.tex` | arXiv nonexclusive |
 | [arXiv:2508.03802v1](https://arxiv.org/abs/2508.03802v1) | Geometric fragmentation and anomalous thermalization in cubic dimer model | J. Steinegger, D. Banerjee, E. Huffman, L. Rammelmüller | `arXiv.tex` | CC BY 4.0 |
 | [arXiv:1310.2603v2](https://arxiv.org/abs/1310.2603v2) | On the asymptotics of dimers on tori | R. W. Kenyon, N. Sun, D. B. Wilson | `torus.tex` | non-exclusive-distrib 1.0 |
 | [arXiv:1601.06354v1](https://arxiv.org/abs/1601.06354v1) | Domino Tilings of the Torus | F. Impellizieri | `Diss_Fillipo.tex` | non-exclusive-distrib 1.0 |
 | [arXiv:1912.04300v3](https://arxiv.org/abs/1912.04300v3) | Hilbert-Space Fragmentation from Strict Confinement | Z.-C. Yang, F. Liu, A. V. Gorshkov, T. Iadecola | `manuscript_v3.tex` | non-exclusive-distrib 1.0 |
 | [arXiv:2604.12880v1](https://arxiv.org/abs/2604.12880v1) | On the large genus of Hurwitz numbers | Davide Accadia, Danilo Lewański, Giulio Ruzza | `main_large_g.tex` | non-exclusive-distrib 1.0 |
 | [arXiv:2612.31266v1](https://arxiv.org/abs/2612.31266v1) | Simple real zeros of genus-zero deformed monotone Hurwitz polynomials | Bowen Zuo, Xiaojuan Luo | `real-rootedness.tex` | non-exclusive-distrib 1.0 |
+| [arXiv:2610.31653v2](https://arxiv.org/abs/2610.31653v2) | Onsager Algebras and Lattice Fermions | Ioanna Kourkoulou, David Tong | `staggering.tex` | CC BY 4.0 |
+| [arXiv:2612.10180v2](https://arxiv.org/abs/2612.10180v2) | Onsager ladders, taste-splitting mass and domain wall in Hamiltonian staggered fermions | Tatsuhiro Misumi, Tetsuya Onogi, Tatsuya Yamaoka | `main_v9.tex` | CC BY 4.0 |
+| [arXiv:hep-lat/0310062v2](https://arxiv.org/abs/hep-lat/0310062v2) | The chiral condensate of strongly coupled QCD in the 't Hooft limit | G. Grignani, D. Marmottini, P. Sodano | `main.tex` | assumed 1991-2003 |
+| [arXiv:hep-lat/9912038v1](https://arxiv.org/abs/hep-lat/9912038v1) | The Strongly Coupled 't Hooft Model on the Lattice | F. Berruto, G. Grignani, P. Sodano | `main.tex` | assumed 1991-2003 |
+| [arXiv:2010.15337v3](https://arxiv.org/abs/2010.15337v3) | Quasi-Locality Bounds for Quantum Lattice Systems. Part II. Perturbations of Frustration-Free Spin Models with Gapped Ground States | B. Nachtergaele, R. Sims, A. Young | `main.tex` | arXiv nonexclusive |
+| [arXiv:2209.06031v7](https://arxiv.org/abs/2209.06031v7) | Spontaneous Mass Generation and Chiral Symmetry Breaking in a Lattice Nambu–Jona-Lasinio Model | Y. Goto, T. Koma | `main.tex` | arXiv nonexclusive |
+| [arXiv:1410.0235v1](https://arxiv.org/abs/1410.0235v1) | Loop formulation of supersymmetric Yang-Mills quantum mechanics | Kyle Steinhauer, Urs Wenger | `lfoSYMQM.tex` | non-exclusive-distrib 1.0 |
+| [arXiv:2502.14421v2](https://arxiv.org/abs/2502.14421v2) | Bootstrapping SU(3) Lattice Yang-Mills Theory | Yuanhong Guo, Zeyu Li, Gang Yang, Guorui Zhu | `BootstrapSU3_JHEP_v2.tex` | non-exclusive-distrib 1.0 |
 
 arXiv:2410.18947, arXiv:2206.08909 and arXiv:2110.06942 are published under CC BY 4.0 and could be vendored with
 attribution; they are kept link only so that the directory has one rule.
