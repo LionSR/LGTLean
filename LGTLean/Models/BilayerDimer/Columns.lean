@@ -621,16 +621,26 @@ theorem pathElt_colsOf (ht : ∀ φ, t * a φ = a (φ + 1) * t) (hs : IsState X 
 
 end Product
 
-/-- The flux of a state is the one of its columns. -/
-theorem pathShift_colsOf (hs : IsState X s) : pathShift false (colsFrom s 0 X) = flux X s 0 := by
-  have h := pathElt_colsOf (a := fun _ ↦ 1) (t := Multiplicative.ofAdd (1 : ℤ)) (by simp) hs
-  have hw : word (fun _ ↦ (1 : Multiplicative ℤ)) X s = 1 := by
+/-- The chirality at the height `0` is the shift of the columns before. -/
+theorem pathShift_colsFrom {X : ℕ} {s : Occupation (2 * r)} (hs : IsState X s) {x : ℕ}
+    (hx : x ≤ X) : pathShift false (colsFrom s 0 x) = chirality s x 0 := by
+  have h := word_mul_pathElt (a := fun _ ↦ 1) (t := Multiplicative.ofAdd (1 : ℤ)) (by simp) hs x 0
+    (by omega)
+  have hw (n : ℕ) : word (fun _ ↦ (1 : Multiplicative ℤ)) n s = 1 := by
     refine List.prod_eq_one fun g hg ↦ ?_
     obtain ⟨x, -, rfl⟩ := List.mem_map.1 hg
     refine List.prod_eq_one fun g hg ↦ ?_
     obtain ⟨y, -, rfl⟩ := List.mem_map.1 hg
     simp [letter]
-  rw [pathElt_eq_ofAdd, hw, one_mul, ← ofAdd_zsmul] at h
-  simpa using h
+  have h0 : chirality s 0 0 = 0 := by simp [chirality]
+  rw [hw, hw, h0, zpow_zero, one_mul, one_mul, zero_add, ← ofAdd_zsmul] at h
+  have h1 := pathElt_eq_ofAdd false (maskOf s 0) (colsFrom s 0 x)
+  have h2 : decide (0 % 2 = 1) = false := rfl
+  rw [h2, h1] at h
+  simpa using Multiplicative.ofAdd.injective h
+
+/-- The flux of a state is the one of its columns. -/
+theorem pathShift_colsOf (hs : IsState X s) : pathShift false (colsFrom s 0 X) = flux X s 0 :=
+  pathShift_colsFrom hs le_rfl
 
 end LGT.BilayerDimer

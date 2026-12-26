@@ -816,11 +816,12 @@ two neighbouring columns. It is the map `Φ` of arXiv:2209.03109 (line 649), her
 | The same relative to the states with `W = 0` and `𝒬 = Σ_φ φ Q_φ = 0` | `exists_card_fragment_le_sector` |
 | **Finite flux density: for `|W| ≤ (1 - η) X` every fragment has at most the part `C ρ^X` of the states with the same `W`** | `exists_card_fragment_le_flux` |
 | **For `ε X ≤ |W| ≤ (1 - η) X` every set of states with flux `W` and given values of all `Q_φ` has at most the part `C ρ^X` of the states with flux `W`** | `exists_card_labels_le` |
+| At `W = 0` some set of states with given `Q_φ` has at least the part `c σ^X`, for every `σ < 1`, and some such set contains at least `c τ^X` fragments, `τ > 1` | `exists_large_label_set`, `exists_many_fragments` |
 
 The family shows that the labels are incomplete without flux. The next two lines are strong fragmentation without flux at fixed circumference, in the
 geometry and with the comparison of the source (lines 490 and 506). They include its circumference 6, where the source concludes weak fragmentation from
 the labels (lines 497 and 503). They are about the limit of large length; the constants depend on the circumference and are not explicit.
-The last two lines are the two statements of the source at finite flux (lines 497–506), on the fragments and on the sets of states with given `Q_φ`, by other routes. Only `W` is fixed there, and the second one needs a flux proportional to
+The two lines on finite flux are the two statements of the source (lines 497–506), on the fragments and on the sets of states with given `Q_φ`, by other routes. Only `W` is fixed there, and the second one needs a flux proportional to
 the length.
 
 *Argument*, in full with all constants in `docs/conjectures/bilayer_dimer_flux_free.md`: windows of the cylinder in which the

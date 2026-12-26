@@ -23,8 +23,9 @@ space". The source derives it from sampled distributions of the single `Q_φ`, w
 independent (line 491). A set of states with given `Q_φ` is a union of fragments, so the statement
 contains the one on fragments in `LGTLean/Models/BilayerDimer/FiniteFlux.lean` for these fluxes.
 
-**Not covered:** fluxes that are not proportional to the length, in particular `W = 0`. The
-constants depend on the circumference, on `ε` and on `η`, and are not explicit.
+**Not covered:** fluxes that are not proportional to the length. For `W = 0` the statement is false,
+see `LGTLean/Models/BilayerDimer/LabelsWithoutFlux.lean`. The constants depend on the circumference,
+on `ε` and on `η`, and are not explicit.
 
 **Proof.** Take signs `z_φ = ±1`, chosen independently for a number of `φ` near levels between `0`
 and `W`. The average of `Π_φ z_φ ^ (Q_φ(s) + Q_φ(s'))` over the signs is `1` for states with the
