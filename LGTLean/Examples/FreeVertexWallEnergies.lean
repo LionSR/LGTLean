@@ -204,6 +204,18 @@ theorem exists_wallSum_eq (hA : ∃ v, s v = false)
     have h5 : fullNeighbours Λ s (fun v ↦ !ν v) z₁ = 2 := by omega
     exact ⟨fun v ↦ !ν v, by omega, by rw [h1, h5]; rfl⟩
 
+/-- **The alternating filling has no walls.** -/
+theorem IsRing.wallSum_eq_zero {ν₀ : V → Bool} (hR : IsRing Λ s σ e₁ e₂ ν₀) :
+    wallSum Λ s h W ν₀ = 0 :=
+  Finset.sum_eq_zero fun z _ ↦ by
+    split_ifs with hz
+    · obtain ⟨v, hv, rfl⟩ := hR.exists_eq z hz
+      have h1 : fullNeighbours Λ s ν₀ (fullEnd Λ s (e₁ v)) = 1 := by
+        rw [hR.fullNeighbours_eq ν₀ hv, hR.alternating v hv]
+        cases ν₀ v <;> simp
+      rw [h1]; rfl
+    · rfl
+
 end Count
 
 section Configurations

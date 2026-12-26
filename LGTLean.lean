@@ -166,6 +166,7 @@ import LGTLean.Examples.FreeVertexBounds
 import LGTLean.Examples.FreeVertexCoefficients
 import LGTLean.Examples.FreeVertexCrystal
 import LGTLean.Examples.FreeVertexDensity
+import LGTLean.Examples.FreeVertexEmbedding
 import LGTLean.Examples.FreeVertexEnergy
 import LGTLean.Examples.FreeVertexForm
 import LGTLean.Examples.FreeVertexNumber
@@ -481,6 +482,7 @@ import LGTLean.Examples.QuarkMatterCrystal
 import LGTLean.Examples.QuarkMatterCrystalSpectrum
 import LGTLean.Examples.QuarkMatterDensity
 import LGTLean.Examples.QuarkMatterHalfBaryon
+import LGTLean.Examples.QuarkMatterOnsetRing
 import LGTLean.Examples.QuarkMatterPhases
 import LGTLean.Examples.QuarkMatterRing
 import LGTLean.Examples.QuarkMatterStaircase
@@ -2434,6 +2436,7 @@ import LGTLean.Reduction.EdgeString
 import LGTLean.Reduction.EdgeSymmetry
 import LGTLean.Reduction.EdgeSymmetryFactors
 import LGTLean.Reduction.EdgeSymmetryFamily
+import LGTLean.Reduction.EffectiveEmbedding
 import LGTLean.Reduction.EffectivePair
 import LGTLean.Reduction.EffectiveReach
 import LGTLean.Reduction.EffectiveSecondOrder

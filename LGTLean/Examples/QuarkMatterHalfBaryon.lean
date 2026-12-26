@@ -5,39 +5,43 @@ Authors: LGTLean contributors
 -/
 import LGTLean.Examples.FreeVertexWallEnergies
 import LGTLean.Examples.QuarkMatterCrystalSpectrum
+import LGTLean.Examples.QuarkMatterOnsetRing
 
 /-!
-# Half a baryon: the number of quarks of the crystal on an odd ring
+# Half a baryon: the number of quarks of the crystal on rings of all even lengths
 
 The model is that of `LGTLean/Examples/QuarkMatterCrystal.lean`: `SU(N)`, `N ≥ 3`, on the ring `ℤ/L`
 with staggered quarks of mass `M`, without truncation of the links; `σ = a C_F`, `Δ = min(σ, M)`,
-`W = (2 N / (σ + 2 M)³ + N / (σ (σ + 2 M)²)) τ⁴`, and `h = N (μ - μ_c)`. For `4 ∣ L` every second
-vertex of the empty sublattice contains a baryon in the ground states, for all `h` in the window
-`ε' W ≤ h ≤ (2 - ε') W`, and there are exactly `3 N L / 4` quarks
-(`LGT.YangMills.exists_crystal_spectrum`). **For `L ≡ 2` modulo `4` the empty sublattice has an odd
-number of vertices, and the alternating filling does not close**: there is at least one wall, two
-empty neighbours with the energy `h / 2` or two full ones with the energy `W - h / 2`.
+`W = (2 N / (σ + 2 M)³ + N / (σ (σ + 2 M)²)) τ⁴`, `|t_e| = τ`, and `h = N (μ - μ_c)`. For `4 ∣ L`
+every second vertex of the empty sublattice contains a baryon in the ground states. **For `L ≡ 2`
+modulo `4` the empty sublattice has an odd number of vertices, and the alternating filling does not
+close**: there is at least one wall, two empty neighbours with the energy `h / 2` or two full ones
+with the energy `W - h / 2`.
 
 `LGT.YangMills.exists_half_baryon`: for all `ε, ε' > 0` there are `x₀, C₀ > 0`, which depend on `N`,
-`ε` and `ε'` only, such that for `L ≡ 2` modulo `4`, `L > 2`, `8 L e^{-L/4} ≤ ε ε'`, `θ ≤ x₀ Δ`,
-`θ⁵ / Δ⁴ ≤ x₀ W` and hopping amplitudes that are invariant under the translation by two sites
-there is `μ_c` with `|μ_c - M - 2 τ² / (2 M + σ)| ≤ C₀ θ⁴ / Δ³`, and for the lowest energies
-`E(N₁)` of the gauge-invariant states with `N₁` quarks:
+`ε` and `ε'` only, such that for `τ ≤ x₀ Δ` there is **one number `μ_c` for the rings of all
+lengths**, `|μ_c - M - 2 τ² / (2 M + σ)| ≤ C₀ τ⁴ / Δ³`, with the following property. Let
+`τ⁵ / Δ⁴ ≤ x₀ W`, let `L > 4` with `8 L e^{-L/4} ≤ ε ε'`, let the hopping amplitudes be invariant
+under the translation by two sites, and let `E(N₁)` be the lowest energy of the gauge-invariant
+states with `N₁` quarks.
 
-* **for `ε' W ≤ h ≤ (1 - ε') W` the ground state has exactly `3 N L / 4 - N / 2` quarks**, and
-  `E(N₁) - μ N₁` is higher by at least `(1 - ε) min(h, W - h)` for every other `N₁`;
-* **for `(1 + ε') W ≤ h ≤ (2 - ε') W` it has exactly `3 N L / 4 + N / 2` quarks**, and
-  `E(N₁) - μ N₁` is higher by at least `(1 - ε) min(h - W, 2 W - h)` for every other `N₁`.
+* **For `4 ∣ L` and `ε' W ≤ h ≤ (2 - ε') W` the ground state has exactly `3 N L / 4` quarks**, and
+  `E(N₁) - μ N₁` is higher by at least `(1 - ε) min(h, 2 W - h)` for every other `N₁`.
+* **For `L ≡ 2` modulo `4` and `ε' W ≤ h ≤ (1 - ε') W` it has exactly `3 N L / 4 - N / 2` quarks**,
+  and `E(N₁) - μ N₁` is higher by at least `(1 - ε) min(h, W - h)` for every other `N₁`.
+* **For `L ≡ 2` modulo `4` and `(1 + ε') W ≤ h ≤ (2 - ε') W` it has exactly `3 N L / 4 + N / 2`
+  quarks**, and `E(N₁) - μ N₁` is higher by at least `(1 - ε) min(h - W, 2 W - h)` for every other
+  `N₁`.
 
-So the wall that the length of the ring forces changes the number of quarks by `∓ N / 2` against the
-density `3 N / 4` of the crystal: half a baryon.
+So at the same chemical potential the wall that the length of the ring forces changes the number of
+quarks by `∓ N / 2` against the density `3 N / 4` of the crystal: half a baryon. That `μ_c` does not
+depend on `L` is `LGT.YangMills.IsQuarkLinkBasis.exists_onset`.
 
-**What is not shown.** The number `μ_c` is a number for each `L`; that it is the same for the rings
-with `4 ∣ L` and those with `L ≡ 2` modulo `4` is not shown here. The states with one wall are
-about `L / 2` in number, the positions of the wall; nothing is said on their energies among each
-other, nor on the region `|h - W| < ε' W`, where the two kinds of walls have nearly the same energy.
-The theorem is at strong coupling and a fixed lattice spacing; nothing is claimed on the continuum
-limit.
+**What is not shown.** The charge is a difference of the total numbers of quarks; nothing is said on
+the density around a wall. The states with one wall are about `L / 2` in number, the positions of
+the wall; nothing is said on their energies among each other, nor on the region `|h - W| < ε' W`,
+where the two kinds of walls have nearly the same energy. The theorem is at strong coupling and a
+fixed lattice spacing; nothing is claimed on the continuum limit.
 -/
 
 open ManyBody MeasureTheory LGT.FluxTail LGT.LocalCutoff LGT.PatternGap
@@ -230,34 +234,150 @@ private theorem half_baryon_bound {E₀ δ ε ε' w₀ m g W X e₁ e₂ : ℝ} 
   subst hm
   nlinarith
 
+section Fillings
+
+variable {L : ℕ} [NeZero L] {s : (Fin 1 → ZMod L) → Bool} {h W : ℝ}
+  (hs : ∀ e, s ((hypercubicTorus L 1).dst e) = !s ((hypercubicTorus L 1).src e))
+  (hℓ : 2 * (Finset.univ.filter fun v ↦ s v = true).card = L) (hh : 0 ≤ h) (hW : h ≤ 2 * W)
+
+include hs hℓ hh hW
+
+/-- The alternating filling, for `4 ∣ L`. -/
+private theorem exists_crystal_filling (N : ℕ) (hL : 4 ∣ L) :
+    ∃ ν₀ : (Fin 1 → ZMod L) → Bool, 4 * (N * fullNumber s ν₀) = 3 * N * L ∧
+      wallSum (hypercubicTorus L 1) s h W ν₀ = 0 ∧
+      ∀ ν : (Fin 1 → ZMod L) → Bool, N * fullNumber s ν ≠ N * fullNumber s ν₀ →
+        min h (2 * W - h) ≤ wallSum (hypercubicTorus L 1) s h W ν := by
+  have hL3 : 3 ≤ L := by have := Nat.le_of_dvd (NeZero.pos L) hL; omega
+  have hR := isRing_torus hs hL
+  have hq2 : ∀ x, s x = false → (Finset.univ.filter fun e ↦
+      freeEnd (hypercubicTorus L 1) s e = x).card = 2 := card_freeEnd_torus hs hL3
+  set ℓ := (Finset.univ.filter fun v ↦ s v = true).card with hℓ'
+  have hν₁ : 2 * freeNumber s (ringFilling hL) = ℓ := by
+    rw [hR.two_mul_freeNumber]
+    have h1 := Finset.card_filter_add_card_filter_not (s := Finset.univ)
+      (fun v : Fin 1 → ZMod L ↦ s v = true)
+    rw [Finset.card_univ, show Fintype.card (Fin 1 → ZMod L) = L by simp [ZMod.card]] at h1
+    simp only [Bool.not_eq_true] at h1
+    omega
+  refine ⟨ringFilling hL, ?_, hR.wallSum_eq_zero, fun ν hν ↦ ?_⟩
+  · rw [fullNumber_eq]
+    zify at hν₁ hℓ ⊢
+    linear_combination (2 * (N : ℤ)) * hν₁ + 3 * (N : ℤ) * hℓ
+  · obtain ⟨h3, h4⟩ := le_wallSum hR.toIsWallRing hs hq2 (h := h) (W := W) (by linarith)
+      (by linarith) ν
+    rw [← hℓ'] at h3 h4
+    have h5 : freeNumber s ν ≠ freeNumber s (ringFilling hL) := fun h5 ↦
+      hν (by rw [fullNumber_eq, fullNumber_eq, h5])
+    rcases Nat.lt_or_ge ℓ (2 * freeNumber s ν) with h6 | h6
+    · have h7 : (ℓ : ℝ) + 2 ≤ 2 * freeNumber s ν := by
+        exact_mod_cast (by omega : ℓ + 2 ≤ 2 * freeNumber s ν)
+      nlinarith [min_le_right h (2 * W - h)]
+    · have h7 : (2 * freeNumber s ν : ℝ) + 2 ≤ ℓ := by
+        exact_mod_cast (by omega : 2 * freeNumber s ν + 2 ≤ ℓ)
+      nlinarith [min_le_left h (2 * W - h)]
+
+omit hh hW in
+private theorem exists_free (hL : 0 < L) : ∃ v, s v = false := by
+  by_contra h1
+  push Not at h1
+  have h2 : (Finset.univ.filter fun v ↦ s v = true).card = L := by
+    rw [Finset.filter_true_of_mem fun v _ ↦ by simpa using h1 v, Finset.card_univ]
+    simp [ZMod.card]
+  omega
+
+/-- The filling with two empty neighbours, for `L ≡ 2` modulo `4`. -/
+private theorem exists_empty_wall (N : ℕ) (hL3 : 3 ≤ L) (hL : L % 4 = 2) :
+    ∃ ν₀ : (Fin 1 → ZMod L) → Bool, 4 * (N * fullNumber s ν₀) + 2 * N = 3 * N * L ∧
+      wallSum (hypercubicTorus L 1) s h W ν₀ = h / 2 ∧
+      ∀ ν : (Fin 1 → ZMod L) → Bool, N * fullNumber s ν ≠ N * fullNumber s ν₀ →
+        h / 2 + min h (W - h) ≤ wallSum (hypercubicTorus L 1) s h W ν := by
+  have hR := isWallRing_torus hs hL3
+  have hq2 : ∀ x, s x = false → (Finset.univ.filter fun e ↦
+      freeEnd (hypercubicTorus L 1) s e = x).card = 2 := card_freeEnd_torus hs hL3
+  obtain ⟨⟨ν₁, hν₁, hw₁⟩, -⟩ := exists_wallSum_eq hR hs hq2 (h := h) (W := W)
+    (exists_free hs hℓ (by omega)) (by omega)
+  set ℓ := (Finset.univ.filter fun v ↦ s v = true).card with hℓ'
+  refine ⟨ν₁, ?_, hw₁, fun ν hν ↦ ?_⟩
+  · rw [fullNumber_eq]
+    zify at hν₁ hℓ ⊢
+    linear_combination (2 * (N : ℤ)) * hν₁ + 3 * (N : ℤ) * hℓ
+  · obtain ⟨h3, h4⟩ := le_wallSum hR hs hq2 (h := h) (W := W) (by linarith) (by linarith) ν
+    rw [← hℓ'] at h3 h4
+    have h5 : freeNumber s ν ≠ freeNumber s ν₁ := fun h5 ↦
+      hν (by rw [fullNumber_eq, fullNumber_eq, h5])
+    rcases Nat.lt_or_ge ℓ (2 * freeNumber s ν) with h6 | h6
+    · have h7 : (ℓ : ℝ) + 1 ≤ 2 * freeNumber s ν := by exact_mod_cast h6
+      nlinarith [min_le_right h (W - h)]
+    · have h7 : (2 * freeNumber s ν : ℝ) + 3 ≤ ℓ := by
+        exact_mod_cast (by omega : 2 * freeNumber s ν + 3 ≤ ℓ)
+      nlinarith [min_le_left h (W - h)]
+
+/-- The filling with two full neighbours, for `L ≡ 2` modulo `4`. -/
+private theorem exists_full_wall (N : ℕ) (hL3 : 3 ≤ L) (hL : L % 4 = 2) :
+    ∃ ν₀ : (Fin 1 → ZMod L) → Bool, 4 * (N * fullNumber s ν₀) = 3 * N * L + 2 * N ∧
+      wallSum (hypercubicTorus L 1) s h W ν₀ = W - h / 2 ∧
+      ∀ ν : (Fin 1 → ZMod L) → Bool, N * fullNumber s ν ≠ N * fullNumber s ν₀ →
+        W - h / 2 + min (h - W) (2 * W - h) ≤ wallSum (hypercubicTorus L 1) s h W ν := by
+  have hR := isWallRing_torus hs hL3
+  have hq2 : ∀ x, s x = false → (Finset.univ.filter fun e ↦
+      freeEnd (hypercubicTorus L 1) s e = x).card = 2 := card_freeEnd_torus hs hL3
+  obtain ⟨-, ν₂, hν₂, hw₂⟩ := exists_wallSum_eq hR hs hq2 (h := h) (W := W)
+    (exists_free hs hℓ (by omega)) (by omega)
+  set ℓ := (Finset.univ.filter fun v ↦ s v = true).card with hℓ'
+  refine ⟨ν₂, ?_, hw₂, fun ν hν ↦ ?_⟩
+  · rw [fullNumber_eq]
+    zify at hν₂ hℓ ⊢
+    linear_combination (2 * (N : ℤ)) * hν₂ + 3 * (N : ℤ) * hℓ
+  · obtain ⟨h3, h4⟩ := le_wallSum hR hs hq2 (h := h) (W := W) (by linarith) (by linarith) ν
+    rw [← hℓ'] at h3 h4
+    have h5 : freeNumber s ν ≠ freeNumber s ν₂ := fun h5 ↦
+      hν (by rw [fullNumber_eq, fullNumber_eq, h5])
+    rcases Nat.lt_or_ge (2 * freeNumber s ν) ℓ with h6 | h6
+    · have h7 : (2 * freeNumber s ν : ℝ) + 1 ≤ ℓ := by exact_mod_cast h6
+      nlinarith [min_le_left (h - W) (2 * W - h)]
+    · have h7 : (ℓ : ℝ) + 3 ≤ 2 * freeNumber s ν := by
+        exact_mod_cast (by omega : ℓ + 3 ≤ 2 * freeNumber s ν)
+      nlinarith [min_le_right (h - W) (2 * W - h)]
+
+end Fillings
+
 variable (hT : IsColourBasis T) (μ : Measure (specialUnitaryGroup (Fin N) ℂ))
   [IsProbabilityMeasure μ] [μ.IsMulLeftInvariant]
 
-/-- **Half a baryon on an odd ring**, for `SU(N)`, `N ≥ 3`: the number of quarks in the ground state
-for `L ≡ 2` modulo `4` is `3 N L / 4 ∓ N / 2`. See the module docstring. -/
+/-- **The number of quarks on every ring of even length, at the same chemical potential**, for
+`SU(N)`, `N ≥ 3`: `3 N L / 4` for `4 ∣ L`, and `3 N L / 4 ∓ N / 2` for `L ≡ 2` modulo `4`. The onset
+`μ_c` depends on `a₀`, `M`, `τ` and on the group, not on `L`. See the module docstring. -/
 theorem exists_half_baryon (hN : 3 ≤ N) {ε ε' : ℝ} (hε : 0 < ε) (hε' : 0 < ε') :
-    ∃ x₀ C₀ : ℝ, 0 < x₀ ∧ 0 < C₀ ∧ ∀ {L : ℕ} [NeZero L] [Fact (1 < L)]
-      [LinearOrder (Fin 1 → ZMod L)], 2 < L → L % 4 = 2 →
-      8 * L * Real.exp (-(L / 4)) ≤ ε * ε' →
-      ∀ {a₀ M θ τ : ℝ} {m : (Fin 1 → ZMod L) → ℝ}
-        (β : (Fin 1 → ZMod L) × {μν : Fin 1 × Fin 1 // μν.1 < μν.2} → ℂ)
-        {t : (Fin 1 → ZMod L) × Fin 1 → ℂ},
-      0 < a₀ → 0 < M → 0 < θ → IsStaggeredMass L 1 M m → (∀ e, ‖t e‖ = τ) → τ ≤ θ →
-      (∀ v j, t (v + (fun _ ↦ 2), j) = t (v, j)) →
-      θ ≤ x₀ * min (a₀ * fundamentalCasimir (Fin N)) M →
+    ∃ x₀ C₀ : ℝ, 0 < x₀ ∧ 0 < C₀ ∧ ∀ {a₀ M τ : ℝ}, 0 < a₀ → 0 < M → 0 < τ →
+      τ ≤ x₀ * min (a₀ * fundamentalCasimir (Fin N)) M →
       ∃ μc : ℝ, |μc - (M + 2 * τ ^ 2 / (2 * M + a₀ * fundamentalCasimir (Fin N)))| ≤
-          C₀ * θ ^ 4 / min (a₀ * fundamentalCasimir (Fin N)) M ^ 3 ∧
+          C₀ * τ ^ 4 / min (a₀ * fundamentalCasimir (Fin N)) M ^ 3 ∧
         ∀ {s h W : ℝ}, h = N * (s - μc) →
         W = repulsion (Fin N) (a₀ * fundamentalCasimir (Fin N)) (2 * M) * τ ^ 4 →
-        θ ^ 5 / min (a₀ * fundamentalCasimir (Fin N)) M ^ 4 ≤ x₀ * W →
-        (ε' * W ≤ h → h ≤ (1 - ε') * W → 0 < min h (W - h) ∧
+        τ ^ 5 / min (a₀ * fundamentalCasimir (Fin N)) M ^ 4 ≤ x₀ * W →
+        ∀ {L : ℕ} [NeZero L] [Fact (1 < L)] [LinearOrder (Fin 1 → ZMod L)], 4 < L →
+          8 * L * Real.exp (-(L / 4)) ≤ ε * ε' →
+        ∀ {m : (Fin 1 → ZMod L) → ℝ}
+          (β : (Fin 1 → ZMod L) × {μν : Fin 1 × Fin 1 // μν.1 < μν.2} → ℂ)
+          {t : (Fin 1 → ZMod L) × Fin 1 → ℂ},
+        IsStaggeredMass L 1 M m → (∀ e, ‖t e‖ = τ) →
+        (∀ v j, t (v + (fun _ ↦ 2), j) = t (v, j)) →
+        (4 ∣ L → ε' * W ≤ h → h ≤ (2 - ε') * W → 0 < min h (2 * W - h) ∧
+          ∃ Q : ℕ, 4 * Q = 3 * N * L ∧
+            numberSector (specialUnitaryHom (Fin N)) (hypercubicTorus L 1) m Q ≠ ⊥ ∧
+            ∀ N₁ : ℕ, N₁ ≠ Q →
+              numberSector (specialUnitaryHom (Fin N)) (hypercubicTorus L 1) m N₁ ≠ ⊥ →
+              quarkEnergy hT μ a₀ m β t Q - s * Q + (1 - ε) * min h (2 * W - h) ≤
+                quarkEnergy hT μ a₀ m β t N₁ - s * N₁) ∧
+        (L % 4 = 2 → ε' * W ≤ h → h ≤ (1 - ε') * W → 0 < min h (W - h) ∧
           ∃ Q : ℕ, 4 * Q + 2 * N = 3 * N * L ∧
             numberSector (specialUnitaryHom (Fin N)) (hypercubicTorus L 1) m Q ≠ ⊥ ∧
             ∀ N₁ : ℕ, N₁ ≠ Q →
               numberSector (specialUnitaryHom (Fin N)) (hypercubicTorus L 1) m N₁ ≠ ⊥ →
               quarkEnergy hT μ a₀ m β t Q - s * Q + (1 - ε) * min h (W - h) ≤
                 quarkEnergy hT μ a₀ m β t N₁ - s * N₁) ∧
-        ((1 + ε') * W ≤ h → h ≤ (2 - ε') * W → 0 < min (h - W) (2 * W - h) ∧
+        (L % 4 = 2 → (1 + ε') * W ≤ h → h ≤ (2 - ε') * W → 0 < min (h - W) (2 * W - h) ∧
           ∃ Q : ℕ, 4 * Q = 3 * N * L + 2 * N ∧
             numberSector (specialUnitaryHom (Fin N)) (hypercubicTorus L 1) m Q ≠ ⊥ ∧
             ∀ N₁ : ℕ, N₁ ≠ Q →
@@ -270,45 +390,43 @@ theorem exists_half_baryon (hN : 3 ≤ N) {ε ε' : ℝ} (hε : 0 < ε) (hε' : 
   set δ := min 1 (ε * ε' / 4) with hδ
   have hδ0 : 0 < δ := by positivity
   obtain ⟨x₁, hx₁, H⟩ := hq.exists_wall_bounds_ring hN hδ0 (min_le_left _ _)
+  obtain ⟨w, κ₀, hκ₀⟩ := hq.exists_onset hN
   set K := couplingConstant N 1 4 with hK
   have hK0 : 0 < K := lt_of_lt_of_le (by
     have : (0 : ℝ) < N := by exact_mod_cast (by omega : 0 < N)
     positivity) (le_couplingConstant (by norm_num))
   refine ⟨min (min x₁ (x₁ * ε')) (1 / (1600 * K)), 384 * 10 ^ 5 * K ^ 4, by positivity,
     by positivity, ?_⟩
-  intro L _ _ i hL3 hL hLε a₀ M θ τ m β t ha₀ hM hθ hm ht hτ htr hle
-  obtain ⟨r, rfl⟩ := @exists_rankOrder_eq (Fin 1 → ZMod L) _ Fintype.decidablePiFintype i
-  let _ := rankOrder r
+  intro a₀ M τ ha₀ hM hθ hle
   have hΔ : 0 < min (a₀ * fundamentalCasimir (Fin N)) M :=
     lt_min (mul_pos ha₀ fundamentalCasimir_pos) hM
-  have hτ0 : 0 ≤ τ := by rw [← ht (0, 0)]; exact norm_nonneg _
-  have hP : ∀ p : (Fin 1 → ZMod L) × {μν : Fin 1 × Fin 1 // μν.1 < μν.2}, False :=
-    fun p ↦ absurd p.2.property (by simp [Subsingleton.elim p.2.val.1 p.2.val.2])
-  obtain ⟨u, s₀, κ₁, hmod⟩ := hq.exists_isTorusModel hN (d := 1) le_rfl hL3 r ha₀ hM hθ hm
-    (fun p ↦ (hP p).elim) (β := β) (fun p ↦ (hP p).elim) ht hτ
+  -- the onset, for all lengths
+  obtain ⟨μc, hμc, hμκ⟩ : ∃ μc : ℝ,
+      |μc - (M + 2 * τ ^ 2 / (2 * M + a₀ * fundamentalCasimir (Fin N)))| ≤
+        384 * 10 ^ 5 * K ^ 4 * τ ^ 4 / min (a₀ * fundamentalCasimir (Fin N)) M ^ 3 ∧
+      (|M + κ₀ a₀ M τ / N - (M + 2 * τ ^ 2 / (2 * M + a₀ * fundamentalCasimir (Fin N)))| ≤
+        384 * 10 ^ 5 * K ^ 4 * τ ^ 4 / min (a₀ * fundamentalCasimir (Fin N)) M ^ 3 →
+          μc = M + κ₀ a₀ M τ / N) := by
+    by_cases h1 : |M + κ₀ a₀ M τ / N -
+        (M + 2 * τ ^ 2 / (2 * M + a₀ * fundamentalCasimir (Fin N)))| ≤
+          384 * 10 ^ 5 * K ^ 4 * τ ^ 4 / min (a₀ * fundamentalCasimir (Fin N)) M ^ 3
+    · exact ⟨_, h1, fun _ ↦ rfl⟩
+    · exact ⟨_, by rw [sub_self, abs_zero]; positivity, fun h2 ↦ absurd h2 h1⟩
+  refine ⟨μc, hμc, fun {s h W} hh hW hrep {L} _ _ i hL4 hLε {m} β {t} hm ht htr ↦ ?_⟩
+  have hL3 : 3 ≤ L := by omega
+  obtain ⟨r, rfl⟩ := @exists_rankOrder_eq (Fin 1 → ZMod L) _ Fintype.decidablePiFintype i
+  let _ := rankOrder r
+  have hτ0 : 0 ≤ τ := hθ.le
+  obtain ⟨s₀, hmod⟩ := hκ₀ hL4 r (β := β) ha₀ hM hθ hm ht le_rfl
     (hle.trans (mul_le_mul_of_nonneg_right (min_le_right _ _) hΔ.le))
-  refine ⟨M + κ₁ / N, by simpa using hmod.abs_onset_sub_le (by omega) ha₀ hM,
-    fun {s h W} hh hW hrep ↦ ?_⟩
-  have hθ5 : 0 < θ ^ 5 / min (a₀ * fundamentalCasimir (Fin N)) M ^ 4 := by positivity
+  obtain rfl := hμκ (by simpa using hmod.abs_onset_sub_le (by omega) ha₀ hM)
+  have hθ5 : 0 < τ ^ 5 / min (a₀ * fundamentalCasimir (Fin N)) M ^ 4 := by positivity
   have hW0 : 0 < W := pos_of_mul_pos_right (hθ5.trans_le hrep) (by positivity)
   have hs := hmod.free.bipartite
-  have hR := isWallRing_torus hs hL3
-  have hq2 : ∀ x, s₀ x = false → (Finset.univ.filter fun e ↦
-      freeEnd (hypercubicTorus L 1) s₀ e = x).card = 2 := card_freeEnd_torus hs hL3
-  -- the numbers of the sites
-  set ℓ := (Finset.univ.filter fun v ↦ s₀ v = true).card with hℓ
-  have hℓL : 2 * ℓ = L := by
+  have hℓ : 2 * (Finset.univ.filter fun v ↦ s₀ v = true).card = L := by
     have h1 := hmod.card_full
     rw [show Fintype.card (Fin 1 → ZMod L) = L by simp [ZMod.card]] at h1
     exact_mod_cast h1
-  have hodd : ℓ % 2 = 1 := by omega
-  have hA : ∃ v, s₀ v = false := by
-    by_contra h1
-    push Not at h1
-    have h2 : ℓ = L := by
-      rw [hℓ, Finset.filter_true_of_mem fun v _ ↦ by simpa using h1 v, Finset.card_univ]
-      simp [ZMod.card]
-    omega
   -- the comparison of the sectors
   have hE := quarkEnergy_eq_sInf hT μ (a₀ := a₀) (m := m) (β := β) (t := t) hq r
   have key : ε' * W ≤ h → h ≤ (2 - ε') * W → ∀ {w₀ e g : ℝ} (ν₀ : (Fin 1 → ZMod L) → Bool),
@@ -322,7 +440,7 @@ theorem exists_half_baryon (hN : 3 ≤ N) {ε ε' : ℝ} (hε : 0 < ε) (hε' : 
             (1 - ε) * g ≤ quarkEnergy hT μ a₀ m β t N₁ - s * N₁ := by
     intro hlow hup w₀ e g ν₀ hw₀ he heW hw0 hg hν
     have hε'W : 0 < ε' * W := by positivity
-    obtain ⟨E₀, hE₁, hE₂⟩ := H hL3 r ha₀ hM hθ hτ0 hτ
+    obtain ⟨E₀, hE₁, hE₂⟩ := H hL3 r ha₀ hM hθ hτ0 le_rfl
       (hle.trans (mul_le_mul_of_nonneg_right ((min_le_left _ _).trans (min_le_left _ _)) hΔ.le))
       hmod htr hh hW (hrep.trans (by
         calc _ ≤ x₁ * ε' * W := mul_le_mul_of_nonneg_right
@@ -365,50 +483,25 @@ theorem exists_half_baryon (hN : 3 ≤ N) {ε ε' : ℝ} (hε : 0 < ε) (hε' : 
     rw [hw₀] at hle₁
     exact half_baryon_bound (E₀ := E₀) hδ0.le (min_le_right _ _) hε.le hW0.le hX he heW hg
       (by linarith) (by linarith)
-  obtain ⟨⟨ν₁, hν₁, hw₁⟩, ν₂, hν₂, hw₂⟩ := exists_wallSum_eq hR hs hq2 (h := h) (W := W) hA hodd
-  rw [← hℓ] at hν₁ hν₂
-  have hN0 : 0 < N := by omega
-  have hfull : ∀ ν, fullNumber s₀ ν = ℓ + freeNumber s₀ ν := fun ν ↦ fullNumber_eq ν
   have hεW : 0 < ε' * W := by positivity
-  constructor
-  · intro hlow hup
+  refine ⟨fun hL hlow hup ↦ ?_, fun hL hlow hup ↦ ?_, fun hL hlow hup ↦ ?_⟩
+  · obtain ⟨ν₀, hQ, hw, hν⟩ := exists_crystal_filling hs hℓ (h := h) (W := W) (by linarith)
+      (by linarith) N hL
+    have hg : ε' * W ≤ min h (2 * W - h) := le_min hlow (by linarith)
+    exact ⟨hεW.trans_le hg, _, hQ, key hlow hup ν₀ hw (zero_add _).symm
+      (by linarith [min_le_left h (2 * W - h), min_le_right h (2 * W - h)]) le_rfl hg hν⟩
+  · have h1 : h ≤ (2 - ε') * W := by linarith
+    obtain ⟨ν₀, hQ, hw, hν⟩ := exists_empty_wall hs hℓ (h := h) (W := W) (by linarith)
+      (by linarith) N hL3 hL
     have hg : ε' * W ≤ min h (W - h) := le_min hlow (by linarith)
-    obtain ⟨h1, h2⟩ := key hlow (by nlinarith) (g := min h (W - h)) ν₁ hw₁ rfl
-      (by linarith [min_le_right h (W - h)]) (by linarith) hg fun ν hν ↦ by
-        obtain ⟨h3, h4⟩ := le_wallSum hR hs hq2 (h := h) (W := W) (by linarith) (by linarith) ν
-        rw [← hℓ] at h3 h4
-        have h5 : freeNumber s₀ ν ≠ freeNumber s₀ ν₁ := fun h5 ↦ hν (by rw [hfull, hfull, h5])
-        rcases Nat.lt_or_ge ℓ (2 * freeNumber s₀ ν) with h6 | h6
-        · have h7 : (ℓ : ℝ) + 1 ≤ 2 * freeNumber s₀ ν := by exact_mod_cast h6
-          have h8 : 0 ≤ W - h / 2 := by linarith
-          nlinarith [min_le_right h (W - h)]
-        · have h7 : (2 * freeNumber s₀ ν : ℝ) + 3 ≤ ℓ := by
-            exact_mod_cast (by omega : 2 * freeNumber s₀ ν + 3 ≤ ℓ)
-          have h8 : 0 ≤ h / 2 := by linarith
-          nlinarith [min_le_left h (W - h)]
-    refine ⟨hεW.trans_le hg, _, ?_, h1, h2⟩
-    rw [hfull]
-    zify at hν₁ hℓL ⊢
-    linear_combination (2 * (N : ℤ)) * hν₁ + 3 * (N : ℤ) * hℓL
-  · intro hlow hup
+    exact ⟨hεW.trans_le hg, _, hQ, key hlow h1 ν₀ hw rfl
+      (by linarith [min_le_right h (W - h)]) (by linarith) hg hν⟩
+  · have h1 : ε' * W ≤ h := by linarith
+    obtain ⟨ν₀, hQ, hw, hν⟩ := exists_full_wall hs hℓ (h := h) (W := W) (by linarith)
+      (by linarith) N hL3 hL
     have hg : ε' * W ≤ min (h - W) (2 * W - h) := le_min (by linarith) (by linarith)
-    obtain ⟨h1, h2⟩ := key (by nlinarith) hup (g := min (h - W) (2 * W - h)) ν₂ hw₂ rfl
-      (by linarith [min_le_left (h - W) (2 * W - h)]) (by linarith) hg fun ν hν ↦ by
-        obtain ⟨h3, h4⟩ := le_wallSum hR hs hq2 (h := h) (W := W) (by linarith) (by linarith) ν
-        rw [← hℓ] at h3 h4
-        have h5 : freeNumber s₀ ν ≠ freeNumber s₀ ν₂ := fun h5 ↦ hν (by rw [hfull, hfull, h5])
-        rcases Nat.lt_or_ge (2 * freeNumber s₀ ν) ℓ with h6 | h6
-        · have h7 : (2 * freeNumber s₀ ν : ℝ) + 1 ≤ ℓ := by exact_mod_cast h6
-          have h8 : 0 ≤ h / 2 := by linarith
-          nlinarith [min_le_left (h - W) (2 * W - h)]
-        · have h7 : (ℓ : ℝ) + 3 ≤ 2 * freeNumber s₀ ν := by
-            exact_mod_cast (by omega : ℓ + 3 ≤ 2 * freeNumber s₀ ν)
-          have h8 : 0 ≤ W - h / 2 := by linarith
-          nlinarith [min_le_right (h - W) (2 * W - h)]
-    refine ⟨hεW.trans_le hg, _, ?_, h1, h2⟩
-    rw [hfull]
-    zify at hν₂ hℓL ⊢
-    linear_combination (2 * (N : ℤ)) * hν₂ + 3 * (N : ℤ) * hℓL
+    exact ⟨hεW.trans_le hg, _, hQ, key h1 hup ν₀ hw rfl
+      (by linarith [min_le_left (h - W) (2 * W - h)]) (by linarith) hg hν⟩
 
 end YangMills
 
