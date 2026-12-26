@@ -1516,6 +1516,7 @@ import LGTLean.Net.BlockShift
 import LGTLean.Net.BoundaryCost
 import LGTLean.Net.BoundaryInfluence
 import LGTLean.Net.BoundedPerturbation
+import LGTLean.Net.BoxMeans
 import LGTLean.Net.BranchEntropy
 import LGTLean.Net.CellDegree
 import LGTLean.Net.CellLadder
@@ -1555,6 +1556,7 @@ import LGTLean.Net.CosetLength
 import LGTLean.Net.CovariantShift
 import LGTLean.Net.CrossingTermTails
 import LGTLean.Net.CubeCocycle
+import LGTLean.Net.CubicCells
 import LGTLean.Net.CurveEvolution
 import LGTLean.Net.CutPenalty
 import LGTLean.Net.CutoffDecay
