@@ -155,6 +155,7 @@ theorem exchanges_slide {u v w : V} (huv : G.Adj u v) (hvw : G.Adj v w) (huw : u
 
 /-! ### Flexible sets of vertices -/
 
+omit [DecidableEq V] in
 /-- A property of the oriented edges in a connected set that is kept when an edge is reversed or
 moved along a path holds for all edges if it holds for one. -/
 theorem forall_edges_of_edge {S : Set V} (hS : (G.induce S).Preconnected) {P : V → V → Prop}
@@ -172,7 +173,8 @@ theorem forall_edges_of_edge {S : Set V} (hS : (G.induce S).Preconnected) {P : V
       ∀ w ∈ S, G.Adj y w → P y w := by
     induction w with
     | nil => exact hx
-    | cons h _ ih => exact ih (step _ _ (Subtype.prop _) (Subtype.prop _) h (hx _ (Subtype.prop _) h))
+    | cons h _ ih =>
+      exact ih (step _ _ (Subtype.prop _) (Subtype.prop _) h (hx _ (Subtype.prop _) h))
   intro u hu v hv huv
   obtain ⟨w⟩ := hS ⟨v₀, hv₀⟩ ⟨u, hu⟩
   exact key _ _ w (step u₀ v₀ hu₀ hv₀ h₀ hP) v hv huv
@@ -255,9 +257,11 @@ theorem IsFlexible.union (hside : ∀ u v, G.Adj u v → side u ≠ side v) {S T
 
 /-! ### The fragments -/
 
+omit [DecidableEq V] in
 /-- A dimer can be brought to any edge of a connected graph. -/
 theorem exists_reachable_dimer (hG : G.Preconnected) {s : V → C} (hs : HasDimer G s) {u v : V}
     (huv : G.Adj u v) : ∃ s', (moveGraph G C).Reachable s s' ∧ s' u = s' v := by
+  classical
   obtain ⟨u₀, v₀, h₀, hs⟩ := hs
   have hS : (G.induce (Set.univ : Set V)).Preconnected := by
     intro x y
@@ -273,14 +277,19 @@ theorem exists_reachable_dimer (hG : G.Preconnected) {s : V → C} (hs : HasDime
 
 variable [Fintype V] [DecidableEq C]
 
-/-- The configuration has only the colour `c₀` on both sides. -/
+/-- No colour except possibly `c₀` occurs on both sides. -/
 def IsReduced (side : V → Bool) (c₀ : C) (s : V → C) : Prop :=
   ∀ x y, side x ≠ side y → s x = s y → s x = c₀
 
-theorem exists_reachable_reduced (hside : ∀ u v, G.Adj u v → side u ≠ side v)
+omit [Fintype V] [DecidableEq C] in
+/-- With a dimer at a fixed edge, all other pairs of equal colours on the two sides can be given the
+colour of the dimer. -/
+theorem exists_reachable_reduced [Finite V] (hside : ∀ u v, G.Adj u v → side u ≠ side v)
     (hflex : IsFlexible G side C Set.univ) (hdeg : ∀ x a, ∃ y, G.Adj x y ∧ y ≠ a) {u v : V}
     (huv : G.Adj u v) (c₀ : C) (s : V → C) (hu : s u = c₀) (hv : s v = c₀) :
     ∃ s', (moveGraph G C).Reachable s s' ∧ s' u = c₀ ∧ s' v = c₀ ∧ IsReduced side c₀ s' := by
+  classical
+  have := Fintype.ofFinite V
   induction hn : #{x | s x ≠ c₀} using Nat.strong_induction_on generalizing s with
   | _ n ih =>
     by_cases hr : IsReduced side c₀ s
@@ -479,5 +488,66 @@ theorem reachable_iff_charge_eq (hside : ∀ u v, G.Adj u v → side u ≠ side 
     · exact hne b c hc
   exact (hr.trans (reachable_of_card_eq hflex huv r r' (hru.trans hrv.symm) (hru.trans hru'.symm)
     (hrv.trans hrv'.symm) hcard)).trans ((ht.trans h1).trans hr1).symm
+
+/-! ### The number of fragments -/
+
+omit [DecidableEq V] [Fintype V] [DecidableEq C] in
+/-- A move leads to a configuration with a dimer. -/
+theorem hasDimer_iff_of_reachable {s s' : V → C} (h : (moveGraph G C).Reachable s s') :
+    HasDimer G s ↔ HasDimer G s' := by
+  obtain ⟨w⟩ := h
+  induction w with
+  | nil => rfl
+  | cons h _ ih =>
+    rw [← ih]
+    obtain ⟨-, u, v, huv, h1, h2, -⟩ := h
+    exact ⟨fun _ ↦ ⟨u, v, huv, h2⟩, fun _ ↦ ⟨u, v, huv, h1⟩⟩
+
+omit [DecidableEq V] [Fintype V] [DecidableEq C] in
+/-- A configuration without a dimer is a fragment of its own. -/
+theorem eq_of_reachable_of_not_hasDimer {s s' : V → C} (hs : ¬HasDimer G s)
+    (h : (moveGraph G C).Reachable s s') : s = s' := by
+  obtain ⟨w⟩ := h
+  cases w with
+  | nil => rfl
+  | cons h _ => exact absurd h (not_adj_of_not_hasDimer hs _)
+
+omit [DecidableEq V] in
+/-- If the configurations with a dimer are classified by their charges, the fragments are the
+configurations without a dimer and the values of the charges of the others. -/
+theorem card_fragment [Finite C] (h : ∀ s s' : V → C, HasDimer G s → HasDimer G s' →
+      ((moveGraph G C).Reachable s s' ↔ charge side s = charge side s')) :
+    Nat.card (moveGraph G C).ConnectedComponent = Nat.card {s : V → C // ¬HasDimer G s} +
+      Nat.card (Set.range fun s : {s : V → C // HasDimer G s} ↦ charge side s.val) := by
+  classical
+  let f : (V → C) → {s : V → C // ¬HasDimer G s} ⊕
+      Set.range fun s : {s : V → C // HasDimer G s} ↦ charge side s.val := fun s ↦
+    if hs : HasDimer G s then .inr ⟨charge side s, ⟨s, hs⟩, rfl⟩ else .inl ⟨s, hs⟩
+  have hf (s s' : V → C) : (moveGraph G C).Reachable s s' ↔ f s = f s' := by
+    by_cases hs : HasDimer G s <;> by_cases hs' : HasDimer G s'
+    · simp only [f, hs, hs', dite_true]
+      rw [h s s' hs hs', Sum.inr.injEq, Subtype.ext_iff]
+    · simp only [f, hs, hs', dite_true, dite_false, reduceCtorEq, iff_false]
+      exact fun hr ↦ hs' ((hasDimer_iff_of_reachable hr).1 hs)
+    · simp only [f, hs, hs', dite_true, dite_false, reduceCtorEq, iff_false]
+      exact fun hr ↦ hs ((hasDimer_iff_of_reachable hr).2 hs')
+    · simp only [f, hs, hs', dite_false, Sum.inl.injEq, Subtype.mk.injEq]
+      exact ⟨eq_of_reachable_of_not_hasDimer hs, fun e ↦ e ▸ .refl _⟩
+  have hsurj : Function.Surjective f := by
+    rintro (⟨s, hs⟩ | ⟨_, ⟨s, hs⟩, rfl⟩)
+    · exact ⟨s, by simp [f, hs]⟩
+    · exact ⟨s, by simp [f, hs]⟩
+  have : Finite (Set.range fun s : {s : V → C // HasDimer G s} ↦ charge side s.val) :=
+    Set.finite_range _
+  rw [← Nat.card_sum]
+  refine Nat.card_congr (Equiv.ofBijective
+    (SimpleGraph.ConnectedComponent.lift f fun s s' w _ ↦ (hf s s').1 w.reachable) ⟨?_, ?_⟩)
+  · intro F F'
+    induction F using SimpleGraph.ConnectedComponent.ind
+    induction F' using SimpleGraph.ConnectedComponent.ind
+    exact fun e ↦ SimpleGraph.ConnectedComponent.sound ((hf _ _).2 e)
+  · intro y
+    obtain ⟨s, hs⟩ := hsurj y
+    exact ⟨(moveGraph G C).connectedComponentMk s, hs⟩
 
 end LGT.PairFlip

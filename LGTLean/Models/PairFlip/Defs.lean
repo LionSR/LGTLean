@@ -12,7 +12,7 @@ import Mathlib.LinearAlgebra.Matrix.ConjTranspose
 /-!
 # The pair-flip model on a graph
 
-The model of arXiv:2108.10324v2, `draft_fragmentation.tex`, lines 933-943 (`eq:PFHamil`; Moudgalya,
+The model of arXiv:2108.10324v2, `draft_fragmentation.tex`, lines 932-940 (`eq:PFHamil`; Moudgalya,
 Motrunich, *Hilbert space fragmentation and commutant algebras*), on the vertices `V` of a graph
 `G`. Each vertex has one of the colours `C`, and
 ```
@@ -45,7 +45,8 @@ def moveGraph (G : SimpleGraph V) (C : Type*) : SimpleGraph (V → C) where
     ⟨h.symm, u, v, huv, h2, h1, fun x hu hv ↦ (h3 x hu hv).symm⟩⟩
   loopless := ⟨fun _ h ↦ h.1 rfl⟩
 
-/-- The configuration has two neighbours of the same colour. The source calls such a pair a dimer. -/
+/-- The configuration has two neighbours of the same colour. The source calls such a pair a dimer.
+-/
 def HasDimer (G : SimpleGraph V) (s : V → C) : Prop := ∃ u v, G.Adj u v ∧ s u = s v
 
 /-- The configurations without a dimer are frozen. -/

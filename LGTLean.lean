@@ -306,6 +306,9 @@ import LGTLean.Models.FluxMatter.Z2FermionElimination
 import LGTLean.Models.FluxMatter.Z2SpinOperators
 import LGTLean.Models.FluxMatter.ZNFermionicInvariantOperators
 import LGTLean.Models.FluxMatter.ZNInvariantOperators
+import LGTLean.Models.PairFlip.Defs
+import LGTLean.Models.PairFlip.Exchange
+import LGTLean.Models.PairFlip.Rectangle
 import LGTLean.Models.PureFlux.Defs
 import LGTLean.Models.PureFlux.FunctionPicture
 import LGTLean.Models.PureFlux.Leakage

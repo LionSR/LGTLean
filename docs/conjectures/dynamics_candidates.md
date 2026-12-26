@@ -274,7 +274,24 @@ Statement: on the `a × b` square lattice with open boundaries, `a, b ≥ 2`, an
 configurations that both have a pair of neighbours of the same colour are connected by the moves if
 and only if they have the same charges.
 
-Status: a sketch on paper and numerics, nothing in Lean.
+**Proved in Lean** (`LGTLean/Models/PairFlip/`):
+
+| Statement | Theorem |
+|---|---|
+| Two configurations are joined by a move exactly if the Hamiltonian, with generic couplings `g^{αβ} + conj g^{βα} ≠ 0`, has a matrix element between them, on every graph | `moveGraph_adj_iff` |
+| The charges are conserved on every bipartite graph | `charge_eq_of_reachable` |
+| On a flexible bipartite graph with at least two neighbours for each vertex: same fragment if and only if same charges, for configurations with a dimer | `reachable_iff_charge_eq` |
+| The same on the `a × b` rectangle, `a, b ≥ 2`, for every set of colours | `rectangle_reachable_iff` |
+| Number of fragments: proper colourings, plus the values of the charges of the other configurations | `rectangle_card_fragment` |
+
+A set of vertices is *flexible* if it is connected and a dimer on any edge in it can exchange any two
+other vertices on the same side. Flexible sets that share an edge and one more vertex on each side
+have a flexible union (`IsFlexible.union`), so that the general theorem also applies to other lattices
+made of `2 × 3` blocks; only the rectangles are worked out. The growth of the number of colourings, the
+number of values of the charges, periodic boundaries and the examples of graphs for which the
+statement fails are not in Lean.
+
+The sketch that led to the proof:
 
 - A pair of neighbours `u, v` of the same colour (a dimer) can take any colour. If `w` is another
   neighbour of `v`, the dimer moves from `u v` to `v w`, and the colour of `w` moves to `u`, on the same
