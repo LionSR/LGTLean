@@ -1047,6 +1047,7 @@ import LGTLean.Models.YangMills.PositionTerms
 import LGTLean.Models.YangMills.QuasiLocalBasisChange
 import LGTLean.Models.YangMills.ReducedHamiltonian
 import LGTLean.Models.YangMills.RegisterSize
+import LGTLean.Models.YangMills.RepresentationLabels
 import LGTLean.Models.YangMills.Screening
 import LGTLean.Models.YangMills.SignCharacters
 import LGTLean.Models.YangMills.SignCoisometry
@@ -1755,6 +1756,8 @@ import LGTLean.Realization.RepresentationBasisSpinNetwork
 import LGTLean.Realization.RepresentationBasisSpinNetworkBasis
 import LGTLean.Realization.RepresentationBasisSupport
 import LGTLean.Realization.RepresentationCharge
+import LGTLean.Realization.RepresentationCount
+import LGTLean.Realization.RepresentationLinkBasis
 import LGTLean.Realization.RepresentativeFunctions
 import LGTLean.Realization.RepresentativeFunctionsCasimir
 import LGTLean.Realization.RepresentativeFunctionsCutoff
