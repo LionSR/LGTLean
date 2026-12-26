@@ -675,6 +675,7 @@ import LGTLean.Models.PureGauge.SquareSurfaceQuantumDouble
 import LGTLean.Models.PureGauge.SquareSurfaceRefinedQuantumDouble
 import LGTLean.Models.PureGauge.StrongCouplingGap
 import LGTLean.Models.PureGauge.TorusVortices
+import LGTLean.Models.PureGauge.VisibleCharge
 import LGTLean.Models.QKogutSusskind.Defs
 import LGTLean.Models.QKogutSusskind.Lattices
 import LGTLean.Models.QuantumDimer.BoundaryProbability
@@ -850,6 +851,7 @@ import LGTLean.Models.YangMills.BoxComparison
 import LGTLean.Models.YangMills.CenterGroundState
 import LGTLean.Models.YangMills.CenterLines
 import LGTLean.Models.YangMills.CenterSymmetry
+import LGTLean.Models.YangMills.CenterVisibleCharge
 import LGTLean.Models.YangMills.ChannelMass
 import LGTLean.Models.YangMills.ChargeCost
 import LGTLean.Models.YangMills.ChargePenalty
@@ -1189,6 +1191,7 @@ import LGTLean.Net.LocalCore
 import LGTLean.Net.LocalFlow
 import LGTLean.Net.LocalNet
 import LGTLean.Net.LocalNetPropagation
+import LGTLean.Net.LocalPerturbation
 import LGTLean.Net.LocalProductFormula
 import LGTLean.Net.LocalSchriefferWolff.CenteredDrive
 import LGTLean.Net.LocalSchriefferWolff.Conservation
@@ -1970,7 +1973,9 @@ import LGTLean.Reduction.UniformTrotter.ProductFormula
 import LGTLean.Reduction.UniformTrotter.StrangStep
 import LGTLean.Reduction.UniformTrotter.TrialState
 import LGTLean.Reduction.UniformTrotter.TruncatedGates
+import LGTLean.Reduction.VariationalGap
 import LGTLean.Reduction.WeakCouplingGroundState
+import LGTLean.Reduction.WeakCouplingTwist
 import LGTLean.Reduction.WeylPerturbation
 import LGTLean.Reduction.WilsonColumns
 import LGTLean.Rep.Basic
