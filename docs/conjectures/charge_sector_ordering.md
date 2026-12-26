@@ -47,8 +47,10 @@ gives an inequality between sums of two lowest energies as `T → ∞`.
 ## 2. The exchange
 
 Let `P`, `Q` be two paths with the same step rule on a common interval of links, and let `C` be the union of the
-components of `{(j,τ) : P > Q}` that meet one end of the interval (or the same for `P < Q`). Suppose that `P - Q` has
-a constant strict sign on each end column that is used. For the shifted version below this is required of `Q - 1 - P`.
+components of `{(j,τ) : P > Q}` that meet one end of the interval (or the same for `P < Q`). Suppose that `P - Q ≥ 0`
+at all times on each end column that is used. For the shifted version below this is required of `Q - 1 - P`. (An earlier
+version asked for a strict sign, which fails in (e): there the two paths can be equal at the ends. Then the exchange is
+still reversible, and does nothing where they are equal.)
 
 **Lemma (exchange).** Exchanging `P` and `Q` on `C` gives two allowed paths. The map is injective, and it preserves
 the number of jumps and of particles. *Proof.* At neighbouring links the difference `P - Q` changes by at most one,

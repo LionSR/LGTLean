@@ -222,6 +222,7 @@ import LGTLean.Models.Schwinger.GaussLaw
 import LGTLean.Models.Schwinger.HeightExchange
 import LGTLean.Models.Schwinger.HeightOrdering
 import LGTLean.Models.Schwinger.HeightSystem
+import LGTLean.Models.Schwinger.HeightWindows
 import LGTLean.Models.Schwinger.Source
 import LGTLean.Models.Schwinger.Truncation
 import LGTLean.Models.Schwinger.WalkEnergy
