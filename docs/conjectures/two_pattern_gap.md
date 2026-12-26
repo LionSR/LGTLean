@@ -155,7 +155,17 @@ sums of 2.4; the last step after Theorem A; 3.2. Not checked in detail: 3.3, and
 
 `-(t² / (N E₁)) [n_x (N - n_y) + n_y (N - n_x)]`,
 
-diagonal in the quark numbers, also at coloured vertices. It is `-J` on `(n_x, n_y) = (0, N), (N, 0)` only. With
+diagonal in the quark numbers, also at coloured vertices. **In Lean** for `SU(N)`, `N ≥ 3`, on the untruncated link
+space: `P T_e² P = (|t|²/N) [n_x (N - n_y) + n_y (N - n_x)] P` (`LGTLean/Reduction/SecondOrderHopping.lean`,
+`corner_hopTerm_mul_hopTerm`; the integrals in `LGTLean/Examples/SpecialUnitarySecondOrder.lean`), and `w_e = 0` on `(0, N)`, `(N, 0)`
+only, `w_e ≥ 1/N` otherwise (`inv_le_wallEnergy`). The division by `E₁` and the transformation itself are not in Lean.
+
+**The operator `C` needs real coefficients.** It maps `t_e ψ†_x U_e ψ_y + h.c.` to the same term with the complex conjugate of `t_e`, and
+`β tr U_p + β̄ tr U_p†` to the term with `β̄`. So `t_e` and `β_p` have to be real and the lattice bipartite; staggered signs `±1` are allowed.
+**In Lean** (`LGTLean/Examples/ChargeConjugation.lean`, `IsLinkBasis.exists_chargeConjugation`): on the untruncated `ℓ²` of the
+configurations, for `SU(N)` and other compact groups with such a conjugation, there is a unitary `C` that commutes with these terms, does
+not change the electric energy of any link, and maps `n_x` to `N - n_x` at every vertex. So it has matrix elements only between configurations with the same value of every `h_e`. That the terms
+which the finitely many steps of 3.3 produce commute with `C` is not in Lean, since the steps are not. It is `-J` on `(n_x, n_y) = (0, N), (N, 0)` only. With
 
 `w_e = 1 - [n_x (N - n_y) + n_y (N - n_x)] / N² ∈ {0} ∪ [1/N, 1]`
 
