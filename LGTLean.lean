@@ -117,7 +117,9 @@ import LGTLean.Examples.D3QuantumDoubleCubic
 import LGTLean.Examples.D4WilsonLoops
 import LGTLean.Examples.DensityOperatorNetwork
 import LGTLean.Examples.DihedralDigital
+import LGTLean.Examples.ElectricConfinement
 import LGTLean.Examples.ElectricDeconfinement
+import LGTLean.Examples.ElectricTransition
 import LGTLean.Examples.EvenFermionClustering
 import LGTLean.Examples.FalseVacuumLifetime
 import LGTLean.Examples.FermionClustering
@@ -1345,6 +1347,7 @@ import LGTLean.Net.InvariantSector
 import LGTLean.Net.IrreducibleSubspaces
 import LGTLean.Net.JacobiCounterexample
 import LGTLean.Net.KatoRellich
+import LGTLean.Net.KernelDecay
 import LGTLean.Net.KernelForest
 import LGTLean.Net.KernelOperator
 import LGTLean.Net.KernelReflection

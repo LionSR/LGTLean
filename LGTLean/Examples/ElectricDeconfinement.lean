@@ -3,7 +3,7 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
-import LGTLean.Examples.LoopLawElectric
+import LGTLean.Examples.ElectricConfinement
 import LGTLean.Models.TransferMatrix.HeatKernelFamily
 import LGTLean.Models.TransferMatrix.PolyakovOrder
 
@@ -66,16 +66,6 @@ variable {n : Type*} [Fintype n] [DecidableEq n]
   {ν : Measure (specialUnitaryGroup n ℂ)} [ν.IsHaarMeasure] [IsProbabilityMeasure ν]
   {ι : Type*} [Fintype ι] [DecidableEq ι] {T : ι → lieAlgebra (specialUnitaryHom n)}
   {κ : Type*} {b : Module.Basis κ ℂ (Space (specialUnitaryHom n))} {ev : κ → ℝ} {o : κ} {c₀ : ℝ}
-
-/-- The electric energies of the basis functions are nonnegative. -/
-theorem IsLinkBasis.ev_nonneg_of_isHermitian
-    (hb : IsLinkBasis ν continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup T b ev o c₀)
-    (hTh : ∀ i, (T i).val.IsHermitian) (k : κ) : 0 ≤ ev k := by
-  classical
-  have h1 := haarInner_casimir_nonneg ν continuous_specialUnitaryHom
-    specialUnitaryHom_mem_unitaryGroup hTh (b k)
-  rw [hb.haarInner_eq, hb.casimir_eq, map_smul, basisInner_basis] at h1
-  simpa using h1
 
 variable (hb : IsLinkBasis ν continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup T b ev
   o c₀) (hT : IsColourBasis T) (hTh : ∀ i, (T i).val.IsHermitian)
