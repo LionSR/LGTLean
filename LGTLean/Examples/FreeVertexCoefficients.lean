@@ -138,16 +138,16 @@ theorem abs_fillingEnergy_oneFilled_sub_le [Fintype P] (hsp : HasSimplePlaquette
     refine ((patternPart _ _ X (F X)).le_opNorm _).trans ?_
     rw [LocalCutoff.norm_ketL2_eq_one, mul_one]
     exact hw X
+  let g : Finset (E ⊕ V) → (V → Bool) → ℝ := fun X ν ↦
+    (F X (ketL2 (fillingState n E o s ν)) (fillingState n E o s ν)).re
   have hsum : fillingEnergy b plaq β t r hm (oneFilled x) -
       fillingEnergy b plaq β t r hm (fun _ ↦ false) = ∑ X with (.inr x : E ⊕ V) ∈ X,
-        ((F X (ketL2 (fillingState n E o s (oneFilled x))) (fillingState n E o s (oneFilled x))).re -
-          (F X (ketL2 (fillingState n E o s fun _ ↦ false)) (fillingState n E o s fun _ ↦ false)).re)
-          := by
-    have h1 : ∀ ν, fillingEnergy b plaq β t r hm ν =
-        ∑ X, (F X (ketL2 (fillingState n E o s ν)) (fillingState n E o s ν)).re := fun ν ↦ rfl
+        (g X (oneFilled x) - g X fun _ ↦ false) := by
+    have h1 : ∀ ν, fillingEnergy b plaq β t r hm ν = ∑ X, g X ν := fun ν ↦ rfl
     rw [h1, h1, ← Finset.sum_sub_distrib]
     refine (Finset.sum_subset (Finset.filter_subset _ _) fun X _ hX ↦ ?_).symm
     have hX' : (.inr x : E ⊕ V) ∉ X := fun h ↦ hX (Finset.mem_filter.2 ⟨Finset.mem_univ _, h⟩)
+    simp only [g]
     rw [apply_self_congr ((mem_freeSpace r).1 (hmem X)).1 (x' := fillingState n E o s fun _ ↦ false)
       fun c' hc' ↦ ?_, sub_self]
     rcases c' with e | v
