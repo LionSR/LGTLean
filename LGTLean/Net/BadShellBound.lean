@@ -17,8 +17,9 @@ plaquettes with the normal direction `τ`.
 * `LGT.CubicCells.HasFreeDecay`, `LGT.CubicCells.HasWiredDecay` — the decay of the correlations of
   the dual Ising model in a sub-box, with free boundary, and with one vertex for everything outside.
   **They are hypotheses here.**
-* `LGT.CubicCells.exists_notGood_le` — **for `J > 0`, `β ≥ 0` and rates of decay `C₀`, `κ₁ > 0`
-  there are `s₀ > 0`, `C` and `c > 0` such that for `0 ≤ s ≤ s₀` the shell between two sub-boxes
+* `LGT.CubicCells.exists_notGood_le`, and `LGT.CubicCells.exists_notGood_le_of_isBox` for a box
+  inside of a larger system — **for `J > 0`, `β ≥ 0` and rates of decay `C₀`, `κ₁ > 0` there are
+  `s₀ > 0`, `C` and `c > 0` such that for `0 ≤ s ≤ s₀` the shell between two sub-boxes
   `K ⊂ K'` with the width `N` in units of blocks is not good with a probability of at most
   `C N³ e^{-c N}`, given any values of all elements outside of `K'`.** The constants do not depend
   on `m`, on the box, on the sub-boxes, or on `N`; the side of `K'` is at most `A N` blocks.
@@ -261,25 +262,28 @@ theorem sum_isBadDual_le {τ : Fin 3} {m ρ R W : ℕ} {lo hi lo' hi' : Fin 3 �
     convert h1
 
 /-- **The conditional probability that a shell is not good**, with explicit constants. -/
-theorem mean_notGood_le_explicit {τ : Fin 3} {m ρ R W a : ℕ} {lo hi lo' hi' : Fin 3 → ℕ}
+theorem mean_notGood_le_explicit {V E : Type*} [Fintype V] [DecidableEq V] [Fintype E]
+    [DecidableEq E] {S : E → Finset V} {ι : BoxLink n ↪ V} {j : BoxPlaq n ⊕ BoxLink n ↪ E}
+    (hbox : IsBox (boxSet n) S ι j) {τ : Fin 3} {m ρ R W a : ℕ} {lo hi lo' hi' : Fin 3 → ℕ}
     (hm : 0 < m) (hR : 0 < R) (hW : 1 ≤ W) (hWρ : W + 1 ≤ ρ)
     (hwide : IsWide τ m ρ R n lo hi lo' hi')
     (ha : ∀ j, hi' j / blockSide τ m j ≤ lo' j / blockSide τ m j + a)
     {J s κ r β C₀ : ℝ} (hJ : 0 < J) (hs : 0 ≤ s) (hκ : 0 < κ) (hκJ : 2 * κ ≤ J) (hr : 0 ≤ r)
     (hr1 : r < 1) (hrs : r ≤ 2 * (1 / m * s))
     (hsmall : 24 * (Real.exp (2 * κ) * s) * (1 + (J - 2 * κ)) ≤ J - 2 * κ)
-    {P : BoxPlaq n ⊕ BoxLink n → ℝ} (hP0 : ∀ e, 0 ≤ P e) (hP1 : ∀ e, P e ≤ 1)
+    {P : E → ℝ} (hP0 : ∀ e, 0 ≤ P e) (hP1 : ∀ e, P e ≤ 1)
     {q : BoxPlaq n → ℝ} (hq0 : ∀ p, 0 < q p) (hq1 : ∀ p, q p ≤ 1)
-    (hPq : ∀ p ∈ plaqsIn lo' hi', P (.inl p) = q p)
-    (hPl : ∀ l ∈ linksIn lo' hi', P (.inr l) = linkProb τ (Real.tanh (1 / m * J)) r l)
+    (hPq : ∀ p ∈ plaqsIn lo' hi', P (j (.inl p)) = q p)
+    (hPl : ∀ l ∈ linksIn lo' hi', P (j (.inr l)) = linkProb τ (Real.tanh (1 / m * J)) r l)
     (hβ : 0 ≤ β) (hqt : ∀ p : BoxPlaq n, p.val.2 = τ → Real.exp (-(β / m)) ≤ 1 - q p)
     (hC₀ : 0 ≤ C₀) (hfree : HasFreeDecay τ m lo' hi' q C₀ κ)
     (hwired : HasWiredDecay τ m lo' hi' q C₀ κ)
     (hsmall' : (1 + C₀ * Real.exp (2 * β)) * (24 * s * Real.exp (2 * (2 * κ))) *
-      blockSum κ ^ 3 ≤ 1 / 2) (η : Finset (BoxPlaq n ⊕ BoxLink n)) :
+      blockSum κ ^ 3 ≤ 1 / 2) (η : Finset E) :
     open scoped Classical in
-    mean (boxSet n) (outerValues (cellsIn lo' hi') P η) (fun O ↦
-      if O ∩ (cellsIn lo' hi' \ cellsIn lo hi) ∈ goodShells lo hi lo' hi' then 0 else 1) ≤
+    mean S (outerValues ((cellsIn lo' hi').map j) P η) (fun O ↦
+      if innerPart j O ∩ (cellsIn lo' hi' \ cellsIn lo hi) ∈ goodShells lo hi lo' hi' then 0
+        else 1) ≤
       (a + 1) ^ 3 * (24 * s * Real.exp (2 * κ * (1 - ρ / 2)) + Real.exp (-(J * W)) +
         C₀ * Real.exp (-(κ * (R + ρ + 2 : ℕ))) * Real.exp β +
         ((1 + C₀ * Real.exp (2 * β)) * blockSum κ + 2) * Real.exp (-(κ / 2 * R))) := by
@@ -288,7 +292,8 @@ theorem mean_notGood_le_explicit {τ : Fin 3} {m ρ R W a : ℕ} {lo hi lo' hi' 
   have hδ : 0 < Real.tanh (1 / m * J) := by
     rw [Real.tanh_eq_sinh_div_cosh]
     exact div_pos (Real.sinh_pos_iff.2 (by positivity)) (Real.cosh_pos _)
-  have h1 := mean_notGood_le hm hR hwide.le hwide.le_box hwide.lt hwide.lower hwide.upper hP0 hP1
+  have h1 := mean_notGood_le hbox hm hR hwide.le hwide.le_box hwide.lt hwide.lower hwide.upper hP0
+    hP1
     hq0 hq1 hPq (linkProb_nonneg' (Real.tanh_lt_one _).le hr) (linkProb_lt_one hδ hr1) hPl
     (sum_isBadDual_le hm hR hW hWρ hwide hJ hs hκ hκJ hr hr1 hrs hsmall hq0 hq1 hβ hqt hC₀ hfree
       hwired hsmall') η
@@ -384,24 +389,28 @@ private theorem shell_numbers {J β C₀ κ M s B : ℝ} {A N ρ : ℕ} (hκ : 0
           (G * (Real.exp κ * Real.exp (-(κ / 2 / 8 * N)))) := by gcongr
     _ = _ := by ring
 
-/-- **Bad shells are rare.** See the module docstring. -/
-theorem exists_notGood_le {J β C₀ κ₁ : ℝ} (hJ : 0 < J) (hβ : 0 ≤ β) (hC₀ : 0 ≤ C₀) (hκ₁ : 0 < κ₁)
-    (A : ℕ) : ∃ s₀ C c : ℝ, 0 < s₀ ∧ 0 < C ∧ 0 < c ∧
-      ∀ (n lo hi lo' hi' : Fin 3 → ℕ) (τ : Fin 3) (m N : ℕ), 0 < m → 0 < N →
+/-- **Bad shells are rare**, for a box inside of a larger system, with any values of all elements of
+the system outside of `K'`. See the module docstring. -/
+theorem exists_notGood_le_of_isBox {J β C₀ κ₁ : ℝ} (hJ : 0 < J) (hβ : 0 ≤ β) (hC₀ : 0 ≤ C₀)
+    (hκ₁ : 0 < κ₁) (A : ℕ) : ∃ s₀ C c : ℝ, 0 < s₀ ∧ 0 < C ∧ 0 < c ∧
+      ∀ (n lo hi lo' hi' : Fin 3 → ℕ) (V E : Type) [Fintype V] [DecidableEq V] [Fintype E]
+      [DecidableEq E] (S : E → Finset V) (ι : BoxLink n ↪ V) (j : BoxPlaq n ⊕ BoxLink n ↪ E),
+      IsBox (boxSet n) S ι j → ∀ (τ : Fin 3) (m N : ℕ), 0 < m → 0 < N →
       (∀ j, lo j ≤ hi j) → (∀ j, hi' j ≤ n j) →
       (∀ j, lo' j / blockSide τ m j + N ≤ lo j / blockSide τ m j) →
       (∀ j, hi j / blockSide τ m j + N ≤ hi' j / blockSide τ m j) →
       (∀ j, hi' j / blockSide τ m j ≤ lo' j / blockSide τ m j + A * N) →
       ∀ s ∈ Set.Icc 0 s₀, ∀ r : ℝ, 0 ≤ r → r < 1 → r ≤ 2 * (1 / m * s) →
-      ∀ P : BoxPlaq n ⊕ BoxLink n → ℝ, (∀ e, 0 ≤ P e) → (∀ e, P e ≤ 1) →
+      ∀ P : E → ℝ, (∀ e, 0 ≤ P e) → (∀ e, P e ≤ 1) →
       ∀ q : BoxPlaq n → ℝ, (∀ p, 0 < q p) → (∀ p, q p ≤ 1) →
-      (∀ p ∈ plaqsIn lo' hi', P (.inl p) = q p) →
-      (∀ l ∈ linksIn lo' hi', P (.inr l) = linkProb τ (Real.tanh (1 / m * J)) r l) →
+      (∀ p ∈ plaqsIn lo' hi', P (j (.inl p)) = q p) →
+      (∀ l ∈ linksIn lo' hi', P (j (.inr l)) = linkProb τ (Real.tanh (1 / m * J)) r l) →
       (∀ p : BoxPlaq n, p.val.2 = τ → Real.exp (-(β / m)) ≤ 1 - q p) →
       HasFreeDecay τ m lo' hi' q C₀ κ₁ → HasWiredDecay τ m lo' hi' q C₀ κ₁ →
-      ∀ η : Finset (BoxPlaq n ⊕ BoxLink n), open scoped Classical in
-        mean (boxSet n) (outerValues (cellsIn lo' hi') P η) (fun O ↦
-          if O ∩ (cellsIn lo' hi' \ cellsIn lo hi) ∈ goodShells lo hi lo' hi' then 0 else 1) ≤
+      ∀ η : Finset E, open scoped Classical in
+        mean S (outerValues ((cellsIn lo' hi').map j) P η) (fun O ↦
+          if innerPart j O ∩ (cellsIn lo' hi' \ cellsIn lo hi) ∈ goodShells lo hi lo' hi' then 0
+            else 1) ≤
         C * N ^ 3 * Real.exp (-(c * N)) := by
   set κ : ℝ := min κ₁ (J / 4) with hκdef
   have hκ : 0 < κ := lt_min hκ₁ (by linarith)
@@ -425,8 +434,8 @@ theorem exists_notGood_le {J β C₀ κ₁ : ℝ} (hJ : 0 < J) (hβ : 0 ≤ β) 
   have hc : 0 < κ / 2 / 8 := by linarith
   refine ⟨min 1 (min a₁ a₂), (A + 1 : ℝ) ^ 3 * (G * Real.exp κ), κ / 2 / 8,
     lt_min one_pos (lt_min (div_pos hJκ hd₁) (div_pos one_pos hd₂)), by positivity, hc, ?_⟩
-  intro n lo hi lo' hi' τ m N hm hN hle hbox hlower hupper hA s hs r hr hr1 hrs P hP0 hP1 q hq0 hq1
-    hPq hPl hqt hfree hwired η
+  intro n lo hi lo' hi' V E _ _ _ _ S ι j hbox' τ m N hm hN hle hbox hlower hupper hA s hs r hr
+    hr1 hrs P hP0 hP1 q hq0 hq1 hPq hPl hqt hfree hwired η
   classical
   have hN1 : (1 : ℝ) ≤ N := by exact_mod_cast hN
   have hs1 : s ≤ 1 := hs.2.trans (min_le_left _ _)
@@ -434,8 +443,8 @@ theorem exists_notGood_le {J β C₀ κ₁ : ℝ} (hJ : 0 < J) (hβ : 0 ≤ β) 
   have hsa₂ : s ≤ a₂ := hs.2.trans ((min_le_right _ _).trans (min_le_right _ _))
   by_cases hN16 : N < 16
   · -- small shells: the bound is at least one
-    have hδ0 := outerValues_nonneg (cellsIn (n := n) lo' hi') hP0 η
-    have hδ1 := outerValues_le_one (cellsIn (n := n) lo' hi') hP1 η
+    have hδ0 := outerValues_nonneg ((cellsIn (n := n) lo' hi').map j) hP0 η
+    have hδ1 := outerValues_le_one ((cellsIn (n := n) lo' hi').map j) hP1 η
     refine ((SpinClusters.mean_mono (G := fun _ ↦ 1) hδ0 hδ1 fun O ↦ ?_).trans
       (SpinClusters.mean_const hδ0 hδ1 1).le).trans ?_
     · split_ifs <;> norm_num
@@ -470,11 +479,40 @@ theorem exists_notGood_le {J β C₀ κ₁ : ℝ} (hJ : 0 < J) (hβ : 0 ≤ β) 
     have h1 := (le_div_iff₀ hd₂).1 hsa₂
     have h2 := hs.1
     nlinarith
-  have h1 := mean_notGood_le_explicit (W := ρ - 1) (a := A * N) hm (by omega) (by omega)
+  have h1 := mean_notGood_le_explicit hbox' (W := ρ - 1) (a := A * N) hm (by omega) (by omega)
     (by omega) hwide hA hJ hs.1 hκ (by linarith) hr hr1 hrs hsm₁ hP0 hP1 hq0 hq1 hPq hPl hβ hqt hC₀
     hfree' hwired' hsm₂ η
   refine le_trans (by convert h1) ?_
   exact shell_numbers hκ hκJ hC₀ hM0 hs1 hB0.le hρ2 hN (by omega)
+
+/-- **Bad shells are rare**, for the box itself. See the module docstring. -/
+theorem exists_notGood_le {J β C₀ κ₁ : ℝ} (hJ : 0 < J) (hβ : 0 ≤ β) (hC₀ : 0 ≤ C₀) (hκ₁ : 0 < κ₁)
+    (A : ℕ) : ∃ s₀ C c : ℝ, 0 < s₀ ∧ 0 < C ∧ 0 < c ∧
+      ∀ (n lo hi lo' hi' : Fin 3 → ℕ) (τ : Fin 3) (m N : ℕ), 0 < m → 0 < N →
+      (∀ j, lo j ≤ hi j) → (∀ j, hi' j ≤ n j) →
+      (∀ j, lo' j / blockSide τ m j + N ≤ lo j / blockSide τ m j) →
+      (∀ j, hi j / blockSide τ m j + N ≤ hi' j / blockSide τ m j) →
+      (∀ j, hi' j / blockSide τ m j ≤ lo' j / blockSide τ m j + A * N) →
+      ∀ s ∈ Set.Icc 0 s₀, ∀ r : ℝ, 0 ≤ r → r < 1 → r ≤ 2 * (1 / m * s) →
+      ∀ P : BoxPlaq n ⊕ BoxLink n → ℝ, (∀ e, 0 ≤ P e) → (∀ e, P e ≤ 1) →
+      ∀ q : BoxPlaq n → ℝ, (∀ p, 0 < q p) → (∀ p, q p ≤ 1) →
+      (∀ p ∈ plaqsIn lo' hi', P (.inl p) = q p) →
+      (∀ l ∈ linksIn lo' hi', P (.inr l) = linkProb τ (Real.tanh (1 / m * J)) r l) →
+      (∀ p : BoxPlaq n, p.val.2 = τ → Real.exp (-(β / m)) ≤ 1 - q p) →
+      HasFreeDecay τ m lo' hi' q C₀ κ₁ → HasWiredDecay τ m lo' hi' q C₀ κ₁ →
+      ∀ η : Finset (BoxPlaq n ⊕ BoxLink n), open scoped Classical in
+        mean (boxSet n) (outerValues (cellsIn lo' hi') P η) (fun O ↦
+          if O ∩ (cellsIn lo' hi' \ cellsIn lo hi) ∈ goodShells lo hi lo' hi' then 0 else 1) ≤
+        C * N ^ 3 * Real.exp (-(c * N)) := by
+  obtain ⟨s₀, C, c, hs₀, hC, hc, H⟩ := exists_notGood_le_of_isBox hJ hβ hC₀ hκ₁ A
+  refine ⟨s₀, C, c, hs₀, hC, hc, fun n lo hi lo' hi' τ m N hm hN hle hbox hlower hupper hA s hs r hr
+    hr1 hrs P hP0 hP1 q hq0 hq1 hPq hPl hqt hfree hwired η ↦ ?_⟩
+  have h1 := H n lo hi lo' hi' _ _ (boxSet n) (.refl _) (.refl _) (isBox_refl n) τ m N hm hN hle
+    hbox hlower hupper hA s hs r hr hr1 hrs P hP0 hP1 q hq0 hq1 hPq hPl hqt hfree hwired η
+  rw [map_refl] at h1
+  refine le_trans (le_of_eq ?_) h1
+  refine congrArg _ (funext fun O ↦ ?_)
+  rw [innerPart_refl]
 
 end LGT.CubicCells
 

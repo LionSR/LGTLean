@@ -3107,6 +3107,10 @@ Stage 16, started:
   `Examples/{IsingLocalStates,BoxDecay}.lean`, `Net/BoundaryInfluence.lean`); open: a constant that is uniform for all
   operators of norm one on regions of a size proportional to `L`, and that `X_e`, `W_p` generate the gauge-invariant
   operators of contractible regions
+- [x] the same for the four levels with a second field, for all operators on a square of fixed side, `|h| ≤ h₀` and every
+  `a < l |β|`, with an error of the norm of the operator times `C_r e^{-c_r L}`: `LGT.Z2.exists_stableLocalOrder`
+  (`Examples/Z2Square/{StableLocalOrder,LocalOperators,SquareAlgebra,InsertedTrace,CellCorrelation}.lean`,
+  `Net/{ClusterInsertion,LevelBlocks,InnerBox,InnerShells}.lean`); open: regions with a size proportional to `L`
 - [x] the four levels and the uniform gap for the toric code in a second field `h Σ_e Z_e`, on the space of all states, for
   all `0 < a < l |β|`, every `J > 0` and all `|h| ≤ h₀(a, β, J)`, with constants common to these `h`:
   `LGT.Z2.exists_uniformTwoFieldOrder` (`Examples/Z2Square/TwoFieldOrder.lean`). The levels are carried from `h = 0` by an
@@ -3123,9 +3127,7 @@ Stage 16, started:
   duality the ordered region in the plane of the two fields contains an open neighbourhood of both segments of the axes; for
   strong fields there is one ground state with a gap (`LGT.Z2.exists_twoFieldPhases`,
   `Examples/Z2Square/{TwoFieldPhases,TwoFieldDuality,TrivialPhase}.lean`, `Reduction/Qubit{FieldGap,Duality}.lean`). Note:
-  sections 4.4, 4.5 and 5 of `docs/conjectures/z2_phase_diagram.md`; open: local indistinguishability of the four states for
-  `h ≠ 0` for products of operators (for one `Z_e`: `LGT.Z2.exists_lowStates_link`, `Examples/Z2Square/LocalOrder.lean`),
-  and the boundary of the ordered region
+  sections 4.4 to 5 of `docs/conjectures/z2_phase_diagram.md`; open: the boundary of the ordered region
 - [x] the same for the `ℤ₂` gauge theory with Higgs matter on its gauge-invariant states: `LGT.Z2.exists_higgsPhases`
   (`Examples/Z2Square/{HiggsModel,HiggsPhases}.lean`; the unitary gauge on every finite graph), and on every path from the
   ordered region to the strong fields the uniform gap breaks: `LGT.Z2.exists_firstGap_eq`, `LGT.Z2.exists_not_uniform`
@@ -4450,7 +4452,8 @@ matrix, bounded on a strip uniformly in the volume (`Examples/GlueballDispersion
 (`Examples/GlueballHopping.lean`, `LGT.YangMills.exists_glueball_hopping`; without gauge theory `Reduction/SecondOrderBand.lean`),
 and in two dimensions the dispersion relation, with its minimum at the momentum zero (`Examples/GlueballSquareLattice.lean`,
 `LGT.YangMills.exists_glueball_dispersion_square`), which converges in infinite volume to an analytic function of the momentum
-with values in the spectrum of the infinite system in the gauge-invariant sector (`Examples/{GlueballInfiniteDispersion,GlueballSpectrum}.lean`,
+whose values are an isolated part of the spectrum of the infinite system in the gauge-invariant sector
+(`Examples/{GlueballInfiniteDispersion,GlueballSpectrum,GlueballIsolated}.lean`,
 `LGT.YangMills.exists_glueball_dispersion_infinite`; without gauge theory
 `Reduction/{AsymptoticVectors,AsymptoticBand,BandResolvent,BlochLimit,LimitVectors,WavePacket}.lean`). Next: three dimensions, the second-order mass for `SU(2)`; record in
 [`conjectures/particle_spectrum.md`](conjectures/particle_spectrum.md).

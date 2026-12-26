@@ -116,15 +116,16 @@ The last condition is `θ/a < 8 (Re β/θ)² / (21 K')`. If `β` is imaginary, t
 
 ## 7. The glueball of `SU(2)` in two dimensions in infinite volume
 
-**Theorem** (`LGT.YangMills.exists_glueball_dispersion_infinite`, `Examples/GlueballSpectrum.lean`; the function `F` is constructed in `Examples/GlueballInfiniteDispersion.lean`). There are `x₀, K, K' > 0` such that for `|β| ≤ θ ≤ x₀ a` there is one function `F(k)` of `k ∈ ℂ²` with the following properties. Let `ε_L(k)` be the energies of the band of section 6 on the torus of period `L`, and `E_0(L)` the energy of the ground state.
+**Theorem** (`LGT.YangMills.exists_glueball_dispersion_infinite`, `Examples/GlueballIsolated.lean`; the function `F` is constructed in `Examples/GlueballInfiniteDispersion.lean`). There are `x₀, K, K', g > 0` such that for `|β| ≤ θ ≤ x₀ a` there is one function `F(k)` of `k ∈ ℂ²` with the following properties. Let `ε_L(k)` be the energies of the band of section 6 on the torus of period `L`, and `E_0(L)` the energy of the ground state.
 
 * For every `δ > 0` there is an `L₀` such that `|ε_L(k) - E_0(L) - F(k)| ≤ δ` for all `L ≥ L₀` and all momenta `k` of the torus of period `L`. So `F` does not depend on a sequence of tori. All excitation energies of the band are values of `F` up to `δ` (`IsInfiniteDispersion.exists_energy`).
 * `F` is holomorphic for `|Im k_1| + |Im k_2| < 1/16`, real for real `k`, and has the periods `2π`.
-* `|F(k) - 3a| ≤ K' θ ≤ a`, and with `h = (2 Re β)²/(21a)`
+* `|F(k) - 3a| ≤ K' θ ≤ a min(1, g/4)`, and with `h = (2 Re β)²/(21a)`
 
   `|F(k) - F(0) - 2 h (2 - cos k_1 - cos k_2)| ≤ K' (θ³/a²) (2 - cos k_1 - cos k_2)` for real `k`.
 * If `21 K' θ³ < 8 a (Re β)²`, the minimum of `F` over the real momenta lies at `k = 0`, and nowhere else modulo `2π`.
 * For every real `k` the energy `F(k)` is in the spectrum of the Hamiltonian `H` of the infinite lattice in the gauge-invariant sector. `H` is the generator of the dynamics in the Hilbert space of the vacuum `Ω`, the closure of `O Ω ↦ [H, O] Ω` for local `O` (`LGT.YangMills.IsLinkBasis.closure_infiniteVolumeHamiltonian`). The sector is the closed span of the vectors `X Ω` with gauge-invariant quasi-local `X`; there the vacuum has the energy zero, with a gap above it (`LGT.YangMills.IsLinkBasis.isGappedOperator_gaugeInvariantSector`).
+* Every other point of the spectrum of `H` in the gauge-invariant sector is `0` or at least `a (3 + g/2)`. So the lowest excitations of the infinite system are one isolated band, the range of `F`.
 
 *Proof.* The recursion of section 1 is not compared in two volumes.
 
@@ -142,7 +143,9 @@ The last condition is `θ/a < 8 (Re β/θ)² / (21 K')`. If `β` is imaginary, t
 
 7. *Gauge invariance.* The whole Hilbert space also contains states with static charges, some of them with similar energies, so the statement is needed in the gauge-invariant sector. `tr U_p` commutes with the gauge transformations of `ℤ^2` (`Models/YangMills/GaugeInvariantLoops.lean`), so `tr U_p Ω` is in the sector, and the resolvents of `H` preserve it. The families of vectors on the tori that converge to a vector of a closed subspace preserved by the resolvents are a common core themselves (`LGT.isLocalCore_limitFamilies`), so steps 1 and 3 apply to them in place of the local operators, and the approximate eigenvectors are in the sector. No gauge-invariant local operators with a bounded commutator have to be constructed.
 
-**Not shown.** That there is a one-particle subspace in infinite volume on which `H` is the multiplication by `F`, and that `H` has no other spectrum near the values of `F` in the sector. Other `N` and `D`: the convergence of step 3 is in Lean for `N = 2` and all `D`; in `D ≥ 3` the energies are the eigenvalues of a matrix.
+8. *No other spectrum* (`Examples/GlueballIsolated.lean`, `LGT.YangMills.notMem_spectrumSet_gaugeInvariantFlow`, for all `D`). Let `e` have a distance of at least `δ` from the levels of all large tori. Then `δ ‖w‖ ≤ ‖(H - E_0 - e) w‖` for the gauge-invariant states `w` of the torus, and the bound passes to infinite volume by the resolvents (`LGT.le_norm_of_finite_volumes`). For this the vectors of the sector must be approximated by gauge-invariant vectors of the tori (`Models/YangMills/TorusGaugeInvariance.lean`). A local operator `Y` that is close to a gauge-invariant quasi-local operator almost commutes with all gauge transformations of `ℤ^2`; on a torus a gauge transformation acts on `Y Ω_L` through the links of `Y` only, as one of `ℤ^2` (`ManyBody.norm_commutator_productIsometry`); and a vector that all transformations of a group move by at most `δ` is at a distance of at most `δ` from an invariant vector, the vector of the smallest norm in the closed convex hull of the orbit (`ManyBody.exists_invariant_of_near`).
+
+**Not shown.** That there is exactly one particle for each momentum: the spectral subspace of the band in infinite volume is not described as `L²` of the momenta, with `H` the multiplication by `F`. Other `N` and `D`: the convergence of step 3 is in Lean for `N = 2` and all `D`; in `D ≥ 3` the energies are the eigenvalues of a matrix.
 
 ## 8. What is known
 
