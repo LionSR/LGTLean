@@ -1,0 +1,43 @@
+\documentclass{article}
+
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\input{command}
+
+\title{The Index of the Second Factor in the Pair Correlator Formula}
+\author{}
+\date{2026-12-26}
+
+\begin{document}
+\maketitle
+\gapnote{local-correction}{resolved}
+
+\section{Source}
+
+Morozov and Sifat, \emph{Character expansion of the Itzykson--Zuber pair
+correlator}, arXiv:2611.34829, lines 210--233. The formula \texttt{master201}
+(lines 215--219) prints the summand
+\begin{equation}
+  \frac{\bigl(S_\lambda\{\delta_{r,1}\}\bigr)^2}
+  {S_\lambda[N]\,S_\mu\{\delta_{r,1}\}}\,
+  \mathcal P^{(i)}_{\lambda,\mu}(X)\,\mathcal P^{(i)}_{\lambda,\mu}(Y),
+\end{equation}
+and line 228 defines $\mathcal P^{(i)}_{\lambda,\mu}(Y)$ by the operator
+$\mathcal J_Y$ applied to $\partial S_\lambda(Y)/\partial Y_{jj}$.
+
+\section{Deviation}
+
+The upper index of the second factor is $j$: its definition contains only
+$Y_{jj}$, and line 296 of the source writes the products as
+$\mathcal P^{(i)}_{\lambda,\mu}(X)\,\mathcal P^{(j)}_{\lambda,\mu}(Y)$. Only
+the label is changed; the definition of the factor is that of the source.
+
+\section{Formal status}
+
+\texttt{LGT.OneLink.cornerComp} carries the index of the variable, and
+\texttt{LGT.OneLink.hasSum\_pairTerm} is stated with the index $i$ for $X$ and
+$j$ for $Y$, for every $N$, $i$ and $j$.
+
+\end{document}

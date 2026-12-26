@@ -87,7 +87,18 @@ theorem X_sub_X_mul_divDiff {i a : Fin N} (h : a ≠ i) (f : MvPolynomial (Fin N
     (X i - X a) * divDiff h f = f - exch i a f :=
   (X_sub_X_dvd i a f).choose_spec.symm
 
-/-- **The Cherednik operator** `J_i = X_i ∂_i + ∑_{a ≠ i} X_a / (X_i - X_a) (1 - P_{ia})`. -/
+/-- **The Cherednik operator** `J_i = X_i ∂_i + ∑_{a ≠ i} X_a / (X_i - X_a) (1 - P_{ia})`.
+
+arXiv:2611.34829, Eq. `ced80` (TeX lines 235–250), prints
+```
+\mathcal J_X =
+X_{ii}\frac{\partial}{\partial X_{ii}}
++\sum_{\substack{a=1\\a\ne i}}^N
+\frac{X_{aa}}{X_{ii}-X_{aa}}
+\left(I-P_{ia}^{(X)}\right),
+```
+where `P_{ia}^{(X)}` exchanges `X_{ii}` and `X_{aa}`.  Conventions differ between papers in the sign
+and in `X_{aa}` against `X_{ii}` in the numerator. -/
 noncomputable def cherednik (i : Fin N) : Module.End ℂ (MvPolynomial (Fin N) ℂ) :=
   LinearMap.mulLeft ℂ (X i) ∘ₗ (pderiv i).toLinearMap +
     ∑ a : {a // a ≠ i}, LinearMap.mulLeft ℂ (X a.1) ∘ₗ divDiff a.2
