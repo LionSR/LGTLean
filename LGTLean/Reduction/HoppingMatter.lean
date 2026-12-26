@@ -272,7 +272,8 @@ theorem phasedElement_fermionHopping_congr (hθ : Λ.IsLocalSign C θ N) {e : E}
       phasedElement b (fun x ↦ θ (fun v ↦ occ (x.1 v)) fun f ↦ par (x.2 f))
         (S.fermionHopping (fun _ ↦ τ)
           (.forward e (.nil (Λ.dst e)) : Λ.Path (Λ.src e) (Λ.dst e))) x x' := by
-  rw [phasedElement, phasedElement, h.repr_fermionHopping hτ hocc, h.repr_fermionHopping hτ hocc, hL]
+  rw [phasedElement, phasedElement, h.repr_fermionHopping hτ hocc, h.repr_fermionHopping hτ hocc,
+    hL]
   by_cases h0 : b.repr (S.localHopping e (b x')) x = 0
   · rw [h0]
     ring
@@ -422,7 +423,8 @@ theorem repr_magneticOp_of_eq {p : P} {x x' : (V → Y) × (E → Z)} (hx : x.1 
     (hy : ∀ s s', b.repr (S.magneticOp plaq β p (b s')) s ≠ 0 → s.1 = s'.1) (y₁ : V → Y) :
     b.repr (S.magneticOp plaq β p (b (y₁, x'.2))) (y₁, x.2) =
       b.repr (S.magneticOp plaq β p (b x')) x := by
-  have h1 := LinearMap.congr_fun (h.commute_magneticOp_setLabel (plaq := plaq) (β := β) p y₁).eq (b x')
+  have h1 := LinearMap.congr_fun
+    (h.commute_magneticOp_setLabel (plaq := plaq) (β := β) p y₁).eq (b x')
   rw [Module.End.mul_apply, Module.End.mul_apply, setLabel_basis] at h1
   rw [h1, repr_setLabel (y₀ := x'.1) (fun s hs ↦ hy s x' hs), ← hx]
 
@@ -517,7 +519,8 @@ theorem phasedElement_magneticOp_update_snd {p : P} {x x' : (V → Y) × (E → 
     ring
   · have h3 := h.isLoopChange_of_magneticOp hpar hadj hunit h0
     have h3' := h.isLoopChange_of_magneticOp hpar hadj hunit (h1.trans_ne h0)
-    have h4 := hθ.loop p (fun v ↦ occ (x'.1 v)) (fun v ↦ occ (x'.1 v)) _ _ _ _ h3' h3 fun f' hf' ↦ by
+    have h4 := hθ.loop p (fun v ↦ occ (x'.1 v)) (fun v ↦ occ (x'.1 v)) _ _ _ _ h3' h3
+      fun f' hf' ↦ by
       have h5 : f' ≠ f := fun h5 ↦ hf.2 (h5 ▸ hf')
       simp only [Function.update_of_ne h5, and_self]
     have h6 := (h.fst_eq_and_even_of_magneticOp hpar hadj h0).1

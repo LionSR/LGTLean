@@ -39,7 +39,8 @@ The statements are the library's own and mention no gauge theory; the file moves
 
 ## Main definitions
 
-* `LGT.IsGappedVacuum`.
+* `LGT.IsGappedVacuum` — gapped vacua.
+* `LGT.IsGappedGroundStateIn` — the ground state on a set of configurations, unique and with a gap.
 
 ## Main results
 
@@ -286,6 +287,54 @@ theorem extend_eq_of_commute {U U' H : Module.End ℂ M}
     · rw [hψS x' fun h4 ↦ hx (hS x x' h3 h4), inner_zero_right]
   · rw [actL2, key, ← inner_toL2_basis b x, key,
       show U' (H (b x)) = H (U' (b x)) from LinearMap.congr_fun hcomm.eq (b x), hH]
+
+/-! ### Gapped ground states -/
+
+/-- `ψ` is **the ground state of `H` on the configurations in `T`, with a gap at least `κ`**: a
+normalized square-summable function on `T` with `H ψ = E₀ ψ`, `E₀` the least energy of the states of
+finite support on `T`; the energy of the states of finite support on `T` orthogonal to `ψ` is at
+least `(E₀ + κ) ‖·‖²`; and every square-summable solution of `H u = E₀ u` on `T` is a multiple of
+`ψ`. -/
+structure IsGappedGroundStateIn (b : Module.Basis X ℂ M) (H : Module.End ℂ M) (T : Set X) (κ : ℝ)
+    (ψ : ℓ²(X, ℂ)) : Prop where
+  norm_eq_one : ‖ψ‖ = 1
+  eq_zero : ∀ x ∉ T, ψ x = 0
+  eigen : ∀ x, actL2 b H ψ x = groundEnergyOn b H T * ψ x
+  gap : ∀ y, (∀ x, b.repr y x ≠ 0 → x ∈ T) → ⟪ψ, toL2 b y⟫_ℂ = 0 →
+    (groundEnergyOn b H T + κ) * (basisInner b y y).re ≤ (basisInner b y (H y)).re
+  unique : ∀ u : ℓ²(X, ℂ), (∀ x ∉ T, u x = 0) →
+    (∀ x, actL2 b H u x = groundEnergyOn b H T * u x) → u = ⟪ψ, u⟫_ℂ • ψ
+
+namespace IsGappedGroundStateIn
+
+variable {H : Module.End ℂ M} {T : Set X} {κ : ℝ} {ψ : ℓ²(X, ℂ)}
+
+/-- Every normalized solution of `H u = E₀ u` is a gapped ground state. -/
+theorem of_eigen (h : IsGappedGroundStateIn b H T κ ψ) {u : ℓ²(X, ℂ)} (hu : ‖u‖ = 1)
+    (huT : ∀ x ∉ T, u x = 0) (hue : ∀ x, actL2 b H u x = groundEnergyOn b H T * u x) :
+    IsGappedGroundStateIn b H T κ u := by
+  have h1 := h.unique u huT hue
+  set c := ⟪ψ, u⟫_ℂ with hc
+  have h2 : ‖c‖ = 1 := by
+    have h3 := congrArg norm h1
+    rwa [norm_smul, h.norm_eq_one, mul_one, hu, eq_comm] at h3
+  have h3 : ψ = (starRingEnd ℂ) c • u := by
+    rw [h1, smul_smul, Complex.conj_mul', h2]
+    simp
+  refine ⟨hu, huT, hue, fun y hy h0 ↦ h.gap y hy ?_, fun w hw hwe ↦ ?_⟩
+  · rw [h3, inner_smul_left, h0, mul_zero]
+  · conv_lhs => rw [h.unique w hw hwe, h3, inner_smul_left, smul_smul, mul_right_comm,
+      Complex.conj_conj, Complex.mul_conj', h2]
+    simp
+
+/-- A smaller gap. -/
+theorem mono (h : IsGappedGroundStateIn b H T κ ψ) {κ' : ℝ} (hκ : κ' ≤ κ) :
+    IsGappedGroundStateIn b H T κ' ψ :=
+  { h with
+    gap := fun y hy h0 ↦ (mul_le_mul_of_nonneg_right (add_le_add_right hκ _)
+      (re_basisInner_self_nonneg b y)).trans (h.gap y hy h0) }
+
+end IsGappedGroundStateIn
 
 /-! ### The ground state without truncation -/
 

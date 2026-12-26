@@ -804,6 +804,41 @@ theorem exists_isGappedVacuum_of_finset [Nonempty B]
       (mem_biUnion.2 ⟨x, mem_coe.1 hx, mem_image_of_mem _ (mem_univ e)⟩))⟩,
     h.exists_isGappedVacuum hd hκ (hF (mem_insert_self z₀ _))⟩
 
+omit [Fintype V] [Fintype E] [Fintype B] [DecidableEq B] [DecidableEq Z] in
+/-- The sum of the terms is bounded. -/
+theorem isBoundedBy_sum (h : IsWeaklyCoupledMatter b A θ S S' μ φ σ y₀ z₀ v Δ n k) :
+    IsBoundedBy b (∑ i, A i) (∑ _i : ι, v) :=
+  (IsColumnBounded.sum _ fun i _ ↦ h.isColumnBounded i).isBoundedBy
+    (sum_nonneg fun _ _ ↦ h.zero_le) (IsAdjoint.sum _ fun i _ ↦ h.isAdjoint i)
+
+omit [DecidableEq V] [DecidableEq E] [DecidableEq B] [DecidableEq Z] in
+/-- There are finitely many configurations below every energy, if this is so for the states of a
+link. -/
+theorem tendsto_energy [DecidableEq V] [DecidableEq E]
+    (h : IsWeaklyCoupledMatter b A θ S S' μ φ σ y₀ z₀ v Δ n k) {d : (V → B) × (E → Z) → ℝ} {c₀ : ℝ}
+    (hd : ∀ x, d x = c₀ + (∑ w, μ w (x.1 w) + ∑ e, φ (x.2 e))) (hφ : ∀ C, {z | φ z ≤ C}.Finite) :
+    Tendsto d cofinite atTop := by
+  classical
+  have hφ0 : ∀ z, 0 ≤ φ z := fun z ↦ by
+    by_cases hz : z = z₀
+    · rw [hz, h.energy_zero]
+    · exact h.gap_pos.le.trans (h.le_energy z hz)
+  have hμ0 : ∀ w a, 0 ≤ μ w a := fun w a ↦ by
+    by_cases ha : a = y₀ w
+    · rw [ha, h.mass_vacuum]
+    · exact h.gap_pos.le.trans (h.le_mass w a ha)
+  refine tendsto_atTop.2 fun C ↦ ?_
+  rw [eventually_cofinite]
+  refine (Set.finite_univ.prod (Set.Finite.pi' fun _ : E ↦ hφ (C - c₀))).subset fun x hx ↦ ?_
+  refine ⟨Set.mem_univ _, fun e ↦ ?_⟩
+  have h1 : d x < C := not_le.1 hx
+  rw [hd] at h1
+  have h2 : φ (x.2 e) ≤ ∑ e, φ (x.2 e) :=
+    single_le_sum (f := fun e ↦ φ (x.2 e)) (fun _ _ ↦ hφ0 _) (mem_univ e)
+  have h3 : 0 ≤ ∑ w, μ w (x.1 w) := sum_nonneg fun w _ ↦ hμ0 w _
+  change φ (x.2 e) ≤ C - c₀
+  linarith
+
 /-- **The ground state of weakly coupled matter and links is unique and has a gap, uniformly in the
 volume.** Suppose that there are finitely many states of a link below every energy, and let `κ > 0`
 be a lower bound of `Σ_w μ_w(y_w) + Σ_e φ(l_e) - 2 e n v |x|` over the configurations `x = (y, l)`
@@ -828,34 +863,11 @@ theorem exists_gapped_groundState [Nonempty B]
         (∀ x, actL2 b (diagOp b d + ∑ i, A i) u x =
           groundEnergyOn b (diagOp b d + ∑ i, A i) {x | σ x = 0} * u x) → u = ⟪ψ, u⟫_ℂ • ψ := by
   classical
-  have hφ0 : ∀ z, 0 ≤ φ z := fun z ↦ by
-    by_cases hz : z = z₀
-    · rw [hz, h.energy_zero]
-    · exact h.gap_pos.le.trans (h.le_energy z hz)
-  have hμ0 : ∀ w a, 0 ≤ μ w a := fun w a ↦ by
-    by_cases ha : a = y₀ w
-    · rw [ha, h.mass_vacuum]
-    · exact h.gap_pos.le.trans (h.le_mass w a ha)
-  -- the bounded part
   have hc0 : (0 : ℝ) ≤ ∑ _i : ι, v := sum_nonneg fun _ _ ↦ h.zero_le
   have hadj : IsAdjoint b (∑ i, A i) (∑ i, A i) := IsAdjoint.sum _ fun i _ ↦ h.isAdjoint i
-  have hB : IsBoundedBy b (∑ i, A i) (∑ _i : ι, v) :=
-    (IsColumnBounded.sum _ fun i _ ↦ h.isColumnBounded i).isBoundedBy hc0 hadj
-  -- the energy tends to infinity
-  have hdlim : Tendsto d cofinite atTop := by
-    refine tendsto_atTop.2 fun C ↦ ?_
-    rw [eventually_cofinite]
-    refine (Set.finite_univ.prod (Set.Finite.pi' fun _ : E ↦ hφ (C - c₀))).subset fun x hx ↦ ?_
-    refine ⟨Set.mem_univ _, fun e ↦ ?_⟩
-    have h1 : d x < C := not_le.1 hx
-    rw [hd] at h1
-    have h2 : φ (x.2 e) ≤ ∑ e, φ (x.2 e) :=
-      single_le_sum (f := fun e ↦ φ (x.2 e)) (fun _ _ ↦ hφ0 _) (mem_univ e)
-    have h3 : 0 ≤ ∑ w, μ w (x.1 w) := sum_nonneg fun w _ ↦ hμ0 w _
-    change φ (x.2 e) ≤ C - c₀
-    linarith
   refine exists_gapped_groundState_of_exhaustion (T := {x : (V → B) × (E → Z) | σ x = 0})
-    (x₀ := (y₀, fun _ ↦ z₀)) hc0 hB hadj hdlim hκ0 (fun P hP ↦ ?_) fun x x' hx hx' ↦ ?_
+    (x₀ := (y₀, fun _ ↦ z₀)) hc0 h.isBoundedBy_sum hadj (h.tendsto_energy hd hφ) hκ0
+    (fun P hP ↦ ?_) fun x x' hx hx' ↦ ?_
   · obtain ⟨F, -, h1, h2⟩ := h.exists_isGappedVacuum_of_finset hd hκ (G := fun _ ↦ True)
       (fun F ↦ ⟨F, subset_rfl, trivial⟩) P hP
     exact ⟨{x | σ x = 0 ∧ ∀ e, x.2 e ∈ F}, fun x hx ↦ hx.1, h1, h2⟩
