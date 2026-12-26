@@ -1531,6 +1531,7 @@ import LGTLean.Net.BranchEntropy
 import LGTLean.Net.CellDegree
 import LGTLean.Net.CellLadder
 import LGTLean.Net.CenteredPrimitive
+import LGTLean.Net.ChainDecay
 import LGTLean.Net.ChannelMass
 import LGTLean.Net.Charge
 import LGTLean.Net.ChargeCost
@@ -1544,7 +1545,9 @@ import LGTLean.Net.CircuitControl
 import LGTLean.Net.CircuitSubspace
 import LGTLean.Net.ClassHeatKernel
 import LGTLean.Net.ClassKernelOrder
+import LGTLean.Net.ClusterChains
 import LGTLean.Net.ClusterCounting
+import LGTLean.Net.ClusterWeights
 import LGTLean.Net.ColouredSurface
 import LGTLean.Net.ColumnChain
 import LGTLean.Net.ColumnChainDegree
@@ -1581,6 +1584,7 @@ import LGTLean.Net.DensityOperator
 import LGTLean.Net.DeterminantState
 import LGTLean.Net.DimerReflection
 import LGTLean.Net.DimerStrip
+import LGTLean.Net.DisjointClusters
 import LGTLean.Net.Divergence
 import LGTLean.Net.DominantEigenvalue
 import LGTLean.Net.DominatedFunctions
@@ -1750,6 +1754,7 @@ import LGTLean.Net.LightCone
 import LGTLean.Net.LightConeHamiltonian
 import LGTLean.Net.LightConeSteps
 import LGTLean.Net.LineInsertion
+import LGTLean.Net.LinePercolation
 import LGTLean.Net.LocalCore
 import LGTLean.Net.LocalFlow
 import LGTLean.Net.LocalIntertwiner
@@ -1820,6 +1825,7 @@ import LGTLean.Net.PaddedSites
 import LGTLean.Net.PairSign
 import LGTLean.Net.PartSymmetry
 import LGTLean.Net.PartialFlip
+import LGTLean.Net.PathBound
 import LGTLean.Net.PathTrace
 import LGTLean.Net.PauliCircuit
 import LGTLean.Net.PauliLie
@@ -1853,6 +1859,7 @@ import LGTLean.Net.PottsCounting
 import LGTLean.Net.PottsOrder
 import LGTLean.Net.PottsTransition
 import LGTLean.Net.PottsWindow
+import LGTLean.Net.ProductDomination
 import LGTLean.Net.ProductFormula.AlternatingSchedule
 import LGTLean.Net.ProductFormula.Basic
 import LGTLean.Net.ProductFormula.ChargeCommutators
@@ -2015,6 +2022,8 @@ import LGTLean.Net.SectorSeparator
 import LGTLean.Net.SectorTrial
 import LGTLean.Net.SemiboundedSelfAdjoint
 import LGTLean.Net.SeparatorThermal
+import LGTLean.Net.ShellComparison
+import LGTLean.Net.ShellIteration
 import LGTLean.Net.SignedIsing
 import LGTLean.Net.SimpleTopEigenvalue
 import LGTLean.Net.SimultaneousCutoff
