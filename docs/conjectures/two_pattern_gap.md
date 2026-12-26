@@ -162,3 +162,12 @@ diagonal in the quark numbers, also at coloured vertices. It is `-J` on `(n_x, n
 in place of the definition of 3.1, `P_X` on the whole Hilbert space is exactly the two patterns, colour and the flux outside `X` do not enter, and
 the even operators of the whole Hilbert space are the net. The smallest positive value of `H₀` is `2DJ/N` on all states and `2DJ` on the
 gauge-invariant ones (for `J` small against `E₁`), and since every step commutes with the gauge transformations, the bound of the gap holds on both with its own value.
+
+## 6. Literature (short search; besides `massless_quarks_gap.md`, section on the literature)
+
+Successive local block-diagonalization with bounds uniform in the volume: Fröhlich and Pizzo, arXiv:1812.02457 (chains, bounded interactions);
+Del Vecchio, Fröhlich, Pizzo and Rossi, arXiv:1908.07450 (chains, unbounded interactions), arXiv:1908.07486 (chains, analytic in the coupling,
+nondegenerate ground state), arXiv:2007.07667 (higher dimension). Theorem A is of this kind. In arXiv:2007.07667 the unperturbed Hamiltonian is a
+sum of terms on single sites with a product vacuum; unbounded interactions are deferred there to a paper in preparation (`main.tex`, line 492,
+not looked up). Theorem A differs in the unperturbed Hamiltonian, which has the terms `h_b` on pairs of sites and a local ground space of
+dimension two, and in the norm. The theorems were not compared line by line.

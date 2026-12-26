@@ -320,6 +320,11 @@ their publishers. The top-level `LICENSE` does not apply to them.
 | [arXiv:hep-lat/0003006v3](https://arxiv.org/abs/hep-lat/0003006v3) | Determinant of a new fermionic action on a lattice - (II) | A. Takami, T. Hashimoto, M. Horibe, A. Hayashi | `fdnm_su2_all.tex` | arxiv.org/licenses/assumed-1991-2003 |
 | [arXiv:1705.03368v2](https://arxiv.org/abs/1705.03368v2) | Diagrammatic Monte-Carlo for weak-coupling expansion of non-Abelian lattice field theories: large-N U(N)xU(N) principal chiral model | P. V. Buividovich, A. Davody | `pcm_wc_mspace.tex` | non-exclusive-distrib 1.0 |
 | [arXiv:2110.14009v1](https://arxiv.org/abs/2110.14009v1) | Finite-density QCD, $\mathcal{PT}$ symmetry, and dual algorithms | Moses A. Schindler, Stella T. Schindler, Michael C. Ogilvie | `ogilvie-edits.tex` | non-exclusive-distrib 1.0 |
+| [arXiv:1812.02457v2](https://arxiv.org/abs/1812.02457v2) | Lie-Schwinger block-diagonalization and gapped quantum chains | Juerg Froehlich, Alessandro Pizzo | `Kitaev_final-journal-24_02.tex` | non-exclusive-distrib 1.0 |
+| [arXiv:1908.07450v2](https://arxiv.org/abs/1908.07450v2) | Lie-Schwinger block-diagonalization and gapped quantum chains with unbounded interactions | S. Del Vecchio, J. Fröhlich, A. Pizzo, S. Rossi | `Chain-unbounded-potentials-02-december-2019.tex` | non-exclusive-distrib 1.0 |
+| [arXiv:1908.07486v1](https://arxiv.org/abs/1908.07486v1) | Lie-Schwinger block-diagonalization and gapped quantum chains: analyticity of the ground-state energy | S. Del Vecchio, J. Fröhlich, A. Pizzo, S. Rossi | `Analyticity_of_Energy-17-08-2019.tex` | non-exclusive-distrib 1.0 |
+| [arXiv:2007.07667v2](https://arxiv.org/abs/2007.07667v2) | Local iterative block-diagonalization of gapped Hamiltonians: a new tool in singular perturbation theory | Simone Del Vecchio, Juerg Froehlich, Alessandro Pizzo, Stefano Rossi | `main.tex` | non-exclusive-distrib 1.0 |
+| [arXiv:hep-lat/9710066v1](https://arxiv.org/abs/hep-lat/9710066v1) | Chiral Symmetry Breaking on the Lattice: a Study of the Strongly Coupled Lattice Schwinger Model | F. Berruto, G. Grignani, G. W. Semenoff, P. Sodano | `main.tex` | arxiv.org/licenses/assumed-1991-2003 |
 
 arXiv:2410.18947, arXiv:2206.08909 and arXiv:2110.06942 are published under CC BY 4.0 and could be vendored with
 attribution; they are kept link only so that the directory has one rule.
