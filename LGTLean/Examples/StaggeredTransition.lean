@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Examples.MassiveVacuumTorus
+import LGTLean.Net.StaggeredDensity
 import LGTLean.Reduction.SubspaceGroundEnergy
 
 /-!
@@ -74,11 +75,6 @@ mass `|m|` and the colouring `s` or the opposite one. -/
 def staggeredField (m : ℝ) (v : V) (S : Finset n) : ℝ :=
   m * if s v then (Fintype.card n : ℝ) / 2 - S.card else S.card - (Fintype.card n : ℝ) / 2
 
-/-- **The staggered density**: `2 n_v / N - 1` at the vertices with `s v` and `1 - 2 n_v / N` at the
-others. It is `1` for the filling `s` and `-1` for the opposite one. -/
-def staggeredDensity (v : V) (S : Finset n) : ℝ :=
-  if s v then 2 * S.card / (Fintype.card n : ℝ) - 1 else 1 - 2 * S.card / (Fintype.card n : ℝ)
-
 variable {n s}
 
 theorem staggeredField_not (m : ℝ) :
@@ -87,31 +83,18 @@ theorem staggeredField_not (m : ℝ) :
   rw [staggeredField, staggeredField]
   cases s v <;> simp <;> ring
 
-theorem staggeredDensity_not (v : V) (S : Finset n) :
-    staggeredDensity n (fun v ↦ !s v) v S = -staggeredDensity n s v S := by
-  rw [staggeredDensity, staggeredDensity]
-  cases s v <;> simp
-
 variable [Nonempty n]
 
 theorem staggeredField_eq (m : ℝ) (v : V) (S : Finset n) :
-    staggeredField n s m v S = m * -(Fintype.card n / 2 * staggeredDensity n s v S) := by
+    staggeredField n s m v S =
+      m * -(Fintype.card n / 2 * staggeredDensity (Fintype.card n) s v S.card) := by
   have hN : (Fintype.card n : ℝ) ≠ 0 := by exact_mod_cast Fintype.card_ne_zero
   rw [staggeredField, staggeredDensity]
   cases s v <;> simp <;> field_simp <;> ring
 
-theorem abs_staggeredDensity_le (v : V) (S : Finset n) : |staggeredDensity n s v S| ≤ 1 := by
-  have hN : (0 : ℝ) < Fintype.card n := by exact_mod_cast Fintype.card_pos
-  have h1 : 2 * S.card / (Fintype.card n : ℝ) ≤ 2 := by
-    rw [div_le_iff₀ hN]
-    have : (S.card : ℝ) ≤ Fintype.card n := by exact_mod_cast S.card_le_univ
-    linarith
-  have h2 : 0 ≤ 2 * S.card / (Fintype.card n : ℝ) := by positivity
-  rw [staggeredDensity, abs_le]
-  split_ifs <;> constructor <;> linarith
-
 theorem staggeredDensity_eq_defect (v : V) (x : E ⊕ V → κ × Finset n) :
-    staggeredDensity n s v (x (.inr v)).2 = 1 - 2 / Fintype.card n * defect s v x := by
+    staggeredDensity (Fintype.card n) s v (x (.inr v)).2.card =
+      1 - 2 / Fintype.card n * defect s v x := by
   have hN : (Fintype.card n : ℝ) ≠ 0 := by exact_mod_cast Fintype.card_ne_zero
   rw [staggeredDensity, defect]
   cases s v <;> simp <;> field_simp <;> ring
@@ -134,18 +117,20 @@ theorem latticeEnergy_staggeredField (m : ℝ) (x : E ⊕ V → κ × Finset n) 
 theorem latticeEnergy_staggeredField_add (m m' : ℝ) (x : E ⊕ V → κ × Finset n) :
     MatterLattice.latticeEnergy ev a (staggeredField n s m') x =
       MatterLattice.latticeEnergy ev a (staggeredField n s m) x +
-        (m' - m) * -(Fintype.card n / 2 * ∑ v, staggeredDensity n s v (x (.inr v)).2) := by
+        (m' - m) * -(Fintype.card n / 2 *
+          ∑ v, staggeredDensity (Fintype.card n) s v (x (.inr v)).2.card) := by
   rw [MatterLattice.latticeEnergy, MatterLattice.latticeEnergy]
   simp only [staggeredField_eq]
   rw [← Finset.mul_sum, ← Finset.mul_sum, Finset.sum_neg_distrib, ← Finset.mul_sum]
   ring
 
 theorem abs_sum_staggeredDensity_le (x : E ⊕ V → κ × Finset n) :
-    |-(Fintype.card n / 2 * ∑ v, staggeredDensity n s v (x (.inr v)).2)| ≤
+    |-(Fintype.card n / 2 * ∑ v, staggeredDensity (Fintype.card n) s v (x (.inr v)).2.card)| ≤
       Fintype.card n / 2 * Fintype.card V := by
   rw [abs_neg, abs_mul, abs_of_nonneg (by positivity)]
   refine mul_le_mul_of_nonneg_left ((Finset.abs_sum_le_sum_abs _ _).trans ?_) (by positivity)
-  refine (Finset.sum_le_sum fun v _ ↦ abs_staggeredDensity_le v _).trans ?_
+  refine (Finset.sum_le_sum fun v _ ↦
+    abs_staggeredDensity_le Fintype.card_pos v (Finset.card_le_univ _)).trans ?_
   simp
 
 /-- The ground energy as a function of the staggered mass. -/
@@ -181,7 +166,7 @@ theorem staggeredGroundEnergy_le_add (hev : ∀ k, 0 ≤ ev k) (ha : ∀ e, 0 �
   have h1 := subspaceGroundEnergy_add_le (K := K) (T := T)
     (d := MatterLattice.latticeEnergy ev a (staggeredField n s m))
     (g := fun x ↦ (m' - m) *
-      -(Fintype.card n / 2 * ∑ v, staggeredDensity n s v (x (.inr v)).2))
+      -(Fintype.card n / 2 * ∑ v, staggeredDensity (Fintype.card n) s v (x (.inr v)).2.card))
     (G := |m' - m| * (Fintype.card n / 2 * Fintype.card V)) (fun x ↦ by
       rw [abs_mul]
       exact mul_le_mul_of_nonneg_left (abs_sum_staggeredDensity_le x) (abs_nonneg _))
@@ -199,13 +184,13 @@ theorem staggeredGroundEnergy_le_of_eigen (hev : ∀ k, 0 ≤ ev k) (ha : ∀ e,
     {Ψ : ConfigL2 (E ⊕ V) (κ × Finset n)} (hΨ : Ψ ∈ K) (hΨ1 : ‖Ψ‖ = 1)
     (heig : ∀ x, MatterLattice.latticeEnergy ev a (staggeredField n s m) x * Ψ x + T Ψ x =
       E₀ * Ψ x)
-    (hρ : ∀ v, ρ ≤ ∑' x, staggeredDensity n s v (x (.inr v)).2 * ‖Ψ x‖ ^ 2) :
+    (hρ : ∀ v, ρ ≤ ∑' x, staggeredDensity (Fintype.card n) s v (x (.inr v)).2.card * ‖Ψ x‖ ^ 2) :
     staggeredGroundEnergy n K ev a T s m' ≤
       E₀ - (m' - m) * (ρ * (Fintype.card n / 2 * Fintype.card V)) := by
   have h1 := subspaceGroundEnergy_add_le_of_eigen (K := K) (T := T)
     (d := MatterLattice.latticeEnergy ev a (staggeredField n s m))
     (g := fun x ↦ (m' - m) *
-      -(Fintype.card n / 2 * ∑ v, staggeredDensity n s v (x (.inr v)).2))
+      -(Fintype.card n / 2 * ∑ v, staggeredDensity (Fintype.card n) s v (x (.inr v)).2.card))
     (G := |m' - m| * (Fintype.card n / 2 * Fintype.card V)) hB hmono hex hBK (fun x ↦ by
       rw [abs_mul]
       exact mul_le_mul_of_nonneg_left (abs_sum_staggeredDensity_le x) (abs_nonneg _))
@@ -214,11 +199,13 @@ theorem staggeredGroundEnergy_le_of_eigen (hev : ∀ k, 0 ≤ ev k) (ha : ∀ e,
       exact neg_le_latticeEnergy_staggeredField hev ha m' x) hΨ hΨ1 heig
   simp only [← latticeEnergy_staggeredField_add] at h1
   refine h1.trans ?_
-  have h2 : ∑' x, (m' - m) * -(Fintype.card n / 2 * ∑ v, staggeredDensity n s v (x (.inr v)).2) *
+  have h2 : ∑' x, (m' - m) * -(Fintype.card n / 2 *
+      ∑ v, staggeredDensity (Fintype.card n) s v (x (.inr v)).2.card) *
       ‖Ψ x‖ ^ 2 = -((m' - m) * (Fintype.card n / 2 *
-        ∑ v, ∑' x, staggeredDensity n s v (x (.inr v)).2 * ‖Ψ x‖ ^ 2)) := by
+        ∑ v, ∑' x, staggeredDensity (Fintype.card n) s v (x (.inr v)).2.card * ‖Ψ x‖ ^ 2)) := by
     have h3 := tsum_mul_sum_mul (f := fun v (x : E ⊕ V → κ × Finset n) ↦
-      staggeredDensity n s v (x (.inr v)).2) (fun v x ↦ abs_staggeredDensity_le v _)
+      staggeredDensity (Fintype.card n) s v (x (.inr v)).2.card)
+      (fun v x ↦ abs_staggeredDensity_le Fintype.card_pos v (Finset.card_le_univ _))
       (-((m' - m) * (Fintype.card n / 2))) Ψ
     calc _ = _ := tsum_congr fun x ↦ by ring
       _ = _ := h3
@@ -226,7 +213,7 @@ theorem staggeredGroundEnergy_le_of_eigen (hev : ∀ k, 0 ≤ ev k) (ha : ∀ e,
   rw [h2, sub_eq_add_neg]
   refine add_le_add_right (neg_le_neg (mul_le_mul_of_nonneg_left ?_ (sub_nonneg.2 hm))) _
   have h3 : (Fintype.card V : ℝ) * ρ ≤
-      ∑ v, ∑' x, staggeredDensity n s v (x (.inr v)).2 * ‖Ψ x‖ ^ 2 := by
+      ∑ v, ∑' x, staggeredDensity (Fintype.card n) s v (x (.inr v)).2.card * ‖Ψ x‖ ^ 2 := by
     have h4 := Finset.sum_le_sum fun v (_ : v ∈ Finset.univ) ↦ hρ v
     rwa [Finset.sum_const, Finset.card_univ, nsmul_eq_mul] at h4
   calc ρ * (Fintype.card n / 2 * Fintype.card V)
@@ -236,12 +223,12 @@ theorem staggeredGroundEnergy_le_of_eigen (hev : ∀ k, 0 ≤ ev k) (ha : ∀ e,
 /-- The mean of the density from that of the numbers of the wrong fermions and holes. -/
 theorem le_tsum_staggeredDensity {Ψ : ConfigL2 (E ⊕ V) (κ × Finset n)} (hΨ1 : ‖Ψ‖ = 1) {ε : ℝ}
     {v : V} (h : ∑' x, defect s v x * ‖Ψ x‖ ^ 2 ≤ ε / 2 * Fintype.card n) :
-    1 - ε ≤ ∑' x, staggeredDensity n s v (x (.inr v)).2 * ‖Ψ x‖ ^ 2 := by
+    1 - ε ≤ ∑' x, staggeredDensity (Fintype.card n) s v (x (.inr v)).2.card * ‖Ψ x‖ ^ 2 := by
   have hN : (0 : ℝ) < Fintype.card n := by exact_mod_cast Fintype.card_pos
   have h1 : Summable fun x ↦ defect s v x * ‖Ψ x‖ ^ 2 :=
     summable_mul_of_bounded (fun x ↦ by
       rw [abs_of_nonneg (defect_nonneg v x)]; exact defect_le v x) Ψ
-  have h2 : ∑' x, staggeredDensity n s v (x (.inr v)).2 * ‖Ψ x‖ ^ 2 =
+  have h2 : ∑' x, staggeredDensity (Fintype.card n) s v (x (.inr v)).2.card * ‖Ψ x‖ ^ 2 =
       1 - 2 / Fintype.card n * ∑' x, defect s v x * ‖Ψ x‖ ^ 2 := by
     rw [← tsum_mul_left, ← one_pow 2, ← hΨ1, ← tsum_norm_sq,
       ← (FluxTail.summable_norm_sq Ψ).tsum_sub (h1.mul_left _)]
@@ -281,7 +268,7 @@ private theorem exists_groundState_of_pos {V E κ n : Type*} [Fintype n] [Nonemp
       T Ψ E₀ Δ ∧ ∀ v, ∑' x, defect s v x * ‖Ψ x‖ ^ 2 ≤ ε / 2 * Fintype.card n) :
     ∃ Ψ, IsGappedGroundStateOn K (MatterLattice.latticeEnergy ev a (staggeredField n s m)) T Ψ
       (staggeredGroundEnergy n K ev a T s m) Δ ∧
-      ∀ v, 1 - ε ≤ ∑' x, staggeredDensity n s v (x (.inr v)).2 * ‖Ψ x‖ ^ 2 := by
+      ∀ v, 1 - ε ≤ ∑' x, staggeredDensity (Fintype.card n) s v (x (.inr v)).2.card * ‖Ψ x‖ ^ 2 := by
   obtain ⟨Ψ, E₀, h1, h2⟩ := h
   have h3 := h1.add_const (latticeEnergy_staggeredField (s := s) (ev := ev) (a := a) m)
   have h4 := h3.subspaceGroundEnergy_eq hB hmono hex hBK hΔ hT
@@ -334,9 +321,9 @@ theorem exists_staggeredDensity_torus {N : ℕ} (hN : 3 ≤ N)
               (staggeredGroundEnergy (Fin N) F ev (fun _ ↦ a) Hint s m)
               ((1 - ε) * min (2 * D * N * j) (|m| * N * L ^ D)) ∧
             (0 < m → ∀ v,
-              1 - ε ≤ ∑' x, staggeredDensity (Fin N) s v (x (.inr v)).2 * ‖Ψ x‖ ^ 2) ∧
+              1 - ε ≤ ∑' x, staggeredDensity N s v (x (.inr v)).2.card * ‖Ψ x‖ ^ 2) ∧
             (m < 0 → ∀ v,
-              ∑' x, staggeredDensity (Fin N) s v (x (.inr v)).2 * ‖Ψ x‖ ^ 2 ≤ -(1 - ε))) ∧
+              ∑' x, staggeredDensity N s v (x (.inr v)).2.card * ‖Ψ x‖ ^ 2 ≤ -(1 - ε))) ∧
         staggeredGroundEnergy (Fin N) F ev (fun _ ↦ a) Hint s 0 - |m| * N * L ^ D / 2 ≤
           staggeredGroundEnergy (Fin N) F ev (fun _ ↦ a) Hint s m ∧
         staggeredGroundEnergy (Fin N) F ev (fun _ ↦ a) Hint s m ≤
@@ -394,12 +381,19 @@ theorem exists_staggeredDensity_torus {N : ℕ} (hN : 3 ≤ N)
         (MatterLattice.latticeEnergy ev (fun _ ↦ a) (staggeredField (Fin N) s' m)) Hint Ψ
         (staggeredGroundEnergy (Fin N) F ev (fun _ ↦ a) Hint s' m)
         ((1 - ε) * min (2 * D * N * j) (m * N * L ^ D)) ∧
-        ∀ v, 1 - ε ≤ ∑' x, staggeredDensity (Fin N) s' v (x (.inr v)).2 * ‖Ψ x‖ ^ 2 := by
+        ∀ v, 1 - ε ≤ ∑' x, staggeredDensity N s' v (x (.inr v)).2.card * ‖Ψ x‖ ^ 2 := by
     intro s' hs' m hm hmx hcond
     have h1 := (H L hLeven hL r hs' ha hθ hθa hm hmx ht hteq hβ hβle hj).1 (by linarith)
     rw [← hF, ← hHint] at h1
     have h0 : 0 ≤ min (2 * D * N * j) (m * N * L ^ D) := by positivity
     obtain ⟨Ψ, E₀, h2, h3⟩ := h1
+    suffices h4 : ∃ Ψ, IsGappedGroundStateOn F
+        (MatterLattice.latticeEnergy ev (fun _ ↦ a) (staggeredField (Fin N) s' m)) Hint Ψ
+        (staggeredGroundEnergy (Fin N) F ev (fun _ ↦ a) Hint s' m)
+        ((1 - ε) * min (2 * D * N * j) (m * N * L ^ D)) ∧
+        ∀ v, 1 - ε ≤ ∑' x, staggeredDensity (Fintype.card (Fin N)) s' v (x (.inr v)).2.card *
+          ‖Ψ x‖ ^ 2 by
+      simpa only [Fintype.card_fin] using h4
     exact exists_groundState_of_pos hHs hev (fun _ ↦ ha.le) hB MatterLattice.monotone_energyBox
       (MatterLattice.exists_mem_energyBox hev) hBK (mul_nonneg (by linarith) h0)
       ⟨Ψ, E₀, h2.of_le (mul_le_mul_of_nonneg_right (by linarith) h0), by
@@ -427,7 +421,8 @@ theorem exists_staggeredDensity_torus {N : ℕ} (hN : 3 ≤ N)
     refine le_sub_of_slope (by rw [hA]; positivity) (by linarith) hm₀0 hm (hLip s') fun h1 ↦ ?_
     obtain ⟨Ψ, h2, h3⟩ := hpos s' hs' m₀ hm₀0 (h1.trans hmx) hm₀'.ge
     exact staggeredGroundEnergy_le_of_eigen hev (fun _ ↦ ha.le) hB MatterLattice.monotone_energyBox
-      (MatterLattice.exists_mem_energyBox hev) hBK h1 h2.mem h2.norm_eq_one h2.eigen h3
+      (MatterLattice.exists_mem_energyBox hev) hBK h1 h2.mem h2.norm_eq_one h2.eigen
+      (by simpa only [Fintype.card_fin] using h3)
   -- a negative mass is a positive one for the opposite colouring
   have hs' : ∀ e, (fun v ↦ !s v) ((hypercubicTorus L D).dst e) =
       !(fun v ↦ !s v) ((hypercubicTorus L D).src e) := fun e ↦ congrArg not (hs e)
@@ -498,9 +493,9 @@ theorem exists_firstOrderTransition_torus {N : ℕ} (hN : 3 ≤ N)
               (staggeredGroundEnergy (Fin N) F ev (fun _ ↦ a) Hint s m)
               ((1 - ε) * (2 * D * N * (θ ^ 2 / (a * fundamentalCasimir (Fin N))))) ∧
             (0 < m → ∀ v,
-              1 - ε ≤ ∑' x, staggeredDensity (Fin N) s v (x (.inr v)).2 * ‖Ψ x‖ ^ 2) ∧
+              1 - ε ≤ ∑' x, staggeredDensity N s v (x (.inr v)).2.card * ‖Ψ x‖ ^ 2) ∧
             (m < 0 → ∀ v,
-              ∑' x, staggeredDensity (Fin N) s v (x (.inr v)).2 * ‖Ψ x‖ ^ 2 ≤ -(1 - ε))) ∧
+              ∑' x, staggeredDensity N s v (x (.inr v)).2.card * ‖Ψ x‖ ^ 2 ≤ -(1 - ε))) ∧
           staggeredGroundEnergy (Fin N) F ev (fun _ ↦ a) Hint s m ≤
             staggeredGroundEnergy (Fin N) F ev (fun _ ↦ a) Hint s 0 -
               (1 - ε) * (|m| * N * L ^ D / 2) + δ := by

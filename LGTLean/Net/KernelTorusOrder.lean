@@ -543,13 +543,13 @@ theorem IsLinkKernel.kernel_order (hL : 4 ∣ L) (hD : 2 ≤ D)
   have key := (hK.isTorusReflectionPositive hσ c hLe hc).staggered_order hL one_le_two hD hρ0 hρ1
     hr0 hr1 hP hc x y
   have h1 := hK.sum_symbolWeight (D := D) (L := L) hσ c fun n ↦
-    staggeredDensity c x n * staggeredDensity c y n
+    staggeredDensity 2 c x (n x) * staggeredDensity 2 c y (n y)
   simp only [smul_eq_mul] at h1
   rw [h1] at key
   refine key.trans_eq ?_
   congr 1
   refine integral_congr_ae (.of_forall fun g ↦ ?_)
-  have h2 : ∀ z, staggeredDensity c z (staggeredSymbols σ c g) = 1 - ((σ (g z) : ℕ) : ℝ) :=
+  have h2 : ∀ z, staggeredDensity 2 c z (staggeredSymbols σ c g z) = 1 - ((σ (g z) : ℕ) : ℝ) :=
     fun z ↦ by
       rw [staggeredDensity, staggeredSymbols]
       have h3 : (σ (g z) : ℕ) ≤ 2 := Fin.is_le _

@@ -135,6 +135,7 @@ import LGTLean.Examples.GaussianOverlap
 import LGTLean.Examples.GraphFermionNetwork
 import LGTLean.Examples.HalfFillingRing
 import LGTLean.Examples.HiggsStringBreaking
+import LGTLean.Examples.HoppingNumbers
 import LGTLean.Examples.InvariantVacuumU1
 import LGTLean.Examples.LightQuarks
 import LGTLean.Examples.LoopMethod
@@ -429,6 +430,7 @@ import LGTLean.Examples.SumGaussLaw
 import LGTLean.Examples.SurfaceQuantumDouble
 import LGTLean.Examples.ThermalDisorder
 import LGTLean.Examples.ThermalDisorderTorus
+import LGTLean.Examples.ThermalStaggeredTransition
 import LGTLean.Examples.ThetaModular
 import LGTLean.Examples.TorusAddedInteraction
 import LGTLean.Examples.TorusDeconfinedInformation
@@ -439,6 +441,8 @@ import LGTLean.Examples.TorusFermionEnergy
 import LGTLean.Examples.TorusHeavyQuarks
 import LGTLean.Examples.TorusMatterAreaLaw
 import LGTLean.Examples.TorusPlaced
+import LGTLean.Examples.TorusReflectedSquares
+import LGTLean.Examples.TorusReflectionPositivity
 import LGTLean.Examples.TorusTermBalls
 import LGTLean.Examples.TorusTopologicalDegeneracy
 import LGTLean.Examples.TorusUnitCell
@@ -619,6 +623,8 @@ import LGTLean.Models.ChargedScalar.QuarticDynamics
 import LGTLean.Models.ChargedScalar.QuarticSpectrum
 import LGTLean.Models.ChargedScalar.SelfAdjoint
 import LGTLean.Models.ChargedScalar.StrongCoupling
+import LGTLean.Models.ChiralSchwinger.InterpolatedKernel
+import LGTLean.Models.ChiralSchwinger.InversePropagator
 import LGTLean.Models.CompactGroupFermion.Hypercubic
 import LGTLean.Models.CompactGroupFermion.LoopMethod
 import LGTLean.Models.CompactGroupFermion.Rotation
@@ -967,6 +973,9 @@ import LGTLean.Models.TJz.Bulk
 import LGTLean.Models.TJz.Correlations
 import LGTLean.Models.TJz.Defs
 import LGTLean.Models.TJz.TimeAverage
+import LGTLean.Models.TileChain.Defs
+import LGTLean.Models.TileChain.Fragments
+import LGTLean.Models.TileChain.Growth
 import LGTLean.Models.TimeEvolutionFermion.Boost
 import LGTLean.Models.TimeEvolutionFermion.Determinant
 import LGTLean.Models.TimeEvolutionFermion.Positivity
@@ -1135,6 +1144,8 @@ import LGTLean.Models.YangMills.StrongCouplingGap
 import LGTLean.Models.YangMills.StrongCouplingGroundVector
 import LGTLean.Models.YangMills.StrongCouplingSpectrum
 import LGTLean.Models.YangMills.SymmetryProjections
+import LGTLean.Models.YangMills.TorusHalves
+import LGTLean.Models.YangMills.TorusStaggeredSigns
 import LGTLean.Models.YangMills.TwistOperator
 import LGTLean.Models.YangMills.TwoColours
 import LGTLean.Models.YangMills.UnitaryStrongCoupling
@@ -1639,6 +1650,7 @@ import LGTLean.Net.SpinFlipSum
 import LGTLean.Net.SqrtPolynomial
 import LGTLean.Net.SquareRootDistance
 import LGTLean.Net.SquareSummable
+import LGTLean.Net.StaggeredDensity
 import LGTLean.Net.State
 import LGTLean.Net.StateRelabelling
 import LGTLean.Net.StatesProjection
@@ -2268,6 +2280,7 @@ import LGTLean.Reduction.ThermalAreaLaw
 import LGTLean.Reduction.ThermalCommutator
 import LGTLean.Reduction.ThermalCutoffLimit
 import LGTLean.Reduction.ThermalExchange
+import LGTLean.Reduction.ThermalFieldJump
 import LGTLean.Reduction.ThermalMeanEnergy
 import LGTLean.Reduction.ThermalNetworkBound
 import LGTLean.Reduction.ThermalNetworkCutoff
