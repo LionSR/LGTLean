@@ -1504,6 +1504,7 @@ import LGTLean.Net.RankOneLie
 import LGTLean.Net.RedundantInformation
 import LGTLean.Net.ReflectionMaximum
 import LGTLean.Net.ReflectionPositivity
+import LGTLean.Net.ReflectionTransfer
 import LGTLean.Net.RegionRedundantInformation
 import LGTLean.Net.RegisterCircuit
 import LGTLean.Net.RegisterCorrelation
@@ -1778,6 +1779,8 @@ import LGTLean.Realization.LoopPotential
 import LGTLean.Realization.MagneticBasis
 import LGTLean.Realization.MatterFieldAlgebra
 import LGTLean.Realization.MatterLoopAlgebra
+import LGTLean.Realization.MirrorLink
+import LGTLean.Realization.MirrorVertex
 import LGTLean.Realization.MultilinearIntegral
 import LGTLean.Realization.NaiveFermion
 import LGTLean.Realization.ProductL2
