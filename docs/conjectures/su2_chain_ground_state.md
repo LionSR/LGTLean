@@ -1,6 +1,6 @@
 # The ground state of the `SU(2)` chain with fermions is unique
 
-Status: **proved in Lean** for the group `SU(2)`, one flavour, an open chain, no cutoff of the electric field. `LGT.SU2OpenChain.exists_unique_groundState` (`LGTLean/Examples/SU2ChainGroundState.lean`). `SU(N)` without static charges: also in Lean, section 5.
+Status: **proved in Lean** for the group `SU(2)`, one flavour, an open chain, no cutoff of the electric field. `LGT.SU2OpenChain.exists_unique_groundState` (`LGTLean/Examples/SU2ChainGroundState.lean`). `SU(N)`: also in Lean, section 5.
 
 ## 1. What is proved
 
@@ -45,7 +45,7 @@ If no fermion can hop to the left, the path is `F…F0…0`, or `F…FU…U0…0
 
 ## 5. `SU(N)`
 
-Without static charges the theorem is proved in Lean for every `SU(N)`, with a basis of chains of Young diagrams: [`sun_chain_ground_state.md`](sun_chain_ground_state.md). For `SU(2)` the present proof gives more: static charges, the overlaps with all states of the flux basis, and an explicit form of the states.
+The theorem is proved in Lean for every `SU(N)`, with a basis of chains of Young diagrams: [`sun_chain_ground_state.md`](sun_chain_ground_state.md). For `SU(2)` the present proof gives more: the overlaps with all states of the flux basis, and an explicit form of the states.
 
 With several flavours at a vertex, on a ring or in more dimensions the argument fails: the hops can close loops around which the phases do not cancel, or the labels do not determine the state.
 
@@ -57,4 +57,4 @@ With several flavours at a vertex, on a ring or in more dimensions the argument 
 
 ## 7. Open
 
-Static charges for `SU(N)`, `N ≥ 3`. For massless fermions the ground state is unique among all numbers of fermions together: [`su2_chain_vacuum.md`](su2_chain_vacuum.md); with a staggered mass this is open. The breaking of the string for `SU(2)` at resonance, for which the positivity is the first step, is now proved: [`su2_string_breaking.md`](su2_string_breaking.md).
+For massless fermions the ground state is unique among all numbers of fermions together: [`su2_chain_vacuum.md`](su2_chain_vacuum.md); with a staggered mass this is open. The breaking of the string for `SU(2)` at resonance, for which the positivity is the first step, is now proved: [`su2_string_breaking.md`](su2_string_breaking.md).

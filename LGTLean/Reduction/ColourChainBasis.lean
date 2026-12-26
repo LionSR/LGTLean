@@ -3,6 +3,7 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
+import LGTLean.Net.BasisAdjoint
 import LGTLean.Reduction.ColourChain
 import LGTLean.Reduction.StripGroundState
 
@@ -217,19 +218,6 @@ structure IsOccupation (b : Module.Basis κ ℂ F) (cd c : V → α → Module.E
   number : ∀ s, ∀ p < n, colourHop cd c (e p) (e p) (b s) = (a s p : ℂ) • b s
   le : ∀ s, ∀ p < n, a s p ≤ Fintype.card α
   top : ∀ s, (∀ p < n, a s p = if p < k then Fintype.card α else 0) → b s = Ω
-
-omit [Fintype α] in
-/-- The coefficients of the image under a diagonal operator. -/
-theorem repr_of_diagonal {A : Module.End ℂ F} {d : κ → ℂ} (hA : ∀ s, A (b s) = d s • b s) (ψ : F)
-    (s : κ) : b.repr (A ψ) s = d s * b.repr ψ s := by
-  classical
-  have h1 : (b.coord s) ∘ₗ A = d s • b.coord s := b.ext fun s' ↦ by
-    rw [LinearMap.comp_apply, hA, map_smul, LinearMap.smul_apply, b.coord_apply, b.repr_self,
-      Finsupp.single_apply]
-    split_ifs with h2
-    · rw [h2]
-    · simp
-  exact LinearMap.congr_fun h1 ψ
 
 include h he in
 /-- **The only state of the charge space that the hops to the left annihilate** is the one with the

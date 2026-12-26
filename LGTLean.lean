@@ -2708,6 +2708,7 @@ import LGTLean.Reduction.SpinHalfStringBreaking
 import LGTLean.Reduction.StageEnlarge
 import LGTLean.Reduction.StaticCharges
 import LGTLean.Reduction.StringBreaking
+import LGTLean.Reduction.StripConnected
 import LGTLean.Reduction.StripGroundState
 import LGTLean.Reduction.StripHops
 import LGTLean.Reduction.StripPaths

@@ -5,15 +5,17 @@ Authors: LGTLean contributors
 -/
 import LGTLean.Reduction.PositiveFamily
 import LGTLean.Reduction.SpinHalfChainGroundState
+import LGTLean.Reduction.StripConnected
 import LGTLean.Reduction.StripRepresentation
 
 /-!
 # The ground state in the basis of chains of Young diagrams is unique
 
 In a basis `φ_x` of chains of Young diagrams (`LGT.StripPaths.IsChainBasis`) the hops have
-nonnegative elements and connect all chains. So the ground state of `A + Σ_v (t_v T_v + h.c.)` with
-amplitudes `t_v ≠ 0` and an operator `A` that is diagonal in the `φ_x` is unique
-(`LGT.StripPaths.IsChainBasis.exists_unique_groundState`), by the theorem of Perron and Frobenius.
+nonnegative elements, and connect all chains with the same strips at the ends. So the ground state
+of `A + Σ_v (t_v T_v + h.c.)` with amplitudes `t_v ≠ 0` and an operator `A` that is diagonal in the
+`φ_x` is unique (`LGT.StripPaths.IsChainBasis.exists_unique_groundState`), by the theorem of Perron
+and Frobenius. At each end there may be one vertex without hops, with a fixed number of particles.
 The phases of the amplitudes are removed by phases of the vertices.
 
 The statements mention no gauge theory; the file moves to QICLean.
@@ -133,22 +135,41 @@ theorem IsChainBasis.phase_mul_basisInner (hφ : IsChainBasis b T R num φ) (t :
   push_cast
   ring
 
-/-- **The ground state in the span of the chains of diagrams is unique**: the hops have nonzero
-amplitudes `t`, of any size and phase, and the rest `A` of the Hamiltonian is self-adjoint and
-diagonal in the `φ_x`. The eigenvector can be chosen with positive overlaps, up to phases, with all
-`φ_x`. -/
+/-- The chains with `ν v` boxes in the strips `v` outside the interval from `l` to `r`. -/
+def sectorChains (N n k l r : ℕ) (ν : ℕ → ℕ) : Set (Chain N n k) :=
+  {x | ∀ v < n, v < l ∨ r < v → #(x.val v) = ν v}
+
+/-- A hop inside the interval preserves the numbers of the boxes outside. -/
+theorem mem_sectorChains_of_hopMatrix {l r v : ℕ} {ν : ℕ → ℕ} {x y : Chain N n k} (hv : l ≤ v)
+    (hv' : v < r) (h : hopMatrix N n k v y x ≠ 0) :
+    x ∈ sectorChains N n k l r ν ↔ y ∈ sectorChains N n k l r ν := by
+  have h1 : ∀ w, w < l ∨ r < w → #(y.val w) = #(x.val w) := fun w hw ↦ by
+    have h2 := card_of_hopMatrix h w
+    rw [ite_eq_right (by omega), ite_eq_right (by omega), add_zero, sub_zero] at h2
+    exact_mod_cast h2
+  exact ⟨fun h2 w hw hw' ↦ (h1 w hw').trans (h2 w hw hw'),
+    fun h2 w hw hw' ↦ (h1 w hw').symm.trans (h2 w hw hw')⟩
+
+/-- **The ground state in a sector of the chains of diagrams is unique.** The hops have the
+amplitudes `t`, of any size and phase, different from zero on the links from `l` to `r` and zero on
+the others, with at most one vertex outside at each end. The numbers of the boxes of the strips
+outside are fixed. The rest `A` of the Hamiltonian is self-adjoint and diagonal in the `φ_x`. The
+eigenvector can be chosen with positive overlaps, up to phases, with all `φ_x` of the sector. -/
 theorem IsChainBasis.exists_unique_groundState (hφ : IsChainBasis b T R num φ)
-    (h : IsHopRep b n T R num) (hk : k ≤ n) {t : ℕ → ℂ} (ht : ∀ v, v + 1 < n → t v ≠ 0)
-    {A : Module.End ℂ M} (hA : IsAdjoint b A A) (hA' : ∀ x, ∃ a : ℂ, A (φ x) = a • φ x) :
-    ∃ (E Δ : ℝ) (Φ : M), 0 < Δ ∧ Φ ∈ Submodule.span ℂ (Set.range φ) ∧ Φ ≠ 0 ∧
+    (h : IsHopRep b n T R num) {l r : ℕ} {ν : ℕ → ℕ} (hl : l ≤ 1) (hr : r < n) (hr' : n ≤ r + 2)
+    {t : ℕ → ℂ} (ht : ∀ v, l ≤ v → v < r → t v ≠ 0) (ht0 : ∀ v, v < l ∨ r ≤ v → t v = 0)
+    {A : Module.End ℂ M} (hA : IsAdjoint b A A) (hA' : ∀ x, ∃ a : ℂ, A (φ x) = a • φ x)
+    (hne : (sectorChains N n k l r ν).Nonempty) :
+    ∃ (E Δ : ℝ) (Φ : M), 0 < Δ ∧ Φ ∈ Submodule.span ℂ (φ '' sectorChains N n k l r ν) ∧ Φ ≠ 0 ∧
       (A + hopTerms T R n t) Φ = (E : ℂ) • Φ ∧
-      (∀ x, 0 < chainPhase t x * basisInner b (φ x) Φ) ∧
-      ∀ Ψ ∈ Submodule.span ℂ (Set.range φ), ∀ μ : ℂ, Ψ ≠ 0 →
+      (∀ x ∈ sectorChains N n k l r ν, 0 < chainPhase t x * basisInner b (φ x) Φ) ∧
+      ∀ Ψ ∈ Submodule.span ℂ (φ '' sectorChains N n k l r ν), ∀ μ : ℂ, Ψ ≠ 0 →
         (A + hopTerms T R n t) Ψ = μ • Ψ →
           (μ = E ∧ Ψ ∈ Submodule.span ℂ {Φ}) ∨ ((E + Δ : ℝ) : ℂ) ≤ μ := by
   classical
-  have : Nonempty (Chain N n k) := ⟨top hk⟩
-  have h0 : ∀ x, φ x ≠ 0 := fun x h1 ↦ by
+  set P := sectorChains N n k l r ν with hP
+  have : Nonempty P := hne.to_subtype
+  have h0 : ∀ x : P, φ x ≠ 0 := fun x h1 ↦ by
     have h2 := hφ.inner_self x
     rw [h1, map_zero] at h2
     exact zero_ne_one h2
@@ -159,49 +180,131 @@ theorem IsChainBasis.exists_unique_groundState (hφ : IsChainBasis b T R num φ)
       ((h.adjoint v (by omega)).symm.smul (conj (t v)))
     rw [add_comm (star (t v) • _)] at h1
     simpa using h1
-  have hmem : ∀ x, φ x ∈ Submodule.span ℂ (Set.range φ) := fun x ↦
+  have hmem : ∀ x : P, φ x ∈ Submodule.span ℂ (Set.range fun x : P ↦ φ x) := fun x ↦
     Submodule.subset_span ⟨x, rfl⟩
-  have hspan : ∀ x, (A + hopTerms T R n t) (φ x) ∈ Submodule.span ℂ (Set.range φ) := fun x ↦ by
+  have hspan : ∀ x : P, (A + hopTerms T R n t) (φ x) ∈
+      Submodule.span ℂ (Set.range fun x : P ↦ φ x) := fun x ↦ by
     obtain ⟨a, ha⟩ := hA' x
     rw [LinearMap.add_apply, ha, hopTerms, LinearMap.sum_apply]
     refine add_mem (Submodule.smul_mem _ _ (hmem x)) (Submodule.sum_mem _ fun v hv ↦ ?_)
     have hv := mem_range.1 hv
-    rw [LinearMap.add_apply, LinearMap.smul_apply, LinearMap.smul_apply, hφ.hop v (by omega),
-      hφ.hop_reverse v (by omega)]
-    exact add_mem
-      (Submodule.smul_mem _ _ (Submodule.sum_mem _ fun y _ ↦ Submodule.smul_mem _ _ (hmem y)))
-      (Submodule.smul_mem _ _ (Submodule.sum_mem _ fun y _ ↦ Submodule.smul_mem _ _ (hmem y)))
-  have hoff : ∀ y x, y ≠ x → basisInner b (φ y) ((A + hopTerms T R n t) (φ x)) =
+    by_cases hlr : l ≤ v ∧ v < r
+    · rw [LinearMap.add_apply, LinearMap.smul_apply, LinearMap.smul_apply, hφ.hop v (by omega),
+        hφ.hop_reverse v (by omega)]
+      refine add_mem (Submodule.smul_mem _ _ (Submodule.sum_mem _ fun y _ ↦ ?_))
+        (Submodule.smul_mem _ _ (Submodule.sum_mem _ fun y _ ↦ ?_))
+      · by_cases h1 : hopMatrix N n k v y x = 0
+        · rw [h1, Complex.ofReal_zero, zero_smul]
+          exact zero_mem _
+        · exact Submodule.smul_mem _ _
+            (hmem ⟨y, (mem_sectorChains_of_hopMatrix hlr.1 hlr.2 h1).1 x.property⟩)
+      · by_cases h1 : hopMatrix N n k v x y = 0
+        · rw [h1, Complex.ofReal_zero, zero_smul]
+          exact zero_mem _
+        · exact Submodule.smul_mem _ _
+            (hmem ⟨y, (mem_sectorChains_of_hopMatrix hlr.1 hlr.2 h1).2 x.property⟩)
+    · rw [ht0 v (by omega), map_zero, zero_smul, zero_smul, add_zero, LinearMap.zero_apply]
+      exact zero_mem _
+  have hoff : ∀ y x : P, y ≠ x → basisInner b (φ y) ((A + hopTerms T R n t) (φ x)) =
       basisInner b (φ y) (hopTerms T R n t (φ x)) := fun y x hyx ↦ by
     obtain ⟨a, ha⟩ := hA' x
-    rw [LinearMap.add_apply, map_add, ha, map_smul, hφ.inner_ne y x hyx, smul_zero, zero_add]
-  have hpos : ∀ y x, 0 ≤ ∑ v ∈ range (n - 1),
+    rw [LinearMap.add_apply, map_add, ha, map_smul,
+      hφ.inner_ne y x fun h' ↦ hyx (Subtype.ext h'), smul_zero, zero_add]
+  have hpos : ∀ y x : Chain N n k, 0 ≤ ∑ v ∈ range (n - 1),
       ‖t v‖ * (hopMatrix N n k v y x + hopMatrix N n k v x y) := fun y x ↦
     sum_nonneg fun v _ ↦ mul_nonneg (norm_nonneg _)
       (add_nonneg (hopMatrix_nonneg v y x) (hopMatrix_nonneg v x y))
-  refine exists_unique_groundState_of_family h0 hφ.inner_ne hH hspan (norm_chainPhase t)
-    (fun y x hyx ↦ ?_) fun Z hZ hcl ↦ ?_
+  have key := exists_unique_groundState_of_family (b := b) (φ := fun x : P ↦ φ x) h0
+    (fun x y hxy ↦ hφ.inner_ne x y fun h' ↦ hxy (Subtype.ext h')) hH hspan
+    (z := fun x : P ↦ chainPhase t x.val) (fun x ↦ norm_chainPhase t _) (fun y x hyx ↦ ?_)
+    fun Z hZ hcl ↦ ?_
+  · obtain ⟨E, Δ, Φ, h1, h2, h3, h4, h5, h6⟩ := key
+    rw [Set.image_eq_range]
+    exact ⟨E, Δ, Φ, h1, h2, h3, h4, fun x hx ↦ h5 ⟨x, hx⟩, h6⟩
   · have h1 := hφ.phase_mul_basisInner t x y
     have h2 := congrArg norm h1
     rw [norm_mul, norm_mul, RCLike.norm_conj, norm_chainPhase, norm_chainPhase, one_mul, mul_one,
       norm_neg, Complex.norm_real, Real.norm_of_nonneg (hpos y x)] at h2
     rw [hoff y x hyx, h1, h2]
-  · have key : ∀ v, v + 1 < n → ∀ x y, 0 < hopMatrix N n k v y x + hopMatrix N n k v x y →
-        y ∈ Z → x ∈ Z := fun v hv x y hxy hy ↦ by
-      rcases eq_or_ne y x with rfl | hyx
-      · exact hy
-      refine hcl y hy x fun h1 ↦ ?_
-      rw [hoff y x hyx] at h1
-      have h2 := hφ.phase_mul_basisInner t x y
-      rw [h1, mul_zero, zero_mul, eq_comm, neg_eq_zero, Complex.ofReal_eq_zero,
-        sum_eq_zero_iff_of_nonneg fun v _ ↦ mul_nonneg (norm_nonneg _)
-          (add_nonneg (hopMatrix_nonneg v y x) (hopMatrix_nonneg v x y))] at h2
-      have h3 := h2 v (mem_range.2 (by omega))
-      exact (mul_pos (norm_pos_iff.2 (ht v hv)) hxy).ne' h3
-    refine connected hk hZ fun v hv x y hxy ↦ ?_
-    have h1 : 0 < hopMatrix N n k v x y := lt_of_le_of_ne (hopMatrix_nonneg v x y) (Ne.symm hxy)
-    exact ⟨key v hv y x (add_pos_of_pos_of_nonneg h1 (hopMatrix_nonneg v y x)),
-      key v hv x y (add_pos_of_nonneg_of_pos (hopMatrix_nonneg v y x) h1)⟩
+  · have hstep : ∀ v, l ≤ v → v < r → ∀ x y : P,
+        0 < hopMatrix N n k v y x + hopMatrix N n k v x y → y ∈ Z → x ∈ Z :=
+      fun v hv hv' x y hxy hy ↦ by
+        rcases eq_or_ne y x with rfl | hyx
+        · exact hy
+        refine hcl y hy x fun h1 ↦ ?_
+        rw [hoff y x hyx] at h1
+        have h2 := hφ.phase_mul_basisInner t x.val y.val
+        rw [h1, mul_zero, zero_mul, eq_comm, neg_eq_zero, Complex.ofReal_eq_zero,
+          sum_eq_zero_iff_of_nonneg fun v _ ↦ mul_nonneg (norm_nonneg _)
+            (add_nonneg (hopMatrix_nonneg v _ _) (hopMatrix_nonneg v _ _))] at h2
+        have h3 := h2 v (mem_range.2 (by omega))
+        exact (mul_pos (norm_pos_iff.2 (ht v hv hv')) hxy).ne' h3
+    obtain ⟨u, hu⟩ := hZ
+    -- the strips outside are the same for all chains of the sector
+    have hout : ∀ x ∈ P, ∀ v, v < l ∨ r < v → x.val v = u.val.val v := fun x hx ↦
+      eq_of_card x.property u.val.property hl hr' fun v hv ↦ by
+        rcases Nat.lt_or_ge v n with h1 | h1
+        · rw [hx v h1 hv, u.property v h1 hv]
+        · rw [x.property.empty v h1, u.val.property.empty v h1]
+    have hin : ∀ x : Chain N n k, (∀ v, v < l ∨ r < v → x.val v = u.val.val v) → x ∈ P :=
+      fun x hx v hv hv' ↦ by rw [hx v hv', u.property v hv hv']
+    have h1 := eq_of_closed (l := l) hr (u := u.val) (Z := Subtype.val '' Z)
+      (by
+        rintro _ ⟨x, -, rfl⟩
+        exact hout x x.property) ⟨_, u, hu, rfl⟩ fun v hv hv' x y hxy hx ↦ by
+      have hxP := hin x hx
+      have hyP := (mem_sectorChains_of_hopMatrix hv hv' hxy).1 hxP
+      have h2 : 0 < hopMatrix N n k v y x := lt_of_le_of_ne (hopMatrix_nonneg v y x) (Ne.symm hxy)
+      constructor
+      · rintro ⟨z, hz, rfl⟩
+        exact ⟨⟨y, hyP⟩, hstep v hv hv' ⟨y, hyP⟩ z
+          (add_pos_of_nonneg_of_pos (hopMatrix_nonneg v _ _) h2) hz, rfl⟩
+      · rintro ⟨z, hz, rfl⟩
+        exact ⟨⟨x, hxP⟩, hstep v hv hv' ⟨x, hxP⟩ z
+          (add_pos_of_pos_of_nonneg h2 (hopMatrix_nonneg v _ _)) hz, rfl⟩
+    refine Set.eq_univ_of_forall fun x ↦ ?_
+    have h2 : x.val ∈ Subtype.val '' Z := h1.ge (hout x x.property)
+    obtain ⟨z, hz, h3⟩ := h2
+    rwa [← Subtype.ext h3]
+
+/-- The states of a sector are the states of the span with the given numbers outside. -/
+theorem IsChainBasis.mem_span_sector (hφ : IsChainBasis b T R num φ) {l r : ℕ} {ν : ℕ → ℕ} {χ : M}
+    (hχ : χ ∈ Submodule.span ℂ (Set.range φ)) :
+    χ ∈ Submodule.span ℂ (φ '' sectorChains N n k l r ν) ↔
+      ∀ v < n, v < l ∨ r < v → num v χ = (ν v : ℂ) • χ := by
+  classical
+  constructor
+  · intro h v hv hv'
+    refine Submodule.span_induction (p := fun χ _ ↦ num v χ = (ν v : ℂ) • χ) ?_ ?_ ?_ ?_ h
+    · rintro _ ⟨x, hx, rfl⟩
+      rw [hφ.number, hx v hv hv']
+    · rw [map_zero, smul_zero]
+    · intro x y _ _ hx hy
+      rw [map_add, hx, hy, smul_add]
+    · intro z x _ hx
+      rw [map_smul, hx, smul_comm]
+  · intro h
+    obtain ⟨a, rfl⟩ := (Submodule.mem_span_range_iff_exists_fun ℂ).1 hχ
+    refine Submodule.sum_mem _ fun x _ ↦ ?_
+    by_cases hx : x ∈ sectorChains N n k l r ν
+    · exact Submodule.smul_mem _ _ (Submodule.subset_span ⟨x, hx, rfl⟩)
+    have hin : ∀ c : Chain N n k → ℂ, basisInner b (φ x) (∑ z, c z • φ z) = c x := fun c ↦ by
+      rw [map_sum, sum_eq_single x]
+      · rw [map_smul, hφ.inner_self, smul_eq_mul, mul_one]
+      · intro z _ hz
+        rw [map_smul, hφ.inner_ne x z (Ne.symm hz), smul_zero]
+      · exact fun h ↦ absurd (mem_univ _) h
+    simp only [sectorChains, Set.mem_ofPred_eq, not_forall] at hx
+    obtain ⟨v, hv, hv', hne⟩ := hx
+    have h1 := congrArg (basisInner b (φ x)) (h v hv hv')
+    rw [map_smul, hin, map_sum, sum_congr rfl fun z _ ↦ (by
+      rw [map_smul, hφ.number, smul_smul] :
+        num v (a z • φ z) = (a z * #(z.val v)) • φ z), hin, smul_eq_mul, mul_comm] at h1
+    have h2 : a x = 0 := by
+      by_contra h3
+      exact hne (by exact_mod_cast mul_right_cancel₀ h3 h1)
+    rw [h2, zero_smul]
+    exact zero_mem _
 
 end
 
