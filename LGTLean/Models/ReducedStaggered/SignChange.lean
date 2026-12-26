@@ -23,7 +23,8 @@ In the real basis `χ_A` the matrix is real and antisymmetric, so all its eigenv
 quartets that are neither real nor imaginary do not occur, and the case of the footnote, whose
 mechanism the source names correctly, is the general one and not an exception.
 
-This file gives an explicit field on the `2⁴` lattice, antiperiodic in the last direction, with `φ = 0`:
+This file gives an explicit field on the `2⁴` lattice, antiperiodic in the last direction, with
+`φ = 0`:
 
 * `LGT.ReducedStaggered.pfaffian_flipped_eq_neg`: for link fields `U`, `V` in `SU(2)` that differ
   from `1` on five links, the Pfaffian is minus that of the trivial field `U = V = 1`, which is
