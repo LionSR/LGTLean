@@ -567,18 +567,29 @@ The ratio `n_1 / n_0` decreases with `L` in this range, away from `1`.
 What is known: two web searches found no correction of these claims. The published version is Phys. Rev. D,
 DOI 10.1103/4kzq-t1zs; it was not opened, and it could differ from version 1.
 
-### Reserve: strong fragmentation from strict confinement (arXiv:1912.04300, version 3)
+### Strong fragmentation from strict confinement (arXiv:1912.04300, version 3)
 
 Line numbers refer to `manuscript_v3.tex`. The spin chain with the moves `0100 ↔ 0010`, `1011 ↔ 1101` is the
-limit of strong confinement of a `ℤ₂` gauge theory with fermionic matter in one dimension. Lines 118–119, from
-the numerical values in a figure: "the ratio of the dimension of the largest emergent subsector within the
-largest `(n_DW, S^z)` sector to that of the whole sector decreases exponentially with `L`".
+limit of strong confinement of a `ℤ₂` gauge theory with fermionic matter in one dimension, in second order
+in the hopping. Lines 118–119, from the numerical values in a figure: "the ratio of the dimension of the
+largest emergent subsector within the largest `(n_DW, S^z)` sector to that of the whole sector decreases
+exponentially with `L`".
 
-- On paper, for all `L` and without hypotheses: on the bonds the moves are `110 ↔ 011`, so a fragment is
-  given by the string left after deleting pairs `11`. A fragment with `j` pairs and `z` zeros has at most
-  `C(z + j, j)` states, and `z + 2 j ≤ L - 1`. So every fragment has at most a Fibonacci number of states, of order
-  `1.618^L`, while the largest sector has at least `2^{L-2} / L²`. The ratio is `O(L² 0.809^L)`.
+**Proved in Lean** (`LGTLean/Models/StrictConfinement/`), for every `L ≥ 3` and without hypotheses:
+
+| Statement | Theorem |
+|---|---|
+| The matrix elements of `eq:model` and `eq:Heff2` give the same graph of configurations | `moveGraph_adj_iff`, `moveGraph_adj_iff_effective` |
+| Domain walls and magnetization are conserved, so a fragment lies in one sector | `Fragment.exists_subset_sector` |
+| A fragment has at most `F_L ≤ φ^{L-1}` configurations (Fibonacci number, golden ratio) | `Fragment.dim_le` |
+| The largest sector has at least `2^{L-2} / L²` configurations | `two_pow_le_sectorDim` |
+| The ratio is at most `(4 / φ) L² (φ / 2)^L`, with `φ / 2 = 0.809…` | `Fragment.dim_div_sectorDim_le`, `tendsto_ratio` |
+
+- The proof: on the bonds the moves are `110 ↔ 011`, so the string left after deleting pairs `11` is conserved.
+  This reduction is standard for diffusing dimers, and the source has the equivalent root configurations.
+  What is added is the bound for all `L`.
+- Not in Lean: the exact rate of the decay, and the derivation of the spin chain from the gauge theory (the
+  duality and the Schrieffer–Wolff transformation of the source). The upper limit `L - 1` of the sum in
+  `eq:model` is read as `L - 2`, since the term would otherwise act on a spin `L + 1`.
 - Exact enumeration for `L ≤ 18`: the largest fragment has `max_j C(L - 1 - j, j)` states, and the largest sector
   for `L = 18` has 4410 states, as in the source; the ratio falls from `0.33` at `L = 8` to `0.050` at `L = 18`.
-- This can be proved completely in Lean. It is less new: the reduction to strings is standard for
-  diffusing dimers, and the source has the root configurations.

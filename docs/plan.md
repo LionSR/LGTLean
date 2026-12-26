@@ -2544,6 +2544,10 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   (`Models/EastModel/`), a kinetically constrained model and not a gauge theory: the fraction of
   frozen sites converges to `1 - (n / n_c)²` below `n_c = 1 / (r + 1)`. See
   `docs/conjectures/dynamics_candidates.md`
+- [x] strong fragmentation from strict confinement, arXiv:1912.04300 (`Models/StrictConfinement/`): in
+  the spin chain of the strongly confined `ℤ₂` gauge theory with fermions, a fragment is at most the
+  part `(4 / φ) L² (φ / 2)^L` of the largest symmetry sector. The step from the gauge theory to the spin
+  chain is not formalized. See `docs/conjectures/dynamics_candidates.md`
 - [x] infinite sets of sites: every bound of the local transformation, the Lieb–Robinson bounds and
   the driven version in finite regions of any set of sites, with constants and effective potentials
   that do not depend on the region, for norms with any submultiplicative weight; the
