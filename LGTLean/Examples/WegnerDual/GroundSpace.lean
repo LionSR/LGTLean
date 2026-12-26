@@ -14,21 +14,21 @@ import Mathlib.NumberTheory.LegendreSymbol.AddCharacter
 
 arXiv:2409.10612 deforms the `ℤ₂` lattice gauge theory in `3 + 1` dimensions without breaking its
 non-invertible Wegner duality, and proves that at one point of the deformation the ground space on
-the periodic cubic lattice has dimension `2³ + 1`. In Section `sec:discuss` it states, without proof,
-that for `ℤ_N` there is a similar point with exactly `N³ + 1` ground states.
+the periodic cubic lattice has dimension `2³ + 1`. In Section `sec:discuss` it states, without
+proof, that for `ℤ_N` there is a similar point with exactly `N³ + 1` ground states.
 
-**The Hamiltonian.** The source writes it for `N = 2` only, eq. (3d-deformedtH'):
-`(J/2) ∑_{l ⟂ p} P_l Q_p` with `P_l = (1 - X_l)/2`, `Q_p = (1 - ∏_{l ∈ p} Z_l)/2`, the sum over the pairs of
-a link and a plaquette which are orthogonal and meet at a site. Here `P_l = 1 - (1/N) ∑_k X_l^k` and
-`Q_p = 1 - (1/N) ∑_k B_p^k`, with `B_p` the product of the `Z_l^{±1}` around `p`: the projections on
-`X_l ≠ 1` and `B_p ≠ 1`. For `N = 2` these are the projections of the source. The factor `J/2 > 0` is
-left out.
+**The Hamiltonian.** The source writes it for `N = 2` only, eq. (3d-deformedtH'): `(J/2) ∑_{l ⟂ p}
+P_l Q_p` with `P_l = (1 - X_l)/2`, `Q_p = (1 - ∏_{l ∈ p} Z_l)/2`, the sum over the pairs of a link
+and a plaquette which are orthogonal and meet at a site. Here `P_l = 1 - (1/N) ∑_k X_l^k` and `Q_p
+= 1 - (1/N) ∑_k B_p^k`, with `B_p` the product of the `Z_l^{±1}` around `p`: the projections on
+`X_l ≠ 1` and `B_p ≠ 1`. For `N = 2` these are the projections of the source. The factor `J/2 > 0`
+is left out.
 
 **Result.** The ground space has dimension `N³ + 1` for every `N ≥ 2` if at most one of the three
 extents is `1` (`finrank_groundSpace`).
 
-The states are functions of the electric fluxes `σ : Link L → ℤ/N`, the eigenbasis of the `X_l`, as in the
-source's proof for `N = 2`.
+The states are functions of the electric fluxes `σ : Link L → ℤ/N`, the eigenbasis of the `X_l`,
+as in the source's proof for `N = 2`.
 -/
 
 open Finset
@@ -76,8 +76,8 @@ noncomputable def term (l : Link L) (μ ν : Fin 3) (r : Site L) : Module.End �
   projX l * projB μ ν r
 
 variable (L N) in
-/-- **The Hamiltonian** `∑_{l ⟂ p} P_l Q_p`; the plaquettes are labelled by their normal direction `d`
-and their site. -/
+/-- **The Hamiltonian** `∑_{l ⟂ p} P_l Q_p`; the plaquettes are labelled by their normal
+direction `d` and their site. -/
 noncomputable def hamiltonian : Module.End ℂ (Wave L N) :=
   open Classical in ∑ l : Link L, ∑ d : Fin 3, ∑ r : Site L,
     if Perp l (d + 1) (d + 2) r then term l (d + 1) (d + 2) r else 0

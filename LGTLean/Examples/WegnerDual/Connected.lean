@@ -41,7 +41,8 @@ lemma walk [∀ i, NeZero (L i)] {P : Site L → Prop} (i : Fin 3) {c : Site L} 
   rw [e]
   exact key _ (ZMod.val_lt _)
 
-lemma line_apply {i j : Fin 3} (hj : j ≠ i) (c : Site L) (n : ℕ) : (c + n • u i : Site L) j = c j := by
+lemma line_apply {i j : Fin 3} (hj : j ≠ i) (c : Site L) (n : ℕ) :
+    (c + n • u i : Site L) j = c j := by
   simp [u_ne hj]
 
 variable (A) in
@@ -108,11 +109,13 @@ lemma good_vertical (hef : e ≠ f) (heh : e ≠ h) (hfh : f ≠ h) (he : 2 ≤ 
     · rw [Function.update_of_ne hj]
   -- all sites with another coordinate `f`
   have h3 (c : Site L) (hc : c f ≠ v₀ f) : Good A (v₀, h) e f c := by
-    refine walk (P := Good A (v₀, h) e f) e (h2 (Function.update c e ((v₀ + u e : Site L) e)) (by simp))
+    refine walk (P := Good A (v₀, h) e f) e
+      (h2 (Function.update c e ((v₀ + u e : Site L) e)) (by simp))
       (fun n _ hn ↦ (hn.swap.up hef.symm hfh heh he ?_).1.swap) fun j hj ↦ ?_
     · rw [line_apply hef.symm, Function.update_of_ne hef.symm]; exact hc
     · rw [Function.update_of_ne hj]
-  refine walk (P := Good A (v₀, h) e f) f (h3 (Function.update c f ((v₀ + u f : Site L) f)) (by simp))
+  refine walk (P := Good A (v₀, h) e f) f
+    (h3 (Function.update c f ((v₀ + u f : Site L) f)) (by simp))
     (fun n _ hn ↦ (hn.up hef heh hfh hf ?_).1) fun j hj ↦ ?_
   · rw [line_apply hef, Function.update_of_ne hef]; exact hc
   · rw [Function.update_of_ne hj]

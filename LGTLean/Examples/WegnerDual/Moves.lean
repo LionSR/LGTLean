@@ -19,9 +19,10 @@ The lattice is `ℤ/L₀ × ℤ/L₁ × ℤ/L₂`; a chain assigns to every link
 that meets the plaquette. These are the moves of arXiv:2409.10612, eq. (psi-relation), there for
 `A = ℤ/2`.
 
-`Add l μ ν r` says that the boundary of the plaquette can be added by moves to every chain which is
-not zero at the link `l`, and vanishes there itself. The main tool is `Add.trans`: if `l` allows a plaquette `p'`
-and a link `l'` of `p'` allows `p`, then `l` allows `p`, by adding `∂p'`, then `∂p`, and removing `∂p'`.
+`Add l μ ν r` says that the boundary of the plaquette can be added by moves to every chain which
+is not zero at the link `l`, and vanishes there itself. The main tool is `Add.trans`: if `l`
+allows a plaquette `p'` and a link `l'` of `p'` allows `p`, then `l` allows `p`, by adding `∂p'`,
+then `∂p`, and removing `∂p'`.
 -/
 
 namespace LGT.WegnerDual
@@ -141,7 +142,8 @@ lemma add_u_ne {i : Fin 3} (h : 2 ≤ L i) (r : Site L) : r + u i ≠ r := by
   have : Fact (1 < L i) := ⟨h⟩
   exact one_ne_zero h1
 
-/-- From a plaquette in the directions `μ, ν` to one in the directions `ν, l` with a common corner. -/
+/-- From a plaquette in the directions `μ, ν` to one in the directions `ν, l` with a common
+corner. -/
 lemma Add.hop [Nontrivial A] {l₀ : Link L} {μ ν l : Fin 3} {r r' c : Site L} (hμν : μ ≠ ν)
     (hμl : μ ≠ l) (hνl : ν ≠ l) (hL : 2 ≤ L ν) (h : Add A l₀ μ ν r') (hc' : IsCorner μ ν r' c)
     (hc : IsCorner ν l r c) (hl : ∀ a : A, bd ν l r a l₀ = 0) : Add A l₀ ν l r := by

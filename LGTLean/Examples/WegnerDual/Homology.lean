@@ -267,7 +267,8 @@ theorem mem_boundaries_of_winding_eq_zero {σ : Link L → A} (hσ : σ ∈ cycl
     (AddSubgroup.add_mem_cancel_right _ hb).1 (h (add_mem hσ (boundaries_le_cycles hb)) fun i ↦ by
       rw [winding_add, hw, winding_of_mem_boundaries hb, add_zero])
   have hdiv {σ : Link L → A} (hσ : σ ∈ cycles L A) (v : Site L) :
-      (σ (v, 0) - σ (v - u 0, 0)) + (σ (v, 1) - σ (v - u 1, 1)) + (σ (v, 2) - σ (v - u 2, 2)) = 0 := by
+      (σ (v, 0) - σ (v - u 0, 0)) + (σ (v, 1) - σ (v - u 1, 1)) +
+        (σ (v, 2) - σ (v - u 2, 2)) = 0 := by
     have := hσ v; rwa [divergence_apply, Fin.sum_univ_three] at this
   -- last step: flux along the direction `0` only
   have s6 (σ : Link L → A) (h0 : ∀ v, v 1 ≠ 0 ∨ v 2 ≠ 0 → σ (v, 0) = 0) (h1 : ∀ v, σ (v, 1) = 0)
@@ -320,8 +321,8 @@ theorem mem_boundaries_of_winding_eq_zero {σ : Link L → A} (hσ : σ ∈ cycl
       primitive_support (by decide) (fun v hv ↦ by rw [h0 v hv, neg_zero]) hv
     refine red (layer_mem (μ := 0) (ν := 1) (by decide) q) (s5 _ (fun v hv ↦ ?_) (fun v hv ↦ ?_)
       fun v ↦ ?_) hσ hw
-    · rw [Pi.add_apply, layer_left (by decide), hq, primitive_sub, add_sub, add_neg_cancel, zero_sub,
-        neg_eq_zero]
+    · rw [Pi.add_apply, layer_left (by decide), hq, primitive_sub, add_sub, add_neg_cancel,
+        zero_sub, neg_eq_zero]
       rcases hv with hv | hv
       · rw [ite_eq_right hv]
       · rw [lineSum_support (by decide) (fun v hv ↦ by rw [h0 v hv, neg_zero]) hv, ite_self]
@@ -349,7 +350,8 @@ theorem mem_boundaries_of_winding_eq_zero {σ : Link L → A} (hσ : σ ∈ cycl
       rw [Pi.add_apply, layer_left (by decide), hqinv, sub_self, add_zero]
     have h0' (v : Site L) (hv : v 2 ≠ 0) : (σ + layer 1 2 q) (v, 0) = 0 := by rw [e0, h0 v hv]
     have h1' (v : Site L) (hv : v 2 ≠ 0) : (σ + layer 1 2 q) (v, 1) = 0 := by rw [e1, h1 v hv]
-    refine red (layer_mem (μ := 1) (ν := 2) (by decide) q) (fun hσ' hw' ↦ s4 _ h0' h1' ?_ hσ' hw') hσ hw
+    refine red (layer_mem (μ := 1) (ν := 2) (by decide) q)
+      (fun hσ' hw' ↦ s4 _ h0' h1' ?_ hσ' hw') hσ hw
     refine eq_zero_of_axis (i := 2) (j := 0) (k := 1) (by decide) (by decide) (by decide)
       (hinv h0' h1' hσ') (fun v hv ↦ ?_) (hw' 2)
     rw [Pi.add_apply, layer_right (by decide), ← neg_sub (q v), hq, primitive_sub]
