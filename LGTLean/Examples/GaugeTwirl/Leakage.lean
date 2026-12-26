@@ -118,7 +118,8 @@ lemma integral_fourier (k : ℤ) :
 /-- The average of a character over the gauge group. -/
 lemma integral_phase (s : Fin n → ℤ) : ∫ x, phase s x = if s = 0 then 1 else 0 := by
   simp only [phase]
-  rw [integral_fintype_prod_volume_eq_prod (fun i (x : UnitAddCircle) ↦ (AddCircle.fourier (-s i) x : ℂ))]
+  rw [integral_fintype_prod_volume_eq_prod
+    (fun i (x : UnitAddCircle) ↦ (AddCircle.fourier (-s i) x : ℂ))]
   simp only [integral_fourier, neg_eq_zero, prod_ite_zero, prod_const_one, mem_univ, true_implies,
     funext_iff, Pi.zero_apply]
 

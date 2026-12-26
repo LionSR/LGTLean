@@ -55,7 +55,7 @@ theorem phase_sourceAngles (j : Fin 4) : phase pairSector (ofAngles (sourceAngle
   have h1 : Complex.exp (-(Real.pi * Complex.I)) = -1 := by
     rw [Complex.exp_neg, Complex.exp_pi_mul_I]; norm_num
   have h2 : Complex.exp (3 * (Real.pi * Complex.I)) = -1 := by
-    have := Complex.exp_nat_mul (Real.pi * Complex.I) 3
+    have := Complex.exp_natCast_mul 3 (Real.pi * Complex.I)
     rw [Complex.exp_pi_mul_I] at this
     push_cast at this
     rw [this]; norm_num
