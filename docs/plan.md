@@ -4431,7 +4431,7 @@ matrix, bounded on a strip uniformly in the volume (`Examples/GlueballDispersion
 `LGT.YangMills.exists_glueball_dispersion`; without gauge theory `Reduction/BandCovariance.lean`,
 `Reduction/BlochMatrix.lean`). For `SU(2)` the hopping to the second order in `θ/a`, with an error of the third
 (`Examples/GlueballHopping.lean`, `LGT.YangMills.exists_glueball_hopping`; without gauge theory `Reduction/SecondOrderBand.lean`),
-and in two dimensions the dispersion relation, which is not constant (`Examples/GlueballSquareLattice.lean`,
+and in two dimensions the dispersion relation, with its minimum at the momentum zero (`Examples/GlueballSquareLattice.lean`,
 `LGT.YangMills.exists_glueball_dispersion_square`). Next: the second-order mass for `SU(2)`; record in
 [`conjectures/particle_spectrum.md`](conjectures/particle_spectrum.md).
 

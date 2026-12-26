@@ -210,6 +210,45 @@ theorem submatrix_kernelMatrix_eq_of_rootMap [Finite ι] {g u : ℓ²(ι, ℂ) �
     rw [h1, h2]
     rfl
 
+omit [Fintype ι] in
+/-- **The root of an operator with a real matrix has a real matrix**: a point with the last property
+in `LGT.exists_inverse_root` for an operator `g` with a real matrix. -/
+theorem im_kernelMatrix_eq_zero_of_rootMap [Finite ι] {g u : ℓ²(ι, ℂ) →L[ℂ] ℓ²(ι, ℂ)} {r : ℝ}
+    (hg : ∀ i j, (kernelMatrix g i j).im = 0)
+    (huM : ∀ M : Set (ℓ²(ι, ℂ) →L[ℂ] ℓ²(ι, ℂ)), IsClosed M → 0 ∈ M →
+      (∀ u ∈ M, ‖u‖ ≤ r → rootMap g u ∈ M) → u ∈ M) (i j : ι) : (kernelMatrix u i j).im = 0 := by
+  classical
+  have _ := Fintype.ofFinite ι
+  refine huM {u | ∀ i j, (kernelMatrix u i j).im = 0} ?_ (fun i j ↦ rfl) (fun u hu _ ↦ ?_) i j
+  · have h1 : {u : ℓ²(ι, ℂ) →L[ℂ] ℓ²(ι, ℂ) | ∀ i j, (kernelMatrix u i j).im = 0} =
+        ⋂ i, ⋂ j, {u | (⟪ketL2 i, u (ketL2 j)⟫_ℂ).im = 0} := by
+      ext u
+      simp only [Set.mem_ofPred_eq, Set.mem_iInter, inner_ketL2]
+      rfl
+    rw [h1]
+    exact isClosed_iInter fun i ↦ isClosed_iInter fun j ↦
+      isClosed_eq (Complex.continuous_im.comp (by fun_prop)) (by fun_prop)
+  · have hmul : ∀ {B B' : ℓ²(ι, ℂ) →L[ℂ] ℓ²(ι, ℂ)}, (∀ i j, (kernelMatrix B i j).im = 0) →
+        (∀ i j, (kernelMatrix B' i j).im = 0) → ∀ i j, (kernelMatrix (B * B') i j).im = 0 :=
+      fun {B B'} h h' i j ↦ by
+        rw [kernelMatrix_mul, Matrix.mul_apply, Complex.im_sum]
+        exact Finset.sum_eq_zero fun k _ ↦ by rw [Complex.mul_im, h, h', mul_zero, zero_mul,
+          add_zero]
+    have hu' : ∀ i j, (kernelMatrix u i j).im = 0 := hu
+    have hu3 : ∀ i j, (kernelMatrix (1 + u) i j).im = 0 := fun i j ↦ by
+      have h1 : kernelMatrix (1 + u) i j = (1 : Matrix ι ι ℂ) i j + kernelMatrix u i j := by
+        rw [← kernelMatrix_one]; rfl
+      rw [h1, Complex.add_im, hu', Matrix.one_apply]
+      split_ifs <;> simp
+    intro i j
+    have h1 := hmul hu' hu' i j
+    have h2 := hmul hg (hmul hu3 hu3) i j
+    have h3 : kernelMatrix (rootMap g u) i j = ((-(1 / 2) : ℝ) : ℂ) * (kernelMatrix (u * u) i j +
+        kernelMatrix (g * ((1 + u) * (1 + u))) i j) := by
+      push_cast
+      rfl
+    rw [h3, Complex.im_ofReal_mul, Complex.add_im, h1, h2, add_zero, mul_zero]
+
 /-- The difference of a matrix from a multiple of the identity, as an operator. -/
 theorem matOp_sub_smul_one {ι : Type*} [Fintype ι] [DecidableEq ι] (B : Matrix ι ι ℂ) (ε : ℂ) :
     matOp B - ε • 1 = matOp (Matrix.of fun i j ↦ B i j - if i = j then ε else 0) :=
@@ -343,12 +382,14 @@ theorem exists_covariant_frame [DecidableEq ι] {H : Type*} [NormedAddCommGroup 
       (∀ (S : H →ₗ[ℂ] H) (π : Equiv.Perm ι) (z : ℂ), (∀ x y, ⟪S x, S y⟫_ℂ = ⟪x, y⟫_ℂ) → ‖z‖ = 1 →
         (∀ j, S (f j) = z • f (π j)) →
         ∀ j, S (∑ i, V i j • Φ i) = z • ∑ i, V i (π j) • Φ i) ∧
-      ∀ (t : Matrix ι ι ℂ) (ε : ℂ) (K : ℝ), 0 ≤ K →
+      (∀ (t : Matrix ι ι ℂ) (ε : ℂ) (K : ℝ), 0 ≤ K →
         (∀ i j, ‖t i j - if i = j then ε else 0‖ ≤ K * Real.exp (-(κ * ρ i j))) →
         ∀ i j, ‖(V.conjTranspose * t * V) i j - if i = j then ε else 0‖ ≤
             2 * (N * K) * Real.exp (-(κ / 2 * ρ i j)) ∧
           ‖(V.conjTranspose * t * V) i j - t i j‖ ≤
-            14 * (N * η * (N * K)) * Real.exp (-(κ / 2 * ρ i j)) := by
+            14 * (N * η * (N * K)) * Real.exp (-(κ / 2 * ρ i j))) ∧
+      ∀ (C : H →ₗ⋆[ℂ] H) (z : ℂ), (∀ x y, ⟪C x, C y⟫_ℂ = ⟪y, x⟫_ℂ) → ‖z‖ = 1 →
+        (∀ j, C (f j) = z • f j) → ∀ j, C (∑ i, V i j • Φ i) = z • ∑ i, V i j • Φ i := by
   have hdiag := matOp_sub_smul_one (ι := ι)
   have hone : ‖(1 : ℓ²(ι, ℂ) →L[ℂ] ℓ²(ι, ℂ))‖ ≤ 1 := ContinuousLinearMap.norm_id_le
   set a := matOp A with ha
@@ -433,15 +474,21 @@ theorem exists_covariant_frame [DecidableEq ι] {H : Type*} [NormedAddCommGroup 
         (mul_le_mul (ha1 hF hFρ) hαu (norm_nonneg _) (by norm_num)))).trans ?_)
       have : 0 ≤ N * η := by positivity
       linarith
+  have hgram : ∀ i j, kernelMatrix (1 + g) i j = ⟪f i, f j⟫_ℂ := fun i j ↦ by
+    rw [← hag, kernelMatrix_mul, kernelMatrix_star, ha, kernelMatrix_matOp, Matrix.mul_apply,
+      hf, hf, sum_inner]
+    refine Finset.sum_congr rfl fun k _ ↦ ?_
+    rw [inner_smul_left, hΦ.inner_right_fintype]
+    rfl
+  have hone' : ∀ (B : ℓ²(ι, ℂ) →L[ℂ] ℓ²(ι, ℂ)) i j,
+      kernelMatrix (1 + B) i j = (1 : Matrix ι ι ℂ) i j + kernelMatrix B i j :=
+    fun B i j ↦ by rw [← kernelMatrix_one]; rfl
+  have hone0 : ∀ i j, ((1 : Matrix ι ι ℂ) i j).im = 0 := fun i j ↦ by
+    rw [Matrix.one_apply]
+    split_ifs <;> simp
   refine ⟨kernelMatrix T, Matrix.mem_unitaryGroup_iff'.2 hTM, fun S π z hS hz hSf j ↦ ?_,
-    fun t ε K hK ht i j ↦ ?_⟩
+    fun t ε K hK ht i j ↦ ?_, fun C z hC hz hCf j ↦ ?_⟩
   · -- the Gram matrix is invariant
-    have hgram : ∀ i j, kernelMatrix (1 + g) i j = ⟪f i, f j⟫_ℂ := fun i j ↦ by
-      rw [← hag, kernelMatrix_mul, kernelMatrix_star, ha, kernelMatrix_matOp, Matrix.mul_apply,
-        hf, hf, sum_inner]
-      refine Finset.sum_congr rfl fun k _ ↦ ?_
-      rw [inner_smul_left, hΦ.inner_right_fintype]
-      rfl
     have hginv : (kernelMatrix g).submatrix π π = kernelMatrix g := by
       have h1 : ∀ i j, kernelMatrix (1 + g) (π i) (π j) = kernelMatrix (1 + g) i j := fun i j ↦ by
         rw [hgram, hgram, ← hS (f i), hSf, hSf, inner_smul_left, inner_smul_right, ← mul_assoc,
@@ -466,6 +513,23 @@ theorem exists_covariant_frame [DecidableEq ι] {H : Type*} [NormedAddCommGroup 
     refine Finset.sum_congr rfl fun k _ ↦ ?_
     rw [map_smul, hSf, hvinv, smul_comm]
   · exact decay_of_frame hρ hρ0 hρs hρt hκ hN0 hN hη hNη hTT hTF1 hK ht i j
+  · -- the Gram matrix is real
+    have hgr : ∀ i j, (kernelMatrix g i j).im = 0 := fun i j ↦ by
+      have h1 : ⟪f j, f i⟫_ℂ = ⟪f i, f j⟫_ℂ := by
+        rw [← hC (f i), hCf, hCf, inner_smul_left, inner_smul_right, ← mul_assoc,
+          Complex.conj_mul', hz]
+        simp
+      have h2 := congrArg Complex.im (hone' g i j)
+      rw [hgram, Complex.add_im, hone0, zero_add] at h2
+      rw [← h2]
+      rw [← inner_conj_symm] at h1
+      exact Complex.conj_eq_iff_im.1 h1
+    have hur := im_kernelMatrix_eq_zero_of_rootMap hgr huM
+    have hvr : ∀ i j, starRingEnd ℂ (kernelMatrix v i j) = kernelMatrix v i j := fun i j ↦ by
+      rw [Complex.conj_eq_iff_im, hv, hone', Complex.add_im, hone0, hur, add_zero]
+    rw [hΦf, map_sum, Finset.smul_sum]
+    refine Finset.sum_congr rfl fun k _ ↦ ?_
+    rw [map_smulₛₗ, hCf, hvr, smul_comm]
 
 end Frame
 
