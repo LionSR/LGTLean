@@ -197,7 +197,8 @@ theorem exp_kronecker (A : Matrix X X ℂ) :
 theorem tendsto_trotter {𝔸 : Type*} [NormedRing 𝔸] [NormedAlgebra ℂ 𝔸] [CompleteSpace 𝔸]
     [NormOneClass 𝔸] (x y : 𝔸) :
     Tendsto (fun k : ℕ ↦ (NormedSpace.exp (((k + 1 : ℕ) : ℂ)⁻¹ • x) *
-      NormedSpace.exp (((k + 1 : ℕ) : ℂ)⁻¹ • y)) ^ (k + 1)) atTop (𝓝 (NormedSpace.exp (x + y))) := by
+      NormedSpace.exp (((k + 1 : ℕ) : ℂ)⁻¹ • y)) ^ (k + 1)) atTop
+        (𝓝 (NormedSpace.exp (x + y))) := by
   set R := ‖x‖ + ‖y‖ with hR
   have hR0 : 0 ≤ R := by positivity
   set C := Real.exp R ^ 4 / 2 * ‖x * y - y * x‖ with hC
@@ -221,7 +222,8 @@ theorem tendsto_trotter {𝔸 : Type*} [NormedRing 𝔸] [NormedAlgebra ℂ 𝔸
       fun z hz s hs ↦ (norm_exp_le_real_exp_norm _).trans (Real.exp_le_exp.2 (by
         rw [norm_smul, Real.norm_of_nonneg hs.1]
         nlinarith [norm_nonneg z, hs.2]))
-    have h1 := ProductFormula.norm_exp_mul_exp_sub_exp_add_le (x := c • x) (y := c • y) (M := Real.exp R)
+    have h1 := ProductFormula.norm_exp_mul_exp_sub_exp_add_le (x := c • x) (y := c • y)
+      (M := Real.exp R)
       (hbd _ (by rw [hx]; nlinarith [norm_nonneg x, norm_nonneg y]))
       (hbd _ (by rw [hy]; nlinarith [norm_nonneg x, norm_nonneg y]))
       (hbd _ ((norm_add_le _ _).trans (by rw [hx, hy]; nlinarith [norm_nonneg x, norm_nonneg y])))
@@ -245,7 +247,8 @@ theorem tendsto_trotter {𝔸 : Type*} [NormedRing 𝔸] [NormedAlgebra ℂ 𝔸
     rw [h3] at h7
     refine h7.trans ?_
     have h8 : Real.exp (‖c‖ * R) ^ (k + 1 - 1) ≤ Real.exp R := by
-      rw [← Real.exp_nat_mul, Real.exp_le_exp, Nat.add_sub_cancel, hcn, ← mul_assoc, mul_one_div]
+      rw [← Real.exp_natCast_mul, Real.exp_le_exp, Nat.add_sub_cancel, hcn, ← mul_assoc,
+        mul_one_div]
       have h9 : (k : ℝ) / (k + 1) ≤ 1 := by rw [div_le_one hk]; linarith
       nlinarith
     calc _ ≤ ((k + 1 : ℕ) : ℝ) * Real.exp R * (Real.exp R ^ 4 / 2 *
