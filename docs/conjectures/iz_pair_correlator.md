@@ -6,9 +6,11 @@ conjecture"), boxed formulas `master201`, `master301`, and line 4218, among "the
 general representation-theoretic proof of (`master201`) and (`master301`), explaining the matching of removable corners and
 the structure of the corresponding coefficients".
 
-**Status.** Proof on paper below, unrefereed. Checked exactly in small cases. Not in Lean. The later paper
-arXiv:2612.16307 expresses the correlators by Dunkl kernels and does not prove this formula. The search for other proofs
-was short: three keyword queries on arXiv abstracts and one web query.
+**Status.** Statement by Morozov and Sifat. Proof on paper below, unrefereed; formalization in Lean in progress. Checked exactly
+in small cases. A proof was claimed in the preprint Z. He, "Skew-path character formulas for Itzykson–Zuber correlators"
+(2026), Zenodo record 25066726. That record was removed on 2026-12-18, and the text was not available here, so
+neither its argument nor its normalization was compared. The argument below was written without it, and no priority is claimed. The
+later paper arXiv:2612.16307 expresses the correlators by Dunkl kernels and does not prove this formula.
 
 **Claim.** For `X = diag(x)`, `Y = diag(y)`, `N × N`, with the Haar measure of `U(N)`,
 
