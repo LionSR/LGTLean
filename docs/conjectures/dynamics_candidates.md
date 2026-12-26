@@ -123,6 +123,10 @@ counted as zero; the source plots the full width at half maximum of the distribu
 The source fits the bulk clusters for `N ≤ 200`; the range `k ≤ N / 7` contains the middle of the chain,
 since there are `N / 5.85…` clusters on average.
 
+Independent check, by another session with its own program: the number of fragments, the number of
+frozen ones and the size of the largest one agree with a direct count of the components for every
+`N = 1, …, 26`.
+
 The paper proofs that led to the Lean proofs follow.
 
 ### Proposal 1: the constants of the strong fragmentation
