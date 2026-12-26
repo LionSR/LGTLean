@@ -126,6 +126,7 @@ import LGTLean.Examples.D3QuantumDoubleCubic
 import LGTLean.Examples.D4WilsonLoops
 import LGTLean.Examples.DensityOperatorNetwork
 import LGTLean.Examples.DihedralDigital
+import LGTLean.Examples.ElectricDeconfinement
 import LGTLean.Examples.EmergentGaugeInvariance
 import LGTLean.Examples.EmergentLatticeQED
 import LGTLean.Examples.EvenFermionClustering
