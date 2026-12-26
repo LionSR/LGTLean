@@ -1866,6 +1866,7 @@ import LGTLean.Net.SectorSeparator
 import LGTLean.Net.SectorTrial
 import LGTLean.Net.SemiboundedSelfAdjoint
 import LGTLean.Net.SeparatorThermal
+import LGTLean.Net.SignedIsing
 import LGTLean.Net.SimultaneousCutoff
 import LGTLean.Net.SiteAction
 import LGTLean.Net.SiteAlgebras

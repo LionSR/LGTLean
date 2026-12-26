@@ -1,6 +1,6 @@
 # The quantum phase transition of the ℤ₂ gauge theory in two space dimensions
 
-Status: **paper argument, not in Lean.** Sections 2 to 4 are complete arguments. They need the sharpness of the transition of the quantum Ising model (section 5), a theorem of J. E. Björnberg and G. R. Grimmett, arXiv:0901.0328v2, Theorem `ed_thm`, which is not in the library.
+Status: **paper argument, not in Lean as a whole.** Sections 2 to 4 are complete arguments; of these, the lemma and the bound for circuits of section 4 are in Lean (`LGTLean/Net/SignedIsing.lean`). They need the sharpness of the transition of the quantum Ising model (section 5), a theorem of J. E. Björnberg and G. R. Grimmett, arXiv:0901.0328v2, Theorem `ed_thm`, which is not in the library.
 
 ## 1. Setting and claim
 
