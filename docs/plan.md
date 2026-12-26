@@ -4373,8 +4373,11 @@ lowest state (`Examples/MetastableString.lean`, `LGT.YangMills.exists_metastable
 tensor product model (`Models/YangMills/BrokenString.lean`), carried to the space of configurations by an isometry that
 preserves the energies and the gauge transformations (`Models/YangMills/{SiteBridge,MassiveBridge}.lean`,
 `Gauge/SystemPair.lean`). Open: the mean electric energy, the start in the bare string; record in
-[`conjectures/string_lifetime_chain.md`](conjectures/string_lifetime_chain.md). For `D ≥ 2` and a string along an axis there is
-a paper argument, not yet in Lean: [`conjectures/string_lifetime.md`](conjectures/string_lifetime.md).
+[`conjectures/string_lifetime_chain.md`](conjectures/string_lifetime_chain.md). For every `D ≥ 1`, with
+plaquettes, on the torus, a string along an axis is metastable (`Examples/StringLifetimeTorus.lean`,
+`LGT.YangMills.exists_metastable_string_specialUnitary`), as an instance of a general theorem on a reference state with
+a gap for the changes on small sets (`Reduction/GappedReference*.lean`); record in
+[`conjectures/string_lifetime.md`](conjectures/string_lifetime.md). Open: a box with `D ≥ 2`.
 Lemma 1 of that note, for labels on the torus `(ℤ/L)^D`, `2 r < L`, is in Lean (`Models/YangMills/StringGap.lean`,
 `LGT.YangMills.exists_stringGap`), with the Gauss law of the centre for the labels (`Models/YangMills/CentralCharge.lean`), the
 combinatorics in `Gauge/Lattices/TorusString.lean`, and the fact that the defining representation of `SU(N)` is the only irreducible
