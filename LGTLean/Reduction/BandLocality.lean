@@ -553,7 +553,7 @@ functions of `H₀`, and let `16 Λ C a ≤ 1` with `Λ = ((ε₀ + J) / J) (1 +
 every `m ≥ 0` there are operators `Z`, `k` that preserve `F` and a number `E` with
 
 * `Z* Z = Q`, `Z Q = Z`, `Q k = k = k Q` and `H Z = Z k`;
-* `|E_0 - E| ≤ J a` for the lowest level `E_0` of `H` on `F`;
+* `|E_0 - E| ≤ J a³` for the lowest level `E_0` of `H` on `F`;
 * `‖k - (E + ε₀) Q‖ ≤ 4 (ε₀ + J) C a`;
 * `|⟨φ, (k - (E + ε₀) Q) ψ⟩| ≤ 4 (ε₀ + J) C a e^{-(κ₀ / 2) (N(A ∪ A') - N(A))} ‖φ‖ ‖ψ‖` for
   states `φ` and `ψ` supported on the configurations that differ from `p` at the sites in `A` and
@@ -572,7 +572,7 @@ theorem exists_local_band {κ₀ : ℝ} (hκ : 0 < κ₀) :
       [Fintype B] {h : B → (𝔼 → κ) → ℝ} {I : B → Finset 𝔼} {J : ℝ} {𝒮 : Set (Finset 𝔼)}
       {𝒞 : Finset 𝔼 → Submodule ℂ (ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ)}
       {V : Finset 𝔼 → ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ} {v : Finset 𝔼 → ℝ} {a : ℝ},
-      ∀ (hJ : 0 < J), (∀ b x, h b x = 0 ∨ J ≤ h b x) → (∀ b, (I b).Nonempty) →
+      0 < J → (∀ b x, h b x = 0 ∨ J ≤ h b x) → (∀ b, (I b).Nonempty) →
       (∀ b x y, (∀ e ∈ I b, x e = y e) → h b x = h b y) →
       (∀ n₀, IsPatternSpace h I 𝒞 n₀) →
       (∀ X, ∀ A ∈ 𝒞 X, ∀ x y, (∃ e ∉ X, x e ≠ y e) → A (ketL2 y) x = 0) →
@@ -583,8 +583,7 @@ theorem exists_local_band {κ₀ : ℝ} (hκ : 0 < κ₀) :
       IsClosed (F : Set (ConfigL2 𝔼 κ)) → ketL2 p ∈ F → (∀ X, ∀ T ∈ 𝒞 X, ∀ ψ ∈ F, T ψ ∈ F) →
       (∀ (G : ℝ → ℝ) (M : ℝ) (hG : ∀ x, |G (∑ b, h b x)| ≤ M), ∀ ψ ∈ F,
         mulOp (fun x ↦ G (∑ b, h b x)) M hG ψ ∈ F) →
-      0 ≤ ε₀ → ∀ (hδ : 0 < δ) (hgap : ∀ x, ∑ b, h b x = ε₀ ∨ δ ≤ |∑ b, h b x - ε₀|)
-      (hgap₀ : ∀ x, ∑ b, h b x = 0 ∨ J ≤ |∑ b, h b x - 0|),
+      0 ≤ ε₀ → 0 < δ → (∀ x, ∑ b, h b x = ε₀ ∨ δ ≤ |∑ b, h b x - ε₀|) →
       16 * ((ε₀ + J) / J * ((1 + (ε₀ + J) / δ) * (C * a))) ≤ 1 → ∀ m : ℝ, 0 ≤ m →
       ∃ (Z k : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ) (E : ℝ),
         star Z * Z = bandCut (fun x ↦ ∑ b, h b x) ε₀ ∧
@@ -592,7 +591,7 @@ theorem exists_local_band {κ₀ : ℝ} (hκ : 0 < κ₀) :
         bandCut (fun x ↦ ∑ b, h b x) ε₀ * k = k ∧ k * bandCut (fun x ↦ ∑ b, h b x) ε₀ = k ∧
         (∀ ψ ∈ F, Z ψ ∈ F) ∧ (∀ ψ ∈ F, k ψ ∈ F) ∧
         (∀ ψ x, ((∑ b, h b x : ℝ) : ℂ) * Z ψ x + (∑ X, V X) (Z ψ) x = Z (k ψ) x) ∧
-        |level F (fun x ↦ ∑ b, h b x) (∑ X, V X) 0 - E| ≤ J * a ∧
+        |level F (fun x ↦ ∑ b, h b x) (∑ X, V X) 0 - E| ≤ J * a ^ 3 ∧
         ‖k - ((E + ε₀ : ℝ) : ℂ) • bandCut (fun x ↦ ∑ b, h b x) ε₀‖ ≤
           4 * ((ε₀ + J) * (C * a)) ∧
         (∀ (A A' : Finset 𝔼) (φ ψ : ConfigL2 𝔼 κ), (∀ x, φ x ≠ 0 → excitedSites p x = A) →
@@ -604,7 +603,7 @@ theorem exists_local_band {κ₀ : ℝ} (hκ : 0 < κ₀) :
           (∀ x, φ x ≠ 0 → ∑ b, h b x = ε₀ ∧ excitedSites p x = A) →
           (∀ x, ψ x ≠ 0 → ∑ b, h b x = ε₀ ∧ excitedSites p x = A') →
           ‖⟪φ, (k - ((E + ε₀ : ℝ) : ℂ) • bandCut (fun x ↦ ∑ b, h b x) ε₀) ψ⟫_ℂ -
-              secondForm (fun x ↦ ∑ b, h b x) ε₀ δ J hδ hJ hgap hgap₀ (∑ X, V X) p φ ψ‖ ≤
+              secondForm (fun x ↦ ∑ b, h b x) ε₀ (∑ X, V X) p φ ψ‖ ≤
             C₂ * ((ε₀ + J) * (((ε₀ + J) / J * (1 + (ε₀ + J) / δ)) ^ 2 * a ^ 3)) *
               Real.exp (-(κ₀ / 2 * ((coverSize 𝒮 (A ∪ A') : ℝ) - coverSize 𝒮 A))) *
                 ‖φ‖ * ‖ψ‖) ∧
@@ -623,7 +622,7 @@ theorem exists_local_band {κ₀ : ℝ} (hκ : 0 < κ₀) :
   refine ⟨min a₀ (1 / 2), C + 1, 247 * (C + 1) ^ 3, lt_min ha₀ (by norm_num), by linarith,
     by positivity, ?_⟩
   intro 𝔼 κ B _ _ _ h I J 𝒮 𝒞 V v a hJ hh hI hhI h𝒞 hloc h𝒮 h𝒞𝒮 hV hVs hw ha0 ha' p F ε₀ δ hp
-    hFc hpF hF𝒞 hFd hε hδ hgap hgap₀ hsmall m hm
+    hFc hpF hF𝒞 hFd hε hδ hgap hsmall m hm
   classical
   have ha : a ≤ a₀ := ha'.trans (min_le_left _ _)
   have ha2 : a ≤ 1 / 2 := ha'.trans (min_le_right _ _)
@@ -646,6 +645,8 @@ theorem exists_local_band {κ₀ : ℝ} (hκ : 0 < κ₀) :
     (le_mul_of_one_le_right (by positivity) hm1).trans hη3
   have hη2 := hη3.trans (mul_le_mul_of_nonneg_left ha3 hJ.le)
   replace hη : Real.exp (2 * M) * η ≤ J * a := hη4.trans (mul_le_mul_of_nonneg_left ha3 hJ.le)
+  have hη1' : η ≤ J * a ^ 3 :=
+    (le_mul_of_one_le_left hη0 (Real.one_le_exp (by positivity))).trans hη4
   have hη1 : η ≤ J * a := (le_mul_of_one_le_left hη0 (Real.one_le_exp (by positivity))).trans hη
   obtain ⟨U, E, hU, hUF, hform, hQL, W, V', Y, v', hA, hWn, hWs, hV', hVs', hVP', hw', hVN, hN₀,
     hN₁, hY⟩ := H hJ hn₀ hh hI hp (h𝒞 n₀) hV hVs hw ha0.le ha
@@ -725,7 +726,7 @@ theorem exists_local_band {κ₀ : ℝ} (hκ : 0 < κ₀) :
     rw [Complex.ofReal_add, add_smul]
     abel
   refine ⟨star U * Z, k + (E : ℂ) • Q, E, ?_, ?_, ?_, ?_, fun ψ hψ ↦ hUF' _ (hZm.1 ψ hψ),
-    fun ψ hψ ↦ F.add_mem (hkm.1 ψ hψ) (F.smul_mem _ (hQm.1 ψ hψ)), fun ψ x ↦ ?_, hE.trans hη1, ?_,
+    fun ψ hψ ↦ F.add_mem (hkm.1 ψ hψ) (F.smul_mem _ (hQm.1 ψ hψ)), fun ψ x ↦ ?_, hE.trans hη1', ?_,
     fun A A' φ ψ hφ hψ ↦ ?_, fun A A' φ ψ hφ hψ ↦ ?_, fun hpu Ω hΩ hΩe ↦ ?_⟩
   · calc _ = star Z * (U * star U) * Z := by rw [star_mul, star_star]; simp only [mul_assoc]
       _ = Q := by rw [hUU, mul_one, hZ1]
@@ -775,7 +776,7 @@ theorem exists_local_band {κ₀ : ℝ} (hκ : 0 < κ₀) :
         rw [neg_sub_neg, abs_sub_comm]
         exact hNabs' A X T hT hX x y hxy hx hy) hpos hWr (by linarith) (third_sizes hC ha0.le ha2)
       hε hδ hgap h1
-    have h3 := norm_inner_sub_secondForm_le (h𝒞 n₀) hJ hh hI hn₀ hp hV hVs hδ hgap hgap₀ (hN A) h2
+    have h3 := norm_inner_sub_secondForm_le (h𝒞 n₀) hJ hh hI hn₀ hp hV hVs hδ hgap (hN A) h2
       (fun x hx ↦ (hφ x hx).1) (fun x hx ↦ (hψ x hx).1) (w := κ₀ / 2 * coverSize 𝒮 A)
       (w' := κ₀ / 2 * coverSize 𝒮 (A ∪ A')) (fun x hx ↦ by
         change κ₀ / 2 * (coverSize 𝒮 (A ∪ excitedSites p x) : ℝ) = _

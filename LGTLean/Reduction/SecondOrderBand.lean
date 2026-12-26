@@ -31,15 +31,40 @@ namespace LGT
 
 namespace PatternGap
 
+/-- The matrix element `⟨φ, (d - ε)⁻¹ ψ⟩`, without the points where `d = ε`. -/
+def resolventForm {X : Type*} (d : X → ℝ) (ε : ℝ) (φ ψ : ℓ²(X, ℂ)) : ℂ :=
+  ∑' x, ((d x - ε)⁻¹ : ℝ) * (starRingEnd ℂ (φ x) * ψ x)
+
 /-- **The second order of the energy above the ground state** between two states of the energy
 `ε₀`: the first and the second order of the interaction `B`, without the values in the state `1_p`
 of the energy zero. -/
-def secondForm {X : Type*} (d : X → ℝ) (ε₀ δ J : ℝ) (hδ : 0 < δ) (hJ : 0 < J)
-    (hd : ∀ x, d x = ε₀ ∨ δ ≤ |d x - ε₀|) (hd0 : ∀ x, d x = 0 ∨ J ≤ |d x - 0|)
-    (B : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)) (p : X) (φ ψ : ℓ²(X, ℂ)) : ℂ :=
+def secondForm {X : Type*} (d : X → ℝ) (ε₀ : ℝ) (B : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)) (p : X)
+    (φ ψ : ℓ²(X, ℂ)) : ℂ :=
   ⟪φ, B ψ⟫_ℂ - ⟪(ketL2 p : ℓ²(X, ℂ)), B (ketL2 p)⟫_ℂ * ⟪φ, ψ⟫_ℂ +
-    (-⟪B φ, bandInverse d ε₀ δ hδ hd (B ψ)⟫_ℂ +
-      ⟪B (ketL2 p), bandInverse d 0 J hJ hd0 (B (ketL2 p))⟫_ℂ * ⟪φ, ψ⟫_ℂ)
+    (-resolventForm d ε₀ (B φ) (B ψ) +
+      resolventForm d 0 (B (ketL2 p)) (B (ketL2 p)) * ⟪φ, ψ⟫_ℂ)
+
+theorem inner_bandInverse {X : Type*} {d : X → ℝ} {ε₀ δ : ℝ} (hδ : 0 < δ)
+    (hd : ∀ x, d x = ε₀ ∨ δ ≤ |d x - ε₀|) (φ ψ : ℓ²(X, ℂ)) :
+    ⟪φ, bandInverse d ε₀ δ hδ hd ψ⟫_ℂ = resolventForm d ε₀ φ ψ := by
+  rw [lp.inner_eq_tsum, resolventForm]
+  refine tsum_congr fun x ↦ ?_
+  rw [bandInverse_apply, RCLike.inner_apply]
+  ring
+
+/-- **The resolvent from a solution of the equation** `(d - ε) χ = ψ`. -/
+theorem resolventForm_eq_inner {X : Type*} {d : X → ℝ} {ε : ℝ} {ψ χ : ℓ²(X, ℂ)}
+    (hχ : ∀ x, ψ x = ((d x - ε : ℝ) : ℂ) * χ x) (hε : ∀ x, d x = ε → χ x = 0) (φ : ℓ²(X, ℂ)) :
+    resolventForm d ε φ ψ = ⟪φ, χ⟫_ℂ := by
+  rw [lp.inner_eq_tsum, resolventForm]
+  refine tsum_congr fun x ↦ ?_
+  rw [RCLike.inner_apply, hχ]
+  by_cases h : d x = ε
+  · rw [hε x h, h, sub_self]
+    simp
+  · have h1 : ((d x - ε : ℝ) : ℂ) ≠ 0 := Complex.ofReal_ne_zero.2 (sub_ne_zero.2 h)
+    push_cast at h1 ⊢
+    field_simp
 
 variable {𝔼 κ B : Type*} [Fintype 𝔼] [DecidableEq 𝔼] [Fintype B] {h : B → (𝔼 → κ) → ℝ}
   {I : B → Finset 𝔼} {J : ℝ} {n₀ : ℕ}
@@ -65,8 +90,7 @@ theorem inner_second_order_eq (h𝒞 : IsPatternSpace h I 𝒞 n₀) (hJ : 0 < J
     (hh : ∀ b x, h b x = 0 ∨ J ≤ h b x) (hI : ∀ b, (I b).Nonempty)
     (hn₀ : Fintype.card 𝔼 < n₀) {p : 𝔼 → κ} (hp : ∀ b, h b p = 0)
     (hV : IsBoundedFamily h I J 𝒞 V v) (hVs : ∀ X, IsSelfAdjoint (V X)) {ε₀ δ : ℝ} (hδ : 0 < δ)
-    (hd : ∀ x, ∑ b, h b x = ε₀ ∨ δ ≤ |∑ b, h b x - ε₀|)
-    (hd0 : ∀ x, ∑ b, h b x = 0 ∨ J ≤ |∑ b, h b x - 0|) {φ ψ : ConfigL2 𝔼 κ}
+    (hd : ∀ x, ∑ b, h b x = ε₀ ∨ δ ≤ |∑ b, h b x - ε₀|) {φ ψ : ConfigL2 𝔼 κ}
     (hφ : ∀ x, φ x ≠ 0 → ∑ b, h b x = ε₀) (hψ : ∀ x, ψ x ≠ 0 → ∑ b, h b x = ε₀) :
     ⟪φ, (bandCut (fun x ↦ ∑ b, h b x) ε₀ * (∑ X, normalPart h I p X (V X)) *
           bandCut (fun x ↦ ∑ b, h b x) ε₀ +
@@ -76,7 +100,17 @@ theorem inner_second_order_eq (h𝒞 : IsPatternSpace h I 𝒞 n₀) (hJ : 0 < J
         bandCut (fun x ↦ ∑ b, h b x) ε₀ * (∑ X, normalPart h I p X (V X)) *
           bandInverse (fun x ↦ ∑ b, h b x) ε₀ δ hδ hd * (∑ X, normalPart h I p X (V X)) *
             bandCut (fun x ↦ ∑ b, h b x) ε₀) ψ⟫_ℂ =
-      secondForm (fun x ↦ ∑ b, h b x) ε₀ δ J hδ hJ hd hd0 (∑ X, V X) p φ ψ := by
+      secondForm (fun x ↦ ∑ b, h b x) ε₀ (∑ X, V X) p φ ψ := by
+  have hd0 : ∀ x, ∑ b, h b x = 0 ∨ J ≤ |∑ b, h b x - 0| := fun x ↦ by
+    rw [sub_zero]
+    by_cases h1 : ∀ b, h b x = 0
+    · exact .inl (Finset.sum_eq_zero fun b _ ↦ h1 b)
+    · obtain ⟨b, hb⟩ := not_forall.1 h1
+      have h2 : ∀ b, 0 ≤ h b x := fun b ↦ by
+        rcases hh b x with h0 | h0
+        exacts [h0.ge, hJ.le.trans h0]
+      exact .inr ((((hh b x).resolve_left hb).trans (Finset.single_le_sum
+        (f := fun b ↦ h b x) (fun b _ ↦ h2 b) (Finset.mem_univ b))).trans (le_abs_self _))
   have hcut : ∀ {χ : ConfigL2 𝔼 κ}, (∀ x, χ x ≠ 0 → ∑ b, h b x = ε₀) →
       bandCut (fun x ↦ ∑ b, h b x) ε₀ χ = χ := fun {χ} hχ ↦ lp.ext (funext fun x ↦ by
     rw [bandCut_apply]
@@ -103,7 +137,8 @@ theorem inner_second_order_eq (h𝒞 : IsPatternSpace h I 𝒞 n₀) (hJ : 0 < J
   have h3 : ⟪φ, N (G (N ψ))⟫_ℂ = ⟪N φ, G (N ψ)⟫_ℂ := by
     conv_lhs => rw [← hNs.star_eq, ContinuousLinearMap.star_eq_adjoint,
       ContinuousLinearMap.adjoint_inner_right, ← ContinuousLinearMap.star_eq_adjoint, hNs.star_eq]
-  rw [inner_sub_right, inner_add_right, hφQ, hφQ, hφQ, hcut hψ, h3, h1, add_sub_assoc, h2]
+  rw [inner_sub_right, inner_add_right, hφQ, hφQ, hφQ, hcut hψ, h3, h1, add_sub_assoc, h2,
+    inner_bandInverse, inner_bandInverse]
   rfl
 
 theorem norm_expConj_sub_le {X : Type*} {F : X → ℝ} {M : ℝ} (hF : ∀ x, |F x| ≤ M)
@@ -167,7 +202,7 @@ theorem norm_inner_sub_secondForm_le (h𝒞 : IsPatternSpace h I 𝒞 n₀) (hJ 
     (hn₀ : Fintype.card 𝔼 < n₀) {p : 𝔼 → κ} (hp : ∀ b, h b p = 0)
     (hV : IsBoundedFamily h I J 𝒞 V v) (hVs : ∀ X, IsSelfAdjoint (V X)) {ε₀ δ : ℝ} (hδ : 0 < δ)
     (hd : ∀ x, ∑ b, h b x = ε₀ ∨ δ ≤ |∑ b, h b x - ε₀|)
-    (hd0 : ∀ x, ∑ b, h b x = 0 ∨ J ≤ |∑ b, h b x - 0|) {F : (𝔼 → κ) → ℝ} {M w w' r : ℝ}
+    {F : (𝔼 → κ) → ℝ} {M w w' r : ℝ}
     (hF : ∀ x, |F x| ≤ M) {k₁ : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ}
     (hk : ‖expConj (fun x ↦ -F x) M (abs_neg_le hF) (k₁ -
       (bandCut (fun x ↦ ∑ b, h b x) ε₀ * (∑ X, normalPart h I p X (V X)) *
@@ -180,10 +215,10 @@ theorem norm_inner_sub_secondForm_le (h𝒞 : IsPatternSpace h I 𝒞 n₀) (hJ 
             bandCut (fun x ↦ ∑ b, h b x) ε₀))‖ ≤ r) {φ ψ : ConfigL2 𝔼 κ}
     (hφ : ∀ x, φ x ≠ 0 → ∑ b, h b x = ε₀) (hψ : ∀ x, ψ x ≠ 0 → ∑ b, h b x = ε₀)
     (hφF : ∀ x, φ x ≠ 0 → F x = w) (hψF : ∀ x, ψ x ≠ 0 → F x = w') :
-    ‖⟪φ, k₁ ψ⟫_ℂ - secondForm (fun x ↦ ∑ b, h b x) ε₀ δ J hδ hJ hd hd0 (∑ X, V X) p φ ψ‖ ≤
+    ‖⟪φ, k₁ ψ⟫_ℂ - secondForm (fun x ↦ ∑ b, h b x) ε₀ (∑ X, V X) p φ ψ‖ ≤
       Real.exp (w - w') * r * ‖φ‖ * ‖ψ‖ := by
   exact norm_inner_sub_le_of_expConj hF hk hφF hψF
-    (inner_second_order_eq h𝒞 hJ hh hI hn₀ hp hV hVs hδ hd hd0 hφ hψ)
+    (inner_second_order_eq h𝒞 hJ hh hI hn₀ hp hV hVs hδ hd hφ hψ)
 
 end PatternGap
 
