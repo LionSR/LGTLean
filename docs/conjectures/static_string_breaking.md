@@ -31,9 +31,12 @@ A static quark needs a hole, which costs `M` only where `m_x < 0`; a static anti
 At a vertex of the other sublattice the screening by its own fermions costs `(N - 1) M`. The trial state uses a neighbour and one link
 instead, hence `2σ`. If `x` is filled and `y` empty, `pairEnergy_le_broken` with paths of length zero gives `2M + 16 N d θ`.
 
-With masses of one sign the lower bound holds, but the upper bound `2M + C'` is not proved. The least bare energy of a broken string is then `N M`
-(`N - 1` quarks at one charge, one at the other), so for `N ≥ 3` a potential that saturates near `2M` is not expected, and the
-lower bound is not sharp at large distances.
+Open: masses of one sign. The lower bound holds, but the upper bound `2M + C'` is not proved. There is then no hole; a static quark screened
+by `N - 1` quarks and a static antiquark by one give a trial state of bare energy `N M`, equal to `2M` for `N = 2` only. This is not a statement
+about the true energy at large distances.
+
+The two regimes `σ r ≤ 2M` and `σ r ≥ 2M` are stated separately in `LGT.YangMills.staticEnergy_staggered_regimes`. A vertex with a baryon has
+charge zero modulo `N`; it is excited but does not screen, and step 1 covers it.
 
 ## 4. Not proved
 

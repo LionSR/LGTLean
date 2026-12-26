@@ -26,7 +26,8 @@ antiquark at `y ≠ x`, `r` the distance of `x` and `y`, `σ = a C_F` with `C_F 
 (`LGT.YangMills.staticEnergy_staggered_mem_Icc`). So for every `δ > 0` there is a number `x₀ > 0`,
 that depends on `N`, `d` and `δ` only, such that for `θ ≤ x₀ min(σ, M)` the energy rises linearly
 with the slope `σ`, up to the factor `1 - δ`, until about `r = 2 M/σ`, and then stays between
-`(1 - δ) 2 M` and a constant (`LGT.YangMills.exists_quark_string_breaking`). The constants do not
+`(1 - δ) 2 M` and a constant (`LGT.YangMills.exists_quark_string_breaking`; the two regimes are
+stated separately in `LGT.YangMills.staticEnergy_staggered_regimes`). The constants do not
 depend on `L`, on the distance, or on the ratio of `M` and `σ`.
 
 * The lower bound holds for masses of any signs with `|m_x| ≥ M`
@@ -36,7 +37,10 @@ depend on `L`, on the distance, or on the ratio of `M` and `σ`.
 * The bound by a constant is the energy of a hole next to the static quark and a fermion next to the
   static antiquark (`LGT.YangMills.pairEnergy_le_broken`). A vertex with `m_x > 0` is empty in the
   lowest state and can have no hole; then the hole is at a neighbour, at the end of a string of one
-  link. This is the origin of `2 σ`. For masses of one sign the constant `2 M` is not claimed.
+  link. This is the origin of `2 σ`. **Open:** the upper bound `2 M + C`
+  for masses of one sign. There is then no hole, and a static quark screened by `N - 1` quarks of
+  its vertex gives a trial state with the bare energy `N M` for the pair, equal to `2 M` for `N = 2`
+  only; no statement on the true energy at large distances is made.
 
 A bound of the energy by a constant at every coupling, with `2 N M` in place of `2 M`, is
 `LGT.YangMills.staticEnergy_specialUnitary_pair_le`. The abelian counterpart of this file is
@@ -433,6 +437,41 @@ theorem staticEnergy_staggered_mem_Icc (hd : 1 ≤ d) (ha : 0 < a₀) (hM : 0 < 
     rw [staticEnergy_pairColour, sub_le_iff_le_add']
     refine h1.trans ?_
     linarith
+
+/-- **The two regimes of the static potential**, under the conditions of
+`LGT.YangMills.staticEnergy_staggered_mem_Icc` and with `η = 64 e N d θ/Δ`: for `σ r ≤ 2 M` the
+energy of the pair divided by that of the string `σ r` lies in `[1 - η, 1]`; for `σ r ≥ 2 M` the
+energy lies in `[(1 - η) 2 M, 2 M + 2 σ + 16 N d θ]`, whatever the distance. -/
+theorem staticEnergy_staggered_regimes (hd : 1 ≤ d) (ha : 0 < a₀) (hM : 0 < M) (hθ : 0 ≤ θ)
+    (hm : IsStaggeredMass L d M m) (hβ : ∀ p, ‖β p‖ ≤ θ) (ht : ∀ e, ‖t e‖ ≤ θ)
+    (hstrong : 256 * Real.exp 1 * Fintype.card n * d * θ ≤ min (a₀ * fundamentalCasimir n) M)
+    {x y : Fin d → ZMod L} (hxy : x ≠ y) (p : (hypercubicTorus L d).Path x y)
+    (hp : ∀ p' : (hypercubicTorus L d).Path x y, p.length ≤ p'.length) :
+    let V := staticEnergy (Λ := hypercubicTorus L d) μ hT (fun _ ↦ a₀) β (hypercubicSquares L d) m
+          t (pairColour x y) -
+        minMaxValue (fun _ ↦ basis n) μ
+          (massiveHamiltonian (Λ := hypercubicTorus L d) hT β (hypercubicSquares L d) t
+            (fun _ ↦ a₀) m)
+          (system (hypercubicTorus L d) fun x ↦ massiveMatter (specialUnitaryHom n) (m x)).physical
+            0
+    let η := 64 * Real.exp 1 * Fintype.card n * d * θ / min (a₀ * fundamentalCasimir n) M
+    (a₀ * fundamentalCasimir n * p.length ≤ 2 * M →
+      V / (a₀ * fundamentalCasimir n * p.length) ∈ Set.Icc (1 - η) 1) ∧
+    (2 * M ≤ a₀ * fundamentalCasimir n * p.length → V ∈ Set.Icc ((1 - η) * (2 * M))
+      (2 * M + 2 * (a₀ * fundamentalCasimir n) + 16 * Fintype.card n * d * θ)) := by
+  intro V η
+  obtain ⟨h1, h2⟩ := staticEnergy_staggered_mem_Icc hT μ hd ha hM hθ hm hβ ht hstrong hxy p hp
+  refine ⟨fun h ↦ ?_, fun h ↦ ?_⟩
+  · have hr : 0 < p.length := by
+      rcases p with _ | _ | _
+      · exact absurd rfl hxy
+      all_goals exact Nat.succ_pos _
+    have hσ : 0 < a₀ * fundamentalCasimir n * p.length :=
+      mul_pos (mul_pos ha fundamentalCasimir_pos) (by exact_mod_cast hr)
+    rw [min_eq_left h] at h1
+    exact ⟨(le_div_iff₀ hσ).2 h1, (div_le_one hσ).2 (h2.trans (min_le_left _ _))⟩
+  · rw [min_eq_right h] at h1
+    exact ⟨h1, h2.trans (min_le_right _ _)⟩
 
 end SpecialUnitary
 
