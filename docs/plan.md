@@ -3035,7 +3035,11 @@ Stage 16, started:
   for the energies on the gauge-invariant states `Examples/MagneticDeconfinementTrace.lean`,
   `LGT.YangMills.exists_magnetic_deconfinement_gaugeInvariant`;
   record in [`conjectures/deconfinement_temperature.md`](conjectures/deconfinement_temperature.md))
-- [ ] confinement at low temperature with the magnetic term, uniformly in the volume, and with it both phases at one `β ≠ 0`
+- [x] linear confinement for `|β_p|/ε₀ ≤ T ≤ a_e/y₀`, uniformly in the volume, for every compact matrix group with a central
+  `ω 1`, `ω ≠ 1` (`Examples/MagneticConfinement.lean`, `LGT.YangMills.exists_norm_staticPartition_window_le`; the expansion with
+  static matter in `Reduction/ThermalCharges.lean`), and with it both phases of `SU(N)` for one pair `(a, β)`, `|β| ≤ x₀ a`
+  (`Examples/MagneticTransition.lean`, `LGT.YangMills.exists_magnetic_transition`)
+- [ ] the same for all `T ≤ a/y₀`, down to `T → 0` at fixed `β ≠ 0`
 - [x] reflection positivity of this distribution (`LGT.IsTorusReflectionPositive`) for staggered amplitudes (flux `π`) with
   antiperiodic boundary conditions, `4 ∣ L` and one plaquette coefficient `β ≤ 0`, at every temperature
   (`LGT.YangMills.IsGaugeGibbs.isTorusReflectionPositive`), and with it long-range order without this hypothesis
@@ -3858,6 +3862,9 @@ volume (the library's own statements; the question is in the outlook of 2110.069
 - [x] the classical Gauss's law code of arXiv:2608.00165 in `D ≥ 2` dimensions: from distance
   `≥ d`, `8 n_out ≥ ((2D+3)d + d mod 2) N`; for `d = 3` the minimal length is `(D+1)N`
   (`Examples/GaussLawCode.lean`; note `mnhyb26_gauss_code_dimensions.tex`)
+- [x] arXiv:2402.16780 for `ℤ₂`: the distance on the `3 × 3` torus is three, not four, and the
+  local KL set behind the fidelity "lower bound" (line 401) is not correctable
+  (`Examples/GaugeRedundancyThreshold.lean`; note `clll24_local_kl_count.tex`)
 - [x] Lemma `lemma:asymptotic_optimality` of arXiv:2405.19293, corrected: CSS codes
   `[[n, dN, ≥ 3]]` with `n ≤ M + 2 log₂ M + 17`, `M = N + dN`; eq. `rlog` gives no integer `r`
   for `M = 64` (`Examples/GaussLawCSS.lean`; note `srw24_css_hamming_length.tex`)
