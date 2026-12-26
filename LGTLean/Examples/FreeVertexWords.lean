@@ -292,7 +292,7 @@ theorem fockTwist_ne_zero {z : E → G} {ζ : V → ℂˣ} (hζ : ∀ v, ‖(ζ 
 theorem isEnergySymmetry_fockTwist
     (hu : ∀ g e x, Commute (diagonalEnd b fun k ↦ (u g e k : ℂ)) (leftHom D x))
     {z : E → G} {ζ : V → ℂˣ} (hζ : ∀ v, ‖(ζ v : ℂ)‖ = 1) :
-    PatternGap.IsEnergySymmetry (freeEnergy (n := n) o u s Ji m₀) freeSupport 1 1
+    PatternGap.IsEnergySymmetry (freeEnergy (n := n) o u s m₀ Ji) freeSupport 1 1
       (fockTwist b Λ z ζ) where
   mem_unitary := twistL2_mem_unitary hl hζ
   support i := by ext c; exact (Finset.mem_map' (Function.Embedding.refl _)).symm
@@ -302,7 +302,7 @@ theorem isEnergySymmetry_fockTwist
     · exact eq_of_repr_leftHom_ne_zero (hu g e _) (h3 e)
     · change (if s v then _ else _) = if s v then _ else _
       rw [h1]
-    · change (if idleValue o ∅ c x = 1 then 0 else m₀) = if idleValue o ∅ c y = 1 then 0 else m₀
+    · change (if idleValue o ∅ c x = 1 then 0 else Ji) = if idleValue o ∅ c y = 1 then 0 else Ji
       have h4 : idleValue o ∅ c x = idleValue o ∅ c y := by
         rcases c with e | v
         · exact congrArg (fun x ↦ @ite ℂ (x = ∅) (Classical.propDecidable _) 1 (-1)) (h1 _)
@@ -426,7 +426,7 @@ theorem isAveraged_coupling (hp : HasSimplePlaquettes plaq)
     (hω1 : ω ≠ 1) {y : E ⊕ V → κ × Finset n} (hy : ∀ e, (y (.inl e)).1 = o) {i : P ⊕ E}
     {S : Finset (P ⊕ E)} (hi : i ∉ S)
     (hS : S.card ≤ 2 ∨ S.card ≤ 3 ∧ ((∃ p, i = .inl p) ∨ ∀ j ∈ S, ∃ e, j = .inr e)) :
-    IsAveraged (freeEnergy (n := n) o u s Ji m₀) freeSupport (expectation y)
+    IsAveraged (freeEnergy (n := n) o u s m₀ Ji) freeSupport (expectation y)
       (couplingFamily b Λ plaq β t r) i S := by
   classical
   obtain ⟨m, hm, hmS⟩ := exists_exponent hp hi hS

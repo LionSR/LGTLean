@@ -154,6 +154,7 @@ import LGTLean.Examples.FiniteGroupTransition
 import LGTLean.Examples.FluxExcitation
 import LGTLean.Examples.FluxPictureU1
 import LGTLean.Examples.FluxTailU1
+import LGTLean.Examples.FreeVertexEnergy
 import LGTLean.Examples.FreeVertexPairs
 import LGTLean.Examples.FreeVertexWords
 import LGTLean.Examples.FreeVertices
