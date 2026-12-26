@@ -1682,9 +1682,11 @@ Outside the scope and the stages, at the request of the repository owner:
 - [x] `SubsetMethod/`: the center subsets of one-dimensional `SU(3)` QCD have positive weights for
   `N_f ≤ 5` and not for `N_f = 6`, as claimed in arXiv:1307.1416; self-contained, record in
   `docs/conjectures/positivity_claims.md`
-- [x] `Models/Schwinger/ChargeSectors.lean`, `ChargeSectorsTenSites.lean`: the ordering of the charge sectors
-  of the lattice Schwinger model conjectured in arXiv:2409.13510 fails for some negative masses, on the lattice of the
-  source and on every even number of sites; for `m ≥ 0` it is partly proved on paper, record in
+- [x] `Models/Schwinger/ChargeSectorOrdering.lean`, `ChargeSectors.lean`, `ChargeSectorsTenSites.lean`: the
+  ordering of the charge sectors of the lattice Schwinger model conjectured in arXiv:2409.13510. The half `q ≥ 0`
+  holds for every even number of sites and every mass (with `HeightExchange`, `WalkEnergy`, `HeightSystem`,
+  `HeightOrdering`); the half `q ≤ 0` is equivalent to one inequality, which fails for some negative masses, also on the
+  lattice of the source. For `m ≥ 0` that inequality is partly proved on paper, record in
   `docs/conjectures/one_dimensional_hamiltonian.md` and `docs/conjectures/charge_sector_ordering.md`
 - [x] `Examples/SU3VertexCasimir.lean`: the operator `C_T` of the `SU(3)` trivalent vertex of arXiv:2407.19181 has
   zero as simple lowest eigenvalue in every sector; nondegeneracy of the positive eigenvalues is open; self-contained,

@@ -1,8 +1,13 @@
 # The ordering of the charge sectors for `m ≥ 0`: a self-contained note
 
-Status: paper proofs, not formalized and not independently checked. Every inequality marked (N) below was compared
+Status: Theorems 1 and 2 are proved in Lean, `LGTLean/Models/Schwinger/ChargeSectorOrdering.lean`:
+`chargeEnergy_add_half_le` (`E(q) + J/2 ≤ E(q+1)`), `chargeEnergy_lt_succ`, `two_mul_chargeEnergy_le` (convexity) and
+`chargeEnergy_neg_ordering_iff`. Theorem 3 is a paper proof, not formalized. Every inequality marked (N) below was compared
 with exact diagonalization for `N ≤ 8` and random `J`, `m`, without a violation. The conjecture is that of
 arXiv:2409.13510, `main.tex`, lines 375–379; for `m < 0` it is false (`one_dimensional_hamiltonian.md`).
+
+The Lean proof replaces the path integral by finite sums over walks of pairs of configurations, in which one of the two
+hops or both stay in every step (`HeightExchange.lean`, `WalkEnergy.lean`, `HeightSystem.lean`, `HeightOrdering.lean`).
 
 ## Result
 
