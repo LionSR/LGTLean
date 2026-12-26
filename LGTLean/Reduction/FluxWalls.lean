@@ -84,7 +84,7 @@ theorem exists_wall_form (h𝒞 : IsPatternSpace h₁ I 𝒞 n₀) (hJ₁ : 0 < 
       IsEquivalent (fun x ↦ ∑ b, h₁ b x) U (∑ i, t i) (∑ X, V X + ∑ X, D X) ∧
       ∀ (F : Submodule ℂ (ConfigL2 𝔼 κ)), IsClosed (F : Set (ConfigL2 𝔼 κ)) →
         (∀ X, ∀ A ∈ 𝒞 X, ∀ ψ ∈ F, A ψ ∈ F) → ∀ ψ ∈ F, U ψ ∈ F := by
-  obtain ⟨U, T', L, τ', k, ℓ, hs, hP, hℓ0, hL, hℓw, hU, hF⟩ :=
+  obtain ⟨U, T', L, τ', k, ℓ, hs, hP, hℓ0, hL, hℓw, hU, hF, -, -⟩ :=
     exists_flux_steps h𝒞 hJ₁ hh htb ht.isSelfAdjoint_termFamily ht.patternPart_termFamily hτ ha0 hδ
       ha 1 (by push_cast; linarith)
   have hDs : ∀ X, IsSelfAdjoint (D X) := fun X ↦ by

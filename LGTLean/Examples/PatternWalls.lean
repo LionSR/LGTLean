@@ -12,16 +12,17 @@ import LGTLean.Reduction.FluxWalls
 # Massless quarks at strong coupling: from the flux to the walls
 
 Consider the Hamiltonian `H = Σ_e a_e E_e² + Σ_i t_i` of a compact gauge group with one species of
-massless fermions, `N` states of colour, with the hopping terms and the plaquettes `t_i`, on a finite
-lattice of any size and without a truncation. The main result
-(`LGT.YangMills.MatterSites.IsQuarkModel.exists_wall_form`) is a unitary operator `U`, the product of
-two local Schrieffer–Wolff steps, that transforms `H` to
+massless fermions, `N` states of colour, with the hopping terms and the plaquettes `t_i`, on a
+finite lattice of any size and without a truncation. The main result
+(`LGT.YangMills.MatterSites.IsQuarkModel.exists_wall_form`) is a unitary operator `U`, the product
+of two local Schrieffer–Wolff steps, that transforms `H` to
 
 `Σ_e (a_e E_e² + J w_e) + E' + Σ_X V_X`, `J = N |t_e|²/(a_e C)`,
 
-with the energies `w_e` of the walls (`LGT.wallEnergy`), the energy `C` of one flux quantum, a number
-`E'`, and local operators `V_X` in the spaces of the two patterns. The bound of `V` is explicit and
-does not depend on the size of the lattice. Relative to the energy `J/N` of a wall it is
+with the energies `w_e` of the walls (`LGT.wallEnergy`), the energy `C` of one flux quantum, a
+number `E'`, and local operators `V_X` in the spaces of the two patterns. The bound of `V` is
+explicit and does not depend on the size of the lattice. Relative to the energy `J/N` of a wall it
+is
 
 `7 A + 5 r² A Je N/J + O(θ²)`, `A = O(θ)`, `r = O(θ)`,
 
