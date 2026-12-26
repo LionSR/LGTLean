@@ -654,6 +654,7 @@ import LGTLean.Examples.Z2Square.HiggsLocalOrder
 import LGTLean.Examples.Z2Square.HiggsModel
 import LGTLean.Examples.Z2Square.HiggsPhases
 import LGTLean.Examples.Z2Square.InsertedTrace
+import LGTLean.Examples.Z2Square.LimitClustering
 import LGTLean.Examples.Z2Square.LinkCorrelation
 import LGTLean.Examples.Z2Square.LocalIndistinguishability
 import LGTLean.Examples.Z2Square.LocalOperators

@@ -286,15 +286,17 @@ def squareOperator (v : ZMod L × ZMod L) (r : ℕ)
   classical
   exact ∑ a with ∀ e ∈ a.1 ∪ a.2, InSquare v r e, x a • localProduct a.1 a.2
 
-/-- **The four low states and the values of the products**, for nonnegative fields: the matrix of
-a product on a square of side `r` between the states is `LGT.Z2.twoTimeMean` times the identity, up
-to `C_r e^{-c_r L}`. For the hypotheses see `LGT.Z2.exists_lowStates_local_of_covariance`. -/
-theorem exists_lowStates_twoTimeMean {κ₀ a β J h₁ h₂ : ℝ} (hκ₀ : 0 < κ₀) (ha : a ∈ Set.Icc 0 κ₀)
-    (hβ : β < 0) (hJ : 0 < J) (hh₁ : 0 < h₁) (hh₂ : 0 < h₂) (hcrit : HasFiniteCriterion a β)
-    (hbox : HasBoxDecay a (-(2 * β)) J h₂) (hcov : HasCellCovariance κ₀ (-(2 * β)) J h₁) :
+/-- **The four low states and the values of the products**, for fields in `[0, min h₁ h₂]`: the
+matrix of a product on a square of side `r` between the states is `LGT.Z2.twoTimeMean` times the
+identity, up to `C_r e^{-c_r L}`. The hypotheses are those of
+`LGT.Z2.exists_lowStates_local_of_covariance`. -/
+theorem exists_lowStates_twoTimeMean {κ₀ a β J h₁ h₂ : ℝ} (hκ₀ : 0 < κ₀)
+    (ha : a ∈ Set.Icc 0 κ₀) (hβ : β < 0) (hJ : 0 < J) (hh₁ : 0 < h₁) (hh₂ : 0 < h₂)
+    (hcrit : HasFiniteCriterion a β) (hbox : HasBoxDecay a (-(2 * β)) J h₂)
+    (hcov : HasCellCovariance κ₀ (-(2 * β)) J h₁) :
     ∃ c g : ℝ, 0 < c ∧ 0 < g ∧ ∃ L₀ : ℕ, ∃ (C' c' : ℕ → ℝ) (L' : ℕ → ℕ),
-      (∀ r, 0 ≤ C' r) ∧ (∀ r, 0 < c' r) ∧
-      ∀ (L : ℕ) [NeZero L], L₀ ≤ L → ∀ h ∈ Set.Icc 0 (min h₁ h₂),
+      (∀ r, 0 ≤ C' r) ∧ (∀ r, 0 < c' r) ∧ ∀ (L : ℕ) [NeZero L], L₀ ≤ L →
+        ∀ h ∈ Set.Icc 0 (min h₁ h₂),
         ∃ ψ : Fin 4 → StateSpace (ZMod L × ZMod L) ((ZMod L × ZMod L) × Bool),
           IsLowStates L a (-(2 * β)) J h 1 c g ψ ∧ ∀ r, L' r ≤ L → ∀ (v : ZMod L × ZMod L)
             (G F : Finset ((ZMod L × ZMod L) × Bool)), (∀ e ∈ G ∪ F, InSquare v r e) → ∀ i j,
@@ -307,8 +309,7 @@ theorem exists_lowStates_twoTimeMean {κ₀ a β J h₁ h₂ : ℝ} (hκ₀ : 0 
     (hasTimeStability_of_boxDecay ha.1 hb hJ.le hbox)
   choose C' c' hC' hc' L' H₂ using exists_element_local_le hκ₀ hb hJ.le hh₁ hcov
   set b := -(2 * β)
-  refine ⟨c₁, g, hc₁, hg, L₁, C', c', L', hC', hc',
-    fun L _ hL h hh ↦ ?_⟩
+  refine ⟨c₁, g, hc₁, hg, L₁, C', c', L', hC', hc', fun L _ hL h hh ↦ ?_⟩
   obtain ⟨Λ, S, hcard, hnear, hfar, hsum⟩ :=
     H₁ L hL h ⟨hh.1, hh.2.trans (min_le_right _ _)⟩
   obtain ⟨Ψ, hΨ⟩ := exists_eigenstates (L := L) a b J h
@@ -321,7 +322,8 @@ theorem exists_lowStates_twoTimeMean {κ₀ a β J h₁ h₂ : ℝ} (hκ₀ : 0 
     exact if_congr (Subtype.val_injective.eq_iff.trans σ.injective.eq_iff) rfl rfl
   · rw [one_mul]
     exact (hnear _ (σ j).property).1
-  · have h3 := H₂ r L hr a ha h ⟨hh.1, hh.2.trans (min_le_left _ _)⟩ Λ hsum v G F hGF (σ i) (σ j)
+  · have h3 := H₂ r L hr a ha h ⟨hh.1, hh.2.trans (min_le_left _ _)⟩ Λ hsum v G F hGF (σ i)
+      (σ j)
       (hnear _ (σ i).property).2 (hnear _ (σ j).property).2
     rw [stateInner_localProduct_eigenstates hΨ]
     have h4 : (if i = j then
@@ -355,6 +357,7 @@ theorem exists_lowStates_local_of_covariance {κ₀ a β J h₁ h₂ : ℝ} (hκ
   classical
   obtain ⟨c₁, g, hc₁, hg, L₁, C', c', L', hC', hc', key⟩ :=
     exists_lowStates_twoTimeMean hκ₀ ha hβ hJ hh₁ hh₂ hcrit hbox hcov
+  set b := -(2 * β)
   -- linear combinations
   have hlin : ∀ (L : ℕ) [NeZero L]
       (ψ : Fin 4 → StateSpace (ZMod L × ZMod L) ((ZMod L × ZMod L) × Bool)),
