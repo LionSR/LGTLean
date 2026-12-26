@@ -1,4 +1,7 @@
 import LGTLean.Examples.ClassPreservingWilsonLoops
+import LGTLean.Examples.ClusterDuality.Chain
+import LGTLean.Examples.ClusterDuality.SelfDual
+import LGTLean.Examples.ClusterDuality.TwistedAlgebra
 import LGTLean.Examples.D3
 import LGTLean.Examples.D3QuantumDouble
 import LGTLean.Examples.D4WilsonLoops

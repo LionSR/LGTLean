@@ -115,3 +115,14 @@ for conjectures.
 - Not pursued: 2412.01886 (statistics of excitations and cohomology of Eilenberg–MacLane
   spaces), 2608.12455 (Conjecture 1, line 1000, fermionic symmetries in 2+1 dimensions),
   2611.22928 (non-invertible cellular automata, line 1343, partly proved in a companion paper).
+
+## Ninth search, 2026-12-26: lattice chiral symmetry and anomalies, 2022–2026
+
+Sixteen arXiv queries, 241 results; the TeX of about 40 papers searched for conjectures and open
+questions.
+
+- **Answered for the named cluster with a shifted duality:** arXiv:2612.39163, line 2481; see
+  `kw_nonpalindromic_unit_cell.md`. It concerns a spin chain, not a gauge theory.
+- Too broad or physical to settle: 2501.10862, line 1021 (shift and time-reversal anomalies against
+  gravitational anomalies); 2505.20436, lines 1861–1878 (propagator zeros in symmetric mass
+  generation); 2507.21209 (classification of lattice anomalies).

@@ -42,6 +42,18 @@ script.
 
 So enlarging the unit cell does remove the obstruction for some even-span non-palindromic clusters.
 
+**Which duality the question concerns.** The proposition before the question, and the sentence after
+it, are about all D_{R,k}, k ∈ ℤ. The question names no k. The first example answers it for
+the cluster the source names, with the shifted duality k = 1; the second answers it for the unshifted
+duality, with another cluster. For 1 + x + x⁴ with k = 0 it is not answered.
+
+**Gap and uniqueness (on paper).** H − E₀ is 2 times the number of K_j and D(K_j) equal to −1, so
+the gap is at least 2. The source's ground states are those of Bratteli and Robinson, stable
+under local operators. Uniqueness in that sense: let n_j be the projection on K_j = −1. Flipping
+all K_j = −1 in a block Λ is a local operation; it raises only terms D(K_l) at the boundary whose
+outside factors contain some K_j = −1. Stability gives ψ(∑_{Λ} n_j) ≤ c ψ(∑_{shell} n_j) with c and the shell
+size independent of Λ. So ∑_j ψ(n_j) is finite, the right side tends to 0, and ψ(n_j) = 0 for all j.
+
 ## What stays open
 
 - For η = 1 + x + x⁴ with the unshifted duality (or an even shift), the search over stabilizer states
@@ -52,5 +64,20 @@ So enlarging the unit cell does remove the obstruction for some even-span non-pa
 
 ## Status
 
-The two examples are checked by `scripts/check_kw_nonpalindromic_lsm.py`, exact Pauli arithmetic
-independent of the search. Lean: in progress.
+**Proved in Lean** for the first example, on the infinite chain (`LGTLean/Examples/ClusterDuality/`,
+namespace `LGT.ClusterDuality`):
+
+| Statement | Declaration |
+|---|---|
+| D_{R,1} on the algebra of the X_j and O_j; it is an involution | `dual`, `dual_bondX`, `dual_bondO`, `dual_dual` |
+| O_j = Z_j Z_{j+1} Z_{j+4} | `embed_bondO` |
+| The K_j in terms of X_j and the O_l; they commute and square to 1 | `stabilizer_eq`, `stabilizer_commute`, `bondStab_mul_self` |
+| D(K_j) is a product of K's, without sign | `dual_bondStab` |
+| The terms −(K_j + D(K_j)) are self-dual | `dual_term` |
+| τ⁶ K_j = K_{j+6} | `shift_stabilizer` |
+| Exactly one state minimizes every term | `existsUnique_groundState` |
+| It is invariant under D_{R,1} and τ⁶ | `groundState_dual`, `groundState_shift` |
+
+**Not in Lean:** the gap and the uniqueness among Bratteli–Robinson ground states (argument above);
+the second example, which is checked only by `scripts/check_kw_nonpalindromic_lsm.py` (exact Pauli
+arithmetic, independent of the search), as is the first.
