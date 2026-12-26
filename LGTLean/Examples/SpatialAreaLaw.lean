@@ -31,8 +31,8 @@ in the Gibbs state on the gauge-invariant states
 `LGTLean/Examples/ThermalWilsonLoops.lean`.
 
 *Proof.* For every gauge transformation `g` the trace `Tr (e^{-H/T} Γ(g) W_C)` is compared with
-`Tr (e^{-H/T} Γ(g))` (`LGT.YangMills.IsPureThermal.norm_twistedPartition_loop_le`), and the mean over
-`g` gives the gauge-invariant states (`LGTLean/Reduction/InvariantTraceObservable.lean`). A factor
+`Tr (e^{-H/T} Γ(g))` (`LGT.YangMills.IsPureThermal.norm_twistedPartition_loop_le`), and the mean
+over `g` gives the gauge-invariant states (`LGTLean/Reduction/InvariantTraceObservable.lean`). A factor
 `e^{-ε H_E}` is inserted into the trace, and `e^{-H/T}` is replaced by the products of the product
 formula. The trace is then a double integral of two bounded kernels
 (`LGTLean/Reduction/KernelTraces.lean`), and an integral over closed paths of the links with
@@ -545,8 +545,8 @@ theorem exists_norm_thermal_wilsonLoop_le (hb : IsLinkBasis μ hD hU T b ev o c�
     at h0
   obtain ⟨δ, hδ, hδ2⟩ := Metric.eventually_nhds_iff.1
     (h0.eventually (gt_mem_nhds (by norm_num : (1 : ℝ) < 2)))
-  refine ⟨δ / 2 / (2 * N + 1), by positivity, fun {V E P} _ _ _ _ _ {Λ plaq} hk hl {a β β₀} ha hβ₀ hβ
-    {I φ ω} hφ {x} C {A} hA ↦ ?_⟩
+  refine ⟨δ / 2 / (2 * N + 1), by positivity, fun {V E P} _ _ _ _ _ {Λ plaq} hk hl {a β β₀} ha hβ₀
+    hβ {I φ ω} hφ {x} C {A} hA ↦ ?_⟩
   obtain ⟨η, ψ, lam, p, z, hth⟩ := hb.exists_isPureThermal hT Λ plaq ha β hβ₀
   have hcond := (hδ2 (y := δ / 2) (by
     rw [Real.dist_eq, sub_zero, abs_of_pos (half_pos hδ)]

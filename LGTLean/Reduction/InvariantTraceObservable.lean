@@ -11,8 +11,8 @@ import LGTLean.Reduction.InvariantTrace
 Let a compact group `K` with an invariant probability measure act on `ℓ²(Z)` by isometries `A(g)`
 with continuous matrix elements, and let `H = u + T` have a complete orthonormal family of
 eigenvectors with a finite partition function. If `φ_j` is an orthonormal basis of the vectors fixed
-by all `A(g)` that consists of eigenvectors of `H` with the eigenvalues `ω_j`, then for every bounded
-operator `O`
+by all `A(g)` that consists of eigenvectors of `H` with the eigenvalues `ω_j`, then for every
+bounded operator `O`
 
 `Σ_j e^{-β ω_j} ⟨φ_j, O φ_j⟩ = ∫ Tr (e^{-β H} A(g) O) dg`
 

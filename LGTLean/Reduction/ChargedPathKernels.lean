@@ -14,8 +14,8 @@ import Mathlib.Probability.Independence.Integration
 
 Let `Y` be a probability space with a map `z` that preserves the measure, `E` a finite set of links
 and `m ≥ 1`. A family of positive functions `w_{p,j}` of the configurations `E → Y`, `j ∈ ℤ/m`,
-*has the charges* `∂_p(e) ∈ ℤ/m` if the map `z` applied to the variable of `e` changes `w_{p,j}` into
-`w_{p,j+∂_p(e)}` (`LGT.IsChargedWeight`). For a gauge theory with a central element `z` this is
+*has the charges* `∂_p(e) ∈ ℤ/m` if the map `z` applied to the variable of `e` changes `w_{p,j}`
+into `w_{p,j+∂_p(e)}` (`LGT.IsChargedWeight`). For a gauge theory with a central element `z` this is
 `w_{p,j}(U) = exp (-h (β ζ^j tr U_p + h.c.))`.
 
 The kernels `K(x, y)` of the products `(A B)^n A`, with a product kernel `A` and the multiplication
@@ -367,9 +367,10 @@ theorem integral_pi_triple [SigmaFinite μ] {Ω : Type*} [MeasurableSpace Ω] {�
   have h1 := measurePreserving_arrowProdEquivProdArrow (Y × Y) Ω E (fun _ ↦ μ.prod μ) fun _ ↦ ρ
   have h2 := (measurePreserving_arrowProdEquivProdArrow Y Y E (fun _ ↦ μ) fun _ ↦ μ).prod
     (MeasurePreserving.id (Measure.pi fun _ : E ↦ ρ))
-  have h3 := (h2.comp h1).integral_comp (g := f) ((MeasurableEquiv.prodCongr
-    (MeasurableEquiv.arrowProdEquivProdArrow Y Y E) (MeasurableEquiv.refl _)).measurableEmbedding.comp
-      (MeasurableEquiv.arrowProdEquivProdArrow (Y × Y) Ω E).measurableEmbedding)
+  have h4 := (MeasurableEquiv.prodCongr (MeasurableEquiv.arrowProdEquivProdArrow Y Y E)
+    (MeasurableEquiv.refl (E → Ω))).measurableEmbedding.comp
+      (MeasurableEquiv.arrowProdEquivProdArrow (Y × Y) Ω E).measurableEmbedding
+  have h3 := (h2.comp h1).integral_comp (g := f) h4
   rw [← integral_prod (f := fun q : (E → Y) × (E → Y) ↦ ∫ ω, f (q, ω) ∂Measure.pi fun _ : E ↦ ρ)
     hf.integral_prod_left, ← integral_prod _ hf, ← h3]
   rfl
