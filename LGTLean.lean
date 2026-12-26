@@ -344,6 +344,7 @@ import LGTLean.Examples.SU2Half
 import LGTLean.Examples.SU2HalfGenerators
 import LGTLean.Examples.SU2HalfHyperfine
 import LGTLean.Examples.SU2Prepotential
+import LGTLean.Examples.SU2SecondOrder
 import LGTLean.Examples.SchwingerBosons
 import LGTLean.Examples.SelectedVacuum
 import LGTLean.Examples.SelectedVacuumAreaLaw
