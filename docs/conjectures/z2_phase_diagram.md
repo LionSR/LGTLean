@@ -360,7 +360,7 @@ Let `c = ½ min(κ, κ₁)`. The kernels satisfy `Σ_{b'} e^{-2c d(b, b')} e^{c 
 
 ### 4.6 Local operators between the four states
 
-The four states are locally indistinguishable for `|h| ≤ h₀`, for all operators on a square of fixed side: `LGT.Z2.exists_stableLocalOrder` (`Examples/Z2Square/StableLocalOrder.lean`), **proved in Lean**. The statement and the proof are in section 9 of [`z2_two_fields.md`](z2_two_fields.md).
+The four states are locally indistinguishable for `|h| ≤ h₀`, for all operators on a square of fixed side: `LGT.Z2.exists_stableLocalOrder` (`Examples/Z2Square/StableLocalOrder.lean`), **proved in Lean**. The same holds in a neighbourhood of both segments of the axes: `LGT.Z2.exists_twoFieldLocalPhases` (`Examples/Z2Square/LocalOrderPhases.lean`). The statement and the proof are in section 9 of [`z2_two_fields.md`](z2_two_fields.md).
 
 ## 5. The other parts of the diagram in two fields
 

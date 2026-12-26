@@ -176,8 +176,9 @@ theorem exists_insertion_independence {M : Set ℕ} {κ b J h C₀ c₀ C θ : �
           (localInsertion (gridCoupling L n κ b J s m) (P.image (linkAt v)) (Q.image (linkAt v))
             0 0) - y| ≤ C' * Real.exp (-(c' * R)) := by
   classical
-  obtain ⟨k₀, H⟩ := exists_influence_le hκ.le hb hJ hh hC₀ hc₀ hC hθ hbad hcell
+  obtain ⟨k₀, H⟩ := exists_influence_le hκ.le hb hJ hh hC₀ hc₀ hC hθ
   obtain ⟨C', c', hC', hc', R₀, H⟩ := H (max k₀ (r + 1)) (le_max_left _ _)
+  replace H := H κ ⟨hκ.le, le_rfl⟩ M hbad hcell
   set k := max k₀ (r + 1) with hk
   have hrk : r < k := le_max_right k₀ (r + 1)
   refine ⟨3 ^ (2 * (2 * r ^ 2)) * C', c', by positivity, hc', max R₀ (k + 1),
@@ -300,8 +301,9 @@ theorem exists_volume_independence {κ β J : ℝ} (hκ : 0 < κ) (hβ : β < 0)
           twoTimeMean κ (-(2 * β)) J L' s
             (localMatrix (P.image (linkAt v')) (Q.image (linkAt v')))| ≤
               C * Real.exp (-(c * L)) := by
-  obtain ⟨M, hM, h₀, hh₀, C₀, c₀, C, θ, hC₀, hc₀, hC, hθ, hbad, hcell⟩ :=
+  obtain ⟨M, hM, h₀, hh₀, C₀, c₀, C, θ, hC₀, hc₀, hC, hθ, hin⟩ :=
     exists_cellInputs_of_criterion hκ.le hβ hJ h
+  obtain ⟨hbad, hcell⟩ := hin κ ⟨hκ.le, le_rfl⟩
   have hb : 0 ≤ -(2 * β) := by linarith
   refine ⟨h₀, hh₀, fun r ↦ ?_⟩
   obtain ⟨C', c', hC', hc', R₀, H⟩ := exists_insertion_independence hκ hb hJ.le hh₀.le hC₀ hc₀ hC hθ
@@ -418,9 +420,12 @@ theorem exists_limitExpectation : ∃ l : ℝ, 0 < l ∧ ∀ {a β : ℝ}, 0 < a
   refine ⟨l, hl, fun {a β} ha hβ ↦ ⟨(H ha hβ).1, fun h1 J hJ ↦ ?_⟩⟩
   have hcrit : HasFiniteCriterion a β :=
     hasFiniteCriterion_of_lt (fun ha hβ h2 ↦ ((H ha hβ).2.1 h2).2) ha hβ h1
-  obtain ⟨h₁, hh₁, hcov⟩ := exists_hasCellCovariance ha hβ hJ hcrit
-  obtain ⟨h₂, hh₂, -, c, g, hc, hg, L₀, C₁, c₁, L₁, hC₁, hc₁, H₁⟩ :=
-    exists_lowStates_twoTimeMean ha hβ hJ hh₁ hcrit hcov
+  obtain ⟨h₁, hh₁, hcov⟩ := exists_hasCellCovariance ha.le hβ hJ hcrit
+  obtain ⟨h₀, hh₀, hbox⟩ := exists_hasBoxDecay_of_criterion ha.le hβ hJ hcrit
+  obtain ⟨c, g, hc, hg, L₀, C₁, c₁, L₁, hC₁, hc₁, H₁⟩ :=
+    exists_lowStates_twoTimeMean ha ⟨ha.le, le_rfl⟩ hβ hJ hh₁ hh₀ hcrit hbox hcov
+  set h₂ := min h₁ h₀
+  have hh₂ : 0 < h₂ := lt_min hh₁ hh₀
   obtain ⟨h₃, hh₃, H₂⟩ := exists_abs_twoTimeMean_sub_limitMean_le ha hβ hJ hcrit
   choose C₂ c₂ hC₂ hc₂ L₂ H₂ using H₂
   rw [abs_of_neg hβ, mul_neg]
