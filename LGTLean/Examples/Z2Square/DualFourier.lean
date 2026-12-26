@@ -48,34 +48,35 @@ theorem vertexEquiv_add (p : ZMod L × ZMod L) :
       vertexEquiv L p + Pi.single 1 1 = vertexEquiv L (p.1, p.2 + 1) := by
   constructor <;> funext μ <;> fin_cases μ <;> simp [vertexEquiv_apply]
 
-/-- The pairing of a group element with a sign: the sign itself or one. -/
-def pairing (g : ℤ₂) (u : ℤˣ) : ℤˣ := if g = 1 then 1 else u
+/-- The spinPairing of a group element with a sign: the sign itself or one. -/
+def spinPairing (g : ℤ₂) (u : ℤˣ) : ℤˣ := if g = 1 then 1 else u
 
-theorem pairing_mul (g : ℤ₂) (u u' : ℤˣ) :
-    pairing g (u * u') = pairing g u * pairing g u' := by
-  unfold pairing
+theorem spinPairing_mul (g : ℤ₂) (u u' : ℤˣ) :
+    spinPairing g (u * u') = spinPairing g u * spinPairing g u' := by
+  unfold spinPairing
   split_ifs <;> simp
 
 /-- The character `χ_U` of the configurations. -/
-def character (U : (Fin 2 → ZMod L) → ℤ₂) (μ : ZMod L × ZMod L → ℤˣ) : ℤˣ :=
-  ∏ p, pairing (U (vertexEquiv L p)) (μ p)
+def spinCharacter (U : (Fin 2 → ZMod L) → ℤ₂) (μ : ZMod L × ZMod L → ℤˣ) : ℤˣ :=
+  ∏ p, spinPairing (U (vertexEquiv L p)) (μ p)
 
-theorem character_mul (U : (Fin 2 → ZMod L) → ℤ₂) (μ μ' : ZMod L × ZMod L → ℤˣ) :
-    character U (μ * μ') = character U μ * character U μ' := by
-  simp only [character, Pi.mul_apply, pairing_mul, prod_mul_distrib]
+theorem spinCharacter_mul (U : (Fin 2 → ZMod L) → ℤ₂) (μ μ' : ZMod L × ZMod L → ℤˣ) :
+    spinCharacter U (μ * μ') = spinCharacter U μ * spinCharacter U μ' := by
+  simp only [spinCharacter, Pi.mul_apply, spinPairing_mul, prod_mul_distrib]
 
 /-- The flip of one spin. -/
 def flipSpin (p : Fin 2 → ZMod L) (U : (Fin 2 → ZMod L) → ℤ₂) : (Fin 2 → ZMod L) → ℤ₂ :=
   Function.update U p (Multiplicative.ofAdd 1 * U p)
 
-theorem character_flipSpin (p : ZMod L × ZMod L) (U : (Fin 2 → ZMod L) → ℤ₂)
+theorem spinCharacter_flipSpin (p : ZMod L × ZMod L) (U : (Fin 2 → ZMod L) → ℤ₂)
     (μ : ZMod L × ZMod L → ℤˣ) :
-    character (flipSpin (vertexEquiv L p) U) μ = μ p * character U μ := by
-  have h1 : ∀ (g : ℤ₂) (u : ℤˣ), pairing (Multiplicative.ofAdd 1 * g) u = u * pairing g u := by
-    unfold pairing
+    spinCharacter (flipSpin (vertexEquiv L p) U) μ = μ p * spinCharacter U μ := by
+  have h1 : ∀ (g : ℤ₂) (u : ℤˣ),
+      spinPairing (Multiplicative.ofAdd 1 * g) u = u * spinPairing g u := by
+    unfold spinPairing
     decide
-  rw [character, character, ← mul_prod_erase _ _ (mem_univ p), ← mul_prod_erase _ _ (mem_univ p),
-    flipSpin, Function.update_self, h1, mul_assoc]
+  rw [spinCharacter, spinCharacter, ← mul_prod_erase _ _ (mem_univ p),
+    ← mul_prod_erase _ _ (mem_univ p), flipSpin, Function.update_self, h1, mul_assoc]
   congr 2
   refine prod_congr rfl fun q hq ↦ ?_
   rw [Function.update_of_ne fun h ↦ (ne_of_mem_erase hq) ((vertexEquiv L).injective h)]
@@ -84,33 +85,34 @@ theorem character_flipSpin (p : ZMod L × ZMod L) (U : (Fin 2 → ZMod L) → �
 def flipAll : Equiv.Perm ((Fin 2 → ZMod L) → ℤ₂) :=
   Equiv.mulLeft fun _ ↦ Multiplicative.ofAdd 1
 
-theorem character_flipAll (U : (Fin 2 → ZMod L) → ℤ₂) (μ : ZMod L × ZMod L → ℤˣ) :
-    character (flipAll U) μ = (∏ p, μ p) * character U μ := by
-  have h1 : ∀ (g : ℤ₂) (u : ℤˣ), pairing (Multiplicative.ofAdd 1 * g) u = u * pairing g u := by
-    unfold pairing
+theorem spinCharacter_flipAll (U : (Fin 2 → ZMod L) → ℤ₂) (μ : ZMod L × ZMod L → ℤˣ) :
+    spinCharacter (flipAll U) μ = (∏ p, μ p) * spinCharacter U μ := by
+  have h1 : ∀ (g : ℤ₂) (u : ℤˣ),
+      spinPairing (Multiplicative.ofAdd 1 * g) u = u * spinPairing g u := by
+    unfold spinPairing
     decide
-  rw [character, character, ← prod_mul_distrib]
+  rw [spinCharacter, spinCharacter, ← prod_mul_distrib]
   exact prod_congr rfl fun p _ ↦ h1 _ _
 
 /-- The orthogonality of the characters. -/
-theorem sum_character (μ : ZMod L × ZMod L → ℤˣ) :
-    ∑ U : (Fin 2 → ZMod L) → ℤ₂, ((character U μ : ℤ) : ℂ) =
+theorem sum_spinCharacter (μ : ZMod L × ZMod L → ℤˣ) :
+    ∑ U : (Fin 2 → ZMod L) → ℤ₂, ((spinCharacter U μ : ℤ) : ℂ) =
       if μ = 1 then (2 : ℂ) ^ Fintype.card (ZMod L × ZMod L) else 0 := by
-  have h1 : ∑ U : (Fin 2 → ZMod L) → ℤ₂, ((character U μ : ℤ) : ℂ) =
-      ∏ p, ∑ g : ℤ₂, ((pairing g (μ p) : ℤ) : ℂ) := by
+  have h1 : ∑ U : (Fin 2 → ZMod L) → ℤ₂, ((spinCharacter U μ : ℤ) : ℂ) =
+      ∏ p, ∑ g : ℤ₂, ((spinPairing g (μ p) : ℤ) : ℂ) := by
     rw [prod_univ_sum, Fintype.piFinset_univ,
       ← Equiv.sum_comp ((vertexEquiv L).arrowCongr (Equiv.refl ℤ₂))]
     refine sum_congr rfl fun U _ ↦ ?_
-    simp only [character, Units.coe_prod, Int.cast_prod, Equiv.arrowCongr_apply,
+    simp only [spinCharacter, Units.coe_prod, Int.cast_prod, Equiv.arrowCongr_apply,
       Function.comp_apply, Equiv.symm_apply_apply, Equiv.refl_apply]
-  have h2 : ∀ u : ℤˣ, ∑ g : ℤ₂, ((pairing g u : ℤ) : ℂ) = if u = 1 then 2 else 0 := fun u ↦ by
+  have h2 : ∀ u : ℤˣ, ∑ g : ℤ₂, ((spinPairing g u : ℤ) : ℂ) = if u = 1 then 2 else 0 := fun u ↦ by
     have h3 : (univ : Finset ℤ₂) = {1, Multiplicative.ofAdd 1} := by decide
     rw [h3, sum_pair (by decide)]
     rcases Int.units_eq_one_or u with rfl | rfl
-    · simp [pairing]
+    · simp [spinPairing]
       norm_num
     · have h4 : ¬ Multiplicative.ofAdd (1 : ZMod 2) = 1 := by decide
-      simp [pairing, h4]
+      simp [spinPairing, h4]
   rw [h1, prod_congr rfl fun p _ ↦ h2 (μ p)]
   by_cases h : μ = 1
   · subst h
@@ -121,11 +123,11 @@ theorem sum_character (μ : ZMod L × ZMod L → ℤˣ) :
 
 /-- **The transform to the basis of the couplings.** -/
 def dualFourier : DualSpace (ZMod L × ZMod L) →ₗ[ℂ] (((Fin 2 → ZMod L) → ℤ₂) → ℂ) :=
-  LinearMap.pi fun U ↦ ∑ μ, ((character U μ : ℤ) : ℂ) •
+  LinearMap.pi fun U ↦ ∑ μ, ((spinCharacter U μ : ℤ) : ℂ) •
     (Finsupp.lapply μ ∘ₗ (dualBasis (ZMod L × ZMod L)).repr.toLinearMap)
 
 theorem dualFourier_apply (x : DualSpace (ZMod L × ZMod L)) (U : (Fin 2 → ZMod L) → ℤ₂) :
-    dualFourier x U = ∑ μ, ((character U μ : ℤ) : ℂ) * (dualBasis _).repr x μ := by
+    dualFourier x U = ∑ μ, ((spinCharacter U μ : ℤ) : ℂ) * (dualBasis _).repr x μ := by
   simp [dualFourier]
 
 theorem dualFourier_injective : Function.Injective (dualFourier (L := L)) := by
@@ -133,25 +135,25 @@ theorem dualFourier_injective : Function.Injective (dualFourier (L := L)) := by
   intro x hx
   refine (dualBasis _).ext_elem fun μ ↦ ?_
   rw [map_zero, Finsupp.zero_apply]
-  have h1 : ∑ U, ((character U μ : ℤ) : ℂ) * dualFourier x U =
+  have h1 : ∑ U, ((spinCharacter U μ : ℤ) : ℂ) * dualFourier x U =
       2 ^ Fintype.card (ZMod L × ZMod L) * (dualBasis _).repr x μ := by
     simp only [dualFourier_apply, mul_sum]
     rw [sum_comm]
-    have h2 : ∀ μ', ∑ U : (Fin 2 → ZMod L) → ℤ₂, ((character U μ : ℤ) : ℂ) *
-        (((character U μ' : ℤ) : ℂ) * (dualBasis _).repr x μ') =
+    have h2 : ∀ μ', ∑ U : (Fin 2 → ZMod L) → ℤ₂, ((spinCharacter U μ : ℤ) : ℂ) *
+        (((spinCharacter U μ' : ℤ) : ℂ) * (dualBasis _).repr x μ') =
           if μ' = μ then 2 ^ Fintype.card (ZMod L × ZMod L) * (dualBasis _).repr x μ' else 0 :=
       fun μ' ↦ by
-        have h3 : ∀ U : (Fin 2 → ZMod L) → ℤ₂, ((character U μ : ℤ) : ℂ) *
-            (((character U μ' : ℤ) : ℂ) * (dualBasis _).repr x μ') =
-              ((character U (μ * μ') : ℤ) : ℂ) * (dualBasis _).repr x μ' := fun U ↦ by
-          rw [character_mul]
+        have h3 : ∀ U : (Fin 2 → ZMod L) → ℤ₂, ((spinCharacter U μ : ℤ) : ℂ) *
+            (((spinCharacter U μ' : ℤ) : ℂ) * (dualBasis _).repr x μ') =
+              ((spinCharacter U (μ * μ') : ℤ) : ℂ) * (dualBasis _).repr x μ' := fun U ↦ by
+          rw [spinCharacter_mul]
           push_cast
           ring
         have h4 : μ * μ' = 1 ↔ μ' = μ := by
           rw [mul_eq_one_iff_inv_eq, eq_comm]
           have : μ⁻¹ = μ := funext fun p ↦ Int.units_inv_eq_self _
           rw [this]
-        rw [sum_congr rfl fun U _ ↦ h3 U, ← sum_mul, sum_character]
+        rw [sum_congr rfl fun U _ ↦ h3 U, ← sum_mul, sum_spinCharacter]
         simp only [h4]
         split_ifs <;> simp
     rw [sum_congr rfl fun μ' _ ↦ h2 μ']
@@ -181,7 +183,7 @@ theorem mem_dualConstraint_of_even {x : DualSpace (ZMod L × ZMod L)}
     refine sum_congr rfl fun μ _ ↦ ?_
     have h2 := (dualBasis _).repr_apply_eq_mul_of_apply_eq_smul dualParity
       (fun μ ↦ (((∏ p, μ p : ℤˣ) : ℤ) : ℂ)) dualParity_dualBasis x μ
-    rw [h2, character_flipAll]
+    rw [h2, spinCharacter_flipAll]
     push_cast
     ring
   rw [dualConstraint, LinearMap.mem_ker, LinearMap.sub_apply, h1, one_apply_eq_self, sub_self]
@@ -195,7 +197,7 @@ theorem dualFourier_dualZ (p : ZMod L × ZMod L) (x : DualSpace (ZMod L × ZMod 
   refine sum_congr rfl fun μ _ ↦ ?_
   have h2 := (dualBasis _).repr_apply_eq_mul_of_apply_eq_smul (dualZ p)
     (fun μ ↦ ((μ p : ℤ) : ℂ)) (dualZ_dualBasis p) x μ
-  rw [h2, character_flipSpin]
+  rw [h2, spinCharacter_flipSpin]
   push_cast
   ring
 
@@ -225,19 +227,20 @@ def dualLinkEquiv : (ZMod L × ZMod L) × Bool ≃ (Fin 2 → ZMod L) × Fin 2 :
     · simp [Fintype.card_prod, sq]
 
 /-- The dual bond of a link in the basis of the couplings. -/
-theorem character_bondSign (U : (Fin 2 → ZMod L) → ℤ₂) (e : (ZMod L × ZMod L) × Bool) :
-    ((character U (bondSign (squareTorus L) (squareTorusPlaquettes L) e) : ℤ) : ℂ) =
+theorem spinCharacter_bondSign (U : (Fin 2 → ZMod L) → ℤ₂) (e : (ZMod L × ZMod L) × Bool) :
+    ((spinCharacter U (bondSign (squareTorus L) (squareTorusPlaquettes L) e) : ℤ) : ℂ) =
       ((signR (U (dualLink e).1) * signR (U ((dualLink e).1 + Pi.single (dualLink e).2 1)) : ℝ) :
         ℂ) := by
-  have h1 : ∀ p, character U (Pi.mulSingle p (-1)) = signEquiv (U (vertexEquiv L p)) := fun p ↦ by
-    rw [character, prod_eq_single p]
+  have h1 : ∀ p, spinCharacter U (Pi.mulSingle p (-1)) =
+      signEquiv (U (vertexEquiv L p)) := fun p ↦ by
+    rw [spinCharacter, prod_eq_single p]
     · rw [Pi.mulSingle_eq_same]
       generalize U (vertexEquiv L p) = g
       revert g
-      unfold pairing
+      unfold spinPairing
       decide
     · intro q _ hq
-      rw [Pi.mulSingle_eq_of_ne hq, pairing, ite_self]
+      rw [Pi.mulSingle_eq_of_ne hq, spinPairing, ite_self]
     · exact fun h ↦ (h (mem_univ _)).elim
   obtain ⟨q, hq⟩ : ∃ q, vertexEquiv L q = (dualLink e).1 := (vertexEquiv L).surjective _
   have h2 : bondSign (squareTorus L) (squareTorusPlaquettes L) e =
@@ -262,7 +265,7 @@ theorem character_bondSign (U : (Fin 2 → ZMod L) → ℤ₂) (e : (ZMod L × Z
       subst hq'
       simp only [plaquetteSign, Pi.mulSingle_apply, Prod.mk.injEq, and_true, Bool.false_eq_true,
         and_false, ite_false, mul_one, one_mul, eq_sub_iff_add_eq]
-  rw [h2, character_mul, h1, h1, hq, dualLink_end, signR, signR]
+  rw [h2, spinCharacter_mul, h1, h1, hq, dualLink_end, signR, signR]
   push_cast
   rfl
 
@@ -271,7 +274,7 @@ theorem dualFourier_dualBond (e : (ZMod L × ZMod L) × Bool) (x : DualSpace (ZM
     dualFourier (dualBond (squareTorus L) (squareTorusPlaquettes L) e x) U =
       ((signR (U (dualLink e).1) * signR (U ((dualLink e).1 + Pi.single (dualLink e).2 1)) : ℝ) :
         ℂ) * dualFourier x U := by
-  rw [← character_bondSign, dualFourier_apply, dualFourier_apply, mul_sum]
+  rw [← spinCharacter_bondSign, dualFourier_apply, dualFourier_apply, mul_sum]
   let τ : (ZMod L × ZMod L → ℤˣ) ≃ (ZMod L × ZMod L → ℤˣ) :=
     Equiv.mulRight (bondSign (squareTorus L) (squareTorusPlaquettes L) e)
   rw [← Equiv.sum_comp τ]
@@ -279,8 +282,9 @@ theorem dualFourier_dualBond (e : (ZMod L × ZMod L) × Bool) (x : DualSpace (ZM
   have h2 := (dualBasis _).repr_apply_eq_of_apply_eq_basis
     (dualBond (squareTorus L) (squareTorusPlaquettes L) e) τ (dualBond_dualBasis _ _ e) x μ
   rw [h2]
-  change ((character U (μ * bondSign (squareTorus L) (squareTorusPlaquettes L) e) : ℤ) : ℂ) * _ = _
-  rw [character_mul]
+  change ((spinCharacter U (μ * bondSign (squareTorus L)
+    (squareTorusPlaquettes L) e) : ℤ) : ℂ) * _ = _
+  rw [spinCharacter_mul]
   push_cast
   ring
 

@@ -14,6 +14,9 @@ import Mathlib.Analysis.Matrix.Spectrum
 * `Matrix.IsHermitian.eq_eigenvalue_of_complex` — a complex eigenvector of `M` has one of the `λ_i`
   as its eigenvalue, and if it is larger than all `λ_i`, `i ≠ i₀`, the vector is a multiple of the
   eigenvector for `i₀`.
+* `Matrix.IsHermitian.exists_invariant_top` — if `M` is nonnegative outside the diagonal and
+  invariant under a finite group of permutations, there is an invariant eigenvector for the largest
+  eigenvalue, simple or not.
 * `Matrix.IsHermitian.top_comp_eq` — if `M` is nonnegative outside the diagonal, the eigenvector for
   `i₀` is invariant under every permutation that preserves `M`. This is the argument of Perron and
   Frobenius: the absolute value of the eigenvector is an eigenvector as well.
@@ -253,6 +256,78 @@ theorem top_comp_eq (hpos : ∀ U U', U ≠ U' → 0 ≤ M U U') (π : Equiv.Per
   have hc'1 : c' = 1 := by nlinarith
   have h1 := hperm U
   rw [h1, hc'1, one_mul]
+
+/-- **An invariant eigenvector for the largest eigenvalue.** -/
+theorem exists_invariant_top [Nonempty X] (hpos : ∀ U U', U ≠ U' → 0 ≤ M U U') {K : Type*} [Group K]
+    [Finite K] (π : K →* Equiv.Perm X) (hπ : ∀ k U U', M (π k U) (π k U') = M U U') :
+    ∃ (w : X → ℝ) (i₁ : X), w ≠ 0 ∧ (∀ k U, w (π k U) = w U) ∧
+      (∀ i, hM.eigenvalues i ≤ hM.eigenvalues i₁) ∧ M *ᵥ w = hM.eigenvalues i₁ • w := by
+  have := Fintype.ofFinite K
+  obtain ⟨i₁, hi₁⟩ := Finite.exists_max hM.eigenvalues
+  set v := hM.eigenfunction i₁ with hv
+  set a : X → ℝ := fun U ↦ |v U| with ha
+  have hE := hM.energy_eigenfunction i₁
+  rw [← hv] at hE
+  -- the absolute value is an eigenvector
+  have h1 : hM.eigenvalues i₁ * ∑ U, a U ^ 2 ≤ ∑ U, a U * (M *ᵥ a) U := by
+    simp only [ha, sq_abs]
+    rw [← hE]
+    refine sum_le_sum fun U _ ↦ ?_
+    simp only [mulVec, dotProduct, mul_sum]
+    refine sum_le_sum fun U' _ ↦ ?_
+    by_cases h : U = U'
+    · subst h
+      have h1 := abs_mul_abs_self (v U)
+      refine le_of_eq ?_
+      linear_combination -(M U U) * h1
+    · have h1 := le_abs_self (v U * v U')
+      rw [abs_mul] at h1
+      have h2 := mul_le_mul_of_nonneg_left h1 (hpos U U' h)
+      nlinarith
+  rw [hM.sum_sq, hM.sum_mul_mulVec, mul_sum] at h1
+  have h2 : ∀ i ∈ univ, hM.eigenvalues i * hM.realCoefficient a i ^ 2 ≤
+      hM.eigenvalues i₁ * hM.realCoefficient a i ^ 2 := fun i _ ↦
+    mul_le_mul_of_nonneg_right (hi₁ i) (sq_nonneg _)
+  have h3 := (sum_eq_sum_iff_of_le h2).1 (le_antisymm (sum_le_sum h2) h1)
+  have h4 : ∀ i, hM.realCoefficient a i * hM.eigenvalues i =
+      hM.eigenvalues i₁ * hM.realCoefficient a i := fun i ↦ by
+    by_cases hc : hM.realCoefficient a i = 0
+    · rw [hc, zero_mul, mul_zero]
+    · rw [mul_right_cancel₀ (pow_ne_zero 2 hc) (h3 i (mem_univ i)), mul_comm]
+  have h5 : M *ᵥ a = hM.eigenvalues i₁ • a := by
+    have h6 : a = ∑ i, hM.realCoefficient a i • hM.eigenfunction i := funext fun U ↦ by
+      rw [Finset.sum_apply]
+      exact hM.eq_sum_realCoefficient a U
+    calc M *ᵥ a = ∑ i, M *ᵥ (hM.realCoefficient a i • hM.eigenfunction i) := by
+          conv_lhs => rw [h6]
+          rw [mulVec_sum]
+      _ = ∑ i, hM.eigenvalues i₁ • hM.realCoefficient a i • hM.eigenfunction i :=
+          sum_congr rfl fun i _ ↦ by
+            rw [mulVec_smul, mulVec_eigenfunction, smul_smul, smul_smul, h4]
+      _ = _ := by rw [← smul_sum, ← h6]
+  -- the mean over the group
+  have ha0 : ∀ U, 0 ≤ a U := fun U ↦ abs_nonneg _
+  refine ⟨fun U ↦ ∑ k, a (π k U), i₁, fun h ↦ ?_, fun k U ↦ ?_, hi₁, funext fun U ↦ ?_⟩
+  · have h6 : ∀ U, a U = 0 := fun U ↦ by
+      have h7 := congrFun h U
+      have h8 := (sum_eq_zero_iff_of_nonneg fun k _ ↦ ha0 (π k U)).1 h7 1 (mem_univ 1)
+      rwa [map_one] at h8
+    have h7 := hM.sum_eigenfunction_mul i₁ i₁
+    rw [ite_eq_left rfl] at h7
+    have h8 : ∀ U, hM.eigenfunction i₁ U = 0 := fun U ↦ abs_eq_zero.1 (h6 U)
+    simp [h8] at h7
+  · have h6 : ∀ k', a (π k' (π k U)) = a (π (k' * k) U) := fun k' ↦ by rw [map_mul]; rfl
+    dsimp only
+    rw [sum_congr rfl fun k' _ ↦ h6 k']
+    exact Equiv.sum_comp (Equiv.mulRight k) fun k' ↦ a (π k' U)
+  · simp only [mulVec, dotProduct, Pi.smul_apply, smul_eq_mul, mul_sum]
+    rw [sum_comm]
+    refine sum_congr rfl fun k _ ↦ ?_
+    have h6 := congrFun h5 (π k U)
+    simp only [mulVec, dotProduct, Pi.smul_apply, smul_eq_mul] at h6
+    rw [← h6]
+    refine Eq.trans ?_ (Equiv.sum_comp (π k) fun U' ↦ M (π k U) U' * a U')
+    exact sum_congr rfl fun U' _ ↦ by rw [hπ]
 
 end Matrix.IsHermitian
 
