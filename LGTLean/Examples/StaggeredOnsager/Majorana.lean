@@ -71,8 +71,8 @@ theorem bilinear_lie (hγ : ∀ x y, γ x * γ y + γ y * γ x = if x = y then 2
   simp only [mul_smul_comm, smul_mul_assoc, mul_sum, sum_mul, ← smul_sub, ← sum_sub_distrib, h]
   rw [bilinear]
   congr 1
-  simp only [smul_sub, sum_sub_distrib, Matrix.sub_apply, sub_smul, mul_apply, sum_smul, smul_sum,
-    smul_smul]
+  simp only [smul_sub, sum_sub_distrib, Matrix.sub_apply, sub_smul, Matrix.mul_apply, sum_smul,
+    smul_sum, smul_smul]
   congr 1
   · rw [sum_congr rfl fun z _ ↦ sum_comm, sum_comm]
     refine sum_congr rfl fun x _ ↦ ?_

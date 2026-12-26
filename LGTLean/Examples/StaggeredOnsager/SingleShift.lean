@@ -383,7 +383,7 @@ theorem lieSpan_chargeQ (hd : d % 4 ≠ 3) :
     have hC1 : Even d ∨ C ≠ 1 := by
       by_contra! h
       rw [h.2] at hC
-      exact hd (twist_one_one_of_odd (Nat.not_even_iff_odd.1 h.1) hC)
+      exact hd (twist_one_one_of_odd h.1 hC)
     obtain ⟨i, hi⟩ := exists_anticomm (isClifford_taste (d := d)) hC0 hC1
     have hmon : mon (fun i : Fin d ↦ taste ℝ (Pi.single i 1 : Parity d)) C = taste ℝ C := by
       rw [mon_taste]

@@ -321,8 +321,10 @@ theorem exists_isUnitaryProductFamily_encoded (r : V ↪ ℕ) (hF : IsFermionMat
     rintro ((p | e) | v)
     · exact ⟨∅, isEdgeString_empty⟩
     · rcases isEdgeOf_linkEdge hΛ.toIsPlacement hΓ e with ⟨h3, -⟩ | ⟨f, h3, -⟩
-      · rw [h3]; exact ⟨∅, isEdgeString_empty⟩
-      · rw [h3, Finset.singleton_biUnion]; exact ⟨_, isEdgeString_singleton f⟩
+      · have h4 : termFlips Γ Λ pos (.inl (.inr e) : (Pq ⊕ E) ⊕ V) = ∅ := h3
+        rw [h4]; exact ⟨∅, isEdgeString_empty⟩
+      · have h4 : termFlips Γ Λ pos (.inl (.inr e) : (Pq ⊕ E) ⊕ V) = {f} := h3
+        rw [h4, Finset.singleton_biUnion]; exact ⟨_, isEdgeString_singleton f⟩
     · exact ⟨∅, isEdgeString_empty⟩
   exact isUnitaryProductFamily_enlarged (Γ := Γ)
     (w := freeParity x₀ (positionParity κ (fun _ ↦ 1) pos q))
