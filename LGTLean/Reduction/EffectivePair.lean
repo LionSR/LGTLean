@@ -176,6 +176,27 @@ theorem secondTerms_mem (h𝒞 : IsPatternSpace h I 𝒞 n₀) (hJ : 0 < J)
     (Submodule.smul_mem _ _
       (commFamily_mem h𝒞 (fluxGenerator_mem h𝒞 hJ hh hT) (creatorPair_mem h𝒞 hT) X))
 
+/-- The effective terms are local operators. -/
+theorem effectiveTerms_mem (h𝒞 : IsPatternSpace h I 𝒞 n₀) (hJ : 0 < J)
+    (hh : ∀ b x, h b x = 0 ∨ J ≤ h b x) (hT : ∀ X, T X ∈ 𝒞 X) (X : Finset 𝔼) :
+    effectiveTerms I hJ hh T X ∈ 𝒞 X := by
+  have hS := fluxGenerator_mem h𝒞 hJ hh hT
+  have hK := creatorPair_mem h𝒞 hT
+  have hR := diagonalPair_mem h𝒞 hT
+  have hA := secondTerms_mem h𝒞 hJ hh hT
+  have h2 : ∀ {V : OpFamily 𝔼 κ}, (∀ X, V X ∈ 𝒞 X) →
+      ∀ X, (commFamily (fluxGenerator I hJ hh T))^[2] V X ∈ 𝒞 X := fun hV ↦
+    commFamily_mem h𝒞 hS (commFamily_mem h𝒞 hS hV)
+  have h3 : ∀ {V : OpFamily 𝔼 κ}, (∀ X, V X ∈ 𝒞 X) →
+      ∀ X, (commFamily (fluxGenerator I hJ hh T))^[3] V X ∈ 𝒞 X := fun hV ↦
+    commFamily_mem h𝒞 hS (h2 hV)
+  exact Submodule.add_mem _ (Submodule.add_mem _ (Submodule.add_mem _
+    (Submodule.smul_mem _ _ (commFamily_mem h𝒞 hS hK X))
+    (Submodule.add_mem _ (Submodule.smul_mem _ _ (h2 hR X)) (Submodule.smul_mem _ _ (h2 hK X))))
+    (Submodule.add_mem _ (Submodule.smul_mem _ _ (h3 hR X)) (Submodule.smul_mem _ _ (h3 hK X))))
+    (Submodule.smul_mem _ _
+      (commFamily_mem h𝒞 (fluxGenerator_mem h𝒞 hJ hh hA) (creatorPair_mem h𝒞 hA) X))
+
 /-- The sum of the terms of the second order. -/
 theorem sum_secondTerms (h𝒞 : IsPatternSpace h I 𝒞 n₀) (hJ : 0 < J)
     (hh : ∀ b x, h b x = 0 ∨ J ≤ h b x) (hT : ∀ X, T X ∈ 𝒞 X) :
