@@ -236,42 +236,47 @@ section Form
 variable {𝔼 κ B : Type*} [DecidableEq 𝔼] [Fintype B] {h : B → (𝔼 → κ) → ℝ} {I : B → Finset 𝔼}
   {X : Finset 𝔼} {V : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ} {J v : ℝ}
 
+/-- **The quadratic form of a self-adjoint operator is bounded by its columns.** -/
+theorem abs_inner_le_of_column {X₀ L : Type*} {ℓ : X₀ → L} {V : ℓ²(X₀, ℂ) →L[ℂ] ℓ²(X₀, ℂ)}
+    {w : L → ℝ} (hV : IsSelfAdjoint V)
+    (hv : ∀ (x : X₀) (F : Finset L), ∑ k ∈ F, ‖labelCut ℓ k * V * labelCut ℓ (ℓ x)‖ ≤ w (ℓ x))
+    {ψ : ℓ²(X₀, ℂ)} (hψ : Summable fun x ↦ w (ℓ x) * ‖ψ x‖ ^ 2) :
+    |(⟪ψ, V ψ⟫_ℂ).re| ≤ ∑' x, w (ℓ x) * ‖ψ x‖ ^ 2 := by
+  classical
+  have hcol : HasColumn ℓ 1 V fun l ↦ if ∃ x, ℓ x = l then w l else 0 := fun l F ↦ by
+    simp only [Pi.one_apply, one_mul]
+    split_ifs with h
+    · obtain ⟨x, rfl⟩ := h
+      exact hv x F
+    · -- the label does not occur
+      push Not at h
+      have h3 : labelCut ℓ l = 0 := ContinuousLinearMap.ext fun χ ↦ lp.ext (funext fun x ↦ by
+        rw [labelCut_apply, ite_eq_right (h x)]; rfl)
+      simp only [h3, mul_zero, norm_zero, Finset.sum_const_zero, le_refl]
+  have h1 : ∀ x, (if ∃ y, ℓ y = ℓ x then w (ℓ x) else 0) = w (ℓ x) := fun x ↦
+    ite_eq_left ⟨x, rfl⟩
+  have h2 := hcol.norm_inner_le (φ := ψ) (ψ := ψ) hV (by simpa only [h1] using hψ)
+    (by simpa only [h1] using hψ)
+  simp only [h1] at h2
+  exact (Complex.abs_re_le_norm _).trans (h2.trans_eq (add_self_div_two _))
+
 /-- **The quadratic form of an operator that vanishes on the patterns is bounded by the energy.** -/
 theorem abs_inner_le (hh : ∀ b x, h b x = 0 ∨ J ≤ h b x) (hV : IsSelfAdjoint V)
     (hv : HasEnergyColumn h I J X V v) (hv0 : 0 ≤ v) (hVP : V * patternCut h I X = 0)
     {ψ : ConfigL2 𝔼 κ} (hψ : Summable fun x ↦ labelEnergy (energyLabel h I X x) * ‖ψ x‖ ^ 2) :
     |(⟪ψ, V ψ⟫_ℂ).re| ≤ v * ∑' x, labelEnergy (energyLabel h I X x) * ‖ψ x‖ ^ 2 := by
-  classical
-  set ℓ := energyLabel h I X with hℓ
-  -- the columns are bounded by the energy, since the column of the patterns vanishes
-  have hcol : HasColumn ℓ 1 V fun l ↦ v * labelEnergy l := fun l F ↦ by
-    simp only [Pi.one_apply, one_mul]
-    by_cases hl : l = 0
-    · have h1 : ∀ k, ‖labelCut ℓ k * V * labelCut ℓ l‖ = 0 := fun k ↦ by
-        rw [hl, mul_assoc]
-        change ‖labelCut ℓ k * (V * patternCut h I X)‖ = 0
-        rw [hVP, mul_zero, norm_zero]
-      simp only [h1, Finset.sum_const_zero]
-      rw [hl, labelEnergy_zero, mul_zero]
-    · by_cases h2 : ∃ x, ℓ x = l
-      · have h1 := hv l F
-        simp only [Pi.one_apply, one_mul] at h1
-        refine h1.trans (mul_le_mul_of_nonneg_left (max_le le_rfl ?_) hv0)
-        obtain ⟨x, hx⟩ := h2
-        rcases labelEnergy_zero_or_le (I := I) (X := X) hh x with h3 | h3
-        · exact absurd (hx.symm.trans h3) hl
-        · rwa [← hx]
-      · -- the label does not occur
-        push Not at h2
-        have h3 : labelCut ℓ l = 0 := ContinuousLinearMap.ext fun χ ↦ lp.ext (funext fun x ↦ by
-          rw [labelCut_apply, ite_eq_right (h2 x)]; rfl)
-        simp only [h3, mul_zero, norm_zero, Finset.sum_const_zero]
-        exact mul_nonneg hv0 (labelEnergy_nonneg l)
-  have hsum : Summable fun x ↦ v * labelEnergy (ℓ x) * ‖ψ x‖ ^ 2 := by
-    simpa only [mul_assoc] using hψ.mul_left v
-  refine (Complex.abs_re_le_norm _).trans ((hcol.norm_inner_le hV hsum hsum).trans (le_of_eq ?_))
-  rw [add_self_div_two, ← tsum_mul_left]
-  simp only [mul_assoc]
+  have h1 := abs_inner_le_of_column (ℓ := energyLabel h I X) (w := fun l ↦ v * labelEnergy l) hV
+    (fun x F ↦ ?_) (ψ := ψ) (by simpa only [mul_assoc] using hψ.mul_left v)
+  · simpa only [mul_assoc, tsum_mul_left] using h1
+  · rcases labelEnergy_zero_or_le (I := I) (X := X) hh x with h0 | h0
+    · refine le_trans (le_of_eq (Finset.sum_eq_zero fun k _ ↦ ?_))
+        (mul_nonneg hv0 (labelEnergy_nonneg _))
+      rw [h0, mul_assoc]
+      change ‖labelCut _ k * (V * patternCut h I X)‖ = 0
+      rw [hVP, mul_zero, norm_zero]
+    · have h2 := hv (energyLabel h I X x) F
+      simp only [Pi.one_apply, one_mul] at h2
+      exact h2.trans (mul_le_mul_of_nonneg_left (max_le le_rfl h0) hv0)
 
 end Form
 

@@ -1,6 +1,6 @@
 # A gap above two patterns: convergence of the local block-diagonalization
 
-Status: **Theorem A is proved in Lean**, `LGT.PatternGap.exists_gap` (`Reduction/PatternGap.lean`), with small differences: the block `D` of the supports with at least `n₀` sites is carried along as a bounded operator of small norm, so the error enters the lower bound too. Section 3, the application to the gauge theory, is a paper proof (read once more, section 5) and not in Lean. Constants `C` depend on the dimension and `N` only
+Status: **Theorem A is proved in Lean**, `LGT.PatternGap.exists_gap` (`Reduction/PatternGap.lean`), with small differences: the block `D` of the supports with at least `n₀` sites is carried along as a bounded operator of small norm, so the error enters the lower bound too. In Lean also: the exact eigenvectors, the gap above them and the energy of every local set in the low states (`LGT.PatternGap.exists_isGappedGroundSpaceOn`), and the steps for the flux in abstract form (`LGT.PatternGap.exists_flux_steps`, `LGT.PatternGap.IsFluxStage.convert`). Not in Lean: that the gauge theory satisfies the hypotheses. Section 3, the application to the gauge theory, is a paper proof (read once more, section 5). Constants `C` depend on the dimension and `N` only
 and are not computed. It replaces 4.4 and 4.5 of `massless_quarks_gap.md`.
 
 ## 1. Abstract theorem

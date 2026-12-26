@@ -3,7 +3,7 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
-import LGTLean.Reduction.EnergyStep
+import LGTLean.Reduction.EnergyObservable
 
 /-!
 # The step of the block-diagonalization above patterns, with bounds
@@ -98,8 +98,9 @@ theorem IsStage.exists_next (hs : IsStage h I J 𝒞 c A u V K v k) (h𝒞 : IsP
       ‖R‖ ≤ J * (Fintype.card 𝔼 * (Real.exp (-((c - 3 * δ) * n₀)) * (4800 * u ^ 2 / δ ^ 2))) ∧
       IsEquivalent (fun x ↦ ∑ b, h b x) U (∑ X, V X + ∑ X, (K X + star (K X)))
         ((E : ℂ) • 1 + R + (∑ X, V' X + ∑ X, (K' X + star (K' X)))) ∧
-      ∀ (F : Submodule ℂ (ConfigL2 𝔼 κ)), IsClosed (F : Set (ConfigL2 𝔼 κ)) →
-        (∀ X, ∀ T ∈ 𝒞 X, ∀ ψ ∈ F, T ψ ∈ F) → ∀ ψ ∈ F, U ψ ∈ F := by
+      (∀ (F : Submodule ℂ (ConfigL2 𝔼 κ)), IsClosed (F : Set (ConfigL2 𝔼 κ)) →
+        (∀ X, ∀ T ∈ 𝒞 X, ∀ ψ ∈ F, T ψ ∈ F) → ∀ ψ ∈ F, U ψ ∈ F) ∧
+      IsQuasiLocal h I J 𝒞 c (c - 3 * δ) (262 * u / δ) U := by
   classical
   have hc0 : 0 ≤ c := by linarith
   have hpos : ∀ b x, 0 ≤ h b x := fun b x ↦ by
@@ -482,7 +483,12 @@ theorem IsStage.exists_next (hs : IsStage h I J 𝒞 c A u V K v k) (h𝒞 : IsP
     exact hFc.mem_of_tendsto h3 (Eventually.of_forall fun s ↦
       Submodule.sum_mem _ fun n _ ↦ Submodule.smul_mem _ _ (h2 n))
   refine ⟨exp Stot, ∑ Z, R Z, ∑ Z, e Z, V', K', v', τ, hstage, hRsum,
-    ⟨hU, fun ψ φ hφ x ↦ ?_, hback⟩, hinvar⟩
+    ⟨hU, fun ψ φ hφ x ↦ ?_, hback⟩, hinvar,
+    (isQuasiLocal_exp h𝒞.toIsLocalSpace hJ hSm hSs ho0 hSo (by linarith) hδ how (by positivity)
+      hsmall).mono (by linarith) ?_⟩
+  swap
+  · refine div_le_div_of_nonneg_right ?_ hδ.le
+    nlinarith [mul_le_mul_of_nonneg_right he hu0]
   have h1 := hG.exp_apply hF hφ x
   set F := ∑' n : ℕ, ((n + 1).factorial : ℂ)⁻¹ • ((adMap Stot) ^ n) (∑ X, G X) with hFdef
   set A₀ := ∑ X, V X + ∑ X, (K X + star (K X)) with hA₀

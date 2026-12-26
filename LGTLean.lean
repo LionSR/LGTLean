@@ -987,6 +987,7 @@ import LGTLean.Models.YangMills.FermionTranslation
 import LGTLean.Models.YangMills.FermionVacuumLink
 import LGTLean.Models.YangMills.Fermions
 import LGTLean.Models.YangMills.FillingCoupling
+import LGTLean.Models.YangMills.FluxReach
 import LGTLean.Models.YangMills.FluxSymmetry
 import LGTLean.Models.YangMills.FluxTail
 import LGTLean.Models.YangMills.FreeParity
@@ -1841,6 +1842,7 @@ import LGTLean.Reduction.ColourSinglet.Hamiltonian
 import LGTLean.Reduction.ColourSinglet.Hopping
 import LGTLean.Reduction.ColourSinglet.Truncation
 import LGTLean.Reduction.ColumnBound
+import LGTLean.Reduction.ColumnReach
 import LGTLean.Reduction.ColumnRelabel
 import LGTLean.Reduction.CommonEigenvector
 import LGTLean.Reduction.CommutingSymmetry
@@ -1920,6 +1922,7 @@ import LGTLean.Reduction.EnergyDensityShift
 import LGTLean.Reduction.EnergyDerivative
 import LGTLean.Reduction.EnergyEquation
 import LGTLean.Reduction.EnergyFamily
+import LGTLean.Reduction.EnergyObservable
 import LGTLean.Reduction.EnergyParts
 import LGTLean.Reduction.EnergyStage
 import LGTLean.Reduction.EnergyStep
@@ -1977,6 +1980,7 @@ import LGTLean.Reduction.FiniteVolume
 import LGTLean.Reduction.FluxConversion
 import LGTLean.Reduction.FluxDuality
 import LGTLean.Reduction.FluxPotential
+import LGTLean.Reduction.FluxSecondOrder
 import LGTLean.Reduction.FluxSpread
 import LGTLean.Reduction.FluxStep
 import LGTLean.Reduction.FluxSteps
@@ -2046,12 +2050,14 @@ import LGTLean.Reduction.LocalStability
 import LGTLean.Reduction.LocalTail
 import LGTLean.Reduction.LocalTransfer
 import LGTLean.Reduction.LocalTruncation
+import LGTLean.Reduction.LowEigenvectors
 import LGTLean.Reduction.LowStateHeights
 import LGTLean.Reduction.NetExtension
 import LGTLean.Reduction.OneComponentNorms
 import LGTLean.Reduction.OrderParameterValues
 import LGTLean.Reduction.ParityOrders
 import LGTLean.Reduction.PatternGap
+import LGTLean.Reduction.PatternVacua
 import LGTLean.Reduction.PenaltyHeightGrowth
 import LGTLean.Reduction.PlanarSymmetry
 import LGTLean.Reduction.PositionParity
