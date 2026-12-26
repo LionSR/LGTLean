@@ -157,6 +157,7 @@ import LGTLean.Examples.MasslessVacua
 import LGTLean.Examples.MasslessVacuaInfinite
 import LGTLean.Examples.MasslessVacuaSquare
 import LGTLean.Examples.MasslessVacuaTorus
+import LGTLean.Examples.MasslessWalls
 import LGTLean.Examples.MatterClustering
 import LGTLean.Examples.MatterLatticePlanar
 import LGTLean.Examples.MinMaxGroundState
@@ -1891,6 +1892,7 @@ import LGTLean.Reduction.CompactStates
 import LGTLean.Reduction.ConfigClustering
 import LGTLean.Reduction.ConfigClusteringOn
 import LGTLean.Reduction.ConfigLimitState
+import LGTLean.Reduction.ConjugationBound
 import LGTLean.Reduction.ConstrainedGap
 import LGTLean.Reduction.ContractiveLinkNorms
 import LGTLean.Reduction.ControlledPermutation
@@ -1968,6 +1970,7 @@ import LGTLean.Reduction.EnergyObservable
 import LGTLean.Reduction.EnergyParts
 import LGTLean.Reduction.EnergyStage
 import LGTLean.Reduction.EnergyStep
+import LGTLean.Reduction.ExponentialMoment
 import LGTLean.Reduction.ExternalCharge
 import LGTLean.Reduction.FamilyProjection
 import LGTLean.Reduction.FermionAverage

@@ -2934,8 +2934,12 @@ Stage 16, started:
   uniformly in the volume (`Examples/MasslessThermal.lean`, `LGT.YangMills.exists_sum_mean_badLink_le_torus`; the
   lower bound of `H` by the energy of flux and walls in `Examples/MasslessRelativeBound.lean`, the general bound in
   `Reduction/ThermalRelativeBound.lean`, the partition function of the walls in `Models/YangMills/PatternPartition.lean`)
-- [ ] a density of such links is exponentially improbable: `⟨e^{2κ N_bad}⟩ ≤ e^{ε |Λ|}` for fixed `κ` at small `x₀`; it is
-  the input of a Peierls argument for the staggered density at positive temperature, `D ≥ 2`
+- [x] a density of such links is exponentially improbable: for every `ϑ` and `ε`, `⟨e^{ϑ N_bad}⟩ ≤ e^{ε L^D}` for
+  `θ ≤ x₀(ϑ, ε) a` and low temperature, and every event with at least `m` such links has a probability of at most
+  `e^{-ϑ m + ε L^D}` (`Examples/MasslessWalls.lean`, `LGT.YangMills.exists_exp_badLink_le_torus`; an estimate of the
+  type of Agmon in `Reduction/{ConjugationBound,ExponentialMoment}.lean`, to be moved to QICLean)
+- [ ] a Peierls argument for the staggered density at positive temperature, `D ≥ 2`, from this bound and chessboard
+  estimates
 - [x] pure `SU(N)` without truncation, the electric energy alone: the gap of one link is
   `C_F = (N² − 1)/(2N)`, the least nonzero eigenvalue of `H_E` on gauge-invariant states is `(g²/2) C_F` times
   the girth, and the energy of a static quark and antiquark is `(g²/2) C_F dist(x, y)`

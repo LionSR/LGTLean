@@ -34,9 +34,10 @@ its ground energy and half of the energy `u₀` of the flux and the walls
 factor `2^N` (`LGT.YangMills.MatterSites.IsPatternEnergy.tsum_exp_neg_le`). A bad link has an energy
 of at least `j`, and `U` changes the probability of a bad link by a small number.
 
-*What is not stated.* That a density of bad links is exponentially improbable in the volume, and
-long-range order at positive temperature. For `D = 1` a small density of bad links does not exclude
-that the density of fermions is not ordered; the theorem says nothing on this.
+*What is not stated.* Long-range order at positive temperature. That a density of bad links is
+exponentially improbable in the volume is the theorem of `LGTLean/Examples/MasslessWalls.lean`. For
+`D = 1` a small density of bad links does not exclude that the density of fermions is not ordered;
+the theorem says nothing on this.
 -/
 
 open Filter ManyBody MeasureTheory Topology LGT.FluxTail LGT.LocalCutoff LGT.PatternGap
@@ -148,14 +149,79 @@ theorem MatterSites.IsPatternEnergy.sum_mean_badLink_le {n κ V E η : Type*} [F
     field_simp
     ring
 
+/-- **The transformed eigenvectors.** The conclusions of
+`LGT.YangMills.IsLinkBasis.exists_relative_bound` for `U`, `E₀` and `δ` and the eigenvectors `ψ_k`
+of a Gibbs state on the gauge-invariant states: `U` preserves the inner products, `U ψ_k` vanishes
+where an idle factor is not in the vacuum, `c' ⟨U ψ_k, u₀ U ψ_k⟩ ≤ λ_k - E₀ + δ`, and one eigenvalue
+is at most `E₀ + δ`. -/
+theorem relative_eigenvectors {G : Type*} [Group G] {n : Type*} [Fintype n] [LinearOrder n]
+    {D : G →* Matrix n n ℂ} {κ V E P η : Type*}
+    [DecidableEq V] [DecidableEq E] [Fintype V] [Fintype E] [Fintype P]
+    {b : Module.Basis κ ℂ (Space D)} {ev : κ → ℝ} {o : κ}
+    {Λ : Lattice V E} {plaq : P → Σ x : V, Λ.Path x x} {β : P → ℂ} {t : E → ℂ}
+    {u : Bool → E → κ → ℝ} {J Je a c' b₀ δ E₀ : ℝ} {r : V ↪ ℕ}
+    (hTs : IsSelfAdjoint (∑ i, quarkTerm b Λ plaq β t r i))
+    {U : ConfigL2 (E ⊕ V) (κ × Finset n) →L[ℂ] ConfigL2 (E ⊕ V) (κ × Finset n)}
+    (hUu : U ∈ unitary (ConfigL2 (E ⊕ V) (κ × Finset n) →L[ℂ] ConfigL2 (E ⊕ V) (κ × Finset n)))
+    (hUF : ∀ ψ ∈ physicalSubspace b (FermionFock.basis n) Λ (fun _ : V ↦ FermionFock.matter D) o ∅,
+      U ψ ∈ physicalSubspace b (FermionFock.basis n) Λ (fun _ : V ↦ FermionFock.matter D) o ∅)
+    (hform : ∀ ψ ∈ physicalSubspace b (FermionFock.basis n) Λ
+        (fun _ : V ↦ FermionFock.matter D) o ∅, ∀ φ : ConfigL2 (E ⊕ V) (κ × Finset n),
+      (∀ x, φ x = MatterLattice.latticeEnergy ev (fun _ ↦ a) (fun _ _ ↦ 0) x * ψ x) →
+      Summable (fun x ↦ (∑ i, patternEnergy Λ o u J Je i x) * ‖U ψ x‖ ^ 2) ∧
+      c' * ∑' x, (∑ i, patternEnergy Λ o u J Je i x) * ‖U ψ x‖ ^ 2 ≤
+        (⟪ψ, φ + (∑ i, quarkTerm b Λ plaq β t r i) ψ⟫_ℂ).re - E₀ * ‖ψ‖ ^ 2 + δ * ‖ψ‖ ^ 2)
+    (hχ : ∃ χ ∈ physicalSubspace b (FermionFock.basis n) Λ (fun _ : V ↦ FermionFock.matter D) o ∅,
+      ‖χ‖ = 1 ∧ ∃ φ : ConfigL2 (E ⊕ V) (κ × Finset n), ‖φ‖ ≤ δ ∧
+      ∀ x, MatterLattice.latticeEnergy ev (fun _ ↦ a) (fun _ _ ↦ 0) x * χ x +
+        (∑ i, quarkTerm b Λ plaq β t r i) χ x = E₀ * χ x + φ x)
+    {ψ : η → ConfigL2 (E ⊕ V) (κ × Finset n)} {lam p : η → ℝ} {z : ℝ}
+    (h : IsThermalFamily (MatterLattice.latticeEnergy ev (fun _ ↦ a) fun _ _ ↦ 0)
+      (∑ i, quarkTerm b Λ plaq β t r i) b₀ ψ lam p z)
+    (hψ : ∀ k, ψ k ∈ physicalSubspace b (FermionFock.basis n) Λ
+      (fun _ : V ↦ FermionFock.matter D) o ∅)
+    (hcompl : ∀ x ∈ physicalSubspace b (FermionFock.basis n) Λ
+      (fun _ : V ↦ FermionFock.matter D) o ∅, HasSum (fun k ↦ ‖⟪ψ k, x⟫_ℂ‖ ^ 2) (‖x‖ ^ 2)) :
+    (∀ φ χ, ⟪U φ, U χ⟫_ℂ = ⟪φ, χ⟫_ℂ) ∧
+      (∀ k x, (¬∀ s, idleValue o ∅ s x = 1) → U (ψ k) x = 0) ∧
+      (∀ k, Summable (fun x ↦ (∑ i, patternEnergy Λ o u J Je i x) * ‖U (ψ k) x‖ ^ 2) ∧
+        c' * ∑' x, (∑ i, patternEnergy Λ o u J Je i x) * ‖U (ψ k) x‖ ^ 2 ≤ lam k - E₀ + δ) ∧
+      ∃ k, lam k ≤ E₀ + δ := by
+  classical
+  have hU2 : ∀ ψ, star U (U ψ) = ψ := DFunLike.congr_fun (Unitary.mem_iff.1 hUu).1
+  have hUin : ∀ φ χ, ⟪U φ, U χ⟫_ℂ = ⟪φ, χ⟫_ℂ := fun φ χ ↦ by
+    rw [← ContinuousLinearMap.adjoint_inner_right]
+    exact congrArg _ (hU2 χ)
+  have hrel : ∀ k, Summable (fun x ↦ (∑ i, patternEnergy Λ o u J Je i x) *
+      ‖U (ψ k) x‖ ^ 2) ∧ c' * ∑' x, (∑ i, patternEnergy Λ o u J Je i x) *
+        ‖U (ψ k) x‖ ^ 2 ≤ lam k - E₀ + δ := fun k ↦ by
+    have h1 := hform (ψ k) (hψ k) ((lam k : ℂ) • ψ k - (∑ i, quarkTerm b Λ plaq β t r i) (ψ k))
+      fun x ↦ by
+        have h2 := h.eigen k x
+        change (lam k : ℂ) * ψ k x - (∑ i, quarkTerm b Λ plaq β t r i) (ψ k) x = _
+        linear_combination -h2
+    have h2 : (⟪ψ k, (lam k : ℂ) • ψ k⟫_ℂ).re = lam k := by
+      rw [inner_smul_right, inner_self_eq_norm_sq_to_K, h.orthonormal.1 k]
+      simp
+    rwa [sub_add_cancel, h2, h.orthonormal.1 k, one_pow, mul_one, mul_one] at h1
+  have hlow : ∃ k, lam k ≤ E₀ + δ := by
+    obtain ⟨χ, hχF, hχ1, φ, hφ, hHχ⟩ := hχ
+    have h1 := hcompl χ hχF
+    rw [hχ1, one_pow] at h1
+    exact h.exists_eigenvalue_le hTs h1 hHχ hφ
+  refine ⟨hUin, fun k x hx ↦ ?_, hrel, hlow⟩
+  push Not at hx
+  obtain ⟨s, hs⟩ := hx
+  exact (hUF _ (hψ k)).2 x s hs
+
 /-- **The mean number of bad links from the relative bound.** The setting is that of
 `LGT.YangMills.IsLinkBasis.exists_relative_bound`, whose conclusions for `U`, `E₀`, `δ` and
 `σ = B w + 8 τ` are hypotheses here, with `c' = 1 - B w > 0`. The Gibbs state is that on the
 gauge-invariant states at the inverse temperature `b₀`, and `r` is a bound of the partition function
 of a link. -/
 theorem MatterSites.IsQuarkModel.sum_mean_badLink_le_of_relative {G : Type*} [Group G]
-    {n : Type*} [Fintype n]
-    [LinearOrder n] [Nonempty n] {D : G →* Matrix n n ℂ} {κ ι V E P η : Type*} [Fintype ι]
+    {n : Type*} [Fintype n] [LinearOrder n] [Nonempty n] {D : G →* Matrix n n ℂ}
+    {κ ι V E P η : Type*} [Fintype ι]
     [DecidableEq V] [DecidableEq E] [Fintype V] [Fintype E] [Fintype P] [Nonempty V]
     {T : ι → lieAlgebra D} {b : Module.Basis κ ℂ (Space D)} {ev : κ → ℝ} {o : κ}
     {Λ : Lattice V E} {plaq : P → Σ x : V, Λ.Path x x} {β : P → ℂ} {t : E → ℂ}
@@ -197,28 +263,7 @@ theorem MatterSites.IsQuarkModel.sum_mean_badLink_le_of_relative {G : Type*} [Gr
         (R + 4 ^ Fintype.card n * Real.exp (-(c' / 2 * (b₀ * (J / Fintype.card n)))))) +
           4 * δ / (c' * (J / Fintype.card n)) + 2 * σ * Fintype.card E := by
   classical
-  -- the transformed eigenvectors
-  have hU2 : ∀ ψ, star U (U ψ) = ψ := DFunLike.congr_fun (Unitary.mem_iff.1 hUu).1
-  have hUin : ∀ φ χ, ⟪U φ, U χ⟫_ℂ = ⟪φ, χ⟫_ℂ := fun φ χ ↦ by
-    rw [← ContinuousLinearMap.adjoint_inner_right]
-    exact congrArg _ (hU2 χ)
-  have hrel : ∀ k, Summable (fun x ↦ (∑ i, patternEnergy Λ o u J Je i x) *
-      ‖U (ψ k) x‖ ^ 2) ∧ c' * ∑' x, (∑ i, patternEnergy Λ o u J Je i x) *
-        ‖U (ψ k) x‖ ^ 2 ≤ lam k - E₀ + δ := fun k ↦ by
-    have h1 := hform (ψ k) (hψ k) ((lam k : ℂ) • ψ k - (∑ i, quarkTerm b Λ plaq β t r i) (ψ k))
-      fun x ↦ by
-        have h2 := h.eigen k x
-        change (lam k : ℂ) * ψ k x - (∑ i, quarkTerm b Λ plaq β t r i) (ψ k) x = _
-        linear_combination -h2
-    have h2 : (⟪ψ k, (lam k : ℂ) • ψ k⟫_ℂ).re = lam k := by
-      rw [inner_smul_right, inner_self_eq_norm_sq_to_K, h.orthonormal.1 k]
-      simp
-    rwa [sub_add_cancel, h2, h.orthonormal.1 k, one_pow, mul_one, mul_one] at h1
-  have hlow : ∃ k, lam k ≤ E₀ + δ := by
-    obtain ⟨χ, hχF, hχ1, φ, hφ, hHχ⟩ := hχ
-    have h1 := hcompl χ hχF
-    rw [hχ1, one_pow] at h1
-    exact h.exists_eigenvalue_le hTs h1 hHχ hφ
+  obtain ⟨hUin, hidle, hrel, hlow⟩ := relative_eigenvectors hTs hUu hUF hform hχ h hψ hcompl
   -- the projections on the configurations with a bad link
   have hsUA : ∀ e, ‖U * cut (badLink Λ e) - cut (badLink Λ e) * U‖ ≤ 2 * σ := fun e ↦ by
     have h1 := hUA {.inr (Λ.src e), .inr (Λ.dst e)}
@@ -239,11 +284,7 @@ theorem MatterSites.IsQuarkModel.sum_mean_badLink_le_of_relative {G : Type*} [Gr
     calc _ ≤ σ * 2 * 1 := by gcongr
       _ = 2 * σ := by ring
   exact hE.sum_mean_badLink_le (Λ := Λ) hconn (ev := ev) (α := a) (r := R) (c := c')
-    (b₀ := b₀) (fun e k ↦ by rw [hm.add_eq]) hc' hb₀0 hR0 hs1 hs2 h hUin hsUA
-    (fun k x hx ↦ by
-      push Not at hx
-      obtain ⟨s, hs⟩ := hx
-      exact (hUF _ (hψ k)).2 x s hs) hrel hlow
+    (b₀ := b₀) (fun e k ↦ by rw [hm.add_eq]) hc' hb₀0 hR0 hs1 hs2 h hUin hsUA hidle hrel hlow
 
 /-- The arithmetic of the bound. -/
 private theorem badLink_arithmetic {N m : ℕ} {X c' R δ j σ ε : ℝ} (hX0 : 0 < X) (hj : 0 < j)
@@ -389,7 +430,7 @@ theorem IsLinkBasis.exists_sum_mean_badLink_le {G : Type*} [Group G] {n : Type*}
   have hτw : τ₀ * (θ / a) ≤ w :=
     (mul_le_mul_of_nonneg_right (by linarith) hx0.le).trans hxW
   set δ := 3 * j * Fintype.card (E ⊕ V) * Real.exp (-(1 / 2 * Fintype.card V)) with hδ
-  obtain ⟨U, E₀, hUu, hUF, hform, hχ, hUA⟩ := H (J := J) (j := j) (w := w)
+  obtain ⟨U, E₀, hUu, hUF, hform, hχ, hUA, -⟩ := H (J := J) (j := j) (w := w)
     (δ := δ) r hm hut htr hs hconn hp hCj hCt ha hθ hteq hβle hK hk hd (by
       rw [← hW]
       nth_rw 1 [hθx]
@@ -491,6 +532,22 @@ theorem IsLinkBasis.exists_isThermalFamily {G : Type*} [Group G] {n : Type um} [
   exact ⟨η, ψ, lam, p, z, ⟨h.orthonormal, h.eigen, hz, h.weight_eq, h.hasSum⟩, h.physical,
     h.complete⟩
 
+/-- **The Gibbs state on the gauge-invariant states** of the Hamiltonian
+`H = a ∑_e E_e² + ∑_i t_i` with one species of massless fermions at the inverse temperature `b₀`:
+`ψ_k` is an orthonormal basis of the gauge-invariant states of eigenvectors with the eigenvalues
+`λ_k`, and `p_k = e^{-b₀ λ_k} / z` with `∑_k p_k = 1`. -/
+def IsGaugeGibbs {G : Type*} [Group G] {n : Type*} [Fintype n] [LinearOrder n]
+    {D : G →* Matrix n n ℂ} {κ V E P η : Type*} [DecidableEq V] [DecidableEq E] [Fintype V]
+    [Fintype E] [Fintype P] (b : Module.Basis κ ℂ (Space D)) (ev : κ → ℝ) (o : κ) (Λ : Lattice V E)
+    (plaq : P → Σ x : V, Λ.Path x x) (β : P → ℂ) (t : E → ℂ) (a : ℝ) (r : V ↪ ℕ) (b₀ : ℝ)
+    (ψ : η → ConfigL2 (E ⊕ V) (κ × Finset n)) (lam p : η → ℝ) (z : ℝ) : Prop :=
+  IsThermalFamily (MatterLattice.latticeEnergy ev (fun _ ↦ a) fun _ _ ↦ 0)
+    (∑ i, quarkTerm b Λ plaq β t r i) b₀ ψ lam p z ∧
+  (∀ k, ψ k ∈ physicalSubspace b (FermionFock.basis n) Λ
+    (fun _ ↦ FermionFock.matter D) o ∅) ∧
+  ∀ x ∈ physicalSubspace b (FermionFock.basis n) Λ (fun _ ↦ FermionFock.matter D) o ∅,
+    HasSum (fun k ↦ ‖⟪ψ k, x⟫_ℂ‖ ^ 2) (‖x‖ ^ 2)
+
 /-- **Few bad links at low temperature for `SU(N)` with massless quarks.** Let `N ≥ 3`. There is an
 eigenbasis `b` of the electric energy of a link of `SU(N)`, such that for every dimension `D ≥ 1`,
 `K ≥ 1` and `ε > 0` there are `x₀ > 0`, `y₀ > 0` and `L₀` with the following property. Let `L ≥ L₀`
@@ -498,9 +555,9 @@ be even, let the hopping amplitudes on the torus `(ℤ/L)^D` be real with `|t_e|
 `0 < θ ≤ x₀ a`, and let the coefficients of the plaquettes be real with `|β_p| ≤ K θ`. Let `b₀` be
 an inverse temperature with `b₀ j ≥ y₀`, `j = θ²/(a C_F)`.
 
-* The Gibbs state on the gauge-invariant states exists: there is an orthonormal basis `ψ_k` of them
-  of eigenvectors of the Kogut–Susskind Hamiltonian with one species of massless fermions and no
-  truncation, with a finite partition function.
+* The Gibbs state on the gauge-invariant states exists (`LGT.YangMills.IsGaugeGibbs`): there is an
+  orthonormal basis `ψ_k` of them of eigenvectors of the Kogut–Susskind Hamiltonian with one species
+  of massless fermions and no truncation, with a finite partition function.
 * For every such basis, with the weights `p_k = e^{-b₀ λ_k} / z`, **the mean number of links
   `(x, y)` with `(n_x, n_y) ≠ (0, N), (N, 0)` is at most `ε D L^D`**.
 
@@ -521,18 +578,14 @@ theorem exists_sum_mean_badLink_le_torus {N : ℕ} (hN : 3 ≤ N)
         0 < a → 0 < θ → θ ≤ x₀ * a → (∀ e, star (t e) = t e) → (∀ e, ‖t e‖ = θ) →
         (∀ p, star (β p) = β p) → (∀ p, ‖β p‖ ≤ K * θ) →
         y₀ ≤ b₀ * (θ ^ 2 / (a * fundamentalCasimir (Fin N))) →
-        letI Gibbs {η : Type} (ψ : η → ConfigL2 (((Fin D → ZMod L) × Fin D) ⊕ (Fin D → ZMod L))
-            (κ × Finset (Fin N))) (lam p : η → ℝ) (z : ℝ) : Prop :=
-          IsThermalFamily (MatterLattice.latticeEnergy ev (fun _ ↦ a) fun _ _ ↦ 0)
-            (∑ i, quarkTerm b (hypercubicTorus L D) (hypercubicSquares L D) β t r i)
-              b₀ ψ lam p z ∧
-          (∀ k, ψ k ∈ physicalSubspace b (FermionFock.basis (Fin N)) (hypercubicTorus L D)
-            (fun _ ↦ FermionFock.matter (specialUnitaryHom (Fin N))) o ∅) ∧
-          ∀ x ∈ physicalSubspace b (FermionFock.basis (Fin N)) (hypercubicTorus L D)
-            (fun _ ↦ FermionFock.matter (specialUnitaryHom (Fin N))) o ∅,
-              HasSum (fun k ↦ ‖⟪ψ k, x⟫_ℂ‖ ^ 2) (‖x‖ ^ 2)
-        (∃ (η : Type) (ψ : η → _) (lam p : η → ℝ) (z : ℝ), Gibbs ψ lam p z) ∧
-        ∀ {η : Type} {ψ : η → _} {lam p : η → ℝ} {z : ℝ}, Gibbs ψ lam p z →
+        (∃ (η : Type) (ψ : η → ConfigL2 (((Fin D → ZMod L) × Fin D) ⊕ (Fin D → ZMod L))
+            (κ × Finset (Fin N))) (lam p : η → ℝ) (z : ℝ),
+          IsGaugeGibbs b ev o (hypercubicTorus L D) (hypercubicSquares L D) β t a r b₀
+            ψ lam p z) ∧
+        ∀ {η : Type} {ψ : η → ConfigL2 (((Fin D → ZMod L) × Fin D) ⊕ (Fin D → ZMod L))
+            (κ × Finset (Fin N))} {lam p : η → ℝ} {z : ℝ},
+          IsGaugeGibbs b ev o (hypercubicTorus L D) (hypercubicSquares L D) β t a r b₀
+            ψ lam p z →
           ∑ e, ∑' k, p k * ‖cut (badLink (hypercubicTorus L D) e) (ψ k)‖ ^ 2 ≤ ε * (D * L ^ D) := by
   obtain ⟨κ, b, ev, o, u₀, hb, ⟨f, hUl⟩, hu, hQ, hmodel⟩ := exists_quarkModel_specialUnitary hN μ hT
   refine ⟨κ, b, ev, o, hb, fun D hD K ε hK hε ↦ ?_⟩
