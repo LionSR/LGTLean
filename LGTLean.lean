@@ -136,6 +136,7 @@ import LGTLean.Examples.MinMaxGroundState
 import LGTLean.Examples.MinMaxLimit
 import LGTLean.Examples.MinMaxRate
 import LGTLean.Examples.NaiveFermion
+import LGTLean.Examples.OddFermionClustering
 import LGTLean.Examples.OneLink.AnalyticImplicit
 import LGTLean.Examples.OneLink.ChargeConcavity
 import LGTLean.Examples.OneLink.ChargeSlope
@@ -1895,6 +1896,7 @@ import LGTLean.Reduction.LocalStability
 import LGTLean.Reduction.LocalTail
 import LGTLean.Reduction.LocalTransfer
 import LGTLean.Reduction.LocalTruncation
+import LGTLean.Reduction.NetExtension
 import LGTLean.Reduction.OneComponentNorms
 import LGTLean.Reduction.ParityOrders
 import LGTLean.Reduction.PlanarSymmetry
