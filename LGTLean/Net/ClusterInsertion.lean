@@ -93,6 +93,23 @@ def insertion (t : E → ℝ) (I I' : Finset E) (O : Finset E) : ℝ :=
 /-- The couplings with the signs reversed on `I'`. -/
 def reversed (t : E → ℝ) (I' : Finset E) (e : E) : ℝ := if e ∈ I' then -t e else t e
 
+/-- The weight with reversed couplings. -/
+theorem coupledWeight_reversed (ht : ∀ e, 0 ≤ t e) {I' : Finset E} (hI' : ∀ e ∈ I', t e < 1)
+    (σ : V → ℤˣ) : coupledWeight S (reversed t I') σ =
+      (∏ e ∈ I', (1 - t e * spin (S e) σ) / (1 + t e * spin (S e) σ)) * coupledWeight S t σ := by
+  have h1 : ∀ e, 1 + reversed t I' e * spin (S e) σ = (if e ∈ I' then
+      (1 - t e * spin (S e) σ) / (1 + t e * spin (S e) σ) else 1) * (1 + t e * spin (S e) σ) :=
+    fun e ↦ by
+      rw [reversed]
+      split_ifs with he
+      · have h2 : 1 + t e * spin (S e) σ ≠ 0 := by
+          rcases spin_eq (S e) σ with h | h <;> rw [h] <;> linarith [ht e, hI' e he]
+        rw [div_mul_cancel₀ _ h2]
+        ring
+      · rw [one_mul]
+  rw [coupledWeight, prod_congr rfl fun e _ ↦ h1 e, prod_mul_distrib, prod_ite_mem, univ_inter]
+  rfl
+
 /-- **The mean of a product of insertions.** -/
 theorem mean_insertion (ht : ∀ e, 0 ≤ t e) {I I' : Finset E} (hI : ∀ e ∈ I, 0 < t e)
     (hI' : ∀ e ∈ I', t e < 1) (hII : Disjoint I I') :

@@ -645,6 +645,7 @@ import LGTLean.Examples.Z2Square.DualFourier
 import LGTLean.Examples.Z2Square.Duality
 import LGTLean.Examples.Z2Square.FermionSpinHamiltonian
 import LGTLean.Examples.Z2Square.FieldInterval
+import LGTLean.Examples.Z2Square.InsertedTrace
 import LGTLean.Examples.Z2Square.LocalIndistinguishability
 import LGTLean.Examples.Z2Square.OneScale
 import LGTLean.Examples.Z2Square.PhaseDiagram
@@ -1578,6 +1579,7 @@ import LGTLean.Net.ClassKernelOrder
 import LGTLean.Net.ClusterChains
 import LGTLean.Net.ClusterCounting
 import LGTLean.Net.ClusterGrowth
+import LGTLean.Net.ClusterInsertion
 import LGTLean.Net.ClusterLinking
 import LGTLean.Net.ClusterWeights
 import LGTLean.Net.CollapsedGraph

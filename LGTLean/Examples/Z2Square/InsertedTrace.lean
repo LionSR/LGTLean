@@ -1,0 +1,369 @@
+/-
+Copyright (c) 2026 LGTLean contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: LGTLean contributors
+-/
+import LGTLean.Examples.IsingTwoTimes
+import LGTLean.Examples.Z2Square.ClassicalModel
+import LGTLean.Net.ClusterInsertion
+import LGTLean.Net.CubicOscillation
+
+/-!
+# The toric code in two fields: local operators in the classical model
+
+`O = Π_{e ∈ G} Z_e Π_{e ∈ F} X_e` as a matrix on the configurations of the links
+(`LGT.Z2.localMatrix`). In the classical model of `LGTLean/Examples/Z2Square/ClassicalModel.lean`
+with the step `S = e^{D} e^{B}`, `D` diagonal and `B` the part with the flips, a factor `Z_e` is the
+spin of a link in space, and a factor `X_e` between two time slices reverses the sign of the
+coupling of the plaquette above `e`.
+
+* `LGT.Z2.trace_insertions`: the trace of a product of steps with factors `Z_e` in some slices and
+  flips `X_e` in some slabs is a sum over the spins with some couplings reversed.
+* `LGT.Z2.trace_word`: for two operators at the distance `n` in a time of `2 n` steps.
+* `LGT.Z2.mean_insertion_eq`: so by `LGT.SpinClusters.mean_insertion` it is a mean of the random
+  clusters of a product of functions of single cells.
+-/
+
+open Finset Matrix Filter LGT.Ising LGT.SpinClusters LGT.CubicCells
+open scoped Topology Matrix.Norms.Operator
+
+set_option linter.unusedDecidableInType false
+set_option linter.unusedFintypeInType false
+set_option linter.unusedSectionVars false
+
+noncomputable section
+
+namespace LGT.Z2
+
+open GroupElement
+
+variable {L : ℕ} [NeZero L]
+
+local notation "𝒞" => (ZMod L × ZMod L) × Bool → ℤˣ
+
+local notation "𝒢" => ZMod L × ZMod L → ℤˣ
+
+/-! ### Operators -/
+
+/-- The product of the signs of the links in `G`. -/
+def signProduct (G : Finset ((ZMod L × ZMod L) × Bool)) (g : 𝒞) : ℝ := ∏ e ∈ G, sgnR (g e)
+
+/-- The configuration that is `-1` on `F`. -/
+def flipOn (F : Finset ((ZMod L × ZMod L) × Bool)) : 𝒞 := fun e ↦ if e ∈ F then -1 else 1
+
+/-- **The operator** `Π_{e ∈ G} Z_e Π_{e ∈ F} X_e`. -/
+def localMatrix (G F : Finset ((ZMod L × ZMod L) × Bool)) : Matrix 𝒞 𝒞 ℝ :=
+  diagonal (signProduct G) * flipMatrix (flipOn F)
+
+theorem signProduct_empty : signProduct (L := L) ∅ = fun _ ↦ 1 := funext fun _ ↦ prod_empty
+
+theorem flipOn_empty : flipOn (L := L) ∅ = 1 := rfl
+
+/-! ### The cells -/
+
+variable {n : ℕ}
+
+/-- The plaquette above the link `e` in the slab after the time `z`. -/
+def slabCell (z : Fin (n + 1)) (e : (ZMod L × ZMod L) × Bool) :
+    (TorusVertex (timeSides L n) × Fin 3) ⊕ TorusLink (timeSides L n) :=
+  .inl (atTime e.1 z, if e.2 then 0 else 1)
+
+/-- The link `e` in space at the time `z`. -/
+def spaceCell (z : Fin (n + 1)) (e : (ZMod L × ZMod L) × Bool) :
+    (TorusVertex (timeSides L n) × Fin 3) ⊕ TorusLink (timeSides L n) :=
+  .inr (atTime e.1 z, linkDirection e.2)
+
+theorem atTime_injective {v v' : ZMod L × ZMod L} {z z' : Fin (n + 1)}
+    (h : atTime v z = atTime v' z') : v = v' ∧ z = z' :=
+  ⟨Prod.ext (congrFun h 0) (congrFun h 1), congrFun h 2⟩
+
+theorem slabCell_injective {z z' : Fin (n + 1)} {e e' : (ZMod L × ZMod L) × Bool}
+    (h : slabCell z e = slabCell z' e') : z = z' ∧ e = e' := by
+  obtain ⟨h1, h2⟩ := Prod.mk.inj (Sum.inl_injective h)
+  obtain ⟨h3, h4⟩ := atTime_injective h1
+  refine ⟨h4, Prod.ext h3 ?_⟩
+  revert h2
+  cases e.2 <;> cases e'.2 <;> simp
+
+theorem spaceCell_injective {z z' : Fin (n + 1)} {e e' : (ZMod L × ZMod L) × Bool}
+    (h : spaceCell z e = spaceCell z' e') : z = z' ∧ e = e' := by
+  obtain ⟨h1, h2⟩ := Prod.mk.inj (Sum.inr_injective h)
+  obtain ⟨h3, h4⟩ := atTime_injective h1
+  refine ⟨h4, Prod.ext h3 ?_⟩
+  revert h2
+  cases e.2 <;> cases e'.2 <;> simp [linkDirection]
+
+theorem spin_spaceCell (z : Fin (n + 1)) (e : (ZMod L × ZMod L) × Bool)
+    (σ : TorusLink (timeSides L n) → ℤˣ) :
+    spin (torusSet (timeSides L n) (spaceCell z e)) σ = sgnR (spacePart σ z e) := by
+  rw [spaceCell, torusSet, spin, prod_singleton]
+  rfl
+
+theorem spin_slabCell (hL : 1 < L) (hn : 0 < n) (z : Fin (n + 1))
+    (e : (ZMod L × ZMod L) × Bool) (σ : TorusLink (timeSides L n) → ℤˣ) :
+    spin (torusSet (timeSides L n) (slabCell z e)) σ =
+      sgnR (gaugeAct (Λ := squareTorus L) (timePart σ z) (spacePart σ z) e *
+        spacePart σ (z + 1) e) := by
+  have hN := one_lt_timeSides (n := n) hL hn
+  obtain ⟨v, d⟩ := e
+  cases d
+  · rw [show slabCell z (v, false) = .inl (atTime v z, 1) from rfl, spin_plaquette hN]
+    change sgnR (σ (atTime v z, 2)) * sgnR (σ (torusShift (atTime v z) 2, 0)) *
+      sgnR (σ (torusShift (atTime v z) 0, 2)) * sgnR (σ (atTime v z, 0)) = _
+    rw [torusShift_zero, torusShift_two, gaugeAct, sgnR_mul', sgnR_mul', sgnR_mul',
+      Int.units_inv_eq_self]
+    change _ = sgnR (σ (atTime v z, 2)) * sgnR (σ (atTime v z, 0)) *
+      sgnR (σ (atTime (v.1 + 1, v.2) z, 2)) * sgnR (σ (atTime v (z + 1), 0))
+    ring
+  · rw [show slabCell z (v, true) = .inl (atTime v z, 0) from rfl, spin_plaquette hN]
+    change sgnR (σ (atTime v z, 1)) * sgnR (σ (torusShift (atTime v z) 1, 2)) *
+      sgnR (σ (torusShift (atTime v z) 2, 1)) * sgnR (σ (atTime v z, 2)) = _
+    rw [torusShift_one, torusShift_two, gaugeAct, sgnR_mul', sgnR_mul', sgnR_mul',
+      Int.units_inv_eq_self]
+    change _ = sgnR (σ (atTime v z, 2)) * sgnR (σ (atTime v z, 1)) *
+      sgnR (σ (atTime (v.1, v.2 + 1) z, 2)) * sgnR (σ (atTime v (z + 1), 1))
+    ring
+
+/-! ### The trace with insertions -/
+
+/-- One step of the transfer matrix. -/
+def stepMatrix (L : ℕ) [NeZero L] (κ b J s : ℝ) :
+    Matrix ((ZMod L × ZMod L) × Bool → ℤˣ) ((ZMod L × ZMod L) × Bool → ℤˣ) ℝ :=
+  NormedSpace.exp (diagonal (diagonalPart b s)) * NormedSpace.exp (flipPart κ J)
+
+/-- A flip after a step. -/
+theorem stepMatrix_mul_flip_apply (κ b J s : ℝ) (c g g' : 𝒞) :
+    (stepMatrix L κ b J s * flipMatrix c) g g' =
+      stepConstant L κ b J s * ∑ k, stepWeight κ b J s g (g' * c) k := by
+  rw [Matrix.mul_apply, sum_eq_single (g' * c)]
+  · rw [flipMatrix_apply, ite_eq_left (by
+      rw [mul_assoc, show c * c = 1 from funext fun _ ↦ Int.units_mul_self _, mul_one]), mul_one]
+    exact step_apply κ b J s g _
+  · intro h _ hh
+    rw [flipMatrix_apply, ite_eq_right fun h1 ↦ hh (by
+      rw [h1, mul_assoc, show c * c = 1 from funext fun _ ↦ Int.units_mul_self _, mul_one]),
+      mul_zero]
+  · exact fun h ↦ (h (mem_univ _)).elim
+
+/-- The factor of a reversed coupling. -/
+def reversal (t x : ℝ) : ℝ := (1 - t * x) / (1 + t * x)
+
+theorem stepWeight_mul_flip {κ b J s : ℝ} (hκ : 0 < κ) (g g' : 𝒞) (k : 𝒢)
+    (F : Finset ((ZMod L × ZMod L) × Bool)) :
+    stepWeight κ b J s g (g' * flipOn F) k = stepWeight κ b J s g g' k *
+      ∏ e ∈ F, reversal (Real.exp (-(2 * κ)))
+        (sgnR (gaugeAct (Λ := squareTorus L) k g e * g' e)) := by
+  set t := Real.exp (-(2 * κ)) with ht
+  have ht0 : 0 < t := Real.exp_pos _
+  have ht1 : t < 1 := Real.exp_lt_one_iff.2 (by linarith)
+  have h1 : ∀ e, 1 + t * sgnR (gaugeAct (Λ := squareTorus L) k g e * (g' * flipOn F) e) =
+      (1 + t * sgnR (gaugeAct (Λ := squareTorus L) k g e * g' e)) * if e ∈ F then
+        reversal t (sgnR (gaugeAct (Λ := squareTorus L) k g e * g' e)) else 1 := fun e ↦ by
+    rw [Pi.mul_apply, ← mul_assoc, sgnR_mul' _ (flipOn F e), flipOn]
+    set x := sgnR (gaugeAct (Λ := squareTorus L) k g e * g' e) with hx
+    split_ifs with he
+    · have h2 : 1 + t * x ≠ 0 := by
+        rcases sgnR_eq (gaugeAct (Λ := squareTorus L) k g e * g' e) with h | h <;>
+          rw [hx, h] <;> linarith
+      rw [reversal, mul_div_cancel₀ _ h2]
+      simp [sgnR]
+      ring
+    · simp [sgnR]
+  rw [stepWeight, stepWeight, ← ht, prod_congr rfl fun e _ ↦ h1 e, prod_mul_distrib, prod_ite_mem,
+    univ_inter]
+  ring
+
+/-- **The trace of a product of steps with insertions**: factors `Z_e`, `e ∈ G z`, in the slice `z`
+and flips `X_e`, `e ∈ F z`, in the slab after it. -/
+theorem trace_insertions (hL : 1 < L) (hn : 0 < n) {κ : ℝ} (hκ : 0 < κ) (b J s : ℝ)
+    (G F : ℕ → Finset ((ZMod L × ZMod L) × Bool)) :
+    ((List.range (n + 1)).map fun i ↦ diagonal (signProduct (G i)) *
+      (stepMatrix L κ b J s * flipMatrix (flipOn (F i)))).prod.trace =
+        stepConstant L κ b J s ^ (n + 1) * ∑ σ, (∏ z : Fin (n + 1), ∏ e ∈ G z,
+          spin (torusSet (timeSides L n) (spaceCell z e)) σ) *
+            ((∏ z : Fin (n + 1), ∏ e ∈ F z, reversal (Real.exp (-(2 * κ)))
+              (spin (torusSet (timeSides L n) (slabCell z e)) σ)) *
+                coupledWeight (torusSet (timeSides L n))
+                  (cellCoupling (plaqCoupling κ b) (linkCoupling J s)) σ) := by
+  rw [trace_prod_range]
+  have h1 : ∀ (i : ℕ) (g g' : 𝒞), (diagonal (signProduct (G i)) *
+      (stepMatrix L κ b J s * flipMatrix (flipOn (F i)))) g g' =
+        signProduct (G i) g * (stepConstant L κ b J s *
+          ∑ k, stepWeight κ b J s g (g' * flipOn (F i)) k) := fun i g g' ↦ by
+    rw [diagonal_mul, stepMatrix_mul_flip_apply]
+  simp only [h1]
+  rw [← Equiv.sum_comp (pathEquiv L n).symm, Fintype.sum_prod_type, mul_sum]
+  refine sum_congr rfl fun u _ ↦ ?_
+  rw [prod_mul_distrib, prod_mul_distrib, prod_const, card_univ, Fintype.card_fin, prod_univ_sum,
+    Fintype.piFinset_univ, mul_left_comm, mul_sum]
+  congr 1
+  refine sum_congr rfl fun k _ ↦ ?_
+  have h2 := (pathEquiv L n).apply_symm_apply (u, k)
+  have h3 : spacePart ((pathEquiv L n).symm (u, k)) = u := congrArg Prod.fst h2
+  have h4 : timePart ((pathEquiv L n).symm (u, k)) = k := congrArg Prod.snd h2
+  simp only [spin_spaceCell, spin_slabCell hL hn, coupledWeight_eq_prod_step hL hn, h3, h4,
+    stepWeight_mul_flip hκ, prod_mul_distrib]
+  rw [mul_comm (∏ z : Fin (n + 1), stepWeight κ b J s (u z) (u (z + 1)) (k z))]
+  rfl
+
+/-! ### Two operators -/
+
+theorem prod_range_word {M : Type*} [Monoid M] (P Q R S : M) (a b : ℕ) {A : ℕ → M} (h0 : A 0 = P)
+    (h1 : A (a + 1) = Q) (h2 : A (a + 2) = R) (h : ∀ i, i ≠ 0 → i ≠ a + 1 → i ≠ a + 2 → A i = S) :
+    ((List.range (a + b + 3)).map A).prod = P * S ^ a * Q * R * S ^ b := by
+  have h3 : ((List.range (a + 1)).map A).prod = P * S ^ a := by
+    rw [List.range_succ_eq_map, List.map_cons, List.prod_cons, List.map_map, h0]
+    congr 1
+    rw [List.map_congr_left (g := fun _ ↦ S) fun i hi ↦ ?_, List.map_const', List.prod_replicate,
+      List.length_range]
+    have := List.mem_range.1 hi
+    exact h (i + 1) (by omega) (by omega) (by omega)
+  have h4 : ((List.range b).map (A ∘ fun x ↦ a + 1 + 1 + 1 + x)).prod = S ^ b := by
+    rw [List.map_congr_left (g := fun _ ↦ S) fun i hi ↦ ?_, List.map_const', List.prod_replicate,
+      List.length_range]
+    exact h (a + 1 + 1 + 1 + i) (by omega) (by omega) (by omega)
+  rw [show a + b + 3 = a + 1 + 1 + 1 + b by omega, List.range_add, List.map_append,
+    List.prod_append, List.map_map, h4, List.range_succ, List.map_append, List.prod_append,
+    List.range_succ, List.map_append, List.prod_append, h3]
+  simp only [List.map_cons, List.map_nil, List.prod_cons, List.prod_nil, mul_one]
+  rw [h1, h2]
+
+/-- **Two local operators in the transfer matrix**: `Π_{G₀} Z` in the slice `0`, `Π_{F₀} X` in the
+slab after it, `Π_{F₁} X` in the slab after the time `a + 1` and `Π_{G₁} Z` in the slice `a + 2`. -/
+def wordMatrix (S : Matrix 𝒞 𝒞 ℝ) (G₀ F₀ G₁ F₁ : Finset ((ZMod L × ZMod L) × Bool)) (a b : ℕ) :
+    Matrix 𝒞 𝒞 ℝ :=
+  (diagonal (signProduct G₀) * (S * flipMatrix (flipOn F₀))) * S ^ a *
+    (S * flipMatrix (flipOn F₁)) * (diagonal (signProduct G₁) * S) * S ^ b
+
+/-- The links of the two operators. -/
+def signCells (G₀ G₁ : Finset ((ZMod L × ZMod L) × Bool)) (z z' : Fin (n + 1)) :
+    Finset ((TorusVertex (timeSides L n) × Fin 3) ⊕ TorusLink (timeSides L n)) :=
+  G₀.image (spaceCell z) ∪ G₁.image (spaceCell z')
+
+/-- The plaquettes of the flips of the two operators. -/
+def flipCells (F₀ F₁ : Finset ((ZMod L × ZMod L) × Bool)) (z z' : Fin (n + 1)) :
+    Finset ((TorusVertex (timeSides L n) × Fin 3) ⊕ TorusLink (timeSides L n)) :=
+  F₀.image (slabCell z) ∪ F₁.image (slabCell z')
+
+theorem prod_signCells {G₀ G₁ : Finset ((ZMod L × ZMod L) × Bool)} {z z' : Fin (n + 1)}
+    (h : z ≠ z') (f : (TorusVertex (timeSides L n) × Fin 3) ⊕ TorusLink (timeSides L n) → ℝ) :
+    ∏ e ∈ signCells G₀ G₁ z z', f e =
+      (∏ e ∈ G₀, f (spaceCell z e)) * ∏ e ∈ G₁, f (spaceCell z' e) := by
+  rw [signCells, prod_union, prod_image fun _ _ _ _ h' ↦ (spaceCell_injective h').2,
+    prod_image fun _ _ _ _ h' ↦ (spaceCell_injective h').2]
+  refine disjoint_left.2 fun x hx hx' ↦ ?_
+  obtain ⟨e, -, rfl⟩ := mem_image.1 hx
+  obtain ⟨e', -, h'⟩ := mem_image.1 hx'
+  exact h (spaceCell_injective h').1.symm
+
+theorem prod_flipCells {F₀ F₁ : Finset ((ZMod L × ZMod L) × Bool)} {z z' : Fin (n + 1)}
+    (h : z ≠ z') (f : (TorusVertex (timeSides L n) × Fin 3) ⊕ TorusLink (timeSides L n) → ℝ) :
+    ∏ e ∈ flipCells F₀ F₁ z z', f e =
+      (∏ e ∈ F₀, f (slabCell z e)) * ∏ e ∈ F₁, f (slabCell z' e) := by
+  rw [flipCells, prod_union, prod_image fun _ _ _ _ h' ↦ (slabCell_injective h').2,
+    prod_image fun _ _ _ _ h' ↦ (slabCell_injective h').2]
+  refine disjoint_left.2 fun x hx hx' ↦ ?_
+  obtain ⟨e, -, rfl⟩ := mem_image.1 hx
+  obtain ⟨e', -, h'⟩ := mem_image.1 hx'
+  exact h (slabCell_injective h').1.symm
+
+theorem disjoint_signCells_flipCells (G₀ G₁ F₀ F₁ : Finset ((ZMod L × ZMod L) × Bool))
+    (z z' y y' : Fin (n + 1)) : Disjoint (signCells G₀ G₁ z z') (flipCells F₀ F₁ y y') := by
+  refine disjoint_left.2 fun x hx hx' ↦ ?_
+  simp only [signCells, flipCells, mem_union, mem_image] at hx hx'
+  rcases hx with ⟨e, -, rfl⟩ | ⟨e, -, rfl⟩ <;> rcases hx' with ⟨e', -, h⟩ | ⟨e', -, h⟩ <;>
+    simp [spaceCell, slabCell] at h
+
+/-- **Two local operators as a mean of the random clusters.** -/
+theorem mean_insertion_eq (hL : 1 < L) {κ b J s : ℝ} (hκ : 0 < κ) (hb : 0 ≤ b) (hJ : 0 ≤ J)
+    (hs : 0 < s) (G₀ F₀ G₁ F₁ : Finset ((ZMod L × ZMod L) × Bool)) (a r : ℕ) :
+    SpinClusters.mean (torusSet (timeSides L (a + r + 2)))
+      (couplingProb (cellCoupling (plaqCoupling κ b) (linkCoupling J s)))
+        (insertion (cellCoupling (plaqCoupling κ b) (linkCoupling J s))
+          (signCells G₀ G₁ 0 ⟨a + 2, by omega⟩) (flipCells F₀ F₁ 0 ⟨a + 1, by omega⟩)) =
+      (wordMatrix (stepMatrix L κ b J s) G₀ F₀ G₁ F₁ a r).trace /
+        (stepMatrix L κ b J s ^ (a + r + 3)).trace := by
+  set n := a + r + 2 with hn
+  set t : (TorusVertex (timeSides L n) × Fin 3) ⊕ TorusLink (timeSides L n) → ℝ :=
+    cellCoupling (plaqCoupling κ b) (linkCoupling J s) with ht
+  have hn0 : 0 < n := by omega
+  have ht0 : ∀ e, 0 ≤ t e := by
+    rintro (⟨x, k⟩ | ⟨x, i⟩)
+    exacts [(plaqCoupling_mem hκ.le hb k).1, (linkCoupling_mem hJ hs.le i).1]
+  have h1t : Real.exp (-(2 * κ)) < 1 := Real.exp_lt_one_iff.2 (by linarith)
+  have hslab : ∀ (z : Fin (n + 1)) (e : (ZMod L × ZMod L) × Bool),
+      t (slabCell z e) = Real.exp (-(2 * κ)) := fun z ⟨v, d⟩ ↦ by cases d <;> rfl
+  have hspace : ∀ (z : Fin (n + 1)) (e : (ZMod L × ZMod L) × Bool),
+      t (spaceCell z e) = Real.tanh s := fun z ⟨v, d⟩ ↦ by cases d <;> rfl
+  have hsign : ∀ e ∈ signCells G₀ G₁ 0 (⟨a + 2, by omega⟩ : Fin (n + 1)), 0 < t e := fun x hx ↦ by
+    rcases mem_union.1 hx with hx | hx <;> obtain ⟨e, -, rfl⟩ := mem_image.1 hx <;> rw [hspace] <;>
+      exact GroupElement.tanh_pos hs
+  have hflip : ∀ e ∈ flipCells F₀ F₁ 0 (⟨a + 1, by omega⟩ : Fin (n + 1)), t e < 1 := fun x hx ↦ by
+    rcases mem_union.1 hx with hx | hx <;> obtain ⟨e, -, rfl⟩ := mem_image.1 hx <;> rwa [hslab]
+  have hz1 : (0 : Fin (n + 1)) ≠ ⟨a + 1, by omega⟩ := fun h ↦ by
+    have := congrArg Fin.val h
+    simp at this
+  have hz2 : (0 : Fin (n + 1)) ≠ ⟨a + 2, by omega⟩ := fun h ↦ by
+    have := congrArg Fin.val h
+    simp at this
+  have hmean := mean_insertion (S := torusSet (timeSides L n)) ht0 hsign hflip
+    (disjoint_signCells_flipCells _ _ _ _ _ _ _ _)
+  refine hmean.trans ?_
+  -- the numerator
+  set S := stepMatrix L κ b J s with hS
+  let G : ℕ → Finset ((ZMod L × ZMod L) × Bool) := fun i ↦
+    if i = 0 then G₀ else if i = a + 2 then G₁ else ∅
+  let F : ℕ → Finset ((ZMod L × ZMod L) × Bool) := fun i ↦
+    if i = 0 then F₀ else if i = a + 1 then F₁ else ∅
+  have hG : ∀ i, i ≠ 0 → i ≠ a + 2 → G i = ∅ := fun i h h' ↦ by simp [G, h, h']
+  have hF : ∀ i, i ≠ 0 → i ≠ a + 1 → F i = ∅ := fun i h h' ↦ by simp [F, h, h']
+  have hd1 : (diagonal (signProduct (L := L) ∅) : Matrix 𝒞 𝒞 ℝ) = 1 := by
+    rw [signProduct_empty]
+    exact diagonal_one
+  have hf1 : flipMatrix (flipOn (L := L) ∅) = 1 := by rw [flipOn_empty, map_one]
+  have h1 := trace_insertions (L := L) hL hn0 hκ b J s G F
+  have hw : ((List.range (n + 1)).map fun i ↦ diagonal (signProduct (G i)) *
+      (S * flipMatrix (flipOn (F i)))).prod = wordMatrix S G₀ F₀ G₁ F₁ a r :=
+    prod_range_word (diagonal (signProduct G₀) * (S * flipMatrix (flipOn F₀)))
+      (S * flipMatrix (flipOn F₁)) (diagonal (signProduct G₁) * S) S a r (by simp [G, F])
+        (by simp [G, F, hd1]) (by simp [G, F, hf1]) fun i h h' h'' ↦ by
+          rw [hG i h h'', hF i h h', hd1, hf1, Matrix.one_mul, Matrix.mul_one]
+  rw [← hS, hw] at h1
+  -- the denominator
+  have h2 := trace_step_pow (L := L) hL hn0 κ b J s fun _ ↦ 1
+  have h3 : (diagonal fun _ ↦ 1 : Matrix 𝒞 𝒞 ℝ) = 1 := diagonal_one
+  rw [h3, Matrix.one_mul] at h2
+  simp only [one_mul] at h2
+  have h4 : ∀ f : Fin (n + 1) → ℝ, ∀ i₁ : Fin (n + 1), 0 ≠ i₁ → (∀ z, z ≠ 0 → z ≠ i₁ → f z = 1) →
+      ∏ z, f z = f 0 * f i₁ := fun f i₁ hi hf ↦ by
+    rw [← prod_subset (subset_univ {0, i₁}) fun z _ hz ↦ hf z (fun h ↦ hz (by simp [h]))
+      fun h ↦ hz (by simp [h]), prod_pair hi]
+  have h5 : ∀ σ : TorusLink (timeSides L n) → ℤˣ,
+      ∏ z : Fin (n + 1), ∏ e ∈ G z, spin (torusSet (timeSides L n) (spaceCell z e)) σ =
+        ∏ e ∈ signCells G₀ G₁ 0 (⟨a + 2, by omega⟩ : Fin (n + 1)),
+          spin (torusSet (timeSides L n) e) σ := fun σ ↦ by
+    rw [prod_signCells hz2 fun e ↦ spin (torusSet (timeSides L n) e) σ,
+      h4 _ ⟨a + 2, by omega⟩ hz2 fun z hz hz' ↦ by
+        rw [hG z (fun h ↦ hz (Fin.ext h)) fun h ↦ hz' (Fin.ext h), prod_empty]]
+    simp [G]
+  have h6 : ∀ σ : TorusLink (timeSides L n) → ℤˣ,
+      ∏ z : Fin (n + 1), ∏ e ∈ F z, reversal (Real.exp (-(2 * κ)))
+        (spin (torusSet (timeSides L n) (slabCell z e)) σ) =
+        ∏ e ∈ flipCells F₀ F₁ 0 (⟨a + 1, by omega⟩ : Fin (n + 1)),
+          (1 - t e * spin (torusSet (timeSides L n) e) σ) /
+            (1 + t e * spin (torusSet (timeSides L n) e) σ) := fun σ ↦ by
+    rw [prod_flipCells hz1 fun e ↦ (1 - t e * spin (torusSet (timeSides L n) e) σ) /
+      (1 + t e * spin (torusSet (timeSides L n) e) σ),
+      h4 _ ⟨a + 1, by omega⟩ hz1 fun z hz hz' ↦ by
+        rw [hF z (fun h ↦ hz (Fin.ext h)) fun h ↦ hz' (Fin.ext h), prod_empty]]
+    simp only [hslab]
+    simp [F, reversal]
+  simp only [h5, h6] at h1
+  change _ = _ / (S ^ (n + 1)).trace
+  rw [h1, hS, stepMatrix, h2, mul_div_mul_left _ _ (pow_pos (stepConstant_pos _ _ _ _) _).ne']
+  simp only [coupledWeight_reversed ht0 hflip]
+  rfl
+
+end LGT.Z2
+
+end
