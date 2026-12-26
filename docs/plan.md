@@ -2912,8 +2912,16 @@ Stage 16, started:
   gauge-invariant states with a splitting of at most `6 (D + 1) L^D e^{-L^D/2} j`, the gap `(1 - ε) 2 D N j`,
   `j = θ²/(a C_F)`, a small electric energy of every link, and two values of the density at every vertex
   (`Examples/MasslessVacuaTorus.lean`, `LGT.YangMills.exists_hasTwoVacua_torus`; `Examples/MasslessVacua.lean`)
-- [ ] the area law for a selected vacuum of massless quarks in two dimensions, from this and the area law for a
-  Hamiltonian with additional local terms
+- [x] the area law for all states of several nearly degenerate vacua on the torus, from the gap above them, the bound
+  of the electric energies and a local order parameter (`Examples/VacuumAreaLawTorus.lean`,
+  `LGT.YangMills.IsLinkBasis.exists_fermionEntropy_le_vacua_torus`)
+- [ ] a vacuum and a false vacuum with a small mass: the general theorem is proved (`Reduction/VacuumPairStates.lean`,
+  `LGT.PatternGap.exists_vacuum_isGappedGroundSpaceOn`), its hypotheses for quarks are not
+- [x] the same on every connected lattice with two colours (`LGT.YangMills.exists_hasTwoVacua_specialUnitary`), and
+  **the area law for massless quarks on the `L × L` torus**, `L` even and large, `N ≥ 3`, at strong coupling, for both
+  vacua and all their superpositions, with a constant that does not depend on `L`
+  (`Examples/MasslessVacuaSquare.lean`, `LGT.YangMills.exists_areaLaw_massless_squareTorus`)
+- [ ] one basis of the low space for the densities at all vertices
 - [x] pure `SU(N)` without truncation, the electric energy alone: the gap of one link is
   `C_F = (N² − 1)/(2N)`, the least nonzero eigenvalue of `H_E` on gauge-invariant states is `(g²/2) C_F` times
   the girth, and the energy of a static quark and antiquark is `(g²/2) C_F dist(x, y)`

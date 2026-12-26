@@ -148,6 +148,7 @@ import LGTLean.Examples.MPS.GlobalSymmCounterexample
 import LGTLean.Examples.MPS.NonUnitaryGauge
 import LGTLean.Examples.MPS.SU2Gauss
 import LGTLean.Examples.MasslessVacua
+import LGTLean.Examples.MasslessVacuaSquare
 import LGTLean.Examples.MasslessVacuaTorus
 import LGTLean.Examples.MatterClustering
 import LGTLean.Examples.MatterLatticePlanar
@@ -1157,6 +1158,7 @@ import LGTLean.Net.CenteredPrimitive
 import LGTLean.Net.ChannelMass
 import LGTLean.Net.Charge
 import LGTLean.Net.ChargeCost
+import LGTLean.Net.ChargeTransport
 import LGTLean.Net.ChiralCurrent
 import LGTLean.Net.CircuitControl
 import LGTLean.Net.CircuitSubspace
@@ -1848,6 +1850,8 @@ import LGTLean.Reduction.BoxCompression
 import LGTLean.Reduction.BoxEntropy
 import LGTLean.Reduction.BoxEntropyBasis
 import LGTLean.Reduction.ChargeConjugation
+import LGTLean.Reduction.ChargeEnds
+import LGTLean.Reduction.ChargeIndex
 import LGTLean.Reduction.ChirpedGaussLaw
 import LGTLean.Reduction.ClusterAlgebra
 import LGTLean.Reduction.ClusterEquation
@@ -2083,7 +2087,9 @@ import LGTLean.Reduction.NetExtension
 import LGTLean.Reduction.OneComponentNorms
 import LGTLean.Reduction.OperatorEntropy
 import LGTLean.Reduction.OrderParameterValues
+import LGTLean.Reduction.OrthonormalNear
 import LGTLean.Reduction.ParityOrders
+import LGTLean.Reduction.PatternBasis
 import LGTLean.Reduction.PatternGap
 import LGTLean.Reduction.PatternTransport
 import LGTLean.Reduction.PatternVacua
