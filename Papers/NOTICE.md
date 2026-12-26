@@ -348,6 +348,7 @@ their publishers. The top-level `LICENSE` does not apply to them.
 | [arXiv:2408.05261v2](https://arxiv.org/abs/2408.05261v2) | Theory of metastable states in many-body quantum systems | C. Yin, F. M. Surace, A. Lucas | `main_revise_arxiv.tex` | non-exclusive-distrib 1.0 |
 | [arXiv:cond-mat/9709068v1](https://arxiv.org/abs/cond-mat/9709068v1) | Decay of Superconducting and Magnetic Correlations in One- and Two-Dimensional Hubbard Models | Tohru Koma, Hal Tasaki | `decay.tex` | assumed 1991–2003 |
 | [arXiv:hep-lat/9902034v1](https://arxiv.org/abs/hep-lat/9902034v1) | Symmetries and spectrum of SU(2) Lattice Gauge Theory at finite chemical potential | Simon Hands, John B. Kogut, Maria-Paola Lombardo, Susan E. Morrison | `su2.tex` | assumed 1991–2003 |
+| [arXiv:hep-lat/9604002v1](https://arxiv.org/abs/hep-lat/9604002v1) | Lattice Regularization of the Chiral Schwinger Model | Christof Gattringer | `9604002.tex` | assumed 1991-2003 |
 
 arXiv:2410.18947, arXiv:2206.08909 and arXiv:2110.06942 are published under CC BY 4.0 and could be vendored with
 attribution; they are kept link only so that the directory has one rule.

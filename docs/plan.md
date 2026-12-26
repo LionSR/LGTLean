@@ -3950,6 +3950,11 @@ arXiv:1710.11101v4 in an `SO(6)` spin field the determinant is nonnegative for e
 (`LGT.MirrorFermion.exists_det_overlapBasis_eq_ofReal`), without the assumption on its zeros made in the source,
 and the partition function of the mirror sector is positive (`LGT.MirrorFermion.mirrorPartition_pos`).
 
+**Chiral Schwinger model with interpolated gauge fields** (`Models/ChiralSchwinger/`, same record): the kernel of the
+effective lattice action of arXiv:hep-lat/9604002v1 has a determinant with positive real part for all couplings and
+momenta if and only if `a > 1` (`LGT.ChiralSchwinger.re_det_kernel_pos_iff`); the source has `a ≥ 2`. Left: the continuum
+limit.
+
 **Two fermion determinants** (same record): for the two-dimensional fermion of arXiv:hep-lat/0001011v5 the product
 `det Λ · ∏_x det U₀(x)` is nonnegative for every `U(N)` gauge field
 (`LGT.TimeEvolutionFermion.exists_det_fermionMatrix_mul_eq_ofReal`, `Models/TimeEvolutionFermion/`); the canonical

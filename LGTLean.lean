@@ -624,6 +624,8 @@ import LGTLean.Models.ChargedScalar.QuarticDynamics
 import LGTLean.Models.ChargedScalar.QuarticSpectrum
 import LGTLean.Models.ChargedScalar.SelfAdjoint
 import LGTLean.Models.ChargedScalar.StrongCoupling
+import LGTLean.Models.ChiralSchwinger.InterpolatedKernel
+import LGTLean.Models.ChiralSchwinger.InversePropagator
 import LGTLean.Models.CompactGroupFermion.Hypercubic
 import LGTLean.Models.CompactGroupFermion.LoopMethod
 import LGTLean.Models.CompactGroupFermion.Rotation
@@ -972,11 +974,16 @@ import LGTLean.Models.TJz.Bulk
 import LGTLean.Models.TJz.Correlations
 import LGTLean.Models.TJz.Defs
 import LGTLean.Models.TJz.TimeAverage
+import LGTLean.Models.TileChain.Defs
+import LGTLean.Models.TileChain.Fragments
+import LGTLean.Models.TileChain.Growth
 import LGTLean.Models.TimeEvolutionFermion.Boost
 import LGTLean.Models.TimeEvolutionFermion.Determinant
 import LGTLean.Models.TimeEvolutionFermion.Positivity
 import LGTLean.Models.TransferMatrix.GroupGaussian
 import LGTLean.Models.TransferMatrix.GroupRoots
+import LGTLean.Models.TransferMatrix.HeatEstimates
+import LGTLean.Models.TransferMatrix.HeatFamily
 import LGTLean.Models.TransferMatrix.LinkWeights
 import LGTLean.Models.TransferMatrix.LocalEnergy
 import LGTLean.Models.TransferMatrix.SmoothExpansion

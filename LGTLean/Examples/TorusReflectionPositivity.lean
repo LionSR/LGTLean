@@ -348,8 +348,8 @@ a real number with **`β ≤ 0`** and `|β| ≤ K θ`, let `b₀` be an inverse 
 **multiples `L ≥ L₁` of four**, for the staggered hopping amplitudes with **antiperiodic boundary
 conditions in all directions** (`LGT.YangMills.staggeredHopping θ`) and the coefficient `β` of all
 plaquettes, the Gibbs state on the gauge-invariant states with the staggered mass `m` exists, and
-the average over the torus of the staggered density in it is at least `1 - ε` for `m > 0` and at most
-`-(1 - ε)` for `m < 0`.
+the average over the torus of the staggered density in it is at least `1 - ε` for `m > 0` and at
+most `-(1 - ε)` for `m < 0`.
 
 `x₀` and `y₀` do not depend on `m`, `L₁` does. The links are not truncated. -/
 theorem exists_thermal_firstOrderTransition_of_nonpos {N : ℕ} (hN : 3 ≤ N)

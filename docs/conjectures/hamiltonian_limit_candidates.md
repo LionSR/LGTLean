@@ -471,3 +471,23 @@ highly desirable to establish these properties rigorously, if possible."
 * Checked numerically before the proof, for `N = 2, 3, 4`, three values of `m₀` and both boundary conditions, with 150
   random fields each: the phase is `1` to rounding.
 * No proof was found in one web search.
+
+**7. The chiral Schwinger model with interpolated gauge fields: the kernel is invertible exactly for `a > 1` (Lean).**
+Gattringer, arXiv:hep-lat/9604002v1, `9604002.tex`. The effective action of the lattice gauge field, with the continuum
+determinant of the interpolated field, is quadratic with a complex kernel; `D(q)` is its determinant at the momentum `q`
+and `a` the parameter of Jackiw and Rajaraman. Lemma 1 (lines 1228–1257): `Re D(q) > 0` for `a ≥ 2`. Lines 704–707: "for the
+model in the continuum the determinant is real and positive for `a > 1`. We were not able to extend the proof given in the
+Appendix to values `a > 1`."
+
+* In Lean (`LGTLean/Models/ChiralSchwinger/`): `LGT.ChiralSchwinger.re_det_inversePropagator_pos`, `Re D(q) > 0` for every
+  `a > 1`, `g ≠ 0` and `q₁, q₂ ∉ 2πℤ`, for the matrix (4.7) of the source. `LGT.ChiralSchwinger.re_det_kernel_pos` and
+  `isUnit_kernel`: the same for the kernel of the gauge field itself, at every `q ∉ (2πℤ)²`, so its propagator exists.
+* The range is sharp. `LGT.ChiralSchwinger.re_det_kernel_pos_iff`: the real part is positive for all `g > 0` and all `q` if and
+  only if `a > 1`. At `a = 1` the kernel is singular on the line `q₁ = π` (`det_kernel_one_eq_zero`).
+* Proof. With `b = a - 1` the real part is `g² b t (m₁² A + m₂² B) + g⁴ b² A B + g⁴ Z²`, with positive lattice sums `A`, `B`, `t` and a
+  real one `Z`. The source has the terms already: in (A.7) the last one, `½ r² s² (r₁s₂ + r₂s₁)²`, is estimated by zero, but its
+  sum over the Brillouin zones contains the missing `r² s² r₁² s₂²` and what is left of it is a square.
+* Not in Lean: the continuum limit of the source, which it states for `a ≥ 2`. It excludes `a < 2` because of Lemma 1, so
+  on paper the argument appears to extend to `a > 1`; this was not checked line by line.
+* Checked numerically before the proof with (4.7) as printed: 60 random `q`, `g` and `a ∈ (1, 2.2)`; the formula agrees to `10⁻⁹`.
+* No later proof was found in one web search. The step is elementary.
