@@ -136,6 +136,8 @@ On the other hand this norm is at most `d_r`. **The square is at most the produc
 
 *What does not work.* If one cuts off the heights in `B_r` at a level `M_r` that grows with `r`, the differences `Q_{r+1} K_{r+1} - Q_r K_r` are small on `χ` but not in norm. Then the factor `d_r²` in the first bound of (a) is lost: the state of `R ∖ B_r` conditioned on a rare event in `B_r` may have a large entropy.
 
+*In Lean so far, for general terms that change the heights by at most one, fermions included.* The growth of the heights in (c): `LGT.LocalCutoff.norm_exp_height_propagator_le` for `H`, and `LGT.LocalCutoff.norm_exp_height_propagator_add_le` for `H + h_j`. The tails in (d) for a vector `∫ f(t) y(t) dt` whose integrand has these bounds, and their interpolation: `LGT.LocalCutoff.norm_cut_height_integral_le`, `LGT.LocalCutoff.norm_sq_cut_height_integral_le`. The mean energy of a site from the tails: `LGT.LocalCutoff.potentialEnergy_le_of_tails`. **Not in Lean:** the application to `D_r χ`, and the entropy sum (a).
+
 *For Lean.* The entropy inequalities in (a) hold for vectors cut off to finite boxes, where they are in QICLean, and pass to the limit by `LGT.BoxEntropy.tendsto_regionEntropy_boxState`; a cutoff by a box does not increase the weighted entropy. The variational bound is `LGT.siteEntropy_le_of_energy`.
 
 ## Theorem B: low states in different sectors of an on-site symmetry

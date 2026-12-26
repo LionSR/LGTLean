@@ -5,6 +5,7 @@ Authors: LGTLean contributors
 -/
 import LGTLean.Net.FilterTail
 import LGTLean.Reduction.HeightGrowth
+import LGTLean.Reduction.SiteEnergyEntropy
 
 /-!
 # The heights after a filtered evolution
@@ -23,11 +24,14 @@ If in addition `‖x‖ ≤ d`, then `‖1_{f_e > M} x‖² ≤ d C' e^{-c' (M +
 (`LGT.LocalCutoff.norm_sq_cut_height_integral_le`), so that the moments of the height are small if
 `x` is.
 
+A bound of the tails is a bound of the mean of every energy `u ≤ c₀ (1 + f)^a` of the site
+(`LGT.LocalCutoff.potentialEnergy_le_of_tails`).
+
 The file mentions no gauge theory and belongs in QICLean.
 -/
 
 open ManyBody MeasureTheory SpectralFilter LGT.FluxTail
-open scoped lp
+open scoped lp ENNReal
 
 noncomputable section
 
@@ -92,6 +96,47 @@ theorem norm_sq_cut_height_integral_le {p : ℕ} (hp : 1 ≤ p) {w : ℝ} (hw : 
   exact mul_le_mul ((norm_cut_apply_le _ _).trans hd)
     (norm_cut_height_integral_le hp hw hs hy hy2 hC hv hyw M) (norm_nonneg _)
     ((norm_nonneg _).trans hd)
+
+/-- **The mean energy of a site from the tails of its height**: if `u ≤ c₀ (1 + f)^a` and
+`‖1_{f_e > M} x‖² ≤ T_M`, then `⟨x, u_e x⟩ ≤ c₀ (‖x‖² + ∑_M (2 + M)^a T_M)`. -/
+theorem potentialEnergy_le_of_tails {u : κ → ℝ} {c₀ : ℝ} (hc₀ : 0 ≤ c₀) {a : ℕ}
+    (hu : ∀ l, u l ≤ c₀ * (1 + f l) ^ a) {x : ConfigL2 𝔼 κ} {T : ℕ → ℝ}
+    (hT : ∀ M, ‖cut {k : 𝔼 → κ | M < f (k e)} x‖ ^ 2 ≤ T M) :
+    potentialEnergy (fun k : 𝔼 → κ ↦ u (k e)) x ≤ ENNReal.ofReal c₀ *
+      (ENNReal.ofReal (‖x‖ ^ 2) + ∑' M : ℕ, ENNReal.ofReal ((2 + M) ^ a * T M)) := by
+  have hsq : ∀ y : ConfigL2 𝔼 κ, ENNReal.ofReal (‖y‖ ^ 2) = ∑' k, ENNReal.ofReal (‖y k‖ ^ 2) :=
+    fun y ↦ by
+      rw [← tsum_norm_sq, ENNReal.ofReal_tsum_of_nonneg (fun _ ↦ sq_nonneg _)
+        (FluxTail.summable_norm_sq y)]
+  -- the weight is a sum over the levels
+  have hpt : ∀ k : 𝔼 → κ, ENNReal.ofReal (u (k e)) * ENNReal.ofReal (‖x k‖ ^ 2) ≤
+      ENNReal.ofReal c₀ * (ENNReal.ofReal (‖x k‖ ^ 2) + ∑' M : ℕ, ENNReal.ofReal ((2 + M) ^ a) *
+        ENNReal.ofReal (‖cut {k : 𝔼 → κ | M < f (k e)} x k‖ ^ 2)) := fun k ↦ by
+    have h1 : ENNReal.ofReal ((1 + f (k e)) ^ a) * ENNReal.ofReal (‖x k‖ ^ 2) ≤
+        ENNReal.ofReal (‖x k‖ ^ 2) + ∑' M : ℕ, ENNReal.ofReal ((2 + M) ^ a) *
+          ENNReal.ofReal (‖cut {k : 𝔼 → κ | M < f (k e)} x k‖ ^ 2) := by
+      rcases hf : f (k e) with _ | m
+      · simp
+      · refine le_trans ?_ (le_trans (le_tsum _ m) le_add_self)
+        rw [cut_apply_of_mem (show k ∈ {k : 𝔼 → κ | m < f (k e)} by
+          change m < f (k e)
+          omega)]
+        refine mul_le_mul_left (ENNReal.ofReal_le_ofReal (le_of_eq ?_)) _
+        push_cast
+        ring
+    calc _ ≤ ENNReal.ofReal c₀ * ENNReal.ofReal ((1 + f (k e)) ^ a) *
+          ENNReal.ofReal (‖x k‖ ^ 2) := by
+          rw [← ENNReal.ofReal_mul hc₀]
+          exact mul_le_mul_left (ENNReal.ofReal_le_ofReal (hu _)) _
+      _ ≤ _ := by
+          rw [mul_assoc]
+          exact mul_le_mul_right h1 _
+  simp only [potentialEnergy, ENNReal.ofReal_mul' (sq_nonneg _)]
+  refine (tsum_le_tsum hpt).trans ?_
+  rw [ENNReal.tsum_mul_left, tsum_add, ← hsq, tsum_comm]
+  refine mul_le_mul_right (add_le_add le_rfl (tsum_le_tsum fun M ↦ ?_)) _
+  rw [ENNReal.tsum_mul_left, ← hsq, ← ENNReal.ofReal_mul (by positivity)]
+  exact ENNReal.ofReal_le_ofReal (mul_le_mul_of_nonneg_left (hT M) (by positivity))
 
 end LocalCutoff
 
