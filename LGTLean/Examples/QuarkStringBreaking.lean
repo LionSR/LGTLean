@@ -17,9 +17,10 @@ hypercubic torus of any dimension `d ≥ 1` and side `L`, without truncation of 
 `H = a Σ_e E_e² + Σ_p (β_p tr U_p + h.c.) + Σ_x m_x ψ†_x ψ_x + Σ_e (t_e ψ†_x U_e ψ_y + h.c.)`,
 
 with `|β_p|, |t_e| ≤ θ` and a staggered mass, `m_x = ± M` with opposite signs at neighbouring
-vertices, which exists for even `L` (`LGT.YangMills.exists_isStaggeredMass`). Let `E₀` be the lowest energy, `E(x, y)` the one with a static quark at `x` and a static
-antiquark at `y ≠ x`, `r` the distance of `x` and `y`, `σ = a C_F` with `C_F = (N² - 1)/(2N)`, and
-`Δ = min(σ, M)`. If `256 e N d θ ≤ Δ`, then
+vertices, which exists for even `L` (`LGT.YangMills.exists_isStaggeredMass`). Let `E₀` be the lowest
+energy, `E(x, y)` the one with a static quark at `x` and a static antiquark at `y ≠ x`, `r` the
+distance of `x` and `y`, `σ = a C_F` with `C_F = (N² - 1)/(2N)`, and `Δ = min(σ, M)`.
+If `256 e N d θ ≤ Δ`, then
 
 `(1 - 64 e N d θ/Δ) min(σ r, 2 M) ≤ E(x, y) - E₀ ≤ min(σ r, 2 M + 2 σ + 16 N d θ)`
 
