@@ -2335,6 +2335,8 @@ import LGTLean.Realization.WeightGap
 import LGTLean.Realization.WilsonLoopAlgebra
 import LGTLean.Reduction.AddedTerms
 import LGTLean.Reduction.ArcWeight
+import LGTLean.Reduction.AsymptoticBand
+import LGTLean.Reduction.AsymptoticVectors
 import LGTLean.Reduction.BandCovariance
 import LGTLean.Reduction.BandFrame
 import LGTLean.Reduction.BandGraph
