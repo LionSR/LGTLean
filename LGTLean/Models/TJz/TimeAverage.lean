@@ -130,7 +130,8 @@ theorem exists_timeAverage (L : ℕ) (t J : ℝ) : ∃ A : Fin L → Fin L → �
     ∀ v : Fin L → ℝ,
       9 / (2 * L) * ∑ k ∈ range L, (∑ j, v j * extra L j k) ^ 2 ≤
         ∑ i, ∑ j, v i * v j * (A i j - conjectured L i j) := by
-  obtain ⟨A, hA, hM⟩ := ManyBody.exists_tendsto_mean_trace (isHermitian_hamiltonian (L := L) t J) (X := spinZ) isHermitian_spinZ
+  obtain ⟨A, hA, hM⟩ := ManyBody.exists_tendsto_mean_trace
+    (isHermitian_hamiltonian (L := L) t J) (X := spinZ) isHermitian_spinZ
   refine ⟨fun i j ↦ A i j / 3 ^ L, fun i j ↦ ?_, fun v ↦ ?_⟩
   · refine ((hA i j).div_const (3 ^ L)).congr fun T ↦ ?_
     rw [timeMean, intervalIntegral.integral_div, mul_div_assoc]

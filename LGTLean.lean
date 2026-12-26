@@ -415,6 +415,11 @@ import LGTLean.Models.Schwinger.Species
 import LGTLean.Models.Schwinger.Truncation
 import LGTLean.Models.StaggeredRing.Shift
 import LGTLean.Models.StaggeredRing.Translation
+import LGTLean.Models.TJz.Binomial
+import LGTLean.Models.TJz.Bulk
+import LGTLean.Models.TJz.Correlations
+import LGTLean.Models.TJz.Defs
+import LGTLean.Models.TJz.TimeAverage
 import LGTLean.Models.TruncatedU1.Defs
 import LGTLean.Models.TruncatedU1.GaussProtection
 import LGTLean.Models.TruncatedU1.GaussProtectionHypercubic
@@ -578,6 +583,7 @@ import LGTLean.Net.Leakage.LightConeSimulation
 import LGTLean.Net.Leakage.LightConeTruncation
 import LGTLean.Net.Leakage.LightConeUnbounded
 import LGTLean.Net.Leakage.LocalObservable
+import LGTLean.Net.Leakage.MazurBound
 import LGTLean.Net.Leakage.Monomial
 import LGTLean.Net.Leakage.OddObservable
 import LGTLean.Net.Leakage.Resonance
