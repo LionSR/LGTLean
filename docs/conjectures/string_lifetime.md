@@ -49,7 +49,7 @@ Remarks on the points that could go wrong.
 ## 3. Lemma 2: the reference inside `X` has to be a state, not a set of labels
 
 For the chain the projection `P_X` on the reference *labels* in `X` was used, with `P_X A P_X = c P_X` on the gauge-invariant states. **For `D ≥ 2` this is false.** Let `v` be a vertex between two links of `S` that are both in `X`, and let a link at `v` outside `X` carry the adjoint representation. Then the two links of the string can be coupled at `v` to the adjoint
-representation instead of a singlet, and a gauge-invariant operator on `X` can have different values on the two couplings. It does not help to add all links at such vertices to `X`: the family of the sets has to be closed under unions of sets that meet, and for sets that contain the star of every vertex of the string that they touch this fails, unless they contain all of the string.
+representation instead of a singlet, and a gauge-invariant operator on `X` can have different values on the two couplings. It does not help to ask that `X` contains all links at such vertices: the recursion forms unions of sets that meet, and in a union there can be a new vertex between two links of the string whose other links are missing.
 
 **The repair.** Let `Π_X` be the projection on the reference labels in `X` **and on the singlet of the two colours at every vertex between two links of `S ∩ X`**. It is local, even and gauge invariant, `Π_X Ω = Ω`, and `Π_Z Π_X = Π_Z` for `X ⊆ Z`.
 
