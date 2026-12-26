@@ -314,6 +314,7 @@ their publishers. The top-level `LICENSE` does not apply to them.
 | [arXiv:2209.06031v7](https://arxiv.org/abs/2209.06031v7) | Spontaneous Mass Generation and Chiral Symmetry Breaking in a Lattice Nambu–Jona-Lasinio Model | Y. Goto, T. Koma | `main.tex` | arXiv nonexclusive |
 | [arXiv:1410.0235v1](https://arxiv.org/abs/1410.0235v1) | Loop formulation of supersymmetric Yang-Mills quantum mechanics | Kyle Steinhauer, Urs Wenger | `lfoSYMQM.tex` | non-exclusive-distrib 1.0 |
 | [arXiv:2502.14421v2](https://arxiv.org/abs/2502.14421v2) | Bootstrapping SU(3) Lattice Yang-Mills Theory | Yuanhong Guo, Zeyu Li, Gang Yang, Guorui Zhu | `BootstrapSU3_JHEP_v2.tex` | non-exclusive-distrib 1.0 |
+| [arXiv:hep-lat/0001011v5](https://arxiv.org/abs/hep-lat/0001011v5) | Determinant of a new fermionic action on a lattice - (I) | A. Takami, T. Hashimoto, M. Horibe, A. Hayashi | `fdnm_qed_all.tex` | assumed 1991-2003 |
 
 arXiv:2410.18947, arXiv:2206.08909 and arXiv:2110.06942 are published under CC BY 4.0 and could be vendored with
 attribution; they are kept link only so that the directory has one rule.

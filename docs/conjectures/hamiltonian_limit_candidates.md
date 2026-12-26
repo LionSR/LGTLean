@@ -408,3 +408,44 @@ Yukawa coupling; `h` is the ratio of the Majorana to the Dirac coupling.
   configurations, both signs for `h = 0.5, 0.9` and `N = 3, 4`.
 * No earlier proof was found (two web searches and the later papers of the authors). Kikukawa, arXiv:1710.11101v4, argues
   for a semidefinite determinant in a different model, with an `SO(6)` spin field.
+
+## Fourth search: positivity of fermion determinants without proof
+
+2026-12-26. The TeX sources of 500 arXiv papers on mirror fermions, symmetric mass generation, staggered and overlap
+Yukawa models, supersymmetric lattice models and sign problems, found by keyword, were searched for claims of positivity
+that the authors state without proof. The search is not complete.
+
+**4. A two-dimensional lattice fermion without doublers: true, and the phase is known for every gauge field (Lean).**
+Takami, Hashimoto, Horibe and Hayashi, arXiv:hep-lat/0001011v5, end of Section III: "We conclude that our fermion
+determinant `det Λ(x)` in (1+1)-dimensions is real and positive for U(1) gauge group under the T- or the GT-condition and
+for SU(N) gauge group without any conditions, though we have only a plausible reason for the positivity." Here
+`Λ = 1 - S₀† U_E` with the covariant shift `S₀` in time and a Euclidean time evolution operator `U_E` built from the
+spatial shift; the conditions restrict the temporal links.
+
+* In Lean (`LGTLean/Models/TimeEvolutionFermion/`):
+  `LGT.TimeEvolutionFermion.exists_det_fermionMatrix_mul_eq_ofReal`. For every lattice size, every `r > 0` and every
+  gauge field in `U(N)`, `det Λ · ∏_x det U₀(x) ≥ 0`. This is stronger than the claim: no condition is needed to know
+  the phase. For `SU(N)`, and for `U(1)` if the product of the temporal links is `1`, it gives `det Λ ≥ 0`
+  (`LGT.TimeEvolutionFermion.exists_det_fermionMatrix_eq_ofReal`).
+* *Correction.* The GT-condition is that the total phase of `det S₀` is `2πn`. For odd `n` the product of the temporal
+  links is `-1` and the determinant is not positive but `≤ 0`. The simulations of the source have `n = 0`.
+* Proof. With `K = σ₂ ⊗ 1` one has `U_E K U_E = K - P` with an operator `P ≥ 0`, while the unitary `S₀` preserves `K`. An
+  additional strict factor makes `S₀ψ = U_E ψ` impossible, so the determinant does not vanish along a path of
+  unitary matrices from `S₀` to `-1`, where it is positive. Its phase follows from `Γ₃ U_E Γ₃ = U_E⁻¹`. The factor is then
+  removed by continuity. The source gives an argument by eigenvalue pairs, which fails for eigenvalues on the unit circle.
+* Checked numerically with the matrix of the source: 500 random `U(1)` fields on lattices up to `4 × 4`, and 500 with
+  the product `-1`.
+* No proof was found: the second paper of the authors, arXiv:hep-lat/0003006, quotes the result and proves the
+  positivity for `SU(2)`. One web search.
+
+**5. Supersymmetric Yang–Mills quantum mechanics, sector without fermions: true (Lean).** Steinhauer and Wenger,
+arXiv:1410.0235v1, `lfoSYMQM.tex`, line 1026: "it seems that at least `det D_{n_f=0}[U, X_i]` is also positive, although we
+do not have any proof."
+
+* In Lean: `LGT.SYMQuantumMechanics.exists_prod_det_yukawa_eq_ofReal`
+  (`LGTLean/Models/SYMQuantumMechanics/ZeroFermionSector.lean`). `∏_t det Φ(t) ≥ 0` for all Hermitian fields. The
+  Yukawa matrix `Φ` commutes with `σ₂` followed by complex conjugation, of square `-1`, since `Tr(T^a [X, T^b])` is
+  imaginary; so its determinant is not negative. The proof is short; the authors' remark on the other sectors, that they
+  need not be positive, is not treated.
+* No proof was found in one web search. "Positive" is again to be read as "not negative".
+
