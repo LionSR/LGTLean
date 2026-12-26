@@ -2542,6 +2542,7 @@ import LGTLean.Reduction.ParityOrders
 import LGTLean.Reduction.PathKernels
 import LGTLean.Reduction.PathPolymers
 import LGTLean.Reduction.PatternBasis
+import LGTLean.Reduction.PatternBalance
 import LGTLean.Reduction.PatternGap
 import LGTLean.Reduction.PatternLevels
 import LGTLean.Reduction.PatternTransport
