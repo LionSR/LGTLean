@@ -644,10 +644,12 @@ import LGTLean.Examples.Z2Square.DualDecay
 import LGTLean.Examples.Z2Square.DualFourier
 import LGTLean.Examples.Z2Square.Duality
 import LGTLean.Examples.Z2Square.FermionSpinHamiltonian
+import LGTLean.Examples.Z2Square.FieldInterval
 import LGTLean.Examples.Z2Square.LocalIndistinguishability
 import LGTLean.Examples.Z2Square.OneScale
 import LGTLean.Examples.Z2Square.PhaseDiagram
 import LGTLean.Examples.Z2Square.QuantumDouble
+import LGTLean.Examples.Z2Square.RareShells
 import LGTLean.Examples.Z2Square.SecondField
 import LGTLean.Examples.Z2Square.ShellInputs
 import LGTLean.Examples.Z2Square.StrongCoupling
@@ -660,6 +662,7 @@ import LGTLean.Examples.Z2Square.TorusGroundSpace
 import LGTLean.Examples.Z2Square.TorusLoops
 import LGTLean.Examples.Z2Square.TrivialPhase
 import LGTLean.Examples.Z2Square.TwoFieldDuality
+import LGTLean.Examples.Z2Square.TwoFieldOrder
 import LGTLean.Examples.Z2Square.TwoFieldPhases
 import LGTLean.Examples.Z2Square.WilsonLoops
 import LGTLean.Examples.Z4Square
