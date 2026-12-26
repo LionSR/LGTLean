@@ -155,7 +155,8 @@ def fluxTerms (I : B → Finset 𝔼) (hJ : 0 < J) (hh : ∀ b x, h b x = 0 ∨ 
     (2⁻¹ : ℂ) • commFamily (fluxGenerator I hJ hh T) (creatorPair h I T) X + Q X
 
 /-- **One step for a stage.** The new terms are the old ones without the creators, and terms of size
-`150 (u / δ) a`. -/
+`150 (u / δ) a`. The last statement gives the terms `Q` of higher order as a series of iterated
+commutators. -/
 theorem IsFluxStage.exists_next (hs : IsFluxStage h I J 𝒞 c a u T τ k)
     (h𝒞 : IsPatternSpace h I 𝒞 n₀) (hJ : 0 < J) (hh : ∀ b x, h b x = 0 ∨ J ≤ h b x) (hδ : 0 < δ)
     (hc : 2 * δ ≤ c) (hu0 : 0 ≤ u) (hua : u ≤ a) (hu : u ≤ δ / 400) :
@@ -171,8 +172,14 @@ theorem IsFluxStage.exists_next (hs : IsFluxStage h I J 𝒞 c a u T τ k)
       (∀ (F : Submodule ℂ (ConfigL2 𝔼 κ)), IsClosed (F : Set (ConfigL2 𝔼 κ)) →
         (∀ X, ∀ A ∈ 𝒞 X, ∀ ψ ∈ F, A ψ ∈ F) → ∀ ψ ∈ F, U ψ ∈ F) ∧
       IsQuasiLocalAbove h I J 𝒞 c (c - 2 * δ) (132 * (u / δ)) U ∧ IsNearlyLocal 𝒞 (4 * u) U ∧
-      HasConjBound 𝒞 c (2 * u) U ∧ HasLocalInverse 𝒞 c (2 * δ) (132 * (u / δ)) U := by
-  obtain ⟨U, Q, q, hQ, hQs, hQw, hU, hF, hUQ, hUN, hUC₁, hUC₂, -⟩ :=
+      HasConjBound 𝒞 c (2 * u) U ∧ HasLocalInverse 𝒞 c (2 * δ) (132 * (u / δ)) U ∧
+      ∀ X, HasSum (fun n : ℕ ↦ (((n + 2).factorial : ℝ)⁻¹ : ℂ) •
+          (commFamily (fluxGenerator I hJ hh T))^[n + 1]
+            (commFamily (fluxGenerator I hJ hh T) (diagonalPair h I T)) X +
+        ((((n + 2).factorial : ℝ)⁻¹ - ((n + 3).factorial : ℝ)⁻¹ : ℝ) : ℂ) •
+          (commFamily (fluxGenerator I hJ hh T))^[n + 1]
+            (commFamily (fluxGenerator I hJ hh T) (creatorPair h I T)) X) (Q X) := by
+  obtain ⟨U, Q, q, hQ, hQs, hQw, hU, hF, hUQ, hUN, hUC₁, hUC₂, hser⟩ :=
     exists_flux_step h𝒞 hJ hh hs.bounded
     hs.isSelfAdjoint hs.creator_nonneg hs.creator_column hs.weight hs.creator_weight hδ hc hu0
     hua hu
@@ -241,7 +248,7 @@ theorem IsFluxStage.exists_next (hs : IsFluxStage h I J 𝒞 c a u T τ k)
         (HasColumn.add (hRb.column X) (hAb.column X) fun _ ↦ zero_le_one).mono
           fun l ↦ le_of_eq (by ring)⟩,
       fun X ↦ (hRs X).add (hAs X), hAb.nonneg, fun X ↦ ?_, fun e ↦ ?_, hαw⟩, ?_, hF, hUQ,
-    hUN, hUC₁, hUC₂⟩
+    hUN, hUC₁, hUC₂, hser⟩
   · rw [creatorPart_add, creatorPart_diagonalPair (hs.isSelfAdjoint X), zero_add]
     exact hasColumn_creatorPart hJ.le (hAb.column X)
   · have h1 := ((((hs.weight.add how).mono hRb.nonneg (by linarith : c - 2 * δ ≤ c) le_rfl).add
@@ -297,7 +304,7 @@ theorem exists_flux_steps (h𝒞 : IsPatternSpace h I 𝒞 n₀) (hJ : 0 < J)
       intro _
       have hs : IsFluxStage h I J 𝒞 c a a T τ τ :=
         ⟨hT, hTs, hT.nonneg, fun X ↦ hasColumn_creatorPart hJ.le (hT.column X), hτw, hτw⟩
-      obtain ⟨U, Q, q, α, hQ, hQw, -, -, hs', hU, hF, hUQ, hUN, hUC, hUI⟩ :=
+      obtain ⟨U, Q, q, α, hQ, hQw, -, -, hs', hU, hF, hUQ, hUN, hUC, hUI, -⟩ :=
         hs.exists_next h𝒞 hJ hh hδ (by nlinarith) ha0 le_rfl (by nlinarith)
       have hq : a / δ = r / 1100 := by rw [hr]; ring
       have hsize : 132 * (a / δ) ≤ r - r ^ (0 + 2) := by
@@ -342,7 +349,7 @@ theorem exists_flux_steps (h𝒞 : IsPatternSpace h I 𝒞 n₀) (hJ : 0 < J)
         nlinarith
       have hs₁ : IsFluxStage h I J 𝒞 (c - 2 * (j + 1) * δ) (7 * a) v T₁ τ₁ k :=
         hs.mono le_rfl (by linarith) le_rfl
-      obtain ⟨U', Q, q, α, -, -, hAb, hαw, hs', hU', hF', hUQ', hUN', hUC', hUI'⟩ :=
+      obtain ⟨U', Q, q, α, -, -, hAb, hαw, hs', hU', hF', hUQ', hUN', hUC', hUI', -⟩ :=
         hs₁.exists_next h𝒞 hJ hh hδ (by nlinarith) hv0 (by linarith) (by nlinarith)
       have hq : 150 * (v / δ) * (7 * a) = 1050 / 1100 * (r * v) := by
         rw [hr]; ring
