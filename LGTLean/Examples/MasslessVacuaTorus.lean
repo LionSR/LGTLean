@@ -16,9 +16,11 @@ hypercubic torus `(ℤ/L)^D`, without a truncation of the links:
 `H = a ∑_e E_e² + ∑_e t_e (ψ†_x U_e ψ_y + h.c.) + ∑_p β_p (tr U_p + h.c.)`, `|t_e| = θ`,
 `|β_p| ≤ K θ`.
 
-`LGT.YangMills.exists_hasTwoVacua_torus`: **for `N ≥ 3`, `D ≥ 1`, `K ≥ 1` and `0 < ε < 1` there are
-`x₀ > 0` and `L₀` such that for `θ ≤ x₀ a` and all even `L ≥ L₀` there are exactly two low energies
-on the gauge-invariant states.** With `j = θ²/(a C_F)`, `C_F = (N² - 1)/(2 N)`, and `J = N j`,
+`LGT.YangMills.exists_hasTwoVacua_torus`, a special case of
+`LGT.YangMills.exists_hasTwoVacua_specialUnitary` for all lattices with two colours: **for `N ≥ 3`,
+`D ≥ 1`, `K ≥ 1` and `0 < ε < 1` there are `x₀ > 0` and `L₀` such that for `θ ≤ x₀ a` and all even
+`L ≥ L₀` there are exactly two low energies on the gauge-invariant states.** With `j = θ²/(a C_F)`,
+`C_F = (N² - 1)/(2 N)`, and `J = N j`,
 
 * their distance is at most `6 (D + 1) L^D e^{-L^D/2} j`, and all other energies are at least
   `(1 - ε) 2 D J` above the lower one: a gap of the order `t²/a` that does not depend on `L`,
@@ -133,7 +135,7 @@ private theorem exists_size {B w₀ C R ε : ℝ} (hB : 0 ≤ B) (hw₀ : 0 < w�
       _ ≤ ε := h6
 
 /-- `6 q n e^{-n/2}` tends to zero. -/
-private theorem exists_volume (q : ℕ) {w : ℝ} (hw : 0 < w) :
+theorem exists_volume (q : ℕ) {w : ℝ} (hw : 0 < w) :
     ∃ n₀ : ℕ, ∀ n : ℕ, n₀ ≤ n → 6 * (q * n : ℝ) * Real.exp (-(1 / 2 * n)) ≤ w := by
   have h1 : Tendsto (fun x : ℝ ↦ x ^ 1 * Real.exp (-x)) atTop (𝓝 0) :=
     Real.tendsto_pow_mul_exp_neg_atTop_nhds_zero 1
@@ -332,6 +334,109 @@ theorem IsLinkBasis.exists_hasTwoVacua {G : Type*} [Group G] {n : Type*} [Fintyp
     have h11 := abs_nonneg (m i - m j)
     nlinarith
 
+/-- **`SU(N)`, `N ≥ 3`, with massless quarks on every large lattice with two colours.** There is an
+eigenbasis `b` of the electric energy of a link of `SU(N)`, such that for all numbers `k`, `d`, `q`,
+`w ≥ 1`, `K ≥ 1` and `0 < ε < 1` there are `x₀ > 0` and `n₀` with the following property. Let the
+lattice be connected, with a two-colouring `s`, at least `n₀` vertices and `q` links and vertices
+for each vertex. Let the plaquettes have four different links, different ones for different
+plaquettes, let the supports of the terms have at most `k` sites and a site be in at most `d` of
+them. For all numbers of fermions `0` or `N` at the vertices, other than the two patterns, let at
+least `w` links have equal ends, in the sense of the energy `LGT.wallEnergy`. Let the hopping
+amplitudes be real, `|t_e| = θ`, `0 < θ ≤ x₀ a`, and let the coefficients of the plaquettes be real,
+`|β_p| ≤ K θ`. Then there are two vacua (`LGT.YangMills.HasTwoVacua`) with a splitting of at most
+`6 (|E| + |V|) e^{-|V|/2} j` and the gap `(1 - ε) w N j`, `j = θ²/(a C_F)`. -/
+theorem exists_hasTwoVacua_specialUnitary {N : ℕ} (hN : 3 ≤ N)
+    [MeasurableSpace (specialUnitaryGroup (Fin N) ℂ)] [BorelSpace (specialUnitaryGroup (Fin N) ℂ)]
+    (μ : Measure (specialUnitaryGroup (Fin N) ℂ)) [IsProbabilityMeasure μ] [μ.IsMulLeftInvariant]
+    [μ.IsOpenPosMeasure] {ι : Type*} [Fintype ι] [DecidableEq ι]
+    {T : ι → lieAlgebra (specialUnitaryHom (Fin N))} (hT : IsColourBasis T) :
+    ∃ (κ : Type) (b : Module.Basis κ ℂ (Space (specialUnitaryHom (Fin N)))) (ev : κ → ℝ) (o : κ),
+      IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup T b ev o
+        (fundamentalCasimir (Fin N)) ∧
+      ∀ (k d q : ℕ) {w K ε : ℝ}, 1 ≤ w → 1 ≤ K → 0 < ε → ε < 1 →
+      ∃ (x₀ : ℝ) (n₀ : ℕ), 0 < x₀ ∧ ∀ {V E P : Type} [DecidableEq V] [DecidableEq E]
+        [Fintype V] [Fintype E] [Fintype P] [Nontrivial V] {Λ : Lattice V E}
+        {plaq : P → Σ x : V, Λ.Path x x} {β : P → ℂ} {t : E → ℂ} {s : V → Bool} {a θ : ℝ}
+        (r : V ↪ ℕ), n₀ ≤ Fintype.card V → Fintype.card (E ⊕ V) = q * Fintype.card V →
+        (∀ e, s (Λ.dst e) = !s (Λ.src e)) →
+        (∀ A : Set V, (∀ e, Λ.src e ∈ A ↔ Λ.dst e ∈ A) → (∀ v, v ∈ A) ∨ ∀ v, v ∉ A) →
+        (∀ p, (plaq p).2.linkList.Nodup) → (∀ p, (plaq p).2.steps.length = 4) →
+        (∀ p, 2 ≤ (plaq p).2.links.card) →
+        (∀ p p', (plaq p).2.links = (plaq p').2.links → p = p') →
+        (∀ i, (quarkSites Λ plaq i).card ≤ k) →
+        (∀ s, (Finset.univ.filter fun i ↦ s ∈ quarkSites Λ plaq i).card ≤ d) →
+        (∀ m : V → ℕ, (∀ v, m v = 0 ∨ m v = N) → (∃ v, m v ≠ if s v then N else 0) →
+          (∃ v, m v ≠ if s v then 0 else N) →
+            w ≤ ∑ e, wallEnergy N (m (Λ.src e)) (m (Λ.dst e))) →
+        0 < a → 0 < θ → θ ≤ x₀ * a → (∀ e, star (t e) = t e) → (∀ e, ‖t e‖ = θ) →
+        (∀ p, star (β p) = β p) → (∀ p, ‖β p‖ ≤ K * θ) →
+        HasTwoVacua b ev o Λ plaq β t a r
+          (6 * Fintype.card (E ⊕ V) * Real.exp (-(Fintype.card V / 2)) *
+            (θ ^ 2 / (a * fundamentalCasimir (Fin N))))
+          ((1 - ε) * (w * N) * (θ ^ 2 / (a * fundamentalCasimir (Fin N)))) ε := by
+  have : NeZero N := ⟨by omega⟩
+  have : Nontrivial (Fin N) := Fin.nontrivial_iff_two_le.2 (by omega)
+  obtain ⟨κ, b, ev, o, u₀, hb, ⟨f, hUl⟩, hu, hdual, hQ, hmodel⟩ := exists_isQuarkModel_torus hN μ hT
+  refine ⟨κ, b, ev, o, hb, ?_⟩
+  intro k d q w K ε hw hK hε hε1
+  set C := fundamentalCasimir (Fin N) with hCdef
+  have hC : 0 < C := fundamentalCasimir_pos
+  have hN3 : (3 : ℝ) ≤ N := by exact_mod_cast hN
+  obtain ⟨x₀, n₀, hx₀, H⟩ := hb.exists_hasTwoVacua hT hC (fun g ↦ g.2.2) hUl hu (by nlinarith) hQ
+    k d q hK (Δ₀ := w * N) (by nlinarith) hε hε1
+  refine ⟨x₀, n₀, hx₀, ?_⟩
+  intro V E P _ _ _ _ _ _ Λ plaq β t s a θ r hn hcard hs hconn hnd hp h2 hinj hk hd hwall ha hθ hθa
+    ht hteq hβ hβle
+  have hm := isQuarkModel_splitEnergy (Λ := Λ) (plaq := plaq) hb hC hu
+    hT.sum_mul_self_eq_fundamentalCasimir hC ha hnd h2 hinj
+  have htr : ∀ f (e : E) g,
+      Commute (diagonalEnd b fun k ↦ (splitEnergy (fun _ ↦ a) ev u₀ f e k : ℂ))
+      (leftHom (specialUnitaryHom (Fin N)) g) ∧
+        Commute (diagonalEnd b fun k ↦ (splitEnergy (fun _ ↦ a) ev u₀ f e k : ℂ))
+          (rightHom (specialUnitaryHom (Fin N)) g) := fun f _ g ↦
+    have : Fact (1 < 2) := ⟨one_lt_two⟩
+    (hmodel 2 1 a ha).2 f (0, 0) g
+  have hne : ∀ e, Λ.src e ≠ Λ.dst e := fun e h ↦ by
+    have h1 := hs e
+    rw [← h] at h1
+    cases h2 : s (Λ.src e) <;> simp [h2] at h1
+  -- the charge conjugation
+  obtain ⟨Cj, hCj, hCjF, hCp, hCe⟩ := hb.exists_isConjugationOp hT hUl (fun g ↦ g.2.2) Λ r plaq
+    hβ ht isDualHom_specialUnitaryConj continuous_specialUnitaryConj surjective_specialUnitaryConj
+    (η := fun v ↦ if s v then 1 else -1) (fun v ↦ by split_ifs <;> norm_num)
+    (u := splitEnergy (fun _ ↦ a) ev u₀) fun f e ↦
+      commute_splitEnergy_of_commute hb.casimir_eq (commute_dualLink_casimir _ hT) hdual _ f e
+  have hCt : ∀ i, Commute Cj (quarkTerm b Λ plaq β t r i) := by
+    rintro (p | e)
+    · exact hCp p
+    · refine hCe e (hne e) ?_
+      rw [hs]
+      cases s (Λ.src e) <;> simp
+  -- the energy above the patterns
+  have hNF : (0 : ℝ) < Fintype.card (Fin N) := by exact_mod_cast Fintype.card_pos
+  have hj0 : 0 < θ ^ 2 / (a * C) := by positivity
+  set J := Fintype.card (Fin N) * θ ^ 2 / (a * C) with hJ
+  have hJ0 : 0 < J := by positivity
+  have hNj : J / Fintype.card (Fin N) = θ ^ 2 / (a * C) := by rw [hJ]; field_simp
+  have hNj' : w * N * (θ ^ 2 / (a * C)) = w * J := by rw [hJ, Fintype.card_fin]; ring
+  have hwN : 1 ≤ w * N := by nlinarith
+  obtain ⟨z, ζ, hζ, hz⟩ := exists_isPrimitiveRoot_specialUnitaryGroup (Fin N)
+  have hl := fun g ↦ (hb.isAdjoint_translations g).1
+  have hr := fun g ↦ (hb.isAdjoint_translations g).2
+  refine H (β := β) (t := t) (s := s) (a := a) (θ := θ) r hn hcard hm (fun _ _ ↦ rfl) htr hs
+    hconn hp hCj hCjF hCt ha hθ hθa hteq hβle hk hd fun hj ψ hψ x hx hne ↦ ?_
+  have hjle : θ ^ 2 / (a * C) ≤ a * C / 4 := by nlinarith
+  rw [hNj'] at hj ⊢
+  have hE : IsPatternEnergy (Fin N) o (splitEnergy (E := E) (fun _ ↦ a) ev u₀) J (a * C / 4)
+      (a * C / 4) := ⟨hm.vacuum, hm.le_electric, hJ0, hNj.trans_le hjle, hNj.trans_le hjle⟩
+  refine le_sum_patternEnergy hE hs hj hj (fun h0 h1 h2 ↦ ?_) hne
+  rw [mul_comm]
+  refine mul_le_mul_of_nonneg_left ?_ hJ0.le
+  simp only [Fintype.card_fin] at h1 h2 ⊢
+  refine hwall (fun v ↦ (x (.inr v)).2.card) (fun v ↦ ?_) h1 h2
+  simpa using card_eq_of_mem_physicalSubspace hl hr specialUnitaryHom_mem_unitaryGroup hb.vacuum
+    (IsPrimitiveRoot.coe_units_iff.2 hζ) hz hψ hx h0 v
+
 /-- **Lattice gauge theory with massless quarks has two vacua and a gap at strong coupling.** Let
 `N ≥ 3`. There is an eigenbasis `b` of the electric energy of a link of `SU(N)`, such that for every
 dimension `D ≥ 1` and all `K ≥ 1`, `0 < ε < 1` there are `x₀ > 0` and `L₀` with the following
@@ -361,65 +466,31 @@ theorem exists_hasTwoVacua_torus {N : ℕ} (hN : 3 ≤ N)
           (6 * ((D + 1) * L ^ D) * Real.exp (-(L ^ D / 2)) *
             (θ ^ 2 / (a * fundamentalCasimir (Fin N))))
           ((1 - ε) * (2 * D * N) * (θ ^ 2 / (a * fundamentalCasimir (Fin N)))) ε := by
-  have : NeZero N := ⟨by omega⟩
-  have : Nontrivial (Fin N) := Fin.nontrivial_iff_two_le.2 (by omega)
-  obtain ⟨κ, b, ev, o, u₀, hb, ⟨f, hUl⟩, hu, hdual, hQ, hmodel⟩ := exists_isQuarkModel_torus hN μ hT
-  refine ⟨κ, b, ev, o, hb, ?_⟩
-  intro D hD K ε hK hε hε1
-  set C := fundamentalCasimir (Fin N) with hCdef
-  have hC : 0 < C := fundamentalCasimir_pos
+  obtain ⟨κ, b, ev, o, hb, H⟩ := exists_hasTwoVacua_specialUnitary hN μ hT
+  refine ⟨κ, b, ev, o, hb, fun D hD K ε hK hε hε1 ↦ ?_⟩
   have hD0 : (1 : ℝ) ≤ D := by exact_mod_cast hD
-  have hN1 : (1 : ℝ) ≤ N := by exact_mod_cast (by omega : 1 ≤ N)
-  obtain ⟨x₀, n₀, hx₀, H⟩ := hb.exists_hasTwoVacua hT hC (fun g ↦ g.2.2) hUl hu (by nlinarith) hQ
-    (12 * D) (12 * D ^ 2) (D + 1) hK (Δ₀ := 2 * D * N) (by nlinarith) hε hε1
+  obtain ⟨x₀, n₀, hx₀, H⟩ := H (12 * D) (12 * D ^ 2) (D + 1) (w := 2 * D) (by linarith) hK hε hε1
   refine ⟨x₀, max n₀ 2, hx₀, ?_⟩
   intro L _ hLeven hL a θ t β r ha hθ hθa ht hteq hβ hβle
   have hL2 : 2 ≤ L := (le_max_right _ _).trans hL
   have : Fact (1 < L) := ⟨hL2⟩
   have : Nonempty (Fin D) := ⟨⟨0, hD⟩⟩
   have : Nontrivial (ZMod L) := ZMod.nontrivial_iff.2 (by omega)
-  obtain ⟨hm, htr⟩ := hmodel L D a ha
   obtain ⟨s, hs⟩ := exists_twoColouring (D := D) hLeven
   have hcardV : Fintype.card (Fin D → ZMod L) = L ^ D := by simp [ZMod.card]
   have hcard : Fintype.card (((Fin D → ZMod L) × Fin D) ⊕ (Fin D → ZMod L)) =
       (D + 1) * Fintype.card (Fin D → ZMod L) := by
     rw [Fintype.card_sum, Fintype.card_prod, Fintype.card_fin]; ring
-  -- the charge conjugation
-  obtain ⟨Cj, hCj, hCjF, hCp, hCe⟩ := hb.exists_isConjugationOp hT hUl (fun g ↦ g.2.2)
-    (hypercubicTorus L D) r (hypercubicSquares L D) hβ ht isDualHom_specialUnitaryConj
-    continuous_specialUnitaryConj surjective_specialUnitaryConj
-    (η := fun v ↦ if s v then 1 else -1) (fun v ↦ by split_ifs <;> norm_num)
-    (u := splitEnergy (fun _ ↦ a) ev u₀) fun f e ↦
-      commute_splitEnergy_of_commute hb.casimir_eq (commute_dualLink_casimir _ hT) hdual _ f e
-  have hCt : ∀ i,
-      Commute Cj (quarkTerm b (hypercubicTorus L D) (hypercubicSquares L D) β t r i) := by
-    rintro (p | e)
-    · exact hCp p
-    · refine hCe e (hypercubic_src_ne_dst e) ?_
-      rw [hs]
-      cases s ((hypercubicTorus L D).src e) <;> simp
-  -- the energy above the patterns
-  have hNF : (0 : ℝ) < Fintype.card (Fin N) := by exact_mod_cast Fintype.card_pos
-  have hj0 : 0 < θ ^ 2 / (a * C) := by positivity
-  have hNj : ((Fintype.card (Fin N) * θ ^ 2 / (a * C)) / Fintype.card (Fin N) : ℝ) =
-      θ ^ 2 / (a * C) := by field_simp
-  have hNj' : (2 * D * N * (θ ^ 2 / (a * C)) : ℝ) =
-      2 * D * (Fintype.card (Fin N) * θ ^ 2 / (a * C)) := by rw [Fintype.card_fin]; ring
-  have hDN : (1 : ℝ) ≤ 2 * D * N := by nlinarith
-  obtain ⟨z, ζ, hζ, hz⟩ := exists_isPrimitiveRoot_specialUnitaryGroup (Fin N)
-  have hl := fun g ↦ (hb.isAdjoint_translations g).1
-  have hr := fun g ↦ (hb.isAdjoint_translations g).2
-  have h := H (β := β) (t := t) (s := s) (a := a) (θ := θ) r
+  have h := H (Λ := hypercubicTorus L D) (plaq := hypercubicSquares L D) (β := β) (t := t)
+    (s := s) r
     (by rw [hcardV]; exact ((le_max_left _ _).trans hL).trans (Nat.le_self_pow (by omega) L)) hcard
-    hm (fun _ _ ↦ rfl) htr hs (MatterSites.hypercubicTorus_connected hL2)
-    (fun p ↦ (hypercubicSquares_nodup p).2) hCj hCjF hCt ha hθ hθa hteq hβle
-    card_quarkSites_torus_le card_filter_quarkSites_torus_le fun hj ψ hψ x hx hne ↦
-      hNj'.trans_le (two_mul_le_sum_patternEnergy hL2
-        ⟨hm.vacuum, hm.le_electric, by positivity, hNj.trans_le (by nlinarith),
-          hNj.trans_le (by nlinarith)⟩ hs (hNj'.symm.trans_le hj) (hNj'.symm.trans_le hj)
-        (fun h0 v ↦ card_eq_of_mem_physicalSubspace hl hr
-          specialUnitaryHom_mem_unitaryGroup hb.vacuum
-          (IsPrimitiveRoot.coe_units_iff.2 hζ) hz hψ hx h0 v) hne)
+    hs (MatterSites.hypercubicTorus_connected hL2) (fun p ↦ (hypercubicSquares_nodup p).1)
+    (fun p ↦ (hypercubicSquares_nodup p).2)
+    (fun p ↦ by rw [card_links_hypercubicSquares]; omega)
+    (fun p p' ↦ links_hypercubicSquares_injective) card_quarkSites_torus_le
+    card_filter_quarkSites_torus_le
+    (fun m hm h0 h1 ↦ two_mul_le_sum_wallEnergy hL2 (by omega) (fun x i ↦ hs (x, i)) hm h0 h1)
+    ha hθ hθa ht hteq hβ hβle
   rw [hcard, hcardV] at h
   convert h using 3 <;> push_cast <;> ring
 

@@ -144,22 +144,11 @@ theorem star_apply_mem_of_forall {𝒞 : Finset 𝔼 → Submodule ℂ (ConfigL2
   rw [show ⟪star U ψ, φ⟫_ℂ = ⟪ψ, U φ⟫_ℂ from ContinuousLinearMap.adjoint_inner_left U φ ψ]
   exact (Submodule.mem_orthogonal _ _).1 (h1 φ hφ) ψ hψ
 
-/-- **The low states above several patterns.** For every `κ₀ > 0` there are `a₀ > 0` and `C ≥ 0`
-with `C a₀ ≤ 1` and the following property. Let `h`, `𝒞`, `V` and `a ≤ a₀` be as in
-`LGT.PatternGap.exists_gap`, and let `p_i`, `i ∈ ι`, be the finitely many patterns, the
-configurations in which all `h_b` vanish. Let `F` be a closed subspace of `ℓ²` that contains the
-functions `1_{p_i}` and that is invariant under all `𝒞_X`, the phases of `H₀ = ∑_b h_b` and the
-restrictions to finite sets that exhaust the configurations; on the configurations that occur in
-`F`, let `H₀` agree with a function that tends to infinity. Let `Δ₀` be a lower bound of `H₀` on the
-functions in `F` that vanish on the patterns, and `2 η < (1 - C a) Δ₀` for
-`η = 3 J |𝔼| e^{-κ₀ n₀ / 2}`. Then for `H = H₀ + ∑_X V_X` there are a number `E₀` and orthonormal
-eigenvectors `Ψ_i` in `F`, `i ∈ ι`, such that
-
-* the eigenvalues are in `[E₀, E₀ + 2 η]`, and `H ≥ E₀ + (1 - C a) Δ₀` on the finitely supported
-  functions in `F` that are orthogonal to all `Ψ_i`;
-* for every `w` in the span of the `Ψ_i` and every `X₀ ≠ ∅` with `1 ∈ 𝒞_{X₀}` the energy of the
-  `h_b` inside `X₀` is at most `e^{κ₀ |X₀|} (C a J + 6 η) ‖w‖²`. -/
-theorem exists_isGappedGroundSpaceOn {κ₀ : ℝ} (hκ : 0 < κ₀) :
+/-- **The low states above several patterns, with the transformation.** The setting is that of
+`LGT.PatternGap.exists_isGappedGroundSpaceOn`. In addition to its conclusions there is a unitary
+operator `U`, nearly local with the size `C a` (`LGT.PatternGap.IsNearlyLocal`), such that the
+vectors `U* 1_{p_i}` are in `F` and `‖H w - (E₀ + η) w‖ ≤ η ‖w‖` for every `w` in their span. -/
+theorem exists_isGappedGroundSpaceOn_unitary {κ₀ : ℝ} (hκ : 0 < κ₀) :
     ∃ a₀ C : ℝ, 0 < a₀ ∧ 0 ≤ C ∧ C * a₀ ≤ 1 ∧ ∀ {𝔼 κ B ι : Type*} [Fintype 𝔼] [DecidableEq 𝔼]
       [Fintype B] [Fintype ι] {h : B → (𝔼 → κ) → ℝ} {I : B → Finset 𝔼} {J : ℝ} {n₀ : ℕ}
       {𝒞 : Finset 𝔼 → Submodule ℂ (ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ)}
@@ -178,19 +167,25 @@ theorem exists_isGappedGroundSpaceOn {κ₀ : ℝ} (hκ : 0 < κ₀) :
       (∀ χ ∈ F, (∀ i, χ (p i) = 0) → Summable (fun x ↦ (∑ b, h b x) * ‖χ x‖ ^ 2) →
         Δ₀ * ‖χ‖ ^ 2 ≤ ∑' x, (∑ b, h b x) * ‖χ x‖ ^ 2) →
       η = 3 * J * Fintype.card 𝔼 * Real.exp (-(κ₀ / 2 * n₀)) → 2 * η < (1 - C * a) * Δ₀ →
-      ∃ (Ψ : ι → ConfigL2 𝔼 κ) (E : ι → ℝ) (E₀ : ℝ),
+      ∃ (Ψ : ι → ConfigL2 𝔼 κ) (E : ι → ℝ) (E₀ : ℝ)
+        (U : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ),
         IsGappedGroundSpaceOn F (fun x ↦ ∑ b, h b x) (∑ X, V X) Ψ E E₀ (2 * η)
           ((1 - C * a) * Δ₀) ∧
-        ∀ w ∈ Submodule.span ℂ (Set.range Ψ), ∀ X₀ : Finset 𝔼, X₀.Nonempty → 1 ∈ 𝒞 X₀ →
+        (∀ w ∈ Submodule.span ℂ (Set.range Ψ), ∀ X₀ : Finset 𝔼, X₀.Nonempty → 1 ∈ 𝒞 X₀ →
           Summable (fun x ↦ (∑ b, if I b ⊆ X₀ then h b x else 0) * ‖w x‖ ^ 2) ∧
           ∑' x, (∑ b, if I b ⊆ X₀ then h b x else 0) * ‖w x‖ ^ 2 ≤
-            Real.exp (κ₀ * X₀.card) * (C * a * J + 6 * η) * ‖w‖ ^ 2 := by
+            Real.exp (κ₀ * X₀.card) * (C * a * J + 6 * η) * ‖w‖ ^ 2) ∧
+        U ∈ unitary (ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ) ∧ IsNearlyLocal 𝒞 (C * a) U ∧
+        (∀ i, star U (ketL2 (p i)) ∈ F) ∧
+        ∀ w ∈ Submodule.span ℂ (Set.range fun i ↦ star U (ketL2 (p i))), ∃ φ : ConfigL2 𝔼 κ,
+          ‖φ‖ ≤ η * ‖w‖ ∧
+          ∀ x, (∑ b, h b x : ℝ) * w x + (∑ X, V X) w x = (E₀ + η : ℝ) * w x + φ x := by
   classical
   obtain ⟨a₀, C, ha₀, hC, hCa, H⟩ := exists_gap_observable hκ
   refine ⟨a₀, C, ha₀, hC, hCa, ?_⟩
   intro 𝔼 κ B ι _ _ _ _ h I J n₀ 𝒞 V v a hJ hn₀ hh hI h𝒞 hV hVs hw ha0 ha p F d' S D Δ₀ η hp hpat
     hFc hpF hF𝒞 hphase hd' hdd hFS hD hDmono hDex hΔ₀ hgap hη hηΔ
-  obtain ⟨U, E, hU, hUF, hlb, hlow, hUgap, hobs⟩ := H hJ hn₀ hh hI h𝒞 hV hVs hw ha0 ha
+  obtain ⟨U, E, hU, hUF, hlb, hlow, hUgap, hobs, hN⟩ := H hJ hn₀ hh hI h𝒞 hV hVs hw ha0 ha
   rw [← hη] at hlb hlow hUgap hobs
   have hpos : ∀ b x, 0 ≤ h b x := fun b x ↦ by
     rcases hh b x with h0 | h0
@@ -261,7 +256,8 @@ theorem exists_isGappedGroundSpaceOn {κ₀ : ℝ} (hκ : 0 < κ₀) :
           rw [← inner_ketL2, ← hadj]
           exact hwe i) _ (hdom hz)
       simpa using h1)
-  refine ⟨Ψ, E', E - η, ?_, fun w hw X₀ hX₀ h1𝒞 ↦ ?_⟩
+  refine ⟨Ψ, E', E - η, U, ?_, fun w hw X₀ hX₀ h1𝒞 ↦ ?_, hU, hN, fun i ↦ hUF' _ (hpF i),
+    fun w hw ↦ by rw [sub_add_cancel]; exact hlow w (heL w hw)⟩
   · convert hΨ using 1 <;> ring
   · -- the local energy
     obtain ⟨z, -, hz, hzE⟩ := exists_energy_le_of_mem_span hΨ.orthonormal hΨ.eigen
@@ -279,6 +275,55 @@ theorem exists_isGappedGroundSpaceOn {κ₀ : ℝ} (hκ : 0 < κ₀) :
         refine mul_le_mul_of_nonneg_left ?_ (Real.exp_pos _).le
         linarith
     simpa only [labelEnergy_energyLabel hpos] using h1
+
+/-- **The low states above several patterns.** For every `κ₀ > 0` there are `a₀ > 0` and `C ≥ 0`
+with `C a₀ ≤ 1` and the following property. Let `h`, `𝒞`, `V` and `a ≤ a₀` be as in
+`LGT.PatternGap.exists_gap`, and let `p_i`, `i ∈ ι`, be the finitely many patterns, the
+configurations in which all `h_b` vanish. Let `F` be a closed subspace of `ℓ²` that contains the
+functions `1_{p_i}` and that is invariant under all `𝒞_X`, the phases of `H₀ = ∑_b h_b` and the
+restrictions to finite sets that exhaust the configurations; on the configurations that occur in
+`F`, let `H₀` agree with a function that tends to infinity. Let `Δ₀` be a lower bound of `H₀` on the
+functions in `F` that vanish on the patterns, and `2 η < (1 - C a) Δ₀` for
+`η = 3 J |𝔼| e^{-κ₀ n₀ / 2}`. Then for `H = H₀ + ∑_X V_X` there are a number `E₀` and orthonormal
+eigenvectors `Ψ_i` in `F`, `i ∈ ι`, such that
+
+* the eigenvalues are in `[E₀, E₀ + 2 η]`, and `H ≥ E₀ + (1 - C a) Δ₀` on the finitely supported
+  functions in `F` that are orthogonal to all `Ψ_i`;
+* for every `w` in the span of the `Ψ_i` and every `X₀ ≠ ∅` with `1 ∈ 𝒞_{X₀}` the energy of the
+  `h_b` inside `X₀` is at most `e^{κ₀ |X₀|} (C a J + 6 η) ‖w‖²`. -/
+theorem exists_isGappedGroundSpaceOn {κ₀ : ℝ} (hκ : 0 < κ₀) :
+    ∃ a₀ C : ℝ, 0 < a₀ ∧ 0 ≤ C ∧ C * a₀ ≤ 1 ∧ ∀ {𝔼 κ B ι : Type*} [Fintype 𝔼] [DecidableEq 𝔼]
+      [Fintype B] [Fintype ι] {h : B → (𝔼 → κ) → ℝ} {I : B → Finset 𝔼} {J : ℝ} {n₀ : ℕ}
+      {𝒞 : Finset 𝔼 → Submodule ℂ (ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ)}
+      {V : Finset 𝔼 → ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ} {v : Finset 𝔼 → ℝ} {a : ℝ},
+      0 < J → 0 < n₀ → (∀ b x, h b x = 0 ∨ J ≤ h b x) → (∀ b, (I b).Nonempty) →
+      IsPatternSpace h I 𝒞 n₀ → IsBoundedFamily h I J 𝒞 V v → (∀ X, IsSelfAdjoint (V X)) →
+      HasWeight κ₀ v a → 0 ≤ a → a ≤ a₀ →
+      ∀ {p : ι → 𝔼 → κ} {F : Submodule ℂ (ConfigL2 𝔼 κ)} {d' : (𝔼 → κ) → ℝ} {S : Set (𝔼 → κ)}
+        {D : ℕ → Set (𝔼 → κ)} {Δ₀ η : ℝ},
+      Function.Injective p → (∀ x, (∀ b, h b x = 0) ↔ ∃ i, p i = x) →
+      IsClosed (F : Set (ConfigL2 𝔼 κ)) → (∀ i, ketL2 (p i) ∈ F) →
+      (∀ X, ∀ T ∈ 𝒞 X, ∀ ψ ∈ F, T ψ ∈ F) →
+      (∀ s, ∀ ψ ∈ F, phase (fun x ↦ ∑ b, h b x) s ψ ∈ F) →
+      Tendsto d' cofinite atTop → (∀ x ∈ S, d' x = ∑ b, h b x) → (∀ ψ ∈ F, ∀ x ∉ S, ψ x = 0) →
+      (∀ M, (D M).Finite) → Monotone D → (∀ x, ∃ M, x ∈ D M) → 0 ≤ Δ₀ →
+      (∀ χ ∈ F, (∀ i, χ (p i) = 0) → Summable (fun x ↦ (∑ b, h b x) * ‖χ x‖ ^ 2) →
+        Δ₀ * ‖χ‖ ^ 2 ≤ ∑' x, (∑ b, h b x) * ‖χ x‖ ^ 2) →
+      η = 3 * J * Fintype.card 𝔼 * Real.exp (-(κ₀ / 2 * n₀)) → 2 * η < (1 - C * a) * Δ₀ →
+      ∃ (Ψ : ι → ConfigL2 𝔼 κ) (E : ι → ℝ) (E₀ : ℝ),
+        IsGappedGroundSpaceOn F (fun x ↦ ∑ b, h b x) (∑ X, V X) Ψ E E₀ (2 * η)
+          ((1 - C * a) * Δ₀) ∧
+        ∀ w ∈ Submodule.span ℂ (Set.range Ψ), ∀ X₀ : Finset 𝔼, X₀.Nonempty → 1 ∈ 𝒞 X₀ →
+          Summable (fun x ↦ (∑ b, if I b ⊆ X₀ then h b x else 0) * ‖w x‖ ^ 2) ∧
+          ∑' x, (∑ b, if I b ⊆ X₀ then h b x else 0) * ‖w x‖ ^ 2 ≤
+            Real.exp (κ₀ * X₀.card) * (C * a * J + 6 * η) * ‖w‖ ^ 2 := by
+  obtain ⟨a₀, C, ha₀, hC, hCa, H⟩ := exists_isGappedGroundSpaceOn_unitary hκ
+  refine ⟨a₀, C, ha₀, hC, hCa, ?_⟩
+  intro 𝔼 κ B ι _ _ _ _ h I J n₀ 𝒞 V v a hJ hn₀ hh hI h𝒞 hV hVs hw ha0 ha p F d' S D Δ₀ η hp hpat
+    hFc hpF hF𝒞 hphase hd' hdd hFS hD hDmono hDex hΔ₀ hgap hη hηΔ
+  obtain ⟨Ψ, E, E₀, -, h1, h2, -⟩ := H hJ hn₀ hh hI h𝒞 hV hVs hw ha0 ha hp hpat hFc hpF hF𝒞 hphase
+    hd' hdd hFS hD hDmono hDex hΔ₀ hgap hη hηΔ
+  exact ⟨Ψ, E, E₀, h1, h2⟩
 
 end PatternGap
 
