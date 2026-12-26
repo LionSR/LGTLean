@@ -1,6 +1,6 @@
 # Quark matter in `SU(N)` at strong coupling: the onset and the first densities
 
-Status: section 1 is proved in Lean, and of section 2 the statement on the filled lattice (`LGTLean/Examples/BaryonOnset.lean`, `QuarkMatterDensity.lean`, `BaryonOnsetSecondOrder.lean`). The rest is
+Status: section 1 is proved in Lean, and section 2 up to an error proportional to the volume (`LGTLean/Examples/BaryonOnset.lean`, `QuarkMatterDensity.lean`, `BaryonOnsetSecondOrder.lean`). The rest is
 perturbation theory on paper, with a numerical check of the one coefficient that matters.
 
 Setting: `SU(N)`, one colour multiplet of quarks per vertex, `H = a Σ E² + Σ m_x ψ†ψ +` plaquettes `+` hopping, `m_x = ± M` staggered, all couplings at
@@ -22,9 +22,14 @@ a filled one a quark can hop and return: energy `-e₂`, `e₂ = N t²/D`. Next 
 arrangements: `μ_c = M + 2 d t²/D + O(θ³)`, in the interval of section 1.
 
 *In Lean* (`abs_quarkEnergy_filled_sub_le_of_norm_eq`, `N ≥ 3`): the mean over all quarks from half filling to the filled lattice,
-`|E(N|V|) - E₀ - n₀ (M + 2 d t²/D)| ≤ 8192 d⁴ N³ θ³ |V| / min(σ, M)²`. So the least energy per added quark is at most `M + 2 d t²/D + O(θ³)`. **Not proved**: the lower bound with the same second order for every `B`.
-An error `O(θ³)|V|` needs the extensive Schrieffer–Wolff theorem for a degenerate vacuum, the vertices of `A` empty or filled. An error `O(θ³) N B` needs in addition that the energy of the vacuum cancels exactly;
-no proof is known here.
+`|E(N|V|) - E₀ - n₀ (M + 2 d t²/D)| ≤ 8192 d⁴ N³ θ³ |V| / min(σ, M)²`. For every number of quarks (`mul_sub_le_quarkEnergy_sub`), `μ₂ = M + 2 d t²/D`:
+
+`E(N₁) - E₀ ≥ μ₂ (N₁ - n₀) - 36864 d⁴ N³ θ³ |V| / min(σ, M)²`.
+
+The proof uses that a link gains `t²(N - n_x)/D`, linear in the number `n_x` of quarks at its end in `A`, and that the number of quarks commutes with the Schrieffer–Wolff rotation. So for `μ < μ₂` the ground state has at most
+`O(θ³/(μ₂ - μ))` added quarks per vertex, and for `μ > μ₂` at most `O(θ³/(μ - μ₂))` are missing in the filled lattice (`sub_le_of_isMin`, `sub_le_of_isMin_filled`): up to any fixed error of the density, the whole change takes place in a window of size `θ³`.
+
+**Not proved**: the lower bound with the error `O(θ³) N B` instead of `O(θ³)|V|`, which would give the energy of a few baryons in a large volume. It needs that the energy of the vacuum cancels exactly.
 
 ## 3. Fourth order: repulsion
 

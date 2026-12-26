@@ -102,6 +102,47 @@ theorem exists_join_of_mem_localAlgebra {T : Finset E} {A : Module.End ℂ M}
   · simp at h2
 
 omit [DecidableEq E] in
+/-- **Local operators are scalars on the configurations without excitations in their region.** -/
+theorem repr_of_mem_localAlgebra_of_vacuum {T : Finset E} {A : Module.End ℂ M}
+    (hA : A ∈ localAlgebra b σ T) {x y : Config X} (hx : ∀ e ∈ T, x e = o e)
+    (hy : ∀ e ∈ T, y e = o e) :
+    b.repr (A (b y)) x = b.repr (b y) x * b.repr (A (b o)) o := by
+  classical
+  by_cases hxy : x = y
+  · subst hxy
+    have h0 : createEnd b σ x (b o) = b x := by
+      rw [createEnd_basis, ite_eq_left (fun e ↦ .inr rfl), σ.factor_vacuum, one_smul, join_vacuum]
+    have h1 := LinearMap.congr_fun ((mem_localAlgebra_iff.1 hA).1 x hx).eq (b o)
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, h0] at h1
+    have h2 : Finsupp.lapply x ∘ₗ b.repr.toLinearMap ∘ₗ createEnd b σ x =
+        Finsupp.lapply o ∘ₗ b.repr.toLinearMap := b.ext fun z ↦ by
+      simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, Finsupp.lapply_apply,
+        createEnd_basis, b.repr_self, Finsupp.single_apply]
+      by_cases hz : z = o
+      · subst hz
+        rw [ite_eq_left (fun e ↦ .inr rfl), σ.factor_vacuum, one_smul, join_vacuum, b.repr_self]
+        simp
+      · rw [ite_eq_right hz]
+        split_ifs with h3
+        · have h4 : join o x z ≠ x := fun h5 ↦ hz (funext fun e ↦ by
+            have h6 := congrFun h5 e
+            have h7 := h3 e
+            grind [join])
+          rw [map_smul, b.repr_self, Finsupp.smul_apply, Finsupp.single_eq_of_ne h4.symm,
+            smul_zero]
+        · simp
+    rw [h1, b.repr_self, Finsupp.single_eq_same, one_mul]
+    exact LinearMap.congr_fun h2 _
+  · rw [b.repr_self, Finsupp.single_eq_of_ne hxy, zero_mul]
+    by_contra h
+    obtain ⟨z, hz, -, rfl⟩ := exists_join_of_mem_localAlgebra hA hy h
+    refine hxy (funext fun e ↦ ?_)
+    by_cases he : e ∈ T
+    · rw [hx e he, hy e he]
+    · have h1 : z e = o e := not_not.1 fun h2 ↦ (exc_iff_of_mem_localAlgebra hA he hz).1 h2 rfl
+      grind [join]
+
+omit [DecidableEq E] in
 /-- The energy of two sets of excitations at different sites. -/
 theorem energy_join (h0 : ∀ e, ε e (o e) = 0) {x y : Config X} (h : Apart o x y) :
     energy ε (join o x y) = energy ε x + energy ε y := by
