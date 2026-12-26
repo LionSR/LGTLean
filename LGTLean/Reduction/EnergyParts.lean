@@ -243,127 +243,35 @@ theorem abs_inner_le (hh : ∀ b x, h b x = 0 ∨ J ≤ h b x) (hV : IsSelfAdjoi
     |(⟪ψ, V ψ⟫_ℂ).re| ≤ v * ∑' x, labelEnergy (energyLabel h I X x) * ‖ψ x‖ ^ 2 := by
   classical
   set ℓ := energyLabel h I X with hℓ
-  have hE : ∀ x, 0 ≤ labelEnergy (ℓ x) * ‖ψ x‖ ^ 2 := fun x ↦
-    mul_nonneg (labelEnergy_nonneg _) (sq_nonneg _)
-  -- finite sets of configurations
-  have key : ∀ S : Finset (𝔼 → κ), |(⟪cut (S : Set (𝔼 → κ)) ψ, V (cut (S : Set _) ψ)⟫_ℂ).re| ≤
-      v * ∑' x, labelEnergy (ℓ x) * ‖ψ x‖ ^ 2 := by
-    intro S
-    set χ := cut (S : Set (𝔼 → κ)) ψ with hχ
-    let F := S.image ℓ
-    let n : (B → ℝ) → ℝ := fun k ↦ ‖labelCut ℓ k χ‖
-    let m : (B → ℝ) → (B → ℝ) → ℝ := fun k l ↦ ‖labelCut ℓ k * V * labelCut ℓ l‖
-    have hsplit : χ = ∑ k ∈ F, labelCut ℓ k χ := by
-      refine lp.ext (funext fun x ↦ ?_)
-      rw [lp.coeFn_sum, Finset.sum_apply]
-      simp only [labelCut_apply]
-      rw [Finset.sum_ite_eq]
-      by_cases hx : x ∈ (S : Set (𝔼 → κ))
-      · rw [ite_eq_left (Finset.mem_image_of_mem _ hx)]
-      · rw [hχ, cut_apply_of_notMem hx, ite_self]
-    have hstar : ∀ k, star (labelCut ℓ k) = labelCut ℓ k := fun k ↦ (isSelfAdjoint_cut _).star_eq
-    have hself : ∀ k (a b : ConfigL2 𝔼 κ), ⟪labelCut ℓ k a, b⟫_ℂ = ⟪a, labelCut ℓ k b⟫_ℂ :=
-      fun k a b ↦ (ContinuousLinearMap.isSelfAdjoint_iff_isSymmetric.1
-        (hstar k : IsSelfAdjoint (labelCut ℓ k))) a b
-    have hidem : ∀ k (a : ConfigL2 𝔼 κ), labelCut ℓ k (labelCut ℓ k a) = labelCut ℓ k a :=
-      fun k a ↦ DFunLike.congr_fun (labelCut_mul_self k) a
-    have hmsymm : ∀ k l, m k l = m l k := fun k l ↦ by
-      have h1 : star (labelCut ℓ k * V * labelCut ℓ l) = labelCut ℓ l * V * labelCut ℓ k := by
-        rw [star_mul, star_mul, hstar, hstar, hV.star_eq, mul_assoc]
-      change ‖_‖ = ‖_‖
-      rw [← h1, norm_star]
-    have hcol : ∀ l, ∑ k ∈ F, m k l * n l ^ 2 ≤ v * labelEnergy l * n l ^ 2 := fun l ↦ by
-      rw [← Finset.sum_mul]
-      by_cases hl : l = 0
-      · have h1 : ∀ k, m k l = 0 := fun k ↦ by
-          change ‖_‖ = 0
-          rw [hl, mul_assoc]
-          change ‖labelCut ℓ k * (V * patternCut h I X)‖ = 0
-          rw [hVP, mul_zero, norm_zero]
-        simp only [h1, Finset.sum_const_zero, zero_mul]
-        rw [hl, labelEnergy_zero, mul_zero, zero_mul]
-      · by_cases hn : n l = 0
-        · rw [hn]; simp
-        · refine mul_le_mul_of_nonneg_right ?_ (sq_nonneg _)
-          have h1 := hv l F
-          simp only [Pi.one_apply, one_mul] at h1
-          refine h1.trans (mul_le_mul_of_nonneg_left (max_le le_rfl ?_) hv0)
-          -- the label occurs
-          have h2 : ∃ x, ℓ x = l := by
-            by_contra hcon
-            push Not at hcon
-            refine hn ?_
-            have h3 : labelCut ℓ l χ = 0 := lp.ext (funext fun x ↦ by
-              rw [labelCut_apply, ite_eq_right (hcon x)]; rfl)
-            change ‖_‖ = 0
-            rw [h3, norm_zero]
-          obtain ⟨x, hx⟩ := h2
-          rcases labelEnergy_zero_or_le (I := I) (X := X) hh x with h3 | h3
-          · exact absurd (hx.symm.trans h3) hl
-          · rwa [← hx]
-    have h1 : ⟪χ, V χ⟫_ℂ = ∑ k ∈ F, ∑ l ∈ F,
-        ⟪labelCut ℓ k χ, (labelCut ℓ k * V * labelCut ℓ l) (labelCut ℓ l χ)⟫_ℂ := by
-      conv_lhs => rw [hsplit, map_sum, sum_inner]
-      refine Finset.sum_congr rfl fun k _ ↦ ?_
-      rw [inner_sum]
-      refine Finset.sum_congr rfl fun l _ ↦ ?_
-      change _ = ⟪labelCut ℓ k χ, labelCut ℓ k (V (labelCut ℓ l (labelCut ℓ l χ)))⟫_ℂ
-      rw [hidem, ← hself, hidem]
-    have h2 : ‖⟪χ, V χ⟫_ℂ‖ ≤ ∑ k ∈ F, ∑ l ∈ F, m k l * (n k * n l) := by
-      rw [h1]
-      refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun k _ ↦ (norm_sum_le _ _).trans
-        (Finset.sum_le_sum fun l _ ↦ (norm_inner_le_norm _ _).trans ?_))
-      refine (mul_le_mul_of_nonneg_left (ContinuousLinearMap.le_opNorm _ _)
-        (norm_nonneg _)).trans (le_of_eq ?_)
-      change n k * (m k l * n l) = _
-      ring
-    have h3 : ∑ k ∈ F, ∑ l ∈ F, m k l * (n k * n l) ≤ ∑ l ∈ F, v * labelEnergy l * n l ^ 2 := by
-      have h4 : ∑ k ∈ F, ∑ l ∈ F, m k l * (n k * n l) ≤
-          ∑ k ∈ F, ∑ l ∈ F, (m k l * n l ^ 2 / 2 + m l k * n k ^ 2 / 2) :=
-        Finset.sum_le_sum fun k _ ↦ Finset.sum_le_sum fun l _ ↦ by
-          rw [hmsymm l k]
-          have h5 : 0 ≤ m k l := norm_nonneg _
-          nlinarith [mul_nonneg h5 (sq_nonneg (n k - n l))]
-      refine h4.trans ?_
-      simp only [Finset.sum_add_distrib]
-      rw [Finset.sum_comm (f := fun k l ↦ m k l * n l ^ 2 / 2)]
-      have h6 : ∑ l ∈ F, ∑ k ∈ F, m k l * n l ^ 2 / 2 ≤
-          ∑ l ∈ F, v * labelEnergy l * n l ^ 2 / 2 := Finset.sum_le_sum fun l _ ↦ by
-        rw [← Finset.sum_div]
-        exact div_le_div_of_nonneg_right (hcol l) zero_le_two
-      refine (add_le_add h6 h6).trans (le_of_eq ?_)
-      rw [← Finset.sum_div]
-      ring
-    have h4 : ∑ l ∈ F, v * labelEnergy l * n l ^ 2 =
-        v * ∑ x ∈ S, labelEnergy (ℓ x) * ‖ψ x‖ ^ 2 := by
-      have h5 : ∀ l, n l ^ 2 = ∑ x ∈ S with ℓ x = l, ‖ψ x‖ ^ 2 := fun l ↦ by
-        change ‖labelCut ℓ l χ‖ ^ 2 = _
-        rw [← tsum_norm_sq, tsum_eq_sum (s := S.filter fun x ↦ ℓ x = l)]
-        · refine Finset.sum_congr rfl fun x hx ↦ ?_
-          obtain ⟨hx1, hx2⟩ := Finset.mem_filter.1 hx
-          rw [labelCut_apply, ite_eq_left hx2, hχ, cut_apply_of_mem (Finset.mem_coe.2 hx1)]
-        · intro x hx
-          rw [labelCut_apply]
-          split_ifs with hx2
-          · rw [hχ, cut_apply_of_notMem fun hx1 ↦ hx (Finset.mem_filter.2
-              ⟨Finset.mem_coe.1 hx1, hx2⟩), norm_zero, zero_pow two_ne_zero]
-          · rw [norm_zero, zero_pow two_ne_zero]
-      rw [Finset.mul_sum, ← Finset.sum_fiberwise_of_maps_to (t := F)
-        (fun x hx ↦ Finset.mem_image_of_mem ℓ hx)]
-      refine Finset.sum_congr rfl fun l _ ↦ ?_
-      rw [h5, Finset.mul_sum]
-      refine Finset.sum_congr rfl fun x hx ↦ ?_
-      rw [(Finset.mem_filter.1 hx).2]
-      ring
-    refine (Complex.abs_re_le_norm _).trans (h2.trans (h3.trans (h4.le.trans ?_)))
-    exact mul_le_mul_of_nonneg_left (hψ.sum_le_tsum S fun x _ ↦ hE x) hv0
-  -- the limit
-  have h1 := tendsto_cut ψ
-  have h2 : Tendsto (fun S : Finset (𝔼 → κ) ↦
-      |(⟪cut (S : Set (𝔼 → κ)) ψ, V (cut (S : Set _) ψ)⟫_ℂ).re|) atTop
-        (𝓝 |(⟪ψ, V ψ⟫_ℂ).re|) :=
-    ((Complex.continuous_re.tendsto _).comp (h1.inner ((V.continuous.tendsto _).comp h1))).abs
-  exact le_of_tendsto' h2 key
+  -- the columns are bounded by the energy, since the column of the patterns vanishes
+  have hcol : HasColumn ℓ 1 V fun l ↦ v * labelEnergy l := fun l F ↦ by
+    simp only [Pi.one_apply, one_mul]
+    by_cases hl : l = 0
+    · have h1 : ∀ k, ‖labelCut ℓ k * V * labelCut ℓ l‖ = 0 := fun k ↦ by
+        rw [hl, mul_assoc]
+        change ‖labelCut ℓ k * (V * patternCut h I X)‖ = 0
+        rw [hVP, mul_zero, norm_zero]
+      simp only [h1, Finset.sum_const_zero]
+      rw [hl, labelEnergy_zero, mul_zero]
+    · by_cases h2 : ∃ x, ℓ x = l
+      · have h1 := hv l F
+        simp only [Pi.one_apply, one_mul] at h1
+        refine h1.trans (mul_le_mul_of_nonneg_left (max_le le_rfl ?_) hv0)
+        obtain ⟨x, hx⟩ := h2
+        rcases labelEnergy_zero_or_le (I := I) (X := X) hh x with h3 | h3
+        · exact absurd (hx.symm.trans h3) hl
+        · rwa [← hx]
+      · -- the label does not occur
+        push Not at h2
+        have h3 : labelCut ℓ l = 0 := ContinuousLinearMap.ext fun χ ↦ lp.ext (funext fun x ↦ by
+          rw [labelCut_apply, ite_eq_right (h2 x)]; rfl)
+        simp only [h3, mul_zero, norm_zero, Finset.sum_const_zero]
+        exact mul_nonneg hv0 (labelEnergy_nonneg l)
+  have hsum : Summable fun x ↦ v * labelEnergy (ℓ x) * ‖ψ x‖ ^ 2 := by
+    simpa only [mul_assoc] using hψ.mul_left v
+  refine (Complex.abs_re_le_norm _).trans ((hcol.norm_inner_le hV hsum hsum).trans (le_of_eq ?_))
+  rw [add_self_div_two, ← tsum_mul_left]
+  simp only [mul_assoc]
 
 end Form
 
