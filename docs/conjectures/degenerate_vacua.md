@@ -110,7 +110,9 @@ For every compact matrix group with canonical fermions, on a finite lattice of a
 
 *For gauge theories* these steps are put together in `LGT.YangMills.IsLinkBasis.exists_selected_vacuum` (`Examples/SelectedVacuum.lean`): for every `j` there is a term `h_j` on a bounded number of sites such that `H + h_j` has a gauge-invariant ground state near `v_j` with the gap `Δ/2`, in which the electric energy of every link is bounded with probability `3/4`. The constants do not depend on the lattice. Hypotheses: the gap above `W`, a small `δ`, (M) in every normalized state of `W`, and an order parameter with separate values `m_j`.
 
-**Not in Lean** for gauge theories: (M) from the translations of the torus, the area law for `H + h_j`, and the entropy after a nearly local operator (next section).
+*The area law for `H + h_j`* on lattices placed in the plane is `LGT.YangMills.IsLinkBasis.exists_fermionEntropy_le_selected` (`Examples/SelectedVacuumAreaLaw.lean`): the ground state `χ_j` of `H + h_j` satisfies the area law, with the same hypotheses. **It does not bound the entropy of `v_j`.**
+
+**Not in Lean** for gauge theories: (M) from the translations of the torus, and the entropy after a nearly local operator (next section), which is the step from `χ_j` to the states in `W`.
 
 ### Step 3 with infinitely many states at a site
 

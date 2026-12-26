@@ -332,6 +332,7 @@ import LGTLean.Examples.SU2HalfHyperfine
 import LGTLean.Examples.SU2Prepotential
 import LGTLean.Examples.SchwingerBosons
 import LGTLean.Examples.SelectedVacuum
+import LGTLean.Examples.SelectedVacuumAreaLaw
 import LGTLean.Examples.SpecialUnitaryFermionThermal
 import LGTLean.Examples.SpecialUnitaryFermions
 import LGTLean.Examples.SpecialUnitaryLightFermionPEPS
