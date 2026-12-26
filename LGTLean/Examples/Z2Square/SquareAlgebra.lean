@@ -14,9 +14,9 @@ the square with the corner `v` and the side `r`.
 * `LGT.Z2.exists_eq_squareOperator`: each of its elements is a linear combination of the products
   `Π_{e ∈ G} Z_e Π_{e ∈ F} X_e` with `G`, `F` in the square, and the coefficients are at most the
   norm of the operator.
-* `LGT.Z2.exists_lowStates_square_of_covariance`: so the statement of
-  `LGT.Z2.exists_lowStates_local_of_covariance` holds for **all operators of norm at most one** on a
-  square of side `r`, with one constant for each `r`.
+So the statements of `LGTLean/Examples/Z2Square/LocalOperators.lean` for linear combinations are
+statements for all operators on a square, with bounds by their norm
+(`LGTLean/Examples/Z2Square/StableLocalOrder.lean`).
 -/
 
 open Finset Matrix
@@ -208,6 +208,71 @@ theorem norm_coefficient_le {S : Finset (Finset ℰ × Finset ℰ)} {x : Finset 
           exact (norm_sum_le _ _).trans (sum_le_sum fun q _ ↦ h3 q)
       _ = _ := by rw [sum_const, card_univ, nsmul_eq_mul]
   exact le_of_mul_le_mul_left h4 hN0
+
+/-! ### All operators on a square -/
+
+open scoped Classical in
+/-- The pairs of sets of links in the square. -/
+def squarePairs (v : ZMod L × ZMod L) (r : ℕ) : Finset (Finset ℰ × Finset ℰ) :=
+  univ.filter fun a ↦ ∀ e ∈ a.1 ∪ a.2, InSquare v r e
+
+/-- There are at most `2 r²` links in the square, so at most `4^{2 r²}` pairs. -/
+theorem card_squarePairs_le (v : ZMod L × ZMod L) (r : ℕ) :
+    ((squarePairs v r).card : ℝ) ≤ 4 ^ (2 * r ^ 2) := by
+  classical
+  let Q : Finset ℰ := (range r ×ˢ range r ×ˢ (univ : Finset Bool)).image fun q ↦
+    ((v.1 + (q.1 : ZMod L), v.2 + (q.2.1 : ZMod L)), q.2.2)
+  have hQ : Q.card ≤ 2 * r ^ 2 := by
+    refine card_image_le.trans (le_of_eq ?_)
+    rw [card_product, card_product, card_range, card_univ, Fintype.card_bool]
+    ring
+  have hmem : ∀ e, InSquare v r e → e ∈ Q := fun e ⟨i, j, hi, hj, h⟩ ↦
+    mem_image.2 ⟨(i, j, e.2), by simp [hi, hj], Prod.ext h.symm rfl⟩
+  have h1 : squarePairs v r ⊆ Q.powerset ×ˢ Q.powerset := fun a ha ↦ by
+    have h2 := (mem_filter.1 ha).2
+    exact mem_product.2 ⟨mem_powerset.2 fun e he ↦ hmem e (h2 e (mem_union_left _ he)),
+      mem_powerset.2 fun e he ↦ hmem e (h2 e (mem_union_right _ he))⟩
+  have h3 := card_le_card h1
+  rw [card_product, card_powerset, ← mul_pow] at h3
+  have h4 : (squarePairs v r).card ≤ 4 ^ (2 * r ^ 2) :=
+    h3.trans (Nat.pow_le_pow_right (by norm_num) hQ)
+  exact_mod_cast h4
+
+/-- **Every operator on a square** is a combination of the products, with coefficients that are at
+most its norm. -/
+theorem exists_eq_squareOperator {v : ZMod L × ZMod L} {r : ℕ} {O : Module.End ℂ 𝓗}
+    (hO : O ∈ squareAlgebra v r) {B : ℝ} (hB : 0 ≤ B) (hOB : HasNormLE O B) :
+    ∃ x : Finset ℰ × Finset ℰ → ℂ, O = squareOperator v r x ∧
+      ∑ a, ‖x a‖ ≤ 4 ^ (2 * r ^ 2) * B := by
+  classical
+  have h1 : {O : Module.End ℂ 𝓗 | ∃ G F : Finset ℰ, (∀ e ∈ G ∪ F, InSquare v r e) ∧
+      O = localProduct G F} = (fun a : Finset ℰ × Finset ℰ ↦ localProduct a.1 a.2) ''
+        (squarePairs v r : Set (Finset ℰ × Finset ℰ)) := by
+    ext O'
+    constructor
+    · rintro ⟨G, F, h, rfl⟩
+      exact ⟨(G, F), mem_coe.2 (mem_filter.2 ⟨mem_univ _, h⟩), rfl⟩
+    · rintro ⟨a, ha, rfl⟩
+      exact ⟨a.1, a.2, (mem_filter.1 (mem_coe.1 ha)).2, rfl⟩
+  have h2 := squareAlgebra_le_span v r hO
+  rw [h1, Submodule.mem_span_image_finset_iff_exists_fun] at h2
+  obtain ⟨x, hx⟩ := h2
+  let y : Finset ℰ × Finset ℰ → ℂ := fun a ↦ if h : a ∈ squarePairs v r then x ⟨a, h⟩ else 0
+  have hy : ∑ a ∈ squarePairs v r, y a • localProduct a.1 a.2 = O := by
+    rw [← hx, ← sum_coe_sort (squarePairs v r) fun a ↦ y a • localProduct a.1 a.2]
+    refine sum_congr rfl fun a _ ↦ ?_
+    simp only [y, dite_eq_left a.property]
+  refine ⟨y, ?_, ?_⟩
+  · rw [← hy, squareOperator, squarePairs]
+  · have h3 : ∀ a ∈ squarePairs v r, ‖y a‖ ≤ B := fun a ha ↦
+      norm_coefficient_le hB (by rw [hy]; exact hOB) ha
+    have h4 : ∑ a, ‖y a‖ = ∑ a ∈ squarePairs v r, ‖y a‖ := by
+      refine (sum_subset (subset_univ _) fun a _ ha ↦ ?_).symm
+      simp only [y, dite_eq_right ha, norm_zero]
+    rw [h4]
+    refine (sum_le_sum h3).trans ?_
+    rw [sum_const, nsmul_eq_mul]
+    exact mul_le_mul_of_nonneg_right (card_squarePairs_le v r) hB
 
 end LGT.Z2
 
