@@ -13,7 +13,7 @@ import Mathlib.Tactic.Ring
 # Description trees of type `(2, 2)`
 
 The trees of Cori and Schaeffer in the form used in arXiv:2611.11670, the text before equation
-`gww-tree-refinement`: plane trees with a natural number on every vertex such that a leaf has
+`eq:gww-tree-refinement`: plane trees with a natural number on every vertex such that a leaf has
 label `2`, an internal vertex other than the root has a label between `2` and `2` plus the sum of
 the labels of its children, and the root has the largest value allowed. The statistic `ν` is the
 number of leaves plus the number of internal vertices whose label is the largest value allowed; the

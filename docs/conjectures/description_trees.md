@@ -1,7 +1,7 @@
 # The planar one-link integral counts description trees
 
 Source: S. Voloshyn, arXiv:2611.11670, "A conjectural description-tree refinement", equation
-`gww-tree-refinement`; also arXiv:2609.31189 and the comments of OEIS A336110.
+`eq:gww-tree-refinement`; also arXiv:2609.31189 and the comments of OEIS A336110.
 
 **Status.** Proved in Lean for every `s`. The source compares the two sides for `s ≤ 9`.
 

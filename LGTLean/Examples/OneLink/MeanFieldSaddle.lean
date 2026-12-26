@@ -32,8 +32,9 @@ proved here for `b > 0`; at `b = 0` it is the limit for the Haar integral over `
 
 * a saddle point with `u > 0` exists exactly for `μ > μ_c(α / (1 - b))`, the critical surface
   (`LGT.OneLink.exists_isSaddle_iff`), and is unique (`LGT.OneLink.IsSaddle.unique`);
-* above the critical surface the free energy is real analytic in the couplings jointly
-  (`LGT.OneLink.analyticAt_saddleEnergy`): there is no further phase transition of any order.
+* above the critical surface the free energy is real analytic jointly in `(b, α, μ)` for
+  `0 < b < 1` (`LGT.OneLink.analyticAt_saddleEnergy`) and in `(α, μ)` at fixed `0 ≤ b < 1`
+  (`LGT.OneLink.analyticAt_saddleEnergy_fixed`): there is no further phase transition of any order.
 -/
 
 open Filter Set
@@ -50,7 +51,7 @@ noncomputable def mfAction (b α μ ρ η u A B : ℝ) : ℝ :=
   b * ρ ^ 2 + α * ρ * Real.cosh η + (μ - η) * u - ρ * (A + B) + u * Real.log A +
     weightF u + limitF u (paramK (2 * √(A * B)) u)
 
-/-- A saddle point with nonzero density: all five partial derivatives vanish. -/
+/-- A saddle point with positive density: all five partial derivatives vanish. -/
 structure IsSaddle (b α μ ρ η u A B : ℝ) : Prop where
   ρ_pos : 0 < ρ
   u_pos : 0 < u
@@ -404,7 +405,7 @@ theorem isSaddle_iff_density (hb : b < 1) (hb0 : 0 ≤ b) (hα : 0 < α) :
     obtain ⟨k0, k1, hk⟩ := solK_spec hb hb0 hu hs
     exact ⟨_, hu, k0, k1, mfY_solK_pos hb hb0 hu hs, hk, hM, h1, h2, h3, h4⟩
 
-/-- **The critical surface**: a saddle point with nonzero density exists exactly for
+/-- **The critical surface**: a saddle point with positive density exists exactly for
 `μ > μ_c(α / (1 - b))`. For `α < 1 - b` this is equation `critical_line` of arXiv:2111.00474 with
 `ρ₀ = α / (2 (1 - b))`. -/
 theorem exists_isSaddle_iff (hb : b < 1) (hb0 : 0 ≤ b) (hα : 0 < α) :
@@ -432,7 +433,7 @@ theorem IsSaddle.unique {ρ' η' u' A' B' : ℝ} (hb : b < 1) (hb0 : 0 ≤ b) (h
   exact ⟨h1.trans h1'.symm, h2.trans h2'.symm, rfl, h3.trans h3'.symm, h4.trans h4'.symm⟩
 
 /-- **The free energy** above the critical surface: the effective action at the saddle point. The
-value is zero by convention if there is no saddle point with nonzero density. -/
+value is zero by convention if there is no saddle point with positive density. -/
 noncomputable def saddleEnergy (b α μ : ℝ) : ℝ :=
   open Classical in
   if h : ∃ z : ℝ × ℝ × ℝ × ℝ × ℝ, IsSaddle b α μ z.1 z.2.1 z.2.2.1 z.2.2.2.1 z.2.2.2.2 then

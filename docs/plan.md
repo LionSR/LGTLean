@@ -2605,11 +2605,17 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   energy is the mean-field value (`LGT.OneLink.tendsto_log_polyakov_SU`); open at `μ ≠ 0`
 - [x] The critical coupling `1/d` of the simplicial chiral models (hep-th/9508015), from
   the source's effective action (`LGT.OneLink.IsMinimizer.weak_iff`), and
-  coexistence there at finite `N` (`exists_coexistence`); open: `lim r > 0` for `d > 4`; record in
+  coexistence there at finite `N` (`exists_coexistence`); of first order at `N → ∞` for
+  every `d > 4` (`exists_critical_ge`, `simplicial_first_order`), the limit of the free
+  energy included (`exists_tendsto_scMin`); record in
   `docs/conjectures/simplicial_chiral_critical.md`
 - [x] The `1/d` coefficients at that point are integers to all orders
   (`LGT.OneLink.integer_of_expansion`), with existence of the critical density for large `d`
   (`exists_isCriticalDensity_of_le`); record in `docs/conjectures/simplicial_integer_expansion.md`
+- [x] Zeros of the `U(N)` one-plaquette partition function at complex coupling: none in Kapteyn's
+  domain, for every `N` (`LGT.OneLink.integral_ne_zero_of_kapteyn_le_one`), and none on the imaginary
+  axis for even `N` (`integral_exp_I_mul_pos`); open: their limit as `N → ∞`; record in
+  `docs/conjectures/one_plaquette_zeros.md`
 
 Open, from the papers of Cirac and coauthors (in this order; the experimental proposals are left
 aside):

@@ -11,7 +11,7 @@ import LGTLean.Examples.OneLink.LimitCoeff
 
 The coefficients `R_n(u)` of the planar `SU(N)` one-link integral satisfy
 `R_0 = u / (1 + u)`, `R_n = u R_{n-1}''' / (n (n + 1) (2 n + 1))` (equation `gRec` of
-arXiv:2611.11670; `LGT.OneLink.planarCoeff`). Equation `gww-tree-refinement` there, also in
+arXiv:2611.11670; `LGT.OneLink.planarCoeff`). Equation `eq:gww-tree-refinement` there, also in
 arXiv:2609.31189 and in the comments of OEIS A336110, is the conjecture
 
 `R_s(u) = u B_s(-u) / (1 + u)^{3 s + 1}`, `B_s(z) = Σ_τ z^{ν(τ) - 2}`, `s ≥ 1`,
@@ -206,7 +206,7 @@ theorem coeff_forestGamma {s : ℕ} (hs : 1 ≤ s) : coeff s P.forestGamma = -pl
 
 end Param
 
-/-- **The conjecture `gww-tree-refinement` of arXiv:2611.11670.** For every `s ≥ 1`,
+/-- **The conjecture `eq:gww-tree-refinement` of arXiv:2611.11670.** For every `s ≥ 1`,
 `R_s(u) = u B_s(-u) / (1 + u)^{3 s + 1}` with `B_s(z) = Σ_τ z^{ν(τ) - 2}`, the sum over the
 description trees of type `(2, 2)` with `s` edges. -/
 theorem planarCoeff_eq_sum_descriptionTrees {s : ℕ} (hs : 1 ≤ s) :

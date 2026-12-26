@@ -214,6 +214,14 @@ their publishers. The top-level `LICENSE` does not apply to them.
 | [arXiv:2311.03907v1](https://arxiv.org/abs/2311.03907v1) | The Polyakov loop models in the large N limit: Correlation function and screening masses | O. Borisenko, V. Chelnokov, S. Voloshyn | `paper.tex` | non-exclusive-distrib 1.0 |
 | [arXiv:2507.00689v3](https://arxiv.org/abs/2507.00689v3) | Polyakov loop model with exact static quark determinant in the 't Hooft-Veneziano limit: U(N) case | S. Voloshyn | `main7.tex` | CC BY 4.0 |
 | [arXiv:2512.07026v3](https://arxiv.org/abs/2512.07026v3) | Polyakov loop model with exact static quark determinant in the 't Hooft-Veneziano limit: SU(N) case | S. Voloshyn | `SUN_Polyakov_v4-1.tex` | CC BY 4.0 |
+| [arXiv:hep-lat/9307016v1](https://arxiv.org/abs/hep-lat/9307016v1) | On Spin and Matrix Models in the Complex Plane | P. H. Damgaard, U. M. Heller | `complex.tex` | assumed 1991–2003 |
+| [arXiv:hep-lat/9609003v1](https://arxiv.org/abs/hep-lat/9609003v1) | The large-N expansion of unitary-matrix models | P. Rossi, M. Campostrini, E. Vicari | `main.tex` | assumed 1991–2003 |
+| [arXiv:hep-th/9508015v1](https://arxiv.org/abs/hep-th/9508015v1) | Critical Behavior of Simplicial Chiral Models | R. C. Brower, M. Campostrini, K. Orginos, P. Rossi, C.-I. Tan, E. Vicari | `paper.tex` | assumed 1991–2003 |
+| [arXiv:1705.06542v1](https://arxiv.org/abs/1705.06542v1) | Wilson loops in unitary matrix models at finite $N$ | K. Okuyama | `hep-th.tex` | non-exclusive-distrib 1.0 |
+| [arXiv:1707.09625v2](https://arxiv.org/abs/1707.09625v2) | Large $N$ expansion of Wilson loops in the Gross-Witten-Wadia matrix model | E. Alfinito, M. Beccaria | `GWW5.tex` | non-exclusive-distrib 1.0 |
+| [arXiv:2506.04400v1](https://arxiv.org/abs/2506.04400v1) | Determinants of Random Unitary Pencils | M. T. Jury, G. Roman | `Determinants-of-Random-Unitary-Pencils-20250602.tex` | non-exclusive-distrib 1.0 |
+| [arXiv:2604.00095v2](https://arxiv.org/abs/2604.00095v2) | Instanton condensation and a new phase of BPS black holes | J. Holden | `main.tex` | non-exclusive-distrib 1.0 |
+| [arXiv:2612.20536v1](https://arxiv.org/abs/2612.20536v1) | Resurgence of Itzykson--Zuber integrals beyond the unitary group: Stokes constants from Dunkl kernels | O. Morikawa | `main.tex` | non-exclusive-distrib 1.0 |
 
 arXiv:2410.18947, arXiv:2206.08909 and arXiv:2110.06942 are published under CC BY 4.0 and could be vendored with
 attribution; they are kept link only so that the directory has one rule.

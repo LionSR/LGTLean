@@ -64,14 +64,59 @@ In Lean, `LGTLean/Examples/OneLink/SimplicialOrder.lean`, for every `N ≥ 1` an
 So with `S_d` at finite `N` the transition is always of first order, and the order at `N → ∞` is decided by
 the limit of `r`. For `d ≤ 4` it is zero, at the rate `1/N` at least.
 
-**Not proved.** (a) `lim r > 0` for `d > 4`. Numerically `N r` grows for `d > 4`, and `r = 0.16` at `d = 30`,
-`N = 160`; close to `d = 4` the limit is too small to be seen at these `N`. (b) That the minimizers at `βd = 1`
-are unique up to translation, which would turn the bound of `jump_ge` into an equality. (c) That the
-transition for `d < 4` is of third order.
+**For every `d > 4` it is not zero**: `LGTLean/Examples/OneLink/SimplicialGap.lean`.
+
+| Statement | Declaration |
+|---|---|
+| **For `d > 4` there is `c > 0` with `min x_i + r ≥ c` at every minimizer at `βd = 1`, for every `N`** | `exists_critical_ge` |
+| **For `d > 4` no limit of `min S_d / N²` as `N → ∞`, along any subsequence, is differentiable in `β` at `1/d`** | `not_differentiableAt_limit_of_four_lt` |
+
+**The limit exists**, `LGTLean/Examples/OneLink/SimplicialLimit.lean`:
+
+| Statement | Declaration |
+|---|---|
+| `min S_d / N²` converges as `N → ∞`, for all `β, d > 0` | `exists_tendsto_scMin`, `scFree` |
+| **For every `d > 4` the limit is not differentiable in `β` at `1/d`** | `simplicial_first_order` |
+
+With explicit constants for large `d`, `SimplicialFirstOrder.lean`:
+
+| Statement | Declaration |
+|---|---|
+| For `N ≥ 1`, `0 < s < 1`: `min x_i + r ≥ s² − 320(1+s)/(d(1−s))` | `IsMinimizer.critical_ge` |
+| For `d ≥ 4000`: `min x_i + r ≥ 1/100`, for every `N` | `IsMinimizer.critical_ge_of_le` |
+
+So for the source's effective action the transition is of first order at `N = ∞` for all `d > 4`, and
+`r → 0` for `d ≤ 4`: the critical value `d = 4` of the source is proved in this sense.
+
+**Not proved.** (a) A formula for the limit. (b) That the minimizers at `βd = 1` are unique up to
+translation, which would turn the bound of `jump_ge` into an equality. (c) That the transition for `d < 4`
+is of third order. (d) A useful value of `c` near `d = 4`: the constant of the proof is far too small.
 
 **Proof of the bound.** At `βd = 1` the minimizer `w = x + r` has `J = 1`. For `z_i = √w_i` and the smallest
 `z_k`, with `τ_j = z_k/z_j`, moving all eigenvalues but `w_k` gives
 `d/2 ≤ N⁻¹ Σ_{j≠k} z_j⁻² [(d−4) − dτ_j]/(1−τ_j²) + d/(2N w_k)`. For `d ≤ 4` the sum is not positive.
+
+**Proof for all `d > 4`.** Let `z_k² = w_k = x_k + r`. The equation of the critical point, tested with `ψ(w)/w`, becomes
+a sum over pairs with weights `1/(w_k w_j)`. The terms with `ψ` itself cancel, by the same equation with `ψ = 1`,
+and for decreasing `ψ`
+
+`((d−4)/4) Σ |ψ_k − ψ_j| ≤ Σ |ψ_k − ψ_j| [ (d/2) z_</(z_k+z_j) + 2 w_</|w_k−w_j| ]`,
+
+`z_<`, `w_<` the smaller ones; the self-interaction has the right sign by Chebyshev's inequality. Also
+`N⁻¹ Σ 1/w_k ≤ d/(d−4)`. With `ψ = −log w` the weight `N⁻¹ Σ_{w_k<s} 1/w_k` is at most `C/log(1/s)`. With cut-off
+functions the weight below `s(1+2^{−m})/2` is at most `4^{−m}` times a constant, for `s` small, so that no eigenvalue
+lies below `s/2`. The constants depend on `d` only.
+
+**Proof of the convergence.** Remove one of the `N+1` eigenvalues of a minimizer and average over the choice. At fixed
+`x` the derivative of `W(x+ρ) − ρ/4` in `ρ` is `−(1−J)²/4`, and `J ≤ 1 + 1/N` after the removal, so the change of `r` costs `O(1)`.
+Hence `(N+1) min S_N ≤ (N−1) min S_{N+1} + C(N+1)`, and `min S_N/(N(N−1)) − C/(N−1)` is monotone and bounded.
+
+**Proof of the explicit bound.** At the same minimizer the condition on each eigenvalue is an equality, since the
+conditions are inequalities whose sum vanishes. By convexity it gives
+`(4/N) Σ_{j≠k} 1/(w_j − w_k) ≥ d (1−z_k)/(2(1+z_k))`. Summed over a cluster of small eigenvalues with a cut-off
+function, the repulsion inside the cluster cancels. For the fraction `n_m` of eigenvalues below
+`L + a 2^{−m}`, with `d a` large, this gives `n_{m+1} ≤ n_m/4`. So `n_m ≤ 4^{−m}`, and there is no
+eigenvalue below `L`.
 
 ## The proof
 
