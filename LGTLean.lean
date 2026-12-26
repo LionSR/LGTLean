@@ -205,6 +205,9 @@ import LGTLean.Examples.GaussianOverlap
 import LGTLean.Examples.GlueballBand
 import LGTLean.Examples.GlueballDispersion
 import LGTLean.Examples.GlueballHopping
+import LGTLean.Examples.GlueballInfiniteDispersion
+import LGTLean.Examples.GlueballLimit
+import LGTLean.Examples.GlueballProjections
 import LGTLean.Examples.GlueballSquareLattice
 import LGTLean.Examples.GraphFermionNetwork
 import LGTLean.Examples.HalfFillingRing
@@ -1350,6 +1353,7 @@ import LGTLean.Models.YangMills.InvariantVacuum
 import LGTLean.Models.YangMills.IrrepLinkBasis
 import LGTLean.Models.YangMills.LatticeCommutator
 import LGTLean.Models.YangMills.LatticeComparison
+import LGTLean.Models.YangMills.LatticeResolvent
 import LGTLean.Models.YangMills.LinkBasisChange
 import LGTLean.Models.YangMills.LinkPermutation
 import LGTLean.Models.YangMills.LinkPicture
@@ -2367,7 +2371,9 @@ import LGTLean.Reduction.BandCovariance
 import LGTLean.Reduction.BandFrame
 import LGTLean.Reduction.BandGraph
 import LGTLean.Reduction.BandLocality
+import LGTLean.Reduction.BandResolvent
 import LGTLean.Reduction.BandSpan
+import LGTLean.Reduction.BlochLimit
 import LGTLean.Reduction.BlochMatrix
 import LGTLean.Reduction.BlochNearest
 import LGTLean.Reduction.BlockEnergy
@@ -2763,6 +2769,7 @@ import LGTLean.Reduction.ProductVacuum.Subsystem
 import LGTLean.Reduction.ProductVacuum.Symmetry
 import LGTLean.Reduction.ProductVacuum.ThermalDecay
 import LGTLean.Reduction.ProductVacuum.TruncationSymmetry
+import LGTLean.Reduction.ProjectedStates
 import LGTLean.Reduction.Propagator
 import LGTLean.Reduction.PropagatorScale
 import LGTLean.Reduction.ReferenceColours

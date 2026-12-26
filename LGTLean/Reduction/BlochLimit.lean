@@ -14,6 +14,12 @@ every `z`, and let `P_i → ∞`. Then the sums `∑_z e^{i k · z} s_i(z)` over
 torus of period `P_i` with the smallest absolute values converge to `∑_{z ∈ ℤ²} e^{i k · z} s(z)`,
 uniformly on the strip `|Im k_1| + |Im k_2| ≤ 1 / 16` (`LGT.eventually_norm_torusSum_sub_le`). The
 limit is holomorphic in the open strip (`LGT.differentiableOn_latticeSum`).
+
+If the quotients of two such sums are numbers `ε_i(k)` at the momenta `k` of the tori, and the
+denominators are bounded from below, then `ε_i` converges, uniformly on these momenta, to one
+function that is holomorphic in the open strip (`LGT.exists_dispersion_limit`). These momenta are
+dense in the limit, so relations between the values at real momenta pass to the limit
+(`LGT.exists_tendsto_of_uniform`).
 -/
 
 open Finset Filter Topology
@@ -333,6 +339,129 @@ theorem exists_tendsto_isTorusMomentum {I : Type*} {l : Filter I} {P : I → ℕ
     (fun i ↦ ?_) h3)
   exact h2 i μ
 
+section Distance
+
+variable {P : ℕ} [NeZero P] [Fact (1 < P)]
+
+theorem intNorm_minRep_le (w : Fin 2 → ZMod P) :
+    intNorm (minRep w) ≤ 2 * (hypercubicNeighbours P 2).dist w 0 := by
+  have h1 : ∀ μ, |((minRep w μ : ℤ) : ℝ)| ≤ (hypercubicNeighbours P 2).dist w 0 := fun μ ↦ by
+    rw [← Int.cast_abs, Int.abs_eq_natAbs]
+    exact_mod_cast abs_valMinAbs_le_dist w μ
+  have h2 := h1 0
+  have h3 := h1 1
+  rw [intNorm]
+  linarith
+
+theorem exp_neg_dist_le (w : Fin 2 → ZMod P) :
+    Real.exp (-(1 / 4 * (hypercubicNeighbours P 2).dist w 0)) ≤
+      Real.exp (-(1 / 8 * intNorm (minRep w))) :=
+  Real.exp_le_exp.2 (by linarith [intNorm_minRep_le w])
+
+/-- Fourier sums of numbers that decay with the distance on the torus. -/
+theorem norm_sum_exp_mul_le {u : (Fin 2 → ZMod P) → ℂ} {C : ℝ} (hC : 0 ≤ C)
+    (hu : ∀ w, ‖u w‖ ≤ C * Real.exp (-(1 / 4 * (hypercubicNeighbours P 2).dist w 0)))
+    {k : Fin 2 → ℂ} (hk : ∑ μ, |(k μ).im| ≤ 1 / 16) :
+    ‖∑ w, Complex.exp (Complex.I * momentumPairing k w) * u w‖ ≤ C * distanceSum 2 (1 / 8) := by
+  refine (norm_sum_le _ _).trans ((Finset.sum_le_sum fun w _ ↦ ?_).trans
+    ((Finset.mul_sum _ _ _).symm.trans_le (mul_le_mul_of_nonneg_left
+      (sum_exp_neg_dist_le (by norm_num : (0 : ℝ) < 1 / 8) 0) hC)))
+  have h1 : momentumPairing k w = intPairing k (minRep w) := by
+    rw [momentumPairing, Fin.sum_univ_two]
+    rfl
+  rw [norm_mul, h1]
+  refine (mul_le_mul (norm_exp_intPairing_le hk _) (hu w) (norm_nonneg _)
+    (Real.exp_pos _).le).trans ?_
+  rw [mul_left_comm, ← Real.exp_add, SimpleGraph.dist_comm]
+  refine mul_le_mul_of_nonneg_left (Real.exp_le_exp.2 ?_) hC
+  have h2 := intNorm_minRep_le w
+  rw [SimpleGraph.dist_comm] at h2
+  linarith
+
+/-- The Fourier sum of numbers that are close to a multiple of the delta function. -/
+theorem norm_torusSum_sub_le {f : (Fin 2 → ℤ) → ℂ} {e : ℂ} {C : ℝ} (hC : 0 ≤ C)
+    (hf : ∀ w : Fin 2 → ZMod P, ‖f (minRep w) - if w = 0 then e else 0‖ ≤
+      C * Real.exp (-(1 / 4 * (hypercubicNeighbours P 2).dist w 0)))
+    {k : Fin 2 → ℂ} (hk : ∑ μ, |(k μ).im| ≤ 1 / 16) :
+    ‖torusSum (P := P) f k - e‖ ≤ C * distanceSum 2 (1 / 8) := by
+  have h1 : torusSum (P := P) f k - e = ∑ w : Fin 2 → ZMod P,
+      Complex.exp (Complex.I * momentumPairing k w) *
+        (f (minRep w) - if w = 0 then e else 0) := by
+    simp_rw [mul_sub]
+    rw [Finset.sum_sub_distrib, torusSum]
+    congr 1
+    rw [Finset.sum_eq_single 0]
+    · simp [momentumPairing]
+    · intro w _ hw
+      rw [ite_eq_right hw, mul_zero]
+    · simp
+  rw [h1]
+  exact norm_sum_exp_mul_le hC hf hk
+
+/-- **The bounds for the Fourier sums of two families of vectors** on the torus: `g_x` with almost
+orthogonal members and `y_x` with small matrix elements. -/
+theorem torusSum_inner_bounds {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
+    {g y : (Fin 2 → ZMod P) → H} {p : (Fin 2 → ℤ) → Fin 2 → ZMod P}
+    (hp : ∀ w, p (minRep w) = w + p 0) {ζ : ℂ} {η K : ℝ} (hη : 0 ≤ η) (hK : 0 ≤ K)
+    (hζ : 1 / 2 ≤ ‖ζ‖) (hg : ∀ x, ‖g x‖ ≤ 2) (hηN : η * distanceSum 2 (1 / 8) ≤ 1 / 8)
+    (h1 : ∀ x x', ‖inner ℂ (g x) (g x') - if x = x' then ((‖ζ‖ ^ 2 : ℝ) : ℂ) else 0‖ ≤
+      η * Real.exp (-(1 / 4 * (hypercubicNeighbours P 2).dist x x')))
+    (h2 : ∀ x x', ‖inner ℂ (g x) (y x')‖ ≤
+      K * Real.exp (-(1 / 4 * (hypercubicNeighbours P 2).dist x x'))) :
+    (∀ w : Fin 2 → ZMod P, ‖inner ℂ (g (p 0)) (g (p (minRep w)))‖ ≤
+      (4 + η + K) * Real.exp (-(1 / 8 * intNorm (minRep w)))) ∧
+    (∀ w : Fin 2 → ZMod P, ‖inner ℂ (g (p 0)) (y (p (minRep w)))‖ ≤
+      (4 + η + K) * Real.exp (-(1 / 8 * intNorm (minRep w)))) ∧
+    (∀ k : Fin 2 → ℂ, ∑ μ, |(k μ).im| ≤ 1 / 16 →
+      1 / 8 ≤ ‖torusSum (P := P) (fun z ↦ inner ℂ (g (p 0)) (g (p z))) k‖) ∧
+    ∀ k : Fin 2 → ℂ, ∑ μ, |(k μ).im| ≤ 1 / 16 →
+      ‖torusSum (P := P) (fun z ↦ inner ℂ (g (p 0)) (y (p z))) k‖ ≤
+        K * distanceSum 2 (1 / 8) := by
+  have hd : ∀ w, (hypercubicNeighbours P 2).dist (p 0) (w + p 0) =
+      (hypercubicNeighbours P 2).dist w 0 := fun w ↦ by
+    have h := dist_hypercubicNeighbours_add 0 w (p 0)
+    rw [zero_add] at h
+    rw [h, SimpleGraph.dist_comm]
+  have h3 : ∀ w : Fin 2 → ZMod P, ‖inner ℂ (g (p 0)) (g (p (minRep w))) -
+      if w = 0 then ((‖ζ‖ ^ 2 : ℝ) : ℂ) else 0‖ ≤
+        η * Real.exp (-(1 / 4 * (hypercubicNeighbours P 2).dist w 0)) := fun w ↦ by
+    have h := h1 (p 0) (w + p 0)
+    rw [hd] at h
+    rw [hp]
+    have h4 : (p 0 = w + p 0) ↔ w = 0 := by rw [eq_comm, add_eq_right]
+    simpa only [h4] using h
+  have h4 : ∀ w : Fin 2 → ZMod P, ‖inner ℂ (g (p 0)) (y (p (minRep w))) -
+      if w = 0 then (0 : ℂ) else 0‖ ≤
+        K * Real.exp (-(1 / 4 * (hypercubicNeighbours P 2).dist w 0)) := fun w ↦ by
+    have h := h2 (p 0) (w + p 0)
+    rw [hd] at h
+    rw [hp, ite_self, sub_zero]
+    exact h
+  refine ⟨fun w ↦ ?_, fun w ↦ ?_, fun k hk ↦ ?_, fun k hk ↦ ?_⟩
+  · by_cases hw : w = 0
+    · subst hw
+      have h5 : intNorm (minRep (0 : Fin 2 → ZMod P)) = 0 := by simp [intNorm, minRep]
+      rw [h5, mul_zero, neg_zero, Real.exp_zero, mul_one]
+      refine (norm_inner_le_norm _ _).trans
+        ((mul_le_mul (hg _) (hg _) (norm_nonneg _) zero_le_two).trans (by linarith))
+    · have h5 := h3 w
+      rw [ite_eq_right hw, sub_zero] at h5
+      exact h5.trans (mul_le_mul (by linarith) (exp_neg_dist_le w) (Real.exp_pos _).le
+        (by linarith))
+  · have h5 := h4 w
+    rw [ite_self, sub_zero] at h5
+    exact h5.trans (mul_le_mul (by linarith) (exp_neg_dist_le w) (Real.exp_pos _).le
+      (by linarith))
+  · have h5 := norm_torusSum_sub_le (P := P) (f := fun z ↦ inner ℂ (g (p 0)) (g (p z))) hη h3 hk
+    have h6 := norm_le_norm_add_norm_sub'
+      ((‖ζ‖ ^ 2 : ℝ) : ℂ) (torusSum (P := P) (fun z ↦ inner ℂ (g (p 0)) (g (p z))) k)
+    rw [norm_sub_rev, Complex.norm_real, Real.norm_of_nonneg (by positivity)] at h6
+    nlinarith
+  · have h5 := norm_torusSum_sub_le (P := P) (f := fun z ↦ inner ℂ (g (p 0)) (y (p z))) hK h4 hk
+    rwa [sub_zero] at h5
+
+end Distance
+
 section Quotient
 
 variable {I : Type*} {l : Filter I} {P : I → ℕ} [∀ i, NeZero (P i)] {s h : I → (Fin 2 → ℤ) → ℂ}
@@ -418,6 +547,30 @@ theorem exists_dispersion_limit [l.NeBot] (hP : Tendsto P l atTop) (hC : 0 ≤ C
       field_simp
     have h14 := mul_le_mul_of_nonneg_left h7 hδ.le
     linarith
+
+theorem ofReal_mem_momentumStrip (k : Fin 2 → ℝ) :
+    (fun μ ↦ (k μ : ℂ)) ∈ momentumStrip (1 / 16) := by
+  simp [momentumStrip]
+
+/-- The limit at a real momentum is the limit of the values at momenta of the tori. -/
+theorem exists_tendsto_of_uniform (hP : Tendsto P l atTop) {F : (Fin 2 → ℂ) → ℂ}
+    (hF : DifferentiableOn ℂ F (momentumStrip (1 / 16)))
+    (hε : ∀ δ > 0, ∀ᶠ i in l, ∀ k ∈ momentumStrip (1 / 16), IsTorusMomentum (P i) k →
+      ‖ε i k - F k‖ ≤ δ) (k : Fin 2 → ℝ) :
+    ∃ k' : I → Fin 2 → ℝ, (∀ i, IsTorusMomentum (P i) (fun μ ↦ k' i μ)) ∧ Tendsto k' l (𝓝 k) ∧
+      Tendsto (fun i ↦ ε i fun μ ↦ k' i μ) l (𝓝 (F fun μ ↦ k μ)) := by
+  obtain ⟨k', h1, h2⟩ := exists_tendsto_isTorusMomentum hP k
+  refine ⟨k', h1, h2, ?_⟩
+  have h3 : Continuous fun (k : Fin 2 → ℝ) (μ : Fin 2) ↦ (k μ : ℂ) := by fun_prop
+  have h4 : Tendsto (fun i ↦ F fun μ ↦ k' i μ) l (𝓝 (F fun μ ↦ k μ)) :=
+    ((hF.continuousOn.continuousAt ((isOpen_momentumStrip _).mem_nhds
+      (ofReal_mem_momentumStrip k))).tendsto).comp ((h3.tendsto k).comp h2)
+  have h5 : Tendsto (fun i ↦ (ε i fun μ ↦ k' i μ) - F fun μ ↦ k' i μ) l (𝓝 0) := by
+    refine Metric.tendsto_nhds.2 fun δ hδ ↦ ?_
+    filter_upwards [hε (δ / 2) (by positivity)] with i hi
+    rw [dist_zero_right]
+    exact (hi _ (ofReal_mem_momentumStrip _) (h1 i)).trans_lt (by linarith)
+  simpa using h5.add h4
 
 end Quotient
 
