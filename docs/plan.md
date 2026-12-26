@@ -2513,6 +2513,19 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   do not protect the gauge symmetry beyond times of order `V`, for every `L ≥ 3` and every even
   number of bosons `2 ≤ N < L`, by a resonance of second order
   (`Models/Z2Pseudogenerator/`). See `docs/conjectures/pseudogenerator_sequence.md`
+- [x] Stark gauge protection of the `ℤ₂` theory of arXiv:2203.01338: the emergent symmetry `W_j` is
+  not conserved for indefinite times, however large `V` is, from the initial state of the source on
+  the ring with four sites and from a product state for every `L ≥ 6`, on the ring and on the open
+  chain, by a resonance of second order (`Net/Leakage/ResonantTransition.lean`, `Models/Z2Stark/`).
+  The target sector is not affected. The bounded weights `1, -2, 3` with the period three and the
+  weights `j² + 1` have no resonance of second order, for every length, and protect every sector for
+  times small against `V²` (`Models/Z2Stark/NoResonance.lean`, `Models/Z2Stark/PeriodicWeights.lean`);
+  a limit for periodic weights is in `Models/Z2Stark/TranslationLimit.lean`. For every `k` bounded
+  weights protect for times small against `V^k`, uniformly in the length
+  (`Reduction/GaussPenaltyPowers.lean`, `Models/Z2Stark/PowerProtection.lean`). Both results also
+  hold for the model of arXiv:2108.02203 (`Models/Z2Pseudogenerator/PeriodicWeights.lean`,
+  `Models/Z2Pseudogenerator/PowerProtection.lean`). See
+  `docs/conjectures/stark_protection.md`
 - [x] infinite sets of sites: every bound of the local transformation, the Lieb–Robinson bounds and
   the driven version in finite regions of any set of sites, with constants and effective potentials
   that do not depend on the region, for norms with any submultiplicative weight; the
@@ -3315,6 +3328,9 @@ volume (the library's own statements; the question is in the outlook of 2110.069
   one-dimensional `SU(N_c)` QCD agree for all `μ` and `N_f`, conjectured in arXiv:1307.1416 for
   `SU(3)`;
   self-contained, record in `docs/conjectures/winding_sums.md`
+- [x] `DualWeights/`: the strong coupling expansion of pure `SU(N)` Yang–Mills theory has negative
+  weights `W(n, n̄)` for all `N ≥ 2` and `d ≥ 4`, and negative terms `W(n, n̄, λ)` for `U(2)` and
+  `SU(2)` and `d ≥ 3`, against arXiv:1811.02817 and arXiv:1911.08389 (Euclidean); self-contained, record in `docs/conjectures/dual_yang_mills_weights.md`
 
 Notes for whoever continues:
 
@@ -3480,7 +3496,8 @@ All are statements on quadratic forms. To be moved to QICLean as well: `Net/Dive
 this is `LGT.Orbifold.tendsto_orbifold_gaugeLevel` (`Models/Orbifold/GaugeInvariantLevels.lean`). Left: the
 dynamics and a rate for `SU(N)`.
 
-Finite groups in place of `U(1)` (`docs/conjectures/hamiltonian_limit_candidates.md`): on a finite
+Finite groups in place of `U(1)` (`docs/conjectures/hamiltonian_limit_candidates.md`), a second proof of the
+limit of `Examples/ZNLimitGauss.lean` that allows any continuous potential: on a finite
 lattice every min-max level of the `ℤ_N` Hamiltonian, with plaquette terms and Gauss's law, converges
 to that of the `U(1)` Kogut–Susskind Hamiltonian as `N → ∞`
 (`LGT.Digitization.tendsto_gridLevel_plaquette`, `Models/Digitization/TorusLevels.lean`). To be moved to
@@ -3492,6 +3509,15 @@ level of the Kogut–Susskind Hamiltonian (`LGT.TransferMatrix.tendsto_transferE
 `Models/TransferMatrix/TransferLevels.lean`). For `SU(2)` on cubic lattices this is in the preprint
 arXiv:2611.11534. To be moved to QICLean: `Models/TransferMatrix/TranslationModulus.lean` and
 `Models/TransferMatrix/TranslateMean.lean`. Left: other temporal weights, `U(1)`, a rate, matter.
+
+**`SU(2)` quantum links in large representations** (`Models/QuantumLinkSU2/`). The link algebra is that of
+arXiv:2602.23213v3 (`SO(5)`). For irreducible representations with `L² ≠ R²` the lowest energies do not converge
+to those of the Kogut–Susskind Hamiltonian, for any magnetic term
+(`LGT.QuantumLinkSU2.not_forall_tendsto_groundEnergy_of_isAsymmetric`); for the symmetric family every level
+converges with an error `O(1/n²)` (`LGT.QuantumLinkSU2.isBigO_symmetricLevel_sub`), and its operators satisfy the
+relations of the link algebra (`LGT.QuantumLinkSU2.hasLinkRelations_symmetric`). To be moved to QICLean:
+`Net/MultiplierFormBound.lean` and `Models/QuantumLinkSU2/AngularMomentum.lean`. Left: the classification of the
+representations, `SU(N)` from `SU(2N)`, matter.
 
 Of Stages 12 and 13 the parts
 done in Stage 16 are listed there; Stages 14 and 15 are not started.
@@ -3526,3 +3552,17 @@ every sector and whose lowest eigenvalue is zero and nondegenerate there. Left: 
 the other eigenvalues in sectors of dimension at least three. The classical cubic missing-label operator
 is tridiagonal on the naive kets, so its spectrum is nondegenerate in every sector.
 `Net/PolynomialFock.lean` is to be moved to QICLean.
+
+Dimers on a cylinder (`Models/QuantumDimer/`, record in
+[`conjectures/dimer_cylinder_cut.md`](conjectures/dimer_cylinder_cut.md)): the most probable boundary
+configuration at a cut, for the square lattice and, as an inequality of partition functions, for the triangular lattice
+with equal weights at the cut. `Net/DimerReflection.lean`, `Net/ReflectionMaximum.lean` and `Net/DimerStrip.lean` are to
+be moved to QICLean. The largest eigenvalue of the
+reduced density matrix on the triangular lattice is identified for row weights `a ≥ 2`. Left: different weights at the
+cut, and this eigenvalue for `a < 2`.
+
+Nearest neighbour valence bond states (`Net/PolygonCell.lean`, `Net/ValenceBondIndependence.lean`, record in
+[`conjectures/valence_bond_independence.md`](conjectures/valence_bond_independence.md)): the local independence
+property of all polygonal cells, conjectured in arXiv:1101.1621, and the linear independence on every finite graph
+covered by such cells. For graphs of degree at most three the only connected exceptions are `K₄` and `K₃,₃`
+(`Net/ValenceBondCubic.lean`). The three files are to be moved to QICLean. Left: the relations on 4-regular graphs.

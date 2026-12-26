@@ -76,19 +76,17 @@ theorem add_one_ne {l : Fin L} (hl : (l : ℕ) + 1 < L) : l + 1 ≠ l := fun e �
   rw [val_add_one hl] at h1
   omega
 
-private theorem pairAct_flipAct {l : Fin L} (hl : (l : ℕ) + 1 < L) (g : Config L → ℤ)
+theorem pairAct_flipAct {l : Fin L} (h1 : l + 1 ≠ l) (g : Config L → ℤ)
     (b : Config L) : pairAct l (flipAct l) (flipAct l) g b =
       if b.2 l = b.2 (l + 1) then 0 else g (flipLink l (swapSites l b)) := by
-  have h1 := add_one_ne hl
   simp only [pairAct, matterAct, flipAct, flipLink, swapSites, Function.update_of_ne h1,
     Function.update_of_ne h1.symm]
   cases h2 : b.2 l <;> cases h3 : b.2 (l + 1) <;> simp [Function.update_comm h1]
 
-private theorem pairAct_pmAct {l : Fin L} (hl : (l : ℕ) + 1 < L) (v v' : Bool)
+theorem pairAct_pmAct {l : Fin L} (h1 : l + 1 ≠ l) (v v' : Bool)
     (g : Config L → ℤ) (b : Config L) : pairAct l (pmAct l v) (pmAct l v') g b =
       if b.2 l = b.2 (l + 1) then 0 else sgn (b.1 l) * g (swapSites l b) -
         sgn (if b.2 l then v else v') * sgn (b.1 l) * g (flipLink l (swapSites l b)) := by
-  have h1 := add_one_ne hl
   have h4 : ∀ x : Bool, sgn (!x) = -sgn x := by decide
   simp only [pairAct, matterAct, pmAct, flipAct, flipLink, swapSites, Function.update_of_ne h1,
     Function.update_of_ne h1.symm, Function.update_self, h4]
@@ -108,7 +106,8 @@ private theorem combine_eq (g : Config L → ℤ) (b : Config L) :
         α₃ * ((if (l : ℕ) + 1 < L ∧ b.2 l then flipAct l g b else 0 : ℤ) : ℂ) -
         α₄ * ((if (l : ℕ) + 1 < L ∧ b.2 (l + 1) then flipAct l g b else 0 : ℤ) : ℂ)) := fun l ↦ by
     by_cases hl : (l : ℕ) + 1 < L
-    · simp only [hl, ite_true, true_and, pairAct_flipAct hl, pairAct_pmAct hl]
+    · simp only [hl, ite_true, true_and, pairAct_flipAct (add_one_ne hl),
+        pairAct_pmAct (add_one_ne hl)]
       rw [show flipAct l g b = g (flipLink l b) from rfl]
       cases h2 : b.2 l <;> cases h3 : b.2 (l + 1) <;>
         simp [bond, hopAmp, h2, h3, occ, toC, sgn] <;> ring

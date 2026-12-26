@@ -1,0 +1,73 @@
+# Claims of positive weights
+
+Search of 2026-12-26 for statements that a representation of a lattice gauge theory has positive weights or
+no sign problem. It covered `hep-lat` abstracts and the TeX sources of about 60 papers on dual, flux, subset, fermion
+bag and tensor network formulations. It is not complete. Line numbers refer to the TeX sources on arXiv. Nothing
+on this page is formalized.
+
+## Two-flavor lattice QCD at strong coupling in continuous time
+
+**The claim.** P. Pattanaik and W. Unger, arXiv:2212.11328, abstract, lines 44–46: "We have extended this
+formalism to two flavors, and after a resummation, there is no sign problem both for non-zero baryon and isospin
+chemical potential." Line 477: "The simulations are sign-problem free." The same authors, arXiv:2112.11875, line
+164: "We will argue that in the strong coupling limit, the Nf=2 formulation remains sign problem-free"; line
+526: "Some matrix elements are negative, but in the combination of a closed charged meson loop the total weight
+remains positive." The argument given is the diagonalization of the static lines and examples of matrix elements.
+
+**The model.** The Hamiltonian is `H = (1/2) ∑_{⟨x,y⟩} ∑_i (J_i⁺(x) J_i⁻(y) + J_i⁻(x) J_i⁺(y))` with four pion charges
+`i`. A configuration consists of a baryon number `B_x` at each site and a time-ordered list of pion exchanges. After the
+sum over the internal states its weight is, up to a positive factor, the product over the sites of
+`tr_{B_x}(J ⋯ J)`.
+
+**Identification of the operators.** A site carries fermions with four flavor labels `u, d, u', d'` and `N_c` colors. Its
+color singlets with `N_c k` fermions form the representation of `SU(4)` with a rectangular Young diagram of `k` rows and
+`N_c` columns, and `B = k - 2` up to sign. For `N_c = 3` the dimensions are `1, 20, 50, 20, 1`, in sum the 92 states of the
+source. The eight operators are `J = E_{ab} / √N_c`, `E_{ab} = ∑_c ψ†_{ac} ψ_{bc}`, with one primed and one unprimed label.
+They have the matrix elements `1, 2/√3, 1` of the source for one pion charge. Independent check: the Haar and
+Grassmann integrals of a single site of staggered fermions with eight time slices and two or four
+insertions `χ̄_f χ_g(t)` agree with the traces of the `E_{ab}` in the sectors `B = -1, 0, 1`: for `SU(2)` in six sequences, for `SU(3)` in
+the two below, each at two placements in time.
+
+**A negative weight.** Take two neighboring sites, `x` with `B = 1` and `y` with `B = 0`, and four exchanges with the
+operators `E_{du'}, E_{u'u}, E_{d'd}, E_{ud'}` at `x`, in this order, and their transposes at `y`. For `SU(3)` the traces are `8`
+and `-75`, so the weight is `-600/81`. For `SU(2)` they are `1` and `-12`.
+
+The sign does not disappear in the sum over the baryon numbers of both sites at fixed exchanges. For the operators
+`E_{d'd}, E_{du'}, E_{u'u}, E_{ud'}` at `x` the traces for `k = 1, 2, 3` are `1, -40, 36` at `x` and `36, -40, 1` at `y`, and
+the summed weight is negative for `μ_B/T = 0.1` and larger values. In random samples with three or four sites the
+summed weight was negative in some configurations already for `μ_B = 0`.
+
+**Without baryons** no negative weight was found: about 350 000 random closed sequences for `SU(3)` on two, three and four
+sites, and about 240 000 for `SU(2)` on three, four and six sites. A possible proof: reverse the sign of `E_{ud'}`
+and `E_{d'u}`. This changes the trace at a site by a sign, and the product of these signs over the lattice is `1`. In the
+basis of monomials in the four raising operators the changed operators have nonnegative entries for at most `N_c` pions.
+The upper half of the states has not been treated.
+
+**Status.** Refuted numerically with small exact integers, on the identification above; no search result discusses
+negative weights at nonzero baryon number. How often they occur in the simulations of the source is not known.
+
+## Center subsets in one-dimensional QCD with several flavors
+
+**The claim.** J. Bloch, F. Bruckmann, T. Wettig, arXiv:1307.1416, section "Larger N_f", lines 795–802: "there is no
+general argument for the positivity of these real subset weights for arbitrary number of flavors. In fact, we found
+that the subset weights are only strictly positive for small enough N_f. … This first happens for N_f ≈ 5.11 at μ ≈
+0.96 and for the subset containing the Polyakov loop with eigenvalues (1,-1,-1)." Summary, lines 1183–1184: "For
+N_f=2,…,5 the real parts of the subset weights are still positive." The source proves `N_f = 1` and states an
+analysis for `N_f = 2`. arXiv:1310.6645, line 201, repeats the threshold as a fact.
+
+**As a theorem.** For `P ∈ SU(3)`, real `μ`, `A ≥ 2` and `N_f = 1, …, 5`,
+`Re ∑_{k=0}^{2} det(e^{μ} ω^k P + e^{-μ} ω^{-k} P† + A)^{N_f} > 0`, `ω = e^{2πi/3}`; for `N_f = 6`, `A = 2`, `P = diag(1,-1,-1)` and
+`μ = 0.96` the sum is negative.
+
+**Numerical test.** Minimization of the sum divided by the sum of absolute values gives `0.605`, `0.335` and `0.034` for
+`N_f = 3, 4, 5`, the last two at `P = diag(1,-1,-1)` up to a center element, `A = 2`, `μ = 0.962`, and `-0.270` for `N_f = 6`. So
+the claim appears to be true, and `N_f = 5` is close to the boundary.
+
+## Others
+
+| Claim | Source | Remark |
+|---|---|---|
+| "for `2³`, `2²×4`, and `2⁴` lattices the product `Z_3` subsets always give positive weights (as was verified on samples of 200 configurations)" | arXiv:1310.6645, line 272 | Proved for `N_t = 2` in arXiv:1508.03522. For `2² × 4` the counterexample in `center_subsets.md` applies at small mass |
+| Dual weights of Polyakov loop models with static quarks "appear to be strictly positive" | Borisenko, Chelnokov, Voloshyn, arXiv:2005.11073, line 48 | The text gives the reason: products of Littlewood–Richardson coefficients and Schur functions of positive arguments |
+| Baryon bag determinants are positive | Orasch, Chandrasekharan, Gattringer, Törek, arXiv:1910.09249, line 151 | Argument in arXiv:1802.09417 |
+| Complex fermion bags nearly cancel and simple bags dominate | Chandrasekharan, Li, arXiv:1008.5146 | A belief about sizes, not about a sign |
