@@ -623,6 +623,8 @@ import LGTLean.Models.ChargedScalar.QuarticDynamics
 import LGTLean.Models.ChargedScalar.QuarticSpectrum
 import LGTLean.Models.ChargedScalar.SelfAdjoint
 import LGTLean.Models.ChargedScalar.StrongCoupling
+import LGTLean.Models.ChiralSchwinger.InterpolatedKernel
+import LGTLean.Models.ChiralSchwinger.InversePropagator
 import LGTLean.Models.CompactGroupFermion.Hypercubic
 import LGTLean.Models.CompactGroupFermion.LoopMethod
 import LGTLean.Models.CompactGroupFermion.Rotation
