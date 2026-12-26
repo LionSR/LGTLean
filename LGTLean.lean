@@ -123,6 +123,8 @@ import LGTLean.Examples.D3QuantumDoubleCubic
 import LGTLean.Examples.D4WilsonLoops
 import LGTLean.Examples.DensityOperatorNetwork
 import LGTLean.Examples.DihedralDigital
+import LGTLean.Examples.EmergentGaugeInvariance
+import LGTLean.Examples.EmergentLatticeQED
 import LGTLean.Examples.EvenFermionClustering
 import LGTLean.Examples.FalseVacuumLifetime
 import LGTLean.Examples.FermionClustering
@@ -1206,6 +1208,7 @@ import LGTLean.Net.AlgebraEntropyLower
 import LGTLean.Net.Ampliation
 import LGTLean.Net.AncillaFermions
 import LGTLean.Net.AncillaLoops
+import LGTLean.Net.AveragedEvolution
 import LGTLean.Net.AveragedGenerator
 import LGTLean.Net.BallPoincare
 import LGTLean.Net.BasisAdjoint
@@ -1473,7 +1476,9 @@ import LGTLean.Net.PaddedSites
 import LGTLean.Net.PairSign
 import LGTLean.Net.PartSymmetry
 import LGTLean.Net.PartialFlip
+import LGTLean.Net.PenaltyDynamics
 import LGTLean.Net.PenaltyProjection
+import LGTLean.Net.PenaltyStates
 import LGTLean.Net.PeriodicAverage
 import LGTLean.Net.PeriodicFunctions
 import LGTLean.Net.PeriodicKernel
@@ -1983,6 +1988,7 @@ import LGTLean.Reduction.CutProducts
 import LGTLean.Reduction.DecayOfCorrelations
 import LGTLean.Reduction.DegenerateGroundSpace
 import LGTLean.Reduction.DiagonalLowStates
+import LGTLean.Reduction.DiagonalPenalty
 import LGTLean.Reduction.Digital.ControlledGaugeMatter
 import LGTLean.Reduction.Digital.CouplingRamp
 import LGTLean.Reduction.Digital.DigitalLocalObservable

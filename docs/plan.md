@@ -3593,6 +3593,15 @@ volume; the two are not unified:
   with `|m_x|` at least of the order of the gap, the upper bound of the potential for `β ≠ 0`, the
   gap `4δ` within the states without charges, and the vacuum in infinite volume with its gap and the
   decay of its correlations (all above)
+- [x] gauge invariance from a local penalty: for errors that violate Gauss' law and the penalty
+  `Γ Σ_x w(G_x)` the local observables are those of the gauge theory and the violations of Gauss' law
+  stay small, up to `C (1 + t)^{2d+1}/Γ` with `C` independent of the volume
+  (`Net/AveragedEvolution.lean`, `Net/PenaltyDynamics.lean`, `Net/PenaltyStates.lean`,
+  `Reduction/DiagonalPenalty.lean`, to QICLean; `Examples/EmergentGaugeInvariance.lean`), for `U(1)`
+  with charged matter in `Examples/EmergentLatticeQED.lean`
+- [ ] the same to higher orders in `1/Γ`, up to times exponentially long in `Γ` as in 1509.05386, and
+  with the plaquettes of second order in the effective theory; a constant that does not grow with the
+  truncation of the electric energy; fermions; nonabelian groups
 - [x] pure `U(1)`: exponential decay of correlations, uniformly in the volume, and the state in
   infinite volume with its gap, see the end of this section
 
