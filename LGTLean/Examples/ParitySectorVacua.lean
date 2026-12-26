@@ -16,10 +16,10 @@ that are orthogonal to all of them have an energy of at least `E₀ + Δ`
 fermions, every normalized vector in their span satisfies the area law**, up to the factor `q` and
 the additional entropy `q log q`, with the number `q ≤ 2` of the low states:
 
-* `LGT.YangMills.IsLinkBasis.exists_fermionEntropy_le_of_parity_sectors`: every compact matrix group,
-  on a lattice that is placed in the plane;
-* `LGT.YangMills.exists_fermionEntropy_le_of_parity_sectors_specialUnitary`: `SU(N)`, `N ≥ 2`, on the
-  open square.
+* `LGT.YangMills.IsLinkBasis.exists_fermionEntropy_le_of_parity_sectors`: every compact matrix
+  group, on a lattice that is placed in the plane;
+* `LGT.YangMills.exists_fermionEntropy_le_of_parity_sectors_specialUnitary`: `SU(N)`, `N ≥ 2`,
+  on the open square.
 
 The gap above the `Ψ_j` and a bound of the electric energy of every link in every `Ψ_j` are
 hypotheses. There is no condition on the energies of the sectors relative to each other except
@@ -178,8 +178,8 @@ unique one, and all their superpositions. For even `N` every gauge-invariant sta
 number of fermions, so there is only one low state; for odd `N` a state with an even and one with an
 odd number of baryons are allowed. **The gap above the low states and the bound of the electric
 energy are hypotheses.** -/
-theorem exists_fermionEntropy_le_of_parity_sectors_specialUnitary {n : Type*} [Fintype n] [LinearOrder n]
-    [Nontrivial n] (μ : Measure (specialUnitaryGroup n ℂ))
+theorem exists_fermionEntropy_le_of_parity_sectors_specialUnitary {n : Type*} [Fintype n]
+    [LinearOrder n] [Nontrivial n] (μ : Measure (specialUnitaryGroup n ℂ))
     [IsProbabilityMeasure μ] [μ.IsMulLeftInvariant] [μ.IsOpenPosMeasure] {ι : Type*} [Fintype ι]
     [DecidableEq ι] {T : ι → lieAlgebra (specialUnitaryHom n)} (hT : IsColourBasis T)
     (hTh : ∀ c, (T c).val.IsHermitian) {g δ Δ : ℝ} (t₀ m₁ ε : ℝ) (hg : g ≠ 0) (hδ : δ < Δ) :

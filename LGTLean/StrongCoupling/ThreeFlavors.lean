@@ -24,7 +24,8 @@ site with such strange labels are the two-flavor states with `3` or `2` quarks o
 
 **Scope restriction (content of the sites):** the weight is summed over all hadron states of a site
 with given numbers of quarks with the labels `s, s'`, not over these numbers. The sum over them is
-treated numerically in `docs/conjectures/strong_coupling_two_flavors.md`.
+treated numerically in `docs/conjectures/strong_coupling_two_flavors.md`. See
+`docs/paper-gaps/strong_coupling_two_flavors.tex`.
 -/
 
 open Finset

@@ -53,7 +53,8 @@ theorem connected_right {l p : ℕ} (hlL : l < L) (hS : l ∈ T) (hS' : l + 1 �
 theorem connected_left {l p : ℕ} (hlL : l < L) (hS : l ∉ T) (hS' : l + 1 ∈ T) (hp : p ∈ T)
     (hp0 : 1 ≤ p) (hpl : p < l) (hlp : l ≤ p + r) :
     Connected r L T (insert l (T.erase (l + 1))) := by
-  refine .symm _ _ (.rel _ _ ⟨l, by omega, hlL, mem_insert_self _ _, ?_, ⟨p, ?_, hp0, hpl, hlp⟩, ?_⟩)
+  refine .symm _ _
+    (.rel _ _ ⟨l, by omega, hlL, mem_insert_self _ _, ?_, ⟨p, ?_, hp0, hpl, hlp⟩, ?_⟩)
   · simp
   · rw [mem_insert, mem_erase]
     exact .inr ⟨by omega, hp⟩
@@ -175,8 +176,8 @@ theorem exists_connected_mem {q j p : ℕ} (hq : q ∈ T) (hq0 : 1 ≤ q) (hqj :
     exact ⟨_, connected_left (by omega) (hholes j le_rfl (by omega)) hp hq hq0 hqj (by omega),
       mem_insert_self _ _⟩
   | succ p hjp' ih =>
-    have h1 := connected_left (r := r) (L := L) (by omega) (hholes p (by omega) (by omega)) hp hq hq0
-      (by omega) (by omega)
+    have h1 := connected_left (r := r) (L := L) (by omega) (hholes p (by omega) (by omega)) hp hq
+      hq0 (by omega) (by omega)
     obtain ⟨T', h2, h3⟩ := ih (T := insert p (T.erase (p + 1)))
       (by rw [mem_insert, mem_erase]; exact .inr ⟨by omega, hq⟩) (by omega) (by omega) (by omega)
       (mem_insert_self _ _) (fun x hx hxp ↦ by

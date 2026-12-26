@@ -284,6 +284,19 @@ their publishers. The top-level `LICENSE` does not apply to them.
 | [arXiv:2606.05719v1](https://arxiv.org/abs/2606.05719v1) | Symmetries and overparametrization properties of Hamiltonian variational ansatzes for the $(1+1)$d $\mathbb{Z}_2$ lattice gauge theory | Kanta Yamanaka, Takanori Daiza, Katsumi Imaizumi, Yutaro Iiyama, Lento Nagano, Ryu Sawada, Koji Terashi | `main.tex` | CC BY 4.0 |
 | [arXiv:2601.06010v1](https://arxiv.org/abs/2601.06010v1) | Slow mixing and emergent one-form symmetries in three-dimensional $\mathbb{Z}_2$ gauge theory | Charles Stahl, Benedikt Placke, Vedika Khemani, Yaodong Li | `main.tex` | arXiv non-exclusive |
 | [arXiv:2405.00898v1](https://arxiv.org/abs/2405.00898v1) | Controllability of the Periodic Quantum Ising Spin Chain | Domenico D'Alessandro, Yasemin Isik | `main.tex` | arXiv non-exclusive |
+| [arXiv:2005.05343v3](https://arxiv.org/abs/2005.05343v3) | Intrinsic sign problems in topological quantum field theories | Adam Smith, Omri Golan, Zohar Ringel | `main.tex` | non-exclusive-distrib 1.0 |
+| [arXiv:2005.05566v2](https://arxiv.org/abs/2005.05566v2) | Intrinsic sign problem in fermionic and bosonic chiral topological matter | Omri Golan, Adam Smith, Zohar Ringel | `NoGoQMC.tex` | non-exclusive-distrib 1.0 |
+| [arXiv:2009.09539v1](https://arxiv.org/abs/2009.09539v1) | The quenched Eguchi-Kawai model revisited | Herbert Neuberger | `main.tex` | non-exclusive-distrib 1.0 |
+| [arXiv:2105.00509v2](https://arxiv.org/abs/2105.00509v2) | Unitary matrix models and random partitions: Universality and multi-criticality | Taro Kimura, Ali Zahabi | `Manuscript.tex` | CC BY 4.0 |
+| [arXiv:2308.04015v1](https://arxiv.org/abs/2308.04015v1) | Integration on complex Grassmannians, deformed monotone Hurwitz numbers, and interlacing phenomena | Xavier Coulter, Norman Do, Ellena Moskovsky | `deformed-monotone-hurwitz-v1.tex` | non-exclusive-distrib 1.0 |
+| [arXiv:2406.18721v1](https://arxiv.org/abs/2406.18721v1) | Quantum computational resources for lattice QCD in the strong-coupling limit | Michael Fromm, Lucas Katschke, Owe Philipsen, Wolfgang Unger | `main.tex` | CC BY 4.0 |
+| [arXiv:2502.15892v2](https://arxiv.org/abs/2502.15892v2) | Sharp estimates for large N Weingarten functions | Ron Nissim | `Main.tex` | CC BY-NC-ND 4.0 |
+| [arXiv:2503.21925v2](https://arxiv.org/abs/2503.21925v2) | Most two-dimensional bosonic topological orders forbid sign-problem-free quantum Monte Carlo: Nonpositive Gauss sum as an indicator | Donghae Seo, Minyoung You, Hee-Cheol Kim, Gil Young Cho | `arXiv-submit.tex` | CC BY 4.0 |
+| [arXiv:2509.03708v2](https://arxiv.org/abs/2509.03708v2) | Twisted quantum doubles are sign problem-free | Leyna Shackleton | `draft.tex` | CC BY 4.0 |
+| [arXiv:2609.12588v2](https://arxiv.org/abs/2609.12588v2) | The Hagedorn transition as a Plancherel wall: Tracy-Widom statistics, Polyakov loops and partial deconfinement | Robert de Mello Koch, Minkyoo Kim, Hyunwoo Oh | `main_v2.tex` | CC BY-NC-ND 4.0 |
+| [arXiv:2611.34829v1](https://arxiv.org/abs/2611.34829v1) | Character expansion of the Itzykson-Zuber pair correlator | Alexei Morozov, Hasib Sifat | `Final_IZ_Letter_006.tex` | CC BY 4.0 |
+| [arXiv:2612.07961v1](https://arxiv.org/abs/2612.07961v1) | Tensor diagrams and Ward identities in unitary matrix models | Alexei Morozov, Hasib Sifat | `UMM_008.tex` | CC BY 4.0 |
+| [arXiv:2612.16307v1](https://arxiv.org/abs/2612.16307v1) | Itzykson-Zuber correlators: Ward identities and non-symmetric functions | Yaroslav Drachov, Alexei Morozov | `main.tex` | non-exclusive-distrib 1.0 |
 
 arXiv:2410.18947, arXiv:2206.08909 and arXiv:2110.06942 are published under CC BY 4.0 and could be vendored with
 attribution; they are kept link only so that the directory has one rule.

@@ -229,7 +229,7 @@ private theorem trace_mul_single' (i j : Fin N) (W : Matrix (Fin N) (Fin N) ℂ)
 private theorem sum_weight (V A : Matrix (Fin N) (Fin N) ℂ) :
     ∑ i, ∑ j, V j i * A i j = (V * A).trace := by
   rw [Finset.sum_comm, trace]
-  exact Finset.sum_congr rfl fun j _ ↦ by rw [diag_apply, mul_apply]
+  exact Finset.sum_congr rfl fun j _ ↦ by rw [diag_apply, Matrix.mul_apply]
 
 private theorem unitary_mul (U : unitaryGroup (Fin N) ℂ) :
     (inclU N U)ᴴ * inclU N U = 1 := mem_unitaryGroup_iff'.1 (inclU_mem U)
@@ -299,7 +299,7 @@ private theorem sum_entry' (W : Matrix (Fin N) (Fin N) ℂ) :
       W.trace ^ 2 := by
   have : ∀ i j : Fin N, (W * ((single i j 1 : Matrix (Fin N) (Fin N) ℂ) * W)) i j =
       W i i * W j j := fun i j ↦ by
-    rw [mul_apply, Finset.sum_eq_single i (fun k _ hk ↦ by
+    rw [Matrix.mul_apply, Finset.sum_eq_single i (fun k _ hk ↦ by
       rw [single_mul_apply_of_ne _ _ _ _ _ hk, mul_zero]) (by simp), single_mul_apply_same, one_mul]
   simp only [this]
   rw [pow_two, trace, Finset.sum_mul_sum]
