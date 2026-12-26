@@ -26,6 +26,16 @@
 
 * *Claim 2.1.* Along `a = e^t`, `b = e^{-t}`, `t` in a compact interval, `θ_n' ≥ c (n/Σ_n) θ_n`, `Σ_n = Σ_{k<n} θ_k`, with `c > 0` **that does not depend on `m`**. *Reason:* the derivative in `t` is `Σ_e c_e Cov(1{0 ↔ ∂Λ_n}, ω_e)`. The factor `c_e` is about `1/a` for a bond in space and `1/b` for one in time, bounded from below uniformly in `m`. This is why both couplings have to move: with `a` alone the covariances of the bonds in time are missing. `1 - θ_n ≥ 1 - θ_1` is bounded from below, since the line of `0` is cut above and below, without a bond in space between, with a probability that does not depend on `m`. The exploration from `∂Λ_k`, `k` a random number of blocks, has the revealment `O(Σ_n/n)` as in the source. The critical value depends on `a/b` only, by the scaling of the time.
 
+**In Lean (step (a) of the plan).** The inequality is `LGT.DecisionTree.variance_le` (`Net/DecisionTree.lean`), for positive weights on the subsets of a finite set, with the constant one; positivity is a restriction compared with the source and holds here. The proof is an induction over the tree on conditional means, without sequences of uniform random variables.
+
+*The revealment in anisotropic boxes.* The vertices are `x = (y, t)`, `y ∈ ℤ²`, `t ∈ ℤ` a number of steps. Let `|x| = max(|y₁|, |y₂|, |t|/(m + 1))`, a real number, and `Λ_k(x) = {x' : |x' - x| ≤ k}` for integers `k`, with the boundary `∂Λ_k(x)` the vertices of the box with a neighbour outside. The law is invariant under *single* steps in time, so `P^{wired}_{Λ_{2k}(x)}(x ↔ ∂Λ_k(x)) = θ_k` **for every vertex `x`**, also in the middle of a block; blocks enter only as the unit of the length `k`.
+
+* `θ_k` decreases with `k`: the box with the wired boundary grows, and the event gets smaller.
+* Explore from `∂Λ_k = ∂Λ_k(0)` inside of `Λ_n`, `1 ≤ k ≤ n`. An element is asked for only if one of its ends `x ∈ Λ_n` is joined to `∂Λ_k`. Let `j` be the integer part of `| k - |x| |`. A vertex of `∂Λ_k` has a distance of more than `j - 1/(m+1)` from `x`, so `x` is joined to the boundary of `Λ_{j-1}(x)`, with `Λ_{-1}` counted as probability one. No constant depends on `m` here: at a face in time `|·|` is a multiple of `1/(m+1)`, and the loss of one block covers all cases.
+* Let `i = min(j - 1, ⌊n/2⌋)`. Then `Λ_{2i}(x) ⊂ Λ_{2n}`, and by domination the probability in `Λ_{2n}` is at most `θ_i`.
+* For a given `x` each value of `j` occurs for at most two `k`. So `Σ_{k=1}^n P(x ↔ ∂Λ_k) ≤ 2 (2 + Σ_{i ≤ n/2} θ_i + (n/2 + 1) θ_{⌊n/2⌋}) ≤ C Σ_n`, since `θ` decreases and `Σ_n ≥ θ_0 = 1`. The number `C` depends on nothing.
+* An element has two ends, so the mean over `k` of the revealment is at most `2C Σ_n/n`, for elements in space and in time alike, uniformly in `m`.
+
 **What replaces the finite criterion.** The lemma of the source is for one infinite system and gives rates that depend on it. For `m → ∞` one needs a condition in one box:
 
 > **`FC(a)`:** there are `n` and infinitely many `m` with `P^{wired}_{Λ_{2n}}(Λ_n ↔ ∂Λ_{2n}) ≤ ε₀`. Here `ε₀ > 0` is a number that depends on `q`, `b` and an upper bound of `a` only.
