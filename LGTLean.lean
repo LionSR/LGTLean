@@ -51,6 +51,7 @@ import LGTLean.Examples.CompactGroupSignFermions
 import LGTLean.Examples.CompactGroupStrongCouplingGap
 import LGTLean.Examples.CompactGroupSymmetricPEPS
 import LGTLean.Examples.CompactGroupThermal
+import LGTLean.Examples.CompactGroupThermalNetwork
 import LGTLean.Examples.CompactQEDAreaLaw
 import LGTLean.Examples.CompactQEDAverages
 import LGTLean.Examples.CompactQEDBackground
@@ -983,6 +984,7 @@ import LGTLean.Models.YangMills.StrongCoupling
 import LGTLean.Models.YangMills.StrongCouplingGap
 import LGTLean.Models.YangMills.StrongCouplingGroundVector
 import LGTLean.Models.YangMills.StrongCouplingSpectrum
+import LGTLean.Models.YangMills.SymmetryProjections
 import LGTLean.Models.YangMills.UnitaryStrongCoupling
 import LGTLean.Models.YangMills.VacuumCorrelation
 import LGTLean.Models.YangMills.VacuumCorrelationCircuit
@@ -1494,6 +1496,7 @@ import LGTLean.Realization.Boson
 import LGTLean.Realization.BosonMatter
 import LGTLean.Realization.CasimirCounting
 import LGTLean.Realization.CasimirCutoff
+import LGTLean.Realization.CasimirPartition
 import LGTLean.Realization.CasimirProper
 import LGTLean.Realization.ChargedScalar
 import LGTLean.Realization.ChargedScalarDensity
@@ -2134,6 +2137,7 @@ import LGTLean.States.PEPS.GlobalSymmetry
 import LGTLean.States.PEPS.InformationReset
 import LGTLean.States.PEPS.InvariantProjection
 import LGTLean.States.PEPS.InvariantSites
+import LGTLean.States.PEPS.LatticeBonds
 import LGTLean.States.PEPS.LinkTensors
 import LGTLean.States.PEPS.LocalOperator
 import LGTLean.States.PEPS.LogHeightCutoff

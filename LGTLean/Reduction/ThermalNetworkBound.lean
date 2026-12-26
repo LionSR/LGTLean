@@ -444,9 +444,9 @@ sites, at most `r` of them at a site, that commute with the `T_k` and do not cha
 * there is a unit vector `χ`, fixed by all `P_i`, with the mean energy `⟨χ, ∑_e u_e χ⟩ ≤ e₀ N`.
 
 Let `ρ` be the Gibbs state of `H` at the inverse temperature `β > 0` on the vectors fixed by all
-`P_i`, and `0 < ε ≤ 1`. Then there is a density matrix `σ` on finitely many states of every site,
-fixed by the `P_i`, with `|tr (ρ O) - tr (σ O)| ≤ ε ‖O‖` for all bounded operators `O`, that is a
-tensor network with bond dimensions at most
+`P_i`, and `0 < ε ≤ 1`. Then there is a density matrix `σ` on finitely many states of every site, a
+union of level sets of `u_e`, fixed by the `P_i`, with `|tr (ρ O) - tr (σ O)| ≤ ε ‖O‖` for all
+bounded operators `O`, that is a tensor network with bond dimensions at most
 
 `exp (C (1 + β) Λ²)`, `Λ = log (N (1 + β + 1/β)/ε)`. -/
 theorem exists_network_thermal_bound (Δ q r a : ℕ) {J z₀ e₀ : ℝ} (hJ0 : 0 ≤ J) (hz₀ : 1 ≤ z₀)
@@ -474,8 +474,8 @@ theorem exists_network_thermal_bound (Δ q r a : ℕ) {J z₀ e₀ : ℝ} (hJ0 :
       (∀ x, (∀ i, P i x = x) → HasSum (fun k ↦ ‖⟪ψ k, x⟫_ℂ‖ ^ 2) (‖x‖ ^ 2)) →
       ∀ {ε : ℝ}, 0 < ε → ε ≤ 1 →
       ∃ (s : 𝔼 → Finset κ) (σ : Matrix (∀ e, s e) (∀ e, s e) ℂ) (d : B → ℕ),
-        σ.PosSemidef ∧ σ.trace = 1 ∧ (∀ i, compressMatrix (boxConfig s) (P i) * σ = σ) ∧
-        HasOperatorNetwork inc d σ ∧
+        (∀ e, ∀ x ∈ s e, ∀ y, u e x = u e y → y ∈ s e) ∧ σ.PosSemidef ∧ σ.trace = 1 ∧
+        (∀ i, compressMatrix (boxConfig s) (P i) * σ = σ) ∧ HasOperatorNetwork inc d σ ∧
         (∀ b, (d b : ℝ) ≤
           Real.exp (C * (1 + β) * Real.log (N * (1 + β + 1 / β) / ε) ^ 2)) ∧
         ∀ (O : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ) {x : ℂ},
@@ -542,11 +542,13 @@ theorem exists_network_thermal_bound (Δ q r a : ℕ) {J z₀ e₀ : ℝ} (hJ0 :
     obtain ⟨e, he⟩ := h1
     rw [hs, not_le] at he
     exact he.le.trans (single_le_sum (f := fun e ↦ u e (x e)) (fun e _ ↦ hu e _) (mem_univ e))
+  have hlevel : ∀ e, ∀ x ∈ s e, ∀ y, u e x = u e y → y ∈ s e := fun e x hx y hxy ↦
+    (hs e y).2 (hxy ▸ (hs e x).1 hx)
   obtain ⟨σ, d, hσ, hσ1, hPσ, hnet, hd, hO⟩ := key hinc hu hTS hTs hTJ hS hSc hSq hΔ hPR hPp hR hRc
     hRq hr hPP hPT hPu hβ h hPψ hcomp (s := s)
-    (fun e x hx y hxy ↦ (hs e y).2 (hxy ▸ (hs e x).1 hx)) hD1 hsD' ht0 ht1 htail (half_pos hε)
+    hlevel hD1 hsD' ht0 ht1 htail (half_pos hε)
     (by linarith) hn heven hβn (le_trans (by gcongr) herr)
-  refine ⟨s, σ, d, hσ, hσ1, hPσ, hnet, fun b ↦ le_trans (by exact_mod_cast hd b) hbond,
+  refine ⟨s, σ, d, hlevel, hσ, hσ1, hPσ, hnet, fun b ↦ le_trans (by exact_mod_cast hd b) hbond,
     fun O x hx ↦ (hO O hx).trans ?_⟩
   have h1 : 2 * √(2 * t + β * ‖∑ k, T k‖ * √t) ≤ ε / 2 := le_trans (by gcongr) hcut
   calc _ ≤ ‖O‖ * (ε / 2 + ε / 2) := by gcongr
