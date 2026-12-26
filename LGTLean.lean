@@ -154,6 +154,8 @@ import LGTLean.Examples.FiniteGroupTransition
 import LGTLean.Examples.FluxExcitation
 import LGTLean.Examples.FluxPictureU1
 import LGTLean.Examples.FluxTailU1
+import LGTLean.Examples.FreeVertexWords
+import LGTLean.Examples.FreeVertices
 import LGTLean.Examples.GaugeAlgebraAreaLaw
 import LGTLean.Examples.GaugeInvariantEigenbasis
 import LGTLean.Examples.GaugeInvariantPartition
@@ -2243,6 +2245,7 @@ import LGTLean.Reduction.EdgeSymmetryFactors
 import LGTLean.Reduction.EdgeSymmetryFamily
 import LGTLean.Reduction.EffectivePair
 import LGTLean.Reduction.EffectiveSeries
+import LGTLean.Reduction.EffectiveStar
 import LGTLean.Reduction.EffectiveSymmetry
 import LGTLean.Reduction.EffectiveVacua
 import LGTLean.Reduction.EffectiveWords
