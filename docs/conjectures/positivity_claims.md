@@ -86,8 +86,18 @@ are used at all sites. … Using these finer constraints means to break down the
 flavor-dependent exponents through multinomials." The source proves positivity for `N_f ≤ 3`. A search in December 2026
 found no later paper that settles the question; it was not exhaustive.
 
-**Status: refuted in Lean for flavor-dependent exponents and `N_f ≥ 5`** (`LGTLean/DualWeights/ScalarBaryons.lean`,
-`weight_plaquette_neg`). Two baryons run around one plaquette. Their flavors are `125, 345` on the first link, `135, 245` on
+**Status: refuted in Lean for flavor-dependent exponents and every `N_f > 3`; open for flavor-summed exponents and
+`N_f ≥ 5`.**
+
+| Statement | Declaration |
+|---|---|
+| The weight with all factors, for configurations with baryons and mesons `X` | `resolvedWeight` |
+| `N_f ≥ 4`: a negative weight on a `3 × 3` block, one baryon and three mesons | `resolvedWeight_ring_neg` |
+| `N_f ≥ 5`: a negative weight on a plaquette, two baryons and no mesons | `resolvedWeight_plaquette_neg`, `weight_plaquette_neg` |
+
+The files are `LGTLean/DualWeights/ScalarBaryons.lean` and `ScalarMesons.lean`. Both hold for every mass and chemical potential.
+
+**The example for `N_f ≥ 5`.** Two baryons run around one plaquette. Their flavors are `125, 345` on the first link, `135, 245` on
 the second and `145, 235` on the last two. After the integration over the scalar fields the weight is negative, for every
 mass. There are no mesons, and every flavor current is conserved.
 
@@ -105,7 +115,7 @@ flavor-resolved weights with the factors `1 / ∏ n_{fgh}!`.
 For the example above every link has `n = 2` with two different sets of flavors, so the link factor is `2 / (3! 4!) = 1/72`. With
 the normalized measure and `m² + 2d = 1` the weight is `24 · 24 · 48 · (-24) / 72⁴ = -2/81`, by exact integration of the monomials.
 
-**Four flavors, flavor-resolved: also negative** (exact integration, not in Lean). Take a block of `3 × 3` sites. One
+**The example for `N_f ≥ 4`.** Take a block of `3 × 3` sites. One
 baryon runs around the eight outer sites. Three mesons `X` connect the center with three of its neighbors, and carry the
 flavors `(3,4)`, `(2,3)`, `(4,2)`, so that the baryon changes from `123` to `124` to `134` to `123`. The integrals are `6, 6, -6` at these
 three neighbors, `3` at the center and `6` at the five other sites, with the product `-5038848`. The link factors are positive. The
@@ -121,11 +131,24 @@ examples in the source have two changes of flavor, where the signs cancel.
   terms. So the conjecture holds for `N_f = 4` in this reading. This is a proof on paper, not in Lean.
 - For `N_f ≥ 5` no negative network was found, for `N_f = 5, 6`, `p = 2, 3` and up to eight sites, also with a search that
   minimizes the value. The smallest value found is the dimension of the representation, for a ring with double links.
-- For `p = 2` the integral with unnormalized Gaussian fields is a polynomial in `N_f`. Written in powers of `N_f - N_c` it had only
-  nonnegative coefficients in all cases computed: `N_c = 3` with 2, 3, 4 sites (7 different polynomials) and `N_c = 2` with 3 to 6
-  sites (33 polynomials). This would imply positivity for these networks and all `N_f ≥ N_c`. It is an observation, not a proof.
 - An induction that removes one flavor at a time does not work directly: after the first step the lines have different
   lengths, and the projector at a site is no longer determined by the types of its lines.
+
+**Open conjecture (from the computations here).** Let `Γ` be a finite directed graph without loops in which every site has
+two incoming and two outgoing links; several links between two sites are allowed. For `N ≥ N_c` let
+`I_Γ(N) = E ∏_{x→y} det(Φ_y Φ_x†)`, where the `Φ_x` are independent `N_c × N` matrices of standard complex Gaussian variables.
+This is a polynomial in `N`. *Conjecture:* written as a polynomial in `N - N_c` it has only nonnegative coefficients.
+
+It would imply that the weights with flavor-summed exponents are nonnegative if at most two baryons pass through every
+site. For one passing baryon this is elementary. Cases computed, all in agreement, by the exact sum over Wick contractions for
+randomly chosen connected graphs:
+
+| `N_c` | Sites | Graphs | Different polynomials |
+|---|---|---|---|
+| 3 | 2, 3, 4 | 1, 3, 10 | 1, 2, 4 |
+| 2 | 3, 4, 5, 6 | 3, 37, 57, 25 | 2, 5, 11, 15 |
+
+No proof is known to us, and no work on it is planned.
 
 ## Others
 
