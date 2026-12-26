@@ -20,9 +20,9 @@ results have a given word** (`windowCount_sq_le`), the part `2 ^ (-k / 2)`.
 The chirality `φ` may be a different one at every piece. This is why the letters are taken in the
 group `ℤ → FreeGroup Bool`, with one copy of the free group for every `φ` (`allLetters`).
 
-Not here: that the closed pieces exist in the states and that most states have many of them. The
-whole argument is in `docs/conjectures/bilayer_dimer_flux_free.md`; this file has its Lemmas 1
-and 2.
+This file has Lemmas 1 and 2 of `docs/conjectures/bilayer_dimer_flux_free.md`. The bound on the size
+of the fragments is in `LGTLean/Models/BilayerDimer/LargestFragment.lean`; it uses the words of this
+file, but the norm instead of the number of choices.
 -/
 
 namespace LGT.BilayerDimer

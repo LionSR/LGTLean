@@ -2405,9 +2405,9 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   the flux and the chiral subcharges, and `2^n` frozen states with the same values on the cylinder of
   length `4n`, so that these labels do not determine the fragments; conservation of the
   ordered word of the interlayer dimers, and `4^n` states of length `12n` in different fragments with
-  flux and subcharges zero; a bound for the number of ways to exchange closed pieces with the same
-  word (`Net/PingPongCount.lean`), the first step towards strong fragmentation without flux, which
-  is an argument on paper in `docs/conjectures/bilayer_dimer_flux_free.md`. For open strips with two floors
+  flux and subcharges zero; strong fragmentation without flux at circumference 4 (every fragment has an
+  exponentially small part of the states with both global charges zero, by a ping-pong bound in `ℓ²`,
+  `Net/PingPongCount.lean`), see `docs/conjectures/bilayer_dimer_flux_free.md`. For open strips with two floors
   an exponential number of fragments with equal twist is known from arXiv:1912.12102 and
   arXiv:2209.03109. See `docs/conjectures/dynamics_candidates.md`
 - [x] infinite sets of sites: every bound of the local transformation, the Lieb–Robinson bounds and
