@@ -21,6 +21,8 @@ perturbation. They need not be coupled directly; they are the ends of a path of 
   two weights are equal somewhere between them.
 * `LGT.TwoLevel.splitting_ge`: **a lower bound of the splitting of the two lowest levels** by the
   product of the elements along the path, divided by the energies on it.
+* `LGT.TwoLevel.norm_exp_sub_le`: the evolution between two sites is that of two eigenvectors, up to
+  the weight of the sites outside them, at every time.
 * `LGT.TwoLevel.exists_transition`: if the two weights are equal, then `e^{-itH}` takes `S` to `B`
   with an amplitude close to one, at a time that is at most `π` divided by the bound of the
   splitting.
@@ -528,19 +530,18 @@ theorem weight_le [DecidableEq X] {W : X → ℝ} {κ g : ℝ} {S B : X} (hSB : 
   linarith
 
 omit hH in
-/-- A real matrix with real eigenvectors: the transition amplitude between two sites at the time at
-which the phases of two eigenvectors are opposite. -/
-theorem amplitude_ge [DecidableEq X] (hH : H.IsSymm) {E E' T : ℝ} {φ φ' : X → ℝ}
+/-- **The evolution between two sites is that of two eigenvectors**, up to the weights of the two
+sites outside them. -/
+theorem norm_exp_sub_le [DecidableEq X] (hH : H.IsSymm) {E E' : ℝ} {φ φ' : X → ℝ}
     (hφ0 : φ ⬝ᵥ φ = 1) (hφ1 : φ' ⬝ᵥ φ' = 1) (horth : φ ⬝ᵥ φ' = 0) (hφE : H *ᵥ φ = E • φ)
-    (heig : H *ᵥ φ' = E' • φ') {S B : X} (heq : φ S = φ B) (hT : T * (E' - E) = Real.pi) :
-    2 * φ S ^ 2 - 1 + (φ' S - φ' B) ^ 2 / 2 ≤
-      ‖exp ((T : ℂ) • (-Complex.I • H.map Complex.ofReal)) B S‖ := by
-  set x := φ S with hx
-  set s := φ' S with hs
-  set b := φ' B with hb
+    (heig : H *ᵥ φ' = E' • φ') (S B : X) (T : ℝ) :
+    ‖NormedSpace.exp ((T : ℂ) • (-Complex.I • H.map Complex.ofReal)) B S -
+        (Complex.exp (-(T * E : ℝ) * Complex.I) * (φ B * φ S : ℝ) +
+          Complex.exp (-(T * E' : ℝ) * Complex.I) * (φ' B * φ' S : ℝ))‖ ≤
+      ((1 - φ S ^ 2 - φ' S ^ 2) + (1 - φ B ^ 2 - φ' B ^ 2)) / 2 := by
   set A : Matrix X X ℂ := H.map Complex.ofReal with hA
-  set U := exp ((-T) • (Complex.I • A)) with hU
-  have hUeq : exp ((T : ℂ) • (-Complex.I • A)) = U := by
+  set U := NormedSpace.exp ((-T) • (Complex.I • A)) with hU
+  have hUeq : NormedSpace.exp ((T : ℂ) • (-Complex.I • A)) = U := by
     rw [hU]
     congr 1
     rw [Complex.coe_smul, neg_smul, smul_neg, neg_smul]
@@ -573,57 +574,28 @@ theorem amplitude_ge [DecidableEq X] (hH : H.IsSymm) {E E' T : ℝ} {φ φ' : X 
     refine sum_congr rfl fun z _ ↦ ?_
     change ‖(y z : ℂ)‖ ^ 2 = _
     rw [Complex.norm_real, Real.norm_eq_abs, sq_abs, sq]
-  set e₀ := Complex.exp (-(T * E : ℝ) * Complex.I) with he₀
-  have he₁ : Complex.exp (-(T * E' : ℝ) * Complex.I) = -e₀ := by
-    have h1 : T * E' = T * E + Real.pi := by
-      linarith
-    rw [he₀, h1]
-    push_cast
-    rw [show -(((T : ℂ) * E) + Real.pi) * Complex.I = -((T : ℂ) * E) * Complex.I -
-      Real.pi * Complex.I by ring, Complex.exp_sub, Complex.exp_pi_mul_I, div_neg, div_one]
-  have he₀n : ‖e₀‖ = 1 := by
-    rw [he₀, ← Complex.ofReal_neg, Complex.norm_exp_ofReal_mul_I]
-  have hU0 : U *ᵥ c' φ = e₀ • c' φ := hUv hφE
-  have hU1 : U *ᵥ c' φ' = (-e₀) • c' φ' := by rw [hUv heig, he₁]
-  clear_value e₀
-  -- the parts outside the two eigenvectors
-  set ρS : X → ℝ := Pi.single S 1 - x • φ - s • φ' with hρS
-  set ρB : X → ℝ := Pi.single B 1 - x • φ - b • φ' with hρB
   have horth' : φ' ⬝ᵥ φ = 0 := by rw [dotProduct_comm]; exact horth
-  have hoS : φ ⬝ᵥ ρS = 0 ∧ φ' ⬝ᵥ ρS = 0 := by
+  -- the parts of the sites outside the two eigenvectors
+  let ρ : X → X → ℝ := fun z ↦ Pi.single z 1 - φ z • φ - φ' z • φ'
+  have ho : ∀ z, φ ⬝ᵥ ρ z = 0 ∧ φ' ⬝ᵥ ρ z = 0 := fun z ↦ by
     constructor <;>
-    · simp only [hρS, dotProduct_sub, dotProduct_single, dotProduct_smul, hφ0, hφ1,
+    · simp only [ρ, dotProduct_sub, dotProduct_single, dotProduct_smul, hφ0, hφ1,
         horth, horth', smul_eq_mul]
       ring
-  have hnS : ρS ⬝ᵥ ρS = 1 - x ^ 2 - s ^ 2 := by
-    nth_rw 1 [hρS]
-    rw [sub_dotProduct, sub_dotProduct, smul_dotProduct, smul_dotProduct, hoS.1, hoS.2,
-      single_dotProduct, hρS]
-    simp only [Pi.sub_apply, Pi.smul_apply, Pi.single_eq_same, smul_eq_mul]
+  have hn : ∀ z, ρ z ⬝ᵥ ρ z = 1 - φ z ^ 2 - φ' z ^ 2 := fun z ↦ by
+    have h1 : ρ z ⬝ᵥ ρ z = (Pi.single z 1 - φ z • φ - φ' z • φ') ⬝ᵥ ρ z := rfl
+    rw [h1, sub_dotProduct, sub_dotProduct, smul_dotProduct, smul_dotProduct, (ho z).1, (ho z).2,
+      single_dotProduct]
+    simp only [ρ, Pi.sub_apply, Pi.smul_apply, Pi.single_eq_same, smul_eq_mul]
     ring
-  have hnB : ρB ⬝ᵥ ρB = 1 - x ^ 2 - b ^ 2 := by
-    have h1 : φ ⬝ᵥ ρB = 0 ∧ φ' ⬝ᵥ ρB = 0 := by
-      constructor <;>
-      · simp only [hρB, dotProduct_sub, dotProduct_single, dotProduct_smul, hφ0, hφ1,
-          horth, horth', smul_eq_mul, ← heq]
-        ring
-    nth_rw 1 [hρB]
-    rw [sub_dotProduct, sub_dotProduct, smul_dotProduct, smul_dotProduct, h1.1, h1.2,
-      single_dotProduct, hρB]
-    simp only [Pi.sub_apply, Pi.smul_apply, Pi.single_eq_same, smul_eq_mul, ← heq]
-    ring
-  have hsplitS : c' (Pi.single S 1) = (x : ℂ) • c' φ + (s : ℂ) • c' φ' + c' ρS := by
-    funext z
-    simp only [c', hρS, Pi.add_apply, Pi.smul_apply, Pi.sub_apply, smul_eq_mul]
+  have hsplit : ∀ z, c' (Pi.single z 1) =
+      (φ z : ℂ) • c' φ + (φ' z : ℂ) • c' φ' + c' (ρ z) := fun z ↦ by
+    funext y
+    simp only [c', ρ, Pi.add_apply, Pi.smul_apply, Pi.sub_apply, smul_eq_mul]
     push_cast
     ring
-  have hsplitB : c' (Pi.single B 1) = (x : ℂ) • c' φ + (b : ℂ) • c' φ' + c' ρB := by
-    funext z
-    simp only [c', hρB, Pi.add_apply, Pi.smul_apply, Pi.sub_apply, smul_eq_mul]
-    push_cast
-    ring
-  have hoB : c' (Pi.single B 1) ⬝ᵥ c' φ = x ∧ c' (Pi.single B 1) ⬝ᵥ c' φ' = b := by
-    rw [hdot, hdot, single_dotProduct, single_dotProduct, one_mul, one_mul, ← heq]
+  have hoB : c' (Pi.single B 1) ⬝ᵥ c' φ = φ B ∧ c' (Pi.single B 1) ⬝ᵥ c' φ' = φ' B := by
+    rw [hdot, hdot, single_dotProduct, single_dotProduct, one_mul, one_mul]
     exact ⟨rfl, rfl⟩
   have hentry : U B S = c' (Pi.single B 1) ⬝ᵥ U *ᵥ c' (Pi.single S 1) := by
     have h1 : ∀ z : X, c' (Pi.single z 1) = Pi.single z 1 := fun z ↦ funext fun y ↦ by
@@ -632,32 +604,54 @@ theorem amplitude_ge [DecidableEq X] (hH : H.IsSymm) {E E' T : ℝ} {φ φ' : X 
       · simp [c', h]
     rw [h1, h1, mulVec_single_one, single_dotProduct, one_mul]
     rfl
-  have hamp : U B S = e₀ * ((x ^ 2 - s * b : ℝ) : ℂ) + c' ρB ⬝ᵥ U *ᵥ c' ρS := by
-    have h1 : c' (Pi.single B 1) ⬝ᵥ U *ᵥ c' ρS = c' ρB ⬝ᵥ U *ᵥ c' ρS := by
-      rw [hsplitB, add_dotProduct, add_dotProduct, smul_dotProduct, smul_dotProduct,
-        horthU _ hφE hoS.1, horthU _ heig hoS.2, smul_zero, smul_zero, zero_add, zero_add]
-    rw [hentry, hsplitS, mulVec_add, mulVec_add, mulVec_smul, mulVec_smul, hU0, hU1,
+  have hamp : U B S - (Complex.exp (-(T * E : ℝ) * Complex.I) * (φ B * φ S : ℝ) +
+      Complex.exp (-(T * E' : ℝ) * Complex.I) * (φ' B * φ' S : ℝ)) =
+        c' (ρ B) ⬝ᵥ U *ᵥ c' (ρ S) := by
+    have h1 : c' (Pi.single B 1) ⬝ᵥ U *ᵥ c' (ρ S) = c' (ρ B) ⬝ᵥ U *ᵥ c' (ρ S) := by
+      rw [hsplit B, add_dotProduct, add_dotProduct, smul_dotProduct, smul_dotProduct,
+        horthU _ hφE (ho S).1, horthU _ heig (ho S).2, smul_zero, smul_zero, zero_add, zero_add]
+    rw [hentry, hsplit S, mulVec_add, mulVec_add, mulVec_smul, mulVec_smul, hUv hφE, hUv heig,
       dotProduct_add, dotProduct_add, h1, dotProduct_smul, dotProduct_smul, dotProduct_smul,
       dotProduct_smul, hoB.1, hoB.2]
     simp only [smul_eq_mul]
     push_cast
     ring
-  have hrest : ‖c' ρB ⬝ᵥ U *ᵥ c' ρS‖ ≤ 1 - x ^ 2 - (s ^ 2 + b ^ 2) / 2 := by
-    have h1 : star (c' ρB) = c' ρB := funext fun z ↦ Complex.conj_ofReal _
-    have h2 := ManyBody.norm_star_dotProduct_le (c' ρB) (U *ᵥ c' ρS)
-    rw [h1, ManyBody.norm_toLp_mulVec_of_mem_unitary hUu] at h2
-    have h3 := hnorm ρB
-    have h4 := hnorm ρS
-    rw [hnB] at h3
-    rw [hnS] at h4
-    nlinarith [sq_nonneg (‖toLp 2 (c' ρB)‖ - ‖toLp 2 (c' ρS)‖)]
-  have hlow : x ^ 2 - s * b ≤ ‖U B S‖ + ‖c' ρB ⬝ᵥ U *ᵥ c' ρS‖ := by
-    calc x ^ 2 - s * b ≤ ‖e₀ * ((x ^ 2 - s * b : ℝ) : ℂ)‖ := by
-          rw [norm_mul, he₀n, one_mul, Complex.norm_real]
-          exact le_abs_self _
-      _ = ‖U B S - c' ρB ⬝ᵥ U *ᵥ c' ρS‖ := by rw [hamp, add_sub_cancel_right]
-      _ ≤ _ := norm_sub_le _ _
-  nlinarith
+  rw [hamp]
+  have h1 : star (c' (ρ B)) = c' (ρ B) := funext fun z ↦ Complex.conj_ofReal _
+  have h2 := ManyBody.norm_star_dotProduct_le (c' (ρ B)) (U *ᵥ c' (ρ S))
+  rw [h1, ManyBody.norm_toLp_mulVec_of_mem_unitary hUu] at h2
+  have h3 := hnorm (ρ B)
+  have h4 := hnorm (ρ S)
+  rw [hn] at h3 h4
+  nlinarith [sq_nonneg (‖toLp 2 (c' (ρ B))‖ - ‖toLp 2 (c' (ρ S))‖)]
+
+omit hH in
+/-- A real matrix with real eigenvectors: the transition amplitude between two sites at the time at
+which the phases of two eigenvectors are opposite. -/
+theorem amplitude_ge [DecidableEq X] (hH : H.IsSymm) {E E' T : ℝ} {φ φ' : X → ℝ}
+    (hφ0 : φ ⬝ᵥ φ = 1) (hφ1 : φ' ⬝ᵥ φ' = 1) (horth : φ ⬝ᵥ φ' = 0) (hφE : H *ᵥ φ = E • φ)
+    (heig : H *ᵥ φ' = E' • φ') {S B : X} (heq : φ S = φ B) (hT : T * (E' - E) = Real.pi) :
+    2 * φ S ^ 2 - 1 + (φ' S - φ' B) ^ 2 / 2 ≤
+      ‖exp ((T : ℂ) • (-Complex.I • H.map Complex.ofReal)) B S‖ := by
+  have h1 := norm_exp_sub_le hH hφ0 hφ1 horth hφE heig S B T
+  set e₀ := Complex.exp (-(T * E : ℝ) * Complex.I) with he₀
+  have he₁ : Complex.exp (-(T * E' : ℝ) * Complex.I) = -e₀ := by
+    have h1 : T * E' = T * E + Real.pi := by linarith
+    rw [he₀, h1]
+    push_cast
+    rw [show -(((T : ℂ) * E) + Real.pi) * Complex.I = -((T : ℂ) * E) * Complex.I -
+      Real.pi * Complex.I by ring, Complex.exp_sub, Complex.exp_pi_mul_I, div_neg, div_one]
+  have he₀n : ‖e₀‖ = 1 := by
+    rw [he₀, ← Complex.ofReal_neg, Complex.norm_exp_ofReal_mul_I]
+  rw [he₁, ← heq, norm_sub_rev] at h1
+  have h2 : φ S * φ S - φ' B * φ' S ≤
+      ‖e₀ * (φ S * φ S : ℝ) + -e₀ * (φ' B * φ' S : ℝ)‖ := by
+    rw [show e₀ * (φ S * φ S : ℝ) + -e₀ * (φ' B * φ' S : ℝ) =
+      e₀ * (φ S * φ S - φ' B * φ' S : ℝ) by push_cast; ring, norm_mul, he₀n, one_mul,
+      Complex.norm_real]
+    exact le_abs_self _
+  have h3 := (norm_sub_norm_le _ _).trans h1
+  linarith
 
 /-- **The transition between two levels in resonance.** Let the ground state of `H` have the same
 weight at `S` and at `B`. Let the form of `H` be at least the diagonal form of `W` minus `κ`, where

@@ -45,7 +45,8 @@ of the window at fixed couplings. The condition on `L` depends on `ε` only.
 
 **The order.** The span of the two eigenvectors has an orthonormal basis `φ₀, φ₁` that looks like
 the two crystals `c₀, c₁` (`LGT.YangMills.IsCrystalPair`), which the translation by two sites
-exchanges: for every set `S` of vertices and every function `|f| ≤ 1` of the numbers of quarks on `S`,
+exchanges: for every set `S` of vertices and every function `|f| ≤ 1` of the numbers of quarks on
+`S`,
 
 `|⟨φ_i, f φ_j⟩ - δ_{ij} f(c_i)| ≤ 2 ε |S| + 24 L e^{-L/4} / (1 - ε)`
 

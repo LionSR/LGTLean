@@ -107,7 +107,7 @@ the number `N₁` of quarks of a gauge-invariant state with the lowest energy at
 
 `|N₁ - (N|V|/2)(1 + k/(2d))| ≤ C₀ θ⁵ |V| / (min(σ, M)⁴ η)`.
 
-If the energy at `μ` is the lowest one up to `ε`, the bound has `ε/η` in addition. 
+If the energy at `μ` is the lowest one up to `ε`, the bound has `ε/η` in addition.
 
 *The numbers.* The constants are far from optimal: `x₀` contains a factor `(4N² + 1)^{-64}`. The theorem has content when `C₀θ⁵/min(σ, M)⁴` is small compared with the width `2dW/N`, that is for `τ` of the order `θ` and `θ/min(σ, M)` small, depending on
 `N`, `d` and the ratio `M/σ`.

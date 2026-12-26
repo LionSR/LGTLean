@@ -17,6 +17,7 @@ form, by a part of the energy of the configurations with neighbouring quarks and
 
 * `LGT.StringBreaking.IsModel.exists_breaking`: **at resonance the string breaks**, if `k` steps
   connect it with the broken one, at a time of at most `π k / (θ₀ (θ₀ / (5 M))^{k - 1})`.
+* `LGT.StringBreaking.IsModel.exists_equal_weights`: the mass at which this happens.
 * `LGT.StringBreaking.IsModel.survival_ge`: **away from the resonance the string stays for all
   times**.
 
@@ -126,21 +127,12 @@ theorem form_ge {M : ℝ} (hM : 0 < M) (hθ : 0 < θ) (y : X → ℝ) :
   rw [h5]
   linarith
 
-/-- **At resonance the string breaks.** Let `k ≥ 3` and `θ ≤ a / 20`, and let `k` steps with
-amplitudes of at least `θ₀` lead from the string `S` to the broken string `B`, through
-configurations with an energy of at most `k a + 4 M`. If the ground states vanish nowhere, there are
-a mass `M` with `|2 M - k a| ≤ 40 θ² / a` and a time `0 < t ≤ π k / (θ₀ (θ₀ / (5 M))^{k - 1})` such
-that the amplitude of the transition from `S` to `B` is at least `1 - 228 θ² / a²`. -/
-theorem exists_breaking (hk3 : 3 ≤ k) (ha : 0 < a) (hθ : 0 < θ) (hθa : θ ≤ a / 20) {θ₀ : ℝ}
-    (hθ₀ : 0 < θ₀) {p : ℕ → X} (hp : Set.InjOn p (Set.Iic k)) (hpS : p 0 = S) (hpB : p k = B)
-    (hstep : ∀ i < k, θ₀ ≤ h (p i) (p (i + 1)))
-    (hdiag : ∀ {M : ℝ}, 0 ≤ M → ∀ i ≤ k, A (p i) + M * n (p i) ≤ k * a + 4 * M)
-    (hpos : ∀ {M E : ℝ} {φ : X → ℝ}, IsGroundState (ham A n h M) E φ → (∀ x, 0 ≤ φ x) →
-      ∀ x, 0 < φ x) :
-    ∃ M t : ℝ, |2 * M - k * a| ≤ 40 * θ ^ 2 / a ∧ 0 < t ∧
-      t ≤ Real.pi * k / (θ₀ * (θ₀ / (5 * M)) ^ (k - 1)) ∧
-      1 - 228 * (θ / a) ^ 2 ≤ ‖NormedSpace.exp ((t : ℂ) • (-Complex.I •
-        (ham A n h M).map Complex.ofReal)) B S‖ := by
+/-- **The mass at which the two weights are equal**: there is a mass `M` with
+`|2 M - k a| ≤ 40 θ² / a` and a nonnegative ground state with the same weight at the string and at
+the broken string. -/
+theorem exists_equal_weights (hk3 : 3 ≤ k) (ha : 0 < a) (hθ : 0 < θ) (hθa : θ ≤ a / 20) :
+    ∃ M E φ, |2 * M - k * a| ≤ 40 * θ ^ 2 / a ∧ IsGroundState (ham A n h M) E φ ∧
+      (∀ x, 0 ≤ φ x) ∧ φ S = φ B := by
   have hk3' : (3 : ℝ) ≤ k := by exact_mod_cast hk3
   have hka : 3 * a ≤ k * a := by gcongr
   set δ := 40 * θ ^ 2 / a with hδ
@@ -226,6 +218,80 @@ theorem exists_breaking (hk3 : 3 ≤ k) (ha : 0 < a) (hθ : 0 < θ) (hθa : θ �
   have hM : |2 * M - k * a| ≤ δ := by
     rw [abs_le]
     constructor <;> linarith [hMI.1, hMI.2]
+  exact ⟨M, E, φ, hM, hφ, h0, heq⟩
+
+/-- **At resonance the string breaks.** Let `k ≥ 3` and `θ ≤ a / 20`, and let `k` steps with
+amplitudes of at least `θ₀` lead from the string `S` to the broken string `B`, through
+configurations with an energy of at most `k a + 4 M`. If the ground states vanish nowhere, there are
+a mass `M` with `|2 M - k a| ≤ 40 θ² / a` and a time `0 < t ≤ π k / (θ₀ (θ₀ / (5 M))^{k - 1})` such
+that the amplitude of the transition from `S` to `B` is at least `1 - 228 θ² / a²`. -/
+theorem exists_breaking (hk3 : 3 ≤ k) (ha : 0 < a) (hθ : 0 < θ) (hθa : θ ≤ a / 20) {θ₀ : ℝ}
+    (hθ₀ : 0 < θ₀) {p : ℕ → X} (hp : Set.InjOn p (Set.Iic k)) (hpS : p 0 = S) (hpB : p k = B)
+    (hstep : ∀ i < k, θ₀ ≤ h (p i) (p (i + 1)))
+    (hdiag : ∀ {M : ℝ}, 0 ≤ M → ∀ i ≤ k, A (p i) + M * n (p i) ≤ k * a + 4 * M)
+    (hpos : ∀ {M E : ℝ} {φ : X → ℝ}, IsGroundState (ham A n h M) E φ → (∀ x, 0 ≤ φ x) →
+      ∀ x, 0 < φ x) :
+    ∃ M t : ℝ, |2 * M - k * a| ≤ 40 * θ ^ 2 / a ∧ 0 < t ∧
+      t ≤ Real.pi * k / (θ₀ * (θ₀ / (5 * M)) ^ (k - 1)) ∧
+      1 - 228 * (θ / a) ^ 2 ≤ ‖NormedSpace.exp ((t : ℂ) • (-Complex.I •
+        (ham A n h M).map Complex.ofReal)) B S‖ := by
+  have hk3' : (3 : ℝ) ≤ k := by exact_mod_cast hk3
+  have hka : 3 * a ≤ k * a := by gcongr
+  set δ := 40 * θ ^ 2 / a with hδ
+  have hδa : δ * a = 40 * θ ^ 2 := by rw [hδ]; field_simp
+  have hδ0 : 0 < δ := by positivity
+  have hδ1 : δ ≤ a / 10 := by
+    rw [hδ, div_le_iff₀ ha]
+    nlinarith
+  have hneg : ∀ M, ∀ x y : X, x ≠ y → ham A n h M x y ≤ 0 := fun M x y hxy ↦ by
+    rw [ham_ne A n h M hxy]
+    exact neg_nonpos.2 (hm.nonneg x y)
+  have : Nonempty X := ⟨S⟩
+  have hSB := hm.ne
+  have hdS := hm.ham_string
+  have hdB := hm.ham_broken
+  have hWS := hm.weight_string
+  have hWB := hm.weight_broken
+  -- near the resonance
+  have hnear : ∀ {M}, |2 * M - k * a| ≤ δ → 0 < M ∧ 8 * k * θ ^ 2 / M ≤ 9 / 20 * δ ∧
+      (∀ x, x ≠ S → x ≠ B →
+        max (ham A n h M (S) (S))
+          (ham A n h M (B) (B)) + a / 2 ≤ A x + M * n x - M / 8 * P x) := fun {M} hM ↦ by
+    obtain ⟨h1, h2⟩ := abs_le.1 hM
+    have hM0 : 0 < M := by linarith
+    refine ⟨hM0, ?_, fun x hx hx' ↦ ?_⟩
+    · rw [div_le_iff₀ hM0]
+      have h3 : 8 * k * θ ^ 2 = k * a * δ / 5 := by
+        rw [mul_assoc (k : ℝ), mul_comm a, hδa]
+        ring
+      have h4 : k * a ≤ 9 / 4 * M := by linarith
+      rw [h3]
+      nlinarith
+    · rw [hdS, hdB]
+      exact hm.gap (by rw [abs_sub_comm]; linarith) hx hx'
+  -- the energy of the ground state
+  have hle : ∀ {M E φ}, IsGroundState (ham A n h M) E φ → ∀ x, E ≤ ham A n h M x x :=
+    fun {M E φ} hφ x ↦ by
+    have h1 := hφ.le (Pi.single x 1)
+    rwa [single_dotProduct, Pi.single_eq_same, one_mul, mul_one, mulVec_single_one,
+      single_dotProduct, one_mul] at h1
+  have hge : ∀ {M E φ}, |2 * M - k * a| ≤ δ → IsGroundState (ham A n h M) E φ →
+      k * a * φ (S) ^ 2 + 2 * M * φ (B) ^ 2 +
+        (max (k * a) (2 * M) + a / 2) * (1 - φ (S) ^ 2 - φ (B) ^ 2) -
+          9 / 20 * δ ≤ E := fun {M E φ} hM hφ ↦ by
+    obtain ⟨hM0, h1, h2⟩ := hnear hM
+    have h3 := weight_le hSB (hm.form_ge hM0 hθ) (hWS M) (hWB M) h2
+      hφ.normalized
+    rw [hφ.eigen, dotProduct_smul, hφ.normalized, smul_eq_mul, mul_one, hdS, hdB] at h3
+    linarith
+  have hsum2 : ∀ {M E φ}, IsGroundState (ham A n h M) E φ →
+      φ (S) ^ 2 + φ (B) ^ 2 ≤ 1 := fun {M E φ} hφ ↦ by
+    rw [← hφ.normalized, dotProduct, ← add_sum_erase _ _ (mem_univ (S)),
+      ← add_sum_erase _ _ (mem_erase.2 ⟨hSB.symm, mem_univ (B)⟩)]
+    have : 0 ≤ ∑ x ∈ (univ.erase (S)).erase (B), φ x * φ x :=
+      sum_nonneg fun x _ ↦ mul_self_nonneg _
+    nlinarith
+  obtain ⟨M, E, φ, hM, hφ, h0, heq⟩ := hm.exists_equal_weights hk3 ha hθ hθa
   obtain ⟨hM0, h1, h2⟩ := hnear hM
   obtain ⟨hM1, hM2⟩ := abs_le.1 hM
   have hEge : k * a - 2 * δ ≤ E := by
