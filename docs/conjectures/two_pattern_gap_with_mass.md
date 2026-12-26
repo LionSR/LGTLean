@@ -1,0 +1,95 @@
+# The gap above two patterns with a small mass
+
+Status: paper argument with one independent reading (section 7), nothing in Lean. It extends Theorem A of `two_pattern_gap.md`
+(Lean: `LGT.PatternGap.exists_gap`). Constants depend on the dimension, `N` and `κ₀` only and are not computed.
+
+## 1. Statement
+
+`H = H₀ + μ M + Σ_X V_X`, `μ ≥ 0`, with `H₀ = Σ_b h_b`, `h_b ∈ {0} ∪ [J, ∞)`. The common zeros of the `h_b` with `I_b ⊂ X`
+are two patterns `A_X`, `B_X`. `M = Σ_s m_s`, `0 ≤ m_s ≤ N`, `m_s = 0` on `A`, and `m_s ≥ 1` on `B`. (With the staggered mass one takes
+`m_s = |n_s - n_s(A)|`.) The terms are small, `‖V‖_{κ₀} ≤ a` relative to the energy, and for `|X| < n₀`
+
+`P_X V_X P_X = c_X P_X - d_X P^B_X`, `Σ_{X ∋ s} e^{κ₀|X|} |d_X| ≤ a μ`.  (1)
+
+So the terms may distinguish the patterns, but in proportion to `μ`. Section 3 says how (1) is kept.
+
+**Claim.** For `a ≤ a₀` there are a unitary `U` and a number `E`, with `η = C J |𝔼| e^{-κ₀ n₀/2}`, such that
+
+`U H U* ≥ E + (1 - C a)(H₀ + μ M) - η`, and `‖(U H U* - E) 1_A‖ ≤ η`.
+
+- If `μ|𝔼| ≥ cJ`: one ground state, no `η`, and a gap of at least `(1 - C a) min(Δ₀, μ M(B))`. It does not close as `μ → 0` at fixed `μ|𝔼| ≥ cJ`.
+- If `μ|𝔼| < cJ`: two low states, and `E_B - E_A = (1 + O(a)) μ M(B) + O(η)`; all others at `(1 - C a) Δ₀ - η`.
+No upper bound of `μ/J` is used in this abstract form; see section 4.
+
+## 2. The point that needs care, and its solution
+
+**The naive scheme fails.** From pattern `A` the denominators are `E(λ) + μ M(λ) ≥ E(λ)`. From pattern `B` they are
+`E(λ) - μ (M(B) - M(λ))`: a droplet of `A` in `B` with radius `R ~ J/μ` costs nothing, and the denominator vanishes.
+This is real: `B` is a false vacuum and need not be close to an eigenvector in a large volume. So `B` must not be block-diagonalized at all scales.
+
+**Solution: the low patterns depend on the scale.** Let `Ê_X = E_X + μ M_X`. Call `X` small if `2 N μ |X| ≤ J`, and large otherwise.
+
+- `X` small: both patterns are low. The denominators from `B` are at least `E(λ) - Nμ|X| ≥ E(λ)/2`.
+- `X` large: only `A_X` is low. On `B_X` one has `Ê_X ≥ μ|X| > J/(2N)`, so `B_X` is an excited state like the others, and
+  operators that do not vanish on it are still bounded relative to `Ê_X`. Creators from `B_X` are not removed.
+
+**The linear equation without loss** (2.3 of the old note). Diagonal part of the interaction: `V^d_Y`, which vanishes on the low patterns of `Y`,
+and, for small `Y`, `D_Y = -d_Y P^B_Y`. Creators on `Z = X ∪ Y`:
+
+1. `Z` large, initial state `A`. Outside `X` the state is `A`, with no energy. `V^d_Y` after `O_X` costs `[V^d_Y] Ê_Y(λ)`, and `Σ_Y` of this is at most
+   `C a Ê(λ)`. `D_Y` after `O_X` is not zero only if all of `Y` shows `B` in `λ`, so `Σ_Y |d_Y| ≤ a μ M(λ)`. Both are paid by the denominator `Ê(λ)`.
+2. `Z` small. Then `X` and `Y` are small, and `V^d_Y` vanishes on both patterns. From `A` as in 1. From `B`: `V^d_Y` as before, with
+   `Ê_Y(λ) ≤ E_Y(λ) + Nμ|Y|` and `Nμ|Y| ≤ J/2 ≤ E_Y(λ)/2`. `D_Y` meets `X` with total weight at most `a μ |X| ≤ a J`: paid by `E(λ) ≥ J`.
+   **Here `|X|` is harmless because `X` is small.**
+
+So the contraction has the constant `C a`, at the same `κ`. The quadratic step 2.5 does not change: products and commutators use only the bound
+relative to `max(Ê, J)`, not the patterns. What is new in `P_Z T_Z P_Z`: for small `Z` as in (1); for large `Z` it is the number `⟨A|T|A⟩`, and the column
+of `B_Z` goes to `V^d_Z`, with a factor at most `2N`.
+
+**The remainder.** (1) can fail only for `|X| ≥ n₀`, and only if `X` is small (for large `X` there is one low pattern, and `P_X T P_X` is a number). So there is
+no `η` at all if `2Nμ n₀ > J`.
+
+## 3. Why the differences `d_X` stay proportional to `μ`
+
+`C` exchanges the patterns and `C M C = M(B) - M` if `m_s + C m_s C` is constant (true for `|n_s - n_s(A)|` and `n_s → N - n_s`). For small `X` the construction is symmetric
+under `μ → -μ` together with `C`: if `T` belongs to `μ`, then `C T C` belongs to `-μ`. Let `δT = T - C T C`. The diagonal elements of `T_X` on `A_X` and `B_X`
+differ by the element of `δT_X` on `A_X`, so `|d_X|` is at most the size of `δT_X`.
+Assume at the start `‖δV‖ ≤ a μ/J`. Then
+
+- `δ[S, V] = [δS, V] + [CSC, δV]`: products as before;
+- `δO` solves the same linear equation with the source `δK`, `[δV^d, CSC]` and `2 μ [M_X, C O_X C]`. The last is at most `C μ |X| o_X`: **one factor `|X|`, so one loss
+  `δ_n` of `κ` per step**. That is allowed, since it is multiplied by the quadratically small `u_n`: `δV` grows by `(C/δ_n^4) (μ/J) u_n` in step `n`, and the sum is `C a μ/J`.
+
+This is needed for small sets only, where the denominators are at least `J/2` for both signs of `μ`.
+
+## 4. The range of the mass
+
+In the abstract statement `μ/J` is arbitrary. (If `2Nμ > J` every set is large, and there is one pattern from the start.) In the gauge theory the flux steps need
+`μ ≤ c E₁`, since a hop changes `μ M` by `O(μ)` against the energy `E₁` of the flux. They produce a second order `t²/(E₁ ± O(μ))`, so
+`d ~ J μ/E₁ = x² μ` up to constants, much smaller than the `a μ` allowed in (1).
+So the expected range is `0 < |m| ≤ c E₁`, not only `|m| ≤ c' J`: it overlaps with a theorem for `|m| ≥ c J` for every fixed `c`, if `x ≤ x₀(c)`, and **no window remains**.
+This depends on the flux steps with a mass, which are not written.
+
+## 5. Where to attack it
+
+1. Case 2 with initial `B`: that all sets which can contribute to a small `Z` are small. (Yes: `X, Y ⊂ Z`.)
+2. That a large set never needs the denominator from `B`.
+3. Section 3 for the splitting into parts: `P_X` and the inverse energies are not even under `C`; the inverse energies differ by `O(μ|X|/J)`, which is the source written there.
+4. The local energies in the low states: for `μ|𝔼| < cJ` as in the massless case; otherwise only in the one ground state.
+
+## 6. What Lean needs
+
+Take as energies the `h_b` and in addition `μ m_s` on the one-site sets. The column norms, the families, the commutators and the series are stated for general energies; whether some of them
+use the gap `{0} ∪ [J, ∞)` has to be checked. The cut `P_X`, the creators, the linear equation, one step and the recursion have to be generalized to low patterns that depend on `X`, and section 3 is new.
+For `μ|𝔼| ≥ cJ` the restriction `2Nμ|X| ≤ J` matters in the proof only.
+
+## 7. Second reading
+
+No error found. Two things to write out:
+
+- In case 2 with the initial state `B` both products contribute: `-D_Y O_X P_B` and `O_X D_Y P_B = -d_Y O_X P_B`. The second has the same weight,
+  `Σ_{Y ∩ X ≠ ∅} |d_Y| ≤ a μ |X| ≤ a J/(2N)`, and belongs into the linear equation.
+- For large `X` the constant `c_X` is `⟨A|T_X|A⟩`, and no bound of `d_X` is needed there.
+
+On the range of the mass: the theorem for light quarks in Lean (`LGT.YangMills.exists_fermionEntropy_le_torus_lightQuarks`) needs `|m| ≥ c t₀/g`, because of the plaquettes, and not only
+`|m| ≥ c J`. This is still small against `E₁`, so the flux steps with a mass in the denominators would reach it.

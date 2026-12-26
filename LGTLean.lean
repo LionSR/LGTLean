@@ -117,6 +117,7 @@ import LGTLean.Examples.EvenFermionClustering
 import LGTLean.Examples.FermionClustering
 import LGTLean.Examples.FermionLatticePlanar
 import LGTLean.Examples.FermionThermalNetwork
+import LGTLean.Examples.FluxExcitation
 import LGTLean.Examples.FluxPictureU1
 import LGTLean.Examples.FluxTailU1
 import LGTLean.Examples.GaugeAlgebraAreaLaw
@@ -298,6 +299,10 @@ import LGTLean.Examples.PEPS.UntruncatedRepresentationBasis
 import LGTLean.Examples.PEPS.VirtualGaussLaw
 import LGTLean.Examples.PEPS.Z2GaugeHiggs
 import LGTLean.Examples.ParitySectorVacua
+import LGTLean.Examples.PatternCreators
+import LGTLean.Examples.PatternSymmetry
+import LGTLean.Examples.PatternTerms
+import LGTLean.Examples.PatternWalls
 import LGTLean.Examples.PenaltyPlaquette
 import LGTLean.Examples.PenaltyPlaquetteCQED
 import LGTLean.Examples.PenaltyPlaquetteElectric
@@ -987,6 +992,7 @@ import LGTLean.Models.YangMills.FermionTranslation
 import LGTLean.Models.YangMills.FermionVacuumLink
 import LGTLean.Models.YangMills.Fermions
 import LGTLean.Models.YangMills.FillingCoupling
+import LGTLean.Models.YangMills.FluxReach
 import LGTLean.Models.YangMills.FluxSymmetry
 import LGTLean.Models.YangMills.FluxTail
 import LGTLean.Models.YangMills.FreeParity
@@ -1034,6 +1040,7 @@ import LGTLean.Models.YangMills.OnePlaquette
 import LGTLean.Models.YangMills.OpenChain
 import LGTLean.Models.YangMills.ParityBasis
 import LGTLean.Models.YangMills.ParitySectorGauss
+import LGTLean.Models.YangMills.PatternEnergy
 import LGTLean.Models.YangMills.PenaltyOperator
 import LGTLean.Models.YangMills.PhysicalHamiltonian
 import LGTLean.Models.YangMills.PhysicalProjection
@@ -1840,6 +1847,7 @@ import LGTLean.Reduction.ColourSinglet.Hamiltonian
 import LGTLean.Reduction.ColourSinglet.Hopping
 import LGTLean.Reduction.ColourSinglet.Truncation
 import LGTLean.Reduction.ColumnBound
+import LGTLean.Reduction.ColumnReach
 import LGTLean.Reduction.ColumnRelabel
 import LGTLean.Reduction.CommonEigenvector
 import LGTLean.Reduction.CommutingSymmetry
@@ -1977,6 +1985,7 @@ import LGTLean.Reduction.FiniteVolume
 import LGTLean.Reduction.FluxConversion
 import LGTLean.Reduction.FluxDuality
 import LGTLean.Reduction.FluxPotential
+import LGTLean.Reduction.FluxSecondOrder
 import LGTLean.Reduction.FluxSpread
 import LGTLean.Reduction.FluxStep
 import LGTLean.Reduction.FluxSteps
@@ -1986,6 +1995,7 @@ import LGTLean.Reduction.FluxTailDynamics
 import LGTLean.Reduction.FluxTailGauge
 import LGTLean.Reduction.FluxTailRotation
 import LGTLean.Reduction.FluxTailShift
+import LGTLean.Reduction.FluxWalls
 import LGTLean.Reduction.GaugeDressing
 import LGTLean.Reduction.GaussPenalty
 import LGTLean.Reduction.GaussPenaltyBound
@@ -2050,8 +2060,10 @@ import LGTLean.Reduction.LowEigenvectors
 import LGTLean.Reduction.LowStateHeights
 import LGTLean.Reduction.NetExtension
 import LGTLean.Reduction.OneComponentNorms
+import LGTLean.Reduction.OrderParameterValues
 import LGTLean.Reduction.ParityOrders
 import LGTLean.Reduction.PatternGap
+import LGTLean.Reduction.PatternTransport
 import LGTLean.Reduction.PatternVacua
 import LGTLean.Reduction.PenaltyHeightGrowth
 import LGTLean.Reduction.PlanarSymmetry
@@ -2141,6 +2153,7 @@ import LGTLean.Reduction.TiltedState
 import LGTLean.Reduction.TrialGroundState
 import LGTLean.Reduction.TruncatedLinkSystem
 import LGTLean.Reduction.TruncatedSeries
+import LGTLean.Reduction.TwoPatterns
 import LGTLean.Reduction.TwoScaleGroundState
 import LGTLean.Reduction.UniformSystem
 import LGTLean.Reduction.UniformTrotter.CommutingUnitaries
@@ -2154,6 +2167,8 @@ import LGTLean.Reduction.UniformTrotter.ProductFormula
 import LGTLean.Reduction.UniformTrotter.StrangStep
 import LGTLean.Reduction.UniformTrotter.TrialState
 import LGTLean.Reduction.UniformTrotter.TruncatedGates
+import LGTLean.Reduction.VacuumCreator
+import LGTLean.Reduction.VacuumEquation
 import LGTLean.Reduction.VacuumPenaltyGap
 import LGTLean.Reduction.VariationalGap
 import LGTLean.Reduction.WeakCouplingGroundState
