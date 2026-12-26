@@ -854,6 +854,7 @@ import LGTLean.Models.SU3Vertex.Invariant
 import LGTLean.Models.SU3Vertex.RationalOverlaps
 import LGTLean.Models.SU3Vertex.SectorInvariance
 import LGTLean.Models.SU3Vertex.SeventhCasimir
+import LGTLean.Models.SYMQuantumMechanics.ZeroFermionSector
 import LGTLean.Models.Schwinger.ChainTree
 import LGTLean.Models.Schwinger.ChargeTransport
 import LGTLean.Models.Schwinger.Cutoff
