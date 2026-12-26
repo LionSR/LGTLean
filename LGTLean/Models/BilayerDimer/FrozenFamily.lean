@@ -23,8 +23,9 @@ loops and no charges; each of the `n` pieces can be chosen freely (`family`).
 **What this does not change.** The source concludes that the model is strongly fragmented at finite
 flux density, since every set of labels has an exponentially small part of the states. Finer
 fragments only strengthen this. Its conclusion that the fragmentation is weak without flux needs in
-addition that one fragment dominates the states with the same labels, which is not discussed there
-and not decided here.
+addition that one fragment dominates the states with the same labels, which is not discussed there.
+At the circumference 4 the fragmentation is strong without flux as well, see
+`LGTLean/Models/BilayerDimer/FluxFreeSector.lean`.
 
 **Earlier work.** For two simply connected floors Milet and Saldanha, arXiv:1404.6509v2, show that
 the invariant does not determine the components in general, although it does if there is more space;
