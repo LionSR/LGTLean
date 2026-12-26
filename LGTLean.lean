@@ -1084,7 +1084,6 @@ import LGTLean.Models.YangMills.LocalInteraction
 import LGTLean.Models.YangMills.LoopCharacters
 import LGTLean.Models.YangMills.LoopHeights
 import LGTLean.Models.YangMills.LoopOperator
-import LGTLean.Models.YangMills.LoopWeight
 import LGTLean.Models.YangMills.MassGap
 import LGTLean.Models.YangMills.MassGapSpecialUnitary
 import LGTLean.Models.YangMills.MassGapSpectrum
