@@ -251,6 +251,12 @@ their publishers. The top-level `LICENSE` does not apply to them.
 | [arXiv:1509.00246v3](https://arxiv.org/abs/1509.00246v3) | Confinement and string breaking for QED$_2$ in the Hamiltonian picture | Boye Buyens, Jutho Haegeman, Henri Verschelde, Frank Verstraete, Karel Van Acoleyen | `paperSB.tex` | non-exclusive-distrib 1.0 |
 | [arXiv:2608.16588v1](https://arxiv.org/abs/2608.16588v1) | Ground states on the C*-algebras of Fell bundles over étale groupoids | Md Amir Hossain | `Ground-states.tex` | non-exclusive-distrib 1.0 |
 | [arXiv:0712.3820v2](https://arxiv.org/abs/0712.3820v2) | Lieb-Robinson Bounds for Harmonic and Anharmonic Lattice Systems | Bruno Nachtergaele, Hillel Raz, Benjamin Schlein, Robert Sims | `main.tex` | assumed 1991–2003 |
+| [arXiv:1211.7322v1](https://arxiv.org/abs/1211.7322v1) | New algorithms and new results for strong coupling LQCD | Wolfgang Unger, Philippe de Forcrand | `SC_SSE.tex` | non-exclusive-distrib 1.0 |
+| [arXiv:2206.12538v2](https://arxiv.org/abs/2206.12538v2) | Bootstrapping the Ising Model on the Lattice | Minjae Cho, Barak Gabai, Ying-Hsuan Lin, Victor A. Rodriguez, Joshua Sandor, Xi Yin | `Isingbootstrapv2.tex` | non-exclusive-distrib 1.0 |
+| [arXiv:2309.01016v2](https://arxiv.org/abs/2309.01016v2) | Bootstrap, Markov Chain Monte Carlo, and LP/SDP Hierarchy for the Lattice Ising Model | Minjae Cho, Xin Sun | `glauber.tex` | non-exclusive-distrib 1.0 |
+| [arXiv:2512.16777v2](https://arxiv.org/abs/2512.16777v2) | Triangle Criterion: a mixed-state magic criterion with applications in distillation and detection | Zhenhuan Liu, Tobias Haug, Qi Ye, Zi-Wen Liu, Ingo Roth | `Version2.tex` | non-exclusive-distrib 1.0 |
+| [arXiv:2602.22336v2](https://arxiv.org/abs/2602.22336v2) | Basis-independent stabilizerness and maximally noisy magic states | Michael Zurel, Jack Davis | `main.tex` | non-exclusive-distrib 1.0 |
+| [arXiv:2603.20792v5](https://arxiv.org/abs/2603.20792v5) | A Phase-Space Geometric Measure of Magic in Qubit Systems | Soumyojyoti Dutta,  Tushar | `main.tex` | CC BY 4.0 |
 
 arXiv:2410.18947, arXiv:2206.08909 and arXiv:2110.06942 are published under CC BY 4.0 and could be vendored with
 attribution; they are kept link only so that the directory has one rule.

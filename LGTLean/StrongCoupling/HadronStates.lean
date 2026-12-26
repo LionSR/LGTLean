@@ -77,15 +77,13 @@ theorem pion_mul_color (a b : Fin 4) (c d : Fin 3) :
       create (mode j c) * annihilate (mode j d) * (create (mode a i) * annihilate (mode b i)) =
       (if b = j ∧ i = c then create (mode a c) * annihilate (mode b d) else 0) -
         if j = a ∧ d = i then create (mode a c) * annihilate (mode b d) else 0 := by
-    rw [commutator_bilinear]
-    simp only [mode_eq_iff]
-    congr 1
-    · split_ifs with h
-      · rw [h.1, h.2]
-      · rfl
-    · split_ifs with h
-      · rw [h.1, h.2]
-      · rfl
+    refine (commutator_bilinear _ _ _ _).trans (congrArg₂ (· - ·) ?_ ?_)
+    · by_cases h : b = j ∧ i = c
+      · rw [if_pos h, if_pos ((mode_eq_iff _ _ _ _).mpr h), h.1, h.2]
+      · rw [if_neg h, if_neg fun h' ↦ h ((mode_eq_iff _ _ _ _).mp h')]
+    · by_cases h : j = a ∧ d = i
+      · rw [if_pos h, if_pos ((mode_eq_iff _ _ _ _).mpr h), h.1, h.2]
+      · rw [if_neg h, if_neg fun h' ↦ h ((mode_eq_iff _ _ _ _).mp h')]
   refine (sum_congr rfl fun i _ ↦ sum_congr rfl fun j _ ↦ h i j).trans ?_
   generalize create (mode a c) * annihilate (mode b d) = X
   exact sum_ite_sub_ite X a b c d

@@ -155,8 +155,8 @@ theorem integral_norm_sq_pos {v : Fin N → ℂ} (hv : v ≠ 0) :
       have := hall z
       simpa [P, Polynomial.IsRoot, Polynomial.eval_finsetSum, circlePoly] using this
     refine hv (funext fun j ↦ ?_)
-    have h1 := congrArg (fun Q ↦ Polynomial.coeff Q (j : ℕ)) hP
-    simp only [P, Polynomial.finsetSum_coeff, Polynomial.coeff_monomial,
+    have h1 := congrArg (fun Q : Polynomial ℂ ↦ Q.coeff (j : ℕ)) hP
+    simp only [P, Polynomial.finsetSum_coeff, Polynomial.coeff_monomial, Finsupp.single_apply,
       Polynomial.coeff_zero] at h1
     rw [sum_eq_single j (fun b _ hb ↦ ite_eq_right fun h ↦ hb (Fin.ext h)) (by simp)] at h1
     simpa using h1
@@ -310,7 +310,7 @@ theorem continuous_czpow (e : ℤ) : Continuous (czpow e) := by
 theorem norm_czpow (e : ℤ) (z : Circle) : ‖czpow e z‖ = 1 := Circle.norm_coe _
 
 theorem czpow_add (e e' : ℤ) (z : Circle) : czpow (e + e') z = czpow e z * czpow e' z := by
-  rw [czpow, czpow, czpow, zpow_add, Circle.coe_mul]
+  rw [czpow, czpow, czpow, _root_.zpow_add, Circle.coe_mul]
 
 /-- The letters: `z` for `true` and `z⁻¹ = conj z` for `false`. -/
 def letter (b : Bool) : ℤ := if b then 1 else -1
@@ -339,7 +339,7 @@ theorem compress_adjoint (e : ℤ) :
     rw [circleMat_conjTranspose]
     congr 1
     funext z
-    rw [czpow, czpow, zpow_neg, Circle.coe_inv_eq_conj]
+    rw [czpow, czpow, _root_.zpow_neg, Circle.coe_inv_eq_conj]
   rw [compress, compress, conjTranspose_mul, conjTranspose_nonsing_inv, h1, h2, Matrix.mul_assoc,
     nonsing_inv_mul _ (unit_mat μ), Matrix.mul_one, mul_nonsing_inv_cancel_left _ _ (unit_mat μ)]
 
@@ -353,7 +353,7 @@ private theorem compress_single {e : ℤ} {j k : Fin N} (hjk : (j : ℤ) + e = k
   refine eq_compress_mulVec μ (continuous_czpow e) _ _ fun i ↦ ?_
   have e1 : ∀ z : Circle, czpow e z * (z : ℂ) ^ (j : ℕ) = (z : ℂ) ^ (k : ℕ) := fun z ↦ by
     rw [czpow, ← Circle.coe_pow, ← Circle.coe_pow, ← Circle.coe_mul, ← zpow_natCast z j,
-      ← zpow_natCast z k, ← zpow_add, ← hjk, add_comm]
+      ← zpow_natCast z k, ← _root_.zpow_add, ← hjk, add_comm]
   simp [hp, e1]
 
 /-- The defect of multiplicativity for a letter has one nonzero column. -/
@@ -371,7 +371,7 @@ private theorem defect_column (b : Bool) (f : Circle → ℂ) (hf : Continuous f
         (by simp), Pi.single_eq_same, one_mul]
     have e1 : ∀ z : Circle, czpow (letter b) z * (z : ℂ) ^ (j : ℕ) = (z : ℂ) ^ (k : ℕ) := fun z ↦ by
       rw [czpow, ← Circle.coe_pow, ← Circle.coe_pow, ← Circle.coe_mul, ← zpow_natCast z j,
-        ← zpow_natCast z k, ← zpow_add, ← hjk, add_comm]
+        ← zpow_natCast z k, ← _root_.zpow_add, ← hjk, add_comm]
     have h2 : compress μ N (fun z ↦ f z * czpow (letter b) z) *ᵥ Pi.single j 1 =
         compress μ N f *ᵥ Pi.single k 1 := by
       refine eq_compress_mulVec μ (by fun_prop) _ _ fun i ↦ ?_
