@@ -28,7 +28,8 @@ the energy `2 M`.
   `e^{M / (400 J)}`.
 
 So for long strings at resonance the time of the breaking is exponential in `M / a`, with a
-logarithm of `M / θ` between the two exponents, in addition to the constants. Both statements hold
+logarithm of `M / θ` between the two exponents, in addition to the constants. (The logarithm belongs
+to both, see `LGT.FiniteGroupFermion.exists_string_oscillation`.) Both statements hold
 for the same Hamiltonian and the same initial state, but the second one needs `M ≥ 240 J`, that is
 `L` of the order of some thousands.
 
