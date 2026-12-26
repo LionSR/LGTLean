@@ -1967,6 +1967,7 @@ import LGTLean.Net.SqrtPolynomial
 import LGTLean.Net.SquareRootDistance
 import LGTLean.Net.SquareSummable
 import LGTLean.Net.StaggeredDensity
+import LGTLean.Net.StarCover
 import LGTLean.Net.State
 import LGTLean.Net.StateRelabelling
 import LGTLean.Net.StatesProjection
@@ -2565,6 +2566,7 @@ import LGTLean.Reduction.PathKernels
 import LGTLean.Reduction.PathPolymers
 import LGTLean.Reduction.PatternBalance
 import LGTLean.Reduction.PatternBasis
+import LGTLean.Reduction.PatternClass
 import LGTLean.Reduction.PatternGap
 import LGTLean.Reduction.PatternLevels
 import LGTLean.Reduction.PatternTransport
