@@ -174,6 +174,7 @@ import LGTLean.Examples.FreeVertexSecondOrder
 import LGTLean.Examples.FreeVertexStars
 import LGTLean.Examples.FreeVertexSymmetry
 import LGTLean.Examples.FreeVertexTorus
+import LGTLean.Examples.FreeVertexTranslation
 import LGTLean.Examples.FreeVertexUniform
 import LGTLean.Examples.FreeVertexVacuum
 import LGTLean.Examples.FreeVertexWords
@@ -2429,6 +2430,7 @@ import LGTLean.Reduction.EnergyStep
 import LGTLean.Reduction.ExponentialMoment
 import LGTLean.Reduction.ExternalCharge
 import LGTLean.Reduction.FalseVacuumTerms
+import LGTLean.Reduction.FamilyAverage
 import LGTLean.Reduction.FamilyProjection
 import LGTLean.Reduction.FermionAverage
 import LGTLean.Reduction.FermionElimination.AuxiliaryModes
