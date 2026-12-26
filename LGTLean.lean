@@ -2080,7 +2080,9 @@ import LGTLean.Reduction.NetExtension
 import LGTLean.Reduction.OneComponentNorms
 import LGTLean.Reduction.OperatorEntropy
 import LGTLean.Reduction.OrderParameterValues
+import LGTLean.Reduction.OrthonormalNear
 import LGTLean.Reduction.ParityOrders
+import LGTLean.Reduction.PatternBasis
 import LGTLean.Reduction.PatternGap
 import LGTLean.Reduction.PatternTransport
 import LGTLean.Reduction.PatternVacua

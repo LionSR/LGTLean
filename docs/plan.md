@@ -2912,6 +2912,11 @@ Stage 16, started:
   gauge-invariant states with a splitting of at most `6 (D + 1) L^D e^{-L^D/2} j`, the gap `(1 - ε) 2 D N j`,
   `j = θ²/(a C_F)`, a small electric energy of every link, and two values of the density at every vertex
   (`Examples/MasslessVacuaTorus.lean`, `LGT.YangMills.exists_hasTwoVacua_torus`; `Examples/MasslessVacua.lean`)
+- [x] the area law for all states of several nearly degenerate vacua on the torus, from the gap above them, the bound
+  of the electric energies and a local order parameter (`Examples/VacuumAreaLawTorus.lean`,
+  `LGT.YangMills.IsLinkBasis.exists_fermionEntropy_le_vacua_torus`)
+- [ ] a vacuum and a false vacuum with a small mass: the general theorem is proved (`Reduction/VacuumPairStates.lean`,
+  `LGT.PatternGap.exists_vacuum_isGappedGroundSpaceOn`), its hypotheses for quarks are not
 - [ ] the area law for a selected vacuum of massless quarks in two dimensions, from this and the area law for a
   Hamiltonian with additional local terms
 - [x] pure `SU(N)` without truncation, the electric energy alone: the gap of one link is

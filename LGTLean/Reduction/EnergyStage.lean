@@ -100,7 +100,7 @@ theorem IsStage.exists_next (hs : IsStage h I J 𝒞 c A u V K v k) (h𝒞 : IsP
         ((E : ℂ) • 1 + R + (∑ X, V' X + ∑ X, (K' X + star (K' X)))) ∧
       (∀ (F : Submodule ℂ (ConfigL2 𝔼 κ)), IsClosed (F : Set (ConfigL2 𝔼 κ)) →
         (∀ X, ∀ T ∈ 𝒞 X, ∀ ψ ∈ F, T ψ ∈ F) → ∀ ψ ∈ F, U ψ ∈ F) ∧
-      IsQuasiLocal h I J 𝒞 c (c - 3 * δ) (262 * u / δ) U := by
+      IsQuasiLocal h I J 𝒞 c (c - 3 * δ) (262 * u / δ) U ∧ IsNearlyLocal 𝒞 (8 * u) U := by
   classical
   have hc0 : 0 ≤ c := by linarith
   have hpos : ∀ b x, 0 ≤ h b x := fun b x ↦ by
@@ -485,7 +485,8 @@ theorem IsStage.exists_next (hs : IsStage h I J 𝒞 c A u V K v k) (h𝒞 : IsP
   refine ⟨exp Stot, ∑ Z, R Z, ∑ Z, e Z, V', K', v', τ, hstage, hRsum,
     ⟨hU, fun ψ φ hφ x ↦ ?_, hback⟩, hinvar,
     (isQuasiLocal_exp h𝒞.toIsLocalSpace hJ hSm hSs ho0 hSo (by linarith) hδ how (by positivity)
-      hsmall).mono (by linarith) ?_⟩
+      hsmall).mono (by linarith) ?_,
+    (isNearlyLocal_exp hSm hSs ho0 hSo hc0 how).mono (by linarith)⟩
   swap
   · refine div_le_div_of_nonneg_right ?_ hδ.le
     nlinarith [mul_le_mul_of_nonneg_right he hu0]
