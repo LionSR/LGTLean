@@ -21,7 +21,11 @@ coupling of the plaquette above `e`.
   flips `X_e` in some slabs is a sum over the spins with some couplings reversed.
 * `LGT.Z2.trace_word`: for two operators at the distance `n` in a time of `2 n` steps.
 * `LGT.Z2.mean_insertion_eq`: so by `LGT.SpinClusters.mean_insertion` it is a mean of the random
-  clusters of a product of functions of single cells.
+  clusters of a product of functions of single cells, `LGT.Z2.localInsertion`, whose mean absolute
+  value is bounded uniformly in the time step (`LGT.Z2.mean_abs_localInsertion_le`).
+* `LGT.Z2.variance_le`: in the limit of small time steps the variance of `O` and `Oᵀ` at two times
+  in the state `e^{-2 T H}` is at most any bound for the covariance of the two insertions that holds
+  for infinitely many time steps.
 -/
 
 open Finset Matrix Filter LGT.Ising LGT.SpinClusters LGT.CubicCells
@@ -525,6 +529,179 @@ theorem tendsto_trace_word (κ b J s : ℝ) {T : ℕ} (hT : 0 < T)
   rw [one_mul, one_mul, mul_one, localMatrix]
   simp only [mul_assoc]
   rfl
+
+/-! ### The variance -/
+
+/-- **One local operator as a function of cells**: factors `Z_e`, `e ∈ G`, at the time `z` and
+flips `X_e`, `e ∈ F`, in the slab after the time `y`. -/
+def localInsertion (t : (TorusVertex (timeSides L n) × Fin 3) ⊕ TorusLink (timeSides L n) → ℝ)
+    (G F : Finset ((ZMod L × ZMod L) × Bool)) (z y : Fin (n + 1)) :
+    Finset ((TorusVertex (timeSides L n) × Fin 3) ⊕ TorusLink (timeSides L n)) → ℝ :=
+  insertion t (G.image (spaceCell z)) (F.image (slabCell y))
+
+theorem insertion_eq_mul
+    (t : (TorusVertex (timeSides L n) × Fin 3) ⊕ TorusLink (timeSides L n) → ℝ)
+    (G₀ F₀ G₁ F₁ : Finset ((ZMod L × ZMod L) × Bool)) {z z' y y' : Fin (n + 1)} (hz : z ≠ z')
+    (hy : y ≠ y') (O : Finset ((TorusVertex (timeSides L n) × Fin 3) ⊕ TorusLink (timeSides L n))) :
+    insertion t (signCells G₀ G₁ z z') (flipCells F₀ F₁ y y') O =
+      localInsertion t G₀ F₀ z y O * localInsertion t G₁ F₁ z' y' O := by
+  rw [insertion, prod_signCells hz fun e ↦ openFactor t e O,
+    prod_flipCells hy fun e ↦ closedFactor t e O, localInsertion, localInsertion, insertion,
+    insertion, prod_image fun _ _ _ _ h' ↦ (spaceCell_injective h').2,
+    prod_image fun _ _ _ _ h' ↦ (spaceCell_injective h').2,
+    prod_image fun _ _ _ _ h' ↦ (slabCell_injective h').2,
+    prod_image fun _ _ _ _ h' ↦ (slabCell_injective h').2]
+  ring
+
+theorem localInsertion_empty
+    (t : (TorusVertex (timeSides L n) × Fin 3) ⊕ TorusLink (timeSides L n) → ℝ)
+    (z y : Fin (n + 1)) : localInsertion t ∅ ∅ z y = fun _ ↦ 1 := funext fun O ↦ by
+  simp [localInsertion, insertion]
+
+/-- The couplings with the time step `1/(m + 1)` on the torus. -/
+def gridCoupling (L n : ℕ) (κ b J s : ℝ) (m : ℕ) :
+    (TorusVertex (timeSides L n) × Fin 3) ⊕ TorusLink (timeSides L n) → ℝ :=
+  cellCoupling (plaqCoupling (1 / ((m : ℝ) + 1) * κ) (1 / ((m : ℝ) + 1) * b))
+    (linkCoupling (1 / ((m : ℝ) + 1) * J) (1 / ((m : ℝ) + 1) * s))
+
+/-- **Two local operators at the distance of `N` steps in a time of `2 N` steps.** -/
+theorem mean_localInsertion_eq (hL : 1 < L) {κ b J s : ℝ} (hκ : 0 < κ) (hb : 0 ≤ b) (hJ : 0 ≤ J)
+    (hs : 0 < s) (G₀ F₀ G₁ F₁ : Finset ((ZMod L × ZMod L) × Bool)) (m : ℕ) {N : ℕ} (hN : 2 ≤ N)
+    (hn : n + 1 = 2 * N) :
+    SpinClusters.mean (torusSet (timeSides L n)) (couplingProb (gridCoupling L n κ b J s m))
+      (fun O ↦ localInsertion (gridCoupling L n κ b J s m) G₀ F₀ 0 0 O *
+        localInsertion (gridCoupling L n κ b J s m) G₁ F₁ ⟨N, by omega⟩ ⟨N - 1, by omega⟩ O) =
+      (wordMatrix (fineStep L κ b J s m) G₀ F₀ G₁ F₁ (N - 2) (N - 1)).trace /
+        (fineStep L κ b J s m ^ (2 * N)).trace := by
+  obtain ⟨a, rfl⟩ := Nat.exists_eq_add_of_le' hN
+  obtain rfl : n = a + (a + 1) + 2 := by omega
+  have hm : (0 : ℝ) < 1 / ((m : ℝ) + 1) := by positivity
+  have h1 := mean_insertion_eq (L := L) hL (mul_pos hm hκ) (mul_nonneg hm.le hb)
+    (mul_nonneg hm.le hJ) (mul_pos hm hs) G₀ F₀ G₁ F₁ a (a + 1)
+  have hz : (0 : Fin (a + (a + 1) + 2 + 1)) ≠ ⟨a + 2, by omega⟩ := fun h ↦ by
+    have := congrArg Fin.val h
+    simp at this
+  have hy : (0 : Fin (a + (a + 1) + 2 + 1)) ≠ ⟨a + 1, by omega⟩ := fun h ↦ by
+    have := congrArg Fin.val h
+    simp at this
+  have h2 := funext fun O ↦ insertion_eq_mul (gridCoupling L (a + (a + 1) + 2) κ b J s m)
+    G₀ F₀ G₁ F₁ hz hy O
+  rw [gridCoupling] at h2
+  rw [h2] at h1
+  rw [show 2 * (a + 2) = a + (a + 1) + 3 by ring]
+  exact h1
+
+/-- **The variance of a local operator at two times** is at most every number that bounds, for
+infinitely many time steps, the covariance of the two insertions in the random clusters. -/
+theorem variance_le (hL : 1 < L) {κ b J s : ℝ} (hκ : 0 < κ) (hb : 0 ≤ b) (hJ : 0 ≤ J)
+    (hs : 0 < s) (G F : Finset ((ZMod L × ZMod L) × Bool)) {T : ℕ} (hT : 0 < T) {ε : ℝ}
+    (h : ∃ᶠ m : ℕ in atTop, ∀ (n : ℕ) (hn : n + 1 = 2 * (T * (m + 1))) (_ : 0 < T * (m + 1)),
+      SpinClusters.mean (torusSet (timeSides L n)) (couplingProb (gridCoupling L n κ b J s m))
+        (fun O ↦ localInsertion (gridCoupling L n κ b J s m) G F 0 0 O *
+          localInsertion (gridCoupling L n κ b J s m) G F ⟨T * (m + 1), by omega⟩
+            ⟨T * (m + 1) - 1, by omega⟩ O) -
+      SpinClusters.mean (torusSet (timeSides L n)) (couplingProb (gridCoupling L n κ b J s m))
+          (localInsertion (gridCoupling L n κ b J s m) G F 0 0) *
+        SpinClusters.mean (torusSet (timeSides L n)) (couplingProb (gridCoupling L n κ b J s m))
+          (localInsertion (gridCoupling L n κ b J s m) G F ⟨T * (m + 1), by omega⟩
+            ⟨T * (m + 1) - 1, by omega⟩) ≤ ε) :
+    (localMatrix G F * NormedSpace.exp ((T : ℝ) •
+          (chargedMatrix (L := L) κ b J + s • ∑ e, linkZMatrix e)) * (localMatrix G F)ᵀ *
+        NormedSpace.exp ((T : ℝ) • (chargedMatrix (L := L) κ b J + s • ∑ e, linkZMatrix e))).trace /
+        (NormedSpace.exp ((T : ℝ) • (chargedMatrix (L := L) κ b J + s • ∑ e, linkZMatrix e)) *
+          NormedSpace.exp ((T : ℝ) •
+            (chargedMatrix (L := L) κ b J + s • ∑ e, linkZMatrix e))).trace -
+      ((localMatrix G F * (NormedSpace.exp ((T : ℝ) •
+          (chargedMatrix (L := L) κ b J + s • ∑ e, linkZMatrix e)) *
+        NormedSpace.exp ((T : ℝ) •
+          (chargedMatrix (L := L) κ b J + s • ∑ e, linkZMatrix e)))).trace /
+        (NormedSpace.exp ((T : ℝ) • (chargedMatrix (L := L) κ b J + s • ∑ e, linkZMatrix e)) *
+          NormedSpace.exp ((T : ℝ) •
+            (chargedMatrix (L := L) κ b J + s • ∑ e, linkZMatrix e))).trace) ^ 2 ≤ ε := by
+  set M := chargedMatrix (L := L) κ b J + s • ∑ e, linkZMatrix e with hM
+  set E := NormedSpace.exp ((T : ℝ) • M) with hE
+  have h1 : localMatrix (L := L) ∅ ∅ = 1 := by
+    rw [localMatrix, signProduct_empty, flipOn_empty, map_one, mul_one]
+    exact diagonal_one
+  have hMt : Mᵀ = M := by
+    have h2 : M.IsHermitian := TraceSpectrum.isHermitian_perturbed (isHermitian_chargedMatrix κ b J)
+      isHermitian_sum_linkZMatrix s
+    rwa [IsHermitian, conjTranspose_eq_transpose_of_trivial] at h2
+  have hEt : Eᵀ = E := by rw [hE, ← Matrix.exp_transpose, transpose_smul, hMt]
+  have l1 := tendsto_trace_word (L := L) κ b J s hT G F G F
+  have l2 := tendsto_trace_word (L := L) κ b J s hT G F ∅ ∅
+  have l3 := tendsto_trace_word (L := L) κ b J s hT ∅ ∅ G F
+  rw [← hM, ← hE] at l1 l2 l3
+  rw [h1, transpose_one, mul_one, mul_assoc] at l2
+  rw [h1, one_mul, show (E * (localMatrix G F)ᵀ * E).trace = (localMatrix G F * (E * E)).trace by
+    rw [← trace_transpose, transpose_mul, transpose_mul, transpose_transpose, hEt, trace_mul_comm,
+      mul_assoc]] at l3
+  rw [sq]
+  refine le_of_tendsto_of_frequently (l1.sub (l2.mul l3)) ?_
+  refine (h.and_eventually (eventually_ge_atTop 1)).mono fun m ⟨hm, hm1⟩ ↦ ?_
+  have hN : 2 ≤ T * (m + 1) := by nlinarith
+  have hn : 2 * (T * (m + 1)) - 1 + 1 = 2 * (T * (m + 1)) := by omega
+  have h2 := hm _ hn (by omega)
+  have e1 := mean_localInsertion_eq hL hκ hb hJ hs G F G F m hN hn
+  have e2 := mean_localInsertion_eq hL hκ hb hJ hs G F ∅ ∅ m hN hn
+  have e3 := mean_localInsertion_eq hL hκ hb hJ hs ∅ ∅ G F m hN hn
+  simp only [localInsertion_empty, mul_one, one_mul] at e2 e3
+  rw [e1, e2, e3] at h2
+  simpa only [← mul_assoc] using h2
+
+/-! ### The size of the insertions -/
+
+/-- **The mean absolute value of a local insertion** is at most `3` to the power of the number of
+factors, for every law that has the couplings of the model at the cells of the insertion. -/
+theorem mean_abs_localInsertion_le {κ b J s : ℝ} (hκ : 0 < κ) (hb : 0 ≤ b) (hJ : 0 ≤ J)
+    (hs : 0 < s) (m : ℕ) (G F : Finset ((ZMod L × ZMod L) × Bool)) (z y : Fin (n + 1))
+    {p : (TorusVertex (timeSides L n) × Fin 3) ⊕ TorusLink (timeSides L n) → ℝ}
+    (hp : ∀ e, 0 ≤ p e) (hp1 : ∀ e, p e ≤ 1)
+    (hpG : ∀ e ∈ G, p (spaceCell z e) = couplingProb (gridCoupling L n κ b J s m) (spaceCell z e))
+    (hpF : ∀ e ∈ F, p (slabCell y e) = couplingProb (gridCoupling L n κ b J s m) (slabCell y e)) :
+    SpinClusters.mean (torusSet (timeSides L n)) p
+      (fun O ↦ |localInsertion (gridCoupling L n κ b J s m) G F z y O|) ≤
+        3 ^ (G.card + F.card) := by
+  have hm : (0 : ℝ) < 1 / ((m : ℝ) + 1) := by positivity
+  set t := gridCoupling L n κ b J s m with ht
+  have ht0 : ∀ e, 0 ≤ t e ∧ t e ≤ 1 := by
+    rintro (⟨x, k⟩ | ⟨x, i⟩)
+    exacts [plaqCoupling_mem (mul_nonneg hm.le hκ.le) (mul_nonneg hm.le hb) k,
+      linkCoupling_mem (mul_nonneg hm.le hJ) (mul_nonneg hm.le hs.le) i]
+  have hslab : ∀ e : (ZMod L × ZMod L) × Bool,
+      t (slabCell y e) = Real.exp (-(2 * (1 / ((m : ℝ) + 1) * κ))) := fun ⟨v, d⟩ ↦ by
+    cases d <;> rfl
+  have hspace : ∀ e : (ZMod L × ZMod L) × Bool,
+      t (spaceCell z e) = Real.tanh (1 / ((m : ℝ) + 1) * s) := fun ⟨v, d⟩ ↦ by cases d <;> rfl
+  have h1 := mean_abs_insertion_le (S := torusSet (timeSides L n)) (t := t) hp hp1
+    (I := G.image (spaceCell z)) (I' := F.image (slabCell y)) (by
+      have := disjoint_signCells_flipCells (n := n) G ∅ F ∅ z z y y
+      simpa [signCells, flipCells] using this) (fun e _ ↦ ht0 e) (fun x hx ↦ by
+      rcases mem_union.1 hx with hx | hx <;> obtain ⟨e, he, rfl⟩ := mem_image.1 hx
+      exacts [hpG e he, hpF e he]) (fun x hx ↦ by
+      obtain ⟨e, -, rfl⟩ := mem_image.1 hx
+      rw [hspace]
+      exact GroupElement.tanh_pos (mul_pos hm hs)) fun x hx ↦ by
+      obtain ⟨e, -, rfl⟩ := mem_image.1 hx
+      rw [hslab]
+      exact Real.exp_lt_one_iff.2 (by linarith [mul_pos hm hκ])
+  rwa [card_image_of_injective _ fun _ _ h ↦ (spaceCell_injective h).2,
+    card_image_of_injective _ fun _ _ h ↦ (slabCell_injective h).2] at h1
+
+/-- A local insertion depends on its cells only. -/
+theorem localInsertion_congr
+    (t : (TorusVertex (timeSides L n) × Fin 3) ⊕ TorusLink (timeSides L n) → ℝ)
+    {G F : Finset ((ZMod L × ZMod L) × Bool)} {z y : Fin (n + 1)}
+    {O O' : Finset ((TorusVertex (timeSides L n) × Fin 3) ⊕ TorusLink (timeSides L n))}
+    (hG : ∀ e ∈ G, spaceCell z e ∈ O ↔ spaceCell z e ∈ O')
+    (hF : ∀ e ∈ F, slabCell y e ∈ O ↔ slabCell y e ∈ O') :
+    localInsertion t G F z y O = localInsertion t G F z y O' := by
+  rw [localInsertion, insertion, insertion]
+  refine congrArg₂ _ (prod_congr rfl fun x hx ↦ ?_) (prod_congr rfl fun x hx ↦ ?_)
+  · obtain ⟨e, he, rfl⟩ := mem_image.1 hx
+    exact if_congr (hG e he) rfl rfl
+  · obtain ⟨e, he, rfl⟩ := mem_image.1 hx
+    exact if_congr (hF e he) rfl rfl
 
 end LGT.Z2
 
