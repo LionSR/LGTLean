@@ -1538,6 +1538,7 @@ import LGTLean.Net.CircuitControl
 import LGTLean.Net.CircuitSubspace
 import LGTLean.Net.ClassHeatKernel
 import LGTLean.Net.ClassKernelOrder
+import LGTLean.Net.ClusterChains
 import LGTLean.Net.ClusterCounting
 import LGTLean.Net.ColouredSurface
 import LGTLean.Net.ColumnChain
@@ -1575,6 +1576,7 @@ import LGTLean.Net.DensityOperator
 import LGTLean.Net.DeterminantState
 import LGTLean.Net.DimerReflection
 import LGTLean.Net.DimerStrip
+import LGTLean.Net.DisjointClusters
 import LGTLean.Net.Divergence
 import LGTLean.Net.DominantEigenvalue
 import LGTLean.Net.DominatedFunctions
