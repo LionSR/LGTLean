@@ -557,6 +557,7 @@ import LGTLean.Models.ChargedScalar.StrongCoupling
 import LGTLean.Models.CompactGroupFermion.Hypercubic
 import LGTLean.Models.CompactGroupFermion.LoopMethod
 import LGTLean.Models.CompactGroupFermion.Rotation
+import LGTLean.Models.CubicDimer.Connected
 import LGTLean.Models.CubicDimer.Count
 import LGTLean.Models.CubicDimer.DecayRate
 import LGTLean.Models.CubicDimer.Defs
