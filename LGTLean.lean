@@ -2011,6 +2011,8 @@ import LGTLean.Net.SectorSeparator
 import LGTLean.Net.SectorTrial
 import LGTLean.Net.SemiboundedSelfAdjoint
 import LGTLean.Net.SeparatorThermal
+import LGTLean.Net.ShellComparison
+import LGTLean.Net.ShellIteration
 import LGTLean.Net.SignedIsing
 import LGTLean.Net.SimpleTopEigenvalue
 import LGTLean.Net.SimultaneousCutoff

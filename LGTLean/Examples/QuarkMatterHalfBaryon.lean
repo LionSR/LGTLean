@@ -21,9 +21,9 @@ with the energy `W - h / 2`.
 `LGT.YangMills.exists_half_baryon`: for all `ε, ε' > 0` there are `x₀, C₀ > 0`, which depend on `N`,
 `ε` and `ε'` only, with the following property for `τ ≤ x₀ Δ`. Let `μ_c` be the onset
 `LGT.YangMills.quarkOnset`, **one number for the rings of all lengths**, which satisfies
-`|μ_c - M - 2 τ² / (2 M + σ)| ≤ C₀ τ⁴ / Δ³`. Let `τ⁵ / Δ⁴ ≤ x₀ W`, let `L > 4` with `8 L e^{-L/4} ≤ ε ε'`, let the hopping amplitudes be invariant
-under the translation by two sites, and let `E(N₁)` be the lowest energy of the gauge-invariant
-states with `N₁` quarks.
+`|μ_c - M - 2 τ² / (2 M + σ)| ≤ C₀ τ⁴ / Δ³`. Let `τ⁵ / Δ⁴ ≤ x₀ W`, let `L > 4` with
+`8 L e^{-L/4} ≤ ε ε'`, let the hopping amplitudes be invariant under the translation by two sites,
+and let `E(N₁)` be the lowest energy of the gauge-invariant states with `N₁` quarks.
 
 * **For `4 ∣ L` and `ε' W ≤ h ≤ (2 - ε') W` the ground state has exactly `3 N L / 4` quarks**, and
   `E(N₁) - μ N₁` is higher by at least `(1 - ε) min(h, 2 W - h)` for every other `N₁`.
