@@ -2893,7 +2893,16 @@ Stage 16, started:
   energies in both, and two orthonormal combinations of them with separate values of the density at a vertex
   (`Examples/PatternVacua.lean`, `LGT.YangMills.IsLinkBasis.exists_vacua_of_isBoundedFamily`;
   `Reduction/TwoVacua.lean`, to be moved to QICLean)
-- [ ] the transformation of the Hamiltonian with massless quarks to `H₀` with small local corrections
+- [x] the transformation of the Hamiltonian with massless quarks to `H₀` with small local corrections, untruncated:
+  if `wallConstant · θ ≤ η a₀`, `θ = |t_e|`, a quasi-local unitary operator gives `Σ_e (a₀ E_e² + J w_e) + E' + Σ_X V_X`
+  with `V` of size `η` relative to the energy `J/N` of a wall; the constant does not contain the size of the lattice
+  (`Examples/PatternWalls.lean`, `Examples/PatternWallsUniform.lean`,
+  `LGT.YangMills.MatterSites.IsQuarkModel.exists_wall_form_of_le`; the steps in `Reduction/FluxSteps.lean` and
+  `Reduction/FluxWalls.lean`, the labels of the flux in `Models/YangMills/RepresentationLabels.lean`). The hypotheses are
+  those of `IsQuarkModel`, equal `|t_e|` and equal electric couplings, the moments of the link variable of `SU(N)`,
+  `N ≥ 3`, and a charge conjugation that commutes with the terms
+- [ ] the hypotheses of this theorem for `SU(N)`, `N ≥ 3`, on the torus, and with `LGT.PatternGap.exists_gap` the two
+  vacua and the gap of massless quarks
 - [x] pure `SU(N)` without truncation, the electric energy alone: the gap of one link is
   `C_F = (N² − 1)/(2N)`, the least nonzero eigenvalue of `H_E` on gauge-invariant states is `(g²/2) C_F` times
   the girth, and the energy of a static quark and antiquark is `(g²/2) C_F dist(x, y)`
