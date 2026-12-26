@@ -179,7 +179,7 @@ The lifetime of a string of flux in `SU(N)` with heavy quarks: `string_lifetime_
 
 The quench from a bare string for a finite gauge group with heavy quarks: `bare_string_quench.md`. In Lean for averages over the lattice (`LGT.FiniteGroupFermion.sum_noFlux_chain_le`); a bound for a single link is open.
 
-The breaking of the string at resonance, at a time that is exponential in the mass: `string_resonance.md`, in Lean for one colour on a chain (`LGT.FiniteGroupFermion.exists_string_breaking`).
+The breaking of the string at resonance, at a time that is exponential in the mass: `string_resonance.md`, in Lean for one colour on a chain (`LGT.FiniteGroupFermion.exists_string_breaking`). For `SU(2)` without a cutoff: `su2_string_breaking.md`, in Lean (`LGT.SU2OpenChain.exists_string_breaking`).
 
 The ground state of the `SU(2)` gauge theory with fermions on an open chain is unique, for all couplings and without a cutoff: `su2_chain_ground_state.md`, in Lean (`LGT.SU2OpenChain.exists_unique_groundState`); `SU(N)` is a paper argument.
 Confinement freezes long mesons in `D = 1`, without static charges: `frozen_mesons.md` (in Lean, `LGT.YangMills.exists_frozen_meson_specialUnitary`; false for `D ≥ 2`, on paper).
