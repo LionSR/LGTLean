@@ -216,7 +216,7 @@ theorem isOpen_momentumStrip (r : ℝ) : IsOpen (momentumStrip r) :=
 
 theorem convex_momentumStrip (r : ℝ) : Convex ℝ (momentumStrip r) := by
   intro x hx y hy a b ha hb hab
-  simp only [momentumStrip, Set.mem_setOf_eq, Fin.sum_univ_two, Pi.add_apply, Pi.smul_apply,
+  simp only [momentumStrip, Set.mem_ofPred_eq, Fin.sum_univ_two, Pi.add_apply, Pi.smul_apply,
     Complex.add_im, Complex.smul_im, smul_eq_mul] at hx hy ⊢
   have h1 : ∀ u v : ℝ, |a * u + b * v| ≤ a * |u| + b * |v| := fun u v ↦ by
     refine (abs_add_le _ _).trans (le_of_eq ?_)
