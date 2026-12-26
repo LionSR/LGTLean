@@ -3082,6 +3082,10 @@ Stage 16, started:
   `a = T ρ(|β|/T)`, and deconfinement for `a < T ρ(0)`: `LGT.GroupElement.exists_criticalCoupling`
   (`Examples/IsingGaugeMagnetic.lean`; the inequalities of Griffiths for products of any number of spins are in
   `Net/IsingCorrelations.lean`)
+- [x] `ℤ₂` with the magnetic term at zero temperature, `D = 2`: one number `l ∈ (0, ∞)` with linear confinement for
+  `a > l |β|` and none for `a < l |β|`, and a bounded energy of two static charges for `a ≤ |β|/64`:
+  `LGT.GroupElement.exists_zeroTemperature_threshold` (`Examples/IsingGauge{Duality,DualEnergies,Plane,Bounded,WeakElectric,ZeroTemperature}.lean`,
+  `Examples/{AnisotropicIsing,SeamBox}.lean`, `Net/{SeamCluster,SpinChains}.lean`); open: a bounded energy up to `l`
 - [x] deconfinement for `U(1)` in `D ≥ 3` without the magnetic term, for all distances and every even `L`:
   `LGT.YangMills.circle_deconfinement` (`Examples/CircleDeconfinement.lean`; without gauge theory `Net/PhaseReflection.lean`,
   `Net/PhaseInfraredBound.lean`, `Net/PhaseTorusOrder.lean`, `Net/TorusFlow.lean`, `Net/CircleHeatKernel.lean`, which belong
@@ -4372,7 +4376,7 @@ with the distance (`Examples/ScreenedCharges.lean`, on every finite lattice, wit
 lowest state (`Examples/MetastableString.lean`, `LGT.YangMills.exists_metastable_string`). The trial state is that of the
 tensor product model (`Models/YangMills/BrokenString.lean`), carried to the space of configurations by an isometry that
 preserves the energies and the gauge transformations (`Models/YangMills/{SiteBridge,MassiveBridge}.lean`,
-`Gauge/SystemPair.lean`). Open: the mean electric energy, the start in the bare string; record in
+`Gauge/SystemPair.lean`). Open: the mean electric energy, the start in the bare string (for a finite gauge group see the next paragraph); record in
 [`conjectures/string_lifetime_chain.md`](conjectures/string_lifetime_chain.md). For every `D ≥ 1`, with
 plaquettes, on the torus, a string along an axis is metastable (`Examples/StringLifetimeTorus.lean`,
 `LGT.YangMills.exists_metastable_string_specialUnitary`), as an instance of a general theorem on a reference state with
@@ -4382,6 +4386,17 @@ long (`Examples/MetastableStringTorus.lean`, `LGT.YangMills.exists_metastable_st
 On the chain a long meson without static charges is frozen: the quark, the hole and the string stay where they are for an
 exponentially long time (`Examples/FrozenMeson.lean`, `LGT.YangMills.exists_frozen_meson_specialUnitary`); record in
 [`conjectures/frozen_mesons.md`](conjectures/frozen_mesons.md).
+
+The defining representation of `SU(N)` is the only irreducible
+one with the Casimir number `C_F` and the triality one (`Realization/FundamentalUniqueness.lean`,
+`LGT.RepFunctions.eq_fundamental_of_casimir_eq`; invariant tensors of `sl_N` in `Realization/InvariantTensor.lean`, for QICLean);
+the theorem on the string does not need it.
+
+A quench from the bare string, for a finite gauge group on any finite lattice (`Net/LocalSchriefferWolff/Quench.lean`,
+`Models/FiniteGroupFermion/StringQuench.lean`, `Examples/BareStringQuench.lean`): the mean density of the quarks stays of the
+second order in the hopping, the energy of the gauge field is conserved up to that order, and on a chain with one energy for
+every flux the string keeps almost all of its links (`LGT.FiniteGroupFermion.sum_noFlux_chain_le`). Open: a single link, other
+groups, no cutoff; record in [`conjectures/bare_string_quench.md`](conjectures/bare_string_quench.md).
 
 Massless quarks at positive temperature, record in
 [`conjectures/chiral_order_temperature.md`](conjectures/chiral_order_temperature.md): the mean density of walls is small at low
