@@ -45,8 +45,9 @@ of the window at fixed couplings. The condition on `L` depends on `ε` only.
 **What is not shown.** The low vectors are obtained by a unitary operator from the two alternating
 fillings; that their densities of baryons alternate, a long-range order in the ground states, is not
 stated here. The theorem is on the site picture of the states
-(`LGT.YangMills.MatterSites.physicalSubspace`), at strong coupling and a fixed lattice spacing; nothing is claimed on the continuum limit. In dimension one there is no magnetic
-energy, and nothing is claimed for `d ≥ 2`.
+(`LGT.YangMills.MatterSites.physicalSubspace`), at strong coupling and a fixed lattice spacing;
+nothing is claimed on the continuum limit. In dimension one there is no magnetic energy, and nothing
+is claimed for `d ≥ 2`.
 -/
 
 open ManyBody MeasureTheory LGT.FluxTail LGT.LocalCutoff LGT.PatternGap

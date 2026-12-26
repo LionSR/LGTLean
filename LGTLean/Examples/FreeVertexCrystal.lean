@@ -695,7 +695,7 @@ number `N`, the largest number `q` of links at a vertex, and `ε`. The hypothese
 On all gauge-invariant states the operator `H₀ + ∑_i t_i - ξ n`, `n` the number of the fermions, has
 two orthonormal eigenvectors with energies in `[E₀, E₀ + 2 η]`, and it is at least
 `E₀ + 2 (1 - ε) J₂` on the vectors that are orthogonal to both: walls come in pairs
-(`LGT.YangMills.MatterSites.IsRing.exists_second_wall`), and one of them costs at least `J₂`. The two
+(`LGT.YangMills.MatterSites.IsRing.exists_second_wall`), and one costs at least `J₂`. The two
 eigenvectors have exactly the number of fermions of the alternating filling. -/
 theorem exists_crystal {G : Type*} [Group G] {n : Type*} [Fintype n] [LinearOrder n]
     [Nonempty n] {D : G →* Matrix n n ℂ} {κ ι : Type*} [Fintype ι] [DecidableEq ι]
