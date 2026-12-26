@@ -344,7 +344,71 @@ theorem piSplit_mul_conjTranspose {w : ∀ c, Matrix (S c × S c) (S c) ℂ} {ν
   ext p q
   simp only [Matrix.sum_apply, submatrix_apply]
 
+/-- An operator of one site, as an operator of all sites. -/
+def oneSite {C S : Type*} [Fintype C] [DecidableEq C] [DecidableEq S] (c : C) (B : Matrix S S ℂ) :
+    Matrix (C → S) (C → S) ℂ :=
+  piKronecker fun c' ↦ if c' = c then B else 1
+
+theorem oneSite_mul {C S : Type*} [Fintype C] [DecidableEq C] [Fintype S] [DecidableEq S] (c : C)
+    (A B : Matrix S S ℂ) : oneSite c (A * B) = oneSite c A * oneSite c B := by
+  rw [oneSite, oneSite, oneSite, piKronecker_mul]
+  refine congrArg _ (funext fun c' ↦ ?_)
+  split_ifs
+  · rfl
+  · rw [Matrix.one_mul]
+
+/-- **A relation of one cut site holds for all of them together.** -/
+theorem sum_oneSite_mul_piSplit {S : Type*} [Fintype S] [DecidableEq S]
+    {w : C → Matrix (S × S) S ℂ} {κ : Type*} [Fintype κ] (c : C) {a b : κ → Matrix S S ℂ}
+    {Z : Matrix S S ℂ} (h : (∑ k, a k ⊗ₖ conjMatrix (b k)) * w c = w c * Z) :
+    (∑ k, oneSite c (a k) ⊗ₖ conjMatrix (oneSite c (b k))) * piSplit w =
+      piSplit w * oneSite c Z := by
+  have h1 : ∑ k, oneSite c (a k) ⊗ₖ conjMatrix (oneSite c (b k)) =
+      (piKronecker fun c' ↦ if c' = c then ∑ k, a k ⊗ₖ conjMatrix (b k) else 1).submatrix
+        (Equiv.arrowProdEquivProdArrow C (fun _ ↦ S) fun _ ↦ S).symm
+        (Equiv.arrowProdEquivProdArrow C (fun _ ↦ S) fun _ ↦ S).symm := by
+    simp only [oneSite, piKronecker_kronecker_conj]
+    ext p q
+    simp only [Matrix.sum_apply, submatrix_apply, piKronecker_apply]
+    rw [← Finset.mul_prod_erase _ _ (Finset.mem_univ c), ite_eq_left rfl, Matrix.sum_apply,
+      Finset.sum_mul]
+    refine Finset.sum_congr rfl fun k _ ↦ ?_
+    rw [← Finset.mul_prod_erase _ _ (Finset.mem_univ c), ite_eq_left rfl, ite_eq_left rfl]
+    congr 1
+    refine Finset.prod_congr rfl fun c' hc' ↦ ?_
+    simp only [Finset.ne_of_mem_erase hc', ite_false, conjMatrix_one, one_kronecker_one]
+  have h2 : piSplit w * oneSite c Z =
+      (piKronecker w * oneSite c Z).submatrix
+        (Equiv.arrowProdEquivProdArrow C (fun _ ↦ S) fun _ ↦ S).symm id := rfl
+  rw [h1, h2, piSplit, submatrix_mul_equiv, piKronecker_mul, oneSite, piKronecker_mul]
+  refine congrArg (fun A ↦ (piKronecker A).submatrix _ _) (funext fun c' ↦ ?_)
+  split_ifs with hc
+  · rw [hc, h]
+  · rw [Matrix.one_mul, Matrix.mul_one]
+
+/-- **The operators of one cut site that are split.** -/
+theorem IsSplitBy.oneSite {S : Type*} [Fintype S] [DecidableEq S] {w : C → Matrix (S × S) S ℂ}
+    {ι κ : Type*} [Fintype κ] (c : C) {Z : ι → ι → Matrix S S ℂ} {z : ι → κ → Matrix S S ℂ}
+    (h : IsSplitBy (w c) Z z) :
+    IsSplitBy (piSplit w) (fun α β ↦ LGT.oneSite c (Z α β)) fun α k ↦ LGT.oneSite c (z α k) :=
+  fun α β ↦ sum_oneSite_mul_piSplit c (h α β)
+
 end Pi
+
+omit [DecidableEq K] in
+/-- **Products of split operators are split**, with pairs of indices. -/
+theorem IsSplitBy.mul {ι κ ι' κ' : Type*} [Fintype κ] [Fintype κ'] {Z : ι → ι → Matrix K K ℂ}
+    {z : ι → κ → Matrix K K ℂ} {Z' : ι' → ι' → Matrix K K ℂ} {z' : ι' → κ' → Matrix K K ℂ}
+    (h : IsSplitBy w Z z) (h' : IsSplitBy w Z' z') :
+    IsSplitBy w (fun (α β : ι × ι') ↦ Z α.1 β.1 * Z' α.2 β.2)
+      fun (α : ι × ι') (k : κ × κ') ↦ z α.1 k.1 * z' α.2 k.2 := fun α β ↦ by
+  have h1 : ∑ k : κ × κ', (z α.1 k.1 * z' α.2 k.2) ⊗ₖ conjMatrix (z β.1 k.1 * z' β.2 k.2) =
+      (∑ k, z α.1 k ⊗ₖ conjMatrix (z β.1 k)) * ∑ k, z' α.2 k ⊗ₖ conjMatrix (z' β.2 k) := by
+    rw [Matrix.sum_mul, Fintype.sum_prod_type]
+    refine Finset.sum_congr rfl fun k _ ↦ ?_
+    rw [Matrix.mul_sum]
+    exact Finset.sum_congr rfl fun k' _ ↦ by rw [conjMatrix_mul, mul_kronecker_mul]
+  rw [h1, Matrix.mul_assoc, h', ← Matrix.mul_assoc, h, Matrix.mul_assoc]
 
 end LGT
 

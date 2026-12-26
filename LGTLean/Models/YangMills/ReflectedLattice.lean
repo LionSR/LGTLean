@@ -114,31 +114,26 @@ theorem halves_kronecker (A : VT → Matrix F F ℂ) (B : ET → Matrix S S ℂ)
 
 /-! ### The links -/
 
-/-- An operator of a link, on the configurations of the links. -/
-def oneLink {ET : Type*} [Fintype ET] [DecidableEq ET] (e : ET) (B : Matrix S S ℂ) :
-    Matrix (ET → S) (ET → S) ℂ :=
-  piKronecker fun e' ↦ if e' = e then B else 1
-
-theorem halves_oneLink_left (e : E) (B : Matrix S S ℂ) :
-    R.halves ((1 : Matrix (VT → F) (VT → F) ℂ) ⊗ₖ oneLink (R.link (.inl e)) B) =
-      ((1 : Matrix (V → F) (V → F) ℂ) ⊗ₖ oneLink e B) ⊗ₖ 1 := by
-  rw [← piKronecker_one, oneLink, halves_kronecker]
+theorem halves_oneSite_left (e : E) (B : Matrix S S ℂ) :
+    R.halves ((1 : Matrix (VT → F) (VT → F) ℂ) ⊗ₖ oneSite (R.link (.inl e)) B) =
+      ((1 : Matrix (V → F) (V → F) ℂ) ⊗ₖ oneSite e B) ⊗ₖ 1 := by
+  rw [← piKronecker_one, oneSite, halves_kronecker]
   simp only [R.link.injective.eq_iff, Sum.inl.injEq, reduceCtorEq, ite_false, piKronecker_one,
     one_kronecker_one]
   rfl
 
-theorem halves_oneLink_right (e : E) (B : Matrix S S ℂ) :
-    R.halves ((1 : Matrix (VT → F) (VT → F) ℂ) ⊗ₖ oneLink (R.link (.inr (.inr e))) B) =
-      1 ⊗ₖ (1 ⊗ₖ ((1 : Matrix (V → F) (V → F) ℂ) ⊗ₖ oneLink e B)) := by
-  rw [← piKronecker_one, oneLink, halves_kronecker]
+theorem halves_oneSite_right (e : E) (B : Matrix S S ℂ) :
+    R.halves ((1 : Matrix (VT → F) (VT → F) ℂ) ⊗ₖ oneSite (R.link (.inr (.inr e))) B) =
+      1 ⊗ₖ (1 ⊗ₖ ((1 : Matrix (V → F) (V → F) ℂ) ⊗ₖ oneSite e B)) := by
+  rw [← piKronecker_one, oneSite, halves_kronecker]
   simp only [R.link.injective.eq_iff, Sum.inr.injEq, reduceCtorEq, ite_false, piKronecker_one,
     one_kronecker_one]
   rfl
 
-theorem halves_oneLink_cut (c : C) (B : Matrix S S ℂ) :
-    R.halves ((1 : Matrix (VT → F) (VT → F) ℂ) ⊗ₖ oneLink (R.link (.inr (.inl c))) B) =
-      1 ⊗ₖ (oneLink c B ⊗ₖ 1) := by
-  rw [← piKronecker_one, oneLink, halves_kronecker]
+theorem halves_oneSite_cut (c : C) (B : Matrix S S ℂ) :
+    R.halves ((1 : Matrix (VT → F) (VT → F) ℂ) ⊗ₖ oneSite (R.link (.inr (.inl c))) B) =
+      1 ⊗ₖ (oneSite c B ⊗ₖ 1) := by
+  rw [← piKronecker_one, oneSite, halves_kronecker]
   simp only [R.link.injective.eq_iff, Sum.inr.injEq, Sum.inl.injEq, reduceCtorEq, ite_false,
     piKronecker_one, one_kronecker_one]
   rfl
@@ -192,16 +187,16 @@ omit hrk in
 def hopBox {V E : Type*} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E] (rk : V → ℕ)
     (x y : V) (e : E) (U : n → n → Matrix S S ℂ) :
     Matrix ((V → Finset n) × (E → S)) ((V → Finset n) × (E → S)) ℂ :=
-  ∑ i, ∑ j, (stringMatrix rk x (cdag i) * stringMatrix rk y (c j)) ⊗ₖ oneLink e (U i j)
+  ∑ i, ∑ j, (stringMatrix rk x (cdag i) * stringMatrix rk y (c j)) ⊗ₖ oneSite e (U i j)
 
 omit hrk [Fintype ET] [DecidableEq ET] [Fintype VT] [DecidableEq VT] [Fintype C]
   [DecidableEq C] in
 /-- A summand of a hopping term as a product of three operators. -/
 theorem hopBox_summand (rk : V → ℕ) (x y : V) (e : E) (A B : Module.End ℂ (Fock n))
     (U : Matrix S S ℂ) :
-    (stringMatrix rk x A * stringMatrix rk y B) ⊗ₖ oneLink e U =
+    (stringMatrix rk x A * stringMatrix rk y B) ⊗ₖ oneSite e U =
       (stringMatrix rk x A ⊗ₖ (1 : Matrix (E → S) (E → S) ℂ)) *
-        (stringMatrix rk y B ⊗ₖ 1) * (1 ⊗ₖ oneLink e U) := by
+        (stringMatrix rk y B ⊗ₖ 1) * (1 ⊗ₖ oneSite e U) := by
   rw [← mul_kronecker_mul, ← mul_kronecker_mul, Matrix.one_mul, Matrix.one_mul, Matrix.mul_one]
 
 /-- **A hopping term of the left half.** -/
@@ -219,7 +214,7 @@ theorem halves_hopBox_left (x y : V) (e : E) (U : n → n → Matrix S S ℂ) :
   rw [map_sum, h]
   refine Finset.sum_congr rfl fun j _ ↦ ?_
   rw [hopBox_summand, map_mul, map_mul, halves_string_left hrk, halves_string_left hrk,
-    halves_oneLink_left, ← mul_kronecker_mul, ← mul_kronecker_mul, Matrix.one_mul, Matrix.one_mul,
+    halves_oneSite_left, ← mul_kronecker_mul, ← mul_kronecker_mul, Matrix.one_mul, Matrix.one_mul,
     hopBox_summand]
 
 /-- **A hopping term of the right half.** The parities of the left half cancel. -/
@@ -237,7 +232,7 @@ theorem halves_hopBox_right (x y : V) (e : E) (U : n → n → Matrix S S ℂ) :
   rw [map_sum, h]
   refine Finset.sum_congr rfl fun j _ ↦ ?_
   rw [hopBox_summand, map_mul, map_mul, halves_string_right hrk, halves_string_right hrk,
-    halves_oneLink_right, ← mul_kronecker_mul, ← mul_kronecker_mul, ← mul_kronecker_mul,
+    halves_oneSite_right, ← mul_kronecker_mul, ← mul_kronecker_mul, ← mul_kronecker_mul,
     ← mul_kronecker_mul, ← mul_kronecker_mul, parityMatrix_mul_self, Matrix.one_mul,
     Matrix.one_mul, Matrix.one_mul, one_kronecker_one, Matrix.mul_one, hopBox_summand]
 
@@ -255,14 +250,14 @@ theorem halves_hopBox_out (x y : V) (e : C) (U : n → n → Matrix S S ℂ) :
     R.halves (hopBox rk (R.vert (.inl x)) (R.vert (.inr y)) (R.link (.inr (.inl e))) U) =
       ∑ i, ∑ j, ((stringMatrix (R.halfRank rk) x (cdag i) ⊗ₖ (1 : Matrix (E → S) (E → S) ℂ)) *
           (parityMatrix n V ⊗ₖ 1)) ⊗ₖ
-        (oneLink e (U i j) ⊗ₖ
+        (oneSite e (U i j) ⊗ₖ
           (stringMatrix (R.halfRank rk) y (c j) ⊗ₖ (1 : Matrix (E → S) (E → S) ℂ))) := by
   rw [hopBox, map_sum]
   refine Finset.sum_congr rfl fun i _ ↦ ?_
   rw [map_sum]
   refine Finset.sum_congr rfl fun j _ ↦ ?_
   rw [hopBox_summand, map_mul, map_mul, halves_string_left hrk, halves_string_right hrk,
-    halves_oneLink_cut, (cut_product _ _ _ _).1]
+    halves_oneSite_cut, (cut_product _ _ _ _).1]
 
 /-- **A hopping term through the cut, from left to right**: `ψ` is on the left side. The exchange
 of the two fermions gives a minus sign. -/
@@ -270,7 +265,7 @@ theorem halves_hopBox_in (x y : V) (e : C) (U : n → n → Matrix S S ℂ) :
     R.halves (hopBox rk (R.vert (.inr x)) (R.vert (.inl y)) (R.link (.inr (.inl e))) U) =
       -∑ j, ∑ i, ((stringMatrix (R.halfRank rk) y (c j) ⊗ₖ (1 : Matrix (E → S) (E → S) ℂ)) *
           (parityMatrix n V ⊗ₖ 1)) ⊗ₖ
-        (oneLink e (U i j) ⊗ₖ
+        (oneSite e (U i j) ⊗ₖ
           (stringMatrix (R.halfRank rk) x (cdag i) ⊗ₖ (1 : Matrix (E → S) (E → S) ℂ))) := by
   rw [Finset.sum_comm, hopBox, map_sum, ← Finset.sum_neg_distrib]
   refine Finset.sum_congr rfl fun i _ ↦ ?_
@@ -284,7 +279,7 @@ theorem halves_hopBox_in (x y : V) (e : C) (U : n → n → Matrix S S ℂ) :
     ext a b
     simp [kroneckerMap_apply]
   rw [hopBox_summand, map_mul, map_mul, halves_string_right hrk, halves_string_left hrk,
-    halves_oneLink_cut, (cut_product _ _ _ _).2, h1]
+    halves_oneSite_cut, (cut_product _ _ _ _).2, h1]
   ext a b
   simp [kroneckerMap_apply]
 
@@ -348,9 +343,9 @@ theorem isReflected_hopBox (hrk : Function.Injective rk) (hζ : ∀ v, star (ζ 
     IsReflected (mirrorHalfPhase b hU ev r rk σ ζ) (hopBox rk x y e U)
       (-(ζ x * star (ζ y)) • hopBox rk y x e' U') := by
   have h : ∀ i j, IsReflected (mirrorHalfPhase b hU ev r rk σ ζ)
-      ((stringMatrix rk x (cdag i) * stringMatrix rk y (c j)) ⊗ₖ oneLink e (U i j))
+      ((stringMatrix rk x (cdag i) * stringMatrix rk y (c j)) ⊗ₖ oneSite e (U i j))
       (-(ζ x * star (ζ y)) •
-        ((stringMatrix rk y (cdag j) * stringMatrix rk x (c i)) ⊗ₖ oneLink e' (U' j i))) := by
+        ((stringMatrix rk y (cdag j) * stringMatrix rk x (c i)) ⊗ₖ oneSite e' (U' j i))) := by
     intro i j
     have h1 := ((isReflected_c_phase (E := E) (b := b) (hU := hU) (ev := ev) (r := r) (rk := rk)
       (σ := σ) (ζ := ζ) x i).mul (isReflected_cdag_phase hζ y j)).mul
@@ -369,7 +364,7 @@ theorem isReflected_hopBox (hrk : Function.Injective rk) (hζ : ∀ v, star (ζ 
       neg_smul]
     rfl
   rw [hopBox, hopBox, Finset.sum_comm (f := fun i j ↦ (stringMatrix rk y (cdag i) *
-    stringMatrix rk x (c j)) ⊗ₖ oneLink e' (U' i j)), Finset.smul_sum]
+    stringMatrix rk x (c j)) ⊗ₖ oneSite e' (U' i j)), Finset.smul_sum]
   refine .sum _ fun i _ ↦ ?_
   rw [Finset.smul_sum]
   exact .sum _ fun j _ ↦ h i j
