@@ -426,7 +426,298 @@ theorem isLessOrdered_pathKer (hs : ∀ e, 0 < s e) (hs' : ∀ e, 0 < s' e) (h :
     simp only [h3, h4] at h5
     exact h5
 
+omit hχ in
+/-- The pairs of configurations in the closed path with a gauge transformation. -/
+theorem closedHoms [Fintype V] (Λ : Lattice V E) :
+    ∃ φ₁ φ₂ : (V → Circle) × ((E → Circle) × (E → Circle)) →* (E → Circle) × (E → Circle),
+      Continuous φ₁ ∧ Continuous φ₂ ∧ (∀ q, φ₁ q = (q.2.2, q.2.1)) ∧
+        ∀ q, φ₂ q = (q.2.1, GroupElement.gaugeAct (Λ := Λ) q.1 q.2.2) := by
+  set π₂ := MonoidHom.snd (V → Circle) ((E → Circle) × (E → Circle)) with hπ₂
+  have hπ : Continuous π₂ := continuous_snd
+  set y := (MonoidHom.fst (E → Circle) (E → Circle)).comp π₂ with hy
+  set x := (MonoidHom.snd (E → Circle) (E → Circle)).comp π₂ with hx
+  have hyc : Continuous y := continuous_fst.comp hπ
+  have hxc : Continuous x := continuous_snd.comp hπ
+  set γ : (V → Circle) × ((E → Circle) × (E → Circle)) →* (E → Circle) :=
+    { toFun := fun q ↦ GroupElement.gaugeAct (Λ := Λ) q.1 q.2.2
+      map_one' := by
+        funext e
+        simp [GroupElement.gaugeAct]
+      map_mul' := fun q q' ↦ by
+        funext e
+        simp only [GroupElement.gaugeAct, Prod.fst_mul, Prod.snd_mul, Pi.mul_apply, mul_inv]
+        ac_rfl } with hγ
+  have hγc : Continuous γ := by
+    refine continuous_pi fun e ↦ ?_
+    exact (((continuous_apply (Λ.src e)).comp continuous_fst).mul
+      ((continuous_apply e).comp hxc)).mul ((continuous_apply (Λ.dst e)).comp continuous_fst).inv
+  exact ⟨x.prod y, y.prod γ, hxc.prodMk hyc, hyc.prodMk hγc, fun _ ↦ rfl, fun _ ↦ rfl⟩
+
+omit hχ in
+/-- The weight of the closed paths with a gauge transformation. -/
+def closedWeight (μ : Measure Circle) (Λ : Lattice V E) (χ : P → (E → Circle) →* Circle)
+    (t s : E → ℝ) (J : P → ℝ) (j : ℕ) (q : (V → Circle) × ((E → Circle) × (E → Circle))) : ℝ :=
+  stepKer t (q.2.2, q.2.1) * pathKer μ χ s J j (q.2.1, GroupElement.gaugeAct (Λ := Λ) q.1 q.2.2)
+
+theorem isAngleWeight_closedWeight [Fintype V] (Λ : Lattice V E) {t : E → ℝ} (ht : ∀ e, 0 < t e)
+    (hs : ∀ e, 0 < s e) (hJ : ∀ p, 0 ≤ J p) (j : ℕ) :
+    IsAngleWeight (closedWeight μ Λ χ t s J j) := by
+  obtain ⟨φ₁, φ₂, h1, h2, h3, h4⟩ := closedHoms Λ
+  have h := ((isAngleWeight_stepKer ht).comp h1).mul
+    ((isAngleWeight_pathKer (μ := μ) hχ hs hJ j).comp h2)
+  simp only [h3, h4] at h
+  exact h
+
+theorem isLessOrdered_closedWeight [Fintype V] (Λ : Lattice V E) {t t' : E → ℝ}
+    (ht : ∀ e, 0 < t e) (ht' : ∀ e, 0 < t' e) (htt : ∀ e, t' e ≤ t e) (hs : ∀ e, 0 < s e)
+    (hs' : ∀ e, 0 < s' e) (h : ∀ e, s' e ≤ s e) (hJ : ∀ p, 0 ≤ J p) (hJJ : ∀ p, J p ≤ J' p)
+    (j : ℕ) : IsLessOrdered (closedWeight μ Λ χ t s J j) (closedWeight μ Λ χ t' s' J' j) := by
+  obtain ⟨φ₁, φ₂, h1, h2, h3, h4⟩ := closedHoms Λ
+  have hJ' : ∀ p, 0 ≤ J' p := fun p ↦ (hJ p).trans (hJJ p)
+  have h5 := ((isLessOrdered_stepKer ht ht' htt).comp h1).mul
+    ((isLessOrdered_pathKer (μ := μ) hχ hs hs' h hJ hJJ j).comp h2)
+    ((isAngleWeight_stepKer ht).comp h1) ((isAngleWeight_stepKer ht').comp h1)
+    ((isAngleWeight_pathKer (μ := μ) hχ hs hJ j).comp h2)
+    ((isAngleWeight_pathKer (μ := μ) hχ hs' hJ' j).comp h2)
+  simp only [h3, h4] at h5
+  exact h5
+
 end Kernels
+
+/-! ### The monotonicity for `U(1)` -/
+
+section Circle
+
+open LGT.CircleIrreps
+
+variable {μ : Measure Circle} [μ.IsHaarMeasure] [IsProbabilityMeasure μ]
+  {ι : Type*} [Fintype ι] [DecidableEq ι] {T : ι → lieAlgebra (zpowHom 1)} {κ : Type*}
+  {b : Module.Basis κ ℂ (Space (zpowHom 1))} {ev : κ → ℝ} {o : κ} {c₀ : ℝ}
+  {hb : IsLinkBasis μ (continuous_chargeRep fun _ ↦ 1) (chargeRep_mem_unitaryGroup _) T b ev
+    o c₀} {V E P : Type} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E] [Fintype P]
+  {Λ : Lattice V E} {plaq : P → Σ x : V, Λ.Path x x} {a a' : E → ℝ} {β β' : P → ℝ} {β₀ β₀' : ℝ}
+
+theorem trace_zpowHom_one (u : Circle) : (zpowHom 1 u).trace = (u : ℂ) := by
+  rw [Matrix.trace, Fintype.sum_unique, Matrix.diag_apply, zpowHom_apply, _root_.zpow_one]
+
+include hb in
+/-- The kernel of the product formula for `U(1)`. -/
+theorem hasKernel_pathKer (hT : IsColourBasis T) {χ : P → (E → Circle) →* Circle}
+    (hχ : ∀ p, Continuous (χ p)) (hχp : ∀ p u, χ p u = (plaq p).2.holonomy u)
+    {J : ConfigL2 E κ ≃ₗᵢ[ℂ] Lp ℂ 2 (Measure.pi fun _ : E ↦ μ)}
+    (hJ : ∀ ψ, J (toL2 (configBasis b V E) ψ) = waveLp V E μ (continuous_chargeRep fun _ ↦ 1) ψ)
+    (ha : ∀ e, 0 < a e) {h : ℝ} (hh : 0 < h) {B : ConfigL2 E κ →L[ℂ] ConfigL2 E κ}
+    (hB : ∀ f, J (B f) =ᵐ[Measure.pi fun _ : E ↦ μ] fun u ↦
+      ((Real.exp (-(h * ∑ p, plaquetteValue (zpowHom 1) (fun p ↦ (β p : ℂ)) plaq p u)) : ℝ) : ℂ) *
+        J f u) (hβ : ∀ p, 0 ≤ -(h * β p)) (j : ℕ) :
+    HasKernel J ((electricStep ev a h * B) ^ j * electricStep ev a h) fun x y ↦
+      pathKer μ χ (fun e ↦ h * a e / 2) (fun p ↦ 2 * -(h * β p)) j (x, y) := by
+  classical
+  have hev := hb.ev_nonneg_of_isColourBasis hT
+  have hA : HasKernel J (electricStep ev a h) fun x y ↦ stepKer (fun e ↦ h * a e / 2) (x, y) := by
+    have h1 := hb.hasKernel_heat hT injective_zpowHom_one hJ (s := fun e ↦ h * a e)
+      (A := electricStep ev a h) (fun e ↦ mul_pos hh (ha e)) fun f k ↦ by
+        rw [electricStep_apply hev (fun e ↦ (ha e).le) hh.le, Finset.mul_sum]
+        simp only [mul_assoc]
+    have h2 : (fun x y : E → Circle ↦ ∏ e, heatDensity b hb.finite (h * a e) ((x e)⁻¹ * y e)) =
+        fun x y ↦ stepKer (fun e ↦ h * a e / 2) (x, y) := by
+      funext x y
+      exact Finset.prod_congr rfl fun e _ ↦ heatDensity_circle hb hT (mul_pos hh (ha e)) _
+    rwa [h2] at h1
+  have hc : IsAngleWeight (cosFactor χ fun p ↦ 2 * -(h * β p)) :=
+    isAngleWeight_cosFactor hχ fun p ↦ mul_nonneg zero_le_two (hβ p)
+  obtain ⟨C, hC⟩ := isCompact_univ.exists_bound_of_continuousOn hc.continuous.continuousOn
+  have hB' : ∀ f, J (B f) =ᵐ[Measure.pi fun _ : E ↦ μ] fun u ↦
+      ((cosFactor χ (fun p ↦ 2 * -(h * β p)) u : ℝ) : ℂ) * J f u := fun f ↦ by
+    filter_upwards [hB f] with u h1
+    rw [h1, cosFactor, ← Real.exp_sum, Finset.mul_sum, ← Finset.sum_neg_distrib]
+    congr 3
+    refine Finset.sum_congr rfl fun p _ ↦ ?_
+    rw [plaquetteValue_eq (chargeRep_mem_unitaryGroup _), trace_zpowHom_one, ← hχp,
+      Complex.re_ofReal_mul]
+    ring
+  induction j with
+  | zero =>
+    rw [pow_zero, one_mul]
+    exact hA
+  | succ j ih =>
+    have h1 := ih.mul hA hc.continuous.measurable (fun u ↦ hC u (Set.mem_univ u)) hB'
+    have h2 : (electricStep ev a h * B) ^ j * electricStep ev a h * B * electricStep ev a h =
+        (electricStep ev a h * B) ^ (j + 1) * electricStep ev a h := by
+      rw [pow_succ, mul_assoc ((electricStep ev a h * B) ^ j)]
+    rw [h2] at h1
+    exact h1
+
+include hb in
+/-- The mean of a regularized trace over the gauge transformations is an integral over closed
+paths. -/
+theorem re_integral_regTrace (hT : IsColourBasis T) {χ : P → (E → Circle) →* Circle}
+    (hχ : ∀ p, Continuous (χ p)) {J : ConfigL2 E κ ≃ₗᵢ[ℂ] Lp ℂ 2 (Measure.pi fun _ : E ↦ μ)}
+    (hJ : ∀ ψ, J (toL2 (configBasis b V E) ψ) = waveLp V E μ (continuous_chargeRep fun _ ↦ 1) ψ)
+    (ha : ∀ e, 0 < a e) {s : ℝ} (hs : 0 < s) {R : ConfigL2 E κ →L[ℂ] ConfigL2 E κ} {t : E → ℝ}
+    (ht : ∀ e, 0 < t e) {q : P → ℝ} (hq : ∀ p, 0 ≤ q p) {j : ℕ}
+    (hR : HasKernel J R fun x y ↦ pathKer μ χ t q j (x, y)) {F : (V → Circle) → ℂ}
+    (hF : Continuous F) :
+    (∫ g, F g * regTrace b Λ ev a R s g ∂Measure.pi fun _ : V ↦ μ).re =
+      ∫ r, (F r.1).re * closedWeight μ Λ χ (fun e ↦ s * a e / 2) t q j r
+        ∂(Measure.pi fun _ : V ↦ μ).prod
+          ((Measure.pi fun _ : E ↦ μ).prod (Measure.pi fun _ : E ↦ μ)) := by
+  have hs' : ∀ e, 0 < s * a e / 2 := fun e ↦ half_pos (mul_pos hs (ha e))
+  have hW := isAngleWeight_closedWeight (μ := μ) hχ Λ hs' ht hq j
+  set W := closedWeight μ Λ χ (fun e ↦ s * a e / 2) t q j with hWd
+  set π₂ := (Measure.pi fun _ : E ↦ μ).prod (Measure.pi fun _ : E ↦ μ) with hπ₂
+  have hWg : ∀ g, Continuous fun r : (E → Circle) × (E → Circle) ↦ W (g, r) := fun g ↦
+    hW.continuous.comp (continuous_const.prodMk continuous_id)
+  have h1 : ∀ g, regTrace b Λ ev a R s g = ((∫ r, W (g, r) ∂π₂ : ℝ) : ℂ) := fun g ↦ by
+    rw [regTrace, hb.tsum_regularized_eq hT injective_zpowHom_one hJ ha hs hR g,
+      integral_prod _ ((hWg g).integrable_of_hasCompactSupport (.of_compactSpace _)),
+      ← integral_complex_ofReal]
+    refine integral_congr_ae (.of_forall fun y ↦ ?_)
+    dsimp only
+    rw [← integral_complex_ofReal]
+    refine integral_congr_ae (.of_forall fun x ↦ ?_)
+    dsimp only
+    rw [hWd, closedWeight]
+    congr 2
+    exact Finset.prod_congr rfl fun e _ ↦ heatDensity_circle hb hT (mul_pos hs (ha e)) _
+  have hρ : Continuous fun g ↦ ∫ r, W (g, r) ∂π₂ := by
+    have h2 := continuous_parametric_integral_of_continuous (μ := π₂) (s := Set.univ)
+      (f := fun g r ↦ W (g, r)) hW.continuous isCompact_univ
+    simpa only [Measure.restrict_univ] using h2
+  simp only [h1]
+  have h2 : Integrable (fun g ↦ F g * ((∫ r, W (g, r) ∂π₂ : ℝ) : ℂ)) (Measure.pi fun _ : V ↦ μ) :=
+    (hF.mul (Complex.continuous_ofReal.comp hρ)).integrable_of_hasCompactSupport
+      (.of_compactSpace _)
+  have h3 : Integrable (fun r : (V → Circle) × ((E → Circle) × (E → Circle)) ↦
+      (F r.1).re * W r) ((Measure.pi fun _ : V ↦ μ).prod π₂) :=
+    ((Complex.continuous_re.comp (hF.comp continuous_fst)).mul
+      hW.continuous).integrable_of_hasCompactSupport (.of_compactSpace _)
+  refine (integral_re h2).symm.trans ?_
+  rw [integral_prod _ h3]
+  refine integral_congr_ae (.of_forall fun g ↦ ?_)
+  change (F g * ((∫ r, W (g, r) ∂π₂ : ℝ) : ℂ)).re = ∫ r, (F g).re * W (g, r) ∂π₂
+  rw [Complex.re_mul_ofReal, integral_const_mul]
+
+variable {η η' : Type*} {ψ : η → ConfigL2 E κ} {lam p : η → ℝ} {z : ℝ} {ψ' : η' → ConfigL2 E κ}
+  {lam' p' : η' → ℝ} {z' : ℝ}
+
+/-- **The free energy of two static charges of `U(1)` is monotone in the couplings**, on every
+finite lattice and for every set of plaquettes, without a cutoff. For
+`H = Σ_e a_e E_e² + Σ_p β_p (U_p + h.c.)`, `a_e > 0`, `β_p ≤ 0`, the ratio `Z_{xy}/Z` at the inverse
+temperature `β₀` decreases with every `β₀ a_e` and increases with every `β₀ |β_p|`. -/
+theorem IsPureThermal.circle_static_mul_le (hT : IsColourBasis T)
+    (h : IsPureThermal hb Λ plaq a (fun p ↦ (β p : ℂ)) β₀ ψ lam p z)
+    (h' : IsPureThermal hb Λ plaq a' (fun p ↦ (β' p : ℂ)) β₀' ψ' lam' p' z')
+    (ha : ∀ e, 0 < a e) (ha' : ∀ e, 0 < a' e) (hβ₀ : 0 < β₀) (hβ₀' : 0 < β₀')
+    (haa : ∀ e, β₀' * a' e ≤ β₀ * a e) (hβ : ∀ p, β p ≤ 0) (hββ : ∀ p, β₀' * β' p ≤ β₀ * β p)
+    (x y : V) :
+    (staticPartition μ b Λ β₀ ψ lam x y).re *
+        (∫ g, loopPartition b Λ β₀' ψ' lam' g ∂Measure.pi fun _ : V ↦ μ).re ≤
+      (staticPartition μ b Λ β₀' ψ' lam' x y).re *
+        (∫ g, loopPartition b Λ β₀ ψ lam g ∂Measure.pi fun _ : V ↦ μ).re := by
+  choose χ hχ hχp using fun p ↦ exists_holonomyHom (plaq p).2
+  obtain ⟨J, B, hJ, hB, hlim⟩ := h.exists_regularized hT injective_zpowHom_one ha hβ₀
+  obtain ⟨J', B', hJ', hB', hlim'⟩ := h'.exists_regularized hT injective_zpowHom_one ha' hβ₀'
+  set s : ℕ → ℝ := fun i ↦ β₀ * (1 / ((i : ℝ) + 1)) with hs
+  set s' : ℕ → ℝ := fun i ↦ β₀' * (1 / ((i : ℝ) + 1)) with hs'
+  have hs0 : ∀ i, 0 < s i := fun i ↦ by positivity
+  have hs0' : ∀ i, 0 < s' i := fun i ↦ by positivity
+  have hsl : Tendsto s atTop (𝓝 0) := by
+    have h1 := (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ)).const_mul β₀
+    rwa [mul_zero] at h1
+  have hsl' : Tendsto s' atTop (𝓝 0) := by
+    have h1 := (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ)).const_mul β₀'
+    rwa [mul_zero] at h1
+  set F : (V → Circle) → ℂ := fun g ↦ (g x : ℂ) * star (g y : ℂ) with hF
+  have hFc : Continuous F := (continuous_subtypeVal.comp (continuous_apply x)).mul
+    (continuous_subtypeVal.comp (continuous_apply y)).star
+  have h1c : Continuous fun _ : V → Circle ↦ (1 : ℂ) := continuous_const
+  obtain ⟨l, hl, hll⟩ := hlim s hs0 hsl F hFc
+  obtain ⟨m, hm, hmm⟩ := hlim s hs0 hsl _ h1c
+  obtain ⟨l', hl', hll'⟩ := hlim' s' hs0' hsl' F hFc
+  obtain ⟨m', hm', hmm'⟩ := hlim' s' hs0' hsl' _ h1c
+  have hstat : staticPartition μ b Λ β₀ ψ lam x y =
+      ∫ g, F g * loopPartition b Λ β₀ ψ lam g ∂Measure.pi fun _ : V ↦ μ := by
+    rw [staticPartition]
+    simp only [trace_zpowHom_one, hF]
+  have hstat' : staticPartition μ b Λ β₀' ψ' lam' x y =
+      ∫ g, F g * loopPartition b Λ β₀' ψ' lam' g ∂Measure.pi fun _ : V ↦ μ := by
+    rw [staticPartition]
+    simp only [trace_zpowHom_one, hF]
+  simp only [one_mul] at hmm hmm'
+  rw [hstat, hstat']
+  have hre : ∀ {u : ℕ → ℂ} {c : ℂ}, Tendsto u atTop (𝓝 c) →
+      Tendsto (fun n ↦ (u n).re) atTop (𝓝 c.re) := fun hu ↦
+    (Complex.continuous_re.tendsto _).comp hu
+  refine le_of_tendsto_of_tendsto' ((hre hll).mul (hre hmm')) ((hre hll').mul (hre hmm)) fun i ↦ ?_
+  refine le_of_tendsto_of_tendsto' ((hre (hl i)).mul (hre (hm' i)))
+    ((hre (hl' i)).mul (hre (hm i))) fun j ↦ ?_
+  -- finitely many steps
+  have hj : (0 : ℝ) < (j + 1 : ℕ) := by positivity
+  set r : ℝ := β₀ / (j + 1 : ℕ) with hr
+  set r' : ℝ := β₀' / (j + 1 : ℕ) with hr'
+  have hr0 : 0 < r := div_pos hβ₀ hj
+  have hr0' : 0 < r' := div_pos hβ₀' hj
+  have hJ0 : ∀ p, 0 ≤ -(r * β p) := fun p ↦ by nlinarith [hβ p]
+  have hJJ : ∀ p, -(r * β p) ≤ -(r' * β' p) := fun p ↦ by
+    rw [neg_le_neg_iff, hr, hr', div_mul_eq_mul_div, div_mul_eq_mul_div]
+    exact div_le_div_of_nonneg_right (hββ p) hj.le
+  have hK := hasKernel_pathKer (hb := hb) hT hχ hχp hJ ha hr0 (hB r) hJ0 j
+  have hK' := hasKernel_pathKer (hb := hb) hT hχ hχp hJ' ha' hr0' (hB' r')
+    (fun p ↦ (hJ0 p).trans (hJJ p)) j
+  have hq0 : ∀ p, 0 ≤ 2 * -(r * β p) := fun p ↦ mul_nonneg zero_le_two (hJ0 p)
+  have hq0' : ∀ p, 0 ≤ 2 * -(r' * β' p) := fun p ↦
+    mul_nonneg zero_le_two ((hJ0 p).trans (hJJ p))
+  have ht0 : ∀ e, 0 < r * a e / 2 := fun e ↦ half_pos (mul_pos hr0 (ha e))
+  have ht0' : ∀ e, 0 < r' * a' e / 2 := fun e ↦ half_pos (mul_pos hr0' (ha' e))
+  rw [re_integral_regTrace (hb := hb) hT hχ hJ ha (hs0 i) ht0 hq0 hK hFc,
+    re_integral_regTrace (hb := hb) hT hχ hJ ha (hs0 i) ht0 hq0 hK h1c,
+    re_integral_regTrace (hb := hb) hT hχ hJ' ha' (hs0' i) ht0' hq0' hK' hFc,
+    re_integral_regTrace (hb := hb) hT hχ hJ' ha' (hs0' i) ht0' hq0' hK' h1c]
+  have hord := isLessOrdered_closedWeight (μ := μ) hχ Λ
+    (t := fun e ↦ s i * a e / 2) (t' := fun e ↦ s' i * a' e / 2)
+    (fun e ↦ half_pos (mul_pos (hs0 i) (ha e))) (fun e ↦ half_pos (mul_pos (hs0' i) (ha' e)))
+    (fun e ↦ by
+      have h1 := mul_le_mul_of_nonneg_right (haa e) (by positivity : (0 : ℝ) ≤ 1 / ((i : ℝ) + 1))
+      simp only [hs, hs']
+      linarith) ht0 ht0' (fun e ↦ by
+      have h1 := div_le_div_of_nonneg_right (haa e) hj.le
+      rw [mul_div_right_comm, mul_div_right_comm] at h1
+      linarith) hq0 (fun p ↦ mul_le_mul_of_nonneg_left (hJJ p) zero_le_two) j
+  have hsq : ∀ z : (V → Circle) × ((E → Circle) × (E → Circle)), ∃ y, y * y = z := by
+    rintro ⟨g, u, v⟩
+    obtain ⟨g', hg⟩ := exists_sq_pi g
+    obtain ⟨u', hu⟩ := exists_sq_pi u
+    obtain ⟨v', hv⟩ := exists_sq_pi v
+    exact ⟨(g', u', v'), Prod.ext hg (Prod.ext hu hv)⟩
+  set f : (V → Circle) × ((E → Circle) × (E → Circle)) → ℝ := fun q ↦ (F q.1).re with hf
+  have hfg : IsGinibreFun f := by
+    have h1 := isGinibreFun_re.comp ((Pi.evalMonoidHom (fun _ : V ↦ Circle) x *
+      (Pi.evalMonoidHom (fun _ : V ↦ Circle) y)⁻¹).comp
+        (MonoidHom.fst (V → Circle) ((E → Circle) × (E → Circle))))
+    have h2 : f = fun q ↦ (((Pi.evalMonoidHom (fun _ : V ↦ Circle) x *
+      (Pi.evalMonoidHom (fun _ : V ↦ Circle) y)⁻¹).comp
+        (MonoidHom.fst (V → Circle) ((E → Circle) × (E → Circle))) q : Circle) : ℂ).re := by
+      funext q
+      change ((q.1 x : ℂ) * star (q.1 y : ℂ)).re = ((q.1 x * (q.1 y)⁻¹ : Circle) : ℂ).re
+      rw [Circle.coe_mul, Circle.coe_inv_eq_conj]
+      rfl
+    rw [h2]
+    exact h1
+  have hfc : Continuous f := Complex.continuous_re.comp (hFc.comp continuous_fst)
+  have i1 : (Measure.pi fun _ : E ↦ μ).IsHaarMeasure := inferInstance
+  have i2 : (Measure.pi fun _ : V ↦ μ).IsHaarMeasure := inferInstance
+  have i3 : ((Measure.pi fun _ : E ↦ μ).prod (Measure.pi fun _ : E ↦ μ)).IsHaarMeasure :=
+    Measure.prod.instIsHaarMeasure _ _
+  have i4 : ((Measure.pi fun _ : V ↦ μ).prod
+      ((Measure.pi fun _ : E ↦ μ).prod (Measure.pi fun _ : E ↦ μ))).IsHaarMeasure :=
+    Measure.prod.instIsHaarMeasure _ _
+  have key := hord _ ((Measure.pi fun _ : V ↦ μ).prod
+    ((Measure.pi fun _ : E ↦ μ).prod (Measure.pi fun _ : E ↦ μ))) hsq (MonoidHom.id _)
+    continuous_id (fun _ ↦ 1) f .one hfc hfg
+  simpa only [one_mul, MonoidHom.id_apply, Complex.one_re] using key
+
+end Circle
 
 end YangMills
 
