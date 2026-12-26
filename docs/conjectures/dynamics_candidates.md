@@ -612,3 +612,62 @@ exponentially with `L`".
   `eq:model` is read as `L - 2`, since the term would otherwise act on a spin `L + 1`.
 - Exact enumeration for `L ≤ 18`: the largest fragment has `max_j C(L - 1 - j, j)` states, and the largest sector
   for `L = 18` has 4410 states, as in the source; the ratio falls from `0.33` at `L = 8` to `0.050` at `L = 18`.
+
+## arXiv:2602.10205 (version 1): fragments of the six-vertex ladder
+
+**Status: candidate, with a proof on paper. Nothing in this section is in Lean.** Line numbers refer to
+`RK_models.tex`.
+
+The model is the quantum six-vertex model, a `U(1)` lattice gauge theory with a Rokhsar–Kivelson Hamiltonian, on
+a narrow torus of length `ℓ` in the sector `n_x = 2`. The source describes its states as tilings of a strip of
+length `ℓ` by tiles `A`, `B` of length 1 and `X`, `Y` of length 2 (lines 840–865). A neighbouring pair `AB` or
+`BA` is exchanged with `X` and with `Y`. With `S = (X + Y)/√2` and `T = (X - Y)/√2` only `S` takes part in the
+moves, and the positions of the tiles `T` are conserved (lines 867–884).
+
+**The claims:**
+
+1. line 1179: "the sector with dimension `∼ 2.73^ℓ` fractures into `∼ 1.62^ℓ` disconnected sectors, with the size
+   of the largest sector growing as `∼ 2.41^ℓ`". The appendix (from line 1353) counts the positions of the
+   tiles `T`, a Fibonacci number;
+2. line 886: "The largest fragment of the Hilbert space is one in which there are no" tiles `T`, and line 157:
+   it occupies "an exponentially small fraction of the Hilbert space". No proof is given that it is the largest.
+
+### Proposal: there are `2^ℓ` fragments
+
+A tile `T` cuts the chain. In each piece between two of them the number of tiles `A` minus that of `B` is
+conserved separately. The source uses this charge only for the whole chain (`eqn:tilechain_charge`).
+
+- In a piece of length `m` the charge has the `m + 1` values `-m, -m + 2, …, m`, and the moves connect all tilings
+  with the same charge: replace each `S` by `AB` and sort.
+- So the number of fragments has the generating function `g / (1 - x² g)` with `g = 1 / (1 - x)²`, which is
+  `1 / (1 - 2x)`. **On an open chain there are exactly `2^ℓ` fragments**, and not a number of the order `1.62^ℓ`.
+  The total charge has only `2ℓ + 1` values and does not account for the difference.
+- A fragment has at most as many states as there are tilings without `T`, of the order `(1 + √2)^ℓ`: replace
+  every `T` by `S`. The dimension is of the order `(1 + √3)^ℓ`. This proves the second part of claim 2.
+
+**Checks** (`scripts/tile_chain_fragments.py`): `2^ℓ` fragments for open chains with `ℓ ≤ 12`, against
+`1, 2, 3, 5, 8, …, 233` positions of `T`; on a ring there are `2^ℓ + ℓ - 1` for `3 ≤ ℓ ≤ 12`.
+
+**Limits.** The fragments here are the connected components in the basis of the tiles `A, B, S, T`. The
+exchange of `A` and `B` in a piece between two tiles `T` commutes with all local terms as well, so some
+fragments split further, and `2^ℓ` is a lower bound on the number of irreducible parts. Claim 1 is correct as a
+count of the values of the conserved quantities that the source names. The translation of the six-vertex
+model into tiles is given in the source by figures. Two web searches found no later count.
+
+### Second: strong fragmentation of the height-conserving dimer model (arXiv:2204.01740, version 1)
+
+Line numbers refer to `2022_04_04_dimer_paper1_arxiv_v1.tex`. Line 550 has the sentence: "We also have strong indications, but not a proof, as discussed below, that this minimal-range hQDM has
+strong HSF, so no KS has an entropy density equal to the full entropy density" (HSF: Hilbert space
+fragmentation, KS: Krylov subspace). Line 786 has the reason, the spread of apparent dynamical exponents.
+arXiv:2607.09580 (version 1, `main.tex`, line 310) reports for its sectors of the `8 × 8` lattice that "a single
+giant connected component exhausts the overwhelming majority of basis states".
+
+This is an open question for which no proof is proposed here. Exact enumeration of all states gives the
+average part of a symmetry sector that its largest fragment holds, weighted with the dimension:
+
+| Lattice | `4 × 4` | `6 × 4` | `8 × 4` | `10 × 4` | `12 × 4` | `6 × 6` | `8 × 6` |
+|---|---|---|---|---|---|---|---|
+| Part | 0.809 | 0.721 | 0.596 | 0.479 | 0.346 | 0.574 | 0.568 |
+
+It decreases quickly with the length at the width 4, but hardly from `6 × 6` to `8 × 6`. So small lattices do
+not decide between weak and strong fragmentation in two dimensions. The program is not in the repository.

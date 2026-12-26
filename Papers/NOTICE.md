@@ -125,6 +125,9 @@ their publishers. The top-level `LICENSE` does not apply to them.
 | [arXiv:1601.06354v1](https://arxiv.org/abs/1601.06354v1) | Domino Tilings of the Torus | F. Impellizieri | `Diss_Fillipo.tex` | non-exclusive-distrib 1.0 |
 | [arXiv:1912.04300v3](https://arxiv.org/abs/1912.04300v3) | Hilbert-Space Fragmentation from Strict Confinement | Z.-C. Yang, F. Liu, A. V. Gorshkov, T. Iadecola | `manuscript_v3.tex` | non-exclusive-distrib 1.0 |
 | [arXiv:2305.07012v3](https://arxiv.org/abs/2305.07012v3) | Flux fractionalization transition in anisotropic $S=1$ antiferromagnets and dimer-loop models | Kedar Damle, Souvik Kundu | `fluxfrac_resubX.tex` | arXiv non-exclusive |
+| [arXiv:2602.10205v1](https://arxiv.org/abs/2602.10205v1) | A web of exact mappings from RK models to spin chains | G. Singh, I. Sodemann | `RK_models.tex` | CC BY 4.0 |
+| [arXiv:2204.01740v1](https://arxiv.org/abs/2204.01740v1) | Height-conserving quantum dimer models | Z. Yan, Z. Y. Meng, D. A. Huse, A. Chan | `2022_04_04_dimer_paper1_arxiv_v1.tex` | non-exclusive-distrib 1.0 |
+| [arXiv:2607.09580v1](https://arxiv.org/abs/2607.09580v1) | Thermalization in a Height-Conserving Quantum Dimer Model | J. Feng, J. Ren, Z. Yan | `main.tex` | non-exclusive-distrib 1.0 |
 
 arXiv:2410.18947, arXiv:2206.08909 and arXiv:2110.06942 are published under CC BY 4.0 and could be vendored with
 attribution; they are kept link only so that the directory has one rule.
