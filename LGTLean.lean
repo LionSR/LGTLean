@@ -209,6 +209,7 @@ import LGTLean.Examples.GlueballHopping
 import LGTLean.Examples.GlueballInfiniteDispersion
 import LGTLean.Examples.GlueballLimit
 import LGTLean.Examples.GlueballProjections
+import LGTLean.Examples.GlueballSpectrum
 import LGTLean.Examples.GlueballSquareLattice
 import LGTLean.Examples.GraphFermionNetwork
 import LGTLean.Examples.HalfFillingRing
@@ -1525,6 +1526,7 @@ import LGTLean.Net.Ampliation
 import LGTLean.Net.AncillaFermions
 import LGTLean.Net.AncillaLoops
 import LGTLean.Net.AngleMonotone
+import LGTLean.Net.ApproximateEigenvector
 import LGTLean.Net.AveragedEvolution
 import LGTLean.Net.AveragedGenerator
 import LGTLean.Net.BadShell
@@ -2921,6 +2923,7 @@ import LGTLean.Reduction.VacuumTransport
 import LGTLean.Reduction.VariationalGap
 import LGTLean.Reduction.VolumeEnergy
 import LGTLean.Reduction.WallIsoperimetry
+import LGTLean.Reduction.WavePacket
 import LGTLean.Reduction.WeakCouplingGroundState
 import LGTLean.Reduction.WeakCouplingTwist
 import LGTLean.Reduction.WeakPerturbation

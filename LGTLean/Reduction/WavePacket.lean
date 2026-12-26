@@ -5,6 +5,7 @@ Authors: LGTLean contributors
 -/
 import Mathlib.Analysis.Fourier.FiniteAbelian.PontryaginDuality
 import Mathlib.Analysis.InnerProductSpace.Orthonormal
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 
 /-!
 # Wave packets on a finite abelian group
@@ -194,6 +195,125 @@ theorem norm_wavePacket_sq_le {M : Type*} [Fintype M]
           rw [sum_norm_charSum_sq, ← Finset.mul_sum]
           ring
   exact le_of_mul_le_mul_left h6 (by positivity)
+
+/-- **Almost orthogonal vectors**: the norm of a combination, if the scalar products are close to
+those of orthogonal vectors with the square norm `z`. -/
+theorem abs_norm_sum_sq_sub_le {I : Type*} [Fintype I] [DecidableEq I] {g : I → H} {z N : ℝ}
+    {k : I → I → ℝ} (hk : ∀ i j, ‖⟪g i, g j⟫_ℂ - if i = j then (z : ℂ) else 0‖ ≤ k i j)
+    (hs : ∀ i j, k i j = k j i) (hN : ∀ i, ∑ j, k i j ≤ N) (φ : I → ℂ) :
+    |‖∑ i, φ i • g i‖ ^ 2 - z * ∑ i, ‖φ i‖ ^ 2| ≤ N * ∑ i, ‖φ i‖ ^ 2 := by
+  have h1 : ((‖∑ i, φ i • g i‖ ^ 2 - z * ∑ i, ‖φ i‖ ^ 2 : ℝ) : ℂ) =
+      ∑ i, ∑ j, starRingEnd ℂ (φ i) * φ j * (⟪g i, g j⟫_ℂ - if i = j then (z : ℂ) else 0) := by
+    have h2 : ((‖∑ i, φ i • g i‖ ^ 2 : ℝ) : ℂ) =
+        ∑ i, ∑ j, starRingEnd ℂ (φ i) * φ j * ⟪g i, g j⟫_ℂ := by
+      rw [Complex.ofReal_pow]
+      refine (inner_self_eq_norm_sq_to_K (𝕜 := ℂ) (∑ i, φ i • g i)).symm.trans ?_
+      rw [sum_inner]
+      refine Finset.sum_congr rfl fun i _ ↦ ?_
+      rw [inner_smul_left, inner_sum, Finset.mul_sum]
+      refine Finset.sum_congr rfl fun j _ ↦ ?_
+      rw [inner_smul_right, mul_assoc]
+    have h3 : ((z * ∑ i, ‖φ i‖ ^ 2 : ℝ) : ℂ) =
+        ∑ i, ∑ j, starRingEnd ℂ (φ i) * φ j * if i = j then (z : ℂ) else 0 := by
+      push_cast
+      rw [Finset.mul_sum]
+      refine Finset.sum_congr rfl fun i _ ↦ ?_
+      simp only [mul_ite, mul_zero, Finset.sum_ite_eq, Finset.mem_univ, ite_true]
+      rw [Complex.conj_mul', mul_comm]
+    rw [Complex.ofReal_sub, h2, h3, ← Finset.sum_sub_distrib]
+    refine Finset.sum_congr rfl fun i _ ↦ ?_
+    rw [← Finset.sum_sub_distrib]
+    exact Finset.sum_congr rfl fun j _ ↦ (mul_sub _ _ _).symm
+  have hk0 : ∀ i j, 0 ≤ k i j := fun i j ↦ (norm_nonneg _).trans (hk i j)
+  rw [← Real.norm_eq_abs, ← Complex.norm_real, h1]
+  calc _ ≤ ∑ i, ∑ j, (‖φ i‖ ^ 2 / 2 * k i j + ‖φ j‖ ^ 2 / 2 * k j i) := by
+        refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun i _ ↦
+          (norm_sum_le _ _).trans (Finset.sum_le_sum fun j _ ↦ ?_))
+        rw [norm_mul, norm_mul, RCLike.norm_conj, hs j i, ← add_mul]
+        refine mul_le_mul ?_ (hk i j) (norm_nonneg _) (by positivity)
+        nlinarith [sq_nonneg (‖φ i‖ - ‖φ j‖)]
+    _ = ∑ i, ‖φ i‖ ^ 2 * ∑ j, k i j := by
+        simp_rw [Finset.sum_add_distrib]
+        rw [Finset.sum_comm (f := fun i j ↦ ‖φ j‖ ^ 2 / 2 * k j i), ← Finset.sum_add_distrib]
+        refine Finset.sum_congr rfl fun i _ ↦ ?_
+        rw [← Finset.mul_sum]
+        ring
+    _ ≤ ∑ i, ‖φ i‖ ^ 2 * N :=
+        Finset.sum_le_sum fun i _ ↦ mul_le_mul_of_nonneg_left (hN i) (sq_nonneg _)
+    _ = _ := by rw [← Finset.sum_mul, mul_comm]
+
+/-- **A periodic function near a point** `k₀`, in terms of the distances of the phases `e^{i k_μ}`:
+for every `ε > 0` there is a `C` with `|F(k) - F(k₀)|² ≤ ε + C ∑_μ |e^{i k_μ} - e^{i k₀_μ}|²` for
+all `k`. -/
+theorem exists_norm_sub_sq_le {D : ℕ} {F : (Fin D → ℝ) → ℂ} {k₀ : Fin D → ℝ}
+    (hc : ContinuousAt F k₀)
+    (hper : ∀ k (n : Fin D → ℤ), F (fun μ ↦ k μ + 2 * Real.pi * n μ) = F k) {M : ℝ}
+    (hM : ∀ k, ‖F k‖ ≤ M) {ε : ℝ} (hε : 0 < ε) :
+    ∃ C, 0 ≤ C ∧ ∀ k, ‖F k - F k₀‖ ^ 2 ≤
+      ε + C * ∑ μ, ‖Complex.exp (Complex.I * k μ) - Complex.exp (Complex.I * k₀ μ)‖ ^ 2 := by
+  have hpi := Real.pi_pos
+  have hM0 : 0 ≤ M := (norm_nonneg _).trans (hM k₀)
+  obtain ⟨r, hr, hr'⟩ := Metric.continuousAt_iff.1 hc (Real.sqrt ε) (Real.sqrt_pos.2 hε)
+  set C : ℝ := (2 * M) ^ 2 / (2 / Real.pi * r) ^ 2 with hC
+  refine ⟨C, by positivity, fun k ↦ ?_⟩
+  set u : Fin D → ℝ := fun μ ↦ toIocMod Real.two_pi_pos (-Real.pi) (k μ - k₀ μ) with hu
+  set n : Fin D → ℤ := fun μ ↦ toIocDiv Real.two_pi_pos (-Real.pi) (k μ - k₀ μ) with hn
+  have hkn : ∀ μ, k μ = k₀ μ + u μ + 2 * Real.pi * n μ := fun μ ↦ by
+    have h := toIocMod_add_toIocDiv_zsmul Real.two_pi_pos (-Real.pi) (k μ - k₀ μ)
+    rw [zsmul_eq_mul] at h
+    change u μ + (n μ : ℝ) * (2 * Real.pi) = _ at h
+    linarith
+  have hule : ∀ μ, |u μ| ≤ Real.pi := fun μ ↦ by
+    have h := toIocMod_mem_Ioc Real.two_pi_pos (-Real.pi) (k μ - k₀ μ)
+    exact abs_le.2 ⟨h.1.le, by linarith [h.2]⟩
+  have hF : F k = F fun μ ↦ k₀ μ + u μ := by
+    rw [← hper (fun μ ↦ k₀ μ + u μ) n]
+    exact congrArg F (funext hkn)
+  have hchord : ∀ μ, 2 / Real.pi * |u μ| ≤
+      ‖Complex.exp (Complex.I * k μ) - Complex.exp (Complex.I * k₀ μ)‖ := fun μ ↦ by
+    have h1 : Complex.exp (Complex.I * k μ) =
+        Complex.exp (Complex.I * k₀ μ) * Complex.exp (Complex.I * u μ) := by
+      rw [← Complex.exp_add, Complex.exp_eq_exp_iff_exists_int]
+      refine ⟨n μ, ?_⟩
+      rw [hkn μ]
+      push_cast
+      ring
+    have h2 : ‖Complex.exp (Complex.I * k₀ μ)‖ = 1 := by
+      rw [mul_comm, Complex.norm_exp_ofReal_mul_I]
+    rw [h1, ← mul_sub_one, norm_mul, h2, one_mul, Complex.norm_exp_I_mul_ofReal_sub_one, norm_mul,
+      Real.norm_eq_abs, Real.norm_eq_abs, abs_two]
+    have h3 := Real.mul_abs_le_abs_sin (x := u μ / 2) (by
+      rw [abs_div, abs_two]
+      exact div_le_div_of_nonneg_right (hule μ) two_pos.le)
+    rw [abs_div, abs_two] at h3
+    linarith
+  by_cases h : ∀ μ, |u μ| < r
+  · have h1 : ‖F k - F k₀‖ ≤ Real.sqrt ε := by
+      rw [hF, ← dist_eq_norm]
+      refine (hr' ((dist_pi_lt_iff hr).2 fun μ ↦ ?_)).le
+      rw [Real.dist_eq, add_sub_cancel_left]
+      exact h μ
+    have h2 := pow_le_pow_left₀ (norm_nonneg _) h1 2
+    rw [Real.sq_sqrt hε.le] at h2
+    have h3 : 0 ≤ C * ∑ μ, ‖Complex.exp (Complex.I * k μ) -
+        Complex.exp (Complex.I * k₀ μ)‖ ^ 2 := by positivity
+    linarith
+  · obtain ⟨μ, hμ⟩ := not_forall.1 h
+    have h1 : 2 / Real.pi * r ≤
+        ‖Complex.exp (Complex.I * k μ) - Complex.exp (Complex.I * k₀ μ)‖ :=
+      (mul_le_mul_of_nonneg_left (not_lt.1 hμ) (by positivity)).trans (hchord μ)
+    have h2 : (2 / Real.pi * r) ^ 2 ≤ ∑ μ, ‖Complex.exp (Complex.I * k μ) -
+        Complex.exp (Complex.I * k₀ μ)‖ ^ 2 :=
+      (pow_le_pow_left₀ (by positivity) h1 2).trans (Finset.single_le_sum
+        (f := fun μ ↦ ‖Complex.exp (Complex.I * k μ) - Complex.exp (Complex.I * k₀ μ)‖ ^ 2)
+        (fun _ _ ↦ sq_nonneg _) (Finset.mem_univ μ))
+    have h3 : ‖F k - F k₀‖ ≤ 2 * M := (norm_sub_le _ _).trans (by linarith [hM k, hM k₀])
+    have h4 := pow_le_pow_left₀ (norm_nonneg _) h3 2
+    have h5 : (2 * M) ^ 2 = C * (2 / Real.pi * r) ^ 2 := by
+      rw [hC]
+      field_simp
+    have h6 := mul_le_mul_of_nonneg_left h2 (by positivity : 0 ≤ C)
+    linarith
 
 /-! ### Plane waves on a box of a torus -/
 

@@ -11,7 +11,9 @@ import LGTLean.Examples.GlueballProjections
 For `SU(2)` at strong coupling, with one coupling `β` for all plaquettes, let `g_p` be the
 projection of `tr U_p Ψ_0` on the band of glueballs of the torus of period `P`. For fixed plaquettes
 of `ℤ^D` the numbers `⟨g_p, g_q⟩` and `⟨g_p, (H - E_0 - 3 a) g_q⟩` converge for `P → ∞`
-(`LGT.YangMills.exists_tendsto_projections`).
+(`LGT.YangMills.exists_tendsto_projections`). Finite combinations of the `g_p` that are approximate
+eigenvectors of `H - E_0` on all large tori give approximate eigenvectors of the Hamiltonian of the
+infinite lattice (`LGT.YangMills.exists_mem_graph_of_projections`).
 
 The proof compares no two volumes: the vectors `g_p` are approximated by local operators on the
 ground states, uniformly in `P` (`LGT.IsAsymptoticallyLocal.band_projection`), and the ground states
@@ -277,6 +279,100 @@ theorem exists_tendsto_projections {ι : Type*} {d : ι → Type*} [∀ J, Finty
     exact ⟨s, hs.congr fun i ↦ hin i _ _⟩
   · obtain ⟨s, hs⟩ := (key x q).1.exists_tendsto_inner (key x' q').2 hv
     exact ⟨s, hs.congr fun i ↦ hin i _ _⟩
+
+/-- **Wave packets of glueballs in infinite volume.** Let `w = Σ_j c_j g'_{p_j}` for finitely many
+plaquettes `p_j` of `ℤ^D`, and `w' = (H - E_0 - e) w`, on the tori. If `r ≤ ‖w‖` and `‖w'‖ ≤ s` on
+all large tori, then the Hamiltonian `H` of the infinite lattice, with the ground state energy zero,
+has a vector `x` with `‖x‖ ≥ r - ε` and `‖(H - e) x‖ ≤ s + ε`. -/
+theorem exists_mem_graph_of_projections {ι : Type*} {d : ι → Type*} [∀ J, Fintype (d J)]
+    [∀ J, DecidableEq (d J)] {R : IrrepFamily (specialUnitaryGroup (Fin 2) ℂ) d}
+    {b : Module.Basis (Σ J, d J × d J) ℂ (Space (specialUnitaryHom (Fin 2)))} {C : ι → ℝ}
+    {o : Σ J, d J × d J} (hR : IsIrrepBasis R b)
+    {hb : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup T b
+      (fun k ↦ C k.1) o c} (hT : IsColourBasis T) {I : Type*} {l : Filter I} [l.NeBot] {P : I → ℕ}
+    [∀ i, NeZero (P i)] (hP : Tendsto P l atTop) (h5 : ∀ i, 5 ≤ P i) {m : I → ℕ}
+    {Ψ : ∀ i, Fin (m i + 1) → ConfigL2 ((Fin D → ZMod (P i)) × Fin D) (Σ J, d J × d J)}
+    {E : ∀ i, Fin (m i + 1) → ℝ}
+    {Φ : ∀ i, PlaquetteIndex (P i) D →
+      ConfigL2 ((Fin D → ZMod (P i)) × Fin D) (Σ J, d J × d J)}
+    {t : ∀ i, Matrix (PlaquetteIndex (P i) D) (PlaquetteIndex (P i) D) ℂ}
+    {lam : ∀ i, (Fin D → ZMod (P i)) → ℂ}
+    (h : ∀ i, hb.IsGlueballBand (fun _ ↦ β) a θ K g (Ψ i) (E i) (Φ i) (t i) (lam i))
+    (hs : IsUniformStrongCoupling (Fintype.card (Fin 2)) D c a β ρ) (hg : 0 < g) (hK : 0 ≤ K)
+    (hθ : 0 ≤ θ) (hsm : K * (θ / a) * (3 + g) ≤ g / 2) (hsm' : 4 * (K * θ) ≤ bandGap a g)
+    {g' y : ∀ i, PlaquetteIndex (P i) D →
+      ConfigL2 ((Fin D → ZMod (P i)) × Fin D) (Σ J, d J × d J)}
+    (hg' : ∀ i p, g' i p ∈ Submodule.span ℂ (Set.range (Φ i)))
+    (hy : ∀ i p, y i p ∈ Submodule.span ℂ (Set.range (Φ i)))
+    (hgo : ∀ i p, ∀ w ∈ Submodule.span ℂ (Set.range (Φ i)),
+      ⟪w, hb.loopOperator (orientedSteps p false) (Ψ i 0) - g' i p⟫_ℂ = 0)
+    (hgy : ∀ i p k, y i p k = ((∑ e, a * C (k e).1 : ℝ) : ℂ) * g' i p k +
+      (∑ p : PlaquetteIndex (P i) D,
+        hb.magneticOperator β (hypercubicSquares (P i) D p).2.steps) (g' i p) k -
+          ((E i 0 + 3 * a : ℝ) : ℂ) * g' i p k)
+    {J : Type*} [Fintype J] (x : J → Fin D → ℤ) (q : J → {μν : Fin D × Fin D // μν.1 < μν.2})
+    (r : J → ℂ) (e : ℝ) {A B ε : ℝ}
+    (hA : ∀ᶠ i in l, A ≤ ‖∑ j, r j • g' i (torusPoint (P i) (x j), q j)‖)
+    (hB : ∀ᶠ i in l, ‖∑ j, r j • (y i (torusPoint (P i) (x j), q j) -
+      ((e - 3 * a : ℝ) : ℂ) • g' i (torusPoint (P i) (x j), q j))‖ ≤ B) (hε : 0 < ε) :
+    ∃ u w, (u, w) ∈ ((hb.vacuumFlow hs).rotate e).generator.graph ∧ A - ε ≤ ‖u‖ ∧
+      ‖w‖ ≤ B + ε := by
+  classical
+  have ha := hs.electric_pos
+  have hKθ : K * θ < 3 * a := by
+    have h1 : bandGap a g ≤ a * 3 := mul_le_mul_of_nonneg_left (min_le_left _ _) ha.le
+    linarith
+  choose Ω z U hΩ hz hΩz hU using fun i ↦
+    (h i).exists_groundVector (h5 i) hT hs hg hsm hKθ
+  have key := fun x q ↦ IsLinkBasis.IsGlueballBand.isAsymptoticallyLocal hP h5 h hs hg hK hθ hsm
+    hsm' hΩ hΩz hU (fun r hr i w hw ↦ hb.resolventI_mem_invariant hR (hypercubicSquares (P i) D)
+      (fun _ ↦ β) (hU i) _ _ _ hr hw) x q (fun i ↦ hg' i _) (fun i ↦ hy i _) (fun i ↦ hgo i _)
+      fun i ↦ hgy i _
+  have hgr := fun i p ↦ ((h i).exists_split (hU i) (torusLinkEmb (torusCorner (P i) D) (P i))
+    (hΩz i) p (hg' i p) (hy i p) (hgo i p) (hgy i p)).2.2.2
+  let Θ : ∀ i, ConfigL2 ((Fin D → ZMod (P i)) × Fin D) (Σ J, d J × d J) → _ := fun i u ↦
+    z i • (linkEquiv o (Fin D → ZMod (P i)) ((Fin D → ZMod (P i)) × Fin D)).symm u
+  have hn : ∀ i u, ‖Θ i u‖ = ‖u‖ := fun i u ↦ by
+    simp only [Θ]
+    rw [norm_smul, hz, one_mul, LinearIsometryEquiv.norm_map]
+  refine hb.exists_mem_graph_of_isAsymptoticallyLocal hs
+    (fun i ↦ agreesOnBox_hypercubicTorus (torusCorner (P i) D) (P i))
+    (fun i ↦ length_hypercubicSquares_le) (fun i ↦ by
+      have : Fact (1 < P i) := ⟨by have := h5 i; omega⟩
+      exact card_filter_mem_links_hypercubicSquares_le) hΩ (eventually_inBox_torusCorner hP) hU e
+    (y := fun i ↦ ∑ j, r j • Θ i (g' i (torusPoint (P i) (x j), q j)))
+    (y' := fun i ↦ ∑ j, r j • (Θ i (y i (torusPoint (P i) (x j), q j)) -
+      ((e - 3 * a : ℝ) : ℂ) • Θ i (g' i (torusPoint (P i) (x j), q j))))
+    (.sum _ fun j _ ↦ (key (x j) (q j)).1.smul _)
+    (.sum _ fun j _ ↦ ((key (x j) (q j)).2.sub ((key (x j) (q j)).1.smul _)).smul _)
+    (.of_forall fun i ↦ ?_) (hA.mono fun i hi ↦ hi.trans (le_of_eq ?_))
+    (hB.mono fun i hi ↦ (le_of_eq ?_).trans hi) hε
+  · have h1 : ∀ j, (Θ i (g' i (torusPoint (P i) (x j), q j)),
+        Θ i (y i (torusPoint (P i) (x j), q j)) -
+          ((e - 3 * a : ℝ) : ℂ) • Θ i (g' i (torusPoint (P i) (x j), q j))) ∈
+            (((U i).rotate (E i 0)).rotate e).generator.graph := fun j ↦ by
+      have h2 := UnitaryFlow.mem_generator_graph_rotate e
+        (UnitaryFlow.mem_generator_graph_of_rotate (3 * a)
+          (hgr i (torusPoint (P i) (x j), q j)))
+      convert h2 using 2
+      simp only [Θ]
+      push_cast
+      module
+    have h3 := Submodule.sum_mem _ fun j (_ : j ∈ Finset.univ) ↦
+      Submodule.smul_mem _ (r j) (h1 j)
+    convert h3 using 1
+    refine Prod.ext ?_ ?_
+    · rw [Prod.fst_sum]; rfl
+    · rw [Prod.snd_sum]; rfl
+  · rw [← hn i]
+    congr 1
+    simp only [Θ, map_sum, map_smul, Finset.smul_sum]
+    exact Finset.sum_congr rfl fun j _ ↦ smul_comm _ _ _
+  · rw [← hn i (∑ j, _)]
+    congr 1
+    simp only [Θ, map_sum, map_smul, map_sub, Finset.smul_sum]
+    refine Finset.sum_congr rfl fun j _ ↦ ?_
+    module
 
 end YangMills
 
