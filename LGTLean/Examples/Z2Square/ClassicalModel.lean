@@ -14,7 +14,8 @@ import LGTLean.Net.CubicCells
 of the `L × L` torus. With the time step `Δ` the partition function and the mean of `Z_e` are those
 of the classical gauge theory with matter fields in unitary gauge on a torus with a third direction
 for the time. The spins are on the links; those on the links in time come from the gauge
-transformations in `e^{Δ J A_v} = cosh (Δ J) (1 + tanh (Δ J) A_v)`. The couplings `t` of the products of spins are
+transformations in `e^{Δ J A_v} = cosh (Δ J) (1 + tanh (Δ J) A_v)`. The couplings `t` of the
+products of spins are
 
 * plaquettes in space `tanh (Δ b)`, plaquettes in time `e^{-2Δκ}` (`LGT.Z2.plaqCoupling`),
 * links in space `tanh (Δ s)`, links in time `e^{-2ΔJ}` (`LGT.Z2.linkCoupling`).
