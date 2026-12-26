@@ -70,3 +70,18 @@ of `W_3` and `⟨Tr U Tr U²⟩_c`, see `gww_genus_expansion.md`. The table is a
 Considered and set aside: the conjecture on the first Borel singularities of Itzykson–Zuber integrals (arXiv:2612.20536,
 `conj:stokes`, proved there for `N = 2`), precise but far from the present tools; the limit of moments of determinants
 of random unitary pencils (arXiv:2506.04400), whose missing part is an analytic domain of convergence.
+
+## Sixth search, 2026-12-26: unitary matrix models and large-`N` lattice gauge theory, 2018–2026
+
+Sixteen keyword queries on arXiv abstracts (159 papers), then a keyword search in the TeX sources of about forty. Not exhaustive.
+Line numbers refer to the TeX sources.
+
+| Target | Sentence | Test | Remark |
+|---|---|---|---|
+| **(E) Character expansion of the Itzykson–Zuber pair correlator**, arXiv:2611.34829, line 210, and arXiv:2612.07961, lines 3945 and 4218 | "We propose the following Schur formula […] at arbitrary matrix size `N`"; a general proof is listed among "the most important open problems" | Exact agreement for `N = 2, 3, 4`, `\|λ\| ≤ 6, 6, 5`, with one case of three removable boxes that the source does not check | **Best candidate.** Proof on paper found, see `iz_pair_correlator.md`; QICLean has most of the tools |
+| Real roots and interlacing of the deformed monotone Hurwitz numbers, from integrals over Grassmannians, arXiv:2308.04015, lines 909 and 926 | "conjecture on the basis of overwhelming empirical evidence" | 1430 checks of the authors | Precise; no recursion that preserves interlacing is known to us. The limit of the roots as `g → ∞`, line 945, looks easier |
+| Correction terms in the left tail of the higher Tracy–Widom distributions of multicritical unitary models, arXiv:2105.00509, line 1192 | "using the analogy to the `p = 2` case […] we can conjecture" | none here | Needs Riemann–Hilbert analysis |
+| Endpoint `n = N²/4` of the density of states in the counting of two-matrix singlets, quoted in arXiv:2609.12588, line 1212 | "numerical evidence" | none here | No closed statement at finite `N` |
+| Validity of quenched Eguchi–Kawai reduction at large coupling, arXiv:2009.09539, line 221 | "remains a conjecture" | – | Out of reach |
+
+The bound on Weingarten functions up to `n = o(N^{2/3})` conjectured by Collins and Matsumoto is proved in arXiv:2502.15892.
