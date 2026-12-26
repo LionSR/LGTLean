@@ -88,6 +88,14 @@ theorem exists_cover_of_mem_connectedUnions {Y : Finset V} (hY : Y ∈ connected
       exact fun h ↦ ih (hP _ _ (hsub a) (hsub c) ⟨x, Finset.mem_inter.2 ⟨h1, h2⟩⟩ hne h)
   exact key _ _ w hPz
 
+/-- The subsets of a star are connected. -/
+theorem isConnectedIn_of_subset_star {X : Finset V} {z : Z} (h : X ⊆ T z) :
+    IsConnectedIn (supportGraph T) X := fun a b ↦ by
+  by_cases hab : a = b
+  · subst hab; exact .refl _
+  · exact SimpleGraph.Adj.reachable (show (supportGraph T).Adj a.val b.val from
+      ⟨fun h1 ↦ hab (Subtype.ext h1), z, h a.property, h b.property⟩)
+
 section Hull
 
 variable [Fintype Z]
