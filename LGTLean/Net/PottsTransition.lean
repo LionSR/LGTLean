@@ -16,9 +16,9 @@ links.
 
 * For every `u > 0` and `q ≥ q₀(u, D)` the mixed cubes are improbable for **all** `b ≥ 1` and `L`
   (`LGT.Potts.exists_hasFewMixedCubes`).
-* For every `0 < ε ≤ 1/8`, `q ≥ q₀(ε, D)` and `L ≥ L₀(q, D)` there is `b₀` between `q^{1/D} / 32` and
-  `32 q^{1/D}` for which the mean of `k` is `𝒩 / 2`. If `(b / b₀)^𝒩 ≥ 16 / ε²`, the mean is at least
-  `(1 - 4 ε) 𝒩`, and if `(b₀ / b)^𝒩 ≥ 16 / ε²`, it is at most `4 ε 𝒩`
+* For every `0 < ε ≤ 1/8`, `q ≥ q₀(ε, D)` and `L ≥ L₀(q, D)` there is `b₀` between `q^{1/D} / 32`
+  and `32 q^{1/D}` for which the mean of `k` is `𝒩 / 2`. If `(b / b₀)^𝒩 ≥ 16 / ε²`, the mean is at
+  least `(1 - 4 ε) 𝒩`, and if `(b₀ / b)^𝒩 ≥ 16 / ε²`, it is at most `4 ε 𝒩`
   (`LGT.Potts.exists_jump`).
 
 So the mean of `k / 𝒩` jumps from nearly zero to nearly one if `log b` changes by a constant
@@ -261,7 +261,8 @@ theorem sum_filter_weight_le [NeZero L] [Nonempty X] (hD : 0 < D) (hL : D ≤ L)
               p (orderedLinks g) ∧ orderedLinks g = O) univ) : ℝ) ≤
                 Fintype.card X * v ^ #Oᶜ := by
             refine le_trans (Nat.cast_le.2 (card_le_card fun g hg ↦ mem_filter.2
-              ⟨mem_univ _, (mem_filter.1 hg).2.2⟩)) (card_filter_orderedLinks_le_rpow hD hL O hv hvq)
+              ⟨mem_univ _, (mem_filter.1 hg).2.2⟩))
+              (card_filter_orderedLinks_le_rpow hD hL O hv hvq)
           calc _ ≤ Fintype.card X * v ^ #Oᶜ * b ^ #O :=
                 mul_le_mul_of_nonneg_right h2 (pow_nonneg hb _)
             _ = Fintype.card X * (v ^ #Oᶜ * b ^ #O) := by ring
@@ -361,7 +362,8 @@ theorem exists_jump (hD : 2 ≤ D) {ε : ℝ} (hε : 0 < ε) (hε1 : ε ≤ 1 / 
   have hw0 : ∀ {b : ℝ}, 0 ≤ b → ∀ g : (Fin D → ZMod (2 * (2 * ℓ))) → X, 0 ≤ weight 1 b g :=
     fun hb g ↦ weight_nonneg zero_le_one hb g
   -- the mean of `k (𝒩 - k)`
-  have hmid : ∀ b, 1 ≤ b → ∑ g : (Fin D → ZMod (2 * (2 * ℓ))) → X, weight 1 b g * (k g * (𝒩 - k g)) ≤
+  have hmid : ∀ b, 1 ≤ b → ∑ g : (Fin D → ZMod (2 * (2 * ℓ))) → X,
+      weight 1 b g * (k g * (𝒩 - k g)) ≤
       ε ^ 2 / 2 * (𝒩 : ℝ) ^ 2 * Z b := fun b hb ↦ by
     have hρ := hq₁ ((le_max_left _ _).trans hq) ℓ hLD hb
     have hZb : 0 < Z b := sum_weight_pos hb
@@ -400,9 +402,11 @@ theorem exists_jump (hD : 2 ≤ D) {ε : ℝ} (hε : 0 < ε) (hε1 : ε ≤ 1 / 
     rw [h3, inv_mul_le_iff₀ hZb] at h2
     exact h2.trans_eq (mul_comm _ _)
   -- few ordered links for small `b`
-  have hlow : ∑ g : (Fin D → ZMod (2 * (2 * ℓ))) → X, weight 1 (v / 32) g * k g ≤ 𝒩 / 2 * Z (v / 32) := by
+  have hlow : ∑ g : (Fin D → ZMod (2 * (2 * ℓ))) → X, weight 1 (v / 32) g * k g ≤
+      𝒩 / 2 * Z (v / 32) := by
     have hb0 : 0 ≤ v / 32 := by positivity
-    have h1 : ∑ g : (Fin D → ZMod (2 * (2 * ℓ))) → X with m ≤ #(orderedLinks g), weight 1 (v / 32) g ≤
+    have h1 : ∑ g : (Fin D → ZMod (2 * (2 * ℓ))) → X with m ≤ #(orderedLinks g),
+        weight 1 (v / 32) g ≤
         1 / 4 * Z (v / 32) := by
       have h2 := sum_filter_weight_le (X := X) (by omega) (by omega : D ≤ 2 * (2 * ℓ))
         (by linarith : 1 ≤ v) hvD hb0 (fun O ↦ m ≤ #O) (C := v ^ 𝒩 * (1 / 2) ^ (5 * m))
@@ -518,7 +522,8 @@ theorem exists_jump (hD : 2 ≤ D) {ε : ℝ} (hε : 0 < ε) (hε1 : ε ≤ 1 / 
       rw [mul_sum, ← sum_sub_distrib]
       exact sum_congr rfl fun g _ ↦ by ring
     linarith
-  refine ⟨b₀, hb1, by linarith [hb₀.1], hb₀.2, hmean, fun b hb hshift ↦ ?_, fun b hb hbb hshift ↦ ?_⟩
+  refine ⟨b₀, hb1, by linarith [hb₀.1], hb₀.2, hmean, fun b hb hshift ↦ ?_,
+    fun b hb hbb hshift ↦ ?_⟩
   · have hb' : 1 ≤ b := hb1.trans hb
     exact le_mean_of_shift (k := k) (N := 𝒩) (lam := b / b₀) (hw0 hb0.le) hN0 hk0 hkN hε hε1 hmean
       (hmid b₀ hb1) ((one_le_div hb0).2 hb) (fun g ↦ by

@@ -11,9 +11,9 @@ import LGTLean.Net.PottsCounting
 # Ordered and disordered links do not coexist in a model with many colours
 
 Let `W ≥ 0` be a reflection positive weight of spins `g_x ∈ X`, `X` finite, on the torus `(ℤ/L)^D`,
-`L = 4 ℓ`, `D ≥ 2` (`LGT.IsReflectedLaw`). A cube `x + {0, 1}^D` is *mixed* if it has links with equal
-and links with different spins at the ends (`LGT.Potts.IsMixedCube`). Let the configurations for
-which all cubes `2 b + τ + {0, 1}^D` of one class are mixed have a probability of at most
+`L = 4 ℓ`, `D ≥ 2` (`LGT.IsReflectedLaw`). A cube `x + {0, 1}^D` is *mixed* if it has links with
+equal and links with different spins at the ends (`LGT.Potts.IsMixedCube`). Let the configurations
+for which all cubes `2 b + τ + {0, 1}^D` of one class are mixed have a probability of at most
 `u^{4 · 2^D (L/2)^D}`, for every `τ`. Then, with `32 e u ≤ 1`, for all links `b` and `b'`
 
 `P(b ordered and b' disordered) ≤ (256 e D + 2) u`
@@ -22,10 +22,10 @@ which all cubes `2 b + τ + {0, 1}^D` of one class are mixed have a probability 
 links are ordered or nearly all are disordered. By `LGTLean/Net/PottsCounting.lean` the hypothesis
 holds for the Potts model with many colours at every temperature.
 
-*Proof.* The chessboard estimate for cubes (`LGT.IsTorusReflectionPositive.sum_cubes_pow_le`) gives a
-probability of at most `u^{4 |T|}` that all cubes of a set `T` are mixed. A cube that is not mixed is
-ordered or disordered. Neighbouring cubes have a common link, so between an ordered cube and one that
-is not there is a mixed cube, and Peierls' bound in the coordinate planes applies
+*Proof.* The chessboard estimate for cubes (`LGT.IsTorusReflectionPositive.sum_cubes_pow_le`) gives
+a probability of at most `u^{4 |T|}` that all cubes of a set `T` are mixed. A cube that is not mixed
+is ordered or disordered. Neighbouring cubes have a common link, so between an ordered cube and one
+that is not there is a mixed cube, and Peierls' bound in the coordinate planes applies
 (`LGT.sum_separated_le`).
 
 This file mentions no gauge theory; it belongs in QICLean.
@@ -128,8 +128,8 @@ section Order
 variable {ℓ : ℕ} [NeZero ℓ]
 
 variable (X) in
-/-- **The hypotheses on a law**: a probability `ρ` on the configurations for which all cubes of a set
-`T` are mixed with a probability of at most `u^{4 |T|}`. -/
+/-- **The hypotheses on a law**: a probability `ρ` on the configurations for which all cubes of a
+set `T` are mixed with a probability of at most `u^{4 |T|}`. -/
 structure HasFewMixedCubes (ρ : ((Fin D → ZMod (2 * (2 * ℓ))) → X) → ℝ) (u : ℝ) : Prop where
   nonneg : ∀ g, 0 ≤ ρ g
   sum_eq_one : ∑ g, ρ g = 1
@@ -403,7 +403,8 @@ theorem ordered_disordered_le (hD : 2 ≤ D) (hu0 : 0 ≤ u) (hu : 32 * Real.exp
   have hu1 : u ≤ 1 := by nlinarith
   have h1 := hρ.mixed_one_le hu0 hu1 e.1
   have h2 := hρ.mixed_one_le hu0 hu1 e'.1
-  have h3 := hρ.separated_le (A := IsOrderedCube) (fun _ _ _ ↦ isMixedCube_or_of_not_iff hD) hD hu0 hu
+  have h3 := hρ.separated_le (A := IsOrderedCube) (fun _ _ _ ↦ isMixedCube_or_of_not_iff hD)
+    hD hu0 hu
     e.1 e'.1
   calc _ ≤ eventWeight ρ ({g | IsMixedCube g e.1} ∪ ({g | IsMixedCube g e'.1} ∪
         {g | ¬ (IsOrderedCube g e.1 ↔ IsOrderedCube g e'.1)})) := by

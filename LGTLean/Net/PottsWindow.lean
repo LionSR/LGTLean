@@ -8,10 +8,10 @@ import LGTLean.Net.PottsTransition
 /-!
 # The window of the transition in the inverse temperature
 
-For the projection `h = 1 - P` on zero flux of a commutative group with `q` elements the link weights
-of `e^{-s h}` are those of the Potts model with `b = 1 + q / (e^s - 1)` (`LGT.Potts.bond`). The
-theorem of `LGTLean/Net/PottsTransition.lean` is written here in the variable `s`: there is `s₀`,
-
+For the projection `h = 1 - P` on zero flux of a commutative group with `q` elements the link
+weights of `e^{-s h}` are those of the Potts model with `b = 1 + q / (e^s - 1)` (`LGT.Potts.bond`).
+The theorem of `LGTLean/Net/PottsTransition.lean` is written here in the variable `s`: there is
+`s₀`, 
 `|s₀ - (1 - 1/D) log q| ≤ 5`,
 
 such that for `s ≤ s₀ - C / L^D` nearly all links are ordered and for `s ≥ s₀ + C / L^D` nearly all
@@ -49,7 +49,7 @@ theorem exp_mul_bond_le {q s x : ℝ} (hx : 0 ≤ x) (hsx : 0 < s - x)
   have ht1 : 1 ≤ t := by rw [bond] at hb; linarith
   set r := Real.exp (x / 2) with hr
   have hr1 : 1 ≤ r := Real.one_le_exp (by linarith)
-  have hr2 : r ^ 2 = Real.exp x := by rw [hr, ← Real.exp_nat_mul]; congr 1; push_cast; ring
+  have hr2 : r ^ 2 = Real.exp x := by rw [hr, ← Real.exp_natCast_mul]; congr 1; push_cast; ring
   -- `(e^s - 1) / (e^{s-x} - 1) ≥ e^x`
   have h3 : r ^ 2 * t ≤ q / (Real.exp (s - x) - 1) := by
     have h4 : r ^ 2 * (Real.exp (s - x) - 1) ≤ Real.exp s - 1 := by
@@ -167,7 +167,7 @@ theorem exists_window (hD : 2 ≤ D) {ε : ℝ} (hε : 0 < ε) (hε1 : ε ≤ 1 
   have hshift : ∀ r : ℝ, Real.exp (x / 2) ≤ r →
       16 / ε ^ 2 ≤ r ^ Fintype.card ((Fin D → ZMod (2 * (2 * ℓ))) × Fin D) := fun r hr ↦ by
     refine le_trans ?_ (pow_le_pow_left₀ (Real.exp_pos _).le hr _)
-    rw [← Real.exp_nat_mul, h𝒩]
+    rw [← Real.exp_natCast_mul, h𝒩]
     have h1 : M * D * (x / 2) = D * Real.log (16 / ε ^ 2) := by
       rw [hx, hK]
       field_simp

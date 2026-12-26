@@ -108,8 +108,8 @@ theorem one_le_card_outLinks {i : Fin D} {x : Fin D → ZMod L} {s s' : ZMod L}
   obtain ⟨t', ht'⟩ := exists_mem_outLinks (C := Cᶜ) (mem_compl.2 hs') (by simpa using hs)
   exact ⟨card_pos.2 ⟨_, ht⟩, card_pos.2 ⟨_, ht'⟩⟩
 
-/-- If `C` is invariant in the direction `i`, then a line in another direction that meets `C` and its
-complement gives `L` such lines. -/
+/-- If `C` is invariant in the direction `i`, then a line in another direction that meets `C` and
+its complement gives `L` such lines. -/
 theorem le_card_outLinks_of_invariant {i j : Fin D} (hij : i ≠ j)
     (hi : ∀ x s, update x i s ∈ C ↔ x ∈ C) {x : Fin D → ZMod L} {s s' : ZMod L}
     (hs : update x j s ∈ C) (hs' : update x j s' ∉ C) : L ≤ #(outLinks C j) := by

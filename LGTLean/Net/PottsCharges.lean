@@ -137,6 +137,81 @@ theorem sum_weight_mul_card (b : ℝ) (x : Fin D → ZMod L) :
     exact sum_congr rfl fun i _ ↦ by rw [← sum_filter, sum_link_translate b y x i]
   rw [sum_congr rfl fun y _ ↦ h2 y, sum_const, card_univ, nsmul_eq_mul]
 
+/-- If the mean fraction of the ordered links is at most `κ`, an ordered link at a given vertex has
+a probability of at most `2 κ D`. -/
+theorem sum_exists_ordered_le {b κ : ℝ} (hb : 1 ≤ b)
+    (h : ∑ g : (Fin D → ZMod L) → X, weight 1 b g * #(orderedLinks g) ≤
+      κ * Fintype.card ((Fin D → ZMod L) × Fin D) * ∑ g : (Fin D → ZMod L) → X, weight 1 b g)
+    (x : Fin D → ZMod L) :
+    ∑ g : (Fin D → ZMod L) → X with ∃ e ∈ linksAt x, e ∈ orderedLinks g, weight 1 b g ≤
+      2 * κ * D * ∑ g : (Fin D → ZMod L) → X, weight 1 b g := by
+  classical
+  have hw : ∀ g : (Fin D → ZMod L) → X, 0 ≤ weight 1 b g := fun g ↦
+    mul_nonneg (by simp) (pow_nonneg (by linarith) _)
+  have hV : (0 : ℝ) < Fintype.card (Fin D → ZMod L) := Nat.cast_pos.2 Fintype.card_pos
+  have h1 : ∑ i, ∑ g : (Fin D → ZMod L) → X with (x, i) ∈ orderedLinks g, weight 1 b g ≤
+      κ * D * ∑ g : (Fin D → ZMod L) → X, weight 1 b g := by
+    rw [sum_weight_mul_card b x, Fintype.card_prod, Fintype.card_fin, Nat.cast_mul] at h
+    refine le_of_mul_le_mul_left (h.trans (le_of_eq ?_)) hV
+    ring
+  have h2 : ∑ i, ∑ g : (Fin D → ZMod L) → X with (x - Pi.single i 1, i) ∈ orderedLinks g,
+      weight 1 b g = ∑ i, ∑ g : (Fin D → ZMod L) → X with (x, i) ∈ orderedLinks g, weight 1 b g :=
+    sum_congr rfl fun i _ ↦ sum_link_translate b _ _ i
+  have h3 : ∀ g : (Fin D → ZMod L) → X,
+      (if ∃ e ∈ linksAt x, e ∈ orderedLinks g then weight 1 b g else 0) ≤
+        ∑ i, ((if (x, i) ∈ orderedLinks g then weight 1 b g else 0) +
+          if (x - Pi.single i 1, i) ∈ orderedLinks g then weight 1 b g else 0) := fun g ↦ by
+    have h0 : ∀ i, 0 ≤ (if (x, i) ∈ orderedLinks g then weight 1 b g else 0) +
+        (if (x - Pi.single i 1, i) ∈ orderedLinks g then weight 1 b g else 0) := fun i ↦
+      add_nonneg (by split_ifs <;> simp [hw g]) (by split_ifs <;> simp [hw g])
+    split_ifs with hg
+    · obtain ⟨⟨y, i⟩, he, ho⟩ := hg
+      refine le_trans ?_ (single_le_sum (fun i _ ↦ h0 i) (mem_univ i))
+      rcases (mem_filter.1 he).2 with h4 | h4
+      · have h5 : y = x := h4
+        subst h5
+        rw [ite_eq_left ho]
+        exact le_add_of_nonneg_right (by split_ifs <;> simp [hw g])
+      · have h5 : x - Pi.single i 1 = y := sub_eq_of_eq_add h4.symm
+        rw [h5, ite_eq_left ho]
+        exact le_add_of_nonneg_left (by split_ifs <;> simp [hw g])
+    · exact sum_nonneg fun i _ ↦ h0 i
+  rw [sum_filter]
+  refine (sum_le_sum fun g _ ↦ h3 g).trans ?_
+  rw [sum_comm]
+  simp only [sum_add_distrib, ← sum_filter]
+  rw [h2]
+  linarith
+
+/-- If the mean fraction of the ordered links is at least `1 - κ`, a given link is disordered with a
+probability of at most `κ D`. -/
+theorem sum_disordered_le {b κ : ℝ} (hb : 1 ≤ b)
+    (h : (1 - κ) * Fintype.card ((Fin D → ZMod L) × Fin D) *
+      ∑ g : (Fin D → ZMod L) → X, weight 1 b g ≤
+        ∑ g : (Fin D → ZMod L) → X, weight 1 b g * #(orderedLinks g))
+    (x : Fin D → ZMod L) (i : Fin D) :
+    ∑ g : (Fin D → ZMod L) → X with (x, i) ∉ orderedLinks g, weight 1 b g ≤
+      κ * D * ∑ g : (Fin D → ZMod L) → X, weight 1 b g := by
+  classical
+  have hw : ∀ g : (Fin D → ZMod L) → X, 0 ≤ weight 1 b g := fun g ↦
+    mul_nonneg (by simp) (pow_nonneg (by linarith) _)
+  have hV : (0 : ℝ) < Fintype.card (Fin D → ZMod L) := Nat.cast_pos.2 Fintype.card_pos
+  have h1 : (1 - κ) * D * ∑ g : (Fin D → ZMod L) → X, weight 1 b g ≤
+      ∑ i, ∑ g : (Fin D → ZMod L) → X with (x, i) ∈ orderedLinks g, weight 1 b g := by
+    rw [sum_weight_mul_card b x, Fintype.card_prod, Fintype.card_fin, Nat.cast_mul] at h
+    refine le_of_mul_le_mul_left ((le_of_eq ?_).trans h) hV
+    ring
+  have h2 : ∀ j, ∑ g : (Fin D → ZMod L) → X with (x, j) ∉ orderedLinks g, weight 1 b g =
+      ∑ g : (Fin D → ZMod L) → X, weight 1 b g -
+        ∑ g : (Fin D → ZMod L) → X with (x, j) ∈ orderedLinks g, weight 1 b g := fun j ↦ by
+    rw [← sum_filter_add_sum_filter_not univ (fun g : (Fin D → ZMod L) → X ↦
+      (x, j) ∈ orderedLinks g), add_sub_cancel_left]
+  refine (single_le_sum (f := fun j ↦ ∑ g : (Fin D → ZMod L) → X with (x, j) ∉ orderedLinks g,
+    weight 1 b g) (fun j _ ↦ sum_nonneg fun g _ ↦ hw g) (mem_univ i)).trans ?_
+  simp only [h2]
+  rw [sum_sub_distrib, sum_const, card_univ, Fintype.card_fin, nsmul_eq_mul]
+  linarith
+
 end Potts
 
 end LGT

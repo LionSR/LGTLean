@@ -9,8 +9,8 @@ import LGTLean.Net.TwistedComparison
 /-!
 # The heat kernel of the projection on zero flux
 
-For a finite group `G`, `|G| = q`, let `P` be the projection of `ℂ[G]` on the constant functions, that
-is on zero flux, and `h = 1 - P = Σ_g q⁻¹ (1 - Θ_g)`. Then `e^{-s h}` has the heat kernel
+For a finite group `G`, `|G| = q`, let `P` be the projection of `ℂ[G]` on the constant functions,
+that is on zero flux, and `h = 1 - P = Σ_g q⁻¹ (1 - Θ_g)`. Then `e^{-s h}` has the heat kernel
 `p_s(g) = e^{-s} 1(g = 1) + (1 - e^{-s}) / q` (`LGT.ClassHeat.weight_projection`), and for a
 commutative group the loop kernel is `K_s(x, y) = 1 - e^{-s} + q e^{-s} 1(x = y)`
 (`LGT.ClassHeat.loop_projection`): the weight of a link in the Potts model with `q` colours.

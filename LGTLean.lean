@@ -26,6 +26,7 @@ import LGTLean.Euclidean.SignAverage
 import LGTLean.Euclidean.SphereAverage
 import LGTLean.Euclidean.TriangulatedDisc
 import LGTLean.Euclidean.WindingSums
+import LGTLean.Examples.AbelianFirstOrder
 import LGTLean.Examples.AbelianShiftGap
 import LGTLean.Examples.AddedFermionAreaLaw
 import LGTLean.Examples.AddedFermionTerms
@@ -1660,6 +1661,11 @@ import LGTLean.Net.PolymerNetwork
 import LGTLean.Net.PolymerSums
 import LGTLean.Net.PolymerTruncation
 import LGTLean.Net.PolynomialFock
+import LGTLean.Net.PottsCharges
+import LGTLean.Net.PottsCounting
+import LGTLean.Net.PottsOrder
+import LGTLean.Net.PottsTransition
+import LGTLean.Net.PottsWindow
 import LGTLean.Net.ProductFormula.AlternatingSchedule
 import LGTLean.Net.ProductFormula.Basic
 import LGTLean.Net.ProductFormula.ChargeCommutators
@@ -1735,6 +1741,7 @@ import LGTLean.Net.ProductTerms.SubvolumeLaw
 import LGTLean.Net.ProductTerms.TruncatedConstraints
 import LGTLean.Net.ProductTerms.TruncationConstant
 import LGTLean.Net.ProjectionDiagonal
+import LGTLean.Net.ProjectionKernel
 import LGTLean.Net.QuadraticForm
 import LGTLean.Net.QuasiLocal
 import LGTLean.Net.QuasiLocalDynamics
@@ -1859,6 +1866,7 @@ import LGTLean.Net.ThermalFamily
 import LGTLean.Net.ThermalNetwork
 import LGTLean.Net.ThermalPolymerSum
 import LGTLean.Net.ThermalPolymers
+import LGTLean.Net.TorusBoundary
 import LGTLean.Net.TorusCellDegree
 import LGTLean.Net.TorusFold
 import LGTLean.Net.TorusPeierls
@@ -1871,6 +1879,7 @@ import LGTLean.Net.Trotter
 import LGTLean.Net.TrotterLocal
 import LGTLean.Net.TruncationOrder
 import LGTLean.Net.TwistedComparison
+import LGTLean.Net.TwoPhaseShift
 import LGTLean.Net.UniformCutoff
 import LGTLean.Net.UnitaryCenter
 import LGTLean.Net.UnitaryEquivalence

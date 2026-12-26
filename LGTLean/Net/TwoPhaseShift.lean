@@ -18,8 +18,8 @@ ordered links of a configuration, with the mean `N/2`. Let the mean of `k (N - k
 (`LGT.le_mean_of_shift`), and similarly at most `4 ε N` for `w λ^{-k}` (`LGT.mean_le_of_shift`). So
 the mean jumps in a window of the width `1/N` of `log λ`.
 
-Also Chebyshev's inequality for weights (`LGT.sum_mul_sum_le_of_monovary_weight`). This file mentions
-no gauge theory; it belongs in QICLean.
+Also Chebyshev's inequality for weights (`LGT.sum_mul_sum_le_of_monovary_weight`). This file
+mentions no gauge theory; it belongs in QICLean.
 -/
 
 open Finset
