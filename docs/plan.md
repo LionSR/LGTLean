@@ -3833,7 +3833,10 @@ are to be moved to QICLean.
 **Mirror fermions of a Yukawa–Higgs model** (`Models/MirrorFermion/`): the fermion determinant of
 arXiv:hep-lat/0701004v2 at infinite Yukawa coupling has one sign for every Higgs configuration if `h ≥ 1`
 (`LGT.MirrorFermion.exists_det_neuberger_eq_ofReal`), as the source found in simulations. To be moved to QICLean:
-`Models/MirrorFermion/QuaternionicDet.lean`. Left: gauge fields and finite Yukawa coupling.
+`Models/MirrorFermion/QuaternionicDet.lean`. Left: gauge fields and finite Yukawa coupling. For the mirror fermions of
+arXiv:1710.11101v4 in an `SO(6)` spin field the determinant is nonnegative for every spin field at zero gauge coupling
+(`LGT.MirrorFermion.exists_det_overlapBasis_eq_ofReal`), without the assumption on its zeros made in the source,
+and the partition function of the mirror sector is positive (`LGT.MirrorFermion.mirrorPartition_pos`).
 
 **Two fermion determinants** (same record): for the two-dimensional fermion of arXiv:hep-lat/0001011v5 the product
 `det Λ · ∏_x det U₀(x)` is nonnegative for every `U(N)` gauge field

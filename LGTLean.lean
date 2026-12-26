@@ -660,7 +660,10 @@ import LGTLean.Models.FluxMatter.Z2SpinOperators
 import LGTLean.Models.FluxMatter.ZNFermionicInvariantOperators
 import LGTLean.Models.FluxMatter.ZNInvariantOperators
 import LGTLean.Models.MirrorFermion.Determinant
+import LGTLean.Models.MirrorFermion.MirrorPartition
+import LGTLean.Models.MirrorFermion.OverlapBasis
 import LGTLean.Models.MirrorFermion.QuaternionicDet
+import LGTLean.Models.MirrorFermion.VectorSpin
 import LGTLean.Models.Orbifold.Action
 import LGTLean.Models.Orbifold.Determinant
 import LGTLean.Models.Orbifold.DeterminantDensity
