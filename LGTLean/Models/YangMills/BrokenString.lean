@@ -83,50 +83,50 @@ variable {G : Type*} [Group G] {n : Type*} [Fintype n] [LinearOrder n] {D : G �
 
 variable (D Λ m) in
 /-- The projection onto the lowest state of the vertex `x`. -/
-def vertexProj (x : V) : Module.End ℂ ((⨂[ℂ] _ : V, Fock n) ⊗[ℂ] (⨂[ℂ] _ : E, Space D)) :=
+def lowestProj (x : V) : Module.End ℂ ((⨂[ℂ] _ : V, Fock n) ⊗[ℂ] (⨂[ℂ] _ : E, Space D)) :=
   (system Λ fun v ↦ massiveMatter D (m v)).matterEmb x (extremeProj (m x < 0))
 
-theorem vertexProj_mul_self (x : V) :
-    vertexProj D Λ m x * vertexProj D Λ m x = vertexProj D Λ m x := by
-  rw [vertexProj, ← map_mul, extremeProj_mul_self]
+theorem lowestProj_mul_self (x : V) :
+    lowestProj D Λ m x * lowestProj D Λ m x = lowestProj D Λ m x := by
+  rw [lowestProj, ← map_mul, extremeProj_mul_self]
 
-theorem commute_vertexProj (x y : V) : Commute (vertexProj D Λ m x) (vertexProj D Λ m y) := by
+theorem commute_lowestProj (x y : V) : Commute (lowestProj D Λ m x) (lowestProj D Λ m y) := by
   by_cases h : x = y
   · subst h
     exact Commute.refl _
   · exact (system Λ fun v ↦ massiveMatter D (m v)).matter_commute h _ _
 
 /-- In the range of the projection a filled vertex cannot take a further fermion. -/
-theorem jwCreation_mul_vertexProj {x : V} (hx : m x < 0) (i : n) :
+theorem jwCreation_mul_lowestProj {x : V} (hx : m x < 0) (i : n) :
     (system Λ fun v ↦ massiveMatter D (m v)).jwCreation (fun _ ↦ parity) x i *
-      vertexProj D Λ m x = 0 := by
+      lowestProj D Λ m x = 0 := by
   change _ * (system Λ fun v ↦ massiveMatter D (m v)).matterEmb x (cdag i) * _ = _
-  rw [vertexProj, mul_assoc, ← map_mul, cdag_mul_extremeProj _ hx, map_zero, mul_zero]
+  rw [lowestProj, mul_assoc, ← map_mul, cdag_mul_extremeProj _ hx, map_zero, mul_zero]
 
 /-- In the range of the projection an empty vertex has no fermion. -/
-theorem jwAnnihilation_mul_vertexProj {x : V} (hx : ¬m x < 0) (i : n) :
+theorem jwAnnihilation_mul_lowestProj {x : V} (hx : ¬m x < 0) (i : n) :
     (system Λ fun v ↦ massiveMatter D (m v)).jwAnnihilation (fun _ ↦ parity) x i *
-      vertexProj D Λ m x = 0 := by
+      lowestProj D Λ m x = 0 := by
   change _ * (system Λ fun v ↦ massiveMatter D (m v)).matterEmb x (c i) * _ = _
-  rw [vertexProj, mul_assoc, ← map_mul, c_mul_extremeProj _ hx, map_zero, mul_zero]
+  rw [lowestProj, mul_assoc, ← map_mul, c_mul_extremeProj _ hx, map_zero, mul_zero]
 
-theorem commute_vertexProj_jwStringOn (x : V) (s : Finset V) :
-    Commute (vertexProj D Λ m x)
+theorem commute_lowestProj_jwStringOn (x : V) (s : Finset V) :
+    Commute (lowestProj D Λ m x)
       ((system Λ fun v ↦ massiveMatter D (m v)).jwStringOn (fun _ ↦ parity) s) :=
   (system Λ fun v ↦ massiveMatter D (m v)).commute_matterEmb_jwStringOn (fun _ ↦ parity)
     (fun v ↦ extremeProj (m v < 0)) (fun _ ↦ (commute_parity_extremeProj _).symm) x s
 
 /-- The projection commutes with the hopping terms between other vertices. -/
-theorem commute_vertexProj_fermionHopping {x u v : V} (hu : u ≠ x) (hv : v ≠ x)
-    (p : Λ.Path u v) : Commute (vertexProj D Λ m x)
+theorem commute_lowestProj_fermionHopping {x u v : V} (hu : u ≠ x) (hv : v ≠ x)
+    (p : Λ.Path u v) : Commute (lowestProj D Λ m x)
       ((system Λ fun v ↦ massiveMatter D (m v)).fermionHopping (fun _ ↦ parity) p) := by
-  have h1 : ∀ i, Commute (vertexProj D Λ m x)
+  have h1 : ∀ i, Commute (lowestProj D Λ m x)
       ((system Λ fun v ↦ massiveMatter D (m v)).jwCreation (fun _ ↦ parity) u i) := fun i ↦
-    (commute_vertexProj_jwStringOn x _).mul_right
+    (commute_lowestProj_jwStringOn x _).mul_right
       ((system Λ fun v ↦ massiveMatter D (m v)).matter_commute hu.symm _ _)
-  have h2 : ∀ i, Commute (vertexProj D Λ m x)
+  have h2 : ∀ i, Commute (lowestProj D Λ m x)
       ((system Λ fun v ↦ massiveMatter D (m v)).jwAnnihilation (fun _ ↦ parity) v i) := fun i ↦
-    (commute_vertexProj_jwStringOn x _).mul_right
+    (commute_lowestProj_jwStringOn x _).mul_right
       ((system Λ fun v ↦ massiveMatter D (m v)).matter_commute hv.symm _ _)
   exact Commute.sum_right _ _ _ fun i _ ↦ (h1 i).mul_right (Commute.sum_right _ _ _ fun j _ ↦
     ((system Λ fun v ↦ massiveMatter D (m v)).commute_matterEmb_wilsonLine x _ p i j).mul_right
@@ -137,18 +137,18 @@ variable {ι : Type*} [Fintype ι] [DecidableEq ι] {T : ι → lieAlgebra D} {P
 
 /-- The projection commutes with every term of a Hamiltonian without hopping terms at the
 vertex. -/
-theorem commute_vertexProj_fermionicTerm {x : V}
+theorem commute_lowestProj_fermionicTerm {x : V}
     (hε : ∀ e, Λ.src e = x ∨ Λ.dst e = x → ε e = 0) (t : E ⊕ V ⊕ (P ⊕ P) ⊕ (E ⊕ E)) :
-    Commute (vertexProj D Λ m x)
+    Commute (lowestProj D Λ m x)
       ((massiveCouplings Λ hT a β plaq m ε).fermionicTerm (fun _ ↦ parity) t) := by
   have hhop : ∀ (z : ℂ) {u v : V} (p : Λ.Path u v), (z ≠ 0 → u ≠ x ∧ v ≠ x) →
-      Commute (vertexProj D Λ m x)
+      Commute (lowestProj D Λ m x)
         (z • (system Λ fun v ↦ massiveMatter D (m v)).fermionHopping (fun _ ↦ parity) p) :=
     fun z u v p h ↦ by
       by_cases hz : z = 0
       · rw [hz, zero_smul]
         exact Commute.zero_right _
-      · exact (commute_vertexProj_fermionHopping (h hz).1 (h hz).2 p).smul_right _
+      · exact (commute_lowestProj_fermionHopping (h hz).1 (h hz).2 p).smul_right _
   rcases t with e | v | p | (e | e)
   · exact ((system Λ fun v ↦ massiveMatter D (m v)).link_matter_commute e x _ _).symm
   · by_cases hv : x = v
@@ -165,44 +165,44 @@ theorem commute_vertexProj_fermionicTerm {x : V}
   · have h3 : ε e = 0 → star (ε e) = 0 := fun h ↦ by rw [h, star_zero]
     exact hhop _ _ fun h ↦ ⟨fun h1 ↦ h (h3 (hε e (.inr h1))), fun h1 ↦ h (h3 (hε e (.inl h1)))⟩
 
-theorem commute_vertexProj_electric_add_mass {x : V}
+theorem commute_lowestProj_electric_add_mass {x : V}
     (hε : ∀ e, Λ.src e = x ∨ Λ.dst e = x → ε e = 0) :
-    Commute (vertexProj D Λ m x)
+    Commute (lowestProj D Λ m x)
       (∑ e, (system Λ fun v ↦ massiveMatter D (m v)).linkEmb e
           ((massiveCouplings Λ hT a β plaq m ε).electric e) +
         ∑ v, (system Λ fun v ↦ massiveMatter D (m v)).matterEmb v
           ((massiveCouplings Λ hT a β plaq m ε).mass v)) :=
-  (Commute.sum_right _ _ _ fun e _ ↦ commute_vertexProj_fermionicTerm hε (.inl e)).add_right
-    (Commute.sum_right _ _ _ fun v _ ↦ commute_vertexProj_fermionicTerm hε (.inr (.inl v)))
+  (Commute.sum_right _ _ _ fun e _ ↦ commute_lowestProj_fermionicTerm hε (.inl e)).add_right
+    (Commute.sum_right _ _ _ fun v _ ↦ commute_lowestProj_fermionicTerm hε (.inr (.inl v)))
 
-theorem commute_vertexProj_couplings {x : V}
+theorem commute_lowestProj_couplings {x : V}
     (hε : ∀ e, Λ.src e = x ∨ Λ.dst e = x → ε e = 0) :
-    Commute (vertexProj D Λ m x) (∑ i, (massiveCouplings Λ hT a β plaq m ε).fermionicTerm
+    Commute (lowestProj D Λ m x) (∑ i, (massiveCouplings Λ hT a β plaq m ε).fermionicTerm
       (fun _ ↦ parity) (.inr (.inr i))) :=
-  Commute.sum_right _ _ _ fun i _ ↦ commute_vertexProj_fermionicTerm hε (.inr (.inr i))
+  Commute.sum_right _ _ _ fun i _ ↦ commute_lowestProj_fermionicTerm hε (.inr (.inr i))
 
 /-- The projection is gauge invariant. -/
-theorem commute_gauge_vertexProj (x : V) (g : V → G) :
-    Commute ((system Λ fun v ↦ massiveMatter D (m v)).gauge g).val (vertexProj D Λ m x) :=
+theorem commute_gauge_lowestProj (x : V) (g : V → G) :
+    Commute ((system Λ fun v ↦ massiveMatter D (m v)).gauge g).val (lowestProj D Λ m x) :=
   commute_of_conjAlgEquiv_apply_eq (𝕜 := ℂ)
     ((system Λ fun v ↦ massiveMatter D (m v)).conj_gauge_matterEmb_of_mem_invariants g x
       (extremeProj_mem_invariants _ D (m x)))
 
-theorem vertexProj_mem_physical (x : V)
+theorem lowestProj_mem_physical (x : V)
     {Ψ : (⨂[ℂ] _ : V, Fock n) ⊗[ℂ] (⨂[ℂ] _ : E, Space D)}
     (hΨ : Ψ ∈ (system Λ fun v ↦ massiveMatter D (m v)).physical) :
-    vertexProj D Λ m x Ψ ∈ (system Λ fun v ↦ massiveMatter D (m v)).physical := by
+    lowestProj D Λ m x Ψ ∈ (system Λ fun v ↦ massiveMatter D (m v)).physical := by
   rw [GaugeSystem.mem_physical_iff] at hΨ ⊢
   intro g
-  have h1 := LinearMap.congr_fun (commute_gauge_vertexProj (D := D) (Λ := Λ) (m := m) x g).eq Ψ
+  have h1 := LinearMap.congr_fun (commute_gauge_lowestProj (D := D) (Λ := Λ) (m := m) x g).eq Ψ
   rw [mul_apply_eq_comp, mul_apply_eq_comp, hΨ] at h1
   exact h1
 
 variable {κ : Type*} {b : Module.Basis κ ℂ (Space D)}
 
 /-- The projection is diagonal in the occupation basis. -/
-theorem vertexProj_productBasis (x : V) (q : (V → Finset n) × (E → κ)) :
-    vertexProj D Λ m x (productBasis (fun _ : V ↦ basis n) (fun _ : E ↦ b) q) =
+theorem lowestProj_productBasis (x : V) (q : (V → Finset n) × (E → κ)) :
+    lowestProj D Λ m x (productBasis (fun _ : V ↦ basis n) (fun _ : E ↦ b) q) =
       (((if (q.1 x).card = if m x < 0 then Fintype.card n else 0 then 1 else 0 : ℝ)) : ℂ) •
         productBasis (fun _ : V ↦ basis n) (fun _ : E ↦ b) q :=
   matterEmb_productBasis Λ (fun _ ↦ gaugeLink D) (fun v ↦ massiveMatter D (m v))
@@ -212,16 +212,16 @@ theorem vertexProj_productBasis (x : V) (q : (V → Finset n) × (E → κ)) :
       rw [extremeProj, diagonalOp_basis]
       split_ifs <;> simp) q
 
-theorem isAdjoint_vertexProj (x : V) :
-    IsAdjoint (productBasis (fun _ : V ↦ basis n) fun _ : E ↦ b) (vertexProj D Λ m x)
-      (vertexProj D Λ m x) :=
-  isAdjoint_of_eigenbasis _ fun q ↦ vertexProj_productBasis x q
+theorem isAdjoint_lowestProj (x : V) :
+    IsAdjoint (productBasis (fun _ : V ↦ basis n) fun _ : E ↦ b) (lowestProj D Λ m x)
+      (lowestProj D Λ m x) :=
+  isAdjoint_of_eigenbasis _ fun q ↦ lowestProj_productBasis x q
 
-theorem vertexProj_vacuum (x : V) (o : E → κ) :
-    vertexProj D Λ m x (productBasis (fun _ : V ↦ basis n) (fun _ : E ↦ b)
+theorem lowestProj_vacuum (x : V) (o : E → κ) :
+    lowestProj D Λ m x (productBasis (fun _ : V ↦ basis n) (fun _ : E ↦ b)
       (fun v ↦ massiveVacuum n (m v), o)) =
         productBasis (fun _ : V ↦ basis n) (fun _ : E ↦ b) (fun v ↦ massiveVacuum n (m v), o) := by
-  rw [vertexProj_productBasis, ite_eq_left, Complex.ofReal_one, one_smul]
+  rw [lowestProj_productBasis, ite_eq_left, Complex.ofReal_one, one_smul]
   dsimp only
   rw [massiveVacuum]
   split_ifs
@@ -339,27 +339,27 @@ theorem exists_projection_vertices
     ∃ Q : Module.End ℂ ((⨂[ℂ] _ : V, Fock n) ⊗[ℂ] (⨂[ℂ] _ : E, Space D)),
       IsAdjoint (productBasis (fun _ : V ↦ basis n) fun _ : E ↦ b) Q Q ∧ Q * Q = Q ∧
       (∀ Ψ ∈ LinearMap.range Q, Ψ ∈ (system Λ fun v ↦ massiveMatter D (m v)).physical ∧
-        vertexProj D Λ m x Ψ = Ψ ∧ vertexProj D Λ m y Ψ = Ψ) ∧
-      (∀ Ψ ∈ (system Λ fun v ↦ massiveMatter D (m v)).physical, vertexProj D Λ m x Ψ = Ψ →
-        vertexProj D Λ m y Ψ = Ψ → Q Ψ = Ψ) ∧
+        lowestProj D Λ m x Ψ = Ψ ∧ lowestProj D Λ m y Ψ = Ψ) ∧
+      (∀ Ψ ∈ (system Λ fun v ↦ massiveMatter D (m v)).physical, lowestProj D Λ m x Ψ = Ψ →
+        lowestProj D Λ m y Ψ = Ψ → Q Ψ = Ψ) ∧
       ∀ B, IsAdjoint (productBasis (fun _ : V ↦ basis n) fun _ : E ↦ b) B B →
         (∀ g, Commute ((system Λ fun v ↦ massiveMatter D (m v)).gauge g).val B) →
-        Commute (vertexProj D Λ m x) B → Commute (vertexProj D Λ m y) B → Commute Q B := by
+        Commute (lowestProj D Λ m x) B → Commute (lowestProj D Λ m y) B → Commute Q B := by
   obtain ⟨R, hR, hR2, hRr, hRx, hRc⟩ := exists_projection_physical (Λ := Λ) (fun _ ↦ basis n) μ
     (fun v ↦ massiveMatter D (m v)) hD hU hb
   have hP : ∀ z, IsAdjoint (productBasis (fun _ : V ↦ basis n) fun _ : E ↦ b)
-      (vertexProj D Λ m z) (vertexProj D Λ m z) :=
-    isAdjoint_vertexProj (D := D) (Λ := Λ) (m := m) (b := b)
-  have hRP : ∀ z, Commute R (vertexProj D Λ m z) := fun z ↦
-    hRc _ (hP z) fun _ ↦ vertexProj_mem_physical z
+      (lowestProj D Λ m z) (lowestProj D Λ m z) :=
+    isAdjoint_lowestProj (D := D) (Λ := Λ) (m := m) (b := b)
+  have hRP : ∀ z, Commute R (lowestProj D Λ m z) := fun z ↦
+    hRc _ (hP z) fun _ ↦ lowestProj_mem_physical z
   obtain ⟨h1, h2, h3⟩ := projection_mul_mul hR (hP x) (hP y)
-    hR2 (vertexProj_mul_self x) (vertexProj_mul_self y) (hRP x) (hRP y) (commute_vertexProj x y)
+    hR2 (lowestProj_mul_self x) (lowestProj_mul_self y) (hRP x) (hRP y) (commute_lowestProj x y)
   have h4 : ∀ Ψ, R Ψ = Ψ → Ψ ∈ (system Λ fun v ↦ massiveMatter D (m v)).physical := fun Ψ h ↦
     (SetLike.ext_iff.1 hRr Ψ).1 ⟨Ψ, h⟩
   have h5 : ∀ B, IsAdjoint (productBasis (fun _ : V ↦ basis n) fun _ : E ↦ b) B B →
       (∀ g, Commute ((system Λ fun v ↦ massiveMatter D (m v)).gauge g).val B) → Commute R B :=
     fun B hB hBg ↦ hRc B hB fun Ψ hΨ ↦ mem_physical_of_commute_gauge hBg hΨ
-  exact ⟨R * (vertexProj D Λ m x * vertexProj D Λ m y), h1, h2,
+  exact ⟨R * (lowestProj D Λ m x * lowestProj D Λ m y), h1, h2,
     fun Ψ hΨ ↦ ⟨h4 Ψ ((h3 Ψ).1 hΨ).1, ((h3 Ψ).1 hΨ).2⟩,
     fun Ψ hΨ hx hy ↦ LinearMap.IsIdempotentElem.mem_range_iff h2 |>.1
       ((h3 Ψ).2 ⟨hRx Ψ hΨ, hx, hy⟩),
@@ -393,7 +393,7 @@ theorem exists_projection_cut {a : E → ℝ} {c Δ v : ℝ} {k d : ℕ} {x y : 
     ∃ Q : Module.End ℂ ((⨂[ℂ] _ : V, Fock n) ⊗[ℂ] (⨂[ℂ] _ : E, Space D)),
       LinearMap.range Q ≠ ⊥ ∧
       (∀ Ψ ∈ LinearMap.range Q, Ψ ∈ (system Λ fun v ↦ massiveMatter D (m v)).physical ∧
-        vertexProj D Λ m x Ψ = Ψ ∧ vertexProj D Λ m y Ψ = Ψ) ∧
+        lowestProj D Λ m x Ψ = Ψ ∧ lowestProj D Λ m y Ψ = Ψ) ∧
       minMaxValueOn (productBasis (fun _ : V ↦ basis n) fun _ : E ↦ b)
           (massiveHamiltonian hT β plaq (cutHopping Λ ε x y) a m) (LinearMap.range Q) 0 =
         minMaxValueOn (productBasis (fun _ : V ↦ basis n) fun _ : E ↦ b)
@@ -411,15 +411,15 @@ theorem exists_projection_cut {a : E → ℝ} {c Δ v : ℝ} {k d : ℕ} {x y : 
     (isJWString_massiveMatter m v).mem_invariants
   obtain ⟨Q, hQ, hQ2, hQr, hQx, hQc⟩ := exists_projection_vertices (Λ := Λ) hb.haarInner_eq m x y
   have hvac := hQx _ (productBasis_vacuum_mem_physical (Λ := Λ) (b := b) hb.vacuum hK.site)
-    (vertexProj_vacuum x fun _ ↦ o) (vertexProj_vacuum y fun _ ↦ o)
+    (lowestProj_vacuum x fun _ ↦ o) (lowestProj_vacuum y fun _ ↦ o)
   have hbot : LinearMap.range Q ≠ ⊥ := fun h0 ↦
     (productBasis (fun _ : V ↦ basis n) fun _ : E ↦ b).ne_zero
       (fun v ↦ massiveVacuum n (m v), fun _ ↦ o) ((Submodule.mem_bot ℂ).1 (h0 ▸ ⟨_, hvac⟩))
   have hadj := isAdjoint_electric_add_mass hg
   have h1 := hQc _ hadj (fun g ↦ commute_gauge_electric_add_mass _ hτ g)
-    (commute_vertexProj_electric_add_mass hεx) (commute_vertexProj_electric_add_mass hεy)
+    (commute_lowestProj_electric_add_mass hεx) (commute_lowestProj_electric_add_mass hεy)
   have h2 := hQc _ hH (fun g ↦ commute_gauge_couplings _ hτ g)
-    (commute_vertexProj_couplings hεx) (commute_vertexProj_couplings hεy)
+    (commute_lowestProj_couplings hεx) (commute_lowestProj_couplings hεy)
   exact ⟨Q, hbot, hQr, hK.isWeak.minMaxValueOn_range_eq hS hg hH hQ hQ2 h1 h2 hvac⟩
 
 /-- **The energy of a broken string**: see the module docstring. -/
@@ -494,10 +494,10 @@ theorem pairEnergy_le_broken [Nonempty n] (hD : Continuous D) (hU : ∀ g, D g �
     obtain ⟨hΨp, hΨx, hΨy⟩ := hQ Ψ hΨ
     have h6 : ∀ i, (system Λ fun v ↦ massiveMatter D (m v)).jwCreation (fun _ ↦ parity) x' i Ψ
         = 0 := fun i ↦ by
-      rw [← hΨx, ← mul_apply_eq_comp, jwCreation_mul_vertexProj hx', LinearMap.zero_apply]
+      rw [← hΨx, ← mul_apply_eq_comp, jwCreation_mul_lowestProj hx', LinearMap.zero_apply]
     have h7 : ∀ i, (system Λ fun v ↦ massiveMatter D (m v)).jwAnnihilation (fun _ ↦ parity) y' i Ψ
         = 0 := fun i ↦ by
-      rw [← hΨy, ← mul_apply_eq_comp, jwAnnihilation_mul_vertexProj hy'.not_gt,
+      rw [← hΨy, ← mul_apply_eq_comp, jwAnnihilation_mul_lowestProj hy'.not_gt,
         LinearMap.zero_apply]
     have h8 := pairEnergy_mul_le μ hD hU hT (K := massiveCouplings Λ hT (fun _ ↦ a₀) β plaq m ε)
       (fun _ ↦ rfl) (fun _ ↦ ha₀) (fun v ↦ isFermionSite_massiveMatter D (m v)) hxy h1
