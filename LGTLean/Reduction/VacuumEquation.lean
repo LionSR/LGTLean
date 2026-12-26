@@ -241,8 +241,8 @@ theorem linearTermAt_mul_vacCut
 omit [Fintype B] in
 /-- The terms do not lead to low configurations. -/
 theorem lowCut_mul_linearTermAt {V O : Finset 𝔼 → ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ}
-    (hΛV : ∀ X Y, Sm (X ∪ Y) → ∀ A : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ, lowCut h I Λ X * A = 0 →
-      lowCut h I Λ (X ∪ Y) * (V Y * A) = 0)
+    (hΛV : ∀ X Y, (X ∩ Y).Nonempty → Sm (X ∪ Y) → ∀ A : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ,
+      lowCut h I Λ X * A = 0 → lowCut h I Λ (X ∪ Y) * (V Y * A) = 0)
     (hO : ∀ X, lowCut h I Λ X * O X = 0) (Z : Finset 𝔼) :
     lowCut h I Λ Z * linearTermAt h I p Sm V O Z = 0 := by
   rw [linearTermAt, Finset.mul_sum]
@@ -250,8 +250,8 @@ theorem lowCut_mul_linearTermAt {V O : Finset 𝔼 → ConfigL2 𝔼 κ →L[ℂ
   rw [Finset.mul_sum]
   refine Finset.sum_eq_zero fun Y _ ↦ ?_
   split_ifs with h0
-  · obtain ⟨rfl, -, h1⟩ := h0
-    rw [← mul_assoc, hΛV X Y h1 _ (hO X), zero_mul]
+  · obtain ⟨rfl, h2, h1⟩ := h0
+    rw [← mul_assoc, hΛV X Y h2 h1 _ (hO X), zero_mul]
   · exact mul_zero _
 
 /-- The size of the sum of the terms. -/
@@ -286,8 +286,8 @@ theorem exists_linear_solutionAt {V K : Finset 𝔼 → ConfigL2 𝔼 κ →L[�
       2 * (labelEnergy (energyLabel h I X x) - labelEnergy (energyLabel h I X p)))
     (hVa : ∀ Y, IsAdmissible h I Y (V Y)) (hv0 : ∀ Y, 0 ≤ v Y) (hw0 : ∀ Y, 0 ≤ w Y)
     (hv : ∀ Y, Sm Y → HasColumn (energyLabel h I Y) 1 (V Y) fun l ↦ v Y * excess h p l + w Y)
-    (hΛV : ∀ X Y, Sm (X ∪ Y) → ∀ A : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ, lowCut h I Λ X * A = 0 →
-      lowCut h I Λ (X ∪ Y) * (V Y * A) = 0)
+    (hΛV : ∀ X Y, (X ∩ Y).Nonempty → Sm (X ∪ Y) → ∀ A : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ,
+      lowCut h I Λ X * A = 0 → lowCut h I Λ (X ∪ Y) * (V Y * A) = 0)
     (ha : ∀ e, ∑ Y with e ∈ Y, Real.exp (c * Y.card) * v Y ≤ a)
     (ha' : ∀ e, ∑ Y with e ∈ Y, Real.exp (c * Y.card) * (Y.card * v Y) ≤ a') (ha0 : 0 ≤ a)
     (hW : ∀ e, ∑ Y with e ∈ Y, Real.exp (c * Y.card) * w Y ≤ W) (hq0 : 0 ≤ q)
@@ -490,8 +490,8 @@ theorem linear_solutionAt_unique {V D : Finset 𝔼 → ConfigL2 𝔼 κ →L[�
       2 * (labelEnergy (energyLabel h I X x) - labelEnergy (energyLabel h I X p)))
     (hVa : ∀ Y, IsAdmissible h I Y (V Y)) (hv0 : ∀ Y, 0 ≤ v Y) (hw0 : ∀ Y, 0 ≤ w Y)
     (hv : ∀ Y, Sm Y → HasColumn (energyLabel h I Y) 1 (V Y) fun l ↦ v Y * excess h p l + w Y)
-    (hΛV : ∀ X Y, Sm (X ∪ Y) → ∀ A : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ, lowCut h I Λ X * A = 0 →
-      lowCut h I Λ (X ∪ Y) * (V Y * A) = 0)
+    (hΛV : ∀ X Y, (X ∩ Y).Nonempty → Sm (X ∪ Y) → ∀ A : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ,
+      lowCut h I Λ X * A = 0 → lowCut h I Λ (X ∪ Y) * (V Y * A) = 0)
     (ha : ∀ e, ∑ Y with e ∈ Y, Real.exp (c * Y.card) * v Y ≤ a)
     (ha' : ∀ e, ∑ Y with e ∈ Y, Real.exp (c * Y.card) * (Y.card * v Y) ≤ a') (ha0 : 0 ≤ a)
     (hW : ∀ e, ∑ Y with e ∈ Y, Real.exp (c * Y.card) * w Y ≤ W) (hq0 : 0 ≤ q)

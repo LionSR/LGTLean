@@ -371,7 +371,8 @@ theorem IsLinkBasis.exists_vacua_of_isQuarkModel {G : Type*} [Group G] {n : Type
     have hrate' : 0 < wallRate (Fintype.card n) κ₀ - 4 := by
       have h1 : 0 ≤ Real.log ((Fintype.card n + 1 : ℕ) : ℝ) := Real.log_natCast_nonneg _
       rw [wallRate]; linarith
-    obtain ⟨h4, h5⟩ := hUQ.tsum_labelEnergy_le hm.pos (hnn 0 le_rfl) hrate'
+    obtain ⟨h4, h5⟩ := (hUQ.isQuasiLocal hspace.toIsLocalSpace).tsum_labelEnergy_le hm.pos
+      (hnn 0 le_rfl) hrate'
       (fun X O hO D' g hD' ↦ hspace.diagonal_mul X O hO D' g hD') card_patternSupport_le
       (X₀ := hopSites Λ e) ⟨.inl e, inl_mem_hopSites.2 rfl⟩ (one_mem_symmetricSpace_hopSites e)
       hρJ (fun b' ↦ (h3 b').1) fun b' ↦ (h3 b').2

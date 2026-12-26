@@ -43,7 +43,7 @@ namespace LGT
 namespace PatternGap
 
 variable {𝔼 κ B : Type*} [Fintype 𝔼] [DecidableEq 𝔼] [Fintype B] {h : B → (𝔼 → κ) → ℝ}
-  {I : B → Finset 𝔼} {a q : 𝔼 → κ} {J θ μ : ℝ} {n₀ : ℕ} {Sm : Finset 𝔼 → Prop}
+  {I : B → Finset 𝔼} {a q : 𝔼 → κ} {J θ μ : ℝ} {n₀ : ℕ} {𝒮 : Set (Finset 𝔼)} {Sm : Finset 𝔼 → Prop}
   {Λ : Finset 𝔼 → Set (B → ℝ)}
   {𝒞 : Finset 𝔼 → Submodule ℂ (ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ)}
   {V K : Finset 𝔼 → ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ} {v k r d : Finset 𝔼 → ℝ} {c A u ρ : ℝ}
@@ -65,15 +65,16 @@ theorem vacCut_mul_labelCut (p : 𝔼 → κ) (X : Finset 𝔼) (l : B → ℝ)
 
 omit [Fintype 𝔼] in
 /-- **The interaction with the differences is bounded by the energy.** -/
-theorem hasColumn_withShift (hp : IsVacuumPair h I J θ μ a q Sm Λ) (hJ : 0 < J) (hθ : 0 < θ)
-    (hθ1 : θ ≤ 1) {X : Finset 𝔼} (hX : X.Nonempty) {τ δ ε : ℝ} (hτ : 0 ≤ τ) (hε : 0 ≤ ε)
+theorem hasColumn_withShift (hp : IsVacuumPair h I J θ μ a q 𝒮 Sm Λ) (hJ : 0 < J) (hθ : 0 < θ)
+    (hθ1 : θ ≤ 1) {X : Finset 𝔼} (hS : X ∈ 𝒮) (hX : X.Nonempty) {τ δ ε : ℝ}
+    (hτ : 0 ≤ τ) (hε : 0 ≤ ε)
     {T : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ} (hT : HasEnergyColumn h I J X T τ)
     (hTL : T * lowCut h I Λ X = 0) (hδ : |δ| ≤ μ * ε) (hμ : 0 ≤ μ) (hδ0 : ¬Sm X → δ = 0) :
     HasColumn (energyLabel h I X) 1 (T + (δ : ℂ) • vacCut h I q X)
-      fun l ↦ (τ / θ + ε) * labelEnergy l + 0 := by
+      fun l ↦ (τ / θ + ε / θ) * labelEnergy l + 0 := by
   classical
   have h1 : 1 ≤ (X.card : ℝ) := by exact_mod_cast hX.card_pos
-  have hzero : ∀ l : B → ℝ, 0 ≤ (τ / θ + ε) * labelEnergy l + 0 := fun l ↦ by
+  have hzero : ∀ l : B → ℝ, 0 ≤ (τ / θ + ε / θ) * labelEnergy l + 0 := fun l ↦ by
     have := labelEnergy_nonneg l
     positivity
   intro l F
@@ -109,13 +110,16 @@ theorem hasColumn_withShift (hp : IsVacuumPair h I J θ μ a q Sm Λ) (hJ : 0 < 
       · rw [ite_eq_right h6, ite_eq_right h6, mul_zero, norm_zero, mul_zero, ite_self]
     refine (Finset.sum_le_sum fun k' _ ↦ h5 k').trans ?_
     rw [Finset.sum_ite_eq']
-    have h8 : (if l = energyLabel h I X q then |δ| else 0) ≤ (τ / θ + ε) * labelEnergy l + 0 := by
+    have h8 : (if l = energyLabel h I X q then |δ| else 0) ≤
+        (τ / θ + ε / θ) * labelEnergy l + 0 := by
       split_ifs with h6
-      · have h9 : μ ≤ labelEnergy l := by
+      · have h9 : θ * μ ≤ labelEnergy l := by
           rw [h6]
-          exact (le_mul_of_one_le_right hμ h1).trans (hp.mass X)
+          exact (mul_le_mul_of_nonneg_left (le_mul_of_one_le_right hμ h1) hθ.le).trans
+            (hp.mass X hS)
         calc |δ| ≤ μ * ε := hδ
-          _ ≤ labelEnergy l * ε := mul_le_mul_of_nonneg_right h9 hε
+          _ = θ * μ * (ε / θ) := by field_simp
+          _ ≤ labelEnergy l * (ε / θ) := mul_le_mul_of_nonneg_right h9 (by positivity)
           _ ≤ _ := by nlinarith [mul_nonneg (div_nonneg hτ hθ.le) (labelEnergy_nonneg l)]
       · exact hzero l
     by_cases h9 : l ∈ F
@@ -148,10 +152,10 @@ theorem hasColumn_withShift (hp : IsVacuumPair h I J θ μ a q Sm Λ) (hJ : 0 < 
       refine mul_le_mul_of_nonneg_left (max_le ?_ ?_) hτ
       · rw [le_div_iff₀ hθ]; nlinarith
       · rw [le_div_iff₀ hθ]; linarith
-    have h5 : ‖(δ : ℂ)‖ * (if l = energyLabel h I X q then 1 else 0) ≤ ε * labelEnergy l := by
+    have h5 : ‖(δ : ℂ)‖ * (if l = energyLabel h I X q then 1 else 0) ≤ ε / θ * labelEnergy l := by
       split_ifs with h6
       · -- `q` is not low, so the set is not small
-        have h7 : ¬Sm X := fun h8 ↦ hlow ((hp.mem_iff X _).2 (.inr ⟨h8, h6⟩))
+        have h7 : ¬Sm X := fun h8 ↦ hlow (hp.mem_q h8 h6)
         rw [hδ0 h7, Complex.ofReal_zero, norm_zero, zero_mul]
         positivity
       · rw [mul_zero]; positivity
@@ -159,7 +163,7 @@ theorem hasColumn_withShift (hp : IsVacuumPair h I J θ μ a q Sm Λ) (hJ : 0 < 
 
 omit [Fintype 𝔼] in
 /-- **The interaction seen from the false vacuum**, on a small set. -/
-theorem hasColumn_withShift_small (hp : IsVacuumPair h I J θ μ a q Sm Λ) (hJ : 0 < J)
+theorem hasColumn_withShift_small (hp : IsVacuumPair h I J θ μ a q 𝒮 Sm Λ) (hJ : 0 < J)
     {X : Finset 𝔼} (hX : Sm X) {τ δ : ℝ} (hτ : 0 ≤ τ)
     {T : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ} (hT : HasEnergyColumn h I J X T τ)
     (hTL : T * lowCut h I Λ X = 0) :
@@ -317,8 +321,8 @@ operators `L_Z` of size `2 u`, such that
 * `[S, V + d P]_Z + L_Z + L_Z^*` vanishes on the low configurations inside `Z`.
 
 `S` is made of the creators `O^a` and `O^q`, and `L` of the terms of their equations. -/
-theorem IsVacuumSpace.exists_generator (h𝒞 : IsVacuumSpace h I a q Sm 𝒞 n₀)
-    (hp : IsVacuumPair h I J θ μ a q Sm Λ) (hJ : 0 < J) (hθ : 0 < θ) (hθ1 : θ ≤ 1) (hμ : 0 ≤ μ)
+theorem IsVacuumSpace.exists_generator (h𝒞 : IsVacuumSpace h I a q 𝒮 Sm 𝒞 n₀)
+    (hp : IsVacuumPair h I J θ μ a q 𝒮 Sm Λ) (hJ : 0 < J) (hθ : 0 < θ) (hθ1 : θ ≤ 1) (hμ : 0 ≤ μ)
     (hI : ∀ b, (I b).Nonempty) (hc : 0 ≤ c) (hV : IsBoundedFamily h I J 𝒞 V v)
     (hVs : ∀ X, IsSelfAdjoint (V X)) (hVL : ∀ X, V X * lowCut h I Λ X = 0)
     (hr : ∀ X, 0 ≤ r X) (hd : ∀ X, |d X| ≤ μ * r X) (hd0 : ∀ X, ¬Sm X → d X = 0)
@@ -326,7 +330,7 @@ theorem IsVacuumSpace.exists_generator (h𝒞 : IsVacuumSpace h I a q Sm 𝒞 n�
     (hdm : ∀ X, (d X : ℂ) • 1 ∈ 𝒞 X) (hvw : HasWeight c v A)
     (hvw' : HasWeight c (fun X ↦ X.card * v X) A) (hrw : HasWeight c r ρ)
     (hrw' : HasWeight c (fun X ↦ X.card * r X) ρ) (hA0 : 0 ≤ A) (hA : A ≤ θ / 32) (hρ0 : 0 ≤ ρ)
-    (hρ : ρ ≤ 1 / 32) (hK : ∀ X, K X ∈ 𝒞 X) (hKL : ∀ X, K X * lowCut h I Λ X = K X)
+    (hρ : ρ ≤ θ / 32) (hK : ∀ X, K X ∈ 𝒞 X) (hKL : ∀ X, K X * lowCut h I Λ X = K X)
     (hLK : ∀ X, lowCut h I Λ X * K X = 0) (hk0 : ∀ X, 0 ≤ k X)
     (hk : ∀ X, HasColumn (energyLabel h I X) 1 (K X) fun _ ↦ k X * J) (hkw : HasWeight c k u)
     (hu : 0 ≤ u) :
@@ -351,7 +355,7 @@ theorem IsVacuumSpace.exists_generator (h𝒞 : IsVacuumSpace h I a q Sm 𝒞 n�
   -- the empty set does not contribute
   have hlow0 : lowCut h I Λ ∅ = 1 := by
     refine ContinuousLinearMap.ext fun ψ ↦ lp.ext (funext fun x ↦ ?_)
-    refine lowCut_apply_of_mem ((hp.mem_iff ∅ _).2 (.inl ?_)) ψ
+    refine lowCut_apply_of_mem (hp.mem_a ∅ ?_) ψ
     funext b
     have h1 : ¬I b ⊆ ∅ := fun h0 ↦ Finset.not_nonempty_empty ((hI b).mono h0)
     rw [energyLabel, energyLabel, ite_eq_right h1, ite_eq_right h1]
@@ -368,10 +372,22 @@ theorem IsVacuumSpace.exists_generator (h𝒞 : IsVacuumSpace h I a q Sm 𝒞 n�
     by_cases hx : energyLabel h I Z x ∈ Λ Z
     · rw [lowCut_apply_of_mem hx, labelCut_apply, labelCut_apply, lowCut_apply_of_mem hx]
     · rw [lowCut_apply_of_notMem hx, labelCut_apply, lowCut_apply_of_notMem hx, ite_self]
-  have hΛW : ∀ X Y (e : ℂ) (T : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ), lowCut h I Λ X * T = 0 →
-      lowCut h I Λ (X ∪ Y) * ((W Y - e • 1) * T) = 0 := fun X Y e T hT ↦ by
-    have h1 := hp.lowCut_mul_eq_zero (Finset.subset_union_right (s₁ := X)) (hLV Y)
-    have h2 := hp.lowCut_mul_eq_zero (Finset.subset_union_left (s₂ := Y)) hT
+  -- the sets that are not in the class do not contribute
+  have hdS : ∀ X ∉ 𝒮, d X = 0 := fun X hX ↦ h𝒞.eq_zero_of_notMem hX (hdm X)
+  have hWS : ∀ X ∉ 𝒮, W X = 0 := fun X hX ↦ h𝒞.eq_zero X hX _ (hWm X)
+  have hΛW : ∀ X Y (e : ℂ), (X ∩ Y).Nonempty → (Y ∉ 𝒮 → e = 0) →
+      ∀ T : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ, lowCut h I Λ X * T = 0 →
+        lowCut h I Λ (X ∪ Y) * ((W Y - e • 1) * T) = 0 := fun X Y e hXY he T hT ↦ by
+    by_cases hX : X ∈ 𝒮
+    swap
+    · rw [hp.lowCut_of_notMem hX, one_mul] at hT
+      rw [hT, mul_zero, mul_zero]
+    by_cases hY : Y ∈ 𝒮
+    swap
+    · rw [hWS Y hY, he hY, zero_smul, sub_zero, zero_mul, mul_zero]
+    have hU := h𝒞.union_mem X hX Y hY hXY
+    have h1 := hp.lowCut_mul_eq_zero hU (Finset.subset_union_right (s₁ := X)) (hLV Y)
+    have h2 := hp.lowCut_mul_eq_zero hU (Finset.subset_union_left (s₂ := Y)) hT
     change lowCut h I Λ (X ∪ Y) * ((V Y + (d Y : ℂ) • vacCut h I q Y - e • 1) * T) = 0
     rw [sub_mul, add_mul, mul_sub, mul_add, ← mul_assoc, h1, zero_mul, zero_add, smul_mul_assoc,
       mul_smul_comm, ← mul_assoc, hcomm, mul_assoc, h2, mul_zero, smul_zero, smul_mul_assoc,
@@ -386,17 +402,23 @@ theorem IsVacuumSpace.exists_generator (h𝒞 : IsVacuumSpace h I a q Sm 𝒞 n�
     change V ∅ + (d ∅ : ℂ) • _ = 0
     rw [hV0, hde, Complex.ofReal_zero, zero_smul, add_zero]
   have hv0 := hV.nonneg
-  have hva0 : ∀ Y, 0 ≤ v Y / θ + r Y := fun Y ↦ add_nonneg (div_nonneg (hv0 Y) hθ.le) (hr Y)
+  have hva0 : ∀ Y, 0 ≤ v Y / θ + r Y / θ := fun Y ↦
+    add_nonneg (div_nonneg (hv0 Y) hθ.le) (div_nonneg (hr Y) hθ.le)
+  have hρ1 : ρ ≤ 1 / 32 := hρ.trans (by linarith)
+  have hρθ : ρ / θ ≤ 1 / 32 := by rw [div_le_iff₀ hθ]; linarith
+  have hρθ0 : 0 ≤ ρ / θ := div_nonneg hρ0 hθ.le
   have hAθ : A / θ ≤ 1 / 32 := by rw [div_le_iff₀ hθ]; linarith
   have hAθ0 : 0 ≤ A / θ := div_nonneg hA0 hθ.le
-  have hwa : HasWeight c (fun Y ↦ v Y / θ + r Y) (A / θ + ρ) := fun e ↦ by
+  have hwa : HasWeight c (fun Y ↦ v Y / θ + r Y / θ) (A / θ + ρ / θ) := fun e ↦ by
     refine le_trans (le_of_eq (Finset.sum_congr rfl fun X _ ↦ ?_))
-      ((((hvw.const_mul (r := θ⁻¹) (by positivity)).add hrw) e).trans (le_of_eq ?_))
+      ((((hvw.const_mul (r := θ⁻¹) (by positivity)).add
+        (hrw.const_mul (r := θ⁻¹) (by positivity))) e).trans (le_of_eq ?_))
     · ring
     · ring
-  have hwa' : HasWeight c (fun Y ↦ Y.card * (v Y / θ + r Y)) (A / θ + ρ) := fun e ↦ by
+  have hwa' : HasWeight c (fun Y ↦ Y.card * (v Y / θ + r Y / θ)) (A / θ + ρ / θ) := fun e ↦ by
     refine le_trans (le_of_eq (Finset.sum_congr rfl fun X _ ↦ ?_))
-      ((((hvw'.const_mul (r := θ⁻¹) (by positivity)).add hrw') e).trans (le_of_eq ?_))
+      ((((hvw'.const_mul (r := θ⁻¹) (by positivity)).add
+        (hrw'.const_mul (r := θ⁻¹) (by positivity))) e).trans (le_of_eq ?_))
     · ring
     · ring
   have huJ : 0 ≤ u * J := mul_nonneg hu hJ.le
@@ -418,22 +440,29 @@ theorem IsVacuumSpace.exists_generator (h𝒞 : IsVacuumSpace h I a q Sm 𝒞 n�
     rw [hea, hEa]
     linarith [labelEnergy_nonneg (energyLabel h I X x)]
   have hWcol : ∀ Y, HasColumn (energyLabel h I Y) 1 (W Y)
-      fun l ↦ (v Y / θ + r Y) * excess h a l + 0 := fun Y ↦ by
+      fun l ↦ (v Y / θ + r Y / θ) * excess h a l + 0 := fun Y ↦ by
     rcases Y.eq_empty_or_nonempty with rfl | hY
     · rw [hWe]
       refine HasColumn.zero fun l ↦ ?_
       have := excess_nonneg (h := h) (p := a) l
       have := hva0 ∅
       positivity
-    · simp only [hea]
-      exact hasColumn_withShift hp hJ hθ hθ1 hY (hv0 Y) (hr Y) (hV.column Y) (hVL Y) (hd Y) hμ
+    · by_cases hYS : Y ∈ 𝒮
+      swap
+      · rw [hWS Y hYS]
+        refine HasColumn.zero fun l ↦ ?_
+        have := excess_nonneg (h := h) (p := a) l
+        have := hva0 Y
+        positivity
+      simp only [hea]
+      exact hasColumn_withShift hp hJ hθ hθ1 hYS hY (hv0 Y) (hr Y) (hV.column Y) (hVL Y) (hd Y) hμ
         (hd0 Y)
   obtain ⟨Oa, ta, hOam, hOac, hLOa, hOaw, hOae, hOal⟩ := exists_linear_solutionAt (h := h) (I := I)
     (p := a) (Sm := fun _ ↦ True) (Λ := Λ) (V := W) (K := fun X ↦ K X * vacCut h I a X)
-    (v := fun Y ↦ v Y / θ + r Y) (w := fun _ ↦ 0) (k := fun X ↦ k X * J) (a := A / θ + ρ)
-    (a' := A / θ + ρ) (n := u * J) (W := 0) (q := 0) (w₁ := 0) hc hθJ hI (fun _ _ _ _ ↦ trivial)
+    (v := fun Y ↦ v Y / θ + r Y / θ) (w := fun _ ↦ 0) (k := fun X ↦ k X * J) (a := A / θ + ρ / θ)
+    (a' := A / θ + ρ / θ) (n := u * J) (W := 0) (q := 0) (w₁ := 0) hc hθJ hI (fun _ _ _ _ ↦ trivial)
     hgapa hcha (fun Y ↦ h𝒞.admissible Y _ (hWm Y)) hva0 (fun _ ↦ le_rfl) (fun Y _ ↦ hWcol Y)
-    (fun X Y _ T hT ↦ by simpa using hΛW X Y 0 T hT) hwa hwa' (by positivity)
+    (fun X Y hXY _ T hT ↦ by simpa using hΛW X Y 0 hXY (fun _ ↦ rfl) T hT) hwa hwa' (by positivity)
     (fun e ↦ by simp) le_rfl (fun X _ ↦ by simp) (fun e ↦ by simp) (by linarith) 𝒞 h𝒞.isClosed
     h𝒞.admissible (hinvm a _ hθJ)
     (fun X Y hXY T hT ↦ h𝒞.mul_vacCut_mem a (by
@@ -481,11 +510,12 @@ theorem IsVacuumSpace.exists_generator (h𝒞 : IsVacuumSpace h I a q Sm 𝒞 n�
     (fun Y ↦ h𝒞.admissible Y _ (hW'm Y)) (fun Y ↦ mul_nonneg zero_le_two (hv0 Y))
     (fun Y ↦ abs_nonneg _)
     (fun Y hY ↦ hasColumn_withShift_small hp hJ hY (hv0 Y) (hV.column Y) (hVL Y))
-    (fun X Y hXY T hT ↦ by
+    (fun X Y hne hXY T hT ↦ by
       have h1 := hp.small_mono X _ (Finset.subset_union_left (s₂ := Y)) hXY
       rw [hΛs _ hXY]
       rw [hΛs _ h1] at hT
-      exact hΛW X Y _ T hT) (hvw.const_mul zero_le_two)
+      exact hΛW X Y _ hne (fun hY ↦ by rw [hdS Y hY, Complex.ofReal_zero]) T hT)
+    (hvw.const_mul zero_le_two)
     (fun e ↦ by
       refine le_trans (le_of_eq (Finset.sum_congr rfl fun X _ ↦ ?_))
         ((hvw'.const_mul zero_le_two) e)
@@ -539,13 +569,15 @@ theorem IsVacuumSpace.exists_generator (h𝒞 : IsVacuumSpace h I a q Sm 𝒞 n�
   have hLaP : ∀ Z, La Z * vacCut h I a Z = La Z := linearTermAt_mul_vacCut W Oa
   have hLqP : ∀ Z, Lq Z * vacCut h I q Z = Lq Z := linearTermAt_mul_vacCut W' Oq
   have hLLa : ∀ Z, lowCut h I Λ Z * La Z = 0 :=
-    lowCut_mul_linearTermAt (fun X Y _ T hT ↦ by simpa using hΛW X Y 0 T hT) hLOa
+    lowCut_mul_linearTermAt (fun X Y hXY _ T hT ↦ by
+      simpa using hΛW X Y 0 hXY (fun _ ↦ rfl) T hT) hLOa
   have hLLq : ∀ Z, lowCut h I Λ Z * Lq Z = 0 :=
-    lowCut_mul_linearTermAt (fun X Y _ T hT ↦ hΛW X Y _ T hT) hLOq'
+    lowCut_mul_linearTermAt (fun X Y hXY _ T hT ↦ hΛW X Y _ hXY
+      (fun hY ↦ by rw [hdS Y hY, Complex.ofReal_zero]) T hT) hLOq'
   -- the sizes
   have hta : ∀ X b, 0 ≤ ta X b := fun X b ↦ (hOac X).nonneg b
   have htq : ∀ X b, 0 ≤ tq X b := fun X b ↦ (hOqc X).nonneg b
-  let za := linearSizeAt I (fun _ ↦ True) (θ * J) (fun Y ↦ v Y / θ + r Y) (fun _ ↦ 0) ta
+  let za := linearSizeAt I (fun _ ↦ True) (θ * J) (fun Y ↦ v Y / θ + r Y / θ) (fun _ ↦ 0) ta
   let zq := linearSizeAt I Sm J (fun Y ↦ 2 * v Y) (fun Y ↦ |d Y|) tq
   have hLac : ∀ Z, HasColumn (energyLabel h I Z) 1 (La Z) fun _ ↦ za Z :=
     hasColumn_linearTermAt hθJ (fun Y ↦ h𝒞.admissible Y _ (hWm Y)) hva0 (fun _ ↦ le_rfl)
@@ -561,7 +593,7 @@ theorem IsVacuumSpace.exists_generator (h𝒞 : IsVacuumSpace h I a q Sm 𝒞 n�
     refine (sum_linearSizeAt_le hc hθJ hI hva0 (fun _ ↦ le_rfl) hta hwa hwa' hOaw (by positivity)
       (by positivity) le_rfl (W := 0) (w₁ := 0) (fun e ↦ by simp) (fun X _ ↦ by simp)
       (fun e ↦ by simp) (fun _ _ _ _ ↦ trivial) e).trans ?_
-    have h1 : A / θ + ρ + (A / θ + ρ) + 0 + 0 ≤ 1 / 4 := by linarith
+    have h1 : A / θ + ρ / θ + (A / θ + ρ / θ) + 0 + 0 ≤ 1 / 4 := by linarith
     calc _ ≤ 1 / 4 * (4 * (u * J)) := mul_le_mul_of_nonneg_right h1 (by positivity)
       _ = u * J := by ring
   have hv2 : ∀ Y, 0 ≤ 2 * v Y := fun Y ↦ mul_nonneg zero_le_two (hv0 Y)
@@ -691,7 +723,12 @@ theorem IsVacuumSpace.exists_generator (h𝒞 : IsVacuumSpace h I a q Sm 𝒞 n�
       rcases X.eq_empty_or_nonempty with rfl | hX
       · change K ∅ = K ∅ * _ + if Sm ∅ then K ∅ * _ else 0
         rw [hK0]; simp
-      · conv_lhs => rw [← hKL X, hp.lowCut_eq hX, mul_add]
+      · by_cases hXS : X ∈ 𝒮
+        swap
+        · have h0 : K X = 0 := h𝒞.eq_zero X hXS _ (hK X)
+          change _ = _ + if Sm X then K X * vacCut h I q X else 0
+          rw [h0, zero_mul, zero_mul, ite_self, add_zero]
+        conv_lhs => rw [← hKL X, hp.lowCut_eq hXS hX, mul_add]
         change _ = _ + if Sm X then K X * vacCut h I q X else 0
         split_ifs
         · rfl
@@ -715,13 +752,34 @@ theorem IsVacuumSpace.exists_generator (h𝒞 : IsVacuumSpace h I a q Sm 𝒞 n�
       change (commFamily S W ∅ + (La ∅ + Lq ∅ + star (La ∅ + Lq ∅))) * _ = 0
       rw [h1, hLe.1, hLe.2]
       simp
+    by_cases hZS : Z ∈ 𝒮
+    swap
+    · -- a set that is not in the class
+      have hSm' : ∀ X, S X ∈ 𝒞 X := fun X ↦
+        Submodule.add_mem _ (Submodule.sub_mem _ (hOam X) (h𝒞.star_mem X _ (hOam X)))
+          (Submodule.sub_mem _ (hOqm X) (h𝒞.star_mem X _ (hOqm X)))
+      have h1 : L Z = 0 := h𝒞.eq_zero Z hZS _
+        (Submodule.add_mem _ (hlinm a _ W Oa hWm hOam Z) (hlinm q _ W' Oq hW'm hOqm Z))
+      have h2 : commFamily S W Z = 0 := by
+        refine h𝒞.eq_zero Z hZS _ (Submodule.sum_mem _ fun X _ ↦ Submodule.sum_mem _ fun Y _ ↦ ?_)
+        split_ifs with hXY
+        · obtain ⟨rfl, hXY⟩ := hXY
+          refine Submodule.sub_mem _ (h𝒞.mul_mem X Y hXY _ (hSm' X) _ (hWm Y)) ?_
+          rw [Finset.union_comm]
+          exact h𝒞.mul_mem Y X (by rwa [Finset.inter_comm]) _ (hWm Y) _ (hSm' X)
+        · exact Submodule.zero_mem _
+      change (commFamily S W Z + (L Z + star (L Z))) * _ = 0
+      rw [h1, h2, star_zero, add_zero, add_zero, zero_mul]
     -- the terms on one of the vacua
     have hWP : ∀ Y ⊆ Z, Y.Nonempty → W Y * vacCut h I a Z = 0 := fun Y hYZ hY ↦ by
+      by_cases hYS : Y ∈ 𝒮
+      swap
+      · rw [hWS Y hYS, zero_mul]
       rw [← vacCut_mul_vacCut hYZ, ← mul_assoc]
       have h1 : W Y * vacCut h I a Y = 0 := by
         change (V Y + (d Y : ℂ) • vacCut h I q Y) * _ = 0
         rw [add_mul, ← hPlow a Y (.inl rfl), ← mul_assoc, hVL, zero_mul, zero_add,
-          hPlow a Y (.inl rfl), smul_mul_assoc, hp.vacCut_mul_vacCut_ne' hY, smul_zero]
+          hPlow a Y (.inl rfl), smul_mul_assoc, hp.vacCut_mul_vacCut_ne' hYS hY, smul_zero]
       rw [h1, zero_mul]
     have hWQ : ∀ Y ⊆ Z, Sm Z → W Y * vacCut h I q Z = (d Y : ℂ) • vacCut h I q Z :=
       fun Y hYZ hS ↦ by
@@ -741,7 +799,9 @@ theorem IsVacuumSpace.exists_generator (h𝒞 : IsVacuumSpace h I a q Sm 𝒞 n�
       have h2 : star (Oq X) * vacCut h I a X = 0 := by
         rw [← hPlow a X (.inl rfl), ← mul_assoc, hstarO X _ (hLOq' X), zero_mul]
       have h3 : Oq X * vacCut h I a X = 0 := by
-        rw [← (hOqc X).mul_vac, mul_assoc, hp.vacCut_mul_vacCut_ne' hX, mul_zero]
+        by_cases hXS : X ∈ 𝒮
+        · rw [← (hOqc X).mul_vac, mul_assoc, hp.vacCut_mul_vacCut_ne' hXS hX, mul_zero]
+        · rw [h𝒞.eq_zero X hXS _ (hOqm X), zero_mul]
       change (Oa X - star (Oa X) + (Oq X - star (Oq X))) * _ = _
       rw [add_mul, sub_mul, sub_mul, h1, h2, h3, sub_zero, sub_zero, add_zero]
     have hSQ : ∀ X ⊆ Z, X.Nonempty → Sm Z → S X * vacCut h I q Z = Oq X * vacCut h I q Z :=
@@ -754,7 +814,9 @@ theorem IsVacuumSpace.exists_generator (h𝒞 : IsVacuumSpace h I a q Sm 𝒞 n�
       have h2 : star (Oq X) * vacCut h I q X = 0 := by
         rw [← hPlow q X (.inr ⟨rfl, hXs⟩), ← mul_assoc, hstarO X _ (hLOq' X), zero_mul]
       have h3 : Oa X * vacCut h I q X = 0 := by
-        rw [← (hOac X).mul_vac, mul_assoc, hp.vacCut_mul_vacCut_ne hX, mul_zero]
+        by_cases hXS : X ∈ 𝒮
+        · rw [← (hOac X).mul_vac, mul_assoc, hp.vacCut_mul_vacCut_ne hXS hX, mul_zero]
+        · rw [h𝒞.eq_zero X hXS _ (hOam X), zero_mul]
       change (Oa X - star (Oa X) + (Oq X - star (Oq X))) * _ = _
       rw [add_mul, sub_mul, sub_mul, h1, h2, h3, sub_zero, sub_zero, zero_add]
     have hca : commFamily S W Z * vacCut h I a Z = -La Z := by
@@ -775,13 +837,13 @@ theorem IsVacuumSpace.exists_generator (h𝒞 : IsVacuumSpace h I a q Sm 𝒞 n�
       rw [← hPlow p Z hpZ, ← mul_assoc, hstarO Z _ hM, zero_mul]
     have hPa : (commFamily S W Z + (L Z + star (L Z))) * vacCut h I a Z = 0 := by
       have h1 : Lq Z * vacCut h I a Z = 0 := by
-        rw [← hLqP Z, mul_assoc, hp.vacCut_mul_vacCut_ne' hZ, mul_zero]
+        rw [← hLqP Z, mul_assoc, hp.vacCut_mul_vacCut_ne' hZS hZ, mul_zero]
       rw [add_mul, add_mul, hca, hstarL a _ (.inl rfl) (by
         change _ * (La Z + Lq Z) = 0
         rw [mul_add, hLLa, hLLq, add_zero])]
       change -La Z + ((La Z + Lq Z) * _ + 0) = 0
       rw [add_mul, hLaP, h1, add_zero, add_zero, neg_add_cancel]
-    rw [hp.lowCut_eq hZ, mul_add]
+    rw [hp.lowCut_eq hZS hZ, mul_add]
     refine (congrArg₂ (· + ·) hPa ?_).trans (add_zero 0)
     by_cases hS : Sm Z
     swap
@@ -804,7 +866,7 @@ theorem IsVacuumSpace.exists_generator (h𝒞 : IsVacuumSpace h I a q Sm 𝒞 n�
         abel
       · rw [ite_eq_right hXY, ite_eq_right fun h0 ↦ hXY ⟨h0.1, h0.2.1⟩, zero_mul, neg_zero]
     have h1 : La Z * vacCut h I q Z = 0 := by
-      rw [← hLaP Z, mul_assoc, hp.vacCut_mul_vacCut_ne hZ, mul_zero]
+      rw [← hLaP Z, mul_assoc, hp.vacCut_mul_vacCut_ne hZS hZ, mul_zero]
     change (commFamily S W Z + (L Z + star (L Z))) * _ = 0
     rw [add_mul, add_mul, hcq, hstarL q _ (.inr ⟨rfl, hS⟩) (by
       change _ * (La Z + Lq Z) = 0

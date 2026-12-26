@@ -208,6 +208,28 @@ theorem abs_inner_le_energy_add (hJ : 0 < J) {X : Finset 𝔼}
   rw [tsum_mul_left, hχ.tsum_add ((summable_norm_sq χ).mul_left J), tsum_mul_left,
     tsum_norm_sq]
 
+/-- **Quasi-local on every larger class of local operators.** The operators that a transformation is
+made of may have a symmetry that the observables do not have. -/
+def IsQuasiLocalAbove (h : B → (𝔼 → κ) → ℝ) (I : B → Finset 𝔼) (J : ℝ)
+    (𝒞 : Finset 𝔼 → Submodule ℂ (ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ)) (c c' r : ℝ)
+    (U : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ) : Prop :=
+  ∀ 𝒞' : Finset 𝔼 → Submodule ℂ (ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ), IsLocalSpace h I 𝒞' →
+    (∀ X, 𝒞 X ≤ 𝒞' X) → IsQuasiLocal h I J 𝒞' c c' r U
+
+theorem IsQuasiLocalAbove.isQuasiLocal {c c' r : ℝ} {U : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ}
+    (hU : IsQuasiLocalAbove h I J 𝒞 c c' r U) (h𝒞 : IsLocalSpace h I 𝒞) :
+    IsQuasiLocal h I J 𝒞 c c' r U := hU 𝒞 h𝒞 fun _ ↦ le_rfl
+
+theorem IsQuasiLocalAbove.mono {c c₁ c₂ r r' : ℝ} {U : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ}
+    (hU : IsQuasiLocalAbove h I J 𝒞 c c₁ r U) (hc : c₂ ≤ c₁) (hr : r ≤ r') :
+    IsQuasiLocalAbove h I J 𝒞 c c₂ r' U := fun 𝒞' h𝒞' hle ↦ (hU 𝒞' h𝒞' hle).mono hc hr
+
+theorem IsQuasiLocalAbove.mul {c c₁ c₂ r r' : ℝ} {U U' : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ}
+    (hU' : IsQuasiLocalAbove h I J 𝒞 c₁ c₂ r' U') (hU : IsQuasiLocalAbove h I J 𝒞 c c₁ r U)
+    (hc : c₁ ≤ c) (hc₂ : c₂ ≤ c₁) (hr : 0 ≤ r) :
+    IsQuasiLocalAbove h I J 𝒞 c c₂ (r + r' * (1 + r)) (U' * U) := fun 𝒞' h𝒞' hle ↦
+  (hU' 𝒞' h𝒞' hle).mul (hU 𝒞' h𝒞' hle) hc hc₂ hr
+
 /-! ### Bounded observables -/
 
 /-- The norm of a self-adjoint operator is bounded by its quadratic form. -/

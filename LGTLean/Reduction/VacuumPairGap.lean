@@ -9,7 +9,7 @@ import LGTLean.Reduction.VacuumPairStep
 # A vacuum with a gap next to a false vacuum of small energy
 
 Let `H₀ = ∑_b h_b ≥ 0` be a sum of energies of the configurations of finitely many sites. It
-vanishes on a configuration `a`, the vacuum, and is `μ |X|` at least inside every set `X` on a
+vanishes on a configuration `a`, the vacuum, and is `θ μ |X|` at least inside every set `X` on a
 second configuration `q`, the false vacuum, with a number `μ > 0` that can be arbitrarily small
 compared with the energy `J` of the other configurations (`LGT.PatternGap.IsVacuumPair`). Let `V` be
 a sum of small local operators that do not connect `a` and `q`, and that are invariant under a
@@ -40,34 +40,27 @@ namespace LGT
 namespace PatternGap
 
 variable {𝔼 κ B : Type*} [Fintype 𝔼] [DecidableEq 𝔼] [Fintype B] {h : B → (𝔼 → κ) → ℝ}
-  {I : B → Finset 𝔼} {a q : 𝔼 → κ} {J θ μ : ℝ} {n₀ : ℕ} {Sm : Finset 𝔼 → Prop}
+  {I : B → Finset 𝔼} {a q : 𝔼 → κ} {J θ μ : ℝ} {n₀ : ℕ} {𝒮 : Set (Finset 𝔼)} {Sm : Finset 𝔼 → Prop}
   {Λ : Finset 𝔼 → Set (B → ℝ)}
   {𝒞 : Finset 𝔼 → Submodule ℂ (ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ)}
   {C : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ}
   {V K : Finset 𝔼 → ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ} {d v r k : Finset 𝔼 → ℝ} {c A u : ℝ}
 
-omit [Fintype 𝔼] in
-/-- Every configuration is low inside the empty set. -/
-theorem IsVacuumPair.lowCut_empty (hp : IsVacuumPair h I J θ μ a q Sm Λ)
-    (hI : ∀ b, (I b).Nonempty) : lowCut h I Λ ∅ = 1 := by
-  refine ContinuousLinearMap.ext fun ψ ↦ lp.ext (funext fun x ↦ ?_)
-  refine lowCut_apply_of_mem ((hp.mem_iff ∅ _).2 (.inl ?_)) ψ
-  funext b
-  have h1 : ¬I b ⊆ ∅ := fun h0 ↦ Finset.not_nonempty_empty ((hI b).mono h0)
-  rw [energyLabel, energyLabel, ite_eq_right h1, ite_eq_right h1]
-
 /-- The norm of the sum of the creators. -/
 theorem IsPairStage.norm_creators_le (hs : IsPairStage h I J μ Sm Λ 𝒞 C c A u V K d v r k)
-    (hp : IsVacuumPair h I J θ μ a q Sm Λ) (hJ : 0 ≤ J) (hI : ∀ b, (I b).Nonempty) (hc : 0 ≤ c) :
+    (hp : IsVacuumPair h I J θ μ a q 𝒮 Sm Λ) (hJ : 0 ≤ J) (hI : ∀ b, (I b).Nonempty) (hc : 0 ≤ c) :
     ‖∑ X, (K X + star (K X))‖ ≤ 3 * J * (Fintype.card 𝔼 * u) := by
   have hk0 := hs.creator_nonneg
   have h0 : K ∅ = 0 := by
     have h1 := hs.mul_creator ∅
-    rwa [hp.lowCut_empty hI, one_mul] at h1
+    rwa [hp.lowCut_of_or hI (.inl rfl), one_mul] at h1
   have hn : ∀ X, ‖K X + star (K X)‖ ≤ 3 * (k X * J) := fun X ↦ by
     have ho : 0 ≤ k X * J := mul_nonneg (hk0 X) hJ
     have h1 := HasColumn.add (hs.creator_column X) (hp.hasColumn_star
-      (fun h2 ↦ by rw [h2, h0]) (hs.creator_mul X) ho (hs.creator_column X)) fun _ ↦ zero_le_one
+      (fun h2 ↦ by
+        have h3 := hs.mul_creator X
+        rwa [hp.lowCut_of_or hI h2, one_mul] at h3) (hs.creator_mul X) ho (hs.creator_column X))
+      fun _ ↦ zero_le_one
     refine norm_le_of_abs_re_inner_le (IsSelfAdjoint.add_star_self _) (by positivity) fun ψ ↦ ?_
     refine (abs_inner_le_of_column (ℓ := energyLabel h I X) (w := fun _ ↦ 3 * (k X * J))
       (IsSelfAdjoint.add_star_self _) (fun x F ↦ ?_)
@@ -101,7 +94,8 @@ theorem IsPairStage.norm_creators_le (hs : IsPairStage h I J μ Sm Λ 𝒞 C c A
 
 /-- **The quadratic form of the interaction of a stage** is bounded by the whole energy. -/
 theorem IsPairStage.abs_inner_le (hs : IsPairStage h I J μ Sm Λ 𝒞 C c A u V K d v r k)
-    (hp : IsVacuumPair h I J θ μ a q Sm Λ) (hJ : 0 < J) (hθ : 0 < θ) (hθ1 : θ ≤ 1) (hμ : 0 ≤ μ)
+    (h𝒞 : IsVacuumSpace h I a q 𝒮 Sm 𝒞 n₀) (hp : IsVacuumPair h I J θ μ a q 𝒮 Sm Λ)
+    (hJ : 0 < J) (hθ : 0 < θ) (hθ1 : θ ≤ 1) (hμ : 0 ≤ μ)
     (hI : ∀ b, (I b).Nonempty) (hc : 0 ≤ c) {χ : ConfigL2 𝔼 κ}
     (hχ : Summable fun x ↦ (∑ b, h b x) * ‖χ x‖ ^ 2) :
     |(⟪χ, (∑ X, withShift h I q V d X) χ⟫_ℂ).re| ≤
@@ -110,8 +104,9 @@ theorem IsPairStage.abs_inner_le (hs : IsPairStage h I J μ Sm Λ 𝒞 C c A u V
   have hpos := hp.nonneg
   have hv0 := hs.bounded.nonneg
   have hr0 := hs.shift_nonneg
-  let y : Finset 𝔼 → ℝ := fun X ↦ v X / θ + r X
-  have hy0 : ∀ X, 0 ≤ y X := fun X ↦ add_nonneg (div_nonneg (hv0 X) hθ.le) (hr0 X)
+  let y : Finset 𝔼 → ℝ := fun X ↦ v X / θ + r X / θ
+  have hy0 : ∀ X, 0 ≤ y X := fun X ↦ add_nonneg (div_nonneg (hv0 X) hθ.le)
+    (div_nonneg (hr0 X) hθ.le)
   have hyw : HasWeight c y (2 * A / θ) := fun e ↦ by
     have h1 : HasWeight c v A := hs.weight.of_le fun X ↦ by
       nlinarith [hv0 X, mul_nonneg (Nat.cast_nonneg X.card : (0 : ℝ) ≤ X.card) (hv0 X)]
@@ -120,12 +115,8 @@ theorem IsPairStage.abs_inner_le (hs : IsPairStage h I J μ Sm Λ 𝒞 C c A u V
     have hA0 : 0 ≤ A := le_trans (Finset.sum_nonneg fun X _ ↦
       mul_nonneg (Real.exp_pos _).le (hv0 X)) (h1 e)
     refine le_trans (le_of_eq (Finset.sum_congr rfl fun X _ ↦ ?_))
-      ((((h1.const_mul (r := θ⁻¹) (by positivity)).add h2) e).trans ?_)
-    · simp only [y]; ring
-    · have h3 : A ≤ A / θ := by rw [le_div_iff₀ hθ]; nlinarith
-      have h4 : 2 * A / θ = A / θ + A / θ := by ring
-      have h5 : θ⁻¹ * A = A / θ := by ring
-      rw [h4, h5]; linarith
+      ((((h1.add h2).const_mul (r := θ⁻¹) (by positivity)) e).trans (le_of_eq (by ring)))
+    simp only [y]; ring
   have hsum : ∀ b, Summable fun x ↦ h b x * ‖χ x‖ ^ 2 := fun b ↦
     Summable.of_nonneg_of_le (fun x ↦ mul_nonneg (hpos b x) (sq_nonneg _))
       (fun x ↦ mul_le_mul_of_nonneg_right (Finset.single_le_sum (fun b _ ↦ hpos b x)
@@ -143,17 +134,21 @@ theorem IsPairStage.abs_inner_le (hs : IsPairStage h I J μ Sm Λ 𝒞 C c A u V
     tsum_nonneg fun x ↦ mul_nonneg (hpos b x) (sq_nonneg _)
   have hX : ∀ X, |(⟪χ, withShift h I q V d X χ⟫_ℂ).re| ≤
       y X * ∑ b, (if I b ⊆ X then ∑' x, h b x * ‖χ x‖ ^ 2 else 0) := fun X ↦ by
-    rcases X.eq_empty_or_nonempty with rfl | hne
-    · have h1 : withShift h I q V d ∅ = 0 := by
-        have h2 := hs.mul_low ∅
-        rw [hp.lowCut_empty hI, mul_one] at h2
-        rw [withShift, h2, hs.shift_empty, Complex.ofReal_zero, zero_smul, add_zero]
+    by_cases hX0 : X = ∅ ∨ X ∉ 𝒮
+    · have h1 : withShift h I q V d X = 0 := by
+        have h2 := hs.mul_low X
+        have h3 : d X = 0 := by
+          rcases hX0 with rfl | h3
+          exacts [hs.shift_empty, h𝒞.eq_zero_of_notMem h3 (hs.shift_mem X)]
+        rw [hp.lowCut_of_or hI hX0, mul_one] at h2
+        rw [withShift, h2, h3, Complex.ofReal_zero, zero_smul, add_zero]
       rw [h1]
       simp only [_root_.zero_apply, inner_zero_right, Complex.zero_re, abs_zero]
       exact mul_nonneg (hy0 _) (Finset.sum_nonneg fun b _ ↦ by
         split_ifs
         exacts [hb0 b, le_rfl])
-    · have h1 := hasColumn_withShift hp hJ hθ hθ1 hne (hv0 X) (hr0 X) (hs.bounded.column X)
+    · push Not at hX0
+      have h1 := hasColumn_withShift hp hJ hθ hθ1 hX0.2 hX0.1 (hv0 X) (hr0 X) (hs.bounded.column X)
         (hs.mul_low X) (hs.shift_le X) hμ (hs.shift_large X)
       have h2 : IsSelfAdjoint (withShift h I q V d X) := (hs.isSelfAdjoint X).add
         (IsSelfAdjoint.smul (Complex.conj_ofReal _) (isSelfAdjoint_cut _))
@@ -194,8 +189,8 @@ variable {f : Finset 𝔼 → (B → ℝ) → B → ℝ}
 
 /-- The final stage: the interaction is transformed to a constant, a small remainder and an
 interaction that vanishes on the vacuum. -/
-private theorem exists_final_stage {κ₀ δ α η : ℝ} (h𝒞 : IsVacuumSpace h I a q Sm 𝒞 n₀)
-    (hp : IsVacuumPair h I J θ μ a q Sm Λ) (hC : IsExchange h I μ a q Sm 𝒞 C f) (hJ : 0 < J)
+private theorem exists_final_stage {κ₀ δ α η : ℝ} (h𝒞 : IsVacuumSpace h I a q 𝒮 Sm 𝒞 n₀)
+    (hp : IsVacuumPair h I J θ μ a q 𝒮 Sm Λ) (hC : IsExchange h I μ a q Sm 𝒞 C f) (hJ : 0 < J)
     (hθ : 0 < θ) (hθ1 : θ ≤ 1) (hμ : 0 < μ) (hI : ∀ b, (I b).Nonempty) (hn₀ : 0 < n₀)
     (hκ : 0 < κ₀) (hδ : 0 < δ) (hδ1 : δ ≤ 1) (hδκ : 16 * δ ≤ κ₀ / 2)
     (hV : IsBoundedFamily h I J 𝒞 V v) (hVs : ∀ X, IsSelfAdjoint (V X)) (hVe : V ∅ = 0)
@@ -319,7 +314,8 @@ private theorem exists_final_stage {κ₀ δ α η : ℝ} (h𝒞 : IsVacuumSpace
 
 /-- **A vacuum with a gap next to a false vacuum.** For all `κ₀ > 0` and `0 < θ ≤ 1` there are
 `a₀ > 0` and `C₀ ≥ 0` with `C₀ a₀ ≤ 1 / 4` and the following property. Let `h_b ≥ 0` be energies
-with a vacuum `a` and a false vacuum `q` whose energy is at least `μ |X|` inside `X`
+with a vacuum `a` and a false vacuum `q` whose energy is at least `θ μ |X|` inside `X`
+for the sets `X` of a class `𝒮`, for example connected sets
 (`LGT.PatternGap.IsVacuumPair`), `μ > 0`. Let `𝒞_X` be spaces of local operators that are constants
 on `a` and on `q` and do not connect them on fewer than `n₀` sites
 (`LGT.PatternGap.IsVacuumSpace`), and let `C` exchange `a` and `q`
@@ -339,12 +335,12 @@ The constants depend on `κ₀` and `θ` only, and not on `μ`. -/
 theorem exists_vacuum_transform {κ₀ : ℝ} (hκ : 0 < κ₀) {θ : ℝ} (hθ : 0 < θ) (hθ1 : θ ≤ 1) :
     ∃ a₀ C₀ : ℝ, 0 < a₀ ∧ 0 ≤ C₀ ∧ C₀ * a₀ ≤ 1 / 4 ∧ ∀ {𝔼 κ B : Type*} [Fintype 𝔼] [DecidableEq 𝔼]
       [Fintype B] {h : B → (𝔼 → κ) → ℝ} {I : B → Finset 𝔼} {a q : 𝔼 → κ} {J μ : ℝ} {n₀ : ℕ}
-      {Sm : Finset 𝔼 → Prop} {Λ : Finset 𝔼 → Set (B → ℝ)}
+      {𝒮 : Set (Finset 𝔼)} {Sm : Finset 𝔼 → Prop} {Λ : Finset 𝔼 → Set (B → ℝ)}
       {𝒞 : Finset 𝔼 → Submodule ℂ (ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ)}
       {C : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ} {f : Finset 𝔼 → (B → ℝ) → B → ℝ}
       {V : Finset 𝔼 → ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ} {v : Finset 𝔼 → ℝ} {α η : ℝ},
-      0 < J → 0 < μ → 0 < n₀ → (∀ b, (I b).Nonempty) → IsVacuumSpace h I a q Sm 𝒞 n₀ →
-      IsVacuumPair h I J θ μ a q Sm Λ → IsExchange h I μ a q Sm 𝒞 C f →
+      0 < J → 0 < μ → 0 < n₀ → (∀ b, (I b).Nonempty) → IsVacuumSpace h I a q 𝒮 Sm 𝒞 n₀ →
+      IsVacuumPair h I J θ μ a q 𝒮 Sm Λ → IsExchange h I μ a q Sm 𝒞 C f →
       IsBoundedFamily h I J 𝒞 V v → (∀ X, IsSelfAdjoint (V X)) → V ∅ = 0 →
       (∀ X, Sm X → HasEnergyColumn h I J X (V X - conj C (V X)) (μ / J * v X)) →
       HasWeight κ₀ v α → 0 ≤ α → α ≤ a₀ → 0 < η →
@@ -379,7 +375,7 @@ theorem exists_vacuum_transform {κ₀ : ℝ} (hκ : 0 < κ₀) {θ : ℝ} (hθ 
     lt_min (lt_min (by positivity) (by positivity)) (by positivity), hC0.le, ?_, ?_⟩
   · calc _ ≤ C₀ * (1 / (4 * C₀)) := mul_le_mul_of_nonneg_left (min_le_right _ _) hC0.le
       _ = 1 / 4 := by field_simp
-  intro 𝔼 κ B _ _ _ h I a q J μ n₀ Sm Λ 𝒞 C f V v α η hJ hμ hn₀ hI h𝒞 hp hC hV hVs hVe hVg hw hα0
+  intro 𝔼 κ B _ _ _ h I a q J μ n₀ 𝒮 Sm Λ 𝒞 C f V v α η hJ hμ hn₀ hI h𝒞 hp hC hV hVs hVe hVg hw hα0
     hα hη hη'
   have hα1 : 12000000000 * α ≤ θ ^ 2 * δ ^ 4 := by
     have h1 := hα.trans ((min_le_left _ _).trans (min_le_left _ _))
@@ -431,7 +427,9 @@ theorem exists_vacuum_transform {κ₀ : ℝ} (hκ : 0 < κ₀) {θ : ℝ} (hθ 
         rw [withShift, add_mul, h3, zero_add, smul_mul_assoc]
         rcases X.eq_empty_or_nonempty with rfl | hX
         · rw [hs'.shift_empty, Complex.ofReal_zero, zero_smul]
-        · rw [hp.vacCut_mul_vacCut_ne' hX, smul_zero]
+        · by_cases hXS : X ∈ 𝒮
+          · rw [hp.vacCut_mul_vacCut_ne' hXS hX, smul_zero]
+          · rw [h𝒞.eq_zero_of_notMem hXS (hs'.shift_mem X), Complex.ofReal_zero, zero_smul]
       rw [← h1]
       exact DFunLike.congr_fun h2 (U ψ)
     have h1 := hU.star_apply (χ := U ψ) (ξ := 0) fun x ↦ by
@@ -468,7 +466,7 @@ theorem exists_vacuum_transform {κ₀ : ℝ} (hκ : 0 < κ₀) {θ : ℝ} (hθ 
       refine h1.congr_fun fun x ↦ ?_
       rw [hξd x, RCLike.inner_apply, mul_assoc, Complex.mul_conj, Complex.normSq_eq_norm_sq,
         ← Complex.ofReal_mul, Complex.ofReal_re]
-    have h2 := hs'.abs_inner_le hp hJ hθ hθ1 hμ.le hI hc0 hχsum.summable
+    have h2 := hs'.abs_inner_le h𝒞 hp hJ hθ hθ1 hμ.le hI hc0 hχsum.summable
     have hn2 : ‖χ‖ = ‖ψ‖ := hUnorm ψ
     set D := ∑' x, (∑ b, h b x) * ‖χ x‖ ^ 2 with hD
     have hD0 : 0 ≤ D := tsum_nonneg fun x ↦

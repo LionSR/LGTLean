@@ -33,7 +33,7 @@ namespace PatternGap
 
 variable {𝔼 κ B : Type*} [DecidableEq 𝔼] [Fintype B] {h : B → (𝔼 → κ) → ℝ} {I : B → Finset 𝔼}
   {a q : 𝔼 → κ} {X : Finset 𝔼} {T : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ} {J θ μ τ o : ℝ}
-  {Sm : Finset 𝔼 → Prop} {Λ : Finset 𝔼 → Set (B → ℝ)}
+  {𝒮 : Set (Finset 𝔼)} {Sm : Finset 𝔼 → Prop} {Λ : Finset 𝔼 → Set (B → ℝ)}
   {𝒞 : Finset 𝔼 → Submodule ℂ (ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ)}
   {C : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ} {f : Finset 𝔼 → (B → ℝ) → B → ℝ}
 
@@ -83,10 +83,14 @@ theorem conj_vacCut (hX : Sm X) : conj C (vacCut h I a X) = vacCut h I q X := by
 theorem conj_vacCut' (hX : Sm X) : conj C (vacCut h I q X) = vacCut h I a X := by
   rw [vacCut, hC.cut X hX, hC.vacuum' hX]; rfl
 
-theorem conj_lowCut (hp : IsVacuumPair h I J θ μ a q Sm Λ) (hX : Sm X) (hne : X.Nonempty) :
+theorem conj_lowCut (hp : IsVacuumPair h I J θ μ a q 𝒮 Sm Λ) (hX : Sm X) (hne : X.Nonempty) :
     conj C (lowCut h I Λ X) = lowCut h I Λ X := by
   classical
-  rw [hp.lowCut_eq hne, ite_eq_left hX, conj_add, hC.conj_vacCut hX, hC.conj_vacCut' hX, add_comm]
+  by_cases hS : X ∈ 𝒮
+  swap
+  · rw [hp.lowCut_of_notMem hS, hC.conj_one]
+  rw [hp.lowCut_eq hS hne, ite_eq_left hX, conj_add, hC.conj_vacCut hX, hC.conj_vacCut' hX,
+    add_comm]
 
 /-- **The columns of the conjugated operator.** -/
 theorem hasColumn (hX : Sm X) {g w : (B → ℝ) → ℝ} (hT : HasColumn (energyLabel h I X) g T w) :
@@ -124,7 +128,7 @@ theorem hasColumn_const (hX : Sm X)
     (hT : HasColumn (energyLabel h I X) 1 T fun _ ↦ o) :
     HasColumn (energyLabel h I X) 1 (conj C T) fun _ ↦ o := hC.hasColumn hX hT
 
-theorem max_le (hp : IsVacuumPair h I J θ μ a q Sm Λ) (hX : Sm X) (x : 𝔼 → κ) :
+theorem max_le (hp : IsVacuumPair h I J θ μ a q 𝒮 Sm Λ) (hX : Sm X) (x : 𝔼 → κ) :
     max (labelEnergy (f X (energyLabel h I X x))) J ≤
       2 * max (labelEnergy (energyLabel h I X x)) J := by
   have h1 := (abs_le.1 (hC.energy X hX x)).2
@@ -168,7 +172,7 @@ theorem hasColumn_of_occur_left {g g' w : (B → ℝ) → ℝ} (hT : HasColumn (
     rw [h2, zero_mul, zero_mul, norm_zero, mul_zero, mul_zero]
 
 /-- **The bound relative to the energy.** -/
-theorem hasEnergyColumn (hp : IsVacuumPair h I J θ μ a q Sm Λ) (hJ : 0 < J) (hX : Sm X)
+theorem hasEnergyColumn (hp : IsVacuumPair h I J θ μ a q 𝒮 Sm Λ) (hJ : 0 < J) (hX : Sm X)
     (hτ : 0 ≤ τ) (hT : HasEnergyColumn h I J X T τ) :
     HasEnergyColumn h I J X (conj C T) (2 * τ) :=
   hasColumn_of_occur (hC.hasColumn hX hT)
@@ -176,7 +180,7 @@ theorem hasEnergyColumn (hp : IsVacuumPair h I J θ μ a q Sm Λ) (hJ : 0 < J) (
     fun l ↦ mul_nonneg (by positivity) (hJ.le.trans (le_max_right _ _))
 
 /-- **Operators that raise the energy by a bounded amount.** -/
-theorem hasRaise (hp : IsVacuumPair h I J θ μ a q Sm Λ) (hJ : 0 < J) (hX : Sm X)
+theorem hasRaise (hp : IsVacuumPair h I J θ μ a q 𝒮 Sm Λ) (hJ : 0 < J) (hX : Sm X)
     (ho : 0 ≤ o) (hT : HasRaise h I J X T o) : HasRaise h I J X (conj C T) (3 * o) where
   column := (hC.hasColumn_const hX hT.column).mono fun _ ↦ by linarith
   energy := by
@@ -205,7 +209,7 @@ theorem hasRaise (hp : IsVacuumPair h I J θ μ a q Sm Λ) (hJ : 0 < J) (hX : Sm
     linarith
 
 /-- **Creators from the vacuum become creators from the false vacuum.** -/
-theorem isCreatorAt (hp : IsVacuumPair h I J θ μ a q Sm Λ) (hX : Sm X) {t : B → ℝ}
+theorem isCreatorAt (hp : IsVacuumPair h I J θ μ a q 𝒮 Sm Λ) (hX : Sm X) {t : B → ℝ}
     (hadm : IsAdmissible h I X (conj C T)) (hT : IsCreatorAt h I a X T t) :
     IsCreatorAt h I q X (conj C T) t where
   admissible := hadm

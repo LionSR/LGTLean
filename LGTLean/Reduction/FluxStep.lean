@@ -186,7 +186,7 @@ theorem exists_flux_step (h𝒞 : IsPatternSpace h I 𝒞 n₀) (hJ : 0 < J)
           (2⁻¹ : ℂ) • commFamily (fluxGenerator I hJ hh T) (creatorPair h I T) X + Q X)) ∧
       (∀ (F : Submodule ℂ (ConfigL2 𝔼 κ)), IsClosed (F : Set (ConfigL2 𝔼 κ)) →
         (∀ X, ∀ A ∈ 𝒞 X, ∀ ψ ∈ F, A ψ ∈ F) → ∀ ψ ∈ F, U ψ ∈ F) ∧
-      IsQuasiLocal h I J 𝒞 c (c - 2 * δ) (132 * (u / δ)) U ∧ IsNearlyLocal 𝒞 (4 * u) U := by
+      IsQuasiLocalAbove h I J 𝒞 c (c - 2 * δ) (132 * (u / δ)) U ∧ IsNearlyLocal 𝒞 (4 * u) U := by
   classical
   have ha0 : 0 ≤ a := hu0.trans hua
   have he : Real.exp 1 ≤ 2.72 := Real.exp_one_lt_d9.le.trans (by norm_num)
@@ -351,7 +351,8 @@ theorem exists_flux_step (h𝒞 : IsPatternSpace h I 𝒞 n₀) (hJ : 0 < J)
     exact hFc.mem_of_tendsto h3 (Eventually.of_forall fun s ↦
       Submodule.sum_mem _ fun n _ ↦ Submodule.smul_mem _ _ (h2 n))
   · -- the local observables
-    refine (isQuasiLocal_exp h𝒞.toIsLocalSpace hJ hSm hSs ho0 hSo (by linarith) hδ how
+    refine fun 𝒞' h𝒞' hle ↦ (isQuasiLocal_exp h𝒞' hJ (fun X ↦ hle X (hSm X)) hSs ho0
+      hSo (by linarith) hδ how
       (by positivity) hsmall).mono (by linarith) ?_
     calc 24 * Real.exp 1 * (2 * u) / δ = Real.exp 1 * (48 * (u / δ)) := by ring
       _ ≤ 2.72 * (48 * (u / δ)) := mul_le_mul_of_nonneg_right he (by positivity)
