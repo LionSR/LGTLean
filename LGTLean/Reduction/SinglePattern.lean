@@ -38,7 +38,7 @@ namespace PatternGap
 
 section Space
 
-variable {𝔼 κ B : Type*} [Fintype 𝔼] [LinearOrder 𝔼] {h : B → (𝔼 → κ) → ℝ} {I : B → Finset 𝔼}
+variable {𝔼 κ B : Type*} [Fintype 𝔼] [DecidableEq 𝔼] {h : B → (𝔼 → κ) → ℝ} {I : B → Finset 𝔼}
   {q : 𝔼 → κ → ZMod 2} {r : 𝔼 → 𝔼 → Prop} [DecidableRel r]
   {𝒲 : Set (ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ)} {p : 𝔼 → κ}
 

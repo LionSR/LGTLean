@@ -156,6 +156,31 @@ variable (hU : ∀ g, D g ∈ Matrix.unitaryGroup n ℂ)
   (htr : ∀ g e x, Commute (diagonalEnd b fun k ↦ (u g e k : ℂ)) (leftHom D x) ∧
     Commute (diagonalEnd b fun k ↦ (u g e k : ℂ)) (rightHom D x))
 
+omit [Fintype V] [Fintype E] [LinearOrder n] [Nonempty n] [TopologicalSpace G] [CompactSpace G]
+  [MeasurableSpace G] [BorelSpace G] [IsTopologicalGroup G] in
+/-- The energies of both scales are functions of the sites of their supports. -/
+theorem bothEnergies_congr [Fintype E] (i : (E × Bool ⊕ (V ⊕ (E ⊕ V))) ⊕ (V ⊕ V))
+    (x y : E ⊕ V → κ × Finset n)
+    (h : ∀ c ∈ Sum.elim freeSupport (scaleSupport Λ s) i, x c = y c) :
+    Sum.elim (freeEnergy (n := n) o u s m₀ Ji) (scaleEnergy Λ s g D₁ W) i x =
+      Sum.elim (freeEnergy (n := n) o u s m₀ Ji) (scaleEnergy Λ s g D₁ W) i y := by
+  rcases i with i | i
+  · exact freeEnergy_congr i (h _ (Finset.mem_singleton_self _))
+  · exact scaleEnergy_congr i fun v hv ↦ by rw [h _ hv]
+
+omit [Fintype V] [Fintype E] [Nonempty n] [TopologicalSpace G] [CompactSpace G]
+  [MeasurableSpace G] [BorelSpace G] [IsTopologicalGroup G] in
+/-- A symmetry that preserves the numbers of the fermions preserves the energies of both scales. -/
+theorem bothEnergies_eq [Fintype V] [Fintype E]
+    {U : ConfigL2 (E ⊕ V) (κ × Finset n) →L[ℂ] ConfigL2 (E ⊕ V) (κ × Finset n)}
+    (hU : IsNumberSymmetry o u U) (i : (E × Bool ⊕ (V ⊕ (E ⊕ V))) ⊕ (V ⊕ V))
+    {x y : E ⊕ V → κ × Finset n} (h : U (ketL2 y) x ≠ 0) :
+    Sum.elim (freeEnergy (n := n) o u s m₀ Ji) (scaleEnergy Λ s g D₁ W) i x =
+      Sum.elim (freeEnergy (n := n) o u s m₀ Ji) (scaleEnergy Λ s g D₁ W) i y := by
+  rcases i with i | i
+  · exact hU.freeEnergy_eq i h
+  · exact scaleEnergy_congr i fun v _ ↦ hU.card_eq x y h v
+
 section Space
 
 include hb htr
@@ -179,24 +204,12 @@ theorem IsFreeModel.isPatternSpace_scale (hD₁ : D₁ ≠ 0) (n₀ : ℕ) :
       (Sum.elim freeSupport (scaleSupport Λ s)) (scaleSpace b Λ o u Ji m₀ s g D₁ W r) n₀ := by
   let _ := rankOrder r
   have hsym := fun U hU' ↦ isNumberSymmetry_of_mem_freeSymmetries (Λ := Λ) hU hb htr (U := U) hU'
-  have hcongr : ∀ (i : (E × Bool ⊕ (V ⊕ (E ⊕ V))) ⊕ (V ⊕ V)) (x y : E ⊕ V → κ × Finset n),
-      (∀ c ∈ Sum.elim freeSupport (scaleSupport Λ s) i, x c = y c) →
-      Sum.elim (freeEnergy (n := n) o u s m₀ Ji) (scaleEnergy Λ s g D₁ W) i x =
-        Sum.elim (freeEnergy (n := n) o u s m₀ Ji) (scaleEnergy Λ s g D₁ W) i y := by
-    rintro (i | i) x y h
-    · exact freeEnergy_congr i (h _ (Finset.mem_singleton_self _))
-    · exact scaleEnergy_congr i fun v hv ↦ by rw [h _ hv]
-  have hinv : ∀ U ∈ freeSymmetries (n := n) b Λ o,
-      ∀ (i : (E × Bool ⊕ (V ⊕ (E ⊕ V))) ⊕ (V ⊕ V)) (x y : E ⊕ V → κ × Finset n),
-      U (ketL2 y) x ≠ 0 →
-      Sum.elim (freeEnergy (n := n) o u s m₀ Ji) (scaleEnergy Λ s g D₁ W) i x =
-        Sum.elim (freeEnergy (n := n) o u s m₀ Ji) (scaleEnergy Λ s g D₁ W) i y := by
-    rintro U hU' (i | i) x y h
-    · exact (hsym U hU').freeEnergy_eq i h
-    · exact scaleEnergy_congr i fun v _ ↦ (hsym U hU').card_eq x y h v
-  exact isPatternSpace_of_single (p := uniformState n E o s g) (isOddOrder_vertexParity _ ∅)
-    (fun U hU' ↦ (hsym U hU').mem_unitary) hcongr hinv
-      (fun X x hx ↦ hm.eq_uniformState hD₁ X x hx) n₀
+  exact isPatternSpace_of_single (h := Sum.elim (freeEnergy o u s m₀ Ji) (scaleEnergy Λ s g D₁ W))
+    (I := Sum.elim freeSupport (scaleSupport Λ s)) (𝒲 := freeSymmetries (n := n) b Λ o)
+    (p := uniformState n E o s g) (isOddOrder_vertexParity (fockSign V n) ∅)
+    (fun U hU' ↦ (hsym U hU').mem_unitary) bothEnergies_congr
+      (fun U hU' i x y hxy ↦ bothEnergies_eq (hsym U hU') i hxy)
+        (fun X x hx ↦ hm.eq_uniformState hD₁ X x hx) n₀
 
 omit [Nonempty n] hU hb htr in
 /-- **The local operators of the first scale** are local operators on the larger sets. -/
