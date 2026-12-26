@@ -56,8 +56,8 @@ arXiv:1707.06434. The theorems on the gap are the library's own; they are not st
 sources, and the constants are not optimal.
 
 **Not claimed.** Nothing is said about hopping amplitudes of the order of `M` or `g²`, about weak
-coupling or about the continuum limit. The gap among the gauge-invariant states is bounded below, not
-computed; for example it is `2 M` for `t = 0` on the chain with masses `± M`.
+coupling or about the continuum limit. The gap among the gauge-invariant states is bounded below,
+not computed; for example it is `2 M` for `t = 0` on the chain with masses `± M`.
 
 ## Main definitions
 
