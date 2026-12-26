@@ -20,7 +20,8 @@ meson in `X` and on the singlets at the vertices with both colour indices in `X`
 The change of the energy can be negative: a quark that moves inwards shortens the string. In
 comparison with the string between static charges
 (`LGT.YangMills.MatterSites.isGappedReference_string`) only intervals are allowed. For the
-union of two small sets near the two ends there are changes without a change of the energy, since both quarks can move in the same direction.
+union of two small sets near the two ends there are changes without a change of the energy, since
+both quarks can move in the same direction.
 -/
 
 open Matrix ManyBody Module LGT.CompactGroup LGT.ProductVacuum LGT.FluxTail LGT.UniformTrotter

@@ -237,16 +237,14 @@ times the largest coupling. -/
 def torusStrength (N dim : ℕ) : ℝ := (12 * dim ^ 2 : ℕ) * Real.exp (4 : ℕ) * (2 * N)
 
 /-- The size of the terms that remain. -/
-private theorem exp_min_le {m : ℕ} {y g J k θ : ℝ} (hy : 0 ≤ y) (hm : m = ⌊y⌋₊) (hθ : 0 < θ)
+theorem exp_min_le {m : ℕ} {y g J k θ : ℝ} (hy : 0 ≤ y) (hm : y ≤ m + 1) (hθ : 0 < θ)
     (hk : 1 ≤ k) (hJ : J = k * θ) (hg : 0 < g) :
     Real.exp (-(1 / 4800 * min (m : ℝ) (g / J))) ≤
       3 * Real.exp (-(1 / (4800 * k) * min y (g / θ))) := by
   have hk0 : 0 < k := by linarith
   have h1 : 1 / k * min y (g / θ) - 1 ≤ min (m : ℝ) (g / J) := by
     refine le_min ?_ ?_
-    · have h2 := (Nat.lt_floor_add_one y).le
-      rw [← hm] at h2
-      have h3 : 1 / k * min y (g / θ) ≤ 1 * y := by
+    · have h3 : 1 / k * min y (g / θ) ≤ 1 * y := by
         refine mul_le_mul ?_ (min_le_left _ _) (le_min hy (by positivity)) zero_le_one
         rwa [div_le_one hk0]
       linarith
@@ -265,7 +263,7 @@ private theorem exp_min_le {m : ℕ} {y g J k θ : ℝ} (hy : 0 ≤ y) (hm : m =
         (Real.exp_pos _).le
 
 /-- The sizes in the bound of the dynamics. -/
-private theorem torus_sizes {k θ ε x y w s S₀ n₁ B : ℝ} {p : ℕ} (hk : 0 ≤ k) (hθ : 0 ≤ θ)
+theorem dynamics_sizes {k θ ε x y w s S₀ n₁ B : ℝ} {p : ℕ} (hk : 0 ≤ k) (hθ : 0 ≤ θ)
     (hε₀ : 0 ≤ ε) (hε : ε ≤ 3 * x) (hy : 0 ≤ y) (hw : 0 ≤ w) (hs : 0 ≤ s) (hS : 0 ≤ S₀)
     (hn : 0 ≤ n₁) (hB : 0 ≤ B) :
     54 * (k * θ) * ε * (y * ((p + 1) * 2 ^ p) * (w * s + 2) ^ p * (1 + 4 * (y * n₁) * S₀)) *
@@ -427,7 +425,8 @@ private theorem exists_isMetastableString_aux [Nonempty n] (hU : ∀ g, D g ∈ 
   have hw0 : 0 ≤ w := (filterSpeed_pos (by positivity) _ _).le
   set X := Real.exp (-(1 / (4800 * k) * min (M / (a * C A)) (a * C A / θ))) with hX
   have hX0 : 0 < X := Real.exp_pos _
-  have hε := exp_min_le (g := a * C A) (by positivity : 0 ≤ M / (a * C A)) rfl hθ hk1 rfl hac
+  have hε := exp_min_le (g := a * C A) (by positivity : 0 ≤ M / (a * C A))
+    (Nat.lt_floor_add_one _).le hθ hk1 rfl hac
   set K₁ : ℝ := 162 * k * ((dim + 1) * 4 ^ dim) * (1 + 4 * (12 * dim ^ 2 : ℕ) * shellSum dim)
     with hK₁
   have hK₁0 : 0 ≤ K₁ := by positivity
@@ -440,7 +439,7 @@ private theorem exists_isMetastableString_aux [Nonempty n] (hU : ∀ g, D g ∈ 
     have h1 := hdyn Y B hB (Y.card * ((dim + 1) * 2 ^ dim)) dim (by positivity)
       (card_union_ball_hypercubicTorus_le Y) s hs
     rw [hloc] at h1
-    exact h1.trans (torus_sizes hk0.le hθ.le (Real.exp_pos _).le hε (Nat.cast_nonneg _) hw0 hs hS
+    exact h1.trans (dynamics_sizes hk0.le hθ.le (Real.exp_pos _).le hε (Nat.cast_nonneg _) hw0 hs hS
       (Nat.cast_nonneg _) (norm_nonneg _))
   set K₂ : ℝ := 16 * k + 648 * k * ((dim + 1) * 4 ^ dim) *
     (1 + 4 * (12 * dim ^ 2 : ℕ) * shellSum dim) with hK₂
