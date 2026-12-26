@@ -138,6 +138,7 @@ import LGTLean.Examples.HiggsStringBreaking
 import LGTLean.Examples.HoppingNumbers
 import LGTLean.Examples.InvariantVacuumU1
 import LGTLean.Examples.LightQuarks
+import LGTLean.Examples.LoopLawReflection
 import LGTLean.Examples.LoopMethod
 import LGTLean.Examples.LoopMethodBosons
 import LGTLean.Examples.LoopMethodBound
