@@ -358,7 +358,8 @@ theorem loop_center (x : ℝ) : plaqInt μ x trace +
       plaqInt μ x fun W ↦ W.trace * star W.trace) = 0 := by
   have h := schwinger_dyson μ x (isCurveDeriv_trace (N := N)) 1
   have e : ∀ W : Matrix (Fin N) (Fin N) ℂ, sdTerm x trace
-      (fun _ ↦ Matrix.traceLinearMap (Fin N) ℂ ℂ) 1 W = ((1 * W.trace + 0 * W.trace) + (x / 2 * W.trace ^ 2 +
+      (fun _ ↦ Matrix.traceLinearMap (Fin N) ℂ ℂ) 1 W = ((1 * W.trace + 0 * W.trace) + (x / 2 *
+        W.trace ^ 2 +
         -(x / 2) * (W.trace * star W.trace))) * plaqWeight x W := fun W ↦ by
     rw [sdTerm, traceLinearMap_apply, Matrix.one_mul, Matrix.mul_one, trace_conjTranspose]; ring
   simp only [e] at h
