@@ -986,6 +986,7 @@ import LGTLean.Models.YangMills.FermionTranslation
 import LGTLean.Models.YangMills.FermionVacuumLink
 import LGTLean.Models.YangMills.Fermions
 import LGTLean.Models.YangMills.FillingCoupling
+import LGTLean.Models.YangMills.FluxReach
 import LGTLean.Models.YangMills.FluxSymmetry
 import LGTLean.Models.YangMills.FluxTail
 import LGTLean.Models.YangMills.FreeParity
@@ -1839,6 +1840,7 @@ import LGTLean.Reduction.ColourSinglet.Hamiltonian
 import LGTLean.Reduction.ColourSinglet.Hopping
 import LGTLean.Reduction.ColourSinglet.Truncation
 import LGTLean.Reduction.ColumnBound
+import LGTLean.Reduction.ColumnReach
 import LGTLean.Reduction.ColumnRelabel
 import LGTLean.Reduction.CommonEigenvector
 import LGTLean.Reduction.CommutingSymmetry
@@ -1975,6 +1977,7 @@ import LGTLean.Reduction.FiniteVolume
 import LGTLean.Reduction.FluxConversion
 import LGTLean.Reduction.FluxDuality
 import LGTLean.Reduction.FluxPotential
+import LGTLean.Reduction.FluxSecondOrder
 import LGTLean.Reduction.FluxSpread
 import LGTLean.Reduction.FluxStep
 import LGTLean.Reduction.FluxSteps
