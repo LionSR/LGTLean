@@ -637,6 +637,7 @@ import LGTLean.Gauge.Lattice
 import LGTLean.Gauge.LatticeIso
 import LGTLean.Gauge.LatticeIsoConfig
 import LGTLean.Gauge.LatticeSum
+import LGTLean.Gauge.Lattices.FourLinks
 import LGTLean.Gauge.Lattices.Girth
 import LGTLean.Gauge.Lattices.HypercubicBlocks
 import LGTLean.Gauge.Lattices.HypercubicBoxes
