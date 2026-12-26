@@ -247,6 +247,12 @@ For `C_1 C_2 ε ≤ ½` the expected weight of `K` is at most `C R³ e^{-θR/2}`
 
 At `λ = 0` the charges do not move. A set `Q` of charges contributes at most `e^{-2J|Q|u}` times the trace without charges, since the ratio of the traces is the mean of a product of links, which is at most `1`. So all charges together contribute at most the fraction `(1 + e^{-2Ju})^{L²} - 1`. The trace without charges is `4 e^{-uE_0}(1 + δ)`, `|δ| ≤ C L²(1 + u) e^{-cM}`, by the results for the pure theory. With `E = E_0 - 2L² ∫_0^λ z` this is (7.1) for `K log L ≤ u ≤ L`, and step 8 of 4.2 gives the four levels and the gap. ∎
 
+**In Lean: steps 6 and 8, as a reduction.** `LGT.Z2.exists_twoFieldOrder_of_timeStability` (`Examples/Z2Square/SecondField.lean`): for `a < l|β|`, `J > 0`, `λ ≥ 0`, if
+
+`|⟨Z_e⟩_{L,kL,s} - ⟨Z_e⟩_{L,L,s}| ≤ C e^{-cL}` for `k = 1, 2, 3`, all links `e` and `0 ≤ s ≤ λ` (`LGT.Z2.HasTimeStability`),
+
+then `H_λ` has on the space of all states four independent eigenvectors with energies within `C e^{-cL}`, and all eigenvectors outside their span are higher by at least `g > 0`, uniformly in `L`. **The hypothesis is not proved in Lean.** It follows on paper from the proposition and step 2. The proof in Lean is shorter than step 8 of 4.2: with `y_i = e^{-L(x_i - E)}` the sums of `y_i`, `y_i²`, `y_i³` are within `δ` of `4`, so `Σ_i y_i (1 - y_i)² ≤ 4δ`, and every `y_i` is close to `0` or to `1` (`LGT.TraceSpectrum.exists_card_eq_of_powerSums`). Only the times `L`, `2L`, `3L` are used, and no function `z(λ)`. The trace at `λ = 0` with all charges is bounded by `LGT.Z2.trace_chargedMatrix_le`. Steps 1 to 5 are not in Lean.
+
 **What is used.** The finite criterion (`a < l|β|`), the inequalities of Griffiths, FKG for random clusters, (F1) and (F2). Not used: the influence inequality, mixing for twisted signs, and a large `J`.
 
 **Where to look for an error.**
