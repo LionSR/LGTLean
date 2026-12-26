@@ -218,8 +218,8 @@ theorem matOp_sub_smul_one {ι : Type*} [Fintype ι] [DecidableEq ι] (B : Matri
     rw [matOp_ketL2_apply, matOp_ketL2_apply, Matrix.of_apply, ketL2_apply]
     split_ifs <;> simp
 
-/-- **The decay in a new frame**: for an isometry `T` that is close to the identity in the norms with
-weights, the matrix `T* t T` decays, and it is close to `t`. -/
+/-- **The decay in a new frame**: for an isometry `T` that is close to the identity in the norms
+with weights, the matrix `T* t T` decays, and it is close to `t`. -/
 private theorem decay_of_frame [DecidableEq ι] (hρ : ∀ i, ρ i i = 0) (hρ0 : ∀ i j, 0 ≤ ρ i j)
     (hρs : ∀ i j, ρ i j = ρ j i) (hρt : ∀ i j k, ρ i k ≤ ρ i j + ρ j k) (hκ : 0 ≤ κ) (hN0 : 0 ≤ N)
     (hN : ∀ i, ∑ j, Real.exp (-(κ / 2 * ρ i j)) ≤ N) {η : ℝ} (hη : 0 ≤ η) (hNη : N * η ≤ 1 / 40)

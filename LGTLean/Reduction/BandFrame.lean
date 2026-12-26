@@ -226,7 +226,8 @@ theorem bandCut_mul_inverse_mul (hJ : 0 < J) (hd0 : ∀ x, 0 ≤ d x) (hε : 0 �
   exact h1
 
 /-- The solution of the fixed point equation, to the second order. -/
-private theorem bandMap_second {𝓐 : Type*} [NormedRing 𝓐] {Q w S T y : 𝓐} (hy : bandMap Q w S T y = y) :
+private theorem bandMap_second {𝓐 : Type*} [NormedRing 𝓐] {Q w S T y : 𝓐}
+    (hy : bandMap Q w S T y = y) :
     Q * w * (Q + y) - (Q * w * Q - Q * w * S * w * Q) =
       Q * w * (T * y * Q * w * (Q + y) - S * w * y) := by
   have h1 : y = T * y * Q * w * (Q + y) - S * w * (Q + y) := hy.symm
@@ -256,6 +257,27 @@ private theorem norm_bandMap_second_le {𝓐 : Type*} [NormedRing 𝓐] {Q w S T
     (mul_le_mul hQ hw (norm_nonneg _) zero_le_one)
   exact ((norm_mul_le _ _).trans (mul_le_mul h4 ((norm_sub_le _ _).trans (add_le_add h2 h3))
     (norm_nonneg _) (by positivity))).trans (le_of_eq (by ring))
+
+private theorem bandCut_mul_mulOp_eq_zero {f : X → ℝ} {C : ℝ} (hf : ∀ x, |f x| ≤ C)
+    (h : ∀ x, d x = ε₀ → f x = 0) : bandCut d ε₀ * mulOp f C hf = 0 :=
+  ContinuousLinearMap.ext fun ψ ↦ lp.ext (funext fun x ↦ by
+    change bandCut d ε₀ (mulOp f C hf ψ) x = 0
+    rw [bandCut_apply]
+    split_ifs with hx
+    · change ((f x : ℝ) : ℂ) * ψ x = 0
+      rw [h x hx, Complex.ofReal_zero, zero_mul]
+    · rfl)
+
+private theorem smul_rootOp_mul_bandCut (hJ : 0 < J) (hd0 : ∀ x, 0 ≤ d x) (hε : 0 ≤ ε₀) :
+    ((√(ε₀ + J) : ℝ) : ℂ) • (rootOp d J hJ hd0 * bandCut d ε₀) = bandCut d ε₀ := by
+  have hcpos : 0 < √(ε₀ + J) := Real.sqrt_pos.2 (by linarith)
+  refine ContinuousLinearMap.ext fun ψ ↦ lp.ext (funext fun x ↦ ?_)
+  change ((√(ε₀ + J) : ℝ) : ℂ) * (((√(d x + J))⁻¹ : ℝ) * bandCut d ε₀ ψ x) = bandCut d ε₀ ψ x
+  rw [bandCut_apply]
+  split_ifs with h
+  · rw [h, ← mul_assoc, ← Complex.ofReal_mul, mul_inv_cancel₀ hcpos.ne', Complex.ofReal_one,
+      one_mul]
+  · rw [mul_zero, mul_zero]
 
 /-- **The invariant graph over an isolated band.** Let `R = (d + J)^{-1/2}`, `‖R K R‖ ≤ s`, and
 `8 (1 + (ε₀ + J) / δ) s ≤ 1`. There is an operator `Y` with `Q Y = 0`, `Y Q = Y` and
@@ -303,27 +325,9 @@ theorem exists_invariant_graph (hJ : 0 < J) (hd0 : ∀ x, 0 ≤ d x) (hε : 0 �
   have hr0 : 0 ≤ 4 * (q * s) := by positivity
   have hQQ : Q * Q = Q := bandCut_mul_self
   -- the products of functions
-  have hQS : Q * S = 0 := ContinuousLinearMap.ext fun ψ ↦ lp.ext (funext fun x ↦ by
-    change Q (S ψ) x = 0
-    rw [bandCut_apply]
-    split_ifs with h
-    · change ((bandS d J ε₀ x : ℝ) : ℂ) * ψ x = 0
-      rw [bandS, ite_eq_left h, Complex.ofReal_zero, zero_mul]
-    · rfl)
-  have hQT : Q * T = 0 := ContinuousLinearMap.ext fun ψ ↦ lp.ext (funext fun x ↦ by
-    change Q (T ψ) x = 0
-    rw [bandCut_apply]
-    split_ifs with h
-    · change ((bandT d J ε₀ x : ℝ) : ℂ) * ψ x = 0
-      rw [bandT, ite_eq_left h, Complex.ofReal_zero, zero_mul]
-    · rfl)
-  have hRQ : (c : ℂ) • (R * Q) = Q := ContinuousLinearMap.ext fun ψ ↦ lp.ext (funext fun x ↦ by
-    change (c : ℂ) * (((√(d x + J))⁻¹ : ℝ) * Q ψ x) = Q ψ x
-    rw [bandCut_apply]
-    split_ifs with h
-    · rw [h, ← mul_assoc, ← Complex.ofReal_mul, mul_inv_cancel₀ hcpos.ne', Complex.ofReal_one,
-        one_mul]
-    · rw [mul_zero, mul_zero])
+  have hQS : Q * S = 0 := bandCut_mul_mulOp_eq_zero _ fun x h ↦ by rw [bandS, ite_eq_left h]
+  have hQT : Q * T = 0 := bandCut_mul_mulOp_eq_zero _ fun x h ↦ by rw [bandT, ite_eq_left h]
+  have hRQ : (c : ℂ) • (R * Q) = Q := smul_rootOp_mul_bandCut hJ hd0 hε
   have hcomm : R * Q = Q * R := ContinuousLinearMap.ext fun ψ ↦ lp.ext (funext fun x ↦ by
     change (((√(d x + J))⁻¹ : ℝ) : ℂ) * Q ψ x = Q (R ψ) x
     rw [bandCut_apply, bandCut_apply]

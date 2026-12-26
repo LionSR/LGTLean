@@ -268,7 +268,9 @@ theorem exists_transform_second {κ₀ : ℝ} (hκ : 0 < κ₀) :
   -- the first step
   have hst := hV.isStage h𝒞 hJ hp hn₀ hm0 hm1 hVs hw ha0
   set A : ℝ := 16 / m * a with hA
-  have hA1 : A = a / δ / 3 := by rw [hA, hmδ, div_mul_eq_mul_div, div_div, div_eq_div_iff (by positivity) (by positivity)]; ring
+  have hA1 : A = a / δ / 3 := by
+    rw [hA, hmδ, div_mul_eq_mul_div, div_div, div_eq_div_iff (by positivity) (by positivity)]
+    ring
   obtain ⟨U₁, R₁, E₁, V₁, K₁, v₁, k₁, hs₁, hR₁, hU₁, hF₁, hQ₁, -, hN₁, Y₁, hY₁, hV₁⟩ :=
     hst.exists_next_second h𝒞 hJ hh hI hn₀ hp hδ0 hδ1 (by linarith) (hA1.trans_le z2) ha0
       (z1.trans_eq hA1.symm) z3

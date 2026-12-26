@@ -15,9 +15,8 @@ for a gauge group whose generators span the traceless matrices, such as `SU(N)`.
 
 * On a link that lies in one of them the state `W_l W_{l'} 1` has the electric energy of the
   defining representation; on a link that lies in neither of them there is no flux
-  (`LGT.YangMills.IsLinkBasis.loopOperator_mul_support_left`,
-  `LGT.YangMills.IsLinkBasis.loopOperator_mul_support_right`,
-  `LGT.YangMills.IsLinkBasis.loopOperator_mul_support_off`).
+  (`LGT.YangMills.IsLinkBasis.loopOperator_support_mem`,
+  `LGT.YangMills.IsLinkBasis.loopOperator_support_notMem`).
 * On a link that they follow in opposite directions there is no flux, or that of the adjoint
   representation, with the electric energy `N`
   (`LGT.YangMills.IsLinkBasis.loopOperator_mul_support_both`). The part without flux on this link is

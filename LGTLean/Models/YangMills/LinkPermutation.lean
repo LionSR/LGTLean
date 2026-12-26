@@ -24,10 +24,6 @@ noncomputable section
 
 namespace LGT
 
-/-- A permutation of the sites on the basis vectors. -/
-private theorem relabelL2_ketL2 {𝔼 κ : Type*} (τ : Equiv.Perm 𝔼) (y : 𝔼 → κ) :
-    relabelL2 τ (ketL2 y) = ketL2 (y ∘ τ.symm) := embedL2_ketL2 _ _
-
 namespace YangMills
 
 variable {G : Type*} [Group G] {n : Type*} [Fintype n] [DecidableEq n] {D : G →* Matrix n n ℂ}

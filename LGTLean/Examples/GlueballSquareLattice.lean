@@ -20,9 +20,9 @@ with a constant that does not depend on the volume. So the energies of the band 
 error of the third order.
 
 The estimates are those of the hopping matrix (`LGT.YangMills.exists_glueball_hopping`), summed over
-the torus. What is not shown: that the minimum of `ε` lies exactly at `k = 0`; the terms of the third
-order could move it by a momentum of the order `(θ / a)^{1/2}`, since it is not shown that `ε` is an
-even function. A comparison of the functions `ε` of two volumes is not made either.
+the torus. What is not shown: that the minimum of `ε` lies exactly at `k = 0`. The terms of the
+third order could move it, by a momentum of at most the order `(θ / a)^{1/2}` if `|Re β|` is of the
+order `θ`, since it is not shown that `ε` is an even function. A comparison of the functions `ε` of two volumes is not made either.
 -/
 
 open Finset Matrix ManyBody MeasureTheory LGT.CompactGroup LGT.FluxTail LGT.RepFunctions
@@ -233,8 +233,8 @@ theorem IsLinkBasis.IsGlueballBand.exists_le_energy_sub (hL : 5 ≤ L) (hK : 0 �
 end Band
 
 /-- **The dispersion relation of the glueball of `SU(2)` on the square lattice.** There are an
-orthonormal basis `b` of the functions of a link and constants `x₀, K, g > 0` and `K'` with the following
-property. On the torus of period `L ≥ 5` and dimension two let `β` be the coupling of all plaquettes,
+orthonormal basis `b` of the functions of a link and constants `x₀, K, g > 0` and `K'` with the
+following property. On the torus of period `L ≥ 5` and dimension two let `β` be the coupling of all plaquettes,
 `0 < a`, `0 < θ ≤ x₀ a` and `|β| ≤ θ`, and let `H = a Σ_e E_e² + Σ_p (β tr U_p + h.c.)`. Then there
 are the states `Ψ_0, …, Ψ_m` with the energies `E_0, …, E_m`, and the basis `Φ_p` of the span of
 `Ψ_1, …, Ψ_m` with the hopping matrix `t`, as in `LGT.YangMills.exists_glueball_hopping`, and the

@@ -23,8 +23,8 @@ The value is that of the second order of perturbation theory. The glueball at `q
 one appear at `p`, in either order: by way of the state without flux with the denominator `-3 a`, or
 by way of the state of both plaquettes, with the denominator `3 a` if they have no common link. The
 two terms then cancel. If there is a common link, its two fluxes combine to spin `0` or spin `1`, the
-denominators are `3 a / 2` and `7 a / 2`, and `(1/4) / (3 a / 2) + (3/4) / (7 a / 2) - 1 / (3 a) =
-1 / (21 a)` remains (`LGTLean/Models/YangMills/PlaquettePairsSU2.lean`).
+denominators are `3 a / 2` and `7 a / 2`, and
+`(1/4) / (3 a / 2) + (3/4) / (7 a / 2) - 1 / (3 a) = 1 / (21 a)` remains (`LGTLean/Models/YangMills/PlaquettePairsSU2.lean`).
 
 In two dimensions the matrix gives the dispersion relation
 (`LGTLean/Examples/GlueballSquareLattice.lean`).

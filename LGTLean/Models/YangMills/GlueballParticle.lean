@@ -379,8 +379,8 @@ theorem IsLinkBasis.magneticOperator_ofReal_mul {κ : Type*} {b : Module.Basis �
     Complex.conj_ofReal, smul_add, smul_smul, smul_smul]
 
 open Classical in
-/-- **The size of the second order.** In the setting of `LGT.YangMills.exists_glueball_frame` let the
-magnetic energy `B` have no matrix elements between the states `u_i`, and the value zero in the
+/-- **The size of the second order.** In the setting of `LGT.YangMills.exists_glueball_frame` let
+the magnetic energy `B` have no matrix elements between the states `u_i`, and the value zero in the
 state without flux. Then the second order of perturbation theory for `u_i` and `u_j` is at most
 `K (θ² / a) e^{-dist(i, j) / 2}`. No smallness of `θ / a` is needed, since the second order is
 quadratic in the couplings. -/

@@ -8,8 +8,8 @@ import LGTLean.Reduction.BlochMatrix
 /-!
 # Hopping between nearest neighbours, and the energies of plane waves
 
-* `LGT.blochMatrix_nearest`: if the hopping matrix `t` has the value `m` on the diagonal, `h` between
-  nearest neighbours of the torus and zero otherwise, then its matrix at the momentum `k` is
+* `LGT.blochMatrix_nearest`: if the hopping matrix `t` has the value `m` on the diagonal, `h`
+  between nearest neighbours of the torus and zero otherwise, then its matrix at the momentum `k` is
   `m + 2 h ∑_μ cos k_μ`.
 * `LGT.norm_blochMatrix_sub_nearest_le`: the same with an error, if `t` is such a matrix up to an
   error that decays exponentially.

@@ -201,6 +201,8 @@ import LGTLean.Examples.GaussLawCode
 import LGTLean.Examples.GaussianOverlap
 import LGTLean.Examples.GlueballBand
 import LGTLean.Examples.GlueballDispersion
+import LGTLean.Examples.GlueballHopping
+import LGTLean.Examples.GlueballSquareLattice
 import LGTLean.Examples.GraphFermionNetwork
 import LGTLean.Examples.HalfFillingRing
 import LGTLean.Examples.HiggsStringBreaking
@@ -700,6 +702,7 @@ import LGTLean.Gauge.Lattices.HypercubicOpen
 import LGTLean.Gauge.Lattices.HypercubicOpenDistance
 import LGTLean.Gauge.Lattices.HypercubicOpenPathDistance
 import LGTLean.Gauge.Lattices.HypercubicOpenSquareCount
+import LGTLean.Gauge.Lattices.HypercubicPlaquettePairs
 import LGTLean.Gauge.Lattices.HypercubicTermBalls
 import LGTLean.Gauge.Lattices.HypercubicTorus
 import LGTLean.Gauge.Lattices.HypercubicTorusBridgeless
@@ -1347,6 +1350,8 @@ import LGTLean.Models.YangMills.LoopCharacters
 import LGTLean.Models.YangMills.LoopHeights
 import LGTLean.Models.YangMills.LoopLaw
 import LGTLean.Models.YangMills.LoopOperator
+import LGTLean.Models.YangMills.LoopPairs
+import LGTLean.Models.YangMills.LoopPairsSU2
 import LGTLean.Models.YangMills.LoopStates
 import LGTLean.Models.YangMills.MassGap
 import LGTLean.Models.YangMills.MassGapSpecialUnitary
@@ -1378,6 +1383,7 @@ import LGTLean.Models.YangMills.PhysicalProjection
 import LGTLean.Models.YangMills.PhysicalSpace
 import LGTLean.Models.YangMills.PlanarConfinement
 import LGTLean.Models.YangMills.PlaquetteCut
+import LGTLean.Models.YangMills.PlaquettePairsSU2
 import LGTLean.Models.YangMills.PlaquettePotential
 import LGTLean.Models.YangMills.PlaquettePotentialRange
 import LGTLean.Models.YangMills.PlaquetteProducts
@@ -2076,6 +2082,7 @@ import LGTLean.Net.ZeroSumLattice
 import LGTLean.Realization.AbelianFlux
 import LGTLean.Realization.AbelianFluxInvariantOperators
 import LGTLean.Realization.AbelianFluxStagger
+import LGTLean.Realization.AdjointFlux
 import LGTLean.Realization.AuxiliaryU1
 import LGTLean.Realization.BackgroundExpansion
 import LGTLean.Realization.Bogoliubov
@@ -2320,6 +2327,7 @@ import LGTLean.Reduction.BandGraph
 import LGTLean.Reduction.BandLocality
 import LGTLean.Reduction.BandSpan
 import LGTLean.Reduction.BlochMatrix
+import LGTLean.Reduction.BlochNearest
 import LGTLean.Reduction.BlockEnergy
 import LGTLean.Reduction.BlockGauge
 import LGTLean.Reduction.BlockOperators
@@ -2727,7 +2735,11 @@ import LGTLean.Reduction.SchriefferWolff
 import LGTLean.Reduction.SchriefferWolffGround
 import LGTLean.Reduction.SchriefferWolffIteration
 import LGTLean.Reduction.SchriefferWolffSpectrum
+import LGTLean.Reduction.SecondOrderBand
 import LGTLean.Reduction.SecondOrderHopping
+import LGTLean.Reduction.SecondOrderIdentity
+import LGTLean.Reduction.SecondOrderStep
+import LGTLean.Reduction.SecondOrderTransform
 import LGTLean.Reduction.SecondScale
 import LGTLean.Reduction.SectorBounds
 import LGTLean.Reduction.SectorPenalty

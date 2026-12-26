@@ -101,8 +101,8 @@ theorem generator_ketL2_apply (hh : ∀ b x, h b x = 0 ∨ J ≤ h b x) (hJ : 0 
     · rw [(energy_of_creator hh hJ hA hAP hPA h2).1]
   change (invEnergy h I X J hJ hh * A) (ketL2 y) x -
     star (invEnergy h I X J hJ hh * A) (ketL2 y) x = _ * (A (ketL2 y) x + star A (ketL2 y) x)
-  rw [star_ketL2_apply, star_ketL2_apply, h1, h1, star_mul', Complex.star_def, Complex.conj_ofReal, mul_add,
-    ← neg_sub (∑ b, h b x) (∑ b, h b y), inv_neg]
+  rw [star_ketL2_apply, star_ketL2_apply, h1, h1, star_mul', Complex.star_def,
+    Complex.conj_ofReal, mul_add, ← neg_sub (∑ b, h b x) (∑ b, h b y), inv_neg]
   push_cast
   ring
 
@@ -134,8 +134,8 @@ theorem sum_normalPart (p : 𝔼 → κ) : ∑ X, normalPart h I p X (V X) =
 variable (h𝒞 : IsPatternSpace h I 𝒞 n₀) (hJ : 0 < J) (hh : ∀ b x, h b x = 0 ∨ J ≤ h b x)
 
 omit [Fintype B] [DecidableEq 𝔼] in
-/-- States of the same energy have no matrix elements of an operator that connects different energies
-only. -/
+/-- States of the same energy have no matrix elements of an operator that connects different
+energies only. -/
 theorem inner_eq_zero_of_apply {X : Type*} {d : X → ℝ} {A : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)}
     (hA : ∀ x y, d x = d y → A (ketL2 y) x = 0) {φ ψ : ℓ²(X, ℂ)} (hφ : ∀ x, φ x ≠ 0 → d x = ε)
     (hψ : ∀ x, ψ x ≠ 0 → d x = ε) : ⟪φ, A ψ⟫_ℂ = 0 := by
@@ -370,7 +370,7 @@ theorem inner_secondPart_sub (hn₀ : Fintype.card 𝔼 < n₀) {p : 𝔼 → κ
     simp only [secondPart, Finset.sum_add_distrib]
     rfl
   have h4 : ⟪φ, (∑ X, stepFirst h I N O₀ X) ψ⟫_ℂ = ⟪φ, (St * Nt - Nt * St) ψ⟫_ℂ := by
-    rw [hfirst, ContinuousLinearMap.add_apply, inner_add_right, hL, add_zero]
+    rw [hfirst, _root_.add_apply, inner_add_right, hL, add_zero]
   rw [h3, inner_add_right, h4, h2]
   linear_combination h1
 
