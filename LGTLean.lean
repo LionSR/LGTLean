@@ -10,6 +10,7 @@ import LGTLean.DualWeights.Gluing
 import LGTLean.DualWeights.NegativeTerm
 import LGTLean.DualWeights.NegativeWeight
 import LGTLean.DualWeights.ResolvedWeight
+import LGTLean.DualWeights.ScalarBaryons
 import LGTLean.DualWeights.SpecialUnitaryHaar
 import LGTLean.DualWeights.UnitaryTerm
 import LGTLean.Euclidean.ImaginaryUnits

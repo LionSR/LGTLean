@@ -76,6 +76,38 @@ for `|tr P| ≥ 1` and, in the Bernstein form, for `|tr P| ≤ 1`. For `N_f = 5`
 `cosh(3μ/T) - 1`, which is a sum of a square and positive terms. The positive factor `2^{-3 N_t N_f}` of the source is left
 out. The threshold `5.11` for fictitious noninteger `N_f` is not treated.
 
+## Scalar QCD at strong coupling with more than three flavors
+
+**The claim.** F. Bruckmann, J. Wellnhofer, arXiv:1710.08243, abstract, line 25: "For higher flavor number we analyse
+examples for a potential sign problem in the baryon sector and conjecture that all weights are positive upon exploring
+the current conservation of each flavor." Line 243: "In our opinion, these examples point at the positivity of all
+diagrammatic weights even for N_f > 3, when flavor dependent constraints, i.e., the conservation of each flavor current,
+are used at all sites. … Using these finer constraints means to break down the flavor-summed exponents {j,…,n̄} into
+flavor-dependent exponents through multinomials." The source proves positivity for `N_f ≤ 3`. A search in December 2026
+found no later paper that settles the question; it was not exhaustive.
+
+**Status: refuted in Lean for flavor-dependent exponents and `N_f ≥ 5`** (`LGTLean/DualWeights/ScalarBaryons.lean`,
+`weight_plaquette_neg`). Two baryons run around one plaquette. Their flavors are `125, 345` on the first link, `135, 245` on
+the second and `145, 235` on the last two. After the integration over the scalar fields the weight is negative, for every
+mass. There are no mesons, and every flavor current is conserved.
+
+*Proof.* The products `a = d₁₂₅ d₃₄₅`, `b = d₁₃₅ d₂₄₅`, `c = d₁₄₅ d₂₃₅` satisfy the Plücker relation `a - b + c = 0` and have the
+same norm. So `⟨a,b⟩ = ⟨b,c⟩ = D/2` and `⟨c,a⟩ = -D/2`, and the weight is `-D⁴/8` up to a positive factor. An exact computation with
+unit Gaussian weight gives `D = 48`.
+
+**What is not refuted.**
+
+- The conjecture can be read for the weights at given flavor-summed exponents, after the integration over the fields. In
+  the example the sum over the three pairs on every link is `tr G⁴ > 0` with the matrix `G` of the overlaps.
+- In that reading, mesons do not matter. With `Φ` the matrix of the fields of a site, `X, Y, Z` depend on `Φ Φ†` only, and
+  the determinants factor into a positive function of `Φ Φ†` and a part that depends on the flavor rotation. The sign is
+  that of a closed network of projectors on the representation of `U(N_f)` with `p` columns of length three.
+- For `N_f = 4` this projector is the symmetrizer on `p` copies of `ℂ⁴`, and the network is a sum of positive terms. So the
+  conjecture holds for `N_f = 4` in this reading. This is a proof on paper, not in Lean.
+- For `N_f = 5, 6` the networks tested numerically were all positive: up to seven sites with `p = 2` for `N_f = 5`, six
+  sites for `N_f = 6`, and up to six sites with `p = 3` for `N_f = 5` (random samples of graphs). This is open.
+- `N_f = 4` with flavor-dependent exponents was not decided.
+
 ## Others
 
 | Claim | Source | Remark |
