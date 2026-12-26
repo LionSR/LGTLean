@@ -130,6 +130,10 @@ their publishers. The top-level `LICENSE` does not apply to them.
 | [arXiv:2607.09580v1](https://arxiv.org/abs/2607.09580v1) | Thermalization in a Height-Conserving Quantum Dimer Model | J. Feng, J. Ren, Z. Yan | `main.tex` | non-exclusive-distrib 1.0 |
 | [arXiv:2011.10055v1](https://arxiv.org/abs/2011.10055v1) | Emergent Fracton Dynamics in a Non-Planar Dimer Model | J. Feldmeier, F. Pollmann, M. Knap | `main.tex` | non-exclusive-distrib 1.0 |
 | [arXiv:1404.6509v2](https://arxiv.org/abs/1404.6509v2) | Flip invariance for domino tilings of three-dimensional regions with two floors | P. H. Milet, N. C. Saldanha | `tilings3D_twofloors_artigo.tex` | non-exclusive-distrib 1.0 |
+| [arXiv:1912.12102v2](https://arxiv.org/abs/1912.12102v2) | Domino tilings of cylinders: the domino group and connected components under flips | N. C. Saldanha | `regulardisk.tex` | non-exclusive-distrib 1.0 |
+| [arXiv:2209.03109v3](https://arxiv.org/abs/2209.03109v3) | 3D domino tilings: irregular disks and connected components under flips | R. de Marreiros | `irregdisks.tex` | non-exclusive-distrib 1.0 |
+| [arXiv:2211.10935v1](https://arxiv.org/abs/2211.10935v1) | Components of domino tilings under flips in quadriculated cylinder and torus | Q. Liu, J. Wang, C. Li, H. Zhang | `dominotiling10.tex` | non-exclusive-distrib 1.0 |
+| [arXiv:1702.00798v3](https://arxiv.org/abs/1702.00798v3) | On the connectivity of spaces of three-dimensional tilings | J. Freire, C. Klivans, P. H. Milet, N. C. Saldanha | `twist-torus.tex` | non-exclusive-distrib 1.0 |
 | [arXiv:2405.08273v2](https://arxiv.org/abs/2405.08273v2) | From the Quantum Breakdown Model to the Lattice Gauge Theory | Y.-M. Hu, B. Lian | `revised_manuscript.tex` | non-exclusive-distrib 1.0 |
 | [arXiv:2604.12907v1](https://arxiv.org/abs/2604.12907v1) | Hilbert Space Fragmentation from Generalized Symmetries | T. Budde, M. Kristć Marinković, J. C. Pinto Barros | `main.tex` | CC BY 4.0 |
 

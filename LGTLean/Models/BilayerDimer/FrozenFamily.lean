@@ -24,11 +24,16 @@ loops and no charges; each of the `n` pieces can be chosen freely (`family`).
 flux density, since every set of labels has an exponentially small part of the states. Finer
 fragments only strengthen this. Its conclusion that the fragmentation is weak without flux needs in
 addition that one fragment dominates the states with the same labels, which is not discussed there
-and not decided here. In exact enumerations of small cylinders this is so.
+and not decided here.
 
-For simply connected regions with two floors it is known from Milet and Saldanha, arXiv:1404.6509v2,
-that the invariant does not determine the components in general, although it does so if there is
-more space; see `LGTLean/Models/BilayerDimer/Subcharges.lean`.
+**Earlier work.** For two simply connected floors Milet and Saldanha, arXiv:1404.6509v2, show that
+the invariant does not determine the components in general, although it does if there is more space;
+see `LGTLean/Models/BilayerDimer/Subcharges.lean`. That the number of components with the same twist
+is exponential is known for open strips with two floors and width at least 3: Saldanha,
+arXiv:1912.12102v2, `regulardisk.tex`, `lemma:thin`, and de Marreiros, arXiv:2209.03109v3,
+`irregdisks.tex`, `thm:sizecomp` and `thm:thinrectangles`. The ordered product used there has the
+`Q_φ`, `φ ≠ 0`, as exponent sums, so that the same follows for equal `Q_φ` on strips. The statement
+here is for the cylinder, which is not simply connected and has a flux, with an explicit family.
 -/
 
 open Finset

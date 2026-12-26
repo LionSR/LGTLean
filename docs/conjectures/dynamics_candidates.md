@@ -750,15 +750,36 @@ model is weakly fragmented without flux and strongly fragmented at finite flux d
 **What this does not change.** The components that the labels miss are small: the largest component for each
 value of the labels, summed over the values, has more than 98 % of the states in every case above, and 99.97 % for
 `5 × 4`. The conclusion of strong fragmentation at finite flux can only become stronger. The conclusion of
-weak fragmentation without flux needs that the largest set of labels is dominated by one component; the
-enumeration supports this for small sizes, and the source does not discuss it.
+weak fragmentation without flux needs that the largest set of labels is dominated by one component. The
+enumeration is of no help here, since these cylinders are too short; see "Proposed next" below.
 
-**What is known.** For regions with two equal simply connected floors the invariant is the polynomial `P_t(q)` of
-arXiv:1404.6509 (`tilings3D_twofloors_artigo.tex`, line 105), with the `Q_φ` as coefficients. By
-`tilings3D_facts.tex`, line 86, two tilings have the same polynomial exactly if they are connected by flips after
-both are placed in a larger box with two floors. So the labels are complete if there is more space, and it is
-known that they are not in general: the abstract says that the invariant "almost" characterizes the
-components. arXiv:2011.10055 does not cite this work. New would be the cylinder and the exponential number.
+**What is known.** The model is that of domino tilings of a region with two floors. arXiv:2011.10055 does not
+cite this literature.
+
+- *The invariant.* For two equal simply connected floors it is the polynomial `P_t(q)` of arXiv:1404.6509
+  (`tilings3D_twofloors_artigo.tex`, line 105), with the `Q_φ` as coefficients; the twist is `P_t'(1)`. By
+  `tilings3D_facts.tex`, line 86, two tilings have the same polynomial exactly if they are connected by flips
+  after both are placed in a larger box with two floors. Line 336 of the first file has two tilings of one box
+  with the same polynomial that are not connected.
+- *Exponentially many components with the same twist, on open strips with two floors and width at least 3.* This
+  is in arXiv:1912.12102 (`regulardisk.tex`, abstract, lines 261–268; lines 576–592; `lemma:thin`, line 1894),
+  and more precisely in arXiv:2209.03109 (`irregdisks.tex`): two random tilings are connected with a probability
+  `o(c^N)`, `c < 1` (`thm:sizecomp`, line 208, with line 220 for the strips), also under the condition of equal
+  twist (the remark after it). The components are distinguished by the ordered product `Φ` (line 649) of letters
+  `a_φ^{±1}`, one for every dimer between the floors, in a group where `a_m` and `a_n` commute only for close
+  `m`, `n` (`thm:thinrectangles`, line 230).
+- *The same for equal `Q_φ`.* The `Q_φ` with `φ ≠ 0` are the exponent sums of `Φ`, so exponentially many
+  components with the same `Q_φ` on open strips follow at once from `thm:thinrectangles`. This is not stated there.
+- *Cylinders and tori.* arXiv:2211.10935 (`dominotiling10.tex`, lines 65, 110, 260) treats cylinders and tori with
+  one floor only. arXiv:1702.00798 treats three-dimensional tori and other regions that are not simply connected:
+  flux and twist decide the connection after refinement; no number of components without refinement was found.
+
+**Not found in these papers**: the cylinder with two floors, whose cross-section is not simply connected and which
+has a winding flux, and an explicit family of `2^n` frozen states there with equal flux and equal `Q_φ`. The
+exponential number as a phenomenon is due to Saldanha and de Marreiros. The check covers the papers named here and, by
+searches in their sources, the companion papers of Milet and Saldanha, Milet's thesis and two later papers of
+Saldanha's group on disks, and two searches of the web. A paper of the group on tilings by slabs was only
+searched for words, and two further titles of this subject were not read.
 
 **Proved in Lean** (`LGTLean/Models/BilayerDimer/`):
 
@@ -772,6 +793,37 @@ components. arXiv:2011.10055 does not cite this work. New would be the cylinder 
 Not in Lean: the enumeration, and any statement on the size of the fragments. The states of the family have the
 flux `-3n`. No family without flux is given, though the enumeration has several components for one label there
 too, for example on `3 × 4` (9 components for 5 labels).
+
+### Proposed next: strong fragmentation without flux
+
+**Status: paper argument for the invariant, numerics for the size; not in Lean.** The source finds that without
+flux "the Hilbert space is only weakly fragmented" (line 503, also line 497), from the values of the `Q_φ`.
+The ordered product `Φ` speaks against this for fixed circumference.
+
+- *The invariant on the cylinder.* Order the dimers between the layers by `x` and take the letters `a_φ^{±1}`. For
+  the circumference `Y`, two such dimers in one column differ in `φ` by at most `Y/2 - 1`; let letters with at most
+  this difference commute. A flip that creates two dimers between the layers creates `a_φ a_φ^{-1}`, with only
+  commuting letters in between. So the reduced word is conserved. `scripts/bilayer_dimer_words.py`
+  confirms this for all states of the cylinders `2 × 4`, `3 × 4`, `4 × 4` and `2 × 6`.
+- *Numerics*, circumference 4, 4000 uniform samples for each length `X`, 161 to 610 of them with `W = 0`. The
+  length of the reduced word stays close to `0.033 X`, while `Σ_φ |Q_φ| / X` decreases:
+
+| `X` | word / `X`, `W = 0` | `Σ|Q_φ| / X`, `W = 0` | empty word, all `W` | empty word, `W = 0` |
+|---|---|---|---|---|
+| 50 | 0.039 | 0.038 | 0.284 | 0.298 |
+| 100 | 0.038 | 0.034 | 0.097 | 0.087 |
+| 200 | 0.035 | 0.029 | 0.0165 | 0.031 |
+| 400 | 0.033 | 0.025 | 0.001 | 0 of 224 |
+| 800 | 0.032 | 0.020 | 0 of 4000 | 0 of 161 |
+
+- *Why small cylinders do not show it.* There is one letter in about 30 columns. This is why one component has
+  more than 98 % of the states for each label in the table of the enumeration.
+- *What is missing.* A proof that every value of the word has an exponentially small part of the states with
+  `W = 0`. This is a bound of Kesten type for a random walk on a group that contains a free group, driven by a
+  Markov chain; `thm:sizecomp` of arXiv:2209.03109 is the corresponding theorem on open strips. The source uses
+  the circumference 6, where more letters commute; the exact check there is for length 2 in the script,
+  and for length 3 with a program that is not in the repository. For the
+  thermodynamic limit in both directions nothing is claimed.
 
 ### Looked at in the same search and not pursued
 
