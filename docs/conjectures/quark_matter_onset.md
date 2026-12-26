@@ -1,7 +1,7 @@
 # Quark matter in `SU(N)` at strong coupling: the onset and the first densities
 
 Status: section 1 is proved in Lean, and section 2 up to an error proportional to the volume (`LGTLean/Examples/BaryonOnset.lean`, `QuarkMatterDensity.lean`, `BaryonOnsetSecondOrder.lean`). The rest is
-perturbation theory on paper, with a numerical check of the one coefficient that matters.
+perturbation theory on paper, with a numerical check of `W`.
 
 Setting: `SU(N)`, one colour multiplet of quarks per vertex, `H = a Σ E² + Σ m_x ψ†ψ +` plaquettes `+` hopping, `m_x = ± M` staggered, all couplings at
 most `θ`, `σ = a C_F`, `D = 2M + σ`, chemical potential `μ`, torus of side `L`, dimension `d`. `A` is the sublattice with `m = +M` (empty at `μ = 0`), `B`
@@ -33,23 +33,43 @@ The proof uses that a link gains `t²(N - n_x)/D`, linear in the number `n_x` of
 
 ## 3. Fourth order: repulsion
 
-Take a filled vertex `z` of `B` with `k_z` empty neighbours. One quark of a given colour at `z` can hop to any of them: a two-level problem with the coupling `√k_z t` and the energy `D`, whose lowest energy is
-`-k_z t²/D + k_z² t⁴/D³`. The `N` colours at `z` are independent if they use different links. So the fourth order contains
+**Correction (2026-12-26).** An earlier version had `W = 2 N t⁴/D³`. It left out process 3b below, and its numerical check compared with a cluster in which the filled neighbour is absent, so it could not see this. The sign and
+the staircase do not change.
 
-`(N t⁴/D³) Σ_{z ∈ B} k_z²`,
+`W = 2 N t⁴/D³ + N t⁴/(σ D²) > 0`
 
-and a pair of empty vertices with a common neighbour in `B` has the energy `W = 2 N t⁴/D³ > 0`; the same for a pair of filled ones, since `k_z = 2d - n_z`. What this leaves out does not depend on pairs of
-vertices of `A`: two quarks on one link, whose energy is not `2D`, and two quarks from different vertices of `B` at one vertex of `A` give terms for one vertex of `A`, which shift `μ_c`.
+is the energy of a pair of filled vertices of `A` with a common neighbour in `B`. Setting for the list: gauge-invariant states, `N ≥ 3`, `L ≥ 4`, all `|t_e| = t`, all `|β_p|` equal. A state without flux is a colour singlet at every vertex, so a vertex
+of `A` has `0` or `N` quarks, `b_x = 0, 1`; a number between them needs flux at the vertex, and so an energy of at least `σ`.
 
-The same from the series: the connected part of the second order squared is `+2 (N t²)²/D³`, and the two hops, done in two orders and undone in two orders with the energy `2D` in between, give
-`-4 ‖T_x T_y Ψ‖²/(D · 2D · D)` with `‖T_x T_y Ψ‖² = N(N - 1) t⁴`, not `N² t⁴`, because the two quarks leave the same vertex and have different colours. The sum is `(2 t⁴/D³)(N² - N(N - 1)) = W`.
+In every order the flux of each link has to return to zero, so with `a` factors `U_e` and `b` factors `U_e†` on a link, `a ≡ b mod N`, and the number of quarks at every vertex has to return as well. Terms on two parts that share no link
+and no vertex, and more generally that commute and have additive energies, cancel.
 
-The exclusion principle at the vertex between them makes two empty vertices, and so two baryons, **repel**. Exact diagonalisation of the cluster of one filled and two empty vertices for `N = 2, 3`
-(`numerics/quark_matter_repulsion.py`) gives the ratios 0.996 and 0.995 to this formula at `t = 0.05`, `M = 1`, `σ = 0.7`, and tends to one like `t²`.
+| order | terms | depends on |
+|---|---|---|
+| `t²` | a hop and its return | one `b_x` |
+| `β²`, `β³` (`N = 3`), `β⁴` | plaquettes only | nothing |
+| `t²β`, `t³`, `t³β`, `tβ^k` | none: a flux or a number of quarks does not return (`t³` for `N = 3` moves a baryon from `B` to `A`, energy `6M`) | – |
+| `t²β²` | the two hops are on one link `e`, and the plaquette appears twice; connected only if `e ∈ p` | one `b_x`, the end of `e` in `A` |
+| `t⁴`, 1 | one link four times | one `b_x` |
+| `t⁴`, 2 | two links that meet at a vertex of `A` | one `b_x` |
+| `t⁴`, 3a | two links from `z ∈ B` to empty vertices `x`, `x'` | `(1 - b_x)(1 - b_x')` |
+| `t⁴`, 3b | `z ∈ B` between an empty `x'` and a filled `x`: a quark goes from `z` to `x'`, a quark from `x` fills the hole at `z`, and both return | `b_x (1 - b_x')` and the same exchanged |
+| `t⁴`, second order squared | links that meet at `z` | `(1 - b_x)(1 - b_x')` |
 
-**Other terms of fourth order.** Checked to be absent or of higher order: a loop of four hops around a plaquette leaves flux on its four links and has to be closed by the plaquette term, order `t⁴β`; a baryon moves from one vertex of `A` to another through the filled vertex
-between them: its `N` quarks go to the empty vertex and are replaced, `2N` hops, order `t^{2N}`. For `N ≥ 3` both are smaller than `W` if all couplings are of one order. **For `N = 2` the motion is of the order
-`t⁴` of `W`**, and what follows does not apply.
+*The mixed terms* `t²β²`: a hop on each of two different links of a plaquette would leave the flux of one factor `U` on these links, whatever the plaquette does, since the other links of the plaquette need as many `U_p` as `U_p†`. So the
+two vertices of `A` of a plaquette are not coupled in this order. They are at the order `t⁴β`.
+
+*3a and the second order squared.* One quark of a given colour at `z` with `k` empty neighbours is a two-level problem with the coupling `√k t` and the energy `D`: `-k t²/D + k² t⁴/D³`. For the `N` colours, `N t⁴/D³` times `k²`, so
+`2 N t⁴/D³` for each pair of empty vertices. The colours at `z` are independent if they use different links.
+
+*3b.* After the first hop the energy is `D`, after the second one `2σ`: the vertex `z` is filled again, and there is flux on the two links. The norm squared after two hops is `N t⁴`. The energy is `-N t⁴/(D · 2σ · D)` for a pair of a filled
+and an empty vertex.
+
+In terms of `b_x b_x'` both have the same sign, `W = 2 N t⁴/D³ + 2 · N t⁴/(2 σ D²)`. Exact diagonalisation of a vertex `z` with two neighbours, `W = E(0,0) + E(1,1) - E(1,0) - E(0,1)`, for `N = 2, 3`
+(`numerics/quark_matter_repulsion.py`) gives between 0.995 and 0.999 of this formula at `t = 0.05` for `(M, σ) = (1, 0.7)` and `(1, 2)`; the deviation falls like `t²`.
+
+The terms that depend on one `b_x` add up to `κ₀ |V| + κ₁ Σ_x b_x` by translation invariance and move `μ_c` by a multiple of `κ₁`, of fourth order. They are not computed here. Of higher order: a loop of four hops around a plaquette, closed by the
+plaquette term, `t⁴β`; and the motion of a baryon from one vertex of `A` to the next one, `t^{2N}`. **For `N = 2` the motion is of the order `t⁴` of `W`**, and what follows does not apply.
 
 ## 4. The densities for `N ≥ 3`: a staircase, not one jump
 
@@ -62,7 +82,7 @@ It is convex in `n_z`, so the minimum has `n_z` constant. Each term is least for
 
 `k/(2d)` of the vertices of `A` filled, `k = 0, 1, …, 2d`, with the steps at `μ = μ_c + (2dW/N) k`, `k = 0, …, 2d - 1`.
 
-There are `2d` jumps instead of one, each of `1/(2d)` of the full jump, in a window of width `(2d - 1) 4 d t⁴/D³`. Between the jumps the density does not change.
+There are `2d` jumps instead of one, each of `1/(2d)` of the full jump, in a window of width `(2d - 1) 2 d W/N`. Between the jumps the density does not change.
 
 - `d = 1`: one intermediate density, every second vertex of `A` filled, a crystal with two ground states.
 - `d ≥ 2`: many arrangements have the same `n_z = k`. For `d = 2`, `k = 1` they are the packings in which every 2 × 2 block of `A` has one baryon; rows can slide. Whether higher orders select a crystal is open, and
