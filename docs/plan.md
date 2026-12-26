@@ -2924,6 +2924,11 @@ Stage 16, started:
 - [x] one basis of the low space for the densities at all vertices, on every connected lattice with two colours: up to
   `ε` the matrices of all `n_v/N` are those of the two patterns (`LGT.YangMills.HasTwoVacua`; the general theorem is
   `LGT.PatternGap.exists_basis_near_patterns`, `Reduction/PatternBasis.lean`)
+- [x] the two vacua on `ℤ^D`: along a sequence of even sizes they converge on the C*-algebra of the local operators to
+  two states with opposite staggered densities (`Examples/MasslessVacuaInfinite.lean`,
+  `LGT.YangMills.exists_limits_massless_torus`; compactness for tight sequences on countably many sites in
+  `Reduction/{CompactStates,ConfigLimitState}.lean`, to be moved to QICLean)
+- [ ] these limits as ground states of the dynamics on `ℤ^D`, with a gap, and without a subsequence
 - [x] pure `SU(N)` without truncation, the electric energy alone: the gap of one link is
   `C_F = (N² − 1)/(2N)`, the least nonzero eigenvalue of `H_E` on gauge-invariant states is `(g²/2) C_F` times
   the girth, and the energy of a static quark and antiquark is `(g²/2) C_F dist(x, y)`
@@ -3991,6 +3996,13 @@ The same in every dimension, for a cross section of any size (`Reduction/{Charge
 with the gap `Δ` on the gauge-invariant states has an integer number of baryons in every layer
 (`LGT.YangMills.IsLinkBasis.exists_dvd_of_gap_torus`). The files in `Reduction/` mention no gauge theory and are to be
 moved to QICLean. Left: several nearly degenerate vacua.
+
+Quarks with a small staggered mass at strong coupling (`Reduction/{VacuumPair,VacuumPairGap,VacuumExchangeSpace}.lean`,
+`Models/YangMills/{PatternMass,PatternMassSpace}.lean`, `Examples/{PatternMassTerms,MassiveVacuum,MassiveVacuumTorus}.lean`,
+record in [`conjectures/two_pattern_gap_with_mass.md`](conjectures/two_pattern_gap_with_mass.md)): one vacuum with a gap
+that does not close with the mass, or a vacuum and a false vacuum in a small volume, for every `0 < m ≤ x₀ θ`
+(`LGT.YangMills.exists_lowStates_torus_mass`). Left: the density in the vacuum, its entropy, and the comparison with the
+theorems for larger masses.
 
 Thermal states with fermions as contractions of even fermionic operators (`Gauge/DoubledSign.lean`,
 `States/PEPS/Fermionic/DensityNetwork.lean`, `Examples/DensityOperatorNetwork.lean`, record in section 3 of

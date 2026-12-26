@@ -39,8 +39,9 @@ namespace LGT
 
 namespace PatternGap
 
-variable {𝔼 κ B : Type*} [Fintype 𝔼] [DecidableEq 𝔼] {h h' : B → (𝔼 → κ) → ℝ}
-  {I I' : B → Finset 𝔼} {p : 𝔼 → κ → ZMod 2} {r : 𝔼 → 𝔼 → Prop} [DecidableRel r]
+variable {𝔼 κ B B' : Type*} [Fintype 𝔼] [DecidableEq 𝔼] {h : B → (𝔼 → κ) → ℝ}
+  {h' : B' → (𝔼 → κ) → ℝ} {I : B → Finset 𝔼} {I' : B' → Finset 𝔼}
+  {p : 𝔼 → κ → ZMod 2} {r : 𝔼 → 𝔼 → Prop} [DecidableRel r]
   {𝒮 : Set (Finset 𝔼)} {𝒲 : Set (ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ)}
   {C : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ} {n₀ : ℕ} {p₀ p₁ : 𝔼 → κ}
   {X Y : Finset 𝔼} {A : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ}
@@ -277,7 +278,7 @@ theorem diagonal_mul_mem_symmetricSpace
     (hh : ∀ b x y, (∀ e ∈ I' b, x e = y e) → h' b x = h' b y)
     (hCh : ∀ U ∈ 𝒲, ∀ b x y, U (ketL2 y) x ≠ 0 → h' b x = h' b y)
     (hA : A ∈ symmetricSpace h I p r 𝒮 𝒲 X)
-    {D : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ} {g : (B → ℝ) → ℂ}
+    {D : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ} {g : (B' → ℝ) → ℂ}
     (hD : ∀ ψ x, D ψ x = g (energyLabel h' I' X x) * ψ x) :
     D * A ∈ symmetricSpace h I p r 𝒮 𝒲 X := by
   by_cases hX : X ∈ 𝒮
@@ -295,12 +296,10 @@ theorem diagonal_mul_mem_symmetricSpace
   · rw [eq_zero_of_mem_symmetricSpace hX hA, mul_zero]
     exact zero_mem _
 
-variable [Fintype B]
-
 /-- **The same spaces for other energies** `h'` that the symmetry preserves, if the operators on `X`
 do not change those that are not inside `X`. There is no condition on the patterns of `h'`, and
 `n₀ = 0`. -/
-theorem isPatternSpace_symmetricSpace_zero (hr : IsOddOrder (X := fun _ : 𝔼 ↦ κ) p r)
+theorem isPatternSpace_symmetricSpace_zero [Fintype B'] (hr : IsOddOrder (X := fun _ : 𝔼 ↦ κ) p r)
     (hU : ∀ X ∈ 𝒮, ∀ Y ∈ 𝒮, (X ∩ Y).Nonempty → X ∪ Y ∈ 𝒮)
     (hC : ∀ U ∈ 𝒲, U ∈ unitary (ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ))
     (hh' : ∀ X ∈ 𝒮, ∀ A ∈ symmetricSpace h I p r 𝒮 𝒲 X, IsAdmissible h' I' X A)
@@ -313,7 +312,7 @@ theorem isPatternSpace_symmetricSpace_zero (hr : IsOddOrder (X := fun _ : 𝔼 �
 
 /-- **The spaces of the local operators with the symmetry satisfy the hypotheses of the theorem on
 the gap above several patterns.** -/
-theorem isPatternSpace_symmetricSpace (hr : IsOddOrder (X := fun _ : 𝔼 ↦ κ) p r)
+theorem isPatternSpace_symmetricSpace [Fintype B] (hr : IsOddOrder (X := fun _ : 𝔼 ↦ κ) p r)
     (hU : ∀ X ∈ 𝒮, ∀ Y ∈ 𝒮, (X ∩ Y).Nonempty → X ∪ Y ∈ 𝒮)
     (hC : ∀ U ∈ 𝒲, U ∈ unitary (ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ))
     (hh : ∀ b x y, (∀ e ∈ I b, x e = y e) → h b x = h b y)

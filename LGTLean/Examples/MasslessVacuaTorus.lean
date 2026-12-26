@@ -29,9 +29,9 @@ hypercubic torus `(ℤ/L)^D`, without a truncation of the links:
 * in all states of the span of the two eigenvectors the mean of `E_e²` is at most `ε` for every
   link;
 * **the span has one orthonormal basis `φ_A`, `φ_B` that shows the staggered density at all
-  vertices**: `⟨φ_A, n_v φ_A⟩ / N` is at least `1 - ε` on one sublattice and at most `ε` on the
-  other, conversely for `φ_B`, and the matrix elements of `n_v / N` between `φ_A` and `φ_B` are at
-  most `ε`. The density breaks the charge conjugation;
+  vertices**: `⟨φ_A, n_v φ_A⟩ / N` is at least `1 - ε` on the even and at most `ε` on the odd
+  vertices, conversely for `φ_B`, and the matrix elements of `n_v / N` between the two are at most
+  `ε`. The density breaks the charge conjugation;
 * for every single vertex there is also an orthonormal basis in which the density is diagonal, with
   two values `m` and `1 - m` at a distance of at least `1 - ε`.
 
@@ -479,9 +479,10 @@ property. Let `L ≥ L₀` be even, let the hopping amplitudes `t_e` on the toru
 `|t_e| = θ`, `0 < θ ≤ x₀ a`, and let the coefficients of the plaquettes be real with `|β_p| ≤ K θ`.
 Then the Kogut–Susskind Hamiltonian with one species of massless fermions and no truncation has two
 vacua (`LGT.YangMills.HasTwoVacua`) on the gauge-invariant states, with a splitting of at most
-`6 (D + 1) L^D e^{-L^D/2} j` and the gap `(1 - ε) 2 D N j`, `j = θ²/(a C_F)`. The staggered density
-of the vacua is that of the two-colouring `s` of the torus, which is unique up to the exchange of
-the colours.
+`6 (D + 1) L^D e^{-L^D/2} j` and the gap `(1 - ε) 2 D N j`, `j = θ²/(a C_F)`. One basis
+`φ_0`, `φ_1` shows the staggered density: up to `ε`, `φ_0` has the density one at the vertices with
+an even sum of the coordinates (`LGT.YangMills.MatterSites.evenVertex`) and zero at the others,
+conversely for `φ_1`.
 
 `x₀` and `L₀` depend on `N`, `D`, `K` and `ε` only. -/
 theorem exists_hasTwoVacua_torus {N : ℕ} (hN : 3 ≤ N)
@@ -494,13 +495,13 @@ theorem exists_hasTwoVacua_torus {N : ℕ} (hN : 3 ≤ N)
         (fundamentalCasimir (Fin N)) ∧
       ∀ (D : ℕ), 1 ≤ D → ∀ (K ε : ℝ), 1 ≤ K → 0 < ε → ε < 1 →
       ∃ (x₀ : ℝ) (L₀ : ℕ), 0 < x₀ ∧ ∀ (L : ℕ) [NeZero L], Even L → L₀ ≤ L →
-        ∃ s : (Fin D → ZMod L) → Bool, (∀ x i, s (x + Pi.single i 1) = !s x) ∧
         ∀ {a θ : ℝ} {t : (Fin D → ZMod L) × Fin D → ℂ}
           {β : (Fin D → ZMod L) × {μν : Fin D × Fin D // μν.1 < μν.2} → ℂ}
           (r : (Fin D → ZMod L) ↪ ℕ),
         0 < a → 0 < θ → θ ≤ x₀ * a → (∀ e, star (t e) = t e) → (∀ e, ‖t e‖ = θ) →
         (∀ p, star (β p) = β p) → (∀ p, ‖β p‖ ≤ K * θ) →
-        HasTwoVacua b ev o (hypercubicTorus L D) (hypercubicSquares L D) β t a r s
+        HasTwoVacua b ev o (hypercubicTorus L D) (hypercubicSquares L D) β t a r
+          (evenVertex L D)
           (6 * ((D + 1) * L ^ D) * Real.exp (-(L ^ D / 2)) *
             (θ ^ 2 / (a * fundamentalCasimir (Fin N))))
           ((1 - ε) * (2 * D * N) * (θ ^ 2 / (a * fundamentalCasimir (Fin N)))) ε := by
@@ -509,20 +510,18 @@ theorem exists_hasTwoVacua_torus {N : ℕ} (hN : 3 ≤ N)
   have hD0 : (1 : ℝ) ≤ D := by exact_mod_cast hD
   obtain ⟨x₀, n₀, hx₀, H⟩ := H (12 * D) (12 * D ^ 2) (D + 1) (w := 2 * D) (by linarith) hK hε hε1
   refine ⟨x₀, max n₀ 2, hx₀, ?_⟩
-  intro L _ hLeven hL
+  intro L _ hLeven hL a θ t β r ha hθ hθa ht hteq hβ hβle
   have hL2 : 2 ≤ L := (le_max_right _ _).trans hL
   have : Fact (1 < L) := ⟨hL2⟩
   have : Nonempty (Fin D) := ⟨⟨0, hD⟩⟩
   have : Nontrivial (ZMod L) := ZMod.nontrivial_iff.2 (by omega)
-  obtain ⟨s, hs⟩ := exists_twoColouring (D := D) hLeven
-  refine ⟨s, fun x i ↦ hs (x, i), ?_⟩
-  intro a θ t β r ha hθ hθa ht hteq hβ hβle
+  have hs := evenVertex_dst (D := D) hLeven
   have hcardV : Fintype.card (Fin D → ZMod L) = L ^ D := by simp [ZMod.card]
   have hcard : Fintype.card (((Fin D → ZMod L) × Fin D) ⊕ (Fin D → ZMod L)) =
       (D + 1) * Fintype.card (Fin D → ZMod L) := by
     rw [Fintype.card_sum, Fintype.card_prod, Fintype.card_fin]; ring
   have h := H (Λ := hypercubicTorus L D) (plaq := hypercubicSquares L D) (β := β) (t := t)
-    (s := s) r
+    (s := evenVertex L D) r
     (by rw [hcardV]; exact ((le_max_left _ _).trans hL).trans (Nat.le_self_pow (by omega) L)) hcard
     hs (MatterSites.hypercubicTorus_connected hL2) (fun p ↦ (hypercubicSquares_nodup p).1)
     (fun p ↦ (hypercubicSquares_nodup p).2)
