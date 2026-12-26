@@ -1519,11 +1519,13 @@ import LGTLean.Net.AncillaLoops
 import LGTLean.Net.AngleMonotone
 import LGTLean.Net.AveragedEvolution
 import LGTLean.Net.AveragedGenerator
+import LGTLean.Net.BadShell
 import LGTLean.Net.BallPoincare
 import LGTLean.Net.BasisAdjoint
 import LGTLean.Net.BasisCompression
 import LGTLean.Net.BasisInner
 import LGTLean.Net.BasisL2
+import LGTLean.Net.BlockConnections
 import LGTLean.Net.BlockLevels
 import LGTLean.Net.BlockSchurTest
 import LGTLean.Net.BlockShift
@@ -1558,7 +1560,6 @@ import LGTLean.Net.ClusterChains
 import LGTLean.Net.ClusterCounting
 import LGTLean.Net.ClusterGrowth
 import LGTLean.Net.ClusterLinking
-import LGTLean.Net.ClusterWeights
 import LGTLean.Net.ColouredSurface
 import LGTLean.Net.ColumnChain
 import LGTLean.Net.ColumnChainDegree
