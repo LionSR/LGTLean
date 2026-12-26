@@ -27,7 +27,8 @@ its outer side.
   and the first two events have the probabilities `δ₁` and `δ₂`, a shell is bad with a probability
   of at most `δ₁ + δ₂ + (C M |Y| + 2 |X|) e^{-θ R}`**, under the hypotheses of
   `LGTLean/Net/ChainDecay.lean`. *Reason:* a chain can be cut at the first block outside `Y`.
-  If a cluster before it is connected with `r`, the second event occurs. If not, it is a chain of clusters that are apart from `r`.
+  If a cluster before it is connected with `r`, the second event occurs. If not, it is a chain of
+  clusters that are apart from `r`.
 
 This file mentions no gauge theory; it belongs in QICLean.
 -/
