@@ -63,7 +63,7 @@ theorem prob_joined_le_of_loop {M T : ℕ} [NeZero M] [NeZero T] {q α β τ : �
     have h6 : (C * Real.exp (-(c * (2 * k)))) ^ s < p ^ s :=
       pow_lt_pow_left₀ (not_le.1 h5) (by positivity) hs0
     have h7 : C * Real.exp (-(c * M)) ≤ (C * Real.exp (-(c * (2 * k)))) ^ s := by
-      rw [mul_pow, ← Real.exp_nat_mul]
+      rw [mul_pow, ← Real.exp_natCast_mul]
       have h8 : (s : ℝ) * -(c * (2 * k)) = -(c * M) := by rw [hs]; push_cast; ring
       rw [h8]
       exact mul_le_mul_of_nonneg_right (le_self_pow₀ hC hs0) (Real.exp_pos _).le
@@ -72,7 +72,7 @@ theorem prob_joined_le_of_loop {M T : ℕ} [NeZero M] [NeZero T] {q α β τ : �
     fun O ↦ Joined O Set.univ 0 z).1
   refine abs_le_of_sq_le_sq' ?_ (by positivity) |>.2
   refine (h1.trans h4).trans ?_
-  rw [mul_pow, ← Real.exp_nat_mul]
+  rw [mul_pow, ← Real.exp_natCast_mul]
   have h8 : ((2 : ℕ) : ℝ) * -(c * k) = -(c * (2 * k)) := by push_cast; ring
   rw [h8]
   exact mul_le_mul_of_nonneg_right (by nlinarith) (Real.exp_pos _).le
@@ -86,14 +86,15 @@ theorem exists_sum_Ioc_le {C c ε : ℝ} (hC : 0 ≤ C) (hc : 0 < c) (hε : 0 < 
   have hsum : Summable f := by
     have h1 : Summable fun k : ℕ ↦ (k : ℝ) ^ d * Real.exp (-c) ^ k :=
       summable_pow_mul_geometric_of_norm_lt_one d
-        (by rw [Real.norm_of_nonneg (Real.exp_pos _).le]; exact Real.exp_lt_one (by linarith))
+        (by rw [Real.norm_of_nonneg (Real.exp_pos _).le]; exact Real.exp_lt_one_iff.2 (by linarith))
     have h2 := ((summable_nat_add_iff 1).2 h1).mul_left (C * Real.exp c * 2 ^ d)
     refine Summable.of_nonneg_of_le hf0 (fun k ↦ ?_) h2
     have h3 : Real.exp (-c) ^ (k + 1) = Real.exp (-c) * Real.exp (-(c * k)) := by
-      rw [pow_succ, ← Real.exp_nat_mul, mul_comm]
+      rw [pow_succ, ← Real.exp_natCast_mul, mul_comm]
       congr 2
       ring
-    have h4 : Real.exp c * Real.exp (-c) = 1 := by rw [← Real.exp_add, add_neg_cancel, Real.exp_zero]
+    have h4 : Real.exp c * Real.exp (-c) = 1 := by
+      rw [← Real.exp_add, add_neg_cancel, Real.exp_zero]
     have h5 : (2 * (k : ℝ) + 1) ^ d ≤ 2 ^ d * ((k + 1 : ℕ) : ℝ) ^ d := by
       rw [← mul_pow]
       refine pow_le_pow_left₀ (by positivity) ?_ _
@@ -105,7 +106,8 @@ theorem exists_sum_Ioc_le {C c ε : ℝ} (hC : 0 ≤ C) (hc : 0 < c) (hε : 0 < 
             (((k + 1 : ℕ) : ℝ) ^ d * Real.exp (-(c * k))) := by rw [h4]; ring
       _ = _ := by rw [h3]; ring
   have h1 := hsum.hasSum.tendsto_sum_nat
-  obtain ⟨W, hW⟩ := (h1.eventually (lt_mem_nhds (sub_lt_self _ (half_pos hε)))).exists_forall_of_atTop
+  obtain ⟨W, hW⟩ :=
+    (h1.eventually (lt_mem_nhds (sub_lt_self _ (half_pos hε)))).exists_forall_of_atTop
   refine ⟨W, fun n hn ↦ ?_⟩
   have h2 : ∑ k ∈ range (W + 1), f k + ∑ k ∈ Ioc W n, f k = ∑ k ∈ range (n + 1), f k := by
     rw [← sum_union (disjoint_left.2 fun k h h' ↦ by
@@ -141,7 +143,7 @@ theorem decays_of_loops {q α β : ℝ} (hq : 0 < q) (hα : 0 < α) (hβ : 0 < �
     (show 1 - δ < 1 by linarith)
   have hlim : Tendsto (fun n : ℕ ↦ (n : ℝ) ^ d * Real.exp (-c) ^ n) atTop (𝓝 0) :=
     tendsto_pow_const_mul_const_pow_of_abs_lt_one d
-      (by rw [abs_of_pos (Real.exp_pos _)]; exact Real.exp_lt_one (by linarith))
+      (by rw [abs_of_pos (Real.exp_pos _)]; exact Real.exp_lt_one_iff.2 (by linarith))
   have hlim' := hlim.const_mul (2 * d * 3 ^ d * (2 * J + 1) * (α * Real.exp t₂) * C')
   rw [mul_zero] at hlim'
   obtain ⟨n, hn1, hn2⟩ := ((hlim'.eventually (ge_mem_nhds (show 0 < ε / 3 by positivity))).and
@@ -161,7 +163,13 @@ theorem decays_of_loops {q α β : ℝ} (hq : 0 < q) (hα : 0 < α) (hβ : 0 < �
   refine Eventually.frequently ?_
   filter_upwards [eventually_all.2 hN] with m hm
   refine ⟨L, N * (m + 1), inferInstance, inferInstance, ?_, ?_⟩
-  · sorry
+  · have h1 : 2 * (n + R) * (m + 1) + 3 ≤ N * (m + 1) := by
+      have h2 : (2 * (n + R) + 3) * (m + 1) ≤ N * (m + 1) := Nat.mul_le_mul_right _ (by omega)
+      nlinarith
+    have h2 := isLarge_of_le (R := (R : ℝ)) (n := n + R) (Nat.cast_le.2 (Nat.le_add_left R n))
+      (m + 1) (M := L) (T := N * (m + 1)) (by omega) h1
+    push_cast at h2
+    exact h2
   · have hτ : ((m : ℝ) + 1) = ((m + 1 : ℕ) : ℝ) := by push_cast; rfl
     have hfar := prob_far_le (d := d) (M := L) (T := N * (m + 1)) (K := K) (n := n) (W := W)
       (J := J) hq hα' hβ' (Nat.succ_pos m) hn hJn hWn (by omega) (by
@@ -186,7 +194,7 @@ theorem decays_of_loops {q α β : ℝ} (hq : 0 < q) (hα : 0 < α) (hβ : 0 < �
           have : (1 : ℝ) ≤ n := by exact_mod_cast hn
           linarith
         have h4 : Real.exp (-c) ^ n = Real.exp (-(c * n)) := by
-          rw [← Real.exp_nat_mul]
+          rw [← Real.exp_natCast_mul]
           congr 1
           ring
         rw [h4]
