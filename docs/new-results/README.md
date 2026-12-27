@@ -88,7 +88,7 @@ source quotations, declarations, and caveats is in
 ## 6. Summary of enhancements relative to the initial `main` baseline
 
 Between the initial `main` commit (`a2210bf6`, Lean `v4.36.0-rc1`, 2026-12-20) and the integrated
-state (`v4.37.0-rc2`, 2026-12-26, 3,385 Lean modules, 143 audited paper-gap notes, 0 `sorry`),
+state (`v4.37.0-rc2`, 2026-12-26, 3,388 Lean modules, 143 audited paper-gap notes, 0 `sorry`),
 the library was expanded across 21 branches in seven main directions:
 
 1. **Cutoff removal and `L²(G)` self-adjoint theory:** from algebraic/truncated statements to
@@ -132,8 +132,9 @@ the library was expanded across 21 branches in seven main directions:
    `LGT.Z2.exists_twoFieldLocalPhases`, `LGT.Z2.exists_lowStates_not_circuit`, `LGT.Z2.exists_limitExpectation`, `LGT.Z2.exists_limitMean_clustering`,
    `LGT.Z2.exists_planeState`), isolated static charges below the critical point as a sector of their own
    (`LGT.Z2.exists_isolatedCharge`), a uniform gap for every distribution of static charges
-   (`LGT.Z2.exists_chargeClass_gap`) and one limit state of the plane for each of them
-   (`LGT.Z2.exists_chargeStates_plane`), no force between distant static charges up to an
+   (`LGT.Z2.exists_chargeClass_gap`), one limit state of the plane for each of them
+   (`LGT.Z2.exists_chargeStates_plane`), and a uniform gap above every such state on the plane at
+   fixed charges (`LGT.Z2.exists_chargeState_gap`), no force between distant static charges up to an
    exponentially small one and four nearly degenerate levels for every distribution of them
    (`LGT.Z2.exists_pairEnergy`, `LGT.Z2.exists_chargeEnergy`, `LGT.Z2.exists_chargeLevels`), ferromagnetic lower bound on the spectral gap and exponential
    locality of transverse-field Ising models with arbitrary frustrated signs, uniform in volume and
