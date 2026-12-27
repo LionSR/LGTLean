@@ -138,6 +138,35 @@ theorem openProb_eq_ratio (hp : ∀ e, 0 ≤ p e) (hp1 : ∀ e, p e ≤ 1) (e : 
     ring
   rw [openProb, mean, h1, h2, ← mul_assoc, mul_div_mul_right _ _ hZ.ne']
 
+/-- Only the sets with a positive weight matter. -/
+theorem mean_congr_support {F F' : Finset E → ℝ} (h : ∀ O, weight f p O ≠ 0 → F O = F' O) :
+    mean f p F = mean f p F' := by
+  rw [mean, mean]
+  congr 1
+  refine sum_congr rfl fun O _ ↦ ?_
+  by_cases h0 : weight f p O = 0
+  · rw [h0, mul_zero, mul_zero]
+  · rw [h O h0]
+
+/-- **The mean of the quotient with `e` closed** is the inverse of the mean of the inverse quotient
+with `e` open. -/
+theorem mean_ratio_eq_inv (e : E) : mean f (Function.update p e 0) (ratio f e) =
+    (mean f (Function.update p e 1) fun O ↦ (ratio f e (O.erase e))⁻¹)⁻¹ := by
+  have h0 := sum_weight_split (f := f) (p := Function.update p e 1) e fun _ ↦ 1
+  have h1 := sum_weight_split (f := f) (p := Function.update p e 1) e
+    fun O ↦ (ratio f e (O.erase e))⁻¹
+  simp only [Function.update_self, Function.update_idem, sub_self, zero_mul, zero_add, one_mul]
+    at h0 h1
+  have h2 : ∑ O, (ratio f e ((insert e O).erase e))⁻¹ * ratio f e O *
+      weight f (Function.update p e 0) O = ∑ O, weight f (Function.update p e 0) O := by
+    refine sum_congr rfl fun O _ ↦ ?_
+    by_cases he : e ∈ O
+    · rw [weight, bernoulli, prod_eq_zero (mem_univ e), zero_mul, mul_zero]
+      rw [ite_eq_left he, Function.update_self]
+    · rw [erase_insert he, inv_mul_cancel₀, one_mul]
+      exact (div_pos (f.pos _) (f.pos _)).ne'
+  rw [mean, mean, h0, h1, h2, inv_div]
+
 /-- **The influence of the other elements on one element.** -/
 theorem openProb_sub_le_ratio (hp : ∀ e, 0 ≤ p e) (hp1 : ∀ e, p' e ≤ 1) (h : ∀ e, p e ≤ p' e)
     {e : E} (he : p e = p' e) {κ : ℝ} (hκ : 0 < κ) (hκf : ∀ O, κ ≤ ratio f e O) :
