@@ -3204,7 +3204,10 @@ Stage 16, started:
   in QICLean)
 - [x] **a corner of the ground-state energy per plaquette for every finite group of large order**, abelian or not, in `d = 2`:
   `LGT.GroupElement.exists_corner_large_group` (`Examples/LargeGroupTransition.lean`); open: gaps and string tension on the
-  two sides, that for abelian groups the corner is the critical coupling of the levels, `d ≥ 3`
+  two sides, `d ≥ 3`. For abelian groups the corner is the end of topological order, with order at every `b > b_c` and at no
+  `b < b_c`: `LGT.AbelianPotts.exists_corner_eq_end`, `LGT.AbelianPotts.exists_corner_eq_critical`
+  (`Examples/{LargeAbelianOrder,LargeAbelianPhases}.lean`). Next: one gapped ground state and a string tension for `b < b_c`,
+  section 4.2 of `docs/conjectures/large_group_quantum_transition.md`
 - [x] a first-order transition in finite volume for finite abelian groups of large order with the electric energy
   `a Σ_e (1 - P_e)`, without the magnetic term: `LGT.GroupElement.exists_first_order_transition`
   (`Examples/AbelianFirstOrder.lean`; the Potts model without gauge theory in

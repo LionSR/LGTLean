@@ -10,7 +10,7 @@
 
 `H = a Σ_e (1 - P_e) + b Σ_p (1 - Q_p)`, `a, b > 0`,
 
-`P_e` the projection on zero flux (the uniform state of the link), `Q_p` the projection on trivial holonomy. Two trial states: trivial holonomy everywhere has the energy `2a(1 - 1/q)` per plaquette, with `q²` such states on the torus for `G` abelian; zero flux everywhere has `b(1 - 1/q)`, one state. They cross at `a = b/2`. For abelian `G` the model is dual to the quantum Potts model with `q` colours on the sites of the dual lattice, `a Σ_{⟨ij⟩} (1 - δ_{s_i s_j}) + b Σ_i (1 - |u⟩⟨u|_i)`, `u` the uniform state, restricted to the symmetric sector and summed over twisted boundary conditions. The ordered phase of the Potts model is the confined one.
+`P_e` the projection on zero flux (the uniform state of the link), `Q_p` the projection on trivial holonomy. Two trial states: trivial holonomy everywhere has the energy `2a(1 - 1/q)` per plaquette, with `q²` such states on the torus for `G` abelian; zero flux everywhere has `b(1 - 1/q)`, one state. They cross at `a = b/2`. For abelian `G` the model is dual to the quantum Potts model with `q` colours on the sites of the dual lattice, `a Σ_{⟨ij⟩} (1 - δ_{s_i s_j}) + b Σ_i (1 - |u⟩⟨u|_i)`, `u` the uniform state, restricted to the symmetric sector and summed over twisted boundary conditions. The ordered phase of the Potts model is the one where confinement is expected.
 
 ## 2. The easy part: the limit of large `q`
 
@@ -229,7 +229,7 @@ That in `d ≥ 3` the flat plaquettes are not independent (five flat faces of a 
 
 Nothing in sections 2 and 3 is on gaps, on the number of the ground states, or on the string tension. For abelian groups and `b > b_c` see 4.1.
 
-* The `q²` levels with exponentially small distances for all `a < a_c`, one gapped ground state for all `a > a_c`, and both at `a_c`. Away from the transition by a fixed amount an expansion should do; up to it one needs the theory of Pirogov and Sinai, with metastable free energies, in continuous time. The theorem of C. Borgs, R. Kotecký and D. Ueltschi (Commun. Math. Phys. 181 (1996), abstract read) is of this type, for small quantum perturbations of a classical Hamiltonian. `P_e` and `Q_p` do not commute, but `‖P_e Q_p‖ = q^{-1/2}`, so the two families are nearly orthogonal, and a version of that theory should apply. I did not find it stated for this model.
+* For groups that are not abelian, the low levels for all `a < a_c`; for all large groups, one gapped ground state for all `a > a_c`, and both at `a_c`. Away from the transition by a fixed amount an expansion should do; up to it one needs the theory of Pirogov and Sinai, with metastable free energies, in continuous time. The theorem of C. Borgs, R. Kotecký and D. Ueltschi (Commun. Math. Phys. 181 (1996), abstract read) is of this type, for small quantum perturbations of a classical Hamiltonian. `P_e` and `Q_p` do not commute, but `‖P_e Q_p‖ = q^{-1/2}`, so the two families are nearly orthogonal, and a version of that theory should apply. I did not find it stated for this model.
 * The rate at which `a_c(L)` converges, `q₀` of a realistic size.
 
 ### 4.1 The levels up to the corner, for abelian groups
@@ -239,7 +239,7 @@ Nothing in sections 2 and 3 is on gaps, on the number of the ground states, or o
 * at every `b > b_c` the dual clusters decay (`LGT.SpaceTime.Decays`), and there is topological order (`LGT.AbelianPotts.HasTopologicalOrder`): `q²` levels, a uniform gap, no local operator distinguishes them;
 * at every `0 < b < b_c` the clusters do not decay, and with a wired boundary the probability of a connection to the distance `n` is at least some `κ > 0` for all `n`.
 
-So `b_c` is the critical point `a_c` of `LGT.AbelianPotts.exists_criticalCoupling`. For `b < b_c` neither a gap nor a string tension is proved, and nothing is said at `b_c`. An earlier version of the argument on paper was checked by one independent AI reader, who found two errors (steps 1 and 6) and several gaps; the Lean proof has the repairs. The text below follows it, except that the paper argument needs "outermost" contours, which the Lean proof does not. `G` is abelian, `q` is large and `b > b_c`, the side with flat plaquettes. *Claim: the connections in the clusters of the dual Potts model decay exponentially, `LGT.SpaceTime.Decays`, at every `b > b_c`.* Then the critical point of the clusters is not on this side of the corner.
+So `a = λ b_c`, with the number `λ` of `LGT.AbelianPotts.exists_criticalRatio`: `(a, b_c)` is the critical point of `LGT.AbelianPotts.exists_criticalCoupling`, where `b` is fixed and `a` varies. (`Decays` is a bound for infinitely many numbers of time steps in a unit of time; its negation holds for all large ones.) For `b < b_c` neither a gap nor a string tension is proved, and nothing is said at `b_c`. An earlier version of the argument on paper was checked by one independent AI reader, who found two errors (steps 1 and 6) and several gaps; the Lean proof has the repairs. The text below follows it, except that the paper argument needs "outermost" contours, which the Lean proof does not. `G` is abelian, `q` is large and `b > b_c`, the side with flat plaquettes. *Claim: the connections in the clusters of the dual Potts model decay exponentially, `LGT.SpaceTime.Decays`, at every `b > b_c`.* Then the critical point of the clusters is not on this side of the corner.
 
 Sharpness alone (`Net/SpaceTimeSharpness.lean`) does not give this. Near `b_c` a small density of the excited plaquettes does not exclude clusters that are infinite and thin, and the one small number that `LGT.UniformSharpness.exists_decay` needs has to be smaller than a bound that tends to zero for `b → b_c`. So `θ_N ≤ 1/(K N)` is needed at some large `N`, with `K` depending on `b - b_c`.
 
@@ -275,9 +275,7 @@ A path of open bonds that enters a calm cell cannot leave it. It cannot cross a 
 
 With steps 5 and 5a at couplings between `b_c` and `b` (for `b > 4a` by monotonicity): **there is decay at every `b > b_c`.** ∎
 
-*What follows.* The `q²` lowest levels, one in each flux sector, with a uniform gap above them, are to be derived from `Decays` by the argument for `ℤ₂`; this is work in progress in Lean and is not assumed here.
-
-*What remains in Lean.* The count of the contours in step 3, and steps 4 and 5. Step 4 is the most delicate. The lengths of the slabs have to be matched with the units of time in `Decays`.
+*What follows, in Lean.* The `q²` lowest levels, one in each flux sector, with a uniform gap above them, follow from `Decays` by `LGT.AbelianPotts.exists_criticalCoupling`, and that there are no such levels for `b < b_c` by `LGT.AbelianPotts.exists_criticalCoupling_iff`. Together this is `LGT.AbelianPotts.exists_corner_eq_end`.
 
 ### 4.2 Gap and string tension for `b < b_c` (a plan)
 
@@ -309,4 +307,5 @@ Searches in December 2026; abstracts and the passages named here were read, not 
 
 * Classical Potts models with many colours have a first-order transition: R. Kotecký, S. B. Shlosman, Commun. Math. Phys. 83, 493 (1982) (abstract: also Potts gauge models), by reflection positivity; later by Pirogov–Sinai theory.
 * *One* space dimension: the quantum random-cluster model of the quantum Potts chain has a discontinuous transition for every `q > 4`, H. Duminil-Copin, J.-H. Li, I. Manolescu, arXiv:1711.02338, theorem `thm:quantum`. Related are the chains with the interaction `-P^{(0)}`, M. Aizenman, B. Nachtergaele, arXiv:cond-mat/9310009, and the dimerization for large `n` by a contour expansion in continuous time, J. E. Björnberg, P. Mühlbacher, B. Nachtergaele, D. Ueltschi, arXiv:2101.11464 (abstract). The last method is the closest to section 4.
+* Classical lattice gauge theory: for Potts lattice gauge theory a sharp change from an area to a perimeter law, for more than two colours up to a conjecture on slabs, P. Duncan, B. Schweinhart, arXiv:2308.07534 (first part read); they refer to L. Laanait, A. Messager, J. Ruiz for four dimensions and many colours, which I have not read. These are the nearest classical results to 4.1.
 * *Two* space dimensions: the searches found no theorem on a first-order transition of the ground state for the quantum Potts model or for a gauge theory with a finite group of large order. This is no evidence that there is none; the method of section 3 is a standard one, and an expert might regard the result as expected.
