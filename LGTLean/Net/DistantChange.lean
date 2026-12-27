@@ -21,6 +21,19 @@ with `C`, `κ > 0` that depend on `Δ`, a bound for the terms and one for `‖B�
 *Proof.* `ManyBody.norm_expectation_sub_le_of_chain`, for steps of `s` with the change `Δ / 4`, and
 the propagation bound `ManyBody.norm_heisenberg_commutator_le_onsite`.
 
+**Where the exponential rate comes from.** One often finds a decay faster than every power only,
+since a filter in time that gives the ground state exactly cannot decay exponentially. Here only
+expectation values in a ground state above which there is a gap are compared, for a change of the
+Hamiltonian by at most `Δ / 4`, and the filter is a Gaussian of the variance `h`. It leaves an error
+`e^{-h Δ²/2}`; cut off at the time `T` it leaves `e^{-T²/(2h)}`; and up to the time `T` the
+propagation bound gives `e^{w T - r}`, with a velocity `w` that depends on the terms `h_k` only, not
+on the size of the `D_x`. With `T` proportional to `r` and `h = T / Δ` all three are exponentially
+small in `r`. The number of steps, about `4 ‖B‖ / Δ`, does not depend on `r`.
+
+That a local change of a gapped Hamiltonian changes its ground state locally is due to S. Bachmann,
+S. Michalakis, B. Nachtergaele and R. Sims, arXiv:1102.0842, by the spectral flow; with an
+exponential rate it is due to W. De Roeck and M. Schütz, arXiv:1501.04571.
+
 This file mentions no gauge theory and belongs in QICLean.
 -/
 

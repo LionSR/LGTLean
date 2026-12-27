@@ -559,7 +559,9 @@ import LGTLean.Examples.SelectedVacuumAreaLaw
 import LGTLean.Examples.SelectedVacuumTorus
 import LGTLean.Examples.SignedIsingBox
 import LGTLean.Examples.SignedIsingGap
+import LGTLean.Examples.SignedIsingGauge
 import LGTLean.Examples.SignedIsingLocality
+import LGTLean.Examples.SignedIsingTorus
 import LGTLean.Examples.SiteGroundState
 import LGTLean.Examples.SiteLowStates
 import LGTLean.Examples.SpaceTimeExcess
@@ -679,7 +681,12 @@ import LGTLean.Examples.Z2Square
 import LGTLean.Examples.Z2Square.AbelianComparison
 import LGTLean.Examples.Z2Square.BoxDecay
 import LGTLean.Examples.Z2Square.CellCorrelation
+import LGTLean.Examples.Z2Square.ChargeLimit
+import LGTLean.Examples.Z2Square.ChargeMeans
+import LGTLean.Examples.Z2Square.ChargePlane
 import LGTLean.Examples.Z2Square.ChargeSectors
+import LGTLean.Examples.Z2Square.ChargeStates
+import LGTLean.Examples.Z2Square.ChargeTranslation
 import LGTLean.Examples.Z2Square.ClassicalModel
 import LGTLean.Examples.Z2Square.ConfigTrace
 import LGTLean.Examples.Z2Square.CriticalPoint
@@ -703,6 +710,7 @@ import LGTLean.Examples.Z2Square.LocalOrderPhases
 import LGTLean.Examples.Z2Square.LongRangeEntanglement
 import LGTLean.Examples.Z2Square.OneScale
 import LGTLean.Examples.Z2Square.PhaseDiagram
+import LGTLean.Examples.Z2Square.PlaneLoops
 import LGTLean.Examples.Z2Square.PlanePotential
 import LGTLean.Examples.Z2Square.PlaneState
 import LGTLean.Examples.Z2Square.QuantumDouble
