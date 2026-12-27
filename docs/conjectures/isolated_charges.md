@@ -62,7 +62,7 @@ Claim 2 is a general lemma: contractions `T_R` that commute asymptotically with 
 
 ## 3. One state, with a gap, at fixed charges (`h = 0`)
 
-*A shorter proof that gives more is in `static_charge_sectors.md`*: a gap for every distribution of static charges, uniform in the volume, and one limit state for each. It has been checked by one AI reader; its main step, the gap of the Ising model with arbitrary signs, is in Lean (`LGT.Ising.exists_uniform_signed_gap`). The argument below is kept as a record and is not needed.
+*A shorter proof that gives more is in `static_charge_sectors.md`*: a gap for every distribution of static charges, uniform in the volume, and one limit state for each. It has been checked by one AI reader; the gap on the tori is in Lean (`LGT.Z2.exists_chargeClass_gap`), the limit state is not. The argument below is kept as a record and is not needed.
 
 **Claim 4.** Let `κ < l|β|`. The local expectations of the lowest states with charges at `v` and `w` converge, exponentially fast in `|v - w|` after `L → ∞`, to one state `ω_v`. The energy `E(L; v, w) - E₀(L)` converges to a number `2ε`, `ε ≥ 2J`, with an error `C e^{-c|v - w|}`. In the Hilbert space of `ω_v`, on the states with the same charges, `0` is a simple eigenvalue of the Hamiltonian, and there is a gap `g' > 0`. Far from `v` the state is close to the vacuum: `|ω_v(O) - ω(O)| ≤ C e^{-c d(v, O)}`.
 

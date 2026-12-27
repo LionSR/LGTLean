@@ -547,7 +547,9 @@ import LGTLean.Examples.SeamBox
 import LGTLean.Examples.SelectedVacuum
 import LGTLean.Examples.SelectedVacuumAreaLaw
 import LGTLean.Examples.SelectedVacuumTorus
+import LGTLean.Examples.SignedIsingBox
 import LGTLean.Examples.SignedIsingGap
+import LGTLean.Examples.SignedIsingLocality
 import LGTLean.Examples.SiteGroundState
 import LGTLean.Examples.SiteLowStates
 import LGTLean.Examples.SpaceTimeExcess
@@ -666,6 +668,7 @@ import LGTLean.Examples.Z2GaugeHiggs
 import LGTLean.Examples.Z2Square
 import LGTLean.Examples.Z2Square.BoxDecay
 import LGTLean.Examples.Z2Square.CellCorrelation
+import LGTLean.Examples.Z2Square.ChargeSectors
 import LGTLean.Examples.Z2Square.ClassicalModel
 import LGTLean.Examples.Z2Square.ConfigTrace
 import LGTLean.Examples.Z2Square.CriticalPoint
@@ -1687,6 +1690,7 @@ import LGTLean.Net.DimerReflection
 import LGTLean.Net.DimerStrip
 import LGTLean.Net.DisjointClusters
 import LGTLean.Net.DisjointStates
+import LGTLean.Net.DistantChange
 import LGTLean.Net.DistinctClusters
 import LGTLean.Net.Divergence
 import LGTLean.Net.DominantEigenvalue
@@ -1992,6 +1996,7 @@ import LGTLean.Net.PottsLevels
 import LGTLean.Net.PottsLocal
 import LGTLean.Net.PottsMeans
 import LGTLean.Net.PottsOrder
+import LGTLean.Net.PottsPlane
 import LGTLean.Net.PottsSlit
 import LGTLean.Net.PottsTrace
 import LGTLean.Net.PottsTransition
@@ -2182,6 +2187,7 @@ import LGTLean.Net.SiteGeneration
 import LGTLean.Net.SiteProducts
 import LGTLean.Net.SiteRelabelling
 import LGTLean.Net.SiteTail
+import LGTLean.Net.SlitLocal
 import LGTLean.Net.SmearedOperator
 import LGTLean.Net.SpaceTimeBox
 import LGTLean.Net.SpaceTimeCritical
@@ -2195,6 +2201,7 @@ import LGTLean.Net.SpectralSubspace
 import LGTLean.Net.SpinChains
 import LGTLean.Net.SpinClusters
 import LGTLean.Net.SpinFlipSum
+import LGTLean.Net.SpinRatio
 import LGTLean.Net.SqrtPolynomial
 import LGTLean.Net.SquareRootDistance
 import LGTLean.Net.SquareSummable

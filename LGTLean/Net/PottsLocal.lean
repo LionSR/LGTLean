@@ -158,12 +158,18 @@ def IsBulk {M : ℕ} (v : Fin d → ZMod M) : Prop :=
   ∀ i, M / 8 + 1 ≤ (v i).val ∧ (v i).val + (M / 8 + 1) ≤ M
 
 /-- **The lowest states look alike locally.** For every twist one eigenvector is chosen as in
-`LGT.SpaceTime.HasDecay.exists_levels`. -/
+`LGT.SpaceTime.HasDecay.exists_levels`; its means are also those of the state `e^{M X_γ}`. -/
 theorem HasDecay.exists_local (H : HasDecay K d α β c) (hc : 0 < c) (hα : 0 < α) (hβ : 0 < β) :
     ∃ Δ c' : ℝ, 0 < Δ ∧ 0 < c' ∧ ∃ M₀ : ℕ, ∀ (M : ℕ) [NeZero M], M₀ ≤ M →
       ∃ (E : ℝ) (i₀ : (Fin d → K) → (Fin d → ZMod M) → K), ∀ γ : Fin d → K,
         |(isHermitian_pottsMatrix (M := M) γ α β).eigenvalues (i₀ γ) - E| ≤ Real.exp (-(c' * M)) ∧
         (∀ i ≠ i₀ γ, (isHermitian_pottsMatrix (M := M) γ α β).eigenvalues i ≤ E - Δ) ∧
+        (∀ (F : ((Fin d → ZMod M) → K) → ℝ) (t : (Fin d → ZMod M) → K), (∀ s, 0 ≤ F s) →
+          (∀ s, F s ≤ 1) →
+          |(shiftOperator F t * NormedSpace.exp ((M : ℝ) • pottsMatrix γ α β)).trace /
+              (NormedSpace.exp ((M : ℝ) • pottsMatrix (M := M) γ α β)).trace -
+            (isHermitian_pottsMatrix (M := M) γ α β).element (shiftOperator F t) (i₀ γ) (i₀ γ)| ≤
+              Real.exp (-(c' * M))) ∧
         ∀ (F : ((Fin d → ZMod M) → K) → ℝ) (t : (Fin d → ZMod M) → K), (∀ s, 0 ≤ F s) →
           (∀ s, F s ≤ 1) → (∀ s s', (∀ v, IsBulk v → s v = s' v) → F s = F s') →
           |(isHermitian_pottsMatrix (M := M) γ α β).element (shiftOperator F t) (i₀ γ) (i₀ γ) -
@@ -185,7 +191,13 @@ theorem HasDecay.exists_local (H : HasDecay K d α β c) (hc : 0 < c) (hα : 0 <
   have hM8 : 8 ≤ M := (le_max_right _ _).trans ((le_max_right _ _).trans hM)
   simp only [pow_zero, mul_one] at h5
   have hexp := Real.exp_pos (-(c₁ * M))
-  refine ⟨E, i₀, fun γ ↦ ⟨(h1 γ).trans (by linarith), h2 γ, fun F t hF0 hF1 hF ↦ ?_⟩⟩
+  refine ⟨E, i₀, fun γ ↦ ⟨(h1 γ).trans (by linarith), h2 γ, fun F t hF0 hF1 ↦ ?_,
+    fun F t hF0 hF1 hF ↦ ?_⟩⟩
+  · refine ((isHermitian_pottsMatrix (M := M) γ α β).abs_trace_div_sub_element_le
+      (fun i ↦ abs_element_shiftOperator_le _ hF0 hF1 t i) M (i₀ γ)).trans ?_
+    have := h3 γ
+    have a4 : Real.exp (-(0 * M : ℝ)) = 1 := by simp
+    linarith
   -- the two sums of the clusters
   set Z : (Fin d → K) → ℝ := fun γ ↦
     (NormedSpace.exp ((M : ℝ) • pottsMatrix (M := M) γ α β)).trace with hZ
