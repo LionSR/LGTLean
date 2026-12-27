@@ -88,7 +88,7 @@ source quotations, declarations, and caveats is in
 ## 6. Summary of enhancements relative to the initial `main` baseline
 
 Between the initial `main` commit (`a2210bf6`, Lean `v4.36.0-rc1`, 2026-12-20) and the integrated
-state (`v4.37.0-rc2`, 2026-12-26, 3,396 Lean modules, 143 audited paper-gap notes, 0 `sorry`),
+state (`v4.37.0-rc2`, 2026-12-26, 3,407 Lean modules, 143 audited paper-gap notes, 0 `sorry`),
 the library was expanded across 21 branches in seven main directions:
 
 1. **Cutoff removal and `L²(G)` self-adjoint theory:** from algebraic/truncated statements to
@@ -117,7 +117,9 @@ the library was expanded across 21 branches in seven main directions:
    the value `4 a C_F + O(θ)` for `SU(N)`, `N ≥ 2`, both attained and for every `D ≥ 2`,
    `LGT.YangMills.exists_meson_band` isolates the `D L^D` heavy-quark meson states at `2M + a C_F + O(θ²/a)`
    as the first excited states of `SU(N)` with staggered quarks at half filling (via
-   `LGT.PatternGap.exists_band_of_first_order_eq_zero`),
+   `LGT.PatternGap.exists_band_of_first_order_eq_zero`), and `LGT.YangMills.exists_meson_flat_band`
+   computes their second-order line-graph dispersion up to `O(θ³/a²)`, with `D - 1` of the `D` bands
+   flat and one dispersive band at `m + (θ²/ε) Σ_μ (2 + 2 cos k_μ)`,
    and `LGT.FermionChain.exists_unique_groundState`
    proves ground-state uniqueness for `SU(N)` chains at every coupling without a cutoff.
 4. **From perturbative windows to sharp transitions and positive temperature:** exact `a < l |β|`
