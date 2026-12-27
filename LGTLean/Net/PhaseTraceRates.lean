@@ -153,6 +153,15 @@ private theorem reference_between (K : Type*) [CommGroup K] [Fintype K]
   simp only [torusRate, restrictedMean, h1, ite_true]
   rfl
 
+/-- The ordinary spatial count lies between the two box counts at every mesh. -/
+theorem torusRate_between (K : Type*) [CommGroup K] [Fintype K]
+    (M r : ℕ) [NeZero M] [NeZero r] (ha : 0 < a) (hb : 0 < b) (hR : 3 < R) :
+    let q := (Fintype.card K : ℝ)
+    torusRate K M r q a b ∈ Set.Icc (freeRate K M r q a b R) (wiredRate K M r q a b R) := by
+  obtain ⟨hf, hw, he, hp⟩ := reference_between K M r ha hb hR
+  rw [he] at hf hw
+  exact ⟨le_of_mul_le_mul_right hf hp, le_of_mul_le_mul_right hw hp⟩
+
 /-- A free coefficient bounds the derivative from below on every larger
 reference torus. A wired coefficient bounds it from above. -/
 def ReferenceRate (K : Type*) [CommGroup K] [Fintype K] [DecidableEq K] (a b : ℝ)

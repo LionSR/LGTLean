@@ -40,6 +40,34 @@ theorem card_temporalBonds :
   rw [he, card_image_of_injective _ (fun x y h ↦ congrArg Prod.fst h), card_univ]
   simp [Vertex, ZMod.card]
 
+/-- In a column of at most `m` time bonds the number closed has second
+moment at most `b(1+b)`, including identifications and suppressed edges.
+The estimate is uniform in the mesh. -/
+theorem mean_closedTimeColumn_sq_le {G : Type*} [CommGroup G] [Finite G]
+    (ha : 0 < a) (hb : 0 < b)
+    (D : Subgroup (Vertex 2 M (M * m) → G)) {W : E → Subgroup (Vertex 2 M (M * m) → G)}
+    (hW : ∀ e, W e = constOn G (ends e) ∨ W e = ⊤)
+    {F : Finset E} (hF : F ⊆ temporalBonds M m) (hm : #F ≤ m) :
+    mean (weight W (odds (Nat.card G) a b m) D) (fun O ↦ openCount F Oᶜ ^ 2) ≤ b * (1 + b) := by
+  have hq : 0 < Nat.card G := Nat.card_pos
+  have hm0 : 0 < (m : ℝ) := Nat.cast_pos.mpr (NeZero.pos m)
+  have hidx (e : E) : (W e).index ≤ Nat.card G := by
+    rcases hW e with h | h
+    · rw [h]
+      exact index_constOn_le (u := e.1) (v := e.1 + step e.2) fun _ hx ↦ mem_ends.mp hx
+    · rwa [h, Subgroup.index_top]
+  refine (mean_closedCount_sq_le (odds_pos (by positivity) ha hb (by positivity)) hidx F).trans ?_
+  have hsum : ∑ e ∈ F, (Nat.card G : ℝ) / odds (Nat.card G) a b m e = #F * (b / m) := by
+    rw [← nsmul_eq_mul, ← sum_const]
+    refine sum_congr rfl fun e he ↦ ?_
+    rw [odds, ite_eq_left (mem_filter.mp (hF he)).2]
+    field_simp
+  rw [hsum]
+  have h : (#F : ℝ) * (b / m) ≤ b :=
+    (mul_le_mul_of_nonneg_right (Nat.cast_le.mpr hm) (by positivity)).trans_eq
+      (mul_div_cancel₀ _ (by positivity))
+  exact mul_le_mul h (add_le_add_right h _) (by positivity) hb.le
+
 theorem meshFactor_exp (M m : ℕ) [NeZero M] [NeZero m] (q b t : ℝ) :
     meshFactor M m q (b * Real.exp t) =
       Real.exp (t * #(temporalBonds M m)) * meshFactor M m q b := by

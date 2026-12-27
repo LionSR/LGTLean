@@ -231,13 +231,35 @@ theorem exists_farBad_of_not_allFree (hn : ℓ + 1 ≤ n) {O : Finset (Bond d M 
 variable {a : Bond d M (N * r) → ℝ}
 
 open scoped Classical in
+/-- A local probability in the ordinary periodic law. A comparison in the
+free box is sufficient, but the periodic estimate itself also works. -/
+def TorusBadBound (G : Type*) [CommGroup G] [Finite G] (a : Bond d M (N * r) → ℝ)
+    (n : ℕ) (v : ℝ) : Prop :=
+  ∀ y : Vertex d M N, mean (clusterWeight G ends a ∅) (fun O ↦
+    if FarBad (IsBadCell r) CellAdj cellDist y n O then 1 else 0) ≤ v
+
+theorem torusBadBound_of_box (ha : ∀ e, 0 < a e) {v : ℝ} (hv0 : 0 ≤ v)
+    (hv : ∀ y : Vertex d M N, farProb (cellBlock r) (IsBadCell r) CellAdj cellDist
+      (fun e ↦ constOn G (ends e)) (constOn G ∅) a n y ≤ v) : TorusBadBound G a n v := by
+  classical
+  intro s
+  have H := isSystem_cells d M N r
+  have h3 := mean_all_farBad_le (K := fun e ↦ constOn G (ends e)) (D := constOn G ∅)
+    H.bad_iff H.bad_anti ha (N := n) hv0 (Y := {s}) (fun y _ ↦ hv y)
+    fun y hy z hz hyz ↦ (hyz ((mem_singleton.1 hy).trans (mem_singleton.1 hz).symm)).elim
+  rw [card_singleton, pow_one] at h3
+  refine le_trans (le_of_eq ?_) h3
+  congr 1
+  funext O
+  simp only [mem_singleton, forall_eq]
+
+open scoped Classical in
 /-- **It is improbable that a cell near `x₀` is not free.** -/
-theorem mean_not_allFree_le (ha : ∀ e, 0 < a e) (hn : ℓ + 1 ≤ n) (x₀ : Vertex d M N) {v : ℝ}
-    (hv0 : 0 ≤ v) (hv : ∀ y : Vertex d M N, farProb (cellBlock r) (IsBadCell r) CellAdj cellDist
-      (fun e ↦ constOn G (ends e)) (constOn G ∅) a (n - (ℓ + 1)) y ≤ v) :
+theorem mean_not_allFree_le_of_torus (ha : ∀ e, 0 < a e) (hn : ℓ + 1 ≤ n)
+    (x₀ : Vertex d M N) {v : ℝ}
+    (hv0 : 0 ≤ v) (hv : TorusBadBound G a (n - (ℓ + 1)) v) :
     mean (clusterWeight G ends a ∅) (fun O ↦ if AllFree n ℓ x₀ O then 0 else 1) ≤
       (2 * ℓ + 3) ^ (d + 1) * v := by
-  have H := isSystem_cells d M N r
   have h1 := mean_exists_le (clusterWeight_pos (G := G) (S := ends) ha ∅)
     (univ.filter fun s ↦ cellDist s x₀ ≤ ℓ + 1)
     (fun s O ↦ FarBad (IsBadCell r) CellAdj cellDist s (n - (ℓ + 1)) O)
@@ -247,15 +269,7 @@ theorem mean_not_allFree_le (ha : ∀ e, 0 < a e) (hn : ℓ + 1 ≤ n) (x₀ : V
   have h2 : ∀ s ∈ univ.filter fun s : Vertex d M N ↦ cellDist s x₀ ≤ ℓ + 1,
       mean (clusterWeight G ends a ∅) (fun O ↦
         if FarBad (IsBadCell r) CellAdj cellDist s (n - (ℓ + 1)) O then 1 else 0) ≤ v :=
-    fun s _ ↦ by
-      have h3 := mean_all_farBad_le (K := fun e ↦ constOn G (ends e)) (D := constOn G ∅)
-        H.bad_iff H.bad_anti ha (N := n - (ℓ + 1)) hv0 (Y := {s}) (fun y _ ↦ hv y)
-        fun y hy z hz hyz ↦ (hyz ((mem_singleton.1 hy).trans (mem_singleton.1 hz).symm)).elim
-      rw [card_singleton, pow_one] at h3
-      refine le_trans (le_of_eq ?_) h3
-      congr 1
-      funext O
-      simp only [mem_singleton, forall_eq]
+    fun s _ ↦ hv s
   refine le_trans (le_of_eq ?_) (h1.trans ((sum_le_card_nsmul _ _ v h2).trans ?_))
   · congr 1
     funext O
@@ -264,6 +278,15 @@ theorem mean_not_allFree_le (ha : ∀ e, 0 < a e) (hn : ℓ + 1 ≤ n) (x₀ : V
     refine mul_le_mul_of_nonneg_right ?_ hv0
     have h4 : 2 * ℓ + 3 = 2 * (ℓ + 1) + 1 := by omega
     exact_mod_cast h4 ▸ card_cells_near_le x₀ (ℓ + 1)
+
+open scoped Classical in
+/-- **It is improbable that a cell near `x₀` is not free.** -/
+theorem mean_not_allFree_le (ha : ∀ e, 0 < a e) (hn : ℓ + 1 ≤ n) (x₀ : Vertex d M N) {v : ℝ}
+    (hv0 : 0 ≤ v) (hv : ∀ y : Vertex d M N, farProb (cellBlock r) (IsBadCell r) CellAdj cellDist
+      (fun e ↦ constOn G (ends e)) (constOn G ∅) a (n - (ℓ + 1)) y ≤ v) :
+    mean (clusterWeight G ends a ∅) (fun O ↦ if AllFree n ℓ x₀ O then 0 else 1) ≤
+      (2 * ℓ + 3) ^ (d + 1) * v :=
+  mean_not_allFree_le_of_torus ha hn x₀ hv0 (torusBadBound_of_box ha hv0 hv)
 
 /-! ### The wired set -/
 
@@ -383,11 +406,11 @@ theorem isLarge_cells {M N : ℕ} (hM : 2 * n + 7 ≤ M) (hN : 2 * n + 7 ≤ N) 
 
 open scoped Classical in
 /-- **Which points are joined hardly depends on the torus.** See the module docstring. -/
-theorem mean_pattern_le {M' N' : ℕ} [NeZero M'] [NeZero N'] {q α β : ℝ} (hq : 0 < q) (hα : 0 < α)
+theorem mean_pattern_le_of_torus {M' N' : ℕ} [NeZero M'] [NeZero N'] {q α β : ℝ}
+    (hq : 0 < q) (hα : 0 < α)
     (hβ : 0 < β) (hd : 1 ≤ d) (hn : ℓ + 1 ≤ n) (hM : 2 * n + 7 ≤ M) (hN : 2 * n + 7 ≤ N)
     (hM' : 2 * n + 7 ≤ M') (hN' : 2 * n + 7 ≤ N') {v : ℝ} (hv0 : 0 ≤ v)
-    (hv : ∀ y : Vertex d M N, farProb (cellBlock r) (IsBadCell r) CellAdj cellDist
-      (fun e ↦ constOn G (ends e)) (constOn G ∅) (odds q α β r) (n - (ℓ + 1)) y ≤ v)
+    (hv : TorusBadBound G (odds q α β r : Bond d M (N * r) → ℝ) (n - (ℓ + 1)) v)
     {A Q : Finset (Point d)} {P : Finset (Point d × Point d)} (hQ : Q ⊆ A)
     (hA : ∀ z ∈ A, pointLen (r : ℝ) z < (n + 2 : ℕ))
     (hP : ∀ p ∈ P, IsNear (r : ℝ) (n + 2 : ℕ) p.1 ∧ IsNear (r : ℝ) (n + 2 : ℕ) p.2)
@@ -425,7 +448,7 @@ theorem mean_pattern_le {M' N' : ℕ} [NeZero M'] [NeZero N'] {q α β : ℝ} (h
     (odds_pos hq hα hβ hr) hd (by omega) (by omega) (n := n)
     (B := far (dist (r : ℝ)) x (n + 2)) (fun b hb z hz hbz ↦ ?_) (fun e he ↦ ?_)
       (image_subset_image hQ) fun p hp ↦ ?_).trans
-        (add_le_add_right (mean_not_allFree_le (odds_pos hq hα hβ hr) hn _ hv0 hv) _)
+        (add_le_add_right (mean_not_allFree_le_of_torus (odds_pos hq hα hβ hr) hn _ hv0 hv) _)
   · have h3 := dist_lt_of_mem_column hz hi hbz
     have h4 := mem_far.1 hb
     rw [hx] at h4
@@ -435,6 +458,29 @@ theorem mean_pattern_le {M' N' : ℕ} [NeZero M'] [NeZero N'] {q α β : ℝ} (h
     exact hAc z hz
   · obtain ⟨p, hp', rfl⟩ := mem_image.1 hp
     exact hPc p hp'
+
+open scoped Classical in
+theorem mean_pattern_le {M' N' : ℕ} [NeZero M'] [NeZero N'] {q α β : ℝ} (hq : 0 < q) (hα : 0 < α)
+    (hβ : 0 < β) (hd : 1 ≤ d) (hn : ℓ + 1 ≤ n) (hM : 2 * n + 7 ≤ M) (hN : 2 * n + 7 ≤ N)
+    (hM' : 2 * n + 7 ≤ M') (hN' : 2 * n + 7 ≤ N') {v : ℝ} (hv0 : 0 ≤ v)
+    (hv : ∀ y : Vertex d M N, farProb (cellBlock r) (IsBadCell r) CellAdj cellDist
+      (fun e ↦ constOn G (ends e)) (constOn G ∅) (odds q α β r) (n - (ℓ + 1)) y ≤ v)
+    {A Q : Finset (Point d)} {P : Finset (Point d × Point d)} (hQ : Q ⊆ A)
+    (hA : ∀ z ∈ A, pointLen (r : ℝ) z < (n + 2 : ℕ))
+    (hP : ∀ p ∈ P, IsNear (r : ℝ) (n + 2 : ℕ) p.1 ∧ IsNear (r : ℝ) (n + 2 : ℕ) p.2)
+    {x : Vertex d M (N * r)} {i : ℕ} (hi : i < r) (hx : x = (x₀.1, slabTime r x₀.2 i))
+    (hAc : ∀ z ∈ A, ∃ c, cellDist x₀ c ≤ ℓ ∧ ((toTorus z + x, none) : Bond d M (N * r)) ∈
+      cellBlock r c)
+    (hPc : ∀ p ∈ P, (∃ c, cellDist x₀ c ≤ ℓ ∧ toTorus p.1 + x ∈ cellColumn r c) ∧
+      ∃ c, cellDist x₀ c ≤ ℓ ∧ toTorus p.2 + x ∈ cellColumn r c) (x' : Vertex d M' (N' * r)) :
+    mean (clusterWeight G ends (odds q α β r) ∅) (fun O ↦
+      if Pattern G ∅ (placeBonds x' A) (placeBonds x' Q) (placePairs x' P) O then 1 else 0) ≤
+      mean (clusterWeight G ends (odds q α β r) ∅) (fun O ↦
+        if Pattern G ∅ (placeBonds x A) (placeBonds x Q) (placePairs x P) O then 1 else 0) +
+          (2 * ℓ + 3) ^ (d + 1) * v :=
+  mean_pattern_le_of_torus hq hα hβ hd hn hM hN hM' hN' hv0
+    (torusBadBound_of_box (odds_pos hq hα hβ (Nat.cast_pos.mpr (NeZero.pos _))) hv0 hv)
+    hQ hA hP hi hx hAc hPc x'
 
 open scoped Classical in
 /-- **The ends of the bond in time at `x` are joined by the open bonds without it.** -/
@@ -459,11 +505,11 @@ theorem offProb_eq_pattern {T : ℕ} [NeZero T] (q α β τ : ℝ) (x : Vertex d
   rw [add_comm x]
 
 /-- **The joining of neighbours in time hardly depends on the torus.** See the module docstring. -/
-theorem offProb_le {M' N' : ℕ} [NeZero M'] [NeZero N'] {q α β : ℝ} (hq : 0 < q) (hα : 0 < α)
+theorem offProb_le_of_torus {M' N' : ℕ} [NeZero M'] [NeZero N'] {q α β : ℝ}
+    (hq : 0 < q) (hα : 0 < α)
     (hβ : 0 < β) (hd : 1 ≤ d) (hn : 1 ≤ n) (hM : 2 * n + 7 ≤ M) (hN : 2 * n + 7 ≤ N)
     (hM' : 2 * n + 7 ≤ M') (hN' : 2 * n + 7 ≤ N') {v : ℝ} (hv0 : 0 ≤ v)
-    (hv : ∀ y : Vertex d M N, farProb (cellBlock r) (IsBadCell r) CellAdj cellDist
-      (fun e ↦ constOn G (ends e)) (constOn G ∅) (odds q α β r) (n - 1) y ≤ v)
+    (hv : TorusBadBound G (odds q α β r : Bond d M (N * r) → ℝ) (n - 1) v)
     (x : Vertex d M (N * r)) (x' : Vertex d M' (N' * r)) :
     offProb G d M' (N' * r) q α β r x' ≤ offProb G d M (N * r) q α β r x + 3 ^ (d + 1) * v := by
   classical
@@ -478,7 +524,8 @@ theorem offProb_le {M' N' : ℕ} [NeZero M'] [NeZero N'] {q α β : ℝ} (hq : 0
     ((isSystem_cells d M N r).dist_self _).le
   have hx' : x = (x.1, slabTime r m i) := Prod.ext rfl hx
   rw [offProb_eq_pattern, offProb_eq_pattern]
-  have h2 := mean_pattern_le (G := G) (ℓ := 0) (x₀ := ((x.1, m) : Vertex d M N)) (A := {0}) (Q := ∅)
+  have h2 := mean_pattern_le_of_torus (G := G) (ℓ := 0) (x₀ := ((x.1, m) : Vertex d M N))
+    (A := {0}) (Q := ∅)
     (P := {(0, pointStep none)}) hq hα hβ hd (by omega) hM hN hM' hN' hv0 (by simpa using hv)
     (empty_subset _) (fun z hz ↦ by rwa [mem_singleton.1 hz])
     (fun p hp ↦ by
@@ -497,6 +544,17 @@ theorem offProb_le {M' N' : ℕ} [NeZero M'] [NeZero N'] {q α β : ℝ} (hq : 0
       · rw [toTorus_pointStep, add_comm, hx']
         exact (ends_mem_column (z := ((x.1, m) : Vertex d M N)) hi none).resolve_right (by simp)) x'
   simpa using h2
+
+theorem offProb_le {M' N' : ℕ} [NeZero M'] [NeZero N'] {q α β : ℝ} (hq : 0 < q) (hα : 0 < α)
+    (hβ : 0 < β) (hd : 1 ≤ d) (hn : 1 ≤ n) (hM : 2 * n + 7 ≤ M) (hN : 2 * n + 7 ≤ N)
+    (hM' : 2 * n + 7 ≤ M') (hN' : 2 * n + 7 ≤ N') {v : ℝ} (hv0 : 0 ≤ v)
+    (hv : ∀ y : Vertex d M N, farProb (cellBlock r) (IsBadCell r) CellAdj cellDist
+      (fun e ↦ constOn G (ends e)) (constOn G ∅) (odds q α β r) (n - 1) y ≤ v)
+    (x : Vertex d M (N * r)) (x' : Vertex d M' (N' * r)) :
+    offProb G d M' (N' * r) q α β r x' ≤ offProb G d M (N * r) q α β r x + 3 ^ (d + 1) * v :=
+  offProb_le_of_torus hq hα hβ hd hn hM hN hM' hN' hv0
+    (torusBadBound_of_box (odds_pos hq hα hβ (Nat.cast_pos.mpr (NeZero.pos _))) hv0 hv)
+    x x'
 
 end LGT.SpaceTime
 

@@ -85,7 +85,8 @@ theorem sum_sector_counts (G : Type*) [CommGroup G] [Fintype G] :
 
 /-- **Conditional critical spectrum.** A complete basis in each flux sector, with
 two levels near `E₀` in the trivial sector, one in every other sector, and all
-remaining energies at least `E₀ + g`. The two scalar estimates `hT` remain open. -/
+remaining energies at least `E₀ + g`. See `eventually_threeTraces` in
+`CriticalThermalTraces` for the estimates at coexistence on even tori. -/
 theorem exists_critical_levels_of_two_traces
     (H : ∀ k : ℕ, 1 ≤ k → k ≤ 3 → TwistsAgree G L (k * a) (k * b) τ)
     {E₀ g δ : ℝ} (hT : ∀ k : ℕ, 1 ≤ k → k ≤ 3 →

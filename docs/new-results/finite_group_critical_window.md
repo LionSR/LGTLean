@@ -5,7 +5,7 @@ $O(1/L)$ of the bulk corner. At the corner itself there is a size-independent
 cost for violating the Gauss law. For large finite abelian groups the critical
 torus has exponentially small probability of simultaneous long open and bad
 chains. This reduces the physical level count to **two scalar trace estimates**.
-Those two estimates remain open.
+The [critical spectrum proof](critical_spectrum.md) now supplies both estimates on even tori.
 
 ## Model and scope
 
@@ -244,11 +244,10 @@ for fixed $q$ one can take a fixed $g>0$ for large $L$. The three twist
 comparisons follow from `AbelianPotts.eventually_twistsAgree_three`.
 
 The mixed-event bound does not determine the weights of the two phases.
-One possible next step is to compare local means conditioned on the two
-short-chain events with those in free and wired boxes, then integrate
-with a common bulk reference as in steps 2 and 3 of the plan. There is
-no unconditional level count at the bulk corner here, no odd-side
-critical twist comparison and no nonabelian dual-spin reduction.
+The [subsequent argument](critical_spectrum.md) compares local means
+restricted by twist compatibility to free and wired boxes and integrates
+with a common bulk reference. It covers even tori for large abelian
+groups. Odd sides and a nonabelian analogue remain open.
 
 ## Reproduction
 

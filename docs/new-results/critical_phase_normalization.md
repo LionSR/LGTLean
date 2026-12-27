@@ -4,9 +4,11 @@
 propagates two estimates from opposite ends of a coupling interval
 to the *same* bulk transition point. Its hypotheses are in `BoundaryData`.
 In particular it requires no lower bound for either phase in the critical
-window. The assembly of the inputs in §§3–5 below and the shift calculation
-in §7 are **on paper only**. They need independent checking. The unconditional
-critical level count is still open in Lean.
+window. The [critical spectrum proof](critical_spectrum.md)
+now supplies all the inputs in Lean for large abelian groups on even tori.
+It replaces the truncation and logarithmic integration proposed below
+by linear pressure increments and a single time-seam comparison.
+The shift calculation in §7 remains **on paper only**.
 
 ## 1. Setup and proposed conclusion
 
@@ -160,7 +162,9 @@ $$
  2\varepsilon+8M^3\eta(q+1)(r-l).
 $$
 
-The remainder of this note explains how to obtain the inputs on paper.
+Sections 3–5 retain the original paper argument for comparison.
+See the [checked route](critical_spectrum.md) for the precise estimates
+and order of limits used in Lean.
 
 
 ## 3. Pressure and local tails (paper argument)
@@ -373,8 +377,8 @@ $1+O_q(e^{-\nu' M})$. This supplies input 3 on paper.
 
 ## 6. Consequence for the physical spectrum
 
-Subject to the paper steps above, take $\eta=e^{-M/1024}$ and the
-exponentially small endpoint errors in §2. Then (1) follows, for
+The checked proof takes $\eta=e^{-M/256}$ and the
+same endpoint error bound in §2. Then (1) follows, for
 $j=1,2,3$ at the same ratio. Homogeneity gives
 $p(ja,jb)=jp(a,b)$. Restoring the scalar in the Hamiltonian, the common
 reference energy in all three physical power sums is
@@ -394,8 +398,8 @@ The formal implication is `AbelianPotts.exists_critical_levels_of_two_traces`.
 In particular $\sum_i y_i(1-y_i)^2$ is exponentially small, and separating
 $y_i\ge1/2$ from the others yields the stated multiplicities and a
 positive gap to the rest. The cardinality sum is
-`AbelianPotts.sum_sector_counts`. This gives the proposed $q^2+1$ spectrum
-on paper, contingent on verification of §§3–5. There is no
+`AbelianPotts.sum_sector_counts`. The conclusion on even tori is now
+`AbelianPotts.exists_critical_spectrum`. There is no
 nonabelian analogue of the spin projection in this argument.
 
 ## 7. A predicted finite-size displacement with its coefficient (paper argument)
@@ -505,7 +509,7 @@ lake build LGTLean.Examples.CriticalBoundaries LGTLean.Net.PhaseMagnetic
 Save the following as a temporary Lean file and run `lake env lean` on
 it. The audit returned only `propext`, `Classical.choice`, and `Quot.sound`
 for these 16 results. It checks the formal implications and the named
-auxiliary results. It cannot certify the paper steps.
+auxiliary results. For the final theorem use the [full audit](critical_spectrum.md#6-reproduce).
 
 ```lean
 import LGTLean.Examples.CriticalBoundaries

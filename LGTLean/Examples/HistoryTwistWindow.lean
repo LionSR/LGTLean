@@ -27,6 +27,29 @@ variable {G : Type*} [CommGroup G] [Fintype G] [DecidableEq G] {ℓ r K : ℕ}
     [NeZero ℓ] [NeZero r] {a b c B : ℝ} {e : ℝ → ℝ}
 
 open scoped Classical in
+theorem not_sea_le_window {x w ε : ℝ}
+    {A D : Data G ℓ r → Set (Cell (2 * ℓ))}
+    (h : IsTwoPhase (law G ℓ r x w) A D spoiled) (h1 : 1 ≤ K) (hK : K ≤ ℓ)
+    (hL : (2 * ℓ : ℝ) ≤ 4000 * (K : ℝ) ^ 2)
+    (hd : eventWeight (law G ℓ r x w) {ω | 3 * (2 * ℓ) ^ 3 ≤ 4 * Set.ncard (D ω)} ≤
+      ε + Real.exp (-((2 * ℓ : ℝ) ^ 2))) :
+    eventWeight (law G ℓ r x w) {ω | ¬ IsSea K (A ω)} ≤
+      ε + ((1 / 4) ^ (2 * ℓ) ^ 3 + 2 * (6 * ((2 * ℓ : ℕ) : ℝ) ^ 3 *
+        (13122 * spoiled) ^ (K + 1) + Real.exp (-(((2 * ℓ : ℕ) : ℝ) ^ 3 / (4000 * K ^ 2))))) := by
+  classical
+  have H := h.not_sea_le_sq spoiled_bounds.1 spoiled_bounds.2.1 h1 (Nat.mul_le_mul_left 2 hK)
+  have he : Real.exp (-((2 * ℓ : ℝ) ^ 2)) ≤
+      Real.exp (-(((2 * ℓ : ℕ) : ℝ) ^ 3 / (4000 * K ^ 2))) := by
+    have hK0 : (0 : ℝ) < K := Nat.cast_pos.mpr h1
+    rw [Real.exp_le_exp, neg_le_neg_iff, div_le_iff₀ (by positivity)]
+    push_cast
+    linarith only [mul_le_mul_of_nonneg_left hL (sq_nonneg (2 * (ℓ : ℝ)))]
+  have hv := spoiled_bounds.1
+  refine H.trans ?_
+  linarith only [hd, he, (show 0 ≤ 6 * ((2 * ℓ : ℕ) : ℝ) ^ 3 *
+      (13122 * spoiled) ^ (K + 1) by positivity)]
+
+open scoped Classical in
 private theorem historyMean_le_sea {x w ε : ℝ}
     {A D : Data G ℓ r → Set (Cell (2 * ℓ))}
     (h : IsTwoPhase (law G ℓ r x w) A D spoiled) (h1 : 1 ≤ K) (hK : K ≤ ℓ)
@@ -40,29 +63,19 @@ private theorem historyMean_le_sea {x w ε : ℝ}
       ε + ((1 / 4) ^ (2 * ℓ) ^ 3 + 2 * (6 * ((2 * ℓ : ℕ) : ℝ) ^ 3 *
         (13122 * spoiled) ^ (K + 1) + Real.exp (-(((2 * ℓ : ℕ) : ℝ) ^ 3 / (4000 * K ^ 2))))) := by
   classical
-  have H := h.not_sea_le_sq spoiled_bounds.1 spoiled_bounds.2.1 h1 (Nat.mul_le_mul_left 2 hK)
-  have he : Real.exp (-((2 * ℓ : ℝ) ^ 2)) ≤
-      Real.exp (-(((2 * ℓ : ℕ) : ℝ) ^ 3 / (4000 * K ^ 2))) := by
-    have hK0 : (0 : ℝ) < K := Nat.cast_pos.mpr h1
-    rw [Real.exp_le_exp, neg_le_neg_iff, div_le_iff₀ (by positivity)]
-    push_cast
-    linarith only [mul_le_mul_of_nonneg_left hL (sq_nonneg (2 * (ℓ : ℝ)))]
-  have hv := spoiled_bounds.1
-  refine le_trans ?_ (H.trans ?_)
-  · rw [historyMean_event]
-    refine sum_le_sum fun ω _ ↦ ?_
-    by_cases hz : law G ℓ r x w ω = 0
-    · simp [Set.indicator_apply, hz]
-    have hj : jointWeight x w ω.1 ω.2.1 ω.2.2 ≠ 0 := fun h ↦ hz (by rw [law, h, zero_div])
-    by_cases hm : P (openBonds ω.2.1 ω.2.2)
-    · rw [Set.indicator_of_mem (show ω ∈ {ω | P (openBonds ω.2.1 ω.2.2)} from hm),
-        Set.indicator_of_mem (hp ω hj hm)]
-    · rw [Set.indicator_of_notMem (show ω ∉ {ω | P (openBonds ω.2.1 ω.2.2)} from hm)]
-      exact Set.indicator_nonneg (fun ω _ ↦ h.nonneg ω) ω
-  · linarith only [hd, he, (show 0 ≤ 6 * ((2 * ℓ : ℕ) : ℝ) ^ 3 *
-      (13122 * spoiled) ^ (K + 1) by positivity)]
+  refine le_trans ?_ (not_sea_le_window h h1 hK hL hd)
+  rw [historyMean_event]
+  refine sum_le_sum fun ω _ ↦ ?_
+  by_cases hz : law G ℓ r x w ω = 0
+  · simp [Set.indicator_apply, hz]
+  have hj : jointWeight x w ω.1 ω.2.1 ω.2.2 ≠ 0 := fun h ↦ hz (by rw [law, h, zero_div])
+  by_cases hm : P (openBonds ω.2.1 ω.2.2)
+  · rw [Set.indicator_of_mem (show ω ∈ {ω | P (openBonds ω.2.1 ω.2.2)} from hm),
+      Set.indicator_of_mem (hp ω hj hm)]
+  · rw [Set.indicator_of_notMem (show ω ∉ {ω | P (openBonds ω.2.1 ω.2.2)} from hm)]
+    exact Set.indicator_nonneg (fun ω _ ↦ h.nonneg ω) ω
 
-private theorem w_pos (r : ℕ) [NeZero r] (hb : 0 < b) :
+theorem meshWeight_one_le (r : ℕ) [NeZero r] (hb : 0 < b) :
     1 ≤ Real.exp ((r : ℝ)⁻¹ * meshCoupling r b / 4) := by
   have hl : 0 ≤ Real.log (1 + b / r) := Real.log_nonneg (by simp [div_nonneg hb.le])
   rw [Real.one_le_exp_iff]
@@ -114,7 +127,7 @@ theorem MeshControl.compatible_le (hm : MeshControl G ℓ r a b) (ha : 0 < a) (h
       4 * (Fintype.card G : ℝ) ^ 3 * ε + mixedBound (Fintype.card G) (2 * ℓ) K := by
   have hr : (0 : ℝ) < r := Nat.cast_pos.mpr (NeZero.pos _)
   have hx : 0 < (r : ℝ)⁻¹ * (a / Fintype.card G) := by positivity
-  have hd := calm_le hx ht (w_pos _ hb)
+  have hd := calm_le hx ht (meshWeight_one_le _ hb)
   let P := fun O : Finset (TBond ℓ r) ↦ (slitSpins γ (fun _ ↦ k) O).Nonempty
   have H := historyMean_le_sea hm.1.symm h1 (by omega) hL hd P fun _ hj hP ↦
     not_wild_sea_of_long (K := K) (by omega)
@@ -134,7 +147,7 @@ theorem MeshControl.incompatible_le (hm : MeshControl G ℓ r a b) (ha : 0 < a) 
       4 * (Fintype.card G : ℝ) ^ 3 * ε + mixedBound (Fintype.card G) (2 * ℓ) K := by
   have hr : (0 : ℝ) < r := Nat.cast_pos.mpr (NeZero.pos _)
   have hx : 0 < (r : ℝ)⁻¹ * (a / Fintype.card G) := by positivity
-  have hd := wild_le hx ht (w_pos _ hb)
+  have hd := wild_le hx ht (meshWeight_one_le _ hb)
   let P := fun O : Finset (TBond ℓ r) ↦ ¬ (slitSpins γ (fun _ ↦ k) O).Nonempty
   have H := historyMean_le_sea hm.1 h1 (by omega) hL hd P fun ω _ hP ↦ by
     apply not_calm_sea_of_long (by omega : K ≤ ℓ)

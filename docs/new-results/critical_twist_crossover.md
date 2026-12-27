@@ -279,7 +279,8 @@ is established. To use `AbelianPotts.exists_critical_levels_of_two_traces`
 one still needs the two absolute trace estimates at the **same**
 bulk coupling for $k=1,2,3$, with a common reference energy. Choosing
 a new normalization at each crossing does not provide those estimates.
-The unconditional $q^2+1$ count and uniform gap above it remain open.
+The [critical spectrum proof](critical_spectrum.md) now gives both
+estimates, the unconditional $q^2+1$ count and the gap on even tori.
 
 
 ## 6. Reproduction
