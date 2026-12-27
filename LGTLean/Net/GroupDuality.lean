@@ -24,10 +24,10 @@ of open links of a box in three dimensions.
   `N(P, ∅) · q ^ |P| · c₀ = q ^ |links| · c(P)`**, where `c(P)` is the number of the functions on
   the cubes and the exterior, with values in the characters, that are equal at the two sides of
   every closed plaquette, and `c₀` does not depend on `P`.
-* `LGT.CubicCells.mean_plaqs_eq`, `LGT.CubicCells.mean_plaqs_eq_clusterWeight`: **so the closed
-  plaquettes have the law of the open bonds of the Potts model with `q` colours on the graph of the
-  cubes and the exterior**, with the odds `q (1 - p) / p`. In the first form some plaquettes may be
-  closed with certainty, for example all plaquettes outside of a sub-box.
+* `LGT.CubicCells.group_mean_plaqs_eq`, `LGT.CubicCells.group_mean_plaqs_eq_clusterWeight`:
+  **so the closed plaquettes have the law of the open bonds of the Potts model with `q` colours on
+  the graph of the cubes and the exterior**, with the odds `q (1 - p) / p`. In the first form some
+  plaquettes may be closed with certainty, for example all plaquettes outside of a sub-box.
 
 This file mentions no quantum model; it belongs in QICLean.
 -/
@@ -266,7 +266,7 @@ def closedWeight (p : BoxPlaq n → ℝ) (ω : Finset (BoxPlaq n)) : ℝ :=
     Nat.card (cubeFunctions n (AddChar B ℂ) (ω : Set (BoxPlaq n)))
 
 /-- **The law of the closed plaquettes without open links.** -/
-theorem mean_plaqs_eq (p : BoxPlaq n → ℝ) (H : Finset (BoxPlaq n) → ℝ) :
+theorem group_mean_plaqs_eq (p : BoxPlaq n → ℝ) (H : Finset (BoxPlaq n) → ℝ) :
     FactorClusters.mean (groupFactor n B) (Sum.elim p fun _ ↦ 0) (fun O ↦ H (closedPart O)) =
       (∑ ω, H ω * closedWeight B p ω) / ∑ ω, closedWeight B p ω := by
   classical
@@ -351,7 +351,7 @@ theorem mean_plaqs_eq (p : BoxPlaq n → ℝ) (H : Finset (BoxPlaq n) → ℝ) :
   rw [sum_congr rfl fun ω _ ↦ mul_left_comm (H ω) c _, ← mul_sum, mul_div_mul_left _ _ hc']
 
 /-- **The same with the random clusters of the Potts model.** -/
-theorem mean_plaqs_eq_clusterWeight {p : BoxPlaq n → ℝ} (hp : ∀ e, 0 < p e)
+theorem group_mean_plaqs_eq_clusterWeight {p : BoxPlaq n → ℝ} (hp : ∀ e, 0 < p e)
     (H : Finset (BoxPlaq n) → ℝ) :
     FactorClusters.mean (groupFactor n B) (Sum.elim p fun _ ↦ 0) (fun O ↦ H (closedPart O)) =
       DecisionTree.mean (HomogeneousClusters.clusterWeight (AddChar B ℂ) plaqEnds
@@ -381,7 +381,7 @@ theorem mean_plaqs_eq_clusterWeight {p : BoxPlaq n → ℝ} (hp : ∀ e, 0 < p e
     split_ifs
     · rw [mul_div_cancel₀ _ (hp e).ne']
     · rw [mul_one]
-  rw [mean_plaqs_eq, DecisionTree.mean]
+  rw [group_mean_plaqs_eq, DecisionTree.mean]
   simp only [h1]
   rw [sum_congr rfl fun ω _ ↦ mul_left_comm (H ω) _ _, ← mul_sum, ← mul_sum,
     mul_div_mul_left _ _ h0]

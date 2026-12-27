@@ -1916,6 +1916,7 @@ import LGTLean.Net.LinkHistories
 import LGTLean.Net.LinkHistorySum
 import LGTLean.Net.LinkPotential
 import LGTLean.Net.LinkRemoval
+import LGTLean.Net.LinkShielding
 import LGTLean.Net.LinkStep
 import LGTLean.Net.LinkingWeights
 import LGTLean.Net.LocalCore
