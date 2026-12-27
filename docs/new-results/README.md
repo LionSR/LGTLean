@@ -90,7 +90,7 @@ source quotations, declarations, and caveats is in
 ## 6. Summary of enhancements relative to the initial `main` baseline
 
 Between the initial `main` commit (`a2210bf6`, Lean `v4.36.0-rc1`, 2026-12-20) and the integrated
-state (`v4.37.0-rc2`, 2026-12-26, 3,477 Lean modules, 143 audited paper-gap notes, 0 `sorry`),
+state (`v4.37.0-rc2`, 2026-12-26, 3,479 Lean modules, 143 audited paper-gap notes, 0 `sorry`),
 the library was expanded across 21 branches in seven main directions:
 
 1. **Cutoff removal and `L²(G)` self-adjoint theory:** from algebraic/truncated statements to
@@ -149,13 +149,14 @@ the library was expanded across 21 branches in seven main directions:
    comparison, see the table), the surrounding trivial
    phase and exact self-duality (`LGT.Z2.hasUniqueGap_of_lt`, `twoFieldHamiltonian_dualEquiv`), plus
    the unitary-gauge equivalence to 2D `ℤ₂` gauge theory with dynamical Higgs charges (`LGT.Z2.exists_higgsPhases`,
-   `LGT.Z2.exists_higgsLocalPhases`, `exists_higgs_firstGap_eq`), ground-state energy bounds,
-   sharp crossover, a corner of the thermodynamic ground-state energy per plaquette, and two
-   coexisting gauge-invariant, translation-invariant ground states of the infinite plane at the
-   corner (a first-order quantum transition in both senses) for every finite gauge group of large
-   order in 2D
-   (`LGT.GroupElement.exists_groundEnergy_large_group`, `LGT.GroupElement.exists_corner_large_group`,
-   `LGT.GroupPlane.exists_two_groundStates`),
+   `LGT.Z2.exists_higgsLocalPhases`, `exists_higgs_firstGap_eq`), ground-state energy bounds and
+   sharp crossover (with one field and across three regimes in two fields), a corner of the
+   thermodynamic ground-state energy per plaquette, and two coexisting gauge-invariant,
+   translation-invariant ground states of the infinite plane at the corner (a first-order quantum
+   transition in both senses) for every finite gauge group of large order in 2D
+   (`LGT.GroupElement.exists_groundEnergy_large_group`,
+   `LGT.GroupElement.exists_groundEnergy_two_fields`, `LGT.GroupElement.IsLowest.three_regimes`,
+   `LGT.GroupElement.exists_corner_large_group`, `LGT.GroupPlane.exists_two_groundStates`),
    identifying that corner with the end of topological order for finite abelian groups of large
    order (`LGT.AbelianPotts.exists_corner_eq_critical`, `LGT.AbelianPotts.exists_corner_eq_end`),
    with one ground state, a gap, a string tension and a linear potential of two static charges at
