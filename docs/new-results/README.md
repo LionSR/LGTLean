@@ -95,7 +95,7 @@ source quotations, declarations, and caveats is in
 ## 6. Summary of enhancements relative to the initial `main` baseline
 
 Between the initial `main` commit (`a2210bf6`, Lean `v4.36.0-rc1`, 2026-12-20) and the integrated
-state (`v4.37.0-rc2`, 2026-12-26, 3,507 Lean modules, 143 audited paper-gap notes, 0 `sorry`),
+state (`v4.37.0-rc2`, 2026-12-26, 3,521 Lean modules, 143 audited paper-gap notes, 0 `sorry`),
 the library was expanded across 21 branches in seven main directions:
 
 1. **Cutoff removal and `L²(G)` self-adjoint theory:** from algebraic/truncated statements to
@@ -162,6 +162,14 @@ the library was expanded across 21 branches in seven main directions:
    (`LGT.GroupElement.exists_groundEnergy_large_group`,
    `LGT.GroupElement.exists_groundEnergy_two_fields`, `LGT.GroupElement.IsLowest.three_regimes`,
    `LGT.GroupElement.exists_corner_large_group`, `LGT.GroupPlane.exists_two_groundStates`),
+   plus a uniform unpenalized Gauss-law charge gap for every finite group at all couplings
+   (`LGT.GroupElement.IsGroundState.physical_of_lt_chargeCost`), a low neutral excitation within
+   `O(1/L)` of the bulk corner (`LGT.GroupElement.exists_lowExcitation_large_group`,
+   `LGT.AbelianPotts.exists_trivialSector_pair_near_end`), and exponential agreement of nontrivial
+   space-time twists at coexistence with a conditional `q² + 1` critical-level reduction
+   (`LGT.AbelianPotts.eventually_twistsAgree_three`,
+   `LGT.AbelianPotts.exists_critical_levels_of_two_traces`,
+   [`finite_group_critical_window.md`](finite_group_critical_window.md)),
    and with matter in two fields a first-order transition (energy corner, plaquette/link density
    jump, and two coexisting translation-invariant confined and Higgs ground states of the infinite
    plane at `h_c`) directly between confinement and the Higgs regime as well as corners in `h` and
