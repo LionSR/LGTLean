@@ -1,6 +1,6 @@
 # A first-order quantum phase transition for gauge groups of large order: an assessment
 
-**Status.** December 2026. **Section 2 is proved in Lean**, for every finite group. Section 3, a jump of the slope at finite large `q`, for every finite group, is a complete proof **on paper**; no independent reader has checked it, and only its last step, Lemma 3.2, which is independent of the model, is in Lean.
+**Status.** December 2026. **Section 2 is proved in Lean**, for every finite group. Section 3, a jump of the slope at finite large `q`, for every finite group, is a complete proof **on paper**; no independent reader has checked it, and in Lean are its combinatorial lemmas 3.3 to 3.5, the sum over the histories with many bad cells, and its last step, Lemma 3.2, which is independent of the model.
 
 **Result.** *For large `q` the ground-state energy per area is not differentiable at one value of `a/b`, and its slope jumps by nearly its largest possible value.* That both phases with their gaps and degeneracies are stable **up to** the transition is a separate and much larger problem, see section 4.
 
@@ -35,7 +35,7 @@ Where the energy is differentiable, `x` is its slope in `a` per plaquette (Hellm
 
 ## 3. A jump at finite `q`, for every finite group
 
-**Status of this section: a complete proof on paper, not read by anyone else, and not in Lean except for Lemma 3.2.** It replaces an earlier proof for abelian groups, by duality and random clusters, in which a referee found two errors that could be repaired (the reflections of the chessboard estimate, and a case of a line that is cut only once). The present proof follows the link variables themselves in time. It uses no duality, no clusters and no closed time, and `G` need not be abelian.
+**Status of this section: a complete proof on paper, not read by anyone else, and not in Lean except for Lemmas 3.2 to 3.5 and the sum in 3.5.** It replaces an earlier proof for abelian groups, by duality and random clusters, in which a referee found two errors that could be repaired (the reflections of the chessboard estimate, and a case of a line that is cut only once). The present proof follows the link variables themselves in time. It uses no duality, no clusters and no closed time, and `G` need not be abelian.
 
 **Theorem 3.1 (paper).** *There are functions `ε(q) → 0`, `q → ∞`, and a number `q₀`, such that for every finite group with `q ≥ q₀` elements, abelian or not, and every `a > 0`, the limit `e(b) = lim_{L→∞} E₀(L)/L²` over the multiples of 4 exists, is concave in `b`, and there is a number `b_c` with `|b_c - 2a| ≤ C a/√q` such that*
 
@@ -96,13 +96,13 @@ and without a cut the value at `e` does not change. The time `n` of 3.2 is `t = 
 
 **Special cuts.** The updates have an order, first by the slot and then by the link. A cut of `e` is *special* if the new value at `e` makes one of the two plaquettes at `e` flat, together with the values that the other links have at this moment, or if it is the value that `e` had at the beginning of the slab. For given values of everything before, there are at most three such values. `S` is the number of the special cuts.
 
-**Lemma 3.3 (order costs).** `J ≤ 14 S + 2N`.
+**Lemma 3.3 (order costs; Lean: `LGT.LinkHistory.card_marked_le`, `Net/LinkHistories.lean`).** `J ≤ 14 S + 2N`.
 
 *Proof.* Let `w` be an `O`-run of `e` that is not initial, and let the plaquette `p` at `e` be flat at a time `t` in `w`. Consider the four runs of the links of `p` that contain `t`, and let `w*` be the one that started last in the order of the updates. It is not initial, since `w` is not. At the moment of its start the other three runs have started and not ended, so their links have the values that they have at the time `t`. With the new value `p` is flat. *So `w*` starts with a special cut.* The run `w` contains this moment, or `w = w*`. Since `e` is one of at most seven links (the link of `w*` and the six others in its two plaquettes), and since `e` and the moment determine `w`, at most seven runs `w` lead to the same cut. So there are at most `7S` runs of the type `O` that are not initial. Every marked cut is the start of an `O`-run or the end of one. The number of the ends is at most that of all `O`-runs, `7S + 2N`. ∎
 
 This is where the order `q` of the group enters: *a flat plaquette fixes the value of its last link.* It is true in every group, and it is the only property of the group that is used.
 
-**Lemma 3.4 (energy).** *At each time, with `n_D` the number of the links of the type `D`, `n_mix` the number of the plaquettes with links of both types, and `n_ex` the number of the plaquettes that are not flat, although all four links are of the type `O`,*
+**Lemma 3.4 (energy; Lean: `LGT.LinkHistory.energy_le`, the inequality of the numbers).** *At each time, with `n_D` the number of the links of the type `D`, `n_mix` the number of the plaquettes with links of both types, and `n_ex` the number of the plaquettes that are not flat, although all four links are of the type `O`,*
 
 `b · #flat + a n_D ≤ max(b, 2a) N - (b/4) n_mix - b n_ex`.
 
@@ -110,7 +110,7 @@ This is where the order `q` of the group enters: *a flat plaquette fixes the val
 
 ### 3.4 A bad cell has a reason
 
-**Lemma 3.5.** *Let the cell `(p, n)` be bad. Then one of the following occurs in its slab:*
+**Lemma 3.5 (Lean: `LGT.LinkHistory.cell_cases`).** *Let the cell `(p, n)` be bad. Then one of the following occurs in its slab:*
 
 * **(α)** *one of the four links of `p` has a marked cut;*
 * **(β)** *(α) does not occur, and `p` has links of both types during the whole slab;*
@@ -121,6 +121,8 @@ This is where the order `q` of the group enters: *a flat plaquette fixes the val
 *Proof.* Without (α) the types do not change in the slab, and a link of the type `O` has no cut in it. If both types occur, (β). If all four are `O`, all four values are constant, so `p` is flat always or never. In the first case the cell would be ordered; so (γ). If all four are `D`, then `p` is never flat in the slab, by the definition of the type. Since the cell is not disordered, one link `e` has the same value at the two ends. If it has no cut, (δ₁). If it has cuts, the last one gives it the value that it had at the beginning of the slab; this cut is special: (δ₂). ∎
 
 ### 3.5 The sum
+
+**In Lean:** `LGT.LinkHistory.sum_bad_le` (`Net/LinkHistorySum.lean`), for every number of steps `r` and for abstract links and plaquettes. It is the inequality below before the constants are put in, with `s^{56} = q`, `w = e^{δb/4}`, `x = δa/q`, and any `Λ` that bounds the row sums of the table. That (3.5) and (3.6) follow is only on paper.
 
 Let all `m` cells over even plaquettes be bad. Choose for each of them a case, and in (δ₁), (δ₂) the link: at most `1 + 1 + 1 + 4 + 4 = 11` choices. Fix the choice; `m_α, …` are the numbers of the cells with each case. The sets (four links) × (slab) of different cells over even plaquettes are disjoint.
 
@@ -189,8 +191,8 @@ In the application `V = NT`, `ν` is the image under `Y` of the measure on the h
 
 ### 3.9 What has to be built in Lean
 
-1. Lemmas 3.3, 3.4, 3.5: finite combinatorics of histories in discrete time.
-2. The sum (3.5), for every `r`. The only analysis is `1 + x ≤ e^x`.
+1. Lemmas 3.3, 3.4, 3.5: done, for abstract links and plaquettes. The square torus has four links in each plaquette, two plaquettes at each link and `K = 7`.
+2. The sum (3.5), for every `r`: done, before the constants are put in.
 3. The law of the cells: reflection positivity, by conditional independence, for the finite sums with `K_r` or for `K`; (3.2) from `ReflectionMaximum.chessboard_torus`; Peierls' argument for bad cells, which is that of `Net/PottsOrder.lean` with other names.
 4. The limit `r → ∞` in (3.6), 3.6, 3.7 and the limit `e(b)`.
 

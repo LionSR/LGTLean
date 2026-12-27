@@ -163,7 +163,7 @@ The last condition is `θ/a < 8 (Re β/θ)² / (21 K')`. If `β` is imaginary, t
 
    `(ε_L(k) - E_0 - 3a) Σ_x e^{ik·x} ⟨g_0, g_x⟩ = Σ_x e^{ik·x} ⟨g_0, y_x⟩`.
 
-   The first sum is at least `1/8` in absolute value on the strip, and both sums converge uniformly there, to holomorphic functions (`Reduction/BlochLimit.lean`, `LGT.exists_dispersion_limit`). So `F - 3a` is their quotient.
+   The first sum is at least `1/8` in absolute value on the strip, and both sums converge uniformly there, to holomorphic functions (`Reduction/BlochLimit.lean`, `LGT.eventually_norm_torusSum_sub_le`, `LGT.differentiableOn_latticeSum`). So `F - 3a` is their quotient.
 5. *Real momenta.* Every real `k` is a limit of momenta of the tori, so the bounds of section 6 for `ε_L(k) - ε_L(0)` hold for `F`.
 
 6. *The spectrum of the infinite system.* The wave packet `w = Σ_x e^{ik₀·x} g_x` over a box with `N²` points has a norm of at least `N/3` on every large torus, and `‖(H - E_0 - F(k₀)) w‖² ≤ B (ε N² + 4 C N)`, with `B` fixed and `C` depending on `ε` only: in the plane waves the image is multiplied by `ε_L(k) - E_0 - F(k₀)`, whose square is at most `ε + C Σ_μ |e^{ik_μ} - e^{ik₀_μ}|²`, and the second term is a difference of neighbouring values of the wave packet, which vanishes except at the boundary of the box (`Reduction/WavePacket.lean`, `LGT.norm_wavePacket_sq_le`). For a fixed box `w` is approximated by one local operator on the ground states, and the approximation passes to the Hilbert space of the infinite lattice (`LGT.YangMills.exists_mem_graph_of_projections`, `Reduction/LimitVectors.lean`). Approximate eigenvectors belong to a point of the spectrum (`ManyBody.mem_spectrumSet_of_approx`, `Net/ApproximateEigenvector.lean`).

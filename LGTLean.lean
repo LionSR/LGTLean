@@ -1608,6 +1608,8 @@ import LGTLean.Net.ClassHeatKernel
 import LGTLean.Net.ClassKernelOrder
 import LGTLean.Net.ClusterChains
 import LGTLean.Net.ClusterCounting
+import LGTLean.Net.ClusterDerivative
+import LGTLean.Net.ClusterExploration
 import LGTLean.Net.ClusterGrowth
 import LGTLean.Net.ClusterInsertion
 import LGTLean.Net.ClusterLinking
@@ -1644,6 +1646,7 @@ import LGTLean.Net.CutoffHeight
 import LGTLean.Net.CutoffProjection
 import LGTLean.Net.CutoffSpectrum
 import LGTLean.Net.CyclicLieAlgebra
+import LGTLean.Net.DecisionTree
 import LGTLean.Net.DegreePart
 import LGTLean.Net.DensityExpectation
 import LGTLean.Net.DensityOperator
@@ -1732,6 +1735,7 @@ import LGTLean.Net.HeatBathHamiltonian
 import LGTLean.Net.HeightMoves
 import LGTLean.Net.HeightRecursion
 import LGTLean.Net.HermitianNorm
+import LGTLean.Net.HomogeneousClusters
 import LGTLean.Net.HopRepresentation
 import LGTLean.Net.HoppingGraph
 import LGTLean.Net.HoppingLie
@@ -1831,6 +1835,8 @@ import LGTLean.Net.LightConeHamiltonian
 import LGTLean.Net.LightConeSteps
 import LGTLean.Net.LineInsertion
 import LGTLean.Net.LinePercolation
+import LGTLean.Net.LinkHistories
+import LGTLean.Net.LinkHistorySum
 import LGTLean.Net.LinkRemoval
 import LGTLean.Net.LinkingWeights
 import LGTLean.Net.LocalCore
@@ -1912,6 +1918,7 @@ import LGTLean.Net.PairSign
 import LGTLean.Net.PartSymmetry
 import LGTLean.Net.PartialFlip
 import LGTLean.Net.PathBound
+import LGTLean.Net.PathSums
 import LGTLean.Net.PathTrace
 import LGTLean.Net.PauliCircuit
 import LGTLean.Net.PauliLie
@@ -2183,6 +2190,7 @@ import LGTLean.Net.TwistedComparison
 import LGTLean.Net.TwoBoxes
 import LGTLean.Net.TwoPhaseShift
 import LGTLean.Net.UniformCutoff
+import LGTLean.Net.UniformSharpness
 import LGTLean.Net.UnitaryCenter
 import LGTLean.Net.UnitaryEquivalence
 import LGTLean.Net.UnitaryTransport
