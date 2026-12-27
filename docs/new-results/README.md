@@ -86,7 +86,7 @@ source quotations, declarations, and caveats is in
 ## 6. Summary of enhancements relative to the initial `main` baseline
 
 Between the initial `main` commit (`a2210bf6`, Lean `v4.36.0-rc1`, 2026-12-20) and the integrated
-state (`v4.37.0-rc2`, 2026-12-26, 3,310 Lean modules, 143 audited paper-gap notes, 0 `sorry`),
+state (`v4.37.0-rc2`, 2026-12-26, 3,314 Lean modules, 143 audited paper-gap notes, 0 `sorry`),
 the library was expanded across 21 branches in seven main directions:
 
 1. **Cutoff removal and `L²(G)` self-adjoint theory:** from algebraic/truncated statements to
@@ -124,10 +124,11 @@ the library was expanded across 21 branches in seven main directions:
    `LGT.Z2.exists_twoFieldLocalPhases`, `LGT.Z2.exists_lowStates_not_circuit`, `LGT.Z2.exists_limitExpectation`, `LGT.Z2.exists_limitMean_clustering`,
    `LGT.Z2.exists_planeState`), isolated static charges below the critical point as a sector of their own
    (`LGT.Z2.exists_isolatedCharge`), a uniform gap for every distribution of static charges
-   (`LGT.Z2.exists_chargeClass_gap`), ferromagnetic lower bound on the spectral gap of transverse-field
-   Ising models with arbitrary frustrated signs, uniform in volume and signs
-   (`LGT.Ising.graphMatrix_gap`, `LGT.Ising.exists_uniform_signed_gap`,
-   `LGT.Ising.abs_signedMean_sub_le_magnetization`; not new as a comparison, see the table), the surrounding trivial
+   (`LGT.Z2.exists_chargeClass_gap`), ferromagnetic lower bound on the spectral gap and exponential
+   locality of transverse-field Ising models with arbitrary frustrated signs, uniform in volume and
+   signs (`LGT.Ising.graphMatrix_gap`, `LGT.Ising.exists_uniform_signed_gap`,
+   `LGT.Ising.abs_signedMean_sub_le_magnetization`, `LGT.Ising.exists_change_le`; not new as a
+   comparison, see the table), the surrounding trivial
    phase and exact self-duality (`LGT.Z2.hasUniqueGap_of_lt`, `twoFieldHamiltonian_dualEquiv`), plus
    the unitary-gauge equivalence to 2D `ℤ₂` gauge theory with dynamical Higgs charges (`LGT.Z2.exists_higgsPhases`,
    `LGT.Z2.exists_higgsLocalPhases`, `exists_higgs_firstGap_eq`), ground-state energy bounds,
