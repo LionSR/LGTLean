@@ -3148,7 +3148,9 @@ Stage 16, started:
   (`Examples/{AbelianSectorTraces,AbelianChargedTraces,AbelianClusterTraces,AbelianTwoFieldOrder}.lean`); for the local
   operators, insertions that a good shell separates (`Net/{ShellInsertion,TorusInsertion}.lean`,
   `Examples/{AbelianInsertedTraces,AbelianInsertionDecay}.lean`) and the variance of an operator in the levels
-  (`Net/LevelVariance.lean`, belongs in QICLean). Open: the infinite plane for `h > 0`
+  (`Net/LevelVariance.lean`, belongs in QICLean); one state of the infinite plane with the gap of the tori,
+  `LGT.AbelianFields.exists_twoFieldPlaneState` (`Examples/{AbelianVolumeLimit,AbelianTwoFieldPlane}.lean`,
+  `Net/InsertionVolume.lean`). Open: `h < 0`, a rate for the limit, `a > a_c` with `h > 0`
 - [x] no low state of the toric code in two fields is prepared from a product state by a circuit of bounded depth, up to a
   distance of `1/(2L)`: `LGT.Z2.exists_lowStates_not_circuit` (`Examples/Z2Square/LongRangeEntanglement.lean`); open: a
   distance that does not depend on `L`, additional qubits
@@ -3218,15 +3220,17 @@ Stage 16, started:
   `Net/PhaseInfraredBound.lean`, `Net/PhaseTorusOrder.lean`, `Net/TorusFlow.lean`, `Net/CircleHeatKernel.lean`, which belong
   in QICLean)
 - [x] **a corner of the ground-state energy per plaquette for every finite group of large order**, abelian or not, in `d = 2`:
-  `LGT.GroupElement.exists_corner_large_group` (`Examples/LargeGroupTransition.lean`); open: gaps and string tension on the
-  two sides, `d ≥ 3`. For abelian groups the corner is the end of topological order, with order at every `b > b_c` and at no
+  `LGT.GroupElement.exists_corner_large_group` (`Examples/LargeGroupTransition.lean`), and **two ground states of the
+  infinite plane at `b_c`**: `LGT.GroupPlane.exists_two_groundStates` (`Examples/LargeGroupPlaneStates.lean`,
+  `Net/LimitGroundState.lean`); open for groups that are not abelian: gaps and string tension on the two sides; `d ≥ 3`.
+  For abelian groups the corner is the end of topological order, with order at every `b > b_c` and at no
   `b < b_c`: `LGT.AbelianPotts.exists_corner_eq_end`, `LGT.AbelianPotts.exists_corner_eq_critical`
   (`Examples/{LargeAbelianOrder,LargeAbelianPhases}.lean`), and at every `b < b_c` there are one ground state, a gap
   and a string tension: `LGT.AbelianPotts.exists_phase_diagram`
   (`Examples/{LargeAbelianPhaseDiagram,AbelianGroundState,AbelianStringTension}.lean`; without gauge theory
   `Net/{SeparatedBadCells,TwistedBadCells,TwistProbability,TwistTension,TimeTwist,PottsSiteMeans,OrderedPottsLevels}.lean`,
   `Net/{OrderedInvariantLevel,WiredExploration,FlatGradient,SeparatingSpins,CellBoundary,InnerCells,WiredCells}.lean`,
-  `Net/{WiredTori,RejoinedDecay}.lean`, which belong in QICLean). Next: `b = b_c`, two static charges, and the infinite plane
+  `Net/{WiredTori,RejoinedDecay}.lean`, which belong in QICLean). Next: the levels of the tori at `b = b_c`, two static charges, and the infinite plane
   for `b < b_c`, sections 4.2 and 4.3 of `docs/conjectures/large_group_quantum_transition.md`
 - [x] a first-order transition in finite volume for finite abelian groups of large order with the electric energy
   `a Σ_e (1 - P_e)`, without the magnetic term: `LGT.GroupElement.exists_first_order_transition`
