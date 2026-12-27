@@ -1989,6 +1989,7 @@ import LGTLean.Net.PottsLevels
 import LGTLean.Net.PottsLocal
 import LGTLean.Net.PottsMeans
 import LGTLean.Net.PottsOrder
+import LGTLean.Net.PottsPlane
 import LGTLean.Net.PottsSlit
 import LGTLean.Net.PottsTrace
 import LGTLean.Net.PottsTransition
@@ -2178,6 +2179,7 @@ import LGTLean.Net.SiteGeneration
 import LGTLean.Net.SiteProducts
 import LGTLean.Net.SiteRelabelling
 import LGTLean.Net.SiteTail
+import LGTLean.Net.SlitLocal
 import LGTLean.Net.SmearedOperator
 import LGTLean.Net.SpaceTimeBox
 import LGTLean.Net.SpaceTimeCritical
@@ -2191,6 +2193,7 @@ import LGTLean.Net.SpectralSubspace
 import LGTLean.Net.SpinChains
 import LGTLean.Net.SpinClusters
 import LGTLean.Net.SpinFlipSum
+import LGTLean.Net.SpinRatio
 import LGTLean.Net.SqrtPolynomial
 import LGTLean.Net.SquareRootDistance
 import LGTLean.Net.SquareSummable
