@@ -3172,7 +3172,9 @@ Stage 16, started:
 - [x] the energy of distant static charges is additive up to an exponentially small error, and the four classes have exponentially
   close lowest levels for every distribution: `LGT.Z2.exists_pairEnergy`, `LGT.Z2.exists_chargeEnergy`,
   `LGT.Z2.exists_chargeLevels` (`Examples/Z2Square/{ChargeEnergy,ChargePairEnergy,ChargeLevels}.lean`).
-  Next: a gap on the plane at fixed charges, section 10 of `docs/conjectures/static_charge_sectors.md`
+- [x] a gap above each of these states of the plane at fixed charges, the same for all distributions:
+  `LGT.Z2.exists_chargeState_gap` (`Examples/Z2Square/{ChargeGap,NeutralOperators}.lean`, `Net/NeutralGap.lean`, which belongs
+  in QICLean). Open: `ε > 0`, a second field; see section 10 of `docs/conjectures/static_charge_sectors.md`
 - [x] the four levels and the uniform gap for the toric code in a second field `h Σ_e Z_e`, on the space of all states, for
   all `0 < a < l |β|`, every `J > 0` and all `|h| ≤ h₀(a, β, J)`, with constants common to these `h`:
   `LGT.Z2.exists_uniformTwoFieldOrder` (`Examples/Z2Square/TwoFieldOrder.lean`). The levels are carried from `h = 0` by an

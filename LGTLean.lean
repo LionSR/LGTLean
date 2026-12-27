@@ -686,6 +686,7 @@ import LGTLean.Examples.Z2Square.AbelianComparison
 import LGTLean.Examples.Z2Square.BoxDecay
 import LGTLean.Examples.Z2Square.CellCorrelation
 import LGTLean.Examples.Z2Square.ChargeEnergy
+import LGTLean.Examples.Z2Square.ChargeGap
 import LGTLean.Examples.Z2Square.ChargeLevels
 import LGTLean.Examples.Z2Square.ChargeLimit
 import LGTLean.Examples.Z2Square.ChargeMeans
@@ -715,6 +716,7 @@ import LGTLean.Examples.Z2Square.LocalOperators
 import LGTLean.Examples.Z2Square.LocalOrder
 import LGTLean.Examples.Z2Square.LocalOrderPhases
 import LGTLean.Examples.Z2Square.LongRangeEntanglement
+import LGTLean.Examples.Z2Square.NeutralOperators
 import LGTLean.Examples.Z2Square.OneScale
 import LGTLean.Examples.Z2Square.PhaseDiagram
 import LGTLean.Examples.Z2Square.PlaneLoops
@@ -1435,6 +1437,7 @@ import LGTLean.Models.YangMills.GlueballPlaneWaves
 import LGTLean.Models.YangMills.GlueballProjections
 import LGTLean.Models.YangMills.GlueballSpectrum
 import LGTLean.Models.YangMills.GlueballStates
+import LGTLean.Models.YangMills.GlueballVacuumPhase
 import LGTLean.Models.YangMills.GradedBasis
 import LGTLean.Models.YangMills.HaarInner
 import LGTLean.Models.YangMills.HaarValue
@@ -2000,6 +2003,7 @@ import LGTLean.Net.NearProductState
 import LGTLean.Net.NearlyInvariantVectors
 import LGTLean.Net.NearlyOrthogonal
 import LGTLean.Net.NearlyRankOne
+import LGTLean.Net.NeutralGap
 import LGTLean.Net.NoiseAverage
 import LGTLean.Net.OnSiteDynamics
 import LGTLean.Net.OnSiteFlowComparison
@@ -2648,6 +2652,7 @@ import LGTLean.Reduction.ConnectedLinks
 import LGTLean.Reduction.ConstrainedGap
 import LGTLean.Reduction.ContractiveLinkNorms
 import LGTLean.Reduction.ControlledPermutation
+import LGTLean.Reduction.CouplingPhase
 import LGTLean.Reduction.CovariantFrame
 import LGTLean.Reduction.CreatedStates
 import LGTLean.Reduction.CutProducts
