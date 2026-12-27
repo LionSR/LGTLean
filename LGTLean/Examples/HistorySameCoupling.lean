@@ -152,17 +152,18 @@ theorem mean_le_of_trace_le {C : ℝ} (ha : 0 < a) (hb : 0 < b)
 variable (G) in
 /-- The spatial threshold is uniform on a bounded interval of positive magnetic
 couplings. The time mesh can depend on both size and coupling. -/
-theorem eventually_mean_le_history_of_le (ha : 0 < a) {B : ℝ} (hB : 0 < B) :
-    ∀ᶠ ℓ : ℕ in atTop, ∀ [NeZero ℓ], ∀ b : ℝ, 0 < b → b ≤ B →
+theorem eventually_mean_le_history_on {u v B : ℝ} (hu : 0 < u) (huv : u ≤ v) (hB : 0 < B) :
+    ∀ᶠ ℓ : ℕ in atTop, ∀ [NeZero ℓ], ∀ a ∈ Set.Icc u v, ∀ b : ℝ, 0 < b → b ≤ B →
       ∀ᶠ m : ℕ in atTop,
       ∀ x w : ℝ, x = a / Fintype.card G / ((m : ℝ) + 1) →
       w ^ 4 = 1 + b / ((m : ℝ) + 1) → 0 < w →
       ∀ f : Finset (TBond ℓ (m + 1)) → ℝ, (∀ O, 0 ≤ f O) →
       mean (clusterWeight (Dual G) ends (odds (Fintype.card G) a b ((m : ℝ) + 1)) ∅) f ≤
         4 * (Fintype.card G : ℝ) ^ 3 * historyMean G ℓ (m + 1) x w f := by
-  filter_upwards [eventually_trace_le_of_le G ha hB] with ℓ hℓ
-  intro inst b hb hbB
-  filter_upwards [hℓ b hb hbB] with m hm
+  filter_upwards [eventually_trace_le_on G hu huv hB] with ℓ hℓ
+  intro inst a ha0 b hb hbB
+  have ha := hu.trans_le ha0.1
+  filter_upwards [hℓ a ha0 b hb hbB] with m hm
   intro x w hx hw hw0 f hf
   have h := hm w hw
   rw [← hx] at h
@@ -173,6 +174,18 @@ theorem eventually_mean_le_history_of_le (ha : 0 < a) {B : ℝ} (hB : 0 < B) :
     (by simpa only [Nat.cast_add, Nat.cast_one] using hw) hw0
     (by simpa only [Nat.cast_add, Nat.cast_one] using h) hf
   simpa only [Nat.cast_add, Nat.cast_one] using h1
+
+variable (G) in
+theorem eventually_mean_le_history_of_le (ha : 0 < a) {B : ℝ} (hB : 0 < B) :
+    ∀ᶠ ℓ : ℕ in atTop, ∀ [NeZero ℓ], ∀ b : ℝ, 0 < b → b ≤ B →
+      ∀ᶠ m : ℕ in atTop,
+      ∀ x w : ℝ, x = a / Fintype.card G / ((m : ℝ) + 1) →
+      w ^ 4 = 1 + b / ((m : ℝ) + 1) → 0 < w →
+      ∀ f : Finset (TBond ℓ (m + 1)) → ℝ, (∀ O, 0 ≤ f O) →
+      mean (clusterWeight (Dual G) ends (odds (Fintype.card G) a b ((m : ℝ) + 1)) ∅) f ≤
+        4 * (Fintype.card G : ℝ) ^ 3 * historyMean G ℓ (m + 1) x w f := by
+  filter_upwards [eventually_mean_le_history_on G ha le_rfl hB] with ℓ h inst
+  exact h a ⟨le_rfl, le_rfl⟩
 
 variable (G) in
 /-- **Same-coupling comparison, including the critical point.** On large even tori,

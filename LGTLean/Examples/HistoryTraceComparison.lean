@@ -148,8 +148,8 @@ theorem trace_le_gaugeSum (ha : 0 < a) (hb : 0 ≤ b) (k : ℕ) :
 variable (G) in
 /-- The spatial threshold is uniform on a bounded interval of positive magnetic
 couplings. The time mesh can depend on both size and coupling. -/
-theorem eventually_trace_le_of_le (ha : 0 < a) {B : ℝ} (hB : 0 < B) :
-    ∀ᶠ ℓ : ℕ in atTop, ∀ [NeZero ℓ], ∀ b : ℝ, 0 < b → b ≤ B →
+theorem eventually_trace_le_on {u v B : ℝ} (hu : 0 < u) (huv : u ≤ v) (hB : 0 < B) :
+    ∀ᶠ ℓ : ℕ in atTop, ∀ [NeZero ℓ], ∀ a ∈ Set.Icc u v, ∀ b : ℝ, 0 < b → b ≤ B →
       ∀ᶠ m : ℕ in atTop,
       ∀ w : ℝ, w ^ 4 = 1 + b / ((m : ℝ) + 1) →
       (stepMatrix G ℓ (a / Fintype.card G / ((m : ℝ) + 1)) w ^
@@ -158,9 +158,14 @@ theorem eventually_trace_le_of_le (ha : 0 < a) {B : ℝ} (hB : 0 < B) :
         PottsTrace.pathSum (fun e : (Fin 2 → ZMod (2 * ℓ)) × Fin 2 ↦ e.1) spaceDst
           (spaceTwist (1 : Fin 2 → Dual G)) (2 * ℓ * (m + 1)) (fun _ ↦ 1)
           (a / ((m : ℝ) + 1)) (b / ((m : ℝ) + 1)) := by
-  obtain ⟨ht, ht'⟩ := refresh_mem (q := Fintype.card G) Fintype.card_pos ha hB.le
-  let t := 1 - refresh (Fintype.card G) a B ^ 4
-  have h0 : 0 ≤ t := sub_nonneg.mpr (pow_le_one₀ ht.le ht'.le)
+  let ρ := u / Fintype.card G / Real.exp (v / Fintype.card G + 2 * B)
+  have ht : 0 < ρ := by unfold ρ; positivity
+  have ht' : ρ ≤ 1 := by
+    refine le_trans ?_ (refresh_mem (q := Fintype.card G) Fintype.card_pos hu hB.le).2.le
+    unfold ρ refresh
+    gcongr
+  let t := 1 - ρ ^ 4
+  have h0 : 0 ≤ t := sub_nonneg.mpr (pow_le_one₀ ht.le ht')
   have h1 : t < 1 := sub_lt_self _ (by positivity)
   have hl := (tendsto_pow_const_mul_const_pow_of_lt_one 2 h0 h1).mul_const
     (Fintype.card G : ℝ)
@@ -168,10 +173,12 @@ theorem eventually_trace_le_of_le (ha : 0 < a) {B : ℝ} (hB : 0 < B) :
   have h2 := hl.comp (show Tendsto (fun n : ℕ ↦ 2 * n) atTop atTop from
     tendsto_atTop_mono (fun n ↦ by change n ≤ 2 * n; omega) tendsto_id)
   filter_upwards [h2.eventually (gt_mem_nhds (by norm_num : (0 : ℝ) < 1 / 2))] with ℓ hℓ
-  intro inst b hb hbB
-  have htB : refresh (Fintype.card G) a B ≤ refresh (Fintype.card G) a b :=
-    div_le_div_of_nonneg_left (by positivity) (Real.exp_pos _)
-      (Real.exp_le_exp.mpr (by linarith))
+  intro inst a ha0 b hb hbB
+  have ha := hu.trans_le ha0.1
+  have htB : ρ ≤ refresh (Fintype.card G) a b := by
+    unfold ρ refresh
+    obtain ⟨h1, h2⟩ := ha0
+    gcongr
   have ht0 := (refresh_mem (q := Fintype.card G) Fintype.card_pos ha hb.le).2.le
   let t' := 1 - refresh (Fintype.card G) a b ^ 4
   have h0' : 0 ≤ t' := sub_nonneg.mpr (pow_le_one₀ (ht.le.trans htB) ht0)
@@ -204,6 +211,20 @@ theorem eventually_trace_le_of_le (ha : 0 < a) {B : ℝ} (hB : 0 < B) :
     ((tendsto_trace_one (M := 2 * ℓ) (1 : Fin 2 → Dual G) a b (2 * ℓ)).const_mul _) hlt] with m hm
   intro w' hw'
   simpa only [Function.comp_apply, stepMatrix, pow_mul, hw, hw'] using hm.le
+
+variable (G) in
+theorem eventually_trace_le_of_le (ha : 0 < a) {B : ℝ} (hB : 0 < B) :
+    ∀ᶠ ℓ : ℕ in atTop, ∀ [NeZero ℓ], ∀ b : ℝ, 0 < b → b ≤ B →
+      ∀ᶠ m : ℕ in atTop,
+      ∀ w : ℝ, w ^ 4 = 1 + b / ((m : ℝ) + 1) →
+      (stepMatrix G ℓ (a / Fintype.card G / ((m : ℝ) + 1)) w ^
+        (2 * ℓ * (m + 1))).trace ≤
+        4 * (Fintype.card G : ℝ) ^ 2 *
+        PottsTrace.pathSum (fun e : (Fin 2 → ZMod (2 * ℓ)) × Fin 2 ↦ e.1) spaceDst
+          (spaceTwist (1 : Fin 2 → Dual G)) (2 * ℓ * (m + 1)) (fun _ ↦ 1)
+          (a / ((m : ℝ) + 1)) (b / ((m : ℝ) + 1)) := by
+  filter_upwards [eventually_trace_le_on G ha le_rfl hB] with ℓ h inst
+  exact h a ⟨le_rfl, le_rfl⟩
 
 variable (G) in
 /-- **Uniform comparison in the time discretization**, at any fixed pair of positive

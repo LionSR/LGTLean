@@ -130,20 +130,34 @@ theorem IsLargeOrderFor.positive {p a : ℝ} {q : ℕ} (hG : IsLargeOrderFor q p
   rw [ha]
   exact mul_pos (zero_lt_one.trans_le hp) (by positivity)
 
-/-- Uniform in the magnetic coupling before the time mesh is chosen. -/
-theorem eventually_control {p : ℝ} (hp : 1 ≤ p)
-    (hG : IsLargeOrderFor (Fintype.card G) p) {a B : ℝ}
-    (ha : a = p * (4 * Real.log (Fintype.card G))) (hB : 0 < B) :
-    ∀ᶠ ℓ : ℕ in atTop, ∀ [NeZero ℓ], ∀ b : ℝ, a < b → b ≤ B →
+theorem IsLargeOrderFor.mono {p p' : ℝ} {q : ℕ} (h : IsLargeOrderFor q p) (hle : p' ≤ p) :
+    IsLargeOrderFor q p' := by
+  obtain ⟨t, ht, hq, h₁, h₂⟩ := h
+  have hl := Real.log_nonneg (one_le_pow₀ ht.le (n := 4))
+  have hl' : 0 ≤ Real.log q := Real.log_nonneg (hq ▸ one_le_pow₀ ht.le)
+  refine ⟨t, ht, hq, le_trans ?_ h₁, le_trans ?_ h₂⟩ <;> gcongr
+
+/-- Uniform in both couplings on the interval used for integration. -/
+theorem eventually_control_on {p : ℝ} (hp : 1 ≤ p)
+    (hG : IsLargeOrderFor (Fintype.card G) p) {B : ℝ} (hB : 0 < B) :
+    ∀ᶠ ℓ : ℕ in atTop, ∀ [NeZero ℓ],
+      ∀ a ∈ Set.Icc (4 * Real.log (Fintype.card G)) (p * (4 * Real.log (Fintype.card G))),
+      ∀ b : ℝ, a < b → b ≤ B →
       ∀ᶠ r : ℕ in atTop, ∀ [NeZero r], MeshControl G ℓ r a b := by
   classical
-  have ha0 := hG.positive hp ha
+  let z := 4 * Real.log (Fintype.card G)
+  have hz : 0 < z := (hG.mono hp).positive le_rfl (one_mul z).symm
+  have hlu : z ≤ p * z := le_mul_of_one_le_left hz.le hp
   have h0 : Tendsto (fun r : ℕ ↦ (r : ℝ)) atTop atTop := tendsto_natCast_atTop_atTop
-  filter_upwards [eventually_mean_le_history_of_le G ha0 hB,
-    eventually_ge_atTop 232] with ℓ ht hℓ inst b hb hbB
-  have hb0 := ha0.trans hb
+  filter_upwards [eventually_mean_le_history_on G hz hlu hB,
+    eventually_ge_atTop 232] with ℓ ht hℓ inst a ha0 b hb hbB
+  let p' := a / z
+  have hp' : 1 ≤ p' := (le_div_iff₀ hz).mpr (by simpa using ha0.1)
+  have ha : a = p' * (4 * Real.log (Fintype.card G)) := (div_mul_cancel₀ _ hz.ne').symm
+  have hG' := hG.mono ((div_le_iff₀ hz).mpr ha0.2)
+  have hb0 := (hz.trans_le ha0.1).trans hb
   have hblim := tendsto_meshCoupling b
-  obtain ⟨m₀, hm₀⟩ := eventually_atTop.mp (ht b hb0 hbB)
+  obtain ⟨m₀, hm₀⟩ := eventually_atTop.mp (ht a ha0 b hb0 hbB)
   filter_upwards [hblim.eventually (lt_mem_nhds hb), h0.eventually (eventually_ge_atTop a),
     eventually_ge_atTop 2, eventually_gt_atTop m₀] with r hb1 hr hr2 hlarge
   intro inst'
@@ -156,7 +170,7 @@ theorem eventually_control {p : ℝ} (hp : 1 ≤ p)
     rw [show ((4 : ℕ) : ℝ) * ((r : ℝ)⁻¹ * b₁ / 4) = Real.log (1 + b / r) by
       unfold b₁; push_cast; field_simp, Real.exp_log (by positivity)]
   have hx : x = a / Fintype.card G / r := by rw [div_eq_inv_mul (a / _)]
-  have hp := isTwoPhase_of_large_for (ℓ := ℓ) (r := r) hp hG hℓ (ha ▸ hr) hr2
+  have hp := isTwoPhase_of_large_for (ℓ := ℓ) (r := r) hp' hG' hℓ (ha ▸ hr) hr2
     (b₁ := b₁) (ha ▸ hb1.le)
   rw [← ha] at hp
   refine ⟨hp, ?_⟩
@@ -172,6 +186,17 @@ theorem eventually_control {p : ℝ} (hp : 1 ≤ p)
         hf
       simpa only [Nat.cast_succ] using h
   exact hcmp
+
+/-- Uniform in the magnetic coupling before the time mesh is chosen. -/
+theorem eventually_control {p : ℝ} (hp : 1 ≤ p)
+    (hG : IsLargeOrderFor (Fintype.card G) p) {a B : ℝ}
+    (ha : a = p * (4 * Real.log (Fintype.card G))) (hB : 0 < B) :
+    ∀ᶠ ℓ : ℕ in atTop, ∀ [NeZero ℓ], ∀ b : ℝ, a < b → b ≤ B →
+      ∀ᶠ r : ℕ in atTop, ∀ [NeZero r], MeshControl G ℓ r a b := by
+  have hz : 0 < 4 * Real.log (Fintype.card G) :=
+    (hG.mono hp).positive le_rfl (one_mul _).symm
+  filter_upwards [eventually_control_on hp hG hB] with ℓ h inst
+  exact h a ⟨ha ▸ le_mul_of_one_le_left hz.le hp, ha.le⟩
 
 omit [DecidableEq G] in
 open scoped Classical in

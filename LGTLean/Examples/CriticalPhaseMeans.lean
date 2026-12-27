@@ -25,10 +25,10 @@ namespace LGT.AbelianPotts
 
 open SpaceTime HistoryCells AbelianFields
 
-/-- The box comparisons and the two derivative estimates on all sufficiently
-large even tori, throughout the indicated magnetic interval before refining the time mesh. -/
-def CriticalMeans (G : Type*) [CommGroup G] [Fintype G] (a B : ℝ) : Prop :=
-  ∀ᶠ ℓ : ℕ in atTop, ∀ j : ℕ, ℓ ≤ j → j ≤ 2 * ℓ → ∀ [NeZero j],
+/-- The box comparisons and the two derivative estimates on even tori
+with sides between `2ℓ` and `4ℓ`, throughout the given magnetic interval. -/
+def PhaseMeansAt (G : Type*) [CommGroup G] [Fintype G] (ℓ : ℕ) (a B : ℝ) : Prop :=
+  ∀ j : ℕ, ℓ ≤ j → j ≤ 2 * ℓ → ∀ [NeZero j],
     ∀ b : ℝ, a < b → b ≤ B →
     ∀ᶠ r : ℕ in atTop, ∀ [NeZero r],
     let L := 2 * ℓ
@@ -38,20 +38,25 @@ def CriticalMeans (G : Type*) [CommGroup G] [Fintype G] (a B : ℝ) : Prop :=
     PhaseRates (Dual G) (2 * j) r (Fintype.card G) a b (R + n)
       (((2 * j : ℕ) : ℝ) ^ 3 * ((1 + 6 * a * (1 + 6 * a)) * Real.exp (-(L : ℝ) / 128)))
 
+/-- The box comparisons for all sufficiently large sizes. -/
+def CriticalMeans (G : Type*) [CommGroup G] [Fintype G] (a B : ℝ) : Prop :=
+  ∀ᶠ ℓ : ℕ in atTop, PhaseMeansAt G ℓ a B
+
 /-- **Single-box comparison for both phase derivatives.** The same cutoff is used
 for the exploration and the resampling estimates. -/
-theorem criticalMeans_of_large {G : Type*} [CommGroup G] [Fintype G]
-    {p a B : ℝ} (hp : 1 ≤ p) (hG : IsLargeOrderFor (Fintype.card G) p)
-    (h : a = p * (4 * Real.log (Fintype.card G))) (hB : 0 < B) : CriticalMeans G a B := by
+theorem phaseMeans_on {G : Type*} [CommGroup G] [Fintype G]
+    {p B : ℝ} (hp : 1 ≤ p) (hG : IsLargeOrderFor (Fintype.card G) p) (hB : 0 < B) :
+    ∀ᶠ ℓ : ℕ in atTop, ∀ a ∈ Set.Icc (4 * Real.log (Fintype.card G))
+      (p * (4 * Real.log (Fintype.card G))), PhaseMeansAt G ℓ a B := by
   classical
-  have ha := hG.positive hp h
-  have ht := (eventually_control hp hG h hB).and
+  have ht := (eventually_control_on hp hG hB).and
     (tendsto_two_mul.eventually (eventually_mixedBound_le_range (Fintype.card G)))
   obtain ⟨j₀, hj₀⟩ := eventually_atTop.mp ht
   filter_upwards [eventually_ge_atTop j₀, eventually_ge_atTop 128] with ℓ hℓ hsize
-  intro j hj hj' inst b hb hb'
+  intro a ha0 j hj hj' inst b hb hb'
+  have ha := lt_of_lt_of_le ((hG.mono hp).positive le_rfl (one_mul _).symm) ha0.1
   obtain ⟨hctrl, hm⟩ := hj₀ j (hℓ.trans hj)
-  filter_upwards [hctrl b hb hb'] with r hr inst'
+  filter_upwards [hctrl a ha0 b hb hb'] with r hr inst'
   let L := 2 * ℓ
   let R := L / 32
   let K := L / 64
@@ -79,6 +84,14 @@ theorem criticalMeans_of_large {G : Type*} [CommGroup G] [Fintype G]
   rw [he] at h1
   exact h1
 
+theorem criticalMeans_of_large {G : Type*} [CommGroup G] [Fintype G]
+    {p a B : ℝ} (hp : 1 ≤ p) (hG : IsLargeOrderFor (Fintype.card G) p)
+    (h : a = p * (4 * Real.log (Fintype.card G))) (hB : 0 < B) : CriticalMeans G a B := by
+  have hz : 0 < 4 * Real.log (Fintype.card G) :=
+    (hG.mono hp).positive le_rfl (one_mul _).symm
+  filter_upwards [phaseMeans_on (G := G) hp hG hB] with ℓ hℓ
+  exact hℓ a ⟨le_trans (le_mul_of_one_le_left hz.le hp) h.ge, h.le⟩
+
 /-- **Common phase derivatives in continuous time.** One number per phase works
 for every nonidentity spacetime twist on every even torus of side between
 `2ℓ` and `4ℓ`. The error is measured against the untwisted trace. -/
@@ -95,7 +108,7 @@ theorem CriticalMeans.trace {G : Type*} [CommGroup G] [Fintype G] {a B : ℝ}
   classical
   filter_upwards [H, eventually_ge_atTop 128] with ℓ hℓ hsize b hb hb' u
   let R := 2 * ℓ / 32 + (4 * (2 * ℓ / 64 + 1) + 4)
-  obtain ⟨F, hF, h⟩ := exists_trace_coefficient (Dual G) ha (ha.trans hb)
+  obtain ⟨F, hF, -, h⟩ := exists_trace_coefficient (Dual G) ha (ha.trans hb)
     (by unfold R; omega : 3 < R) u
   refine ⟨F, hF, fun j hj hj' inst γ k hγ ↦ h (2 * j) (by unfold R; omega) _ ?_ γ k hγ⟩
   rw [card_dual]

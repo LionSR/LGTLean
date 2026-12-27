@@ -2149,8 +2149,11 @@ import LGTLean.Net.PhaseBoxes
 import LGTLean.Net.PhaseDerivative
 import LGTLean.Net.PhaseExploration
 import LGTLean.Net.PhaseInfraredBound
+import LGTLean.Net.PhaseIntegration
 import LGTLean.Net.PhaseLimit
 import LGTLean.Net.PhaseMoments
+import LGTLean.Net.PhaseNormalization
+import LGTLean.Net.PhasePressure
 import LGTLean.Net.PhaseReflection
 import LGTLean.Net.PhaseResampling
 import LGTLean.Net.PhaseTorusOrder
