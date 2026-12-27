@@ -270,6 +270,57 @@ theorem card_solutions_fixed (hn : ∀ j, n j + 1 ≤ N j) (o : TorusVertex N)
       left_inv := fun σ ↦ Subtype.ext (hleft σ.val σ.property)
       right_inv := fun s ↦ Subtype.ext (funext fun u ↦ hψ s.val u) }
 
+/-- **Free links**: with all elements outside of the box closed, the factor is that of the box, up to
+a constant. -/
+theorem card_solutions_free (hn : ∀ j, n j + 1 ≤ N j) (o : TorusVertex N)
+    (O : Finset (BoxPlaq n ⊕ BoxLink n)) : Nat.card (solutions (torusConstraint B)
+      (O.map (cellPlace hn o))) = Nat.card ({v // v ∉ Set.range (linkPlace hn o)} → B) *
+        Nat.card (solutions (constraint B) O) := by
+  classical
+  set ι := cellPlace hn o with hι
+  set j := linkPlace hn o with hj
+  have hsol : ∀ (O : Finset (BoxPlaq n ⊕ BoxLink n)) (σ : TorusLink N → B),
+      σ ∈ solutions (torusConstraint B) (O.map ι) ↔ σ ∘ j ∈ solutions (constraint B) O :=
+    fun O σ ↦ by
+      rw [mem_solutions, mem_solutions, forall_mem_map]
+      exact forall₂_congr fun e _ ↦ mem_torusConstraint_place hn o e σ
+  let ψ : (BoxLink n → B) → ({v // v ∉ Set.range j} → B) → TorusLink N → B := fun s t v ↦
+    if h : v ∈ Set.range j then s h.choose else t ⟨v, h⟩
+  have hψ : ∀ s t u, ψ s t (j u) = s u := fun s t u ↦ by
+    have h : j u ∈ Set.range j := ⟨u, rfl⟩
+    simp only [ψ, dite_eq_left h]
+    rw [j.injective h.choose_spec]
+  rw [← Nat.card_prod]
+  refine Nat.card_congr
+    { toFun := fun σ ↦ (fun v ↦ σ.val v, ⟨σ.val ∘ j, (hsol O σ.val).1 σ.property⟩)
+      invFun := fun x ↦ ⟨ψ x.2.val x.1, (hsol O _).2 ?_⟩
+      left_inv := fun σ ↦ Subtype.ext (funext fun v ↦ ?_)
+      right_inv := fun x ↦ Prod.ext (funext fun v ↦ dite_eq_right v.property)
+        (Subtype.ext (funext fun u ↦ hψ _ _ u)) }
+  · rw [show ψ x.2.val x.1 ∘ j = x.2.val from funext fun u ↦ hψ _ _ u]
+    exact x.2.property
+  · by_cases h : v ∈ Set.range j
+    · obtain ⟨u, rfl⟩ := h
+      exact hψ _ _ u
+    · exact dite_eq_right h
+
+/-- **The means with all elements outside of the box closed** are those in the box. -/
+theorem torus_mean_free (hn : ∀ j, n j + 1 ≤ N j) (o : TorusVertex N)
+    {p : (TorusVertex N × Fin 3) ⊕ TorusLink N → ℝ} {p₀ : BoxPlaq n ⊕ BoxLink n → ℝ}
+    (hp₀ : ∀ e, p (cellPlace hn o e) = p₀ e)
+    {F : Finset ((TorusVertex N × Fin 3) ⊕ TorusLink N) → ℝ}
+    {F₀ : Finset (BoxPlaq n ⊕ BoxLink n) → ℝ} (hF : ∀ O, F (O.map (cellPlace hn o)) = F₀ O) :
+    FactorClusters.mean (torusFactor N B) (outerValues (univ.map (cellPlace hn o)) p ∅) F =
+      FactorClusters.mean (groupFactor n B) p₀ F₀ :=
+  mean_map (f := torusFactor N B) (f₀ := groupFactor n B) (cellPlace hn o)
+    (η := ∅) (disjoint_empty_left _)
+    (c := Nat.card ({v // v ∉ Set.range (linkPlace hn o)} → B))
+    (Nat.cast_ne_zero.2 Nat.card_pos.ne') hp₀ (fun O _ ↦ by
+      rw [union_empty]
+      have h1 := congrArg (Nat.cast : ℕ → ℝ) (card_solutions_free (B := B) hn o O)
+      push_cast at h1
+      exact h1) fun O ↦ by rw [union_empty, hF]
+
 open scoped Classical in
 /-- **The box between free links and fixed links.** -/
 theorem torus_openProb_mem_Icc (hn : ∀ j, n j + 1 ≤ N j) (o : TorusVertex N)
@@ -291,36 +342,8 @@ theorem torus_openProb_mem_Icc (hn : ∀ j, n j + 1 ≤ N j) (o : TorusVertex N)
       exact forall₂_congr fun e _ ↦ mem_torusConstraint_place hn o e σ
   constructor
   · -- free links
-    let ψ : (BoxLink n → B) → ({v // v ∉ Set.range j} → B) → TorusLink N → B := fun s t v ↦
-      if h : v ∈ Set.range j then s h.choose else t ⟨v, h⟩
-    have hψ : ∀ s t u, ψ s t (j u) = s u := fun s t u ↦ by
-      have h : j u ∈ Set.range j := ⟨u, rfl⟩
-      simp only [ψ, dite_eq_left h]
-      rw [j.injective h.choose_spec]
-    have hcard : ∀ O : Finset (BoxPlaq n ⊕ BoxLink n), Nat.card (solutions (torusConstraint B)
-        (O.map ι)) = Nat.card ({v // v ∉ Set.range j} → B) *
-          Nat.card (solutions (constraint B) O) := fun O ↦ by
-      rw [← Nat.card_prod]
-      refine Nat.card_congr
-        { toFun := fun σ ↦ (fun v ↦ σ.val v, ⟨σ.val ∘ j, (hsol O σ.val).1 σ.property⟩)
-          invFun := fun x ↦ ⟨ψ x.2.val x.1, (hsol O _).2 ?_⟩
-          left_inv := fun σ ↦ Subtype.ext (funext fun v ↦ ?_)
-          right_inv := fun x ↦ Prod.ext (funext fun v ↦ dite_eq_right v.property)
-            (Subtype.ext (funext fun u ↦ hψ _ _ u)) }
-      · rw [show ψ x.2.val x.1 ∘ j = x.2.val from funext fun u ↦ hψ _ _ u]
-        exact x.2.property
-      · by_cases h : v ∈ Set.range j
-        · obtain ⟨u, rfl⟩ := h
-          exact hψ _ _ u
-        · exact dite_eq_right h
-    have h1 := mean_map (f := torusFactor N B) (f₀ := groupFactor n B) (p := p) (p₀ := p₀) ι
-      (η := ∅) (disjoint_empty_left _) (c := Nat.card ({v // v ∉ Set.range j} → B))
-      (Nat.cast_ne_zero.2 Nat.card_pos.ne') hp₀ (fun O _ ↦ by
-        rw [union_empty]
-        have h1 := congrArg (Nat.cast : ℕ → ℝ) (hcard O)
-        push_cast at h1
-        exact h1) (F := fun O ↦ if ι e₀ ∈ O then 1 else 0)
-      (F₀ := fun O ↦ if e₀ ∈ O then 1 else 0) (fun O ↦ by rw [union_empty]; simp only [mem_map'])
+    have h1 := torus_mean_free (B := B) hn o hp₀ (F := fun O ↦ if ι e₀ ∈ O then 1 else 0)
+      (F₀ := fun O ↦ if e₀ ∈ O then 1 else 0) fun O ↦ if_congr (mem_map' ι) rfl rfl
     refine h1.symm.le.trans (FactorClusters.mean_le_mean (outerValues_nonneg K hp _) hp1
       (fun e ↦ ?_) fun O O' hO ↦ ?_)
     · rw [outerValues]
