@@ -69,6 +69,8 @@ Let `F` be the density of the flat plaquettes and `W` that of the true `T_e`, bo
 
 The same count seems to allow `K = q^{c''}` with a small `c''`; not worked out.
 
+**Two states at the corner.** Let `2a > b`, with `max(a, J)` at most `K` times the least of `a`, `b`, `J`, `2a - b`. The limits of ground states of tori with `h → h_c` from the two sides are two ground states of the dynamics of the infinite plane at `h_c`, both translation invariant. In the first one every plaquette has nontrivial holonomy and every link a value `g_e ≠ 1`, up to a probability `ε`; in the second one neither, up to `ε`. So a confined and a Higgs state coexist (`LGT.GroupPlane.exists_confinement_higgs_states`). That these are pure, or the only ones, is not proved.
+
 ## 7. The line ends
 
 **A uniform gap excludes a corner.** Let the gap be at least `γ` on every torus, on an interval of couplings with the term `t V`, `V = Σ V_x`; let `Ω` be the ground state at `t`, `v = ⟨V⟩`, and `N = L²`.
@@ -94,6 +96,7 @@ Where the line ends is not determined, and nothing is said on the end point. For
 | 3, 4 | `Examples/MatterCells.lean` | `LGT.MatterCells.share_le`, `LGT.MatterCells.weight_mul_le` |
 | 5 | `Net/CellHistories.lean`, `Net/CellHistorySum.lean`, `Examples/MatterBadCells.lean`, `Examples/MatterPhases.lean` | `LGT.LinkHistory.sum_badCells_le`, `LGT.MatterCells.total_true_le_pow`, `LGT.MatterCells.phase_eq` |
 | 6 | `Examples/MatterPressure.lean`, `Examples/MatterEnergyDensity.lean`, `Examples/LargeGroupHiggsLine.lean` | `LGT.MatterCells.exists_jump_aligned`, `LGT.MatterCells.exists_jump_flat`, `LGT.GroupElement.exists_corner_field`, `LGT.GroupElement.exists_corner_plaquette`, `LGT.GroupElement.exists_confinement_higgs` |
+| 6, two states | `Examples/GroupPlane/TwoFieldPotential.lean`, `Examples/LargeGroupHiggsStates.lean` | `LGT.GroupPlane.twoFieldPotential`, `LGT.GroupElement.exists_invariant_lowest`, `LGT.GroupPlane.exists_twoFieldState`, `LGT.GroupPlane.exists_confinement_higgs_states` |
 | 7 | `Net/GapCurvature.lean`, `Examples/GapDifferentiable.lean`, `Examples/LargeGroupLineEnds.lean` | `LGT.GapCurvature.le_inner_of_gap`, `LGT.GroupElement.curvature_le`, `LGT.GroupElement.exists_hasDerivAt_energy`, `LGT.GroupElement.joinedIn_strongRegion`, `LGT.GroupElement.exists_line_ends_of_gap` |
 
 The jumps in `Examples/MatterPressure.lean` are for the theory with matter variables in `G` on the vertices, with no Gauss law; the theorems of `Examples/LargeGroupHiggsLine.lean` are for the links alone.
