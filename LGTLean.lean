@@ -1716,6 +1716,7 @@ import LGTLean.Net.CubeCocycle
 import LGTLean.Net.CubicCells
 import LGTLean.Net.CubicOscillation
 import LGTLean.Net.CurveEvolution
+import LGTLean.Net.CutBoxes
 import LGTLean.Net.CutPenalty
 import LGTLean.Net.CutoffDecay
 import LGTLean.Net.CutoffFlow
