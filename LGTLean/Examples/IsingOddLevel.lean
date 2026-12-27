@@ -143,6 +143,42 @@ theorem twistedMatrix_flipSpin_pos (J : (Fin 2 → ZMod l) × Fin 2 → ℤˣ) (
   rw [ite_eq_left rfl]
   exact one_pos
 
+/-- The matrix connects all configurations, whatever the signs. -/
+theorem twistedMatrix_connected (J : (Fin 2 → ZMod l) × Fin 2 → ℤˣ) (κ : ℝ) {b : ℝ} (hb : 0 < b)
+    (Z : Set ((Fin 2 → ZMod l) → ℤ₂)) (U₀ : (Fin 2 → ZMod l) → ℤ₂) (hU₀ : U₀ ∈ Z)
+    (hZ : ∀ U ∈ Z, ∀ U', 0 < twistedMatrix J κ b U U' → U ≠ U' → U' ∈ Z)
+    (U : (Fin 2 → ZMod l) → ℤ₂) : U ∈ Z := by
+  classical
+  have hstep : ∀ p, ∀ W ∈ Z, flipSpin p W ∈ Z := fun p W hW ↦
+    hZ W hW _ (twistedMatrix_flipSpin_pos J κ hb p W) fun h ↦ by
+      have h2 := congrFun h p
+      rw [flipSpin, Function.update_self] at h2
+      revert h2
+      generalize W p = g
+      revert g
+      decide
+  have h2 : ∀ s : Finset (Fin 2 → ZMod l), (fun p ↦ if p ∈ s then U p else U₀ p) ∈ Z := by
+    intro s
+    induction s using Finset.induction_on with
+    | empty => simpa using hU₀
+    | insert q s hq ih =>
+      set W : (Fin 2 → ZMod l) → ℤ₂ := fun p ↦ if p ∈ s then U p else U₀ p with hW
+      have h3 : (fun p ↦ if p ∈ insert q s then U p else U₀ p) = Function.update W q (U q) := by
+        funext p
+        by_cases hp : p = q
+        · subst hp
+          rw [Function.update_self, ite_eq_left (mem_insert_self _ _)]
+        · rw [Function.update_of_ne hp, hW]
+          simp only [mem_insert, hp, false_or]
+      rw [h3]
+      have h4 : ∀ g g' : ℤ₂, g = g' ∨ g = Multiplicative.ofAdd 1 * g' := by decide
+      rcases h4 (U q) (W q) with h5 | h5
+      · rw [h5, Function.update_eq_self]
+        exact ih
+      · rw [h5]
+        exact hstep q W ih
+  simpa using h2 univ
+
 /-- **The ground state is unique** and invariant under the flip of all spins. -/
 theorem twistedMatrix_top (J : (Fin 2 → ZMod l) × Fin 2 → ℤˣ) (κ : ℝ) {b : ℝ} (hb : 0 < b)
     {i₀ : (Fin 2 → ZMod l) → ℤ₂} (h₀ : ∀ i, (isHermitian_twistedMatrix J κ b).eigenvalues i ≤
@@ -154,36 +190,7 @@ theorem twistedMatrix_top (J : (Fin 2 → ZMod l) × Fin 2 → ℤˣ) (κ : ℝ)
   classical
   have hpos := twistedMatrix_nonneg J κ hb.le
   have h1 := (isHermitian_twistedMatrix J κ b).eigenvalue_lt_of_connected hpos
-    (fun Z U₀ hU₀ hZ U ↦ by
-      have hstep : ∀ p, ∀ W ∈ Z, flipSpin p W ∈ Z := fun p W hW ↦
-        hZ W hW _ (twistedMatrix_flipSpin_pos J κ hb p W) fun h ↦ by
-          have h2 := congrFun h p
-          rw [flipSpin, Function.update_self] at h2
-          revert h2
-          generalize W p = g
-          revert g
-          decide
-      have h2 : ∀ s : Finset (Fin 2 → ZMod l), (fun p ↦ if p ∈ s then U p else U₀ p) ∈ Z := by
-        intro s
-        induction s using Finset.induction_on with
-        | empty => simpa using hU₀
-        | insert q s hq ih =>
-          set W : (Fin 2 → ZMod l) → ℤ₂ := fun p ↦ if p ∈ s then U p else U₀ p with hW
-          have h3 : (fun p ↦ if p ∈ insert q s then U p else U₀ p) = Function.update W q (U q) := by
-            funext p
-            by_cases hp : p = q
-            · subst hp
-              rw [Function.update_self, ite_eq_left (mem_insert_self _ _)]
-            · rw [Function.update_of_ne hp, hW]
-              simp only [mem_insert, hp, false_or]
-          rw [h3]
-          have h4 : ∀ g g' : ℤ₂, g = g' ∨ g = Multiplicative.ofAdd 1 * g' := by decide
-          rcases h4 (U q) (W q) with h5 | h5
-          · rw [h5, Function.update_eq_self]
-            exact ih
-          · rw [h5]
-            exact hstep q W ih
-      simpa using h2 univ) h₀
+    (twistedMatrix_connected J κ hb) h₀
   exact ⟨h1, (isHermitian_twistedMatrix J κ b).top_comp_eq h1 hpos flipAll
     (twistedMatrix_flipAll J κ b)⟩
 

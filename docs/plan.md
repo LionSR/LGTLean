@@ -3149,6 +3149,10 @@ Stage 16, started:
   every distribution of static charges. For this the influence of the boundary in an Ising model with couplings of
   arbitrary signs is bounded by the magnetization of the ferromagnetic model (C. M. Newman's bound),
   `LGT.Ising.abs_signedMean_sub_le_magnetization` (`Net/SignedInfluence.lean`)
+- [x] the gap of an Ising model in a transverse field with any signs is at least that of the ferromagnet,
+  `LGT.Ising.graphMatrix_gap_of_gap`, and it is uniform in the volume and the signs in the disordered phase,
+  `LGT.Ising.exists_uniform_signed_gap` (`Examples/{SignedIsingGap,ClusteringGap}.lean`; both mention no gauge theory and
+  belong in QICLean). Next: the translation to static charges, section 10 of `docs/conjectures/static_charge_sectors.md`
 - [x] the four levels and the uniform gap for the toric code in a second field `h Σ_e Z_e`, on the space of all states, for
   all `0 < a < l |β|`, every `J > 0` and all `|h| ≤ h₀(a, β, J)`, with constants common to these `h`:
   `LGT.Z2.exists_uniformTwoFieldOrder` (`Examples/Z2Square/TwoFieldOrder.lean`). The levels are carried from `h = 0` by an

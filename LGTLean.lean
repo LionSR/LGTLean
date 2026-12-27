@@ -55,6 +55,7 @@ import LGTLean.Examples.ClassPreservingWilsonLoops
 import LGTLean.Examples.ClusterDuality.Chain
 import LGTLean.Examples.ClusterDuality.SelfDual
 import LGTLean.Examples.ClusterDuality.TwistedAlgebra
+import LGTLean.Examples.ClusteringGap
 import LGTLean.Examples.CompactGroupAreaLaw
 import LGTLean.Examples.CompactGroupClustering
 import LGTLean.Examples.CompactGroupExpansionAreaLaw
@@ -542,6 +543,7 @@ import LGTLean.Examples.SeamBox
 import LGTLean.Examples.SelectedVacuum
 import LGTLean.Examples.SelectedVacuumAreaLaw
 import LGTLean.Examples.SelectedVacuumTorus
+import LGTLean.Examples.SignedIsingGap
 import LGTLean.Examples.SiteGroundState
 import LGTLean.Examples.SiteLowStates
 import LGTLean.Examples.SpaceTimeExcess
