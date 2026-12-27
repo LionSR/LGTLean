@@ -3162,8 +3162,10 @@ Stage 16, started:
 - [x] the couplings of an Ising model with arbitrary signs at the distance `r` change the ground-state mean of a local
   operator by at most `C e^{-c r}`, uniformly in the volume, if the ferromagnet with the same bounds has a gap:
   `LGT.Ising.exists_change_le` (`Examples/{SignedIsingLocality,SignedIsingBox}.lean`), from
-  `ManyBody.exists_distant_change_le` (`Net/DistantChange.lean`, belongs in QICLean). Next: one limit state on the plane for every
-  distribution of charges, and the energy of distant charges, section 10 of `docs/conjectures/static_charge_sectors.md`
+  `ManyBody.exists_distant_change_le` (`Net/DistantChange.lean`, belongs in QICLean)
+- [x] one limit state on the plane for every distribution of static charges, `LGT.Z2.exists_chargeStates_plane`, and for one
+  charge `LGT.Z2.exists_isolatedChargeState` (`Examples/Z2Square/{ChargeMeans,ChargeStates,ChargeLimit,ChargeTranslation,ChargePlane}.lean`).
+  Next: the energy of distant charges, and a gap on the plane for every distribution, section 10 of `docs/conjectures/static_charge_sectors.md`
 - [x] the four levels and the uniform gap for the toric code in a second field `h Σ_e Z_e`, on the space of all states, for
   all `0 < a < l |β|`, every `J > 0` and all `|h| ≤ h₀(a, β, J)`, with constants common to these `h`:
   `LGT.Z2.exists_uniformTwoFieldOrder` (`Examples/Z2Square/TwoFieldOrder.lean`). The levels are carried from `h = 0` by an

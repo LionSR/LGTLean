@@ -20,7 +20,8 @@ couplings `x_e` of any sign and `|x_e| ≤ K_e` (`LGT.Ising.isingEnergy`). `Ω_x
 * The same for any set of couplings, with the sum over them (`LGT.Ising.exists_change_le`).
 
 *Proof.* The gap is that of `LGTLean/Examples/SignedIsingGap.lean`, for all couplings on the way
-from `x` to `x'`; the rest is `ManyBody.exists_distant_change_le`. For weaker couplings of any sign
+from `x` to `x'`; the rest is `ManyBody.exists_distant_change_le`, where the method and the origin
+of the exponential rate are explained and credited. For weaker couplings of any sign
 the ferromagnet with the couplings `K` has the smallest gap; for this comparison see the references
 given there.
 
