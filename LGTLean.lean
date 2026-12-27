@@ -229,6 +229,8 @@ import LGTLean.Examples.HalfFillingRing
 import LGTLean.Examples.HiggsStringBreaking
 import LGTLean.Examples.HistoryBadCells
 import LGTLean.Examples.HistoryChessboard
+import LGTLean.Examples.HistoryCoexistence
+import LGTLean.Examples.HistoryTwoTimes
 import LGTLean.Examples.HoppingNumbers
 import LGTLean.Examples.InvariantVacuumU1
 import LGTLean.Examples.IsingCriterionPhase
@@ -676,6 +678,8 @@ import LGTLean.Examples.Z2Square.LocalOrderPhases
 import LGTLean.Examples.Z2Square.LongRangeEntanglement
 import LGTLean.Examples.Z2Square.OneScale
 import LGTLean.Examples.Z2Square.PhaseDiagram
+import LGTLean.Examples.Z2Square.PlanePotential
+import LGTLean.Examples.Z2Square.PlaneState
 import LGTLean.Examples.Z2Square.QuantumDouble
 import LGTLean.Examples.Z2Square.RareShells
 import LGTLean.Examples.Z2Square.SecondField
@@ -1301,6 +1305,7 @@ import LGTLean.Models.TruncatedU1.PowerProtection
 import LGTLean.Models.TruncatedU1.StrongCouplingEffective
 import LGTLean.Models.TruncatedU1.StrongCouplingSecondOrder
 import LGTLean.Models.YangMills.AxisPermutation
+import LGTLean.Models.YangMills.AxisReflection
 import LGTLean.Models.YangMills.BaryonOnset
 import LGTLean.Models.YangMills.BoxComparison
 import LGTLean.Models.YangMills.BoxSites
@@ -1403,6 +1408,7 @@ import LGTLean.Models.YangMills.IrrepLinkBasis
 import LGTLean.Models.YangMills.LatticeCommutator
 import LGTLean.Models.YangMills.LatticeComparison
 import LGTLean.Models.YangMills.LatticeResolvent
+import LGTLean.Models.YangMills.LatticeSymmetry
 import LGTLean.Models.YangMills.LinkBasisChange
 import LGTLean.Models.YangMills.LinkPermutation
 import LGTLean.Models.YangMills.LinkPicture
@@ -1575,6 +1581,7 @@ import LGTLean.Net.AngleMonotone
 import LGTLean.Net.ApproximateEigenvector
 import LGTLean.Net.AveragedEvolution
 import LGTLean.Net.AveragedGenerator
+import LGTLean.Net.BadCells
 import LGTLean.Net.BadShell
 import LGTLean.Net.BadShellBound
 import LGTLean.Net.BadShellLaw
@@ -1639,6 +1646,7 @@ import LGTLean.Net.ConditionalProjection
 import LGTLean.Net.ConfigurationSpace
 import LGTLean.Net.ConnectedColouring
 import LGTLean.Net.ControlledEntropy
+import LGTLean.Net.ConvergentPotentials
 import LGTLean.Net.ConvolutionPower
 import LGTLean.Net.CornerSu
 import LGTLean.Net.CorrelationFilter
@@ -1718,6 +1726,7 @@ import LGTLean.Net.GapAverage
 import LGTLean.Net.GapKernel
 import LGTLean.Net.GapNormBound
 import LGTLean.Net.GappedForm
+import LGTLean.Net.GappedLimitState
 import LGTLean.Net.GappedVacua
 import LGTLean.Net.GaussianForm
 import LGTLean.Net.GeneratedNet
@@ -2051,6 +2060,7 @@ import LGTLean.Net.QuadraticForm
 import LGTLean.Net.QuasiLocal
 import LGTLean.Net.QuasiLocalDynamics
 import LGTLean.Net.QuasiLocalPropagator
+import LGTLean.Net.QuasiLocalStar
 import LGTLean.Net.RandomCluster
 import LGTLean.Net.RankOneLie
 import LGTLean.Net.RealSpectrumLimit
@@ -2135,11 +2145,13 @@ import LGTLean.Net.SectorSeparator
 import LGTLean.Net.SectorTrial
 import LGTLean.Net.SemiboundedSelfAdjoint
 import LGTLean.Net.SeparatorThermal
+import LGTLean.Net.SeveralVacua
 import LGTLean.Net.ShellBlocks
 import LGTLean.Net.ShellChains
 import LGTLean.Net.ShellComparison
 import LGTLean.Net.ShellIteration
 import LGTLean.Net.ShellScales
+import LGTLean.Net.SignFlip
 import LGTLean.Net.SignedIsing
 import LGTLean.Net.SimpleTopEigenvalue
 import LGTLean.Net.SimultaneousCutoff
@@ -2184,6 +2196,7 @@ import LGTLean.Net.TensorNetwork.CyclicProduct
 import LGTLean.Net.TensorNetwork.SiteExpectations
 import LGTLean.Net.TensorNetwork.Transfer
 import LGTLean.Net.TensorSites
+import LGTLean.Net.TermPotential
 import LGTLean.Net.ThermalCluster
 import LGTLean.Net.ThermalCompression
 import LGTLean.Net.ThermalCutoff
@@ -2213,6 +2226,7 @@ import LGTLean.Net.TwistedPotts
 import LGTLean.Net.TwistedPottsLevels
 import LGTLean.Net.TwoBoxes
 import LGTLean.Net.TwoPhaseShift
+import LGTLean.Net.TwoTimes
 import LGTLean.Net.UniformCutoff
 import LGTLean.Net.UniformDecay
 import LGTLean.Net.UniformSharpness

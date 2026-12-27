@@ -125,35 +125,14 @@ variable {A : Type*} [CStarAlgebra A] [PartialOrder A] [StarOrderedRing A]
   {δ : Submodule ℂ (A × A)} (hδ : IsSymmetricRelation ω δ)
   (hOC : ∀ p ∈ δ, ∀ᶠ i in l, (π p.1 (Ω i), π p.2 (Ω i)) ∈ (N i).generator.graph)
 
-/-- **The gap in a sector of the limit.** Let `K` be a closed subspace, preserved by the dynamics of
-the limit, that contains the vacuum and is spanned by the vectors `X Ω`, `X ∈ S`. If for `X ∈ S`
-there are vectors `x_i` with `‖x_i - X Ω_i‖ → 0` that satisfy the condition of
-`ManyBody.UnitaryFlow.im_nonpos_of_gap` for a gap `Δ`, then the generator of the restriction to `K`
-has `0` as a simple eigenvalue and the rest of its spectrum in `[Δ, ∞)`. -/
-theorem isGappedOperator_restrict (h1 : (1, 0) ∈ δ) {Δ : ℝ} (hΔ : 0 < Δ) {K : Submodule ℂ ω.GNS}
-    [CompleteSpace K] (hVK : (h.isStateFlow hδ hOC).unitaryFlow.Preserves K)
-    (hK1 : gnsVector ω 1 ∈ K) {S : Set A} (hSK : ∀ X ∈ S, gnsVector ω X ∈ K)
-    (hS : (K : Set ω.GNS) ⊆ closure (gnsVector ω '' S))
-    (hgap : ∀ X ∈ S, ∃ x : I → E, Tendsto (fun i ↦ x i - π X (Ω i)) l (𝓝 0) ∧
-      ∀ᶠ i in l, ((N i).gapIntegral Δ (x i - ⟪Ω i, x i⟫_ℂ • Ω i)).im ≤ 0) :
-    IsGappedOperator (UnitaryFlow.restrict hVK).generator 0 Δ := by
-  have hω := norm_gnsVector_one ω h.apply_one
-  have h0 : (gnsVector ω 1, 0) ∈ (h.isStateFlow hδ hOC).unitaryFlow.generator.graph := by
-    have h2 := (h.isStateFlow hδ hOC).mem_generator_graph (h.sub_eq_integral (hOC _ h1))
-    rwa [map_zero] at h2
-  set Ω' : K := ⟨gnsVector ω 1, hK1⟩ with hΩ'
-  refine UnitaryFlow.isGappedOperator_generator (Ω := Ω') hω
-    ((UnitaryFlow.mem_generator_graph_restrict hVK).2 h0) hΔ
-    (S := {x | ∃ X ∈ S, gnsVector ω X = x}) (fun x ↦ ?_) ?_
-  · refine Metric.mem_closure_iff.2 fun ε hε ↦ ?_
-    obtain ⟨_, ⟨X, hX, rfl⟩, h2⟩ := Metric.mem_closure_iff.1 (hS x.property) ε hε
-    exact ⟨⟨_, hSK X hX⟩, ⟨X, hX, rfl⟩, h2⟩
-  rintro x ⟨X, hX, hXx⟩
-  rw [UnitaryFlow.gapIntegral_restrict]
-  change (UnitaryFlow.gapIntegral _ Δ ((x : ω.GNS) - ⟪gnsVector ω 1, (x : ω.GNS)⟫_ℂ •
-    gnsVector ω 1)).im ≤ 0
-  rw [← hXx]
-  obtain ⟨y, hy, hy'⟩ := hgap X hX
+/-- **The gap integral of the limit from approximate vectors**: if `‖y_i - X Ω_i‖ → 0` and the
+parts of the `y_i` orthogonal to `Ω_i` satisfy the condition of
+`ManyBody.UnitaryFlow.im_nonpos_of_gap`, then so does the part of `X Ω` orthogonal to the vacuum. -/
+theorem im_gapIntegral_nonpos (h1 : (1, 0) ∈ δ) {Δ : ℝ} {X : A} {y : I → E}
+    (hy : Tendsto (fun i ↦ y i - π X (Ω i)) l (𝓝 0))
+    (hy' : ∀ᶠ i in l, ((N i).gapIntegral Δ (y i - ⟪Ω i, y i⟫_ℂ • Ω i)).im ≤ 0) :
+    ((h.isStateFlow hδ hOC).unitaryFlow.gapIntegral Δ
+      (gnsVector ω X - ⟪gnsVector ω 1, gnsVector ω X⟫_ℂ • gnsVector ω 1)).im ≤ 0 := by
   have h2 := h.tendsto_gapIntegral hδ hOC h1 Δ X
   have h3 : Tendsto (fun i ↦ (N i).gapIntegral Δ (y i - ⟪Ω i, y i⟫_ℂ • Ω i) -
       (N i).gapIntegral Δ (π X (Ω i) - ⟪Ω i, π X (Ω i)⟫_ℂ • Ω i)) l (𝓝 0) := by
@@ -187,6 +166,37 @@ theorem isGappedOperator_restrict (h1 : (1, 0) ∈ δ) {Δ : ℝ} (hΔ : 0 < Δ)
   have h4 := h3.add h2
   simp only [sub_add_cancel, zero_add] at h4
   exact le_of_tendsto ((Complex.continuous_im.tendsto _).comp h4) hy'
+
+/-- **The gap in a sector of the limit.** Let `K` be a closed subspace, preserved by the dynamics of
+the limit, that contains the vacuum and is spanned by the vectors `X Ω`, `X ∈ S`. If for `X ∈ S`
+there are vectors `x_i` with `‖x_i - X Ω_i‖ → 0` that satisfy the condition of
+`ManyBody.UnitaryFlow.im_nonpos_of_gap` for a gap `Δ`, then the generator of the restriction to `K`
+has `0` as a simple eigenvalue and the rest of its spectrum in `[Δ, ∞)`. -/
+theorem isGappedOperator_restrict (h1 : (1, 0) ∈ δ) {Δ : ℝ} (hΔ : 0 < Δ) {K : Submodule ℂ ω.GNS}
+    [CompleteSpace K] (hVK : (h.isStateFlow hδ hOC).unitaryFlow.Preserves K)
+    (hK1 : gnsVector ω 1 ∈ K) {S : Set A} (hSK : ∀ X ∈ S, gnsVector ω X ∈ K)
+    (hS : (K : Set ω.GNS) ⊆ closure (gnsVector ω '' S))
+    (hgap : ∀ X ∈ S, ∃ x : I → E, Tendsto (fun i ↦ x i - π X (Ω i)) l (𝓝 0) ∧
+      ∀ᶠ i in l, ((N i).gapIntegral Δ (x i - ⟪Ω i, x i⟫_ℂ • Ω i)).im ≤ 0) :
+    IsGappedOperator (UnitaryFlow.restrict hVK).generator 0 Δ := by
+  have hω := norm_gnsVector_one ω h.apply_one
+  have h0 : (gnsVector ω 1, 0) ∈ (h.isStateFlow hδ hOC).unitaryFlow.generator.graph := by
+    have h2 := (h.isStateFlow hδ hOC).mem_generator_graph (h.sub_eq_integral (hOC _ h1))
+    rwa [map_zero] at h2
+  set Ω' : K := ⟨gnsVector ω 1, hK1⟩ with hΩ'
+  refine UnitaryFlow.isGappedOperator_generator (Ω := Ω') hω
+    ((UnitaryFlow.mem_generator_graph_restrict hVK).2 h0) hΔ
+    (S := {x | ∃ X ∈ S, gnsVector ω X = x}) (fun x ↦ ?_) ?_
+  · refine Metric.mem_closure_iff.2 fun ε hε ↦ ?_
+    obtain ⟨_, ⟨X, hX, rfl⟩, h2⟩ := Metric.mem_closure_iff.1 (hS x.property) ε hε
+    exact ⟨⟨_, hSK X hX⟩, ⟨X, hX, rfl⟩, h2⟩
+  rintro x ⟨X, hX, hXx⟩
+  rw [UnitaryFlow.gapIntegral_restrict]
+  change (UnitaryFlow.gapIntegral _ Δ ((x : ω.GNS) - ⟪gnsVector ω 1, (x : ω.GNS)⟫_ℂ •
+    gnsVector ω 1)).im ≤ 0
+  rw [← hXx]
+  obtain ⟨y, hy, hy'⟩ := hgap X hX
+  exact h.im_gapIntegral_nonpos hδ hOC h1 hy hy'
 
 end IsVacuumLimit
 
