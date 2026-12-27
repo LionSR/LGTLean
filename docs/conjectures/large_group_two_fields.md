@@ -1,6 +1,6 @@
 # First-order transitions of the theory with two fields, for gauge groups of large order: a check on paper
 
-**Status.** December 2026. A check on paper by one AI author. Not in Lean, and not read by a second reader. The two points marked *(numbers)* were tested on small examples by a program. The background is `large_group_quantum_transition.md`, section 3, which is in Lean; the notation is the one there.
+**Status.** December 2026. Sections 1 to 6 are proved in Lean, with the declarations named in section 8; section 7, on the end of the line, is a paper argument. The argument on paper has been read by one independent AI reader, whose corrections to section 6 are included, and by no human expert. The two points marked *(numbers)* were tested on small examples by a program. The background is `large_group_quantum_transition.md`, section 3, which is in Lean; the notation is the one there.
 
 **Question.** On the links of the `L × L` torus, `N = L²`, with **all** states of the links and a finite group `G` with `q` elements, let
 
@@ -8,7 +8,7 @@
 
 `P_e` the projection on the uniform state of the link, `Q_p` that on trivial holonomy, `R_v` that on the states that are invariant under the gauge transformations at `v`, `P'_e` that on `g_e = 1`. Does the proof of a corner of the energy go through?
 
-**Answer.** It seems so, also for `R_v`, after a change of the variables. For `K ≥ 1` and `q ≥ q₀(K)`, if the quotients of `a, b, J, h` are at most `K`, there are three phases, and every border between two of them is a corner of the energy. This includes the border between confinement and the Higgs phase near the point where the three meet.
+**Answer.** Yes, also for `R_v`, after a change of the variables. For `K ≥ 1` and `q ≥ q₀(K)`, if the quotients of `a, b, J, h` are at most `K`, there are three phases, and every border between two of them is a corner of the energy. This includes the border between confinement and the Higgs phase near the point where the three meet.
 
 ## 1. The vertices get variables
 
@@ -39,7 +39,7 @@ All other cells are bad. Two neighbours in space have a link and its two vertice
 
 ## 4. The energy
 
-A run of a variable is of the type `O` if at some time in it a plaquette or a `T_e` that contains the variable is satisfied, and of the type `D` if not. At a fixed time let a plaquette have `i` links and `j` vertices of the type `O`, and let `t` of its `T_e` be true. Its share of the energy is at most
+A plaquette contains its four links, since `Q_p` depends on the links only; its four vertices belong to its `T_e`. A run of a variable is of the type `O` if at some time in it a plaquette or a `T_e` that contains the variable is satisfied, and of the type `D` if not. At a fixed time let a plaquette have `i` links and `j` vertices of the type `O`, and let `t` of its `T_e` be true. Its share of the energy is at most
 
 `b 1{flat} + (h/2) t + (a/2)(4 - i) + (J/4)(4 - j)`, with `t ≤ i`, `t ≤ j`.
 
@@ -62,10 +62,10 @@ With `τ = 4 log q / min(a, b, J, h)` all are powers of `1/q`. The rest of the s
 
 Let `F` be the density of the flat plaquettes and `W` that of the true `T_e`, both in `[0, 1]`. By section 5 `⟨F(1 - F)⟩` and `⟨W(1 - W)⟩` are small, and `b`, `h` are the couplings of `F` and `2W`. So Lemma 3.2 there applies on every line on which only `b`, or only `h`, moves; more than two phases do not matter.
 
-* At fixed `a, J, h` the slope of the energy in `b` falls from at least `1 - ε` to at most `ε` at **one** `b_c`.
-* At fixed `a, b, J` the slope in `h`, the density of the links with `g_e ≠ 1`, falls from at least `2 - 2ε` to at most `2ε` at **one** `h_c`.
-* The places follow from the two-sided bound of the energy, `(1 - 1/√q) min(2a + 2h, b + 2h, 2a + J) ≤ E₀/N ≤ min(…)`, up to `C_K/√q`.
-* For `2a > b`, at a distance of more than `C_K/√q`, the phase before `h_c ≈ (2a + J - b)/2` is confinement and the one after it is the Higgs phase. **So near the meeting point there is a transition of first order between confinement and the Higgs phase**, for every finite group with `q ≥ q₀(K)`, on the line `2(a - h) = b - J`, `a` up to `K b`.
+* At fixed `a, J, h` with `2h < 2a + J` the slope of the energy in `b` falls from at least `1 - ε` to at most `ε` at **one** `b_c`, near `b* = min(2a, 2a + J - 2h)`, if also `b*` is not small against `a` and `J`. For `2h > 2a + J` there is no jump: the Higgs phase holds for every `b > 0`.
+* At fixed `a, b, J` the slope in `h`, the density of the links with `g_e ≠ 1`, falls from at least `2 - 2ε` to at most `2ε` at **one** `h_c`, near `(max(2a, b) + J - b)/2`.
+* The places follow from the two-sided bound of the energy, `(1 - 1/√q) min(2a + 2h, b + 2h, 2a + J) ≤ E₀/N ≤ min(…)`, up to `C_K/√q`. This bound is `LGT.GroupElement.exists_groundEnergy_two_fields`.
+* For `2a > b` the phase before `h_c ≈ (2a + J - b)/2` is confinement and the one after it is the Higgs phase. This holds for all `h` up to `h_c`, without a strip of topological order: let `0 < s ≤ b, J, 2a - b`. Going from `(b, h)` to `(b + s, h - s/2)` changes neither `b + 2h` nor `2a + J`, and `2a + 2h - s ≥ b + 2h`. So the energy per vertex falls by at most `m/√q`, `m ≤ 2a + J`. It is concave, so its slope `V - W'` along this line, `V` the density of the plaquettes with nontrivial holonomy and `W'` that of the links with `g_e ≠ 1`, is at least `-(2a + J)/(√q s)`. For `2h < s` one takes `(b + s, h)` instead, and in the other direction `(0, h + b/2)`. Hence `|V - W'| ≤ (2a + J)/(√q s)` for every `h ≥ 0` (`LGT.GroupElement.eventually_abs_vortex_sub_field_le`). **So near the meeting point there is a transition of first order between confinement and the Higgs phase**, for every finite group with `q ≥ q₀(K)`, on the line `2(a - h) = b - J`, `a` up to `K b`.
 
 The same count seems to allow `K = q^{c''}` with a small `c''`; not worked out.
 
@@ -77,10 +77,16 @@ If `160 e max(b, J) ≤ √(2/q) √(a² + h²)`, there is one ground state on e
 
 This gives a line that ends in the sense of the energy. That confinement and Higgs couplings near the line are joined by a path with a uniform gap needs more: a gap for `K b ≤ a ≤ C √q b` at small `h`, and the same for `h`.
 
-## 8. What to do in Lean
+## 8. What is in Lean
 
-* The lemmas on histories (`Net/LinkHistories.lean`, `Net/LinkHistorySum.lean`) are for abstract links and plaquettes, but with four links in each plaquette, at most two plaquettes at a link, and one coupling. They have to be stated for variables with their own rates and constraints with their own couplings, where the energy lemma is a hypothesis. The present ones are then an instance.
-* The chessboard estimate (`Examples/HistoryChessboard.lean`) has to be done with the vertices. The weight is again a product over closed cells.
-* Section 1 is new and short. The passage to the energy (3.9 there) stays as it is.
-* Section 7 needs a finite-dimensional lemma on second derivatives and `LGT.AbelianFields.hasOneLevel_of_strong`, for nonabelian groups in a more general form.
-* A first theorem would be the corner in `h` at fixed `a, b, J` with `2a > b`.
+| section | file | declarations |
+|---|---|---|
+| 1 | `Examples/UnitaryGauge.lean` | `LGT.MatterCells.op_dress`, `LGT.MatterCells.lowest_eq` |
+| 2 | `Examples/MatterReflections.lean`, `Examples/CellChessboard.lean` | `LGT.MatterCells.isReflective` |
+| 3, 4 | `Examples/MatterCells.lean` | `LGT.MatterCells.share_le`, `LGT.MatterCells.weight_mul_le` |
+| 5 | `Net/CellHistories.lean`, `Net/CellHistorySum.lean`, `Examples/MatterBadCells.lean`, `Examples/MatterPhases.lean` | `LGT.LinkHistory.sum_badCells_le`, `LGT.MatterCells.total_true_le_pow`, `LGT.MatterCells.phase_eq` |
+| 6 | `Examples/MatterPressure.lean`, `Examples/MatterEnergyDensity.lean`, `Examples/LargeGroupHiggsLine.lean` | `LGT.MatterCells.exists_jump_aligned`, `LGT.MatterCells.exists_jump_flat`, `LGT.GroupElement.exists_corner_field`, `LGT.GroupElement.exists_corner_plaquette`, `LGT.GroupElement.exists_confinement_higgs` |
+
+The jumps in `Examples/MatterPressure.lean` are for the theory with matter variables in `G` on the vertices, with no Gauss law; the theorems of `Examples/LargeGroupHiggsLine.lean` are for the links alone.
+
+Not in Lean: section 7. It needs the lemma on second derivatives and a gap for every finite group at large `√(a² + h²)`. Not proved at all: gaps and the number of the low levels near the line, where the line ends, and a path with a uniform gap around its end.
