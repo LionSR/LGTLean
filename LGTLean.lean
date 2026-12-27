@@ -29,6 +29,7 @@ import LGTLean.Euclidean.WindingSums
 import LGTLean.Examples.AbelianBoxDecay
 import LGTLean.Examples.AbelianChargedTraces
 import LGTLean.Examples.AbelianClusterTraces
+import LGTLean.Examples.AbelianConfinedBoxDecay
 import LGTLean.Examples.AbelianFirstOrder
 import LGTLean.Examples.AbelianGapClosing
 import LGTLean.Examples.AbelianGroundState
@@ -1805,6 +1806,7 @@ import LGTLean.Net.EulerianSplit
 import LGTLean.Net.ExponentialClustering
 import LGTLean.Net.ExponentialFamily
 import LGTLean.Net.FactorClusters
+import LGTLean.Net.FactorExploration
 import LGTLean.Net.FermionModes
 import LGTLean.Net.FermionOccupation
 import LGTLean.Net.FermionOneBody
@@ -1816,6 +1818,10 @@ import LGTLean.Net.Feshbach.Resolvent
 import LGTLean.Net.Feshbach.SecondOrder
 import LGTLean.Net.Feshbach.SecondOrderEigenvalues
 import LGTLean.Net.Feshbach.SelfEnergy
+import LGTLean.Net.FieldCellDecay
+import LGTLean.Net.FieldCellScale
+import LGTLean.Net.FieldCellTorus
+import LGTLean.Net.FieldCells
 import LGTLean.Net.FieldResponse
 import LGTLean.Net.FilterTail
 import LGTLean.Net.FilteredBasis
