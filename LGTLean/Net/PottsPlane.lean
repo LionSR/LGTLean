@@ -22,8 +22,9 @@ The quantum Potts model of a finite abelian group on the torus `(ℤ/M)^d`, `X =
   `n = n' + r + 1`, `6 n + 3` is at most the length of both tori, and the coordinates of the points
   of `Y` are at most `r`.
 
-* `LGT.SpaceTime.HasDecay.exists_limit_gibbsMean`: so the means converge as the torus grows,
-  uniformly in the place `x₀`.
+* `LGT.SpaceTime.HasLocalLimits`: the means converge as the torus grows, uniformly in the place
+  `x₀`.
+* `LGT.SpaceTime.HasDecay.hasLocalLimits`: this is so where the random clusters decay.
 
 With `LGT.SpaceTime.HasDecay.exists_local` the same holds for the lowest states.
 
@@ -135,52 +136,27 @@ theorem HasDecay.abs_gibbsMean_sub_le (H : HasDecay K d α β c) (hα : 0 < α) 
     (hm n M _ (hlarge M hM _ (by omega))) (hm n M' _ (hlarge M' hM' _ (by omega)))
     (hm n' M _ (hlarge M hM _ (by omega))) (hm n' M' _ (hlarge M' hM' _ (by omega)))
 
+/-! ### The limit of large tori -/
+
+variable (K d) in
 /-- **The means of local operators converge as the torus grows**, uniformly in the place. -/
-theorem HasDecay.exists_limit_gibbsMean (H : HasDecay K d α β c) (hc : 0 < c) (hα : 0 < α)
-    (hβ : 0 < β) {Y : Finset (Fin d → ℤ)} {F₀ : ((Fin d → ℤ) → K) → ℝ} {t₀ : (Fin d → ℤ) → K}
-    (h0 : ∀ s, 0 ≤ F₀ s) (h1 : ∀ s, F₀ s ≤ 1)
-    (hF₀ : ∀ s s', (∀ y ∈ Y, s y = s' y) → F₀ s = F₀ s') (ht₀ : ∀ y ∉ Y, t₀ y = 1) :
-    ∃ z : ℝ, ∀ ε > 0, ∃ M₀ : ℕ, ∀ (M : ℕ) [NeZero M], M₀ ≤ M → ∀ x₀ : Fin d → ZMod M,
-      |gibbsMean α β (placeFun F₀ x₀) (placeShift t₀ x₀) - z| ≤ ε := by
-  set r : ℕ := Y.sup fun y ↦ univ.sup fun i ↦ (y i).natAbs with hr
-  have hY : ∀ y ∈ Y, ∀ i, (y i).natAbs ≤ r := fun y hy i ↦
-    (Finset.le_sup (f := fun i ↦ (y i).natAbs) (mem_univ i)).trans
-      (Finset.le_sup (f := fun y : Fin d → ℤ ↦ univ.sup fun i ↦ (y i).natAbs) hy)
-  -- two large tori
-  have key : ∀ ε > 0, ∃ M₀ : ℕ, ∀ (M M' : ℕ) [NeZero M] [NeZero M'], M₀ ≤ M → M₀ ≤ M' →
-      ∀ (x₀ : Fin d → ZMod M) (x₀' : Fin d → ZMod M'),
-        |gibbsMean α β (placeFun F₀ x₀) (placeShift t₀ x₀) -
-          gibbsMean α β (placeFun F₀ x₀') (placeShift t₀ x₀')| ≤ ε := fun ε hε ↦ by
-    have hc2 : c / 2 < c := half_lt_self hc
-    have e1 := eventually_mul_pow_le hc2 (4 * Y.card) 0
-    have e2 := eventually_mul_pow_le hc2 (4 * ((d + 1) * 3 ^ (d + 1)) * (α + β)) (d + 1)
-    have e3 : Tendsto (fun n : ℕ ↦ Real.exp (-(c / 2 * n))) atTop (𝓝 0) :=
-      Real.tendsto_exp_neg_atTop_nhds_zero.comp
-        (tendsto_natCast_atTop_atTop.const_mul_atTop (by positivity))
-    have e4 := e3.eventually (ge_mem_nhds (half_pos hε))
-    obtain ⟨n₀, hn₀⟩ := eventually_atTop.1 (e1.and (e2.and e4))
-    set n' := n₀ + 1 with hn'
-    refine ⟨6 * (n' + r + 1) + 3, fun M M' _ _ hM hM' x₀ x₀' ↦ ?_⟩
-    refine (H.abs_gibbsMean_sub_le hα hβ (n := n' + r + 1) rfl hM hM' hY h0 h1 hF₀ ht₀ x₀
-      x₀').trans ?_
-    obtain ⟨a1, -, a3⟩ := hn₀ n' (by omega)
-    obtain ⟨-, b2, b3⟩ := hn₀ (n' + r + 1) (by omega)
-    rw [pow_zero, mul_one] at a1
-    have h2 : (2 * ((n' + r + 1 : ℕ) : ℝ) + 1) ^ (d + 1) ≤
-        3 ^ (d + 1) * ((n' + r + 1 : ℕ) : ℝ) ^ (d + 1) := by
-      rw [← mul_pow]
-      refine pow_le_pow_left₀ (by positivity) ?_ _
-      have h3 : (1 : ℝ) ≤ ((n' + r + 1 : ℕ) : ℝ) := by exact_mod_cast Nat.le_add_left 1 _
-      linarith
-    have h4 : 4 * ((d + 1) * (2 * ((n' + r + 1 : ℕ) : ℝ) + 1) ^ (d + 1)) * (α + β) *
-        Real.exp (-(c * (n' + r + 1 : ℕ))) ≤ 4 * ((d + 1) * 3 ^ (d + 1)) * (α + β) *
-          ((n' + r + 1 : ℕ) : ℝ) ^ (d + 1) * Real.exp (-(c * (n' + r + 1 : ℕ))) := by
-      refine mul_le_mul_of_nonneg_right ?_ (Real.exp_pos _).le
-      calc 4 * ((d + 1) * (2 * ((n' + r + 1 : ℕ) : ℝ) + 1) ^ (d + 1)) * (α + β)
-          ≤ 4 * ((d + 1) * (3 ^ (d + 1) * ((n' + r + 1 : ℕ) : ℝ) ^ (d + 1))) * (α + β) := by
-            gcongr
-        _ = _ := by ring
-    linarith
+def HasLocalLimits (α β : ℝ) : Prop :=
+  ∀ ⦃Y : Finset (Fin d → ℤ)⦄ ⦃F₀ : ((Fin d → ℤ) → K) → ℝ⦄ ⦃t₀ : (Fin d → ℤ) → K⦄,
+    (∀ s, 0 ≤ F₀ s) → (∀ s, F₀ s ≤ 1) → (∀ s s', (∀ y ∈ Y, s y = s' y) → F₀ s = F₀ s') →
+      (∀ y ∉ Y, t₀ y = 1) →
+        ∃ z : ℝ, ∀ ε > 0, ∃ M₀ : ℕ, ∀ (M : ℕ) [NeZero M], M₀ ≤ M → ∀ x₀ : Fin d → ZMod M,
+          |gibbsMean α β (placeFun F₀ x₀) (placeShift t₀ x₀) - z| ≤ ε
+
+/-- It is sufficient that the means on two large tori are nearly equal. -/
+theorem hasLocalLimits_of_two_tori (key : ∀ ⦃Y : Finset (Fin d → ℤ)⦄ ⦃F₀ : ((Fin d → ℤ) → K) → ℝ⦄
+    ⦃t₀ : (Fin d → ℤ) → K⦄, (∀ s, 0 ≤ F₀ s) → (∀ s, F₀ s ≤ 1) →
+      (∀ s s', (∀ y ∈ Y, s y = s' y) → F₀ s = F₀ s') → (∀ y ∉ Y, t₀ y = 1) →
+        ∀ ε > 0, ∃ M₀ : ℕ, ∀ (M M' : ℕ) [NeZero M] [NeZero M'], M₀ ≤ M → M₀ ≤ M' →
+          ∀ (x₀ : Fin d → ZMod M) (x₀' : Fin d → ZMod M'),
+            |gibbsMean α β (placeFun F₀ x₀) (placeShift t₀ x₀) -
+              gibbsMean α β (placeFun F₀ x₀') (placeShift t₀ x₀')| ≤ ε) :
+    HasLocalLimits d K α β := fun Y F₀ t₀ h0 h1 hF₀ ht₀ ↦ by
+  have key := key h0 h1 hF₀ ht₀
   -- one sequence of tori
   set u : ℕ → ℝ := fun n ↦ gibbsMean α β (placeFun F₀ (0 : Fin d → ZMod (n + 1)))
     (placeShift t₀ 0) with hu
@@ -196,6 +172,44 @@ theorem HasDecay.exists_limit_gibbsMean (H : HasDecay K d α β c) (hc : 0 < c) 
   refine le_of_tendsto ((hz.const_sub _).abs) ?_
   filter_upwards [eventually_ge_atTop M₀] with n hn
   exact h M (n + 1) hM (by omega) x₀ 0
+
+/-- **The means converge where the random clusters decay.** -/
+theorem HasDecay.hasLocalLimits (H : HasDecay K d α β c) (hc : 0 < c) (hα : 0 < α) (hβ : 0 < β) :
+    HasLocalLimits d K α β := hasLocalLimits_of_two_tori fun Y F₀ t₀ h0 h1 hF₀ ht₀ ε hε ↦ by
+  set r : ℕ := Y.sup fun y ↦ univ.sup fun i ↦ (y i).natAbs with hr
+  have hY : ∀ y ∈ Y, ∀ i, (y i).natAbs ≤ r := fun y hy i ↦
+    (Finset.le_sup (f := fun i ↦ (y i).natAbs) (mem_univ i)).trans
+      (Finset.le_sup (f := fun y : Fin d → ℤ ↦ univ.sup fun i ↦ (y i).natAbs) hy)
+  have hc2 : c / 2 < c := half_lt_self hc
+  have e1 := eventually_mul_pow_le hc2 (4 * Y.card) 0
+  have e2 := eventually_mul_pow_le hc2 (4 * ((d + 1) * 3 ^ (d + 1)) * (α + β)) (d + 1)
+  have e3 : Tendsto (fun n : ℕ ↦ Real.exp (-(c / 2 * n))) atTop (𝓝 0) :=
+    Real.tendsto_exp_neg_atTop_nhds_zero.comp
+      (tendsto_natCast_atTop_atTop.const_mul_atTop (by positivity))
+  have e4 := e3.eventually (ge_mem_nhds (half_pos hε))
+  obtain ⟨n₀, hn₀⟩ := eventually_atTop.1 (e1.and (e2.and e4))
+  set n' := n₀ + 1 with hn'
+  refine ⟨6 * (n' + r + 1) + 3, fun M M' _ _ hM hM' x₀ x₀' ↦ ?_⟩
+  refine (H.abs_gibbsMean_sub_le hα hβ (n := n' + r + 1) rfl hM hM' hY h0 h1 hF₀ ht₀ x₀
+    x₀').trans ?_
+  obtain ⟨a1, -, a3⟩ := hn₀ n' (by omega)
+  obtain ⟨-, b2, b3⟩ := hn₀ (n' + r + 1) (by omega)
+  rw [pow_zero, mul_one] at a1
+  have h2 : (2 * ((n' + r + 1 : ℕ) : ℝ) + 1) ^ (d + 1) ≤
+      3 ^ (d + 1) * ((n' + r + 1 : ℕ) : ℝ) ^ (d + 1) := by
+    rw [← mul_pow]
+    refine pow_le_pow_left₀ (by positivity) ?_ _
+    have h3 : (1 : ℝ) ≤ ((n' + r + 1 : ℕ) : ℝ) := by exact_mod_cast Nat.le_add_left 1 _
+    linarith
+  have h4 : 4 * ((d + 1) * (2 * ((n' + r + 1 : ℕ) : ℝ) + 1) ^ (d + 1)) * (α + β) *
+      Real.exp (-(c * (n' + r + 1 : ℕ))) ≤ 4 * ((d + 1) * 3 ^ (d + 1)) * (α + β) *
+        ((n' + r + 1 : ℕ) : ℝ) ^ (d + 1) * Real.exp (-(c * (n' + r + 1 : ℕ))) := by
+    refine mul_le_mul_of_nonneg_right ?_ (Real.exp_pos _).le
+    calc 4 * ((d + 1) * (2 * ((n' + r + 1 : ℕ) : ℝ) + 1) ^ (d + 1)) * (α + β)
+        ≤ 4 * ((d + 1) * (3 ^ (d + 1) * ((n' + r + 1 : ℕ) : ℝ) ^ (d + 1))) * (α + β) := by
+          gcongr
+      _ = _ := by ring
+  linarith
 
 end LGT.SpaceTime
 

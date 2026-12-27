@@ -85,14 +85,15 @@ section Count
 
 variable (huniq : ∀ p, ∀ e ∈ bd p, ∀ g x x',
     flat p (update g e x) → flat p (update g e x') → x = x')
-  (h2 : ∀ e, #(univ.filter fun p ↦ e ∈ bd p) ≤ 2)
+  {m : ℕ} (h2 : ∀ e, #(univ.filter fun p ↦ e ∈ bd p) ≤ m)
 
 open scoped Classical in
 include huniq h2 in
-/-- There are at most three special values. -/
+/-- If each link is in at most `m` plaquettes, there are at most `m + 1` special values. -/
 theorem card_special_le (h : E → X) (v : X) (e : E) (y : E → X) :
     #(univ.filter fun x ↦ (∃ p, e ∈ bd p ∧
-      flat p fun f ↦ if ord f ≤ ord e then update y e x f else h f) ∨ update y e x e = v) ≤ 3 := by
+      flat p fun f ↦ if ord f ≤ ord e then update y e x f else h f) ∨ update y e x e = v) ≤
+        m + 1 := by
   set k : E → X := fun f ↦ if ord f ≤ ord e then y f else h f with hk
   have h1 : ∀ x, (fun f ↦ if ord f ≤ ord e then update y e x f else h f) =
       update k e x := fun x ↦ by
@@ -131,12 +132,13 @@ include huniq h2 in
 theorem sum_stepWeight_le {r : ℕ} {z : ℝ} (hz : 1 ≤ z) (c : Finset (E × ℕ)) (R : ℕ)
     (hc : c ⊆ slots E R) :
     ∑ g : Fin (R + 1) → E → X, ∏ t ∈ range R, stepWeight bd flat ord r z c t (stopped g) ≤
-      (Fintype.card X : ℝ) ^ Fintype.card E * (Fintype.card X + 3 * z) ^ #c := by
+      (Fintype.card X : ℝ) ^ Fintype.card E * (Fintype.card X + (m + 1 : ℕ) * z) ^ #c := by
   classical
   have hz0 : 0 ≤ z := zero_le_one.trans hz
   have hle : ∀ t, r * (t / r) ≤ t := fun t ↦ Nat.mul_div_le t r
   refine (sum_paths_le (K := stepWeight bd flat ord r z c)
-    (B := fun t ↦ (Fintype.card X + 3 * z) ^ #(univ.filter fun e ↦ (e, t) ∈ c)) (fun t g ↦ ?_)
+    (B := fun t ↦ (Fintype.card X + (m + 1 : ℕ) * z) ^ #(univ.filter fun e ↦ (e, t) ∈ c))
+      (fun t g ↦ ?_)
       (fun t g g' h ↦ ?_) (fun t ↦ by positivity) (fun t g ↦ ?_) R).trans_eq ?_
   · refine prod_nonneg fun e _ ↦ ?_
     split_ifs <;> linarith
@@ -145,7 +147,7 @@ theorem sum_stepWeight_le {r : ℕ} {z : ℝ} (hz : 1 ≤ z) (c : Finset (E × �
     simp only [stepWeight, h1, h (t + 1) le_rfl, h t t.le_succ]
   · have h1 := sum_updates_le (X := X) ord (sp := fun e y ↦ (∃ p, e ∈ bd p ∧
         flat p fun f ↦ if ord f ≤ ord e then y f else g t f) ∨ y e = g (r * (t / r)) e)
-      (k := 3) hz (fun e y y' h ↦ by
+      (k := m + 1) hz (fun e y y' h ↦ by
         have h3 : (fun f ↦ if ord f ≤ ord e then y f else g t f) =
             fun f ↦ if ord f ≤ ord e then y' f else g t f := funext fun f ↦ by
           split_ifs with h4
@@ -816,6 +818,7 @@ theorem sum_bad_le (hs : 1 ≤ s) (hw : 1 ≤ w) {x Λ : ℝ} (hx : 0 ≤ x) (h�
         have h1 := hcost χ
         have h3 := hΦ0 χ c σ
         have h4 := sum_stepWeight_le bd flat ord huniq h2 (r := r) hz c R (mem_powerset.1 hc)
+        rw [show ((2 + 1 : ℕ) : ℝ) = 3 by norm_num] at h4
         gcongr
     _ = (q * s ^ 2) ^ Fintype.card E * ∑ χ : C → Reason E,
           (∏ y : C, cost bd s w r y.val (χ y)) *

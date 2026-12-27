@@ -3235,12 +3235,16 @@ Stage 16, started:
   (`Examples/{LargeAbelianOrder,LargeAbelianPhases}.lean`), and at every `b < b_c` there are one ground state, a gap,
   a string tension and a linear potential of two static charges, which is bounded for `b > b_c`:
   `LGT.AbelianPotts.exists_phase_diagram` (`Examples/{AbelianStaticCharges,StaticChargePotential}.lean`,
-  `Net/{LinkTwists,ChargedBadCells,ChargeTension,SmallClusters,BoundedChargeCost}.lean`),
-  (`Examples/{LargeAbelianPhaseDiagram,AbelianGroundState,AbelianStringTension}.lean`; without gauge theory
+  `Net/{LinkTwists,FewLinkTwists,ChargedBadCells,ChargeTension,SmallClusters,BoundedChargeCost}.lean`;
+  the infinite plane on both sides: `Examples/AbelianPlane/{PlaneState,ConfinedState}.lean`,
+  `Net/{SlitPattern,OrderedLocalLimits,OrderedGibbs}.lean`;
+  `Examples/{LargeAbelianPhaseDiagram,AbelianGroundState,AbelianStringTension}.lean`; without gauge theory
   `Net/{SeparatedBadCells,TwistedBadCells,TwistProbability,TwistTension,TimeTwist,PottsSiteMeans,OrderedPottsLevels}.lean`,
   `Net/{OrderedInvariantLevel,WiredExploration,FlatGradient,SeparatingSpins,CellBoundary,InnerCells,WiredCells}.lean`,
-  `Net/{WiredTori,RejoinedDecay}.lean`, which belong in QICLean). Next: the levels of the tori at `b = b_c`, and the infinite plane
-  for `b < b_c`, sections 4.2 and 4.3 of `docs/conjectures/large_group_quantum_transition.md`
+  `Net/{WiredTori,RejoinedDecay}.lean`, which belong in QICLean). Next: a second field: corners
+  of the energy between the three regimes of `LGT.GroupElement.exists_groundEnergy_two_fields`
+  (`Examples/LargeGroupTwoFields.lean`, plan in `docs/conjectures/large_group_two_fields.md`), and one ground state with
+  a gap for small `h` on the confined side
 - [x] a first-order transition in finite volume for finite abelian groups of large order with the electric energy
   `a Σ_e (1 - P_e)`, without the magnetic term: `LGT.GroupElement.exists_first_order_transition`
   (`Examples/AbelianFirstOrder.lean`; the Potts model without gauge theory in
