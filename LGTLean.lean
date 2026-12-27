@@ -163,6 +163,7 @@ import LGTLean.Examples.CompactQEDTrotter
 import LGTLean.Examples.CompactQEDUniqueLimit
 import LGTLean.Examples.CompactQEDVolumeGroundState
 import LGTLean.Examples.ConstrainedTheta
+import LGTLean.Examples.CriticalBoundaries
 import LGTLean.Examples.CriticalCrossover
 import LGTLean.Examples.CriticalLevels
 import LGTLean.Examples.CriticalPhaseMeans
