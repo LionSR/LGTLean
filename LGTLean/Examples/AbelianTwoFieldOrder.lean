@@ -18,7 +18,8 @@ functions of the configurations `g` of the links
 (`LGT.AbelianFields.twoFieldOperator`): `P_e` is the mean over the value of the link `e`, `Q_p` the
 multiplication with `1` or `0` if the holonomy of the plaquette `p` is trivial or not, `R_v` the
 mean over the gauge transformations at `v`, and `P'_e` the multiplication with `1{g_e = 1}`. For
-`h > 0` neither the Gauss law nor the 't Hooft loops are conserved.
+`h > 0` neither the Gauss law nor the 't Hooft loops are conserved. The fourth term is diagonal and
+commutes with every `Q_p`: it creates, moves and annihilates pairs of charges, not of fluxes.
 
 * `LGT.AbelianFields.exists_lowLevels`: **if the clusters of the dual quantum Potts model decay
   exponentially at the couplings `(a', b)`, then for every `J > 0` there are `h₀, c, g > 0` and `L₀`
@@ -476,7 +477,7 @@ theorem areLowLevels_of_matrix {L : ℕ} [NeZero L] {a b J h c x₀ : ℝ}
       rw [h6]
       linarith
 
-/-- **Topological order in a second field**, for decaying clusters of the dual Potts model. See the
+/-- **The `q²` levels and the gap survive a second field**, for decaying clusters of the dual Potts model. See the
 module docstring. -/
 theorem exists_lowLevels {a' b J κ : ℝ}
     (H : SpaceTime.HasDecay (AbelianPotts.Dual G) 2 a' b κ) (ha' : 0 < a') (hb : 0 < b)

@@ -3148,7 +3148,11 @@ Stage 16, started:
   (`Examples/{AbelianSectorTraces,AbelianChargedTraces,AbelianClusterTraces,AbelianTwoFieldOrder}.lean`); for the local
   operators, insertions that a good shell separates (`Net/{ShellInsertion,TorusInsertion}.lean`,
   `Examples/{AbelianInsertedTraces,AbelianInsertionDecay}.lean`) and the variance of an operator in the levels
-  (`Net/LevelVariance.lean`, belongs in QICLean). Open: the infinite plane for `h > 0`
+  (`Net/LevelVariance.lean`, belongs in QICLean); one state of the infinite plane with the gap of the tori,
+  `LGT.AbelianFields.exists_twoFieldPlaneState` (`Examples/{AbelianVolumeLimit,AbelianTwoFieldPlane}.lean`,
+  `Net/InsertionVolume.lean`); the other axis, `0 < h ≤ h' < λ J` and small `a`, by the Fourier transform on the links,
+  `LGT.AbelianFields.exists_twoFieldOrder_axes` (`Examples/AbelianTwoFieldDuality.lean`, `Net/ClusterCardinality.lean`).
+  Open: the plane on the other axis, `h < 0`, a rate for the limit, `a > a_c` with `h > 0`
 - [x] no low state of the toric code in two fields is prepared from a product state by a circuit of bounded depth, up to a
   distance of `1/(2L)`: `LGT.Z2.exists_lowStates_not_circuit` (`Examples/Z2Square/LongRangeEntanglement.lean`); open: a
   distance that does not depend on `L`, additional qubits

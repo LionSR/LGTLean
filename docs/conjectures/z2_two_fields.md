@@ -318,7 +318,7 @@ For these the bibliographic data and abstracts were checked, not the full texts.
 * Anything about the parameters between the neighbourhood of the axes and the strong fields, in particular the self-dual line `κ = h` for `b = J`, where Monte Carlo data for the classical model show a first-order transition on a part of the line (arXiv:0804.3175, Fig. 1).
 * That there is no order for `κ ≥ l b/2` and small `h ≠ 0`. For `h = 0` this is a theorem in the gauge theory.
 * (9.1) for regions with a size proportional to `L`; and any order parameter that distinguishes the regions for `h ≠ 0`.
-* Three space dimensions, other groups, fermions, static charges in addition to the dynamical ones.
+* Three space dimensions, fermions, static charges in addition to the dynamical ones. Other finite abelian groups are in `abelian_groups_topological_order.md`; groups that are not abelian are open.
 
 ## 11. Points that need the most care
 

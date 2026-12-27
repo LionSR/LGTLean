@@ -47,7 +47,10 @@ import LGTLean.Examples.AbelianShiftGap
 import LGTLean.Examples.AbelianStaticCharges
 import LGTLean.Examples.AbelianStringTension
 import LGTLean.Examples.AbelianTopologicalOrder
+import LGTLean.Examples.AbelianTwoFieldDuality
 import LGTLean.Examples.AbelianTwoFieldOrder
+import LGTLean.Examples.AbelianTwoFieldPlane
+import LGTLean.Examples.AbelianVolumeLimit
 import LGTLean.Examples.AddedFermionAreaLaw
 import LGTLean.Examples.AddedFermionTerms
 import LGTLean.Examples.AddedInteraction
@@ -1709,6 +1712,7 @@ import LGTLean.Net.ClassHeatKernel
 import LGTLean.Net.ClassKernelOrder
 import LGTLean.Net.ClusterBoundary
 import LGTLean.Net.ClusterBounds
+import LGTLean.Net.ClusterCardinality
 import LGTLean.Net.ClusterChains
 import LGTLean.Net.ClusterCounting
 import LGTLean.Net.ClusterDerivative
@@ -1875,6 +1879,7 @@ import LGTLean.Net.InnerBox
 import LGTLean.Net.InnerCells
 import LGTLean.Net.InnerLinks
 import LGTLean.Net.InnerShells
+import LGTLean.Net.InsertionVolume
 import LGTLean.Net.InterlacedDrive
 import LGTLean.Net.InvariantConstraints
 import LGTLean.Net.InvariantFilter.LocalSymmetry
