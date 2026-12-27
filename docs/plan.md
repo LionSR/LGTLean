@@ -3131,8 +3131,10 @@ Stage 16, started:
   `LGT.AbelianPotts.exists_criticalCoupling` (`Examples/{AbelianTopologicalOrder,AbelianLocalOperators}.lean`, with
   `Net/{PottsTrace,PottsClusters,WindingClusters,PottsMeans,PottsLevels,PottsSlit,PottsLocal,TwistedPottsLevels}.lean`).
   **The infinite plane** for `0 < a < a_c` and an energy `J > 0` of the charges: all levels converge to one gapped state,
-  `LGT.AbelianPotts.exists_planeState` (`Examples/AbelianPlane/`). Next: `a_c` against the critical point of `ℤ₂`, no
-  order above `a_c`, the second field
+  `LGT.AbelianPotts.exists_planeState` (`Examples/AbelianPlane/`). **No topological order for `a > a_c`**, `a_c = λ b`:
+  `LGT.AbelianPotts.exists_criticalCoupling_iff`, `LGT.AbelianPotts.exists_criticalRatio` (`Examples/AbelianOrderEnds.lean`,
+  with `Net/{CoverPaths,LoopTraces,TimeDecay,LoopDecay}.lean`); for `ℤ₂` it is the known point,
+  `LGT.Z2.exists_abelian_topologicalOrder_iff` (`Examples/Z2Square/AbelianComparison.lean`). Next: the second field
 - [x] no low state of the toric code in two fields is prepared from a product state by a circuit of bounded depth, up to a
   distance of `1/(2L)`: `LGT.Z2.exists_lowStates_not_circuit` (`Examples/Z2Square/LongRangeEntanglement.lean`); open: a
   distance that does not depend on `L`, additional qubits
@@ -3160,8 +3162,10 @@ Stage 16, started:
 - [x] the couplings of an Ising model with arbitrary signs at the distance `r` change the ground-state mean of a local
   operator by at most `C e^{-c r}`, uniformly in the volume, if the ferromagnet with the same bounds has a gap:
   `LGT.Ising.exists_change_le` (`Examples/{SignedIsingLocality,SignedIsingBox}.lean`), from
-  `ManyBody.exists_distant_change_le` (`Net/DistantChange.lean`, belongs in QICLean). Next: one limit state on the plane for every
-  distribution of charges, and the energy of distant charges, section 10 of `docs/conjectures/static_charge_sectors.md`
+  `ManyBody.exists_distant_change_le` (`Net/DistantChange.lean`, belongs in QICLean)
+- [x] one limit state on the plane for every distribution of static charges, `LGT.Z2.exists_chargeStates_plane`, and for one
+  charge `LGT.Z2.exists_isolatedChargeState` (`Examples/Z2Square/{ChargeMeans,ChargeStates,ChargeLimit,ChargeTranslation,ChargePlane}.lean`).
+  Next: the energy of distant charges, and a gap on the plane for every distribution, section 10 of `docs/conjectures/static_charge_sectors.md`
 - [x] the four levels and the uniform gap for the toric code in a second field `h Σ_e Z_e`, on the space of all states, for
   all `0 < a < l |β|`, every `J > 0` and all `|h| ≤ h₀(a, β, J)`, with constants common to these `h`:
   `LGT.Z2.exists_uniformTwoFieldOrder` (`Examples/Z2Square/TwoFieldOrder.lean`). The levels are carried from `h = 0` by an
@@ -4527,7 +4531,8 @@ order, every `D ≥ 2`: `Examples/GlueballMass.lean`, `LGT.YangMills.exists_mass
 at rest, and the least energy at the momentum `k` exceeds it by an amount between two multiples of `Σ_μ (1 - cos k_μ)`
 (`Examples/{GlueballRestMinimum,GlueballRestEnergy}.lean`, `LGT.YangMills.exists_mass_gap_at_rest`; without gauge theory
 `Reduction/BlochMinimum.lean`). For `SU(3)` the band splits in the first
-order into two parts at `(16/3) a ± |β|`: `Examples/GlueballSplitting.lean`, `LGT.YangMills.exists_glueball_splitting`
+order into two parts at `(16/3) a ± |β|`: `Examples/GlueballSplitting.lean`, `LGT.YangMills.exists_glueball_splitting`,
+with the charge conjugation `±1` at `(16/3) a ± β` for real `β`: `Examples/GlueballParity.lean`, `LGT.YangMills.exists_glueball_parity`
 (`Models/YangMills/PlaquetteTriples.lean`), and the mass gap of the infinite lattice, `D ≥ 2`, is `(16/3) a - |β| + O(θ²/a)`:
 `Examples/GlueballSplittingInfinite.lean`, `LGT.YangMills.exists_mass_gap_three`. For `SU(N)`, `N ≥ 2`, it is `4 a C_F + O(θ)`:
 `Examples/GlueballMassUnitary.lean`, `LGT.YangMills.exists_mass_gap_specialUnitary`. Next: quarks; record in

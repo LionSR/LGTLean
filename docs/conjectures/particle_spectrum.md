@@ -1,6 +1,6 @@
 # The particle spectrum at strong coupling
 
-Status: **the levels, the band of glueballs, the band as a one-particle space with exponentially decaying hopping, its Hamiltonian at a momentum, and for `SU(2)` the leading hopping, in Lean** (sections 1–6); **for `SU(2)` in two dimensions the dispersion relation in infinite volume, analytic and with its minimum at `k = 0`, in Lean** (section 7); **for `SU(2)` in every dimension the matrix of one glueball at a momentum in infinite volume, the mass gap of the infinite lattice to the second order, and that it is the energy of a glueball at rest, with a finite effective mass, in Lean** (section 8); **for `SU(3)` the splitting of the band in the first order, on the torus and in infinite volume, and the mass gap `(16/3) a - |β| + O(θ²/a)` of the infinite lattice, and for all `N ≥ 2` the mass gap `4 a C_F + O(θ)`, in Lean** (section 10). No novelty is claimed for the levels (section 9), nor for the values of the hopping and of the mass.
+Status: **the levels, the band of glueballs, the band as a one-particle space with exponentially decaying hopping, its Hamiltonian at a momentum, and for `SU(2)` the leading hopping, in Lean** (sections 1–6); **for `SU(2)` in two dimensions the dispersion relation in infinite volume, analytic and with its minimum at `k = 0`, in Lean** (section 7); **for `SU(2)` in every dimension the matrix of one glueball at a momentum in infinite volume, the mass gap of the infinite lattice to the second order, and that it is the energy of a glueball at rest, with a finite effective mass, in Lean** (section 8); **for `SU(3)` the splitting of the band in the first order, on the torus, with the charge conjugation of the two parts, and in infinite volume, and the mass gap `(16/3) a - |β| + O(θ²/a)` of the infinite lattice, and for all `N ≥ 2` the mass gap `4 a C_F + O(θ)`, in Lean** (section 10). No novelty is claimed for the levels (section 9), nor for the values of the hopping and of the mass.
 
 ## 1. All levels at once
 
@@ -248,6 +248,14 @@ There is also a point of the spectrum at a distance of at most `K θ²/a` from `
 **Theorem** (`LGT.YangMills.exists_mass_gap_specialUnitary`, `Examples/GlueballMassUnitary.lean`). `SU(N)`, `N ≥ 2`, `D ≥ 2`, `C_F = (N² - 1)/(2N)`. The mass gap is a point of the spectrum, and `|m - 4 a C_F| ≤ K θ`. For `N = 2` and `N = 3` the theorems on the second and on the first order are sharper.
 
 *Proof.* The limit of section 8 uses nothing of `SU(2)`: it holds for a compact group with bands as in `LGT.YangMills.IsLinkBasis.IsCovariantBand`, with a finite set `Q` of indices `q`, the directions of a plaquette with an orientation (`Models/YangMills/Glueball{Projections,Limit,PlaneWaves,InfiniteMatrix,Spectrum,Isolated}.lean`, `LGT.YangMills.exists_infinite_spectrum`, `LGT.YangMills.exists_mass_gap_first_order`). For `SU(3)` the first order has no matrix elements between different plaquettes, so at a momentum of the torus it is the same matrix for all momenta, and its characteristic polynomial passes to the limit.
+
+**Theorem** (`LGT.YangMills.exists_glueball_parity`, `Examples/GlueballParity.lean`). `SU(3)`, the torus of the period `L ≥ 5`, real couplings `β_p` that depend on the directions only. The charge conjugation of the gauge field, `(Cψ)(U) = ψ(Ū)` (`Models/YangMills/FieldConjugation.lean`), commutes with `H` and with `C Ψ_0 = z Ψ_0`, `z = ±1`, for the ground state. The band has an orthonormal basis of eigenvectors, two for each plaquette, with `C = ±z` and the energies
+
+`|E'_{p,±} - (E_0 + (16/3) a ± β_p)| ≤ K' θ²/a`.
+
+Every other gauge-invariant eigenvector of the same parity that is orthogonal to `Ψ_0` has at least the energy `E_0 + (1 - K θ/a) a (16/3 + g)`. So, relative to the vacuum, the gap is `(16/3) a + min β_p` for `C = +` and `(16/3) a - max β_p` for `C = -`, up to `O(θ²/a)`; for the physical sign `β < 0` the lighter glueball has `C = +`. Not shown: `z = 1`, and the parities on the infinite lattice.
+
+*Proof.* `C` exchanges the two orientations of a plaquette, so it exchanges the two states of the covariant basis at a plaquette, up to `z`, and `H` is diagonal in their sums and differences.
 
 **The rest of this section is a paper argument and not in Lean.** One coupling `β` of all plaquettes, `C_F = (N² - 1)/(2N)`, `ε₀ = 4 a C_F`. A plaquette carries two states, `|p,+⟩ = tr U_p |0⟩` and `|p,-⟩ = tr U_p† |0⟩`, which the charge conjugation `C` exchanges. `C` commutes with `H` for real `β`, so then the band consists of a part with `C = +` and one with `C = -`, to all orders.
 

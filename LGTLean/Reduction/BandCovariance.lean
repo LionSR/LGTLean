@@ -234,7 +234,8 @@ theorem exists_covariant_band_basis {ι 𝒱 : Type*} [Fintype ι] [DecidableEq 
           14 * (N * (η / ‖ζ‖) * (N * K')) * Real.exp (-(κ / 2 * ρ i j))) ∧
       (∀ (S : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)) (π : Equiv.Perm ι) (z : ℂ),
         IsEnergySymmetry d T (Submodule.span ℂ (Set.range Φ)) S → ‖z‖ = 1 →
-          (∀ i, S (g i) = z • g (π i)) → ∀ i j, t' (π i) (π j) = t' i j) ∧
+          (∀ i, S (g i) = z • g (π i)) →
+            (∀ i, S (Φ' i) = z • Φ' (π i)) ∧ ∀ i j, t' (π i) (π j) = t' i j) ∧
       ∀ (C : ℓ²(X, ℂ) →ₗ⋆[ℂ] ℓ²(X, ℂ)) (z : ℂ), (∀ a b, ⟪C a, C b⟫_ℂ = ⟪b, a⟫_ℂ) →
         (∀ a, C (C a) = a) →
         (∀ a ∈ Submodule.span ℂ (Set.range Φ), C a ∈ Submodule.span ℂ (Set.range Φ)) →
@@ -371,12 +372,12 @@ theorem exists_covariant_band_basis {ι 𝒱 : Type*} [Fintype ι] [DecidableEq 
     rw [hel, h1, hcov S π z hS hSW hz hSg, inner_smul_left, inner_smul_right, hel, ← mul_assoc,
       Complex.conj_mul', hz] at h2
     simpa using h2
-  refine ⟨Φ', t', hΦ', ?_, ?_, hHΦ',
-    fun i j ↦ (hVt t ε K hK htε i j).1,
+  refine ⟨Φ', t', hΦ', ?_, ?_, hHΦ', fun i j ↦ (hVt t ε K hK htε i j).1,
     fun v ↦ hcov (S v) (π v) (lam v) (hS v) (hSW v) (hlam v) (hSg v),
     fun v ↦ hinv (S v) (π v) (lam v) (hS v) (hSW v) (hSH v) (hlam v) (hSg v),
     fun K' hK' h i j ↦ (hVt t ε K' hK' h i j).2,
-    fun S π z hS ↦ hinv S π z hS.inner hS.mem hS.energy, fun C z hC hCC hCW hCH hz hCg ↦ ?_⟩
+    fun S π z hS hz hSg ↦ ⟨hcov S π z hS.inner hS.mem hz hSg,
+      hinv S π z hS.inner hS.mem hS.energy hz hSg⟩, fun C z hC hCC hCW hCH hz hCg ↦ ?_⟩
   · refine Submodule.eq_of_le_of_finrank_eq (Submodule.span_le.2 ?_) ?_
     · rintro _ ⟨j, rfl⟩
       exact hΦ'W j
