@@ -3157,7 +3157,13 @@ Stage 16, started:
   uniform gap on any path from it to the ordered region, `LGT.AbelianFields.exists_two_phases`
   (`Examples/{AbelianTrivialPhase,AbelianGapClosing}.lean`, `Net/{TwoProjections,FirstGapFamily}.lean`, both of `Net/`
   belong in QICLean).
-  Open: `h < 0`, a rate for the limit, `a > a_c` with `h > 0`
+  Above the critical points, for groups of large order: one ground state with a uniform gap near both axes, and on the
+  axes only `(λ b, 0)` and `(0, λ J)` are not regular, `LGT.AbelianFields.exists_axes_diagram`
+  (`Examples/{AbelianConfinedBoxDecay,AbelianConfinedLevels,AbelianAxesDiagram}.lean`); the exploration of the bad cells
+  from the surface of a box and the bound for all outsides
+  (`Net/{FactorExploration,FieldCells,FieldCellScale,FieldCellTorus,FieldCellDecay}.lean`) and the traces of the ordered
+  Potts model with uniform constants (`Net/{UniformBadDecay,OrderedTraces}.lean`), all of `Net/` belong in QICLean.
+  Open: `h < 0`, a rate for the limit, the plane and local operators for `a > a_c` with `h > 0`, an explicit order of `G`
 - [x] no low state of the toric code in two fields is prepared from a product state by a circuit of bounded depth, up to a
   distance of `1/(2L)`: `LGT.Z2.exists_lowStates_not_circuit` (`Examples/Z2Square/LongRangeEntanglement.lean`); open: a
   distance that does not depend on `L`, additional qubits
