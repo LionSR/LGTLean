@@ -73,10 +73,10 @@ The plane waves are orthogonal (`LGT.inner_planeWave`), so the energies of the b
 3. *Orthonormalization* (`LGT.exists_covariant_frame`, `LGT.exists_covariant_band_basis`). The Gram matrix of the `g_i` is close to `1` in a weighted norm, so its inverse square root exists and decays, and it commutes with the translations. This costs half of the decay rate.
 4. *Translations* (`LGT.exists_phase_of_gap`). They commute with `H`; `Ψ_0` is the only eigenvector of `E_0`, so they multiply it by a phase, and they preserve the band.
 
-**Not shown.**
+**Not shown in this section.**
 
-* That `ε(k) - E_0` converges for `L → ∞`, for general `N` and `D`. For `N = 2` and `D = 2` see section 7.
-* That `ε(k)` depends on `k`, for general `N` and `D`. For `N = 2` and `D = 2` see section 6.
+* That `ε(k) - E_0` converges for `L → ∞`, up to similarity. With one coupling for all plaquettes it does, for every `N ≥ 2` and `D` (sections 7, 8 and 10).
+* That `ε(k)` depends on `k`. For `N = 2` see sections 6 and 8; for `N ≥ 3` this is open.
 * That `λ_v = 1`. This would follow from `⟨1, Ψ_0⟩ ≠ 0`.
 
 **Open**: quarks, with the lowest mesons and the sector with one more baryon; scattering. Continuum limit: nothing here applies, the coupling is strong and the lattice spacing fixed.
