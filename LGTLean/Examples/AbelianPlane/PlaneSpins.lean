@@ -301,13 +301,14 @@ theorem exists_tendsto_mean_real {a b c : ℝ} (H : HasDecay K 2 a b c) (hc : 0 
   refine ⟨n₀, fun n hn ↦ ?_⟩
   obtain ⟨h2, h3⟩ := hn₀ n hn.le
   have h4 := hM₀ (L n) ((le_max_left _ _).trans h2) ![(middle (L n)).1, (middle (L n)).2]
-  have h5 := hφ n (fun s ↦ F₀ (planeSpins s)) (torusSpins (L n) t₀) (fun s ↦ h0 _) (fun s ↦ h1 _)
-    fun s s' h ↦ hF₀ _ _ fun y hy ↦ h _ (by
+  have h5 := hφ n (fun s ↦ F₀ (planeSpins s)) (torusSpins (L n) t₀) (fun s ↦ h0 _)
+    (fun s ↦ h1 _) fun s s' h ↦ hF₀ _ _ fun y hy ↦ h _ (by
       obtain ⟨h6, h7⟩ := mem_square.1 hy
       have h8 := (le_max_right _ _).trans h2
       have h9 := planeVertex_cast (L := L n) (z := (y 0, y 1)) (by dsimp only; omega)
         (by dsimp only; omega)
-      exact isBulk_of_near (L := L n) (r := r) (by omega) (by rw [h9]; exact h6) (by rw [h9]; exact h7))
+      exact isBulk_of_near (L := L n) (r := r) (by omega) (by rw [h9]; exact h6)
+        (by rw [h9]; exact h7))
   have h6 : (fun s ↦ F₀ (planeSpins (configEquiv K (L n) s))) =
       placeFun F₀ ![(middle (L n)).1, (middle (L n)).2] := by
     funext s
