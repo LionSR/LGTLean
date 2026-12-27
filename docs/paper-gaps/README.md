@@ -803,3 +803,7 @@ Notes:
   of Lemma `lemma:asymptotic_optimality` of arXiv:2405.19293 the `r` of
   eq. `rlog` is not an integer (`M = 64` needs `127` qubits); the lemma holds
   with an inner code of disjoint affine `3`-flats, `n ≤ M + 2 log₂ M + 17`.
+- `dcrt17_osss_positive_weights.tex` (scope restriction, open): Theorem
+  `thm:OSSS` of arXiv:1705.03104v2 (lines 278–290) is for all monotonic
+  measures on `{0, 1}^E`; `LGTLean/Net/DecisionTree.lean` requires every subset
+  to have a strictly positive weight.
