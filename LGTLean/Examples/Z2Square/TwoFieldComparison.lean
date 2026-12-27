@@ -142,10 +142,10 @@ theorem exists_hasFourLevels_of_abelian : ∃ lam : ℝ, 0 < lam ∧ ∀ b J κ'
   have : Nontrivial ℤˣ := ⟨⟨1, -1, by decide⟩⟩
   obtain ⟨lam, hlam, H⟩ := AbelianFields.exists_twoFieldOrder ℤˣ
   refine ⟨lam, hlam, fun b J κ' hb hJ hκ' hlt ↦ ?_⟩
-  obtain ⟨h₀, C, c, g, hh₀, hc, hg, L₀, h1⟩ := (H (2 * b) (by positivity)).2 (2 * J) (2 * κ')
+  obtain ⟨h₀, C, c, g, hh₀, -, hc, hg, L₀, h1⟩ := (H (2 * b) (by positivity)).2 (2 * J) (2 * κ')
     (by positivity) (by positivity) (by linarith)
   exact ⟨h₀ / 2, C, c, g, by positivity, hc, hg, L₀, fun L _ hL κ hκ h hh ↦
-    hasFourLevels_iff.2 (h1 L hL (2 * κ) ⟨by linarith [hκ.1], by linarith [hκ.2]⟩ (2 * h)
+    hasFourLevels_iff.2 ((h1 L hL).2 (2 * κ) ⟨by linarith [hκ.1], by linarith [hκ.2]⟩ (2 * h)
       ⟨by linarith [hh.1], by linarith [hh.2]⟩).hasLowLevels⟩
 
 end LGT.Z2

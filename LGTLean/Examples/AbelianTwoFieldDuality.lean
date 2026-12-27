@@ -4,10 +4,35 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Examples.AbelianLocalOrder
+import LGTLean.Examples.AbelianPlane.Gap
 import LGTLean.Examples.Z2Square.TwoFieldDuality
+import LGTLean.Net.ClusterCardinality
 
 /-!
 # The exchange of the two fields, for every finite abelian gauge group
+
+`H(a, b, J, h) = a Σ_e (1 - P_e) + b Σ_p (1 - Q_p) + J Σ_v (1 - R_v) + h Σ_e (1 - P'_e)` on all
+functions of the configurations of the links of the `L × L` torus, for a finite abelian group `G`
+with `q > 1` elements (`LGT.AbelianFields.twoFieldOperator`), and `Ĝ` the group of its characters.
+
+* `LGT.AbelianFields.fourier`: the Fourier transform on every link, with the map from the links to
+  the links of the dual lattice that cross them and the inverse for the links in the second
+  direction. It is unitary (`LGT.AbelianFields.dot_fourier`).
+* `LGT.AbelianFields.fourier_twoFieldOperator`: **the duality** `F H_G(a, b, J, h) =
+  H_Ĝ(h, J, b, a) F`, for every `L` and all real couplings. The mean over a link becomes the
+  condition of a trivial character, and the gauge transformations at a vertex the condition of a
+  trivial flux through a dual plaquette.
+* `LGT.AbelianFields.exists_orderedLevels_dual`, `LGT.AbelianFields.exists_twoFieldOrder_axes`:
+  **so the topological order near the axis `h = 0` gives that near the axis `a = 0`**: with the
+  critical ratio `λ` of the group, for all `b, J > 0` and `0 < h' < λ J` there is `a₀ > 0` such
+  that for all `0 < h ≤ h'` and `0 ≤ a ≤ a₀` there are `q²` levels, a gap, and local operators act
+  as multiples of the identity.
+
+The number `λ` is the same on both axes, since the random clusters of the dual Potts models depend
+on the number of elements of the group only (`LGT.SpaceTime.HasDecay.congr_card`).
+
+For `ℤ₂` the duality is `LGT.Z2.twoFieldHamiltonian_dualEquiv`, with references there. Near `a = 0`
+the charges move and the fluxes do not.
 -/
 
 open Finset
@@ -389,6 +414,179 @@ theorem fourier_twoFieldOperator (a b J h : ℝ) (ψ : (TorusLink L L → G) →
     ← Equiv.sum_comp (shiftedVertex L) fun p ↦ fourier ψ χ -
       if flux (torusPlaquettes L L) χ p = 1 then fourier ψ χ else 0]
   ring
+
+/-! ### The transformation of the levels -/
+
+variable (G L) in
+/-- The Fourier transform as an equivalence. -/
+def fourierEquiv : ((TorusLink L L → G) → ℂ) ≃ₗ[ℂ] ((TorusLink L L → Dual G) → ℂ) :=
+  LinearMap.linearEquivOfInjective fourier
+    ((injective_iff_map_eq_zero _).2 fun ψ h ↦ dot_self_eq_zero (by
+      rw [← dot_fourier, h]
+      simp [dot]))
+    (by
+      have h1 : Fintype.card (Dual G) = Fintype.card G := by
+        rw [AddChar.card_eq, Fintype.card_additive]
+      rw [Module.finrank_fintype_fun_eq_card, Module.finrank_fintype_fun_eq_card,
+        Fintype.card_fun, Fintype.card_fun, h1])
+
+theorem fourierEquiv_apply (ψ : (TorusLink L L → G) → ℂ) : fourierEquiv G L ψ = fourier ψ := rfl
+
+/-- An element of the group as a character of the characters. -/
+def evalChar (x : G) : Dual (Dual G) where
+  toFun χ := chr χ.toMul x
+  map_zero_eq_one' := one_chr x
+  map_add_eq_mul' χ χ' := mul_chr χ.toMul χ'.toMul x
+
+theorem chr_evalChar (x : G) (χ : Dual G) : chr (evalChar x) χ = chr χ x := rfl
+
+theorem evalChar_one : evalChar (1 : G) = 1 := by
+  refine DFunLike.ext _ _ fun χ ↦ ?_
+  exact chr_one χ.toMul
+
+/-- The characters of the transformed operator. -/
+def dualChar (f : TorusLink L L → G) (e : TorusLink L L) : Dual (Dual G) :=
+  evalChar (orient ((crossingLink L).symm e) (f ((crossingLink L).symm e))⁻¹)
+
+/-- The translation of the transformed operator. -/
+def dualShift (u : TorusLink L L → Dual G) (e : TorusLink L L) : Dual G :=
+  orient ((crossingLink L).symm e) (u ((crossingLink L).symm e))
+
+/-- **A product of characters and a translation** becomes one, up to a phase. -/
+theorem fourier_linkShift (u : TorusLink L L → Dual G) (f : TorusLink L L → G)
+    (ψ : (TorusLink L L → G) → ℂ) : fourier (AbelianPotts.linkShift u f ψ) =
+      pairing (dualShift u) f⁻¹ •
+        AbelianPotts.linkShift (dualChar f) (dualShift u) (fourier ψ) := by
+  have h1 : AbelianPotts.linkShift u f ψ = fun g ↦ pairing (dualShift u) g * ψ (g * f) := by
+    funext g
+    rw [AbelianPotts.linkShift, pairing]
+    congr 1
+    refine prod_congr rfl fun e _ ↦ ?_
+    rw [dualShift, Equiv.symm_apply_apply, chr_orient, orient_orient]
+  funext χ
+  rw [h1, fourier_multiply (fun g ↦ ψ (g * f)), fourier_translate, mul_pairing, Pi.smul_apply,
+    smul_eq_mul, AbelianPotts.linkShift, mul_comm (pairing χ _), mul_assoc]
+  congr 2
+  rw [pairing]
+  refine Eq.trans ?_ (Equiv.prod_comp (crossingLink L) fun e ↦ chr (dualChar f e) (χ e))
+  refine prod_congr rfl fun e _ ↦ ?_
+  rw [dualChar, Equiv.symm_apply_apply, chr_evalChar, Pi.inv_apply]
+
+theorem isNearLink_crossing {v : ZMod L × ZMod L} (hL : 200 ≤ L) {e : TorusLink L L}
+    (h : IsInSquare v ((crossingLink L).symm e)) :
+    IsNearLink (v.1 - 1 + ((L / 10 - 2 : ℕ) : ZMod L), v.2 - 1 + ((L / 10 - 2 : ℕ) : ZMod L))
+      (L / 10 - 2) e := by
+  obtain ⟨e, rfl⟩ := (crossingLink L).surjective e
+  rw [Equiv.symm_apply_apply] at h
+  obtain ⟨x, y, hx, hy, he⟩ := h
+  obtain ⟨w, d⟩ := e
+  dsimp only at he
+  subst he
+  cases d
+  · refine ⟨x + 1, y, by omega, by omega, ?_⟩
+    change (v.1 + (x : ZMod L), v.2 + (y : ZMod L) - 1) = _
+    rw [add_sub_cancel_right, add_sub_cancel_right]
+    refine Prod.ext ?_ ?_ <;> push_cast <;> ring
+  · refine ⟨x, y + 1, by omega, by omega, ?_⟩
+    change (v.1 + (x : ZMod L) - 1, v.2 + (y : ZMod L)) = _
+    rw [add_sub_cancel_right, add_sub_cancel_right]
+    refine Prod.ext ?_ ?_ <;> push_cast <;> ring
+
+/-- **The levels, the gap and the local operators near the other axis**, for decaying clusters of
+the Potts model with `|G|` colours. -/
+theorem exists_orderedLevels_dual {h' b J κ : ℝ}
+    (H : SpaceTime.HasDecay (Dual (Dual G)) 2 h' J κ) (hh' : 0 < h') (hb : 0 < b) (hJ : 0 < J)
+    (hκ : 0 < κ) : ∃ a₀ c : ℝ, 0 < a₀ ∧ 0 < c ∧ ∃ L₀ : ℕ, ∀ (L : ℕ) [NeZero L], L₀ ≤ L →
+      ∀ h ∈ Set.Ioc 0 h', ∀ a ∈ Set.Icc 0 a₀, HasOrderedLevels G L a b J h 1 c c := by
+  obtain ⟨a₀, c, ha₀, hc, L₀, hlev⟩ := exists_shiftLevels_near H hh' hJ hb hκ
+  refine ⟨a₀, c, ha₀, hc, max L₀ 200, fun L _ hL h hh a ha ↦ ?_⟩
+  obtain ⟨E₀, E, ψ, h0, ⟨h1, h2, h3⟩, h4⟩ := hlev L ((le_max_left _ _).trans hL) h hh a ha
+  have hL2 : 200 ≤ L := (le_max_right _ _).trans hL
+  have hcard : Fintype.card G ^ 2 = Fintype.card (Dual G) ^ 2 := by
+    rw [AddChar.card_eq, Fintype.card_additive]
+  let σ := finCongr hcard
+  set D := fourierEquiv G L with hD
+  have hDψ : ∀ i, fourier (D.symm (ψ i)) = ψ i := fun i ↦ D.apply_symm_apply _
+  have hop : ∀ f, D (twoFieldOperator G L a b J h f) = twoFieldOperator (Dual G) L h J b a (D f) :=
+    fourier_twoFieldOperator a b J h
+  refine ⟨E₀, fun i ↦ E (σ i), fun i ↦ D.symm (ψ (σ i)), fun i j ↦ ?_, ⟨?_, fun i ↦ ⟨?_, ?_⟩,
+    fun φ hφ μ hμ ↦ ?_⟩, fun v R A hR hA ↦ exists_norm_localOperator_sub_le (v := v)
+      (M := fun u f ↦ pairing (dualShift u) f⁻¹ *
+        twoPoint h J b a (insMatrix (dualChar f) (dualShift u)) 1) (fun u f hu hf i j ↦ ?_) hR hA⟩
+  · rw [← dot_fourier, hDψ, hDψ, h0]
+    exact if_congr σ.injective.eq_iff rfl rfl
+  · exact (h1.comp σ σ.injective).map' D.symm.toLinearMap D.symm.ker
+  · refine D.injective ?_
+    rw [hop, map_smul, D.apply_symm_apply, (h2 _).1]
+  · exact (h2 _).2
+  · obtain ⟨x, h5, h6⟩ := h3 (D φ) (fun h ↦ hφ (D.map_eq_zero_iff.1 h)) μ (by
+      rw [← hop, hμ, map_smul])
+    refine ⟨x, h5, h6.imp_left fun h7 ↦ ?_⟩
+    have h8 := Submodule.mem_map_of_mem (f := D.symm.toLinearMap) h7
+    rw [Submodule.map_span, ← Set.range_comp] at h8
+    have h9 : Set.range (fun i ↦ D.symm (ψ (σ i))) = Set.range (D.symm.toLinearMap ∘ ψ) :=
+      σ.surjective.range_comp fun i ↦ D.symm (ψ i)
+    rw [h9]
+    have h10 : D.symm.toLinearMap (D φ) = φ := D.symm_apply_apply φ
+    rwa [h10] at h8
+  · have hu' : ∀ e, dualShift u e ≠ 1 → IsNearLink _ (L / 10 - 2) e := fun e he ↦
+      isNearLink_crossing hL2 (hu _ fun h5 ↦ he (by rw [dualShift, h5, orient_eq_one.2 rfl]))
+    have hf' : ∀ e, dualChar f e ≠ 1 → IsNearLink _ (L / 10 - 2) e := fun e he ↦
+      isNearLink_crossing hL2 (hf _ fun h5 ↦ he (by
+        rw [dualChar, h5, inv_one, orient_eq_one.2 rfl, evalChar_one]))
+    have h5 := h4 _ (dualChar f) (dualShift u) hf' hu' (σ i) (σ j)
+    rw [← dot_fourier, fourier_linkShift, hDψ, hDψ, dot_smul_right]
+    have h6 : (if i = j then pairing (dualShift u) f⁻¹ *
+        twoPoint h J b a (insMatrix (dualChar f) (dualShift u)) 1 else 0) =
+        pairing (dualShift u) f⁻¹ * if σ i = σ j then
+          twoPoint h J b a (insMatrix (dualChar f) (dualShift u)) 1 else 0 := by
+      simp only [σ.injective.eq_iff, mul_ite, mul_zero]
+    rw [h6, ← mul_sub, norm_mul, norm_pairing, one_mul]
+    exact h5
+
+variable (G) in
+/-- **Topological order near both axes, up to the critical points, for every finite abelian gauge
+group.** There is a number `λ > 0`, the critical ratio of the topological order at `h = 0`, such
+that for all `b, J > 0`:
+
+* for every `0 < a' < λ b` there is `h₀ > 0` such that for `0 < a ≤ a'`, `0 ≤ h ≤ h₀` and all large
+  `L` there are `q²` levels with exponentially close energies, a uniform gap, and local operators
+  act in the levels as multiples of the identity (`LGT.AbelianFields.HasOrderedLevels`);
+* for every `0 < h' < λ J` there is `a₀ > 0` such that the same holds for `0 < h ≤ h'` and
+  `0 ≤ a ≤ a₀`. -/
+theorem exists_twoFieldOrder_axes [Nontrivial G] : ∃ lam : ℝ, 0 < lam ∧
+    (∀ a b : ℝ, 0 < a → 0 < b → (a < lam * b → AbelianPotts.HasTopologicalOrder G a b) ∧
+      (lam * b < a → ¬AbelianPotts.HasTopologicalOrder G a b)) ∧
+    ∀ b J : ℝ, 0 < b → 0 < J →
+      (∀ a' : ℝ, 0 < a' → a' < lam * b → ∃ h₀ C c g : ℝ, 0 < h₀ ∧ 0 < C ∧ 0 < c ∧ 0 < g ∧
+        ∃ L₀ : ℕ, ∀ (L : ℕ) [NeZero L], L₀ ≤ L → C * Real.exp (-(c * L)) < g ∧
+          ∀ a ∈ Set.Ioc 0 a', ∀ h ∈ Set.Icc 0 h₀, HasOrderedLevels G L a b J h C c g) ∧
+      ∀ h' : ℝ, 0 < h' → h' < lam * J → ∃ a₀ C c g : ℝ, 0 < a₀ ∧ 0 < C ∧ 0 < c ∧ 0 < g ∧
+        ∃ L₀ : ℕ, ∀ (L : ℕ) [NeZero L], L₀ ≤ L → C * Real.exp (-(c * L)) < g ∧
+          ∀ h ∈ Set.Ioc 0 h', ∀ a ∈ Set.Icc 0 a₀, HasOrderedLevels G L a b J h C c g := by
+  obtain ⟨lam, hlam, H⟩ := exists_criticalRatio_scaled G
+  have key : ∀ {r x y : ℝ}, 0 < r → x ∈ Set.Icc 0 (y / r) → r * x ∈ Set.Icc 0 y :=
+    fun {r x y} hr hx ↦ ⟨mul_nonneg hr.le hx.1, by rw [mul_comm]; exact (le_div_iff₀ hr).1 hx.2⟩
+  refine ⟨lam, hlam, fun a b ha hb ↦ (H b hb).1 a ha, fun b J hb hJ ↦
+    ⟨fun a' ha' hlt ↦ ?_, fun h' hh' hlt ↦ ?_⟩⟩
+  · obtain ⟨r, κ, hr, hκ, h1⟩ := (H b hb).2 a' ha' hlt
+    obtain ⟨h₀, c, hh₀, hc, L₀, hlev⟩ := exists_orderedLevels (J := r * J) h1 (by positivity)
+      (by positivity) (by positivity) hκ
+    obtain ⟨L₁, hL₁⟩ := exists_mul_exp_lt (C := 1 / r) (g := c / r) hc (by positivity)
+    exact ⟨h₀ / r, 1 / r, c, c / r, by positivity, by positivity, hc, by positivity, max L₀ L₁,
+      fun L _ hL ↦ ⟨hL₁ L ((le_max_right _ _).trans hL), fun a ha h hh ↦
+        .of_mul hr (hlev L ((le_max_left _ _).trans hL) (r * a)
+          ⟨mul_pos hr ha.1, mul_le_mul_of_nonneg_left ha.2 hr.le⟩ (r * h) (key hr hh))⟩⟩
+  · obtain ⟨r, κ, hr, hκ, h1⟩ := (H J hJ).2 h' hh' hlt
+    have h2 : SpaceTime.HasDecay (Dual (Dual G)) 2 (r * h') (r * J) κ := h1.congr_card (by
+      rw [AddChar.card_eq (α := Additive (Dual G)), Fintype.card_additive])
+    obtain ⟨a₀, c, ha₀, hc, L₀, hlev⟩ := exists_orderedLevels_dual (b := r * b) h2 (by positivity)
+      (by positivity) (by positivity) hκ
+    obtain ⟨L₁, hL₁⟩ := exists_mul_exp_lt (C := 1 / r) (g := c / r) hc (by positivity)
+    exact ⟨a₀ / r, 1 / r, c, c / r, by positivity, by positivity, hc, by positivity, max L₀ L₁,
+      fun L _ hL ↦ ⟨hL₁ L ((le_max_right _ _).trans hL), fun h hh a ha ↦
+        .of_mul hr (hlev L ((le_max_left _ _).trans hL) (r * h)
+          ⟨mul_pos hr hh.1, mul_le_mul_of_nonneg_left hh.2 hr.le⟩ (r * a) (key hr ha))⟩⟩
 
 end LGT.AbelianFields
 

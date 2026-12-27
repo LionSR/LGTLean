@@ -46,6 +46,7 @@ import LGTLean.Examples.AbelianSectorTraces
 import LGTLean.Examples.AbelianShiftGap
 import LGTLean.Examples.AbelianStringTension
 import LGTLean.Examples.AbelianTopologicalOrder
+import LGTLean.Examples.AbelianTwoFieldDuality
 import LGTLean.Examples.AbelianTwoFieldOrder
 import LGTLean.Examples.AbelianTwoFieldPlane
 import LGTLean.Examples.AbelianVolumeLimit
@@ -1706,6 +1707,7 @@ import LGTLean.Net.ClassHeatKernel
 import LGTLean.Net.ClassKernelOrder
 import LGTLean.Net.ClusterBoundary
 import LGTLean.Net.ClusterBounds
+import LGTLean.Net.ClusterCardinality
 import LGTLean.Net.ClusterChains
 import LGTLean.Net.ClusterCounting
 import LGTLean.Net.ClusterDerivative

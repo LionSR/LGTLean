@@ -360,9 +360,9 @@ theorem AreLowLevels.mono {a b J h C c c' g g' E₀ : ℝ} {E : Fin (Fintype.car
     exact ⟨x, h4, h5.imp_right fun h6 ↦ by linarith⟩
 
 /-- **The levels and the products of characters and translations**: `q²` orthonormal low levels in
-which `X(u, f)`, for `u` and `f` in a square with the side `L / 8`, is the multiple
+which `X(u, f)`, for `u` and `f` in a square with a side of about `L / 5`, is the multiple
 `Tr(X e^{-2LH}) / Tr e^{-2LH}` of the identity up to `e^{-c L}`. -/
-theorem exists_shiftLevels {a' b J κ : ℝ}
+theorem exists_shiftLevels_near {a' b J κ : ℝ}
     (H : SpaceTime.HasDecay (Dual G) 2 a' b κ) (ha' : 0 < a') (hb : 0 < b) (hJ : 0 < J)
     (hκ : 0 < κ) : ∃ h₀ c : ℝ, 0 < h₀ ∧ 0 < c ∧ ∃ L₀ : ℕ, ∀ (L : ℕ) [NeZero L], L₀ ≤ L →
       ∀ a ∈ Set.Ioc 0 a', ∀ h ∈ Set.Icc 0 h₀, ∃ (E₀ : ℝ) (E : Fin (Fintype.card G ^ 2) → ℝ)
@@ -370,7 +370,8 @@ theorem exists_shiftLevels {a' b J κ : ℝ}
         (∀ i j, dot (ψ i) (ψ j) = if i = j then 1 else 0) ∧
         AreLowLevels G L a b J h 1 c c E₀ E ψ ∧
         ∀ (v : ZMod L × ZMod L) (u : TorusLink L L → Dual G) (f : TorusLink L L → G),
-          (∀ e, u e ≠ 1 → IsInSquare v e) → (∀ e, f e ≠ 1 → IsInSquare v e) → ∀ i j,
+          (∀ e, u e ≠ 1 → IsNearLink v (L / 10 - 2) e) →
+          (∀ e, f e ≠ 1 → IsNearLink v (L / 10 - 2) e) → ∀ i j,
             ‖dot (ψ i) (AbelianPotts.linkShift u f (ψ j)) -
               if i = j then twoPoint a b J h (insMatrix u f) 1 else 0‖ ≤ Real.exp (-(c * L)) := by
   obtain ⟨h₁, c₁, hh₁, hc₁, L₁, hlev⟩ := exists_matrixLevels H ha' hb hJ hκ
@@ -395,14 +396,14 @@ theorem exists_shiftLevels {a' b J κ : ℝ}
   set σ := (S.equivFinOfCardEq hcard).symm with hσ
   -- one product of characters and a translation
   have hone : ∀ (v : ZMod L × ZMod L) (u : TorusLink L L → Dual G) (f : TorusLink L L → G),
-      (∀ e, u e ≠ 1 → IsInSquare v e) → (∀ e, f e ≠ 1 → IsInSquare v e) →
+      (∀ e, u e ≠ 1 → IsNearLink v (L / 10 - 2) e) → (∀ e, f e ≠ 1 → IsNearLink v (L / 10 - 2) e) →
       ∀ i ∈ S, ∀ j ∈ S, ‖TraceSpectrum.levelElement hM (insMatrix u f) i j -
         if i = j then twoPoint a b J h (insMatrix u f) 1 else 0‖ ≤
           Real.exp (-(c₂ / 4 * L)) := fun v u f hu hf ↦ by
     have h1 := hdec L hL2 a ha h ⟨hh.1, hh.2.trans (min_le_right _ _)⟩ _ u u⁻¹ f f⁻¹
-      (fun e he ↦ (hu e he).isNearLink hL4) (fun e he ↦ (hu e fun h2 ↦ he (by
-        rw [Pi.inv_apply, h2, inv_one])).isNearLink hL4) (fun e he ↦ (hf e he).isNearLink hL4)
-      (fun e he ↦ (hf e fun h2 ↦ he (by rw [Pi.inv_apply, h2, inv_one])).isNearLink hL4)
+      (fun e he ↦ hu e he) (fun e he ↦ hu e fun h2 ↦ he (by
+        rw [Pi.inv_apply, h2, inv_one])) (fun e he ↦ hf e he)
+      (fun e he ↦ hf e fun h2 ↦ he (by rw [Pi.inv_apply, h2, inv_one]))
     have h2 : ‖twoPoint a b J h (insMatrix u f) (insMatrix u f)ᴴ -
         twoPoint a b J h (insMatrix u f) 1 * twoPoint a b J h 1 (insMatrix u f)ᴴ‖ ≤
           Real.exp (-(c₂ * L)) := by
@@ -463,6 +464,27 @@ theorem exists_shiftLevels {a' b J κ : ℝ}
     · have : c ≤ c₂ / 4 := min_le_right _ _
       gcongr
 
+/-- **The same for a square with the side `L / 8`**: `q²` orthonormal low levels in
+which `X(u, f)`, for `u` and `f` in a square with the side `L / 8`, is the multiple
+`Tr(X e^{-2LH}) / Tr e^{-2LH}` of the identity up to `e^{-c L}`. -/
+theorem exists_shiftLevels {a' b J κ : ℝ}
+    (H : SpaceTime.HasDecay (Dual G) 2 a' b κ) (ha' : 0 < a') (hb : 0 < b) (hJ : 0 < J)
+    (hκ : 0 < κ) : ∃ h₀ c : ℝ, 0 < h₀ ∧ 0 < c ∧ ∃ L₀ : ℕ, ∀ (L : ℕ) [NeZero L], L₀ ≤ L →
+      ∀ a ∈ Set.Ioc 0 a', ∀ h ∈ Set.Icc 0 h₀, ∃ (E₀ : ℝ) (E : Fin (Fintype.card G ^ 2) → ℝ)
+        (ψ : Fin (Fintype.card G ^ 2) → (TorusLink L L → G) → ℂ),
+        (∀ i j, dot (ψ i) (ψ j) = if i = j then 1 else 0) ∧
+        AreLowLevels G L a b J h 1 c c E₀ E ψ ∧
+        ∀ (v : ZMod L × ZMod L) (u : TorusLink L L → Dual G) (f : TorusLink L L → G),
+          (∀ e, u e ≠ 1 → IsInSquare v e) → (∀ e, f e ≠ 1 → IsInSquare v e) → ∀ i j,
+            ‖dot (ψ i) (AbelianPotts.linkShift u f (ψ j)) -
+              if i = j then twoPoint a b J h (insMatrix u f) 1 else 0‖ ≤ Real.exp (-(c * L)) := by
+  obtain ⟨h₀, c, hh₀, hc, L₀, hlev⟩ := exists_shiftLevels_near H ha' hb hJ hκ
+  refine ⟨h₀, c, hh₀, hc, max L₀ 200, fun L _ hL a ha h hh ↦ ?_⟩
+  obtain ⟨E₀, E, ψ, h0, h1, h2⟩ := hlev L ((le_max_left _ _).trans hL) a ha h hh
+  have hL2 : 200 ≤ L := (le_max_right _ _).trans hL
+  exact ⟨E₀, E, ψ, h0, h1, fun v u f hu hf ↦ h2 _ u f (fun e he ↦ (hu e he).isNearLink hL2)
+    fun e he ↦ (hf e he).isNearLink hL2⟩
+
 /-- A local operator in functions in which the products of characters and translations are nearly
 multiples of the identity. -/
 theorem exists_norm_localOperator_sub_le {ν : Type*} {ψ : ν → (TorusLink L L → G) → ℂ} {ε : ℝ}
@@ -517,6 +539,14 @@ theorem exists_orderedLevels {a' b J κ : ℝ}
   exact ⟨E₀, E, ψ, h0, h1, fun v R A hR hA ↦ exists_norm_localOperator_sub_le
     (M := fun u f ↦ twoPoint a b J h (insMatrix u f) 1) (h2 v) hR hA⟩
 
+/-- The splitting of the levels is less than the gap on large tori. -/
+theorem exists_mul_exp_lt {C c g : ℝ} (hc : 0 < c) (hg : 0 < g) :
+    ∃ L₀ : ℕ, ∀ L : ℕ, L₀ ≤ L → C * Real.exp (-(c * L)) < g := by
+  have h1 : Tendsto (fun L : ℕ ↦ C * Real.exp (-(c * L))) atTop (𝓝 0) := by
+    simpa using (Real.tendsto_exp_neg_atTop_nhds_zero.comp
+      (tendsto_natCast_atTop_atTop.const_mul_atTop hc)).const_mul C
+  exact eventually_atTop.1 (h1.eventually (gt_mem_nhds hg))
+
 variable (G) in
 /-- **The critical ratio, and the decay of the clusters below it** for a multiple of the
 couplings. -/
@@ -546,23 +576,25 @@ group.** There is a number `λ > 0` such that for all `b > 0`:
   for `a > λ b`;
 * for `J > 0` and `0 < a' < λ b` there are `h₀, C, c, g > 0` and `L₀` such that for all
   `0 < a ≤ a'`, `0 ≤ h ≤ h₀` and `L ≥ L₀` the Hamiltonian on all states of the `L × L` torus has
-  `q²` levels with energies within `C e^{-c L}` of each other, a gap `g` above them, and every
+  `q²` levels with energies within `C e^{-c L} < g` of a number `E₀`, a gap `g` above, and every
   operator on a set `R` of links in a square with the side `L / 8` acts in them as a multiple of
   the identity up to `q^{2 |R|} e^{-c L}` (`LGT.AbelianFields.HasOrderedLevels`). -/
 theorem exists_twoFieldOrder [Nontrivial G] : ∃ lam : ℝ, 0 < lam ∧ ∀ b : ℝ, 0 < b →
     (∀ a, 0 < a → (a < lam * b → AbelianPotts.HasTopologicalOrder G a b) ∧
       (lam * b < a → ¬AbelianPotts.HasTopologicalOrder G a b)) ∧
-    ∀ J a' : ℝ, 0 < J → 0 < a' → a' < lam * b → ∃ h₀ C c g : ℝ, 0 < h₀ ∧ 0 < c ∧ 0 < g ∧
-      ∃ L₀ : ℕ, ∀ (L : ℕ) [NeZero L], L₀ ≤ L → ∀ a ∈ Set.Ioc 0 a', ∀ h ∈ Set.Icc 0 h₀,
-        HasOrderedLevels G L a b J h C c g := by
+    ∀ J a' : ℝ, 0 < J → 0 < a' → a' < lam * b → ∃ h₀ C c g : ℝ, 0 < h₀ ∧ 0 < C ∧ 0 < c ∧
+      0 < g ∧ ∃ L₀ : ℕ, ∀ (L : ℕ) [NeZero L], L₀ ≤ L → C * Real.exp (-(c * L)) < g ∧
+        ∀ a ∈ Set.Ioc 0 a', ∀ h ∈ Set.Icc 0 h₀, HasOrderedLevels G L a b J h C c g := by
   obtain ⟨lam, hlam, H⟩ := exists_criticalRatio_scaled G
   refine ⟨lam, hlam, fun b hb ↦ ⟨(H b hb).1, fun J a' hJ ha' hlt ↦ ?_⟩⟩
   obtain ⟨r, κ, hr0, hκ, h5⟩ := (H b hb).2 a' ha' hlt
   obtain ⟨h₀, c, hh₀, hc, L₀, hlev⟩ := exists_orderedLevels (J := r * J) h5 (by positivity)
     (by positivity) (by positivity) hκ
-  refine ⟨h₀ / r, 1 / r, c, c / r, by positivity, hc, by positivity, L₀,
-    fun L _ hL a ha h hh ↦ HasOrderedLevels.of_mul hr0 ?_⟩
-  refine hlev L hL (r * a) ⟨mul_pos hr0 ha.1, ?_⟩ (r * h) ⟨mul_nonneg hr0.le hh.1, ?_⟩
+  obtain ⟨L₁, hL₁⟩ := exists_mul_exp_lt (C := 1 / r) (g := c / r) hc (by positivity)
+  refine ⟨h₀ / r, 1 / r, c, c / r, by positivity, by positivity, hc, by positivity, max L₀ L₁,
+    fun L _ hL ↦ ⟨hL₁ L ((le_max_right _ _).trans hL), fun a ha h hh ↦ .of_mul hr0 ?_⟩⟩
+  refine hlev L ((le_max_left _ _).trans hL) (r * a) ⟨mul_pos hr0 ha.1, ?_⟩
+    (r * h) ⟨mul_nonneg hr0.le hh.1, ?_⟩
   · exact mul_le_mul_of_nonneg_left ha.2 hr0.le
   · rw [mul_comm]
     exact (le_div_iff₀ hr0).1 hh.2
