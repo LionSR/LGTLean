@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Net.FreeBadDecay
+import LGTLean.Net.PottsMeans
 import LGTLean.Net.SpaceTimeFree
 
 /-!
@@ -27,6 +28,9 @@ site in a slab, so the cells are the points of the torus `SpaceTime.Vertex d M N
   from a given cell to the distance `n`, in the box with the radius `2 n` around the cell and with
   a free boundary, is at most `C e^{-c n}` for all `n`. By `LGT.RandomCluster.boxMean_le_given`
   the free boundary is the worst one, so the bound holds whatever is outside of the box.
+
+* `LGT.SpaceTime.BadDecays.mono`, `LGT.SpaceTime.BadDecays.mono_sites`: this holds with more open
+  bonds, that is at larger `t`, and at smaller `β` alone.
 
 `BadDecays` is the counterpart of `LGT.SpaceTime.Decays`, for the side of the couplings where there
 is one infinite cluster. It is a definition; here it is not shown for any coupling.
@@ -267,6 +271,33 @@ theorem BadDecays.mono {G : Type*} [CommGroup G] [Finite G] {q α β s t : ℝ} 
   rw [badProb, badProb, funext (odds_eq_expOdds_apply q α β _ t),
     funext (odds_eq_expOdds_apply q α β _ s)]
   exact h1
+
+/-- **Bad chains decay also at smaller `β`**, that is with fewer cuts, for the same `α`. -/
+theorem BadDecays.mono_sites {G : Type*} [CommGroup G] [Finite G] {q α β β' t : ℝ} (hq : 0 < q)
+    (hα : 0 < α) (hβ' : 0 < β') (hle : β' ≤ β) (H : BadDecays G d q α β t) :
+    BadDecays G d q α β' t := by
+  classical
+  obtain ⟨C, c, hc, R, H⟩ := H
+  refine ⟨C, c, hc, R, H.mono fun m hm M N _ _ hM hN n x ↦ le_trans ?_ (hm M N hM hN n x)⟩
+  have hτ : (0 : ℝ) < m + 1 := by positivity
+  have hβ : 0 < β := hβ'.trans_le hle
+  have ha := odds_pos (d := d) (M := M) (T := N * (m + 1)) hq (mul_pos hα (Real.exp_pos t))
+    (mul_pos hβ (Real.exp_pos (-t))) hτ
+  have ha' := odds_pos (d := d) (M := M) (T := N * (m + 1)) hq (mul_pos hα (Real.exp_pos t))
+    (mul_pos hβ' (Real.exp_pos (-t))) hτ
+  have hS := isSystem_cells d M N (m + 1)
+  have h1 := LGT.RandomCluster.mean_mono_odds (K := boxSub (fun e ↦ constOn G (ends e))
+    (ball (cellBlock (m + 1)) cellDist x (2 * n))) (D := constOn G ∅) ha (fun e ↦ (by
+      unfold odds
+      split_ifs
+      · exact div_le_div_of_nonneg_left (by positivity) (mul_pos hβ' (Real.exp_pos (-t)))
+          (mul_le_mul_of_nonneg_right hle (Real.exp_pos (-t)).le)
+      · exact le_rfl : odds q (α * Real.exp t) (β * Real.exp (-t)) (m + 1) e ≤
+        odds q (α * Real.exp t) (β' * Real.exp (-t)) (m + 1) e))
+    (monotone_not_farBad (Adj := CellAdj) (ρ := cellDist) hS.bad_anti x n)
+  rw [mean_not (LGT.RandomCluster.weight_pos ha), mean_not (LGT.RandomCluster.weight_pos ha')] at h1
+  simp only [badProb, farProb, freeBox]
+  linarith
 
 end LGT.SpaceTime
 
