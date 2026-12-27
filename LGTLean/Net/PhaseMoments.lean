@@ -11,7 +11,8 @@ import LGTLean.Net.CutBoxes
 
 A slab contains arbitrarily many time steps. Summing a fixed error for each
 spatial bond would destroy the continuous-time limit. Instead first bound the
-second moment of the number of open spatial bonds and truncate the whole sum.
+second moment and truncate the whole sum. The same argument applies to
+closed time bonds by using insertion in place of deletion.
 -/
 
 open Filter Finset LGT.DecisionTree
@@ -35,25 +36,17 @@ theorem openCount_eq_sum (F O : Finset E) :
     openCount F O = ∑ e ∈ F, if e ∈ O then 1 else 0 := by
   rw [openCount, sum_boole, inter_comm, filter_mem_eq_inter]
 
-/-- A second moment bound with the first two moments of a Poisson variable of
-parameter equal to the sum of the odds. It applies for any boundary subgroup. -/
-theorem mean_openCount_sq_le (ha : ∀ e, 0 < a e) (F : Finset E) :
-    mean (weight K a D) (fun O ↦ openCount F O ^ 2) ≤ (∑ e ∈ F, a e) * (1 + ∑ e ∈ F, a e) := by
-  let μ := weight K a D
+private theorem mean_openCount_sq_le_of_erase {μ : Finset E → ℝ} (hp : ∀ O, 0 < μ O)
+    (ha : ∀ e, 0 ≤ a e) (F : Finset E) (hfirst : mean μ (openCount F) ≤ ∑ e ∈ F, a e)
+    (h2 : ∀ e O, e ∈ O → μ O ≤ a e * μ (O.erase e)) :
+    mean μ (fun O ↦ openCount F O ^ 2) ≤ (∑ e ∈ F, a e) * (1 + ∑ e ∈ F, a e) := by
   let X := openCount F
-  have hp : ∀ O, 0 < μ O := weight_pos ha
   have hZ := sum_pos (s := univ) (fun O _ ↦ hp O) univ_nonempty
   have h1 (e : E) :
       mean μ (fun O ↦ if e ∈ O then X O else 0) ≤ a e * mean μ (fun O ↦ 1 + X O) := by
     rw [mean, mean, ← mul_div_assoc, div_le_div_iff_of_pos_right hZ]
     simp only [ite_mul, zero_mul]
     rw [← sum_filter]
-    have h2 (O : Finset E) (he : e ∈ O) : μ O ≤ a e * μ (O.erase e) := by
-      unfold μ
-      rw [weight, weight, ← mul_prod_erase O a he, mul_assoc]
-      exact mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left
-        (Nat.cast_le.mpr (Subgroup.card_le_of_le (comp_mono le_rfl (erase_subset e O))))
-        (prod_nonneg fun i _ ↦ (ha i).le)) (ha e).le
     have h3 (O : Finset E) : X O ≤ 1 + X (O.erase e) := by
       have h : O ∩ F ⊆ insert e (O.erase e ∩ F) := by
         intro i hi
@@ -69,10 +62,10 @@ theorem mean_openCount_sq_le (ha : ∀ e, 0 < a e) (F : Finset E) :
       a e * g (O.erase e)) (sum_le_sum fun O hO ↦ ?_) ?_
     · rw [show a e * g (O.erase e) = (1 + X (O.erase e)) * (a e * μ (O.erase e)) by
         unfold g; ring]
-      exact mul_le_mul (h3 O) (h2 O (mem_filter.mp hO).2) (hp _).le
+      exact mul_le_mul (h3 O) (h2 e O (mem_filter.mp hO).2) (hp _).le
         (by unfold X openCount; positivity)
     · rw [← mul_sum]
-      refine mul_le_mul_of_nonneg_left ?_ (ha e).le
+      refine mul_le_mul_of_nonneg_left ?_ (ha e)
       rw [← sum_image (g := fun O : Finset E ↦ O.erase e) (f := g) fun O hO O' hO' h ↦ by
         have h4 : O.erase e = O'.erase e := h
         rw [← insert_erase (mem_filter.mp hO).2, ← insert_erase (mem_filter.mp hO').2, h4]]
@@ -88,8 +81,48 @@ theorem mean_openCount_sq_le (ha : ∀ e, 0 < a e) (F : Finset E) :
     simp only [mean, add_mul, one_mul, sum_add_distrib, add_div, div_self hZ.ne']
   rw [h2, mean_sum, sum_mul]
   exact sum_le_sum fun e _ ↦ (h1 e).trans (mul_le_mul_of_nonneg_left
-    (h3.trans_le (add_le_add_right (mean_card_le ha F) _)) (ha e).le)
+    (h3.trans_le (add_le_add_right hfirst _)) (ha e))
 
+
+/-- A second moment bound with the first two moments of a Poisson variable of
+parameter equal to the sum of the odds. It applies for any boundary subgroup. -/
+theorem mean_openCount_sq_le (ha : ∀ e, 0 < a e) (F : Finset E) :
+    mean (weight K a D) (fun O ↦ openCount F O ^ 2) ≤ (∑ e ∈ F, a e) * (1 + ∑ e ∈ F, a e) := by
+  refine mean_openCount_sq_le_of_erase (weight_pos ha) (fun e ↦ (ha e).le) F
+    (mean_card_le ha F) (fun e O he ↦ ?_)
+  rw [weight, weight, ← mul_prod_erase O a he, mul_assoc]
+  exact mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left
+    (Nat.cast_le.mpr (Subgroup.card_le_of_le (comp_mono le_rfl (erase_subset e O))))
+    (prod_nonneg fun i _ ↦ (ha i).le)) (ha e).le
+
+/-- The closed-bond counterpart for time derivatives. For each absent
+bond insertion costs at most its index divided by its odds. -/
+theorem mean_closedCount_sq_le (ha : ∀ e, 0 < a e) {Q : ℕ} (hidx : ∀ e, (K e).index ≤ Q)
+    (F : Finset E) :
+    mean (weight K a D) (fun O ↦ openCount F Oᶜ ^ 2) ≤
+      (∑ e ∈ F, (Q : ℝ) / a e) * (1 + ∑ e ∈ F, (Q : ℝ) / a e) := by
+  let μ := fun O : Finset E ↦ weight K a D Oᶜ
+  have hc (f : Finset E → ℝ) :
+      mean (weight K a D) (fun O ↦ f Oᶜ) = mean μ f := by
+    have hc' (g : Finset E → ℝ) : ∑ O, g Oᶜ = ∑ O, g O :=
+      Equiv.sum_comp (compl_involutive (α := Finset E)).toPerm g
+    simp only [mean, μ]
+    rw [hc' (weight K a D), ← hc' (fun O ↦ f Oᶜ * weight K a D O)]
+    simp
+  rw [hc (fun O ↦ openCount F O ^ 2)]
+  refine mean_openCount_sq_le_of_erase (a := fun e ↦ Q / a e)
+    (fun O ↦ weight_pos ha _) (fun e ↦ div_nonneg (Nat.cast_nonneg _) (ha e).le) F ?_ ?_
+  · rw [← hc]
+    simp only [openCount_eq_sum, mem_compl, mean_sum]
+    exact sum_le_sum fun e _ ↦ mean_notMem_le ha hidx e
+  intro e O he
+  have he' : e ∉ Oᶜ := by simpa
+  have heq : (O.erase e)ᶜ = insert e Oᶜ := by
+    ext x
+    simp only [mem_compl, mem_insert, mem_erase]
+    tauto
+  rw [heq, div_mul_eq_mul_div, le_div_iff₀ (ha e), mul_comm _ (a e)]
+  exact weight_le_insert ha hidx he'
 
 omit [DecidableEq E] in
 private theorem mean_truncated_aux {μ : Finset E → ℝ} (hμ : ∀ O, 0 < μ O)

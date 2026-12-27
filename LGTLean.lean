@@ -2152,6 +2152,7 @@ import LGTLean.Net.PhaseExploration
 import LGTLean.Net.PhaseInfraredBound
 import LGTLean.Net.PhaseIntegration
 import LGTLean.Net.PhaseLimit
+import LGTLean.Net.PhaseMagnetic
 import LGTLean.Net.PhaseMoments
 import LGTLean.Net.PhaseNormalization
 import LGTLean.Net.PhasePressure
