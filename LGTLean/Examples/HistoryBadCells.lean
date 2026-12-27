@@ -572,8 +572,8 @@ theorem closedSum_true_le_mul {x w s : ℝ} (hx : 0 ≤ x) (hw : 1 ≤ w) (hs : 
         rw [e, mul_pow (μ ^ (2 * ℓ * r)), ← pow_mul μ, mul_assoc]
     _ ≤ _ := by gcongr
 
-/-- **Many bad cells are improbable.** Let bad cells everywhere have at most the part `v ^ L³` of the
-total weight. Then the histories with bad cells in a set `A` have at most the part `v ^ #A`. -/
+/-- **Many bad cells are improbable.** Let bad cells everywhere have at most the part `v ^ L³` of
+the total weight. Then the histories with bad cells in a set `A` have at most the part `v ^ #A`. -/
 theorem closedSum_le_pow_mul {x w v : ℝ} (hv : 0 ≤ v)
     (h : closedSum G r x w (fun _ : Fin 3 → ZMod (2 * ℓ) ↦ true) ≤
       closedSum G r x w (fun _ : Fin 3 → ZMod (2 * ℓ) ↦ false) *
