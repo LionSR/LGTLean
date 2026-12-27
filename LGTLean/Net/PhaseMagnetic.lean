@@ -117,7 +117,8 @@ theorem tendsto_timeMoment [DecidableEq K] (M : ℕ) [NeZero M] (γ : Fin 2 → 
       analytic_trace_exp_affine _ _ _ _ _
     change DifferentiableAt ℝ (twistedTrace M γ k a ∘ (fun t ↦ b * Real.exp t)) 0
     exact H.differentiableAt.comp 0 (Real.differentiableAt_exp.const_mul b)
-  cases u <;> simp only [phaseTrace, Bool.false_eq_true, ite_false, ite_true, Real.exp_zero, mul_one]
+  cases u <;>
+    simp only [phaseTrace, Bool.false_eq_true, ite_false, ite_true, Real.exp_zero, mul_one]
   · exact (hd 1 1).sub (hd γ k)
   · exact hd γ k
 
