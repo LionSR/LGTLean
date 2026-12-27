@@ -21,12 +21,12 @@ site in a slab, so the cells are the points of the torus `SpaceTime.Vertex d M N
   separates open cells that are joined through common faces.
 * `LGT.SpaceTime.isSystem_cells`: this is a system of cells in the sense of
   `LGT.BadChains.IsSystem`, with numbers that do not depend on `M`, `N` and `r`.
-* `LGT.SpaceTime.BadDecays`: **bad chains decay exponentially with a free boundary, uniformly in the
-  number of the time steps.** A slab is a unit of time, `r = m + 1`. There are `c > 0` and `R` such
-  that for all large `m`, on all tori with `M, N ≥ R`, the probability of a bad chain from a given
-  cell to the distance `n`, in the box with the radius `2 n` around the cell and with a free
-  boundary, is at most `e^{-c n}` for all `n`. By `LGT.RandomCluster.boxMean_le_given` the free
-  boundary is the worst one, so the bound holds whatever is outside of the box.
+* `LGT.SpaceTime.BadDecays`: **bad chains decay exponentially with a free boundary, uniformly in
+  the number of the time steps.** A slab is a unit of time, `r = m + 1`. There are `C`, `c > 0`
+  and `R` such that for all large `m`, on all tori with `M, N ≥ R`, the probability of a bad chain
+  from a given cell to the distance `n`, in the box with the radius `2 n` around the cell and with
+  a free boundary, is at most `C e^{-c n}` for all `n`. By `LGT.RandomCluster.boxMean_le_given`
+  the free boundary is the worst one, so the bound holds whatever is outside of the box.
 
 `BadDecays` is the counterpart of `LGT.SpaceTime.Decays`, for the side of the couplings where there
 is one infinite cluster. It is a definition; here it is not shown for any coupling.
@@ -247,9 +247,9 @@ def badProb (G : Type*) [CommGroup G] [Finite G] (d M N r : ℕ) [NeZero M] [NeZ
 /-- **Bad chains decay exponentially with a free boundary**, uniformly in the number of the time
 steps and in the size of the torus. See the module docstring. -/
 def BadDecays (G : Type*) [CommGroup G] [Finite G] (d : ℕ) (q α β t : ℝ) : Prop :=
-  ∃ c : ℝ, 0 < c ∧ ∃ R : ℕ, ∀ᶠ m : ℕ in atTop, ∀ (M N : ℕ) [NeZero M] [NeZero N], R ≤ M → R ≤ N →
+  ∃ C c : ℝ, 0 < c ∧ ∃ R : ℕ, ∀ᶠ m : ℕ in atTop, ∀ (M N : ℕ) [NeZero M] [NeZero N], R ≤ M → R ≤ N →
     ∀ (n : ℕ) (x : Vertex d M N),
-      badProb G d M N (m + 1) q α β (m + 1) t n x ≤ Real.exp (-(c * n))
+      badProb G d M N (m + 1) q α β (m + 1) t n x ≤ C * Real.exp (-(c * n))
 
 theorem odds_eq_expOdds_apply {T : ℕ} [NeZero T] (q α β τ t : ℝ) (e : Bond d M T) :
     odds q (α * Real.exp t) (β * Real.exp (-t)) τ e =
@@ -259,8 +259,8 @@ theorem odds_eq_expOdds_apply {T : ℕ} [NeZero T] (q α β τ t : ℝ) (e : Bon
 theorem BadDecays.mono {G : Type*} [CommGroup G] [Finite G] {q α β s t : ℝ} (hq : 0 < q)
     (hα : 0 < α) (hβ : 0 < β) (hst : s ≤ t) (H : BadDecays G d q α β s) :
     BadDecays G d q α β t := by
-  obtain ⟨c, hc, R, H⟩ := H
-  refine ⟨c, hc, R, H.mono fun m hm M N _ _ hM hN n x ↦ le_trans ?_ (hm M N hM hN n x)⟩
+  obtain ⟨C, c, hc, R, H⟩ := H
+  refine ⟨C, c, hc, R, H.mono fun m hm M N _ _ hM hN n x ↦ le_trans ?_ (hm M N hM hN n x)⟩
   have hτ : (0 : ℝ) < m + 1 := by positivity
   have h1 := (isSystem_cells d M N (m + 1)).antitone_farProb (K := fun e ↦ constOn G (ends e))
     (D := constOn G ∅) (odds_pos hq hα hβ hτ) n x hst

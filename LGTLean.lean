@@ -1659,6 +1659,7 @@ import LGTLean.Net.BoxHomology
 import LGTLean.Net.BoxLinkSteps
 import LGTLean.Net.BoxMeans
 import LGTLean.Net.BoxShell
+import LGTLean.Net.BoxTransport
 import LGTLean.Net.BranchEntropy
 import LGTLean.Net.CellDegree
 import LGTLean.Net.CellLadder
@@ -1705,6 +1706,7 @@ import LGTLean.Net.ConnectedColouring
 import LGTLean.Net.ContourConnected
 import LGTLean.Net.ContourFields
 import LGTLean.Net.ContourSea
+import LGTLean.Net.ContourSquares
 import LGTLean.Net.ControlledEntropy
 import LGTLean.Net.ConvergentPotentials
 import LGTLean.Net.ConvolutionPower
@@ -1719,6 +1721,7 @@ import LGTLean.Net.CubeCocycle
 import LGTLean.Net.CubicCells
 import LGTLean.Net.CubicOscillation
 import LGTLean.Net.CurveEvolution
+import LGTLean.Net.CutBoxes
 import LGTLean.Net.CutPenalty
 import LGTLean.Net.CutoffDecay
 import LGTLean.Net.CutoffFlow
@@ -2264,6 +2267,7 @@ import LGTLean.Net.SpaceTimeFree
 import LGTLean.Net.SpaceTimeLocal
 import LGTLean.Net.SpaceTimePeierls
 import LGTLean.Net.SpaceTimeSharpness
+import LGTLean.Net.SpaceTimeTiles
 import LGTLean.Net.SpaceTimeTorus
 import LGTLean.Net.SparseGraph
 import LGTLean.Net.SpectralSubspace
