@@ -1,6 +1,6 @@
 # A first-order quantum phase transition for gauge groups of large order: an assessment
 
-**Status.** December 2026. **Section 2 is proved in Lean**, for every finite group. Section 3, a jump of the slope at finite large `q`, for every finite group, is a complete proof **on paper**; one independent AI reader has checked it and found one step to repair, which is done below; no human expert has read it. In Lean are its combinatorial lemmas 3.3 to 3.5, the sum over the histories with many bad cells, and its last step, Lemma 3.2, which is independent of the model.
+**Status.** December 2026. **Section 2 is proved in Lean**, for every finite group. Section 3, a jump of the slope at finite large `q`, for every finite group, is a complete proof **on paper**; one independent AI reader has checked it and found one step to repair, which is done below; no human expert has read it. In Lean are its combinatorial lemmas 3.3 to 3.5, the sum over the histories with many bad cells, reflection positivity and the chessboard estimate in discrete time, and its last step, Lemma 3.2, which is independent of the model.
 
 **Result.** *For large `q` the ground-state energy per area is not differentiable at one value of `a/b`, and its slope jumps by nearly its largest possible value.* That both phases with their gaps and degeneracies are stable **up to** the transition is a separate and much larger problem, see section 4.
 
@@ -35,7 +35,7 @@ Where the energy is differentiable, `x` is its slope in `a` per plaquette (Hellm
 
 ## 3. A jump at finite `q`, for every finite group
 
-**Status of this section: a complete proof on paper, read by one independent AI reader and by no human expert, and not in Lean except for Lemmas 3.2 to 3.5 and the sum in 3.5.** It replaces an earlier proof for abelian groups, by duality and random clusters, in which a referee found two errors that could be repaired (the reflections of the chessboard estimate, and a case of a line that is cut only once). The present proof follows the link variables themselves in time. It uses no duality, no clusters and no closed time, and `G` need not be abelian.
+**Status of this section: a complete proof on paper, read by one independent AI reader and by no human expert, and in Lean up to (3.5), uniformly in the number of the time steps, and in Lemma 3.2.** It replaces an earlier proof for abelian groups, by duality and random clusters, in which a referee found two errors that could be repaired (the reflections of the chessboard estimate, and a case of a line that is cut only once). The present proof follows the link variables themselves in time. It uses no duality, no clusters and no closed time, and `G` need not be abelian.
 
 **Theorem 3.1 (paper).** *There are functions `ε(q) → 0`, `q → ∞`, and a number `q₀`, such that for every finite group with `q ≥ q₀` elements, abelian or not, and every `a > 0`, the limit `e(b) = lim_{L→∞} E₀(L)/L²` over the multiples of 4 exists, is concave in `b`, and there is a number `b_c` with `|b_c - 2a| ≤ 4a/√q` such that*
 
@@ -82,6 +82,8 @@ In both cases `⟨F · θF̄⟩ = ⟨|⟨F | planes⟩|²⟩ ≥ 0` for every fu
 
 `ρ(all cells in X are bad) ≤ ρ(all cells are bad)^{|X|/L³}`. (3.2)
 
+**In Lean:** (3.2) is `LGT.HistoryCells.closedSum_pow_le` (`Examples/HistoryChessboard.lean`), for the discrete law of 3.3 with every number `r` of steps, from reflection positivity in all three directions in the form of a Schwarz inequality (`LGT.HistoryCells.sq_closedSum_le`). There each link gives the square root of its factor to each of its two plaquettes, and each plaquette at a time to each of its two steps, so that the whole weight is a product over closed cells and the planes need no factor of their own.
+
 Let the *even* plaquettes be those with an even sum of the coordinates. **Every link is in exactly one even plaquette.** Let `m = L³/2` be the number of the cells over them. **To show: `ρ(all cells over even plaquettes are bad) ≤ v^m`, with `v → 0` for `q → ∞`, uniformly in `L ≥ 480` and `b ∈ [a, 4a]`.** Then every set `X` of cells is bad with a probability of at most `u^{|X|}`, `u = v^{1/2}`.
 
 ### 3.3 Histories in discrete time
@@ -124,7 +126,7 @@ This is where the order `q` of the group enters: *a flat plaquette fixes the val
 
 ### 3.5 The sum
 
-**In Lean:** `LGT.LinkHistory.sum_bad_le` (`Net/LinkHistorySum.lean`), for every number of steps `r` and for abstract links and plaquettes. It is the inequality below before the constants are put in, with `s^{56} = q`, `w = e^{δb/4}`, `x = δa/q`, and any `Λ` that bounds the row sums of the table. That (3.5) and (3.6) follow is only on paper.
+**In Lean:** `LGT.LinkHistory.sum_bad_le` (`Net/LinkHistorySum.lean`), for every number of steps `r` and for abstract links and plaquettes. It is the inequality below before the constants are put in, with `s^{56} = q`, `w = e^{δb/4}`, `x = δa/q`, and any `Λ` that bounds the row sums of the table. **(3.5) itself**, divided by the total weight and with `s^{56} = q`, is `LGT.HistoryCells.closedSum_true_le_mul` (`Examples/HistoryBadCells.lean`), and the step from there to sets of bad cells is `LGT.HistoryCells.closedSum_le_pow_mul`. That (3.6) follows for large `q` and `L ≥ 480`, uniformly in `r`, is only on paper.
 
 Let all `m` cells over even plaquettes be bad. Choose for each of them a case, and in (δ₁), (δ₂) the link: at most `1 + 1 + 1 + 4 + 4 = 11` choices. Fix the choice; `m_α, …` are the numbers of the cells with each case. The sets (four links) × (slab) of different cells over even plaquettes are disjoint.
 
@@ -197,7 +199,7 @@ In the application `V = NT`, `ν` is the image under `Y` of the measure on the h
 
 1. Lemmas 3.3, 3.4, 3.5: done, for abstract links and plaquettes. The square torus has four links in each plaquette, two plaquettes at each link and `K = 7`.
 2. The sum (3.5), for every `r`: done, before the constants are put in.
-3. The law of the cells: reflection positivity, by conditional independence, for the finite sums with `K_r` or for `K`; (3.2) from `ReflectionMaximum.chessboard_torus`; Peierls' argument, stated for an abstract law with `P(X bad) ≤ u^{|X|}`.
+3. Reflection positivity and (3.2) in discrete time: done. (3.5) with `s^{56} = q`: done. The inequality (3.6) of numbers, and Peierls' argument, stated for an abstract law with `P(X bad) ≤ u^{|X|}`: not yet.
 4. The limit `r → ∞` in (3.6), 3.6, 3.7 and the limit `e(b)`.
 
 ## 4. What this does not give
