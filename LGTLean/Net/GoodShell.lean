@@ -633,6 +633,24 @@ theorem outerChains_eq (lo hi : Fin 3 → ℕ) (η : Finset (BoxPlaq n ⊕ BoxLi
   rw [SpinClusters.outerChains, h1, openSpan_eq (S := boxSet n) (fun _ ↦ rfl) boxBoundary_single]
   simp only [coe_filter, mem_univ, true_and]
 
+/-- The closed plaquettes and the open links outside `K` in the shell. -/
+theorem shell_elements {lo hi lo' hi' : Fin 3 → ℕ} {η ζ : Finset (BoxPlaq n ⊕ BoxLink n)}
+    (hζ : ζ ∩ (cellsIn lo' hi' \ cellsIn lo hi) = η ∩ (cellsIn lo' hi' \ cellsIn lo hi)) :
+    (∀ p ∈ plaqsIn lo' hi', p ∉ plaqsIn lo hi → (p ∈ {p | .inl p ∉ ζ ∨ p ∈ plaqsIn lo hi} ↔
+      p ∈ closedPlaqs lo hi lo' hi' (η ∩ (cellsIn lo' hi' \ cellsIn lo hi)))) ∧
+    {l | .inr l ∈ ζ ∧ l ∉ linksIn lo hi} ∩ linksIn lo' hi' =
+      openLinks (η ∩ (cellsIn lo' hi' \ cellsIn lo hi)) := by
+  set Q := cellsIn (n := n) lo' hi' \ cellsIn lo hi with hQ
+  refine ⟨fun p hp hp' ↦ ?_, Set.ext fun l ↦ ?_⟩
+  · have h1 : .inl p ∈ Q := mem_sdiff.2 ⟨mem_cellsIn_inl.2 hp, fun g ↦ hp' (mem_cellsIn_inl.1 g)⟩
+    have h2 : (.inl p ∈ ζ ∩ Q) ↔ .inl p ∈ ζ := by rw [mem_inter]; exact and_iff_left h1
+    rw [hζ] at h2
+    simp only [closedPlaqs, Set.mem_ofPred_eq, ← hQ, h1, true_and, h2, hp', or_false]
+  · rw [← hζ]
+    simp only [openLinks, Set.mem_inter_iff, Set.mem_ofPred_eq, mem_inter, hQ, mem_sdiff,
+      mem_cellsIn_inr]
+    tauto
+
 /-- **The chains that the outside spans on `K` depend on a good shell only.** -/
 theorem outerChains_congr_of_isGood {lo hi lo' hi' : Fin 3 → ℕ} (hn : ∀ j, hi' j ≤ n j)
     (hK : ∀ j, lo' j < lo j ∧ hi j < hi' j)
@@ -642,22 +660,8 @@ theorem outerChains_congr_of_isGood {lo hi lo' hi' : Fin 3 → ℕ} (hn : ∀ j,
     SpinClusters.outerChains (boxSet n) (cellsIn lo hi) (linksIn lo hi) η =
       SpinClusters.outerChains (boxSet n) (cellsIn lo hi) (linksIn lo hi) η' := by
   rw [outerChains_eq, outerChains_eq]
-  set Q := cellsIn (n := n) lo' hi' \ cellsIn lo hi with hQ
-  have key : ∀ ζ : Finset (BoxPlaq n ⊕ BoxLink n), ζ ∩ Q = η ∩ Q →
-      (∀ p ∈ plaqsIn lo' hi', p ∉ plaqsIn lo hi → (p ∈ {p | .inl p ∉ ζ ∨ p ∈ plaqsIn lo hi} ↔
-        p ∈ closedPlaqs lo hi lo' hi' (η ∩ Q))) ∧
-      {l | .inr l ∈ ζ ∧ l ∉ linksIn lo hi} ∩ linksIn lo' hi' = openLinks (η ∩ Q) := fun ζ hζ ↦ by
-    refine ⟨fun p hp hp' ↦ ?_, Set.ext fun l ↦ ?_⟩
-    · have h1 : .inl p ∈ Q := mem_sdiff.2 ⟨mem_cellsIn_inl.2 hp, fun g ↦ hp' (mem_cellsIn_inl.1 g)⟩
-      have h2 : (.inl p ∈ ζ ∩ Q) ↔ .inl p ∈ ζ := by rw [mem_inter]; exact and_iff_left h1
-      rw [hζ] at h2
-      simp only [closedPlaqs, Set.mem_ofPred_eq, ← hQ, h1, true_and, h2, hp', or_false]
-    · rw [← hζ]
-      simp only [openLinks, Set.mem_inter_iff, Set.mem_ofPred_eq, mem_inter, hQ, mem_sdiff,
-        mem_cellsIn_inr]
-      tauto
-  obtain ⟨h1, h2⟩ := key η rfl
-  obtain ⟨h3, h4⟩ := key η' h.symm
+  obtain ⟨h1, h2⟩ := shell_elements (η := η) rfl
+  obtain ⟨h3, h4⟩ := shell_elements h.symm
   exact openSpan_inf_eq_of_isGood hn hK (fun p hp ↦ .inr hp) (fun p hp ↦ .inr hp) h1 h3 h2 h4 hη
 
 /-- **The conditional law in a sub-box is determined by a good shell.** `p` are any probabilities,

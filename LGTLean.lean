@@ -1617,6 +1617,7 @@ import LGTLean.Net.BasisAdjoint
 import LGTLean.Net.BasisCompression
 import LGTLean.Net.BasisInner
 import LGTLean.Net.BasisL2
+import LGTLean.Net.BernoulliSets
 import LGTLean.Net.BlockLevels
 import LGTLean.Net.BlockSchurTest
 import LGTLean.Net.BlockShift
@@ -1728,6 +1729,7 @@ import LGTLean.Net.EulerianRelations
 import LGTLean.Net.EulerianSplit
 import LGTLean.Net.ExponentialClustering
 import LGTLean.Net.ExponentialFamily
+import LGTLean.Net.FactorClusters
 import LGTLean.Net.FermionModes
 import LGTLean.Net.FermionOccupation
 import LGTLean.Net.FermionOneBody
@@ -1779,9 +1781,11 @@ import LGTLean.Net.GroundVectorCommutator
 import LGTLean.Net.GroundVectorExistence
 import LGTLean.Net.GroundVectorLimit
 import LGTLean.Net.GroupChains
+import LGTLean.Net.GroupClusters
 import LGTLean.Net.GroupFold
 import LGTLean.Net.GroupLaplacian
 import LGTLean.Net.GroupProjection
+import LGTLean.Net.GroupShell
 import LGTLean.Net.GroupedSites
 import LGTLean.Net.HaarMean
 import LGTLean.Net.HeatBath
