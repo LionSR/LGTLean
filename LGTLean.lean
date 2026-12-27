@@ -1607,6 +1607,7 @@ import LGTLean.Net.CircuitControl
 import LGTLean.Net.CircuitSubspace
 import LGTLean.Net.ClassHeatKernel
 import LGTLean.Net.ClassKernelOrder
+import LGTLean.Net.ClusterBoundary
 import LGTLean.Net.ClusterBounds
 import LGTLean.Net.ClusterChains
 import LGTLean.Net.ClusterCounting
