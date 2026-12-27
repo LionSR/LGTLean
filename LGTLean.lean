@@ -274,6 +274,7 @@ import LGTLean.Examples.IsingSusceptibility
 import LGTLean.Examples.IsingTorusOrder
 import LGTLean.Examples.IsingTraceBounds
 import LGTLean.Examples.IsingTwoTimes
+import LGTLean.Examples.LargeAbelianOrder
 import LGTLean.Examples.LargeAbelianPhases
 import LGTLean.Examples.LargeGroupCrossover
 import LGTLean.Examples.LargeGroupTransition
