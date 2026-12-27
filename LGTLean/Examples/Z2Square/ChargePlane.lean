@@ -278,7 +278,7 @@ theorem exists_chargeStates_plane : ∃ l : ℝ, 0 < l ∧ ∀ {a β : ℝ}, 0 <
   have hcrit : HasFiniteCriterion a β :=
     hasFiniteCriterion_of_lt (fun ha hβ h2 ↦ ((H ha hβ).2.1 h2).2) ha hβ h1
   have htop := (H ha hβ).1.2 h1
-  obtain ⟨C, κ, ω, hC, hκ, hω1, hω, hnear⟩ := exists_chargeStates ha.le hβ hcrit
+  obtain ⟨C, κ, -, ω, hC, hκ, hω1, hω, -, hnear⟩ := exists_chargeStates ha.le hβ hcrit
   have hω' : IsChargeLimit a (-(2 * β)) ω := hω
   have hb : 2 * |β| = -(2 * β) := by rw [abs_of_neg hβ, mul_neg]
   have hplane := (H' ha hβ).2 ((H' ha hβ).1.1 htop)
