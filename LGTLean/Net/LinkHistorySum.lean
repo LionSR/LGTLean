@@ -23,8 +23,8 @@ configurations for which `p` is flat. Assume that a flat plaquette determines th
 its links from the three others.
 
 A *cell* is a plaquette and a slab of `r` steps in time. It is *bad* (`LGT.LinkHistory.IsBadAt`) if
-it is neither ordered (its links have the same values at the ends of the slab, and it is flat at
-both) nor disordered (they all have different values, and it is not flat at both).
+it is neither ordered (its links do not change in the slab, and it is flat) nor disordered (they all
+have different values at the ends of the slab, and it is never flat in it).
 
 `LGT.LinkHistory.sum_bad_le`: **for cells `C` that have no link in common in the same slab, the
 paths for which all cells of `C` are bad have a total weight of at most**
@@ -208,7 +208,7 @@ theorem exists_reason (hflat : ∀ p g g', (∀ e ∈ bd p, g e = g' e) → flat
     (hd : ¬ H.IsDisorderedCell bd flat x.1 (r * x.2) (r * (x.2 + 1))) :
     ∃ ρ, Holds bd flat ord H r x ρ := by
   have hs := fun t ↦ div_eq_iff_slab hr (t := t) (n := x.2)
-  rcases H.cell_cases bd flat hflat (Nat.mul_le_mul_left r x.2.le_succ) hx ho hd with
+  rcases H.cell_cases bd flat hflat hx ho hd with
     ⟨e, he, t, h1, h2, h3⟩ | h | h | ⟨e, he, h1, h2⟩ | ⟨e, he, -, t, h1, h2, h3, h4⟩
   · exact ⟨.inl (), e, he, t, (hs t).2 ⟨h1, h2⟩, h3⟩
   · exact ⟨.inr (.inl ()), fun t ht ↦ .inl (h _ (((hs t).1 ht).1.trans t.le_succ) ((hs t).1 ht).2)⟩
@@ -652,10 +652,10 @@ theorem sum_cost_eq (hbd : ∀ p, #(bd p) = 4) (κ : ℝ) (x : P × ℕ) :
 
 /-- A cell is bad if it is neither ordered nor disordered. -/
 def IsBadAt (r : ℕ) (g : ℕ → E → X) (x : P × ℕ) : Prop :=
-  ¬ ((∀ e ∈ bd x.1, g (r * (x.2 + 1)) e = g (r * x.2) e) ∧ flat x.1 (g (r * x.2)) ∧
-      flat x.1 (g (r * (x.2 + 1)))) ∧
-    ¬ ((∀ e ∈ bd x.1, g (r * (x.2 + 1)) e ≠ g (r * x.2) e) ∧ ¬ flat x.1 (g (r * x.2)) ∧
-      ¬ flat x.1 (g (r * (x.2 + 1))))
+  ¬ (∀ t, r * x.2 ≤ t → t ≤ r * (x.2 + 1) →
+      (∀ e ∈ bd x.1, g t e = g (r * x.2) e) ∧ flat x.1 (g t)) ∧
+    ¬ ((∀ e ∈ bd x.1, g (r * (x.2 + 1)) e ≠ g (r * x.2) e) ∧
+      ∀ t, r * x.2 ≤ t → t ≤ r * (x.2 + 1) → ¬ flat x.1 (g t))
 
 open scoped Classical in
 /-- **The sum over the histories with many bad cells.** -/

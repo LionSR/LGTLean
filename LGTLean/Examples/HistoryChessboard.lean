@@ -16,8 +16,10 @@ a value in `G` at each of the times `ℤ/(L r)`. Its weight is the product over 
 `∏_e (x + 1{the value of e does not change})` and `w ^ (4 #{plaquettes with trivial holonomy})`,
 
 as in `LGTLean/Net/LinkHistorySum.lean`. A *cell* `b ∈ (ℤ/L)³` is the plaquette `(b 0, b 1)` in the
-slab of `r` steps that begins at the time `b 2 · r`. It is *bad* if it is neither ordered nor
-disordered (`LGT.HistoryCells.IsBad`).
+slab of `r` steps that begins at the time `b 2 · r`. It is *ordered* if its links do not change in
+the slab and it is flat (`LGT.HistoryCells.IsOrdered`), *disordered* if all its links have different
+values at the ends of the slab and it is never flat in it (`LGT.HistoryCells.IsDisordered`), and
+*bad* otherwise (`LGT.HistoryCells.IsBad`).
 
 * `LGT.HistoryCells.sq_closedSum_le`: **reflection positivity** in the form of a Schwarz inequality,
   for the reflections of the cells in the two directions of space and in time.
@@ -185,15 +187,50 @@ theorem flat_iff (p : ZMod L × ZMod L) (h : (ZMod L × ZMod L) × Bool → G) :
     h (p, false) * h ((p.1 + 1, p.2), true) = h (p, true) * h ((p.1, p.2 + 1), false) := by
   rw [Flat, holonomy_squarePlaquette, mul_assoc, ← mul_inv_rev, mul_inv_eq_one]
 
-/-- A plaquette between two configurations is bad if it is neither ordered nor disordered. -/
-def IsBad (p : ZMod L × ZMod L) (h h' : (ZMod L × ZMod L) × Bool → G) : Prop :=
-  ¬ ((∀ e ∈ sideSet p, h' e = h e) ∧ Flat p h ∧ Flat p h') ∧
-    ¬ ((∀ e ∈ sideSet p, h' e ≠ h e) ∧ ¬ Flat p h ∧ ¬ Flat p h')
+theorem flat_congr {p : ZMod L × ZMod L} {h h' : (ZMod L × ZMod L) × Bool → G}
+    (H : ∀ e ∈ sideSet p, h e = h' e) : Flat p h ↔ Flat p h' := by
+  rw [flat_iff, flat_iff, H _ (by simp [sideSet]), H _ (by simp [sideSet]),
+    H _ (by simp [sideSet]), H _ (by simp [sideSet])]
 
-theorem isBad_comm (p : ZMod L × ZMod L) (h h' : (ZMod L × ZMod L) × Bool → G) :
-    IsBad p h' h ↔ IsBad p h h' := by
-  simp only [IsBad, and_comm (a := Flat p h'), and_comm (a := ¬ Flat p h'),
-    @eq_comm G (h _) (h' _), ne_comm (a := h _) (b := h' _)]
+/-- **The cell is ordered**: in the slab with the configurations `s 0, …, s r` the links of `p` do
+not change, and `p` is flat. -/
+def IsOrdered (r : ℕ) (p : ZMod L × ZMod L) (s : ℕ → (ZMod L × ZMod L) × Bool → G) : Prop :=
+  ∀ j ≤ r, (∀ e ∈ sideSet p, s j e = s 0 e) ∧ Flat p (s j)
+
+/-- **The cell is disordered**: all links of `p` have different values at the two ends of the slab,
+and `p` is never flat in it. -/
+def IsDisordered (r : ℕ) (p : ZMod L × ZMod L) (s : ℕ → (ZMod L × ZMod L) × Bool → G) : Prop :=
+  (∀ e ∈ sideSet p, s r e ≠ s 0 e) ∧ ∀ j ≤ r, ¬ Flat p (s j)
+
+/-- A cell is bad if it is neither ordered nor disordered. -/
+def IsBad (r : ℕ) (p : ZMod L × ZMod L) (s : ℕ → (ZMod L × ZMod L) × Bool → G) : Prop :=
+  ¬ IsOrdered r p s ∧ ¬ IsDisordered r p s
+
+/-- The kind of a cell depends on the values that it sees. -/
+theorem isBad_congr {r : ℕ} {p : ZMod L × ZMod L} {s s' : ℕ → (ZMod L × ZMod L) × Bool → G}
+    (H : ∀ j ≤ r, ∀ e ∈ sideSet p, s j e = s' j e) : IsBad r p s ↔ IsBad r p s' := by
+  have h1 : ∀ j ≤ r, (Flat p (s j) ↔ Flat p (s' j)) := fun j hj ↦ flat_congr (H j hj)
+  refine and_congr (not_congr (forall₂_congr fun j hj ↦ and_congr
+    (forall₂_congr fun e he ↦ ?_) (h1 j hj))) (not_congr (and_congr (forall₂_congr fun e he ↦ ?_)
+      (forall₂_congr fun j hj ↦ not_congr (h1 j hj))))
+  · rw [H j hj e he, H 0 (Nat.zero_le r) e he]
+  · rw [H r le_rfl e he, H 0 (Nat.zero_le r) e he]
+
+/-- The kind of a cell does not change if the time is reversed. -/
+theorem isBad_reverse (r : ℕ) (p : ZMod L × ZMod L) (s : ℕ → (ZMod L × ZMod L) × Bool → G) :
+    IsBad r p (fun j ↦ s (r - j)) ↔ IsBad r p s := by
+  have h1 : ∀ Q : ℕ → Prop, (∀ j ≤ r, Q (r - j)) ↔ ∀ j ≤ r, Q j := fun Q ↦
+    ⟨fun h j hj ↦ by simpa [Nat.sub_sub_self hj] using h (r - j) (Nat.sub_le r j),
+      fun h j _ ↦ h _ (Nat.sub_le r j)⟩
+  refine and_congr (not_congr ?_) (not_congr ?_)
+  · refine (h1 fun j ↦ (∀ e ∈ sideSet p, s j e = s (r - 0) e) ∧ Flat p (s j)).trans ?_
+    simp only [tsub_zero]
+    refine ⟨fun h j hj ↦ ⟨fun e he ↦ ?_, (h j hj).2⟩, fun h j hj ↦ ⟨fun e he ↦ ?_, (h j hj).2⟩⟩
+    · rw [(h j hj).1 e he, (h 0 (Nat.zero_le r)).1 e he]
+    · rw [(h j hj).1 e he, (h r le_rfl).1 e he]
+  · refine and_congr ?_ (h1 fun j ↦ ¬ Flat p (s j))
+    simp only [tsub_self, tsub_zero]
+    exact forall₂_congr fun e _ ↦ ne_comm
 
 open scoped Classical in
 /-- The factor of one step in time at a plaquette. Every link gives the square root of its factor
@@ -221,7 +258,7 @@ open scoped Classical in
 symbol `true` the cell has to be bad. -/
 def cellFactor (x w : ℝ) (r : ℕ) (p : ZMod L × ZMod L) (v : Bool)
     (s : ℕ → (ZMod L × ZMod L) × Bool → G) : ℝ :=
-  (if v = true → IsBad p (s 0) (s r) then 1 else 0) *
+  (if v = true → IsBad r p s then 1 else 0) *
     ∏ j ∈ range r, stepFactor x w p (s j) (s (j + 1))
 
 /-- **The factor of a cell is invariant under the reflection of the time.** -/
@@ -231,7 +268,7 @@ theorem cellFactor_reverse (x w : ℝ) (r : ℕ) (p : ZMod L × ZMod L) (v : Boo
   classical
   unfold cellFactor
   congr 1
-  · simp only [tsub_zero, tsub_self, isBad_comm p (s 0) (s r)]
+  · simp only [isBad_reverse r p s]
   · rw [← prod_range_reflect]
     refine prod_congr rfl fun j hj ↦ ?_
     have hj' := mem_range.1 hj
@@ -263,10 +300,10 @@ theorem IsSpaceReflection.cellFactor_eq {θ : (ZMod L × ZMod L) × Bool → (ZM
   have h2 : ∀ (Q : (ZMod L × ZMod L) × Bool → Prop),
       (∀ e ∈ sideSet (ρ p), Q (θ e)) ↔ ∀ e ∈ sideSet p, Q e := fun Q ↦
     ⟨fun h e he ↦ by simpa only [H.link] using h _ (H.side p e he), fun h e he ↦ h _ (h1 e he)⟩
-  have h3 : ∀ h h' : (ZMod L × ZMod L) × Bool → G,
-      IsBad (ρ p) (fun e ↦ τ e (h (θ e))) (fun e ↦ τ e (h' (θ e))) ↔ IsBad p h h' := fun h h' ↦ by
-    simp only [IsBad, H.flat, ne_eq, (H.inj _).eq_iff]
-    rw [h2 fun e ↦ h' e = h e, h2 fun e ↦ ¬ h' e = h e]
+  have h3 : IsBad r (ρ p) (fun j e ↦ τ e (s j (θ e))) ↔ IsBad r p s := by
+    simp only [IsBad, IsOrdered, IsDisordered, H.flat, ne_eq, (H.inj _).eq_iff]
+    rw [h2 fun e ↦ ¬ s r e = s 0 e]
+    simp only [fun j ↦ h2 fun e ↦ s j e = s 0 e]
   have h4 : ∀ h h' : (ZMod L × ZMod L) × Bool → G, stepFactor x w (ρ p) (fun e ↦ τ e (h (θ e)))
       (fun e ↦ τ e (h' (θ e))) = stepFactor x w p h h' := fun h h' ↦ by
     unfold stepFactor
@@ -377,20 +414,10 @@ theorem boxFactor_congr (x w : ℝ) (b : Fin 3 → ZMod (2 * ℓ)) (v : Bool) {g
     fun j hj e he ↦ h _ ⟨he, j, hj, rfl⟩
   have h2 : ∀ j ≤ r, Flat (b 0, b 1) (slice g (b 2) j) ↔ Flat (b 0, b 1) (slice g' (b 2) j) :=
     fun j hj ↦ by
-      rw [flat_iff, flat_iff, h1 j hj _ (mem_sideSet.2 (.inl rfl)),
-        h1 j hj _ (mem_sideSet.2 (.inr (.inl rfl))),
-        h1 j hj _ (mem_sideSet.2 (.inr (.inr (.inl rfl)))),
-        h1 j hj _ (mem_sideSet.2 (.inr (.inr (.inr rfl))))]
+      exact flat_congr (h1 j hj)
   unfold boxFactor cellFactor
   congr 1
-  · have h3 : IsBad (b 0, b 1) (slice g (b 2) 0) (slice g (b 2) r) ↔
-        IsBad (b 0, b 1) (slice g' (b 2) 0) (slice g' (b 2) r) := by
-      unfold IsBad
-      rw [h2 0 (Nat.zero_le _), h2 r le_rfl]
-      refine and_congr (not_congr (and_congr (forall₂_congr fun e he ↦ ?_) Iff.rfl))
-        (not_congr (and_congr (forall₂_congr fun e he ↦ ?_) Iff.rfl)) <;>
-          rw [h1 0 (Nat.zero_le _) e he, h1 r le_rfl e he]
-    simp only [h3]
+  · simp only [isBad_congr h1]
   · refine prod_congr rfl fun j hj ↦ ?_
     have hj' := mem_range.1 hj
     unfold stepFactor
@@ -460,7 +487,7 @@ theorem sq_closedSum_le_time (x w : ℝ) (c : ZMod (2 * ℓ)) (f : (Fin 3 → ZM
     have h0 : (reflectAt 2 c b 0, reflectAt 2 c b 1) = (b 0, b 1) := by simp [reflectAt]
     rw [h0]
     unfold cellFactor
-    rw [h2 0 (Nat.zero_le _), h2 r le_rfl]
+    rw [isBad_congr fun j hj e _ ↦ congrFun (h2 j hj) e]
     congr 1
     refine prod_congr rfl fun j hj ↦ ?_
     rw [h2 j (mem_range.1 hj).le, h2 (j + 1) (mem_range.1 hj)]

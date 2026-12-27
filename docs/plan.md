@@ -3126,10 +3126,13 @@ Stage 16, started:
   `LGT.SpaceTime.exists_longRange_of_not_decays` (`Net/UniformDecay.lean`, `Net/SpaceTimeSharpness.lean`); this point is
   finite in `d ≥ 1` dimensions of space, `LGT.SpaceTime.exists_criticalPoint` (`Net/SpaceTimePeierls.lean`,
   `Net/SpaceTimeCritical.lean`); the probabilities are the same in all large tori, `LGT.SpaceTime.radiusProb_eq_of_isLarge`
-  (`Net/SpaceTimeBox.lean`); free against wired boundary (`Net/ClusterBoundary.lean`); **the `|G|²` levels and a uniform
-  gap for all `0 < a < a_c` at `h = 0`, for every finite abelian group**, `LGT.AbelianPotts.exists_criticalCoupling`
-  (`Examples/AbelianTopologicalOrder.lean`, with `Net/{PottsTrace,PottsClusters,WindingClusters,PottsMeans,PottsLevels,
-  TwistedPottsLevels}.lean`). Next: local operators at `h = 0`; then the second field
+  (`Net/SpaceTimeBox.lean`); free against wired boundary (`Net/ClusterBoundary.lean`); **topological order for all
+  `0 < a < a_c` at `h = 0`, for every finite abelian group: `|G|²` levels, a uniform gap, local operators**,
+  `LGT.AbelianPotts.exists_criticalCoupling` (`Examples/{AbelianTopologicalOrder,AbelianLocalOperators}.lean`, with
+  `Net/{PottsTrace,PottsClusters,WindingClusters,PottsMeans,PottsLevels,PottsSlit,PottsLocal,TwistedPottsLevels}.lean`).
+  **The infinite plane** for `0 < a < a_c` and an energy `J > 0` of the charges: all levels converge to one gapped state,
+  `LGT.AbelianPotts.exists_planeState` (`Examples/AbelianPlane/`). Next: `a_c` against the critical point of `ℤ₂`, no
+  order above `a_c`, the second field
 - [x] no low state of the toric code in two fields is prepared from a product state by a circuit of bounded depth, up to a
   distance of `1/(2L)`: `LGT.Z2.exists_lowStates_not_circuit` (`Examples/Z2Square/LongRangeEntanglement.lean`); open: a
   distance that does not depend on `L`, additional qubits
@@ -3139,7 +3142,26 @@ Stage 16, started:
   the limit is one state of the infinite plane with the gap of the tori in its GNS representation, for all `|h| ≤ h₀`:
   `LGT.Z2.exists_planeState` (`Examples/Z2Square/{PlanePotential,PlaneState}.lean`), from
   `ManyBody.ConvergesLocally.exists_gapped_limitState` (`Net/{ConvergentPotentials,SeveralVacua,GappedLimitState}.lean`);
-  open: other ground states of the plane, with a single charge; a core of the Hamiltonian
+  open: a core of the Hamiltonian; that a state with one charge is a ground state for all local operators
+- [x] one static charge on the plane, `h = 0`: for `κ < l |β|` the energy of a pair is bounded on all tori, and there is a
+  state of the plane with one charge, invariant, a ground state among the states with the same charges, and disjoint from
+  the vacuum; for `κ > l |β|` the energy of a pair grows at least linearly: `LGT.Z2.exists_isolatedCharge`
+  (`Examples/Z2Square/{StaticCharges,IsolatedCharge}.lean`, `Net/DisjointStates.lean`, `Reduction/FiniteStatesLimit.lean`),
+  note `docs/conjectures/isolated_charges.md`. `Net/DisjointStates.lean` belongs in QICLean. Next: uniqueness, and a gap for
+  every distribution of static charges. For this the influence of the boundary in an Ising model with couplings of
+  arbitrary signs is bounded by the magnetization of the ferromagnetic model (C. M. Newman's bound),
+  `LGT.Ising.abs_signedMean_sub_le_magnetization` (`Net/SignedInfluence.lean`)
+- [x] the gap of an Ising model in a transverse field with any signs is at least that of the ferromagnet,
+  `LGT.Ising.graphMatrix_gap_of_gap`, and it is uniform in the volume and the signs in the disordered phase,
+  `LGT.Ising.exists_uniform_signed_gap` (`Examples/{SignedIsingGap,ClusteringGap}.lean`; both mention no gauge theory and
+  belong in QICLean)
+- [x] a uniform gap for every distribution of static charges on the torus, for all `κ < l |β|` at `h = 0`:
+  `LGT.Z2.exists_chargeClass_gap` (`Examples/Z2Square/ChargeSectors.lean`)
+- [x] the couplings of an Ising model with arbitrary signs at the distance `r` change the ground-state mean of a local
+  operator by at most `C e^{-c r}`, uniformly in the volume, if the ferromagnet with the same bounds has a gap:
+  `LGT.Ising.exists_change_le` (`Examples/{SignedIsingLocality,SignedIsingBox}.lean`), from
+  `ManyBody.exists_distant_change_le` (`Net/DistantChange.lean`, belongs in QICLean). Next: one limit state on the plane for every
+  distribution of charges, and the energy of distant charges, section 10 of `docs/conjectures/static_charge_sectors.md`
 - [x] the four levels and the uniform gap for the toric code in a second field `h Σ_e Z_e`, on the space of all states, for
   all `0 < a < l |β|`, every `J > 0` and all `|h| ≤ h₀(a, β, J)`, with constants common to these `h`:
   `LGT.Z2.exists_uniformTwoFieldOrder` (`Examples/Z2Square/TwoFieldOrder.lean`). The levels are carried from `h = 0` by an

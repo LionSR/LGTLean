@@ -25,6 +25,8 @@ with the notation of `LGTLean/Examples/LargeGroupCrossover.lean`:
 * `LGT.GroupElement.IsGroundState.isTop` — the lowest energy of the gauge-invariant states is
   `2 a L² + b L² - l`, with `l` the eigenvalue of `a Σ_e P_e + b Σ_p Q_p` that has a positive
   eigenvector. So no other state has a lower energy.
+* `LGT.GroupElement.IsGroundState.eq_smul` — on a finite torus the gauge-invariant ground state is
+  unique up to a factor.
 * `LGT.GroupElement.IsGroundState.energy_le_add` — the number of the excited plaquettes in any
   ground state bounds the energy at all other `b`.
 
@@ -35,9 +37,11 @@ energy of `LGT.GroupElement.exists_groundEnergy_large_group` places it near `2 a
 extends the bounds of the slopes to all `b ≥ 0`.
 
 **What is not proved.** The theorem is about the energy per plaquette and the mean number of the
-excited plaquettes. It says nothing on gaps, on the number of the ground states or on the string
-tension. The order `q₀` from which it holds is not computed, and is very large. The electric term is
-the projection on zero flux, and not the Casimir operator of a compact group.
+excited plaquettes. It says nothing on gaps, on the number of the low levels, on ground states in
+infinite volume or on the string tension. How large `L` has to be depends on `G`, `a`, `b` and `δ`.
+The order `q₀` from which it holds is not computed here; the constant of this proof gives about
+`10 ^ 4900`. The electric term is the projection on zero flux, and not the Casimir operator of a
+compact group.
 -/
 
 open Finset Function Filter Topology
@@ -201,6 +205,55 @@ theorem IsGroundState.energy_unique {a b E₀ E₁ : ℝ}
   have h3 : E₁ = x := by exact_mod_cast hx
   have h4 : E₀ = y := by exact_mod_cast hy
   linarith
+
+/-- The wave function of a ground state is a multiple of the positive eigenvector. -/
+theorem IsGroundState.exists_eq_mul {a b E₀ : ℝ}
+    {φ : PureState ℂ G (ZMod L × ZMod L) ((ZMod L × ZMod L) × Bool)} (h : IsGroundState a b E₀ φ)
+    (ha : 0 < a) {ψ : ((ZMod L × ZMod L) × Bool → G) → ℝ}
+    (hψ : IsTop a (fun h ↦ b * flatNumber L h) (2 * a * L ^ 2 + b * L ^ 2 - E₀) ψ) :
+    ∃ z : ℂ, ∀ g, waveEquiv G _ _ φ g = z * ψ g := by
+  set y := waveEquiv G (ZMod L × ZMod L) ((ZMod L × ZMod L) × Bool) φ with hy
+  have h2 : ∀ g, (a : ℂ) * ∑ e, ((Fintype.card G : ℝ)⁻¹ : ℝ) * ∑ h, y (update g e h) +
+      ((b * flatNumber L g : ℝ) : ℂ) * y g =
+        ((2 * a * L ^ 2 + b * L ^ 2 - E₀ : ℝ) : ℂ) * y g := fun g ↦ by
+    have hyE : waveHamiltonian (squareTorus L) (torusPlaquettes L) a b y = (E₀ : ℂ) • y := by
+      rw [hy, ← waveEquiv_projectionHamiltonian]
+      have := h.energy
+      rw [torusProjectionHamiltonian] at this
+      rw [this, map_smul]
+    have h1 := congrFun (congrArg WithLp.ofLp hyE) g
+    rw [waveHamiltonian_apply, PiLp.smul_apply, smul_eq_mul] at h1
+    push_cast at h1 ⊢
+    linear_combination -h1
+  obtain ⟨c, hc⟩ := hψ.eq_mul ha (f := fun g ↦ (y g).re) fun g ↦ by
+    have h3 := congrArg Complex.re (h2 g)
+    simpa only [Complex.add_re, Complex.re_ofReal_mul, Complex.re_sum, op, mean] using h3
+  obtain ⟨c', hc'⟩ := hψ.eq_mul ha (f := fun g ↦ (y g).im) fun g ↦ by
+    have h3 := congrArg Complex.im (h2 g)
+    simpa only [Complex.add_im, Complex.im_ofReal_mul, Complex.im_sum, op, mean] using h3
+  refine ⟨⟨c, c'⟩, fun g ↦ Complex.ext ?_ ?_⟩
+  · rw [Complex.re_mul_ofReal]
+    exact hc g
+  · rw [Complex.im_mul_ofReal]
+    exact hc' g
+
+/-- **On a finite torus the gauge-invariant ground state is unique up to a factor**, for `a > 0`. -/
+theorem IsGroundState.eq_smul {a b E₀ E₁ : ℝ}
+    {φ φ' : PureState ℂ G (ZMod L × ZMod L) ((ZMod L × ZMod L) × Bool)}
+    (h : IsGroundState a b E₀ φ) (h' : IsGroundState a b E₁ φ') (ha : 0 < a) :
+    ∃ z : ℂ, φ' = z • φ := by
+  obtain rfl := h.energy_unique h'
+  obtain ⟨ψ, hψ⟩ := h.isTop ha
+  obtain ⟨z, hz⟩ := h.exists_eq_mul ha hψ
+  obtain ⟨z', hz'⟩ := h'.exists_eq_mul ha hψ
+  have hz0 : z ≠ 0 := fun h0 ↦ by
+    refine h.ne_zero ((waveEquiv G _ _).map_eq_zero_iff.1 ?_)
+    ext g
+    rw [hz, h0, zero_mul]
+    rfl
+  refine ⟨z' / z, (waveEquiv G _ _).injective ?_⟩
+  ext g
+  rw [map_smul, PiLp.smul_apply, smul_eq_mul, hz, hz', ← mul_assoc, div_mul_cancel₀ _ hz0]
 
 /-- **The energy at another magnetic coupling**, from any ground state: the excited plaquettes are a
 slope. -/
@@ -389,7 +442,7 @@ a limit `E₀(L) / L² → e(b)` for all `b ≥ 0`, `e` is concave, and there is
   the slope at `b_c` from the left is at least `3/4` and that from the right at most `1/4`, and `e`
   is not differentiable at `b_c`;
 * for `b < b_c` and `δ > 0`, if `L` is large, **every** gauge-invariant ground state has at least
-  `L² (1 - ε - δ)` excited plaquettes, and for `b > b_c` every one has at most `L² (ε + δ)`.
+  `L² (1 - ε - δ)` excited plaquettes in the mean, and for `b > b_c` every one at most `L² (ε + δ)`.
 
 This is a first-order transition in this sense only: the energy per plaquette has a corner as a
 function of the coupling. The theorem says nothing on gaps, on the number of the ground states, or
@@ -402,7 +455,7 @@ theorem exists_corner_large_group : ∃ (C : ℝ) (q₀ : ℕ), 0 < C ∧
         ∃ φ, IsGroundState (G := G) (L := L) a b (E₀ L) φ) →
           Tendsto (fun L : ℕ ↦ E₀ L / (L : ℝ) ^ 2) atTop (𝓝 (e b))) ∧
       ConcaveOn ℝ (Set.Ici 0) e ∧
-      ∃ b_c : ℝ, |b_c - 2 * a| ≤ 4 * a / √(Fintype.card G) ∧
+      ∃ b_c : ℝ, a < b_c ∧ |b_c - 2 * a| ≤ 4 * a / √(Fintype.card G) ∧
         (∀ x y, 0 ≤ x → x < y → y < b_c → (1 - ε) * (y - x) ≤ e y - e x) ∧
         (∀ x y, b_c < x → x < y → e y - e x ≤ ε * (y - x)) ∧
         ¬ DifferentiableAt ℝ e b_c ∧
@@ -502,7 +555,7 @@ theorem exists_corner_large_group : ∃ (C : ℝ) (q₀ : ℕ), 0 < C ∧
   have hdiff : ∀ x y, 0 ≤ x → 0 ≤ y → Tendsto (fun L : ℕ ↦ (E y L - E x L) / (L : ℝ) ^ 2) atTop
       (𝓝 (e y - e x)) := fun x y hx hy ↦ by
     simpa only [sub_div] using (hElim y hy).sub (hElim x hx)
-  refine ⟨e, fun b hb E₀ hE₀ ↦ ?_, hconc, c, hnear, hS1, hS2,
+  refine ⟨e, fun b hb E₀ hE₀ ↦ ?_, hconc, c, hac, hnear, hS1, hS2,
     corner_not_differentiableAt (ha.trans hac) hε4 hS1 hS2, fun b δ hb hbc hδ ↦ ?_,
     fun b δ hbc hδ ↦ ?_⟩
   · refine (hElim b hb).congr' ?_

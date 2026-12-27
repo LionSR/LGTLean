@@ -3,8 +3,7 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
-import LGTLean.Net.PottsLevels
-import LGTLean.Net.SimpleTopEigenvalue
+import LGTLean.Net.PottsPlane
 import LGTLean.Net.TwistedPotts
 
 /-!
@@ -16,8 +15,12 @@ torus `(ℤ/L)²` is, up to a constant and the numbering of the bonds, the matri
 (`LGT.TwistedPotts.pottsMatrix_mulVec`). So, where the random clusters decay:
 
 * `LGT.TwistedPotts.exists_lowest`: **for every twist `H_γ` has one lowest level within `e^{-c' L}`
-  of a number `E` that does not depend on `γ`, its eigenvector is invariant under the global group,
-  and all other eigenvalues are at least `E + Δ`**, `Δ > 0` independent of `L`.
+  of a number `E` that does not depend on `γ`, its eigenvector `φ_γ` is invariant under the global
+  group, and all other eigenvalues are at least `E + Δ`**, `Δ > 0` independent of `L`. **The means
+  in `φ_γ` of the operators that multiply with a function `F` of the spins away from the seam,
+  `0 ≤ F ≤ 1`, and then multiply the spins with any `t`, are the same for all `γ` up to
+  `e^{-c' L}`**, and for `γ = 1` they are those of the state `e^{-L H}`
+  (`LGT.SpaceTime.gibbsMean`), for all `F`.
 
 This file mentions no gauge theory; it belongs in QICLean.
 -/
@@ -194,26 +197,59 @@ theorem pottsMatrix_nonneg (γ : Fin 2 → K) {a b : ℝ} (hb : 0 ≤ b) {s s' :
   refine mul_nonneg hb (sum_nonneg fun v _ ↦ mul_nonneg (by positivity) (prod_nonneg fun u _ ↦ ?_))
   split_ifs <;> norm_num
 
+/-- No coordinate is in the `L/8 + 1` first or the `L/8` last rows. -/
+def IsBulk (p : ZMod L × ZMod L) : Prop :=
+  (L / 8 + 1 ≤ p.1.val ∧ p.1.val + (L / 8 + 1) ≤ L) ∧
+    (L / 8 + 1 ≤ p.2.val ∧ p.2.val + (L / 8 + 1) ≤ L)
+
 /-- **The lowest level with a twist.** See the module docstring. -/
 theorem exists_lowest {a b c : ℝ} (H : HasDecay K 2 a b c) (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) :
     ∃ Δ c' : ℝ, 0 < Δ ∧ 0 < c' ∧ ∃ L₀ : ℕ, ∀ (L : ℕ) [NeZero L], L₀ ≤ L →
-      ∃ E : ℝ, ∀ γ : K × K, ∃ φ ∈ invariant K L L, φ ≠ 0 ∧ ∃ e : ℝ, |e - E| ≤ Real.exp (-(c' * L)) ∧
-        hamiltonian γ a b φ = (e : ℂ) • φ ∧
-          ∀ (φ' : (ZMod L × ZMod L → K) → ℂ) (z : ℂ), φ' ≠ 0 → hamiltonian γ a b φ' = z • φ' →
-            z.re < E + Δ → ∃ k : ℂ, φ' = k • φ := by
-  obtain ⟨Δ, c', hΔ, hc', L₀, h⟩ := H.exists_levels hc hb
+      ∃ (E : ℝ) (φ : K × K → (ZMod L × ZMod L → K) → ℝ),
+        (∀ (F : (ZMod L × ZMod L → K) → ℝ) (t : ZMod L × ZMod L → K), (∀ s, 0 ≤ F s) →
+          (∀ s, F s ≤ 1) →
+          |gibbsMean a b (fun s ↦ F (configEquiv K L s)) ((configEquiv K L).symm t) -
+            ∑ s, F s * (φ 1 (s * t) * φ 1 s)| ≤ Real.exp (-(c' * L))) ∧ ∀ γ : K × K,
+        (fun s ↦ (φ γ s : ℂ)) ∈ invariant K L L ∧ ∑ s, φ γ s ^ 2 = 1 ∧
+        (∃ e : ℝ, |e - E| ≤ Real.exp (-(c' * L)) ∧
+          hamiltonian γ a b (fun s ↦ (φ γ s : ℂ)) = (e : ℂ) • fun s ↦ (φ γ s : ℂ)) ∧
+        (∀ (φ' : (ZMod L × ZMod L → K) → ℂ) (z : ℂ), φ' ≠ 0 → hamiltonian γ a b φ' = z • φ' →
+          z.re < E + Δ → ∃ k : ℂ, φ' = k • fun s ↦ (φ γ s : ℂ)) ∧
+        ∀ (F : (ZMod L × ZMod L → K) → ℝ) (t : ZMod L × ZMod L → K), (∀ s, 0 ≤ F s) →
+          (∀ s, F s ≤ 1) → (∀ s s', (∀ p, IsBulk p → s p = s' p) → F s = F s') →
+          |∑ s, F s * (φ γ (s * t) * φ γ s) - ∑ s, F s * (φ 1 (s * t) * φ 1 s)| ≤
+            Real.exp (-(c' * L)) := by
+  obtain ⟨Δ, c', hΔ, hc', L₀, h⟩ := H.exists_local hc ha hb
   obtain ⟨L₁, hL₁⟩ := Filter.eventually_atTop.1 (eventually_mul_pow_le hc' (2 / Δ) 0)
   refine ⟨Δ / 2, c', by positivity, hc', max L₀ L₁, fun L _ hL ↦ ?_⟩
   have hsmall := hL₁ L ((le_max_right _ _).trans hL)
   simp only [pow_zero, mul_one, zero_mul, neg_zero, Real.exp_zero] at hsmall
   rw [div_mul_eq_mul_div, div_le_one hΔ] at hsmall
-  obtain ⟨E, hE⟩ := h L ((le_max_left _ _).trans hL) a ⟨ha, le_rfl⟩
+  obtain ⟨E, i₁, hE⟩ := h L ((le_max_left _ _).trans hL)
   set C : ℝ := (2 * a + b) * L ^ 2 with hC
-  refine ⟨C - E, fun γ ↦ ?_⟩
-  obtain ⟨i₀, h1, h2⟩ := hE (spaceTwists γ)
+  have hone : spaceTwists (1 : K × K) = 1 := by
+    funext i
+    fin_cases i <;> simp [spaceTwists]
+  have hsum : ∀ (F : (ZMod L × ZMod L → K) → ℝ) (t : ZMod L × ZMod L → K)
+      (g : ((Fin 2 → ZMod L) → K) → ℝ), ∑ s, F s * (g ((configEquiv K L).symm (s * t)) *
+        g ((configEquiv K L).symm s)) = ∑ s, F (configEquiv K L s) *
+          (g (s * (configEquiv K L).symm t) * g s) := fun F t g ↦ by
+    refine (Fintype.sum_equiv (configEquiv K L) _ _ fun s ↦ ?_).symm
+    rw [Equiv.symm_apply_apply]
+    congr 3
+    exact ((configEquiv K L).symm_apply_eq.2 rfl).symm
+  refine ⟨C - E, fun γ t ↦ (isHermitian_pottsMatrix (M := L) (spaceTwists γ) a b).eigenfunction
+    (i₁ (spaceTwists γ)) ((configEquiv K L).symm t), fun F t hF0 hF1 ↦ ?_, fun γ ↦ ?_⟩
+  · have h3 := (hE 1).2.2.1 (fun s ↦ F (configEquiv K L s)) ((configEquiv K L).symm t)
+      (fun s ↦ hF0 _) fun s ↦ hF1 _
+    rw [element_shiftOperator] at h3
+    rw [hsum, hone]
+    exact h3
+  obtain ⟨h1, h2, -, hloc⟩ := hE (spaceTwists γ)
   set M : Matrix ((Fin 2 → ZMod L) → K) ((Fin 2 → ZMod L) → K) ℝ :=
     pottsMatrix (spaceTwists γ) a b with hMdef
   have hM : M.IsHermitian := isHermitian_pottsMatrix (spaceTwists γ) a b
+  set i₀ := i₁ (spaceTwists γ) with hi₀
   change |hM.eigenvalues i₀ - E| ≤ _ at h1
   change ∀ i ≠ i₀, hM.eigenvalues i ≤ E - Δ at h2
   have h1' := abs_le.1 h1
@@ -225,11 +261,14 @@ theorem exists_lowest {a b c : ℝ} (H : HasDecay K 2 a b c) (ha : 0 < a) (hb : 
         (M.map ((↑) : ℝ → ℂ) *ᵥ fun s ↦ φ (configEquiv K L s)) s := fun φ s ↦ by
     rw [hMdef, pottsMatrix_mulVec, sub_sub_cancel]
   -- the eigenvector
+  change (fun t ↦ (hM.eigenfunction i₀ ((configEquiv K L).symm t) : ℂ)) ∈ _ ∧
+    ∑ t, hM.eigenfunction i₀ ((configEquiv K L).symm t) ^ 2 = 1 ∧ _
   set φ : (ZMod L × ZMod L → K) → ℂ := fun t ↦
     (hM.eigenfunction i₀ ((configEquiv K L).symm t) : ℂ) with hφ
   have hφJ : ∀ s, φ (configEquiv K L s) = (hM.eigenfunction i₀ s : ℂ) := fun s ↦ by
     simp only [hφ, Equiv.symm_apply_apply]
-  refine ⟨φ, fun k t ↦ ?_, fun h ↦ ?_, C - hM.eigenvalues i₀, ?_, ?_, fun φ' z hφ' hz hlt ↦ ?_⟩
+  refine ⟨fun k t ↦ ?_, ?_, ⟨C - hM.eigenvalues i₀, ?_, ?_⟩, fun φ' z hφ' hz hlt ↦ ?_,
+    fun F t hF0 hF1 hF ↦ ?_⟩
   · obtain ⟨s, rfl⟩ := (configEquiv K L).surjective t
     have h3 : (fun v ↦ k * configEquiv K L s v) = configEquiv K L fun v ↦ k * s v := rfl
     rw [h3, hφJ, hφJ]
@@ -237,11 +276,9 @@ theorem exists_lowest {a b c : ℝ} (H : HasDecay K 2 a b c) (ha : 0 < a) (hb : 
     exact hM.top_comp_eq h₀ (fun U U' hU ↦ pottsMatrix_nonneg _ hb.le hU)
       (Equiv.piCongrRight fun _ ↦ Equiv.mulLeft k) (fun U U' ↦ pottsMatrix_mul _ a b k U U') s
   · have h3 := hM.sum_eigenfunction_mul i₀ i₀
-    rw [ite_eq_left rfl, sum_eq_zero fun s _ ↦ ?_] at h3
-    · exact zero_ne_one h3
-    · have h4 := congrFun h (configEquiv K L s)
-      rw [hφJ] at h4
-      rw [Complex.ofReal_eq_zero.1 h4, mul_zero]
+    rw [ite_eq_left rfl] at h3
+    rw [← h3, Equiv.sum_comp (configEquiv K L).symm fun s ↦ hM.eigenfunction i₀ s ^ 2]
+    exact sum_congr rfl fun s _ ↦ sq _
   · rw [abs_le]
     constructor <;> linarith
   · funext t
@@ -275,6 +312,14 @@ theorem exists_lowest {a b c : ℝ} (H : HasDecay K 2 a b c) (ha : 0 < a) (hb : 
     obtain ⟨s, rfl⟩ := (configEquiv K L).surjective t
     rw [Pi.smul_apply, smul_eq_mul, hφJ]
     exact congrFun h5 s
+  · -- local operators
+    have h3 := hloc (fun s ↦ F (configEquiv K L s)) ((configEquiv K L).symm t) (fun s ↦ hF0 _)
+      (fun s ↦ hF1 _) fun s s' h ↦ hF _ _ fun p hp ↦ h _ fun i ↦ by
+        fin_cases i
+        exacts [hp.1, hp.2]
+    rw [element_shiftOperator, element_shiftOperator] at h3
+    rw [hsum F t (hM.eigenfunction i₀), hsum, hone]
+    exact h3
 
 end LGT.TwistedPotts
 

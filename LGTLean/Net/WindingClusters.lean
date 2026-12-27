@@ -102,11 +102,11 @@ theorem valMinAbs_add_one {M n : ℕ} [NeZero M] (hM : 2 * n < M) {a : ZMod M}
     rfl
   all_goals omega
 
-/-- **Clusters of small diameter** fit to every twist. -/
-theorem exists_reach_of_not_isCompatible {γ : Fin d → K} {O : Finset (Bond d M T)} {n : ℕ} {τ : ℝ}
-    (hM : 2 * n < M) (h : ¬IsCompatible γ O) : ∃ x, Reach ends O (far (dist τ) x n) x := by
-  by_contra! hx
-  refine h ?_
+/-- **Clusters of small diameter** fit to every twist, with spins that are trivial at a distance of
+at least `n` from the seam. -/
+theorem exists_isTwisted (γ : Fin d → K) {O : Finset (Bond d M T)} {n : ℕ} {τ : ℝ}
+    (hM : 2 * n < M) (hx : ∀ x, ¬Reach ends O (far (dist τ) x n) x) : ∃ g, IsTwisted γ O g ∧
+      ∀ v : Vertex d M T, (∀ i, n ≤ (v.1 i).val ∧ (v.1 i).val + n ≤ M) → g v = 1 := by
   -- a vertex of every cluster
   let R : Setoid (Vertex d M T) :=
     ⟨fun x y ↦ Reach ends O {x} y, fun x ↦ .start (mem_singleton_self x),
@@ -131,7 +131,29 @@ theorem exists_reach_of_not_isCompatible {γ : Fin d → K} {O : Finset (Bond d 
     push_cast
     rw [ZMod.natCast_zmod_val]
     exact add_sub_cancel ((r v).1 i) (v.1 i)
-  refine ⟨fun v ↦ ∏ i, γ i ^ (a v i / M), ?_⟩
+  refine ⟨fun v ↦ ∏ i, γ i ^ (a v i / M), ?_, fun v hv ↦ prod_eq_one fun i _ ↦ ?_⟩
+  swap
+  · -- far away from the seam
+    have h1 : a v i = (v.1 i).val := by
+      have h2 := hlen v i
+      have h3 := ZMod.val_lt ((r v).1 i)
+      have h4 := ZMod.val_lt (v.1 i)
+      obtain ⟨h5, h6⟩ := hv i
+      have h7 : ((a v i : ℤ) : ZMod M) = (((v.1 i).val : ℤ) : ZMod M) := by
+        rw [ha, Int.cast_natCast, ZMod.natCast_zmod_val]
+      obtain ⟨k, hk⟩ := (ZMod.intCast_eq_intCast_iff_dvd_sub _ _ _).1 h7
+      have h8 : a v i = ((r v).1 i).val + ((v - r v).1 i).valMinAbs := rfl
+      have h9 : |(M : ℤ) * k| < M := by
+        rw [← hk, abs_lt]
+        constructor <;> omega
+      have hM0 : (0 : ℤ) < M := by omega
+      have h10 : k = 0 := by
+        by_contra h11
+        rw [abs_mul, abs_of_pos hM0] at h9
+        nlinarith [Int.one_le_abs h11]
+      rw [h10, mul_zero] at hk
+      omega
+    rw [h1, Int.ediv_eq_zero_of_lt (by positivity) (by exact_mod_cast ZMod.val_lt _), zpow_zero]
   rintro ⟨v, o⟩ he
   have h1 : r (v + step o) = r v := (hr' _ _ (.step (.start (mem_singleton_self v)) he
     (mem_ends.2 (.inl rfl)) (mem_ends.2 (.inr rfl)))).symm
@@ -164,6 +186,12 @@ theorem exists_reach_of_not_isCompatible {γ : Fin d → K} {O : Finset (Bond d 
     split_ifs
     · rw [zpow_one, mul_right_comm]
     · rw [zpow_zero, mul_one, mul_one]
+
+theorem exists_reach_of_not_isCompatible {γ : Fin d → K} {O : Finset (Bond d M T)} {n : ℕ} {τ : ℝ}
+    (hM : 2 * n < M) (h : ¬IsCompatible γ O) : ∃ x, Reach ends O (far (dist τ) x n) x := by
+  by_contra! hx
+  obtain ⟨g, hg, -⟩ := exists_isTwisted γ hM hx
+  exact h ⟨g, hg⟩
 
 /-! ### The probability of long clusters -/
 
@@ -313,14 +341,15 @@ theorem mean_column_le {α β : ℝ} (hα : 0 < α) (hβ : 0 < β) {r : ℕ} (hr
   linarith
 
 open scoped Classical in
-/-- **Clusters that do not fit to a twist** are improbable if long connections are, uniformly in the
-number `r` of the time steps in a unit of time. -/
-theorem not_isCompatible_le {k r : ℕ} [NeZero (k * r)] (γ : Fin d → K) {α β θ : ℝ} (hα : 0 < α)
-    (hβ : 0 < β) (hr : 0 < r) {n : ℕ} (hM : 2 * (n + 1) < M)
+/-- **That any vertex is joined to a large distance** is improbable if this is so for a given one,
+uniformly in the number `r` of the time steps in a unit of time. -/
+theorem exists_reach_le {k r : ℕ} [NeZero (k * r)] {α β θ : ℝ} (hα : 0 < α)
+    (hβ : 0 < β) (hr : 0 < r) {n : ℕ}
     (hθ : ∀ x : Vertex d M (k * r), radiusProb K ends (dist (r : ℝ))
       (odds (Fintype.card K) α β r) n x ≤ θ) :
     mean (clusterWeight K ends (odds (d := d) (M := M) (T := k * r) (Fintype.card K) α β r) ∅)
-      (fun O ↦ if IsCompatible γ O then 0 else 1) ≤ M ^ d * k * (Real.exp β * θ) := by
+      (fun O ↦ if ∃ x, Reach ends O (far (dist (r : ℝ)) x (n + 1)) x then 1 else 0) ≤
+        M ^ d * k * (Real.exp β * θ) := by
   have hq : (0 : ℝ) < Fintype.card K := Nat.cast_pos.2 Fintype.card_pos
   have hr0 : (0 : ℝ) < r := Nat.cast_pos.2 hr
   have ha := odds_pos (d := d) (M := M) (T := k * r) hq hα hβ hr0
@@ -328,12 +357,15 @@ theorem not_isCompatible_le {k r : ℕ} [NeZero (k * r)] (γ : Fin d → K) {α 
     Reach ends O (far (dist (r : ℝ)) ((p.1, ((p.2 * r : ℕ) : ZMod (k * r)) + (i : ℕ)) :
       Vertex d M (k * r)) (n + 1)) (p.1, ((p.2 * r : ℕ) : ZMod (k * r)) + (i : ℕ))
         then 1 else 0 with hf
-  have h1 : ∀ O, (if IsCompatible γ O then (0 : ℝ) else 1) ≤ ∑ p ∈ univ ×ˢ range k, f p O :=
+  have h1 : ∀ O,
+      (if ∃ x, Reach ends O (far (dist (r : ℝ)) x (n + 1)) x then (1 : ℝ) else 0) ≤
+        ∑ p ∈ univ ×ˢ range k, f p O :=
     fun O ↦ by
       have h0 : ∀ p, 0 ≤ f p O := fun p ↦ by simp only [hf]; split_ifs <;> norm_num
       split_ifs with h
+      swap
       · exact sum_nonneg fun p _ ↦ h0 p
-      · obtain ⟨⟨y, t⟩, hx⟩ := exists_reach_of_not_isCompatible (τ := r) hM h
+      · obtain ⟨⟨y, t⟩, hx⟩ := h
         have h2 : t.val / r < k := Nat.div_lt_of_lt_mul ((ZMod.val_lt t).trans_eq (mul_comm k r))
         have h3 : ((t.val / r * r : ℕ) : ZMod (k * r)) + ((t.val % r : ℕ) : ZMod (k * r)) = t := by
           rw [← Nat.cast_add, Nat.div_add_mod', ZMod.natCast_zmod_val]
@@ -354,6 +386,21 @@ theorem not_isCompatible_le {k r : ℕ} [NeZero (k * r)] (γ : Fin d → K) {α 
     Fintype.card_fin]
   push_cast
   ring
+
+open scoped Classical in
+/-- **Clusters that do not fit to a twist** are improbable if long connections are, uniformly in the
+number `r` of the time steps in a unit of time. -/
+theorem not_isCompatible_le {k r : ℕ} [NeZero (k * r)] (γ : Fin d → K) {α β θ : ℝ} (hα : 0 < α)
+    (hβ : 0 < β) (hr : 0 < r) {n : ℕ} (hM : 2 * (n + 1) < M)
+    (hθ : ∀ x : Vertex d M (k * r), radiusProb K ends (dist (r : ℝ))
+      (odds (Fintype.card K) α β r) n x ≤ θ) :
+    mean (clusterWeight K ends (odds (d := d) (M := M) (T := k * r) (Fintype.card K) α β r) ∅)
+      (fun O ↦ if IsCompatible γ O then 0 else 1) ≤ M ^ d * k * (Real.exp β * θ) := by
+  have hq : (0 : ℝ) < Fintype.card K := Nat.cast_pos.2 Fintype.card_pos
+  refine (mean_mono (clusterWeight_pos (odds_pos hq hα hβ (Nat.cast_pos.2 hr)) ∅) fun O ↦ ?_).trans
+    (exists_reach_le (K := K) hα hβ hr hθ)
+  split_ifs with h1 h2 h2
+  exacts [zero_le_one, le_rfl, le_rfl, (h2 (exists_reach_of_not_isCompatible hM h1)).elim]
 
 end LGT.SpaceTime
 
