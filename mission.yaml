@@ -94,8 +94,9 @@ tasks:
       converges in infinite volume (LGT.YangMills.exists_glueball_matrix_infinite), and the mass gap of the infinite
       lattice is known to second order (LGT.YangMills.exists_mass_gap_second_order) and is the energy of a glueball at rest
       (LGT.YangMills.exists_mass_gap_at_rest). On the torus the SU(3) band splits at first order into two parts
-      (LGT.YangMills.exists_glueball_splitting). Also open are the limit and the
-      dependence on the momentum for other N.
-      Done when: Lean proves a uniform zero-flux gap across all a > l |beta|, sharper bounds on l, or that the Bloch matrix
-      of the glueball converges for infinite volume for other N.
+      (LGT.YangMills.exists_glueball_splitting), and the mass gap of the infinite lattice is known to first order
+      for SU(3) (LGT.YangMills.exists_mass_gap_three) and to leading order for SU(N), N >= 2
+      (LGT.YangMills.exists_mass_gap_specialUnitary). Also open is the dependence on the momentum for N >= 3.
+      Done when: Lean proves a uniform zero-flux gap across all a > l |beta|, sharper bounds on l, or the second
+      order of the glueball energies for SU(3).
     why: Closes the remaining spectral questions on the confined side of 2D Z2 and in the one-particle sector of SU(N).

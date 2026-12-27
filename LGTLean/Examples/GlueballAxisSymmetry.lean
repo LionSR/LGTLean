@@ -3,9 +3,10 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
-import LGTLean.Examples.GlueballPlaneWaves
+import LGTLean.Examples.GlueballHopping
 import LGTLean.Models.YangMills.AxisPermutation
 import LGTLean.Models.YangMills.AxisReflection
+import LGTLean.Models.YangMills.GlueballPlaneWaves
 
 /-!
 # The permutations of the axes on the glueballs of `SU(2)`
@@ -48,7 +49,7 @@ omit [μ.IsMulLeftInvariant] in
 state by a phase and preserves the band. -/
 theorem IsLinkBasis.IsGlueballBand.exists_symmetry_phase
     (h : hb.IsGlueballBand (fun _ ↦ β) a θ K g Ψ E Φ t lam) (ha : 0 < a) (hg : 0 < g)
-    (hsm : K * (θ / a) * (3 + g) ≤ g / 2) (hsm' : 4 * (K * θ) ≤ bandGap a g)
+    (hsm : K * (θ / a) * (4 * c + g) ≤ g / 2) (hsm' : 4 * (K * θ) ≤ bandGap a c g)
     {S : ConfigL2 ((Fin D → ZMod L) × Fin D) κ →L[ℂ] ConfigL2 ((Fin D → ZMod L) × Fin D) κ}
     (hS : IsEnergySymmetry (fun x ↦ ∑ e, a * ev (x e)) (∑ p : PlaquetteIndex L D,
       hb.magneticOperator β (hypercubicSquares L D p).2.steps)
@@ -59,17 +60,20 @@ theorem IsLinkBasis.IsGlueballBand.exists_symmetry_phase
         (Submodule.span ℂ (Set.range Φ)) S := by
   have h1 : 4 * (K * θ) ≤ a * (g / 2) :=
     hsm'.trans (mul_le_mul_of_nonneg_left (min_le_right _ _) ha.le)
-  have h2 : 4 * (K * θ) ≤ a * 3 :=
+  have h2 : 4 * (K * θ) ≤ a * (4 * c) :=
     hsm'.trans (mul_le_mul_of_nonneg_left (min_le_left _ _) ha.le)
-  have h3 : a * (3 + g / 2) ≤ (1 - K * (θ / a)) * (a * (3 + g)) := by
+  have h3 : a * (4 * c + g / 2) ≤ (1 - K * (θ / a)) * (a * (4 * c + g)) := by
     have h5 := mul_le_mul_of_nonneg_left hsm ha.le
     linarith
   have h4 : 0 < a * g := mul_pos ha hg
+  have h7 : 0 < a * (4 * c) := by
+    rw [h.four_mul_casimir]
+    positivity
   have hE0 : ∀ k, k ≠ 0 → E k ≠ E 0 := fun k hk h5 ↦ by
     have h6 := (abs_le.1 (h.energy k hk)).1
     rw [h5] at h6
     linarith
-  have hEγ : ∀ k, E k < E 0 + (1 - K * (θ / a)) * (a * (3 + g)) := fun k ↦ by
+  have hEγ : ∀ k, E k < E 0 + (1 - K * (θ / a)) * (a * (4 * c + g)) := fun k ↦ by
     by_cases hk : k = 0
     · rw [hk]
       linarith
@@ -84,7 +88,7 @@ theorem IsLinkBasis.IsGlueballBand.exists_symmetry_phase
 /-- **The permutations of the axes on the ground state and on the band.** -/
 theorem IsLinkBasis.IsGlueballBand.exists_axis_phase
     (h : hb.IsGlueballBand (fun _ ↦ β) a θ K g Ψ E Φ t lam) (ha : 0 < a) (hg : 0 < g)
-    (hsm : K * (θ / a) * (3 + g) ≤ g / 2) (hsm' : 4 * (K * θ) ≤ bandGap a g) :
+    (hsm : K * (θ / a) * (4 * c + g) ≤ g / 2) (hsm' : 4 * (K * θ) ≤ bandGap a c g) :
     ∃ ω : Equiv.Perm (Fin D) → ℂ, (∀ σ, ‖ω σ‖ = 1) ∧
       (∀ σ, relabelL2 (axisLinks L σ) (Ψ 0) = ω σ • Ψ 0) ∧
       ∀ σ, IsEnergySymmetry (fun x ↦ ∑ e, a * ev (x e)) (∑ p : PlaquetteIndex L D,
@@ -98,9 +102,9 @@ theorem IsLinkBasis.IsGlueballBand.exists_axis_phase
 
 omit [μ.IsMulLeftInvariant] in
 /-- **A symmetry that permutes the operators `tr U_p` permutes the projections `g_p`**, up to the
-phase of the ground state, and also the vectors `y_p = (H - E_0 - 3 a) g_p`. -/
+phase of the ground state, and also the vectors `y_p = (H - E_0 - 4 a c) g_p`. -/
 theorem IsLinkBasis.IsCreatedFrame.map_created
-    (hc : hb.IsCreatedFrame β a θ K Ψ E Φ ζ g' y)
+    (hc : hb.IsCreatedFrame id (fun _ ↦ false) β a θ K Ψ E Φ ζ g' y)
     {S : ConfigL2 ((Fin D → ZMod L) × Fin D) κ →L[ℂ] ConfigL2 ((Fin D → ZMod L) × Fin D) κ}
     (hS : IsEnergySymmetry (fun x ↦ ∑ e, a * ev (x e)) (∑ p : PlaquetteIndex L D,
       hb.magneticOperator β (hypercubicSquares L D p).2.steps)
@@ -124,8 +128,10 @@ theorem IsLinkBasis.IsCreatedFrame.map_created
         exact Subtype.ext (inner_self_eq_zero.1 h3.symm)
       obtain ⟨u, hu⟩ := (LinearMap.injective_iff_surjective.1 hA) ⟨v, hvW⟩
       exact ⟨u, u.property, congrArg Subtype.val hu⟩
-    have h2 := hc.inner_sub_eq_zero p' v hvW
-    have h3 := hc.inner_sub_eq_zero p u hu
+    have h2 : ⟪v, hb.loopOperator (orientedSteps p' false) (Ψ 0) - g' p'⟫_ℂ = 0 :=
+      hc.inner_sub_eq_zero p' v hvW
+    have h3 : ⟪u, hb.loopOperator (orientedSteps p false) (Ψ 0) - g' p⟫_ℂ = 0 :=
+      hc.inner_sub_eq_zero p u hu
     rw [← hS.inner, huv, map_sub] at h3
     have h4 : S (hb.loopOperator (orientedSteps p false) (Ψ 0)) =
         z • hb.loopOperator (orientedSteps p' false) (Ψ 0) := by
@@ -142,14 +148,14 @@ theorem IsLinkBasis.IsCreatedFrame.map_created
       rw [inner_sub_right, inner_smul_right, h3, h2, mul_zero, sub_zero]
     exact (sub_eq_zero.1 (inner_self_eq_zero.1 h5)).symm
   refine ⟨h1, ?_⟩
-  have h2 : ∀ p x, (y p + ((E 0 + 3 * a : ℝ) : ℂ) • g' p) x =
+  have h2 : ∀ p x, (y p + ((E 0 + 4 * a * c : ℝ) : ℂ) • g' p) x =
       ((∑ e, a * ev (x e) : ℝ) : ℂ) * g' p x + (∑ p : PlaquetteIndex L D,
         hb.magneticOperator β (hypercubicSquares L D p).2.steps) (g' p) x := fun p x ↦ by
-    change y p x + ((E 0 + 3 * a : ℝ) : ℂ) * g' p x = _
+    change y p x + ((E 0 + 4 * a * c : ℝ) : ℂ) * g' p x = _
     rw [hc.energy, sub_add_cancel]
   have h3 := hS.energy (g' p) _ (h2 p)
-  have h4 : S (y p + ((E 0 + 3 * a : ℝ) : ℂ) • g' p) =
-      z • (y p' + ((E 0 + 3 * a : ℝ) : ℂ) • g' p') := by
+  have h4 : S (y p + ((E 0 + 4 * a * c : ℝ) : ℂ) • g' p) =
+      z • (y p' + ((E 0 + 4 * a * c : ℝ) : ℂ) • g' p') := by
     refine lp.ext (funext fun x ↦ ?_)
     rw [h3 x, h1, map_smul]
     change _ * (z * _) + z * _ = z * _

@@ -106,7 +106,9 @@ the library was expanded across 21 branches in seven main directions:
    lattice to the second order for every `D ≥ 2`, `LGT.YangMills.exists_mass_gap_at_rest` shows that it is
    the energy of a glueball at rest, with quadratic bounds of the energy in the momentum from both sides,
    `LGT.YangMills.exists_glueball_splitting` splits the `SU(3)` band on the torus into the parts
-   `(16/3) a ± |β|` with an error `O(θ²/a)`,
+   `(16/3) a ± |β|` with an error `O(θ²/a)`, `LGT.YangMills.exists_mass_gap_three` gives the mass gap
+   `(16/3) a - |β| + O(θ²/a)` of the infinite `SU(3)` lattice, `LGT.YangMills.exists_mass_gap_specialUnitary`
+   the value `4 a C_F + O(θ)` for `SU(N)`, `N ≥ 2`, both attained and for every `D ≥ 2`,
    and `LGT.FermionChain.exists_unique_groundState`
    proves ground-state uniqueness for `SU(N)` chains at every coupling without a cutoff.
 4. **From perturbative windows to sharp transitions and positive temperature:** exact `a < l |β|`

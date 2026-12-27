@@ -110,11 +110,8 @@ theorem IsLinkBasis.IsGlueballBand.exists_sum_eq
   refine ⟨_, fun q ↦ ?_, h1⟩
   rw [← h1 q, ← Equiv.sum_comp (Equiv.neg (Fin D → ZMod L))]
   refine Finset.sum_congr rfl fun z _ ↦ Finset.sum_congr rfl fun q' _ ↦ ?_
-  have h2 := h.shift_matrix z (-z, q) (0, q')
-  have h3 : plaquetteShift z ((-z, q) : PlaquetteIndex L D) = (0, q) :=
-    Prod.ext (neg_add_cancel z) rfl
-  have h4 : plaquetteShift z ((0, q') : PlaquetteIndex L D) = (z, q') := Prod.ext (zero_add z) rfl
-  rw [h3, h4] at h2
+  have h2 := h.shift_matrix z (-z) q 0 q'
+  rw [neg_add_cancel, zero_add] at h2
   rw [Equiv.neg_apply, ← h2, ← h.isHermitian.apply]
   exact Complex.conj_re _
 

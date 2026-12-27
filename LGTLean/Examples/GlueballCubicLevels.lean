@@ -112,18 +112,18 @@ theorem blochMatrix_zero_eq_restMatrix : blochMatrix t (0 : Fin 3 → ℂ) = res
 
 /-- **A frame at rest is symmetric.** -/
 theorem IsLinkBasis.IsGlueballBand.exists_symmetric_frame (hL : 5 ≤ L) (ha : 0 < a) (hg : 0 < g)
-    (hK : 0 ≤ K) (hθ : 0 ≤ θ) (hsm : K * (θ / a) * (3 + g) ≤ g / 2)
-    (hsm' : 4 * (K * θ) ≤ bandGap a g)
+    (hK : 0 ≤ K) (hθ : 0 ≤ θ) (hsm : K * (θ / a) * (4 * c + g) ≤ g / 2)
+    (hsm' : 4 * (K * θ) ≤ bandGap a c g)
     (hN : Fintype.card (Directions 3) * (K * (θ / a) * distanceSum 3 (1 / 8)) ≤ 1 / 8)
     (h : hb.IsGlueballBand (fun _ ↦ β) a θ K g Ψ E Φ t lam)
-    (hc : hb.IsCreatedFrame β a θ K Ψ E Φ ζ g' y)
+    (hc : hb.IsCreatedFrame id (fun _ ↦ false) β a θ K Ψ E Φ ζ g' y)
     {N : Matrix (Directions 3) (Directions 3) ℂ}
     (hNf : ∀ q', ∑ x, y (x, q') = ∑ q, N q q' • ∑ x, g' (x, q)) :
     ∃ α β, N = symmetricMatrix (Directions 3) α β := by
   have : Fact (1 < L) := ⟨by omega⟩
   have hbd := norm_sum_projections_sq_mem (g' := g') (by positivity : 0 ≤ K * (θ / a))
-    hc.half_le_norm (IsLinkBasis.norm_projection_le (hb := hb) (h.orthonormal.norm_eq_one 0)
-      hc.mem_span hc.inner_sub_eq_zero) hN hc.norm_inner_sub_le
+    hc.half_le_norm (IsLinkBasis.norm_projection_le (hb := hb) (dir := id) (ori := fun _ ↦ false)
+      (h.orthonormal.norm_eq_one 0) hc.mem_span hc.inner_sub_eq_zero) hN hc.norm_inner_sub_le
   obtain ⟨ω, hω1, hω, hW⟩ := h.exists_axis_phase ha hg hsm hsm'
   have h1 := fun σ p ↦ hc.map_created (hW σ) (hω σ) (hb.relabelL2_axisLinks_loopOperator σ p)
   exact exists_eq_symmetricMatrix fun σ q q' ↦ frame_axis hbd (σ := σ) (z := ω σ)
@@ -131,8 +131,8 @@ theorem IsLinkBasis.IsGlueballBand.exists_symmetric_frame (hL : 5 ≤ L) (ha : 0
 
 /-- **The two levels of one glueball at rest** on the cubic torus. -/
 theorem IsLinkBasis.IsGlueballBand.exists_rest_levels (hL : 5 ≤ L) (ha : 0 < a) (hg : 0 < g)
-    (hK : 0 ≤ K) (hθ : 0 ≤ θ) (hsm : K * (θ / a) * (3 + g) ≤ g / 2)
-    (hsm' : 4 * (K * θ) ≤ bandGap a g)
+    (hK : 0 ≤ K) (hθ : 0 ≤ θ) (hsm : K * (θ / a) * (4 * c + g) ≤ g / 2)
+    (hsm' : 4 * (K * θ) ≤ bandGap a c g)
     (hN : Fintype.card (Directions 3) * (K * (θ / a) * distanceSum 3 (1 / 8)) ≤ 1 / 8)
     (h : hb.IsGlueballBand (fun _ ↦ β) a θ K g Ψ E Φ t lam) :
     ∃ (G : Directions 3 → ConfigL2 ((Fin 3 → ZMod L) × Fin 3) κ)
@@ -156,16 +156,18 @@ theorem IsLinkBasis.IsGlueballBand.exists_rest_levels (hL : 5 ≤ L) (ha : 0 < a
         75 * (K * (θ ^ 3 / a ^ 2) * distanceSum 3 (1 / 4)) := by
   classical
   have : Fact (1 < L) := ⟨by omega⟩
+  have hrest := h.norm_restMatrix_sub_le hL hK hθ
+  rw [← h.energy_eq] at hrest ⊢
   obtain ⟨ζ, g', y, hc⟩ := h.exists_isCreatedFrame
   have hbd := norm_sum_projections_sq_mem (g' := g') (by positivity : 0 ≤ K * (θ / a))
-    hc.half_le_norm (IsLinkBasis.norm_projection_le (hb := hb) (h.orthonormal.norm_eq_one 0)
-      hc.mem_span hc.inner_sub_eq_zero) hN hc.norm_inner_sub_le
+    hc.half_le_norm (IsLinkBasis.norm_projection_le (hb := hb) (dir := id) (ori := fun _ ↦ false)
+      (h.orthonormal.norm_eq_one 0) hc.mem_span hc.inner_sub_eq_zero) hN hc.norm_inner_sub_le
   obtain ⟨ω, hω1, hω, hW⟩ := h.exists_axis_phase ha hg hsm hsm'
   obtain ⟨A, hA, hAN⟩ := h.exists_frame hc.mem_span hc.inner_sub_eq_zero hc.energy hbd (χ := 1)
     (k := 0) (fun μ ↦ by simp)
   simp only [_root_.one_apply, one_smul] at hAN
   obtain ⟨α, γ, hsymm⟩ := h.exists_symmetric_frame hL ha hg hK hθ hsm hsm' hN hc hAN
-  set e : ℝ := E 0 + 3 * a with he
+  set e : ℝ := E 0 + 4 * a * c with he
   have hD : 0 ≤ distanceSum 3 (1 / 4) := tsum_nonneg fun r ↦ by positivity
   -- the levels
   obtain ⟨eA, eE, hA1, hE1, hA2, hE2⟩ := exists_symmetric_levels (B := restMatrix t)
@@ -173,7 +175,7 @@ theorem IsLinkBasis.IsGlueballBand.exists_rest_levels (hL : 5 ≤ L) (ha : 0 < a
       rw [← symmetricMatrix_add_smul_one, ← hsymm, inv_mul_sub_smul_mul hA, sub_add_cancel,
         charpoly_inv_mul_mul hA, blochMatrix_zero_eq_restMatrix])
     (c := 4 / 21 * ((2 * β.re) ^ 2 / a)) (by positivity) (by positivity)
-    (h.norm_restMatrix_sub_le hL hK hθ)
+    hrest
   set G : Directions 3 → ConfigL2 ((Fin 3 → ZMod L) × Fin 3) κ := fun q ↦ ∑ x, g' (x, q) with hG
   -- the energies of the combinations
   have hen : ∀ (u : Directions 3 → ℂ) x, ((∑ e, a * ev (x e) : ℝ) : ℂ) * (∑ q, u q • G q) x +
@@ -220,7 +222,6 @@ theorem IsLinkBasis.IsGlueballBand.exists_rest_levels (hL : 5 ≤ L) (ha : 0 < a
     rw [map_sum, Finset.smul_sum]
     refine Finset.sum_congr rfl fun q _ ↦ ?_
     rw [map_smul, h.shift_basis, smul_comm, ← add_assoc]
-    rfl
   refine ⟨G, ω, eA, eE, ?_, fun q ↦ Submodule.sum_mem _ fun x _ ↦ hc.mem_span _, fun v q ↦ ?_,
     hω, fun σ q ↦ ?_, fun S hS ↦ ?_, fun x ↦ ?_, fun u hu x ↦ ?_, ?_, ?_⟩
   · refine Fintype.linearIndependent_iff.2 fun u hu q ↦ congrFun (eq_zero_of_sum_planeWave hbd 1 u
@@ -278,9 +279,9 @@ omit [DecidableEq ι'] [∀ J, Fintype (d J)] [∀ J, DecidableEq (d J)] in
 /-- **The two levels of one glueball at rest in infinite volume.** -/
 theorem IsLinkBasis.IsInfiniteBlochMatrix.exists_rest_levels {K' : ℝ}
     {M : (Fin 3 → ℂ) → Matrix (Directions 3) (Directions 3) ℂ}
-    (hM : hb.IsInfiniteBlochMatrix β a θ K g K' M) (ha : 0 < a) (hg : 0 < g)
-    (hK : 0 ≤ K) (hθ : 0 ≤ θ) (hsm : K * (θ / a) * (3 + g) ≤ g / 2)
-    (hsm' : 4 * (K * θ) ≤ bandGap a g)
+    (hM : hb.IsInfiniteBlochMatrix id (fun _ ↦ false) β a θ K g K' M) (ha : 0 < a) (hg : 0 < g)
+    (hK : 0 ≤ K) (hθ : 0 ≤ θ) (hsm : K * (θ / a) * (4 * c + g) ≤ g / 2)
+    (hsm' : 4 * (K * θ) ≤ bandGap a c g)
     (hN : Fintype.card (Directions 3) * (K * (θ / a) * distanceSum 3 (1 / 8)) ≤ 1 / 8)
     (hband : ∀ (L : ℕ) [NeZero L], 5 ≤ L → ∃ (m : ℕ)
       (Ψ : Fin (m + 1) → ConfigL2 ((Fin 3 → ZMod L) × Fin 3) (Σ J, d J × d J))
@@ -302,22 +303,23 @@ theorem IsLinkBasis.IsInfiniteBlochMatrix.exists_rest_levels {K' : ℝ}
     have : NeZero (L₀ + 5) := ⟨by omega⟩
     obtain ⟨m, Ψ, E, Φ, t, lam, h⟩ := hband (L₀ + 5) (by omega)
     obtain ⟨ζ, g', y, hc⟩ := h.exists_isCreatedFrame
-    obtain ⟨A, -, hAN, hclose⟩ := hL₀ (by omega) (by omega) h hc 0 h0 1 fun μ ↦ by simp
+    obtain ⟨A, -, hAN, hclose⟩ := hL₀ (by omega) (by omega) h.toIsCovariantBand hc 0 h0 1 fun μ ↦
+      by simp
     simp only [_root_.one_apply, one_smul] at hAN
     obtain ⟨α, γ, hsymm⟩ := h.exists_symmetric_frame (by omega) ha hg hK hθ hsm hsm' hN hc hAN
     rw [hsymm] at hclose
     have h1 := hclose (axisDirections σ q) (axisDirections σ q')
     have h2 := hclose q q'
     have h3 : M 0 (axisDirections σ q) (axisDirections σ q') - M 0 q q' =
-        (symmetricMatrix (Directions 3) α γ - (M 0 - ((3 * a : ℝ) : ℂ) • 1)) q q' -
-          (symmetricMatrix (Directions 3) α γ - (M 0 - ((3 * a : ℝ) : ℂ) • 1))
+        (symmetricMatrix (Directions 3) α γ - (M 0 - ((4 * a * c : ℝ) : ℂ) • 1)) q q' -
+          (symmetricMatrix (Directions 3) α γ - (M 0 - ((4 * a * c : ℝ) : ℂ) • 1))
             (axisDirections σ q) (axisDirections σ q') := by
       simp only [Matrix.sub_apply, Matrix.smul_apply, Matrix.one_apply, symmetricMatrix,
         Matrix.of_apply, EmbeddingLike.apply_eq_iff_eq]
       ring
     rw [h3, zero_add]
     exact (_root_.norm_sub_le _ _).trans (by linarith)
-  obtain ⟨N, hNh, hNc, hNn⟩ := hM.exists_isHermitian hK hθ hband 0
+  obtain ⟨N, hNh, hNc, hNn⟩ := hM.exists_isHermitian_second hK hθ hband 0
   have hz : (fun μ ↦ ((0 : Fin 3 → ℝ) μ : ℂ)) = 0 := by
     funext μ
     simp
@@ -401,7 +403,7 @@ theorem exists_glueball_levels_cubic [MeasurableSpace (specialUnitaryGroup (Fin 
             |eA - (E 0 + 3 * a - 71 / 105 * ((2 * β.re) ^ 2 / a))| ≤ K'' * (θ ^ 3 / a ^ 2) ∧
             |eE - (E 0 + 3 * a - 11 / 105 * ((2 * β.re) ^ 2 / a))| ≤ K'' * (θ ^ 3 / a ^ 2)) ∧
         ∃ M : (Fin 3 → ℂ) → Matrix (Directions 3) (Directions 3) ℂ,
-          hb.IsInfiniteBlochMatrix β a θ K g K' M ∧
+          hb.IsInfiniteBlochMatrix id (fun _ ↦ false) β a θ K g K' M ∧
           ∃ eA eE : ℝ, M 0 = symmetricMatrix (Directions 3) eE ((eA - eE) / 3) ∧
             |eA - (3 * a - 71 / 105 * ((2 * β.re) ^ 2 / a))| ≤ K'' * (θ ^ 3 / a ^ 2) ∧
             |eE - (3 * a - 11 / 105 * ((2 * β.re) ^ 2 / a))| ≤ K'' * (θ ^ 3 / a ^ 2) := by
@@ -413,7 +415,9 @@ theorem exists_glueball_levels_cubic [MeasurableSpace (specialUnitaryGroup (Fin 
   have hbl : 0 < blochConstant K 3 := by
     rw [blochConstant]
     positivity
-  obtain ⟨x₁, hx₁, Hx⟩ := exists_coupling_bound 3 hK hbl hg le_rfl
+  obtain ⟨x₁, hx₁, Hx⟩ := exists_coupling_bound (Fintype.card (Fin 2)) 3
+    (Fintype.card (Directions 3))
+    (c := fundamentalCasimir (Fin 2)) (by rw [fundamentalCasimir_two]; norm_num) hK hbl hg le_rfl
   refine ⟨b, C, o, hb, hR, min x₀ x₁, K, blochConstant K 3, 75 * (K * distanceSum 3 (1 / 4)), g,
     lt_min hx₀ hx₁, hK, hbl, by positivity, hg, ?_⟩
   intro β a θ ha hθ hθx hβ
@@ -431,7 +435,9 @@ theorem exists_glueball_levels_cubic [MeasurableSpace (specialUnitaryGroup (Fin 
     rw [h10] at h8 h9
     exact ⟨Ψ, E, Φ, t, lam, G, ω, eA, eE, h, h1, h2, h3, h4, h5, hr, h6, h7, h8, h9⟩
   · obtain ⟨M, hM⟩ := hb.exists_isInfiniteBlochMatrix (K := K) (g := g) (θ := θ) hR hT hs hg hK.le
-      hθ.le m1 m2 m3 fun L _ hL ↦ ⟨_, hband L hL⟩
+      hθ.le m1 m2 m3 fun L _ hL ↦ by
+        obtain ⟨Ψ, E, Φ, t, lam, h⟩ := hband L hL
+        exact ⟨_, Ψ, E, Φ, t, lam, h.toIsCovariantBand⟩
     obtain ⟨eA, eE, h1, h2, h3⟩ := hM.exists_rest_levels ha hg hK.le hθ.le m1 m2 m3
       fun L _ hL ↦ ⟨_, hband L hL⟩
     rw [← mul_assoc] at h2 h3

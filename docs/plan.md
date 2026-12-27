@@ -4487,7 +4487,7 @@ matrix, bounded on a strip uniformly in the volume (`Examples/GlueballDispersion
 and in two dimensions the dispersion relation, with its minimum at the momentum zero (`Examples/GlueballSquareLattice.lean`,
 `LGT.YangMills.exists_glueball_dispersion_square`), which converges in infinite volume to an analytic function of the momentum
 whose values are an isolated part of the spectrum of the infinite system in the gauge-invariant sector
-(`Examples/{GlueballInfiniteDispersion,GlueballSpectrum,GlueballIsolated}.lean`,
+(`Examples/{GlueballInfiniteDispersion,GlueballIsolated}.lean`,
 `LGT.YangMills.exists_glueball_dispersion_infinite`; without gauge theory
 `Reduction/{AsymptoticVectors,AsymptoticBand,BandResolvent,BlochLimit,LimitVectors,WavePacket}.lean`). The mass for `SU(2)` to the second order is
 `3a + (3/35)(2 Re β)²/a` in two dimensions (`Models/YangMills/PlaquetteSquareSU2.lean`). In three dimensions
@@ -4496,15 +4496,19 @@ the three states at rest are `3a - (71/105)(2 Re β)²/a` and twice `3a - (11/10
 all with the parity `+` by the reflections (`Examples/GlueballCubicLevels.lean`, `LGT.YangMills.exists_glueball_levels_cubic`;
 `Models/YangMills/{LatticeSymmetry,AxisReflection}.lean`). In every
 dimension the matrix of one glueball at a momentum converges in infinite volume, and its eigenvalues are the lowest part of the
-spectrum (`Examples/{GlueballPlaneWaves,GlueballSecondOrderMatrix,GlueballInfiniteMatrix}.lean`,
-`LGT.YangMills.exists_glueball_matrix_infinite`; without gauge theory
-`Reduction/{BlochFrame,BlochMatrixLimit,WavePacketFrame}.lean`). The mass gap of the infinite lattice for `SU(2)` to the second
+spectrum (`Examples/{GlueballSecondOrderMatrix,GlueballInfiniteSecondOrder}.lean`,
+`LGT.YangMills.exists_glueball_matrix_infinite`; for every compact group with bands of one glueball on all tori
+`Models/YangMills/Glueball{Projections,Limit,PlaneWaves,InfiniteMatrix,Spectrum,Isolated}.lean`,
+`LGT.YangMills.exists_infinite_spectrum`; without gauge theory
+`Reduction/{BlochFrame,BlochMatrixLimit,RestrictedSpectrum,WavePacketFrame}.lean`). The mass gap of the infinite lattice for `SU(2)` to the second
 order, every `D ≥ 2`: `Examples/GlueballMass.lean`, `LGT.YangMills.exists_mass_gap_second_order`. It is the energy of a glueball
 at rest, and the least energy at the momentum `k` exceeds it by an amount between two multiples of `Σ_μ (1 - cos k_μ)`
 (`Examples/{GlueballRestMinimum,GlueballRestEnergy}.lean`, `LGT.YangMills.exists_mass_gap_at_rest`; without gauge theory
 `Reduction/BlochMinimum.lean`). For `SU(3)` the band splits in the first
 order into two parts at `(16/3) a ± |β|`: `Examples/GlueballSplitting.lean`, `LGT.YangMills.exists_glueball_splitting`
-(`Models/YangMills/PlaquetteTriples.lean`). Next: the infinite volume for `N ≥ 3`, quarks; record in
+(`Models/YangMills/PlaquetteTriples.lean`), and the mass gap of the infinite lattice, `D ≥ 2`, is `(16/3) a - |β| + O(θ²/a)`:
+`Examples/GlueballSplittingInfinite.lean`, `LGT.YangMills.exists_mass_gap_three`. For `SU(N)`, `N ≥ 2`, it is `4 a C_F + O(θ)`:
+`Examples/GlueballMassUnitary.lean`, `LGT.YangMills.exists_mass_gap_specialUnitary`. Next: quarks; record in
 [`conjectures/particle_spectrum.md`](conjectures/particle_spectrum.md).
 
 The defining representation of `SU(N)` is the only irreducible
