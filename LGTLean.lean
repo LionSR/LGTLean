@@ -1902,6 +1902,7 @@ import LGTLean.Net.HeightRecursion
 import LGTLean.Net.HermitianNorm
 import LGTLean.Net.HomogeneousClusters
 import LGTLean.Net.HopRepresentation
+import LGTLean.Net.HoppingClassification
 import LGTLean.Net.HoppingGraph
 import LGTLean.Net.HoppingLie
 import LGTLean.Net.InfiniteVolumeRegister
