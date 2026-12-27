@@ -26,10 +26,10 @@ loops. All charges and classes occur (`LGT.Z2.exists_linkSigns`). `S_j` commutes
 of the couplings, and its gap is at least that of the ferromagnet
 (`LGT.Ising.exists_uniform_signed_gap`).
 
-**Limits.** The gap is that inside one class. The lowest levels of the four classes need not be
-equal; that they are exponentially close to each other is proved for no charges only
-(`LGT.Z2.HasToricCodeOrder`). Nothing is said about the order of the levels of different
-distributions of charges, about the infinite plane, about `κ = l |β|`, or about a second field. See
+**Limits.** The gap is that inside one class. That the lowest levels of the four classes are
+exponentially close to each other is `LGT.Z2.exists_chargeLevels`, the infinite plane is treated in
+`LGT.Z2.exists_chargeStates_plane`, and the energies of different distributions of charges in
+`LGT.Z2.exists_chargeEnergy`. Nothing is said about `κ = l |β|`, or about a second field. See
 `docs/conjectures/static_charge_sectors.md`.
 -/
 

@@ -55,25 +55,25 @@ theorem cellPoint_injective {R : BoxVertex n × Fin 3 → Prop} :
   exact Nat.cast_injective (R := ℤ) (congrFun (Prod.ext_iff.1 h).1 j)
 
 /-- The coefficient of a chain at an integer point. -/
-def coeff {R : BoxVertex n × Fin 3 → Prop} [DecidablePred R] (c : {l // R l} → 𝔽)
-    (q : (Fin 3 → ℤ) × Fin 3) : 𝔽 := ∑ l, if cellPoint l = q then c l else 0
+def coeff {M : Type*} [AddCommMonoid M] {R : BoxVertex n × Fin 3 → Prop} [DecidablePred R]
+    (c : {l // R l} → M) (q : (Fin 3 → ℤ) × Fin 3) : M := ∑ l, if cellPoint l = q then c l else 0
 
 section
 
-variable {R : BoxVertex n × Fin 3 → Prop} [DecidablePred R]
+variable {M : Type*} [AddCommMonoid M] {R : BoxVertex n × Fin 3 → Prop} [DecidablePred R]
 
-theorem coeff_cellPoint (c : {l // R l} → 𝔽) (l : {l // R l}) : coeff c (cellPoint l) = c l := by
+theorem coeff_cellPoint (c : {l // R l} → M) (l : {l // R l}) : coeff c (cellPoint l) = c l := by
   rw [coeff, sum_eq_single l (fun l' _ h ↦ ite_eq_right fun g ↦ h (cellPoint_injective g))
     fun h ↦ (h (mem_univ l)).elim, ite_eq_left rfl]
 
-theorem exists_of_coeff_ne_zero {c : {l // R l} → 𝔽} {q : (Fin 3 → ℤ) × Fin 3}
+theorem exists_of_coeff_ne_zero {c : {l // R l} → M} {q : (Fin 3 → ℤ) × Fin 3}
     (h : coeff c q ≠ 0) : ∃ l, cellPoint l = q ∧ c l ≠ 0 := by
   obtain ⟨l, -, hl⟩ := exists_ne_zero_of_sum_ne_zero h
   by_cases h1 : cellPoint l = q
   · exact ⟨l, h1, fun g ↦ hl (by rw [ite_eq_left h1, g])⟩
   · exact (hl (ite_eq_right h1)).elim
 
-theorem coeff_comp {F : (Fin 3 → ℤ) × Fin 3 → 𝔽} (hF : ∀ q, F q ≠ 0 → ∃ l : {l // R l},
+theorem coeff_comp {F : (Fin 3 → ℤ) × Fin 3 → M} (hF : ∀ q, F q ≠ 0 → ∃ l : {l // R l},
     cellPoint l = q) : coeff (fun l : {l // R l} ↦ F (cellPoint l)) = F := by
   funext q
   by_cases h : ∃ l : {l // R l}, cellPoint l = q
@@ -364,9 +364,10 @@ theorem toLinks_boxBoundary (S : BoxPlaq n → 𝔽) :
     simp only [boundary, toPlaquettes]
     ring
 
-theorem coeff_injective {R : BoxVertex n × Fin 3 → Prop} [DecidablePred R] :
-    Function.Injective (coeff (R := R)) := fun c c' h ↦ funext fun l ↦ by
-  rw [← coeff_cellPoint c, h, coeff_cellPoint]
+theorem coeff_injective {M : Type*} [AddCommMonoid M] {R : BoxVertex n × Fin 3 → Prop}
+    [DecidablePred R] : Function.Injective (coeff (M := M) (R := R)) :=
+  fun c c' h ↦ funext fun l ↦ by
+    rw [← coeff_cellPoint c, h, coeff_cellPoint]
 
 /-! ### Cells in a sub-box -/
 

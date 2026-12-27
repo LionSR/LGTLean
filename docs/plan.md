@@ -3134,7 +3134,11 @@ Stage 16, started:
   `LGT.AbelianPotts.exists_planeState` (`Examples/AbelianPlane/`). **No topological order for `a > a_c`**, `a_c = λ b`:
   `LGT.AbelianPotts.exists_criticalCoupling_iff`, `LGT.AbelianPotts.exists_criticalRatio` (`Examples/AbelianOrderEnds.lean`,
   with `Net/{CoverPaths,LoopTraces,TimeDecay,LoopDecay}.lean`); for `ℤ₂` it is the known point,
-  `LGT.Z2.exists_abelian_topologicalOrder_iff` (`Examples/Z2Square/AbelianComparison.lean`). Next: the second field
+  `LGT.Z2.exists_abelian_topologicalOrder_iff` (`Examples/Z2Square/AbelianComparison.lean`). The second field, in progress:
+  a good shell determines the conditional law for every finite abelian group, `LGT.CubicCells.group_mean_congr_of_isGood`
+  (`Net/GroupShell.lean`, with `Net/{OrientedBox,OrientedCells,OrientedShell,GroupChains,GroupClusters}.lean`), and the
+  comparison theorems for general factors (`Net/{FactorClusters,ShellIteration}.lean`); next: the influence in one box, rare
+  bad shells, the traces (section 5.1 of the note)
 - [x] no low state of the toric code in two fields is prepared from a product state by a circuit of bounded depth, up to a
   distance of `1/(2L)`: `LGT.Z2.exists_lowStates_not_circuit` (`Examples/Z2Square/LongRangeEntanglement.lean`); open: a
   distance that does not depend on `L`, additional qubits
@@ -3162,8 +3166,13 @@ Stage 16, started:
 - [x] the couplings of an Ising model with arbitrary signs at the distance `r` change the ground-state mean of a local
   operator by at most `C e^{-c r}`, uniformly in the volume, if the ferromagnet with the same bounds has a gap:
   `LGT.Ising.exists_change_le` (`Examples/{SignedIsingLocality,SignedIsingBox}.lean`), from
-  `ManyBody.exists_distant_change_le` (`Net/DistantChange.lean`, belongs in QICLean). Next: one limit state on the plane for every
-  distribution of charges, and the energy of distant charges, section 10 of `docs/conjectures/static_charge_sectors.md`
+  `ManyBody.exists_distant_change_le` (`Net/DistantChange.lean`, belongs in QICLean)
+- [x] one limit state on the plane for every distribution of static charges, `LGT.Z2.exists_chargeStates_plane`, and for one
+  charge `LGT.Z2.exists_isolatedChargeState` (`Examples/Z2Square/{ChargeMeans,ChargeStates,ChargeLimit,ChargeTranslation,ChargePlane}.lean`).
+- [x] the energy of distant static charges is additive up to an exponentially small error, and the four classes have exponentially
+  close lowest levels for every distribution: `LGT.Z2.exists_pairEnergy`, `LGT.Z2.exists_chargeEnergy`,
+  `LGT.Z2.exists_chargeLevels` (`Examples/Z2Square/{ChargeEnergy,ChargePairEnergy,ChargeLevels}.lean`).
+  Next: a gap on the plane at fixed charges, section 10 of `docs/conjectures/static_charge_sectors.md`
 - [x] the four levels and the uniform gap for the toric code in a second field `h Σ_e Z_e`, on the space of all states, for
   all `0 < a < l |β|`, every `J > 0` and all `|h| ≤ h₀(a, β, J)`, with constants common to these `h`:
   `LGT.Z2.exists_uniformTwoFieldOrder` (`Examples/Z2Square/TwoFieldOrder.lean`). The levels are carried from `h = 0` by an
@@ -3198,7 +3207,10 @@ Stage 16, started:
   in QICLean)
 - [x] **a corner of the ground-state energy per plaquette for every finite group of large order**, abelian or not, in `d = 2`:
   `LGT.GroupElement.exists_corner_large_group` (`Examples/LargeGroupTransition.lean`); open: gaps and string tension on the
-  two sides, that for abelian groups the corner is the critical coupling of the levels, `d ≥ 3`
+  two sides, `d ≥ 3`. For abelian groups the corner is the end of topological order, with order at every `b > b_c` and at no
+  `b < b_c`: `LGT.AbelianPotts.exists_corner_eq_end`, `LGT.AbelianPotts.exists_corner_eq_critical`
+  (`Examples/{LargeAbelianOrder,LargeAbelianPhases}.lean`). Next: one gapped ground state and a string tension for `b < b_c`,
+  section 4.2 of `docs/conjectures/large_group_quantum_transition.md`
 - [x] a first-order transition in finite volume for finite abelian groups of large order with the electric energy
   `a Σ_e (1 - P_e)`, without the magnetic term: `LGT.GroupElement.exists_first_order_transition`
   (`Examples/AbelianFirstOrder.lean`; the Potts model without gauge theory in

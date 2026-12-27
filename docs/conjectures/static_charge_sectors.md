@@ -1,12 +1,12 @@
 # Static charges: a gap in every charge sector, and one state for every set of charges
 
-**Status.** December 2026. *Checked by one independent AI reader; no human expert.* The reader found no error that breaks a statement; the repairs are included, and have not been read again. **In Lean:** Lemma 1 in the form of section 2 (e), Theorem 1 (section 4), and Corollary 0, the gap for all static charges in the gauge theory. **On paper only:** Theorems 2 and 3 with their corollaries, that is, everything about the infinite plane and about the energies of different charges. Lemma 1 is known, and so is Theorem 1 according to the abstract of a recent preprint; see the references there. This note replaces Claim 4 of `isolated_charges.md`. The argument there (cuts and renewal along the world line) is not needed: Lemma 1, a bound of C. M. Newman, is shorter and proves more.
+**Status.** December 2026. *Checked by one independent AI reader; no human expert.* The reader found no error that breaks a statement; the repairs are included, and have not been read again. **In Lean:** Lemma 1 in the form of section 2 (e), Theorem 1 (section 4), Corollary 0, the gap for all static charges in the gauge theory, and, by a proof that the reader has not seen, Theorem 2 and Corollary 1 (section 5): one limit state on the plane for every set of charges; and Theorem 3 (section 6): the energy of two or more distant charges, and four nearly equal levels for all static charges. **On paper only:** the strong form of Lemma 1 (2.1), Corollaries 2 and 3, the groups of charges that are close to each other in section 6, and section 7. Lemma 1 is known, and so is Theorem 1 according to the abstract of a recent preprint; see the references there. This note replaces Claim 4 of `isolated_charges.md`. The argument there (cuts and renewal along the world line) is not needed: Lemma 1, a bound of C. M. Newman, is shorter and proves more.
 
 **Result in short.** `h = 0` and `κ < l|β|`, the whole region with topological order.
 
 * *Every* distribution of static charges, also one with a positive density, has in each of the four classes on the torus a simple lowest level and a gap `≥ c`, with one `c > 0` for all tori, classes and charges.
-* On the plane every distribution of charges has one limit state. At a point it depends on the charges at the distance `r` only by `e^{-c r}`.
-* The energy of a pair converges to `2ε` exponentially fast in the distance.
+* On the plane every distribution of charges has one limit state. At a point it depends on the charges at the distance `r` only by `e^{-c r}`. (In Lean.)
+* The energy of a pair converges to `2ε` exponentially fast in the distance, and for every distribution of charges the lowest levels of the four classes are exponentially close to each other. (In Lean.)
 
 ## 1. The model
 
@@ -26,7 +26,7 @@ Every `j : links → {±1}` occurs, for `s_v = Π_{e ∋ v} j_e`. Two sign patte
 
 **Space and time.** For the time step `η = 1/(m+1)`, `exp(-H_j)` is the limit of `(e^{-ηV_j} e^{ηb ΣF})^{m+1}`. This is an Ising model on `plaquettes × times`, with the couplings `ηκ j_e` in space, and `K` in time, `e^{-2K} = tanh(ηb)`. The couplings in time are positive. *All signs are in the couplings; the weights are positive.*
 
-**Input (I).** For `κ < l|β|` the ferromagnetic model, all `j_e = 1`, satisfies the finite criterion: there are `M, R` and infinitely many `m` such that in a box of `M + 1` plaquettes and the time `R + 1` there is a set `S` and `x₀ ∈ S` with `Σ (exit weight) ≤ 1/2` (Lean: `LGT.GroupElement.HasFiniteCriterion`, `hasFiniteCriterion_of_lt`, `LGT.Z2.IsGoodStep`). It is used only in sections 5 and 6. If the spins of a set `Y` are fixed to `+`, and every point of `Y` has from `z` at least the distance `d` in space or in time, then
+**Input (I).** For `κ < l|β|` the ferromagnetic model, all `j_e = 1`, satisfies the finite criterion: there are `M, R` and infinitely many `m` such that in a box of `M + 1` plaquettes and the time `R + 1` there is a set `S` and `x₀ ∈ S` with `Σ (exit weight) ≤ 1/2` (Lean: `LGT.GroupElement.HasFiniteCriterion`, `hasFiniteCriterion_of_lt`, `LGT.Z2.IsGoodStep`). It is used below only for the paper proof of Corollary 3. If the spins of a set `Y` are fixed to `+`, and every point of `Y` has from `z` at least the distance `d` in space or in time, then
 
 `⟨μ_z⟩^{+ on Y} ≤ 2 e^{-c₀ d}`,   (1.2)
 
@@ -70,9 +70,11 @@ If `e` is closed, `φ_{G,Y}` is `φ_{G',Y}`; if `e` is open, it is `φ_{G',Y∪y
 
 (d) **The bound is due to C. M. Newman**, *Disordered Ising systems and random cluster representations*, in G. Grimmett (ed.), Probability and Phase Transition, Kluwer 1994, pp. 247–260, Theorem 2 and formulas (3.5), (3.6), read at the source by another session: for any real couplings the influence of the boundary, and the truncated correlations, are bounded by those of the ferromagnetic model with the couplings `|K_e|`. The proof there couples the random clusters bond by bond. For a wider class of models see also K. S. Alexander, L. Chayes, Commun. Math. Phys. 189, 447 (1997), proof of Theorem 3 (the reader saw this passage, not all of its hypotheses). The proof here is by induction over the bonds, for general `f` and `Y`.
 
-(e) *In Lean* (`Net/SignedInfluence.lean`), for finite graphs with fields and couplings of two spins: `LGT.Ising.abs_signedMean_sub_le_magnetization`, which is (2.1) with the larger bound `Σ_{z ∈ B} ⟨μ_z⟩^{+ on Y}` on the right side; and `LGT.Ising.abs_signedMean_mul_sub_le_magnetization`, the bound for `⟨f g⟩ - ⟨f⟩⟨g⟩`. This form is enough for Theorem 1, where `B` is one time slice. It is not enough for Theorems 2 and 3, where `B` contains lines in time; there (2.3) and the random clusters are needed, which are not in Lean.
+(e) *In Lean* (`Net/SignedInfluence.lean`), for finite graphs with fields and couplings of two spins: `LGT.Ising.abs_signedMean_sub_le_magnetization`, which is (2.1) with the larger bound `Σ_{z ∈ B} ⟨μ_z⟩^{+ on Y}` on the right side; and `LGT.Ising.abs_signedMean_mul_sub_le_magnetization`, the bound for `⟨f g⟩ - ⟨f⟩⟨g⟩`. This form is enough for Theorem 1, where `B` is one time slice, and everything in Lean below uses Lemma 1 only through Theorem 1. Corollary 3 uses the strong form with (2.3) for lines in time; it is not in Lean.
 
 ## 3. Operators inserted at a time
+
+*Used for Corollary 3 only.*
 
 Let `A` be an operator on the spins of a finite set `Q` of plaquettes, at the time `0`. Take `U = Q × [-1, 1]`, and let `∂U` be the spins at `Q × {±1}` and those of the neighbours of `Q` during `[-1, 1]`: at most `n_Q` lines and points. Given the spins `τ` on `∂U`, the insertion of `A` replaces the weight `⟨a|T₁T₂|a'⟩` by `⟨a|T₁ A T₂|a'⟩`, where `a, a'` are the spins at the times `±1`, and `T₁`, `T₂` are the products over the time steps, on the space of dimension `2^{|Q|}`. With `v` the sum of `κ` over the links at `Q`,
 
@@ -108,19 +110,33 @@ The constants `C`, `D` may be as large as they like: only the rate counts.
 
 ## 5. Only the charges nearby matter
 
-**Theorem 2.** Let `0 < κ < l|β|`. For every `r` there is `C_r` such that: let `O` be a neutral operator on a square `D` of side `r`; let `s`, `s'` be charges on tori of the sides `L, L' ≥ L₀`, equal up to the distance `n < min(L, L')/2 - 1` from `D`; and take any classes. Then, for the lowest states,
+**Theorem 2 (Lean: `LGT.Z2.exists_inner_sub_le`).** Let `0 < κ < l|β|`. There are `C`, `c₀ > 0` and `L₀` such that the following holds. Let `s`, `s'` be charges on tori of the sides `L, L' ≥ L₀`, with `L, L' ≥ 2m + 5`, that agree in the box `|x_μ| ≤ m`. Let `ψ`, `ψ'` be lowest states in `ℋ_s`, `ℋ_{s'}`, of norm one, for any values of `J`. Then for all finite sets `G`, `F` of links that start in the box `|x_μ| ≤ r`, `r + 1 ≤ m`, and `O = Π_{e ∈ G} Z_e Π_{e ∈ F} X_e`,
 
-`|⟨O⟩_{s} - ⟨O⟩_{s'}| ≤ C_r ‖O‖ e^{-c₀ n}`.
+`|⟨O⟩_ψ - ⟨O⟩_{ψ'}| ≤ C (2r + 3)⁴ e^{-c₀ (m - r - 1)}`.   (5.1)
 
-*Proof.* The set of the points up to the distance `n` has the side `r + 2n` and need not be a disc in the torus. Take instead the distance `n' = n - r/2 - 3`, for which it is one; the difference is absorbed in `C_r`, and if `n' ≤ 0` there is nothing to prove. After a change of variables `j = j'` in this disc. `O` acts on the spins of a set `Q` of plaquettes, in the same way in both models. Let `Y` be the spins, at all times, that are at a distance of more than `n' - 2` from `D`. So `Y` begins inside the region where `j = j'`, and all links with an end outside `Y` have the same signs in both models. By remark (b), (3.1), (2.1) and (2.3) the two means of `g_O` differ by at most `2 K_Q ‖O‖ (2n_Q/a) e^{-c₀(n' - 4)}`, for free ends at `±N`. Let `m → ∞`, then `N → ∞`; the vector `1` is not orthogonal to the lowest vectors, since all are positive. (`g_O` may be complex: apply (2.1) to `Re(e^{iθ} g_O)`.) ∎
+The constants do not depend on the charges, also not on their number. If the lowest levels of several classes coincide, `ψ` may be a superposition of them.
 
-**Corollary 1 (one state for every set of charges).** For every `s : ℤ² → {±1}`, also with infinitely many charges, there is a state `ω_s` of the quasi-local algebra of the plane such that: for charges `s_L` on tori that agree with `s` on balls with radii that go to infinity, the lowest states in any classes converge to `ω_s`. For neutral `O` on a square of side `r`
+*Proof.* It needs neither section 3 nor (2.1) with the connection probability, which an earlier version used; only the gap of Theorem 1 enters.
 
-`|ω_s(O) - ω_{s'}(O)| ≤ C_r ‖O‖ e^{-c₀ n}` if `s = s'` up to the distance `n` from the square.
+(a) *A distant coupling.* Let `H_x = b Σ_p (1 - F_p) - Σ_e x_e μ_p μ_q` be the Ising model with *real* couplings, `|x_e| ≤ K_e`. If the ferromagnet with the couplings `K` has a gap `g`, all `H_x` have a gap of at least `g` (Theorem 1, for weaker couplings too). Change one coupling `x_e` along a line inside `[-K_e, K_e]`: the gap stays open. So the mean of an operator `A` on the spins in `Z` changes by at most `C (|Z| + 1) ‖A‖ e^{-c r}`, `r` the distance of `e` from `Z` (`ManyBody.exists_distant_change_le`, `LGT.Ising.exists_update_le`).
 
-In particular `|ω_v(O) - ω(O)| ≤ C_r ‖O‖ e^{-c₀ d(v, O)}` for one charge at `v`. *Every* limit as in `LGT.Z2.exists_isolatedCharge` is `ω_v`, without a subsequence. If the lowest levels of several classes coincide, a lowest state may be a superposition; a neutral local operator does not connect classes, so its mean is a convex combination, and the statement holds as well.
+(b) *From the torus to a box.* Switch off all couplings outside of a box, one after the other. The number of links at the distance `r` grows like `r`, so the sum of the errors is still exponentially small (`LGT.Ising.exists_change_le`, `LGT.Ising.exists_torus_box_le`). Then the spins outside do not interact with those in the box, and the mean is that in the box with free ends (`LGT.Ising.groundMean_extendMatrix`).
 
-*Proof.* For neutral `O` by Theorem 2 the expectations are a Cauchy sequence. A general local `O` is the sum of its neutral part and of parts that anticommute with some `A_v`; these have the expectation `0` in the states of `ℋ_s`. ∎
+(c) *In the box* the signs `j` are determined by `s` up to a change of variables, and `Π_{e ∈ F} j_e ⟨F_S B_F⟩` does not see this change (`LGT.Ising.exists_boxPotential`, `LGT.Ising.signedLoopMean_gauge`). So the numbers for the two tori agree in the box (`LGT.Ising.exists_two_tori_le`).
+
+(d) *Back to the gauge theory.* If `G` has an odd number of links at some vertex, `O` anticommutes with some `A_v` and both means are zero. Otherwise `G` is the boundary of a finite set `S` of plaquettes, and `Π_{e ∈ G} Z_e = Π_{p ∈ S} W_p` (`LGT.Z2.exists_plaquettes`, `LGT.Z2.prod_eq_prod_plaquetteSign`). So `O` does not connect different classes, and by duality its mean in `ψ` is a convex combination of four numbers as in (c), one for each class (`LGT.Z2.IsLowestChargeEnergy.exists_weights`). ∎
+
+**Where the rate comes from.** An exponential rate needs a word, since the filters in time that carry one ground space to another exactly decay only faster than every power. Here only means in a *unique* ground state are compared, for a change of the Hamiltonian by at most a quarter of the gap `Δ` in each step. The filter is a Gaussian of the variance `h`. It is not exact: the error is `e^{-hΔ²/2}`. Cutting it off at the time `T` costs `e^{-T²/(2h)}`. Up to the time `T` the change of the Hamiltonian spreads by the bound of Lieb and Robinson, which costs `e^{wT - r}`. With `T` proportional to `r` and `h = T/Δ` all three are exponentially small in `r`. The velocity `w` depends on the couplings `x_e` only: terms on single sites can have any size, so the transverse field `b` does not enter. The number of steps is about `8K/Δ`, whatever `r` is. *The method is not new.* That a local change of a gapped Hamiltonian changes its ground state locally is due to Bachmann, Michalakis, Nachtergaele and Sims, arXiv:1102.0842, by the spectral flow; with an exponential rate it is due to De Roeck and Schütz, *Local Perturbations Perturb -Exponentially- Locally*, arXiv:1501.04571. What is used in addition is that the gap stays open along the whole way, for all signs, and this is the comparison of Theorem 1.
+
+**Corollary 1 (one state for every set of charges; Lean: `LGT.Z2.exists_chargeStates_plane`).** For every `s : ℤ² → {±1}`, also with infinitely many charges, there is a state `ω_s` of the quasi-local algebra of the plane such that: for lowest states on tori whose size goes to infinity, with charges `s_L` that converge to `s` at every vertex, the expectation values of all quasi-local operators converge to those in `ω_s`. If `s = s'` in the box of size `m` around `z`, then for the products `O` in the box of size `r` around `z`
+
+`|ω_s(O) - ω_{s'}(O)| ≤ C (2r + 3)⁴ e^{-c₀ (m - r - 1)}`.   (5.2)
+
+`ω_s` is a ground state among the states with the charges `s`, for every `J`; a translation of the operators is a translation of the charges; `ω_1` is the gapped state of `LGT.Z2.exists_planeState`. In particular (`LGT.Z2.exists_isolatedChargeState`) *every* limit as in `LGT.Z2.exists_isolatedCharge` is one state `ω_v`, without a subsequence, and far from `v` it is exponentially close to the vacuum.
+
+*Proof.* The states on the plane are compact, so one sequence of tori has a convergent subsequence; by Theorem 2 all sequences have its limit on the products `O`, and the finite combinations of these are dense. (5.2) at `z = 0` is Theorem 2 in the limit; the translations of the torus give it for all `z`. ∎
+
+*For a general local operator* `O` in the box of size `r`, not a product, the constant in (5.2) is multiplied by a number that depends on `r` and `‖O‖`, since there are finitely many products. This form is not stated in Lean.
 
 **Corollary 2 (gap at fixed charges).** In the representation of `ω_s` let `𝒦_s` be the closure of the `O Ω`, `O` local and neutral. The Hamiltonian, normalized by `H Ω = 0`, preserves `𝒦_s`; there `0` is a simple eigenvalue, and there is no spectrum in `(0, c)`.
 
@@ -132,23 +148,27 @@ In particular `|ω_v(O) - ω(O)| ≤ C_r ‖O‖ e^{-c₀ d(v, O)}` for one char
 
 Let `E(s)` be the lowest energy in `ℋ_s`, `E₀ = E(1)`, and `h_X` the terms `κ(1 - X_e)` and `-b W_p`. In a class `E_j = Σ_X ⟨h_X⟩_j`. By Theorem 2, for `h_X` far from the charges the summand is that of the vacuum up to an exponentially small error.
 
-**Theorem 3.** Let `0 < κ < l|β|`, and `ε = 2J + Σ_X (ω_v(h_X) - ω(h_X))`; the sum converges absolutely and does not depend on `v`. For `L ≥ L₀` and charges at `v ≠ w`, with `|v - w|` the distance on the torus,
+**Theorem 3 (Lean: `LGT.Z2.exists_pairEnergy`, `LGT.Z2.exists_chargeEnergy`, `LGT.Z2.exists_chargeLevels`).** Let `0 < κ < l|β|`, and `ε = 2J + Σ_X (ω_v(h_X) - ω(h_X))`; the sum converges absolutely and does not depend on `v`. There are `C`, `c > 0` and `L₀` such that for `L ≥ L₀`, charges at `v ≠ w`, and all `J`, with `|v - w|` the distance on the torus,
 
-`|E(v, w) - E₀ - 2ε| ≤ C e^{-c|v - w|} + C L² e^{-cL}`.   (6.1)
+`|E(v, w) - E₀ - 2ε| ≤ C e^{-c|v - w|}`.   (6.1)
 
-The lowest levels of the four classes for the same charges differ by at most
+More generally, for a set `A` of at least two charges `|E(A) - E₀ - |A| ε| ≤ C Σ_{v ≠ w ∈ A} e^{-c|v - w|}`, the sum over the ordered pairs.
 
-`C L² e^{-cL}`,   (6.2)
+For every distribution of static charges with `Π_v s_v = 1` the lowest levels of the four classes differ by at most
 
-with `C`, `c > 0` independent of the charges. Moreover `ε ≥ 2J`.
+`C e^{-cL}`,   (6.2)
 
-*Proof.* (6.2): in Theorem 2 with `s = s'` one can take `n = L/2 - 3` for every `X`, and there are `3L²` terms.
+with `C`, `c > 0` independent of the charges; with Corollary 0 every `ℋ_s` has four levels that are exponentially close to each other, one in each class, and in each class all others are at least `c' > 0` higher. Moreover `ε ≥ 2J`.
 
-(6.1): the term `-J Σ_v A_v` gives `4J`. Let `f(X) = ⟨h_X⟩_{vw} - ⟨h_X⟩_1 - (ω_v - ω)(h_X) - (ω_w - ω)(h_X)`, with `X` as a point of the plane near `v`, or `w`. Let `X` be nearer to `v` than to `w`; then `d = d(X, w) ≥ |v - w|/2`. The charges `{v, w}` and `{v}` agree up to the distance `min(d, L/2)`, so the first and the third summand cancel up to `C e^{-c min(d, L/2)}`; the second one and `ω(h_X)` cancel up to `C e^{-cL/2}`; and the last bracket is at most `C e^{-cd}`. The sum over `X` is at most `C' Σ_{d ≥ |v-w|/2} d e^{-cd} + C L² e^{-cL/2}`, and the terms of the plane that are not on the torus are of the same order. Rename `c`.
+*Proof.* The energy of a lowest state is the sum over the vertices `u` of the means of the three terms at `u`, and `-J Σ_v s_v` (`LGT.Z2.energy_eq_sum`).
 
-`ε ≥ 2J`: by Griffiths' inequality `⟨1, e^{-NH_j} 1⟩ ≤ ⟨1, e^{-NH_1} 1⟩`, `H_1` for all `j_e = 1`. So `E_j ≥ E_{j=1}`, that is `E(v, w) - E₀ ≥ 4J`. ∎
+(6.2): in Theorem 2, for the lowest states of two classes with the same charges (`LGT.Z2.exists_inner_sub_le_of_hasSignedMeans`), one can take `m = (L - 5)/2` around every `u`, and there are `L²` vertices. The factor `L²` is absorbed in the exponential.
 
-**Groups of charges.** For a finite set `s'` of `k` charges in the plane, `k` even or odd, let `E(s') = 2Jk + E_m(s')`, `E_m(s') = Σ_X (ω_{s'} - ω)(h_X)`; the sum converges absolutely. The same proof gives for charges on a torus in groups at mutual distances `≥ d`: the energy above `E₀` is the sum of the `E(s')` of the groups, up to `C e^{-cd}` with `C` depending on the numbers of charges and the diameters of the groups; the error that depends on `L` is absorbed, since `d ≤ L`. *There is no force between distant charges, up to an exponentially small one.*
+(6.1): the term `-J Σ_v A_v` gives `4J`. For a vertex `u` let `δ_v(u)` be the energy that one charge at `v` on the plane adds to the terms at `u`, and `f(u)` the energy of the terms at `u` with charges at `v`, `w` minus that without charges. Let `w` be at least as far from `u` as `v`, at the distance `d` (the larger one of the coordinates). The charges `{v, w}` and `{v}` agree in the box of size `d - 1` around `u`, and this box fits on the torus up to a few steps, since `d ≤ L/2`. So `|f(u) - δ_v(u) - δ_w(u)| ≤ C e^{-c d}`, where `δ_w(u)` itself is of this order. Now `d ≥ |v - w|/2` and `d ≥ |u - v|`, up to the choice of the norm, so the sum over `u` is at most `C' e^{-c|v - w|/4}`. The parts of the plane that are not on the torus are at least at the distance `L/2 ≥ |v - w|/2` from the charge. For more than two charges the same holds with the nearest charge to `u` for `v`, and the others contribute one term each.
+
+`ε ≥ 2J` (`LGT.Z2.energy_one_le`): let `φ` be a state with charges `s`. The absolute values of its coefficients in the basis of the `Z_e` are those of a state without charges, since a gauge transformation changes `φ` only by signs. The means of the `W_p` are the same, and those of the `X_e` are not smaller. So `E(v, w) - E₀ ≥ 4J` for all `v ≠ w`; let `|v - w| → ∞`. ∎
+
+**Groups of charges close to each other (on paper).** For a finite set `s'` of `k` charges in the plane, `k` even or odd, let `E(s') = 2Jk + E_m(s')`, `E_m(s') = Σ_X (ω_{s'} - ω)(h_X)`; the sum converges absolutely. The same proof gives for charges on a torus in groups at mutual distances `≥ d`: the energy above `E₀` is the sum of the `E(s')` of the groups, up to `C e^{-cd}` with `C` depending on the numbers of charges and the diameters of the groups; the error that depends on `L` is absorbed, since `d ≤ L`. *There is no force between distant charges, up to an exponentially small one.*
 
 ## 7. All local operators
 
@@ -170,9 +190,9 @@ For small `J` this is open: one needs `E_m(s') ≥ ε_m` for three charges, a mo
 ## 9. Points that need the most care
 
 1. Lemma 1: the same `q` for `τ` and `τ'`; that `m_τ` is a mean with data on `Y ∪ {y}`, also for the part `⟨f⟩^τ_{G'}` where `y` is not fixed; and the use of Griffiths' inequality with negative data.
-2. Section 3: the bounds are uniform in the time step, and `∂U` has infinitely many points for `η → 0`, which is why (2.3) needs the random clusters and not the sum over the points.
-3. The iteration of (1.2) for a set `Y` of any shape, on the torus.
-4. Theorem 2: only the charges in the ball matter, not the class. A path of reversed signs may pass through the ball if it is removed by a change of variables.
+2. Section 3 (Corollary 3 only): the bounds are uniform in the time step, and `∂U` has infinitely many points for `η → 0`, which is why (2.3) needs the random clusters and not the sum over the points.
+3. The iteration of (1.2) for a set `Y` of any shape, on the torus (Corollary 3 only).
+4. Theorem 2: only the charges in the ball matter, not the class. A path of reversed signs may pass through the ball if it is removed by a change of variables. (Checked in Lean.)
 
 ## 10. In Lean, and what is missing
 
@@ -185,5 +205,12 @@ For small `J` this is open: one needs `E_m(s') ≥ ε_m` for three charges, a mo
 | the gap for all signs on the torus | `LGT.Ising.exists_uniform_signed_gap` | `Examples/SignedIsingGap.lean` |
 | (1.1): signs on the links and duality; all charges and classes occur | `LGT.Z2.hamiltonian_signOp_torusDualityMap`, `LGT.Z2.dualFourier_signedDualHamiltonian`; `LGT.Z2.exists_linkSigns` | `Examples/Z2Square/ChargeSectors.lean` |
 | Corollary 0 | `LGT.Z2.exists_chargeClass_gap` | `Examples/Z2Square/ChargeSectors.lean` |
+| Theorem 2 (a) | `ManyBody.exists_distant_change_le`, `LGT.Ising.exists_change_le` | `Net/DistantChange.lean`, `Examples/SignedIsingLocality.lean` |
+| Theorem 2 (b), (c) | `LGT.Ising.groundMean_extendMatrix`; `LGT.Ising.signedLoopMean_gauge`; `LGT.Ising.exists_two_tori_le` | `Examples/SignedIsingBox.lean`, `SignedIsingGauge.lean`, `SignedIsingTorus.lean` |
+| Theorem 2 (d) | `LGT.Z2.IsLowestChargeEnergy.exists_weights`; `LGT.Z2.exists_plaquettes` | `Examples/Z2Square/ChargeMeans.lean`, `PlaneLoops.lean` |
+| Theorem 2 | `LGT.Z2.exists_inner_sub_le` | `Examples/Z2Square/ChargeStates.lean` |
+| Corollary 1 | `LGT.Z2.exists_chargeStates`; `LGT.Z2.exists_chargeStates_plane`, `LGT.Z2.exists_isolatedChargeState` | `Examples/Z2Square/ChargeLimit.lean`, `ChargePlane.lean` |
+| translations of the torus | `LGT.Z2.HasSignedMeans.translate`, `LGT.Z2.twoFieldHamiltonian_translate` | `Examples/Z2Square/ChargeTranslation.lean` |
+| Theorem 3 | `LGT.Z2.exists_pairEnergy`, `LGT.Z2.exists_chargeEnergy`; `LGT.Z2.exists_chargeLevels`; `LGT.Z2.energy_eq_sum`, `LGT.Z2.energy_one_le` | `Examples/Z2Square/ChargePairEnergy.lean`, `ChargeLevels.lean`, `ChargeEnergy.lean` |
 
-Missing: Lemma 1 with the connection probability, (1.2) for a general `Y`, section 3, and with them Theorems 2 and 3; and the limit state with a gap for neutral operators.
+Missing: Corollary 2, for which the limit state with a gap for neutral operators is needed; Lemma 1 with the connection probability, (1.2) for a general `Y` and section 3, and with them Corollary 3; and section 7.

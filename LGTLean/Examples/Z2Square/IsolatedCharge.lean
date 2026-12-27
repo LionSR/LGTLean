@@ -692,12 +692,14 @@ at two vertices.
   of `ω`.
 
 **For `κ > l |β|`**: `E₁ - E₀ ≥ σ d + 4 J`, `σ > 0`, for two charges at the distance `d ≤ r` on
-every torus of the side `L ≥ L₀(r)`. So the energies go to infinity if a charge is isolated in this way.
+every torus of the side `L ≥ L₀(r)`. So the energies go to infinity if a charge is isolated in this
+way.
 
 For `κ > l |β|` there are states of the plane with one charge as well, by compactness, and they are
 disjoint from the states without charges for the same reason. What distinguishes the two phases is
 the energy, and it is a property of the approximating states. Nothing is said about `κ = l |β|`,
-about the uniqueness of `ω_v`, or about a gap above it. -/
+or about a gap above `ω_v`. That `ω_v` is the only limit, without a subsequence, is
+`LGT.Z2.exists_isolatedChargeState`. -/
 theorem exists_isolatedCharge : ∃ l : ℝ, 0 < l ∧ ∀ {a β : ℝ}, 0 < a → β < 0 →
     (HasTopologicalOrder a (2 * |β|) ↔ a < l * |β|) ∧
     (a < l * |β| → ∀ J : ℝ, 0 < J → ∃ C : ℝ,

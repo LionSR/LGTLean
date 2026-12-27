@@ -14,7 +14,7 @@ time. Suppose that `0` is joined to a point with a coordinate `x_i` in space wit
 at most `θ(|x_i|)`, for all times. Then (`LGT.SpaceTime.prob_far_le`) the probability that `0` is
 joined to the distance `n + 1` is at most
 
-`2 Σ_{W < |x| ≤ n} θ(|x|) + (1 - δ)^J + 2 d (2n + 1)^d (2J + 1) α θ(n)`,
+`2 Σ_{W < k ≤ n} (2k + 1)^d θ(k) + (1 - δ)^J + 2 d (2n + 1)^d (2J + 1) α θ(n)`,
 
 for all `W, J ≤ n`, where `δ > 0` depends on `W`, `d` and the couplings only
 (`LGT.SpaceTime.cutConst`), not on `τ`, `n` and `J`. So it is small if `θ` decays exponentially.

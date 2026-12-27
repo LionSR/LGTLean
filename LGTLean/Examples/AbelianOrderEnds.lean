@@ -24,8 +24,8 @@ torus, for a finite abelian group `G` with more than one element.
 Topological order (`LGT.AbelianPotts.HasTopologicalOrder`) means `|G|²` levels with exponentially
 close energies, a gap that is uniform in `L`, and no local operator that distinguishes them. Of this
 only the energies are used here (`LGT.AbelianPotts.HasLevels`). So for `a > a_c` the
-energies of the electric fluxes are not exponentially close, or there is no uniform gap; the theorem
-does not say which.
+energies of the electric fluxes are not exponentially close, or there is no uniform gap (this is
+`¬HasLevels` in `LGT.AbelianPotts.exists_criticalCoupling_iff`); the theorem does not say which.
 
 *Proof.* On a torus with `T = k L²` units of time the traces of `e^{-T H}` over the gauge-invariant
 states with and without an electric flux are equal up to a factor `1 - e^{-c L}`. In terms of the
@@ -33,8 +33,10 @@ clusters this says that a loop around the torus has a probability of at most `C 
 (`LGT.SpaceTime.eventually_prob_loop_le`). Then the clusters decay below `a`
 (`LGT.SpaceTime.decays_of_loops`). The uniqueness of an infinite cluster is not used.
 
-**Limits.** Nothing is said at `a = a_c`; for `ℤ₂` there is no order there
-(`LGTLean/Examples/Z2Square/AbelianComparison.lean`). No string tension is proved for `a > a_c`.
+**Limits.** Topological order is a statement for all large `L`. For `a > a_c` it is not excluded
+here that the levels are of this form along a sequence of sizes `L`. Nothing is said at `a = a_c`;
+for `ℤ₂` there is no order there (`LGTLean/Examples/Z2Square/AbelianComparison.lean`). No string
+tension is proved for `a > a_c`.
 -/
 
 open Finset Filter Matrix
@@ -358,22 +360,24 @@ theorem decays_of_hasTopologicalOrder [Nontrivial G] {a b : ℝ} (ha : 0 < a) (h
 
 /-- **The end of the topological order.** For every finite abelian group with more than one element
 and every `b > 0` there is `a_c > 0` such that there is topological order for all `0 < a < a_c` and
-for no `a > a_c`; and `a_c` is the point where the clusters of the dual Potts model cease to
+for no `a > a_c`; there already the energies are not those of topological order
+(`¬HasLevels`). And `a_c` is the point where the clusters of the dual Potts model cease to
 decay. -/
 theorem exists_criticalCoupling_iff [Nontrivial G] {b : ℝ} (hb : 0 < b) : ∃ ac : ℝ, 0 < ac ∧
     (∀ a, 0 < a → a < ac → HasTopologicalOrder G a b ∧
       Decays (Dual G) 2 (Fintype.card (Dual G)) b b (Real.log (a / b) / 2)) ∧
-    ∀ a, ac < a → ¬HasTopologicalOrder G a b ∧
+    ∀ a, ac < a → ¬HasLevels G a b ∧ ¬HasTopologicalOrder G a b ∧
       ¬Decays (Dual G) 2 (Fintype.card (Dual G)) b b (Real.log (a / b) / 2) := by
   obtain ⟨ac, hac, h1, h2⟩ := exists_criticalCoupling (G := G) hb
   have h3 : ∀ a, ac < a →
       ¬Decays (Dual G) 2 (Fintype.card (Dual G)) b b (Real.log (a / b) / 2) := fun a ha ↦ by
     obtain ⟨κ, -, h3⟩ := h2 a ha
     exact (h3 a ha le_rfl).1
-  refine ⟨ac, hac, h1, fun a ha ↦ ⟨fun H ↦ ?_, h3 a ha⟩⟩
+  have h0 : ∀ a, ac < a → ¬HasLevels G a b := fun a ha H ↦ ?_
+  · exact ⟨ac, hac, h1, fun a ha ↦ ⟨h0 a ha, fun H ↦ h0 a ha H.hasLevels, h3 a ha⟩⟩
   obtain ⟨a', h4, h5⟩ := exists_between ha
   have ha' := hac.trans h4
-  refine h3 a' h4 (decays_of_hasTopologicalOrder (hac.trans ha) hb H ?_)
+  refine h3 a' h4 (decays_of_hasLevels (hac.trans ha) hb H ?_)
   have h6 := Real.log_lt_log (div_pos ha' hb) (div_lt_div_of_pos_right h5 hb)
   linarith
 
@@ -388,7 +392,7 @@ theorem exists_criticalRatio [Nontrivial G] : ∃ lam : ℝ, 0 < lam ∧ ∀ a b
     rw [inv_mul_cancel₀ hb.ne']
     refine (h1 _ (by positivity) ?_).1
     rwa [inv_mul_lt_iff₀ hb, mul_comm]
-  · refine (h2 (b⁻¹ * a) ?_).1 (HasTopologicalOrder.of_mul (r := b) hb ?_)
+  · refine (h2 (b⁻¹ * a) ?_).2.1 (HasTopologicalOrder.of_mul (r := b) hb ?_)
     · rwa [lt_inv_mul_iff₀ hb, mul_comm]
     · rwa [mul_inv_cancel_left₀ hb.ne', mul_one]
 
