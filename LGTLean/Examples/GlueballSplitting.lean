@@ -241,6 +241,45 @@ theorem exists_eigenstates {d : X → ℝ} {B : ℓ²(X, ℂ) →L[ℂ] ℓ²(X,
 
 end States
 
+/-- **The matrix of the band of `SU(3)` up to the second order**: `16 a / 3` and the coupling of the
+two orientations of a plaquette. -/
+theorem IsLinkBasis.IsCovariantBand.norm_sub_splittingMatrix_le
+    [MeasurableSpace (specialUnitaryGroup (Fin 3) ℂ)] [BorelSpace (specialUnitaryGroup (Fin 3) ℂ)]
+    {μ : Measure (specialUnitaryGroup (Fin 3) ℂ)} [IsProbabilityMeasure μ] [μ.IsMulLeftInvariant]
+    {ι' : Type*} [Fintype ι'] {T : ι' → lieAlgebra (specialUnitaryHom (Fin 3))} {κ : Type*}
+    {b : Module.Basis κ ℂ (Space (specialUnitaryHom (Fin 3)))} {ev : κ → ℝ} {o : κ}
+    {hb : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup T b ev o
+      (fundamentalCasimir (Fin 3))}
+    {L D : ℕ} [NeZero L] (hL : 5 ≤ L) {β : Directions D → ℂ} {a θ K g : ℝ} {m : ℕ}
+    {Ψ : Fin (m + 1) → ConfigL2 ((Fin D → ZMod L) × Fin D) κ} {E : Fin (m + 1) → ℝ}
+    {Φ : (Fin D → ZMod L) × Directions D × Bool → ConfigL2 ((Fin D → ZMod L) × Fin D) κ}
+    {t : Matrix ((Fin D → ZMod L) × Directions D × Bool)
+      ((Fin D → ZMod L) × Directions D × Bool) ℂ} {lam : (Fin D → ZMod L) → ℂ}
+    (h : hb.IsCovariantBand Prod.fst Prod.snd β a θ K g Ψ E Φ t lam)
+    (i j : PlaquetteIndex L D × Bool) :
+    ‖(t.submatrix (Equiv.prodAssoc _ _ _) (Equiv.prodAssoc _ _ _) -
+        splittingMatrix (E 0 + 16 / 3 * a) fun p : PlaquetteIndex L D ↦ β p.2) i j‖ ≤
+      K * (θ ^ 2 / a) * Real.exp (-(1 / 2 / 2 *
+        ((hypercubicNeighbours L D).dist i.1.1 j.1.1 : ℝ))) := by
+  classical
+  have hc : 4 * a * fundamentalCasimir (Fin 3) = 16 / 3 * a := by
+    rw [fundamentalCasimir, Fintype.card_fin]
+    norm_num
+    ring
+  let f : PlaquetteIndex L D × Bool ≃ (Fin D → ZMod L) × Directions D × Bool :=
+    Equiv.prodAssoc _ _ _
+  have h2 := h.first_order (f i) (f j)
+  rw [hb.firstForm_three (by omega) (fun p ↦ β p.2) ((f i).1, (f i).2.1) ((f j).1, (f j).2.1)
+    (f i).2.2 (f j).2.2, hc] at h2
+  refine (le_of_eq (congrArg norm ?_)).trans (h2.trans (le_of_eq ?_))
+  · change t (f i) (f j) - ((if i = j then ((E 0 + 16 / 3 * a : ℝ) : ℂ) else 0) + _) = _
+    rw [← sub_sub]
+    simp only [f.injective.eq_iff]
+    rfl
+  · congr 2
+    change -((hypercubicNeighbours L D).dist i.1.1 j.1.1 / 4 : ℝ) = _
+    ring
+
 /-- **The splitting of the band of one glueball of `SU(3)`** on the torus. There are an orthonormal
 basis `b` of the functions of a link and constants `x₀, K, K', g > 0` that depend on `D` only, with
 the following property. On the hypercubic torus of period `L ≥ 5` let the coupling `β_{μν}` of a
@@ -295,28 +334,11 @@ theorem exists_glueball_splitting [MeasurableSpace (specialUnitaryGroup (Fin 3) 
   intro L _ β a θ m hL ha hθ hθx hβ hm
   have : Fact (1 < L) := ⟨by omega⟩
   obtain ⟨Ψ, E, Φ, t, lam, h⟩ := H hL ha hθ hθx hβ hm
-  have hc : 4 * a * fundamentalCasimir (Fin 3) = 16 / 3 * a := by
-    rw [fundamentalCasimir, Fintype.card_fin]
-    norm_num
-    ring
   let f : PlaquetteIndex L D × Bool ≃ (Fin D → ZMod L) × Directions D × Bool :=
     Equiv.prodAssoc _ _ _
   set e : ℝ := E 0 + 16 / 3 * a with he
   -- the first order
-  have h1 : ∀ i j, ‖(t.submatrix f f - splittingMatrix e fun p : PlaquetteIndex L D ↦ β p.2) i j‖ ≤
-      K * (θ ^ 2 / a) * Real.exp (-(1 / 2 / 2 *
-        ((hypercubicNeighbours L D).dist i.1.1 j.1.1 : ℝ))) := fun i j ↦ by
-    have h2 := h.first_order (f i) (f j)
-    rw [hb.firstForm_three (by omega) (fun p ↦ β p.2) ((f i).1, (f i).2.1) ((f j).1, (f j).2.1)
-      (f i).2.2 (f j).2.2, hc] at h2
-    refine (le_of_eq (congrArg norm ?_)).trans (h2.trans (le_of_eq ?_))
-    · change t (f i) (f j) - ((if i = j then (e : ℂ) else 0) + _) = _
-      rw [← sub_sub]
-      simp only [f.injective.eq_iff]
-      rfl
-    · congr 2
-      change -((hypercubicNeighbours L D).dist i.1.1 j.1.1 / 4 : ℝ) = _
-      ring
+  have h1 := h.norm_sub_splittingMatrix_le hL
   have h2 : ∀ x : Fin D → ZMod L, ∑ j : PlaquetteIndex L D × Bool, Real.exp (-(1 / 2 / 2 *
       ((hypercubicNeighbours L D).dist x j.1.1 : ℝ))) ≤ N := fun x ↦ by
     refine (le_of_eq ?_).trans (sum_exp_dist_plaquette_le (Q := Directions D × Bool) x)

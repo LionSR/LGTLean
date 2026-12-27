@@ -194,48 +194,28 @@ theorem IsLinkBasis.latticeSymmetry_mem_invariantLinks (φ : Λ.Iso Λ) {ψ : Co
   simp only [pullConfig, φ.src_link, φ.dst_link, Function.comp_apply]
   cases φ.rev e <;> simp [mul_assoc]
 
-omit [DecidableEq V] [DecidableEq E] in
-/-- **The symmetries of the lattice commute with the electric energy.** -/
-theorem IsLinkBasis.latticeSymmetry_electric [DecidableEq ι] (hT : IsColourBasis T) (φ : Λ.Iso Λ)
-    (a : ℝ) {ψ w : ConfigL2 E κ} (hw : ∀ x, w x = ((∑ e, a * ev (x e) : ℝ) : ℂ) * ψ x)
-    (x : E → κ) : latticeSymmetry J φ w x =
-      ((∑ e, a * ev (x e) : ℝ) : ℂ) * latticeSymmetry J φ ψ x := by
+omit hJ in
+omit [μ.IsMulLeftInvariant] [DecidableEq V] [DecidableEq E] in
+/-- **An operator that maps the basis states to product states with the same energies** commutes
+with the electric energy. The functions `f y e` of the links of the image of the basis state `y` are
+eigenvectors of the electric energy of a link, up to a permutation `φ` of the links. -/
+theorem IsLinkBasis.electric_of_productState {S : ConfigL2 E κ →L[ℂ] ConfigL2 E κ}
+    (φ : E ≃ E) (f : (E → κ) → E → Space D)
+    (hS : ∀ y, S (ketL2 y) = toL2 (configBasis b V E) (productState V (f y)))
+    (hf : ∀ y e, casimir T (f y (φ e)) = (ev (y e) : ℂ) • f y (φ e)) (a : ℝ)
+    {ψ w : ConfigL2 E κ} (hw : ∀ x, w x = ((∑ e, a * ev (x e) : ℝ) : ℂ) * ψ x) (x : E → κ) :
+    S w x = ((∑ e, a * ev (x e) : ℝ) : ℂ) * S ψ x := by
   classical
-  -- the image of a basis state is a product state with the same energy
-  have h1 : ∀ y x : E → κ, latticeSymmetry J φ (ketL2 y) x ≠ 0 →
+  have h1 : ∀ y x : E → κ, S (ketL2 y) x ≠ 0 →
       ∑ e, a * ev (x e) = ∑ e, a * ev (y e) := fun y x hx ↦ by
-    let f : E → Space D := fun e' ↦ if φ.rev (φ.link.symm e') then
-      inversion D (b (y (φ.link.symm e'))) else b (y (φ.link.symm e'))
-    have hf : ∀ e, f (φ.link e) = if φ.rev e then inversion D (b (y e)) else b (y e) := fun e ↦ by
-      simp only [f, Equiv.symm_apply_apply]
-    have h2 : latticeSymmetry J φ (ketL2 y) = toL2 (configBasis b V E) (productState V f) := by
-      refine J.injective (Lp.ext ?_)
-      rw [hJ]
-      have h3 : J (ketL2 y) = waveLp V E μ hD (configBasis b V E y) := by
-        rw [← hJ, toL2_basis_eq_ketL2]
-      have h4 := (measurePreserving_pullConfig (μ := μ) φ).quasiMeasurePreserving.ae
-        (coeFn_waveLp (μ := μ) hD (configBasis b V E y))
-      filter_upwards [coeFn_latticeSymmetry (J := J) φ (ketL2 y), h4,
-        coeFn_waveLp (μ := μ) hD (productState V f)] with u k1 k2 k3
-      rw [k1, h3, k2, k3, configBasis_eq_productState, wave_productState, wave_productState,
-        ← Equiv.prod_comp φ.link fun e ↦ (f e).val (u e)]
-      refine Finset.prod_congr rfl fun e _ ↦ ?_
-      rw [hf, pullConfig]
-      cases φ.rev e <;> simp
-    rw [h2, toL2_apply, repr_productState] at hx
-    rw [← Equiv.sum_comp φ.link]
+    rw [hS, toL2_apply, repr_productState] at hx
+    rw [← Equiv.sum_comp φ]
     refine Finset.sum_congr rfl fun e _ ↦ ?_
-    have h5 := Finset.prod_ne_zero_iff.1 hx (φ.link e) (Finset.mem_univ _)
-    have h6 : casimir T (f (φ.link e)) = (ev (y e) : ℂ) • f (φ.link e) := by
-      rw [hf]
-      cases φ.rev e
-      · simpa using hb.casimir_eq (y e)
-      · simp only [ite_true]
-        rw [casimir_inversion hT, hb.casimir_eq, map_smul]
-    have h7 : ∀ h : Space D, b.repr (casimir T h) (x (φ.link e)) =
-        ev (x (φ.link e)) * b.repr h (x (φ.link e)) := fun h ↦ by
-      have h8 : (Finsupp.lapply (x (φ.link e))) ∘ₗ b.repr.toLinearMap ∘ₗ casimir T =
-          (ev (x (φ.link e)) : ℂ) • ((Finsupp.lapply (x (φ.link e))) ∘ₗ b.repr.toLinearMap) :=
+    have h5 := Finset.prod_ne_zero_iff.1 hx (φ e) (Finset.mem_univ _)
+    have h7 : ∀ h : Space D, b.repr (casimir T h) (x (φ e)) =
+        ev (x (φ e)) * b.repr h (x (φ e)) := fun h ↦ by
+      have h8 : (Finsupp.lapply (x (φ e))) ∘ₗ b.repr.toLinearMap ∘ₗ casimir T =
+          (ev (x (φ e)) : ℂ) • ((Finsupp.lapply (x (φ e))) ∘ₗ b.repr.toLinearMap) :=
         b.ext fun k ↦ by
           simp only [LinearMap.comp_apply, LinearMap.smul_apply, LinearEquiv.coe_toLinearMap,
             hb.casimir_eq, map_smul, Module.Basis.repr_self, Finsupp.lapply_apply,
@@ -244,26 +224,55 @@ theorem IsLinkBasis.latticeSymmetry_electric [DecidableEq ι] (hT : IsColourBasi
           · rw [hk]
           · rw [mul_zero, mul_zero]
       exact LinearMap.congr_fun h8 h
-    have h8 := h7 (f (φ.link e))
-    rw [h6, map_smul, Finsupp.smul_apply, smul_eq_mul] at h8
-    have h9 : ev (y e) = ev (x (φ.link e)) := 
+    have h8 := h7 (f y (φ e))
+    rw [hf, map_smul, Finsupp.smul_apply, smul_eq_mul] at h8
+    have h9 : ev (y e) = ev (x (φ e)) :=
       Complex.ofReal_injective (mul_right_cancel₀ h5 h8)
     rw [h9]
   -- expand in the basis states
-  have h2 : ∀ ψ : ConfigL2 E κ, HasSum (fun y ↦ ψ y * latticeSymmetry J φ (ketL2 y) x)
-      (latticeSymmetry J φ ψ x) := fun ψ ↦ by
-    have h3 := ((hasSum_smul_ketL2 ψ).mapL (latticeSymmetry J φ)).mapL
-      (lp.evalCLM ℂ (fun _ : E → κ ↦ ℂ) 2 x)
+  have h2 : ∀ ψ : ConfigL2 E κ, HasSum (fun y ↦ ψ y * S (ketL2 y) x) (S ψ x) := fun ψ ↦ by
+    have h3 := ((hasSum_smul_ketL2 ψ).mapL S).mapL (lp.evalCLM ℂ (fun _ : E → κ ↦ ℂ) 2 x)
     simp only [map_smul] at h3
     exact h3
   refine (h2 w).unique ?_
   refine ((h2 ψ).mul_left ((∑ e, a * ev (x e) : ℝ) : ℂ)).congr_fun ?_
   intro y
   rw [hw]
-  by_cases h : latticeSymmetry J φ (ketL2 y) x = 0
+  by_cases h : S (ketL2 y) x = 0
   · rw [h, mul_zero, mul_zero, mul_zero]
   · rw [h1 y x h]
     ring
+
+omit [DecidableEq V] [DecidableEq E] in
+/-- **The symmetries of the lattice commute with the electric energy.** -/
+theorem IsLinkBasis.latticeSymmetry_electric [DecidableEq ι] (hT : IsColourBasis T) (φ : Λ.Iso Λ)
+    (a : ℝ) {ψ w : ConfigL2 E κ} (hw : ∀ x, w x = ((∑ e, a * ev (x e) : ℝ) : ℂ) * ψ x)
+    (x : E → κ) : latticeSymmetry J φ w x =
+      ((∑ e, a * ev (x e) : ℝ) : ℂ) * latticeSymmetry J φ ψ x := by
+  let f : (E → κ) → E → Space D := fun y e' ↦ if φ.rev (φ.link.symm e') then
+    inversion D (b (y (φ.link.symm e'))) else b (y (φ.link.symm e'))
+  have hf : ∀ y e, f y (φ.link e) = if φ.rev e then inversion D (b (y e)) else b (y e) :=
+    fun y e ↦ by simp only [f, Equiv.symm_apply_apply]
+  refine hb.electric_of_productState (V := V) φ.link f (fun y ↦ ?_) (fun y e ↦ ?_) a hw x
+  · refine J.injective (Lp.ext ?_)
+    rw [hJ]
+    have h3 : J (ketL2 y) = waveLp V E μ hD (configBasis b V E y) := by
+      classical
+      rw [← hJ, toL2_basis_eq_ketL2]
+    have h4 := (measurePreserving_pullConfig (μ := μ) φ).quasiMeasurePreserving.ae
+      (coeFn_waveLp (μ := μ) hD (configBasis b V E y))
+    filter_upwards [coeFn_latticeSymmetry (J := J) φ (ketL2 y), h4,
+      coeFn_waveLp (μ := μ) hD (productState V (f y))] with u k1 k2 k3
+    rw [k1, h3, k2, k3, configBasis_eq_productState, wave_productState, wave_productState,
+      ← Equiv.prod_comp φ.link fun e ↦ (f y e).val (u e)]
+    refine Finset.prod_congr rfl fun e _ ↦ ?_
+    rw [hf, pullConfig]
+    cases φ.rev e <;> simp
+  · rw [hf]
+    cases φ.rev e
+    · simpa using hb.casimir_eq (y e)
+    · simp only [ite_true]
+      rw [casimir_inversion hT, hb.casimir_eq, map_smul]
 
 omit [DecidableEq V] [DecidableEq E] in
 /-- **The symmetries of the lattice on the magnetic term.** If the values of the magnetic term of

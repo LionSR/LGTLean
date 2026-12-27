@@ -353,7 +353,8 @@ private theorem exists_covariant_plaquette_basis {X : Type*} {d : X → ℝ}
               Real.exp (-((hypercubicNeighbours L D).dist i.1 j.1 / 4))) ∧
       (∀ (V : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)) (π : Equiv.Perm ((Fin D → ZMod L) × Q)) (z : ℂ),
         IsEnergySymmetry d B (Submodule.span ℂ (Set.range Φ)) V → ‖z‖ = 1 →
-          (∀ i, V (gs i) = z • gs (π i)) → ∀ i j, t' (π i) (π j) = t' i j) ∧
+          (∀ i, V (gs i) = z • gs (π i)) →
+            (∀ i, V (Φ' i) = z • Φ' (π i)) ∧ ∀ i j, t' (π i) (π j) = t' i j) ∧
       ∀ (C : ℓ²(X, ℂ) →ₗ⋆[ℂ] ℓ²(X, ℂ)) (z : ℂ), (∀ a b, ⟪C a, C b⟫_ℂ = ⟪b, a⟫_ℂ) →
         (∀ a, C (C a) = a) →
         (∀ a ∈ Submodule.span ℂ (Set.range Φ), C a ∈ Submodule.span ℂ (Set.range Φ)) →
@@ -531,7 +532,8 @@ structure IsLinkBasis.IsCovariantBand (dir : Q → Directions D) (ori : Q → Bo
             (hb.loopOperator (orientedSteps (j.1, dir j.2) (ori j.2)) (ketL2 fun _ ↦ o))‖ ≤
       K * (θ ^ 3 / a ^ 2) * Real.exp (-((hypercubicNeighbours L D).dist i.1 j.1 / 4))
   /-- **The symmetries**: if a symmetry of the Hamiltonian permutes the operators `tr U_p` by `π`,
-  then `t` is invariant under `π`. -/
+  then it permutes the states `Φ_i` by `π`, up to its phase `z` on the ground state, and `t` is
+  invariant under `π`. -/
   symmetry : ∀ (V : ConfigL2 ((Fin D → ZMod L) × Fin D) κ →L[ℂ]
         ConfigL2 ((Fin D → ZMod L) × Fin D) κ) (π : Equiv.Perm ((Fin D → ZMod L) × Q)),
     IsEnergySymmetry (fun x ↦ ∑ e, a * ev (x e)) (∑ p : PlaquetteIndex L D,
@@ -539,7 +541,8 @@ structure IsLinkBasis.IsCovariantBand (dir : Q → Directions D) (ori : Q → Bo
       (invariantLinks b (hypercubicTorus L D)) V →
     (∀ i w, V (hb.loopOperator (orientedSteps (i.1, dir i.2) (ori i.2)) w) =
       hb.loopOperator (orientedSteps ((π i).1, dir (π i).2) (ori (π i).2)) (V w)) →
-    ∀ i j, t (π i) (π j) = t i j
+    ∃ z : ℂ, ‖z‖ = 1 ∧ V (Ψ 0) = z • Ψ 0 ∧ (∀ i, V (Φ i) = z • Φ (π i)) ∧
+      ∀ i j, t (π i) (π j) = t i j
   /-- **The reality**: `t` is real, if there is an antiunitary operator `J` with `J² = 1` that
   preserves the gauge-invariant states and commutes with `H` and with the operators `tr U_p`. -/
   im_eq_zero_of_conj : ∀ J : ConfigL2 ((Fin D → ZMod L) × Fin D) κ →ₗ⋆[ℂ]
@@ -708,7 +711,7 @@ theorem exists_covariant_glueball_basis [Nonempty n] (hc : 0 < c) (hR : IsIrrepB
         (Real.exp_pos _).le)
     convert h11
   · obtain ⟨z, hz, hV0, hVΨ⟩ := hV.exists_phase hTs hΨF hΨ hΨE hγ hE0 hEγ
-    refine hsym V π z (by rwa [hspan]) hz fun i ↦ ?_
+    refine ⟨z, hz, hV0, hsym V π z (by rwa [hspan]) hz fun i ↦ ?_⟩
     change V (hb.loopOperator _ (Ψ 0)) = z • hb.loopOperator _ (Ψ 0)
     rw [hVW, hV0, map_smul]
   · obtain ⟨z, hz, hJ0, hJΨ⟩ : ∃ z : ℂ, ‖z‖ = 1 ∧ J (Ψ 0) = z • Ψ 0 ∧

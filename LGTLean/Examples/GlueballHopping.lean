@@ -281,8 +281,9 @@ private theorem IsLinkBasis.IsCovariantBand.axis_matrix {hb : IsLinkBasis μ
     ⟨inner_relabelL2 _, fun w hw ↦ relabelL2_mem_invariantLinks hb (axisLinks L σ)
         (σ := axisSites L σ) (src_axisLinks σ) (dst_axisLinks σ) hw,
       fun w z hz ↦ hb.relabelL2_axisLinks_energy (β := β₀) (a := a) σ w z hz⟩
-  refine h.symmetry (relabelL2 (axisLinks L σ)) (axisPlaquettes L σ) h1 (fun i w ↦ ?_) p q
-  exact hb.relabelL2_axisLinks_loopOperator σ i w
+  obtain ⟨-, -, -, -, h2⟩ := h.symmetry (relabelL2 (axisLinks L σ)) (axisPlaquettes L σ) h1
+    fun i w ↦ hb.relabelL2_axisLinks_loopOperator σ i w
+  exact h2 p q
 
 /-- The band of `LGT.YangMills.exists_covariant_glueball_basis` for `SU(2)`. -/
 private theorem IsLinkBasis.IsCovariantBand.isGlueballBand {hb : IsLinkBasis μ
