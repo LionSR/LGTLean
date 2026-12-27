@@ -240,6 +240,8 @@ import LGTLean.Examples.HistoryChains
 import LGTLean.Examples.HistoryChessboard
 import LGTLean.Examples.HistoryClusters
 import LGTLean.Examples.HistoryCoexistence
+import LGTLean.Examples.HistoryComparison
+import LGTLean.Examples.HistoryCycles
 import LGTLean.Examples.HistoryPressure
 import LGTLean.Examples.HistoryTwoTimes
 import LGTLean.Examples.HoppingNumbers
