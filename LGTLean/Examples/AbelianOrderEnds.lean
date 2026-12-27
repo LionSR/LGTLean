@@ -23,7 +23,7 @@ torus, for a finite abelian group `G` with more than one element.
 
 Topological order (`LGT.AbelianPotts.HasTopologicalOrder`) means `|G|²` levels with exponentially
 close energies, a gap that is uniform in `L`, and no local operator that distinguishes them. Of this
-only the energies are used here. So for `a > a_c` the energies of the electric fluxes are not
+only the energies are used here (`LGT.AbelianPotts.HasLevels`). So for `a > a_c` the energies of the electric fluxes are not
 exponentially close, or there is no uniform gap; the theorem does not say which.
 
 *Proof.* On a torus with `T = k L²` units of time the traces of `e^{-T H}` over the gauge-invariant
@@ -32,7 +32,8 @@ clusters this says that a loop around the torus has a probability of at most `C 
 (`LGT.SpaceTime.eventually_prob_loop_le`). Then the clusters decay below `a`
 (`LGT.SpaceTime.decays_of_loops`). The uniqueness of an infinite cluster is not used.
 
-**Limits.** Nothing is said at `a = a_c`. No string tension is proved for `a > a_c`.
+**Limits.** Nothing is said at `a = a_c`; for `ℤ₂` there is no order there
+(`LGTLean/Examples/Z2Square/AbelianComparison.lean`). No string tension is proved for `a > a_c`.
 -/
 
 open Finset Filter Matrix
@@ -259,26 +260,48 @@ theorem eventually_loop_bound {q C c g : ℝ} (hq : 1 ≤ q) (hc : 0 < c) (hg : 
     nlinarith
   nlinarith
 
-/-- **Topological order at `a` implies that the clusters decay below `a`.** See the module
+variable (G) in
+/-- **`|G|²` levels and a gap**: the part of topological order
+(`LGT.AbelianPotts.HasTopologicalOrder`) that is about the energies. -/
+def HasLevels (a b : ℝ) : Prop :=
+  ∃ C c g : ℝ, 0 < c ∧ 0 < g ∧ ∃ L₀ : ℕ, ∀ (L : ℕ) [NeZero L], L₀ ≤ L →
+    ∃ (E : Dual G × Dual G → ℝ) (ψ : Dual G × Dual G → TorusState G L L),
+      LinearIndependent ℂ ψ ∧
+      (∀ γ, ψ γ ∈ (pureSystem (𝕜 := ℂ) (regularRep ℂ G) (rectangularTorus L L)).physical ∧
+        groupFun G _ _ (ψ γ) ∈ fluxSector L L γ ∧
+        projectionHamiltonian G (rectangularTorus L L) (torusPlaquettes L L) a b (ψ γ) =
+          (E γ : ℂ) • ψ γ ∧ |E γ - E 1| ≤ C * Real.exp (-(c * L))) ∧
+      ∀ φ ∈ (pureSystem (𝕜 := ℂ) (regularRep ℂ G) (rectangularTorus L L)).physical, ∀ z : ℂ,
+        φ ≠ 0 → projectionHamiltonian G (rectangularTorus L L) (torusPlaquettes L L) a b φ =
+          z • φ → z.re < E 1 + g → φ ∈ Submodule.span ℂ (Set.range ψ)
+
+theorem HasTopologicalOrder.hasLevels {a b : ℝ} (H : HasTopologicalOrder G a b) :
+    HasLevels G a b := by
+  obtain ⟨C, c, g, hc, hg, L₀, h⟩ := H
+  refine ⟨C, c, g, hc, hg, L₀, fun L _ hL ↦ ?_⟩
+  obtain ⟨E, ψ, h1, h2, h3, -⟩ := h L hL
+  exact ⟨E, ψ, h1, h2, h3⟩
+
+/-- **The levels and the gap at `a` imply that the clusters decay below `a`.** See the module
 docstring. -/
-theorem decays_of_hasTopologicalOrder [Nontrivial G] {a b : ℝ} (ha : 0 < a) (hb : 0 < b)
-    (H : HasTopologicalOrder G a b) {t : ℝ} (ht : t < Real.log (a / b) / 2) :
+theorem decays_of_hasLevels [Nontrivial G] {a b : ℝ} (ha : 0 < a) (hb : 0 < b)
+    (H : HasLevels G a b) {t : ℝ} (ht : t < Real.log (a / b) / 2) :
     Decays (Dual G) 2 (Fintype.card (Dual G)) b b t := by
   have hq : (0 : ℝ) < Fintype.card (Dual G) := Nat.cast_pos.2 Fintype.card_pos
   set t₂ := Real.log (a / b) / 2 with ht₂
   -- the couplings on the curve
   have ht2 : Real.exp t₂ * Real.exp t₂ = a / b := by
     rw [← Real.exp_add, ht₂, add_halves, Real.exp_log (div_pos ha hb)]
-  have h4 : Real.exp (-t₂) * a = b * Real.exp t₂ := by
+  set ρ := Real.exp (-t₂) with hρ
+  have hρ0 : 0 < ρ := Real.exp_pos _
+  have h4 : b * Real.exp t₂ = ρ * a := by
     have h5 : a = b * (Real.exp t₂ * Real.exp t₂) := by rw [ht2]; field_simp
-    rw [h5, Real.exp_neg]
+    rw [h5, hρ, Real.exp_neg]
     field_simp
-  have H' : HasTopologicalOrder G (b * Real.exp t₂) (b * Real.exp (-t₂)) := by
-    refine HasTopologicalOrder.of_mul (r := (Real.exp (-t₂))⁻¹) (inv_pos.2 (Real.exp_pos _)) ?_
-    rw [← h4, mul_comm b, inv_mul_cancel_left₀ (Real.exp_pos _).ne',
-      inv_mul_cancel_left₀ (Real.exp_pos _).ne']
-    exact H
-  obtain ⟨C, c, g, hc, hg, L₀, h⟩ := H'
+  have hmat : ∀ {L : ℕ} [NeZero L] (γ : Fin 2 → Dual G),
+      pottsMatrix (M := L) γ (b * Real.exp t₂) (b * ρ) = ρ • pottsMatrix γ a b := fun γ ↦ by
+    rw [h4, mul_comm b, pottsMatrix, pottsMatrix, smul_add, smul_smul, smul_smul]
+  obtain ⟨C, c, g, hc, hg, L₀, h⟩ := H
   -- a twist that is not trivial in both directions
   have : Nontrivial (Dual G) := by
     rw [← Fintype.one_lt_card_iff_nontrivial, card_dual]
@@ -293,28 +316,42 @@ theorem decays_of_hasTopologicalOrder [Nontrivial G] {a b : ℝ} (ha : 0 < a) (h
     funext i
     fin_cases i <;> simp [spaceTwists]
   have hq1 : (1 : ℝ) ≤ Fintype.card (Dual G) := by exact_mod_cast Fintype.card_pos
-  obtain ⟨k, hk0, L₁, hL₁⟩ := eventually_loop_bound (C := C) hq1 hc hg
+  obtain ⟨k, hk0, L₁, hL₁⟩ := eventually_loop_bound (C := ρ * C) hq1 hc (mul_pos hρ0 hg)
   have hmin : 0 < min (c / 2) 1 := lt_min (by positivity) one_pos
   refine SpaceTime.decays_of_loops (C := 2 * Fintype.card (Dual G) + 1) (c := min (c / 2) 1)
     (L₀ := max L₀ L₁) hq hb hb ht hmin fun L _ hL ↦ ?_
-  obtain ⟨E, ψ, hli, hψ, hgap, -⟩ := h L ((le_max_left _ _).trans hL)
+  obtain ⟨E, ψ, hli, hψ, hgap⟩ := h L ((le_max_left _ _).trans hL)
   obtain ⟨r, hr, huniq⟩ := exists_dual_levels hg hli (fun γ ↦ ⟨(hψ γ).2.1, (hψ γ).2.2.1⟩) hgap
   have hLpos : 0 < L := Nat.pos_of_ne_zero (NeZero.ne L)
   have hN : NeZero (k * L ^ 2) := ⟨(Nat.mul_pos hk0 (pow_pos hLpos 2)).ne'⟩
   refine ⟨k * L ^ 2, hN, ?_, fun i ↦ ?_⟩
   · calc L ≤ L ^ 2 := Nat.le_self_pow two_ne_zero L
       _ ≤ k * L ^ 2 := Nat.le_mul_of_pos_left _ hk0
+  set c₀ := (2 * a + b) * (L : ℝ) ^ 2 with hc₀
   have h1 := SpaceTime.eventually_prob_loop_le (M := L) (γ := spaceTwists γ) (hγi i)
-    (mul_pos hb (Real.exp_pos t₂)) (mul_pos hb (Real.exp_pos (-t₂))) (r := r 1) (rγ := r γ)
-    (lam := (2 * (b * Real.exp t₂) + b * Real.exp (-t₂)) * (L : ℝ) ^ 2 - E 1)
-    (lamγ := (2 * (b * Real.exp t₂) + b * Real.exp (-t₂)) * (L : ℝ) ^ 2 - E γ) (g := g)
-    (hr 1).2.1 (hr 1).1 (hr γ).2.1 (hr γ).1 (by rw [← hone]; exact (hr 1).2.2) (hr γ).2.2
-    (fun u x hu hx hlt ↦ huniq u x hu (by rw [hone]; exact hx) hlt) (k * L ^ 2)
-    (Real.exp_pos (-(min (c / 2) 1 * L)))
+    (mul_pos hb (Real.exp_pos t₂)) (mul_pos hb hρ0) (r := r 1) (rγ := r γ)
+    (lam := ρ * (c₀ - E 1)) (lamγ := ρ * (c₀ - E γ)) (g := ρ * g)
+    (hr 1).2.1 (hr 1).1 (hr γ).2.1 (hr γ).1
+    (by rw [hmat, ← hone, smul_mulVec, (hr 1).2.2, smul_smul])
+    (by rw [hmat, smul_mulVec, (hr γ).2.2, smul_smul])
+    (fun u x hu hx hlt ↦ huniq u (ρ⁻¹ * x) hu (by
+      rw [hone]
+      rw [hmat, smul_mulVec] at hx
+      have h2 := congrArg (ρ⁻¹ • ·) hx
+      simp only [smul_smul, inv_mul_cancel₀ hρ0.ne', one_smul] at h2
+      exact h2) (by
+      rw [lt_inv_mul_iff₀ hρ0]
+      linarith)) (k * L ^ 2) (Real.exp_pos (-(min (c / 2) 1 * L)))
   refine h1.mono fun m hm ↦ hm.trans ?_
   refine hL₁ L ((le_max_right _ _).trans hL) _ ?_
-  rw [sub_sub_sub_cancel_left]
-  exact (hψ γ).2.2.2
+  have h2 : ρ * (c₀ - E 1) - ρ * (c₀ - E γ) = ρ * (E γ - E 1) := by ring
+  rw [h2, abs_mul, abs_of_pos hρ0, mul_assoc]
+  exact mul_le_mul_of_nonneg_left (hψ γ).2.2.2 hρ0.le
+
+/-- **Topological order at `a` implies that the clusters decay below `a`.** -/
+theorem decays_of_hasTopologicalOrder [Nontrivial G] {a b : ℝ} (ha : 0 < a) (hb : 0 < b)
+    (H : HasTopologicalOrder G a b) {t : ℝ} (ht : t < Real.log (a / b) / 2) :
+    Decays (Dual G) 2 (Fintype.card (Dual G)) b b t := decays_of_hasLevels ha hb H.hasLevels ht
 
 /-! ### The critical coupling -/
 

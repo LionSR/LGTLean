@@ -36,9 +36,9 @@ In the last item the links lie between plaquettes with coordinates between about
   steps.
 
 **What `a_c` is.** The statement determines it by the decay of the clusters below and not above. That
-there is no topological order for `a > a_c` is not proved here, so `a_c` is a lower bound for the end
-of this phase. For `ℤ₂` the end is known (`LGTLean/Examples/Z2Square/CriticalPoint.lean`); the two
-numbers are not compared here. Nothing is said at `a = a_c`.
+there is no topological order for `a > a_c` is proved in `LGTLean/Examples/AbelianOrderEnds.lean`,
+and for `ℤ₂` the number is compared with that of `LGTLean/Examples/Z2Square/CriticalPoint.lean` in
+`LGTLean/Examples/Z2Square/AbelianComparison.lean`. Nothing is said at `a = a_c`.
 
 **Scope of the local statement.** Since the constant is `q^{3|R|}`, the set `R` may have up to a
 small multiple of `L` links. The restriction to the bulk of the torus comes from the choice of the
