@@ -3,7 +3,7 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
-import LGTLean.Net.PottsLocal
+import LGTLean.Net.PottsPlane
 import LGTLean.Net.TwistedPotts
 
 /-!
@@ -19,7 +19,8 @@ torus `(ℤ/L)²` is, up to a constant and the numbering of the bonds, the matri
   group, and all other eigenvalues are at least `E + Δ`**, `Δ > 0` independent of `L`. **The means
   in `φ_γ` of the operators that multiply with a function `F` of the spins away from the seam,
   `0 ≤ F ≤ 1`, and then multiply the spins with any `t`, are the same for all `γ` up to
-  `e^{-c' L}`.**
+  `e^{-c' L}`**, and for `γ = 1` they are those of the state `e^{-L H}`
+  (`LGT.SpaceTime.gibbsMean`), for all `F`.
 
 This file mentions no gauge theory; it belongs in QICLean.
 -/
@@ -204,7 +205,11 @@ def IsBulk (p : ZMod L × ZMod L) : Prop :=
 /-- **The lowest level with a twist.** See the module docstring. -/
 theorem exists_lowest {a b c : ℝ} (H : HasDecay K 2 a b c) (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) :
     ∃ Δ c' : ℝ, 0 < Δ ∧ 0 < c' ∧ ∃ L₀ : ℕ, ∀ (L : ℕ) [NeZero L], L₀ ≤ L →
-      ∃ (E : ℝ) (φ : K × K → (ZMod L × ZMod L → K) → ℝ), ∀ γ : K × K,
+      ∃ (E : ℝ) (φ : K × K → (ZMod L × ZMod L → K) → ℝ),
+        (∀ (F : (ZMod L × ZMod L → K) → ℝ) (t : ZMod L × ZMod L → K), (∀ s, 0 ≤ F s) →
+          (∀ s, F s ≤ 1) →
+          |gibbsMean a b (fun s ↦ F (configEquiv K L s)) ((configEquiv K L).symm t) -
+            ∑ s, F s * (φ 1 (s * t) * φ 1 s)| ≤ Real.exp (-(c' * L))) ∧ ∀ γ : K × K,
         (fun s ↦ (φ γ s : ℂ)) ∈ invariant K L L ∧ ∑ s, φ γ s ^ 2 = 1 ∧
         (∃ e : ℝ, |e - E| ≤ Real.exp (-(c' * L)) ∧
           hamiltonian γ a b (fun s ↦ (φ γ s : ℂ)) = (e : ℂ) • fun s ↦ (φ γ s : ℂ)) ∧
@@ -222,8 +227,24 @@ theorem exists_lowest {a b c : ℝ} (H : HasDecay K 2 a b c) (ha : 0 < a) (hb : 
   rw [div_mul_eq_mul_div, div_le_one hΔ] at hsmall
   obtain ⟨E, i₁, hE⟩ := h L ((le_max_left _ _).trans hL)
   set C : ℝ := (2 * a + b) * L ^ 2 with hC
+  have hone : spaceTwists (1 : K × K) = 1 := by
+    funext i
+    fin_cases i <;> simp [spaceTwists]
+  have hsum : ∀ (F : (ZMod L × ZMod L → K) → ℝ) (t : ZMod L × ZMod L → K)
+      (g : ((Fin 2 → ZMod L) → K) → ℝ), ∑ s, F s * (g ((configEquiv K L).symm (s * t)) *
+        g ((configEquiv K L).symm s)) = ∑ s, F (configEquiv K L s) *
+          (g (s * (configEquiv K L).symm t) * g s) := fun F t g ↦ by
+    refine (Fintype.sum_equiv (configEquiv K L) _ _ fun s ↦ ?_).symm
+    rw [Equiv.symm_apply_apply]
+    congr 3
+    exact ((configEquiv K L).symm_apply_eq.2 rfl).symm
   refine ⟨C - E, fun γ t ↦ (isHermitian_pottsMatrix (M := L) (spaceTwists γ) a b).eigenfunction
-    (i₁ (spaceTwists γ)) ((configEquiv K L).symm t), fun γ ↦ ?_⟩
+    (i₁ (spaceTwists γ)) ((configEquiv K L).symm t), fun F t hF0 hF1 ↦ ?_, fun γ ↦ ?_⟩
+  · have h3 := (hE 1).2.2.1 (fun s ↦ F (configEquiv K L s)) ((configEquiv K L).symm t)
+      (fun s ↦ hF0 _) fun s ↦ hF1 _
+    rw [element_shiftOperator] at h3
+    rw [hsum, hone]
+    exact h3
   obtain ⟨h1, h2, -, hloc⟩ := hE (spaceTwists γ)
   set M : Matrix ((Fin 2 → ZMod L) → K) ((Fin 2 → ZMod L) → K) ℝ :=
     pottsMatrix (spaceTwists γ) a b with hMdef
@@ -297,17 +318,7 @@ theorem exists_lowest {a b c : ℝ} (H : HasDecay K 2 a b c) (ha : 0 < a) (hb : 
         fin_cases i
         exacts [hp.1, hp.2]
     rw [element_shiftOperator, element_shiftOperator] at h3
-    have h4 : spaceTwists (1 : K × K) = 1 := by
-      funext i
-      fin_cases i <;> simp [spaceTwists]
-    have h5 : ∀ g : ((Fin 2 → ZMod L) → K) → ℝ, ∑ s, F s * (g ((configEquiv K L).symm (s * t)) *
-        g ((configEquiv K L).symm s)) = ∑ s, F (configEquiv K L s) *
-          (g (s * (configEquiv K L).symm t) * g s) := fun g ↦ by
-      refine (Fintype.sum_equiv (configEquiv K L) _ _ fun s ↦ ?_).symm
-      rw [Equiv.symm_apply_apply]
-      congr 3
-      exact ((configEquiv K L).symm_apply_eq.2 rfl).symm
-    rw [h5 (hM.eigenfunction i₀), h5, h4]
+    rw [hsum F t (hM.eigenfunction i₀), hsum, hone]
     exact h3
 
 end LGT.TwistedPotts

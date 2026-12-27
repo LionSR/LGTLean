@@ -167,6 +167,33 @@ theorem norm_mean_sub_le {L : ℕ} [NeZero L] {R : Finset (TorusLink L L)}
     norm_pow, Complex.norm_natCast, div_le_iff₀ (pow_pos hq _)]
   exact (norm_dot_localOperator_sub_le hR hA γ γ' hε).trans (le_of_eq (mul_right_comm _ _ _))
 
+/-- **The low levels of the gauge theory come from those of the dual models.** If below the energy
+`B` the Potts Hamiltonian with the twist `γ` has the eigenvector `φ_γ` only, for every `γ`, then the
+gauge-invariant eigenvectors of the gauge theory below `B` are the linear combinations of the
+`D_γ φ_γ`. -/
+theorem mem_span_dualMap {L : ℕ} [NeZero L] {a b : ℂ} {B : ℝ}
+    {φ : Dual G × Dual G → (ZMod L × ZMod L → Dual G) → ℂ}
+    (hgap : ∀ (γ : Dual G × Dual G) (φ' : (ZMod L × ZMod L → Dual G) → ℂ) (z : ℂ), φ' ≠ 0 →
+      hamiltonian γ a b φ' = z • φ' → z.re < B → ∃ k : ℂ, φ' = k • φ γ)
+    {f : (TorusLink L L → G) → ℂ} (hf : f ∈ gaugeInvariant G L L) {z : ℂ}
+    (hz : gaugeHamiltonian a b f = z • f) (hlt : z.re < B) :
+    f ∈ Submodule.span ℂ (Set.range fun γ ↦ dualMap γ (φ γ)) := by
+  rw [← sum_sectorPart f]
+  refine Submodule.sum_mem _ fun γ _ ↦ ?_
+  obtain ⟨φ', hφ', h1⟩ := exists_dualMap_eq (sectorPart_mem γ hf)
+  have h2 : dualMap γ (hamiltonian γ a b φ') = dualMap γ (z • φ') := by
+    rw [← gaugeHamiltonian_dualMap, h1, gaugeHamiltonian_sectorPart, hz, sectorPart_smul,
+      map_smul, h1]
+  have h3 := dualMap_injOn γ (hamiltonian_mem_invariant γ a b hφ')
+    (Submodule.smul_mem _ z hφ') h2
+  rw [← h1]
+  by_cases h0 : φ' = 0
+  · rw [h0, map_zero]
+    exact Submodule.zero_mem _
+  · obtain ⟨k, rfl⟩ := hgap γ φ' z h0 h3 hlt
+    rw [map_smul]
+    exact Submodule.smul_mem _ k (Submodule.subset_span ⟨γ, rfl⟩)
+
 /-- **Topological order where the clusters of the dual model decay.** -/
 theorem hasTopologicalOrder_of_hasDecay {a b c : ℝ} (H : SpaceTime.HasDecay (Dual G) 2 a b c)
     (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) : HasTopologicalOrder G a b := by
@@ -177,7 +204,7 @@ theorem hasTopologicalOrder_of_hasDecay {a b c : ℝ} (H : SpaceTime.HasDecay (D
   have hsmall := hL₁ L ((le_max_right _ _).trans hL)
   simp only [pow_zero, mul_one, zero_mul, neg_zero, Real.exp_zero] at hsmall
   rw [div_mul_eq_mul_div, div_le_one hΔ] at hsmall
-  obtain ⟨E₀, φr, hE₀⟩ := h L ((le_max_left _ _).trans hL)
+  obtain ⟨E₀, φr, -, hE₀⟩ := h L ((le_max_left _ _).trans hL)
   choose hφinv hφ1 hE₁ hgap hloc using hE₀
   choose E hE hHφ using hE₁
   set φ : Dual G × Dual G → (ZMod L × ZMod L → Dual G) → ℂ := fun γ s ↦ (φr γ s : ℂ) with hφdef
@@ -224,27 +251,13 @@ theorem hasTopologicalOrder_of_hasDecay {a b c : ℝ} (H : SpaceTime.HasDecay (D
     have hf1 : F f ∈ gaugeInvariant G L L := mem_physical_iff.1 hf
     have hHf : gaugeHamiltonian a b (F f) = z • F f := by
       rw [hF, ← groupFun_projectionHamiltonian, hz, map_smul]
-    have key : ∀ γ, F.symm (sectorPart γ (F f)) ∈ Submodule.span ℂ
-        (Set.range fun γ ↦ stateMap γ (φ γ)) := fun γ ↦ by
-      obtain ⟨φ', hφ', h1⟩ := exists_dualMap_eq (sectorPart_mem γ hf1)
-      have h2 : dualMap γ (hamiltonian γ a b φ') = dualMap γ (z • φ') := by
-        rw [← gaugeHamiltonian_dualMap, h1, gaugeHamiltonian_sectorPart, hHf, sectorPart_smul,
-          map_smul, h1]
-      have h3 := dualMap_injOn γ (hamiltonian_mem_invariant γ a b hφ')
-        (Submodule.smul_mem _ z hφ') h2
-      by_cases h0 : φ' = 0
-      · rw [← h1, h0, map_zero, map_zero]
-        exact Submodule.zero_mem _
-      · obtain ⟨k, rfl⟩ := hgap γ φ' z h0 h3 (by linarith [(hE' 1).2])
-        have h4 : F.symm (sectorPart γ (F f)) = k • stateMap γ (φ γ) := by
-          rw [← h1, map_smul, map_smul]
-          rfl
-        rw [h4]
-        exact Submodule.smul_mem _ k (Submodule.subset_span ⟨γ, rfl⟩)
-    have h1 : f = ∑ γ, F.symm (sectorPart γ (F f)) := by
-      rw [← map_sum, sum_sectorPart, LinearEquiv.symm_apply_apply]
-    rw [h1]
-    exact Submodule.sum_mem _ fun γ _ ↦ key γ
+    have h1 := mem_span_dualMap (fun γ φ' z h0 h1 h2 ↦ hgap γ φ' z h0 h1 h2) hf1 hHf
+      (by linarith [(hE' 1).2])
+    have h2 := Submodule.mem_map_of_mem (f := F.symm.toLinearMap) h1
+    rw [Submodule.map_span, ← Set.range_comp] at h2
+    have h3 : F.symm.toLinearMap (F f) = f := F.symm_apply_apply f
+    rw [h3] at h2
+    exact h2
   · -- local operators
     have hgs : ∀ γ, F (stateMap γ (φ γ)) = dualMap γ (φ γ) := fun γ ↦ groupFun_stateMap γ (φ γ)
     simp only [hgs]
