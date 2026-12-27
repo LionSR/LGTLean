@@ -271,42 +271,13 @@ theorem IsLinkBasis.coeFn_loopOperator_orientedSteps (p : PlaquetteIndex L D) (s
     (ψ : ConfigL2 ((Fin D → ZMod L) × Fin D) κ) :
     J (hb.loopOperator (orientedSteps p s) ψ) =ᵐ[Measure.pi fun _ ↦ μ]
       fun u ↦ plaquetteTrace D₀ p s u * J ψ u := by
-  have h1 : ∀ z : ℂ, J (hb.magneticOperator z (hypercubicSquares L D p).2.steps ψ) =ᵐ[
-      Measure.pi fun _ ↦ μ] fun u ↦ (z * plaquetteTrace D₀ p false u +
-        star z * plaquetteTrace D₀ p true u) * J ψ u := fun z ↦ by
-    have h2 := hb.coeFn_magneticOperator hJ (P := Unit) (fun _ ↦ z)
-      (fun _ ↦ hypercubicSquares L D p) ψ
-    simp only [Finset.univ_unique, Finset.sum_singleton, magneticValue,
-      Lattice.Path.holonomy_reverse] at h2
-    exact h2
-  have h2 : J (hb.loopOperator (orientedSteps p s) ψ) = (1 / 2 : ℂ) •
-      (J (hb.magneticOperator 1 (hypercubicSquares L D p).2.steps ψ) +
-        (if s then Complex.I else -Complex.I) •
-          J (hb.magneticOperator Complex.I (hypercubicSquares L D p).2.steps ψ)) := by
-    rw [hb.loopOperator_orientedSteps, _root_.smul_apply, _root_.add_apply, _root_.smul_apply,
-      map_smul, map_add, map_smul]
-  rw [h2]
-  filter_upwards [h1 1, h1 Complex.I, Lp.coeFn_smul (1 / 2 : ℂ)
-      (J (hb.magneticOperator 1 (hypercubicSquares L D p).2.steps ψ) +
-        (if s then Complex.I else -Complex.I) •
-          J (hb.magneticOperator Complex.I (hypercubicSquares L D p).2.steps ψ)),
-    Lp.coeFn_add (J (hb.magneticOperator 1 (hypercubicSquares L D p).2.steps ψ))
-      ((if s then Complex.I else -Complex.I) •
-        J (hb.magneticOperator Complex.I (hypercubicSquares L D p).2.steps ψ)),
-    Lp.coeFn_smul (if s then Complex.I else -Complex.I)
-      (J (hb.magneticOperator Complex.I (hypercubicSquares L D p).2.steps ψ))]
-    with u k1 k2 k3 k4 k5
-  rw [k3, Pi.smul_apply, k4, Pi.add_apply, k5, Pi.smul_apply, k1, k2]
-  have hI : star Complex.I = -Complex.I := Complex.conj_I
-  have hI2 : Complex.I * Complex.I = -1 := Complex.I_mul_I
-  rw [star_one, hI]
   cases s
-  · simp only [Bool.false_eq_true, ite_false, smul_eq_mul]
-    linear_combination (-(1 / 2 : ℂ) * plaquetteTrace D₀ p false u * J ψ u +
-      (1 / 2 : ℂ) * plaquetteTrace D₀ p true u * J ψ u) * hI2
-  · simp only [ite_true, smul_eq_mul]
-    linear_combination ((1 / 2 : ℂ) * plaquetteTrace D₀ p false u * J ψ u -
-      (1 / 2 : ℂ) * plaquetteTrace D₀ p true u * J ψ u) * hI2
+  · exact hb.coeFn_loopOperator hJ (hypercubicSquares L D p).2 ψ
+  · have h1 := hb.coeFn_loopOperator hJ (hypercubicSquares L D p).2.reverse ψ
+    rw [Lattice.Path.steps_reverse] at h1
+    filter_upwards [h1] with u hu
+    rw [Lattice.Path.holonomy_reverse] at hu
+    exact hu
 
 omit [μ.IsMulLeftInvariant] in
 /-- The wave function of the state without flux is a constant phase. -/

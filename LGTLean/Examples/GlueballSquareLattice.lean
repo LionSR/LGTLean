@@ -80,7 +80,7 @@ theorem differentiable_glueballEnergy : Differentiable ℂ (glueballEnergy t) :=
 theorem IsLinkBasis.IsGlueballBand.shift (h : hb.IsGlueballBand β a θ K g Ψ E Φ t lam)
     (v x : Fin 2 → ZMod L) (q : {μν : Fin 2 × Fin 2 // μν.1 < μν.2}) (y : Fin 2 → ZMod L)
     (q' : {μν : Fin 2 × Fin 2 // μν.1 < μν.2}) : t (x + v, q) (y + v, q') = t (x, q) (y, q') :=
-  h.shift_matrix v (x, q) (y, q')
+  h.shift_matrix v x q y q'
 
 /-- The energy is real at a real momentum. -/
 theorem IsLinkBasis.IsGlueballBand.energy_im (h : hb.IsGlueballBand β a θ K g Ψ E Φ t lam)

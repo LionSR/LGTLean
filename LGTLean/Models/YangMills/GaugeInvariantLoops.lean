@@ -35,20 +35,19 @@ variable {G : Type*} [Group G] {n : Type*} [Fintype n] [DecidableEq n] {D : G �
   {b : Module.Basis κ ℂ (Space D)} {ev : κ → ℝ} {o : κ} {c : ℝ} {d : ℕ}
   (hb : IsLinkBasis μ hD hU T b ev o c)
 
-/-- **The plaquettes of `ℤ^d` commute with the gauge transformations.** -/
-theorem IsLinkBasis.commute_latticeGauge_loopOperator {F : Finset (Fin d → ℤ)}
-    {g : (Fin d → ℤ) → G} (hg : ∀ y ∉ F, g y = 1) (y : Fin d → ℤ) {i j : Fin d} (hij : i < j) :
-    Commute (hb.latticeGauge F g) (hb.loopOperator (intPlaquetteSteps y i j)) := by
+/-- **The Wilson loops of `ℤ^d` commute with the gauge transformations.** The steps `l` are those of
+a closed path in every large box. -/
+theorem IsLinkBasis.commute_latticeGauge_loopOperator_of_path {F : Finset (Fin d → ℤ)}
+    {g : (Fin d → ℤ) → G} (hg : ∀ y ∉ F, g y = 1) {l : List (IntLink d × Bool)}
+    (hl : ∀ᶠ L : ℕ in atTop, ∃ (x : Fin d → Fin (2 * L + 1))
+      (p : (hypercubicOpen (2 * L + 1) d).Path x x),
+        p.steps.map (Prod.map (openLinkEmb (fun _ ↦ -(L : ℤ)) (2 * L + 1)) id) = l) :
+    Commute (hb.latticeGauge F g) (hb.loopOperator l) := by
   classical
-  set l := intPlaquetteSteps y i j with hl
   set B : Finset (IntLink d) := adjacentLinks F ∪ (l.map Prod.fst).toFinset with hB
-  have hy : ∀ᶠ L : ℕ in atTop, InBox (fun _ ↦ -(L : ℤ)) (2 * L + 1) 1 y :=
-    (eventually_inBox {(y, i)} 1).mono fun L hL ↦ hL _ (Finset.mem_singleton_self _)
-  obtain ⟨L, ⟨h1, h2, h3⟩, h4, h5⟩ := ((eventually_linkGauge_openLinkEmb (D := D) hg).and
-    (hy.and (eventually_inBox B 1))).exists
+  obtain ⟨L, ⟨h1, h2, h3⟩, ⟨x, p, hp⟩, h5⟩ := ((eventually_linkGauge_openLinkEmb (D := D) hg).and
+    (hl.and (eventually_inBox B 1))).exists
   have hbox := agreesOnBox_hypercubicOpen (d := d) (fun _ ↦ -(L : ℤ)) (2 * L + 1)
-  obtain ⟨p, hp⟩ := hbox.plaquette y i j hij (h4.mono zero_le_one) (by simpa using (h4 i).2)
-    (by simpa using (h4 j).2)
   have hlB : hb.loopOperator l ∈ (configNet (IntLink d) κ).region B :=
     hb.loopOperator_mem fun t ht ↦ Finset.mem_union_right _
       (List.mem_toFinset.2 (List.mem_map_of_mem ht))
@@ -65,12 +64,12 @@ theorem IsLinkBasis.commute_latticeGauge_loopOperator {F : Finset (Fin d → ℤ
       J (toL2 (pureBasis b _ _) ((S.gauge k : Module.End ℂ _) x)) :=
     productIsometry_embedL2_toL2 (hb.basisInner_linkGauge g) h1 (fun t ht ↦ .inl (h2 t ht)) h3
   have e2 : ∀ x, hb.loopOperator l (J (toL2 (pureBasis b _ _) x)) =
-      J (toL2 (pureBasis b _ _) (S.wilsonLoop (hypercubicOpenSquares (2 * L + 1) d p).2 x)) :=
+      J (toL2 (pureBasis b _ _) (S.wilsonLoop p x)) :=
     fun x ↦ by
-      rw [hl, ← hp]
+      rw [← hp]
       exact hb.loopOperator_stateEmb _ x
   have e3 : Commute (S.gauge k : Module.End ℂ _)
-      (S.wilsonLoop (hypercubicOpenSquares (2 * L + 1) d p).2) :=
+      (S.wilsonLoop p) :=
     (Units.mul_inv_eq_iff_eq_mul _).1 (S.conj_gauge_wilsonLoop k _)
   have key : (hb.latticeGauge F g * hb.loopOperator l) ∘L J.toContinuousLinearMap =
       (hb.loopOperator l * hb.latticeGauge F g) ∘L J.toContinuousLinearMap := by
@@ -81,16 +80,47 @@ theorem IsLinkBasis.commute_latticeGauge_loopOperator {F : Finset (Fin d → ℤ
     exact congrArg (fun x ↦ J (toL2 (pureBasis b _ _) x)) (LinearMap.congr_fun e3.eq _)
   exact DFunLike.congr_fun key f
 
-/-- **A plaquette creates a gauge-invariant vector** from the vacuum of the infinite lattice. -/
+/-- The steps of a plaquette of `ℤ^d` are those of a closed path in every large box. -/
+theorem eventually_exists_plaquette (y : Fin d → ℤ) {i j : Fin d} (hij : i < j) :
+    ∀ᶠ L : ℕ in atTop, ∃ (x : Fin d → Fin (2 * L + 1))
+      (p : (hypercubicOpen (2 * L + 1) d).Path x x),
+      p.steps.map (Prod.map (openLinkEmb (fun _ ↦ -(L : ℤ)) (2 * L + 1)) id) =
+        intPlaquetteSteps y i j :=
+  (eventually_inBox {(y, i)} 1).mono fun L hL ↦ by
+    have h4 := hL _ (Finset.mem_singleton_self (y, i))
+    obtain ⟨p, hp⟩ := (agreesOnBox_hypercubicOpen (d := d) (fun _ ↦ -(L : ℤ)) (2 * L + 1)).plaquette
+      y i j hij (h4.mono zero_le_one) (by simpa using (h4 i).2) (by simpa using (h4 j).2)
+    exact ⟨_, _, hp⟩
+
+/-- **The plaquettes of `ℤ^d` commute with the gauge transformations.** -/
+theorem IsLinkBasis.commute_latticeGauge_loopOperator {F : Finset (Fin d → ℤ)}
+    {g : (Fin d → ℤ) → G} (hg : ∀ y ∉ F, g y = 1) (y : Fin d → ℤ) {i j : Fin d} (hij : i < j) :
+    Commute (hb.latticeGauge F g) (hb.loopOperator (intPlaquetteSteps y i j)) :=
+  hb.commute_latticeGauge_loopOperator_of_path hg (eventually_exists_plaquette y hij)
+
+/-- The plaquettes of `ℤ^d` with the other orientation commute with the gauge transformations. -/
+theorem IsLinkBasis.commute_latticeGauge_loopOperator_reverse {F : Finset (Fin d → ℤ)}
+    {g : (Fin d → ℤ) → G} (hg : ∀ y ∉ F, g y = 1) (y : Fin d → ℤ) {i j : Fin d} (hij : i < j) :
+    Commute (hb.latticeGauge F g)
+      (hb.loopOperator (reverseSteps (intPlaquetteSteps y i j))) := by
+  refine hb.commute_latticeGauge_loopOperator_of_path hg
+    ((eventually_exists_plaquette y hij).mono fun L ⟨x, p, hp⟩ ↦ ⟨x, p.reverse, ?_⟩)
+  rw [Lattice.Path.steps_reverse, ← hp, reverseSteps, List.map_reverse, List.map_map, List.map_map]
+  rfl
+
+/-- **A plaquette creates a gauge-invariant vector**, in either orientation, from the vacuum of the
+infinite lattice. -/
 theorem IsLinkBasis.plaquette_mem_gaugeInvariantSector {a : ℝ} {β : ℂ} {ρ : ℝ}
     (hs : IsUniformStrongCoupling (Fintype.card n) d c a β ρ) (y : Fin d → ℤ) {i j : Fin d}
     (hij : i < j) (X : quasiLocalStarAlgebra (IntLink d) κ)
-    (hX : X.val = hb.loopOperator (intPlaquetteSteps y i j)) :
+    (hX : X.val = hb.loopOperator (intPlaquetteSteps y i j) ∨
+      X.val = hb.loopOperator (reverseSteps (intPlaquetteSteps y i j))) :
     gnsVector (hb.infiniteVolumeFunctional hs) X ∈ hb.gaugeInvariantSector hs := by
   refine gnsVector_mem_gnsSector ?_
   refine hb.mem_gaugeInvariantOperators.2 fun F g hg ↦ ?_
-  rw [hX]
-  exact hb.commute_latticeGauge_loopOperator hg y hij
+  rcases hX with hX | hX <;> rw [hX]
+  · exact hb.commute_latticeGauge_loopOperator hg y hij
+  · exact hb.commute_latticeGauge_loopOperator_reverse hg y hij
 
 end YangMills
 

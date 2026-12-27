@@ -3,8 +3,8 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
-import LGTLean.Examples.GlueballInfiniteMatrix
 import LGTLean.Examples.GlueballSquareLattice
+import LGTLean.Models.YangMills.GlueballInfiniteMatrix
 
 /-!
 # The dispersion relation of the glueball of `SU(2)` in two dimensions in infinite volume
@@ -133,8 +133,8 @@ omit [μ.IsMulLeftInvariant] [DecidableEq ι'] [∀ J, Fintype (d J)] [∀ J, De
 /-- **The dispersion relation in infinite volume** is the matrix `M(k)` of the size one. -/
 theorem IsLinkBasis.IsInfiniteBlochMatrix.isInfiniteDispersion
     {M : (Fin 2 → ℂ) → Matrix (Directions 2) (Directions 2) ℂ}
-    (hM : hb.IsInfiniteBlochMatrix β a θ K g (blochConstant K 2) M) (ha : 0 < a) (hK : 0 ≤ K)
-    (hθ : 0 ≤ θ)
+    (hM : hb.IsInfiniteBlochMatrix id (fun _ ↦ false) β a θ K g (blochConstant K 2) M)
+    (ha : 0 < a) (hK : 0 ≤ K) (hθ : 0 ≤ θ)
     (hband : ∀ (L : ℕ) [NeZero L], 5 ≤ L → ∃ (m : ℕ)
       (Ψ : Fin (m + 1) → ConfigL2 ((Fin 2 → ZMod L) × Fin 2) (Σ J, d J × d J))
       (E : Fin (m + 1) → ℝ)
@@ -163,7 +163,7 @@ theorem IsLinkBasis.IsInfiniteBlochMatrix.isInfiniteDispersion
     fun δ hδ ↦ by
       obtain ⟨L₀, H⟩ := hM.limit hδ
       refine ⟨L₀, fun {L} _ {m Ψ E Φ t lam} hL hL₀ h k hk hk' ↦ ?_⟩
-      obtain ⟨A, hA, h1⟩ := H hL hL₀ h k hk hk'
+      obtain ⟨A, hA, h1⟩ := H hL hL₀ h.toIsCovariantBand k hk hk'
       have h2 := h1 squareDirections squareDirections
       rwa [inv_mul_mul_apply_square hA, Matrix.sub_apply, hentry] at h2
   let e : ℕ → (Fin 2 → ℂ) → ℂ := fun i k ↦ glueballEnergy (t i) k - (E i 0 : ℂ)
@@ -185,7 +185,8 @@ theorem IsLinkBasis.IsInfiniteBlochMatrix.isInfiniteDispersion
     change 0 = (glueballEnergy _ _ - _).im
     rw [Complex.sub_im, (h i).energy_im fun μ ↦ Complex.ofReal_im _, Complex.ofReal_im, sub_zero]
   · have h1 := hM.norm_sub_le k hk squareDirections squareDirections
-    rw [Matrix.sub_apply, Matrix.smul_apply, Matrix.one_apply_eq, smul_eq_mul, mul_one] at h1
+    rw [Matrix.sub_apply, Matrix.smul_apply, Matrix.one_apply_eq, smul_eq_mul, mul_one,
+      (h 0).energy_eq] at h1
     refine h1.trans ?_
     rw [dispersionConstant, blochConstant]
     nlinarith [mul_nonneg (mul_nonneg hK hθ) hD]
