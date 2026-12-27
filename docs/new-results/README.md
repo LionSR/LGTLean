@@ -90,7 +90,7 @@ source quotations, declarations, and caveats is in
 ## 6. Summary of enhancements relative to the initial `main` baseline
 
 Between the initial `main` commit (`a2210bf6`, Lean `v4.36.0-rc1`, 2026-12-20) and the integrated
-state (`v4.37.0-rc2`, 2026-12-26, 3,479 Lean modules, 143 audited paper-gap notes, 0 `sorry`),
+state (`v4.37.0-rc2`, 2026-12-26, 3,488 Lean modules, 143 audited paper-gap notes, 0 `sorry`),
 the library was expanded across 21 branches in seven main directions:
 
 1. **Cutoff removal and `L²(G)` self-adjoint theory:** from algebraic/truncated statements to
@@ -159,10 +159,11 @@ the library was expanded across 21 branches in seven main directions:
    `LGT.GroupElement.exists_corner_large_group`, `LGT.GroupPlane.exists_two_groundStates`),
    identifying that corner with the end of topological order for finite abelian groups of large
    order (`LGT.AbelianPotts.exists_corner_eq_critical`, `LGT.AbelianPotts.exists_corner_eq_end`),
-   with one ground state, a gap, a string tension and a linear potential of two static charges at
-   every coupling on the other side, a bounded potential on this one
-   (`LGT.AbelianPotts.exists_phase_diagram`), and coexistence of the two dual-cluster phases at
-   `a = λ b` itself (`LGT.AbelianPotts.exists_two_phases`),
+   with one ground state, a gap, a gapped ground state of the infinite plane, a string tension and
+   a two-sided linear potential of two static charges at every coupling on the other side
+   (`LGT.AbelianPotts.exists_charged_energy_le` for the general upper bound), a bounded potential
+   and gapped plane state on this one (`LGT.AbelianPotts.exists_phase_diagram`), and coexistence of
+   the two dual-cluster phases at `a = λ b` itself (`LGT.AbelianPotts.exists_two_phases`),
    exact twisted Potts duality, sharp quantum Potts cluster transition, topological order
    (`|G|²` exponentially close ground levels, uniform gap, and local indistinguishability on bulk
    link sets for `0 < a < a_c = λ b`, failing for every `a > a_c`), bounded potential of two static
