@@ -4553,8 +4553,8 @@ with the charge conjugation `±1` at `(16/3) a ± β` for real `β`: `Examples/G
 `D L^D` mesons on the links, at `2 M + a C_F + O(θ²/a)`, for all `N ≥ 2` on the torus: `Examples/MesonBand.lean`,
 with `D - 1` flat bands of `D` in the second order, `Examples/{HopParts,MesonHopping,MesonFlatBand}.lean`, `LGT.YangMills.exists_meson_flat_band`;
 `LGT.YangMills.exists_meson_band` (`Examples/{QuarkHoleEnergies,MesonStates}.lean`,
-`Models/YangMills/{LinkSlice,MesonLink}.lean`; without gauge theory `Reduction/SilentBand.lean`). Next: the hopping of the
-mesons; record in
+`Models/YangMills/{LinkSlice,MesonLink}.lean`; without gauge theory `Reduction/SilentBand.lean`). Next: the order that lifts
+the degeneracy of the flat bands of the mesons; record in
 [`conjectures/particle_spectrum.md`](conjectures/particle_spectrum.md).
 
 The defining representation of `SU(N)` is the only irreducible

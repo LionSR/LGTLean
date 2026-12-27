@@ -36,7 +36,7 @@ namespace LGT
 namespace PatternGap
 
 /-- **The resolvent on a sum of eigenvectors** of the energy. -/
-theorem resolventForm_sum_eigenvectors {X ι : Type*} [Fintype ι] {d : X → ℝ} {ε : ℝ} {φ : ℓ²(X, ℂ)}
+theorem resolventForm_sum_eigen {X ι : Type*} [Fintype ι] {d : X → ℝ} {ε : ℝ} {φ : ℓ²(X, ℂ)}
     {ψ : ι → ℓ²(X, ℂ)} {w : ι → ℝ} (hψ : ∀ i x, ψ i x ≠ 0 → d x = w i) :
     resolventForm d ε φ (∑ i, ψ i) = ∑ i, (((w i - ε)⁻¹ : ℝ) : ℂ) * ⟪φ, ψ i⟫_ℂ := by
   have h1 : resolventForm d ε φ (∑ i, ψ i) =
@@ -516,7 +516,7 @@ theorem IsFreeModel.secondForm_eq
     rw [quarkTerm_hop_eq (s := s) hU hUl r g, _root_.add_apply, _root_.smul_apply,
       _root_.smul_apply, hm.downHop_vacuum r hU hUl, smul_zero, add_zero,
       hm.upHop_vacuum r hU hUl, smul_smul]
-  have h1 := resolventForm_sum_eigenvectors (d := fun x ↦ ∑ i, quarkHoleEnergy o u s M Ji i x) (ε := 0)
+  have h1 := resolventForm_sum_eigen (d := fun x ↦ ∑ i, quarkHoleEnergy o u s M Ji i x) (ε := 0)
     (φ := ∑ g, (hopAmplitude Λ s t g * ((Real.sqrt (Fintype.card n) : ℝ) : ℂ)) •
         mesonState (n := n) b Λ o s r g)
     (ψ := fun g ↦ (hopAmplitude Λ s t g * ((Real.sqrt (Fintype.card n) : ℝ) : ℂ)) •
@@ -573,7 +573,7 @@ theorem IsFreeModel.secondForm_mesonState [DecidableEq ι] (hT : IsColourBasis T
   rw [← hN]
   set ε := 2 * M + a₀ * C with hεdef
   set σ := doublePairEnergy (Fintype.card n) M a₀ C with hσdef
-  rw [hm.secondForm_eq r hU hUl hb hΛ hfirst hfirst0, resolventForm_sum_eigenvectors
+  rw [hm.secondForm_eq r hU hUl hb hΛ hfirst hfirst0, resolventForm_sum_eigen
     (w := hopEnergies (Fintype.card n) M a₀ C e') fun j x hx ↦
       hm.energy_hopTerms r hU hUl hb hT hD0 hx]
   simp only [sum_inner, hm.inner_hopTerms r hU hUl hb hT hD0 hΛ]
