@@ -69,7 +69,7 @@ theorem twistRatio_mono (ha : 0 < a) (hb : 0 < b) (hbc : b ≤ c) :
   exact compat_mono (M := M) (K := K) (m + 1) _ (by positivity) _
     (slitSpins_antitone γ k) ha hb hbc
 
-private theorem analytic_trace {ι : Type*} [Fintype ι] [DecidableEq ι]
+theorem analytic_trace_exp_affine {ι : Type*} [Fintype ι] [DecidableEq ι]
     (X Y Z : Matrix ι ι ℝ) (t b : ℝ) :
     AnalyticAt ℝ (fun b : ℝ ↦ (X * NormedSpace.exp (t • (Y + b • Z))).trace) b := by
   have h : AnalyticAt ℝ (fun b : ℝ ↦ t • (Y + b • Z)) b :=
@@ -82,10 +82,10 @@ private theorem analytic_trace {ι : Type*} [Fintype ι] [DecidableEq ι]
 theorem analytic_twistRatio (M : ℕ) [NeZero M] (γ : Fin 2 → K) (k : K) (a : ℝ) :
     AnalyticOnNhd ℝ (twistRatio M γ k a) Set.univ := by
   intro b _
-  have hD : AnalyticAt ℝ (twistedTrace M γ k a) b := analytic_trace _ _ _ _ _
+  have hD : AnalyticAt ℝ (twistedTrace M γ k a) b := analytic_trace_exp_affine _ _ _ _ _
   have hU : AnalyticAt ℝ (fun b ↦ (NormedSpace.exp ((M : ℝ) •
       pottsMatrix (M := M) (1 : Fin 2 → K) a b)).trace) b := by
-    simpa only [one_mul, pottsMatrix] using analytic_trace 1
+    simpa only [one_mul, pottsMatrix] using analytic_trace_exp_affine 1
       (a • bondMatrix (M := M) (1 : Fin 2 → K)) (siteSum (Fin 2 → ZMod M) K) M b
   exact hD.div hU (trace_exp_pottsMatrix_pos _ _ _ _).ne'
 

@@ -207,12 +207,12 @@ theorem eventually_mixed_le (hG : IsLargeOrder (Fintype.card G)) {a b : ℝ}
 
 /-- A range of cutoffs allows a common box for resampling and exploration. -/
 theorem eventually_mixedBound_le_range (q : ℕ) :
-    ∀ᶠ L : ℕ in atTop, ∀ K, L / 64 ≤ K → K ≤ L / 32 →
+    ∀ᶠ L : ℕ in atTop, ∀ K, L / 128 ≤ K → K ≤ L / 32 →
       mixedBound q L K ≤ Real.exp (-(L : ℝ) / 64) := by
   have ht := (tendsto_pow_const_mul_const_pow_of_lt_one 3 (Real.exp_pos (-(1 / 64))).le
     (Real.exp_lt_one_iff.mpr (by norm_num))).const_mul (4 * (q : ℝ) ^ 3 * 15)
   rw [mul_zero] at ht
-  filter_upwards [ht.eventually (gt_mem_nhds zero_lt_one), eventually_ge_atTop 64] with L hp hL
+  filter_upwards [ht.eventually (gt_mem_nhds zero_lt_one), eventually_ge_atTop 128] with L hp hL
   intro K hK₁ hK₂
   have hK : 1 ≤ K := by omega
   have hK0 : (0 : ℝ) < K := Nat.cast_pos.mpr hK
@@ -230,17 +230,21 @@ theorem eventually_mixedBound_le_range (q : ℕ) :
     unfold d
     rw [← Real.exp_natCast_mul, Real.exp_le_exp, Nat.cast_pow]
     linarith [le_self_pow₀ hL1 (by decide : 3 ≠ 0)]
-  have he2 : 1 / 192000 ≤ Real.exp (-2) := by
+  have he2 : 1 / 16 ≤ Real.exp (-2) := by
     rw [show (-2 : ℝ) = -1 + -1 by norm_num, Real.exp_add]
-    exact (by norm_num : (1 : ℝ) / 192000 ≤ 1 / 4 * (1 / 4)).trans
+    exact (by norm_num : (1 : ℝ) / 16 ≤ 1 / 4 * (1 / 4)).trans
       (mul_le_mul he he (by norm_num) (Real.exp_pos _).le)
+  have he4 : 1 / 192000 ≤ Real.exp (-4) := by
+    rw [show (-4 : ℝ) = -2 + -2 by norm_num, Real.exp_add]
+    exact (by norm_num : (1 : ℝ) / 192000 ≤ 1 / 16 * (1 / 16)).trans
+      (mul_le_mul he2 he2 (by norm_num) (Real.exp_pos _).le)
   have h2 : (13122 * spoiled) ^ (K + 1) ≤ d := by
     refine le_trans (pow_le_pow_left₀ (by have := spoiled_bounds.1; positivity)
-      (spoiled_bounds.2.1.trans he2) _) ?_
+      (spoiled_bounds.2.1.trans he4) _) ?_
     unfold d
     rw [← Real.exp_natCast_mul, Real.exp_le_exp]
-    have h : (L : ℝ) ≤ 64 * (↑(K + 1) : ℝ) := by
-      exact_mod_cast (show L ≤ 64 * (K + 1) by omega)
+    have h : (L : ℝ) ≤ 128 * (↑(K + 1) : ℝ) := by
+      exact_mod_cast (show L ≤ 128 * (K + 1) by omega)
     linarith
   have h3 : Real.exp (-((L : ℝ) ^ 3 / (4000 * (K : ℝ) ^ 2))) ≤ d := by
     have h : (32 : ℝ) * K ≤ L := by

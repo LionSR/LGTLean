@@ -72,6 +72,19 @@ def phaseSum (K : Type*) [CommGroup K] [Fintype K] (q a b : ℝ) (P : Finset E �
     (t : ℝ) : ℝ :=
   ∑ O : Finset E, if P O then clusterWeight K ends (odds q (a * Real.exp t) b r) ∅ O else 0
 
+theorem clusterWeight_exp_spatial (K : Type*) [CommGroup K] [Finite K]
+    (q a b t : ℝ) (O : Finset E) :
+    clusterWeight K ends (odds q (a * Real.exp t) b r) ∅ O =
+      Real.exp (t * ∑ x : Y, openCount (spatialColumn r x) O) *
+        clusterWeight K ends (odds q a b r) ∅ O := by
+  rw [sum_openCount_spatialColumn, mul_sum, Real.exp_sum, clusterWeight, clusterWeight,
+    weight, weight, ← mul_assoc, ← prod_mul_distrib]
+  congr 1
+  refine prod_congr rfl fun e _ ↦ ?_
+  unfold odds
+  split_ifs <;> simp
+  ring
+
 /-- The exact derivative before any estimates. -/
 theorem hasDerivAt_phaseSum (K : Type*) [CommGroup K] [Fintype K]
     {q a b : ℝ} (hq : 0 < q) (ha : 0 < a) (hb : 0 < b) (P : Finset E → Prop) :
@@ -82,15 +95,8 @@ theorem hasDerivAt_phaseSum (K : Type*) [CommGroup K] [Fintype K]
   intro μ
   let S := fun O : Finset E ↦ ∑ x : Y, openCount (spatialColumn r x) O
   have h (t : ℝ) (O : Finset E) :
-      clusterWeight K ends (odds q (a * Real.exp t) b r) ∅ O = Real.exp (t * S O) * μ O := by
-    unfold S μ
-    rw [sum_openCount_spatialColumn, mul_sum, Real.exp_sum, clusterWeight, clusterWeight,
-      weight, weight, ← mul_assoc, ← prod_mul_distrib]
-    congr 1
-    refine prod_congr rfl fun e _ ↦ ?_
-    unfold odds
-    split_ifs <;> simp
-    ring
+      clusterWeight K ends (odds q (a * Real.exp t) b r) ∅ O = Real.exp (t * S O) * μ O :=
+    clusterWeight_exp_spatial K q a b t O
   have h1 (O : Finset E) : HasDerivAt (fun t ↦ if P O then
       clusterWeight K ends (odds q (a * Real.exp t) b r) ∅ O else 0)
       ((if P O then S O else 0) * μ O) 0 := by

@@ -74,14 +74,12 @@ private theorem prob_compl (ha : 0 < a) (hb : 0 < b) (P : Finset (TBond ℓ r) �
     SpaceTime.prob (Dual G) (Fintype.card G) a b r (fun O ↦ ¬ P O) =
       1 - SpaceTime.prob (Dual G) (Fintype.card G) a b r P := by
   classical
-  let μ := clusterWeight (Dual G) (ends (d := 2) (M := 2 * ℓ) (T := 2 * ℓ * r))
-    (odds (Fintype.card G) a b r) ∅
   have hr : (0 : ℝ) < r := Nat.cast_pos.mpr (NeZero.pos _)
-  have hμ : 0 < ∑ O, μ O := sum_pos (fun _ _ ↦ clusterWeight_pos
-    (odds_pos (by positivity) ha hb (by positivity)) ∅ _) univ_nonempty
-  rw [eq_sub_iff_add_eq, SpaceTime.prob, SpaceTime.prob, mean, mean, ← add_div,
-    div_eq_one_iff_eq hμ.ne', ← sum_add_distrib]
-  exact sum_congr rfl fun O _ ↦ by by_cases h : P O <;> simp [h, μ]
+  unfold SpaceTime.prob
+  convert mean_not (clusterWeight_pos (G := Dual G) (S := ends)
+    (odds_pos (by positivity : 0 < (Fintype.card G : ℝ)) ha hb hr) ∅) P using 2
+  funext O
+  by_cases h : P O <;> simp [h]
 
 theorem ratio_limit {γ : Fin 2 → Dual G} {k : Dual G} (ha : ℝ) (hb : 0 < b) :
     Tendsto (fun r : ℕ ↦ if h : r = 0 then 0 else

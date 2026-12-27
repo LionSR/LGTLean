@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Examples.HistoryCriticalTorus
-import LGTLean.Net.PhaseDerivative
+import LGTLean.Net.PhaseTraceRates
 
 /-!
 # Critical finite-volume means and phase derivatives
@@ -28,14 +28,15 @@ open SpaceTime HistoryCells AbelianFields
 /-- The box comparisons and the two derivative estimates on all sufficiently
 large even tori, throughout the indicated magnetic interval before refining the time mesh. -/
 def CriticalMeans (G : Type*) [CommGroup G] [Fintype G] (a B : ℝ) : Prop :=
-  ∀ᶠ ℓ : ℕ in atTop, ∀ [NeZero ℓ], ∀ b : ℝ, a < b → b ≤ B →
+  ∀ᶠ ℓ : ℕ in atTop, ∀ j : ℕ, ℓ ≤ j → j ≤ 2 * ℓ → ∀ [NeZero j],
+    ∀ b : ℝ, a < b → b ≤ B →
     ∀ᶠ r : ℕ in atTop, ∀ [NeZero r],
     let L := 2 * ℓ
     let R := L / 32
     let n := 4 * (L / 64 + 1) + 4
-    PhaseBounds (Dual G) (2 * ℓ) r (Fintype.card G) a b R n (Real.exp (-(L : ℝ) / 64)) ∧
-    PhaseRates (Dual G) (2 * ℓ) r (Fintype.card G) a b (R + n)
-      (L ^ 3 * ((1 + 6 * a * (1 + 6 * a)) * Real.exp (-(L : ℝ) / 128)))
+    PhaseBounds (Dual G) (2 * j) r (Fintype.card G) a b R n (Real.exp (-(L : ℝ) / 64)) ∧
+    PhaseRates (Dual G) (2 * j) r (Fintype.card G) a b (R + n)
+      (((2 * j : ℕ) : ℝ) ^ 3 * ((1 + 6 * a * (1 + 6 * a)) * Real.exp (-(L : ℝ) / 128)))
 
 /-- **Single-box comparison for both phase derivatives.** The same cutoff is used
 for the exploration and the resampling estimates. -/
@@ -44,23 +45,28 @@ theorem criticalMeans_of_large {G : Type*} [CommGroup G] [Fintype G]
     (h : a = p * (4 * Real.log (Fintype.card G))) (hB : 0 < B) : CriticalMeans G a B := by
   classical
   have ha := hG.positive hp h
-  filter_upwards [eventually_control hp hG h hB,
-    tendsto_two_mul.eventually (eventually_mixedBound_le_range (Fintype.card G)),
-    eventually_ge_atTop 128] with ℓ hℓ hm hsize inst b hb hb'
-  filter_upwards [hℓ b hb hb'] with r hr inst'
+  have ht := (eventually_control hp hG h hB).and
+    (tendsto_two_mul.eventually (eventually_mixedBound_le_range (Fintype.card G)))
+  obtain ⟨j₀, hj₀⟩ := eventually_atTop.mp ht
+  filter_upwards [eventually_ge_atTop j₀, eventually_ge_atTop 128] with ℓ hℓ hsize
+  intro j hj hj' inst b hb hb'
+  obtain ⟨hctrl, hm⟩ := hj₀ j (hℓ.trans hj)
+  filter_upwards [hctrl b hb hb'] with r hr inst'
   let L := 2 * ℓ
   let R := L / 32
   let K := L / 64
   let n := 4 * (K + 1) + 4
   have hK : 1 ≤ K := by unfold K L; omega
   have hR : 3 < R := by unfold R L; omega
-  have hsize' : 2 * (2 * n + 2 * (R + n + 1)) < 2 * ℓ := by unfold n R K L; omega
+  have hsize' : 2 * (2 * n + 2 * (R + n + 1)) < 2 * j := by unfold n R K L; omega
   have hq : (0 : ℝ) < Fintype.card G := by positivity
-  have hmix : SpaceTime.prob (Dual G) (Fintype.card G) a b r (Mixed (ℓ := ℓ) (r := r) K) ≤
+  have hLj : (L : ℝ) ≤ ((2 * j : ℕ) : ℝ) := Nat.cast_le.mpr (Nat.mul_le_mul_left 2 hj)
+  have hmix : SpaceTime.prob (Dual G) (Fintype.card G) a b r (Mixed (ℓ := j) (r := r) K) ≤
       Real.exp (-(L : ℝ) / 64) :=
-    ((hr.2 (fun O ↦ if Mixed K O then 1 else 0) (fun O ↦ by split <;> norm_num)).trans
+    (((hr.2 (fun O ↦ if Mixed K O then 1 else 0) (fun O ↦ by split <;> norm_num)).trans
       (mul_le_mul_of_nonneg_left (historyMean_mixed_le hK (by unfold K L; omega) hr.1)
-        (by positivity))).trans (hm K le_rfl (by unfold K L; omega))
+        (by positivity))).trans (hm K (by unfold K L; omega) (by unfold K L; omega))).trans
+          (Real.exp_le_exp.mpr (by linarith only [hLj]))
   have hb0 := ha.trans hb
   have h := phaseBounds_of_mixed ha hb0 hq hsize' (Nat.le_add_right _ 4) hmix
   refine ⟨h, ?_⟩
@@ -70,9 +76,31 @@ theorem criticalMeans_of_large {G : Type*} [CommGroup G] [Fintype G]
     rw [← Real.exp_add, div_eq_mul_inv _ (Real.exp _), ← Real.exp_neg,
       show (L : ℝ) / 128 + -(L : ℝ) / 64 = -(L : ℝ) / 128 by ring, neg_div, add_mul, one_mul]
   have h1 := h.rates hq ha hb0 (Real.exp_pos (L / 128)) hR
-  change PhaseRates _ _ _ _ _ _ _ ((L : ℝ) ^ 3 * _) at h1
   rw [he] at h1
   exact h1
+
+/-- **Common phase derivatives in continuous time.** One number per phase works
+for every nonidentity spacetime twist on every even torus of side between
+`2ℓ` and `4ℓ`. The error is measured against the untwisted trace. -/
+theorem CriticalMeans.trace {G : Type*} [CommGroup G] [Fintype G] {a B : ℝ}
+    (H : CriticalMeans G a B) (ha : 0 < a) :
+    ∀ᶠ ℓ : ℕ in atTop, ∀ b : ℝ, a < b → b ≤ B → ∀ u : Bool,
+      ∃ F ∈ Set.Icc (0 : ℝ) (6 * a), ∀ j : ℕ, ℓ ≤ j → j ≤ 2 * ℓ → ∀ [NeZero j],
+        ∀ (γ : Fin 2 → Dual G) (k : Dual G), γ ≠ 1 ∨ k ≠ 1 →
+          let D := phaseTrace (2 * j) γ k u a b
+          |deriv D 0 - ((2 * j : ℕ) : ℝ) ^ 3 * F * D 0| ≤
+            (((2 * j : ℕ) : ℝ) ^ 3 * ((1 + 6 * a * (1 + 6 * a)) *
+              Real.exp (-((2 * ℓ : ℕ) : ℝ) / 128))) *
+            twistedTrace (2 * j) (1 : Fin 2 → Dual G) 1 a b := by
+  classical
+  filter_upwards [H, eventually_ge_atTop 128] with ℓ hℓ hsize b hb hb' u
+  let R := 2 * ℓ / 32 + (4 * (2 * ℓ / 64 + 1) + 4)
+  obtain ⟨F, hF, h⟩ := exists_trace_coefficient (Dual G) ha (ha.trans hb)
+    (by unfold R; omega : 3 < R) u
+  refine ⟨F, hF, fun j hj hj' inst γ k hγ ↦ h (2 * j) (by unfold R; omega) _ ?_ γ k hγ⟩
+  rw [card_dual]
+  filter_upwards [hℓ j hj hj' b hb hb'] with r hr inst'
+  exact hr.2
 
 end LGT.AbelianPotts
 
