@@ -3123,8 +3123,9 @@ Stage 16, started:
   (`Net/HomogeneousClusters.lean`); all this on the torus in space and time, uniformly in the number of the time steps,
   `LGT.SpaceTime.exists_deriv_curveProb_ge`, `LGT.SpaceTime.exists_curveProb_ge` (`Net/SpaceTimeTorus.lean`);
   sharpness: exponential decay below one point and long connections above it,
-  `LGT.SpaceTime.exists_longRange_of_not_decays` (`Net/UniformDecay.lean`, `Net/SpaceTimeSharpness.lean`). Next: the
-  critical point is finite, and topological order below it at `h = 0`
+  `LGT.SpaceTime.exists_longRange_of_not_decays` (`Net/UniformDecay.lean`, `Net/SpaceTimeSharpness.lean`); this point is
+  finite in `d ≥ 1` dimensions of space, `LGT.SpaceTime.exists_criticalPoint` (`Net/SpaceTimePeierls.lean`,
+  `Net/SpaceTimeCritical.lean`). Next: topological order below it at `h = 0`
 - [x] no low state of the toric code in two fields is prepared from a product state by a circuit of bounded depth, up to a
   distance of `1/(2L)`: `LGT.Z2.exists_lowStates_not_circuit` (`Examples/Z2Square/LongRangeEntanglement.lean`); open: a
   distance that does not depend on `L`, additional qubits
