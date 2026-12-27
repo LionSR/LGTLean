@@ -3154,7 +3154,11 @@ Stage 16, started:
   `LGT.Ising.exists_uniform_signed_gap` (`Examples/{SignedIsingGap,ClusteringGap}.lean`; both mention no gauge theory and
   belong in QICLean)
 - [x] a uniform gap for every distribution of static charges on the torus, for all `κ < l |β|` at `h = 0`:
-  `LGT.Z2.exists_chargeClass_gap` (`Examples/Z2Square/ChargeSectors.lean`). Next: one limit state on the plane for every
+  `LGT.Z2.exists_chargeClass_gap` (`Examples/Z2Square/ChargeSectors.lean`)
+- [x] the couplings of an Ising model with arbitrary signs at the distance `r` change the ground-state mean of a local
+  operator by at most `C e^{-c r}`, uniformly in the volume, if the ferromagnet with the same bounds has a gap:
+  `LGT.Ising.exists_change_le` (`Examples/{SignedIsingLocality,SignedIsingBox}.lean`), from
+  `ManyBody.exists_distant_change_le` (`Net/DistantChange.lean`, belongs in QICLean). Next: one limit state on the plane for every
   distribution of charges, and the energy of distant charges, section 10 of `docs/conjectures/static_charge_sectors.md`
 - [x] the four levels and the uniform gap for the toric code in a second field `h Σ_e Z_e`, on the space of all states, for
   all `0 < a < l |β|`, every `J > 0` and all `|h| ≤ h₀(a, β, J)`, with constants common to these `h`:

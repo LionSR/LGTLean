@@ -545,7 +545,9 @@ import LGTLean.Examples.SeamBox
 import LGTLean.Examples.SelectedVacuum
 import LGTLean.Examples.SelectedVacuumAreaLaw
 import LGTLean.Examples.SelectedVacuumTorus
+import LGTLean.Examples.SignedIsingBox
 import LGTLean.Examples.SignedIsingGap
+import LGTLean.Examples.SignedIsingLocality
 import LGTLean.Examples.SiteGroundState
 import LGTLean.Examples.SiteLowStates
 import LGTLean.Examples.SpaceTimeExcess
@@ -1686,6 +1688,7 @@ import LGTLean.Net.DimerReflection
 import LGTLean.Net.DimerStrip
 import LGTLean.Net.DisjointClusters
 import LGTLean.Net.DisjointStates
+import LGTLean.Net.DistantChange
 import LGTLean.Net.DistinctClusters
 import LGTLean.Net.Divergence
 import LGTLean.Net.DominantEigenvalue

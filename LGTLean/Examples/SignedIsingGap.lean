@@ -21,7 +21,8 @@ and a transverse field `b > 0`:
 and let all its levels with an eigenvector that is odd under the flip of all spins be at least
 `E₀ + g`.
 Then for **all signs `J`** all levels of `H_J` but the lowest one are at least `g` above it. In
-particular the gap of `H_J` is at least that of `H_1` (`LGT.Ising.graphMatrix_gap_of_gap`).
+particular the gap of `H_J` is at least that of `H_1` (`LGT.Ising.graphMatrix_gap_of_gap`). The
+ferromagnet may have stronger couplings than `H_J`.
 
 *Proof.* Correlations in time of functions of the spins are correlations of a classical model, with
 signs, on the product of the graph with a circle. Those of the times `0` and `K` are at most the sum
@@ -361,17 +362,18 @@ theorem graphCoupling_mem (hK : ∀ e, 0 ≤ K e) (hb : 0 < b) (m n : ℕ)
   · exact ⟨tanh_nonneg (div_nonneg (hK _) (by positivity)), Real.tanh_lt_one _⟩
 
 /-- **The truncated correlation for a small time step** is at most the sum of the magnetizations of
-the ferromagnet with fixed spins at the time zero. -/
-theorem abs_graphStep_correlation_le (J : E → ℤˣ) (hK : ∀ e, 0 ≤ K e) (hb : 0 < b) (m : ℕ)
+a ferromagnet with couplings that are at least as strong, and with fixed spins at the time zero. -/
+theorem abs_graphStep_correlation_le {K' : E → ℝ} (J : E → ℤˣ) (hK : ∀ e, 0 ≤ K e)
+    (hKK : ∀ e, K e ≤ K' e) (hb : 0 < b) (m : ℕ)
     {n k : ℕ} (hk : 0 < k) (hkn : k ≤ n) (U U' : V → ℤ₂) :
     |(graphStep src dst J K b m ^ k) U U' * (graphStep src dst J K b m ^ (n + 1 - k)) U' U /
           (graphStep src dst J K b m ^ (n + 1)).trace -
       (graphStep src dst J K b m ^ (n + 1)) U U / (graphStep src dst J K b m ^ (n + 1)).trace *
       ((graphStep src dst J K b m ^ (n + 1)) U' U' /
         (graphStep src dst J K b m ^ (n + 1)).trace)| ≤
-      ∑ p, (∑ W, (graphStep src dst (fun _ ↦ 1) K b m ^ k) 1 W * signR (W p) *
-        (graphStep src dst (fun _ ↦ 1) K b m ^ (n + 1 - k)) W 1) /
-          (graphStep src dst (fun _ ↦ 1) K b m ^ (n + 1)) 1 1 := by
+      ∑ p, (∑ W, (graphStep src dst (fun _ ↦ 1) K' b m ^ k) 1 W * signR (W p) *
+        (graphStep src dst (fun _ ↦ 1) K' b m ^ (n + 1 - k)) W 1) /
+          (graphStep src dst (fun _ ↦ 1) K' b m ^ (n + 1)) 1 1 := by
   have htr : ∀ (W : V → ℤ₂) (B : Matrix (V → ℤ₂) (V → ℤ₂) ℝ),
       (diagonal (fun Z ↦ if Z = W then (1 : ℝ) else 0) * B).trace = B W W := fun W B ↦ by
     simp [trace, diagonal_mul]
@@ -400,6 +402,15 @@ theorem abs_graphStep_correlation_le (J : E → ℤˣ) (hK : ∀ e, 0 ≤ K e) (
   have ht0 : ∀ x, 0 ≤ t x := fun x ↦ (graphCoupling_mem hK hb m n x).1
   have ht1 : ∀ x, t x < 1 := fun x ↦ (graphCoupling_mem hK hb m n x).2
   have hfac : graphFactor V K m ^ (n + 1) ≠ 0 := (pow_pos (graphFactor_pos K m) _).ne'
+  have hfac' : graphFactor V K' m ^ (n + 1) ≠ 0 := (pow_pos (graphFactor_pos K' m) _).ne'
+  -- the stronger couplings
+  have hK' : ∀ e, 0 ≤ K' e := fun e ↦ (hK e).trans (hKK e)
+  set t' : (V × Fin (n + 1)) ⊕ (E × Fin (n + 1)) → ℝ := graphCoupling K' b m n with ht'
+  have ht1' : ∀ x, t' x < 1 := fun x ↦ (graphCoupling_mem hK' hb m n x).2
+  have htt : ∀ x, t x ≤ t' x := fun x ↦ by
+    rcases x with x | x
+    · exact le_rfl
+    · exact tanh_mono (div_le_div_of_nonneg_right (hKK _) (by positivity))
   -- traces as means
   have key : ∀ Φ Ψ : (V → ℤ₂) → ℝ, (diagonal Φ * graphStep src dst J K b m ^ k * diagonal Ψ *
       graphStep src dst J K b m ^ (n + 1 - k)).trace / (graphStep src dst J K b m ^ (n + 1)).trace =
@@ -449,13 +460,14 @@ theorem abs_graphStep_correlation_le (J : E → ℤˣ) (hK : ∀ e, 0 ≤ K e) (
         congrArg signEquiv.symm (h _ (mem_image_of_mem _ (mem_univ p)))
       rw [h1])
   rw [mul_comm (signedMean _ _ _ fun σ ↦ if atStep n 0 σ = U then (1 : ℝ) else 0)]
-  refine main.trans (le_of_eq ?_)
+  refine (main.trans (sum_le_sum fun x _ ↦
+    coupledMean_mono ht0 htt ht1' (isPositive_spin _))).trans (le_of_eq ?_)
   rw [hB, sum_image fun p _ q _ h ↦ congrArg Prod.fst h]
   refine sum_congr rfl fun p _ ↦ ?_
   have hpY : (p, z) ∉ Y := Finset.disjoint_left.1 hBY (mem_image_of_mem _ (mem_univ p))
   -- the ferromagnet
-  have hferro : (fun x ↦ sgnR (graphSign (V := V) (fun _ : E ↦ 1) n x) * graphCoupling K b m n x) =
-      t := funext fun x ↦ by rcases x with x | x <;> simp [graphSign, sgnR, ht]
+  have hferro : (fun x ↦ sgnR (graphSign (V := V) (fun _ : E ↦ 1) n x) * graphCoupling K' b m n x) =
+      t' := funext fun x ↦ by rcases x with x | x <;> simp [graphSign, sgnR, ht']
   have hsign : signEquiv (1 : ℤ₂) = 1 := by decide
   have hone : ∀ σ, (if ∀ v ∈ Y, σ v = 1 then (1 : ℝ) else 0) =
       if atStep n 0 σ = 1 then 1 else 0 := fun σ ↦ by
@@ -476,13 +488,13 @@ theorem abs_graphStep_correlation_le (J : E → ℤˣ) (hK : ∀ e, 0 ≤ K e) (
   have hsp : ∀ σ, spin {((p, z) : V × Fin (n + 1))} σ = signR (atStep n z σ p) := fun σ ↦ by
     rw [spin, prod_singleton]
     exact congrArg (fun x : ℤˣ ↦ ((x : ℤ) : ℝ)) (signEquiv.apply_symm_apply _).symm
-  have g1 := trace_graphStep_eq (src := src) (dst := dst) (fun _ ↦ 1) K b m hk hkn
+  have g1 := trace_graphStep_eq (src := src) (dst := dst) (fun _ ↦ 1) K' b m hk hkn
     (fun Z ↦ if Z = 1 then 1 else 0) fun Z ↦ signR (Z p)
-  have g2 := trace_graphStep_eq (src := src) (dst := dst) (fun _ ↦ 1) K b m hk hkn
+  have g2 := trace_graphStep_eq (src := src) (dst := dst) (fun _ ↦ 1) K' b m hk hkn
     (fun Z ↦ if Z = 1 then 1 else 0) fun _ ↦ 1
   rw [f1, hferro] at g1
   rw [f2, hferro] at g2
-  rw [coupledMean_sdiff_eq hpY, g1, g2, mul_div_mul_left _ _ hfac]
+  rw [coupledMean_sdiff_eq hpY, g1, g2, mul_div_mul_left _ _ hfac']
   simp only [hone, hsp, one_mul]
   congr 1
   exact sum_congr rfl fun σ _ ↦ by ring
@@ -511,12 +523,12 @@ theorem graphMatrix_top (J : E → ℤˣ) (K : E → ℝ) (hb : 0 < b) {i₀ : V
 
 include hK hb in
 /-- **The gap for arbitrary signs is at least the lowest odd level of the ferromagnet**, counted
-from its lowest level. -/
-theorem graphMatrix_gap {Λ g : ℝ}
+from its lowest level. The ferromagnet can have stronger couplings `K' ≥ K`. -/
+theorem graphMatrix_gap {K' : E → ℝ} (hKK : ∀ e, K e ≤ K' e) {Λ g : ℝ}
     (hΛ : IsGreatest (Set.range
-      (isHermitian_graphMatrix (src := src) (dst := dst) (fun _ ↦ 1) K b).eigenvalues) Λ)
+      (isHermitian_graphMatrix (src := src) (dst := dst) (fun _ ↦ 1) K' b).eigenvalues) Λ)
     (hodd : ∀ (f : (V → ℤ₂) → ℝ) (x : ℝ), f ≠ 0 → (∀ U, f (flipGraph U) = -f U) →
-      graphMatrix src dst (fun _ ↦ 1) K b *ᵥ f = x • f → x ≤ Λ - g)
+      graphMatrix src dst (fun _ ↦ 1) K' b *ᵥ f = x • f → x ≤ Λ - g)
     (J : E → ℤˣ) {i₀ : V → ℤ₂}
     (h₀ : ∀ i, (isHermitian_graphMatrix (src := src) (dst := dst) J K b).eigenvalues i ≤
       (isHermitian_graphMatrix (src := src) (dst := dst) J K b).eigenvalues i₀)
@@ -524,11 +536,11 @@ theorem graphMatrix_gap {Λ g : ℝ}
     (isHermitian_graphMatrix (src := src) (dst := dst) J K b).eigenvalues i ≤
       (isHermitian_graphMatrix (src := src) (dst := dst) J K b).eigenvalues i₀ - g := by
   have hM := isHermitian_graphMatrix (src := src) (dst := dst) J K b
-  have hF := isHermitian_graphMatrix (src := src) (dst := dst) (fun _ ↦ 1) K b
+  have hF := isHermitian_graphMatrix (src := src) (dst := dst) (fun _ ↦ 1) K' b
   obtain ⟨⟨i₁, hi₁⟩, hmax⟩ := hΛ
   subst hi₁
   obtain ⟨t1, t2, -⟩ := graphMatrix_top (src := src) (dst := dst) J K hb h₀
-  obtain ⟨s1, s2, s3⟩ := graphMatrix_top (src := src) (dst := dst) (fun _ ↦ 1) K hb
+  obtain ⟨s1, s2, s3⟩ := graphMatrix_top (src := src) (dst := dst) (fun _ ↦ 1) K' hb
     fun i ↦ hmax ⟨i, rfl⟩
   -- a spin is odd
   have hcoef : ∀ (p : V) j, hF.realCoefficient (fun W ↦ signR (W p) * hF.eigenfunction i₁ W) j ≠ 0 →
@@ -553,11 +565,11 @@ theorem graphMatrix_gap {Λ g : ℝ}
       linarith
     · funext U
       have h1 := hF.mulVec_eigenfunction j
-      have h2 : (graphMatrix src dst (fun _ ↦ 1) K b *ᵥ
+      have h2 : (graphMatrix src dst (fun _ ↦ 1) K' b *ᵥ
           fun U ↦ hF.eigenfunction j (flipGraph U)) U =
-          (graphMatrix src dst (fun _ ↦ 1) K b *ᵥ hF.eigenfunction j) (flipGraph U) := by
+          (graphMatrix src dst (fun _ ↦ 1) K' b *ᵥ hF.eigenfunction j) (flipGraph U) := by
         rw [mulVec, mulVec, dotProduct, dotProduct, ← Equiv.sum_comp flipGraph fun W ↦
-          graphMatrix src dst (fun _ ↦ 1) K b (flipGraph U) W * hF.eigenfunction j W]
+          graphMatrix src dst (fun _ ↦ 1) K' b (flipGraph U) W * hF.eigenfunction j W]
         exact sum_congr rfl fun W _ ↦ by rw [graphMatrix_flip]
       have h3 : f = hF.eigenfunction j - fun U ↦ hF.eigenfunction j (flipGraph U) := rfl
       rw [h3, mulVec_sub, Pi.sub_apply, h2, h1]
@@ -567,43 +579,45 @@ theorem graphMatrix_gap {Λ g : ℝ}
   refine eigenvalue_le_of_clustering hM t1 t2 (D := ∑ p, D p) (fun k hk U U' ↦ ?_) i hi
   filter_upwards [eventually_gt_atTop k, eventually_all.2 fun p ↦ hD p k] with T hT hT'
   -- the limit of small time steps
-  have hE : ∀ (J : E → ℤˣ) (T : ℕ), NormedSpace.exp ((T : ℝ) • graphMatrix src dst J K b) =
-      NormedSpace.exp (graphMatrix src dst J K b) ^ T := fun J T ↦ by
+  have hE : ∀ (J : E → ℤˣ) (K : E → ℝ) (T : ℕ),
+      NormedSpace.exp ((T : ℝ) • graphMatrix src dst J K b) =
+      NormedSpace.exp (graphMatrix src dst J K b) ^ T := fun J K T ↦ by
     rw [Nat.cast_smul_eq_nsmul, Matrix.exp_nsmul]
-  have hpow : ∀ (J : E → ℤˣ) (T : ℕ), Tendsto (fun m ↦ graphStep src dst J K b m ^ (T * (m + 1)))
-      atTop (𝓝 (NormedSpace.exp ((T : ℝ) • graphMatrix src dst J K b))) := fun J T ↦ by
+  have hpow : ∀ (J : E → ℤˣ) (K : E → ℝ) (T : ℕ),
+      Tendsto (fun m ↦ graphStep src dst J K b m ^ (T * (m + 1))) atTop
+        (𝓝 (NormedSpace.exp ((T : ℝ) • graphMatrix src dst J K b))) := fun J K T ↦ by
     rw [hE]
     refine ((tendsto_graphStep J K b).pow T).congr fun m ↦ ?_
     rw [← pow_mul, mul_comm (m + 1) T]
-  have hent : ∀ (J : E → ℤˣ) (T : ℕ) (U U' : V → ℤ₂),
+  have hent : ∀ (J : E → ℤˣ) (K : E → ℝ) (T : ℕ) (U U' : V → ℤ₂),
       Tendsto (fun m ↦ (graphStep src dst J K b m ^ (T * (m + 1))) U U') atTop
-        (𝓝 (NormedSpace.exp ((T : ℝ) • graphMatrix src dst J K b) U U')) := fun J T U U' ↦
-    ((continuous_id.matrix_elem U U').tendsto _).comp (hpow J T)
+        (𝓝 (NormedSpace.exp ((T : ℝ) • graphMatrix src dst J K b) U U')) := fun J K T U U' ↦
+    ((continuous_id.matrix_elem U U').tendsto _).comp (hpow J K T)
   have htr : Tendsto (fun m ↦ (graphStep src dst J K b m ^ (T * (m + 1))).trace) atTop
       (𝓝 (NormedSpace.exp ((T : ℝ) • graphMatrix src dst J K b)).trace) :=
-    (continuous_id.matrix_trace.tendsto _).comp (hpow J T)
+    (continuous_id.matrix_trace.tendsto _).comp (hpow J K T)
   have htr0 : (NormedSpace.exp ((T : ℝ) • graphMatrix src dst J K b)).trace ≠ 0 := by
     rw [hM.trace_exp_smul]
     exact (sum_pos (fun _ _ ↦ Real.exp_pos _) univ_nonempty).ne'
-  have hdiag : NormedSpace.exp ((T : ℝ) • graphMatrix src dst (fun _ ↦ 1) K b) 1 1 ≠ 0 := by
+  have hdiag : NormedSpace.exp ((T : ℝ) • graphMatrix src dst (fun _ ↦ 1) K' b) 1 1 ≠ 0 := by
     rw [hF.exp_smul_apply]
     refine ne_of_gt (sum_pos' (fun j _ ↦ ?_) ⟨i₁, mem_univ _, ?_⟩)
     · exact mul_nonneg (Real.exp_pos _).le (mul_self_nonneg _)
     · exact mul_pos (Real.exp_pos _) (mul_self_pos.2 (s2 1))
-  have hlim := ((((hent J k U U').mul (hent J (T - k) U' U)).div htr htr0).sub
-    (((hent J T U U).div htr htr0).mul ((hent J T U' U').div htr htr0))).abs
+  have hlim := ((((hent J K k U U').mul (hent J K (T - k) U' U)).div htr htr0).sub
+    (((hent J K T U U).div htr htr0).mul ((hent J K T U' U').div htr htr0))).abs
   have hlim' : Tendsto (fun m ↦ ∑ p,
-      (∑ W, (graphStep src dst (fun _ ↦ 1) K b m ^ (k * (m + 1))) 1 W *
-      signR (W p) * (graphStep src dst (fun _ ↦ 1) K b m ^ ((T - k) * (m + 1))) W 1) /
-        (graphStep src dst (fun _ ↦ 1) K b m ^ (T * (m + 1))) 1 1) atTop
-      (𝓝 (∑ p, fixedMean (graphMatrix src dst (fun _ ↦ 1) K b) T k 1 fun W ↦ signR (W p))) :=
+      (∑ W, (graphStep src dst (fun _ ↦ 1) K' b m ^ (k * (m + 1))) 1 W *
+      signR (W p) * (graphStep src dst (fun _ ↦ 1) K' b m ^ ((T - k) * (m + 1))) W 1) /
+        (graphStep src dst (fun _ ↦ 1) K' b m ^ (T * (m + 1))) 1 1) atTop
+      (𝓝 (∑ p, fixedMean (graphMatrix src dst (fun _ ↦ 1) K' b) T k 1 fun W ↦ signR (W p))) :=
     tendsto_finsetSum _ fun p _ ↦ (tendsto_finsetSum _ fun W _ ↦
-      ((hent _ k 1 W).mul_const _).mul (hent _ (T - k) W 1)).div (hent _ T 1 1) hdiag
+      ((hent _ _ k 1 W).mul_const _).mul (hent _ _ (T - k) W 1)).div (hent _ _ T 1 1) hdiag
   have hle := le_of_tendsto_of_tendsto' hlim hlim' fun m ↦ by
     obtain ⟨n, hn⟩ : ∃ n, T * (m + 1) = n + 1 :=
       ⟨T * (m + 1) - 1, (Nat.sub_add_cancel (Nat.mul_pos (by omega) (Nat.succ_pos m))).symm⟩
     have h1 : k * (m + 1) < n + 1 := hn ▸ Nat.mul_lt_mul_of_pos_right hT (Nat.succ_pos m)
-    have h2 := abs_graphStep_correlation_le (src := src) (dst := dst) J hK hb m
+    have h2 := abs_graphStep_correlation_le (src := src) (dst := dst) J hK hKK hb m
       (Nat.mul_pos hk (Nat.succ_pos m)) (by omega : k * (m + 1) ≤ n) U U'
     have h3 : (T - k) * (m + 1) = n + 1 - k * (m + 1) := by rw [Nat.sub_mul, hn]
     simpa only [Nat.succ_eq_add_one, Pi.div_apply, hn, h3] using h2
@@ -612,25 +626,26 @@ theorem graphMatrix_gap {Λ g : ℝ}
   exact sum_le_sum fun p _ ↦ hT' p
 
 include hK hb in
-/-- **The gap for arbitrary signs is at least that of the ferromagnet.** -/
-theorem graphMatrix_gap_of_gap {i₁ : V → ℤ₂} {g : ℝ}
+/-- **The gap for arbitrary signs is at least that of the ferromagnet**, also with stronger
+couplings. -/
+theorem graphMatrix_gap_of_gap {K' : E → ℝ} (hKK : ∀ e, K e ≤ K' e) {i₁ : V → ℤ₂} {g : ℝ}
     (h₁ : ∀ i, i ≠ i₁ →
-      (isHermitian_graphMatrix (src := src) (dst := dst) (fun _ ↦ 1) K b).eigenvalues i ≤
-        (isHermitian_graphMatrix (src := src) (dst := dst) (fun _ ↦ 1) K b).eigenvalues i₁ - g)
+      (isHermitian_graphMatrix (src := src) (dst := dst) (fun _ ↦ 1) K' b).eigenvalues i ≤
+        (isHermitian_graphMatrix (src := src) (dst := dst) (fun _ ↦ 1) K' b).eigenvalues i₁ - g)
     (hg : 0 ≤ g) (J : E → ℤˣ) {i₀ : V → ℤ₂}
     (h₀ : ∀ i, (isHermitian_graphMatrix (src := src) (dst := dst) J K b).eigenvalues i ≤
       (isHermitian_graphMatrix (src := src) (dst := dst) J K b).eigenvalues i₀)
     (i : V → ℤ₂) (hi : i ≠ i₀) :
     (isHermitian_graphMatrix (src := src) (dst := dst) J K b).eigenvalues i ≤
       (isHermitian_graphMatrix (src := src) (dst := dst) J K b).eigenvalues i₀ - g := by
-  have hF := isHermitian_graphMatrix (src := src) (dst := dst) (fun _ ↦ 1) K b
+  have hF := isHermitian_graphMatrix (src := src) (dst := dst) (fun _ ↦ 1) K' b
   have hmax : ∀ i, hF.eigenvalues i ≤ hF.eigenvalues i₁ := fun i ↦ by
     by_cases h : i = i₁
     · rw [h]
     · linarith [h₁ i h]
-  obtain ⟨s1, -, s3⟩ := graphMatrix_top (src := src) (dst := dst) (fun _ ↦ 1) K hb hmax
-  refine graphMatrix_gap hK hb ⟨⟨i₁, rfl⟩, fun _ ⟨j, hj⟩ ↦ hj ▸ hmax j⟩ (fun f x hf hodd hx ↦ ?_)
-    J h₀ i hi
+  obtain ⟨s1, -, s3⟩ := graphMatrix_top (src := src) (dst := dst) (fun _ ↦ 1) K' hb hmax
+  refine graphMatrix_gap hK hb hKK ⟨⟨i₁, rfl⟩, fun _ ⟨j, hj⟩ ↦ hj ▸ hmax j⟩
+    (fun f x hf hodd hx ↦ ?_) J h₀ i hi
   -- an odd eigenvector is orthogonal to the lowest state
   have h2 : hF.realCoefficient f i₁ = 0 := by
     have h3 : hF.realCoefficient f i₁ = -hF.realCoefficient f i₁ := by
@@ -642,9 +657,9 @@ theorem graphMatrix_gap_of_gap {i₁ : V → ℤ₂} {g : ℝ}
     by_contra! h3
     exact hf (funext fun U ↦ by rw [hF.eq_sum_realCoefficient f U]; simp [h3])
   have h4 : x * hF.realCoefficient f j = hF.eigenvalues j * hF.realCoefficient f j := by
-    have h5 : hF.realCoefficient (graphMatrix src dst (fun _ ↦ 1) K b *ᵥ f) j =
+    have h5 : hF.realCoefficient (graphMatrix src dst (fun _ ↦ 1) K' b *ᵥ f) j =
         hF.eigenvalues j * hF.realCoefficient f j := by
-      have hs : (graphMatrix src dst (fun _ ↦ 1) K b)ᵀ = graphMatrix src dst (fun _ ↦ 1) K b := by
+      have hs : (graphMatrix src dst (fun _ ↦ 1) K' b)ᵀ = graphMatrix src dst (fun _ ↦ 1) K' b := by
         ext U U'
         have := hF.apply U U'
         rwa [star_trivial] at this
@@ -692,6 +707,6 @@ theorem exists_uniform_signed_gap {a β : ℝ} (ha : 0 ≤ a) (hβ : β < 0)
     by_contra hne
     linarith [h3 j hne]
   subst hij
-  exact graphMatrix_gap_of_gap (fun _ ↦ ha) hb h3 hg.le J h₀ i hi
+  exact graphMatrix_gap_of_gap (fun _ ↦ ha) hb (fun _ ↦ le_rfl) h3 hg.le J h₀ i hi
 
 end LGT.Ising
