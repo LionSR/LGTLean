@@ -222,6 +222,7 @@ import LGTLean.Examples.FreeVertexWalls
 import LGTLean.Examples.FreeVertexWords
 import LGTLean.Examples.FreeVertices
 import LGTLean.Examples.FrozenMeson
+import LGTLean.Examples.GapDifferentiable
 import LGTLean.Examples.GaugeAlgebraAreaLaw
 import LGTLean.Examples.GaugeInvariantEigenbasis
 import LGTLean.Examples.GaugeInvariantPartition
@@ -1857,6 +1858,7 @@ import LGTLean.Net.FreeBox
 import LGTLean.Net.GNSFlow
 import LGTLean.Net.GNSHamiltonian
 import LGTLean.Net.GapAverage
+import LGTLean.Net.GapCurvature
 import LGTLean.Net.GapKernel
 import LGTLean.Net.GapNormBound
 import LGTLean.Net.GappedForm
