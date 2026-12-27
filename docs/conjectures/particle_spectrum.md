@@ -127,12 +127,18 @@ The last condition is `θ/a < 8 (Re β/θ)² / (21 K')`. If `β` is imaginary, t
 
 *Proof.* A plaquette has a link in common with twelve others, four for each of the three pairs of directions (`Gauge/Lattices/HypercubicNeighbourCount.lean`, `LGT.card_common_link_three`). So the diagonal is `7/15 - 12/21 = -11/105` in units of `b²/a`, and `H` at the momentum zero is, up to the third order, the `3 × 3` matrix `E_0 + 3a - (11/105) b²/a - (4/21)(b²/a) J`, all elements of `J` equal to one, with the eigenvalues `3, 0, 0` of `J`. The eigenvalues of a Hermitian matrix close to this one are close to these, with the same multiplicities (`Net/NearlyRankOne.lean`, `LGT.exists_eigenvalues_near`).
 
+**Theorem** (`LGT.YangMills.exists_glueball_levels_cubic`, `Examples/GlueballCubicLevels.lean`): the two upper states have exactly the same energy, for every `L ≥ 5` and in infinite volume. The band contains three linearly independent states `G_q` with the momentum zero, one for each pair of directions, which the permutations of the three axes permute, up to the phase by which they multiply the ground state. `Σ_q G_q` is an eigenvector with an energy `e_A`, and all `Σ_q u_q G_q` with `Σ_q u_q = 0` are eigenvectors with one energy `e_E`; `e_A` and `e_E` have the values above, up to `K'' θ³/a²`. In infinite volume the matrix `M(0)` of section 8 is `e_E + ((e_A - e_E)/3) J`.
+
+*Proof.* A permutation of the axes maps a plaquette to a plaquette, possibly with the opposite orientation, and `tr U_p` of `SU(2)` does not depend on the orientation (`Models/YangMills/AxisPermutation.lean`). It commutes with `H`, so it permutes the projections of the created states on the band (`Examples/GlueballAxisSymmetry.lean`). Every bijection of the three pairs of directions is induced by a permutation of the axes, so the matrix of `H` in the basis `G_q` has equal diagonal elements and equal other elements.
+
+   The one state and the two states are the representations `A_1` and `E` of the cubic group, restricted to the permutations of the axes. In the usual naming by the continuum spin they are the scalar and two of the five tensor components; the parity is not derived here.
+
    The splitting is `(4/7) b²/a`. The state with the lower energy is in leading order the sum of the three directions, the other two transform as the two-dimensional representation of the cubic group. In contrast to `D = 2` the glueball at rest is lighter than `3a` in the second order.
 
 **Not shown.**
 
 * The value of `K'`.
-* In `D = 3`: that the two states with the higher energy have exactly the same energy, as the cubic symmetry suggests; the symmetry of the exact eigenvectors; that the lowest energy of the band is exactly at rest. The energies at other momenta and the limit `L → ∞` are in section 8.
+* In `D = 3`: that the lowest energy of the band is exactly at rest; the parity of the states at rest, which needs the reflections of the lattice.
 
 ## 7. The glueball of `SU(2)` in two dimensions in infinite volume
 

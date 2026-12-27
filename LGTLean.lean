@@ -203,8 +203,10 @@ import LGTLean.Examples.GaussCells
 import LGTLean.Examples.GaussLawCSS
 import LGTLean.Examples.GaussLawCode
 import LGTLean.Examples.GaussianOverlap
+import LGTLean.Examples.GlueballAxisSymmetry
 import LGTLean.Examples.GlueballBand
 import LGTLean.Examples.GlueballCubicLattice
+import LGTLean.Examples.GlueballCubicLevels
 import LGTLean.Examples.GlueballDispersion
 import LGTLean.Examples.GlueballHopping
 import LGTLean.Examples.GlueballInfiniteDispersion
@@ -1290,6 +1292,7 @@ import LGTLean.Models.TruncatedU1.GaussRotation
 import LGTLean.Models.TruncatedU1.PowerProtection
 import LGTLean.Models.TruncatedU1.StrongCouplingEffective
 import LGTLean.Models.TruncatedU1.StrongCouplingSecondOrder
+import LGTLean.Models.YangMills.AxisPermutation
 import LGTLean.Models.YangMills.BaryonOnset
 import LGTLean.Models.YangMills.BoxComparison
 import LGTLean.Models.YangMills.BoxSites
@@ -2916,6 +2919,7 @@ import LGTLean.Reduction.StrongCouplingGap
 import LGTLean.Reduction.StrongCouplingLattice
 import LGTLean.Reduction.StrongProductFormula
 import LGTLean.Reduction.SubspaceGroundEnergy
+import LGTLean.Reduction.SymmetricLevels
 import LGTLean.Reduction.SymmetricStage
 import LGTLean.Reduction.SymmetricThermalAreaLaw
 import LGTLean.Reduction.Thermal.AreaLaw
