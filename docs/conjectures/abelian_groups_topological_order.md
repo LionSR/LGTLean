@@ -42,16 +42,16 @@
 * *Claim 2.3 (it is monotone). In Lean:* `LGT.SpaceTime.Decays.mono`.
 * *Claim 2.4 (it is sharp). In Lean:* `LGT.SpaceTime.exists_longRange_of_not_decays` (`Net/SpaceTimeSharpness.lean`). Here `Decays(t)` means, with the couplings `α e^t` and `β e^{-t}`:
 
-> there is `c > 0` such that for infinitely many `m`, for all tori with the time at least about two units and for all `n`: `θ_n ≤ e^{-c n}`.
+> there is `c > 0` such that for infinitely many `m` and for all `n`: `θ_n ≤ e^{-c n}`.
 
-  *Theorem.* If `Decays(t)` does not hold, then for every `t' > t` and every `n`, for all large `m` there is a torus with `θ_n(t') ≥ c₁ (t' - t)`. The number `c₁ > 0` depends on `q, α, β, t'` and the dimension only. *Reason:* let `δ = (t' - t)/3`, `K` the number of 2.2 and `N` that of `LGT.UniformSharpness.exists_forall_ge` for `C = 1/K`, a power `p = 1` and the interval `[t + δ, t']`; `N` depends on `n`, not on `m`. If `θ_N(t + δ) ≤ 1/(K N)` in all tori for infinitely many `m`, then 2.2 gives `Decays(t)`. So for all large `m` there is a torus with `θ_N(t + δ) > 1/(K N)`, and the second half gives the bound.
+  Here `θ_n` is that of any torus that is large compared with `2n`: `2(2n + 1)` is less than the length in space, and `2(2nτ + 1)`, `τ = m + 1`, less than the number of time steps. It is the same for all of these: `LGT.SpaceTime.radiusProb_eq_of_isLarge` (`Net/SpaceTimeBox.lean`), since the wired set can be replaced by one vertex.
+
+  *Theorem.* If `Decays(t)` does not hold, then for every `t' > t` and every `n`, for all large `m`, `θ_n(t') ≥ c₁ (t' - t)`. The number `c₁ > 0` depends on `q, α, β, t'` and the dimension only. *Reason:* let `δ = (t' - t)/3`, `K` the number of 2.2 and `N` that of `LGT.UniformSharpness.exists_forall_ge` for `C = 1/K`, a power `p = 1` and the interval `[t + δ, t']`; `N` depends on `n`, not on `m`. If `θ_N(t + δ) ≤ 1/(K N)` for infinitely many `m`, then 2.2 gives `Decays(t)`. So `θ_N(t + δ) > 1/(K N)` for all large `m`, and the second half gives the bound.
 
 **The critical point.** *In Lean:* `LGT.SpaceTime.exists_criticalPoint` (`Net/SpaceTimeCritical.lean`). In every dimension `d ≥ 1` of space there is a real number `t_c` such that `Decays(t)` holds for `t < t_c`, and for `t > t_c` it does not, and `θ_n(t) ≥ c (t - t_c)` in the sense of 2.4, `c > 0` independent of `n` and `m`.
 
 * *Small `t`:* `θ_1 → 0` uniformly in `m`, by the bound on `1 - θ_1`; then 2.2 with `N = 1`.
 * *Large `t`:* `LGT.SpaceTime.half_le_curveProb` (`Net/SpaceTimePeierls.lean`), `θ_n ≥ 1/2` for all `n` and `m`. In a plane of space and time take blocks of one unit of time. A column of the length one has a closed bond with at most the probability `|G| b/q`, and all bonds in space between two neighbouring columns of this length are closed with at most the probability `|G|/a`, both uniformly in `m` and given all others. Peierls' bound of the library for the periodic square lattice does the rest.
-
-*Not yet in Lean:* that `θ_n` does not depend on the torus if it is large compared with `n`, so that "there is a torus" in 2.4 becomes "for all large tori".
 
 **The other side.** 2.4 is a statement with wired boundary. It does not give order on the torus at once, see 4.2.
 
@@ -95,6 +95,8 @@ Write the conditions on the links by duality: `K` knows the outside only through
 *In Lean.* `Net/ClusterLinking.lean` is already over an arbitrary field. `Net/{SpinClusters,BoxHomology,BoxExact,OuterChains,BoxShell,GoodShell}.lean` are mod 2 and need orientations. `Net/{ShellIteration,ShellScales,BadShell,DisjointClusters,ClusterChains,ProductDomination}.lean` do not mention coefficients.
 
 ### 3.3 Topological order at `h = 0`, for `a < a_c`
+
+*In Lean so far.* The clusters that do not touch the wired set are at most the free ones, for every finite abelian group and every finite graph (`LGT.HomogeneousClusters.mean_unreached_le`, `Net/ClusterBoundary.lean`). So the probability that two neighbours are joined to each other differs in two large tori by at most `2 θ_n` (`LGT.SpaceTime.joinedProb_le`, `Net/SpaceTimeBox.lean`). This is the input for the levels: with `LGT.TraceSpectrum.exists_levels_of_mean` the traces at the times `T`, `2T`, `3T` give one level and a gap, without the integration over the coupling that is described below. Missing: the trace of `e^{-TH_γ}` as a sum over clusters, its limit `m → ∞`, and the clusters that wind around the torus.
 
 *Claim 3.2.* `q²` levels, one in each flux sector, within `C e^{-cL}`, and a uniform gap. *Reason:* let `Z_u(a) = Tr e^{-uH}` in the untwisted Potts model on all states. The density of the bonds in space on the torus with the time `kL`, `k = 1, 2, 3`, is between that for free and for wired boundary in one box of the side of about `L`, and these differ by at most `C a e^{-cL}`, uniformly for all smaller couplings, by 2.2 and 2.3. At `a = 0` the trace is explicit. Integration over the coupling and step (c) of Lemma 1 give one level and a gap. For a twist, `Z_tw ≤ Z`, and `1 - Z_tw/Z` is at most the probability of a cluster that winds around the torus, `C L³ e^{-cL}`. So the same argument that carries the levels from `h = 0` to `h` carries them from `a = 0` to `a`, and the theorem at `h = 0` needs no spectral theory of the dual model.
 

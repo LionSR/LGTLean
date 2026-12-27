@@ -28,9 +28,13 @@ volume the matrix `M(0)` has the same form
 *Proof.* Every bijection of the three pairs of directions comes from a permutation of the axes. So
 the matrix of the Hamiltonian in the basis `G_q` is `α + β J`, all elements of `J` equal to one.
 
-The permutations of the axes generate, with the reflections, the cubic group. The two spaces are
-those of its representations `A_1` and `E`, restricted to the permutations. The reflections, which
-would give the parity, are not treated here.
+The permutations and the reflections of the axes generate the full cubic group. A reflection maps a
+plaquette to one with the same directions, so it multiplies the ground state and all `G_q` by the
+same number. Relative to the ground state the first state is in the trivial representation `A_1`,
+the two others are in the representation `E`, both with the parity `+`. The states with these
+representations are commonly denoted by `0⁺⁺` and `2⁺⁺`, the names of the representations of the
+rotations of the continuum, of whose restriction to the cubic group they are a part. For `SU(2)` the
+charge conjugation acts trivially on the traces of loops.
 -/
 
 open Filter Matrix ManyBody MeasureTheory Topology LGT.CompactGroup LGT.FluxTail LGT.PatternGap
@@ -121,9 +125,9 @@ theorem IsLinkBasis.IsGlueballBand.exists_symmetric_frame (hL : 5 ≤ L) (ha : 0
     hc.half_le_norm (IsLinkBasis.norm_projection_le (hb := hb) (h.orthonormal.norm_eq_one 0)
       hc.mem_span hc.inner_sub_eq_zero) hN hc.norm_inner_sub_le
   obtain ⟨ω, hω1, hω, hW⟩ := h.exists_axis_phase ha hg hsm hsm'
-  refine exists_eq_symmetricMatrix fun σ q q' ↦ frame_axis hbd (σ := σ) (z := ω σ)
-    (fun h0 ↦ by simpa [h0] using hω1 σ) (fun p ↦ (hc.relabelL2_created hω hW σ p).1)
-    (fun p ↦ (hc.relabelL2_created hω hW σ p).2) hNf q q'
+  have h1 := fun σ p ↦ hc.map_created (hW σ) (hω σ) (hb.relabelL2_axisLinks_loopOperator σ p)
+  exact exists_eq_symmetricMatrix fun σ q q' ↦ frame_axis hbd (σ := σ) (z := ω σ)
+    (fun h0 ↦ by simpa [h0] using hω1 σ) (fun p ↦ (h1 σ p).1) (fun p ↦ (h1 σ p).2) hNf q q'
 
 /-- **The two levels of one glueball at rest** on the cubic torus. -/
 theorem IsLinkBasis.IsGlueballBand.exists_rest_levels (hL : 5 ≤ L) (ha : 0 < a) (hg : 0 < g)
@@ -137,6 +141,8 @@ theorem IsLinkBasis.IsGlueballBand.exists_rest_levels (hL : 5 ≤ L) (ha : 0 < a
       (∀ v q, relabelL2 (torusLinkShift v) (G q) = lam v • G q) ∧
       (∀ σ, relabelL2 (axisLinks L σ) (Ψ 0) = ω σ • Ψ 0) ∧
       (∀ σ q, relabelL2 (axisLinks L σ) (G q) = ω σ • G (axisDirections σ q)) ∧
+      (∀ S, hb.IsAxisReflection S → ∃ ε : Fin 3 → ℂ, ∀ i,
+        S i (Ψ 0) = ε i • Ψ 0 ∧ ∀ q, S i (G q) = ε i • G q) ∧
       (∀ x, ((∑ e, a * ev (x e) : ℝ) : ℂ) * (∑ q, G q) x + (∑ p : PlaquetteIndex L 3,
         hb.magneticOperator β (hypercubicSquares L 3 p).2.steps) (∑ q, G q) x =
           eA * (∑ q, G q) x) ∧
@@ -216,7 +222,7 @@ theorem IsLinkBasis.IsGlueballBand.exists_rest_levels (hL : 5 ≤ L) (ha : 0 < a
     rw [map_smul, h.shift_basis, smul_comm, ← add_assoc]
     rfl
   refine ⟨G, ω, eA, eE, ?_, fun q ↦ Submodule.sum_mem _ fun x _ ↦ hc.mem_span _, fun v q ↦ ?_,
-    hω, fun σ q ↦ ?_, fun x ↦ ?_, fun u hu x ↦ ?_, ?_, ?_⟩
+    hω, fun σ q ↦ ?_, fun S hS ↦ ?_, fun x ↦ ?_, fun u hu x ↦ ?_, ?_, ?_⟩
   · refine Fintype.linearIndependent_iff.2 fun u hu q ↦ congrFun (eq_zero_of_sum_planeWave hbd 1 u
       ?_) q
     simpa only [_root_.one_apply, one_smul] using hu
@@ -226,7 +232,17 @@ theorem IsLinkBasis.IsGlueballBand.exists_rest_levels (hL : 5 ≤ L) (ha : 0 < a
   · change relabelL2 (axisLinks L σ) (∑ x, g' (x, q)) = ω σ • ∑ x, g' (x, axisDirections σ q)
     rw [map_sum, ← Equiv.sum_comp (axisSites L σ) fun x ↦ g' (x, axisDirections σ q),
       Finset.smul_sum]
-    exact Finset.sum_congr rfl fun x _ ↦ (hc.relabelL2_created hω hW σ (x, q)).1
+    exact Finset.sum_congr rfl fun x _ ↦ (hc.map_created (hW σ) (hω σ)
+      (hb.relabelL2_axisLinks_loopOperator σ (x, q))).1
+  · choose ε hε1 hε hεW using fun i ↦ h.exists_symmetry_phase ha hg hsm hsm'
+      (hS.isEnergySymmetry β a i)
+    refine ⟨ε, fun i ↦ ⟨hε i, fun q ↦ ?_⟩⟩
+    change S i (∑ x, g' (x, q)) = ε i • ∑ x, g' (x, q)
+    let f : Equiv.Perm (Fin 3 → ZMod L) := ⟨reflectCorner L i q, reflectCorner L i q,
+      reflectCorner_reflectCorner i q, reflectCorner_reflectCorner i q⟩
+    rw [map_sum, ← Equiv.sum_comp f fun x ↦ g' (x, q), Finset.smul_sum]
+    exact Finset.sum_congr rfl fun x _ ↦ (hc.map_created (hεW i) (hε i)
+      (hS.loopOperator i (x, q))).1
   · have h2 := hen (fun _ ↦ 1) x
     simp only [one_smul, mul_one, Finset.sum_const, Finset.card_univ, card_cubicDirections,
       nsmul_eq_mul] at h2
@@ -339,8 +355,11 @@ following property. Let `0 < a`, `0 < θ ≤ x₀ a`, `|β| ≤ θ` and `x = (2 
 * On the cubic torus of period `L ≥ 5` there are, in the band of one glueball
   (`LGT.YangMills.IsLinkBasis.IsGlueballBand`), three linearly independent states `G_q` with the
   momentum zero, one for each pair of directions, which the permutations `σ` of the axes permute, up
-  to the phase `ω_σ` by which they multiply the ground state. The state `∑_q G_q` has the energy
-  `e_A`, and all states `∑_q u_q G_q` with `∑_q u_q = 0` have the energy `e_E`, with
+  to the phase `ω_σ` by which they multiply the ground state. The reflection of an axis
+  (`LGT.YangMills.IsLinkBasis.IsAxisReflection`) multiplies the ground state and the three states by
+  the same number: relative to the ground state, all three have the parity `+`. The state
+  `∑_q G_q` has the energy `e_A`, and all states `∑_q u_q G_q` with `∑_q u_q = 0` have the energy
+  `e_E`, with
   `|e_A - (E_0 + 3 a - (71 / 105) x)| ≤ K'' θ³ / a²` and
   `|e_E - (E_0 + 3 a - (11 / 105) x)| ≤ K'' θ³ / a²`.
 * In infinite volume the matrix `M(0)` of one glueball at rest
@@ -370,6 +389,8 @@ theorem exists_glueball_levels_cubic [MeasurableSpace (specialUnitaryGroup (Fin 
             (∀ v q, relabelL2 (torusLinkShift v) (G q) = lam v • G q) ∧
             (∀ σ, relabelL2 (axisLinks L σ) (Ψ 0) = ω σ • Ψ 0) ∧
             (∀ σ q, relabelL2 (axisLinks L σ) (G q) = ω σ • G (axisDirections σ q)) ∧
+            (∀ S, hb.IsAxisReflection S → ∃ ε : Fin 3 → ℂ, ∀ i,
+              S i (Ψ 0) = ε i • Ψ 0 ∧ ∀ q, S i (G q) = ε i • G q) ∧
             (∀ x, ((∑ e, a * C (x e).1 : ℝ) : ℂ) * (∑ q, G q) x + (∑ p : PlaquetteIndex L 3,
               hb.magneticOperator β (hypercubicSquares L 3 p).2.steps) (∑ q, G q) x =
                 eA * (∑ q, G q) x) ∧
@@ -403,12 +424,12 @@ theorem exists_glueball_levels_cubic [MeasurableSpace (specialUnitaryGroup (Fin 
       (hθx.trans (mul_le_mul_of_nonneg_right (min_le_left _ _) ha.le)) (fun _ ↦ hβ) rfl
   refine ⟨fun L _ hL ↦ ?_, ?_⟩
   · obtain ⟨Ψ, E, Φ, t, lam, h⟩ := hband L hL
-    obtain ⟨G, ω, eA, eE, h1, h2, h3, h4, h5, h6, h7, h8, h9⟩ :=
+    obtain ⟨G, ω, eA, eE, h1, h2, h3, h4, h5, hr, h6, h7, h8, h9⟩ :=
       h.exists_rest_levels hL ha hg hK.le hθ.le m1 m2 m3
     have h10 : 75 * (K * (θ ^ 3 / a ^ 2) * distanceSum 3 (1 / 4)) =
         75 * (K * distanceSum 3 (1 / 4)) * (θ ^ 3 / a ^ 2) := by ring
     rw [h10] at h8 h9
-    exact ⟨Ψ, E, Φ, t, lam, G, ω, eA, eE, h, h1, h2, h3, h4, h5, h6, h7, h8, h9⟩
+    exact ⟨Ψ, E, Φ, t, lam, G, ω, eA, eE, h, h1, h2, h3, h4, h5, hr, h6, h7, h8, h9⟩
   · obtain ⟨M, hM⟩ := hb.exists_isInfiniteBlochMatrix (K := K) (g := g) (θ := θ) hR hT hs hg hK.le
       hθ.le m1 m2 m3 fun L _ hL ↦ ⟨_, hband L hL⟩
     obtain ⟨eA, eE, h1, h2, h3⟩ := hM.exists_rest_levels ha hg hK.le hθ.le m1 m2 m3

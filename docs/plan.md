@@ -3125,14 +3125,19 @@ Stage 16, started:
   sharpness: exponential decay below one point and long connections above it,
   `LGT.SpaceTime.exists_longRange_of_not_decays` (`Net/UniformDecay.lean`, `Net/SpaceTimeSharpness.lean`); this point is
   finite in `d ≥ 1` dimensions of space, `LGT.SpaceTime.exists_criticalPoint` (`Net/SpaceTimePeierls.lean`,
-  `Net/SpaceTimeCritical.lean`). Next: topological order below it at `h = 0`
+  `Net/SpaceTimeCritical.lean`); the probabilities are the same in all large tori, `LGT.SpaceTime.radiusProb_eq_of_isLarge`
+  (`Net/SpaceTimeBox.lean`); free against wired boundary (`Net/ClusterBoundary.lean`). Next: topological order below the
+  critical point at `h = 0`, from the traces of the Potts model with twists
 - [x] no low state of the toric code in two fields is prepared from a product state by a circuit of bounded depth, up to a
   distance of `1/(2L)`: `LGT.Z2.exists_lowStates_not_circuit` (`Examples/Z2Square/LongRangeEntanglement.lean`); open: a
   distance that does not depend on `L`, additional qubits
 - [x] the limit `L → ∞` of the local expectations, the same for the four levels, at every place and with an exponentially
   small error: `LGT.Z2.exists_limitExpectation` (`Examples/Z2Square/VolumeLimit.lean`), with exponentially
   decaying correlations for `0 ≤ h ≤ h₀`: `LGT.Z2.exists_limitMean_clustering` (`Examples/Z2Square/LimitClustering.lean`);
-  open: that it is a ground state of the dynamics of the infinite plane with a gap in its GNS representation
+  the limit is one state of the infinite plane with the gap of the tori in its GNS representation, for all `|h| ≤ h₀`:
+  `LGT.Z2.exists_planeState` (`Examples/Z2Square/{PlanePotential,PlaneState}.lean`), from
+  `ManyBody.ConvergesLocally.exists_gapped_limitState` (`Net/{ConvergentPotentials,SeveralVacua,GappedLimitState}.lean`);
+  open: other ground states of the plane, with a single charge; a core of the Hamiltonian
 - [x] the four levels and the uniform gap for the toric code in a second field `h Σ_e Z_e`, on the space of all states, for
   all `0 < a < l |β|`, every `J > 0` and all `|h| ≤ h₀(a, β, J)`, with constants common to these `h`:
   `LGT.Z2.exists_uniformTwoFieldOrder` (`Examples/Z2Square/TwoFieldOrder.lean`). The levels are carried from `h = 0` by an
@@ -4482,8 +4487,9 @@ whose values are an isolated part of the spectrum of the infinite system in the 
 `Reduction/{AsymptoticVectors,AsymptoticBand,BandResolvent,BlochLimit,LimitVectors,WavePacket}.lean`). The mass for `SU(2)` to the second order is
 `3a + (3/35)(2 Re β)²/a` in two dimensions (`Models/YangMills/PlaquetteSquareSU2.lean`). In three dimensions
 the three states at rest are `3a - (71/105)(2 Re β)²/a` and twice `3a - (11/105)(2 Re β)²/a` above the vacuum
-(`Examples/GlueballCubicLattice.lean`, `LGT.YangMills.exists_glueball_rest_cubic`), the latter exactly equal by the permutations of the axes
-(`Examples/GlueballCubicLevels.lean`, `LGT.YangMills.exists_glueball_levels_cubic`). In every
+(`Examples/GlueballCubicLattice.lean`, `LGT.YangMills.exists_glueball_rest_cubic`), the latter exactly equal by the permutations of the axes,
+all with the parity `+` by the reflections (`Examples/GlueballCubicLevels.lean`, `LGT.YangMills.exists_glueball_levels_cubic`;
+`Models/YangMills/{LatticeSymmetry,AxisReflection}.lean`). In every
 dimension the matrix of one glueball at a momentum converges in infinite volume, and its eigenvalues are the lowest part of the
 spectrum (`Examples/{GlueballPlaneWaves,GlueballSecondOrderMatrix,GlueballInfiniteMatrix}.lean`,
 `LGT.YangMills.exists_glueball_matrix_infinite`; without gauge theory
@@ -4491,7 +4497,7 @@ spectrum (`Examples/{GlueballPlaneWaves,GlueballSecondOrderMatrix,GlueballInfini
 order, every `D ≥ 2`: `Examples/GlueballMass.lean`, `LGT.YangMills.exists_mass_gap_second_order`. It is the energy of a glueball
 at rest, and the least energy at the momentum `k` exceeds it by an amount between two multiples of `Σ_μ (1 - cos k_μ)`
 (`Examples/{GlueballRestMinimum,GlueballRestEnergy}.lean`, `LGT.YangMills.exists_mass_gap_at_rest`; without gauge theory
-`Reduction/BlochMinimum.lean`). Next: the reflections of the lattice, `N ≥ 3`, quarks; record in
+`Reduction/BlochMinimum.lean`). Next: `N ≥ 3`, quarks; record in
 [`conjectures/particle_spectrum.md`](conjectures/particle_spectrum.md).
 
 The defining representation of `SU(N)` is the only irreducible

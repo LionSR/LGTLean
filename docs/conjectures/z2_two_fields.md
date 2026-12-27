@@ -288,6 +288,17 @@ The factor in front is a number, `1` for a gauge-invariant product and `0` other
 
 That a short evolution carries local indistinguishability back to the initial state is the argument of S. Bravyi, M. B. Hastings and F. Verstraete, arXiv:quant-ph/0603121, lines 285–318, for regions of the size of the system. Here regions of a fixed size are enough, because of the sum over the links. *Limits.* A bound in (9.3) that does not depend on `L` is not proved, and `L_{s,D}` is not explicit, so nothing is said about a depth that grows with `L`. The circuit acts on the links only, without additional qubits.
 
+**Theorem H (one gapped state on the infinite plane).** Let `0 < κ < l b/2`, `J > 0`. There is `h₀ > 0` such that for every real `|h| ≤ h₀` there is a state `ω` of the C*-algebra of the quasi-local operators on the links of `ℤ²` such that
+
+* for every product `O` of operators `Z_e`, `X_e` in a square of side `r`, all large `L`, and every place of the square on the torus, `|⟨ψ_i, O ψ_j⟩ - δ_{ij} ω(O)| ≤ C_r e^{-c_r L}`, `ψ_i` the four states; `ω(O)` does not depend on the place;
+* `ω` is invariant under the dynamics of the infinite plane, and in its Hilbert space the generator of the dynamics is self-adjoint, extends `O Ω ↦ [H, O] Ω` for local `O`, has `0` as a simple eigenvalue and no spectrum in `(0, g)`, with the `g` of Theorem A.
+
+*(`LGT.Z2.exists_planeState`, `Examples/Z2Square/PlaneState.lean`.)* On the torus there are four levels, on the plane they have one limit. For a broken symmetry the low levels have several limit states.
+
+*Proof.* The local expectations converge: in the classical model the mean on each of two tori is close to the mean in one box with free links that fits into both (`LGT.Z2.exists_limitExpectation`). The rest does not use the model (`ManyBody.ConvergesLocally.exists_gapped_limitState`, `Net/GappedLimitState.lean`): cut the torus open and place it on the plane with the seam far away; the dynamics of a local operator converges (Lieb and Robinson). For a local `O` with `ω(O) = 0` the components of `O ψ_i` along the four states tend to zero, so the bound `⟨Oψ_i, (H - E_i) Oψ_i⟩ ≥ g ‖Oψ_i‖²` up to small terms passes to the limit. ∎
+
+*Limits.* `ω` is not shown to be the only ground state of the plane, and it is expected that it is not: a state with one charge, or one vortex, at a finite place and its partner at infinity cannot be reached by a local operator. That the vectors `O Ω`, `O` local, are a core of the Hamiltonian is not proved. By duality the same is expected near the axis `κ = 0`; it is not written out.
+
 ## 10. What is used, and what is not proved
 
 **From the literature.** No statement of the literature is assumed; everything used is proved in the library. The methods are standard:
@@ -328,6 +339,7 @@ Files are relative to `LGTLean/`. Names without the prefix `LGT` are in the name
 | Theorem E in the rectangle, corollary | `HasTwoFieldLocalOrder`, `exists_twoFieldLocalOrder_rectangle`, `exists_twoFieldLocalPhases` | `Examples/Z2Square/LocalOrderPhases.lean` |
 | Theorem F | `exists_higgsLocalPhases` | `Examples/Z2Square/HiggsLocalOrder.lean` |
 | Theorem G | `exists_lowStates_not_circuit`; light cone: `IsCircuit.spreads` | `Examples/Z2Square/LongRangeEntanglement.lean` |
+| Theorem H | `exists_planeState`; `ManyBody.ConvergesLocally.exists_gapped_limitState` | `Examples/Z2Square/PlaneState.lean`, `Net/GappedLimitState.lean` |
 | Theorem B | `exists_twoFieldOrder_rectangle`, `exists_twoFieldPhases` | `Examples/Z2Square/TwoFieldPhases.lean` |
 | Theorem C | `exists_higgsPhases` | `Examples/Z2Square/HiggsPhases.lean` |
 | Theorem D | `exists_firstGap_eq`, `exists_not_uniform`, `exists_higgs_firstGap_eq` | `Examples/Z2Square/GapClosing.lean` |
