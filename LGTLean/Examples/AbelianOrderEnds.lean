@@ -37,7 +37,7 @@ clusters this says that a loop around the torus has a probability of at most `C 
 here that the levels are of this form along a sequence of sizes `L`. Nothing is said at `a = a_c`;
 for `ℤ₂` there is no order there (`LGTLean/Examples/Z2Square/AbelianComparison.lean`). A string
 tension for `a > a_c` is not proved here; for groups of large order see
-`LGTLean/Examples/LargeAbelianConfinement.lean`.
+`LGTLean/Examples/LargeAbelianPhaseDiagram.lean`.
 -/
 
 open Finset Filter Matrix

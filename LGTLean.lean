@@ -284,8 +284,8 @@ import LGTLean.Examples.IsingTorusOrder
 import LGTLean.Examples.IsingTraceBounds
 import LGTLean.Examples.IsingTwoTimes
 import LGTLean.Examples.LargeAbelianBadChains
-import LGTLean.Examples.LargeAbelianConfinement
 import LGTLean.Examples.LargeAbelianOrder
+import LGTLean.Examples.LargeAbelianPhaseDiagram
 import LGTLean.Examples.LargeAbelianPhases
 import LGTLean.Examples.LargeGroupCrossover
 import LGTLean.Examples.LargeGroupTransition
@@ -1676,6 +1676,7 @@ import LGTLean.Net.BoxMeans
 import LGTLean.Net.BoxShell
 import LGTLean.Net.BoxTransport
 import LGTLean.Net.BranchEntropy
+import LGTLean.Net.CellBoundary
 import LGTLean.Net.CellDegree
 import LGTLean.Net.CellLadder
 import LGTLean.Net.CenteredPrimitive
@@ -1803,6 +1804,7 @@ import LGTLean.Net.FiniteKernelOrder
 import LGTLean.Net.FiniteRangeRegister
 import LGTLean.Net.FirstGap
 import LGTLean.Net.FixedProjection
+import LGTLean.Net.FlatGradient
 import LGTLean.Net.FlowComparison
 import LGTLean.Net.FlowConvergence
 import LGTLean.Net.FormCompactness
@@ -1857,6 +1859,7 @@ import LGTLean.Net.HoppingLie
 import LGTLean.Net.InfiniteVolumeRegister
 import LGTLean.Net.InfluenceInequality
 import LGTLean.Net.InnerBox
+import LGTLean.Net.InnerCells
 import LGTLean.Net.InnerLinks
 import LGTLean.Net.InnerShells
 import LGTLean.Net.InterlacedDrive
@@ -2192,6 +2195,7 @@ import LGTLean.Net.RegisterCircuit
 import LGTLean.Net.RegisterCorrelation
 import LGTLean.Net.RegisterCorrelationCircuit
 import LGTLean.Net.RegisterMatrix
+import LGTLean.Net.RejoinedDecay
 import LGTLean.Net.RelativeFlow
 import LGTLean.Net.RelativeFormBound
 import LGTLean.Net.ReorderingSign
@@ -2261,6 +2265,7 @@ import LGTLean.Net.SectorSeparator
 import LGTLean.Net.SectorTrial
 import LGTLean.Net.SemiboundedSelfAdjoint
 import LGTLean.Net.SeparatedBadCells
+import LGTLean.Net.SeparatingSpins
 import LGTLean.Net.SeparatorThermal
 import LGTLean.Net.SeveralVacua
 import LGTLean.Net.ShellBlocks
@@ -2373,8 +2378,11 @@ import LGTLean.Net.VectorizedThermal
 import LGTLean.Net.WeakLimit
 import LGTLean.Net.WeightVectors
 import LGTLean.Net.WindingClusters
+import LGTLean.Net.WiredCells
 import LGTLean.Net.WiredComparison
+import LGTLean.Net.WiredExploration
 import LGTLean.Net.WiredShell
+import LGTLean.Net.WiredTori
 import LGTLean.Net.ZeroSumLattice
 import LGTLean.Realization.AbelianFlux
 import LGTLean.Realization.AbelianFluxInvariantOperators

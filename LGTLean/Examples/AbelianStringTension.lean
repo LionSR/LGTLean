@@ -26,8 +26,8 @@ an energy below `E₀ + σ L` has no flux.
   string tension.
 
 **What is assumed.** The decay of the bad chains is a hypothesis in this file. For groups of large
-order it is known, see `LGTLean/Examples/LargeAbelianConfinement.lean`. Nothing is said on the
-number of the levels without flux near `E₀`, or on a gap there.
+order it is known, `LGT.AbelianPotts.exists_badDecays`. The number of the levels without flux near
+`E₀` is in `LGTLean/Examples/AbelianGroundState.lean`.
 
 *Proof.* The duality `LGT.AbelianPotts.duality` maps the sector `γ` to the Potts model with a twist,
 and the cost of a twist is `LGT.SpaceTime.BadDecays.exists_tension`.
