@@ -13,7 +13,7 @@ import LGTLean.Net.RejoinedDecay
 
 `LGT.AbelianPotts.exists_phase_diagram`: for every finite abelian gauge group `G` of large order, in
 two space dimensions, there is one ratio `λ` such that the theory
-`a Σ_e (1 - P_e) + b Σ_p (1 - Q_p)`, `a, b > 0`, has
+`a Σ_e (1 - P_e) + b Σ_p (1 - Q_p)`, `a, b > 0`, on the periodic `L × L` lattices has
 
 * **for `a < λ b` topological order**: `|G|²` nearly equal lowest levels, one for each electric flux
   through the two cycles of the torus, and a gap above them;
@@ -21,7 +21,9 @@ two space dimensions, there is one ratio `λ` such that the theory
   gauge-invariant level, all other gauge-invariant levels are higher by at least a number that does
   not depend on the size, and those with electric flux around the torus by at least `σ L`.
 
-Each of the properties of one side fails on the other side, and **the energy per plaquette has a
+There is no topological order on the second side, and on the first one neither a string tension nor
+a uniform gap above the lowest level. (The lowest gauge-invariant level itself is simple on every
+torus, for all `a > 0`: `LGT.GroupElement.IsGroundState.eq_smul`.) **The energy per plaquette has a
 corner as a function of `b` exactly where the phases meet**, at `b = a / λ`: the transition is of
 first order in this sense.
 
@@ -62,15 +64,19 @@ theorem hasUniqueGroundState_of_badDecays' {G : Type*} [CommGroup G] [Fintype G]
 /-- **The phase diagram for finite abelian gauge groups of large order**, in two space dimensions.
 There is one `λ > 0` with `|2 λ - 1| ≤ 4 / √|G|` such that for all `a, b > 0`:
 
-* if `a < λ b`, there is topological order, no string tension, and more than one lowest level;
+* if `a < λ b`, there is topological order, no string tension, and no uniform gap above the lowest
+  gauge-invariant level, since the distances of the `|G|²` lowest levels tend to zero;
 * if `a > λ b`, there are one ground state with a gap and a string tension, and no topological
   order;
 * for every `a` the lowest energy per plaquette of the gauge-invariant states has a limit `e(b)` for
-  `L → ∞`, and `e` is not differentiable at `b = a / λ`.
+  `L → ∞`, and `e` is not differentiable at `b = a / λ`. The lowest energy exists on every torus
+  and is unique (`LGT.GroupElement.exists_isGroundState`,
+  `LGT.GroupElement.IsGroundState.energy_unique`).
 
-The gap, the string tension and the sizes from which on the statements hold depend on `G`, `a` and
-`b`, but not on the size of the torus. See `LGT.AbelianPotts.HasTopologicalOrder`,
-`LGT.AbelianPotts.HasUniqueGroundState` and `LGT.AbelianPotts.HasStringTension`. -/
+All statements are for the periodic `L × L` lattices. The gap, the string tension and the sizes from
+which on the statements hold depend on `G`, `a` and `b`, but not on the size of the torus. See
+`LGT.AbelianPotts.HasTopologicalOrder`, `LGT.AbelianPotts.HasUniqueGroundState` and
+`LGT.AbelianPotts.HasStringTension`. -/
 theorem exists_phase_diagram : ∃ q₀ : ℕ, ∀ (G : Type*) [CommGroup G] [Fintype G] [DecidableEq G],
     q₀ ≤ Fintype.card G → ∃ lam : ℝ, 0 < lam ∧ |2 * lam - 1| ≤ 4 / √(Fintype.card G) ∧
       (∀ a b : ℝ, 0 < a → 0 < b →
