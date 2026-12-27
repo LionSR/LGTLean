@@ -217,6 +217,8 @@ import LGTLean.Examples.GlueballLimit
 import LGTLean.Examples.GlueballMass
 import LGTLean.Examples.GlueballPlaneWaves
 import LGTLean.Examples.GlueballProjections
+import LGTLean.Examples.GlueballRestEnergy
+import LGTLean.Examples.GlueballRestMinimum
 import LGTLean.Examples.GlueballSecondOrderMatrix
 import LGTLean.Examples.GlueballSpectrum
 import LGTLean.Examples.GlueballSquareLattice
@@ -749,6 +751,7 @@ import LGTLean.Gauge.Lattices.HypercubicDistanceSum
 import LGTLean.Gauge.Lattices.HypercubicFlow
 import LGTLean.Gauge.Lattices.HypercubicLinkWaves
 import LGTLean.Gauge.Lattices.HypercubicNeighbourCount
+import LGTLean.Gauge.Lattices.HypercubicNeighbourForm
 import LGTLean.Gauge.Lattices.HypercubicNeighbours
 import LGTLean.Gauge.Lattices.HypercubicOpen
 import LGTLean.Gauge.Lattices.HypercubicOpenDistance
@@ -2468,6 +2471,7 @@ import LGTLean.Reduction.BlochFrame
 import LGTLean.Reduction.BlochLimit
 import LGTLean.Reduction.BlochMatrix
 import LGTLean.Reduction.BlochMatrixLimit
+import LGTLean.Reduction.BlochMinimum
 import LGTLean.Reduction.BlochNearest
 import LGTLean.Reduction.BlockEnergy
 import LGTLean.Reduction.BlockGauge
