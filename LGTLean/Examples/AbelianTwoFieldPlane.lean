@@ -220,20 +220,20 @@ theorem isInSquare_middle {L : ℕ} [NeZero L] {r : ℕ} (hL : 16 * r ≤ L) {e 
   exact ⟨x, y, by omega, by omega, he⟩
 
 /-- **The matrix elements of the local operators converge** to a multiple of the identity. -/
-theorem exists_tendsto_inner_levels {a b J h c : ℝ} (hc : 0 < c) {ν : Type} [DecidableEq ν]
+theorem exists_tendsto_inner_levels {c : ℝ} (hc : 0 < c) {ν : Type} [DecidableEq ν]
     {L : ℕ → ℕ} [∀ n, NeZero (L n)] (hL : Tendsto L atTop atTop)
     {ψ : ∀ n, ν → (TorusLink (L n) (L n) → G) → ℂ}
+    {M : ∀ n, (TorusLink (L n) (L n) → Dual G) → (TorusLink (L n) (L n) → G) → ℂ}
     (hψ : ∀ n, ∀ (v : ZMod (L n) × ZMod (L n)) (u : TorusLink (L n) (L n) → Dual G)
       (f : TorusLink (L n) (L n) → G), (∀ e, u e ≠ 1 → IsInSquare v e) →
       (∀ e, f e ≠ 1 → IsInSquare v e) → ∀ i j,
         ‖dot (ψ n i) (AbelianPotts.linkShift u f (ψ n j)) -
-          if i = j then twoPoint a b J h (insMatrix u f) 1 else 0‖ ≤ Real.exp (-(c * L n)))
+          if i = j then M n u f else 0‖ ≤ Real.exp (-(c * L n)))
     (hlim : ∀ (r : ℕ) (χ : 𝔼 → Dual G) (w : 𝔼 → G),
       (∀ e, χ e ≠ 1 → e.1.1.natAbs ≤ r ∧ e.1.2.natAbs ≤ r) →
       (∀ e, w e ≠ 1 → e.1.1.natAbs ≤ r ∧ e.1.2.natAbs ≤ r) →
-      ∃ z : ℂ, Tendsto (fun n ↦ twoPoint a b J h
-        (insMatrix (fun e ↦ χ (planeLink (L n) e)) fun e ↦ w (planeLink (L n) e)) 1)
-          atTop (𝓝 z)) (S₀ : Finset 𝔼)
+      ∃ z : ℂ, Tendsto (fun n ↦ M n (fun e ↦ χ (planeLink (L n) e))
+        fun e ↦ w (planeLink (L n) e)) atTop (𝓝 z)) (S₀ : Finset 𝔼)
     {X : ConfigL2 𝔼 G →L[ℂ] ConfigL2 𝔼 G} (hX : X ∈ (configNet 𝔼 G).region S₀) :
     ∃ z : ℂ, ∀ i j, Tendsto (fun n ↦ ⟪onPlane (ψ n i), X (onPlane (ψ n j))⟫_ℂ) atTop
       (𝓝 (if i = j then z else 0)) := by
@@ -272,9 +272,8 @@ theorem exists_tendsto_inner_levels {a b J h c : ℝ} (hc : 0 < c) {ν : Type} [
     have herr : Tendsto (fun n ↦ Real.exp (-(c * L n))) atTop (𝓝 0) :=
       Real.tendsto_exp_neg_atTop_nhds_zero.comp
         ((tendsto_natCast_atTop_atTop.comp hL).const_mul_atTop hc)
-    have hz' : Tendsto (fun n ↦ if i = j then twoPoint a b J h
-        (insMatrix (fun e ↦ χ (planeLink (L n) e)) fun e ↦ w (planeLink (L n) e)) 1 else 0)
-          atTop (𝓝 (if i = j then z else 0)) := by
+    have hz' : Tendsto (fun n ↦ if i = j then M n (fun e ↦ χ (planeLink (L n) e))
+        (fun e ↦ w (planeLink (L n) e)) else 0) atTop (𝓝 (if i = j then z else 0)) := by
       split_ifs
       exacts [hz, tendsto_const_nhds]
     refine tendsto_of_tendsto_of_dist hz' (squeeze_zero' (.of_forall fun _ ↦ dist_nonneg) ?_ herr)
@@ -381,7 +380,8 @@ theorem exists_hasPlaneLevels {a' b J r κ : ℝ} (hr : 0 < r)
     ⟨hh4, hh3.trans (min_le_left _ _)⟩
   have h4 := fun n ↦ (h2 n).of_mul hr
   obtain ⟨ω, hω, hgap⟩ := exists_isGappedState_twoField hc (by positivity) hL h1 h4
-    fun S₀ X hX ↦ exists_tendsto_inner_levels hc hL h3
+    fun S₀ X hX ↦ exists_tendsto_inner_levels
+      (M := fun _ u f ↦ twoPoint (r * a) (r * b) (r * J) (r * h) (insMatrix u f) 1) hc hL h3
       (fun R χ w hχ hw ↦ hlim (r * a) ha1 (r * h) ⟨hh4, hh3.trans (min_le_right _ _)⟩ R χ w hχ hw
         (fun n ↦ L₀ + n + 1) hL) S₀ hX
   exact ⟨L₀, ψ, _, _, ω, h1, h4, hω, hgap⟩
