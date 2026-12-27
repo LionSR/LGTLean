@@ -141,10 +141,10 @@ least `g > 0` on every torus with `L ≥ 2`. Let `e a' h'` be the limit of the l
 vertex. Then
 
 * on the segment from `(a, a/2)` to `(a, 2a)` there is one corner `h_c`, `a/2 < h_c < 2a`: all
-  slopes of `e a` before it are at least `2 (1 - ε)`, and all after it at most `2 ε`. In every lowest
-  state of a large torus the densities of the plaquettes with nontrivial holonomy and of the links with
-  `g_e ≠ 1` are at least `1 - ε` for `h < h_c` (confinement), and at most `ε` for `h > h_c` (the
-  Higgs regime);
+  slopes of `e a` before it are at least `2 (1 - ε)`, and all after it at most `2 ε`. In every
+  lowest state of a large torus the densities of the plaquettes with nontrivial holonomy and of the
+  links with `g_e ≠ 1` are at least `1 - ε` for `h < h_c` (confinement), and at most `ε` for
+  `h > h_c` (the Higgs regime);
 * the two ends of the segment are joined by a path in `W`, so by a path of couplings with one ground
   state and a gap of at least `g`, and at each point of `W` the energy per vertex `e` is
   differentiable in every direction. -/
