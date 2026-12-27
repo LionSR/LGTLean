@@ -1689,6 +1689,7 @@ import LGTLean.Net.ClusterInsertion
 import LGTLean.Net.ClusterLinking
 import LGTLean.Net.ClusterWeights
 import LGTLean.Net.CollapsedGraph
+import LGTLean.Net.ColourWeights
 import LGTLean.Net.ColouredSurface
 import LGTLean.Net.ColumnBounds
 import LGTLean.Net.ColumnChain
@@ -1718,6 +1719,7 @@ import LGTLean.Net.CoverPaths
 import LGTLean.Net.CrossingTermTails
 import LGTLean.Net.CubeBall
 import LGTLean.Net.CubeCocycle
+import LGTLean.Net.CubeDecay
 import LGTLean.Net.CubicCells
 import LGTLean.Net.CubicOscillation
 import LGTLean.Net.CurveEvolution
@@ -1818,6 +1820,7 @@ import LGTLean.Net.GroundStateClustering
 import LGTLean.Net.GroundVectorCommutator
 import LGTLean.Net.GroundVectorExistence
 import LGTLean.Net.GroundVectorLimit
+import LGTLean.Net.GroupBadShell
 import LGTLean.Net.GroupChains
 import LGTLean.Net.GroupClusters
 import LGTLean.Net.GroupDuality
