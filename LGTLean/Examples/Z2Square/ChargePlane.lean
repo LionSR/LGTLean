@@ -25,8 +25,9 @@ critical value, that is in the whole phase with topological order
 
 **Limits.** The uniqueness is that of the limit of *lowest states on tori*. It is not claimed that
 `ω_s` is the only state of the plane with the charges `s` and the properties of a ground state
-(`LGT.Z2.IsStaticGroundState`). Nothing is said about open boundary conditions, about a gap above
-`ω_s` on the plane for `s ≠ 1`, about `κ ≥ l |β|`, or about a second field.
+(`LGT.Z2.IsStaticGroundState`). The gap above `ω_s` at fixed charges is
+`LGT.Z2.exists_chargeState_gap`. Nothing is said about open boundary conditions, about `κ ≥ l |β|`,
+or about a second field.
 -/
 
 open Filter Finset ManyBody Topology

@@ -3175,7 +3175,9 @@ Stage 16, started:
 - [x] the energy of distant static charges is additive up to an exponentially small error, and the four classes have exponentially
   close lowest levels for every distribution: `LGT.Z2.exists_pairEnergy`, `LGT.Z2.exists_chargeEnergy`,
   `LGT.Z2.exists_chargeLevels` (`Examples/Z2Square/{ChargeEnergy,ChargePairEnergy,ChargeLevels}.lean`).
-  Next: a gap on the plane at fixed charges, section 10 of `docs/conjectures/static_charge_sectors.md`
+- [x] a gap above each of these states of the plane at fixed charges, the same for all distributions:
+  `LGT.Z2.exists_chargeState_gap` (`Examples/Z2Square/{ChargeGap,NeutralOperators}.lean`, `Net/NeutralGap.lean`, which belongs
+  in QICLean). Open: `ε > 0`, a second field; see section 10 of `docs/conjectures/static_charge_sectors.md`
 - [x] the four levels and the uniform gap for the toric code in a second field `h Σ_e Z_e`, on the space of all states, for
   all `0 < a < l |β|`, every `J > 0` and all `|h| ≤ h₀(a, β, J)`, with constants common to these `h`:
   `LGT.Z2.exists_uniformTwoFieldOrder` (`Examples/Z2Square/TwoFieldOrder.lean`). The levels are carried from `h = 0` by an
@@ -3212,8 +3214,10 @@ Stage 16, started:
   `LGT.GroupElement.exists_corner_large_group` (`Examples/LargeGroupTransition.lean`); open: gaps and string tension on the
   two sides, `d ≥ 3`. For abelian groups the corner is the end of topological order, with order at every `b > b_c` and at no
   `b < b_c`: `LGT.AbelianPotts.exists_corner_eq_end`, `LGT.AbelianPotts.exists_corner_eq_critical`
-  (`Examples/{LargeAbelianOrder,LargeAbelianPhases}.lean`). Next: one gapped ground state and a string tension for `b < b_c`,
-  section 4.2 of `docs/conjectures/large_group_quantum_transition.md`
+  (`Examples/{LargeAbelianOrder,LargeAbelianPhases}.lean`), and there is a string tension at every `b < b_c`:
+  `LGT.AbelianPotts.exists_stringTension` (`Examples/{LargeAbelianConfinement,AbelianStringTension}.lean`; without gauge theory
+  `Net/{SeparatedBadCells,TwistedBadCells,TwistProbability,TwistTension}.lean`, which belong in QICLean). Next: one gapped
+  ground state for `b < b_c`, section 4.2 of `docs/conjectures/large_group_quantum_transition.md`
 - [x] a first-order transition in finite volume for finite abelian groups of large order with the electric energy
   `a Σ_e (1 - P_e)`, without the magnetic term: `LGT.GroupElement.exists_first_order_transition`
   (`Examples/AbelianFirstOrder.lean`; the Potts model without gauge theory in
@@ -4550,9 +4554,10 @@ with the charge conjugation `±1` at `(16/3) a ± β` for real `β`: `Examples/G
 `Examples/GlueballSplittingInfinite.lean`, `LGT.YangMills.exists_mass_gap_three`. For `SU(N)`, `N ≥ 2`, it is `4 a C_F + O(θ)`:
 `Examples/GlueballMassUnitary.lean`, `LGT.YangMills.exists_mass_gap_specialUnitary`. With heavy staggered quarks the first excited states at half filling are the
 `D L^D` mesons on the links, at `2 M + a C_F + O(θ²/a)`, for all `N ≥ 2` on the torus: `Examples/MesonBand.lean`,
+with `D - 1` flat bands of `D` in the second order, `Examples/{HopParts,MesonHopping,MesonFlatBand}.lean`, `LGT.YangMills.exists_meson_flat_band`;
 `LGT.YangMills.exists_meson_band` (`Examples/{QuarkHoleEnergies,MesonStates}.lean`,
-`Models/YangMills/{LinkSlice,MesonLink}.lean`; without gauge theory `Reduction/SilentBand.lean`). Next: the hopping of the
-mesons; record in
+`Models/YangMills/{LinkSlice,MesonLink}.lean`; without gauge theory `Reduction/SilentBand.lean`). Next: the order that lifts
+the degeneracy of the flat bands of the mesons; record in
 [`conjectures/particle_spectrum.md`](conjectures/particle_spectrum.md).
 
 The defining representation of `SU(N)` is the only irreducible
