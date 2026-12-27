@@ -3118,7 +3118,11 @@ Stage 16, started:
   `LGT.DecisionTree.variance_le` (`Net/DecisionTree.lean`); the exploration of clusters (`Net/ClusterExploration.lean`);
   the derivative of random-cluster means and the differential inequality, `LGT.RandomCluster.exists_deriv_mean_ge`
   (`Net/ClusterDerivative.lean`); the lower bound above the critical point from it, uniformly in a family,
-  `LGT.UniformSharpness.exists_forall_ge` (`Net/UniformSharpness.lean`). Next: space-time boxes, the finite criterion
+  `LGT.UniformSharpness.exists_forall_ge` (`Net/UniformSharpness.lean`); the differential inequality for the probability of
+  a long connection on a homogeneous graph, `LGT.HomogeneousClusters.exists_deriv_radiusProb_ge`
+  (`Net/HomogeneousClusters.lean`); all this on the torus in space and time, uniformly in the number of the time steps,
+  `LGT.SpaceTime.exists_deriv_curveProb_ge`, `LGT.SpaceTime.exists_curveProb_ge` (`Net/SpaceTimeTorus.lean`). Next: the
+  exponential decay below the critical point
 - [x] no low state of the toric code in two fields is prepared from a product state by a circuit of bounded depth, up to a
   distance of `1/(2L)`: `LGT.Z2.exists_lowStates_not_circuit` (`Examples/Z2Square/LongRangeEntanglement.lean`); open: a
   distance that does not depend on `L`, additional qubits
@@ -4475,7 +4479,8 @@ whose values are an isolated part of the spectrum of the infinite system in the 
 `Reduction/{AsymptoticVectors,AsymptoticBand,BandResolvent,BlochLimit,LimitVectors,WavePacket}.lean`). The mass for `SU(2)` to the second order is
 `3a + (3/35)(2 Re β)²/a` in two dimensions (`Models/YangMills/PlaquetteSquareSU2.lean`). In three dimensions
 the three states at rest are `3a - (71/105)(2 Re β)²/a` and twice `3a - (11/105)(2 Re β)²/a` above the vacuum
-(`Examples/GlueballCubicLattice.lean`, `LGT.YangMills.exists_glueball_rest_cubic`). In every
+(`Examples/GlueballCubicLattice.lean`, `LGT.YangMills.exists_glueball_rest_cubic`), the latter exactly equal by the permutations of the axes
+(`Examples/GlueballCubicLevels.lean`, `LGT.YangMills.exists_glueball_levels_cubic`). In every
 dimension the matrix of one glueball at a momentum converges in infinite volume, and its eigenvalues are the lowest part of the
 spectrum (`Examples/{GlueballPlaneWaves,GlueballSecondOrderMatrix,GlueballInfiniteMatrix}.lean`,
 `LGT.YangMills.exists_glueball_matrix_infinite`; without gauge theory

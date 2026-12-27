@@ -29,7 +29,7 @@ have a link in common with a given one, four for each pair of directions
 
 The symmetry of the cubic lattice maps the three pairs of directions to each other. The first state
 is invariant in leading order, and the other two transform as the two-dimensional representation of
-the cubic group. That their energies agree exactly is not proved here.
+the cubic group. That their energies agree exactly is `LGT.YangMills.exists_glueball_levels_cubic`.
 -/
 
 open Matrix ManyBody MeasureTheory LGT.CompactGroup LGT.FluxTail LGT.PatternGap LGT.ProductVacuum

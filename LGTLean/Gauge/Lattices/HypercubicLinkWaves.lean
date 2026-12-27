@@ -156,22 +156,23 @@ theorem sum_norm_sum_linkWave_sq_le (k : Fin D → ℝ)
   rw [← mul_sum]
   ring
 
+theorem linkWave_zero (κ : Fin D) (q : {μν : Fin D × Fin D // μν.1 < μν.2}) :
+    linkWave (0 : Fin D → ℂ) κ q = if κ = q.val.1 ∨ κ = q.val.2 then 2 else 0 := by
+  have h2 : (1 : ℂ) + 1 = 2 := by norm_num
+  simp only [linkWave, Pi.zero_apply, mul_zero, Complex.exp_zero, h2]
+  by_cases h3 : κ = q.val.1
+  · have h4 : κ ≠ q.val.2 := fun h ↦ q.property.ne (h3.symm.trans h)
+    simp [h3, q.property.ne]
+  · by_cases h4 : κ = q.val.2
+    · simp [h4, q.property.ne']
+    · simp [h3, h4]
+
 /-- At the momentum zero the constant vector is an eigenvector of `Bᵀ B` with the largest possible
 eigenvalue `8 (D - 1)`. -/
 theorem sum_linkWave_zero (q : {μν : Fin D × Fin D // μν.1 < μν.2}) :
     ∑ q', ∑ κ, linkWave 0 κ q * linkWave (-0) κ q' = 8 * ((D - 1 : ℕ) : ℂ) := by
-  have h1 : ∀ κ (q : {μν : Fin D × Fin D // μν.1 < μν.2}), linkWave (0 : Fin D → ℂ) κ q =
-      if κ = q.val.1 ∨ κ = q.val.2 then 2 else 0 := fun κ q ↦ by
-    have h2 : (1 : ℂ) + 1 = 2 := by norm_num
-    simp only [linkWave, Pi.zero_apply, mul_zero, Complex.exp_zero, h2]
-    by_cases h3 : κ = q.val.1
-    · have h4 : κ ≠ q.val.2 := fun h ↦ q.property.ne (h3.symm.trans h)
-      simp [h3, q.property.ne]
-    · by_cases h4 : κ = q.val.2
-      · simp [h4, q.property.ne']
-      · simp [h3, h4]
   rw [neg_zero, sum_comm]
-  simp_rw [h1, ← mul_sum]
+  simp_rw [linkWave_zero, ← mul_sum]
   have h2 : ∀ κ : Fin D, ∑ q' : {μν : Fin D × Fin D // μν.1 < μν.2},
       (if κ = q'.val.1 ∨ κ = q'.val.2 then (2 : ℂ) else 0) = 2 * ((D - 1 : ℕ) : ℂ) := fun κ ↦ by
     rw [← sum_filter, sum_const, card_directions_containing, nsmul_eq_mul, mul_comm]
