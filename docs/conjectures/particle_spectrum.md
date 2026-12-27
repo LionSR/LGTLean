@@ -131,14 +131,14 @@ The last condition is `θ/a < 8 (Re β/θ)² / (21 K')`. If `β` is imaginary, t
 
 *Proof.* A permutation of the axes maps a plaquette to a plaquette, possibly with the opposite orientation, and `tr U_p` of `SU(2)` does not depend on the orientation (`Models/YangMills/AxisPermutation.lean`). It commutes with `H`, so it permutes the projections of the created states on the band (`Examples/GlueballAxisSymmetry.lean`). Every bijection of the three pairs of directions is induced by a permutation of the axes, so the matrix of `H` in the basis `G_q` has equal diagonal elements and equal other elements.
 
-   The one state and the two states are the representations `A_1` and `E` of the cubic group, restricted to the permutations of the axes. In the usual naming by the continuum spin they are the scalar and two of the five tensor components; the parity is not derived here.
+   The same theorem has the reflections `x_i → -x_i` of the axes. They reverse links, so on the states they need the inversion of the group on these links; they are unitary operators `S_i` with `S_i² = 1` that commute with `H` and map `tr U_p` to `tr U_{r_i p}` (`Models/YangMills/LatticeSymmetry.lean` for every compact group and every symmetry of a lattice, `Models/YangMills/AxisReflection.lean`, `LGT.YangMills.IsLinkBasis.exists_axisReflection`). `r_i p` has the directions of `p`, so `S_i` multiplies the ground state and the three `G_q` by the same number. The permutations and the reflections generate the full cubic group. Relative to the ground state, the state `Σ_q G_q` is in its trivial representation `A_1` and the two others are in `E`, both with the parity `+`. In the usual naming by the continuum spin they are the `0⁺⁺` and two of the five components of the `2⁺⁺`; the charge conjugation is trivial for `SU(2)`. Nothing is shown on the other three components.
 
    The splitting is `(4/7) b²/a`. The state with the lower energy is in leading order the sum of the three directions, the other two transform as the two-dimensional representation of the cubic group. In contrast to `D = 2` the glueball at rest is lighter than `3a` in the second order.
 
 **Not shown.**
 
 * The value of `K'`.
-* In `D = 3`: the parity of the states at rest, which needs the reflections of the lattice. That the lowest energy of the band is exactly at rest is in section 8.
+* That the lowest energy of the band is exactly at rest is in section 8. The number by which the symmetries multiply the ground state is not shown to be one.
 
 ## 7. The glueball of `SU(2)` in two dimensions in infinite volume
 

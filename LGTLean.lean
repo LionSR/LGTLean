@@ -1297,6 +1297,7 @@ import LGTLean.Models.TruncatedU1.PowerProtection
 import LGTLean.Models.TruncatedU1.StrongCouplingEffective
 import LGTLean.Models.TruncatedU1.StrongCouplingSecondOrder
 import LGTLean.Models.YangMills.AxisPermutation
+import LGTLean.Models.YangMills.AxisReflection
 import LGTLean.Models.YangMills.BaryonOnset
 import LGTLean.Models.YangMills.BoxComparison
 import LGTLean.Models.YangMills.BoxSites
@@ -1399,6 +1400,7 @@ import LGTLean.Models.YangMills.IrrepLinkBasis
 import LGTLean.Models.YangMills.LatticeCommutator
 import LGTLean.Models.YangMills.LatticeComparison
 import LGTLean.Models.YangMills.LatticeResolvent
+import LGTLean.Models.YangMills.LatticeSymmetry
 import LGTLean.Models.YangMills.LinkBasisChange
 import LGTLean.Models.YangMills.LinkPermutation
 import LGTLean.Models.YangMills.LinkPicture

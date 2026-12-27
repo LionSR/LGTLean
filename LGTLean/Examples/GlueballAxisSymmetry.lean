@@ -5,6 +5,7 @@ Authors: LGTLean contributors
 -/
 import LGTLean.Examples.GlueballPlaneWaves
 import LGTLean.Models.YangMills.AxisPermutation
+import LGTLean.Models.YangMills.AxisReflection
 
 /-!
 # The permutations of the axes on the glueballs of `SU(2)`
@@ -13,7 +14,7 @@ On the torus with equal periods the permutations `σ` of the axes multiply the g
 and preserve the band of one glueball, since they commute with the Hamiltonian
 (`LGT.YangMills.IsLinkBasis.IsGlueballBand.exists_axis_phase`). So they map the projections `g_p` of
 the created states `tr U_p Ψ_0` to each other, up to the phase
-(`LGT.YangMills.IsLinkBasis.IsCreatedFrame.relabelL2_created`), and the matrix `N` of the
+(`LGT.YangMills.IsLinkBasis.IsCreatedFrame.map_created`), and the matrix `N` of the
 Hamiltonian in the plane waves `∑_x g_{(x, q)}` with the momentum zero is invariant,
 `N_{σ q, σ q'} = N_{q, q'}` (`LGT.YangMills.frame_axis`).
 -/
@@ -42,14 +43,20 @@ variable [MeasurableSpace (specialUnitaryGroup (Fin 2) ℂ)]
   {t : Matrix (PlaquetteIndex L D) (PlaquetteIndex L D) ℂ} {lam : (Fin D → ZMod L) → ℂ} {ζ : ℂ}
   {g' y : PlaquetteIndex L D → ConfigL2 ((Fin D → ZMod L) × Fin D) κ}
 
-/-- **The permutations of the axes on the ground state and on the band.** -/
-theorem IsLinkBasis.IsGlueballBand.exists_axis_phase
+omit [μ.IsMulLeftInvariant] in
+/-- **A symmetry of the Hamiltonian on the ground state and on the band.** It multiplies the ground
+state by a phase and preserves the band. -/
+theorem IsLinkBasis.IsGlueballBand.exists_symmetry_phase
     (h : hb.IsGlueballBand (fun _ ↦ β) a θ K g Ψ E Φ t lam) (ha : 0 < a) (hg : 0 < g)
-    (hsm : K * (θ / a) * (3 + g) ≤ g / 2) (hsm' : 4 * (K * θ) ≤ bandGap a g) :
-    ∃ ω : Equiv.Perm (Fin D) → ℂ, (∀ σ, ‖ω σ‖ = 1) ∧
-      (∀ σ, relabelL2 (axisLinks L σ) (Ψ 0) = ω σ • Ψ 0) ∧
-      ∀ σ, ∀ w ∈ Submodule.span ℂ (Set.range Φ),
-        relabelL2 (axisLinks L σ) w ∈ Submodule.span ℂ (Set.range Φ) := by
+    (hsm : K * (θ / a) * (3 + g) ≤ g / 2) (hsm' : 4 * (K * θ) ≤ bandGap a g)
+    {S : ConfigL2 ((Fin D → ZMod L) × Fin D) κ →L[ℂ] ConfigL2 ((Fin D → ZMod L) × Fin D) κ}
+    (hS : IsEnergySymmetry (fun x ↦ ∑ e, a * ev (x e)) (∑ p : PlaquetteIndex L D,
+      hb.magneticOperator β (hypercubicSquares L D p).2.steps)
+      (invariantLinks b (hypercubicTorus L D)) S) :
+    ∃ z : ℂ, ‖z‖ = 1 ∧ S (Ψ 0) = z • Ψ 0 ∧
+      IsEnergySymmetry (fun x ↦ ∑ e, a * ev (x e)) (∑ p : PlaquetteIndex L D,
+        hb.magneticOperator β (hypercubicSquares L D p).2.steps)
+        (Submodule.span ℂ (Set.range Φ)) S := by
   have h1 : 4 * (K * θ) ≤ a * (g / 2) :=
     hsm'.trans (mul_le_mul_of_nonneg_left (min_le_right _ _) ha.le)
   have h2 : 4 * (K * θ) ≤ a * 3 :=
@@ -71,68 +78,64 @@ theorem IsLinkBasis.IsGlueballBand.exists_axis_phase
   have hTs : IsSelfAdjoint (∑ p : PlaquetteIndex L D,
       hb.magneticOperator β (hypercubicSquares L D p).2.steps) :=
     isSelfAdjoint_sum _ fun p _ ↦ hb.isSelfAdjoint_magneticOperator _ _
-  have hS := fun σ : Equiv.Perm (Fin D) ↦ hb.relabelL2_axisLinks_energy (L := L) (β := β) (a := a) σ
-  have hF : ∀ (σ : Equiv.Perm (Fin D)), ∀ w ∈ invariantLinks b (hypercubicTorus L D),
-      relabelL2 (axisLinks L σ) w ∈ invariantLinks b (hypercubicTorus L D) := fun σ w hw ↦
-    relabelL2_mem_invariantLinks hb (axisLinks L σ) (σ := axisSites L σ) (src_axisLinks σ)
-      (dst_axisLinks σ) hw
-  have hE := h.eigen
-  have hgap := h.gap
-  dsimp only at hE hgap
-  generalize (∑ p : PlaquetteIndex L D,
-    hb.magneticOperator β (hypercubicSquares L D p).2.steps) = B at hTs hS hE hgap
-  obtain ⟨ω, hω, h6, h7⟩ := exists_phase_of_gap
-    (d := fun x : (Fin D → ZMod L) × Fin D → κ ↦ ∑ e, a * ev (x e)) hTs h.mem_invariantLinks
-    h.orthonormal hE hgap hE0 hEγ
-    (S := fun σ : Equiv.Perm (Fin D) ↦ relabelL2 (κ := κ) (axisLinks L σ))
-    (fun σ w ↦ norm_relabelL2 _ _) hF hS
-  exact ⟨ω, hω, h6, fun σ w hw ↦ by
-    rw [h.span_eq] at hw ⊢
-    exact h7 σ w hw⟩
+  rw [h.span_eq]
+  exact hS.exists_phase hTs h.mem_invariantLinks h.orthonormal h.eigen h.gap hE0 hEγ
 
-omit [MeasurableSpace (specialUnitaryGroup (Fin 2) ℂ)]
-  [BorelSpace (specialUnitaryGroup (Fin 2) ℂ)] [NeZero L] in
-theorem relabelL2_axisLinks_inv (σ : Equiv.Perm (Fin D))
-    (w : ConfigL2 ((Fin D → ZMod L) × Fin D) κ) :
-    relabelL2 (axisLinks L σ) (relabelL2 (axisLinks L σ⁻¹) w) = w := by
-  refine lp.ext (funext fun x ↦ ?_)
-  rw [relabelL2_apply, relabelL2_apply]
-  refine congrArg (fun x ↦ w x) (funext fun e ↦ ?_)
-  change x (axisLinks L σ (axisLinks L σ⁻¹ e)) = x e
-  congr 1
-  refine Prod.ext (funext fun ν ↦ ?_) ?_
-  · change e.1 (σ⁻¹.symm (σ.symm ν)) = e.1 ν
-    exact congrArg e.1 (σ.apply_symm_apply ν)
-  · exact σ.apply_symm_apply e.2
+/-- **The permutations of the axes on the ground state and on the band.** -/
+theorem IsLinkBasis.IsGlueballBand.exists_axis_phase
+    (h : hb.IsGlueballBand (fun _ ↦ β) a θ K g Ψ E Φ t lam) (ha : 0 < a) (hg : 0 < g)
+    (hsm : K * (θ / a) * (3 + g) ≤ g / 2) (hsm' : 4 * (K * θ) ≤ bandGap a g) :
+    ∃ ω : Equiv.Perm (Fin D) → ℂ, (∀ σ, ‖ω σ‖ = 1) ∧
+      (∀ σ, relabelL2 (axisLinks L σ) (Ψ 0) = ω σ • Ψ 0) ∧
+      ∀ σ, IsEnergySymmetry (fun x ↦ ∑ e, a * ev (x e)) (∑ p : PlaquetteIndex L D,
+        hb.magneticOperator β (hypercubicSquares L D p).2.steps)
+        (Submodule.span ℂ (Set.range Φ)) (relabelL2 (axisLinks L σ)) := by
+  choose ω h1 h2 h3 using fun σ : Equiv.Perm (Fin D) ↦ h.exists_symmetry_phase ha hg hsm hsm'
+    (S := relabelL2 (axisLinks L σ)) ⟨inner_relabelL2 _, fun w hw ↦
+      relabelL2_mem_invariantLinks hb (axisLinks L σ) (σ := axisSites L σ) (src_axisLinks σ)
+        (dst_axisLinks σ) hw, hb.relabelL2_axisLinks_energy σ⟩
+  exact ⟨ω, h1, h2, h3⟩
 
 omit [μ.IsMulLeftInvariant] in
-/-- **The permutations of the axes map the projections `g_p` to each other**, and also the vectors
-`y_p = (H - E_0 - 3 a) g_p`. -/
-theorem IsLinkBasis.IsCreatedFrame.relabelL2_created
-    (hc : hb.IsCreatedFrame β a θ K Ψ E Φ ζ g' y) {ω : Equiv.Perm (Fin D) → ℂ}
-    (hω : ∀ σ, relabelL2 (axisLinks L σ) (Ψ 0) = ω σ • Ψ 0)
-    (hW : ∀ σ, ∀ w ∈ Submodule.span ℂ (Set.range Φ),
-      relabelL2 (axisLinks L σ) w ∈ Submodule.span ℂ (Set.range Φ))
-    (σ : Equiv.Perm (Fin D)) (p : PlaquetteIndex L D) :
-    relabelL2 (axisLinks L σ) (g' p) = ω σ • g' (axisPlaquettes L σ p) ∧
-      relabelL2 (axisLinks L σ) (y p) = ω σ • y (axisPlaquettes L σ p) := by
-  have h1 : relabelL2 (axisLinks L σ) (g' p) = ω σ • g' (axisPlaquettes L σ p) := by
-    set v := ω σ • g' (axisPlaquettes L σ p) - relabelL2 (axisLinks L σ) (g' p) with hv
-    have hvW : v ∈ Submodule.span ℂ (Set.range Φ) := Submodule.sub_mem _
-      (Submodule.smul_mem _ _ (hc.mem_span _)) (hW σ _ (hc.mem_span p))
-    have h2 := hc.inner_sub_eq_zero (axisPlaquettes L σ p) v hvW
-    have h3 := hc.inner_sub_eq_zero p _ (hW σ⁻¹ v hvW)
-    rw [← inner_relabelL2 (axisLinks L σ), relabelL2_axisLinks_inv, map_sub] at h3
-    have h4 : relabelL2 (axisLinks L σ) (hb.loopOperator (orientedSteps p false) (Ψ 0)) =
-        ω σ • hb.loopOperator (orientedSteps (axisPlaquettes L σ p) false) (Ψ 0) := by
-      have h5 := hb.relabelL2_axisLinks_loopOperator σ p (Ψ 0)
-      rw [hω, map_smul] at h5
+/-- **A symmetry that permutes the operators `tr U_p` permutes the projections `g_p`**, up to the
+phase of the ground state, and also the vectors `y_p = (H - E_0 - 3 a) g_p`. -/
+theorem IsLinkBasis.IsCreatedFrame.map_created
+    (hc : hb.IsCreatedFrame β a θ K Ψ E Φ ζ g' y)
+    {S : ConfigL2 ((Fin D → ZMod L) × Fin D) κ →L[ℂ] ConfigL2 ((Fin D → ZMod L) × Fin D) κ}
+    (hS : IsEnergySymmetry (fun x ↦ ∑ e, a * ev (x e)) (∑ p : PlaquetteIndex L D,
+      hb.magneticOperator β (hypercubicSquares L D p).2.steps)
+      (Submodule.span ℂ (Set.range Φ)) S) {z : ℂ} (hz : S (Ψ 0) = z • Ψ 0)
+    {p p' : PlaquetteIndex L D} (hp : ∀ w, S (hb.loopOperator (hypercubicSquares L D p).2.steps w) =
+      hb.loopOperator (hypercubicSquares L D p').2.steps (S w)) :
+    S (g' p) = z • g' p' ∧ S (y p) = z • y p' := by
+  set W := Submodule.span ℂ (Set.range Φ) with hW
+  have h1 : S (g' p) = z • g' p' := by
+    set v := z • g' p' - S (g' p) with hv
+    have hvW : v ∈ W := Submodule.sub_mem _ (Submodule.smul_mem _ _ (hc.mem_span _))
+      (hS.mem _ (hc.mem_span p))
+    -- the isometry maps the band onto itself
+    obtain ⟨u, hu, huv⟩ : ∃ u ∈ W, S u = v := by
+      have : FiniteDimensional ℂ W := FiniteDimensional.span_of_finite ℂ (Set.finite_range Φ)
+      let A : W →ₗ[ℂ] W := (S : _ →ₗ[ℂ] ConfigL2 ((Fin D → ZMod L) × Fin D) κ).restrict hS.mem
+      have hA : Function.Injective A := (injective_iff_map_eq_zero A).2 fun u hu ↦ by
+        have h2 : S u = 0 := congrArg Subtype.val hu
+        have h3 := hS.inner u u
+        rw [h2, inner_zero_left] at h3
+        exact Subtype.ext (inner_self_eq_zero.1 h3.symm)
+      obtain ⟨u, hu⟩ := (LinearMap.injective_iff_surjective.1 hA) ⟨v, hvW⟩
+      exact ⟨u, u.property, congrArg Subtype.val hu⟩
+    have h2 := hc.inner_sub_eq_zero p' v hvW
+    have h3 := hc.inner_sub_eq_zero p u hu
+    rw [← hS.inner, huv, map_sub] at h3
+    have h4 : S (hb.loopOperator (orientedSteps p false) (Ψ 0)) =
+        z • hb.loopOperator (orientedSteps p' false) (Ψ 0) := by
+      have h5 := hp (Ψ 0)
+      rw [hz, map_smul] at h5
       exact h5
     rw [h4] at h3
     have h5 : ⟪v, v⟫_ℂ = 0 := by
-      have h6 : v = (ω σ • hb.loopOperator (orientedSteps (axisPlaquettes L σ p) false) (Ψ 0) -
-          relabelL2 (axisLinks L σ) (g' p)) - ω σ • (hb.loopOperator
-            (orientedSteps (axisPlaquettes L σ p) false) (Ψ 0) - g' (axisPlaquettes L σ p)) := by
+      have h6 : v = (z • hb.loopOperator (orientedSteps p' false) (Ψ 0) - S (g' p)) -
+          z • (hb.loopOperator (orientedSteps p' false) (Ψ 0) - g' p') := by
         rw [hv, smul_sub]
         abel
       refine (congrArg (fun w ↦ ⟪v, w⟫_ℂ) h6).trans ?_
@@ -144,15 +147,15 @@ theorem IsLinkBasis.IsCreatedFrame.relabelL2_created
         hb.magneticOperator β (hypercubicSquares L D p).2.steps) (g' p) x := fun p x ↦ by
     change y p x + ((E 0 + 3 * a : ℝ) : ℂ) * g' p x = _
     rw [hc.energy, sub_add_cancel]
-  have h3 := hb.relabelL2_axisLinks_energy (β := β) (a := a) σ (g' p) _ (h2 p)
-  have h4 : relabelL2 (axisLinks L σ) (y p + ((E 0 + 3 * a : ℝ) : ℂ) • g' p) =
-      ω σ • (y (axisPlaquettes L σ p) + ((E 0 + 3 * a : ℝ) : ℂ) • g' (axisPlaquettes L σ p)) := by
+  have h3 := hS.energy (g' p) _ (h2 p)
+  have h4 : S (y p + ((E 0 + 3 * a : ℝ) : ℂ) • g' p) =
+      z • (y p' + ((E 0 + 3 * a : ℝ) : ℂ) • g' p') := by
     refine lp.ext (funext fun x ↦ ?_)
     rw [h3 x, h1, map_smul]
-    change _ * (ω σ * _) + ω σ * _ = ω σ * _
+    change _ * (z * _) + z * _ = z * _
     rw [h2]
     ring
-  rw [map_add, map_smul, h1, smul_add, smul_comm (ω σ)] at h4
+  rw [map_add, map_smul, h1, smul_add, smul_comm z] at h4
   exact add_right_cancel h4
 
 omit [MeasurableSpace (specialUnitaryGroup (Fin 2) ℂ)]
