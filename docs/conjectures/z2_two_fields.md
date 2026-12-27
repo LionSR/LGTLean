@@ -291,6 +291,7 @@ That a short evolution carries local indistinguishability back to the initial st
 **Theorem H (one gapped state on the infinite plane).** Let `0 < κ < l b/2`, `J > 0`. There is `h₀ > 0` such that for every real `|h| ≤ h₀` there is a state `ω` of the C*-algebra of the quasi-local operators on the links of `ℤ²` such that
 
 * for every product `O` of operators `Z_e`, `X_e` in a square of side `r`, all large `L`, and every place of the square on the torus, `|⟨ψ_i, O ψ_j⟩ - δ_{ij} ω(O)| ≤ C_r e^{-c_r L}`, `ψ_i` the four states; `ω(O)` does not depend on the place;
+* the correlations decay: for products `A`, `B` of `Z_e` and `X_e` in squares of side `r` at `z, z' ∈ ℤ²`, `|ω(AB) - ω(A) ω(B)| ≤ D_r e^{-d_r |z - z'|}`;
 * `ω` is invariant under the dynamics of the infinite plane, and in its Hilbert space the generator of the dynamics is self-adjoint, extends `O Ω ↦ [H, O] Ω` for local `O`, has `0` as a simple eigenvalue and no spectrum in `(0, g)`, with the `g` of Theorem A.
 
 *(`LGT.Z2.exists_planeState`, `Examples/Z2Square/PlaneState.lean`.)* On the torus there are four levels, on the plane they have one limit. For a broken symmetry the low levels have several limit states.

@@ -3172,6 +3172,9 @@ Stage 16, started:
   `LGT.YangMills.circle_deconfinement` (`Examples/CircleDeconfinement.lean`; without gauge theory `Net/PhaseReflection.lean`,
   `Net/PhaseInfraredBound.lean`, `Net/PhaseTorusOrder.lean`, `Net/TorusFlow.lean`, `Net/CircleHeatKernel.lean`, which belong
   in QICLean)
+- [x] **a corner of the ground-state energy per plaquette for every finite group of large order**, abelian or not, in `d = 2`:
+  `LGT.GroupElement.exists_corner_large_group` (`Examples/LargeGroupTransition.lean`); open: gaps and string tension on the
+  two sides, that for abelian groups the corner is the critical coupling of the levels, `d ≥ 3`
 - [x] a first-order transition in finite volume for finite abelian groups of large order with the electric energy
   `a Σ_e (1 - P_e)`, without the magnetic term: `LGT.GroupElement.exists_first_order_transition`
   (`Examples/AbelianFirstOrder.lean`; the Potts model without gauge theory in

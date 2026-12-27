@@ -41,6 +41,19 @@ namespace ManyBody
 
 variable {𝔼 κ : Type*} {I : Type*} {l : Filter I}
 
+/-- A state of a C*-algebra is a contraction. -/
+theorem norm_apply_le_of_map_one {A : Type*} [CStarAlgebra A] [PartialOrder A] [StarOrderedRing A]
+    {ω : A →ₚ[ℂ] ℂ} (h1 : ω 1 = 1) (X : A) : ‖ω X‖ ≤ ‖X‖ := by
+  have hω := norm_gnsVector_one ω h1
+  have h2 : ω X = ⟪gnsVector ω 1, ω.gnsStarAlgHom X (gnsVector ω 1)⟫_ℂ := by
+    rw [gnsStarAlgHom_gnsVector, inner_gnsVector, star_one, one_mul, mul_one]
+  rw [h2]
+  refine (norm_inner_le_norm _ _).trans ?_
+  rw [hω, one_mul]
+  have h3 := ContinuousLinearMap.le_opNorm (ω.gnsStarAlgHom X) (gnsVector ω 1)
+  rw [hω, mul_one] at h3
+  exact h3.trans (NonUnitalStarAlgHom.norm_apply_le ω.gnsStarAlgHom X)
+
 /-! ### Limits of matrix elements of local operators -/
 
 /-- A quasi-local operator is approximated by local operators. -/

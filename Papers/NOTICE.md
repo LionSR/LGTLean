@@ -442,6 +442,10 @@ their publishers. The top-level `LICENSE` does not apply to them.
 | [arXiv:1705.03104v2](https://arxiv.org/abs/1705.03104v2) | Sharp phase transition for the random-cluster and Potts models via decision trees | H. Duminil-Copin, A. Raoufi, V. Tassion | `osssV4.tex` | non-exclusive-distrib 1.0 |
 | [arXiv:2308.07534v2](https://arxiv.org/abs/2308.07534v2) | A Sharp Deconfinement Transition for Potts Lattice Gauge Theory in Codimension Two | P. Duncan, B. Schweinhart | `main.tex` | non-exclusive-distrib 1.0 |
 | [arXiv:quant-ph/0607145v4](https://arxiv.org/abs/quant-ph/0607145v4) | Adiabatic Preparation of Topological Order | Alioscia Hamma, Daniel A. Lidar | `HL-PRL-resub.tex` | assumed 1991–2003 |
+| [arXiv:1804.03203v2](https://arxiv.org/abs/1804.03203v2) | On the stability of charges in infinite quantum spin systems | Matthew Cha, Pieter Naaijkens, Bruno Nachtergaele | `alend.tex` | non-exclusive-distrib 1.0 |
+| [arXiv:1608.04449v2](https://arxiv.org/abs/1608.04449v2) | The complete set of infinite volume ground states for Kitaev's abelian quantum double models | Matthew Cha, Pieter Naaijkens, Bruno Nachtergaele | `qdoub.tex` | non-exclusive-distrib 1.0 |
+| [arXiv:1012.3857v2](https://arxiv.org/abs/1012.3857v2) | Localized endomorphisms in Kitaev's toric code on the plane | Pieter Naaijkens | `toric.tex` | non-exclusive-distrib 1.0 |
+| [arXiv:hep-th/9410229v1](https://arxiv.org/abs/hep-th/9410229v1) | Electrically and Magnetically Charged States and Particles in the 2+1-Dimensional Z_N-Higgs Gauge Model | Joao C. A. Barata, Florian Nill | `main.tex` | assumed 1991–2003 |
 
 arXiv:2410.18947, arXiv:2206.08909 and arXiv:2110.06942 are published under CC BY 4.0 and could be vendored with
 attribution; they are kept link only so that the directory has one rule.
