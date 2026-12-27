@@ -27,6 +27,7 @@ import LGTLean.Euclidean.SphereAverage
 import LGTLean.Euclidean.TriangulatedDisc
 import LGTLean.Euclidean.WindingSums
 import LGTLean.Examples.AbelianFirstOrder
+import LGTLean.Examples.AbelianLocalOperators
 import LGTLean.Examples.AbelianPottsDuality
 import LGTLean.Examples.AbelianShiftGap
 import LGTLean.Examples.AbelianTopologicalOrder
@@ -1961,8 +1962,10 @@ import LGTLean.Net.PottsCharges
 import LGTLean.Net.PottsClusters
 import LGTLean.Net.PottsCounting
 import LGTLean.Net.PottsLevels
+import LGTLean.Net.PottsLocal
 import LGTLean.Net.PottsMeans
 import LGTLean.Net.PottsOrder
+import LGTLean.Net.PottsSlit
 import LGTLean.Net.PottsTrace
 import LGTLean.Net.PottsTransition
 import LGTLean.Net.PottsWindow
