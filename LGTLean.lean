@@ -1677,6 +1677,7 @@ import LGTLean.Net.ClusterLinking
 import LGTLean.Net.ClusterWeights
 import LGTLean.Net.CollapsedGraph
 import LGTLean.Net.ColouredSurface
+import LGTLean.Net.ColumnBounds
 import LGTLean.Net.ColumnChain
 import LGTLean.Net.ColumnChainDegree
 import LGTLean.Net.ColumnInfrared
