@@ -1656,6 +1656,7 @@ import LGTLean.Net.BoxHomology
 import LGTLean.Net.BoxLinkSteps
 import LGTLean.Net.BoxMeans
 import LGTLean.Net.BoxShell
+import LGTLean.Net.BoxTransport
 import LGTLean.Net.BranchEntropy
 import LGTLean.Net.CellDegree
 import LGTLean.Net.CellLadder
