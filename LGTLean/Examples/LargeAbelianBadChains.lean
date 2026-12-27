@@ -16,7 +16,8 @@ boundary and uniformly in the number of the time steps** (`LGT.SpaceTime.BadDeca
 side without topological order there is a sea of open cells at every coupling up to the end.
 
 This is a statement on the clusters. The string tension at every `a > λ b` follows from it, see
-`LGTLean/Examples/LargeAbelianConfinement.lean`. A gap and one lowest level are not proved.
+`LGTLean/Examples/LargeAbelianConfinement.lean`. A gap and one lowest level are not proved here; see
+`LGTLean/Examples/AbelianGroundState.lean` for what they follow from.
 
 The unit of time in the clusters is chosen in the proof: the couplings `a`, `b` are multiplied by
 one positive number, which multiplies the Hamiltonian by it.
