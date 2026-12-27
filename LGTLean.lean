@@ -225,6 +225,8 @@ import LGTLean.Examples.HalfFillingRing
 import LGTLean.Examples.HiggsStringBreaking
 import LGTLean.Examples.HistoryBadCells
 import LGTLean.Examples.HistoryChessboard
+import LGTLean.Examples.HistoryCoexistence
+import LGTLean.Examples.HistoryTwoTimes
 import LGTLean.Examples.HoppingNumbers
 import LGTLean.Examples.InvariantVacuumU1
 import LGTLean.Examples.IsingCriterionPhase
@@ -1570,6 +1572,7 @@ import LGTLean.Net.AngleMonotone
 import LGTLean.Net.ApproximateEigenvector
 import LGTLean.Net.AveragedEvolution
 import LGTLean.Net.AveragedGenerator
+import LGTLean.Net.BadCells
 import LGTLean.Net.BadShell
 import LGTLean.Net.BadShellBound
 import LGTLean.Net.BadShellLaw
@@ -2196,6 +2199,7 @@ import LGTLean.Net.TwistedComparison
 import LGTLean.Net.TwistedPotts
 import LGTLean.Net.TwoBoxes
 import LGTLean.Net.TwoPhaseShift
+import LGTLean.Net.TwoTimes
 import LGTLean.Net.UniformCutoff
 import LGTLean.Net.UniformSharpness
 import LGTLean.Net.UnitaryCenter
