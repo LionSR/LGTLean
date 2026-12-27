@@ -19,7 +19,7 @@ This is a statement on the clusters. It is meant as the input for a gap, one low
 string tension at `a > λ b`; none of these is proved here.
 
 The unit of time in the clusters is chosen in the proof: the couplings `a`, `b` are multiplied by
-one number `s > 0`, which multiplies the Hamiltonian by `s`.
+one positive number, which multiplies the Hamiltonian by it.
 -/
 
 open Finset Function Filter Topology
@@ -88,9 +88,10 @@ group of large order, in two space dimensions. There is one `λ > 0` with `|2 λ
 that
 
 * for `a < λ b` the theory `a Σ_e (1 - P_e) + b Σ_p (1 - Q_p)` has topological order;
-* for `a > λ b` it has none, and there is `s > 0` such that in the dual random clusters for the
-  couplings `s a`, `s b` the chains of cells that are not open decay exponentially with a free
-  boundary (`LGT.SpaceTime.BadDecays`).
+* for `a > λ b` it has none, and there is `s > 0` such that in the dual random clusters with the
+  couplings `s b e^t` in space and `s b e^{-t}` in time, `t = log(a/b)/2`, which are
+  `s √(b/a)` times `a` and `b`, the chains of cells that are not open decay exponentially with a
+  free boundary (`LGT.SpaceTime.BadDecays`).
 
 For `a > λ b` neither a gap nor a string tension is proved here. -/
 theorem exists_badDecays : ∃ q₀ : ℕ, ∀ (G : Type*) [CommGroup G] [Fintype G] [DecidableEq G],
