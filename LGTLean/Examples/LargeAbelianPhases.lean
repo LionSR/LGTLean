@@ -39,6 +39,14 @@ open AbelianDuality GroupElement TorusDensity HistoryCells
 
 variable {G : Type*} [CommGroup G] [Fintype G] [DecidableEq G]
 
+/-- **The corner and the topological order are about one Hamiltonian and one space of states**: that
+of `LGT.GroupElement.IsGroundState` and that of `LGT.AbelianPotts.HasTopologicalOrder` agree. -/
+theorem torusProjectionHamiltonian_eq (L : ℕ) [NeZero L] (a b : ℝ) :
+    torusProjectionHamiltonian G L a b =
+        projectionHamiltonian G (rectangularTorus L L) (AbelianDuality.torusPlaquettes L L) a b ∧
+      torusPhysical G L = (pureSystem (𝕜 := ℂ) (regularRep ℂ G) (rectangularTorus L L)).physical :=
+  ⟨rfl, rfl⟩
+
 /-- Another unit of time. -/
 theorem isTop_scale {L : ℕ} [NeZero L] {a b l c : ℝ} {φ : ((ZMod L × ZMod L) × Bool → G) → ℝ}
     (h : LinkPotential.IsTop a (fun h ↦ b * flatNumber L h) l φ) :
