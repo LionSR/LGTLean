@@ -1,6 +1,6 @@
 # The particle spectrum at strong coupling
 
-Status: **the levels, the band of glueballs, the band as a one-particle space with exponentially decaying hopping, its Hamiltonian at a momentum, and for `SU(2)` the leading hopping, in Lean** (sections 1–6); **for `SU(2)` in two dimensions the dispersion relation in infinite volume, analytic and with its minimum at `k = 0`, in Lean** (section 7); **for `SU(2)` in every dimension the matrix of one glueball at a momentum in infinite volume, and the mass gap of the infinite lattice to the second order, in Lean** (section 8). No novelty is claimed for the levels (section 9), nor for the values of the hopping and of the mass.
+Status: **the levels, the band of glueballs, the band as a one-particle space with exponentially decaying hopping, its Hamiltonian at a momentum, and for `SU(2)` the leading hopping, in Lean** (sections 1–6); **for `SU(2)` in two dimensions the dispersion relation in infinite volume, analytic and with its minimum at `k = 0`, in Lean** (section 7); **for `SU(2)` in every dimension the matrix of one glueball at a momentum in infinite volume, the mass gap of the infinite lattice to the second order, and that it is the energy of a glueball at rest, with a finite effective mass, in Lean** (section 8). No novelty is claimed for the levels (section 9), nor for the values of the hopping and of the mass.
 
 ## 1. All levels at once
 
@@ -138,7 +138,7 @@ The last condition is `θ/a < 8 (Re β/θ)² / (21 K')`. If `β` is imaginary, t
 **Not shown.**
 
 * The value of `K'`.
-* In `D = 3`: that the lowest energy of the band is exactly at rest; the parity of the states at rest, which needs the reflections of the lattice.
+* In `D = 3`: the parity of the states at rest, which needs the reflections of the lattice. That the lowest energy of the band is exactly at rest is in section 8.
 
 ## 7. The glueball of `SU(2)` in two dimensions in infinite volume
 
@@ -197,7 +197,21 @@ The factor is `3/35` for `D = 2` and `-71/105` for `D = 3`, as in sections 6 and
 3. *The spectrum.* The wave packets of section 7 with an eigenvector `v` of `M(k)` in the index `q` (`Reduction/WavePacketFrame.lean`) show that the eigenvalues belong to the spectrum. A number `e` that is not an eigenvalue of any `M(k)` has a distance from the levels of all large tori, since `det(M(k) - e)` is continuous and periodic, so bounded from below.
 4. *The minimum* (`Net/MatrixRayleigh.lean`). At real `k` the elements of `B` have at most the absolute value `2`, a row has `D - 1` of them that are not zero and a column two. So `‖B v‖² ≤ 8(D - 1) ‖v‖²`, and for `k = 0` there is equality for the vector with equal components. The least point of the spectrum above `0` belongs to it, because a limit of real points of the spectrum of a self-adjoint operator does (`Net/RealSpectrumLimit.lean`).
 
-**Not shown.** The lattice spacing is fixed and the coupling strong; nothing follows for the continuum limit. That the minimum over `k` lies exactly at `k = 0` is in Lean for `D = 2` only; in general the eigenvalues at `k = 0` contain the least energy up to `K θ³/a²`. That there are exactly `D(D-1)/2` states for each momentum in infinite volume. Other `N`: for `N ≥ 3` the second order is not computed.
+**Theorem** (`LGT.YangMills.exists_mass_gap_at_rest`, `Examples/GlueballRestEnergy.lean`). Let `D ≥ 2`, and also `θ³ ≤ x₀ a (Re β)²`. Then `m = E(0)`, where `E(k)` is the least eigenvalue of `M(k)`, and for all real `k`
+
+`c₁ x Σ_μ (1 - cos k_μ) ≤ E(k) - m ≤ c₂ x Σ_μ (1 - cos k_μ)`, `x = (2 Re β)²/a`, `0 < c₁ ≤ c₂` depending on `D` only.
+
+So the mass gap is the energy of a glueball at rest. The minimum of `E` is at `k = 0` and nowhere else modulo `2π`, and `E(k) - m` is of the order `|k|²` near `k = 0`: the effective mass is finite and not zero, between multiples of `1/x`. The further assumption says that the second order is larger than the remainder of the third order; for real `β` and `θ = |β|` it is `|β| ≤ x₀ a`. For `Re β = 0` the second order vanishes and nothing is shown. The torus of every period `L ≥ 5` has the same bounds (`LGT.YangMills.IsLinkBasis.IsGlueballBand.exists_form_bounds`, `Examples/GlueballRestMinimum.lean`).
+
+*Proof.* The hopping matrix `t` in the covariant basis is real, symmetric, and invariant under the translations and the permutations of the axes, which act transitively on the pairs of directions. So all its rows have the same sum `e`, which is an eigenvalue of `ε(0)`, and
+
+`Re ⟨v, ε(k) v⟩ = e |v|² - ½ Σ_{z,q,q'} t_{(z,q),(0,q')} |v_q - e^{-ik·z} v_{q'}|²`
+
+(`Reduction/BlochMinimum.lean`, `LGT.re_form_eq_sub`). The equal pair contributes nothing, so only the hopping enters. For plaquettes with a common link `-t` is `x/21 > 0`, and the sum of these squares is at least a multiple of `Σ_μ (1 - cos k_μ) |v|² + Σ_{q,q'} |v_q - v_{q'}|²` (`Gauge/Lattices/HypercubicNeighbourForm.lean`, `LGT.sum_le_neighbourForm`). The other elements are at most `K (θ³/a²) e^{-dist/4}`, and their squares add up to at most a multiple of the same sum (`LGT.sum_exp_mul_norm_sub_sq_le`). The upper bound is the form for the vector with equal components. Both bounds pass to the limit of infinite volume.
+
+A numerical check of the second-order matrix alone, on `24^D` momenta for `D = 2, 3` and `10^4` for `D = 4`: the ratio of `E(k) - E(0)` to `x Σ_μ (1 - cos k_μ)` is `2/21` for `D = 2` and lies between `0.127` and `0.190` for `D = 3`, and between `0.143` and `0.190` for `D = 4`. The constants of the theorem are much worse.
+
+**Not shown.** The lattice spacing is fixed and the coupling strong; nothing follows for the continuum limit. That `E(k)` is twice differentiable at `k = 0`, which would define the effective mass by a second derivative; the bounds do not give it. That there are exactly `D(D-1)/2` states for each momentum in infinite volume. Other `N`: for `N ≥ 3` the second order is not computed.
 
 ## 9. What is known
 

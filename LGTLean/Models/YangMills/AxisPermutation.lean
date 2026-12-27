@@ -52,7 +52,7 @@ theorem axisPair_symm (σ : Equiv.Perm (Fin D)) (q : {μν : Fin D × Fin D // �
   dsimp only at h
   by_cases h1 : σ μ < σ ν
   · simp [axisPair, h1, h]
-  · simp [axisPair, h1, h, h.not_gt]
+  · simp [axisPair, h1, h.not_gt]
 
 /-- The permutation of the pairs of directions. -/
 def axisDirections (σ : Equiv.Perm (Fin D)) :

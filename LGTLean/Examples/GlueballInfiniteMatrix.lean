@@ -271,10 +271,10 @@ theorem IsLinkBasis.IsInfiniteBlochMatrix.continuous (h : hb.IsInfiniteBlochMatr
     (h.differentiableOn q q').continuousOn.comp_continuous h3 ofReal_mem_momentumStrip
 
 omit [μ.IsMulLeftInvariant] [DecidableEq ι'] [∀ J, Fintype (d J)] [∀ J, DecidableEq (d J)] in
-/-- **Real momenta as limits of momenta of the tori.** Along every sequence of bands of tori whose
-periods tend to infinity there are momenta `k_i` of the tori with the limit `k`, matrices that are
-similar to `ε_i(k_i) - E_0` with the limit `M(k)`. -/
-theorem IsLinkBasis.IsInfiniteBlochMatrix.exists_tendsto
+/-- Along every sequence of bands of tori whose periods tend to infinity, and for momenta `k_i` of
+the tori with the limit `k`, there are matrices that are similar to `ε_i(k_i) - E_0` and have the
+limit `M(k)`. -/
+theorem IsLinkBasis.IsInfiniteBlochMatrix.exists_tendsto_of_momenta
     (hM : hb.IsInfiniteBlochMatrix β a θ K g K' M) {I : Type*} {l : Filter I} {P : I → ℕ}
     [∀ i, NeZero (P i)] (hP : Tendsto P l atTop) (h5 : ∀ i, 5 ≤ P i) {m : I → ℕ}
     {Ψ : ∀ i, Fin (m i + 1) → ConfigL2 ((Fin D → ZMod (P i)) × Fin D) (Σ J, d J × d J)}
@@ -284,13 +284,12 @@ theorem IsLinkBasis.IsInfiniteBlochMatrix.exists_tendsto
     {t : ∀ i, Matrix (PlaquetteIndex (P i) D) (PlaquetteIndex (P i) D) ℂ}
     {lam : ∀ i, (Fin D → ZMod (P i)) → ℂ}
     (h : ∀ i, hb.IsGlueballBand (fun _ ↦ β) a θ K g (Ψ i) (E i) (Φ i) (t i) (lam i))
-    (k : Fin D → ℝ) :
-    ∃ (k' : I → Fin D → ℝ) (A : I → Matrix (Directions D) (Directions D) ℂ),
-      (∀ i, IsTorusMomentum (P i) (fun μ ↦ k' i μ)) ∧ Tendsto k' l (𝓝 k) ∧
-      (∀ i, IsUnit (A i).det) ∧ Tendsto (fun i ↦ (A i)⁻¹ *
+    {k : Fin D → ℝ} {k' : I → Fin D → ℝ} (h1 : ∀ i, IsTorusMomentum (P i) (fun μ ↦ k' i μ))
+    (h2 : Tendsto k' l (𝓝 k)) :
+    ∃ A : I → Matrix (Directions D) (Directions D) ℂ, (∀ i, IsUnit (A i).det) ∧
+      Tendsto (fun i ↦ (A i)⁻¹ *
         (blochMatrix (t i) (fun μ ↦ k' i μ) - (E i 0 : ℂ) • 1) * A i) l (𝓝 (M fun μ ↦ k μ)) := by
   classical
-  obtain ⟨k', h1, h2⟩ := exists_tendsto_isTorusMomentum hP k
   -- choose the best similarity up to `1 / P`
   let err : I → Matrix (Directions D) (Directions D) ℂ → ℝ := fun i A ↦
     ∑ q, ∑ q', ‖(A⁻¹ * (blochMatrix (t i) (fun μ ↦ k' i μ) - (E i 0 : ℂ) • 1) * A -
@@ -305,7 +304,7 @@ theorem IsLinkBasis.IsInfiniteBlochMatrix.exists_tendsto
     obtain ⟨_, ⟨A, hA, rfl⟩, hlt⟩ := Real.lt_sInf_add_pos hS hpos
     exact ⟨A, hA, fun B hB ↦ hlt.le.trans (by gcongr; exact csInf_le hSb ⟨B, hB, rfl⟩)⟩
   choose A hA hmin using hne
-  refine ⟨k', A, h1, h2, hA, ?_⟩
+  refine ⟨A, hA, ?_⟩
   have h3 : Tendsto (fun i ↦ err i (A i)) l (𝓝 0) := by
     have h4 : Tendsto (fun i ↦ (1 : ℝ) / P i) l (𝓝 0) :=
       (tendsto_natCast_atTop_atTop.comp hP).const_div_atTop _
@@ -337,33 +336,60 @@ theorem IsLinkBasis.IsInfiniteBlochMatrix.exists_tendsto
   simpa using h9.add h8
 
 omit [μ.IsMulLeftInvariant] [DecidableEq ι'] [∀ J, Fintype (d J)] [∀ J, DecidableEq (d J)] in
-/-- **At a real momentum `M(k)` has the characteristic polynomial of a Hermitian matrix**, and this
-matrix is known to the second order. -/
-theorem IsLinkBasis.IsInfiniteBlochMatrix.exists_isHermitian
-    (hM : hb.IsInfiniteBlochMatrix β a θ K g K' M) (hK : 0 ≤ K) (hθ : 0 ≤ θ)
-    (hband : ∀ (L : ℕ) [NeZero L], 5 ≤ L → ∃ (m : ℕ)
-      (Ψ : Fin (m + 1) → ConfigL2 ((Fin D → ZMod L) × Fin D) (Σ J, d J × d J))
-      (E : Fin (m + 1) → ℝ)
-      (Φ : PlaquetteIndex L D → ConfigL2 ((Fin D → ZMod L) × Fin D) (Σ J, d J × d J))
-      (t : Matrix (PlaquetteIndex L D) (PlaquetteIndex L D) ℂ) (lam : (Fin D → ZMod L) → ℂ),
-      hb.IsGlueballBand (fun _ ↦ β) a θ K g Ψ E Φ t lam) (k : Fin D → ℝ) :
-    ∃ N : Matrix (Directions D) (Directions D) ℂ, N.IsHermitian ∧
-      N.charpoly = (M fun μ ↦ k μ).charpoly ∧ ∀ q q',
+/-- **Real momenta as limits of momenta of the tori.** Along every sequence of bands of tori whose
+periods tend to infinity there are momenta `k_i` of the tori with the limit `k`, matrices that are
+similar to `ε_i(k_i) - E_0` with the limit `M(k)`. -/
+theorem IsLinkBasis.IsInfiniteBlochMatrix.exists_tendsto
+    (hM : hb.IsInfiniteBlochMatrix β a θ K g K' M) {I : Type*} {l : Filter I} {P : I → ℕ}
+    [∀ i, NeZero (P i)] (hP : Tendsto P l atTop) (h5 : ∀ i, 5 ≤ P i) {m : I → ℕ}
+    {Ψ : ∀ i, Fin (m i + 1) → ConfigL2 ((Fin D → ZMod (P i)) × Fin D) (Σ J, d J × d J)}
+    {E : ∀ i, Fin (m i + 1) → ℝ}
+    {Φ : ∀ i, PlaquetteIndex (P i) D →
+      ConfigL2 ((Fin D → ZMod (P i)) × Fin D) (Σ J, d J × d J)}
+    {t : ∀ i, Matrix (PlaquetteIndex (P i) D) (PlaquetteIndex (P i) D) ℂ}
+    {lam : ∀ i, (Fin D → ZMod (P i)) → ℂ}
+    (h : ∀ i, hb.IsGlueballBand (fun _ ↦ β) a θ K g (Ψ i) (E i) (Φ i) (t i) (lam i))
+    (k : Fin D → ℝ) :
+    ∃ (k' : I → Fin D → ℝ) (A : I → Matrix (Directions D) (Directions D) ℂ),
+      (∀ i, IsTorusMomentum (P i) (fun μ ↦ k' i μ)) ∧ Tendsto k' l (𝓝 k) ∧
+      (∀ i, IsUnit (A i).det) ∧ Tendsto (fun i ↦ (A i)⁻¹ *
+        (blochMatrix (t i) (fun μ ↦ k' i μ) - (E i 0 : ℂ) • 1) * A i) l (𝓝 (M fun μ ↦ k μ)) := by
+  obtain ⟨k', h1, h2⟩ := exists_tendsto_isTorusMomentum hP k
+  obtain ⟨A, hA, hA'⟩ := hM.exists_tendsto_of_momenta hP h5 h h1 h2
+  exact ⟨k', A, h1, h2, hA, hA'⟩
+
+omit [μ.IsMulLeftInvariant] [DecidableEq ι'] [∀ J, Fintype (d J)] [∀ J, DecidableEq (d J)] in
+/-- Along every sequence of bands of tori whose periods tend to infinity, and for momenta `k_i` of
+the tori with the limit `k`, the Hermitian matrices `ε_i(k_i) - E_0` converge along an ultrafilter
+to a matrix with the characteristic polynomial of `M(k)`, which is known to the second order. -/
+theorem IsLinkBasis.IsInfiniteBlochMatrix.exists_tendsto_isHermitian
+    (hM : hb.IsInfiniteBlochMatrix β a θ K g K' M) (hK : 0 ≤ K) (hθ : 0 ≤ θ) {I : Type*}
+    {l : Filter I} [l.NeBot] {P : I → ℕ} [∀ i, NeZero (P i)] (hP : Tendsto P l atTop)
+    (h5 : ∀ i, 5 ≤ P i) {m : I → ℕ}
+    {Ψ : ∀ i, Fin (m i + 1) → ConfigL2 ((Fin D → ZMod (P i)) × Fin D) (Σ J, d J × d J)}
+    {E : ∀ i, Fin (m i + 1) → ℝ}
+    {Φ : ∀ i, PlaquetteIndex (P i) D →
+      ConfigL2 ((Fin D → ZMod (P i)) × Fin D) (Σ J, d J × d J)}
+    {t : ∀ i, Matrix (PlaquetteIndex (P i) D) (PlaquetteIndex (P i) D) ℂ}
+    {lam : ∀ i, (Fin D → ZMod (P i)) → ℂ}
+    (h : ∀ i, hb.IsGlueballBand (fun _ ↦ β) a θ K g (Ψ i) (E i) (Φ i) (t i) (lam i))
+    {k : Fin D → ℝ} {k' : I → Fin D → ℝ} (hk' : ∀ i, IsTorusMomentum (P i) (fun μ ↦ k' i μ))
+    (hk'' : Tendsto k' l (𝓝 k)) :
+    ∃ (U : Ultrafilter I) (N : Matrix (Directions D) (Directions D) ℂ), ↑U ≤ l ∧
+      Tendsto (fun i ↦ blochMatrix (t i) (fun μ ↦ k' i μ) - (E i 0 : ℂ) • 1) U (𝓝 N) ∧
+      N.IsHermitian ∧ N.charpoly = (M fun μ ↦ k μ).charpoly ∧ ∀ q q',
         ‖(N - (((3 * a : ℝ) : ℂ) • 1 + secondOrderMatrix ((2 * β.re) ^ 2 / a) fun μ ↦ k μ)) q q'‖ ≤
           K * distanceSum D (1 / 4) * (θ ^ 3 / a ^ 2) := by
   classical
-  choose m Ψ E Φ t lam h using fun i : ℕ ↦ hband (i + 5) (by omega)
-  obtain ⟨k', A, hk', hk'', hA, hlim⟩ := hM.exists_tendsto (tendsto_add_atTop_nat 5)
-    (fun i ↦ by omega) h k
   set x := (2 * β.re) ^ 2 / a with hx
   set ε := K * distanceSum D (1 / 4) * (θ ^ 3 / a ^ 2) with hε
   let S : (Fin D → ℝ) → Matrix (Directions D) (Directions D) ℂ := fun k ↦
     ((3 * a : ℝ) : ℂ) • 1 + secondOrderMatrix x fun μ ↦ k μ
-  let N : ℕ → Matrix (Directions D) (Directions D) ℂ := fun i ↦
+  let N : I → Matrix (Directions D) (Directions D) ℂ := fun i ↦
     blochMatrix (t i) (fun μ ↦ k' i μ) - (E i 0 : ℂ) • 1
   have h1 : ∀ i q q', ‖(N i - S (k' i)) q q'‖ ≤ ε := fun i q q' ↦ by
     obtain ⟨χ, hχ⟩ := hk' i
-    have h2 := (h i).norm_blochMatrix_sub_second_le (by omega) hK hθ hχ q q'
+    have h2 := (h i).norm_blochMatrix_sub_second_le ((by omega : 3 ≤ 5).trans (h5 i)) hK hθ hχ q q'
     refine (le_of_eq (congrArg norm ?_)).trans h2
     simp only [N, S, Matrix.sub_apply, Matrix.add_apply, Matrix.smul_apply, smul_eq_mul]
     push_cast
@@ -381,14 +407,37 @@ theorem IsLinkBasis.IsInfiniteBlochMatrix.exists_isHermitian
       (add_le_add ?_ (norm_secondOrderMatrix_le x (k' i) q q'))))
     rw [Matrix.smul_apply, Matrix.one_apply, norm_smul, Complex.norm_real, Real.norm_eq_abs]
     split_ifs <;> simp
+  obtain ⟨A, hA, hlim⟩ := hM.exists_tendsto_of_momenta hP h5 h hk' hk''
   obtain ⟨U, N₀, hU, h2, h3, h4⟩ := exists_hermitian_limit hN hR hA hlim
-  refine ⟨N₀, h3, h4, fun q q' ↦ ?_⟩
-  have h5 : Continuous S := by
+  refine ⟨U, N₀, hU, h2, h3, h4, fun q q' ↦ ?_⟩
+  have h5' : Continuous S := by
     have h6 : Continuous fun (k : Fin D → ℝ) (μ : Fin D) ↦ (k μ : ℂ) := by fun_prop
     exact continuous_const.add ((continuous_secondOrderMatrix x).comp h6)
   have h7 : Tendsto (fun i ↦ (N i - S (k' i)) q q') U (𝓝 ((N₀ - S k) q q')) :=
-    tendsto_pi_nhds.1 (tendsto_pi_nhds.1 (h2.sub ((h5.tendsto k).comp (hk''.mono_left hU))) q) q'
+    tendsto_pi_nhds.1 (tendsto_pi_nhds.1 (h2.sub ((h5'.tendsto k).comp (hk''.mono_left hU))) q) q'
   exact le_of_tendsto h7.norm (.of_forall fun i ↦ h1 i q q')
+
+omit [μ.IsMulLeftInvariant] [DecidableEq ι'] [∀ J, Fintype (d J)] [∀ J, DecidableEq (d J)] in
+/-- **At a real momentum `M(k)` has the characteristic polynomial of a Hermitian matrix**, and this
+matrix is known to the second order. -/
+theorem IsLinkBasis.IsInfiniteBlochMatrix.exists_isHermitian
+    (hM : hb.IsInfiniteBlochMatrix β a θ K g K' M) (hK : 0 ≤ K) (hθ : 0 ≤ θ)
+    (hband : ∀ (L : ℕ) [NeZero L], 5 ≤ L → ∃ (m : ℕ)
+      (Ψ : Fin (m + 1) → ConfigL2 ((Fin D → ZMod L) × Fin D) (Σ J, d J × d J))
+      (E : Fin (m + 1) → ℝ)
+      (Φ : PlaquetteIndex L D → ConfigL2 ((Fin D → ZMod L) × Fin D) (Σ J, d J × d J))
+      (t : Matrix (PlaquetteIndex L D) (PlaquetteIndex L D) ℂ) (lam : (Fin D → ZMod L) → ℂ),
+      hb.IsGlueballBand (fun _ ↦ β) a θ K g Ψ E Φ t lam) (k : Fin D → ℝ) :
+    ∃ N : Matrix (Directions D) (Directions D) ℂ, N.IsHermitian ∧
+      N.charpoly = (M fun μ ↦ k μ).charpoly ∧ ∀ q q',
+        ‖(N - (((3 * a : ℝ) : ℂ) • 1 + secondOrderMatrix ((2 * β.re) ^ 2 / a) fun μ ↦ k μ)) q q'‖ ≤
+          K * distanceSum D (1 / 4) * (θ ^ 3 / a ^ 2) := by
+  choose m Ψ E Φ t lam h using fun i : ℕ ↦ hband (i + 5) (by omega)
+  have hP := tendsto_add_atTop_nat 5
+  obtain ⟨k', hk', hk''⟩ := exists_tendsto_isTorusMomentum hP k
+  obtain ⟨-, N, -, -, h1, h2, h3⟩ := hM.exists_tendsto_isHermitian hK hθ hP (fun i ↦ by omega) h
+    hk' hk''
+  exact ⟨N, h1, h2, h3⟩
 
 end Consequences
 

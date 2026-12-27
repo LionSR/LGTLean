@@ -217,12 +217,16 @@ import LGTLean.Examples.GlueballLimit
 import LGTLean.Examples.GlueballMass
 import LGTLean.Examples.GlueballPlaneWaves
 import LGTLean.Examples.GlueballProjections
+import LGTLean.Examples.GlueballRestEnergy
+import LGTLean.Examples.GlueballRestMinimum
 import LGTLean.Examples.GlueballSecondOrderMatrix
 import LGTLean.Examples.GlueballSpectrum
 import LGTLean.Examples.GlueballSquareLattice
 import LGTLean.Examples.GraphFermionNetwork
 import LGTLean.Examples.HalfFillingRing
 import LGTLean.Examples.HiggsStringBreaking
+import LGTLean.Examples.HistoryBadCells
+import LGTLean.Examples.HistoryChessboard
 import LGTLean.Examples.HoppingNumbers
 import LGTLean.Examples.InvariantVacuumU1
 import LGTLean.Examples.IsingCriterionPhase
@@ -747,6 +751,7 @@ import LGTLean.Gauge.Lattices.HypercubicDistanceSum
 import LGTLean.Gauge.Lattices.HypercubicFlow
 import LGTLean.Gauge.Lattices.HypercubicLinkWaves
 import LGTLean.Gauge.Lattices.HypercubicNeighbourCount
+import LGTLean.Gauge.Lattices.HypercubicNeighbourForm
 import LGTLean.Gauge.Lattices.HypercubicNeighbours
 import LGTLean.Gauge.Lattices.HypercubicOpen
 import LGTLean.Gauge.Lattices.HypercubicOpenDistance
@@ -2046,6 +2051,7 @@ import LGTLean.Net.RandomCluster
 import LGTLean.Net.RankOneLie
 import LGTLean.Net.RealSpectrumLimit
 import LGTLean.Net.RedundantInformation
+import LGTLean.Net.ReflectedProducts
 import LGTLean.Net.ReflectionMaximum
 import LGTLean.Net.ReflectionPositivity
 import LGTLean.Net.ReflectionProjection
@@ -2472,6 +2478,7 @@ import LGTLean.Reduction.BlochFrame
 import LGTLean.Reduction.BlochLimit
 import LGTLean.Reduction.BlochMatrix
 import LGTLean.Reduction.BlochMatrixLimit
+import LGTLean.Reduction.BlochMinimum
 import LGTLean.Reduction.BlochNearest
 import LGTLean.Reduction.BlockEnergy
 import LGTLean.Reduction.BlockGauge
