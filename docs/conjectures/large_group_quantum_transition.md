@@ -1,6 +1,6 @@
 # A first-order quantum phase transition for gauge groups of large order: an assessment
 
-**Status.** December 2026. **Section 2 is proved in Lean**, for every finite group. Section 3, a jump of the slope at finite large `q`, for every finite group, is a complete proof **on paper**; one independent AI reader has checked it and found one step to repair, which is done below; no human expert has read it. In Lean are its combinatorial lemmas 3.3 to 3.5, the sum over the histories with many bad cells, reflection positivity and the chessboard estimate in discrete time, and its last step, Lemma 3.2, which is independent of the model.
+**Status.** December 2026. **Section 2 is proved in Lean**, for every finite group. Section 3, a jump of the slope at finite large `q`, for every finite group, is a complete proof **on paper**; one independent AI reader has checked it and found one step to repair, which is done below; no human expert has read it. In Lean are its combinatorial lemmas 3.3 to 3.5, the sum over the histories with many bad cells, reflection positivity, the chessboard estimate and the contour argument in discrete time, and its last step, Lemma 3.2, which is independent of the model.
 
 **Result.** *For large `q` the ground-state energy per area is not differentiable at one value of `a/b`, and its slope jumps by nearly its largest possible value.* That both phases with their gaps and degeneracies are stable **up to** the transition is a separate and much larger problem, see section 4.
 
@@ -35,7 +35,7 @@ Where the energy is differentiable, `x` is its slope in `a` per plaquette (Hellm
 
 ## 3. A jump at finite `q`, for every finite group
 
-**Status of this section: a complete proof on paper, read by one independent AI reader and by no human expert, and in Lean up to (3.5), uniformly in the number of the time steps, and in Lemma 3.2.** It replaces an earlier proof for abelian groups, by duality and random clusters, in which a referee found two errors that could be repaired (the reflections of the chessboard estimate, and a case of a line that is cut only once). The present proof follows the link variables themselves in time. It uses no duality, no clusters and no closed time, and `G` need not be abelian.
+**Status of this section: a complete proof on paper, read by one independent AI reader and by no human expert, and in Lean up to the bound of `⟨Y(1 - Y)⟩` in 3.7, uniformly in the number of the time steps, and in Lemma 3.2. What is not in Lean is the passage to the energy: `r → ∞` and `L → ∞`.** It replaces an earlier proof for abelian groups, by duality and random clusters, in which a referee found two errors that could be repaired (the reflections of the chessboard estimate, and a case of a line that is cut only once). The present proof follows the link variables themselves in time. It uses no duality, no clusters and no closed time, and `G` need not be abelian.
 
 **Theorem 3.1 (paper).** *There are functions `ε(q) → 0`, `q → ∞`, and a number `q₀`, such that for every finite group with `q ≥ q₀` elements, abelian or not, and every `a > 0`, the limit `e(b) = lim_{L→∞} E₀(L)/L²` over the multiples of 4 exists, is concave in `b`, and there is a number `b_c` with `|b_c - 2a| ≤ 4a/√q` such that*
 
@@ -126,7 +126,7 @@ This is where the order `q` of the group enters: *a flat plaquette fixes the val
 
 ### 3.5 The sum
 
-**In Lean:** `LGT.LinkHistory.sum_bad_le` (`Net/LinkHistorySum.lean`), for every number of steps `r` and for abstract links and plaquettes. It is the inequality below before the constants are put in, with `s^{56} = q`, `w = e^{δb/4}`, `x = δa/q`, and any `Λ` that bounds the row sums of the table. **(3.5) itself**, divided by the total weight and with `s^{56} = q`, is `LGT.HistoryCells.closedSum_true_le_mul` (`Examples/HistoryBadCells.lean`), and the step from there to sets of bad cells is `LGT.HistoryCells.closedSum_le_pow_mul`. That (3.6) follows for large `q` and `L ≥ 480`, uniformly in `r`, is only on paper.
+**In Lean:** `LGT.LinkHistory.sum_bad_le` (`Net/LinkHistorySum.lean`), for every number of steps `r` and for abstract links and plaquettes. It is the inequality below before the constants are put in, with `s^{56} = q`, `w = e^{δb/4}`, `x = δa/q`, and any `Λ` that bounds the row sums of the table. **(3.5) itself**, divided by the total weight and with `s^{56} = q`, is `LGT.HistoryCells.closedSum_true_le_mul` (`Examples/HistoryBadCells.lean`), and the step from there to sets of bad cells is `LGT.HistoryCells.closedSum_le_pow_mul`. **(3.6)** in the form `(24/t)^{L³}`, `t^{224} = q`, for `L ≥ 464`, `t^4 ≥ 4928 log t^4` and `r ≥ 4 log q`, is `LGT.HistoryCells.closedSum_true_le_pow` (`Examples/HistoryCoexistence.lean`).
 
 Let all `m` cells over even plaquettes be bad. Choose for each of them a case, and in (δ₁), (δ₂) the link: at most `1 + 1 + 1 + 4 + 4 = 11` choices. Fix the choice; `m_α, …` are the numbers of the cells with each case. The sets (four links) × (slab) of different cells over even plaquettes are disjoint.
 
@@ -171,6 +171,8 @@ By 3.2 and (3.6), sets of bad cells have a probability of at most `u^{|X|}`, `u 
 
 *The exponent `1/4`.* In a plane every wall between an ordered cell and another one has a bad cell at one of its ends, and one bad cell can serve four walls. So a contour with `k` walls has at least `k/4` bad cells, and its probability is at most `(2u^{1/4})^k`. The library assumes `u^{4|X|}` in place of `u^{|X|}` (`LGT.Potts.HasFewMixedCubes`), which is the same after `u → u^{1/4}`.
 
+**In Lean** (3.7) is `LGT.HistoryCells.flat_excited_le`, and the statement for arbitrary times, for the discrete law and any two steps, is `LGT.HistoryCells.flat_excited_le_two` (`Examples/HistoryTwoTimes.lean`). There `e^{tM}` is a power of the symmetric positive semidefinite matrix of a step, and the function of the number of steps is decreasing by the same argument (`LGT.TwoTimes.trace_le`), so no limit of small steps is needed.
+
 *For arbitrary times the same holds with `2κ`.* Let `f_p(t) = 1{p is flat at the time t}` in the law of the histories in continuous time, and `F(t) = ⟨f_p(0) f_p(t)⟩ = Z⁻¹ Tr(Q_p e^{tM} Q_p e^{(T-t)M})`. In a basis of eigenvectors this is a sum of functions `c e^{tx + (T-t)y}`, `c ≥ 0`. So `F` is convex, and symmetric about `T/2`, hence decreasing on `[0, T/2]`. Therefore for `0 ≤ s ≤ τ`
 
 `⟨f_p(0)(1 - f_p(s))⟩ = F(0) - F(s) ≤ F(0) - F(τ) ≤ κ`,
@@ -179,7 +181,7 @@ and `⟨f_p(0)(1 - f_{p'}(nτ + s))⟩ ≤ ⟨f_p(0)(1 - f_{p'}(nτ))⟩ + ⟨f_
 
 ### 3.7 From coexistence to the jump
 
-Let `Y = (NT)⁻¹ Σ_p ∫ f_p(t) dt ∈ [0, 1]`. By 3.6 `⟨Y(1 - Y)⟩ ≤ 2κ`, for all `b ∈ [a, 4a]`, `L ≥ 480`.
+Let `Y = (NT)⁻¹ Σ_p ∫ f_p(t) dt ∈ [0, 1]`. By 3.6 `⟨Y(1 - Y)⟩ ≤ 2κ`, for all `b ∈ [a, 4a]`, `L ≥ 480` (in Lean for the discrete law: `LGT.HistoryCells.sum_density_le_of_large`).
 
 **Lemma 3.2 (Lean: `LGT.PressureJump.exists_jump`, `Net/PressureJump.lean`).** *Let `ν_n` be finite measures on `[0, 1]`, not zero, `V_n → ∞`, `Z_n(b) = ∫ e^{bV_n y} dν_n(y)`, and let `V_n⁻¹ log Z_n(b) → f(b)` for all `b` in an interval `(A, B)`. Let `0 < η < 1/2`, and for every such `b` let `⟨y(1 - y)⟩ ≤ η²/2` in the law `Z_n(b)⁻¹ e^{bV_n y} ν_n`, for large `n`. Then there is `c ∈ [A, B]` such that all slopes `(f(y) - f(x))/(y - x)` with `x < y < c` are at most `η`, and all with `c < x < y` are at least `1 - η`.*
 
@@ -199,8 +201,8 @@ In the application `V = NT`, `ν` is the image under `Y` of the measure on the h
 
 1. Lemmas 3.3, 3.4, 3.5: done, for abstract links and plaquettes. The square torus has four links in each plaquette, two plaquettes at each link and `K = 7`.
 2. The sum (3.5), for every `r`: done, before the constants are put in.
-3. Reflection positivity and (3.2) in discrete time: done. (3.5) with `s^{56} = q`: done. The inequality (3.6) of numbers, and Peierls' argument, stated for an abstract law with `P(X bad) ≤ u^{|X|}`: not yet.
-4. The limit `r → ∞` in (3.6), 3.6, 3.7 and the limit `e(b)`.
+3. Reflection positivity and (3.2) in discrete time: done. (3.5) with `s^{56} = q`: done. (3.6), Peierls' argument and 3.6: done.
+4. The pressure: `r → ∞` in the partition function at fixed `L`, uniformly in `b`; the lowest energy of the gauge-invariant states is that of all states; the limit `e(b)`; the assembly in 3.7.
 
 ## 4. What this does not give
 

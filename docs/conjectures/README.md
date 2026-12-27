@@ -187,7 +187,7 @@ The same theory with a second field and with dynamical charges: `z2_two_fields.m
 
 The same theorems on topological order for every finite abelian group in place of `ℤ₂`: `abelian_groups_topological_order.md`, an assessment with proofs in outline, nothing of it in Lean.
 
-A first-order quantum phase transition for finite gauge groups of large order: `large_group_quantum_transition.md`, the two-sided bound `min(2a,b) - √(2ab/q) ≤ E₀/L² ≤ min(2a,b)` and the sharp crossover for every finite group are in Lean (`LGT.GroupElement.exists_groundEnergy_large_group`); the jump at finite order, for every finite group, is a proof on paper, read by one independent AI reader.
+A first-order quantum phase transition for finite gauge groups of large order: `large_group_quantum_transition.md`, the two-sided bound `min(2a,b) - √(2ab/q) ≤ E₀/L² ≤ min(2a,b)` and the sharp crossover for every finite group are in Lean (`LGT.GroupElement.exists_groundEnergy_large_group`); the jump at finite order, for every finite group, is a proof on paper, read by one independent AI reader, and in Lean up to the bound that the density of the flat plaquettes in space and discrete time is near `0` or near `1` (`LGT.HistoryCells.sum_density_le_of_large`); the passage to the energy is not in Lean.
 
 The lifetime of a string of flux in `SU(N)` with heavy quarks: `string_lifetime_chain.md` (`D = 1`, in Lean) and `string_lifetime.md` (every `D`, a string along an axis, in Lean on the torus, `LGT.YangMills.exists_metastable_string_specialUnitary`, and `LGT.YangMills.exists_metastable_string_torus` with a state of less energy; a paper argument on a box).
 
