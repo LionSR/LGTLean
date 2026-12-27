@@ -35,8 +35,8 @@ energy of `LGT.GroupElement.exists_groundEnergy_large_group` places it near `2 a
 extends the bounds of the slopes to all `b ≥ 0`.
 
 **What is not proved.** The theorem is about the energy per plaquette and the mean number of the
-excited plaquettes. It says nothing on gaps, on the number of the ground states or on the string
-tension. The order `q₀` from which it holds is not computed, and is very large. The electric term is
+excited plaquettes. It says nothing on gaps, on the number of the low levels, on ground states in
+infinite volume or on the string tension. How large `L` has to be depends on `G`, `a`, `b` and `δ`. The order `q₀` from which it holds is not computed, and is very large. The electric term is
 the projection on zero flux, and not the Casimir operator of a compact group.
 -/
 
@@ -389,7 +389,7 @@ a limit `E₀(L) / L² → e(b)` for all `b ≥ 0`, `e` is concave, and there is
   the slope at `b_c` from the left is at least `3/4` and that from the right at most `1/4`, and `e`
   is not differentiable at `b_c`;
 * for `b < b_c` and `δ > 0`, if `L` is large, **every** gauge-invariant ground state has at least
-  `L² (1 - ε - δ)` excited plaquettes, and for `b > b_c` every one has at most `L² (ε + δ)`.
+  `L² (1 - ε - δ)` excited plaquettes in the mean, and for `b > b_c` every one at most `L² (ε + δ)`.
 
 This is a first-order transition in this sense only: the energy per plaquette has a corner as a
 function of the coupling. The theorem says nothing on gaps, on the number of the ground states, or

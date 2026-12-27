@@ -8,7 +8,7 @@ import LGTLean.Net.SpaceTimeCritical
 import LGTLean.Net.TwistedPottsLevels
 
 /-!
-# Topological order up to the critical point for every finite abelian gauge group
+# Topological levels up to the critical point for every finite abelian gauge group
 
 `H = a Σ_e (1 - P_e) + b Σ_p (1 - Q_p)`, `a, b > 0`, on the gauge-invariant states of the `L × L`
 torus, for a finite abelian group `G` with `q` elements; `P_e` is the projection of a link on zero
@@ -16,20 +16,20 @@ flux and `Q_p` that of a plaquette on trivial holonomy.
 
 **Levels and gap** (`LGT.AbelianPotts.HasTopologicalLevels`): there are `C` and `c, g > 0`
 independent of `L`, such that for all large `L` there are `q²` linearly independent gauge-invariant
-eigenvectors `ψ_γ`, one in each flux sector `γ`, with energies that differ by at most `C e^{-cL}`,
-and every gauge-invariant eigenvector with an energy below `E_1 + g` is a linear combination of the
-`ψ_γ`.
+eigenvectors `ψ_γ`, one in each sector `γ` of the electric flux, with energies `E_γ` that differ by
+at most `C e^{-cL}`, and every gauge-invariant eigenvector with an energy below `E_γ + g`, `γ = 1`,
+is a linear combination of the `ψ_γ`. So the low energies are exactly `q²`, with multiplicity.
 
 * `LGT.AbelianPotts.hasTopologicalLevels_of_hasDecay`: this holds if the random clusters of the
   dual Potts model with `q` colours decay exponentially (`LGT.SpaceTime.HasDecay`).
 * `LGT.AbelianPotts.exists_criticalCoupling`: **for every `b > 0` there is `a_c ∈ (0, ∞)` such that
-  this holds for every `0 < a < a_c`; and for every `a > a_c` the clusters have long-range order
-  with a wired boundary, `θ_n ≥ κ (a - a_c)` for all `n`**, with `κ > 0` that does not depend on `n`
-  and on the number of time steps.
+  the clusters decay and this holds for every `0 < a < a_c`; and for every `a > a_c` the clusters
+  have long-range order with a wired boundary, `θ_n ≥ κ (a - a_c)` for all `n`**, with one `κ > 0`
+  for all `a` in a bounded interval, all `n` and all large numbers of time steps.
 
-**What `a_c` is.** It is defined by the decay of the clusters. That the levels split for `a > a_c`
-is not proved here, so `a_c` is a lower bound for the end of the phase with these levels, and it is
-the point where the long-range order of the dual model with a wired boundary starts. For `ℤ₂` the
+**What `a_c` is.** The statement determines it by the decay of the clusters below and not above. That
+the levels split for `a > a_c` is not proved here, so `a_c` is a lower bound for the end of the
+phase with these levels. That no local operator distinguishes the levels is not proved here either. For `ℤ₂` the
 splitting is known (`LGTLean/Examples/Z2Square/CriticalPoint.lean`); the two numbers are not
 compared here. Nothing is said at `a = a_c`.
 
@@ -222,25 +222,31 @@ theorem HasTopologicalLevels.of_mul {a b r : ℝ} (hr : 0 < r)
     linarith
 
 /-- **The levels and the gap up to the critical point, for every finite abelian group.** For every
-`b > 0` there is `a_c > 0` such that
+`b > 0` there is `a_c > 0` such that, for the random clusters of the dual Potts model with the
+couplings `b e^t` in space and `b e^{-t}` in time, `t = log(a/b)/2`, which are `√(b/a)` times `a`
+and `b`,
 
-* for `0 < a < a_c` the gauge theory `a Σ_e (1 - P_e) + b Σ_p (1 - Q_p)` has the `|G|²` levels and
-  the gap;
-* for `a > a_c` the random clusters of the dual Potts model have long-range order with a wired
-  boundary: there is `κ > 0` such that for every `n`, for all large numbers `m + 1` of time steps
-  in a unit of time and all large tori, the probability of a connection to the distance `n` is at
-  least `κ (a - a_c)`. The clusters are those with the couplings `b e^t` in space and `b e^{-t}` in
-  time, `t = log(a/b)/2`, which are `√(b/a)` times `a` and `b`. -/
+* for `0 < a < a_c` the clusters decay exponentially (`LGT.SpaceTime.Decays`), and the gauge theory
+  `a Σ_e (1 - P_e) + b Σ_p (1 - Q_p)` has the `|G|²` levels and the gap;
+* for `a > a_c` the clusters do not decay, and they have long-range order with a wired boundary, at
+  least linear in `a - a_c`: for every `A > a_c` there is `κ > 0` such that for all `a_c < a ≤ A`
+  and every `n`, for all large numbers `m + 1` of time steps in a unit of time and all large tori,
+  the probability of a connection to the distance `n` is at least `κ (a - a_c)`.
+
+So `a_c` is unique. The constants of the levels depend on `a`, `b` and `G`. -/
 theorem exists_criticalCoupling {b : ℝ} (hb : 0 < b) : ∃ ac : ℝ, 0 < ac ∧
-    (∀ a, 0 < a → a < ac → HasTopologicalLevels G a b) ∧
-    ∀ a, ac < a → ∃ κ : ℝ, 0 < κ ∧ ∀ n : ℕ, ∀ᶠ m : ℕ in Filter.atTop,
-      ∀ (M T : ℕ) [NeZero M] [NeZero T], SpaceTime.IsLarge M T ((m : ℝ) + 1) (2 * n : ℕ) →
-        κ * (a - ac) ≤ SpaceTime.curveProb (Dual G) 2 M T (Fintype.card (Dual G)) b b (m + 1) n
-          (Real.log (a / b) / 2) := by
+    (∀ a, 0 < a → a < ac → HasTopologicalLevels G a b ∧
+      SpaceTime.Decays (Dual G) 2 (Fintype.card (Dual G)) b b (Real.log (a / b) / 2)) ∧
+    ∀ A, ac < A → ∃ κ : ℝ, 0 < κ ∧ ∀ a, ac < a → a ≤ A →
+      ¬SpaceTime.Decays (Dual G) 2 (Fintype.card (Dual G)) b b (Real.log (a / b) / 2) ∧
+      ∀ n : ℕ, ∀ᶠ m : ℕ in Filter.atTop, ∀ (M T : ℕ) [NeZero M] [NeZero T],
+        SpaceTime.IsLarge M T ((m : ℝ) + 1) (2 * n : ℕ) →
+          κ * (a - ac) ≤ SpaceTime.curveProb (Dual G) 2 M T (Fintype.card (Dual G)) b b (m + 1) n
+            (Real.log (a / b) / 2) := by
   have hq : (0 : ℝ) < Fintype.card (Dual G) := Nat.cast_pos.2 Fintype.card_pos
   obtain ⟨tc, h1, h2⟩ := SpaceTime.exists_criticalPoint (Dual G) (d := 2) (by norm_num) hq hb hb
   have hac : 0 < b * Real.exp (2 * tc) := mul_pos hb (Real.exp_pos _)
-  refine ⟨b * Real.exp (2 * tc), hac, fun a ha hlt ↦ ?_, fun a hlt ↦ ?_⟩
+  refine ⟨b * Real.exp (2 * tc), hac, fun a ha hlt ↦ ?_, fun A hA ↦ ?_⟩
   · set t := Real.log (a / b) / 2 with ht
     have ht2 : Real.exp t * Real.exp t = a / b := by
       rw [← Real.exp_add, ht, add_halves, Real.exp_log (div_pos ha hb)]
@@ -248,6 +254,7 @@ theorem exists_criticalCoupling {b : ℝ} (hb : 0 < b) : ∃ ac : ℝ, 0 < ac �
       rw [ht, div_lt_iff₀ two_pos, Real.log_lt_iff_lt_exp (div_pos ha hb), div_lt_iff₀ hb,
         mul_comm tc, mul_comm _ b]
       exact hlt
+    refine ⟨?_, h1 t htc⟩
     obtain ⟨c, hc, h3⟩ := SpaceTime.Decays.exists_hasDecay hb hb (h1 t htc)
     refine HasTopologicalLevels.of_mul (r := Real.exp (-t)) (Real.exp_pos _) ?_
     have h4 : Real.exp (-t) * a = b * Real.exp t := by
@@ -257,9 +264,20 @@ theorem exists_criticalCoupling {b : ℝ} (hb : 0 < b) : ∃ ac : ℝ, 0 < ac �
     rw [h4, mul_comm _ b]
     exact hasTopologicalLevels_of_hasDecay h3 (mul_pos hb (Real.exp_pos _))
       (mul_pos hb (Real.exp_pos _)) hc
-  · have ha : 0 < a := hac.trans hlt
+  · have hA0 := hac.trans hA
+    set s := Real.log (A / b) / 2 with hs
+    set K := SpaceTime.curveConst 2 (Fintype.card (Dual G)) b b s with hK
+    have hK0 : 0 < K := SpaceTime.curveConst_pos hq hb s
+    refine ⟨K / 6 / (2 * A), by positivity, fun a hlt hle ↦ ?_⟩
+    have ha := hac.trans hlt
     set t := Real.log (a / b) / 2 with ht
-    have hκ := SpaceTime.curveConst_pos (d := 2) (α := b) hq hb t
+    have htc : tc < t := by
+      rw [ht, lt_div_iff₀ two_pos, Real.lt_log_iff_exp_lt (div_pos ha hb), lt_div_iff₀ hb,
+        mul_comm tc, mul_comm _ b]
+      exact hlt
+    have hts : t ≤ s := by
+      have := Real.log_le_log (div_pos ha hb) (div_le_div_of_nonneg_right hle hb.le)
+      linarith
     have hlog : a - b * Real.exp (2 * tc) ≤ 2 * a * (t - tc) := by
       have h3 := Real.add_one_le_exp (2 * tc - 2 * t)
       have h4 : a * Real.exp (2 * tc - 2 * t) = b * Real.exp (2 * tc) := by
@@ -268,13 +286,16 @@ theorem exists_criticalCoupling {b : ℝ} (hb : 0 < b) : ∃ ac : ℝ, 0 < ac �
         rw [Real.exp_sub, h5]
         field_simp
       nlinarith [mul_le_mul_of_nonneg_left h3 ha.le]
-    have htc : tc < t := by
-      by_contra h3
-      nlinarith [mul_nonneg (mul_nonneg two_pos.le ha.le) (sub_nonneg.2 (not_lt.1 h3))]
-    refine ⟨SpaceTime.curveConst 2 (Fintype.card (Dual G)) b b t / 6 / (2 * a), by positivity,
-      fun n ↦ ((h2 t htc).2 n).mono fun m hm M T _ _ hL ↦ le_trans ?_ (hm M T hL)⟩
-    rw [div_mul_eq_mul_div, div_le_iff₀ (by positivity), mul_assoc _ (t - tc), mul_comm (t - tc)]
-    exact mul_le_mul_of_nonneg_left hlog (by positivity)
+    refine ⟨(h2 t htc).1, fun n ↦ ((h2 t htc).2 n).mono fun m hm M T _ _ hL ↦
+      le_trans ?_ (hm M T hL)⟩
+    have h6 : a - b * Real.exp (2 * tc) ≤ 2 * A * (t - tc) :=
+      hlog.trans (mul_le_mul_of_nonneg_right (by linarith) (by linarith))
+    calc K / 6 / (2 * A) * (a - b * Real.exp (2 * tc))
+        ≤ K / 6 / (2 * A) * (2 * A * (t - tc)) := mul_le_mul_of_nonneg_left h6 (by positivity)
+      _ = K / 6 * (t - tc) := by field_simp
+      _ ≤ _ := mul_le_mul_of_nonneg_right
+          (div_le_div_of_nonneg_right (SpaceTime.curveConst_anti hq hb hb hts) (by norm_num))
+          (by linarith)
 
 end LGT.AbelianPotts
 

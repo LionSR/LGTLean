@@ -98,10 +98,10 @@ Write the conditions on the links by duality: `K` knows the outside only through
 
 **Theorem (in Lean, `LGT.AbelianPotts.exists_criticalCoupling`, `Examples/AbelianTopologicalOrder.lean`).** *Let `G` be a finite abelian group with `q` elements and `b > 0`. There is `a_c ∈ (0, ∞)` such that*
 
-* *for `0 < a < a_c` there are `C` and `c, g > 0`, and for all large `L` the Hamiltonian `a Σ_e (1 - P_e) + b Σ_p (1 - Q_p)` on the gauge-invariant states of the `L × L` torus has `q²` eigenvectors, one in each flux sector, with energies within `C e^{-cL}` of each other, and every gauge-invariant eigenvector with an energy less than `E_1 + g` is a combination of them;*
-* *for `a > a_c` the clusters of the dual Potts model have long-range order with a wired boundary, `θ_n ≥ κ (a - a_c)`, `κ > 0`, for all `n`, all large `m` and all large tori.*
+* *for `0 < a < a_c` there are `C` and `c, g > 0`, and for all large `L` the Hamiltonian `a Σ_e (1 - P_e) + b Σ_p (1 - Q_p)` on the gauge-invariant states of the `L × L` torus has `q²` eigenvectors, one in each flux sector, with energies within `C e^{-cL}` of each other, and every gauge-invariant eigenvector with an energy less than that of the trivial sector plus `g` is a combination of them;*
+* *for `a > a_c` the clusters of the dual Potts model have long-range order with a wired boundary, `θ_n ≥ κ (a - a_c)`, with one `κ > 0` for all `a` in a bounded interval, for all `n`, all large `m` and all large tori.*
 
-Here `a_c` is defined by the decay of the clusters. That the levels split above `a_c` is not a part of the theorem (4.2), nor is anything at `a_c`. That `a_c/b` depends on `q` only is clear from the scaling of time, but it is not in the Lean statement.
+The statement also contains that the clusters decay exponentially for `a < a_c` and do not for `a > a_c`, which determines `a_c`. That the levels split above `a_c` is not a part of the theorem (4.2), nor is anything at `a_c`. That `a_c/b` depends on `q` only is clear from the scaling of time, but it is not in the Lean statement.
 
 *The proof* needs no spectral theory of the dual model and no integration over the coupling.
 
