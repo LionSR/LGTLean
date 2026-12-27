@@ -1,11 +1,11 @@
 # Isolated charges in the infinite plane
 
-**Status.** December 2026. Claims 1 to 3 are in Lean (`LGT.Z2.exists_isolatedCharge`, `Examples/Z2Square/IsolatedCharge.lean`); of Claim 4 the uniqueness is; Claim 5 is not. *Lean* means: the statement is in the library, with the name given. *Claim* means: I have an argument on paper, given here in short form; no independent reader has checked it. *Open* means that I have none.
+**Status.** December 2026. Claims 1 to 3 are in Lean (`LGT.Z2.exists_isolatedCharge`, `Examples/Z2Square/IsolatedCharge.lean`); Claim 4 is in Lean by another proof, see `static_charge_sectors.md`; Claim 5 is not. *Lean* means: the statement is in the library, with the name given. *Claim* means: I have an argument on paper, given here in short form; no independent reader has checked it. *Open* means that I have none.
 
 **Answer in short.**
 
 1. At `h = 0` the statement "isolated charges with a finite energy exist for `κ < l|β|`, and not for `κ > l|β|`" is proved in Lean (Claims 1 to 3), from the bounds on the energy of a pair, by compactness. The state with one charge is disjoint from the vacuum for an elementary reason.
-2. That the state with one charge is *unique*, with a *gap* at fixed charges, for all `κ < l|β|`, is Claim 4. The uniqueness of the limit is in Lean, for every distribution of charges; the gap is in Lean on the tori, uniformly in the size, and on paper for the plane. See `static_charge_sectors.md`. For small `κ/|β|` it is standard perturbation theory.
+2. That the state with one charge is *unique*, with a *gap* at fixed charges, for all `κ < l|β|`, is Claim 4. Both are in Lean, for every distribution of charges: the uniqueness of the limit of lowest states on tori, and the gap at fixed charges. See `static_charge_sectors.md`. For small `κ/|β|` it is standard perturbation theory.
 3. For `0 < |h| ≤ h₀` the charged sector survives, by the spectral flow (Claim 5). But no state with one charge at rest is expected: the charge moves, and its energies form a band. The spectral flow is not in the library.
 4. At `κ = l|β|` I can say nothing.
 
@@ -36,7 +36,7 @@ In the dual variables, a spin `μ_p` on every plaquette and `X_e = μ_p μ_q` fo
 * *if `κ < l|β|` and `J > 0`, the energy of the charges at `v ≠ w` above the vacuum is at most a number `C`, on all tori and for all `v`, `w`. On the plane there are the vacuum `ω`, with a gap and `A_u = 1` for all `u`, and for every `v` a state `ω_v` with `A_v = -1` and `A_u = 1` for `u ≠ v`. `ω_v` is invariant under the dynamics, `ω_v(O* [H, O]) ≥ 0` for all local `O` that commute with all `A_u`, and it is a limit of lowest states with charges at `v` and `w_n` on tori, where `w_n` leaves every box. `ω` and `ω_v` are disjoint, and `ω_v` is not given by a density matrix in the Hilbert space of `ω`;*
 * *if `κ > l|β|`, the energy of a pair at the distance `d ≤ r` is at least `σ d + 4J` on all tori with `L ≥ L₀(r)`, `σ > 0`.*
 
-*Limits.* `h = 0` only, and nothing at `κ = l|β|`. In `LGT.Z2.exists_isolatedCharge` `ω_v` is the limit of a subsequence. That it is the only limit of lowest states on tori, without a subsequence, and exponentially close to the vacuum far from `v`, is `LGT.Z2.exists_isolatedChargeState` (`Examples/Z2Square/ChargePlane.lean`). A gap above `ω_v` on the plane is not in Lean. It is a ground state only among the states with the same charges. "Finite energy" is a property of the states on the tori, not of `ω_v`: see the caveat below.
+*Limits.* `h = 0` only, and nothing at `κ = l|β|`. In `LGT.Z2.exists_isolatedCharge` `ω_v` is the limit of a subsequence. That it is the only limit of lowest states on tori, without a subsequence, and exponentially close to the vacuum far from `v`, is `LGT.Z2.exists_isolatedChargeState` (`Examples/Z2Square/ChargePlane.lean`). The gap above `ω_v` at fixed charges is `LGT.Z2.exists_chargeState_gap` (`Examples/Z2Square/ChargeGap.lean`). It is a ground state only among the states with the same charges. "Finite energy" is a property of the states on the tori, not of `ω_v`: see the caveat below.
 
 **In Lean.** For `κ < l|β|` the energy of a pair is bounded uniformly in the size and the positions, `LGT.GroupElement.HasBoundedEnergy`. For `κ > l|β|` it is at least `σ|v - w|` on all large tori, `LGT.GroupElement.HasLinearEnergyLimit`. Both are in `LGT.Z2.exists_topologicalOrder_iff`, and written with the operators `A_v` in `Examples/Z2Square/StaticCharges.lean`. The infinite plane, its dynamics, and limits of states of tori: `LGT.Z2.exists_planeState`, `ManyBody.ConvergesLocally`.
 

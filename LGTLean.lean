@@ -686,6 +686,7 @@ import LGTLean.Examples.Z2Square.AbelianComparison
 import LGTLean.Examples.Z2Square.BoxDecay
 import LGTLean.Examples.Z2Square.CellCorrelation
 import LGTLean.Examples.Z2Square.ChargeEnergy
+import LGTLean.Examples.Z2Square.ChargeGap
 import LGTLean.Examples.Z2Square.ChargeLevels
 import LGTLean.Examples.Z2Square.ChargeLimit
 import LGTLean.Examples.Z2Square.ChargeMeans
@@ -715,6 +716,7 @@ import LGTLean.Examples.Z2Square.LocalOperators
 import LGTLean.Examples.Z2Square.LocalOrder
 import LGTLean.Examples.Z2Square.LocalOrderPhases
 import LGTLean.Examples.Z2Square.LongRangeEntanglement
+import LGTLean.Examples.Z2Square.NeutralOperators
 import LGTLean.Examples.Z2Square.OneScale
 import LGTLean.Examples.Z2Square.PhaseDiagram
 import LGTLean.Examples.Z2Square.PlaneLoops
@@ -1998,6 +2000,7 @@ import LGTLean.Net.NearProductState
 import LGTLean.Net.NearlyInvariantVectors
 import LGTLean.Net.NearlyOrthogonal
 import LGTLean.Net.NearlyRankOne
+import LGTLean.Net.NeutralGap
 import LGTLean.Net.NoiseAverage
 import LGTLean.Net.OnSiteDynamics
 import LGTLean.Net.OnSiteFlowComparison

@@ -6,6 +6,7 @@ Authors: LGTLean contributors
 import LGTLean.Examples.Z2Square.PlaneState
 import LGTLean.Examples.Z2Square.StaticCharges
 import LGTLean.Net.DisjointStates
+import LGTLean.Net.NeutralGap
 import LGTLean.Reduction.FiniteStatesLimit
 
 /-!
@@ -148,55 +149,18 @@ theorem IsLowestChargeEnergy.le_inner {κ b J E : ℝ} {s : ZMod L × ZMod L →
     (h : IsLowestChargeEnergy L κ b J s E) {x : ConfigL2 𝔼 ℤˣ} (hx : x ∈ chargedTorusSpace L s) :
     E * ‖x‖ ^ 2 ≤
       (⟪x, Potential.totalOn (torusWindow L) (torusPotential L κ b J 0) x⟫_ℂ).re := by
-  set H := Potential.totalOn (torusWindow L) (torusPotential L κ b J 0) with hH
-  set K := chargedTorusSpace L s with hK
-  have hHK : ∀ y ∈ K, H y ∈ K := fun y hy ↦ by
-    obtain ⟨φ, hφ, rfl⟩ := mem_chargedTorusSpace.1 hy
-    rw [hH, totalOn_torusState L hL]
+  refine mul_sq_le_form_of_eigenvalues (H := Potential.totalOn (torusWindow L)
+    (torusPotential L κ b J 0)) (Potential.isSelfAdjoint_totalOn
+    (isFiniteRange_shiftPotential (isNearShift_torusShift L) κ b J 0).star_eq _) (fun y hy ↦ ?_)
+    (fun y hy hy0 m hm ↦ ?_) hx
+  · obtain ⟨φ, hφ, rfl⟩ := mem_chargedTorusSpace.1 hy
+    rw [totalOn_torusState L hL]
     exact mem_chargedTorusSpace.2 ⟨_, twoFieldHamiltonian_mem_chargeSpace hφ, rfl⟩
-  set T : K →ₗ[ℂ] K := (H : ConfigL2 𝔼 ℤˣ →ₗ[ℂ] ConfigL2 𝔼 ℤˣ).restrict hHK with hT
-  have hsym : (H : ConfigL2 𝔼 ℤˣ →ₗ[ℂ] ConfigL2 𝔼 ℤˣ).IsSymmetric :=
-    ContinuousLinearMap.isSelfAdjoint_iff_isSymmetric.1 (Potential.isSelfAdjoint_totalOn
-      (isFiniteRange_shiftPotential (isNearShift_torusShift L) κ b J 0).star_eq _)
-  have hTs : T.IsSymmetric := fun y z ↦ hsym y z
-  rcases eq_or_ne x 0 with rfl | hx0
-  · simp
-  have hne : Nontrivial K := ⟨⟨⟨x, hx⟩, 0, fun h ↦ hx0 (congrArg Subtype.val h)⟩⟩
-  -- the lowest value of the quadratic form is an eigenvalue
-  have h1 := hTs.hasEigenvalue_iInf_of_finiteDimensional
-  set m : ℝ := ⨅ y : {y : K // y ≠ 0}, RCLike.re ⟪T y, y⟫_ℂ / ‖(y : K)‖ ^ 2 with hm
-  obtain ⟨y, hy⟩ := h1.exists_hasEigenvector
-  obtain ⟨φ, hφ, hφy⟩ := mem_chargedTorusSpace.1 y.property
-  have h2 : E ≤ m := by
-    refine h.2 ⟨φ, hφ, fun h0 ↦ hy.2 (Subtype.ext ?_), torusState_injective ?_⟩
-    · rw [← hφy, h0, torusState, show linkFun (0 : 𝓗) = 0 from map_zero linkFunHom, map_zero]
-      rfl
-    · have h3 := congrArg Subtype.val hy.apply_eq_smul
-      change H (y : ConfigL2 𝔼 ℤˣ) = (m : ℂ) • (y : ConfigL2 𝔼 ℤˣ) at h3
-      rw [← hφy, hH, totalOn_torusState L hL] at h3
-      rw [h3, torusState, torusState, linkFun_smul, map_smul]
-  have hb : BddBelow (Set.range fun y : {y : K // y ≠ 0} ↦
-      RCLike.re ⟪T y, y⟫_ℂ / ‖(y : K)‖ ^ 2) := by
-    refine ⟨-‖H‖, ?_⟩
-    rintro _ ⟨y, rfl⟩
-    have hy0 : 0 < ‖(y : K)‖ := norm_pos_iff.2 y.property
-    dsimp only
-    rw [le_div_iff₀ (by positivity)]
-    have h3 : ‖⟪T y, (y : K)⟫_ℂ‖ ≤ ‖H‖ * ‖(y : K)‖ ^ 2 := by
-      refine (norm_inner_le_norm _ _).trans ?_
-      rw [sq, ← mul_assoc]
-      exact mul_le_mul_of_nonneg_right (H.le_opNorm _) (norm_nonneg _)
-    have h4 := (abs_le.1 (RCLike.abs_re_le_norm ⟪T y, (y : K)⟫_ℂ)).1
-    linarith
-  have h3 : m ≤ RCLike.re ⟪T ⟨x, hx⟩, (⟨x, hx⟩ : K)⟫_ℂ / ‖(⟨x, hx⟩ : K)‖ ^ 2 :=
-    ciInf_le hb (⟨⟨x, hx⟩, fun h ↦ hx0 (congrArg Subtype.val h)⟩ : {y : K // y ≠ 0})
-  have hx1 : 0 < ‖(⟨x, hx⟩ : K)‖ ^ 2 := pow_pos (norm_pos_iff.2 hx0 : 0 < ‖x‖) 2
-  rw [le_div_iff₀ hx1] at h3
-  have h4 : RCLike.re ⟪T ⟨x, hx⟩, (⟨x, hx⟩ : K)⟫_ℂ = (⟪x, H x⟫_ℂ).re := by
-    change (⟪H x, x⟫_ℂ).re = _
-    rw [← inner_conj_symm, Complex.conj_re]
-  rw [h4] at h3
-  exact (mul_le_mul_of_nonneg_right h2 (sq_nonneg _)).trans h3
+  · obtain ⟨φ, hφ, rfl⟩ := mem_chargedTorusSpace.1 hy
+    refine h.2 ⟨φ, hφ, fun h0 ↦ hy0 ?_, torusState_injective ?_⟩
+    · rw [h0, torusState, show linkFun (0 : 𝓗) = 0 from map_zero linkFunHom, map_zero]
+    · refine (totalOn_torusState L hL κ b J 0 φ).symm.trans (hm.trans ?_)
+      rw [torusState, torusState, linkFun_smul, map_smul]
 
 end Torus
 
@@ -697,9 +661,9 @@ way.
 
 For `κ > l |β|` there are states of the plane with one charge as well, by compactness, and they are
 disjoint from the states without charges for the same reason. What distinguishes the two phases is
-the energy, and it is a property of the approximating states. Nothing is said about `κ = l |β|`,
-or about a gap above `ω_v`. That `ω_v` is the only limit, without a subsequence, is
-`LGT.Z2.exists_isolatedChargeState`. -/
+the energy, and it is a property of the approximating states. Nothing is said about `κ = l |β|`.
+That `ω_v` is the only limit, without a subsequence, is `LGT.Z2.exists_isolatedChargeState`, and the
+gap above `ω_v` at fixed charges is `LGT.Z2.exists_chargeState_gap`. -/
 theorem exists_isolatedCharge : ∃ l : ℝ, 0 < l ∧ ∀ {a β : ℝ}, 0 < a → β < 0 →
     (HasTopologicalOrder a (2 * |β|) ↔ a < l * |β|) ∧
     (a < l * |β| → ∀ J : ℝ, 0 < J → ∃ C : ℝ,
