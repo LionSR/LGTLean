@@ -164,6 +164,7 @@ import LGTLean.Examples.CompactQEDUniqueLimit
 import LGTLean.Examples.CompactQEDVolumeGroundState
 import LGTLean.Examples.ConstrainedTheta
 import LGTLean.Examples.CriticalLevels
+import LGTLean.Examples.CriticalPhaseMeans
 import LGTLean.Examples.CriticalTwists
 import LGTLean.Examples.CubicSelfDuality
 import LGTLean.Examples.CutoffSpectrumU1
@@ -2139,9 +2140,15 @@ import LGTLean.Net.PenaltyStates
 import LGTLean.Net.PeriodicAverage
 import LGTLean.Net.PeriodicFunctions
 import LGTLean.Net.PeriodicKernel
+import LGTLean.Net.PhaseBoxes
+import LGTLean.Net.PhaseDerivative
+import LGTLean.Net.PhaseExploration
 import LGTLean.Net.PhaseInfraredBound
+import LGTLean.Net.PhaseMoments
 import LGTLean.Net.PhaseReflection
+import LGTLean.Net.PhaseResampling
 import LGTLean.Net.PhaseTorusOrder
+import LGTLean.Net.PhaseWired
 import LGTLean.Net.PingPongCount
 import LGTLean.Net.PlaneContours
 import LGTLean.Net.PlaquetteInfluence
