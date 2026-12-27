@@ -121,7 +121,7 @@ def wiredRate (K : Type*) [CommGroup K] [Fintype K] (M r : ℕ) [NeZero M] [NeZe
 
 /-- The two differential inequalities with unconditional error. -/
 def PhaseRates (K : Type*) [CommGroup K] [Fintype K] (M r : ℕ) [NeZero M] [NeZero r]
-    (q a b : ℝ) (R n : ℕ) (η : ℝ) : Prop :=
+    (q a b : ℝ) (R : ℕ) (η : ℝ) : Prop :=
   ∀ (γ : Fin 2 → K) (k : K), (γ ≠ 1 ∨ k ≠ 1) →
     let P := fun O : Finset (Bond 2 M (M * r)) ↦ (slitSpins γ (fun _ ↦ k) O).Nonempty
     let A := fun O ↦ ¬ P O
@@ -129,8 +129,8 @@ def PhaseRates (K : Type*) [CommGroup K] [Fintype K] (M r : ℕ) [NeZero M] [NeZ
     let D := phaseSum K q a b P
     let W := phaseSum K q a b A
     (freeRate K M r q a b R * D 0 ≤ deriv D 0 + η * Z ∧
-      deriv D 0 ≤ freeRate K M r q a b (R + n) * D 0 + η * Z) ∧
-    (wiredRate K M r q a b (R + n) * W 0 ≤ deriv W 0 + η * Z ∧
+      deriv D 0 ≤ freeRate K M r q a b R * D 0 + η * Z) ∧
+    (wiredRate K M r q a b R * W 0 ≤ deriv W 0 + η * Z ∧
       deriv W 0 ≤ wiredRate K M r q a b R * W 0 + η * Z)
 
 private theorem sum_bound {f g : Y → ℝ} {ε u v c Z : ℝ} (hZ : 0 < Z)
@@ -147,8 +147,8 @@ private theorem sum_bound {f g : Y → ℝ} {ε u v c Z : ℝ} (hZ : 0 < Z)
 /-- **Local comparisons bound the phase derivatives at every mesh**. Spatial
 bond odds on a column sum to at most `6 a` for every `r`. -/
 theorem PhaseBounds.rates {q a b ε T : ℝ} {R n : ℕ} (H : PhaseBounds K M r q a b R n ε)
-    (hq : 0 < q) (ha : 0 < a) (hb : 0 < b) (hT : 0 < T) (hR : 3 ≤ R) :
-    PhaseRates K M r q a b R n (M ^ 3 * (T * ε + (6 * a) * (1 + 6 * a) / T)) := by
+    (hq : 0 < q) (ha : 0 < a) (hb : 0 < b) (hT : 0 < T) (hR : 3 < R) :
+    PhaseRates K M r q a b (R + n) (M ^ 3 * (T * ε + (6 * a) * (1 + 6 * a) / T)) := by
   classical
   intro γ k h P A Z D W
   let μ : Finset E → ℝ := clusterWeight K ends (odds q a b r) ∅

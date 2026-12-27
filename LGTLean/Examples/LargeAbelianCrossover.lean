@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Examples.CriticalCrossover
+import LGTLean.Examples.CriticalPhaseMeans
 import LGTLean.Examples.LargeAbelianOrder
 
 /-!
@@ -136,7 +137,7 @@ theorem exists_critical_crossover : ∃ q₀ : ℕ,
         (lam * b < a → ¬HasTopologicalOrder G a b)) ∧
       ∀ k : ℕ, 1 ≤ k → k ≤ 3 →
         let a := k * (4 * Real.log (Fintype.card G))
-        HasCrossover G a (a / lam) := by
+        HasCrossover G a (a / lam) ∧ CriticalMeans G a (2 * (a / lam)) := by
   obtain ⟨C, q₀, -, hq₀, H⟩ := exists_corner_eq_end
   have hk : ∀ᶠ q : ℕ in atTop, ∀ k ∈ Icc 1 (3 : ℕ), IsLargeOrderFor q k :=
     (eventually_all_finset _).mpr fun k hk ↦
@@ -161,6 +162,7 @@ theorem exists_critical_crossover : ∃ q₀ : ℕ,
   have hac : a < a / lam := (lt_div_iff₀ hlam).mpr (mul_lt_of_lt_one_right ha hlam1)
   obtain ⟨e, he, hlo, hhi, -⟩ := h3 a ha
   have hε := hq₀ _ hG0
+  refine ⟨?_, criticalMeans_of_large hp hG' rfl (by positivity)⟩
   exact hasCrossover_of_corner hp hG' rfl hac (e := e) he
     (fun x y hx hxy hy ↦ (mul_le_mul_of_nonneg_right (by linarith) (by linarith)).trans
       (hlo x y hx hxy hy))

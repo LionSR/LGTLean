@@ -167,7 +167,7 @@ number of bonds. -/
 theorem PhaseBounds.count {q a b ε T s : ℝ} {R n : ℕ} (H : PhaseBounds K M r q a b R n ε)
     (hq : 0 < q) (ha : 0 < a) (hb : 0 < b) (hT : 0 < T)
     {γ : Fin 2 → K} {k : K} (h : γ ≠ 1 ∨ k ≠ 1)
-    {x : Y} {ℓ : ℕ} (hℓ : ℓ + 3 ≤ R) {I : Finset E} (hI : I ⊆ cellBox r x ℓ)
+    {x : Y} {ℓ : ℕ} (hℓ : ℓ + 3 < R) {I : Finset E} (hI : I ⊆ cellBox r x ℓ)
     (hs : ∑ i ∈ I, odds q a b r i ≤ s) :
     let P := fun O : Finset E ↦ (slitSpins γ (fun _ ↦ k) O).Nonempty
     let A := fun O ↦ ¬ P O
@@ -177,10 +177,10 @@ theorem PhaseBounds.count {q a b ε T s : ℝ} {R n : ℕ} (H : PhaseBounds K M 
     let W := fun R ↦ boxMean (fun e ↦ constOn K (ends e)) (constOn K (outerEnds (radialBox r x R)))
       (odds q a b r) (radialBox r x R) (openCount I)
     let err := T * ε + s * (1 + s) / T
-    (F R * prob K q a b r P ≤ restrictedMean μ P (openCount I) + err ∧
+    (F (R + n) * prob K q a b r P ≤ restrictedMean μ P (openCount I) + err ∧
       restrictedMean μ P (openCount I) ≤ F (R + n) * prob K q a b r P + err) ∧
     (W (R + n) * prob K q a b r A ≤ restrictedMean μ A (openCount I) + err ∧
-      restrictedMean μ A (openCount I) ≤ W R * prob K q a b r A + err) := by
+      restrictedMean μ A (openCount I) ≤ W (R + n) * prob K q a b r A + err) := by
   classical
   intro P A μ F W err
   let X := openCount I
@@ -213,8 +213,8 @@ theorem PhaseBounds.count {q a b ε T s : ℝ} {R n : ℕ} (H : PhaseBounds K M 
     let J := radialBox r x t
     have hJ : I ⊆ J := fun e he ↦ by
       have hv : e.1 ∈ ends e := mem_ends.mpr (.inl rfl)
-      exact mem_radialBox.mpr ⟨_, hv, (dist_of_mem_cellBox (hI he) hv).trans
-        (by exact_mod_cast hℓ.trans ht)⟩
+      exact mem_radialBox.mpr ⟨_, hv, (dist_of_mem_cellBox (hI he) hv).trans_lt
+        (by exact_mod_cast hℓ.trans_le ht)⟩
     let K' := boxSub (fun e ↦ constOn K (ends e)) J
     have hp : prob K q a b r Q ∈ Set.Icc (0 : ℝ) 1 :=
       mean_mem_Icc hμ (fun _ ↦ by split <;> norm_num)
@@ -223,10 +223,9 @@ theorem PhaseBounds.count {q a b ε T s : ℝ} {R n : ℕ} (H : PhaseBounds K M 
     dsimp only
     rw [← freeBox_eq hw hf (hfe J hJ), ← freeBox_eq hw (openCount_mono I) (he J hJ)]
     exact h1
-  have hi := hbox R le_rfl
   have ho := hbox (R + n) (Nat.le_add_right R n)
-  exact ⟨⟨truncate_le hT (hi ∅ P).2 hP.1 hbds.1.1, truncate_le hT hP.2 (ho ∅ P).1 hbds.1.2⟩,
-    truncate_le hT (ho _ A).2 hA.1 hbds.2.1, truncate_le hT hA.2 (hi _ A).1 hbds.2.2⟩
+  exact ⟨⟨truncate_le hT (ho ∅ P).2 hP.1 hbds.1.1, truncate_le hT hP.2 (ho ∅ P).1 hbds.1.2⟩,
+    truncate_le hT (ho _ A).2 hA.1 hbds.2.1, truncate_le hT hA.2 (ho _ A).1 hbds.2.2⟩
 
 end LGT.SpaceTime
 

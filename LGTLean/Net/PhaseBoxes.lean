@@ -8,7 +8,7 @@ import LGTLean.Net.PhaseWired
 /-!
 # Free and wired bounds on local observables in the two phases
 
-The short-cluster comparison and the bad-chain comparison use concentric boxes.
+The short-cluster and bad-chain comparisons use the same box in both directions.
 The same mixed-event probability controls all four errors, for observables in
 a cell box whose radius may grow linearly in the side of the torus.
 -/
@@ -31,17 +31,17 @@ local notation "V" => Vertex 2 M (M * r)
 def slabOrigin (r : ℕ) [NeZero r] (x : Y) : Vertex 2 M (M * r) := (x.1, slabTime r x.2 0)
 
 open scoped Classical in
-/-- Include all bonds incident to the closed metric ball. -/
+/-- Include all bonds incident to the open metric ball. -/
 def radialBox (r : ℕ) [NeZero r] (x : Y) (R : ℕ) : Finset (Bond 2 M (M * r)) :=
-  univ.filter fun e ↦ ∃ v ∈ ends e, dist r (slabOrigin r x) v ≤ R
+  univ.filter fun e ↦ ∃ v ∈ ends e, dist r (slabOrigin r x) v < R
 
 theorem mem_radialBox {x : Y} {R : ℕ} {e : E} : e ∈ radialBox r x R ↔
-    ∃ v ∈ ends e, dist r (slabOrigin r x) v ≤ R := by simp [radialBox]
+    ∃ v ∈ ends e, dist r (slabOrigin r x) v < R := by simp [radialBox]
 
 theorem outside_radialBox {x : Y} {R : ℕ} {v : V} (hv : v ∈ outerEnds (radialBox r x R)) :
-    R < dist r (slabOrigin r x) v := by
+    (R : ℝ) ≤ dist r (slabOrigin r x) v := by
   obtain ⟨e, he, hv⟩ := mem_biUnion.mp hv
-  exact lt_of_not_ge fun h ↦ mem_compl.mp he (mem_radialBox.mpr ⟨v, hv, h⟩)
+  exact le_of_not_gt fun h ↦ mem_compl.mp he (mem_radialBox.mpr ⟨v, hv, h⟩)
 
 theorem diameter_radialBox (x : Y) (R : ℕ) : HasDiameterLE (radialBox r x R) (2 * (R + 1)) := by
   have hr : (1 : ℝ) ≤ r := Nat.one_le_cast.mpr (NeZero.pos r)
@@ -49,7 +49,7 @@ theorem diameter_radialBox (x : Y) (R : ℕ) : HasDiameterLE (radialBox r x R) (
       dist r (slabOrigin r x) u ≤ R + 1 := by
     obtain ⟨v, hv, hv'⟩ := mem_radialBox.mp he
     exact (dist_triangle (zero_lt_one.trans_le hr) _ v _).trans
-      (add_le_add hv' (dist_ends_le hr e v hv u hu))
+      (add_le_add hv'.le (dist_ends_le hr e v hv u hu))
   intro i hi u hu j hj v hv
   refine (dist_triangle (zero_lt_one.trans_le hr) _ (slabOrigin r x) _).trans ?_
   rw [dist_comm r u]
@@ -76,11 +76,11 @@ theorem dist_of_mem_cellBox {x : Y} {ℓ : ℕ} {e : E} (he : e ∈ cellBox r x 
     (by linarith only [h1, dist_ends_le hr e w hw v hv])
 
 
-/-- Local comparison of both phases with nested boxes. The two phase masses are
+/-- Local comparison of both phases with a single box. The two phase masses are
 kept as factors so that the estimate also applies when one phase is rare. -/
 def PhaseBounds (K : Type*) [CommGroup K] [Fintype K] (M r : ℕ) [NeZero M] [NeZero r]
     (q a b : ℝ) (R n : ℕ) (ε : ℝ) : Prop :=
-  ∀ (γ : Fin 2 → K) (k : K), (γ ≠ 1 ∨ k ≠ 1) → ∀ (x : Vertex 2 M M) (ℓ : ℕ), ℓ + 3 ≤ R →
+  ∀ (γ : Fin 2 → K) (k : K), (γ ≠ 1 ∨ k ≠ 1) → ∀ (x : Vertex 2 M M) (ℓ : ℕ), ℓ + 3 < R →
   ∀ f : Finset (Bond 2 M (M * r)) → ℝ, Monotone f → (∀ O, f O = f (O ∩ cellBox r x ℓ)) →
   (∀ O, 0 ≤ f O) → (∀ O, f O ≤ 1) →
     let P := fun O : Finset (Bond 2 M (M * r)) ↦ (slitSpins γ (fun _ ↦ k) O).Nonempty
@@ -90,31 +90,32 @@ def PhaseBounds (K : Type*) [CommGroup K] [Fintype K] (M r : ℕ) [NeZero M] [Ne
       (odds q a b r) (radialBox r x R) f
     let W := fun R ↦ boxMean (fun e ↦ constOn K (ends e)) (constOn K (outerEnds (radialBox r x R)))
       (odds q a b r) (radialBox r x R) f
-    (F R * prob K q a b r P ≤ restrictedMean μ P f + ε ∧
+    (F (R + n) * prob K q a b r P ≤ restrictedMean μ P f + ε ∧
       restrictedMean μ P f ≤ F (R + n) * prob K q a b r P + ε) ∧
     (W (R + n) * prob K q a b r A ≤ restrictedMean μ A f + ε ∧
-      restrictedMean μ A f ≤ W R * prob K q a b r A + ε)
+      restrictedMean μ A f ≤ W (R + n) * prob K q a b r A + ε)
 
 /-- **Two phase comparisons from one mixed-event estimate.** Neither a lower
 bound on a phase mass nor any box decay assumption is required. -/
 theorem phaseBounds_of_mixed {K : Type*} [CommGroup K] [Fintype K]
     {a b q ε : ℝ} (ha : 0 < a) (hb : 0 < b) (hq : 0 < q)
-    {R n m : ℕ} (hsize : 2 * (2 * n + 2 * (R + 1)) < M) (hm : m ≤ n)
+    {R n m : ℕ} (hsize : 2 * (2 * n + 2 * (R + n + 1)) < M) (hm : m ≤ n)
     (h : prob K q a b r (fun O : Finset E ↦ (∃ y, Reach ends O (far (dist r) y n) y) ∧
       ∃ z, FarBad (IsBadCell r) CellAdj cellDist z m O) ≤ ε) :
     PhaseBounds K M r q a b R n ε := by
   classical
   intro γ k hγ x ℓ hℓ f hf hloc hf0 hf1
   have hc (e) (he : e ∈ cellBox r x ℓ) (v) (hv : v ∈ ends e) :
-      dist r (slabOrigin r x) v ≤ R :=
-    (dist_of_mem_cellBox he hv).trans (by exact_mod_cast hℓ)
+      dist r (slabOrigin r x) v < R :=
+    (dist_of_mem_cellBox he hv).trans_lt (by exact_mod_cast hℓ)
   have hs (t) (ht : R ≤ t) : cellBox r x ℓ ⊆ radialBox r x t := fun e he ↦ by
     have hu : e.1 ∈ ends e := mem_ends.mpr (.inl rfl)
-    exact mem_radialBox.mpr ⟨_, hu, (hc e he _ hu).trans (Nat.cast_le.mpr ht)⟩
-  have hsmall (O) : f O = f (O ∩ radialBox r x R) := by
-    rw [hloc, hloc (O ∩ radialBox r x R), inter_assoc, inter_eq_right.mpr (hs R le_rfl)]
+    exact mem_radialBox.mpr ⟨_, hu, (hc e he _ hu).trans_le (Nat.cast_le.mpr ht)⟩
+  have hsmall (O) : f O = f (O ∩ radialBox r x (R + n)) := by
+    rw [hloc, hloc (O ∩ radialBox r x (R + n)), inter_assoc,
+      inter_eq_right.mpr (hs _ (Nat.le_add_right R n))]
   have h1 := restrictedMean_twist hγ hsize (by omega : m ≤ M / 2)
-    (diameter_radialBox (r := r) x R) ha hb hq hf hsmall hf0 hf1
+    (diameter_radialBox (r := r) x (R + n)) ha hb hq hf hsmall hf0 hf1
   have hsep (e) (he : e ∈ cellBox r x ℓ) (v) (hv : v ∈ ends e) (u)
       (hu : u ∈ outerEnds (radialBox r x (R + n))) : (n : ℝ) ≤ dist r v u := by
     have h2 := outside_radialBox hu
