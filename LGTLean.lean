@@ -235,6 +235,7 @@ import LGTLean.Examples.GraphFermionNetwork
 import LGTLean.Examples.HalfFillingRing
 import LGTLean.Examples.HiggsStringBreaking
 import LGTLean.Examples.HistoryBadCells
+import LGTLean.Examples.HistoryBadChains
 import LGTLean.Examples.HistoryChains
 import LGTLean.Examples.HistoryChessboard
 import LGTLean.Examples.HistoryClusters
@@ -275,6 +276,7 @@ import LGTLean.Examples.IsingSusceptibility
 import LGTLean.Examples.IsingTorusOrder
 import LGTLean.Examples.IsingTraceBounds
 import LGTLean.Examples.IsingTwoTimes
+import LGTLean.Examples.LargeAbelianBadChains
 import LGTLean.Examples.LargeAbelianOrder
 import LGTLean.Examples.LargeAbelianPhases
 import LGTLean.Examples.LargeGroupCrossover
@@ -2267,6 +2269,7 @@ import LGTLean.Net.SiteRelabelling
 import LGTLean.Net.SiteTail
 import LGTLean.Net.SlitLocal
 import LGTLean.Net.SmearedOperator
+import LGTLean.Net.SpaceTimeBadDecay
 import LGTLean.Net.SpaceTimeBox
 import LGTLean.Net.SpaceTimeCells
 import LGTLean.Net.SpaceTimeCritical
