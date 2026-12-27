@@ -247,6 +247,7 @@ import LGTLean.Examples.HistoryPhases
 import LGTLean.Examples.HistoryPressure
 import LGTLean.Examples.HistoryTilt
 import LGTLean.Examples.HistoryTwoTimes
+import LGTLean.Examples.HopParts
 import LGTLean.Examples.HoppingNumbers
 import LGTLean.Examples.InvariantVacuumU1
 import LGTLean.Examples.IsingCriterionPhase
@@ -321,6 +322,7 @@ import LGTLean.Examples.MatterClustering
 import LGTLean.Examples.MatterLatticePlanar
 import LGTLean.Examples.MesonBand
 import LGTLean.Examples.MesonGap
+import LGTLean.Examples.MesonHopping
 import LGTLean.Examples.MesonLabels
 import LGTLean.Examples.MesonReference
 import LGTLean.Examples.MesonStates
@@ -781,6 +783,7 @@ import LGTLean.Gauge.FundamentalGroup
 import LGTLean.Gauge.GaussGenerator
 import LGTLean.Gauge.GlobalSymmetry
 import LGTLean.Gauge.HermitianCouplings
+import LGTLean.Gauge.HoppingCommutator
 import LGTLean.Gauge.Interlacing
 import LGTLean.Gauge.JordanWigner
 import LGTLean.Gauge.KogutSusskind
@@ -2341,6 +2344,7 @@ import LGTLean.Realization.AbelianFlux
 import LGTLean.Realization.AbelianFluxInvariantOperators
 import LGTLean.Realization.AbelianFluxStagger
 import LGTLean.Realization.AdjointFlux
+import LGTLean.Realization.AntisymmetricFlux
 import LGTLean.Realization.AuxiliaryU1
 import LGTLean.Realization.BackgroundExpansion
 import LGTLean.Realization.Bogoliubov
@@ -2871,6 +2875,7 @@ import LGTLean.Reduction.KernelTraces
 import LGTLean.Reduction.LeastSector
 import LGTLean.Reduction.LimitState
 import LGTLean.Reduction.LimitVectors
+import LGTLean.Reduction.LineGraphBand
 import LGTLean.Reduction.LinkNet
 import LGTLean.Reduction.LinkNetDynamics
 import LGTLean.Reduction.LinkRelabelling
@@ -3010,6 +3015,7 @@ import LGTLean.Reduction.SchriefferWolff
 import LGTLean.Reduction.SchriefferWolffGround
 import LGTLean.Reduction.SchriefferWolffIteration
 import LGTLean.Reduction.SchriefferWolffSpectrum
+import LGTLean.Reduction.SecondFormAffine
 import LGTLean.Reduction.SecondOrderBand
 import LGTLean.Reduction.SecondOrderHopping
 import LGTLean.Reduction.SecondOrderIdentity
