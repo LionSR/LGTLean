@@ -39,6 +39,9 @@ QICLean.
 
 open Finset LGT.Ising Filter Topology
 
+set_option linter.unusedFintypeInType false
+set_option linter.unusedSectionVars false
+
 noncomputable section
 
 namespace LGT
@@ -145,17 +148,18 @@ theorem le_exp_of_shells {ι : Type*} [Fintype ι] {q c d : ι → ℝ} {a r W :
   rw [mul_zero, add_zero] at h1
   exact ge_of_tendsto' h1 fun m ↦ key m i
 
-namespace SpinClusters
+namespace FactorClusters
 
-variable {V E : Type*} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E]
-  {S : E → Finset V} {p p' p₀ : E → ℝ}
+open SpinClusters
+
+variable {E : Type*} [Fintype E] [DecidableEq E] {f : ClusterFactor E} {p p' p₀ : E → ℝ}
 
 /-! ### Increments in place of a coupling -/
 
 /-- **Increments in place of a coupling.** See the module docstring. -/
 theorem mean_sub_mean_le_of_increment (hp : ∀ e, 0 ≤ p e) (hp1 : ∀ e, p' e ≤ 1)
     (h : ∀ e, p e ≤ p' e) {G B : Finset E → ℝ} (hG : ∀ O O', O ⊆ O' → G O' - G O ≤ B O') :
-    mean S p' G - mean S p G ≤ mean S p' B := by
+    mean f p' G - mean f p G ≤ mean f p' B := by
   have hp1' := fun e ↦ (h e).trans (hp1 e)
   have hp' := fun e ↦ (hp e).trans (h e)
   set U : Finset E → ℝ := fun O ↦ O.powerset.inf' ⟨∅, empty_mem_powerset O⟩ G with hU
@@ -169,15 +173,15 @@ theorem mean_sub_mean_le_of_increment (hp : ∀ e, 0 ≤ p e) (hp1 : ∀ e, p' e
     have h4 : U O' ≤ U O := inf'_mono G (powerset_mono.2 hO) _
     beta_reduce
     linarith
-  have h4 := mean_le_mean (S := S) hp hp1 h h3
+  have h4 := mean_le_mean (f := f) hp hp1 h h3
   rw [mean_const_mul, mean_const_mul] at h4
-  have h5 := mean_mono (S := S) hp hp1' h1
-  have h6 := mean_mono (S := S) hp' hp1 h2
+  have h5 := mean_mono (f := f) hp hp1' h1
+  have h6 := mean_mono (f := f) hp' hp1 h2
   rw [mean_add] at h6
   linarith
 
 theorem openProb_le (hp : ∀ e, 0 ≤ p e) (hp1 : ∀ e, p' e ≤ 1) (h : ∀ e, p e ≤ p' e) (i : E) :
-    openProb S p i ≤ openProb S p' i :=
+    openProb f p i ≤ openProb f p' i :=
   mean_le_mean hp hp1 h fun O O' hO ↦ by
     by_cases h1 : i ∈ O
     · rw [ite_eq_left h1, ite_eq_left (hO h1)]
@@ -193,14 +197,14 @@ private theorem shell_step {K K' Q : Finset E} (hK : K ⊆ K') (hQK : Disjoint Q
     {F Φ : Finset E → ℝ} {b ε : ℝ} (hb : 0 ≤ b) {good : Set (Finset E)} (hΦ : Monotone Φ)
     (ih : ∀ p p' : E → ℝ, (∀ e, 0 ≤ p e) → (∀ e, p' e ≤ 1) → (∀ e, p e ≤ p' e) →
       (∀ e ∈ K, p e = p₀ e) → (∀ e ∈ K, p' e = p₀ e) →
-      mean S p' F - mean S p F ≤ mean S p' Φ - mean S p Φ + b)
+      mean f p' F - mean f p F ≤ mean f p' Φ - mean f p Φ + b)
     (hgood : ∀ η η', η ∩ Q ∈ good → η ∩ Q = η' ∩ Q →
-      mean S (outerValues K p₀ η) F = mean S (outerValues K p₀ η') F)
-    (hbad : ∀ η, mean S (outerValues K' p₀ η) (fun O ↦ if O ∩ Q ∈ good then 0 else 1) ≤ ε)
+      mean f (outerValues K p₀ η) F = mean f (outerValues K p₀ η') F)
+    (hbad : ∀ η, mean f (outerValues K' p₀ η) (fun O ↦ if O ∩ Q ∈ good then 0 else 1) ≤ ε)
     (hp : ∀ e, 0 ≤ p e) (hp1 : ∀ e, p' e ≤ 1) (h : ∀ e, p e ≤ p' e)
     (hpK : ∀ e ∈ K', p e = p₀ e) (hpK' : ∀ e ∈ K', p' e = p₀ e) :
-    mean S p' F - mean S p F ≤ mean S p' Φ - mean S p Φ +
-      b * (∑ i ∈ Q, (openProb S p' i - openProb S p i) + ε) := by
+    mean f p' F - mean f p F ≤ mean f p' Φ - mean f p Φ +
+      b * (∑ i ∈ Q, (openProb f p' i - openProb f p i) + ε) := by
   have hp1' := fun e ↦ (h e).trans (hp1 e)
   have hp' := fun e ↦ (hp e).trans (h e)
   have hQ : ∀ O : Finset E, (O \ K) ∩ Q = O ∩ Q := fun O ↦ by
@@ -210,9 +214,9 @@ private theorem shell_step {K K' Q : Finset E} (hK : K ⊆ K') (hQK : Disjoint Q
   have hcard : ∀ O : Finset E, ∑ i ∈ Q, (if i ∈ O then 1 else 0 : ℝ) = ((O ∩ Q).card : ℝ) :=
     fun O ↦ by rw [sum_ite_mem, sum_const, inter_comm, nsmul_eq_mul, mul_one]
   -- conditional means
-  set X : (Finset E → ℝ) → Finset E → ℝ := fun F O ↦ mean S (outerValues K p (O \ K)) F with hX
-  have e1 : ∀ F, mean S p F = mean S p (X F) := fun F ↦ mean_eq_outer K hp hp1' F
-  have e2 : ∀ F, mean S p' F = mean S p' (X F) := fun F ↦ by
+  set X : (Finset E → ℝ) → Finset E → ℝ := fun F O ↦ mean f (outerValues K p (O \ K)) F with hX
+  have e1 : ∀ F, mean f p F = mean f p (X F) := fun F ↦ mean_eq_outer K hp hp1' F
+  have e2 : ∀ F, mean f p' F = mean f p' (X F) := fun F ↦ by
     have h1 : ∀ e ∈ K, p e = p' e := fun e he ↦ (hpK e (hK he)).trans (hpK' e (hK he)).symm
     rw [mean_eq_outer K hp' hp1 F]
     simp only [hX, outerValues_congr K h1]
@@ -248,8 +252,8 @@ private theorem shell_step {K K' Q : Finset E} (hK : K ⊆ K') (hQK : Disjoint Q
       have h7 : 0 ≤ b * (if O' ∩ Q ∈ good then 0 else 1 : ℝ) :=
         mul_nonneg hb (by split_ifs; exacts [le_rfl, zero_le_one])
       linarith
-  have h1 := mean_sub_mean_le_of_increment (S := S) hp hp1 h hinc
-  have h2 : mean S p' (fun O ↦ if O ∩ Q ∈ good then 0 else 1) ≤ ε := by
+  have h1 := mean_sub_mean_le_of_increment (f := f) hp hp1 h hinc
+  have h2 : mean f p' (fun O ↦ if O ∩ Q ∈ good then 0 else 1) ≤ ε := by
     rw [mean_eq_outer K' hp' hp1]
     refine (mean_mono hp' hp1 fun O ↦ ?_).trans (mean_const hp' hp1 ε).le
     rw [outerValues_congr K' hpK']
@@ -269,23 +273,23 @@ theorem mean_sub_mean_le_of_shells {K Q : ℕ → Finset E} {F : Finset E → �
     {ε : ℕ → ℝ} (hε : ∀ j, 0 ≤ ε j)
     {good : ℕ → Set (Finset E)} {n : ℕ}
     (hosc : ∀ η η', η ⊆ η' →
-      mean S (outerValues (K 0) p₀ η') F - mean S (outerValues (K 0) p₀ η) F ≤ ℓ)
+      mean f (outerValues (K 0) p₀ η') F - mean f (outerValues (K 0) p₀ η) F ≤ ℓ)
     (hK : ∀ j < n, K j ⊆ K (j + 1)) (hQK : ∀ j < n, Disjoint (Q j) (K j))
     (hgood : ∀ j < n, ∀ η η', η ∩ Q j ∈ good j → η ∩ Q j = η' ∩ Q j →
-      mean S (outerValues (K j) p₀ η) F = mean S (outerValues (K j) p₀ η') F)
-    (hbad : ∀ j < n, ∀ η, mean S (outerValues (K (j + 1)) p₀ η)
+      mean f (outerValues (K j) p₀ η) F = mean f (outerValues (K j) p₀ η') F)
+    (hbad : ∀ j < n, ∀ η, mean f (outerValues (K (j + 1)) p₀ η)
       (fun O ↦ if O ∩ Q j ∈ good j then 0 else 1) ≤ ε j)
     (hp : ∀ e, 0 ≤ p e) (hp1 : ∀ e, p' e ≤ 1) (h : ∀ e, p e ≤ p' e)
     (hpK : ∀ e ∈ K n, p e = p₀ e) (hpK' : ∀ e ∈ K n, p' e = p₀ e) :
-    mean S p' F - mean S p F ≤ ℓ * (∑ j ∈ range n, (∏ i ∈ range j, ε i) *
-      ∑ i ∈ Q j, (openProb S p' i - openProb S p i) + ∏ i ∈ range n, ε i) := by
+    mean f p' F - mean f p F ≤ ℓ * (∑ j ∈ range n, (∏ i ∈ range j, ε i) *
+      ∑ i ∈ Q j, (openProb f p' i - openProb f p i) + ∏ i ∈ range n, ε i) := by
   -- the first part of the bound as a mean
   set Φ : ℕ → Finset E → ℝ := fun n O ↦ ∑ j ∈ range n,
     (ℓ * ∏ i ∈ range j, ε i) * ∑ i ∈ Q j, if i ∈ O then 1 else 0 with hΦ
   have hw : ∀ j, 0 ≤ ℓ * ∏ i ∈ range j, ε i := fun j ↦
     mul_nonneg hℓ (prod_nonneg fun i _ ↦ hε i)
-  have hmean : ∀ (n : ℕ) (q : E → ℝ), mean S q (Φ n) =
-      ∑ j ∈ range n, (ℓ * ∏ i ∈ range j, ε i) * ∑ i ∈ Q j, openProb S q i := fun n q ↦ by
+  have hmean : ∀ (n : ℕ) (q : E → ℝ), mean f q (Φ n) =
+      ∑ j ∈ range n, (ℓ * ∏ i ∈ range j, ε i) * ∑ i ∈ Q j, openProb f q i := fun n q ↦ by
     simp only [hΦ]
     rw [mean_sum]
     refine sum_congr rfl fun j _ ↦ ?_
@@ -298,16 +302,16 @@ theorem mean_sub_mean_le_of_shells {K Q : ℕ → Finset E} {F : Finset E → �
     · rw [ite_eq_right h1]; split_ifs; exacts [zero_le_one, le_rfl]
   have key : ∀ k ≤ n, ∀ p p' : E → ℝ, (∀ e, 0 ≤ p e) → (∀ e, p' e ≤ 1) → (∀ e, p e ≤ p' e) →
       (∀ e ∈ K k, p e = p₀ e) → (∀ e ∈ K k, p' e = p₀ e) →
-      mean S p' F - mean S p F ≤
-        mean S p' (Φ k) - mean S p (Φ k) + ℓ * ∏ i ∈ range k, ε i := by
+      mean f p' F - mean f p F ≤
+        mean f p' (Φ k) - mean f p (Φ k) + ℓ * ∏ i ∈ range k, ε i := by
     intro k
     induction k with
     | zero =>
       intro _ p p' hp hp1 h hpK hpK'
       have hp1' := fun e ↦ (h e).trans (hp1 e)
       have hp' := fun e ↦ (hp e).trans (h e)
-      have h1 := mean_sub_mean_le_of_increment (S := S) hp hp1 h
-        (G := fun O ↦ mean S (outerValues (K 0) p₀ (O \ K 0)) F) (B := fun _ ↦ ℓ)
+      have h1 := mean_sub_mean_le_of_increment (f := f) hp hp1 h
+        (G := fun O ↦ mean f (outerValues (K 0) p₀ (O \ K 0)) F) (B := fun _ ↦ ℓ)
         fun O O' hO ↦ hosc _ _ (sdiff_subset_sdiff hO le_rfl)
       rw [mean_const hp' hp1] at h1
       rw [mean_eq_outer (K 0) hp hp1' F, mean_eq_outer (K 0) hp' hp1 F, hmean, hmean]
@@ -316,7 +320,7 @@ theorem mean_sub_mean_le_of_shells {K Q : ℕ → Finset E} {F : Finset E → �
       linarith
     | succ k ih =>
       intro hk p p' hp hp1 h hpK hpK'
-      have h1 := shell_step (S := S) (hK k hk) (hQK k hk) (hw k) (hmono k) (ih (by omega))
+      have h1 := shell_step (f := f) (hK k hk) (hQK k hk) (hw k) (hmono k) (ih (by omega))
         (hgood k hk) (hbad k hk) hp hp1 h hpK hpK'
       refine h1.trans (le_of_eq ?_)
       simp only [hmean]
@@ -328,6 +332,81 @@ theorem mean_sub_mean_le_of_shells {K Q : ℕ → Finset E} {F : Finset E → �
   refine sum_congr rfl fun j _ ↦ ?_
   rw [sum_sub_distrib]
   ring
+
+open scoped Classical in
+/-- **Exponential decay from one scale.** `d` is the distance from the boundary. An element `i` with
+`D ≤ d i` has the boxes `K i j` and the shells `Q i j`, `j < n i`, inside the set where `p = p'`.
+
+* `hosc`: in the box `K i 0` the influence of the boundary on `i` is at most `c i * φ`;
+* `hgood`, `hbad`: the good configurations of a shell decouple the inside, and a shell is not good
+  with the conditional probability at most `ε j`;
+* `hr`, `hQW`, `hlast`, `hsmall`: the shells have the radii `r j`, the constants `c` add up to at
+  most `W j` in a shell, and `φ` is small compared with the resulting constant. -/
+theorem openProb_sub_le_exp (hp : ∀ e, 0 ≤ p e) (hp1 : ∀ e, p' e ≤ 1) (h : ∀ e, p e ≤ p' e)
+    {c d : E → ℝ} {ε r W : ℕ → ℝ} {n : E → ℕ} {K Q : E → ℕ → Finset E}
+    {good : E → ℕ → Set (Finset E)} {φ θ D C : ℝ} {N : ℕ} (hφ : 0 ≤ φ) (hθ : 0 ≤ θ)
+    (hc : ∀ i, 0 ≤ c i) (hε : ∀ j, 0 ≤ ε j) (hW : ∀ j, 0 ≤ W j) (hd : ∀ i, 0 ≤ d i)
+    (hn : ∀ i, n i ≤ N) (hqc : ∀ i, openProb f p' i - openProb f p i ≤ c i)
+    (hpK : ∀ i, D ≤ d i → ∀ e ∈ K i (n i), p' e = p e)
+    (hosc : ∀ i, D ≤ d i → ∀ η η', η ⊆ η' →
+      openProb f (outerValues (K i 0) p η') i - openProb f (outerValues (K i 0) p η) i ≤ c i * φ)
+    (hK : ∀ i, D ≤ d i → ∀ j < n i, K i j ⊆ K i (j + 1))
+    (hQK : ∀ i, D ≤ d i → ∀ j < n i, Disjoint (Q i j) (K i j))
+    (hgood : ∀ i, D ≤ d i → ∀ j < n i, ∀ η η', η ∩ Q i j ∈ good i j → η ∩ Q i j = η' ∩ Q i j →
+      openProb f (outerValues (K i j) p η) i = openProb f (outerValues (K i j) p η') i)
+    (hbad : ∀ i, D ≤ d i → ∀ j < n i, ∀ η, mean f (outerValues (K i (j + 1)) p η)
+      (fun O ↦ if O ∩ Q i j ∈ good i j then 0 else 1) ≤ ε j)
+    (hr : ∀ i, D ≤ d i → ∀ j < n i, ∀ k ∈ Q i j, d i - r j ≤ d k)
+    (hQW : ∀ i, D ≤ d i → ∀ j < n i, ∑ k ∈ Q i j, c k ≤ W j)
+    (hlast : ∀ i, D ≤ d i → ∏ j ∈ range (n i), ε j ≤ C * Real.exp (-(θ * d i)))
+    (hsmall : φ * ∑ j ∈ range N, (∏ i ∈ range j, ε i) * (W j * Real.exp (θ * r j)) ≤ 1 / 2)
+    (i : E) :
+    openProb f p' i - openProb f p i ≤
+      max (Real.exp (θ * D)) (2 * φ * C) * c i * Real.exp (-(θ * d i)) :=
+  le_exp_of_shells (q := fun i ↦ openProb f p' i - openProb f p i)
+    (a := fun j ↦ ∏ i ∈ range j, ε i) (Q := Q) hφ hθ hc
+    (fun _ ↦ prod_nonneg fun i _ ↦ hε i) hW hd hqc hn
+    (fun i hi ↦ mean_sub_mean_le_of_shells
+      (mul_nonneg (hc i) hφ) hε (hosc i hi) (hK i hi) (hQK i hi) (hgood i hi) (hbad i hi)
+      hp hp1 h (fun _ _ ↦ rfl) (hpK i hi)) hr hQW hlast hsmall i
+
+end FactorClusters
+
+namespace SpinClusters
+
+variable {V E : Type*} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E]
+  {S : E → Finset V} {p p' p₀ : E → ℝ}
+
+/-! ### Spins -/
+
+/-- **Increments in place of a coupling.** See the module docstring. -/
+theorem mean_sub_mean_le_of_increment (hp : ∀ e, 0 ≤ p e) (hp1 : ∀ e, p' e ≤ 1)
+    (h : ∀ e, p e ≤ p' e) {G B : Finset E → ℝ} (hG : ∀ O O', O ⊆ O' → G O' - G O ≤ B O') :
+    mean S p' G - mean S p G ≤ mean S p' B :=
+  FactorClusters.mean_sub_mean_le_of_increment (f := rankFactor S) hp hp1 h hG
+
+theorem openProb_le (hp : ∀ e, 0 ≤ p e) (hp1 : ∀ e, p' e ≤ 1) (h : ∀ e, p e ≤ p' e) (i : E) :
+    openProb S p i ≤ openProb S p' i :=
+  FactorClusters.openProb_le (f := rankFactor S) hp hp1 h i
+
+open scoped Classical in
+/-- **The comparison through many shells.** See the module docstring. -/
+theorem mean_sub_mean_le_of_shells {K Q : ℕ → Finset E} {F : Finset E → ℝ} {ℓ : ℝ} (hℓ : 0 ≤ ℓ)
+    {ε : ℕ → ℝ} (hε : ∀ j, 0 ≤ ε j)
+    {good : ℕ → Set (Finset E)} {n : ℕ}
+    (hosc : ∀ η η', η ⊆ η' →
+      mean S (outerValues (K 0) p₀ η') F - mean S (outerValues (K 0) p₀ η) F ≤ ℓ)
+    (hK : ∀ j < n, K j ⊆ K (j + 1)) (hQK : ∀ j < n, Disjoint (Q j) (K j))
+    (hgood : ∀ j < n, ∀ η η', η ∩ Q j ∈ good j → η ∩ Q j = η' ∩ Q j →
+      mean S (outerValues (K j) p₀ η) F = mean S (outerValues (K j) p₀ η') F)
+    (hbad : ∀ j < n, ∀ η, mean S (outerValues (K (j + 1)) p₀ η)
+      (fun O ↦ if O ∩ Q j ∈ good j then 0 else 1) ≤ ε j)
+    (hp : ∀ e, 0 ≤ p e) (hp1 : ∀ e, p' e ≤ 1) (h : ∀ e, p e ≤ p' e)
+    (hpK : ∀ e ∈ K n, p e = p₀ e) (hpK' : ∀ e ∈ K n, p' e = p₀ e) :
+    mean S p' F - mean S p F ≤ ℓ * (∑ j ∈ range n, (∏ i ∈ range j, ε i) *
+      ∑ i ∈ Q j, (openProb S p' i - openProb S p i) + ∏ i ∈ range n, ε i) :=
+  FactorClusters.mean_sub_mean_le_of_shells (f := rankFactor S)
+    hℓ hε hosc hK hQK hgood hbad hp hp1 h hpK hpK'
 
 open scoped Classical in
 /-- **Exponential decay from one scale.** `d` is the distance from the boundary. An element `i` with
@@ -359,12 +438,9 @@ theorem openProb_sub_le_exp (hp : ∀ e, 0 ≤ p e) (hp1 : ∀ e, p' e ≤ 1) (h
     (i : E) :
     openProb S p' i - openProb S p i ≤
       max (Real.exp (θ * D)) (2 * φ * C) * c i * Real.exp (-(θ * d i)) :=
-  le_exp_of_shells (q := fun i ↦ openProb S p' i - openProb S p i)
-    (a := fun j ↦ ∏ i ∈ range j, ε i) (Q := Q) hφ hθ hc
-    (fun _ ↦ prod_nonneg fun i _ ↦ hε i) hW hd hqc hn
-    (fun i hi ↦ mean_sub_mean_le_of_shells
-      (mul_nonneg (hc i) hφ) hε (hosc i hi) (hK i hi) (hQK i hi) (hgood i hi) (hbad i hi)
-      hp hp1 h (fun _ _ ↦ rfl) (hpK i hi)) hr hQW hlast hsmall i
+  FactorClusters.openProb_sub_le_exp (f := rankFactor S)
+    hp hp1 h hφ hθ hc hε hW hd hn hqc hpK hosc hK hQK hgood
+    hbad hr hQW hlast hsmall i
 
 end SpinClusters
 
