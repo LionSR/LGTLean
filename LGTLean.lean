@@ -3019,6 +3019,7 @@ import LGTLean.Reduction.ProductVacuum.GaussLattice
 import LGTLean.Reduction.ProductVacuum.GroundVector
 import LGTLean.Reduction.ProductVacuum.HardCoreGas
 import LGTLean.Reduction.ProductVacuum.HeightCutoff
+import LGTLean.Reduction.ProductVacuum.InfiniteFermionNet
 import LGTLean.Reduction.ProductVacuum.InfiniteSites
 import LGTLean.Reduction.ProductVacuum.L1Operator
 import LGTLean.Reduction.ProductVacuum.LocalOperators
