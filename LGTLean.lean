@@ -26,6 +26,7 @@ import LGTLean.Euclidean.SignAverage
 import LGTLean.Euclidean.SphereAverage
 import LGTLean.Euclidean.TriangulatedDisc
 import LGTLean.Euclidean.WindingSums
+import LGTLean.Examples.AbelianBoxDecay
 import LGTLean.Examples.AbelianFirstOrder
 import LGTLean.Examples.AbelianLocalOperators
 import LGTLean.Examples.AbelianOrderEnds
