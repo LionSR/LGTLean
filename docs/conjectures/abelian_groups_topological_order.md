@@ -1,6 +1,6 @@
 # Topological order up to the critical point for every finite abelian group: an assessment
 
-**Status.** December 2026. A plan with proofs in outline; of section 2 the claims 2.1 to 2.4 are proved in Lean, on tori in space and time. Nothing else in this note is in Lean unless a Lean name is given, and no independent reader has checked it. *Claim* means: I have an argument on paper, given here in short form. *Open* means that I have none.
+**Status.** December 2026. A plan with proofs in outline; section 2 (sharpness) is proved in Lean, and of section 3.3 the `q²` levels and the gap at `h = 0` up to the critical point, for every finite abelian group (`LGT.AbelianPotts.exists_criticalCoupling`). Nothing else in this note is in Lean unless a Lean name is given, and no independent reader has checked it. *Claim* means: I have an argument on paper, given here in short form. *Open* means that I have none.
 
 **Answer in short.** I found no step of the `ℤ₂` proof that fails for a finite abelian group `G`. The step that looked critical, the decoupling by good shells, survives with `G`-valued chains (3.2). Two steps need another proof, not another notation: the sharpness (section 2) and the insertion of local operators (3.4). Three things are weaker than for `ℤ₂`: only one sign of the fields is covered; above the critical point the argument excludes topological order but gives no string tension; nothing is said at the critical point.
 
@@ -42,16 +42,16 @@
 * *Claim 2.3 (it is monotone). In Lean:* `LGT.SpaceTime.Decays.mono`.
 * *Claim 2.4 (it is sharp). In Lean:* `LGT.SpaceTime.exists_longRange_of_not_decays` (`Net/SpaceTimeSharpness.lean`). Here `Decays(t)` means, with the couplings `α e^t` and `β e^{-t}`:
 
-> there is `c > 0` such that for infinitely many `m`, for all tori with the time at least about two units and for all `n`: `θ_n ≤ e^{-c n}`.
+> there is `c > 0` such that for infinitely many `m` and for all `n`: `θ_n ≤ e^{-c n}`.
 
-  *Theorem.* If `Decays(t)` does not hold, then for every `t' > t` and every `n`, for all large `m` there is a torus with `θ_n(t') ≥ c₁ (t' - t)`. The number `c₁ > 0` depends on `q, α, β, t'` and the dimension only. *Reason:* let `δ = (t' - t)/3`, `K` the number of 2.2 and `N` that of `LGT.UniformSharpness.exists_forall_ge` for `C = 1/K`, a power `p = 1` and the interval `[t + δ, t']`; `N` depends on `n`, not on `m`. If `θ_N(t + δ) ≤ 1/(K N)` in all tori for infinitely many `m`, then 2.2 gives `Decays(t)`. So for all large `m` there is a torus with `θ_N(t + δ) > 1/(K N)`, and the second half gives the bound.
+  Here `θ_n` is that of any torus that is large compared with `2n`: `2(2n + 1)` is less than the length in space, and `2(2nτ + 1)`, `τ = m + 1`, less than the number of time steps. It is the same for all of these: `LGT.SpaceTime.radiusProb_eq_of_isLarge` (`Net/SpaceTimeBox.lean`), since the wired set can be replaced by one vertex.
+
+  *Theorem.* If `Decays(t)` does not hold, then for every `t' > t` and every `n`, for all large `m`, `θ_n(t') ≥ c₁ (t' - t)`. The number `c₁ > 0` depends on `q, α, β, t'` and the dimension only. *Reason:* let `δ = (t' - t)/3`, `K` the number of 2.2 and `N` that of `LGT.UniformSharpness.exists_forall_ge` for `C = 1/K`, a power `p = 1` and the interval `[t + δ, t']`; `N` depends on `n`, not on `m`. If `θ_N(t + δ) ≤ 1/(K N)` for infinitely many `m`, then 2.2 gives `Decays(t)`. So `θ_N(t + δ) > 1/(K N)` for all large `m`, and the second half gives the bound.
 
 **The critical point.** *In Lean:* `LGT.SpaceTime.exists_criticalPoint` (`Net/SpaceTimeCritical.lean`). In every dimension `d ≥ 1` of space there is a real number `t_c` such that `Decays(t)` holds for `t < t_c`, and for `t > t_c` it does not, and `θ_n(t) ≥ c (t - t_c)` in the sense of 2.4, `c > 0` independent of `n` and `m`.
 
 * *Small `t`:* `θ_1 → 0` uniformly in `m`, by the bound on `1 - θ_1`; then 2.2 with `N = 1`.
 * *Large `t`:* `LGT.SpaceTime.half_le_curveProb` (`Net/SpaceTimePeierls.lean`), `θ_n ≥ 1/2` for all `n` and `m`. In a plane of space and time take blocks of one unit of time. A column of the length one has a closed bond with at most the probability `|G| b/q`, and all bonds in space between two neighbouring columns of this length are closed with at most the probability `|G|/a`, both uniformly in `m` and given all others. Peierls' bound of the library for the periodic square lattice does the rest.
-
-*Not yet in Lean:* that `θ_n` does not depend on the torus if it is large compared with `n`, so that "there is a torus" in 2.4 becomes "for all large tori".
 
 **The other side.** 2.4 is a statement with wired boundary. It does not give order on the torus at once, see 4.2.
 
@@ -96,7 +96,22 @@ Write the conditions on the links by duality: `K` knows the outside only through
 
 ### 3.3 Topological order at `h = 0`, for `a < a_c`
 
-*Claim 3.2.* `q²` levels, one in each flux sector, within `C e^{-cL}`, and a uniform gap. *Reason:* let `Z_u(a) = Tr e^{-uH}` in the untwisted Potts model on all states. The density of the bonds in space on the torus with the time `kL`, `k = 1, 2, 3`, is between that for free and for wired boundary in one box of the side of about `L`, and these differ by at most `C a e^{-cL}`, uniformly for all smaller couplings, by 2.2 and 2.3. At `a = 0` the trace is explicit. Integration over the coupling and step (c) of Lemma 1 give one level and a gap. For a twist, `Z_tw ≤ Z`, and `1 - Z_tw/Z` is at most the probability of a cluster that winds around the torus, `C L³ e^{-cL}`. So the same argument that carries the levels from `h = 0` to `h` carries them from `a = 0` to `a`, and the theorem at `h = 0` needs no spectral theory of the dual model.
+**Theorem (in Lean, `LGT.AbelianPotts.exists_criticalCoupling`, `Examples/AbelianTopologicalOrder.lean`).** *Let `G` be a finite abelian group with `q` elements and `b > 0`. There is `a_c ∈ (0, ∞)` such that*
+
+* *for `0 < a < a_c` there are `C` and `c, g > 0`, and for all large `L` the Hamiltonian `a Σ_e (1 - P_e) + b Σ_p (1 - Q_p)` on the gauge-invariant states of the `L × L` torus has `q²` eigenvectors, one in each flux sector, with energies within `C e^{-cL}` of each other, and every gauge-invariant eigenvector with an energy less than `E_1 + g` is a combination of them;*
+* *for `a > a_c` the clusters of the dual Potts model have long-range order with a wired boundary, `θ_n ≥ κ (a - a_c)`, `κ > 0`, for all `n`, all large `m` and all large tori.*
+
+Here `a_c` is defined by the decay of the clusters. That the levels split above `a_c` is not a part of the theorem (4.2), nor is anything at `a_c`. That `a_c/b` depends on `q` only is clear from the scaling of time, but it is not in the Lean statement.
+
+*The proof* needs no spectral theory of the dual model and no integration over the coupling.
+
+1. *Free against wired.* The clusters that do not touch the wired set are at most the free ones (`LGT.HomogeneousClusters.mean_unreached_le`, `Net/ClusterBoundary.lean`). So the probability that two neighbours are joined to each other differs in two large tori by at most `2 θ_n` (`LGT.SpaceTime.joinedProb_le`, `Net/SpaceTimeBox.lean`).
+2. *Traces.* `tr e^{-kH_γ}`, `γ` the twists, is the limit `m → ∞` of the sum over the clusters that fit to the twist (`LGT.PottsTrace.tendsto_trace`, `LGT.SpaceTime.pathSum_twist`).
+3. *Untwisted.* The mean of `Σ_e 1{s_x = s_y}` in the state `e^{-kH}` depends on the time `k` by at most `4L² e^{-cn}`, `n` about `L/8`, for all smaller couplings too. By `LGT.TraceSpectrum.exists_levels_of_mean` the traces at the times `L`, `2L`, `3L` are those of one level up to `e^{-c'L}`, since this is so at `a = 0`.
+4. *Twists.* A cluster that does not fit has a vertex that is joined to the distance `n`. The number of the vertices is proportional to `m`, so one sums over columns of the length one; a column is open with at least the probability `e^{-b}`, given such a connection too (`LGT.SpaceTime.not_isCompatible_le`, `Net/WindingClusters.lean`). So `1 - tr_γ/tr_1 ≤ C L³ e^{-cn}`, and every `H_γ` has one level within `e^{-c'L}` of the same number, and a gap (`LGT.SpaceTime.HasDecay.exists_levels`, `Net/PottsLevels.lean`).
+5. *The gauge theory.* The lowest eigenvector is positive, thus invariant under the global group, and the duality `LGT.AbelianPotts.duality` maps it into the flux sector `γ`.
+
+*Open:* that no local operator distinguishes the `q²` states, or connects two of them. The second part should be exact, as for `ℤ₂`, since a local operator commutes with 't Hooft loops that avoid it.
 
 ### 3.4 Local operators
 
@@ -142,7 +157,7 @@ In the order of the risk that a step fails or is much longer than it looks.
 
 1. **Good shells with coefficients (3.2)**, first for a field `𝔽_p`, with orientations. If this fails, part 2 falls; part 1 does not use it. The test above makes a failure unlikely. *Useful alone:* linking in a box for general coefficients.
 2. **Uniform sharpness (2.1–2.4).** The probability is known; the uniformity in `m` and the order of the limits are mine and not in the source. *Useful alone:* the inequality of O'Donnell, Saks, Schramm and Servedio for monotone measures on a finite set, a statement of a page without geometry, for QICLean; and the sharpness for the quantum Potts model in every dimension. **Done in Lean**, on tori.
-3. **Topological order at `h = 0` (3.3).** Low risk after 2. *This is already a theorem for all finite abelian `G`, and the first milestone I would aim at:* it needs neither shells with coefficients nor insertions. Local indistinguishability at `h = 0` can be had with the clusters of the dual model alone.
+3. **Topological order at `h = 0` (3.3).** *The levels and the gap are done in Lean, the local operators are open.* Low risk after 2. *This is already a theorem for all finite abelian `G`, and the first milestone I would aim at:* it needs neither shells with coefficients nor insertions. Local indistinguishability at `h = 0` can be had with the clusters of the dual model alone.
 4. **No order above `a_c` (4.2).** The uniqueness of the infinite cluster is the largest piece; nothing of infinite volume of this kind is in the library. For step (b) there is a finite-volume version for Ising, `LGT.Ising.exists_sum_excess_le`. Parts 1 and 2 do not wait for it; without it `a_c` is only the end of the exponential decay, and one knows long-range order with wired boundary beyond it.
 5. **The second field**, with 1, Lemma 7 and Lemma 8 in the new form. Long, no new idea expected.
 6. **Local operators (3.4).**

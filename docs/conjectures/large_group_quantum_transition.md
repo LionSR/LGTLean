@@ -1,6 +1,6 @@
 # A first-order quantum phase transition for gauge groups of large order: an assessment
 
-**Status.** December 2026. **Section 2 is proved in Lean**, for every finite group. Section 3, a jump of the slope at finite large `q`, for every finite group, is a complete proof **on paper**; one independent AI reader has checked it and found one step to repair, which is done below; no human expert has read it. In Lean are its combinatorial lemmas 3.3 to 3.5, the sum over the histories with many bad cells, reflection positivity and the chessboard estimate in discrete time, and its last step, Lemma 3.2, which is independent of the model.
+**Status.** December 2026. **Sections 2 and 3 are proved in Lean**, for every finite group: the main theorem is `LGT.GroupElement.exists_corner_large_group` (`Examples/LargeGroupTransition.lean`). Section 3 is the proof on paper that the Lean proof follows; one independent AI reader has checked it and found one step to repair, which is done below. No human expert has read either. Section 4 is open.
 
 **Result.** *For large `q` the ground-state energy per area is not differentiable at one value of `a/b`, and its slope jumps by nearly its largest possible value.* That both phases with their gaps and degeneracies are stable **up to** the transition is a separate and much larger problem, see section 4.
 
@@ -31,17 +31,17 @@ and the lower bound holds for every eigenvector, gauge invariant or not.
 
 *Proof.* `a x + b y ≤ min(2a, b)` in the ground state, and by the lower bound of the form `a' x + b' y ≥ min(2a', b') - √(2a'b'/q)` for **all** couplings. Take `a' = b/2, b' = b` for `x` and `a' = a, b' = 2a` for `y`. ∎
 
-Where the energy is differentiable, `x` is its slope in `a` per plaquette (Hellmann–Feynman; not in Lean, where the statement is on `x` itself). So for a given accuracy `ε` the slope goes from above `2 - ε` to below `ε` in a window of the width `O(b/(ε√q))` about `a = b/2`. **This is a crossover that becomes sharp for `q → ∞`, for abelian and nonabelian groups. It is not a transition at finite `q`**: the slope could still be continuous.
+Where the energy is differentiable, `x` is its slope in `a` per plaquette (Hellmann–Feynman; not in Lean, where the statement is on `x` itself). So for a given accuracy `ε` the slope goes from above `2 - ε` to below `ε` in a window of the width `O(b/(ε√q))` about `a = b/2`. **This is a crossover that becomes sharp for `q → ∞`, for abelian and nonabelian groups. It is not a transition at finite `q`**: these bounds do not exclude that the slope is continuous. That it jumps is section 3.
 
 ## 3. A jump at finite `q`, for every finite group
 
-**Status of this section: a complete proof on paper, read by one independent AI reader and by no human expert, and in Lean up to (3.5), uniformly in the number of the time steps, and in Lemma 3.2.** It replaces an earlier proof for abelian groups, by duality and random clusters, in which a referee found two errors that could be repaired (the reflections of the chessboard estimate, and a case of a line that is cut only once). The present proof follows the link variables themselves in time. It uses no duality, no clusters and no closed time, and `G` need not be abelian.
+**Status of this section: proved in Lean**, as `LGT.GroupElement.exists_corner_large_group`. The text below is the proof on paper, read by one independent AI reader and by no human expert. The Lean proof is the same up to (3.7); from there it takes the way of 3.9. It replaces an earlier proof for abelian groups, by duality and random clusters, in which a referee found two errors that could be repaired (the reflections of the chessboard estimate, and a case of a line that is cut only once). The present proof follows the link variables themselves in time. It uses no duality, no clusters and no closed time, and `G` need not be abelian.
 
-**Theorem 3.1 (paper).** *There are functions `ε(q) → 0`, `q → ∞`, and a number `q₀`, such that for every finite group with `q ≥ q₀` elements, abelian or not, and every `a > 0`, the limit `e(b) = lim_{L→∞} E₀(L)/L²` over the multiples of 4 exists, is concave in `b`, and there is a number `b_c` with `|b_c - 2a| ≤ 4a/√q` such that*
+**Theorem 3.1 (Lean: `LGT.GroupElement.exists_corner_large_group`).** *There are functions `ε(q) → 0`, `q → ∞`, and a number `q₀`, such that for every finite group with `q ≥ q₀` elements, abelian or not, and every `a > 0`, the limit `e(b) = lim_{L→∞} E₀(L)/L²` over all `L` exists, is concave in `b`, and there is a number `b_c` with `|b_c - 2a| ≤ 4a/√q` such that*
 
 *all slopes of `e` before `b_c` are at least `1 - ε(q)`, and all slopes after `b_c` are at most `ε(q)`.*
 
-*Here `E₀(L)` is the lowest energy of the gauge-invariant states on the `L × L` torus.* The slope of `e` in `b` is the density of the excited plaquettes. So `e` has a corner at `b_c`: a first-order transition at zero temperature in the sense of the energy. The proof gives `ε(q) = C q^{-1/1792}`, and `q₀` is astronomically large.
+*Here `E₀(L)` is the lowest energy of the gauge-invariant states on the `L × L` torus.* The slope of `e` in `b` is the density of the excited plaquettes. So `e` has a corner at `b_c`: a first-order transition at zero temperature only in the sense that the energy per plaquette has a corner as a function of the coupling. The theorem in Lean also says that `ε(q) ≤ 1/4` for `q ≥ q₀`, so that `e` is not differentiable at `b_c`, and what this means for the states: for `b < b_c` and `δ > 0`, if `L` is large, **every** gauge-invariant ground state has at least `L² (1 - ε - δ)` excited plaquettes, and for `b > b_c` every one has at most `L² (ε + δ)`. This follows from the slopes, since the energy at another `b'` is at most the mean energy of this state at `b'` (`LGT.GroupElement.IsGroundState.energy_le_add`). The proof gives `ε(q) = C q^{-1/1792}`, and `q₀` is astronomically large.
 
 ### 3.1 The law of the histories
 
@@ -126,7 +126,7 @@ This is where the order `q` of the group enters: *a flat plaquette fixes the val
 
 ### 3.5 The sum
 
-**In Lean:** `LGT.LinkHistory.sum_bad_le` (`Net/LinkHistorySum.lean`), for every number of steps `r` and for abstract links and plaquettes. It is the inequality below before the constants are put in, with `s^{56} = q`, `w = e^{δb/4}`, `x = δa/q`, and any `Λ` that bounds the row sums of the table. **(3.5) itself**, divided by the total weight and with `s^{56} = q`, is `LGT.HistoryCells.closedSum_true_le_mul` (`Examples/HistoryBadCells.lean`), and the step from there to sets of bad cells is `LGT.HistoryCells.closedSum_le_pow_mul`. That (3.6) follows for large `q` and `L ≥ 480`, uniformly in `r`, is only on paper.
+**In Lean:** `LGT.LinkHistory.sum_bad_le` (`Net/LinkHistorySum.lean`), for every number of steps `r` and for abstract links and plaquettes. It is the inequality below before the constants are put in, with `s^{56} = q`, `w = e^{δb/4}`, `x = δa/q`, and any `Λ` that bounds the row sums of the table. **(3.5) itself**, divided by the total weight and with `s^{56} = q`, is `LGT.HistoryCells.closedSum_true_le_mul` (`Examples/HistoryBadCells.lean`), and the step from there to sets of bad cells is `LGT.HistoryCells.closedSum_le_pow_mul`. **(3.6)** in the form `(24/t)^{L³}`, `t^{224} = q`, for `L ≥ 464`, `t^4 ≥ 4928 log t^4` and `r ≥ 4 log q`, is `LGT.HistoryCells.closedSum_true_le_pow` (`Examples/HistoryCoexistence.lean`).
 
 Let all `m` cells over even plaquettes be bad. Choose for each of them a case, and in (δ₁), (δ₂) the link: at most `1 + 1 + 1 + 4 + 4 = 11` choices. Fix the choice; `m_α, …` are the numbers of the cells with each case. The sets (four links) × (slab) of different cells over even plaquettes are disjoint.
 
@@ -171,6 +171,8 @@ By 3.2 and (3.6), sets of bad cells have a probability of at most `u^{|X|}`, `u 
 
 *The exponent `1/4`.* In a plane every wall between an ordered cell and another one has a bad cell at one of its ends, and one bad cell can serve four walls. So a contour with `k` walls has at least `k/4` bad cells, and its probability is at most `(2u^{1/4})^k`. The library assumes `u^{4|X|}` in place of `u^{|X|}` (`LGT.Potts.HasFewMixedCubes`), which is the same after `u → u^{1/4}`.
 
+**In Lean** (3.7) is `LGT.HistoryCells.flat_excited_le`, and the statement for arbitrary times, for the discrete law and any two steps, is `LGT.HistoryCells.flat_excited_le_two` (`Examples/HistoryTwoTimes.lean`). There `e^{tM}` is a power of the symmetric positive semidefinite matrix of a step, and the function of the number of steps is decreasing by the same argument (`LGT.TwoTimes.trace_le`), so no limit of small steps is needed.
+
 *For arbitrary times the same holds with `2κ`.* Let `f_p(t) = 1{p is flat at the time t}` in the law of the histories in continuous time, and `F(t) = ⟨f_p(0) f_p(t)⟩ = Z⁻¹ Tr(Q_p e^{tM} Q_p e^{(T-t)M})`. In a basis of eigenvectors this is a sum of functions `c e^{tx + (T-t)y}`, `c ≥ 0`. So `F` is convex, and symmetric about `T/2`, hence decreasing on `[0, T/2]`. Therefore for `0 ≤ s ≤ τ`
 
 `⟨f_p(0)(1 - f_p(s))⟩ = F(0) - F(s) ≤ F(0) - F(τ) ≤ κ`,
@@ -179,7 +181,7 @@ and `⟨f_p(0)(1 - f_{p'}(nτ + s))⟩ ≤ ⟨f_p(0)(1 - f_{p'}(nτ))⟩ + ⟨f_
 
 ### 3.7 From coexistence to the jump
 
-Let `Y = (NT)⁻¹ Σ_p ∫ f_p(t) dt ∈ [0, 1]`. By 3.6 `⟨Y(1 - Y)⟩ ≤ 2κ`, for all `b ∈ [a, 4a]`, `L ≥ 480`.
+Let `Y = (NT)⁻¹ Σ_p ∫ f_p(t) dt ∈ [0, 1]`. By 3.6 `⟨Y(1 - Y)⟩ ≤ 2κ`, for all `b ∈ [a, 4a]`, `L ≥ 480` (in Lean for the discrete law: `LGT.HistoryCells.sum_density_le_of_large`).
 
 **Lemma 3.2 (Lean: `LGT.PressureJump.exists_jump`, `Net/PressureJump.lean`).** *Let `ν_n` be finite measures on `[0, 1]`, not zero, `V_n → ∞`, `Z_n(b) = ∫ e^{bV_n y} dν_n(y)`, and let `V_n⁻¹ log Z_n(b) → f(b)` for all `b` in an interval `(A, B)`. Let `0 < η < 1/2`, and for every such `b` let `⟨y(1 - y)⟩ ≤ η²/2` in the law `Z_n(b)⁻¹ e^{bV_n y} ν_n`, for large `n`. Then there is `c ∈ [A, B]` such that all slopes `(f(y) - f(x))/(y - x)` with `x < y < c` are at most `η`, and all with `c < x < y` are at least `1 - η`.*
 
@@ -195,17 +197,49 @@ In the application `V = NT`, `ν` is the image under `Y` of the measure on the h
 
 **Can one take first `L → ∞` at a fixed temperature and then `T → 0`?** With this proof not directly: the values at the time `0` cost `q^{2N}`, which is small against `v^{-m}` only if the number of the time steps is large, here at least 480. For a fixed number `L₀ ≥ 480` of steps the bound (3.6) holds, but Peierls' argument would have to be adapted to a torus with different sides. `T = Lτ` is shorter for the ground state.
 
-### 3.9 What has to be built in Lean
+### 3.9 The passage to the energy in Lean
 
-1. Lemmas 3.3, 3.4, 3.5: done, for abstract links and plaquettes. The square torus has four links in each plaquette, two plaquettes at each link and `K = 7`.
-2. The sum (3.5), for every `r`: done, before the constants are put in.
-3. Reflection positivity and (3.2) in discrete time: done. (3.5) with `s^{56} = q`: done. The inequality (3.6) of numbers, and Peierls' argument, stated for an abstract law with `P(X bad) ≤ u^{|X|}`: not yet.
-4. The limit `r → ∞` in (3.6), 3.6, 3.7 and the limit `e(b)`.
+Up to the bound of `⟨Y(1 - Y)⟩` the Lean proof is the one above, for the law in discrete time with `r` steps in each slab. After that it avoids the exponential `e^{tM}` and all uniformity in `b`.
+
+1. *A positive eigenvector.* `M = a Σ_e P_e + b Σ_p Q_p` has an eigenvector `ψ > 0`, `Mψ = λψ` (`LGT.LinkPotential.exists_isTop`). `E₀(L) = 2aL² + bL² - λ` is the lowest energy of the gauge-invariant states (`LGT.GroupElement.IsGroundState.isTop`): the mean of `ψ` over the gauge transformations is gauge invariant and positive, and the absolute value of any eigenvector `φ` with the eigenvalue `μ` satisfies `μ|φ| ≤ M|φ|` pointwise, so `μ ≤ λ`.
+2. *Many steps.* The matrix `S` of a step satisfies `e^{(λ-ε)/r} ψ ≤ Sψ ≤ e^{(λ+ε)/r} ψ` for large `r` (`LGT.LinkStep.eventually_step`; time in units of a slab). With nonnegative matrix elements and positivity of `S` this bounds the trace of its powers on both sides, up to the number of the configurations (`LGT.PositiveEigenvector.trace_pow_le`, `LGT.PositiveEigenvector.le_trace_pow`). So `log Z_r = Lλ` up to an error `1 + 2L² log q` (`LGT.HistoryCells.eventually_log_sum`).
+3. *The limit `L → ∞`, over all `L`.* Products of the positive eigenvectors of blocks, and `1` on the links that remain, are positive functions `Φ` with `cΦ ≤ MΦ ≤ c'Φ`, so `c ≤ λ ≤ c'` (`LGT.LinkPotential.IsTop.tile`, `LGT.TorusDensity.exists_tendsto`). No boundary terms have to be estimated in a quadratic form.
+4. *The jump.* Lemma 3.2 holds along every filter. It is used along the iterated one, first `r → ∞` and then `L → ∞` (`LGT.HistoryCells.iterated`), so pointwise limits in `b` are enough (`LGT.HistoryCells.exists_jump_eigenvalue`).
+
+### 3.10 `d ≥ 3` space dimensions (outline on paper)
+
+**Status: an outline, not in Lean and not checked by a second reader.** On `(ℤ/L)^d` each link is in `k = 2(d - 1)` plaquettes, and there are `d` links and `d(d-1)/2` plaquettes at each vertex. The two trial states have the energies `a d (1 - 1/q)` and `b d(d-1)/2 (1 - 1/q)` for each vertex. They are equal at `b = 2a/(d - 1)`.
+
+*The two-sided bound.* Give each plaquette the part `a/k` of the electric term of its four links. The proof of section 2 gives, for each plaquette,
+
+`min(2a/(d-1), b) - √(2ab/((d-1)q)) ≤ E₀/|P| ≤ min(2a/(d-1), b)`.
+
+*The corner.* The same proof should work with these changes.
+
+* A cell is a unit cube of `(ℤ/L)^d` and a slab, in place of a plaquette and a slab. A single plaquette is not enough for `d ≥ 3`: the reflections in planes through vertices do not carry it to all planes parallel to it. A cube is *ordered* if all its links are the same at the two times and all its plaquettes are flat at both, *disordered* if all its links differ and none of its plaquettes is flat, and bad otherwise. Neighbouring cubes have a link in common, so there is still a bad cell between the two kinds. The plaquettes in a cube are connected through common links, and of two with a common link not one can be ordered and the other disordered. So a bad cube has a bad plaquette in the sense of 3.2.
+* The planes of the reflections contain plaquettes. Given the histories of the links in the planes, the two halves are still independent.
+* The cubes at even vertices have no links in common: `(L/2)^d` of them in each slab in place of the even plaquettes. The choice of a bad plaquette in each is a constant factor for each cube.
+* Lemma 3.3 holds with `1 + 3k` in place of 7, with at most `k + 1` special values, and Lemma 3.4 with `max(bk/4, a) |E|` on the right. Lemma 3.5 does not change. The number of the slabs that is needed depends on `d`.
+
+That in `d ≥ 3` the flat plaquettes are not independent (five flat faces of a cube make the sixth one flat) does not matter: only an upper bound of the sum over the histories is used, and in it only that a flat plaquette fixes the value of its last link. The result would be a corner at `b_c ≈ 2a/(d - 1)`, for all finite groups with `q ≥ q₀(d)`, with `ε = C_d q^{-κ_d}`, `κ_d > 0`.
 
 ## 4. What this does not give
 
+Nothing here is on gaps, on the number of the ground states, or on the string tension.
+
 * The `q²` levels with exponentially small distances for all `a < a_c`, one gapped ground state for all `a > a_c`, and both at `a_c`. Away from the transition by a fixed amount an expansion should do; up to it one needs the theory of Pirogov and Sinai, with metastable free energies, in continuous time. The theorem of C. Borgs, R. Kotecký and D. Ueltschi (Commun. Math. Phys. 181 (1996), abstract read) is of this type, for small quantum perturbations of a classical Hamiltonian. `P_e` and `Q_p` do not commute, but `‖P_e Q_p‖ = q^{-1/2}`, so the two families are nearly orthogonal, and a version of that theory should apply. I did not find it stated for this model.
 * The rate at which `a_c(L)` converges, `q₀` of a realistic size.
+
+### 4.1 The levels up to the corner (a plan)
+
+**Status: a plan, not a proof.** Let `G` be abelian, `q` large and `b > b_c`, the side with flat plaquettes. The sharpness of the transition of the random clusters (`Net/SpaceTimeSharpness.lean`) gives exponential decay on the whole side of its own critical point where the clusters are finite. By itself it does not say that this point is `b_c`: just after `b_c` the corner gives only a small density of the excited plaquettes, and not the absence of long connections. The contours of 3.6 should give exponential decay directly, for every `b > b_c`:
+
+1. *Nearly no flat plaquettes is exponentially improbable.* Let `b_c < b' < b`. By the slopes of the pressure `f`, `ρ_b(Y ≤ 1/4) ≤ exp(-V((3/4 - ε)(b - b') - o(1)))`, since `∫_{y ≤ 1/4} e^{bVy} dν ≤ e^{(b-b')V/4} Z(b')`.
+2. *Some cell is ordered*, up to a probability `e^{-cV}`: if none is and `Y > 1/4`, at least a fixed part of all cells is bad, and the chessboard estimate bounds this by `2^V u^{cV}`.
+3. *Contours.* If the cell at `0` is in a connected set of cells that are not ordered, with a diameter of at least `R`, and some cell is ordered, there is a connected set of at least `cR` bad cells near it, or one of at least `cL` that goes around the torus. This has at most the probability `C (C u^{c})^R + L³ (C u^{c})^L`.
+4. So connections by cells that are not ordered decay exponentially, for each `b > b_c`, uniformly in `L`. The clusters of the dual Potts model between two distant points need such a connection, up to a step that has to be written: in an ordered cell the clusters can still have pieces.
+
+What then has to follow from the decay, the `q²` lowest levels at exponentially small distances and a gap above them, is the argument of `z2_two_fields.md` and `abelian_groups_topological_order.md`, for `ℤ₂` in Lean and for other abelian groups on paper. The other side, `b < b_c`, needs the same with ordered and disordered cells exchanged. The rates depend on `b - b_c` only through the volumes from which step 1 is useful. **At `b_c` itself nothing follows**: the number of the ground states there, and gaps above them, need the balance of two metastable phases at finite `L`, that is Pirogov–Sinai theory.
 
 ## 5. Literature
 

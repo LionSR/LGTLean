@@ -27,8 +27,9 @@ The mean of a product of operators `Z_e` and `X_e` in a square of a fixed size, 
 links that fits into both (`LGT.Z2.exists_influence_le`).
 
 **Limits.** The limit is given on the products of `Z_e` and `X_e`, which span the local operators.
-That it is a ground state of the dynamics of the infinite plane, with a gap, is not proved here, and
-nothing is said about other ground states in the infinite plane.
+That it is a gapped ground state of the dynamics of the infinite plane is proved in
+`LGTLean/Examples/Z2Square/PlaneState.lean`. Nothing is said about other ground states in the
+infinite plane.
 -/
 
 open Finset Matrix Filter
@@ -444,24 +445,29 @@ theorem exists_abs_twoTimeMean_sub_limitMean_le {κ β J : ℝ} (hκ : 0 < κ) (
   filter_upwards [eventually_ge_atTop L] with n hn
   exact H L (n + 1) hL (by omega) s hs P Q hPQ v 0
 
+/-- **The expectation of a product in the limit**, for every sign of the second field: the flip of
+all links maps the field `h` to `-h` and gives a sign for each `Z_e`. -/
+def limitExpectation (κ b J h : ℝ) (P Q : Finset ((ℕ × ℕ) × Bool)) : ℝ :=
+  if 0 ≤ h then limitMean κ b J h P Q else (-1) ^ P.card * limitMean κ b J (-h) P Q
+
 /-- **One limit for the four levels.** `l` is the critical value of the `ℤ₂` gauge theory. For every
-`a < l |β|` and `J > 0` there is `h₀ > 0` such that for all `|h| ≤ h₀` there are numbers `ω(P, Q)`,
-for all finite patterns of links, with: for all large `L` there are four orthonormal low states as
-in `LGT.Z2.exists_stableLocalOrder`, and the matrix of `Π_{e ∈ P} Z_e Π_{e ∈ Q} X_e` between them,
-at every place `v`, is `ω(P, Q)` times the identity up to `C_r e^{-c_r L}`, for patterns in a square
-of side `r`. The constants do not depend on `h`. -/
+`a < l |β|` and `J > 0` there is `h₀ > 0` such that for all `|h| ≤ h₀` the numbers `ω(P, Q) =
+LGT.Z2.limitExpectation`, for all finite patterns of links, satisfy: for all large `L` there are
+four orthonormal low states as in `LGT.Z2.exists_stableLocalOrder`, and the matrix of `Π_{e ∈ P} Z_e
+Π_{e ∈ Q} X_e` between them, at every place `v`, is `ω(P, Q)` times the identity up to `C_r e^{-c_r
+L}`, for patterns in a square of side `r`. The constants do not depend on `h`. -/
 theorem exists_limitExpectation : ∃ l : ℝ, 0 < l ∧ ∀ {a β : ℝ}, 0 < a → β < 0 →
     (HasTopologicalOrder a (2 * |β|) ↔ a < l * |β|) ∧
       (a < l * |β| → ∀ J : ℝ, 0 < J → ∃ h₀ > 0, ∃ C c g : ℝ, 0 < c ∧ 0 < g ∧ ∃ L₀ : ℕ,
         ∃ (C' c' : ℕ → ℝ) (L' : ℕ → ℕ), (∀ r, 0 < c' r) ∧ ∀ h : ℝ, |h| ≤ h₀ →
-          ∃ ω : Finset ((ℕ × ℕ) × Bool) → Finset ((ℕ × ℕ) × Bool) → ℝ,
           ∀ (L : ℕ) [NeZero L], L₀ ≤ L →
             ∃ ψ : Fin 4 → StateSpace (ZMod L × ZMod L) ((ZMod L × ZMod L) × Bool),
               IsLowStates L a (2 * |β|) J h C c g ψ ∧
               ∀ r, L' r ≤ L → ∀ (v : ZMod L × ZMod L) (P Q : Finset ((ℕ × ℕ) × Bool)),
                 (∀ e ∈ P ∪ Q, e.1.1 < r ∧ e.1.2 < r) → ∀ i j,
                   ‖stateInner L (ψ i) (localProduct (P.image (linkAt v)) (Q.image (linkAt v))
-                    (ψ j)) - if i = j then (ω P Q : ℂ) else 0‖ ≤
+                    (ψ j)) - if i = j then (limitExpectation a (2 * |β|) J h P Q : ℂ)
+                      else 0‖ ≤
                       C' r * Real.exp (-(c' r * L))) := by
   obtain ⟨l, hl, H⟩ := exists_topologicalOrder_iff
   refine ⟨l, hl, fun {a β} ha hβ ↦ ⟨(H ha hβ).1, fun h1 J hJ ↦ ?_⟩⟩
@@ -509,10 +515,12 @@ theorem exists_limitExpectation : ∃ l : ℝ, 0 < l ∧ ∀ {a β : ℝ}, 0 < a
   refine ⟨min h₂ h₃, lt_min hh₂ hh₃, 1, c, g, hc, hg, L₀, fun r ↦ C₁ r + C₂ r,
     fun r ↦ min (c₁ r) (c₂ r), fun r ↦ max r (max (L₁ r) (L₂ r)),
     fun r ↦ lt_min (hc₁ r) (hc₂ r), fun h hh ↦ ?_⟩
-  rcases le_total 0 h with h0 | h0
-  · exact ⟨limitMean a b J h, key h ⟨h0, (le_abs_self h).trans hh⟩⟩
-  · refine ⟨fun P Q ↦ (-1) ^ P.card * limitMean a b J (-h) P Q, fun L _ hL ↦ ?_⟩
-    obtain ⟨ψ, h2, h3⟩ := key (-h) ⟨neg_nonneg.2 h0, (neg_le_abs h).trans hh⟩ L hL
+  rcases le_or_gt 0 h with h0 | h0
+  · simp only [limitExpectation, ite_eq_left h0]
+    exact key h ⟨h0, (le_abs_self h).trans hh⟩
+  · simp only [limitExpectation, ite_eq_right h0.not_ge]
+    intro L _ hL
+    obtain ⟨ψ, h2, h3⟩ := key (-h) ⟨neg_nonneg.2 h0.le, (neg_le_abs h).trans hh⟩ L hL
     refine ⟨fun i ↦ flipLinks (ψ i), ?_, fun r hr v P Q hPQ i j ↦ ?_⟩
     · have h4 := h2.flip
       rwa [neg_neg] at h4
