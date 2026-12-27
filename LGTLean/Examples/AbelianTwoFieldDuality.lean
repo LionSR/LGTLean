@@ -492,12 +492,24 @@ theorem isNearLink_crossing {v : ZMod L × ZMod L} (hL : 200 ≤ L) {e : TorusLi
     rw [add_sub_cancel_right, add_sub_cancel_right]
     refine Prod.ext ?_ ?_ <;> push_cast <;> ring
 
-/-- **The levels, the gap and the local operators near the other axis**, for decaying clusters of
-the Potts model with `|G|` colours. -/
-theorem exists_orderedLevels_dual {h' b J κ : ℝ}
+/-- The multiple of the identity as which `X(u, f)` acts in the levels near the other axis. -/
+def dualMean (a b J h : ℝ) (u : TorusLink L L → Dual G) (f : TorusLink L L → G) : ℂ :=
+  pairing (dualShift u) f⁻¹ * twoPoint h J b a (insMatrix (dualChar f) (dualShift u)) 1
+
+/-- **The levels and the products of characters and translations near the other axis**, for decaying
+clusters of the Potts model with `|G|` colours. -/
+theorem exists_shiftLevels_dual {h' b J κ : ℝ}
     (H : SpaceTime.HasDecay (Dual (Dual G)) 2 h' J κ) (hh' : 0 < h') (hb : 0 < b) (hJ : 0 < J)
     (hκ : 0 < κ) : ∃ a₀ c : ℝ, 0 < a₀ ∧ 0 < c ∧ ∃ L₀ : ℕ, ∀ (L : ℕ) [NeZero L], L₀ ≤ L →
-      ∀ h ∈ Set.Ioc 0 h', ∀ a ∈ Set.Icc 0 a₀, HasOrderedLevels G L a b J h 1 c c := by
+      ∀ h ∈ Set.Ioc 0 h', ∀ a ∈ Set.Icc 0 a₀,
+        ∃ (E₀ : ℝ) (E : Fin (Fintype.card G ^ 2) → ℝ)
+          (ψ : Fin (Fintype.card G ^ 2) → (TorusLink L L → G) → ℂ),
+          (∀ i j, dot (ψ i) (ψ j) = if i = j then 1 else 0) ∧
+          AreLowLevels G L a b J h 1 c c E₀ E ψ ∧
+          ∀ (v : ZMod L × ZMod L) (u : TorusLink L L → Dual G) (f : TorusLink L L → G),
+            (∀ e, u e ≠ 1 → IsInSquare v e) → (∀ e, f e ≠ 1 → IsInSquare v e) → ∀ i j,
+              ‖dot (ψ i) (AbelianPotts.linkShift u f (ψ j)) -
+                if i = j then dualMean a b J h u f else 0‖ ≤ Real.exp (-(c * L)) := by
   obtain ⟨a₀, c, ha₀, hc, L₀, hlev⟩ := exists_shiftLevels_near H hh' hJ hb hκ
   refine ⟨a₀, c, ha₀, hc, max L₀ 200, fun L _ hL h hh a ha ↦ ?_⟩
   obtain ⟨E₀, E, ψ, h0, ⟨h1, h2, h3⟩, h4⟩ := hlev L ((le_max_left _ _).trans hL) h hh a ha
@@ -510,9 +522,7 @@ theorem exists_orderedLevels_dual {h' b J κ : ℝ}
   have hop : ∀ f, D (twoFieldOperator G L a b J h f) = twoFieldOperator (Dual G) L h J b a (D f) :=
     fourier_twoFieldOperator a b J h
   refine ⟨E₀, fun i ↦ E (σ i), fun i ↦ D.symm (ψ (σ i)), fun i j ↦ ?_, ⟨?_, fun i ↦ ⟨?_, ?_⟩,
-    fun φ hφ μ hμ ↦ ?_⟩, fun v R A hR hA ↦ exists_norm_localOperator_sub_le (v := v)
-      (M := fun u f ↦ pairing (dualShift u) f⁻¹ *
-        twoPoint h J b a (insMatrix (dualChar f) (dualShift u)) 1) (fun u f hu hf i j ↦ ?_) hR hA⟩
+    fun φ hφ μ hμ ↦ ?_⟩, fun v u f hu hf i j ↦ ?_⟩
   · rw [← dot_fourier, hDψ, hDψ, h0]
     exact if_congr σ.injective.eq_iff rfl rfl
   · exact (h1.comp σ σ.injective).map' D.symm.toLinearMap D.symm.ker
@@ -536,13 +546,23 @@ theorem exists_orderedLevels_dual {h' b J κ : ℝ}
         rw [dualChar, h5, inv_one, orient_eq_one.2 rfl, evalChar_one]))
     have h5 := h4 _ (dualChar f) (dualShift u) hf' hu' (σ i) (σ j)
     rw [← dot_fourier, fourier_linkShift, hDψ, hDψ, dot_smul_right]
-    have h6 : (if i = j then pairing (dualShift u) f⁻¹ *
-        twoPoint h J b a (insMatrix (dualChar f) (dualShift u)) 1 else 0) =
+    have h6 : (if i = j then dualMean a b J h u f else 0) =
         pairing (dualShift u) f⁻¹ * if σ i = σ j then
           twoPoint h J b a (insMatrix (dualChar f) (dualShift u)) 1 else 0 := by
-      simp only [σ.injective.eq_iff, mul_ite, mul_zero]
+      simp only [σ.injective.eq_iff, mul_ite, mul_zero, dualMean]
     rw [h6, ← mul_sub, norm_mul, norm_pairing, one_mul]
     exact h5
+
+/-- **The levels, the gap and the local operators near the other axis**, for decaying clusters of
+the Potts model with `|G|` colours. -/
+theorem exists_orderedLevels_dual {h' b J κ : ℝ}
+    (H : SpaceTime.HasDecay (Dual (Dual G)) 2 h' J κ) (hh' : 0 < h') (hb : 0 < b) (hJ : 0 < J)
+    (hκ : 0 < κ) : ∃ a₀ c : ℝ, 0 < a₀ ∧ 0 < c ∧ ∃ L₀ : ℕ, ∀ (L : ℕ) [NeZero L], L₀ ≤ L →
+      ∀ h ∈ Set.Ioc 0 h', ∀ a ∈ Set.Icc 0 a₀, HasOrderedLevels G L a b J h 1 c c := by
+  obtain ⟨a₀, c, ha₀, hc, L₀, hlev⟩ := exists_shiftLevels_dual H hh' hb hJ hκ
+  refine ⟨a₀, c, ha₀, hc, L₀, fun L _ hL h hh a ha ↦ ?_⟩
+  obtain ⟨E₀, E, ψ, h0, h1, h2⟩ := hlev L hL h hh a ha
+  exact ⟨E₀, E, ψ, h0, h1, fun v R A hR hA ↦ exists_norm_localOperator_sub_le (h2 v) hR hA⟩
 
 variable (G) in
 /-- **Topological order near both axes, up to the critical points, for every finite abelian gauge

@@ -50,6 +50,7 @@ import LGTLean.Examples.AbelianTopologicalOrder
 import LGTLean.Examples.AbelianTwoFieldDuality
 import LGTLean.Examples.AbelianTwoFieldOrder
 import LGTLean.Examples.AbelianTwoFieldPlane
+import LGTLean.Examples.AbelianTwoFieldPlaneDual
 import LGTLean.Examples.AbelianVolumeLimit
 import LGTLean.Examples.AddedFermionAreaLaw
 import LGTLean.Examples.AddedFermionTerms
