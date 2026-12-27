@@ -15,9 +15,11 @@ For the group `ℤ₂` topological order in the sense of `LGTLean/Examples/Abeli
 at the couplings `2κ` and `2b` of the projections is equivalent to that of
 `LGTLean/Examples/Z2Square/TopologicalOrder.lean` for `κ Σ_e (1 - X_e) - b Σ_p W_p`.
 
-* `LGT.Z2.exists_abelian_topologicalOrder_iff`: so **the critical coupling of
-  `LGT.AbelianPotts.exists_criticalCoupling_iff` for `ℤ₂` is the critical value `l` of the Ising
-  model**, and there is no topological order at the critical point.
+* `LGT.Z2.exists_abelian_topologicalOrder_iff`: with one number `l`, topological order in either
+  sense is equivalent to `κ < l b/2`. So **for `ℤ₂` the critical couplings of
+  `LGT.AbelianPotts.exists_criticalCoupling_iff` and of `LGT.Z2.exists_topologicalOrder_iff` are the
+  same point**, `a_c = (l/2) b'` for the couplings `a = 2κ` and `b' = 2b` of the projections, and
+  there is no topological order at this point.
 
 The two critical points are found by different methods, here from the exploration of random clusters
 and there from the inequalities for Ising spins.
@@ -422,7 +424,7 @@ theorem exists_abelian_topologicalOrder_iff : ∃ l : ℝ, 0 < l ∧ ∀ {a β :
         (div_lt_div_of_pos_right (mul_lt_mul_of_pos_left h1'' two_pos) hb)
       linarith
     refine (h3 _ (by positivity) (lt_of_lt_of_le (mul_lt_mul_of_pos_left h1' two_pos) ?_)).1
-    exact not_lt.1 fun h5 ↦ (h4 _ h5).2 hdec
+    exact not_lt.1 fun h5 ↦ (h4 _ h5).2.2 hdec
 
 end LGT.Z2
 
