@@ -77,6 +77,7 @@ import LGTLean.Examples.ChargeDecay
 import LGTLean.Examples.ChargeDecayTorus
 import LGTLean.Examples.CircleCriticalCoupling
 import LGTLean.Examples.CircleDeconfinement
+import LGTLean.Examples.CircleLaw
 import LGTLean.Examples.CircleMonotone
 import LGTLean.Examples.CircleTrace
 import LGTLean.Examples.ClassPreservingWilsonLoops
@@ -306,6 +307,7 @@ import LGTLean.Examples.LargeAbelianPhaseDiagram
 import LGTLean.Examples.LargeAbelianPhases
 import LGTLean.Examples.LargeAbelianTwoPhases
 import LGTLean.Examples.LargeGroupCrossover
+import LGTLean.Examples.LargeGroupHiggsLine
 import LGTLean.Examples.LargeGroupPlaneStates
 import LGTLean.Examples.LargeGroupTransition
 import LGTLean.Examples.LargeGroupTwoFields
@@ -351,7 +353,10 @@ import LGTLean.Examples.MasslessWalls
 import LGTLean.Examples.MatterBadCells
 import LGTLean.Examples.MatterCells
 import LGTLean.Examples.MatterClustering
+import LGTLean.Examples.MatterEnergyDensity
 import LGTLean.Examples.MatterLatticePlanar
+import LGTLean.Examples.MatterPhases
+import LGTLean.Examples.MatterPressure
 import LGTLean.Examples.MatterReflections
 import LGTLean.Examples.MesonBand
 import LGTLean.Examples.MesonEnergies
@@ -704,6 +709,7 @@ import LGTLean.Examples.TorusWindingLoops
 import LGTLean.Examples.TwistedIsingTrace
 import LGTLean.Examples.TwoColourDensity
 import LGTLean.Examples.U1Square
+import LGTLean.Examples.UnitaryGauge
 import LGTLean.Examples.UnitaryLogarithm
 import LGTLean.Examples.VacuumAreaLawTorus
 import LGTLean.Examples.VillainApproximation
@@ -2433,6 +2439,7 @@ import LGTLean.Net.VacuumLimitSpectrum
 import LGTLean.Net.VacuumPenalty
 import LGTLean.Net.ValenceBondCubic
 import LGTLean.Net.ValenceBondIndependence
+import LGTLean.Net.VariableRates
 import LGTLean.Net.VariationalPrinciple
 import LGTLean.Net.VectorizedThermal
 import LGTLean.Net.WeakLimit

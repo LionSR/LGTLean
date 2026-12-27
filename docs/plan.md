@@ -3241,10 +3241,15 @@ Stage 16, started:
   `Examples/{LargeAbelianPhaseDiagram,AbelianGroundState,AbelianStringTension}.lean`; without gauge theory
   `Net/{SeparatedBadCells,TwistedBadCells,TwistProbability,TwistTension,TimeTwist,PottsSiteMeans,OrderedPottsLevels}.lean`,
   `Net/{OrderedInvariantLevel,WiredExploration,FlatGradient,SeparatingSpins,CellBoundary,InnerCells,WiredCells}.lean`,
-  `Net/{WiredTori,RejoinedDecay}.lean`, which belong in QICLean). Next: a second field: corners
-  of the energy between the three regimes of `LGT.GroupElement.exists_groundEnergy_two_fields`
-  (`Examples/LargeGroupTwoFields.lean`, plan in `docs/conjectures/large_group_two_fields.md`), and one ground state with
-  a gap for small `h` on the confined side
+  `Net/{WiredTori,RejoinedDecay}.lean`, which belong in QICLean). Next: one ground state with
+  a gap for a small second field on the confined side
+- [x] **with a second field and charges, for every finite group of large order**: three regimes,
+  `LGT.GroupElement.exists_groundEnergy_two_fields` (`Examples/LargeGroupTwoFields.lean`), and one corner of the energy
+  between confinement and the Higgs regime, `LGT.GroupElement.exists_confinement_higgs`
+  (`Examples/{LargeGroupHiggsLine,UnitaryGauge,MatterEnergyDensity,MatterPressure,MatterPhases,MatterBadCells}.lean`,
+  `Examples/{MatterReflections,MatterCells,CellChessboard,CircleLaw}.lean`, `Net/{VariableRates,CellHistories}.lean`,
+  `Net/CellHistorySum.lean`). Next: the line of these corners ends, with a path of uniform gap around its end, section 7
+  of `docs/conjectures/large_group_two_fields.md`; two ground states of the infinite plane at the corner
 - [x] a first-order transition in finite volume for finite abelian groups of large order with the electric energy
   `a Σ_e (1 - P_e)`, without the magnetic term: `LGT.GroupElement.exists_first_order_transition`
   (`Examples/AbelianFirstOrder.lean`; the Potts model without gauge theory in
