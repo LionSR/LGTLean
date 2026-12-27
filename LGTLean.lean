@@ -226,6 +226,8 @@ import LGTLean.Examples.GlueballSquareLattice
 import LGTLean.Examples.GraphFermionNetwork
 import LGTLean.Examples.HalfFillingRing
 import LGTLean.Examples.HiggsStringBreaking
+import LGTLean.Examples.HistoryBadCells
+import LGTLean.Examples.HistoryChessboard
 import LGTLean.Examples.HoppingNumbers
 import LGTLean.Examples.InvariantVacuumU1
 import LGTLean.Examples.IsingCriterionPhase
@@ -2048,6 +2050,7 @@ import LGTLean.Net.RandomCluster
 import LGTLean.Net.RankOneLie
 import LGTLean.Net.RealSpectrumLimit
 import LGTLean.Net.RedundantInformation
+import LGTLean.Net.ReflectedProducts
 import LGTLean.Net.ReflectionMaximum
 import LGTLean.Net.ReflectionPositivity
 import LGTLean.Net.ReflectionProjection
@@ -2143,6 +2146,9 @@ import LGTLean.Net.SiteProducts
 import LGTLean.Net.SiteRelabelling
 import LGTLean.Net.SiteTail
 import LGTLean.Net.SmearedOperator
+import LGTLean.Net.SpaceTimeCritical
+import LGTLean.Net.SpaceTimePeierls
+import LGTLean.Net.SpaceTimeSharpness
 import LGTLean.Net.SpaceTimeTorus
 import LGTLean.Net.SparseGraph
 import LGTLean.Net.SpectralSubspace
@@ -2201,6 +2207,7 @@ import LGTLean.Net.TwistedPotts
 import LGTLean.Net.TwoBoxes
 import LGTLean.Net.TwoPhaseShift
 import LGTLean.Net.UniformCutoff
+import LGTLean.Net.UniformDecay
 import LGTLean.Net.UniformSharpness
 import LGTLean.Net.UnitaryCenter
 import LGTLean.Net.UnitaryEquivalence
