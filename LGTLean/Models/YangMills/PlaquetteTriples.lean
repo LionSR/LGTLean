@@ -267,7 +267,7 @@ include hJ
 
 omit [μ.IsMulLeftInvariant] in
 /-- `tr U_p` multiplies the wave functions by the trace of the holonomy. -/
-theorem IsLinkBasis.coeFn_loopOperator (p : PlaquetteIndex L D) (s : Bool)
+theorem IsLinkBasis.coeFn_loopOperator_orientedSteps (p : PlaquetteIndex L D) (s : Bool)
     (ψ : ConfigL2 ((Fin D → ZMod L) × Fin D) κ) :
     J (hb.loopOperator (orientedSteps p s) ψ) =ᵐ[Measure.pi fun _ ↦ μ]
       fun u ↦ plaquetteTrace D₀ p s u * J ψ u := by
@@ -370,8 +370,8 @@ theorem IsLinkBasis.inner_magnetic_plaquettes (hL : 3 ≤ L)
     (β r * (plaquetteTrace D₀ p (!s) u * plaquetteTrace D₀ r false u * plaquetteTrace D₀ q s' u) +
       star (β r) * (plaquetteTrace D₀ p (!s) u * plaquetteTrace D₀ r true u *
         plaquetteTrace D₀ q s' u))) (by
-    filter_upwards [hω', hb.coeFn_loopOperator hJ p s (ketL2 fun _ ↦ o),
-      hb.coeFn_loopOperator hJ q s' (ketL2 fun _ ↦ o),
+    filter_upwards [hω', hb.coeFn_loopOperator_orientedSteps hJ p s (ketL2 fun _ ↦ o),
+      hb.coeFn_loopOperator_orientedSteps hJ q s' (ketL2 fun _ ↦ o),
       hb.coeFn_magneticOperator hJ β (hypercubicSquares L D)
         (hb.loopOperator (orientedSteps q s') (ketL2 fun _ ↦ o))] with u k1 k2 k3 k4
     have k5 : magneticValue D₀ β (hypercubicSquares L D) u =
