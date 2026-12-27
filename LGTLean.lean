@@ -1727,6 +1727,7 @@ import LGTLean.Net.HeatBathHamiltonian
 import LGTLean.Net.HeightMoves
 import LGTLean.Net.HeightRecursion
 import LGTLean.Net.HermitianNorm
+import LGTLean.Net.HomogeneousClusters
 import LGTLean.Net.HopRepresentation
 import LGTLean.Net.HoppingGraph
 import LGTLean.Net.HoppingLie
