@@ -1772,6 +1772,7 @@ import LGTLean.Net.FixedProjection
 import LGTLean.Net.FlowComparison
 import LGTLean.Net.FlowConvergence
 import LGTLean.Net.FormCompactness
+import LGTLean.Net.FreeBox
 import LGTLean.Net.GNSFlow
 import LGTLean.Net.GNSHamiltonian
 import LGTLean.Net.GapAverage
