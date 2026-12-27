@@ -219,7 +219,7 @@ theorem extendMatrix_loopMatrix {W E' : Type*} [Fintype W] [DecidableEq W] [Fint
   classical
   ext U U'
   have h2 : flipSet (S.map ⟨ι, hι⟩) U ∘ ι = flipSet S (U ∘ ι) := funext fun a ↦ by
-    simp [flipSet, hι.eq_iff]
+    simp [flipSet]
   have h1 : U' = flipSet (S.map ⟨ι, hι⟩) U ↔ (∀ v, v ∉ Set.range ι → U v = U' v) ∧
       U' ∘ ι = flipSet S (U ∘ ι) := by
     constructor
@@ -360,5 +360,36 @@ theorem signedLoopMean_gauge {J J' : E → ℤˣ} (k : V → ℤˣ)
   linear_combination ((∏ e ∈ Q, (sgnR (J e) : ℂ)) *
     groundMean src dst (fun e ↦ a * sgnR (J e)) b (loopMatrix src dst S Q)) *
       hκc
+
+/-! ### Automorphisms of the graph -/
+
+/-- On a finite graph the ferromagnet has some gap. -/
+theorem exists_hasFerroGap (K : E → ℝ) {b : ℝ} (hb : 0 < b) :
+    ∃ g : ℝ, 0 < g ∧ HasFerroGap src dst K b g := by
+  classical
+  have hM := isHermitian_graphMatrix (src := src) (dst := dst) (fun _ ↦ 1) K b
+  obtain ⟨i₀, hi₀⟩ := Finite.exists_max hM.eigenvalues
+  have h1 := (graphMatrix_top (src := src) (dst := dst) (fun _ ↦ 1) K hb hi₀).1
+  by_cases hne : ({i | i ≠ i₀} : Finset (V → ℤ₂)).Nonempty
+  · obtain ⟨j, hj, h2⟩ := exists_max_image _ hM.eigenvalues hne
+    refine ⟨hM.eigenvalues i₀ - hM.eigenvalues j, sub_pos.2 (h1 j (mem_filter.1 hj).2), i₀,
+      fun i hi ↦ ?_⟩
+    have := h2 i (mem_filter.2 ⟨mem_univ _, hi⟩)
+    linarith
+  · exact ⟨1, one_pos, i₀, fun i hi ↦ (hne ⟨i, mem_filter.2 ⟨mem_univ _, hi⟩⟩).elim⟩
+
+/-- **The means under an automorphism of the graph.** -/
+theorem signedLoopMean_comp (ι : Equiv.Perm V) (φ : Equiv.Perm E)
+    (hs : ∀ e, src (φ e) = ι (src e)) (hd : ∀ e, dst (φ e) = ι (dst e)) (J : E → ℤˣ) (a : ℝ)
+    {b : ℝ} (hb : 0 < b) (S : Finset V) (Q : Finset E) :
+    signedLoopMean src dst (J ∘ φ) a b S Q =
+      signedLoopMean src dst J a b (S.map ι.toEmbedding) (Q.map φ.toEmbedding) := by
+  obtain ⟨g, hg, h⟩ := exists_hasFerroGap (src := src) (dst := dst) (fun _ : E ↦ |a|) hb
+  have h1 := groundMean_extendMatrix hb hg h (x := fun e ↦ a * sgnR (J e)) (fun e ↦ by
+      rcases sgnR_eq (J e) with h2 | h2 <;> rw [h2] <;> simp) ι.injective φ.injective hs hd
+    (fun e he ↦ (he (φ.surjective e)).elim) (loopMatrix src dst S Q)
+  rw [extendMatrix_loopMatrix (src := src) (dst := dst) ι.injective φ.injective hs hd] at h1
+  rw [signedLoopMean, signedLoopMean, prod_map]
+  exact congrArg _ h1.symm
 
 end LGT.Ising

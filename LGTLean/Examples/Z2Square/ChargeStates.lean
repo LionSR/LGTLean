@@ -275,9 +275,38 @@ theorem exists_map_torusVertex {r : ℕ} (hL : 2 * r < L) {S₀ : Finset (ℤ ×
       Prod.ext (centred_intCast L (by omega)) (centred_intCast L (by omega))⟩)
   exact ⟨S, hS.symm⟩
 
-/-- **The means in a lowest state on the torus** of the products of local operators. -/
-theorem IsLowestChargeState.exists_weights {κ b J : ℝ} (hb : 0 < b) {s : ZMod L × ZMod L → ℤˣ}
-    {ψ : 𝓗} (h : IsLowestChargeState L κ b J s ψ) :
+variable (L) in
+/-- **States whose means are those of Ising models with signs**: `ψ` has the charges `s` and the
+norm one, and the means of the products of plaquettes and of `X_e` are convex combinations of those
+in ground states of the dual Ising model, with signs that have the products `s` around the dual
+plaquettes. The lowest states with the charges `s` are of this kind, and the lowest states in each
+of the four classes. -/
+structure HasSignedMeans (κ b : ℝ) (s : ZMod L × ZMod L → ℤˣ) (ψ : 𝓗) : Prop where
+  /-- The charges. -/
+  mem : ψ ∈ chargeSpace L s
+  /-- The norm. -/
+  norm_eq : ‖torusState L ψ‖ = 1
+  /-- The means. -/
+  means : ∃ (j : ℤˣ × ℤˣ → 𝒞) (p : ℤˣ × ℤˣ → ℝ),
+    (∀ w v, linkCharacter (j w) (starConfig v) = s v) ∧ (∀ w, 0 ≤ p w) ∧ ∑ w, p w = 1 ∧
+    ∀ (G F : Finset ((ZMod L × ZMod L) × Bool)) (S : Finset (ZMod L × ZMod L)),
+      (∀ g : 𝒞, ∏ e ∈ G, g e = ∏ p ∈ S, plaquetteSign g p) →
+        stateInner L ψ (localProduct G F ψ) = ∑ w, (p w : ℂ) *
+          signedLoopMean torusSrc torusDst (dualSigns (j w)) κ b (dualVertices S) (dualLinks F)
+
+theorem IsLowestChargeState.hasSignedMeans {κ b J : ℝ} (hb : 0 < b) {s : ZMod L × ZMod L → ℤˣ}
+    {ψ : 𝓗} (h : IsLowestChargeState L κ b J s ψ) : HasSignedMeans L κ b s ψ := by
+  obtain ⟨E, hE, hψE⟩ := h.energy
+  obtain ⟨j, p, hj, hp, hp1, H⟩ := hE.exists_weights hb
+    (prod_eq_one_of_mem_chargeSpace h.mem h.ne_zero) h.mem hψE
+  refine ⟨h.mem, h.norm_eq, j, p, hj, hp, ?_, H⟩
+  rw [← inner_torusState, inner_self_eq_norm_sq_to_K, h.norm_eq] at hp1
+  have h1 : ((∑ w, p w : ℝ) : ℂ) = ((1 : ℝ) : ℂ) := by rw [hp1]; simp
+  exact Complex.ofReal_injective h1
+
+/-- **The means on the torus** of the products of local operators. -/
+theorem HasSignedMeans.exists_weights {κ b : ℝ} {s : ZMod L × ZMod L → ℤˣ}
+    {ψ : 𝓗} (h : HasSignedMeans L κ b s ψ) :
     ∃ (j : ℤˣ × ℤˣ → 𝒞) (p : ℤˣ × ℤˣ → ℝ), (∀ w v, linkCharacter (j w) (starConfig v) = s v) ∧
       (∀ w, 0 ≤ p w) ∧ ∑ w, p w = 1 ∧
       ∀ {m r : ℕ}, 2 * r + 6 < L → r + 1 ≤ m →
@@ -292,20 +321,15 @@ theorem IsLowestChargeState.exists_weights {κ b J : ℝ} (hb : 0 < b) {s : ZMod
           ⟪torusState L ψ, signFlip G F (torusState L ψ)⟫_ℂ = ∑ w, (p w : ℂ) *
             signedLoopMean torusSrc torusDst (dualSigns (j w)) κ b
               ((boxDualVertices m S₀).map ⟨_, hι⟩) ((boxDualLinks m F).map ⟨_, hφ⟩) := by
-  obtain ⟨E, hE, hψE⟩ := h.energy
-  obtain ⟨j, p, hj, hp, hp1, H⟩ := hE.exists_weights hb
-    (prod_eq_one_of_mem_chargeSpace h.mem h.ne_zero) h.mem hψE
-  refine ⟨j, p, hj, hp, ?_, ?_⟩
-  · rw [← inner_torusState, inner_self_eq_norm_sq_to_K, h.norm_eq] at hp1
-    have h1 : ((∑ w, p w : ℝ) : ℂ) = ((1 : ℝ) : ℂ) := by rw [hp1]; simp
-    exact Complex.ofReal_injective h1
-  · intro m r hL hrm hι hφ G F S₀ hG hF hS₀ hGS
-    obtain ⟨G', rfl⟩ := exists_map_torusLink (L := L) (by omega) hG
-    obtain ⟨F', hF'⟩ := exists_map_torusLink (L := L) (by omega) hF
-    obtain ⟨S, hS⟩ := exists_map_torusVertex (L := L) (by omega) hS₀
-    rw [map_boxDualVertices (by omega) hι hS₀ hS, map_boxDualLinks hrm hφ hF hF', ← hF',
-      signFlip_torusState, inner_torusState]
-    exact H G' F' S (prod_eq_prod_plaquetteSign hL hS₀ hS hGS)
+  obtain ⟨j, p, hj, hp, hp1, H⟩ := h.means
+  refine ⟨j, p, hj, hp, hp1, ?_⟩
+  intro m r hL hrm hι hφ G F S₀ hG hF hS₀ hGS
+  obtain ⟨G', rfl⟩ := exists_map_torusLink (L := L) (by omega) hG
+  obtain ⟨F', hF'⟩ := exists_map_torusLink (L := L) (by omega) hF
+  obtain ⟨S, hS⟩ := exists_map_torusVertex (L := L) (by omega) hS₀
+  rw [map_boxDualVertices (by omega) hι hS₀ hS, map_boxDualLinks hrm hφ hF hF', ← hF',
+    signFlip_torusState, inner_torusState]
+  exact H G' F' S (prod_eq_prod_plaquetteSign hL hS₀ hS hGS)
 
 end Torus
 
@@ -340,6 +364,48 @@ theorem norm_sum_sub_sum_le {ι ι' : Type*} [Fintype ι] [Fintype ι'] {p : ι 
 with static charges on two tori. If the charges agree in a box, the means of the products of `Z_e`
 and `X_e` agree in the middle of the box up to an exponentially small error. The sizes of the tori
 and the charges elsewhere, also their number, do not matter. -/
+theorem exists_inner_sub_le_of_hasSignedMeans {a β : ℝ} (ha : 0 ≤ a) (hβ : β < 0)
+    (h : HasFiniteCriterion a β) :
+    ∃ (C κ : ℝ) (L₀ : ℕ), 0 < C ∧ 0 < κ ∧ ∀ (L L' : ℕ) [NeZero L] [NeZero L'], L₀ ≤ L → L₀ ≤ L' →
+      ∀ (m r : ℕ), 2 * m + 5 ≤ L → 2 * m + 5 ≤ L' → r + 1 ≤ m → ∀
+      (s : ZMod L × ZMod L → ℤˣ) (s' : ZMod L' × ZMod L' → ℤˣ),
+      (∀ v ∈ boxVertices m, s ((v.1 : ZMod L), (v.2 : ZMod L)) =
+        s' ((v.1 : ZMod L'), (v.2 : ZMod L'))) →
+      ∀ ψ ψ', HasSignedMeans L a (-(2 * β)) s ψ → HasSignedMeans L' a (-(2 * β)) s' ψ' →
+        ∀ G F : Finset 𝔼, (∀ e ∈ G, e.1 ∈ boxVertices r) → (∀ e ∈ F, e.1 ∈ boxVertices r) →
+          ‖⟪torusState L ψ, signFlip G F (torusState L ψ)⟫_ℂ -
+            ⟪torusState L' ψ', signFlip G F (torusState L' ψ')⟫_ℂ‖ ≤
+              C * (2 * (r + 1 : ℕ) + 1) ^ 4 * Real.exp (-(κ * ((m - (r + 1) : ℕ) : ℝ))) := by
+  obtain ⟨C, κ, L₀, hC, hκ, H⟩ := exists_two_tori_le ha hβ h
+  refine ⟨C, κ, L₀, hC, hκ, ?_⟩
+  intro L L' _ _ hL hL' m r hm hm' hrm s s' hs ψ ψ' hψ hψ' G F hG hF
+  by_cases hcl : IsClosedSet G
+  · obtain ⟨S₀, hS₀, hGS⟩ := exists_plaquettes hcl hG
+    have hι := boxPoint_injective (L := L) (m := m) (by omega)
+    have hφ := boxLinkPoint_injective (L := L) (m := m) (by omega)
+    have hι' := boxPoint_injective (L := L') (m := m) (by omega)
+    have hφ' := boxLinkPoint_injective (L := L') (m := m) (by omega)
+    obtain ⟨j, p, hj, hp, hp1, h1⟩ := hψ.exists_weights
+    obtain ⟨j', p', hj', hp', hp1', h1'⟩ := hψ'.exists_weights
+    rw [h1 (by omega) hrm hι hφ hG hF hS₀ hGS, h1' (by omega) hrm hι' hφ' hG hF hS₀ hGS]
+    refine norm_sum_sub_sum_le hp hp' hp1 hp1' fun w w' ↦ ?_
+    refine H L L' hL hL' m (r + 1) (by omega) (by omega) _ _ (fun x y hx hx1 hy hy1 ↦ ?_) _ _
+      (boxDualVertices_near hS₀) (boxDualLinks_near hF) hι hφ hι' hφ'
+    rw [plaquetteProduct_dualSigns, plaquetteProduct_dualSigns, hj, hj']
+    have h2 := hs (x + 1, y + 1) (mem_boxVertices.2 (by dsimp only; omega))
+    push_cast at h2
+    exact h2
+  · have h2 : ∀ (M : ℕ) [NeZero M], 2 * m + 5 ≤ M → ∀ (s : ZMod M × ZMod M → ℤˣ) (φ),
+        HasSignedMeans M a (-(2 * β)) s φ →
+          ⟪torusState M φ, signFlip G F (torusState M φ)⟫_ℂ = 0 := by
+      intro M _ hM s φ hφ
+      obtain ⟨v, hv, h3⟩ := exists_inner_signFlip_eq_zero hcl hG
+      rw [mem_boxVertices] at hv
+      exact h3 F _ _ (planeStar_torusState (by omega) (by omega) hφ.mem)
+    rw [h2 L hm s ψ hψ, h2 L' hm' s' ψ' hψ', sub_zero, norm_zero]
+    positivity
+
+/-- **The influence of distant charges on the lowest states**, for all values of `J`. -/
 theorem exists_inner_sub_le {a β : ℝ} (ha : 0 ≤ a) (hβ : β < 0) (h : HasFiniteCriterion a β) :
     ∃ (C κ : ℝ) (L₀ : ℕ), 0 < C ∧ 0 < κ ∧ ∀ (L L' : ℕ) [NeZero L] [NeZero L'], L₀ ≤ L → L₀ ≤ L' →
       ∀ (m r : ℕ), 2 * m + 5 ≤ L → 2 * m + 5 ≤ L' → r + 1 ≤ m → ∀ (J J' : ℝ)
@@ -352,33 +418,9 @@ theorem exists_inner_sub_le {a β : ℝ} (ha : 0 ≤ a) (hβ : β < 0) (h : HasF
           ‖⟪torusState L ψ, signFlip G F (torusState L ψ)⟫_ℂ -
             ⟪torusState L' ψ', signFlip G F (torusState L' ψ')⟫_ℂ‖ ≤
               C * (2 * (r + 1 : ℕ) + 1) ^ 4 * Real.exp (-(κ * ((m - (r + 1) : ℕ) : ℝ))) := by
-  obtain ⟨C, κ, L₀, hC, hκ, H⟩ := exists_two_tori_le ha hβ h
-  refine ⟨C, κ, L₀, hC, hκ, ?_⟩
-  intro L L' _ _ hL hL' m r hm hm' hrm J J' s s' hs ψ ψ' hψ hψ' G F hG hF
-  by_cases hcl : IsClosedSet G
-  · obtain ⟨S₀, hS₀, hGS⟩ := exists_plaquettes hcl hG
-    have hι := boxPoint_injective (L := L) (m := m) (by omega)
-    have hφ := boxLinkPoint_injective (L := L) (m := m) (by omega)
-    have hι' := boxPoint_injective (L := L') (m := m) (by omega)
-    have hφ' := boxLinkPoint_injective (L := L') (m := m) (by omega)
-    obtain ⟨j, p, hj, hp, hp1, h1⟩ := hψ.exists_weights (by linarith)
-    obtain ⟨j', p', hj', hp', hp1', h1'⟩ := hψ'.exists_weights (by linarith)
-    rw [h1 (by omega) hrm hι hφ hG hF hS₀ hGS, h1' (by omega) hrm hι' hφ' hG hF hS₀ hGS]
-    refine norm_sum_sub_sum_le hp hp' hp1 hp1' fun w w' ↦ ?_
-    refine H L L' hL hL' m (r + 1) (by omega) (by omega) _ _ (fun x y hx hx1 hy hy1 ↦ ?_) _ _
-      (boxDualVertices_near hS₀) (boxDualLinks_near hF) hι hφ hι' hφ'
-    rw [plaquetteProduct_dualSigns, plaquetteProduct_dualSigns, hj, hj']
-    have h2 := hs (x + 1, y + 1) (mem_boxVertices.2 (by dsimp only; omega))
-    push_cast at h2
-    exact h2
-  · have h2 : ∀ (M : ℕ) [NeZero M], 2 * m + 5 ≤ M → ∀ (J : ℝ) (s : ZMod M × ZMod M → ℤˣ) (φ),
-        IsLowestChargeState M a (-(2 * β)) J s φ →
-          ⟪torusState M φ, signFlip G F (torusState M φ)⟫_ℂ = 0 := by
-      intro M _ hM J s φ hφ
-      obtain ⟨v, hv, h3⟩ := exists_inner_signFlip_eq_zero hcl hG
-      rw [mem_boxVertices] at hv
-      exact h3 F _ _ (planeStar_torusState (by omega) (by omega) hφ.mem)
-    rw [h2 L hm J s ψ hψ, h2 L' hm' J' s' ψ' hψ', sub_zero, norm_zero]
-    positivity
+  obtain ⟨C, κ, L₀, hC, hκ, H⟩ := exists_inner_sub_le_of_hasSignedMeans ha hβ h
+  exact ⟨C, κ, L₀, hC, hκ, fun L L' _ _ hL hL' m r hm hm' hrm _ _ s s' hs ψ ψ' hψ hψ' ↦
+    H L L' hL hL' m r hm hm' hrm s s' hs ψ ψ' (hψ.hasSignedMeans (by linarith))
+      (hψ'.hasSignedMeans (by linarith))⟩
 
 end LGT.Z2

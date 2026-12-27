@@ -26,6 +26,8 @@ noncomputable section
 
 namespace LGT.Z2
 
+open Ising
+
 local notation "𝔼" => (ℤ × ℤ) × Bool
 
 variable {L : ℕ} [NeZero L]
@@ -158,6 +160,117 @@ theorem IsLowestChargeState.translate {κ b J : ℝ} {s : ZMod L × ZMod L → �
       rw [h0, map_zero] at h4
       exact h4.symm
     · rw [twoFieldHamiltonian_translate, h3, map_smul]
+
+theorem linkCharacter_comp_translation (j : 𝒞) (z v : ZMod L × ZMod L) :
+    linkCharacter (j ∘ linkTranslation z) (starConfig v) =
+      linkCharacter j (starConfig (v + z)) := by
+  have h1 : ((v.1 - 1, v.2) : ZMod L × ZMod L) + z = ((v + z).1 - 1, (v + z).2) :=
+    Prod.ext (sub_add_eq_add_sub _ _ _) rfl
+  have h2 : ((v.1, v.2 - 1) : ZMod L × ZMod L) + z = ((v + z).1, (v + z).2 - 1) :=
+    Prod.ext rfl (sub_add_eq_add_sub _ _ _)
+  rw [linkCharacter_starConfig, linkCharacter_starConfig]
+  simp only [Function.comp_apply, linkTranslation_apply, h1, h2]
+
+theorem plaquetteSign_comp_translation (g : 𝒞) (z p : ZMod L × ZMod L) :
+    plaquetteSign (g ∘ linkTranslation z) p = plaquetteSign g (p + z) := by
+  have h1 : ((p.1 + 1, p.2) : ZMod L × ZMod L) + z = ((p + z).1 + 1, (p + z).2) :=
+    Prod.ext (add_right_comm _ _ _) rfl
+  have h2 : ((p.1, p.2 + 1) : ZMod L × ZMod L) + z = ((p + z).1, (p + z).2 + 1) :=
+    Prod.ext rfl (add_right_comm _ _ _)
+  simp only [plaquetteSign, Function.comp_apply, linkTranslation_apply, h1, h2]
+
+/-- The translation of the links of the dual lattice. -/
+def dualTranslation (z : ZMod L × ZMod L) : Equiv.Perm ((Fin 2 → ZMod L) × Fin 2) :=
+  (Equiv.addRight (vertexEquiv L z)).prodCongr (Equiv.refl _)
+
+theorem vertexEquiv_add' (p z : ZMod L × ZMod L) :
+    vertexEquiv L (p + z) = vertexEquiv L p + vertexEquiv L z := funext fun μ ↦ by
+  fin_cases μ <;> rfl
+
+theorem dualLinkEquiv_translation (z : ZMod L × ZMod L) (e : (ZMod L × ZMod L) × Bool) :
+    dualLinkEquiv (linkTranslation z e) = dualTranslation z (dualLinkEquiv e) := by
+  obtain ⟨⟨a, b⟩, i⟩ := e
+  cases i
+  · change (vertexEquiv L (a + z.1, b + z.2 - 1), (1 : Fin 2)) =
+      (vertexEquiv L (a, b - 1) + vertexEquiv L z, 1)
+    rw [← vertexEquiv_add']
+    exact congrArg (fun u ↦ (vertexEquiv L u, (1 : Fin 2)))
+      (Prod.ext rfl (sub_add_eq_add_sub _ _ _).symm)
+  · change (vertexEquiv L (a + z.1 - 1, b + z.2), (0 : Fin 2)) =
+      (vertexEquiv L (a - 1, b) + vertexEquiv L z, 0)
+    rw [← vertexEquiv_add']
+    exact congrArg (fun u ↦ (vertexEquiv L u, (0 : Fin 2)))
+      (Prod.ext (sub_add_eq_add_sub _ _ _).symm rfl)
+
+theorem dualSigns_comp_translation (j : 𝒞) (z : ZMod L × ZMod L) :
+    dualSigns (j ∘ linkTranslation z) = dualSigns j ∘ dualTranslation z := funext fun e ↦ by
+  obtain ⟨e, rfl⟩ := dualLinkEquiv.surjective e
+  rw [Function.comp_apply, ← dualLinkEquiv_translation, dualSigns, dualSigns,
+    Equiv.symm_apply_apply, Equiv.symm_apply_apply, Function.comp_apply]
+
+/-- **The translate of a state whose means are those of Ising models with signs.** -/
+theorem HasSignedMeans.translate {κ b : ℝ} (hb : 0 < b) {s : ZMod L × ZMod L → ℤˣ} {ψ : 𝓗}
+    (h : HasSignedMeans L κ b s ψ) (z : ZMod L × ZMod L) :
+    HasSignedMeans L κ b (fun v ↦ s (v + z)) (LGT.Z2.translate z ψ) := by
+  obtain ⟨j, p, hj, hp, hp1, H⟩ := h.means
+  refine ⟨translate_mem_chargeSpace h.mem z, ?_, fun w ↦ j w ∘ linkTranslation z, p,
+    fun w v ↦ by rw [linkCharacter_comp_translation, hj], hp, hp1, fun G F S hG ↦ ?_⟩
+  · have h1 := h.norm_eq
+    rw [norm_eq_sqrt_re_inner (𝕜 := ℂ), inner_torusState] at h1 ⊢
+    rw [stateInner_translate, h1]
+  · rw [localProduct_translate, stateInner_translate, H _ _ (S.map (Equiv.addRight z).toEmbedding)
+      fun g ↦ ?_]
+    · refine sum_congr rfl fun w _ ↦ congrArg _ ?_
+      have h1 : dualVertices (S.map (Equiv.addRight z).toEmbedding) =
+          (dualVertices S).map (Equiv.addRight (vertexEquiv L z)).toEmbedding := by
+        rw [dualVertices, dualVertices, Finset.map_map, Finset.map_map]
+        exact congrArg (fun f ↦ S.map f) (Function.Embedding.ext fun p ↦ vertexEquiv_add' p z)
+      have h2 : dualLinks (F.map (linkTranslation z).toEmbedding) =
+          (dualLinks F).map (dualTranslation z).toEmbedding := by
+        rw [dualLinks, dualLinks, Finset.map_map, Finset.map_map]
+        exact congrArg (fun f ↦ F.map f)
+          (Function.Embedding.ext fun e ↦ dualLinkEquiv_translation z e)
+      rw [h1, h2, dualSigns_comp_translation]
+      exact (signedLoopMean_comp (src := torusSrc) (dst := torusDst)
+        (Equiv.addRight (vertexEquiv L z)) (dualTranslation z) (fun e ↦ rfl)
+        (fun e ↦ add_right_comm _ _ _) (dualSigns (j w)) κ hb _ _).symm
+    · rw [prod_map, prod_map]
+      refine (hG (g ∘ linkTranslation z)).trans (prod_congr rfl fun p _ ↦ ?_)
+      exact plaquetteSign_comp_translation g z p
+
+variable (L) in
+/-- **A lowest state in one class of the states with the static charges `s`**, of norm one, with the
+energy `E`. -/
+structure IsLowestClassState (κ b J : ℝ) (s : ZMod L × ZMod L → ℤˣ) (w : ℤˣ × ℤˣ) (E : ℝ)
+    (ψ : 𝓗) : Prop where
+  /-- The charges and the class. -/
+  mem : ψ ∈ chargeClass L s w
+  /-- The norm. -/
+  norm_eq : ‖torusState L ψ‖ = 1
+  /-- The energy. -/
+  energy : twoFieldHamiltonian L κ b J (0 : ℝ) ψ = (E : ℂ) • ψ
+  /-- The energy is the lowest one. -/
+  lowest : IsClassLowerBound L κ b J s w E
+
+theorem IsLowestClassState.hasSignedMeans {κ b J E : ℝ} (hb : 0 < b) {s : ZMod L × ZMod L → ℤˣ}
+    {w : ℤˣ × ℤˣ} {ψ : 𝓗} (h : IsLowestClassState L κ b J s w E ψ) :
+    HasSignedMeans L κ b s ψ := by
+  have h0 : ψ ≠ 0 := fun h0 ↦ by
+    have h1 := h.norm_eq
+    rw [h0, torusState, show linkFun (0 : 𝓗) = 0 from map_zero linkFunHom, map_zero,
+      norm_zero] at h1
+    exact zero_ne_one h1
+  have hmem := (Submodule.mem_inf.1 h.mem).1
+  obtain ⟨j, h1, h2⟩ := exists_linkSigns (prod_eq_one_of_mem_chargeSpace hmem h0) w
+  refine ⟨hmem, h.norm_eq, fun _ ↦ j, fun u ↦ if u = 1 then 1 else 0, fun _ ↦ h1,
+    fun u ↦ by dsimp only; split_ifs <;> norm_num, by simp, fun G F S hG ↦ ?_⟩
+  rw [(stateInner_localProduct_of_mem_chargeClass hb h1 h2 h.lowest h.mem h.energy hG).2,
+    ← inner_torusState, inner_self_eq_norm_sq_to_K, h.norm_eq, ← sum_mul]
+  have h3 : ∑ u : ℤˣ × ℤˣ, (((if u = 1 then 1 else 0 : ℝ)) : ℂ) = 1 := by
+    rw [← Complex.ofReal_sum, sum_ite_eq' univ (1 : ℤˣ × ℤˣ), ite_eq_left (mem_univ _),
+      Complex.ofReal_one]
+  rw [h3]
+  simp
 
 /-- The translation of the links of the plane. -/
 def planeTranslation (z : ℤ × ℤ) : 𝔼 ↪ 𝔼 :=

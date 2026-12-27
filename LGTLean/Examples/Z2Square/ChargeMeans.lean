@@ -214,11 +214,21 @@ theorem twoFieldHamiltonian_chargeMap {j : 𝒞} {s : ZMod L × ZMod L → ℤˣ
   · push_cast
     rfl
 
+variable (L) in
+/-- `E` is at most every energy in the class `w` of the states with the charges `s`. -/
+def IsClassLowerBound (κ b J : ℝ) (s : ZMod L × ZMod L → ℤˣ) (w : ℤˣ × ℤˣ) (E : ℝ) : Prop :=
+  ∀ φ ∈ chargeClass L s w, φ ≠ 0 → ∀ E' : ℝ,
+    twoFieldHamiltonian L κ b J (0 : ℝ) φ = (E' : ℂ) • φ → E ≤ E'
+
+theorem IsLowestChargeEnergy.isClassLowerBound {κ b J E : ℝ} {s : ZMod L × ZMod L → ℤˣ}
+    (hE : IsLowestChargeEnergy L κ b J s E) (w : ℤˣ × ℤˣ) : IsClassLowerBound L κ b J s w E :=
+  fun φ hφ h0 _ h ↦ hE.2 ⟨φ, (Submodule.mem_inf.1 hφ).1, h0, h⟩
+
 /-- **The lowest state in a class is the ground state of the dual model.** -/
 theorem exists_dual_eq_groundVector {κ b J E : ℝ} (hb : 0 < b) {j : 𝒞}
     {s : ZMod L × ZMod L → ℤˣ} {w : ℤˣ × ℤˣ} (h1 : ∀ v, linkCharacter j (starConfig v) = s v)
     (h2 : ∀ u, linkCharacter j (windingConfig u) = sectorSign w u)
-    (hE : IsLowestChargeEnergy L κ b J s E) {φ : 𝓗} (hφ : φ ∈ chargeClass L s w)
+    (hE : IsClassLowerBound L κ b J s w E) {φ : 𝓗} (hφ : φ ∈ chargeClass L s w)
     (hφE : twoFieldHamiltonian L κ b J (0 : ℝ) φ = (E : ℂ) • φ) :
     ∃ x ∈ dualConstraint L, chargeMap j x = φ ∧ ∃ c : ℂ, dualFourier x = c • WithLp.ofLp
       (groundVector torusSrc torusDst (fun e ↦ κ * sgnR (dualSigns j e)) b) := by
@@ -278,8 +288,7 @@ theorem exists_dual_eq_groundVector {κ b J E : ℝ} (hb : 0 < b) {j : 𝒞}
     simp only [h3]
     exact add_comm _ _
   have hle : E ≤ groundLevel torusSrc torusDst y b + dualConstant L κ b - S := by
-    refine hE.2 ⟨chargeMap j y₀, (Submodule.mem_inf.1 (chargeMap_mem h1 h2 _)).1,
-      fun h ↦ hf0 ?_, ?_⟩
+    refine hE (chargeMap j y₀) (chargeMap_mem h1 h2 _) (fun h ↦ hf0 ?_) _ ?_
     · rw [← hy₀F, hinj _ hy₀c h, map_zero]
     · rw [twoFieldHamiltonian_chargeMap h1 h2]
       refine Eq.trans (congrArg (chargeMap j) (dualFourier_injective ?_)) (map_smul _ _ y₀)
@@ -346,7 +355,7 @@ theorem sum_star_mul_eq_signedLoopMean {κ b : ℝ} (hb : 0 < b) (J : (Fin 2 →
 theorem stateInner_localProduct_of_mem_chargeClass {κ b J E : ℝ} (hb : 0 < b) {j : 𝒞}
     {s : ZMod L × ZMod L → ℤˣ} {w : ℤˣ × ℤˣ} (h1 : ∀ v, linkCharacter j (starConfig v) = s v)
     (h2 : ∀ u, linkCharacter j (windingConfig u) = sectorSign w u)
-    (hE : IsLowestChargeEnergy L κ b J s E) {φ : 𝓗} (hφ : φ ∈ chargeClass L s w)
+    (hE : IsClassLowerBound L κ b J s w E) {φ : 𝓗} (hφ : φ ∈ chargeClass L s w)
     (hφE : twoFieldHamiltonian L κ b J (0 : ℝ) φ = (E : ℂ) • φ)
     {G F : Finset ((ZMod L × ZMod L) × Bool)} {S : Finset (ZMod L × ZMod L)}
     (hG : ∀ g : 𝒞, ∏ e ∈ G, g e = ∏ p ∈ S, plaquetteSign g p) :
@@ -451,8 +460,8 @@ theorem IsLowestChargeEnergy.exists_weights {κ b J E : ℝ} (hb : 0 < b)
   · rw [hort _ _ hf hf]
     push_cast [hself]
     rfl
-  · have h1 := fun w ↦ stateInner_localProduct_of_mem_chargeClass (F := F) hb (hj1 w) (hj2 w) hE
-      (hf w) (hfE w) hG
+  · have h1 := fun w ↦ stateInner_localProduct_of_mem_chargeClass (F := F) hb (hj1 w) (hj2 w)
+      (hE.isClassLowerBound w) (hf w) (hfE w) hG
     rw [map_sum (localProduct G F), hort _ _ hf fun w ↦ (h1 w).1]
     refine sum_congr rfl fun w _ ↦ ?_
     rw [(h1 w).2, hself, mul_comm]

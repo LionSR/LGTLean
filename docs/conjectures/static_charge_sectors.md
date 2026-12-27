@@ -1,12 +1,12 @@
 # Static charges: a gap in every charge sector, and one state for every set of charges
 
-**Status.** December 2026. *Checked by one independent AI reader; no human expert.* The reader found no error that breaks a statement; the repairs are included, and have not been read again. **In Lean:** Lemma 1 in the form of section 2 (e), Theorem 1 (section 4), Corollary 0, the gap for all static charges in the gauge theory, and, by a proof that the reader has not seen, Theorem 2 and Corollary 1 (section 5): one limit state on the plane for every set of charges. **On paper only:** the strong form of Lemma 1 (2.1), Corollaries 2 and 3, Theorem 3, that is, the energies of different charges, and section 7. Lemma 1 is known, and so is Theorem 1 according to the abstract of a recent preprint; see the references there. This note replaces Claim 4 of `isolated_charges.md`. The argument there (cuts and renewal along the world line) is not needed: Lemma 1, a bound of C. M. Newman, is shorter and proves more.
+**Status.** December 2026. *Checked by one independent AI reader; no human expert.* The reader found no error that breaks a statement; the repairs are included, and have not been read again. **In Lean:** Lemma 1 in the form of section 2 (e), Theorem 1 (section 4), Corollary 0, the gap for all static charges in the gauge theory, and, by a proof that the reader has not seen, Theorem 2 and Corollary 1 (section 5): one limit state on the plane for every set of charges; and Theorem 3 (section 6): the energy of two or more distant charges, and four nearly equal levels for all static charges. **On paper only:** the strong form of Lemma 1 (2.1), Corollaries 2 and 3, the groups of charges that are close to each other in section 6, and section 7. Lemma 1 is known, and so is Theorem 1 according to the abstract of a recent preprint; see the references there. This note replaces Claim 4 of `isolated_charges.md`. The argument there (cuts and renewal along the world line) is not needed: Lemma 1, a bound of C. M. Newman, is shorter and proves more.
 
 **Result in short.** `h = 0` and `κ < l|β|`, the whole region with topological order.
 
 * *Every* distribution of static charges, also one with a positive density, has in each of the four classes on the torus a simple lowest level and a gap `≥ c`, with one `c > 0` for all tori, classes and charges.
 * On the plane every distribution of charges has one limit state. At a point it depends on the charges at the distance `r` only by `e^{-c r}`. (In Lean.)
-* The energy of a pair converges to `2ε` exponentially fast in the distance. (On paper.)
+* The energy of a pair converges to `2ε` exponentially fast in the distance, and for every distribution of charges the lowest levels of the four classes are exponentially close to each other. (In Lean.)
 
 ## 1. The model
 
@@ -148,23 +148,27 @@ The constants do not depend on the charges, also not on their number. If the low
 
 Let `E(s)` be the lowest energy in `ℋ_s`, `E₀ = E(1)`, and `h_X` the terms `κ(1 - X_e)` and `-b W_p`. In a class `E_j = Σ_X ⟨h_X⟩_j`. By Theorem 2, for `h_X` far from the charges the summand is that of the vacuum up to an exponentially small error.
 
-**Theorem 3.** Let `0 < κ < l|β|`, and `ε = 2J + Σ_X (ω_v(h_X) - ω(h_X))`; the sum converges absolutely and does not depend on `v`. For `L ≥ L₀` and charges at `v ≠ w`, with `|v - w|` the distance on the torus,
+**Theorem 3 (Lean: `LGT.Z2.exists_pairEnergy`, `LGT.Z2.exists_chargeEnergy`, `LGT.Z2.exists_chargeLevels`).** Let `0 < κ < l|β|`, and `ε = 2J + Σ_X (ω_v(h_X) - ω(h_X))`; the sum converges absolutely and does not depend on `v`. There are `C`, `c > 0` and `L₀` such that for `L ≥ L₀`, charges at `v ≠ w`, and all `J`, with `|v - w|` the distance on the torus,
 
-`|E(v, w) - E₀ - 2ε| ≤ C e^{-c|v - w|} + C L² e^{-cL}`.   (6.1)
+`|E(v, w) - E₀ - 2ε| ≤ C e^{-c|v - w|}`.   (6.1)
 
-The lowest levels of the four classes for the same charges differ by at most
+More generally, for a set `A` of at least two charges `|E(A) - E₀ - |A| ε| ≤ C Σ_{v ≠ w ∈ A} e^{-c|v - w|}`, the sum over the ordered pairs.
 
-`C L² e^{-cL}`,   (6.2)
+For every distribution of static charges with `Π_v s_v = 1` the lowest levels of the four classes differ by at most
 
-with `C`, `c > 0` independent of the charges. Moreover `ε ≥ 2J`.
+`C e^{-cL}`,   (6.2)
 
-*Proof.* (6.2): in Theorem 2 with `s = s'` one can take `n = L/2 - 3` for every `X`, and there are `3L²` terms.
+with `C`, `c > 0` independent of the charges; with Corollary 0 every `ℋ_s` has four levels that are exponentially close to each other, one in each class, and in each class all others are at least `c' > 0` higher. Moreover `ε ≥ 2J`.
 
-(6.1): the term `-J Σ_v A_v` gives `4J`. Let `f(X) = ⟨h_X⟩_{vw} - ⟨h_X⟩_1 - (ω_v - ω)(h_X) - (ω_w - ω)(h_X)`, with `X` as a point of the plane near `v`, or `w`. Let `X` be nearer to `v` than to `w`; then `d = d(X, w) ≥ |v - w|/2`. The charges `{v, w}` and `{v}` agree up to the distance `min(d, L/2)`, so the first and the third summand cancel up to `C e^{-c min(d, L/2)}`; the second one and `ω(h_X)` cancel up to `C e^{-cL/2}`; and the last bracket is at most `C e^{-cd}`. The sum over `X` is at most `C' Σ_{d ≥ |v-w|/2} d e^{-cd} + C L² e^{-cL/2}`, and the terms of the plane that are not on the torus are of the same order. Rename `c`.
+*Proof.* The energy of a lowest state is the sum over the vertices `u` of the means of the three terms at `u`, and `-J Σ_v s_v` (`LGT.Z2.energy_eq_sum`).
 
-`ε ≥ 2J`: by Griffiths' inequality `⟨1, e^{-NH_j} 1⟩ ≤ ⟨1, e^{-NH_1} 1⟩`, `H_1` for all `j_e = 1`. So `E_j ≥ E_{j=1}`, that is `E(v, w) - E₀ ≥ 4J`. ∎
+(6.2): in Theorem 2, for the lowest states of two classes with the same charges (`LGT.Z2.exists_inner_sub_le_of_hasSignedMeans`), one can take `m = (L - 5)/2` around every `u`, and there are `L²` vertices. The factor `L²` is absorbed in the exponential.
 
-**Groups of charges.** For a finite set `s'` of `k` charges in the plane, `k` even or odd, let `E(s') = 2Jk + E_m(s')`, `E_m(s') = Σ_X (ω_{s'} - ω)(h_X)`; the sum converges absolutely. The same proof gives for charges on a torus in groups at mutual distances `≥ d`: the energy above `E₀` is the sum of the `E(s')` of the groups, up to `C e^{-cd}` with `C` depending on the numbers of charges and the diameters of the groups; the error that depends on `L` is absorbed, since `d ≤ L`. *There is no force between distant charges, up to an exponentially small one.*
+(6.1): the term `-J Σ_v A_v` gives `4J`. For a vertex `u` let `δ_v(u)` be the energy that one charge at `v` on the plane adds to the terms at `u`, and `f(u)` the energy of the terms at `u` with charges at `v`, `w` minus that without charges. Let `w` be at least as far from `u` as `v`, at the distance `d` (the larger one of the coordinates). The charges `{v, w}` and `{v}` agree in the box of size `d - 1` around `u`, and this box fits on the torus up to a few steps, since `d ≤ L/2`. So `|f(u) - δ_v(u) - δ_w(u)| ≤ C e^{-c d}`, where `δ_w(u)` itself is of this order. Now `d ≥ |v - w|/2` and `d ≥ |u - v|`, up to the choice of the norm, so the sum over `u` is at most `C' e^{-c|v - w|/4}`. The parts of the plane that are not on the torus are at least at the distance `L/2 ≥ |v - w|/2` from the charge. For more than two charges the same holds with the nearest charge to `u` for `v`, and the others contribute one term each.
+
+`ε ≥ 2J` (`LGT.Z2.energy_one_le`): let `φ` be a state with charges `s`. The absolute values of its coefficients in the basis of the `Z_e` are those of a state without charges, since a gauge transformation changes `φ` only by signs. The means of the `W_p` are the same, and those of the `X_e` are not smaller. So `E(v, w) - E₀ ≥ 4J` for all `v ≠ w`; let `|v - w| → ∞`. ∎
+
+**Groups of charges close to each other (on paper).** For a finite set `s'` of `k` charges in the plane, `k` even or odd, let `E(s') = 2Jk + E_m(s')`, `E_m(s') = Σ_X (ω_{s'} - ω)(h_X)`; the sum converges absolutely. The same proof gives for charges on a torus in groups at mutual distances `≥ d`: the energy above `E₀` is the sum of the `E(s')` of the groups, up to `C e^{-cd}` with `C` depending on the numbers of charges and the diameters of the groups; the error that depends on `L` is absorbed, since `d ≤ L`. *There is no force between distant charges, up to an exponentially small one.*
 
 ## 7. All local operators
 
@@ -206,6 +210,7 @@ For small `J` this is open: one needs `E_m(s') ≥ ε_m` for three charges, a mo
 | Theorem 2 (d) | `LGT.Z2.IsLowestChargeEnergy.exists_weights`; `LGT.Z2.exists_plaquettes` | `Examples/Z2Square/ChargeMeans.lean`, `PlaneLoops.lean` |
 | Theorem 2 | `LGT.Z2.exists_inner_sub_le` | `Examples/Z2Square/ChargeStates.lean` |
 | Corollary 1 | `LGT.Z2.exists_chargeStates`; `LGT.Z2.exists_chargeStates_plane`, `LGT.Z2.exists_isolatedChargeState` | `Examples/Z2Square/ChargeLimit.lean`, `ChargePlane.lean` |
-| translations of the torus | `LGT.Z2.IsLowestChargeState.translate` | `Examples/Z2Square/ChargeTranslation.lean` |
+| translations of the torus | `LGT.Z2.HasSignedMeans.translate`, `LGT.Z2.twoFieldHamiltonian_translate` | `Examples/Z2Square/ChargeTranslation.lean` |
+| Theorem 3 | `LGT.Z2.exists_pairEnergy`, `LGT.Z2.exists_chargeEnergy`; `LGT.Z2.exists_chargeLevels`; `LGT.Z2.energy_eq_sum`, `LGT.Z2.energy_one_le` | `Examples/Z2Square/ChargePairEnergy.lean`, `ChargeLevels.lean`, `ChargeEnergy.lean` |
 
-Missing: Theorem 3; Corollary 2, for which the limit state with a gap for neutral operators is needed; Lemma 1 with the connection probability, (1.2) for a general `Y` and section 3, and with them Corollary 3; and section 7.
+Missing: Corollary 2, for which the limit state with a gap for neutral operators is needed; Lemma 1 with the connection probability, (1.2) for a general `Y` and section 3, and with them Corollary 3; and section 7.

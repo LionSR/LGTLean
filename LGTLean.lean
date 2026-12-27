@@ -682,8 +682,11 @@ import LGTLean.Examples.Z2Square
 import LGTLean.Examples.Z2Square.AbelianComparison
 import LGTLean.Examples.Z2Square.BoxDecay
 import LGTLean.Examples.Z2Square.CellCorrelation
+import LGTLean.Examples.Z2Square.ChargeEnergy
+import LGTLean.Examples.Z2Square.ChargeLevels
 import LGTLean.Examples.Z2Square.ChargeLimit
 import LGTLean.Examples.Z2Square.ChargeMeans
+import LGTLean.Examples.Z2Square.ChargePairEnergy
 import LGTLean.Examples.Z2Square.ChargePlane
 import LGTLean.Examples.Z2Square.ChargeSectors
 import LGTLean.Examples.Z2Square.ChargeStates
@@ -1773,6 +1776,7 @@ import LGTLean.Net.FixedProjection
 import LGTLean.Net.FlowComparison
 import LGTLean.Net.FlowConvergence
 import LGTLean.Net.FormCompactness
+import LGTLean.Net.FreeBox
 import LGTLean.Net.GNSFlow
 import LGTLean.Net.GNSHamiltonian
 import LGTLean.Net.GapAverage

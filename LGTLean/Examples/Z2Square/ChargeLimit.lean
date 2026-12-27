@@ -207,7 +207,7 @@ theorem exists_lowestState_box {a β : ℝ} (ha : 0 ≤ a) (hβ : β < 0) (h : H
 
 /-- **Every sequence of lowest states with static charges converges.** -/
 theorem exists_chargeStates {a β : ℝ} (ha : 0 ≤ a) (hβ : β < 0) (h : HasFiniteCriterion a β) :
-    ∃ (C κ : ℝ) (ω : (ℤ × ℤ → ℤˣ) → quasiLocalStarAlgebra 𝔼 ℤˣ →ₚ[ℂ] ℂ), 0 < C ∧ 0 < κ ∧
+    ∃ (C κ : ℝ) (L₀ : ℕ) (ω : (ℤ × ℤ → ℤˣ) → quasiLocalStarAlgebra 𝔼 ℤˣ →ₚ[ℂ] ℂ), 0 < C ∧ 0 < κ ∧
       (∀ s₀, ω s₀ 1 = 1) ∧
       (∀ s₀ (L : ℕ → ℕ) [∀ n, NeZero (L n)] (J : ℕ → ℝ) (s : ∀ n, ZMod (L n) × ZMod (L n) → ℤˣ)
         (ψ : ∀ n, StateSpace (ZMod (L n) × ZMod (L n)) ((ZMod (L n) × ZMod (L n)) × Bool)),
@@ -216,10 +216,17 @@ theorem exists_chargeStates {a β : ℝ} (ha : 0 ≤ a) (hβ : β < 0) (h : HasF
         (∀ n, IsLowestChargeState (L n) a (-(2 * β)) (J n) (s n) (ψ n)) →
         ∀ X, Tendsto (fun n ↦ ⟪torusState (L n) (ψ n), X.val (torusState (L n) (ψ n))⟫_ℂ) atTop
           (𝓝 (ω s₀ X))) ∧
+      (∀ (s₀ : ℤ × ℤ → ℤˣ) (m r : ℕ), r + 1 ≤ m → ∀ (L : ℕ) [NeZero L], L₀ ≤ L → 2 * m + 5 ≤ L →
+        ∀ (s : ZMod L × ZMod L → ℤˣ) (ψ),
+        (∀ v ∈ boxVertices m, s ((v.1 : ZMod L), (v.2 : ZMod L)) = s₀ v) →
+        HasSignedMeans L a (-(2 * β)) s ψ → ∀ G F : Finset 𝔼,
+          (∀ e ∈ G, e.1 ∈ boxVertices r) → (∀ e ∈ F, e.1 ∈ boxVertices r) →
+            ‖⟪torusState L ψ, signFlip G F (torusState L ψ)⟫_ℂ - ω s₀ (linkProduct G F)‖ ≤
+              boxError C κ m r) ∧
       ∀ m r : ℕ, r + 1 ≤ m → ∀ s₀ s₀' : ℤ × ℤ → ℤˣ, (∀ v ∈ boxVertices m, s₀ v = s₀' v) →
         ∀ G F : Finset 𝔼, (∀ e ∈ G, e.1 ∈ boxVertices r) → (∀ e ∈ F, e.1 ∈ boxVertices r) →
           ‖ω s₀ (linkProduct G F) - ω s₀' (linkProduct G F)‖ ≤ boxError C κ m r := by
-  obtain ⟨C, κ, L₀, hC, hκ, H⟩ := exists_inner_sub_le ha hβ h
+  obtain ⟨C, κ, L₀, hC, hκ, H⟩ := exists_inner_sub_le_of_hasSignedMeans ha hβ h
   obtain ⟨L₁, hL₁⟩ := exists_lowestState_box ha hβ h
   -- one sequence for all charges
   set N : ℕ → ℕ := fun n ↦ max L₀ L₁ + 2 * n + 5 with hN
@@ -236,22 +243,22 @@ theorem exists_chargeStates {a β : ℝ} (ha : 0 ≤ a) (hβ : β < 0) (h : HasF
     exists_subseq_limitState (ψ := fun n ↦ torusState (N n) (Ψ s₀ n)) fun n ↦ (hΨ s₀ n).norm_eq
   -- one torus against the limit
   have key : ∀ (s₀ : ℤ × ℤ → ℤˣ) (m r : ℕ), r + 1 ≤ m → ∀ (L : ℕ) [NeZero L], L₀ ≤ L →
-      2 * m + 5 ≤ L → ∀ (J : ℝ) (s : ZMod L × ZMod L → ℤˣ) (ψ),
+      2 * m + 5 ≤ L → ∀ (s : ZMod L × ZMod L → ℤˣ) (ψ),
       (∀ v ∈ boxVertices m, s ((v.1 : ZMod L), (v.2 : ZMod L)) = s₀ v) →
-      IsLowestChargeState L a (-(2 * β)) J s ψ → ∀ G F : Finset 𝔼,
+      HasSignedMeans L a (-(2 * β)) s ψ → ∀ G F : Finset 𝔼,
         (∀ e ∈ G, e.1 ∈ boxVertices r) → (∀ e ∈ F, e.1 ∈ boxVertices r) →
           ‖⟪torusState L ψ, signFlip G F (torusState L ψ)⟫_ℂ - ω s₀ (linkProduct G F)‖ ≤
             boxError C κ m r := by
-    intro s₀ m r hrm L _ hL hmL J s ψ hs hψ G F hG hF
+    intro s₀ m r hrm L _ hL hmL s ψ hs hψ G F hG hF
     refine le_of_tendsto ((tendsto_const_nhds.sub (hω s₀ (linkProduct G F))).norm) ?_
     filter_upwards [eventually_ge_atTop m] with k hk
     have hk' : m ≤ φ s₀ k := hk.trans (hφ s₀).le_apply
     refine H L (N (φ s₀ k)) hL (by simp only [hN]; omega) m r hmL (by simp only [hN]; omega) hrm
-      J 0 s (S s₀ _) (fun v hv ↦ ?_) ψ _ hψ (hΨ s₀ _) G F hG hF
+      s (S s₀ _) (fun v hv ↦ ?_) ψ _ hψ ((hΨ s₀ _).hasSignedMeans (by linarith)) G F hG hF
     rw [hs v hv, hS s₀ _ v]
     rw [mem_boxVertices] at hv ⊢
     omega
-  refine ⟨C, κ, ω, hC, hκ, hω1, ?_, ?_⟩
+  refine ⟨C, κ, L₀, ω, hC, hκ, hω1, ?_, key, ?_⟩
   · intro s₀ L _ J s ψ hL hs hψ X
     refine tendsto_of_linkProduct (hω1 s₀) (fun n ↦ (hψ n).norm_eq) (fun G F ↦ ?_) X
     set r := (G ∪ F).sup linkDistance with hr
@@ -266,15 +273,16 @@ theorem exists_chargeStates {a β : ℝ} (ha : 0 ≤ a) (hβ : β < 0) (h : HasF
     filter_upwards [hL.eventually_ge_atTop (max L₀ (2 * m + 5)),
       (Finset.eventually_all (boxVertices m)).2 fun v _ ↦ hs v] with n hn hn'
     rw [dist_eq_norm]
-    exact (key s₀ m r hm' (L n) ((le_max_left _ _).trans hn) ((le_max_right _ _).trans hn) (J n)
-      (s n) (ψ n) hn' (hψ n) G F (fun e he ↦ hGF e (mem_union_left _ he))
+    exact (key s₀ m r hm' (L n) ((le_max_left _ _).trans hn) ((le_max_right _ _).trans hn)
+      (s n) (ψ n) hn' ((hψ n).hasSignedMeans (by linarith)) G F
+      (fun e he ↦ hGF e (mem_union_left _ he))
       fun e he ↦ hGF e (mem_union_right _ he)).trans_lt hm
   · intro m r hrm s₀ s₀' hs G F hG hF
     refine le_of_tendsto (((hω s₀ (linkProduct G F)).sub tendsto_const_nhds).norm) ?_
     filter_upwards [eventually_ge_atTop m] with k hk
     have hk' : m ≤ φ s₀ k := hk.trans (hφ s₀).le_apply
-    refine key s₀' m r hrm (N (φ s₀ k)) (by simp only [hN]; omega) (by simp only [hN]; omega) 0
-      (S s₀ _) _ (fun v hv ↦ ?_) (hΨ s₀ _) G F hG hF
+    refine key s₀' m r hrm (N (φ s₀ k)) (by simp only [hN]; omega) (by simp only [hN]; omega)
+      (S s₀ _) _ (fun v hv ↦ ?_) ((hΨ s₀ _).hasSignedMeans (by linarith)) G F hG hF
     rw [← hs v hv, hS s₀ _ v]
     rw [mem_boxVertices] at hv ⊢
     omega
