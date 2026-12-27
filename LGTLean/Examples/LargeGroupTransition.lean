@@ -207,31 +207,44 @@ theorem IsGroundState.energy_unique {a b E₀ E₁ : ℝ}
   have h4 : E₀ = y := by exact_mod_cast hy
   linarith
 
-/-- The wave function of a ground state is a multiple of the positive eigenvector. -/
-theorem IsGroundState.exists_eq_mul {a b E₀ : ℝ}
-    {φ : PureState ℂ G (ZMod L × ZMod L) ((ZMod L × ZMod L) × Bool)} (h : IsGroundState a b E₀ φ)
-    (ha : 0 < a) {ψ : ((ZMod L × ZMod L) × Bool → G) → ℝ}
-    (hψ : IsTop a (fun h ↦ b * flatNumber L h) (2 * a * L ^ 2 + b * L ^ 2 - E₀) ψ) :
-    ∃ z : ℂ, ∀ g, waveEquiv G _ _ φ g = z * ψ g := by
+/-- The real and imaginary parts of a wave eigenfunction are real eigenfunctions
+of the link operator. No Gauss law is needed. -/
+theorem waveEigen_re_im {a b E₀ : ℝ}
+    {φ : PureState ℂ G (ZMod L × ZMod L) ((ZMod L × ZMod L) × Bool)}
+    (h : torusProjectionHamiltonian G L a b φ = (E₀ : ℂ) • φ) :
+    let y := waveEquiv G _ _ φ
+    let U := fun g ↦ b * flatNumber L (G := G) g
+    let l := 2 * a * L ^ 2 + b * L ^ 2 - E₀
+    (∀ g, op a U (fun x ↦ (y x).re) g = l * (y g).re) ∧
+    (∀ g, op a U (fun x ↦ (y x).im) g = l * (y g).im) := by
   set y := waveEquiv G (ZMod L × ZMod L) ((ZMod L × ZMod L) × Bool) φ with hy
   have h2 : ∀ g, (a : ℂ) * ∑ e, ((Fintype.card G : ℝ)⁻¹ : ℝ) * ∑ h, y (update g e h) +
       ((b * flatNumber L g : ℝ) : ℂ) * y g =
         ((2 * a * L ^ 2 + b * L ^ 2 - E₀ : ℝ) : ℂ) * y g := fun g ↦ by
     have hyE : waveHamiltonian (squareTorus L) (torusPlaquettes L) a b y = (E₀ : ℂ) • y := by
       rw [hy, ← waveEquiv_projectionHamiltonian]
-      have := h.energy
+      have := h
       rw [torusProjectionHamiltonian] at this
       rw [this, map_smul]
     have h1 := congrFun (congrArg WithLp.ofLp hyE) g
     rw [waveHamiltonian_apply, PiLp.smul_apply, smul_eq_mul] at h1
     push_cast at h1 ⊢
     linear_combination -h1
-  obtain ⟨c, hc⟩ := hψ.eq_mul ha (f := fun g ↦ (y g).re) fun g ↦ by
-    have h3 := congrArg Complex.re (h2 g)
-    simpa only [Complex.add_re, Complex.re_ofReal_mul, Complex.re_sum, op, mean] using h3
-  obtain ⟨c', hc'⟩ := hψ.eq_mul ha (f := fun g ↦ (y g).im) fun g ↦ by
-    have h3 := congrArg Complex.im (h2 g)
-    simpa only [Complex.add_im, Complex.im_ofReal_mul, Complex.im_sum, op, mean] using h3
+  constructor <;> intro g
+  · simpa only [Complex.add_re, Complex.re_ofReal_mul, Complex.re_sum, op, mean] using
+      congrArg Complex.re (h2 g)
+  · simpa only [Complex.add_im, Complex.im_ofReal_mul, Complex.im_sum, op, mean] using
+      congrArg Complex.im (h2 g)
+
+/-- The wave function of a ground state is a multiple of the positive eigenvector. -/
+theorem IsGroundState.exists_eq_mul {a b E₀ : ℝ}
+    {φ : PureState ℂ G (ZMod L × ZMod L) ((ZMod L × ZMod L) × Bool)} (h : IsGroundState a b E₀ φ)
+    (ha : 0 < a) {ψ : ((ZMod L × ZMod L) × Bool → G) → ℝ}
+    (hψ : IsTop a (fun h ↦ b * flatNumber L h) (2 * a * L ^ 2 + b * L ^ 2 - E₀) ψ) :
+    ∃ z : ℂ, ∀ g, waveEquiv G _ _ φ g = z * ψ g := by
+  obtain ⟨hr, hi⟩ := waveEigen_re_im h.energy
+  obtain ⟨c, hc⟩ := hψ.eq_mul ha hr
+  obtain ⟨c', hc'⟩ := hψ.eq_mul ha hi
   refine ⟨⟨c, c'⟩, fun g ↦ Complex.ext ?_ ?_⟩
   · rw [Complex.re_mul_ofReal]
     exact hc g

@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Examples.LargeGroupGap
+import LGTLean.Net.LinkHarnack
 import LGTLean.Net.TransferMixing
 
 /-!
@@ -27,44 +28,35 @@ open GroupElement TorusDensity TransferMixing
 
 variable {G : Type*} [Group G] [Fintype G] [DecidableEq G] {ℓ r : ℕ} [NeZero ℓ] [NeZero r]
 
-omit [Group G] [Fintype G] [DecidableEq G] in
-/-- Passing from one changed coordinate to a set of changed coordinates. -/
-private theorem change_on {E : Type*} [DecidableEq E] {f : (E → G) → ℝ} {t : ℝ} (ht : 0 ≤ t)
-    (h : ∀ x e y, t * f (update x e y) ≤ f x) {x y : E → G}
-    (s : Finset E) (hs : ∀ e ∉ s, x e = y e) : t ^ #s * f y ≤ f x := by
-  induction s using Finset.induction_on generalizing x with
-  | empty =>
-    have he : x = y := funext fun e ↦ hs e (notMem_empty e)
-    simp [he]
-  | @insert e s he ih =>
-    rw [card_insert_of_notMem he, pow_succ', mul_assoc]
-    refine le_trans (mul_le_mul_of_nonneg_left (ih (x := update x e (y e)) ?_) ht)
-      (h x e (y e))
-    intro i hi
-    by_cases h : i = e
-    · subst i; simp
-    · exact (update_of_ne h _ _).trans (hs _ (by simp [hi, h]))
-
 local notation "V" => ZMod (2 * ℓ) × ZMod (2 * ℓ)
 
+omit [Fintype G] [DecidableEq G] in
+/-- A gauge change at a vertex changes at most four links, for either parity of the side. -/
+theorem star_support {L : ℕ} (v : ZMod L × ZMod L) (a : G)
+    (x : (ZMod L × ZMod L) × Bool → G) :
+    ∃ s : Finset ((ZMod L × ZMod L) × Bool), #s ≤ 4 ∧ ∀ e ∉ s,
+      x e = gaugeAct (Λ := squareTorus L) (Pi.mulSingle v a) x e := by
+  let s : Finset ((ZMod L × ZMod L) × Bool) :=
+    {(v, false), ((v.1 - 1, v.2), false), ((v.1, v.2 - 1), true), (v, true)}
+  have hs : #s ≤ 4 := by unfold s; exact card_le_four
+  refine ⟨s, hs, ?_⟩
+  rintro ⟨p, j⟩ he
+  have hp : p ≠ v := fun h ↦ he (by subst p; cases j <;> simp [s])
+  have hd : (squareTorus L).dst (p, j) ≠ v := fun h ↦ he (by
+    subst v
+    cases j <;> simp [s])
+  rw [gaugeAct, Pi.mulSingle_eq_of_ne hd, Pi.mulSingle_eq_of_ne
+    (show (squareTorus L).src (p, j) ≠ v from hp), one_mul, inv_one, mul_one]
+
 omit [Fintype G] [DecidableEq G] [NeZero ℓ] in
-/-- A gauge change at a vertex changes at most four links. -/
+/-- Apply the one-link estimate to a star. -/
 private theorem star_le {f : Conf G ℓ → ℝ} (hf : ∀ x, 0 ≤ f x) {t : ℝ}
     (ht : 0 ≤ t) (ht1 : t ≤ 1) (h : ∀ x e y, t * f (update x e y) ≤ f x)
     (v : V) (a : G) (x : Conf G ℓ) :
     t ^ 4 * f (gaugeAct (Λ := squareTorus (2 * ℓ)) (Pi.mulSingle v a) x) ≤ f x := by
-  let s : Finset (V × Bool) :=
-    {(v, false), ((v.1 - 1, v.2), false), ((v.1, v.2 - 1), true), (v, true)}
-  have hs : #s ≤ 4 := by unfold s; exact card_le_four
-  refine le_trans (mul_le_mul_of_nonneg_right (pow_le_pow_of_le_one ht ht1 hs) (hf _))
-    (change_on ht h s ?_)
-  rintro ⟨p, j⟩ he
-  have hp : p ≠ v := fun h ↦ he (by subst p; cases j <;> simp [s])
-  have hd : (squareTorus (2 * ℓ)).dst (p, j) ≠ v := fun h ↦ he (by
-    subst v
-    cases j <;> simp [s])
-  rw [gaugeAct, Pi.mulSingle_eq_of_ne hd, Pi.mulSingle_eq_of_ne
-    (show (squareTorus (2 * ℓ)).src (p, j) ≠ v from hp), one_mul, inv_one, mul_one]
+  obtain ⟨s, hs, hs'⟩ := star_support v a x
+  exact le_trans (mul_le_mul_of_nonneg_right (pow_le_pow_of_le_one ht ht1 hs) (hf _))
+    (LinkPotential.change_on ht h s hs')
 
 /-- One step is gauge invariant. -/
 theorem stepMatrix_gauge (x w : ℝ) (k : V → G) (u v : Conf G ℓ) :
