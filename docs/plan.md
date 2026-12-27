@@ -3139,8 +3139,9 @@ Stage 16, started:
   (`Net/GroupShell.lean`, with `Net/{OrientedBox,OrientedCells,OrientedShell,GroupChains,GroupClusters}.lean`), and the
   comparison theorems for general factors (`Net/{FactorClusters,ShellIteration}.lean`); the influence of the exterior in one
   box, `LGT.CubicCells.link_influence_le` (`Net/CubeBall.lean`); rare bad shells,
-  `LGT.CubicCells.exists_group_notGood_le_of_torus` (`Net/{ColourWeights,GroupBadShell,CubeDecay}.lean`); next: the
-  numbers of the model with the induction over the shells, and the traces (section 5.1 of the note)
+  `LGT.CubicCells.exists_group_notGood_le_of_torus` (`Net/{ColourWeights,GroupBadShell,CubeDecay}.lean`); the
+  decay of the influence of the surface of a box, `LGT.AbelianFields.exists_cellDecay` (`Examples/AbelianBoxDecay.lean`);
+  next: the traces (section 5.1 of the note)
 - [x] no low state of the toric code in two fields is prepared from a product state by a circuit of bounded depth, up to a
   distance of `1/(2L)`: `LGT.Z2.exists_lowStates_not_circuit` (`Examples/Z2Square/LongRangeEntanglement.lean`); open: a
   distance that does not depend on `L`, additional qubits
@@ -3213,8 +3214,10 @@ Stage 16, started:
   `LGT.GroupElement.exists_corner_large_group` (`Examples/LargeGroupTransition.lean`); open: gaps and string tension on the
   two sides, `d ≥ 3`. For abelian groups the corner is the end of topological order, with order at every `b > b_c` and at no
   `b < b_c`: `LGT.AbelianPotts.exists_corner_eq_end`, `LGT.AbelianPotts.exists_corner_eq_critical`
-  (`Examples/{LargeAbelianOrder,LargeAbelianPhases}.lean`). Next: one gapped ground state and a string tension for `b < b_c`,
-  section 4.2 of `docs/conjectures/large_group_quantum_transition.md`
+  (`Examples/{LargeAbelianOrder,LargeAbelianPhases}.lean`), and there is a string tension at every `b < b_c`:
+  `LGT.AbelianPotts.exists_stringTension` (`Examples/{LargeAbelianConfinement,AbelianStringTension}.lean`; without gauge theory
+  `Net/{SeparatedBadCells,TwistedBadCells,TwistProbability,TwistTension}.lean`, which belong in QICLean). Next: one gapped
+  ground state for `b < b_c`, section 4.2 of `docs/conjectures/large_group_quantum_transition.md`
 - [x] a first-order transition in finite volume for finite abelian groups of large order with the electric energy
   `a Σ_e (1 - P_e)`, without the magnetic term: `LGT.GroupElement.exists_first_order_transition`
   (`Examples/AbelianFirstOrder.lean`; the Potts model without gauge theory in
