@@ -83,7 +83,7 @@ source quotations, declarations, and caveats is in
 ## 6. Summary of enhancements relative to the initial `main` baseline
 
 Between the initial `main` commit (`a2210bf6`, Lean `v4.36.0-rc1`, 2026-12-20) and the integrated
-state (`v4.37.0-rc2`, 2026-12-26, 3,289 Lean modules, 143 audited paper-gap notes, 0 `sorry`),
+state (`v4.37.0-rc2`, 2026-12-26, 3,293 Lean modules, 143 audited paper-gap notes, 0 `sorry`),
 the library was expanded across 21 branches in seven main directions:
 
 1. **Cutoff removal and `L²(G)` self-adjoint theory:** from algebraic/truncated statements to
@@ -115,7 +115,8 @@ the library was expanded across 21 branches in seven main directions:
    toric code in a field (`LGT.Z2.exists_toricCodeOrder`), stability in a second field across every
    `0 < a < l |β|` and every `J > 0` for the four levels, gap, all local operators on fixed squares
    around both axes, the exponentially fast infinite-volume limit of local expectations at every
-   place, and one translation-invariant gapped ground state of the dynamics on the infinite plane
+   place, and one translation-invariant, exponentially clustering gapped ground state of the
+   dynamics on the infinite plane
    (`LGT.Z2.exists_uniformTwoFieldOrder`, `LGT.Z2.exists_stableLocalOrder`,
    `LGT.Z2.exists_twoFieldLocalPhases`, `LGT.Z2.exists_lowStates_not_circuit`, `LGT.Z2.exists_limitExpectation`, `LGT.Z2.exists_limitMean_clustering`,
    `LGT.Z2.exists_planeState`), the surrounding trivial
@@ -125,8 +126,9 @@ the library was expanded across 21 branches in seven main directions:
    sharp crossover, and a genuine corner / first-order quantum transition in the thermodynamic
    ground-state energy per plaquette for every finite gauge group of large order in 2D
    (`LGT.GroupElement.exists_groundEnergy_large_group`, `LGT.GroupElement.exists_corner_large_group`),
-   exact twisted Potts duality, sharp quantum Potts cluster transition, and `|G|²` topological levels
-   with a uniform gap up to `a_c` for every finite abelian gauge group in 2D
+   exact twisted Potts duality, sharp quantum Potts cluster transition, and topological order
+   (`|G|²` exponentially close ground levels, uniform gap, and local indistinguishability on bulk
+   link sets up to `a_c`) for every finite abelian gauge group in 2D
    (`LGT.AbelianPotts.duality`, `LGT.SpaceTime.exists_criticalPoint`,
    `LGT.AbelianPotts.exists_criticalCoupling`), sharp finite-temperature `ℤ₂` transitions,
    first-order transitions with latent heat, 3D+ `U(1)` Coulomb phase, `SU(N)` confinement–deconfinement,
