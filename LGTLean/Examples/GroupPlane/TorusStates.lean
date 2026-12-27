@@ -19,10 +19,13 @@ import LGTLean.Examples.LargeGroupTransition
 * `LGT.GroupPlane.exists_torusState`: **there is a unit vector `u` in the space of the states of the
   torus that is an eigenvector of `H` with the lowest energy on all states of the torus, and the
   mean of `1 - Q_p` in it is the same for all plaquettes `p`**, `1/L²` times the mean number of the
-  excited plaquettes in any gauge-invariant ground state. It is gauge invariant.
+  excited plaquettes in any gauge-invariant ground state. It is invariant under the gauge
+  transformations and the translations of the torus.
 * `LGT.GroupPlane.vertexOp`: the gauge transformation by `k` at the vertex `v` of the plane, as an
   operator on the four links at `v`. It acts on the states of a large torus as the gauge
   transformation of the torus (`LGT.GroupPlane.vertexOp_onPlane`).
+* `LGT.GroupPlane.inner_relabel_onPlane`: in a translation-invariant state of a large torus a local
+  operator and its translate have the same mean.
 -/
 
 open Finset Function ManyBody
@@ -193,6 +196,7 @@ theorem exists_torusState {a b E₀ : ℝ} (ha : 0 < a)
     {φ : PureState ℂ G (ZMod L × ZMod L) ((ZMod L × ZMod L) × Bool)} (h : IsGroundState a b E₀ φ) :
     ∃ (f : ((ZMod L × ZMod L) × Bool → G) → ℂ) (u : ConfigL2 𝔼 G), u = onPlane f ∧ ‖u‖ = 1 ∧
       (∀ k g, f (gaugeAct (Λ := squareTorus L) k g) = f g) ∧
+      (∀ w g, f (g ∘ linkShift w) = f g) ∧
       Potential.totalOn (torusWindow L) (gaugePotential G (torusShift L) a b) u = (E₀ : ℂ) • u ∧
       (∀ x ∈ planeSpace G L, E₀ * ‖x‖ ^ 2 ≤ (⟪x, Potential.totalOn (torusWindow L)
         (gaugePotential G (torusShift L) a b) x⟫_ℂ).re) ∧
@@ -220,7 +224,10 @@ theorem exists_torusState {a b E₀ : ℝ} (ha : 0 < a)
     rw [← Complex.normSq_eq_conj_mul_self, Complex.normSq_apply]
     congr 1
     ring
-  refine ⟨f, onPlane f, rfl, ?_, fun k g ↦ ?_, ?_, ?_, fun v ↦ ?_⟩
+  have hshift : ∀ w g, ψ (g ∘ linkShift w) = ψ g := fun w ↦ hψ.comp_eq ha (linkShift w)
+    fun h ↦ by simp only [U, flatNumber_comp_linkShift]
+  refine ⟨f, onPlane f, rfl, ?_, fun k g ↦ ?_, fun w g ↦ by simp only [hf, hshift], ?_, ?_,
+    fun v ↦ ?_⟩
   · have h1 : ‖onPlane f‖ ^ 2 = 1 := by
       rw [hnorm]
       simp only [hf, Complex.ofReal_re, Complex.ofReal_im, mul_pow]
@@ -271,14 +278,12 @@ theorem exists_torusState {a b E₀ : ℝ} (ha : 0 < a)
   · -- the plaquettes
     set ρ : ZMod L × ZMod L → ℝ := fun v ↦ ∑ g, if Flat v g then ψ g ^ 2 else 0 with hρ
     have hρ0 : ∀ v, ρ v = ρ 0 := fun v ↦ by
-      have h1 := fun h ↦ hψ.comp_eq ha (linkShift v)
-        (fun h ↦ by simp only [U, flatNumber_comp_linkShift]) h
       simp only [hρ]
       rw [← Equiv.sum_comp (Equiv.arrowCongr (linkShift v).symm (Equiv.refl G))
         fun g ↦ if Flat 0 g then ψ g ^ 2 else 0]
       refine sum_congr rfl fun g _ ↦ ?_
       change _ = if Flat 0 (g ∘ linkShift v) then ψ (g ∘ linkShift v) ^ 2 else 0
-      rw [h1]
+      rw [hshift]
       simp only [flat_comp_linkShift, zero_add]
     have hL : (0 : ℝ) < L ^ 2 := by have := NeZero.pos L; positivity
     have hexc : excitedPlaquettes φ / L ^ 2 = 1 - ρ v / N := by
@@ -453,6 +458,135 @@ theorem vertexOp_onPlane {w : ZMod L × ZMod L} (k : G)
     obtain ⟨y, hy, hxy⟩ := h1
     refine hxy ?_
     rw [← vertexAct_of_notMem (hstar y hy) k x, ← hg, placeValues_of_notMem _ _ hy]
+
+/-! ### The translations of the plane -/
+
+/-- The translation of the links of the plane by `z`. -/
+def planeShift (z : ℤ × ℤ) : Equiv.Perm 𝔼 := (Equiv.addRight z).prodCongr (Equiv.refl Bool)
+
+theorem planeVertex_intCast {x : ℤ × ℤ} (h1 : 2 * x.1.natAbs < L) (h2 : 2 * x.2.natAbs < L) :
+    planeVertex L (((x.1 : ZMod L), (x.2 : ZMod L)) + middle L) = x := by
+  change (Z2.centred L ((x.1 : ZMod L) + (middle L).1 - (middle L).1),
+    Z2.centred L ((x.2 : ZMod L) + (middle L).2 - (middle L).2)) = x
+  rw [add_sub_cancel_right, add_sub_cancel_right, Z2.centred_intCast L h1,
+    Z2.centred_intCast L h2]
+
+/-- The value of a relabelled operator. -/
+theorem relabelOperator_apply (e : Equiv.Perm 𝔼) (X : ConfigL2 𝔼 G →L[ℂ] ConfigL2 𝔼 G)
+    (F : ConfigL2 𝔼 G) (y : 𝔼 → G) : relabelOperator e X F y =
+      X (ContinuousLinearMap.adjoint (embedL2 (configRelabel G e)).toContinuousLinearMap F)
+        (y ∘ e) := by
+  have h : configRelabel G e (y ∘ e) = y := funext fun i ↦ by
+    change y (e (e.symm i)) = y i
+    rw [e.apply_symm_apply]
+  conv_lhs => rw [← h]
+  exact embedL2_apply_map _ _ _
+
+/-- **Local operators and their translates** have the same mean in a translation-invariant state of
+a large torus. -/
+theorem inner_relabel_onPlane {S : Finset 𝔼} {X : ConfigL2 𝔼 G →L[ℂ] ConfigL2 𝔼 G}
+    (hX : X ∈ (configNet 𝔼 G).region S) {z : ℤ × ℤ}
+    (hS : ∀ e ∈ S, 2 * (Z2.linkDistance e + z.1.natAbs + z.2.natAbs) < L)
+    {f : ((ZMod L × ZMod L) × Bool → G) → ℂ} (hf : ∀ w g, f (g ∘ linkShift w) = f g) :
+    ⟪onPlane f, relabelOperator (planeShift z) X (onPlane f)⟫_ℂ =
+      ⟪onPlane f, X (onPlane f)⟫_ℂ := by
+  classical
+  set w : ZMod L × ZMod L := ((z.1 : ZMod L), (z.2 : ZMod L)) with hw
+  -- the links of `S` on the torus
+  have key : ∀ s ∈ S, ∃ l, planeLink L l = s ∧ planeLink L (linkShift w l) = planeShift z s := by
+    rintro ⟨x, i⟩ hs
+    have h1 := hS _ hs
+    rw [Z2.linkDistance] at h1
+    dsimp only at h1
+    refine ⟨(((x.1 : ZMod L), (x.2 : ZMod L)) + middle L, i), ?_, ?_⟩
+    · rw [planeLink_apply, planeVertex_intCast (by omega) (by omega)]
+    · change planeLink L (((x.1 : ZMod L), (x.2 : ZMod L)) + middle L + w, i) = (x + z, i)
+      have h2 : (((x.1 : ZMod L), (x.2 : ZMod L)) + middle L + w : ZMod L × ZMod L) =
+          (((x + z).1 : ZMod L), ((x + z).2 : ZMod L)) + middle L := by
+        rw [add_right_comm]
+        congr 1
+        refine Prod.ext ?_ ?_ <;> simp [hw]
+      rw [h2, planeLink_apply, planeVertex_intCast (by rw [Prod.fst_add]; omega)
+        (by rw [Prod.snd_add]; omega)]
+  have hiff : ∀ l, (planeShift z).symm (planeLink L (linkShift w l)) ∈ S ↔ planeLink L l ∈ S :=
+    fun l ↦ by
+      constructor
+      · intro h
+        obtain ⟨l', h1, h2⟩ := key _ h
+        rw [Equiv.apply_symm_apply] at h2
+        obtain rfl := (linkShift w).injective ((planeLink L).injective h2)
+        rwa [h1]
+      · intro h
+        obtain ⟨l', h1, h2⟩ := key _ h
+        rw [← (planeLink L).injective h1, h2, Equiv.symm_apply_apply]
+        exact h
+  have hval : ∀ l, planeLink L l ∈ S →
+      (planeShift z).symm (planeLink L (linkShift w l)) = planeLink L l := fun l h ↦ by
+    obtain ⟨l', h1, h2⟩ := key _ h
+    rw [← (planeLink L).injective h1, h2, Equiv.symm_apply_apply, h1]
+  -- the two sums over the configurations
+  rw [eq_regionOperator hX]
+  set A : ({e // e ∈ S} → G) → ({e // e ∈ S} → G) → ℂ := fun h h' ↦
+    X (ketL2 (withValues S h' 1)) (withValues S h 1)
+  have hsum : ∀ F : ConfigL2 𝔼 G, ⟪onPlane f, F⟫_ℂ =
+      ∑ g, (starRingEnd ℂ) (f g) * F (placeValues (planeLink L) g) := fun F ↦ by
+    rw [onPlane, inner_finiteL2_left]
+    rfl
+  rw [hsum, hsum, ← Equiv.sum_comp (Equiv.arrowCongr (linkShift w).symm (Equiv.refl G))
+    fun g ↦ (starRingEnd ℂ) (f g) *
+      regionOperator S A (onPlane f) (placeValues (planeLink L) g)]
+  refine sum_congr rfl fun g _ ↦ ?_
+  change _ = (starRingEnd ℂ) (f (g ∘ linkShift w)) *
+    regionOperator S A (onPlane f) (placeValues (planeLink L) (g ∘ linkShift w))
+  rw [hf]
+  congr 1
+  rw [relabelOperator_apply, regionOperator_apply, regionOperator_apply]
+  have h1 : valuesOn S (placeValues (planeLink L) g ∘ planeShift z) =
+      valuesOn S (placeValues (planeLink L) (g ∘ linkShift w)) := funext fun ⟨s, hs⟩ ↦ by
+    obtain ⟨l, h2, h3⟩ := key s hs
+    change placeValues (planeLink L) g (planeShift z s) = placeValues (planeLink L) _ s
+    rw [← h3, placeValues_apply, ← h2, placeValues_apply]
+    rfl
+  rw [h1]
+  refine sum_congr rfl fun h' _ ↦ congrArg _ ?_
+  rw [inner_embedL2_ketL2]
+  -- the changed configurations
+  set g₁ : (ZMod L × ZMod L) × Bool → G := fun l ↦
+    withValues S h' (placeValues (planeLink L) g ∘ planeShift z)
+      ((planeShift z).symm (planeLink L l)) with hg₁
+  have h2 : configRelabel G (planeShift z)
+      (withValues S h' (placeValues (planeLink L) g ∘ planeShift z)) =
+        placeValues (planeLink L) g₁ := funext fun y ↦ by
+    change withValues S h' _ ((planeShift z).symm y) = _
+    by_cases hy : ∃ l, planeLink L l = y
+    · obtain ⟨l, rfl⟩ := hy
+      rw [placeValues_apply]
+    · push Not at hy
+      have h3 : (planeShift z).symm y ∉ S := fun h ↦ by
+        obtain ⟨l, -, h4⟩ := key _ h
+        rw [Equiv.apply_symm_apply] at h4
+        exact hy _ h4
+      rw [withValues_of_notMem _ _ h3, placeValues_of_notMem _ _ hy, Function.comp_apply,
+        Equiv.apply_symm_apply, placeValues_of_notMem _ _ hy]
+  have h3 : withValues S h' (placeValues (planeLink L) (g ∘ linkShift w)) =
+      placeValues (planeLink L) (g₁ ∘ linkShift w) := funext fun y ↦ by
+    by_cases hy : ∃ l, planeLink L l = y
+    · obtain ⟨l, rfl⟩ := hy
+      rw [placeValues_apply, Function.comp_apply, hg₁]
+      beta_reduce
+      by_cases hl : planeLink L l ∈ S
+      · rw [hval l hl]
+        unfold withValues
+        rw [dite_eq_left hl, dite_eq_left hl]
+      · rw [withValues_of_notMem _ _ hl, withValues_of_notMem _ _ (mt (hiff l).1 hl),
+          placeValues_apply, Function.comp_apply, Function.comp_apply, Equiv.apply_symm_apply,
+          placeValues_apply]
+    · push Not at hy
+      have h4 : y ∉ S := fun h ↦ by
+        obtain ⟨l, h5, -⟩ := key _ h
+        exact hy l h5
+      rw [withValues_of_notMem _ _ h4, placeValues_of_notMem _ _ hy, placeValues_of_notMem _ _ hy]
+  rw [h2, h3, onPlane, finiteL2_apply, finiteL2_apply, hf]
 
 end LGT.GroupPlane
 
