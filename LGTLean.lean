@@ -230,6 +230,7 @@ import LGTLean.Examples.GraphFermionNetwork
 import LGTLean.Examples.HalfFillingRing
 import LGTLean.Examples.HiggsStringBreaking
 import LGTLean.Examples.HistoryBadCells
+import LGTLean.Examples.HistoryChains
 import LGTLean.Examples.HistoryChessboard
 import LGTLean.Examples.HistoryClusters
 import LGTLean.Examples.HistoryCoexistence
