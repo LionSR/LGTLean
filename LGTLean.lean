@@ -2254,6 +2254,7 @@ import LGTLean.Net.SiteTail
 import LGTLean.Net.SlitLocal
 import LGTLean.Net.SmearedOperator
 import LGTLean.Net.SpaceTimeBox
+import LGTLean.Net.SpaceTimeCells
 import LGTLean.Net.SpaceTimeCritical
 import LGTLean.Net.SpaceTimeFree
 import LGTLean.Net.SpaceTimeLocal
