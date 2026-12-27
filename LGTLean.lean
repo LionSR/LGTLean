@@ -645,6 +645,7 @@ import LGTLean.Examples.StringMetastable
 import LGTLean.Examples.StringOscillation
 import LGTLean.Examples.StringResonance
 import LGTLean.Examples.StringTensionUpper
+import LGTLean.Examples.StringTermEmbedding
 import LGTLean.Examples.StringTerms
 import LGTLean.Examples.StrongCouplingAbelian
 import LGTLean.Examples.StrongCouplingAreaLaw
@@ -1583,6 +1584,8 @@ import LGTLean.Models.YangMills.StringReference
 import LGTLean.Models.YangMills.StringSpace
 import LGTLean.Models.YangMills.StringState
 import LGTLean.Models.YangMills.StringTensionUpper
+import LGTLean.Models.YangMills.StringTermLocality
+import LGTLean.Models.YangMills.StringTerms
 import LGTLean.Models.YangMills.StringVector
 import LGTLean.Models.YangMills.StrongCoupling
 import LGTLean.Models.YangMills.StrongCouplingGap
