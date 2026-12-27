@@ -223,6 +223,8 @@ import LGTLean.Examples.GlueballSquareLattice
 import LGTLean.Examples.GraphFermionNetwork
 import LGTLean.Examples.HalfFillingRing
 import LGTLean.Examples.HiggsStringBreaking
+import LGTLean.Examples.HistoryBadCells
+import LGTLean.Examples.HistoryChessboard
 import LGTLean.Examples.HoppingNumbers
 import LGTLean.Examples.InvariantVacuumU1
 import LGTLean.Examples.IsingCriterionPhase
@@ -2041,6 +2043,7 @@ import LGTLean.Net.RandomCluster
 import LGTLean.Net.RankOneLie
 import LGTLean.Net.RealSpectrumLimit
 import LGTLean.Net.RedundantInformation
+import LGTLean.Net.ReflectedProducts
 import LGTLean.Net.ReflectionMaximum
 import LGTLean.Net.ReflectionPositivity
 import LGTLean.Net.ReflectionProjection
