@@ -18,9 +18,13 @@ large numbers by `LGT.HistoryCells.eventually_isLargeOrder`). The electric coupl
   small number `v`, at all magnetic couplings of at least `4 log |G|`. This holds for every finite
   group of large order.
 * `LGT.HistoryCells.decays_of_slope`: **the random clusters decay exponentially**
-  (`LGT.SpaceTime.Decays`) if the pressure has a slope of at least `3/4` before the coupling.
+  (`LGT.SpaceTime.Decays`, for infinitely many numbers of time steps) if the pressure has a slope of
+  at least `3/4` before the coupling.
 * `LGT.HistoryCells.not_decays_of_slope`: **they do not decay** if it has a slope of at most `1/4`
   after the coupling.
+
+In both the magnetic couplings are at least `4 log |G|`, and the coupling of the clusters lies in a
+small window behind (or before) the interval where the slope is known.
 
 *Proof.* In the first case the disordered cells do not have the part `3/4` of the cells
 (`LGTLean/Examples/HistoryTilt.lean`), so the calm cells are a sea and chains outside of them are
@@ -81,7 +85,8 @@ open GroupElement TorusDensity HomogeneousClusters SpaceTime AbelianPotts Random
 
 /-! ### The constants -/
 
-/-- The bound for one cell outside of the two phases. -/
+/-- The number `v` of `LGT.ContourField.IsTwoPhase`. The probability that a cell is outside of the
+two phases is at most its sixth power. -/
 def spoiled : ℝ := 1 / (13122 * 192000)
 
 /-- **The order of the group is large**: the four conditions of the proof. -/
