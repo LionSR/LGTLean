@@ -240,8 +240,12 @@ import LGTLean.Examples.HistoryChessboard
 import LGTLean.Examples.HistoryClusters
 import LGTLean.Examples.HistoryCoexistence
 import LGTLean.Examples.HistoryComparison
+import LGTLean.Examples.HistoryConnections
 import LGTLean.Examples.HistoryCycles
+import LGTLean.Examples.HistoryDecay
+import LGTLean.Examples.HistoryPhases
 import LGTLean.Examples.HistoryPressure
+import LGTLean.Examples.HistoryTilt
 import LGTLean.Examples.HistoryTwoTimes
 import LGTLean.Examples.HoppingNumbers
 import LGTLean.Examples.InvariantVacuumU1
@@ -270,6 +274,7 @@ import LGTLean.Examples.IsingSusceptibility
 import LGTLean.Examples.IsingTorusOrder
 import LGTLean.Examples.IsingTraceBounds
 import LGTLean.Examples.IsingTwoTimes
+import LGTLean.Examples.LargeAbelianPhases
 import LGTLean.Examples.LargeGroupCrossover
 import LGTLean.Examples.LargeGroupTransition
 import LGTLean.Examples.LightQuarks
