@@ -308,7 +308,7 @@ theorem dualMap_siteMean (γ : Dual G × Dual G) (p : ZMod M × ZMod N)
         rw [mul_sum]
         exact sum_congr rfl fun s _ ↦ by rw [mul_assoc, sum_mul]
     _ = (Fintype.card (Dual G) : ℂ)⁻¹ * ∑ s, ∑ k, φ s * phase γ (update s p k) g := by
-        rw [sum_update p fun s s' ↦ φ s' * phase γ s g]
+        rw [LinkPotential.sum_update p fun s s' ↦ φ s' * phase γ s g]
     _ = (Fintype.card (Dual G) : ℂ)⁻¹ * ∑ s, φ s * phase γ s g * chr (s p) u⁻¹ *
           ∑ k, chr k u := by
         congr 1

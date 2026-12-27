@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Models.PureGauge.QuantumDouble
+import LGTLean.Net.LinkPotential
 import LGTLean.Net.NearlyOrthogonal
 import Mathlib.Analysis.InnerProductSpace.PiL2
 
@@ -214,24 +215,11 @@ theorem waveEquiv_projectionHamiltonian (a b : ℝ) (ψ : PureState ℂ G V E) :
 
 /-! ### The two families of projections -/
 
-/-- The exchange of the value of a link with a new one. -/
-def swapLink (e : E) : (E → G) × G ≃ (E → G) × G where
-  toFun q := (Function.update q.1 e q.2, q.1 e)
-  invFun q := (Function.update q.1 e q.2, q.1 e)
-  left_inv q := by simp
-  right_inv q := by simp
-
-theorem sum_update {M : Type*} [AddCommMonoid M] (e : E) (F : (E → G) → (E → G) → M) :
-    ∑ g, ∑ h : G, F g (Function.update g e h) = ∑ g, ∑ h : G, F (Function.update g e h) g := by
-  rw [← Fintype.sum_prod_type' (f := fun g h ↦ F g (Function.update g e h)),
-    ← Fintype.sum_prod_type' (f := fun g h ↦ F (Function.update g e h) g)]
-  refine Fintype.sum_equiv (swapLink e) _ _ fun q ↦ ?_
-  simp [swapLink]
-
 theorem isSymmetric_linkAverage (e : E) : (linkAverage (G := G) e).IsSymmetric := fun f f' ↦ by
   simp only [PiLp.inner_apply, linkAverage_apply, RCLike.inner_apply, map_mul, map_inv₀,
     map_natCast, map_sum, mul_sum, sum_mul]
-  rw [sum_update e fun g g' ↦ f' g * ((Fintype.card G : ℂ)⁻¹ * (starRingEnd ℂ) (f g'))]
+  rw [LinkPotential.sum_update e fun g g' ↦ f' g *
+    ((Fintype.card G : ℂ)⁻¹ * (starRingEnd ℂ) (f g'))]
   refine sum_congr rfl fun g _ ↦ sum_congr rfl fun h _ ↦ ?_
   ring
 
@@ -280,7 +268,7 @@ theorem norm_sq_linkAverage_flatPart_le {x : V} (ℓ : Λ.Path x x) (e : E)
       simpa using sum_nonneg fun (h : G) _ ↦ sq_nonneg ‖f (Function.update g e h)‖
   rw [EuclideanSpace.norm_sq_eq (𝕜 := ℂ), EuclideanSpace.norm_sq_eq (𝕜 := ℂ)]
   refine (sum_le_sum fun g _ ↦ h1 g).trans (le_of_eq ?_)
-  rw [← mul_sum, sum_update e fun _ g' ↦ ‖f g'‖ ^ 2]
+  rw [← mul_sum, LinkPotential.sum_update e fun _ g' ↦ ‖f g'‖ ^ 2]
   simp only [sum_const, card_univ, nsmul_eq_mul, ← mul_sum]
   field_simp
   rfl

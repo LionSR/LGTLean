@@ -9,7 +9,8 @@ import Mathlib.MeasureTheory.Integral.Bochner.Set
 /-!
 # A jump of the slope of the pressure from the coexistence of two values
 
-Let `ν_n` be finite measures on `[0, 1]`, `V_n → ∞`, and
+Let `ν_n` be finite measures on `[0, 1]`, `V_n → ∞` along a filter such as that of the large
+natural numbers or that of an iterated limit, and
 
 `Z_n(a) = ∫ e^{a V_n y} dν_n(y)`.
 
@@ -130,17 +131,18 @@ theorem partition_sub_ge (hν : ∀ᵐ y ∂ν, y ∈ Icc (0 : ℝ) 1) (hV : 0 �
 
 section Limit
 
-variable {ν : ℕ → Measure ℝ} [∀ n, IsFiniteMeasure (ν n)] {V : ℕ → ℝ} {g : ℝ → ℝ} {A B η : ℝ}
+variable {ι : Type*} {F : Filter ι} [F.NeBot] {ν : ι → Measure ℝ} [∀ n, IsFiniteMeasure (ν n)]
+  {V : ι → ℝ} {g : ℝ → ℝ} {A B η : ℝ}
 
 /-- A bound for infinitely many `n` in the limit. -/
 theorem le_limit_of_frequently (hν : ∀ n, ∀ᵐ y ∂ν n, y ∈ Icc (0 : ℝ) 1) (h0 : ∀ n, ν n ≠ 0)
-    (hV : Tendsto V atTop atTop) {a a' x : ℝ}
-    (ha : Tendsto (fun n ↦ (V n)⁻¹ * Real.log (partition (ν n) (V n) a)) atTop (𝓝 (g a)))
-    (ha' : Tendsto (fun n ↦ (V n)⁻¹ * Real.log (partition (ν n) (V n) a')) atTop (𝓝 (g a')))
-    (h : ∃ᶠ n in atTop, Real.exp (x * V n) * (partition (ν n) (V n) a / 4) ≤
+    (hV : Tendsto V F atTop) {a a' x : ℝ}
+    (ha : Tendsto (fun n ↦ (V n)⁻¹ * Real.log (partition (ν n) (V n) a)) F (𝓝 (g a)))
+    (ha' : Tendsto (fun n ↦ (V n)⁻¹ * Real.log (partition (ν n) (V n) a')) F (𝓝 (g a')))
+    (h : ∃ᶠ n in F, Real.exp (x * V n) * (partition (ν n) (V n) a / 4) ≤
       partition (ν n) (V n) a') : x ≤ g a' - g a := by
   have h1 : Tendsto (fun n ↦ (V n)⁻¹ * Real.log (partition (ν n) (V n) a') -
-      (V n)⁻¹ * Real.log (partition (ν n) (V n) a) + (V n)⁻¹ * Real.log 4) atTop
+      (V n)⁻¹ * Real.log (partition (ν n) (V n) a) + (V n)⁻¹ * Real.log 4) F
         (𝓝 (g a' - g a)) := by
     simpa using (ha'.sub ha).add (hV.inv_tendsto_atTop.mul_const (Real.log 4))
   refine ge_of_tendsto_of_frequently h1 ?_
@@ -154,14 +156,14 @@ theorem le_limit_of_frequently (hν : ∀ n, ∀ᵐ y ∂ν n, y ∈ Icc (0 : �
 
 /-- **At every point the slopes to the right are large or the slopes to the left are small.** -/
 theorem slope_ge_or_le (hν : ∀ n, ∀ᵐ y ∂ν n, y ∈ Icc (0 : ℝ) 1) (h0 : ∀ n, ν n ≠ 0)
-    (hV : Tendsto V atTop atTop) (hη : 0 < η) (hη1 : η < 1 / 2)
+    (hV : Tendsto V F atTop) (hη : 0 < η) (hη1 : η < 1 / 2)
     (hg : ∀ a ∈ Ioo A B,
-      Tendsto (fun n ↦ (V n)⁻¹ * Real.log (partition (ν n) (V n) a)) atTop (𝓝 (g a)))
+      Tendsto (fun n ↦ (V n)⁻¹ * Real.log (partition (ν n) (V n) a)) F (𝓝 (g a)))
     {a : ℝ} (ha : a ∈ Ioo A B)
-    (h : ∀ᶠ n in atTop, ∫ y, y * (1 - y) * Real.exp (a * V n * y) ∂ν n ≤
+    (h : ∀ᶠ n in F, ∫ y, y * (1 - y) * Real.exp (a * V n * y) ∂ν n ≤
       η ^ 2 / 2 * partition (ν n) (V n) a) :
     (∀ y ∈ Ioo a B, (1 - η) * (y - a) ≤ g y - g a) ∨ ∀ x ∈ Ioo A a, g a - g x ≤ η * (a - x) := by
-  have h1 : ∃ᶠ n in atTop,
+  have h1 : ∃ᶠ n in F,
       partition (ν n) (V n) a / 4 ≤ ∫ y in Ici (1 - η), Real.exp (a * V n * y) ∂ν n ∨
         partition (ν n) (V n) a / 4 ≤ ∫ y in Iic η, Real.exp (a * V n * y) ∂ν n :=
     (h.mono fun n hn ↦ quarter_le_or (hν n) hη hη1 hn).frequently
@@ -182,10 +184,10 @@ theorem slope_ge_or_le (hν : ∀ n, ∀ᵐ y ∂ν n, y ∈ Icc (0 : ℝ) 1) (h
 /-- **The jump.** There is one point `c` such that all slopes of the pressure before `c` are at most
 `η`, and all slopes after `c` are at least `1 - η`. -/
 theorem exists_jump (hν : ∀ n, ∀ᵐ y ∂ν n, y ∈ Icc (0 : ℝ) 1) (h0 : ∀ n, ν n ≠ 0)
-    (hV : Tendsto V atTop atTop) (hη : 0 < η) (hη1 : η < 1 / 2) (hAB : A < B)
+    (hV : Tendsto V F atTop) (hη : 0 < η) (hη1 : η < 1 / 2) (hAB : A < B)
     (hg : ∀ a ∈ Ioo A B,
-      Tendsto (fun n ↦ (V n)⁻¹ * Real.log (partition (ν n) (V n) a)) atTop (𝓝 (g a)))
-    (h : ∀ a ∈ Ioo A B, ∀ᶠ n in atTop, ∫ y, y * (1 - y) * Real.exp (a * V n * y) ∂ν n ≤
+      Tendsto (fun n ↦ (V n)⁻¹ * Real.log (partition (ν n) (V n) a)) F (𝓝 (g a)))
+    (h : ∀ a ∈ Ioo A B, ∀ᶠ n in F, ∫ y, y * (1 - y) * Real.exp (a * V n * y) ∂ν n ≤
       η ^ 2 / 2 * partition (ν n) (V n) a) :
     ∃ c ∈ Icc A B, (∀ x y, A < x → x < y → y < c → g y - g x ≤ η * (y - x)) ∧
       ∀ x y, c < x → x < y → y < B → (1 - η) * (y - x) ≤ g y - g x := by
