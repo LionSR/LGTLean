@@ -13,6 +13,9 @@ Standalone, Mathlib-only specifications for `lake comparator` live in
 conjectures (including counterexamples and open candidates) is in
 [`docs/conjectures/README.md`](../conjectures/README.md).
 
+The [classification of real particle-conserving hopping](hopping_classification.md) gives the simultaneous Lie
+algebra of a connected graph, including both middle-weight cases on branching bipartite graphs.
+
 ## 1. Entanglement area laws and tensor networks without a cutoff
 
 Earlier milestones treated truncated links, one space dimension, or finite groups. The theorems

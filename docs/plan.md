@@ -4469,7 +4469,9 @@ decreases exponentially, on paper. Left: the other angles of GI, and the circuit
 Particle number conserving rotations on a graph (`Net/HoppingLie.lean`, `Net/HoppingGraph.lean`, record in
 [`conjectures/number_conserving_rotations.md`](conjectures/number_conserving_rotations.md)): on a connected graph with a triangle
 they generate all of `⊕_k so(D_k)`, in particular on a ring with one bond between next nearest neighbours, a numerical observation of
-arXiv:2610.07173. Left: connected graphs without a triangle. Both files are to be moved to QICLean.
+arXiv:2610.07173. For connected graphs with at least four sites, [the full classification](new-results/hopping_classification.md)
+is in `Net/HoppingClassification.lean`. An odd cycle and a vertex of degree at least three are necessary and sufficient for
+simultaneous full control. The hopping files are to be moved to QICLean.
 
 Nearest neighbour valence bond states (`Net/PolygonCell.lean`, `Net/ValenceBondIndependence.lean`, record in
 [`conjectures/valence_bond_independence.md`](conjectures/valence_bond_independence.md)): the local independence
