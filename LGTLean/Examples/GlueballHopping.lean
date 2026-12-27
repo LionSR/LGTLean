@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Examples.GlueballDispersion
+import LGTLean.Models.YangMills.AxisPermutation
 import LGTLean.Models.YangMills.PlaquettePairsSU2
 import LGTLean.Models.YangMills.PlaquetteSquareSU2
 import LGTLean.Models.YangMills.WaveConjugation
@@ -285,6 +286,10 @@ structure IsLinkBasis.IsGlueballBand (β : {μν : Fin D × Fin D // μν.1 < μ
   shift_basis : ∀ v p, relabelL2 (torusLinkShift v) (Φ p) = lam v • Φ (plaquetteShift v p)
   /-- The matrix `t` is invariant under translations. -/
   shift_matrix : ∀ v p q, t (plaquetteShift v p) (plaquetteShift v q) = t p q
+  /-- The matrix `t` is invariant under the permutations of the axes, if the couplings of all
+  plaquettes are equal. -/
+  axis_matrix : (∀ q q', β q = β q') → ∀ σ p q,
+    t (axisPlaquettes L σ p) (axisPlaquettes L σ q) = t p q
   /-- The diagonal of `t` is `E_0 + 3 a` up to the first order. -/
   diagonal : ∀ p, ‖t p p - ((E 0 + 3 * a : ℝ) : ℂ)‖ ≤ K * θ
   /-- **The diagonal of `t` up to the third order.** -/
@@ -347,7 +352,7 @@ private theorem exists_isGlueballBand (hT : IsColourBasis T) {M : ℕ}
   intro L _ β a θ m hL ha hθ hθx hβ hm
   have : Fact (1 < L) := ⟨by omega⟩
   obtain ⟨Ψ, E, Φ, t, lam, h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15,
-    hreal, hpr⟩ :=
+    hsym, hreal, hpr⟩ :=
     H hL ha hθ hθx hβ (m := m) (by rw [hm]; convert (mul_one _).symm)
   have hc3' : 4 * fundamentalCasimir (Fin 2) = 3 := by
     rw [fundamentalCasimir_two]; norm_num
@@ -383,6 +388,17 @@ private theorem exists_isGlueballBand (hT : IsColourBasis T) {M : ℕ}
       shift_vacuum := h12
       shift_basis := fun v p ↦ h13 v p ()
       shift_matrix := fun v p q ↦ h14 v p () q ()
+      axis_matrix := fun hβ' σ p q ↦ by
+        obtain ⟨β₀, rfl⟩ : ∃ β₀, β = fun _ ↦ β₀ := by
+          rcases isEmpty_or_nonempty (Directions D) with h0 | ⟨⟨q₀⟩⟩
+          · exact ⟨0, funext fun q ↦ (h0.false q).elim⟩
+          · exact ⟨β q₀, funext fun q ↦ hβ' q q₀⟩
+        exact hsym (relabelL2 (axisLinks L σ))
+          (Equiv.prodCongr (axisPlaquettes L σ) (Equiv.refl Unit))
+          ⟨inner_relabelL2 _, fun w hw ↦ relabelL2_mem_invariantLinks hb (axisLinks L σ)
+              (σ := axisSites L σ) (src_axisLinks σ) (dst_axisLinks σ) hw,
+            fun w z hz ↦ hb.relabelL2_axisLinks_energy (β := β₀) (a := a) σ w z hz⟩
+          (fun i w ↦ hb.relabelL2_axisLinks_loopOperator σ i.1 w) (p, ()) (q, ())
       diagonal := fun p ↦ diagonal_le hc3' hK hθ (by rw [SimpleGraph.dist_self, Nat.cast_zero])
         ((congrArg (fun z ↦ ‖t (p, ()) (p, ()) - z‖) (ite_eq_left rfl).symm).trans_le
           (h10 (p, ()) (p, ())))

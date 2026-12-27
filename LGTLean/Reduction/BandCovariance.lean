@@ -36,6 +36,15 @@ namespace LGT
 
 variable {X : Type*} {d : X → ℝ} {T : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)}
 
+/-- **A symmetry of `d + T` on a subspace `F`**: an isometry that preserves `F` and commutes with
+the operator. -/
+structure IsEnergySymmetry (d : X → ℝ) (T : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)) (F : Submodule ℂ ℓ²(X, ℂ))
+    (S : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)) : Prop where
+  inner : ∀ a b, ⟪S a, S b⟫_ℂ = ⟪a, b⟫_ℂ
+  mem : ∀ a ∈ F, S a ∈ F
+  energy : ∀ a z : ℓ²(X, ℂ), (∀ x, z x = d x * a x + T a x) →
+    ∀ x, S z x = d x * S a x + T (S a) x
+
 section Gap
 
 variable {m : ℕ} {Ψ : Fin (m + 1) → ℓ²(X, ℂ)} {E : Fin (m + 1) → ℝ} {γ : ℝ}
@@ -136,6 +145,20 @@ theorem exists_phase_of_gap (hEγ : ∀ i, E i < γ) {𝒱 : Type*} {S : 𝒱 �
   have h2 := hSn v (Ψ 0)
   rwa [h1, norm_smul, hΨ.1 0, mul_one] at h2
 
+/-- **A symmetry of the ground state and of the band**, from one of the space `F`. -/
+theorem IsEnergySymmetry.exists_phase (hEγ : ∀ i, E i < γ)
+    {S : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)} (hS : IsEnergySymmetry d T F S) :
+    ∃ z : ℂ, ‖z‖ = 1 ∧ S (Ψ 0) = z • Ψ 0 ∧
+      IsEnergySymmetry d T (Submodule.span ℂ (Set.range fun i : Fin m ↦ Ψ i.succ)) S := by
+  obtain ⟨z, h1, h2, h3⟩ := exists_phase_of_gap hT hΨF hΨ hE hγ hE0 hEγ (𝒱 := Unit)
+    (S := fun _ ↦ S) (fun _ w ↦ by
+      have h4 := hS.inner w w
+      rw [inner_self_eq_norm_sq_to_K, inner_self_eq_norm_sq_to_K] at h4
+      have h5 : ‖S w‖ ^ 2 = ‖w‖ ^ 2 := by exact_mod_cast h4
+      exact (pow_left_inj₀ (norm_nonneg _) (norm_nonneg _) two_ne_zero).1 h5)
+    (fun _ ↦ hS.mem) fun _ ↦ hS.energy
+  exact ⟨z (), h1 (), h2 (), hS.inner, h3 (), hS.energy⟩
+
 /-- **An antiunitary symmetry on the ground state and on the band**: it multiplies the ground state
 by a phase and preserves the span of `Ψ_1, …, Ψ_m`. -/
 theorem exists_phase_conj_of_gap (hEγ : ∀ i, E i < γ) {C : ℓ²(X, ℂ) →ₗ⋆[ℂ] ℓ²(X, ℂ)}
@@ -180,6 +203,7 @@ basis `Φ'_i` of `W` and a Hermitian matrix `t'` with
 
 * `H Φ'_j = ∑_i t'_{ij} Φ'_i` and `|t'_{ij} - ε δ_{ij}| ≤ 2 N K e^{-κ ρ(i, j) / 2}`;
 * `S_v Φ'_i = λ_v Φ'_{π_v i}` and `t'_{π_v i, π_v j} = t'_{ij}`;
+* `t'_{π i, π j} = t'_{ij}` also for every other isometry `S` with these properties;
 * `t'` is real, if there is an antiunitary operator `C` with `C² = 1` that preserves `W`, commutes
   with `H` and maps all `g_i` to `z g_i` with one phase `z`. -/
 theorem exists_covariant_band_basis {ι 𝒱 : Type*} [Fintype ι] [DecidableEq ι] {ρ : ι → ι → ℝ}
@@ -208,6 +232,9 @@ theorem exists_covariant_band_basis {ι 𝒱 : Type*} [Fintype ι] [DecidableEq 
         (∀ i j, ‖t i j - if i = j then ε else 0‖ ≤ K' * Real.exp (-(κ * ρ i j))) →
         ∀ i j, ‖t' i j - t i j‖ ≤
           14 * (N * (η / ‖ζ‖) * (N * K')) * Real.exp (-(κ / 2 * ρ i j))) ∧
+      (∀ (S : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)) (π : Equiv.Perm ι) (z : ℂ),
+        IsEnergySymmetry d T (Submodule.span ℂ (Set.range Φ)) S → ‖z‖ = 1 →
+          (∀ i, S (g i) = z • g (π i)) → ∀ i j, t' (π i) (π j) = t' i j) ∧
       ∀ (C : ℓ²(X, ℂ) →ₗ⋆[ℂ] ℓ²(X, ℂ)) (z : ℂ), (∀ a b, ⟪C a, C b⟫_ℂ = ⟪b, a⟫_ℂ) →
         (∀ a, C (C a) = a) →
         (∀ a ∈ Submodule.span ℂ (Set.range Φ), C a ∈ Submodule.span ℂ (Set.range Φ)) →
@@ -241,24 +268,26 @@ theorem exists_covariant_band_basis {ι 𝒱 : Type*} [Fintype ι] [DecidableEq 
       nth_rewrite 2 [h4]
       rw [inner_sub_right, h2, h1, sub_zero]
     exact sub_eq_zero.1 (inner_self_eq_zero.1 h3)
-  have hSsurj : ∀ v, ∀ b ∈ W, ∃ b' ∈ W, S v b' = b := fun v b hb ↦ by
-    have hinj : Function.Injective (S v : ℓ²(X, ℂ) →ₗ[ℂ] ℓ²(X, ℂ)) :=
+  have hSsurj : ∀ S : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ), (∀ a b, ⟪S a, S b⟫_ℂ = ⟪a, b⟫_ℂ) →
+      (∀ a ∈ W, S a ∈ W) → ∀ b ∈ W, ∃ b' ∈ W, S b' = b := fun S hS hSW b hb ↦ by
+    have hinj : Function.Injective (S : ℓ²(X, ℂ) →ₗ[ℂ] ℓ²(X, ℂ)) :=
       (injective_iff_map_eq_zero _).2 fun a ha ↦ by
-        have h1 := hS v a a
-        change S v a = 0 at ha
+        have h1 := hS a a
+        change S a = 0 at ha
         rw [ha, inner_zero_left] at h1
         exact inner_self_eq_zero.1 h1.symm
-    have h1 : W.map (S v : ℓ²(X, ℂ) →ₗ[ℂ] ℓ²(X, ℂ)) = W := by
+    have h1 : W.map (S : ℓ²(X, ℂ) →ₗ[ℂ] ℓ²(X, ℂ)) = W := by
       refine Submodule.eq_of_le_of_finrank_eq ?_
         (Submodule.equivMapOfInjective _ hinj W).finrank_eq.symm
       rintro _ ⟨a, ha, rfl⟩
-      exact hSW v a ha
+      exact hSW a ha
     rw [← h1] at hb
     obtain ⟨b', hb', h2⟩ := hb
     exact ⟨b', hb', h2⟩
-  have hSP : ∀ v y, S v (P y) = P (S v y) := fun v y ↦ by
-    refine (hPu _ _ (hSW v _ (hPW y)) fun b hb ↦ ?_).symm
-    obtain ⟨b', hb', rfl⟩ := hSsurj v b hb
+  have hSP : ∀ S : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ), (∀ a b, ⟪S a, S b⟫_ℂ = ⟪a, b⟫_ℂ) →
+      (∀ a ∈ W, S a ∈ W) → ∀ y, S (P y) = P (S y) := fun S hS hSW y ↦ by
+    refine (hPu _ _ (hSW _ (hPW y)) fun b hb ↦ ?_).symm
+    obtain ⟨b', hb', rfl⟩ := hSsurj S hS hSW b hb
     rw [← map_sub, hS]
     exact hPo y b' hb'
   let A : Matrix ι ι ℂ := Matrix.of fun j i ↦ ζ⁻¹ * ⟪Φ j, g i⟫_ℂ
@@ -313,37 +342,47 @@ theorem exists_covariant_band_basis {ι 𝒱 : Type*} [Fintype ι] [DecidableEq 
           simp only [h2, Matrix.mul_apply, Finset.mul_sum, Finset.sum_mul]
           rw [Finset.sum_comm]
           exact Finset.sum_congr rfl fun k _ ↦ Finset.sum_congr rfl fun i _ ↦ by ring
-  have hcov : ∀ v i, S v (Φ' i) = lam v • Φ' (π v i) := fun v i ↦
-    hVS (S v : ℓ²(X, ℂ) →ₗ[ℂ] ℓ²(X, ℂ)) (π v) (lam v) (hS v) (hlam v) (fun j ↦ by
-      change S v (ζ⁻¹ • P (g j)) = _
-      have h1 : P (lam v • g (π v j)) = lam v • P (g (π v j)) := by
+  have hcov : ∀ (S : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)) (π : Equiv.Perm ι) (z : ℂ),
+      (∀ a b, ⟪S a, S b⟫_ℂ = ⟪a, b⟫_ℂ) → (∀ a ∈ W, S a ∈ W) → ‖z‖ = 1 →
+      (∀ i, S (g i) = z • g (π i)) → ∀ i, S (Φ' i) = z • Φ' (π i) := fun S π z hS hSW hz hSg i ↦
+    hVS (S : ℓ²(X, ℂ) →ₗ[ℂ] ℓ²(X, ℂ)) π z hS hz (fun j ↦ by
+      change S (ζ⁻¹ • P (g j)) = _
+      have h1 : P (z • g (π j)) = z • P (g (π j)) := by
         simp only [P, inner_smul_right, mul_smul, Finset.smul_sum]
-      rw [map_smul, hSP, hSg, h1, smul_comm]) i
+      rw [map_smul, hSP S hS hSW, hSg, h1, smul_comm]) i
   -- the matrix elements
   have hel : ∀ i j, ⟪Φ' i, ∑ k, t' k j • Φ' k⟫_ℂ = t' i j := fun i j ↦ hΦ'.inner_right_fintype _ _
   have hHv : ∀ j x, (∑ k, t' k j • Φ' k) x = d x * Φ' j x + T (Φ' j) x := fun j x ↦ by
     rw [hHΦ', lp.coeFn_sum, Finset.sum_apply]
     rfl
+  have hinv : ∀ (S : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)) (π : Equiv.Perm ι) (z : ℂ),
+      (∀ a b, ⟪S a, S b⟫_ℂ = ⟪a, b⟫_ℂ) → (∀ a ∈ W, S a ∈ W) →
+      (∀ a z : ℓ²(X, ℂ), (∀ x, z x = d x * a x + T a x) → ∀ x, S z x = d x * S a x + T (S a) x) →
+      ‖z‖ = 1 → (∀ i, S (g i) = z • g (π i)) → ∀ i j, t' (π i) (π j) = t' i j := by
+    intro S π z hS hSW hSH hz hSg i j
+    have h1 : S (∑ k, t' k j • Φ' k) = z • ∑ k, t' k (π j) • Φ' k :=
+      lp.ext (funext fun x ↦ by
+        rw [hSH _ _ (hHv j) x, hcov S π z hS hSW hz hSg, map_smul]
+        change (d x : ℂ) * (z * Φ' (π j) x) + z * T (Φ' (π j)) x =
+          z * (∑ k, t' k (π j) • Φ' k) x
+        rw [hHv]
+        ring)
+    have h2 := hS (Φ' i) (∑ k, t' k j • Φ' k)
+    rw [hel, h1, hcov S π z hS hSW hz hSg, inner_smul_left, inner_smul_right, hel, ← mul_assoc,
+      Complex.conj_mul', hz] at h2
+    simpa using h2
   refine ⟨Φ', t', hΦ', ?_, ?_, hHΦ',
-    fun i j ↦ (hVt t ε K hK htε i j).1, hcov, fun v i j ↦ ?_,
-    fun K' hK' h i j ↦ (hVt t ε K' hK' h i j).2, fun C z hC hCC hCW hCH hz hCg ↦ ?_⟩
+    fun i j ↦ (hVt t ε K hK htε i j).1,
+    fun v ↦ hcov (S v) (π v) (lam v) (hS v) (hSW v) (hlam v) (hSg v),
+    fun v ↦ hinv (S v) (π v) (lam v) (hS v) (hSW v) (hSH v) (hlam v) (hSg v),
+    fun K' hK' h i j ↦ (hVt t ε K' hK' h i j).2,
+    fun S π z hS ↦ hinv S π z hS.inner hS.mem hS.energy, fun C z hC hCC hCW hCH hz hCg ↦ ?_⟩
   · refine Submodule.eq_of_le_of_finrank_eq (Submodule.span_le.2 ?_) ?_
     · rintro _ ⟨j, rfl⟩
       exact hΦ'W j
     · rw [finrank_span_eq_card hΦ'.linearIndependent, finrank_span_eq_card hΦ.linearIndependent]
   · rw [ht', Matrix.IsHermitian, Matrix.conjTranspose_mul, Matrix.conjTranspose_mul,
       Matrix.conjTranspose_conjTranspose, ht.eq, mul_assoc]
-  · have h1 : S v (∑ k, t' k j • Φ' k) = lam v • ∑ k, t' k (π v j) • Φ' k :=
-      lp.ext (funext fun x ↦ by
-        rw [hSH v _ _ (hHv j) x, hcov, map_smul]
-        change (d x : ℂ) * (lam v * Φ' (π v j) x) + lam v * T (Φ' (π v j)) x =
-          lam v * (∑ k, t' k (π v j) • Φ' k) x
-        rw [hHv]
-        ring)
-    have h2 := hS v (Φ' i) (∑ k, t' k j • Φ' k)
-    rw [hel, h1, hcov, inner_smul_left, inner_smul_right, hel, ← mul_assoc, Complex.conj_mul',
-      hlam] at h2
-    simpa using h2
   · -- the antiunitary operator commutes with the projection
     have hCP : ∀ y, C (P y) = P (C y) := fun y ↦ by
       refine (hPu _ _ (hCW _ (hPW y)) fun b hb ↦ ?_).symm
