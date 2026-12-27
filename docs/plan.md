@@ -3139,8 +3139,9 @@ Stage 16, started:
   (`Net/GroupShell.lean`, with `Net/{OrientedBox,OrientedCells,OrientedShell,GroupChains,GroupClusters}.lean`), and the
   comparison theorems for general factors (`Net/{FactorClusters,ShellIteration}.lean`); the influence of the exterior in one
   box, `LGT.CubicCells.link_influence_le` (`Net/CubeBall.lean`); rare bad shells,
-  `LGT.CubicCells.exists_group_notGood_le_of_torus` (`Net/{ColourWeights,GroupBadShell,CubeDecay}.lean`); next: the
-  numbers of the model with the induction over the shells, and the traces (section 5.1 of the note)
+  `LGT.CubicCells.exists_group_notGood_le_of_torus` (`Net/{ColourWeights,GroupBadShell,CubeDecay}.lean`); the
+  decay of the influence of the surface of a box, `LGT.AbelianFields.exists_cellDecay` (`Examples/AbelianBoxDecay.lean`);
+  next: the traces (section 5.1 of the note)
 - [x] no low state of the toric code in two fields is prepared from a product state by a circuit of bounded depth, up to a
   distance of `1/(2L)`: `LGT.Z2.exists_lowStates_not_circuit` (`Examples/Z2Square/LongRangeEntanglement.lean`); open: a
   distance that does not depend on `L`, additional qubits
