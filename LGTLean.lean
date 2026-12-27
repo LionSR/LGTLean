@@ -2076,6 +2076,7 @@ import LGTLean.Net.PottsLocal
 import LGTLean.Net.PottsMeans
 import LGTLean.Net.PottsOrder
 import LGTLean.Net.PottsPlane
+import LGTLean.Net.PottsSiteMeans
 import LGTLean.Net.PottsSlit
 import LGTLean.Net.PottsTrace
 import LGTLean.Net.PottsTransition
