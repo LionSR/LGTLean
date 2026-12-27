@@ -320,15 +320,16 @@ theorem hasColourWiredDecay_of_torus (hr : 0 < r) (hα : 0 < α) (hβ : 0 < β) 
 def cubePos (v : Option (BoxCube n)) (j : Fin 3) : ℤ := v.elim (-1) fun c ↦ ((c j : ℕ) : ℤ)
 
 /-- A point of the lattice in the torus. -/
-def torusPoint (τ : Fin 3) (M T : ℕ) (z : Fin 3 → ℤ) : Vertex 2 M T :=
+def cubeTorusPoint (τ : Fin 3) (M T : ℕ) (z : Fin 3 → ℤ) : Vertex 2 M T :=
   (fun i ↦ (z (dirOf τ (some i)) : ZMod M), (z τ : ZMod T))
 
 /-- The directions of the torus. -/
 def dirEquiv (τ : Fin 3) : Option (Fin 2) ≃ Fin 3 :=
   Equiv.ofBijective (dirOf τ) ⟨dirOf_injective τ, dirOf_surjective τ⟩
 
-theorem torusPoint_inj {M T : ℕ} {z z' : Fin 3 → ℤ} (hM : ∀ j, |z j - z' j| < M)
-    (hT : ∀ j, |z j - z' j| < T) (h : torusPoint τ M T z = torusPoint τ M T z') : z = z' := by
+theorem cubeTorusPoint_inj {M T : ℕ} {z z' : Fin 3 → ℤ} (hM : ∀ j, |z j - z' j| < M)
+    (hT : ∀ j, |z j - z' j| < T)
+    (h : cubeTorusPoint τ M T z = cubeTorusPoint τ M T z') : z = z' := by
   have key : ∀ (N : ℕ) (a b : ℤ), |a - b| < N → (a : ZMod N) = b → a = b := fun N a b h1 h2 ↦ by
     have h3 := (ZMod.intCast_eq_intCast_iff_dvd_sub b a N).1 h2.symm
     have h4 := Int.eq_zero_of_abs_lt_dvd h3 h1
@@ -339,8 +340,8 @@ theorem torusPoint_inj {M T : ℕ} {z z' : Fin 3 → ℤ} (hM : ∀ j, |z j - z'
   · exact key T _ _ (hT _) (Prod.ext_iff.1 h).2
   · exact key M _ _ (hM _) (congrFun (Prod.ext_iff.1 h).1 i)
 
-theorem torusPoint_add_unit (M T : ℕ) (z : Fin 3 → ℤ) (o : Option (Fin 2)) :
-    torusPoint τ M T (z + unit (dirOf τ o)) = torusPoint τ M T z + step o := by
+theorem cubeTorusPoint_add_unit (M T : ℕ) (z : Fin 3 → ℤ) (o : Option (Fin 2)) :
+    cubeTorusPoint τ M T (z + unit (dirOf τ o)) = cubeTorusPoint τ M T z + step o := by
   have h1 : ∀ o' : Option (Fin 2), unit (dirOf τ o) (dirOf τ o') = if o' = o then 1 else 0 :=
     fun o' ↦ by
       rw [show unit (dirOf τ o) (dirOf τ o') = if dirOf τ o' = dirOf τ o then 1 else 0 from
@@ -364,10 +365,10 @@ theorem torusPoint_add_unit (M T : ℕ) (z : Fin 3 → ℤ) (o : Option (Fin 2))
     rw [h3]
     rcases o with - | k <;> simp [step]
 
-theorem len_torusPoint_sub {M T : ℕ} {z z' : Fin 3 → ℤ} (hM : ∀ j, 2 * |z j - z' j| < M)
+theorem len_cubeTorusPoint_sub {M T : ℕ} {z z' : Fin 3 → ℤ} (hM : ∀ j, 2 * |z j - z' j| < M)
     (hT : ∀ j, 2 * |z j - z' j| < T) (j : Fin 3) :
     ((z j - z' j).natAbs : ℝ) / blockSide τ r j ≤
-      dist r (torusPoint τ M T z) (torusPoint τ M T z') := by
+      dist r (cubeTorusPoint τ M T z) (cubeTorusPoint τ M T z') := by
   have key : ∀ (N : ℕ) (a : ℤ), 2 * |a| < N → ((a : ZMod N)).valMinAbs = a := fun N a h ↦ by
     have : NeZero N := ⟨by rintro rfl; have := abs_nonneg a; simp at h; omega⟩
     refine (ZMod.valMinAbs_spec _ _).2 ⟨rfl, ?_, ?_⟩
@@ -377,17 +378,19 @@ theorem len_torusPoint_sub {M T : ℕ} {z z' : Fin 3 → ℤ} (hM : ∀ j, 2 * |
   rcases o with - | i
   · refine le_trans (le_of_eq ?_) (le_max_right _ _)
     have h2 : dirOf τ none = τ := (dirOf_eq_iff τ none).2 rfl
-    have h3 : ((torusPoint τ M T z - torusPoint τ M T z').2) = ((z τ - z' τ : ℤ) : ZMod T) := by
+    have h3 : (cubeTorusPoint τ M T z - cubeTorusPoint τ M T z').2 =
+        ((z τ - z' τ : ℤ) : ZMod T) := by
       rw [Int.cast_sub]; rfl
     rw [h3, key T _ (hT τ), h2, show blockSide τ r τ = r from ite_eq_left rfl]
   · refine le_trans ?_ (le_max_left _ _)
     have h2 : dirOf τ (some i) ≠ τ := fun h ↦ by simpa using (dirOf_eq_iff τ _).1 h
-    have h3 : ((torusPoint τ M T z - torusPoint τ M T z').1 i) =
+    have h3 : ((cubeTorusPoint τ M T z - cubeTorusPoint τ M T z').1 i) =
         ((z (dirOf τ (some i)) - z' (dirOf τ (some i)) : ℤ) : ZMod M) := by
       rw [Int.cast_sub]; rfl
     rw [show blockSide τ r (dirOf τ (some i)) = 1 from ite_eq_right h2, Nat.cast_one, div_one,
       Nat.cast_le, ← key M _ (hM (dirOf τ (some i))), ← h3]
-    exact le_sup (f := fun i ↦ ((torusPoint τ M T z - torusPoint τ M T z').1 i).valMinAbs.natAbs)
+    exact le_sup (f := fun i ↦
+      ((cubeTorusPoint τ M T z - cubeTorusPoint τ M T z').1 i).valMinAbs.natAbs)
       (mem_univ i)
 
 /-- **Two cubes**, also at the surface of the sub-box. -/
@@ -442,9 +445,10 @@ theorem hasColourFreeDecay_of_torus (hr : 0 < r) (hα : 0 < α) (hβ : 0 < β) (
     have h1 := (i.val.1 j).isLt
     have h2 := hLn j
     simp only [cellPoint]; omega
-  let φ : Option (BoxCube n) → Vertex 2 M T := fun v ↦ torusPoint τ M T (cubePos v)
+  let φ : Option (BoxCube n) → Vertex 2 M T := fun v ↦ cubeTorusPoint τ M T (cubePos v)
   have hφ : Function.Injective φ := fun v v' h ↦ by
-    have h1 := torusPoint_inj (fun j ↦ by have := hpos v j; have := hpos v' j; rw [abs_lt]; omega)
+    have h1 := cubeTorusPoint_inj
+      (fun j ↦ by have := hpos v j; have := hpos v' j; rw [abs_lt]; omega)
       (fun j ↦ by have := hpos v j; have := hpos v' j; rw [abs_lt]; omega) h
     rcases v with - | v <;> rcases v' with - | v'
     · rfl
@@ -453,14 +457,14 @@ theorem hasColourFreeDecay_of_torus (hr : 0 < r) (hα : 0 < α) (hβ : 0 < β) (
     · refine congrArg some (funext fun j ↦ Fin.ext ?_)
       have := congrFun h1 j; simp only [cubePos, Option.elim] at this; omega
   let ι : BoxPlaq n ↪ SpaceTime.Bond 2 M T :=
-    { toFun := fun i ↦ (torusPoint τ M T ((cellPoint i).1 - unit i.val.2),
+    { toFun := fun i ↦ (cubeTorusPoint τ M T ((cellPoint i).1 - unit i.val.2),
         (dirEquiv τ).symm i.val.2)
       inj' := fun i i' h ↦ by
         have h2 : i.val.2 = i'.val.2 := (dirEquiv τ).symm.injective (Prod.ext_iff.1 h).2
         have h1 := (Prod.ext_iff.1 h).1
         beta_reduce at h1
         rw [h2] at h1
-        have h3 := torusPoint_inj (fun j ↦ by
+        have h3 := cubeTorusPoint_inj (fun j ↦ by
             have := hcell i j; have := hcell i' j
             rw [Pi.sub_apply, Pi.sub_apply, abs_lt]; omega) (fun j ↦ by
             have := hcell i j; have := hcell i' j
@@ -487,13 +491,13 @@ theorem hasColourFreeDecay_of_torus (hr : 0 < r) (hα : 0 < α) (hβ : 0 < β) (
     obtain ⟨w, hw⟩ := Option.ne_none_iff_exists'.1 (Ne.symm h1.2)
     have hu' : (cellPoint i).1 - unit i.val.2 = cubePos (some u) := funext (cubeAt_eq_some.1 hu)
     have hw' : (cellPoint i).1 = cubePos (some w) := funext (cubeAt_eq_some.1 hw)
-    have h5 : (ι i).1 = φ (some u) := congrArg (torusPoint τ M T) hu'
+    have h5 : (ι i).1 = φ (some u) := congrArg (cubeTorusPoint τ M T) hu'
     have h6 : (ι i).1 + step (ι i).2 = φ (some w) := by
-      have h7 := torusPoint_add_unit (τ := τ) M T ((cellPoint i).1 - unit i.val.2)
+      have h7 := cubeTorusPoint_add_unit (τ := τ) M T ((cellPoint i).1 - unit i.val.2)
         ((dirEquiv τ).symm i.val.2)
       have h8 : dirOf τ ((dirEquiv τ).symm i.val.2) = i.val.2 := (dirEquiv τ).apply_symm_apply _
       rw [h8, sub_add_cancel] at h7
-      exact h7.symm.trans (congrArg (torusPoint τ M T) hw')
+      exact h7.symm.trans (congrArg (cubeTorusPoint τ M T) hw')
     rw [mem_ends, h6, h5, hu, hw]
     simp only [mem_insert, mem_singleton, exists_eq_or_imp, exists_eq_left, eq_comm]
   have hB : (0 : ℝ) < Nat.card B := Nat.cast_pos.2 Nat.card_pos
@@ -524,7 +528,7 @@ theorem hasColourFreeDecay_of_torus (hr : 0 < r) (hα : 0 < α) (hβ : 0 < β) (
     push Not at h1
     obtain ⟨j, hj⟩ := h1
     have hb := blockSide_pos (τ := τ) hr j
-    refine le_trans ?_ (len_torusPoint_sub (τ := τ) (r := r) (fun j ↦ by
+    refine le_trans ?_ (len_cubeTorusPoint_sub (τ := τ) (r := r) (fun j ↦ by
       have := hpos (some c) j; have := hpos (some c') j
       have : |cubePos (some c') j - cubePos (some c) j| < L + 2 := by rw [abs_lt]; omega
       omega) (fun j ↦ by

@@ -25,8 +25,8 @@ plaquettes with the normal direction `τ`.
   on `m`, on the box, on the sub-boxes, or on `N`; the side of `K'` is at most `A N` blocks.
 
 * `LGT.CubicCells.exists_badDual_le` — the common part of the proof, for any weight of the closed
-  plaquettes with a bound for joined sets of cubes (`LGT.CubicCells.HasJoinBound`). The Ising case is
-  one instance; `LGTLean/Net/GroupBadShell.lean` has that for every finite abelian group.
+  plaquettes with a bound for joined sets of cubes (`LGT.CubicCells.HasJoinBound`). The Ising case
+  is one instance; `LGTLean/Net/GroupBadShell.lean` has that for every finite abelian group.
 
 This is the hypothesis `hbad` of `LGT.SpinClusters.openProb_sub_le_exp`, up to the two hypotheses on
 the dual correlations.
