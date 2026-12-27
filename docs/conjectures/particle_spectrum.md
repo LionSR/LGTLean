@@ -1,6 +1,6 @@
 # The particle spectrum at strong coupling
 
-Status: **the levels, the band of glueballs, the band as a one-particle space with exponentially decaying hopping, its Hamiltonian at a momentum, and for `SU(2)` the leading hopping, in Lean** (sections 1–6); **for `SU(2)` in two dimensions the dispersion relation in infinite volume, analytic and with its minimum at `k = 0`, in Lean** (section 7). No novelty is claimed for the levels (section 8), nor for the value of the hopping.
+Status: **the levels, the band of glueballs, the band as a one-particle space with exponentially decaying hopping, its Hamiltonian at a momentum, and for `SU(2)` the leading hopping, in Lean** (sections 1–6); **for `SU(2)` in two dimensions the dispersion relation in infinite volume, analytic and with its minimum at `k = 0`, in Lean** (section 7); **for `SU(2)` in every dimension the matrix of one glueball at a momentum in infinite volume, and the mass gap of the infinite lattice to the second order, in Lean** (section 8). No novelty is claimed for the levels (section 9), nor for the values of the hopping and of the mass.
 
 ## 1. All levels at once
 
@@ -132,7 +132,7 @@ The last condition is `θ/a < 8 (Re β/θ)² / (21 K')`. If `β` is imaginary, t
 **Not shown.**
 
 * The value of `K'`.
-* In `D = 3`: that the two states with the higher energy have exactly the same energy, as the cubic symmetry suggests; the symmetry of the exact eigenvectors; the energies at other momenta, so also that the lowest energy of the band is at rest; the limit `L → ∞` of these energies.
+* In `D = 3`: that the two states with the higher energy have exactly the same energy, as the cubic symmetry suggests; the symmetry of the exact eigenvectors; that the lowest energy of the band is exactly at rest. The energies at other momenta and the limit `L → ∞` are in section 8.
 
 ## 7. The glueball of `SU(2)` in two dimensions in infinite volume
 
@@ -166,9 +166,34 @@ The last condition is `θ/a < 8 (Re β/θ)² / (21 K')`. If `β` is imaginary, t
 
 8. *No other spectrum* (`Examples/GlueballIsolated.lean`, `LGT.YangMills.notMem_spectrumSet_gaugeInvariantFlow`, for all `D`). Let `e` have a distance of at least `δ` from the levels of all large tori. Then `δ ‖w‖ ≤ ‖(H - E_0 - e) w‖` for the gauge-invariant states `w` of the torus, and the bound passes to infinite volume by the resolvents (`LGT.le_norm_of_finite_volumes`). For this the vectors of the sector must be approximated by gauge-invariant vectors of the tori (`Models/YangMills/TorusGaugeInvariance.lean`). A local operator `Y` that is close to a gauge-invariant quasi-local operator almost commutes with all gauge transformations of `ℤ^2`; on a torus a gauge transformation acts on `Y Ω_L` through the links of `Y` only, as one of `ℤ^2` (`ManyBody.norm_commutator_productIsometry`); and a vector that all transformations of a group move by at most `δ` is at a distance of at most `δ` from an invariant vector, the vector of the smallest norm in the closed convex hull of the orbit (`ManyBody.exists_invariant_of_near`).
 
-**Not shown.** That there is exactly one particle for each momentum: the spectral subspace of the band in infinite volume is not described as `L²` of the momenta, with `H` the multiplication by `F`. Other `N` and `D`: the convergence of step 3 is in Lean for `N = 2` and all `D`; in `D ≥ 3` the energies are the eigenvalues of a matrix.
+**Not shown.** That there is exactly one particle for each momentum: the spectral subspace of the band in infinite volume is not described as `L²` of the momenta, with `H` the multiplication by `F`. Other `N`.
 
-## 8. What is known
+## 8. All dimensions, and the mass gap of the infinite lattice
+
+`N = 2`, one coupling `β` for all plaquettes, `|β| ≤ θ ≤ x₀ a`, any `D`. At a momentum `k` there is one state for each pair of directions, so the band is a Hermitian matrix `ε_L(k)` of the size `D(D-1)/2`. The basis of the band is not unique, so the matrices of different tori can be compared up to similarity only.
+
+**Theorem** (`LGT.YangMills.exists_glueball_matrix_infinite`, `Examples/GlueballIsolated.lean`; the matrix is constructed in `Examples/GlueballInfiniteMatrix.lean`). There is one matrix `M(k)`, holomorphic for `Σ_μ |Im k_μ| < 1/16` and with the periods `2π`, with the following properties.
+
+* For every `δ > 0`, all large `L` and all momenta `k` of the torus there is an invertible `A` such that the elements of `A⁻¹ (ε_L(k) - E_0(L)) A - M(k)` are at most `δ`.
+* For real `k` the matrix `M(k)` has the characteristic polynomial of a Hermitian matrix whose elements differ by at most `K' θ³/a²` from those of `3a + (7/15 - (8D - 16)/21) x - (x/21) B(k)ᵀ B(-k)`, `x = (2 Re β)²/a`. Here `B(k)` is the incidence matrix of links and plaquettes without signs: `1 + e^{ik_ν}` for the link direction `μ` and the plaquette directions `{μ, ν}` (`Gauge/Lattices/HypercubicLinkWaves.lean`).
+* The spectrum of the Hamiltonian of the infinite lattice in the gauge-invariant sector consists of `0`, the eigenvalues of `M(k)` for the real `k`, all within `a min(1, g/4)` of `3a`, and real numbers of at least `a(3 + g/2)`.
+
+**Theorem** (`LGT.YangMills.exists_mass_gap_second_order`, `Examples/GlueballMass.lean`). Let `D ≥ 2`. There is a number `m > 0` in this spectrum such that all other points are `0` or larger than `m`, and
+
+`|m - (3a + (7/15 - (16D - 24)/21) (2 Re β)²/a)| ≤ K θ³/a²`.
+
+The factor is `3/35` for `D = 2` and `-71/105` for `D = 3`, as in sections 6 and 7.
+
+*Proof.*
+
+1. *The limit.* As in section 7, with the vectors `g_{(x,q)}` for all pairs of directions `q`. In their plane waves `H - E_0 - 3a` has a matrix `N` with `S N = Y`, where `S` and `Y` are the matrices of the Fourier sums of `⟨g_0, g_x⟩` and `⟨g_0, y_x⟩` (`Reduction/BlochFrame.lean`, `LGT.exists_frame_matrix`). `S` is close to a multiple of the identity, so its inverse is bounded, and `N` converges (`Reduction/BlochMatrixLimit.lean`, `LGT.exists_matrix_limit`). The Hermitian matrices `ε_L(k) - E_0` are bounded, so a limit point exists, and it has the characteristic polynomial of `M(k)` (`LGT.exists_hermitian_limit`).
+2. *The second order* (`Examples/GlueballSecondOrderMatrix.lean`). Two different plaquettes have at most one common link, so the hopping is `-x/21` times the number of common links, whose Fourier transform is `B(k)ᵀ B(-k)`. A plaquette has a link in common with `8D - 12` others.
+3. *The spectrum.* The wave packets of section 7 with an eigenvector `v` of `M(k)` in the index `q` (`Reduction/WavePacketFrame.lean`) show that the eigenvalues belong to the spectrum. A number `e` that is not an eigenvalue of any `M(k)` has a distance from the levels of all large tori, since `det(M(k) - e)` is continuous and periodic, so bounded from below.
+4. *The minimum* (`Net/MatrixRayleigh.lean`). At real `k` the elements of `B` have at most the absolute value `2`, a row has `D - 1` of them that are not zero and a column two. So `‖B v‖² ≤ 8(D - 1) ‖v‖²`, and for `k = 0` there is equality for the vector with equal components. The least point of the spectrum above `0` belongs to it, because a limit of real points of the spectrum of a self-adjoint operator does (`Net/RealSpectrumLimit.lean`).
+
+**Not shown.** The lattice spacing is fixed and the coupling strong; nothing follows for the continuum limit. That the minimum over `k` lies exactly at `k = 0` is in Lean for `D = 2` only; in general the eigenvalues at `k = 0` contain the least energy up to `K θ³/a²`. That there are exactly `D(D-1)/2` states for each momentum in infinite volume. Other `N`: for `N ≥ 3` the second order is not computed.
+
+## 9. What is known
 
 Yarotsky, arXiv:math-ph/0411042v1, treats `H₀ = Σ_x h_x` with `h_x ≥ 0` on single sites, possibly unbounded and on infinite-dimensional spaces, with a gap of at least one, and a perturbation by bounded terms `φ_x` of finite range. Theorem 1 there: if `sup ‖φ_x‖` is small, then for every finite volume `Spec(H_Λ - E_Λ) ⊂ ⋃_a {z : |z - a| ≤ c₂ sup ‖φ_x‖ a}`, `a ∈ Spec(H_{Λ,0})`, with `c₂` independent of the volume. This is the relative bound of section 1 for the spectrum as a set, uniformly in the volume, and it seems to apply to the pure gauge theory with the links as sites. Theorems 4 and 5 there treat, in infinite volume, a one-particle subspace with a real analytic dispersion relation, for an isolated non-degenerate eigenvalue of `h_x`, and the scattering of the particles.
 
@@ -178,6 +203,6 @@ Bachmann, Dybalski and Naaijkens, *Lieb-Robinson bounds, Arveson spectrum and Ha
 
 **Glueballs at strong coupling are known as particles in the Euclidean formulation, for `SU(2)`.** The papers are R. S. Schor, Nucl. Phys. B 222 (1983) 71, Nucl. Phys. B 231 (1984) 321 and Commun. Math. Phys. 92 (1984) 369. They could not be opened; what follows is the account in Faria da Veiga and O'Carroll, arXiv:2509.03513v2. There (`JMP_Resubmission_January_13_2026_YM_Charge_Conjugation_Elitzur_4D.tex`, line 214 and lines 636–644) Schor finds, for `SU(2)` in three Euclidean dimensions, a fixed lattice spacing and small `β = 1/g²`, one isolated one-glueball state with a dispersion curve and the mass `-4 ln β + r(β)`, `r` analytic, from the decay of the correlation of two plaquettes. For `SU(N)`, `N ≠ 2`, the same paper proves that the Hilbert space splits into two sectors of the charge conjugation, and expects one glueball in each. This agrees with the two orientations of section 3.
 
-Differences to section 3: the Hamiltonian with continuous time and unbounded `E²`, a finite volume with constants uniform in it, all `N ≥ 2`, and the count of all states of the band. Schor has the dispersion curve, for `SU(2)` in three Euclidean dimensions; sections 5 and 6 have it in a finite volume, with constants uniform in the volume and with the leading term for `SU(2)`, and section 7 has the limit of an infinite volume for `SU(2)` in two dimensions. The strong-coupling expansion of the Hamiltonian theory is old, and the value `1/21` may well be in it; this has not been checked. Whether the statement of section 3 is in the literature for the Hamiltonian has not been settled.
+Differences to section 3: the Hamiltonian with continuous time and unbounded `E²`, a finite volume with constants uniform in it, all `N ≥ 2`, and the count of all states of the band. Schor has the dispersion curve, for `SU(2)` in three Euclidean dimensions; sections 5 and 6 have it in a finite volume, with constants uniform in the volume and with the leading term for `SU(2)`, and sections 7 and 8 have the limit of an infinite volume for `SU(2)`. The values are known from perturbation theory in two dimensions: Dahmen, arXiv:hep-lat/9412080v1, equations (1.26)–(1.29), has for the same Hamiltonian, `(2/g²) H = Σ E² + κ Σ_p tr U_p` up to the sign of the second term, `κ = 2/g⁴`, the diagonal `29κ²/105`, the hopping `κ²/21` in absolute value and the energy `3 + κ² (3/35 + p̂²/21) + O(κ³)` of the lightest glueball, `p̂² = Σ_j 2(1 - cos p_j)`. With `a = 1`, `κ² = (2 Re β)²` these are the values of sections 6 and 7. That paper counts graphs and does not bound the remainder. No published series for `D = 3` was found in two web searches; the original work there is on `SU(3)`. Whether the statement of section 3 is in the literature for the Hamiltonian has not been settled.
 
-Also seen, abstracts only: Faria da Veiga and O'Carroll, *Dynamical Eightfold Way in Strongly Coupled Lattice QCD*, with isolated dispersion curves of the baryons, Euclidean; Dahmen, *Strong coupling expansion for scattering phases in hamiltonian lattice field theories II*, the scattering of the lightest glueballs of `SU(2)` in 2+1 dimensions to second order, not rigorous. A search of the arXiv listing for further papers of Schor on the lattice found none.
+Also seen, abstracts only: Faria da Veiga and O'Carroll, *Dynamical Eightfold Way in Strongly Coupled Lattice QCD*, with isolated dispersion curves of the baryons, Euclidean. A search of the arXiv listing for further papers of Schor on the lattice found none.

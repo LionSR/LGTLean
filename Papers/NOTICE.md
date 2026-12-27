@@ -440,6 +440,7 @@ their publishers. The top-level `LICENSE` does not apply to them.
 | [arXiv:quant-ph/0603121v1](https://arxiv.org/abs/quant-ph/0603121v1) | Lieb-Robinson bounds and the generation of correlations and topological quantum order | S. Bravyi, M. B. Hastings, F. Verstraete | `main.tex` | assumed 1991–2003 |
 | [arXiv:1705.03104v2](https://arxiv.org/abs/1705.03104v2) | Sharp phase transition for the random-cluster and Potts models via decision trees | H. Duminil-Copin, A. Raoufi, V. Tassion | `osssV4.tex` | non-exclusive-distrib 1.0 |
 | [arXiv:2308.07534v2](https://arxiv.org/abs/2308.07534v2) | A Sharp Deconfinement Transition for Potts Lattice Gauge Theory in Codimension Two | P. Duncan, B. Schweinhart | `main.tex` | non-exclusive-distrib 1.0 |
+| [arXiv:hep-lat/9412080v1](https://arxiv.org/abs/hep-lat/9412080v1) | Strong coupling expansion for scattering phases in hamiltonian lattice field theories - II. SU(2) gauge theory in (2+1) dimensions | Bernd Dahmen | `main.tex` (PostScript, no TeX source) | assumed 1991–2003 |
 | [arXiv:quant-ph/0607145v4](https://arxiv.org/abs/quant-ph/0607145v4) | Adiabatic Preparation of Topological Order | Alioscia Hamma, Daniel A. Lidar | `HL-PRL-resub.tex` | assumed 1991–2003 |
 
 arXiv:2410.18947, arXiv:2206.08909 and arXiv:2110.06942 are published under CC BY 4.0 and could be vendored with
