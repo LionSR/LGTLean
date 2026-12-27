@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import Mathlib.Algebra.Order.Chebyshev
+import Mathlib.Analysis.Matrix.PosDef
 import Mathlib.Analysis.Matrix.Spectrum
 
 /-!
@@ -15,6 +16,8 @@ Let the elements of the matrix `N` of the size `n` differ by at most `δ` from t
   `c - n δ` (`LGT.sub_le_re_of_mulVec_eq`).
 * If `N` is Hermitian and `S w = c w` for one `w ≠ 0`, then `N` has an eigenvalue with a distance of
   at most `n δ` from `c` (`LGT.exists_abs_eigenvalue_sub_le`).
+* If `N` is Hermitian and `⟨w, N w⟩ ≤ c ‖w‖²` for one `w ≠ 0`, then `N` has an eigenvalue `≤ c`
+  (`LGT.exists_eigenvalue_le`).
 
 This file mentions no gauge theory and belongs in QICLean.
 -/
@@ -81,6 +84,41 @@ theorem sub_le_re_of_mulVec_eq (hδ : 0 ≤ δ) (hN : ∀ q q', ‖(N - S) q q'�
     ((N - S) *ᵥ v) q))).1
   rw [h3, Complex.add_re] at h1
   refine le_of_mul_le_mul_right ?_ hV0
+  linarith
+
+open scoped ComplexOrder in
+/-- **A Hermitian matrix has an eigenvalue at most equal to any value of its Rayleigh quotient.** -/
+theorem exists_eigenvalue_le [DecidableEq Q] (hH : N.IsHermitian) {w : Q → ℂ} (hw : w ≠ 0)
+    (h : (∑ q, starRingEnd ℂ (w q) * (N *ᵥ w) q).re ≤ c * ∑ q, ‖w q‖ ^ 2) :
+    ∃ i, hH.eigenvalues i ≤ c := by
+  by_contra! hcon
+  have h1 : (N - (c : ℂ) • 1).IsHermitian :=
+    hH.sub (Matrix.isHermitian_one.smul (Complex.conj_ofReal c))
+  have h2 : (N - (c : ℂ) • 1).PosDef := h1.posDef_iff_eigenvalues_pos.2 fun j ↦ by
+    have h3 : N *ᵥ (h1.eigenvectorBasis j).ofLp =
+        ((h1.eigenvalues j + c : ℝ) : ℂ) • (h1.eigenvectorBasis j).ofLp := by
+      have h4 := h1.mulVec_eigenvectorBasis j
+      rw [sub_mulVec, smul_mulVec, one_mulVec, sub_eq_iff_eq_add] at h4
+      rw [h4, Complex.ofReal_add, add_smul]
+      rfl
+    have h5 : ((h1.eigenvalues j + c : ℝ) : ℂ) ∈ spectrum ℂ N := by
+      rw [← Matrix.spectrum_toLin', ← Module.End.hasEigenvalue_iff_mem_spectrum]
+      refine Module.End.hasEigenvalue_of_hasEigenvector (x := (h1.eigenvectorBasis j).ofLp)
+        ⟨Module.End.mem_eigenspace_iff.2 (by rw [Matrix.toLin'_apply, h3]), fun h6 ↦ ?_⟩
+      exact h1.eigenvectorBasis.orthonormal.ne_zero j (by ext q; exact congrFun h6 q)
+    rw [hH.spectrum_eq_image_range] at h5
+    obtain ⟨_, ⟨i, rfl⟩, hi⟩ := h5
+    have h7 : hH.eigenvalues i = h1.eigenvalues j + c := Complex.ofReal_injective hi
+    linarith [hcon i]
+  have h3 := h2.re_dotProduct_pos hw
+  have h4 : star w ⬝ᵥ (N - (c : ℂ) • 1) *ᵥ w =
+      ∑ q, starRingEnd ℂ (w q) * (N *ᵥ w) q - ((c * ∑ q, ‖w q‖ ^ 2 : ℝ) : ℂ) := by
+    rw [sub_mulVec, smul_mulVec, one_mulVec, dotProduct_sub, dotProduct_smul, Complex.ofReal_mul,
+      Complex.ofReal_sum]
+    simp only [dotProduct, Pi.star_apply, smul_eq_mul, RCLike.star_def, Complex.ofReal_pow,
+      Complex.conj_mul']
+  rw [h4] at h3
+  simp only [RCLike.re_eq_complex_re, Complex.sub_re, Complex.ofReal_re] at h3
   linarith
 
 /-- **An eigenvalue close to `c`** from an approximate eigenvector. -/

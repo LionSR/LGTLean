@@ -82,7 +82,7 @@ source quotations, declarations, and caveats is in
 ## 6. Summary of enhancements relative to the initial `main` baseline
 
 Between the initial `main` commit (`a2210bf6`, Lean `v4.36.0-rc1`, 2026-12-20) and the integrated
-state (`v4.37.0-rc2`, 2026-12-26, 3,248 Lean modules, 143 audited paper-gap notes, 0 `sorry`),
+state (`v4.37.0-rc2`, 2026-12-26, 3,253 Lean modules, 143 audited paper-gap notes, 0 `sorry`),
 the library was expanded across 21 branches in seven main directions:
 
 1. **Cutoff removal and `L²(G)` self-adjoint theory:** from algebraic/truncated statements to
@@ -101,7 +101,9 @@ the library was expanded across 21 branches in seven main directions:
    in the infinite-volume gauge-invariant spectrum with second-order mass `3a + (3/35)(2 Re β)²/a`,
    `LGT.YangMills.exists_glueball_rest_cubic` splits the three `SU(2)` rest states in 3D (`-71/105` once,
    `-11/105` twice), `LGT.YangMills.exists_mass_gap_second_order` gives the mass gap of the infinite `SU(2)`
-   lattice to the second order for every `D ≥ 2`, and `LGT.FermionChain.exists_unique_groundState`
+   lattice to the second order for every `D ≥ 2`, `LGT.YangMills.exists_mass_gap_at_rest` shows that it is
+   the energy of a glueball at rest, with quadratic bounds of the energy in the momentum from both sides,
+   and `LGT.FermionChain.exists_unique_groundState`
    proves ground-state uniqueness for `SU(N)` chains at every coupling without a cutoff.
 4. **From perturbative windows to sharp transitions and positive temperature:** exact `a < l |β|`
    iff characterization of 2D `ℤ₂` topological order (`LGT.Z2.exists_topologicalOrder_iff`), local
