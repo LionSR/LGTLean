@@ -5,6 +5,7 @@ Authors: LGTLean contributors
 -/
 import LGTLean.Models.YangMills.LinkSlice
 import LGTLean.Realization.FermionInvariant
+import LGTLean.Realization.MirrorFermions
 
 /-!
 # The state of a meson on a link is unique
@@ -35,19 +36,23 @@ namespace FermionFock
 variable {n : Type*} [Fintype n] [LinearOrder n]
 
 /-- The matrix of the second quantization of `M` in the occupation basis. -/
-def fockMatrix (M : Matrix n n ℂ) : Matrix (Finset n) (Finset n) ℂ :=
-  Matrix.of fun S S₁ ↦ (basis n).repr (secondQ M (basis n S₁)) S
+def secondQMatrix (M : Matrix n n ℂ) : Matrix (Finset n) (Finset n) ℂ :=
+  fockMatrix (secondQ M)
 
-theorem fockMatrix_of_card_ne (M : Matrix n n ℂ) {S S₁ : Finset n} (h : S.card ≠ S₁.card) :
-    fockMatrix M S S₁ = 0 :=
-  repr_secondQ_basis_of_card_ne M (Ne.symm h)
+theorem secondQMatrix_apply (M : Matrix n n ℂ) (S S₁ : Finset n) :
+    secondQMatrix M S S₁ = (basis n).repr (secondQ M (basis n S₁)) S :=
+  fockMatrix_apply _ _ _
 
-theorem fockMatrix_singleton (M : Matrix n n ℂ) (i k : n) : fockMatrix M {i} {k} = M i k := by
+theorem secondQMatrix_of_card_ne (M : Matrix n n ℂ) {S S₁ : Finset n} (h : S.card ≠ S₁.card) :
+    secondQMatrix M S S₁ = 0 :=
+  (secondQMatrix_apply _ _ _).trans (repr_secondQ_basis_of_card_ne M (Ne.symm h))
+
+theorem secondQMatrix_singleton (M : Matrix n n ℂ) (i k : n) : secondQMatrix M {i} {k} = M i k := by
   have h1 : ∀ k, cdag k (1 : Fock n) = basis n {k} := fun k ↦ by
     rw [cdag_apply, mul_one, ← basis_singleton]
   have h2 := DFunLike.congr_fun (secondQ_mul_cdag M k) (1 : Fock n)
   rw [mul_apply_eq_comp, h1] at h2
-  rw [fockMatrix, Matrix.of_apply, h2]
+  rw [secondQMatrix_apply, h2]
   simp only [LinearMap.sum_apply, LinearMap.smul_apply, smul_mul_assoc, mul_apply_eq_comp,
     secondQ_apply_one, h1, map_sum, map_smul, Module.Basis.repr_self, Finsupp.coe_finsetSum,
     Finset.sum_apply, Finsupp.smul_apply, smul_eq_mul, Finsupp.single_apply,
@@ -59,8 +64,8 @@ def holeSign (a : n) : ℂ := insertSign a (Finset.univ.erase a)
 theorem holeSign_mul_self (a : n) : holeSign a * holeSign a = 1 :=
   insertSign_mul_self (Finset.notMem_erase a _)
 
-theorem fockMatrix_hole {M N : Matrix n n ℂ} (h : N * M = 1) (hM : M.det = 1) (j l : n) :
-    fockMatrix M (Finset.univ.erase j) (Finset.univ.erase l) = holeSign j * holeSign l * N l j := by
+theorem secondQMatrix_hole {M N : Matrix n n ℂ} (h : N * M = 1) (hM : M.det = 1) (j l : n) :
+    secondQMatrix M (Finset.univ.erase j) (Finset.univ.erase l) = holeSign j * holeSign l * N l j := by
   have h1 : ∀ a, c a (basis n Finset.univ) = holeSign a • basis n (Finset.univ.erase a) := fun a ↦
     c_basis_of_mem (Finset.mem_univ a)
   have h2 := DFunLike.congr_fun (secondQ_mul_c h l) (basis n Finset.univ)
@@ -73,7 +78,7 @@ theorem fockMatrix_hole {M N : Matrix n n ℂ} (h : N * M = 1) (hM : M.det = 1) 
   have h4 : ∀ a, Finset.univ.erase a = Finset.univ.erase j ↔ a = j := fun a ↦
     Finset.erase_inj Finset.univ (Finset.mem_univ a)
   simp only [h4, mul_ite, mul_one, mul_zero, Finset.sum_ite_eq', Finset.mem_univ, ite_true] at h3
-  rw [fockMatrix, Matrix.of_apply]
+  rw [secondQMatrix_apply]
   have h5 := holeSign_mul_self l
   linear_combination holeSign l * h3 - (basis n).repr (secondQ M (basis n (Finset.univ.erase l)))
     (Finset.univ.erase j) * h5
@@ -88,7 +93,7 @@ theorem exists_eq_smul_holePair {G : Type*} [Group G] {D : G →* Matrix n n ℂ
     (hdet : ∀ g, (D g).det = 1)
     (hD : ∀ Y : Matrix n n ℂ, (∀ g, D g * Y = Y * D g) → Y ∈ Set.range (Matrix.scalar n))
     {X : Matrix (Finset n) (Finset n) ℂ}
-    (hX : ∀ g, X = fockMatrix (D g) * X * (fockMatrix (D g))ᵀ)
+    (hX : ∀ g, X = secondQMatrix (D g) * X * (secondQMatrix (D g))ᵀ)
     (hS : ∀ S S', X S S' ≠ 0 → S.card = 1 ∧ S'.card + 1 = Fintype.card n) :
     ∃ z : ℂ, X = z • holePair n := by
   have hsing : ∀ S : Finset n, S.card = 1 → ∃ i, S = {i} := fun S h ↦ Finset.card_eq_one.1 h
@@ -124,15 +129,15 @@ theorem exists_eq_smul_holePair {G : Type*} [Group G] {D : G →* Matrix n n ℂ
     have h2 : Y = D g * Y * D g⁻¹ := by
       ext i j
       have h3 := congrFun (congrFun (hX g) {i}) (Finset.univ.erase j)
-      have h4 : (fockMatrix (D g) * X * (fockMatrix (D g))ᵀ) {i} (Finset.univ.erase j) =
-          ∑ S, ∑ S', fockMatrix (D g) {i} S * fockMatrix (D g) (Finset.univ.erase j) S' *
+      have h4 : (secondQMatrix (D g) * X * (secondQMatrix (D g))ᵀ) {i} (Finset.univ.erase j) =
+          ∑ S, ∑ S', secondQMatrix (D g) {i} S * secondQMatrix (D g) (Finset.univ.erase j) S' *
             X S S' := by
         simp only [Matrix.mul_apply, Matrix.transpose_apply, Finset.sum_mul]
         rw [Finset.sum_comm]
         exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦ by ring
-      rw [h4, hsum fun S S' ↦ fockMatrix (D g) {i} S * fockMatrix (D g) (Finset.univ.erase j) S']
+      rw [h4, hsum fun S S' ↦ secondQMatrix (D g) {i} S * secondQMatrix (D g) (Finset.univ.erase j) S']
         at h3
-      simp only [fockMatrix_singleton, fockMatrix_hole h1 (hdet g)] at h3
+      simp only [secondQMatrix_singleton, secondQMatrix_hole h1 (hdet g)] at h3
       rw [hY, Matrix.of_apply, h3]
       simp only [Matrix.mul_apply, Matrix.of_apply, Finset.sum_mul]
       rw [Finset.sum_comm]
@@ -232,19 +237,19 @@ theorem exists_sliceMatrix_eq (hdet : ∀ g, (D g).det = 1)
     (hK : ∀ k ∉ K, ∀ S S', ψ (sliceConfig Λ ζ e (k, S, S')) = 0) {f : Bool}
     (hS : ∀ k S S', ψ (sliceConfig Λ ζ e (k, S, S')) ≠ 0 → IsPairFilling f S S') :
     ∃ z : ℂ, ∀ U, sliceMatrix b Λ ψ ζ e K U =
-      z • (fockMatrix (D U) * if f then holePair n else (holePair n)ᵀ) := by
+      z • (secondQMatrix (D U) * if f then holePair n else (holePair n)ᵀ) := by
   have hζ1 : ∀ e' ≠ e, (Λ.src e' = Λ.src e ∨ Λ.dst e' = Λ.src e) → (ζ (.inl e')).1 = o :=
     fun e' h1 h2 ↦ hζ e' h1 (h2.elim .inl fun h ↦ .inr (.inl h))
   have hζ2 : ∀ e' ≠ e, (Λ.src e' = Λ.dst e ∨ Λ.dst e' = Λ.dst e) → (ζ (.inl e')).1 = o :=
     fun e' h1 h2 ↦ hζ e' h1 (h2.elim (fun h ↦ .inr (.inr (.inl h))) fun h ↦ .inr (.inr (.inr h)))
-  have hΓ : ∀ h : G, chargeMatrix (basis n) (FermionFock.matter D) h = fockMatrix (D h) :=
-    fun _ ↦ rfl
+  have hΓ : ∀ h : G, chargeMatrix (basis n) (FermionFock.matter D) h = secondQMatrix (D h) :=
+    fun _ ↦ Matrix.ext fun _ _ ↦ (secondQMatrix_apply _ _ _).symm
   set X := sliceMatrix b Λ ψ ζ e K 1 with hX
-  have h1 : ∀ U, sliceMatrix b Λ ψ ζ e K U = fockMatrix (D U) * X := fun U ↦ by
+  have h1 : ∀ U, sliceMatrix b Λ ψ ζ e K U = secondQMatrix (D U) * X := fun U ↦ by
     have h2 := sliceMatrix_eq hl hr (fun _ ↦ hM) ho hψ hne (h := U) (h' := 1)
       (fun e' h1 h2 ↦ .inr (hζ1 e' h1 h2)) (fun _ _ _ ↦ .inl rfl) hK U
     rwa [inv_mul_cancel, one_mul, chargeMatrix_one, Matrix.transpose_one, mul_one, hΓ] at h2
-  have h2 : ∀ g, X = fockMatrix (D g) * X * (fockMatrix (D g))ᵀ := fun g ↦ by
+  have h2 : ∀ g, X = secondQMatrix (D g) * X * (secondQMatrix (D g))ᵀ := fun g ↦ by
     have h3 := sliceMatrix_eq hl hr (fun _ ↦ hM) ho hψ hne (h := g) (h' := g)
       (fun e' h1 h2 ↦ .inr (hζ1 e' h1 h2)) (fun e' h1 h2 ↦ .inr (hζ2 e' h1 h2)) hK 1
     rwa [mul_one, inv_mul_cancel, hΓ] at h3

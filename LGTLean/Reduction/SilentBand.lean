@@ -220,6 +220,56 @@ structure IsIsolatedBand {X ι : Type*} [Fintype ι] {m : ℕ} (F : Submodule �
   hopping : ∀ j x, (d x : ℂ) * Φ j x + T (Φ j) x = ∑ i, t i j * Φ i x
   isHermitian : t.IsHermitian
 
+namespace IsIsolatedBand
+
+variable {X ι : Type*} [Fintype ι] {m : ℕ} {F : Submodule ℂ ℓ²(X, ℂ)} {d : X → ℝ}
+  {T : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)} {Ψ : Fin (m + 1) → ℓ²(X, ℂ)} {E : Fin (m + 1) → ℝ}
+  {Φ : ι → ℓ²(X, ℂ)} {t : Matrix ι ι ℂ} {γ : ℝ}
+
+theorem mono (h : IsIsolatedBand F d T Ψ E Φ t γ) {γ' : ℝ} (hγ : γ' ≤ γ) :
+    IsIsolatedBand F d T Ψ E Φ t γ' :=
+  { h with
+    gap := fun w hw hwΨ z hz ↦
+      (mul_le_mul_of_nonneg_right hγ (sq_nonneg _)).trans (h.gap w hw hwΨ z hz) }
+
+/-- **A change of the energies by a constant** on the configurations that occur in the subspace. -/
+theorem shift [DecidableEq ι] (h : IsIsolatedBand F d T Ψ E Φ t γ) {d' : X → ℝ} {z₀ : ℝ}
+    (hd : ∀ ψ ∈ F, ∀ x, ψ x ≠ 0 → d' x = d x + z₀) :
+    IsIsolatedBand F d' T Ψ (fun k ↦ E k + z₀) Φ (t + (z₀ : ℂ) • 1) (γ + z₀) := by
+  have h1 : ∀ ψ ∈ F, ∀ x, (d' x : ℂ) * ψ x = d x * ψ x + z₀ * ψ x := fun ψ hψ x ↦ by
+    by_cases hx : ψ x = 0
+    · rw [hx]; ring
+    · rw [hd ψ hψ x hx]; push_cast; ring
+  refine
+    { mem := h.mem
+      orthonormal := h.orthonormal
+      eigen := fun k x ↦ ?_
+      gap := fun w hw hwΨ z hz ↦ ?_
+      frame_mem := h.frame_mem
+      frame_orthonormal := h.frame_orthonormal
+      span_eq := h.span_eq
+      hopping := fun j x ↦ ?_
+      isHermitian := ?_ }
+  · rw [h1 _ (h.mem k), add_right_comm, h.eigen]
+    push_cast
+    ring
+  · have h2 := h.gap w hw hwΨ (z - (z₀ : ℂ) • w) fun x ↦ by
+      rw [lp.coeFn_sub, Pi.sub_apply, hz, h1 w hw, lp.coeFn_smul, Pi.smul_apply, smul_eq_mul]
+      ring
+    have h3 : (⟪w, w⟫_ℂ).re = ‖w‖ ^ 2 := by
+      rw [← RCLike.re_eq_complex_re, inner_self_eq_norm_sq]
+    rw [inner_sub_right, inner_smul_right, Complex.sub_re, Complex.re_ofReal_mul, h3] at h2
+    linarith
+  · rw [h1 _ (h.frame_mem j), add_right_comm, h.hopping]
+    simp only [Matrix.add_apply, Matrix.smul_apply, Matrix.one_apply, add_mul,
+      Finset.sum_add_distrib, smul_eq_mul, mul_ite, mul_one, mul_zero, ite_mul, zero_mul,
+      Finset.sum_ite_eq', Finset.mem_univ, ite_true]
+  · refine h.isHermitian.add ?_
+    rw [Matrix.IsHermitian, Matrix.conjTranspose_smul, Matrix.conjTranspose_one, Complex.star_def,
+      Complex.conj_ofReal]
+
+end IsIsolatedBand
+
 /-- The numbers in the proof of `LGT.PatternGap.exists_band_of_first_order_eq_zero`. -/
 theorem silent_band_bounds {y g J a C C' : ℝ} (hy : 0 < y) (hg : 0 < g) (hJ : 0 < J) (hC : 0 < C)
     (hC' : 0 ≤ C') (ha0 : 0 < a) (ha1 : a ≤ 1)

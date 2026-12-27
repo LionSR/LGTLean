@@ -43,7 +43,7 @@ variable {G : Type*} [Group G] {n : Type*} [Fintype n] [DecidableEq n] {V E : Ty
 
 /-- **The hop of a fermion from a filled to an empty vertex** does not give zero. -/
 theorem fermionHopping_apply_ne_zero [Nonempty n] (hJ : ∀ v, (S.matter v).IsJWString (τ v))
-    (hc : ∀ v, (S.matter v).IsCAR) (hL : ∀ e, (S.link e).IsInvertible) {x y : V} (hxy : x ≠ y)
+    (hc : ∀ v, (S.matter v).IsCAR) (hL : ∀ e, (S.link e).IsInvertible) {x y : V}
     (p : Λ.Path x y) {Ω : M} (hΩ : Ω ≠ 0) (hx : ∀ a, S.jwAnnihilation τ x a Ω = 0)
     (hy : ∀ a, S.jwCreation τ y a Ω = 0) : S.fermionHopping τ p Ω ≠ 0 := by
   intro h0
@@ -124,17 +124,13 @@ theorem matterAlg_basis_eq_zero {v : V} {y : E ⊕ V → κ × Finset n}
 theorem quarkTerm_hop_ne_zero [Nonempty n] (hs : ∀ e, s (Λ.dst e) = !s (Λ.src e))
     (hU : ∀ g, D g ∈ Matrix.unitaryGroup n ℂ) (hUl : IsUnitaryLink b f (linkU D) (linkUrev D))
     (r : V ↪ ℕ) {e : E} (ht : t e ≠ 0) :
-    quarkTerm b Λ plaq β t r (.inr e) (ketL2 (quarkVacuum n E o s)) ≠ 0 := by
+    quarkTerm b Λ plaq β t r (.inr e) (ketL2 (staggeredVacuum n E o s)) ≠ 0 := by
   let _ := rankOrder r
   have h := MatterLattice.isFermionMatter_fock_lattice (V := V) hU
   have hS := h.isUnitary (b := b) (Λ := Λ) hUl
   set Sy := siteSystem b (FermionFock.basis n) Λ fun _ : V ↦ FermionFock.matter D with hSy
   set Bs := configBasisL2 (E ⊕ V) (κ × Finset n) with hBs
-  set y := quarkVacuum n E (κ := κ) o s with hy
-  have hne : Λ.src e ≠ Λ.dst e := fun h ↦ by
-    have := hs e
-    rw [← h] at this
-    simp at this
+  set y := staggeredVacuum n E (κ := κ) o s with hy
   -- the empty and the full vertices
   have hemp : ∀ v, s v = false → ∀ a, Sy.jwAnnihilation (fun _ ↦ FermionFock.parity) v a (Bs y) =
       0 := fun v hv a ↦ by
@@ -155,9 +151,9 @@ theorem quarkTerm_hop_ne_zero [Nonempty n] (hs : ∀ e, s (Λ.dst e) = !s (Λ.sr
       Sy.fermionHopping (fun _ ↦ FermionFock.parity) p (Bs y) = 0 := fun {v w} p hw ↦ by
     simp only [fermionHopping, dotProduct, Matrix.mulVec, LinearMap.sum_apply, mul_apply_eq_comp,
       hemp w hw, map_zero, Finset.sum_const_zero]
-  have hnz : ∀ {v w : V} (p : Λ.Path v w), v ≠ w → s v = false → s w = true →
-      Sy.fermionHopping (fun _ ↦ FermionFock.parity) p (Bs y) ≠ 0 := fun {v w} p hvw hv hw ↦
-    Sy.fermionHopping_apply_ne_zero h.string h.car (fun _ ↦ gaugeLink_isInvertible D) hvw p
+  have hnz : ∀ {v w : V} (p : Λ.Path v w), s v = false → s w = true →
+      Sy.fermionHopping (fun _ ↦ FermionFock.parity) p (Bs y) ≠ 0 := fun {v w} p hv hw ↦
+    Sy.fermionHopping_apply_ne_zero h.string h.car (fun _ ↦ gaugeLink_isInvertible D) p
       (Bs.ne_zero y) (hemp v hv) (hful w hw)
   have h1 : quarkTerm b Λ plaq β t r (.inr e) (ketL2 y) = toL2 Bs
       ((t e • Sy.fermionHopping (fun _ ↦ FermionFock.parity) (.forward e (.nil _)) +
@@ -171,11 +167,11 @@ theorem quarkTerm_hop_ne_zero [Nonempty n] (hs : ∀ e, s (Λ.dst e) = !s (Λ.sr
   rw [LinearMap.add_apply, LinearMap.smul_apply, LinearMap.smul_apply] at h2
   cases hse : s (Λ.src e)
   · rw [hzero (.backward e (.nil _)) hse, smul_zero, add_zero] at h2
-    exact hnz (.forward e (.nil _)) hne hse (by rw [hs, hse]; rfl)
+    exact hnz (.forward e (.nil _)) hse (by rw [hs, hse]; rfl)
       ((smul_eq_zero.1 h2).resolve_left ht)
   · have h3 : s (Λ.dst e) = false := by rw [hs, hse]; rfl
     rw [hzero (.forward e (.nil _)) h3, smul_zero, zero_add] at h2
-    exact hnz (.backward e (.nil _)) hne.symm h3 hse
+    exact hnz (.backward e (.nil _)) h3 hse
       ((smul_eq_zero.1 h2).resolve_left (star_ne_zero.2 ht))
 
 /-! ### The energy of a configuration -/
@@ -213,7 +209,7 @@ variable (b Λ o s) in
 /-- The hop `ψ†_x U_e ψ_y + h.c.` on the state without energy. -/
 def hoppedVacuum (r : V ↪ ℕ) (e : E) : ConfigL2 (E ⊕ V) (κ × Finset n) :=
   quarkTerm b Λ (PEmpty.elim : PEmpty.{1} → Σ x : V, Λ.Path x x) PEmpty.elim (fun _ ↦ 1) r (.inr e)
-    (ketL2 (quarkVacuum n E o s))
+    (ketL2 (staggeredVacuum n E o s))
 
 variable (b Λ o s) in
 /-- **The state of a meson on the link `e`**: one quark at the end in `A`, one hole at the end in
@@ -244,17 +240,18 @@ structure IsMesonConfig (Λ : Lattice V E) (o : κ) (s : V → Bool) (ev : κ �
   idle_link : (x (.inl e)).2 = ∅
   quark : (x (.inr (freeEnd Λ s e))).2.card = 1
   hole : (x (.inr (fullEnd Λ s e))).2.card + 1 = Fintype.card n
-  vertex : ∀ v, v ≠ freeEnd Λ s e → v ≠ fullEnd Λ s e → x (.inr v) = quarkVacuum n E o s (.inr v)
+  vertex : ∀ v, v ≠ freeEnd Λ s e → v ≠ fullEnd Λ s e →
+    x (.inr v) = staggeredVacuum n E o s (.inr v)
   idle_vertex : ∀ v, (x (.inr v)).1 = o
 
 include hm hU hUl hb in
 theorem IsFreeModel.isMesonConfig {e : E} {x : E ⊕ V → κ × Finset n}
     (hx : mesonState b Λ o s r e x ≠ 0) : IsMesonConfig Λ o s ev C e x := by
-  have hy : IsFreeVacuum o s (quarkVacuum n E (κ := κ) o s) := isFreeVacuum_fillingState _
+  have hy : IsFreeVacuum o s (staggeredVacuum n E (κ := κ) o s) := isFreeVacuum_fillingState _
   have hsp : HasSimplePlaquettes (PEmpty.elim : PEmpty.{1} → Σ x : V, Λ.Path x x) :=
     ⟨fun p ↦ p.elim, fun p ↦ p.elim, fun p ↦ p.elim⟩
   obtain ⟨h1, h2, h3, h4, h5, h6⟩ := hm.of_hop hU hUl r hb hsp hy (hoppedVacuum_apply_ne_zero r hx)
-  have h7 : (quarkVacuum n E (κ := κ) o s (.inr (freeEnd Λ s e))).2 = ∅ := by
+  have h7 : (staggeredVacuum n E (κ := κ) o s (.inr (freeEnd Λ s e))).2 = ∅ := by
     change fill n (s _ || false) = ∅
     rw [s_freeEnd hm.bipartite]
     rfl
@@ -277,7 +274,7 @@ omit [Nonempty n] in
 /-- A meson differs from the state without energy on its link and at the ends of the link. -/
 theorem IsFreeModel.excitedSites_eq {e : E} {x : E ⊕ V → κ × Finset n}
     (hx : IsMesonConfig Λ o s ev C e x) :
-    excitedSites (quarkVacuum n E o s) x = hopSites Λ e := by
+    excitedSites (staggeredVacuum n E o s) x = hopSites Λ e := by
   ext c
   rw [mem_excitedSites]
   rcases c with e' | v
@@ -348,13 +345,14 @@ theorem mesonState_mem (hdet : ∀ g, (D g).det = 1) (e : E) :
   have hr := fun g ↦ (hb.isAdjoint_translations g).2
   have h1 := ketL2_fillingState_mem (Λ := Λ) (s := s) hU hb hdet fun _ ↦ false
   have h2 := quarkTerm_mem_freeSpace (b := b) (Λ := Λ) (o := o) (u := fun _ _ _ ↦ 0) (s := s)
-    (m₀ := 0) (Ji := 0) (plaq := (PEmpty.elim : PEmpty.{1} → Σ x : V, Λ.Path x x)) (β := PEmpty.elim)
-    (t := fun _ ↦ 1) hl hr hU r hUl (.inr e)
+    (m₀ := 0) (Ji := 0) (plaq := (PEmpty.elim : PEmpty.{1} → Σ x : V, Λ.Path x x))
+    (β := PEmpty.elim) (t := fun _ ↦ 1) hl hr hU r hUl (.inr e)
   exact Submodule.smul_mem _ _ ⟨freeSpace_apply_mem_physicalSubspace hl hr hU r h2 h1.1,
     freeSpace_apply_mem_numberSubspace hl r h2 h1.2⟩
 
 include hm hU hUl hb in
-theorem IsFreeModel.orthonormal_mesonState : Orthonormal ℂ (mesonState (n := n) b Λ o s r) := by
+theorem IsFreeModel.orthonormal_mesonState :
+    Orthonormal ℂ (mesonState (n := n) b Λ o s r) := by
   refine ⟨hm.norm_mesonState r hU hUl, fun e e' hee ↦ ?_⟩
   change ⟪_, _⟫_ℂ = 0
   rw [lp.inner_eq_tsum]
@@ -376,10 +374,10 @@ theorem chargeMatrix_neutral (hdet : ∀ g, (D g).det = 1) {S : Finset n}
     (hS : S.card = 0 ∨ S.card = Fintype.card n) (h : G) (S₁ : Finset n) :
     chargeMatrix (FermionFock.basis n) (FermionFock.matter D) h S S₁ =
       (1 : Matrix (Finset n) (Finset n) ℂ) S S₁ := by
-  change FermionFock.fockMatrix (D h) S S₁ = _
+  refine (FermionFock.secondQMatrix_apply (D h) S S₁).symm.trans ?_
   by_cases hSS : S = S₁
   · subst hSS
-    rw [Matrix.one_apply_eq, FermionFock.fockMatrix, Matrix.of_apply]
+    rw [Matrix.one_apply_eq, FermionFock.secondQMatrix_apply]
     rcases hS with hS | hS
     · rw [Finset.card_eq_zero.1 hS]
       have h1 : FermionFock.basis n ∅ = 1 := FermionFock.basis_empty
@@ -387,7 +385,7 @@ theorem chargeMatrix_neutral (hdet : ∀ g, (D g).det = 1) {S : Finset n}
     · rw [Finset.eq_univ_of_card S hS, FermionFock.secondQ_basis_univ, hdet, one_smul,
         Module.Basis.repr_self, Finsupp.single_eq_same]
   · rw [Matrix.one_apply_ne hSS]
-    refine FermionFock.fockMatrix_of_card_ne _ fun h1 ↦ hSS ?_
+    refine FermionFock.secondQMatrix_of_card_ne _ fun h1 ↦ hSS ?_
     rcases hS with hS | hS
     · rw [Finset.card_eq_zero.1 hS, Finset.card_eq_zero.1 (h1.symm.trans hS)]
     · rw [Finset.eq_univ_of_card S hS, Finset.eq_univ_of_card S₁ (h1.symm.trans hS)]
@@ -477,7 +475,8 @@ theorem IsFreeModel.apply_eq_zero_of_inner_mesonState (hdet : ∀ g, (D g).det =
     (h1 : ∀ e' ≠ e, x (.inl e') = (o, ∅)) (h2 : (x (.inl e)).2 = ∅)
     (h3 : (x (.inr (freeEnd Λ s e))).2.card = 1)
     (h4 : (x (.inr (fullEnd Λ s e))).2.card + 1 = Fintype.card n)
-    (h5 : ∀ v, v ≠ freeEnd Λ s e → v ≠ fullEnd Λ s e → x (.inr v) = quarkVacuum n E o s (.inr v))
+    (h5 : ∀ v, v ≠ freeEnd Λ s e → v ≠ fullEnd Λ s e →
+      x (.inr v) = staggeredVacuum n E o s (.inr v))
     (h6 : ∀ v, (x (.inr v)).1 = o) : ψ x = 0 := by
   classical
   have hl := fun g ↦ (hb.isAdjoint_translations g).1
@@ -501,7 +500,7 @@ theorem IsFreeModel.apply_eq_zero_of_inner_mesonState (hdet : ∀ g, (D g).det =
     have h := hφm y hy
     exact ⟨by rw [h.energy]; exact le_max_right _ _, h.quark, h.hole⟩
   have hfin := hb.finite (R / a₀)
-  have hBK : ∀ k S S', sliceConfig Λ (quarkVacuum n E o s) e (k, S, S') ∈ B →
+  have hBK : ∀ k S S', sliceConfig Λ (staggeredVacuum n E o s) e (k, S, S') ∈ B →
       k ∈ hfin.toFinset ∧ IsPairFilling (!s (Λ.src e)) S S' := fun k S S' h ↦ by
     obtain ⟨g1, g2, g3⟩ := h
     refine ⟨hfin.mem_toFinset.2 ?_, ?_⟩
@@ -522,8 +521,8 @@ theorem IsFreeModel.apply_eq_zero_of_inner_mesonState (hdet : ∀ g, (D g).det =
         exact ⟨g2, g3⟩
   have hslice : ∀ {y : E ⊕ V → κ × Finset n}, (∀ e' ≠ e, y (.inl e') = (o, ∅)) →
       (y (.inl e)).2 = ∅ → (∀ v, v ≠ freeEnd Λ s e → v ≠ fullEnd Λ s e →
-        y (.inr v) = quarkVacuum n E o s (.inr v)) → (∀ v, (y (.inr v)).1 = o) →
-      ∃ q, y = sliceConfig Λ (quarkVacuum n E o s) e q := fun {y} g1 g2 g3 g4 ↦
+        y (.inr v) = staggeredVacuum n E o s (.inr v)) → (∀ v, (y (.inr v)).1 = o) →
+      ∃ q, y = sliceConfig Λ (staggeredVacuum n E o s) e q := fun {y} g1 g2 g3 g4 ↦
     ⟨_, exists_eq_sliceConfig hne (fun e' he' ↦ g1 e' he') g2 (fun v hv hv' ↦ g3 v
       (by rcases ends_cases (Λ := Λ) (s := s) e with ⟨h, h'⟩ | ⟨h, h'⟩ <;> rw [h'] <;> assumption)
       (by rcases ends_cases (Λ := Λ) (s := s) e with ⟨h, h'⟩ | ⟨h, h'⟩ <;> rw [h] <;> assumption))
@@ -537,7 +536,7 @@ theorem IsFreeModel.apply_eq_zero_of_inner_mesonState (hdet : ∀ g, (D g).det =
   obtain ⟨q₀, hq₀⟩ := hslice g₀.link g₀.idle_link g₀.vertex g₀.idle_vertex
   obtain ⟨z, hz⟩ := exists_smul_eq_of_meson hl hr (hM (Λ.src e)) hb.vacuum hdet hirr hχ.1
     (mesonState_mem (Λ := Λ) (s := s) r hU hUl hb hdet e).1.1 hne
-    (ζ := quarkVacuum n E o s) (fun _ _ _ ↦ rfl) (K := hfin.toFinset)
+    (ζ := staggeredVacuum n E o s) (fun _ _ _ ↦ rfl) (K := hfin.toFinset)
     (fun k hk S S' ↦ cut_apply_of_notMem (fun h ↦ hk (hBK k S S' h).1) ψ)
     (fun k hk S S' ↦ by
       by_contra h
@@ -572,7 +571,7 @@ theorem IsFreeModel.apply_eq_zero_of_inner_mesonState (hdet : ∀ g, (D g).det =
 omit [DecidableEq V] [Fintype V] [Fintype E] [LinearOrder n] [Nonempty n] in
 /-- **Closed flux needs four links**: a nonempty set of links of a lattice with two sublattices and
 no double links, in which no vertex is the end of exactly one link. -/
-theorem four_le_card_of_closed (hs : ∀ e, s (Λ.dst e) = !s (Λ.src e))
+theorem four_le_card_of_closed
     (hΛ : ∀ e e', fullEnd Λ s e = fullEnd Λ s e' → freeEnd Λ s e = freeEnd Λ s e' → e = e')
     {L : Finset E} (hL : L.Nonempty) (hfull : ∀ e ∈ L, ∃ e' ∈ L, e' ≠ e ∧
       fullEnd Λ s e' = fullEnd Λ s e)
@@ -605,10 +604,10 @@ theorem exists_of_sum_eq_one {W : Type*} [Fintype W] {k : W → ℕ} (h : ∑ v,
   omega
 
 include hm hU hUl hb htr in
-/-- **The energies of the other states.** Let a gauge-invariant state with as many quarks as holes be
-orthogonal to the state without energy and to all mesons. Then all its configurations have at least
-the energy `2 M + a₀ C + g`, if the energies of closed flux on four links, of `N` quarks and `N`
-holes without flux, of two quarks and two holes with one flux quantum, and of one quark and one hole
+/-- **The energies of the other states.** Let a gauge-invariant state with as many quarks as holes
+be orthogonal to the state without energy and to all mesons. Then all its configurations have at
+least the energy `2 M + a₀ C + g`, if the energies of closed flux on four links, of `N` quarks and
+`N` holes without flux, of two quarks and two holes with one flux quantum, and of one quark and one hole
 with two flux quanta are that large. The lattice has no double links. -/
 theorem IsFreeModel.le_sum_of_orthogonal (hdet : ∀ g, (D g).det = 1)
     (hirr : ∀ Y : Matrix n n ℂ, (∀ g, D g * Y = Y * D g) → Y ∈ Set.range (Matrix.scalar n))
@@ -617,7 +616,7 @@ theorem IsFreeModel.le_sum_of_orthogonal (hdet : ∀ g, (D g).det = 1)
     {g : ℝ} (g1 : 2 * M + a₀ * C + g ≤ 4 * (a₀ * C))
     (g2 : 2 * M + a₀ * C + g ≤ 2 * (Fintype.card n * M)) (g3 : g ≤ 2 * M) (g4 : g ≤ a₀ * C)
     {ψ : ConfigL2 (E ⊕ V) (κ × Finset n)} (hψ : ψ ∈ neutralSubspace b Λ o s)
-    (h0 : ψ (quarkVacuum n E o s) = 0) (hψe : ∀ e, ⟪mesonState b Λ o s r e, ψ⟫_ℂ = 0)
+    (h0 : ψ (staggeredVacuum n E o s) = 0) (hψe : ∀ e, ⟪mesonState b Λ o s r e, ψ⟫_ℂ = 0)
     {x : E ⊕ V → κ × Finset n} (hx : ψ x ≠ 0) :
     2 * M + a₀ * C + g ≤ ∑ i, quarkHoleEnergy o u s M Ji i x := by
   classical
@@ -711,7 +710,7 @@ theorem IsFreeModel.le_sum_of_orthogonal (hdet : ∀ g, (D g).det = 1)
     rcases L.eq_empty_or_nonempty with h3 | h3
     · -- the state without energy
       refine (hx ?_).elim
-      rw [show x = quarkVacuum n E o s from funext fun c ↦ ?_]
+      rw [show x = staggeredVacuum n E o s from funext fun c ↦ ?_]
       · exact h0
       rcases c with e | v
       · refine Prod.ext ?_ (idleValue_inl_eq_one.1 (hidle _))
@@ -728,7 +727,7 @@ theorem IsFreeModel.le_sum_of_orthogonal (hdet : ∀ g, (D g).det = 1)
         cases hsv : s v <;> simp only [hsv, ite_true, Bool.false_eq_true, ite_false] at h4 h5
         · exact Finset.card_eq_zero.1 h4
         · exact Finset.eq_univ_of_card _ (by omega)
-    · have h4 := four_le_card_of_closed (s := s) hm.bipartite hΛ h3
+    · have h4 := four_le_card_of_closed (s := s) hΛ h3
         (fun e he ↦ by
           obtain ⟨e', h5, h6, h7⟩ := hsecond (h1 _) (h2 _) (hends e).2 he
           exact ⟨e', h5, h6, hfull_of h7⟩)
@@ -811,6 +810,123 @@ theorem IsFreeModel.le_sum_of_orthogonal (hdet : ∀ g, (D g).det = 1)
         cases hsv : s v₁ <;> simp only [hsv, ite_true, Bool.false_eq_true, ite_false] at h10 h11
         · exact Finset.card_eq_zero.1 h10
         · exact Finset.eq_univ_of_card _ (by omega)
+
+include hm hU hUl hb htr in
+/-- **The mesons are a band of the unperturbed energies.** The hypotheses are those of
+`LGT.YangMills.MatterSites.IsFreeModel.le_sum_of_orthogonal`. -/
+theorem IsFreeModel.isUnperturbedBand_mesonState (hdet : ∀ g, (D g).det = 1)
+    (hirr : ∀ Y : Matrix n n ℂ, (∀ g, D g * Y = Y * D g) → Y ∈ Set.range (Matrix.scalar n))
+    {z : G} {ζ : ℂ} (hζ : IsPrimitiveRoot ζ (Fintype.card n)) (hz : D z = ζ • 1) (hC : C ≤ c)
+    (hΛ : ∀ e e', fullEnd Λ s e = fullEnd Λ s e' → freeEnd Λ s e = freeEnd Λ s e' → e = e')
+    {g : ℝ} (g1 : 2 * M + a₀ * C + g ≤ 4 * (a₀ * C))
+    (g2 : 2 * M + a₀ * C + g ≤ 2 * (Fintype.card n * M)) (g3 : g ≤ 2 * M) (g4 : g ≤ a₀ * C) :
+    IsUnperturbedBand (neutralSubspace b Λ o s) (fun x ↦ ∑ i, quarkHoleEnergy o u s M Ji i x)
+      (staggeredVacuum n E o s) (mesonState (n := n) b Λ o s r) (2 * M + a₀ * C)
+        (2 * M + a₀ * C + g) where
+  vacuum_mem := ketL2_fillingState_mem hU hb hdet fun _ ↦ false
+  energy_vacuum := Finset.sum_eq_zero fun i _ ↦ hm.quarkHoleEnergy_vacuum i
+  mem := mesonState_mem r hU hUl hb hdet
+  orthonormal := hm.orthonormal_mesonState r hU hUl hb
+  energy _ _ hx := hm.sum_quarkHoleEnergy_meson hU hb (hm.isMesonConfig r hU hUl hb hx)
+  le_energy _ hw hwp hwu _ hx :=
+    hm.le_sum_of_orthogonal r hU hUl hb htr hdet hirr hζ hz hC hΛ g1 g2 g3 g4 hw hwp hwu hx
+
+/-! ### The interaction does not act inside the band -/
+
+omit [DecidableEq V] [DecidableEq E] [Fintype V] [Fintype E] [LinearOrder n] [Nonempty n] in
+/-- A matrix element vanishes if the operator does not connect the configurations. -/
+theorem inner_apply_eq_zero {X : Type*} {A : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)} {φ ψ : ℓ²(X, ℂ)}
+    (h : ∀ x y, φ x ≠ 0 → ψ y ≠ 0 → A (ketL2 y) x = 0) : ⟪φ, A ψ⟫_ℂ = 0 := by
+  rw [lp.inner_eq_tsum]
+  refine (tsum_congr fun x ↦ ?_).trans tsum_zero
+  by_cases hx : φ x = 0
+  · rw [hx, inner_zero_left]
+  · have h1 : A ψ x = 0 := by
+      refine (hasSum_apply_ketL2 A ψ x).unique ?_
+      refine (hasSum_zero (α := ℂ) (β := X)).congr_fun fun y ↦ ?_
+      by_cases hy : ψ y = 0
+      · rw [hy, zero_mul]
+      · rw [h x y hx hy, mul_zero]
+    rw [h1, inner_zero_right]
+
+/-- The number of the quarks on the empty sublattice. -/
+def addedQuarks (s : V → Bool) (x : E ⊕ V → κ × Finset n) : ℕ :=
+  ∑ v, if s v then 0 else (x (.inr v)).2.card
+
+include hm in
+omit [Nonempty n] [TopologicalSpace G] [CompactSpace G] [MeasurableSpace G] [BorelSpace G]
+  [IsTopologicalGroup G] in
+theorem IsFreeModel.addedQuarks_eq_one {e : E} {x : E ⊕ V → κ × Finset n}
+    (hx : IsMesonConfig Λ o s ev C e x) : addedQuarks s x = 1 := by
+  rw [addedQuarks, Fintype.sum_eq_single (freeEnd Λ s e) fun v hv ↦ ?_]
+  · rw [s_freeEnd hm.bipartite, hx.quark]; rfl
+  · by_cases h : v = fullEnd Λ s e
+    · rw [h, s_fullEnd hm.bipartite]; rfl
+    · rw [hx.vertex v hv h]
+      change (if s v then 0 else (fill n (s v || false)).card) = 0
+      cases s v <;> simp [card_fill]
+
+include hm hU hUl hb in
+/-- **The plaquettes and the hopping terms do not act inside the band**: their matrix elements
+between two mesons vanish, and so does their mean value in the state without energy. -/
+theorem IsFreeModel.isSilent_mesonState [Fintype P] (hsp : HasSimplePlaquettes plaq) :
+    IsSilent (∑ i, quarkTerm b Λ plaq β t r i) (staggeredVacuum n E o s) (mesonState b Λ o s r)
+      (hopSites Λ) where
+  excited _ _ hx := hm.excitedSites_eq hU hb (hm.isMesonConfig r hU hUl hb hx)
+  vacuum := by
+    have hF := MatterLattice.isFermionMatter_fock_lattice (V := V) hU
+    rw [_root_.sum_apply, inner_sum]
+    refine Finset.sum_eq_zero fun i _ ↦ inner_apply_eq_zero fun x y hx hy ↦ ?_
+    have hx' : x = staggeredVacuum n E o s := by_contra fun h ↦ hx (by
+      rw [ketL2_apply, ite_eq_right h])
+    have hy' : y = staggeredVacuum n E o s := by_contra fun h ↦ hy (by
+      rw [ketL2_apply, ite_eq_right h])
+    obtain ⟨e, he⟩ : ∃ e, (.inl e : E ⊕ V) ∈ fermionSites plaq i := by
+      rcases i with p | e
+      · obtain ⟨e, he⟩ := Finset.card_pos.1 (lt_of_lt_of_le (by norm_num) (hsp.four_le p))
+        exact ⟨e, Finset.mem_map_of_mem _ he⟩
+      · exact ⟨e, inl_mem_hopSites.2 rfl⟩
+    by_contra h0
+    exact hm.ev_ne hU hb (hF.energy_eq_of_ne_zero hUl r hb hsp.nodup hm.casimir he
+      (by rw [hy']; rfl) h0) (by rw [hx']; rfl)
+  inner e e' := by
+    have hF := MatterLattice.isFermionMatter_fock_lattice (V := V) hU
+    rw [_root_.sum_apply, inner_sum]
+    refine Finset.sum_eq_zero fun i _ ↦ inner_apply_eq_zero fun x y hx hy ↦ ?_
+    have hx' := hm.isMesonConfig r hU hUl hb hx
+    have hy' := hm.isMesonConfig r hU hUl hb hy
+    by_contra h0
+    rcases i with p | e₁
+    · -- a plaquette leaves flux on a link other than `e` and `e'`
+      obtain ⟨e₁, h1, h2⟩ : ∃ e₁ ∈ (plaq p).2.links, e₁ ∉ ({e, e'} : Finset E) := by
+        by_contra! h
+        have h3 := Finset.card_le_card (show (plaq p).2.links ⊆ {e, e'} from h)
+        have h4 := Finset.card_le_two (a := e) (b := e')
+        have h5 := hsp.four_le p
+        omega
+      simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at h2
+      exact hm.ev_ne hU hb (hF.energy_eq_of_ne_zero hUl r hb hsp.nodup hm.casimir
+        (Finset.mem_map_of_mem _ h1) (by rw [hy'.link e₁ h2.2]) h0) (by rw [hx'.link e₁ h2.1])
+    · -- a hop changes the number of the quarks on the empty sublattice
+      obtain ⟨h1, h2⟩ := card_of_hop hm.bipartite hU hUl r h0
+      have h3 : ∀ z : E ⊕ V → κ × Finset n, addedQuarks s z =
+          (z (.inr (freeEnd Λ s e₁))).2.card + ∑ v ∈ Finset.univ.erase (freeEnd Λ s e₁),
+            if s v then 0 else (z (.inr v)).2.card := fun z ↦ by
+        rw [addedQuarks, ← Finset.add_sum_erase _ _ (Finset.mem_univ (freeEnd Λ s e₁)),
+          s_freeEnd hm.bipartite]
+        rfl
+      have h4 : (∑ v ∈ Finset.univ.erase (freeEnd Λ s e₁),
+          if s v then 0 else (x (.inr v)).2.card) = ∑ v ∈ Finset.univ.erase (freeEnd Λ s e₁),
+            if s v then 0 else (y (.inr v)).2.card := by
+        refine Finset.sum_congr rfl fun v hv ↦ ?_
+        by_cases h : v = fullEnd Λ s e₁
+        · rw [h, s_fullEnd hm.bipartite]; rfl
+        · rw [h2 v (Finset.ne_of_mem_erase hv) h]
+      have h5 := h3 x
+      have h6 := h3 y
+      rw [hm.addedQuarks_eq_one hx', h4] at h5
+      rw [hm.addedQuarks_eq_one hy'] at h6
+      omega
 
 end States
 

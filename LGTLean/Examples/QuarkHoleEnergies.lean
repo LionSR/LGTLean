@@ -129,7 +129,7 @@ theorem IsNumberSymmetry.quarkHoleEnergy_eq [Fintype V] [Fintype E]
 variable [Fintype V] [Fintype E]
 
 /-- **The state without energy**: no flux, empty vertices of `A` and full vertices of `B`. -/
-abbrev quarkVacuum (n E : Type*) [Fintype n] (o : κ) (s : V → Bool) : E ⊕ V → κ × Finset n :=
+abbrev staggeredVacuum (n E : Type*) [Fintype n] (o : κ) (s : V → Bool) : E ⊕ V → κ × Finset n :=
   uniformState n E o s false
 
 /-- The number of the quarks in the state without energy. -/
@@ -207,7 +207,7 @@ theorem IsFreeModel.quarkHoleEnergy_eq_zero_or_le (i : (E × Bool ⊕ (V ⊕ (E 
 
 /-- The state without energy has no energy. -/
 theorem IsFreeModel.quarkHoleEnergy_vacuum (i : (E × Bool ⊕ (V ⊕ (E ⊕ V))) ⊕ V) :
-    quarkHoleEnergy (n := n) o u s M Ji i (quarkVacuum n E o s) = 0 := by
+    quarkHoleEnergy (n := n) o u s M Ji i (staggeredVacuum n E o s) = 0 := by
   rcases i with i | v
   · exact (isFreeVacuum_fillingState _).freeEnergy_eq_zero hm.vacuum i
   · change (if s v then (0 : ℝ) else M * (fill n (s v || false)).card) = 0
@@ -218,9 +218,9 @@ theorem IsFreeModel.quarkHoleEnergy_vacuum (i : (E × Bool ⊕ (V ⊕ (E ⊕ V))
       simp
 
 /-- **A configuration without energy** in a set agrees there with the state without energy. -/
-theorem IsFreeModel.eq_quarkVacuum (X : Finset (E ⊕ V)) (x : E ⊕ V → κ × Finset n)
+theorem IsFreeModel.eq_staggeredVacuum (X : Finset (E ⊕ V)) (x : E ⊕ V → κ × Finset n)
     (hx : ∀ i, quarkHoleSupport i ⊆ X → quarkHoleEnergy o u s M Ji i x = 0) :
-    ∀ c ∈ X, x c = quarkVacuum n E o s c := by
+    ∀ c ∈ X, x c = staggeredVacuum n E o s c := by
   have hM : 0 < M := hm.pos.trans_le hm.le_mass
   have h0 : energyLabel (freeEnergy o u s M Ji) freeSupport X x = 0 :=
     energyLabel_eq_zero_iff.2 fun i hi ↦ hx (.inl i) hi
@@ -361,7 +361,7 @@ theorem IsFreeModel.exists_isLocalInteraction [Fintype P]
     ∃ v : Finset (E ⊕ V) → ℝ, IsLocalInteraction (quarkHoleEnergy o u s M Ji) quarkHoleSupport J
       (siteClass Λ Γ) (quarkHoleSpace b Λ o u Ji M s Γ r)
         (∑ i, couplingFamily b Λ plaq β t r i) v 1
-          (quarkHoleSize (Fintype.card n) m₁ k d * (θ / J)) (quarkVacuum n E o s)
+          (quarkHoleSize (Fintype.card n) m₁ k d * (θ / J)) (staggeredVacuum n E o s)
             (neutralSubspace b Λ o s) := by
   classical
   have : Nonempty κ := ⟨o⟩
@@ -423,11 +423,11 @@ theorem IsFreeModel.exists_isLocalInteraction [Fintype P]
       mulOp_mem := fun g m hg ψ hψ ↦ ⟨?_, fun x hx ↦ ?_⟩ }⟩
   · let _ := rankOrder r
     exact isPatternSpace_of_single_of_class (h := quarkHoleEnergy (n := n) o u s M Ji)
-      (I := quarkHoleSupport) (𝒲 := freeSymmetries (n := n) b Λ o) (p := quarkVacuum n E o s)
+      (I := quarkHoleSupport) (𝒲 := freeSymmetries (n := n) b Λ o) (p := staggeredVacuum n E o s)
       union_mem_connectedLinks (isOddOrder_vertexParity (fockSign V n) ∅)
       (fun U hU' ↦ (hsym U hU').mem_unitary) (fun i _ _ h ↦ quarkHoleEnergy_congr i h)
         (fun U hU' i x y hxy ↦ (hsym U hU').quarkHoleEnergy_eq i hxy)
-          (fun X _ x hx ↦ hm.eq_quarkVacuum X x hx) n₀
+          (fun X _ x hx ↦ hm.eq_staggeredVacuum X x hx) n₀
   · by_contra hX
     let _ := rankOrder r
     exact h0 (eq_zero_of_mem_symmetricSpace hX hA)
