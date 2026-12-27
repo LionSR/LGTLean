@@ -662,6 +662,7 @@ import LGTLean.Examples.Z2GaugeHiggs
 import LGTLean.Examples.Z2Square
 import LGTLean.Examples.Z2Square.BoxDecay
 import LGTLean.Examples.Z2Square.CellCorrelation
+import LGTLean.Examples.Z2Square.ChargeSectors
 import LGTLean.Examples.Z2Square.ClassicalModel
 import LGTLean.Examples.Z2Square.ConfigTrace
 import LGTLean.Examples.Z2Square.CriticalPoint
