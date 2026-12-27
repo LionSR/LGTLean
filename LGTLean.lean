@@ -224,6 +224,7 @@ import LGTLean.Examples.GlueballInfiniteSecondOrder
 import LGTLean.Examples.GlueballIsolated
 import LGTLean.Examples.GlueballMass
 import LGTLean.Examples.GlueballMassUnitary
+import LGTLean.Examples.GlueballParity
 import LGTLean.Examples.GlueballRestEnergy
 import LGTLean.Examples.GlueballRestMinimum
 import LGTLean.Examples.GlueballSecondOrderMatrix
@@ -1381,6 +1382,7 @@ import LGTLean.Models.YangMills.FermionThermal
 import LGTLean.Models.YangMills.FermionTranslation
 import LGTLean.Models.YangMills.FermionVacuumLink
 import LGTLean.Models.YangMills.Fermions
+import LGTLean.Models.YangMills.FieldConjugation
 import LGTLean.Models.YangMills.FillingCoupling
 import LGTLean.Models.YangMills.FillingGap
 import LGTLean.Models.YangMills.FluxReach
