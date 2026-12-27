@@ -45,7 +45,8 @@ theorem exists_eigenbasis_near {A B : Matrix I I ℂ} (hA : A.IsHermitian) (hB :
     {lam : I → ℝ} (hχ : B.charpoly = ∏ i, (X - C (lam i : ℂ))) {η : ℝ}
     (h : ∀ v : EuclideanSpace ℂ I, ‖WithLp.toLp 2 ((A - B) *ᵥ v.ofLp)‖ ≤ η * ‖v‖) :
     ∃ (v : OrthonormalBasis I ℂ (EuclideanSpace ℂ I)) (τ : I → ℝ),
-      (∀ i, A *ᵥ (v i).ofLp = (τ i : ℂ) • (v i).ofLp) ∧ ∀ i, |τ i - lam i| ≤ η := by
+      (∀ i, A *ᵥ (v i).ofLp = (τ i : ℂ) • (v i).ofLp) ∧ (∀ i, |τ i - lam i| ≤ η) ∧
+        A.charpoly = ∏ i, (X - C (τ i : ℂ)) := by
   have h1 : Finset.univ.val.map (fun i ↦ (lam i : ℂ)) =
       Finset.univ.val.map fun i ↦ (hB.eigenvalues i : ℂ) := by
     have h2 := congrArg Polynomial.roots hχ
@@ -61,12 +62,14 @@ theorem exists_eigenbasis_near {A B : Matrix I I ℂ} (hA : A.IsHermitian) (hB :
         rw [← map_sub]
         exact h x) _
   refine ⟨hA.eigenvectorBasis.reindex σ.symm, fun i ↦ hA.eigenvalues (σ i), fun i ↦ ?_,
-    fun i ↦ ?_⟩
+    fun i ↦ ?_, ?_⟩
   · rw [OrthonormalBasis.reindex_apply, Equiv.symm_symm, hA.mulVec_eigenvectorBasis]
     rfl
   · have h4 : hB.eigenvalues (σ i) = lam i := Complex.ofReal_injective (hσ i)
     rw [← h4]
     exact h3 _
+  · rw [hA.charpoly_eq, ← Equiv.prod_comp σ]
+    rfl
 
 omit [DecidableEq I] in
 /-- **The test of Schur** for a finite matrix: a bound of the sums of the rows and of the columns

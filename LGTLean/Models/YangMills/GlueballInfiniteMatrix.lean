@@ -3,30 +3,32 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
-import LGTLean.Examples.GlueballPlaneWaves
-import LGTLean.Examples.GlueballSecondOrderMatrix
+import LGTLean.Models.YangMills.GlueballPlaneWaves
 
 /-!
-# The glueballs of `SU(2)` at a momentum in infinite volume
+# The glueballs at a momentum in infinite volume
 
 On the torus of the dimension `D` and the period `L`, at strong coupling and with one coupling `β`
-for all plaquettes, the states of one glueball with the momentum `k` are `D (D - 1) / 2` states for
-each volume, one for each pair of directions, and the Hamiltonian is a matrix `ε_L(k)` of this size
-(`LGT.blochMatrix`). For `L → ∞` the matrices `ε_L(k) - E_0(L)` converge up to similarity, uniformly
-in the momenta of the tori, to one matrix `M(k)`, which is holomorphic in a strip around the real
-momenta (`LGT.YangMills.IsLinkBasis.exists_isInfiniteBlochMatrix`). The basis of the band of a torus
-is not unique, so the matrices `ε_L(k)` themselves need not converge.
+for all plaquettes, there are finitely many states of one glueball with the momentum `k`, one for
+each index `q ∈ Q`, a pair of directions with an orientation, and the Hamiltonian is a matrix
+`ε_L(k)` of this size (`LGT.blochMatrix`). For `L → ∞` the matrices `ε_L(k) - E_0(L)` converge up to
+similarity, uniformly in the momenta of the tori, to one matrix `M(k)`, which is holomorphic in a
+strip around the real momenta (`LGT.YangMills.IsLinkBasis.exists_isInfiniteBlochMatrix`). The basis
+of the band of a torus is not unique, so the matrices `ε_L(k)` themselves need not converge. The
+statements hold for a compact gauge group with bands as in
+`LGT.YangMills.IsLinkBasis.IsCovariantBand`.
 
 For real `k` the matrix `M(k)` has the characteristic polynomial of a Hermitian matrix, a limit of
 matrices `ε_L(k_L) - E_0(L)`, so its eigenvalues are real.
 
 *Proof.* Let `g_{(x, q)}` be the projection on the band of the state `tr U_p Ψ_0`, `p` the plaquette
-at `x` with the directions `q`, and let `y = (H - E_0 - 3 a) g`. In the plane waves
-`∑_x e^{i k · x} g_{(x, q)}` the operator `H - E_0 - 3 a` has the matrix `N_L(k) = S_L(k)⁻¹ Y_L(k)`
-with the Fourier sums `S_L` and `Y_L` of the scalar products `⟨g_0, g_x⟩` and `⟨g_0, y_x⟩`
-(`LGT.YangMills.torusSum_mul_eq`). The scalar products decay exponentially, uniformly in `L`, and
-converge for every fixed `x` (`LGT.YangMills.exists_tendsto_projections`), so the sums converge
-uniformly (`LGT.exists_matrix_limit`).
+at `x` with the directions and the orientation of `q`, and let `y = (H - E_0 - 4 a c) g`, `c` the
+electric energy of the defining representation. In the plane waves `∑_x e^{i k · x} g_{(x, q)}` the
+operator `H - E_0 - 4 a c` has the matrix `N_L(k) = S_L(k)⁻¹ Y_L(k)` with the Fourier sums `S_L` and
+`Y_L` of the scalar products `⟨g_0, g_x⟩` and `⟨g_0, y_x⟩` (`LGT.YangMills.torusSum_mul_eq`). The
+scalar products decay exponentially, uniformly in `L`, and converge for every fixed `x`
+(`LGT.YangMills.exists_tendsto_projections`), so the sums converge uniformly
+(`LGT.exists_matrix_limit`).
 -/
 
 open Filter Matrix ManyBody MeasureTheory Topology LGT.CompactGroup LGT.FluxTail LGT.PatternGap
@@ -43,16 +45,20 @@ open MatterSites
 
 section Limit
 
-variable [MeasurableSpace (specialUnitaryGroup (Fin 2) ℂ)]
-  [BorelSpace (specialUnitaryGroup (Fin 2) ℂ)] {μ : Measure (specialUnitaryGroup (Fin 2) ℂ)}
+variable {G : Type*} [Group G] {n : Type*} [Fintype n] [DecidableEq n] {D₀ : G →* Matrix n n ℂ}
+  [TopologicalSpace G] [CompactSpace G] [MeasurableSpace G] [BorelSpace G]
+  [IsTopologicalGroup G] {μ : Measure G} {hD : Continuous D₀}
+  {hU : ∀ g, D₀ g ∈ Matrix.unitaryGroup n ℂ}
   [IsProbabilityMeasure μ] [μ.IsMulLeftInvariant] {ι' : Type*} [Fintype ι'] [DecidableEq ι']
-  {T : ι' → lieAlgebra (specialUnitaryHom (Fin 2))} {c : ℝ} {D : ℕ} {β : ℂ} {a θ K g ρ : ℝ}
+  {T : ι' → lieAlgebra D₀} {c : ℝ} {D : ℕ}
   {ι : Type*} {d : ι → Type*} [∀ J, Fintype (d J)]
-  [∀ J, DecidableEq (d J)] {R : IrrepFamily (specialUnitaryGroup (Fin 2) ℂ) d}
-  {b : Module.Basis (Σ J, d J × d J) ℂ (Space (specialUnitaryHom (Fin 2)))} {C : ι → ℝ}
+  [∀ J, DecidableEq (d J)] {R : IrrepFamily G d}
+  {b : Module.Basis (Σ J, d J × d J) ℂ (Space D₀)} {C : ι → ℝ}
   {o : Σ J, d J × d J}
-  {hb : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup T b
+  {hb : IsLinkBasis μ hD hU T b
     (fun k ↦ C k.1) o c}
+  {Q : Type*} [Fintype Q] [DecidableEq Q] {dir : Q → Directions D} {ori : Q → Bool}
+  {β : ℂ} {a θ K g ρ : ℝ}
 
 /-- **The matrices of the tori converge** up to similarity, uniformly on the momenta of the tori,
 along every filter of tori whose periods tend to infinity. -/
@@ -61,28 +67,29 @@ theorem exists_limit_blochMatrix (hR : IsIrrepBasis R b) (hT : IsColourBasis T) 
     (h5 : ∀ i, 5 ≤ P i) {m : I → ℕ}
     {Ψ : ∀ i, Fin (m i + 1) → ConfigL2 ((Fin D → ZMod (P i)) × Fin D) (Σ J, d J × d J)}
     {E : ∀ i, Fin (m i + 1) → ℝ}
-    {Φ : ∀ i, PlaquetteIndex (P i) D →
+    {Φ : ∀ i, (Fin D → ZMod (P i)) × Q →
       ConfigL2 ((Fin D → ZMod (P i)) × Fin D) (Σ J, d J × d J)}
-    {t : ∀ i, Matrix (PlaquetteIndex (P i) D) (PlaquetteIndex (P i) D) ℂ}
+    {t : ∀ i, Matrix ((Fin D → ZMod (P i)) × Q) ((Fin D → ZMod (P i)) × Q) ℂ}
     {lam : ∀ i, (Fin D → ZMod (P i)) → ℂ}
-    (h : ∀ i, hb.IsGlueballBand (fun _ ↦ β) a θ K g (Ψ i) (E i) (Φ i) (t i) (lam i)) {ζ : I → ℂ}
-    {g' y : ∀ i, PlaquetteIndex (P i) D →
+    (h : ∀ i, hb.IsCovariantBand dir ori (fun _ ↦ β) a θ K g (Ψ i) (E i) (Φ i) (t i) (lam i))
+    {ζ : I → ℂ}
+    {g' y : ∀ i, (Fin D → ZMod (P i)) × Q →
       ConfigL2 ((Fin D → ZMod (P i)) × Fin D) (Σ J, d J × d J)}
-    (hc : ∀ i, hb.IsCreatedFrame β a θ K (Ψ i) (E i) (Φ i) (ζ i) (g' i) (y i))
-    (hs : IsUniformStrongCoupling (Fintype.card (Fin 2)) D c a β ρ) (hg : 0 < g) (hK : 0 ≤ K)
-    (hθ : 0 ≤ θ) (hsm : K * (θ / a) * (3 + g) ≤ g / 2) (hsm' : 4 * (K * θ) ≤ bandGap a g)
-    (hN : Fintype.card (Directions D) * (K * (θ / a) * distanceSum D (1 / 8)) ≤ 1 / 8) :
-    ∃ F : (Fin D → ℂ) → Matrix (Directions D) (Directions D) ℂ,
+    (hc : ∀ i, hb.IsCreatedFrame dir ori β a θ K (Ψ i) (E i) (Φ i) (ζ i) (g' i) (y i))
+    (hs : IsUniformStrongCoupling (Fintype.card n) D c a β ρ) (hg : 0 < g) (hK : 0 ≤ K)
+    (hθ : 0 ≤ θ) (hsm : K * (θ / a) * (4 * c + g) ≤ g / 2) (hsm' : 4 * (K * θ) ≤ bandGap a c g)
+    (hN : Fintype.card Q * (K * (θ / a) * distanceSum D (1 / 8)) ≤ 1 / 8) :
+    ∃ F : (Fin D → ℂ) → Matrix (Q) (Q) ℂ,
       (∀ q q', DifferentiableOn ℂ (fun k ↦ F k q q') (momentumStrip (1 / 16))) ∧
       (∀ k (n : Fin D → ℤ), F (fun μ ↦ k μ + 2 * Real.pi * n μ) = F k) ∧
       (∀ k ∈ momentumStrip (1 / 16), ∀ q q', ‖F k q q'‖ ≤ 8 * (K * θ * distanceSum D (1 / 8))) ∧
       ∀ δ > 0, ∀ᶠ i in l, ∀ k ∈ momentumStrip (1 / 16), ∀ χ : AddChar (Fin D → ZMod (P i)) ℂ,
         (∀ μ, χ (Pi.single μ 1) = Complex.exp (Complex.I * k μ)) →
-        ∃ A : Matrix (Directions D) (Directions D) ℂ, IsUnit A.det ∧
+        ∃ A : Matrix (Q) (Q) ℂ, IsUnit A.det ∧
           (∀ q', ∑ x, χ x • y i (x, q') = ∑ q, (A⁻¹ * (blochMatrix (t i) k -
-            ((E i 0 + 3 * a : ℝ) : ℂ) • 1) * A) q q' • ∑ x, χ x • g' i (x, q)) ∧
-          ∀ q q', ‖(A⁻¹ * (blochMatrix (t i) k - ((E i 0 + 3 * a : ℝ) : ℂ) • 1) * A - F k) q q'‖ ≤
-            δ := by
+            ((E i 0 + 4 * a * c : ℝ) : ℂ) • 1) * A) q q' • ∑ x, χ x • g' i (x, q)) ∧
+          ∀ q q', ‖(A⁻¹ * (blochMatrix (t i) k - ((E i 0 + 4 * a * c : ℝ) : ℂ) • 1) * A -
+            F k) q q'‖ ≤ δ := by
   classical
   have ha := hs.electric_pos
   have hη : 0 ≤ K * (θ / a) := by positivity
@@ -106,7 +113,8 @@ theorem exists_limit_blochMatrix (hR : IsIrrepBasis R b) (hT : IsColourBasis T) 
   have hbd' := fun i ↦ by
     have : Fact (1 < P i) := ⟨by have := h5 i; omega⟩
     exact norm_sum_projections_sq_mem (g' := g' i) hη (hζ i) (hn i) hN (hS i)
-  obtain ⟨F, h1, h2, h3, h4⟩ := exists_matrix_limit hP (C := 4 + K * (θ / a) + K * θ)
+  obtain ⟨F, h1, h2, h3, h4⟩ := exists_matrix_limit hP
+    (C := (Fintype.card n : ℝ) ^ 2 + K * (θ / a) + K * θ)
     (by positivity) (M := K * θ * distanceSum D (1 / 8))
     (mul_nonneg (mul_nonneg hK hθ) (tsum_nonneg fun r ↦ by positivity))
     (fun i ↦ (hbd i).1) (fun i ↦ (hbd i).2.1) hs₀ hh₀ (fun i ↦ (hbd i).2.2.1)
@@ -118,41 +126,42 @@ theorem exists_limit_blochMatrix (hR : IsIrrepBasis R b) (hT : IsColourBasis T) 
 /-- The constant `8 K ∑_z e^{-|z| / 8}`, up to a bound of the sum. -/
 def blochConstant (K : ℝ) (D : ℕ) : ℝ := 8 * (K * distanceSum D (1 / 8))
 
-variable (hb β a θ K g) in
+variable (hb dir ori β a θ K g) in
 /-- **The Hamiltonian `M(k)` of one glueball at the momentum `k` in infinite volume**: a matrix with
-one row for each pair of directions, for the coupling `β` of all plaquettes of the lattice `ℤ^D`,
+one row for each index `q ∈ Q`, for the coupling `β` of all plaquettes of the lattice `ℤ^D`,
 with the energy of the ground state subtracted. The constants `K` and `g` are those of the bands of
 the tori. -/
 structure IsLinkBasis.IsInfiniteBlochMatrix (K' : ℝ)
-    (M : (Fin D → ℂ) → Matrix (Directions D) (Directions D) ℂ) : Prop where
+    (M : (Fin D → ℂ) → Matrix (Q) (Q) ℂ) : Prop where
   /-- `M` is holomorphic for `∑_μ |Im k_μ| < 1 / 16`. -/
   differentiableOn : ∀ q q', DifferentiableOn ℂ (fun k ↦ M k q q') (momentumStrip (1 / 16))
   /-- `M` has the periods `2 π`. -/
   periodic : ∀ k (n : Fin D → ℤ), M (fun μ ↦ k μ + 2 * Real.pi * n μ) = M k
   /-- **`M` is the limit of the matrices of the tori**: for every `δ > 0`, all tori of large period
-  `L`, all bases `Ψ` and `Φ` of the band, and all momenta `k` of the torus, `H - E_0 - 3 a` has in
+  `L`, all bases `Ψ` and `Φ` of the band, and all momenta `k` of the torus, `H - E_0 - 4 a c` has in
   the plane waves of the projections `g'` of the created states a matrix that is similar to
-  `ε_L(k) - E_0 - 3 a` and whose elements differ by at most `δ` from those of `M(k) - 3 a`. -/
+  `ε_L(k) - E_0 - 4 a c` and whose elements differ by at most `δ` from those of `M(k) - 4 a c`. -/
   frame : ∀ δ > 0, ∃ L₀ : ℕ, ∀ {L : ℕ} [NeZero L] {m : ℕ}
     {Ψ : Fin (m + 1) → ConfigL2 ((Fin D → ZMod L) × Fin D) (Σ J, d J × d J)}
     {E : Fin (m + 1) → ℝ}
-    {Φ : PlaquetteIndex L D → ConfigL2 ((Fin D → ZMod L) × Fin D) (Σ J, d J × d J)}
-    {t : Matrix (PlaquetteIndex L D) (PlaquetteIndex L D) ℂ} {lam : (Fin D → ZMod L) → ℂ} {ζ : ℂ}
-    {g' y : PlaquetteIndex L D → ConfigL2 ((Fin D → ZMod L) × Fin D) (Σ J, d J × d J)},
-    5 ≤ L → L₀ ≤ L → hb.IsGlueballBand (fun _ ↦ β) a θ K g Ψ E Φ t lam →
-      hb.IsCreatedFrame β a θ K Ψ E Φ ζ g' y →
+    {Φ : (Fin D → ZMod L) × Q → ConfigL2 ((Fin D → ZMod L) × Fin D) (Σ J, d J × d J)}
+    {t : Matrix ((Fin D → ZMod L) × Q) ((Fin D → ZMod L) × Q) ℂ} {lam : (Fin D → ZMod L) → ℂ}
+    {ζ : ℂ}
+    {g' y : (Fin D → ZMod L) × Q → ConfigL2 ((Fin D → ZMod L) × Fin D) (Σ J, d J × d J)},
+    5 ≤ L → L₀ ≤ L → hb.IsCovariantBand dir ori (fun _ ↦ β) a θ K g Ψ E Φ t lam →
+      hb.IsCreatedFrame dir ori β a θ K Ψ E Φ ζ g' y →
       ∀ k ∈ momentumStrip (1 / 16), ∀ χ : AddChar (Fin D → ZMod L) ℂ,
         (∀ μ, χ (Pi.single μ 1) = Complex.exp (Complex.I * k μ)) →
-        ∃ A : Matrix (Directions D) (Directions D) ℂ, IsUnit A.det ∧
+        ∃ A : Matrix (Q) (Q) ℂ, IsUnit A.det ∧
           (∀ q', ∑ x, χ x • y (x, q') = ∑ q, (A⁻¹ * (blochMatrix t k -
-            ((E 0 + 3 * a : ℝ) : ℂ) • 1) * A) q q' • ∑ x, χ x • g' (x, q)) ∧
-          ∀ q q', ‖(A⁻¹ * (blochMatrix t k - ((E 0 + 3 * a : ℝ) : ℂ) • 1) * A -
-            (M k - ((3 * a : ℝ) : ℂ) • 1)) q q'‖ ≤ δ
-  /-- `|M(k) - 3 a| ≤ K' θ` for all matrix elements. -/
+            ((E 0 + 4 * a * c : ℝ) : ℂ) • 1) * A) q q' • ∑ x, χ x • g' (x, q)) ∧
+          ∀ q q', ‖(A⁻¹ * (blochMatrix t k - ((E 0 + 4 * a * c : ℝ) : ℂ) • 1) * A -
+            (M k - ((4 * a * c : ℝ) : ℂ) • 1)) q q'‖ ≤ δ
+  /-- `|M(k) - 4 a c| ≤ K' θ` for all matrix elements. -/
   norm_sub_le : ∀ k ∈ momentumStrip (1 / 16), ∀ q q',
-    ‖(M k - ((3 * a : ℝ) : ℂ) • 1) q q'‖ ≤ K' * θ
+    ‖(M k - ((4 * a * c : ℝ) : ℂ) • 1) q q'‖ ≤ K' * θ
 
-variable (hb β a θ K g D) in
+variable (hb dir ori β a θ K g D) in
 /-- A band of glueballs on one of the tori of period at least five. The filter of these bands whose
 periods tend to infinity treats all tori and all bases of the bands at once. -/
 private structure TorusBand where
@@ -167,36 +176,36 @@ private structure TorusBand where
   /-- the energies `E_k` -/
   energies : Fin (size + 1) → ℝ
   /-- the basis `Φ_p` -/
-  basis : PlaquetteIndex period D → ConfigL2 ((Fin D → ZMod period) × Fin D) (Σ J, d J × d J)
+  basis : (Fin D → ZMod period) × Q → ConfigL2 ((Fin D → ZMod period) × Fin D) (Σ J, d J × d J)
   /-- the hopping matrix -/
-  hopping : Matrix (PlaquetteIndex period D) (PlaquetteIndex period D) ℂ
+  hopping : Matrix ((Fin D → ZMod period) × Q) ((Fin D → ZMod period) × Q) ℂ
   /-- the phases of the translations -/
   phase : (Fin D → ZMod period) → ℂ
-  isBand : hb.IsGlueballBand (fun _ ↦ β) a θ K g states energies basis hopping phase
+  isBand : hb.IsCovariantBand dir ori (fun _ ↦ β) a θ K g states energies basis hopping phase
   /-- the factor of the created states -/
   factor : ℂ
   /-- the projections `g'` -/
-  created : PlaquetteIndex period D → ConfigL2 ((Fin D → ZMod period) × Fin D) (Σ J, d J × d J)
+  created : (Fin D → ZMod period) × Q → ConfigL2 ((Fin D → ZMod period) × Fin D) (Σ J, d J × d J)
   /-- the vectors `y` -/
-  image : PlaquetteIndex period D → ConfigL2 ((Fin D → ZMod period) × Fin D) (Σ J, d J × d J)
-  isFrame : hb.IsCreatedFrame β a θ K states energies basis factor created image
+  image : (Fin D → ZMod period) × Q → ConfigL2 ((Fin D → ZMod period) × Fin D) (Σ J, d J × d J)
+  isFrame : hb.IsCreatedFrame dir ori β a θ K states energies basis factor created image
 
 /-- **The matrix `M(k)` in infinite volume** exists, if there are bands of glueballs on all large
 tori. -/
 theorem IsLinkBasis.exists_isInfiniteBlochMatrix (hR : IsIrrepBasis R b) (hT : IsColourBasis T)
-    (hs : IsUniformStrongCoupling (Fintype.card (Fin 2)) D c a β ρ) (hg : 0 < g) (hK : 0 ≤ K)
-    (hθ : 0 ≤ θ) (hsm : K * (θ / a) * (3 + g) ≤ g / 2) (hsm' : 4 * (K * θ) ≤ bandGap a g)
-    (hN : Fintype.card (Directions D) * (K * (θ / a) * distanceSum D (1 / 8)) ≤ 1 / 8)
+    (hs : IsUniformStrongCoupling (Fintype.card n) D c a β ρ) (hg : 0 < g) (hK : 0 ≤ K)
+    (hθ : 0 ≤ θ) (hsm : K * (θ / a) * (4 * c + g) ≤ g / 2) (hsm' : 4 * (K * θ) ≤ bandGap a c g)
+    (hN : Fintype.card Q * (K * (θ / a) * distanceSum D (1 / 8)) ≤ 1 / 8)
     (hband : ∀ (L : ℕ) [NeZero L], 5 ≤ L → ∃ (m : ℕ)
       (Ψ : Fin (m + 1) → ConfigL2 ((Fin D → ZMod L) × Fin D) (Σ J, d J × d J))
       (E : Fin (m + 1) → ℝ)
-      (Φ : PlaquetteIndex L D → ConfigL2 ((Fin D → ZMod L) × Fin D) (Σ J, d J × d J))
-      (t : Matrix (PlaquetteIndex L D) (PlaquetteIndex L D) ℂ) (lam : (Fin D → ZMod L) → ℂ),
-      hb.IsGlueballBand (fun _ ↦ β) a θ K g Ψ E Φ t lam) :
-    ∃ M : (Fin D → ℂ) → Matrix (Directions D) (Directions D) ℂ,
-      hb.IsInfiniteBlochMatrix β a θ K g (blochConstant K D) M := by
+      (Φ : (Fin D → ZMod L) × Q → ConfigL2 ((Fin D → ZMod L) × Fin D) (Σ J, d J × d J))
+      (t : Matrix ((Fin D → ZMod L) × Q) ((Fin D → ZMod L) × Q) ℂ) (lam : (Fin D → ZMod L) → ℂ),
+      hb.IsCovariantBand dir ori (fun _ ↦ β) a θ K g Ψ E Φ t lam) :
+    ∃ M : (Fin D → ℂ) → Matrix (Q) (Q) ℂ,
+      hb.IsInfiniteBlochMatrix dir ori β a θ K g (blochConstant K D) M := by
   classical
-  let I := TorusBand D β a θ K g hb
+  let I := TorusBand D hb dir ori β a θ K g
   let P : I → ℕ := TorusBand.period
   have h5 : ∀ i : I, 5 ≤ P i := TorusBand.five_le
   have : ∀ i : I, NeZero (P i) := TorusBand.neZero
@@ -213,13 +222,14 @@ theorem IsLinkBasis.exists_isInfiniteBlochMatrix (hR : IsIrrepBasis R b) (hT : I
   have hI := fun i : I ↦ i.isBand
   obtain ⟨F, hF, hper, hle, hlim⟩ := exists_limit_blochMatrix hR hT hP h5 hI
     (fun i : I ↦ i.isFrame) hs hg hK hθ hsm hsm' hN
-  refine ⟨fun k ↦ F k + ((3 * a : ℝ) : ℂ) • 1, fun q q' ↦ (hF q q').add_const _,
+  refine ⟨fun k ↦ F k + ((4 * a * c : ℝ) : ℂ) • 1, fun q q' ↦ (hF q q').add_const _,
     fun k n ↦ by rw [hper], fun δ hδ ↦ ?_, fun k hk q q' ↦ ?_⟩
   · obtain ⟨s, hs, hsub⟩ := mem_comap.1 (hlim δ hδ)
     obtain ⟨N, hN⟩ := mem_atTop_sets.1 hs
     refine ⟨N, fun {L} _ {m Ψ E Φ t lam ζ g' y} hL hL₀ h hc k hk χ hχ ↦ ?_⟩
     rw [add_sub_cancel_right]
-    exact hsub (a := (⟨L, hL, m, Ψ, E, Φ, t, lam, h, ζ, g', y, hc⟩ : TorusBand D β a θ K g hb))
+    exact hsub
+      (a := (⟨L, hL, m, Ψ, E, Φ, t, lam, h, ζ, g', y, hc⟩ : TorusBand D hb dir ori β a θ K g))
       (hN L hL₀) k hk χ hχ
   · rw [add_sub_cancel_right]
     refine (hle k hk q q').trans (le_of_eq ?_)
@@ -228,13 +238,12 @@ theorem IsLinkBasis.exists_isInfiniteBlochMatrix (hR : IsIrrepBasis R b) (hT : I
 
 section Consequences
 
-variable {K' : ℝ} {M : (Fin D → ℂ) → Matrix (Directions D) (Directions D) ℂ}
+variable {K' : ℝ} {M : (Fin D → ℂ) → Matrix (Q) (Q) ℂ}
 
-omit [MeasurableSpace (specialUnitaryGroup (Fin 2) ℂ)] [BorelSpace (specialUnitaryGroup (Fin 2) ℂ)]
-  [DecidableEq ι'] in
 /-- A multiple of the identity commutes with a change of the basis. -/
-theorem inv_mul_sub_smul_mul {Q : Type*} [Fintype Q] [DecidableEq Q] {A : Matrix Q Q ℂ}
-    (hA : IsUnit A.det) (B : Matrix Q Q ℂ) (e : ℂ) :
+theorem inv_mul_sub_smul_mul {Q' : Type*} [Fintype Q'] [DecidableEq Q']
+    {A : Matrix Q' Q' ℂ}
+    (hA : IsUnit A.det) (B : Matrix Q' Q' ℂ) (e : ℂ) :
     A⁻¹ * (B - e • 1) * A = A⁻¹ * B * A - e • 1 := by
   rw [Matrix.mul_sub, Matrix.sub_mul, Matrix.mul_smul, Matrix.mul_one, Matrix.smul_mul,
     Matrix.nonsing_inv_mul _ hA]
@@ -243,15 +252,16 @@ omit [μ.IsMulLeftInvariant] [DecidableEq ι'] [∀ J, Fintype (d J)] [∀ J, De
 /-- For every `δ > 0`, all tori of large period `L` and all bases `Ψ` and `Φ` of the band, and for
 all momenta `k` of the torus the matrix `ε_L(k) - E_0` is similar to a matrix whose elements differ
 by at most `δ` from those of `M(k)`. -/
-theorem IsLinkBasis.IsInfiniteBlochMatrix.limit (hM : hb.IsInfiniteBlochMatrix β a θ K g K' M)
+theorem IsLinkBasis.IsInfiniteBlochMatrix.limit
+    (hM : hb.IsInfiniteBlochMatrix dir ori β a θ K g K' M)
     {δ : ℝ} (hδ : 0 < δ) : ∃ L₀ : ℕ, ∀ {L : ℕ} [NeZero L] {m : ℕ}
       {Ψ : Fin (m + 1) → ConfigL2 ((Fin D → ZMod L) × Fin D) (Σ J, d J × d J)}
       {E : Fin (m + 1) → ℝ}
-      {Φ : PlaquetteIndex L D → ConfigL2 ((Fin D → ZMod L) × Fin D) (Σ J, d J × d J)}
-      {t : Matrix (PlaquetteIndex L D) (PlaquetteIndex L D) ℂ} {lam : (Fin D → ZMod L) → ℂ},
-      5 ≤ L → L₀ ≤ L → hb.IsGlueballBand (fun _ ↦ β) a θ K g Ψ E Φ t lam →
+      {Φ : (Fin D → ZMod L) × Q → ConfigL2 ((Fin D → ZMod L) × Fin D) (Σ J, d J × d J)}
+      {t : Matrix ((Fin D → ZMod L) × Q) ((Fin D → ZMod L) × Q) ℂ} {lam : (Fin D → ZMod L) → ℂ},
+      5 ≤ L → L₀ ≤ L → hb.IsCovariantBand dir ori (fun _ ↦ β) a θ K g Ψ E Φ t lam →
         ∀ k ∈ momentumStrip (1 / 16), IsTorusMomentum L k →
-          ∃ A : Matrix (Directions D) (Directions D) ℂ, IsUnit A.det ∧
+          ∃ A : Matrix (Q) (Q) ℂ, IsUnit A.det ∧
             ∀ q q', ‖(A⁻¹ * (blochMatrix t k - (E 0 : ℂ) • 1) * A - M k) q q'‖ ≤ δ := by
   obtain ⟨L₀, H⟩ := hM.frame δ hδ
   refine ⟨L₀, fun {L} _ {m Ψ E Φ t lam} hL hL₀ h k hk ⟨χ, hχ⟩ ↦ ?_⟩
@@ -259,12 +269,13 @@ theorem IsLinkBasis.IsInfiniteBlochMatrix.limit (hM : hb.IsInfiniteBlochMatrix �
   obtain ⟨A, hA, -, h1⟩ := H hL hL₀ h hc k hk χ hχ
   refine ⟨A, hA, fun q q' ↦ (le_of_eq ?_).trans (h1 q q')⟩
   rw [inv_mul_sub_smul_mul hA, inv_mul_sub_smul_mul hA, Complex.ofReal_add, add_smul]
-  refine congrArg (fun B : Matrix (Directions D) (Directions D) ℂ ↦ ‖B q q'‖) ?_
+  refine congrArg (fun B : Matrix (Q) (Q) ℂ ↦ ‖B q q'‖) ?_
   abel
 
 omit [μ.IsMulLeftInvariant] [DecidableEq ι'] [∀ J, Fintype (d J)] [∀ J, DecidableEq (d J)] in
 /-- The matrix `M` is continuous on the real momenta. -/
-theorem IsLinkBasis.IsInfiniteBlochMatrix.continuous (h : hb.IsInfiniteBlochMatrix β a θ K g K' M) :
+theorem IsLinkBasis.IsInfiniteBlochMatrix.continuous
+    (h : hb.IsInfiniteBlochMatrix dir ori β a θ K g K' M) :
     Continuous fun k : Fin D → ℝ ↦ M fun μ ↦ k μ := by
   have h3 : Continuous fun (k : Fin D → ℝ) (μ : Fin D) ↦ (k μ : ℂ) := by fun_prop
   exact continuous_pi fun q ↦ continuous_pi fun q' ↦
@@ -275,23 +286,23 @@ omit [μ.IsMulLeftInvariant] [DecidableEq ι'] [∀ J, Fintype (d J)] [∀ J, De
 the tori with the limit `k`, there are matrices that are similar to `ε_i(k_i) - E_0` and have the
 limit `M(k)`. -/
 theorem IsLinkBasis.IsInfiniteBlochMatrix.exists_tendsto_of_momenta
-    (hM : hb.IsInfiniteBlochMatrix β a θ K g K' M) {I : Type*} {l : Filter I} {P : I → ℕ}
+    (hM : hb.IsInfiniteBlochMatrix dir ori β a θ K g K' M) {I : Type*} {l : Filter I} {P : I → ℕ}
     [∀ i, NeZero (P i)] (hP : Tendsto P l atTop) (h5 : ∀ i, 5 ≤ P i) {m : I → ℕ}
     {Ψ : ∀ i, Fin (m i + 1) → ConfigL2 ((Fin D → ZMod (P i)) × Fin D) (Σ J, d J × d J)}
     {E : ∀ i, Fin (m i + 1) → ℝ}
-    {Φ : ∀ i, PlaquetteIndex (P i) D →
+    {Φ : ∀ i, (Fin D → ZMod (P i)) × Q →
       ConfigL2 ((Fin D → ZMod (P i)) × Fin D) (Σ J, d J × d J)}
-    {t : ∀ i, Matrix (PlaquetteIndex (P i) D) (PlaquetteIndex (P i) D) ℂ}
+    {t : ∀ i, Matrix ((Fin D → ZMod (P i)) × Q) ((Fin D → ZMod (P i)) × Q) ℂ}
     {lam : ∀ i, (Fin D → ZMod (P i)) → ℂ}
-    (h : ∀ i, hb.IsGlueballBand (fun _ ↦ β) a θ K g (Ψ i) (E i) (Φ i) (t i) (lam i))
+    (h : ∀ i, hb.IsCovariantBand dir ori (fun _ ↦ β) a θ K g (Ψ i) (E i) (Φ i) (t i) (lam i))
     {k : Fin D → ℝ} {k' : I → Fin D → ℝ} (h1 : ∀ i, IsTorusMomentum (P i) (fun μ ↦ k' i μ))
     (h2 : Tendsto k' l (𝓝 k)) :
-    ∃ A : I → Matrix (Directions D) (Directions D) ℂ, (∀ i, IsUnit (A i).det) ∧
+    ∃ A : I → Matrix (Q) (Q) ℂ, (∀ i, IsUnit (A i).det) ∧
       Tendsto (fun i ↦ (A i)⁻¹ *
         (blochMatrix (t i) (fun μ ↦ k' i μ) - (E i 0 : ℂ) • 1) * A i) l (𝓝 (M fun μ ↦ k μ)) := by
   classical
   -- choose the best similarity up to `1 / P`
-  let err : I → Matrix (Directions D) (Directions D) ℂ → ℝ := fun i A ↦
+  let err : I → Matrix (Q) (Q) ℂ → ℝ := fun i A ↦
     ∑ q, ∑ q', ‖(A⁻¹ * (blochMatrix (t i) (fun μ ↦ k' i μ) - (E i 0 : ℂ) • 1) * A -
       M fun μ ↦ k' i μ) q q'‖
   have hne : ∀ i, ∃ A, IsUnit A.det ∧ ∀ B, IsUnit B.det → err i A ≤ err i B + 1 / P i := fun i ↦ by
@@ -309,7 +320,7 @@ theorem IsLinkBasis.IsInfiniteBlochMatrix.exists_tendsto_of_momenta
     have h4 : Tendsto (fun i ↦ (1 : ℝ) / P i) l (𝓝 0) :=
       (tendsto_natCast_atTop_atTop.comp hP).const_div_atTop _
     refine Metric.tendsto_nhds.2 fun ε hε ↦ ?_
-    set n : ℝ := (Fintype.card (Directions D) : ℝ) with hn
+    set n : ℝ := (Fintype.card Q : ℝ) with hn
     obtain ⟨L₀, hL₀⟩ := hM.limit (δ := ε / (4 * (n ^ 2 + 1))) (by positivity)
     filter_upwards [hP.eventually_ge_atTop L₀, h4.eventually_lt_const (half_pos hε)] with i hi hi'
     obtain ⟨B, hB, hB'⟩ := hL₀ (h5 i) hi (h i) _ (ofReal_mem_momentumStrip (k' i)) (h1 i)
@@ -340,17 +351,17 @@ omit [μ.IsMulLeftInvariant] [DecidableEq ι'] [∀ J, Fintype (d J)] [∀ J, De
 periods tend to infinity there are momenta `k_i` of the tori with the limit `k`, matrices that are
 similar to `ε_i(k_i) - E_0` with the limit `M(k)`. -/
 theorem IsLinkBasis.IsInfiniteBlochMatrix.exists_tendsto
-    (hM : hb.IsInfiniteBlochMatrix β a θ K g K' M) {I : Type*} {l : Filter I} {P : I → ℕ}
+    (hM : hb.IsInfiniteBlochMatrix dir ori β a θ K g K' M) {I : Type*} {l : Filter I} {P : I → ℕ}
     [∀ i, NeZero (P i)] (hP : Tendsto P l atTop) (h5 : ∀ i, 5 ≤ P i) {m : I → ℕ}
     {Ψ : ∀ i, Fin (m i + 1) → ConfigL2 ((Fin D → ZMod (P i)) × Fin D) (Σ J, d J × d J)}
     {E : ∀ i, Fin (m i + 1) → ℝ}
-    {Φ : ∀ i, PlaquetteIndex (P i) D →
+    {Φ : ∀ i, (Fin D → ZMod (P i)) × Q →
       ConfigL2 ((Fin D → ZMod (P i)) × Fin D) (Σ J, d J × d J)}
-    {t : ∀ i, Matrix (PlaquetteIndex (P i) D) (PlaquetteIndex (P i) D) ℂ}
+    {t : ∀ i, Matrix ((Fin D → ZMod (P i)) × Q) ((Fin D → ZMod (P i)) × Q) ℂ}
     {lam : ∀ i, (Fin D → ZMod (P i)) → ℂ}
-    (h : ∀ i, hb.IsGlueballBand (fun _ ↦ β) a θ K g (Ψ i) (E i) (Φ i) (t i) (lam i))
+    (h : ∀ i, hb.IsCovariantBand dir ori (fun _ ↦ β) a θ K g (Ψ i) (E i) (Φ i) (t i) (lam i))
     (k : Fin D → ℝ) :
-    ∃ (k' : I → Fin D → ℝ) (A : I → Matrix (Directions D) (Directions D) ℂ),
+    ∃ (k' : I → Fin D → ℝ) (A : I → Matrix (Q) (Q) ℂ),
       (∀ i, IsTorusMomentum (P i) (fun μ ↦ k' i μ)) ∧ Tendsto k' l (𝓝 k) ∧
       (∀ i, IsUnit (A i).det) ∧ Tendsto (fun i ↦ (A i)⁻¹ *
         (blochMatrix (t i) (fun μ ↦ k' i μ) - (E i 0 : ℂ) • 1) * A i) l (𝓝 (M fun μ ↦ k μ)) := by
@@ -359,85 +370,113 @@ theorem IsLinkBasis.IsInfiniteBlochMatrix.exists_tendsto
   exact ⟨k', A, h1, h2, hA, hA'⟩
 
 omit [μ.IsMulLeftInvariant] [DecidableEq ι'] [∀ J, Fintype (d J)] [∀ J, DecidableEq (d J)] in
+/-- On a torus the matrix `ε(k) - E_0` is `4 a c` up to the first order. -/
+theorem IsLinkBasis.IsCovariantBand.norm_blochMatrix_sub_first_le {L : ℕ} [NeZero L] (hL : 5 ≤ L)
+    {m : ℕ} {Ψ : Fin (m + 1) → ConfigL2 ((Fin D → ZMod L) × Fin D) (Σ J, d J × d J)}
+    {E : Fin (m + 1) → ℝ}
+    {Φ : (Fin D → ZMod L) × Q → ConfigL2 ((Fin D → ZMod L) × Fin D) (Σ J, d J × d J)}
+    {t : Matrix ((Fin D → ZMod L) × Q) ((Fin D → ZMod L) × Q) ℂ} {lam : (Fin D → ZMod L) → ℂ}
+    (h : hb.IsCovariantBand dir ori (fun _ ↦ β) a θ K g Ψ E Φ t lam) (k : Fin D → ℝ) (q q' : Q) :
+    ‖(blochMatrix t (fun μ ↦ k μ) - (E 0 : ℂ) • 1 - ((4 * a * c : ℝ) : ℂ) • 1) q q'‖ ≤
+      K * θ * distanceSum D (1 / 4 / 2) := by
+  have : Fact (1 < L) := ⟨by omega⟩
+  have h2 := norm_blochMatrix_sub_le (t := t) (M := K * θ) (c := 1 / 4)
+    (e := ((E 0 + 4 * a * c : ℝ) : ℂ)) (by norm_num) (fun j j' ↦ by
+      have h2 := h.norm_sub_le j j'
+      rw [one_div_mul_eq_div (4 : ℝ)]
+      convert h2) (k := fun μ ↦ (k μ : ℂ)) (by simp; norm_num) q q'
+  refine (le_of_eq (congrArg norm ?_)).trans h2
+  simp only [Matrix.sub_apply, Matrix.smul_apply, Matrix.one_apply, smul_eq_mul]
+  split_ifs
+  · push_cast
+    ring
+  · ring
+
+omit [μ.IsMulLeftInvariant] [DecidableEq ι'] [∀ J, Fintype (d J)] [∀ J, DecidableEq (d J)] in
 /-- Along every sequence of bands of tori whose periods tend to infinity, and for momenta `k_i` of
 the tori with the limit `k`, the Hermitian matrices `ε_i(k_i) - E_0` converge along an ultrafilter
-to a matrix with the characteristic polynomial of `M(k)`, which is known to the second order. -/
-theorem IsLinkBasis.IsInfiniteBlochMatrix.exists_tendsto_isHermitian
-    (hM : hb.IsInfiniteBlochMatrix β a θ K g K' M) (hK : 0 ≤ K) (hθ : 0 ≤ θ) {I : Type*}
+to a matrix with the characteristic polynomial of `M(k)`. If the matrices of the tori are known up
+to an error `ε`, for a continuous function `S` of the momentum, then so is the limit. -/
+theorem IsLinkBasis.IsInfiniteBlochMatrix.exists_tendsto_isHermitian_of_approx
+    (hM : hb.IsInfiniteBlochMatrix dir ori β a θ K g K' M) {I : Type*}
     {l : Filter I} [l.NeBot] {P : I → ℕ} [∀ i, NeZero (P i)] (hP : Tendsto P l atTop)
     (h5 : ∀ i, 5 ≤ P i) {m : I → ℕ}
     {Ψ : ∀ i, Fin (m i + 1) → ConfigL2 ((Fin D → ZMod (P i)) × Fin D) (Σ J, d J × d J)}
     {E : ∀ i, Fin (m i + 1) → ℝ}
-    {Φ : ∀ i, PlaquetteIndex (P i) D →
+    {Φ : ∀ i, (Fin D → ZMod (P i)) × Q →
       ConfigL2 ((Fin D → ZMod (P i)) × Fin D) (Σ J, d J × d J)}
-    {t : ∀ i, Matrix (PlaquetteIndex (P i) D) (PlaquetteIndex (P i) D) ℂ}
+    {t : ∀ i, Matrix ((Fin D → ZMod (P i)) × Q) ((Fin D → ZMod (P i)) × Q) ℂ}
     {lam : ∀ i, (Fin D → ZMod (P i)) → ℂ}
-    (h : ∀ i, hb.IsGlueballBand (fun _ ↦ β) a θ K g (Ψ i) (E i) (Φ i) (t i) (lam i))
+    (h : ∀ i, hb.IsCovariantBand dir ori (fun _ ↦ β) a θ K g (Ψ i) (E i) (Φ i) (t i) (lam i))
     {k : Fin D → ℝ} {k' : I → Fin D → ℝ} (hk' : ∀ i, IsTorusMomentum (P i) (fun μ ↦ k' i μ))
-    (hk'' : Tendsto k' l (𝓝 k)) :
-    ∃ (U : Ultrafilter I) (N : Matrix (Directions D) (Directions D) ℂ), ↑U ≤ l ∧
+    (hk'' : Tendsto k' l (𝓝 k)) {S : (Fin D → ℝ) → Matrix Q Q ℂ} (hS : Continuous S) {ε : ℝ}
+    (h1 : ∀ i q q', ‖(blochMatrix (t i) (fun μ ↦ k' i μ) - (E i 0 : ℂ) • 1 - S (k' i)) q q'‖ ≤ ε) :
+    ∃ (U : Ultrafilter I) (N : Matrix Q Q ℂ), ↑U ≤ l ∧
       Tendsto (fun i ↦ blochMatrix (t i) (fun μ ↦ k' i μ) - (E i 0 : ℂ) • 1) U (𝓝 N) ∧
-      N.IsHermitian ∧ N.charpoly = (M fun μ ↦ k μ).charpoly ∧ ∀ q q',
-        ‖(N - (((3 * a : ℝ) : ℂ) • 1 + secondOrderMatrix ((2 * β.re) ^ 2 / a) fun μ ↦ k μ)) q q'‖ ≤
-          K * distanceSum D (1 / 4) * (θ ^ 3 / a ^ 2) := by
+      N.IsHermitian ∧ N.charpoly = (M fun μ ↦ k μ).charpoly ∧ ∀ q q', ‖(N - S k) q q'‖ ≤ ε := by
   classical
-  set x := (2 * β.re) ^ 2 / a with hx
-  set ε := K * distanceSum D (1 / 4) * (θ ^ 3 / a ^ 2) with hε
-  let S : (Fin D → ℝ) → Matrix (Directions D) (Directions D) ℂ := fun k ↦
-    ((3 * a : ℝ) : ℂ) • 1 + secondOrderMatrix x fun μ ↦ k μ
-  let N : I → Matrix (Directions D) (Directions D) ℂ := fun i ↦
-    blochMatrix (t i) (fun μ ↦ k' i μ) - (E i 0 : ℂ) • 1
-  have h1 : ∀ i q q', ‖(N i - S (k' i)) q q'‖ ≤ ε := fun i q q' ↦ by
-    obtain ⟨χ, hχ⟩ := hk' i
-    have h2 := (h i).norm_blochMatrix_sub_second_le ((by omega : 3 ≤ 5).trans (h5 i)) hK hθ hχ q q'
-    refine (le_of_eq (congrArg norm ?_)).trans h2
-    simp only [N, S, Matrix.sub_apply, Matrix.add_apply, Matrix.smul_apply, smul_eq_mul]
-    push_cast
-    ring
+  let N : I → Matrix Q Q ℂ := fun i ↦ blochMatrix (t i) (fun μ ↦ k' i μ) - (E i 0 : ℂ) • 1
   have hN : ∀ i, (N i).IsHermitian := fun i ↦
-    (isHermitian_blochMatrix (h i).isHermitian
-      (fun v x q y q' ↦ (h i).shift_matrix v (x, q) (y, q')) fun μ ↦ Complex.ofReal_im _).sub
+    (isHermitian_blochMatrix (h i).isHermitian (h i).shift_matrix fun μ ↦ Complex.ofReal_im _).sub
         (Matrix.isHermitian_one.smul (Complex.conj_ofReal (E i 0)))
-  have hR : ∀ i q q', ‖N i q q'‖ ≤ ε + (|3 * a| +
-      (|(7 / 15 - (8 * D - 16) / 21) * x| + |x / 21| * (D * 16))) := fun i q q' ↦ by
-    have h2 : N i q q' = (N i - S (k' i)) q q' + S (k' i) q q' := by
-      rw [Matrix.sub_apply, sub_add_cancel]
-    rw [h2]
-    refine (norm_add_le _ _).trans (add_le_add (h1 i q q') ((norm_add_le _ _).trans
-      (add_le_add ?_ (norm_secondOrderMatrix_le x (k' i) q q'))))
+  have hR : ∀ i q q', ‖N i q q'‖ ≤ K * θ * distanceSum D (1 / 4 / 2) + |4 * a * c| :=
+      fun i q q' ↦ by
+    have h2 := (h i).norm_blochMatrix_sub_first_le (h5 i) (k' i) q q'
+    have h3 : N i q q' = (blochMatrix (t i) (fun μ ↦ k' i μ) - (E i 0 : ℂ) • 1 -
+        ((4 * a * c : ℝ) : ℂ) • 1) q q' + (((4 * a * c : ℝ) : ℂ) • (1 : Matrix Q Q ℂ)) q q' := by
+      rw [Matrix.sub_apply _ (((4 * a * c : ℝ) : ℂ) • 1), sub_add_cancel]
+    rw [h3]
+    refine (norm_add_le _ _).trans (add_le_add h2 ?_)
     rw [Matrix.smul_apply, Matrix.one_apply, norm_smul, Complex.norm_real, Real.norm_eq_abs]
+    refine mul_le_of_le_one_right (abs_nonneg _) ?_
     split_ifs <;> simp
   obtain ⟨A, hA, hlim⟩ := hM.exists_tendsto_of_momenta hP h5 h hk' hk''
   obtain ⟨U, N₀, hU, h2, h3, h4⟩ := exists_hermitian_limit hN hR hA hlim
   refine ⟨U, N₀, hU, h2, h3, h4, fun q q' ↦ ?_⟩
-  have h5' : Continuous S := by
-    have h6 : Continuous fun (k : Fin D → ℝ) (μ : Fin D) ↦ (k μ : ℂ) := by fun_prop
-    exact continuous_const.add ((continuous_secondOrderMatrix x).comp h6)
   have h7 : Tendsto (fun i ↦ (N i - S (k' i)) q q') U (𝓝 ((N₀ - S k) q q')) :=
-    tendsto_pi_nhds.1 (tendsto_pi_nhds.1 (h2.sub ((h5'.tendsto k).comp (hk''.mono_left hU))) q) q'
+    tendsto_pi_nhds.1 (tendsto_pi_nhds.1 (h2.sub ((hS.tendsto k).comp (hk''.mono_left hU))) q) q'
   exact le_of_tendsto h7.norm (.of_forall fun i ↦ h1 i q q')
 
 omit [μ.IsMulLeftInvariant] [DecidableEq ι'] [∀ J, Fintype (d J)] [∀ J, DecidableEq (d J)] in
-/-- **At a real momentum `M(k)` has the characteristic polynomial of a Hermitian matrix**, and this
-matrix is known to the second order. -/
-theorem IsLinkBasis.IsInfiniteBlochMatrix.exists_isHermitian
-    (hM : hb.IsInfiniteBlochMatrix β a θ K g K' M) (hK : 0 ≤ K) (hθ : 0 ≤ θ)
+/-- **At a real momentum `M(k)` has the characteristic polynomial of a Hermitian matrix**, which is
+known up to an error `ε` if the matrices of the tori are. -/
+theorem IsLinkBasis.IsInfiniteBlochMatrix.exists_isHermitian_of_approx
+    (hM : hb.IsInfiniteBlochMatrix dir ori β a θ K g K' M)
+    {S : (Fin D → ℝ) → Matrix Q Q ℂ} (hS : Continuous S) {ε : ℝ}
     (hband : ∀ (L : ℕ) [NeZero L], 5 ≤ L → ∃ (m : ℕ)
       (Ψ : Fin (m + 1) → ConfigL2 ((Fin D → ZMod L) × Fin D) (Σ J, d J × d J))
       (E : Fin (m + 1) → ℝ)
-      (Φ : PlaquetteIndex L D → ConfigL2 ((Fin D → ZMod L) × Fin D) (Σ J, d J × d J))
-      (t : Matrix (PlaquetteIndex L D) (PlaquetteIndex L D) ℂ) (lam : (Fin D → ZMod L) → ℂ),
-      hb.IsGlueballBand (fun _ ↦ β) a θ K g Ψ E Φ t lam) (k : Fin D → ℝ) :
-    ∃ N : Matrix (Directions D) (Directions D) ℂ, N.IsHermitian ∧
-      N.charpoly = (M fun μ ↦ k μ).charpoly ∧ ∀ q q',
-        ‖(N - (((3 * a : ℝ) : ℂ) • 1 + secondOrderMatrix ((2 * β.re) ^ 2 / a) fun μ ↦ k μ)) q q'‖ ≤
-          K * distanceSum D (1 / 4) * (θ ^ 3 / a ^ 2) := by
-  choose m Ψ E Φ t lam h using fun i : ℕ ↦ hband (i + 5) (by omega)
+      (Φ : (Fin D → ZMod L) × Q → ConfigL2 ((Fin D → ZMod L) × Fin D) (Σ J, d J × d J))
+      (t : Matrix ((Fin D → ZMod L) × Q) ((Fin D → ZMod L) × Q) ℂ) (lam : (Fin D → ZMod L) → ℂ),
+      hb.IsCovariantBand dir ori (fun _ ↦ β) a θ K g Ψ E Φ t lam ∧
+        ∀ k : Fin D → ℝ, IsTorusMomentum L (fun μ ↦ k μ) → ∀ q q',
+          ‖(blochMatrix t (fun μ ↦ k μ) - (E 0 : ℂ) • 1 - S k) q q'‖ ≤ ε) (k : Fin D → ℝ) :
+    ∃ N : Matrix Q Q ℂ, N.IsHermitian ∧ N.charpoly = (M fun μ ↦ k μ).charpoly ∧
+      ∀ q q', ‖(N - S k) q q'‖ ≤ ε := by
+  choose m Ψ E Φ t lam h h1 using fun i : ℕ ↦ hband (i + 5) (by omega)
   have hP := tendsto_add_atTop_nat 5
   obtain ⟨k', hk', hk''⟩ := exists_tendsto_isTorusMomentum hP k
-  obtain ⟨-, N, -, -, h1, h2, h3⟩ := hM.exists_tendsto_isHermitian hK hθ hP (fun i ↦ by omega) h
-    hk' hk''
-  exact ⟨N, h1, h2, h3⟩
+  obtain ⟨-, N, -, -, h2, h3, h4⟩ := hM.exists_tendsto_isHermitian_of_approx hP
+    (fun i ↦ by omega) h hk' hk'' hS fun i ↦ h1 i _ (hk' i)
+  exact ⟨N, h2, h3, h4⟩
+
+omit [μ.IsMulLeftInvariant] [DecidableEq ι'] [∀ J, Fintype (d J)] [∀ J, DecidableEq (d J)] in
+/-- **At a real momentum `M(k)` has the characteristic polynomial of a Hermitian matrix.** -/
+theorem IsLinkBasis.IsInfiniteBlochMatrix.exists_isHermitian
+    (hM : hb.IsInfiniteBlochMatrix dir ori β a θ K g K' M)
+    (hband : ∀ (L : ℕ) [NeZero L], 5 ≤ L → ∃ (m : ℕ)
+      (Ψ : Fin (m + 1) → ConfigL2 ((Fin D → ZMod L) × Fin D) (Σ J, d J × d J))
+      (E : Fin (m + 1) → ℝ)
+      (Φ : (Fin D → ZMod L) × Q → ConfigL2 ((Fin D → ZMod L) × Fin D) (Σ J, d J × d J))
+      (t : Matrix ((Fin D → ZMod L) × Q) ((Fin D → ZMod L) × Q) ℂ) (lam : (Fin D → ZMod L) → ℂ),
+      hb.IsCovariantBand dir ori (fun _ ↦ β) a θ K g Ψ E Φ t lam) (k : Fin D → ℝ) :
+    ∃ N : Matrix Q Q ℂ, N.IsHermitian ∧ N.charpoly = (M fun μ ↦ k μ).charpoly := by
+  obtain ⟨N, h1, h2, -⟩ := hM.exists_isHermitian_of_approx
+    (S := fun _ ↦ ((4 * a * c : ℝ) : ℂ) • 1) continuous_const
+    (ε := K * θ * distanceSum D (1 / 4 / 2)) (fun L _ hL ↦ by
+      obtain ⟨m, Ψ, E, Φ, t, lam, h⟩ := hband L hL
+      exact ⟨m, Ψ, E, Φ, t, lam, h, fun k _ q q' ↦ h.norm_blochMatrix_sub_first_le hL k q q'⟩) k
+  exact ⟨N, h1, h2⟩
 
 end Consequences
 

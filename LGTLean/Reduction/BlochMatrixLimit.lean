@@ -217,17 +217,17 @@ vectors at each point: `g_{(x, q)}` with almost orthogonal members and `y_{(x, q
 matrix elements. -/
 theorem torusSum_pair_bounds [DecidableEq Q] {D P : ℕ} [NeZero P] [Fact (1 < P)] {H : Type*}
     [NormedAddCommGroup H] [InnerProductSpace ℂ H] {g y : (Fin D → ZMod P) × Q → H}
-    {p : (Fin D → ℤ) → Fin D → ZMod P} (hp : ∀ w, p (minRep w) = w + p 0) {ζ : ℂ} {η K : ℝ}
-    (hη : 0 ≤ η) (hK : 0 ≤ K) (hζ : 1 / 2 ≤ ‖ζ‖) (hg : ∀ i, ‖g i‖ ≤ 2)
+    {p : (Fin D → ℤ) → Fin D → ZMod P} (hp : ∀ w, p (minRep w) = w + p 0) {ζ : ℂ} {η K r : ℝ}
+    (hη : 0 ≤ η) (hK : 0 ≤ K) (hζ : 1 / 2 ≤ ‖ζ‖) (hg : ∀ i, ‖g i‖ ≤ r)
     (hηN : Fintype.card Q * (η * distanceSum D (1 / 8)) ≤ 1 / 8)
     (h1 : ∀ i j, ‖inner ℂ (g i) (g j) - if i = j then ((‖ζ‖ ^ 2 : ℝ) : ℂ) else 0‖ ≤
       η * Real.exp (-(1 / 4 * (hypercubicNeighbours P D).dist i.1 j.1)))
     (h2 : ∀ i j, ‖inner ℂ (g i) (y j)‖ ≤
       K * Real.exp (-(1 / 4 * (hypercubicNeighbours P D).dist i.1 j.1))) :
     (∀ q q' (w : Fin D → ZMod P), ‖inner ℂ (g (p 0, q)) (g (p (minRep w), q'))‖ ≤
-      (4 + η + K) * Real.exp (-(1 / 8 * intNorm (minRep w)))) ∧
+      (r ^ 2 + η + K) * Real.exp (-(1 / 8 * intNorm (minRep w)))) ∧
     (∀ q q' (w : Fin D → ZMod P), ‖inner ℂ (g (p 0, q)) (y (p (minRep w), q'))‖ ≤
-      (4 + η + K) * Real.exp (-(1 / 8 * intNorm (minRep w)))) ∧
+      (r ^ 2 + η + K) * Real.exp (-(1 / 8 * intNorm (minRep w)))) ∧
     (∀ k : Fin D → ℂ, ∑ μ, |(k μ).im| ≤ 1 / 16 → ∀ v : Q → ℂ, 1 / 8 * ‖v‖ ≤
       ‖Matrix.of (fun q q' ↦
         torusSum (P := P) (fun z ↦ inner ℂ (g (p 0, q)) (g (p z, q'))) k) *ᵥ v‖) ∧
@@ -264,15 +264,17 @@ theorem torusSum_pair_bounds [DecidableEq Q] {D P : ℕ} [NeZero P] [Fact (1 < P
         exact funext fun j ↦ by simp [minRep]
       rw [h5, mul_zero, neg_zero, Real.exp_zero, mul_one]
       refine (norm_inner_le_norm _ _).trans
-        ((mul_le_mul (hg _) (hg _) (norm_nonneg _) zero_le_two).trans (by linarith))
+        ((mul_le_mul (hg _) (hg _) (norm_nonneg _)
+          ((norm_nonneg _).trans (hg (p 0, q)))).trans
+          (by nlinarith))
     · have h5 := h3 q q' w
       rw [ite_eq_right hw, sub_zero] at h5
-      exact h5.trans (mul_le_mul (by linarith) (exp_neg_dist_le w) (Real.exp_pos _).le
-        (by linarith))
+      exact h5.trans (mul_le_mul (by nlinarith [sq_nonneg r]) (exp_neg_dist_le w)
+        (Real.exp_pos _).le (by positivity))
   · have h5 := h4 q q' w
     rw [ite_self, sub_zero] at h5
-    exact h5.trans (mul_le_mul (by linarith) (exp_neg_dist_le w) (Real.exp_pos _).le
-      (by linarith))
+    exact h5.trans (mul_le_mul (by nlinarith [sq_nonneg r]) (exp_neg_dist_le w) (Real.exp_pos _).le
+      (by positivity))
   · have h5 := le_norm_mulVec_of_entries (z := ((‖ζ‖ ^ 2 : ℝ) : ℂ)) (mul_nonneg hη hD)
       (fun q q' ↦ norm_torusSum_sub_le (P := P)
         (f := fun z ↦ inner ℂ (g (p 0, q)) (g (p z, q'))) hη (h3 q q') hk) v

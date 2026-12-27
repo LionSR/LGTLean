@@ -87,7 +87,7 @@ source quotations, declarations, and caveats is in
 ## 6. Summary of enhancements relative to the initial `main` baseline
 
 Between the initial `main` commit (`a2210bf6`, Lean `v4.36.0-rc1`, 2026-12-20) and the integrated
-state (`v4.37.0-rc2`, 2026-12-26, 3,314 Lean modules, 143 audited paper-gap notes, 0 `sorry`),
+state (`v4.37.0-rc2`, 2026-12-26, 3,323 Lean modules, 143 audited paper-gap notes, 0 `sorry`),
 the library was expanded across 21 branches in seven main directions:
 
 1. **Cutoff removal and `L²(G)` self-adjoint theory:** from algebraic/truncated statements to
@@ -110,7 +110,9 @@ the library was expanded across 21 branches in seven main directions:
    lattice to the second order for every `D ≥ 2`, `LGT.YangMills.exists_mass_gap_at_rest` shows that it is
    the energy of a glueball at rest, with quadratic bounds of the energy in the momentum from both sides,
    `LGT.YangMills.exists_glueball_splitting` splits the `SU(3)` band on the torus into the parts
-   `(16/3) a ± |β|` with an error `O(θ²/a)`,
+   `(16/3) a ± |β|` with an error `O(θ²/a)`, `LGT.YangMills.exists_mass_gap_three` gives the mass gap
+   `(16/3) a - |β| + O(θ²/a)` of the infinite `SU(3)` lattice, `LGT.YangMills.exists_mass_gap_specialUnitary`
+   the value `4 a C_F + O(θ)` for `SU(N)`, `N ≥ 2`, both attained and for every `D ≥ 2`,
    and `LGT.FermionChain.exists_unique_groundState`
    proves ground-state uniqueness for `SU(N)` chains at every coupling without a cutoff.
 4. **From perturbative windows to sharp transitions and positive temperature:** exact `a < l |β|`
@@ -136,11 +138,12 @@ the library was expanded across 21 branches in seven main directions:
    sharp crossover, and a genuine corner / first-order quantum transition in the thermodynamic
    ground-state energy per plaquette for every finite gauge group of large order in 2D
    (`LGT.GroupElement.exists_groundEnergy_large_group`, `LGT.GroupElement.exists_corner_large_group`),
-   exact twisted Potts duality, sharp quantum Potts cluster transition, and topological order
+   exact twisted Potts duality, sharp quantum Potts cluster transition, topological order
    (`|G|²` exponentially close ground levels, uniform gap, and local indistinguishability on bulk
-   link sets up to `a_c`) for every finite abelian gauge group in 2D
+   link sets up to `a_c`), and one gapped ground state of the dynamics on the infinite plane for
+   every finite abelian gauge group in 2D
    (`LGT.AbelianPotts.duality`, `LGT.SpaceTime.exists_criticalPoint`,
-   `LGT.AbelianPotts.exists_criticalCoupling`), sharp finite-temperature `ℤ₂` transitions,
+   `LGT.AbelianPotts.exists_criticalCoupling`, `LGT.AbelianPotts.exists_planeState`), sharp finite-temperature `ℤ₂` transitions,
    first-order transitions with latent heat, 3D+ `U(1)` Coulomb phase, `SU(N)` confinement–deconfinement,
    2D `U(N)` non-deconfinement, spatial Wilson-loop area laws at all temperatures, and gap-free
    thermal area laws and tensor networks.
