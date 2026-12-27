@@ -27,6 +27,7 @@ import LGTLean.Euclidean.SphereAverage
 import LGTLean.Euclidean.TriangulatedDisc
 import LGTLean.Euclidean.WindingSums
 import LGTLean.Examples.AbelianFirstOrder
+import LGTLean.Examples.AbelianPottsDuality
 import LGTLean.Examples.AbelianShiftGap
 import LGTLean.Examples.AddedFermionAreaLaw
 import LGTLean.Examples.AddedFermionTerms
@@ -2173,6 +2174,7 @@ import LGTLean.Net.Trotter
 import LGTLean.Net.TrotterLocal
 import LGTLean.Net.TruncationOrder
 import LGTLean.Net.TwistedComparison
+import LGTLean.Net.TwistedPotts
 import LGTLean.Net.TwoBoxes
 import LGTLean.Net.TwoPhaseShift
 import LGTLean.Net.UniformCutoff

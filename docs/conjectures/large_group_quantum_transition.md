@@ -1,6 +1,6 @@
 # A first-order quantum phase transition for gauge groups of large order: an assessment
 
-**Status.** December 2026. **Section 2 is proved in Lean**, for every finite group. Section 3, a jump of the slope at finite large `q`, for every finite group, is a complete proof **on paper**; no independent reader has checked it, and in Lean are its combinatorial lemmas 3.3 to 3.5, the sum over the histories with many bad cells, and its last step, Lemma 3.2, which is independent of the model.
+**Status.** December 2026. **Section 2 is proved in Lean**, for every finite group. Section 3, a jump of the slope at finite large `q`, for every finite group, is a complete proof **on paper**; one independent AI reader has checked it and found one step to repair, which is done below; no human expert has read it. In Lean are its combinatorial lemmas 3.3 to 3.5, the sum over the histories with many bad cells, and its last step, Lemma 3.2, which is independent of the model.
 
 **Result.** *For large `q` the ground-state energy per area is not differentiable at one value of `a/b`, and its slope jumps by nearly its largest possible value.* That both phases with their gaps and degeneracies are stable **up to** the transition is a separate and much larger problem, see section 4.
 
@@ -35,13 +35,13 @@ Where the energy is differentiable, `x` is its slope in `a` per plaquette (Hellm
 
 ## 3. A jump at finite `q`, for every finite group
 
-**Status of this section: a complete proof on paper, not read by anyone else, and not in Lean except for Lemmas 3.2 to 3.5 and the sum in 3.5.** It replaces an earlier proof for abelian groups, by duality and random clusters, in which a referee found two errors that could be repaired (the reflections of the chessboard estimate, and a case of a line that is cut only once). The present proof follows the link variables themselves in time. It uses no duality, no clusters and no closed time, and `G` need not be abelian.
+**Status of this section: a complete proof on paper, read by one independent AI reader and by no human expert, and not in Lean except for Lemmas 3.2 to 3.5 and the sum in 3.5.** It replaces an earlier proof for abelian groups, by duality and random clusters, in which a referee found two errors that could be repaired (the reflections of the chessboard estimate, and a case of a line that is cut only once). The present proof follows the link variables themselves in time. It uses no duality, no clusters and no closed time, and `G` need not be abelian.
 
-**Theorem 3.1 (paper).** *There are functions `ε(q) → 0`, `q → ∞`, and a number `q₀`, such that for every finite group with `q ≥ q₀` elements, abelian or not, and every `a > 0`, the limit `e(b) = lim_{L→∞} E₀(L)/L²` over the multiples of 4 exists, is concave in `b`, and there is a number `b_c` with `|b_c - 2a| ≤ C a/√q` such that*
+**Theorem 3.1 (paper).** *There are functions `ε(q) → 0`, `q → ∞`, and a number `q₀`, such that for every finite group with `q ≥ q₀` elements, abelian or not, and every `a > 0`, the limit `e(b) = lim_{L→∞} E₀(L)/L²` over the multiples of 4 exists, is concave in `b`, and there is a number `b_c` with `|b_c - 2a| ≤ 4a/√q` such that*
 
 *all slopes of `e` before `b_c` are at least `1 - ε(q)`, and all slopes after `b_c` are at most `ε(q)`.*
 
-*Here `E₀(L)` is the lowest energy of the gauge-invariant states on the `L × L` torus.* The slope of `e` in `b` is the density of the excited plaquettes. So `e` has a corner at `b_c`: a first-order transition at zero temperature in the sense of the energy. The proof gives `ε(q) = C q^{-1/448}`, and `q₀` is astronomically large.
+*Here `E₀(L)` is the lowest energy of the gauge-invariant states on the `L × L` torus.* The slope of `e` in `b` is the density of the excited plaquettes. So `e` has a corner at `b_c`: a first-order transition at zero temperature in the sense of the energy. The proof gives `ε(q) = C q^{-1/1792}`, and `q₀` is astronomically large.
 
 ### 3.1 The law of the histories
 
@@ -53,7 +53,7 @@ Let `N = L²`, `E` the set of the `2N` links. On the functions of `g ∈ G^E`
 
 *Gauge invariance.* `e^{tM}` has positive matrix elements for `t > 0`, so the largest eigenvalue of `M` is simple, with a positive eigenvector (Perron–Frobenius). `M` commutes with the gauge transformations, so this vector is gauge invariant. **Hence `E₀(L)` is the lowest energy on all states**, and the Gauss law plays no role below. The limit `e(b)` exists, since the lowest energies of open boxes are additive up to `O(a + b)` times the length of the cuts.
 
-*Parameters.* `a ≤ b ≤ 4a`, `τ = 4 (log q)/a`, `L ∈ 4ℕ`, `T = Lτ`, `Z(b) = Tr e^{TM}`. Then
+*Parameters.* `a ≤ b ≤ 4a` (only `a ≤ b` is used, the upper bound fixes the interval), `τ = 4 (log q)/a`, `L ∈ 4ℕ`, `T = Lτ`, `Z(b) = Tr e^{TM}`. Then
 
 `Z ≥ e^{max(b, 2a) N T}` (3.1)
 
@@ -73,6 +73,8 @@ A *cell* is a pair `x = (p, n)`, a plaquette and the *slab* of times from `n` to
 
 * *Time.* Given `g` at the two times of the planes, the two halves are independent. Since `K` is symmetric, they have the same law up to the reflection.
 * *Space.* The law of the whole histories (3.3 for the discrete form, or Feynman–Kac) is a product of factors, one for each plaquette and each link. The planes contain two lines of links, each plaquette is on one side, and each other link too. So given the histories of the links in the planes, the two halves are independent, with the same law up to the reflection.
+
+*For the discrete law of 3.3* the kernel `K_r` is not symmetric. But the `P_e` commute and the factor of the plaquettes is a multiplication, `K_r = (A B)^r` with symmetric `A` and `B`. On the closed circle of time the law of the `g_n` is the same with `B^{1/2} A B^{1/2}` in place of `A B`, since the factors `B^{±1/2}` cancel. So reflection positivity in time holds for it too.
 
 In both cases `⟨F · θF̄⟩ = ⟨|⟨F | planes⟩|²⟩ ≥ 0` for every function `F` of what the cells of one half see, planes included. No positivity of a kernel is needed, because the planes contain the variables that couple the halves.
 
@@ -126,7 +128,7 @@ This is where the order `q` of the group enters: *a flat plaquette fixes the val
 
 Let all `m` cells over even plaquettes be bad. Choose for each of them a case, and in (δ₁), (δ₂) the link: at most `1 + 1 + 1 + 4 + 4 = 11` choices. Fix the choice; `m_α, …` are the numbers of the cells with each case. The sets (four links) × (slab) of different cells over even plaquettes are disjoint.
 
-*The order of the summation.* The weight of a history is bounded by a function of the types `σ`, of the set of the cuts, and of the set of the special cuts. For given sets of cuts and special cuts the number of the histories is at most `q^{2N} q^{#cuts - S} 3^S`: the values at `t = 0`, and then one after the other. So the sum is at most
+*The order of the summation.* The types `σ` are determined by the history. The sum over the histories is at most the sum over **all** `σ` that change only at cuts, and over all histories, of the bound with `σ` as an independent variable; `J` depends on `σ` and the cuts only. The weight of a history is bounded by a function of the types `σ`, of the set of the cuts, and of the set of the special cuts. For given sets of cuts and special cuts the number of the histories is at most `q^{2N} q^{#cuts - S} 3^S`: the values at `t = 0`, and then one after the other. So the sum is at most
 
 `q^{2N} Σ_σ Σ_{cuts, special cuts} e^{δb Σ_t #flat} (δa)^{#cuts} (3/q)^S`, (3.4)
 
@@ -163,7 +165,9 @@ The values at the time `0` cost `q^{2N}`; this is a term of the order `L²` agai
 
 By 3.2 and (3.6), sets of bad cells have a probability of at most `u^{|X|}`, `u = C q^{-1/224}`. Between ordered and other cells there is a bad one, so Peierls' argument in the coordinate planes applies as in `LGT.Potts.ordered_disordered_le`. If `p` is flat at the time `n` and `p'` is not flat at `n'`, then one of the cells `(p, n)`, `(p', n')` is bad, or the first is ordered and the second is not. So
 
-`ρ(p flat at n, p' not flat at n') ≤ κ`, `κ = C u`. (3.7)
+`ρ(p flat at n, p' not flat at n') ≤ κ`, `κ = (768 e + 2) u^{1/4} = C q^{-1/896}`. (3.7)
+
+*The exponent `1/4`.* In a plane every wall between an ordered cell and another one has a bad cell at one of its ends, and one bad cell can serve four walls. So a contour with `k` walls has at least `k/4` bad cells, and its probability is at most `(2u^{1/4})^k`. The library assumes `u^{4|X|}` in place of `u^{|X|}` (`LGT.Potts.HasFewMixedCubes`), which is the same after `u → u^{1/4}`.
 
 *For arbitrary times the same holds with `2κ`.* Let `f_p(t) = 1{p is flat at the time t}` in the law of the histories in continuous time, and `F(t) = ⟨f_p(0) f_p(t)⟩ = Z⁻¹ Tr(Q_p e^{tM} Q_p e^{(T-t)M})`. In a basis of eigenvectors this is a sum of functions `c e^{tx + (T-t)y}`, `c ≥ 0`. So `F` is convex, and symmetric about `T/2`, hence decreasing on `[0, T/2]`. Therefore for `0 ≤ s ≤ τ`
 
@@ -181,11 +185,11 @@ Let `Y = (NT)⁻¹ Σ_p ∫ f_p(t) dt ∈ [0, 1]`. By 3.6 `⟨Y(1 - Y)⟩ ≤ 2�
 
 In the application `V = NT`, `ν` is the image under `Y` of the measure on the histories without the factor of the plaquettes, and `f(b) = lim (NT)⁻¹ log Z(b) = 2a + b - e(b)`. The hypothesis holds with `η = √(4κ)`, on `(a, 4a)`. So the slopes of `f` are at most `η` before a point `b_c`, and at least `1 - η` after it; for `e` the slopes are `1` minus these. This is the theorem on `(a, 4a)`, with `ε = η`.
 
-*The place of `b_c`.* By section 2, `max(b, 2a) ≤ f(b) ≤ max(b, 2a) + √(2ab/q)`. `f` is convex. So its slopes before `b < 2a` are at most `(f(2a) - f(b))/(2a - b) ≤ (2a/√q)/(2a - b)`, and those after `b > 2a` at least `1 - (2a/√q)/(b - 2a)`. This excludes that `b_c` is an end of the interval, extends the statement to all `b > 0`, and gives `|b_c - 2a| ≤ C a/√q`. ∎
+*The place of `b_c`.* By section 2, `max(b, 2a) ≤ f(b) ≤ max(b, 2a) + √(2ab/q)`. `f` is convex. So its slopes before `b < 2a` are at most `(f(2a) - f(b))/(2a - b) ≤ (2a/√q)/(2a - b)`, and those after `b > 2a` at least `1 - (2a/√q)/(b - 2a)`. At the distance `4a/√q` from `2a` these bounds are `1/2`, which is more than `η` and less than `1 - η`. So `|b_c - 2a| ≤ 4a/√q`, for `q > 16`, and `b_c` is not an end of the interval. The same bounds extend the statement to all `b > 0`. ∎
 
 ### 3.8 Two questions
 
-**What needs `G` abelian?** Nothing. In the earlier proof it was the duality to the Potts model. The same argument for the Potts model with `q` colours (spins in place of links, equal neighbours in place of flat plaquettes) gives the corresponding theorem for every integer `q`.
+**What needs `G` abelian?** Nothing. In the earlier proof it was the duality to the Potts model. The same argument for the Potts model with `q` colours (spins in place of links, equal neighbours in place of flat plaquettes) should give the corresponding theorem for every integer `q`; this was checked in outline only. There a site is in two even plaquettes, so one takes the plaquettes with both coordinates even, `m = L³/4` and `u = v^{1/4}`.
 
 **Can one take first `L → ∞` at a fixed temperature and then `T → 0`?** With this proof not directly: the values at the time `0` cost `q^{2N}`, which is small against `v^{-m}` only if the number of the time steps is large, here at least 480. For a fixed number `L₀ ≥ 480` of steps the bound (3.6) holds, but Peierls' argument would have to be adapted to a torus with different sides. `T = Lτ` is shorter for the ground state.
 
@@ -193,7 +197,7 @@ In the application `V = NT`, `ν` is the image under `Y` of the measure on the h
 
 1. Lemmas 3.3, 3.4, 3.5: done, for abstract links and plaquettes. The square torus has four links in each plaquette, two plaquettes at each link and `K = 7`.
 2. The sum (3.5), for every `r`: done, before the constants are put in.
-3. The law of the cells: reflection positivity, by conditional independence, for the finite sums with `K_r` or for `K`; (3.2) from `ReflectionMaximum.chessboard_torus`; Peierls' argument for bad cells, which is that of `Net/PottsOrder.lean` with other names.
+3. The law of the cells: reflection positivity, by conditional independence, for the finite sums with `K_r` or for `K`; (3.2) from `ReflectionMaximum.chessboard_torus`; Peierls' argument, stated for an abstract law with `P(X bad) ≤ u^{|X|}`.
 4. The limit `r → ∞` in (3.6), 3.6, 3.7 and the limit `e(b)`.
 
 ## 4. What this does not give
