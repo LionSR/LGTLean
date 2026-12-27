@@ -321,6 +321,7 @@ import LGTLean.Examples.MasslessWalls
 import LGTLean.Examples.MatterClustering
 import LGTLean.Examples.MatterLatticePlanar
 import LGTLean.Examples.MesonBand
+import LGTLean.Examples.MesonFlatBand
 import LGTLean.Examples.MesonGap
 import LGTLean.Examples.MesonHopping
 import LGTLean.Examples.MesonLabels

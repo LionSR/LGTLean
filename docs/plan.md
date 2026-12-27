@@ -4547,6 +4547,7 @@ with the charge conjugation `±1` at `(16/3) a ± β` for real `β`: `Examples/G
 `Examples/GlueballSplittingInfinite.lean`, `LGT.YangMills.exists_mass_gap_three`. For `SU(N)`, `N ≥ 2`, it is `4 a C_F + O(θ)`:
 `Examples/GlueballMassUnitary.lean`, `LGT.YangMills.exists_mass_gap_specialUnitary`. With heavy staggered quarks the first excited states at half filling are the
 `D L^D` mesons on the links, at `2 M + a C_F + O(θ²/a)`, for all `N ≥ 2` on the torus: `Examples/MesonBand.lean`,
+with `D - 1` flat bands of `D` in the second order, `Examples/{HopParts,MesonHopping,MesonFlatBand}.lean`, `LGT.YangMills.exists_meson_flat_band`;
 `LGT.YangMills.exists_meson_band` (`Examples/{QuarkHoleEnergies,MesonStates}.lean`,
 `Models/YangMills/{LinkSlice,MesonLink}.lean`; without gauge theory `Reduction/SilentBand.lean`). Next: the hopping of the
 mesons; record in
