@@ -1,10 +1,10 @@
 # Static charges: a gap in every charge sector, and one state for every set of charges
 
-**Status.** December 2026. *Checked by one independent AI reader; no human expert.* The reader found no error that breaks a statement; the repairs are included, and have not been read again. **In Lean:** Lemma 1 in the form of section 2 (e), Theorem 1 (section 4), Corollary 0, the gap for all static charges in the gauge theory, and, by a proof that the reader has not seen, Theorem 2 and Corollary 1 (section 5): one limit state on the plane for every set of charges; and Theorem 3 (section 6): the energy of two or more distant charges, and four nearly equal levels for all static charges. **On paper only:** the strong form of Lemma 1 (2.1), Corollaries 2 and 3, the groups of charges that are close to each other in section 6, and section 7. Lemma 1 is known, and so is Theorem 1 according to the abstract of a recent preprint; see the references there. This note replaces Claim 4 of `isolated_charges.md`. The argument there (cuts and renewal along the world line) is not needed: Lemma 1, a bound of C. M. Newman, is shorter and proves more.
+**Status.** December 2026. *Checked by one independent AI reader; no human expert.* The reader found no error that breaks a statement; the repairs are included, and have not been read again. **In Lean:** Lemma 1 in the form of section 2 (e), Theorem 1 (section 4), Corollary 0, the gap for all static charges in the gauge theory, and, by a proof that the reader has not seen, Theorem 2 and Corollary 1 (section 5): one limit state on the plane for every set of charges; and Theorem 3 (section 6): the energy of two or more distant charges, four nearly equal levels for all static charges; and Corollary 2 (section 5): a gap on the plane at fixed charges. **On paper only:** the strong form of Lemma 1 (2.1), Corollary 3, the groups of charges that are close to each other in section 6, and section 7. Lemma 1 is known, and so is Theorem 1 according to the abstract of a recent preprint; see the references there. This note replaces Claim 4 of `isolated_charges.md`. The argument there (cuts and renewal along the world line) is not needed: Lemma 1, a bound of C. M. Newman, is shorter and proves more.
 
 **Result in short.** `h = 0` and `κ < l|β|`, the whole region with topological order.
 
-* *Every* distribution of static charges, also one with a positive density, has in each of the four classes on the torus a simple lowest level and a gap `≥ c`, with one `c > 0` for all tori, classes and charges.
+* *Every* distribution of static charges, also one with a positive density, has in each of the four classes on the torus a simple lowest level and a gap `≥ c`, with one `c > 0` for all tori, classes and charges. On the plane its limit state has the gap `c` at fixed charges. (In Lean.)
 * On the plane every distribution of charges has one limit state. At a point it depends on the charges at the distance `r` only by `e^{-c r}`. (In Lean.)
 * The energy of a pair converges to `2ε` exponentially fast in the distance, and for every distribution of charges the lowest levels of the four classes are exponentially close to each other. (In Lean.)
 
@@ -138,9 +138,11 @@ The constants do not depend on the charges, also not on their number. If the low
 
 *For a general local operator* `O` in the box of size `r`, not a product, the constant in (5.2) is multiplied by a number that depends on `r` and `‖O‖`, since there are finitely many products. This form is not stated in Lean.
 
-**Corollary 2 (gap at fixed charges).** In the representation of `ω_s` let `𝒦_s` be the closure of the `O Ω`, `O` local and neutral. The Hamiltonian, normalized by `H Ω = 0`, preserves `𝒦_s`; there `0` is a simple eigenvalue, and there is no spectrum in `(0, c)`.
+**Corollary 2 (gap at fixed charges; Lean: `LGT.Z2.exists_chargeState_gap`).** In the representation of `ω_s` let `𝒦_s` be the closure of the `O Ω`, `O` local and neutral, that is, commuting with all `A_v`. The Hamiltonian, normalized by `H Ω = 0`, preserves `𝒦_s`; there `0` is a simple eigenvalue, and there is no spectrum in `(0, c)`, with one `c > 0` for all distributions `s` of charges and all `J`. So *every distribution of static charges has a gapped state on the plane*.
 
-*Proof.* `O ψ` is in the class of `ψ`. So Corollary 0 gives `⟨Oψ, (H - E)Oψ⟩ ≥ c (‖Oψ‖² - |⟨O⟩|²)` and `‖(H - E)Oψ‖² ≥ c ⟨Oψ, (H - E)Oψ⟩` on the tori, uniformly. For the passage to the plane, `ManyBody.ConvergesLocally.exists_gapped_limitState` does not apply as it stands, since it asks for the bound for all local operators. A version for neutral operators is needed. The argument is the same: the terms of `H` are neutral, so the dynamics maps the closure of the neutral local operators to itself, and the neutral local vectors `O Ω`, smeared in time, are a core of the Hamiltonian in `𝒦_s`. ∎
+*Proof.* On a large torus a neutral local `O` maps the class of the lowest state `ψ` to itself: `O` is a combination of products of `X_e` and of `Z_e` over closed sets of links (`LGT.Z2.mem_span_closed`), and these do not change the class. So Corollary 0 gives `⟨Oψ, (H - E)Oψ⟩ ≥ c (‖Oψ‖² - |⟨O⟩|²)` on the tori, uniformly. The `A_v` commute with `H`, so the dynamics of the plane maps neutral local operators to quasi-local operators that commute with all `A_v`, and these are limits of neutral local ones (`LGT.Z2.starDynamics_neutral`): replace a local operator near it by its mean `(X + A_v X A_v)/2` for the finitely many `v` near its support. The passage to the limit is `ManyBody.ConvergesLocally.isGappedStateOn`, a version of the theorem for gapped limit states for the observables in a space that is invariant under the dynamics. ∎
+
+*Why only at fixed charges.* The whole Hilbert space of `ω_s` also contains states with other charges. If `s` has a charge, a local operator can move it, which may cost no energy, so no gap is expected there. Without charges and for `J > 0` a change of the charges costs energy, and `ω_1` has a gap on the whole space (`LGT.Z2.exists_planeState`).
 
 **Corollary 3 (decay in space).** For neutral `O`, `O'` on squares of side `r` at the distance `d`, `|ω_s(OO') - ω_s(O) ω_s(O')| ≤ C'_r ‖O‖ ‖O'‖ e^{-c₀ d}`, uniformly in `s`. *Proof.* Condition on the spins at `∂U` for `O` and use Lemma 1 and (2.3). ∎
 
@@ -158,7 +160,7 @@ For every distribution of static charges with `Π_v s_v = 1` the lowest levels o
 
 `C e^{-cL}`,   (6.2)
 
-with `C`, `c > 0` independent of the charges; with Corollary 0 every `ℋ_s` has four levels that are exponentially close to each other, one in each class, and in each class all others are at least `c' > 0` higher. Moreover `ε ≥ 2J`.
+with `C`, `c > 0` independent of the charges; with Corollary 0 every `ℋ_s` has four levels that are exponentially close to each other, one in each class, and in each class all others are at least `c' > 0` higher. In one sentence: *the fourfold topological degeneracy is not affected by static charges, at any density.* Moreover `ε ≥ 2J`.
 
 *Proof.* The energy of a lowest state is the sum over the vertices `u` of the means of the three terms at `u`, and `-J Σ_v s_v` (`LGT.Z2.energy_eq_sum`).
 
@@ -210,7 +212,8 @@ For small `J` this is open: one needs `E_m(s') ≥ ε_m` for three charges, a mo
 | Theorem 2 (d) | `LGT.Z2.IsLowestChargeEnergy.exists_weights`; `LGT.Z2.exists_plaquettes` | `Examples/Z2Square/ChargeMeans.lean`, `PlaneLoops.lean` |
 | Theorem 2 | `LGT.Z2.exists_inner_sub_le` | `Examples/Z2Square/ChargeStates.lean` |
 | Corollary 1 | `LGT.Z2.exists_chargeStates`; `LGT.Z2.exists_chargeStates_plane`, `LGT.Z2.exists_isolatedChargeState` | `Examples/Z2Square/ChargeLimit.lean`, `ChargePlane.lean` |
+| Corollary 2 | `LGT.Z2.exists_chargeState_gap`; `LGT.Z2.neutralOperators`; `ManyBody.ConvergesLocally.isGappedStateOn` | `Examples/Z2Square/ChargeGap.lean`, `NeutralOperators.lean`; `Net/NeutralGap.lean` |
 | translations of the torus | `LGT.Z2.HasSignedMeans.translate`, `LGT.Z2.twoFieldHamiltonian_translate` | `Examples/Z2Square/ChargeTranslation.lean` |
 | Theorem 3 | `LGT.Z2.exists_pairEnergy`, `LGT.Z2.exists_chargeEnergy`; `LGT.Z2.exists_chargeLevels`; `LGT.Z2.energy_eq_sum`, `LGT.Z2.energy_one_le` | `Examples/Z2Square/ChargePairEnergy.lean`, `ChargeLevels.lean`, `ChargeEnergy.lean` |
 
-Missing: Corollary 2, for which the limit state with a gap for neutral operators is needed; Lemma 1 with the connection probability, (1.2) for a general `Y` and section 3, and with them Corollary 3; and section 7.
+Missing: Lemma 1 with the connection probability, (1.2) for a general `Y` and section 3, and with them Corollary 3; and section 7.

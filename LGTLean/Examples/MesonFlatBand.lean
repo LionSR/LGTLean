@@ -371,9 +371,9 @@ theorem IsMesonLink.exists_band_second_order (hN : 2 ≤ N) (hT : IsColourBasis 
 end Matrix
 
 /-- **The mesons of the second order.** Let `N ≥ 2`, `D ≥ 1`,
-`(N + 1) / (4 N) < ρ < (3 / 2) C_F` and `B > 0`. There are an orthonormal basis `b` of the functions of a link with the electric energies
-`ev` and numbers `x₀, K, g > 0`, which depend on `N`, `D`, `ρ` and `B` only, with the following
-property. On the hypercubic torus of a period `L ≥ 3` with the staggered mass `m_x = ± ρ a` let
+`(N + 1) / (4 N) < ρ < (3 / 2) C_F` and `B > 0`. There are an orthonormal basis `b` of the functions
+of a link with the electric energies `ev` and numbers `x₀, K, g > 0`, which depend on `N`, `D`, `ρ`
+and `B` only, with the following property. On the hypercubic torus of a period `L ≥ 3` with the staggered mass `m_x = ± ρ a` let
 `0 < a`, `0 < θ ≤ x₀ a`, let the hopping amplitudes have the absolute value `|t_e| = θ` with any
 phases, and let `|β_p| ≤ B θ² / a`. On the gauge-invariant states with `Q = N L^D / 2` quarks the
 Hamiltonian

@@ -343,6 +343,31 @@ end Collapse
 
 variable {G : Type*} [CommGroup G] [Finite G] {q α β τ : ℝ}
 
+open scoped Classical in
+/-- **The probability of a connection to the distance `n`**, on the box with one vertex for the
+outside. -/
+theorem radiusProb_eq_box (hq : 0 < q) (hα : 0 < α) (hβ : 0 < β) (hτ : 0 < τ) {n : ℕ}
+    [Fintype (BoxVertex d τ (2 * n : ℕ))] [Fintype (BoxBond d τ (2 * n : ℕ))]
+    [DecidableEq (BoxBond d τ (2 * n : ℕ))] (hL : IsLarge M T τ (2 * n : ℕ)) (x : Vertex d M T) :
+    radiusProb G ends (dist τ) (odds q α β τ) n x =
+      mean (clusterWeight G (boxEnds τ (2 * n : ℕ))
+        (fun e : BoxBond d τ (2 * n : ℕ) ↦ if e.val.2 = none then q * τ / β else α / τ) ∅)
+          fun O ↦ if Reach (boxEnds τ (2 * n : ℕ)) O (boxFar d τ (2 * n) n)
+            (collapse τ (2 * n : ℕ) 0) then 1 else 0 := by
+  have H := isCollapse_box hτ hL x
+  refine Eq.trans ?_ (H.mean_eq (G := G) (a := odds q α β τ) (odds_pos hq hα hβ hτ) _)
+  rw [radiusProb]
+  congr 1
+  funext O
+  have h1 := H.reach_iff (O := O) (b := far (dist τ) x n) (far_anti x (by omega)) x
+  rw [image_far hτ hL x (by omega)] at h1
+  have h2 : boxMap τ (2 * n : ℕ) x x = collapse τ (2 * n : ℕ) 0 := by
+    rw [boxMap, sub_self]
+    congr 1
+    exact Prod.ext (funext fun _ ↦ ZMod.valMinAbs_zero _) (ZMod.valMinAbs_zero _)
+  rw [h2] at h1
+  exact ite_congr (propext h1.symm) (fun _ ↦ rfl) fun _ ↦ rfl
+
 /-- **The probability of a connection to the distance `n`** is the same in all large tori. -/
 theorem radiusProb_eq_of_isLarge {M' T' : ℕ} [NeZero M'] [NeZero T'] (hq : 0 < q) (hα : 0 < α)
     (hβ : 0 < β) (hτ : 0 < τ) {n : ℕ} (hL : IsLarge M T τ (2 * n : ℕ))
@@ -354,26 +379,7 @@ theorem radiusProb_eq_of_isLarge {M' T' : ℕ} [NeZero M'] [NeZero T'] (hq : 0 <
   have := finite_boxBond (d := d) hτ (2 * n : ℕ)
   let _ : Fintype (BoxVertex d τ (2 * n : ℕ)) := Fintype.ofFinite _
   let _ : Fintype (BoxBond d τ (2 * n : ℕ)) := Fintype.ofFinite _
-  have key : ∀ (M T : ℕ) [NeZero M] [NeZero T] (hL : IsLarge M T τ (2 * n : ℕ))
-      (x : Vertex d M T), radiusProb G ends (dist τ) (odds q α β τ) n x =
-        mean (clusterWeight G (boxEnds τ (2 * n : ℕ))
-          (fun e : BoxBond d τ (2 * n : ℕ) ↦ if e.val.2 = none then q * τ / β else α / τ) ∅)
-            fun O ↦ if Reach (boxEnds τ (2 * n : ℕ)) O (boxFar d τ (2 * n) n)
-              (collapse τ (2 * n : ℕ) 0) then 1 else 0 := fun M T _ _ hL x ↦ by
-    have H := isCollapse_box hτ hL x
-    refine Eq.trans ?_ (H.mean_eq (G := G) (a := odds q α β τ) (odds_pos hq hα hβ hτ) _)
-    rw [radiusProb]
-    congr 1
-    funext O
-    have h1 := H.reach_iff (O := O) (b := far (dist τ) x n) (far_anti x (by omega)) x
-    rw [image_far hτ hL x (by omega)] at h1
-    have h2 : boxMap τ (2 * n : ℕ) x x = collapse τ (2 * n : ℕ) 0 := by
-      rw [boxMap, sub_self]
-      congr 1
-      exact Prod.ext (funext fun _ ↦ ZMod.valMinAbs_zero _) (ZMod.valMinAbs_zero _)
-    rw [h2] at h1
-    exact ite_congr (propext h1.symm) (fun _ ↦ rfl) fun _ ↦ rfl
-  rw [key M T hL x, key M' T' hL' x']
+  rw [radiusProb_eq_box hq hα hβ hτ hL x, radiusProb_eq_box hq hα hβ hτ hL' x']
 
 open scoped Classical in
 /-- The probability that `x` and its neighbour in the direction `o` are joined to each other,
