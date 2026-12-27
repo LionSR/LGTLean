@@ -275,7 +275,7 @@ theorem inner_eq_zero_of_forall {X : Type*} {φ ψ : ℓ²(X, ℂ)} (h : ∀ x, 
   · rw [not_not.1 fun h' ↦ h x hx h', inner_zero_right]
 
 /-- The energy of a second quark and a second hole at the ends of the link of a meson. -/
-def pairEnergy (N : ℕ) (M a₀ C : ℝ) : ℝ := 2 * M + a₀ * (antisymmetricCasimir N - C)
+def doublePairEnergy (N : ℕ) (M a₀ C : ℝ) : ℝ := 2 * M + a₀ * (antisymmetricCasimir N - C)
 
 /-- **Two mesons on different links**: the links with flux and the energy. -/
 theorem IsFreeModel.of_upHop_mesonState {e g : E} (hge : g ≠ e) {x : E ⊕ V → κ × Finset n}
@@ -310,7 +310,7 @@ theorem IsFreeModel.of_upHop_mesonState_self [DecidableEq ι] (hT : IsColourBasi
         if freeEnd Λ s e = freeEnd Λ s g then 2 else 0) ∧
       (∀ g, (x (.inr (fullEnd Λ s g))).2.card + (if fullEnd Λ s e = fullEnd Λ s g then 2 else 0) =
         Fintype.card n) ∧ ∑ i, quarkHoleEnergy o u s M Ji i x =
-          2 * M + a₀ * C + pairEnergy (Fintype.card n) M a₀ C := by
+          2 * M + a₀ * C + doublePairEnergy (Fintype.card n) M a₀ C := by
   have hs := hm.bipartite
   obtain ⟨ξ, hξ, h1⟩ := exists_of_apply_ne_zero hx
   have h2 := hm.isMesonConfig r hU hUl hb hξ
@@ -338,7 +338,7 @@ theorem IsFreeModel.of_upHop_mesonState_self [DecidableEq ι] (hT : IsColourBasi
       rw [ite_eq_right h, sub_zero] at h6
       exact_mod_cast h6
   · rw [hm.sum_quarkHoleEnergy_upHop r hU hUl h1, hm.sum_quarkHoleEnergy_meson hU hb h2, h4,
-      h2.energy, pairEnergy]
+      h2.energy, doublePairEnergy]
     ring
 
 /-- The order of two hops is irrelevant. -/
@@ -422,7 +422,7 @@ def hopTerms (r : V ↪ ℕ) (e : E) : Option E → ConfigL2 (E ⊕ V) (κ × Fi
 /-- The energies of these states. -/
 def hopEnergies (N : ℕ) (M a₀ C : ℝ) (e : E) : Option E → ℝ
   | none => 0
-  | some g => if g = e then 2 * M + a₀ * C + pairEnergy N M a₀ C else 2 * (2 * M + a₀ * C)
+  | some g => if g = e then 2 * M + a₀ * C + doublePairEnergy N M a₀ C else 2 * (2 * M + a₀ * C)
 
 theorem IsFreeModel.sum_quarkTerm_mesonState
     (hΛ : ∀ e e', fullEnd Λ s e = fullEnd Λ s e' → freeEnd Λ s e = freeEnd Λ s e' → e = e')
@@ -553,7 +553,7 @@ theorem IsFreeModel.secondForm_eq
 theorem IsFreeModel.secondForm_mesonState [DecidableEq ι] (hT : IsColourBasis T)
     (hD0 : ∀ X, X ∈ lieAlgebra D ↔ X.trace = 0)
     (hΛ : ∀ e e', fullEnd Λ s e = fullEnd Λ s e' → freeEnd Λ s e = freeEnd Λ s e' → e = e')
-    (hσ : 0 < pairEnergy (Fintype.card n) M a₀ C)
+    (hσ : 0 < doublePairEnergy (Fintype.card n) M a₀ C)
     (hfirst : ∀ e e', ⟪mesonState (n := n) b Λ o s r e,
       (∑ g : E, quarkTerm b Λ plaq β t r (.inr g)) (mesonState b Λ o s r e')⟫_ℂ = 0)
     (hfirst0 : ⟪(ketL2 (staggeredVacuum n E o s) : ConfigL2 (E ⊕ V) (κ × Finset n)),
@@ -563,7 +563,7 @@ theorem IsFreeModel.secondForm_mesonState [DecidableEq ι] (hT : IsColourBasis T
       (∑ g : E, quarkTerm b Λ plaq β t r (.inr g)) (staggeredVacuum n E o s)
         (mesonState b Λ o s r e) (mesonState b Λ o s r e') =
       if e = e' then ((2 * Fintype.card n * ‖t e‖ ^ 2 / (2 * M + a₀ * C) -
-          2 * (Fintype.card n - 1) * ‖t e‖ ^ 2 / pairEnergy (Fintype.card n) M a₀ C +
+          2 * (Fintype.card n - 1) * ‖t e‖ ^ 2 / doublePairEnergy (Fintype.card n) M a₀ C +
             ∑ g with g ≠ e, ‖t g‖ ^ 2 * commonEnds Λ s e g / (2 * M + a₀ * C) : ℝ) : ℂ)
         else hopAmplitude Λ s t e * star (hopAmplitude Λ s t e') * commonEnds Λ s e e' /
           ((2 * M + a₀ * C : ℝ) : ℂ) := by
@@ -572,7 +572,7 @@ theorem IsFreeModel.secondForm_mesonState [DecidableEq ι] (hT : IsColourBasis T
   obtain ⟨N, hN⟩ : ∃ N : ℝ, N = (Fintype.card n : ℝ) := ⟨_, rfl⟩
   rw [← hN]
   set ε := 2 * M + a₀ * C with hεdef
-  set σ := pairEnergy (Fintype.card n) M a₀ C with hσdef
+  set σ := doublePairEnergy (Fintype.card n) M a₀ C with hσdef
   rw [hm.secondForm_eq r hU hUl hb hΛ hfirst hfirst0, resolventForm_sum_eigenvectors
     (w := hopEnergies (Fintype.card n) M a₀ C e') fun j x hx ↦
       hm.energy_hopTerms r hU hUl hb hT hD0 hx]

@@ -1,6 +1,6 @@
 # The particle spectrum at strong coupling
 
-Status: **the levels, the band of glueballs, the band as a one-particle space with exponentially decaying hopping, its Hamiltonian at a momentum, and for `SU(2)` the leading hopping, in Lean** (sections 1–6); **for `SU(2)` in two dimensions the dispersion relation in infinite volume, analytic and with its minimum at `k = 0`, in Lean** (section 7); **for `SU(2)` in every dimension the matrix of one glueball at a momentum in infinite volume, the mass gap of the infinite lattice to the second order, and that it is the energy of a glueball at rest, with a finite effective mass, in Lean** (section 8); **for `SU(3)` the splitting of the band in the first order, on the torus, with the charge conjugation of the two parts, and in infinite volume, and the mass gap `(16/3) a - |β| + O(θ²/a)` of the infinite lattice, and for all `N ≥ 2` the mass gap `4 a C_F + O(θ)`, in Lean** (section 10); **for heavy staggered quarks the band of mesons at `2M + a C_F + O(θ²/a)` on the torus, for all `N ≥ 2`, in Lean** (section 11). No novelty is claimed for the levels (section 9), nor for the values of the hopping and of the mass.
+Status: **the levels, the band of glueballs, the band as a one-particle space with exponentially decaying hopping, its Hamiltonian at a momentum, and for `SU(2)` the leading hopping, in Lean** (sections 1–6); **for `SU(2)` in two dimensions the dispersion relation in infinite volume, analytic and with its minimum at `k = 0`, in Lean** (section 7); **for `SU(2)` in every dimension the matrix of one glueball at a momentum in infinite volume, the mass gap of the infinite lattice to the second order, and that it is the energy of a glueball at rest, with a finite effective mass, in Lean** (section 8); **for `SU(3)` the splitting of the band in the first order, on the torus, with the charge conjugation of the two parts, and in infinite volume, and the mass gap `(16/3) a - |β| + O(θ²/a)` of the infinite lattice, and for all `N ≥ 2` the mass gap `4 a C_F + O(θ)`, in Lean** (section 10); **for heavy staggered quarks the band of mesons at `2M + a C_F + O(θ²/a)` on the torus, for all `N ≥ 2`, and their energies in the second order, with `D - 1` flat bands of `D`, in Lean** (section 11). No novelty is claimed for the levels (section 9), nor for the values of the hopping and of the mass.
 
 ## 1. All levels at once
 
@@ -316,7 +316,15 @@ The first two differences are positive in the window of `ρ`. That there are no 
 
 3. For a Hamiltonian above one pattern the band without a first order has the error of the second order, uniformly in the volume (`LGT.PatternGap.exists_band_of_first_order_eq_zero`, `Reduction/SilentBand.lean`, no gauge theory). The second order is quadratic in the couplings, so its bound for the largest admissible couplings gives one for all.
 
-**The second order: a paper calculation, checked by computer for small lattices, and not in Lean.** The symmetry group of the staggered mass contains only the translations by vectors with an even sum of the coordinates, so a unit cell has two vertices and `2D` links. The second order has more symmetry, as follows.
+**Theorem** (`LGT.YangMills.exists_meson_flat_band`, `Examples/MesonFlatBand.lean`). Let in addition `B > 0`, `|t_e| = θ` for all links, with any phases, and `|β_p| ≤ B θ²/a`. The band has an orthonormal basis of eigenvectors `Φ_{k,μ}`, `k ∈ (ℤ/L)^D`, `μ = 0, …, D - 1`, with the energies
+
+`E_0 + m + (θ²/ε) Σ_ν (2 + 2 cos (2π k_ν/L))` for `μ = 0`, and `E_0 + m` for `μ ≠ 0`, up to `K θ³/a²`,
+
+with `ε = 2M + a C_F` and `m = ε + θ² [(2N + 4D - 4)/ε - 2(N-1)/σ]`, `σ = 2M + a (N+1)(N-3)/(2N)` (`LGT.YangMills.mesonMass`). `x₀`, `K`, `g` depend on `N`, `D`, `ρ` and `B` only. The numbers `k` are labels of the eigenvalues; that the eigenvectors are plane waves, up to the phases of the `t_e`, is not in the statement.
+
+*Proof.* The hopping matrix is the second order of perturbation theory up to `O(θ³/a²)`, with an exponential decay, uniformly in the volume (`Reduction/SilentBand.lean`). The second order is computed below; in Lean the norms are integers by `[h_e†, h_e] = n_y - n_x` (`Gauge/HoppingCommutator.lean`, `Examples/{HopParts,MesonHopping}.lean`), without integrals over the group, and the Casimir number of the antisymmetric tensors comes from the completeness relation (`Realization/AntisymmetricFlux.lean`). It is a polynomial of degree two in the couplings of the plaquettes and bounded for couplings up to `θ`, so for `|β_p| ≤ B θ²/a` they change it by `O(θ³/a²)` only (`Reduction/SecondFormAffine.lean`). The spectrum is in `Reduction/LineGraphBand.lean`.
+
+**The second order, on paper.** The symmetry group of the staggered mass contains only the translations by vectors with an even sum of the coordinates, so a unit cell has two vertices and `2D` links. The second order has more symmetry, as follows.
 
 Orient every link from its end in `B`, the full vertices, to its end in `A`, and let `τ_e` be `t_e` or its complex conjugate, so that the hop that creates a meson on `e` is `τ_e h_e` with `h_e = Σ_{ab} ψ†_{x a} U_{ab} ψ_{y b}`, `x ∈ A`, `y ∈ B`. The meson on `e` is `|e⟩ = h_e |0⟩ / √N`; write `ε = 2M + a C_F`. The `h_e` commute with each other, and `h_e† h_e |0⟩ = N |0⟩`.
 
@@ -329,7 +337,7 @@ If `e` and `e'` have no common vertex, then `‖h_e h_{e'} |0⟩‖² = N²` and
 
 *From `|e⟩` to `|e⟩`, minus the second order of the ground state, for `|t_e| = t`.* The meson is annihilated and created again, `+ N t²/ε`. The ground state has the fluctuation on the link `e` itself, `+ N t²/ε`, and on each of the `2(2D - 1)` neighbours the fluctuation loses one of `N` colours, `+ t²/ε`. A second quark and a second hole at the ends of `e` give `- 2(N-1) t² / (2M + a (N+1)(N-3)/(2N))`: the flux is in the antisymmetric tensors of second rank with the Casimir number `(N+1)(N-2)/N`, and the denominator is positive in the window of `ρ`.
 
-*Plaquettes.* No product of one plaquette and one hop, and no product of two plaquettes, leads from a meson to one on another link. The second order of the plaquettes is diagonal, `O(β²/a)`. For the couplings of Kogut and Susskind, `a = g²/2`, `|β| = 1/g² = 1/(2a)` and `t = 1/2` in units of the lattice spacing, so `|β| = 2 t²/a`, and the contribution of the plaquettes is of the order `t⁴/a³`, smaller than `t²/a` by two orders of `t/a`.
+*Plaquettes (on paper only; in Lean they are bounded, for `|β_p| ≤ B θ²/a`).* No product of one plaquette and one hop, and no product of two plaquettes, leads from a meson to one on another link. The second order of the plaquettes is diagonal, `O(β²/a)`. For the couplings of Kogut and Susskind, `a = g²/2`, `|β| = 1/g² = 1/(2a)` and `t = 1/2` in units of the lattice spacing, so `|β| = 2 t²/a`, and the contribution of the plaquettes is of the order `t⁴/a³`, smaller than `t²/a` by two orders of `t/a`.
 
 **The bands.** For a vertex `v` let `b_v = Σ_{e ∋ v} τ_e |e⟩`. For `|t_e| = t` the hopping matrix is
 
@@ -340,7 +348,7 @@ So it is at least `- 2 t²/ε`, with equality on the wave functions with `Σ_{e 
 * `- 2`, flat, `(D - 1) L^D` times, and
 * `2D - 2 + 2 Σ_i cos k_i`, `k ∈ ((2π/L) ℤ)^D`, once for each `k`; the lowest value `- 2` is attained at `k = (π, …, π)` and touches the flat bands.
 
-This is the known spectrum of the line graph of the lattice. **So for `D ≥ 2` the lightest meson has no definite momentum in the second order:** `D - 1` of `D` bands are flat, with states that are localized on a plaquette, with the wave functions `±1` around it up to the phases. Its mass is
+This is the known spectrum of the line graph of the lattice. **So for `D ≥ 2` the lightest meson has no definite momentum in the second order:** `D - 1` of `D` bands are flat, with states that are localized on a plaquette, with the wave functions `±1` around it up to the phases. Its mass is, as in the theorem,
 
 `m = 2M + a C_F + t² [ (2N + 4D - 4)/ε - 2(N-1)/(2M + a (N+1)(N-3)/(2N)) ] + O(t³/a²)`.
 
@@ -348,6 +356,6 @@ The degeneracy is lifted in a higher order, which is not computed here. For `D =
 
 *Check.* A program (not in the repository) that applies the hops with Jordan–Wigner signs to the states of the links, with random phases `t_e`, for `U(1)` and for `SU(2)`, on a ring of four links, on a tree with four links and on the `4 × 4` torus, gives the matrix above, diagonal included, up to `10⁻¹³`.
 
-**Not shown.** In Lean: the second order just described. On paper: the order that lifts the degeneracy of the flat bands. The infinite volume, and more than one species of quarks. The window excludes light quarks; at its lower end a baryon and an antibaryon become lighter than the mesons, at its upper end a glueball. Continuum limit: nothing.
+**Not shown.** The order that lifts the degeneracy of the flat bands, so the momentum of the lightest meson for `D ≥ 2`. The second order for couplings `β_p` of the size `θ`. The infinite volume, and more than one species of quarks. The window excludes light quarks; at its lower end a baryon and an antibaryon become lighter than the mesons, at its upper end a glueball. Continuum limit: nothing.
 
 **What is known.** Mesons at strong coupling are known as particles in the Euclidean formulation with a small hopping parameter: A. Francisco Neto, P. A. Faria da Veiga and M. O'Carroll, *Existence of mesons and mass splitting in strong coupling lattice quantum chromodynamics*, and by the same authors *Mesonic eightfold way from dynamics and confinement in strongly coupled lattice quantum chromodynamics*, J. Math. Phys. 49 (2008) 072301; only excerpts of the abstracts were seen, in a search. In the Hamiltonian formulation the hadron masses were computed in strong-coupling expansions by T. Banks, S. Raby, L. Susskind, J. Kogut, D. R. T. Jones, P. N. Scharbach and D. K. Sinclair, Phys. Rev. D 15 (1977) 1111, there for a doublet of massless quarks, again after excerpts of the abstract; the values above are not compared with that paper. Two web searches for a theorem on the Hamiltonian with uniform bounds found none; they were not exhaustive.
