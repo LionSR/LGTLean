@@ -19,8 +19,9 @@ with `LGT.AbelianPotts.exists_criticalCoupling_iff`, on the clusters and the top
 Hamiltonians of the two parts agree by `LGT.AbelianPotts.torusProjectionHamiltonian_eq`.
 
 **What is not proved.** For `a > λ b` it is shown that the levels are not those of topological
-order; there is also a string tension, `LGT.AbelianPotts.exists_stringTension`, but one lowest level
-and a gap are not proved. Nothing is said for `a = λ b`, and no value of `q₀` is given.
+order; that there are one ground state, a gap and a string tension is
+`LGT.AbelianPotts.exists_phase_diagram`. Nothing is said for `a = λ b`, and no
+value of `q₀` is given.
 -/
 
 open Finset Function Filter Topology

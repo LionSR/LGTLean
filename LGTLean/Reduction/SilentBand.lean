@@ -381,11 +381,37 @@ def bandDecay {𝔼 ι : Type*} [Fintype 𝔼] [DecidableEq 𝔼] (𝒮 : Set (F
     (A : ι → Finset 𝔼) (i j : ι) : ℝ :=
   Real.exp (-(κ₀ / 2 * ((coverSize 𝒮 (A i ∪ A j) : ℝ) - coverSize 𝒮 (A i))))
 
+/-- **The states that local operators create from the state `Ω`** have with the vectors `Φ_i` the
+scalar products of the unperturbed states, up to one factor `ζ` and an error of the size `a` that
+decays exponentially. The operators are self-adjoint, in `𝒞_X`, with the norm at most `m` and the
+bound `α` relative to the energy. -/
+def HasCreatedStates {𝔼 κ B ι : Type*} [Fintype 𝔼] [DecidableEq 𝔼] [Fintype B]
+    (h : B → (𝔼 → κ) → ℝ) (I : B → Finset 𝔼) (J : ℝ) (𝒮 : Set (Finset 𝔼))
+    (𝒞 : Finset 𝔼 → Submodule ℂ (ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ)) (κ₀ a K m : ℝ) (p : 𝔼 → κ)
+    (u Φ : ι → ConfigL2 𝔼 κ) (A : ι → Finset 𝔼) (Ω : ConfigL2 𝔼 κ) : Prop :=
+  ∃ ζ : ℂ, 1 / 2 ≤ ‖ζ‖ ∧ ‖ζ‖ ≤ 1 ∧ ∀ X : Finset 𝔼, X.Nonempty → X ∈ 𝒮 → ∀ T ∈ 𝒞 X,
+    IsSelfAdjoint T → ‖T‖ ≤ m → ∀ α : ℝ, 0 ≤ α → HasEnergyColumn h I J X T α → ∀ i,
+      ‖⟪Φ i, T Ω⟫_ℂ - ζ * ⟪u i, T (ketL2 p)⟫_ℂ‖ ≤
+        a * Real.exp (-(κ₀ / 2 * (coverSize 𝒮 (X ∪ A i) : ℝ))) *
+          (K * (Real.exp (κ₀ * X.card) * (α * J)) + 1)
+
+theorem HasCreatedStates.mono {𝔼 κ B ι : Type*} [Fintype 𝔼] [DecidableEq 𝔼] [Fintype B]
+    {h : B → (𝔼 → κ) → ℝ} {I : B → Finset 𝔼} {J : ℝ} {𝒮 : Set (Finset 𝔼)}
+    {𝒞 : Finset 𝔼 → Submodule ℂ (ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ)} {κ₀ a K K' m : ℝ} {p : 𝔼 → κ}
+    {u Φ : ι → ConfigL2 𝔼 κ} {A : ι → Finset 𝔼} {Ω : ConfigL2 𝔼 κ} (hJ : 0 ≤ J) (ha : 0 ≤ a)
+    (hK : K ≤ K') (hc : HasCreatedStates h I J 𝒮 𝒞 κ₀ a K m p u Φ A Ω) :
+    HasCreatedStates h I J 𝒮 𝒞 κ₀ a K' m p u Φ A Ω := by
+  obtain ⟨ζ, h1, h2, H⟩ := hc
+  refine ⟨ζ, h1, h2, fun X hX hX' T hT hTs hTm α hα hc i ↦
+    (H X hX hX' T hT hTs hTm α hα hc i).trans ?_⟩
+  gcongr
+
 /-- **The frame of a band without a first order.** The matrix elements of the Hamiltonian `k` of the
 band are those of a number, up to the second order, and the second order is
 `LGT.PatternGap.secondForm`, up to the third. -/
 theorem exists_silent_frame {κ₀ : ℝ} (hκ : 0 < κ₀) {y δ : ℝ} (hy : 0 < y) (hδ : 0 < δ) :
-    ∃ a₂ C K₂ : ℝ, 0 < a₂ ∧ 0 < C ∧ 0 < K₂ ∧ ∀ {𝔼 κ B : Type*} [Fintype 𝔼] [DecidableEq 𝔼]
+    ∃ a₂ C K₂ : ℝ, 0 < a₂ ∧ 0 < C ∧ 0 < K₂ ∧ ∀ m : ℝ, 0 ≤ m →
+      ∀ {𝔼 κ B : Type*} [Fintype 𝔼] [DecidableEq 𝔼]
       [Fintype B] {h : B → (𝔼 → κ) → ℝ} {I : B → Finset 𝔼} {J : ℝ} {𝒮 : Set (Finset 𝔼)}
       {𝒞 : Finset 𝔼 → Submodule ℂ (ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ)}
       {V : Finset 𝔼 → ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ} {v : Finset 𝔼 → ℝ} {a : ℝ} {p : 𝔼 → κ}
@@ -401,6 +427,10 @@ theorem exists_silent_frame {κ₀ : ℝ} (hκ : 0 < κ₀) {y δ : ℝ} (hy : 0
         |level F (fun x ↦ ∑ b, h b x) (∑ X, V X) 0 - E₁| ≤ J * a ^ 3 ∧
         ‖k - ((E₁ + J * y : ℝ) : ℂ) • bandCut (fun x ↦ ∑ b, h b x) (J * y)‖ ≤
           4 * ((J * y + J) * (C * a)) ∧
+        ((∀ x, (∀ b, h b x = 0) → x = p) → ∀ Ω : ConfigL2 𝔼 κ, ‖Ω‖ = 1 →
+          (∀ x, ((∑ b, h b x : ℝ) : ℂ) * Ω x + (∑ X, V X) Ω x =
+            level F (fun x ↦ ∑ b, h b x) (∑ X, V X) 0 * Ω x) →
+          HasCreatedStates h I J 𝒮 𝒞 κ₀ a K₂ m p u (fun i ↦ Z (u i)) A Ω) ∧
         ∀ i j, ‖⟪u i, (k - ((E₁ + J * y : ℝ) : ℂ) •
           bandCut (fun x ↦ ∑ b, h b x) (J * y)) (u j)⟫_ℂ‖ ≤
             K₂ * (J * a ^ 2) * bandDecay 𝒮 κ₀ A i j ∧
@@ -416,8 +446,8 @@ theorem exists_silent_frame {κ₀ : ℝ} (hκ : 0 < κ₀) {y δ : ℝ} (hy : 0
   have ha₂0 : 0 < a₂ := by positivity
   set K₀ : ℝ := (4 * ((y + 1) * (C * a₂)) + C₂ * ((y + 1) * (Λ ^ 2 * a₂ ^ 3))) / a₂ ^ 2 with hK₀
   have hK₀0 : 0 < K₀ := by positivity
-  refine ⟨a₂, C, K₀ + C₂ * ((y + 1) * Λ ^ 2), ha₂0, hC, by positivity, ?_⟩
-  intro 𝔼 κ B _ _ _ h I J 𝒮 𝒞 V v a p F hV hal ha1 hgap ι u A γ hu hA
+  refine ⟨a₂, C, K₀ + C₂ * ((y + 1) * Λ ^ 2) + 11 * Λ * C, ha₂0, hC, by positivity, ?_⟩
+  intro m hm 𝔼 κ B _ _ _ h I J 𝒮 𝒞 V v a p F hV hal ha1 hgap ι u A γ hu hA
   have hJ := hV.pos
   have ha0 := hV.size_pos
   -- the theorem on the band for a family of an admissible size
@@ -433,7 +463,7 @@ theorem exists_silent_frame {κ₀ : ℝ} (hκ : 0 < κ₀) {y δ : ℝ} (hy : 0
         rw [le_div_iff₀ (by positivity)] at h1
         calc _ = 16 * ((J * y + J) / J * (1 + (J * y + J) / (J * δ)) * (C * a')) := by ring
           _ = a' * (16 * Λ * C) := by rw [hΛ1]; ring
-          _ ≤ 1 := h1) 0 le_rfl
+          _ ≤ 1 := h1) m hm
   have hue : ∀ i x, u i x ≠ 0 → ∑ b, h b x = J * y ∧ excitedSites p x = A i := fun i x hx ↦
     ⟨hu.energy i x hx, hA.excited i x hx⟩
   have he0 : ∀ i j, 0 < bandDecay 𝒮 κ₀ A i j := fun i j ↦ Real.exp_pos _
@@ -464,8 +494,22 @@ theorem exists_silent_frame {κ₀ : ℝ} (hκ : 0 < κ₀) {y δ : ℝ} (hy : 0
     refine h14.trans (le_of_eq ?_)
     rw [hK₀, hs]
     field_simp
-  obtain ⟨Z, k, E₁, hZ, -, hk, -, hZF, hkF, hH, hE₁, hkn, -, hks, -⟩ := key hV hal
-  refine ⟨Z, k, E₁, hZ, hk, hZF, hkF, hH, hE₁, hkn, fun i j ↦ ?_⟩
+  obtain ⟨Z, k, E₁, hZ, -, hk, -, hZF, hkF, hH, hE₁, hkn, -, hks, hcr⟩ := key hV hal
+  refine ⟨Z, k, E₁, hZ, hk, hZF, hkF, hH, hE₁, hkn, fun hpu Ω hΩ hΩE ↦ ?_, fun i j ↦ ?_⟩
+  · obtain ⟨ζ, z1, z2, z3⟩ := hcr hpu Ω hΩ hΩE
+    refine ⟨ζ, z1, z2, fun X hX hX' T hT hTs hTm α hα hc i ↦ ?_⟩
+    have hQu : bandCut (fun x ↦ ∑ b, h b x) (J * y) (u i) = u i := lp.ext (funext fun x ↦ by
+      rw [bandCut_apply]
+      split_ifs with h1
+      · rfl
+      · by_contra h0
+        exact h1 (hu.energy i x (Ne.symm h0)))
+    have z4 := z3 X hX hX' T hT hTs hTm α hα hc (A i) (u i) hQu (hA.excited i)
+    rw [hu.orthonormal.1, mul_one, hΛ1] at z4
+    refine z4.trans ?_
+    have z5 : 11 * Λ * C ≤ K₀ + C₂ * ((y + 1) * Λ ^ 2) + 11 * Λ * C :=
+      le_add_of_nonneg_left (by positivity)
+    gcongr
   have h2 := hks _ _ (u i) (u j) (hue i) (hue j)
   rw [hu.orthonormal.1, hu.orthonormal.1, mul_one, mul_one, hΛ1] at h2
   have he := he0 i j
@@ -475,17 +519,20 @@ theorem exists_silent_frame {κ₀ : ℝ} (hκ : 0 < κ₀) {y δ : ℝ} (hy : 0
   rotate_left
   · rw [h9]
     exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right
-      (le_add_of_nonneg_right (by positivity)) (by positivity)) he.le
+      (by rw [add_assoc]; exact le_add_of_nonneg_right (by positivity)) (by positivity)) he.le
   · rw [h8]
     exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right
-      (le_add_of_nonneg_left hK₀0.le) (by positivity)) he.le
+      ((le_add_of_nonneg_left hK₀0.le).trans (le_add_of_nonneg_right (by positivity)))
+      (by positivity)) he.le
   refine (norm_le_norm_add_norm_sub' _ _).trans ((add_le_add (hsec i j) h2).trans ?_)
   have h5 : a ^ 3 ≤ a ^ 2 := pow_le_pow_of_le_one ha0.le ha1 (by norm_num)
   have h6 : C₂ * ((J * y + J) * (Λ ^ 2 * a ^ 3)) ≤ C₂ * ((J * y + J) * (Λ ^ 2 * a ^ 2)) := by
     gcongr
   have h7 := mul_le_mul_of_nonneg_right h6 (he0 i j).le
-  refine (add_le_add_right h7 _).trans (le_of_eq ?_)
-  ring
+  refine (add_le_add_right h7 _).trans ?_
+  have h10 : 0 ≤ 11 * Λ * C * (J * a ^ 2) * bandDecay 𝒮 κ₀ A i j := by positivity
+  calc _ = (K₀ + C₂ * ((y + 1) * Λ ^ 2)) * (J * a ^ 2) * bandDecay 𝒮 κ₀ A i j := by ring
+    _ ≤ _ := by linarith
 
 /-- **An isolated band without a first order.** Let `V` be a local interaction of the size `a` above
 the pattern `p`, on the subspace `F` (`LGT.PatternGap.IsLocalInteraction`). Let `d'` tend to
@@ -501,7 +548,8 @@ elements of the size `K J a²` with an exponential decay, and these are the seco
 `y`, `g`, `δ` and `S` only. -/
 theorem exists_band_of_first_order_eq_zero {κ₀ : ℝ} (hκ : 0 < κ₀) {y g δ S : ℝ} (hy : 0 < y)
     (hg : 0 < g) (hδ : 0 < δ) (hS : 0 ≤ S) :
-    ∃ a₁ K : ℝ, 0 < a₁ ∧ 0 < K ∧ ∀ {𝔼 κ B : Type*} [Fintype 𝔼] [DecidableEq 𝔼]
+    ∃ a₁ K : ℝ, 0 < a₁ ∧ 0 < K ∧ ∀ m₀ : ℝ, 0 ≤ m₀ →
+      ∀ {𝔼 κ B : Type*} [Fintype 𝔼] [DecidableEq 𝔼]
       [Fintype B] {h : B → (𝔼 → κ) → ℝ} {I : B → Finset 𝔼} {J : ℝ} {𝒮 : Set (Finset 𝔼)}
       {𝒞 : Finset 𝔼 → Submodule ℂ (ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ)}
       {V : Finset 𝔼 → ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ} {v : Finset 𝔼 → ℝ} {a : ℝ} {p : 𝔼 → κ}
@@ -517,6 +565,8 @@ theorem exists_band_of_first_order_eq_zero {κ₀ : ℝ} (hκ : 0 < κ₀) {y g 
         IsIsolatedBand F (fun x ↦ ∑ b, h b x) (∑ X, V X) Ψ E Φ t
           (E 0 + (1 - K * a) * (J * (y + g))) ∧
         (∀ k, k ≠ 0 → |E k - (E 0 + J * y)| ≤ K * (J * a ^ 2)) ∧
+        ((∀ x, (∀ b, h b x = 0) → x = p) →
+          HasCreatedStates h I J 𝒮 𝒞 κ₀ a K m₀ p u Φ A (Ψ 0)) ∧
         ∀ i j, ‖t i j - if i = j then ((E 0 + J * y : ℝ) : ℂ) else 0‖ ≤
             K * (J * a ^ 2) * bandDecay 𝒮 κ₀ A i j ∧
           ‖secondForm (fun x ↦ ∑ b, h b x) (J * y) (∑ X, V X) p (u i) (u j)‖ ≤
@@ -531,15 +581,16 @@ theorem exists_band_of_first_order_eq_zero {κ₀ : ℝ} (hκ : 0 < κ₀) {y g 
   set K : ℝ := K₂ * (S + 1) + C' with hK
   refine ⟨min (min a₂ a₀') (min 1 (min y g / (2 * (1 + 4 * (y + 1) * C + C' * (y + g))))), K,
     by positivity, by positivity, ?_⟩
-  intro 𝔼 κ B _ _ _ h I J 𝒮 𝒞 V v a p F d' Sc hV ha hd' hdd hFS hgap ι _ _ m u A hm hu hA hsum
+  intro m₀ hm₀ 𝔼 κ B _ _ _ h I J 𝒮 𝒞 V v a p F d' Sc hV ha hd' hdd hFS hgap ι _ _ m u A
+    hm hu hA hsum
   have hJ := hV.pos
   have ha0 := hV.size_pos
   have ha1 : a ≤ 1 := ha.trans ((min_le_right _ _).trans (min_le_left _ _))
   have hal' : a ≤ a₀' := ha.trans ((min_le_left _ _).trans (min_le_right _ _))
   obtain ⟨n1, n2, n3⟩ := silent_band_bounds hy hg hJ hC hC' ha0 ha1
     (ha.trans ((min_le_right _ _).trans (min_le_right _ _)))
-  obtain ⟨Z, k, E₁, hZ, hk, hZF, hkF, hH, hE₁, hkn, hks⟩ :=
-    H hV (ha.trans ((min_le_left _ _).trans (min_le_left _ _))) ha1 hgap hu hA
+  obtain ⟨Z, k, E₁, hZ, hk, hZF, hkF, hH, hE₁, hkn, hcr, hks⟩ :=
+    H m₀ hm₀ hV (ha.trans ((min_le_left _ _).trans (min_le_left _ _))) ha1 hgap hu hA
   have hlev := fun k ↦ H' hJ hV.eq_zero_or_le hV.nonempty hV.isPatternSpace hV.bounded
     hV.isSelfAdjoint hV.weight ha0.le hal' hV.vacuum hV.isClosed hu.vacuum_mem hV.apply_mem k
   have hd0 := hV.nonneg
@@ -670,6 +721,7 @@ theorem exists_band_of_first_order_eq_zero {κ₀ : ℝ} (hκ : 0 < κ₀) {y g 
       span_eq := hspan
       hopping := hHΦ
       isHermitian := ht }, fun k hk ↦ ?_,
+    fun hpu ↦ (hcr hpu (Ψ 0) (hΨ.1 0) (hΨE 0)).mono hJ.le ha0.le (le_trans ?_ hK₂K),
     fun i j ↦ ⟨(hent i j).trans ?_, (hks i j).2.1.trans ?_, (hent₃ i j).trans ?_⟩⟩
   · have h1 : C' ≤ K := by rw [hK]; exact le_add_of_nonneg_left (by positivity)
     gcongr
@@ -686,6 +738,7 @@ theorem exists_band_of_first_order_eq_zero {κ₀ : ℝ} (hκ : 0 < κ₀) {y g 
         refine mul_le_mul_of_nonneg_right ?_ (by positivity)
         rw [hK]
         nlinarith
+  · rw [hK₂]; linarith
   · have := he0 i j
     gcongr
   · have := he0 i j

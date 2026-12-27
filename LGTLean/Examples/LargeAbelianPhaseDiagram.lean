@@ -1,0 +1,119 @@
+/-
+Copyright (c) 2026 LGTLean contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: LGTLean contributors
+-/
+import LGTLean.Examples.AbelianGroundState
+import LGTLean.Examples.AbelianStringTension
+import LGTLean.Examples.LargeAbelianBadChains
+import LGTLean.Net.RejoinedDecay
+
+/-!
+# The two phases of the gauge theory of a large finite abelian group
+
+`LGT.AbelianPotts.exists_phase_diagram`: for every finite abelian gauge group `G` of large order, in
+two space dimensions, there is one ratio `λ` such that the theory
+`a Σ_e (1 - P_e) + b Σ_p (1 - Q_p)`, `a, b > 0`, on the periodic `L × L` lattices has
+
+* **for `a < λ b` topological order**: `|G|²` nearly equal lowest levels, one for each electric flux
+  through the two cycles of the torus, and a gap above them;
+* **for `a > λ b` one ground state, a gap and a string tension**: there is one lowest
+  gauge-invariant level, all other gauge-invariant levels are higher by at least a number that does
+  not depend on the size, and those with electric flux around the torus by at least `σ L`.
+
+There is no topological order on the second side, and on the first one neither a string tension nor
+a uniform gap above the lowest level. (The lowest gauge-invariant level itself is simple on every
+torus, for all `a > 0`: `LGT.GroupElement.IsGroundState.eq_smul`.) **The energy per plaquette has a
+corner as a function of `b` exactly where the phases meet**, at `b = a / λ`: the transition is of
+first order in this sense.
+
+*Proof.* On the second side the input is that chains of bad cells decay in the dual random clusters
+(`LGT.AbelianPotts.exists_badDecays`). It gives the string tension
+(`LGT.AbelianPotts.hasStringTension_of_badDecays`), and with `LGT.SpaceTime.BadDecays.rejoinedAgree`
+the ground state and the gap (`LGT.AbelianPotts.hasUniqueGroundState_of_badDecays`). The corner is
+`LGT.AbelianPotts.exists_corner_eq_end`; its ratio is the same one, since there is topological order
+on one side of it only.
+
+**Not covered.** The point `a = λ b`; how `σ` and the gap depend on the couplings; the potential of
+two static charges; states of the infinite plane; groups that are not abelian, and three space
+dimensions. The electric term is the projection on zero flux, not a Casimir operator. The order from
+which on the theorem holds is not computed, and the conditions of the proof
+(`LGT.HistoryCells.IsLargeOrder`) are met only by very large ones, beyond `10^12900` by a rough
+estimate.
+-/
+
+open Filter Topology
+
+noncomputable section
+
+namespace LGT.AbelianPotts
+
+open GroupElement
+
+/-- **One ground state where the bad chains of the dual model decay.** -/
+theorem hasUniqueGroundState_of_badDecays' {G : Type*} [CommGroup G] [Fintype G] [DecidableEq G]
+    [Nontrivial G] {a b s : ℝ} (ha : 0 < a) (hb : 0 < b) (hs : 0 < s)
+    (H : SpaceTime.BadDecays (Dual G) 2 (Fintype.card (Dual G)) (s * b) (s * b)
+      (Real.log (a / b) / 2)) : HasUniqueGroundState G a b := by
+  have : Nontrivial (Dual G) := Fintype.one_lt_card_iff_nontrivial.1 (by
+    rw [card_dual]
+    exact Fintype.one_lt_card)
+  exact hasUniqueGroundState_of_badDecays ha hb hs H
+    (H.rejoinedAgree (by norm_num) (mul_pos hs hb) (mul_pos hs hb))
+
+/-- **The phase diagram for finite abelian gauge groups of large order**, in two space dimensions.
+There is one `λ > 0` with `|2 λ - 1| ≤ 4 / √|G|` such that for all `a, b > 0`:
+
+* if `a < λ b`, there is topological order, no string tension, and no uniform gap above the lowest
+  gauge-invariant level, since the distances of the `|G|²` lowest levels tend to zero;
+* if `a > λ b`, there are one ground state with a gap and a string tension, and no topological
+  order;
+* for every `a` the lowest energy per plaquette of the gauge-invariant states has a limit `e(b)` for
+  `L → ∞`, and `e` is not differentiable at `b = a / λ`. The lowest energy exists on every torus
+  and is unique (`LGT.GroupElement.exists_isGroundState`,
+  `LGT.GroupElement.IsGroundState.energy_unique`).
+
+All statements are for the periodic `L × L` lattices. The gap, the string tension and the sizes from
+which on the statements hold depend on `G`, `a` and `b`, but not on the size of the torus. See
+`LGT.AbelianPotts.HasTopologicalOrder`, `LGT.AbelianPotts.HasUniqueGroundState` and
+`LGT.AbelianPotts.HasStringTension`. -/
+theorem exists_phase_diagram : ∃ q₀ : ℕ, ∀ (G : Type*) [CommGroup G] [Fintype G] [DecidableEq G],
+    q₀ ≤ Fintype.card G → ∃ lam : ℝ, 0 < lam ∧ |2 * lam - 1| ≤ 4 / √(Fintype.card G) ∧
+      (∀ a b : ℝ, 0 < a → 0 < b →
+        (a < lam * b → HasTopologicalOrder G a b ∧ ¬HasUniqueGroundState G a b ∧
+          ¬HasStringTension G a b) ∧
+        (lam * b < a → HasUniqueGroundState G a b ∧ HasStringTension G a b ∧
+          ¬HasTopologicalOrder G a b)) ∧
+      ∀ a : ℝ, 0 < a → ∃ e : ℝ → ℝ,
+        (∀ b, 0 ≤ b → ∀ E₀ : ℕ → ℝ, (∀ (L : ℕ) [NeZero L], 2 ≤ L →
+          ∃ φ, IsGroundState (G := G) (L := L) a b (E₀ L) φ) →
+            Tendsto (fun L : ℕ ↦ E₀ L / (L : ℝ) ^ 2) atTop (𝓝 (e b))) ∧
+        ¬ DifferentiableAt ℝ e (a / lam) := by
+  obtain ⟨q₀, H⟩ := exists_badDecays
+  obtain ⟨C, q₁, -, -, H'⟩ := exists_corner_eq_end
+  refine ⟨max (max q₀ q₁) 2, fun G _ _ _ hG ↦ ?_⟩
+  have : Nontrivial G := Fintype.one_lt_card_iff_nontrivial.1 ((le_max_right _ _).trans hG)
+  have hG := (le_max_left _ _).trans hG
+  obtain ⟨lam, h1, h2, h3⟩ := H G ((le_max_left _ _).trans hG)
+  obtain ⟨lam', h1', -, h3', h4'⟩ := H' G ((le_max_right _ _).trans hG) _ rfl
+  -- both ratios are where the topological order ends
+  have hlam : lam' = lam := by
+    rcases lt_trichotomy lam' lam with h | h | h
+    · have h5 := (h3 ((lam' + lam) / 2) 1 (by linarith) one_pos).1 (by linarith)
+      exact absurd h5 ((h3' ((lam' + lam) / 2) 1 (by linarith) one_pos).2 (by linarith)).2
+    · exact h
+    · have h5 := (h3' ((lam' + lam) / 2) 1 (by linarith) one_pos).1 (by linarith)
+      exact absurd h5 ((h3 ((lam' + lam) / 2) 1 (by linarith) one_pos).2 (by linarith)).1
+  subst hlam
+  refine ⟨lam', h1, h2, fun a b ha hb ↦ ⟨fun h ↦ ?_, fun h ↦ ?_⟩, fun a ha ↦ ?_⟩
+  · have h4 := (h3 a b ha hb).1 h
+    exact ⟨h4, h4.not_hasUniqueGroundState, h4.not_hasStringTension⟩
+  · obtain ⟨h4, s, hs, h5⟩ := (h3 a b ha hb).2 h
+    exact ⟨hasUniqueGroundState_of_badDecays' ha hb hs h5,
+      hasStringTension_of_badDecays ha hb hs h5, h4⟩
+  · obtain ⟨e, h5, -, -, h6⟩ := h4' a ha
+    exact ⟨e, h5, h6⟩
+
+end LGT.AbelianPotts
+
+end

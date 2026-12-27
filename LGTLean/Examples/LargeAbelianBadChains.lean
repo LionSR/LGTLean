@@ -15,8 +15,8 @@ chains of cells that are not open in the dual random clusters decay exponentiall
 boundary and uniformly in the number of the time steps** (`LGT.SpaceTime.BadDecays`). So on the
 side without topological order there is a sea of open cells at every coupling up to the end.
 
-This is a statement on the clusters. The string tension at every `a > λ b` follows from it, see
-`LGTLean/Examples/LargeAbelianConfinement.lean`. A gap and one lowest level are not proved.
+This is a statement on the clusters. One ground state, a gap and a string tension at every `a > λ b`
+follow from it, see `LGT.AbelianPotts.exists_phase_diagram`.
 
 The unit of time in the clusters is chosen in the proof: the couplings `a`, `b` are multiplied by
 one positive number, which multiplies the Hamiltonian by it.
@@ -93,7 +93,7 @@ that
   `s √(b/a)` times `a` and `b`, the chains of cells that are not open decay exponentially with a
   free boundary (`LGT.SpaceTime.BadDecays`).
 
-The string tension for `a > λ b` is `LGT.AbelianPotts.exists_stringTension`. -/
+For the phase `a > λ b` of the gauge theory see `LGT.AbelianPotts.exists_phase_diagram`. -/
 theorem exists_badDecays : ∃ q₀ : ℕ, ∀ (G : Type*) [CommGroup G] [Fintype G] [DecidableEq G],
     q₀ ≤ Fintype.card G → ∃ lam : ℝ, 0 < lam ∧ |2 * lam - 1| ≤ 4 / √(Fintype.card G) ∧
       ∀ a b : ℝ, 0 < a → 0 < b → (a < lam * b → HasTopologicalOrder G a b) ∧

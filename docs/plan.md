@@ -3135,8 +3135,9 @@ Stage 16, started:
   `LGT.AbelianPotts.exists_criticalCoupling_iff`, `LGT.AbelianPotts.exists_criticalRatio` (`Examples/AbelianOrderEnds.lean`,
   with `Net/{CoverPaths,LoopTraces,TimeDecay,LoopDecay}.lean`); for `ℤ₂` it is the known point,
   `LGT.Z2.exists_abelian_topologicalOrder_iff` (`Examples/Z2Square/AbelianComparison.lean`). **The second
-  field**: `q²` levels and a uniform gap for `0 < a ≤ a' < a_c`, `0 ≤ h ≤ h₀` and every `J > 0`, on all states,
-  `LGT.AbelianFields.exists_twoFieldOrder` (`Examples/AbelianTwoFieldOrder.lean`), from:
+  field**: `q²` levels, a uniform gap, and local operators that act in the levels as multiples of the identity up to
+  an exponentially small error, for `0 < a ≤ a' < a_c`, `0 ≤ h ≤ h₀` and every `J > 0`, on all states,
+  `LGT.AbelianFields.exists_twoFieldOrder` (`Examples/AbelianLocalOrder.lean`), from:
   a good shell determines the conditional law for every finite abelian group, `LGT.CubicCells.group_mean_congr_of_isGood`
   (`Net/GroupShell.lean`, with `Net/{OrientedBox,OrientedCells,OrientedShell,GroupChains,GroupClusters}.lean`), and the
   comparison theorems for general factors (`Net/{FactorClusters,ShellIteration}.lean`); the influence of the exterior in one
@@ -3144,8 +3145,10 @@ Stage 16, started:
   `LGT.CubicCells.exists_group_notGood_le_of_torus` (`Net/{ColourWeights,GroupBadShell,CubeDecay}.lean`); the
   decay of the influence of the surface of a box, `LGT.AbelianFields.exists_cellDecay` (`Examples/AbelianBoxDecay.lean`);
   the torus between two boxes (`Net/TorusGroupClusters.lean`) and the traces
-  (`Examples/{AbelianSectorTraces,AbelianChargedTraces,AbelianClusterTraces}.lean`). Open: local operators for `h > 0` and the
-  infinite plane (section 3.4 of the note)
+  (`Examples/{AbelianSectorTraces,AbelianChargedTraces,AbelianClusterTraces,AbelianTwoFieldOrder}.lean`); for the local
+  operators, insertions that a good shell separates (`Net/{ShellInsertion,TorusInsertion}.lean`,
+  `Examples/{AbelianInsertedTraces,AbelianInsertionDecay}.lean`) and the variance of an operator in the levels
+  (`Net/LevelVariance.lean`, belongs in QICLean). Open: the infinite plane for `h > 0`
 - [x] no low state of the toric code in two fields is prepared from a product state by a circuit of bounded depth, up to a
   distance of `1/(2L)`: `LGT.Z2.exists_lowStates_not_circuit` (`Examples/Z2Square/LongRangeEntanglement.lean`); open: a
   distance that does not depend on `L`, additional qubits
@@ -3218,10 +3221,13 @@ Stage 16, started:
   `LGT.GroupElement.exists_corner_large_group` (`Examples/LargeGroupTransition.lean`); open: gaps and string tension on the
   two sides, `d ≥ 3`. For abelian groups the corner is the end of topological order, with order at every `b > b_c` and at no
   `b < b_c`: `LGT.AbelianPotts.exists_corner_eq_end`, `LGT.AbelianPotts.exists_corner_eq_critical`
-  (`Examples/{LargeAbelianOrder,LargeAbelianPhases}.lean`), and there is a string tension at every `b < b_c`:
-  `LGT.AbelianPotts.exists_stringTension` (`Examples/{LargeAbelianConfinement,AbelianStringTension}.lean`; without gauge theory
-  `Net/{SeparatedBadCells,TwistedBadCells,TwistProbability,TwistTension}.lean`, which belong in QICLean). Next: one gapped
-  ground state for `b < b_c`, section 4.2 of `docs/conjectures/large_group_quantum_transition.md`
+  (`Examples/{LargeAbelianOrder,LargeAbelianPhases}.lean`), and at every `b < b_c` there are one ground state, a gap
+  and a string tension: `LGT.AbelianPotts.exists_phase_diagram`
+  (`Examples/{LargeAbelianPhaseDiagram,AbelianGroundState,AbelianStringTension}.lean`; without gauge theory
+  `Net/{SeparatedBadCells,TwistedBadCells,TwistProbability,TwistTension,TimeTwist,PottsSiteMeans,OrderedPottsLevels}.lean`,
+  `Net/{OrderedInvariantLevel,WiredExploration,FlatGradient,SeparatingSpins,CellBoundary,InnerCells,WiredCells}.lean`,
+  `Net/{WiredTori,RejoinedDecay}.lean`, which belong in QICLean). Next: `b = b_c`, two static charges, and the infinite plane
+  for `b < b_c`, sections 4.2 and 4.3 of `docs/conjectures/large_group_quantum_transition.md`
 - [x] a first-order transition in finite volume for finite abelian groups of large order with the electric energy
   `a Σ_e (1 - P_e)`, without the magnetic term: `LGT.GroupElement.exists_first_order_transition`
   (`Examples/AbelianFirstOrder.lean`; the Potts model without gauge theory in
@@ -4558,7 +4564,7 @@ with the charge conjugation `±1` at `(16/3) a ± β` for real `β`: `Examples/G
 `Examples/GlueballSplittingInfinite.lean`, `LGT.YangMills.exists_mass_gap_three`. For `SU(N)`, `N ≥ 2`, it is `4 a C_F + O(θ)`:
 `Examples/GlueballMassUnitary.lean`, `LGT.YangMills.exists_mass_gap_specialUnitary`. With heavy staggered quarks the first excited states at half filling are the
 `D L^D` mesons on the links, at `2 M + a C_F + O(θ²/a)`, for all `N ≥ 2` on the torus: `Examples/MesonBand.lean`,
-with `D - 1` flat bands of `D` in the second order, `Examples/{HopParts,MesonHopping,MesonFlatBand}.lean`, `LGT.YangMills.exists_meson_flat_band`;
+with `D - 1` flat bands of `D` in the second order, `Examples/{HopParts,MesonHopping,MesonFlatBand}.lean`, `LGT.YangMills.exists_meson_flat_band`, and a basis that the translations permute, `Examples/MesonTranslation.lean`;
 `LGT.YangMills.exists_meson_band` (`Examples/{QuarkHoleEnergies,MesonStates}.lean`,
 `Models/YangMills/{LinkSlice,MesonLink}.lean`; without gauge theory `Reduction/SilentBand.lean`). Next: the order that lifts
 the degeneracy of the flat bands of the mesons; record in

@@ -445,7 +445,8 @@ theorem exists_orderedLevels {a' b J κ : ℝ}
     rw [h1]
     simp only [Subtype.val_inj, σ.injective.eq_iff]
   · have h0 : ∀ {X : Type} [Group X] [Fintype X] [DecidableEq X]
-        (x : {e // e ∈ R} → X) (e : TorusLink L L), withValues R x 1 e ≠ 1 → IsInSquare v e := fun x e he ↦ by
+        (x : {e // e ∈ R} → X) (e : TorusLink L L), withValues R x 1 e ≠ 1 →
+          IsInSquare v e := fun x e he ↦ by
       by_contra h1
       exact he (withValues_of_notMem _ _ fun h2 ↦ h1 (hR e h2))
     choose m hm using fun p : ({e // e ∈ R} → G) × ({e // e ∈ R} → Dual G) ↦

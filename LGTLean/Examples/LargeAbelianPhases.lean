@@ -20,8 +20,9 @@ the clusters above `b_c` and the absence of decay below it (`LGTLean/Examples/Hi
 and the consequences of both for the gauge theory and the clusters are in
 `LGT.AbelianPotts.exists_criticalCoupling`.
 
-**What is not proved.** For `b < b_c` the theorem has no gap, no uniqueness of the lowest level and
-no string tension; that `LGT.AbelianPotts.HasTopologicalOrder` fails there is in
+**What is not proved here.** For `b < b_c` the theorem has no gap, no uniqueness of the lowest level
+and no string tension; these are in `LGT.AbelianPotts.exists_phase_diagram`. That
+`LGT.AbelianPotts.HasTopologicalOrder` fails there is in
 `LGTLean/Examples/LargeAbelianOrder.lean`. It says nothing at `b = b_c`. No value of the order `q₀`
 is given.
 -/

@@ -274,6 +274,9 @@ theorem IsMesonLink.exists_band_second_order (hN : 2 ≤ N) (hT : IsColourBasis 
           (quarkHoleTotal N ev o u₀ s ρ a)
           (∑ i, quarkTerm b (hypercubicTorus L D) (hypercubicSquares L D) β t r i) Ψ E Φ t'
           (E 0 + bareMesonMass N ρ a + g * a) ∧
+        (∃ ζ : ℂ, 1 / 2 ≤ ‖ζ‖ ∧ ‖ζ‖ ≤ 1 ∧ ∀ e e', ‖⟪Φ e, unitHop b r e' (Ψ 0)⟫_ℂ -
+          if e = e' then ζ * ((Real.sqrt N : ℝ) : ℂ) else 0‖ ≤
+            K * (θ / a) * Real.exp (-((hypercubicNeighbours L D).dist e.1 e'.1 / 4))) ∧
         (∀ e e', ‖t' e e' - if e = e' then ((E 0 + bareMesonMass N ρ a : ℝ) : ℂ) else 0‖ ≤
           K * (θ ^ 2 / a) * Real.exp (-((hypercubicNeighbours L D).dist e.1 e'.1 / 4))) ∧
         ∀ e e', ‖t' e e' - (((bareMesonMass N ρ a : ℝ) : ℂ)⁻¹ *
@@ -301,10 +304,13 @@ theorem IsMesonLink.exists_band_second_order (hN : 2 ≤ N) (hT : IsColourBasis 
     calc B * (θ ^ 2 / a) = θ * (B * θ / a) := by ring
       _ ≤ θ * 1 := mul_le_mul_of_nonneg_left ((div_le_one ha).2 hle₂) hθ.le
       _ = θ := mul_one θ)
-  obtain ⟨hm, hgap, Ψ, E, Φ, t', hI, -, ht'⟩ := H hL r ha hθ hle₁ hs hβθ fun e ↦ (ht e).le
+  obtain ⟨hm, hgap, Ψ, E, Φ, t', hI, -, ⟨ζ, hζ, hζ', hcr⟩, ht'⟩ := H hL r ha hθ hle₁ hs hβθ
+    fun e ↦ (ht e).le
   have hbare : bareMesonMass N ρ a = (2 * ρ + fundamentalCasimir (Fin N)) * a := by
     rw [bareMesonMass]; ring
-  refine ⟨Ψ, E, Φ, t', by rwa [hbare], fun e e' ↦ ?_, fun e e' ↦ ?_⟩
+  refine ⟨Ψ, E, Φ, t', by rwa [hbare], ⟨ζ, hζ, hζ', fun e e' ↦ (hcr e e').trans
+    (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right (le_add_of_nonneg_right (by positivity))
+      (by positivity)) (Real.exp_pos _).le)⟩, fun e e' ↦ ?_, fun e e' ↦ ?_⟩
   · rw [hbare]
     refine (ht' e e').1.trans (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right
       (le_add_of_nonneg_right (by positivity)) (by positivity)) (Real.exp_pos _).le)
@@ -316,8 +322,8 @@ theorem IsMesonLink.exists_band_second_order (hN : 2 ≤ N) (hT : IsColourBasis 
   have hbd : ∀ x : ℝ, |x| ≤ S →
       ‖mesonSecondForm b ev o u₀ r s ρ a (fun p ↦ (x : ℂ) * β p) t e e'‖ ≤
         K * (θ ^ 2 / a) * δ := fun x hx ↦ by
-    obtain ⟨_, _, _, _, _, _, _, _, h2⟩ := H (β := fun p ↦ (x : ℂ) * β p) (t := t) hL r ha hθ hle₁
-      hs (fun p ↦ by
+    obtain ⟨_, _, _, _, _, _, _, _, _, h2⟩ := H (β := fun p ↦ (x : ℂ) * β p) (t := t) hL r ha
+      hθ hle₁ hs (fun p ↦ by
         rw [norm_mul, Complex.norm_real, Real.norm_eq_abs]
         calc |x| * ‖β p‖ ≤ S * (B * (θ ^ 2 / a)) :=
               mul_le_mul hx (hβ p) (norm_nonneg _) (by positivity)
@@ -388,10 +394,10 @@ end Matrix
 /-- **The mesons of the second order.** Let `N ≥ 2`, `D ≥ 1`,
 `(N + 1) / (4 N) < ρ < (3 / 2) C_F` and `B > 0`. There are an orthonormal basis `b` of the functions
 of a link with the electric energies `ev` and numbers `x₀, K, g > 0`, which depend on `N`, `D`, `ρ`
-and `B` only, with the following property. On the hypercubic torus of a period `L ≥ 3` with the staggered mass `m_x = ± ρ a` let
-`0 < a`, `0 < θ ≤ x₀ a`, let the hopping amplitudes have the absolute value `|t_e| = θ` with any
-phases, and let `|β_p| ≤ B θ² / a`. On the gauge-invariant states with `Q = N L^D / 2` quarks the
-Hamiltonian
+and `B` only, with the following property. On the hypercubic torus of a period `L ≥ 3` with the
+staggered mass `m_x = ± ρ a` let `0 < a`, `0 < θ ≤ x₀ a`, let the hopping amplitudes have the
+absolute value `|t_e| = θ` with any phases, and let `|β_p| ≤ B θ² / a`. On the gauge-invariant
+states with `Q = N L^D / 2` quarks the Hamiltonian
 
 `H = a Σ_e E_e² + Σ_x m_x ψ†_x ψ_x + Σ_p (β_p tr U_p + h.c.) + Σ_e (t_e ψ†_x U_e ψ_y + h.c.)`
 
@@ -403,10 +409,10 @@ has above the simple ground state, with the energy `E_0`, an isolated band of `D
 * `e_{k, μ} = E_0 + m` for `μ ≠ 0`,
 
 with the mass `m` of `LGT.YangMills.mesonMass` and `ε = (2 ρ + C_F) a`. So `(D - 1) L^D` energies
-are equal up to `2 K θ³ / a²`, and none is lower than these by more. There is no gap between them and
-the band `μ = 0`, whose energy reaches `E_0 + m` at `k = (L/2, …, L/2)`. All `e_{k, μ}` are between
-`E_0 + ε / 2` and `E_0 + ε + g a / 2`, and all other gauge-invariant states have at least the energy
-`E_0 + ε + g a`. -/
+are equal up to `2 K θ³ / a²`, and none is lower than these by more. There is no gap between them
+and the band `μ = 0`, whose energy reaches `E_0 + m` at `k = (L/2, …, L/2)`. All `e_{k, μ}` are
+between `E_0 + ε / 2` and `E_0 + ε + g a / 2`, and all other gauge-invariant states have at
+least the energy `E_0 + ε + g a`. -/
 theorem exists_meson_flat_band {N : ℕ} (hN : 2 ≤ N)
     [MeasurableSpace (specialUnitaryGroup (Fin N) ℂ)] [BorelSpace (specialUnitaryGroup (Fin N) ℂ)]
     (μ : Measure (specialUnitaryGroup (Fin N) ℂ)) [IsProbabilityMeasure μ] [μ.IsMulLeftInvariant]
@@ -452,7 +458,7 @@ theorem exists_meson_flat_band {N : ℕ} (hN : 2 ≤ N)
   have hρ0 : 0 < ρ := lt_trans (by positivity) hρ
   obtain ⟨s, hms, hs, hB'⟩ := hm.exists_colour (N := N) (by omega) (mul_pos hρ0 ha) NeZero.one_le
   obtain rfl := vacuumQuarks_of_half hB' hQ
-  obtain ⟨Ψ, E, Φ, t', hI, ht₂, ht'⟩ := H hL r ha hθ hle hs hβ ht
+  obtain ⟨Ψ, E, Φ, t', hI, -, ht₂, ht'⟩ := H hL r ha hθ hle hs hβ ht
   have hI' := isIsolatedBand_staggered hms hI
   set z : ℝ := -(ρ * a * vacuumQuarks (Fin N) s) with hz
   have hε : 0 < bareMesonMass N ρ a := by
