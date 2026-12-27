@@ -90,3 +90,14 @@ This gives a line that ends in the sense of the energy. That confinement and Hig
 The jumps in `Examples/MatterPressure.lean` are for the theory with matter variables in `G` on the vertices, with no Gauss law; the theorems of `Examples/LargeGroupHiggsLine.lean` are for the links alone.
 
 Not in Lean: section 7. It needs the lemma on second derivatives and a gap for every finite group at large `√(a² + h²)`. Not proved at all: gaps and the number of the low levels near the line, where the line ends, and a path with a uniform gap around its end.
+
+## 9. Earlier work
+
+The picture is not new; what is added is a proof, for every finite group of large order and in the Hamiltonian formulation.
+
+* P. Ginsparg, Y. Y. Goldschmidt, J.-B. Zuber, *Large q expansions for q-state gauge-matter Potts models in Lagrangian form*, Nucl. Phys. B 170 [FS1], 409 (1980) (introduction, section 4 and conclusions read). They treat Euclidean Potts gauge models with matter in three and four dimensions by expansions in powers of `q^{-1/d}` and Padé approximants. Their phase diagram has a free-charge region, a confinement and a Higgs region, which meet at a triple point. The line between confinement and the Higgs region is of first order for large `q`; at `q = ∞` it does not end, and for finite `q` in three dimensions it ends, since the latent heat across it vanishes. This is a calculation of series, not a proof. By the authors the Hamiltonian form is a strongly anisotropic limit, and where the transitions are of first order it is a different theory, so their numbers do not carry over.
+* J. B. Kogut, Phys. Rev. D 21, 2316 (1980) (not read; as described in the paper above): the Hamiltonian version of the `q`-state model, solvable at `q = ∞`, with corrections in powers of `1/q`. This is the closest predecessor of the two-sided bound and of the three regimes.
+* E. Fradkin, S. H. Shenker, Phys. Rev. D 19, 3682 (1979) (abstract read): confinement and Higgs couplings are connected without a transition, in the Euclidean formulation.
+* R. Kotecký, S. B. Shlosman, Commun. Math. Phys. 83, 493 (1982) (abstract read): a proof of first-order transitions for classical Potts models with many states, and for pure Potts gauge models with a large finite group.
+
+Three web searches (December 2026) found no proof of a first-order transition between the confinement and the Higgs regime, and none that such a line ends. That is weak evidence.
