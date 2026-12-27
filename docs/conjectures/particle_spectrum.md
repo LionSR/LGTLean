@@ -258,7 +258,9 @@ At `N = 2` both formulas give `-1/21`, the value of section 6 in units of `(2 Re
 | 5 | -0.1406 | -0.1013 | -0.1213 |
 | 6 | -0.0730 | -0.0509 | -0.0625 |
 
-In `D = 3` the lowest state is the `0⁺⁺` in these cases. For `N ≥ 5` the `1⁺⁻` lies between the other two. These numbers have been computed once, by hand and with rational arithmetic, and only `h_P` and `h_A` at `N = 2` have been compared with an independent value. No published series was found in one web search.
+In `D = 3` the lowest state is the `0⁺⁺` in these cases. For `N ≥ 5` the `1⁺⁻` lies between the other two. These numbers have been computed once, by hand and with rational arithmetic, and only `h_P` and `h_A` at `N = 2` have been compared with an independent value. 
+
+**Comparison with the literature for `SU(3)`.** Carlsson, arXiv:hep-lat/0309138v1 (a thesis), has the number of trivial representations in products of `3` and `3̄` (`chap4.tex`, lines 192–202); for three factors `3` its formula gives one, as used here. For the glueballs of one plaquette in three dimensions it assigns the sum of the two orientations to `0⁺⁺` and the difference to `1⁺⁻` (`chap7.tex`, lines 777–778), as above. The strong-coupling series of the `0⁺⁺`, `1⁺⁻` and `2⁺⁺` masses for `SU(3)` in this formulation is due, according to this thesis, to C. J. Hamer, Phys. Lett. B 224 (1989) 339. That paper could not be opened, so **the coefficients of the first and of the second order are not compared with a published series**. The splitting in the first order is certainly not new. For `N ≥ 4` no published series was found.
 
 **What a proof needs.**
 
