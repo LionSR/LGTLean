@@ -1,6 +1,6 @@
 # Static charges: a gap in every charge sector, and one state for every set of charges
 
-**Status.** December 2026. *Checked by one independent AI reader; no human expert.* The reader found no error that breaks a statement; the repairs are included, and have not been read again. **In Lean:** Lemma 1 in the form of section 2 (e), and Theorem 1 for the Ising model with arbitrary signs (section 4). **On paper only:** the translation of Theorem 1 to the gauge theory, and Theorems 2 and 3 with their corollaries. This note replaces Claim 4 of `isolated_charges.md`. The argument there (cuts and renewal along the world line) is not needed: Lemma 1, a bound of C. M. Newman, is shorter and proves more.
+**Status.** December 2026. *Checked by one independent AI reader; no human expert.* The reader found no error that breaks a statement; the repairs are included, and have not been read again. **In Lean:** Lemma 1 in the form of section 2 (e), Theorem 1 (section 4), and Corollary 0, the gap for all static charges in the gauge theory. **On paper only:** Theorems 2 and 3 with their corollaries, that is, everything about the infinite plane and about the energies of different charges. Lemma 1 is known, and so is Theorem 1 according to the abstract of a recent preprint; see the references there. This note replaces Claim 4 of `isolated_charges.md`. The argument there (cuts and renewal along the world line) is not needed: Lemma 1, a bound of C. M. Newman, is shorter and proves more.
 
 **Result in short.** `h = 0` and `κ < l|β|`, the whole region with topological order.
 
@@ -102,7 +102,9 @@ This holds for every `m`; let `m → ∞`, then `T → ∞`. Let `v > 0` be the 
 
 The constants `C`, `D` may be as large as they like: only the rate counts.
 
-**Corollary 0 (a gap for all static charges).** Let `0 < κ < l|β|`. There are `c > 0` and `L₀` such that for all `L ≥ L₀` and all signs `j` the gap of the `H_j` in (1.1) is at least `c`. (Lean: `LGT.Ising.exists_uniform_signed_gap`, from the gap of the ferromagnet, `LGT.Ising.exists_low_spectrum`.) *So for every distribution `s` of static charges, in each of the four classes, the lowest level of `H` in `ℋ_s` is simple, with a gap `≥ c`.* The last sentence is (1.1), which is on paper.
+**Corollary 0 (a gap for all static charges; Lean: `LGT.Z2.exists_chargeClass_gap`).** Let `0 < κ < l|β|`. There are `c > 0` and `L₀` such that for all `L ≥ L₀`, all real `J`, every distribution `s` of static charges with `Π_v s_v = 1`, and each of the four classes the lowest level of `H` is simple, with a gap `≥ c` inside the class.
+
+*Proof.* (1.1), Theorem 1, and the gap of the ferromagnet on the torus, which is uniform in `L` (Lean: `LGT.Ising.exists_low_spectrum`, `LGT.Ising.exists_uniform_signed_gap`). In Lean (1.1) is the conjugation with `Π Z_e` over the links with `j_e = -1`, followed by the duality without charges. The classes are given there by the values of the two 't Hooft loops around the torus (`LGT.Z2.chargeClass`); they span the states with the charges `s` (`LGT.Z2.iSup_chargeClass`). ∎
 
 ## 5. Only the charges nearby matter
 
@@ -176,10 +178,12 @@ For small `J` this is open: one needs `E_m(s') ≥ ε_m` for three charges, a mo
 
 | | | |
 |---|---|---|
-| `|⟨μ_A⟩_J| ≤ ⟨μ_A⟩` | `LGT.Ising.abs_signedMean_spin_le` | `Net/SignedInfluence.lean` |
+| `\|⟨μ_A⟩_J\| ≤ ⟨μ_A⟩` | `LGT.Ising.abs_signedMean_spin_le` | `Net/SignedInfluence.lean` |
 | Lemma 1, with the sum of the magnetizations | `LGT.Ising.abs_signedMean_sub_le_magnetization`, `LGT.Ising.abs_signedMean_mul_sub_le_magnetization` | `Net/SignedInfluence.lean` |
 | a rate of decay in time is a bound for the gap | `LGT.eigenvalue_le_of_clustering`, `LGT.exists_fixedMean_le` | `Examples/ClusteringGap.lean` |
 | Theorem 1 | `LGT.Ising.graphMatrix_gap`, `LGT.Ising.graphMatrix_gap_of_gap` | `Examples/SignedIsingGap.lean` |
-| Corollary 0, for the Ising model on the torus | `LGT.Ising.exists_uniform_signed_gap` | `Examples/SignedIsingGap.lean` |
+| the gap for all signs on the torus | `LGT.Ising.exists_uniform_signed_gap` | `Examples/SignedIsingGap.lean` |
+| (1.1): signs on the links and duality; all charges and classes occur | `LGT.Z2.hamiltonian_signOp_torusDualityMap`, `LGT.Z2.dualFourier_signedDualHamiltonian`; `LGT.Z2.exists_linkSigns` | `Examples/Z2Square/ChargeSectors.lean` |
+| Corollary 0 | `LGT.Z2.exists_chargeClass_gap` | `Examples/Z2Square/ChargeSectors.lean` |
 
-Missing: (1.1), the translation to the states with static charges; Lemma 1 with the connection probability, (1.2) for a general `Y`, section 3, and with them Theorems 2 and 3; and the limit state with a gap for neutral operators.
+Missing: Lemma 1 with the connection probability, (1.2) for a general `Y`, section 3, and with them Theorems 2 and 3; and the limit state with a gap for neutral operators.

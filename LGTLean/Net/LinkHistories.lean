@@ -34,8 +34,8 @@ Results:
   `4 #flat + #mixed + 4 #excited ≤ 2 #ordered` at each time. Here a plaquette is mixed if it has
   links of both types, and excited if all its links are of the ordered type and it is not flat.
 * `LGT.LinkHistory.cell_cases`: **the reasons for a bad cell.** A plaquette between two times is a
-  good cell if all its links have the same values and it is flat at both times, or all have
-  different values and it is not flat at both times. If it is neither, there is a marked cut, or a
+  good cell if its links do not change and it is flat all the time, or if all links have different
+  values at the two times and it is never flat between them. If it is neither, there is a marked cut, or a
   mixed or an excited plaquette during the whole time, or a link of the disordered type without a
   cut, or one that returns to its value at a cut.
 
@@ -343,17 +343,17 @@ theorem energy_le (h4 : ∀ p, #(bd p) = 4) (h2 : ∀ e, #(univ.filter fun p ↦
 
 /-! ### Bad cells -/
 
-/-- All links have the same values at the two times, and the plaquette is flat at both. -/
+/-- No link changes its value between the two times, and the plaquette is flat all the time. -/
 def IsOrderedCell (p : P) (a b : ℕ) : Prop :=
-  (∀ e ∈ bd p, H.config b e = H.config a e) ∧ flat p (H.config a) ∧ flat p (H.config b)
+  ∀ t, a ≤ t → t ≤ b → (∀ e ∈ bd p, H.config t e = H.config a e) ∧ flat p (H.config t)
 
-/-- All links have different values at the two times, and the plaquette is not flat at both. -/
+/-- All links have different values at the two times, and the plaquette is never flat between. -/
 def IsDisorderedCell (p : P) (a b : ℕ) : Prop :=
-  (∀ e ∈ bd p, H.config b e ≠ H.config a e) ∧ ¬ flat p (H.config a) ∧ ¬ flat p (H.config b)
+  (∀ e ∈ bd p, H.config b e ≠ H.config a e) ∧ ∀ t, a ≤ t → t ≤ b → ¬ flat p (H.config t)
 
 /-- **The reasons for a bad cell.** -/
 theorem cell_cases (hflat : ∀ p g g', (∀ e ∈ bd p, g e = g' e) → flat p g → flat p g') {p : P}
-    {a b : ℕ} (hab : a ≤ b) (hb : b ≤ R) (ho : ¬ H.IsOrderedCell bd flat p a b)
+    {a b : ℕ} (hb : b ≤ R) (ho : ¬ H.IsOrderedCell bd flat p a b)
     (hd : ¬ H.IsDisorderedCell bd flat p a b) :
     -- a marked cut
     (∃ e ∈ bd p, ∃ t, a ≤ t ∧ t < b ∧ (e, t) ∈ H.marked bd flat) ∨
@@ -392,8 +392,8 @@ theorem cell_cases (hflat : ∀ p g g', (∀ e ∈ bd p, g e = g' e) → flat p 
   · -- all links are of the ordered type: the configuration is constant
     have hc : ∀ t, a ≤ t → t ≤ b → ∀ e ∈ bd p, H.config t e = H.config a e := fun t h1 h2 e he ↦
       Uncut.config_eq (fun k h3 h4 ↦ hun e he (hO e he) k h3 (h4.trans_le h2)) h1
-    have hf : ¬ flat p (H.config a) := fun h ↦ ho ⟨hc b hab le_rfl, h,
-      hflat p _ _ (fun e he ↦ (hc b hab le_rfl e he).symm) h⟩
+    have hf : ¬ flat p (H.config a) := fun h ↦ ho fun t h1 h2 ↦ ⟨hc t h1 h2,
+      hflat p _ _ (fun e he ↦ (hc t h1 h2 e he).symm) h⟩
     exact .inr (.inl fun t h1 h2 ↦ mem_filter.2 ⟨mem_univ _,
       fun e he ↦ (hty e he t h1 h2).2 (hO e he), fun h ↦ hf (hflat p _ _ (hc t h1 h2) h)⟩)
   push Not at hO
@@ -410,7 +410,7 @@ theorem cell_cases (hflat : ∀ p g g', (∀ e ∈ bd p, g e = g' e) → flat p 
     hD' e₁ he₁ t h1 h2 (isOrdered_of_flat (h2.trans hb) he₁ h)
   obtain ⟨e, he, h3⟩ : ∃ e ∈ bd p, H.config b e = H.config a e := by
     by_contra! h
-    exact hd ⟨h, hnf a le_rfl hab, hnf b hab le_rfl⟩
+    exact hd ⟨h, hnf⟩
   rcases H.exists_last_cut e b with h5 | ⟨k, hk, h5, h6⟩
   · exact .inr (.inr (.inl ⟨e, he, hD' e he, fun k _ h7 ↦ h5 k (Nat.zero_le _) h7⟩))
   by_cases hka : a ≤ k
