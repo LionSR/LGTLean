@@ -228,6 +228,7 @@ import LGTLean.Examples.HiggsStringBreaking
 import LGTLean.Examples.HistoryBadCells
 import LGTLean.Examples.HistoryChessboard
 import LGTLean.Examples.HistoryCoexistence
+import LGTLean.Examples.HistoryPressure
 import LGTLean.Examples.HistoryTwoTimes
 import LGTLean.Examples.HoppingNumbers
 import LGTLean.Examples.InvariantVacuumU1
@@ -257,6 +258,7 @@ import LGTLean.Examples.IsingTorusOrder
 import LGTLean.Examples.IsingTraceBounds
 import LGTLean.Examples.IsingTwoTimes
 import LGTLean.Examples.LargeGroupCrossover
+import LGTLean.Examples.LargeGroupTransition
 import LGTLean.Examples.LightQuarks
 import LGTLean.Examples.LinkEnergyBound
 import LGTLean.Examples.LoopLawElectric
@@ -616,6 +618,7 @@ import LGTLean.Examples.ThermalWilsonLoopsTorus
 import LGTLean.Examples.ThetaModular
 import LGTLean.Examples.TorusAddedInteraction
 import LGTLean.Examples.TorusDeconfinedInformation
+import LGTLean.Examples.TorusEnergyDensity
 import LGTLean.Examples.TorusEveryGroup
 import LGTLean.Examples.TorusFermionAreaLaw
 import LGTLean.Examples.TorusFermionElectric
@@ -1850,7 +1853,9 @@ import LGTLean.Net.LineInsertion
 import LGTLean.Net.LinePercolation
 import LGTLean.Net.LinkHistories
 import LGTLean.Net.LinkHistorySum
+import LGTLean.Net.LinkPotential
 import LGTLean.Net.LinkRemoval
+import LGTLean.Net.LinkStep
 import LGTLean.Net.LinkingWeights
 import LGTLean.Net.LocalCore
 import LGTLean.Net.LocalFlow
@@ -1961,6 +1966,7 @@ import LGTLean.Net.PolymerNetwork
 import LGTLean.Net.PolymerSums
 import LGTLean.Net.PolymerTruncation
 import LGTLean.Net.PolynomialFock
+import LGTLean.Net.PositiveEigenvector
 import LGTLean.Net.PottsCharges
 import LGTLean.Net.PottsCounting
 import LGTLean.Net.PottsOrder

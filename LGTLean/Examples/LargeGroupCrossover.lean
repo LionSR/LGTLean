@@ -35,10 +35,10 @@ Let `G` be a finite group with `q` elements, abelian or not, `L ≥ 2`, and on t
 give the upper bound. For the crossover the lower bound at other couplings is applied to the ground
 state.
 
-**Scope.** This is not a phase transition: at finite `q` the number of the excited links may change
-continuously in a window of the width of the order `b/√q` about `a = b/2`. That it jumps for large
-`q` is expected, and not proved here; see
-`docs/conjectures/large_group_quantum_transition.md`.
+**Scope.** This is not a phase transition: at one finite `q` these bounds allow the number of the
+excited links to change continuously in a window of the width of the order `b/√q` about `a = b/2`.
+That the slope of the energy jumps for all large `q` is
+`LGT.GroupElement.exists_corner_large_group` in `LGTLean/Examples/LargeGroupTransition.lean`.
 -/
 
 open Finset
@@ -238,6 +238,64 @@ theorem mem_torusPhysical_iff
   rw [torusPhysical, GaugeSystem.mem_physical_iff, gauge_invariant_iff]
   exact ⟨fun h k g ↦ h k (fun _ ↦ (), g), fun h k p ↦ h k p.2⟩
 
+/-- The gauge-invariant states as wave functions. -/
+def wavePhysical (G : Type*) [Group G] [Fintype G] [DecidableEq G] (L : ℕ) [NeZero L] :
+    Submodule ℂ (EuclideanSpace ℂ ((ZMod L × ZMod L) × Bool → G)) :=
+  (torusPhysical G L).map (waveEquiv G _ _).toLinearMap
+
+theorem mem_wavePhysical_iff (x : 𝓗) :
+    x ∈ wavePhysical G L ↔ (waveEquiv G _ _).symm x ∈ torusPhysical G L := by
+  rw [wavePhysical, Submodule.mem_map]
+  exact ⟨fun ⟨y, hy, h⟩ ↦ by rw [← h]; simpa using hy,
+    fun h ↦ ⟨_, h, (waveEquiv G _ _).apply_symm_apply x⟩⟩
+
+theorem toLp_mem_wavePhysical {F : ((ZMod L × ZMod L) × Bool → G) → ℂ}
+    (hF : ∀ k g, F (gaugeAct (Λ := squareTorus L) k g) = F g) :
+    WithLp.toLp 2 F ∈ wavePhysical G L := by
+  rw [mem_wavePhysical_iff, mem_torusPhysical_iff]
+  have h1 : ∀ g, groupFun G _ _ ((waveEquiv G (ZMod L × ZMod L) ((ZMod L × ZMod L) × Bool)).symm
+      (WithLp.toLp 2 F)) g = F g := fun g ↦
+    congrFun (congrArg WithLp.ofLp ((waveEquiv G _ _).apply_symm_apply (WithLp.toLp 2 F))) g
+  simpa only [h1] using hF
+
+/-- **There is a gauge-invariant ground state, and its energy is the least mean energy of the
+gauge-invariant states**, for all real couplings. -/
+theorem exists_isGroundState (G : Type*) [Group G] [Fintype G] [DecidableEq G] (L : ℕ) [NeZero L]
+    (a b : ℝ) : ∃ (E₀ : ℝ) (φ : PureState ℂ G (ZMod L × ZMod L) ((ZMod L × ZMod L) × Bool)),
+      IsGroundState a b E₀ φ ∧ ∀ ψ ∈ torusPhysical G L, ψ ≠ 0 →
+        E₀ ≤ a * excitedLinks ψ + b * excitedPlaquettes ψ := by
+  set U := waveEquiv G (ZMod L × ZMod L) ((ZMod L × ZMod L) × Bool) with hU
+  have hTU : ∀ x, waveHamiltonian (squareTorus L) (torusPlaquettes L) a b x =
+      U (torusProjectionHamiltonian G L a b (U.symm x)) := fun x ↦ by
+    rw [waveEquiv_projectionHamiltonian, ← hU, U.apply_symm_apply]
+  have hinv : ∀ x ∈ wavePhysical G L,
+      waveHamiltonian (squareTorus L) (torusPlaquettes L) a b x ∈ wavePhysical G L :=
+    fun x hx ↦ by
+      rw [mem_wavePhysical_iff, hTU, U.symm_apply_apply]
+      have h1 := (mem_wavePhysical_iff x).1 hx
+      exact add_mem (GaugeSystem.KogutSusskind.mapsTo_physical _ _ h1)
+        (Submodule.smul_mem _ _ h1)
+  have hW0 : wavePhysical G L ≠ ⊥ := fun h ↦ by
+    have h1 := toLp_mem_wavePhysical (G := G) (L := L) (F := fun _ ↦ 1) fun _ _ ↦ rfl
+    rw [h, Submodule.mem_bot] at h1
+    exact one_ne_zero (congrFun (congrArg WithLp.ofLp h1) 1)
+  obtain ⟨E₀, x, hxW, hx0, hx, hmin⟩ := exists_lowest
+    (isSymmetric_waveHamiltonian (squareTorus L) (torusPlaquettes L) a b) hinv hW0
+  have hφ0 : U.symm x ≠ 0 := fun h ↦ hx0 (U.symm.map_eq_zero_iff.1 h)
+  have hφ : torusProjectionHamiltonian G L a b (U.symm x) = (E₀ : ℂ) • U.symm x := by
+    apply U.injective
+    rw [← hTU, hx, map_smul, U.apply_symm_apply]
+  have hmean : ∀ ψ ∈ torusPhysical G L, ψ ≠ 0 →
+      E₀ ≤ a * excitedLinks ψ + b * excitedPlaquettes ψ := fun ψ hψ hψ0 ↦ by
+    have hn := norm_wave_pos hψ0
+    rw [excitedLinks, excitedPlaquettes, ← mul_div_assoc, ← mul_div_assoc, ← add_div,
+      le_div_iff₀ hn]
+    have h1 := hmin _ (Submodule.mem_map_of_mem hψ)
+    rw [inner_waveHamiltonian] at h1
+    exact h1
+  exact ⟨E₀, U.symm x, ⟨(mem_wavePhysical_iff x).1 hxW, hφ0, hφ, fun ψ hψ hψ0 μ hμ ↦
+    ⟨_, energy_eq hψ0 hμ, hmean ψ hψ hψ0⟩⟩, hmean⟩
+
 /-- **The lowest energy for a group of large order.** There is a gauge-invariant ground state, its
 energy is between `L² (min (2a) b - √(2ab/q))` and `L² min (2a) b`, and every eigenvector, gauge
 invariant or not, has at least the energy of the lower bound. -/
@@ -254,27 +312,18 @@ theorem exists_groundEnergy_large_group (hL : 2 ≤ L) {a b : ℝ} (ha : 0 ≤ a
         ∃ x : ℝ, μ = x ∧ L ^ 2 * (min (2 * a) b - √(2 * a * b / Fintype.card G)) ≤ x :=
     fun ψ hψ μ hμ ↦ ⟨_, energy_eq hψ hμ, le_excited hL ha hb hψ⟩
   refine ⟨?_, hlow⟩
-  set U := waveEquiv G (ZMod L × ZMod L) ((ZMod L × ZMod L) × Bool) with hU
-  set W : Submodule ℂ 𝓗 := (torusPhysical G L).map U.toLinearMap with hW
-  have hWmem : ∀ x : 𝓗, x ∈ W ↔ U.symm x ∈ torusPhysical G L := fun x ↦ by
-    rw [hW, Submodule.mem_map]
-    exact ⟨fun ⟨y, hy, h⟩ ↦ by rw [← h]; simpa using hy, fun h ↦ ⟨_, h, U.apply_symm_apply x⟩⟩
-  have hTU : ∀ x, waveHamiltonian (squareTorus L) (torusPlaquettes L) a b x =
-      U (torusProjectionHamiltonian G L a b (U.symm x)) := fun x ↦ by
-    rw [waveEquiv_projectionHamiltonian, ← hU, U.apply_symm_apply]
-  have hinv : ∀ x ∈ W, waveHamiltonian (squareTorus L) (torusPlaquettes L) a b x ∈ W :=
-    fun x hx ↦ by
-      rw [hWmem, hTU, U.symm_apply_apply]
-      have h1 := (hWmem x).1 hx
-      exact add_mem (GaugeSystem.KogutSusskind.mapsTo_physical _ _ h1)
-        (Submodule.smul_mem _ _ h1)
+  obtain ⟨E₀, φ, hφ, hmean⟩ := exists_isGroundState G L a b
   -- the two trial states
-  have hmemW : ∀ F : ((ZMod L × ZMod L) × Bool → G) → ℂ,
-      (∀ k g, F (gaugeAct (Λ := squareTorus L) k g) = F g) → WithLp.toLp 2 F ∈ W := fun F hF ↦ by
-    rw [hWmem, mem_torusPhysical_iff]
-    have h1 : ∀ g, groupFun G _ _ (U.symm (WithLp.toLp 2 F)) g = F g := fun g ↦ by
-      rw [← waveEquiv_apply, ← hU, U.apply_symm_apply]
-    simpa only [h1] using hF
+  set U := waveEquiv G (ZMod L × ZMod L) ((ZMod L × ZMod L) × Bool) with hU
+  have hmin' : ∀ y ∈ wavePhysical G L, 0 < ‖y‖ ^ 2 → E₀ * ‖y‖ ^ 2 ≤
+      a * fluxForm y + b * vortexForm (squareTorus L) (torusPlaquettes L) y := fun y hy hn ↦ by
+    have h1 := hmean _ ((mem_wavePhysical_iff y).1 hy) fun h ↦ by
+      rw [LinearEquiv.map_eq_zero_iff] at h
+      rw [h, norm_zero] at hn
+      norm_num at hn
+    rw [excitedLinks, excitedPlaquettes, ← hU, U.apply_symm_apply, ← mul_div_assoc, ← mul_div_assoc,
+      ← add_div, le_div_iff₀ hn] at h1
+    exact h1
   set f₁ : 𝓗 := WithLp.toLp 2 fun _ ↦ 1 with hf₁
   set f₂ : 𝓗 := WithLp.toLp 2 fun g ↦ open scoped Classical in
     if IsFlat (torusPlaquettes L) g then 1 else 0 with hf₂
@@ -285,8 +334,8 @@ theorem exists_groundEnergy_large_group (hL : 2 ≤ L) {a b : ℝ} (ha : 0 ≤ a
   have h₂ : 0 < ‖f₂‖ ^ 2 := hne _ (ite_eq_left fun v ↦ by
     rw [holonomy_squarePlaquette]
     simp)
-  have hf₁W : f₁ ∈ W := hmemW _ fun _ _ ↦ rfl
-  have hf₂W : f₂ ∈ W := hmemW _ fun k g ↦ by
+  have hf₁W : f₁ ∈ wavePhysical G L := toLp_mem_wavePhysical fun _ _ ↦ rfl
+  have hf₂W : f₂ ∈ wavePhysical G L := toLp_mem_wavePhysical fun k g ↦ by
     have h1 := isFlat_gaugeAct_iff (Λ := squareTorus L) (torusPlaquettes L) k g
     by_cases h : IsFlat (torusPlaquettes L) g
     · rw [ite_eq_left h, ite_eq_left (h1.2 h)]
@@ -306,41 +355,21 @@ theorem exists_groundEnergy_large_group (hL : 2 ≤ L) {a b : ℝ} (ha : 0 ≤ a
         · rfl
         · exact (ite_eq_right fun h3 ↦ h2 (h3 v)).symm
       rw [h1, sub_self]
-  have hW0 : W ≠ ⊥ := fun h ↦ by
-    rw [h, Submodule.mem_bot] at hf₁W
-    rw [hf₁W, norm_zero] at h₁
-    norm_num at h₁
-  obtain ⟨E₀, x, hxW, hx0, hx, hmin⟩ := exists_lowest
-    (isSymmetric_waveHamiltonian (squareTorus L) (torusPlaquettes L) a b) hinv hW0
-  have hmin' : ∀ y ∈ W, E₀ * ‖y‖ ^ 2 ≤
-      a * fluxForm y + b * vortexForm (squareTorus L) (torusPlaquettes L) y := fun y hy ↦ by
-    have h1 := hmin y hy
-    rw [inner_waveHamiltonian] at h1
-    exact h1
-  have hφ0 : U.symm x ≠ 0 := fun h ↦ hx0 (U.symm.map_eq_zero_iff.1 h)
-  have hφ : torusProjectionHamiltonian G L a b (U.symm x) = (E₀ : ℂ) • U.symm x := by
-    apply U.injective
-    rw [← hTU, hx, map_smul, U.apply_symm_apply]
-  refine ⟨E₀, U.symm x, ⟨(hWmem x).1 hxW, hφ0, hφ, fun ψ hψ hψ0 μ hμ ↦ ?_⟩, ?_, ?_⟩
-  · refine ⟨_, energy_eq hψ0 hμ, ?_⟩
-    have hn := norm_wave_pos hψ0
-    rw [excitedLinks, excitedPlaquettes, ← mul_div_assoc, ← mul_div_assoc, ← add_div,
-      le_div_iff₀ hn]
-    exact hmin' _ (Submodule.mem_map_of_mem hψ)
-  · obtain ⟨y, hy, h1⟩ := hlow _ hφ0 _ hφ
+  refine ⟨E₀, φ, hφ, ?_, ?_⟩
+  · obtain ⟨y, hy, h1⟩ := hlow _ hφ.ne_zero _ hφ.energy
     have h2 : E₀ = y := by exact_mod_cast hy
     rwa [h2]
   · have hL2 : (0 : ℝ) ≤ L ^ 2 := sq_nonneg _
     rw [mul_min_of_nonneg _ _ hL2, le_min_iff]
     constructor
-    · have h1 := hmin' f₂ hf₂W
+    · have h1 := hmin' f₂ hf₂W h₂
       have h2 := (fluxForm_mem f₂).2
       rw [card_links] at h2
       rw [hvortex, mul_zero, add_zero] at h1
       refine le_of_mul_le_mul_right (h1.trans ?_) h₂
       calc a * fluxForm f₂ ≤ a * (2 * L ^ 2 * ‖f₂‖ ^ 2) := mul_le_mul_of_nonneg_left h2 ha
         _ = _ := by ring
-    · have h1 := hmin' f₁ hf₁W
+    · have h1 := hmin' f₁ hf₁W h₁
       have h2 := (vortexForm_mem (squareTorus L) (torusPlaquettes L) f₁).2
       rw [card_plaquettes] at h2
       rw [hflux, mul_zero, zero_add] at h1
