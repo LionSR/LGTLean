@@ -152,6 +152,23 @@ theorem constraint_congr {lo hi : Fin 3 → ℕ} {e : BoxPlaq n ⊕ BoxLink n} (
   · rw [mem_constraint_inr] at hσ ⊢
     rw [← hσ, hl l (mem_singleton_self l)]
 
+/-- **The outside of a good shell can be changed**: a configuration that satisfies the open
+conditions of `η` outside of `K` agrees on the links of `K` with one that satisfies those of `η'`,
+if `η` and `η'` agree in the shell and it is good. -/
+theorem exists_solution_of_isGood {lo hi lo' hi' : Fin 3 → ℕ} (hn : ∀ j, hi' j ≤ n j)
+    (hK : ∀ j, lo' j < lo j ∧ hi j < hi' j) {η η' : Finset (BoxPlaq n ⊕ BoxLink n)}
+    (hη : η ∩ (cellsIn lo' hi' \ cellsIn lo hi) ∈ goodShells lo hi lo' hi')
+    (h : η ∩ (cellsIn lo' hi' \ cellsIn lo hi) = η' ∩ (cellsIn lo' hi' \ cellsIn lo hi))
+    {σ : BoxLink n → B} (hσ : σ ∈ solutions (constraint B) (η \ cellsIn lo hi)) :
+    ∃ σ' ∈ solutions (constraint B) (η' \ cellsIn lo hi), ∀ l ∈ linksIn lo hi, σ' l = σ l := by
+  obtain ⟨h1, h2⟩ := shell_elements (η := η) rfl
+  obtain ⟨h3, h4⟩ := shell_elements h.symm
+  have h0 : ∀ ζ : Finset (BoxPlaq n ⊕ BoxLink n),
+      plaqsIn lo hi ⊆ {p | .inl p ∉ ζ ∨ p ∈ plaqsIn lo hi} := fun ζ p hp ↦ .inr hp
+  have key := groupSpan_inf_eq_of_isGood (AddChar B ℂ) hn hK (h0 η) (h0 η') h1 h3 h2 h4 hη
+  obtain ⟨σ', h5, h6⟩ := exists_eq_on (key.ge.trans inf_le_left) (mem_solutions_outer.1 hσ)
+  exact ⟨σ', mem_solutions_outer.2 h5, h6⟩
+
 /-- **A good shell determines the conditional law, for every finite abelian group `B`.** `p` are any
 probabilities, `η` and `η'` two sets of open elements that agree in the shell `K' \ K`. If the shell
 is good, the conditional means of a function of the elements of `K`, given all elements outside, are

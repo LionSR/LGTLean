@@ -8,7 +8,7 @@ import LGTLean.Examples.AbelianClusterTraces
 import LGTLean.Examples.AbelianOrderEnds
 
 /-!
-# Topological order of a finite abelian gauge theory in a second field, up to the critical point
+# The low levels of a finite abelian gauge theory in a second field
 
 `G` is a finite abelian group with `q > 1` elements, on the links of the `L × L` torus. On **all**
 functions of the configurations `g` of the links
@@ -25,10 +25,11 @@ mean over the gauge transformations at `v`, and `P'_e` the multiplication with `
   such that for all `0 < a ≤ a'`, `0 ≤ h ≤ h₀` and `L ≥ L₀` the operator `H` has `q²` linearly
   independent eigenvectors with energies within `e^{-c L}` of a number `E₀`, and every other
   eigenvector is a combination of them or has an energy of at least `E₀ + g`.**
-* `LGT.AbelianFields.exists_twoFieldOrder`: **so this holds for every `a' < λ b`, `λ` the critical
-  ratio of the topological order at `h = 0`** (`LGT.AbelianPotts.exists_criticalRatio`).
+* `LGT.AbelianFields.exists_scaled_decay`: the hypothesis holds, for a multiple of the couplings,
+  whenever the dual clusters decay at `a' / b`.
 
-Only `h ≥ 0` is covered. Nothing is said about local operators for `h > 0`, nor at `a = λ b`.
+`LGT.AbelianFields.exists_twoFieldOrder` (`LGTLean/Examples/AbelianLocalOrder.lean`) adds the local
+operators and states the result up to the critical ratio. Only `h ≥ 0` is covered.
 
 *Proof.* At `h = 0` the traces of `e^{-u H}` at the times `u = L, 2 L, 3 L` are `q² e^{-u E}` up to
 an exponentially small relative error (`LGT.AbelianFields.exists_chargedTrace`). The mean of `P'_e`
@@ -216,8 +217,12 @@ theorem exists_matrixLevels {a' b J κ : ℝ}
       L₀ ≤ L → ∀ a ∈ Set.Ioc 0 a', ∀ h ∈ Set.Icc 0 h₀,
         ∃ (x₀ : ℝ) (S : Finset (TorusLink L L → G)), S.card = Fintype.card G ^ 2 ∧
           (∀ i ∈ S, |(isHermitian_fieldMatrix (G := G) (L := L) a b J h).eigenvalues i - x₀| ≤
-            Real.exp (-(c * L))) ∧
-          ∀ i ∉ S, (isHermitian_fieldMatrix (G := G) (L := L) a b J h).eigenvalues i ≤ x₀ - c := by
+            Real.exp (-(c * L)) ∧ 1 / 2 ≤ Real.exp (L *
+              ((isHermitian_fieldMatrix (G := G) (L := L) a b J h).eigenvalues i - x₀))) ∧
+          (∀ i ∉ S,
+            (isHermitian_fieldMatrix (G := G) (L := L) a b J h).eigenvalues i ≤ x₀ - c) ∧
+          ∑ i, Real.exp (L * ((isHermitian_fieldMatrix (G := G) (L := L) a b J h).eigenvalues i -
+            x₀)) ^ 2 ≤ 2 * (Fintype.card G : ℝ) ^ 2 := by
   obtain ⟨A₁, c₁, hA₁, hc₁, L₁, hest⟩ := exists_chargedTrace H hκ hb hJ
   obtain ⟨h₀, C₂, c₂, hh₀, hC₂, hc₂, L₂, hst⟩ := exists_unitStability H ha' hb hJ hκ
   set c := min c₁ c₂ with hc
@@ -306,13 +311,14 @@ theorem exists_matrixLevels {a' b J κ : ℝ}
       (mul_le_mul_of_nonneg_left (by linarith) (by linarith)).trans
         (mul_le_mul_of_nonneg_right (by linarith) (by linarith))
     linarith
-  obtain ⟨Λ', S, hcard, hnear, hfar, -⟩ := TraceSpectrum.exists_levels_of_mean
+  obtain ⟨Λ', S, hcard, hnear, hfar, hpow⟩ := TraceSpectrum.exists_levels_of_mean
     (isHermitian_chargedMatrix (G := G) (L := L) a b J) isHermitian_sum_linkUnit hL0 hh hε0 h0 h1
       hδ' (by linarith)
   set x := (isHermitian_fieldMatrix (G := G) (L := L) a b J h).eigenvalues with hx
   replace hnear : ∀ i ∈ S, (1 - Real.exp (L * x i - Λ')) ^ 2 ≤ 8 * (1 / 400 * q ^ 2) := hnear
   replace hfar : ∀ i ∉ S, Real.exp (L * x i - Λ') ≤ 16 * (1 / 400 * q ^ 2) := hfar
-  refine ⟨Λ' / L, S, hcard, fun i hi ↦ ?_, fun i hi ↦ ?_⟩
+  have hxΛ : ∀ i, L * (x i - Λ' / L) = L * x i - Λ' := fun i ↦ by field_simp
+  refine ⟨Λ' / L, S, hcard, fun i hi ↦ ⟨?_, ?_⟩, fun i hi ↦ ?_, ?_⟩
   · have h2 : |1 - Real.exp (L * x i - Λ')| ≤ q / 2 := by
       refine abs_le_of_sq_le_sq ?_ (by positivity)
       have h3 := hnear i hi
@@ -321,6 +327,12 @@ theorem exists_matrixLevels {a' b J κ : ℝ}
     have h4 : x i - Λ' / L = (L * x i - Λ') / L := by field_simp
     rw [h4, abs_div, abs_of_pos hLpos, div_le_iff₀ hLpos]
     nlinarith
+  · rw [hxΛ]
+    have h2 : |1 - Real.exp (L * x i - Λ')| ≤ q / 2 := by
+      refine abs_le_of_sq_le_sq ?_ (by positivity)
+      have h3 := hnear i hi
+      nlinarith [sq_nonneg q]
+    linarith [(abs_le.1 h2).2]
   · have h2 : Real.exp (L * x i - Λ') ≤ Real.exp (-(c / 4 * L)) := by
       refine (hfar i hi).trans ?_
       rw [← hq]
@@ -328,6 +340,12 @@ theorem exists_matrixLevels {a' b J κ : ℝ}
     have h3 := Real.exp_le_exp.1 h2
     have h4 : Λ' / L - c / 4 = (Λ' - c / 4 * L) / L := by field_simp
     rw [h4, le_div_iff₀ hLpos]
+    linarith
+  · have h2 := (abs_le.1 (hpow 2 one_le_two (by norm_num))).2
+    replace h2 : ∑ i, Real.exp (L * x i - Λ') ^ 2 - N ≤ 1 / 400 * q ^ 2 := h2
+    have h3 : N = (Fintype.card G : ℝ) ^ 2 := by rw [hN]; push_cast; rfl
+    simp only [hxΛ]
+    rw [← h3]
     linarith
 
 /-! ### The operator -/
@@ -392,31 +410,40 @@ theorem twoFieldOperator_eq {L : ℕ} [NeZero L] (a b J h : ℝ) (f : (TorusLink
   ring
 
 variable (G) in
-/-- **`q²` low levels on the `L × L` torus**: `q²` independent eigenvectors with energies within
+/-- The functions `ψ_i` are `q²` independent eigenvectors with the energies `E_i`, within
 `C e^{-c L}` of `E₀`, and all eigenvectors outside of their span have an energy of at least
 `E₀ + g`. -/
-def HasLowLevels (L : ℕ) [NeZero L] (a b J h C c g : ℝ) : Prop :=
-  ∃ (E₀ : ℝ) (E : Fin (Fintype.card G ^ 2) → ℝ)
-    (ψ : Fin (Fintype.card G ^ 2) → (TorusLink L L → G) → ℂ), LinearIndependent ℂ ψ ∧
+def AreLowLevels (L : ℕ) [NeZero L] (a b J h C c g E₀ : ℝ) (E : Fin (Fintype.card G ^ 2) → ℝ)
+    (ψ : Fin (Fintype.card G ^ 2) → (TorusLink L L → G) → ℂ) : Prop :=
+  LinearIndependent ℂ ψ ∧
     (∀ i, twoFieldOperator G L a b J h (ψ i) = (E i : ℂ) • ψ i ∧
       |E i - E₀| ≤ C * Real.exp (-(c * L))) ∧
     ∀ φ, φ ≠ 0 → ∀ μ : ℂ, twoFieldOperator G L a b J h φ = μ • φ →
       ∃ x : ℝ, μ = x ∧ (φ ∈ Submodule.span ℂ (Set.range ψ) ∨ E₀ + g ≤ x)
 
-/-- **Topological order in a second field**, for decaying clusters of the dual Potts model. See the
-module docstring. -/
-theorem exists_lowLevels {a' b J κ : ℝ}
-    (H : SpaceTime.HasDecay (AbelianPotts.Dual G) 2 a' b κ) (ha' : 0 < a') (hb : 0 < b)
-    (hJ : 0 < J) (hκ : 0 < κ) : ∃ h₀ c : ℝ, 0 < h₀ ∧ 0 < c ∧ ∃ L₀ : ℕ, ∀ (L : ℕ) [NeZero L],
-      L₀ ≤ L → ∀ a ∈ Set.Ioc 0 a', ∀ h ∈ Set.Icc 0 h₀, HasLowLevels G L a b J h 1 c c := by
-  obtain ⟨h₀, c, hh₀, hc, L₀, hlev⟩ := exists_matrixLevels H ha' hb hJ hκ
-  refine ⟨h₀, c, hh₀, hc, L₀, fun L _ hL a ha h hh ↦ ?_⟩
-  obtain ⟨x₀, S, hcard, hnear, hfar⟩ := hlev L hL a ha h hh
+variable (G) in
+/-- **`q²` low levels on the `L × L` torus**: `q²` independent eigenvectors with energies within
+`C e^{-c L}` of `E₀`, and all eigenvectors outside of their span have an energy of at least
+`E₀ + g`. -/
+def HasLowLevels (L : ℕ) [NeZero L] (a b J h C c g : ℝ) : Prop :=
+  ∃ (E₀ : ℝ) (E : Fin (Fintype.card G ^ 2) → ℝ)
+    (ψ : Fin (Fintype.card G ^ 2) → (TorusLink L L → G) → ℂ), AreLowLevels G L a b J h C c g E₀ E ψ
+
+/-- The low levels from the eigenvalues of the matrix. -/
+theorem areLowLevels_of_matrix {L : ℕ} [NeZero L] {a b J h c x₀ : ℝ}
+    {S : Finset (TorusLink L L → G)}
+    (hnear : ∀ i ∈ S, |(isHermitian_fieldMatrix (G := G) (L := L) a b J h).eigenvalues i - x₀| ≤
+      Real.exp (-(c * L)))
+    (hfar : ∀ i ∉ S,
+      (isHermitian_fieldMatrix (G := G) (L := L) a b J h).eigenvalues i ≤ x₀ - c)
+    (σ : Fin (Fintype.card G ^ 2) ≃ S) :
+    AreLowLevels G L a b J h 1 c c ((2 * a + b + J + 2 * h) * L ^ 2 - x₀)
+      (fun j ↦ (2 * a + b + J + 2 * h) * L ^ 2 -
+        (isHermitian_fieldMatrix (G := G) (L := L) a b J h).eigenvalues (σ j))
+      fun j ↦ (isHermitian_fieldMatrix (G := G) (L := L) a b J h).complexEigenfunction (σ j) := by
   set hM := isHermitian_fieldMatrix (G := G) (L := L) a b J h with hMdef
   set K : ℝ := (2 * a + b + J + 2 * h) * L ^ 2 with hK
-  let σ : Fin (Fintype.card G ^ 2) ≃ S := (S.equivFinOfCardEq hcard).symm
-  refine ⟨K - x₀, fun j ↦ K - hM.eigenvalues (σ j), fun j ↦ hM.complexEigenfunction (σ j),
-    hM.linearIndependent_complexEigenfunction.comp _ (Subtype.val_injective.comp σ.injective),
+  refine ⟨hM.linearIndependent_complexEigenfunction.comp _ (Subtype.val_injective.comp σ.injective),
     fun j ↦ ⟨?_, ?_⟩, fun φ hφ μ hμ ↦ ?_⟩
   · rw [twoFieldOperator_eq, hM.mulVec_complexEigenfunction, ← sub_smul, ← Complex.ofReal_sub]
   · rw [one_mul, sub_sub_sub_cancel_left, abs_sub_comm]
@@ -449,12 +476,25 @@ theorem exists_lowLevels {a' b J κ : ℝ}
       rw [h6]
       linarith
 
+/-- **Topological order in a second field**, for decaying clusters of the dual Potts model. See the
+module docstring. -/
+theorem exists_lowLevels {a' b J κ : ℝ}
+    (H : SpaceTime.HasDecay (AbelianPotts.Dual G) 2 a' b κ) (ha' : 0 < a') (hb : 0 < b)
+    (hJ : 0 < J) (hκ : 0 < κ) : ∃ h₀ c : ℝ, 0 < h₀ ∧ 0 < c ∧ ∃ L₀ : ℕ, ∀ (L : ℕ) [NeZero L],
+      L₀ ≤ L → ∀ a ∈ Set.Ioc 0 a', ∀ h ∈ Set.Icc 0 h₀, HasLowLevels G L a b J h 1 c c := by
+  obtain ⟨h₀, c, hh₀, hc, L₀, hlev⟩ := exists_matrixLevels H ha' hb hJ hκ
+  refine ⟨h₀, c, hh₀, hc, L₀, fun L _ hL a ha h hh ↦ ?_⟩
+  obtain ⟨x₀, S, hcard, hnear, hfar, -⟩ := hlev L hL a ha h hh
+  exact ⟨_, _, _, areLowLevels_of_matrix (fun i hi ↦ (hnear i hi).1) hfar
+    (S.equivFinOfCardEq hcard).symm⟩
+
 /-! ### Up to the critical point -/
 
 /-- The levels of a multiple of the Hamiltonian. -/
-theorem HasLowLevels.of_mul {L : ℕ} [NeZero L] {a b J h C c g r : ℝ} (hr : 0 < r)
-    (H : HasLowLevels G L (r * a) (r * b) (r * J) (r * h) C c g) :
-    HasLowLevels G L a b J h (C / r) c (g / r) := by
+theorem AreLowLevels.of_mul {L : ℕ} [NeZero L] {a b J h C c g r E₀ : ℝ}
+    {E : Fin (Fintype.card G ^ 2) → ℝ} {ψ : Fin (Fintype.card G ^ 2) → (TorusLink L L → G) → ℂ}
+    (hr : 0 < r) (H : AreLowLevels G L (r * a) (r * b) (r * J) (r * h) C c g E₀ E ψ) :
+    AreLowLevels G L a b J h (C / r) c (g / r) (E₀ / r) (fun i ↦ E i / r) ψ := by
   have hr' : (r : ℂ) ≠ 0 := Complex.ofReal_ne_zero.2 hr.ne'
   have hop : ∀ f, twoFieldOperator G L (r * a) (r * b) (r * J) (r * h) f =
       (r : ℂ) • twoFieldOperator G L a b J h f := fun f ↦ by
@@ -465,8 +505,8 @@ theorem HasLowLevels.of_mul {L : ℕ} [NeZero L] {a b J h C c g r : ℝ} (hr : 0
   have hop' : ∀ f (z : ℂ), twoFieldOperator G L (r * a) (r * b) (r * J) (r * h) f = z • f ↔
       twoFieldOperator G L a b J h f = (z / r) • f := fun f z ↦ by
     rw [hop, div_eq_inv_mul, mul_smul, eq_inv_smul_iff₀ hr']
-  obtain ⟨E₀, E, ψ, h1, h2, h3⟩ := H
-  refine ⟨E₀ / r, fun i ↦ E i / r, ψ, h1, fun i ↦ ⟨?_, ?_⟩, fun φ hφ μ hμ ↦ ?_⟩
+  obtain ⟨h1, h2, h3⟩ := H
+  refine ⟨h1, fun i ↦ ⟨?_, ?_⟩, fun φ hφ μ hμ ↦ ?_⟩
   · rw [(hop' _ _).1 (h2 i).1]
     push_cast
     rfl
@@ -479,56 +519,28 @@ theorem HasLowLevels.of_mul {L : ℕ} [NeZero L] {a b J h C c g r : ℝ} (hr : 0
     · rw [← add_div]
       exact div_le_div_of_nonneg_right h6 hr.le
 
-variable (G) in
-/-- **Topological order in a second field up to the critical point, for every finite abelian
-gauge group.** There is a number `λ > 0` such that for all `b > 0`:
+theorem HasLowLevels.of_mul {L : ℕ} [NeZero L] {a b J h C c g r : ℝ} (hr : 0 < r)
+    (H : HasLowLevels G L (r * a) (r * b) (r * J) (r * h) C c g) :
+    HasLowLevels G L a b J h (C / r) c (g / r) := by
+  obtain ⟨E₀, E, ψ, h1⟩ := H
+  exact ⟨_, _, _, h1.of_mul hr⟩
 
-* at `h = 0`, on the gauge-invariant states, there is topological order for `0 < a < λ b` and not
-  for `a > λ b`;
-* for `J > 0` and `0 < a' < λ b` there are `h₀, C, c, g > 0` and `L₀` such that for all
-  `0 < a ≤ a'`, `0 ≤ h ≤ h₀` and `L ≥ L₀` the Hamiltonian on all states of the `L × L` torus has
-  `q²` independent eigenvectors with energies within `C e^{-c L}` of a number `E₀`, and every
-  eigenvector outside of their span has an energy of at least `E₀ + g`. -/
-theorem exists_twoFieldOrder [Nontrivial G] : ∃ lam : ℝ, 0 < lam ∧ ∀ b : ℝ, 0 < b →
-    (∀ a, 0 < a → (a < lam * b → AbelianPotts.HasTopologicalOrder G a b) ∧
-      (lam * b < a → ¬AbelianPotts.HasTopologicalOrder G a b)) ∧
-    ∀ J a' : ℝ, 0 < J → 0 < a' → a' < lam * b → ∃ h₀ C c g : ℝ, 0 < h₀ ∧ 0 < c ∧ 0 < g ∧
-      ∃ L₀ : ℕ, ∀ (L : ℕ) [NeZero L], L₀ ≤ L → ∀ a ∈ Set.Ioc 0 a', ∀ h ∈ Set.Icc 0 h₀,
-        HasLowLevels G L a b J h C c g := by
-  obtain ⟨lam, hlam, h1, h2⟩ := AbelianPotts.exists_criticalCoupling_iff (G := G) one_pos
-  refine ⟨lam, hlam, fun b hb ↦ ⟨fun a ha ↦ ⟨fun hlt ↦ ?_, fun hlt H ↦ ?_⟩,
-    fun J a' hJ ha' hlt ↦ ?_⟩⟩
-  · refine AbelianPotts.HasTopologicalOrder.of_mul (r := b⁻¹) (inv_pos.2 hb) ?_
-    rw [inv_mul_cancel₀ hb.ne']
-    refine (h1 _ (by positivity) ?_).1
-    rwa [inv_mul_lt_iff₀ hb, mul_comm]
-  · refine (h2 (b⁻¹ * a) ?_).2.1 (AbelianPotts.HasTopologicalOrder.of_mul (r := b) hb ?_)
-    · rwa [lt_inv_mul_iff₀ hb, mul_comm]
-    · rwa [mul_inv_cancel_left₀ hb.ne', mul_one]
-  · -- the decay at `(a', b)`, for a multiple of the couplings
-    have h3 : b⁻¹ * a' < lam := by rwa [inv_mul_lt_iff₀ hb, mul_comm]
-    have h4 := (h1 (b⁻¹ * a') (by positivity) h3).2
-    set t := Real.log (b⁻¹ * a' / 1) / 2 with ht
-    obtain ⟨κ, hκ, h5⟩ := SpaceTime.Decays.exists_hasDecay one_pos one_pos h4
-    rw [one_mul, one_mul] at h5
-    set r := Real.exp (-t) * b⁻¹ with hr
-    have hr0 : 0 < r := by positivity
-    have h6 : r * b = Real.exp (-t) := by rw [hr, inv_mul_cancel_right₀ hb.ne']
-    have h7 : r * a' = Real.exp t := by
-      have h8 : Real.exp t * Real.exp t = b⁻¹ * a' := by
-        rw [← Real.exp_add, ht, add_halves, div_one, Real.exp_log (by positivity)]
-      rw [hr, mul_assoc, ← h8, ← mul_assoc, ← Real.exp_add, neg_add_cancel, Real.exp_zero, one_mul]
-    obtain ⟨h₀, c, hh₀, hc, L₀, hlev⟩ := exists_lowLevels (J := r * J) h5 (Real.exp_pos _)
-      (Real.exp_pos _) (by positivity) hκ
-    refine ⟨h₀ / r, 1 / r, c, c / r, by positivity, hc, by positivity, L₀,
-      fun L _ hL a ha h hh ↦ HasLowLevels.of_mul hr0 ?_⟩
-    rw [h6]
-    refine hlev L hL (r * a) ⟨mul_pos hr0 ha.1, ?_⟩ (r * h) ⟨mul_nonneg hr0.le hh.1, ?_⟩
-    · rw [← h7]
-      exact mul_le_mul_of_nonneg_left ha.2 hr0.le
-    · rw [mul_comm]
-      exact (le_div_iff₀ hr0).1 hh.2
-
+/-- **The decay below the critical point**, for a multiple of the couplings. -/
+theorem exists_scaled_decay {a' b : ℝ} (ha' : 0 < a') (hb : 0 < b)
+    (H : SpaceTime.Decays (AbelianPotts.Dual G) 2 (Fintype.card (AbelianPotts.Dual G)) 1 1
+      (Real.log (b⁻¹ * a' / 1) / 2)) : ∃ r κ : ℝ, 0 < r ∧ 0 < κ ∧
+      SpaceTime.HasDecay (AbelianPotts.Dual G) 2 (r * a') (r * b) κ := by
+  set t := Real.log (b⁻¹ * a' / 1) / 2 with ht
+  obtain ⟨κ, hκ, h5⟩ := SpaceTime.Decays.exists_hasDecay one_pos one_pos H
+  rw [one_mul, one_mul] at h5
+  set r := Real.exp (-t) * b⁻¹ with hr
+  have hr0 : 0 < r := by positivity
+  have h6 : r * b = Real.exp (-t) := by rw [hr, inv_mul_cancel_right₀ hb.ne']
+  have h7 : r * a' = Real.exp t := by
+    have h8 : Real.exp t * Real.exp t = b⁻¹ * a' := by
+      rw [← Real.exp_add, ht, add_halves, div_one, Real.exp_log (by positivity)]
+    rw [hr, mul_assoc, ← h8, ← mul_assoc, ← Real.exp_add, neg_add_cancel, Real.exp_zero, one_mul]
+  exact ⟨r, κ, hr0, hκ, by rwa [h6, h7]⟩
 end LGT.AbelianFields
 
 end
