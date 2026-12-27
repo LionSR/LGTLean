@@ -18,8 +18,8 @@ under the global group.
   eigenvalue, and `e^{k λ} + D e^{k (λ - g)}`, `D` the dimension, if it is simple and `g` is the
   gap below it.
 * `LGT.SpaceTime.prob_noSpins_le`: the probability that no spins fit to the open bonds with the
-  twist `γ` in space, for any twist in time, is at most the difference of the traces over the invariant
-  functions for `1` and `γ`, divided by the trace.
+  twist `γ` in space, for any twist in time, is at most the difference of the traces for `1` and `γ`
+  over the invariant functions, each multiplied by `|K|`, divided by the trace.
 * `LGT.SpaceTime.eventually_prob_loop_le`: **if `λ_1` and `λ_γ` are eigenvalues of `X_1` and `X_γ`
   with invariant eigenvectors, and the other invariant eigenvalues of `X_1` are at most `λ_1 - g`,
   then for all large `m` the probability of an open loop around the torus in a direction `i` with
