@@ -4527,7 +4527,8 @@ order, every `D ≥ 2`: `Examples/GlueballMass.lean`, `LGT.YangMills.exists_mass
 at rest, and the least energy at the momentum `k` exceeds it by an amount between two multiples of `Σ_μ (1 - cos k_μ)`
 (`Examples/{GlueballRestMinimum,GlueballRestEnergy}.lean`, `LGT.YangMills.exists_mass_gap_at_rest`; without gauge theory
 `Reduction/BlochMinimum.lean`). For `SU(3)` the band splits in the first
-order into two parts at `(16/3) a ± |β|`: `Examples/GlueballSplitting.lean`, `LGT.YangMills.exists_glueball_splitting`
+order into two parts at `(16/3) a ± |β|`: `Examples/GlueballSplitting.lean`, `LGT.YangMills.exists_glueball_splitting`,
+with the charge conjugation `±1` at `(16/3) a ± β` for real `β`: `Examples/GlueballParity.lean`, `LGT.YangMills.exists_glueball_parity`
 (`Models/YangMills/PlaquetteTriples.lean`), and the mass gap of the infinite lattice, `D ≥ 2`, is `(16/3) a - |β| + O(θ²/a)`:
 `Examples/GlueballSplittingInfinite.lean`, `LGT.YangMills.exists_mass_gap_three`. For `SU(N)`, `N ≥ 2`, it is `4 a C_F + O(θ)`:
 `Examples/GlueballMassUnitary.lean`, `LGT.YangMills.exists_mass_gap_specialUnitary`. Next: quarks; record in

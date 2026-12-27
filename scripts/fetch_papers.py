@@ -444,7 +444,6 @@ PAPERS: dict[str, int] = {
     "cond-mat/0403587": 2,
     "cond-mat/0503554": 1,
     "cond-mat/0609048": 1,
-    "math-ph/0411042": 1,
     "math-ph/0412040": 1,
     "math-ph/0506030": 3,
     "math-ph/0507008": 3,
@@ -453,8 +452,6 @@ PAPERS: dict[str, int] = {
     "hep-lat/9412080": 1,
     "hep-lat/0309138": 1,
     "hep-th/9410229": 1,
-    "hep-th/9410229": 1,
-    "hep-lat/0309138": 1,
 }
 
 USER_AGENT = "arxiv-source-fetch/1.0"
