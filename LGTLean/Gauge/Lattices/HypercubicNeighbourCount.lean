@@ -12,7 +12,8 @@ Let `p` be a plaquette of the hypercubic torus of period `L ≥ 3` with the dire
 number of the plaquettes `r ≠ p` with the directions `{μ, ν}` that have a link in common with `p` is
 four times the number of common directions if the directions are different, and four if they are the
 same (`LGT.card_common_link`). In three dimensions two different pairs of directions have exactly
-one direction in common, so the number is four for all pairs (`LGT.card_common_link_three`).
+one direction in common, so the number is four for all pairs (`LGT.card_common_link_three`). In `D`
+dimensions a plaquette has a link in common with `8 D - 12` others (`LGT.card_common_link_all`).
 
 *Proof.* Count the pairs of a plaquette `r` and a link of `p` in `r`. A link of the direction `κ`
 lies in two plaquettes with the directions `{μ, ν}` if `κ` is one of them, and in none otherwise.
@@ -67,10 +68,12 @@ theorem card_filter_mem_links_directions (q : {μν : Fin D × Fin D // μν.1 <
       simp [h2, h3]
 
 omit [NeZero L] in
-/-- The sum over the links of a plaquette of a function of the direction. -/
-theorem sum_links_directions (p : (Fin D → ZMod L) × {μν : Fin D × Fin D // μν.1 < μν.2})
-    (f : Fin D → ℕ) : ∑ e ∈ (hypercubicSquares L D p).2.links, f e.2 =
-      2 * f p.2.val.1 + 2 * f p.2.val.2 := by
+/-- The sum over the links of a plaquette. -/
+theorem sum_links_hypercubicSquares {M : Type*} [AddCommMonoid M]
+    (p : (Fin D → ZMod L) × {μν : Fin D × Fin D // μν.1 < μν.2})
+    (f : (Fin D → ZMod L) × Fin D → M) : ∑ e ∈ (hypercubicSquares L D p).2.links, f e =
+      (f (p.1, p.2.val.1) + f (p.1 + Pi.single p.2.val.2 1, p.2.val.1)) +
+        (f (p.1, p.2.val.2) + f (p.1 + Pi.single p.2.val.1 1, p.2.val.2)) := by
   have hne := p.2.property.ne
   have hs : ∀ (x : Fin D → ZMod L) (ρ : Fin D), x + Pi.single ρ 1 ≠ x := fun x ρ h ↦ by
     have h3 := congrFun (add_eq_left.1 h) ρ
@@ -84,10 +87,45 @@ theorem sum_links_directions (p : (Fin D → ZMod L) × {μν : Fin D × Fin D /
     simp only [mem_insert, mem_singleton, Prod.mk.injEq]
     tauto
   rw [h1, sum_insert, sum_insert, sum_pair]
-  · ring
+  · rw [add_assoc]
   · simp [(hs _ _).symm]
   · simp [hne]
   · simp [hne, (hs _ _).symm]
+
+omit [NeZero L] in
+/-- The sum over the links of a plaquette of a function of the direction. -/
+theorem sum_links_directions (p : (Fin D → ZMod L) × {μν : Fin D × Fin D // μν.1 < μν.2})
+    (f : Fin D → ℕ) : ∑ e ∈ (hypercubicSquares L D p).2.links, f e.2 =
+      2 * f p.2.val.1 + 2 * f p.2.val.2 := by
+  rw [sum_links_hypercubicSquares]
+  ring
+
+/-- The number of the pairs of directions that contain a given one is `D - 1`. -/
+theorem card_directions_containing (μ : Fin D) :
+    #{q : {μν : Fin D × Fin D // μν.1 < μν.2} | μ = q.val.1 ∨ μ = q.val.2} = D - 1 := by
+  have h1 : #(univ.erase μ) = D - 1 := by
+    rw [card_erase_of_mem (mem_univ μ), card_univ, Fintype.card_fin]
+  rw [← h1]
+  refine card_bij' (fun q _ ↦ if μ = q.val.1 then q.val.2 else q.val.1)
+    (fun ν hν ↦ if h : μ < ν then ⟨(μ, ν), h⟩ else ⟨(ν, μ), lt_of_le_of_ne (not_lt.1 h)
+      (ne_of_mem_erase hν)⟩) (fun q hq ↦ ?_) (fun ν hν ↦ ?_) (fun q hq ↦ ?_) fun ν hν ↦ ?_
+  · have h2 := q.property
+    split_ifs with h
+    · simpa [h] using h2.ne'
+    · simpa using Ne.symm h
+  · split_ifs <;> simp
+  · obtain ⟨⟨x, y⟩, hxy⟩ := q
+    simp only [mem_filter, mem_univ, true_and] at hq
+    dsimp only at hxy hq ⊢
+    by_cases h : μ = x
+    · subst h
+      simp [hxy]
+    · obtain rfl : μ = y := hq.resolve_left h
+      simp [h, hxy.not_gt]
+  · have h2 := ne_of_mem_erase hν
+    by_cases h : μ < ν
+    · simp [h]
+    · simp [h, h2.symm]
 
 /-- **The number of plaquettes with given directions that have a link in common with `p`.** -/
 theorem card_common_link (hL : 3 ≤ L) (q : {μν : Fin D × Fin D // μν.1 < μν.2})
@@ -137,6 +175,33 @@ theorem card_common_link (hL : 3 ≤ L) (q : {μν : Fin D × Fin D // μν.1 < 
     · simp
   · rw [ite_eq_right hq]
     exact (sum_eq_zero fun z _ ↦ ite_eq_right fun h ↦ hq (congrArg Prod.snd h)).symm
+
+/-- **Every plaquette has a link in common with `8 D - 12` others.** -/
+theorem card_common_link_all (hL : 3 ≤ L)
+    (p : (Fin D → ZMod L) × {μν : Fin D × Fin D // μν.1 < μν.2}) :
+    #{r | r ≠ p ∧ ¬Disjoint (hypercubicSquares L D p).2.links
+        (hypercubicSquares L D r).2.links} + 12 = 8 * D := by
+  classical
+  have h1 : #{r | r ≠ p ∧ ¬Disjoint (hypercubicSquares L D p).2.links
+      (hypercubicSquares L D r).2.links} = ∑ q, #{z | (z, q) ≠ p ∧
+        ¬Disjoint (hypercubicSquares L D p).2.links (hypercubicSquares L D (z, q)).2.links} := by
+    simp_rw [card_filter]
+    rw [Fintype.sum_prod_type_right]
+  have h2 := sum_congr (rfl : (univ : Finset {μν : Fin D × Fin D // μν.1 < μν.2}) = univ)
+    fun q _ ↦ card_common_link hL q p
+  have h3 : ∀ μ : Fin D, ∑ q : {μν : Fin D × Fin D // μν.1 < μν.2},
+      2 * (if μ = q.val.1 ∨ μ = q.val.2 then 2 else 0) = 4 * (D - 1) := fun μ ↦ by
+    rw [← card_directions_containing μ, card_filter, mul_sum]
+    refine sum_congr rfl fun q _ ↦ ?_
+    split_ifs <;> rfl
+  rw [sum_add_distrib, sum_add_distrib, ← h1, h3, h3, sum_ite_eq' univ p.2,
+    ite_eq_left (mem_univ _)] at h2
+  have h4 : 2 ≤ D := by
+    have h5 := p.2.property
+    have h6 := p.2.val.2.isLt
+    have h7 : p.2.val.1.val < p.2.val.2.val := h5
+    omega
+  omega
 
 /-- **In three dimensions** every plaquette has a link in common with four others of each pair of
 directions. -/
