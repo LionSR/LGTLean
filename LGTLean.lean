@@ -1766,6 +1766,7 @@ import LGTLean.Net.GinibreOrder
 import LGTLean.Net.GluedHalves
 import LGTLean.Net.GoodShell
 import LGTLean.Net.GraphLiebRobinson
+import LGTLean.Net.GraphPotential
 import LGTLean.Net.GroundFlow
 import LGTLean.Net.GroundStateClustering
 import LGTLean.Net.GroundVectorCommutator
@@ -1959,6 +1960,8 @@ import LGTLean.Net.OneScale
 import LGTLean.Net.OperatorFlow
 import LGTLean.Net.OperatorNetwork
 import LGTLean.Net.OrbitAverage
+import LGTLean.Net.OrientedBox
+import LGTLean.Net.OrientedCells
 import LGTLean.Net.OrthogonalPair
 import LGTLean.Net.OrthonormalCoordinateBasis
 import LGTLean.Net.OuterChains
