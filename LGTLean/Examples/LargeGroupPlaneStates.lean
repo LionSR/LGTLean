@@ -74,7 +74,8 @@ def excited (v : ℤ × ℤ) : quasiLocalStarAlgebra 𝔼 G :=
 
 /-- The gauge transformation by `k` at the vertex `v`. -/
 def gaugeOp (v : ℤ × ℤ) (k : G) : quasiLocalStarAlgebra 𝔼 G :=
-  ⟨vertexOp v k, LocalNet.region_le_quasiLocal _ _ (vertexOp_mem_region v k)⟩
+  ⟨vertexOp (Equiv.addRight 1) v k,
+    LocalNet.region_le_quasiLocal _ _ (vertexOp_mem_region v k)⟩
 
 variable (G) in
 /-- **The translation by `z`** of the quasi-local operators. -/
@@ -184,10 +185,12 @@ theorem exists_planeState {a : ℝ} (ha : 0 < a) {b : ℕ → ℝ} {b₀ : ℝ} 
     refine tendsto_nhds_unique (hω (gaugeOp v k)) (tendsto_const_nhds.congr' ?_)
     filter_upwards [hv v] with n ⟨hn, w, hw⟩
     subst hw
-    change (1 : ℂ) = ⟪u (σ n), vertexOp (planeVertex (L (σ n)) w) k (u (σ n))⟫_ℂ
-    have h1 : vertexOp (planeVertex (L (σ n)) w) k (u (σ n)) = u (σ n) := by
-      rw [hu, vertexOp_onPlane k (Z2.torusShift_symm_eq (L (σ n)) (by omega))
-        (Z2.torusShift_symm_eq (L (σ n)) (by omega))]
+    change (1 : ℂ) = ⟪u (σ n),
+      vertexOp (Equiv.addRight 1) (planeVertex (L (σ n)) w) k (u (σ n))⟫_ℂ
+    have h1 : vertexOp (Equiv.addRight 1) (planeVertex (L (σ n)) w) k (u (σ n)) = u (σ n) := by
+      rw [vertexOp_congr (s' := torusShift (L (σ n)))
+        (Z2.torusShift_symm_eq (L (σ n)) (by omega)).symm
+        (Z2.torusShift_symm_eq (L (σ n)) (by omega)).symm, hu, vertexOp_onPlane]
       simp only [hgauss]
     rw [h1, inner_self_eq_norm_sq_to_K, hu1]
     simp

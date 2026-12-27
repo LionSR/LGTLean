@@ -255,6 +255,7 @@ import LGTLean.Examples.GlueballSquareLattice
 import LGTLean.Examples.GraphFermionNetwork
 import LGTLean.Examples.GroupPlane.Potential
 import LGTLean.Examples.GroupPlane.TorusStates
+import LGTLean.Examples.GroupPlane.TwoFieldPotential
 import LGTLean.Examples.HalfFillingRing
 import LGTLean.Examples.HiggsStringBreaking
 import LGTLean.Examples.HistoryBadCells
@@ -306,6 +307,7 @@ import LGTLean.Examples.LargeAbelianPhases
 import LGTLean.Examples.LargeAbelianTwoPhases
 import LGTLean.Examples.LargeGroupCrossover
 import LGTLean.Examples.LargeGroupHiggsLine
+import LGTLean.Examples.LargeGroupHiggsStates
 import LGTLean.Examples.LargeGroupLineEnds
 import LGTLean.Examples.LargeGroupPlaneStates
 import LGTLean.Examples.LargeGroupTransition
