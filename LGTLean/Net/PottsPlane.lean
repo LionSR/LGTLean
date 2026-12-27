@@ -75,7 +75,7 @@ theorem slitSum_div_pathSum {T : ℕ} [NeZero T] (hβ : 0 < β) {τ : ℝ} (hτ 
   field_simp
 
 /-- **The mean as a limit of means over the clusters.** -/
-theorem tendsto_gibbsMean (hα : 0 < α) (hβ : 0 < β) (F : ((Fin d → ZMod M) → K) → ℝ)
+theorem tendsto_gibbsMean (α : ℝ) (hβ : 0 < β) (F : ((Fin d → ZMod M) → K) → ℝ)
     (t : (Fin d → ZMod M) → K) : Tendsto (fun m : ℕ ↦ DecisionTree.mean
       (clusterWeight K ends (odds (Fintype.card K) α β ((m : ℝ) + 1)) ∅)
         (slitRatio (T := M * (m + 1)) F t)) atTop (𝓝 (gibbsMean α β F t)) := by
@@ -104,8 +104,8 @@ theorem HasDecay.abs_gibbsMean_sub_le (H : HasDecay K d α β c) (hα : 0 < α) 
       gibbsMean α β (placeFun F₀ x₀') (placeShift t₀ x₀')| ≤
         4 * Y.card * Real.exp (-(c * n')) +
           4 * ((d + 1) * (2 * n + 1) ^ (d + 1)) * (α + β) * Real.exp (-(c * n)) := by
-  have hlim := ((tendsto_gibbsMean hα hβ (placeFun F₀ x₀) (placeShift t₀ x₀)).sub
-    (tendsto_gibbsMean hα hβ (placeFun F₀ x₀') (placeShift t₀ x₀'))).abs
+  have hlim := ((tendsto_gibbsMean α hβ (placeFun F₀ x₀) (placeShift t₀ x₀)).sub
+    (tendsto_gibbsMean α hβ (placeFun F₀ x₀') (placeShift t₀ x₀'))).abs
   refine le_of_tendsto_of_frequently hlim (Frequently.mono H fun m hm ↦ ?_)
   have hm0 : (0 : ℝ) ≤ m := Nat.cast_nonneg m
   have hlarge : ∀ (N : ℕ), 6 * n + 3 ≤ N → ∀ k ≤ 3 * n,
