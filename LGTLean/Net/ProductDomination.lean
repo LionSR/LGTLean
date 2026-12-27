@@ -29,6 +29,9 @@ This file mentions no gauge theory; it belongs in QICLean.
 
 open Finset LGT.Ising
 
+set_option linter.unusedFintypeInType false
+set_option linter.unusedSectionVars false
+
 noncomputable section
 
 namespace LGT.SpinClusters
@@ -38,19 +41,8 @@ variable {V E : Type*} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E]
 
 /-- The random clusters are dominated by independent elements. -/
 theorem mean_le_sum_bernoulli (hp : ∀ e, 0 ≤ p e) (hp1 : ∀ e, p e ≤ 1) {F : Finset E → ℝ}
-    (hF0 : ∀ O, 0 ≤ F O) (hF : Monotone F) : mean S p F ≤ ∑ O, bernoulli p O * F O := by
-  have hw := weight_nonneg (S := S) hp hp1
-  have hb := bernoulli_nonneg hp hp1
-  have h1 := sum_mul_sum_le hF0 hF hw hb fun a b ↦ by
-    have h2 := bernoulli_mul_le hp hp1 (fun _ ↦ le_rfl) a b
-    have h3 : (1 / 2 : ℝ) ^ rank S a ≤ (1 / 2) ^ rank S (a ∩ b) :=
-      pow_le_pow_of_le_one (by norm_num) (by norm_num) (rank_mono S inter_subset_left)
-    have h4 := mul_le_mul h2 h3 (by positivity) (mul_nonneg (hb _) (hb _))
-    simp only [weight]
-    linarith
-  rw [sum_bernoulli, mul_one] at h1
-  rw [mean, div_le_iff₀ (sum_weight_pos_of_mem hp hp1), mul_comm (∑ O, _)]
-  simpa only [mul_comm (bernoulli p _)] using h1
+    (hF0 : ∀ O, 0 ≤ F O) (hF : Monotone F) : mean S p F ≤ ∑ O, bernoulli p O * F O :=
+  FactorClusters.mean_le_sum_bernoulli (f := rankFactor S) hp hp1 hF0 hF
 
 /-- **Domination by a product law.** See the module docstring. -/
 theorem mean_le_product (hp : ∀ e, 0 ≤ p e) (hp1 : ∀ e, p e ≤ 1) (K : Finset E)
@@ -58,50 +50,8 @@ theorem mean_le_product (hp : ∀ e, 0 ≤ p e) (hp1 : ∀ e, p e ≤ 1) (K : Fi
     {F : Finset E → Finset E → ℝ} (hF0 : ∀ A B, 0 ≤ F A B)
     (hF₁ : ∀ B, Monotone fun A ↦ F A B) (hF₂ : ∀ A, Antitone (F A)) :
     mean S p (fun O ↦ F (O ∩ K) (O \ K)) ≤
-      ∑ A, bernoulli p A * mean S q fun B ↦ F (A ∩ K) (B \ K) := by
-  have hq1 := fun e ↦ (hqp e).trans (hp1 e)
-  set G : Finset E → ℝ := fun A ↦ mean S q fun B ↦ F (A ∩ K) (B \ K) with hG
-  have hG0 : ∀ A, 0 ≤ G A := fun A ↦
-    (mean_const (S := S) hq hq1 0).symm.le.trans (mean_mono hq hq1 fun O ↦ hF0 _ _)
-  have hGm : Monotone G := fun A A' h ↦
-    mean_mono hq hq1 fun O ↦ hF₁ _ (inter_subset_inter_right h)
-  refine le_trans ?_ (mean_le_sum_bernoulli (S := S) hp hp1 hG0 hGm)
-  rw [mean_eq_outer Kᶜ hp hp1]
-  refine mean_mono hp hp1 fun O ↦ ?_
-  set η := O \ Kᶜ with hη
-  have hηK : η = O ∩ K := by
-    ext e
-    simp [hη]
-  -- in the conditional law the elements of `K` are fixed
-  have h1 : mean S (outerValues Kᶜ p η) (fun O ↦ F (O ∩ K) (O \ K)) =
-      mean S (outerValues Kᶜ p η) fun B ↦ F (O ∩ K) (B \ K) := by
-    rw [mean, mean]
-    congr 1
-    refine sum_congr rfl fun O' _ ↦ ?_
-    by_cases h2 : O' \ Kᶜ = η
-    · have h3 : O' ∩ K = O ∩ K := by
-        rw [← hηK, ← h2]
-        ext e
-        simp
-      rw [h3]
-    · rw [weight_outer_eq_zero Kᶜ sdiff_disjoint h2, mul_zero, mul_zero]
-  rw [h1]
-  -- the other elements have the smallest law if all elements of `K` are closed
-  have h2 : ∀ e, q e ≤ outerValues Kᶜ p η e := fun e ↦ by
-    unfold outerValues
-    by_cases h3 : e ∈ K
-    · rw [hqK e h3]
-      split_ifs
-      exacts [hp e, zero_le_one, le_rfl]
-    · rw [ite_eq_left (mem_compl.2 h3)]
-      exact hqp e
-  have h3 := mean_le_mean (S := S) hq (outerValues_le_one Kᶜ hp1 η) h2
-    (F := fun B ↦ -1 * F (O ∩ K) (B \ K)) fun B B' h ↦ by
-      have := hF₂ (O ∩ K) (sdiff_subset_sdiff h (subset_refl K))
-      beta_reduce
-      linarith
-  rw [mean_const_mul, mean_const_mul] at h3
-  linarith
+      ∑ A, bernoulli p A * mean S q fun B ↦ F (A ∩ K) (B \ K) :=
+  FactorClusters.mean_le_product (f := rankFactor S) hp hp1 K hq hqK hqp hF0 hF₁ hF₂
 
 omit [Fintype V] [DecidableEq V] in
 /-- **Independent elements in a set.** -/

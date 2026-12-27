@@ -1632,6 +1632,7 @@ import LGTLean.Net.BasisAdjoint
 import LGTLean.Net.BasisCompression
 import LGTLean.Net.BasisInner
 import LGTLean.Net.BasisL2
+import LGTLean.Net.BernoulliSets
 import LGTLean.Net.BlockLevels
 import LGTLean.Net.BlockSchurTest
 import LGTLean.Net.BlockShift
@@ -1729,6 +1730,7 @@ import LGTLean.Net.DrivenEvolution
 import LGTLean.Net.DualClusters
 import LGTLean.Net.DualSum
 import LGTLean.Net.DynamicsSymmetry
+import LGTLean.Net.ElementInfluence
 import LGTLean.Net.EmbeddedSites
 import LGTLean.Net.EntanglementEntropy
 import LGTLean.Net.EntropyZeroRows
@@ -1743,6 +1745,7 @@ import LGTLean.Net.EulerianRelations
 import LGTLean.Net.EulerianSplit
 import LGTLean.Net.ExponentialClustering
 import LGTLean.Net.ExponentialFamily
+import LGTLean.Net.FactorClusters
 import LGTLean.Net.FermionModes
 import LGTLean.Net.FermionOccupation
 import LGTLean.Net.FermionOneBody
@@ -1776,6 +1779,7 @@ import LGTLean.Net.GapNormBound
 import LGTLean.Net.GappedForm
 import LGTLean.Net.GappedLimitState
 import LGTLean.Net.GappedVacua
+import LGTLean.Net.GaugeShift
 import LGTLean.Net.GaussianForm
 import LGTLean.Net.GeneratedNet
 import LGTLean.Net.GeneratorClosure
@@ -1787,14 +1791,18 @@ import LGTLean.Net.GinibreOrder
 import LGTLean.Net.GluedHalves
 import LGTLean.Net.GoodShell
 import LGTLean.Net.GraphLiebRobinson
+import LGTLean.Net.GraphPotential
 import LGTLean.Net.GroundFlow
 import LGTLean.Net.GroundStateClustering
 import LGTLean.Net.GroundVectorCommutator
 import LGTLean.Net.GroundVectorExistence
 import LGTLean.Net.GroundVectorLimit
+import LGTLean.Net.GroupChains
+import LGTLean.Net.GroupClusters
 import LGTLean.Net.GroupFold
 import LGTLean.Net.GroupLaplacian
 import LGTLean.Net.GroupProjection
+import LGTLean.Net.GroupShell
 import LGTLean.Net.GroupedSites
 import LGTLean.Net.HaarMean
 import LGTLean.Net.HeatBath
@@ -1980,6 +1988,9 @@ import LGTLean.Net.OneScale
 import LGTLean.Net.OperatorFlow
 import LGTLean.Net.OperatorNetwork
 import LGTLean.Net.OrbitAverage
+import LGTLean.Net.OrientedBox
+import LGTLean.Net.OrientedCells
+import LGTLean.Net.OrientedShell
 import LGTLean.Net.OrthogonalPair
 import LGTLean.Net.OrthonormalCoordinateBasis
 import LGTLean.Net.OuterChains

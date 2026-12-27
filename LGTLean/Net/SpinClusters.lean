@@ -3,6 +3,7 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
+import LGTLean.Net.FactorClusters
 import LGTLean.Net.RandomCluster
 import LGTLean.Net.SpinChains
 import Mathlib.Algebra.Field.ZMod
@@ -123,18 +124,10 @@ theorem rank_insert_of_notMem {e : E} {O : Finset E} (h : indicatorTwo (S e) ∉
 
 variable (p : E → ℝ)
 
-/-- The product of the probabilities. -/
-def bernoulli (O : Finset E) : ℝ := ∏ e, if e ∈ O then p e else 1 - p e
-
 /-- **The weight of a set of open elements.** -/
 def weight (O : Finset E) : ℝ := bernoulli p O * (1 / 2) ^ rank S O
 
 variable {S p} {p' : E → ℝ}
-
-theorem bernoulli_nonneg (hp : ∀ e, 0 ≤ p e) (hp1 : ∀ e, p e ≤ 1) (O : Finset E) :
-    0 ≤ bernoulli p O := prod_nonneg fun e _ ↦ by
-  split_ifs
-  exacts [hp e, sub_nonneg.2 (hp1 e)]
 
 theorem weight_nonneg (hp : ∀ e, 0 ≤ p e) (hp1 : ∀ e, p e ≤ 1) (O : Finset E) :
     0 ≤ weight S p O := mul_nonneg (bernoulli_nonneg hp hp1 O) (by positivity)
@@ -163,22 +156,6 @@ theorem one_sub_mul_weight_insert {e : E} {O : Finset E} (he : e ∉ O) [Decidab
 
 /-! ### The comparison -/
 
-theorem bernoulli_mul_le (hp : ∀ e, 0 ≤ p e) (hp1 : ∀ e, p' e ≤ 1) (h : ∀ e, p e ≤ p' e)
-    (a b : Finset E) :
-    bernoulli p a * bernoulli p' b ≤ bernoulli p (a ∩ b) * bernoulli p' (a ∪ b) := by
-  simp only [bernoulli, ← prod_mul_distrib]
-  refine prod_le_prod₀ (fun e _ ↦ ?_) fun e _ ↦ ?_
-  · have h1 := hp e
-    have h2 := hp1 e
-    have h3 := h e
-    split_ifs <;> apply mul_nonneg <;> linarith
-  · have h1 := hp e
-    have h2 := hp1 e
-    have h3 := h e
-    by_cases ha : e ∈ a <;> by_cases hb : e ∈ b <;> simp only [mem_inter, mem_union, ha, hb,
-      and_true, and_false, or_true, or_false, ite_true, ite_false, and_self, or_self, le_refl]
-    linarith
-
 theorem half_pow_rank_mul_le (a b : Finset E) : (1 / 2 : ℝ) ^ rank S a * (1 / 2) ^ rank S b ≤
     (1 / 2) ^ rank S (a ∩ b) * (1 / 2) ^ rank S (a ∪ b) := by
   rw [← pow_add, ← pow_add]
@@ -186,68 +163,27 @@ theorem half_pow_rank_mul_le (a b : Finset E) : (1 / 2 : ℝ) ^ rank S a * (1 / 
   have := rank_union_add_rank_inter_le S a b
   omega
 
+variable (S) in
+/-- The factor `2^{-rk O}` of the random clusters of spins `±1`. -/
+def rankFactor : ClusterFactor E where
+  toFun O := (1 / 2) ^ rank S O
+  pos _ := by positivity
+  anti h := pow_le_pow_of_le_one (by norm_num) (by norm_num) (rank_mono S h)
+  mul_le := half_pow_rank_mul_le
+
 /-- **The lattice condition**, for two sets of probabilities. -/
 theorem weight_mul_weight_le (hp : ∀ e, 0 ≤ p e) (hp1 : ∀ e, p' e ≤ 1) (h : ∀ e, p e ≤ p' e)
     (a b : Finset E) :
-    weight S p a * weight S p' b ≤ weight S p (a ∩ b) * weight S p' (a ∪ b) := by
-  have h1 := bernoulli_mul_le hp hp1 h a b
-  have h2 := half_pow_rank_mul_le (S := S) a b
-  have h3 : 0 ≤ bernoulli p (a ∩ b) * bernoulli p' (a ∪ b) :=
-    mul_nonneg (bernoulli_nonneg hp (fun e ↦ (h e).trans (hp1 e)) _)
-      (bernoulli_nonneg (fun e ↦ (hp e).trans (h e)) hp1 _)
-  have h4 := mul_le_mul h1 h2 (by positivity) h3
-  simp only [weight]
-  linarith
-
-/-- The inequality of Holley without normalisation. -/
-theorem sum_mul_sum_le {F f g : Finset E → ℝ} (hF0 : ∀ O, 0 ≤ F O) (hF : Monotone F)
-    (hf : ∀ O, 0 ≤ f O) (hg : ∀ O, 0 ≤ g O) (h : ∀ a b, f a * g b ≤ f (a ∩ b) * g (a ∪ b)) :
-    (∑ O, F O * f O) * ∑ O, g O ≤ (∑ O, f O) * ∑ O, F O * g O := by
-  refine four_functions_theorem_univ (fun O ↦ F O * f O) g f (fun O ↦ F O * g O)
-    (fun O ↦ mul_nonneg (hF0 O) (hf O)) hg hf (fun O ↦ mul_nonneg (hF0 O) (hg O)) fun a b ↦ ?_
-  have h1 : F a ≤ F (a ∪ b) := hF subset_union_left
-  calc F a * f a * g b = F a * (f a * g b) := by ring
-    _ ≤ F (a ∪ b) * (f (a ∩ b) * g (a ∪ b)) :=
-      mul_le_mul h1 (h a b) (mul_nonneg (hf a) (hg b)) (hF0 _)
-    _ = f (a ∩ b) * (F (a ∪ b) * g (a ∪ b)) := by ring
+    weight S p a * weight S p' b ≤ weight S p (a ∩ b) * weight S p' (a ∪ b) :=
+  FactorClusters.weight_mul_weight_le (f := rankFactor S) hp hp1 h a b
 
 /-- **Comparison of random clusters** with the factors `A`, `B`. -/
 theorem holley {F A B : Finset E → ℝ} (hp : ∀ e, 0 ≤ p e) (hp1 : ∀ e, p' e ≤ 1)
     (h : ∀ e, p e ≤ p' e) (hF0 : ∀ O, 0 ≤ F O) (hF : Monotone F) (hA : ∀ O, 0 ≤ A O)
     (hB : ∀ O, 0 ≤ B O) (hAB : ∀ a b, A a * B b ≤ A (a ∩ b) * B (a ∪ b)) :
     (∑ O, F O * (A O * weight S p O)) * ∑ O, B O * weight S p' O ≤
-      (∑ O, A O * weight S p O) * ∑ O, F O * (B O * weight S p' O) := by
-  have hw := weight_nonneg (S := S) hp fun e ↦ (h e).trans (hp1 e)
-  have hw' := weight_nonneg (S := S) (fun e ↦ (hp e).trans (h e)) hp1
-  refine sum_mul_sum_le hF0 hF (fun O ↦ mul_nonneg (hA O) (hw O))
-    (fun O ↦ mul_nonneg (hB O) (hw' O)) fun a b ↦ ?_
-  calc _ = (A a * B b) * (weight S p a * weight S p' b) := by ring
-    _ ≤ (A (a ∩ b) * B (a ∪ b)) * (weight S p (a ∩ b) * weight S p' (a ∪ b)) :=
-      mul_le_mul (hAB a b) (weight_mul_weight_le hp hp1 h a b) (mul_nonneg (hw a) (hw' b))
-        (mul_nonneg (hA _) (hB _))
-    _ = _ := by ring
-
-/-! ### Revealed elements -/
-
-/-- The condition that the open elements of `R` are those of `η`. -/
-def valuesOn (R η : Finset E) (O : Finset E) : ℝ := if O ∩ R = η then 1 else 0
-
-theorem valuesOn_nonneg (R η O : Finset E) : 0 ≤ valuesOn R η O := by
-  unfold valuesOn
-  split_ifs <;> norm_num
-
-theorem valuesOn_mul_le {R η η' : Finset E} (h : η ⊆ η') (a b : Finset E) :
-    valuesOn R η a * valuesOn R η' b ≤ valuesOn R η (a ∩ b) * valuesOn R η' (a ∪ b) := by
-  by_cases ha : a ∩ R = η
-  · by_cases hb : b ∩ R = η'
-    · have h1 : a ∩ b ∩ R = η := by
-        rw [inter_inter_distrib_right, ha, hb, inter_eq_left.2 h]
-      have h2 : (a ∪ b) ∩ R = η' := by rw [union_inter_distrib_right, ha, hb, union_eq_right.2 h]
-      simp only [valuesOn, ha, hb, h1, h2, ite_true, le_refl]
-    · simp only [valuesOn, hb, ite_false, mul_zero]
-      exact mul_nonneg (valuesOn_nonneg R η _) (valuesOn_nonneg R η' _)
-  · simp only [valuesOn, ha, ite_false, zero_mul]
-    exact mul_nonneg (valuesOn_nonneg R η _) (valuesOn_nonneg R η' _)
+      (∑ O, A O * weight S p O) * ∑ O, F O * (B O * weight S p' O) :=
+  FactorClusters.holley (f := rankFactor S) hp hp1 h hF0 hF hA hB hAB
 
 /-- **Conditional laws increase in the revealed values.** `N` is a decreasing condition. -/
 theorem sum_mul_le_of_values (hp : ∀ e, 0 ≤ p e) (hp1 : ∀ e, p' e ≤ 1) (h : ∀ e, p e ≤ p' e)
@@ -255,14 +191,8 @@ theorem sum_mul_le_of_values (hp : ∀ e, 0 ≤ p e) (hp1 : ∀ e, p' e ≤ 1) (
     (hN0 : ∀ O, 0 ≤ N O) (hN : Antitone N) :
     (∑ O, F O * (valuesOn R η O * N O * weight S p O)) * ∑ O, valuesOn R η' O * weight S p' O ≤
       (∑ O, valuesOn R η O * N O * weight S p O) *
-        ∑ O, F O * (valuesOn R η' O * weight S p' O) := by
-  refine holley hp hp1 h hF0 hF (fun O ↦ mul_nonneg (valuesOn_nonneg R η O) (hN0 O))
-    (valuesOn_nonneg R η') fun a b ↦ ?_
-  calc _ = N a * (valuesOn R η a * valuesOn R η' b) := by ring
-    _ ≤ N (a ∩ b) * (valuesOn R η (a ∩ b) * valuesOn R η' (a ∪ b)) :=
-      mul_le_mul (hN inter_subset_left) (valuesOn_mul_le hη a b)
-        (mul_nonneg (valuesOn_nonneg R η _) (valuesOn_nonneg R η' _)) (hN0 _)
-    _ = _ := by ring
+        ∑ O, F O * (valuesOn R η' O * weight S p' O) :=
+  FactorClusters.sum_mul_le_of_values (f := rankFactor S) hp hp1 h hη hF0 hF hN0 hN
 
 /-- **(B1) Domination by independent elements.** Given the values `η` on `R` and any decreasing
 condition `N`, the mean of an increasing function `F` is at most that for independent elements
@@ -275,75 +205,8 @@ theorem sum_mul_le_independent (hp : ∀ e, 0 ≤ p e) (hp1 : ∀ e, p e ≤ 1) 
         ∑ O, valuesOn (R ∩ K) (η ∩ K) O * bernoulli (fun e ↦ if e ∈ K then p e else 1) O ≤
       (∑ O, valuesOn R η O * N O * weight S p O) *
         ∑ O, F O * (valuesOn (R ∩ K) (η ∩ K) O *
-          bernoulli (fun e ↦ if e ∈ K then p e else 1) O) := by
-  set q : E → ℝ := fun e ↦ if e ∈ K then p e else 1 with hq
-  have hpq : ∀ e, p e ≤ q e := fun e ↦ by
-    rw [hq]
-    dsimp only
-    split_ifs
-    exacts [le_rfl, hp1 e]
-  have hq1 : ∀ e, q e ≤ 1 := fun e ↦ by
-    rw [hq]
-    dsimp only
-    split_ifs
-    exacts [hp1 e, le_rfl]
-  have hw := weight_nonneg (S := S) hp hp1
-  have hb := bernoulli_nonneg (fun e ↦ (hp e).trans (hpq e)) hq1
-  refine sum_mul_sum_le hF0 hF
-    (fun O ↦ mul_nonneg (mul_nonneg (valuesOn_nonneg R η O) (hN0 O)) (hw O))
-    (fun O ↦ mul_nonneg (valuesOn_nonneg _ _ O) (hb O)) fun a b ↦ ?_
-  have h1 : weight S p a * bernoulli q b ≤ weight S p (a ∩ b) * bernoulli q (a ∪ b) := by
-    have h2 := bernoulli_mul_le hp hq1 hpq a b
-    have h3 : (1 / 2 : ℝ) ^ rank S a ≤ (1 / 2) ^ rank S (a ∩ b) :=
-      pow_le_pow_of_le_one (by norm_num) (by norm_num) (rank_mono S inter_subset_left)
-    have h4 := mul_le_mul h2 h3 (by positivity) (mul_nonneg (bernoulli_nonneg hp hp1 _) (hb _))
-    simp only [weight]
-    linarith
-  by_cases hzero : bernoulli q b = 0
-  · rw [hzero, mul_zero, mul_zero]
-    exact mul_nonneg (mul_nonneg (mul_nonneg (valuesOn_nonneg _ _ _) (hN0 _)) (hw _))
-      (mul_nonneg (valuesOn_nonneg _ _ _) (hb _))
-  · -- all elements outside `K` are open in `b`
-    have hKb : ∀ e, e ∉ K → e ∈ b := fun e he ↦ by
-      by_contra heb
-      refine hzero (prod_eq_zero (mem_univ e) ?_)
-      rw [ite_eq_right heb, hq]
-      dsimp only
-      rw [ite_eq_right he, sub_self]
-    have h2 : valuesOn R η a * valuesOn (R ∩ K) (η ∩ K) b ≤
-        valuesOn R η (a ∩ b) * valuesOn (R ∩ K) (η ∩ K) (a ∪ b) := by
-      by_cases ha : a ∩ R = η
-      · by_cases hbK : b ∩ (R ∩ K) = η ∩ K
-        · have h3 : a ∩ b ∩ R = η := by
-            rw [← ha]
-            ext e
-            simp only [mem_inter]
-            constructor
-            · rintro ⟨⟨h4, -⟩, h5⟩
-              exact ⟨h4, h5⟩
-            · rintro ⟨h4, h5⟩
-              refine ⟨⟨h4, ?_⟩, h5⟩
-              by_cases heK : e ∈ K
-              · have h6 : e ∈ η ∩ K := mem_inter.2 ⟨ha ▸ mem_inter.2 ⟨h4, h5⟩, heK⟩
-                rw [← hbK] at h6
-                exact (mem_inter.1 h6).1
-              · exact hKb e heK
-          have h4 : (a ∪ b) ∩ (R ∩ K) = η ∩ K := by
-            rw [union_inter_distrib_right, hbK, ← inter_assoc, ha, union_self]
-          simp only [valuesOn, ha, hbK, h3, h4, ite_true, le_refl]
-        · simp only [valuesOn, hbK, ite_false, mul_zero]
-          exact mul_nonneg (valuesOn_nonneg R η _) (valuesOn_nonneg _ _ _)
-      · simp only [valuesOn, ha, ite_false, zero_mul]
-        exact mul_nonneg (valuesOn_nonneg R η _) (valuesOn_nonneg _ _ _)
-    calc _ = N a * ((valuesOn R η a * valuesOn (R ∩ K) (η ∩ K) b) *
-          (weight S p a * bernoulli q b)) := by ring
-      _ ≤ N (a ∩ b) * ((valuesOn R η (a ∩ b) * valuesOn (R ∩ K) (η ∩ K) (a ∪ b)) *
-          (weight S p (a ∩ b) * bernoulli q (a ∪ b))) :=
-        mul_le_mul (hN inter_subset_left) (mul_le_mul h2 h1 (mul_nonneg (hw _) (hb _))
-          (mul_nonneg (valuesOn_nonneg _ _ _) (valuesOn_nonneg _ _ _)))
-          (mul_nonneg (mul_nonneg (valuesOn_nonneg _ _ _) (valuesOn_nonneg _ _ _))
-            (mul_nonneg (hw _) (hb _))) (hN0 _)
-      _ = _ := by ring
+          bernoulli (fun e ↦ if e ∈ K then p e else 1) O) :=
+  FactorClusters.sum_mul_le_independent (f := rankFactor S) hp hp1 K hF0 hF hN0 hN
 
 /-- **(B2) The law with the elements of `K` closed is the smallest.** `N` is any condition on the
 elements of `K`, for instance their values; `R` is a set of revealed elements outside `K`, with
@@ -354,51 +217,8 @@ theorem sum_closed_mul_le (hp : ∀ e, 0 ≤ p e) (hp1 : ∀ e, p e ≤ 1) (K : 
     (∑ O, F O * (valuesOn R η O * weight S (fun e ↦ if e ∈ K then 0 else p e) O)) *
         ∑ O, valuesOn R η' O * N O * weight S p O ≤
       (∑ O, valuesOn R η O * weight S (fun e ↦ if e ∈ K then 0 else p e) O) *
-        ∑ O, F O * (valuesOn R η' O * N O * weight S p O) := by
-  set q : E → ℝ := fun e ↦ if e ∈ K then 0 else p e with hq
-  have hq0 : ∀ e, 0 ≤ q e := fun e ↦ by
-    rw [hq]
-    dsimp only
-    split_ifs
-    exacts [le_rfl, hp e]
-  have hqp : ∀ e, q e ≤ p e := fun e ↦ by
-    rw [hq]
-    dsimp only
-    split_ifs
-    exacts [hp e, le_rfl]
-  have hw := weight_nonneg (S := S) hp hp1
-  have hw' := weight_nonneg (S := S) hq0 fun e ↦ (hqp e).trans (hp1 e)
-  refine sum_mul_sum_le hF0 hF (fun O ↦ mul_nonneg (valuesOn_nonneg R η O) (hw' O))
-    (fun O ↦ mul_nonneg (mul_nonneg (valuesOn_nonneg R η' O) (hN0 O)) (hw O)) fun a b ↦ ?_
-  by_cases hzero : weight S q a = 0
-  · rw [hzero, mul_zero, zero_mul]
-    exact mul_nonneg (mul_nonneg (valuesOn_nonneg _ _ _) (hw' _))
-      (mul_nonneg (mul_nonneg (valuesOn_nonneg _ _ _) (hN0 _)) (hw _))
-  · -- no element of `K` is open in `a`
-    have hKa : ∀ e ∈ K, e ∉ a := fun e he hea ↦ by
-      refine hzero ?_
-      rw [weight, bernoulli, prod_eq_zero (mem_univ e), zero_mul]
-      rw [ite_eq_left hea, hq]
-      dsimp only
-      rw [ite_eq_left he]
-    have h1 : N (a ∪ b) = N b := hN _ _ (by
-      ext e
-      simp only [mem_inter, mem_union]
-      constructor
-      · rintro ⟨h2 | h2, h3⟩
-        · exact (hKa e h3 h2).elim
-        · exact ⟨h2, h3⟩
-      · rintro ⟨h2, h3⟩
-        exact ⟨.inr h2, h3⟩)
-    calc _ = N b * ((valuesOn R η a * valuesOn R η' b) * (weight S q a * weight S p b)) := by ring
-      _ ≤ N b * ((valuesOn R η (a ∩ b) * valuesOn R η' (a ∪ b)) *
-          (weight S q (a ∩ b) * weight S p (a ∪ b))) :=
-        mul_le_mul_of_nonneg_left (mul_le_mul (valuesOn_mul_le hη a b)
-          (weight_mul_weight_le hq0 hp1 hqp a b) (mul_nonneg (hw' _) (hw _))
-          (mul_nonneg (valuesOn_nonneg _ _ _) (valuesOn_nonneg _ _ _))) (hN0 _)
-      _ = _ := by
-        rw [h1]
-        ring
+        ∑ O, F O * (valuesOn R η' O * N O * weight S p O) :=
+  FactorClusters.sum_closed_mul_le (f := rankFactor S) hp hp1 K hη hF0 hF hN0 hN
 
 /-! ### The representation -/
 
@@ -467,14 +287,6 @@ theorem sum_chi_mul_compatible (O : Finset E) (α : V → ZMod 2) :
       all_goals
         simp only [a1, a2, ite_true, ite_false, or_true, or_false]
         ring
-
-theorem bernoulli_eq (p : E → ℝ) (O : Finset E) :
-    bernoulli p O = (∏ e ∈ O, p e) * ∏ e ∈ univ \ O, (1 - p e) := by
-  rw [bernoulli, prod_ite, filter_mem_eq_inter, univ_inter]
-  congr 1
-  refine prod_congr ?_ fun _ _ ↦ rfl
-  ext e
-  simp
 
 /-- The weight of the spins as a sum over the open sets. -/
 theorem coupledWeight_eq_sum {t : E → ℝ} (ht : ∀ e, 0 ≤ t e) (σ : V → ℤˣ) :
