@@ -55,6 +55,7 @@ import LGTLean.Examples.ClassPreservingWilsonLoops
 import LGTLean.Examples.ClusterDuality.Chain
 import LGTLean.Examples.ClusterDuality.SelfDual
 import LGTLean.Examples.ClusterDuality.TwistedAlgebra
+import LGTLean.Examples.ClusteringGap
 import LGTLean.Examples.CompactGroupAreaLaw
 import LGTLean.Examples.CompactGroupClustering
 import LGTLean.Examples.CompactGroupExpansionAreaLaw
@@ -543,6 +544,7 @@ import LGTLean.Examples.SeamBox
 import LGTLean.Examples.SelectedVacuum
 import LGTLean.Examples.SelectedVacuumAreaLaw
 import LGTLean.Examples.SelectedVacuumTorus
+import LGTLean.Examples.SignedIsingGap
 import LGTLean.Examples.SiteGroundState
 import LGTLean.Examples.SiteLowStates
 import LGTLean.Examples.SpaceTimeExcess
@@ -2181,6 +2183,7 @@ import LGTLean.Net.SmearedOperator
 import LGTLean.Net.SpaceTimeBox
 import LGTLean.Net.SpaceTimeCritical
 import LGTLean.Net.SpaceTimeFree
+import LGTLean.Net.SpaceTimeLocal
 import LGTLean.Net.SpaceTimePeierls
 import LGTLean.Net.SpaceTimeSharpness
 import LGTLean.Net.SpaceTimeTorus
@@ -2258,6 +2261,7 @@ import LGTLean.Net.VectorizedThermal
 import LGTLean.Net.WeakLimit
 import LGTLean.Net.WeightVectors
 import LGTLean.Net.WindingClusters
+import LGTLean.Net.WiredComparison
 import LGTLean.Net.WiredShell
 import LGTLean.Net.ZeroSumLattice
 import LGTLean.Realization.AbelianFlux
