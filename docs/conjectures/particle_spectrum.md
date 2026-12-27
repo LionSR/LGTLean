@@ -138,7 +138,7 @@ The last condition is `θ/a < 8 (Re β/θ)² / (21 K')`. If `β` is imaginary, t
 **Not shown.**
 
 * The value of `K'`.
-* That the lowest energy of the band is exactly at rest is in section 8. The number by which the symmetries multiply the ground state is not shown to be one.
+* That the lowest energy of the band is exactly at rest is in section 8. The number by which a symmetry multiplies the ground state is one if the symmetry fixes the state without flux and commutes with `H` for all couplings `s β`, `0 ≤ s ≤ 1` (`LGT.YangMills.IsLinkBasis.IsCovariantBand.phase_eq_one`; for the translations `shift_phase_eq_one`). For the cubic group this has not been put into the theorems of this section.
 
 ## 7. The glueball of `SU(2)` in two dimensions in infinite volume
 
@@ -249,13 +249,13 @@ There is also a point of the spectrum at a distance of at most `K θ²/a` from `
 
 *Proof.* The limit of section 8 uses nothing of `SU(2)`: it holds for a compact group with bands as in `LGT.YangMills.IsLinkBasis.IsCovariantBand`, with a finite set `Q` of indices `q`, the directions of a plaquette with an orientation (`Models/YangMills/Glueball{Projections,Limit,PlaneWaves,InfiniteMatrix,Spectrum,Isolated}.lean`, `LGT.YangMills.exists_infinite_spectrum`, `LGT.YangMills.exists_mass_gap_first_order`). For `SU(3)` the first order has no matrix elements between different plaquettes, so at a momentum of the torus it is the same matrix for all momenta, and its characteristic polynomial passes to the limit.
 
-**Theorem** (`LGT.YangMills.exists_glueball_parity`, `Examples/GlueballParity.lean`). `SU(3)`, the torus of the period `L ≥ 5`, real couplings `β_p` that depend on the directions only. The charge conjugation of the gauge field, `(Cψ)(U) = ψ(Ū)` (`Models/YangMills/FieldConjugation.lean`), commutes with `H` and with `C Ψ_0 = z Ψ_0`, `z = ±1`, for the ground state. The band has an orthonormal basis of eigenvectors, two for each plaquette, with `C = ±z` and the energies
+**Theorem** (`LGT.YangMills.exists_glueball_parity`, `Examples/GlueballParity.lean`). `SU(3)`, the torus of the period `L ≥ 5`, real couplings `β_p` that depend on the directions only. The charge conjugation of the gauge field, `(Cψ)(U) = ψ(Ū)` (`Models/YangMills/FieldConjugation.lean`), commutes with `H` and fixes the ground state, `C Ψ_0 = Ψ_0`; so do the translations. The band has an orthonormal basis of eigenvectors, two for each plaquette, with `C = ±1` and the energies
 
 `|E'_{p,±} - (E_0 + (16/3) a ± β_p)| ≤ K' θ²/a`.
 
-Every other gauge-invariant eigenvector of the same parity that is orthogonal to `Ψ_0` has at least the energy `E_0 + (1 - K θ/a) a (16/3 + g)`. So, relative to the vacuum, the gap is `(16/3) a + min β_p` for `C = +` and `(16/3) a - max β_p` for `C = -`, up to `O(θ²/a)`; for the physical sign `β < 0` the lighter glueball has `C = +`. Not shown: `z = 1`, and the parities on the infinite lattice.
+Every other gauge-invariant eigenvector of the same parity that is orthogonal to `Ψ_0` has at least the energy `E_0 + (1 - K θ/a) a (16/3 + g)`. So, relative to the vacuum, the gap is `(16/3) a + min β_p` for `C = +` and `(16/3) a - max β_p` for `C = -`, up to `O(θ²/a)`; for the physical sign `β < 0` the lighter glueball has `C = +`. Not shown: the parities on the infinite lattice.
 
-*Proof.* `C` exchanges the two orientations of a plaquette, so it exchanges the two states of the covariant basis at a plaquette, up to `z`, and `H` is diagonal in their sums and differences.
+*Proof.* `C` exchanges the two orientations of a plaquette, so it exchanges the two states of the covariant basis at a plaquette, up to its phase `z` on the ground state, and `H` is diagonal in their sums and differences. The phase is one (`Models/YangMills/GlueballVacuumPhase.lean`, `Reduction/CouplingPhase.lean`): the gap above the ground state is at least `2 a C_F` for all couplings `s β`, `0 ≤ s ≤ 1`, so the ground states for two close values of `s` are not orthogonal and have the same phase, and at `s = 0` the ground state is the state without flux, which `C` fixes.
 
 **The rest of this section is a paper argument and not in Lean.** One coupling `β` of all plaquettes, `C_F = (N² - 1)/(2N)`, `ε₀ = 4 a C_F`. A plaquette carries two states, `|p,+⟩ = tr U_p |0⟩` and `|p,-⟩ = tr U_p† |0⟩`, which the charge conjugation `C` exchanges. `C` commutes with `H` for real `β`, so then the band consists of a part with `C = +` and one with `C = -`, to all orders.
 
