@@ -5,6 +5,7 @@ Authors: LGTLean contributors
 -/
 import LGTLean.Examples.AbelianStringTension
 import LGTLean.Net.OrderedInvariantLevel
+import LGTLean.Net.RejoinedDecay
 
 /-!
 # One ground state and a gap on the confining side
@@ -22,10 +23,11 @@ eigenvector has a smaller energy, and all with an energy below `E₀ + g` are mu
   time, `k ≤ 3` (`LGT.SpaceTime.RejoinedAgree`).**
 * `LGT.AbelianPotts.HasTopologicalOrder.not_hasUniqueGroundState`: with topological order there are
   several levels.
+* `LGT.AbelianPotts.hasUniqueGroundState_of_badDecays'`: the same without the second condition,
+  which follows from the first (`LGT.SpaceTime.BadDecays.rejoinedAgree`).
 
-**What is assumed.** Both conditions are hypotheses in this file. The second one follows from the
-first, `LGT.SpaceTime.BadDecays.rejoinedAgree`, and the first one is known for groups of large
-order, `LGT.AbelianPotts.exists_badDecays`.
+**What is assumed.** The decay of the bad chains is a hypothesis in this file. It is known for
+groups of large order, `LGT.AbelianPotts.exists_badDecays`.
 
 *Proof.* The states with flux have energies of at least `E₀ + σ L`
 (`LGT.SpaceTime.BadDecays.exists_tension`). Those without flux are the invariant functions in the
@@ -246,6 +248,17 @@ theorem hasUniqueGroundState_of_badDecays {a b s : ℝ} (ha : 0 < a) (hb : 0 < b
   have h1 : s * a / (s * b) = a / b := mul_div_mul_left _ _ hs.ne'
   exact HasUniqueGroundState.of_mul hs (hasUniqueGroundState_of_badDecays_one (mul_pos hs ha)
     (mul_pos hs hb) (by rwa [h1]) (by rwa [h1]))
+
+/-- **One ground state where the bad chains of the dual model decay.** -/
+theorem hasUniqueGroundState_of_badDecays' {G : Type*} [CommGroup G] [Fintype G] [DecidableEq G]
+    [Nontrivial G] {a b s : ℝ} (ha : 0 < a) (hb : 0 < b) (hs : 0 < s)
+    (H : SpaceTime.BadDecays (Dual G) 2 (Fintype.card (Dual G)) (s * b) (s * b)
+      (Real.log (a / b) / 2)) : HasUniqueGroundState G a b := by
+  have : Nontrivial (Dual G) := Fintype.one_lt_card_iff_nontrivial.1 (by
+    rw [card_dual]
+    exact Fintype.one_lt_card)
+  exact hasUniqueGroundState_of_badDecays ha hb hs H
+    (H.rejoinedAgree (by norm_num) (mul_pos hs hb) (mul_pos hs hb))
 
 /-- **Topological order excludes a unique ground state with a gap.** -/
 theorem HasTopologicalOrder.not_hasUniqueGroundState {a b : ℝ} [Nontrivial G]

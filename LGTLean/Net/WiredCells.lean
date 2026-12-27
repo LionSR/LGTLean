@@ -12,13 +12,16 @@ import LGTLean.Net.WiredShell
 
 The random clusters on the torus in space and time with the cells of
 `LGTLean/Net/SpaceTimeCells.lean`, and the same clusters with a wired set `B` of vertices outside of
-the box of the cells with a distance of at most `n` from `x₀`. The event is that two vertices of the
-cell `x₀` are joined by the open bonds that are not in a set `A` of bonds of this cell; it is stated
-as: all spins that fit these bonds are equal at the two vertices (`LGT.SpaceTime.JoinedOff`).
+the box of the cells with a distance of at most `n` from `x₀`. The event is that some pairs of
+vertices of cells near `x₀` are joined by the open bonds that are not in a set `A` of bonds of cells
+near `x₀`, and that some bonds of `A` are open (`LGT.SpaceTime.Pattern`). That two vertices are
+joined is stated as: all spins that fit these bonds are equal at them (`LGT.SpaceTime.JoinedOff`).
 
-* `LGT.SpaceTime.mean_joinedOff_wired_le`: **the probability with the wired set is at most the one
-  without it, plus the probability, without it, that `x₀` is next to a cell that is joined to the
-  outside of the box by a chain of bad cells.** The box must not wrap around the torus.
+* `LGT.SpaceTime.mean_pattern_wired_le`: **the probability with the wired set is at most the one
+  without it, plus the probability, without it, that a cell with a distance of at most `ℓ` from `x₀`
+  is cut off from `x₀` by cells that are joined to the outside of the box by a chain of bad cells,
+  or next to such a cell**, if "near" means a distance of at most `ℓ`. The box must not wrap around
+  the torus.
 
 *Proof.* `LGT.RandomCluster.mean_le_add_of_exploration` for the revealed bonds of
 `LGTLean/Net/InnerCells.lean`. The spins that fit the revealed open bonds have one value `c` next to
@@ -105,6 +108,36 @@ variable (G) in
 def JoinedOff {T : ℕ} [NeZero T] (B : Finset (Vertex d M T)) (A : Finset (Bond d M T))
     (u w : Vertex d M T) (O : Finset (Bond d M T)) : Prop :=
   ∀ g ∈ comp (fun e ↦ constOn G (ends e)) (constOn G B) (O \ A), g u = g w
+
+theorem JoinedOff.mono [Finite G] {T : ℕ} [NeZero T] {B B' : Finset (Vertex d M T)} (hB : B ⊆ B')
+    {A : Finset (Bond d M T)} {u w : Vertex d M T} {O O' : Finset (Bond d M T)} (hO : O ⊆ O')
+    (h : JoinedOff G B A u w O) : JoinedOff G B' A u w O' := fun g hg ↦
+  h g (comp_mono (constOn_anti G hB) (sdiff_subset_sdiff hO le_rfl) hg)
+
+variable (G) in
+/-- **The pairs in `P` are joined by the open bonds that are not in `A`, and the bonds in `Q` are
+open**, with the wired set `B`. -/
+def Pattern {T : ℕ} [NeZero T] (B : Finset (Vertex d M T)) (A Q : Finset (Bond d M T))
+    (P : Finset (Vertex d M T × Vertex d M T)) (O : Finset (Bond d M T)) : Prop :=
+  (∀ p ∈ P, JoinedOff G B A p.1 p.2 O) ∧ Q ⊆ O
+
+theorem Pattern.mono [Finite G] {T : ℕ} [NeZero T] {B B' : Finset (Vertex d M T)}
+    (hB : B ⊆ B') {A Q : Finset (Bond d M T)} {P : Finset (Vertex d M T × Vertex d M T)}
+    {O O' : Finset (Bond d M T)} (hO : O ⊆ O') (h : Pattern G B A Q P O) :
+    Pattern G B' A Q P O' :=
+  ⟨fun p hp ↦ (h.1 p hp).mono hB hO, h.2.trans hO⟩
+
+open scoped Classical in
+theorem monotone_pattern [Finite G] {T : ℕ} [NeZero T] (B : Finset (Vertex d M T))
+    (A Q : Finset (Bond d M T)) (P : Finset (Vertex d M T × Vertex d M T)) :
+    Monotone fun O ↦ if Pattern G B A Q P O then (1 : ℝ) else 0 := fun O O' h ↦ by
+  dsimp only
+  split_ifs with h1 h2 h2
+  exacts [le_rfl, (h2 (h1.mono subset_rfl h)).elim, zero_le_one, le_rfl]
+
+/-- All cells near `x₀` are free. -/
+def AllFree (n ℓ : ℕ) (x₀ : Vertex d M N) (O : Finset (Bond d M (N * r))) : Prop :=
+  ∀ z, cellDist x₀ z ≤ ℓ → IsFree (outCells n x₀ O) x₀ z
 
 theorem mem_constOn_ends {T : ℕ} [NeZero T] {e : Bond d M T} {g : Vertex d M T → G} :
     g ∈ constOn G (ends e) ↔ g e.1 = g (e.1 + step e.2) := by
@@ -227,88 +260,78 @@ variable [Finite G] {a : Bond d M (N * r) → ℝ}
 
 open scoped Classical in
 /-- **Without bad chains a wired boundary makes no difference.** See the module docstring. -/
-theorem mean_joinedOff_wired_le (ha : ∀ e, 0 < a e) (hd : 1 ≤ d) (hM : 2 * n + 2 ≤ M)
+theorem mean_pattern_wired_le (ha : ∀ e, 0 < a e) (hd : 1 ≤ d) (hM : 2 * n + 2 ≤ M)
     (hN : 2 * n + 2 ≤ N) {B : Finset (Vertex d M (N * r))}
-    (hB : ∀ b ∈ B, ∀ z, cellDist x₀ z ≤ n → b ∉ cellColumn r z) {A : Finset (Bond d M (N * r))}
-    (hA : A ⊆ cellBlock r x₀) {u w : Vertex d M (N * r)} (hu : u ∈ cellColumn r x₀)
-    (hw : w ∈ cellColumn r x₀) :
-    mean (clusterWeight G ends a B) (fun O ↦ if JoinedOff G B A u w O then 1 else 0) ≤
-      mean (clusterWeight G ends a ∅) (fun O ↦ if JoinedOff G ∅ A u w O then 1 else 0) +
-        mean (clusterWeight G ends a ∅) fun O ↦
-          if IsFree (outCells n x₀ O) x₀ x₀ then 0 else 1 := by
+    (hB : ∀ b ∈ B, ∀ z, cellDist x₀ z ≤ n → b ∉ cellColumn r z) {A Q : Finset (Bond d M (N * r))}
+    (hA : ∀ e ∈ A, ∃ z, cellDist x₀ z ≤ ℓ ∧ e ∈ cellBlock r z) (hQ : Q ⊆ A)
+    {P : Finset (Vertex d M (N * r) × Vertex d M (N * r))}
+    (hP : ∀ p ∈ P, (∃ z, cellDist x₀ z ≤ ℓ ∧ p.1 ∈ cellColumn r z) ∧
+      ∃ z, cellDist x₀ z ≤ ℓ ∧ p.2 ∈ cellColumn r z) :
+    mean (clusterWeight G ends a B) (fun O ↦ if Pattern G B A Q P O then 1 else 0) ≤
+      mean (clusterWeight G ends a ∅) (fun O ↦ if Pattern G ∅ A Q P O then 1 else 0) +
+        mean (clusterWeight G ends a ∅) fun O ↦ if AllFree n ℓ x₀ O then 0 else 1 := by
   refine mean_le_add_of_exploration (K := fun e ↦ constOn G (ends e))
     (K' := fun e ↦ constOn G (ends e)) (R := fun O ↦ revealed r (outCells n x₀ O) x₀)
     (P := fun O ↦ Linked (outCells n x₀ O) x₀) ha (fun O ↦ by split_ifs <;> norm_num)
     (fun O ↦ by split_ifs <;> norm_num) (fun O ↦ linked_self n x₀ O)
     (fun O O₁ O₂ h h1 ↦ h1.mono h) (fun O O' h1 h2 ↦ ?_) fun O hO ↦ ?_
-  · rw [outCells_eq hd h1 h2]
+  · unfold AllFree
+    rw [outCells_eq hd h1 h2]
     exact ⟨rfl, rfl, Iff.rfl⟩
-  have hx₀ : x₀ ∉ outCells n x₀ O := fun h ↦ hO.2 ⟨x₀, h, cellAdj_self hd x₀⟩
+  have hO₀ : IsFree (outCells n x₀ O) x₀ x₀ :=
+    hO x₀ (((isSystem_cells d M N r).dist_self x₀).trans_le (Nat.zero_le _))
+  have hx₀ : x₀ ∉ outCells n x₀ O := fun h ↦ hO₀.2 ⟨x₀, h, cellAdj_self hd x₀⟩
+  have hAR : ∀ e ∈ A, e ∉ revealed r (outCells n x₀ O) x₀ := fun e he her ↦ by
+    obtain ⟨z, hz, hez⟩ := hA e he
+    exact mem_revealed.1 her z hez (hO z hz)
   obtain ⟨h1, h2⟩ := exists_factor (G := G) hd hM hN hx₀
   set S := outCells n x₀ O with hS
   have hrev : ∀ {e}, e ∈ revealed r S x₀ → constOn G (outer r S x₀) ≤ constOn G (ends e) :=
     fun he ↦ constOn_anti G (ends_subset_outer he)
-  refine ⟨constOn G (outer r S x₀), _, fun O₁ ↦ if ∀ g ∈ comp (fun e ↦ constOn G (ends e))
-    (constOn G (outer r S x₀)) (O₁ \ A), g u = g w then 1 else 0, constOn_anti G fun b hb ↦ ?_,
-      fun e he ↦ hrev he, fun _ _ ↦ rfl, h1, h2, fun e he g hg x hx y hy ↦ ?_, fun O₁ O₂ h ↦ ?_,
-        fun O₁ ↦ ?_, fun O₁ ↦ ?_, fun O₁ h3 _ ↦ ?_⟩
-  · -- the wired set
+  have hBo : B ⊆ outer r S x₀ := fun b hb ↦ by
     obtain ⟨m, j, hj, h⟩ := exists_slabTime b.2
     have hvz : b ∈ cellColumn r ((b.1, m) : Vertex d M N) := ⟨j, hj.le, Prod.ext rfl h⟩
     refine mem_outer.2 ⟨_, fun hf ↦ ?_, hvz⟩
     exact hB b hb _ (not_lt.1 fun hlt ↦ hf.2 ⟨_, mem_outCells_of_lt hlt, cellAdj_self hd _⟩) hvz
+  refine ⟨constOn G (outer r S x₀), _, fun O₁ ↦ if Pattern G (outer r S x₀) A Q P O₁
+    then 1 else 0, constOn_anti G hBo, fun e he ↦ hrev he, fun _ _ ↦ rfl, h1, h2,
+      fun e he g hg x hx y hy ↦ ?_, monotone_pattern _ _ _ _, fun O₁ ↦ ?_, fun O₁ ↦ ?_,
+        fun O₁ h3 _ ↦ ?_⟩
   · exact (hg.1 x (inner_of_notMem_revealed hd he hx)).trans
       (hg.1 y (inner_of_notMem_revealed hd he hy)).symm
-  · -- increasing
-    have h4 : comp (fun e ↦ constOn G (ends e)) (constOn G (outer r S x₀)) (O₂ \ A) ≤
-        comp (fun e ↦ constOn G (ends e)) (constOn G (outer r S x₀)) (O₁ \ A) :=
-      comp_mono le_rfl (sdiff_subset_sdiff h le_rfl)
-    simp only
-    split_ifs with h5 h6 h6
-    · exact le_rfl
-    · exact absurd (fun g hg ↦ h5 g (h4 hg)) h6
-    · exact zero_le_one
-    · exact le_rfl
   · -- it does not depend on the revealed bonds
-    refine ite_congr (propext (forall_congr' fun g ↦ ?_)) (fun _ ↦ rfl) fun _ ↦ rfl
-    refine imp_congr_left ?_
-    rw [mem_comp, mem_comp]
-    refine and_congr_right fun hg ↦ ⟨fun h e he ↦ h e ?_, fun h e he ↦ ?_⟩
-    · simp only [mem_sdiff] at he ⊢
-      exact ⟨he.1.1, he.2⟩
-    · by_cases her : e ∈ revealed r S x₀
-      · exact hrev her hg
-      · simp only [mem_sdiff] at he
-        exact h e (by simp only [mem_sdiff]; exact ⟨⟨he.1, her⟩, he.2⟩)
+    refine ite_congr (propext (and_congr (forall₂_congr fun p _ ↦ forall_congr' fun g ↦ ?_) ?_))
+      (fun _ ↦ rfl) fun _ ↦ rfl
+    · refine imp_congr_left ?_
+      rw [mem_comp, mem_comp]
+      refine and_congr_right fun hg ↦ ⟨fun h e he ↦ h e ?_, fun h e he ↦ ?_⟩
+      · simp only [mem_sdiff] at he ⊢
+        exact ⟨he.1.1, he.2⟩
+      · by_cases her : e ∈ revealed r S x₀
+        · exact hrev her hg
+        · simp only [mem_sdiff] at he
+          exact h e (by simp only [mem_sdiff]; exact ⟨⟨he.1, her⟩, he.2⟩)
+    · exact ⟨fun h e he ↦ mem_sdiff.2 ⟨h he, hAR e (hQ he)⟩, fun h ↦ h.trans sdiff_subset⟩
   · -- above the event with the wired set
     dsimp only
     split_ifs with h5 h6 h6
-    · exact le_rfl
-    · refine absurd (fun g hg ↦ h5 g ?_) h6
-      rw [mem_comp] at hg ⊢
-      refine ⟨constOn_anti G (fun b hb ↦ ?_) hg.1, hg.2⟩
-      obtain ⟨m, j, hj, h⟩ := exists_slabTime b.2
-      have hvz : b ∈ cellColumn r ((b.1, m) : Vertex d M N) := ⟨j, hj.le, Prod.ext rfl h⟩
-      refine mem_outer.2 ⟨_, fun hf ↦ ?_, hvz⟩
-      exact hB b hb _ (not_lt.1 fun hlt ↦ hf.2 ⟨_, mem_outCells_of_lt hlt, cellAdj_self hd _⟩) hvz
-    · exact zero_le_one
-    · exact le_rfl
+    exacts [le_rfl, (h6 (h5.mono hBo subset_rfl)).elim, zero_le_one, le_rfl]
   · -- below the event without the wired set
     simp only
     split_ifs with h5 h6 h6
     · exact le_rfl
-    · refine absurd (fun g hg ↦ ?_) h6
+    · refine absurd ⟨fun p hp g hg ↦ ?_, h5.2⟩ h6
       rw [mem_comp] at hg
       have hgP : g ∈ comp (fun e ↦ constOn G (ends e)) (constOn G ∅) (O ∩ revealed r S x₀) := by
         refine mem_comp.2 ⟨hg.1, fun e he ↦ hg.2 e ?_⟩
         rw [← h3] at he
-        refine mem_sdiff.2 ⟨(mem_inter.1 he).1, fun heA ↦ ?_⟩
-        exact mem_revealed.1 (mem_inter.1 he).2 x₀ (hA heA) hO
+        exact mem_sdiff.2 ⟨(mem_inter.1 he).1, fun heA ↦ hAR e heA (mem_inter.1 he).2⟩
       rw [← h1] at hgP
       obtain ⟨g', hg', g'', hg'', rfl⟩ := Subgroup.mem_sup.1 hgP
-      have h7 : ∀ v ∈ cellColumn r x₀, g'' v = 1 := fun v hv ↦ hg''.1 v ⟨x₀, hO.1, hv⟩
-      rw [Pi.mul_apply, Pi.mul_apply, h7 u hu, h7 w hw, mul_one, mul_one]
-      refine h5 g' (mem_comp.2 ⟨hg', fun e he ↦ ?_⟩)
+      have h7 : ∀ v, (∃ z, cellDist x₀ z ≤ ℓ ∧ v ∈ cellColumn r z) → g'' v = 1 :=
+        fun v ⟨z, hz, hv⟩ ↦ hg''.1 v ⟨z, (hO z hz).1, hv⟩
+      rw [Pi.mul_apply, Pi.mul_apply, h7 _ (hP p hp).1, h7 _ (hP p hp).2, mul_one, mul_one]
+      refine h5.1 p hp g' (mem_comp.2 ⟨hg', fun e he ↦ ?_⟩)
       by_cases her : e ∈ revealed r S x₀
       · exact hrev her hg'
       · have h8 : g'' ∈ constOn G (ends e) := fun x hx y hy ↦

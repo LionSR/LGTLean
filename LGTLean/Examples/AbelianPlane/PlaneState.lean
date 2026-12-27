@@ -3,6 +3,7 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
+import LGTLean.Examples.AbelianOrderEnds
 import LGTLean.Examples.AbelianPlane.CharacterShifts
 import LGTLean.Examples.AbelianPlane.Gap
 import LGTLean.Examples.AbelianPlane.PlaneSpins
@@ -38,8 +39,9 @@ means of local operators (`LGT.AbelianPotts.dot_linkShift_self`), which converge
 **Limits.** The tori are those with a side `L > L₀`. The convergence has no rate here, although the
 proof gives exponential bounds for each operator. The theorem does not say that `ω` is the only
 ground state of the dynamics of the plane; others are expected, with a single charge or a single
-flux that no local operator creates. That `ω` is pure is not proved here. Nothing is said for
-`a ≥ a_c`, and `a_c` is defined by the decay of the clusters.
+flux that no local operator creates. That `ω` is pure is not proved here. Nothing is said
+here for `a ≥ a_c`, see `LGTLean/Examples/AbelianPlane/ConfinedState.lean` for groups of large
+order, and `a_c` is defined by the decay of the clusters.
 -/
 
 open Finset Filter ManyBody
@@ -263,11 +265,11 @@ end IsLevels
 
 /-- **The matrix elements of the local operators between the levels converge**, to a multiple of
 the identity. -/
-theorem exists_tendsto_inner {a b c : ℝ} (H : SpaceTime.HasDecay (Dual G) 2 a b c) (hc : 0 < c)
-    (ha : 0 < a) (hb : 0 < b) {L : ℕ → ℕ} [∀ n, NeZero (L n)] (hL : Tendsto L atTop atTop)
+theorem exists_tendsto_inner {a b : ℝ} (H : SpaceTime.HasLocalLimits 2 (Dual G) a b)
+    {L : ℕ → ℕ} [∀ n, NeZero (L n)] (hL : Tendsto L atTop atTop)
     {φ : ∀ n, Dual G × Dual G → (ZMod (L n) × ZMod (L n) → Dual G) → ℝ}
-    (hinv : ∀ n γ, (fun s ↦ (φ n γ s : ℂ)) ∈ invariant (Dual G) (L n) (L n)) {δ : ℕ → ℝ}
-    (hδ : Tendsto δ atTop (𝓝 0)) (hφ : ∀ n γ, IsNearGibbs a b (φ n γ) (δ n)) (S₀ : Finset 𝔼)
+    (hinv : ∀ n γ, (fun s ↦ (φ n γ s : ℂ)) ∈ invariant (Dual G) (L n) (L n))
+    (hφ : ∀ γ, TendsToGibbs a b fun n ↦ φ n γ) (S₀ : Finset 𝔼)
     {X : ConfigL2 𝔼 G →L[ℂ] ConfigL2 𝔼 G} (hX : X ∈ (configNet 𝔼 G).region S₀) :
     ∃ z : ℂ, ∀ γ γ', Tendsto (fun n ↦ ⟪onPlane (level γ (φ n γ)),
       X (onPlane (level γ' (φ n γ')))⟫_ℂ) atTop
@@ -327,7 +329,7 @@ theorem exists_tendsto_inner {a b c : ℝ} (H : SpaceTime.HasDecay (Dual G) 2 a 
     by_cases hσ : ∃ σ : (Fin 2 → ℤ) → Dual G, (∀ y : Fin 2 → ℤ,
         r < (y 0).natAbs ∨ r < (y 1).natAbs → σ y = 1) ∧ ∀ e, planeRatio σ e = χ e
     · obtain ⟨σ, hσ1, hσ2⟩ := hσ
-      obtain ⟨z, hz⟩ := exists_tendsto_mean H hc ha hb (r := r + 1) (F₀ := spinPhase S₀ u)
+      obtain ⟨z, hz⟩ := exists_tendsto_mean H (r := r + 1) (F₀ := spinPhase S₀ u)
         (t₀ := σ) (fun s ↦ by
           rw [spinPhase, norm_prod]
           exact (prod_eq_one fun e _ ↦ norm_chr _ _).le)
@@ -342,7 +344,7 @@ theorem exists_tendsto_inner {a b c : ℝ} (H : SpaceTime.HasDecay (Dual G) 2 a 
       by_cases hγ : γ = γ'
       · subst hγ
         rw [ite_eq_left rfl]
-        refine (hz L hL (fun n ↦ φ n γ) δ hδ fun n ↦ hφ n γ).congr' ?_
+        refine (hz L hL (fun n ↦ φ n γ) (hφ γ)).congr' ?_
         filter_upwards [hlarge] with n hn
         rw [helem n hn, dot_linkShift_self (t := torusSpins (L n) σ) (fun e ↦ by
           rw [ratio_torusSpins hσ1 (by omega), hσ2]) _ γ (hinv n γ), ← mul_assoc, level_factor,
@@ -384,38 +386,45 @@ def HasPlaneState (a b J : ℝ) : Prop :=
         (𝓝 (open Classical in if γ = γ' then ω X else 0))) ∧
     IsGappedState (isDecayingPotential_plane a b J) ω Δ
 
-/-- **The gapped state from a sequence of levels.** The energies are those of the Hamiltonian with
-the couplings `a`, `b`; the means are those of a state `e^{-L H'}` where `H'` has the couplings
-`a'`, `b'`, for example a multiple. -/
-theorem exists_isGappedState {a b a' b' c Δ J D : ℝ} (H : SpaceTime.HasDecay (Dual G) 2 a' b' c)
-    (hc : 0 < c) (ha' : 0 < a') (hb' : 0 < b') (ha : 0 ≤ a) (hb : 0 ≤ b) (hJ : 0 ≤ J) (hD : 0 < D)
-    (hDΔ : D ≤ min Δ J) {L : ℕ → ℕ} [∀ n, NeZero (L n)] (hL : Tendsto L atTop atTop) {E ε : ℕ → ℝ}
-    {e : ℕ → Dual G × Dual G → ℝ}
-    {φ : ∀ n, Dual G × Dual G → (ZMod (L n) × ZMod (L n) → Dual G) → ℝ}
-    (hlev : ∀ n, IsLevels a b (E n) Δ (ε n) (e n) (φ n)) (hε : Tendsto ε atTop (𝓝 0))
-    (hεΔ : ∀ n, ε n ≤ Δ) {δ : ℕ → ℝ} (hδ : Tendsto δ atTop (𝓝 0))
-    (hφ : ∀ n γ, IsNearGibbs a' b' (φ n γ) (δ n)) :
+/-- **The gapped state from a sequence of low levels.** The levels `ψ n k`, `k ∈ ν`, on the torus
+with the side `L n` are orthonormal and gauge invariant, all states orthogonal to them have a mean
+energy that is higher by at least `D' < D` for large `n`, and no local operator can tell them
+apart. -/
+theorem exists_isGappedState_of_gap {ν : Type*} [Fintype ν] [Nonempty ν]
+    [DecidableEq ν] {a b J D : ℝ} (hD : 0 < D) {L : ℕ → ℕ} [∀ n, NeZero (L n)]
+    (hL : Tendsto L atTop atTop)
+    {ψ : ∀ n, ν → (TorusLink (L n) (L n) → G) → ℂ} {e : ℕ → ν → ℝ}
+    (hψ : ∀ n k, ψ n k ∈ gaugeInvariant G (L n) (L n))
+    (hdot : ∀ n k k', dot (ψ n k) (ψ n k') = if k = k' then 1 else 0)
+    (hψe : ∀ n k, gaugeHamiltonian a b (ψ n k) = (e n k : ℂ) • ψ n k)
+    (hgap : ∀ D' < D, ∀ᶠ n in atTop, ∀ f : (TorusLink (L n) (L n) → G) → ℂ,
+      (∀ k, dot (ψ n k) f = 0) → ∀ k,
+        (e n k + D') * ∑ g, ‖f g‖ ^ 2 ≤ (dot f (chargedHamiltonian a b J f)).re)
+    (hind : ∀ S₀, ∀ X ∈ (configNet 𝔼 G).region S₀, ∃ z : ℂ, ∀ k k',
+      Tendsto (fun n ↦ ⟪onPlane (ψ n k), X (onPlane (ψ n k'))⟫_ℂ) atTop
+        (𝓝 (if k = k' then z else 0))) :
     ∃ ω : quasiLocalStarAlgebra 𝔼 G →ₚ[ℂ] ℂ,
-      (∀ (X : quasiLocalStarAlgebra 𝔼 G) (γ γ' : Dual G × Dual G),
-        Tendsto (fun n ↦ ⟪onPlane (level γ (φ n γ)), X.val (onPlane (level γ' (φ n γ')))⟫_ℂ) atTop
-          (𝓝 (open Classical in if γ = γ' then ω X else 0))) ∧
+      (∀ (X : quasiLocalStarAlgebra 𝔼 G) (k k' : ν),
+        Tendsto (fun n ↦ ⟪onPlane (ψ n k), X.val (onPlane (ψ n k'))⟫_ℂ) atTop
+          (𝓝 (if k = k' then ω X else 0))) ∧
       IsGappedState (isDecayingPotential_plane a b J) ω D := by
   have hconv := convergesLocally_torusPotential (G := G) a b J hL
-  have hψJ : ∀ n γ, chargedHamiltonian a b J (level γ (φ n γ)) =
-      (e n γ : ℂ) • level γ (φ n γ) := fun n γ ↦ by
-    rw [chargedHamiltonian_of_mem_gaugeInvariant _ _ _ ((hlev n).level_mem γ).1,
-      (hlev n).gaugeHamiltonian_level γ]
-  have hε2 : Tendsto (fun n ↦ 2 * ε n) atTop (𝓝 0) := by simpa using hε.const_mul 2
-  have hgap : ∀ D' < D, ∀ᶠ n in atTop, ∀ x ∈ planeSpace G (L n),
-      (∀ γ, ⟪onPlane (level γ (φ n γ)), x⟫_ℂ = 0) → ∀ γ, (e n γ + D') * ‖x‖ ^ 2 ≤
-        (⟪x, Potential.totalOn (Z2.torusWindow (L n)) (torusPotential G (L n) a b J) x⟫_ℂ).re := by
-    intro D' hD'
-    filter_upwards [hε2.eventually (gt_mem_nhds (sub_pos.2 hD'))] with n hn x hx hx0 γ
+  refine Exists.imp (fun ω h ↦ ⟨fun X k k' ↦ by convert h.1 X k k', h.2⟩) <|
+    hconv.exists_gapped_limitState hD (F := fun n ↦ planeSpace G (L n))
+    (ψ := fun n k ↦ onPlane (ψ n k)) (e := e) (fun n x hx ↦ ?_)
+    (fun n k ↦ onPlane_mem _) (fun n ↦ ?_) (fun n k ↦ ?_) (fun D' hD' ↦ ?_) (fun S₀ ↦ ?_)
+      (fun S₀ X hX ↦ ?_)
+  · obtain ⟨f, rfl⟩ := hx
+    exact (totalOn_torusPotential a b J f).symm ▸ onPlane_mem _
+  · rw [orthonormal_iff_ite]
+    intro k k'
+    rw [inner_onPlane, hdot]
+  · rw [totalOn_torusPotential, chargedHamiltonian_of_mem_gaugeInvariant _ _ _ (hψ n k), hψe,
+      onPlane_smul]
+  · filter_upwards [hgap D' hD'] with n hn x hx hx0 k
     obtain ⟨f, rfl⟩ := hx
-    change (e n γ + D') * ‖onPlane f‖ ^ 2 ≤ (⟪onPlane f, Potential.totalOn
+    change (e n k + D') * ‖onPlane f‖ ^ 2 ≤ (⟪onPlane f, Potential.totalOn
       (Z2.torusWindow (L n)) (torusPotential G (L n) a b J) (onPlane f)⟫_ℂ).re
-    have h1 := (hlev n).gap_level ha hb hJ (hεΔ n)
-      (fun γ ↦ (inner_onPlane _ _).symm.trans (hx0 γ)) γ
     have h2 : ‖onPlane f‖ ^ 2 = ∑ g, ‖f g‖ ^ 2 := by
       have h3 := inner_self_eq_norm_sq_to_K (𝕜 := ℂ) (onPlane f)
       rw [inner_onPlane, dot_self_eq] at h3
@@ -423,24 +432,35 @@ theorem exists_isGappedState {a b a' b' c Δ J D : ℝ} (H : SpaceTime.HasDecay 
       push_cast
       rfl
     rw [totalOn_torusPotential, inner_onPlane, h2]
-    refine le_trans (mul_le_mul_of_nonneg_right ?_ (sum_nonneg fun _ _ ↦ sq_nonneg _)) h1
-    linarith
-  refine Exists.imp (fun ω h ↦ ⟨fun X γ γ' ↦ by convert h.1 X γ γ', h.2⟩) <|
-    hconv.exists_gapped_limitState hD (F := fun n ↦ planeSpace G (L n))
-    (ψ := fun n γ ↦ onPlane (level γ (φ n γ))) (e := e) (fun n x hx ↦ ?_)
-    (fun n γ ↦ onPlane_mem _) (fun n ↦ ?_) (fun n γ ↦ ?_) hgap (fun S₀ ↦ ?_) (fun S₀ X hX ↦ ?_)
-  · obtain ⟨f, rfl⟩ := hx
-    exact (totalOn_torusPotential a b J f).symm ▸ onPlane_mem _
-  · classical
-    rw [orthonormal_iff_ite]
-    intro γ γ'
-    rw [inner_onPlane, (hlev n).dot_level]
-  · rw [totalOn_torusPotential, hψJ, onPlane_smul]
-  · filter_upwards [hconv.ball_subset (S₀.sup Z2.linkDistance)] with n hn X hX γ
+    exact hn f (fun k ↦ (inner_onPlane _ _).symm.trans (hx0 k)) k
+  · filter_upwards [hconv.ball_subset (S₀.sup Z2.linkDistance)] with n hn X hX k
     exact apply_onPlane_mem (fun e he ↦ hn e (Finset.le_sup he)) hX _
-  · obtain ⟨z, hz⟩ := exists_tendsto_inner H hc ha' hb' hL (fun n γ ↦ (hlev n).invariant γ) hδ hφ
-      S₀ hX
-    exact ⟨z, fun γ γ' ↦ by convert hz γ γ'⟩
+  · obtain ⟨z, hz⟩ := hind S₀ X hX
+    exact ⟨z, fun k k' ↦ by convert hz k k'⟩
+
+/-- **The gapped state from a sequence of levels of the dual models.** The energies are those of the
+Hamiltonian with the couplings `a`, `b`; the means are those of a state `e^{-L H'}` where `H'` has
+the couplings `a'`, `b'`, for example a multiple. -/
+theorem exists_isGappedState {a b a' b' Δ J D : ℝ}
+    (H : SpaceTime.HasLocalLimits 2 (Dual G) a' b') (ha : 0 ≤ a) (hb : 0 ≤ b) (hJ : 0 ≤ J)
+    (hD : 0 < D) (hDΔ : D ≤ min Δ J) {L : ℕ → ℕ} [∀ n, NeZero (L n)] (hL : Tendsto L atTop atTop)
+    {E ε : ℕ → ℝ} {e : ℕ → Dual G × Dual G → ℝ}
+    {φ : ∀ n, Dual G × Dual G → (ZMod (L n) × ZMod (L n) → Dual G) → ℝ}
+    (hlev : ∀ n, IsLevels a b (E n) Δ (ε n) (e n) (φ n)) (hε : Tendsto ε atTop (𝓝 0))
+    (hεΔ : ∀ n, ε n ≤ Δ) (hφ : ∀ γ, TendsToGibbs a' b' fun n ↦ φ n γ) :
+    ∃ ω : quasiLocalStarAlgebra 𝔼 G →ₚ[ℂ] ℂ,
+      (∀ (X : quasiLocalStarAlgebra 𝔼 G) (γ γ' : Dual G × Dual G),
+        Tendsto (fun n ↦ ⟪onPlane (level γ (φ n γ)), X.val (onPlane (level γ' (φ n γ')))⟫_ℂ) atTop
+          (𝓝 (open Classical in if γ = γ' then ω X else 0))) ∧
+      IsGappedState (isDecayingPotential_plane a b J) ω D := by
+  have hε2 : Tendsto (fun n ↦ 2 * ε n) atTop (𝓝 0) := by simpa using hε.const_mul 2
+  refine exists_isGappedState_of_gap hD hL (fun n γ ↦ ((hlev n).level_mem γ).1)
+    (fun n ↦ (hlev n).dot_level) (fun n ↦ (hlev n).gaugeHamiltonian_level) (fun D' hD' ↦ ?_)
+      fun S₀ X hX ↦ exists_tendsto_inner H hL (fun n γ ↦ (hlev n).invariant γ) hφ S₀ hX
+  filter_upwards [hε2.eventually (gt_mem_nhds (sub_pos.2 hD'))] with n hn f hf γ
+  refine le_trans (mul_le_mul_of_nonneg_right ?_ (sum_nonneg fun _ _ ↦ sq_nonneg _))
+    ((hlev n).gap_level ha hb hJ (hεΔ n) hf γ)
+  linarith
 
 /-- **The infinite plane where the clusters of the dual model decay.** The decay may be that for a
 multiple of the Hamiltonian. -/
@@ -483,9 +503,11 @@ theorem hasPlaneState_of_hasDecay {a b c r J : ℝ} (hr : 0 < r)
     exact div_le_div_of_nonneg_right h1 hr.le
   have hΔr : 0 < Δ / r := div_pos hΔ hr
   have hD0 : 0 < min (Δ / r / 2) J := lt_min (half_pos hΔr) hJ
-  obtain ⟨ω, hω, hgapω⟩ := exists_isGappedState H hc (mul_pos hr ha) (mul_pos hr hb) ha.le hb.le
-    hJ.le hD0 (min_le_min_right J (half_le_self hΔr.le)) hL hlev' hδr
-    (fun n ↦ (hsmall n).trans (half_le_self hΔr.le)) hδ2 hgibbs
+  obtain ⟨ω, hω, hgapω⟩ := exists_isGappedState
+    (H.hasLocalLimits hc (mul_pos hr ha) (mul_pos hr hb)) ha.le hb.le hJ.le hD0
+    (min_le_min_right J (half_le_self hΔr.le)) hL hlev' hδr
+    (fun n ↦ (hsmall n).trans (half_le_self hΔr.le))
+    fun γ ↦ tendsToGibbs_of_isNearGibbs hL hδ2 fun n ↦ hgibbs n γ
   refine ⟨min (Δ / r / 2) J, L₂, fun n γ ↦ level γ (φ n γ), fun n γ ↦ e n γ / r, ω, hD0,
     fun n γ ↦ ⟨(hlev' n).level_mem γ, ?_, (hlev' n).gaugeHamiltonian_level γ⟩,
     fun n f hf x hx hlt ↦ (hlev' n).mem_span_level hf hx ?_, fun γ ↦ ?_, hω, hgapω⟩
@@ -499,6 +521,30 @@ theorem hasPlaneState_of_hasDecay {a b c r J : ℝ} (hr : 0 < r)
     have h2 := abs_le.1 ((hlev' n).energy 1)
     rw [Real.norm_eq_abs, abs_le]
     constructor <;> linarith
+
+/-- The same with the couplings as in `LGT.SpaceTime.Decays`. -/
+theorem hasPlaneState_of_decays {a b J : ℝ} (ha : 0 < a) (hb : 0 < b) (hJ : 0 < J)
+    (H : SpaceTime.Decays (Dual G) 2 (Fintype.card (Dual G)) b b (Real.log (a / b) / 2)) :
+    HasPlaneState G a b J := by
+  obtain ⟨c, hc, h5⟩ := SpaceTime.Decays.exists_hasDecay hb hb H
+  set t := Real.log (a / b) / 2 with ht
+  have ht2 : Real.exp t * Real.exp t = a / b := by
+    rw [← Real.exp_add, ht, add_halves, Real.exp_log (div_pos ha hb)]
+  refine hasPlaneState_of_hasDecay (r := Real.exp (-t)) (Real.exp_pos _) ?_ ha hb hc hJ
+  have h6 : Real.exp (-t) * a = b * Real.exp t := by
+    have h7 : a = b * (Real.exp t * Real.exp t) := by rw [ht2]; field_simp
+    rw [h7, Real.exp_neg]
+    field_simp
+  rw [h6, mul_comm _ b]
+  exact h5
+
+/-- Topological order at `a'` gives the state of the plane at every `a < a'`. -/
+theorem HasTopologicalOrder.hasPlaneState [Nontrivial G] {a a' b J : ℝ}
+    (H : HasTopologicalOrder G a' b) (ha : 0 < a) (haa' : a < a') (hb : 0 < b) (hJ : 0 < J) :
+    HasPlaneState G a b J :=
+  hasPlaneState_of_decays ha hb hJ <| decays_of_hasTopologicalOrder (ha.trans haa') hb H <| by
+    have := Real.log_lt_log (div_pos ha hb) (div_lt_div_of_pos_right haa' hb)
+    linarith
 
 /-- **The infinite plane up to the critical coupling, for every finite abelian group.** For every
 `b > 0` there is `a_c > 0` such that for all `0 < a < a_c` and `J > 0` the gauge theory
@@ -514,18 +560,7 @@ theorem exists_planeState {b : ℝ} (hb : 0 < b) : ∃ ac : ℝ, 0 < ac ∧
   obtain ⟨ac, hac, h1, h2⟩ := exists_criticalCoupling (G := G) hb
   refine ⟨ac, hac, fun a ha hlt ↦ ?_, fun a ha ↦ ?_⟩
   · obtain ⟨h3, h4⟩ := h1 a ha hlt
-    refine ⟨h3, fun J hJ ↦ ?_, h4⟩
-    obtain ⟨c, hc, h5⟩ := SpaceTime.Decays.exists_hasDecay hb hb h4
-    set t := Real.log (a / b) / 2 with ht
-    have ht2 : Real.exp t * Real.exp t = a / b := by
-      rw [← Real.exp_add, ht, add_halves, Real.exp_log (div_pos ha hb)]
-    refine hasPlaneState_of_hasDecay (r := Real.exp (-t)) (Real.exp_pos _) ?_ ha hb hc hJ
-    have h6 : Real.exp (-t) * a = b * Real.exp t := by
-      have h7 : a = b * (Real.exp t * Real.exp t) := by rw [ht2]; field_simp
-      rw [h7, Real.exp_neg]
-      field_simp
-    rw [h6, mul_comm _ b]
-    exact h5
+    exact ⟨h3, fun J hJ ↦ hasPlaneState_of_decays ha hb hJ h4, h4⟩
   · obtain ⟨κ, -, h3⟩ := h2 a ha
     exact (h3 a ha le_rfl).1
 

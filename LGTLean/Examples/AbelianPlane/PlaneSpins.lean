@@ -19,8 +19,9 @@ plane with the middle at the origin (`LGT.GroupPlane.planeLink`).
   configuration of the plane that is trivial outside of the square**, and conversely
   (`LGT.AbelianPotts.ratio_torusSpins`) for all large tori.
 * `LGT.AbelianPotts.isBulkLink_of_near`: the links near the origin are far from the seam.
-* `LGT.AbelianPotts.exists_tendsto_mean`: where the random clusters of the dual model decay, the
-  means of the local operators of the dual model converge as the torus grows.
+* `LGT.AbelianPotts.exists_tendsto_mean`: if the means of the local operators
+  of the dual model in the states `e^{-L H}` converge as the torus grows, so do those in functions
+  that look like these states locally (`LGT.AbelianPotts.TendsToGibbs`).
 -/
 
 open Finset Filter
@@ -35,7 +36,7 @@ noncomputable section
 namespace LGT.AbelianPotts
 
 open AbelianDuality GroupPlane TwistedPotts
-open SpaceTime (HasDecay gibbsMean placeFun placeShift)
+open SpaceTime (HasLocalLimits gibbsMean placeFun placeShift)
 open Z2 (centred apply_eq_apply_zero_of_add_one)
 
 local notation "𝔼" => (ℤ × ℤ) × Bool
@@ -275,6 +276,32 @@ def IsNearGibbs (a b : ℝ) (φ : (ZMod L × ZMod L → K) → ℝ) (δ : ℝ) :
       |gibbsMean a b (fun s ↦ F (configEquiv K L s)) ((configEquiv K L).symm t) -
         ∑ s, F s * (φ (s * t) * φ s)| ≤ δ
 
+/-- The same for the operators of the square of the radius `r` around the middle of the torus. -/
+def IsNearGibbsAt (r : ℕ) (a b : ℝ) (φ : (ZMod L × ZMod L → K) → ℝ) (δ : ℝ) : Prop :=
+  ∀ (F : (ZMod L × ZMod L → K) → ℝ) (t : ZMod L × ZMod L → K), (∀ s, 0 ≤ F s) → (∀ s, F s ≤ 1) →
+    (∀ s s', (∀ p, (planeVertex L p).1.natAbs ≤ r → (planeVertex L p).2.natAbs ≤ r → s p = s' p) →
+      F s = F s') →
+    (∀ p, r < (planeVertex L p).1.natAbs ∨ r < (planeVertex L p).2.natAbs → t p = 1) →
+      |gibbsMean a b (fun s ↦ F (configEquiv K L s)) ((configEquiv K L).symm t) -
+        ∑ s, F s * (φ (s * t) * φ s)| ≤ δ
+
+omit [NeZero L] in
+/-- **The means of the local operators in the functions `φ n` on growing tori approach those of the
+state `e^{-L H}`** of the untwisted model. -/
+def TendsToGibbs (a b : ℝ) {L : ℕ → ℕ} [∀ n, NeZero (L n)]
+    (φ : ∀ n, (ZMod (L n) × ZMod (L n) → K) → ℝ) : Prop :=
+  ∀ (r : ℕ), ∀ ε > 0, ∀ᶠ n in atTop, IsNearGibbsAt r a b (φ n) ε
+
+omit [NeZero L] in
+theorem tendsToGibbs_of_isNearGibbs {a b : ℝ} {L : ℕ → ℕ} [∀ n, NeZero (L n)]
+    (hL : Tendsto L atTop atTop) {φ : ∀ n, (ZMod (L n) × ZMod (L n) → K) → ℝ} {δ : ℕ → ℝ}
+    (hδ : Tendsto δ atTop (𝓝 0)) (hφ : ∀ n, IsNearGibbs a b (φ n) (δ n)) : TendsToGibbs a b φ :=
+  fun r ε hε ↦ by
+    filter_upwards [hL.eventually_ge_atTop (8 * r + 33), hδ.eventually (ge_mem_nhds hε)]
+      with n hn hδn F t h0 h1 hF _
+    exact (hφ n F t h0 h1 fun s s' h ↦ hF s s' fun p h2 h3 ↦
+      h p (isBulk_of_near (r := r) (by omega) h2 h3)).trans hδn
+
 /-- The square of the points with coordinates at most `r`. -/
 def square (r : ℕ) : Finset (Fin 2 → ℤ) := Fintype.piFinset fun _ ↦ Finset.Icc (-(r : ℤ)) r
 
@@ -284,31 +311,32 @@ theorem mem_square {r : ℕ} {y : Fin 2 → ℤ} :
   omega
 
 /-- **The means of local operators of the dual model converge.** -/
-theorem exists_tendsto_mean_real {a b c : ℝ} (H : HasDecay K 2 a b c) (hc : 0 < c) (ha : 0 < a)
-    (hb : 0 < b) {r : ℕ} {F₀ : ((Fin 2 → ℤ) → K) → ℝ} {t₀ : (Fin 2 → ℤ) → K} (h0 : ∀ s, 0 ≤ F₀ s)
+theorem exists_tendsto_mean_real {a b : ℝ} (H : HasLocalLimits 2 K a b) {r : ℕ}
+    {F₀ : ((Fin 2 → ℤ) → K) → ℝ} {t₀ : (Fin 2 → ℤ) → K} (h0 : ∀ s, 0 ≤ F₀ s)
     (h1 : ∀ s, F₀ s ≤ 1) (hF₀ : ∀ s s', (∀ y ∈ square r, s y = s' y) → F₀ s = F₀ s')
     (ht₀ : ∀ y ∉ square r, t₀ y = 1) :
     ∃ z : ℝ, ∀ (L : ℕ → ℕ) [∀ n, NeZero (L n)], Tendsto L atTop atTop →
-      ∀ (φ : ∀ n, (ZMod (L n) × ZMod (L n) → K) → ℝ) (δ : ℕ → ℝ), Tendsto δ atTop (𝓝 0) →
-        (∀ n, IsNearGibbs a b (φ n) (δ n)) →
+      ∀ φ : ∀ n, (ZMod (L n) × ZMod (L n) → K) → ℝ, TendsToGibbs a b φ →
           Tendsto (fun n ↦ ∑ s, F₀ (planeSpins s) * (φ n (s * torusSpins (L n) t₀) * φ n s)) atTop
             (𝓝 z) := by
-  obtain ⟨z, hz⟩ := H.exists_limit_gibbsMean hc ha hb h0 h1 hF₀ ht₀
-  refine ⟨z, fun L _ hL φ δ hδ hφ ↦ Metric.tendsto_atTop'.2 fun ε hε ↦ ?_⟩
+  obtain ⟨z, hz⟩ := H h0 h1 hF₀ ht₀
+  refine ⟨z, fun L _ hL φ hφ ↦ Metric.tendsto_atTop'.2 fun ε hε ↦ ?_⟩
   obtain ⟨M₀, hM₀⟩ := hz (ε / 2) (half_pos hε)
   obtain ⟨n₀, hn₀⟩ := eventually_atTop.1 ((hL.eventually_ge_atTop (max M₀ (8 * r + 33))).and
-    (hδ.eventually (gt_mem_nhds (half_pos hε))))
+    (hφ r (ε / 4) (by positivity)))
   refine ⟨n₀, fun n hn ↦ ?_⟩
   obtain ⟨h2, h3⟩ := hn₀ n hn.le
   have h4 := hM₀ (L n) ((le_max_left _ _).trans h2) ![(middle (L n)).1, (middle (L n)).2]
-  have h5 := hφ n (fun s ↦ F₀ (planeSpins s)) (torusSpins (L n) t₀) (fun s ↦ h0 _)
-    (fun s ↦ h1 _) fun s s' h ↦ hF₀ _ _ fun y hy ↦ h _ (by
+  have h5 := h3 (fun s ↦ F₀ (planeSpins s)) (torusSpins (L n) t₀) (fun s ↦ h0 _)
+    (fun s ↦ h1 _) (fun s s' h ↦ hF₀ _ _ fun y hy ↦ by
       obtain ⟨h6, h7⟩ := mem_square.1 hy
       have h8 := (le_max_right _ _).trans h2
       have h9 := planeVertex_cast (L := L n) (z := (y 0, y 1)) (by dsimp only; omega)
         (by dsimp only; omega)
-      exact isBulk_of_near (L := L n) (r := r) (by omega) (by rw [h9]; exact h6)
-        (by rw [h9]; exact h7))
+      exact h _ (by rw [h9]; exact h6) (by rw [h9]; exact h7)) fun p hp ↦ ht₀ _ fun h ↦ by
+        have h6 := mem_square.1 h
+        simp only [Matrix.cons_val_zero, Matrix.cons_val_one] at h6
+        omega
   have h6 : (fun s ↦ F₀ (planeSpins (configEquiv K (L n) s))) =
       placeFun F₀ ![(middle (L n)).1, (middle (L n)).2] := by
     funext s
@@ -335,22 +363,20 @@ theorem exists_tendsto_mean_real {a b c : ℝ} (H : HasDecay K 2 a b c) (hc : 0 
   constructor <;> linarith
 
 /-- The same for complex functions of modulus at most one. -/
-theorem exists_tendsto_mean {a b c : ℝ} (H : HasDecay K 2 a b c) (hc : 0 < c) (ha : 0 < a)
-    (hb : 0 < b) {r : ℕ} {F₀ : ((Fin 2 → ℤ) → K) → ℂ} {t₀ : (Fin 2 → ℤ) → K}
+theorem exists_tendsto_mean {a b : ℝ} (H : HasLocalLimits 2 K a b) {r : ℕ}
+    {F₀ : ((Fin 2 → ℤ) → K) → ℂ} {t₀ : (Fin 2 → ℤ) → K}
     (h1 : ∀ s, ‖F₀ s‖ ≤ 1) (hF₀ : ∀ s s', (∀ y ∈ square r, s y = s' y) → F₀ s = F₀ s')
     (ht₀ : ∀ y ∉ square r, t₀ y = 1) :
     ∃ z : ℂ, ∀ (L : ℕ → ℕ) [∀ n, NeZero (L n)], Tendsto L atTop atTop →
-      ∀ (φ : ∀ n, (ZMod (L n) × ZMod (L n) → K) → ℝ) (δ : ℕ → ℝ), Tendsto δ atTop (𝓝 0) →
-        (∀ n, IsNearGibbs a b (φ n) (δ n)) →
+      ∀ φ : ∀ n, (ZMod (L n) × ZMod (L n) → K) → ℝ, TendsToGibbs a b φ →
           Tendsto (fun n ↦ ∑ s, F₀ (planeSpins s) *
             ((φ n (s * torusSpins (L n) t₀) * φ n s : ℝ) : ℂ)) atTop (𝓝 z) := by
   have key : ∀ g : ℂ → ℝ, (∀ w, |g w| ≤ ‖w‖) → ∃ z : ℝ, ∀ (L : ℕ → ℕ) [∀ n, NeZero (L n)],
       Tendsto L atTop atTop →
-      ∀ (φ : ∀ n, (ZMod (L n) × ZMod (L n) → K) → ℝ) (δ : ℕ → ℝ), Tendsto δ atTop (𝓝 0) →
-        (∀ n, IsNearGibbs a b (φ n) (δ n)) →
+      ∀ φ : ∀ n, (ZMod (L n) × ZMod (L n) → K) → ℝ, TendsToGibbs a b φ →
           Tendsto (fun n ↦ ∑ s, max (g (F₀ (planeSpins s))) 0 *
             (φ n (s * torusSpins (L n) t₀) * φ n s)) atTop (𝓝 z) := fun g hg ↦
-    exists_tendsto_mean_real (F₀ := fun s ↦ max (g (F₀ s)) 0) H hc ha hb
+    exists_tendsto_mean_real (F₀ := fun s ↦ max (g (F₀ s)) 0) H
       (fun s ↦ le_max_right _ _)
       (fun s ↦ max_le ((le_abs_self _).trans ((hg _).trans (h1 s))) zero_le_one)
       (fun s s' h ↦ by rw [hF₀ s s' h]) ht₀
@@ -358,11 +384,11 @@ theorem exists_tendsto_mean {a b c : ℝ} (H : HasDecay K 2 a b c) (hc : 0 < c) 
   obtain ⟨z₂, h₂⟩ := key (fun w ↦ -w.re) fun w ↦ by rw [abs_neg]; exact Complex.abs_re_le_norm w
   obtain ⟨z₃, h₃⟩ := key Complex.im Complex.abs_im_le_norm
   obtain ⟨z₄, h₄⟩ := key (fun w ↦ -w.im) fun w ↦ by rw [abs_neg]; exact Complex.abs_im_le_norm w
-  refine ⟨((z₁ - z₂ : ℝ) : ℂ) + ((z₃ - z₄ : ℝ) : ℂ) * Complex.I, fun L _ hL φ δ hδ hφ ↦ ?_⟩
+  refine ⟨((z₁ - z₂ : ℝ) : ℂ) + ((z₃ - z₄ : ℝ) : ℂ) * Complex.I, fun L _ hL φ hφ ↦ ?_⟩
   have h5 := (Complex.continuous_ofReal.tendsto _).comp
-    ((h₁ L hL φ δ hδ hφ).sub (h₂ L hL φ δ hδ hφ))
+    ((h₁ L hL φ hφ).sub (h₂ L hL φ hφ))
   have h6 := (Complex.continuous_ofReal.tendsto _).comp
-    ((h₃ L hL φ δ hδ hφ).sub (h₄ L hL φ δ hδ hφ))
+    ((h₃ L hL φ hφ).sub (h₄ L hL φ hφ))
   refine (h5.add (h6.mul_const Complex.I)).congr fun n ↦ ?_
   simp only [Function.comp_apply, ← sum_sub_distrib, ← sub_mul, max_zero_sub_max_neg_zero_eq_self]
   push_cast

@@ -38,6 +38,7 @@ import LGTLean.Examples.AbelianLocalOperators
 import LGTLean.Examples.AbelianLocalOrder
 import LGTLean.Examples.AbelianOrderEnds
 import LGTLean.Examples.AbelianPlane.CharacterShifts
+import LGTLean.Examples.AbelianPlane.ConfinedState
 import LGTLean.Examples.AbelianPlane.Gap
 import LGTLean.Examples.AbelianPlane.PlaneSpins
 import LGTLean.Examples.AbelianPlane.PlaneState
@@ -1833,6 +1834,7 @@ import LGTLean.Net.Feshbach.Resolvent
 import LGTLean.Net.Feshbach.SecondOrder
 import LGTLean.Net.Feshbach.SecondOrderEigenvalues
 import LGTLean.Net.Feshbach.SelfEnergy
+import LGTLean.Net.FewLinkTwists
 import LGTLean.Net.FieldResponse
 import LGTLean.Net.FilterTail
 import LGTLean.Net.FilteredBasis
@@ -2078,7 +2080,9 @@ import LGTLean.Net.OneScale
 import LGTLean.Net.OperatorFlow
 import LGTLean.Net.OperatorNetwork
 import LGTLean.Net.OrbitAverage
+import LGTLean.Net.OrderedGibbs
 import LGTLean.Net.OrderedInvariantLevel
+import LGTLean.Net.OrderedLocalLimits
 import LGTLean.Net.OrderedPottsLevels
 import LGTLean.Net.OrientedBox
 import LGTLean.Net.OrientedCells
@@ -2332,6 +2336,7 @@ import LGTLean.Net.SiteProducts
 import LGTLean.Net.SiteRelabelling
 import LGTLean.Net.SiteTail
 import LGTLean.Net.SlitLocal
+import LGTLean.Net.SlitPattern
 import LGTLean.Net.SmallClusters
 import LGTLean.Net.SmearedOperator
 import LGTLean.Net.SpaceTimeBadDecay
