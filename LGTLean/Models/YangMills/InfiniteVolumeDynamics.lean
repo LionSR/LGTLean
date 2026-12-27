@@ -45,45 +45,6 @@ open scoped ComplexOrder TensorProduct Matrix InnerProductSpace lp
 
 noncomputable section
 
-namespace ManyBody
-
-variable {𝔼 κ : Type*} [DecidableEq 𝔼] {Φ : Finset 𝔼 → ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ}
-
-namespace IsDecayingPotential
-
-variable (h : IsDecayingPotential Φ) (E : 𝔼 → κ → ℝ) (t : ℝ)
-
-/-- The dynamics on the elements of the C*-algebra of the quasi-local operators. -/
-private def dynamicsAux (X : quasiLocalStarAlgebra 𝔼 κ) : quasiLocalStarAlgebra 𝔼 κ :=
-  ⟨(h.dynamics E t ⟨X.val, X.property⟩).val, (h.dynamics E t ⟨X.val, X.property⟩).property⟩
-
-private theorem dynamicsAux_eq (X Y : quasiLocalStarAlgebra 𝔼 κ) (Z : (configNet 𝔼 κ).quasiLocal)
-    (hZ : Z = ⟨X.val, X.property⟩) (hY : (h.dynamics E t Z).val = Y.val) :
-    h.dynamicsAux E t X = Y :=
-  Subtype.ext (by rw [← hY, hZ]; rfl)
-
-/-- The dynamics of a decaying potential as automorphisms of the C*-algebra of the quasi-local
-operators. -/
-def starDynamics : quasiLocalStarAlgebra 𝔼 κ →⋆ₐ[ℂ] quasiLocalStarAlgebra 𝔼 κ where
-  toFun := h.dynamicsAux E t
-  map_one' := h.dynamicsAux_eq E t _ _ 1 rfl (by rw [map_one]; rfl)
-  map_mul' X Y := h.dynamicsAux_eq E t _ _ (⟨X.val, X.property⟩ * ⟨Y.val, Y.property⟩) rfl
-    (by rw [map_mul]; rfl)
-  map_zero' := h.dynamicsAux_eq E t _ _ 0 rfl (by rw [map_zero]; rfl)
-  map_add' X Y := h.dynamicsAux_eq E t _ _ (⟨X.val, X.property⟩ + ⟨Y.val, Y.property⟩) rfl
-    (by rw [map_add]; rfl)
-  commutes' r := h.dynamicsAux_eq E t _ _ (algebraMap ℂ _ r) rfl
-    (by rw [AlgEquiv.commutes]; rfl)
-  map_star' X := h.dynamicsAux_eq E t _ _ ⟨(star X).val, (star X).property⟩ rfl
-    (h.dynamics_star E t (X := ⟨X.val, X.property⟩) rfl)
-
-theorem starDynamics_apply (X : quasiLocalStarAlgebra 𝔼 κ) :
-    (h.starDynamics E t X).val = (h.dynamics E t ⟨X.val, X.property⟩).val := rfl
-
-end IsDecayingPotential
-
-end ManyBody
-
 namespace LGT
 
 namespace YangMills

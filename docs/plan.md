@@ -3136,7 +3136,10 @@ Stage 16, started:
 - [x] the limit `L → ∞` of the local expectations, the same for the four levels, at every place and with an exponentially
   small error: `LGT.Z2.exists_limitExpectation` (`Examples/Z2Square/VolumeLimit.lean`), with exponentially
   decaying correlations for `0 ≤ h ≤ h₀`: `LGT.Z2.exists_limitMean_clustering` (`Examples/Z2Square/LimitClustering.lean`);
-  open: that it is a ground state of the dynamics of the infinite plane with a gap in its GNS representation
+  the limit is one state of the infinite plane with the gap of the tori in its GNS representation, for all `|h| ≤ h₀`:
+  `LGT.Z2.exists_planeState` (`Examples/Z2Square/{PlanePotential,PlaneState}.lean`), from
+  `ManyBody.ConvergesLocally.exists_gapped_limitState` (`Net/{ConvergentPotentials,SeveralVacua,GappedLimitState}.lean`);
+  open: other ground states of the plane, with a single charge; a core of the Hamiltonian
 - [x] the four levels and the uniform gap for the toric code in a second field `h Σ_e Z_e`, on the space of all states, for
   all `0 < a < l |β|`, every `J > 0` and all `|h| ≤ h₀(a, β, J)`, with constants common to these `h`:
   `LGT.Z2.exists_uniformTwoFieldOrder` (`Examples/Z2Square/TwoFieldOrder.lean`). The levels are carried from `h = 0` by an
