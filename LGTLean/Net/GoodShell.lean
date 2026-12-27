@@ -3,7 +3,7 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
-import LGTLean.Net.BoxShell
+import LGTLean.Net.OrientedShell
 import LGTLean.Net.OuterChains
 
 /-!
@@ -19,8 +19,10 @@ Two sub-boxes `K ⊂ K'` of the box, `A` the open links and `D` the closed plaqu
   of `K` or a closed plaquette that is reached.
 * `LGT.CubicCells.IsGood`: the combined cluster does not come to the surface of `K'`, and no cluster
   of links in the shell joins two opposite faces of `K'`.
-* `LGT.CubicCells.openSpan_inf_eq_of_isGood`: **if the shell is good, the chains on the links of `K`
-  that are spanned by the open elements outside `K` do not depend on the elements outside `K'`.**
+* `LGT.CubicCells.groupSpan_inf_eq_of_isGood`: **if the shell is good, the chains on the links of
+  `K` that are spanned by the open elements outside `K` do not depend on the elements outside `K'`,
+  for coefficients in any abelian group**; `LGT.CubicCells.openSpan_inf_eq_of_isGood` is the case of
+  the field with two elements.
 * `LGT.CubicCells.mean_congr_of_isGood`, `LGT.CubicCells.openProb_congr_of_isGood`: **so the
   conditional law in `K`, given all elements outside, is determined by a good shell.**
 * `LGT.CubicCells.IsGood.mono`: a shell with less open links and less closed plaquettes than a good
@@ -344,14 +346,16 @@ theorem isGood_empty {lo hi lo' hi' : Fin 3 → ℕ} (hn : ∀ j, hi' j ≤ n j)
 
 /-- **One direction.** `ω`, `E` and `ω'`, `E'` are the closed plaquettes and the open links of two
 configurations outside `K`, with all plaquettes of `K` closed; they agree in the shell. -/
-theorem openSpan_inf_le_of_isGood {lo hi lo' hi' : Fin 3 → ℕ} (hn : ∀ j, hi' j ≤ n j)
+theorem groupSpan_inf_le_of_isGood (G : Type*) [AddCommGroup G]
+    {lo hi lo' hi' : Fin 3 → ℕ} (hn : ∀ j, hi' j ≤ n j)
     (hK : ∀ j, lo' j < lo j ∧ hi j < hi' j) {ω ω' D : Set (BoxPlaq n)} {E E' A : Set (BoxLink n)}
     (hω : plaqsIn lo hi ⊆ ω) (hωD : ∀ p ∈ plaqsIn lo' hi', p ∉ plaqsIn lo hi → (p ∈ ω ↔ p ∈ D))
     (hωD' : ∀ p ∈ plaqsIn lo' hi', p ∉ plaqsIn lo hi → (p ∈ ω' ↔ p ∈ D))
     (hEA : E ∩ linksIn lo' hi' = A) (hEA' : E' ∩ linksIn lo' hi' = A)
     (hG : IsGood lo hi lo' hi' A D) :
-    openSpan (boxBoundary n) ωᶜ E ⊓ supportedOn 𝔽 (linksIn lo hi) ≤
-      openSpan (boxBoundary n) ω'ᶜ E' := by
+    GroupChains.openSpan (OrientedCells.boundary n G) ωᶜ E ⊓
+        GroupChains.supportedOn G (linksIn lo hi) ≤
+      GroupChains.openSpan (OrientedCells.boundary n G) ω'ᶜ E' := by
   classical
   have hAK : A ⊆ linksIn lo' hi' := hEA ▸ Set.inter_subset_right
   let R : Set (Option (BoxCube n)) := {q | Reached lo hi lo' hi' A D (.inr q)}
@@ -387,7 +391,7 @@ theorem openSpan_inf_le_of_isGood {lo hi lo' hi' : Fin 3 → ℕ} (hn : ∀ j, h
     obtain ⟨x, -, rfl⟩ := mem_image.1 hT
     obtain ⟨y, -, rfl⟩ := mem_image.1 hT'
     exact linkCluster_disjoint h
-  refine openSpan_inf_le (lo' := lo') (hi' := hi') (R := R) (N := N) (M := E \ N) hn
+  refine OrientedCells.openSpan_inf_le (lo' := lo') (hi' := hi') (R := R) (N := N) (M := E \ N) hn
     (fun l hl ↦ ?_) (Set.disjoint_left.2 fun x hx ↦ ?_) (Set.disjoint_left.2 fun x hx ↦ ?_)
     ?_ ?_ (fun p hp hpR ↦ ?_) fun l hl ↦ ?_
   · by_cases h : l ∈ N
@@ -402,7 +406,8 @@ theorem openSpan_inf_le_of_isGood {lo hi lo' hi' : Fin 3 → ℕ} (hn : ∀ j, h
       simp only [Set.mem_iUnion]
       refine ⟨linkCluster A (linkSrc l), mem_filter.2 ⟨mem_image_of_mem _ (mem_univ _),
         fun l' hl' ↦ ⟨hl'.1, hl.2.of_connected hl'.2⟩⟩, hself l hl.1⟩
-    refine (cycles_mono _ _ h1).trans (exists_surface_of_attached J' (lo' := a) (hi' := b)
+    refine (GroupChains.cycles_mono _ _ h1).trans
+      (OrientedCells.exists_surface_of_attached J' (lo' := a) (hi' := b)
       (fun T _ ↦ hab T) (fun T hT T' hT' ↦ hJd T (mem_filter.1 hT).1 T' (mem_filter.1 hT').1)
         (fun p hp h ↦ h.2 (hKR p hp)) fun T hT p hp h ↦ h.2 ?_)
     obtain ⟨hT, hTN⟩ := mem_filter.1 hT
@@ -432,10 +437,11 @@ theorem openSpan_inf_le_of_isGood {lo hi lo' hi' : Fin 3 → ℕ} (hn : ∀ j, h
           Set.disjoint_left.2 fun l' hl' h ↦ hl.2 ⟨hlA, ?_⟩⟩, hself l hlA⟩
         exact h.2.of_connected (reflTransGen_joined_symm hl'.2)
       · exact .inl fun h ↦ hlK h.1
-    refine (cycles_mono _ _ h1).trans ((cycles_attached_le _ _ J' _ (D := Dh) (fun T _ ↦ ?_)
+    refine (GroupChains.cycles_mono _ _ h1).trans
+      ((GroupChains.cycles_attached_le _ _ J' _ (D := Dh) (fun T _ ↦ ?_)
       (fun T hT T' hT' ↦ hJd T (mem_filter.1 hT).1 T' (mem_filter.1 hT').1)
-        fun T hT x hx y hy ↦ ?_).trans (sup_le (fun c hc ↦ Submodule.mem_sup_right
-          ((mem_cycles _ _).1 hc).1) (iSup₂_le fun T hT ↦ ?_)))
+        fun T hT x hx y hy ↦ ?_).trans (sup_le (fun c hc ↦ AddSubgroup.mem_sup_right
+          ((GroupChains.mem_cycles _ _).1 hc).1) (iSup₂_le fun T hT ↦ ?_)))
     · dsimp only [Dh]
       split_ifs
       exacts [hab T, subset_rfl]
@@ -471,8 +477,8 @@ theorem openSpan_inf_le_of_isGood {lo hi lo' hi' : Fin 3 → ℕ} (hn : ∀ j, h
           ite_eq_left hc
         rw [hDh]
         have hsub : plaqsIn (a (linkCluster A z)) (b (linkCluster A z)) ⊆ (ω ∩ touching R)ᶜ := ?_
-        · exact ((cycles_linksIn_le _ _).trans (Submodule.map_mono
-            (supportedOn_mono hsub))).trans le_sup_left
+        · exact ((OrientedCells.cycles_linksIn_le _ _).trans (AddSubgroup.map_mono
+            (GroupChains.supportedOn_mono hsub))).trans le_sup_left
         intro p hp h
         have hp' := hab' _ hp
         -- the cluster would be reached
@@ -490,7 +496,7 @@ theorem openSpan_inf_le_of_isGood {lo hi lo' hi' : Fin 3 → ℕ} (hn : ∀ j, h
           omega
         · exact Set.disjoint_left.1 hTN hl ⟨hl.1, (hreach ⟨l, hl, .inl rfl⟩).1 hz⟩
       · have hDh : Dh (linkCluster A z) = linkCluster A z := ite_eq_right hc
-        rw [hDh, not_not.1 fun h ↦ hc (.inl h)]
+        rw [hDh, GroupChains.cycles_eq_bot _ _ (not_not.1 fun h ↦ hc (.inl h))]
         exact bot_le
   · -- the closed plaquettes that are reached
     have hside : ∃ c : BoxCube n, (plaqSrc p = some c ∨ plaqDst p = some c) ∧
@@ -516,7 +522,44 @@ theorem openSpan_inf_le_of_isGood {lo hi lo' hi' : Fin 3 → ℕ} (hn : ∀ j, h
   · exact (hEA' ▸ hl.1 : l ∈ E' ∩ linksIn lo' hi').1
 
 /-- **A good shell decouples.** The chains on the links of `K` that are spanned by the open elements
-outside `K` are the same for two configurations that agree in a good shell. -/
+outside `K` are the same for two configurations that agree in a good shell, for coefficients in
+any abelian group `G`. -/
+theorem groupSpan_inf_eq_of_isGood (G : Type*) [AddCommGroup G]
+    {lo hi lo' hi' : Fin 3 → ℕ} (hn : ∀ j, hi' j ≤ n j)
+    (hK : ∀ j, lo' j < lo j ∧ hi j < hi' j) {ω ω' D : Set (BoxPlaq n)} {E E' A : Set (BoxLink n)}
+    (hω : plaqsIn lo hi ⊆ ω) (hω' : plaqsIn lo hi ⊆ ω')
+    (hωD : ∀ p ∈ plaqsIn lo' hi', p ∉ plaqsIn lo hi → (p ∈ ω ↔ p ∈ D))
+    (hωD' : ∀ p ∈ plaqsIn lo' hi', p ∉ plaqsIn lo hi → (p ∈ ω' ↔ p ∈ D))
+    (hEA : E ∩ linksIn lo' hi' = A) (hEA' : E' ∩ linksIn lo' hi' = A)
+    (hG : IsGood lo hi lo' hi' A D) :
+    GroupChains.openSpan (OrientedCells.boundary n G) ωᶜ E ⊓
+        GroupChains.supportedOn G (linksIn lo hi) =
+      GroupChains.openSpan (OrientedCells.boundary n G) ω'ᶜ E' ⊓
+        GroupChains.supportedOn G (linksIn lo hi) :=
+  le_antisymm
+    (le_inf (groupSpan_inf_le_of_isGood G hn hK hω hωD hωD' hEA hEA' hG) inf_le_right)
+    (le_inf (groupSpan_inf_le_of_isGood G hn hK hω' hωD' hωD hEA' hEA hG) inf_le_right)
+
+/-- Modulo two the orientations do not matter. -/
+theorem boundary_eq_boxBoundary (S : BoxPlaq n → 𝔽) :
+    OrientedCells.boundary n 𝔽 S = boxBoundary n S := by
+  refine coeff_injective (funext fun ⟨x, i⟩ ↦ ?_)
+  rw [OrientedCells.coeff_boundary, coeff_boxBoundary]
+  have h : ∀ u v w y : 𝔽, u - v + (w - y) = u + (w + (v + y)) := by decide
+  exact h _ _ _ _
+
+theorem mem_openSpan_iff_mem_groupSpan {P : Set (BoxPlaq n)} {E : Set (BoxLink n)}
+    {c : BoxLink n → 𝔽} : c ∈ openSpan (boxBoundary n) P E ↔
+      c ∈ GroupChains.openSpan (OrientedCells.boundary n 𝔽) P E := by
+  rw [openSpan, GroupChains.openSpan, Submodule.mem_sup, AddSubgroup.mem_sup]
+  constructor
+  · rintro ⟨_, ⟨S, hS, rfl⟩, e, he, rfl⟩
+    exact ⟨_, ⟨S, hS, boundary_eq_boxBoundary S⟩, e, he, rfl⟩
+  · rintro ⟨_, ⟨S, hS, rfl⟩, e, he, rfl⟩
+    exact ⟨_, ⟨S, hS, (boundary_eq_boxBoundary S).symm⟩, e, he, rfl⟩
+
+/-- **A good shell decouples**, modulo two. The chains on the links of `K` that are spanned by
+the open elements outside `K` are the same for two configurations that agree in a good shell. -/
 theorem openSpan_inf_eq_of_isGood {lo hi lo' hi' : Fin 3 → ℕ} (hn : ∀ j, hi' j ≤ n j)
     (hK : ∀ j, lo' j < lo j ∧ hi j < hi' j) {ω ω' D : Set (BoxPlaq n)} {E E' A : Set (BoxLink n)}
     (hω : plaqsIn lo hi ⊆ ω) (hω' : plaqsIn lo hi ⊆ ω')
@@ -525,10 +568,11 @@ theorem openSpan_inf_eq_of_isGood {lo hi lo' hi' : Fin 3 → ℕ} (hn : ∀ j, h
     (hEA : E ∩ linksIn lo' hi' = A) (hEA' : E' ∩ linksIn lo' hi' = A)
     (hG : IsGood lo hi lo' hi' A D) :
     openSpan (boxBoundary n) ωᶜ E ⊓ supportedOn 𝔽 (linksIn lo hi) =
-      openSpan (boxBoundary n) ω'ᶜ E' ⊓ supportedOn 𝔽 (linksIn lo hi) :=
-  le_antisymm
-    (le_inf (openSpan_inf_le_of_isGood hn hK hω hωD hωD' hEA hEA' hG) inf_le_right)
-    (le_inf (openSpan_inf_le_of_isGood hn hK hω' hωD' hωD hEA' hEA hG) inf_le_right)
+      openSpan (boxBoundary n) ω'ᶜ E' ⊓ supportedOn 𝔽 (linksIn lo hi) := by
+  ext c
+  rw [Submodule.mem_inf, Submodule.mem_inf, mem_openSpan_iff_mem_groupSpan,
+    mem_openSpan_iff_mem_groupSpan]
+  exact SetLike.ext_iff.1 (groupSpan_inf_eq_of_isGood 𝔽 hn hK hω hω' hωD hωD' hEA hEA' hG) c
 
 /-! ### The conditional law -/
 

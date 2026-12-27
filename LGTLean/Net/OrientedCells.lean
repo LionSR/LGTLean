@@ -410,6 +410,90 @@ theorem boundary_eq_zero_iff (S : BoxPlaq n → A) : boundary n A S = 0 ↔
     · exact (OrientedBox.boundary_surface _ i j l).2.1
     · exact (OrientedBox.boundary_surface _ i j l).2.2
 
+/-- **A chain of plaquettes without boundary at the links in the interior of a sub-box** is, at the
+plaquettes in its interior, the surface of a chain of cubes of the sub-box. -/
+theorem exists_cubes_eq {lo hi : Fin 3 → ℕ} (hn : ∀ j, hi j ≤ n j) {S : BoxPlaq n → A}
+    (hS : ∀ l, InnerLink lo hi l → boundary n A S l = 0) :
+    ∃ g : Option (BoxCube n) → A, g none = 0 ∧
+      (∀ q, g (some q) ≠ 0 → ∀ j, lo j ≤ (q j : ℕ) ∧ (q j : ℕ) < hi j) ∧
+        ∀ p, InnerPlaq lo hi p → S p = cubeSurface g p := by
+  have h0 : ∀ (x : Fin 3 → ℤ) (i : Fin 3), (∀ j, (lo j : ℤ) ≤ x j ∧
+      x j + (if j = i then 1 else 0) ≤ hi j ∧ (j ≠ i → lo j < x j ∧ x j < hi j)) →
+        coeff (boundary n A S) (x, i) = 0 := fun x i hx ↦ by
+    by_contra h
+    obtain ⟨l, hl, hl'⟩ := exists_of_coeff_ne_zero h
+    obtain ⟨rfl, rfl⟩ := Prod.mk.inj hl
+    refine hl' (hS l ⟨fun j ↦ ?_, fun j hj ↦ ?_⟩)
+    · have h1 := hx j
+      dsimp only at h1
+      split_ifs at h1 ⊢ <;> omega
+    · have h1 := (hx j).2.2 hj
+      dsimp only at h1
+      omega
+  have e := toLinks_boundary S
+  obtain ⟨V, hV, h1, h2, h3⟩ := OrientedBox.exists_volume_interior (B := region n lo hi)
+    (S := toPlaquettes (coeff S))
+    (fun i j l hi hj hl ↦ by
+      rw [← e]
+      simp only [region] at hi hj hl
+      refine h0 _ 0 fun a ↦ ?_
+      fin_cases a <;> simp <;> omega)
+    (fun i j l hi hj hl ↦ by
+      rw [← e]
+      simp only [region] at hi hj hl
+      refine h0 _ 1 fun a ↦ ?_
+      fin_cases a <;> simp <;> omega)
+    (fun i j l hi hj hl ↦ by
+      rw [← e]
+      simp only [region] at hi hj hl
+      refine h0 _ 2 fun a ↦ ?_
+      fin_cases a <;> simp <;> omega)
+  obtain ⟨g, hg0, hgs, hg⟩ := exists_cubeCoeff_eq hV
+  refine ⟨g, hg0, hgs, fun p hp ↦ ?_⟩
+  have h5 := toPlaquettes_cubeSurface g
+  rw [hg] at h5
+  rw [← h5] at h1 h2 h3
+  have h6 : coeff S (cellPoint p) =
+      coeff (cubeSurface g) (cellPoint p) := by
+    simp only [region] at h1 h2 h3
+    obtain ⟨⟨x, k⟩, hx⟩ := p
+    have hv : cellPoint (⟨(x, k), hx⟩ : BoxPlaq n) =
+        (![((x 0 : ℕ) : ℤ), ((x 1 : ℕ) : ℤ), ((x 2 : ℕ) : ℤ)], k) :=
+      Prod.ext (vec_eta _).symm rfl
+    rw [hv]
+    have hp' : ∀ j, lo j ≤ (x j : ℕ) ∧ (j ≠ k → (x j : ℕ) < hi j ∧ (x j : ℕ) < n j) ∧
+        (j = k → lo j < (x j : ℕ) ∧ (x j : ℕ) < hi j ∧ (x j : ℕ) < n j) := fun j ↦ by
+      have h1 := hp.1 j
+      have h2 := (x j).isLt
+      dsimp only at h1
+      refine ⟨h1.1, fun hj ↦ ?_, ?_⟩
+      · rw [ite_eq_right hj] at h1
+        refine ⟨by omega, ?_⟩
+        rcases fin_cases_of k j with rfl | rfl | rfl
+        exacts [(hj rfl).elim, hx.1, hx.2]
+      · rintro rfl
+        exact ⟨hp.2.1, hp.2.2, hp.2.2.trans_le (hn j)⟩
+    obtain rfl | rfl | rfl := (show ∀ j : Fin 3, j = 0 ∨ j = 1 ∨ j = 2 by decide) k
+    · have e0 := (hp' 0).2.2 rfl
+      have e1 := (hp' 1).2.1 (by decide)
+      have e2 := (hp' 2).2.1 (by decide)
+      have f1 := (hp' 1).1
+      have f2 := (hp' 2).1
+      exact h1 _ _ _ (by omega) (by omega) (by omega)
+    · have e0 := (hp' 0).2.1 (by decide)
+      have e1 := (hp' 1).2.2 rfl
+      have e2 := (hp' 2).2.1 (by decide)
+      have f0 := (hp' 0).1
+      have f2 := (hp' 2).1
+      exact neg_injective (h2 _ _ _ (by omega) (by omega) (by omega))
+    · have e0 := (hp' 0).2.1 (by decide)
+      have e1 := (hp' 1).2.1 (by decide)
+      have e2 := (hp' 2).2.2 rfl
+      have f0 := (hp' 0).1
+      have f1 := (hp' 1).1
+      exact h3 _ _ _ (by omega) (by omega) (by omega)
+  rwa [coeff_cellPoint, coeff_cellPoint] at h6
+
 /-! ### Linking -/
 
 /-- **The linking theorem in a box, with coefficients in any abelian group.** Let `c` be a cycle of

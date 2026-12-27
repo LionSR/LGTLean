@@ -1778,6 +1778,7 @@ import LGTLean.Net.GroundStateClustering
 import LGTLean.Net.GroundVectorCommutator
 import LGTLean.Net.GroundVectorExistence
 import LGTLean.Net.GroundVectorLimit
+import LGTLean.Net.GroupChains
 import LGTLean.Net.GroupFold
 import LGTLean.Net.GroupLaplacian
 import LGTLean.Net.GroupProjection
@@ -1968,6 +1969,7 @@ import LGTLean.Net.OperatorNetwork
 import LGTLean.Net.OrbitAverage
 import LGTLean.Net.OrientedBox
 import LGTLean.Net.OrientedCells
+import LGTLean.Net.OrientedShell
 import LGTLean.Net.OrthogonalPair
 import LGTLean.Net.OrthonormalCoordinateBasis
 import LGTLean.Net.OuterChains

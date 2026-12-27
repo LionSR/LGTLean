@@ -356,7 +356,7 @@ Files are relative to `LGTLean/`. Names without the prefix `LGT` are in the name
 | Lemma 4 | `cubes_mean_le`, `exterior_mean_le` | `Examples/Z2Square/DualDecay.lean` |
 | Section 5, linking | `LGT.Linking.unlinked_eq_map`, `LGT.Linking.single_mem_openSpan_iff` | `Net/ClusterLinking.lean` |
 | combined cluster, good | `LGT.CubicCells.Reached`, `LGT.CubicCells.IsGood`; increasing: `LGT.CubicCells.IsGood.mono` | `Net/GoodShell.lean` |
-| Lemma 5 | `LGT.CubicCells.mean_congr_of_isGood`; (a) `LGT.SpinClusters.mean_outerValues_congr`; (b) `LGT.CubicCells.outerChains_eq`; (c) `LGT.CubicCells.openSpan_inf_eq_of_isGood` | `Net/GoodShell.lean`, `Net/OuterChains.lean`, `Net/BoxShell.lean`; boxes: `Net/BoxCells.lean` |
+| Lemma 5 | `LGT.CubicCells.mean_congr_of_isGood`; (a) `LGT.SpinClusters.mean_outerValues_congr`; (b) `LGT.CubicCells.outerChains_eq`; (c) `LGT.CubicCells.openSpan_inf_eq_of_isGood` | `Net/GoodShell.lean`, `Net/OuterChains.lean`, `Net/OrientedShell.lean`; boxes: `Net/BoxCells.lean` |
 | Lemma 6 | `exists_hasRareBadShells`, `exists_rareBadShellsWith`; `LGT.CubicCells.exists_notGood_le` | `Examples/Z2Square/RareShells.lean`, `Net/BadShellBound.lean` |
 | Lemma 6, (1) | `LGT.CubicCells.mean_notGood_le` | `Net/BadShellLaw.lean` |
 | Lemma 6, (2) | `LGT.Clusters.IsBad`, `LGT.CubicCells.isGood_of_not_isBad` | `Net/BadShell.lean`, `Net/ShellChains.lean` |
