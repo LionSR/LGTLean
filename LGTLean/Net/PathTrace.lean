@@ -32,8 +32,8 @@ noncomputable section
 namespace LGT
 
 /-- **The power of a matrix as a sum over paths.** -/
-theorem pow_succ_apply_eq_sum {Y : Type*} [Fintype Y] [DecidableEq Y] (M : Matrix Y Y ℂ) (n : ℕ)
-    (x y : Y) : (M ^ (n + 1)) x y = ∑ u : Fin (n + 1) → Y, if u 0 = x then
+theorem pow_succ_apply_eq_sum {Y R : Type*} [Fintype Y] [DecidableEq Y] [CommSemiring R]
+    (M : Matrix Y Y R) (n : ℕ) (x y : Y) : (M ^ (n + 1)) x y = ∑ u : Fin (n + 1) → Y, if u 0 = x then
       (∏ i : Fin n, M (u i.castSucc) (u i.succ)) * M (u (Fin.last n)) y else 0 := by
   induction n generalizing x with
   | zero =>
@@ -44,7 +44,7 @@ theorem pow_succ_apply_eq_sum {Y : Type*} [Fintype Y] [DecidableEq Y] (M : Matri
       fun u ↦ by simp [Equiv.funUnique]]
     simp
   | succ n ih =>
-    set r : (Fin (n + 1) → Y) → ℂ := fun u ↦
+    set r : (Fin (n + 1) → Y) → R := fun u ↦
       (∏ i : Fin n, M (u i.castSucc) (u i.succ)) * M (u (Fin.last n)) y with hr
     have h1 : (M ^ (n + 1 + 1)) x y = ∑ u : Fin (n + 1) → Y, M x (u 0) * r u := by
       rw [pow_succ' M (n + 1), Matrix.mul_apply]

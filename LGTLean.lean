@@ -1952,8 +1952,10 @@ import LGTLean.Net.PolymerSums
 import LGTLean.Net.PolymerTruncation
 import LGTLean.Net.PolynomialFock
 import LGTLean.Net.PottsCharges
+import LGTLean.Net.PottsClusters
 import LGTLean.Net.PottsCounting
 import LGTLean.Net.PottsOrder
+import LGTLean.Net.PottsTrace
 import LGTLean.Net.PottsTransition
 import LGTLean.Net.PottsWindow
 import LGTLean.Net.PressureJump
@@ -2212,6 +2214,7 @@ import LGTLean.Net.VariationalPrinciple
 import LGTLean.Net.VectorizedThermal
 import LGTLean.Net.WeakLimit
 import LGTLean.Net.WeightVectors
+import LGTLean.Net.WindingClusters
 import LGTLean.Net.ZeroSumLattice
 import LGTLean.Realization.AbelianFlux
 import LGTLean.Realization.AbelianFluxInvariantOperators
