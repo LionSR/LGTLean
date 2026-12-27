@@ -97,7 +97,7 @@ source quotations, declarations, and caveats is in
 ## 6. Summary of enhancements relative to the initial `main` baseline
 
 Between the initial `main` commit (`a2210bf6`, Lean `v4.36.0-rc1`, 2026-12-20) and the integrated
-state (`v4.37.0-rc2`, 2026-12-26, 3,538 Lean modules, 143 audited paper-gap notes, 0 `sorry`),
+state (`v4.37.0-rc2`, 2026-12-26, 3,543 Lean modules, 143 audited paper-gap notes, 0 `sorry`),
 the library was expanded across 21 branches in seven main directions:
 
 1. **Cutoff removal and `L²(G)` self-adjoint theory:** from algebraic/truncated statements to
@@ -175,7 +175,11 @@ the library was expanded across 21 branches in seven main directions:
    `Θ(1/L³)` inverse-volume thermal twist rounding, balanced physical sector heat sums near
    `2, 1, ..., 1`, and common local phase-derivative bounds across even volumes `L..2L`
    (`LGT.AbelianPotts.exists_critical_crossover`, `LGT.AbelianPotts.CriticalMeans.trace`,
-   [`critical_twist_crossover.md`](critical_twist_crossover.md)),
+   [`critical_twist_crossover.md`](critical_twist_crossover.md)), plus a two-boundary criterion
+   deriving both critical trace normalizations at a common coupling from off-critical endpoint
+   values, pressure convergence, and untwisted local phase comparisons
+   (`LGT.AbelianPotts.eventually_twoTraces_of_boundaries`, `LGT.AbelianPotts.BoundaryData`,
+   [`critical_phase_normalization.md`](critical_phase_normalization.md)),
    and with matter in two fields a first-order transition (energy corner, plaquette/link density
    jump, and two coexisting translation-invariant confined and Higgs ground states of the infinite
    plane at `h_c`) directly between confinement and the Higgs regime as well as corners in `h` and
