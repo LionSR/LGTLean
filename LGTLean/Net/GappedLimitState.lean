@@ -303,6 +303,44 @@ theorem ConvergesLocally.isSymmetricRelation [l.NeBot] {ω : quasiLocalStarAlgeb
 
 end Eigenvectors
 
+/-- **The gap as a bound for the quadratic form.** Let `ψ` be a unit eigenvector of `H` with the
+eigenvalue `e`, and let the energy of the part of `x` orthogonal to `ψ` be at least `e + Δ`. Then
+`Δ (‖x‖² - |⟨ψ, x⟩|²) ≤ Re ⟨x, (H - e) x⟩`. -/
+theorem form_gap_of_orthogonal {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E]
+    [CompleteSpace E] {H : E →L[ℂ] E} (hH : IsSelfAdjoint H) {ψ : E} (hψ : ‖ψ‖ = 1) {e Δ : ℝ}
+    (hψe : H ψ = (e : ℂ) • ψ) {x : E} (hx : (e + Δ) * ‖x - ⟪ψ, x⟫_ℂ • ψ‖ ^ 2 ≤
+      (⟪x - ⟪ψ, x⟫_ℂ • ψ, H (x - ⟪ψ, x⟫_ℂ • ψ)⟫_ℂ).re) :
+    Δ * (‖x‖ ^ 2 - ‖⟪ψ, x⟫_ℂ‖ ^ 2) ≤ (⟪x, H x - (e : ℂ) • x⟫_ℂ).re := by
+  rw [inner_sub_right, inner_smul_right, inner_self_eq_norm_sq_to_K]
+  set a := ⟪ψ, x⟫_ℂ with ha
+  set w := x - a • ψ with hw
+  have hw0 : ⟪ψ, w⟫_ℂ = 0 := by
+    rw [hw, inner_sub_right, inner_smul_right, inner_self_eq_norm_sq_to_K, hψ]
+    simp [ha]
+  have hxw : x = w + a • ψ := by rw [hw, sub_add_cancel]
+  have hsa : ⟪ψ, H w⟫_ℂ = 0 := by
+    have h2 := ContinuousLinearMap.isSelfAdjoint_iff_isSymmetric.1 hH ψ w
+    change ⟪H ψ, w⟫_ℂ = ⟪ψ, H w⟫_ℂ at h2
+    rw [← h2, hψe, inner_smul_left, hw0, mul_zero]
+  have hw0' : ⟪w, ψ⟫_ℂ = 0 := by rw [← inner_conj_symm, hw0, map_zero]
+  have hn : ‖x‖ ^ 2 = ‖w‖ ^ 2 + ‖a‖ ^ 2 := by
+    rw [hxw, @norm_add_sq ℂ, inner_smul_right, hw0', norm_smul, hψ]
+    simp
+  have hq : ⟪x, H x⟫_ℂ = ⟪w, H w⟫_ℂ + (e * ‖a‖ ^ 2 : ℝ) := by
+    rw [hxw, map_add, map_smul, hψe, inner_add_left, inner_add_right, inner_add_right,
+      inner_smul_left, inner_smul_left, hsa, inner_smul_right, inner_smul_right, hw0',
+      inner_smul_right, inner_smul_right, inner_self_eq_norm_sq_to_K, hψ]
+    have h3 : (starRingEnd ℂ) a * a = ((‖a‖ ^ 2 : ℝ) : ℂ) := by
+      rw [Complex.conj_mul', Complex.ofReal_pow]
+    push_cast at h3 ⊢
+    linear_combination (e : ℂ) * h3
+  rw [hq]
+  have h4 : ((e : ℂ) * ((‖x‖ : ℂ) ^ 2)).re = e * ‖x‖ ^ 2 := by
+    rw [← Complex.ofReal_pow, ← Complex.ofReal_mul, Complex.ofReal_re]
+  change Δ * _ ≤ (⟪w, H w⟫_ℂ + _ - (e : ℂ) * ((‖x‖ : ℂ) ^ 2)).re
+  rw [Complex.sub_re, Complex.add_re, Complex.ofReal_re, h4, hn]
+  linarith
+
 /-- **Locally indistinguishable levels with a uniform gap have one gapped limit state.** Let finite
 systems converge locally to an infinite system, and let `ψ_{i,k}`, `k ∈ ν`, be orthonormal
 eigenvectors of the finite system `i`. Suppose that
@@ -384,43 +422,13 @@ theorem ConvergesLocally.exists_gapped_limitState [l.NeBot] [l.IsCountablyGenera
   · rw [UnitaryFlow.rotate_apply,
       onSiteFlow_zero_apply_of_eigenvector (h.finite i).star_eq (Λ i) (hψe i k), smul_smul]
   · filter_upwards [hgap Δ' hΔ'] with i hi x y hxy hxF hx
-    rw [(hgraph i).1 hxy, inner_sub_right, inner_smul_right, inner_self_eq_norm_sq_to_K]
-    -- the part of `x` orthogonal to the vacuum
-    set H := Potential.totalOn (Λ i) (Φ' i) with hH
-    set a := ⟪ψ i k₀, x⟫_ℂ with ha
-    set w := x - a • ψ i k₀ with hw
-    have hwF : w ∈ F i := sub_mem hxF ((F i).smul_mem _ (hψF i k₀))
-    have hw0 : ⟪ψ i k₀, w⟫_ℂ = 0 := by
-      rw [hw, inner_sub_right, inner_smul_right, inner_self_eq_norm_sq_to_K, hψ1]
-      simp [ha]
-    have h1 := hi w hwF (fun k ↦ by
-      by_cases hk : k = k₀
-      · rw [hk, hw0]
-      · rw [hw, inner_sub_right, inner_smul_right, (hψ i).2 hk, hx ⟨k, hk⟩, mul_zero, sub_zero]) k₀
-    have hxw : x = w + a • ψ i k₀ := by rw [hw, sub_add_cancel]
-    have hsa : ⟪ψ i k₀, H w⟫_ℂ = 0 := by
-      have h2 := ContinuousLinearMap.isSelfAdjoint_iff_isSymmetric.1
-        (Potential.isSelfAdjoint_totalOn (h.finite i).star_eq (Λ i)) (ψ i k₀) w
-      change ⟪H (ψ i k₀), w⟫_ℂ = ⟪ψ i k₀, H w⟫_ℂ at h2
-      rw [← h2, hψe, inner_smul_left, hw0, mul_zero]
-    have hw0' : ⟪w, ψ i k₀⟫_ℂ = 0 := by rw [← inner_conj_symm, hw0, map_zero]
-    have hn : ‖x‖ ^ 2 = ‖w‖ ^ 2 + ‖a‖ ^ 2 := by
-      rw [hxw, @norm_add_sq ℂ, inner_smul_right, hw0', norm_smul, hψ1]
+    rw [(hgraph i).1 hxy]
+    refine form_gap_of_orthogonal (Potential.isSelfAdjoint_totalOn (h.finite i).star_eq (Λ i))
+      (hψ1 i k₀) (hψe i k₀) (hi _ (sub_mem hxF ((F i).smul_mem _ (hψF i k₀))) (fun k ↦ ?_) k₀)
+    by_cases hk : k = k₀
+    · rw [hk, inner_sub_right, inner_smul_right, inner_self_eq_norm_sq_to_K, hψ1]
       simp
-    have hq : ⟪x, H x⟫_ℂ = ⟪w, H w⟫_ℂ + (e i k₀ * ‖a‖ ^ 2 : ℝ) := by
-      rw [hxw, map_add, map_smul, hψe, inner_add_left, inner_add_right, inner_add_right,
-        inner_smul_left, inner_smul_left, hsa, inner_smul_right, inner_smul_right, hw0',
-        inner_smul_right, inner_smul_right, inner_self_eq_norm_sq_to_K, hψ1]
-      have h3 : (starRingEnd ℂ) a * a = ((‖a‖ ^ 2 : ℝ) : ℂ) := by
-        rw [Complex.conj_mul', Complex.ofReal_pow]
-      push_cast at h3 ⊢
-      linear_combination (e i k₀ : ℂ) * h3
-    rw [hq]
-    have h4 : ((e i k₀ : ℂ) * ((‖x‖ : ℂ) ^ 2)).re = e i k₀ * ‖x‖ ^ 2 := by
-      rw [← Complex.ofReal_pow, ← Complex.ofReal_mul, Complex.ofReal_re]
-    change Δ' * _ ≤ (⟪w, H w⟫_ℂ + _ - (e i k₀ : ℂ) * ((‖x‖ : ℂ) ^ 2)).re
-    rw [Complex.sub_re, Complex.add_re, Complex.ofReal_re, h4, hn]
-    linarith
+    · rw [inner_sub_right, inner_smul_right, (hψ i).2 hk, hx ⟨k, hk⟩, mul_zero, sub_zero]
   · have h1 := hall X k k₀
     rwa [ite_eq_right k.property] at h1
 

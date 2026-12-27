@@ -94,27 +94,21 @@ theorem exists_classLevels_sub_le {a β : ℝ} (ha : 0 ≤ a) (hβ : β < 0)
         rw [h3]; push_cast; ring
     _ ≤ B * (32 / κ ^ 2) * Real.exp (-(κ / 4 * L)) := by gcongr
 
-/-- **Four nearly equal levels with a gap above them for every distribution of static charges**, up
-to the critical point. -/
-theorem exists_chargeLevels : ∃ l : ℝ, 0 < l ∧ ∀ {a β : ℝ}, 0 < a → β < 0 →
-    (HasTopologicalOrder a (2 * |β|) ↔ a < l * |β|) ∧
-    (a < l * |β| → ∃ (C c g : ℝ) (L₀ : ℕ), 0 < C ∧ 0 < c ∧ 0 < g ∧ ∀ (L : ℕ) [NeZero L], L₀ ≤ L →
+/-- The levels of the four classes, from the finite criterion. -/
+theorem exists_chargeLevels_of_criterion {a β : ℝ} (ha : 0 ≤ a) (hβ : β < 0)
+    (h : HasFiniteCriterion a β) :
+    ∃ (C c g : ℝ) (L₀ : ℕ), 0 < C ∧ 0 < c ∧ 0 < g ∧ ∀ (L : ℕ) [NeZero L], L₀ ≤ L →
       ∀ (J : ℝ) (s : ZMod L × ZMod L → ℤˣ), ∏ v, s v = 1 →
         ∃ (E : ℤˣ × ℤˣ → ℝ)
           (ψ : ℤˣ × ℤˣ → StateSpace (ZMod L × ZMod L) ((ZMod L × ZMod L) × Bool)),
-          (∀ w, IsLowestClassState L a (2 * |β|) J s w (E w) (ψ w)) ∧
+          (∀ w, IsLowestClassState L a (-(2 * β)) J s w (E w) (ψ w)) ∧
           (∀ w w', |E w - E w'| ≤ C * Real.exp (-(c * L))) ∧
           ∀ w, ∀ φ ∈ chargeClass L s w, φ ≠ 0 → ∀ μ : ℂ,
-            twoFieldHamiltonian L a ((2 * |β| : ℝ) : ℂ) J (0 : ℝ) φ = μ • φ →
-              ∃ x : ℝ, μ = x ∧ (x = E w ∧ φ ∈ Submodule.span ℂ {ψ w} ∨ E w + g ≤ x)) := by
-  obtain ⟨l, hl, H⟩ := exists_topologicalOrder_iff
-  refine ⟨l, hl, fun {a β} ha hβ ↦ ⟨(H ha hβ).1, fun h1 ↦ ?_⟩⟩
-  have hcrit : HasFiniteCriterion a β :=
-    hasFiniteCriterion_of_lt (fun ha hβ h2 ↦ ((H ha hβ).2.1 h2).2) ha hβ h1
+            twoFieldHamiltonian L a ((-(2 * β) : ℝ) : ℂ) J (0 : ℝ) φ = μ • φ →
+              ∃ x : ℝ, μ = x ∧ (x = E w ∧ φ ∈ Submodule.span ℂ {ψ w} ∨ E w + g ≤ x) := by
   have hb : 0 < -(2 * β) := by linarith
-  rw [show 2 * |β| = -(2 * β) by rw [abs_of_neg hβ, mul_neg]]
-  obtain ⟨C, c, L₀, hC, hc, Hclose⟩ := exists_classLevels_sub_le ha.le hβ hcrit
-  obtain ⟨g, L₁, hg, hgap⟩ := exists_uniform_signed_gap ha.le hβ hcrit
+  obtain ⟨C, c, L₀, hC, hc, Hclose⟩ := exists_classLevels_sub_le ha hβ h
+  obtain ⟨g, L₁, hg, hgap⟩ := exists_uniform_signed_gap ha hβ h
   refine ⟨C, c, g, max L₀ L₁, hC, hc, hg, fun L _ hL J s hs ↦ ?_⟩
   have h0 : ∀ φ, twoFieldHamiltonian L a (-(2 * β) : ℝ) J (0 : ℝ) φ =
       toricCodeFieldHamiltonian L a (-(2 * β) : ℝ) J φ := fun φ ↦ by
@@ -145,6 +139,26 @@ theorem exists_chargeLevels : ∃ l : ℝ, 0 < l ∧ ∀ {a β : ℝ}, 0 < a →
   refine ⟨x, hx, h2.imp_left fun h3 ↦ ⟨h3.1, ?_⟩⟩
   rw [Submodule.span_singleton_smul_eq (IsUnit.mk0 _ (hz0 w))]
   exact h3.2
+
+/-- **Four nearly equal levels with a gap above them for every distribution of static charges**, up
+to the critical point. -/
+theorem exists_chargeLevels : ∃ l : ℝ, 0 < l ∧ ∀ {a β : ℝ}, 0 < a → β < 0 →
+    (HasTopologicalOrder a (2 * |β|) ↔ a < l * |β|) ∧
+    (a < l * |β| → ∃ (C c g : ℝ) (L₀ : ℕ), 0 < C ∧ 0 < c ∧ 0 < g ∧ ∀ (L : ℕ) [NeZero L], L₀ ≤ L →
+      ∀ (J : ℝ) (s : ZMod L × ZMod L → ℤˣ), ∏ v, s v = 1 →
+        ∃ (E : ℤˣ × ℤˣ → ℝ)
+          (ψ : ℤˣ × ℤˣ → StateSpace (ZMod L × ZMod L) ((ZMod L × ZMod L) × Bool)),
+          (∀ w, IsLowestClassState L a (2 * |β|) J s w (E w) (ψ w)) ∧
+          (∀ w w', |E w - E w'| ≤ C * Real.exp (-(c * L))) ∧
+          ∀ w, ∀ φ ∈ chargeClass L s w, φ ≠ 0 → ∀ μ : ℂ,
+            twoFieldHamiltonian L a ((2 * |β| : ℝ) : ℂ) J (0 : ℝ) φ = μ • φ →
+              ∃ x : ℝ, μ = x ∧ (x = E w ∧ φ ∈ Submodule.span ℂ {ψ w} ∨ E w + g ≤ x)) := by
+  obtain ⟨l, hl, H⟩ := exists_topologicalOrder_iff
+  refine ⟨l, hl, fun {a β} ha hβ ↦ ⟨(H ha hβ).1, fun h1 ↦ ?_⟩⟩
+  have hcrit : HasFiniteCriterion a β :=
+    hasFiniteCriterion_of_lt (fun ha hβ h2 ↦ ((H ha hβ).2.1 h2).2) ha hβ h1
+  rw [show 2 * |β| = -(2 * β) by rw [abs_of_neg hβ, mul_neg]]
+  exact exists_chargeLevels_of_criterion ha.le hβ hcrit
 
 end LGT.Z2
 
