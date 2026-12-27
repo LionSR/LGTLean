@@ -2164,6 +2164,7 @@ import LGTLean.Net.ShellComparison
 import LGTLean.Net.ShellIteration
 import LGTLean.Net.ShellScales
 import LGTLean.Net.SignFlip
+import LGTLean.Net.SignedInfluence
 import LGTLean.Net.SignedIsing
 import LGTLean.Net.SimpleTopEigenvalue
 import LGTLean.Net.SimultaneousCutoff
