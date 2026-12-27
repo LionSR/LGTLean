@@ -3230,7 +3230,7 @@ Stage 16, started:
   (`Examples/{LargeAbelianOrder,LargeAbelianPhases}.lean`), and at every `b < b_c` there are one ground state, a gap,
   a string tension and a linear potential of two static charges, which is bounded for `b > b_c`:
   `LGT.AbelianPotts.exists_phase_diagram` (`Examples/{AbelianStaticCharges,StaticChargePotential}.lean`,
-  `Net/{LinkTwists,ChargedBadCells,ChargeTension,SmallClusters,ChargeScreening}.lean`),
+  `Net/{LinkTwists,ChargedBadCells,ChargeTension,SmallClusters,BoundedChargeCost}.lean`),
   (`Examples/{LargeAbelianPhaseDiagram,AbelianGroundState,AbelianStringTension}.lean`; without gauge theory
   `Net/{SeparatedBadCells,TwistedBadCells,TwistProbability,TwistTension,TimeTwist,PottsSiteMeans,OrderedPottsLevels}.lean`,
   `Net/{OrderedInvariantLevel,WiredExploration,FlatGradient,SeparatingSpins,CellBoundary,InnerCells,WiredCells}.lean`,
