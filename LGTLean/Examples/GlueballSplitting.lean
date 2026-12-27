@@ -21,7 +21,8 @@ with the same number of states, at
 
 (`LGT.YangMills.exists_glueball_splitting`). For real `β` the combination
 `(tr U_p + tr U_p†) 1`, which is even under the charge conjugation, has in the first order the
-energy `+ β`, and the odd one `- β`. So for `β = - 1 / g² < 0` the even states are the lower ones.
+energy `+ β`, and the odd one `- β`. So for `β = -1 / (2 g²) < 0` the even states are the
+lower ones.
 
 For `N ≠ 3` the integral of `(tr U)³` over `SU(N)`, `N ≥ 3`, vanishes, and the splitting is of the
 second order.

@@ -15,8 +15,8 @@ import LGTLean.Reduction.SecondFormAffine
 The setting is that of `LGTLean/Examples/MesonBand.lean`: `SU(N)`, one species of heavy staggered
 quarks at half filling on the torus `(ℤ_L)^D`, at strong coupling. Let the hopping amplitudes have
 one absolute value, `|t_e| = θ`, with any phases, and let the couplings of the plaquettes be
-`O(θ² / a)`. This is the order of magnitude for the couplings of Kogut and Susskind, for which
-`|β| = 2 θ² / a`.
+`O(θ² / a)`. This is the order of magnitude for the couplings of Kogut and Susskind, `a = g² / 2`,
+`|t_e| = 1 / 2` and `β = -1 / (2 g²)`, for which `|β| = θ² / a`.
 
 **Theorem** (`LGT.YangMills.exists_meson_flat_band`). Let `ε = (2 ρ + C_F) a` be the energy of a
 quark, a hole and one flux quantum. The `D L^D` energies of the mesons are, up to `K θ³ / a²`
@@ -256,7 +256,9 @@ theorem IsMesonLink.exists_band_second_order (hN : 2 ≤ N) (hT : IsColourBasis 
     (hl : IsMesonLink μ T b ev o u₀ f) {D : ℕ} (hD : 1 ≤ D) {ρ : ℝ}
     (hρ : (N + 1 : ℝ) / (4 * N) < ρ) (hρ' : ρ < 3 / 2 * fundamentalCasimir (Fin N)) {B : ℝ}
     (hB : 0 < B) :
-    ∃ x₀ K g : ℝ, 0 < x₀ ∧ 0 < K ∧ 0 < g ∧ ∀ {L : ℕ} [NeZero L], 3 ≤ L →
+    ∃ x₀ K g : ℝ, 0 < x₀ ∧ 0 < K ∧ 0 < g ∧
+      2 * (K * plaquetteSum D D * x₀ ^ 2) ≤ min g (2 * ρ + fundamentalCasimir (Fin N)) ∧
+      ∀ {L : ℕ} [NeZero L], 3 ≤ L →
       ∀ (r : (Fin D → ZMod L) ↪ ℕ) {a θ : ℝ} {s : (Fin D → ZMod L) → Bool}
         {β : PlaquetteIndex L D → ℂ} {t : (Fin D → ZMod L) × Fin D → ℂ},
       0 < a → 0 < θ → θ ≤ x₀ * a →
@@ -272,14 +274,24 @@ theorem IsMesonLink.exists_band_second_order (hN : 2 ≤ N) (hT : IsColourBasis 
           (quarkHoleTotal N ev o u₀ s ρ a)
           (∑ i, quarkTerm b (hypercubicTorus L D) (hypercubicSquares L D) β t r i) Ψ E Φ t'
           (E 0 + bareMesonMass N ρ a + g * a) ∧
+        (∀ e e', ‖t' e e' - if e = e' then ((E 0 + bareMesonMass N ρ a : ℝ) : ℂ) else 0‖ ≤
+          K * (θ ^ 2 / a) * Real.exp (-((hypercubicNeighbours L D).dist e.1 e'.1 / 4))) ∧
         ∀ e e', ‖t' e e' - (((bareMesonMass N ρ a : ℝ) : ℂ)⁻¹ *
             (starMatrix (hopAmplitude (hypercubicTorus L D) s t) *
               (starMatrix (hopAmplitude (hypercubicTorus L D) s t))ᴴ) e e' +
             if e = e' then ((E 0 + mesonMass N D ρ a θ : ℝ) : ℂ) else 0)‖ ≤
           K * (θ ^ 3 / a ^ 2) * Real.exp (-((hypercubicNeighbours L D).dist e.1 e'.1 / 4)) := by
   obtain ⟨x₀, K, g, hx₀, hK, hg, H⟩ := hl.exists_band hN hT hD hρ hρ'
-  refine ⟨min x₀ (1 / B), K + 3 * K * B, g, by positivity, by positivity, hg, ?_⟩
+  have : Nontrivial (Fin N) := Fin.nontrivial_iff_two_le.2 hN
+  have hC : 0 < fundamentalCasimir (Fin N) := fundamentalCasimir_pos
+  have hρ0 : 0 < ρ := lt_trans (by positivity) hρ
+  have hN₁ : 0 < plaquetteSum D D := one_pos.trans_le (one_le_plaquetteSum D D)
+  obtain ⟨x₁, hx₁, hx₁₀, hx₁K⟩ := exists_small_bound (x₀ := min x₀ (1 / B))
+    (K := (K + 3 * K * B) * plaquetteSum D D) (by positivity) (by positivity)
+    (lt_min hg (by positivity : 0 < 2 * ρ + fundamentalCasimir (Fin N)))
+  refine ⟨x₁, K + 3 * K * B, g, hx₁, by positivity, hg, hx₁K, ?_⟩
   intro L _ hL r a θ s β t ha hθ hle hs hβ ht
+  replace hle := hle.trans (mul_le_mul_of_nonneg_right hx₁₀ ha.le)
   have hle₁ : θ ≤ x₀ * a := hle.trans (mul_le_mul_of_nonneg_right (min_le_left _ _) ha.le)
   have hle₂ : B * θ ≤ a := by
     have h1 := hle.trans (mul_le_mul_of_nonneg_right (min_le_right _ _) ha.le)
@@ -292,7 +304,10 @@ theorem IsMesonLink.exists_band_second_order (hN : 2 ≤ N) (hT : IsColourBasis 
   obtain ⟨hm, hgap, Ψ, E, Φ, t', hI, -, ht'⟩ := H hL r ha hθ hle₁ hs hβθ fun e ↦ (ht e).le
   have hbare : bareMesonMass N ρ a = (2 * ρ + fundamentalCasimir (Fin N)) * a := by
     rw [bareMesonMass]; ring
-  refine ⟨Ψ, E, Φ, t', by rwa [hbare], fun e e' ↦ ?_⟩
+  refine ⟨Ψ, E, Φ, t', by rwa [hbare], fun e e' ↦ ?_, fun e e' ↦ ?_⟩
+  · rw [hbare]
+    refine (ht' e e').1.trans (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right
+      (le_add_of_nonneg_right (by positivity)) (by positivity)) (Real.exp_pos _).le)
   -- the plaquettes
   set S : ℝ := a / (B * θ) with hS
   have hS1 : 1 ≤ S := (one_le_div (by positivity)).2 hle₂
@@ -387,8 +402,11 @@ has above the simple ground state, with the energy `E_0`, an isolated band of `D
 * `e_{k, 0} = E_0 + m + (θ² / ε) ∑_ν (2 + 2 cos (2 π k_ν / L))`;
 * `e_{k, μ} = E_0 + m` for `μ ≠ 0`,
 
-with the mass `m` of `LGT.YangMills.mesonMass` and `ε = (2 ρ + C_F) a`. All other gauge-invariant
-states have at least the energy `E_0 + ε + g a`. -/
+with the mass `m` of `LGT.YangMills.mesonMass` and `ε = (2 ρ + C_F) a`. So `(D - 1) L^D` energies
+are equal up to `2 K θ³ / a²`, and none is lower than these by more. There is no gap between them and
+the band `μ = 0`, whose energy reaches `E_0 + m` at `k = (L/2, …, L/2)`. All `e_{k, μ}` are between
+`E_0 + ε / 2` and `E_0 + ε + g a / 2`, and all other gauge-invariant states have at least the energy
+`E_0 + ε + g a`. -/
 theorem exists_meson_flat_band {N : ℕ} (hN : 2 ≤ N)
     [MeasurableSpace (specialUnitaryGroup (Fin N) ℂ)] [BorelSpace (specialUnitaryGroup (Fin N) ℂ)]
     (μ : Measure (specialUnitaryGroup (Fin N) ℂ)) [IsProbabilityMeasure μ] [μ.IsMulLeftInvariant]
@@ -417,13 +435,15 @@ theorem exists_meson_flat_band {N : ℕ} (hN : 2 ≤ N)
             (MatterLattice.latticeEnergy ev (fun _ ↦ a) fun v S ↦ m v * S.card)
             (∑ i, quarkTerm b (hypercubicTorus L D) (hypercubicSquares L D) β t r i) Ψ E Φ
             (Matrix.diagonal fun i ↦ (e i : ℂ)) (E 0 + bareMesonMass N ρ a + g * a) ∧
+          (∀ i, E 0 + bareMesonMass N ρ a / 2 ≤ e i ∧
+            e i ≤ E 0 + bareMesonMass N ρ a + g / 2 * a) ∧
           ∀ k ν, |e (k, ν) - (E 0 + mesonMass N D ρ a θ +
             if ν = 0 then starEnergy (θ ^ 2 / bareMesonMass N ρ a) k else 0)| ≤
               K * (θ ^ 3 / a ^ 2) := by
   classical
   obtain ⟨κ, b, ev, o, u₀, f, hl⟩ := exists_isMesonLink μ hN hT
-  obtain ⟨x₀, K, g, hx₀, hK, hg, H⟩ := hl.exists_band_second_order hN hT (NeZero.one_le (n := D))
-    hρ hρ' hB
+  obtain ⟨x₀, K, g, hx₀, hK, hg, hxK, H⟩ := hl.exists_band_second_order hN hT
+    (NeZero.one_le (n := D)) hρ hρ' hB
   set N₁ := plaquetteSum D D with hN₁
   have hN₁0 : 0 < N₁ := one_pos.trans_le (one_le_plaquetteSum D D)
   refine ⟨κ, b, ev, o, hl.basis, x₀, K * N₁, g, hx₀, by positivity, hg, ?_⟩
@@ -432,7 +452,7 @@ theorem exists_meson_flat_band {N : ℕ} (hN : 2 ≤ N)
   have hρ0 : 0 < ρ := lt_trans (by positivity) hρ
   obtain ⟨s, hms, hs, hB'⟩ := hm.exists_colour (N := N) (by omega) (mul_pos hρ0 ha) NeZero.one_le
   obtain rfl := vacuumQuarks_of_half hB' hQ
-  obtain ⟨Ψ, E, Φ, t', hI, ht'⟩ := H hL r ha hθ hle hs hβ ht
+  obtain ⟨Ψ, E, Φ, t', hI, ht₂, ht'⟩ := H hL r ha hθ hle hs hβ ht
   have hI' := isIsolatedBand_staggered hms hI
   set z : ℝ := -(ρ * a * vacuumQuarks (Fin N) s) with hz
   have hε : 0 < bareMesonMass N ρ a := by
@@ -502,7 +522,7 @@ theorem exists_meson_flat_band {N : ℕ} (hN : 2 ≤ N)
       span_eq := h2.trans hI'.span_eq
       hopping := fun j x ↦ ?_
       isHermitian := Matrix.isHermitian_diagonal_of_self_adjoint _
-        (funext fun i ↦ Complex.conj_ofReal _) }, fun k ν ↦ ?_⟩
+        (funext fun i ↦ Complex.conj_ofReal _) }, fun i ↦ ?_, fun k ν ↦ ?_⟩
   · have h4 : Φ' i ∈ Submodule.span ℂ (Set.range Φ) := h2 ▸ Submodule.subset_span ⟨i, rfl⟩
     refine Submodule.span_le.2 ?_ h4
     rintro _ ⟨j, rfl⟩
@@ -510,6 +530,34 @@ theorem exists_meson_flat_band {N : ℕ} (hN : 2 ≤ N)
   · rw [h3, Finset.sum_eq_single j (fun i _ hi ↦ by
       rw [Matrix.diagonal_apply_ne _ hi, zero_mul]) fun h ↦ absurd (Finset.mem_univ j) h,
       Matrix.diagonal_apply_eq]
+  · have h4 := abs_eigenvalue_sub_le hI'.frame_orthonormal hI'.hopping
+      (ε := E 0 + z + ε) (r := K * N₁ * (θ ^ 2 / a)) (fun e ↦ ?_)
+      (h2 ▸ Submodule.subset_span ⟨i, rfl⟩ : Φ' i ∈ Submodule.span ℂ (Set.range Φ))
+      (h1.ne_zero i) (h3 i)
+    · have h5 := abs_le.1 (h4.trans (second_order_error_le (by positivity) ha hθ hle hxK))
+      have h6 := mul_le_mul_of_nonneg_right (min_le_left g (2 * ρ + fundamentalCasimir (Fin N)))
+        ha.le
+      have h7 := mul_le_mul_of_nonneg_right (min_le_right g (2 * ρ + fundamentalCasimir (Fin N)))
+        ha.le
+      have h8 : ε = (2 * ρ + fundamentalCasimir (Fin N)) * a := by
+        rw [hεdef, bareMesonMass]; ring
+      constructor <;> linarith [h5.1, h5.2]
+    · calc _ ≤ ∑ e' : (Fin D → ZMod L) × Fin D, K * (θ ^ 2 / a) *
+            Real.exp (-(1 / 2 / 2 * ((hypercubicNeighbours L D).dist e.1 e'.1 : ℝ))) :=
+            Finset.sum_le_sum fun e' _ ↦ by
+              rw [show -(1 / 2 / 2 * ((hypercubicNeighbours L D).dist e.1 e'.1 : ℝ)) =
+                -((hypercubicNeighbours L D).dist e.1 e'.1 / 4) by ring]
+              refine le_of_eq_of_le (congrArg _ ?_) (ht₂ e e')
+              rw [Matrix.add_apply, Matrix.smul_apply, Matrix.one_apply]
+              split_ifs
+              · push_cast
+                rw [smul_eq_mul]
+                ring
+              · rw [smul_zero, add_zero]
+        _ ≤ K * (θ ^ 2 / a) * N₁ := by
+            rw [← Finset.mul_sum]
+            exact mul_le_mul_of_nonneg_left (hsum e) (by positivity)
+        _ = _ := by ring
   · refine le_of_eq_of_le (congrArg _ ?_) (he (k, ν))
     rw [hw]
     ring

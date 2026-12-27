@@ -195,6 +195,29 @@ theorem meson_bounds {a₁ K Q j Y g a θ : ℝ} (hK : 0 < K) (hQ : 0 < Q) (hj :
     have h5 := mul_le_mul_of_nonneg_left h3 ha.le
     linarith
 
+/-- A bound `x₀` can be made so small that the error of the second order is at most half of `m`. -/
+theorem exists_small_bound {x₀ K m : ℝ} (hx₀ : 0 < x₀) (hK : 0 < K) (hm : 0 < m) :
+    ∃ x₁, 0 < x₁ ∧ x₁ ≤ x₀ ∧ 2 * (K * x₁ ^ 2) ≤ m := by
+  refine ⟨min x₀ (min 1 (m / (2 * K))), by positivity, min_le_left _ _, ?_⟩
+  set x := min x₀ (min 1 (m / (2 * K))) with hx
+  have h0 : 0 < x := by positivity
+  have h1 : x ≤ 1 := (min_le_right _ _).trans (min_le_left _ _)
+  have h2 : x ≤ m / (2 * K) := (min_le_right _ _).trans (min_le_right _ _)
+  rw [le_div_iff₀ (by positivity)] at h2
+  have h3 : x ^ 2 ≤ x := pow_le_of_le_one h0.le h1 two_ne_zero
+  nlinarith [mul_le_mul_of_nonneg_left h3 hK.le]
+
+/-- The error of the second order for `θ ≤ x₀ a`. -/
+theorem second_order_error_le {x₀ K m a θ : ℝ} (hK : 0 < K) (ha : 0 < a) (hθ : 0 < θ)
+    (h : θ ≤ x₀ * a) (hm : 2 * (K * x₀ ^ 2) ≤ m) : K * (θ ^ 2 / a) ≤ m / 2 * a := by
+  have h1 : θ ^ 2 / a ≤ x₀ ^ 2 * a := by
+    rw [div_le_iff₀ ha]
+    calc θ ^ 2 ≤ (x₀ * a) ^ 2 := pow_le_pow_left₀ hθ.le h 2
+      _ = _ := by ring
+  have h2 := mul_le_mul_of_nonneg_left h1 hK.le
+  have h3 := mul_le_mul_of_nonneg_right hm ha.le
+  linarith
+
 /-- The mass `M` for every quark at a vertex of `A` and every hole at a vertex of `B`. -/
 def pairMass (N : ℕ) {V : Type*} (s : V → Bool) (M : ℝ) (v : V) (S : Finset (Fin N)) : ℝ :=
   if s v then M * (N - (S.card : ℝ)) else M * S.card
@@ -547,7 +570,8 @@ with the following property. On the hypercubic torus of a period `L ≥ 3` with 
 has an isolated band (`LGT.PatternGap.IsIsolatedBand`) of `D L^D` eigenvectors `Ψ_k`, `k ≠ 0`, one
 for each link, above the simple ground state `Ψ_0`:
 
-* `|E_k - E_0 - (2 ρ + C_F) a| ≤ K θ² / a` for `k ≠ 0`;
+* `|E_k - E_0 - (2 ρ + C_F) a| ≤ K θ² / a` for `k ≠ 0`, and `2 K x₀² ≤ min(g, 2 ρ + C_F)`, so the
+  ground state is simple and the band is separated from the other states by at least `g a / 2`;
 * the energy of the states orthogonal to all `Ψ_k` is at least `E_0 + (2 ρ + C_F) a + g a`;
 * the band has an orthonormal basis `Φ_e`, labelled by the links, in which `H` is the Hermitian
   matrix `t'`, and
@@ -562,7 +586,8 @@ theorem exists_meson_band {N : ℕ} (hN : 2 ≤ N)
     ∃ (κ : Type) (b : Module.Basis κ ℂ (Space (specialUnitaryHom (Fin N)))) (ev : κ → ℝ) (o : κ),
       IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup T b ev o
         (fundamentalCasimir (Fin N)) ∧
-      ∃ x₀ K g : ℝ, 0 < x₀ ∧ 0 < K ∧ 0 < g ∧ ∀ {L : ℕ} [NeZero L], 3 ≤ L →
+      ∃ x₀ K g : ℝ, 0 < x₀ ∧ 0 < K ∧ 0 < g ∧
+        2 * (K * x₀ ^ 2) ≤ min g (2 * ρ + fundamentalCasimir (Fin N)) ∧ ∀ {L : ℕ} [NeZero L], 3 ≤ L →
         ∀ (r : (Fin D → ZMod L) ↪ ℕ) {a θ : ℝ} {m : (Fin D → ZMod L) → ℝ}
           {β : PlaquetteIndex L D → ℂ} {t : (Fin D → ZMod L) × Fin D → ℂ} {Q : ℕ},
         0 < a → 0 < θ → θ ≤ x₀ * a → IsStaggeredMass L D (ρ * a) m → (∀ p, ‖β p‖ ≤ θ) →
@@ -587,9 +612,14 @@ theorem exists_meson_band {N : ℕ} (hN : 2 ≤ N)
             K * (θ ^ 2 / a) * Real.exp (-((hypercubicNeighbours L D).dist e.1 e'.1 / 4)) := by
   obtain ⟨κ, b, ev, o, u₀, f, hl⟩ := exists_isMesonLink μ hN hT
   obtain ⟨x₀, K, g, hx₀, hK, hg, H⟩ := hl.exists_band hN hT hD hρ hρ'
-  refine ⟨κ, b, ev, o, hl.basis, x₀, K, g, hx₀, hK, hg, ?_⟩
-  intro L _ hL r a θ m β t Q ha hθ hle hm hβ ht hQ
+  have : Nontrivial (Fin N) := Fin.nontrivial_iff_two_le.2 hN
   have hρ0 : 0 < ρ := lt_trans (by positivity) hρ
+  have hC : 0 < fundamentalCasimir (Fin N) := fundamentalCasimir_pos
+  obtain ⟨x₁, hx₁, hx₁₀, hx₁K⟩ := exists_small_bound hx₀ hK
+    (lt_min hg (by positivity : 0 < 2 * ρ + fundamentalCasimir (Fin N)))
+  refine ⟨κ, b, ev, o, hl.basis, x₁, K, g, hx₁, hK, hg, hx₁K, ?_⟩
+  intro L _ hL r a θ m β t Q ha hθ hle hm hβ ht hQ
+  replace hle := hle.trans (mul_le_mul_of_nonneg_right hx₁₀ ha.le)
   obtain ⟨s, hms, hs, hB⟩ := hm.exists_colour (N := N) (by omega) (mul_pos hρ0 ha) hD
   obtain rfl := vacuumQuarks_of_half hB hQ
   obtain ⟨-, -, Ψ, E, Φ, t', hI, hE, ht'⟩ := H hL r ha hθ hle hs hβ ht

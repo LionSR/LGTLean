@@ -20,7 +20,7 @@ state has `C = +1`, and above its energy
 * the states with `C = -1` have the energies `(16 / 3) a - β_p`,
 
 up to `O(θ² / a)` (`LGT.YangMills.exists_glueball_parity`). In the Kogut–Susskind Hamiltonian
-`β = -1 / g² < 0`, so the lighter glueball has `C = +1`.
+`β = -1 / (2 g²) < 0`, so the lighter glueball has `C = +1`.
 
 *Proof.* `C` exchanges the two orientations of a plaquette, hence also the two states `Φ_{p, ±}` of
 the covariant basis of the band. So the matrix `t` of `H` is
