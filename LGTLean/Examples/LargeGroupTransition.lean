@@ -345,12 +345,13 @@ theorem corner_slopes (ha : 0 < a) (he : ConcaveOn ℝ (Set.Ici 0) e) (hac : a <
       exact slope_right he (x := (c + (c + 4 * a) / 2) / 2) (by linarith) (by linarith)
         (by linarith) (h2 _ _ (by linarith) (by linarith) (by linarith))
 
-/-- A function with these slopes is not differentiable at the corner. -/
-theorem corner_not_differentiableAt (hc : 0 < c) (hη : η ≤ 1 / 4)
+/-- The two bounds on the slopes extend to the endpoint by continuity. -/
+theorem corner_slopes_at (hcont : ContinuousAt e c)
     (h1 : ∀ x y, 0 ≤ x → x < y → y < c → (1 - η) * (y - x) ≤ e y - e x)
-    (h2 : ∀ x y, c < x → x < y → e y - e x ≤ η * (y - x)) : ¬ DifferentiableAt ℝ e c := by
-  intro hd
-  have hcont : Tendsto e (𝓝 c) (𝓝 (e c)) := hd.continuousAt
+    (h2 : ∀ x y, c < x → x < y → e y - e x ≤ η * (y - x)) :
+    (∀ x, 0 ≤ x → x < c → (1 - η) * (c - x) ≤ e c - e x) ∧
+      ∀ y, c < y → e y - e c ≤ η * (y - c) := by
+  have hcont : Tendsto e (𝓝 c) (𝓝 (e c)) := hcont
   have hid : Tendsto (fun y : ℝ ↦ y) (𝓝 c) (𝓝 c) := tendsto_id
   have h3 : ∀ x, 0 ≤ x → x < c → (1 - η) * (c - x) ≤ e c - e x := fun x hx hxc ↦ by
     refine le_of_tendsto_of_tendsto (b := 𝓝[<] c)
@@ -364,6 +365,14 @@ theorem corner_not_differentiableAt (hc : 0 < c) (hη : η ≤ 1 / 4)
       (((hid.const_sub y).const_mul η).mono_left nhdsWithin_le_nhds) ?_
     filter_upwards [Ioo_mem_nhdsGT hy] with x hx
     exact h2 x y hx.1 hx.2
+  exact ⟨h3, h4⟩
+
+/-- A function with these slopes is not differentiable at the corner. -/
+theorem corner_not_differentiableAt (hc : 0 < c) (hη : η ≤ 1 / 4)
+    (h1 : ∀ x y, 0 ≤ x → x < y → y < c → (1 - η) * (y - x) ≤ e y - e x)
+    (h2 : ∀ x y, c < x → x < y → e y - e x ≤ η * (y - x)) : ¬ DifferentiableAt ℝ e c := by
+  intro hd
+  obtain ⟨h3, h4⟩ := corner_slopes_at hd.continuousAt h1 h2
   have h5 := hasDerivAt_iff_tendsto_slope.1 hd.hasDerivAt
   have h6 : 1 - η ≤ deriv e c := by
     refine ge_of_tendsto (h5.mono_left (nhdsWithin_mono c
@@ -430,6 +439,20 @@ theorem exists_large : ∃ (C : ℝ) (q₀ : ℕ), 0 < C ∧ 16 < q₀ ∧ ∀ q
 
 /-! ### The corner -/
 
+/-- Choose the ground energies simultaneously in the coupling and the side length. -/
+theorem exists_groundEnergies (G : Type*) [Group G] [Fintype G] [DecidableEq G] (a : ℝ) :
+    ∃ E : ℝ → ℕ → ℝ, ∀ b, ∀ (L : ℕ) [NeZero L], ∃ φ,
+      IsGroundState (G := G) (L := L) a b (E b L) φ := by
+  have h0 : ∀ (b : ℝ) (L : ℕ), ∃ E, ∀ [NeZero L], ∃ φ, IsGroundState (G := G) (L := L) a b E φ :=
+    fun b L ↦ by
+      by_cases hL : L = 0
+      · exact ⟨0, fun {h} ↦ absurd hL h.out⟩
+      · have : NeZero L := ⟨hL⟩
+        obtain ⟨E, φ, h, -⟩ := exists_isGroundState G L a b
+        exact ⟨E, ⟨φ, h⟩⟩
+  choose E hE using h0
+  exact ⟨E, hE⟩
+
 /-- **The energy per plaquette has a corner as a function of the coupling**, for every finite gauge
 group of large order `q`, abelian or not, in two space dimensions.
 
@@ -475,14 +498,7 @@ theorem exists_corner_large_group : ∃ (C : ℝ) (q₀ : ℕ), 0 < C ∧
     rw [hε]
     exact mul_pos hC0 (Real.rpow_pos_of_pos (by linarith) _)
   -- the energies
-  have h0 : ∀ (b : ℝ) (L : ℕ), ∃ E, ∀ [NeZero L], ∃ φ, IsGroundState (G := G) (L := L) a b E φ :=
-    fun b L ↦ by
-      by_cases hL : L = 0
-      · exact ⟨0, fun {h} ↦ absurd hL h.out⟩
-      · have : NeZero L := ⟨hL⟩
-        obtain ⟨E, φ, h, -⟩ := exists_isGroundState G L a b
-        exact ⟨E, ⟨φ, h⟩⟩
-  choose E hE using h0
+  obtain ⟨E, hE⟩ := exists_groundEnergies G a
   have hl : ∀ b, ∀ (L : ℕ) [NeZero L], ∃ φ : ((ZMod L × ZMod L) × Bool → G) → ℝ,
       IsTop a (fun h ↦ b * flatNumber L h) (2 * a * L ^ 2 + b * L ^ 2 - E b L) φ := fun b L _ ↦ by
     obtain ⟨φ, h⟩ := hE b L
