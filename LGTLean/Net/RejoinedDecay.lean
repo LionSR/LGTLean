@@ -7,7 +7,7 @@ import LGTLean.Net.OrderedPottsLevels
 import LGTLean.Net.WiredTori
 
 /-!
-# Where bad chains decay, local means hardly depend on the size in time
+# Where bad chains decay, the mean of the site term hardly depends on the size in time
 
 The random clusters on the tori `(ℤ/M)^d × ℤ/(N (m + 1))`, with `m + 1` time steps in a unit of
 time.
@@ -94,7 +94,8 @@ theorem farProb_anti_odds {M N r : ℕ} [NeZero M] [NeZero N] [NeZero r]
   simp only [farProb, freeBox]
   linarith
 
-/-- **Local means hardly depend on the size in time.** See the module docstring. -/
+/-- **The probability that the ends of a bond in time are joined by the other open bonds hardly
+depends on the size in time.** See the module docstring. -/
 theorem BadDecays.exists_rejoined_sub_le [Nontrivial G] (hd : 1 ≤ d) {q α β t : ℝ} (hq : 0 < q)
     (hα : 0 < α) (hβ : 0 < β) (H : BadDecays G d q α β t) :
     ∃ C c : ℝ, 0 < C ∧ 0 < c ∧ ∃ R : ℕ, ∀ᶠ m : ℕ in atTop, ∀ (M N N' : ℕ) [NeZero M] [NeZero N]

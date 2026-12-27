@@ -20,7 +20,8 @@ in `ManyBody.ConvergesLocally`, and also couplings that change with `n`.
 * `ManyBody.ConvergesTermwise.isGroundState`: let `ψ_n` be unit vectors of the lowest energy in
   finite-dimensional spaces `F_n` that the Hamiltonians preserve, such that every local operator
   maps `ψ_n` into `F_n` for large `n`. **If the means of all quasi-local operators in `ψ_n`
-  converge, the limit is a ground state of the dynamics of the infinite system** (`ManyBody.IsGroundState`).
+  converge, the limit is a ground state of the dynamics of the infinite system**
+  (`ManyBody.IsGroundState`).
 * `ManyBody.ConvergesTermwise.exists_isGroundState`: if the local operators are in the span of a
   countable set, there is a subsequence with such a limit.
 
