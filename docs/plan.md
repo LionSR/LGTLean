@@ -4545,7 +4545,11 @@ order into two parts at `(16/3) a ± |β|`: `Examples/GlueballSplitting.lean`, `
 with the charge conjugation `±1` at `(16/3) a ± β` for real `β`: `Examples/GlueballParity.lean`, `LGT.YangMills.exists_glueball_parity`
 (`Models/YangMills/PlaquetteTriples.lean`), and the mass gap of the infinite lattice, `D ≥ 2`, is `(16/3) a - |β| + O(θ²/a)`:
 `Examples/GlueballSplittingInfinite.lean`, `LGT.YangMills.exists_mass_gap_three`. For `SU(N)`, `N ≥ 2`, it is `4 a C_F + O(θ)`:
-`Examples/GlueballMassUnitary.lean`, `LGT.YangMills.exists_mass_gap_specialUnitary`. Next: quarks; record in
+`Examples/GlueballMassUnitary.lean`, `LGT.YangMills.exists_mass_gap_specialUnitary`. With heavy staggered quarks the first excited states at half filling are the
+`D L^D` mesons on the links, at `2 M + a C_F + O(θ²/a)`, for all `N ≥ 2` on the torus: `Examples/MesonBand.lean`,
+`LGT.YangMills.exists_meson_band` (`Examples/{QuarkHoleEnergies,MesonStates}.lean`,
+`Models/YangMills/{LinkSlice,MesonLink}.lean`; without gauge theory `Reduction/SilentBand.lean`). Next: the hopping of the
+mesons; record in
 [`conjectures/particle_spectrum.md`](conjectures/particle_spectrum.md).
 
 The defining representation of `SU(N)` is the only irreducible

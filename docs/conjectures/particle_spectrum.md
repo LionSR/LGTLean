@@ -1,6 +1,6 @@
 # The particle spectrum at strong coupling
 
-Status: **the levels, the band of glueballs, the band as a one-particle space with exponentially decaying hopping, its Hamiltonian at a momentum, and for `SU(2)` the leading hopping, in Lean** (sections 1–6); **for `SU(2)` in two dimensions the dispersion relation in infinite volume, analytic and with its minimum at `k = 0`, in Lean** (section 7); **for `SU(2)` in every dimension the matrix of one glueball at a momentum in infinite volume, the mass gap of the infinite lattice to the second order, and that it is the energy of a glueball at rest, with a finite effective mass, in Lean** (section 8); **for `SU(3)` the splitting of the band in the first order, on the torus, with the charge conjugation of the two parts, and in infinite volume, and the mass gap `(16/3) a - |β| + O(θ²/a)` of the infinite lattice, and for all `N ≥ 2` the mass gap `4 a C_F + O(θ)`, in Lean** (section 10). No novelty is claimed for the levels (section 9), nor for the values of the hopping and of the mass.
+Status: **the levels, the band of glueballs, the band as a one-particle space with exponentially decaying hopping, its Hamiltonian at a momentum, and for `SU(2)` the leading hopping, in Lean** (sections 1–6); **for `SU(2)` in two dimensions the dispersion relation in infinite volume, analytic and with its minimum at `k = 0`, in Lean** (section 7); **for `SU(2)` in every dimension the matrix of one glueball at a momentum in infinite volume, the mass gap of the infinite lattice to the second order, and that it is the energy of a glueball at rest, with a finite effective mass, in Lean** (section 8); **for `SU(3)` the splitting of the band in the first order, on the torus, with the charge conjugation of the two parts, and in infinite volume, and the mass gap `(16/3) a - |β| + O(θ²/a)` of the infinite lattice, and for all `N ≥ 2` the mass gap `4 a C_F + O(θ)`, in Lean** (section 10); **for heavy staggered quarks the band of mesons at `2M + a C_F + O(θ²/a)` on the torus, for all `N ≥ 2`, in Lean** (section 11). No novelty is claimed for the levels (section 9), nor for the values of the hopping and of the mass.
 
 ## 1. All levels at once
 
@@ -79,7 +79,7 @@ The plane waves are orthogonal (`LGT.inner_planeWave`), so the energies of the b
 * That `ε(k)` depends on `k`. For `N = 2` see sections 6 and 8; for `N ≥ 3` this is open.
 * That `λ_v = 1`. This would follow from `⟨1, Ψ_0⟩ ≠ 0`.
 
-**Open**: quarks, with the lowest mesons and the sector with one more baryon; scattering. Continuum limit: nothing here applies, the coupling is strong and the lattice spacing fixed.
+**Open**: with quarks (the band of mesons is in section 11) the motion of the mesons and the sector with one more baryon; scattering. Continuum limit: nothing here applies, the coupling is strong and the lattice spacing fixed.
 
 ## 6. The glueball of `SU(2)` moves
 
@@ -286,3 +286,36 @@ In `D = 3` the lowest state is the `0⁺⁺` in these cases. For `N ≥ 5` the `
 
 1. *`N ≥ 4`.* That the first order vanishes, which gives `4 a C_F + O(θ²/a)` for the mass gap. For the second order the weights of `N ⊗ N` and `N ⊗ N̄` on a link, in the place of the computation with `SU(2)` in `Models/YangMills/PlaquettePairsSU2.lean`. The Casimir numbers of the symmetric and antisymmetric tensors are needed.
 2. *The least energy at rest for `N = 3`.* The lower band depends on the momentum in the second order only, so this needs the same weights, and the second order between the two bands.
+
+## 11. Mesons with heavy quarks
+
+One species of staggered quarks in the defining representation, `m_x = ± M`, `M = ρ a`, on the torus `(ℤ/L)^D` with `L ≥ 4` even, `D ≥ 1`, `SU(N)`, `N ≥ 2`, on the gauge-invariant states with `N L^D/2` quarks: at `θ = 0` the vertices with the mass `-M` are full, the others empty, and there is no flux.
+
+**Theorem** (`LGT.YangMills.exists_meson_band`, `Examples/MesonBand.lean`). Let `(N + 1)/(4N) < ρ < (3/2) C_F`. There are `x₀, K, g > 0`, which depend on `N`, `D` and `ρ` only, such that for `|β_p|, |t_e| ≤ θ ≤ x₀ a`
+
+* the lowest energy `E_0` is simple;
+* exactly `D L^D` further eigenvalues, with multiplicity, one for each link, satisfy `|E - E_0 - (2M + a C_F)| ≤ K θ²/a`;
+* every other energy is at least `E_0 + 2M + a C_F + g a`;
+* the band has an orthonormal basis `Φ_e`, labelled by the links, in which `H` is a Hermitian matrix that differs from `(E_0 + 2M + a C_F) δ_{ee'}` by at most `K (θ²/a) e^{-dist(e,e')/4}`.
+
+The couplings may be complex and different from link to link and from plaquette to plaquette.
+
+*Proof.* 1. The unperturbed energies (`Examples/MesonStates.lean`). With `k` quarks on the empty sublattice there are `k` holes, and the energy is `2kM` and that of the flux.
+
+| state | energy | above the mesons |
+|---|---|---|
+| a quark and a hole at the ends of a link with flux | `2M + a C_F` | |
+| closed flux, at least four links | at least `4 a C_F` | `3 a C_F - 2M` |
+| no flux, so at least `N` quarks on one vertex and `N` holes | at least `2NM` | `2(N-1)M - a C_F` |
+| at least two quarks and flux | at least `4M + a C_F` | `2M` |
+| one quark, one hole, at least two links with flux | at least `2M + 2a C_F` | `a C_F` |
+
+The first two differences are positive in the window of `ρ`. That there are no other states uses the Gauss law on one link and its ends (`Models/YangMills/LinkSlice.lean`): no flux ends at an empty or full vertex, and with flux on one link, a quark and a hole at its ends there is one state only, since the commutant of `SU(N)` is the scalars (`Models/YangMills/MesonLink.lean`).
+
+2. There is no first order: a hop changes the number of quarks on the empty sublattice by one, and a plaquette leaves flux on at least two links that carry none in the two mesons.
+
+3. For a Hamiltonian above one pattern the band without a first order has the error of the second order, uniformly in the volume (`LGT.PatternGap.exists_band_of_first_order_eq_zero`, `Reduction/SilentBand.lean`, no gauge theory). The second order is quadratic in the couplings, so its bound for the largest admissible couplings gives one for all.
+
+**Not shown.** The splitting of the band, which is of the order `θ²/a`: neither the leading hopping of the mesons, nor the momentum of the least energy, nor their parity and charge conjugation. The infinite volume, and more than one species of quarks. The window excludes light quarks; at its lower end a baryon and an antibaryon become lighter than the mesons, at its upper end a glueball. Continuum limit: nothing.
+
+**What is known.** Mesons at strong coupling are known as particles in the Euclidean formulation with a small hopping parameter: A. Francisco Neto, P. A. Faria da Veiga and M. O'Carroll, *Existence of mesons and mass splitting in strong coupling lattice quantum chromodynamics*, and by the same authors *Mesonic eightfold way from dynamics and confinement in strongly coupled lattice quantum chromodynamics*, J. Math. Phys. 49 (2008) 072301; only excerpts of the abstracts were seen, in a search. In the Hamiltonian formulation the hadron masses were computed in strong-coupling expansions by T. Banks, S. Raby, L. Susskind, J. Kogut, D. R. T. Jones, P. N. Scharbach and D. K. Sinclair, Phys. Rev. D 15 (1977) 1111, there for a doublet of massless quarks, again after excerpts of the abstract; the values above are not compared with that paper. Two web searches for a theorem on the Hamiltonian with uniform bounds found none; they were not exhaustive.
