@@ -11,9 +11,9 @@ Those two estimates remain open.
 
 Take a finite group $G$ of order $q$, an $L\times L$ periodic square lattice,
 $L\ge 2$, and the projection Hamiltonian
-\[
+$$
   H=a\sum_e(1-P_e)+b\sum_p(1-Q_p),\qquad a>0,\quad b\ge0.
-\]
+$$
 $P_e$ averages over the value on link $e$, and $Q_p$ indicates identity
 plaquette holonomy. Physical vectors are invariant under every vertex gauge
 transformation. There is no charge penalty. Write $E_L(b)$ for the ground
@@ -42,9 +42,9 @@ of priority outside the library is intended. All names below lie under `LGT`.
 ## 1. Locating a small physical gap
 
 `GroupElement.abs_energy_sub_le_of_tendsto` proves
-\[
+$$
   |E_L(b)-L^2 e(b)|\le b(2L-1).
-\]
+$$
 Tile a torus of side $mL$ by $m^2$ open $L$-squares. The open and closed
 energies differ by at most $b$ times the number of omitted plaquettes,
 $L^2-(L-1)^2$ per square. Both torus densities lie in the same interval
@@ -55,9 +55,9 @@ Assume $c,\delta>0$ and $2e(c)-e(c+w)-e(c-w)\ge\delta w$ for $0<w<c$.
 For $\delta L>16$, put $w=16c/(\delta L)$. The limiting second difference,
 multiplied by $L^2$, is at least $16cL$. The three surface errors sum with
 multiplicity to at most $4c(2L-1)$. Consequently
-\[
+$$
  p(c+w)+p(c-w)-2p(c)>8cL.
-\]
+$$
 In `LinkPotential.exists_level_of_secants` a quadratic touches the graph from
 below in the interior after subtraction of a suitable affine function. A
 short step from contact gives large response in at least one direction.
@@ -68,9 +68,9 @@ Here are the quantitative ingredients. For a diagonal field $F$ of
 one-link oscillation at most $D$, take $u>0$ with $Ku=p u$. Let
 $\mu=\langle u,Fu\rangle/\|u\|^2$ and $r=(F-\mu)u$. Expanding the quadratic
 form and swapping the old and new link values gives
-\[
+$$
  \langle r,(p-K)r\rangle\le a\,(\#\text{links}) D^2\|u\|^2/2.
-\]
+$$
 This is `LinkPotential.IsTop.strength_le`. If every excitation in the
 common invariant subspace costs at least $g$, it bounds $g\|r\|^2$.
 Scale the positive vector at $b+d$ to $u+t$ with $t\perp u$. For
@@ -84,16 +84,16 @@ are kept. Here $F=\sum_p Q_p$, $D=2$ and there are $2L^2$ links.
 
 `GroupElement.exists_lowExcitation_of_corner` gives a coupling and two
 physical eigenstates, the first a ground state, with
-\[
+$$
  |b_L-c|<\frac{16c}{\delta L},\qquad
  0<E_1-E_0,\qquad (E_1-E_0)^2<\frac{512ac}{\delta^2 L}.
-\]
+$$
 Both vectors are invariant under multiplication by every flat central
 field. For every sufficiently large finite group, including nonabelian
 groups, `GroupElement.exists_lowExcitation_large_group` takes
 $\delta=1/2$, $L>32$, $|c-2a|\le4a/\sqrt q$. For sufficiently large
 abelian groups, `AbelianPotts.exists_trivialSector_pair_near_end` puts
-both in the zero-winding sector at the same bulk endpoint. The coupling
+both in the zero-winding sector near $c=a/\lambda$, where $\lambda$ is the endpoint of topological order. The coupling
 can depend on $L$. Moving the eigenvalues back to $c$ by the operator
 norm would cost up to $L^2 |b_L-c|$, which can grow with $L$.
 
@@ -102,11 +102,11 @@ norm would cost up to $L^2 |b_L-c|$, which can grow with $L$.
 For every finite group and every $L\ge2$,
 `GroupElement.IsGroundState.physical_of_lt_chargeCost` proves that every
 eigenstate with $E-E_0<\Delta_{\rm ch}$ is physical, where
-\[
+$$
   x=a/q,\qquad C=x+2b,\qquad
   \Delta_{\rm ch}=\frac C2\left(\frac{x}{2C}\right)^4
   =\frac{x^4}{32(x+2b)^3}.
-\]
+$$
 This bound is uniform in the size at fixed $q,a,b$. It excludes local gauge
 charges from an asymptotically collapsing band, while allowing neutral
 excitations to become arbitrarily cheap.
@@ -165,9 +165,9 @@ states. Here a separate positive-kernel bound handles the multiplicities.
 
 Consequently, for every sufficiently large even $L$, then sufficiently
 large $r$ depending on $L$, and **every nonnegative observable** $f$,
-\[
+$$
    \mathbb E_{\rm FK} f\le 4q^3\,\mathbb E_{\rm history} f .
-\]
+$$
 This is `HistoryCells.eventually_mean_le_history`. Both laws use the
 same couplings and the bound has no additive remainder.
 
@@ -202,9 +202,9 @@ slabs of increased length, so the geometry stays cubic.
    coincide (`SpaceTime.slitSpins_iff_of_not_mixed`). Take the time
    discretization limit using `SpaceTime.abs_twistedTrace_sub_le`.
 3. For any one such trace $D$, the projected trace $Z_{\rm phys}$ obeys
-   \[
+   $$
      |qZ_{\rm phys}-U-(q^3-1)D|\le(q^3-1)\tau U .
-   \]
+   $$
    See `AbelianPotts.physicalTrace_eq_sum` and `TwistsAgree.physical`.
    In particular all nontrivial spatial sectors have equal projected
    traces to this accuracy. The estimate is relative to $U$, which
@@ -216,26 +216,26 @@ Use the couplings $A=sa$, $B=sb$, and a trial energy $E_*$ in these
 rescaled units. `AbelianPotts.exists_fluxSpectrum` gives a complete
 orthogonal basis of the original physical flux sector $\gamma$, for
 all temperatures simultaneously. The exact trace identity is
-\[
+$$
   \sum_i e^{kL(E_*-E_i)}
     =z_k\,q^{-1}\sum_h T_{\gamma,h}(kA,kB),\qquad
   z_k=\exp\{kL[E_*-(2A+B)L^2]\}.
-\]
+$$
 It includes the shift of the original projection Hamiltonian. For $k=1,2,3$
 the **missing hypotheses** are
-\[
+$$
    |z_k U_k-(q+1)|\le\epsilon,\qquad |z_k D_k-1|\le\epsilon
-\]
+$$
 for a single $E_*$ and any one nonidentity twist per temperature.
 In Lean these are `AbelianPotts.TwoTraces`. Take
 $\delta\ge\epsilon+\tau(q+1+\epsilon)$ with $\delta\le1/100$ and
 $16\delta\le e^{-Lg}$. Then
 `AbelianPotts.exists_critical_levels_of_two_traces` produces a set of
 two basis indices for $\gamma=1$, one otherwise, with
-\[
+$$
  |E_i-E_*|\le 2\sqrt{8\delta}/L\ \text{inside},\qquad
  E_i\ge E_*+g\ \text{outside}.
-\]
+$$
 Indeed, the target for each of the first three power sums in a given
 sector is $2$ or $1$ by `TwoTraces.sector`. Apply the existing
 `TraceSpectrum.exists_card_eq_of_powerSums`. The total is $q^2+1$ by
@@ -304,4 +304,3 @@ assert x**4/(32*(x+2*b)**3) == F(1, 8000)
 U, D = q+1, 1
 assert F(U+(q**3-1)*D, q) == 2+(q**2-1) == 5
 ```
-
