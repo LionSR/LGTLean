@@ -3130,7 +3130,9 @@ Stage 16, started:
   `0 < a < a_c` at `h = 0`, for every finite abelian group: `|G|²` levels, a uniform gap, local operators**,
   `LGT.AbelianPotts.exists_criticalCoupling` (`Examples/{AbelianTopologicalOrder,AbelianLocalOperators}.lean`, with
   `Net/{PottsTrace,PottsClusters,WindingClusters,PottsMeans,PottsLevels,PottsSlit,PottsLocal,TwistedPottsLevels}.lean`).
-  Next: no order above `a_c`, or the second field
+  **The infinite plane** for `0 < a < a_c` and an energy `J > 0` of the charges: all levels converge to one gapped state,
+  `LGT.AbelianPotts.exists_planeState` (`Examples/AbelianPlane/`). Next: `a_c` against the critical point of `ℤ₂`, no
+  order above `a_c`, the second field
 - [x] no low state of the toric code in two fields is prepared from a product state by a circuit of bounded depth, up to a
   distance of `1/(2L)`: `LGT.Z2.exists_lowStates_not_circuit` (`Examples/Z2Square/LongRangeEntanglement.lean`); open: a
   distance that does not depend on `L`, additional qubits

@@ -240,7 +240,8 @@ theorem gaugeHamiltonian_eq_sub (a b : ℝ) (f : (TorusLink L L → G) → ℂ) 
         ∑ i, (hopCoeff a b i g : ℂ) * f (hopMap i g) := by
   have h1 : ∀ (e : TorusLink L L), ∑ h, f (Function.update g e h) =
       ∑ k, f (g * Pi.mulSingle e k) := fun e ↦ by
-    refine (Fintype.sum_equiv (Equiv.mulLeft (g e)) _ _ fun k ↦ congrArg f (funext fun e' ↦ ?_)).symm
+    refine (Fintype.sum_equiv (Equiv.mulLeft (g e)) _ _ fun k ↦
+      congrArg f (funext fun e' ↦ ?_)).symm
     by_cases he : e' = e
     · subst he; simp
     · simp [he]
@@ -333,6 +334,22 @@ theorem dot_smul_right (z : ℂ) (f f' : (TorusLink L L → G) → ℂ) :
   simp only [dot, Pi.smul_apply, smul_eq_mul, mul_sum]
   exact sum_congr rfl fun g _ ↦ by ring
 
+/-- A function orthogonal to a family is orthogonal to its linear combinations. -/
+theorem dot_eq_zero_of_mem_span {ι : Type*} {ψ : ι → (TorusLink L L → G) → ℂ}
+    {f f' : (TorusLink L L → G) → ℂ} (h : ∀ k, dot (ψ k) f = 0)
+    (hf' : f' ∈ Submodule.span ℂ (Set.range ψ)) : dot f' f = 0 := by
+  induction hf' using Submodule.span_induction with
+  | mem f' hf => obtain ⟨k, rfl⟩ := hf; exact h k
+  | zero => simp [dot]
+  | add f₁ f₂ _ _ h₁ h₂ =>
+    have h3 : dot (f₁ + f₂) f = dot f₁ f + dot f₂ f := by
+      simp only [dot, Pi.add_apply, map_add, add_mul, sum_add_distrib]
+    rw [h3, h₁, h₂, add_zero]
+  | smul z f' _ h' =>
+    have h3 : dot (z • f') f = (starRingEnd ℂ) z * dot f' f := by
+      simp only [dot, Pi.smul_apply, smul_eq_mul, map_mul, mul_sum, mul_assoc]
+    rw [h3, h', mul_zero]
+
 theorem sum_sq_pos {f : (TorusLink L L → G) → ℂ} (hf : f ≠ 0) : 0 < ∑ g, ‖f g‖ ^ 2 := by
   obtain ⟨g, hg⟩ := Function.ne_iff.1 hf
   exact sum_pos' (fun _ _ ↦ sq_nonneg _) ⟨g, mem_univ g, pow_pos (norm_pos_iff.2 hg) 2⟩
@@ -422,19 +439,7 @@ theorem gap_chargedHamiltonian {a b J : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (hJ :
     rw [chargedHamiltonian_of_mem_gaugeInvariant _ _ _ h5] at h3
     by_contra hcon
     have h6 := hB f₀ h5 E₀ h3 ((not_le.1 hcon).trans_le (min_le_left _ _))
-    have h7 : ∀ f ∈ Submodule.span ℂ (Set.range ψ), dot f f₀ = 0 := fun f hf ↦ by
-      induction hf using Submodule.span_induction with
-      | mem f hf => obtain ⟨k, rfl⟩ := hf; exact h1 k
-      | zero => simp [dot]
-      | add f f' _ _ h h' =>
-        have h8 : dot (f + f') f₀ = dot f f₀ + dot f' f₀ := by
-          simp only [dot, Pi.add_apply, map_add, add_mul, sum_add_distrib]
-        rw [h8, h, h', add_zero]
-      | smul z f _ h =>
-        have h8 : dot (z • f) f₀ = (starRingEnd ℂ) z * dot f f₀ := by
-          simp only [dot, Pi.smul_apply, smul_eq_mul, map_mul, mul_sum, mul_assoc]
-        rw [h8, h, mul_zero]
-    exact h2 (dot_self_eq_zero (h7 f₀ h6))
+    exact h2 (dot_self_eq_zero (dot_eq_zero_of_mem_span h1 h6))
   · push Not at hinv
     obtain ⟨v, hv⟩ := hinv
     refine (min_le_right _ _).trans ?_
