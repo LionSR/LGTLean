@@ -3131,8 +3131,10 @@ Stage 16, started:
   `LGT.AbelianPotts.exists_criticalCoupling` (`Examples/{AbelianTopologicalOrder,AbelianLocalOperators}.lean`, with
   `Net/{PottsTrace,PottsClusters,WindingClusters,PottsMeans,PottsLevels,PottsSlit,PottsLocal,TwistedPottsLevels}.lean`).
   **The infinite plane** for `0 < a < a_c` and an energy `J > 0` of the charges: all levels converge to one gapped state,
-  `LGT.AbelianPotts.exists_planeState` (`Examples/AbelianPlane/`). Next: `a_c` against the critical point of `ℤ₂`, no
-  order above `a_c`, the second field
+  `LGT.AbelianPotts.exists_planeState` (`Examples/AbelianPlane/`). **No topological order for `a > a_c`**, `a_c = λ b`:
+  `LGT.AbelianPotts.exists_criticalCoupling_iff`, `LGT.AbelianPotts.exists_criticalRatio` (`Examples/AbelianOrderEnds.lean`,
+  with `Net/{CoverPaths,LoopTraces,TimeDecay,LoopDecay}.lean`); for `ℤ₂` it is the known point,
+  `LGT.Z2.exists_abelian_topologicalOrder_iff` (`Examples/Z2Square/AbelianComparison.lean`). Next: the second field
 - [x] no low state of the toric code in two fields is prepared from a product state by a circuit of bounded depth, up to a
   distance of `1/(2L)`: `LGT.Z2.exists_lowStates_not_circuit` (`Examples/Z2Square/LongRangeEntanglement.lean`); open: a
   distance that does not depend on `L`, additional qubits
