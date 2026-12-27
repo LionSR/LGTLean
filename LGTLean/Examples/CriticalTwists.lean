@@ -121,12 +121,7 @@ theorem separated_of_large {p : ℝ} (hp : 1 ≤ p)
     (hG : IsLargeOrderFor (Fintype.card G) p) {a b : ℝ}
     (ha : a = p * (4 * Real.log (Fintype.card G))) (hb : a < b) :
     Separated G a b := by
-  have ha0 : 0 < a := by
-    obtain ⟨t, ht, hq, -⟩ := hG
-    have hlg : 0 < Real.log (Fintype.card G) :=
-      Real.log_pos (by rw [← hq]; exact one_lt_pow₀ ht (by norm_num))
-    rw [ha]
-    exact mul_pos (zero_lt_one.trans_le hp) (by positivity)
+  have ha0 := hG.positive hp ha
   filter_upwards [eventually_mixed_le_for hp hG ha hb,
     tendsto_two_mul.eventually (eventually_mixedBound_le (Fintype.card G)),
     eventually_ge_atTop 16] with ℓ hℓ hm hsize inst

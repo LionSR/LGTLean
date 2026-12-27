@@ -150,19 +150,19 @@ theorem mean_le_of_trace_le {C : ℝ} (ha : 0 < a) (hb : 0 < b)
   linear_combination q * (∑ η, f ηᶜ * ν η) * hbound
 
 variable (G) in
-/-- **Same-coupling comparison, including the critical point.** On large even tori,
-for sufficiently fine time discretizations, every nonnegative observable of the open
-bonds in the FK law is bounded by `4 q³` times its mean in the histories. -/
-theorem eventually_mean_le_history (ha : 0 < a) (hb : 0 < b) :
-    ∀ᶠ ℓ : ℕ in atTop, ∀ [NeZero ℓ], ∀ᶠ m : ℕ in atTop,
+/-- The spatial threshold is uniform on a bounded interval of positive magnetic
+couplings. The time mesh can depend on both size and coupling. -/
+theorem eventually_mean_le_history_of_le (ha : 0 < a) {B : ℝ} (hB : 0 < B) :
+    ∀ᶠ ℓ : ℕ in atTop, ∀ [NeZero ℓ], ∀ b : ℝ, 0 < b → b ≤ B →
+      ∀ᶠ m : ℕ in atTop,
       ∀ x w : ℝ, x = a / Fintype.card G / ((m : ℝ) + 1) →
       w ^ 4 = 1 + b / ((m : ℝ) + 1) → 0 < w →
       ∀ f : Finset (TBond ℓ (m + 1)) → ℝ, (∀ O, 0 ≤ f O) →
       mean (clusterWeight (Dual G) ends (odds (Fintype.card G) a b ((m : ℝ) + 1)) ∅) f ≤
         4 * (Fintype.card G : ℝ) ^ 3 * historyMean G ℓ (m + 1) x w f := by
-  filter_upwards [eventually_trace_le G ha hb] with ℓ hℓ
-  intro inst
-  filter_upwards [hℓ] with m hm
+  filter_upwards [eventually_trace_le_of_le G ha hB] with ℓ hℓ
+  intro inst b hb hbB
+  filter_upwards [hℓ b hb hbB] with m hm
   intro x w hx hw hw0 f hf
   have h := hm w hw
   rw [← hx] at h
@@ -173,6 +173,20 @@ theorem eventually_mean_le_history (ha : 0 < a) (hb : 0 < b) :
     (by simpa only [Nat.cast_add, Nat.cast_one] using hw) hw0
     (by simpa only [Nat.cast_add, Nat.cast_one] using h) hf
   simpa only [Nat.cast_add, Nat.cast_one] using h1
+
+variable (G) in
+/-- **Same-coupling comparison, including the critical point.** On large even tori,
+for sufficiently fine time discretizations, every nonnegative observable of the open
+bonds in the FK law is bounded by `4 q³` times its mean in the histories. -/
+theorem eventually_mean_le_history (ha : 0 < a) (hb : 0 < b) :
+    ∀ᶠ ℓ : ℕ in atTop, ∀ [NeZero ℓ], ∀ᶠ m : ℕ in atTop,
+      ∀ x w : ℝ, x = a / Fintype.card G / ((m : ℝ) + 1) →
+      w ^ 4 = 1 + b / ((m : ℝ) + 1) → 0 < w →
+      ∀ f : Finset (TBond ℓ (m + 1)) → ℝ, (∀ O, 0 ≤ f O) →
+      mean (clusterWeight (Dual G) ends (odds (Fintype.card G) a b ((m : ℝ) + 1)) ∅) f ≤
+        4 * (Fintype.card G : ℝ) ^ 3 * historyMean G ℓ (m + 1) x w f := by
+  filter_upwards [eventually_mean_le_history_of_le G ha hb] with ℓ hℓ inst
+  exact hℓ b hb le_rfl
 
 end LGT.HistoryCells
 

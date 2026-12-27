@@ -95,15 +95,12 @@ theorem exists_bad_chain_of_spatial {γ : Fin d → K} {i j : Fin d} (hij : i �
   exact ⟨x, y, hdist, h.mono (fun _ hz ↦ hz.2)⟩
 
 
-/-- Nontrivial twists are compatible precisely in the short-open-cluster phase,
-outside the mixed event. -/
-theorem slitSpins_iff_of_not_mixed {γ : Fin 2 → K} {k : K} (h : γ ≠ 1 ∨ k ≠ 1)
-    {O : Finset (Bond 2 M (M * r))} {n m : ℕ} (hn : 2 * n < M) (hm : m ≤ M / 2)
-    (hO : ¬((∃ y, Reach ends O (far (dist r) y n) y) ∧
-      ∃ z, FarBad (IsBadCell r) CellAdj cellDist z m O)) :
-    (slitSpins γ (fun _ ↦ k) O).Nonempty ↔ ∀ y, ¬ Reach ends O (far (dist r) y n) y := by
+/-- Every compatible nontrivial spacetime twist forces a long bad chain. -/
+theorem exists_farBad_of_slitSpins {γ : Fin 2 → K} {k : K} (h : γ ≠ 1 ∨ k ≠ 1)
+    {O : Finset (Bond 2 M (M * r))} {m : ℕ} (hm : m ≤ M / 2)
+    (hs : (slitSpins γ (fun _ ↦ k) O).Nonempty) :
+    ∃ z, FarBad (IsBadCell r) CellAdj cellDist z m O := by
   classical
-  refine ⟨fun hs y hy ↦ hO ⟨⟨y, hy⟩, ?_⟩, slitSpins_nonempty_of_short _ _ hn⟩
   have hh : ∃ x y : Vertex 2 M M, M / 2 ≤ cellDist x y ∧
       BadReach (IsBadCell r) CellAdj O {x} y := by
     by_cases hγ : γ = 1
@@ -115,6 +112,17 @@ theorem slitSpins_iff_of_not_mixed {γ : Fin 2 → K} {k : K} (h : γ ≠ 1 ∨ 
   obtain ⟨x, y, hd, hc⟩ := hh
   have H := isSystem_cells 2 M M r
   exact ⟨x, farBad_of_chain H.dist_self H.dist_triangle H.dist_adj hc (hm.trans hd)⟩
+
+/-- Nontrivial twists are compatible precisely in the short-open-cluster phase,
+outside the mixed event. -/
+theorem slitSpins_iff_of_not_mixed {γ : Fin 2 → K} {k : K} (h : γ ≠ 1 ∨ k ≠ 1)
+    {O : Finset (Bond 2 M (M * r))} {n m : ℕ} (hn : 2 * n < M) (hm : m ≤ M / 2)
+    (hO : ¬((∃ y, Reach ends O (far (dist r) y n) y) ∧
+      ∃ z, FarBad (IsBadCell r) CellAdj cellDist z m O)) :
+    (slitSpins γ (fun _ ↦ k) O).Nonempty ↔ ∀ y, ¬ Reach ends O (far (dist r) y n) y := by
+  classical
+  refine ⟨fun hs y hy ↦ hO ⟨⟨y, hy⟩, ?_⟩, slitSpins_nonempty_of_short _ _ hn⟩
+  exact exists_farBad_of_slitSpins h hm hs
 
 open PottsTrace
 

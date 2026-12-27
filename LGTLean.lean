@@ -280,7 +280,9 @@ import LGTLean.Examples.HistoryPressure
 import LGTLean.Examples.HistorySameCoupling
 import LGTLean.Examples.HistoryTilt
 import LGTLean.Examples.HistoryTraceComparison
+import LGTLean.Examples.HistoryTwistWindow
 import LGTLean.Examples.HistoryTwoTimes
+import LGTLean.Examples.HistoryWindow
 import LGTLean.Examples.HopParts
 import LGTLean.Examples.HoppingNumbers
 import LGTLean.Examples.InvariantVacuumU1
@@ -2446,6 +2448,7 @@ import LGTLean.Net.Trotter
 import LGTLean.Net.TrotterLocal
 import LGTLean.Net.TruncationOrder
 import LGTLean.Net.TwistProbability
+import LGTLean.Net.TwistRatio
 import LGTLean.Net.TwistTension
 import LGTLean.Net.TwistedBadCells
 import LGTLean.Net.TwistedComparison

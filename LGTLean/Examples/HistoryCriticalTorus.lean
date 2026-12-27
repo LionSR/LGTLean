@@ -32,6 +32,41 @@ def Mixed (K : ℕ) (O : Finset (TBond ℓ r)) : Prop :=
   (∃ y, Reach ends O (far (dist r) y (4 * (K + 1) + 4)) y) ∧
   ∃ z, FarBad (IsBadCell r) CellAdj cellDist z (4 * (K + 1)) O
 
+theorem not_calm_sea_of_long [CommGroup G] [Finite G] {K : ℕ} (hK : K ≤ ℓ)
+    {ω : Data G ℓ r}
+    (hm : ∃ y, Reach ends (openBonds ω.2.1 ω.2.2) (far (dist r) y (4 * (K + 1) + 4)) y) :
+    ¬ IsSea K (calmSet ω) := by
+  classical
+  let _ := Fintype.ofFinite G
+  obtain ⟨y, hy⟩ := hm
+  have hKL := Nat.mul_le_mul_left 2 hK
+  intro hs
+  obtain ⟨n, j, hj, he⟩ := exists_slab y.2
+  obtain ⟨b, -, hb, b', hc, hi⟩ := exists_chained (m := 4 * (K + 1))
+    (τ := r) (n := 4 * (K + 1) + 4) (ω := ω) (y := y) (NeZero.pos r) (by omega)
+    (Nat.mul_le_mul_right _ (by omega)) hj he hy
+  have hc' : ReflTransGen (fun u v ↦ u ∉ calmSet ω ∧ v ∉ calmSet ω ∧
+      ∃ z i j, InSquare z i j u ∧ InSquare z i j v) b b' := by
+    refine ReflTransGen.mono ?_ _ _ hc
+    rintro u v ⟨hu, hv, i, h | h⟩
+    · exact ⟨hu, hv, u, i, i, .inl rfl, .inr (.inl h)⟩
+    · exact ⟨hu, hv, v, i, i, .inr (.inl h), .inl rfl⟩
+  obtain ⟨γ, hγ, hm, -⟩ := hs.exists_contour_of_square_chain hKL ⟨hb, b', hc', hi⟩
+  exact (Nat.not_succ_le_self K) (hm.trans (hs.1 γ hγ))
+
+set_option linter.unusedFintypeInType false in
+theorem not_wild_sea_of_long [CommGroup G] [Fintype G] [DecidableEq G] {K : ℕ} (hK : K ≤ ℓ)
+    {x w : ℝ} {ω : Data G ℓ r}
+    (hm : ∃ z, FarBad (IsBadCell r) CellAdj cellDist z (4 * (K + 1))
+      (openBonds ω.2.1 ω.2.2))
+    (hω : jointWeight x w ω.1 ω.2.1 ω.2.2 ≠ 0) : ¬ IsSea K (wildSet ω) := by
+  obtain ⟨z, hz⟩ := hm
+  have hKL := Nat.mul_le_mul_left 2 hK
+  intro hs
+  obtain ⟨γ, hγ, hm, -⟩ :=
+    hs.exists_contour_of_square_chain hKL (chain_of_farBad hω (by omega) hz)
+  exact (Nat.not_succ_le_self K) (hm.trans (hs.1 γ hγ))
+
 set_option linter.unusedFintypeInType false in
 /-- An open connection is incompatible with a sea of calm cells, and a chain of
 bad cells with a sea of disordered cells. -/
@@ -39,26 +74,7 @@ theorem Mixed.neither_sea [CommGroup G] [Fintype G] [DecidableEq G] {K : ℕ} (h
     {x w : ℝ} {ω : Data G ℓ r} (hm : Mixed K (openBonds ω.2.1 ω.2.2))
     (hω : jointWeight x w ω.1 ω.2.1 ω.2.2 ≠ 0) :
     ¬ IsSea K (calmSet ω) ∧ ¬ IsSea K (wildSet ω) := by
-  obtain ⟨⟨y, hy⟩, z, hz⟩ := hm
-  have hKL := Nat.mul_le_mul_left 2 hK
-  constructor
-  · intro hs
-    obtain ⟨n, j, hj, he⟩ := exists_slab y.2
-    obtain ⟨b, -, hb, b', hc, hi⟩ := exists_chained (m := 4 * (K + 1))
-      (τ := r) (n := 4 * (K + 1) + 4) (ω := ω) (y := y) (NeZero.pos r) (by omega)
-      (Nat.mul_le_mul_right _ (by omega)) hj he hy
-    have hc' : ReflTransGen (fun u v ↦ u ∉ calmSet ω ∧ v ∉ calmSet ω ∧
-        ∃ z i j, InSquare z i j u ∧ InSquare z i j v) b b' := by
-      refine ReflTransGen.mono ?_ _ _ hc
-      rintro u v ⟨hu, hv, i, h | h⟩
-      · exact ⟨hu, hv, u, i, i, .inl rfl, .inr (.inl h)⟩
-      · exact ⟨hu, hv, v, i, i, .inr (.inl h), .inl rfl⟩
-    obtain ⟨γ, hγ, hm, -⟩ := hs.exists_contour_of_square_chain hKL ⟨hb, b', hc', hi⟩
-    exact (Nat.not_succ_le_self K) (hm.trans (hs.1 γ hγ))
-  · intro hs
-    obtain ⟨γ, hγ, hm, -⟩ :=
-      hs.exists_contour_of_square_chain hKL (chain_of_farBad hω (by omega) hz)
-    exact (Nat.not_succ_le_self K) (hm.trans (hs.1 γ hγ))
+  exact ⟨not_calm_sea_of_long hK hm.1, not_wild_sea_of_long hK hm.2 hω⟩
 
 variable [CommGroup G] [Fintype G] [DecidableEq G]
 
@@ -87,37 +103,50 @@ def mixedBound (q L K : ℕ) : ℝ :=
   4 * (q : ℝ) ^ 3 * ((1 / 4) ^ L ^ 3 + 2 * (6 * (L : ℝ) ^ 3 *
     (13122 * spoiled) ^ (K + 1) + Real.exp (-((L : ℝ) ^ 3 / (4000 * K ^ 2)))))
 
-omit [DecidableEq G] in
-open scoped Classical in
-/-- **Exclusion of mixed configurations on the periodic torus.** One unit of time has
-electric coupling `p * (4 log q)`, and the magnetic coupling can be any fixed larger number.
-The time discretization is taken fine at fixed spatial size, before the latter grows. -/
-theorem eventually_mixed_le_for {p : ℝ} (hp : 1 ≤ p)
-    (hG : IsLargeOrderFor (Fintype.card G) p) {a b : ℝ}
-    (ha : a = p * (4 * Real.log (Fintype.card G))) (hb : a < b) :
-    ∀ᶠ ℓ : ℕ in atTop, ∀ [NeZero ℓ], ∀ᶠ r : ℕ in atTop, ∀ [NeZero r], ∀ K, 1 ≤ K → K ≤ ℓ →
-      SpaceTime.prob (Dual G) (Fintype.card G) a b r (Mixed (ℓ := ℓ) (r := r) K) ≤
-        mixedBound (Fintype.card G) (2 * ℓ) K := by
+def meshCoupling (r : ℕ) (b : ℝ) : ℝ := r * Real.log (1 + b / r)
+
+theorem tendsto_meshCoupling (b : ℝ) :
+    Tendsto (fun r : ℕ ↦ meshCoupling r b) atTop (𝓝 b) := by
+  refine (Real.tendsto_mul_log_one_add_of_tendsto (g := fun z ↦ b / z)
+    (tendsto_const_nhds.congr' ?_)).comp tendsto_natCast_atTop_atTop
+  filter_upwards [eventually_gt_atTop 0] with z hz
+  field_simp
+
+/-- Two-phase history law and domination of the periodic cluster law at a fixed mesh. -/
+def MeshControl (G : Type*) [CommGroup G] [Fintype G] [DecidableEq G]
+    (ℓ r : ℕ) [NeZero ℓ] [NeZero r] (a b : ℝ) : Prop :=
+  let x := (r : ℝ)⁻¹ * (a / Fintype.card G)
+  let w := Real.exp ((r : ℝ)⁻¹ * meshCoupling r b / 4)
+  IsTwoPhase (law G ℓ r x w) calmSet wildSet spoiled ∧
+    ∀ f : Finset (TBond ℓ r) → ℝ, (∀ O, 0 ≤ f O) →
+      mean (clusterWeight (Dual G) ends (odds (Fintype.card G) a b r) ∅) f ≤
+        4 * (Fintype.card G : ℝ) ^ 3 * historyMean G ℓ r x w f
+
+theorem IsLargeOrderFor.positive {p a : ℝ} {q : ℕ} (hG : IsLargeOrderFor q p)
+    (hp : 1 ≤ p) (ha : a = p * (4 * Real.log q)) : 0 < a := by
+  obtain ⟨t, ht, hq, -⟩ := hG
+  have hlg : 0 < Real.log q :=
+    Real.log_pos (by rw [← hq]; exact one_lt_pow₀ ht (by norm_num))
+  rw [ha]
+  exact mul_pos (zero_lt_one.trans_le hp) (by positivity)
+
+/-- Uniform in the magnetic coupling before the time mesh is chosen. -/
+theorem eventually_control {p : ℝ} (hp : 1 ≤ p)
+    (hG : IsLargeOrderFor (Fintype.card G) p) {a B : ℝ}
+    (ha : a = p * (4 * Real.log (Fintype.card G))) (hB : 0 < B) :
+    ∀ᶠ ℓ : ℕ in atTop, ∀ [NeZero ℓ], ∀ b : ℝ, a < b → b ≤ B →
+      ∀ᶠ r : ℕ in atTop, ∀ [NeZero r], MeshControl G ℓ r a b := by
   classical
-  have ha0 : 0 < a := by
-    obtain ⟨t, ht, hq, -⟩ := hG
-    have hlg : 0 < Real.log (Fintype.card G) :=
-      Real.log_pos (by rw [← hq]; exact one_lt_pow₀ ht (by norm_num))
-    rw [ha]
-    exact mul_pos (zero_lt_one.trans_le hp) (by positivity)
-  have hb0 := ha0.trans hb
+  have ha0 := hG.positive hp ha
   have h0 : Tendsto (fun r : ℕ ↦ (r : ℝ)) atTop atTop := tendsto_natCast_atTop_atTop
-  have hblim : Tendsto (fun r : ℕ ↦ (r : ℝ) * Real.log (1 + b / (r : ℝ))) atTop (𝓝 b) := by
-    refine (Real.tendsto_mul_log_one_add_of_tendsto (g := fun z ↦ b / z)
-      (tendsto_const_nhds.congr' ?_)).comp h0
-    filter_upwards [eventually_gt_atTop 0] with z hz
-    field_simp
-  filter_upwards [eventually_mean_le_history G ha0 hb0, eventually_ge_atTop 232] with ℓ ht hℓ
-  intro inst
-  obtain ⟨m₀, hm₀⟩ := eventually_atTop.mp ht
+  filter_upwards [eventually_mean_le_history_of_le G ha0 hB,
+    eventually_ge_atTop 232] with ℓ ht hℓ inst b hb hbB
+  have hb0 := ha0.trans hb
+  have hblim := tendsto_meshCoupling b
+  obtain ⟨m₀, hm₀⟩ := eventually_atTop.mp (ht b hb0 hbB)
   filter_upwards [hblim.eventually (lt_mem_nhds hb), h0.eventually (eventually_ge_atTop a),
     eventually_ge_atTop 2, eventually_gt_atTop m₀] with r hb1 hr hr2 hlarge
-  intro inst' K hK hKℓ
+  intro inst'
   let b₁ := (r : ℝ) * Real.log (1 + b / r)
   let x := (r : ℝ)⁻¹ * (a / Fintype.card G)
   let w := Real.exp ((r : ℝ)⁻¹ * b₁ / 4)
@@ -130,8 +159,8 @@ theorem eventually_mixed_le_for {p : ℝ} (hp : 1 ≤ p)
   have hp := isTwoPhase_of_large_for (ℓ := ℓ) (r := r) hp hG hℓ (ha ▸ hr) hr2
     (b₁ := b₁) (ha ▸ hb1.le)
   rw [← ha] at hp
-  have hhist := historyMean_mixed_le hK hKℓ hp
-  let f := fun O : Finset (TBond ℓ r) ↦ if Mixed K O then (1 : ℝ) else 0
+  refine ⟨hp, ?_⟩
+  intro f hf
   have hcmp : mean (clusterWeight (Dual G) ends (odds (Fintype.card G) a b r) ∅) f ≤
       4 * (Fintype.card G : ℝ) ^ 3 * historyMean G ℓ r x w f := by
     cases r with
@@ -140,10 +169,27 @@ theorem eventually_mixed_le_for {p : ℝ} (hp : 1 ≤ p)
       have h := hm₀ m (by omega) x w
         (by simpa only [Nat.cast_succ] using hx)
         (by simpa only [Nat.cast_succ] using hw) (Real.exp_pos _) f
-        (fun O ↦ by unfold f; split <;> norm_num)
+        hf
       simpa only [Nat.cast_succ] using h
-  exact hcmp.trans (mul_le_mul_of_nonneg_left hhist (by positivity))
+  exact hcmp
 
+omit [DecidableEq G] in
+open scoped Classical in
+/-- **Exclusion of mixed configurations on the periodic torus.** One unit of time has
+electric coupling `p * (4 log q)`, and the magnetic coupling can be any fixed larger number.
+The time discretization is taken fine at fixed spatial size, before the latter grows. -/
+theorem eventually_mixed_le_for {p : ℝ} (hp : 1 ≤ p)
+    (hG : IsLargeOrderFor (Fintype.card G) p) {a b : ℝ}
+    (ha : a = p * (4 * Real.log (Fintype.card G))) (hb : a < b) :
+    ∀ᶠ ℓ : ℕ in atTop, ∀ [NeZero ℓ], ∀ᶠ r : ℕ in atTop, ∀ [NeZero r], ∀ K, 1 ≤ K → K ≤ ℓ →
+      SpaceTime.prob (Dual G) (Fintype.card G) a b r (Mixed (ℓ := ℓ) (r := r) K) ≤
+        mixedBound (Fintype.card G) (2 * ℓ) K := by
+  classical
+  have ha0 := hG.positive hp ha
+  filter_upwards [eventually_control hp hG ha (ha0.trans hb)] with ℓ hℓ inst
+  filter_upwards [hℓ b hb le_rfl] with r hr inst' K hK hKℓ
+  exact (hr.2 (fun O ↦ if Mixed K O then 1 else 0) (fun O ↦ by split <;> norm_num)).trans
+    (mul_le_mul_of_nonneg_left (historyMean_mixed_le hK hKℓ hr.1) (by positivity))
 
 omit [DecidableEq G] in
 open scoped Classical in

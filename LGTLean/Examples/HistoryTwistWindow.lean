@@ -1,0 +1,198 @@
+/-
+Copyright (c) 2026 LGTLean contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: LGTLean contributors
+-/
+import LGTLean.Examples.HistoryWindow
+import LGTLean.Examples.CriticalTwists
+
+/-!
+# Opposite twist probabilities on two sides of the corner
+
+A calm sea precludes long open paths, and a wild sea precludes long chains
+of bad cells. On either side of the corner the density tilt selects the
+appropriate sea. The two comparisons may be made as close as `O(1/L)` to
+the corner, at a fixed spatial size before the continuum time limit.
+-/
+
+open Filter Topology Finset LGT.Clusters LGT.ContourField LGT.DecisionTree
+
+noncomputable section
+
+namespace LGT.HistoryCells
+
+open SpaceTime AbelianPotts BadChains HomogeneousClusters
+
+variable {G : Type*} [CommGroup G] [Fintype G] [DecidableEq G] {ℓ r K : ℕ}
+    [NeZero ℓ] [NeZero r] {a b c B : ℝ} {e : ℝ → ℝ}
+
+open scoped Classical in
+private theorem historyMean_le_sea {x w ε : ℝ}
+    {A D : Data G ℓ r → Set (Cell (2 * ℓ))}
+    (h : IsTwoPhase (law G ℓ r x w) A D spoiled) (h1 : 1 ≤ K) (hK : K ≤ ℓ)
+    (hL : (2 * ℓ : ℝ) ≤ 4000 * (K : ℝ) ^ 2)
+    (hd : eventWeight (law G ℓ r x w) {ω | 3 * (2 * ℓ) ^ 3 ≤ 4 * Set.ncard (D ω)} ≤
+      ε + Real.exp (-((2 * ℓ : ℝ) ^ 2)))
+    (P : Finset (TBond ℓ r) → Prop)
+    (hp : ∀ ω : Data G ℓ r, jointWeight x w ω.1 ω.2.1 ω.2.2 ≠ 0 →
+      P (openBonds ω.2.1 ω.2.2) → ¬ IsSea K (A ω)) :
+    historyMean G ℓ r x w (fun O ↦ if P O then 1 else 0) ≤
+      ε + ((1 / 4) ^ (2 * ℓ) ^ 3 + 2 * (6 * ((2 * ℓ : ℕ) : ℝ) ^ 3 *
+        (13122 * spoiled) ^ (K + 1) + Real.exp (-(((2 * ℓ : ℕ) : ℝ) ^ 3 / (4000 * K ^ 2))))) := by
+  classical
+  have H := h.not_sea_le_sq spoiled_bounds.1 spoiled_bounds.2.1 h1 (Nat.mul_le_mul_left 2 hK)
+  have he : Real.exp (-((2 * ℓ : ℝ) ^ 2)) ≤
+      Real.exp (-(((2 * ℓ : ℕ) : ℝ) ^ 3 / (4000 * K ^ 2))) := by
+    have hK0 : (0 : ℝ) < K := Nat.cast_pos.mpr h1
+    rw [Real.exp_le_exp, neg_le_neg_iff, div_le_iff₀ (by positivity)]
+    push_cast
+    linarith only [mul_le_mul_of_nonneg_left hL (sq_nonneg (2 * (ℓ : ℝ)))]
+  have hv := spoiled_bounds.1
+  refine le_trans ?_ (H.trans ?_)
+  · rw [historyMean_event]
+    refine sum_le_sum fun ω _ ↦ ?_
+    by_cases hz : law G ℓ r x w ω = 0
+    · simp [Set.indicator_apply, hz]
+    have hj : jointWeight x w ω.1 ω.2.1 ω.2.2 ≠ 0 := fun h ↦ hz (by rw [law, h, zero_div])
+    by_cases hm : P (openBonds ω.2.1 ω.2.2)
+    · rw [Set.indicator_of_mem (show ω ∈ {ω | P (openBonds ω.2.1 ω.2.2)} from hm),
+        Set.indicator_of_mem (hp ω hj hm)]
+    · rw [Set.indicator_of_notMem (show ω ∉ {ω | P (openBonds ω.2.1 ω.2.2)} from hm)]
+      exact Set.indicator_nonneg (fun ω _ ↦ h.nonneg ω) ω
+  · linarith only [hd, he, (show 0 ≤ 6 * ((2 * ℓ : ℕ) : ℝ) ^ 3 *
+      (13122 * spoiled) ^ (K + 1) by positivity)]
+
+private theorem w_pos (r : ℕ) [NeZero r] (hb : 0 < b) :
+    1 ≤ Real.exp ((r : ℝ)⁻¹ * meshCoupling r b / 4) := by
+  have hl : 0 ≤ Real.log (1 + b / r) := Real.log_nonneg (by simp [div_nonneg hb.le])
+  rw [Real.one_le_exp_iff]
+  unfold meshCoupling
+  positivity
+
+omit [DecidableEq G] in
+private theorem prob_compl (ha : 0 < a) (hb : 0 < b) (P : Finset (TBond ℓ r) → Prop) :
+    SpaceTime.prob (Dual G) (Fintype.card G) a b r (fun O ↦ ¬ P O) =
+      1 - SpaceTime.prob (Dual G) (Fintype.card G) a b r P := by
+  classical
+  let μ := clusterWeight (Dual G) (ends (d := 2) (M := 2 * ℓ) (T := 2 * ℓ * r))
+    (odds (Fintype.card G) a b r) ∅
+  have hr : (0 : ℝ) < r := Nat.cast_pos.mpr (NeZero.pos _)
+  have hμ : 0 < ∑ O, μ O := sum_pos (fun _ _ ↦ clusterWeight_pos
+    (odds_pos (by positivity) ha hb (by positivity)) ∅ _) univ_nonempty
+  rw [eq_sub_iff_add_eq, SpaceTime.prob, SpaceTime.prob, mean, mean, ← add_div,
+    div_eq_one_iff_eq hμ.ne', ← sum_add_distrib]
+  exact sum_congr rfl fun O _ ↦ by by_cases h : P O <;> simp [h, μ]
+
+theorem ratio_limit {γ : Fin 2 → Dual G} {k : Dual G} (ha : ℝ) (hb : 0 < b) :
+    Tendsto (fun r : ℕ ↦ if h : r = 0 then 0 else
+        let _ : NeZero r := ⟨h⟩
+        SpaceTime.prob (M := 2 * ℓ) (T := 2 * ℓ * r) (Dual G) (Fintype.card G) ha b r
+          (fun O ↦ (slitSpins γ (fun _ ↦ k) O).Nonempty)) atTop
+      (𝓝 (twistedTrace (2 * ℓ) γ k ha b / spinTrace G (2 * ℓ) ha b)) := by
+  rw [← tendsto_add_atTop_iff_nat 1]
+  have h := tendsto_prob_twist (M := 2 * ℓ) γ k hb ha
+  rw [card_dual] at h
+  exact h.congr fun m ↦ by simp only [Nat.succ_ne_zero, ↓reduceDIte, Nat.cast_add, Nat.cast_one]
+
+open scoped Classical in
+private theorem MeshControl.prob_le (hm : MeshControl G ℓ r a b)
+    (P : Finset (TBond ℓ r) → Prop) {C : ℝ}
+    (h : historyMean G ℓ r ((r : ℝ)⁻¹ * (a / Fintype.card G))
+      (Real.exp ((r : ℝ)⁻¹ * meshCoupling r b / 4)) (fun O ↦ if P O then 1 else 0) ≤ C) :
+    SpaceTime.prob (Dual G) (Fintype.card G) a b r P ≤ 4 * (Fintype.card G : ℝ) ^ 3 * C :=
+  (hm.2 (fun O ↦ if P O then 1 else 0) (fun O ↦ by split <;> norm_num)).trans
+    (mul_le_mul_of_nonneg_left h (by positivity))
+
+open scoped Classical in
+theorem MeshControl.compatible_le (hm : MeshControl G ℓ r a b) (ha : 0 < a) (hb : 0 < b)
+    (h1 : 1 ≤ K) (hK : 4 * (K + 1) ≤ ℓ) (hL : (2 * ℓ : ℝ) ≤ 4000 * (K : ℝ) ^ 2)
+    {γ : Fin 2 → Dual G} {k : Dual G} (h : γ ≠ 1 ∨ k ≠ 1) {ε : ℝ}
+    (ht : let x := (r : ℝ)⁻¹ * (a / Fintype.card G)
+          let w := meshCoupling r b
+          ∑ g : Site ℓ r → G, (if 3 / 4 ≤ flatDensity g then tilted x w g else 0) ≤
+            (ε + Real.exp (-((2 * ℓ : ℝ) ^ 2))) * ∑ g : Site ℓ r → G, tilted x w g) :
+    SpaceTime.prob (M := 2 * ℓ) (T := 2 * ℓ * r) (Dual G) (Fintype.card G) a b r
+      (fun O ↦ (slitSpins γ (fun _ ↦ k) O).Nonempty) ≤
+      4 * (Fintype.card G : ℝ) ^ 3 * ε + mixedBound (Fintype.card G) (2 * ℓ) K := by
+  have hr : (0 : ℝ) < r := Nat.cast_pos.mpr (NeZero.pos _)
+  have hx : 0 < (r : ℝ)⁻¹ * (a / Fintype.card G) := by positivity
+  have hd := calm_le hx ht (w_pos _ hb)
+  let P := fun O : Finset (TBond ℓ r) ↦ (slitSpins γ (fun _ ↦ k) O).Nonempty
+  have H := historyMean_le_sea hm.1.symm h1 (by omega) hL hd P fun _ hj hP ↦
+    not_wild_sea_of_long (K := K) (by omega)
+      (exists_farBad_of_slitSpins (m := 4 * (K + 1)) h (by omega) hP) hj
+  exact (hm.prob_le P H).trans_eq (mul_add _ _ _)
+
+open scoped Classical in
+theorem MeshControl.incompatible_le (hm : MeshControl G ℓ r a b) (ha : 0 < a) (hb : 0 < b)
+    (h1 : 1 ≤ K) (hn : 2 * (4 * (K + 1) + 4) < 2 * ℓ) (hL : (2 * ℓ : ℝ) ≤ 4000 * (K : ℝ) ^ 2)
+    (γ : Fin 2 → Dual G) (k : Dual G) {ε : ℝ}
+    (ht : let x := (r : ℝ)⁻¹ * (a / Fintype.card G)
+          let w := meshCoupling r b
+          ∑ g : Site ℓ r → G, (if flatDensity g ≤ 1 / 4 then tilted x w g else 0) ≤
+            (ε + Real.exp (-((2 * ℓ : ℝ) ^ 2))) * ∑ g : Site ℓ r → G, tilted x w g) :
+    1 - SpaceTime.prob (M := 2 * ℓ) (T := 2 * ℓ * r) (Dual G) (Fintype.card G) a b r
+      (fun O ↦ (slitSpins γ (fun _ ↦ k) O).Nonempty) ≤
+      4 * (Fintype.card G : ℝ) ^ 3 * ε + mixedBound (Fintype.card G) (2 * ℓ) K := by
+  have hr : (0 : ℝ) < r := Nat.cast_pos.mpr (NeZero.pos _)
+  have hx : 0 < (r : ℝ)⁻¹ * (a / Fintype.card G) := by positivity
+  have hd := wild_le hx ht (w_pos _ hb)
+  let P := fun O : Finset (TBond ℓ r) ↦ ¬ (slitSpins γ (fun _ ↦ k) O).Nonempty
+  have H := historyMean_le_sea hm.1 h1 (by omega) hL hd P fun ω _ hP ↦ by
+    apply not_calm_sea_of_long (by omega : K ≤ ℓ)
+    by_contra! hshort
+    exact hP (slitSpins_nonempty_of_short _ _ hn hshort)
+  rw [← prob_compl ha hb]
+  exact (hm.prob_le P H).trans_eq (mul_add _ _ _)
+
+open scoped Classical in
+/-- Compatible twists are rare below the corner. -/
+theorem IsBulkEnergy.twist_le (he : IsBulkEnergy G a e) (ha : 0 < a)
+    (hb : b ∈ Set.Icc 0 B) (hc : c ∈ Set.Icc 0 B) (hbc : b < c)
+    (hs : 3 / 4 * (c - b) ≤ e c - e b)
+    (hd : 32 * (B + Real.log (Fintype.card G) + 1) ≤ (c - b) * (2 * ℓ))
+    {u : ℝ} (hu : 0 < u) (hu' : u ∈ Set.Ioo (b - (c - b) / 2) b)
+    (hm : ∀ᶠ r : ℕ in atTop, ∀ [NeZero r], MeshControl G ℓ r a u)
+    (h1 : 1 ≤ K) (hK : 4 * (K + 1) ≤ ℓ) (hL : (2 * ℓ : ℝ) ≤ 4000 * (K : ℝ) ^ 2)
+    {γ : Fin 2 → Dual G} {k : Dual G} (h : γ ≠ 1 ∨ k ≠ 1) :
+    twistedTrace (2 * ℓ) γ k a u / spinTrace G (2 * ℓ) a u ≤
+      mixedBound (Fintype.card G) (2 * ℓ) K := by
+  refine le_of_tendsto (ratio_limit (ℓ := ℓ) (γ := γ) (k := k) a hu) ?_
+  have hmesh := (tendsto_meshCoupling u).eventually (isOpen_Ioo.mem_nhds hu')
+  have hall := hm.and ((he.high_le ha hb hc hbc hs hd).and hmesh)
+  filter_upwards [hall, eventually_gt_atTop 0] with r hx hr
+  have : NeZero r := ⟨hr.ne'⟩
+  simp only [dite_eq_right hr.ne']
+  obtain ⟨hm, ht, hu'⟩ := hx
+  have hm := @hm this
+  have ht' := ht _ hu'.2.le hu'.1.le
+  simpa only [mul_zero, zero_add] using hm.compatible_le ha hu h1 hK hL h (ε := 0)
+    (by simpa only [zero_add] using ht')
+
+open scoped Classical in
+/-- Incompatible twists are rare above the corner. -/
+theorem IsBulkEnergy.one_sub_twist_le (he : IsBulkEnergy G a e) (ha : 0 < a)
+    (hb : b ∈ Set.Icc 0 B) (hc : c ∈ Set.Icc 0 B) (hcb : c < b)
+    (hs : e b - e c ≤ 1 / 4 * (b - c))
+    (hd : 32 * (B + Real.log (Fintype.card G) + 1) ≤ (b - c) * (2 * ℓ))
+    {u : ℝ} (hu : 0 < u) (hu' : u ∈ Set.Ioo b (b + (b - c)))
+    (hm : ∀ᶠ r : ℕ in atTop, ∀ [NeZero r], MeshControl G ℓ r a u)
+    (h1 : 1 ≤ K) (hn : 2 * (4 * (K + 1) + 4) < 2 * ℓ) (hL : (2 * ℓ : ℝ) ≤ 4000 * (K : ℝ) ^ 2)
+    (γ : Fin 2 → Dual G) (k : Dual G) :
+    1 - twistedTrace (2 * ℓ) γ k a u / spinTrace G (2 * ℓ) a u ≤
+      mixedBound (Fintype.card G) (2 * ℓ) K := by
+  refine le_of_tendsto ((ratio_limit (ℓ := ℓ) (γ := γ) (k := k) a hu).const_sub 1) ?_
+  have hmesh := (tendsto_meshCoupling u).eventually (isOpen_Ioo.mem_nhds hu')
+  have hall := hm.and ((he.low_le ha hb hc hcb hs hd).and hmesh)
+  filter_upwards [hall, eventually_gt_atTop 0] with r hx hr
+  have : NeZero r := ⟨hr.ne'⟩
+  simp only [dite_eq_right hr.ne']
+  obtain ⟨hm, ht, hu'⟩ := hx
+  have hm := @hm this
+  have ht' := ht _ hu'.1.le hu'.2.le
+  simpa only [mul_zero, zero_add] using hm.incompatible_le ha hu h1 hn hL γ k (ε := 0)
+    (by simpa only [zero_add] using ht')
+
+end LGT.HistoryCells
+
+end

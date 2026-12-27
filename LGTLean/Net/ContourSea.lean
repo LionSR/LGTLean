@@ -637,16 +637,16 @@ theorem IsTwoPhase.neither_sea_le {K : ℕ} (hK : 1 ≤ K) (hKL : 2 * K ≤ L) :
 
 /-- **The phase `A` is a sea**, unless `B` has at least the part `3/4` of the cells, up to a small
 probability. -/
-theorem IsTwoPhase.not_sea_le {K : ℕ} (hK : 1 ≤ K) (hKL : 2 * K ≤ L) :
+theorem IsTwoPhase.not_sea_le_sq {K : ℕ} (hK : 1 ≤ K) (hKL : 2 * K ≤ L) :
     eventWeight ρ {ω | ¬ IsSea K (A ω)} ≤
       eventWeight ρ {ω | 3 * L ^ 3 ≤ 4 * Set.ncard (B ω)} + ((1 / 4) ^ L ^ 3 +
-        6 * L ^ 3 * (13122 * v) ^ (K + 1) + Real.exp (-(L ^ 3 / (4000 * K ^ 3)))) := by
+        6 * L ^ 3 * (13122 * v) ^ (K + 1) + Real.exp (-(L ^ 3 / (4000 * K ^ 2)))) := by
   classical
   rw [add_assoc ((1 / 4 : ℝ) ^ L ^ 3)]
   refine le_trans (eventWeight_mono H.nonneg ?_) ((eventWeight_union_le H.nonneg _ _).trans
     (add_le_add le_rfl ((eventWeight_union_le H.nonneg _ _).trans
       (add_le_add (H.outside_le hv (by linarith))
-        ((H.not_sea_populous_le hv hw hK hKL).trans (add_le_add le_rfl ?_))))))
+        (H.not_sea_populous_le hv hw hK hKL)))))
   · intro ω hω
     by_cases h1 : 3 * L ^ 3 ≤ 4 * Set.ncard (B ω)
     · exact .inl h1
@@ -655,9 +655,17 @@ theorem IsTwoPhase.not_sea_le {K : ℕ} (hK : 1 ≤ K) (hKL : 2 * K ≤ L) :
     refine .inr (.inl (show L ^ 3 ≤ 8 * Set.ncard {x | x ∉ A ω ∧ x ∉ B ω} from ?_))
     have := cell_count (A ω) (B ω)
     omega
-  · refine Real.exp_le_exp.mpr
+
+/-- Weaker form for fixed cutoffs. -/
+theorem IsTwoPhase.not_sea_le {K : ℕ} (hK : 1 ≤ K) (hKL : 2 * K ≤ L) :
+    eventWeight ρ {ω | ¬ IsSea K (A ω)} ≤
+      eventWeight ρ {ω | 3 * L ^ 3 ≤ 4 * Set.ncard (B ω)} + ((1 / 4) ^ L ^ 3 +
+        6 * L ^ 3 * (13122 * v) ^ (K + 1) + Real.exp (-(L ^ 3 / (4000 * K ^ 3)))) := by
+  refine (H.not_sea_le_sq hv hw hK hKL).trans
+    (add_le_add le_rfl (add_le_add le_rfl ?_))
+  refine Real.exp_le_exp.mpr
       (neg_le_neg (div_le_div_of_nonneg_left (by positivity) (by positivity) ?_))
-    exact mul_le_mul_of_nonneg_left
+  exact mul_le_mul_of_nonneg_left
       (pow_le_pow_right₀ (by exact_mod_cast hK : 1 ≤ (K : ℝ)) (by decide : 2 ≤ 3)) (by norm_num)
 
 /-- **A connected part of the boundary near a cell** with at least `m` faces. -/
