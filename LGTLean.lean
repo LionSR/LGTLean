@@ -1680,6 +1680,7 @@ import LGTLean.Net.ClusterLinking
 import LGTLean.Net.ClusterWeights
 import LGTLean.Net.CollapsedGraph
 import LGTLean.Net.ColouredSurface
+import LGTLean.Net.ColumnBounds
 import LGTLean.Net.ColumnChain
 import LGTLean.Net.ColumnChainDegree
 import LGTLean.Net.ColumnInfrared
@@ -2026,6 +2027,7 @@ import LGTLean.Net.PhaseReflection
 import LGTLean.Net.PhaseTorusOrder
 import LGTLean.Net.PingPongCount
 import LGTLean.Net.PlaneContours
+import LGTLean.Net.PlaquetteRatio
 import LGTLean.Net.PlaquetteSteps
 import LGTLean.Net.PoissonFilter
 import LGTLean.Net.PoissonMoments
