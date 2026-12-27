@@ -1605,6 +1605,8 @@ import LGTLean.Net.ClassHeatKernel
 import LGTLean.Net.ClassKernelOrder
 import LGTLean.Net.ClusterChains
 import LGTLean.Net.ClusterCounting
+import LGTLean.Net.ClusterDerivative
+import LGTLean.Net.ClusterExploration
 import LGTLean.Net.ClusterGrowth
 import LGTLean.Net.ClusterInsertion
 import LGTLean.Net.ClusterLinking
@@ -2184,6 +2186,7 @@ import LGTLean.Net.TwistedComparison
 import LGTLean.Net.TwoBoxes
 import LGTLean.Net.TwoPhaseShift
 import LGTLean.Net.UniformCutoff
+import LGTLean.Net.UniformSharpness
 import LGTLean.Net.UnitaryCenter
 import LGTLean.Net.UnitaryEquivalence
 import LGTLean.Net.UnitaryTransport
