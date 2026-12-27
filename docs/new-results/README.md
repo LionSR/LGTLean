@@ -87,7 +87,7 @@ source quotations, declarations, and caveats is in
 ## 6. Summary of enhancements relative to the initial `main` baseline
 
 Between the initial `main` commit (`a2210bf6`, Lean `v4.36.0-rc1`, 2026-12-20) and the integrated
-state (`v4.37.0-rc2`, 2026-12-26, 3,338 Lean modules, 143 audited paper-gap notes, 0 `sorry`),
+state (`v4.37.0-rc2`, 2026-12-26, 3,351 Lean modules, 143 audited paper-gap notes, 0 `sorry`),
 the library was expanded across 21 branches in seven main directions:
 
 1. **Cutoff removal and `L²(G)` self-adjoint theory:** from algebraic/truncated statements to
@@ -140,6 +140,8 @@ the library was expanded across 21 branches in seven main directions:
    sharp crossover, and a genuine corner / first-order quantum transition in the thermodynamic
    ground-state energy per plaquette for every finite gauge group of large order in 2D
    (`LGT.GroupElement.exists_groundEnergy_large_group`, `LGT.GroupElement.exists_corner_large_group`),
+   identifying that corner with the exact critical point of topological order for large finite
+   abelian groups (`LGT.AbelianPotts.exists_corner_eq_critical`),
    exact twisted Potts duality, sharp quantum Potts cluster transition, topological order
    (`|G|²` exponentially close ground levels, uniform gap, and local indistinguishability on bulk
    link sets for `0 < a < a_c = λ b`, failing for every `a > a_c`), and one gapped ground state of
