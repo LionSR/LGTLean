@@ -1697,6 +1697,8 @@ import LGTLean.Net.BoxTransport
 import LGTLean.Net.BranchEntropy
 import LGTLean.Net.CellBoundary
 import LGTLean.Net.CellDegree
+import LGTLean.Net.CellHistories
+import LGTLean.Net.CellHistorySum
 import LGTLean.Net.CellLadder
 import LGTLean.Net.CenteredPrimitive
 import LGTLean.Net.ChainDecay
