@@ -1,6 +1,6 @@
 # First-order transitions of the theory with two fields, for gauge groups of large order: a check on paper
 
-**Status.** December 2026. Sections 1 to 6 are proved in Lean, with the declarations named in section 8; section 7, on the end of the line, is a paper argument. The argument on paper has been read by one independent AI reader, whose corrections to section 6 are included, and by no human expert. The two points marked *(numbers)* were tested on small examples by a program. The background is `large_group_quantum_transition.md`, section 3, which is in Lean; the notation is the one there.
+**Status.** December 2026. Sections 1 to 6 are proved in Lean, with the declarations named in section 8; of section 7, the end of the line is in Lean under the hypothesis of a uniform gap for strong fields. The argument on paper has been read by one independent AI reader, whose corrections to section 6 are included, and by no human expert. The two points marked *(numbers)* were tested on small examples by a program. The background is `large_group_quantum_transition.md`, section 3, which is in Lean; the notation is the one there.
 
 **Question.** On the links of the `L × L` torus, `N = L²`, with **all** states of the links and a finite group `G` with `q` elements, let
 
@@ -71,11 +71,19 @@ The same count seems to allow `K = q^{c''}` with a small `c''`; not worked out.
 
 ## 7. The line ends
 
-If `160 e max(b, J) ≤ √(2/q) √(a² + h²)`, there is one ground state on every torus, with a gap of at least `(4/5) √(2/q) √(a² + h²)`. This is `LGT.AbelianFields.hasOneLevel_of_strong` (`Examples/AbelianTrivialPhase.lean`, at the time of writing on the branch of the topological order of abelian groups), **for finite abelian groups**. Its proof uses the group only through one link and through terms of norm at most one on four links, so it should hold for every finite group; that is not written. A line that ends at such a radius is expected there too (`abelian_groups_topological_order.md`, section 5.5). A uniform gap excludes a corner. *Proof.* Let `γ` be the gap on an interval of a coupling with the term `V = Σ V_x`, and `Ω` the ground state. Then `γ (⟨V²⟩ - ⟨V⟩²) ≤ ⟨V (H - E₀) V⟩ = ½ ⟨[V, [H, V]]⟩ ≤ C N`, since the terms are local. The second derivative of `E₀` is `-2 Σ_n |⟨n, VΩ⟩|²/(E_n - E₀) ≥ -2CN/γ²`. So the slopes of `E₀/N` are Lipschitz, uniformly in `L`, and the limit has no corner. ∎
+**A uniform gap excludes a corner.** Let the gap be at least `γ` on every torus, on an interval of couplings with the term `t V`, `V = Σ V_x`; let `Ω` be the ground state at `t`, `v = ⟨V⟩`, and `N = L²`.
 
-**So, for abelian groups at present, the line of first-order transitions between confinement and the Higgs phase begins near the meeting point and does not reach the radius `C √q max(b, J)`, `C = 80 √2 e`.** Where it ends is not determined, and nothing is said on the end point. For `2a < b` or `2h < J` the borders are those of topological order; they are not concerned.
+* `γ ‖(V - v) Ω‖² ≤ ⟨(V - v)Ω, (H - E₀)(V - v)Ω⟩ = ½ ⟨[V, [H, V]]⟩ ≤ D N`, since the terms are local.
+* Write a state as `c Ω + g`, `g ⊥ Ω`, and complete the square: `E₀(t + s) ≥ E₀(t) + s v - 2 D N s²/γ²` for `|s| ≤ s₀(N)`. How small `s₀(N)` is does not matter: adding small steps gives `v(t) - v(u) ≤ 4 (D N/γ²) (u - t)` for all `t ≤ u` in the interval.
+* So the slopes of `E₀/N` are Lipschitz, uniformly in `L`, and the limit is differentiable. ∎
 
-This gives a line that ends in the sense of the energy. That confinement and Higgs couplings near the line are joined by a path with a uniform gap needs more: a gap for `K b ≤ a ≤ C √q b` at small `h`, and the same for `h`.
+This is `LGT.GroupElement.exists_hasDerivAt_energy`, for every finite group and every line in the plane of `a` and `h`.
+
+**The region of strong fields.** One link has the gap `δ(a, h) = √((a - h)² + 4 a h/q)`. Suppose that for `C max(b, J) < δ(a, h)` there is one ground state with a uniform gap. This region is everything outside a strip around `a = h` that ends at a distance of the order `√q max(b, J)`. With `m = max(b, J)`, `a = K m`, `K > 2C`, the points `(a, a/2)` and `(a, 2a)` are in it. They are joined in it by a path: along `h = a/2` to `a = (K + C√q) m`, across to `h = 2a`, and back.
+
+**So the straight segment between these points crosses one first-order transition, from confinement to the Higgs regime, while the path has a uniform gap and an energy without corners.** This is `LGT.GroupElement.exists_line_ends_of_gap`, for every finite group with `q ≥ q₀(K, ε)`, with the gap in the region as a hypothesis. For finite **abelian** groups a gap is proved for `160 e max(b, J) ≤ √(2/q) √(a² + h²)` (`LGT.AbelianFields.hasOneLevel_of_strong`), which is a smaller region and does not contain the two points for a fixed `K`.
+
+Where the line ends is not determined, and nothing is said on the end point. For `2a < b` or `2h < J` the borders are those of topological order; they are not concerned.
 
 ## 8. What is in Lean
 
@@ -86,10 +94,11 @@ This gives a line that ends in the sense of the energy. That confinement and Hig
 | 3, 4 | `Examples/MatterCells.lean` | `LGT.MatterCells.share_le`, `LGT.MatterCells.weight_mul_le` |
 | 5 | `Net/CellHistories.lean`, `Net/CellHistorySum.lean`, `Examples/MatterBadCells.lean`, `Examples/MatterPhases.lean` | `LGT.LinkHistory.sum_badCells_le`, `LGT.MatterCells.total_true_le_pow`, `LGT.MatterCells.phase_eq` |
 | 6 | `Examples/MatterPressure.lean`, `Examples/MatterEnergyDensity.lean`, `Examples/LargeGroupHiggsLine.lean` | `LGT.MatterCells.exists_jump_aligned`, `LGT.MatterCells.exists_jump_flat`, `LGT.GroupElement.exists_corner_field`, `LGT.GroupElement.exists_corner_plaquette`, `LGT.GroupElement.exists_confinement_higgs` |
+| 7 | `Net/GapCurvature.lean`, `Examples/GapDifferentiable.lean`, `Examples/LargeGroupLineEnds.lean` | `LGT.GapCurvature.le_inner_of_gap`, `LGT.GroupElement.curvature_le`, `LGT.GroupElement.exists_hasDerivAt_energy`, `LGT.GroupElement.joinedIn_strongRegion`, `LGT.GroupElement.exists_line_ends_of_gap` |
 
 The jumps in `Examples/MatterPressure.lean` are for the theory with matter variables in `G` on the vertices, with no Gauss law; the theorems of `Examples/LargeGroupHiggsLine.lean` are for the links alone.
 
-Not in Lean: section 7. It needs the lemma on second derivatives and a gap for every finite group at large `√(a² + h²)`. Not proved at all: gaps and the number of the low levels near the line, where the line ends, and a path with a uniform gap around its end.
+Not in Lean: the gap in the region `C max(b, J) < δ(a, h)`, the hypothesis of the last theorem. Not proved at all: gaps and the number of the low levels near the line, and where the line ends.
 
 ## 9. Earlier work
 

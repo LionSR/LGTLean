@@ -26,7 +26,18 @@ ends at a distance of the order `√q max(b, J)`.
   uniformly in the size, then the same two points are joined by a path on which there is such a gap
   and the energy per vertex is differentiable in every direction.**
 
-**What is a hypothesis.** The gap in `W` is a hypothesis of the last theorem.
+**What is a hypothesis, and what is not proved.** The gap in `W` is a hypothesis of the last
+theorem. For finite abelian groups and the smaller region
+`160 e max(b, J) ≤ √(2/q) √(a² + h²)` a gap is `LGT.AbelianFields.hasOneLevel_of_strong`. Where the
+line ends, and what happens at its end, is not determined. "Differentiable in every direction" is a
+statement for each direction, not the existence of a total derivative.
+
+**Earlier work.** The picture is not new: a line of first-order transitions between the two regimes
+that does not end at `q = ∞` and ends for finite `q` in three dimensions was found by P. Ginsparg,
+Y. Y. Goldschmidt and J.-B. Zuber, Nucl. Phys. B 170 [FS1], 409 (1980), for Euclidean Potts gauge
+models with matter, by expansions for large `q`; they follow a class of models of J. B. Kogut, Phys.
+Rev. D 21, 2316 (1980) (not read). Here the corner is proved, and the end under the hypothesis on
+the gap, in the Hamiltonian formulation.
 -/
 
 open Finset Filter Topology Function
@@ -129,8 +140,8 @@ with `q ≥ q₀` elements and all `b, J > 0` with `max(b, J) ≤ K min(b, J)` t
 least `g > 0` on every torus with `L ≥ 2`. Let `e a' h'` be the limit of the lowest energy per
 vertex. Then
 
-* on the segment from `(a, a/2)` to `(a, 2a)` there is one corner `h_c`, `a/2 < h_c < 2a`: all slopes
-  of `e a` before it are at least `2 (1 - ε)`, and all after it at most `2 ε`. In every lowest state
+* on the segment from `(a, a/2)` to `(a, 2a)` there is one corner `h_c`, `a/2 < h_c < 2a`: all
+  slopes of `e a` before it are at least `2 (1 - ε)`, and all after it at most `2 ε`. In every lowest state
   of a large torus the densities of the plaquettes with nontrivial holonomy and of the links with
   `g_e ≠ 1` are at least `1 - ε` for `h < h_c` (confinement), and at most `ε` for `h > h_c` (the
   Higgs regime);

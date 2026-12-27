@@ -306,6 +306,7 @@ import LGTLean.Examples.LargeAbelianPhases
 import LGTLean.Examples.LargeAbelianTwoPhases
 import LGTLean.Examples.LargeGroupCrossover
 import LGTLean.Examples.LargeGroupHiggsLine
+import LGTLean.Examples.LargeGroupLineEnds
 import LGTLean.Examples.LargeGroupPlaneStates
 import LGTLean.Examples.LargeGroupTransition
 import LGTLean.Examples.LargeGroupTwoFields
