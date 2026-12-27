@@ -1625,6 +1625,7 @@ import LGTLean.Net.ApproximateEigenvector
 import LGTLean.Net.AveragedEvolution
 import LGTLean.Net.AveragedGenerator
 import LGTLean.Net.BadCells
+import LGTLean.Net.BadChains
 import LGTLean.Net.BadShell
 import LGTLean.Net.BadShellBound
 import LGTLean.Net.BadShellLaw
@@ -1769,6 +1770,8 @@ import LGTLean.Net.FixedProjection
 import LGTLean.Net.FlowComparison
 import LGTLean.Net.FlowConvergence
 import LGTLean.Net.FormCompactness
+import LGTLean.Net.FreeBadChains
+import LGTLean.Net.FreeBadDecay
 import LGTLean.Net.FreeBox
 import LGTLean.Net.GNSFlow
 import LGTLean.Net.GNSHamiltonian
