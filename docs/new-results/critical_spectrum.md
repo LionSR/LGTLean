@@ -30,7 +30,10 @@ See [`CriticalSpectrum.lean`](../../LGTLean/Examples/CriticalSpectrum.lean),
 The witnesses in `FluxSpectrum` span each flux sector and are orthogonal
 with nonzero common norm. The sectors are physical by definition.
 `sectorPart_mem` and `sum_sectorPart` decompose any gauge-invariant
-wave function, and `eq_zero_of_sum_fluxSector` gives independence.
+wave function. Distinct sectors are orthogonal by `dot_eq_zero_of_ne`.
+`AbelianPotts.FluxSpectrum.physical_basis` proves linear independence
+and identifies the span of the combined family with the physical space.
+Both facts are explicit in `HasCriticalBand`.
 The two small levels in trivial flux allow a unique finite-volume ground
 state. The theorem does not assert an exact degeneracy.
 
@@ -272,7 +275,7 @@ python3 scripts/check_paper_gaps.py
 ```
 
 Save the next block as `Audit.lean` and run `lake env lean Audit.lean`.
-The focused build passed (19,506 jobs). All 25 declarations below
+The focused build passed (19,506 jobs). All 26 declarations below
 reported exactly `propext`, `Classical.choice`, and `Quot.sound`.
 The full aggregate import is also registered for repository CI.
 
@@ -304,6 +307,7 @@ open LGT
 #print axioms AbelianPotts.eventually_boundaries
 #print axioms AbelianPotts.eventually_twoTraces_at_corner
 #print axioms AbelianPotts.eventually_threeTraces
+#print axioms AbelianPotts.FluxSpectrum.physical_basis
 #print axioms AbelianPotts.eventually_critical_band
 #print axioms AbelianPotts.exists_critical_spectrum
 #check AbelianPotts.exists_critical_spectrum

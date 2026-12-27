@@ -189,7 +189,8 @@ theorem HasCornerSlopes.path (h : HasCornerSlopes G lam) (hlam : 0 < lam)
     exact lt_mul_of_one_lt_right ha (Real.one_lt_exp_iff.mpr hx.1)
 
 /-- The spatial threshold may depend on `x`, but the radius and error
-are independent of `x`. The mesh limit is taken last. -/
+are independent of `x`. Fix both sides and the coupling before choosing
+the mesh threshold. Take the mesh limit before the reference-side limit. -/
 theorem CriticalPath.stableBoxes (H : CriticalPath G a b l r) (hM : 256 ≤ M)
     {η : ℝ} (hη : 162 * b * localError (Fintype.card G) M ≤ η) :
     StableBoxes (Dual G) a b l r (comparisonRadius M) η := by

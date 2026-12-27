@@ -134,6 +134,54 @@ structure FluxSpectrum (L : ℕ) [NeZero L] (γ : Dual G × Dual G) (a b : ℝ)
     (AbelianDuality.torusPlaquettes L L) a b (ψ i) = (E i : ℂ) • ψ i
   complete : Submodule.span ℂ (Set.range fun i ↦ groupFun G _ _ (ψ i)) = fluxSector L L γ
 
+/-- Combining orthogonal flux spectra gives one linearly independent family
+spanning exactly the physical subspace in the group representation. -/
+theorem FluxSpectrum.physical_basis {M : ℕ} [NeZero M] {a b : ℝ}
+    {J : Dual G × Dual G → Finset ((Fin 2 → ZMod M) → Dual G)}
+    {ψ : ∀ γ, J γ → TorusState G M M} {E : ∀ γ, J γ → ℝ}
+    (H : ∀ γ, FluxSpectrum M γ a b (ψ γ) (E γ)) :
+    let f := fun i : Σ γ, J γ ↦ groupFun G _ _ (ψ i.1 i.2)
+    LinearIndependent ℂ f ∧
+    ∀ φ : TorusState G M M,
+      φ ∈ (pureSystem (𝕜 := ℂ) (regularRep ℂ G) (rectangularTorus M M)).physical ↔
+      groupFun G _ _ φ ∈ Submodule.span ℂ (Set.range f) := by
+  classical
+  intro f
+  have hm (i : Σ γ, J γ) : f i ∈ fluxSector M M i.1 := by
+    rw [← (H i.1).complete]
+    exact Submodule.subset_span ⟨i.2, rfl⟩
+  have he : Submodule.span ℂ (Set.range f) = gaugeInvariant G M M := by
+    apply le_antisymm
+    · exact Submodule.span_le.mpr (by rintro _ ⟨i, rfl⟩; exact (hm i).1)
+    intro x hx
+    rw [← sum_sectorPart x]
+    refine Submodule.sum_mem _ fun γ _ ↦ ?_
+    have h := sectorPart_mem γ hx
+    rw [← (H γ).complete] at h
+    exact Submodule.span_mono (by rintro _ ⟨i, rfl⟩; exact ⟨⟨γ, i⟩, rfl⟩) h
+  refine ⟨Fintype.linearIndependent_iff.mpr ?_, fun φ ↦ by rw [he, mem_physical_iff]⟩
+  intro c hc i
+  have h : dot (f i) (∑ j, c j • f j) = ∑ j, c j * dot (f i) (f j) := by
+    simp only [dot, Finset.sum_apply, Pi.smul_apply, smul_eq_mul, mul_sum]
+    rw [sum_comm]
+    exact sum_congr rfl fun j _ ↦ sum_congr rfl fun x _ ↦ by ring
+  have hf (j : Σ γ, J γ) (hji : j ≠ i) : dot (f i) (f j) = 0 := by
+    by_cases hne : i.1 = j.1
+    · rcases i with ⟨γ, x⟩
+      rcases j with ⟨δ, y⟩
+      dsimp at hne
+      subst δ
+      rw [show dot (f ⟨γ, x⟩) (f ⟨γ, y⟩) = _ from (H γ).orthogonal x y,
+        ite_eq_right (show x ≠ y from fun h ↦ hji (h ▸ rfl))]
+    · exact dot_eq_zero_of_ne hne (hm _) (hm _)
+  rw [hc, sum_eq_single i (fun j _ hj ↦ by rw [hf j hj, mul_zero])
+    (fun hi ↦ (hi (mem_univ _)).elim), show dot (f i) (f i) = _ from
+      (H i.1).orthogonal i.2 i.2, ite_eq_left rfl] at h
+  have hz : dot (f i) 0 = 0 := by simp [dot]
+  rw [hz] at h
+  exact (mul_eq_zero.mp h.symm).resolve_right (pow_ne_zero _
+    (Nat.cast_ne_zero.mpr Fintype.card_ne_zero))
+
 /-- **Physical sector trace identity with multiplicity.** The factor `u` rescales
 the inverse temperature. All identities use one basis independent of `u`. -/
 theorem exists_fluxSpectrum (γ : Dual G × Dual G) (a b : ℝ) :

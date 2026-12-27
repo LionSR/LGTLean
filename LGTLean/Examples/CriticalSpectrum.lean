@@ -40,6 +40,10 @@ def HasCriticalBand (G : Type*) [CommGroup G] [Fintype G] [DecidableEq G] (M : �
   ∃ (J : Dual G × Dual G → Finset ((Fin 2 → ZMod M) → Dual G))
     (ψ : ∀ γ, J γ → TorusState G M M) (E : ∀ γ, J γ → ℝ) (S : ∀ γ, Finset (J γ)),
     (∑ γ, (S γ).card) = Fintype.card G ^ 2 + 1 ∧
+    (let f := fun i : Σ γ, J γ ↦ groupFun G _ _ (ψ i.1 i.2)
+     LinearIndependent ℂ f ∧ ∀ φ : TorusState G M M,
+       φ ∈ (pureSystem (𝕜 := ℂ) (regularRep ℂ G) (rectangularTorus M M)).physical ↔
+       groupFun G _ _ φ ∈ Submodule.span ℂ (Set.range f)) ∧
     ∀ γ, FluxSpectrum M γ a b (ψ γ) (E γ) ∧
       (S γ).card = (if γ = 1 then 2 else 1) ∧
       (∀ i ∈ S γ, |E γ i - M ^ 2 * e₀| ≤ g / 4 * Real.exp (-(M : ℝ) / 4096)) ∧
@@ -106,7 +110,8 @@ theorem eventually_critical_band [Nontrivial (Dual G)] (hs : HasCornerSlopes G l
   have hall := exists_critical_levels_of_two_traces (fun k hk hk' ↦ (h k hk hk').1)
     (fun k hk hk' ↦ (h k hk hk').2) (Real.exp_pos _).le hd hδ hg
   choose J ψ E S hJ hs' hin hout using hall
-  refine ⟨J, ψ, fun γ i ↦ E γ i / u, S, ?_, fun γ ↦
+  refine ⟨J, ψ, fun γ i ↦ E γ i / u, S, ?_,
+    FluxSpectrum.physical_basis (fun γ ↦ (hJ γ).of_mul hu'), fun γ ↦
     ⟨(hJ γ).of_mul hu', hs' γ, fun i hi ↦ ?_, fun i hi ↦ ?_⟩⟩
   · simp_rw [hs']
     exact sum_sector_counts G
