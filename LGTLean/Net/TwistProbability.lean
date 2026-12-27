@@ -142,13 +142,14 @@ theorem badReach_of_reachable {O : Finset (Bond d M (S * r))} {n : ZMod S} {p q 
     exact (BadReach.step (.start rfl ⟨mem_filter.2 ⟨mem_univ _, rfl⟩, hp⟩)
       (ha.2.2.cellAdj n) ⟨mem_filter.2 ⟨mem_univ _, rfl⟩, ha.2.1.2⟩).trans (ih ha.2.1.2)
 
-/-- **Bad chains across the torus in every slab.** See the module docstring. -/
-theorem exists_layer_chain {γ : Fin d → K} {i j : Fin d} (hij : i ≠ j) (hγ : γ i ≠ 1)
-    {O : Finset (Bond d M (S * r))}
-    (hO : IsCompatible γ O) (n : ZMod S) : ∃ x y : Vertex d M S, M / 2 ≤ cellDist x y ∧
+/-- The layer obstruction only needs twisted spins on the good cells of that layer. -/
+theorem exists_layer_chain_of_spins {γ : Fin d → K} {i j : Fin d} (hij : i ≠ j) (hγ : γ i ≠ 1)
+    {O : Finset (Bond d M (S * r))} {n : ZMod S} {f : (Fin d → ZMod M) → K}
+    (hf : ∀ p k, ¬IsBadCell r (p, n) O → ¬IsBadCell r (p + Pi.single k 1, n) O →
+      f p * spaceTwist γ (p, k) = f (p + Pi.single k 1)) :
+    ∃ x y : Vertex d M S, M / 2 ≤ cellDist x y ∧
       BadReach (fun z O ↦ z ∈ univ.filter (fun z : Vertex d M S ↦ z.2 = n) ∧ IsBadCell r z O)
         CellAdj O {x} y := by
-  obtain ⟨f, hf⟩ := exists_slab_spins (isCompatible_iff.1 hO) n
   obtain ⟨C, hC⟩ := exists_bad_cluster (j := j) hij hγ (Bad := fun p ↦ IsBadCell r (p, n) O) hf
   obtain ⟨p, hp, hpB, hpC⟩ := hC 0
   obtain ⟨q, hq, hqB, hqC⟩ := hC ((M / 2 : ℕ) : ZMod M)
@@ -157,6 +158,15 @@ theorem exists_layer_chain {γ : Fin d → K} {i j : Fin d} (hij : i ≠ j) (hγ
     refine le_trans (le_of_eq ?_) (le_sup (f := fun i ↦ (p i - q i).valMinAbs.natAbs) (mem_univ j))
     rw [hp, hq, zero_sub, ZMod.natAbs_valMinAbs_neg, natAbs_valMinAbs_natCast_le _ (by omega)]
   · exact badReach_of_reachable hpB (SimpleGraph.ConnectedComponent.eq.1 (hpC.trans hqC.symm))
+
+/-- **Bad chains across the torus in every slab.** See the module docstring. -/
+theorem exists_layer_chain {γ : Fin d → K} {i j : Fin d} (hij : i ≠ j) (hγ : γ i ≠ 1)
+    {O : Finset (Bond d M (S * r))}
+    (hO : IsCompatible γ O) (n : ZMod S) : ∃ x y : Vertex d M S, M / 2 ≤ cellDist x y ∧
+      BadReach (fun z O ↦ z ∈ univ.filter (fun z : Vertex d M S ↦ z.2 = n) ∧ IsBadCell r z O)
+        CellAdj O {x} y := by
+  obtain ⟨f, hf⟩ := exists_slab_spins (isCompatible_iff.1 hO) n
+  exact exists_layer_chain_of_spins hij hγ hf
 
 /-! ### The probability -/
 
