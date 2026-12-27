@@ -316,6 +316,38 @@ The first two differences are positive in the window of `ρ`. That there are no 
 
 3. For a Hamiltonian above one pattern the band without a first order has the error of the second order, uniformly in the volume (`LGT.PatternGap.exists_band_of_first_order_eq_zero`, `Reduction/SilentBand.lean`, no gauge theory). The second order is quadratic in the couplings, so its bound for the largest admissible couplings gives one for all.
 
-**Not shown.** The splitting of the band, which is of the order `θ²/a`: neither the leading hopping of the mesons, nor the momentum of the least energy, nor their parity and charge conjugation. The infinite volume, and more than one species of quarks. The window excludes light quarks; at its lower end a baryon and an antibaryon become lighter than the mesons, at its upper end a glueball. Continuum limit: nothing.
+**The second order: a paper calculation, checked by computer for small lattices, and not in Lean.** The symmetry group of the staggered mass contains only the translations by vectors with an even sum of the coordinates, so a unit cell has two vertices and `2D` links. The second order has more symmetry, as follows.
+
+Orient every link from its end in `B`, the full vertices, to its end in `A`, and let `τ_e` be `t_e` or its complex conjugate, so that the hop that creates a meson on `e` is `τ_e h_e` with `h_e = Σ_{ab} ψ†_{x a} U_{ab} ψ_{y b}`, `x ∈ A`, `y ∈ B`. The meson on `e` is `|e⟩ = h_e |0⟩ / √N`; write `ε = 2M + a C_F`. The `h_e` commute with each other, and `h_e† h_e |0⟩ = N |0⟩`.
+
+*From `|e'⟩` to `|e⟩`, `e ≠ e'`, by two hops.* The hops along other links leave flux behind, so there are two ways.
+
+* First the meson on `e'` is annihilated, then the one on `e` is created. The state between has the energy `0`, and the contribution is `+ N τ_e τ̄_{e'} / ε`.
+* First the meson on `e` is created, then the one on `e'` is annihilated. The state between has the energy `2ε`, and the contribution is `- τ_e τ̄_{e'} ‖h_e h_{e'} |0⟩‖² / (N ε)`.
+
+If `e` and `e'` have no common vertex, then `‖h_e h_{e'} |0⟩‖² = N²` and the two cancel. If they have one common vertex, then `h_{e'}† h_{e'} = N - 1` on `h_e |0⟩`, since one of the `N` colours at the common vertex is taken, by a quark or by a hole, and `‖h_e h_{e'} |0⟩‖² = N (N - 1)`. **So a meson moves to the `2(2D - 1)` neighbouring links, with the amplitude `+ τ_e τ̄_{e'} / ε`, and nowhere else.** The amplitude does not depend on `N`.
+
+*From `|e⟩` to `|e⟩`, minus the second order of the ground state, for `|t_e| = t`.* The meson is annihilated and created again, `+ N t²/ε`. The ground state has the fluctuation on the link `e` itself, `+ N t²/ε`, and on each of the `2(2D - 1)` neighbours the fluctuation loses one of `N` colours, `+ t²/ε`. A second quark and a second hole at the ends of `e` give `- 2(N-1) t² / (2M + a (N+1)(N-3)/(2N))`: the flux is in the antisymmetric tensors of second rank with the Casimir number `(N+1)(N-2)/N`, and the denominator is positive in the window of `ρ`.
+
+*Plaquettes.* No product of one plaquette and one hop, and no product of two plaquettes, leads from a meson to one on another link. The second order of the plaquettes is diagonal, `O(β²/a)`. For the couplings of Kogut and Susskind, `a = g²/2`, `|β| = 1/g² = 1/(2a)` and `t = 1/2` in units of the lattice spacing, so `|β| = 2 t²/a`, and the contribution of the plaquettes is of the order `t⁴/a³`, smaller than `t²/a` by two orders of `t/a`.
+
+**The bands.** For a vertex `v` let `b_v = Σ_{e ∋ v} τ_e |e⟩`. For `|t_e| = t` the hopping matrix is
+
+`(1/ε) (Σ_v |b_v⟩⟨b_v| - 2 t²)`.
+
+So it is at least `- 2 t²/ε`, with equality on the wave functions with `Σ_{e ∋ v} τ̄_e ψ_e = 0` at every vertex. The other eigenvalues are those of the matrix `⟨b_v, b_w⟩` on the vertices, which is `2D t²` for `v = w` and `|τ_e|² = t²` for neighbours: **the phases of the hopping amplitudes, such as the signs of staggered fermions, have no influence.** On the torus the eigenvalues in units of `t²/ε` are
+
+* `- 2`, flat, `(D - 1) L^D` times, and
+* `2D - 2 + 2 Σ_i cos k_i`, `k ∈ ((2π/L) ℤ)^D`, once for each `k`; the lowest value `- 2` is attained at `k = (π, …, π)` and touches the flat bands.
+
+This is the known spectrum of the line graph of the lattice. **So for `D ≥ 2` the lightest meson has no definite momentum in the second order:** `D - 1` of `D` bands are flat, with states that are localized on a plaquette, with the wave functions `±1` around it up to the phases. Its mass is
+
+`m = 2M + a C_F + t² [ (2N + 4D - 4)/ε - 2(N-1)/(2M + a (N+1)(N-3)/(2N)) ] + O(t³/a²)`.
+
+The degeneracy is lifted in a higher order, which is not computed here. For `D = 1` there is no flat band, and the energy is lowest at `k = π` only.
+
+*Check.* A program (not in the repository) that applies the hops with Jordan–Wigner signs to the states of the links, with random phases `t_e`, for `U(1)` and for `SU(2)`, on a ring of four links, on a tree with four links and on the `4 × 4` torus, gives the matrix above, diagonal included, up to `10⁻¹³`.
+
+**Not shown.** In Lean: the second order just described. On paper: the order that lifts the degeneracy of the flat bands. The infinite volume, and more than one species of quarks. The window excludes light quarks; at its lower end a baryon and an antibaryon become lighter than the mesons, at its upper end a glueball. Continuum limit: nothing.
 
 **What is known.** Mesons at strong coupling are known as particles in the Euclidean formulation with a small hopping parameter: A. Francisco Neto, P. A. Faria da Veiga and M. O'Carroll, *Existence of mesons and mass splitting in strong coupling lattice quantum chromodynamics*, and by the same authors *Mesonic eightfold way from dynamics and confinement in strongly coupled lattice quantum chromodynamics*, J. Math. Phys. 49 (2008) 072301; only excerpts of the abstracts were seen, in a search. In the Hamiltonian formulation the hadron masses were computed in strong-coupling expansions by T. Banks, S. Raby, L. Susskind, J. Kogut, D. R. T. Jones, P. N. Scharbach and D. K. Sinclair, Phys. Rev. D 15 (1977) 1111, there for a doublet of massless quarks, again after excerpts of the abstract; the values above are not compared with that paper. Two web searches for a theorem on the Hamiltonian with uniform bounds found none; they were not exhaustive.
