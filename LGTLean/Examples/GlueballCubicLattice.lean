@@ -171,11 +171,8 @@ theorem IsLinkBasis.IsGlueballBand.isHermitian_restMatrix
   change star (∑ z, t (z, q') (0, q)) = ∑ z, t (z, q) (0, q')
   rw [star_sum, ← Equiv.sum_comp (Equiv.neg (Fin 3 → ZMod L))]
   refine Finset.sum_congr rfl fun z _ ↦ ?_
-  have h1 := h.shift_matrix z (-z, q') (0, q)
-  have h2 : plaquetteShift z ((-z, q') : PlaquetteIndex L 3) = (0, q') :=
-    Prod.ext (neg_add_cancel z) rfl
-  have h3 : plaquetteShift z ((0, q) : PlaquetteIndex L 3) = (z, q) := Prod.ext (zero_add z) rfl
-  rw [h2, h3] at h1
+  have h1 := h.shift_matrix z (-z) q' 0 q
+  rw [neg_add_cancel, zero_add] at h1
   rw [Equiv.neg_apply, ← h1]
   exact h.isHermitian.apply _ _
 
@@ -211,7 +208,7 @@ private theorem IsLinkBasis.IsGlueballBand.exists_rest_states_aux (hL : 5 ≤ L)
       hb.magneticOperator β (hypercubicSquares L 3 p).2.steps) (W q') x =
         ∑ q, restMatrix t q q' * W q x := fun q' x ↦ by
     have h4 := LGT.energy_planeWave (d := fun x : (Fin 3 → ZMod L) × Fin 3 → κ ↦ ∑ e, a * ev (x e))
-      (Φ := Φ) (t := t) h.basis_eigen (fun v x q y q' ↦ h.shift_matrix v (x, q) (y, q')) 1 q' x
+      (Φ := Φ) (t := t) h.basis_eigen h.shift_matrix 1 q' x
     simp only [_root_.one_apply, one_smul, one_mul] at h4
     exact h4
   set r : ℂ := (((Real.sqrt N)⁻¹ : ℝ) : ℂ) with hr
@@ -246,7 +243,7 @@ private theorem IsLinkBasis.IsGlueballBand.exists_rest_states_aux (hL : 5 ≤ L)
     have h4 : ∀ q, relabelL2 (torusLinkShift u) (W q) = lam u • W q := fun q ↦ by
       rw [hW, map_sum, Finset.smul_sum,
         ← Equiv.sum_comp (Equiv.addRight u) fun y ↦ lam u • Φ (y, q)]
-      exact Finset.sum_congr rfl fun y _ ↦ h.shift_basis u (y, q)
+      exact Finset.sum_congr rfl fun y _ ↦ h.shift_basis u y q
     dsimp only
     rw [map_smul, map_sum, smul_comm (lam u)]
     congr 1

@@ -322,7 +322,7 @@ theorem exists_glueball_splitting [MeasurableSpace (specialUnitaryGroup (Fin 3) 
     refine (le_of_eq ?_).trans (sum_exp_dist_plaquette_le (Q := Directions D × Bool) x)
     exact f.sum_comp fun j ↦ Real.exp (-(1 / 2 / 2 * ((hypercubicNeighbours L D).dist x j.1 : ℝ)))
   have hM0 : 0 ≤ K * (θ ^ 2 / a) := by positivity
-  obtain ⟨v, τ, hv, hτ⟩ := exists_eigenbasis_near (A := t.submatrix f f)
+  obtain ⟨v, τ, hv, hτ, -⟩ := exists_eigenbasis_near (A := t.submatrix f f)
     (B := splittingMatrix e fun p : PlaquetteIndex L D ↦ β p.2) (h.isHermitian.submatrix f)
     (isHermitian_splittingMatrix _ _) (charpoly_splittingMatrix _ _)
     (η := K * (θ ^ 2 / a) * N) (norm_toLp_mulVec_le (by positivity)
