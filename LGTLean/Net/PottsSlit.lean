@@ -51,6 +51,14 @@ variable {X K : Type*} [Fintype X] [DecidableEq X] [CommGroup K] [Fintype K] [De
 def shiftOperator (F : (X → K) → ℝ) (t : X → K) : Matrix (X → K) (X → K) ℝ :=
   .of fun s s' ↦ if s = s' * t then F s' else 0
 
+theorem trace_shiftOperator_mul (F : (X → K) → ℝ) (t : X → K) (P : Matrix (X → K) (X → K) ℝ) :
+    (shiftOperator F t * P).trace = ∑ x, F x * P x (x * t) := by
+  rw [trace_mul_comm, trace]
+  simp only [diag_apply, Matrix.mul_apply, shiftOperator, of_apply]
+  refine sum_congr rfl fun x _ ↦ ?_
+  rw [sum_eq_single (x * t) (fun y _ hy ↦ by rw [ite_eq_right hy, mul_zero])
+    fun h ↦ (h (mem_univ _)).elim, mul_comm, ite_eq_left rfl]
+
 /-- The trace as a sum over paths. -/
 theorem trace_shiftOperator_mul_pow (F : (X → K) → ℝ) (t : X → K) (A : Matrix (X → K) (X → K) ℝ)
     {T : ℕ} [NeZero T] : (shiftOperator F t * A ^ T).trace =
@@ -59,13 +67,6 @@ theorem trace_shiftOperator_mul_pow (F : (X → K) → ℝ) (t : X → K) (A : M
   obtain ⟨n, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (NeZero.ne T)
   change _ = ∑ s : Fin (n + 1) → X → K, F (s 0) *
     ∏ i, A (s i) (if i + 1 = 0 then s (i + 1) * t else s (i + 1))
-  have h0 : ∀ P : Matrix (X → K) (X → K) ℝ, (shiftOperator F t * P).trace =
-      ∑ x, F x * P x (x * t) := fun P ↦ by
-    rw [trace_mul_comm, trace]
-    simp only [diag_apply, Matrix.mul_apply, shiftOperator, of_apply]
-    refine sum_congr rfl fun x _ ↦ ?_
-    rw [sum_eq_single (x * t) (fun y _ hy ↦ by rw [ite_eq_right hy, mul_zero])
-      fun h ↦ (h (mem_univ _)).elim, mul_comm, ite_eq_left rfl]
   have h1 : ∀ s : Fin (n + 1) → X → K, ∏ i, A (s i)
       (if i + 1 = 0 then s (i + 1) * t else s (i + 1)) =
         (∏ i : Fin n, A (s i.castSucc) (s i.succ)) * A (s (Fin.last n)) (s 0 * t) :=
@@ -75,7 +76,7 @@ theorem trace_shiftOperator_mul_pow (F : (X → K) → ℝ) (t : X → K) (A : M
       · refine prod_congr rfl fun i _ ↦ ?_
         rw [Fin.coeSucc_eq_succ, ite_eq_right (Fin.succ_ne_zero i)]
       · rw [Fin.last_add_one, ite_eq_left rfl]
-  rw [h0]
+  rw [trace_shiftOperator_mul]
   simp only [h1, pow_succ_apply_eq_sum, mul_sum]
   rw [sum_comm]
   refine sum_congr rfl fun s _ ↦ ?_
