@@ -226,3 +226,36 @@ Bachmann, Dybalski and Naaijkens, *Lieb-Robinson bounds, Arveson spectrum and Ha
 Differences to section 3: the Hamiltonian with continuous time and unbounded `E²`, a finite volume with constants uniform in it, all `N ≥ 2`, and the count of all states of the band. Schor has the dispersion curve, for `SU(2)` in three Euclidean dimensions; sections 5 and 6 have it in a finite volume, with constants uniform in the volume and with the leading term for `SU(2)`, and sections 7 and 8 have the limit of an infinite volume for `SU(2)`. The values are known from perturbation theory in two dimensions: Dahmen, arXiv:hep-lat/9412080v1, equations (1.26)–(1.29), has for the same Hamiltonian, `(2/g²) H = Σ E² + κ Σ_p tr U_p` up to the sign of the second term, `κ = 2/g⁴`, the diagonal `29κ²/105`, the hopping `κ²/21` in absolute value and the energy `3 + κ² (3/35 + p̂²/21) + O(κ³)` of the lightest glueball, `p̂² = Σ_j 2(1 - cos p_j)`. With `a = 1`, `κ² = (2 Re β)²` these are the values of sections 6 and 7. That paper counts graphs and does not bound the remainder. No published series for `D = 3` was found in two web searches; the original work there is on `SU(3)`. Whether the statement of section 3 is in the literature for the Hamiltonian has not been settled.
 
 Also seen, abstracts only: Faria da Veiga and O'Carroll, *Dynamical Eightfold Way in Strongly Coupled Lattice QCD*, with isolated dispersion curves of the baryons, Euclidean. A search of the arXiv listing for further papers of Schor on the lattice found none.
+
+## 10. `N ≥ 3`: what to expect, before any proof
+
+**Paper only; nothing in this section is in Lean.** One coupling `β` of all plaquettes, `C_F = (N² - 1)/(2N)`, `ε₀ = 4 a C_F`. A plaquette carries two states, `|p,+⟩ = tr U_p |0⟩` and `|p,-⟩ = tr U_p† |0⟩`, which the charge conjugation `C` exchanges. `C` commutes with `H` for real `β`, so then the band consists of a part with `C = +` and one with `C = -`, to all orders.
+
+**`N = 3`: the first order.** The matrix element `⟨p,+| H |p,-⟩ = β̄ ∫ conj(tr U)³ dU` is `β̄`, since `3 ⊗ 3 ⊗ 3` contains the trivial representation once. All other elements of the magnetic energy in the band vanish by the centre of `SU(3)`: with different plaquettes there is a link with flux on one side only. So the first order is `[[0, β̄], [β, 0]]` on each plaquette, with the eigenvalues `±|β|`, and the band splits into two bands of the same number of states,
+
+`E - E_0 = (16/3) a ± |β| + O(θ²/a)`.
+
+For real `β` the state with `C = +` has the energy `(16/3) a + β`. In the physical theory `β = -1/g² < 0`, so the `C = +` states are lower by `2/g²`. The mass gap of the infinite lattice should be `(16/3) a - |β| + O(θ²/a)` in every dimension `D ≥ 2`. In `D = 3` the lower band at rest is a scalar and a doublet, `0⁺⁺` and `2⁺⁺`, which only the second order separates; the upper one is a triplet, the axial vector `1⁺⁻`, since `|p,+⟩ - |p,-⟩` changes the sign with the orientation of `p`.
+
+**`N ≥ 4`: the second order.** `∫ (tr U)³ = 0`, so the first order vanishes, and the splitting is of the order `|β|²/a`. For two plaquettes with one common link, the intermediate states with both plaquettes excited have on this link the representations of `N ⊗ N` or of `N ⊗ N̄`, depending on the orientations. With the weights `dim/N²` the hopping is `|β|²/a` times
+
+* `h_P = N/(2(N² - 1)) - (N + 1)/(2(N - 1)(2N + 3)) - (N - 1)/(2(N + 1)(2N - 3))` for the same direction on the link,
+* `h_A = N/(2(N² - 1)) - 1/(N(N² - 1)) - (N² - 1)/(N(2N² - 1))` for opposite directions.
+
+At `N = 2` both formulas give `-1/21`, the value of section 6 in units of `(2 Re β)²/a`. Both numbers are negative for `N = 3, 4, 5, 6, 10`. On the plaquette itself the element between `|p,+⟩` and `|p,-⟩` is `(β̄²/a) N/(N⁴ - 1)`, from the intermediate states without flux and in the adjoint representation, and for `N = 4` there is in addition `-(2/5) β²/a` through the antisymmetric tensors. In `D = 3` at rest, in units of `β²/a` for real `β`, relative to `4 a C_F`:
+
+| `N` | `C = +`, once (`0⁺⁺`) | `C = +`, twice (`2⁺⁺`) | `C = -`, three times (`1⁺⁻`) |
+|---|---|---|---|
+| 4 | -0.7586 | -0.6779 | 0.0832 |
+| 5 | -0.1406 | -0.1013 | -0.1213 |
+| 6 | -0.0730 | -0.0509 | -0.0625 |
+
+In `D = 3` the lowest state is the `0⁺⁺` in these cases. For `N ≥ 5` the `1⁺⁻` lies between the other two. These numbers have been computed once, by hand and with rational arithmetic, and only `h_P` and `h_A` at `N = 2` have been compared with an independent value. No published series was found in one web search.
+
+**What a proof needs.**
+
+1. *`N = 3` on the torus.* The frame of section 4 already has the first and second order without conditions; in the covariant basis the error is `O(θ²/a)` if the first order does not vanish. Then `∫ (tr U)³ = 1` (`LGT.OneLink.integral_trace_pow`), the matrix elements between the created states, and the eigenvalues of the first order. No new idea is needed.
+2. *`N = 3` in infinite volume.* Sections 7 and 8 are written for one state per plaquette. The parts without gauge theory hold for any finite set of internal indices; `IsGlueballBand` and `IsInfiniteBlochMatrix` have to be stated with the index `(p, s)`. This is a change of about ten files, after which `M(k)` exists for all `N ≥ 2`.
+3. *`N ≥ 4`.* The weights of `N ⊗ N` and `N ⊗ N̄` on a link, in the place of the computation with `SU(2)` in `Models/YangMills/PlaquettePairsSU2.lean`. The Casimir numbers of the symmetric and antisymmetric tensors are needed.
+
+The first two steps give the mass gap of the pure `SU(3)` theory on the infinite lattice to the first order, and the splitting by the charge conjugation.
