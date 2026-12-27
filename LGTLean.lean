@@ -3078,6 +3078,7 @@ import LGTLean.Reduction.SecondScale
 import LGTLean.Reduction.SectorBounds
 import LGTLean.Reduction.SectorLevels
 import LGTLean.Reduction.SectorPenalty
+import LGTLean.Reduction.SectorPerturbation
 import LGTLean.Reduction.SelectedHeights
 import LGTLean.Reduction.ShiftRegister
 import LGTLean.Reduction.SilentBand
