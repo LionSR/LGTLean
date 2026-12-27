@@ -35,6 +35,11 @@ namespace PatternGap
 def resolventForm {X : Type*} (d : X → ℝ) (ε : ℝ) (φ ψ : ℓ²(X, ℂ)) : ℂ :=
   ∑' x, ((d x - ε)⁻¹ : ℝ) * (starRingEnd ℂ (φ x) * ψ x)
 
+/-- **The first order of the energy above the ground state** between two states: the matrix element
+of the interaction `B`, without its value in the state `1_p`. -/
+def firstForm {X : Type*} (B : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)) (p : X) (φ ψ : ℓ²(X, ℂ)) : ℂ :=
+  ⟪φ, B ψ⟫_ℂ - ⟪(ketL2 p : ℓ²(X, ℂ)), B (ketL2 p)⟫_ℂ * ⟪φ, ψ⟫_ℂ
+
 /-- **The second order of the energy above the ground state** between two states of the energy
 `ε₀`: the first and the second order of the interaction `B`, without the values in the state `1_p`
 of the energy zero. -/
@@ -66,10 +71,12 @@ theorem resolventForm_eq_inner {X : Type*} {d : X → ℝ} {ε : ℝ} {ψ χ : �
     push_cast at h1 ⊢
     field_simp
 
-/-- **The second order is quadratic** in the interaction, if the first order vanishes. -/
+/-- **The first order and the second order** of `LGT.PatternGap.secondForm` are linear and quadratic
+in the interaction. -/
 theorem secondForm_smul {X : Type*} {d : X → ℝ} {ε₀ : ℝ} {B : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)} {p : X}
-    {φ ψ : ℓ²(X, ℂ)} (h₁ : ⟪φ, B ψ⟫_ℂ = 0) (h₂ : ⟪(ketL2 p : ℓ²(X, ℂ)), B (ketL2 p)⟫_ℂ = 0)
-    (s : ℝ) : secondForm d ε₀ ((s : ℂ) • B) p φ ψ = (s : ℂ) ^ 2 * secondForm d ε₀ B p φ ψ := by
+    {φ ψ : ℓ²(X, ℂ)} (s : ℝ) : secondForm d ε₀ ((s : ℂ) • B) p φ ψ =
+      (s : ℂ) * firstForm B p φ ψ +
+        (s : ℂ) ^ 2 * (secondForm d ε₀ B p φ ψ - firstForm B p φ ψ) := by
   have h3 : ∀ (ε : ℝ) (χ χ' : ℓ²(X, ℂ)), resolventForm d ε ((s : ℂ) • χ) ((s : ℂ) • χ') =
       (s : ℂ) ^ 2 * resolventForm d ε χ χ' := fun ε χ χ' ↦ by
     rw [resolventForm, resolventForm, ← tsum_mul_left]
@@ -77,7 +84,7 @@ theorem secondForm_smul {X : Type*} {d : X → ℝ} {ε₀ : ℝ} {B : ℓ²(X, 
     rw [lp.coeFn_smul, lp.coeFn_smul, Pi.smul_apply, Pi.smul_apply, smul_eq_mul, smul_eq_mul,
       map_mul, Complex.conj_ofReal]
     ring
-  simp only [secondForm, _root_.smul_apply, inner_smul_right, h₁, h₂, h3]
+  simp only [secondForm, firstForm, _root_.smul_apply, inner_smul_right, h3]
   ring
 
 variable {𝔼 κ B : Type*} [Fintype 𝔼] [DecidableEq 𝔼] [Fintype B] {h : B → (𝔼 → κ) → ℝ}

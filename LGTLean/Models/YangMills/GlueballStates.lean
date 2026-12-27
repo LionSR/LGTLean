@@ -27,6 +27,9 @@ namespace YangMills
 
 open MatterSites
 
+/-- The pairs of directions of a plaquette in `D` dimensions. -/
+abbrev Directions (D : ℕ) : Type := {μν : Fin D × Fin D // μν.1 < μν.2}
+
 /-- The steps of a plaquette of the torus, in one of the two orientations. -/
 def orientedSteps {L D : ℕ} (p : PlaquetteIndex L D) (r : Bool) :
     List (((Fin D → ZMod L) × Fin D) × Bool) :=
@@ -107,26 +110,27 @@ variable {ι : Type*} {d : ι → Type*} [∀ J, Fintype (d J)] [∀ J, Decidabl
 open Classical in
 /-- **The states `tr U_p 1` are an orthonormal basis of the unperturbed band.** In the setting of
 `LGT.YangMills.electric_levels_torus` let the defining representation have the least energy `c`, let
-`S` be a set of orientations with as many members as `{A, A'}`, let the states `tr U_p 1` have norm
-one, and let those of different orientations of one plaquette be orthogonal. -/
+`q ∈ Q` label the plaquettes at a point with an orientation, as many as there are pairs of
+directions and members of `{A, A'}`, let the states `tr U_p 1` have norm one, and let those of
+different orientations of one plaquette be orthogonal. -/
 theorem plaquetteState_basis {L D : ℕ} [NeZero L] (hL : 5 ≤ L) (hc : 0 < c) (hR : IsIrrepBasis R b)
     (hb : IsLinkBasis μ hD hU T b (fun x ↦ C x.1) o c) (hO : IsTrivialIrrep R o.1) {A A' : ι}
     (hA : IsConjugate R A A') {g : ℝ} (hg0 : 0 < g) (hg : g ≤ c)
     (hgap : ∀ J, C J < c + g → J = o.1 ∨ J = A ∨ J = A') (hCA : C A = c) (hCA' : C A' = c)
     (hCT : ∑ e, (T e).val * (T e).val = (c : ℂ) • 1) {a : ℝ} (ha : 0 < a)
-    {S : Type*} [Fintype S] {r : S → Bool}
-    (hS : Fintype.card S = ({A, A'} : Finset ι).card)
-    (hn : ∀ (p : PlaquetteIndex L D) s,
-      ‖hb.loopOperator (orientedSteps p (r s)) (ketL2 fun _ ↦ o)‖ = 1)
-    (horth : ∀ (p : PlaquetteIndex L D) s s', s ≠ s' →
-      ⟪hb.loopOperator (orientedSteps p (r s)) (ketL2 fun _ ↦ o),
-        hb.loopOperator (orientedSteps p (r s')) (ketL2 fun _ ↦ o)⟫_ℂ = 0) :
-    let w : PlaquetteIndex L D × S → ConfigL2 ((Fin D → ZMod L) × Fin D) (Σ J, d J × d J) :=
-      fun i ↦ hb.loopOperator (orientedSteps i.1 (r i.2)) (ketL2 fun _ ↦ o)
+    {Q : Type*} [Fintype Q] {dir : Q → Directions D} {ori : Q → Bool}
+    (hQ : Fintype.card Q = Fintype.card (Directions D) * ({A, A'} : Finset ι).card)
+    (hn : ∀ (x : Fin D → ZMod L) q,
+      ‖hb.loopOperator (orientedSteps (x, dir q) (ori q)) (ketL2 fun _ ↦ o)‖ = 1)
+    (horth : ∀ (x : Fin D → ZMod L) q q', q ≠ q' → dir q = dir q' →
+      ⟪hb.loopOperator (orientedSteps (x, dir q) (ori q)) (ketL2 fun _ ↦ o),
+        hb.loopOperator (orientedSteps (x, dir q') (ori q')) (ketL2 fun _ ↦ o)⟫_ℂ = 0) :
+    let w : (Fin D → ZMod L) × Q → ConfigL2 ((Fin D → ZMod L) × Fin D) (Σ J, d J × d J) :=
+      fun i ↦ hb.loopOperator (orientedSteps (i.1, dir i.2) (ori i.2)) (ketL2 fun _ ↦ o)
     (∀ i, w i ∈ invariantLinks b (hypercubicTorus L D)) ∧ Orthonormal ℂ w ∧
       (∀ i, bandCut (fun x ↦ ∑ e, a * C (x e).1) (a * (4 * c)) (w i) = w i) ∧
       (∀ i x, w i x ≠ 0 →
-        excitedSites (fun _ ↦ o) x = (hypercubicSquares L D i.1).2.links) ∧
+        excitedSites (fun _ ↦ o) x = (hypercubicSquares L D (i.1, dir i.2)).2.links) ∧
       ∀ v ∈ invariantLinks b (hypercubicTorus L D),
         bandCut (fun x ↦ ∑ e, a * C (x e).1) (a * (4 * c)) v = v →
           (∀ i, ⟪w i, v⟫_ℂ = 0) → v = 0 := by
@@ -134,13 +138,14 @@ theorem plaquetteState_basis {L D : ℕ} [NeZero L] (hL : 5 ≤ L) (hc : 0 < c) 
   have : Fact (1 < L) := ⟨by omega⟩
   have hCo : C o.1 = 0 := hb.ev_vacuum
   have hw : ∀ i x, w i x ≠ 0 →
-      (∀ e ∈ (hypercubicSquares L D i.1).2.links, C (x e).1 = c) ∧
-        ∀ e ∉ (hypercubicSquares L D i.1).2.links, x e = o := fun i x hx ↦ by
-    obtain ⟨h1, h2⟩ := hb.loopOperator_vacuum_apply_ne_zero hCT (nodup_orientedSteps i.1 (r i.2)) hx
+      (∀ e ∈ (hypercubicSquares L D (i.1, dir i.2)).2.links, C (x e).1 = c) ∧
+        ∀ e ∉ (hypercubicSquares L D (i.1, dir i.2)).2.links, x e = o := fun i x hx ↦ by
+    obtain ⟨h1, h2⟩ := hb.loopOperator_vacuum_apply_ne_zero hCT
+      (nodup_orientedSteps (i.1, dir i.2) (ori i.2)) hx
     exact ⟨fun e he ↦ h1 e ((mem_map_fst_orientedSteps _ _ _).2 he),
       fun e he ↦ h2 e fun h ↦ he ((mem_map_fst_orientedSteps _ _ _).1 h)⟩
   have hexc : ∀ i x, w i x ≠ 0 →
-      excitedSites (fun _ ↦ o) x = (hypercubicSquares L D i.1).2.links := fun i x hx ↦ by
+      excitedSites (fun _ ↦ o) x = (hypercubicSquares L D (i.1, dir i.2)).2.links := fun i x hx ↦ by
     obtain ⟨h1, h2⟩ := hw i x hx
     refine Finset.ext fun e ↦ ?_
     rw [mem_excitedSites]
@@ -152,12 +157,13 @@ theorem plaquetteState_basis {L D : ℕ} [NeZero L] (hL : 5 ≤ L) (hc : 0 < c) 
     refine mem_invariantLinks.2 fun u ↦ ?_
     have h1 := ketL2_vacuum_mem_invariantLinks hb (Λ := hypercubicTorus L D)
     have h2 : ∀ z, linksGaugeL2 b (hypercubicTorus L D) u
-        (hb.magneticOperator z (hypercubicSquares L D i.1).2.steps (ketL2 fun _ ↦ o)) =
-          hb.magneticOperator z (hypercubicSquares L D i.1).2.steps (ketL2 fun _ ↦ o) := fun z ↦ by
+        (hb.magneticOperator z (hypercubicSquares L D (i.1, dir i.2)).2.steps (ketL2 fun _ ↦ o)) =
+          hb.magneticOperator z (hypercubicSquares L D (i.1, dir i.2)).2.steps
+            (ketL2 fun _ ↦ o) := fun z ↦ by
       have h3 := DFunLike.congr_fun (commute_linksGaugeL2_magneticOperator hb u z
-        (hypercubicSquares L D i.1)).eq (ketL2 fun _ ↦ o)
+        (hypercubicSquares L D (i.1, dir i.2))).eq (ketL2 fun _ ↦ o)
       refine h3.trans ?_
-      change hb.magneticOperator z (hypercubicSquares L D i.1).2.steps
+      change hb.magneticOperator z (hypercubicSquares L D (i.1, dir i.2)).2.steps
         (linksGaugeL2 b (hypercubicTorus L D) u (ketL2 fun _ ↦ o)) = _
       rw [mem_invariantLinks.1 h1 u]
     change linksGaugeL2 b _ u (hb.loopOperator _ _) = hb.loopOperator _ _
@@ -171,7 +177,7 @@ theorem plaquetteState_basis {L D : ℕ} [NeZero L] (hL : 5 ≤ L) (hc : 0 < c) 
       · by_contra h0
         obtain ⟨h1, h2⟩ := hw i x (Ne.symm h0)
         refine h ?_
-        rw [← Finset.sum_subset (Finset.subset_univ (hypercubicSquares L D i.1).2.links)
+        rw [← Finset.sum_subset (Finset.subset_univ (hypercubicSquares L D (i.1, dir i.2)).2.links)
           fun e _ he ↦ by rw [h2 e he, hCo, mul_zero],
           Finset.sum_congr rfl fun e he ↦ by rw [h1 e he], Finset.sum_const,
           card_links_hypercubicSquares, nsmul_eq_mul]
@@ -179,11 +185,12 @@ theorem plaquetteState_basis {L D : ℕ} [NeZero L] (hL : 5 ≤ L) (hc : 0 < c) 
         ring)
   have hwo : Orthonormal ℂ w := by
     refine ⟨fun i ↦ hn i.1 i.2, fun i i' hii ↦ ?_⟩
-    by_cases hp : i.1 = i'.1
-    · have hs : i.2 ≠ i'.2 := fun h ↦ hii (Prod.ext hp h)
-      change ⟪w i, hb.loopOperator (orientedSteps i'.1 (r i'.2)) _⟫_ℂ = 0
-      rw [← hp]
-      exact horth i.1 _ _ hs
+    by_cases hp : ((i.1, dir i.2) : PlaquetteIndex L D) = (i'.1, dir i'.2)
+    · have hx : i.1 = i'.1 := (Prod.ext_iff.1 hp).1
+      have hs : i.2 ≠ i'.2 := fun h ↦ hii (Prod.ext hx h)
+      change ⟪w i, hb.loopOperator (orientedSteps (i'.1, dir i'.2) (ori i'.2)) _⟫_ℂ = 0
+      rw [← hx]
+      exact horth i.1 _ _ hs (Prod.ext_iff.1 hp).2
     · change ⟪w i, w i'⟫_ℂ = 0
       rw [lp.inner_eq_tsum]
       refine (tsum_congr fun x ↦ ?_).trans tsum_zero
@@ -224,7 +231,8 @@ theorem plaquetteState_basis {L D : ℕ} [NeZero L] (hL : 5 ≤ L) (hc : 0 < c) 
     · rintro _ ⟨i, rfl⟩
       exact huc _ (hinv i) (hband i)
     · rw [finrank_span_eq_card hwo.linearIndependent, finrank_span_eq_card hu.linearIndependent,
-        Fintype.card_prod, hS, Fintype.card_prod (PlaquetteIndex L D), Fintype.card_coe]
+        Fintype.card_prod, hQ, Fintype.card_prod (PlaquetteIndex L D), Fintype.card_coe,
+        Fintype.card_prod, mul_assoc]
   have h1 : v ∈ Submodule.span ℂ (Set.range w) := hspan ▸ huc v hv hQv
   have h2 : ∀ y ∈ Submodule.span ℂ (Set.range w), ⟪y, v⟫_ℂ = 0 := fun y hy ↦ by
     induction hy using Submodule.span_induction with
