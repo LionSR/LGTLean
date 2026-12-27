@@ -2178,6 +2178,7 @@ import LGTLean.Net.SiteTail
 import LGTLean.Net.SmearedOperator
 import LGTLean.Net.SpaceTimeBox
 import LGTLean.Net.SpaceTimeCritical
+import LGTLean.Net.SpaceTimeLocal
 import LGTLean.Net.SpaceTimePeierls
 import LGTLean.Net.SpaceTimeSharpness
 import LGTLean.Net.SpaceTimeTorus
@@ -2255,6 +2256,7 @@ import LGTLean.Net.VectorizedThermal
 import LGTLean.Net.WeakLimit
 import LGTLean.Net.WeightVectors
 import LGTLean.Net.WindingClusters
+import LGTLean.Net.WiredComparison
 import LGTLean.Net.ZeroSumLattice
 import LGTLean.Realization.AbelianFlux
 import LGTLean.Realization.AbelianFluxInvariantOperators
