@@ -180,9 +180,12 @@ theorem HasBall.exists_bond (e : BoxBond 2 r (2 * N : ℕ)) (hr : (0 : ℝ) < r)
     have h4 := h5 p.val.2
     omega
 
-/-- The bonds of the ball as plaquettes. -/
-def ballBond (hr : (0 : ℝ) < r) : BoxBond 2 r (2 * N : ℕ) ↪ interiorPlaqs n lo hi where
-  toFun e := ⟨(hc.exists_bond hn e hr).choose, (hc.exists_bond hn e hr).choose_spec.1⟩
+variable {I : Finset (BoxPlaq n)} (hI : interiorPlaqs n lo hi ⊆ I)
+include hI
+
+/-- The bonds of the ball as plaquettes in a set `I` that contains the interior. -/
+def ballBond (hr : (0 : ℝ) < r) : BoxBond 2 r (2 * N : ℕ) ↪ I where
+  toFun e := ⟨(hc.exists_bond hn e hr).choose, hI (hc.exists_bond hn e hr).choose_spec.1⟩
   inj' e e' h := by
     have h1 := (hc.exists_bond hn e hr).choose_spec.2
     have h2 := (hc.exists_bond hn e' hr).choose_spec.2
@@ -197,10 +200,11 @@ def ballBond (hr : (0 : ℝ) < r) : BoxBond 2 r (2 * N : ℕ) ↪ interiorPlaqs 
     exact Subtype.ext (Prod.ext (add_right_cancel h6).symm h5.symm)
 
 theorem cellPoint_ballBond (hr : (0 : ℝ) < r) (e : BoxBond 2 r (2 * N : ℕ)) :
-    cellPoint (ballBond hn hc hr e).val =
+    cellPoint (ballBond hn hc hI hr e).val =
       (absPoint τ (cubePoint c) (e.val.1 + pointStep e.val.2), dirOf τ e.val.2) :=
   (hc.exists_bond hn e hr).choose_spec.2
 
+omit hI in
 theorem cubeMap_cubeAt {z : Point 2} (hz : IsNear r (2 * N : ℕ) z) :
     cubeMap τ r (2 * N : ℕ) c (cubeAt n (absPoint τ (cubePoint c) z)) =
       collapse r (2 * N : ℕ) z := by
@@ -210,9 +214,9 @@ theorem cubeMap_cubeAt {z : Point 2} (hz : IsNear r (2 * N : ℕ) z) :
 open scoped Classical in
 /-- **The cubes around `c` and the box graph.** -/
 theorem isCollapse_cubes (hr : (0 : ℝ) < r) :
-    IsCollapse (fun i : interiorPlaqs n lo hi ↦ plaqEnds i.val)
+    IsCollapse (fun i : I ↦ plaqEnds i.val)
       (univ.filter fun v ↦ cubeMap τ r (2 * N : ℕ) c v = none) (boxEnds (d := 2) r (2 * N : ℕ))
-        (cubeMap τ r (2 * N : ℕ) c) (ballBond hn hc hr) where
+        (cubeMap τ r (2 * N : ℕ) c) (ballBond hn hc hI hr) where
   surj u := by
     rcases u with - | ⟨z, hz⟩
     · exact ⟨none, rfl⟩
@@ -246,15 +250,15 @@ theorem isCollapse_cubes (hr : (0 : ℝ) < r) :
     · rintro (rfl | ⟨hv, hw⟩)
       exacts [rfl, hv.trans hw.symm]
   mem_iff e u := by
-    have h0 := cellPoint_ballBond hn hc hr e
-    have h1 : cubeMap τ r (2 * N : ℕ) c (plaqSrc (ballBond hn hc hr e).val) =
+    have h0 := cellPoint_ballBond hn hc hI hr e
+    have h1 : cubeMap τ r (2 * N : ℕ) c (plaqSrc (ballBond hn hc hI hr e).val) =
         collapse r (2 * N : ℕ) e.val.1 := by
-      have h2 : plaqSrc (ballBond hn hc hr e).val =
+      have h2 : plaqSrc (ballBond hn hc hI hr e).val =
           cubeAt n (absPoint τ (cubePoint c) e.val.1) := by
         change cubeAt n ((cellPoint _).1 - unit (cellPoint _).2) = _
         rw [h0, absPoint_add_step, add_sub_cancel_right]
       rw [h2, cubeMap_cubeAt hn hc (isNear_boxBond hr e)]
-    have h2 : cubeMap τ r (2 * N : ℕ) c (plaqDst (ballBond hn hc hr e).val) =
+    have h2 : cubeMap τ r (2 * N : ℕ) c (plaqDst (ballBond hn hc hI hr e).val) =
         collapse r (2 * N : ℕ) (e.val.1 + pointStep e.val.2) := by
       change cubeMap τ r (2 * N : ℕ) c (cubeAt n (cellPoint _).1) = _
       rw [h0, cubeMap_cubeAt hn hc (e.property.elim (isNear_add_step hr) (isNear_of_lt hr))]
@@ -295,7 +299,7 @@ theorem isCollapse_cubes (hr : (0 : ℝ) < r) :
     · exact hsome _ (h1 ▸ hz.1)
     · exact hsome _ hz.2
 
-omit hn in
+omit hn hI in
 /-- The surface of the sub-box is outside of the ball. -/
 theorem cubeMap_outerCubes (hr : (0 : ℝ) < r) {v : Option (BoxCube n)}
     (hv : v ∈ outerCubes n lo hi) : cubeMap τ r (2 * N : ℕ) c v = none := by
@@ -329,18 +333,20 @@ theorem cubeMap_outerCubes (hr : (0 : ℝ) < r) {v : Option (BoxCube n)}
       omega
 
 open scoped Classical in
-/-- **A connection to the wired surface is at most as probable as one to the distance `N`** in the
-space-time torus. The hypothesis `hodds` says that the dual bonds have the odds of the quantum Potts
-model with `r` steps in a unit of time. -/
-theorem reach_outer_le {B : Type*} [AddCommGroup B] [Finite B] (hr : 0 < r) {α β : ℝ} (hα : 0 < α)
-    (hβ : 0 < β) {p : BoxPlaq n → ℝ} (hp : ∀ i ∈ interiorPlaqs n lo hi, 0 < p i ∧ p i < 1)
-    (hodds : ∀ i ∈ interiorPlaqs n lo hi, Nat.card B * (1 - p i) / p i =
+/-- **A connection to a wired set `W₀` outside of the ball is at most as probable as one to the
+distance `N`** in the space-time torus; `I` are the allowed bonds. The hypothesis `hodds` says that
+the dual bonds have the odds of the quantum Potts model with `r` steps in a unit of time. -/
+theorem reach_wired_le {B : Type*} [AddCommGroup B] [Finite B] (hr : 0 < r) {α β : ℝ} (hα : 0 < α)
+    (hβ : 0 < β) {p : BoxPlaq n → ℝ} (hp : ∀ i ∈ I, 0 < p i ∧ p i < 1)
+    {W₀ : Finset (Option (BoxCube n))}
+    (hW₀ : ∀ v ∈ W₀, cubeMap τ r (2 * N : ℕ) c v = none)
+    (hodds : ∀ i ∈ I, Nat.card B * (1 - p i) / p i =
       if i.val.2 = τ then Nat.card B * (r : ℝ) / β else α / r)
     {M T : ℕ} [NeZero M] [NeZero T] (hL : IsLarge M T r (2 * N : ℕ)) (x : Vertex 2 M T) :
-    FactorClusters.mean (cubeFactor n B (outerCubes n lo hi))
-        (SpinClusters.outerValues (interiorPlaqs n lo hi)
+    FactorClusters.mean (cubeFactor n B (W₀))
+        (SpinClusters.outerValues I
           (fun i ↦ dualProb (Nat.card B) (p i)) ∅)
-        (fun ω ↦ if Reach plaqEnds ω (outerCubes n lo hi) (some c) then 1 else 0) ≤
+        (fun ω ↦ if Reach plaqEnds ω (W₀) (some c) then 1 else 0) ≤
       radiusProb (AddChar B ℂ) ends (dist r) (odds (Nat.card B) α β r) N x := by
   have hr' : (0 : ℝ) < r := Nat.cast_pos.2 hr
   have hq : (1 : ℝ) ≤ Nat.card B := Nat.one_le_cast.2 Nat.card_pos
@@ -349,8 +355,7 @@ theorem reach_outer_le {B : Type*} [AddCommGroup B] [Finite B] (hr : 0 < r) {α 
   have := finite_boxBond (d := 2) hr' (2 * N : ℕ)
   let _ : Fintype (SpaceTime.BoxVertex 2 r (2 * N : ℕ)) := Fintype.ofFinite _
   let _ : Fintype (BoxBond 2 r (2 * N : ℕ)) := Fintype.ofFinite _
-  have H := isCollapse_cubes hn hc hr'
-  set I := interiorPlaqs n lo hi with hI
+  have H := isCollapse_cubes hn hc hI hr'
   set S₀ : I → Finset (Option (BoxCube n)) := fun i ↦ plaqEnds i.val with hS₀
   set a : I → ℝ := fun i ↦ dualProb (Nat.card B) (p i) / (1 - dualProb (Nat.card B) (p i)) with ha
   set W : Finset (Option (BoxCube n)) :=
@@ -361,39 +366,39 @@ theorem reach_outer_le {B : Type*} [AddCommGroup B] [Finite B] (hr : 0 < r) {α 
     dualProb_lt_one hq (hp i hi).1 (hp i hi).2.le
   have ha0 : ∀ i, 0 < a i := fun i ↦ div_pos
     (dualProb_pos hq (hp i i.property).1.le (hp i i.property).2) (sub_pos.2 (hd1 i i.property))
-  have hTW : outerCubes n lo hi ⊆ W := fun v hv ↦
-    mem_filter.2 ⟨mem_univ v, cubeMap_outerCubes hc hr' hv⟩
+  have hTW : W₀ ⊆ W := fun v hv ↦
+    mem_filter.2 ⟨mem_univ v, hW₀ v hv⟩
   have hWb : W ⊆ b := fun v hv ↦ by
     refine mem_filter.2 ⟨mem_univ v, ?_⟩
     rw [(mem_filter.1 hv).2, boxFar, mem_filter]
     exact ⟨mem_univ _, fun z hz ↦ by cases hz⟩
   -- the odds
-  have hodds' : (fun e : BoxBond 2 r (2 * N : ℕ) ↦ a (ballBond hn hc hr' e)) =
+  have hodds' : (fun e : BoxBond 2 r (2 * N : ℕ) ↦ a (ballBond hn hc hI hr' e)) =
       fun e ↦ if e.val.2 = none then Nat.card B * (r : ℝ) / β else α / r := funext fun e ↦ by
-    have h1 := (ballBond hn hc hr' e).property
-    have h2 : (ballBond hn hc hr' e).val.val.2 = dirOf τ e.val.2 :=
-      congrArg Prod.snd (cellPoint_ballBond hn hc hr' e)
+    have h1 := (ballBond hn hc hI hr' e).property
+    have h2 : (ballBond hn hc hI hr' e).val.val.2 = dirOf τ e.val.2 :=
+      congrArg Prod.snd (cellPoint_ballBond hn hc hI hr' e)
     have h3 := hodds _ h1
     simp only [h2, dirOf_eq_iff] at h3
     rw [← h3]
     have h4 := (hp _ h1).1.ne'
     have h5 := (dualProb_den_pos hq (hp _ h1).1.le (hp _ h1).2.le).ne'
-    have h6 : 1 - dualProb (Nat.card B) (p (ballBond hn hc hr' e)) =
-        p (ballBond hn hc hr' e) / (Nat.card B * (1 - p (ballBond hn hc hr' e)) +
-          p (ballBond hn hc hr' e)) := by
+    have h6 : 1 - dualProb (Nat.card B) (p (ballBond hn hc hI hr' e)) =
+        p (ballBond hn hc hI hr' e) / (Nat.card B * (1 - p (ballBond hn hc hI hr' e)) +
+          p (ballBond hn hc hI hr' e)) := by
       rw [dualProb, eq_div_iff h5, sub_mul, div_mul_cancel₀ _ h5]
       ring
     simp only [ha]
     rw [h6, dualProb, div_div_div_cancel_right₀ h5]
   have hD : comp (fun e : BoxPlaq n ↦ constOn (AddChar B ℂ) (plaqEnds e))
-      (constOn (AddChar B ℂ) (outerCubes n lo hi)) (∅ : Finset (BoxPlaq n)) =
-        constOn (AddChar B ℂ) (outerCubes n lo hi) := by ext g; simp [mem_comp]
+      (constOn (AddChar B ℂ) (W₀)) (∅ : Finset (BoxPlaq n)) =
+        constOn (AddChar B ℂ) (W₀) := by ext g; simp [mem_comp]
   rw [cubeFactor, clusterFactor, mean_outerValues_eq_weight (disjoint_empty_left I) hd1, hD]
   simp only [union_empty, reach_map_subtype]
-  calc _ ≤ DecisionTree.mean (clusterWeight (AddChar B ℂ) S₀ a (outerCubes n lo hi))
+  calc _ ≤ DecisionTree.mean (clusterWeight (AddChar B ℂ) S₀ a (W₀))
         (fun O ↦ if Reach S₀ O b (some c) then 1 else 0) :=
         DecisionTree.mean_mono (clusterWeight_pos ha0 _) fun O ↦ by
-          by_cases h : Reach S₀ O (outerCubes n lo hi) (some c)
+          by_cases h : Reach S₀ O (W₀) (some c)
           · rw [ite_eq_left h, ite_eq_left (Reach.mono_start (hTW.trans hWb) h)]
           · rw [ite_eq_right h]
             exact reach_nonneg _ _ _
@@ -421,6 +426,23 @@ theorem reach_outer_le {B : Type*} [AddCommGroup B] [Finite B] (hr : 0 < r) {α 
         rw [h2, h3] at h1
         exact ite_congr (propext h1.symm) (fun _ ↦ rfl) fun _ ↦ rfl
 
+omit hI in
+open scoped Classical in
+/-- **A connection to the wired surface.** -/
+theorem reach_outer_le {B : Type*} [AddCommGroup B] [Finite B] (hr : 0 < r) {α β : ℝ} (hα : 0 < α)
+    (hβ : 0 < β) {p : BoxPlaq n → ℝ} (hp : ∀ i ∈ interiorPlaqs n lo hi, 0 < p i ∧ p i < 1)
+    (hodds : ∀ i ∈ interiorPlaqs n lo hi, Nat.card B * (1 - p i) / p i =
+      if i.val.2 = τ then Nat.card B * (r : ℝ) / β else α / r)
+    {M T : ℕ} [NeZero M] [NeZero T] (hL : IsLarge M T r (2 * N : ℕ)) (x : Vertex 2 M T) :
+    FactorClusters.mean (cubeFactor n B (outerCubes n lo hi))
+        (SpinClusters.outerValues (interiorPlaqs n lo hi)
+          (fun i ↦ dualProb (Nat.card B) (p i)) ∅)
+        (fun ω ↦ if Reach plaqEnds ω (outerCubes n lo hi) (some c) then 1 else 0) ≤
+      radiusProb (AddChar B ℂ) ends (dist r) (odds (Nat.card B) α β r) N x :=
+  reach_wired_le hn hc subset_rfl hr hα hβ hp
+    (fun _ hv ↦ cubeMap_outerCubes hc (Nat.cast_pos.2 hr) hv) hodds hL x
+
+omit hI in
 /-- **The influence of the outside on a plaquette, in terms of the space-time torus.** `c` is the
 cube below the plaquette `e`. For `0 < a < a_c` the last term decays exponentially in `N`. -/
 theorem plaq_influence_le_radiusProb {B : Type*} [AddCommGroup B] [Finite B] (hr : 0 < r) {α β : ℝ}

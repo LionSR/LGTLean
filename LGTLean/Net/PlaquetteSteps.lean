@@ -21,6 +21,9 @@ plaquette, so the dual Ising model has the couplings `1 - q p`.
   let the couplings in time be at least `e^{-β/m}`. Then two blocks are joined by closed plaquettes
   with a probability of at most `(1 + C₀ e^{2β}) e^{-κ d}`**, for every set of allowed bonds.
 * `LGT.CubicCells.sum_outside_le` — the same for the outside and the blocks of a set `Y`.
+* `LGT.CubicCells.sum_plaq_step_of_joinBound`, `LGT.CubicCells.sum_outside_of_joinBound` — both for
+  any weight with a bound `LGT.CubicCells.HasJoinBound` for two joined sets of cubes; they are used
+  for `q` colours in `LGTLean/Net/GroupBadShell.lean`.
 
 These are the hypotheses `hg₁` and `hδ₂` of `LGT.Clusters.sum_isBad_le`. The decay of the
 correlations is a hypothesis here.
@@ -280,23 +283,43 @@ theorem le_prod_column (hm : 0 < m) {q : BoxPlaq n → ℝ} {β : ℝ} (hβ : 0 
     _ ≤ _ := prod_le_prod₀ (fun _ _ ↦ h0) fun p hp ↦ hqt p (mem_filter.1 hp).2.1
 
 open scoped Classical in
-/-- **A step by a cluster of closed plaquettes**: the hypothesis `hg₁` of
-`LGT.Clusters.sum_isBad_le`. See the module docstring. -/
-theorem sum_plaq_step_le (hm : 0 < m) (hlo : ∀ j, lo j < hi j) (hn : ∀ j, hi j ≤ n j)
-    {q : BoxPlaq n → ℝ} (hq0 : ∀ p, 0 < q p) (hq1 : ∀ p, q p ≤ 1) {β : ℝ} (hβ : 0 ≤ β)
-    (hqt : ∀ p : BoxPlaq n, p.val.2 = τ → Real.exp (-(β / m)) ≤ 1 - q p) {C₀ κ : ℝ} (hC₀ : 0 ≤ C₀)
+/-- A bound for the weights of the sets that join two sets of cubes, each of them joined by given
+bonds: `t p` belongs to a given bond, and `T D₀ u v` to the connection of two cubes by bonds in
+`D₀`. -/
+def HasJoinBound (lo hi : Fin 3 → ℕ) (w : Finset (BoxPlaq n) → ℝ) (t : BoxPlaq n → ℝ)
+    (T : Finset (BoxPlaq n) → Option (BoxCube n) → Option (BoxCube n) → ℝ) : Prop :=
+  ∀ D₀ ⊆ plaqSet n lo hi, ∀ (b b' : Finset (Option (BoxCube n))) (u v : Option (BoxCube n)), u ≠ v →
+    ∀ F ⊆ D₀, ∀ F' ⊆ D₀, (∀ x ∈ b, Reach (subEnds lo hi) F {u} x) →
+      (∀ y ∈ b', Reach (subEnds lo hi) F' {v} y) → ∀ D ⊆ D₀,
+        (∏ p ∈ F, t p) * (∏ p ∈ F', t p) *
+          ∑ O ∈ D.powerset with ∃ x ∈ b, ∃ y ∈ b', Reach (subEnds lo hi) O {x} y, w O ≤
+            T D₀ u v * ∑ O ∈ D.powerset, w O
+
+/-- The product of the couplings along a column, for any numbers `t`. -/
+theorem le_prod_column' (hm : 0 < m) {t : BoxPlaq n → ℝ} {β : ℝ} (hβ : 0 ≤ β)
+    (hqt : ∀ p : BoxPlaq n, p.val.2 = τ → Real.exp (-(β / m)) ≤ t p) (b : Block n) :
+    Real.exp (-β) ≤ ∏ p ∈ columnPlaqs τ m lo hi b, t p := by
+  have h := le_prod_column (lo := lo) (hi := hi) hm (q := fun p ↦ 1 - t p) hβ
+    (fun p hp ↦ by rw [sub_sub_cancel]; exact hqt p hp) b
+  simpa only [sub_sub_cancel] using h
+
+open scoped Classical in
+/-- **A step by a cluster of closed plaquettes**, for any weight with a bound for joined sets: the
+hypothesis `hg₁` of `LGT.Clusters.sum_isBad_le`. -/
+theorem sum_plaq_step_of_joinBound (hm : 0 < m) {w : Finset (BoxPlaq n) → ℝ} (hw : ∀ O, 0 ≤ w O)
+    {t : BoxPlaq n → ℝ} {T : Finset (BoxPlaq n) → Option (BoxCube n) → Option (BoxCube n) → ℝ}
+    (hsets : HasJoinBound lo hi w t T) {β : ℝ} (hβ : 0 ≤ β)
+    (hqt : ∀ p : BoxPlaq n, p.val.2 = τ → Real.exp (-(β / m)) ≤ t p) {C₀ κ : ℝ} (hC₀ : 0 ≤ C₀)
     (hdec : ∀ c c' : BoxCube n, InBox lo hi c → InBox lo hi c' → c ≠ c' →
-      coupledMean (subEnds lo hi) (dualCoupling q (innerPlaqs n lo hi)) (spin {some c, some c'}) ≤
+      T (innerPlaqs n lo hi) (some c) (some c') ≤
         C₀ * Real.exp (-(κ * blockDist (cubeBlock τ m c) (cubeBlock τ m c'))))
     (x y : Block n) {D : Finset (BoxPlaq n)} (hD : D ⊆ innerPlaqs n lo hi) :
     ∑ O ∈ D.powerset with Meets (subEnds lo hi) (subBlock τ m lo hi x)
         (fun K ↦ y ∈ plaqBlocks τ m K) (cluster (subEnds lo hi) O (subBlock τ m lo hi x)),
-      clusterWeight (subEnds lo hi) (closedOdds q) O ≤
+      w O ≤
       (1 + C₀ * Real.exp (2 * β)) * Real.exp (-(κ * blockDist x y)) *
-        ∑ O ∈ D.powerset, clusterWeight (subEnds lo hi) (closedOdds q) O := by
-  have hw : ∀ O, 0 ≤ clusterWeight (subEnds (n := n) lo hi) (closedOdds q) O :=
-    clusterWeight_nonneg (closedOdds_nonneg hq0 hq1)
-  set Z := ∑ O ∈ D.powerset, clusterWeight (subEnds lo hi) (closedOdds q) O with hZ
+        ∑ O ∈ D.powerset, w O := by
+  set Z := ∑ O ∈ D.powerset, w O with hZ
   have hZ0 : 0 ≤ Z := sum_nonneg fun O _ ↦ hw O
   have hC : 0 ≤ C₀ * Real.exp (2 * β) := by positivity
   by_cases hxy : x = y
@@ -340,23 +363,22 @@ theorem sum_plaq_step_le (hm : 0 < m) (hlo : ∀ j, lo j < hi j) (hn : ∀ j, hi
       univ.filter fun v ↦ ∃ c, v = some c ∧ InBox lo hi c ∧ cubeBlock τ m c = x with hb₁
     set b₂ : Finset (Option (BoxCube n)) :=
       univ.filter fun v ↦ ∃ c, v = some c ∧ InBox lo hi c ∧ cubeBlock τ m c = y with hb₂
-    have key := sum_sets_le hlo hn hq0 hq1 (D₀ := innerPlaqs n lo hi) (filter_subset _ _)
-      (b := b₁) (b' := b₂) (u := some c) (v := some c') (fun h ↦ hne (Option.some.inj h))
-      (hcol x) (hcol y) (fun v hv ↦ by
+    have key := hsets (innerPlaqs n lo hi) (filter_subset _ _) b₁ b₂ (some c) (some c')
+      (fun h ↦ hne (Option.some.inj h)) _ (hcol x) _ (hcol y) (fun v hv ↦ by
         obtain ⟨-, c₁, rfl, h1, h2⟩ := mem_filter.1 hv
         have h3 := reach_column (τ := τ) (m := m) hc h1 (hcx.trans h2.symm)
         rwa [hcx] at h3) (fun v hv ↦ by
         obtain ⟨-, c₁, rfl, h1, h2⟩ := mem_filter.1 hv
         have h3 := reach_column (τ := τ) (m := m) hc' h1 (hcy.trans h2.symm)
-        rwa [hcy] at h3) hD
+        rwa [hcy] at h3) D hD
     set P := ∑ O ∈ D.powerset with ∃ x ∈ b₁, ∃ y ∈ b₂, Reach (subEnds lo hi) O {x} y,
-      clusterWeight (subEnds lo hi) (closedOdds q) O with hP
+      w O with hP
     have hP0 : 0 ≤ P := sum_nonneg fun O _ ↦ hw O
     have h1 : Real.exp (-(2 * β)) * P ≤
         C₀ * Real.exp (-(κ * blockDist x y)) * Z := by
-      have h2 := mul_le_mul (le_prod_column (lo := lo) (hi := hi) hm hβ hqt x)
-        (le_prod_column (lo := lo) (hi := hi) hm hβ hqt y) (Real.exp_pos _).le
-        ((Real.exp_pos _).le.trans (le_prod_column hm hβ hqt x))
+      have h2 := mul_le_mul (le_prod_column' (lo := lo) (hi := hi) hm hβ hqt x)
+        (le_prod_column' (lo := lo) (hi := hi) hm hβ hqt y) (Real.exp_pos _).le
+        ((Real.exp_pos _).le.trans (le_prod_column' hm hβ hqt x))
       rw [← Real.exp_add, (by ring : -β + -β = -(2 * β))] at h2
       have h3 := hdec c c' hc hc' hne
       rw [hcx, hcy] at h3
@@ -381,6 +403,97 @@ theorem sum_plaq_step_le (hm : 0 < m) (hlo : ∀ j, lo j < hi j) (hn : ∀ j, hi
       exact absurd ⟨c₁, c₂, h5, h6, h7, h8⟩ hex
 
 open scoped Classical in
+/-- **The outside does not come close**, for any weight with a bound for joined sets: the hypothesis
+`hδ₂` of `LGT.Clusters.sum_isBad_le`. All cubes of the blocks of `Y` are in the sub-box, and their
+connection with the outside has a probability of at most `ε`. -/
+theorem sum_outside_of_joinBound (hm : 0 < m) {w : Finset (BoxPlaq n) → ℝ} (hw : ∀ O, 0 ≤ w O)
+    {t : BoxPlaq n → ℝ} {T : Finset (BoxPlaq n) → Option (BoxCube n) → Option (BoxCube n) → ℝ}
+    (hsets : HasJoinBound lo hi w t T) {β : ℝ} (hβ : 0 ≤ β)
+    (hqt : ∀ p : BoxPlaq n, p.val.2 = τ → Real.exp (-(β / m)) ≤ t p) {ε : ℝ} (hε : 0 ≤ ε)
+    {Y : Finset (Block n)} (hY : ∀ c : BoxCube n, cubeBlock τ m c ∈ Y → InBox lo hi c)
+    (hdec : ∀ c : BoxCube n, cubeBlock τ m c ∈ Y → T (plaqSet n lo hi) none (some c) ≤ ε) :
+    ∑ O ∈ (plaqSet n lo hi).powerset with
+        ∃ y ∈ Y, ∃ v ∈ subBlock τ m lo hi y, Reach (subEnds lo hi) O {none} v,
+      w O ≤
+      Y.card * (ε * Real.exp β) *
+        ∑ O ∈ (plaqSet n lo hi).powerset, w O := by
+  set D := plaqSet n lo hi with hD
+  set Z := ∑ O ∈ D.powerset, w O with hZ
+  have hZ0 : 0 ≤ Z := sum_nonneg fun O _ ↦ hw O
+  -- the cubes of a block of `Y`
+  have hmem : ∀ y ∈ Y, ∀ v ∈ subBlock τ m lo hi y, ∃ c, v = some c ∧ InBox lo hi c ∧
+      cubeBlock τ m c = y := fun y hy v hv ↦ by
+    obtain ⟨q', h1, rfl⟩ := mem_image.1 hv
+    obtain ⟨-, c, rfl, hc⟩ := mem_filter.1 h1
+    have h2 := hY c (hc ▸ hy)
+    exact ⟨c, collapse_some h2, h2, hc⟩
+  have hone : ∀ y ∈ Y, ∑ O ∈ D.powerset with
+      ∃ v ∈ subBlock τ m lo hi y, Reach (subEnds lo hi) O {none} v,
+        w O ≤ ε * Real.exp β * Z := fun y hy ↦ by
+    rcases (subBlock τ m lo hi y).eq_empty_or_nonempty with h0 | ⟨v₀, hv₀⟩
+    · rw [h0]
+      simp only [notMem_empty, false_and, exists_false, filter_false, sum_empty]
+      positivity
+    obtain ⟨c, rfl, hc, hcy⟩ := hmem y hy v₀ hv₀
+    have key := hsets D subset_rfl {none} (subBlock τ m lo hi y) none (some c)
+      (Option.some_ne_none c).symm ∅ (empty_subset _) (columnPlaqs τ m lo hi y)
+      ((filter_subset _ _).trans (filter_subset _ _)) (fun x hx ↦ .start hx) (fun v hv ↦ by
+        obtain ⟨c₁, rfl, h1, h2⟩ := hmem y hy v hv
+        have h3 := reach_column (τ := τ) (m := m) hc h1 (hcy.trans h2.symm)
+        rwa [hcy] at h3) D subset_rfl
+    rw [prod_empty, one_mul] at key
+    simp only [mem_singleton, exists_eq_left] at key
+    set P := ∑ O ∈ D.powerset with ∃ v ∈ subBlock τ m lo hi y, Reach (subEnds lo hi) O {none} v,
+      w O with hP
+    have hP0 : 0 ≤ P := sum_nonneg fun O _ ↦ hw O
+    have h1 : Real.exp (-β) * P ≤ ε * Z :=
+      (mul_le_mul_of_nonneg_right (le_prod_column' hm hβ hqt y) hP0).trans
+        (key.trans (mul_le_mul_of_nonneg_right (hdec c (hcy ▸ hy)) hZ0))
+    have h3 := mul_le_mul_of_nonneg_left h1 (Real.exp_pos β).le
+    rw [← mul_assoc, ← Real.exp_add, add_neg_cancel, Real.exp_zero, one_mul] at h3
+    exact h3.trans (le_of_eq (by ring))
+  calc _ ≤ ∑ y ∈ Y, ∑ O ∈ D.powerset with
+        ∃ v ∈ subBlock τ m lo hi y, Reach (subEnds lo hi) O {none} v,
+          w O := by
+        simp only [sum_filter]
+        rw [sum_comm]
+        refine sum_le_sum fun O _ ↦ ?_
+        have h1 : ∀ y, 0 ≤ if ∃ v ∈ subBlock τ m lo hi y, Reach (subEnds lo hi) O {none} v then
+            w O else 0 := fun y ↦ by
+          split_ifs; exacts [hw O, le_rfl]
+        split_ifs with h
+        · obtain ⟨y, hy, h2⟩ := h
+          refine le_trans ?_ (single_le_sum (fun y _ ↦ h1 y) hy)
+          rw [ite_eq_left h2]
+        · exact sum_nonneg fun y _ ↦ h1 y
+    _ ≤ ∑ _y ∈ Y, ε * Real.exp β * Z := sum_le_sum hone
+    _ = _ := by rw [sum_const, nsmul_eq_mul]; ring
+
+theorem hasJoinBound_ising (hlo : ∀ j, lo j < hi j) (hn : ∀ j, hi j ≤ n j) {q : BoxPlaq n → ℝ}
+    (hq0 : ∀ p, 0 < q p) (hq1 : ∀ p, q p ≤ 1) :
+    HasJoinBound lo hi (clusterWeight (subEnds lo hi) (closedOdds q)) (fun p ↦ 1 - q p)
+      fun D₀ u v ↦ coupledMean (subEnds lo hi) (dualCoupling q D₀) (spin {u, v}) :=
+  fun _ hD₀ _ _ _ _ huv _ hF _ hF' h h' _ hD ↦ sum_sets_le hlo hn hq0 hq1 hD₀ huv hF hF' h h' hD
+
+open scoped Classical in
+/-- **A step by a cluster of closed plaquettes**: the hypothesis `hg₁` of
+`LGT.Clusters.sum_isBad_le`. See the module docstring. -/
+theorem sum_plaq_step_le (hm : 0 < m) (hlo : ∀ j, lo j < hi j) (hn : ∀ j, hi j ≤ n j)
+    {q : BoxPlaq n → ℝ} (hq0 : ∀ p, 0 < q p) (hq1 : ∀ p, q p ≤ 1) {β : ℝ} (hβ : 0 ≤ β)
+    (hqt : ∀ p : BoxPlaq n, p.val.2 = τ → Real.exp (-(β / m)) ≤ 1 - q p) {C₀ κ : ℝ} (hC₀ : 0 ≤ C₀)
+    (hdec : ∀ c c' : BoxCube n, InBox lo hi c → InBox lo hi c' → c ≠ c' →
+      coupledMean (subEnds lo hi) (dualCoupling q (innerPlaqs n lo hi)) (spin {some c, some c'}) ≤
+        C₀ * Real.exp (-(κ * blockDist (cubeBlock τ m c) (cubeBlock τ m c'))))
+    (x y : Block n) {D : Finset (BoxPlaq n)} (hD : D ⊆ innerPlaqs n lo hi) :
+    ∑ O ∈ D.powerset with Meets (subEnds lo hi) (subBlock τ m lo hi x)
+        (fun K ↦ y ∈ plaqBlocks τ m K) (cluster (subEnds lo hi) O (subBlock τ m lo hi x)),
+      clusterWeight (subEnds lo hi) (closedOdds q) O ≤
+      (1 + C₀ * Real.exp (2 * β)) * Real.exp (-(κ * blockDist x y)) *
+        ∑ O ∈ D.powerset, clusterWeight (subEnds lo hi) (closedOdds q) O :=
+  sum_plaq_step_of_joinBound hm (clusterWeight_nonneg (closedOdds_nonneg hq0 hq1))
+    (hasJoinBound_ising hlo hn hq0 hq1) hβ hqt hC₀ hdec x y hD
+
+open scoped Classical in
 /-- **The outside does not come close**: the hypothesis `hδ₂` of `LGT.Clusters.sum_isBad_le`. All
 cubes of the blocks of `Y` are in the sub-box, and their correlation with the outside, in the dual
 Ising model with all plaquettes of the sub-box, is at most `ε`. -/
@@ -394,61 +507,9 @@ theorem sum_outside_le (hm : 0 < m) (hlo : ∀ j, lo j < hi j) (hn : ∀ j, hi j
         ∃ y ∈ Y, ∃ v ∈ subBlock τ m lo hi y, Reach (subEnds lo hi) O {none} v,
       clusterWeight (subEnds lo hi) (closedOdds q) O ≤
       Y.card * (ε * Real.exp β) *
-        ∑ O ∈ (plaqSet n lo hi).powerset, clusterWeight (subEnds lo hi) (closedOdds q) O := by
-  have hw : ∀ O, 0 ≤ clusterWeight (subEnds (n := n) lo hi) (closedOdds q) O :=
-    clusterWeight_nonneg (closedOdds_nonneg hq0 hq1)
-  set D := plaqSet n lo hi with hD
-  set Z := ∑ O ∈ D.powerset, clusterWeight (subEnds lo hi) (closedOdds q) O with hZ
-  have hZ0 : 0 ≤ Z := sum_nonneg fun O _ ↦ hw O
-  -- the cubes of a block of `Y`
-  have hmem : ∀ y ∈ Y, ∀ v ∈ subBlock τ m lo hi y, ∃ c, v = some c ∧ InBox lo hi c ∧
-      cubeBlock τ m c = y := fun y hy v hv ↦ by
-    obtain ⟨q', h1, rfl⟩ := mem_image.1 hv
-    obtain ⟨-, c, rfl, hc⟩ := mem_filter.1 h1
-    have h2 := hY c (hc ▸ hy)
-    exact ⟨c, collapse_some h2, h2, hc⟩
-  have hone : ∀ y ∈ Y, ∑ O ∈ D.powerset with
-      ∃ v ∈ subBlock τ m lo hi y, Reach (subEnds lo hi) O {none} v,
-        clusterWeight (subEnds lo hi) (closedOdds q) O ≤ ε * Real.exp β * Z := fun y hy ↦ by
-    rcases (subBlock τ m lo hi y).eq_empty_or_nonempty with h0 | ⟨v₀, hv₀⟩
-    · rw [h0]
-      simp only [notMem_empty, false_and, exists_false, filter_false, sum_empty]
-      positivity
-    obtain ⟨c, rfl, hc, hcy⟩ := hmem y hy v₀ hv₀
-    have key := sum_sets_le hlo hn hq0 hq1 (D₀ := D) subset_rfl (b := {none})
-      (b' := subBlock τ m lo hi y) (u := none) (v := some c) (Option.some_ne_none c).symm
-      (F := ∅) (F' := columnPlaqs τ m lo hi y) (empty_subset _)
-      ((filter_subset _ _).trans (filter_subset _ _)) (fun x hx ↦ .start hx) (fun v hv ↦ by
-        obtain ⟨c₁, rfl, h1, h2⟩ := hmem y hy v hv
-        have h3 := reach_column (τ := τ) (m := m) hc h1 (hcy.trans h2.symm)
-        rwa [hcy] at h3) (D := D) subset_rfl
-    rw [prod_empty, one_mul] at key
-    simp only [mem_singleton, exists_eq_left] at key
-    set P := ∑ O ∈ D.powerset with ∃ v ∈ subBlock τ m lo hi y, Reach (subEnds lo hi) O {none} v,
-      clusterWeight (subEnds lo hi) (closedOdds q) O with hP
-    have hP0 : 0 ≤ P := sum_nonneg fun O _ ↦ hw O
-    have h1 : Real.exp (-β) * P ≤ ε * Z :=
-      (mul_le_mul_of_nonneg_right (le_prod_column hm hβ hqt y) hP0).trans
-        (key.trans (mul_le_mul_of_nonneg_right (hdec c (hcy ▸ hy)) hZ0))
-    have h3 := mul_le_mul_of_nonneg_left h1 (Real.exp_pos β).le
-    rw [← mul_assoc, ← Real.exp_add, add_neg_cancel, Real.exp_zero, one_mul] at h3
-    exact h3.trans (le_of_eq (by ring))
-  calc _ ≤ ∑ y ∈ Y, ∑ O ∈ D.powerset with
-        ∃ v ∈ subBlock τ m lo hi y, Reach (subEnds lo hi) O {none} v,
-          clusterWeight (subEnds lo hi) (closedOdds q) O := by
-        simp only [sum_filter]
-        rw [sum_comm]
-        refine sum_le_sum fun O _ ↦ ?_
-        have h1 : ∀ y, 0 ≤ if ∃ v ∈ subBlock τ m lo hi y, Reach (subEnds lo hi) O {none} v then
-            clusterWeight (subEnds lo hi) (closedOdds q) O else 0 := fun y ↦ by
-          split_ifs; exacts [hw O, le_rfl]
-        split_ifs with h
-        · obtain ⟨y, hy, h2⟩ := h
-          refine le_trans ?_ (single_le_sum (fun y _ ↦ h1 y) hy)
-          rw [ite_eq_left h2]
-        · exact sum_nonneg fun y _ ↦ h1 y
-    _ ≤ ∑ _y ∈ Y, ε * Real.exp β * Z := sum_le_sum hone
-    _ = _ := by rw [sum_const, nsmul_eq_mul]; ring
+        ∑ O ∈ (plaqSet n lo hi).powerset, clusterWeight (subEnds lo hi) (closedOdds q) O :=
+  sum_outside_of_joinBound hm (clusterWeight_nonneg (closedOdds_nonneg hq0 hq1))
+    (hasJoinBound_ising hlo hn hq0 hq1) hβ hqt hε hY hdec
 
 end LGT.CubicCells
 

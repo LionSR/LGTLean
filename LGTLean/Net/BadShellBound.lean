@@ -24,6 +24,10 @@ plaquettes with the normal direction `τ`.
   `C N³ e^{-c N}`, given any values of all elements outside of `K'`.** The constants do not depend
   on `m`, on the box, on the sub-boxes, or on `N`; the side of `K'` is at most `A N` blocks.
 
+* `LGT.CubicCells.exists_badDual_le` — the common part of the proof, for any weight of the closed
+  plaquettes with a bound for joined sets of cubes (`LGT.CubicCells.HasJoinBound`). The Ising case is
+  one instance; `LGTLean/Net/GroupBadShell.lean` has that for every finite abelian group.
+
 This is the hypothesis `hbad` of `LGT.SpinClusters.openProb_sub_le_exp`, up to the two hypotheses on
 the dual correlations.
 
@@ -209,21 +213,40 @@ private theorem sum_isBadDual_aux {τ : Fin 3} {m ρ R : ℕ} {lo hi lo' hi' : F
   convert key
   exact Iff.rfl
 
+/-- Decay with free boundary, for the numbers `T` of `LGT.CubicCells.HasJoinBound`. -/
+def JoinFreeDecay (τ : Fin 3) (m : ℕ) (lo hi : Fin 3 → ℕ)
+    (T : Finset (BoxPlaq n) → Option (BoxCube n) → Option (BoxCube n) → ℝ) (C₀ κ : ℝ) : Prop :=
+  ∀ c c' : BoxCube n, InBox lo hi c → InBox lo hi c' → c ≠ c' →
+    T (innerPlaqs n lo hi) (some c) (some c') ≤
+      C₀ * Real.exp (-(κ * blockDist (cubeBlock τ m c) (cubeBlock τ m c')))
+
+/-- Decay from the outside, for these numbers. -/
+def JoinWiredDecay (τ : Fin 3) (m : ℕ) (lo hi : Fin 3 → ℕ)
+    (T : Finset (BoxPlaq n) → Option (BoxCube n) → Option (BoxCube n) → ℝ) (C₀ κ : ℝ) : Prop :=
+  ∀ (c : BoxCube n) (r : ℕ), 0 < r → (∀ j, lo j / blockSide τ m j + r ≤ cubeBlock τ m c j ∧
+      (cubeBlock τ m c j : ℕ) + r ≤ hi j / blockSide τ m j) →
+    T (plaqSet n lo hi) none (some c) ≤ C₀ * Real.exp (-(κ * r))
+
 open scoped Classical in
-/-- **The event of a bad shell for the product law.** -/
-theorem sum_isBadDual_le {τ : Fin 3} {m ρ R W : ℕ} {lo hi lo' hi' : Fin 3 → ℕ} (hm : 0 < m)
-    (hR : 0 < R) (hW : 1 ≤ W) (hWρ : W + 1 ≤ ρ) (hwide : IsWide τ m ρ R n lo hi lo' hi')
+/-- **The event of a bad shell for the product law**, for any weight of the closed plaquettes with a
+bound for joined sets. -/
+theorem sum_isBadDual_of_joinBound {τ : Fin 3} {m ρ R W : ℕ} {lo hi lo' hi' : Fin 3 → ℕ}
+    (hm : 0 < m) (hR : 0 < R) (hW : 1 ≤ W) (hWρ : W + 1 ≤ ρ)
+    (hwide : IsWide τ m ρ R n lo hi lo' hi')
     {J s κ r β C₀ : ℝ} (hJ : 0 < J) (hs : 0 ≤ s) (hκ : 0 < κ) (hκJ : 2 * κ ≤ J) (hr : 0 ≤ r)
     (hr1 : r < 1) (hrs : r ≤ 2 * (1 / m * s))
     (hsmall : 24 * (Real.exp (2 * κ) * s) * (1 + (J - 2 * κ)) ≤ J - 2 * κ)
-    {q : BoxPlaq n → ℝ} (hq0 : ∀ p, 0 < q p) (hq1 : ∀ p, q p ≤ 1) (hβ : 0 ≤ β)
-    (hqt : ∀ p : BoxPlaq n, p.val.2 = τ → Real.exp (-(β / m)) ≤ 1 - q p) (hC₀ : 0 ≤ C₀)
-    (hfree : HasFreeDecay τ m lo' hi' q C₀ κ) (hwired : HasWiredDecay τ m lo' hi' q C₀ κ)
+    {w : Finset (BoxPlaq n) → ℝ} (hw : ∀ O, 0 ≤ w O)
+    (hmul : IsMultiplicative (subEnds lo' hi') w)
+    {t : BoxPlaq n → ℝ} {T : Finset (BoxPlaq n) → Option (BoxCube n) → Option (BoxCube n) → ℝ}
+    (hsets : HasJoinBound lo' hi' w t T) (hβ : 0 ≤ β)
+    (hqt : ∀ p : BoxPlaq n, p.val.2 = τ → Real.exp (-(β / m)) ≤ t p) (hC₀ : 0 ≤ C₀)
+    (hfree : JoinFreeDecay τ m lo' hi' T C₀ κ) (hwired : JoinWiredDecay τ m lo' hi' T C₀ κ)
     (hsmall' : (1 + C₀ * Real.exp (2 * β)) * (24 * s * Real.exp (2 * (2 * κ))) *
       blockSum κ ^ 3 ≤ 1 / 2) :
     ∑ O₁ ∈ (plaqSet n lo' hi').powerset, ∑ O₂ ∈ (linkSet n lo' hi').powerset with
         IsBadDual τ m ρ R lo hi lo' hi' O₁ O₂,
-        clusterWeight (subEnds lo' hi') (closedOdds q) O₁ *
+        w O₁ *
           oddsWeight (linkOdds τ (Real.tanh (1 / m * J)) r) O₂ ≤
       (((linkSet n lo' hi').image (linkBlock τ m)).card *
           (24 * s * Real.exp (2 * κ * (1 - ρ / 2)) + Real.exp (-(J * W))) +
@@ -232,7 +255,7 @@ theorem sum_isBadDual_le {τ : Fin 3} {m ρ R W : ℕ} {lo hi lo' hi' : Fin 3 �
         ((1 + C₀ * Real.exp (2 * β)) * blockSum κ *
           (nearBlocks (n := n) τ m lo hi (ρ + 2 + R)).card +
           2 * (nearBlocks (n := n) τ m lo hi (ρ + 2)).card) * Real.exp (-(κ / 2 * R))) *
-      ((∑ O ∈ (plaqSet n lo' hi').powerset, clusterWeight (subEnds lo' hi') (closedOdds q) O) *
+      ((∑ O ∈ (plaqSet n lo' hi').powerset, w O) *
         ∑ O ∈ (linkSet n lo' hi').powerset,
           oddsWeight (linkOdds τ (Real.tanh (1 / m * J)) r) O) := by
   have hm0 : (0 : ℝ) < m := Nat.cast_pos.2 hm
@@ -240,14 +263,12 @@ theorem sum_isBadDual_le {τ : Fin 3} {m ρ R W : ℕ} {lo hi lo' hi' : Fin 3 �
     rw [Real.tanh_eq_sinh_div_cosh]
     exact div_pos (Real.sinh_pos_iff.2 (by positivity)) (Real.cosh_pos _)
   have hodd := linkOdds_nonneg (n := n) (τ := τ) hδ (Real.tanh_lt_one _).le hr hr1
-  have hlo' := hwide.lt
-  have hne₁ : ∀ p : BoxPlaq n, (subEnds lo' hi' p).Nonempty := fun p ↦ ⟨_, mem_insert_self _ _⟩
   have hne₂ : ∀ l : BoxLink n, (linkEnds l).Nonempty := fun l ↦ ⟨_, mem_insert_self _ _⟩
-  refine sum_isBadDual_aux hR (clusterWeight_nonneg (closedOdds_nonneg hq0 hq1))
-    (oddsWeight_nonneg hodd) (isMultiplicative_clusterWeight hne₁ _)
+  refine sum_isBadDual_aux hR hw
+    (oddsWeight_nonneg hodd) hmul
     (isMultiplicative_oddsWeight hne₂ _) (stepWeight_nonneg (τ := τ) (κ := 2 * κ) hr)
     (by positivity) hκ
-    (fun x y D hD ↦ sum_plaq_step_le hm hlo' hwide.le_box hq0 hq1 hβ hqt hC₀ hfree x y hD)
+    (fun x y D hD ↦ sum_plaq_step_of_joinBound hm hw hsets hβ hqt hC₀ hfree x y hD)
     (fun y ℓ z D _ ↦ ?_) (fun u ↦ ?_) ?_ hsmall' ?_ ?_
   · have h1 := sum_hull_step_le (τ := τ) hm hJ hs (by linarith : 0 ≤ 2 * κ) hκJ hr hr1 hrs hsmall
       y ℓ z D
@@ -257,46 +278,27 @@ theorem sum_isBadDual_le {τ : Fin 3} {m ρ R W : ℕ} {lo hi lo' hi' : Fin 3 �
   · have h1 := sum_isLong_le (τ := τ) hm hJ hs (by linarith : 0 ≤ 2 * κ) hκJ hr hr1 hrs hsmall hW
       (w := ρ) (by exact_mod_cast hWρ) (linkSet n lo' hi')
     convert h1
-  · have h1 := sum_outside_le hm hlo' hwide.le_box hq0 hq1 hβ hqt (by positivity) hwide.inBox
+  · have h1 := sum_outside_of_joinBound hm hw hsets hβ hqt (by positivity) hwide.inBox
       fun c hc ↦ hwired c (R + ρ + 2) (by omega) fun j ↦ hwide.mem_near hc j
     convert h1
 
-/-- **The conditional probability that a shell is not good**, with explicit constants. -/
-theorem mean_notGood_le_explicit {V E : Type*} [Fintype V] [DecidableEq V] [Fintype E]
-    [DecidableEq E] {S : E → Finset V} {ι : BoxLink n ↪ V} {j : BoxPlaq n ⊕ BoxLink n ↪ E}
-    (hbox : IsBox (boxSet n) S ι j) {τ : Fin 3} {m ρ R W a : ℕ} {lo hi lo' hi' : Fin 3 → ℕ}
-    (hm : 0 < m) (hR : 0 < R) (hW : 1 ≤ W) (hWρ : W + 1 ≤ ρ)
+/-- The bound with the numbers of the blocks inserted. -/
+private theorem badDual_numbers {τ : Fin 3} {m ρ R W a : ℕ} {lo hi lo' hi' : Fin 3 → ℕ}
     (hwide : IsWide τ m ρ R n lo hi lo' hi')
     (ha : ∀ j, hi' j / blockSide τ m j ≤ lo' j / blockSide τ m j + a)
-    {J s κ r β C₀ : ℝ} (hJ : 0 < J) (hs : 0 ≤ s) (hκ : 0 < κ) (hκJ : 2 * κ ≤ J) (hr : 0 ≤ r)
-    (hr1 : r < 1) (hrs : r ≤ 2 * (1 / m * s))
-    (hsmall : 24 * (Real.exp (2 * κ) * s) * (1 + (J - 2 * κ)) ≤ J - 2 * κ)
-    {P : E → ℝ} (hP0 : ∀ e, 0 ≤ P e) (hP1 : ∀ e, P e ≤ 1)
-    {q : BoxPlaq n → ℝ} (hq0 : ∀ p, 0 < q p) (hq1 : ∀ p, q p ≤ 1)
-    (hPq : ∀ p ∈ plaqsIn lo' hi', P (j (.inl p)) = q p)
-    (hPl : ∀ l ∈ linksIn lo' hi', P (j (.inr l)) = linkProb τ (Real.tanh (1 / m * J)) r l)
-    (hβ : 0 ≤ β) (hqt : ∀ p : BoxPlaq n, p.val.2 = τ → Real.exp (-(β / m)) ≤ 1 - q p)
-    (hC₀ : 0 ≤ C₀) (hfree : HasFreeDecay τ m lo' hi' q C₀ κ)
-    (hwired : HasWiredDecay τ m lo' hi' q C₀ κ)
-    (hsmall' : (1 + C₀ * Real.exp (2 * β)) * (24 * s * Real.exp (2 * (2 * κ))) *
-      blockSum κ ^ 3 ≤ 1 / 2) (η : Finset E) :
+    {J s κ β C₀ : ℝ} (hs : 0 ≤ s) (hκ : 0 < κ) (hC₀ : 0 ≤ C₀) :
     open scoped Classical in
-    mean S (outerValues ((cellsIn lo' hi').map j) P η) (fun O ↦
-      if innerPart j O ∩ (cellsIn lo' hi' \ cellsIn lo hi) ∈ goodShells lo hi lo' hi' then 0
-        else 1) ≤
+    (((linkSet n lo' hi').image (linkBlock τ m)).card *
+          (24 * s * Real.exp (2 * κ * (1 - ρ / 2)) + Real.exp (-(J * W))) +
+        (nearBlocks (n := n) τ m lo hi (ρ + 2 + R)).card *
+          (C₀ * Real.exp (-(κ * (R + ρ + 2 : ℕ))) * Real.exp β) +
+        ((1 + C₀ * Real.exp (2 * β)) * blockSum κ *
+          (nearBlocks (n := n) τ m lo hi (ρ + 2 + R)).card +
+          2 * (nearBlocks (n := n) τ m lo hi (ρ + 2)).card) * Real.exp (-(κ / 2 * R))) ≤
       (a + 1) ^ 3 * (24 * s * Real.exp (2 * κ * (1 - ρ / 2)) + Real.exp (-(J * W)) +
         C₀ * Real.exp (-(κ * (R + ρ + 2 : ℕ))) * Real.exp β +
         ((1 + C₀ * Real.exp (2 * β)) * blockSum κ + 2) * Real.exp (-(κ / 2 * R))) := by
   classical
-  have hm0 : (0 : ℝ) < m := Nat.cast_pos.2 hm
-  have hδ : 0 < Real.tanh (1 / m * J) := by
-    rw [Real.tanh_eq_sinh_div_cosh]
-    exact div_pos (Real.sinh_pos_iff.2 (by positivity)) (Real.cosh_pos _)
-  have h1 := mean_notGood_le hbox hm hR hwide.le hwide.le_box hwide.lt hwide.lower hwide.upper hP0
-    hP1
-    hq0 hq1 hPq (linkProb_nonneg' (Real.tanh_lt_one _).le hr) (linkProb_lt_one hδ hr1) hPl
-    (sum_isBadDual_le hm hR hW hWρ hwide hJ hs hκ hκJ hr hr1 hrs hsmall hq0 hq1 hβ hqt hC₀ hfree
-      hwired hsmall') η
   -- the numbers of blocks
   have hB := card_blocksIn_le (n := n) ha
   have hY : (nearBlocks (n := n) τ m lo hi (ρ + 2 + R)).card ≤ (a + 1) ^ 3 :=
@@ -323,7 +325,6 @@ theorem mean_notGood_le_explicit {V E : Type*} [Fintype V] [DecidableEq V] [Fint
   have hL' : (((linkSet n lo' hi').image (linkBlock τ m)).card : ℝ) ≤ (a + 1) ^ 3 := by
     exact_mod_cast hL
   have hM := blockSum_nonneg hκ.le
-  refine h1.trans ?_
   calc _ ≤ ((a : ℝ) + 1) ^ 3 *
           (24 * s * Real.exp (2 * κ * (1 - ρ / 2)) + Real.exp (-(J * W))) +
         ((a : ℝ) + 1) ^ 3 * (C₀ * Real.exp (-(κ * (R + ρ + 2 : ℕ))) * Real.exp β) +
@@ -389,6 +390,104 @@ private theorem shell_numbers {J β C₀ κ M s B : ℝ} {A N ρ : ℕ} (hκ : 0
           (G * (Real.exp κ * Real.exp (-(κ / 2 / 8 * N)))) := by gcongr
     _ = _ := by ring
 
+open scoped Classical in
+/-- **Bad shells are rare for the product law**, for any weight of the closed plaquettes with a
+bound for joined sets; and the bound is at least one for the smallest shells. The constants depend
+on `J`, `β`, `C₀`, `κ₁` and `A` only. -/
+theorem exists_badDual_le {J β C₀ κ₁ : ℝ} (hJ : 0 < J) (hβ : 0 ≤ β) (hC₀ : 0 ≤ C₀)
+    (hκ₁ : 0 < κ₁) (A : ℕ) : ∃ s₀ C c : ℝ, 0 < s₀ ∧ 0 < C ∧ 0 < c ∧
+      (∀ N : ℕ, 0 < N → N < 16 → 1 ≤ C * N ^ 3 * Real.exp (-(c * N))) ∧
+      ∀ (n lo hi lo' hi' : Fin 3 → ℕ) (τ : Fin 3) (m N : ℕ), 0 < m → 16 ≤ N →
+      (∀ j, lo j ≤ hi j) → (∀ j, hi' j ≤ n j) →
+      (∀ j, lo' j / blockSide τ m j + N ≤ lo j / blockSide τ m j) →
+      (∀ j, hi j / blockSide τ m j + N ≤ hi' j / blockSide τ m j) →
+      (∀ j, hi' j / blockSide τ m j ≤ lo' j / blockSide τ m j + A * N) →
+      ∀ s ∈ Set.Icc 0 s₀, ∀ r : ℝ, 0 ≤ r → r < 1 → r ≤ 2 * (1 / m * s) →
+      ∀ w : Finset (BoxPlaq n) → ℝ, (∀ O, 0 ≤ w O) → IsMultiplicative (subEnds lo' hi') w →
+      ∀ (t : BoxPlaq n → ℝ) (T : Finset (BoxPlaq n) → Option (BoxCube n) → Option (BoxCube n) → ℝ),
+      HasJoinBound lo' hi' w t T →
+      (∀ p : BoxPlaq n, p.val.2 = τ → Real.exp (-(β / m)) ≤ t p) →
+      JoinFreeDecay τ m lo' hi' T C₀ κ₁ → JoinWiredDecay τ m lo' hi' T C₀ κ₁ →
+      ∑ O₁ ∈ (plaqSet n lo' hi').powerset, ∑ O₂ ∈ (linkSet n lo' hi').powerset with
+          IsBadDual τ m (N / 8) (N / 8) lo hi lo' hi' O₁ O₂,
+          w O₁ * oddsWeight (linkOdds τ (Real.tanh (1 / m * J)) r) O₂ ≤
+        C * N ^ 3 * Real.exp (-(c * N)) *
+          ((∑ O ∈ (plaqSet n lo' hi').powerset, w O) * ∑ O ∈ (linkSet n lo' hi').powerset,
+            oddsWeight (linkOdds τ (Real.tanh (1 / m * J)) r) O) := by
+  set κ : ℝ := min κ₁ (J / 4) with hκdef
+  have hκ : 0 < κ := lt_min hκ₁ (by linarith)
+  have hκκ : κ ≤ κ₁ := min_le_left _ _
+  have hκJ : 4 * κ ≤ J := by have := min_le_right κ₁ (J / 4); linarith
+  set M := blockSum κ with hM
+  have hM0 : 0 ≤ M := blockSum_nonneg hκ.le
+  set B : ℝ := 1 + C₀ * Real.exp (2 * β) with hB
+  have hB0 : 0 < B := by positivity
+  -- the constant in the bound
+  set G : ℝ := 24 * Real.exp (2 * κ) + Real.exp J + C₀ * Real.exp β + (B * M + 2) with hG
+  have hG1 : 1 ≤ G := by
+    have h1 : 0 ≤ 24 * Real.exp (2 * κ) + Real.exp J + C₀ * Real.exp β + B * M := by positivity
+    rw [hG]
+    linarith
+  set a₁ : ℝ := (J - 2 * κ) / (24 * Real.exp (2 * κ) * (1 + (J - 2 * κ))) with ha₁
+  set a₂ : ℝ := 1 / (2 * (B * (24 * Real.exp (2 * (2 * κ))) * M ^ 3 + 1)) with ha₂
+  have hJκ : 0 < J - 2 * κ := by linarith
+  have hd₁ : 0 < 24 * Real.exp (2 * κ) * (1 + (J - 2 * κ)) := by positivity
+  have hd₂ : 0 < 2 * (B * (24 * Real.exp (2 * (2 * κ))) * M ^ 3 + 1) := by positivity
+  have hc : 0 < κ / 2 / 8 := by linarith
+  refine ⟨min 1 (min a₁ a₂), (A + 1 : ℝ) ^ 3 * (G * Real.exp κ), κ / 2 / 8,
+    lt_min one_pos (lt_min (div_pos hJκ hd₁) (div_pos one_pos hd₂)), by positivity, hc,
+      fun N hN hN16 ↦ ?_, ?_⟩
+  · have hN1 : (1 : ℝ) ≤ N := by exact_mod_cast hN
+    have h1 : 1 ≤ Real.exp κ * Real.exp (-(κ / 2 / 8 * N)) := by
+      rw [← Real.exp_add]
+      refine Real.one_le_exp ?_
+      have h2 : (N : ℝ) ≤ 16 := by exact_mod_cast hN16.le
+      nlinarith
+    have h2 : (1 : ℝ) ≤ (A + 1 : ℝ) ^ 3 := one_le_pow₀ (by
+      have := Nat.cast_nonneg (α := ℝ) A
+      linarith)
+    have h3 : (1 : ℝ) ≤ (N : ℝ) ^ 3 := one_le_pow₀ hN1
+    calc (1 : ℝ) = 1 * 1 * 1 * 1 := by norm_num
+      _ ≤ (A + 1 : ℝ) ^ 3 * G * (N : ℝ) ^ 3 * (Real.exp κ * Real.exp (-(κ / 2 / 8 * N))) := by
+          gcongr
+      _ = _ := by ring
+  intro n lo hi lo' hi' τ m N hm hN hle hbox hlower hupper hA s hs r hr hr1 hrs w hw hmul t T hsets
+    hqt hfree hwired
+  have hN1 : (1 : ℝ) ≤ N := by exact_mod_cast (by omega : 1 ≤ N)
+  have hs1 : s ≤ 1 := hs.2.trans (min_le_left _ _)
+  have hsa₁ : s ≤ a₁ := hs.2.trans ((min_le_right _ _).trans (min_le_left _ _))
+  have hsa₂ : s ≤ a₂ := hs.2.trans ((min_le_right _ _).trans (min_le_right _ _))
+  set ρ := N / 8 with hρ
+  have hρ2 : 2 ≤ ρ := by omega
+  have hwide : IsWide τ m ρ ρ n lo hi lo' hi' :=
+    ⟨hle, hbox, fun j ↦ by have := hlower j; omega, fun j ↦ by have := hupper j; omega⟩
+  have hfree' : JoinFreeDecay τ m lo' hi' T C₀ κ := fun c c' h1 h2 h3 ↦
+    (hfree c c' h1 h2 h3).trans (mul_le_mul_of_nonneg_left (Real.exp_le_exp.2
+      (neg_le_neg (mul_le_mul_of_nonneg_right hκκ dist_nonneg))) hC₀)
+  have hwired' : JoinWiredDecay τ m lo' hi' T C₀ κ := fun c k hk h1 ↦
+    (hwired c k hk h1).trans (mul_le_mul_of_nonneg_left (Real.exp_le_exp.2
+      (neg_le_neg (mul_le_mul_of_nonneg_right hκκ (Nat.cast_nonneg k)))) hC₀)
+  have hsm₁ : 24 * (Real.exp (2 * κ) * s) * (1 + (J - 2 * κ)) ≤ J - 2 * κ := by
+    have h1 := (le_div_iff₀ hd₁).1 hsa₁
+    linarith
+  have hsm₂ : B * (24 * s * Real.exp (2 * (2 * κ))) * M ^ 3 ≤ 1 / 2 := by
+    have h1 := (le_div_iff₀ hd₂).1 hsa₂
+    have h2 := hs.1
+    nlinarith
+  have hw0 : 0 ≤ (∑ O ∈ (plaqSet n lo' hi').powerset, w O) * ∑ O ∈ (linkSet n lo' hi').powerset,
+      oddsWeight (linkOdds τ (Real.tanh (1 / m * J)) r) O := by
+    have hδ : 0 < Real.tanh (1 / m * J) := by
+      have hm0 : (0 : ℝ) < m := Nat.cast_pos.2 hm
+      rw [Real.tanh_eq_sinh_div_cosh]
+      exact div_pos (Real.sinh_pos_iff.2 (by positivity)) (Real.cosh_pos _)
+    exact mul_nonneg (sum_nonneg fun O _ ↦ hw O) (sum_nonneg fun O _ ↦
+      oddsWeight_nonneg (linkOdds_nonneg hδ (Real.tanh_lt_one _).le hr hr1) O)
+  have h1 := sum_isBadDual_of_joinBound (W := ρ - 1) hm (by omega) (by omega) (by omega) hwide hJ
+    hs.1 hκ (by linarith) hr hr1 hrs hsm₁ hw hmul hsets hβ hqt hC₀ hfree' hwired' hsm₂
+  refine h1.trans (mul_le_mul_of_nonneg_right ?_ hw0)
+  refine (badDual_numbers hwide hA hs.1 hκ hC₀).trans ?_
+  exact shell_numbers hκ hκJ hC₀ hM0 hs1 hB0.le hρ2 (by omega) (by omega)
+
 /-- **Bad shells are rare**, for a box inside of a larger system, with any values of all elements of
 the system outside of `K'`. See the module docstring. -/
 theorem exists_notGood_le_of_isBox {J β C₀ κ₁ : ℝ} (hJ : 0 < J) (hβ : 0 ≤ β) (hC₀ : 0 ≤ C₀)
@@ -412,78 +511,32 @@ theorem exists_notGood_le_of_isBox {J β C₀ κ₁ : ℝ} (hJ : 0 < J) (hβ : 0
           if innerPart j O ∩ (cellsIn lo' hi' \ cellsIn lo hi) ∈ goodShells lo hi lo' hi' then 0
             else 1) ≤
         C * N ^ 3 * Real.exp (-(c * N)) := by
-  set κ : ℝ := min κ₁ (J / 4) with hκdef
-  have hκ : 0 < κ := lt_min hκ₁ (by linarith)
-  have hκκ : κ ≤ κ₁ := min_le_left _ _
-  have hκJ : 4 * κ ≤ J := by have := min_le_right κ₁ (J / 4); linarith
-  set M := blockSum κ with hM
-  have hM0 : 0 ≤ M := blockSum_nonneg hκ.le
-  set B : ℝ := 1 + C₀ * Real.exp (2 * β) with hB
-  have hB0 : 0 < B := by positivity
-  -- the constant in the bound
-  set G : ℝ := 24 * Real.exp (2 * κ) + Real.exp J + C₀ * Real.exp β + (B * M + 2) with hG
-  have hG1 : 1 ≤ G := by
-    have h1 : 0 ≤ 24 * Real.exp (2 * κ) + Real.exp J + C₀ * Real.exp β + B * M := by positivity
-    rw [hG]
-    linarith
-  set a₁ : ℝ := (J - 2 * κ) / (24 * Real.exp (2 * κ) * (1 + (J - 2 * κ))) with ha₁
-  set a₂ : ℝ := 1 / (2 * (B * (24 * Real.exp (2 * (2 * κ))) * M ^ 3 + 1)) with ha₂
-  have hJκ : 0 < J - 2 * κ := by linarith
-  have hd₁ : 0 < 24 * Real.exp (2 * κ) * (1 + (J - 2 * κ)) := by positivity
-  have hd₂ : 0 < 2 * (B * (24 * Real.exp (2 * (2 * κ))) * M ^ 3 + 1) := by positivity
-  have hc : 0 < κ / 2 / 8 := by linarith
-  refine ⟨min 1 (min a₁ a₂), (A + 1 : ℝ) ^ 3 * (G * Real.exp κ), κ / 2 / 8,
-    lt_min one_pos (lt_min (div_pos hJκ hd₁) (div_pos one_pos hd₂)), by positivity, hc, ?_⟩
+  obtain ⟨s₀, C, c, hs₀, hC, hc, hsmall, H⟩ := exists_badDual_le hJ hβ hC₀ hκ₁ A
+  refine ⟨s₀, C, c, hs₀, hC, hc, ?_⟩
   intro n lo hi lo' hi' V E _ _ _ _ S ι j hbox' τ m N hm hN hle hbox hlower hupper hA s hs r hr
     hr1 hrs P hP0 hP1 q hq0 hq1 hPq hPl hqt hfree hwired η
   classical
-  have hN1 : (1 : ℝ) ≤ N := by exact_mod_cast hN
-  have hs1 : s ≤ 1 := hs.2.trans (min_le_left _ _)
-  have hsa₁ : s ≤ a₁ := hs.2.trans ((min_le_right _ _).trans (min_le_left _ _))
-  have hsa₂ : s ≤ a₂ := hs.2.trans ((min_le_right _ _).trans (min_le_right _ _))
   by_cases hN16 : N < 16
   · -- small shells: the bound is at least one
     have hδ0 := outerValues_nonneg ((cellsIn (n := n) lo' hi').map j) hP0 η
     have hδ1 := outerValues_le_one ((cellsIn (n := n) lo' hi').map j) hP1 η
     refine ((SpinClusters.mean_mono (G := fun _ ↦ 1) hδ0 hδ1 fun O ↦ ?_).trans
-      (SpinClusters.mean_const hδ0 hδ1 1).le).trans ?_
-    · split_ifs <;> norm_num
-    · have h1 : 1 ≤ Real.exp κ * Real.exp (-(κ / 2 / 8 * N)) := by
-        rw [← Real.exp_add]
-        refine Real.one_le_exp ?_
-        have h2 : (N : ℝ) ≤ 16 := by exact_mod_cast hN16.le
-        nlinarith
-      have h2 : (1 : ℝ) ≤ (A + 1 : ℝ) ^ 3 := one_le_pow₀ (by
-        have := Nat.cast_nonneg (α := ℝ) A
-        linarith)
-      have h3 : (1 : ℝ) ≤ (N : ℝ) ^ 3 := one_le_pow₀ hN1
-      calc (1 : ℝ) = 1 * 1 * 1 * 1 := by norm_num
-        _ ≤ (A + 1 : ℝ) ^ 3 * G * (N : ℝ) ^ 3 * (Real.exp κ * Real.exp (-(κ / 2 / 8 * N))) := by
-            gcongr
-        _ = _ := by ring
-  -- large shells
-  set ρ := N / 8 with hρ
-  have hρ2 : 2 ≤ ρ := by omega
-  have hwide : IsWide τ m ρ ρ n lo hi lo' hi' :=
+      (SpinClusters.mean_const hδ0 hδ1 1).le).trans (hsmall N hN hN16)
+    split_ifs <;> norm_num
+  have hm0 : (0 : ℝ) < m := Nat.cast_pos.2 hm
+  have hδ : 0 < Real.tanh (1 / m * J) := by
+    rw [Real.tanh_eq_sinh_div_cosh]
+    exact div_pos (Real.sinh_pos_iff.2 (by positivity)) (Real.cosh_pos _)
+  have hwide : IsWide τ m (N / 8) (N / 8) n lo hi lo' hi' :=
     ⟨hle, hbox, fun j ↦ by have := hlower j; omega, fun j ↦ by have := hupper j; omega⟩
-  have hfree' : HasFreeDecay τ m lo' hi' q C₀ κ := fun c c' h1 h2 h3 ↦
-    (hfree c c' h1 h2 h3).trans (mul_le_mul_of_nonneg_left (Real.exp_le_exp.2
-      (neg_le_neg (mul_le_mul_of_nonneg_right hκκ dist_nonneg))) hC₀)
-  have hwired' : HasWiredDecay τ m lo' hi' q C₀ κ := fun c k hk h1 ↦
-    (hwired c k hk h1).trans (mul_le_mul_of_nonneg_left (Real.exp_le_exp.2
-      (neg_le_neg (mul_le_mul_of_nonneg_right hκκ (Nat.cast_nonneg k)))) hC₀)
-  have hsm₁ : 24 * (Real.exp (2 * κ) * s) * (1 + (J - 2 * κ)) ≤ J - 2 * κ := by
-    have h1 := (le_div_iff₀ hd₁).1 hsa₁
-    linarith
-  have hsm₂ : B * (24 * s * Real.exp (2 * (2 * κ))) * M ^ 3 ≤ 1 / 2 := by
-    have h1 := (le_div_iff₀ hd₂).1 hsa₂
-    have h2 := hs.1
-    nlinarith
-  have h1 := mean_notGood_le_explicit hbox' (W := ρ - 1) (a := A * N) hm (by omega) (by omega)
-    (by omega) hwide hA hJ hs.1 hκ (by linarith) hr hr1 hrs hsm₁ hP0 hP1 hq0 hq1 hPq hPl hβ hqt hC₀
-    hfree' hwired' hsm₂ η
-  refine le_trans (by convert h1) ?_
-  exact shell_numbers hκ hκJ hC₀ hM0 hs1 hB0.le hρ2 hN (by omega)
+  have hne₁ : ∀ p : BoxPlaq n, (subEnds lo' hi' p).Nonempty := fun p ↦ ⟨_, mem_insert_self _ _⟩
+  have h2 := H n lo hi lo' hi' τ m N hm (not_lt.1 hN16) hle hbox hlower hupper hA s hs r hr hr1 hrs
+    _ (clusterWeight_nonneg (closedOdds_nonneg hq0 hq1)) (isMultiplicative_clusterWeight hne₁ _)
+    _ _ (hasJoinBound_ising hwide.lt hbox hq0 hq1) hqt hfree hwired
+  have h1 := mean_notGood_le hbox' hm (by omega) hle hbox hwide.lt hwide.lower hwide.upper hP0 hP1
+    hq0 hq1 hPq (linkProb_nonneg' (Real.tanh_lt_one _).le hr) (linkProb_lt_one hδ hr1) hPl
+    (by convert h2 <;> rfl) η
+  convert h1
 
 /-- **Bad shells are rare**, for the box itself. See the module docstring. -/
 theorem exists_notGood_le {J β C₀ κ₁ : ℝ} (hJ : 0 < J) (hβ : 0 ≤ β) (hC₀ : 0 ≤ C₀) (hκ₁ : 0 < κ₁)
