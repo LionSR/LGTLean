@@ -296,6 +296,66 @@ theorem IsLinkBasis.IsInfiniteBlochMatrix.eq_or_le_of_mem_spectrumSet {K' : ℝ}
 
 end Limit
 
+/-- **The conditions on the coupling** hold for `θ ≤ x₁ a` with a number `x₁ > 0`. -/
+theorem exists_coupling_bound (D : ℕ) {K K' g : ℝ} (hK : 0 < K) (hK' : 0 < K') (hg : 0 < g)
+    (hK1 : blochConstant K D ≤ K') : ∃ x₁ > 0, ∀ {β : ℂ} {a θ : ℝ}, 0 < a → 0 < θ → θ ≤ x₁ * a →
+      ‖β‖ ≤ θ → IsUniformStrongCoupling (Fintype.card (Fin 2)) D (fundamentalCasimir (Fin 2)) a β
+          (1 / 2) ∧ K * (θ / a) * (3 + g) ≤ g / 2 ∧ 4 * (K * θ) ≤ bandGap a g ∧
+        Fintype.card (Directions D) * (K' * (θ / a)) ≤ min 1 (g / 4) ∧
+        Fintype.card (Directions D) * (K * (θ / a) * distanceSum D (1 / 8)) ≤ 1 / 8 := by
+  set n : ℝ := (Fintype.card (Directions D) : ℝ) with hn
+  have hn0 : 0 ≤ n := Nat.cast_nonneg _
+  have hgap : 0 < min 3 (g / 2) := lt_min three_pos (half_pos hg)
+  have hgap' : 0 < min 1 (g / 4) := lt_min one_pos (by positivity)
+  obtain ⟨x₁, hx₁', y1, y2, y3, y4⟩ : ∃ x₁ > 0,
+      x₁ ≤ 3 / (2560 * Real.exp 1 * (D + 1)) ∧ x₁ ≤ g / (2 * K * (3 + g)) ∧
+        x₁ ≤ min 3 (g / 2) / (4 * K) ∧ x₁ ≤ min 1 (g / 4) / ((n + 1) * K') :=
+    ⟨min (3 / (2560 * Real.exp 1 * (D + 1))) (min (g / (2 * K * (3 + g)))
+      (min (min 3 (g / 2) / (4 * K)) (min 1 (g / 4) / ((n + 1) * K')))),
+      lt_min (by positivity) (lt_min (by positivity) (lt_min (by positivity) (by positivity))),
+      min_le_left _ _, (min_le_right _ _).trans (min_le_left _ _),
+      (min_le_right _ _).trans ((min_le_right _ _).trans (min_le_left _ _)),
+      (min_le_right _ _).trans ((min_le_right _ _).trans (min_le_right _ _))⟩
+  refine ⟨x₁, hx₁', fun {β a θ} ha hθ hθx hβ ↦ ?_⟩
+  have hx : θ / a ≤ x₁ := (div_le_iff₀ ha).2 hθx
+  have hx0 : 0 ≤ θ / a := by positivity
+  have hθa : θ = θ / a * a := by field_simp
+  have e1 := hx.trans y1
+  have e2 := hx.trans y2
+  have e3 := hx.trans y3
+  have e4 := hx.trans y4
+  rw [le_div_iff₀ (by positivity)] at e1 e2 e3 e4
+  have hs : IsUniformStrongCoupling (Fintype.card (Fin 2)) D (fundamentalCasimir (Fin 2)) a β
+      (1 / 2) := by
+    refine ⟨by norm_num, by norm_num, ?_, ha, ?_⟩
+    · rw [fundamentalCasimir_two]; norm_num
+    · rw [fundamentalCasimir_two, Fintype.card_fin]
+      have h0 : ((D - 1 : ℕ) : ℝ) ≤ D + 1 := by
+        exact_mod_cast (Nat.sub_le D 1).trans (Nat.le_succ D)
+      have h1 : 160 * Real.exp 1 * ((2 : ℕ) : ℝ) * ((D - 1 : ℕ) : ℝ) * ‖β‖ ≤
+          320 * Real.exp 1 * (D + 1) * θ := by
+        have h2 := mul_le_mul h0 hβ (norm_nonneg _) (by positivity)
+        have h3 := mul_le_mul_of_nonneg_left h2 (by positivity : 0 ≤ 320 * Real.exp 1)
+        refine (le_of_eq ?_).trans (h3.trans (le_of_eq ?_)) <;> push_cast <;> ring
+      refine h1.trans ?_
+      have h3 := mul_le_mul_of_nonneg_right e1 ha.le
+      rw [hθa]
+      linarith
+  have m1 : K * (θ / a) * (3 + g) ≤ g / 2 := by linarith
+  have m2 : 4 * (K * θ) ≤ bandGap a g := by
+    have h3 := mul_le_mul_of_nonneg_right e3 ha.le
+    rw [bandGap, hθa]
+    linarith
+  have m5 : n * (K' * (θ / a)) ≤ min 1 (g / 4) := by
+    have h3 := mul_nonneg hK'.le hx0
+    linarith
+  have m3 : n * (K * (θ / a) * distanceSum D (1 / 8)) ≤ 1 / 8 := by
+    have h3 := mul_le_mul_of_nonneg_right hK1 hx0
+    have h4 := (mul_le_mul_of_nonneg_left h3 hn0).trans (m5.trans (min_le_left _ _))
+    rw [blochConstant] at h4
+    linarith
+  exact ⟨hs, m1, m2, m5, m3⟩
+
 /-- **The glueballs of `SU(2)` at strong coupling in infinite volume**, in every dimension `D`.
 There are an orthonormal basis `b` of the functions of a link and constants `x₀, K, K', g > 0` with
 the following property. Let `0 < a`, `0 < θ ≤ x₀ a` and `|β| ≤ θ`, and let
@@ -363,64 +423,16 @@ theorem exists_glueball_matrix_infinite [MeasurableSpace (specialUnitaryGroup (F
   have hK2 : K * distanceSum D (1 / 4) ≤ K' := le_add_of_nonneg_left hbl.le
   set n : ℝ := (Fintype.card (Directions D) : ℝ) with hn
   have hn0 : 0 ≤ n := Nat.cast_nonneg _
-  have hgap : 0 < min 3 (g / 2) := lt_min three_pos (half_pos hg)
-  have hgap' : 0 < min 1 (g / 4) := lt_min one_pos (by positivity)
-  obtain ⟨x₁, hx₁', e0, y1, y2, y3, y4⟩ : ∃ x₁ > 0, x₁ ≤ x₀ ∧
-      x₁ ≤ 3 / (2560 * Real.exp 1 * (D + 1)) ∧ x₁ ≤ g / (2 * K * (3 + g)) ∧
-        x₁ ≤ min 3 (g / 2) / (4 * K) ∧ x₁ ≤ min 1 (g / 4) / ((n + 1) * K') :=
-    ⟨min x₀ (min (3 / (2560 * Real.exp 1 * (D + 1))) (min (g / (2 * K * (3 + g)))
-      (min (min 3 (g / 2) / (4 * K)) (min 1 (g / 4) / ((n + 1) * K'))))),
-      lt_min hx₀ (lt_min (by positivity) (lt_min (by positivity)
-        (lt_min (by positivity) (by positivity)))),
-      min_le_left _ _, (min_le_right _ _).trans (min_le_left _ _),
-      (min_le_right _ _).trans ((min_le_right _ _).trans (min_le_left _ _)),
-      (min_le_right _ _).trans ((min_le_right _ _).trans ((min_le_right _ _).trans
-        (min_le_left _ _))),
-      (min_le_right _ _).trans ((min_le_right _ _).trans ((min_le_right _ _).trans
-        (min_le_right _ _)))⟩
-  refine ⟨b, C, o, hb, hR, x₁, K, K', g, hx₁', hK, hK', hg, ?_⟩
+  obtain ⟨x₁, hx₁, Hx⟩ := exists_coupling_bound D hK hK' hg hK1
+  refine ⟨b, C, o, hb, hR, min x₀ x₁, K, K', g, lt_min hx₀ hx₁, hK, hK', hg, ?_⟩
   intro β a θ ha hθ hθx hβ
-  have hx : θ / a ≤ x₁ := (div_le_iff₀ ha).2 hθx
-  have hx0 : 0 ≤ θ / a := by positivity
   have hθa : θ = θ / a * a := by field_simp
-  have e1 := hx.trans y1
-  have e2 := hx.trans y2
-  have e3 := hx.trans y3
-  have e4 := hx.trans y4
-  rw [le_div_iff₀ (by positivity)] at e1 e2 e3 e4
-  have hs : IsUniformStrongCoupling (Fintype.card (Fin 2)) D (fundamentalCasimir (Fin 2)) a β
-      (1 / 2) := by
-    refine ⟨by norm_num, by norm_num, ?_, ha, ?_⟩
-    · rw [fundamentalCasimir_two]; norm_num
-    · rw [fundamentalCasimir_two, Fintype.card_fin]
-      have h0 : ((D - 1 : ℕ) : ℝ) ≤ D + 1 := by
-        exact_mod_cast (Nat.sub_le D 1).trans (Nat.le_succ D)
-      have h1 : 160 * Real.exp 1 * ((2 : ℕ) : ℝ) * ((D - 1 : ℕ) : ℝ) * ‖β‖ ≤
-          320 * Real.exp 1 * (D + 1) * θ := by
-        have h2 := mul_le_mul h0 hβ (norm_nonneg _) (by positivity)
-        have h3 := mul_le_mul_of_nonneg_left h2 (by positivity : 0 ≤ 320 * Real.exp 1)
-        refine (le_of_eq ?_).trans (h3.trans (le_of_eq ?_)) <;> push_cast <;> ring
-      refine h1.trans ?_
-      have h3 := mul_le_mul_of_nonneg_right e1 ha.le
-      rw [hθa]
-      linarith
+  obtain ⟨hs, m1, m2, m5, m3⟩ := Hx ha hθ
+    (hθx.trans (mul_le_mul_of_nonneg_right (min_le_right _ _) ha.le)) hβ
   have hband : ∀ (L : ℕ) [NeZero L], 5 ≤ L → _ := fun L _ hL ↦
-    H (β := fun _ ↦ β) hL ha hθ (hθx.trans (mul_le_mul_of_nonneg_right e0 ha.le)) (fun _ ↦ hβ)
-      rfl
+    H (β := fun _ ↦ β) hL ha hθ
+      (hθx.trans (mul_le_mul_of_nonneg_right (min_le_left _ _) ha.le)) (fun _ ↦ hβ) rfl
   refine ⟨fun L _ hL ↦ hband L hL, ?_⟩
-  have m1 : K * (θ / a) * (3 + g) ≤ g / 2 := by linarith
-  have m2 : 4 * (K * θ) ≤ bandGap a g := by
-    have h3 := mul_le_mul_of_nonneg_right e3 ha.le
-    rw [bandGap, hθa]
-    linarith
-  have m5 : n * (K' * (θ / a)) ≤ min 1 (g / 4) := by
-    have h3 := mul_nonneg hK'.le hx0
-    linarith
-  have m3 : n * (K * (θ / a) * distanceSum D (1 / 8)) ≤ 1 / 8 := by
-    have h3 := mul_le_mul_of_nonneg_right hK1 hx0
-    have h4 := (mul_le_mul_of_nonneg_left h3 hn0).trans (m5.trans (min_le_left _ _))
-    rw [blochConstant] at h4
-    linarith
   have m4 : K * θ < 3 * a := by
     have h3 : bandGap a g ≤ a * 3 := mul_le_mul_of_nonneg_left (min_le_left _ _) ha.le
     have h4 : 0 < K * θ := mul_pos hK hθ

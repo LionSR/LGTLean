@@ -245,7 +245,7 @@ theorem norm_planeWave_sq_mem {B : ℝ}
 
 omit [MeasurableSpace (specialUnitaryGroup (Fin 2) ℂ)]
   [BorelSpace (specialUnitaryGroup (Fin 2) ℂ)] in
-private theorem eq_zero_of_sum_planeWave {B : ℝ}
+theorem eq_zero_of_sum_planeWave {B : ℝ}
     (hbd : ∀ φ : PlaquetteIndex L D → ℂ, 1 / 8 * ∑ p, ‖φ p‖ ^ 2 ≤ ‖∑ p, φ p • g' p‖ ^ 2 ∧
       ‖∑ p, φ p • g' p‖ ^ 2 ≤ B * ∑ p, ‖φ p‖ ^ 2) (χ : AddChar (Fin D → ZMod L) ℂ)
     (u : Directions D → ℂ) (hu : ∑ q, u q • ∑ x, χ x • g' (x, q) = 0) : u = 0 := by
