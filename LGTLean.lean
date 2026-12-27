@@ -1801,6 +1801,7 @@ import LGTLean.Net.GroundVectorExistence
 import LGTLean.Net.GroundVectorLimit
 import LGTLean.Net.GroupChains
 import LGTLean.Net.GroupClusters
+import LGTLean.Net.GroupDuality
 import LGTLean.Net.GroupFold
 import LGTLean.Net.GroupLaplacian
 import LGTLean.Net.GroupProjection
@@ -1917,6 +1918,7 @@ import LGTLean.Net.LinkHistories
 import LGTLean.Net.LinkHistorySum
 import LGTLean.Net.LinkPotential
 import LGTLean.Net.LinkRemoval
+import LGTLean.Net.LinkShielding
 import LGTLean.Net.LinkStep
 import LGTLean.Net.LinkingWeights
 import LGTLean.Net.LocalCore
