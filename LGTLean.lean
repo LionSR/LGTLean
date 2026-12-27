@@ -2123,6 +2123,7 @@ import LGTLean.Net.SiteProducts
 import LGTLean.Net.SiteRelabelling
 import LGTLean.Net.SiteTail
 import LGTLean.Net.SmearedOperator
+import LGTLean.Net.SpaceTimeSharpness
 import LGTLean.Net.SpaceTimeTorus
 import LGTLean.Net.SparseGraph
 import LGTLean.Net.SpectralSubspace
@@ -2180,6 +2181,7 @@ import LGTLean.Net.TwistedComparison
 import LGTLean.Net.TwoBoxes
 import LGTLean.Net.TwoPhaseShift
 import LGTLean.Net.UniformCutoff
+import LGTLean.Net.UniformDecay
 import LGTLean.Net.UniformSharpness
 import LGTLean.Net.UnitaryCenter
 import LGTLean.Net.UnitaryEquivalence
