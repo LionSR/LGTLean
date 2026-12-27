@@ -30,6 +30,7 @@ import LGTLean.Examples.AbelianBoxDecay
 import LGTLean.Examples.AbelianChargedTraces
 import LGTLean.Examples.AbelianClusterTraces
 import LGTLean.Examples.AbelianFirstOrder
+import LGTLean.Examples.AbelianGroundState
 import LGTLean.Examples.AbelianLocalOperators
 import LGTLean.Examples.AbelianOrderEnds
 import LGTLean.Examples.AbelianPlane.CharacterShifts
