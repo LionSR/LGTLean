@@ -64,11 +64,13 @@ import LGTLean.Examples.BosonicLinkPhases
 import LGTLean.Examples.BoundaryDecay
 import LGTLean.Examples.BoxDecay
 import LGTLean.Examples.BoxDualDecay
+import LGTLean.Examples.CellChessboard
 import LGTLean.Examples.ChargeConjugation
 import LGTLean.Examples.ChargeDecay
 import LGTLean.Examples.ChargeDecayTorus
 import LGTLean.Examples.CircleCriticalCoupling
 import LGTLean.Examples.CircleDeconfinement
+import LGTLean.Examples.CircleLaw
 import LGTLean.Examples.CircleMonotone
 import LGTLean.Examples.CircleTrace
 import LGTLean.Examples.ClassPreservingWilsonLoops
@@ -339,8 +341,13 @@ import LGTLean.Examples.MasslessVacuaInfinite
 import LGTLean.Examples.MasslessVacuaSquare
 import LGTLean.Examples.MasslessVacuaTorus
 import LGTLean.Examples.MasslessWalls
+import LGTLean.Examples.MatterBadCells
+import LGTLean.Examples.MatterCells
 import LGTLean.Examples.MatterClustering
 import LGTLean.Examples.MatterLatticePlanar
+import LGTLean.Examples.MatterPhases
+import LGTLean.Examples.MatterPressure
+import LGTLean.Examples.MatterReflections
 import LGTLean.Examples.MesonBand
 import LGTLean.Examples.MesonEnergies
 import LGTLean.Examples.MesonFlatBand
@@ -2407,6 +2414,7 @@ import LGTLean.Net.VacuumLimitSpectrum
 import LGTLean.Net.VacuumPenalty
 import LGTLean.Net.ValenceBondCubic
 import LGTLean.Net.ValenceBondIndependence
+import LGTLean.Net.VariableRates
 import LGTLean.Net.VariationalPrinciple
 import LGTLean.Net.VectorizedThermal
 import LGTLean.Net.WeakLimit
