@@ -45,8 +45,12 @@ side is `LGT.AbelianPotts.HasTopologicalOrder.hasBoundedPotential`. The states o
 `LGT.AbelianPotts.exists_corner_eq_end`; its ratio is the same one, since there is topological order
 on one side of it only.
 
-**Not covered.** The point `a = λ b`; how `σ`, `σ'` and the gap depend on the couplings; an upper
-bound for the energy of two static charges for `a > λ b`, and its limit at large distances for
+The energy of two static charges at the distance `r` is at most `2 a r` above the lowest one on
+every torus and for all `a, b > 0` (`LGT.AbelianPotts.exists_charged_energy_le`), so for `a > λ b`
+the potential is linear from both sides.
+
+**Not covered.** The point `a = λ b`; how `σ`, `σ'` and the gap depend on the couplings; the limits
+of the energy of two static charges, divided by the distance for `a > λ b`, and itself for
 `a < λ b`; other ground states of the infinite plane than the limits of the levels on the tori;
 groups that are not abelian, and three space dimensions. The electric term is the projection on
 zero flux, not a Casimir operator. The order from which on the theorem holds is not computed, and

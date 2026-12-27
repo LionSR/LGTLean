@@ -1824,6 +1824,7 @@ import LGTLean.Net.Feshbach.Resolvent
 import LGTLean.Net.Feshbach.SecondOrder
 import LGTLean.Net.Feshbach.SecondOrderEigenvalues
 import LGTLean.Net.Feshbach.SelfEnergy
+import LGTLean.Net.FewLinkTwists
 import LGTLean.Net.FieldResponse
 import LGTLean.Net.FilterTail
 import LGTLean.Net.FilteredBasis
