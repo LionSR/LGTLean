@@ -118,21 +118,17 @@ theorem trace_expC_mul (a b J h : ℝ) : (expC G L a b J h * expC G L a b J h).t
   ext i j
   simp [expC, Matrix.mul_apply]
 
-/-- **Two local operators decouple**, for the Hamiltonian. -/
-theorem exists_twoPoint_ins {a' b J κ : ℝ}
-    (H : SpaceTime.HasDecay (Dual G) 2 a' b κ) (ha' : 0 < a') (hb : 0 < b) (hJ : 0 < J)
-    (hκ : 0 < κ) : ∃ h₀ c : ℝ, 0 < h₀ ∧ 0 < c ∧ ∃ L₀ : ℕ, ∀ (L : ℕ) [NeZero L], L₀ ≤ L →
-      ∀ a ∈ Set.Ioc 0 a', ∀ h ∈ Set.Icc 0 h₀, ∀ v : ZMod L × ZMod L,
-        ∀ (u₁ u₂ : TorusLink L L → Dual G) (f₁ f₂ : TorusLink L L → G),
-        (∀ e, u₁ e ≠ 1 → IsNearLink v (L / 10 - 2) e) →
-        (∀ e, u₂ e ≠ 1 → IsNearLink v (L / 10 - 2) e) →
-        (∀ e, f₁ e ≠ 1 → IsNearLink v (L / 10 - 2) e) →
-        (∀ e, f₂ e ≠ 1 → IsNearLink v (L / 10 - 2) e) →
-        ‖twoPoint a b J h (insMatrix u₁ f₁) (insMatrix u₂ f₂) -
-          twoPoint a b J h (insMatrix u₁ f₁) 1 * twoPoint a b J h 1 (insMatrix u₂ f₂)‖ ≤
-            Real.exp (-(c * L)) := by
-  obtain ⟨h₀, c, hh₀, hc, L₀, key⟩ := exists_decoupling H ha' hb hJ hκ
-  refine ⟨h₀, c, hh₀, hc, L₀, fun L _ hL a ha h hh v u₁ u₂ f₁ f₂ hu₁ hu₂ hf₁ hf₂ ↦ ?_⟩
+/-- **The means of the clusters converge to those of the Hamiltonian**, as the time step tends to
+zero. -/
+theorem tendsto_cmean_ins {a b J h : ℝ} (ha : 0 < a) (hb : 0 < b) (hJ : 0 < J) (hh : 0 ≤ h)
+    (u₁ u₂ : TorusLink L L → Dual G) (f₁ f₂ : TorusLink L L → G) :
+    Tendsto (fun m : ℕ ↦ GroupClusters.cmean
+      (CubicCells.torusFactor (Z2.timeSides L (2 * L * (m + 1) - 1)) (Additive G))
+        (torusProb (Fintype.card G) a b J h ((m : ℝ) + 1))
+          (GroupClusters.ins (CubicCells.torusHom _ (Additive G))
+            (shiftCond (Pi.mulSingle 0 f₁ * Pi.mulSingle (L * (m + 1)) f₂))
+            (pathChar L _ (Pi.mulSingle 0 u₁ * Pi.mulSingle (L * (m + 1)) u₂)))) atTop
+      (𝓝 (twoPoint a b J h (insMatrix u₁ f₁) (insMatrix u₂ f₂))) := by
   set M := fieldMatrix G L a b J h with hM
   let S : ℕ → Matrix (TorusLink L L → G) (TorusLink L L → G) ℂ := fun m ↦
     stepC G L (a / ((m : ℝ) + 1)) (b / ((m : ℝ) + 1)) (J / ((m : ℝ) + 1)) (h / ((m : ℝ) + 1))
@@ -163,36 +159,41 @@ theorem exists_twoPoint_ins {a' b J κ : ℝ}
     have h2 : Continuous fun E : Matrix (TorusLink L L → G) (TorusLink L L → G) ℂ ↦
         (E * E).trace := by fun_prop
     exact ((h1.tendsto _).comp hlim).div ((h2.tendsto _).comp hlim) hZ
-  refine le_of_tendsto_of_frequently (((htwo (insMatrix u₁ f₁) (insMatrix u₂ f₂)).sub
-    ((htwo (insMatrix u₁ f₁) 1).mul (htwo 1 (insMatrix u₂ f₂)))).norm)
-    ((key L hL).mono fun m hm ↦ ?_)
-  have h1 := hm a ha h hh v u₁ u₂ f₁ f₂ hu₁ hu₂ hf₁ hf₂
+  refine (htwo _ _).congr fun m ↦ ?_
   have hN : 0 < L * (m + 1) := by positivity
   have hr : (0 : ℝ) < (m : ℝ) + 1 := by positivity
-  -- the traces as means
-  have htr : ∀ (u₁ u₂ : TorusLink L L → Dual G) (f₁ f₂ : TorusLink L L → G),
-      (insMatrix u₁ f₁ * S m ^ (L * (m + 1)) * (insMatrix u₂ f₂ * S m ^ (L * (m + 1)))).trace /
-        (S m ^ (L * (m + 1)) * S m ^ (L * (m + 1))).trace =
-      GroupClusters.cmean (CubicCells.torusFactor (Z2.timeSides L (2 * L * (m + 1) - 1))
-        (Additive G)) (torusProb (Fintype.card G) a b J h ((m : ℝ) + 1))
-          (GroupClusters.ins (CubicCells.torusHom _ (Additive G))
-            (shiftCond (Pi.mulSingle 0 f₁ * Pi.mulSingle (L * (m + 1)) f₂))
-            (pathChar L _ (Pi.mulSingle 0 u₁ * Pi.mulSingle (L * (m + 1)) u₂))) :=
-    fun u₁ u₂ f₁ f₂ ↦ by
-      have hn : 0 < 2 * L * (m + 1) - 1 := by rw [mul_assoc]; omega
-      rw [← trace_insertions hn ha.1 hb hJ hh.1 hr, mul_assoc 2 L, insProduct_two hN,
-        show 2 * (L * (m + 1)) - 1 + 1 = L * (m + 1) + L * (m + 1) by omega, pow_add]
-  have e1 := htr u₁ u₂ f₁ f₂
-  have e2 := htr u₁ 1 f₁ 1
-  have e3 := htr 1 u₂ 1 f₂
-  have g1 : ∀ {A : Type} [Monoid A] (i : ℕ) (x : A),
-      (Pi.mulSingle 0 x * Pi.mulSingle i 1 : ℕ → A) = Pi.mulSingle 0 x := fun i x ↦ by simp
-  have g2 : ∀ {A : Type} [Monoid A] (i : ℕ) (x : A),
-      (Pi.mulSingle 0 1 * Pi.mulSingle i x : ℕ → A) = Pi.mulSingle i x := fun i x ↦ by simp
-  rw [insMatrix_one, g1, g1] at e2
-  rw [insMatrix_one, g2, g2] at e3
-  rw [e1, e2, e3]
-  exact h1
+  have hn : 0 < 2 * L * (m + 1) - 1 := by rw [mul_assoc]; omega
+  rw [← trace_insertions hn ha hb hJ hh hr, mul_assoc 2 L, insProduct_two hN,
+    show 2 * (L * (m + 1)) - 1 + 1 = L * (m + 1) + L * (m + 1) by omega, pow_add]
+
+theorem mulSingle_mul_one {A : Type} [Monoid A] (i : ℕ) (x : A) :
+    (Pi.mulSingle 0 x * Pi.mulSingle i 1 : ℕ → A) = Pi.mulSingle 0 x := by simp
+
+theorem mulSingle_one_mul {A : Type} [Monoid A] (i : ℕ) (x : A) :
+    (Pi.mulSingle 0 1 * Pi.mulSingle i x : ℕ → A) = Pi.mulSingle i x := by simp
+
+/-- **Two local operators decouple**, for the Hamiltonian. -/
+theorem exists_twoPoint_ins {a' b J κ : ℝ}
+    (H : SpaceTime.HasDecay (Dual G) 2 a' b κ) (ha' : 0 < a') (hb : 0 < b) (hJ : 0 < J)
+    (hκ : 0 < κ) : ∃ h₀ c : ℝ, 0 < h₀ ∧ 0 < c ∧ ∃ L₀ : ℕ, ∀ (L : ℕ) [NeZero L], L₀ ≤ L →
+      ∀ a ∈ Set.Ioc 0 a', ∀ h ∈ Set.Icc 0 h₀, ∀ v : ZMod L × ZMod L,
+        ∀ (u₁ u₂ : TorusLink L L → Dual G) (f₁ f₂ : TorusLink L L → G),
+        (∀ e, u₁ e ≠ 1 → IsNearLink v (L / 10 - 2) e) →
+        (∀ e, u₂ e ≠ 1 → IsNearLink v (L / 10 - 2) e) →
+        (∀ e, f₁ e ≠ 1 → IsNearLink v (L / 10 - 2) e) →
+        (∀ e, f₂ e ≠ 1 → IsNearLink v (L / 10 - 2) e) →
+        ‖twoPoint a b J h (insMatrix u₁ f₁) (insMatrix u₂ f₂) -
+          twoPoint a b J h (insMatrix u₁ f₁) 1 * twoPoint a b J h 1 (insMatrix u₂ f₂)‖ ≤
+            Real.exp (-(c * L)) := by
+  obtain ⟨h₀, c, hh₀, hc, L₀, key⟩ := exists_decoupling H ha' hb hJ hκ
+  refine ⟨h₀, c, hh₀, hc, L₀, fun L _ hL a ha h hh v u₁ u₂ f₁ f₂ hu₁ hu₂ hf₁ hf₂ ↦ ?_⟩
+  have h1 := tendsto_cmean_ins (L := L) ha.1 hb hJ hh.1 u₁ u₂ f₁ f₂
+  have h2 := tendsto_cmean_ins (L := L) ha.1 hb hJ hh.1 u₁ 1 f₁ 1
+  have h3 := tendsto_cmean_ins (L := L) ha.1 hb hJ hh.1 1 u₂ 1 f₂
+  simp only [insMatrix_one, mulSingle_mul_one] at h2
+  simp only [insMatrix_one, mulSingle_one_mul] at h3
+  exact le_of_tendsto_of_frequently (h1.sub (h2.mul h3)).norm
+    ((key L hL).mono fun m hm ↦ hm a ha h hh v u₁ u₂ f₁ f₂ hu₁ hu₂ hf₁ hf₂)
 
 /-! ### Products of characters and translations -/
 
@@ -358,12 +359,20 @@ theorem AreLowLevels.mono {a b J h C c c' g g' E₀ : ℝ} {E : Fin (Fintype.car
   · obtain ⟨x, h4, h5⟩ := h3 φ hφ μ hμ
     exact ⟨x, h4, h5.imp_right fun h6 ↦ by linarith⟩
 
-/-- **The levels, the gap and the local operators in two fields**, for decaying clusters of the dual
-Potts model. -/
-theorem exists_orderedLevels {a' b J κ : ℝ}
+/-- **The levels and the products of characters and translations**: `q²` orthonormal low levels in
+which `X(u, f)`, for `u` and `f` in a square with the side `L / 8`, is the multiple
+`Tr(X e^{-2LH}) / Tr e^{-2LH}` of the identity up to `e^{-c L}`. -/
+theorem exists_shiftLevels {a' b J κ : ℝ}
     (H : SpaceTime.HasDecay (Dual G) 2 a' b κ) (ha' : 0 < a') (hb : 0 < b) (hJ : 0 < J)
     (hκ : 0 < κ) : ∃ h₀ c : ℝ, 0 < h₀ ∧ 0 < c ∧ ∃ L₀ : ℕ, ∀ (L : ℕ) [NeZero L], L₀ ≤ L →
-      ∀ a ∈ Set.Ioc 0 a', ∀ h ∈ Set.Icc 0 h₀, HasOrderedLevels G L a b J h 1 c c := by
+      ∀ a ∈ Set.Ioc 0 a', ∀ h ∈ Set.Icc 0 h₀, ∃ (E₀ : ℝ) (E : Fin (Fintype.card G ^ 2) → ℝ)
+        (ψ : Fin (Fintype.card G ^ 2) → (TorusLink L L → G) → ℂ),
+        (∀ i j, dot (ψ i) (ψ j) = if i = j then 1 else 0) ∧
+        AreLowLevels G L a b J h 1 c c E₀ E ψ ∧
+        ∀ (v : ZMod L × ZMod L) (u : TorusLink L L → Dual G) (f : TorusLink L L → G),
+          (∀ e, u e ≠ 1 → IsInSquare v e) → (∀ e, f e ≠ 1 → IsInSquare v e) → ∀ i j,
+            ‖dot (ψ i) (AbelianPotts.linkShift u f (ψ j)) -
+              if i = j then twoPoint a b J h (insMatrix u f) 1 else 0‖ ≤ Real.exp (-(c * L)) := by
   obtain ⟨h₁, c₁, hh₁, hc₁, L₁, hlev⟩ := exists_matrixLevels H ha' hb hJ hκ
   obtain ⟨h₂, c₂, hh₂, hc₂, L₂, hdec⟩ := exists_twoPoint_ins H ha' hb hJ hκ
   set q : ℝ := (Fintype.card G : ℝ) with hq
@@ -386,9 +395,9 @@ theorem exists_orderedLevels {a' b J κ : ℝ}
   set σ := (S.equivFinOfCardEq hcard).symm with hσ
   -- one product of characters and a translation
   have hone : ∀ (v : ZMod L × ZMod L) (u : TorusLink L L → Dual G) (f : TorusLink L L → G),
-      (∀ e, u e ≠ 1 → IsInSquare v e) → (∀ e, f e ≠ 1 → IsInSquare v e) → ∃ m : ℂ,
+      (∀ e, u e ≠ 1 → IsInSquare v e) → (∀ e, f e ≠ 1 → IsInSquare v e) →
       ∀ i ∈ S, ∀ j ∈ S, ‖TraceSpectrum.levelElement hM (insMatrix u f) i j -
-        if i = j then m else 0‖ ≤ Real.exp (-(c₂ / 4 * L)) := fun v u f hu hf ↦ by
+        if i = j then twoPoint a b J h (insMatrix u f) 1 else 0‖ ≤ Real.exp (-(c₂ / 4 * L)) := fun v u f hu hf ↦ by
     have h1 := hdec L hL2 a ha h ⟨hh.1, hh.2.trans (min_le_right _ _)⟩ _ u u⁻¹ f f⁻¹
       (fun e he ↦ (hu e he).isNearLink hL4) (fun e he ↦ (hu e fun h2 ↦ he (by
         rw [Pi.inv_apply, h2, inv_one])).isNearLink hL4) (fun e he ↦ (hf e he).isNearLink hL4)
@@ -400,8 +409,11 @@ theorem exists_orderedLevels {a' b J κ : ℝ}
         norm_linkPhase, one_mul]
       exact h1
     simp only [twoPoint, Matrix.one_mul] at h2
-    refine ⟨(insMatrix u f * expC G L a b J h * expC G L a b J h).trace /
-      (expC G L a b J h * expC G L a b J h).trace, fun i hi j hj ↦ ?_⟩
+    have hmean : twoPoint a b J h (insMatrix u f) 1 =
+        (insMatrix u f * expC G L a b J h * expC G L a b J h).trace /
+          (expC G L a b J h * expC G L a b J h).trace := by rw [twoPoint, Matrix.one_mul]
+    rw [hmean]
+    intro i hi j hj
     · have h3 := TraceSpectrum.weight_mul_norm_sub_le hM (t := L) (T := expC G L a b J h) rfl h2 i j
       set X := ‖TraceSpectrum.levelElement hM (insMatrix u f) i j - if i = j then _ else 0‖ with hX
       have h4 : ∀ k, Real.exp (L * hM.eigenvalues k) =
@@ -439,52 +451,70 @@ theorem exists_orderedLevels {a' b J κ : ℝ}
     rw [TraceSpectrum.levelElement_apply]
     rfl
   refine ⟨_, _, _, fun i j ↦ ?_, hlow.mono zero_le_one (min_le_left _ _) (min_le_left _ _),
-    fun v R A hR hA ↦ ?_⟩
+    fun v u f hu hf i j ↦ ?_⟩
   · have h1 := hdot 1 (σ i) (σ j)
     rw [Matrix.one_mulVec, TraceSpectrum.levelElement_one, Matrix.one_apply] at h1
     rw [h1]
     simp only [Subtype.val_inj, σ.injective.eq_iff]
-  · have h0 : ∀ {X : Type} [Group X] [Fintype X] [DecidableEq X]
-        (x : {e // e ∈ R} → X) (e : TorusLink L L), withValues R x 1 e ≠ 1 →
-          IsInSquare v e := fun x e he ↦ by
-      by_contra h1
-      exact he (withValues_of_notMem _ _ fun h2 ↦ h1 (hR e h2))
-    choose m hm using fun p : ({e // e ∈ R} → G) × ({e // e ∈ R} → Dual G) ↦
-      hone v (withValues R p.2 1) (withValues R p.1 1) (h0 p.2) (h0 p.1)
-    refine ⟨∑ p : ({e // e ∈ R} → G) × ({e // e ∈ R} → Dual G), shiftCoeff R A p.1 p.2 * m p,
-      fun i j ↦ ?_⟩
-    have h1 : dot (hM.complexEigenfunction (σ i))
-        (localOperator R A (hM.complexEigenfunction (σ j))) =
-          ∑ p : ({e // e ∈ R} → G) × ({e // e ∈ R} → Dual G), shiftCoeff R A p.1 p.2 *
-          TraceSpectrum.levelElement hM
-            (insMatrix (withValues R p.2 1) (withValues R p.1 1)) (σ i) (σ j) := by
-      rw [localOperator_eq_sum, ← Fintype.sum_prod_type' fun k χ ↦ shiftCoeff R A k χ •
-        AbelianPotts.linkShift (withValues R χ 1) (withValues R k 1)
-          (hM.complexEigenfunction (σ j)), dot_sum_smul]
-      refine sum_congr rfl fun p _ ↦ ?_
-      rw [← insMatrix_mulVec, hdot]
-    have h2 : (if i = j then
-        ∑ p : ({e // e ∈ R} → G) × ({e // e ∈ R} → Dual G), shiftCoeff R A p.1 p.2 * m p
-          else 0) =
-        ∑ p : ({e // e ∈ R} → G) × ({e // e ∈ R} → Dual G), shiftCoeff R A p.1 p.2 *
-          if (σ i : TorusLink L L → G) = σ j then m p else 0 := by
-      simp only [Subtype.val_inj, σ.injective.eq_iff]
-      split_ifs <;> simp
-    rw [h1, h2, ← sum_sub_distrib]
-    refine (norm_sum_le _ _).trans ((sum_le_card_nsmul _ _ (Real.exp (-(c * L)))
-      fun p _ ↦ ?_).trans_eq ?_)
-    · rw [← mul_sub, norm_mul]
-      refine (mul_le_mul (norm_shiftCoeff_le hA _ _) (hm p _ (σ i).property _ (σ j).property)
-        (norm_nonneg _) zero_le_one).trans ?_
-      rw [one_mul]
-      have : c ≤ c₂ / 4 := min_le_right _ _
+  · rw [← insMatrix_mulVec, hdot]
+    refine le_trans (le_of_eq ?_) ((hone v u f hu hf _ (σ i).property _ (σ j).property).trans ?_)
+    · simp only [Subtype.val_inj, σ.injective.eq_iff]
+    · have : c ≤ c₂ / 4 := min_le_right _ _
       gcongr
-    · have h3 : Fintype.card (Dual G) = Fintype.card G := by
-        rw [AddChar.card_eq, Fintype.card_additive]
-      rw [card_univ, Fintype.card_prod, Fintype.card_fun, Fintype.card_fun, h3, Fintype.card_coe,
-        nsmul_eq_mul, two_mul, pow_add]
-      push_cast
-      rfl
+
+/-- A local operator in functions in which the products of characters and translations are nearly
+multiples of the identity. -/
+theorem exists_norm_localOperator_sub_le {ν : Type*} {ψ : ν → (TorusLink L L → G) → ℂ} {ε : ℝ}
+    {v : ZMod L × ZMod L} [DecidableEq ν]
+    {M : (TorusLink L L → Dual G) → (TorusLink L L → G) → ℂ}
+    (h : ∀ (u : TorusLink L L → Dual G) (f : TorusLink L L → G), (∀ e, u e ≠ 1 → IsInSquare v e) →
+      (∀ e, f e ≠ 1 → IsInSquare v e) → ∀ i j,
+        ‖dot (ψ i) (AbelianPotts.linkShift u f (ψ j)) - if i = j then M u f else 0‖ ≤ ε)
+    {R : Finset (TorusLink L L)} {A : ({e // e ∈ R} → G) → ({e // e ∈ R} → G) → ℂ}
+    (hR : ∀ e ∈ R, IsInSquare v e) (hA : ∀ x y, ‖A x y‖ ≤ 1) : ∃ m : ℂ, ∀ i j,
+      ‖dot (ψ i) (localOperator R A (ψ j)) - if i = j then m else 0‖ ≤
+        (Fintype.card G : ℝ) ^ (2 * R.card) * ε := by
+  have h0 : ∀ {X : Type} [Group X] [Fintype X] [DecidableEq X]
+      (x : {e // e ∈ R} → X) (e : TorusLink L L), withValues R x 1 e ≠ 1 →
+        IsInSquare v e := fun x e he ↦ by
+    by_contra h1
+    exact he (withValues_of_notMem _ _ fun h2 ↦ h1 (hR e h2))
+  refine ⟨∑ p : ({e // e ∈ R} → G) × ({e // e ∈ R} → Dual G), shiftCoeff R A p.1 p.2 *
+    M (withValues R p.2 1) (withValues R p.1 1), fun i j ↦ ?_⟩
+  have h1 : dot (ψ i) (localOperator R A (ψ j)) =
+      ∑ p : ({e // e ∈ R} → G) × ({e // e ∈ R} → Dual G), shiftCoeff R A p.1 p.2 *
+        dot (ψ i) (AbelianPotts.linkShift (withValues R p.2 1) (withValues R p.1 1) (ψ j)) := by
+    rw [localOperator_eq_sum, ← Fintype.sum_prod_type' fun k χ ↦ shiftCoeff R A k χ •
+      AbelianPotts.linkShift (withValues R χ 1) (withValues R k 1) (ψ j), dot_sum_smul]
+  have h2 : (if i = j then
+      ∑ p : ({e // e ∈ R} → G) × ({e // e ∈ R} → Dual G), shiftCoeff R A p.1 p.2 *
+        M (withValues R p.2 1) (withValues R p.1 1) else 0) =
+      ∑ p : ({e // e ∈ R} → G) × ({e // e ∈ R} → Dual G), shiftCoeff R A p.1 p.2 *
+        if i = j then M (withValues R p.2 1) (withValues R p.1 1) else 0 := by
+    split_ifs <;> simp
+  rw [h1, h2, ← sum_sub_distrib]
+  refine (norm_sum_le _ _).trans ((sum_le_card_nsmul _ _ ε fun p _ ↦ ?_).trans_eq ?_)
+  · rw [← mul_sub, norm_mul]
+    refine (mul_le_mul (norm_shiftCoeff_le hA _ _) (h _ _ (h0 p.2) (h0 p.1) i j)
+      (norm_nonneg _) zero_le_one).trans_eq (one_mul _)
+  · have h3 : Fintype.card (Dual G) = Fintype.card G := by
+      rw [AddChar.card_eq, Fintype.card_additive]
+    rw [card_univ, Fintype.card_prod, Fintype.card_fun, Fintype.card_fun, h3, Fintype.card_coe,
+      nsmul_eq_mul, two_mul, pow_add]
+    push_cast
+    rfl
+
+/-- **The levels, the gap and the local operators in two fields**, for decaying clusters of the dual
+Potts model. -/
+theorem exists_orderedLevels {a' b J κ : ℝ}
+    (H : SpaceTime.HasDecay (Dual G) 2 a' b κ) (ha' : 0 < a') (hb : 0 < b) (hJ : 0 < J)
+    (hκ : 0 < κ) : ∃ h₀ c : ℝ, 0 < h₀ ∧ 0 < c ∧ ∃ L₀ : ℕ, ∀ (L : ℕ) [NeZero L], L₀ ≤ L →
+      ∀ a ∈ Set.Ioc 0 a', ∀ h ∈ Set.Icc 0 h₀, HasOrderedLevels G L a b J h 1 c c := by
+  obtain ⟨h₀, c, hh₀, hc, L₀, hlev⟩ := exists_shiftLevels H ha' hb hJ hκ
+  refine ⟨h₀, c, hh₀, hc, L₀, fun L _ hL a ha h hh ↦ ?_⟩
+  obtain ⟨E₀, E, ψ, h0, h1, h2⟩ := hlev L hL a ha h hh
+  exact ⟨E₀, E, ψ, h0, h1, fun v R A hR hA ↦ exists_norm_localOperator_sub_le
+    (M := fun u f ↦ twoPoint a b J h (insMatrix u f) 1) (h2 v) hR hA⟩
 
 variable (G) in
 /-- **Topological order in two fields up to the critical point, for every finite abelian gauge
