@@ -61,11 +61,13 @@ Let `N = L²`, `E` the set of the `2N` links. On the functions of `g ∈ G^E`
 
 ### 3.2 Cells, reflection positivity and the chessboard estimate
 
-A *cell* is a pair `x = (p, n)`, a plaquette and the *slab* of times from `n` to `n + 1`. The cells form the torus `(ℤ/L)³`. The cell `x` *sees* the values of the four links of `p` at the times `n` and `n + 1`. It is
+A *cell* is a pair `x = (p, n)`, a plaquette and the *slab* of times from `n` to `n + 1`. The cells form the torus `(ℤ/L)³`. The cell `x` *sees* the values of the four links of `p` during the slab. It is
 
-* *ordered* if all four values are the same at `n` and `n + 1`, and `p` is flat at both times;
-* *disordered* if all four values are different at `n` and `n + 1`, and `p` is not flat at both times;
+* *ordered* if the four links do not change in the slab, and `p` is flat;
+* *disordered* if all four values are different at `n` and `n + 1`, and `p` is never flat in the slab;
 * *bad* otherwise.
+
+(An earlier version used only the values at the two ends of the slab. The present definition has more bad cells and the same proof, and it is needed in 4.1.)
 
 *Neighbours.* Two neighbouring cells in space have a link in common, two in time a plaquette at a time. So an ordered and a disordered cell are never neighbours: **between them there is a bad cell.**
 

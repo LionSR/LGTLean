@@ -163,7 +163,7 @@ open scoped Classical in
 /-- **The product over the cells is the weight of the history.** -/
 theorem prod_boxFactor {x : ℝ} (hx : 0 ≤ x) (w : ℝ) (f : (Fin 3 → ZMod (2 * ℓ)) → Bool)
     (g : Site ℓ r → G) : ∏ b, boxFactor x w b (f b) g =
-      if ∀ b, f b = true → IsBad (b 0, b 1) (slice g (b 2) 0) (slice g (b 2) r) then
+      if ∀ b, f b = true → IsBad r (b 0, b 1) (slice g (b 2)) then
         circleWeight x w g else 0 := by
   unfold boxFactor cellFactor
   rw [prod_mul_distrib, prod_boole, prod_cells fun p n ↦
@@ -188,7 +188,7 @@ open scoped Classical in
 /-- The sum over the closed histories with bad cells. -/
 theorem closedSum_eq {x : ℝ} (hx : 0 ≤ x) (w : ℝ) (f : (Fin 3 → ZMod (2 * ℓ)) → Bool) :
     closedSum G r x w f = ∑ g : Site ℓ r → G,
-      if ∀ b, f b = true → IsBad (b 0, b 1) (slice g (b 2) 0) (slice g (b 2) r) then
+      if ∀ b, f b = true → IsBad r (b 0, b 1) (slice g (b 2)) then
         circleWeight x w g else 0 :=
   sum_congr rfl fun g _ ↦ prod_boxFactor hx w f g
 
@@ -311,13 +311,6 @@ theorem card_nearLinks_le (e : (ZMod (2 * ℓ) × ZMod (2 * ℓ)) × Bool) :
   rw [card_sideSet_eq, card_sideSet_eq] at h3
   omega
 
-theorem flat_congr (p : ZMod (2 * ℓ) × ZMod (2 * ℓ))
-    (h h' : (ZMod (2 * ℓ) × ZMod (2 * ℓ)) × Bool → G) (H : ∀ e ∈ sideSet p, h e = h' e)
-    (hf : Flat p h) : Flat p h' := by
-  rw [flat_iff] at hf ⊢
-  rwa [← H _ (mem_sideSet.2 (.inl rfl)), ← H _ (mem_sideSet.2 (.inr (.inl rfl))),
-    ← H _ (mem_sideSet.2 (.inr (.inr (.inl rfl)))), ← H _ (mem_sideSet.2 (.inr (.inr (.inr rfl))))]
-
 /-- **The weight of the histories with bad cells everywhere.** -/
 theorem closedSum_true_le {x w s Λ : ℝ} (hx : 0 ≤ x) (hw : 1 ≤ w) (hs : 1 ≤ s) (hΛ : 1 ≤ Λ)
     (hD : 1 + x * (Fintype.card G + 3 * s ^ 42) +
@@ -339,7 +332,8 @@ theorem closedSum_true_le {x w s Λ : ℝ} (hx : 0 ≤ x) (hw : 1 ≤ w) (hs : 1
     rw [hR, mul_comm]
     exact Nat.mul_le_mul_right r (mem_range.1 (mem_product.1 hy).2)
   have key := LinkHistory.sum_bad_le (X := G) sideSet (Flat (G := G) (L := 2 * ℓ)) (C := C)
-    (r := r) (R := R) hs hw hx hΛ hD hO hr flat_congr
+    (r := r) (R := R) hs hw hx hΛ hD hO hr
+    (fun _ _ _ h ↦ (flat_congr h).1)
     (fun p e he g a a' h h' ↦ holonomy_update_unique two_le p he g a a' h h')
     card_sideSet_eq (fun e ↦ by convert card_plaqs_at_le e) card_nearLinks_le hCR
     fun y hy y' hy' h2 e he he' ↦ Prod.ext (eq_of_mem_sideSet (mem_product.1 hy).1
@@ -399,21 +393,22 @@ theorem closedSum_true_le {x w s Λ : ℝ} (hx : 0 ≤ x) (hw : 1 ≤ w) (hs : 1
           intro y hy
           have hn := mem_range.1 (mem_product.1 hy).2
           have h1 := h ![y.1.1, y.1.2, (y.2 : ZMod (2 * ℓ))] rfl
-          have h2 : slice g ((y.2 : ℕ) : ZMod (2 * ℓ)) 0 = stopped (Φ g) (r * y.2) := by
-            rw [hΦs g _ ((Nat.mul_le_mul_left r y.2.le_succ).trans (hCR y hy))]
+          have h2 : ∀ j ≤ r, slice g ((y.2 : ℕ) : ZMod (2 * ℓ)) j =
+              stopped (Φ g) (r * y.2 + j) := fun j hj ↦ by
+            rw [hΦs g _ (le_trans (by rw [Nat.mul_succ]; omega) (hCR y hy))]
             funext e
             simp only [slice, conf, slabStart_natCast]
             push_cast
             exact congrArg (fun z ↦ g (e, z)) (by ring)
-          have h3 : slice g ((y.2 : ℕ) : ZMod (2 * ℓ)) r = stopped (Φ g) (r * (y.2 + 1)) := by
-            rw [hΦs g _ (hCR y hy)]
-            funext e
-            simp only [slice, conf, slabStart_natCast]
-            push_cast
-            exact congrArg (fun z ↦ g (e, z)) (by ring)
-          change IsBad y.1 (slice g ((y.2 : ℕ) : ZMod (2 * ℓ)) 0)
-            (slice g ((y.2 : ℕ) : ZMod (2 * ℓ)) r) at h1
-          rw [h2, h3] at h1
+          change IsBad r y.1 (slice g ((y.2 : ℕ) : ZMod (2 * ℓ))) at h1
+          rw [isBad_congr fun j hj e _ ↦ congrFun (h2 j hj) e] at h1
+          have h3 : ∀ Q : ℕ → Prop, (∀ t, r * y.2 ≤ t → t ≤ r * (y.2 + 1) → Q t) ↔
+              ∀ j ≤ r, Q (r * y.2 + j) := fun Q ↦
+            ⟨fun h j hj ↦ h _ (Nat.le_add_right _ _) (by rw [Nat.mul_succ]; omega),
+              fun h t h4 h5 ↦ by
+                have h6 := h (t - r * y.2) (by rw [Nat.mul_succ] at h5; omega)
+                rwa [Nat.add_sub_cancel' h4] at h6⟩
+          rw [LinkHistory.IsBadAt, h3, h3]
           exact h1
         · exact hK0 _
     _ = ∑ γ ∈ univ.image Φ, K γ := (sum_image fun g _ g' _ h ↦ hinj h).symm

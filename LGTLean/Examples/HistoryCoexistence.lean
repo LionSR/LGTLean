@@ -160,19 +160,17 @@ theorem closedSum_true_le_pow {t β : ℝ} (ht : 1 ≤ t) (hq : t ^ 224 = Fintyp
 
 /-! ### Two plaquettes -/
 
-/-- All links of the cell keep their values, and the plaquette is flat at both ends of the slab. -/
+/-- The cell is ordered. -/
 def IsOrderedBox (g : Site ℓ r → G) (b : Fin 3 → ZMod (2 * ℓ)) : Prop :=
-  (∀ e ∈ sideSet (b 0, b 1), slice g (b 2) r e = slice g (b 2) 0 e) ∧
-    Flat (b 0, b 1) (slice g (b 2) 0) ∧ Flat (b 0, b 1) (slice g (b 2) r)
+  IsOrdered r (b 0, b 1) (slice g (b 2))
 
 /-- The cell is bad. -/
 def IsBadBox (g : Site ℓ r → G) (b : Fin 3 → ZMod (2 * ℓ)) : Prop :=
-  IsBad (b 0, b 1) (slice g (b 2) 0) (slice g (b 2) r)
+  IsBad r (b 0, b 1) (slice g (b 2))
 
-/-- The cell is disordered. -/
+/-- A cell that is neither bad nor ordered is disordered. -/
 theorem disordered_of_not {g : Site ℓ r → G} {b : Fin 3 → ZMod (2 * ℓ)} (h : ¬ IsBadBox g b)
-    (h' : ¬ IsOrderedBox g b) : (∀ e ∈ sideSet (b 0, b 1), slice g (b 2) r e ≠ slice g (b 2) 0 e) ∧
-      ¬ Flat (b 0, b 1) (slice g (b 2) 0) ∧ ¬ Flat (b 0, b 1) (slice g (b 2) r) := by
+    (h' : ¬ IsOrderedBox g b) : IsDisordered r (b 0, b 1) (slice g (b 2)) := by
   by_contra h2
   exact h ⟨h', h2⟩
 
@@ -192,14 +190,15 @@ theorem isBadBox_or (g : Site ℓ r → G) (b : Fin 3 → ZMod (2 * ℓ)) (k : F
       ¬ IsOrderedBox g b' → ((∃ e, e ∈ sideSet (b 0, b 1) ∧ e ∈ sideSet (b' 0, b' 1)) ∧
         b 2 = b' 2) ∨ ((b 0, b 1) = (b' 0, b' 1) ∧ (b' 2 = b 2 + 1 ∨ b 2 = b' 2 + 1)) → False :=
     fun b b' h1 h2 h3 h4 ↦ by
-      obtain ⟨h5, h6, h7⟩ := disordered_of_not h2 h3
+      obtain ⟨h5, h6⟩ := disordered_of_not h2 h3
       rcases h4 with ⟨⟨e, he, he'⟩, h8⟩ | ⟨h8, h9 | h9⟩
-      · exact h5 e he' (h8 ▸ h1.1 e he)
-      · rw [← h8, h9, slice_succ] at h6
-        exact h6 h1.2.2
-      · have h10 := h1.2.1
+      · exact h5 e he' (h8 ▸ (h1 r le_rfl).1 e he)
+      · have h7 := h6 0 (Nat.zero_le r)
+        rw [← h8, h9, slice_succ] at h7
+        exact h7 (h1 r le_rfl).2
+      · have h10 := (h1 0 (Nat.zero_le r)).2
         rw [h9, slice_succ, h8] at h10
-        exact h7 h10
+        exact h6 r le_rfl h10
   have hcommon : (∃ e, e ∈ sideSet (b 0, b 1) ∧ e ∈ sideSet (c 0, c 1)) ∧ b 2 = c 2 ∨
       (b 0, b 1) = (c 0, c 1) ∧ c 2 = b 2 + 1 := by
     fin_cases k
@@ -267,8 +266,8 @@ theorem flat_excited_le {x w u : ℝ} (hx : 0 ≤ x) (hw : 0 ≤ w) (hu0 : 0 ≤
           obtain ⟨h6, h7, h8⟩ := h5
           have h9 : IsOrderedBox g b := by
             by_contra h9
-            exact (disordered_of_not h6 h9).2.1 hg.1
-          exact hg.2 (h8.1 h9).2.1
+            exact (disordered_of_not h6 h9).2 0 (Nat.zero_le r) hg.1
+          exact hg.2 (h8.1 h9 0 (Nat.zero_le r)).2
       _ ≤ _ := (eventWeight_union_le hρ _ _).trans
           (add_le_add_right (eventWeight_union_le hρ _ _) _)
       _ ≤ u + (u + (3 : ℕ) * (256 * Real.exp 1 * u)) :=
