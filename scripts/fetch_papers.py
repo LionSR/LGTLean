@@ -447,6 +447,7 @@ PAPERS: dict[str, int] = {
     "math-ph/0507008": 3,
     "math-ph/0603064": 1,
     "quant-ph/0607145": 4,
+    "hep-lat/9412080": 1,
 }
 
 USER_AGENT = "arxiv-source-fetch/1.0"

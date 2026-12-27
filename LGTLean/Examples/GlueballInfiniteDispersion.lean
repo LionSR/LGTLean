@@ -3,30 +3,28 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
-import LGTLean.Examples.GlueballLimit
+import LGTLean.Examples.GlueballInfiniteMatrix
 import LGTLean.Examples.GlueballSquareLattice
-import LGTLean.Reduction.BlochLimit
 
 /-!
-# The dispersion relation of the glueball of `SU(2)` in infinite volume
+# The dispersion relation of the glueball of `SU(2)` in two dimensions in infinite volume
 
 On the square lattice with periods `L`, at strong coupling and with one coupling `β` for all
 plaquettes, let `ε_L(k)` be the energy of one glueball with the momentum `k`, and `E_0(L)` the
 energy of the ground state. Then `ε_L(k) - E_0(L)` converges for `L → ∞`, uniformly in the momenta
 of the tori, to a function `F(k)`, which is holomorphic in a strip around the real momenta and has
-its minimum over them at `k = 0` (`LGT.YangMills.IsLinkBasis.exists_isInfiniteDispersion`,
+its minimum over them at `k = 0`
+(`LGT.YangMills.IsLinkBasis.IsInfiniteBlochMatrix.isInfiniteDispersion`,
 `LGT.YangMills.IsLinkBasis.IsInfiniteDispersion.minimum`).
 
-*Proof.* Let `g_x` be the projection on the band of the state `tr U_p Ψ_0`, `p` the plaquette at
-`x`, and let `y_x = (H - E_0 - 3 a) g_x`. The plane waves `∑_x e^{i k · x} g_x` are eigenvectors, so
-`(ε_L(k) - E_0 - 3 a) ∑_x e^{i k · x} ⟨g_0, g_x⟩ = ∑_x e^{i k · x} ⟨g_0, y_x⟩`
-(`LGT.YangMills.IsLinkBasis.IsGlueballBand.torusSum_eq`). The scalar products decay exponentially,
-uniformly in `L`, and converge for every fixed `x` (`LGT.YangMills.exists_tendsto_projections`), so
-both sums converge uniformly (`LGT.exists_dispersion_limit`).
+In two dimensions there is one pair of directions, and `F(k)` is the element of the matrix `M(k)` of
+the size one of `LGT.YangMills.IsLinkBasis.IsInfiniteBlochMatrix`. The bounds for `F(k)` at real
+momenta are the limits of those of the tori (`LGT.YangMills.IsLinkBasis.IsSquareDispersion`), whose
+momenta are dense in the limit.
 
-`F` is defined from the finite volumes. That its values at real momenta belong to the spectrum of
-the Hamiltonian of the infinite system is proved in `LGTLean/Examples/GlueballSpectrum.lean`. The
-final statement (`LGT.YangMills.exists_glueball_dispersion_infinite`) is in
+That the values of `F` at real momenta belong to the spectrum of the Hamiltonian of the infinite
+system is a case of the statement for all dimensions in `LGTLean/Examples/GlueballSpectrum.lean`.
+The final statement (`LGT.YangMills.exists_glueball_dispersion_infinite`) is in
 `LGTLean/Examples/GlueballIsolated.lean`.
 -/
 
@@ -42,223 +40,6 @@ namespace YangMills
 
 open MatterSites
 
-theorem torusPoint_minRep {P : ℕ} [NeZero P] (w : Fin 2 → ZMod P) :
-    torusPoint P (minRep w) = w + torusPoint P 0 := by
-  funext j
-  simp [torusPoint, minRep, ZMod.coe_valMinAbs, sub_eq_add_neg]
-
-section Band
-
-variable [MeasurableSpace (specialUnitaryGroup (Fin 2) ℂ)]
-  [BorelSpace (specialUnitaryGroup (Fin 2) ℂ)] {μ : Measure (specialUnitaryGroup (Fin 2) ℂ)}
-  [IsProbabilityMeasure μ] [μ.IsMulLeftInvariant] {ι' : Type*} [Fintype ι']
-  {T : ι' → lieAlgebra (specialUnitaryHom (Fin 2))} {κ : Type*}
-  {b : Module.Basis κ ℂ (Space (specialUnitaryHom (Fin 2)))} {ev : κ → ℝ} {o : κ} {c : ℝ}
-  {hb : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup T b ev o c}
-  {β : ℂ} {a θ K g : ℝ} {L : ℕ} [NeZero L] {m : ℕ}
-  {Ψ : Fin (m + 1) → ConfigL2 ((Fin 2 → ZMod L) × Fin 2) κ} {E : Fin (m + 1) → ℝ}
-  {Φ : PlaquetteIndex L 2 → ConfigL2 ((Fin 2 → ZMod L) × Fin 2) κ}
-  {t : Matrix (PlaquetteIndex L 2) (PlaquetteIndex L 2) ℂ} {lam : (Fin 2 → ZMod L) → ℂ}
-  {g' y : PlaquetteIndex L 2 → ConfigL2 ((Fin 2 → ZMod L) × Fin 2) κ}
-
-/-- The scalar products of the created states with the basis of the band are invariant under the
-translations. -/
-theorem IsLinkBasis.IsGlueballBand.inner_created_shift
-    (h : hb.IsGlueballBand (fun _ ↦ β) a θ K g Ψ E Φ t lam)
-    (hgo : ∀ p, ∀ w ∈ Submodule.span ℂ (Set.range Φ),
-      ⟪w, hb.loopOperator (orientedSteps p false) (Ψ 0) - g' p⟫_ℂ = 0) (v : Fin 2 → ZMod L)
-    (p q : PlaquetteIndex L 2) :
-    ⟪Φ (plaquetteShift v p), g' (plaquetteShift v q)⟫_ℂ = ⟪Φ p, g' q⟫_ℂ := by
-  have h1 : ∀ p q, ⟪Φ p, g' q⟫_ℂ = ⟪Φ p, hb.loopOperator (orientedSteps q false) (Ψ 0)⟫_ℂ :=
-    fun p q ↦ by
-      have h2 := hgo q (Φ p) (Submodule.subset_span (Set.mem_range_self p))
-      rw [inner_sub_right, sub_eq_zero] at h2
-      exact h2.symm
-  rw [h1, h1, ← inner_relabelL2 (torusLinkShift v) (Φ p),
-    h.shift_basis, hb.relabelL2_loopOperator_shift v q false (h.shift_vacuum v), inner_smul_left,
-    inner_smul_right, ← mul_assoc, Complex.conj_mul', h.norm_phase]
-  simp
-
-/-- The projections `g'_x` have the same coefficients in the basis `Φ_p`, up to the translation. -/
-theorem IsLinkBasis.IsGlueballBand.exists_expansion
-    (h : hb.IsGlueballBand (fun _ ↦ β) a θ K g Ψ E Φ t lam)
-    (hg' : ∀ p, g' p ∈ Submodule.span ℂ (Set.range Φ))
-    (hgo : ∀ p, ∀ w ∈ Submodule.span ℂ (Set.range Φ),
-      ⟪w, hb.loopOperator (orientedSteps p false) (Ψ 0) - g' p⟫_ℂ = 0) :
-    ∃ f : (Fin 2 → ZMod L) → ℂ, ∀ x, g' (x, squareDirections) =
-      ∑ z, f z • Φ (z + x, squareDirections) := by
-  classical
-  refine ⟨fun z ↦ ⟪Φ (z, squareDirections), g' (0, squareDirections)⟫_ℂ, fun x ↦ ?_⟩
-  obtain ⟨u, hu⟩ := (Submodule.mem_span_range_iff_exists_fun ℂ).1 (hg' (x, squareDirections))
-  have h2 : ∀ p, u p = ⟪Φ p, g' (x, squareDirections)⟫_ℂ := fun p ↦ by
-    rw [← hu, h.basis_orthonormal.inner_right_fintype]
-  have h3 : (Finset.univ : Finset {μν : Fin 2 × Fin 2 // μν.1 < μν.2}) = {squareDirections} := by
-    decide
-  rw [← hu, Fintype.sum_prod_type, ← Equiv.sum_comp (Equiv.addRight x)]
-  refine Finset.sum_congr rfl fun z _ ↦ ?_
-  rw [h3, Finset.sum_singleton, h2]
-  have h4 := h.inner_created_shift hgo x (z, squareDirections) (0, squareDirections)
-  have h5 : plaquetteShift x ((0 : Fin 2 → ZMod L), squareDirections) =
-      (x, squareDirections) := Prod.ext (zero_add x) rfl
-  rw [h5] at h4
-  dsimp only
-  rw [← h4]
-  rfl
-
-/-- The scalar products of the projections are invariant under the translations. -/
-theorem IsLinkBasis.IsGlueballBand.inner_projection_shift
-    (h : hb.IsGlueballBand (fun _ ↦ β) a θ K g Ψ E Φ t lam)
-    (hg' : ∀ p, g' p ∈ Submodule.span ℂ (Set.range Φ))
-    (hgo : ∀ p, ∀ w ∈ Submodule.span ℂ (Set.range Φ),
-      ⟪w, hb.loopOperator (orientedSteps p false) (Ψ 0) - g' p⟫_ℂ = 0) (v x x' : Fin 2 → ZMod L) :
-    ⟪g' (x + v, squareDirections), g' (x' + v, squareDirections)⟫_ℂ =
-      ⟪g' (x, squareDirections), g' (x', squareDirections)⟫_ℂ := by
-  classical
-  obtain ⟨f, hf⟩ := h.exists_expansion hg' hgo
-  simp only [hf, sum_inner, inner_sum, inner_smul_left, inner_smul_right,
-    orthonormal_iff_ite.1 h.basis_orthonormal, Prod.mk.injEq, and_true, ← add_assoc,
-    add_left_inj]
-
-/-- **The plane waves of the projections `g'_p`** are multiples of the plane waves of `Φ_p`. -/
-theorem IsLinkBasis.IsGlueballBand.exists_planeWave_eq
-    (h : hb.IsGlueballBand (fun _ ↦ β) a θ K g Ψ E Φ t lam)
-    (hg' : ∀ p, g' p ∈ Submodule.span ℂ (Set.range Φ))
-    (hgo : ∀ p, ∀ w ∈ Submodule.span ℂ (Set.range Φ),
-      ⟪w, hb.loopOperator (orientedSteps p false) (Ψ 0) - g' p⟫_ℂ = 0)
-    (χ : AddChar (Fin 2 → ZMod L) ℂ) :
-    ∃ A : ℂ, ∑ x, χ x • g' (x, squareDirections) = A • ∑ x, χ x • Φ (x, squareDirections) := by
-  classical
-  obtain ⟨f, hf⟩ := h.exists_expansion hg' hgo
-  refine ⟨∑ z, χ (-z) * f z, ?_⟩
-  simp_rw [hf, Finset.smul_sum]
-  rw [Finset.sum_comm, ← Finset.smul_sum, Finset.sum_smul]
-  refine Finset.sum_congr rfl fun z _ ↦ ?_
-  rw [Finset.smul_sum]
-  rw [← Equiv.sum_comp (Equiv.addRight z) fun x ↦
-    (χ (-z) * f z) • χ x • Φ (x, squareDirections)]
-  refine Finset.sum_congr rfl fun x _ ↦ ?_
-  have h6 : χ (-z) * χ z = 1 := by
-    rw [← AddChar.map_add_eq_mul, neg_add_cancel, AddChar.map_zero_eq_one]
-  rw [Equiv.coe_addRight, smul_smul, smul_smul, add_comm z x, AddChar.map_add_eq_mul]
-  congr 1
-  linear_combination -(f z * χ x) * h6
-
-/-- **The plane waves of the projections are eigenvectors** of `H`. -/
-theorem IsLinkBasis.IsGlueballBand.sum_smul_eq
-    (h : hb.IsGlueballBand (fun _ ↦ β) a θ K g Ψ E Φ t lam)
-    (hg' : ∀ p, g' p ∈ Submodule.span ℂ (Set.range Φ))
-    (hgo : ∀ p, ∀ w ∈ Submodule.span ℂ (Set.range Φ),
-      ⟪w, hb.loopOperator (orientedSteps p false) (Ψ 0) - g' p⟫_ℂ = 0)
-    (hgy : ∀ p k, y p k = ((∑ e, a * ev (k e) : ℝ) : ℂ) * g' p k +
-      (∑ p : PlaquetteIndex L 2,
-        hb.magneticOperator β (hypercubicSquares L 2 p).2.steps) (g' p) k -
-          ((E 0 + 3 * a : ℝ) : ℂ) * g' p k)
-    {χ : AddChar (Fin 2 → ZMod L) ℂ} {k : Fin 2 → ℂ}
-    (hk : ∀ μ, χ (Pi.single μ 1) = Complex.exp (Complex.I * k μ)) :
-    ∑ x, χ x • y (x, squareDirections) =
-      (glueballEnergy t k - ((E 0 + 3 * a : ℝ) : ℂ)) • ∑ x, χ x • g' (x, squareDirections) := by
-  obtain ⟨A, hA⟩ := h.exists_planeWave_eq hg' hgo χ
-  have h1 := h.energy_planeWave hk
-  have h3 : ∀ (f : PlaquetteIndex L 2 → ConfigL2 ((Fin 2 → ZMod L) × Fin 2) κ) z,
-      (∑ x, χ x • f (x, squareDirections)) z = ∑ x, χ x * f (x, squareDirections) z :=
-    fun f z ↦ by
-      rw [lp.coeFn_sum, Finset.sum_apply]
-      rfl
-  generalize hM : (∑ p : PlaquetteIndex L 2,
-    hb.magneticOperator β (hypercubicSquares L 2 p).2.steps) = M at hgy h1
-  refine lp.ext (funext fun z ↦ ?_)
-  have h4 : (∑ x, χ x • y (x, squareDirections)) z =
-      ((∑ e, a * ev (z e) : ℝ) : ℂ) * (∑ x, χ x • g' (x, squareDirections)) z +
-        M (∑ x, χ x • g' (x, squareDirections)) z -
-          ((E 0 + 3 * a : ℝ) : ℂ) * (∑ x, χ x • g' (x, squareDirections)) z := by
-    have h5 : M (∑ x, χ x • g' (x, squareDirections)) z =
-        ∑ x, χ x * M (g' (x, squareDirections)) z := by
-      rw [map_sum, lp.coeFn_sum, Finset.sum_apply]
-      refine Finset.sum_congr rfl fun x _ ↦ ?_
-      rw [map_smul]
-      rfl
-    rw [h5, h3 y, h3 g', Finset.mul_sum, Finset.mul_sum, ← Finset.sum_add_distrib,
-      ← Finset.sum_sub_distrib]
-    refine Finset.sum_congr rfl fun x _ ↦ ?_
-    rw [hgy]
-    ring
-  rw [h4, hA, map_smul]
-  have h6 := h1 z
-  generalize ∑ x, χ x • Φ (x, squareDirections) = W at h6 ⊢
-  change _ * (A * W z) + A * M W z - _ * (A * W z) = _ * (A * W z)
-  linear_combination A * h6
-
-/-- **The energy is the quotient of two Fourier sums.** -/
-theorem IsLinkBasis.IsGlueballBand.sum_inner_eq
-    (h : hb.IsGlueballBand (fun _ ↦ β) a θ K g Ψ E Φ t lam)
-    (hg' : ∀ p, g' p ∈ Submodule.span ℂ (Set.range Φ))
-    (hgo : ∀ p, ∀ w ∈ Submodule.span ℂ (Set.range Φ),
-      ⟪w, hb.loopOperator (orientedSteps p false) (Ψ 0) - g' p⟫_ℂ = 0)
-    (hgy : ∀ p k, y p k = ((∑ e, a * ev (k e) : ℝ) : ℂ) * g' p k +
-      (∑ p : PlaquetteIndex L 2,
-        hb.magneticOperator β (hypercubicSquares L 2 p).2.steps) (g' p) k -
-          ((E 0 + 3 * a : ℝ) : ℂ) * g' p k)
-    {χ : AddChar (Fin 2 → ZMod L) ℂ} {k : Fin 2 → ℂ}
-    (hk : ∀ μ, χ (Pi.single μ 1) = Complex.exp (Complex.I * k μ))
-    (u : ConfigL2 ((Fin 2 → ZMod L) × Fin 2) κ) :
-    ∑ x, χ x * ⟪u, y (x, squareDirections)⟫_ℂ =
-      (glueballEnergy t k - ((E 0 + 3 * a : ℝ) : ℂ)) *
-        ∑ x, χ x * ⟪u, g' (x, squareDirections)⟫_ℂ := by
-  have h4 := congrArg (fun w ↦ ⟪u, w⟫_ℂ) (h.sum_smul_eq hg' hgo hgy hk)
-  simp only [inner_smul_right, inner_sum] at h4
-  exact h4
-
-/-- The quotient in terms of the Fourier sums around the point that represents the origin. -/
-theorem IsLinkBasis.IsGlueballBand.torusSum_eq
-    (h : hb.IsGlueballBand (fun _ ↦ β) a θ K g Ψ E Φ t lam)
-    (hg' : ∀ p, g' p ∈ Submodule.span ℂ (Set.range Φ))
-    (hgo : ∀ p, ∀ w ∈ Submodule.span ℂ (Set.range Φ),
-      ⟪w, hb.loopOperator (orientedSteps p false) (Ψ 0) - g' p⟫_ℂ = 0)
-    (hgy : ∀ p k, y p k = ((∑ e, a * ev (k e) : ℝ) : ℂ) * g' p k +
-      (∑ p : PlaquetteIndex L 2,
-        hb.magneticOperator β (hypercubicSquares L 2 p).2.steps) (g' p) k -
-          ((E 0 + 3 * a : ℝ) : ℂ) * g' p k)
-    {k : Fin 2 → ℂ} (hk : IsTorusMomentum L k) :
-    torusSum (P := L) (fun z ↦ ⟪g' (torusPoint L 0, squareDirections),
-        y (torusPoint L z, squareDirections)⟫_ℂ) k =
-      (glueballEnergy t k - ((E 0 + 3 * a : ℝ) : ℂ)) *
-        torusSum (P := L) (fun z ↦ ⟪g' (torusPoint L 0, squareDirections),
-          g' (torusPoint L z, squareDirections)⟫_ℂ) k := by
-  obtain ⟨χ, hχ⟩ := hk
-  have h1 : ∀ f : (Fin 2 → ZMod L) → ℂ, torusSum (P := L) (fun z ↦ f (torusPoint L z)) k =
-      χ (-torusPoint L 0) * ∑ x, χ x * f x := fun f ↦ by
-    rw [torusSum, ← Equiv.sum_comp (Equiv.addRight (torusPoint L 0)) fun x ↦ χ x * f x,
-      Finset.mul_sum]
-    refine Finset.sum_congr rfl fun w _ ↦ ?_
-    rw [torusPoint_minRep, ← addChar_eq_exp_momentumPairing hχ, Equiv.coe_addRight, ← mul_assoc,
-      ← AddChar.map_add_eq_mul]
-    congr 2
-    rw [add_comm, add_neg_cancel_right]
-  rw [h1 fun x ↦ ⟪g' (torusPoint L 0, squareDirections), y (x, squareDirections)⟫_ℂ,
-    h1 fun x ↦ ⟪g' (torusPoint L 0, squareDirections), g' (x, squareDirections)⟫_ℂ,
-    h.sum_inner_eq hg' hgo hgy hχ]
-  ring
-
-omit [μ.IsMulLeftInvariant] [NeZero L] in
-/-- The projections of the created states have at most the norm two. -/
-theorem IsLinkBasis.norm_projection_le (hΨ : ‖Ψ 0‖ = 1)
-    (hg' : ∀ p, g' p ∈ Submodule.span ℂ (Set.range Φ))
-    (hgo : ∀ p, ∀ w ∈ Submodule.span ℂ (Set.range Φ),
-      ⟪w, hb.loopOperator (orientedSteps p false) (Ψ 0) - g' p⟫_ℂ = 0) (p : PlaquetteIndex L 2) :
-    ‖g' p‖ ≤ 2 := by
-  have h1 : ‖hb.loopOperator (orientedSteps p false) (Ψ 0)‖ ≤ 2 := by
-    have h := (hb.loopOperator (orientedSteps p false)).le_of_opNorm_le
-      (hb.norm_loopOperator_le _) (Ψ 0)
-    rwa [hΨ, mul_one, Fintype.card_fin, Nat.cast_ofNat] at h
-  have h2 := hgo p _ (hg' p)
-  rw [inner_sub_right, sub_eq_zero] at h2
-  have h3 := norm_inner_le_norm (𝕜 := ℂ) (g' p) (hb.loopOperator (orientedSteps p false) (Ψ 0))
-  rw [h2, inner_self_eq_norm_sq_to_K, norm_pow, RCLike.norm_ofReal, abs_norm] at h3
-  by_contra! h4
-  nlinarith
-
-end Band
-
 section Limit
 
 variable [MeasurableSpace (specialUnitaryGroup (Fin 2) ℂ)]
@@ -271,50 +52,6 @@ variable [MeasurableSpace (specialUnitaryGroup (Fin 2) ℂ)]
   {o : Σ J, d J × d J}
   {hb : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup T b
     (fun k ↦ C k.1) o c}
-
-/-- **The dispersion relations of the tori converge**, uniformly on the momenta of the tori, along
-every filter of tori whose periods tend to infinity. -/
-theorem exists_limit_glueballEnergy (hR : IsIrrepBasis R b) (hT : IsColourBasis T) {I : Type*}
-    {l : Filter I} [l.NeBot] {P : I → ℕ} [∀ i, NeZero (P i)] (hP : Tendsto P l atTop)
-    (h5 : ∀ i, 5 ≤ P i) {m : I → ℕ}
-    {Ψ : ∀ i, Fin (m i + 1) → ConfigL2 ((Fin 2 → ZMod (P i)) × Fin 2) (Σ J, d J × d J)}
-    {E : ∀ i, Fin (m i + 1) → ℝ}
-    {Φ : ∀ i, PlaquetteIndex (P i) 2 →
-      ConfigL2 ((Fin 2 → ZMod (P i)) × Fin 2) (Σ J, d J × d J)}
-    {t : ∀ i, Matrix (PlaquetteIndex (P i) 2) (PlaquetteIndex (P i) 2) ℂ}
-    {lam : ∀ i, (Fin 2 → ZMod (P i)) → ℂ}
-    (h : ∀ i, hb.IsGlueballBand (fun _ ↦ β) a θ K g (Ψ i) (E i) (Φ i) (t i) (lam i))
-    (hs : IsUniformStrongCoupling (Fintype.card (Fin 2)) 2 c a β ρ) (hg : 0 < g) (hK : 0 ≤ K)
-    (hθ : 0 ≤ θ) (hsm : K * (θ / a) * (3 + g) ≤ g / 2) (hsm' : 4 * (K * θ) ≤ bandGap a g)
-    (hN : K * (θ / a) * distanceSum 2 (1 / 8) ≤ 1 / 8) :
-    ∃ F : (Fin 2 → ℂ) → ℂ, DifferentiableOn ℂ F (momentumStrip (1 / 16)) ∧
-      (∀ k (n : Fin 2 → ℤ), F (fun μ ↦ k μ + 2 * Real.pi * n μ) = F k) ∧
-      (∀ k ∈ momentumStrip (1 / 16), ‖F k‖ ≤ 8 * (K * θ * distanceSum 2 (1 / 8))) ∧
-      ∀ δ > 0, ∀ᶠ i in l, ∀ k ∈ momentumStrip (1 / 16), IsTorusMomentum (P i) k →
-        ‖glueballEnergy (t i) k - ((E i 0 + 3 * a : ℝ) : ℂ) - F k‖ ≤ δ := by
-  classical
-  have ha := hs.electric_pos
-  have hη : 0 ≤ K * (θ / a) := by positivity
-  choose ζ g' y hζ hg' hy hgo hgy hS hH using fun i ↦ (h i).projections
-  have hconv := fun z ↦ exists_tendsto_projections hR hT hP h5 h hs hg hK hθ hsm hsm' hg' hy hgo
-    hgy 0 z squareDirections squareDirections
-  choose s₀ hs₀ using fun z ↦ (hconv z).1
-  choose h₀ hh₀ using fun z ↦ (hconv z).2
-  have hbd := fun i ↦ by
-    have : Fact (1 < P i) := ⟨by have := h5 i; omega⟩
-    exact torusSum_inner_bounds (P := P i) (g := fun x ↦ g' i (x, squareDirections))
-      (y := fun x ↦ y i (x, squareDirections)) (p := torusPoint (P i)) torusPoint_minRep hη
-      (mul_nonneg hK hθ) (hζ i)
-      (fun x ↦ IsLinkBasis.norm_projection_le (hb := hb) ((h i).orthonormal.norm_eq_one 0) (hg' i)
-        (hgo i) _) hN
-      (fun x x' ↦ by simpa using hS i (x, squareDirections) (x', squareDirections))
-      (fun x x' ↦ hH i (x, squareDirections) (x', squareDirections))
-  refine exists_dispersion_limit hP (C := 4 + K * (θ / a) + K * θ)
-    (by positivity) (M := K * θ * distanceSum 2 (1 / 8)) ?_
-    (fun i ↦ (hbd i).1) (fun i ↦ (hbd i).2.1) hs₀ hh₀ (fun i ↦ (hbd i).2.2.1)
-    (fun i ↦ (hbd i).2.2.2) (ε := fun i k ↦ glueballEnergy (t i) k - ((E i 0 + 3 * a : ℝ) : ℂ))
-    fun i k hk ↦ (h i).torusSum_eq (hg' i) (hgo i) (hgy i) hk
-  exact mul_nonneg (mul_nonneg hK hθ) (tsum_nonneg fun r ↦ by positivity)
 
 variable (hb β a θ K g) in
 /-- **The dispersion relation `F` of the glueball in infinite volume**: the excitation energy above
@@ -370,96 +107,98 @@ private theorem abs_sub_zero_le_of_limit {I : Type*} {l : Filter I} [l.NeBot] {e
   exact le_of_tendsto_of_tendsto' (((hre hF).sub (hre h0)).sub (h2.const_mul A)).abs
     (h2.const_mul B) h
 
-variable (hb β a θ K g) in
-/-- A band of glueballs on one of the tori of period at least five. The filter of these bands whose
-periods tend to infinity treats all tori and all bases of the bands at once. -/
-private structure TorusBand where
-  /-- the period -/
-  period : ℕ
-  [neZero : NeZero period]
-  five_le : 5 ≤ period
-  /-- the number of the states -/
-  size : ℕ
-  /-- the states `Ψ_k` -/
-  states : Fin (size + 1) → ConfigL2 ((Fin 2 → ZMod period) × Fin 2) (Σ J, d J × d J)
-  /-- the energies `E_k` -/
-  energies : Fin (size + 1) → ℝ
-  /-- the basis `Φ_p` -/
-  basis : PlaquetteIndex period 2 → ConfigL2 ((Fin 2 → ZMod period) × Fin 2) (Σ J, d J × d J)
-  /-- the hopping matrix -/
-  hopping : Matrix (PlaquetteIndex period 2) (PlaquetteIndex period 2) ℂ
-  /-- the phases of the translations -/
-  phase : (Fin 2 → ZMod period) → ℂ
-  isBand : hb.IsGlueballBand (fun _ ↦ β) a θ K g states energies basis hopping phase
+instance : Unique (Directions 2) := ⟨⟨squareDirections⟩, eq_squareDirections⟩
 
-/-- **The dispersion relation in infinite volume** exists, if there are bands of glueballs on all
-large tori. -/
-theorem IsLinkBasis.exists_isInfiniteDispersion (hR : IsIrrepBasis R b) (hT : IsColourBasis T)
-    (hs : IsUniformStrongCoupling (Fintype.card (Fin 2)) 2 c a β ρ) (hg : 0 < g) (hK : 0 ≤ K)
-    (hθ : 0 ≤ θ) (hsm : K * (θ / a) * (3 + g) ≤ g / 2) (hsm' : 4 * (K * θ) ≤ bandGap a g)
-    (hN : K * (θ / a) * distanceSum 2 (1 / 8) ≤ 1 / 8)
+omit [MeasurableSpace (specialUnitaryGroup (Fin 2) ℂ)]
+  [BorelSpace (specialUnitaryGroup (Fin 2) ℂ)] in
+/-- A change of the basis does nothing to a matrix of the size one. -/
+theorem inv_mul_mul_apply_square {A : Matrix (Directions 2) (Directions 2) ℂ} (hA : IsUnit A.det)
+    (B : Matrix (Directions 2) (Directions 2) ℂ) : A⁻¹ * B * A = B := by
+  have h1 : A⁻¹ * B = B * A⁻¹ := by
+    ext q q'
+    rw [Subsingleton.elim q' q, Matrix.mul_apply, Matrix.mul_apply, Fintype.sum_unique,
+      Fintype.sum_unique, Subsingleton.elim q default, mul_comm]
+  rw [h1, Matrix.mul_assoc, Matrix.nonsing_inv_mul _ hA, Matrix.mul_one]
+
+omit [MeasurableSpace (specialUnitaryGroup (Fin 2) ℂ)]
+  [BorelSpace (specialUnitaryGroup (Fin 2) ℂ)] in
+/-- The spectrum of a matrix of the size one. -/
+theorem mem_spectrum_square_iff {B : Matrix (Directions 2) (Directions 2) ℂ} {z : ℂ} :
+    z ∈ spectrum ℂ B ↔ z = B squareDirections squareDirections := by
+  rw [mem_spectrum_iff_det, Matrix.det_unique, Matrix.sub_apply, Matrix.smul_apply,
+    Matrix.one_apply_eq, smul_eq_mul, mul_one, sub_eq_zero, eq_comm]
+  rfl
+
+omit [μ.IsMulLeftInvariant] [DecidableEq ι'] [∀ J, Fintype (d J)] [∀ J, DecidableEq (d J)] in
+/-- **The dispersion relation in infinite volume** is the matrix `M(k)` of the size one. -/
+theorem IsLinkBasis.IsInfiniteBlochMatrix.isInfiniteDispersion
+    {M : (Fin 2 → ℂ) → Matrix (Directions 2) (Directions 2) ℂ}
+    (hM : hb.IsInfiniteBlochMatrix β a θ K g (blochConstant K 2) M) (ha : 0 < a) (hK : 0 ≤ K)
+    (hθ : 0 ≤ θ)
     (hband : ∀ (L : ℕ) [NeZero L], 5 ≤ L → ∃ (m : ℕ)
       (Ψ : Fin (m + 1) → ConfigL2 ((Fin 2 → ZMod L) × Fin 2) (Σ J, d J × d J))
       (E : Fin (m + 1) → ℝ)
       (Φ : PlaquetteIndex L 2 → ConfigL2 ((Fin 2 → ZMod L) × Fin 2) (Σ J, d J × d J))
       (t : Matrix (PlaquetteIndex L 2) (PlaquetteIndex L 2) ℂ) (lam : (Fin 2 → ZMod L) → ℂ),
       hb.IsGlueballBand (fun _ ↦ β) a θ K g Ψ E Φ t lam) :
-    ∃ F, hb.IsInfiniteDispersion β a θ K g (dispersionConstant K) F := by
+    hb.IsInfiniteDispersion β a θ K g (dispersionConstant K)
+      fun k ↦ M k squareDirections squareDirections := by
   classical
-  let I := TorusBand β a θ K g hb
-  let P : I → ℕ := TorusBand.period
-  have h5 : ∀ i : I, 5 ≤ P i := TorusBand.five_le
-  have : ∀ i : I, NeZero (P i) := TorusBand.neZero
-  let l : Filter I := comap P atTop
-  have hP : Tendsto P l atTop := tendsto_comap
-  have : l.NeBot := by
-    refine comap_neBot fun s hs ↦ ?_
-    obtain ⟨N, hN⟩ := mem_atTop_sets.1 hs
-    have : NeZero (max N 5) := ⟨by omega⟩
-    obtain ⟨m, Ψ, E, Φ, t, lam, h⟩ := hband (max N 5) (le_max_right _ _)
-    exact ⟨⟨max N 5, le_max_right _ _, m, Ψ, E, Φ, t, lam, h⟩, hN _ (le_max_left _ _)⟩
-  have hI := fun i : I ↦ i.isBand
-  obtain ⟨F, hF, hper, hle, hlim⟩ := exists_limit_glueballEnergy hR hT hP h5 hI hs hg hK hθ hsm
-    hsm' hN
-  let e : I → (Fin 2 → ℂ) → ℂ := fun i k ↦ glueballEnergy i.hopping k - (i.energies 0 : ℂ)
-  have hlim' : ∀ δ > 0, ∀ᶠ i in l, ∀ k ∈ momentumStrip (1 / 16), IsTorusMomentum (P i) k →
-      ‖e i k - (F k + ((3 * a : ℝ) : ℂ))‖ ≤ δ := fun δ hδ ↦ (hlim δ hδ).mono fun i hi k hk hk' ↦ by
-    refine (le_of_eq (congrArg _ ?_)).trans (hi k hk hk')
-    push_cast
-    ring
-  have hF' : DifferentiableOn ℂ (fun k ↦ F k + ((3 * a : ℝ) : ℂ)) (momentumStrip (1 / 16)) :=
-    hF.add_const _
-  have hz : Tendsto (fun i ↦ e i 0) l (𝓝 (F 0 + ((3 * a : ℝ) : ℂ))) := by
+  have hD : 0 ≤ distanceSum 2 (1 / 8) := tsum_nonneg fun r ↦ by positivity
+  choose m Ψ E Φ t lam h using fun i : ℕ ↦ hband (i + 5) (by omega)
+  have hP : Tendsto (fun i : ℕ ↦ i + 5) atTop atTop := tendsto_add_atTop_nat 5
+  have hentry : ∀ {L : ℕ} [NeZero L] (t : Matrix (PlaquetteIndex L 2) (PlaquetteIndex L 2) ℂ)
+      (E₀ : ℝ) (k : Fin 2 → ℂ), (blochMatrix t k - (E₀ : ℂ) • 1) squareDirections
+        squareDirections = glueballEnergy t k - E₀ := fun t E₀ k ↦ by
+    rw [Matrix.sub_apply, Matrix.smul_apply, Matrix.one_apply_eq, smul_eq_mul, mul_one]
+    rfl
+  have hlim : ∀ δ > 0, ∃ L₀ : ℕ, ∀ {L : ℕ} [NeZero L] {m : ℕ}
+      {Ψ : Fin (m + 1) → ConfigL2 ((Fin 2 → ZMod L) × Fin 2) (Σ J, d J × d J)}
+      {E : Fin (m + 1) → ℝ}
+      {Φ : PlaquetteIndex L 2 → ConfigL2 ((Fin 2 → ZMod L) × Fin 2) (Σ J, d J × d J)}
+      {t : Matrix (PlaquetteIndex L 2) (PlaquetteIndex L 2) ℂ} {lam : (Fin 2 → ZMod L) → ℂ},
+      5 ≤ L → L₀ ≤ L → hb.IsGlueballBand (fun _ ↦ β) a θ K g Ψ E Φ t lam →
+        ∀ k ∈ momentumStrip (1 / 16), IsTorusMomentum L k →
+          ‖glueballEnergy t k - (E 0 : ℂ) - M k squareDirections squareDirections‖ ≤ δ :=
+    fun δ hδ ↦ by
+      obtain ⟨L₀, H⟩ := hM.limit hδ
+      refine ⟨L₀, fun {L} _ {m Ψ E Φ t lam} hL hL₀ h k hk hk' ↦ ?_⟩
+      obtain ⟨A, hA, h1⟩ := H hL hL₀ h k hk hk'
+      have h2 := h1 squareDirections squareDirections
+      rwa [inv_mul_mul_apply_square hA, Matrix.sub_apply, hentry] at h2
+  let e : ℕ → (Fin 2 → ℂ) → ℂ := fun i k ↦ glueballEnergy (t i) k - (E i 0 : ℂ)
+  have hlim' : ∀ δ > 0, ∀ᶠ i in atTop, ∀ k ∈ momentumStrip (1 / 16), IsTorusMomentum (i + 5) k →
+      ‖e i k - M k squareDirections squareDirections‖ ≤ δ := fun δ hδ ↦ by
+    obtain ⟨L₀, H⟩ := hlim δ hδ
+    exact (eventually_ge_atTop L₀).mono fun i hi k hk hk' ↦
+      H (by omega) (by omega) (h i) k hk hk'
+  have hF := hM.differentiableOn squareDirections squareDirections
+  have hz : Tendsto (fun i ↦ e i 0) atTop (𝓝 (M 0 squareDirections squareDirections)) := by
     refine Metric.tendsto_nhds.2 fun δ hδ ↦ ?_
     filter_upwards [hlim' (δ / 2) (by positivity)] with i hi
     rw [dist_eq_norm]
     exact (hi 0 (by simp [momentumStrip]) (isTorusMomentum_zero _)).trans_lt (by linarith)
-  have hD : 0 ≤ distanceSum 2 (1 / 8) := tsum_nonneg fun r ↦ by positivity
-  refine ⟨fun k ↦ F k + ((3 * a : ℝ) : ℂ), hF', fun k n ↦ by rw [hper], fun k ↦ ?_,
-    fun δ hδ ↦ ?_, fun k hk ↦ ?_, ?_, fun k ↦ ?_⟩
-  · obtain ⟨k', -, -, h3⟩ := exists_tendsto_of_uniform hP hF' hlim' k
+  refine ⟨hF, fun k n ↦ by rw [hM.periodic], fun k ↦ ?_, hlim, fun k hk ↦ ?_, ?_, fun k ↦ ?_⟩
+  · obtain ⟨k', -, -, h3⟩ := exists_tendsto_of_uniform hP hF hlim' k
     refine tendsto_nhds_unique ((Complex.continuous_im.tendsto _).comp h3)
       (tendsto_const_nhds.congr fun i ↦ ?_)
     change 0 = (glueballEnergy _ _ - _).im
-    rw [Complex.sub_im, (hI i).energy_im fun μ ↦ Complex.ofReal_im _, Complex.ofReal_im, sub_zero]
-  · obtain ⟨s, hs, hsub⟩ := mem_comap.1 (hlim' δ hδ)
-    obtain ⟨N, hN⟩ := mem_atTop_sets.1 hs
-    refine ⟨N, fun {L} _ {m Ψ E Φ t lam} hL hL₀ h k hk hk' ↦ ?_⟩
-    exact hsub (a := (⟨L, hL, m, Ψ, E, Φ, t, lam, h⟩ : TorusBand β a θ K g hb)) (hN L hL₀) k hk
-      hk'
-  · rw [add_sub_cancel_right]
-    refine (hle k hk).trans ?_
-    rw [dispersionConstant]
+    rw [Complex.sub_im, (h i).energy_im fun μ ↦ Complex.ofReal_im _, Complex.ofReal_im, sub_zero]
+  · have h1 := hM.norm_sub_le k hk squareDirections squareDirections
+    rw [Matrix.sub_apply, Matrix.smul_apply, Matrix.one_apply_eq, smul_eq_mul, mul_one] at h1
+    refine h1.trans ?_
+    rw [dispersionConstant, blochConstant]
     nlinarith [mul_nonneg (mul_nonneg hK hθ) hD]
   · refine le_of_tendsto (hz.sub_const _).norm (.of_forall fun i ↦ ?_)
-    have h4 := ((hI i).isSquareDispersion (h5 i) hK hθ hs.electric_pos).norm_mass_sub_le
+    have h4 := ((h i).isSquareDispersion (by omega) hK hθ ha).norm_mass_sub_le
     refine (le_of_eq (congrArg norm ?_)).trans h4
-    change glueballEnergy _ 0 - (i.energies 0 : ℂ) - _ = _
+    change glueballEnergy _ 0 - (E i 0 : ℂ) - _ = _
     push_cast
     ring
-  · obtain ⟨k', -, h2, h3⟩ := exists_tendsto_of_uniform hP hF' hlim' k
-    refine abs_sub_zero_le_of_limit (F := fun k ↦ F k + ((3 * a : ℝ) : ℂ)) h2 h3 hz fun i ↦ ?_
-    have h4 := ((hI i).isSquareDispersion (h5 i) hK hθ hs.electric_pos).abs_sub_zero_le (k' i)
+  · obtain ⟨k', -, h2, h3⟩ := exists_tendsto_of_uniform hP hF hlim' k
+    refine abs_sub_zero_le_of_limit (F := fun k ↦ M k squareDirections squareDirections) h2 h3 hz
+      fun i ↦ ?_
+    have h4 := ((h i).isSquareDispersion (by omega) hK hθ ha).abs_sub_zero_le (k' i)
     simpa only [e, Complex.sub_re, sub_sub_sub_cancel_right] using h4
 
 section Consequences
