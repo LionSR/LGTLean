@@ -20,8 +20,10 @@ Hamiltonian `LGT.AbelianFields.twoFieldOperator` for the group `ℤ₂` with the
 * `LGT.Z2.exists_hasFourLevels_of_abelian`: what `LGT.AbelianFields.exists_twoFieldOrder` says about
   the levels of the toric code.
 
-Neither theorem contains the other: `LGT.Z2.exists_uniformTwoFieldOrder` covers both signs of `h`,
-for one `κ`; the general theorem has one set of constants for all `0 < κ ≤ κ'`, for `h ≥ 0`.
+Neither theorem contains the other. `LGT.Z2.exists_uniformTwoFieldOrder` and
+`LGT.Z2.exists_twoFieldOrder_rectangle` cover both signs of `h`, the second one with one `h₀` for
+all `|κ| ≤ κ₀` but with constants in the bounds that may depend on the point; the general theorem
+has one set of constants for all `0 < κ ≤ κ'`, for `h ≥ 0`.
 -/
 
 open Finset

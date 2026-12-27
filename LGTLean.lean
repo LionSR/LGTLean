@@ -30,6 +30,7 @@ import LGTLean.Examples.AbelianBoxDecay
 import LGTLean.Examples.AbelianChargedTraces
 import LGTLean.Examples.AbelianClusterTraces
 import LGTLean.Examples.AbelianFirstOrder
+import LGTLean.Examples.AbelianGapClosing
 import LGTLean.Examples.AbelianGroundState
 import LGTLean.Examples.AbelianInsertedTraces
 import LGTLean.Examples.AbelianInsertionDecay
@@ -47,9 +48,11 @@ import LGTLean.Examples.AbelianShiftGap
 import LGTLean.Examples.AbelianStaticCharges
 import LGTLean.Examples.AbelianStringTension
 import LGTLean.Examples.AbelianTopologicalOrder
+import LGTLean.Examples.AbelianTrivialPhase
 import LGTLean.Examples.AbelianTwoFieldDuality
 import LGTLean.Examples.AbelianTwoFieldOrder
 import LGTLean.Examples.AbelianTwoFieldPlane
+import LGTLean.Examples.AbelianTwoFieldPlaneDual
 import LGTLean.Examples.AbelianVolumeLimit
 import LGTLean.Examples.AddedFermionAreaLaw
 import LGTLean.Examples.AddedFermionTerms
@@ -302,6 +305,7 @@ import LGTLean.Examples.LargeAbelianTwoPhases
 import LGTLean.Examples.LargeGroupCrossover
 import LGTLean.Examples.LargeGroupPlaneStates
 import LGTLean.Examples.LargeGroupTransition
+import LGTLean.Examples.LargeGroupTwoFields
 import LGTLean.Examples.LightQuarks
 import LGTLean.Examples.LinkEnergyBound
 import LGTLean.Examples.LoopLawElectric
@@ -1161,6 +1165,7 @@ import LGTLean.Models.PureGauge.SquareSurfaceRefinedQuantumDouble
 import LGTLean.Models.PureGauge.StrongCouplingGap
 import LGTLean.Models.PureGauge.TopologicalSectors
 import LGTLean.Models.PureGauge.TorusVortices
+import LGTLean.Models.PureGauge.TwoFieldHamiltonian
 import LGTLean.Models.PureGauge.VisibleCharge
 import LGTLean.Models.PureGauge.WeakCouplingInformation
 import LGTLean.Models.QKogutSusskind.Defs
@@ -1835,6 +1840,7 @@ import LGTLean.Net.FiniteInvariantTrace
 import LGTLean.Net.FiniteKernelOrder
 import LGTLean.Net.FiniteRangeRegister
 import LGTLean.Net.FirstGap
+import LGTLean.Net.FirstGapFamily
 import LGTLean.Net.FixedProjection
 import LGTLean.Net.FlatGradient
 import LGTLean.Net.FlowComparison
@@ -2402,6 +2408,7 @@ import LGTLean.Net.TwistedPotts
 import LGTLean.Net.TwistedPottsLevels
 import LGTLean.Net.TwoBoxes
 import LGTLean.Net.TwoPhaseShift
+import LGTLean.Net.TwoProjections
 import LGTLean.Net.TwoTimes
 import LGTLean.Net.UniformCutoff
 import LGTLean.Net.UniformDecay
