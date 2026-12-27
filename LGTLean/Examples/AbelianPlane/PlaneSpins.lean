@@ -11,7 +11,7 @@ import LGTLean.Net.TwistedPottsLevels
 # The spins of the dual model on the plane and on the torus
 
 The dual Potts model of the gauge theory has its spins on the plaquettes. The torus is placed on the
-plane with the middle at the origin (`LGT.AbelianPotts.planeLink`).
+plane with the middle at the origin (`LGT.GroupPlane.planeLink`).
 
 * `LGT.AbelianPotts.planeRatio_planeSpins`: the ratios of the spins at the links agree.
 * `LGT.AbelianPotts.exists_planeRatio_eq`: **if characters `χ` on the links that are trivial outside
@@ -34,7 +34,7 @@ noncomputable section
 
 namespace LGT.AbelianPotts
 
-open AbelianDuality TwistedPotts
+open AbelianDuality GroupPlane TwistedPotts
 open SpaceTime (HasDecay gibbsMean placeFun placeShift)
 open Z2 (centred apply_eq_apply_zero_of_add_one)
 

@@ -53,7 +53,7 @@ noncomputable section
 
 namespace LGT.AbelianPotts
 
-open AbelianDuality GroupElement TwistedPotts
+open AbelianDuality GroupElement GroupPlane TwistedPotts
 
 local notation "𝔼" => (ℤ × ℤ) × Bool
 
@@ -87,32 +87,6 @@ theorem characterShift_onPlane {S : Finset 𝔼} (hS : S ⊆ Z2.torusWindow L) {
   simp only [placeValues_apply]
   refine prod_subset (subset_univ R) fun e _ he ↦ ?_
   rw [hχ _ (by rwa [Finset.mem_map']), one_chr]
-
-variable (G L) in
-/-- The states of the torus as a space of states on the plane. -/
-def planeSpace : Submodule ℂ (ConfigL2 𝔼 G) :=
-  LinearMap.range ({ toFun := onPlane, map_add' := onPlane_add, map_smul' := onPlane_smul } :
-    ((TorusLink L L → G) → ℂ) →ₗ[ℂ] ConfigL2 𝔼 G)
-
-instance : FiniteDimensional ℂ (planeSpace G L) := by
-  unfold planeSpace
-  infer_instance
-
-theorem onPlane_mem (f : (TorusLink L L → G) → ℂ) : onPlane f ∈ planeSpace G L := ⟨f, rfl⟩
-
-theorem apply_onPlane_mem {S : Finset 𝔼} (hS : S ⊆ Z2.torusWindow L)
-    {X : ConfigL2 𝔼 G →L[ℂ] ConfigL2 𝔼 G} (hX : X ∈ (configNet 𝔼 G).region S)
-    (f : (TorusLink L L → G) → ℂ) : X (onPlane f) ∈ planeSpace G L := by
-  have h1 := region_le_span_characterShift S hX
-  clear hX
-  induction h1 using Submodule.span_induction with
-  | mem T hT =>
-    obtain ⟨χ, u, hχ, hu, rfl⟩ := hT
-    rw [characterShift_onPlane hS hχ hu]
-    exact onPlane_mem _
-  | zero => exact zero_mem _
-  | add T T' _ _ h h' => exact add_mem h h'
-  | smul r T _ h => exact Submodule.smul_mem _ r h
 
 /-- The function of the spins that belongs to a translation of the links. -/
 def spinPhase (S : Finset 𝔼) (u : 𝔼 → G) (σ : (Fin 2 → ℤ) → Dual G) : ℂ :=
