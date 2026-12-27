@@ -16,8 +16,8 @@ clusters**. There is topological order for every `b > b_c`, and the clusters hav
 for every `0 < b < b_c`.
 
 *Proof.* The corner is `LGT.GroupElement.exists_corner_large_group`. Its slopes give the decay of
-the clusters above `b_c` and the absence of decay below it (`LGTLean/Examples/HistoryDecay.lean`), and
-the consequences of both for the gauge theory and the clusters are in
+the clusters above `b_c` and the absence of decay below it (`LGTLean/Examples/HistoryDecay.lean`),
+and the consequences of both for the gauge theory and the clusters are in
 `LGT.AbelianPotts.exists_criticalCoupling`.
 
 **What is not proved.** For `b < b_c` the theorem has no gap, no uniqueness of the lowest level and
@@ -26,6 +26,10 @@ another reason. It says nothing at `b = b_c`. No value of the order `q₀` is gi
 -/
 
 open Finset Function Filter Topology
+
+set_option linter.unusedDecidableInType false
+set_option linter.unusedFintypeInType false
+set_option linter.unusedSectionVars false
 
 noncomputable section
 

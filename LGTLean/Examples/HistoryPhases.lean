@@ -26,6 +26,10 @@ The group is an arbitrary finite group.
 
 open Finset Function Relation LGT.Clusters LGT.ContourField
 
+set_option linter.unusedDecidableInType false
+set_option linter.unusedFintypeInType false
+set_option linter.unusedSectionVars false
+
 noncomputable section
 
 namespace LGT.HistoryCells

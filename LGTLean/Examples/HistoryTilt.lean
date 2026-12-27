@@ -11,8 +11,8 @@ import Mathlib.Analysis.SpecialFunctions.Complex.LogBounds
 # One density away from the corner
 
 Let `P_b` be the law of the histories at the magnetic coupling `b` for a slab, and `Y` the density
-of the flat plaquettes. The weight at `b` is the one at `b'` times `e^{(b - b') V Y}`, `V` the number
-of cells. So for `b' < b`
+of the flat plaquettes. The weight at `b` is the one at `b'` times `e^{(b - b') V Y}`, `V` the
+number of cells. So for `b' < b`
 
 `P_b(Y ≤ 1/4) ≤ e^{(b - b') V / 4} Z(b') / Z(b)`,
 
@@ -22,14 +22,18 @@ and this vanishes for `V → ∞` if the pressure has a slope of at least `3/4` 
   the couplings between `b` and `2 b - b'`.
 * `LGT.HistoryCells.eventually_high`: **the density is not large below it**, likewise.
 * `LGT.HistoryCells.eventually_steps`: the numbers of steps. The couplings of the random clusters
-  are given for a unit of time with `m + 1` steps, and those of the cells for a slab with `r` steps; `r`
-  is a multiple of `m + 1` up to rounding, and the rounding moves the couplings a little.
+  are given for a unit of time with `m + 1` steps, and those of the cells for a slab with `r` steps;
+  `r` is a multiple of `m + 1` up to rounding, and the rounding moves the couplings a little.
 
 In the first two statements the torus is chosen first and then the number of the steps, since the
 pressure at a fixed size is a limit of short steps.
 -/
 
 open Finset Filter Topology LGT.LinkPotential
+
+set_option linter.unusedDecidableInType false
+set_option linter.unusedFintypeInType false
+set_option linter.unusedSectionVars false
 
 noncomputable section
 

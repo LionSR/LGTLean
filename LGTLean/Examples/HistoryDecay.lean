@@ -37,6 +37,10 @@ The first section, on the namespace `LGT.SpaceTime`, belongs with
 
 open Finset Function Filter Topology LGT.Clusters LGT.ContourField LGT.DecisionTree
 
+set_option linter.unusedDecidableInType false
+set_option linter.unusedFintypeInType false
+set_option linter.unusedSectionVars false
+
 noncomputable section
 
 namespace LGT.SpaceTime
