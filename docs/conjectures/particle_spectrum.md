@@ -1,6 +1,6 @@
 # The particle spectrum at strong coupling
 
-Status: **the levels, the band of glueballs, the band as a one-particle space with exponentially decaying hopping, its Hamiltonian at a momentum, and for `SU(2)` the leading hopping, in Lean** (sections 1–6); **for `SU(2)` in two dimensions the dispersion relation in infinite volume, analytic and with its minimum at `k = 0`, in Lean** (section 7); **for `SU(2)` in every dimension the matrix of one glueball at a momentum in infinite volume, the mass gap of the infinite lattice to the second order, and that it is the energy of a glueball at rest, with a finite effective mass, in Lean** (section 8). No novelty is claimed for the levels (section 9), nor for the values of the hopping and of the mass.
+Status: **the levels, the band of glueballs, the band as a one-particle space with exponentially decaying hopping, its Hamiltonian at a momentum, and for `SU(2)` the leading hopping, in Lean** (sections 1–6); **for `SU(2)` in two dimensions the dispersion relation in infinite volume, analytic and with its minimum at `k = 0`, in Lean** (section 7); **for `SU(2)` in every dimension the matrix of one glueball at a momentum in infinite volume, the mass gap of the infinite lattice to the second order, and that it is the energy of a glueball at rest, with a finite effective mass, in Lean** (section 8); **for `SU(3)` the splitting of the band in the first order, in Lean** (section 10). No novelty is claimed for the levels (section 9), nor for the values of the hopping and of the mass.
 
 ## 1. All levels at once
 
@@ -58,7 +58,7 @@ The theorem gives upper bounds. For `SU(2)` the leading hopping is computed in s
 
 ## 5. The Hamiltonian at a momentum
 
-**Theorem** (`LGT.YangMills.exists_glueball_dispersion`, `Examples/GlueballDispersion.lean`). Let in addition the couplings `β_p` depend on the directions of the plaquette only. There are constants `x₀, K, K'` that depend on `N` and `D` only, an orthonormal basis `Φ_{p,s}` of the band and a Hermitian matrix `t` with
+**Theorem** (`LGT.YangMills.exists_glueball_dispersion`, `Examples/GlueballDispersion.lean`). Let in addition the couplings `β_p` depend on the directions of the plaquette only. There are constants `x₀, K, K'` that depend on `N` and `D` only, an orthonormal basis `Φ_{x,q}` of the band, `q = (μν, s)` the pair of directions and the orientation, and a Hermitian matrix `t`, with the properties collected in `LGT.YangMills.IsLinkBasis.IsCovariantBand` (`Models/YangMills/GlueballDispersion.lean`); in particular
 
 * `H Φ_j = Σ_i t_ij Φ_i` and `|t_ij - (E_0 + 4 a C_F) δ_ij| ≤ K θ e^{-dist(i,j)/4}`;
 * the translation `S_v` maps `Ψ_0` to `λ_v Ψ_0` and `Φ_{p,s}` to `λ_v Φ_{p+v,s}`, `|λ_v| = 1`, and `t` is invariant under translations;
@@ -227,15 +227,23 @@ Differences to section 3: the Hamiltonian with continuous time and unbounded `E�
 
 Also seen, abstracts only: Faria da Veiga and O'Carroll, *Dynamical Eightfold Way in Strongly Coupled Lattice QCD*, with isolated dispersion curves of the baryons, Euclidean. A search of the arXiv listing for further papers of Schor on the lattice found none.
 
-## 10. `N ≥ 3`: what to expect, before any proof
+## 10. The splitting for `SU(3)`, and what to expect for `N ≥ 3`
 
-**Paper only; nothing in this section is in Lean.** One coupling `β` of all plaquettes, `C_F = (N² - 1)/(2N)`, `ε₀ = 4 a C_F`. A plaquette carries two states, `|p,+⟩ = tr U_p |0⟩` and `|p,-⟩ = tr U_p† |0⟩`, which the charge conjugation `C` exchanges. `C` commutes with `H` for real `β`, so then the band consists of a part with `C = +` and one with `C = -`, to all orders.
+**Theorem** (`LGT.YangMills.exists_glueball_splitting`, `Examples/GlueballSplitting.lean`). `SU(3)`, the torus of the period `L ≥ 5` in any dimension, couplings `β_p` that depend on the directions of the plaquette only, `|β_p| ≤ θ ≤ x₀ a`. The band of one glueball has an orthonormal basis of eigenvectors, two for each plaquette `p`, with the energies
 
-**`N = 3`: the first order.** The matrix element `⟨p,+| H |p,-⟩ = β̄ ∫ conj(tr U)³ dU` is `β̄`, since `3 ⊗ 3 ⊗ 3` contains the trivial representation once. All other elements of the magnetic energy in the band vanish by the centre of `SU(3)`: with different plaquettes there is a link with flux on one side only. So the first order is `[[0, β̄], [β, 0]]` on each plaquette, with the eigenvalues `±|β|`, and the band splits into two bands of the same number of states,
+`|E'_{p,±} - (E_0 + (16/3) a ± |β_p|)| ≤ K' θ²/a`,
+
+`K'` and `x₀` depending on `D` only. With one coupling of all plaquettes and `θ²/a` small compared with `|β|` these are two separate parts of the spectrum with one state for each plaquette.
+
+*Proof.* The matrix `t` of `H` in the covariant basis is that of the first order, up to `K (θ²/a) e^{-dist/4}`, for every compact group (`first_order` in `LGT.YangMills.IsLinkBasis.IsCovariantBand`); the second order is separated from the first one by the comparison of `β` and `-β` (`LGT.YangMills.exists_secondForm_sub_bound`). The first order consists of integrals of three plaquettes. If these are not all equal, one of them has a link that the others do not have, and the integral vanishes; if they are, it is the integral of three characters over the group (`Models/YangMills/PlaquetteTriples.lean`). For `SU(3)` it is one for `(tr U)³` and `(tr U†)³` and zero otherwise. The eigenvalues follow from Weyl's bound and the test of Schur (`Reduction/EigenvalueMatching.lean`).
+
+**The rest of this section is a paper argument and not in Lean.** One coupling `β` of all plaquettes, `C_F = (N² - 1)/(2N)`, `ε₀ = 4 a C_F`. A plaquette carries two states, `|p,+⟩ = tr U_p |0⟩` and `|p,-⟩ = tr U_p† |0⟩`, which the charge conjugation `C` exchanges. `C` commutes with `H` for real `β`, so then the band consists of a part with `C = +` and one with `C = -`, to all orders.
+
+**`N = 3`: the quantum numbers.** The matrix element `⟨p,+| H |p,-⟩ = β̄ ∫ conj(tr U)³ dU` is `β̄`, since `3 ⊗ 3 ⊗ 3` contains the trivial representation once. All other elements of the magnetic energy in the band vanish by the centre of `SU(3)`: with different plaquettes there is a link with flux on one side only. So the first order is `[[0, β̄], [β, 0]]` on each plaquette, with the eigenvalues `±|β|`, and the band splits into two bands of the same number of states,
 
 `E - E_0 = (16/3) a ± |β| + O(θ²/a)`.
 
-For real `β` the state with `C = +` has the energy `(16/3) a + β`. In the physical theory `β = -1/g² < 0`, so the `C = +` states are lower by `2/g²`. The mass gap of the infinite lattice should be `(16/3) a - |β| + O(θ²/a)` in every dimension `D ≥ 2`. In `D = 3` the lower band at rest is a scalar and a doublet, `0⁺⁺` and `2⁺⁺`, which only the second order separates; the upper one is a triplet, the axial vector `1⁺⁻`, since `|p,+⟩ - |p,-⟩` changes the sign with the orientation of `p`.
+For real `β` the state with `C = +` has the energy `(16/3) a + β`. In the physical theory `β = -1/g² < 0`, so the `C = +` states are lower by `2/g²`. If `β` is not real, `C` maps `H_β` to `H_{β̄}` and is not a symmetry. The splitting is still `2|β|` in the first order; the states are `e^{-iφ/2} |p,+⟩ ± e^{iφ/2} |p,-⟩` for `β = |β| e^{iφ}`, and are no eigenvectors of `C`. In two dimensions the product of `C` with the reflection of one axis remains a symmetry, since this reflection reverses the orientation of every plaquette; for `D ≥ 3` a reflection reverses only the plaquettes that contain the axis. The mass gap of the infinite lattice should be `(16/3) a - |β| + O(θ²/a)` in every dimension `D ≥ 2`. In `D = 3` the lower band at rest is a scalar and a doublet, `0⁺⁺` and `2⁺⁺`, which only the second order separates; the upper one is a triplet, the axial vector `1⁺⁻`, since `|p,+⟩ - |p,-⟩` changes the sign with the orientation of `p`.
 
 **`N ≥ 4`: the second order.** `∫ (tr U)³ = 0`, so the first order vanishes, and the splitting is of the order `|β|²/a`. For two plaquettes with one common link, the intermediate states with both plaquettes excited have on this link the representations of `N ⊗ N` or of `N ⊗ N̄`, depending on the orientations. With the weights `dim/N²` the hopping is `|β|²/a` times
 
@@ -250,12 +258,13 @@ At `N = 2` both formulas give `-1/21`, the value of section 6 in units of `(2 Re
 | 5 | -0.1406 | -0.1013 | -0.1213 |
 | 6 | -0.0730 | -0.0509 | -0.0625 |
 
-In `D = 3` the lowest state is the `0⁺⁺` in these cases. For `N ≥ 5` the `1⁺⁻` lies between the other two. These numbers have been computed once, by hand and with rational arithmetic, and only `h_P` and `h_A` at `N = 2` have been compared with an independent value. No published series was found in one web search.
+In `D = 3` the lowest state is the `0⁺⁺` in these cases. For `N ≥ 5` the `1⁺⁻` lies between the other two. These numbers have been computed once, by hand and with rational arithmetic, and only `h_P` and `h_A` at `N = 2` have been compared with an independent value. 
+
+**Comparison with the literature for `SU(3)`.** Carlsson, arXiv:hep-lat/0309138v1 (a thesis), has the number of trivial representations in products of `3` and `3̄` (`chap4.tex`, lines 192–202); for three factors `3` its formula gives one, as used here. For the glueballs of one plaquette in three dimensions it assigns the sum of the two orientations to `0⁺⁺` and the difference to `1⁺⁻` (`chap7.tex`, lines 777–778), as above. The strong-coupling series of the `0⁺⁺`, `1⁺⁻` and `2⁺⁺` masses for `SU(3)` in this formulation is due, according to this thesis, to C. J. Hamer, Phys. Lett. B 224 (1989) 339. That paper could not be opened, so **the coefficients of the first and of the second order are not compared with a published series**. The splitting in the first order is certainly not new. For `N ≥ 4` no published series was found.
 
 **What a proof needs.**
 
-1. *`N = 3` on the torus.* The frame of section 4 already has the first and second order without conditions; in the covariant basis the error is `O(θ²/a)` if the first order does not vanish. Then `∫ (tr U)³ = 1` (`LGT.OneLink.integral_trace_pow`), the matrix elements between the created states, and the eigenvalues of the first order. No new idea is needed.
-2. *`N = 3` in infinite volume.* Sections 7 and 8 are written for one state per plaquette. The parts without gauge theory hold for any finite set of internal indices; `IsGlueballBand` and `IsInfiniteBlochMatrix` have to be stated with the index `(p, s)`. This is a change of about ten files, after which `M(k)` exists for all `N ≥ 2`.
-3. *`N ≥ 4`.* The weights of `N ⊗ N` and `N ⊗ N̄` on a link, in the place of the computation with `SU(2)` in `Models/YangMills/PlaquettePairsSU2.lean`. The Casimir numbers of the symmetric and antisymmetric tensors are needed.
+1. *`N ≥ 3` in infinite volume.* Sections 7 and 8 are written for one state per plaquette. The parts without gauge theory hold for any finite set of internal indices; `IsInfiniteBlochMatrix` has to be stated for `IsCovariantBand`. This is a change of about ten files, after which `M(k)` exists for all `N ≥ 2`.
+2. *`N ≥ 4`.* The weights of `N ⊗ N` and `N ⊗ N̄` on a link, in the place of the computation with `SU(2)` in `Models/YangMills/PlaquettePairsSU2.lean`. The Casimir numbers of the symmetric and antisymmetric tensors are needed.
 
-The first two steps give the mass gap of the pure `SU(3)` theory on the infinite lattice to the first order, and the splitting by the charge conjugation.
+The first step gives the mass gap of the pure `SU(3)` theory on the infinite lattice to the first order.
