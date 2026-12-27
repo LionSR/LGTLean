@@ -1603,6 +1603,7 @@ import LGTLean.Net.CircuitControl
 import LGTLean.Net.CircuitSubspace
 import LGTLean.Net.ClassHeatKernel
 import LGTLean.Net.ClassKernelOrder
+import LGTLean.Net.ClusterBounds
 import LGTLean.Net.ClusterChains
 import LGTLean.Net.ClusterCounting
 import LGTLean.Net.ClusterDerivative
@@ -2131,6 +2132,7 @@ import LGTLean.Net.SiteProducts
 import LGTLean.Net.SiteRelabelling
 import LGTLean.Net.SiteTail
 import LGTLean.Net.SmearedOperator
+import LGTLean.Net.SpaceTimeTorus
 import LGTLean.Net.SparseGraph
 import LGTLean.Net.SpectralSubspace
 import LGTLean.Net.SpinChains

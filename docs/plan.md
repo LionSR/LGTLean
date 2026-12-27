@@ -3120,7 +3120,9 @@ Stage 16, started:
   (`Net/ClusterDerivative.lean`); the lower bound above the critical point from it, uniformly in a family,
   `LGT.UniformSharpness.exists_forall_ge` (`Net/UniformSharpness.lean`); the differential inequality for the probability of
   a long connection on a homogeneous graph, `LGT.HomogeneousClusters.exists_deriv_radiusProb_ge`
-  (`Net/HomogeneousClusters.lean`). Next: the space-time torus with small time steps, the finite criterion
+  (`Net/HomogeneousClusters.lean`); all this on the torus in space and time, uniformly in the number of the time steps,
+  `LGT.SpaceTime.exists_deriv_curveProb_ge`, `LGT.SpaceTime.exists_curveProb_ge` (`Net/SpaceTimeTorus.lean`). Next: the
+  exponential decay below the critical point
 - [x] no low state of the toric code in two fields is prepared from a product state by a circuit of bounded depth, up to a
   distance of `1/(2L)`: `LGT.Z2.exists_lowStates_not_circuit` (`Examples/Z2Square/LongRangeEntanglement.lean`); open: a
   distance that does not depend on `L`, additional qubits
