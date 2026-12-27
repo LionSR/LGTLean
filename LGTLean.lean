@@ -27,6 +27,8 @@ import LGTLean.Euclidean.SphereAverage
 import LGTLean.Euclidean.TriangulatedDisc
 import LGTLean.Euclidean.WindingSums
 import LGTLean.Examples.AbelianBoxDecay
+import LGTLean.Examples.AbelianChargedTraces
+import LGTLean.Examples.AbelianClusterTraces
 import LGTLean.Examples.AbelianFirstOrder
 import LGTLean.Examples.AbelianLocalOperators
 import LGTLean.Examples.AbelianOrderEnds
@@ -36,8 +38,10 @@ import LGTLean.Examples.AbelianPlane.PlaneSpins
 import LGTLean.Examples.AbelianPlane.PlaneState
 import LGTLean.Examples.AbelianPlane.Potential
 import LGTLean.Examples.AbelianPottsDuality
+import LGTLean.Examples.AbelianSectorTraces
 import LGTLean.Examples.AbelianShiftGap
 import LGTLean.Examples.AbelianTopologicalOrder
+import LGTLean.Examples.AbelianTwoFieldOrder
 import LGTLean.Examples.AddedFermionAreaLaw
 import LGTLean.Examples.AddedFermionTerms
 import LGTLean.Examples.AddedInteraction
@@ -2307,6 +2311,7 @@ import LGTLean.Net.TorusBoundary
 import LGTLean.Net.TorusCellDegree
 import LGTLean.Net.TorusFlow
 import LGTLean.Net.TorusFold
+import LGTLean.Net.TorusGroupClusters
 import LGTLean.Net.TorusPeierls
 import LGTLean.Net.TorusReflection
 import LGTLean.Net.TraceIntertwiner
