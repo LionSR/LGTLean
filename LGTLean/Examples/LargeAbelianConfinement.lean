@@ -18,8 +18,11 @@ flux around the torus costs almost nothing on one side, and at least `σ L` on t
 clusters for `a > λ b`, and `LGT.AbelianPotts.hasStringTension_of_badDecays` the string tension.
 
 **Not covered.** The point `a = λ b`; the number of the levels without flux and a gap above them for
-`a > λ b`; the potential of two static charges at a distance. No value of the order from which on
-the theorem holds is given, and nothing is said on how `σ` depends on the couplings.
+`a > λ b`; the potential of two static charges at a distance; groups that are not abelian, and three
+space dimensions. The electric term is the projection on zero flux, not a Casimir operator. The
+order from which on the theorem holds is not computed, and the conditions of the proof
+(`LGT.HistoryCells.IsLargeOrder`) are met only by very large ones, beyond `10^12900` by a rough
+estimate. Nothing is said on how `σ` depends on the couplings.
 -/
 
 noncomputable section
@@ -32,8 +35,8 @@ such that the theory `a Σ_e (1 - P_e) + b Σ_p (1 - Q_p)`, `a, b > 0`, has
 
 * topological order and no string tension for `a < λ b`;
 * a string tension and no topological order for `a > λ b`: there are `σ > 0` and `L₀` such that on
-  the `L × L` torus, `L ≥ L₀`, every energy of a gauge-invariant state with electric flux around the
-  torus is at least the lowest energy plus `σ L`.
+  the `L × L` torus, `L ≥ L₀`, every eigenvalue in a sector of the gauge-invariant states with
+  electric flux around the torus is at least the lowest one plus `σ L`.
 
 See `LGT.AbelianPotts.HasTopologicalOrder` and `LGT.AbelianPotts.HasStringTension`. -/
 theorem exists_stringTension : ∃ q₀ : ℕ, ∀ (G : Type*) [CommGroup G] [Fintype G] [DecidableEq G],
