@@ -750,6 +750,7 @@ import LGTLean.Examples.Z2Square.TorusDuality
 import LGTLean.Examples.Z2Square.TorusGroundSpace
 import LGTLean.Examples.Z2Square.TorusLoops
 import LGTLean.Examples.Z2Square.TrivialPhase
+import LGTLean.Examples.Z2Square.TwoFieldComparison
 import LGTLean.Examples.Z2Square.TwoFieldDuality
 import LGTLean.Examples.Z2Square.TwoFieldOrder
 import LGTLean.Examples.Z2Square.TwoFieldPhases
