@@ -391,14 +391,17 @@ theorem card_freeSupport_subset_le (X : Finset (E ⊕ V)) :
     _ = 4 * X.card := by simp
 
 omit hl hr in
-/-- **The column bound of a coupling**: it reaches at most `(M + 1)⁴` values of every energy. -/
-theorem hasColumn_quarkTerm_free (hUl : IsUnitaryLink b f (linkU D) (linkUrev D)) {ev : κ → ℝ}
+/-- **The reach of a coupling**: for given energies on its support, it leads to at most `(M + 1)⁴`
+values of every energy there. -/
+theorem exists_finset_freeEnergy (hUl : IsUnitaryLink b f (linkU D) (linkUrev D)) {ev : κ → ℝ}
     {c : ℝ} {M : ℕ} {u₀ : κ → ℝ} {a : E → ℝ} (hu : IsFluxLabel b ev o c M u₀) (ha : ∀ e, a e ≠ 0)
     (hut : ∀ e k, u true e k = a e * u₀ k) (hadd : ∀ e k, u false e k + u true e k = a e * ev k)
-    (hp : ∀ p, (plaq p).2.steps.length = 4) (hM : 1 ≤ M) {C : ℝ} {k : ℕ} (i : P ⊕ E)
-    (hC : ‖quarkTerm b Λ plaq β t r i‖ ≤ C) (hk : (fermionSites plaq i).card ≤ k) :
-    HasColumn (energyLabel (freeEnergy o u s m₀ Ji) freeSupport (fermionSites plaq i)) 1
-      (quarkTerm b Λ plaq β t r i) fun _ ↦ (((M + 1) ^ 4 : ℕ) : ℝ) ^ (4 * k) * C := by
+    (hp : ∀ p, (plaq p).2.steps.length = 4) (hM : 1 ≤ M) (i : P ⊕ E)
+    (l : E × Bool ⊕ (V ⊕ (E ⊕ V)) → ℝ) :
+    ∃ S : E × Bool ⊕ (V ⊕ (E ⊕ V)) → Finset ℝ, (∀ b', (S b').card ≤ (M + 1) ^ 4) ∧
+      ∀ x y, energyLabel (freeEnergy o u s m₀ Ji) freeSupport (fermionSites plaq i) y = l →
+        quarkTerm b Λ plaq β t r i (ketL2 y) x ≠ 0 →
+          ∀ b', freeSupport b' ⊆ fermionSites plaq i → freeEnergy o u s m₀ Ji b' x ∈ S b' := by
   classical
   have hF := MatterLattice.isFermionMatter_fock_lattice (V := V) hU
   have hM16 : 16 ≤ (M + 1) ^ 4 :=
@@ -411,8 +414,6 @@ theorem hasColumn_quarkTerm_free (hUl : IsUnitaryLink b f (linkU D) (linkUrev D)
     exact hu.energy_eq _ _ h.choose_spec.symm
   choose S hS hSr using fun w ↦ hF.exists_finset_label (Λ := Λ) (plaq := plaq) (β := β) (t := t)
     hUl r hu hp w
-  refine hasColumn_energyLabel_of_reach hC (one_le_pow₀ (by omega))
-    ((card_freeSupport_subset_le _).trans (Nat.mul_le_mul_left 4 hk)) fun l ↦ ?_
   let w : E → ℝ := fun e ↦ l (.inl (e, true)) / a e
   refine ⟨Sum.elim (fun e ↦ if e.2 then (S (w e.1)).image (a e.1 * ·) else
       (S (w e.1)).image fun r ↦ a e.1 * (φ r - r)) (Sum.elim
@@ -469,6 +470,19 @@ theorem hasColumn_quarkTerm_free (hUl : IsUnitaryLink b f (linkU D) (linkUrev D)
       · simp
     · change (if idleValue o ∅ c' x = 1 then 0 else Ji) ∈ ({0, Ji} : Finset ℝ)
       split_ifs <;> simp
+
+omit hl hr in
+/-- **The column bound of a coupling**: it reaches at most `(M + 1)⁴` values of every energy. -/
+theorem hasColumn_quarkTerm_free (hUl : IsUnitaryLink b f (linkU D) (linkUrev D)) {ev : κ → ℝ}
+    {c : ℝ} {M : ℕ} {u₀ : κ → ℝ} {a : E → ℝ} (hu : IsFluxLabel b ev o c M u₀) (ha : ∀ e, a e ≠ 0)
+    (hut : ∀ e k, u true e k = a e * u₀ k) (hadd : ∀ e k, u false e k + u true e k = a e * ev k)
+    (hp : ∀ p, (plaq p).2.steps.length = 4) (hM : 1 ≤ M) {C : ℝ} {k : ℕ} (i : P ⊕ E)
+    (hC : ‖quarkTerm b Λ plaq β t r i‖ ≤ C) (hk : (fermionSites plaq i).card ≤ k) :
+    HasColumn (energyLabel (freeEnergy o u s m₀ Ji) freeSupport (fermionSites plaq i)) 1
+      (quarkTerm b Λ plaq β t r i) fun _ ↦ (((M + 1) ^ 4 : ℕ) : ℝ) ^ (4 * k) * C :=
+  hasColumn_energyLabel_of_reach hC (one_le_pow₀ (by omega))
+    ((card_freeSupport_subset_le _).trans (Nat.mul_le_mul_left 4 hk))
+      (exists_finset_freeEnergy hU r hUl hu ha hut hadd hp hM i)
 
 /-- **The couplings are a bounded family** with an exponential weight, of a size that does not
 depend on the lattice. -/
