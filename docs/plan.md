@@ -4484,8 +4484,9 @@ whose values are an isolated part of the spectrum of the infinite system in the 
 `Reduction/{AsymptoticVectors,AsymptoticBand,BandResolvent,BlochLimit,LimitVectors,WavePacket}.lean`). The mass for `SU(2)` to the second order is
 `3a + (3/35)(2 Re β)²/a` in two dimensions (`Models/YangMills/PlaquetteSquareSU2.lean`). In three dimensions
 the three states at rest are `3a - (71/105)(2 Re β)²/a` and twice `3a - (11/105)(2 Re β)²/a` above the vacuum
-(`Examples/GlueballCubicLattice.lean`, `LGT.YangMills.exists_glueball_rest_cubic`), the latter exactly equal by the permutations of the axes
-(`Examples/GlueballCubicLevels.lean`, `LGT.YangMills.exists_glueball_levels_cubic`). In every
+(`Examples/GlueballCubicLattice.lean`, `LGT.YangMills.exists_glueball_rest_cubic`), the latter exactly equal by the permutations of the axes,
+all with the parity `+` by the reflections (`Examples/GlueballCubicLevels.lean`, `LGT.YangMills.exists_glueball_levels_cubic`;
+`Models/YangMills/{LatticeSymmetry,AxisReflection}.lean`). In every
 dimension the matrix of one glueball at a momentum converges in infinite volume, and its eigenvalues are the lowest part of the
 spectrum (`Examples/{GlueballPlaneWaves,GlueballSecondOrderMatrix,GlueballInfiniteMatrix}.lean`,
 `LGT.YangMills.exists_glueball_matrix_infinite`; without gauge theory
@@ -4493,7 +4494,7 @@ spectrum (`Examples/{GlueballPlaneWaves,GlueballSecondOrderMatrix,GlueballInfini
 order, every `D ≥ 2`: `Examples/GlueballMass.lean`, `LGT.YangMills.exists_mass_gap_second_order`. It is the energy of a glueball
 at rest, and the least energy at the momentum `k` exceeds it by an amount between two multiples of `Σ_μ (1 - cos k_μ)`
 (`Examples/{GlueballRestMinimum,GlueballRestEnergy}.lean`, `LGT.YangMills.exists_mass_gap_at_rest`; without gauge theory
-`Reduction/BlochMinimum.lean`). Next: the reflections of the lattice, `N ≥ 3`, quarks; record in
+`Reduction/BlochMinimum.lean`). Next: `N ≥ 3`, quarks; record in
 [`conjectures/particle_spectrum.md`](conjectures/particle_spectrum.md).
 
 The defining representation of `SU(N)` is the only irreducible

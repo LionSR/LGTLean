@@ -99,7 +99,8 @@ the library was expanded across 21 branches in seven main directions:
    `LGT.YangMills.exists_glueball_dispersion_infinite` gives its isolated analytic dispersion relation
    in the infinite-volume gauge-invariant spectrum with second-order mass `3a + (3/35)(2 Re β)²/a`,
    `LGT.YangMills.exists_glueball_rest_cubic` splits the three `SU(2)` rest states in 3D (`-71/105` once,
-   `-11/105` twice), `LGT.YangMills.exists_mass_gap_second_order` gives the mass gap of the infinite `SU(2)`
+   `-11/105` twice), `LGT.YangMills.exists_glueball_levels_cubic` gives their representations of the full
+   cubic group, with positive parity, `LGT.YangMills.exists_mass_gap_second_order` gives the mass gap of the infinite `SU(2)`
    lattice to the second order for every `D ≥ 2`, `LGT.YangMills.exists_mass_gap_at_rest` shows that it is
    the energy of a glueball at rest, with quadratic bounds of the energy in the momentum from both sides,
    and `LGT.FermionChain.exists_unique_groundState`
