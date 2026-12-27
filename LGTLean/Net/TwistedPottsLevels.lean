@@ -179,12 +179,12 @@ theorem pottsMatrix_mulVec (γ : K × K) (a b : ℝ) (φ : (ZMod L × ZMod L →
   ring
 
 /-- The matrix is invariant under the multiplication of all spins with one element. -/
-theorem pottsMatrix_mul (γ : Fin 2 → K) (a b : ℝ) (k : K) (s s' : (Fin 2 → ZMod L) → K) :
+theorem pottsMatrix_mul {d : ℕ} (γ : Fin d → K) (a b : ℝ) (k : K) (s s' : (Fin d → ZMod L) → K) :
     pottsMatrix γ a b (fun v ↦ k * s v) (fun v ↦ k * s' v) = pottsMatrix γ a b s s' := by
   have h1 : (fun v ↦ k * s v) = (fun v ↦ k * s' v) ↔ s = s' :=
     ⟨fun h ↦ funext fun v ↦ mul_left_cancel (congrFun h v), fun h ↦ h ▸ rfl⟩
-  have h2 : ∀ e : (Fin 2 → ZMod L) × Fin 2, bondInd (fun e : (Fin 2 → ZMod L) × Fin 2 ↦ e.1)
-      spaceDst (spaceTwist γ) e (fun v ↦ k * s v) = bondInd (fun e : (Fin 2 → ZMod L) × Fin 2 ↦ e.1)
+  have h2 : ∀ e : (Fin d → ZMod L) × Fin d, bondInd (fun e : (Fin d → ZMod L) × Fin d ↦ e.1)
+      spaceDst (spaceTwist γ) e (fun v ↦ k * s v) = bondInd (fun e : (Fin d → ZMod L) × Fin d ↦ e.1)
         spaceDst (spaceTwist γ) e s := fun e ↦ by
     simp only [bondInd, mul_assoc, mul_right_inj]
   simp only [pottsMatrix, Matrix.add_apply, Matrix.smul_apply, bondMatrix, bondSum, diagonal_apply,
