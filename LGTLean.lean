@@ -1954,6 +1954,8 @@ import LGTLean.Net.PolynomialFock
 import LGTLean.Net.PottsCharges
 import LGTLean.Net.PottsClusters
 import LGTLean.Net.PottsCounting
+import LGTLean.Net.PottsLevels
+import LGTLean.Net.PottsMeans
 import LGTLean.Net.PottsOrder
 import LGTLean.Net.PottsTrace
 import LGTLean.Net.PottsTransition
