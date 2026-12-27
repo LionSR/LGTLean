@@ -102,6 +102,43 @@ theorem potential_eq_of_square (hγ : γ ∈ contours X) (hL : 2 * #γ ≤ L) {z
   · exact (h24 hyX hxX).symm
   · rfl
 
+/-- A long chain in the complement of a sea forces a large contour, even if consecutive
+cells of the chain only share an edge. -/
+theorem IsSea.exists_contour_of_square_chain {K m : ℕ} (h : IsSea K X)
+    (hKL : 2 * K ≤ L) {b : Cell L}
+    (hc : b ∉ X ∧ ∃ b', Relation.ReflTransGen
+      (fun x y ↦ x ∉ X ∧ y ∉ X ∧ ∃ z i j, InSquare z i j x ∧ InSquare z i j y) b b' ∧
+        ∃ i, 4 * m ≤ (b' i - b i).valMinAbs.natAbs) :
+    ∃ γ ∈ contours X, m ≤ #γ ∧ ∃ a ∈ γ, ∀ i, (a.1 i - b i).valMinAbs.natAbs ≤ 2 * #γ := by
+  classical
+  obtain ⟨hb, b', hchain, i, hi⟩ := hc
+  have h3 := h.2 b
+  rw [indicator, ite_eq_right hb] at h3
+  obtain ⟨γ, hγ, h4⟩ : ∃ γ ∈ contours X, potential γ b ≠ 0 := by
+    by_contra! h5
+    rw [sum_eq_zero h5, add_zero] at h3
+    exact zero_ne_one h3
+  have hsmall := (Nat.mul_le_mul_left 2 (h.1 γ hγ)).trans hKL
+  obtain ⟨-, h6⟩ := potential_spec hγ hsmall
+  have h7 : potential γ b' = potential γ b := by
+    clear hi
+    induction hchain with
+    | refl => rfl
+    | @tail x y _ hxy ih =>
+      obtain ⟨hx, hy, z, i, j, h8, h9⟩ := hxy
+      exact (potential_eq_of_square hγ hsmall h9 h8 hy hx).trans ih
+  obtain ⟨a, ha⟩ := Finset.card_pos.1 (IsConnectedSet.card_pos (connected_of_mem_contours hγ))
+  have h8 : ∀ x, potential γ x ≠ 0 → ∀ i, (a.1 i - x i).valMinAbs.natAbs ≤ 2 * #γ := fun x hx i ↦ by
+    rw [← neg_sub, ZMod.natAbs_valMinAbs_neg]
+    exact h6 x hx a ha i
+  refine ⟨γ, hγ, ?_, a, ha, h8 b h4⟩
+  have h9 := h6 b' (by rwa [h7]) a ha i
+  have h10 := h8 b h4 i
+  have h12 := (ZMod.natAbs_valMinAbs_add_le (b' i - a.1 i) (a.1 i - b i)).trans
+    (Int.natAbs_add_le _ _)
+  rw [sub_add_sub_cancel] at h12
+  omega
+
 variable {Ω : Type*} [Fintype Ω] {ρ : Ω → ℝ} {A B : Ω → Set (Cell L)} {v : ℝ}
 
 /-- **Chains of cells outside of `A` are short, unless `B` has the part `3/4` of the cells**, also
@@ -123,34 +160,8 @@ theorem IsTwoPhase.square_chain_le (H : IsTwoPhase ρ A B v) (hv : 0 ≤ v)
   by_cases h : IsSea K (A ω)
   swap
   · exact .inl h
-  refine .inr ?_
-  obtain ⟨hb, b', hchain, i, hi⟩ := hω
-  have h3 := h.2 b
-  rw [indicator, ite_eq_right hb] at h3
-  obtain ⟨γ, hγ, h4⟩ : ∃ γ ∈ contours (A ω), potential γ b ≠ 0 := by
-    by_contra! h5
-    rw [sum_eq_zero h5, add_zero] at h3
-    exact zero_ne_one h3
-  have hsmall := (Nat.mul_le_mul_left 2 (h.1 γ hγ)).trans hKL
-  obtain ⟨-, h6⟩ := potential_spec hγ hsmall
-  have h7 : potential γ b' = potential γ b := by
-    clear hi
-    induction hchain with
-    | refl => rfl
-    | @tail x y _ hxy ih =>
-      obtain ⟨hx, hy, z, i, j, h8, h9⟩ := hxy
-      exact (potential_eq_of_square hγ hsmall h9 h8 hy hx).trans ih
-  obtain ⟨a, ha⟩ := Finset.card_pos.1 (IsConnectedSet.card_pos (connected_of_mem_contours hγ))
-  have h8 : ∀ x, potential γ x ≠ 0 → ∀ i, (a.1 i - x i).valMinAbs.natAbs ≤ 2 * #γ := fun x hx i ↦ by
-    rw [← neg_sub, ZMod.natAbs_valMinAbs_neg]
-    exact h6 x hx a ha i
-  refine ⟨γ, connected_of_mem_contours hγ, subset_boundary hγ, ?_, a, ha, h8 b h4⟩
-  have h9 := h6 b' (by rwa [h7]) a ha i
-  have h10 := h8 b h4 i
-  have h12 := (ZMod.natAbs_valMinAbs_add_le (b' i - a.1 i) (a.1 i - b i)).trans
-    (Int.natAbs_add_le _ _)
-  rw [sub_add_sub_cancel] at h12
-  omega
+  obtain ⟨γ, hγ, hm, ha⟩ := h.exists_contour_of_square_chain hKL hω
+  exact .inr ⟨γ, connected_of_mem_contours hγ, subset_boundary hγ, hm, ha⟩
 
 end LGT.ContourField
 

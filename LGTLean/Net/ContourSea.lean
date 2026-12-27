@@ -467,32 +467,47 @@ section Sea
 variable (H : IsTwoPhase ρ A B v) (hv : 0 ≤ v) (hw : 13122 * v ≤ 1 / 192000)
 include H hv hw
 
-/-- **A small set with small contours is improbable** unless it is a sea. -/
-theorem IsTwoPhase.not_filled_le {K : ℕ} (hK : 1 ≤ K) (hKL : 2 * K ≤ L) :
+/-- A tilt of order `K⁻²` gives exponential decay in the side length even for a cutoff
+proportional to the side length. For a contour of size `k ≤ K`, pay the extra exponential
+factor `exp (k / 2) ≤ 2^k` by doubling the contour weight in `sum_small_le`. -/
+theorem IsTwoPhase.not_filled_le_sq {K : ℕ} (hK : 1 ≤ K) (hKL : 2 * K ≤ L) :
     eventWeight ρ {ω | (∀ γ ∈ contours (A ω), #γ ≤ K) ∧
       (∀ x, indicator (A ω) x = ∑ γ ∈ contours (A ω), potential γ x) ∧
-        L ^ 3 ≤ 8 * Set.ncard (A ω)} ≤ Real.exp (-(L ^ 3 / (4000 * K ^ 3))) := by
+        L ^ 3 ≤ 8 * Set.ncard (A ω)} ≤ Real.exp (-(L ^ 3 / (4000 * K ^ 2))) := by
   classical
   have hv1 : v ≤ 1 := by linarith
   have hK0 : (0 : ℝ) < K := Nat.cast_pos.2 hK
-  set l : ℝ := 1 / K ^ 3 with hl
+  set l : ℝ := 1 / K ^ 2 with hl
   have hl0 : 0 < l := by positivity
   set κ : ℕ → ℝ := fun k ↦ Real.exp (l * k ^ 3 / 2) - 1 with hκ
   have hκ0 : ∀ k, 0 ≤ κ k := fun k ↦ sub_nonneg.2 (Real.one_le_exp (by positivity))
-  have hκ1 : ∀ k ≤ K, κ k ≤ l * k ^ 3 := fun k hk ↦ by
-    have h1 : l * k ^ 3 ≤ 1 := by
-      rw [hl, one_div, inv_mul_le_iff₀ (by positivity), mul_one]
-      exact pow_le_pow_left₀ (Nat.cast_nonneg k) (Nat.cast_le.2 hk) 3
-    have h2 : 0 ≤ l * k ^ 3 := by positivity
-    have h3 := Real.exp_bound_div_one_sub_of_interval (x := l * k ^ 3 / 2) (by linarith)
-      (by linarith)
-    have h4 : 1 / (1 - l * k ^ 3 / 2) ≤ 1 + l * k ^ 3 := by
-      rw [div_le_iff₀ (by linarith)]
-      nlinarith
-    simp only [hκ]
-    linarith
+  have hκ1 : ∀ k ≤ K, κ k / 2 ^ k ≤ l / 2 * k ^ 3 := fun k hk ↦ by
+    have h1 : l * k ^ 3 ≤ k := by
+      rw [hl, one_div, inv_mul_le_iff₀ (by positivity), pow_succ]
+      exact mul_le_mul_of_nonneg_right
+        (pow_le_pow_left₀ (Nat.cast_nonneg k) (Nat.cast_le.2 hk) 2) (Nat.cast_nonneg k)
+    have h2 : Real.exp (l * k ^ 3 / 2) ≤ 2 ^ k := by
+      have hh : Real.exp (1 / 2) ≤ 2 := by
+        convert Real.exp_bound_div_one_sub_of_interval (x := 1 / 2) (by norm_num)
+          (by norm_num) using 1
+        norm_num
+      refine le_trans (Real.exp_le_exp.mpr (show l * k ^ 3 / 2 ≤ k * (1 / 2) by linarith)) ?_
+      rw [Real.exp_natCast_mul]
+      exact pow_le_pow_left₀ (Real.exp_pos _).le hh k
+    rw [div_le_iff₀ (by positivity)]
+    have h3 := mul_le_mul_of_nonneg_right (Real.add_one_le_exp (-(l * k ^ 3 / 2)))
+      (Real.exp_pos (l * k ^ 3 / 2)).le
+    rw [← Real.exp_add, neg_add_cancel, Real.exp_zero] at h3
+    rw [hκ]
+    linarith only [h3, mul_le_mul_of_nonneg_left h2 (by positivity : 0 ≤ l * k ^ 3)]
   obtain ⟨F, hF, hmom⟩ := H.exp_moment_le hv hv1 hκ0 K
-  have hsum := sum_small_le hv hl0.le hκ1 (by linarith) F hF
+  have hsum : ∑ γ ∈ F, κ #γ * (2 * v) ^ #γ ≤ 48 * l * L ^ 3 * (13122 * v) := by
+    have h := sum_small_le (κ := fun k ↦ κ k / 2 ^ k) (v := 2 * v) (by positivity)
+      (by positivity) hκ1 (by linarith) F hF
+    have he : ∀ k, κ k / 2 ^ k * (2 * (2 * v)) ^ k = κ k * (2 * v) ^ k := fun k ↦ by
+      rw [mul_pow 2 (2 * v), ← mul_assoc, div_mul_cancel₀ _ (by positivity)]
+    simp only [he] at h
+    linarith only [h]
   set E : Set Ω := {ω | (∀ γ ∈ contours (A ω), #γ ≤ K) ∧
       (∀ x, indicator (A ω) x = ∑ γ ∈ contours (A ω), potential γ x) ∧
         L ^ 3 ≤ 8 * Set.ncard (A ω)} with hE
@@ -547,11 +562,78 @@ theorem IsTwoPhase.not_filled_le {K : ℕ} (hK : 1 ≤ K) (hKL : 2 * K ≤ L) :
         rw [← Real.exp_add]
         refine Real.exp_le_exp.2 ?_
         have h1 : (0 : ℝ) ≤ l * L ^ 3 := by positivity
-        have h2 : (L : ℝ) ^ 3 / (4000 * K ^ 3) = l * L ^ 3 / 4000 := by
+        have h2 : (L : ℝ) ^ 3 / (4000 * K ^ 2) = l * L ^ 3 / 4000 := by
           rw [hl]
           field_simp
         rw [h2]
         nlinarith [mul_le_mul_of_nonneg_left hw h1]
+
+/-- **A small set with small contours is improbable** unless it is a sea. -/
+theorem IsTwoPhase.not_filled_le {K : ℕ} (hK : 1 ≤ K) (hKL : 2 * K ≤ L) :
+    eventWeight ρ {ω | (∀ γ ∈ contours (A ω), #γ ≤ K) ∧
+      (∀ x, indicator (A ω) x = ∑ γ ∈ contours (A ω), potential γ x) ∧
+        L ^ 3 ≤ 8 * Set.ncard (A ω)} ≤ Real.exp (-(L ^ 3 / (4000 * K ^ 3))) := by
+  refine (H.not_filled_le_sq hv hw hK hKL).trans (Real.exp_le_exp.mpr
+    (neg_le_neg (div_le_div_of_nonneg_left (by positivity) (by positivity) ?_)))
+  exact mul_le_mul_of_nonneg_left
+    (pow_le_pow_right₀ (by exact_mod_cast hK : 1 ≤ (K : ℝ)) (by decide : 2 ≤ 3)) (by norm_num)
+
+/-- A phase taking at least an eighth of the cells is a sea, up to an error
+exponentially small in `L` when `K` is proportional to `L`. -/
+theorem IsTwoPhase.not_sea_populous_le {K : ℕ} (hK : 1 ≤ K) (hKL : 2 * K ≤ L) :
+    eventWeight ρ {ω | ¬ IsSea K (A ω) ∧ L ^ 3 ≤ 8 * Set.ncard (A ω)} ≤
+      6 * L ^ 3 * (13122 * v) ^ (K + 1) + Real.exp (-(L ^ 3 / (4000 * K ^ 2))) := by
+  classical
+  refine le_trans (eventWeight_mono H.nonneg ?_) ((eventWeight_union_le H.nonneg _ _).trans
+    (add_le_add (H.large_contour_le hv (by linarith) (by linarith) (K + 1))
+      (H.not_filled_le_sq hv hw hK hKL)))
+  rintro ω ⟨hω, hp⟩
+  by_cases h : ∃ γ ∈ contours (A ω), K + 1 ≤ #γ
+  · exact .inl h
+  have h5 : ∀ γ ∈ contours (A ω), #γ ≤ K := fun γ hγ ↦ by
+    by_contra! h6
+    exact h ⟨γ, hγ, h6⟩
+  obtain ⟨c, hc⟩ := exists_decomposition (X := A ω) fun γ hγ ↦
+    (Nat.mul_le_mul_left 2 (h5 γ hγ)).trans hKL
+  have hc' : c = 0 ∨ c = 1 := (by decide : ∀ c : ZMod 2, c = 0 ∨ c = 1) c
+  rcases hc' with rfl | rfl
+  · exact .inr ⟨h5, fun x ↦ by rw [hc x, zero_add], hp⟩
+  · exact (hω ⟨h5, hc⟩).elim
+
+omit H hv hw in
+private theorem cell_count (S T : Set (Cell L)) :
+    L ^ 3 ≤ S.ncard + (T.ncard + Set.ncard {x | x ∉ S ∧ x ∉ T}) := by
+  have h6 : (Set.univ : Set (Cell L)) ⊆ S ∪ (T ∪ {x | x ∉ S ∧ x ∉ T}) := fun x _ ↦ by
+    by_cases hA : x ∈ S
+    · exact .inl hA
+    · by_cases hB : x ∈ T
+      exacts [.inr (.inl hB), .inr (.inr ⟨hA, hB⟩)]
+  have h7 := (Set.ncard_le_ncard h6 (Set.toFinite _)).trans ((Set.ncard_union_le _ _).trans
+    (Nat.add_le_add_left (Set.ncard_union_le _ _) _))
+  rw [Set.ncard_univ, Nat.card_eq_fintype_card, Fintype.card_fun, ZMod.card,
+    Fintype.card_fin] at h7
+  exact h7
+
+/-- **One of the two phases fills the torus.** No assumption selects the majority
+phase. This applies also at coexistence. -/
+theorem IsTwoPhase.neither_sea_le {K : ℕ} (hK : 1 ≤ K) (hKL : 2 * K ≤ L) :
+    eventWeight ρ {ω | ¬ IsSea K (A ω) ∧ ¬ IsSea K (B ω)} ≤
+      (1 / 4) ^ L ^ 3 + 2 * (6 * L ^ 3 * (13122 * v) ^ (K + 1) +
+        Real.exp (-(L ^ 3 / (4000 * K ^ 2)))) := by
+  classical
+  rw [two_mul]
+  refine le_trans (eventWeight_mono H.nonneg ?_) ((eventWeight_union_le H.nonneg _ _).trans
+    (add_le_add (H.outside_le hv (by linarith)) ((eventWeight_union_le H.nonneg _ _).trans
+      (add_le_add (H.not_sea_populous_le hv hw hK hKL)
+        (H.symm.not_sea_populous_le hv hw hK hKL)))))
+  rintro ω ⟨hA, hB⟩
+  by_cases h1 : L ^ 3 ≤ 8 * Set.ncard (A ω)
+  · exact .inr (.inl ⟨hA, h1⟩)
+  by_cases h2 : L ^ 3 ≤ 8 * Set.ncard (B ω)
+  · exact .inr (.inr ⟨hB, h2⟩)
+  refine .inl (show L ^ 3 ≤ 8 * Set.ncard {x | x ∉ A ω ∧ x ∉ B ω} from ?_)
+  have := cell_count (A ω) (B ω)
+  omega
 
 /-- **The phase `A` is a sea**, unless `B` has at least the part `3/4` of the cells, up to a small
 probability. -/
@@ -560,48 +642,23 @@ theorem IsTwoPhase.not_sea_le {K : ℕ} (hK : 1 ≤ K) (hKL : 2 * K ≤ L) :
       eventWeight ρ {ω | 3 * L ^ 3 ≤ 4 * Set.ncard (B ω)} + ((1 / 4) ^ L ^ 3 +
         6 * L ^ 3 * (13122 * v) ^ (K + 1) + Real.exp (-(L ^ 3 / (4000 * K ^ 3)))) := by
   classical
-  have hv1 : v ≤ 1 := by linarith
-  have hsub : {ω | ¬ IsSea K (A ω)} ⊆ {ω | 3 * L ^ 3 ≤ 4 * Set.ncard (B ω)} ∪
-      ({ω | L ^ 3 ≤ 8 * Set.ncard {x | x ∉ A ω ∧ x ∉ B ω}} ∪
-        ({ω | ∃ γ ∈ contours (A ω), K + 1 ≤ #γ} ∪
-          {ω | (∀ γ ∈ contours (A ω), #γ ≤ K) ∧
-            (∀ x, indicator (A ω) x = ∑ γ ∈ contours (A ω), potential γ x) ∧
-              L ^ 3 ≤ 8 * Set.ncard (A ω)})) := fun ω hω ↦ by
-    by_contra h
-    simp only [Set.mem_union, not_or] at h
-    obtain ⟨h1, h2, h3, h4⟩ := h
-    have h5 : ∀ γ ∈ contours (A ω), #γ ≤ K := fun γ hγ ↦ by
-      by_contra h
-      exact h3 ⟨γ, hγ, by omega⟩
-    obtain ⟨c, hc⟩ := exists_decomposition (X := A ω) fun γ hγ ↦
-      (Nat.mul_le_mul_left 2 (h5 γ hγ)).trans hKL
-    have hc' : c = 0 ∨ c = 1 := (by decide : ∀ c : ZMod 2, c = 0 ∨ c = 1) c
-    rcases hc' with rfl | rfl
-    · refine h4 ⟨h5, fun x ↦ by rw [hc x, zero_add], ?_⟩
-      -- the three sets are all cells
-      have h6 : (Set.univ : Set (Cell L)) ⊆ A ω ∪ (B ω ∪ {x | x ∉ A ω ∧ x ∉ B ω}) := fun x _ ↦ by
-        by_cases hA : x ∈ A ω
-        · exact .inl hA
-        · by_cases hB : x ∈ B ω
-          exacts [.inr (.inl hB), .inr (.inr ⟨hA, hB⟩)]
-      have h7 := (Set.ncard_le_ncard h6 (Set.toFinite _)).trans ((Set.ncard_union_le _ _).trans
-        (Nat.add_le_add_left (Set.ncard_union_le _ _) _))
-      rw [Set.ncard_univ, Nat.card_eq_fintype_card, Fintype.card_fun, ZMod.card,
-        Fintype.card_fin] at h7
-      rw [Set.mem_ofPred_eq] at h1 h2
-      omega
-    · exact hω ⟨h5, hc⟩
-  refine (eventWeight_mono H.nonneg hsub).trans ((eventWeight_union_le H.nonneg _ _).trans
-    (add_le_add_right ?_ _))
-  refine (eventWeight_union_le H.nonneg _ _).trans ?_
-  have h1 := H.outside_le hv (by linarith)
-  have h2 := eventWeight_union_le H.nonneg {ω | ∃ γ ∈ contours (A ω), K + 1 ≤ #γ}
-    {ω | (∀ γ ∈ contours (A ω), #γ ≤ K) ∧
-      (∀ x, indicator (A ω) x = ∑ γ ∈ contours (A ω), potential γ x) ∧
-        L ^ 3 ≤ 8 * Set.ncard (A ω)}
-  have h3 := H.large_contour_le hv hv1 (by linarith) (K + 1)
-  have h4 := H.not_filled_le hv hw hK hKL
-  linarith
+  rw [add_assoc ((1 / 4 : ℝ) ^ L ^ 3)]
+  refine le_trans (eventWeight_mono H.nonneg ?_) ((eventWeight_union_le H.nonneg _ _).trans
+    (add_le_add le_rfl ((eventWeight_union_le H.nonneg _ _).trans
+      (add_le_add (H.outside_le hv (by linarith))
+        ((H.not_sea_populous_le hv hw hK hKL).trans (add_le_add le_rfl ?_))))))
+  · intro ω hω
+    by_cases h1 : 3 * L ^ 3 ≤ 4 * Set.ncard (B ω)
+    · exact .inl h1
+    by_cases h2 : L ^ 3 ≤ 8 * Set.ncard (A ω)
+    · exact .inr (.inr ⟨hω, h2⟩)
+    refine .inr (.inl (show L ^ 3 ≤ 8 * Set.ncard {x | x ∉ A ω ∧ x ∉ B ω} from ?_))
+    have := cell_count (A ω) (B ω)
+    omega
+  · refine Real.exp_le_exp.mpr
+      (neg_le_neg (div_le_div_of_nonneg_left (by positivity) (by positivity) ?_))
+    exact mul_le_mul_of_nonneg_left
+      (pow_le_pow_right₀ (by exact_mod_cast hK : 1 ≤ (K : ℝ)) (by decide : 2 ≤ 3)) (by norm_num)
 
 /-- **A connected part of the boundary near a cell** with at least `m` faces. -/
 theorem IsTwoPhase.near_le (b : Cell L) (m : ℕ) :

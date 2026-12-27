@@ -89,37 +89,47 @@ open GroupElement TorusDensity HomogeneousClusters SpaceTime AbelianPotts Random
 two phases is at most its sixth power. -/
 def spoiled : ℝ := 1 / (13122 * 192000)
 
-/-- **The order of the group is large**: the four conditions of the proof. -/
-def IsLargeOrder (q : ℕ) : Prop := ∃ t : ℝ, 1 < t ∧ t ^ 224 = q ∧
-  4928 * Real.log (t ^ 4) ≤ t ^ 4 ∧
-    24 / t + 4 * √(4 * Real.log q / q) + (q : ℝ)⁻¹ ≤ spoiled ^ 6
+/-- The four conditions for slabs with electric coupling `p * (4 log q)`. -/
+def IsLargeOrderFor (q : ℕ) (p : ℝ) : Prop := ∃ t : ℝ, 1 < t ∧ t ^ 224 = q ∧
+  p * 4928 * Real.log (t ^ 4) ≤ t ^ 4 ∧
+    24 / t + 4 * √(p * (4 * Real.log q) / q) + (q : ℝ)⁻¹ ≤ spoiled ^ 6
 
-theorem eventually_isLargeOrder : ∀ᶠ q : ℕ in atTop, IsLargeOrder q := by
+theorem eventually_isLargeOrderFor {p : ℝ} (hp : 0 < p) :
+    ∀ᶠ q : ℕ in atTop, IsLargeOrderFor q p := by
   have hcast : Tendsto (fun q : ℕ ↦ (q : ℝ)) atTop atTop := tendsto_natCast_atTop_atTop
   have ht : Tendsto (fun q : ℕ ↦ (q : ℝ) ^ (1 / 224 : ℝ)) atTop atTop :=
     (tendsto_rpow_atTop (by norm_num)).comp hcast
   have h1 : Tendsto (fun s : ℝ ↦ Real.log s / s) atTop (𝓝 0) := by
     simpa using Real.tendsto_pow_log_div_mul_add_atTop 1 0 1 one_ne_zero
-  have h2 : Tendsto (fun q : ℕ ↦ 24 / (q : ℝ) ^ (1 / 224 : ℝ) + 4 * √(4 * Real.log q / q) +
+  have h2 : Tendsto (fun q : ℕ ↦ 24 / (q : ℝ) ^ (1 / 224 : ℝ) + 4 * √(p * (4 * Real.log q) / q) +
       (q : ℝ)⁻¹) atTop (𝓝 0) := by
-    have h3 : Tendsto (fun q : ℕ ↦ 4 * Real.log q / (q : ℝ)) atTop (𝓝 0) := by
-      have := ((h1.comp hcast).const_mul 4)
+    have h3 : Tendsto (fun q : ℕ ↦ p * (4 * Real.log q) / (q : ℝ)) atTop (𝓝 0) := by
+      have := ((h1.comp hcast).const_mul (p * 4))
       rw [mul_zero] at this
       exact this.congr fun q ↦ by simp only [Function.comp_apply]; ring
     have h4 := ((tendsto_const_nhds (x := (24 : ℝ))).div_atTop ht).add
       ((h3.sqrt).const_mul 4) |>.add hcast.inv_tendsto_atTop
     simpa using h4
   have h5 : ∀ᶠ q : ℕ in atTop, Real.log (((q : ℝ) ^ (1 / 224 : ℝ)) ^ 4) /
-      ((q : ℝ) ^ (1 / 224 : ℝ)) ^ 4 < 1 / 4928 :=
+      ((q : ℝ) ^ (1 / 224 : ℝ)) ^ 4 < 1 / (p * 4928) :=
     (h1.comp ((tendsto_pow_atTop four_ne_zero).comp ht)).eventually
-      (gt_mem_nhds (by norm_num))
+      (gt_mem_nhds (by positivity))
   filter_upwards [ht.eventually (eventually_gt_atTop 1), h5,
     h2.eventually (gt_mem_nhds (show 0 < spoiled ^ 6 by rw [spoiled]; positivity))] with q h6 h7 h8
   refine ⟨(q : ℝ) ^ (1 / 224 : ℝ), h6, ?_, ?_, h8.le⟩
   · rw [← Real.rpow_natCast, ← Real.rpow_mul (Nat.cast_nonneg q)]
     norm_num
   · rw [div_lt_iff₀ (by positivity)] at h7
-    linarith
+    field_simp at h7
+    nlinarith
+
+/-- **The order of the group is large**: the four conditions of the proof. -/
+def IsLargeOrder (q : ℕ) : Prop := ∃ t : ℝ, 1 < t ∧ t ^ 224 = q ∧
+  4928 * Real.log (t ^ 4) ≤ t ^ 4 ∧
+    24 / t + 4 * √(4 * Real.log q / q) + (q : ℝ)⁻¹ ≤ spoiled ^ 6
+
+theorem eventually_isLargeOrder : ∀ᶠ q : ℕ in atTop, IsLargeOrder q := by
+  simpa only [IsLargeOrderFor, IsLargeOrder, one_mul] using eventually_isLargeOrderFor one_pos
 
 /-! ### The two phases for a large group -/
 
@@ -134,42 +144,49 @@ theorem IsLargeOrder.log_pos (hG : IsLargeOrder (Fintype.card G)) :
 
 /-- **The calm and the disordered cells are two phases**, for a group of large order. The electric
 coupling of a slab is `4 log |G|`, and the magnetic one is `b₁ ≥ 4 log |G|`. -/
-theorem isTwoPhase_of_large (hG : IsLargeOrder (Fintype.card G)) (hℓ : 232 ≤ ℓ)
-    (hr : 4 * Real.log (Fintype.card G) ≤ r) (hr2 : 2 ≤ r) {b₁ : ℝ}
-    (hb : 4 * Real.log (Fintype.card G) ≤ b₁) :
-    IsTwoPhase (law G ℓ r ((r : ℝ)⁻¹ * (4 * Real.log (Fintype.card G) / Fintype.card G))
+theorem isTwoPhase_of_large_for {p : ℝ} (hp : 1 ≤ p)
+    (hG : IsLargeOrderFor (Fintype.card G) p) (hℓ : 232 ≤ ℓ)
+    (hr : p * (4 * Real.log (Fintype.card G)) ≤ r) (hr2 : 2 ≤ r) {b₁ : ℝ}
+    (hb : p * (4 * Real.log (Fintype.card G)) ≤ b₁) :
+    IsTwoPhase (law G ℓ r ((r : ℝ)⁻¹ * (p * (4 * Real.log (Fintype.card G)) / Fintype.card G))
       (Real.exp ((r : ℝ)⁻¹ * b₁ / 4))) calmSet wildSet spoiled := by
-  have hlg := hG.log_pos
   obtain ⟨t, ht, hq, hlog, hv⟩ := hG
+  have hp0 := zero_lt_one.trans_le hp
+  have hlg : 0 < Real.log (Fintype.card G) :=
+    Real.log_pos (by rw [← hq]; exact one_lt_pow₀ ht (by norm_num))
+  have hb' : 4 * Real.log (Fintype.card G) ≤ b₁ :=
+    (le_mul_of_one_le_left (by positivity) hp).trans hb
   set q : ℝ := (Fintype.card G : ℝ) with hqd
   have hq0 : 0 < q := Nat.cast_pos.2 Fintype.card_pos
   have hr0 : (0 : ℝ) < r := Nat.cast_pos.2 (NeZero.pos r)
   have ht0 : 0 < t := one_pos.trans ht
-  have hx : 0 ≤ (r : ℝ)⁻¹ * (4 * Real.log q / q) := by positivity
-  have hrx : r * ((r : ℝ)⁻¹ * (4 * Real.log q / q)) = 4 * Real.log q / q := by
+  have hx : 0 ≤ (r : ℝ)⁻¹ * (p * (4 * Real.log q) / q) := by positivity
+  have hrx : r * ((r : ℝ)⁻¹ * (p * (4 * Real.log q) / q)) = p * (4 * Real.log q) / q := by
     rw [mul_inv_cancel_left₀ hr0.ne']
   have hsmall : spoiled ^ 6 ≤ 1 := pow_le_one₀ (by rw [spoiled]; positivity)
     (by rw [spoiled]; norm_num)
-  have h4 : 4 * Real.log q / q ≤ 1 := by
-    have h5 : 4 * √(4 * Real.log q / q) ≤ 1 := by
+  have h4 : p * (4 * Real.log q) / q ≤ 1 := by
+    have h5 : 4 * √(p * (4 * Real.log q) / q) ≤ 1 := by
       have : 0 ≤ 24 / t := by positivity
       have : 0 ≤ q⁻¹ := by positivity
       linarith
-    have h6 := (Real.sqrt_le_iff.1 (by linarith [Real.sqrt_nonneg (4 * Real.log q / q)] :
-      √(4 * Real.log q / q) ≤ 1)).2
+    have h6 := (Real.sqrt_le_iff.1 (by linarith [Real.sqrt_nonneg (p * (4 * Real.log q) / q)] :
+      √(p * (4 * Real.log q) / q) ≤ 1)).2
     rwa [one_pow] at h6
-  have h1 := closedSum_true_le_pow (G := G) (ℓ := ℓ) (r := r) (β := b₁ / 4) ht.le hq hlog
+  have h1 := closedSum_true_le_pow_of_slab (G := G) (ℓ := ℓ) (r := r) (β := b₁ / 4)
+    hp ht.le hq hlog
     (by omega) hr (by linarith)
-  have hxe : 4 * Real.log q / (r * q) = (r : ℝ)⁻¹ * (4 * Real.log q / q) := by
+  have hxe : p * (4 * Real.log q) / (r * q) = (r : ℝ)⁻¹ * (p * (4 * Real.log q) / q) := by
     field_simp
   have hwe : Real.exp (b₁ / 4 / r) = Real.exp ((r : ℝ)⁻¹ * b₁ / 4) := by
     congr 1
     field_simp
   rw [hxe, hwe] at h1
   have h2 := closedSum_le_pow_mul (by positivity : 0 ≤ 24 / t) h1
-  have h3 : closedSum G r ((r : ℝ)⁻¹ * (4 * Real.log q / q)) (Real.exp ((r : ℝ)⁻¹ * b₁ / 4))
+  have h3 : closedSum G r ((r : ℝ)⁻¹ * (p * (4 * Real.log q) / q)) (Real.exp ((r : ℝ)⁻¹ * b₁ / 4))
       (fun _ : Fin 3 → ZMod (2 * ℓ) ↦ false) = ∑ g : Site ℓ r → G,
-        circleWeight ((r : ℝ)⁻¹ * (4 * Real.log q / q)) (Real.exp ((r : ℝ)⁻¹ * b₁ / 4)) g := by
+        circleWeight ((r : ℝ)⁻¹ * (p * (4 * Real.log q) / q))
+          (Real.exp ((r : ℝ)⁻¹ * b₁ / 4)) g := by
     classical
     rw [closedSum_eq hx]
     simp
@@ -189,6 +206,18 @@ theorem isTwoPhase_of_large (hG : IsLargeOrder (Fintype.card G)) (hℓ : 232 ≤
   rw [h5, show 4 * ((r : ℝ) - 1) * ((r : ℝ)⁻¹ * b₁ / 4) = (r - 1) * b₁ / r by field_simp,
     le_div_iff₀ hr0]
   nlinarith
+
+/-- **The calm and the disordered cells are two phases**, for a group of large order. The electric
+coupling of a slab is `4 log |G|`, and the magnetic one is `b₁ ≥ 4 log |G|`. -/
+theorem isTwoPhase_of_large (hG : IsLargeOrder (Fintype.card G)) (hℓ : 232 ≤ ℓ)
+    (hr : 4 * Real.log (Fintype.card G) ≤ r) (hr2 : 2 ≤ r) {b₁ : ℝ}
+    (hb : 4 * Real.log (Fintype.card G) ≤ b₁) :
+    IsTwoPhase (law G ℓ r ((r : ℝ)⁻¹ * (4 * Real.log (Fintype.card G) / Fintype.card G))
+      (Real.exp ((r : ℝ)⁻¹ * b₁ / 4))) calmSet wildSet spoiled := by
+  have hp : IsLargeOrderFor (Fintype.card G) 1 := by
+    simpa only [IsLargeOrderFor, IsLargeOrder, one_mul] using hG
+  simpa only [one_mul] using isTwoPhase_of_large_for (ℓ := ℓ) (r := r) le_rfl hp hℓ
+    (by simpa only [one_mul] using hr) hr2 (b₁ := b₁) (by simpa only [one_mul] using hb)
 
 open scoped Classical in
 /-- The probability of many disordered cells. -/

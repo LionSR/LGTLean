@@ -40,15 +40,17 @@ theorem exp_half_le {y : ℝ} (h0 : 0 ≤ y) (h1 : y ≤ 1) : Real.exp (y / 2) �
   nlinarith
 
 /-- **Bad cells everywhere are improbable** for a group of large order: `t ^ 224 = |G|`, the
-electric coupling is `4 log |G|` for a slab, and the magnetic one `4 β` with `β ≥ log |G|`. -/
-theorem closedSum_true_le_pow {t β : ℝ} (ht : 1 ≤ t) (hq : t ^ 224 = Fintype.card G)
-    (hlog : 4928 * Real.log (t ^ 4) ≤ t ^ 4) (hℓ : 464 ≤ 2 * ℓ)
-    (hr : 4 * Real.log (Fintype.card G) ≤ r) (hβ : Real.log (Fintype.card G) ≤ β) :
-    closedSum G r (4 * Real.log (Fintype.card G) / (r * Fintype.card G)) (Real.exp (β / r))
+electric coupling is `4 p log |G|` for a slab, and the magnetic one `4 β` with `β ≥ log |G|`. -/
+theorem closedSum_true_le_pow_of_slab {t β p : ℝ} (hp : 1 ≤ p)
+    (ht : 1 ≤ t) (hq : t ^ 224 = Fintype.card G)
+    (hlog : p * 4928 * Real.log (t ^ 4) ≤ t ^ 4) (hℓ : 464 ≤ 2 * ℓ)
+    (hr : p * (4 * Real.log (Fintype.card G)) ≤ r) (hβ : Real.log (Fintype.card G) ≤ β) :
+    closedSum G r (p * (4 * Real.log (Fintype.card G)) / (r * Fintype.card G)) (Real.exp (β / r))
         (fun _ : Fin 3 → ZMod (2 * ℓ) ↦ true) ≤
-      closedSum G r (4 * Real.log (Fintype.card G) / (r * Fintype.card G)) (Real.exp (β / r))
+      closedSum G r (p * (4 * Real.log (Fintype.card G)) / (r * Fintype.card G)) (Real.exp (β / r))
         (fun _ : Fin 3 → ZMod (2 * ℓ) ↦ false) *
           (24 / t) ^ Fintype.card (Fin 3 → ZMod (2 * ℓ)) := by
+  have hp0 := zero_lt_one.trans_le hp
   have ht0 : 0 < t := one_pos.trans_le ht
   set q : ℝ := (Fintype.card G : ℝ) with hqd
   have hr0 : (0 : ℝ) < r := Nat.cast_pos.2 (NeZero.pos r)
@@ -65,7 +67,7 @@ theorem closedSum_true_le_pow {t β : ℝ} (ht : 1 ≤ t) (hq : t ^ 224 = Fintyp
   have hsq' : s ≤ q := by
     rw [← hsq]
     exact le_self_pow₀ hs1 (by norm_num)
-  set x := 4 * Real.log q / (r * q) with hx
+  set x := p * (4 * Real.log q) / (r * q) with hx
   have hx0 : 0 ≤ x := by positivity
   have hw1 : 1 ≤ Real.exp (β / r) := Real.one_le_exp (div_nonneg (hlq0.trans hβ) hr0.le)
   refine (closedSum_true_le_mul hx0 hw1 hs1 hsq).trans
@@ -74,19 +76,19 @@ theorem closedSum_true_le_pow {t β : ℝ} (ht : 1 ≤ t) (hq : t ^ 224 = Fintyp
   have hcard : Fintype.card (Fin 3 → ZMod L) = L ^ 3 := by simp [ZMod.card]
   -- the first factor
   have h1 : (1 + 11 * x * s ^ 55) ^ (L * r) ≤ Real.exp (L / 2) := by
-    have h2 : 11 * x * s ^ 55 * (L * r) = 2464 * Real.log s / s * L := by
+    have h2 : 11 * x * s ^ 55 * (L * r) = p * 2464 * Real.log s / s * L := by
       rw [hx, hlq, ← hsq]
       field_simp
       ring
     calc _ ≤ Real.exp (11 * x * s ^ 55) ^ (L * r) :=
           pow_le_pow_left₀ (by positivity) (by linarith [Real.add_one_le_exp (11 * x * s ^ 55)]) _
-      _ = Real.exp (2464 * Real.log s / s * L) := by
+      _ = Real.exp (p * 2464 * Real.log s / s * L) := by
           rw [← Real.exp_natCast_mul, ← h2]
           push_cast
           ring_nf
       _ ≤ _ := by
           refine Real.exp_le_exp.2 ?_
-          have h3 : 2464 * Real.log s / s ≤ 1 / 2 := by
+          have h3 : p * 2464 * Real.log s / s ≤ 1 / 2 := by
             rw [div_le_iff₀ hs0]
             linarith
           calc _ ≤ 1 / 2 * (L : ℝ) := by gcongr
@@ -120,7 +122,7 @@ theorem closedSum_true_le_pow {t β : ℝ} (ht : 1 ≤ t) (hq : t ^ 224 = Fintyp
       exact Real.exp_le_exp.2 hβ
     have e2 : ((1 + q * x) ^ r)⁻¹ ≤ s⁻¹ := by
       refine inv_anti₀ hs0 (hsq'.trans ?_)
-      have h4 : q * x = 4 * Real.log q / r := by
+      have h4 : q * x = p * (4 * Real.log q) / r := by
         rw [hx]
         field_simp
       have h5 := exp_half_le (y := q * x) (by positivity) (by
@@ -130,10 +132,10 @@ theorem closedSum_true_le_pow {t β : ℝ} (ht : 1 ≤ t) (hq : t ^ 224 = Fintyp
         _ ≤ Real.exp (q * x / 2) ^ r := by
             rw [← Real.exp_natCast_mul, h4]
             refine Real.exp_le_exp.2 ?_
-            have : (r : ℝ) * (4 * Real.log q / r / 2) = 2 * Real.log q := by
+            have : (r : ℝ) * (p * (4 * Real.log q) / r / 2) = p * 2 * Real.log q := by
               field_simp
               ring
-            linarith
+            nlinarith [mul_le_mul_of_nonneg_right hp hlq0]
         _ ≤ _ := pow_le_pow_left₀ (Real.exp_pos _).le h5 _
     have e3 : (s ^ 14)⁻¹ ≤ s⁻¹ := inv_anti₀ hs0 (le_self_pow₀ hs1 (by norm_num))
     have e4 : (4 / t ^ 2) ^ 2 = 16 * s⁻¹ := by
@@ -157,6 +159,20 @@ theorem closedSum_true_le_pow {t β : ℝ} (ht : 1 ≤ t) (hq : t ^ 224 = Fintyp
         rw [h5]
         gcongr
         linarith [Real.exp_one_lt_three]
+
+/-- **Bad cells everywhere are improbable** for a group of large order: `t ^ 224 = |G|`, the
+electric coupling is `4 log |G|` for a slab, and the magnetic one `4 β` with `β ≥ log |G|`. -/
+theorem closedSum_true_le_pow {t β : ℝ} (ht : 1 ≤ t) (hq : t ^ 224 = Fintype.card G)
+    (hlog : 4928 * Real.log (t ^ 4) ≤ t ^ 4) (hℓ : 464 ≤ 2 * ℓ)
+    (hr : 4 * Real.log (Fintype.card G) ≤ r) (hβ : Real.log (Fintype.card G) ≤ β) :
+    closedSum G r (4 * Real.log (Fintype.card G) / (r * Fintype.card G)) (Real.exp (β / r))
+        (fun _ : Fin 3 → ZMod (2 * ℓ) ↦ true) ≤
+      closedSum G r (4 * Real.log (Fintype.card G) / (r * Fintype.card G)) (Real.exp (β / r))
+        (fun _ : Fin 3 → ZMod (2 * ℓ) ↦ false) *
+          (24 / t) ^ Fintype.card (Fin 3 → ZMod (2 * ℓ)) := by
+  simpa only [one_mul] using closedSum_true_le_pow_of_slab (G := G) (ℓ := ℓ) (r := r)
+    (p := 1) le_rfl ht hq (by simpa only [one_mul] using hlog) hℓ
+    (by simpa only [one_mul] using hr) hβ
 
 /-! ### Two plaquettes -/
 
