@@ -265,18 +265,16 @@ theorem gaugeHamiltonian_eq_sub (a b : ℝ) (f : (TorusLink L L → G) → ℂ) 
   push_cast
   ring
 
-/-- **The lowest energy without the charge term is that of the gauge-invariant states.** -/
-theorem lowest_gaugeHamiltonian {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) {E : ℝ}
-    (hE : ∀ f ∈ gaugeInvariant G L L,
-      E * ∑ g, ‖f g‖ ^ 2 ≤ (dot f (gaugeHamiltonian a b f)).re) (f : (TorusLink L L → G) → ℂ) :
-    E * ∑ g, ‖f g‖ ^ 2 ≤ (dot f (gaugeHamiltonian a b f)).re := by
-  set act : (ZMod L × ZMod L → G) → (TorusLink L L → G) → TorusLink L L → G :=
-    fun k g ↦ gaugeAct (Λ := rectangularTorus L L) k g with hact
-  have hbij : ∀ k, Function.Bijective (act k) := fun k ↦ by
-    have h1 : act k = Equiv.mulLeft (gaugeAct (Λ := rectangularTorus L L) k 1) :=
-      funext fun g ↦ gaugeAct_eq_mul k g
-    rw [h1]
-    exact Equiv.bijective _
+/-- **The mean over translations by flat configurations lowers the energy**: for the root `F` of the
+mean of `|f(w_k ·)|²`, where the `w_k` have no flux, `⟨F, H F⟩ ≤ ⟨f, H f⟩`, and the norms agree. -/
+theorem dot_orbitMean_le {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) {K : Type*} [Fintype K] [Nonempty K]
+    (w : K → TorusLink L L → G) (hw : ∀ k, flux (torusPlaquettes L L) (w k) = 1)
+    (f : (TorusLink L L → G) → ℂ) :
+    (dot (fun g ↦ (orbitMean (fun k g ↦ w k * g) f g : ℂ)) (gaugeHamiltonian a b fun g ↦
+      (orbitMean (fun k g ↦ w k * g) f g : ℂ))).re ≤ (dot f (gaugeHamiltonian a b f)).re ∧
+        ∑ g, ‖(orbitMean (fun k g ↦ w k * g) f g : ℂ)‖ ^ 2 = ∑ g, ‖f g‖ ^ 2 := by
+  set act : K → (TorusLink L L → G) → TorusLink L L → G := fun k g ↦ w k * g with hact
+  have hbij : ∀ k, Function.Bijective (act k) := fun k ↦ (Equiv.mulLeft (w k)).bijective
   have hform : ∀ f : (TorusLink L L → G) → ℂ, (dot f (gaugeHamiltonian a b f)).re =
       (a * Fintype.card (TorusLink L L) + b * Fintype.card (ZMod L × ZMod L)) *
         ∑ g, ‖f g‖ ^ 2 -
@@ -302,16 +300,12 @@ theorem lowest_gaugeHamiltonian {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) {E : �
       rcases i with ⟨e, k'⟩ | p
       · rfl
       · simp only [hopCoeff, hact]
-        rw [gaugeAct_eq_mul, map_mul, flux_gaugeAct_one, one_mul])
+        rw [map_mul, hw, one_mul])
     (fun k i g ↦ by
       rcases i with ⟨e, k'⟩ | p
-      · simp only [hopMap, hact]
-        rw [gaugeAct_eq_mul, gaugeAct_eq_mul k (g * _), mul_assoc]
+      · exact mul_assoc _ _ _
       · rfl)
   set F : (TorusLink L L → G) → ℂ := fun g ↦ (orbitMean act f g : ℂ) with hF
-  have hFinv : F ∈ gaugeInvariant G L L := fun k g ↦ by
-    refine congrArg (fun x : ℝ ↦ (x : ℂ)) (orbitMean_act f (m := Equiv.mulRight k) (fun j x ↦ ?_) g)
-    exact gaugeAct_gaugeAct _ _ _
   have hFsq : ∑ g, ‖F g‖ ^ 2 = ∑ g, ‖f g‖ ^ 2 := by
     rw [← sum_orbitMean_sq f hbij]
     refine sum_congr rfl fun g _ ↦ ?_
@@ -322,10 +316,33 @@ theorem lowest_gaugeHamiltonian {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) {E : �
     congr 1
     push_cast
     exact sum_congr rfl fun g _ ↦ by rw [hF, Complex.conj_ofReal]
-  have h3 := hE F hFinv
-  rw [hform, hFsq, hFsum] at h3
-  rw [hform]
+  refine ⟨?_, hFsq⟩
+  rw [hform, hform, hFsq, hFsum]
   linarith
+
+/-- **The lowest energy without the charge term is that of the gauge-invariant states.** -/
+theorem lowest_gaugeHamiltonian {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) {E : ℝ}
+    (hE : ∀ f ∈ gaugeInvariant G L L,
+      E * ∑ g, ‖f g‖ ^ 2 ≤ (dot f (gaugeHamiltonian a b f)).re) (f : (TorusLink L L → G) → ℂ) :
+    E * ∑ g, ‖f g‖ ^ 2 ≤ (dot f (gaugeHamiltonian a b f)).re := by
+  set act : (ZMod L × ZMod L → G) → (TorusLink L L → G) → TorusLink L L → G :=
+    fun k g ↦ gaugeAct (Λ := rectangularTorus L L) k 1 * g with hact
+  have hinv : (fun g ↦ (orbitMean act f g : ℂ)) ∈ gaugeInvariant G L L := fun k g ↦ by
+    have h3 : orbitMean act f (gaugeAct (Λ := rectangularTorus L L) k g) = orbitMean act f g := by
+      rw [gaugeAct_eq_mul k g]
+      refine orbitMean_act (act := act) f (k := k) (m := Equiv.mulRight k) (fun j x ↦ ?_) g
+      change gaugeAct (Λ := rectangularTorus L L) j 1 *
+        (gaugeAct (Λ := rectangularTorus L L) k 1 * x) =
+          gaugeAct (Λ := rectangularTorus L L) (j * k) 1 * x
+      rw [← gaugeAct_eq_mul k x, ← gaugeAct_eq_mul j, ← gaugeAct_eq_mul (j * k),
+        gaugeAct_gaugeAct]
+    exact congrArg (fun x : ℝ ↦ (x : ℂ)) h3
+  obtain ⟨h1, h2⟩ := dot_orbitMean_le ha hb
+    (fun k : ZMod L × ZMod L → G ↦ gaugeAct (Λ := rectangularTorus L L) k 1)
+    (fun k ↦ flux_gaugeAct_one k) f
+  have h3 := hE _ hinv
+  rw [h2] at h3
+  exact h3.trans h1
 
 /-! ### The gap -/
 

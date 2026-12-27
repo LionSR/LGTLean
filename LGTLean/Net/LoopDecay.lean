@@ -31,6 +31,8 @@ This file mentions no gauge theory. It moves to QICLean together with
 open Finset Filter LGT.Clusters LGT.DecisionTree LGT.RandomCluster LGT.HomogeneousClusters
 open scoped Topology
 
+set_option linter.unusedDecidableInType false
+set_option linter.unusedFintypeInType false
 set_option linter.unusedSectionVars false
 
 noncomputable section
