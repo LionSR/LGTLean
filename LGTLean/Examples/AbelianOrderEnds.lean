@@ -23,8 +23,9 @@ torus, for a finite abelian group `G` with more than one element.
 
 Topological order (`LGT.AbelianPotts.HasTopologicalOrder`) means `|G|²` levels with exponentially
 close energies, a gap that is uniform in `L`, and no local operator that distinguishes them. Of this
-only the energies are used here (`LGT.AbelianPotts.HasLevels`). So for `a > a_c` the energies of the electric fluxes are not
-exponentially close, or there is no uniform gap; the theorem does not say which.
+only the energies are used here (`LGT.AbelianPotts.HasLevels`). So for `a > a_c` the
+energies of the electric fluxes are not exponentially close, or there is no uniform gap; the theorem
+does not say which.
 
 *Proof.* On a torus with `T = k L²` units of time the traces of `e^{-T H}` over the gauge-invariant
 states with and without an electric flux are equal up to a factor `1 - e^{-c L}`. In terms of the

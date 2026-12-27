@@ -17,8 +17,8 @@ under the global group.
   `e^{k X}` over the invariant functions lies between `e^{k λ}`, `λ` the largest invariant
   eigenvalue, and `e^{k λ} + D e^{k (λ - g)}`, `D` the dimension, if it is simple and `g` is the
   gap below it.
-* `LGT.SpaceTime.prob_noSpins_le`: the probability that the open bonds admit no spins with the twist
-  `γ` in space, for any twist in time, is at most the difference of the traces over the invariant
+* `LGT.SpaceTime.prob_noSpins_le`: the probability that no spins fit to the open bonds with the
+  twist `γ` in space, for any twist in time, is at most the difference of the traces over the invariant
   functions for `1` and `γ`, divided by the trace.
 * `LGT.SpaceTime.eventually_prob_loop_le`: **if `λ_1` and `λ_γ` are eigenvalues of `X_1` and `X_γ`
   with invariant eigenvectors, and the other invariant eigenvalues of `X_1` are at most `λ_1 - g`,

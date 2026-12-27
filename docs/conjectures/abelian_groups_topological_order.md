@@ -185,7 +185,16 @@ In the order of the risk that a step fails or is much longer than it looks.
 
 *A test of the method against "it is only Ising":* items 2 and 3 for `q ≥ 3` are outside of the present proofs, which use the inequalities of Griffiths, Simon and Lieb for Ising spins, and they include cases where the transition is expected to be discontinuous.
 
-**Decision needed.** Whether to start with 2 (the theorem at `h = 0` for all abelian `G`) or with 1 (the risk in the second field). I recommend 2, then 3.
+### 5.1 The second field: exact statement, and the weakest step first
+
+**Target S (not proved).** *Let `G` be a finite abelian group with `q` elements, `b, J > 0`, `0 < a' < a_c`. There are `h₀, g, C, c > 0` and `L₀` such that for all `0 < a ≤ a'`, `0 ≤ h ≤ h₀` and `L ≥ L₀` the Hamiltonian (1.1), on **all** states of the links of the `L × L` torus, has `q²` linearly independent eigenvectors with energies within `C e^{-cL}` of a number `E₀`, and every eigenvector that is not a combination of them has an energy of at least `E₀ + g`.* Only `h ≥ 0` is claimed (3.5). Local indistinguishability and the plane are a second step (3.4). For `ℤ₂` this is the theorem of `z2_two_fields.md`.
+
+1. **Weakest: the decoupling by a good shell with coefficients in `Ĝ` (Claim 3.1).** If it is false, the method fails. The argument is short and on paper, the test is for `ℤ₃` in small boxes, and `ℤ₄`, where the counts are not dimensions of vector spaces, is untested. The six files mod 2 need orientations and orders of groups in place of ranks. *First thing to do:* the statement for an arbitrary finite abelian group, in the form "a cycle in a box bounds a chain of open plaquettes if and only if its pairing with every closed path of closed plaquettes vanishes", in Lean, and the test for `ℤ₄`.
+2. **The influence of the exterior on one element, uniformly in the exterior (Lemma 7).** For a plaquette it is the probability that a cube is joined to a wired exterior, which decays by section 2. For a link, without open links in the box, one needs that a segment in time that does not join the two opposite faces has no influence. For `ℤ₂` this used an expansion for Ising spins; the replacement by a gauge transformation is a sketch.
+3. **Bad shells are rare (Lemma 6).** The closed plaquettes are dominated by those without open links, since `d_i` decreases with the open elements; the rest is about clusters of graphs and in Lean without coefficients. The input from Simon and Lieb is to be replaced by the bound for `θ_n` with a wired boundary.
+4. **From the means to the levels (Lemma 1).** Traces with twists by the characters of the charges, hermitian and not symmetric for `q > 2`. Low risk.
+
+Steps 2 to 4 are uniform in `m`, as at `h = 0`. No independent reader has checked 1 and 2. The proof of 4.2 does not help here: it excludes order, and it gives no gap.
 
 ## 6. Literature
 
