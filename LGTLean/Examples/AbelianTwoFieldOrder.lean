@@ -8,7 +8,7 @@ import LGTLean.Examples.AbelianClusterTraces
 import LGTLean.Examples.AbelianOrderEnds
 
 /-!
-# Topological order of a finite abelian gauge theory in a second field, up to the critical point
+# The low levels of a finite abelian gauge theory in a second field
 
 `G` is a finite abelian group with `q > 1` elements, on the links of the `L × L` torus. On **all**
 functions of the configurations `g` of the links
@@ -25,10 +25,11 @@ mean over the gauge transformations at `v`, and `P'_e` the multiplication with `
   such that for all `0 < a ≤ a'`, `0 ≤ h ≤ h₀` and `L ≥ L₀` the operator `H` has `q²` linearly
   independent eigenvectors with energies within `e^{-c L}` of a number `E₀`, and every other
   eigenvector is a combination of them or has an energy of at least `E₀ + g`.**
-* `LGT.AbelianFields.exists_twoFieldOrder`: **so this holds for every `a' < λ b`, `λ` the critical
-  ratio of the topological order at `h = 0`** (`LGT.AbelianPotts.exists_criticalRatio`).
+* `LGT.AbelianFields.exists_scaled_decay`: the hypothesis holds, for a multiple of the couplings,
+  whenever the dual clusters decay at `a' / b`.
 
-Only `h ≥ 0` is covered. Nothing is said about local operators for `h > 0`, nor at `a = λ b`.
+`LGT.AbelianFields.exists_twoFieldOrder` (`LGTLean/Examples/AbelianLocalOrder.lean`) adds the local
+operators and states the result up to the critical ratio. Only `h ≥ 0` is covered.
 
 *Proof.* At `h = 0` the traces of `e^{-u H}` at the times `u = L, 2 L, 3 L` are `q² e^{-u E}` up to
 an exponentially small relative error (`LGT.AbelianFields.exists_chargedTrace`). The mean of `P'_e`
@@ -540,45 +541,6 @@ theorem exists_scaled_decay {a' b : ℝ} (ha' : 0 < a') (hb : 0 < b)
       rw [← Real.exp_add, ht, add_halves, div_one, Real.exp_log (by positivity)]
     rw [hr, mul_assoc, ← h8, ← mul_assoc, ← Real.exp_add, neg_add_cancel, Real.exp_zero, one_mul]
   exact ⟨r, κ, hr0, hκ, by rwa [h6, h7]⟩
-variable (G) in
-/-- **Topological order in a second field up to the critical point, for every finite abelian
-gauge group.** There is a number `λ > 0` such that for all `b > 0`:
-
-* at `h = 0`, on the gauge-invariant states, there is topological order for `0 < a < λ b` and not
-  for `a > λ b`;
-* for `J > 0` and `0 < a' < λ b` there are `h₀, C, c, g > 0` and `L₀` such that for all
-  `0 < a ≤ a'`, `0 ≤ h ≤ h₀` and `L ≥ L₀` the Hamiltonian on all states of the `L × L` torus has
-  `q²` independent eigenvectors with energies within `C e^{-c L}` of a number `E₀`, and every
-  eigenvector outside of their span has an energy of at least `E₀ + g`. -/
-theorem exists_twoFieldOrder [Nontrivial G] : ∃ lam : ℝ, 0 < lam ∧ ∀ b : ℝ, 0 < b →
-    (∀ a, 0 < a → (a < lam * b → AbelianPotts.HasTopologicalOrder G a b) ∧
-      (lam * b < a → ¬AbelianPotts.HasTopologicalOrder G a b)) ∧
-    ∀ J a' : ℝ, 0 < J → 0 < a' → a' < lam * b → ∃ h₀ C c g : ℝ, 0 < h₀ ∧ 0 < c ∧ 0 < g ∧
-      ∃ L₀ : ℕ, ∀ (L : ℕ) [NeZero L], L₀ ≤ L → ∀ a ∈ Set.Ioc 0 a', ∀ h ∈ Set.Icc 0 h₀,
-        HasLowLevels G L a b J h C c g := by
-  obtain ⟨lam, hlam, h1, h2⟩ := AbelianPotts.exists_criticalCoupling_iff (G := G) one_pos
-  refine ⟨lam, hlam, fun b hb ↦ ⟨fun a ha ↦ ⟨fun hlt ↦ ?_, fun hlt H ↦ ?_⟩,
-    fun J a' hJ ha' hlt ↦ ?_⟩⟩
-  · refine AbelianPotts.HasTopologicalOrder.of_mul (r := b⁻¹) (inv_pos.2 hb) ?_
-    rw [inv_mul_cancel₀ hb.ne']
-    refine (h1 _ (by positivity) ?_).1
-    rwa [inv_mul_lt_iff₀ hb, mul_comm]
-  · refine (h2 (b⁻¹ * a) ?_).2.1 (AbelianPotts.HasTopologicalOrder.of_mul (r := b) hb ?_)
-    · rwa [lt_inv_mul_iff₀ hb, mul_comm]
-    · rwa [mul_inv_cancel_left₀ hb.ne', mul_one]
-  · -- the decay at `(a', b)`, for a multiple of the couplings
-    have h3 : b⁻¹ * a' < lam := by rwa [inv_mul_lt_iff₀ hb, mul_comm]
-    have h4 := (h1 (b⁻¹ * a') (by positivity) h3).2
-    obtain ⟨r, κ, hr0, hκ, h5⟩ := exists_scaled_decay ha' hb h4
-    obtain ⟨h₀, c, hh₀, hc, L₀, hlev⟩ := exists_lowLevels (J := r * J) h5 (by positivity)
-      (by positivity) (by positivity) hκ
-    refine ⟨h₀ / r, 1 / r, c, c / r, by positivity, hc, by positivity, L₀,
-      fun L _ hL a ha h hh ↦ HasLowLevels.of_mul hr0 ?_⟩
-    refine hlev L hL (r * a) ⟨mul_pos hr0 ha.1, ?_⟩ (r * h) ⟨mul_nonneg hr0.le hh.1, ?_⟩
-    · exact mul_le_mul_of_nonneg_left ha.2 hr0.le
-    · rw [mul_comm]
-      exact (le_div_iff₀ hr0).1 hh.2
-
 end LGT.AbelianFields
 
 end

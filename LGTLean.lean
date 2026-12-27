@@ -30,7 +30,10 @@ import LGTLean.Examples.AbelianBoxDecay
 import LGTLean.Examples.AbelianChargedTraces
 import LGTLean.Examples.AbelianClusterTraces
 import LGTLean.Examples.AbelianFirstOrder
+import LGTLean.Examples.AbelianInsertedTraces
+import LGTLean.Examples.AbelianInsertionDecay
 import LGTLean.Examples.AbelianLocalOperators
+import LGTLean.Examples.AbelianLocalOrder
 import LGTLean.Examples.AbelianOrderEnds
 import LGTLean.Examples.AbelianPlane.CharacterShifts
 import LGTLean.Examples.AbelianPlane.Gap
@@ -1944,6 +1947,7 @@ import LGTLean.Net.Leakage.UnboundedObservable
 import LGTLean.Net.Leakage.Window
 import LGTLean.Net.Leakage.WindowNet
 import LGTLean.Net.LevelBlocks
+import LGTLean.Net.LevelVariance
 import LGTLean.Net.LiebRobinson
 import LGTLean.Net.LightCone
 import LGTLean.Net.LightConeHamiltonian
@@ -2263,6 +2267,7 @@ import LGTLean.Net.SeveralVacua
 import LGTLean.Net.ShellBlocks
 import LGTLean.Net.ShellChains
 import LGTLean.Net.ShellComparison
+import LGTLean.Net.ShellInsertion
 import LGTLean.Net.ShellIteration
 import LGTLean.Net.ShellScales
 import LGTLean.Net.SignFlip
@@ -2333,6 +2338,7 @@ import LGTLean.Net.TorusCellDegree
 import LGTLean.Net.TorusFlow
 import LGTLean.Net.TorusFold
 import LGTLean.Net.TorusGroupClusters
+import LGTLean.Net.TorusInsertion
 import LGTLean.Net.TorusPeierls
 import LGTLean.Net.TorusReflection
 import LGTLean.Net.TraceIntertwiner

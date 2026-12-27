@@ -3,7 +3,7 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
-import LGTLean.Examples.AbelianTwoFieldOrder
+import LGTLean.Examples.AbelianLocalOrder
 import LGTLean.Examples.Z2Square.AbelianComparison
 import LGTLean.Examples.Z2Square.TwoFieldOrder
 
@@ -17,8 +17,8 @@ Hamiltonian `LGT.AbelianFields.twoFieldOperator` for the group `ℤ₂` with the
 * `LGT.Z2.linkFun_twoField_eq`: this identity.
 * `LGT.Z2.hasFourLevels_iff`: so the two statements on the levels, `LGT.Z2.HasFourLevels` and
   `LGT.AbelianFields.HasLowLevels`, are equivalent, with the same constants.
-* `LGT.Z2.exists_hasFourLevels_of_abelian`: what `LGT.AbelianFields.exists_twoFieldOrder` says for
-  the toric code.
+* `LGT.Z2.exists_hasFourLevels_of_abelian`: what `LGT.AbelianFields.exists_twoFieldOrder` says about
+  the levels of the toric code.
 
 Neither theorem contains the other: `LGT.Z2.exists_uniformTwoFieldOrder` covers both signs of `h`,
 for one `κ`; the general theorem has one set of constants for all `0 < κ ≤ κ'`, for `h ≥ 0`.
@@ -146,7 +146,7 @@ theorem exists_hasFourLevels_of_abelian : ∃ lam : ℝ, 0 < lam ∧ ∀ b J κ'
     (by positivity) (by positivity) (by linarith)
   exact ⟨h₀ / 2, C, c, g, by positivity, hc, hg, L₀, fun L _ hL κ hκ h hh ↦
     hasFourLevels_iff.2 (h1 L hL (2 * κ) ⟨by linarith [hκ.1], by linarith [hκ.2]⟩ (2 * h)
-      ⟨by linarith [hh.1], by linarith [hh.2]⟩)⟩
+      ⟨by linarith [hh.1], by linarith [hh.2]⟩).hasLowLevels⟩
 
 end LGT.Z2
 
