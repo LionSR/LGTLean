@@ -348,32 +348,27 @@ theorem prob_timeTwist_le (hd : 1 ≤ d) {α β τ v : ℝ} (hα : 0 < α) (hβ 
 
 /-! ### The traces -/
 
-/-- **The invariant functions have only the share `1/q` of the trace.** See the module
-docstring. -/
-theorem BadDecays.exists_trace_globalSum_le {α β t : ℝ} (hd : 1 ≤ d) (hα : 0 < α) (hβ : 0 < β)
-    (H : BadDecays K d (Fintype.card K) α β t) : ∃ c' : ℝ, 0 < c' ∧ ∃ M₀ : ℕ,
-      ∀ (M : ℕ) [NeZero M], M₀ ≤ M →
+/-- **The invariant functions have only the share `1/q` of the trace**, with constants that depend
+on `C`, `c` and `R` only. See the module docstring. -/
+theorem exists_trace_globalSum_le_uniform (hd : 1 ≤ d) {c : ℝ} (hc : 0 < c) (C : ℝ) (R : ℕ) :
+    ∃ c' : ℝ, 0 < c' ∧ ∃ M₀ : ℕ, ∀ α' β' : ℝ, 0 < α' → 0 < β' →
+      BadDecaysWith K d (Fintype.card K) α' β' C c R → ∀ (M : ℕ) [NeZero M], M₀ ≤ M →
         (globalSum d M K * NormedSpace.exp ((M : ℝ) •
-          pottsMatrix (M := M) (1 : Fin d → K) (α * Real.exp t) (β * Real.exp (-t)))).trace ≤
+          pottsMatrix (M := M) (1 : Fin d → K) α' β')).trace ≤
           (1 + Real.exp (-(c' * M))) * (NormedSpace.exp ((M : ℝ) •
-            pottsMatrix (M := M) (1 : Fin d → K) (α * Real.exp t) (β * Real.exp (-t)))).trace := by
+            pottsMatrix (M := M) (1 : Fin d → K) α' β')).trace := by
   classical
   have hq : (0 : ℝ) < Fintype.card K := Nat.cast_pos.2 Fintype.card_pos
-  obtain ⟨C, c, hc, R, H⟩ := H
-  have hα' : 0 < α * Real.exp t := by positivity
-  have hβ' : 0 < β * Real.exp (-t) := by positivity
-  set α' := α * Real.exp t
-  set β' := β * Real.exp (-t)
   have hc4 : c / 4 < c / 2 := by linarith
   obtain ⟨M₀, hM₀⟩ := eventually_atTop.1 (eventually_mul_pow_le hc4
     (Fintype.card K * (max C 0 * Real.exp c)) (d + 1))
-  refine ⟨c / 4, by positivity, max M₀ R, fun M _ hM ↦ ?_⟩
+  refine ⟨c / 4, by positivity, max M₀ R, fun α' β' hα' hβ' H M _ hM ↦ ?_⟩
   have hM1 := hM₀ M ((le_max_left _ _).trans hM)
   have hlim := (tendsto_sum_slitSum (M := M) (1 : Fin d → K) α' β' M).div
     (tendsto_trace_one (M := M) (1 : Fin d → K) α' β' M)
       (trace_exp_pottsMatrix_pos (M := M) (1 : Fin d → K) α' β' M).ne'
   rw [← div_le_iff₀ (trace_exp_pottsMatrix_pos (M := M) (1 : Fin d → K) α' β' M)]
-  refine le_of_tendsto hlim (H.mono fun m hm ↦ ?_)
+  refine le_of_tendsto hlim (Eventually.mono H fun m hm ↦ ?_)
   have hτ : (0 : ℝ) < (m : ℝ) + 1 := by positivity
   set v := max C 0 * Real.exp (-(c * (M / 2 : ℕ))) with hv
   have hv0 : 0 ≤ v := by positivity
@@ -401,6 +396,18 @@ theorem BadDecays.exists_trace_globalSum_le {α β t : ℝ} (hd : 1 ≤ d) (hα 
       ≤ Fintype.card K * (M ^ (d + 1) * (max C 0 * (Real.exp c * Real.exp (-(c / 2 * M))))) := by
         gcongr
     _ = _ := by ring
+
+/-- The same for one pair of couplings. -/
+theorem BadDecays.exists_trace_globalSum_le {α β t : ℝ} (hd : 1 ≤ d) (hα : 0 < α) (hβ : 0 < β)
+    (H : BadDecays K d (Fintype.card K) α β t) : ∃ c' : ℝ, 0 < c' ∧ ∃ M₀ : ℕ,
+      ∀ (M : ℕ) [NeZero M], M₀ ≤ M →
+        (globalSum d M K * NormedSpace.exp ((M : ℝ) •
+          pottsMatrix (M := M) (1 : Fin d → K) (α * Real.exp t) (β * Real.exp (-t)))).trace ≤
+          (1 + Real.exp (-(c' * M))) * (NormedSpace.exp ((M : ℝ) •
+            pottsMatrix (M := M) (1 : Fin d → K) (α * Real.exp t) (β * Real.exp (-t)))).trace := by
+  obtain ⟨C, c, hc, R, H⟩ := H.exists_with
+  obtain ⟨c', hc', M₀, h⟩ := exists_trace_globalSum_le_uniform (K := K) hd hc C R
+  exact ⟨c', hc', M₀, h _ _ (by positivity) (by positivity) H⟩
 
 end LGT.SpaceTime
 

@@ -12,7 +12,6 @@ import LGTLean.Net.WiredTori
 The random clusters on the tori `(ℤ/M)^d × ℤ/(N (m + 1))`, with `m + 1` time steps in a unit of
 time.
 
-* `LGT.SpaceTime.farProb_anti_odds`: bad chains in a free box are less probable for larger odds.
 * `LGT.SpaceTime.BadDecays.exists_rejoined_sub_le`: **if bad chains decay
   (`LGT.SpaceTime.BadDecays`), then the probability that the ends of a bond in time are joined by
   the other open bonds (`LGT.SpaceTime.rejoinedProb`) is the same on the tori with `N` and with `N'`
@@ -75,24 +74,6 @@ theorem offProb_eq [Nontrivial G] {M T : ℕ} [NeZero M] [NeZero T] (q α β τ 
   funext O
   exact ite_congr (propext (joinedOff_iff_isRejoined (G := G) (x, none) O))
     (fun _ ↦ rfl) fun _ ↦ rfl
-
-/-- **Bad chains are less probable for larger odds.** -/
-theorem farProb_anti_odds {M N r : ℕ} [NeZero M] [NeZero N] [NeZero r]
-    {a a' : Bond d M (N * r) → ℝ} (ha : ∀ e, 0 < a e) (h : ∀ e, a e ≤ a' e) (n : ℕ)
-    (x : Vertex d M N) :
-    farProb (cellBlock r) (IsBadCell r) CellAdj cellDist (fun e ↦ constOn G (ends e))
-        (constOn G ∅) a' n x ≤
-      farProb (cellBlock r) (IsBadCell r) CellAdj cellDist (fun e ↦ constOn G (ends e))
-        (constOn G ∅) a n x := by
-  classical
-  have ha' : ∀ e, 0 < a' e := fun e ↦ (ha e).trans_le (h e)
-  have h1 := mean_mono_odds (K := boxSub (fun e ↦ constOn G (ends e))
-    (ball (cellBlock r) cellDist x (2 * n))) (D := constOn G ∅) ha h
-    (monotone_not_farBad (Adj := CellAdj) (ρ := cellDist) (isSystem_cells d M N r).bad_anti x n)
-  beta_reduce at h1
-  rw [mean_not (weight_pos ha), mean_not (weight_pos ha')] at h1
-  simp only [farProb, freeBox]
-  linarith
 
 /-- **The probability that the ends of a bond in time are joined by the other open bonds hardly
 depends on the size in time.** See the module docstring. -/

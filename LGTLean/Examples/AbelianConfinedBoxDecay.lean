@@ -44,25 +44,15 @@ open SpaceTime BadChains HomogeneousClusters
 theorem CellDecay.mono {B : Type*} [AddCommGroup B] [Finite B] {m : ℕ} [NeZero m]
     {α α' β C c : ℝ} (hα : 0 < α) (h : α ≤ α') (hβ : 0 < β) (H : CellDecay B m α β C c) :
     CellDecay B m α' β C c := by
-  classical
   obtain ⟨R, H⟩ := H
   refine ⟨R, fun M N _ _ hM hN k x ↦ le_trans ?_ (H M N hM hN k x)⟩
   have hm : (0 : ℝ) < m := Nat.cast_pos.2 (NeZero.pos m)
   have hB : (0 : ℝ) < Nat.card B := Nat.cast_pos.2 Nat.card_pos
-  have ha := odds_pos (d := 2) (M := M) (T := N * m) hB hα hβ hm
-  have ha' := odds_pos (d := 2) (M := M) (T := N * m) hB (hα.trans_le h) hβ hm
-  have hS := isSystem_cells 2 M N m
-  have h1 := LGT.RandomCluster.mean_mono_odds (K := boxSub (fun e ↦ constOn (AddChar B ℂ) (ends e))
-    (ball (cellBlock m) cellDist x (2 * k))) (D := constOn (AddChar B ℂ) ∅) ha (fun e ↦ (by
-      unfold odds
-      split_ifs
-      · exact le_rfl
-      · exact div_le_div_of_nonneg_right h hm.le :
-        odds (Nat.card B) α β m e ≤ odds (Nat.card B) α' β m e))
-    (monotone_not_farBad (Adj := CellAdj) (ρ := cellDist) hS.bad_anti x k)
-  rw [mean_not (LGT.RandomCluster.weight_pos ha), mean_not (LGT.RandomCluster.weight_pos ha')] at h1
-  simp only [farProb, freeBox]
-  linarith
+  refine farProb_anti_odds (odds_pos hB hα hβ hm) (fun e ↦ ?_) k x
+  unfold odds
+  split_ifs
+  · exact le_rfl
+  · exact div_le_div_of_nonneg_right h hm.le
 
 /-! ### The open links in a sub-box around a cell -/
 

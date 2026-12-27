@@ -275,44 +275,37 @@ theorem trace_charged_mem_Icc {a b J u : ℝ} (ha : 0 ≤ a) (hJ : 0 ≤ J) (hu 
   field_simp
   ring
 
-/-- **The partition function with charges for decaying dual clusters**: `q² e^{k L Λ}` at the times
-`k L`, `k = 1, 2, 3`, up to an exponentially small relative error. The constants are the same for
-all smaller couplings `a`. -/
-theorem exists_chargedTrace {a' b c J : ℝ} (H : SpaceTime.HasDecay (AbelianPotts.Dual G) 2 a' b c)
-    (hc : 0 < c) (hb : 0 < b) (hJ : 0 < J) : ∃ A c' : ℝ, 0 ≤ A ∧ 0 < c' ∧ ∃ L₀ : ℕ,
-      ∀ (L : ℕ) [NeZero L], L₀ ≤ L → ∀ a ∈ Set.Ioc 0 a', ∃ Λ : ℝ, ∀ k : ℕ, 1 ≤ k → k ≤ 3 →
-        |∑ i, Real.exp (k * L * ((isHermitian_chargedMatrix (G := G) (L := L) a b J).eigenvalues i
-          - Λ)) - ((Fintype.card G ^ 2 : ℕ) : ℝ)| ≤
-            ((Fintype.card G ^ 2 : ℕ) : ℝ) * (Real.exp (A * L ^ 3 * Real.exp (-(c' * L))) - 1) := by
-  obtain ⟨c₁, hc₁, L₁, h⟩ := exists_sectorTrace (G := G) H hc hb
+/-- **The partition function with charges from that without**: if the trace over the
+gauge-invariant functions is `N e^{k L E}` up to a factor `exp(± y)`, then that over all functions
+is `N e^{k L Λ}`, `Λ = E + J L²`, up to a small relative error. -/
+theorem abs_chargedTrace_sub_le {a b J N E y : ℝ} (ha : 0 ≤ a) (hJ : 0 < J) (hN : 0 < N)
+    (hsmall : Real.exp (-(J * L)) ≤ 1 / 2) {k : ℕ} (hk1 : 1 ≤ k)
+    (hE : ((Fintype.card G : ℝ) ^ L ^ 2)⁻¹ * ((∑ g, gaugeMatrix (G := G) (L := L) g) *
+      NormedSpace.exp ((k * L : ℝ) • groupMatrix G L a b)).trace ∈
+        Set.Icc (N * Real.exp (k * L * E - y)) (N * Real.exp (k * L * E + y))) :
+    |∑ i, Real.exp (k * L * ((isHermitian_chargedMatrix (G := G) (L := L) a b J).eigenvalues i -
+      (E + J * L ^ 2))) - N| ≤
+        N * (Real.exp (y + 2 * Fintype.card G * L ^ 2 * Real.exp (-(J * L))) - 1) := by
   set q : ℝ := (Fintype.card G : ℝ) with hq
   have hq1 : 1 ≤ q := Nat.one_le_cast.2 Fintype.card_pos
   have hq0 : 0 < q := by linarith
-  obtain ⟨L₂, hL₂⟩ := Filter.eventually_atTop.1 (SpaceTime.eventually_mul_pow_le hJ 2 0)
-  refine ⟨4 + 2 * q, min c₁ J, by positivity, lt_min hc₁ hJ, max L₁ L₂, fun L _ hL a ha ↦ ?_⟩
-  obtain ⟨E, hE⟩ := h L ((le_max_left _ _).trans hL) a ha
-  have hsmall := hL₂ L ((le_max_right _ _).trans hL)
-  simp only [pow_zero, mul_one, zero_mul, neg_zero, Real.exp_zero] at hsmall
-  refine ⟨E + J * L ^ 2, fun k hk1 hk3 ↦ ?_⟩
   have hL1 : (1 : ℝ) ≤ L := by exact_mod_cast NeZero.one_le (n := L)
   have hk1r : (1 : ℝ) ≤ k := by exact_mod_cast hk1
-  have hk3r : (k : ℝ) ≤ 3 := by exact_mod_cast hk3
   set u : ℝ := k * L with hu
   have huL : (L : ℝ) ≤ u := le_mul_of_one_le_left (by linarith) hk1r
   have hu0 : 0 ≤ u := by linarith
   set T := (q ^ L ^ 2)⁻¹ * ((∑ g, gaugeMatrix (G := G) (L := L) g) *
     NormedSpace.exp (u • groupMatrix G L a b)).trace with hT
-  obtain ⟨h1, h2⟩ := hE k hk1 hk3
+  obtain ⟨h1, h2⟩ := hE
   change _ ≤ T at h1
   change T ≤ _ at h2
-  obtain ⟨h3, h4⟩ := trace_charged_mem_Icc (G := G) (L := L) (b := b) ha.1.le hJ.le hu0
+  obtain ⟨h3, h4⟩ := trace_charged_mem_Icc (G := G) (L := L) (b := b) ha hJ.le hu0
   change _ * T ≤ _ at h3
   change _ ≤ _ * T at h4
-  set x := Real.exp (-(c₁ * L)) with hx
   set ε := Real.exp (-(u * J)) with hε
   have hε0 : 0 < ε := Real.exp_pos _
   have hεL : ε ≤ Real.exp (-(J * L)) := Real.exp_le_exp.2 (by nlinarith)
-  have hε2 : ε ≤ 1 / 2 := by linarith
+  have hε2 : ε ≤ 1 / 2 := hεL.trans hsmall
   have hεe : Real.exp (u * J) * ε = 1 := by
     rw [hε, ← Real.exp_add, add_neg_cancel, Real.exp_zero]
   -- the factors of the charges
@@ -348,22 +341,9 @@ theorem exists_chargedTrace {a' b c J : ℝ} (H : SpaceTime.HasDecay (AbelianPot
     congr 1
     push_cast
     ring
-  set η := 4 * L * x + 2 * q * L ^ 2 * ε with hη
-  have hη' : η ≤ (4 + 2 * q) * L ^ 3 * Real.exp (-(min c₁ J * L)) := by
-    set y := Real.exp (-(min c₁ J * L)) with hy
-    have hy0 : 0 < y := Real.exp_pos _
-    have h7 : x ≤ y := Real.exp_le_exp.2 (neg_le_neg (mul_le_mul_of_nonneg_right
-      (min_le_left _ _) (by linarith)))
-    have h8 : ε ≤ y := hεL.trans (Real.exp_le_exp.2 (neg_le_neg (mul_le_mul_of_nonneg_right
-      (min_le_right _ _) (by linarith))))
-    have h9 : (L : ℝ) ≤ L ^ 3 := le_self_pow₀ hL1 (by norm_num)
-    have h10 : (L : ℝ) ^ 2 ≤ L ^ 3 := pow_le_pow_right₀ hL1 (by norm_num)
-    have h11 : (L : ℝ) * x ≤ L ^ 3 * y := mul_le_mul h9 h7 (Real.exp_pos _).le (by positivity)
-    have h12 : (L : ℝ) ^ 2 * ε ≤ L ^ 3 * y := mul_le_mul h10 h8 hε0.le (by positivity)
-    have h13 := mul_le_mul_of_nonneg_left h12 (by positivity : 0 ≤ 2 * q)
-    calc η = 4 * (L * x) + 2 * q * (L ^ 2 * ε) := by rw [hη]; ring
-      _ ≤ 4 * (L ^ 3 * y) + 2 * q * (L ^ 3 * y) := by linarith
-      _ = _ := by ring
+  set η := y + 2 * q * L ^ 2 * ε with hη
+  have hη' : η ≤ y + 2 * q * L ^ 2 * Real.exp (-(J * L)) :=
+    add_le_add_right (mul_le_mul_of_nonneg_left hεL (by positivity)) _
   -- the sum over the eigenvalues
   set S := ∑ i, Real.exp (u * ((isHermitian_chargedMatrix (G := G) (L := L) a b J).eigenvalues i -
     (E + J * L ^ 2))) with hS
@@ -375,8 +355,7 @@ theorem exists_chargedTrace {a' b c J : ℝ} (H : SpaceTime.HasDecay (AbelianPot
     congr 1
     ring
   have hT0 : 0 ≤ T := le_trans (by positivity) h1
-  have hq2 : 0 ≤ q ^ 2 := by positivity
-  have hlow : q ^ 2 * Real.exp (-η) ≤ S := by
+  have hlow : N * Real.exp (-η) ≤ S := by
     rw [hStr]
     refine le_trans (le_of_eq ?_) (mul_le_mul_of_nonneg_left ((mul_le_mul h5 h1 (by positivity)
       (le_trans (Real.exp_pos _).le h5)).trans h3) (Real.exp_pos _).le)
@@ -385,7 +364,7 @@ theorem exists_chargedTrace {a' b c J : ℝ} (H : SpaceTime.HasDecay (AbelianPot
     congr 2
     rw [hη]
     ring
-  have hupp : S ≤ q ^ 2 * Real.exp η := by
+  have hupp : S ≤ N * Real.exp η := by
     rw [hStr]
     refine (mul_le_mul_of_nonneg_left (h4.trans (mul_le_mul h6 h2 hT0 (Real.exp_pos _).le))
       (Real.exp_pos _).le).trans (le_of_eq ?_)
@@ -394,7 +373,7 @@ theorem exists_chargedTrace {a' b c J : ℝ} (H : SpaceTime.HasDecay (AbelianPot
     congr 2
     rw [hη]
     ring
-  have hfin : |S - q ^ 2| ≤ q ^ 2 * (Real.exp η - 1) := by
+  have hfin : |S - N| ≤ N * (Real.exp η - 1) := by
     have h7 : 2 ≤ Real.exp η + Real.exp (-η) := by
       have h8 : Real.exp η * Real.exp (-η) = 1 := by rw [← Real.exp_add, add_neg_cancel,
         Real.exp_zero]
@@ -402,8 +381,52 @@ theorem exists_chargedTrace {a' b c J : ℝ} (H : SpaceTime.HasDecay (AbelianPot
         sq_nonneg (Real.exp η + Real.exp (-η) - 2)]
     rw [abs_le]
     constructor <;> nlinarith
-  push_cast
-  refine hfin.trans (mul_le_mul_of_nonneg_left (sub_le_sub_right (Real.exp_le_exp.2 hη') _) hq2)
+  exact hfin.trans (mul_le_mul_of_nonneg_left (sub_le_sub_right (Real.exp_le_exp.2 hη') _) hN.le)
+
+/-- The two errors together. -/
+theorem charged_error_le {A q c₁ J : ℝ} (hA : 0 ≤ A) (hq : 0 ≤ q) :
+    A * L * Real.exp (-(c₁ * L)) + 2 * q * L ^ 2 * Real.exp (-(J * L)) ≤
+      (A + 2 * q) * L ^ 3 * Real.exp (-(min c₁ J * L)) := by
+  have hL1 : (1 : ℝ) ≤ L := by exact_mod_cast NeZero.one_le (n := L)
+  set y := Real.exp (-(min c₁ J * L)) with hy
+  have hy0 : 0 < y := Real.exp_pos _
+  have h7 : Real.exp (-(c₁ * L)) ≤ y := Real.exp_le_exp.2 (neg_le_neg
+    (mul_le_mul_of_nonneg_right (min_le_left _ _) (by linarith)))
+  have h8 : Real.exp (-(J * L)) ≤ y := Real.exp_le_exp.2 (neg_le_neg
+    (mul_le_mul_of_nonneg_right (min_le_right _ _) (by linarith)))
+  have h9 : (L : ℝ) ≤ L ^ 3 := le_self_pow₀ hL1 (by norm_num)
+  have h10 : (L : ℝ) ^ 2 ≤ L ^ 3 := pow_le_pow_right₀ hL1 (by norm_num)
+  have h11 := mul_le_mul h9 h7 (Real.exp_pos _).le (by positivity)
+  have h12 := mul_le_mul h10 h8 (Real.exp_pos _).le (by positivity)
+  have h13 := mul_le_mul_of_nonneg_left h11 hA
+  have h14 := mul_le_mul_of_nonneg_left h12 (by positivity : 0 ≤ 2 * q)
+  linarith
+
+/-- **The partition function with charges for decaying dual clusters**: `q² e^{k L Λ}` at the times
+`k L`, `k = 1, 2, 3`, up to an exponentially small relative error. The constants are the same for
+all smaller couplings `a`. -/
+theorem exists_chargedTrace {a' b c J : ℝ} (H : SpaceTime.HasDecay (AbelianPotts.Dual G) 2 a' b c)
+    (hc : 0 < c) (hb : 0 < b) (hJ : 0 < J) : ∃ A c' : ℝ, 0 ≤ A ∧ 0 < c' ∧ ∃ L₀ : ℕ,
+      ∀ (L : ℕ) [NeZero L], L₀ ≤ L → ∀ a ∈ Set.Ioc 0 a', ∃ Λ : ℝ, ∀ k : ℕ, 1 ≤ k → k ≤ 3 →
+        |∑ i, Real.exp (k * L * ((isHermitian_chargedMatrix (G := G) (L := L) a b J).eigenvalues i
+          - Λ)) - ((Fintype.card G ^ 2 : ℕ) : ℝ)| ≤
+            ((Fintype.card G ^ 2 : ℕ) : ℝ) * (Real.exp (A * L ^ 3 * Real.exp (-(c' * L))) - 1) := by
+  obtain ⟨c₁, hc₁, L₁, h⟩ := exists_sectorTrace (G := G) H hc hb
+  set q : ℝ := (Fintype.card G : ℝ) with hq
+  have hq0 : 0 < q := Nat.cast_pos.2 Fintype.card_pos
+  obtain ⟨L₂, hL₂⟩ := Filter.eventually_atTop.1 (SpaceTime.eventually_mul_pow_le hJ 2 0)
+  refine ⟨4 + 2 * q, min c₁ J, by positivity, lt_min hc₁ hJ, max L₁ L₂, fun L _ hL a ha ↦ ?_⟩
+  obtain ⟨E, hE⟩ := h L ((le_max_left _ _).trans hL) a ha
+  have hsmall := hL₂ L ((le_max_right _ _).trans hL)
+  simp only [pow_zero, mul_one, zero_mul, neg_zero, Real.exp_zero] at hsmall
+  refine ⟨E + J * L ^ 2, fun k hk1 hk3 ↦ ?_⟩
+  have h1 := abs_chargedTrace_sub_le (G := G) (L := L) (b := b) ha.1.le hJ (N := q ^ 2)
+    (by positivity) (by linarith) hk1 (hE k hk1 hk3)
+  have hcast : ((Fintype.card G ^ 2 : ℕ) : ℝ) = q ^ 2 := by push_cast; rfl
+  rw [hcast]
+  refine h1.trans (mul_le_mul_of_nonneg_left (sub_le_sub_right (Real.exp_le_exp.2 ?_) _)
+    (by positivity))
+  exact charged_error_le (by norm_num) hq0.le
 
 end LGT.AbelianFields
 
