@@ -1830,6 +1830,7 @@ import LGTLean.Net.LightConeSteps
 import LGTLean.Net.LineInsertion
 import LGTLean.Net.LinePercolation
 import LGTLean.Net.LinkHistories
+import LGTLean.Net.LinkHistorySum
 import LGTLean.Net.LinkRemoval
 import LGTLean.Net.LinkingWeights
 import LGTLean.Net.LocalCore
@@ -1911,6 +1912,7 @@ import LGTLean.Net.PairSign
 import LGTLean.Net.PartSymmetry
 import LGTLean.Net.PartialFlip
 import LGTLean.Net.PathBound
+import LGTLean.Net.PathSums
 import LGTLean.Net.PathTrace
 import LGTLean.Net.PauliCircuit
 import LGTLean.Net.PauliLie

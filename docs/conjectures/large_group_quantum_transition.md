@@ -1,6 +1,6 @@
 # A first-order quantum phase transition for gauge groups of large order: an assessment
 
-**Status.** December 2026. **Section 2 is proved in Lean**, for every finite group. Section 3, a jump of the slope at finite large `q`, for every finite group, is a complete proof **on paper**; no independent reader has checked it, and in Lean are only its combinatorial lemmas 3.3 to 3.5 and its last step, Lemma 3.2, which is independent of the model.
+**Status.** December 2026. **Section 2 is proved in Lean**, for every finite group. Section 3, a jump of the slope at finite large `q`, for every finite group, is a complete proof **on paper**; no independent reader has checked it, and in Lean are its combinatorial lemmas 3.3 to 3.5, the sum over the histories with many bad cells, and its last step, Lemma 3.2, which is independent of the model.
 
 **Result.** *For large `q` the ground-state energy per area is not differentiable at one value of `a/b`, and its slope jumps by nearly its largest possible value.* That both phases with their gaps and degeneracies are stable **up to** the transition is a separate and much larger problem, see section 4.
 
@@ -35,7 +35,7 @@ Where the energy is differentiable, `x` is its slope in `a` per plaquette (Hellm
 
 ## 3. A jump at finite `q`, for every finite group
 
-**Status of this section: a complete proof on paper, not read by anyone else, and not in Lean except for Lemmas 3.2 to 3.5.** It replaces an earlier proof for abelian groups, by duality and random clusters, in which a referee found two errors that could be repaired (the reflections of the chessboard estimate, and a case of a line that is cut only once). The present proof follows the link variables themselves in time. It uses no duality, no clusters and no closed time, and `G` need not be abelian.
+**Status of this section: a complete proof on paper, not read by anyone else, and not in Lean except for Lemmas 3.2 to 3.5 and the sum in 3.5.** It replaces an earlier proof for abelian groups, by duality and random clusters, in which a referee found two errors that could be repaired (the reflections of the chessboard estimate, and a case of a line that is cut only once). The present proof follows the link variables themselves in time. It uses no duality, no clusters and no closed time, and `G` need not be abelian.
 
 **Theorem 3.1 (paper).** *There are functions `ε(q) → 0`, `q → ∞`, and a number `q₀`, such that for every finite group with `q ≥ q₀` elements, abelian or not, and every `a > 0`, the limit `e(b) = lim_{L→∞} E₀(L)/L²` over the multiples of 4 exists, is concave in `b`, and there is a number `b_c` with `|b_c - 2a| ≤ C a/√q` such that*
 
@@ -122,6 +122,8 @@ This is where the order `q` of the group enters: *a flat plaquette fixes the val
 
 ### 3.5 The sum
 
+**In Lean:** `LGT.LinkHistory.sum_bad_le` (`Net/LinkHistorySum.lean`), for every number of steps `r` and for abstract links and plaquettes. It is the inequality below before the constants are put in, with `s^{56} = q`, `w = e^{δb/4}`, `x = δa/q`, and any `Λ` that bounds the row sums of the table. That (3.5) and (3.6) follow is only on paper.
+
 Let all `m` cells over even plaquettes be bad. Choose for each of them a case, and in (δ₁), (δ₂) the link: at most `1 + 1 + 1 + 4 + 4 = 11` choices. Fix the choice; `m_α, …` are the numbers of the cells with each case. The sets (four links) × (slab) of different cells over even plaquettes are disjoint.
 
 *The order of the summation.* The weight of a history is bounded by a function of the types `σ`, of the set of the cuts, and of the set of the special cuts. For given sets of cuts and special cuts the number of the histories is at most `q^{2N} q^{#cuts - S} 3^S`: the values at `t = 0`, and then one after the other. So the sum is at most
@@ -190,7 +192,7 @@ In the application `V = NT`, `ν` is the image under `Y` of the measure on the h
 ### 3.9 What has to be built in Lean
 
 1. Lemmas 3.3, 3.4, 3.5: done, for abstract links and plaquettes. The square torus has four links in each plaquette, two plaquettes at each link and `K = 7`.
-2. The sum (3.5), for every `r`. The only analysis is `1 + x ≤ e^x`.
+2. The sum (3.5), for every `r`: done, before the constants are put in.
 3. The law of the cells: reflection positivity, by conditional independence, for the finite sums with `K_r` or for `K`; (3.2) from `ReflectionMaximum.chessboard_torus`; Peierls' argument for bad cells, which is that of `Net/PottsOrder.lean` with other names.
 4. The limit `r → ∞` in (3.6), 3.6, 3.7 and the limit `e(b)`.
 
