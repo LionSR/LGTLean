@@ -397,7 +397,8 @@ theorem exists_shiftLevels {a' b J κ : ℝ}
   have hone : ∀ (v : ZMod L × ZMod L) (u : TorusLink L L → Dual G) (f : TorusLink L L → G),
       (∀ e, u e ≠ 1 → IsInSquare v e) → (∀ e, f e ≠ 1 → IsInSquare v e) →
       ∀ i ∈ S, ∀ j ∈ S, ‖TraceSpectrum.levelElement hM (insMatrix u f) i j -
-        if i = j then twoPoint a b J h (insMatrix u f) 1 else 0‖ ≤ Real.exp (-(c₂ / 4 * L)) := fun v u f hu hf ↦ by
+        if i = j then twoPoint a b J h (insMatrix u f) 1 else 0‖ ≤
+          Real.exp (-(c₂ / 4 * L)) := fun v u f hu hf ↦ by
     have h1 := hdec L hL2 a ha h ⟨hh.1, hh.2.trans (min_le_right _ _)⟩ _ u u⁻¹ f f⁻¹
       (fun e he ↦ (hu e he).isNearLink hL4) (fun e he ↦ (hu e fun h2 ↦ he (by
         rw [Pi.inv_apply, h2, inv_one])).isNearLink hL4) (fun e he ↦ (hf e he).isNearLink hL4)
@@ -517,6 +518,27 @@ theorem exists_orderedLevels {a' b J κ : ℝ}
     (M := fun u f ↦ twoPoint a b J h (insMatrix u f) 1) (h2 v) hR hA⟩
 
 variable (G) in
+/-- **The critical ratio, and the decay of the clusters below it** for a multiple of the
+couplings. -/
+theorem exists_criticalRatio_scaled [Nontrivial G] : ∃ lam : ℝ, 0 < lam ∧ ∀ b : ℝ, 0 < b →
+    (∀ a, 0 < a → (a < lam * b → AbelianPotts.HasTopologicalOrder G a b) ∧
+      (lam * b < a → ¬AbelianPotts.HasTopologicalOrder G a b)) ∧
+    ∀ a' : ℝ, 0 < a' → a' < lam * b → ∃ r κ : ℝ, 0 < r ∧ 0 < κ ∧
+      SpaceTime.HasDecay (Dual G) 2 (r * a') (r * b) κ := by
+  obtain ⟨lam, hlam, h1, h2⟩ := AbelianPotts.exists_criticalCoupling_iff (G := G) one_pos
+  refine ⟨lam, hlam, fun b hb ↦ ⟨fun a ha ↦ ⟨fun hlt ↦ ?_, fun hlt H ↦ ?_⟩,
+    fun a' ha' hlt ↦ ?_⟩⟩
+  · refine AbelianPotts.HasTopologicalOrder.of_mul (r := b⁻¹) (inv_pos.2 hb) ?_
+    rw [inv_mul_cancel₀ hb.ne']
+    refine (h1 _ (by positivity) ?_).1
+    rwa [inv_mul_lt_iff₀ hb, mul_comm]
+  · refine (h2 (b⁻¹ * a) ?_).2.1 (AbelianPotts.HasTopologicalOrder.of_mul (r := b) hb ?_)
+    · rwa [lt_inv_mul_iff₀ hb, mul_comm]
+    · rwa [mul_inv_cancel_left₀ hb.ne', mul_one]
+  · have h3 : b⁻¹ * a' < lam := by rwa [inv_mul_lt_iff₀ hb, mul_comm]
+    exact exists_scaled_decay ha' hb (h1 (b⁻¹ * a') (by positivity) h3).2
+
+variable (G) in
 /-- **Topological order in two fields up to the critical point, for every finite abelian gauge
 group.** There is a number `λ > 0` such that for all `b > 0`:
 
@@ -533,26 +555,17 @@ theorem exists_twoFieldOrder [Nontrivial G] : ∃ lam : ℝ, 0 < lam ∧ ∀ b :
     ∀ J a' : ℝ, 0 < J → 0 < a' → a' < lam * b → ∃ h₀ C c g : ℝ, 0 < h₀ ∧ 0 < c ∧ 0 < g ∧
       ∃ L₀ : ℕ, ∀ (L : ℕ) [NeZero L], L₀ ≤ L → ∀ a ∈ Set.Ioc 0 a', ∀ h ∈ Set.Icc 0 h₀,
         HasOrderedLevels G L a b J h C c g := by
-  obtain ⟨lam, hlam, h1, h2⟩ := AbelianPotts.exists_criticalCoupling_iff (G := G) one_pos
-  refine ⟨lam, hlam, fun b hb ↦ ⟨fun a ha ↦ ⟨fun hlt ↦ ?_, fun hlt H ↦ ?_⟩,
-    fun J a' hJ ha' hlt ↦ ?_⟩⟩
-  · refine AbelianPotts.HasTopologicalOrder.of_mul (r := b⁻¹) (inv_pos.2 hb) ?_
-    rw [inv_mul_cancel₀ hb.ne']
-    refine (h1 _ (by positivity) ?_).1
-    rwa [inv_mul_lt_iff₀ hb, mul_comm]
-  · refine (h2 (b⁻¹ * a) ?_).2.1 (AbelianPotts.HasTopologicalOrder.of_mul (r := b) hb ?_)
-    · rwa [lt_inv_mul_iff₀ hb, mul_comm]
-    · rwa [mul_inv_cancel_left₀ hb.ne', mul_one]
-  · have h3 : b⁻¹ * a' < lam := by rwa [inv_mul_lt_iff₀ hb, mul_comm]
-    obtain ⟨r, κ, hr0, hκ, h5⟩ := exists_scaled_decay ha' hb (h1 (b⁻¹ * a') (by positivity) h3).2
-    obtain ⟨h₀, c, hh₀, hc, L₀, hlev⟩ := exists_orderedLevels (J := r * J) h5 (by positivity)
-      (by positivity) (by positivity) hκ
-    refine ⟨h₀ / r, 1 / r, c, c / r, by positivity, hc, by positivity, L₀,
-      fun L _ hL a ha h hh ↦ HasOrderedLevels.of_mul hr0 ?_⟩
-    refine hlev L hL (r * a) ⟨mul_pos hr0 ha.1, ?_⟩ (r * h) ⟨mul_nonneg hr0.le hh.1, ?_⟩
-    · exact mul_le_mul_of_nonneg_left ha.2 hr0.le
-    · rw [mul_comm]
-      exact (le_div_iff₀ hr0).1 hh.2
+  obtain ⟨lam, hlam, H⟩ := exists_criticalRatio_scaled G
+  refine ⟨lam, hlam, fun b hb ↦ ⟨(H b hb).1, fun J a' hJ ha' hlt ↦ ?_⟩⟩
+  obtain ⟨r, κ, hr0, hκ, h5⟩ := (H b hb).2 a' ha' hlt
+  obtain ⟨h₀, c, hh₀, hc, L₀, hlev⟩ := exists_orderedLevels (J := r * J) h5 (by positivity)
+    (by positivity) (by positivity) hκ
+  refine ⟨h₀ / r, 1 / r, c, c / r, by positivity, hc, by positivity, L₀,
+    fun L _ hL a ha h hh ↦ HasOrderedLevels.of_mul hr0 ?_⟩
+  refine hlev L hL (r * a) ⟨mul_pos hr0 ha.1, ?_⟩ (r * h) ⟨mul_nonneg hr0.le hh.1, ?_⟩
+  · exact mul_le_mul_of_nonneg_left ha.2 hr0.le
+  · rw [mul_comm]
+    exact (le_div_iff₀ hr0).1 hh.2
 
 end LGT.AbelianFields
 

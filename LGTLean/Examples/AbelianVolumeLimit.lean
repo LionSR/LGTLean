@@ -10,6 +10,22 @@ import LGTLean.Net.InsertionVolume
 /-!
 # The means of local operators converge as the torus grows, in two fields
 
+The Hamiltonian `H` of a finite abelian gauge theory in two fields
+(`LGTLean/Examples/AbelianTwoFieldOrder.lean`) on the `L × L` torus, and `X = X(χ, w)`, a product
+of characters `χ_e` times a translation by `w`, both trivial outside of a fixed square around the
+origin of the plane. The torus is placed on the plane with its middle at the origin
+(`LGT.AbelianPotts.planeLink`).
+
+* `LGT.AbelianFields.exists_volumeStability`: in the random clusters on the space-time torus the
+  means of the insertion on two large tori are nearly equal, for infinitely many numbers of time
+  steps, the same for both. The hypothesis is the decay of the clusters of the dual Potts model.
+* `LGT.AbelianFields.exists_tendsto_twoPoint`: **so `Tr(X e^{-2LH}) / Tr e^{-2LH}` converges for
+  `L → ∞`.**
+
+*Proof.* A good shell around the operator makes the insertion a function of the elements inside of
+the shell. Its mean depends little on the elements outside of a larger box, and with all of them
+closed it is a mean in the box, the same for both tori
+(`LGTLean/Net/InsertionVolume.lean`). The box is fixed before the tori.
 -/
 
 open Finset Filter Topology LGT.CubicCells LGT.SpinClusters
@@ -357,6 +373,30 @@ theorem exists_volumeStability {a' b J κ : ℝ}
   have h5 : 8 * β + 8 * β = 16 * C * k ^ 3 * Real.exp (-(c * k)) := by rw [hβd]; ring
   rw [h5]
   exact h3.trans (mul_le_of_le_one_right hε.le h4)
+
+/-- **The means of a local operator converge** as the torus grows, for the Hamiltonian. -/
+theorem exists_tendsto_twoPoint {a' b J κ : ℝ}
+    (H : SpaceTime.HasDecay (Dual G) 2 a' b κ) (ha' : 0 < a') (hb : 0 < b) (hJ : 0 < J)
+    (hκ : 0 < κ) : ∃ h₀ : ℝ, 0 < h₀ ∧ ∀ a ∈ Set.Ioc 0 a', ∀ h ∈ Set.Icc 0 h₀,
+      ∀ (r : ℕ) (χ : 𝔼 → Dual G) (w : 𝔼 → G),
+      (∀ e, χ e ≠ 1 → e.1.1.natAbs ≤ r ∧ e.1.2.natAbs ≤ r) →
+      (∀ e, w e ≠ 1 → e.1.1.natAbs ≤ r ∧ e.1.2.natAbs ≤ r) → ∀ (L : ℕ → ℕ) [∀ n, NeZero (L n)],
+      Tendsto L atTop atTop → ∃ z : ℂ, Tendsto (fun n ↦ twoPoint a b J h
+        (insMatrix (fun e ↦ χ (planeLink (L n) e)) fun e ↦ w (planeLink (L n) e)) 1)
+          atTop (𝓝 z) := by
+  obtain ⟨h₀, hh₀, key⟩ := exists_volumeStability H ha' hb hJ hκ
+  refine ⟨h₀, hh₀, fun a ha h hh r χ w hχ hw L _ hL ↦
+    cauchySeq_tendsto_of_complete (Metric.cauchySeq_iff.2 fun ε hε ↦ ?_)⟩
+  obtain ⟨L₀, hL₀⟩ := key r (ε / 2) (half_pos hε)
+  obtain ⟨n₀, hn₀⟩ := eventually_atTop.1 (hL.eventually_ge_atTop L₀)
+  refine ⟨n₀, fun n hn n' hn' ↦ ?_⟩
+  have hlim : ∀ (L : ℕ) [NeZero L], _ := fun L _ ↦ tendsto_cmean_ins (L := L) ha.1 hb hJ hh.1
+    (fun e ↦ χ (planeLink L e)) 1 (fun e ↦ w (planeLink L e)) 1
+  simp only [insMatrix_one, mulSingle_mul_one] at hlim
+  rw [dist_eq_norm]
+  refine (le_of_tendsto_of_frequently ((hlim (L n)).sub (hlim (L n'))).norm
+    ((hL₀ (L n) (L n') (hn₀ n hn) (hn₀ n' hn')).mono fun m hm ↦ hm a ha h hh χ w hχ hw)).trans_lt
+      (half_lt_self hε)
 
 end LGT.AbelianFields
 
