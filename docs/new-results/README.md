@@ -89,7 +89,7 @@ source quotations, declarations, and caveats is in
 ## 6. Summary of enhancements relative to the initial `main` baseline
 
 Between the initial `main` commit (`a2210bf6`, Lean `v4.36.0-rc1`, 2026-12-20) and the integrated
-state (`v4.37.0-rc2`, 2026-12-26, 3,414 Lean modules, 143 audited paper-gap notes, 0 `sorry`),
+state (`v4.37.0-rc2`, 2026-12-26, 3,423 Lean modules, 143 audited paper-gap notes, 0 `sorry`),
 the library was expanded across 21 branches in seven main directions:
 
 1. **Cutoff removal and `L²(G)` self-adjoint theory:** from algebraic/truncated statements to
@@ -155,12 +155,13 @@ the library was expanded across 21 branches in seven main directions:
    with a string tension at every coupling on the other side (`LGT.AbelianPotts.exists_stringTension`),
    exact twisted Potts duality, sharp quantum Potts cluster transition, topological order
    (`|G|²` exponentially close ground levels, uniform gap, and local indistinguishability on bulk
-   link sets for `0 < a < a_c = λ b`, failing for every `a > a_c`), and one gapped ground state of
-   the dynamics on the infinite plane for every finite abelian gauge group in 2D
+   link sets for `0 < a < a_c = λ b`, failing for every `a > a_c`), one gapped ground state of
+   the dynamics on the infinite plane, and stability of the `|G|²` levels and gap in a second field
+   across every `0 < a ≤ a' < λ b` and `J > 0` for every finite abelian gauge group in 2D
    (`LGT.AbelianPotts.duality`, `LGT.SpaceTime.exists_criticalPoint`,
    `LGT.AbelianPotts.exists_criticalCoupling`, `LGT.AbelianPotts.exists_criticalCoupling_iff`,
    `LGT.AbelianPotts.exists_criticalRatio`, `LGT.Z2.exists_abelian_topologicalOrder_iff`,
-   `LGT.AbelianPotts.exists_planeState`), sharp finite-temperature `ℤ₂` transitions,
+   `LGT.AbelianPotts.exists_planeState`, `LGT.AbelianFields.exists_twoFieldOrder`), sharp finite-temperature `ℤ₂` transitions,
    first-order transitions with latent heat, 3D+ `U(1)` Coulomb phase, `SU(N)` confinement–deconfinement,
    2D `U(N)` non-deconfinement, spatial Wilson-loop area laws at all temperatures, and gap-free
    thermal area laws and tensor networks.
