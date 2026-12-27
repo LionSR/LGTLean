@@ -48,6 +48,8 @@ The statements mention no gauge theory; the file moves to QICLean with `LGT.Flux
 
 * `LGT.FluxTail.IsGappedGroundState.norm_sub_mul_norm_inner_le` — the comparison of two ground
   states.
+* `LGT.FluxTail.IsGappedGroundState.norm_vectorFunctional_sub_le_of_evolution` — the same for
+  evolutions that agree up to a high order in the time.
 * `LGT.norm_vectorFunctional_insert_sub_le`, `LGT.norm_vectorFunctional_sub_le_of_subset` —
   **distant terms change the ground state little**.
 -/
@@ -264,6 +266,88 @@ theorem IsGappedGroundState.norm_sub_mul_norm_inner_le [Countable X]
   rw [RCLike.norm_conj]
   linarith
 
+/-- **Two ground states whose Hamiltonians give nearly the same evolution of `A`.** Let the ground
+states `ψ`, `ψ'` of `d + V` and `d + V'` have gaps of at least `m > 0`, let `4 ‖V' - V‖ ≤ m`, and
+let the evolutions of `A` differ by at most `‖A‖ (a |t|)^{r + 1} / (r + 1)!`. Then
+`|⟨ψ', A ψ'⟩ - ⟨ψ, A ψ⟩| ≤ 8 ‖A‖ e^{-r m²/(m² + 2 v²)}` with `v = e a`. -/
+theorem IsGappedGroundState.norm_vectorFunctional_sub_le_of_evolution [Countable X]
+    (h : IsGappedGroundState d V ψ E m) (h' : IsGappedGroundState d V' ψ' E' m)
+    (hV : IsSelfAdjoint V) (hV' : IsSelfAdjoint V') (hm : 0 < m) (hVm : 4 * ‖V' - V‖ ≤ m)
+    {A : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)} {a : ℝ} (ha : 0 ≤ a) {r : ℕ}
+    (hev : ∀ t, ‖heisenberg d hV t A - heisenberg d hV' t A‖ ≤
+      ‖A‖ * ((a * |t|) ^ (r + 1) / (r + 1).factorial)) :
+    ‖vectorFunctional ψ' A - vectorFunctional ψ A‖ ≤
+      8 * ‖A‖ * Real.exp (-(r * (m ^ 2 / (m ^ 2 + 2 * (Real.exp 1 * a) ^ 2)))) := by
+  -- the overlap of the two ground states
+  have hov := h.half_le_norm_inner h' hV' hm hVm
+  rcases Nat.eq_zero_or_pos r with rfl | hr0
+  · have h1 : ∀ {φ : ℓ²(X, ℂ)}, ‖φ‖ = 1 → ‖vectorFunctional φ A‖ ≤ ‖A‖ := fun {φ} hφ ↦
+      ((vectorFunctional φ).le_opNorm A).trans (mul_le_of_le_one_left (norm_nonneg _)
+        ((norm_vectorFunctional_le φ).trans_eq (by rw [hφ, one_pow])))
+    rw [Nat.cast_zero, zero_mul, neg_zero, Real.exp_zero, mul_one]
+    linarith [norm_sub_le (vectorFunctional ψ' A) (vectorFunctional ψ A), h1 h.norm_eq_one,
+      h1 h'.norm_eq_one, norm_nonneg A]
+  set v := Real.exp 1 * a with hv
+  have hv0 : 0 ≤ v := by positivity
+  have hr' : (0 : ℝ) < r := by exact_mod_cast hr0
+  have hD : 0 < m ^ 2 + 2 * v ^ 2 := by positivity
+  set σ := (m ^ 2 + 2 * v ^ 2) / (4 * r) with hσ
+  have hσ0 : 0 < σ := by positivity
+  set W := ‖A‖ * (Real.exp (-r) * Real.exp (v ^ 2 / (2 * σ))) with hW
+  have h1 : ∀ t : ℝ, ‖heisenberg d hV t A - heisenberg d hV' t A‖ ≤
+      W * Real.exp (σ / 2 * t ^ 2) := fun t ↦ by
+    refine (hev t).trans ?_
+    have h2 : (a * |t|) ^ (r + 1) / (r + 1).factorial ≤
+        Real.exp (-r) * Real.exp (v * |t|) := by
+      have h3 := Real.pow_div_factorial_le_exp (v * |t|) (by positivity) (r + 1)
+      have h4 : v * |t| = Real.exp 1 * (a * |t|) := by rw [hv]; ring
+      rw [h4, mul_pow, ← Real.exp_natCast_mul, mul_one, mul_div_assoc, ← h4,
+        ← le_div_iff₀' (Real.exp_pos _), div_eq_mul_inv (Real.exp _), ← Real.exp_neg,
+        mul_comm (Real.exp _)] at h3
+      refine h3.trans (mul_le_mul_of_nonneg_right (Real.exp_le_exp.2 ?_) (Real.exp_nonneg _))
+      push_cast
+      linarith
+    have h3 : v * |t| ≤ v ^ 2 / (2 * σ) + σ / 2 * t ^ 2 := by
+      have h4 : v ^ 2 / (2 * σ) + σ / 2 * t ^ 2 - v * |t| = (v - σ * |t|) ^ 2 / (2 * σ) := by
+        rw [← sq_abs t]
+        field_simp
+        ring
+      have h5 : 0 ≤ (v - σ * |t|) ^ 2 / (2 * σ) := by positivity
+      linarith
+    rw [hW, mul_assoc ‖A‖, mul_assoc (Real.exp (-r)), ← Real.exp_add (v ^ 2 / (2 * σ))]
+    exact mul_le_mul_of_nonneg_left (h2.trans (mul_le_mul_of_nonneg_left (Real.exp_le_exp.2 h3)
+      (Real.exp_nonneg _))) (norm_nonneg _)
+  have h2 : ∀ t : ℝ, Real.exp (-σ * t ^ 2) * (W * Real.exp (σ / 2 * t ^ 2)) =
+      W * Real.exp (-(σ / 2) * t ^ 2) := fun t ↦ by
+    rw [mul_left_comm, ← Real.exp_add]
+    congr 2
+    ring
+  have h3 := h.norm_sub_mul_norm_inner_le h' hV hV' hm.le A hσ0 h1
+    (by simp only [h2]; exact (integrable_exp_neg_mul_sq (half_pos hσ0)).const_mul W)
+  simp only [h2] at h3
+  rw [integral_const_mul, integral_gaussian] at h3
+  -- the exponents
+  have h4 : m ^ 2 / (4 * σ) = r * (m ^ 2 / (m ^ 2 + 2 * v ^ 2)) := by
+    rw [hσ]
+    field_simp
+  have h5 : Real.exp (-r) * Real.exp (v ^ 2 / (2 * σ)) =
+      Real.exp (-(r * (m ^ 2 / (m ^ 2 + 2 * v ^ 2)))) := by
+    rw [← Real.exp_add, hσ]
+    congr 1
+    field_simp
+    ring
+  -- the constant
+  have h6 : √(σ / π) * √(π / (σ / 2)) ≤ 2 := by
+    rw [← Real.sqrt_mul (by positivity), Real.sqrt_le_left two_pos.le,
+      show σ / π * (π / (σ / 2)) = 2 by field_simp]
+    norm_num
+  rw [h4, hW, h5] at h3
+  set R := Real.exp (-(r * (m ^ 2 / (m ^ 2 + 2 * v ^ 2)))) with hR
+  have h7 := mul_le_mul_of_nonneg_left h6 (by positivity : 0 ≤ ‖A‖ * R)
+  have h8 := mul_le_mul_of_nonneg_left hov
+    (norm_nonneg (vectorFunctional ψ' A - vectorFunctional ψ A))
+  linarith
+
 end FluxTail
 
 /-! ### Distant terms -/
@@ -334,80 +418,14 @@ theorem norm_vectorFunctional_insert_sub_le [Countable X] {F : Finset K} {j : K}
   have hJ := hΦ.bound_nonneg
   have hV := LocalNet.Interaction.isSelfAdjoint_hamiltonianOn hΦ.isSelfAdjoint_term F
   have hV' := LocalNet.Interaction.isSelfAdjoint_hamiltonianOn hΦ.isSelfAdjoint_term (insert j F)
-  -- the overlap of the two ground states
-  have hov := h.half_le_norm_inner h' hV' hm (by
+  refine (h.norm_vectorFunctional_sub_le_of_evolution h' hV hV' hm (by
     have h1 : Φ.hamiltonianOn (insert j F) - Φ.hamiltonianOn F = Φ.term j := by
       rw [LocalNet.Interaction.hamiltonianOn, LocalNet.Interaction.hamiltonianOn, sum_insert hj,
         add_sub_cancel_right]
     rw [h1]
-    linarith [hΦ.norm_term_le j])
-  rcases Nat.eq_zero_or_pos r with rfl | hr0
-  · have h1 : ∀ {φ : ℓ²(X, ℂ)}, ‖φ‖ = 1 → ‖vectorFunctional φ A‖ ≤ ‖A‖ := fun {φ} hφ ↦
-      ((vectorFunctional φ).le_opNorm A).trans (mul_le_of_le_one_left (norm_nonneg _)
-        ((norm_vectorFunctional_le φ).trans_eq (by rw [hφ, one_pow])))
-    rw [Nat.cast_zero, zero_mul, neg_zero, Real.exp_zero, mul_one]
-    linarith [norm_sub_le (vectorFunctional ψ' A) (vectorFunctional ψ A), h1 h.norm_eq_one,
-      h1 h'.norm_eq_one, norm_nonneg A]
-  set v := 2 * Real.exp 1 * q * (n * J) with hv
-  have hv0 : 0 ≤ v := by positivity
-  have hr' : (0 : ℝ) < r := by exact_mod_cast hr0
-  have hD : 0 < m ^ 2 + 2 * v ^ 2 := by positivity
-  set σ := (m ^ 2 + 2 * v ^ 2) / (4 * r) with hσ
-  have hσ0 : 0 < σ := by positivity
-  set W := ‖A‖ * (Real.exp (-r) * Real.exp (v ^ 2 / (2 * σ))) with hW
-  have h1 : ∀ t : ℝ, ‖heisenberg d hV t A - heisenberg d hV' t A‖ ≤
-      W * Real.exp (σ / 2 * t ^ 2) := fun t ↦ by
-    refine (norm_localDynamics_sub_insert_le hΦ hn hq hd hA hj hr t).trans ?_
-    have h2 : (2 * (q * n * J) * |t|) ^ (r + 1) / (r + 1).factorial ≤
-        Real.exp (-r) * Real.exp (v * |t|) := by
-      have h3 := Real.pow_div_factorial_le_exp (v * |t|) (by positivity) (r + 1)
-      have h4 : v * |t| = Real.exp 1 * (2 * (q * n * J) * |t|) := by rw [hv]; ring
-      rw [h4, mul_pow, ← Real.exp_natCast_mul, mul_one, mul_div_assoc, ← h4,
-        ← le_div_iff₀' (Real.exp_pos _), div_eq_mul_inv (Real.exp _), ← Real.exp_neg,
-        mul_comm (Real.exp _)] at h3
-      refine h3.trans (mul_le_mul_of_nonneg_right (Real.exp_le_exp.2 ?_) (Real.exp_nonneg _))
-      push_cast
-      linarith
-    have h3 : v * |t| ≤ v ^ 2 / (2 * σ) + σ / 2 * t ^ 2 := by
-      have h4 : v ^ 2 / (2 * σ) + σ / 2 * t ^ 2 - v * |t| = (v - σ * |t|) ^ 2 / (2 * σ) := by
-        rw [← sq_abs t]
-        field_simp
-        ring
-      have h5 : 0 ≤ (v - σ * |t|) ^ 2 / (2 * σ) := by positivity
-      linarith
-    rw [hW, mul_assoc ‖A‖, mul_assoc (Real.exp (-r)), ← Real.exp_add (v ^ 2 / (2 * σ))]
-    exact mul_le_mul_of_nonneg_left (h2.trans (mul_le_mul_of_nonneg_left (Real.exp_le_exp.2 h3)
-      (Real.exp_nonneg _))) (norm_nonneg _)
-  have h2 : ∀ t : ℝ, Real.exp (-σ * t ^ 2) * (W * Real.exp (σ / 2 * t ^ 2)) =
-      W * Real.exp (-(σ / 2) * t ^ 2) := fun t ↦ by
-    rw [mul_left_comm, ← Real.exp_add]
-    congr 2
-    ring
-  have h3 := h.norm_sub_mul_norm_inner_le h' hV hV' hm.le A hσ0 h1
-    (by simp only [h2]; exact (integrable_exp_neg_mul_sq (half_pos hσ0)).const_mul W)
-  simp only [h2] at h3
-  rw [integral_const_mul, integral_gaussian] at h3
-  -- the exponents
-  have h4 : m ^ 2 / (4 * σ) = r * (m ^ 2 / (m ^ 2 + 2 * v ^ 2)) := by
-    rw [hσ]
-    field_simp
-  have h5 : Real.exp (-r) * Real.exp (v ^ 2 / (2 * σ)) =
-      Real.exp (-(r * (m ^ 2 / (m ^ 2 + 2 * v ^ 2)))) := by
-    rw [← Real.exp_add, hσ]
-    congr 1
-    field_simp
-    ring
-  -- the constant
-  have h6 : √(σ / π) * √(π / (σ / 2)) ≤ 2 := by
-    rw [← Real.sqrt_mul (by positivity), Real.sqrt_le_left two_pos.le,
-      show σ / π * (π / (σ / 2)) = 2 by field_simp]
-    norm_num
-  rw [h4, hW, h5] at h3
-  set R := Real.exp (-(r * (m ^ 2 / (m ^ 2 + 2 * v ^ 2)))) with hR
-  have h7 := mul_le_mul_of_nonneg_left h6 (by positivity : 0 ≤ ‖A‖ * R)
-  have h8 := mul_le_mul_of_nonneg_left hov
-    (norm_nonneg (vectorFunctional ψ' A - vectorFunctional ψ A))
-  linarith
+    linarith [hΦ.norm_term_le j]) (a := 2 * (q * n * J)) (by positivity)
+    fun t ↦ norm_localDynamics_sub_insert_le hΦ hn hq hd hA hj hr t).trans_eq ?_
+  rw [show Real.exp 1 * (2 * (q * n * J)) = 2 * Real.exp 1 * q * (n * J) by ring]
 
 /-- **Distant terms change the ground state little.** Let every `H_F = d + Σ_{k ∈ F} h_k` have a
 normalized ground state `ψ_F` with a gap of at least `m > 0`, let the terms have norm at most
