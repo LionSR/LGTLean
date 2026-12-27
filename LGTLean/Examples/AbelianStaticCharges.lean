@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Examples.AbelianStringTension
-import LGTLean.Net.ChargeScreening
+import LGTLean.Net.BoundedChargeCost
 
 /-!
 # Two static charges in the gauge theory of a finite abelian group

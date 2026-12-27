@@ -14,7 +14,7 @@ of the bonds in space whose flux (`LGT.SpaceTime.squareFlux`) is trivial at all 
 
 * `LGT.SpaceTime.HasDecay.exists_charge_bound`: **if the random clusters decay
   (`LGT.SpaceTime.HasDecay`), the largest eigenvalue with the twists is at least the largest one
-  without them minus a constant `C`**, which does not depend on `M`, `x`, `y`, `c`.
+  without them minus a constant `C`**, for all `M` from some size on, all `x`, `y` and `c`.
 
 *Proof.* `LGT.SpaceTime.exp_neg_le_mean_fitsTwist` with `ℓ p` the smallest of `|p - x| - 1`,
 `|p - y| - 1` and `M/8`. The costs of the conditions are of the order of `e^{-c |p - x|}`,

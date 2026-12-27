@@ -1685,6 +1685,7 @@ import LGTLean.Net.BlockSchurTest
 import LGTLean.Net.BlockShift
 import LGTLean.Net.BoundaryCost
 import LGTLean.Net.BoundaryInfluence
+import LGTLean.Net.BoundedChargeCost
 import LGTLean.Net.BoundedPerturbation
 import LGTLean.Net.BoxCells
 import LGTLean.Net.BoxClusterMoments
@@ -1703,7 +1704,6 @@ import LGTLean.Net.ChainDecay
 import LGTLean.Net.ChannelMass
 import LGTLean.Net.Charge
 import LGTLean.Net.ChargeCost
-import LGTLean.Net.ChargeScreening
 import LGTLean.Net.ChargeTension
 import LGTLean.Net.ChargeTransport
 import LGTLean.Net.ChargedBadCells
