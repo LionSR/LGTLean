@@ -138,7 +138,7 @@ matched by a stated identification, never by a second definition.
 
 | Item | Library convention | Source |
 |------|--------------------|--------|
-| Translations on group-element states | `left g |h⟩ = |g h⟩`, `right g |h⟩ = |h g⁻¹⟩` | derived from 1409.3085 lines 105–110 and `gUh` (line 453) |
+| Translations on group-element states | `left g \|h⟩ = \|g h⟩`, `right g \|h⟩ = \|h g⁻¹⟩` | derived from 1409.3085 lines 105–110 and `gUh` (line 453) |
 | Covariance of `U` | `left g U left g⁻¹ = D(g⁻¹) U`, `right g U right g⁻¹ = U D(g)` | 1409.3085 lines 105–110 |
 | Vertex transformation | `left` on outgoing links, `right` on incoming links | 1409.3085 `gaugetr`, lines 356–362 |
 | Matter | `ψdag_a ↦ ψdag_b D_{ba}(g)` | 1409.3085 lines 148–153 |
@@ -3241,15 +3241,28 @@ Stage 16, started:
   `Examples/{LargeAbelianPhaseDiagram,AbelianGroundState,AbelianStringTension}.lean`; without gauge theory
   `Net/{SeparatedBadCells,TwistedBadCells,TwistProbability,TwistTension,TimeTwist,PottsSiteMeans,OrderedPottsLevels}.lean`,
   `Net/{OrderedInvariantLevel,WiredExploration,FlatGradient,SeparatingSpins,CellBoundary,InnerCells,WiredCells}.lean`,
-  `Net/{WiredTori,RejoinedDecay}.lean`, which belong in QICLean). Next: one ground state with
-  a gap for a small second field on the confined side
+  `Net/{WiredTori,RejoinedDecay}.lean`, which belong in QICLean). At `b_c` itself on all sufficiently large even tori
+  for large finite abelian groups, precisely `q² + 1` physical levels lie within `(g/4) e^{-M/4096}` of `M² e_a(b_c)`
+  (two in zero flux, one in each remaining flux sector) with uniform gap `g = a / (16384 log q)` above them
+  (`LGT.AbelianPotts.exists_critical_spectrum`, `Examples/{CriticalSpectrum,CriticalThermalTraces,CriticalEndpoints}.lean`,
+  `Examples/{CriticalBoundaries,LargeAbelianCrossover,CriticalCrossover,CriticalPhaseMeans,CriticalLevels,CriticalTwists}.lean`,
+  `Examples/{LargeGroupGap,LargeAbelianGap,GroupChargeGap}.lean`, [`docs/new-results/critical_spectrum.md`](new-results/critical_spectrum.md)),
+  alongside the uniform unpenalized Gauss-law charge gap for every finite group (`LGT.GroupElement.IsGroundState.physical_of_lt_chargeCost`),
+  the `O(1/L)` low neutral excitation (`LGT.GroupElement.exists_lowExcitation_large_group`), and `Θ(1/L³)` thermal twist
+  rounding (`LGT.AbelianPotts.exists_critical_crossover`). Next: one ground state with
+  a gap for a small second field on the confined side; odd torus sides and non-abelian critical level counts
 - [x] **with a second field and charges, for every finite group of large order**: three regimes,
-  `LGT.GroupElement.exists_groundEnergy_two_fields` (`Examples/LargeGroupTwoFields.lean`), and one corner of the energy
+  `LGT.GroupElement.exists_groundEnergy_two_fields` (`Examples/LargeGroupTwoFields.lean`), one corner of the energy
   between confinement and the Higgs regime, `LGT.GroupElement.exists_confinement_higgs`
   (`Examples/{LargeGroupHiggsLine,UnitaryGauge,MatterEnergyDensity,MatterPressure,MatterPhases,MatterBadCells}.lean`,
   `Examples/{MatterReflections,MatterCells,CellChessboard,CircleLaw}.lean`, `Net/{VariableRates,CellHistories}.lean`,
-  `Net/CellHistorySum.lean`). Next: the line of these corners ends, with a path of uniform gap around its end, section 7
-  of `docs/conjectures/large_group_two_fields.md`; two ground states of the infinite plane at the corner
+  `Net/CellHistorySum.lean`), two coexisting translation-invariant confined and Higgs ground states of the infinite
+  plane at `h_c` (`LGT.GroupPlane.exists_confinement_higgs_states`, `Examples/LargeGroupHiggsStates.lean`,
+  `Examples/GroupPlane/TwoFieldPotential.lean`), differentiability of the energy per vertex wherever the gap is uniform
+  (`LGT.GroupElement.exists_hasDerivAt_energy`, `Examples/GapDifferentiable.lean`, `Net/GapCurvature.lean`), and a path
+  around the end of the first-order line given a uniform gap in the strong-field region
+  (`LGT.GroupElement.exists_line_ends_of_gap`, `Examples/LargeGroupLineEnds.lean`). Next: prove the uniform gap in the
+  strong-field region `C max(b, J) < δ(a, h)` (section 7 of `docs/conjectures/large_group_two_fields.md`)
 - [x] a first-order transition in finite volume for finite abelian groups of large order with the electric energy
   `a Σ_e (1 - P_e)`, without the magnetic term: `LGT.GroupElement.exists_first_order_transition`
   (`Examples/AbelianFirstOrder.lean`; the Potts model without gauge theory in

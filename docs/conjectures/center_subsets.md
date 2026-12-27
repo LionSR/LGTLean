@@ -148,7 +148,7 @@ The theorems depend only on the axioms `propext`, `Classical.choice` and `Quot.s
   determinant, not the ensemble weighted with it. The weight of every subset was computed exactly; the
   center sum reduces to `3^13` determinants by gauge transformations in the center.
 
-  | Lattice | `μ` | configurations | negative weights | fraction, 95 % bound | average sign of the subset weight | average sign of `Re det`, no subsets | phase-quenched `⟨det⟩/⟨|det|⟩` |
+  | Lattice | `μ` | configurations | negative weights | fraction, 95 % bound | average sign of the subset weight | average sign of `Re det`, no subsets | phase-quenched `⟨det⟩/⟨\|det\|⟩` |
   |---|---|---|---|---|---|---|---|
   | `4 × 2 × 2` | 0.24 | 1359 | 0 | `2.2 · 10⁻³` | 1 | `0.702 ± 0.012` | `0.484 ± 0.006` |
   | `4 × 2 × 2` | 0.34 | 3649 | 0 | `8.2 · 10⁻⁴` | 1 | `0.266 ± 0.004` | `0.176 ± 0.002` |

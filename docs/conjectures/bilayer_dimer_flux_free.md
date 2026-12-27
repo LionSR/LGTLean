@@ -9,8 +9,8 @@ circumference 6 of the figure in arXiv:2011.10055.
 | The sector `W = 0`, `𝒬 = 0` has at least `N_X / (A (X + 1)³)` states | `exists_card_state_le_sector` |
 | **Every fragment has at most `C ρ^X` times the number of states of this sector** | `exists_card_fragment_le_sector` |
 | **Every fragment has at most `C ρ^X` times the number of states with `W = 0`**, the comparison of the source | `exists_card_fragment_le_flux_zero` |
-| **Finite flux: every fragment with `|W| ≤ (1 - η) X` has at most `C ρ^X` times the number of states with the same `W`** | `exists_card_fragment_le_flux` |
-| **Finite flux: for `ε X ≤ |W| ≤ (1 - η) X` every set of states with flux `W` and given values of all `Q_φ` has at most `C ρ^X` times the number of states with flux `W`** | `exists_card_labels_le` |
+| **Finite flux: every fragment with `\|W\| ≤ (1 - η) X` has at most `C ρ^X` times the number of states with the same `W`** | `exists_card_fragment_le_flux` |
+| **Finite flux: for `ε X ≤ \|W\| ≤ (1 - η) X` every set of states with flux `W` and given values of all `Q_φ` has at most `C ρ^X` times the number of states with flux `W`** | `exists_card_labels_le` |
 | At `W = 0` the sets with given `Q_φ` are not exponentially small, and one of them contains exponentially many fragments | `exists_large_label_set`, `exists_many_fragments` |
 | The sector is a union of fragments; `𝒬 = Σ_φ φ Q_φ` | `fragment_subset_sector`, `totalCharge_eq_sum` |
 | `𝒬` is the sum of the corner charges, `eq:S3.5` of the source, on the cylinder | `cornerSum_eq`, `mem_sector_iff` |

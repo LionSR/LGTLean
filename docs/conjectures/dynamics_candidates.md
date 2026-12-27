@@ -808,14 +808,14 @@ two neighbouring columns. It is the map `Φ` of arXiv:2209.03109 (line 649), her
 
 | Proved in Lean | Theorem |
 |---|---|
-| Two dimers between the layers in one column have `φ`, `φ'` with `|φ - φ'| < m` | `IsState.abs_chirality_sub_lt` |
-| **The word is conserved**, for every `m ≥ 1`, every length, every group where `a_φ`, `a_ψ` commute for `|φ - ψ| < m` | `Flip.word_eq`, `Connected.word_eq` |
+| Two dimers between the layers in one column have `φ`, `φ'` with `\|φ - φ'\| < m` | `IsState.abs_chirality_sub_lt` |
+| **The word is conserved**, for every `m ≥ 1`, every length, every group where `a_φ`, `a_ψ` commute for `\|φ - ψ\| < m` | `Flip.word_eq`, `Connected.word_eq` |
 | **Circumference 4, length `12n`: `4^n` states with flux `0` and all `Q_φ = 0`, no two connected** | `exists_flux_free_family` |
 | Of the `8^k` ways to exchange `k` closed pieces, at most `32^{k/2}` give the same word (first step of the claim below) | `windowCount_sq_le`, from `productCount_sq_le` in `Net/PingPongCount.lean` |
 | **Every even circumference `2r ≥ 4`: every fragment has at most the part `C ρ^X`, `ρ < 1`, of the states with `W = 0`** | `exists_card_fragment_le_flux_zero` |
 | The same relative to the states with `W = 0` and `𝒬 = Σ_φ φ Q_φ = 0` | `exists_card_fragment_le_sector` |
-| **Finite flux density: for `|W| ≤ (1 - η) X` every fragment has at most the part `C ρ^X` of the states with the same `W`** | `exists_card_fragment_le_flux` |
-| **For `ε X ≤ |W| ≤ (1 - η) X` every set of states with flux `W` and given values of all `Q_φ` has at most the part `C ρ^X` of the states with flux `W`** | `exists_card_labels_le` |
+| **Finite flux density: for `\|W\| ≤ (1 - η) X` every fragment has at most the part `C ρ^X` of the states with the same `W`** | `exists_card_fragment_le_flux` |
+| **For `ε X ≤ \|W\| ≤ (1 - η) X` every set of states with flux `W` and given values of all `Q_φ` has at most the part `C ρ^X` of the states with flux `W`** | `exists_card_labels_le` |
 | At `W = 0` some set of states with given `Q_φ` has at least the part `c σ^X`, for every `σ < 1`, and some such set contains at least `c τ^X` fragments, `τ > 1` | `exists_large_label_set`, `exists_many_fragments` |
 
 The family shows that the labels are incomplete without flux. The next two lines are strong fragmentation without flux at fixed circumference, in the
@@ -838,7 +838,7 @@ not compared.
 `3 × 4`, `4 × 4` and `2 × 6`. Uniform samples, only those with `W = 0`; circumference 4 from the script,
 circumference 6 from a program that is not in the repository:
 
-| `Y` | `X` | samples | length of the word / `X` | `Σ|Q_φ| / X` | empty word |
+| `Y` | `X` | samples | length of the word / `X` | `Σ\|Q_φ\| / X` | empty word |
 |---|---|---|---|---|---|
 | 4 | 50 | 610 | 0.039 | 0.038 | 0.298 |
 | 4 | 100 | 425 | 0.038 | 0.034 | 0.087 |

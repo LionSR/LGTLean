@@ -72,7 +72,7 @@ Extraction from A = /home/user/lgtlean/Papers/1305.3765/MPSSchwinger.tex, B = /h
 | 11 | B: Π_j M = M Π̃_j (B:588-628), and S(ρ) = Σ p_j log₂(2j+1) + S(ρ̃) (B:630-689) | diagrammatic sketch plus computation | not purely (entropy) | finite |
 | 12 | B: the MPO bond dimension of H grows linearly with j_max | asserted (B:199) | yes | finite |
 | 13 | C: the commutators above and the sector decomposition | asserted (C:72) | yes | untruncated, or truncated per Zohar2015 |
-| 14 | C: G|φ_SC⟩ = 0 (C:78); U-string on the vacuum gives charges at n, n+l (C:122) | "easy to check" / asserted | yes | 5-dimensional suffices |
+| 14 | C: G\|φ_SC⟩ = 0 (C:78); U-string on the vacuum gives charges at n, n+l (C:122) | "easy to check" / asserted | yes | 5-dimensional suffices |
 | 15 | C: spin forms of H, Q^α and (Q^α)² | "simple calculation" (C:254-277) | yes | any |
 | 16 | The physical subspace (all j_k ≥ 0) is invariant under reduced V | [not in paper]; [my check] holds since c^− = 0 at j = 0 | yes | none |
 
