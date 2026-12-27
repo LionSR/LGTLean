@@ -2137,6 +2137,7 @@ import LGTLean.Net.SiteProducts
 import LGTLean.Net.SiteRelabelling
 import LGTLean.Net.SiteTail
 import LGTLean.Net.SmearedOperator
+import LGTLean.Net.SpaceTimeBox
 import LGTLean.Net.SpaceTimeCritical
 import LGTLean.Net.SpaceTimePeierls
 import LGTLean.Net.SpaceTimeSharpness
