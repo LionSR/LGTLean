@@ -4502,7 +4502,9 @@ spectrum (`Examples/{GlueballPlaneWaves,GlueballSecondOrderMatrix,GlueballInfini
 order, every `D ≥ 2`: `Examples/GlueballMass.lean`, `LGT.YangMills.exists_mass_gap_second_order`. It is the energy of a glueball
 at rest, and the least energy at the momentum `k` exceeds it by an amount between two multiples of `Σ_μ (1 - cos k_μ)`
 (`Examples/{GlueballRestMinimum,GlueballRestEnergy}.lean`, `LGT.YangMills.exists_mass_gap_at_rest`; without gauge theory
-`Reduction/BlochMinimum.lean`). Next: `N ≥ 3`, quarks; record in
+`Reduction/BlochMinimum.lean`). For `SU(3)` the band splits in the first
+order into two parts at `(16/3) a ± |β|`: `Examples/GlueballSplitting.lean`, `LGT.YangMills.exists_glueball_splitting`
+(`Models/YangMills/PlaquetteTriples.lean`). Next: the infinite volume for `N ≥ 3`, quarks; record in
 [`conjectures/particle_spectrum.md`](conjectures/particle_spectrum.md).
 
 The defining representation of `SU(N)` is the only irreducible

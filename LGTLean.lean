@@ -222,6 +222,7 @@ import LGTLean.Examples.GlueballRestEnergy
 import LGTLean.Examples.GlueballRestMinimum
 import LGTLean.Examples.GlueballSecondOrderMatrix
 import LGTLean.Examples.GlueballSpectrum
+import LGTLean.Examples.GlueballSplitting
 import LGTLean.Examples.GlueballSquareLattice
 import LGTLean.Examples.GraphFermionNetwork
 import LGTLean.Examples.HalfFillingRing
@@ -1460,6 +1461,7 @@ import LGTLean.Models.YangMills.PlaquettePotentialRange
 import LGTLean.Models.YangMills.PlaquetteProducts
 import LGTLean.Models.YangMills.PlaquetteSectors
 import LGTLean.Models.YangMills.PlaquetteSquareSU2
+import LGTLean.Models.YangMills.PlaquetteTriples
 import LGTLean.Models.YangMills.PlaquetteVariance
 import LGTLean.Models.YangMills.PositionTerms
 import LGTLean.Models.YangMills.PositiveWaves
@@ -2624,6 +2626,7 @@ import LGTLean.Reduction.EffectiveTwo
 import LGTLean.Reduction.EffectiveVacua
 import LGTLean.Reduction.EffectiveWords
 import LGTLean.Reduction.EigenstateCut
+import LGTLean.Reduction.EigenvalueMatching
 import LGTLean.Reduction.EncodeRange
 import LGTLean.Reduction.EnergyColumn
 import LGTLean.Reduction.EnergyConjugation
