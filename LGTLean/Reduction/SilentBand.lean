@@ -382,7 +382,8 @@ def bandDecay {𝔼 ι : Type*} [Fintype 𝔼] [DecidableEq 𝔼] (𝒮 : Set (F
   Real.exp (-(κ₀ / 2 * ((coverSize 𝒮 (A i ∪ A j) : ℝ) - coverSize 𝒮 (A i))))
 
 /-- **The frame of a band without a first order.** The matrix elements of the Hamiltonian `k` of the
-band are those of a number, up to the second order. -/
+band are those of a number, up to the second order, and the second order is
+`LGT.PatternGap.secondForm`, up to the third. -/
 theorem exists_silent_frame {κ₀ : ℝ} (hκ : 0 < κ₀) {y δ : ℝ} (hy : 0 < y) (hδ : 0 < δ) :
     ∃ a₂ C K₂ : ℝ, 0 < a₂ ∧ 0 < C ∧ 0 < K₂ ∧ ∀ {𝔼 κ B : Type*} [Fintype 𝔼] [DecidableEq 𝔼]
       [Fintype B] {h : B → (𝔼 → κ) → ℝ} {I : B → Finset 𝔼} {J : ℝ} {𝒮 : Set (Finset 𝔼)}
@@ -402,7 +403,12 @@ theorem exists_silent_frame {κ₀ : ℝ} (hκ : 0 < κ₀) {y δ : ℝ} (hy : 0
           4 * ((J * y + J) * (C * a)) ∧
         ∀ i j, ‖⟪u i, (k - ((E₁ + J * y : ℝ) : ℂ) •
           bandCut (fun x ↦ ∑ b, h b x) (J * y)) (u j)⟫_ℂ‖ ≤
-            K₂ * (J * a ^ 2) * bandDecay 𝒮 κ₀ A i j := by
+            K₂ * (J * a ^ 2) * bandDecay 𝒮 κ₀ A i j ∧
+          ‖secondForm (fun x ↦ ∑ b, h b x) (J * y) (∑ X, V X) p (u i) (u j)‖ ≤
+            K₂ * (J * a ^ 2) * bandDecay 𝒮 κ₀ A i j ∧
+          ‖⟪u i, (k - ((E₁ + J * y : ℝ) : ℂ) • bandCut (fun x ↦ ∑ b, h b x) (J * y)) (u j)⟫_ℂ -
+            secondForm (fun x ↦ ∑ b, h b x) (J * y) (∑ X, V X) p (u i) (u j)‖ ≤
+              K₂ * (J * a ^ 3) * bandDecay 𝒮 κ₀ A i j := by
   obtain ⟨a₀, C, C₂, ha₀, hC, hC₂, H⟩ := exists_local_band hκ
   set Λ : ℝ := (y + 1) * (1 + (y + 1) / δ) with hΛ
   have hΛ0 : 0 < Λ := by positivity
@@ -462,6 +468,17 @@ theorem exists_silent_frame {κ₀ : ℝ} (hκ : 0 < κ₀) {y δ : ℝ} (hy : 0
   refine ⟨Z, k, E₁, hZ, hk, hZF, hkF, hH, hE₁, hkn, fun i j ↦ ?_⟩
   have h2 := hks _ _ (u i) (u j) (hue i) (hue j)
   rw [hu.orthonormal.1, hu.orthonormal.1, mul_one, mul_one, hΛ1] at h2
+  have he := he0 i j
+  have h8 : C₂ * ((J * y + J) * (Λ ^ 2 * a ^ 3)) = C₂ * ((y + 1) * Λ ^ 2) * (J * a ^ 3) := by ring
+  have h9 : J * K₀ * a ^ 2 = K₀ * (J * a ^ 2) := by ring
+  refine ⟨?_, (hsec i j).trans ?_, h2.trans ?_⟩
+  rotate_left
+  · rw [h9]
+    exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right
+      (le_add_of_nonneg_right (by positivity)) (by positivity)) he.le
+  · rw [h8]
+    exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right
+      (le_add_of_nonneg_left hK₀0.le) (by positivity)) he.le
   refine (norm_le_norm_add_norm_sub' _ _).trans ((add_le_add (hsec i j) h2).trans ?_)
   have h5 : a ^ 3 ≤ a ^ 2 := pow_le_pow_of_le_one ha0.le ha1 (by norm_num)
   have h6 : C₂ * ((J * y + J) * (Λ ^ 2 * a ^ 3)) ≤ C₂ * ((J * y + J) * (Λ ^ 2 * a ^ 2)) := by
@@ -479,7 +496,8 @@ the decay factors be at most `S`. Let the interaction have no matrix elements be
 none in the state `1_p`. For `a ≤ a₁` there is an isolated band
 `LGT.PatternGap.IsIsolatedBand` above the simple ground state `Ψ_0`, and
 `|E_k - E_0 - J y| ≤ K J a²` for `k = 1, …, m`. The matrix of `H` in the band is `E_0 + J y` up to
-elements of the size `K J a²` with an exponential decay. The numbers `a₁` and `K` depend on `κ₀`,
+elements of the size `K J a²` with an exponential decay, and these are the second order
+`LGT.PatternGap.secondForm` up to `K J a³`. The numbers `a₁` and `K` depend on `κ₀`,
 `y`, `g`, `δ` and `S` only. -/
 theorem exists_band_of_first_order_eq_zero {κ₀ : ℝ} (hκ : 0 < κ₀) {y g δ S : ℝ} (hy : 0 < y)
     (hg : 0 < g) (hδ : 0 < δ) (hS : 0 ≤ S) :
@@ -500,7 +518,12 @@ theorem exists_band_of_first_order_eq_zero {κ₀ : ℝ} (hκ : 0 < κ₀) {y g 
           (E 0 + (1 - K * a) * (J * (y + g))) ∧
         (∀ k, k ≠ 0 → |E k - (E 0 + J * y)| ≤ K * (J * a ^ 2)) ∧
         ∀ i j, ‖t i j - if i = j then ((E 0 + J * y : ℝ) : ℂ) else 0‖ ≤
-          K * (J * a ^ 2) * bandDecay 𝒮 κ₀ A i j := by
+            K * (J * a ^ 2) * bandDecay 𝒮 κ₀ A i j ∧
+          ‖secondForm (fun x ↦ ∑ b, h b x) (J * y) (∑ X, V X) p (u i) (u j)‖ ≤
+            K * (J * a ^ 2) * bandDecay 𝒮 κ₀ A i j ∧
+          ‖t i j - (if i = j then ((E 0 + J * y : ℝ) : ℂ) else 0) -
+            secondForm (fun x ↦ ∑ b, h b x) (J * y) (∑ X, V X) p (u i) (u j)‖ ≤
+              K * (J * a ^ 3) * bandDecay 𝒮 κ₀ A i j := by
   obtain ⟨a₂, C, K₀, ha₂, hC, hK₀, H⟩ := exists_silent_frame hκ hy hδ
   obtain ⟨a₀', C', ha₀', hC', hCa', H'⟩ := exists_levels hκ
   set K₂ : ℝ := K₀ + 1 with hK₂
@@ -600,31 +623,39 @@ theorem exists_band_of_first_order_eq_zero {κ₀ : ℝ} (hκ : 0 < κ₀) {y g 
       linarith)
   -- the matrix elements
   have he0 : ∀ i j, 0 < bandDecay 𝒮 κ₀ A i j := fun i j ↦ Real.exp_pos _
+  have hdiff : ∀ i j, ⟪u i, k (u j)⟫_ℂ - (if i = j then ((E 0 + J * y : ℝ) : ℂ) else 0) =
+      ⟪u i, (k - ((E₁ + J * y : ℝ) : ℂ) • Q) (u j)⟫_ℂ +
+        if i = j then ((E₁ - E 0 : ℝ) : ℂ) else 0 := fun i j ↦ by
+    change _ = ⟪u i, k (u j) - ((E₁ + J * y : ℝ) : ℂ) • Q (u j)⟫_ℂ + _
+    rw [hQu, inner_sub_right, inner_smul_right, orthonormal_iff_ite.1 hu.orthonormal i j]
+    split_ifs
+    · push_cast
+      ring
+    · ring
+  have hdiag : ∀ i j, ‖(if i = j then ((E₁ - E 0 : ℝ) : ℂ) else 0)‖ ≤
+      J * a ^ 3 * bandDecay 𝒮 κ₀ A i j := fun i j ↦ by
+    split_ifs with hij
+    · have h4 : bandDecay 𝒮 κ₀ A i j = 1 := by
+        rw [bandDecay, hij, Finset.union_self, sub_self, mul_zero, neg_zero, Real.exp_zero]
+      rw [h4, mul_one, Complex.norm_real, Real.norm_eq_abs, abs_sub_comm]
+      exact hE₁
+    · rw [norm_zero]
+      have := he0 i j
+      positivity
   have hent : ∀ i j, ‖⟪u i, k (u j)⟫_ℂ - if i = j then ((E 0 + J * y : ℝ) : ℂ) else 0‖ ≤
       K₂ * (J * a ^ 2) * bandDecay 𝒮 κ₀ A i j := fun i j ↦ by
-    have h1 : ⟪u i, k (u j)⟫_ℂ - (if i = j then ((E 0 + J * y : ℝ) : ℂ) else 0) =
-        ⟪u i, (k - ((E₁ + J * y : ℝ) : ℂ) • Q) (u j)⟫_ℂ +
-            if i = j then ((E₁ - E 0 : ℝ) : ℂ) else 0 := by
-      change _ = ⟪u i, k (u j) - ((E₁ + J * y : ℝ) : ℂ) • Q (u j)⟫_ℂ + _
-      rw [hQu, inner_sub_right, inner_smul_right, orthonormal_iff_ite.1 hu.orthonormal i j]
-      split_ifs
-      · push_cast
-        ring
-      · ring
-    have h3 : ‖(if i = j then ((E₁ - E 0 : ℝ) : ℂ) else 0)‖ ≤
-        J * a ^ 2 * bandDecay 𝒮 κ₀ A i j := by
-      split_ifs with hij
-      · have h4 : bandDecay 𝒮 κ₀ A i j = 1 := by
-          rw [bandDecay, hij, Finset.union_self, sub_self, mul_zero, neg_zero, Real.exp_zero]
-        rw [h4, mul_one, Complex.norm_real, Real.norm_eq_abs, abs_sub_comm]
-        exact (show |E 0 - E₁| ≤ J * a ^ 3 from hE₁).trans n3
-      · rw [norm_zero]
-        have := he0 i j
-        positivity
-    rw [h1]
-    refine (norm_add_le _ _).trans ((add_le_add (hks i j) h3).trans (le_of_eq ?_))
+    rw [hdiff]
+    refine (norm_add_le _ _).trans ((add_le_add (hks i j).1 ((hdiag i j).trans
+      (mul_le_mul_of_nonneg_right n3 (he0 i j).le))).trans (le_of_eq ?_))
     rw [hK₂]
     ring
+  have hent₃ : ∀ i j, ‖⟪u i, k (u j)⟫_ℂ - (if i = j then ((E 0 + J * y : ℝ) : ℂ) else 0) -
+      secondForm d (J * y) T p (u i) (u j)‖ ≤ K₂ * (J * a ^ 3) * bandDecay 𝒮 κ₀ A i j :=
+    fun i j ↦ by
+      rw [hdiff, add_sub_right_comm]
+      refine (norm_add_le _ _).trans ((add_le_add (hks i j).2.2 (hdiag i j)).trans (le_of_eq ?_))
+      rw [hK₂]
+      ring
   have hK₂K : K₂ ≤ K := by
     rw [hK]
     nlinarith
@@ -638,7 +669,8 @@ theorem exists_band_of_first_order_eq_zero {κ₀ : ℝ} (hκ : 0 < κ₀) {y g 
       frame_orthonormal := hΦ
       span_eq := hspan
       hopping := hHΦ
-      isHermitian := ht }, fun k hk ↦ ?_, fun i j ↦ (hent i j).trans ?_⟩
+      isHermitian := ht }, fun k hk ↦ ?_,
+    fun i j ↦ ⟨(hent i j).trans ?_, (hks i j).2.1.trans ?_, (hent₃ i j).trans ?_⟩⟩
   · have h1 : C' ≤ K := by rw [hK]; exact le_add_of_nonneg_left (by positivity)
     gcongr
   · have h1 : Ψ k ∈ Submodule.span ℂ (Set.range fun i ↦ Z (u i)) := by
@@ -654,6 +686,11 @@ theorem exists_band_of_first_order_eq_zero {κ₀ : ℝ} (hκ : 0 < κ₀) {y g 
         refine mul_le_mul_of_nonneg_right ?_ (by positivity)
         rw [hK]
         nlinarith
+  · have := he0 i j
+    gcongr
+  · have := he0 i j
+    gcongr
+    exact (le_add_of_nonneg_right zero_le_one).trans hK₂K
   · have := he0 i j
     gcongr
 
