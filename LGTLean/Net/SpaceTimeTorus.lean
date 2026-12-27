@@ -449,6 +449,21 @@ theorem curveConst_pos {q α β : ℝ} (hq : 0 < q) (hβ : 0 < β) (t₁ : ℝ) 
   unfold curveConst
   positivity
 
+/-- The constant decreases with the end of the interval. -/
+theorem curveConst_anti {q α β t s : ℝ} (hq : 0 < q) (hα : 0 < α) (hβ : 0 < β) (h : t ≤ s) :
+    curveConst d q α β s ≤ curveConst d q α β t := by
+  unfold curveConst
+  have h1 : β * Real.exp (-s) ≤ β * Real.exp (-t) :=
+    mul_le_mul_of_nonneg_left (Real.exp_le_exp.2 (neg_le_neg h)) hβ.le
+  have hs := mul_pos hβ (Real.exp_pos (-s))
+  have ht := mul_pos hβ (Real.exp_pos (-t))
+  have h2 : β * Real.exp (-s) / (q + β * Real.exp (-s)) ≤
+      β * Real.exp (-t) / (q + β * Real.exp (-t)) := by
+    rw [div_le_div_iff₀ (by linarith) (by linarith)]
+    nlinarith
+  have h3 := mul_le_mul_of_nonneg_left (Real.exp_le_exp.2 h) hα.le
+  gcongr
+
 /-- **The differential inequality, uniformly in the number `τ` of the time steps in a unit of
 time.** -/
 theorem exists_deriv_curveProb_ge {q α β τ t t₁ : ℝ} (hq : 0 < q) (hα : 0 < α) (hβ : 0 < β)

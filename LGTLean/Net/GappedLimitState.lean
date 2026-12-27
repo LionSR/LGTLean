@@ -41,6 +41,19 @@ namespace ManyBody
 
 variable {𝔼 κ : Type*} {I : Type*} {l : Filter I}
 
+/-- A state of a C*-algebra is a contraction. -/
+theorem norm_apply_le_of_map_one {A : Type*} [CStarAlgebra A] [PartialOrder A] [StarOrderedRing A]
+    {ω : A →ₚ[ℂ] ℂ} (h1 : ω 1 = 1) (X : A) : ‖ω X‖ ≤ ‖X‖ := by
+  have hω := norm_gnsVector_one ω h1
+  have h2 : ω X = ⟪gnsVector ω 1, ω.gnsStarAlgHom X (gnsVector ω 1)⟫_ℂ := by
+    rw [gnsStarAlgHom_gnsVector, inner_gnsVector, star_one, one_mul, mul_one]
+  rw [h2]
+  refine (norm_inner_le_norm _ _).trans ?_
+  rw [hω, one_mul]
+  have h3 := ContinuousLinearMap.le_opNorm (ω.gnsStarAlgHom X) (gnsVector ω 1)
+  rw [hω, mul_one] at h3
+  exact h3.trans (NonUnitalStarAlgHom.norm_apply_le ω.gnsStarAlgHom X)
+
 /-! ### Limits of matrix elements of local operators -/
 
 /-- A quasi-local operator is approximated by local operators. -/
@@ -220,6 +233,76 @@ theorem dense_gnsVector_local (ω : quasiLocalStarAlgebra 𝔼 κ →ₚ[ℂ] �
       exact ⟨Y, ⟨S₀, hY⟩, by rwa [dist_eq_norm]⟩
   exact (denseRange_gnsVector ω).dense_image (continuous_gnsVector ω) h1
 
+/-! ### Limits of eigenvectors -/
+
+section Eigenvectors
+
+omit [DecidableEq 𝔼] in
+/-- The generator of the evolution with the energy `e` subtracted. -/
+theorem mem_generator_graph_rotate_onSiteFlow_zero_iff (hΦs : star Φ = Φ) (Λ : Finset 𝔼) (e : ℝ)
+    {x y : ConfigL2 𝔼 κ} : (x, y) ∈ ((onSiteFlow (fun _ _ ↦ 0) hΦs Λ).rotate e).generator.graph ↔
+      y = Potential.totalOn Λ Φ x - (e : ℂ) • x := by
+  have h1 := UnitaryFlow.mem_generator_graph_rotate e
+    ((mem_generator_graph_onSiteFlow_zero_iff hΦs Λ (x := x)).2 rfl)
+  exact ⟨fun h2 ↦ LinearPMap.mem_graph_snd_inj _ h2 h1 rfl, fun h2 ↦ h2 ▸ h1⟩
+
+variable (h : ConvergesLocally l Φ' Λ Φ ρ s q χ K) {ψ : I → ConfigL2 𝔼 κ} {e : I → ℝ}
+  (hψe : ∀ i, Potential.totalOn (Λ i) (Φ' i) (ψ i) = (e i : ℂ) • ψ i)
+include h hψe
+
+/-- **A limit of eigenvectors is a limit of vacua**: eigenvectors of finite systems that converge
+locally, of any energies, with convergent local expectations. -/
+theorem ConvergesLocally.isVacuumLimit (hψ1 : ∀ i, ‖ψ i‖ = 1)
+    {ω : quasiLocalStarAlgebra 𝔼 κ →ₚ[ℂ] ℂ}
+    (hω : ∀ X, Tendsto (fun i ↦ ⟪ψ i, X.val (ψ i)⟫_ℂ) l (𝓝 (ω X))) :
+    IsVacuumLimit l (quasiLocalStarAlgebra 𝔼 κ).subtype ω
+      (h.limit.isDecayingPotential.starDynamics fun _ _ ↦ 0) ψ
+        fun i ↦ (onSiteFlow (fun _ _ ↦ 0) (h.finite i).star_eq (Λ i)).rotate (e i) where
+  norm_eq_one := hψ1
+  fixed i := UnitaryFlow.mem_generator_graph_zero_iff.1
+    ((mem_generator_graph_rotate_onSiteFlow_zero_iff _ _ _).2 (by rw [hψe, sub_self]))
+  tendsto_state := hω
+  tendsto_flow t X := by
+    simp only [UnitaryFlow.conj_rotate]
+    exact h.tendsto_conj _ t X
+  zero X := Subtype.ext (congrArg (fun Y ↦ Y.val)
+    (h.limit.isDecayingPotential.dynamics_zero _ ⟨X.val, X.property⟩))
+  add s t X := Subtype.ext (congrArg (fun Y ↦ Y.val)
+    (h.limit.isDecayingPotential.dynamics_add _ s t ⟨X.val, X.property⟩))
+
+/-- `(H - e) O ψ = [H, O] ψ` for an eigenvector `ψ`, eventually. -/
+theorem ConvergesLocally.eventually_mem_generator_graph [l.NeBot]
+    {p : quasiLocalStarAlgebra 𝔼 κ × quasiLocalStarAlgebra 𝔼 κ} (hp : p ∈ localCommutators Φ) :
+    ∀ᶠ i in l, ((quasiLocalStarAlgebra 𝔼 κ).subtype p.1 (ψ i),
+      (quasiLocalStarAlgebra 𝔼 κ).subtype p.2 (ψ i)) ∈
+        ((onSiteFlow (fun _ _ ↦ 0) (h.finite i).star_eq (Λ i)).rotate (e i)).generator.graph := by
+  filter_upwards [h.eventually_commutator_eq hp] with i hi
+  refine (mem_generator_graph_rotate_onSiteFlow_zero_iff _ _ _).2 ?_
+  change p.2.val (ψ i) = Potential.totalOn (Λ i) (Φ' i) (p.1.val (ψ i)) - (e i : ℂ) • p.1.val (ψ i)
+  rw [← hi, _root_.sub_apply, mul_apply_eq_comp, mul_apply_eq_comp, hψe, map_smul]
+
+/-- The commutator with the Hamiltonian is symmetric in a limit of eigenvectors. -/
+theorem ConvergesLocally.isSymmetricRelation [l.NeBot] {ω : quasiLocalStarAlgebra 𝔼 κ →ₚ[ℂ] ℂ}
+    (hω : ∀ X, Tendsto (fun i ↦ ⟪ψ i, X.val (ψ i)⟫_ℂ) l (𝓝 (ω X))) :
+    IsSymmetricRelation ω (localCommutators Φ) where
+  symm p hp p' hp' := by
+    refine tendsto_nhds_unique (hω _) ((hω _).congr' ?_)
+    filter_upwards [h.eventually_mem_generator_graph hψe hp,
+      h.eventually_mem_generator_graph hψe hp'] with i hi hi'
+    have h1 := UnitaryFlow.inner_comm_of_mem_graph hi' hi
+    change ⟪_, (star p.2.val * p'.1.val) _⟫_ℂ = ⟪_, (star p.1.val * p'.2.val) _⟫_ℂ
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, ContinuousLinearMap.star_eq_adjoint,
+      ContinuousLinearMap.star_eq_adjoint, ContinuousLinearMap.adjoint_inner_right,
+      ContinuousLinearMap.adjoint_inner_right]
+    exact h1
+  dense := by
+    refine (dense_gnsVector_local ω).mono ?_
+    rintro _ ⟨X, ⟨S₀, hX⟩, rfl⟩
+    obtain ⟨C, hC⟩ := h.limit.exists_mem_localCommutators hX
+    exact ⟨(X, C), hC, rfl⟩
+
+end Eigenvectors
+
 /-- **Locally indistinguishable levels with a uniform gap have one gapped limit state.** Let finite
 systems converge locally to an infinite system, and let `ψ_{i,k}`, `k ∈ ν`, be orthonormal
 eigenvectors of the finite system `i`. Suppose that
@@ -282,52 +365,11 @@ theorem ConvergesLocally.exists_gapped_limitState [l.NeBot] [l.IsCountablyGenera
         obtain ⟨z, hz⟩ := hind S₀ X.val hX
         simpa [hk] using hz k k') X
   refine ⟨ω, hall, ?_⟩
-  set hΦ := h.limit.isDecayingPotential
-  set E₀ : 𝔼 → κ → ℝ := fun _ _ ↦ 0 with hE₀
-  set V : I → UnitaryFlow (ConfigL2 𝔼 κ) := fun i ↦ onSiteFlow E₀ (h.finite i).star_eq (Λ i) with hV
-  set N : I → UnitaryFlow (ConfigL2 𝔼 κ) := fun i ↦ (V i).rotate (e i k₀) with hN
-  have hgraph : ∀ i {x y}, (x, y) ∈ (N i).generator.graph ↔
-      y = Potential.totalOn (Λ i) (Φ' i) x - (e i k₀ : ℂ) • x := fun i x y ↦ by
-    have h1 := UnitaryFlow.mem_generator_graph_rotate (e i k₀)
-      ((mem_generator_graph_onSiteFlow_zero_iff (h.finite i).star_eq (Λ i) (x := x)).2 rfl)
-    exact ⟨fun h2 ↦ LinearPMap.mem_graph_snd_inj _ h2 h1 rfl, fun h2 ↦ h2 ▸ h1⟩
-  -- the limit of the vacua
-  have hvac : IsVacuumLimit l (quasiLocalStarAlgebra 𝔼 κ).subtype ω (hΦ.starDynamics E₀)
-      (fun i ↦ ψ i k₀) N :=
-    { norm_eq_one := fun i ↦ hψ1 i k₀
-      fixed := fun i ↦ UnitaryFlow.mem_generator_graph_zero_iff.1 ((hgraph i).2 (by
-        rw [hψe, sub_self]))
-      tendsto_state := hω
-      tendsto_flow := fun t X ↦ by
-        simp only [hN, UnitaryFlow.conj_rotate]
-        exact h.tendsto_conj E₀ t X
-      zero := fun X ↦ Subtype.ext (congrArg (fun Y ↦ Y.val)
-        (hΦ.dynamics_zero E₀ ⟨X.val, X.property⟩))
-      add := fun s t X ↦ Subtype.ext (congrArg (fun Y ↦ Y.val)
-        (hΦ.dynamics_add E₀ s t ⟨X.val, X.property⟩)) }
-  -- the commutators
-  have hOC : ∀ p ∈ localCommutators Φ, ∀ᶠ i in l, ((quasiLocalStarAlgebra 𝔼 κ).subtype p.1 (ψ i k₀),
-      (quasiLocalStarAlgebra 𝔼 κ).subtype p.2 (ψ i k₀)) ∈ (N i).generator.graph := fun p hp ↦ by
-    filter_upwards [h.eventually_commutator_eq hp] with i hi
-    refine (hgraph i).2 ?_
-    change p.2.val (ψ i k₀) = Potential.totalOn (Λ i) (Φ' i) (p.1.val (ψ i k₀)) -
-      (e i k₀ : ℂ) • p.1.val (ψ i k₀)
-    rw [← hi, _root_.sub_apply, mul_apply_eq_comp, mul_apply_eq_comp, hψe, map_smul]
-  have hδ : IsSymmetricRelation ω (localCommutators Φ) :=
-    { symm := fun p hp p' hp' ↦ by
-        refine tendsto_nhds_unique (hω _) ((hω _).congr' ?_)
-        filter_upwards [hOC p hp, hOC p' hp'] with i hi hi'
-        have h1 := UnitaryFlow.inner_comm_of_mem_graph hi' hi
-        change ⟪_, (star p.2.val * p'.1.val) _⟫_ℂ = ⟪_, (star p.1.val * p'.2.val) _⟫_ℂ
-        rw [mul_apply_eq_comp, mul_apply_eq_comp, ContinuousLinearMap.star_eq_adjoint,
-          ContinuousLinearMap.star_eq_adjoint, ContinuousLinearMap.adjoint_inner_right,
-          ContinuousLinearMap.adjoint_inner_right]
-        exact h1
-      dense := by
-        refine (dense_gnsVector_local ω).mono ?_
-        rintro _ ⟨X, ⟨S₀, hX⟩, rfl⟩
-        obtain ⟨C, hC⟩ := h.limit.exists_mem_localCommutators hX
-        exact ⟨(X, C), hC, rfl⟩ }
+  have hgraph := fun i {x y : ConfigL2 𝔼 κ} ↦ mem_generator_graph_rotate_onSiteFlow_zero_iff
+    (h.finite i).star_eq (Λ i) (e i k₀) (x := x) (y := y)
+  have hvac := h.isVacuumLimit (fun i ↦ hψe i k₀) (fun i ↦ hψ1 i k₀) hω
+  have hOC := fun p hp ↦ h.eventually_mem_generator_graph (fun i ↦ hψe i k₀) (p := p) hp
+  have hδ := h.isSymmetricRelation (fun i ↦ hψe i k₀) hω
   refine ⟨hω1, hvac.apply_eq, hδ, hvac.isStateFlow hδ hOC, hvac.gnsHamiltonian_le hδ hOC, ?_⟩
   refine .of_forall_lt hΔ fun Δ' hΔ0 hΔ' ↦ ?_
   refine hvac.isGappedOperator_of_levels hδ hOC one_zero_mem_localCommutators hΔ0
@@ -339,7 +381,7 @@ theorem ConvergesLocally.exists_gapped_limitState [l.NeBot] [l.IsCountablyGenera
     (fun X ⟨S₀, hX⟩ ↦ (hloc S₀).mono fun i hi ↦ hi X.val hX k₀)
     fun X _ k ↦ ?_
   · exact (F i).smul_mem _ (preserves_onSiteFlow_zero (h.finite i).star_eq (Λ i) (hF i) t x hx)
-  · rw [hN, UnitaryFlow.rotate_apply, hV,
+  · rw [UnitaryFlow.rotate_apply,
       onSiteFlow_zero_apply_of_eigenvector (h.finite i).star_eq (Λ i) (hψe i k), smul_smul]
   · filter_upwards [hgap Δ' hΔ'] with i hi x y hxy hxF hx
     rw [(hgraph i).1 hxy, inner_sub_right, inner_smul_right, inner_self_eq_norm_sq_to_K]

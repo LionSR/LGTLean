@@ -3126,8 +3126,11 @@ Stage 16, started:
   `LGT.SpaceTime.exists_longRange_of_not_decays` (`Net/UniformDecay.lean`, `Net/SpaceTimeSharpness.lean`); this point is
   finite in `d ≥ 1` dimensions of space, `LGT.SpaceTime.exists_criticalPoint` (`Net/SpaceTimePeierls.lean`,
   `Net/SpaceTimeCritical.lean`); the probabilities are the same in all large tori, `LGT.SpaceTime.radiusProb_eq_of_isLarge`
-  (`Net/SpaceTimeBox.lean`); free against wired boundary (`Net/ClusterBoundary.lean`). Next: topological order below the
-  critical point at `h = 0`, from the traces of the Potts model with twists
+  (`Net/SpaceTimeBox.lean`); free against wired boundary (`Net/ClusterBoundary.lean`); **topological order for all
+  `0 < a < a_c` at `h = 0`, for every finite abelian group: `|G|²` levels, a uniform gap, local operators**,
+  `LGT.AbelianPotts.exists_criticalCoupling` (`Examples/{AbelianTopologicalOrder,AbelianLocalOperators}.lean`, with
+  `Net/{PottsTrace,PottsClusters,WindingClusters,PottsMeans,PottsLevels,PottsSlit,PottsLocal,TwistedPottsLevels}.lean`).
+  Next: no order above `a_c`, or the second field
 - [x] no low state of the toric code in two fields is prepared from a product state by a circuit of bounded depth, up to a
   distance of `1/(2L)`: `LGT.Z2.exists_lowStates_not_circuit` (`Examples/Z2Square/LongRangeEntanglement.lean`); open: a
   distance that does not depend on `L`, additional qubits
@@ -3137,7 +3140,13 @@ Stage 16, started:
   the limit is one state of the infinite plane with the gap of the tori in its GNS representation, for all `|h| ≤ h₀`:
   `LGT.Z2.exists_planeState` (`Examples/Z2Square/{PlanePotential,PlaneState}.lean`), from
   `ManyBody.ConvergesLocally.exists_gapped_limitState` (`Net/{ConvergentPotentials,SeveralVacua,GappedLimitState}.lean`);
-  open: other ground states of the plane, with a single charge; a core of the Hamiltonian
+  open: a core of the Hamiltonian; that a state with one charge is a ground state for all local operators
+- [x] one static charge on the plane, `h = 0`: for `κ < l |β|` the energy of a pair is bounded on all tori, and there is a
+  state of the plane with one charge, invariant, a ground state among the states with the same charges, and disjoint from
+  the vacuum; for `κ > l |β|` the energy of a pair grows at least linearly: `LGT.Z2.exists_isolatedCharge`
+  (`Examples/Z2Square/{StaticCharges,IsolatedCharge}.lean`, `Net/DisjointStates.lean`, `Reduction/FiniteStatesLimit.lean`),
+  note `docs/conjectures/isolated_charges.md`. `Net/DisjointStates.lean` belongs in QICLean. Next: uniqueness, and a gap for
+  every distribution of static charges
 - [x] the four levels and the uniform gap for the toric code in a second field `h Σ_e Z_e`, on the space of all states, for
   all `0 < a < l |β|`, every `J > 0` and all `|h| ≤ h₀(a, β, J)`, with constants common to these `h`:
   `LGT.Z2.exists_uniformTwoFieldOrder` (`Examples/Z2Square/TwoFieldOrder.lean`). The levels are carried from `h = 0` by an
@@ -3170,6 +3179,9 @@ Stage 16, started:
   `LGT.YangMills.circle_deconfinement` (`Examples/CircleDeconfinement.lean`; without gauge theory `Net/PhaseReflection.lean`,
   `Net/PhaseInfraredBound.lean`, `Net/PhaseTorusOrder.lean`, `Net/TorusFlow.lean`, `Net/CircleHeatKernel.lean`, which belong
   in QICLean)
+- [x] **a corner of the ground-state energy per plaquette for every finite group of large order**, abelian or not, in `d = 2`:
+  `LGT.GroupElement.exists_corner_large_group` (`Examples/LargeGroupTransition.lean`); open: gaps and string tension on the
+  two sides, that for abelian groups the corner is the critical coupling of the levels, `d ≥ 3`
 - [x] a first-order transition in finite volume for finite abelian groups of large order with the electric energy
   `a Σ_e (1 - P_e)`, without the magnetic term: `LGT.GroupElement.exists_first_order_transition`
   (`Examples/AbelianFirstOrder.lean`; the Potts model without gauge theory in
@@ -4497,7 +4509,9 @@ spectrum (`Examples/{GlueballPlaneWaves,GlueballSecondOrderMatrix,GlueballInfini
 order, every `D ≥ 2`: `Examples/GlueballMass.lean`, `LGT.YangMills.exists_mass_gap_second_order`. It is the energy of a glueball
 at rest, and the least energy at the momentum `k` exceeds it by an amount between two multiples of `Σ_μ (1 - cos k_μ)`
 (`Examples/{GlueballRestMinimum,GlueballRestEnergy}.lean`, `LGT.YangMills.exists_mass_gap_at_rest`; without gauge theory
-`Reduction/BlochMinimum.lean`). Next: `N ≥ 3`, quarks; record in
+`Reduction/BlochMinimum.lean`). For `SU(3)` the band splits in the first
+order into two parts at `(16/3) a ± |β|`: `Examples/GlueballSplitting.lean`, `LGT.YangMills.exists_glueball_splitting`
+(`Models/YangMills/PlaquetteTriples.lean`). Next: the infinite volume for `N ≥ 3`, quarks; record in
 [`conjectures/particle_spectrum.md`](conjectures/particle_spectrum.md).
 
 The defining representation of `SU(N)` is the only irreducible

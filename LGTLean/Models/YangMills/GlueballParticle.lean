@@ -379,12 +379,11 @@ theorem IsLinkBasis.magneticOperator_ofReal_mul {κ : Type*} {b : Module.Basis �
     Complex.conj_ofReal, smul_add, smul_smul, smul_smul]
 
 open Classical in
-/-- **The size of the second order.** In the setting of `LGT.YangMills.exists_glueball_frame` let
-the magnetic energy `B` have no matrix elements between the states `u_i`, and the value zero in the
-state without flux. Then the second order of perturbation theory for `u_i` and `u_j` is at most
-`K (θ² / a) e^{-dist(i, j) / 2}`. No smallness of `θ / a` is needed, since the second order is
-quadratic in the couplings. -/
-theorem exists_secondForm_bound [Nonempty n] (hc : 0 < c) (hR : IsIrrepBasis R b)
+/-- **The size of the second order.** In the setting of `LGT.YangMills.exists_glueball_frame` the
+second order of perturbation theory for `u_i` and `u_j`, without the first order
+`LGT.PatternGap.firstForm`, is at most `K (θ² / a) e^{-dist(i, j) / 2}`. No smallness of `θ / a` is
+needed, since it is quadratic in the couplings. -/
+theorem exists_secondForm_sub_bound [Nonempty n] (hc : 0 < c) (hR : IsIrrepBasis R b)
     (hb : IsLinkBasis μ hD hU T b (fun x ↦ C x.1) o c) (hℓ : IsIrrepLabel b C ℓ o.1 c M)
     (hO : IsTrivialIrrep R o.1) (hfin : ∀ r, {k : Σ J, d J × d J | C k.1 ≤ r}.Finite)
     {A A' : ι} (hA : IsConjugate R A A') {g : ℝ} (hg0 : 0 < g) (hg : g ≤ c)
@@ -401,45 +400,54 @@ theorem exists_secondForm_bound [Nonempty n] (hc : 0 < c) (hR : IsIrrepBasis R b
         excitedSites (fun _ ↦ o) x = (hypercubicSquares L D (pl i)).2.links) →
       (∀ w ∈ invariantLinks b (hypercubicTorus L D),
         bandCut (fun x ↦ ∑ e, a * C (x e).1) (a * (4 * c)) w = w → (∀ i, ⟪u i, w⟫_ℂ = 0) → w = 0) →
-      (∀ i j, ⟪u i, (∑ p, hb.magneticOperator (β p) (hypercubicSquares L D p).2.steps)
-        (u j)⟫_ℂ = 0) →
-      ⟪(ketL2 fun _ ↦ o : ConfigL2 ((Fin D → ZMod L) × Fin D) (Σ J, d J × d J)),
-        (∑ p, hb.magneticOperator (β p) (hypercubicSquares L D p).2.steps) (ketL2 fun _ ↦ o)⟫_ℂ =
-          0 →
       ∀ i j, ‖secondForm (fun x ↦ ∑ e, a * C (x e).1) (a * (4 * c))
           (∑ p, hb.magneticOperator (β p) (hypercubicSquares L D p).2.steps) (fun _ ↦ o)
+            (u i) (u j) -
+          firstForm (∑ p, hb.magneticOperator (β p) (hypercubicSquares L D p).2.steps) (fun _ ↦ o)
             (u i) (u j)‖ ≤
         K * (θ ^ 2 / a) * Real.exp (-((hypercubicNeighbours L D).dist (pl i).1 (pl j).1 / 2)) := by
   obtain ⟨x₁, K₁, hx₁, hK₁, H⟩ :=
     exists_glueball_frame hc hR hb hℓ hO hfin hA hg0 hg hgap hCA hCA' D
   refine ⟨K₁ * (x₁ + x₁ ^ 3) / x₁ ^ 2, by positivity, ?_⟩
-  intro L _ β a θ m hL ha hθ hβ hm I _ pl u hIm huF hu hQu hexc huc h1 h2 i j
+  intro L _ β a θ m hL ha hθ hβ hm I _ pl u hIm huF hu hQu hexc huc i j
   -- the couplings that are as large as allowed
   set s : ℝ := x₁ * a / θ with hs
   have hs0 : 0 < s := by positivity
-  obtain ⟨-, E, -, t, -, -, -, -, -, -, -, -, -, -, ht, ht2, -⟩ :=
-    H (β := fun p ↦ (s : ℂ) * β p) (θ := x₁ * a) hL ha (by positivity) le_rfl (fun p ↦ by
-      rw [norm_mul, Complex.norm_real, Real.norm_of_nonneg hs0.le]
-      calc s * ‖β p‖ ≤ s * θ := mul_le_mul_of_nonneg_left (hβ p) hs0.le
-        _ = x₁ * a := by rw [hs]; field_simp) hm hIm huF hu hQu hexc huc
-  have hB : ∑ p, hb.magneticOperator ((s : ℂ) * β p) (hypercubicSquares L D p).2.steps =
-      (s : ℂ) • ∑ p, hb.magneticOperator (β p) (hypercubicSquares L D p).2.steps := by
-    rw [Finset.smul_sum]
-    exact Finset.sum_congr rfl fun p _ ↦ hb.magneticOperator_ofReal_mul _ _ _
-  have h3 := ht i j
-  have h4 := ht2 i j
-  rw [hB, secondForm_smul (h1 i j) h2] at h4
   set e := Real.exp (-((hypercubicNeighbours L D).dist (pl i).1 (pl j).1 / 2)) with he
   set z := secondForm (fun x ↦ ∑ e, a * C (x e).1) (a * (4 * c))
     (∑ p, hb.magneticOperator (β p) (hypercubicSquares L D p).2.steps) (fun _ ↦ o) (u i) (u j)
-  have h5 : ‖(s : ℂ) ^ 2 * z‖ ≤ K₁ * (x₁ * a) * e + K₁ * ((x₁ * a) ^ 3 / a ^ 2) * e := by
-    refine le_trans ?_ (add_le_add h3 h4)
-    refine le_trans (le_of_eq ?_) (norm_sub_le _ _)
+  set f := firstForm (∑ p, hb.magneticOperator (β p) (hypercubicSquares L D p).2.steps)
+    (fun _ ↦ o) (u i) (u j)
+  -- the estimate for both signs
+  have key : ∀ s' : ℝ, |s'| = s → ‖(s' : ℂ) * f + (s' : ℂ) ^ 2 * (z - f)‖ ≤
+      K₁ * (x₁ * a) * e + K₁ * ((x₁ * a) ^ 3 / a ^ 2) * e := fun s' hs' ↦ by
+    obtain ⟨-, E, -, t, -, -, -, -, -, -, -, -, -, -, ht, ht2, -⟩ :=
+      H (β := fun p ↦ (s' : ℂ) * β p) (θ := x₁ * a) hL ha (by positivity) le_rfl (fun p ↦ by
+        rw [norm_mul, Complex.norm_real, Real.norm_eq_abs, hs']
+        calc s * ‖β p‖ ≤ s * θ := mul_le_mul_of_nonneg_left (hβ p) hs0.le
+          _ = x₁ * a := by rw [hs]; field_simp) hm hIm huF hu hQu hexc huc
+    have hB : ∑ p, hb.magneticOperator ((s' : ℂ) * β p) (hypercubicSquares L D p).2.steps =
+        (s' : ℂ) • ∑ p, hb.magneticOperator (β p) (hypercubicSquares L D p).2.steps := by
+      rw [Finset.smul_sum]
+      exact Finset.sum_congr rfl fun p _ ↦ hb.magneticOperator_ofReal_mul _ _ _
+    have h3 := ht i j
+    have h4 := ht2 i j
+    rw [hB, secondForm_smul] at h4
+    refine le_trans (le_trans (le_of_eq ?_) (norm_sub_le _ _)) (add_le_add h3 h4)
     rw [sub_sub_cancel]
-  rw [norm_mul, norm_pow, Complex.norm_real, Real.norm_of_nonneg hs0.le] at h5
-  have h6 : ‖z‖ ≤ (K₁ * (x₁ * a) * e + K₁ * ((x₁ * a) ^ 3 / a ^ 2) * e) / s ^ 2 := by
+  have h1 := key s (abs_of_pos hs0)
+  have h2 := key (-s) (by rw [abs_neg, abs_of_pos hs0])
+  have h5 : ‖(2 : ℂ) * ((s : ℂ) ^ 2 * (z - f))‖ ≤
+      2 * (K₁ * (x₁ * a) * e + K₁ * ((x₁ * a) ^ 3 / a ^ 2) * e) := by
+    refine (le_of_eq (congrArg norm ?_)).trans ((norm_add_le _ _).trans
+      ((add_le_add h1 h2).trans (le_of_eq (two_mul _).symm)))
+    push_cast
+    ring
+  rw [norm_mul, norm_mul, norm_pow, Complex.norm_real, Real.norm_of_nonneg hs0.le,
+    Complex.norm_ofNat] at h5
+  have h6 : ‖z - f‖ ≤ (K₁ * (x₁ * a) * e + K₁ * ((x₁ * a) ^ 3 / a ^ 2) * e) / s ^ 2 := by
     rw [le_div_iff₀ (by positivity), mul_comm]
-    exact h5
+    linarith
   refine h6.trans (le_of_eq ?_)
   rw [hs]
   field_simp

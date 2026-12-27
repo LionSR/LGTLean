@@ -291,13 +291,14 @@ That a short evolution carries local indistinguishability back to the initial st
 **Theorem H (one gapped state on the infinite plane).** Let `0 < κ < l b/2`, `J > 0`. There is `h₀ > 0` such that for every real `|h| ≤ h₀` there is a state `ω` of the C*-algebra of the quasi-local operators on the links of `ℤ²` such that
 
 * for every product `O` of operators `Z_e`, `X_e` in a square of side `r`, all large `L`, and every place of the square on the torus, `|⟨ψ_i, O ψ_j⟩ - δ_{ij} ω(O)| ≤ C_r e^{-c_r L}`, `ψ_i` the four states; `ω(O)` does not depend on the place;
+* the correlations decay: for products `A`, `B` of `Z_e` and `X_e` in squares of side `r` at `z, z' ∈ ℤ²`, `|ω(AB) - ω(A) ω(B)| ≤ D_r e^{-d_r |z - z'|}`;
 * `ω` is invariant under the dynamics of the infinite plane, and in its Hilbert space the generator of the dynamics is self-adjoint, extends `O Ω ↦ [H, O] Ω` for local `O`, has `0` as a simple eigenvalue and no spectrum in `(0, g)`, with the `g` of Theorem A.
 
 *(`LGT.Z2.exists_planeState`, `Examples/Z2Square/PlaneState.lean`.)* On the torus there are four levels, on the plane they have one limit. For a broken symmetry the low levels have several limit states.
 
 *Proof.* The local expectations converge: in the classical model the mean on each of two tori is close to the mean in one box with free links that fits into both (`LGT.Z2.exists_limitExpectation`). The rest does not use the model (`ManyBody.ConvergesLocally.exists_gapped_limitState`, `Net/GappedLimitState.lean`): cut the torus open and place it on the plane with the seam far away; the dynamics of a local operator converges (Lieb and Robinson). For a local `O` with `ω(O) = 0` the components of `O ψ_i` along the four states tend to zero, so the bound `⟨Oψ_i, (H - E_i) Oψ_i⟩ ≥ g ‖Oψ_i‖²` up to small terms passes to the limit. ∎
 
-*Limits.* `ω` is not shown to be the only ground state of the plane, and it is expected that it is not: a state with one charge, or one vortex, at a finite place and its partner at infinity cannot be reached by a local operator. That the vectors `O Ω`, `O` local, are a core of the Hamiltonian is not proved. By duality the same is expected near the axis `κ = 0`; it is not written out.
+*Limits.* `ω` is not shown to be the only ground state of the plane, and it is expected that it is not: a state with one charge, or one vortex, at a finite place and its partner at infinity cannot be reached by a local operator. For `h = 0` such a state with one charge, disjoint from `ω`, is constructed in `LGT.Z2.exists_isolatedCharge` (`Examples/Z2Square/IsolatedCharge.lean`, `isolated_charges.md`); that it is a ground state is shown there only for operators that do not change the charges. That the vectors `O Ω`, `O` local, are a core of the Hamiltonian is not proved. By duality the same is expected near the axis `κ = 0`; it is not written out.
 
 ## 10. What is used, and what is not proved
 

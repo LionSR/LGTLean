@@ -3,8 +3,8 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
+import LGTLean.Examples.Z2Square.LimitClustering
 import LGTLean.Examples.Z2Square.PlanePotential
-import LGTLean.Examples.Z2Square.VolumeLimit
 import LGTLean.Net.GappedLimitState
 
 /-!
@@ -49,6 +49,8 @@ set_option linter.unusedSectionVars false
 noncomputable section
 
 namespace LGT.Z2
+
+open GroupElement
 
 local notation "𝔼" => (ℤ × ℤ) × Bool
 
@@ -287,7 +289,9 @@ variable {κ b J h C c g : ℝ} {L : ℕ → ℕ} [∀ n, NeZero (L n)]
   {ψ : ∀ n, Fin 4 → StateSpace (ZMod (L n) × ZMod (L n)) ((ZMod (L n) × ZMod (L n)) × Bool)}
   {ω₀ : Finset ((ℕ × ℕ) × Bool) → Finset ((ℕ × ℕ) × Bool) → ℝ}
 
-private theorem tendsto_mul_exp (hL : Tendsto L atTop atTop) {a : ℝ} (ha : 0 < a) (B : ℝ) :
+omit [∀ n, NeZero (L n)] in
+/-- `B exp(-a L)` goes to zero with `1 / L`. -/
+theorem tendsto_mul_exp (hL : Tendsto L atTop atTop) {a : ℝ} (ha : 0 < a) (B : ℝ) :
     Tendsto (fun n ↦ B * Real.exp (-(a * L n))) atTop (𝓝 0) := by
   have h1 : Tendsto (fun n ↦ (L n : ℝ)) atTop atTop := tendsto_natCast_atTop_atTop.comp hL
   have h2 : Tendsto (fun n ↦ a * (L n : ℝ)) atTop atTop := h1.const_mul_atTop ha
@@ -431,6 +435,152 @@ theorem exists_isGappedState {κ b J h C c g : ℝ} (hc : 0 < c) (hg : 0 < g) {L
   exact exists_isGappedState_of_tendsto hL (fun n ↦ by omega) hc hg hlow
     (tendsto_inner_planeProduct hL hc' hloc)
 
+/-! ### Clustering -/
+
+/-- The distance of two vertices of the plane. -/
+def planeDist (z z' : ℤ × ℤ) : ℕ := max (z.1 - z'.1).natAbs (z.2 - z'.2).natAbs
+
+theorem image_shiftPattern_plane (z : ℤ × ℤ) (x : ℕ × ℕ) (P : Finset ((ℕ × ℕ) × Bool)) :
+    (shiftPattern x P).image (planeLink z) = P.image (planeLink (z.1 + x.1, z.2 + x.2)) := by
+  rw [shiftPattern, image_image]
+  refine image_congr fun e _ ↦ ?_
+  simp only [Function.comp_apply, planeLink]
+  push_cast
+  refine Prod.ext (Prod.ext ?_ ?_) rfl <;> dsimp only <;> ring
+
+/-- Patterns in distant squares have no common link. -/
+theorem disjoint_image_planeLink {z z' : ℤ × ℤ} {r : ℕ} (hz : r ≤ planeDist z z')
+    {P P' : Finset ((ℕ × ℕ) × Bool)} (hP : ∀ e ∈ P, e.1.1 < r ∧ e.1.2 < r)
+    (hP' : ∀ e ∈ P', e.1.1 < r ∧ e.1.2 < r) :
+    Disjoint (P.image (planeLink z)) (P'.image (planeLink z')) := by
+  rw [disjoint_left]
+  intro x hx hx'
+  obtain ⟨e, he, rfl⟩ := mem_image.1 hx
+  obtain ⟨e', he', h1⟩ := mem_image.1 hx'
+  have h2 := hP e he
+  have h3 := hP' e' he'
+  simp only [planeLink, Prod.mk.injEq] at h1
+  rw [planeDist] at hz
+  omega
+
+/-- The product of the operators of two distant patterns, as one pattern. -/
+theorem planeProduct_mul {z : ℤ × ℤ} {x y : ℕ × ℕ} {r : ℕ} (hxy : r ≤ placeDist x y)
+    {P Q P' Q' : Finset ((ℕ × ℕ) × Bool)} (hPQ : ∀ e ∈ P ∪ Q, e.1.1 < r ∧ e.1.2 < r)
+    (hPQ' : ∀ e ∈ P' ∪ Q', e.1.1 < r ∧ e.1.2 < r) :
+    planeProduct (z.1 + x.1, z.2 + x.2) P Q * planeProduct (z.1 + y.1, z.2 + y.2) P' Q' =
+      planeProduct z (shiftPattern x P ∪ shiftPattern y P')
+        (shiftPattern x Q ∪ shiftPattern y Q') := by
+  have hz : r ≤ planeDist (z.1 + x.1, z.2 + x.2) (z.1 + y.1, z.2 + y.2) := by
+    rw [placeDist] at hxy
+    rw [planeDist]
+    dsimp only
+    omega
+  have hP := fun e he ↦ hPQ e (mem_union_left _ he)
+  have hQ := fun e he ↦ hPQ e (mem_union_right _ he)
+  have hP' := fun e he ↦ hPQ' e (mem_union_left _ he)
+  have hQ' := fun e he ↦ hPQ' e (mem_union_right _ he)
+  refine Subtype.ext ?_
+  change signFlip _ _ * signFlip _ _ = signFlip _ _
+  rw [signFlip_mul (disjoint_image_planeLink hz hP hP') (disjoint_image_planeLink hz hQ hQ')
+    (disjoint_image_planeLink hz hQ hP'), image_union, image_union]
+  simp only [image_shiftPattern_plane]
+
+theorem norm_planeProduct_le (z : ℤ × ℤ) (P Q : Finset ((ℕ × ℕ) × Bool)) :
+    ‖planeProduct z P Q‖ ≤ 1 := norm_signFlip_le _ _
+
+/-- Shifted patterns at a distance of at least `r` are disjoint. -/
+theorem card_shiftPattern_union {x y : ℕ × ℕ} {r : ℕ} (hxy : r ≤ placeDist x y)
+    {P P' : Finset ((ℕ × ℕ) × Bool)} (hP : ∀ e ∈ P, e.1.1 < r ∧ e.1.2 < r)
+    (hP' : ∀ e ∈ P', e.1.1 < r ∧ e.1.2 < r) :
+    (shiftPattern x P ∪ shiftPattern y P').card = P.card + P'.card := by
+  have hinj : ∀ x : ℕ × ℕ, Function.Injective
+      fun e : (ℕ × ℕ) × Bool ↦ ((e.1.1 + x.1, e.1.2 + x.2), e.2) := fun x e e' h ↦ by
+    simp only [Prod.mk.injEq] at h
+    exact Prod.ext (Prod.ext (by omega) (by omega)) h.2
+  rw [card_union_of_disjoint, shiftPattern, shiftPattern, card_image_of_injective _ (hinj x),
+    card_image_of_injective _ (hinj y)]
+  rw [disjoint_left]
+  intro u hu hu'
+  obtain ⟨e, he, rfl⟩ := mem_image.1 hu
+  obtain ⟨e', he', h1⟩ := mem_image.1 hu'
+  have h2 := hP e he
+  have h3 := hP' e' he'
+  simp only [Prod.mk.injEq] at h1
+  rw [placeDist] at hxy
+  omega
+
+/-- **Exponential clustering of the limits for both signs of the second field**, for patterns that
+do not overlap. -/
+theorem exists_limitExpectation_clustering {κ β J : ℝ} (hκ : 0 < κ) (hβ : β < 0) (hJ : 0 < J)
+    (h : HasFiniteCriterion κ β) : ∃ h₀ > 0, ∃ C c : ℕ → ℝ, (∀ r, 0 ≤ C r) ∧ (∀ r, 0 < c r) ∧
+      ∀ s : ℝ, |s| ≤ h₀ → ∀ r, ∀ P Q P' Q' : Finset ((ℕ × ℕ) × Bool),
+        (∀ e ∈ P ∪ Q, e.1.1 < r ∧ e.1.2 < r) → (∀ e ∈ P' ∪ Q', e.1.1 < r ∧ e.1.2 < r) →
+        ∀ x y : ℕ × ℕ, r ≤ placeDist x y →
+          |limitExpectation κ (-(2 * β)) J s (shiftPattern x P ∪ shiftPattern y P')
+              (shiftPattern x Q ∪ shiftPattern y Q') -
+            limitExpectation κ (-(2 * β)) J s P Q * limitExpectation κ (-(2 * β)) J s P' Q'| ≤
+              C r * Real.exp (-(c r * placeDist x y)) := by
+  obtain ⟨h₀, hh₀, -, H⟩ := exists_limitMean_clustering hκ hβ hJ h
+  choose C c hC hc H using H
+  refine ⟨h₀, hh₀, C, c, hC, hc, fun s hs r P Q P' Q' hPQ hPQ' x y hxy ↦ ?_⟩
+  rcases le_or_gt 0 s with h0 | h0
+  · simp only [limitExpectation, ite_eq_left h0]
+    exact H r s ⟨h0, (le_abs_self s).trans hs⟩ P Q P' Q' hPQ hPQ' x y
+  · simp only [limitExpectation, ite_eq_right h0.not_ge]
+    rw [card_shiftPattern_union hxy (fun e he ↦ hPQ e (mem_union_left _ he))
+      fun e he ↦ hPQ' e (mem_union_left _ he)]
+    refine le_of_eq_of_le ?_ (H r (-s) ⟨(neg_pos.2 h0).le, (neg_le_abs s).trans hs⟩ P Q P' Q'
+      hPQ hPQ' x y)
+    rw [pow_add, mul_mul_mul_comm, ← mul_sub, abs_mul, ← pow_add, abs_pow, abs_neg, abs_one,
+      one_pow, one_mul]
+
+/-- **Exponential clustering of a state of the plane** from that of its values on the products. -/
+theorem norm_planeProduct_mul_sub_le {ω : quasiLocalStarAlgebra 𝔼 ℤˣ →ₚ[ℂ] ℂ} (h1 : ω 1 = 1)
+    {ω₀ : Finset ((ℕ × ℕ) × Bool) → Finset ((ℕ × ℕ) × Bool) → ℝ}
+    (hω : ∀ z P Q, ω (planeProduct z P Q) = ω₀ P Q) {r : ℕ} {C c : ℝ} (hC : 0 ≤ C) (hc : 0 < c)
+    {P Q P' Q' : Finset ((ℕ × ℕ) × Bool)} (hPQ : ∀ e ∈ P ∪ Q, e.1.1 < r ∧ e.1.2 < r)
+    (hPQ' : ∀ e ∈ P' ∪ Q', e.1.1 < r ∧ e.1.2 < r)
+    (H : ∀ x y : ℕ × ℕ, r ≤ placeDist x y →
+      |ω₀ (shiftPattern x P ∪ shiftPattern y P') (shiftPattern x Q ∪ shiftPattern y Q') -
+        ω₀ P Q * ω₀ P' Q'| ≤ C * Real.exp (-(c * placeDist x y))) (z z' : ℤ × ℤ) :
+    ‖ω (planeProduct z P Q * planeProduct z' P' Q') -
+      ω (planeProduct z P Q) * ω (planeProduct z' P' Q')‖ ≤
+        (C + 2 * Real.exp (c * r)) * Real.exp (-(c * planeDist z z')) := by
+  rcases le_or_gt r (planeDist z z') with hr | hr
+  · -- the two places as shifts of the lower left corner
+    obtain ⟨u, x, y, rfl, rfl⟩ : ∃ (u : ℤ × ℤ) (x y : ℕ × ℕ),
+        z = (u.1 + x.1, u.2 + x.2) ∧ z' = (u.1 + y.1, u.2 + y.2) := by
+      refine ⟨(min z.1 z'.1, min z.2 z'.2),
+        ((z.1 - min z.1 z'.1).toNat, (z.2 - min z.2 z'.2).toNat),
+        ((z'.1 - min z.1 z'.1).toNat, (z'.2 - min z.2 z'.2).toNat), ?_, ?_⟩ <;>
+        refine Prod.ext ?_ ?_ <;> dsimp only <;> omega
+    have hd : planeDist (u.1 + x.1, u.2 + x.2) (u.1 + y.1, u.2 + y.2) = placeDist x y := by
+      rw [planeDist, placeDist]
+      dsimp only
+      omega
+    rw [hd] at hr ⊢
+    rw [planeProduct_mul hr hPQ hPQ', hω, hω, hω, ← Complex.ofReal_mul, ← Complex.ofReal_sub,
+      Complex.norm_real, Real.norm_eq_abs]
+    refine (H x y hr).trans (mul_le_mul_of_nonneg_right ?_ (Real.exp_pos _).le)
+    linarith [Real.exp_pos (c * r)]
+  · have hb : ∀ X : quasiLocalStarAlgebra 𝔼 ℤˣ, ‖X‖ ≤ 1 → ‖ω X‖ ≤ 1 := fun X hX ↦
+      (norm_apply_le_of_map_one h1 X).trans hX
+    have h2 := norm_planeProduct_le z P Q
+    have h3 := norm_planeProduct_le z' P' Q'
+    have h4 : ‖planeProduct z P Q * planeProduct z' P' Q'‖ ≤ 1 :=
+      (norm_mul_le _ _).trans ((mul_le_mul h2 h3 (norm_nonneg _) zero_le_one).trans_eq (one_mul 1))
+    have h5 : ‖ω (planeProduct z P Q) * ω (planeProduct z' P' Q')‖ ≤ 1 := by
+      rw [norm_mul]
+      exact (mul_le_mul (hb _ h2) (hb _ h3) (norm_nonneg _) zero_le_one).trans_eq (one_mul 1)
+    have h6 : 1 ≤ Real.exp (c * r) * Real.exp (-(c * planeDist z z')) := by
+      rw [← Real.exp_add]
+      refine Real.one_le_exp ?_
+      have h7 : (planeDist z z' : ℝ) ≤ r := by exact_mod_cast hr.le
+      nlinarith
+    have h7 := mul_nonneg hC (Real.exp_pos (-(c * planeDist z z'))).le
+    refine (norm_sub_le _ _).trans ?_
+    linarith [hb _ h4]
+
 /-- **In the infinite plane there is one gapped state where the torus has four levels.** `l` is the
 critical value of the `ℤ₂` gauge theory. For every `a < l |β|` and `J > 0` there are `h₀ > 0` and
 `g > 0` such that for all `|h| ≤ h₀` there is a state `ω` of the quasi-local operators on the links
@@ -441,6 +591,8 @@ of the infinite plane with:
   and has **`0` as a simple eigenvalue and the rest of its spectrum in `[g, ∞)`**
   (`ManyBody.IsGappedState`);
 * `ω` is invariant under translations;
+* **`ω` clusters exponentially**: for two products of `Z_e` and `X_e` in squares of side `r` at `z`
+  and `z'`, `|ω(A B) - ω(A) ω(B)| ≤ D_r e^{-d_r |z - z'|}`;
 * for all large `L` the `L × L` torus has four orthonormal low states with the gap `g` above them,
   and **the matrix of every local product of `Z_e` and `X_e` between the four states is its
   expectation in `ω` times the identity**, up to `C_r e^{-c_r L}`, for all places on the torus and
@@ -450,10 +602,16 @@ The constants do not depend on `h`. -/
 theorem exists_planeState : ∃ l : ℝ, 0 < l ∧ ∀ {a β : ℝ}, 0 < a → β < 0 →
     (HasTopologicalOrder a (2 * |β|) ↔ a < l * |β|) ∧
       (a < l * |β| → ∀ J : ℝ, 0 < J → ∃ h₀ > 0, ∃ C c g : ℝ, 0 < c ∧ 0 < g ∧ ∃ L₀ : ℕ,
-        ∃ (C' c' : ℕ → ℝ) (L' : ℕ → ℕ), (∀ r, 0 < c' r) ∧ ∀ h : ℝ, |h| ≤ h₀ →
+        ∃ (C' c' : ℕ → ℝ) (L' : ℕ → ℕ) (D d : ℕ → ℝ), (∀ r, 0 < c' r) ∧ (∀ r, 0 < d r) ∧
+        ∀ h : ℝ, |h| ≤ h₀ →
           ∃ ω : quasiLocalStarAlgebra 𝔼 ℤˣ →ₚ[ℂ] ℂ,
             IsGappedState (isDecayingPotential_plane a (2 * |β|) J h) ω g ∧
             (∀ z P Q, ω (planeProduct z P Q) = ω (planeProduct 0 P Q)) ∧
+            (∀ r, ∀ P Q P' Q' : Finset ((ℕ × ℕ) × Bool),
+              (∀ e ∈ P ∪ Q, e.1.1 < r ∧ e.1.2 < r) → (∀ e ∈ P' ∪ Q', e.1.1 < r ∧ e.1.2 < r) →
+              ∀ z z' : ℤ × ℤ, ‖ω (planeProduct z P Q * planeProduct z' P' Q') -
+                ω (planeProduct z P Q) * ω (planeProduct z' P' Q')‖ ≤
+                  D r * Real.exp (-(d r * planeDist z z'))) ∧
             ∀ (L : ℕ) [NeZero L], L₀ ≤ L →
               ∃ ψ : Fin 4 → StateSpace (ZMod L × ZMod L) ((ZMod L × ZMod L) × Bool),
                 IsLowStates L a (2 * |β|) J h C c g ψ ∧
@@ -464,13 +622,25 @@ theorem exists_planeState : ∃ l : ℝ, 0 < l ∧ ∀ {a β : ℝ}, 0 < a → �
                         C' r * Real.exp (-(c' r * L))) := by
   obtain ⟨l, hl, H⟩ := exists_limitExpectation
   refine ⟨l, hl, fun {a β} ha hβ ↦ ⟨(H ha hβ).1, fun h1 J hJ ↦ ?_⟩⟩
+  have hcrit : HasFiniteCriterion a β := by
+    obtain ⟨l', -, H'⟩ := exists_topologicalOrder_iff
+    exact hasFiniteCriterion_of_lt (fun ha hβ h2 ↦
+      ((H' ha hβ).2.1 ((H' ha hβ).1.1 ((H ha hβ).1.2 h2))).2) ha hβ h1
+  obtain ⟨h₁, hh₁, D, d, hD, hd, Hcl⟩ := exists_limitExpectation_clustering ha hβ hJ hcrit
   obtain ⟨h₀, hh₀, C, c, g, hc, hg, L₀, C', c', L', hc', H₂⟩ := (H ha hβ).2 h1 J hJ
-  refine ⟨h₀, hh₀, C, c, g, hc, hg, L₀, C', c', L', hc', fun h hh ↦ ?_⟩
-  obtain ⟨ω₀, H₃⟩ := H₂ h hh
+  refine ⟨min h₀ h₁, lt_min hh₀ hh₁, C, c, g, hc, hg, L₀, C', c', L',
+    fun r ↦ D r + 2 * Real.exp (d r * r), d, hc', hd, fun h hh ↦ ?_⟩
+  have H₃ := H₂ h (hh.trans (min_le_left _ _))
   obtain ⟨ω, hω, hωP⟩ := exists_isGappedState hc hg hc' H₃
-  refine ⟨ω, hω, fun z P Q ↦ by rw [hωP, hωP], fun L _ hL ↦ ?_⟩
-  simp only [hωP]
-  exact H₃ L hL
+  refine ⟨ω, hω, fun z P Q ↦ by rw [hωP, hωP], fun r P Q P' Q' hPQ hPQ' z z' ↦ ?_,
+    fun L _ hL ↦ ?_⟩
+  · refine norm_planeProduct_mul_sub_le hω.map_one hωP (hD r) (hd r) hPQ hPQ' (fun x y hxy ↦ ?_)
+      z z'
+    have h2 := Hcl h (hh.trans (min_le_right _ _)) r P Q P' Q' hPQ hPQ' x y hxy
+    rw [abs_of_neg hβ, mul_neg]
+    exact h2
+  · simp only [hωP]
+    exact H₃ L hL
 
 end LGT.Z2
 

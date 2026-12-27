@@ -99,6 +99,22 @@ theorem signFlip_ketL2 (G F : Finset 𝔼) (x y : 𝔼 → ℤˣ) :
     signFlip G F (ketL2 y) x = signAt G x * if x * flipAt F = y then 1 else 0 := by
   rw [signFlip_apply, ketL2_apply]
 
+/-- **The product of two products on disjoint sets of sites.** -/
+theorem signFlip_mul {G F G' F' : Finset 𝔼} (hG : Disjoint G G') (hF : Disjoint F F')
+    (h : Disjoint F G') : signFlip G F * signFlip G' F' = signFlip (G ∪ G') (F ∪ F') := by
+  refine ContinuousLinearMap.ext fun f ↦ lp.ext (funext fun x ↦ ?_)
+  have h1 : signAt G' (x * flipAt F) = signAt G' x := prod_congr rfl fun e he ↦ by
+    rw [Pi.mul_apply, flipAt, ite_eq_right fun h' ↦ disjoint_left.1 h h' he, mul_one]
+  have h2 : flipAt F * flipAt F' = flipAt (F ∪ F') := funext fun e ↦ by
+    simp only [Pi.mul_apply, flipAt, mem_union]
+    by_cases h3 : e ∈ F
+    · simp [h3, disjoint_left.1 hF h3]
+    · simp [h3]
+  rw [mul_apply_eq_comp, signFlip_apply, signFlip_apply, signFlip_apply, h1, mul_assoc x, h2,
+    ← mul_assoc]
+  congr 1
+  exact (prod_union hG).symm
+
 /-- The operator acts on the sites of `G ∪ F`. -/
 theorem signFlip_mem_region (G F : Finset 𝔼) :
     signFlip G F ∈ (configNet 𝔼 ℤˣ).region (G ∪ F) := by
