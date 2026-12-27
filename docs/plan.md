@@ -3134,7 +3134,11 @@ Stage 16, started:
   `LGT.AbelianPotts.exists_planeState` (`Examples/AbelianPlane/`). **No topological order for `a > a_c`**, `a_c = λ b`:
   `LGT.AbelianPotts.exists_criticalCoupling_iff`, `LGT.AbelianPotts.exists_criticalRatio` (`Examples/AbelianOrderEnds.lean`,
   with `Net/{CoverPaths,LoopTraces,TimeDecay,LoopDecay}.lean`); for `ℤ₂` it is the known point,
-  `LGT.Z2.exists_abelian_topologicalOrder_iff` (`Examples/Z2Square/AbelianComparison.lean`). Next: the second field
+  `LGT.Z2.exists_abelian_topologicalOrder_iff` (`Examples/Z2Square/AbelianComparison.lean`). The second field, in progress:
+  a good shell determines the conditional law for every finite abelian group, `LGT.CubicCells.group_mean_congr_of_isGood`
+  (`Net/GroupShell.lean`, with `Net/{OrientedBox,OrientedCells,OrientedShell,GroupChains,GroupClusters}.lean`), and the
+  comparison theorems for general factors (`Net/{FactorClusters,ShellIteration}.lean`); next: the influence in one box, rare
+  bad shells, the traces (section 5.1 of the note)
 - [x] no low state of the toric code in two fields is prepared from a product state by a circuit of bounded depth, up to a
   distance of `1/(2L)`: `LGT.Z2.exists_lowStates_not_circuit` (`Examples/Z2Square/LongRangeEntanglement.lean`); open: a
   distance that does not depend on `L`, additional qubits

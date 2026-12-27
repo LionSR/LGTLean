@@ -1715,6 +1715,7 @@ import LGTLean.Net.DrivenEvolution
 import LGTLean.Net.DualClusters
 import LGTLean.Net.DualSum
 import LGTLean.Net.DynamicsSymmetry
+import LGTLean.Net.ElementInfluence
 import LGTLean.Net.EmbeddedSites
 import LGTLean.Net.EntanglementEntropy
 import LGTLean.Net.EntropyZeroRows
@@ -1763,6 +1764,7 @@ import LGTLean.Net.GapNormBound
 import LGTLean.Net.GappedForm
 import LGTLean.Net.GappedLimitState
 import LGTLean.Net.GappedVacua
+import LGTLean.Net.GaugeShift
 import LGTLean.Net.GaussianForm
 import LGTLean.Net.GeneratedNet
 import LGTLean.Net.GeneratorClosure
