@@ -28,6 +28,11 @@ import LGTLean.Euclidean.TriangulatedDisc
 import LGTLean.Euclidean.WindingSums
 import LGTLean.Examples.AbelianFirstOrder
 import LGTLean.Examples.AbelianLocalOperators
+import LGTLean.Examples.AbelianPlane.CharacterShifts
+import LGTLean.Examples.AbelianPlane.Gap
+import LGTLean.Examples.AbelianPlane.PlaneSpins
+import LGTLean.Examples.AbelianPlane.PlaneState
+import LGTLean.Examples.AbelianPlane.Potential
 import LGTLean.Examples.AbelianPottsDuality
 import LGTLean.Examples.AbelianShiftGap
 import LGTLean.Examples.AbelianTopologicalOrder
@@ -1797,6 +1802,7 @@ import LGTLean.Net.InvariantFilter.ProductSymmetry
 import LGTLean.Net.InvariantFilter.Stationarity
 import LGTLean.Net.InvariantFilter.Symmetry
 import LGTLean.Net.InvariantProjection
+import LGTLean.Net.InvariantRayleigh
 import LGTLean.Net.InvariantSector
 import LGTLean.Net.IrreducibleSubspaces
 import LGTLean.Net.IsingCorrelations
@@ -2096,6 +2102,7 @@ import LGTLean.Net.ReflectionMaximum
 import LGTLean.Net.ReflectionPositivity
 import LGTLean.Net.ReflectionProjection
 import LGTLean.Net.ReflectionTransfer
+import LGTLean.Net.RegionOperator
 import LGTLean.Net.RegionRedundantInformation
 import LGTLean.Net.RegionTrace
 import LGTLean.Net.RegisterCircuit
