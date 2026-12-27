@@ -3126,10 +3126,11 @@ Stage 16, started:
   `LGT.SpaceTime.exists_longRange_of_not_decays` (`Net/UniformDecay.lean`, `Net/SpaceTimeSharpness.lean`); this point is
   finite in `d ≥ 1` dimensions of space, `LGT.SpaceTime.exists_criticalPoint` (`Net/SpaceTimePeierls.lean`,
   `Net/SpaceTimeCritical.lean`); the probabilities are the same in all large tori, `LGT.SpaceTime.radiusProb_eq_of_isLarge`
-  (`Net/SpaceTimeBox.lean`); free against wired boundary (`Net/ClusterBoundary.lean`); **the `|G|²` levels and a uniform
-  gap for all `0 < a < a_c` at `h = 0`, for every finite abelian group**, `LGT.AbelianPotts.exists_criticalCoupling`
-  (`Examples/AbelianTopologicalOrder.lean`, with `Net/{PottsTrace,PottsClusters,WindingClusters,PottsMeans,PottsLevels,
-  TwistedPottsLevels}.lean`). Next: local operators at `h = 0`; then the second field
+  (`Net/SpaceTimeBox.lean`); free against wired boundary (`Net/ClusterBoundary.lean`); **topological order for all
+  `0 < a < a_c` at `h = 0`, for every finite abelian group: `|G|²` levels, a uniform gap, local operators**,
+  `LGT.AbelianPotts.exists_criticalCoupling` (`Examples/{AbelianTopologicalOrder,AbelianLocalOperators}.lean`, with
+  `Net/{PottsTrace,PottsClusters,WindingClusters,PottsMeans,PottsLevels,PottsSlit,PottsLocal,TwistedPottsLevels}.lean`).
+  Next: no order above `a_c`, or the second field
 - [x] no low state of the toric code in two fields is prepared from a product state by a circuit of bounded depth, up to a
   distance of `1/(2L)`: `LGT.Z2.exists_lowStates_not_circuit` (`Examples/Z2Square/LongRangeEntanglement.lean`); open: a
   distance that does not depend on `L`, additional qubits
