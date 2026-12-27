@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Examples.FreeVertexTorus
-import LGTLean.Examples.MesonStates
+import LGTLean.Examples.MesonHopping
 import LGTLean.Examples.QuarkMatterStaircase
 import LGTLean.Models.YangMills.GlueballDispersion
 
@@ -286,6 +286,212 @@ abbrev mesonSecondForm {L D : ℕ} [NeZero L] (r : (Fin D → ZMod L) ↪ ℕ) (
     (staggeredVacuum (Fin N) _ o s) (mesonState b (hypercubicTorus L D) o s r e)
     (mesonState b (hypercubicTorus L D) o s r e')
 
+omit [MeasurableSpace (specialUnitaryGroup (Fin N) ℂ)]
+  [BorelSpace (specialUnitaryGroup (Fin N) ℂ)] in
+theorem abs_pairMass_le {V : Type*} {s : V → Bool} {M : ℝ} (hM : 0 ≤ M) (v : V)
+    (S : Finset (Fin N)) : |pairMass N s M v S| ≤ M * N := by
+  have h1 : (S.card : ℝ) ≤ N := by
+    exact_mod_cast (Finset.card_le_univ S).trans (Fintype.card_fin N).le
+  have h2 : (0 : ℝ) ≤ S.card := Nat.cast_nonneg _
+  rw [pairMass]
+  split_ifs
+  · rw [abs_of_nonneg (mul_nonneg hM (by linarith))]
+    exact mul_le_mul_of_nonneg_left (by linarith) hM
+  · rw [abs_of_nonneg (mul_nonneg hM h2)]
+    exact mul_le_mul_of_nonneg_left h1 hM
+
+omit [MeasurableSpace (specialUnitaryGroup (Fin N) ℂ)]
+  [BorelSpace (specialUnitaryGroup (Fin N) ℂ)] in
+/-- The energy of a configuration with idle factors in the idle state. -/
+theorem quarkHoleTotal_eq {L D : ℕ} [NeZero L] {s : (Fin D → ZMod L) → Bool} {ρ a : ℝ}
+    {x : (Fin D → ZMod L) × Fin D ⊕ (Fin D → ZMod L) → κ × Finset (Fin N)}
+    (hx : ∀ c, idleValue o ∅ c x = 1) : quarkHoleTotal N ev o u₀ s ρ a x =
+      MatterLattice.latticeEnergy ev (fun _ ↦ a) (pairMass N s (ρ * a)) x := by
+  rw [quarkHoleTotal, sum_quarkHoleEnergy (a₀ := a) (ev := ev) (fun e k ↦ by
+      change a * (ev k - u₀ k) + a * u₀ k = _
+      ring),
+    Finset.sum_eq_zero fun c _ ↦ ite_eq_left (hx c), add_zero, MatterLattice.latticeEnergy]
+  simp only [pairMass, Fintype.card_fin]
+
+/-- The decay factor of two links on the torus. -/
+theorem bandDecay_hopSites_le' {L D : ℕ} [NeZero L] [Fact (1 < L)]
+    (e e' : (Fin D → ZMod L) × Fin D) : bandDecay (siteClass (hypercubicTorus L D)
+      (hypercubicNeighbours L D)) 1 (hopSites (hypercubicTorus L D)) e e' ≤
+        Real.exp 1 * Real.exp (-((hypercubicNeighbours L D).dist e.1 e'.1 / 4)) := by
+  refine (bandDecay_hopSites_le e e').trans_eq ?_
+  congr 2
+  ring
+
+variable (b) in
+/-- The hopping term `ψ†_x U_e ψ_y + h.c.` of the link `e` with the amplitude one. -/
+abbrev unitHop {L D : ℕ} [NeZero L] (r : (Fin D → ZMod L) ↪ ℕ) (e : (Fin D → ZMod L) × Fin D) :=
+  quarkTerm (n := Fin N) b (hypercubicTorus L D) (hypercubicSquares L D) (fun _ ↦ 0) (fun _ ↦ 1) r
+    (.inr e)
+
+/-- The constant of the states created by a hop. -/
+def hopConstant (N : ℕ) (K : ℝ) : ℝ :=
+  K * (Real.exp 4 * ((((4 * N ^ 2 + 1) ^ 4 : ℕ) : ℝ) ^ (5 * 4) * (2 * N * 1))) + 1
+
+/-- **The states `(ψ†_x U_e ψ_y + h.c.) Ψ_0`** are close to one factor times the states `Φ_e` in
+their scalar products with these. -/
+theorem IsMesonLink.exists_created_hop (hN : 2 ≤ N)
+    (hl : IsMesonLink μ T b ev o u₀ f) {L D : ℕ} [NeZero L] (hL : 3 ≤ L)
+    (r : (Fin D → ZMod L) ↪ ℕ) {a j M x K : ℝ} {s : (Fin D → ZMod L) → Bool}
+    (hm : IsFreeModel o (MatterSites.splitEnergy (fun _ ↦ a) ev u₀) (a * j) M s a
+        (fundamentalCasimir (Fin N)) ev (Fin N) T (hypercubicTorus L D) (a * j)) (hx : 0 ≤ x)
+    (hK : 0 ≤ K)
+    {Φ : (Fin D → ZMod L) × Fin D →
+      ConfigL2 ((Fin D → ZMod L) × Fin D ⊕ (Fin D → ZMod L)) (κ × Finset (Fin N))}
+    {Ω : ConfigL2 ((Fin D → ZMod L) × Fin D ⊕ (Fin D → ZMod L)) (κ × Finset (Fin N))}
+    (h : HasCreatedStates
+      (quarkHoleEnergy o (MatterSites.splitEnergy (fun _ ↦ a) ev u₀) s M (a * j))
+      quarkHoleSupport (a * j) (siteClass (hypercubicTorus L D) (hypercubicNeighbours L D))
+      (quarkHoleSpace b (hypercubicTorus L D) o (MatterSites.splitEnergy (fun _ ↦ a) ev u₀) (a * j)
+        M s (hypercubicNeighbours L D) r) 1 x K (2 * N * 1) (staggeredVacuum (Fin N) _ o s)
+      (mesonState b (hypercubicTorus L D) o s r) Φ (hopSites (hypercubicTorus L D)) Ω) :
+    ∃ ζ : ℂ, 1 / 2 ≤ ‖ζ‖ ∧ ‖ζ‖ ≤ 1 ∧ ∀ e e', ‖⟪Φ e, unitHop b r e' Ω⟫_ℂ -
+      if e = e' then ζ * ((Real.sqrt N : ℝ) : ℂ) else 0‖ ≤
+        x * hopConstant N K * Real.exp (-((hypercubicNeighbours L D).dist e.1 e'.1 / 4)) := by
+  classical
+  have : NeZero N := ⟨by omega⟩
+  have : Fact (1 < L) := ⟨by omega⟩
+  have : Nonempty κ := ⟨o⟩
+  have hU := specialUnitaryHom_mem_unitaryGroup (n := Fin N)
+  have hF := MatterLattice.isFermionMatter_fock_lattice (V := Fin D → ZMod L) hU
+  have hN0 : (0 : ℝ) < N := by exact_mod_cast (by omega : 0 < N)
+  have hJ := hm.pos
+  have hlt := fun g ↦ (hl.basis.isAdjoint_translations g).1
+  have hrt := fun g ↦ (hl.basis.isAdjoint_translations g).2
+  set B : ℝ := (((4 * N ^ 2 + 1) ^ 4 : ℕ) : ℝ) ^ (5 * 4) * (2 * N * 1) with hB
+  have hB0 : 0 ≤ B := by positivity
+  obtain ⟨ζ, h1, h2, H⟩ := h
+  refine ⟨ζ, h1, h2, fun e e' ↦ ?_⟩
+  have hclass : hopSites (hypercubicTorus L D) e' ∈
+      siteClass (hypercubicTorus L D) (hypercubicNeighbours L D) :=
+    fermionSites_mem_siteClass (plaq := hypercubicSquares L D)
+      links_mem_connectedLinks_hypercubicSquares
+      (fun e ↦ hypercubicNeighbours_adj_single e.1 e.2) (.inr e')
+  have hcard : (hopSites (hypercubicTorus L D) e').card ≤ 4 :=
+    card_fermionSites_le (fun p ↦ card_links_hypercubicSquares p) (.inr e')
+  have hnorm : ‖unitHop (N := N) b r e'‖ ≤ 2 * N * 1 := by
+    have h3 := hF.norm_fermionCoupling_le' (plaq := hypercubicSquares L D) (β := fun _ ↦ 0)
+      (t := fun _ ↦ 1) (B := 1) hl.unitary r (fun _ ↦ by simp) (fun _ ↦ by simp) (.inr e')
+    rwa [Fintype.card_fin] at h3
+  have hcol := hasColumn_quarkTerm_quarkHole (β := fun _ ↦ 0) (t := fun _ ↦ 1) (s := s) (M := M)
+    (Ji := a * j) r hU hl.unitary hl.label (fun _ ↦ hm.coupling_pos.ne') (fun _ _ ↦ rfl) hm.add_eq
+    (fun p ↦ (hypercubicSquares_nodup (L := L) (D := D) p).2) (by nlinarith) (.inr e') hnorm hcard
+  have h3 := H _ ⟨_, inl_mem_hopSites.2 rfl⟩ hclass _ ((mem_quarkHoleSpace r hclass).2
+    (quarkTerm_mem_freeSpace hlt hrt hU r hl.unitary (.inr e')))
+    (hF.isSelfAdjoint hl.unitary r (.inr e')) hnorm (B / (a * j)) (div_nonneg hB0 hJ.le)
+    (hasEnergyColumn_of_const hJ hB0 hcol) e
+  -- the states created from the state without energy
+  have h4 : unitHop b r e' (ketL2 (staggeredVacuum (Fin N) _ o s)) =
+      ((Real.sqrt N : ℝ) : ℂ) • mesonState b (hypercubicTorus L D) o s r e' := by
+    have h5 : hopAmplitude (hypercubicTorus L D) s (fun _ ↦ 1) e' = 1 := by
+      rw [hopAmplitude]; split_ifs <;> simp
+    rw [unitHop, quarkTerm_hop_eq (s := s) hU hl.unitary r e', h5, star_one, one_smul, one_smul,
+      _root_.add_apply, hm.downHop_vacuum r hU hl.unitary, add_zero,
+      hm.upHop_vacuum r hU hl.unitary, Fintype.card_fin]
+  rw [h4, inner_smul_right, orthonormal_iff_ite.1
+    (hm.orthonormal_mesonState r hU hl.unitary hl.basis)] at h3
+  refine (le_of_eq (congrArg _ ?_)).trans (h3.trans ?_)
+  · split_ifs <;> ring
+  have h6 : ((hypercubicNeighbours L D).dist e.1 e'.1 : ℝ) + 1 ≤
+      coverSize (siteClass (hypercubicTorus L D) (hypercubicNeighbours L D))
+        (hopSites (hypercubicTorus L D) e' ∪ hopSites (hypercubicTorus L D) e) := by
+    exact_mod_cast dist_lt_coverSize (Λ := siteLattice (hypercubicTorus L D)) (e := .inl e)
+      (e' := .inl e') (by rw [Fintype.card_sum]; exact Nat.le_add_left _ _)
+      (Finset.mem_union_right _ (inl_mem_hopSites.2 rfl))
+      (Finset.mem_union_left _ (inl_mem_hopSites.2 rfl))
+  have h7 : (0 : ℝ) ≤ (hypercubicNeighbours L D).dist e.1 e'.1 := Nat.cast_nonneg _
+  have h8 : ((hopSites (hypercubicTorus L D) e').card : ℝ) ≤ 4 := by exact_mod_cast hcard
+  rw [div_mul_cancel₀ _ hJ.ne', hopConstant, ← hB, mul_right_comm]
+  refine mul_le_mul (mul_le_mul_of_nonneg_left ?_ hx) (Real.exp_le_exp.2 (by linarith))
+    (Real.exp_pos _).le (by positivity)
+  gcongr
+  linarith
+
+/-- **The model on the torus**: the energies of quarks and holes, the local interaction above the
+state without energy, and the unperturbed band of the mesons with the gap `g₀ a`. -/
+theorem IsMesonLink.exists_model (hN : 2 ≤ N) (hT : IsColourBasis T)
+    (hl : IsMesonLink μ T b ev o u₀ f) {D : ℕ} (hD : 1 ≤ D) {ρ g₀ : ℝ} (hρ0 : 0 < ρ)
+    (hg1 : g₀ ≤ 3 * fundamentalCasimir (Fin N) - 2 * ρ)
+    (hg2 : g₀ ≤ 2 * (N - 1) * ρ - fundamentalCasimir (Fin N)) (hg3 : g₀ ≤ 2 * ρ)
+    (hg4 : g₀ ≤ fundamentalCasimir (Fin N)) {L : ℕ} [NeZero L] (hL : 3 ≤ L)
+    (r : (Fin D → ZMod L) ↪ ℕ) {a θ : ℝ} {s : (Fin D → ZMod L) → Bool}
+    {β : PlaquetteIndex L D → ℂ} {t : (Fin D → ZMod L) × Fin D → ℂ} (ha : 0 < a) (hθ : 0 < θ)
+    (hs : ∀ e, s ((hypercubicTorus L D).dst e) = !s ((hypercubicTorus L D).src e))
+    (hβ : ∀ p, ‖β p‖ ≤ θ) (ht : ∀ e, ‖t e‖ ≤ θ) :
+    IsFreeModel o (MatterSites.splitEnergy (fun _ ↦ a) ev u₀) (a * idleNumber N ρ) (ρ * a) s a
+      (fundamentalCasimir (Fin N)) ev (Fin N) T (hypercubicTorus L D) (a * idleNumber N ρ) ∧
+    (∃ v, IsLocalInteraction
+      (quarkHoleEnergy o (MatterSites.splitEnergy (fun _ ↦ a) ev u₀) s (ρ * a) (a * idleNumber N ρ))
+      quarkHoleSupport (a * idleNumber N ρ)
+      (siteClass (hypercubicTorus L D) (hypercubicNeighbours L D))
+      (quarkHoleSpace b (hypercubicTorus L D) o (MatterSites.splitEnergy (fun _ ↦ a) ev u₀)
+        (a * idleNumber N ρ) (ρ * a) s (hypercubicNeighbours L D) r)
+      (∑ i, couplingFamily b (hypercubicTorus L D) (hypercubicSquares L D) β t r i) v 1
+      (quarkHoleSize N (4 * N ^ 2) 4 (2 * D) * (θ / (a * idleNumber N ρ)))
+      (staggeredVacuum (Fin N) _ o s) (neutralSubspace b (hypercubicTorus L D) o s)) ∧
+    IsUnperturbedBand (neutralSubspace b (hypercubicTorus L D) o s) (quarkHoleTotal N ev o u₀ s ρ a)
+      (staggeredVacuum (Fin N) _ o s) (mesonState b (hypercubicTorus L D) o s r)
+      (2 * (ρ * a) + a * fundamentalCasimir (Fin N))
+      (2 * (ρ * a) + a * fundamentalCasimir (Fin N) + g₀ * a) ∧
+    IsSilent (∑ i, quarkTerm b (hypercubicTorus L D) (hypercubicSquares L D) β t r i)
+      (staggeredVacuum (Fin N) _ o s) (mesonState b (hypercubicTorus L D) o s r)
+      (hopSites (hypercubicTorus L D)) := by
+  classical
+  have : NeZero N := ⟨by omega⟩
+  have : Nontrivial (Fin N) := Fin.nontrivial_iff_two_le.2 hN
+  have : Fact (1 < L) := ⟨by omega⟩
+  have hU := specialUnitaryHom_mem_unitaryGroup (n := Fin N)
+  have hdet : ∀ g, (specialUnitaryHom (Fin N) g).det = 1 := fun g ↦
+    (Matrix.mem_specialUnitaryGroup_iff.1 g.property).2
+  have hcas := hT.sum_mul_self_eq_fundamentalCasimir
+  obtain ⟨hb, hu, htr, hUl⟩ := hl
+  obtain ⟨z₀, ζ, hζ, hz₀⟩ := exists_isPrimitiveRoot_specialUnitaryGroup (Fin N)
+  have hζ' : IsPrimitiveRoot (ζ : ℂ) (Fintype.card (Fin N)) := IsPrimitiveRoot.coe_units_iff.2 hζ
+  have hC : 0 < fundamentalCasimir (Fin N) := fundamentalCasimir_pos
+  set C := fundamentalCasimir (Fin N) with hCdef
+  have hN' : (2 : ℝ) ≤ N := by exact_mod_cast hN
+  set j := idleNumber N ρ with hj
+  have hj0 : 0 < j := by rw [hj, idleNumber]; positivity
+  have hjC : j ≤ C / 4 := by rw [hj, idleNumber]; linarith [min_le_left C ρ]
+  have hjρ : j ≤ ρ / 4 := by rw [hj, idleNumber]; linarith [min_le_right C ρ]
+  have hM : 0 < ρ * a := mul_pos hρ0 ha
+  -- the model
+  have hQm := isQuarkModel_splitEnergy (Λ := hypercubicTorus L D) (plaq := hypercubicSquares L D)
+    hb hC hu hcas hC ha (fun p ↦ (hypercubicSquares_nodup p).1)
+    (fun p ↦ by rw [card_links_hypercubicSquares]; omega)
+    (fun p p' ↦ MatterSites.links_hypercubicSquares_injective)
+  set u := MatterSites.splitEnergy (E := (Fin D → ZMod L) × Fin D) (fun _ ↦ a) ev u₀ with hudef
+  have hfree : IsFreeModel o u (a * j) (ρ * a) s a C ev (Fin N) T (hypercubicTorus L D) (a * j) :=
+    { vacuum := hQm.vacuum
+      pos := by positivity
+      le_electric := fun g e k hk ↦ le_trans (by nlinarith) (hQm.le_electric g e k hk)
+      add_eq := hQm.add_eq
+      casimir := hQm.casimir
+      flux_pos := hC
+      coupling_pos := ha
+      le_mass := by nlinarith
+      le_idle := le_rfl
+      bipartite := hs }
+  have hcomm := commute_splitEnergy (E := (Fin D → ZMod L) × Fin D) hb hT htr fun _ ↦ a
+  have hsp := hasSimplePlaquettes_torus (d := D) hL
+  obtain ⟨v, hloc⟩ := hfree.exists_isLocalInteraction (plaq := hypercubicSquares L D) (β := β)
+    (t := t) r hU hUl hb hcomm hu (fun _ _ ↦ rfl) (fun p ↦ (hypercubicSquares_nodup p).2)
+    (by nlinarith) hθ hβ ht (k := 4) (d := 2 * D)
+    (card_fermionSites_le fun p ↦ card_links_hypercubicSquares p)
+    (fun c ↦ by convert card_filter_fermionSites_hypercubicTorus_le hD c)
+    (Γ := hypercubicNeighbours L D) links_mem_connectedLinks_hypercubicSquares
+    fun e ↦ hypercubicNeighbours_adj_single e.1 e.2
+  rw [Fintype.card_fin] at hloc
+  have hband := hfree.isUnperturbedBand_mesonState r hU hUl hb hcomm hdet
+    (fun Y hY ↦ mem_range_scalar_of_commute_specialUnitary hY) hζ' hz₀ le_rfl
+    (fun e e' ↦ eq_of_ends_torus (s := s) (d := D) hL e e') (g := g₀ * a) (by nlinarith)
+    (by rw [Fintype.card_fin]; nlinarith) (by nlinarith) (by nlinarith)
+  exact ⟨hfree, ⟨v, hloc⟩, hband, hfree.isSilent_mesonState (β := β) (t := t) r hU hUl hb hsp⟩
+
 /-- **The band of the mesons with its second order.** The theorem `LGT.YangMills.exists_meson_band`,
 in terms of the energies of quarks and holes `d = ∑_i h_i`
 (`LGT.YangMills.MatterSites.quarkHoleEnergy`), and the following on the hopping matrix `t'`: up to
@@ -317,6 +523,9 @@ theorem IsMesonLink.exists_band (hN : 2 ≤ N) (hT : IsColourBasis T)
           (E 0 + (2 * ρ + fundamentalCasimir (Fin N)) * a + g * a) ∧
         (∀ k, k ≠ 0 → |E k - (E 0 + (2 * ρ + fundamentalCasimir (Fin N)) * a)| ≤
           K * (θ ^ 2 / a)) ∧
+        (∃ ζ : ℂ, 1 / 2 ≤ ‖ζ‖ ∧ ‖ζ‖ ≤ 1 ∧ ∀ e e', ‖⟪Φ e, unitHop b r e' (Ψ 0)⟫_ℂ -
+          if e = e' then ζ * ((Real.sqrt N : ℝ) : ℂ) else 0‖ ≤
+            K * (θ / a) * Real.exp (-((hypercubicNeighbours L D).dist e.1 e'.1 / 4))) ∧
         ∀ e e', ‖t' e e' - if e = e' then
               ((E 0 + (2 * ρ + fundamentalCasimir (Fin N)) * a : ℝ) : ℂ) else 0‖ ≤
             K * (θ ^ 2 / a) * Real.exp (-((hypercubicNeighbours L D).dist e.1 e'.1 / 4)) ∧
@@ -330,12 +539,9 @@ theorem IsMesonLink.exists_band (hN : 2 ≤ N) (hT : IsColourBasis T)
   have : NeZero N := ⟨by omega⟩
   have : Nontrivial (Fin N) := Fin.nontrivial_iff_two_le.2 hN
   have hU := specialUnitaryHom_mem_unitaryGroup (n := Fin N)
-  have hdet : ∀ g, (specialUnitaryHom (Fin N) g).det = 1 := fun g ↦
-    (Matrix.mem_specialUnitaryGroup_iff.1 g.property).2
   have hcas := hT.sum_mul_self_eq_fundamentalCasimir
+  have hl' := hl
   obtain ⟨hb, hu, htr, hUl⟩ := hl
-  obtain ⟨z₀, ζ, hζ, hz₀⟩ := exists_isPrimitiveRoot_specialUnitaryGroup (Fin N)
-  have hζ' : IsPrimitiveRoot (ζ : ℂ) (Fintype.card (Fin N)) := IsPrimitiveRoot.coe_units_iff.2 hζ
   -- the numbers
   have hC : 0 < fundamentalCasimir (Fin N) := fundamentalCasimir_pos
   have hCN : fundamentalCasimir (Fin N) = ((N : ℝ) ^ 2 - 1) / (2 * N) := by
@@ -372,72 +578,35 @@ theorem IsMesonLink.exists_band (hN : 2 ≤ N) (hT : IsColourBasis T)
     (mul_nonneg (Real.exp_pos 1).le (zero_le_one.trans (one_le_plaquetteSum D D)))
   set Qs := quarkHoleSize N (4 * N ^ 2) 4 (2 * D) with hQs
   have hQs0 : 0 < Qs := by rw [hQs, quarkHoleSize]; positivity
+  have hK₀ : 0 < hopConstant N K := by rw [hopConstant]; positivity
   refine ⟨min (a₁ * j / Qs) (g₀ * j / (2 * K * Qs * (2 * ρ + C + g₀))),
-    K * Real.exp 1 * Qs ^ 2 / j + K * Real.exp 1 * Qs ^ 3 / j ^ 2, min (g₀ / 2) δ₀, by positivity,
-    by positivity, lt_min (by positivity) hδ₀, ?_⟩
+    K * Real.exp 1 * Qs ^ 2 / j + K * Real.exp 1 * Qs ^ 3 / j ^ 2 + Qs / j * hopConstant N K,
+    min (g₀ / 2) δ₀, by positivity, by positivity, lt_min (by positivity) hδ₀, ?_⟩
   intro L _ hL r a θ s β t ha hθ hle hs hβ ht
+  set K₁ := K * Real.exp 1 * Qs ^ 2 / j + K * Real.exp 1 * Qs ^ 3 / j ^ 2 +
+    Qs / j * hopConstant N K with hK₁
   have : Fact (1 < L) := ⟨by omega⟩
   have hM : 0 < ρ * a := mul_pos hρ0 ha
   obtain ⟨n1, n2, n3, n4⟩ := meson_bounds (Y := 2 * ρ + C) hK hQs0 hj0 hY hg₀0 ha hθ hle
   -- the model
-  have hQm := isQuarkModel_splitEnergy (Λ := hypercubicTorus L D) (plaq := hypercubicSquares L D)
-    hb hC hu hcas hC ha (fun p ↦ (hypercubicSquares_nodup p).1)
-    (fun p ↦ by rw [card_links_hypercubicSquares]; omega)
-    (fun p p' ↦ MatterSites.links_hypercubicSquares_injective)
+  obtain ⟨hfree, ⟨v, hloc⟩, hband, hsil⟩ := hl'.exists_model hN hT hD hρ0 hg1 hg2 hg3 hg4 hL r ha hθ
+    hs hβ ht
+  rw [← hQs] at hloc
   set u := MatterSites.splitEnergy (E := (Fin D → ZMod L) × Fin D) (fun _ ↦ a) ev u₀ with hudef
-  have hfree : IsFreeModel o u (a * j) (ρ * a) s a C ev (Fin N) T (hypercubicTorus L D) (a * j) :=
-    { vacuum := hQm.vacuum
-      pos := by positivity
-      le_electric := fun g e k hk ↦ le_trans (by nlinarith) (hQm.le_electric g e k hk)
-      add_eq := hQm.add_eq
-      casimir := hQm.casimir
-      flux_pos := hC
-      coupling_pos := ha
-      le_mass := by nlinarith
-      le_idle := le_rfl
-      bipartite := hs }
-  have hcomm := commute_splitEnergy (E := (Fin D → ZMod L) × Fin D) hb hT htr fun _ ↦ a
-  have hsp := hasSimplePlaquettes_torus (d := D) hL
-  obtain ⟨v, hloc⟩ := hfree.exists_isLocalInteraction (plaq := hypercubicSquares L D) (β := β)
-    (t := t) r hU hUl hb hcomm hu (fun _ _ ↦ rfl) (fun p ↦ (hypercubicSquares_nodup p).2)
-    (by nlinarith) hθ hβ ht (k := 4) (d := 2 * D)
-    (card_fermionSites_le fun p ↦ card_links_hypercubicSquares p)
-    (fun c ↦ by convert card_filter_fermionSites_hypercubicTorus_le hD c)
-    (Γ := hypercubicNeighbours L D) links_mem_connectedLinks_hypercubicSquares
-    fun e ↦ hypercubicNeighbours_adj_single e.1 e.2
-  rw [Fintype.card_fin, ← hQs] at hloc
-  have hband := hfree.isUnperturbedBand_mesonState r hU hUl hb hcomm hdet
-    (fun Y hY ↦ mem_range_scalar_of_commute_specialUnitary hY) hζ' hz₀ le_rfl
-    (fun e e' ↦ eq_of_ends_torus (s := s) (d := D) hL e e') (g := g₀ * a) (by nlinarith)
-    (by rw [Fintype.card_fin]; nlinarith) (by nlinarith) (by nlinarith)
-  have hsil := hfree.isSilent_mesonState (β := β) (t := t) r hU hUl hb hsp
   have hsumV := sum_couplingFamily_apply (b := b) (Λ := hypercubicTorus L D)
     (plaq := hypercubicSquares L D) (β := β) (t := t) r Finset.univ
   have e1 : a * j * ((2 * ρ + C) / j) = 2 * (ρ * a) + a * C := by field_simp
   have e2 : a * j * ((2 * ρ + C) / j + g₀ / j) = 2 * (ρ * a) + a * C + g₀ * a := by field_simp
   have e3 : a * j * (δ₀ / j) = a * δ₀ := by field_simp
   have e4 : a * (2 * ρ + C) = 2 * (ρ * a) + a * C := by ring
-  -- the energies on the configurations that occur
-  have hsum : ∀ x : (Fin D → ZMod L) × Fin D ⊕ (Fin D → ZMod L) → κ × Finset (Fin N),
-      (∀ c, idleValue o ∅ c x = 1) → ∑ i, quarkHoleEnergy o u s (ρ * a) (a * j) i x =
-        MatterLattice.latticeEnergy ev (fun _ ↦ a) (pairMass N s (ρ * a)) x := fun x hx ↦ by
-    rw [sum_quarkHoleEnergy hfree.add_eq, Finset.sum_eq_zero fun c _ ↦ ite_eq_left (hx c), add_zero,
-      MatterLattice.latticeEnergy]
-    simp only [pairMass, Fintype.card_fin]
-  obtain ⟨Ψ, E, Φ, t', hI, hE, ht'⟩ := H (Sc := {x | ∀ c, idleValue o ∅ c x = 1})
+  obtain ⟨Ψ, E, Φ, t', hI, hE, hcr, ht'⟩ := H (2 * N * 1) (by positivity)
+    (Sc := {x | ∀ c, idleValue o ∅ c x = 1})
     (d' := idleEnergy ev (fun _ ↦ a) (pairMass N s (ρ * a))) hloc n1
-    (tendsto_idleEnergy (M₁ := ρ * a * N) ha (fun _ ↦ le_rfl) (fun v S ↦ by
-      have h1 : (S.card : ℝ) ≤ N := by
-        exact_mod_cast (Finset.card_le_univ S).trans (Fintype.card_fin N).le
-      have h2 : (0 : ℝ) ≤ S.card := Nat.cast_nonneg _
-      rw [pairMass]
-      split_ifs
-      · rw [abs_of_nonneg (mul_nonneg hM.le (by linarith))]
-        exact mul_le_mul_of_nonneg_left (by linarith) hM.le
-      · rw [abs_of_nonneg (mul_nonneg hM.le h2)]
-        exact mul_le_mul_of_nonneg_left h1 hM.le) hev0 hb.finite)
+    (tendsto_idleEnergy (M₁ := ρ * a * N) ha (fun _ ↦ le_rfl) (abs_pairMass_le hM.le)
+      hev0 hb.finite)
     (fun x hx ↦ by
-      rw [hsum x hx, idleEnergy, Finset.sum_eq_zero fun v _ ↦ ?_, add_zero]
+      rw [show ∑ i, quarkHoleEnergy o u s (ρ * a) (a * j) i x = _ from quarkHoleTotal_eq hx,
+        idleEnergy, Finset.sum_eq_zero fun v _ ↦ ?_, add_zero]
       rw [idleValue_inr_eq_one.1 (hx (.inr v)), hb.ev_vacuum])
     (fun ψ hψ x hx ↦ by
       obtain ⟨c, hc⟩ := not_forall.1 hx
@@ -447,28 +616,25 @@ theorem IsMesonLink.exists_band (hN : 2 ≤ N) (hT : IsColourBasis T)
       exact hiso ha hfree.add_eq x) rfl (by rw [e1, e2]; exact hband)
     (by rw [hsumV]; exact hsil) sum_bandDecay_hopSites_le
   rw [hsumV] at hI ht'
-  have hexp : 1 ≤ Real.exp 1 := Real.one_le_exp zero_le_one
-  have k1 : K * Real.exp 1 * Qs ^ 2 / j ≤
-      K * Real.exp 1 * Qs ^ 2 / j + K * Real.exp 1 * Qs ^ 3 / j ^ 2 :=
-    le_add_of_nonneg_right (by positivity)
-  have k2 : K * Real.exp 1 * Qs ^ 3 / j ^ 2 ≤
-      K * Real.exp 1 * Qs ^ 2 / j + K * Real.exp 1 * Qs ^ 3 / j ^ 2 :=
-    le_add_of_nonneg_left (by positivity)
+  have hpu : ∀ x, (∀ i, quarkHoleEnergy (n := Fin N) o u s (ρ * a) (a * j) i x = 0) →
+      x = staggeredVacuum (Fin N) _ o s := fun x hx ↦ funext fun c ↦
+    hfree.eq_staggeredVacuum Finset.univ x (fun i _ ↦ hx i) c (Finset.mem_univ c)
+  replace hcr := hcr hpu
+  obtain ⟨ζ, hζ₁, hζ₂, hcr⟩ := hl'.exists_created_hop (M := ρ * a) (x := Qs * (θ / (a * j)))
+    (K := K) (Φ := Φ) (Ω := Ψ 0) hN hL r hfree (by positivity) hK.le hcr
+  have k0 : 0 ≤ Qs / j * hopConstant N K := by positivity
+  have k0' : 0 ≤ K * Real.exp 1 * Qs ^ 2 / j := by positivity
+  have k0'' : 0 ≤ K * Real.exp 1 * Qs ^ 3 / j ^ 2 := by positivity
+  have k1 : K * Real.exp 1 * Qs ^ 2 / j ≤ K₁ := by linarith
+  have k2 : K * Real.exp 1 * Qs ^ 3 / j ^ 2 ≤ K₁ := by linarith
   have e5 : 2 * (ρ * a) + a * C = (2 * ρ + C) * a := by ring
-  -- the decay factors
-  have hdec : ∀ e e' : (Fin D → ZMod L) × Fin D, bandDecay (siteClass (hypercubicTorus L D)
-      (hypercubicNeighbours L D)) 1 (hopSites (hypercubicTorus L D)) e e' ≤
-        Real.exp 1 * Real.exp (-((hypercubicNeighbours L D).dist e.1 e'.1 / 4)) := fun e e' ↦ by
-    refine (bandDecay_hopSites_le e e').trans_eq ?_
-    congr 2
-    ring
   have hsq : ∀ e e' : (Fin D → ZMod L) × Fin D,
       K * (a * j * (Qs * (θ / (a * j))) ^ 2) * bandDecay (siteClass (hypercubicTorus L D)
         (hypercubicNeighbours L D)) 1 (hopSites (hypercubicTorus L D)) e e' ≤
-          (K * Real.exp 1 * Qs ^ 2 / j + K * Real.exp 1 * Qs ^ 3 / j ^ 2) * (θ ^ 2 / a) *
+          K₁ * (θ ^ 2 / a) *
             Real.exp (-((hypercubicNeighbours L D).dist e.1 e'.1 / 4)) := fun e e' ↦ by
     rw [n3 K]
-    refine (mul_le_mul_of_nonneg_left (hdec e e') (by positivity)).trans ?_
+    refine (mul_le_mul_of_nonneg_left (bandDecay_hopSites_le' e e') (by positivity)).trans ?_
     calc _ = K * Real.exp 1 * Qs ^ 2 / j * (θ ^ 2 / a) *
           Real.exp (-((hypercubicNeighbours L D).dist e.1 e'.1 / 4)) := by ring
       _ ≤ _ := by gcongr
@@ -476,6 +642,7 @@ theorem IsMesonLink.exists_band (hN : 2 ≤ N) (hT : IsColourBasis T)
   simp only [mesonSecondForm, quarkHoleTotal]
   rw [e5]
   refine ⟨hfree, fun x ↦ ?_, Ψ, E, Φ, t', hI.mono ?_, fun k hk ↦ ?_,
+    ⟨ζ, hζ₁, hζ₂, fun e e' ↦ (hcr e e').trans (mul_le_mul_of_nonneg_right ?_ (Real.exp_pos _).le)⟩,
     fun e e' ↦ ⟨(ht' e e').1.trans (hsq e e'), (ht' e e').2.1.trans (hsq e e'),
       (ht' e e').2.2.trans ?_⟩⟩
   · have h1 := hiso (s := s) ha hfree.add_eq x
@@ -489,12 +656,16 @@ theorem IsMesonLink.exists_band (hN : 2 ≤ N) (hT : IsColourBasis T)
     refine h1.trans (mul_le_mul_of_nonneg_right (le_trans ?_ k1)
       (by positivity : 0 ≤ θ ^ 2 / a))
     gcongr
-    exact le_mul_of_one_le_right hK.le hexp
+    exact le_mul_of_one_le_right hK.le (Real.one_le_exp zero_le_one)
+  · have h1 : Qs / j * hopConstant N K ≤ K₁ := by linarith
+    calc _ = Qs / j * hopConstant N K * (θ / a) := by field_simp
+      _ ≤ _ := by gcongr
   · rw [n4 K]
-    refine (mul_le_mul_of_nonneg_left (hdec e e') (by positivity)).trans ?_
+    refine (mul_le_mul_of_nonneg_left (bandDecay_hopSites_le' e e') (by positivity)).trans ?_
     calc _ = K * Real.exp 1 * Qs ^ 3 / j ^ 2 * (θ ^ 3 / a ^ 2) *
           Real.exp (-((hypercubicNeighbours L D).dist e.1 e'.1 / 4)) := by ring
-      _ ≤ _ := by gcongr
+      _ ≤ _ := mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right k2 (by positivity))
+          (Real.exp_pos _).le
 
 omit [MeasurableSpace (specialUnitaryGroup (Fin N) ℂ)]
   [BorelSpace (specialUnitaryGroup (Fin N) ℂ)] in
@@ -531,15 +702,7 @@ theorem isIsolatedBand_staggered {L D : ℕ} [NeZero L] {a ρ : ℝ}
     refine Finset.sum_congr rfl fun v _ ↦ ?_
     rw [pairMass, hms]
     split_ifs <;> ring
-  have h3 : ∑ i, quarkHoleEnergy o (MatterSites.splitEnergy (fun _ ↦ a) ev u₀) s (ρ * a)
-      (a * idleNumber N ρ) i x =
-        MatterLattice.latticeEnergy ev (fun _ ↦ a) (pairMass N s (ρ * a)) x := by
-    rw [sum_quarkHoleEnergy (a₀ := a) (ev := ev) (fun e k ↦ by
-      change a * (ev k - u₀ k) + a * u₀ k = _
-      ring),
-      Finset.sum_eq_zero fun c _ ↦ ite_eq_left (hx' c), add_zero, MatterLattice.latticeEnergy]
-    simp only [pairMass, Fintype.card_fin]
-  rw [quarkHoleTotal, h3, MatterLattice.latticeEnergy, MatterLattice.latticeEnergy, h2]
+  rw [quarkHoleTotal_eq hx', MatterLattice.latticeEnergy, MatterLattice.latticeEnergy, h2]
   ring
 
 omit [MeasurableSpace (specialUnitaryGroup (Fin N) ℂ)]
@@ -587,7 +750,8 @@ theorem exists_meson_band {N : ℕ} (hN : 2 ≤ N)
       IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup T b ev o
         (fundamentalCasimir (Fin N)) ∧
       ∃ x₀ K g : ℝ, 0 < x₀ ∧ 0 < K ∧ 0 < g ∧
-        2 * (K * x₀ ^ 2) ≤ min g (2 * ρ + fundamentalCasimir (Fin N)) ∧ ∀ {L : ℕ} [NeZero L], 3 ≤ L →
+        2 * (K * x₀ ^ 2) ≤ min g (2 * ρ + fundamentalCasimir (Fin N)) ∧
+        ∀ {L : ℕ} [NeZero L], 3 ≤ L →
         ∀ (r : (Fin D → ZMod L) ↪ ℕ) {a θ : ℝ} {m : (Fin D → ZMod L) → ℝ}
           {β : PlaquetteIndex L D → ℂ} {t : (Fin D → ZMod L) × Fin D → ℂ} {Q : ℕ},
         0 < a → 0 < θ → θ ≤ x₀ * a → IsStaggeredMass L D (ρ * a) m → (∀ p, ‖β p‖ ≤ θ) →
@@ -622,7 +786,7 @@ theorem exists_meson_band {N : ℕ} (hN : 2 ≤ N)
   replace hle := hle.trans (mul_le_mul_of_nonneg_right hx₁₀ ha.le)
   obtain ⟨s, hms, hs, hB⟩ := hm.exists_colour (N := N) (by omega) (mul_pos hρ0 ha) hD
   obtain rfl := vacuumQuarks_of_half hB hQ
-  obtain ⟨-, -, Ψ, E, Φ, t', hI, hE, ht'⟩ := H hL r ha hθ hle hs hβ ht
+  obtain ⟨-, -, Ψ, E, Φ, t', hI, hE, -, ht'⟩ := H hL r ha hθ hle hs hβ ht
   refine ⟨Ψ, _, Φ, _, (isIsolatedBand_staggered hms hI).mono (le_of_eq (by ring)),
     fun k hk ↦ ?_, fun e e' ↦ ?_⟩
   · refine le_of_eq_of_le (congrArg _ ?_) (hE k hk)

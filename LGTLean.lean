@@ -331,12 +331,14 @@ import LGTLean.Examples.MasslessWalls
 import LGTLean.Examples.MatterClustering
 import LGTLean.Examples.MatterLatticePlanar
 import LGTLean.Examples.MesonBand
+import LGTLean.Examples.MesonEnergies
 import LGTLean.Examples.MesonFlatBand
 import LGTLean.Examples.MesonGap
 import LGTLean.Examples.MesonHopping
 import LGTLean.Examples.MesonLabels
 import LGTLean.Examples.MesonReference
 import LGTLean.Examples.MesonStates
+import LGTLean.Examples.MesonTranslation
 import LGTLean.Examples.MesonVector
 import LGTLean.Examples.MetastableString
 import LGTLean.Examples.MetastableStringTorus

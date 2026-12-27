@@ -41,7 +41,8 @@ open RepFunctions GaugeSystem
 antisymmetric products of the `w_{ij}`, which commute with the `X` and `Y`. -/
 theorem sandwich_sum_sq_eq_zero {n R S : Type*} [Fintype n] [Ring R] [Ring S]
     (h2 : ∀ x : R, x = -x → x = 0) (ν : S →+* R) {w : n → n → S} {X Y : n → R} {A Q : S}
-    (hcX : ∀ B i, Commute (ν B) (X i)) (hcY : ∀ B i, Commute (ν B) (Y i)) (hXX : ∀ i j, X i * X j = -(X j * X i))
+    (hcX : ∀ B i, Commute (ν B) (X i)) (hcY : ∀ B i, Commute (ν B) (Y i))
+    (hXX : ∀ i j, X i * X j = -(X j * X i))
     (hYX : ∀ i j, Y i * X j = -(X j * Y i))
     (hA : ∀ i j k l, A * (w i j * w k l) * Q = A * (w k j * w i l) * Q) :
     ν A * ((∑ i, ∑ j, ν (w i j) * (X i * Y j)) *
