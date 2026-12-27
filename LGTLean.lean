@@ -1649,6 +1649,7 @@ import LGTLean.Net.CompactResolvent
 import LGTLean.Net.ConditionalProjection
 import LGTLean.Net.ConfigurationSpace
 import LGTLean.Net.ConnectedColouring
+import LGTLean.Net.ContourConnected
 import LGTLean.Net.ControlledEntropy
 import LGTLean.Net.ConvergentPotentials
 import LGTLean.Net.ConvolutionPower

@@ -230,16 +230,48 @@ Nothing here is on gaps, on the number of the ground states, or on the string te
 * The `q²` levels with exponentially small distances for all `a < a_c`, one gapped ground state for all `a > a_c`, and both at `a_c`. Away from the transition by a fixed amount an expansion should do; up to it one needs the theory of Pirogov and Sinai, with metastable free energies, in continuous time. The theorem of C. Borgs, R. Kotecký and D. Ueltschi (Commun. Math. Phys. 181 (1996), abstract read) is of this type, for small quantum perturbations of a classical Hamiltonian. `P_e` and `Q_p` do not commute, but `‖P_e Q_p‖ = q^{-1/2}`, so the two families are nearly orthogonal, and a version of that theory should apply. I did not find it stated for this model.
 * The rate at which `a_c(L)` converges, `q₀` of a realistic size.
 
-### 4.1 The levels up to the corner (a plan)
+### 4.1 The levels up to the corner, for abelian groups (argument on paper)
 
-**Status: a plan, not a proof.** Let `G` be abelian, `q` large and `b > b_c`, the side with flat plaquettes. The sharpness of the transition of the random clusters (`Net/SpaceTimeSharpness.lean`) gives exponential decay on the whole side of its own critical point where the clusters are finite. By itself it does not say that this point is `b_c`: just after `b_c` the corner gives only a small density of the excited plaquettes, and not the absence of long connections. The contours of 3.6 should give exponential decay directly, for every `b > b_c`:
+**Status: an argument on paper, written in December 2026 and not checked by a second reader; only step 3 is in Lean.** `G` is abelian, `q` is large and `b > b_c`, the side with flat plaquettes. *Claim: the connections in the clusters of the dual Potts model decay exponentially, `LGT.SpaceTime.Decays`, at every `b > b_c`.* Then the critical point of the clusters is not on this side of the corner.
 
-1. *Nearly no flat plaquettes is exponentially improbable.* Let `b_c < b' < b`. By the slopes of the pressure `f`, `ρ_b(Y ≤ 1/4) ≤ exp(-V((3/4 - ε)(b - b') - o(1)))`, since `∫_{y ≤ 1/4} e^{bVy} dν ≤ e^{(b-b')V/4} Z(b')`.
-2. *Some cell is ordered*, up to a probability `e^{-cV}`: if none is and `Y > 1/4`, at least a fixed part of all cells is bad, and the chessboard estimate bounds this by `2^V u^{cV}`.
-3. *Contours.* If the cell at `0` is in a connected set of cells that are not ordered, with a diameter of at least `R`, and some cell is ordered, there is a connected set of at least `cR` bad cells near it, or one of at least `cL` that goes around the torus. This has at most the probability `C (C u^{c})^R + L³ (C u^{c})^L`.
-4. So connections by cells that are not ordered decay exponentially, for each `b > b_c`, uniformly in `L`. The clusters of the dual Potts model between two distant points need such a connection, up to a step that has to be written: in an ordered cell the clusters can still have pieces.
+Sharpness alone (`Net/SpaceTimeSharpness.lean`) does not give this. Near `b_c` a small density of the excited plaquettes does not exclude clusters that are infinite and thin, and the one small number that `LGT.UniformSharpness.exists_decay` needs has to be smaller than a bound that tends to zero for `b → b_c`. So `θ_N ≤ 1/(K N)` is needed at some large `N`, with `K` depending on `b - b_c`.
 
-What then has to follow from the decay, the `q²` lowest levels at exponentially small distances and a gap above them, is the argument of `z2_two_fields.md` and `abelian_groups_topological_order.md`, for `ℤ₂` in Lean and for other abelian groups on paper. The other side, `b < b_c`, needs the same with ordered and disordered cells exchanged. The rates depend on `b - b_c` only through the volumes from which step 1 is useful. **At `b_c` itself nothing follows**: the number of the ground states there, and gaps above them, need the balance of two metastable phases at finite `L`, that is Pirogov–Sinai theory.
+**Step 1. The clusters in the gauge theory.** Expand `x + 1{g' = g}` for each link and slot, and `w⁴ = 1 + (w⁴ - 1)` for each flat plaquette and time. This is a joint law of the values `g`, of the *cuts* of the links, and of a set of *marks* on flat plaquettes. Summed over `g` it is the law of the dual clusters: a cut of the link `e` is an open bond in space between the two plaquettes at `e`, a mark on `p` is a closed bond in time at `p`. Given `g`, all choices are independent: a link that changes has a cut, one that does not has a hidden cut with the probability `x/(1 + x)`, and a flat plaquette has a mark with the probability `1 - w^{-4}`.
+
+**Step 2. Calm and wild cells.** This is the step that was open: *what the clusters do in ordered cells*. A cell `(p, n)` is
+
+* *calm* if in its slab the four links have no cut and `p` has a mark (so `p` is flat during the slab);
+* *wild* if the four values at the two ends of the slab are different, and `p` is never flat in the slab;
+* *bad* otherwise.
+
+A path of open bonds that enters a calm cell cannot leave it. It cannot cross a link without a cut, nor pass the mark. So a connection from `0` to the distance `n` goes through a chain of cells that are not calm, up to its two end cells. Calm and wild cells are never neighbours. Sets `X` of bad cells have at most the probability `(C u^{c})^{|X|}`: the new cases have the reasons of Lemma 3.5. Equal values at the two ends with a change between are (α) or (δ₂). A plaquette that is flat only inside the slab, while all four links change, is (α). Hidden cuts have the probability `O(log q / q)` for each link and slab, and a flat plaquette without a mark in a slab at most `q^{-4}`, both independently given `g`. The chessboard estimate holds, since the kinds of cells are symmetric under all reflections.
+
+**Step 3. Contours are connected** (Lean: `LGT.Contour.boundary_connected`, `Net/ContourConnected.lean`; the count of the contours is not in Lean). Let `C` be a connected set of cells in a box and `D` a connected component of its complement in the box. The set of the faces between them is connected by the relation "both at one square of four cells". *Proof.* A union `S` of classes of this relation defines a `ℤ₂`-field on the pairs of neighbours, `1` on `S`. Each square has an even number of faces between `D` and its complement, and either all or none of them are in `S`; so the field has no flux. In a box it is a gradient, `ψ(x) + ψ(y)`. It vanishes inside `C` and inside `D`, so `ψ` is constant on each, and `S` is empty or everything. ∎ So there are at most `C^k` contours of `k` faces through a given face. In a contour between calm cells and others the cells on the outer side are bad.
+
+**Step 4. The sea is calm.** Let `V` be the number of cells of the torus. Up to a probability `V^{-2}` all contours have at most `K log V` faces. Then the cells outside all contours are of one kind, calm or not calm. Let `F` be the event that they are not calm. *To show: `ρ(F) → 0` for `V → ∞`, at every fixed `b > b_c`.*
+
+* `ρ(Y ≤ 1/4) → 0` by the slopes of the pressure `f`: for `b_c < b' < b` it is at most `exp(-V'((3/4 - ε)(b - b') - o(1)))`, `V'` the volume in units of energy, since `∫_{y ≤ 1/4} e^{bV'y} dν ≤ e^{(b - b')V'/4} Z(b')`.
+* If `Y > 1/4`, the calm and the bad cells together are at least `V/4` cells. At least `V/8` bad cells have at most the probability `2^V (C u^c)^{V/8}`.
+* There remain `F` and at least `V/8` calm cells. Each calm cell is inside an outermost contour, and a contour of `k ≤ K log V` faces has at most `k³` cells inside. For `λ = c/(K log V)²` the expectation of `e^{λ · #(cells inside outermost contours)}` on `F` is at most `Π_γ (1 + (e^{λ|γ|³} - 1) u'^{|γ|}) ≤ exp(λ V C u')`: expand the product over the outermost contours, and use the bound of step 2 for the bad cells of all contours in a term together. So the probability is at most `exp(-λ V (1/8 - C u')) → 0`.
+
+This is where `b > b_c` is used, and it is needed in full: the two-point bound (3.7) gives only that `ρ(F)` is small, not that it vanishes.
+
+**Step 5. Decay on the torus.** Outside of `F`, if `0` is joined to the distance `n`, the chain of step 2 leads to a contour of at least `cn` faces around it. So `ρ(0 joined to the distance n) ≤ (C u^c)^n + o(1)`, `V → ∞` at fixed `n`, uniformly in the number of the time steps.
+
+**Step 6. From the torus to the wired boundary.** `θ_N` has a wired boundary at `2N`, and dominates the torus. Along the curve `(a e^t, b e^{-t})` all odds are proportional to `e^t`, so `log Z` is convex in `t`, and its derivative is the mean number of the open bonds. The pressures with the two boundary conditions have the same limit. This limit is differentiable for all `t` but countably many, and there the densities of the open bonds agree in the limit. Since one law dominates the other, the probabilities of all local events then agree too. So at such a `t`, for the wired box of radius `R → ∞`, the probability of a connection to the distance `n` is at most `(C u^c)^n`. If there were no decay at a slightly smaller `t`, `LGT.SpaceTime.exists_longRange_of_not_decays` would bound it from below by a number that does not depend on `n` and `R`. **So there is decay at every `b > b_c`.** ∎
+
+*What follows.* The `q²` lowest levels, one in each flux sector, with a uniform gap above them, are to be derived from `Decays` by the argument for `ℤ₂`; this is work in progress in Lean and is not assumed here.
+
+*The weakest step* is step 4: the large deviations of the contours, on a torus and with the definition of "outermost". Step 2 changes the definition of the bad cells, so the chessboard estimate and the sum over the histories have to be done again with the new cases. The other steps are standard.
+
+### 4.2 The other side, `b < b_c` (a plan)
+
+**Status: a plan, not a proof.** The same argument with calm and wild exchanged gives a wild sea at every `b < b_c`. One has to call a cell wild only if all four links have a cut in the slab and `p` has no mark, so that it separates the constraints of its two sides. Two consequences are expected.
+
+* *One lowest level with a uniform gap.* Correlations between the times `0` and `t` need a chain of cells that are not wild, so they are at most `L² (C u^c)^{ct}` for fixed `L` and large `t`. The factor `L²` does not matter for the gap at fixed `L`, so the gap is bounded from below uniformly in `L`. Missing is the inequality between truncated correlations and such chains.
+* *String tension.* The ratio of the partition functions of two flux sectors is a probability that no cluster winds around the torus. This needs a surface of cells that are not wild with an area of at least `c L T`. On both of its sides there are bad cells, so the energy of a sector with flux is higher by at least `σ L`. Missing is the bound for `T → ∞` at fixed `L`, where the event `F` of step 4 can occur somewhere in time.
+
+**At `b_c` itself nothing follows**: the number of the ground states there, and gaps above them, need the balance of two metastable phases at finite `L`, that is Pirogov–Sinai theory.
 
 ## 5. Literature
 
