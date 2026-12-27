@@ -231,6 +231,7 @@ import LGTLean.Examples.HalfFillingRing
 import LGTLean.Examples.HiggsStringBreaking
 import LGTLean.Examples.HistoryBadCells
 import LGTLean.Examples.HistoryChessboard
+import LGTLean.Examples.HistoryClusters
 import LGTLean.Examples.HistoryCoexistence
 import LGTLean.Examples.HistoryPressure
 import LGTLean.Examples.HistoryTwoTimes
@@ -1994,6 +1995,7 @@ import LGTLean.Net.PottsTrace
 import LGTLean.Net.PottsTransition
 import LGTLean.Net.PottsWindow
 import LGTLean.Net.PressureJump
+import LGTLean.Net.ProductBlocks
 import LGTLean.Net.ProductDomination
 import LGTLean.Net.ProductFormula.AlternatingSchedule
 import LGTLean.Net.ProductFormula.Basic
