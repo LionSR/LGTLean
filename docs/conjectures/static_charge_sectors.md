@@ -178,7 +178,7 @@ For small `J` this is open: one needs `E_m(s') ≥ ε_m` for three charges, a mo
 
 | | | |
 |---|---|---|
-| `|⟨μ_A⟩_J| ≤ ⟨μ_A⟩` | `LGT.Ising.abs_signedMean_spin_le` | `Net/SignedInfluence.lean` |
+| `\|⟨μ_A⟩_J\| ≤ ⟨μ_A⟩` | `LGT.Ising.abs_signedMean_spin_le` | `Net/SignedInfluence.lean` |
 | Lemma 1, with the sum of the magnetizations | `LGT.Ising.abs_signedMean_sub_le_magnetization`, `LGT.Ising.abs_signedMean_mul_sub_le_magnetization` | `Net/SignedInfluence.lean` |
 | a rate of decay in time is a bound for the gap | `LGT.eigenvalue_le_of_clustering`, `LGT.exists_fixedMean_le` | `Examples/ClusteringGap.lean` |
 | Theorem 1 | `LGT.Ising.graphMatrix_gap`, `LGT.Ising.graphMatrix_gap_of_gap` | `Examples/SignedIsingGap.lean` |
