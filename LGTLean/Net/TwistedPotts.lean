@@ -79,6 +79,29 @@ theorem bondProj_apply (γ : K × K) (e : (ZMod M × ZMod N) × Bool)
     (φ : (ZMod M × ZMod N → K) → ℂ) (s : ZMod M × ZMod N → K) :
     bondProj γ e φ s = if ratio s e * seam γ e = 1 then φ s else 0 := rfl
 
+open scoped Classical in
+/-- The projection on the configurations with an ordered bond `e`, for any twists `t` of the
+bonds. -/
+def linkProj (t : (ZMod M × ZMod N) × Bool → K) (e : (ZMod M × ZMod N) × Bool) :
+    Module.End ℂ ((ZMod M × ZMod N → K) → ℂ) where
+  toFun φ s := if ratio s e * t e = 1 then φ s else 0
+  map_add' φ φ' := by
+    funext s
+    simp only [Pi.add_apply]
+    split_ifs <;> simp
+  map_smul' c φ := by
+    funext s
+    simp only [Pi.smul_apply, smul_eq_mul, RingHom.id_apply]
+    split_ifs <;> simp
+
+open scoped Classical in
+theorem linkProj_apply (t : (ZMod M × ZMod N) × Bool → K) (e : (ZMod M × ZMod N) × Bool)
+    (φ : (ZMod M × ZMod N → K) → ℂ) (s : ZMod M × ZMod N → K) :
+    linkProj t e φ s = if ratio s e * t e = 1 then φ s else 0 := rfl
+
+theorem linkProj_seam (γ : K × K) (e : (ZMod M × ZMod N) × Bool) :
+    linkProj (seam γ) e = bondProj γ e := rfl
+
 variable [Fintype K]
 
 /-- The mean over the values of the spin at `v`. -/
@@ -98,16 +121,29 @@ theorem siteMean_apply (v : ZMod M × ZMod N) (φ : (ZMod M × ZMod N → K) →
 
 variable [NeZero M] [NeZero N]
 
+/-- **The Potts Hamiltonian with the twists `t` of the bonds**, on all functions of the spins. -/
+def linkHamiltonian (t : (ZMod M × ZMod N) × Bool → K) (a b : ℂ) :
+    Module.End ℂ ((ZMod M × ZMod N → K) → ℂ) :=
+  a • ∑ e, (1 - linkProj t e) + b • ∑ v, (1 - siteMean v)
+
+theorem linkHamiltonian_apply (t : (ZMod M × ZMod N) × Bool → K) (a b : ℂ)
+    (φ : (ZMod M × ZMod N → K) → ℂ) (s : ZMod M × ZMod N → K) : linkHamiltonian t a b φ s =
+      a * ∑ e, (φ s - linkProj t e φ s) + b * ∑ v, (φ s - siteMean v φ s) := by
+  simp only [linkHamiltonian, LinearMap.add_apply, LinearMap.smul_apply, LinearMap.sum_apply,
+    LinearMap.sub_apply, one_apply_eq_self, Pi.add_apply, Pi.smul_apply, Finset.sum_apply,
+    Pi.sub_apply, smul_eq_mul]
+
 /-- **The Potts Hamiltonian with the twist `γ`**, on all functions of the spins. -/
 def hamiltonian (γ : K × K) (a b : ℂ) : Module.End ℂ ((ZMod M × ZMod N → K) → ℂ) :=
   a • ∑ e, (1 - bondProj γ e) + b • ∑ v, (1 - siteMean v)
 
+theorem linkHamiltonian_seam (γ : K × K) (a b : ℂ) :
+    linkHamiltonian (M := M) (N := N) (seam γ) a b = hamiltonian γ a b := rfl
+
 theorem hamiltonian_apply (γ : K × K) (a b : ℂ) (φ : (ZMod M × ZMod N → K) → ℂ)
     (s : ZMod M × ZMod N → K) : hamiltonian γ a b φ s =
-      a * ∑ e, (φ s - bondProj γ e φ s) + b * ∑ v, (φ s - siteMean v φ s) := by
-  simp only [hamiltonian, LinearMap.add_apply, LinearMap.smul_apply, LinearMap.sum_apply,
-    LinearMap.sub_apply, one_apply_eq_self, Pi.add_apply, Pi.smul_apply, Finset.sum_apply,
-    Pi.sub_apply, smul_eq_mul]
+      a * ∑ e, (φ s - bondProj γ e φ s) + b * ∑ v, (φ s - siteMean v φ s) :=
+  linkHamiltonian_apply (seam γ) a b φ s
 
 /-- The functions that are invariant under the global group. -/
 def invariant (K : Type*) [CommGroup K] (M N : ℕ) :
@@ -117,10 +153,11 @@ def invariant (K : Type*) [CommGroup K] (M N : ℕ) :
   zero_mem' _ _ := rfl
   smul_mem' c φ h k s := by rw [Pi.smul_apply, Pi.smul_apply, h]
 
-theorem hamiltonian_mem_invariant (γ : K × K) (a b : ℂ) {φ : (ZMod M × ZMod N → K) → ℂ}
-    (h : φ ∈ invariant K M N) : hamiltonian γ a b φ ∈ invariant K M N := fun k s ↦ by
-  have h1 : ∀ e, bondProj γ e φ (fun v ↦ k * s v) = bondProj γ e φ s := fun e ↦ by
-    rw [bondProj_apply, bondProj_apply, ratio_mul, h k s]
+theorem linkHamiltonian_mem_invariant (t : (ZMod M × ZMod N) × Bool → K) (a b : ℂ)
+    {φ : (ZMod M × ZMod N → K) → ℂ} (h : φ ∈ invariant K M N) :
+    linkHamiltonian t a b φ ∈ invariant K M N := fun k s ↦ by
+  have h1 : ∀ e, linkProj t e φ (fun v ↦ k * s v) = linkProj t e φ s := fun e ↦ by
+    rw [linkProj_apply, linkProj_apply, ratio_mul, h k s]
   have h2 : ∀ v, siteMean v φ (fun v ↦ k * s v) = siteMean v φ s := fun v ↦ by
     rw [siteMean_apply, siteMean_apply]
     congr 1
@@ -132,8 +169,12 @@ theorem hamiltonian_mem_invariant (γ : K × K) (a b : ℂ) {φ : (ZMod M × ZMo
     · subst hv
       simp
     · simp [update_of_ne hv]
-  rw [hamiltonian_apply, hamiltonian_apply, h k s]
+  rw [linkHamiltonian_apply, linkHamiltonian_apply, h k s]
   simp only [h1, h2]
+
+theorem hamiltonian_mem_invariant (γ : K × K) (a b : ℂ) {φ : (ZMod M × ZMod N → K) → ℂ}
+    (h : φ ∈ invariant K M N) : hamiltonian γ a b φ ∈ invariant K M N :=
+  linkHamiltonian_mem_invariant (seam γ) a b h
 
 omit [Fintype K] in
 /-- **The ratios determine the spins** up to a global multiplication. -/

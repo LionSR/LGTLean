@@ -25,7 +25,7 @@ space with `s / m`.
   for all `0 < a ≤ a'` and `0 ≤ s ≤ h₀`, all these numbers of time steps, all boxes and all
   elements `i` the probability that `i` is open changes by at most `C w(i) e^{-θ d(i)}`, if the
   links in the surface of the box are fixed instead of free**, `d(i)` the distance from the surface
-  and `w(i)` of the order of `1/m`.
+  and `w(i)` of the order of `1/m` in the interior and `1` in the surface.
 
 No relation to the Hamiltonian is proved in this file.
 -/

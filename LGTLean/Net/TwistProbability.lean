@@ -99,18 +99,48 @@ section Twist
 
 variable {K : Type*} [CommGroup K]
 
-/-- The spins in the column of a open cell are equal. -/
-theorem column_eq {γ : Fin d → K} {O : Finset (Bond d M (S * r))} {g : Vertex d M (S * r) → K}
-    (hg : IsTwisted γ O g) {x : Vertex d M S} (hx : IsOpenCell r x O) {j : ℕ} (hj : j < r) :
+/-- The spins in the column of an open cell are equal. -/
+theorem column_eq {c : (Fin d → ZMod M) × Fin d → K} {O : Finset (Bond d M (S * r))}
+    {g : Vertex d M (S * r) → K} (hg : IsLinkTwisted c O g) {x : Vertex d M S}
+    (hx : IsOpenCell r x O) {j : ℕ} (hj : j < r) :
     g (x.1, slabTime r x.2 j) = g (x.1, slabTime r x.2 0) := by
   induction j with
   | zero => rfl
   | succ j ih =>
     rw [← ih (by omega)]
     have h := hg _ (hx.1 j (by omega))
-    simp only [twist, mul_one] at h
+    simp only [linkTwist, mul_one] at h
     rw [h]
     simp [step, slabTime, add_assoc]
+
+/-- **Spins of the open cells of a slab** that satisfy the condition at open neighbours. -/
+theorem exists_slab_spins {c : (Fin d → ZMod M) × Fin d → K} {O : Finset (Bond d M (S * r))}
+    (hO : FitsTwist c O) (n : ZMod S) : ∃ f : (Fin d → ZMod M) → K, ∀ p k,
+      ¬IsBadCell r (p, n) O → ¬IsBadCell r (p + Pi.single k 1, n) O →
+        f p * c (p, k) = f (p + Pi.single k 1) := by
+  obtain ⟨g, hg⟩ := hO
+  refine ⟨fun p ↦ g (p, slabTime r n 0), fun p k h1 h2 ↦ ?_⟩
+  have h1' : IsOpenCell r (p, n) O := not_not.1 h1
+  have h2' : IsOpenCell r (p + Pi.single k 1, n) O := not_not.1 h2
+  obtain ⟨l, hl, h3⟩ := (h1'.2 k).1
+  have h4 := hg _ h3
+  have h5 := column_eq hg h1' hl
+  have h6 := column_eq hg h2' hl
+  dsimp only at h5 h6 ⊢
+  rw [← h5, ← h6]
+  simpa [linkTwist, step] using h4
+
+/-- Clusters of bad vertices of a slab as chains of bad cells. -/
+theorem badReach_of_reachable {O : Finset (Bond d M (S * r))} {n : ZMod S} {p q : Fin d → ZMod M}
+    (hp : IsBadCell r (p, n) O) (h : (badGraph fun p ↦ IsBadCell r (p, n) O).Reachable p q) :
+    BadReach (fun z O ↦ z ∈ univ.filter (fun z : Vertex d M S ↦ z.2 = n) ∧ IsBadCell r z O)
+      CellAdj O {(p, n)} (q, n) := by
+  obtain ⟨w⟩ := h
+  induction w with
+  | nil => exact .start rfl ⟨mem_filter.2 ⟨mem_univ _, rfl⟩, hp⟩
+  | @cons u v z ha w ih =>
+    exact (BadReach.step (.start rfl ⟨mem_filter.2 ⟨mem_univ _, rfl⟩, hp⟩)
+      (ha.2.2.cellAdj n) ⟨mem_filter.2 ⟨mem_univ _, rfl⟩, ha.2.1.2⟩).trans (ih ha.2.1.2)
 
 /-- **Bad chains across the torus in every slab.** See the module docstring. -/
 theorem exists_layer_chain {γ : Fin d → K} {i j : Fin d} (hij : i ≠ j) (hγ : γ i ≠ 1)
@@ -118,37 +148,15 @@ theorem exists_layer_chain {γ : Fin d → K} {i j : Fin d} (hij : i ≠ j) (hγ
     (hO : IsCompatible γ O) (n : ZMod S) : ∃ x y : Vertex d M S, M / 2 ≤ cellDist x y ∧
       BadReach (fun z O ↦ z ∈ univ.filter (fun z : Vertex d M S ↦ z.2 = n) ∧ IsBadCell r z O)
         CellAdj O {x} y := by
-  obtain ⟨g, hg⟩ := hO
-  obtain ⟨C, hC⟩ := exists_bad_cluster (j := j) hij hγ (Bad := fun p ↦ IsBadCell r (p, n) O)
-    (f := fun p ↦ g (p, slabTime r n 0)) fun p k h1 h2 ↦ by
-      have h1' : IsOpenCell r (p, n) O := not_not.1 h1
-      have h2' : IsOpenCell r (p + Pi.single k 1, n) O := not_not.1 h2
-      obtain ⟨l, hl, h3⟩ := (h1'.2 k).1
-      have h4 := hg _ h3
-      have h5 := column_eq hg h1' hl
-      have h6 := column_eq hg h2' hl
-      simp only at h5 h6
-      rw [← h5, ← h6]
-      simpa [twist, step] using h4
+  obtain ⟨f, hf⟩ := exists_slab_spins (isCompatible_iff.1 hO) n
+  obtain ⟨C, hC⟩ := exists_bad_cluster (j := j) hij hγ (Bad := fun p ↦ IsBadCell r (p, n) O) hf
   obtain ⟨p, hp, hpB, hpC⟩ := hC 0
   obtain ⟨q, hq, hqB, hqC⟩ := hC ((M / 2 : ℕ) : ZMod M)
   refine ⟨(p, n), (q, n), ?_, ?_⟩
   · rw [cellDist_layer]
     refine le_trans (le_of_eq ?_) (le_sup (f := fun i ↦ (p i - q i).valMinAbs.natAbs) (mem_univ j))
     rw [hp, hq, zero_sub, ZMod.natAbs_valMinAbs_neg, natAbs_valMinAbs_natCast_le _ (by omega)]
-  · obtain ⟨w⟩ := SimpleGraph.ConnectedComponent.eq.1 (hpC.trans hqC.symm)
-    clear hpC hqC hq hqB hp
-    have key : ∀ {u v : Fin d → ZMod M}, (badGraph fun p ↦ IsBadCell r (p, n) O).Walk u v →
-        IsBadCell r (u, n) O → BadReach (fun z O ↦ z ∈ univ.filter
-          (fun z : Vertex d M S ↦ z.2 = n) ∧ IsBadCell r z O) CellAdj O {(u, n)} (v, n) :=
-            fun w ↦ by
-      induction w with
-      | nil => exact fun h ↦ .start rfl ⟨mem_filter.2 ⟨mem_univ _, rfl⟩, h⟩
-      | @cons u v z ha w ih =>
-        intro h
-        exact (BadReach.step (.start rfl ⟨mem_filter.2 ⟨mem_univ _, rfl⟩, h⟩)
-          (ha.2.2.cellAdj n) ⟨mem_filter.2 ⟨mem_univ _, rfl⟩, ha.2.1.2⟩).trans (ih ha.2.1.2)
-    exact key w hpB
+  · exact badReach_of_reachable hpB (SimpleGraph.ConnectedComponent.eq.1 (hpC.trans hqC.symm))
 
 /-! ### The probability -/
 
@@ -224,6 +232,10 @@ theorem mean_isCompatible_le (ha : ∀ e, 0 < a e) {N : ℕ} {v : ℝ} (hv0 : 0 
     (fun y z h ↦ disjoint_ball h) hv0 hv
     (Z := fun k : Fin m ↦ univ.filter fun z : Vertex d M S ↦
       z.2 = ((k * (4 * N + 2) : ℕ) : ZMod S))
+    (W := fun k : Fin m ↦ univ.filter fun z : Vertex d M S ↦
+      z.2 = ((k * (4 * N + 2) : ℕ) : ZMod S))
+    (A := fun k : Fin m ↦ univ.filter fun z : Vertex d M S ↦
+      z.2 = ((k * (4 * N + 2) : ℕ) : ZMod S)) (fun _ _ _ _ hz _ ↦ hz)
     (fun k k' hk y hy z hz ↦ le_cellDist_of_layers hm hk (mem_filter.1 hy).2 (mem_filter.1 hz).2)
     fun k x _ ↦ by
       have h2 := card_layer_ball_le ((k * (4 * N + 2) : ℕ) : ZMod S) (2 * (4 * N + 2)) x
@@ -233,7 +245,7 @@ theorem mean_isCompatible_le (ha : ∀ e, 0 < a e) {N : ℕ} {v : ℝ} (hv0 : 0 
   by_cases hO : IsCompatible γ O
   · rw [ite_eq_left hO, ite_eq_left fun k ↦ ?_]
     obtain ⟨x, y, h2, h3⟩ := exists_layer_chain hij hγ hO ((k * (4 * N + 2) : ℕ) : ZMod S)
-    exact ⟨x, y, hs.trans h2, h3⟩
+    exact ⟨x, (h3.symm fun _ _ h ↦ h.symm).bad.1, y, hs.trans h2, h3⟩
   · rw [ite_eq_right hO]
     split_ifs <;> norm_num
 

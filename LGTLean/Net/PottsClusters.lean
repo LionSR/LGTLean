@@ -18,6 +18,8 @@ space and time of `LGTLean/Net/PottsTrace.lean` are sums over the random cluster
 * `LGT.SpaceTime.pathSum_twist`: with a twist only those clusters contribute for which spins exist
   that satisfy the condition at every open bond (`LGT.SpaceTime.IsCompatible`), with the same
   weight.
+* `LGT.SpaceTime.pathSum_link`: the same for any twists `c` of the bonds in space
+  (`LGT.SpaceTime.FitsTwist`).
 * `LGT.SpaceTime.pathSum_bond`: without a twist, the mean of `1{s_x = s_y}` for neighbours `x`, `y`
   is `1/q + (1 - 1/q) P(x is joined to y)`.
 
@@ -75,9 +77,40 @@ theorem isTwisted_one {O : Finset (Bond d M T)} {g : Vertex d M T → K} :
     rw [h1, mul_one]
     exact h.2 e he _ (mem_ends.2 (.inl rfl)) _ (mem_ends.2 (.inr rfl))
 
-/-- The number of the spins with a twist. -/
-theorem card_isTwisted {γ : Fin d → K} {O : Finset (Bond d M T)} (h : IsCompatible γ O) :
-    Nat.card {g // IsTwisted γ O g} =
+/-! ### Twists of all bonds in space -/
+
+omit [Fintype K] [DecidableEq K] in
+/-- Any twists `c` of the bonds in space, in space and time. -/
+def linkTwist (c : (Fin d → ZMod M) × Fin d → K) : Bond d M T → K
+  | (_, none) => 1
+  | (x, some i) => c (x.1, i)
+
+omit [Fintype K] [DecidableEq K] in
+theorem twist_eq (γ : Fin d → K) (e : Bond d M T) : twist γ e = linkTwist (spaceTwist γ) e := by
+  obtain ⟨x, - | i⟩ := e <;> rfl
+
+omit [Fintype K] [DecidableEq K] in
+/-- The spins satisfy the condition of every open bond, with the twists `c`. -/
+def IsLinkTwisted (c : (Fin d → ZMod M) × Fin d → K) (O : Finset (Bond d M T))
+    (g : Vertex d M T → K) : Prop := ∀ e ∈ O, g e.1 * linkTwist c e = g (e.1 + step e.2)
+
+omit [Fintype K] [DecidableEq K] in
+/-- **There are spins that satisfy the condition of every open bond**, with the twists `c`. -/
+def FitsTwist (c : (Fin d → ZMod M) × Fin d → K) (O : Finset (Bond d M T)) : Prop :=
+  ∃ g, IsLinkTwisted c O g
+
+omit [Fintype K] [DecidableEq K] in
+theorem isTwisted_iff {γ : Fin d → K} {O : Finset (Bond d M T)} {g : Vertex d M T → K} :
+    IsTwisted γ O g ↔ IsLinkTwisted (spaceTwist γ) O g :=
+  forall₂_congr fun e _ ↦ by rw [twist_eq]
+
+omit [Fintype K] [DecidableEq K] in
+theorem isCompatible_iff {γ : Fin d → K} {O : Finset (Bond d M T)} :
+    IsCompatible γ O ↔ FitsTwist (spaceTwist γ) O := exists_congr fun _ ↦ isTwisted_iff
+
+/-- The number of the spins with twists. -/
+theorem card_isLinkTwisted {c : (Fin d → ZMod M) × Fin d → K} {O : Finset (Bond d M T)}
+    (h : FitsTwist c O) : Nat.card {g // IsLinkTwisted c O g} =
       Nat.card (comp (fun e ↦ constOn K (ends e)) (constOn K ∅) O) := by
   obtain ⟨g₀, h₀⟩ := h
   refine (Nat.card_congr ((Equiv.mulLeft g₀).subtypeEquiv fun g ↦ ?_)).symm
@@ -92,23 +125,31 @@ theorem card_isTwisted {γ : Fin d → K} {O : Finset (Bond d M T)} (h : IsCompa
   rw [h1, mul_one, ← h2, mul_right_comm]
   exact (mul_right_inj _).symm
 
+/-- The number of the spins with a twist. -/
+theorem card_isTwisted {γ : Fin d → K} {O : Finset (Bond d M T)} (h : IsCompatible γ O) :
+    Nat.card {g // IsTwisted γ O g} =
+      Nat.card (comp (fun e ↦ constOn K (ends e)) (constOn K ∅) O) := by
+  simp only [isTwisted_iff]
+  exact card_isLinkTwisted (isCompatible_iff.1 h)
+
 /-! ### The sums over the spins -/
 
 open scoped Classical in
-/-- **The sum over the spins in space and time as a sum over the open bonds.** -/
-theorem pathSum_eq (γ : Fin d → K) (φ : ((Fin d → ZMod M) → K) → ℝ) {α β τ : ℝ} (hβ : 0 < β)
-    (hτ : 0 < τ) :
-    pathSum (fun e : (Fin d → ZMod M) × Fin d ↦ e.1) spaceDst (spaceTwist γ) T φ (α / τ) (β / τ) =
+/-- **The sum over the spins in space and time as a sum over the open bonds**, for
+any twists of the bonds in space. -/
+theorem pathSum_link_eq (c : (Fin d → ZMod M) × Fin d → K) (φ : ((Fin d → ZMod M) → K) → ℝ)
+    {α β τ : ℝ} (hβ : 0 < β) (hτ : 0 < τ) :
+    pathSum (fun e : (Fin d → ZMod M) × Fin d ↦ e.1) spaceDst c T φ (α / τ) (β / τ) =
       ((β / τ / Fintype.card K) ^ Fintype.card (Fin d → ZMod M)) ^ T *
         ∑ O : Finset (Bond d M T), (∏ e ∈ O, odds (Fintype.card K) α β τ e) *
-          ∑ g : Vertex d M T → K with IsTwisted γ O g, φ fun y ↦ g (y, 0) := by
+          ∑ g : Vertex d M T → K with IsLinkTwisted c O g, φ fun y ↦ g (y, 0) := by
   have hq : (0 : ℝ) < Fintype.card K := Nat.cast_pos.2 Fintype.card_pos
   -- the weight of the spins
   set ind : Bond d M T → (Vertex d M T → K) → ℝ := fun e g ↦
-    if g e.1 * twist γ e = g (e.1 + step e.2) then 1 else 0 with hind
+    if g e.1 * linkTwist c e = g (e.1 + step e.2) then 1 else 0 with hind
   have h1 : ∀ g : Vertex d M T → K, (∏ i : ZMod T,
       ((∏ e, (1 + α / τ * bondInd (fun e : (Fin d → ZMod M) × Fin d ↦ e.1) spaceDst
-        (spaceTwist γ) e fun y ↦ g (y, i))) * ∏ y, ((if g (y, i) = g (y, i + 1) then 1 else 0) +
+        c e fun y ↦ g (y, i))) * ∏ y, ((if g (y, i) = g (y, i + 1) then 1 else 0) +
           β / τ / Fintype.card K))) =
       ((β / τ / Fintype.card K) ^ Fintype.card (Fin d → ZMod M)) ^ T *
         ∏ e : Bond d M T, (1 + odds (Fintype.card K) α β τ e * ind e g) := fun g ↦ by
@@ -120,18 +161,18 @@ theorem pathSum_eq (γ : Fin d → K) (φ : ((Fin d → ZMod M) → K) → ℝ) 
       have h3 : ((y, i) : Vertex d M T) + step none = (y, i + 1) := by
         refine Prod.ext ?_ rfl
         simp [step]
-      simp only [hind, odds, ite_true, twist, mul_one, h3]
+      simp only [hind, odds, ite_true, linkTwist, mul_one, h3]
       split_ifs
       · field_simp
         ring
       · simp
     have h4 : ∀ (i : ZMod T) (y : Fin d → ZMod M) (j : Fin d),
-        bondInd (fun e : (Fin d → ZMod M) × Fin d ↦ e.1) spaceDst (spaceTwist γ) (y, j)
+        bondInd (fun e : (Fin d → ZMod M) × Fin d ↦ e.1) spaceDst c (y, j)
           (fun y ↦ g (y, i)) = ind ((y, i), some j) g := fun i y j ↦ by
       have h3 : ((y, i) : Vertex d M T) + step (some j) = (y + Pi.single j 1, i) := by
         refine Prod.ext rfl ?_
         simp [step]
-      simp only [hind, bondInd, spaceDst, twist, h3]
+      simp only [hind, bondInd, spaceDst, linkTwist, h3]
       congr 1
     simp only [h2, prod_mul_distrib, prod_const, card_univ, ZMod.card]
     rw [mul_left_comm]
@@ -149,7 +190,7 @@ theorem pathSum_eq (γ : Fin d → K) (φ : ((Fin d → ZMod M) → K) → ℝ) 
   have h5 : ∀ g : Vertex d M T → K, ∏ e : Bond d M T,
       (1 + odds (Fintype.card K) α β τ e * ind e g) =
         ∑ O : Finset (Bond d M T), (∏ e ∈ O, odds (Fintype.card K) α β τ e) *
-          if IsTwisted γ O g then 1 else 0 := fun g ↦ by
+          if IsLinkTwisted c O g then 1 else 0 := fun g ↦ by
     rw [prod_one_add, powerset_univ]
     refine sum_congr rfl fun O _ ↦ ?_
     rw [prod_mul_distrib]
@@ -170,23 +211,44 @@ theorem pathSum_eq (γ : Fin d → K) (φ : ((Fin d → ZMod M) → K) → ℝ) 
         split_ifs <;> ring
 
 open scoped Classical in
+/-- **The sum with twists** has the clusters that fit the twists. -/
+theorem pathSum_link (c : (Fin d → ZMod M) × Fin d → K) {α β τ : ℝ} (hβ : 0 < β) (hτ : 0 < τ) :
+    pathSum (fun e : (Fin d → ZMod M) × Fin d ↦ e.1) spaceDst c T (fun _ ↦ 1) (α / τ)
+        (β / τ) = ((β / τ / Fintype.card K) ^ Fintype.card (Fin d → ZMod M)) ^ T *
+      ∑ O : Finset (Bond d M T), (if FitsTwist c O then 1 else 0) *
+        clusterWeight K ends (odds (Fintype.card K) α β τ) ∅ O := by
+  rw [pathSum_link_eq c _ hβ hτ]
+  congr 1
+  refine sum_congr rfl fun O _ ↦ ?_
+  have h1 : (∑ g : Vertex d M T → K with IsLinkTwisted c O g, (1 : ℝ)) =
+      Nat.card {g // IsLinkTwisted c O g} := by
+    rw [sum_const, nsmul_eq_mul, mul_one, Nat.card_eq_fintype_card, Fintype.card_subtype]
+  rw [h1]
+  split_ifs with h
+  · rw [one_mul, clusterWeight, weight, card_isLinkTwisted h]
+  · have : IsEmpty {g // IsLinkTwisted c O g} := ⟨fun g ↦ h ⟨g.val, g.property⟩⟩
+    rw [Nat.card_of_isEmpty, Nat.cast_zero, mul_zero, zero_mul]
+
+open scoped Classical in
+/-- The sum over the spins in space and time with the twists of the directions. -/
+theorem pathSum_eq (γ : Fin d → K) (φ : ((Fin d → ZMod M) → K) → ℝ) {α β τ : ℝ} (hβ : 0 < β)
+    (hτ : 0 < τ) :
+    pathSum (fun e : (Fin d → ZMod M) × Fin d ↦ e.1) spaceDst (spaceTwist γ) T φ (α / τ) (β / τ) =
+      ((β / τ / Fintype.card K) ^ Fintype.card (Fin d → ZMod M)) ^ T *
+        ∑ O : Finset (Bond d M T), (∏ e ∈ O, odds (Fintype.card K) α β τ e) *
+          ∑ g : Vertex d M T → K with IsTwisted γ O g, φ fun y ↦ g (y, 0) := by
+  simp only [isTwisted_iff]
+  exact pathSum_link_eq _ φ hβ hτ
+
+open scoped Classical in
 /-- **The sum with a twist** has the clusters that are compatible with the twist. -/
 theorem pathSum_twist (γ : Fin d → K) {α β τ : ℝ} (hβ : 0 < β) (hτ : 0 < τ) :
     pathSum (fun e : (Fin d → ZMod M) × Fin d ↦ e.1) spaceDst (spaceTwist γ) T (fun _ ↦ 1) (α / τ)
         (β / τ) = ((β / τ / Fintype.card K) ^ Fintype.card (Fin d → ZMod M)) ^ T *
       ∑ O : Finset (Bond d M T), (if IsCompatible γ O then 1 else 0) *
         clusterWeight K ends (odds (Fintype.card K) α β τ) ∅ O := by
-  rw [pathSum_eq γ _ hβ hτ]
-  congr 1
-  refine sum_congr rfl fun O _ ↦ ?_
-  have h1 : (∑ g : Vertex d M T → K with IsTwisted γ O g, (1 : ℝ)) =
-      Nat.card {g // IsTwisted γ O g} := by
-    rw [sum_const, nsmul_eq_mul, mul_one, Nat.card_eq_fintype_card, Fintype.card_subtype]
-  rw [h1]
-  split_ifs with h
-  · rw [one_mul, clusterWeight, weight, card_isTwisted h]
-  · have : IsEmpty {g // IsTwisted γ O g} := ⟨fun g ↦ h ⟨g.val, g.property⟩⟩
-    rw [Nat.card_of_isEmpty, Nat.cast_zero, mul_zero, zero_mul]
+  simp only [isCompatible_iff]
+  exact pathSum_link _ hβ hτ
 
 open scoped Classical in
 /-- The spins at two vertices that are not joined are equal for one of `q` configurations. -/

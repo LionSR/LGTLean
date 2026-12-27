@@ -16,9 +16,9 @@ import LGTLean.Net.TorusGroupClusters
   `a Σ_e P_e + b Σ_p Q_p + J Σ_v R_v + s Σ_e P'_e`, `P'_e` the multiplication with `1{g_e = 1}`.
 * `LGT.AbelianFields.stepMatrix`: one time step `t`, the product of the factors
   `1 + t b Q_p`, `1 + t s P'_e`, `1 + t J R_v` and `1 + t a P_e`.
-* `LGT.AbelianFields.prod_cells_eq`: the product of the weights `1 - p_c + p_c 1{σ ∈ Q_c}` over the
-  plaquettes and links `c` of the three-dimensional torus is, up to a constant, the weight of a path
-  of configurations and gauge transformations.
+* `LGT.AbelianFields.prod_cellFactor`: the product of the weights `1 - p_c + p_c 1{σ ∈ Q_c}` over
+  the plaquettes and links `c` of the three-dimensional torus is, up to a constant, the weight of a
+  path of configurations and gauge transformations.
 * `LGT.AbelianFields.tendsto_openProb`: **the mean of `P'_e` in the state `e^{k X}`, `X` the matrix
   above and `s > 0`, is the limit of `P(ℓ open) / p_ℓ`**, `ℓ` the link `e` at the time zero, for the
   random clusters of `LGTLean/Net/TorusGroupClusters.lean`.
@@ -167,17 +167,30 @@ def cellFactor (q a b J s : ℝ) (I : ℝ) :
   | .inl p => if p.2 = 2 then 1 + b * I else I + a / q
   | .inr l => if l.2 = 2 then I + J / q else 1 + s * I
 
+/-- A product over the plaquettes and links, by the time and the place. -/
+theorem prod_cells_eq {R : Type*} [CommMonoid R]
+    (h : (CubicCells.TorusVertex (timeSides L n) × Fin 3) ⊕ 𝓛 → R) :
+    ∏ c, h c = ∏ z : Fin (n + 1), ∏ v : ZMod L × ZMod L,
+      (∏ i, h (.inl (atTime v z, i))) * ∏ i, h (.inr (atTime v z, i)) := by
+  rw [Fintype.prod_sum_type, Fintype.prod_prod_type, Fintype.prod_prod_type,
+    ← Equiv.prod_comp (timeEquiv L n), ← Equiv.prod_comp (timeEquiv L n), Fintype.prod_prod_type,
+    Fintype.prod_prod_type, ← prod_mul_distrib]
+  exact prod_congr rfl fun z _ ↦ prod_mul_distrib.symm
+
 open scoped Classical in
-/-- **The product over the plaquettes and links** as a product over the steps. -/
-theorem prod_cellFactor (a b J s : ℝ) (σ : 𝓛 → Additive G) :
-    ∏ c, cellFactor (L := L) (n := n) (Fintype.card G) a b J s
-      (if σ ∈ CubicCells.torusConstraint (Additive G) c then 1 else 0) c =
-        ∏ z, stepDiagonal b s (spacePart' σ z) * (siteKernel (ZMod L × ZMod L) G J 1
+/-- **The product over the plaquettes and links of one step.** -/
+theorem prod_step_cellFactor (a b J s : ℝ) (σ : 𝓛 → Additive G) (z : Fin (n + 1)) :
+    (∏ v : ZMod L × ZMod L, (∏ i, cellFactor (L := L) (n := n) (Fintype.card G) a b J s
+      (if σ ∈ CubicCells.torusConstraint (Additive G) (.inl (atTime v z, i)) then 1 else 0)
+        (.inl (atTime v z, i))) * ∏ i, cellFactor (L := L) (n := n) (Fintype.card G) a b J s
+          (if σ ∈ CubicCells.torusConstraint (Additive G) (.inr (atTime v z, i)) then 1 else 0)
+            (.inr (atTime v z, i))) =
+        stepDiagonal b s (spacePart' σ z) * (siteKernel (ZMod L × ZMod L) G J 1
           (timePart' σ z) * siteKernel (TorusLink L L) G a
             (gaugeAct (Λ := rectangularTorus L L) (timePart' σ z) (spacePart' σ z))
               (spacePart' σ (z + 1))) := by
-  have p2 : ∀ v z, σ ∈ CubicCells.torusConstraint (Additive G) (.inl (atTime v z, 2)) ↔
-      flux (torusPlaquettes L L) (spacePart' σ z) v = 1 := fun v z ↦ by
+  have p2 : ∀ v, σ ∈ CubicCells.torusConstraint (Additive G) (.inl (atTime v z, 2)) ↔
+      flux (torusPlaquettes L L) (spacePart' σ z) v = 1 := fun v ↦ by
     change (σ (atTime v z, 0) - σ (CubicCells.torusShift (atTime v z) 1, 0)) +
       (σ (CubicCells.torusShift (atTime v z) 0, 1) - σ (atTime v z, 1)) = 0 ↔ _
     rw [torusShift_zero, torusShift_one, flux_torus]
@@ -190,36 +203,32 @@ theorem prod_cellFactor (a b J s : ℝ) (σ : 𝓛 → Additive G) :
     simp only [mul_comm, mul_left_comm, mul_assoc]
   have htime : ∀ x y h h' : G, x / y * (h' / h) = 1 ↔ h⁻¹ * x * h'⁻¹⁻¹ = y := fun x y h h' ↦ by
     rw [inv_inv, div_mul_div_comm, div_eq_one, mul_assoc, inv_mul_eq_iff_eq_mul, mul_comm h y]
-  have p0 : ∀ v z, σ ∈ CubicCells.torusConstraint (Additive G) (.inl (atTime v z, 0)) ↔
+  have p0 : ∀ v, σ ∈ CubicCells.torusConstraint (Additive G) (.inl (atTime v z, 0)) ↔
       gaugeAct (Λ := rectangularTorus L L) (timePart' σ z) (spacePart' σ z) (v, true) =
-        spacePart' σ (z + 1) (v, true) := fun v z ↦ by
+        spacePart' σ (z + 1) (v, true) := fun v ↦ by
     change (σ (atTime v z, 1) - σ (CubicCells.torusShift (atTime v z) 2, 1)) +
       (σ (CubicCells.torusShift (atTime v z) 1, 2) - σ (atTime v z, 2)) = 0 ↔ _
     rw [torusShift_one, torusShift_two]
     exact htime _ _ _ _
-  have p1 : ∀ v z, σ ∈ CubicCells.torusConstraint (Additive G) (.inl (atTime v z, 1)) ↔
+  have p1 : ∀ v, σ ∈ CubicCells.torusConstraint (Additive G) (.inl (atTime v z, 1)) ↔
       gaugeAct (Λ := rectangularTorus L L) (timePart' σ z) (spacePart' σ z) (v, false) =
-        spacePart' σ (z + 1) (v, false) := fun v z ↦ by
+        spacePart' σ (z + 1) (v, false) := fun v ↦ by
     change (σ (atTime v z, 2) - σ (CubicCells.torusShift (atTime v z) 0, 2)) +
       (σ (CubicCells.torusShift (atTime v z) 2, 0) - σ (atTime v z, 0)) = 0 ↔ _
     rw [torusShift_zero, torusShift_two, ← neg_eq_zero, neg_add, neg_sub, neg_sub, add_comm]
     exact htime _ _ _ _
-  have l2 : ∀ v z, σ ∈ CubicCells.torusConstraint (Additive G) (.inr (atTime v z, 2)) ↔
-      (1 : ZMod L × ZMod L → G) v = timePart' σ z v := fun v z ↦ by
+  have l2 : ∀ v, σ ∈ CubicCells.torusConstraint (Additive G) (.inr (atTime v z, 2)) ↔
+      (1 : ZMod L × ZMod L → G) v = timePart' σ z v := fun v ↦ by
     rw [Pi.one_apply, eq_comm]
     exact (inv_eq_one (a := (σ (atTime v z, 2)).toMul)).symm
-  have l1 : ∀ v z, σ ∈ CubicCells.torusConstraint (Additive G) (.inr (atTime v z, 1)) ↔
-      spacePart' σ z (v, true) = 1 := fun v z ↦ Iff.rfl
-  have l0 : ∀ v z, σ ∈ CubicCells.torusConstraint (Additive G) (.inr (atTime v z, 0)) ↔
-      spacePart' σ z (v, false) = 1 := fun v z ↦ Iff.rfl
-  rw [Fintype.prod_sum_type, Fintype.prod_prod_type, Fintype.prod_prod_type,
-    ← Equiv.prod_comp (timeEquiv L n), ← Equiv.prod_comp (timeEquiv L n), Fintype.prod_prod_type,
-    Fintype.prod_prod_type, ← prod_mul_distrib]
-  refine prod_congr rfl fun z _ ↦ ?_
+  have l1 : ∀ v, σ ∈ CubicCells.torusConstraint (Additive G) (.inr (atTime v z, 1)) ↔
+      spacePart' σ z (v, true) = 1 := fun v ↦ Iff.rfl
+  have l0 : ∀ v, σ ∈ CubicCells.torusConstraint (Additive G) (.inr (atTime v z, 0)) ↔
+      spacePart' σ z (v, false) = 1 := fun v ↦ Iff.rfl
   have he : ∀ f : TorusLink L L → ℝ, ∏ e, f e = ∏ v, f (v, true) * f (v, false) :=
     fun f ↦ by rw [Fintype.prod_prod_type]; simp only [Fintype.prod_bool]
   simp only [stepDiagonal, siteKernel, of_apply]
-  rw [he, he, ← prod_mul_distrib, ← prod_mul_distrib, ← prod_mul_distrib, ← prod_mul_distrib]
+  rw [he, he, ← prod_mul_distrib, ← prod_mul_distrib, ← prod_mul_distrib]
   refine prod_congr rfl fun v _ ↦ ?_
   simp only [Fin.prod_univ_three]
   change (((if σ ∈ CubicCells.torusConstraint (Additive G) (.inl (atTime v z, 0)) then 1 else 0) +
@@ -236,6 +245,18 @@ theorem prod_cellFactor (a b J s : ℝ) (σ : 𝓛 → Additive G) :
         J / (Fintype.card G : ℝ))) = _
   simp only [p0, p1, p2, l0, l1, l2]
   ring
+
+open scoped Classical in
+/-- **The product over the plaquettes and links** as a product over the steps. -/
+theorem prod_cellFactor (a b J s : ℝ) (σ : 𝓛 → Additive G) :
+    ∏ c, cellFactor (L := L) (n := n) (Fintype.card G) a b J s
+      (if σ ∈ CubicCells.torusConstraint (Additive G) c then 1 else 0) c =
+        ∏ z, stepDiagonal b s (spacePart' σ z) * (siteKernel (ZMod L × ZMod L) G J 1
+          (timePart' σ z) * siteKernel (TorusLink L L) G a
+            (gaugeAct (Λ := rectangularTorus L L) (timePart' σ z) (spacePart' σ z))
+              (spacePart' σ (z + 1))) := by
+  rw [prod_cells_eq]
+  exact prod_congr rfl fun z _ ↦ prod_step_cellFactor a b J s σ z
 
 /-! ### Traces as partition functions of random clusters -/
 
