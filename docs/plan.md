@@ -4482,7 +4482,8 @@ whose values are an isolated part of the spectrum of the infinite system in the 
 `Reduction/{AsymptoticVectors,AsymptoticBand,BandResolvent,BlochLimit,LimitVectors,WavePacket}.lean`). The mass for `SU(2)` to the second order is
 `3a + (3/35)(2 Re β)²/a` in two dimensions (`Models/YangMills/PlaquetteSquareSU2.lean`). In three dimensions
 the three states at rest are `3a - (71/105)(2 Re β)²/a` and twice `3a - (11/105)(2 Re β)²/a` above the vacuum
-(`Examples/GlueballCubicLattice.lean`, `LGT.YangMills.exists_glueball_rest_cubic`). In every
+(`Examples/GlueballCubicLattice.lean`, `LGT.YangMills.exists_glueball_rest_cubic`), the latter exactly equal by the permutations of the axes
+(`Examples/GlueballCubicLevels.lean`, `LGT.YangMills.exists_glueball_levels_cubic`). In every
 dimension the matrix of one glueball at a momentum converges in infinite volume, and its eigenvalues are the lowest part of the
 spectrum (`Examples/{GlueballPlaneWaves,GlueballSecondOrderMatrix,GlueballInfiniteMatrix}.lean`,
 `LGT.YangMills.exists_glueball_matrix_infinite`; without gauge theory
