@@ -3137,8 +3137,10 @@ Stage 16, started:
   `LGT.Z2.exists_abelian_topologicalOrder_iff` (`Examples/Z2Square/AbelianComparison.lean`). The second field, in progress:
   a good shell determines the conditional law for every finite abelian group, `LGT.CubicCells.group_mean_congr_of_isGood`
   (`Net/GroupShell.lean`, with `Net/{OrientedBox,OrientedCells,OrientedShell,GroupChains,GroupClusters}.lean`), and the
-  comparison theorems for general factors (`Net/{FactorClusters,ShellIteration}.lean`); next: the influence in one box, rare
-  bad shells, the traces (section 5.1 of the note)
+  comparison theorems for general factors (`Net/{FactorClusters,ShellIteration}.lean`); the influence of the exterior in one
+  box, `LGT.CubicCells.link_influence_le` (`Net/CubeBall.lean`); rare bad shells,
+  `LGT.CubicCells.exists_group_notGood_le_of_torus` (`Net/{ColourWeights,GroupBadShell,CubeDecay}.lean`); next: the
+  numbers of the model with the induction over the shells, and the traces (section 5.1 of the note)
 - [x] no low state of the toric code in two fields is prepared from a product state by a circuit of bounded depth, up to a
   distance of `1/(2L)`: `LGT.Z2.exists_lowStates_not_circuit` (`Examples/Z2Square/LongRangeEntanglement.lean`); open: a
   distance that does not depend on `L`, additional qubits
@@ -4549,9 +4551,10 @@ with the charge conjugation `±1` at `(16/3) a ± β` for real `β`: `Examples/G
 `Examples/GlueballSplittingInfinite.lean`, `LGT.YangMills.exists_mass_gap_three`. For `SU(N)`, `N ≥ 2`, it is `4 a C_F + O(θ)`:
 `Examples/GlueballMassUnitary.lean`, `LGT.YangMills.exists_mass_gap_specialUnitary`. With heavy staggered quarks the first excited states at half filling are the
 `D L^D` mesons on the links, at `2 M + a C_F + O(θ²/a)`, for all `N ≥ 2` on the torus: `Examples/MesonBand.lean`,
+with `D - 1` flat bands of `D` in the second order, `Examples/{HopParts,MesonHopping,MesonFlatBand}.lean`, `LGT.YangMills.exists_meson_flat_band`;
 `LGT.YangMills.exists_meson_band` (`Examples/{QuarkHoleEnergies,MesonStates}.lean`,
-`Models/YangMills/{LinkSlice,MesonLink}.lean`; without gauge theory `Reduction/SilentBand.lean`). Next: the hopping of the
-mesons; record in
+`Models/YangMills/{LinkSlice,MesonLink}.lean`; without gauge theory `Reduction/SilentBand.lean`). Next: the order that lifts
+the degeneracy of the flat bands of the mesons; record in
 [`conjectures/particle_spectrum.md`](conjectures/particle_spectrum.md).
 
 The defining representation of `SU(N)` is the only irreducible

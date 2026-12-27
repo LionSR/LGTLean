@@ -21,6 +21,9 @@ corner from the surface of the box, in blocks.
 
   `P'(i open) - P(i open) ≤ (e^{θ (s + 1)} + 2 e^{c₀ s / 2}) c i e^{-θ d(i)}`.
 
+* `LGT.CubicCells.factor_openProb_sub_le_exp_depth`: the same for the random clusters with any
+  factor for which good shells decouple the elements inside (`LGT.CubicCells.GoodShellsDecouple`).
+
 The hypotheses are the influence `c i φ` of the outside of the smallest sub-box `K_0`, a bound
 `C₀ k³ e^{-c₀ k}` for the probability that a shell of the width `k` is not good, and a bound `C₁`
 for the sum of `c` over the cells of a block. That a good shell decouples is proved in
@@ -301,33 +304,48 @@ theorem sum_ballCells_le (hm : 0 < m) {c : BoxPlaq n ⊕ BoxLink n → ℝ} (hc 
 
 /-! ### The iteration -/
 
+/-- **Good shells decouple** the elements inside from those outside, for the random clusters with
+the factor `f` and any probabilities. -/
+def GoodShellsDecouple (f : ClusterFactor (BoxPlaq n ⊕ BoxLink n)) : Prop :=
+  ∀ lo hi lo' hi' : Fin 3 → ℕ, (∀ j, hi' j ≤ n j) → (∀ j, lo' j < lo j ∧ hi j < hi' j) →
+    ∀ (p : BoxPlaq n ⊕ BoxLink n → ℝ), ∀ i ∈ cellsIn lo hi, ∀ η η',
+      η ∩ (cellsIn lo' hi' \ cellsIn lo hi) ∈ goodShells lo hi lo' hi' →
+      η ∩ (cellsIn lo' hi' \ cellsIn lo hi) = η' ∩ (cellsIn lo' hi' \ cellsIn lo hi) →
+        FactorClusters.openProb f (outerValues (cellsIn lo hi) p η) i =
+          FactorClusters.openProb f (outerValues (cellsIn lo hi) p η') i
+
 open scoped Classical in
-/-- **The influence of the surface decays exponentially.** See the module docstring. -/
-theorem openProb_sub_le_exp_depth {C₀ c₀ C₁ : ℝ} (hC₀ : 0 ≤ C₀) (hc₀ : 0 < c₀) (hC₁0 : 0 ≤ C₁) :
+/-- **The influence of the surface decays exponentially**, for any factor `f` for which good shells
+decouple the elements inside. See the module docstring. -/
+theorem factor_openProb_sub_le_exp_depth {C₀ c₀ C₁ : ℝ} (hC₀ : 0 ≤ C₀) (hc₀ : 0 < c₀)
+    (hC₁0 : 0 ≤ C₁) :
     ∃ θ₀ > 0, ∃ K > 0, ∃ s₀ : ℕ, ∀ θ, 0 < θ → θ ≤ θ₀ → ∀ s ≥ s₀, ∀ φ, 0 ≤ φ →
       φ * (K * s ^ 3 * Real.exp (K * θ * s)) ≤ 1 →
-      ∀ (n : Fin 3 → ℕ) (τ : Fin 3) (m : ℕ), 0 < m → ∀ p p' c : BoxPlaq n ⊕ BoxLink n → ℝ,
+      ∀ (n : Fin 3 → ℕ) (τ : Fin 3) (m : ℕ), 0 < m →
+      ∀ f : ClusterFactor (BoxPlaq n ⊕ BoxLink n), GoodShellsDecouple f →
+      ∀ p p' c : BoxPlaq n ⊕ BoxLink n → ℝ,
       (∀ e, 0 ≤ p e) → (∀ e, p' e ≤ 1) → (∀ e, p e ≤ p' e) →
       (∀ e, ¬IsBoundaryCell e → p' e = p e) → (∀ i, 0 ≤ c i) →
-      (∀ i, openProb (boxSet n) p' i - openProb (boxSet n) p i ≤ c i) →
+      (∀ i, FactorClusters.openProb f p' i - FactorClusters.openProb f p i ≤ c i) →
       (∀ b : Block n, ∑ i with vertexBlock τ m (cellCorner i) = b ∧ ¬IsBoundaryCell i, c i ≤ C₁) →
       -- the influence of the outside of the smallest sub-box
       (∀ i, IsDeep τ m (cellCorner i) s → ∀ η η', η ⊆ η' →
-        openProb (boxSet n) (outerValues (ballCells τ m (cellCorner i) s) p η') i -
-          openProb (boxSet n) (outerValues (ballCells τ m (cellCorner i) s) p η) i ≤ c i * φ) →
+        FactorClusters.openProb f (outerValues (ballCells τ m (cellCorner i) s) p η') i -
+          FactorClusters.openProb f (outerValues (ballCells τ m (cellCorner i) s) p η) i ≤
+            c i * φ) →
       -- the probability that a shell is not good
       (∀ (x : BoxVertex n) (k : ℕ), s ≤ k → IsDeep τ m x (2 * k) → ∀ η,
-        mean (boxSet n) (outerValues (ballCells τ m x (2 * k)) p η) (fun O ↦
+        FactorClusters.mean f (outerValues (ballCells τ m x (2 * k)) p η) (fun O ↦
           if O ∩ (ballCells τ m x (2 * k) \ ballCells τ m x k) ∈ goodShells (ballLo τ m x k)
             (ballHi τ m x k) (ballLo τ m x (2 * k)) (ballHi τ m x (2 * k)) then 0 else 1) ≤
           shellBound C₀ c₀ k) →
-      ∀ i, openProb (boxSet n) p' i - openProb (boxSet n) p i ≤
+      ∀ i, FactorClusters.openProb f p' i - FactorClusters.openProb f p i ≤
         (Real.exp (θ * (s + 1)) + 2 * Real.exp (c₀ / 2 * s)) * c i *
           Real.exp (-(θ * depth τ m (cellCorner i))) := by
   obtain ⟨s₁, hs₁⟩ := prod_shellBound_le hC₀ hc₀
   obtain ⟨G, hG, hsum⟩ := exists_sum_shells_le (half_pos hc₀)
   refine ⟨c₀ / 8, by positivity, 2 * (125 * C₁ * G) + 2, by positivity, max s₁ 1,
-    fun θ hθ hθ₀ s hs φ hφ hφK n τ m hm p p' c hp hp1 hpp' hpe hc hqc hC₁ hosc hbad i ↦ ?_⟩
+    fun θ hθ hθ₀ s hs φ hφ hφK n τ m hm f hf p p' c hp hp1 hpp' hpe hc hqc hC₁ hosc hbad i ↦ ?_⟩
   have hs1 : 1 ≤ s := (le_max_right _ _).trans hs
   have hsr : (1 : ℝ) ≤ s := Nat.one_le_cast.2 hs1
   set K := 2 * (125 * C₁ * G) + 2 with hK
@@ -360,7 +378,7 @@ theorem openProb_sub_le_exp_depth {C₀ c₀ C₁ : ℝ} (hC₀ : 0 ≤ C₀) (h
       IsDeep τ m (cellCorner i) (2 ^ j * s) := fun i hi j hj ↦
     isDeep_mono (Nat.mul_le_mul_right s (Nat.pow_le_pow_right two_pos hj)) (hND i hi)
   have hsucc : ∀ j, 2 ^ (j + 1) * s = 2 * (2 ^ j * s) := fun j ↦ by rw [pow_succ]; ring
-  have key := openProb_sub_le_exp (S := boxSet n) (p := p) (p' := p') (c := c)
+  have key := FactorClusters.openProb_sub_le_exp (f := f) (p := p) (p' := p') (c := c)
     (d := fun i ↦ depth τ m (cellCorner i)) (ε := fun j ↦ shellBound C₀ c₀ (2 ^ j * s))
     (r := fun j ↦ 2 * (2 ^ j * s)) (W := fun j ↦ 125 * C₁ * (2 ^ j * s) ^ 3) (n := N)
     (K := fun i j ↦ ballCells τ m (cellCorner i) (2 ^ j * s))
@@ -393,8 +411,8 @@ theorem openProb_sub_le_exp_depth {C₀ c₀ C₁ : ℝ} (hC₀ : 0 ≤ C₀) (h
   · -- good shells decouple
     intro i hi j hj η η' h1 h2
     have h3 := hdeep i hi (j + 1) hj
-    refine openProb_congr_of_isGood (fun a ↦ (h3 a).2.le) (fun a ↦ ?_) p
-      (mem_ballCells_self hm (by positivity) i) h1 h2
+    refine hf _ _ _ _ (fun a ↦ (h3 a).2.le) (fun a ↦ ?_) p _
+      (mem_ballCells_self hm (by positivity) i) _ _ h1 h2
     have h4 := h3 a
     have h5 : blockSide τ m a * (2 ^ j * s) < blockSide τ m a * (2 ^ (j + 1) * s) := by
       rw [hsucc]
@@ -454,5 +472,33 @@ theorem openProb_sub_le_exp_depth {C₀ c₀ C₁ : ℝ} (hC₀ : 0 ≤ C₀) (h
         _ = _ := by ring
     have h5 := mul_le_mul_of_nonneg_left (h2.trans h4) hφ
     linarith
+
+open scoped Classical in
+/-- **The influence of the surface decays exponentially.** See the module docstring. -/
+theorem openProb_sub_le_exp_depth {C₀ c₀ C₁ : ℝ} (hC₀ : 0 ≤ C₀) (hc₀ : 0 < c₀) (hC₁0 : 0 ≤ C₁) :
+    ∃ θ₀ > 0, ∃ K > 0, ∃ s₀ : ℕ, ∀ θ, 0 < θ → θ ≤ θ₀ → ∀ s ≥ s₀, ∀ φ, 0 ≤ φ →
+      φ * (K * s ^ 3 * Real.exp (K * θ * s)) ≤ 1 →
+      ∀ (n : Fin 3 → ℕ) (τ : Fin 3) (m : ℕ), 0 < m → ∀ p p' c : BoxPlaq n ⊕ BoxLink n → ℝ,
+      (∀ e, 0 ≤ p e) → (∀ e, p' e ≤ 1) → (∀ e, p e ≤ p' e) →
+      (∀ e, ¬IsBoundaryCell e → p' e = p e) → (∀ i, 0 ≤ c i) →
+      (∀ i, openProb (boxSet n) p' i - openProb (boxSet n) p i ≤ c i) →
+      (∀ b : Block n, ∑ i with vertexBlock τ m (cellCorner i) = b ∧ ¬IsBoundaryCell i, c i ≤ C₁) →
+      -- the influence of the outside of the smallest sub-box
+      (∀ i, IsDeep τ m (cellCorner i) s → ∀ η η', η ⊆ η' →
+        openProb (boxSet n) (outerValues (ballCells τ m (cellCorner i) s) p η') i -
+          openProb (boxSet n) (outerValues (ballCells τ m (cellCorner i) s) p η) i ≤ c i * φ) →
+      -- the probability that a shell is not good
+      (∀ (x : BoxVertex n) (k : ℕ), s ≤ k → IsDeep τ m x (2 * k) → ∀ η,
+        mean (boxSet n) (outerValues (ballCells τ m x (2 * k)) p η) (fun O ↦
+          if O ∩ (ballCells τ m x (2 * k) \ ballCells τ m x k) ∈ goodShells (ballLo τ m x k)
+            (ballHi τ m x k) (ballLo τ m x (2 * k)) (ballHi τ m x (2 * k)) then 0 else 1) ≤
+          shellBound C₀ c₀ k) →
+      ∀ i, openProb (boxSet n) p' i - openProb (boxSet n) p i ≤
+        (Real.exp (θ * (s + 1)) + 2 * Real.exp (c₀ / 2 * s)) * c i *
+          Real.exp (-(θ * depth τ m (cellCorner i))) := by
+  obtain ⟨θ₀, hθ₀, K, hK, s₀, H⟩ := factor_openProb_sub_le_exp_depth hC₀ hc₀ hC₁0
+  exact ⟨θ₀, hθ₀, K, hK, s₀, fun θ hθ hθ' s hs φ hφ hφK n τ m hm ↦
+    H θ hθ hθ' s hs φ hφ hφK n τ m hm (rankFactor (boxSet n))
+      fun _ _ _ _ hn hK p _ hi _ _ ↦ openProb_congr_of_isGood hn hK p hi⟩
 
 end LGT.CubicCells
