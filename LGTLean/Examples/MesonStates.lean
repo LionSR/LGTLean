@@ -607,8 +607,8 @@ include hm hU hUl hb htr in
 /-- **The energies of the other states.** Let a gauge-invariant state with as many quarks as holes
 be orthogonal to the state without energy and to all mesons. Then all its configurations have at
 least the energy `2 M + a₀ C + g`, if the energies of closed flux on four links, of `N` quarks and
-`N` holes without flux, of two quarks and two holes with one flux quantum, and of one quark and one hole
-with two flux quanta are that large. The lattice has no double links. -/
+`N` holes without flux, of two quarks and two holes with one flux quantum, and of one quark and one
+hole with two flux quanta are that large. The lattice has no double links. -/
 theorem IsFreeModel.le_sum_of_orthogonal (hdet : ∀ g, (D g).det = 1)
     (hirr : ∀ Y : Matrix n n ℂ, (∀ g, D g * Y = Y * D g) → Y ∈ Set.range (Matrix.scalar n))
     {z : G} {ζ : ℂ} (hζ : IsPrimitiveRoot ζ (Fintype.card n)) (hz : D z = ζ • 1) (hC : C ≤ c)

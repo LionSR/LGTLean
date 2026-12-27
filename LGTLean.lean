@@ -336,6 +336,7 @@ import LGTLean.Examples.MesonHopping
 import LGTLean.Examples.MesonLabels
 import LGTLean.Examples.MesonReference
 import LGTLean.Examples.MesonStates
+import LGTLean.Examples.MesonTranslation
 import LGTLean.Examples.MesonVector
 import LGTLean.Examples.MetastableString
 import LGTLean.Examples.MetastableStringTorus
