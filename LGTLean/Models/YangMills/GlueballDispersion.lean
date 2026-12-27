@@ -325,6 +325,9 @@ private theorem exists_covariant_plaquette_basis {X : Type*} {d : X → ℝ}
           (K₁ + 28 * (plaquetteSum D (Fintype.card S) * K₁ *
             (plaquetteSum D (Fintype.card S) * (K₁ + K₂)))) * (θ ^ 3 / a ^ 2) *
               Real.exp (-((hypercubicNeighbours L D).dist i.1.1 j.1.1 / 4))) ∧
+      (∀ (V : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)) (π : Equiv.Perm (PlaquetteIndex L D × S)) (z : ℂ),
+        IsEnergySymmetry d B (Submodule.span ℂ (Set.range Φ)) V → ‖z‖ = 1 →
+          (∀ i, V (gs i) = z • gs (π i)) → ∀ i j, t' (π i) (π j) = t' i j) ∧
       ∀ (C : ℓ²(X, ℂ) →ₗ⋆[ℂ] ℓ²(X, ℂ)) (z : ℂ), (∀ a b, ⟪C a, C b⟫_ℂ = ⟪b, a⟫_ℂ) →
         (∀ a, C (C a) = a) →
         (∀ a ∈ Submodule.span ℂ (Set.range Φ), C a ∈ Submodule.span ℂ (Set.range Φ)) →
@@ -337,7 +340,7 @@ private theorem exists_covariant_plaquette_basis {X : Type*} {d : X → ℝ}
     ((hypercubicNeighbours L D).dist i.1.1 j.1.1 : ℝ) with hρ
   have hhalf : ∀ y : ℝ, y / 2 = 1 / 2 * y := fun y ↦ by ring
   have hζ0 : ζ ≠ 0 := norm_pos_iff.1 (lt_of_lt_of_le (by norm_num) hζ)
-  obtain ⟨Φ', t', h1, h2, h3, h4, h5, h6, h7, h8, hreal⟩ := exists_covariant_band_basis
+  obtain ⟨Φ', t', h1, h2, h3, h4, h5, h6, h7, h8, hsym, hreal⟩ := exists_covariant_band_basis
     (d := d) (T := B) (ρ := ρ) (κ := 1 / 2) (N := N) (ε := e) (K := K₁ * θ) (S := Sh)
     (π := fun v ↦ Equiv.prodCongr (plaquetteShift v) (Equiv.refl _)) (lam := lam) (g := gs)
     (η := K₁ * (θ / a))
@@ -359,7 +362,7 @@ private theorem exists_covariant_plaquette_basis {X : Type*} {d : X → ℝ}
         (e := fun i j ↦ if i = j then e else 0) hz hz' (fun K' hK' h i j ↦
           h8 K' hK' (fun i j ↦ by
             have h9 := h i j
-            rwa [hhalf] at h9) i j) le_rfl i j, hreal⟩
+            rwa [hhalf] at h9) i j) le_rfl i j, hsym, hreal⟩
   have h9 := h5 i j
   have h10 : 1 / 2 / 2 * ρ i j = ρ i j / 4 := by ring
   rwa [h10] at h9
@@ -494,6 +497,15 @@ theorem exists_covariant_glueball_basis [Nonempty n] (hc : 0 < c) (hR : IsIrrepB
                 (hb.loopOperator (orientedSteps j.1 (r j.2)) (ketL2 fun _ ↦ o))‖ ≤
             K * (θ ^ 3 / a ^ 2) *
               Real.exp (-((hypercubicNeighbours L D).dist i.1.1 j.1.1 / 4))) ∧
+        (∀ (V : ConfigL2 ((Fin D → ZMod L) × Fin D) (Σ J, d J × d J) →L[ℂ]
+            ConfigL2 ((Fin D → ZMod L) × Fin D) (Σ J, d J × d J))
+          (π : Equiv.Perm (PlaquetteIndex L D × S)),
+          IsEnergySymmetry (fun x ↦ ∑ e, a * C (x e).1) (∑ p : PlaquetteIndex L D,
+            hb.magneticOperator (β p.2) (hypercubicSquares L D p).2.steps)
+            (invariantLinks b (hypercubicTorus L D)) V →
+          (∀ i w, V (hb.loopOperator (orientedSteps i.1 (r i.2)) w) =
+            hb.loopOperator (orientedSteps (π i).1 (r (π i).2)) (V w)) →
+          ∀ i j, t (π i) (π j) = t i j) ∧
         (∀ J : ConfigL2 ((Fin D → ZMod L) × Fin D) (Σ J, d J × d J) →ₗ⋆[ℂ]
             ConfigL2 ((Fin D → ZMod L) × Fin D) (Σ J, d J × d J),
           (∀ u w, ⟪J u, J w⟫_ℂ = ⟪w, u⟫_ℂ) → (∀ w, J (J w) = w) →
@@ -557,22 +569,12 @@ theorem exists_covariant_glueball_basis [Nonempty n] (hc : 0 < c) (hR : IsIrrepB
     (energy_order ha hc hg0 hsm₂ (hEk k hk)).1
   have hEγ : ∀ k, E k < E 0 + (1 - K₁ * (θ / a)) * (a * (4 * c + g)) :=
     energy_lt ha hc hg0 (by linarith) hsm₂ hEk
-  have hShH : ∀ (v : Fin D → ZMod L)
-      (ψ z : ConfigL2 ((Fin D → ZMod L) × Fin D) (Σ J, d J × d J)),
-      (∀ x, z x = ((∑ e, a * C (x e).1 : ℝ) : ℂ) * ψ x + B ψ x) →
-        ∀ x, Sh v z x = ((∑ e, a * C (x e).1 : ℝ) : ℂ) * Sh v ψ x + B (Sh v ψ) x :=
-    fun v ψ z hz ↦ hb.relabelL2_energy (β := β) (a := a) v ψ z hz
   have hTs : IsSelfAdjoint B := isSelfAdjoint_sum _ fun p _ ↦ hb.isSelfAdjoint_magneticOperator _ _
-  have hShF : ∀ v, ∀ ψ ∈ F, Sh v ψ ∈ F := fun v ψ hψ ↦ relabelL2_torusLinkShift_mem hb v hψ
-  have hShn : ∀ v ψ, ‖Sh v ψ‖ = ‖ψ‖ := fun v ψ ↦ norm_relabelL2 _ _
-  obtain ⟨lam, hlam1, hShΨ, hShW⟩ : ∃ lam : (Fin D → ZMod L) → ℂ, (∀ v, ‖lam v‖ = 1) ∧
-      (∀ v, Sh v (Ψ 0) = lam v • Ψ 0) ∧
-      ∀ v, ∀ ψ ∈ Submodule.span ℂ (Set.range fun i : Fin m ↦ Ψ i.succ),
-        Sh v ψ ∈ Submodule.span ℂ (Set.range fun i : Fin m ↦ Ψ i.succ) := by
-    clear_value Sh B
-    exact exists_phase_of_gap (d := fun x : (Fin D → ZMod L) × Fin D → Σ J, d J × d J ↦
-      ∑ e, a * C (x e).1) hTs hΨF hΨ hΨE hγ hE0 hEγ hShn
-      hShF hShH
+  have hShS : ∀ v, IsEnergySymmetry (fun x ↦ ∑ e, a * C (x e).1) B F (Sh v) := fun v ↦
+    ⟨inner_relabelL2 _, fun w hw ↦ relabelL2_torusLinkShift_mem hb v hw,
+      fun w z hz ↦ hb.relabelL2_energy (β := β) (a := a) v w z hz⟩
+  choose lam hlam1 hShΨ hShW using fun v ↦
+    (hShS v).exists_phase hTs hΨF hΨ hΨE hγ hE0 hEγ
   -- the created states
   let gs : PlaquetteIndex L D × S → ConfigL2 ((Fin D → ZMod L) × Fin D) (Σ J, d J × d J) :=
     fun i ↦ hb.loopOperator (orientedSteps i.1 (r i.2)) (Ψ 0)
@@ -581,25 +583,24 @@ theorem exists_covariant_glueball_basis [Nonempty n] (hc : 0 < c) (hR : IsIrrepB
   have hgs : ∀ i j, ‖⟪Φ j, gs i⟫_ℂ - if j = i then ζ else 0‖ ≤ K₁ * (θ / a) *
       Real.exp (-(1 / 2 * ((hypercubicNeighbours L D).dist j.1.1 i.1.1 : ℝ))) := fun i j ↦
     hb.norm_inner_created_sub_le hw (fun p z hz ↦ hcr p z hz j) i
-  obtain ⟨Φ', t', h1, h2, h3, h4, h5, h6, h7, h8', hreal⟩ := exists_covariant_plaquette_basis
+  obtain ⟨Φ', t', h1, h2, h3, h4, h5, h6, h7, h8', hsym, hreal⟩ := exists_covariant_plaquette_basis
     (d := fun x : (Fin D → ZMod L) × Fin D → Σ J, d J × d J ↦ ∑ e, a * C (x e).1) (B := B)
     (e := ((E 0 + 4 * a * c : ℝ) : ℂ)) (K₁ := K₁) (K₂ := K₂) (θ := θ) (a := a) (Sh := Sh)
     (lam := lam) (gs := gs) (ζ := ζ) hΦ ht hHΦ (fun i j ↦ by convert htε i j)
     (fun v a b ↦ inner_relabelL2 _ _ _)
     (fun v a ha ↦ by
       rw [hspan] at ha ⊢
-      exact hShW v a ha) hShH hlam1 hSgs hζ (fun i j ↦ by convert hgs i j) hsm₁ ha hθ hθa1 hK₁ hK₂
+      exact (hShW v).mem a ha) (fun v ↦ (hShS v).energy) hlam1 hSgs hζ
+    (fun i j ↦ by convert hgs i j) hsm₁ ha hθ hθa1 hK₁ hK₂
   have h8 : 0 < a * (4 * c + g) := by positivity
   have h9 : 2 * (N * (K₁ * θ)) ≤ K * θ := by
-    have : 0 ≤ K₃ * θ := by positivity
     rw [hK]
-    linarith
+    linarith [show 0 ≤ K₃ * θ by positivity]
   have h10 : K₃ ≤ K := le_add_of_nonneg_left (by positivity)
   refine ⟨Ψ, E, Φ', t', lam, hΨF, hΨ, hΨE, fun k hk ↦ (hEk k hk).trans (by gcongr),
     fun w hw z hz hwΨ ↦ (mul_le_mul_of_nonneg_right (by gcongr) (sq_nonneg _)).trans
       (hγ w hw z hz hwΨ), h1, h2.trans hspan, h4, h3, fun i j ↦ ?_, hlam1, hShΨ, h6, h7,
-    fun hz₁ hz₂ i j ↦ ?_, fun J hJ hJJ hJF hJH hJW ↦ ?_,
-    ?_⟩
+    fun hz₁ hz₂ i j ↦ ?_, fun V π hV hVW ↦ ?_, fun J hJ hJJ hJF hJH hJW ↦ ?_, ?_⟩
   · have h11 := (h5 i j).trans (mul_le_mul_of_nonneg_right h9 (Real.exp_pos _).le)
     convert h11
   · have hf := H₂ (β := fun p ↦ β p.2) hL ha hθ (fun p ↦ hβ p.2) hm (pl := Prod.fst)
@@ -608,6 +609,10 @@ theorem exists_covariant_glueball_basis [Nonempty n] (hc : 0 < c) (hR : IsIrrepB
       (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right h10 (by positivity))
         (Real.exp_pos _).le)
     convert h11
+  · obtain ⟨z, hz, hV0, hVΨ⟩ := hV.exists_phase hTs hΨF hΨ hΨE hγ hE0 hEγ
+    refine hsym V π z (by rwa [hspan]) hz fun i ↦ ?_
+    change V (hb.loopOperator _ (Ψ 0)) = z • hb.loopOperator _ (Ψ 0)
+    rw [hVW, hV0, map_smul]
   · obtain ⟨z, hz, hJ0, hJΨ⟩ : ∃ z : ℂ, ‖z‖ = 1 ∧ J (Ψ 0) = z • Ψ 0 ∧
         ∀ w ∈ Submodule.span ℂ (Set.range fun i : Fin m ↦ Ψ i.succ),
           J w ∈ Submodule.span ℂ (Set.range fun i : Fin m ↦ Ψ i.succ) := by
