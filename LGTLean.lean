@@ -2302,6 +2302,7 @@ import LGTLean.Net.SpaceTimeTiles
 import LGTLean.Net.SpaceTimeTorus
 import LGTLean.Net.SparseGraph
 import LGTLean.Net.SpectralSubspace
+import LGTLean.Net.SpectrumDistance
 import LGTLean.Net.SpinChains
 import LGTLean.Net.SpinClusters
 import LGTLean.Net.SpinFlipSum
@@ -2373,6 +2374,7 @@ import LGTLean.Net.UnitaryCenter
 import LGTLean.Net.UnitaryEquivalence
 import LGTLean.Net.UnitaryTransport
 import LGTLean.Net.VacuumLimit
+import LGTLean.Net.VacuumLimitSpectrum
 import LGTLean.Net.VacuumPenalty
 import LGTLean.Net.ValenceBondCubic
 import LGTLean.Net.ValenceBondIndependence
