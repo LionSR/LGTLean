@@ -303,6 +303,7 @@ import LGTLean.Examples.LargeAbelianPhaseDiagram
 import LGTLean.Examples.LargeAbelianPhases
 import LGTLean.Examples.LargeAbelianTwoPhases
 import LGTLean.Examples.LargeGroupCrossover
+import LGTLean.Examples.LargeGroupHiggsLine
 import LGTLean.Examples.LargeGroupPlaneStates
 import LGTLean.Examples.LargeGroupTransition
 import LGTLean.Examples.LargeGroupTwoFields
@@ -348,6 +349,7 @@ import LGTLean.Examples.MasslessWalls
 import LGTLean.Examples.MatterBadCells
 import LGTLean.Examples.MatterCells
 import LGTLean.Examples.MatterClustering
+import LGTLean.Examples.MatterEnergyDensity
 import LGTLean.Examples.MatterLatticePlanar
 import LGTLean.Examples.MatterPhases
 import LGTLean.Examples.MatterPressure
@@ -703,6 +705,7 @@ import LGTLean.Examples.TorusWindingLoops
 import LGTLean.Examples.TwistedIsingTrace
 import LGTLean.Examples.TwoColourDensity
 import LGTLean.Examples.U1Square
+import LGTLean.Examples.UnitaryGauge
 import LGTLean.Examples.UnitaryLogarithm
 import LGTLean.Examples.VacuumAreaLawTorus
 import LGTLean.Examples.VillainApproximation
