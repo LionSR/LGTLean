@@ -21,7 +21,7 @@ proportional to `e^t`, `m + 1` time steps in a unit of time, and spins in a grou
   then the connections decay exponentially, with a wired boundary, at every `t < t₂`.**
 
 *Proof.* The derivative of the free energy of a wired shell is the difference of the mean numbers of
-the open bonds with and without it (`LGT.HomogeneousClusters.exists_mean_card_sub_le`). The free
+the open bonds with and without it (`LGT.RandomCluster.exists_mean_card_sub_le`). The free
 energy is at most of the order of the area of the shell, so somewhere between `t₁` and `t₂` the
 difference is of this order as well. The number of the open bonds near a vertex minus the indicator
 of a connection is an increasing function, so the difference of the probabilities, summed over the
@@ -373,33 +373,28 @@ theorem monotone_freeProb (hq : 0 < q) (hα : 0 < α) (hβ : 0 < β) {τ : ℝ} 
     Monotone (freeProb G d M T q α β τ n) := by
   classical
   intro s t hst
-  have hw := odds_pos (d := d) (M := M) (T := T) hq hα hβ hτ
   simp only [freeProb, odds_eq_expOdds]
-  set f : Finset (Bond d M T) → ℝ := fun O ↦
-    if Reach ends O (far (dist τ) (0 : Vertex d M T) n) 0 then 1 else 0 with hf
-  set W := clusterWeight G ends (expOdds (odds (d := d) (M := M) (T := T) q α β τ) s) ∅ with hW
-  set g : Finset (Bond d M T) → ℝ := fun O ↦ Real.exp ((t - s) * #O) with hg
-  have hpos : ∀ O, 0 < W O := clusterWeight_pos (expOdds_pos hw s) ∅
-  have h1 : ∀ O, clusterWeight G ends (expOdds (odds q α β τ) t) ∅ O = g O * W O := fun O ↦ by
-    rw [hW, clusterWeight_expOdds, clusterWeight_expOdds _ s, ← mul_assoc, hg, ← Real.exp_add]
-    ring_nf
-  have h2 := cov_nonneg (isMonotoneWeight_weight (K := fun e ↦ constOn G (ends e))
-    (D := constOn G ∅) (expOdds_pos hw s)) (monotone_reach (S := ends)
-      (far (dist τ) (0 : Vertex d M T) n) 0) (f' := g) fun O O' hO ↦
-        Real.exp_le_exp.2 (mul_le_mul_of_nonneg_left (Nat.cast_le.2 (card_le_card hO))
-          (sub_nonneg.2 hst))
-  change 0 ≤ mean W (fun O ↦ f O * g O) - mean W f * mean W g at h2
-  have hZ : 0 < ∑ O, W O := sum_pos (fun O _ ↦ hpos O) univ_nonempty
-  have hZ' : 0 < ∑ O, g O * W O :=
-    sum_pos (fun O _ ↦ mul_pos (Real.exp_pos _) (hpos O)) univ_nonempty
-  have h3 : mean (clusterWeight G ends (expOdds (odds q α β τ) t) ∅) f =
-      mean W (fun O ↦ f O * g O) / mean W g := by
-    simp only [mean, h1]
-    rw [div_div_div_cancel_right₀ hZ.ne']
-    simp only [mul_assoc]
-  have h5 : 0 < mean W g := div_pos hZ' hZ
-  rw [h3, le_div_iff₀ h5]
-  linarith
+  exact mean_expOdds_mono (K := fun e : Bond d M T ↦ constOn G (ends e))
+    (odds_pos hq hα hβ hτ) (constOn G ∅) (monotone_reach _ _) hst
+
+open scoped Classical in
+/-- The vertices near a bond. -/
+theorem card_near_le {τ : ℕ} (hτ : 0 < τ) (n : ℕ) (e : Bond d M T) :
+    #(univ.filter fun y ↦ ∃ v ∈ ends e, dist τ y v < n) ≤ (2 * n + 3) ^ (d + 1) * τ := by
+  have hτr : (0 : ℝ) < τ := Nat.cast_pos.2 hτ
+  have hτ1 : (1 : ℝ) ≤ τ := Nat.one_le_cast.2 hτ
+  refine (card_le_card (t := univ.filter fun y ↦ dist τ e.1 y ≤ (n + 1 : ℕ)) fun y hy ↦ ?_).trans
+    ((card_ball_le hτ e.1 (n + 1)).trans ?_)
+  · obtain ⟨-, v, hv, h1⟩ := mem_filter.1 hy
+    refine mem_filter.2 ⟨mem_univ _, ?_⟩
+    have h2 := dist_ends_le hτ1 e e.1 (mem_ends.2 (.inl rfl)) v hv
+    have h3 := dist_triangle hτr e.1 v y
+    rw [dist_comm τ v y] at h3
+    push_cast
+    linarith
+  · rw [pow_succ, mul_assoc]
+    refine Nat.mul_le_mul (le_of_eq (by ring)) ?_
+    nlinarith
 
 /-- The constant in `LGT.SpaceTime.curveProb_le_freeProb`. -/
 def freeConst (d Q n : ℕ) (b : ℝ) : ℝ :=
@@ -473,7 +468,8 @@ theorem curveProb_le_freeProb (hq : 0 < q) (hα : 0 < α) (hβ : 0 < β) {m n N 
     have := Real.exp_pos (-t₁)
     field_simp
   -- somewhere the shell changes the number of the open bonds little
-  obtain ⟨t, ⟨ht1, ht2⟩, hdiff⟩ := exists_mean_card_sub_le (G := G) (S := ends) hw (B := B) (F := F)
+  obtain ⟨t, ⟨ht1, ht2⟩, hdiff⟩ := exists_mean_card_sub_le
+    (K := fun e : Bond d M T ↦ constOn G (ends e)) hw (constOn_anti G (empty_subset B)) (F := F)
     (C := #(shellUnits d M T τ R)) hQ1 (card_comp_wired_le (G := G) le_rfl
       (reach_shellUnits hτ0 R) hidx) ht hclosed
   have hlog : 0 ≤ Real.log Q := Real.log_nonneg (Nat.one_le_cast.2 hQ1)
@@ -501,19 +497,8 @@ theorem curveProb_le_freeProb (hq : 0 < q) (hα : 0 < α) (hβ : 0 < β) {m n N 
     rw [dist_zero, h2]
     exact ⟨le_rfl, by linarith⟩
   set k := (2 * n + 3) ^ (d + 1) * τ with hk
-  have hkY : ∀ e, #(Y.filter fun y ↦ ∃ v ∈ ends e, dist τ y v < n) ≤ k := fun e ↦ by
-    refine (card_le_card (t := univ.filter fun y ↦ dist τ e.1 y ≤ (n + 1 : ℕ)) fun y hy ↦ ?_).trans
-      ((card_ball_le hτ0 e.1 (n + 1)).trans ?_)
-    · obtain ⟨-, v, hv, h1⟩ := mem_filter.1 hy
-      refine mem_filter.2 ⟨mem_univ _, ?_⟩
-      have h2 := dist_ends_le hτ1 e e.1 (mem_ends.2 (.inl rfl)) v hv
-      have h3 := dist_triangle hτr e.1 v y
-      rw [dist_comm τ v y] at h3
-      push_cast
-      linarith
-    · rw [hk, pow_succ, mul_assoc]
-      refine Nat.mul_le_mul (le_of_eq (by ring)) ?_
-      nlinarith
+  have hkY : ∀ e, #(Y.filter fun y ↦ ∃ v ∈ ends e, dist τ y v < n) ≤ k := fun e ↦
+    (card_le_card (filter_subset_filter _ (subset_univ Y))).trans (card_near_le hτ0 n e)
   have hmain := card_mul_le (G := G) (expOdds_pos hw t) (dist_comm (τ : ℝ)) (dist_triangle hτr)
     (dist_ends_le hτ1) (x₀ := (0 : Vertex d M T)) (R := R) (r := r) (n := n) (N := 2 * (2 * N))
     (by omega) (by omega) hne (Y := Y) (fun y hy ↦ (mem_filter.1 hy).2) hkY

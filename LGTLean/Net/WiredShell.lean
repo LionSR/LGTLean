@@ -10,13 +10,17 @@ import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 /-!
 # The cost of a wired set
 
-The random clusters of `LGTLean/Net/HomogeneousClusters.lean` with a wired set `B`.
+The random clusters of `LGTLean/Net/HomogeneousClusters.lean` with a wired set `B`, and more
+generally those of `LGTLean/Net/RandomCluster.lean` for two subgroups.
 
 * `LGT.HomogeneousClusters.mean_eq_of_separates`: **if `B` separates the vertices outside of
   `B' ⊇ B` from the rest of `B'`, the events outside of `B'` have the same probabilities with `B`
   and with `B'` wired.** So a boundary can be a thin shell or everything behind it.
-* `LGT.HomogeneousClusters.exists_mean_card_sub_le`: let all odds be proportional to `e^t`. **Then
-  for some `t` between `t₁` and `t₂` the mean numbers of the open bonds with and without the wired
+* `LGT.RandomCluster.sum_mean_sub_le`: for the random clusters of two subgroups `D' ≤ D`, local
+  events have means that differ in the sum by at most a multiple of the difference of the mean
+  numbers of the open bonds.
+* `LGT.RandomCluster.exists_mean_card_sub_le`: let all odds be proportional to `e^t`. **Then for
+  some `t` between `t₁` and `t₂` the mean numbers of the open bonds with and without the wired
   set differ by at most `(C + Y) log Q / (t₂ - t₁)`**, if the wired set costs at most the factor
   `Q ^ (C + κ)`, with `κ` the number of the closed bonds in a set `F`, and `Y` bounds the mean of
   `κ`. The number of the open bonds is the derivative of the logarithm of the partition function.
@@ -185,14 +189,102 @@ theorem mean_eq_of_separates (ha : ∀ e, 0 < a e) {B B' : Finset V} (hB : B ⊆
   rw [mean, mean, h1, h1', hw f hf, hw' f hf, mul_div_mul_right _ _ hp.ne',
     mul_div_mul_right _ _ hp'.ne']
 
-/-! ### The free energy of a wired set -/
+/-! ### The free energy of two subgroups -/
+
+end LGT.HomogeneousClusters
+
+namespace LGT.DecisionTree
+
+variable {E : Type*} [Fintype E] [DecidableEq E]
+
+theorem mean_sub (μ f f' : Finset E → ℝ) :
+    mean μ (fun O ↦ f O - f' O) = mean μ f - mean μ f' := by
+  simp only [mean, sub_mul, sum_sub_distrib, sub_div]
+
+theorem mean_sum {ι : Type*} (s : Finset ι) (μ : Finset E → ℝ) (f : ι → Finset E → ℝ) :
+    mean μ (fun O ↦ ∑ i ∈ s, f i O) = ∑ i ∈ s, mean μ (f i) := by
+  simp only [mean, sum_mul]
+  rw [sum_comm, sum_div]
+
+theorem mean_const_mul (μ f : Finset E → ℝ) (c : ℝ) :
+    mean μ (fun O ↦ c * f O) = c * mean μ f := by
+  simp only [mean, mul_assoc, ← mul_sum, mul_div_assoc]
+
+theorem mean_add_const {μ : Finset E → ℝ} (hμ : ∀ O, 0 < μ O) (f : Finset E → ℝ) (c : ℝ) :
+    mean μ (fun O ↦ f O + c) = mean μ f + c := by
+  have h : 0 < ∑ O, μ O := sum_pos (fun O _ ↦ hμ O) univ_nonempty
+  simp only [mean, add_mul, sum_add_distrib, ← mul_sum]
+  rw [add_div, mul_div_cancel_right₀ _ h.ne']
+
+end LGT.DecisionTree
+
+namespace LGT.RandomCluster
+
+variable {𝒢 : Type*} [CommGroup 𝒢] [Finite 𝒢] {E : Type*} [Fintype E] [DecidableEq E]
+  {K : E → Subgroup 𝒢} {D D' : Subgroup 𝒢} {a : E → ℝ}
+
+/-- **A smaller subgroup** makes the means of increasing functions larger. -/
+theorem mean_le_mean (ha : ∀ e, 0 < a e) (hD : D' ≤ D) {f : Finset E → ℝ} (hf : Monotone f) :
+    mean (weight K a D) f ≤ mean (weight K a D') f := by
+  have h0 := sum_mul_weight_mul_le (K := K) (fun e ↦ (ha e).le) hD (f := fun O ↦ f O + -f ∅)
+    (fun O ↦ by linarith [hf (empty_subset O)]) fun O O' hO ↦ add_le_add_left (hf hO) _
+  have h1 : mean (weight K a D) (fun O ↦ f O + -f ∅) ≤
+      mean (weight K a D') fun O ↦ f O + -f ∅ := by
+    rw [mean, mean, div_le_div_iff₀ (sum_pos (fun O _ ↦ weight_pos ha O) univ_nonempty)
+      (sum_pos (fun O _ ↦ weight_pos ha O) univ_nonempty)]
+    linarith
+  rw [mean_add_const (weight_pos ha), mean_add_const (weight_pos ha)] at h1
+  linarith
+
+/-- **Local events and the number of the elements.** Let the functions `f y`, `y ∈ Y`, with values
+in `[0, 1]` depend on the elements of `J y` only, and let every element belong to at most `k` of the
+sets `J y`. Then the means of the `f y` for `D' ≤ D` and for `D` differ in the sum by at most `k`
+times the difference of the mean numbers of the elements. -/
+theorem sum_mean_sub_le (ha : ∀ e, 0 < a e) (hD : D' ≤ D) {ι : Type*} (Y : Finset ι)
+    {f : ι → Finset E → ℝ} (h0 : ∀ y ∈ Y, ∀ O, 0 ≤ f y O) (h1 : ∀ y ∈ Y, ∀ O, f y O ≤ 1)
+    {J : ι → Finset E} (hJ : ∀ y ∈ Y, ∀ O, f y O = f y (O ∩ J y)) {k : ℕ}
+    (hk : ∀ e, #(Y.filter fun y ↦ e ∈ J y) ≤ k) :
+    ∑ y ∈ Y, (mean (weight K a D) (f y) - mean (weight K a D') (f y)) ≤
+      k * (mean (weight K a D') (fun O ↦ (#O : ℝ)) - mean (weight K a D) fun O ↦ (#O : ℝ)) := by
+  have h2 : ∀ y ∈ Y, mean (weight K a D) (f y) - mean (weight K a D') (f y) ≤
+      mean (weight K a D') (fun O ↦ (#(O ∩ J y) : ℝ)) -
+        mean (weight K a D) fun O ↦ (#(O ∩ J y) : ℝ) := fun y hy ↦ by
+    have hmono : Monotone fun O : Finset E ↦ (#(O ∩ J y) : ℝ) - (-1) * f y O := fun O O' hO ↦ by
+      have h3 : O ∩ J y ⊆ O' ∩ J y := inter_subset_inter_right hO
+      beta_reduce
+      by_cases h4 : O ∩ J y = O' ∩ J y
+      · rw [hJ y hy O, hJ y hy O', h4]
+      · have h5 : #(O ∩ J y) + 1 ≤ #(O' ∩ J y) := card_lt_card (h3.ssubset_of_ne h4)
+        have h6 : (#(O ∩ J y) : ℝ) + 1 ≤ #(O' ∩ J y) := by exact_mod_cast h5
+        linarith [h1 y hy O, h0 y hy O']
+    have h3 := mean_le_mean (K := K) ha hD hmono
+    rw [mean_sub, mean_sub, mean_const_mul, mean_const_mul] at h3
+    linarith
+  refine (sum_le_sum h2).trans ?_
+  rw [sum_sub_distrib, ← mean_sum, ← mean_sum]
+  have h3 : ∀ O : Finset E, ∑ y ∈ Y, (#(O ∩ J y) : ℝ) =
+      ∑ e ∈ O, (#(Y.filter fun y ↦ e ∈ J y) : ℝ) := fun O ↦ by
+    have h4 : ∀ y, (#(O ∩ J y) : ℝ) = ∑ e ∈ O, if e ∈ J y then 1 else 0 := fun y ↦ by
+      rw [sum_boole, filter_mem_eq_inter]
+    rw [sum_congr rfl fun y _ ↦ h4 y, sum_comm]
+    exact sum_congr rfl fun e _ ↦ sum_boole _ _
+  have h4 := mean_le_mean (K := K) ha hD
+    (f := fun O ↦ (k : ℝ) * #O - ∑ y ∈ Y, (#(O ∩ J y) : ℝ)) fun O O' hO ↦ by
+      have h5 : ∀ O : Finset E, (k : ℝ) * #O - ∑ y ∈ Y, (#(O ∩ J y) : ℝ) =
+          ∑ e ∈ O, ((k : ℝ) - #(Y.filter fun y ↦ e ∈ J y)) := fun O ↦ by
+        rw [h3, sum_sub_distrib, sum_const, nsmul_eq_mul, mul_comm]
+      beta_reduce
+      rw [h5, h5]
+      exact sum_le_sum_of_subset_of_nonneg hO fun e _ _ ↦ sub_nonneg.2 (Nat.cast_le.2 (hk e))
+  rw [mean_sub, mean_sub, mean_const_mul, mean_const_mul] at h4
+  linarith
 
 /-- The odds along the curve. -/
 def expOdds (w : E → ℝ) (t : ℝ) (e : E) : ℝ := w e * Real.exp t
 
-theorem clusterWeight_expOdds (w : E → ℝ) (t : ℝ) (B : Finset V) (O : Finset E) :
-    clusterWeight G S (expOdds w t) B O = Real.exp (t * #O) * clusterWeight G S w B O := by
-  simp only [clusterWeight, weight, expOdds, prod_mul_distrib, prod_const]
+theorem weight_expOdds (w : E → ℝ) (t : ℝ) (D : Subgroup 𝒢) (O : Finset E) :
+    weight K (expOdds w t) D O = Real.exp (t * #O) * weight K w D O := by
+  simp only [weight, expOdds, prod_mul_distrib, prod_const]
   rw [mul_comm t, Real.exp_natCast_mul]
   ring
 
@@ -201,56 +293,83 @@ variable {w : E → ℝ}
 theorem expOdds_pos (hw : ∀ e, 0 < w e) (t : ℝ) (e : E) : 0 < expOdds w t e :=
   mul_pos (hw e) (Real.exp_pos t)
 
+/-- **The means of increasing functions increase with the odds.** -/
+theorem mean_expOdds_mono (hw : ∀ e, 0 < w e) (D : Subgroup 𝒢) {f : Finset E → ℝ}
+    (hf : Monotone f) : Monotone fun t ↦ mean (weight K (expOdds w t) D) f := by
+  intro s t hst
+  set W := weight K (expOdds w s) D with hW
+  set g : Finset E → ℝ := fun O ↦ Real.exp ((t - s) * #O) with hg
+  have hpos : ∀ O, 0 < W O := weight_pos (expOdds_pos hw s)
+  have h1 : ∀ O, weight K (expOdds w t) D O = g O * W O := fun O ↦ by
+    rw [hW, weight_expOdds, weight_expOdds _ s, ← mul_assoc, hg, ← Real.exp_add]
+    ring_nf
+  have h2 := cov_nonneg (isMonotoneWeight_weight (K := K) (D := D) (expOdds_pos hw s)) hf
+    (f' := g) fun O O' hO ↦ Real.exp_le_exp.2 (mul_le_mul_of_nonneg_left
+      (Nat.cast_le.2 (card_le_card hO)) (sub_nonneg.2 hst))
+  change 0 ≤ mean W (fun O ↦ f O * g O) - mean W f * mean W g at h2
+  have hZ : 0 < ∑ O, W O := sum_pos (fun O _ ↦ hpos O) univ_nonempty
+  have hZ' : 0 < ∑ O, g O * W O :=
+    sum_pos (fun O _ ↦ mul_pos (Real.exp_pos _) (hpos O)) univ_nonempty
+  have h3 : mean (weight K (expOdds w t) D) f = mean W (fun O ↦ f O * g O) / mean W g := by
+    simp only [mean, h1]
+    rw [div_div_div_cancel_right₀ hZ.ne']
+    simp only [mul_assoc]
+  have h5 : 0 < mean W g := div_pos hZ' hZ
+  beta_reduce
+  rw [h3, le_div_iff₀ h5]
+  linarith
+
 /-- **The mean number of the open bonds is a derivative.** -/
-theorem hasDerivAt_log_sum (hw : ∀ e, 0 < w e) (B : Finset V) (t : ℝ) :
-    HasDerivAt (fun t ↦ Real.log (∑ O, clusterWeight G S (expOdds w t) B O))
-      (mean (clusterWeight G S (expOdds w t) B) fun O ↦ (#O : ℝ)) t := by
+theorem hasDerivAt_log_sum (hw : ∀ e, 0 < w e) (D : Subgroup 𝒢) (t : ℝ) :
+    HasDerivAt (fun t ↦ Real.log (∑ O, weight K (expOdds w t) D O))
+      (mean (weight K (expOdds w t) D) fun O ↦ (#O : ℝ)) t := by
   have h1 : ∀ O ∈ (univ : Finset (Finset E)), HasDerivAt
-      (fun t ↦ clusterWeight G S (expOdds w t) B O)
-        (#O * clusterWeight G S (expOdds w t) B O) t := fun O _ ↦ by
-    simp only [clusterWeight_expOdds]
+      (fun t ↦ weight K (expOdds w t) D O)
+        (#O * weight K (expOdds w t) D O) t := fun O _ ↦ by
+    simp only [weight_expOdds]
     refine (((hasDerivAt_mul_const (#O : ℝ)).exp).mul_const _).congr_deriv ?_
     ring
   exact (HasDerivAt.fun_sum h1).log
-    (sum_pos (fun O _ ↦ clusterWeight_pos (expOdds_pos hw t) B O) univ_nonempty).ne'
+    (sum_pos (fun O _ ↦ weight_pos (expOdds_pos hw t) O) univ_nonempty).ne'
 
-/-- **The wired set changes the mean number of the open bonds little, somewhere on the curve.** -/
-theorem exists_mean_card_sub_le (hw : ∀ e, 0 < w e) {B : Finset V} {F : Finset E} {Q C : ℕ}
-    (hQ : 1 ≤ Q) (hcost : ∀ O, Nat.card (comp (fun e ↦ constOn G (S e)) (constOn G ∅) O) ≤
-      Q ^ (C + #(F \ O)) * Nat.card (comp (fun e ↦ constOn G (S e)) (constOn G B) O))
+/-- **The smaller subgroup changes the mean number of the open bonds little**, somewhere on the
+curve. -/
+theorem exists_mean_card_sub_le (hw : ∀ e, 0 < w e) (hD : D' ≤ D) {F : Finset E} {Q C : ℕ}
+    (hQ : 1 ≤ Q) (hcost : ∀ O, Nat.card (comp K D O) ≤
+      Q ^ (C + #(F \ O)) * Nat.card (comp K D' O))
     {t₁ t₂ Y : ℝ} (ht : t₁ < t₂)
-    (hY : mean (clusterWeight G S (expOdds w t₁) ∅) (fun O ↦ (#(F \ O) : ℝ)) ≤ Y) :
-    ∃ t ∈ Set.Ioo t₁ t₂, mean (clusterWeight G S (expOdds w t) B) (fun O ↦ (#O : ℝ)) -
-      mean (clusterWeight G S (expOdds w t) ∅) (fun O ↦ (#O : ℝ)) ≤
+    (hY : mean (weight K (expOdds w t₁) D) (fun O ↦ (#(F \ O) : ℝ)) ≤ Y) :
+    ∃ t ∈ Set.Ioo t₁ t₂, mean (weight K (expOdds w t) D') (fun O ↦ (#O : ℝ)) -
+      mean (weight K (expOdds w t) D) (fun O ↦ (#O : ℝ)) ≤
         (C + Y) * Real.log Q / (t₂ - t₁) := by
-  set Z : Finset V → ℝ → ℝ := fun B t ↦ ∑ O, clusterWeight G S (expOdds w t) B O with hZ
-  have hZ0 : ∀ B t, 0 < Z B t := fun B t ↦
-    sum_pos (fun O _ ↦ clusterWeight_pos (expOdds_pos hw t) B O) univ_nonempty
-  have hd : ∀ t, HasDerivAt (fun t ↦ Real.log (Z B t) - Real.log (Z ∅ t))
-      (mean (clusterWeight G S (expOdds w t) B) (fun O ↦ (#O : ℝ)) -
-        mean (clusterWeight G S (expOdds w t) ∅) (fun O ↦ (#O : ℝ))) t := fun t ↦
-    (hasDerivAt_log_sum hw B t).sub (hasDerivAt_log_sum hw ∅ t)
+  set Z : Subgroup 𝒢 → ℝ → ℝ := fun D t ↦ ∑ O, weight K (expOdds w t) D O with hZ
+  have hZ0 : ∀ D t, 0 < Z D t := fun D t ↦
+    sum_pos (fun O _ ↦ weight_pos (expOdds_pos hw t) O) univ_nonempty
+  have hd : ∀ t, HasDerivAt (fun t ↦ Real.log (Z D' t) - Real.log (Z D t))
+      (mean (weight K (expOdds w t) D') (fun O ↦ (#O : ℝ)) -
+        mean (weight K (expOdds w t) D) (fun O ↦ (#O : ℝ))) t := fun t ↦
+    (hasDerivAt_log_sum hw D' t).sub (hasDerivAt_log_sum hw D t)
   obtain ⟨t, htm, h1⟩ := exists_hasDerivAt_eq_slope _ _ ht
     (fun t _ ↦ (hd t).continuousAt.continuousWithinAt) fun t _ ↦ hd t
   refine ⟨t, htm, h1.trans_le (div_le_div_of_nonneg_right ?_ (sub_pos.2 ht).le)⟩
-  -- the wired set decreases the partition function
-  have h2 : Real.log (Z B t₂) ≤ Real.log (Z ∅ t₂) :=
-    Real.log_le_log (hZ0 B t₂) (sum_le_sum fun O _ ↦ by
+  -- the smaller subgroup decreases the partition function
+  have h2 : Real.log (Z D' t₂) ≤ Real.log (Z D t₂) :=
+    Real.log_le_log (hZ0 D' t₂) (sum_le_sum fun O _ ↦ by
       refine mul_le_mul_of_nonneg_left (Nat.cast_le.2 ?_)
         (prod_nonneg fun e _ ↦ (expOdds_pos hw t₂ e).le)
       exact Nat.card_le_card_of_injective _ (Subgroup.inclusion_injective
-        (comp_mono (constOn_anti G (empty_subset B)) subset_rfl)))
+        (comp_mono hD subset_rfl)))
   -- and not by much
   have hq0 : 0 ≤ Real.log Q := Real.log_nonneg (Nat.one_le_cast.2 hQ)
   have hQ0 : (0 : ℝ) < Q := Nat.cast_pos.2 hQ
-  set W := clusterWeight G S (expOdds w t₁) ∅ with hW
+  set W := weight K (expOdds w t₁) D with hW
   set m := mean W fun O ↦ (#(F \ O) : ℝ) with hm
-  have h3 : Real.exp (-((C + m) * Real.log Q)) * Z ∅ t₁ ≤ Z B t₁ := by
+  have h3 : Real.exp (-((C + m) * Real.log Q)) * Z D t₁ ≤ Z D' t₁ := by
     have h4 : ∀ O, Real.exp (-((C + m) * Real.log Q)) *
-        (1 - Real.log Q * (#(F \ O) - m)) * W O ≤ clusterWeight G S (expOdds w t₁) B O :=
+        (1 - Real.log Q * (#(F \ O) - m)) * W O ≤ weight K (expOdds w t₁) D' O :=
       fun O ↦ by
-        have h5 : W O ≤ (Q : ℝ) ^ (C + #(F \ O)) * clusterWeight G S (expOdds w t₁) B O := by
-          rw [hW, clusterWeight, clusterWeight, weight, weight, mul_left_comm]
+        have h5 : W O ≤ (Q : ℝ) ^ (C + #(F \ O)) * weight K (expOdds w t₁) D' O := by
+          rw [hW, weight, weight, mul_left_comm]
           exact mul_le_mul_of_nonneg_left (by exact_mod_cast hcost O)
             (prod_nonneg fun e _ ↦ (expOdds_pos hw t₁ e).le)
         have h6 : (Q : ℝ) ^ (C + #(F \ O)) = Real.exp ((C + #(F \ O)) * Real.log Q) := by
@@ -258,30 +377,39 @@ theorem exists_mean_card_sub_le (hw : ∀ e, 0 < w e) {B : Finset V} {F : Finset
           push_cast
           ring_nf
         have h7 : Real.exp (-((C + #(F \ O)) * Real.log Q)) * W O ≤
-            clusterWeight G S (expOdds w t₁) B O := by
+            weight K (expOdds w t₁) D' O := by
           rw [Real.exp_neg, inv_mul_le_iff₀ (Real.exp_pos _), ← h6]
           exact h5
         refine le_trans (mul_le_mul_of_nonneg_right ?_
-          (clusterWeight_pos (expOdds_pos hw t₁) ∅ O).le) h7
+          (weight_pos (expOdds_pos hw t₁) O).le) h7
         have h8 := Real.add_one_le_exp (-(Real.log Q * (#(F \ O) - m)))
         calc _ ≤ Real.exp (-((C + m) * Real.log Q)) *
               Real.exp (-(Real.log Q * (#(F \ O) - m))) :=
               mul_le_mul_of_nonneg_left (by linarith) (Real.exp_pos _).le
           _ = _ := by rw [← Real.exp_add]; ring_nf
     refine le_trans (le_of_eq ?_) (sum_le_sum fun O _ ↦ h4 O)
-    have h9 : ∑ O, (#(F \ O) : ℝ) * W O = m * Z ∅ t₁ := by
-      rw [hm, mean, div_mul_cancel₀ _ (hZ0 ∅ t₁).ne']
+    have h9 : ∑ O, (#(F \ O) : ℝ) * W O = m * Z D t₁ := by
+      rw [hm, mean, div_mul_cancel₀ _ (hZ0 D t₁).ne']
     have h10 : ∀ O, Real.exp (-((C + m) * Real.log Q)) * (1 - Real.log Q * (#(F \ O) - m)) * W O =
         Real.exp (-((C + m) * Real.log Q)) * ((1 + Real.log Q * m) * W O -
           Real.log Q * (#(F \ O) * W O)) := fun O ↦ by ring
     rw [sum_congr rfl fun O _ ↦ h10 O, ← mul_sum, sum_sub_distrib, ← mul_sum, ← mul_sum, h9]
-    change _ = _ * ((1 + Real.log Q * m) * Z ∅ t₁ - _)
+    change _ = _ * ((1 + Real.log Q * m) * Z D t₁ - _)
     ring
-  have h11 := Real.log_le_log (mul_pos (Real.exp_pos _) (hZ0 ∅ t₁)) h3
-  rw [Real.log_mul (Real.exp_pos _).ne' (hZ0 ∅ t₁).ne', Real.log_exp] at h11
+  have h11 := Real.log_le_log (mul_pos (Real.exp_pos _) (hZ0 D t₁)) h3
+  rw [Real.log_mul (Real.exp_pos _).ne' (hZ0 D t₁).ne', Real.log_exp] at h11
   have h12 : (C + m) * Real.log Q ≤ (C + Y) * Real.log Q :=
     mul_le_mul_of_nonneg_right (by linarith) hq0
   linarith
+
+end LGT.RandomCluster
+
+namespace LGT.HomogeneousClusters
+
+variable {V E : Type*} [Fintype V] [Fintype E] [DecidableEq E]
+  {G : Type*} [CommGroup G] [Finite G] {S : E → Finset V} {a : E → ℝ}
+
+/-! ### The cost of a wired set -/
 
 /-- **What a wired set costs.** If every vertex of `B` is joined to `P` by bonds in `F`, the cost is
 one factor for each vertex of `P` and one for each closed bond in `F`. -/
@@ -353,36 +481,6 @@ theorem reach_iff_inter {O J : Finset E} {b : Finset V} {x : V}
     · exact .start h
     · exact .step ih (mem_inter.2 ⟨he, hJ e ⟨v, hv, h⟩⟩) hu hv
 
-theorem mean_add_const (ha : ∀ e, 0 < a e) (B : Finset V) (f : Finset E → ℝ) (c : ℝ) :
-    mean (clusterWeight G S a B) (fun O ↦ f O + c) = mean (clusterWeight G S a B) f + c := by
-  have h : 0 < ∑ O, clusterWeight G S a B O :=
-    sum_pos (fun O _ ↦ clusterWeight_pos ha B O) univ_nonempty
-  simp only [mean, add_mul, sum_add_distrib, ← mul_sum]
-  rw [add_div, mul_div_cancel_right₀ _ h.ne']
-
-theorem mean_sub (B : Finset V) (f f' : Finset E → ℝ) :
-    mean (clusterWeight G S a B) (fun O ↦ f O - f' O) =
-      mean (clusterWeight G S a B) f - mean (clusterWeight G S a B) f' := by
-  simp only [mean, sub_mul, sum_sub_distrib, sub_div]
-
-theorem mean_sum {ι : Type*} (s : Finset ι) (B : Finset V) (f : ι → Finset E → ℝ) :
-    mean (clusterWeight G S a B) (fun O ↦ ∑ i ∈ s, f i O) =
-      ∑ i ∈ s, mean (clusterWeight G S a B) (f i) := by
-  simp only [mean, sum_mul]
-  rw [sum_comm, sum_div]
-
-theorem mean_const_mul (B : Finset V) (f : Finset E → ℝ) (c : ℝ) :
-    mean (clusterWeight G S a B) (fun O ↦ c * f O) = c * mean (clusterWeight G S a B) f := by
-  simp only [mean, mul_assoc, ← mul_sum, mul_div_assoc]
-
-/-- Monotone functions need not be nonnegative. -/
-theorem mean_le_mean' (ha : ∀ e, 0 < a e) {B B' : Finset V} (h : B ⊆ B') {f : Finset E → ℝ}
-    (hf : Monotone f) : mean (clusterWeight G S a B) f ≤ mean (clusterWeight G S a B') f := by
-  have h1 := mean_le_mean (G := G) (S := S) ha h (f := fun O ↦ f O + -f ∅)
-    (fun O ↦ by linarith [hf (empty_subset O)]) fun O O' hO ↦ add_le_add_left (hf hO) _
-  rw [mean_add_const ha, mean_add_const ha] at h1
-  linarith
-
 open scoped Classical in
 /-- **Wired and free connections.** The vertices `y ∈ Y` are near `x₀`, and `B` is the shell at the
 distance `R`. If the probability of a connection from `y` to the distance `n` is at least `θ` with a
@@ -406,8 +504,8 @@ theorem card_mul_le {ρ : V → V → ℝ} (ha : ∀ e, 0 < a e) (hsymm : ∀ x 
   have hJ1 : ∀ y e, (∃ v ∈ S e, v ∉ far ρ y n) → e ∈ J y := fun y e ⟨v, hv, h⟩ ↦
     mem_filter.2 ⟨mem_univ _, v, hv, by rwa [mem_far, not_le] at h⟩
   -- one vertex
-  have h1 : ∀ y ∈ Y, θ ≤ p + (mean (clusterWeight G S a B) (fun O ↦ (#(O ∩ J y) : ℝ)) -
-      mean (clusterWeight G S a ∅) fun O ↦ (#(O ∩ J y) : ℝ)) := fun y hy ↦ by
+  have h1 : ∀ y ∈ Y, θ ≤ p + (mean (clusterWeight G S a B) (f y) -
+      mean (clusterWeight G S a ∅) (f y)) := fun y hy ↦ by
     have hsub : far ρ y N ⊆ far ρ x₀ R := fun v hv ↦ by
       rw [mem_far] at hv ⊢
       have h2 := htri y x₀ v
@@ -435,51 +533,26 @@ theorem card_mul_le {ρ : V → V → ℝ} (ha : ∀ e, 0 < a e) (hsymm : ∀ x 
         by_cases h5 : Reach S O (far ρ y n) y
         · rw [ite_eq_left h5, ite_eq_left (h4.1 h5)]
         · rw [ite_eq_right h5, ite_eq_right fun h ↦ h5 (h4.2 h)]
-    -- the number of the open bonds near `y`, without the event
-    have hmono : Monotone fun O : Finset E ↦ (#(O ∩ J y) : ℝ) - f y O := fun O O' hO ↦ by
-      have h3 : O ∩ J y ⊆ O' ∩ J y := inter_subset_inter_right hO
-      have h01 : ∀ O, 0 ≤ f y O ∧ f y O ≤ 1 := fun O ↦ by
-        simp only [hf]
-        split_ifs <;> norm_num
-      beta_reduce
-      by_cases h4 : O ∩ J y = O' ∩ J y
-      · have h5 : f y O = f y O' := by
-          simp only [hf]
-          have h6 := reach_iff_inter (S := S) (O := O) (x := y) (hJ1 y)
-          have h7 := reach_iff_inter (S := S) (O := O') (x := y) (hJ1 y)
-          rw [← h4] at h7
-          simp only [h6, h7]
-        rw [h4, h5]
-      · have h5 : #(O ∩ J y) + 1 ≤ #(O' ∩ J y) := card_lt_card (h3.ssubset_of_ne h4)
-        have h6 : (#(O ∩ J y) : ℝ) + 1 ≤ #(O' ∩ J y) := by exact_mod_cast h5
-        linarith [(h01 O).1, (h01 O').2]
-    have h3 := mean_le_mean' (G := G) (S := S) ha (empty_subset B) hmono
-    rw [mean_sub, mean_sub] at h3
     linarith [hθ y hy, hp y hy]
-  -- the sum over the vertices
-  have h2 := sum_le_sum h1
-  rw [sum_const, sum_add_distrib, sum_const, nsmul_eq_mul, nsmul_eq_mul, sum_sub_distrib,
-    ← mean_sum, ← mean_sum] at h2
-  refine h2.trans (add_le_add_right ?_ _)
-  have h3 : ∀ O : Finset E, ∑ y ∈ Y, (#(O ∩ J y) : ℝ) =
-      ∑ e ∈ O, (#(Y.filter fun y ↦ ∃ v ∈ S e, ρ y v < n) : ℝ) := fun O ↦ by
-    have h4 : ∀ y, (#(O ∩ J y) : ℝ) = ∑ e ∈ O, if ∃ v ∈ S e, ρ y v < n then 1 else 0 := fun y ↦ by
-      rw [sum_boole]
-      congr 2
-      ext e
-      simp [hJ]
-    rw [sum_congr rfl fun y _ ↦ h4 y, sum_comm]
-    exact sum_congr rfl fun e _ ↦ sum_boole _ _
-  have h4 := mean_le_mean' (G := G) (S := S) ha (empty_subset B)
-    (f := fun O ↦ (k : ℝ) * #O - ∑ y ∈ Y, (#(O ∩ J y) : ℝ)) fun O O' hO ↦ by
-      have h5 : ∀ O : Finset E, (k : ℝ) * #O - ∑ y ∈ Y, (#(O ∩ J y) : ℝ) =
-          ∑ e ∈ O, ((k : ℝ) - #(Y.filter fun y ↦ ∃ v ∈ S e, ρ y v < n)) := fun O ↦ by
-        rw [h3, sum_sub_distrib, sum_const, nsmul_eq_mul, mul_comm]
-      beta_reduce
-      rw [h5, h5]
-      exact sum_le_sum_of_subset_of_nonneg hO fun e _ _ ↦ sub_nonneg.2 (Nat.cast_le.2 (hk e))
-  rw [mean_sub, mean_sub, mean_const_mul, mean_const_mul] at h4
-  linarith
+  -- all vertices, for the complements of the events
+  have h01 : ∀ y O, 0 ≤ f y O ∧ f y O ≤ 1 := fun y O ↦ by
+    simp only [hf]
+    split_ifs <;> norm_num
+  have h2 := sum_mean_sub_le (K := fun e ↦ constOn G (S e)) (D' := constOn G B) (D := constOn G ∅)
+    ha (constOn_anti G (empty_subset B)) Y (f := fun y O ↦ -1 * f y O + 1)
+    (fun y _ O ↦ by linarith [(h01 y O).2]) (fun y _ O ↦ by linarith [(h01 y O).1]) (J := J)
+    (fun y _ O ↦ by
+      have h6 := reach_iff_inter (S := S) (O := O) (x := y) (hJ1 y)
+      simp only [hf, ← h6]) (k := k) fun e ↦ by
+        simpa only [hJ, mem_filter, mem_univ, true_and] using hk e
+  have hpos : ∀ B : Finset V, ∀ O, 0 < weight (fun e ↦ constOn G (S e)) a (constOn G B) O :=
+    fun B ↦ clusterWeight_pos ha B
+  have h3 := sum_le_sum h1
+  simp only [mean_add_const (hpos _), mean_const_mul] at h2
+  rw [sum_const, sum_add_distrib, sum_const, nsmul_eq_mul, nsmul_eq_mul] at h3
+  refine h3.trans (add_le_add_right (le_trans (le_of_eq (sum_congr rfl fun y _ ↦ ?_)) h2) _)
+  simp only [clusterWeight]
+  ring
 
 end LGT.HomogeneousClusters
 
