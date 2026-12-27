@@ -5,7 +5,7 @@
 **Answer in short.**
 
 1. At `h = 0` the statement "isolated charges with a finite energy exist for `κ < l|β|`, and not for `κ > l|β|`" is proved in Lean (Claims 1 to 3), from the bounds on the energy of a pair, by compactness. The state with one charge is disjoint from the vacuum for an elementary reason.
-2. That the state with one charge is *unique*, with a *gap* at fixed charges, for all `κ < l|β|`, is a claim with a new step (Claim 4). **It is the riskiest step.** For small `κ/|β|` it is standard perturbation theory.
+2. That the state with one charge is *unique*, with a *gap* at fixed charges, for all `κ < l|β|`, is Claim 4. It is proved on paper in `static_charge_sectors.md`, for every distribution of charges. For small `κ/|β|` it is standard perturbation theory.
 3. For `0 < |h| ≤ h₀` the charged sector survives, by the spectral flow (Claim 5). But no state with one charge at rest is expected: the charge moves, and its energies form a band. The spectral flow is not in the library.
 4. At `κ = l|β|` I can say nothing.
 
@@ -60,7 +60,9 @@ and in the first case there is a state of the plane with one charge as in Claim 
 
 Claim 2 is a general lemma: contractions `T_R` that commute asymptotically with the local operators and have different sharp values in two states make the states disjoint (`ManyBody.areDisjoint_of_tendsto`, `Net/DisjointStates.lean`).
 
-## 3. One state, with a gap, at fixed charges (`h = 0`): the riskiest step
+## 3. One state, with a gap, at fixed charges (`h = 0`)
+
+*A shorter proof that gives more is in `static_charge_sectors.md`*: a gap for every distribution of static charges, uniform in the volume, and one limit state for each. It has been checked by one AI reader; its main step, the gap of the Ising model with arbitrary signs, is in Lean (`LGT.Ising.exists_uniform_signed_gap`). The argument below is kept as a record and is not needed.
 
 **Claim 4.** Let `κ < l|β|`. The local expectations of the lowest states with charges at `v` and `w` converge, exponentially fast in `|v - w|` after `L → ∞`, to one state `ω_v`. The energy `E(L; v, w) - E₀(L)` converges to a number `2ε`, `ε ≥ 2J`, with an error `C e^{-c|v - w|}`. In the Hilbert space of `ω_v`, on the states with the same charges, `0` is a simple eigenvalue of the Hamiltonian, and there is a gap `g' > 0`. Far from `v` the state is close to the vacuum: `|ω_v(O) - ω(O)| ≤ C e^{-c d(v, O)}`.
 
@@ -105,5 +107,5 @@ Claim 2 is a general lemma: contractions `T_R` that commute asymptotically with 
 ## 6. Order of the work
 
 1. Claims 1 to 3: done in Lean.
-2. Claim 4 on paper in full, steps 3 and 4 first, and a second reader, before any Lean.
+2. Claim 4: on paper in `static_charge_sectors.md`, and partly in Lean; see the table there.
 3. Claim 5 only if the spectral flow is wanted for other reasons as well.
