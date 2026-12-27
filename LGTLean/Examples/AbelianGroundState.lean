@@ -23,7 +23,9 @@ eigenvector has a smaller energy, and all with an energy below `E₀ + g` are mu
 * `LGT.AbelianPotts.HasTopologicalOrder.not_hasUniqueGroundState`: with topological order there are
   several levels.
 
-**What is assumed.** Both conditions are hypotheses in this file.
+**What is assumed.** Both conditions are hypotheses in this file. The second one follows from the
+first, `LGT.SpaceTime.BadDecays.rejoinedAgree`, and the first one is known for groups of large
+order, `LGT.AbelianPotts.exists_badDecays`.
 
 *Proof.* The states with flux have energies of at least `E₀ + σ L`
 (`LGT.SpaceTime.BadDecays.exists_tension`). Those without flux are the invariant functions in the
