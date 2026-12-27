@@ -224,7 +224,7 @@ theorem exists_lowest {a b c : ℝ} (H : HasDecay K 2 a b c) (ha : 0 < a) (hb : 
   set C : ℝ := (2 * a + b) * L ^ 2 with hC
   refine ⟨C - E, fun γ t ↦ (isHermitian_pottsMatrix (M := L) (spaceTwists γ) a b).eigenfunction
     (i₁ (spaceTwists γ)) ((configEquiv K L).symm t), fun γ ↦ ?_⟩
-  obtain ⟨h1, h2, hloc⟩ := hE (spaceTwists γ)
+  obtain ⟨h1, h2, -, hloc⟩ := hE (spaceTwists γ)
   set M : Matrix ((Fin 2 → ZMod L) → K) ((Fin 2 → ZMod L) → K) ℝ :=
     pottsMatrix (spaceTwists γ) a b with hMdef
   have hM : M.IsHermitian := isHermitian_pottsMatrix (spaceTwists γ) a b
