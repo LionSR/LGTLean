@@ -28,8 +28,10 @@ with `q > 1` elements (`LGT.AbelianFields.twoFieldOperator`), and `Ĝ` the group
   that for all `0 < h ≤ h'` and `0 ≤ a ≤ a₀` there are `q²` levels, a gap, and local operators act
   as multiples of the identity.
 
-The number `λ` is the same on both axes, since the random clusters of the dual Potts models depend
-on the number of elements of the group only (`LGT.SpaceTime.HasDecay.congr_card`).
+The bounds `a' < λ b` and `h' < λ J` have the same number `λ`, since the random clusters of the dual
+Potts models depend on the number of elements of the group only
+(`LGT.SpaceTime.HasDecay.congr_card`). That there is no order above `λ` is proved at `h = 0` on the
+gauge-invariant states only, and not on the axis `a = 0`.
 
 For `ℤ₂` the duality is `LGT.Z2.twoFieldHamiltonian_dualEquiv`, with references there. Near `a = 0`
 the charges move and the fluxes do not.
@@ -545,9 +547,9 @@ theorem exists_orderedLevels_dual {h' b J κ : ℝ}
     exact h5
 
 variable (G) in
-/-- **Topological order near both axes, up to the critical points, for every finite abelian gauge
-group.** There is a number `λ > 0`, the critical ratio of the topological order at `h = 0`, such
-that for all `b, J > 0`:
+/-- **Topological order near both axes, for all `a < λ b` and all `h < λ J`, for every finite
+abelian gauge group with more than one element.** There is a number `λ > 0`, the critical ratio of
+the topological order at `h = 0`, such that for all `b, J > 0`:
 
 * for every `0 < a' < λ b` there is `h₀ > 0` such that for `0 < a ≤ a'`, `0 ≤ h ≤ h₀` and all large
   `L` there are `q²` levels with exponentially close energies, a uniform gap, and local operators

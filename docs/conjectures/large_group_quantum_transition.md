@@ -33,6 +33,34 @@ and the lower bound holds for every eigenvector, gauge invariant or not.
 
 Where the energy is differentiable, `x` is its slope in `a` per plaquette (Hellmann–Feynman; not in Lean, where the statement is on `x` itself). So for a given accuracy `ε` the slope goes from above `2 - ε` to below `ε` in a window of the width `O(b/(ε√q))` about `a = b/2`. **This is a crossover that becomes sharp for `q → ∞`, for abelian and nonabelian groups. It is not a transition at finite `q`**: these bounds do not exclude that the slope is continuous. That it jumps is section 3.
 
+### 2.1 Two fields: three regimes that meet
+
+Now all wave functions of the links, and
+
+`H = a Σ_e (1 - P_e) + b Σ_p (1 - Q_p) + J Σ_v (1 - R_v) + h Σ_e (1 - P'_e)`, `a, b, J, h ≥ 0`,
+
+`R_v` the mean over the gauge transformations at `v`, `P'_e` the projection on `g_e = 1`. This is the gauge theory with a matter field with values in `G`, in the unitary gauge: `h` is the coupling of the hops of the matter, `J` the energy of its fluctuations.
+
+**Proposition (Lean: `LGT.GroupElement.exists_groundEnergy_two_fields`, `Examples/LargeGroupTwoFields.lean`).** For every finite group, abelian or not, and `L ≥ 2` the lowest energy satisfies, with `m = min(2a + 2h, b + 2h, 2a + J)`,
+
+`(1 - 1/√q) m ≤ E₀/L² ≤ m`.
+
+*Proof.* In the chain `Q_p`, `P_e`, `P'_e`, `R_v` only neighbours do not commute, and `‖P_e Q_p‖`, `‖P_e P'_e‖`, `‖R_v P'_e‖` are at most `q^{-1/2}`. So `‖A x‖² + ‖B x‖² ≤ (1 + 1/√q) ‖x‖²` for neighbours. Let `y, x, w, z ∈ [0, 1]` be the mean densities of the excitations in a state, in this order. Then `x + y`, `x + w`, `z + w` are at least `t = 1 - 1/√q`, and the energy per vertex `2a x + b y + J z + 2h w` is at least `t m`: take the conditions with the weights `min(2a, b)`, `min(2a - min(2a, b), 2h - min(2h, J))` and `min(2h, J)`. The upper bound is that of three states: trivial holonomy and no charges, zero flux on all links, the value one on all links. ∎
+
+For `b = J = 0`, `a = h` the links are independent and `E₀ = 2a L² (1 - 1/√q)`, so the constant is the best one. For `J = h = 0` the lower bound is better than that of section 2, since `min(2a, b) ≤ √(2ab)`.
+
+**Corollary (Lean: `LGT.GroupElement.IsLowest.three_regimes`).** Let `s > 0` and `ε = m/(√q s)`. In every state of the lowest energy:
+
+* for `2a + s ≤ b`, `2h + s ≤ J`: `y + z ≤ ε`, nearly no excited plaquettes and no charges;
+* for `b + s ≤ 2a`, `b + 2h + 2s ≤ 2a + J`, `s ≤ J`: `x + z ≤ ε`, nearly no links with flux;
+* for `J + s ≤ 2h`, `J + 2a + 2s ≤ 2h + b`, `s ≤ b`: `y + w ≤ ε`, nearly all links have the value one;
+
+and in each case the two other densities are at least `1 - 1/√q - ε`.
+
+So in the limit `q → ∞` the energy per vertex is the least of three linear functions, uniformly in `L`. They are the energies of the topologically ordered state, of the strongly coupled one and of the Higgs state. The regions meet at `(a, h) = (b/2, J/2)`, and their borders are the half lines `2a = b`, `2h ≤ J`; `2h = J`, `2a ≤ b`; and `2a - 2h = b - J`, `2a ≥ b`. The third one is the border between confinement and Higgs.
+
+*What is expected, and not proved.* At a fixed large `q` the energy should have a corner along the three lines, near `(b/2, J/2)` at least; for `h = 0` this is section 3. The third line should end where `a` and `h` are of the order `√q b` or `√q J`: far out the terms of the single links dominate, and one link has a gap for all `a, h ≥ 0`, `(a, h) ≠ 0`, with no transition. So the strongly coupled and the Higgs region should be one phase, as in the picture of Fradkin and Shenker, but with a line of first-order transitions between them that ends.
+
 ## 3. A jump at finite `q`, for every finite group
 
 **Status of this section: proved in Lean**, as `LGT.GroupElement.exists_corner_large_group`. The text below is the proof on paper, read by one independent AI reader and by no human expert. The Lean proof is the same up to (3.7); from there it takes the way of 3.9. It replaces an earlier proof for abelian groups, by duality and random clusters, in which a referee found two errors that could be repaired (the reflections of the chessboard estimate, and a case of a line that is cut only once). The present proof follows the link variables themselves in time. It uses no duality, no clusters and no closed time, and `G` need not be abelian.
@@ -227,7 +255,7 @@ That in `d ≥ 3` the flat plaquettes are not independent (five flat faces of a 
 
 ## 4. What this does not give
 
-Nothing in sections 2 and 3 is on gaps, on the number of the ground states, or on the string tension. For abelian groups see 4.1 for `b > b_c` and 4.2 for `b < b_c`.
+Nothing in sections 2 and 3 is on gaps, with one or two fields, on the number of the ground states, or on the string tension. For abelian groups see 4.1 for `b > b_c` and 4.2 for `b < b_c`.
 
 * For groups that are not abelian, the low levels for all `a < a_c` and one gapped ground state for all `a > a_c`; for all large groups, both at `a_c`. Away from the transition by a fixed amount an expansion should do; up to it one needs the theory of Pirogov and Sinai, with metastable free energies, in continuous time. The theorem of C. Borgs, R. Kotecký and D. Ueltschi (Commun. Math. Phys. 181 (1996), abstract read) is of this type, for small quantum perturbations of a classical Hamiltonian. `P_e` and `Q_p` do not commute, but `‖P_e Q_p‖ = q^{-1/2}`, so the two families are nearly orthogonal, and a version of that theory should apply. I did not find it stated for this model.
 * The rate at which `a_c(L)` converges, `q₀` of a realistic size.
