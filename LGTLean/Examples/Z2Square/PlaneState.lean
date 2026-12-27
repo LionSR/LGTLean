@@ -289,7 +289,9 @@ variable {κ b J h C c g : ℝ} {L : ℕ → ℕ} [∀ n, NeZero (L n)]
   {ψ : ∀ n, Fin 4 → StateSpace (ZMod (L n) × ZMod (L n)) ((ZMod (L n) × ZMod (L n)) × Bool)}
   {ω₀ : Finset ((ℕ × ℕ) × Bool) → Finset ((ℕ × ℕ) × Bool) → ℝ}
 
-private theorem tendsto_mul_exp (hL : Tendsto L atTop atTop) {a : ℝ} (ha : 0 < a) (B : ℝ) :
+omit [∀ n, NeZero (L n)] in
+/-- `B exp(-a L)` goes to zero with `1 / L`. -/
+theorem tendsto_mul_exp (hL : Tendsto L atTop atTop) {a : ℝ} (ha : 0 < a) (B : ℝ) :
     Tendsto (fun n ↦ B * Real.exp (-(a * L n))) atTop (𝓝 0) := by
   have h1 : Tendsto (fun n ↦ (L n : ℝ)) atTop atTop := tendsto_natCast_atTop_atTop.comp hL
   have h2 : Tendsto (fun n ↦ a * (L n : ℝ)) atTop atTop := h1.const_mul_atTop ha

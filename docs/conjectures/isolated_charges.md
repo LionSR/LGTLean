@@ -1,10 +1,10 @@
-# Isolated charges in the infinite plane: an assessment
+# Isolated charges in the infinite plane
 
-**Status.** December 2026. An assessment before any Lean. *Lean* means: the statement is in the library, with the name given. *Claim* means: I have an argument on paper, given here in short form; no independent reader has checked it. *Open* means that I have none.
+**Status.** December 2026. Claims 1 to 3 are in Lean (`LGT.Z2.exists_isolatedCharge`, `Examples/Z2Square/IsolatedCharge.lean`); Claims 4 and 5 are not. *Lean* means: the statement is in the library, with the name given. *Claim* means: I have an argument on paper, given here in short form; no independent reader has checked it. *Open* means that I have none.
 
 **Answer in short.**
 
-1. At `h = 0` the statement "isolated charges with a finite energy exist for `κ < l|β|`, and not for `κ > l|β|`" follows from theorems that are in the library, by compactness (Claims 1 to 3). The state with one charge is disjoint from the vacuum for an elementary reason. This is the part to do in Lean first.
+1. At `h = 0` the statement "isolated charges with a finite energy exist for `κ < l|β|`, and not for `κ > l|β|`" is proved in Lean (Claims 1 to 3), from the bounds on the energy of a pair, by compactness. The state with one charge is disjoint from the vacuum for an elementary reason.
 2. That the state with one charge is *unique*, with a *gap* at fixed charges, for all `κ < l|β|`, is a claim with a new step (Claim 4). **It is the riskiest step.** For small `κ/|β|` it is standard perturbation theory.
 3. For `0 < |h| ≤ h₀` the charged sector survives, by the spectral flow (Claim 5). But no state with one charge at rest is expected: the charge moves, and its energies form a band. The spectral flow is not in the library.
 4. At `κ = l|β|` I can say nothing.
@@ -28,9 +28,17 @@ In the dual variables, a spin `μ_p` on every plaquette and `X_e = μ_p μ_q` fo
 * (a) `D` is a decreasing event, so by the inequality of Fortuin, Kasteleyn and Ginibre `P(· | D)` has *fewer* bonds than `P`, in the sense of stochastic domination. All bounds on large clusters for `κ < l|β|` hold with charges too.
 * (b) To close a bond never destroys `D`. So under `P(· | D)` every bond is closed with at least the probability that it has under independent bonds, whatever the other bonds are.
 
-## 2. What follows from the library (`h = 0`)
+## 2. One charge at `h = 0`
 
-**In Lean.** For `κ < l|β|` the energy of a pair is bounded uniformly in the size and the positions, `LGT.GroupElement.HasBoundedEnergy`. For `κ > l|β|` it is at least `σ|v - w|` on all large tori, `LGT.GroupElement.HasLinearEnergyLimit`. Both are in `LGT.Z2.exists_topologicalOrder_iff`. The infinite plane, its dynamics, and limits of states of tori: `LGT.Z2.exists_planeState`, `ManyBody.ConvergesLocally`.
+**Theorem (in Lean, `LGT.Z2.exists_isolatedCharge`).** *There is one `l > 0` such that for all `κ > 0`, `β < 0`:*
+
+* *there is topological order if and only if `κ < l|β|`;*
+* *if `κ < l|β|` and `J > 0`, the energy of the charges at `v ≠ w` above the vacuum is at most a number `C`, on all tori and for all `v`, `w`. On the plane there are the vacuum `ω`, with a gap and `A_u = 1` for all `u`, and for every `v` a state `ω_v` with `A_v = -1` and `A_u = 1` for `u ≠ v`. `ω_v` is invariant under the dynamics, `ω_v(O* [H, O]) ≥ 0` for all local `O` that commute with all `A_u`, and it is a limit of lowest states with charges at `v` and `w_n` on tori, where `w_n` leaves every box. `ω` and `ω_v` are disjoint, and `ω_v` is not given by a density matrix in the Hilbert space of `ω`;*
+* *if `κ > l|β|`, the energy of a pair at the distance `d ≤ r` is at least `σ d + 4J` on all tori with `L ≥ L₀(r)`, `σ > 0`.*
+
+*Limits.* `h = 0` only, and nothing at `κ = l|β|`. In Lean `ω_v` is the limit of a subsequence: no uniqueness, and no gap. It is a ground state only among the states with the same charges. "Finite energy" is a property of the states on the tori, not of `ω_v`: see the caveat below.
+
+**In Lean.** For `κ < l|β|` the energy of a pair is bounded uniformly in the size and the positions, `LGT.GroupElement.HasBoundedEnergy`. For `κ > l|β|` it is at least `σ|v - w|` on all large tori, `LGT.GroupElement.HasLinearEnergyLimit`. Both are in `LGT.Z2.exists_topologicalOrder_iff`, and written with the operators `A_v` in `Examples/Z2Square/StaticCharges.lean`. The infinite plane, its dynamics, and limits of states of tori: `LGT.Z2.exists_planeState`, `ManyBody.ConvergesLocally`.
 
 **Claim 1 (existence).** Let `κ < l|β|`. There is a state `ω_v` of the quasi-local operators of the plane with `ω_v(A_v) = -1` and `ω_v(A_u) = 1` for `u ≠ v`, that is a limit of the lowest states with charges at `v` and `w_n` on tori of side `L_n`, with `|v - w_n| → ∞`, `L_n/|v - w_n| → ∞`, and **energies above the vacuum that are bounded**. It is invariant under the dynamics, and `ω_v(O* [H, O]) ≥ 0` for every local `O` that commutes with all `A_u`.
 
@@ -44,13 +52,13 @@ In the dual variables, a spin `μ_p` on every plaquette and `X_e = μ_p μ_q` fo
 
 **The caveat.** For `κ > l|β|` a limit state with one charge exists as well, by the same compactness, and it is disjoint from `ω` by Claim 2. What distinguishes the phases is the energy, not the existence of a state. "Finite energy" is here a property of the approximating states. I tried to replace it by one of the state alone, the energy in a ball of radius `R` minus that of the vacuum. The energy of the string is of the order `R`, but so are the errors at the boundary of the ball, so this does not work without an additional argument.
 
-**So the theorem that can be stated now** is: with `E(L; v, w)` the lowest energy with charges at `v, w` and `E₀(L)` that without,
+**In one formula**: with `E(L; v, w)` the lowest energy with charges at `v, w` and `E₀(L)` that without,
 
 `sup_w limsup_{L → ∞} (E(L; v, w) - E₀(L))` is finite for `κ < l|β|`, infinite for `κ > l|β|`,
 
 and in the first case there is a state of the plane with one charge as in Claim 1, disjoint from the vacuum.
 
-*Missing for Lean:* (i) the static charges of `HasBoundedEnergy` are written with a representation at each vertex; they have to be identified with `A_v = -1` on the space of all states; (ii) states at a fixed set of charges as an `IsVacuumLimit`-like limit along a subsequence; (iii) Claim 2 as a general lemma: if unitary operators `T_R`, asymptotically commuting with the local ones, have different limits in two states, the representations are disjoint. No estimate is missing.
+Claim 2 is a general lemma: contractions `T_R` that commute asymptotically with the local operators and have different sharp values in two states make the states disjoint (`ManyBody.areDisjoint_of_tendsto`, `Net/DisjointStates.lean`).
 
 ## 3. One state, with a gap, at fixed charges (`h = 0`): the riskiest step
 
@@ -96,6 +104,6 @@ and in the first case there is a state of the plane with one charge as in Claim 
 
 ## 6. Order of the work
 
-1. Claims 1 to 3 in Lean. No open estimate; a theorem of its own: *the charge is isolated exactly below the critical point, and is then a sector of its own*. Exactly at the critical point nothing is said.
+1. Claims 1 to 3: done in Lean.
 2. Claim 4 on paper in full, steps 3 and 4 first, and a second reader, before any Lean.
 3. Claim 5 only if the spectral flow is wanted for other reasons as well.

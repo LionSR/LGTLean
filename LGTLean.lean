@@ -674,6 +674,7 @@ import LGTLean.Examples.Z2Square.HiggsModel
 import LGTLean.Examples.Z2Square.HiggsPhases
 import LGTLean.Examples.Z2Square.InsertedTrace
 import LGTLean.Examples.Z2Square.LimitClustering
+import LGTLean.Examples.Z2Square.IsolatedCharge
 import LGTLean.Examples.Z2Square.LinkCorrelation
 import LGTLean.Examples.Z2Square.LocalIndistinguishability
 import LGTLean.Examples.Z2Square.LocalOperators
@@ -690,6 +691,7 @@ import LGTLean.Examples.Z2Square.SecondField
 import LGTLean.Examples.Z2Square.ShellInputs
 import LGTLean.Examples.Z2Square.SquareAlgebra
 import LGTLean.Examples.Z2Square.StableLocalOrder
+import LGTLean.Examples.Z2Square.StaticCharges
 import LGTLean.Examples.Z2Square.StrongCoupling
 import LGTLean.Examples.Z2Square.StrongCouplingGap
 import LGTLean.Examples.Z2Square.TopologicalOrder
@@ -1678,6 +1680,7 @@ import LGTLean.Net.DeterminantState
 import LGTLean.Net.DimerReflection
 import LGTLean.Net.DimerStrip
 import LGTLean.Net.DisjointClusters
+import LGTLean.Net.DisjointStates
 import LGTLean.Net.DistinctClusters
 import LGTLean.Net.Divergence
 import LGTLean.Net.DominantEigenvalue
@@ -2703,6 +2706,7 @@ import LGTLean.Reduction.FilteredOrderParameter
 import LGTLean.Reduction.FiniteGaugeMeans
 import LGTLean.Reduction.FinitePathCharges
 import LGTLean.Reduction.FiniteSectors
+import LGTLean.Reduction.FiniteStatesLimit
 import LGTLean.Reduction.FiniteTerm
 import LGTLean.Reduction.FiniteVolume
 import LGTLean.Reduction.FiniteVolumeGap
