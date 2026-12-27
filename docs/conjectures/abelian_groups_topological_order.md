@@ -46,9 +46,14 @@
 
   *Theorem.* If `Decays(t)` does not hold, then for every `t' > t` and every `n`, for all large `m` there is a torus with `θ_n(t') ≥ c₁ (t' - t)`. The number `c₁ > 0` depends on `q, α, β, t'` and the dimension only. *Reason:* let `δ = (t' - t)/3`, `K` the number of 2.2 and `N` that of `LGT.UniformSharpness.exists_forall_ge` for `C = 1/K`, a power `p = 1` and the interval `[t + δ, t']`; `N` depends on `n`, not on `m`. If `θ_N(t + δ) ≤ 1/(K N)` in all tori for infinitely many `m`, then 2.2 gives `Decays(t)`. So for all large `m` there is a torus with `θ_N(t + δ) > 1/(K N)`, and the second half gives the bound.
 
-So there is one critical value `t_c`, the supremum of the `t` with `Decays(t)`, possibly `±∞` so far. *Not yet in Lean:* that `t_c` is finite; and that `θ_n` does not depend on the torus if it is large compared with `n`, so that "there is a torus" becomes "for all large tori".
+**The critical point.** *In Lean:* `LGT.SpaceTime.exists_criticalPoint` (`Net/SpaceTimeCritical.lean`). In every dimension `d ≥ 1` of space there is a real number `t_c` such that `Decays(t)` holds for `t < t_c`, and for `t > t_c` it does not, and `θ_n(t) ≥ c (t - t_c)` in the sense of 2.4, `c > 0` independent of `n` and `m`.
 
-**The other side.** 2.4 is a statement with wired boundary. It does not give order on the torus at once, see 4.2. `0 < a_c < ∞` follows from comparison with independent bonds.
+* *Small `t`:* `θ_1 → 0` uniformly in `m`, by the bound on `1 - θ_1`; then 2.2 with `N = 1`.
+* *Large `t`:* `LGT.SpaceTime.half_le_curveProb` (`Net/SpaceTimePeierls.lean`), `θ_n ≥ 1/2` for all `n` and `m`. In a plane of space and time take blocks of one unit of time. A column of the length one has a closed bond with at most the probability `|G| b/q`, and all bonds in space between two neighbouring columns of this length are closed with at most the probability `|G|/a`, both uniformly in `m` and given all others. Peierls' bound of the library for the periodic square lattice does the rest.
+
+*Not yet in Lean:* that `θ_n` does not depend on the torus if it is large compared with `n`, so that "there is a torus" in 2.4 becomes "for all large tori".
+
+**The other side.** 2.4 is a statement with wired boundary. It does not give order on the torus at once, see 4.2.
 
 ## 3. The steps of the `ℤ₂` proof
 
@@ -136,7 +141,7 @@ Lane A's note proves on paper a jump of `e'(a)` at one point `a_*`. For `a < a_c
 In the order of the risk that a step fails or is much longer than it looks.
 
 1. **Good shells with coefficients (3.2)**, first for a field `𝔽_p`, with orientations. If this fails, part 2 falls; part 1 does not use it. The test above makes a failure unlikely. *Useful alone:* linking in a box for general coefficients.
-2. **Uniform sharpness (2.1–2.4).** The probability is known; the uniformity in `m` and the order of the limits are mine and not in the source. *Useful alone:* the inequality of O'Donnell, Saks, Schramm and Servedio for monotone measures on a finite set, a statement of a page without geometry, for QICLean; and the sharpness for the quantum Potts model in every dimension. **Done in Lean**, except that the critical point is finite.
+2. **Uniform sharpness (2.1–2.4).** The probability is known; the uniformity in `m` and the order of the limits are mine and not in the source. *Useful alone:* the inequality of O'Donnell, Saks, Schramm and Servedio for monotone measures on a finite set, a statement of a page without geometry, for QICLean; and the sharpness for the quantum Potts model in every dimension. **Done in Lean**, on tori.
 3. **Topological order at `h = 0` (3.3).** Low risk after 2. *This is already a theorem for all finite abelian `G`, and the first milestone I would aim at:* it needs neither shells with coefficients nor insertions. Local indistinguishability at `h = 0` can be had with the clusters of the dual model alone.
 4. **No order above `a_c` (4.2).** The uniqueness of the infinite cluster is the largest piece; nothing of infinite volume of this kind is in the library. For step (b) there is a finite-volume version for Ising, `LGT.Ising.exists_sum_excess_le`. Parts 1 and 2 do not wait for it; without it `a_c` is only the end of the exponential decay, and one knows long-range order with wired boundary beyond it.
 5. **The second field**, with 1, Lemma 7 and Lemma 8 in the new form. Long, no new idea expected.
