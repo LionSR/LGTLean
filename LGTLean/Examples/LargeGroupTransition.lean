@@ -37,8 +37,9 @@ energy of `LGT.GroupElement.exists_groundEnergy_large_group` places it near `2 a
 extends the bounds of the slopes to all `b ≥ 0`.
 
 **What is not proved.** The theorem is about the energy per plaquette and the mean number of the
-excited plaquettes. It says nothing on gaps, on the number of the low levels, on ground states in
-infinite volume or on the string tension. How large `L` has to be depends on `G`, `a`, `b` and `δ`.
+excited plaquettes. It says nothing on gaps, on the number of the low levels or on the string
+tension. The ground states of the infinite plane at `b_c` are in
+`LGTLean/Examples/LargeGroupPlaneStates.lean`. How large `L` has to be depends on `G`, `a`, `b` and `δ`.
 The order `q₀` from which it holds is not computed here; the constant of this proof gives about
 `10 ^ 4900`. The electric term is the projection on zero flux, and not the Casimir operator of a
 compact group.

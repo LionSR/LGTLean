@@ -41,7 +41,7 @@ noncomputable section
 
 namespace LGT.AbelianFields
 
-open AbelianDuality AbelianPotts GroupElement
+open AbelianDuality AbelianPotts GroupElement GroupPlane
 open Z2 (linkGrowth torusWindow)
 
 local notation "𝔼" => (ℤ × ℤ) × Bool

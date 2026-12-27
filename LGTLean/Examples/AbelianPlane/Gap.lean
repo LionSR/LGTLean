@@ -35,7 +35,7 @@ noncomputable section
 
 namespace LGT.AbelianPotts
 
-open AbelianDuality GroupElement TwistedPotts
+open AbelianDuality GroupElement GroupPlane TwistedPotts
 
 local notation "𝔼" => (ℤ × ℤ) × Bool
 
@@ -43,20 +43,8 @@ variable {G : Type*} [CommGroup G] [Fintype G] [DecidableEq G] {L : ℕ} [NeZero
 
 /-! ### The Hamiltonian as a symmetric operator -/
 
-theorem onPlane_add (f f' : (TorusLink L L → G) → ℂ) :
-    onPlane (f + f') = onPlane f + onPlane f' := finiteL2_add _ _ _
-
-theorem onPlane_smul (c : ℂ) (f : (TorusLink L L → G) → ℂ) :
-    onPlane (c • f) = c • onPlane f := finiteL2_smul _ _ _
-
-theorem onPlane_injective : Function.Injective (onPlane (G := G) (L := L)) := fun f f' h ↦ by
-  funext g
-  have h1 := congrArg (fun F : ConfigL2 𝔼 G ↦ F (placeValues (planeLink L) g)) h
-  simpa only [onPlane, finiteL2_apply] using h1
-
-theorem inner_onPlane (f f' : (TorusLink L L → G) → ℂ) : ⟪onPlane f, onPlane f'⟫_ℂ = dot f f' := by
-  rw [onPlane, inner_finiteL2_left, dot]
-  exact sum_congr rfl fun g _ ↦ congrArg (star (f g) * ·) (finiteL2_apply _ _ g)
+theorem inner_onPlane (f f' : (TorusLink L L → G) → ℂ) : ⟪onPlane f, onPlane f'⟫_ℂ = dot f f' :=
+  inner_onPlane_eq_sum f f'
 
 variable (G L) in
 /-- The Hamiltonian as a linear map. -/

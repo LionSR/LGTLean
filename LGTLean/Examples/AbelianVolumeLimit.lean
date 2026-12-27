@@ -14,7 +14,7 @@ The Hamiltonian `H` of a finite abelian gauge theory in two fields
 (`LGTLean/Examples/AbelianTwoFieldOrder.lean`) on the `L × L` torus, and `X = X(χ, w)`, a product
 of characters `χ_e` times a translation by `w`, both trivial outside of a fixed square around the
 origin of the plane. The torus is placed on the plane with its middle at the origin
-(`LGT.AbelianPotts.planeLink`).
+(`LGT.GroupPlane.planeLink`).
 
 * `LGT.AbelianFields.exists_volumeStability`: in the random clusters on the space-time torus the
   means of the insertion on two large tori are nearly equal, for infinitely many numbers of time
@@ -38,7 +38,7 @@ noncomputable section
 
 namespace LGT.AbelianFields
 
-open AbelianDuality AbelianPotts
+open AbelianDuality AbelianPotts GroupPlane
 
 open Z2 (boxSides boxCenter timeSides atTime)
 
