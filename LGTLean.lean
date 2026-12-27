@@ -1605,6 +1605,8 @@ import LGTLean.Net.ClassHeatKernel
 import LGTLean.Net.ClassKernelOrder
 import LGTLean.Net.ClusterChains
 import LGTLean.Net.ClusterCounting
+import LGTLean.Net.ClusterDerivative
+import LGTLean.Net.ClusterExploration
 import LGTLean.Net.ClusterGrowth
 import LGTLean.Net.ClusterInsertion
 import LGTLean.Net.ClusterLinking
@@ -1730,6 +1732,7 @@ import LGTLean.Net.HeatBathHamiltonian
 import LGTLean.Net.HeightMoves
 import LGTLean.Net.HeightRecursion
 import LGTLean.Net.HermitianNorm
+import LGTLean.Net.HomogeneousClusters
 import LGTLean.Net.HopRepresentation
 import LGTLean.Net.HoppingGraph
 import LGTLean.Net.HoppingLie
@@ -2184,6 +2187,7 @@ import LGTLean.Net.TwistedComparison
 import LGTLean.Net.TwoBoxes
 import LGTLean.Net.TwoPhaseShift
 import LGTLean.Net.UniformCutoff
+import LGTLean.Net.UniformSharpness
 import LGTLean.Net.UnitaryCenter
 import LGTLean.Net.UnitaryEquivalence
 import LGTLean.Net.UnitaryTransport
