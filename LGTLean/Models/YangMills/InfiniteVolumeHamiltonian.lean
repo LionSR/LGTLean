@@ -5,6 +5,7 @@ Authors: LGTLean contributors
 -/
 import LGTLean.Models.YangMills.InfiniteVolumeGap
 import LGTLean.Net.GNSHamiltonian
+import LGTLean.Net.QuasiLocalStar
 
 /-!
 # The Hamiltonian of the infinite lattice at strong coupling
@@ -43,31 +44,6 @@ open Filter ManyBody MeasureTheory Topology
 open scoped ComplexOrder TensorProduct Matrix InnerProductSpace lp
 
 noncomputable section
-
-namespace ManyBody
-
-/-- **The C*-algebra of the quasi-local operators** on `ℓ²(𝔼 → κ)`. -/
-def quasiLocalStarAlgebra (𝔼 κ : Type*) : StarSubalgebra ℂ (ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ) :=
-  { (configNet 𝔼 κ).quasiLocal with star_mem' := star_mem_configNet_quasiLocal }
-
-variable {𝔼 κ : Type*}
-
-theorem mem_quasiLocalStarAlgebra {X : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ} :
-    X ∈ quasiLocalStarAlgebra 𝔼 κ ↔ X ∈ (configNet 𝔼 κ).quasiLocal :=
-  Iff.rfl
-
-instance isClosed_quasiLocalStarAlgebra : IsClosed
-    (quasiLocalStarAlgebra 𝔼 κ : Set (ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ)) :=
-  (configNet 𝔼 κ).isClosed_quasiLocal
-
-/-- The order of a C*-algebra: the positive elements are the `X* X`. -/
-instance (priority := high) : PartialOrder (quasiLocalStarAlgebra 𝔼 κ) :=
-  CStarAlgebra.spectralOrder _
-
-instance (priority := high) : StarOrderedRing (quasiLocalStarAlgebra 𝔼 κ) :=
-  CStarAlgebra.spectralOrderedRing _
-
-end ManyBody
 
 namespace LGT
 

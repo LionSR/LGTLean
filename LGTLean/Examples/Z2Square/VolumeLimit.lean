@@ -27,8 +27,9 @@ The mean of a product of operators `Z_e` and `X_e` in a square of a fixed size, 
 links that fits into both (`LGT.Z2.exists_influence_le`).
 
 **Limits.** The limit is given on the products of `Z_e` and `X_e`, which span the local operators.
-That it is a ground state of the dynamics of the infinite plane, with a gap, is not proved here, and
-nothing is said about other ground states in the infinite plane.
+That it is a gapped ground state of the dynamics of the infinite plane is proved in
+`LGTLean/Examples/Z2Square/PlaneState.lean`. Nothing is said about other ground states in the
+infinite plane.
 -/
 
 open Finset Matrix Filter
