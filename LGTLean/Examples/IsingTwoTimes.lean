@@ -39,10 +39,10 @@ local notation "ℤ₂" => Multiplicative (ZMod 2)
 
 section Paths
 
-variable {Y : Type*} [Fintype Y] [DecidableEq Y]
+variable {Y : Type*} [Fintype Y] [DecidableEq Y] {R : Type*} [CommSemiring R]
 
 /-- The product of matrices `A_0 ⋯ A_n` as a sum over paths. -/
-theorem prod_range_apply (n : ℕ) (A : ℕ → Matrix Y Y ℝ) (x y : Y) :
+theorem prod_range_apply (n : ℕ) (A : ℕ → Matrix Y Y R) (x y : Y) :
     ((List.range (n + 1)).map A).prod x y = ∑ u : Fin (n + 1) → Y, if u 0 = x then
       (∏ i : Fin n, A i (u i.castSucc) (u i.succ)) * A n (u (Fin.last n)) y else 0 := by
   induction n generalizing A x with
@@ -52,7 +52,7 @@ theorem prod_range_apply (n : ℕ) (A : ℕ → Matrix Y Y ℝ) (x y : Y) :
       fun u ↦ by simp [Equiv.funUnique]]
     simp
   | succ n ih =>
-    set r : (Fin (n + 1) → Y) → ℝ := fun u ↦
+    set r : (Fin (n + 1) → Y) → R := fun u ↦
       (∏ i : Fin n, A (i + 1) (u i.castSucc) (u i.succ)) * A (n + 1) (u (Fin.last n)) y with hr
     have h1 : ((List.range (n + 1 + 1)).map A).prod x y =
         ∑ u : Fin (n + 1) → Y, A 0 x (u 0) * r u := by
@@ -81,7 +81,7 @@ theorem prod_range_apply (n : ℕ) (A : ℕ → Matrix Y Y ℝ) (x y : Y) :
             fun h ↦ (h (mem_univ _)).elim]
           simp
 
-theorem trace_prod_range (n : ℕ) (A : ℕ → Matrix Y Y ℝ) :
+theorem trace_prod_range (n : ℕ) (A : ℕ → Matrix Y Y R) :
     ((List.range (n + 1)).map A).prod.trace =
       ∑ u : Fin (n + 1) → Y, ∏ i : Fin (n + 1), A i (u i) (u (i + 1)) := by
   rw [trace]
@@ -91,7 +91,7 @@ theorem trace_prod_range (n : ℕ) (A : ℕ → Matrix Y Y ℝ) :
   rw [sum_ite_eq univ (u 0), ite_eq_left (mem_univ _), Fin.prod_univ_castSucc, Fin.last_add_one]
   simp only [Fin.val_castSucc, Fin.val_last, Fin.coeSucc_eq_succ]
 
-theorem prod_range_first (D S : Matrix Y Y ℝ) (r : ℕ) :
+theorem prod_range_first (D S : Matrix Y Y R) (r : ℕ) :
     ((List.range (r + 1)).map fun i ↦ if i = 0 then D * S else S).prod = D * S ^ (r + 1) := by
   rw [List.range_succ_eq_map, List.map_cons, List.prod_cons, List.map_map]
   have h1 : ((fun i ↦ if i = 0 then D * S else S) ∘ Nat.succ) = fun _ ↦ S :=

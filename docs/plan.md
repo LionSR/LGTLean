@@ -3135,8 +3135,9 @@ Stage 16, started:
   `LGT.AbelianPotts.exists_criticalCoupling_iff`, `LGT.AbelianPotts.exists_criticalRatio` (`Examples/AbelianOrderEnds.lean`,
   with `Net/{CoverPaths,LoopTraces,TimeDecay,LoopDecay}.lean`); for `ℤ₂` it is the known point,
   `LGT.Z2.exists_abelian_topologicalOrder_iff` (`Examples/Z2Square/AbelianComparison.lean`). **The second
-  field**: `q²` levels and a uniform gap for `0 < a ≤ a' < a_c`, `0 ≤ h ≤ h₀` and every `J > 0`, on all states,
-  `LGT.AbelianFields.exists_twoFieldOrder` (`Examples/AbelianTwoFieldOrder.lean`), from:
+  field**: `q²` levels, a uniform gap, and local operators that act in the levels as multiples of the identity up to
+  an exponentially small error, for `0 < a ≤ a' < a_c`, `0 ≤ h ≤ h₀` and every `J > 0`, on all states,
+  `LGT.AbelianFields.exists_twoFieldOrder` (`Examples/AbelianLocalOrder.lean`), from:
   a good shell determines the conditional law for every finite abelian group, `LGT.CubicCells.group_mean_congr_of_isGood`
   (`Net/GroupShell.lean`, with `Net/{OrientedBox,OrientedCells,OrientedShell,GroupChains,GroupClusters}.lean`), and the
   comparison theorems for general factors (`Net/{FactorClusters,ShellIteration}.lean`); the influence of the exterior in one
@@ -3144,8 +3145,10 @@ Stage 16, started:
   `LGT.CubicCells.exists_group_notGood_le_of_torus` (`Net/{ColourWeights,GroupBadShell,CubeDecay}.lean`); the
   decay of the influence of the surface of a box, `LGT.AbelianFields.exists_cellDecay` (`Examples/AbelianBoxDecay.lean`);
   the torus between two boxes (`Net/TorusGroupClusters.lean`) and the traces
-  (`Examples/{AbelianSectorTraces,AbelianChargedTraces,AbelianClusterTraces}.lean`). Open: local operators for `h > 0` and the
-  infinite plane (section 3.4 of the note)
+  (`Examples/{AbelianSectorTraces,AbelianChargedTraces,AbelianClusterTraces,AbelianTwoFieldOrder}.lean`); for the local
+  operators, insertions that a good shell separates (`Net/{ShellInsertion,TorusInsertion}.lean`,
+  `Examples/{AbelianInsertedTraces,AbelianInsertionDecay}.lean`) and the variance of an operator in the levels
+  (`Net/LevelVariance.lean`, belongs in QICLean). Open: the infinite plane for `h > 0`
 - [x] no low state of the toric code in two fields is prepared from a product state by a circuit of bounded depth, up to a
   distance of `1/(2L)`: `LGT.Z2.exists_lowStates_not_circuit` (`Examples/Z2Square/LongRangeEntanglement.lean`); open: a
   distance that does not depend on `L`, additional qubits
