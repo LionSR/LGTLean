@@ -91,7 +91,7 @@ source quotations, declarations, and caveats is in
 ## 6. Summary of enhancements relative to the initial `main` baseline
 
 Between the initial `main` commit (`a2210bf6`, Lean `v4.36.0-rc1`, 2026-12-20) and the integrated
-state (`v4.37.0-rc2`, 2026-12-26, 3,491 Lean modules, 143 audited paper-gap notes, 0 `sorry`),
+state (`v4.37.0-rc2`, 2026-12-26, 3,494 Lean modules, 143 audited paper-gap notes, 0 `sorry`),
 the library was expanded across 21 branches in seven main directions:
 
 1. **Cutoff removal and `L²(G)` self-adjoint theory:** from algebraic/truncated statements to
@@ -161,7 +161,10 @@ the library was expanded across 21 branches in seven main directions:
    and with matter in two fields a first-order transition (energy corner and plaquette/link density
    jump) directly between confinement and the Higgs regime as well as corners in `h` and `b`
    (`LGT.GroupElement.exists_confinement_higgs`, `LGT.GroupElement.exists_corner_field`,
-   `LGT.GroupElement.exists_corner_plaquette`),
+   `LGT.GroupElement.exists_corner_plaquette`), differentiability of the energy per vertex wherever
+   the gap is uniform (`LGT.GroupElement.exists_hasDerivAt_energy`), and a path around the end of
+   the first-order line given a uniform gap in the strong-field region
+   (`LGT.GroupElement.exists_line_ends_of_gap`),
    identifying that corner with the end of topological order for finite abelian groups of large
    order (`LGT.AbelianPotts.exists_corner_eq_critical`, `LGT.AbelianPotts.exists_corner_eq_end`),
    with one ground state, a gap, a gapped ground state of the infinite plane, a string tension and
