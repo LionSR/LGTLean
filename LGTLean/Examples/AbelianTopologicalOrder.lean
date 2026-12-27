@@ -3,9 +3,8 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
-import LGTLean.Examples.AbelianPottsDuality
+import LGTLean.Examples.AbelianLocalOperators
 import LGTLean.Net.SpaceTimeCritical
-import LGTLean.Net.TwistedPottsLevels
 
 /-!
 # Topological order up to the critical point for every finite abelian gauge group
@@ -14,28 +13,43 @@ import LGTLean.Net.TwistedPottsLevels
 torus, for a finite abelian group `G` with `q` elements; `P_e` is the projection of a link on zero
 flux and `Q_p` that of a plaquette on trivial holonomy.
 
-**Levels and gap** (`LGT.AbelianPotts.HasTopologicalLevels`): there are `C` and `c, g > 0`
+**Topological order** (`LGT.AbelianPotts.HasTopologicalOrder`): there are `C` and `c, g > 0`
 independent of `L`, such that for all large `L` there are `q²` linearly independent gauge-invariant
-eigenvectors `ψ_γ`, one in each flux sector `γ`, with energies that differ by at most `C e^{-cL}`,
-and every gauge-invariant eigenvector with an energy below `E_1 + g` is a linear combination of the
-`ψ_γ`.
+eigenvectors `ψ_γ`, one in each flux sector `γ`, for which
 
-* `LGT.AbelianPotts.hasTopologicalLevels_of_hasDecay`: this holds if the random clusters of the
+* the energies differ by at most `C e^{-cL}`;
+* every gauge-invariant eigenvector with an energy below `E_1 + g` is a linear combination of the
+  `ψ_γ`;
+* for every operator `A` on a set `R` of links, with matrix elements of modulus at most one,
+  `⟨ψ_γ, A ψ_γ'⟩ = 0` for `γ ≠ γ'`, and the means of `A` in `ψ_γ` and `ψ_1` differ by at most
+  `q^{3|R|} e^{-cL}`.
+
+In the last item the links lie between plaquettes with coordinates between about `L/8` and `7L/8`
+(`LGT.AbelianPotts.IsBulkLink`), and the operators need not be gauge invariant.
+
+* `LGT.AbelianPotts.hasTopologicalOrder_of_hasDecay`: this holds if the random clusters of the
   dual Potts model with `q` colours decay exponentially (`LGT.SpaceTime.HasDecay`).
 * `LGT.AbelianPotts.exists_criticalCoupling`: **for every `b > 0` there is `a_c ∈ (0, ∞)` such that
-  this holds for every `0 < a < a_c`; and for every `a > a_c` the clusters have long-range order
-  with a wired boundary, `θ_n ≥ κ (a - a_c)` for all `n`**, with `κ > 0` that does not depend on `n`
-  and on the number of time steps.
+  there is topological order for every `0 < a < a_c`; and for every `a > a_c` the clusters have
+  long-range order with a wired boundary, `θ_n ≥ κ (a - a_c)` for all `n`**, with `κ > 0` that does
+  not depend on `n` and on the number of time steps.
 
-**What `a_c` is.** It is defined by the decay of the clusters. That the levels split for `a > a_c`
-is not proved here, so `a_c` is a lower bound for the end of the phase with these levels, and it is
-the point where the long-range order of the dual model with a wired boundary starts. For `ℤ₂` the
-splitting is known (`LGTLean/Examples/Z2Square/CriticalPoint.lean`); the two numbers are not
-compared here. Nothing is said at `a = a_c`.
+**What `a_c` is.** It is defined by the decay of the clusters. That there is no topological order
+for `a > a_c` is not proved here, so `a_c` is a lower bound for the end of this phase, and it is the
+point where the long-range order of the dual model with a wired boundary starts. For `ℤ₂` the end is
+known (`LGTLean/Examples/Z2Square/CriticalPoint.lean`); the two numbers are not compared here.
+Nothing is said at `a = a_c`.
+
+**Scope of the local statement.** Since the constant is `q^{3|R|}`, the set `R` may have up to a
+small multiple of `L` links. The restriction to the bulk of the torus comes from the choice of the
+seam; by translations the statement should hold for all regions of a small diameter, which is not
+proved here. The condition of S. Bravyi, M. B. Hastings and S. Michalakis, arXiv:1001.0344, is
+stronger: it is about all operators on squares with a side that grows with `L`.
 
 *Proof.* The duality `LGT.AbelianPotts.duality` maps every flux sector to the Potts model with a
 twist, on the functions that are invariant under the global group. There is one lowest level for
-each twist (`LGT.TwistedPotts.exists_lowest`), and the sharpness is
+each twist, and these states look alike locally (`LGT.TwistedPotts.exists_lowest`); the operators on
+links are treated in `LGTLean/Examples/AbelianLocalOperators.lean`. The sharpness is
 `LGT.SpaceTime.exists_criticalPoint`.
 -/
 
@@ -54,8 +68,9 @@ open AbelianDuality GroupElement TwistedPotts
 variable {G : Type*} [CommGroup G] [Fintype G] [DecidableEq G]
 
 variable (G) in
-/-- **The `q²` levels and the gap.** See the module docstring. -/
-def HasTopologicalLevels (a b : ℝ) : Prop :=
+/-- **Topological order**: the `q²` levels, the gap, and local operators. See the module
+docstring. -/
+def HasTopologicalOrder (a b : ℝ) : Prop :=
   ∃ C c g : ℝ, 0 < c ∧ 0 < g ∧ ∃ L₀ : ℕ, ∀ (L : ℕ) [NeZero L], L₀ ≤ L →
     ∃ (E : Dual G × Dual G → ℝ) (ψ : Dual G × Dual G → TorusState G L L),
       LinearIndependent ℂ ψ ∧
@@ -63,9 +78,18 @@ def HasTopologicalLevels (a b : ℝ) : Prop :=
         groupFun G _ _ (ψ γ) ∈ fluxSector L L γ ∧
         projectionHamiltonian G (rectangularTorus L L) (torusPlaquettes L L) a b (ψ γ) =
           (E γ : ℂ) • ψ γ ∧ |E γ - E 1| ≤ C * Real.exp (-(c * L))) ∧
-      ∀ φ ∈ (pureSystem (𝕜 := ℂ) (regularRep ℂ G) (rectangularTorus L L)).physical, ∀ z : ℂ,
+      (∀ φ ∈ (pureSystem (𝕜 := ℂ) (regularRep ℂ G) (rectangularTorus L L)).physical, ∀ z : ℂ,
         φ ≠ 0 → projectionHamiltonian G (rectangularTorus L L) (torusPlaquettes L L) a b φ =
-          z • φ → z.re < E 1 + g → φ ∈ Submodule.span ℂ (Set.range ψ)
+          z • φ → z.re < E 1 + g → φ ∈ Submodule.span ℂ (Set.range ψ)) ∧
+      ∀ (R : Finset (TorusLink L L)) (A : ({e // e ∈ R} → G) → ({e // e ∈ R} → G) → ℂ),
+        (∀ e ∈ R, IsBulkLink e) → (∀ x h, ‖A x h‖ ≤ 1) →
+        (∀ γ γ', γ ≠ γ' →
+          dot (groupFun G _ _ (ψ γ)) (localOperator R A (groupFun G _ _ (ψ γ'))) = 0) ∧
+        ∀ γ, ‖dot (groupFun G _ _ (ψ γ)) (localOperator R A (groupFun G _ _ (ψ γ))) /
+            dot (groupFun G _ _ (ψ γ)) (groupFun G _ _ (ψ γ)) -
+          dot (groupFun G _ _ (ψ 1)) (localOperator R A (groupFun G _ _ (ψ 1))) /
+            dot (groupFun G _ _ (ψ 1)) (groupFun G _ _ (ψ 1))‖ ≤
+              (Fintype.card G : ℝ) ^ (3 * R.card) * Real.exp (-(c * L))
 
 /-! ### The parts in the flux sectors -/
 
@@ -120,11 +144,32 @@ theorem sectorPart_smul (γ : Dual G × Dual G) (z : ℂ) (f : (TorusLink M N �
   simp only [sectorPart, Pi.smul_apply, smul_eq_mul, mul_sum]
   exact sum_congr rfl fun x _ ↦ sum_congr rfl fun y _ ↦ by ring
 
-/-! ### Levels and gap -/
+/-! ### Topological order -/
 
-/-- **The levels and the gap, where the clusters of the dual model decay.** -/
-theorem hasTopologicalLevels_of_hasDecay {a b c : ℝ} (H : SpaceTime.HasDecay (Dual G) 2 a b c)
-    (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) : HasTopologicalLevels G a b := by
+/-- The means of a local operator in normalized states. -/
+theorem norm_mean_sub_le {L : ℕ} [NeZero L] {R : Finset (TorusLink L L)}
+    (hR : ∀ e ∈ R, IsBulkLink e) {A : ({e // e ∈ R} → G) → ({e // e ∈ R} → G) → ℂ}
+    (hA : ∀ x h, ‖A x h‖ ≤ 1) {γ γ' : Dual G × Dual G} {φ φ' : (ZMod L × ZMod L → Dual G) → ℝ}
+    (hinv : (fun s ↦ (φ s : ℂ)) ∈ invariant (Dual G) L L)
+    (hinv' : (fun s ↦ (φ' s : ℂ)) ∈ invariant (Dual G) L L)
+    (hφ : dot (fun s ↦ (φ s : ℂ)) (fun s ↦ (φ s : ℂ)) = 1)
+    (hφ' : dot (fun s ↦ (φ' s : ℂ)) (fun s ↦ (φ' s : ℂ)) = 1) {ε : ℝ}
+    (hε : ∀ (F : (ZMod L × ZMod L → Dual G) → ℝ) (t : ZMod L × ZMod L → Dual G), (∀ s, 0 ≤ F s) →
+      (∀ s, F s ≤ 1) → (∀ s s', (∀ p, IsBulk p → s p = s' p) → F s = F s') →
+        |∑ s, F s * (φ (s * t) * φ s) - ∑ s, F s * (φ' (s * t) * φ' s)| ≤ ε) :
+    ‖dot (dualMap γ fun s ↦ (φ s : ℂ)) (localOperator R A (dualMap γ fun s ↦ (φ s : ℂ))) /
+        dot (dualMap γ fun s ↦ (φ s : ℂ)) (dualMap γ fun s ↦ (φ s : ℂ)) -
+      dot (dualMap γ' fun s ↦ (φ' s : ℂ)) (localOperator R A (dualMap γ' fun s ↦ (φ' s : ℂ))) /
+        dot (dualMap γ' fun s ↦ (φ' s : ℂ)) (dualMap γ' fun s ↦ (φ' s : ℂ))‖ ≤
+      (Fintype.card G : ℝ) ^ (3 * R.card) * ε := by
+  have hq : (0 : ℝ) < Fintype.card G := Nat.cast_pos.2 Fintype.card_pos
+  rw [dot_dualMap γ _ hinv, dot_dualMap γ' _ hinv', hφ, hφ', mul_one, ← sub_div, norm_div,
+    norm_pow, Complex.norm_natCast, div_le_iff₀ (pow_pos hq _)]
+  exact (norm_dot_localOperator_sub_le hR hA γ γ' hε).trans (le_of_eq (mul_right_comm _ _ _))
+
+/-- **Topological order where the clusters of the dual model decay.** -/
+theorem hasTopologicalOrder_of_hasDecay {a b c : ℝ} (H : SpaceTime.HasDecay (Dual G) 2 a b c)
+    (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) : HasTopologicalOrder G a b := by
   obtain ⟨Δ, c', hΔ, hc', L₀, h⟩ := TwistedPotts.exists_lowest H ha hb hc
   obtain ⟨L₁, hL₁⟩ := Filter.eventually_atTop.1
     (SpaceTime.eventually_mul_pow_le hc' (2 / Δ) 0)
@@ -132,8 +177,19 @@ theorem hasTopologicalLevels_of_hasDecay {a b c : ℝ} (H : SpaceTime.HasDecay (
   have hsmall := hL₁ L ((le_max_right _ _).trans hL)
   simp only [pow_zero, mul_one, zero_mul, neg_zero, Real.exp_zero] at hsmall
   rw [div_mul_eq_mul_div, div_le_one hΔ] at hsmall
-  obtain ⟨E₀, hE₀⟩ := h L ((le_max_left _ _).trans hL)
-  choose φ hφinv hφ0 E hE hHφ hgap using hE₀
+  obtain ⟨E₀, φr, hE₀⟩ := h L ((le_max_left _ _).trans hL)
+  choose hφinv hφ1 hE₁ hgap hloc using hE₀
+  choose E hE hHφ using hE₁
+  set φ : Dual G × Dual G → (ZMod L × ZMod L → Dual G) → ℂ := fun γ s ↦ (φr γ s : ℂ) with hφdef
+  have hdot : ∀ γ, dot (φ γ) (φ γ) = 1 := fun γ ↦ by
+    have h1 := congrArg (fun x : ℝ ↦ (x : ℂ)) (hφ1 γ)
+    push_cast at h1
+    rw [← h1]
+    exact sum_congr rfl fun s _ ↦ by simp only [hφdef, Complex.conj_ofReal, sq]
+  have hφ0 : ∀ γ, φ γ ≠ 0 := fun γ h0 ↦ by
+    have h1 := hdot γ
+    rw [h0] at h1
+    simp [dot] at h1
   have hE' := fun γ ↦ abs_le.1 (hE γ)
   set F := groupFun G (ZMod L × ZMod L) (TorusLink L L) with hF
   have hsec : ∀ γ, F (stateMap γ (φ γ)) ∈ fluxSector L L γ := fun γ ↦ by
@@ -144,7 +200,7 @@ theorem hasTopologicalLevels_of_hasDecay {a b c : ℝ} (H : SpaceTime.HasDecay (
     refine hφ0 γ (dualMap_injOn γ (hφinv γ) (Submodule.zero_mem _) ?_)
     rw [h0, map_zero]
   refine ⟨E, fun γ ↦ stateMap γ (φ γ), ?_, fun γ ↦ ⟨mem_physical_iff.2 (hsec γ).1, hsec γ, ?_, ?_⟩,
-    fun f hf z hf0 hz hlt ↦ ?_⟩
+    fun f hf z hf0 hz hlt ↦ ?_, fun R A hR hA ↦ ?_⟩
   · -- different sectors are orthogonal
     refine LinearIndependent.of_comp F.toLinearMap (Fintype.linearIndependent_iff.2
       fun k hk γ ↦ ?_)
@@ -189,13 +245,18 @@ theorem hasTopologicalLevels_of_hasDecay {a b c : ℝ} (H : SpaceTime.HasDecay (
       rw [← map_sum, sum_sectorPart, LinearEquiv.symm_apply_apply]
     rw [h1]
     exact Submodule.sum_mem _ fun γ _ ↦ key γ
+  · -- local operators
+    have hgs : ∀ γ, F (stateMap γ (φ γ)) = dualMap γ (φ γ) := fun γ ↦ groupFun_stateMap γ (φ γ)
+    simp only [hgs]
+    exact ⟨fun γ γ' hγ ↦ dot_localOperator_eq_zero hR A hγ (φ γ) (φ γ'), fun γ ↦
+      norm_mean_sub_le hR hA (hφinv γ) (hφinv 1) (hdot γ) (hdot 1) (hloc γ)⟩
 
-/-- The levels and the gap for a multiple of the Hamiltonian. -/
-theorem HasTopologicalLevels.of_mul {a b r : ℝ} (hr : 0 < r)
-    (H : HasTopologicalLevels G (r * a) (r * b)) : HasTopologicalLevels G a b := by
+/-- Topological order for a multiple of the Hamiltonian. -/
+theorem HasTopologicalOrder.of_mul {a b r : ℝ} (hr : 0 < r)
+    (H : HasTopologicalOrder G (r * a) (r * b)) : HasTopologicalOrder G a b := by
   obtain ⟨C, c, g, hc, hg, L₀, h⟩ := H
   refine ⟨C / r, c, g / r, hc, by positivity, L₀, fun L _ hL ↦ ?_⟩
-  obtain ⟨E, ψ, h1, h2, h3⟩ := h L hL
+  obtain ⟨E, ψ, h1, h2, h3, h3'⟩ := h L hL
   have hr' : (r : ℂ) ≠ 0 := Complex.ofReal_ne_zero.2 hr.ne'
   have hH : ∀ φ : TorusState G L L, projectionHamiltonian G (rectangularTorus L L)
       (torusPlaquettes L L) ((r * a : ℝ) : ℂ) ((r * b : ℝ) : ℂ) φ =
@@ -204,7 +265,7 @@ theorem HasTopologicalLevels.of_mul {a b r : ℝ} (hr : 0 < r)
       rw [projectionHamiltonian_eq, projectionHamiltonian_eq]
       push_cast
       simp only [LinearMap.add_apply, LinearMap.smul_apply, smul_add, smul_smul]
-  refine ⟨fun γ ↦ E γ / r, ψ, h1, fun γ ↦ ?_, fun φ hφ z hφ0 hz hlt ↦ ?_⟩
+  refine ⟨fun γ ↦ E γ / r, ψ, h1, fun γ ↦ ?_, fun φ hφ z hφ0 hz hlt ↦ ?_, h3'⟩
   · obtain ⟨h4, h5, h6, h7⟩ := h2 γ
     refine ⟨h4, h5, ?_, ?_⟩
     · rw [hH] at h6
@@ -221,18 +282,17 @@ theorem HasTopologicalLevels.of_mul {a b r : ℝ} (hr : 0 < r)
     rw [← add_div, lt_div_iff₀ hr] at hlt
     linarith
 
-/-- **The levels and the gap up to the critical point, for every finite abelian group.** For every
+/-- **Topological order up to the critical point, for every finite abelian group.** For every
 `b > 0` there is `a_c > 0` such that
 
-* for `0 < a < a_c` the gauge theory `a Σ_e (1 - P_e) + b Σ_p (1 - Q_p)` has the `|G|²` levels and
-  the gap;
+* for `0 < a < a_c` the gauge theory `a Σ_e (1 - P_e) + b Σ_p (1 - Q_p)` has topological order;
 * for `a > a_c` the random clusters of the dual Potts model have long-range order with a wired
   boundary: there is `κ > 0` such that for every `n`, for all large numbers `m + 1` of time steps
   in a unit of time and all large tori, the probability of a connection to the distance `n` is at
   least `κ (a - a_c)`. The clusters are those with the couplings `b e^t` in space and `b e^{-t}` in
   time, `t = log(a/b)/2`, which are `√(b/a)` times `a` and `b`. -/
 theorem exists_criticalCoupling {b : ℝ} (hb : 0 < b) : ∃ ac : ℝ, 0 < ac ∧
-    (∀ a, 0 < a → a < ac → HasTopologicalLevels G a b) ∧
+    (∀ a, 0 < a → a < ac → HasTopologicalOrder G a b) ∧
     ∀ a, ac < a → ∃ κ : ℝ, 0 < κ ∧ ∀ n : ℕ, ∀ᶠ m : ℕ in Filter.atTop,
       ∀ (M T : ℕ) [NeZero M] [NeZero T], SpaceTime.IsLarge M T ((m : ℝ) + 1) (2 * n : ℕ) →
         κ * (a - ac) ≤ SpaceTime.curveProb (Dual G) 2 M T (Fintype.card (Dual G)) b b (m + 1) n
@@ -249,13 +309,13 @@ theorem exists_criticalCoupling {b : ℝ} (hb : 0 < b) : ∃ ac : ℝ, 0 < ac �
         mul_comm tc, mul_comm _ b]
       exact hlt
     obtain ⟨c, hc, h3⟩ := SpaceTime.Decays.exists_hasDecay hb hb (h1 t htc)
-    refine HasTopologicalLevels.of_mul (r := Real.exp (-t)) (Real.exp_pos _) ?_
+    refine HasTopologicalOrder.of_mul (r := Real.exp (-t)) (Real.exp_pos _) ?_
     have h4 : Real.exp (-t) * a = b * Real.exp t := by
       have h5 : a = b * (Real.exp t * Real.exp t) := by rw [ht2]; field_simp
       rw [h5, Real.exp_neg]
       field_simp
     rw [h4, mul_comm _ b]
-    exact hasTopologicalLevels_of_hasDecay h3 (mul_pos hb (Real.exp_pos _))
+    exact hasTopologicalOrder_of_hasDecay h3 (mul_pos hb (Real.exp_pos _))
       (mul_pos hb (Real.exp_pos _)) hc
   · have ha : 0 < a := hac.trans hlt
     set t := Real.log (a / b) / 2 with ht

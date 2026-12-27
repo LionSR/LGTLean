@@ -15,8 +15,9 @@ the twists `γ`, `X_γ = α Σ_e 1{s_{src e} c_e = s_{dst e}} + β Σ_y E_y`, `�
 
 * `LGT.PottsTrace.trace_exp_siteSum`: `tr e^{k β Σ_y E_y} = (q - 1 + e^{k β})^{M^d}`.
 * `LGT.SpaceTime.HasDecay.exists_levels`: **there are `Δ > 0`, `c' > 0` and `M₀` such that for every
-  `M ≥ M₀` and every twist `X_γ` has one eigenvalue within `e^{-c' M}` of a number `E` that does not
-  depend on the twist, and all others are at most `E - Δ`.** The numbers `Δ`, `c'` and `M₀` can be
+  `M ≥ M₀` and every twist `X_γ` has one eigenvalue `λ_0` within `e^{-c' M}` of a number `E` that
+  does not depend on the twist, all others are at most `E - Δ`, and the sum of `e^{M (λ_i - λ_0)}`
+  over the others is at most `e^{-c' M}`.** The numbers `Δ`, `c'` and `M₀` can be
   chosen for all smaller `α` at the same time.
 
 *Proof.* The traces at the times `M`, `2M` and `3M` of the model without the first term are nearly
@@ -225,8 +226,11 @@ theorem HasDecay.exists_level_aux (H : HasDecay K d α β c) (hα : 0 < α) (hβ
     (h2 : δ₁ + (1 + δ₁) * (M ^ d * (3 * M) * (Real.exp β * Real.exp (-(c * n)))) ≤ D) :
     ∃ Λ : ℝ, ∀ γ : Fin d → K, ∃ i₀,
       (1 - Real.exp (M * (isHermitian_pottsMatrix (M := M) γ α β).eigenvalues i₀ - Λ)) ^ 2 ≤ 8 * D ∧
-        ∀ i ≠ i₀, Real.exp (M * (isHermitian_pottsMatrix (M := M) γ α β).eigenvalues i - Λ) ≤
-          16 * D := by
+        (∀ i ≠ i₀, Real.exp (M * (isHermitian_pottsMatrix (M := M) γ α β).eigenvalues i - Λ) ≤
+          16 * D) ∧
+        ∑ i ∈ univ.erase i₀, Real.exp (M * (isHermitian_pottsMatrix (M := M) γ α β).eigenvalues i -
+          Λ) ≤ D +
+            (1 - Real.exp (M * (isHermitian_pottsMatrix (M := M) γ α β).eigenvalues i₀ - Λ)) := by
   classical
   have hM0 : (0 : ℝ) < M := Nat.cast_pos.2 (NeZero.pos M)
   have hA : (β • siteSum (Fin d → ZMod M) K).IsHermitian :=
@@ -286,7 +290,11 @@ theorem HasDecay.exists_level_aux (H : HasDecay K d α β c) (hα : 0 < α) (hβ
   obtain ⟨S, hS, h4, h5⟩ := TraceSpectrum.exists_card_eq_of_powerSums
     (fun i ↦ (Real.exp_pos _).le : ∀ i, 0 ≤ y i) hD hsum
   obtain ⟨i₀, rfl⟩ := card_eq_one.1 hS
-  exact ⟨i₀, h4 i₀ (mem_singleton_self i₀), fun i hi ↦ h5 i (notMem_singleton.2 hi)⟩
+  refine ⟨i₀, h4 i₀ (mem_singleton_self i₀), fun i hi ↦ h5 i (notMem_singleton.2 hi), ?_⟩
+  have h6 := (abs_le.1 (hsum 1 le_rfl (by norm_num))).2
+  simp only [pow_one, Nat.cast_one] at h6
+  rw [← add_sum_erase univ y (mem_univ i₀)] at h6
+  linarith
 
 /-- Powers against exponentials. -/
 theorem eventually_mul_pow_le {b b' : ℝ} (hb : b < b') (C : ℝ) (p : ℕ) :
@@ -309,7 +317,10 @@ theorem HasDecay.exists_levels (H : HasDecay K d α β c) (hc : 0 < c) (hβ : 0 
     ∃ Δ c' : ℝ, 0 < Δ ∧ 0 < c' ∧ ∃ M₀ : ℕ, ∀ (M : ℕ) [NeZero M], M₀ ≤ M → ∀ a ∈ Set.Ioc 0 α,
       ∃ E : ℝ, ∀ γ : Fin d → K, ∃ i₀,
         |(isHermitian_pottsMatrix (M := M) γ a β).eigenvalues i₀ - E| ≤ Real.exp (-(c' * M)) ∧
-          ∀ i ≠ i₀, (isHermitian_pottsMatrix (M := M) γ a β).eigenvalues i ≤ E - Δ := by
+          (∀ i ≠ i₀, (isHermitian_pottsMatrix (M := M) γ a β).eigenvalues i ≤ E - Δ) ∧
+          ∑ i ∈ univ.erase i₀, Real.exp (M *
+            ((isHermitian_pottsMatrix (M := M) γ a β).eigenvalues i -
+              (isHermitian_pottsMatrix (M := M) γ a β).eigenvalues i₀)) ≤ Real.exp (-(c' * M)) := by
   set b := min (c / 8) β / 2 with hb
   have hm : 0 < min (c / 8) β := lt_min (by positivity) hβ
   have hb0 : 0 < b := by positivity
@@ -321,7 +332,7 @@ theorem HasDecay.exists_levels (H : HasDecay K d α β c) (hc : 0 < c) (hβ : 0 
   have e2 := eventually_mul_pow_le hb1 (3 * |α| * d * 2 * Real.exp c) (d + 1)
   have e3 := eventually_mul_pow_le hb1 (3 * Real.exp β * Real.exp c) (d + 1)
   have e4 := eventually_mul_pow_le hb0 1700 0
-  have e5 := eventually_mul_pow_le (show b / 4 < b / 2 by linarith) 24 0
+  have e5 := eventually_mul_pow_le (show b / 4 < b / 2 by linarith) 60 0
   have e6 := eventually_mul_pow_le (show b / 2 < b by linarith) 272 0
   obtain ⟨M₀, hM₀⟩ := eventually_atTop.1 (e1.and (e2.and (e3.and (e4.and (e5.and e6)))))
   refine ⟨max M₀ 8, fun M _ hM a ha ↦ ?_⟩
@@ -362,8 +373,10 @@ theorem HasDecay.exists_levels (H : HasDecay K d α β c) (hc : 0 < c) (hβ : 0 
       nlinarith [mul_le_mul_of_nonneg_left h7 (show (0 : ℝ) ≤ 1 + 8 * y by linarith)])
   have hM0 : (0 : ℝ) < M := by linarith
   refine ⟨Λ / M, fun γ ↦ ?_⟩
-  obtain ⟨i₀, h7, h8⟩ := hΛ γ
-  refine ⟨i₀, ?_, fun i hi ↦ ?_⟩
+  obtain ⟨i₀, h7, h8, h8'⟩ := hΛ γ
+  refine ⟨i₀, ?_⟩
+  rw [← and_assoc, and_right_comm]
+  refine ⟨?_, fun i hi ↦ ?_⟩
   · -- the lowest level
     set x := M * (isHermitian_pottsMatrix (M := M) γ a β).eigenvalues i₀ - Λ with hx
     set w := Real.exp (-(b / 2 * M)) with hw
@@ -396,9 +409,28 @@ theorem HasDecay.exists_levels (H : HasDecay K d α β c) (hc : 0 < c) (hβ : 0 
     have h11 : (isHermitian_pottsMatrix (M := M) γ a β).eigenvalues i₀ - Λ / M = x / M := by
       rw [hx]
       field_simp
-    rw [h11, abs_div, abs_of_pos hM0]
-    refine (div_le_self (abs_nonneg x) hM1).trans (h10.trans ?_)
-    linarith
+    constructor
+    · rw [h11, abs_div, abs_of_pos hM0]
+      refine (div_le_self (abs_nonneg x) hM1).trans (h10.trans ?_)
+      linarith
+    · -- the sum of the others
+      rw [abs_le] at h9
+      have h12 : ∀ i, Real.exp (M * ((isHermitian_pottsMatrix (M := M) γ a β).eigenvalues i -
+          (isHermitian_pottsMatrix (M := M) γ a β).eigenvalues i₀)) = (Real.exp x)⁻¹ *
+            Real.exp (M * (isHermitian_pottsMatrix (M := M) γ a β).eigenvalues i - Λ) := fun i ↦ by
+        rw [← Real.exp_neg, ← Real.exp_add]
+        congr 1
+        rw [hx]
+        ring
+      simp only [h12, ← mul_sum]
+      rw [inv_mul_le_iff₀ (Real.exp_pos x)]
+      have hyw : y ≤ w := by
+        rw [← hw2, sq]
+        exact mul_le_of_le_one_left hw0.le (by linarith)
+      have h13 : 1 / 2 ≤ Real.exp x := by linarith
+      refine h8'.trans ?_
+      have h14 := mul_le_mul_of_nonneg_right h13 (Real.exp_pos (-(b / 4 * M))).le
+      linarith
   · -- the others
     have h9 := (h8 i hi).trans (show 16 * (17 * y) ≤ Real.exp (-(b / 2 * M)) by linarith)
     rw [Real.exp_le_exp] at h9
