@@ -34,8 +34,9 @@ namespace ProductVacuum
 
 variable {𝔼 κ : Type*} [Fintype 𝔼] [DecidableEq 𝔼] (p : 𝔼 → κ → ZMod 2)
 
-/-- The parity of the sites of `A`. -/
-def parityOn (A : Finset 𝔼) (x : 𝔼 → κ) : ZMod 2 := ∑ e ∈ A, p e (x e)
+/-- The parity of the sites of `A`, among finitely or infinitely many sites. -/
+def parityOn {𝔼 κ : Type*} (p : 𝔼 → κ → ZMod 2) (A : Finset 𝔼) (x : 𝔼 → κ) : ZMod 2 :=
+  ∑ e ∈ A, p e (x e)
 
 /-- **The part of an operator that changes the parity exactly at the sites of `Q`**, among those of
 `S`. -/
