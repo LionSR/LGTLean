@@ -89,7 +89,7 @@ source quotations, declarations, and caveats is in
 ## 6. Summary of enhancements relative to the initial `main` baseline
 
 Between the initial `main` commit (`a2210bf6`, Lean `v4.36.0-rc1`, 2026-12-20) and the integrated
-state (`v4.37.0-rc2`, 2026-12-26, 3,463 Lean modules, 143 audited paper-gap notes, 0 `sorry`),
+state (`v4.37.0-rc2`, 2026-12-26, 3,464 Lean modules, 143 audited paper-gap notes, 0 `sorry`),
 the library was expanded across 21 branches in seven main directions:
 
 1. **Cutoff removal and `L²(G)` self-adjoint theory:** from algebraic/truncated statements to
@@ -150,8 +150,9 @@ the library was expanded across 21 branches in seven main directions:
    the unitary-gauge equivalence to 2D `ℤ₂` gauge theory with dynamical Higgs charges (`LGT.Z2.exists_higgsPhases`,
    `LGT.Z2.exists_higgsLocalPhases`, `exists_higgs_firstGap_eq`), ground-state energy bounds,
    sharp crossover, a corner of the thermodynamic ground-state energy per plaquette, and two
-   coexisting gauge-invariant ground states of the infinite plane at the corner (a first-order
-   quantum transition in both senses) for every finite gauge group of large order in 2D
+   coexisting gauge-invariant, translation-invariant ground states of the infinite plane at the
+   corner (a first-order quantum transition in both senses) for every finite gauge group of large
+   order in 2D
    (`LGT.GroupElement.exists_groundEnergy_large_group`, `LGT.GroupElement.exists_corner_large_group`,
    `LGT.GroupPlane.exists_two_groundStates`),
    identifying that corner with the end of topological order for finite abelian groups of large
@@ -166,13 +167,14 @@ the library was expanded across 21 branches in seven main directions:
    gapped ground state of the dynamics on the infinite plane, and stability of the `|G|²` levels,
    the gap, local indistinguishability and the gapped plane state in a second field across every
    `0 < a ≤ a' < λ b` and `J > 0`—plus exact Fourier self-duality exchanging `(G, a, b)` with
-   `(Ĝ, h, J)` and topological order near both axes—for every finite abelian gauge group in 2D
+   `(Ĝ, h, J)` and topological order and one gapped plane state near both axes—for every finite
+   abelian gauge group in 2D
    (`LGT.AbelianPotts.duality`, `LGT.SpaceTime.exists_criticalPoint`,
    `LGT.AbelianPotts.exists_criticalCoupling`, `LGT.AbelianPotts.exists_criticalCoupling_iff`,
    `LGT.AbelianPotts.exists_criticalRatio`, `LGT.Z2.exists_abelian_topologicalOrder_iff`,
    `LGT.AbelianPotts.exists_planeState`, `LGT.AbelianFields.exists_twoFieldOrder`,
    `LGT.AbelianFields.exists_twoFieldPlaneState`, `LGT.AbelianFields.fourier_twoFieldOperator`,
-   `LGT.AbelianFields.exists_twoFieldOrder_axes`), sharp finite-temperature `ℤ₂` transitions,
+   `LGT.AbelianFields.exists_twoFieldOrder_axes`, `LGT.AbelianFields.exists_twoFieldPlaneState_axes`), sharp finite-temperature `ℤ₂` transitions,
    first-order transitions with latent heat, 3D+ `U(1)` Coulomb phase, `SU(N)` confinement–deconfinement,
    2D `U(N)` non-deconfinement, spatial Wilson-loop area laws at all temperatures, and gap-free
    thermal area laws and tensor networks.
