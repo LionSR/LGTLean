@@ -177,6 +177,52 @@ theorem unique [Nonempty G] {l' : ℝ} {φ' : (E → G) → ℝ} (hφ : IsTop a 
   le_antisymm (hφ.le_of_op_le hφ'.pos fun h ↦ (hφ'.op_eq h).le)
     (hφ'.le_of_op_le hφ.pos fun h ↦ (hφ.op_eq h).le)
 
+/-- A nonnegative eigenvector with a zero vanishes: the zero spreads along single links. -/
+theorem _root_.LGT.LinkPotential.eq_zero_of_nonneg [Nonempty G] {l : ℝ} {f : (E → G) → ℝ}
+    (ha : 0 < a) (hf : ∀ h, op a U f h = l * f h) (h0 : ∀ h, 0 ≤ f h) {h₀ : E → G} (hz : f h₀ = 0) :
+    f = 0 := by
+  classical
+  have hq : (0 : ℝ) < Fintype.card G := Nat.cast_pos.2 Fintype.card_pos
+  have hstep : ∀ h, f h = 0 → ∀ e g, f (update h e g) = 0 := fun h hh e g ↦ by
+    have h1 := hf h
+    rw [op, hh, mul_zero, mul_zero, add_zero, mul_eq_zero, or_iff_right ha.ne'] at h1
+    have h2 := (sum_eq_zero_iff_of_nonneg fun e _ ↦ mul_nonneg (inv_pos.2 hq).le
+      (sum_nonneg fun g _ ↦ h0 (update h e g))).1 h1 e (mem_univ e)
+    have h3 := (mul_eq_zero.1 h2).resolve_left (inv_pos.2 hq).ne'
+    exact (sum_eq_zero_iff_of_nonneg fun g _ ↦ h0 (update h e g)).1 h3 g (mem_univ g)
+  funext h
+  have h2 : ∀ s : Finset E, f (fun e ↦ if e ∈ s then h e else h₀ e) = 0 := fun s ↦ by
+    induction s using Finset.induction_on with
+    | empty => simpa using hz
+    | insert e s he ih =>
+      convert hstep _ ih e (h e) using 2
+      funext e'
+      by_cases h3 : e' = e
+      · subst h3; simp
+      · simp [h3]
+  simpa using h2 univ
+
+/-- **The eigenvalue with a positive eigenvector is simple.** -/
+theorem eq_mul [Nonempty G] (hφ : IsTop a U l φ) (ha : 0 < a) {f : (E → G) → ℝ}
+    (hf : ∀ h, op a U f h = l * f h) : ∃ c : ℝ, ∀ h, f h = c * φ h := by
+  classical
+  obtain ⟨h₀, hmin⟩ := Finite.exists_min fun h ↦ f h / φ h
+  refine ⟨f h₀ / φ h₀, fun h ↦ ?_⟩
+  have h1 : (fun h ↦ f h - f h₀ / φ h₀ * φ h) = 0 :=
+    eq_zero_of_nonneg (U := U) (l := l) ha (fun h ↦ by
+      have h2 := hf h
+      have h3 := hφ.op_eq h
+      have h4 : ∀ e, mean e (fun h ↦ f h - f h₀ / φ h₀ * φ h) h =
+          mean e f h - f h₀ / φ h₀ * mean e φ h := fun e ↦ by
+        simp only [mean, sum_sub_distrib, ← mul_sum]
+        ring
+      rw [op] at h2 h3 ⊢
+      simp only [h4, sum_sub_distrib, ← mul_sum]
+      linear_combination h2 - f h₀ / φ h₀ * h3)
+      (fun h ↦ sub_nonneg.2 ((le_div_iff₀ (hφ.pos h)).1 (hmin h))) (h₀ := h₀)
+      (by rw [div_mul_cancel₀ _ (hφ.pos h₀).ne', sub_self])
+  exact sub_eq_zero.1 (congrFun h1 h)
+
 /-- **Disjoint blocks of links.** -/
 theorem tile [Nonempty G] {T E' : Type*} [Fintype T] [Fintype E'] [DecidableEq E']
     (hφ : IsTop a U l φ) {U' φ' : (E' → G) → ℝ} {l' C : ℝ} (hφ' : IsTop a U' l' φ')
