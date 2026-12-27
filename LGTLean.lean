@@ -1827,6 +1827,7 @@ import LGTLean.Net.LightConeHamiltonian
 import LGTLean.Net.LightConeSteps
 import LGTLean.Net.LineInsertion
 import LGTLean.Net.LinePercolation
+import LGTLean.Net.LinkHistories
 import LGTLean.Net.LinkRemoval
 import LGTLean.Net.LinkingWeights
 import LGTLean.Net.LocalCore

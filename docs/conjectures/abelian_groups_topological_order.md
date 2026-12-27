@@ -55,7 +55,7 @@ Numbers as in `z2_two_fields.md`.
 | Step | uses `ℤ₂` through | for `G` |
 |---|---|---|
 | levels at `h = 0` | dual Ising model, Simon and Lieb | *other proof, simpler*: 3.3 |
-| Lemma 1 | sectors `A_v = ±1` | same; a charge at `v` has `q - 1` values. `|Tr_ρ| ≤ Tr_0` for the charges `ρ`, since traces with a gauge transformation inserted are sums of nonnegative terms |
+| Lemma 1 | sectors `A_v = ±1` | same; a charge at `v` has `q - 1` values. `\|Tr_ρ\| ≤ Tr_0` for the charges `ρ`, since traces with a gauge transformation inserted are sums of nonnegative terms |
 | Lemma 2 | Griffiths | `⟨P'_e⟩ = E[1/d_e(O)]`, `1/d_e` increasing in `O`; domination |
 | Lemma 3 | rank mod 2 | `N(O)`; 3.4 there is exactness of the chains of a box with coefficients in `Ĝ` |
 | Lemma 4 | Simon and Lieb | Claim 2.2. Two cubes joined without the exterior: reveal the cluster of the exterior first, then compare with a larger wired box |
