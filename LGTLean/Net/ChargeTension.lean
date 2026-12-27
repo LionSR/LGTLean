@@ -19,7 +19,8 @@ but `x` and `y` (`LGT.SpaceTime.squareFlux`). In the dual gauge theory these are
   (`LGT.SpaceTime.exists_bad_between`). It begins at a given place, so no power of `M` appears.
 * `LGT.SpaceTime.BadDecays.exists_charge_tension`: **if bad chains decay with a free boundary, every
   eigenvalue with the twists is below the largest one without them by at least `σ |x - y| - C`**,
-  with `σ > 0` and `C` independent of `M`, of the charges, and of the holonomies around the torus.
+  for all `M` from some size on, with `σ > 0` and `C` independent of `M`, of the charges, and of the
+  holonomies around the torus.
 
 This file mentions no gauge theory. It moves to QICLean together with
 `LGTLean/Net/RandomCluster.lean`.

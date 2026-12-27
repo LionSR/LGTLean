@@ -14,8 +14,8 @@ the `L × L` torus, with the static charges `ρ` and `ρ⁻¹` at two vertices `
 (`LGTLean/Examples/AbelianStaticCharges.lean`).
 
 * `LGT.AbelianPotts.exists_boundedPotential`: **for every nontrivial finite abelian group the energy
-  of two static charges is bounded, for all distances and sizes, at every coupling before the end of
-  the topological order.**
+  of two static charges is bounded, for all distances and all large tori, at every coupling before
+  the end of the topological order.**
 
 For groups of large order the potential is linear on the other side, see
 `LGT.AbelianPotts.exists_phase_diagram`.

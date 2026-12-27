@@ -18,7 +18,7 @@ two space dimensions, there is one ratio `λ` such that the theory
 
 * **for `a < λ b` topological order**: `|G|²` nearly equal lowest levels, one for each electric flux
   through the two cycles of the torus, and a gap above them, **and static charges are free**: two
-  of them cost at most an energy `C`, for all distances and sizes;
+  of them cost at most an energy `C`, for all distances and all large tori;
 * **for `a > λ b` one ground state, a gap, a string tension and confinement of static charges**:
   there is one lowest gauge-invariant level, all other gauge-invariant levels are higher by at least
   a number that does not depend on the size, those with electric flux around the torus by at least
