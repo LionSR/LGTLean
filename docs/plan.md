@@ -3215,15 +3215,17 @@ Stage 16, started:
   `Net/PhaseInfraredBound.lean`, `Net/PhaseTorusOrder.lean`, `Net/TorusFlow.lean`, `Net/CircleHeatKernel.lean`, which belong
   in QICLean)
 - [x] **a corner of the ground-state energy per plaquette for every finite group of large order**, abelian or not, in `d = 2`:
-  `LGT.GroupElement.exists_corner_large_group` (`Examples/LargeGroupTransition.lean`); open: gaps and string tension on the
-  two sides, `d ≥ 3`. For abelian groups the corner is the end of topological order, with order at every `b > b_c` and at no
+  `LGT.GroupElement.exists_corner_large_group` (`Examples/LargeGroupTransition.lean`), and **two ground states of the
+  infinite plane at `b_c`**: `LGT.GroupPlane.exists_two_groundStates` (`Examples/LargeGroupPlaneStates.lean`,
+  `Net/LimitGroundState.lean`); open for groups that are not abelian: gaps and string tension on the two sides; `d ≥ 3`.
+  For abelian groups the corner is the end of topological order, with order at every `b > b_c` and at no
   `b < b_c`: `LGT.AbelianPotts.exists_corner_eq_end`, `LGT.AbelianPotts.exists_corner_eq_critical`
   (`Examples/{LargeAbelianOrder,LargeAbelianPhases}.lean`), and at every `b < b_c` there are one ground state, a gap
   and a string tension: `LGT.AbelianPotts.exists_phase_diagram`
   (`Examples/{LargeAbelianPhaseDiagram,AbelianGroundState,AbelianStringTension}.lean`; without gauge theory
   `Net/{SeparatedBadCells,TwistedBadCells,TwistProbability,TwistTension,TimeTwist,PottsSiteMeans,OrderedPottsLevels}.lean`,
   `Net/{OrderedInvariantLevel,WiredExploration,FlatGradient,SeparatingSpins,CellBoundary,InnerCells,WiredCells}.lean`,
-  `Net/{WiredTori,RejoinedDecay}.lean`, which belong in QICLean). Next: `b = b_c`, two static charges, and the infinite plane
+  `Net/{WiredTori,RejoinedDecay}.lean`, which belong in QICLean). Next: the levels of the tori at `b = b_c`, two static charges, and the infinite plane
   for `b < b_c`, sections 4.2 and 4.3 of `docs/conjectures/large_group_quantum_transition.md`
 - [x] a first-order transition in finite volume for finite abelian groups of large order with the electric energy
   `a Σ_e (1 - P_e)`, without the magnetic term: `LGT.GroupElement.exists_first_order_transition`
