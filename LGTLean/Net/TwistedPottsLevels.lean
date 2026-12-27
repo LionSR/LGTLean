@@ -3,6 +3,7 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
+import LGTLean.Net.LinkTwists
 import LGTLean.Net.PottsPlane
 import LGTLean.Net.TwistedPotts
 
@@ -82,17 +83,32 @@ theorem siteSum_mulVec {X : Type*} [Fintype X] [DecidableEq X] (f : (X → K) �
             fun h ↦ (h (mem_univ _)).elim]
         split_ifs <;> simp
 
-/-- **The Hamiltonian as a matrix.** -/
-theorem pottsMatrix_mulVec (γ : K × K) (a b : ℝ) (φ : (ZMod L × ZMod L → K) → ℂ)
+/-- The twists of the bonds from `v` to `v + e_k`, in the convention of
+`LGT.SpaceTime.linkMatrix`, for twists `t` in the convention of this file. -/
+def bondTwists (t : (ZMod L × ZMod L) × Bool → K) (e : (Fin 2 → ZMod L) × Fin 2) : K :=
+  if e.2 = 0 then t ((e.1 0 + 1, e.1 1), true) else (t ((e.1 0, e.1 1 + 1), false))⁻¹
+
+theorem bondTwists_seam (γ : K × K) :
+    bondTwists (L := L) (seam γ) = spaceTwist (spaceTwists γ) := by
+  funext ⟨v, k⟩
+  fin_cases k
+  · rfl
+  · change (if v 1 + 1 = 0 then γ.1 else 1)⁻¹ = if v 1 + 1 = 0 then γ.1⁻¹ else 1
+    split_ifs <;> simp
+
+/-- **The Hamiltonian as a matrix**, for any twists of the bonds. -/
+theorem linkMatrix_mulVec (t : (ZMod L × ZMod L) × Bool → K) (a b : ℝ)
+    (φ : (ZMod L × ZMod L → K) → ℂ)
     (s : (Fin 2 → ZMod L) → K) :
-    ((pottsMatrix (spaceTwists γ) a b).map ((↑) : ℝ → ℂ) *ᵥ fun s ↦ φ (configEquiv K L s)) s =
+    ((linkMatrix (bondTwists t) a b).map ((↑) : ℝ → ℂ) *ᵥ fun s ↦ φ (configEquiv K L s)) s =
       (((2 * a + b) * L ^ 2 : ℝ) : ℂ) * φ (configEquiv K L s) -
-        hamiltonian γ a b φ (configEquiv K L s) := by
-  have h0 : (pottsMatrix (spaceTwists γ) a b).map ((↑) : ℝ → ℂ) =
-      (a : ℂ) • (bondMatrix (M := L) (spaceTwists γ)).map ((↑) : ℝ → ℂ) +
+        linkHamiltonian t a b φ (configEquiv K L s) := by
+  have h0 : (linkMatrix (bondTwists t) a b).map ((↑) : ℝ → ℂ) =
+      (a : ℂ) • (bondSum (fun e : (Fin 2 → ZMod L) × Fin 2 ↦ e.1) spaceDst
+        (bondTwists t)).map ((↑) : ℝ → ℂ) +
         (b : ℂ) • (siteSum (Fin 2 → ZMod L) K).map ((↑) : ℝ → ℂ) := by
     ext s s'
-    simp [pottsMatrix]
+    simp [linkMatrix]
   -- the vertices
   have h1 : ((siteSum (Fin 2 → ZMod L) K).map ((↑) : ℝ → ℂ) *ᵥ
       fun s ↦ φ (configEquiv K L s)) s = ∑ v, siteMean v φ (configEquiv K L s) := by
@@ -110,12 +126,14 @@ theorem pottsMatrix_mulVec (γ : K × K) (a b : ℝ) (φ : (ZMod L × ZMod L →
     · have h2 : ![p.1, p.2] ≠ v := fun h2 ↦ h (by rw [← h2]; rfl)
       rw [Function.update_of_ne h, Function.update_of_ne h2, configEquiv_apply]
   -- the bonds
-  have h2 : ((bondMatrix (M := L) (spaceTwists γ)).map ((↑) : ℝ → ℂ) *ᵥ
-      fun s ↦ φ (configEquiv K L s)) s = ∑ e, bondProj γ e φ (configEquiv K L s) := by
-    have h3 : (bondMatrix (M := L) (spaceTwists γ)).map ((↑) : ℝ → ℂ) = diagonal fun s ↦
+  have h2 : ((bondSum (fun e : (Fin 2 → ZMod L) × Fin 2 ↦ e.1) spaceDst
+      (bondTwists t)).map ((↑) : ℝ → ℂ) *ᵥ
+      fun s ↦ φ (configEquiv K L s)) s = ∑ e, linkProj t e φ (configEquiv K L s) := by
+    have h3 : (bondSum (fun e : (Fin 2 → ZMod L) × Fin 2 ↦ e.1) spaceDst
+        (bondTwists t)).map ((↑) : ℝ → ℂ) = diagonal fun s ↦
         ((∑ e, bondInd (fun e : (Fin 2 → ZMod L) × Fin 2 ↦ e.1) spaceDst
-          (spaceTwist (spaceTwists γ)) e s : ℝ) : ℂ) := by
-      rw [bondMatrix, bondSum, diagonal_map Complex.ofReal_zero]
+          (bondTwists t) e s : ℝ) : ℂ) := by
+      rw [bondSum, diagonal_map Complex.ofReal_zero]
     rw [h3, mulVec_diagonal]
     push_cast
     rw [sum_mul, Fintype.sum_prod_type, Fintype.sum_prod_type]
@@ -127,21 +145,21 @@ theorem pottsMatrix_mulVec (γ : K × K) (a b : ℝ) (φ : (ZMod L × ZMod L →
       have h4 : v + Pi.single 0 1 = ![v 0 + 1, v 1] := by
         funext i; fin_cases i <;> simp
       have h5 : ![v 0, v 1] = v := by funext i; fin_cases i <;> rfl
-      have h6 : s v * spaceTwist (spaceTwists γ) (v, 0) = s (v + Pi.single 0 1) ↔
-          ratio (configEquiv K L s) ((v 0 + 1, v 1), true) * seam γ ((v 0 + 1, v 1), true) = 1 := by
-        change s v * (if v 0 + 1 = 0 then γ.2 else 1) = _ ↔
-          s ![v 0 + 1 - 1, v 1] * (s ![v 0 + 1, v 1])⁻¹ * (if v 0 + 1 = 0 then γ.2 else 1) = 1
+      have h6 : s v * bondTwists t (v, 0) = s (v + Pi.single 0 1) ↔
+          ratio (configEquiv K L s) ((v 0 + 1, v 1), true) * t ((v 0 + 1, v 1), true) = 1 := by
+        change s v * t ((v 0 + 1, v 1), true) = _ ↔
+          s ![v 0 + 1 - 1, v 1] * (s ![v 0 + 1, v 1])⁻¹ * t ((v 0 + 1, v 1), true) = 1
         rw [add_sub_cancel_right, h4, h5, mul_right_comm, mul_inv_eq_one]
       by_cases h : ratio (configEquiv K L s) ((v 0 + 1, v 1), true) *
-        seam γ ((v 0 + 1, v 1), true) = 1
+        t ((v 0 + 1, v 1), true) = 1
       · refine Eq.trans ?_
-          ((bondProj_apply γ ((v 0 + 1, v 1), true) φ _).trans (ite_eq_left h)).symm
-        change ((if s v * spaceTwist (spaceTwists γ) (v, 0) =
+          ((linkProj_apply t ((v 0 + 1, v 1), true) φ _).trans (ite_eq_left h)).symm
+        change ((if s v * bondTwists t (v, 0) =
           s (v + Pi.single 0 1) then (1 : ℝ) else 0 : ℝ) : ℂ) * _ = _
         rw [ite_eq_left (h6.2 h), Complex.ofReal_one, one_mul]
       · refine Eq.trans ?_
-          ((bondProj_apply γ ((v 0 + 1, v 1), true) φ _).trans (ite_eq_right h)).symm
-        change ((if s v * spaceTwist (spaceTwists γ) (v, 0) =
+          ((linkProj_apply t ((v 0 + 1, v 1), true) φ _).trans (ite_eq_right h)).symm
+        change ((if s v * bondTwists t (v, 0) =
           s (v + Pi.single 0 1) then (1 : ℝ) else 0 : ℝ) : ℂ) * _ = _
         rw [ite_eq_right (fun h' ↦ h (h6.1 h')), Complex.ofReal_zero, zero_mul]
     · -- the second direction
@@ -150,52 +168,67 @@ theorem pottsMatrix_mulVec (γ : K × K) (a b : ℝ) (φ : (ZMod L × ZMod L →
       have h4 : v + Pi.single 1 1 = ![v 0, v 1 + 1] := by
         funext i; fin_cases i <;> simp
       have h5 : ![v 0, v 1] = v := by funext i; fin_cases i <;> rfl
-      have h6 : s v * spaceTwist (spaceTwists γ) (v, 1) = s (v + Pi.single 1 1) ↔
-          ratio (configEquiv K L s) ((v 0, v 1 + 1), false) * seam γ ((v 0, v 1 + 1), false) =
+      have h6 : s v * bondTwists t (v, 1) = s (v + Pi.single 1 1) ↔
+          ratio (configEquiv K L s) ((v 0, v 1 + 1), false) * t ((v 0, v 1 + 1), false) =
             1 := by
-        change s v * (if v 1 + 1 = 0 then γ.1⁻¹ else 1) = _ ↔
-          s ![v 0, v 1 + 1] * (s ![v 0, v 1 + 1 - 1])⁻¹ * (if v 1 + 1 = 0 then γ.1 else 1) = 1
-        have h7 : (if v 1 + 1 = 0 then γ.1⁻¹ else 1) = (if v 1 + 1 = 0 then γ.1 else 1)⁻¹ := by
-          split_ifs <;> simp
-        rw [add_sub_cancel_right, h4, h5, h7, mul_inv_eq_iff_eq_mul, mul_right_comm,
+        change s v * (t ((v 0, v 1 + 1), false))⁻¹ = _ ↔
+          s ![v 0, v 1 + 1] * (s ![v 0, v 1 + 1 - 1])⁻¹ * t ((v 0, v 1 + 1), false) = 1
+        rw [add_sub_cancel_right, h4, h5, mul_inv_eq_iff_eq_mul, mul_right_comm,
           mul_inv_eq_one, eq_comm]
       by_cases h : ratio (configEquiv K L s) ((v 0, v 1 + 1), false) *
-        seam γ ((v 0, v 1 + 1), false) = 1
+        t ((v 0, v 1 + 1), false) = 1
       · refine Eq.trans ?_
-          ((bondProj_apply γ ((v 0, v 1 + 1), false) φ _).trans (ite_eq_left h)).symm
-        change ((if s v * spaceTwist (spaceTwists γ) (v, 1) =
+          ((linkProj_apply t ((v 0, v 1 + 1), false) φ _).trans (ite_eq_left h)).symm
+        change ((if s v * bondTwists t (v, 1) =
           s (v + Pi.single 1 1) then (1 : ℝ) else 0 : ℝ) : ℂ) * _ = _
         rw [ite_eq_left (h6.2 h), Complex.ofReal_one, one_mul]
       · refine Eq.trans ?_
-          ((bondProj_apply γ ((v 0, v 1 + 1), false) φ _).trans (ite_eq_right h)).symm
-        change ((if s v * spaceTwist (spaceTwists γ) (v, 1) =
+          ((linkProj_apply t ((v 0, v 1 + 1), false) φ _).trans (ite_eq_right h)).symm
+        change ((if s v * bondTwists t (v, 1) =
           s (v + Pi.single 1 1) then (1 : ℝ) else 0 : ℝ) : ℂ) * _ = _
         rw [ite_eq_right (fun h' ↦ h (h6.1 h')), Complex.ofReal_zero, zero_mul]
   rw [h0, add_mulVec, smul_mulVec, smul_mulVec, Pi.add_apply, Pi.smul_apply, Pi.smul_apply, h1, h2,
-    hamiltonian_apply, sum_sub_distrib, sum_sub_distrib, sum_const, sum_const, card_univ,
+    linkHamiltonian_apply, sum_sub_distrib, sum_sub_distrib, sum_const, sum_const, card_univ,
     card_univ, Fintype.card_prod, Fintype.card_prod, Fintype.card_bool, ZMod.card]
   simp only [smul_eq_mul, nsmul_eq_mul]
   push_cast
   ring
 
+/-- **The Hamiltonian as a matrix.** -/
+theorem pottsMatrix_mulVec (γ : K × K) (a b : ℝ) (φ : (ZMod L × ZMod L → K) → ℂ)
+    (s : (Fin 2 → ZMod L) → K) :
+    ((pottsMatrix (spaceTwists γ) a b).map ((↑) : ℝ → ℂ) *ᵥ fun s ↦ φ (configEquiv K L s)) s =
+      (((2 * a + b) * L ^ 2 : ℝ) : ℂ) * φ (configEquiv K L s) -
+        hamiltonian γ a b φ (configEquiv K L s) := by
+  have h := linkMatrix_mulVec (seam γ) a b φ s
+  rwa [bondTwists_seam] at h
+
 /-- The matrix is invariant under the multiplication of all spins with one element. -/
-theorem pottsMatrix_mul {d : ℕ} (γ : Fin d → K) (a b : ℝ) (k : K) (s s' : (Fin d → ZMod L) → K) :
-    pottsMatrix γ a b (fun v ↦ k * s v) (fun v ↦ k * s' v) = pottsMatrix γ a b s s' := by
+theorem linkMatrix_mul {d : ℕ} (c : (Fin d → ZMod L) × Fin d → K) (a b : ℝ) (k : K)
+    (s s' : (Fin d → ZMod L) → K) :
+    linkMatrix c a b (fun v ↦ k * s v) (fun v ↦ k * s' v) = linkMatrix c a b s s' := by
   have h1 : (fun v ↦ k * s v) = (fun v ↦ k * s' v) ↔ s = s' :=
     ⟨fun h ↦ funext fun v ↦ mul_left_cancel (congrFun h v), fun h ↦ h ▸ rfl⟩
   have h2 : ∀ e : (Fin d → ZMod L) × Fin d, bondInd (fun e : (Fin d → ZMod L) × Fin d ↦ e.1)
-      spaceDst (spaceTwist γ) e (fun v ↦ k * s v) = bondInd (fun e : (Fin d → ZMod L) × Fin d ↦ e.1)
-        spaceDst (spaceTwist γ) e s := fun e ↦ by
+      spaceDst c e (fun v ↦ k * s v) = bondInd (fun e : (Fin d → ZMod L) × Fin d ↦ e.1)
+        spaceDst c e s := fun e ↦ by
     simp only [bondInd, mul_assoc, mul_right_inj]
-  simp only [pottsMatrix, Matrix.add_apply, Matrix.smul_apply, bondMatrix, bondSum, diagonal_apply,
+  simp only [linkMatrix, Matrix.add_apply, Matrix.smul_apply, bondSum, diagonal_apply,
     h1, h2, siteSum, of_apply, mul_right_inj]
 
-theorem pottsMatrix_nonneg (γ : Fin 2 → K) {a b : ℝ} (hb : 0 ≤ b) {s s' : (Fin 2 → ZMod L) → K}
-    (h : s ≠ s') : 0 ≤ pottsMatrix γ a b s s' := by
-  simp only [pottsMatrix, Matrix.add_apply, Matrix.smul_apply, bondMatrix, bondSum,
+theorem pottsMatrix_mul {d : ℕ} (γ : Fin d → K) (a b : ℝ) (k : K) (s s' : (Fin d → ZMod L) → K) :
+    pottsMatrix γ a b (fun v ↦ k * s v) (fun v ↦ k * s' v) = pottsMatrix γ a b s s' :=
+  linkMatrix_mul (spaceTwist γ) a b k s s'
+
+theorem linkMatrix_nonneg {d : ℕ} (c : (Fin d → ZMod L) × Fin d → K) {a b : ℝ} (hb : 0 ≤ b)
+    {s s' : (Fin d → ZMod L) → K} (h : s ≠ s') : 0 ≤ linkMatrix c a b s s' := by
+  simp only [linkMatrix, Matrix.add_apply, Matrix.smul_apply, bondSum,
     diagonal_apply_ne _ h, siteSum, of_apply, smul_eq_mul, mul_zero, zero_add]
   refine mul_nonneg hb (sum_nonneg fun v _ ↦ mul_nonneg (by positivity) (prod_nonneg fun u _ ↦ ?_))
   split_ifs <;> norm_num
+
+theorem pottsMatrix_nonneg (γ : Fin 2 → K) {a b : ℝ} (hb : 0 ≤ b) {s s' : (Fin 2 → ZMod L) → K}
+    (h : s ≠ s') : 0 ≤ pottsMatrix γ a b s s' := linkMatrix_nonneg (spaceTwist γ) hb h
 
 /-- No coordinate is in the `L/8 + 1` first or the `L/8` last rows. -/
 def IsBulk (p : ZMod L × ZMod L) : Prop :=

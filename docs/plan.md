@@ -3223,12 +3223,14 @@ Stage 16, started:
   `Net/LimitGroundState.lean`); open for groups that are not abelian: gaps and string tension on the two sides; `d ≥ 3`.
   For abelian groups the corner is the end of topological order, with order at every `b > b_c` and at no
   `b < b_c`: `LGT.AbelianPotts.exists_corner_eq_end`, `LGT.AbelianPotts.exists_corner_eq_critical`
-  (`Examples/{LargeAbelianOrder,LargeAbelianPhases}.lean`), and at every `b < b_c` there are one ground state, a gap
-  and a string tension: `LGT.AbelianPotts.exists_phase_diagram`
+  (`Examples/{LargeAbelianOrder,LargeAbelianPhases}.lean`), and at every `b < b_c` there are one ground state, a gap,
+  a string tension and a linear potential of two static charges, which is bounded for `b > b_c`:
+  `LGT.AbelianPotts.exists_phase_diagram` (`Examples/{AbelianStaticCharges,StaticChargePotential}.lean`,
+  `Net/{LinkTwists,ChargedBadCells,ChargeTension,SmallClusters,ChargeScreening}.lean`),
   (`Examples/{LargeAbelianPhaseDiagram,AbelianGroundState,AbelianStringTension}.lean`; without gauge theory
   `Net/{SeparatedBadCells,TwistedBadCells,TwistProbability,TwistTension,TimeTwist,PottsSiteMeans,OrderedPottsLevels}.lean`,
   `Net/{OrderedInvariantLevel,WiredExploration,FlatGradient,SeparatingSpins,CellBoundary,InnerCells,WiredCells}.lean`,
-  `Net/{WiredTori,RejoinedDecay}.lean`, which belong in QICLean). Next: the levels of the tori at `b = b_c`, two static charges, and the infinite plane
+  `Net/{WiredTori,RejoinedDecay}.lean`, which belong in QICLean). Next: the levels of the tori at `b = b_c`, and the infinite plane
   for `b < b_c`, sections 4.2 and 4.3 of `docs/conjectures/large_group_quantum_transition.md`
 - [x] a first-order transition in finite volume for finite abelian groups of large order with the electric energy
   `a Σ_e (1 - P_e)`, without the magnetic term: `LGT.GroupElement.exists_first_order_transition`

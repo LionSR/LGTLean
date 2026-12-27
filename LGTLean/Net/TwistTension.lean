@@ -3,7 +3,7 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
-import LGTLean.Net.PottsLevels
+import LGTLean.Net.LinkTwists
 import LGTLean.Net.TwistProbability
 
 /-!
@@ -40,14 +40,6 @@ namespace LGT.SpaceTime
 
 variable {d M : ℕ} [NeZero M] {K : Type*} [CommGroup K] [Fintype K] [DecidableEq K]
 
-/-- An exponential that is bounded by a constant does not grow. -/
-theorem nonpos_of_exp_mul_le {x C : ℝ} (h : ∀ᶠ k : ℕ in atTop, Real.exp (k * x) ≤ C) : x ≤ 0 := by
-  by_contra! hx
-  have h1 : Tendsto (fun k : ℕ ↦ Real.exp (k * x)) atTop atTop :=
-    Real.tendsto_exp_atTop.comp (tendsto_natCast_atTop_atTop.atTop_mul_const hx)
-  obtain ⟨k, hk, hk'⟩ := (h.and (h1.eventually_gt_atTop C)).exists
-  exact absurd hk (not_le.2 hk')
-
 /-- **The largest eigenvalue with a twist**, from a bound for bad chains at one distance `n`. -/
 theorem eigenvalue_le_of_farProb {α β : ℝ} (hα : 0 < α) (hβ : 0 < β) {γ : Fin d → K} {i j : Fin d}
     (hij : i ≠ j) (hγ : γ i ≠ 1) {n s R₀ : ℕ} {v : ℝ} (hv0 : 0 < v)
@@ -63,47 +55,31 @@ theorem eigenvalue_le_of_farProb {α β : ℝ} (hα : 0 < α) (hβ : 0 < β) {γ
   classical
   have hq : (0 : ℝ) < Fintype.card K := Nat.cast_pos.2 Fintype.card_pos
   have hM : (0 : ℝ) < M := Nat.cast_pos.2 (NeZero.pos M)
-  set R := 4 * n + 2 with hR
-  set B : ℝ := (M : ℝ) ^ d * (((4 * R + 1) ^ d : ℕ) : ℝ) ^ s * v ^ (s + 1) with hB
-  have hB0 : 0 < B := by positivity
-  set hHγ := isHermitian_pottsMatrix (M := M) γ α β
-  set hH := isHermitian_pottsMatrix (M := M) (1 : Fin d → K) α β
-  rw [← sub_nonpos]
-  refine nonpos_of_exp_mul_le (C := Fintype.card ((Fin d → ZMod M) → K)) ?_
-  filter_upwards [eventually_ge_atTop (R₀ + 1)] with k hk
-  have hRpos : 0 < R := by omega
-  have hkpos : 0 < k := by omega
-  have : NeZero (k * R) := ⟨(Nat.mul_pos hkpos hRpos).ne'⟩
-  -- the ratio of the traces
-  have hratio := le_of_tendsto (tendsto_ratio (M := M) γ α hβ (k * R)) (b := B ^ k) (by
-    filter_upwards [hv] with m hm
-    have h1 := mean_isCompatible_le (K := K) (M := M) (S := k * R) (r := m + 1)
-      (a := odds (Fintype.card K) α β ((m : ℝ) + 1)) (odds_pos hq hα hβ (by positivity))
-      (N := n) hv0.le (hm (k * R) ((by omega : R₀ ≤ k).trans (Nat.le_mul_of_pos_right _ hRpos)))
-      hij hγ (m := k) (s := s) le_rfl hs
-    exact h1)
-  have hZ := trace_exp_pottsMatrix_pos (M := M) (1 : Fin d → K) α β (k * R : ℕ)
-  rw [div_le_iff₀ hZ, hH.trace_exp_smul, hHγ.trace_exp_smul] at hratio
-  have h1 : Real.exp ((k * R : ℕ) * hHγ.eigenvalues x) ≤
-      ∑ i, Real.exp ((k * R : ℕ) * hHγ.eigenvalues i) :=
-    single_le_sum (f := fun i ↦ Real.exp ((k * R : ℕ) * hHγ.eigenvalues i))
-      (fun i _ ↦ (Real.exp_pos _).le) (mem_univ x)
-  have h2 : ∑ i, Real.exp ((k * R : ℕ) * hH.eigenvalues i) ≤
-      Fintype.card ((Fin d → ZMod M) → K) * Real.exp ((k * R : ℕ) * lam) := by
-    rw [← nsmul_eq_mul, ← card_univ, ← sum_const]
-    exact sum_le_sum fun i _ ↦ Real.exp_le_exp.2
-      (mul_le_mul_of_nonneg_left (hlam i) (Nat.cast_nonneg _))
-  have h3 := (h1.trans hratio).trans (mul_le_mul_of_nonneg_left h2 (pow_pos hB0 k).le)
-  have h4 : B ^ k = Real.exp (k * Real.log B) := by
-    rw [← Real.log_pow, Real.exp_log (pow_pos hB0 k)]
-  rw [h4] at h3
-  have h5 : (k : ℝ) * ((R : ℝ) * (hHγ.eigenvalues x - lam) - Real.log B) =
-      (k * R : ℕ) * hHγ.eigenvalues x - (k * Real.log B + (k * R : ℕ) * lam) := by
-    push_cast
-    ring
-  rw [h5, Real.exp_sub, div_le_iff₀ (Real.exp_pos _), Real.exp_add]
-  calc _ ≤ _ := h3
-    _ = _ := by ring
+  refine eigenvalue_le_of_prob (c := spaceTwist γ) (R := 4 * n + 2) hβ (by omega) (by positivity)
+    ((eventually_ge_atTop (R₀ + 1)).mono fun k hk _ ↦ hv.mono fun m hm ↦ ?_) hlam x
+  have h1 := mean_isCompatible_le (K := K) (M := M) (S := k * (4 * n + 2)) (r := m + 1)
+    (a := odds (Fintype.card K) α β ((m : ℝ) + 1)) (odds_pos hq hα hβ (by positivity))
+    (N := n) hv0.le (hm (k * (4 * n + 2)) ((by omega : R₀ ≤ k).trans
+      (Nat.le_mul_of_pos_right _ (by omega)))) hij hγ (m := k) (s := s) le_rfl hs
+  simp only [isCompatible_iff] at h1
+  exact h1
+
+/-- A distance for which a bad chain costs more than the choice of its cells. -/
+theorem exists_small_bound (d : ℕ) {c : ℝ} (hc : 0 < c) (C : ℝ) : ∃ n : ℕ,
+    (((4 * (4 * n + 2) + 1) ^ d : ℕ) : ℝ) * (max C 1 * Real.exp (-(c * n))) ≤ Real.exp (-1) := by
+  have h1 := (eventually_mul_pow_le (half_lt_self hc) ((25 : ℝ) ^ d * max C 1) d).and
+    ((eventually_ge_atTop 1).and (tendsto_natCast_atTop_atTop.eventually_ge_atTop (2 / c)))
+  obtain ⟨n, h1, h2, h3⟩ := h1.exists
+  refine ⟨n, le_trans ?_ (h1.trans ?_)⟩
+  · rw [← mul_assoc]
+    refine mul_le_mul_of_nonneg_right ?_ (Real.exp_pos _).le
+    rw [mul_right_comm, ← mul_pow]
+    refine mul_le_mul_of_nonneg_right ?_ (by positivity)
+    have h4 : 4 * (4 * n + 2) + 1 ≤ 25 * n := by omega
+    exact_mod_cast Nat.pow_le_pow_left h4 d
+  · refine Real.exp_le_exp.2 (neg_le_neg ?_)
+    rw [div_le_iff₀ hc] at h3
+    linarith
 
 /-- **The cost of a twist is proportional to the length of the torus.** See the module docstring. -/
 theorem BadDecays.exists_tension {α β t : ℝ} (hd : 2 ≤ d) (hα : 0 < α) (hβ : 0 < β)
@@ -114,21 +90,7 @@ theorem BadDecays.exists_tension {α β t : ℝ} (hd : 2 ≤ d) (hα : 0 < α) (
           (α * Real.exp t) (β * Real.exp (-t))).eigenvalues x ≤ lam - σ * M := by
   obtain ⟨C, c, hc, R₀, H⟩ := H
   -- the distance
-  obtain ⟨n, hn⟩ : ∃ n : ℕ, (((4 * (4 * n + 2) + 1) ^ d : ℕ) : ℝ) *
-      (max C 1 * Real.exp (-(c * n))) ≤ Real.exp (-1) := by
-    have h1 := (eventually_mul_pow_le (half_lt_self hc) ((25 : ℝ) ^ d * max C 1) d).and
-      ((eventually_ge_atTop 1).and (tendsto_natCast_atTop_atTop.eventually_ge_atTop (2 / c)))
-    obtain ⟨n, h1, h2, h3⟩ := h1.exists
-    refine ⟨n, le_trans ?_ (h1.trans ?_)⟩
-    · rw [← mul_assoc]
-      refine mul_le_mul_of_nonneg_right ?_ (Real.exp_pos _).le
-      rw [mul_right_comm, ← mul_pow]
-      refine mul_le_mul_of_nonneg_right ?_ (by positivity)
-      have h4 : 4 * (4 * n + 2) + 1 ≤ 25 * n := by omega
-      exact_mod_cast Nat.pow_le_pow_left h4 d
-    · refine Real.exp_le_exp.2 (neg_le_neg ?_)
-      rw [div_le_iff₀ hc] at h3
-      linarith
+  obtain ⟨n, hn⟩ := exists_small_bound d hc C
   set v : ℝ := max C 1 * Real.exp (-(c * n)) with hv
   have hv0 : 0 < v := by positivity
   set R := 4 * n + 2 with hR

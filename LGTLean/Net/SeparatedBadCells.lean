@@ -20,9 +20,10 @@ in the free box with the radius `2 N` around `x`.
 * `LGT.BadChains.exists_path_of_chain`: a bad chain from `x` to `y` contains cells `p 0, …, p s`
   with mutual distances of at least `R` and steps of at most `2 R`, if `ρ x y ≥ 2 R (s + 1)`.
 * `LGT.BadChains.mean_layers_le`: let the sets `Z k` of cells, the *layers*, have mutual distances
-  of at least `R`. The probability that every layer contains a bad chain of the length `2 R (s + 1)`
-  is at most `Π_k (#(Z k) Δ^s v^{s+1})`, `v` a bound for `farProb N`, and `Δ` one for the number of
-  the cells of a layer with a distance of at most `2 R` from a given one.
+  of at least `R`. The probability that every layer contains a bad chain of the length
+  `2 R (s + 1)` that begins in `A k` is at most `Π_k (#(W k) Δ^s v^{s+1})`, `W k` the cells of
+  `Z k` near `A k`, `v` a bound for `farProb N`, and `Δ` one for the number of the cells of a layer
+  with a distance of at most `2 R` from a given one.
 
 So if `Δ v` is small for one `N`, long bad chains in many layers have a probability that is
 exponentially small in the product of their length and the number of the layers.
@@ -156,7 +157,7 @@ variable {Bad : X → Finset E → Prop} {Adj : X → X → Prop} {ρ : X → X 
 theorem exists_path_of_chain [Fintype X] (hself : ∀ x, ρ x x = 0) (hcomm : ∀ x y, ρ x y = ρ y x)
     (htri : ∀ x y z, ρ x z ≤ ρ x y + ρ y z) (hadj : ∀ x y, Adj x y → ρ x y ≤ 1) {R s : ℕ}
     (hR : 1 ≤ R) {x y : X} (h : BadReach Bad Adj O {x} y) (hxy : 2 * R * (s + 1) ≤ ρ x y) :
-    ∃ p : Fin (s + 1) → X, (∀ i, BadReach Bad Adj O {x} (p i)) ∧
+    ∃ p : Fin (s + 1) → X, ρ x (p 0) < R ∧ (∀ i, BadReach Bad Adj O {x} (p i)) ∧
       (∀ i j, i ≠ j → R ≤ ρ (p i) (p j)) ∧
         ∀ i : Fin s, ρ (p i.castSucc) (p i.succ) ≤ 2 * R := by
   classical
@@ -234,7 +235,8 @@ theorem exists_path_of_chain [Fintype X] (hself : ∀ x, ρ x x = 0) (hcomm : �
     · rw [SimpleGraph.Walk.getVert_zero]; exact hfY x hstart
     · obtain ⟨j, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hi0.ne'
       exact (w.adj_getVert_succ (by omega)).2.1.2
-  refine ⟨fun i ↦ w.getVert i, fun i ↦ ?_, fun i j hij ↦ ?_, fun i ↦ ?_⟩
+  refine ⟨fun i ↦ w.getVert i, ?_, fun i ↦ ?_, fun i j hij ↦ ?_, fun i ↦ ?_⟩
+  · simpa using hf x hstart
   · exact (mem_filter.1 (mem_powerset.1 hY.1 (hmem i (by omega)))).2
   · refine hY.2 _ (hmem i (by omega)) _ (hmem j (by omega)) fun h1 ↦ hij (Fin.ext ?_)
     exact hw.getVert_injOn (show i.1 ≤ w.length by omega)
@@ -251,33 +253,33 @@ variable [Fintype X] {𝒢 : Type*} [CommGroup 𝒢] [Finite 𝒢] {K : E → Su
   {a : E → ℝ} {Bl : X → Finset E} {Bad : X → Finset E → Prop} {Adj : X → X → Prop} {ρ : X → X → ℕ}
 
 open scoped Classical in
-/-- The paths of `s + 1` cells in `Z` with steps of at most `r`. -/
-def paths (ρ : X → X → ℕ) (Z : Finset X) (r s : ℕ) : Finset (Fin (s + 1) → X) :=
-  univ.filter fun p ↦ (∀ i, p i ∈ Z) ∧ ∀ i : Fin s, ρ (p i.castSucc) (p i.succ) ≤ r
+/-- The paths of `s + 1` cells in `Z` with steps of at most `r` that begin in `W`. -/
+def paths (ρ : X → X → ℕ) (Z W : Finset X) (r s : ℕ) : Finset (Fin (s + 1) → X) :=
+  univ.filter fun p ↦ p 0 ∈ W ∧ (∀ i, p i ∈ Z) ∧ ∀ i : Fin s, ρ (p i.castSucc) (p i.succ) ≤ r
 
-theorem card_paths_le {Z : Finset X} {r Δ : ℕ}
+theorem card_paths_le {Z W : Finset X} {r Δ : ℕ}
     (hΔ : ∀ x ∈ Z, (Z.filter fun z ↦ ρ x z ≤ r).card ≤ Δ) (s : ℕ) :
-    (paths ρ Z r s).card ≤ Z.card * Δ ^ s := by
+    (paths ρ Z W r s).card ≤ W.card * Δ ^ s := by
   classical
   induction s with
   | zero =>
     rw [pow_zero, mul_one]
-    refine card_le_card_of_injOn (fun p ↦ p 0) (fun p hp ↦ (mem_filter.1 hp).2.1 0)
+    refine card_le_card_of_injOn (fun p ↦ p 0) (fun p hp ↦ (mem_filter.1 hp).2.1)
       fun p _ q _ h ↦ funext fun i ↦ ?_
     obtain rfl : i = 0 := Fin.ext (by omega)
     exact h
   | succ s ih =>
-    have h1 : paths ρ Z r (s + 1) ⊆ (paths ρ Z r s).biUnion fun p ↦
+    have h1 : paths ρ Z W r (s + 1) ⊆ (paths ρ Z W r s).biUnion fun p ↦
         (Z.filter fun z ↦ ρ (p (Fin.last s)) z ≤ r).image fun z ↦ Fin.snoc (α := fun _ ↦ X) p z :=
       fun p hp ↦ by
         have h2 := (mem_filter.1 hp).2
-        refine mem_biUnion.2 ⟨fun i ↦ p i.castSucc, mem_filter.2 ⟨mem_univ _, fun i ↦ h2.1 _,
-          fun i ↦ h2.2 i.castSucc⟩, mem_image.2 ⟨p (Fin.last _), mem_filter.2 ⟨h2.1 _,
-            h2.2 (Fin.last s)⟩, ?_⟩⟩
+        refine mem_biUnion.2 ⟨fun i ↦ p i.castSucc, mem_filter.2 ⟨mem_univ _, h2.1,
+          fun i ↦ h2.2.1 _, fun i ↦ h2.2.2 i.castSucc⟩, mem_image.2 ⟨p (Fin.last _),
+            mem_filter.2 ⟨h2.2.1 _, h2.2.2 (Fin.last s)⟩, ?_⟩⟩
         exact Fin.snoc_init_self (α := fun _ ↦ X) p
     refine (card_le_card h1).trans (card_biUnion_le.trans ?_)
     refine (sum_le_card_nsmul _ _ Δ fun p hp ↦ card_image_le.trans
-      (hΔ _ ((mem_filter.1 hp).2.1 _))).trans ?_
+      (hΔ _ ((mem_filter.1 hp).2.2.1 _))).trans ?_
     rw [smul_eq_mul, pow_succ, ← mul_assoc]
     exact Nat.mul_le_mul_right _ ih
 
@@ -324,14 +326,15 @@ theorem mean_paths_farBad_le (hBad : ∀ x O, Bad x O ↔ Bad x (O ∩ Bl x))
 bad. -/
 theorem exists_farBad_path (hself : ∀ x, ρ x x = 0) (hcomm : ∀ x y, ρ x y = ρ y x)
     (htri : ∀ x y z, ρ x z ≤ ρ x y + ρ y z) (hadj : ∀ x y, Adj x y → ρ x y ≤ 1)
-    (hsymm : ∀ x y, Adj x y → Adj y x) {N R s : ℕ} (hNR : N ≤ R) (hR : 1 ≤ R) {Z : Finset X}
-    {O : Finset E} {x y : X} (hxy : 2 * R * (s + 1) ≤ ρ x y)
+    (hsymm : ∀ x y, Adj x y → Adj y x) {N R s : ℕ} (hNR : N ≤ R) (hR : 1 ≤ R) {Z W : Finset X}
+    {O : Finset E} {x y : X} (hW : ∀ z ∈ Z, ρ x z < R → z ∈ W) (hxy : 2 * R * (s + 1) ≤ ρ x y)
     (hch : BadReach (fun z O ↦ z ∈ Z ∧ Bad z O) Adj O {x} y) :
-    ∃ p ∈ paths ρ Z (2 * R) s, (∀ i j, i ≠ j → R ≤ ρ (p i) (p j)) ∧
+    ∃ p ∈ paths ρ Z W (2 * R) s, (∀ i j, i ≠ j → R ≤ ρ (p i) (p j)) ∧
       ∀ i, FarBad Bad Adj ρ (p i) N O := by
   classical
-  obtain ⟨p, hp, hsep, hstep⟩ := exists_path_of_chain hself hcomm htri hadj hR hch hxy
-  refine ⟨p, mem_filter.2 ⟨mem_univ _, fun i ↦ (hp i).bad.1, hstep⟩, hsep, fun i ↦ ?_⟩
+  obtain ⟨p, hp0, hp, hsep, hstep⟩ := exists_path_of_chain hself hcomm htri hadj hR hch hxy
+  refine ⟨p, mem_filter.2 ⟨mem_univ _, hW _ (hp 0).bad.1 hp0, fun i ↦ (hp i).bad.1, hstep⟩,
+    hsep, fun i ↦ ?_⟩
   -- one of the two ends is far from `p i`
   have h1 : BadReach Bad Adj O {x} (p i) := (hp i).mono fun _ h ↦ h.2
   have h2 : BadReach Bad Adj O {x} y := hch.mono fun _ h ↦ h.2
@@ -353,20 +356,21 @@ theorem mean_layers_le (hBad : ∀ x O, Bad x O ↔ Bad x (O ∩ Bl x))
     {N R s Δ : ℕ} (hNR : N ≤ R) (hR : 1 ≤ R)
     (hdisj : ∀ y z, R ≤ ρ y z → Disjoint (ball Bl ρ y (2 * N)) (ball Bl ρ z (2 * N)))
     {v : ℝ} (hv0 : 0 ≤ v) (hv : ∀ y, farProb Bl Bad Adj ρ K D a N y ≤ v)
-    {κ : Type*} [Fintype κ] {Z : κ → Finset X}
+    {κ : Type*} [Fintype κ] {Z W A : κ → Finset X}
+    (hW : ∀ k, ∀ x ∈ A k, ∀ z ∈ Z k, ρ x z < R → z ∈ W k)
     (hZ : ∀ k k', k ≠ k' → ∀ y ∈ Z k, ∀ z ∈ Z k', R ≤ ρ y z)
     (hΔ : ∀ k, ∀ x ∈ Z k, ((Z k).filter fun z ↦ ρ x z ≤ 2 * R).card ≤ Δ) :
-    mean (weight K a D) (fun O ↦ if ∀ k, ∃ x y, 2 * R * (s + 1) ≤ ρ x y ∧
+    mean (weight K a D) (fun O ↦ if ∀ k, ∃ x ∈ A k, ∃ y, 2 * R * (s + 1) ≤ ρ x y ∧
       BadReach (fun z O ↦ z ∈ Z k ∧ Bad z O) Adj O {x} y then 1 else 0) ≤
-        ∏ k, ((Z k).card * (Δ : ℝ) ^ s * v ^ (s + 1)) := by
+        ∏ k, ((W k).card * (Δ : ℝ) ^ s * v ^ (s + 1)) := by
   obtain ⟨I, hI⟩ : ∃ I : Finset (κ → Fin (s + 1) → X), I =
-      (Fintype.piFinset fun k ↦ paths ρ (Z k) (2 * R) s).filter fun p ↦
+      (Fintype.piFinset fun k ↦ paths ρ (Z k) (W k) (2 * R) s).filter fun p ↦
         ∀ k, ∀ i j, i ≠ j → R ≤ ρ (p k i) (p k j) := ⟨_, rfl⟩
-  have hmem : ∀ p, p ∈ I ↔ (∀ k, p k ∈ paths ρ (Z k) (2 * R) s) ∧
+  have hmem : ∀ p, p ∈ I ↔ (∀ k, p k ∈ paths ρ (Z k) (W k) (2 * R) s) ∧
       ∀ k, ∀ i j, i ≠ j → R ≤ ρ (p k i) (p k j) := fun p ↦ by
     rw [hI, mem_filter, Fintype.mem_piFinset]
-  have hcard : (I.card : ℝ) ≤ ∏ k, ((Z k).card * (Δ : ℝ) ^ s) := by
-    have h2 : I.card ≤ ∏ k, ((Z k).card * Δ ^ s) := by
+  have hcard : (I.card : ℝ) ≤ ∏ k, ((W k).card * (Δ : ℝ) ^ s) := by
+    have h2 : I.card ≤ ∏ k, ((W k).card * Δ ^ s) := by
       rw [hI]
       refine (card_filter_le _ _).trans ?_
       rw [Fintype.card_piFinset]
@@ -376,7 +380,7 @@ theorem mean_layers_le (hBad : ∀ x O, Bad x O ↔ Bad x (O ∩ Bl x))
   have hprob : ∀ p ∈ I, mean (weight K a D) (fun O ↦
       if ∀ k i, FarBad Bad Adj ρ (p k i) N O then 1 else 0) ≤ ∏ _k : κ, v ^ (s + 1) := fun p hp ↦ by
     obtain ⟨h1, h2⟩ := (hmem p).1 hp
-    have h3 : ∀ k i, p k i ∈ Z k := fun k ↦ (mem_filter.1 (h1 k)).2.1
+    have h3 : ∀ k i, p k i ∈ Z k := fun k ↦ (mem_filter.1 (h1 k)).2.2.1
     refine mean_paths_farBad_le hBad hdec hself ha hR hdisj hv0 hv p fun q q' hq ↦ ?_
     by_cases hk : q.1 = q'.1
     · obtain ⟨k, i⟩ := q
@@ -384,12 +388,12 @@ theorem mean_layers_le (hBad : ∀ x O, Bad x O ↔ Bad x (O ∩ Bl x))
       obtain rfl : k = k' := hk
       exact h2 k i i' fun h ↦ hq (by rw [h])
     · exact hZ _ _ hk _ (h3 _ _) _ (h3 _ _)
-  have hex : ∀ O, (∀ k, ∃ x y, 2 * R * (s + 1) ≤ ρ x y ∧
+  have hex : ∀ O, (∀ k, ∃ x ∈ A k, ∃ y, 2 * R * (s + 1) ≤ ρ x y ∧
       BadReach (fun z O ↦ z ∈ Z k ∧ Bad z O) Adj O {x} y) →
         ∃ p ∈ I, ∀ k i, FarBad Bad Adj ρ (p k i) N O := fun O hO ↦ by
-    choose x y hxy hch using hO
+    choose x hx y hxy hch using hO
     choose p hp hsep hfar using fun k ↦ exists_farBad_path hself hcomm htri hadj hsymm hNR hR
-      (hxy k) (hch k)
+      (hW k (x k) (hx k)) (hxy k) (hch k)
     exact ⟨p, (hmem p).2 ⟨hp, hsep⟩, hfar⟩
   have h1 := mean_exists_le (weight_pos (K := K) (D := D) ha) I
     (fun p O ↦ ∀ k i, FarBad Bad Adj ρ (p k i) N O) hex
