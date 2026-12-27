@@ -476,7 +476,7 @@ structure IsLinkBasis.IsCovariantBand (dir : Q → Directions D) (ori : Q → Bo
   eigen : ∀ k x, ((∑ e, a * ev (x e) : ℝ) : ℂ) * Ψ k x + (∑ p : PlaquetteIndex L D,
     hb.magneticOperator (β p.2) (hypercubicSquares L D p).2.steps) (Ψ k) x = E k * Ψ k x
   /-- The energies of one glueball are `E_0 + 4 a c` up to the first order. -/
-  energy : ∀ k, k ≠ 0 → |E k - E 0 - 4 * a * c| ≤ K * (θ / a) * (4 * a * c)
+  energy : ∀ k, k ≠ 0 → |E k - E 0 - 4 * a * c| ≤ K * θ
   /-- The other gauge-invariant states have at least the energy
   `E_0 + (1 - K θ / a) a (4 c + g)`. -/
   gap : ∀ w ∈ invariantLinks b (hypercubicTorus L D),
@@ -542,7 +542,7 @@ structure IsLinkBasis.IsCovariantBand (dir : Q → Directions D) (ori : Q → Bo
     ∀ i j, t (π i) (π j) = t i j
   /-- **The reality**: `t` is real, if there is an antiunitary operator `J` with `J² = 1` that
   preserves the gauge-invariant states and commutes with `H` and with the operators `tr U_p`. -/
-  im_eq_zero : ∀ J : ConfigL2 ((Fin D → ZMod L) × Fin D) κ →ₗ⋆[ℂ]
+  im_eq_zero_of_conj : ∀ J : ConfigL2 ((Fin D → ZMod L) × Fin D) κ →ₗ⋆[ℂ]
       ConfigL2 ((Fin D → ZMod L) × Fin D) κ,
     (∀ u w, ⟪J u, J w⟫_ℂ = ⟪w, u⟫_ℂ) → (∀ w, J (J w) = w) →
     (∀ w ∈ invariantLinks b (hypercubicTorus L D),
@@ -604,7 +604,8 @@ theorem exists_covariant_glueball_basis [Nonempty n] (hc : 0 < c) (hR : IsIrrepB
   set N : ℝ := plaquetteSum D (Fintype.card Q) with hN
   have hN1 : 1 ≤ N := one_le_plaquetteSum _ _
   set K₃ : ℝ := K₁ + 28 * (N * K₁ * (N * (K₁ + K₂))) with hK₃
-  set K : ℝ := 2 * (N * K₁) + K₂ + K₃ with hK
+  set K : ℝ := 2 * (N * K₁) + K₂ + K₃ + 4 * c * K₁ with hK
+  have hcK : 0 < 4 * c * K₁ := by positivity
   have hKK : K₁ ≤ K := by nlinarith [show 0 ≤ K₃ by positivity]
   refine ⟨min (min x₁ 1) (min (1 / (80 * N * K₁)) (g / (2 * K₁ * (8 * c + g)))), K, by positivity,
     by positivity, ?_⟩
@@ -670,17 +671,22 @@ theorem exists_covariant_glueball_basis [Nonempty n] (hc : 0 < c) (hR : IsIrrepB
   have h8 : 0 < a * (4 * c + g) := by positivity
   have h9 : 2 * (N * (K₁ * θ)) ≤ K * θ := by
     rw [hK]
-    linarith [show 0 ≤ K₃ * θ by positivity, show 0 ≤ K₂ * θ by positivity]
-  have h10 : K₃ ≤ K := le_add_of_nonneg_left (by positivity)
+    linarith [show 0 ≤ K₃ * θ by positivity, show 0 ≤ K₂ * θ by positivity,
+      show 0 ≤ 4 * c * K₁ * θ by positivity]
+  have h10 : K₃ ≤ K := by linarith [show 0 ≤ 2 * (N * K₁) by positivity]
   have h13 : K₁ + K₂ + 28 * (N * K₁ * (N * K₁)) ≤ K := by
     rw [hK, hK₃]
     nlinarith [show 0 ≤ N * K₁ * (N * K₂) by positivity]
   have hH₂ := fun i j ↦ H₂ (β := fun p ↦ β p.2) hL ha hθ (fun p ↦ hβ p.2) hm'
     (pl := fun i ↦ (i.1, dir i.2)) hm.symm hwF hw hQw hwx hwc i j
-  refine ⟨Ψ, E, Φ', t', lam, hΨF, hΨ, hΨE, fun k hk ↦ (hEk k hk).trans (by gcongr),
+  refine ⟨Ψ, E, Φ', t', lam, hΨF, hΨ, hΨE, fun k hk ↦ (hEk k hk).trans ?_,
     fun w hw z hz hwΨ ↦ (mul_le_mul_of_nonneg_right (by gcongr) (sq_nonneg _)).trans
       (hγ w hw z hz hwΨ), h1, h2.trans hspan, h4, h3, fun i j ↦ ?_, hlam1, hShΨ, h6, h7,
     fun i j ↦ ?_, fun hz₁ hz₂ i j ↦ ?_, fun V π hV hVW ↦ ?_, fun J hJ hJJ hJF hJH hJW ↦ ?_, ?_⟩
+  · have h11 : K₁ * (θ / a) * (4 * a * c) = 4 * c * K₁ * θ := by field_simp
+    rw [h11]
+    exact mul_le_mul_of_nonneg_right (by linarith [show 0 ≤ 2 * (N * K₁) + K₂ + K₃ by positivity])
+      hθ.le
   · have h11 := (h5 i j).trans (mul_le_mul_of_nonneg_right h9 (Real.exp_pos _).le)
     convert h11
   · -- the first order

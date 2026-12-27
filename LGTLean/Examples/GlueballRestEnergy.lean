@@ -83,7 +83,8 @@ variable [MeasurableSpace (specialUnitaryGroup (Fin 2) ℂ)]
 eigenvalue `m` of `M(0)` is a lower bound of the energies at all momenta, with quadratic bounds of
 the difference from below and from above. -/
 private theorem IsLinkBasis.IsInfiniteBlochMatrix.exists_rest_energy_aux
-    (hM : hb.IsInfiniteBlochMatrix β a θ K g K' M) (hD : 2 ≤ D) (hK : 0 ≤ K) (hθ : 0 ≤ θ)
+    (hM : hb.IsInfiniteBlochMatrix id (fun _ ↦ false) β a θ K g K' M) (hD : 2 ≤ D) (hK : 0 ≤ K)
+    (hθ : 0 ≤ θ)
     (ha : 0 < a) (hsm : 2 * neighbourConstant D * tailConstant D * (K * (θ ^ 3 / a ^ 2)) ≤
       (2 * β.re) ^ 2 / (21 * a))
     (hband : ∀ (L : ℕ) [NeZero L], 5 ≤ L → ∃ (m : ℕ)
@@ -106,9 +107,9 @@ private theorem IsLinkBasis.IsInfiniteBlochMatrix.exists_rest_energy_aux
   obtain ⟨k', hk', hk''⟩ := exists_tendsto_isTorusMomentum hP k
   have h0 : ∀ i : ℕ, IsTorusMomentum (i + 5) fun μ ↦ (((0 : Fin D → ℝ) μ : ℝ) : ℂ) := fun i ↦
     ⟨1, fun μ ↦ by simp⟩
-  obtain ⟨U₁, N₀, hU₁, hN₀, hN₀H, hN₀c, -⟩ := hM.exists_tendsto_isHermitian hK hθ hP
+  obtain ⟨U₁, N₀, hU₁, hN₀, hN₀H, hN₀c, -⟩ := hM.exists_tendsto_isHermitian_second hK hθ hP
     (fun i ↦ by omega) h (k := 0) (k' := fun _ ↦ 0) h0 tendsto_const_nhds
-  obtain ⟨U, N, hU, hN, hNH, hNc, -⟩ := hM.exists_tendsto_isHermitian hK hθ (l := U₁)
+  obtain ⟨U, N, hU, hN, hNH, hNc, -⟩ := hM.exists_tendsto_isHermitian_second hK hθ (l := U₁)
     (hP.mono_left hU₁) (fun i ↦ by omega) h hk' (hk''.mono_left hU₁)
   replace hN₀ := hN₀.mono_left hU
   replace hk'' := (hk''.mono_left hU₁).mono_left hU
@@ -193,7 +194,8 @@ private theorem IsLinkBasis.IsInfiniteBlochMatrix.exists_rest_energy_aux
 `m` of `M(0)` satisfies `m + c₀ x s(k) ≤ E(k) ≤ m + C₀ x s(k)` for the least eigenvalue `E(k)` of
 `M(k)` at all real momenta `k`, `s(k) = ∑_μ (1 - cos k_μ)`, `x = (2 Re β)² / (21 a)`. -/
 theorem IsLinkBasis.IsInfiniteBlochMatrix.exists_rest_energy
-    (hM : hb.IsInfiniteBlochMatrix β a θ K g K' M) (hD : 2 ≤ D) (hK : 0 ≤ K) (hθ : 0 ≤ θ)
+    (hM : hb.IsInfiniteBlochMatrix id (fun _ ↦ false) β a θ K g K' M) (hD : 2 ≤ D) (hK : 0 ≤ K)
+    (hθ : 0 ≤ θ)
     (ha : 0 < a) (hsm : 2 * neighbourConstant D * tailConstant D * (K * (θ ^ 3 / a ^ 2)) ≤
       (2 * β.re) ^ 2 / (21 * a))
     (hband : ∀ (L : ℕ) [NeZero L], 5 ≤ L → ∃ (m : ℕ)
@@ -245,7 +247,8 @@ theorem exists_mass_gap_at_rest [MeasurableSpace (specialUnitaryGroup (Fin 2) �
       ∀ {β : ℂ} {a θ : ℝ}, 0 < a → 0 < θ → θ ≤ x₀ * a → ‖β‖ ≤ θ → θ ^ 3 ≤ x₀ * a * β.re ^ 2 →
         ∃ (hs : IsUniformStrongCoupling (Fintype.card (Fin 2)) D (fundamentalCasimir (Fin 2)) a β
             (1 / 2)) (M : (Fin D → ℂ) → Matrix (Directions D) (Directions D) ℂ)
-          (E : (Fin D → ℝ) → ℝ), hb.IsInfiniteBlochMatrix β a θ K g K' M ∧ 0 < E 0 ∧
+          (E : (Fin D → ℝ) → ℝ),
+          hb.IsInfiniteBlochMatrix id (fun _ ↦ false) β a θ K g K' M ∧ 0 < E 0 ∧
           (∀ z ∈ spectrumSet (hb.gaugeInvariantFlow hT hs).generator,
             z = 0 ∨ z.im = 0 ∧ E 0 ≤ z.re) ∧
           (∀ k, (E k : ℂ) ∈ spectrumSet (hb.gaugeInvariantFlow hT hs).generator ∧

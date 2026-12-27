@@ -230,6 +230,42 @@ theorem IsLinkBasis.coeFn_magneticOperator (hb : IsLinkBasis μ hD hU T b ev o c
   rw [key]
   exact hBc _
 
+omit [μ.IsMulLeftInvariant] [μ.IsOpenPosMeasure] [DecidableEq V] [DecidableEq E] in
+/-- **The Wilson loop multiplies the functions in `L²(G^E)`.** -/
+theorem IsLinkBasis.coeFn_loopOperator (hb : IsLinkBasis μ hD hU T b ev o c)
+    {Λ : Lattice V E} {x : V} (C : Λ.Path x x) (φ : ConfigL2 E κ) :
+    J (hb.loopOperator C.steps φ) =ᵐ[Measure.pi fun _ : E ↦ μ]
+      fun u ↦ (D (C.holonomy u)).trace * J φ u := by
+  have h1 : ∀ β : ℂ, J (hb.magneticOperator β C.steps φ) =ᵐ[Measure.pi fun _ : E ↦ μ] fun u ↦
+      (β * (D (C.holonomy u)).trace + star β * (D (C.reverse.holonomy u)).trace) * J φ u :=
+    fun β ↦ by
+      have h2 := hb.coeFn_magneticOperator hJ (P := Unit) (fun _ ↦ β)
+        (fun _ ↦ (⟨x, C⟩ : Σ x : V, Λ.Path x x)) φ
+      simpa only [Fintype.sum_unique, magneticValue] using h2
+  have h2 : hb.loopOperator C.steps φ = (1 / 2 : ℂ) • hb.magneticOperator 1 C.steps φ +
+      (-(Complex.I / 2)) • hb.magneticOperator Complex.I C.steps φ := by
+    rw [IsLinkBasis.magneticOperator, IsLinkBasis.magneticOperator]
+    simp only [_root_.add_apply, _root_.smul_apply, smul_add, smul_smul]
+    have h3 : -(Complex.I / 2) * Complex.I = 1 / 2 := by
+      rw [neg_mul, div_mul_eq_mul_div, Complex.I_mul_I]; norm_num
+    have h4 : -(Complex.I / 2) * star Complex.I = -(1 / 2) := by
+      rw [Complex.star_def, Complex.conj_I, mul_neg, neg_mul, neg_neg, div_mul_eq_mul_div,
+        Complex.I_mul_I]; norm_num
+    rw [h3, h4, star_one, mul_one, neg_smul, add_add_add_comm, add_neg_cancel, add_zero,
+      ← add_smul]
+    norm_num
+  rw [h2, map_add, map_smul, map_smul]
+  filter_upwards [h1 1, h1 Complex.I,
+    Lp.coeFn_add ((1 / 2 : ℂ) • J (hb.magneticOperator 1 C.steps φ))
+      ((-(Complex.I / 2)) • J (hb.magneticOperator Complex.I C.steps φ)),
+    Lp.coeFn_smul (1 / 2 : ℂ) (J (hb.magneticOperator 1 C.steps φ)),
+    Lp.coeFn_smul (-(Complex.I / 2)) (J (hb.magneticOperator Complex.I C.steps φ))]
+    with u h3 h4 h5 h6 h7
+  rw [h5, Pi.add_apply, h6, h7, Pi.smul_apply, Pi.smul_apply, h3, h4, smul_eq_mul, smul_eq_mul,
+    star_one, Complex.star_def, Complex.conj_I]
+  linear_combination ((D (C.reverse.holonomy u)).trace - (D (C.holonomy u)).trace) * J φ u / 2 *
+    Complex.I_sq
+
 omit [μ.IsOpenPosMeasure] in
 /-- **The gauge transformations translate the functions in `L²(G^E)`.** -/
 theorem IsLinkBasis.waveIso_gauge [μ.IsMulRightInvariant] (hb : IsLinkBasis μ hD hU T b ev o c)

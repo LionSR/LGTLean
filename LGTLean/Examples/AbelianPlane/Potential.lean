@@ -25,7 +25,7 @@ is cut open and placed on the plane with the vertex `(L/2, L/2)` at the origin
 (`LGT.AbelianPotts.planeLink`): the seam of the dual Potts model, at the coordinates `0`, is then
 far from the origin.
 
-**Scope restriction (abelian groups):** the terms make sense for every finite group. Here the gauge
+**Limits (abelian groups only).** the terms make sense for every finite group. Here the gauge
 transformations at a vertex are translations of the configurations from one side, which is so for
 abelian groups only. For `G = ℤ₂` the terms are those of `LGT.Z2.planePotential` up to constants and
 factors of two; this is not a statement here, and the two definitions are not yet unified.
