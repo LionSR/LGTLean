@@ -206,12 +206,40 @@ Up to the bound of `⟨Y(1 - Y)⟩` the Lean proof is the one above, for the law
 3. *The limit `L → ∞`, over all `L`.* Products of the positive eigenvectors of blocks, and `1` on the links that remain, are positive functions `Φ` with `cΦ ≤ MΦ ≤ c'Φ`, so `c ≤ λ ≤ c'` (`LGT.LinkPotential.IsTop.tile`, `LGT.TorusDensity.exists_tendsto`). No boundary terms have to be estimated in a quadratic form.
 4. *The jump.* Lemma 3.2 holds along every filter. It is used along the iterated one, first `r → ∞` and then `L → ∞` (`LGT.HistoryCells.iterated`), so pointwise limits in `b` are enough (`LGT.HistoryCells.exists_jump_eigenvalue`).
 
+### 3.10 `d ≥ 3` space dimensions (outline on paper)
+
+**Status: an outline, not in Lean and not checked by a second reader.** On `(ℤ/L)^d` each link is in `k = 2(d - 1)` plaquettes, and there are `d` links and `d(d-1)/2` plaquettes at each vertex. The two trial states have the energies `a d (1 - 1/q)` and `b d(d-1)/2 (1 - 1/q)` for each vertex. They are equal at `b = 2a/(d - 1)`.
+
+*The two-sided bound.* Give each plaquette the part `a/k` of the electric term of its four links. The proof of section 2 gives, for each plaquette,
+
+`min(2a/(d-1), b) - √(2ab/((d-1)q)) ≤ E₀/|P| ≤ min(2a/(d-1), b)`.
+
+*The corner.* The same proof should work with these changes.
+
+* A cell is a unit cube of `(ℤ/L)^d` and a slab, in place of a plaquette and a slab. A single plaquette is not enough for `d ≥ 3`: the reflections in planes through vertices do not carry it to all planes parallel to it. A cube is *ordered* if all its links are the same at the two times and all its plaquettes are flat at both, *disordered* if all its links differ and none of its plaquettes is flat, and bad otherwise. Neighbouring cubes have a link in common, so there is still a bad cell between the two kinds. The plaquettes in a cube are connected through common links, and of two with a common link not one can be ordered and the other disordered. So a bad cube has a bad plaquette in the sense of 3.2.
+* The planes of the reflections contain plaquettes. Given the histories of the links in the planes, the two halves are still independent.
+* The cubes at even vertices have no links in common: `(L/2)^d` of them in each slab in place of the even plaquettes. The choice of a bad plaquette in each is a constant factor for each cube.
+* Lemma 3.3 holds with `1 + 3k` in place of 7, with at most `k + 1` special values, and Lemma 3.4 with `max(bk/4, a) |E|` on the right. Lemma 3.5 does not change. The number of the slabs that is needed depends on `d`.
+
+That in `d ≥ 3` the flat plaquettes are not independent (five flat faces of a cube make the sixth one flat) does not matter: only an upper bound of the sum over the histories is used, and in it only that a flat plaquette fixes the value of its last link. The result would be a corner at `b_c ≈ 2a/(d - 1)`, for all finite groups with `q ≥ q₀(d)`, with `ε = C_d q^{-κ_d}`, `κ_d > 0`.
+
 ## 4. What this does not give
 
 Nothing here is on gaps, on the number of the ground states, or on the string tension.
 
 * The `q²` levels with exponentially small distances for all `a < a_c`, one gapped ground state for all `a > a_c`, and both at `a_c`. Away from the transition by a fixed amount an expansion should do; up to it one needs the theory of Pirogov and Sinai, with metastable free energies, in continuous time. The theorem of C. Borgs, R. Kotecký and D. Ueltschi (Commun. Math. Phys. 181 (1996), abstract read) is of this type, for small quantum perturbations of a classical Hamiltonian. `P_e` and `Q_p` do not commute, but `‖P_e Q_p‖ = q^{-1/2}`, so the two families are nearly orthogonal, and a version of that theory should apply. I did not find it stated for this model.
 * The rate at which `a_c(L)` converges, `q₀` of a realistic size.
+
+### 4.1 The levels up to the corner (a plan)
+
+**Status: a plan, not a proof.** Let `G` be abelian, `q` large and `b > b_c`, the side with flat plaquettes. The sharpness of the transition of the random clusters (`Net/SpaceTimeSharpness.lean`) gives exponential decay on the whole side of its own critical point where the clusters are finite. By itself it does not say that this point is `b_c`: just after `b_c` the corner gives only a small density of the excited plaquettes, and not the absence of long connections. The contours of 3.6 should give exponential decay directly, for every `b > b_c`:
+
+1. *Nearly no flat plaquettes is exponentially improbable.* Let `b_c < b' < b`. By the slopes of the pressure `f`, `ρ_b(Y ≤ 1/4) ≤ exp(-V((3/4 - ε)(b - b') - o(1)))`, since `∫_{y ≤ 1/4} e^{bVy} dν ≤ e^{(b-b')V/4} Z(b')`.
+2. *Some cell is ordered*, up to a probability `e^{-cV}`: if none is and `Y > 1/4`, at least a fixed part of all cells is bad, and the chessboard estimate bounds this by `2^V u^{cV}`.
+3. *Contours.* If the cell at `0` is in a connected set of cells that are not ordered, with a diameter of at least `R`, and some cell is ordered, there is a connected set of at least `cR` bad cells near it, or one of at least `cL` that goes around the torus. This has at most the probability `C (C u^{c})^R + L³ (C u^{c})^L`.
+4. So connections by cells that are not ordered decay exponentially, for each `b > b_c`, uniformly in `L`. The clusters of the dual Potts model between two distant points need such a connection, up to a step that has to be written: in an ordered cell the clusters can still have pieces.
+
+What then has to follow from the decay, the `q²` lowest levels at exponentially small distances and a gap above them, is the argument of `z2_two_fields.md` and `abelian_groups_topological_order.md`, for `ℤ₂` in Lean and for other abelian groups on paper. The other side, `b < b_c`, needs the same with ordered and disordered cells exchanged. The rates depend on `b - b_c` only through the volumes from which step 1 is useful. **At `b_c` itself nothing follows**: the number of the ground states there, and gaps above them, need the balance of two metastable phases at finite `L`, that is Pirogov–Sinai theory.
 
 ## 5. Literature
 
