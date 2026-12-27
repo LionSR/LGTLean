@@ -6,6 +6,7 @@ Authors: LGTLean contributors
 import LGTLean.Examples.AbelianConfinedLevels
 import LGTLean.Examples.AbelianGapClosing
 import LGTLean.Examples.LargeAbelianBadChains
+import LGTLean.Net.RejoinedDecay
 
 /-!
 # Both sides of the critical points on the two axes, for large finite abelian gauge groups
@@ -186,13 +187,16 @@ theorem exists_strong [Nontrivial G] (b J x : ℝ) : ∃ y, x ≤ y ∧ 0 < y �
   have h1 : 160 * Real.exp 1 * max |b| |J| ≤ m * y := by
     rw [mul_comm m, ← div_le_iff₀ hm0]
     exact le_max_right _ _
-  have h2 : √(y ^ 2) = y := Real.sqrt_sq hy0.le
+  have h2 : √(y ^ 2 + 0 ^ 2) = y := by
+    rw [zero_pow two_ne_zero, add_zero, Real.sqrt_sq hy0.le]
   refine ⟨y, (le_max_left _ _).trans (le_max_left _ _), hy0, ⟨hy0.le, le_rfl, ?_, ?_⟩,
     ⟨le_rfl, hy0.le, ?_, ?_⟩⟩
   · simp only; positivity
-  · simpa [h2] using h1
+  · change _ ≤ m * √(y ^ 2 + 0 ^ 2)
+    rwa [h2]
   · simp only; positivity
-  · simpa [h2] using h1
+  · change _ ≤ m * √(0 ^ 2 + y ^ 2)
+    rwa [add_comm, h2]
 
 /-! ### The diagram near the axes -/
 
