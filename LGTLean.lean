@@ -163,6 +163,7 @@ import LGTLean.Examples.CompactQEDTrotter
 import LGTLean.Examples.CompactQEDUniqueLimit
 import LGTLean.Examples.CompactQEDVolumeGroundState
 import LGTLean.Examples.ConstrainedTheta
+import LGTLean.Examples.CriticalCrossover
 import LGTLean.Examples.CriticalLevels
 import LGTLean.Examples.CriticalPhaseMeans
 import LGTLean.Examples.CriticalTwists
@@ -280,6 +281,7 @@ import LGTLean.Examples.HistoryPressure
 import LGTLean.Examples.HistorySameCoupling
 import LGTLean.Examples.HistoryTilt
 import LGTLean.Examples.HistoryTraceComparison
+import LGTLean.Examples.HistoryTwistWidth
 import LGTLean.Examples.HistoryTwistWindow
 import LGTLean.Examples.HistoryTwoTimes
 import LGTLean.Examples.HistoryWindow
@@ -312,6 +314,7 @@ import LGTLean.Examples.IsingTorusOrder
 import LGTLean.Examples.IsingTraceBounds
 import LGTLean.Examples.IsingTwoTimes
 import LGTLean.Examples.LargeAbelianBadChains
+import LGTLean.Examples.LargeAbelianCrossover
 import LGTLean.Examples.LargeAbelianGap
 import LGTLean.Examples.LargeAbelianOrder
 import LGTLean.Examples.LargeAbelianPhaseDiagram
@@ -2387,6 +2390,7 @@ import LGTLean.Net.SpaceTimeSharpness
 import LGTLean.Net.SpaceTimeTiles
 import LGTLean.Net.SpaceTimeTorus
 import LGTLean.Net.SparseGraph
+import LGTLean.Net.SpatialTwistLog
 import LGTLean.Net.SpectralSubspace
 import LGTLean.Net.SpectrumDistance
 import LGTLean.Net.SpinChains
