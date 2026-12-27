@@ -1784,6 +1784,7 @@ import LGTLean.Net.GroundVectorExistence
 import LGTLean.Net.GroundVectorLimit
 import LGTLean.Net.GroupChains
 import LGTLean.Net.GroupClusters
+import LGTLean.Net.GroupDuality
 import LGTLean.Net.GroupFold
 import LGTLean.Net.GroupLaplacian
 import LGTLean.Net.GroupProjection
