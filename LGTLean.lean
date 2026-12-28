@@ -604,6 +604,15 @@ import LGTLean.Examples.QuarkMatterStaircase
 import LGTLean.Examples.QuarkMatterVacuum
 import LGTLean.Examples.QuarkMatterWallBand
 import LGTLean.Examples.QuarkStringBreaking
+import LGTLean.Examples.QuarkWall.NumberProfile
+import LGTLean.Examples.QuarkWall.QuarkNumbers
+import LGTLean.Examples.QuarkWall.QuarkRing
+import LGTLean.Examples.QuarkWall.WallConfigurations
+import LGTLean.Examples.QuarkWall.WallCrossing
+import LGTLean.Examples.QuarkWall.WallDensity
+import LGTLean.Examples.QuarkWall.WallLaw
+import LGTLean.Examples.QuarkWall.WallResolution
+import LGTLean.Examples.QuarkWall.WallSpectrum
 import LGTLean.Examples.RectangleVisibleCharge
 import LGTLean.Examples.RectangleWeakCouplingInformation
 import LGTLean.Examples.ReflectedGibbs
@@ -2744,6 +2753,7 @@ import LGTLean.Realization.VectorIntegral
 import LGTLean.Realization.WeightGap
 import LGTLean.Realization.WilsonLoopAlgebra
 import LGTLean.Reduction.AddedTerms
+import LGTLean.Reduction.AffineBands
 import LGTLean.Reduction.ArcWeight
 import LGTLean.Reduction.AsymptoticBand
 import LGTLean.Reduction.AsymptoticVectors
@@ -3035,6 +3045,7 @@ import LGTLean.Reduction.InvariantTraceObservable
 import LGTLean.Reduction.InvolutionFamily
 import LGTLean.Reduction.KernelTraces
 import LGTLean.Reduction.LeastSector
+import LGTLean.Reduction.LevelFrame
 import LGTLean.Reduction.LimitState
 import LGTLean.Reduction.LimitVectors
 import LGTLean.Reduction.LineGraphBand
@@ -3087,6 +3098,7 @@ import LGTLean.Reduction.PatternVacua
 import LGTLean.Reduction.PenalizedGap
 import LGTLean.Reduction.PenaltyHeightGrowth
 import LGTLean.Reduction.PlanarSymmetry
+import LGTLean.Reduction.PolarBand
 import LGTLean.Reduction.PositionParity
 import LGTLean.Reduction.PositionParityEntropy
 import LGTLean.Reduction.PositionParityGap

@@ -27,7 +27,7 @@ reading:
     covers: How a local symmetry acts on the virtual level of a tensor network.
 
 tasks:
-  # Open formalization targets building on what the library already has.
+  # Formalization targets and their current status.
   - id: lgt-z2-second-field
     title: Quantitative phase boundary and large-region topological order of the 2D toric code in two fields
     kind: formal
@@ -49,15 +49,9 @@ tasks:
     kind: formal
     url: https://github.com/LionSR/LGTLean/blob/main/docs/conjectures/quark_matter_onset.md
     summary: >-
-      The library proves that on a ring with 4 | L the SU(N) theory with N >= 3 has on the k = 1 plateau exactly two
-      states below a uniform gap, both with 3NL/4 quarks (LGT.YangMills.exists_crystal_spectrum), and that they carry the
-      alternating order (LGT.YangMills.IsQuarkLinkBasis.exists_crystal). On a ring with L = 2 mod 4 the alternating
-      filling does not close and one wall is forced; at the same chemical potential, with one onset mu_c for all L, the
-      ground state has exactly 3NL/4 - N/2 or 3NL/4 + N/2 quarks: half a baryon (LGT.YangMills.exists_half_baryon).
-      The Hamiltonian has exactly L/2 eigenvalues, one for each position of the wall, below a gap that does not depend on
-      L (LGT.YangMills.exists_wall_spectrum). Nothing is proved on where the missing or additional quarks are.
-      Done when: Lean proves that the space of the L/2 low states has an orthonormal basis of states with a wall at a
-      given position, in which the numbers of quarks away from the wall are those of the two crystals.
+      Proved in LGT.YangMills.exists_resolved_wall. For N >= 3, at strong coupling and L = 2 mod 4,
+      one orthonormal basis of the L/2 low states locates the wall for all local quark number measurements.
+      The cell excess is half a baryon with either sign, up to a uniform error. The wall dispersion remains open.
     why: Shows an excitation of dense quark matter with a fraction of the baryon number.
     adds: Local observables in a low-energy space whose dimension grows with the size of the system.
   - id: lgt-su3-seventh-casimir

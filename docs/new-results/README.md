@@ -226,7 +226,9 @@ the library was expanded across 26 branches (21 `claude/*`, 1 `astra/*`, and 4 `
 6. **From leading-order onset to fourth-order dense quark matter:** Silver Blaze vacuum uniqueness
    up to `μ_c`, the `2d`-step density staircase from fourth-order baryon repulsion, the baryon
    crystal with two gapped states on `4 | L` rings, half a baryon on a forced wall for `L ≡ 2 mod 4`
-   (`LGT.YangMills.exists_half_baryon`), and the `L/2` single-wall band (`LGT.YangMills.exists_wall_spectrum`).
+   (`LGT.YangMills.exists_half_baryon`), the `L/2` single-wall band (`LGT.YangMills.exists_wall_spectrum`),
+   [its basis of localized walls](../../LGTLean/Examples/QuarkWall/WallLaw.lean) and
+   [the crossing of the two charges](../../LGTLean/Examples/QuarkWall/WallSpectrum.lean).
 7. **Literature conjecture sweep and `lake comparator` verification:** over 70 conjectures settled
    or refuted in Lean, with nine Mathlib-only comparator challenges and solutions verified against
    the standard axioms.
