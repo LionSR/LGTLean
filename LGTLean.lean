@@ -114,10 +114,12 @@ import LGTLean.Examples.CompactGroupThermalNetwork
 import LGTLean.Examples.CompactQEDAreaLaw
 import LGTLean.Examples.CompactQEDAverages
 import LGTLean.Examples.CompactQEDBackground
+import LGTLean.Examples.CompactQEDChargeClasses
 import LGTLean.Examples.CompactQEDChargePenalty
 import LGTLean.Examples.CompactQEDCircuit
 import LGTLean.Examples.CompactQEDClosedFluxAreaLaw
 import LGTLean.Examples.CompactQEDClosedFluxGap
+import LGTLean.Examples.CompactQEDCoulombCorrection
 import LGTLean.Examples.CompactQEDCutoff
 import LGTLean.Examples.CompactQEDCutoffEntropy
 import LGTLean.Examples.CompactQEDDecayOfCorrelations
@@ -139,6 +141,7 @@ import LGTLean.Examples.CompactQEDHypercubicLimit
 import LGTLean.Examples.CompactQEDInfiniteGap
 import LGTLean.Examples.CompactQEDInfiniteGroundState
 import LGTLean.Examples.CompactQEDInfiniteVolume
+import LGTLean.Examples.CompactQEDIntegralGradient
 import LGTLean.Examples.CompactQEDLocal
 import LGTLean.Examples.CompactQEDLocalCutoff
 import LGTLean.Examples.CompactQEDLocalEnergy
@@ -152,6 +155,7 @@ import LGTLean.Examples.CompactQEDPhysicalRegister
 import LGTLean.Examples.CompactQEDPhysicalRegisterDensity
 import LGTLean.Examples.CompactQEDPlanar
 import LGTLean.Examples.CompactQEDPlaquette
+import LGTLean.Examples.CompactQEDSlabGap
 import LGTLean.Examples.CompactQEDSquarePenalty
 import LGTLean.Examples.CompactQEDState
 import LGTLean.Examples.CompactQEDStateEnergy
@@ -616,6 +620,7 @@ import LGTLean.Examples.QuarkWall.WallSpectrum
 import LGTLean.Examples.RectangleVisibleCharge
 import LGTLean.Examples.RectangleWeakCouplingInformation
 import LGTLean.Examples.ReflectedGibbs
+import LGTLean.Examples.ReindexSpectrum
 import LGTLean.Examples.S3Screening
 import LGTLean.Examples.SU2AdjointScreening
 import LGTLean.Examples.SU2ChainGroundState
@@ -836,12 +841,14 @@ import LGTLean.Examples.ZNLocal
 import LGTLean.Examples.ZNSquare
 import LGTLean.Gauge.AuxiliaryField
 import LGTLean.Gauge.Baryon
+import LGTLean.Gauge.BinaryFlux
 import LGTLean.Gauge.CentralParity
 import LGTLean.Gauge.ChargeDistance
 import LGTLean.Gauge.ClosedPathLinks
 import LGTLean.Gauge.Conj
 import LGTLean.Gauge.Contraction
 import LGTLean.Gauge.ContractionSign
+import LGTLean.Gauge.CoulombCost
 import LGTLean.Gauge.CrossingSign
 import LGTLean.Gauge.CutPotential
 import LGTLean.Gauge.CycleDecomposition
@@ -903,6 +910,7 @@ import LGTLean.Gauge.Lattices.RectangleHeights
 import LGTLean.Gauge.Lattices.RectangularTorus
 import LGTLean.Gauge.Lattices.RectangularTorusLoops
 import LGTLean.Gauge.Lattices.RectangularTorusRows
+import LGTLean.Gauge.Lattices.SlabField
 import LGTLean.Gauge.Lattices.SquareRectangle
 import LGTLean.Gauge.Lattices.SquareRectangleLinks
 import LGTLean.Gauge.Lattices.SquareSurface
@@ -951,6 +959,7 @@ import LGTLean.Gauge.PlanarChart
 import LGTLean.Gauge.PlanarHeatBathGap
 import LGTLean.Gauge.PrescribedDivergence
 import LGTLean.Gauge.PseudoSpin
+import LGTLean.Gauge.QuadraticFlux
 import LGTLean.Gauge.RectangleIntegration
 import LGTLean.Gauge.Reordering
 import LGTLean.Gauge.ShortestPath
