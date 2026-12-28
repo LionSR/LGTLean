@@ -33,15 +33,9 @@ tasks:
     kind: formal
     url: https://github.com/LionSR/LGTLean/blob/main/docs/conjectures/z2_two_fields.md
     summary: >-
-      The library proves that topological order of the 2D Z2 gauge theory holds if and only if a < l |beta|
-      (LGT.Z2.exists_topologicalOrder_iff). For the toric code with a second field h on all states of the torus it proves,
-      for 0 < a < l |beta| and every J > 0, that four levels stay exponentially close with a uniform gap above them for
-      all |h| <= h_0 (LGT.Z2.exists_uniformTwoFieldOrder) and that every operator O on the links of a square of side r
-      is a multiple of the identity between the four states up to ||O|| C_r exp(-c_r L) (LGT.Z2.exists_stableLocalOrder).
-      Uniformity over regions of size proportional to L, explicit lower bounds on h_0, and the interior of the two-field
-      phase diagram (including the self-dual line) remain open.
-      Done when: Lean proves local indistinguishability on regions of size proportional to L for h != 0, or gives an
-      explicit ordered region reaching the self-dual line / characterizes the transition away from the axes.
+      The large-region alternative is proved in LGT.Z2.exists_macroscopicLocalOrder_axes. For both field signs
+      around both axes, squares of any fixed fraction of the period below one have exponentially small error.
+      A numerical lower bound on h_0 and the interior phase boundary, including the self-dual line, remain open.
     why: Completes the quantitative phase diagram and large-region topological order for 2D Z2 gauge theory with dynamical charges.
     adds: Uniform-in-region-size local indistinguishability or quantitative bounds on the two-field phase boundary.
   - id: lgt-quark-crystal-wall

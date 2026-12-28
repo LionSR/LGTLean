@@ -16,7 +16,7 @@ On the links `e` of the torus `(ℤ/L)²` are qubits. `W_p` is the product of th
 
 Four levels and a gap alone do not make topological order: a broken symmetry can have them too. Then a local order parameter tells the four states apart. The next theorem excludes this.
 
-**Theorem A′ (local indistinguishability).** In the situation of Theorem A let `h₀` be small enough. For `|h| ≤ h₀` and large `L` there are four *orthonormal* eigenvectors `ψ_i` as in the definition of order, and for every operator `O` on the links of a square of side `r` there is a number `z` with `|⟨ψ_i, O ψ_j⟩ - z δ_{ij}| ≤ ‖O‖ C_r e^{-c_r L}`. The constants do not depend on `h`, `L`, `O` and the place of the square. This is a part of Theorem E in section 9, where it is proved, in rectangles around both axes of the diagram as in Theorem B (i); Theorem F there is the statement for the gauge theory with charges. The constants depend on `r`, so nothing is said on regions that grow with `L`.
+**Theorem A′ (local indistinguishability).** In the situation of Theorem A let `h₀` be small enough. For `|h| ≤ h₀` and large `L` there are four *orthonormal* eigenvectors `ψ_i` as in the definition of order, and for every operator `O` on the links of a square of side `r` there is a number `z` with `|⟨ψ_i, O ψ_j⟩ - z δ_{ij}| ≤ ‖O‖ C_r e^{-c_r L}`. The constants do not depend on `h`, `L`, `O` and the place of the square. This is a part of Theorem E in section 9, where it is proved, in rectangles around both axes of the diagram as in Theorem B (i); Theorem F there is the statement for the gauge theory with charges. Theorems E′ and F′ give exponential estimates even when the square occupies a fixed fraction of the torus. Theorem G′ gives a lower bound linear in `L` for the circuit range required to obtain a fixed positive overlap.
 
 **Theorem B.** (i) For every `κ' < l b/2` there is `h₀ > 0` with order for all `|κ| ≤ κ'`, `|h| ≤ h₀`; for every `h' < l J/2` there is `κ₀ > 0` with order for all `|h| ≤ h'`, `|κ| ≤ κ₀`. (ii) If `√(κ² + h²) > 96 e (b + J)`, there is for every `L` one ground state, and all other energies are higher by at least `√(κ² + h²)`; so there is no order. (iii) Every connected set of parameters that contains a point with order and a point as in (ii) contains a point of the boundary of the region with order.
 
@@ -276,7 +276,19 @@ The factor in front is a number, `1` for a gauge-invariant product and `0` other
 
 *The order of the constants.* First `κ₀`. `h₀` is that of the induction of section 7, for one scale `s`; it does not depend on `r`. Only then `r` is given, and with it the radius of `K`, `C_r`, `c_r` and `L_r`. No new smallness of `h` is needed for large `r`, since the first shells around `K` need not have a small influence, only the last ones.
 
-*Limits.* `C_r`, `c_r` and `L_r` are not controlled in `r`. So (9.1) says nothing about regions that grow with `L`. An operator on two distant squares is not covered either, since both are only in a large square. This is weaker than the hypothesis of arXiv:1001.0344, which asks for squares up to a size that grows with `L` and for a second condition, on the ground states of parts of the system.
+**Theorem E′ (macroscopic squares).** Fix `0 < κ₀ < l b/2`. On a rectangle as in Theorem E, one can take the same four orthonormal eigenstates for every positive integer `k`. There exist `c_k > 0` and `L_k` such that for every `L ≥ L_k`, every square of side `r ≤ (1 - 1/k)L` and every operator on its links, there is a number `z` with
+
+`|⟨ψ_i, O ψ_j⟩ - z δ_{ij}| ≤ 4 ‖O‖ exp(-c_k L)`.
+
+The rectangle and the gap are independent of `k`. The dual rectangle has the same property after exchanging the two fields and the two couplings. This is the approximate scalar compression in TQO-1 of arXiv:1001.0344, §2.2. The condition on ground spaces of subsystems in TQO-2 is a separate question.
+
+*Proof.* There is a difficulty with repeating step 1 on this scale. The number of products in the square can already be exponential in the area. We use the thermal estimate for a single link to obtain a uniform spectral gap on every radial segment of the rectangle. The estimates on the first three moments of the rescaled Gibbs operator propagate along these segments with polynomial losses in `L`. At the origin, the cycle and cocycle conditions give exact scalar compression on any square with a margin of at least one lattice spacing.
+
+Write `D(X)` for half the largest difference of expectations of a Hermitian contraction supported in `X` between two unit vectors in the band. With an intermediate square `Y` such that a margin proportional to `L` remains on either side, local spectral transport along the segment gives `D(Y) ≤ 1/2`. Only a fixed accuracy is required.
+
+At the endpoint let `P` be the projection onto the band. For a Hermitian contraction `A` on `X`, a Gaussian average of its real-time translates, localized to `Y`, gives a Hermitian `F` satisfying `‖(F - P A) P‖ ≤ η` with exponentially small `η`. Here both the narrow width of the band and the gap to the other levels are used. If the extreme eigenvalues of `P A P` on the band differ by `2d > 0`, their eigenvectors are approximate eigenvectors of `F`. Measuring which side of the midpoint `F` falls on gives `D(Y) ≥ 1 - η²/d²`. Thus `d ≤ √2 η`. Polarization and an adjustment of the exponential rate give the claim. ∎
+
+**Theorem F′ (dynamical charges).** The estimate of Theorem E′ holds on the physical states of the Higgs model, with the same range of fractions, for every operator on the matter and links of the square. Indeed the restriction in Theorem F costs one lattice spacing. For `L ≥ 2k` a square with the stated margin still has margin `L/(2k)` after restriction. ∎
 
 **Theorem G (no preparation by circuits of bounded depth).** Let `(κ, h)` be locally ordered, for instance in the rectangle of Theorem E, and let `W` be the span of the four states. For all `s` and `D` there is `L_{s,D}` such that for `L ≥ L_{s,D}` every unit vector `χ ∈ W`, every product state `Ω` of the links and every circuit `U` of `D` layers of commuting unitary gates on squares of side `s` satisfy
 
@@ -286,7 +298,17 @@ The factor in front is a number, `1` for a gauge-invariant product and `0` other
 
 *Proof.* `Ω` is made of the state `Ω₀` with `Z_e = 1` on all links by one layer of gates on single links. So let `Ω = Ω₀`, at the price of one more layer. `U A U*` is on a square of side `r + 2R`, `R = Ds + 1`, if `A` is on one of side `r`, since in each layer the gates that do not meet the square drop out. Let `T_e = U (1 - Z_e)/2 U*`, a projection on a square of side `1 + 2R`, and `δ = ‖χ - UΩ₀‖²`. Since `T_e U Ω₀ = 0`, `⟨χ, T_e χ⟩ ≤ δ`. Let `η ∈ W` be a unit vector orthogonal to `χ`. By (9.1) `⟨η, T_e η⟩ ≤ δ + 32ε` with `ε = C e^{-cL}`. On the other hand `Σ_e T_e ≥ 1 - U|Ω₀⟩⟨Ω₀|U*`, and `|⟨UΩ₀, η⟩|² = |⟨UΩ₀ - χ, η⟩|² ≤ δ`. There are `2L²` links, so `1 - δ ≤ 2L² (δ + 32ε)`, which is false for `δ < 1/(4L²)` and large `L`. ∎
 
-That a short evolution carries local indistinguishability back to the initial state is the argument of S. Bravyi, M. B. Hastings and F. Verstraete, arXiv:quant-ph/0603121, lines 285–318, for regions of the size of the system. Here regions of a fixed size are enough, because of the sum over the links. *Limits.* A bound in (9.3) that does not depend on `L` is not proved, and `L_{s,D}` is not explicit, so nothing is said about a depth that grows with `L`. The circuit acts on the links only, without additional qubits.
+**Theorem G′ (linear circuit range).** In the rectangles of Theorem E′, for each `δ > 0` there are `K > 0` and `N` such that for all `L ≥ N` and `K D s ≤ L`,
+
+`|⟨U Ω, χ⟩|² ≤ δ`
+
+for every unit vector `χ` in the band, every product state `Ω` and every circuit `U` of depth `D` and gate side `s` as in Theorem G. In particular the overlap tends uniformly to zero if `Ds = o(L)`. This statement concerns circuits on the links without auxiliary qubits.
+
+*Proof.* Absorb the input rotation into `U`, giving range `R = Ds + 1`. Use the light cone argument of S. Bravyi, M. B. Hastings and F. Verstraete, arXiv:quant-ph/0603121, lines 285–318. Replace the single-link test in Theorem G by the projection onto configurations with at least one down link in a square of side `r`. Conjugate this projection by `U`. Its expectation in `χ` is at most `1 - |⟨U Ω₀, χ⟩|²`. In a unit vector of the band orthogonal to `U Ω₀`, the expectation is at most `32 ε` larger if the matrix entries on squares of side `r + 2R` have error at most `ε`. But after pulling the latter vector back, it has no amplitude at the all-up configuration. Every other configuration has a down link in at least `r²` of the `L²` translated squares. Averaging gives
+
+`|⟨U Ω₀, χ⟩|² ≤ 1 - (r/L)² + 32 ε`.
+
+For `k ≥ 2` and `4k R ≤ L`, take `r = L - ⌊L/k⌋ - 1 - 2R`. Theorem E′ applies to the enlarged square and the upper bound is at most `4/k + 128 exp(-c_k L)`. First choose `k` large, then `L` large, and take `K = 8k`. ∎
 
 **Theorem H (one gapped state on the infinite plane).** Let `0 < κ < l b/2`, `J > 0`. There is `h₀ > 0` such that for every real `|h| ≤ h₀` there is a state `ω` of the C*-algebra of the quasi-local operators on the links of `ℤ²` such that
 
@@ -317,7 +339,7 @@ For these the bibliographic data and abstracts were checked, not the full texts.
 * That the gap closes at a fixed point for `L → ∞`, or that an energy is singular, at the boundary of the region with order. In Theorem D the point may depend on `L`.
 * Anything about the parameters between the neighbourhood of the axes and the strong fields, in particular the self-dual line `κ = h` for `b = J`, where Monte Carlo data for the classical model show a first-order transition on a part of the line (arXiv:0804.3175, Fig. 1).
 * That there is no order for `κ ≥ l b/2` and small `h ≠ 0`. For `h = 0` this is a theorem in the gauge theory.
-* (9.1) for regions with a size proportional to `L`; and any order parameter that distinguishes the regions for `h ≠ 0`.
+* A rate that stays positive as the relative margin tends to zero, or an order parameter that distinguishes the regions for `h ≠ 0`.
 * Three space dimensions, fermions, static charges in addition to the dynamical ones. Other finite abelian groups are in `abelian_groups_topological_order.md`; groups that are not abelian are open.
 
 ## 11. Points that need the most care
@@ -338,6 +360,9 @@ Files are relative to `LGTLean/`. Names without the prefix `LGT` are in the name
 | Theorem A | `exists_uniformTwoFieldOrder` | `Examples/Z2Square/TwoFieldOrder.lean` |
 | Theorem A′ (E for one `κ > 0`) | `exists_stableLocalOrder` | `Examples/Z2Square/StableLocalOrder.lean` |
 | Theorem E in the rectangle, corollary | `HasTwoFieldLocalOrder`, `exists_twoFieldLocalOrder_rectangle`, `exists_twoFieldLocalPhases` | `Examples/Z2Square/LocalOrderPhases.lean` |
+| Theorem E′ | `exists_macroscopicLocalOrder_axes`, `LGT.eventually_exponential_erasure` | `Examples/Z2Square/MacroscopicOrder.lean`, `Examples/Z2Square/TorusErasure.lean` |
+| Theorem F′ | `exists_higgsMacroscopicLocalOrder` | `Examples/Z2Square/HiggsMacroscopicOrder.lean` |
+| Theorem G′ | `square_fidelity_bound`, `exists_linear_circuit_bound` | `Examples/Z2Square/LongRangeEntanglement.lean`, `Examples/Z2Square/CircuitFidelity.lean` |
 | Theorem F | `exists_higgsLocalPhases` | `Examples/Z2Square/HiggsLocalOrder.lean` |
 | Theorem G | `exists_lowStates_not_circuit`; light cone: `IsCircuit.spreads` | `Examples/Z2Square/LongRangeEntanglement.lean` |
 | Theorem H | `exists_planeState`; `ManyBody.ConvergesLocally.exists_gapped_limitState` | `Examples/Z2Square/PlaneState.lean`, `Net/GappedLimitState.lean` |

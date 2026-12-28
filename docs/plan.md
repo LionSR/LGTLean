@@ -3111,8 +3111,11 @@ Stage 16, started:
   `a < l |β|`, with an error of the norm of the operator times `C_r e^{-c_r L}`: `LGT.Z2.exists_stableLocalOrder`
   (`Examples/Z2Square/{StableLocalOrder,LocalOperators,SquareAlgebra,InsertedTrace,CellCorrelation}.lean`,
   `Net/{ClusterInsertion,LevelBlocks,InnerBox,InnerShells}.lean`), and in a neighbourhood of both axes of the plane of the
-  two fields: `LGT.Z2.exists_twoFieldLocalPhases` (`Examples/Z2Square/LocalOrderPhases.lean`); open:
-  regions with a size proportional to `L`
+  two fields: `LGT.Z2.exists_twoFieldLocalPhases` (`Examples/Z2Square/LocalOrderPhases.lean`)
+- [x] for the same two axes, squares of side at most `α L` for each fixed `α < 1`, with a field rectangle and a
+  band independent of `α`. See `LGT.Z2.exists_macroscopicLocalOrder_axes` in
+  `Examples/Z2Square/MacroscopicOrder.lean` and `LGT.eventually_exponential_erasure` in
+  `Examples/Z2Square/TorusErasure.lean`
 - [ ] topological order up to the critical point for every finite abelian group, plan in
   `docs/conjectures/abelian_groups_topological_order.md`. Done: the inequality for decision trees and monotone weights,
   `LGT.DecisionTree.variance_le` (`Net/DecisionTree.lean`); the exploration of clusters (`Net/ClusterExploration.lean`);
@@ -3159,8 +3162,11 @@ Stage 16, started:
   belong in QICLean).
   Open: `h < 0`, a rate for the limit, `a > a_c` with `h > 0`
 - [x] no low state of the toric code in two fields is prepared from a product state by a circuit of bounded depth, up to a
-  distance of `1/(2L)`: `LGT.Z2.exists_lowStates_not_circuit` (`Examples/Z2Square/LongRangeEntanglement.lean`); open: a
-  distance that does not depend on `L`, additional qubits
+  distance of `1/(2L)`: `LGT.Z2.exists_lowStates_not_circuit` (`Examples/Z2Square/LongRangeEntanglement.lean`)
+- [x] on both rectangles the squared overlap with every product input after a depth `D` circuit with gates of side `s`
+  tends uniformly to zero for `Ds = o(L)`. See `LGT.Z2.exists_linear_circuit_bound` in
+  `Examples/Z2Square/CircuitFidelity.lean`
+- [ ] allow auxiliary qubits in this preparation bound
 - [x] the limit `L → ∞` of the local expectations, the same for the four levels, at every place and with an exponentially
   small error: `LGT.Z2.exists_limitExpectation` (`Examples/Z2Square/VolumeLimit.lean`), with exponentially
   decaying correlations for `0 ≤ h ≤ h₀`: `LGT.Z2.exists_limitMean_clustering` (`Examples/Z2Square/LimitClustering.lean`);
