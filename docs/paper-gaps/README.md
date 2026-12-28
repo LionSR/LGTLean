@@ -19,6 +19,9 @@ truncated link space.
 
 Notes:
 
+- `lt01_antisymmetric_casimir.tex` (local correction, resolved) identifies the
+  `K` of the antisymmetric Casimir in arXiv:hep-lat/0107007v2, Appendix A.3,
+  with the number `k` of boxes in the column.
 - `clll24_local_kl_count.tex` (false source, resolved): in arXiv:2402.16780
   the code distance is `min(4, L)`, not 4, on the periodic lattice. The local
   KL error set used for the fidelity "lower bound" (line 401) contains two

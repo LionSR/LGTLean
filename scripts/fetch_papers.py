@@ -426,6 +426,7 @@ PAPERS: dict[str, int] = {
     "math-ph/9909007": 2,
     "math-ph/0411042": 1,
     "hep-lat/0012014": 1,
+    "hep-lat/0107007": 2,
     "hep-lat/9307016": 1,
     "hep-lat/9609003": 1,
     "hep-th/9508015": 1,
