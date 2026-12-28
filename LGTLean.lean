@@ -119,6 +119,9 @@ import LGTLean.Examples.CompactQEDChargePenalty
 import LGTLean.Examples.CompactQEDCircuit
 import LGTLean.Examples.CompactQEDClosedFluxAreaLaw
 import LGTLean.Examples.CompactQEDClosedFluxGap
+import LGTLean.Examples.CompactQEDColumnSpectrum
+import LGTLean.Examples.CompactQEDColumns
+import LGTLean.Examples.CompactQEDConservedLabel
 import LGTLean.Examples.CompactQEDCoulombCorrection
 import LGTLean.Examples.CompactQEDCutoff
 import LGTLean.Examples.CompactQEDCutoffEntropy
@@ -132,6 +135,7 @@ import LGTLean.Examples.CompactQEDEquationsOfMotion
 import LGTLean.Examples.CompactQEDField
 import LGTLean.Examples.CompactQEDFlow
 import LGTLean.Examples.CompactQEDFluxTail
+import LGTLean.Examples.CompactQEDFluxTranslation
 import LGTLean.Examples.CompactQEDFluxTruncation
 import LGTLean.Examples.CompactQEDGaussian
 import LGTLean.Examples.CompactQEDGradient
@@ -169,6 +173,10 @@ import LGTLean.Examples.CompactQEDTorusPairing
 import LGTLean.Examples.CompactQEDTrotter
 import LGTLean.Examples.CompactQEDUniqueLimit
 import LGTLean.Examples.CompactQEDVolumeGroundState
+import LGTLean.Examples.CompactQEDWallCusp
+import LGTLean.Examples.CompactQEDWallPotential
+import LGTLean.Examples.CompactQEDWindingCost
+import LGTLean.Examples.CompactQEDWindingTension
 import LGTLean.Examples.ConstrainedTheta
 import LGTLean.Examples.CriticalBoundaries
 import LGTLean.Examples.CriticalCrossover
@@ -924,12 +932,14 @@ import LGTLean.Gauge.Lattices.PlaneWinding
 import LGTLean.Gauge.Lattices.RectangleHeights
 import LGTLean.Gauge.Lattices.RectangularTorus
 import LGTLean.Gauge.Lattices.RectangularTorusCharge
+import LGTLean.Gauge.Lattices.RectangularTorusColumns
 import LGTLean.Gauge.Lattices.RectangularTorusHarmonic
 import LGTLean.Gauge.Lattices.RectangularTorusLoops
 import LGTLean.Gauge.Lattices.RectangularTorusOddWinding
 import LGTLean.Gauge.Lattices.RectangularTorusParity
 import LGTLean.Gauge.Lattices.RectangularTorusRows
 import LGTLean.Gauge.Lattices.RectangularTorusSeams
+import LGTLean.Gauge.Lattices.RectangularTorusWalls
 import LGTLean.Gauge.Lattices.SlabField
 import LGTLean.Gauge.Lattices.SquareRectangle
 import LGTLean.Gauge.Lattices.SquareRectangleLinks
@@ -1848,6 +1858,7 @@ import LGTLean.Net.CompactResolvent
 import LGTLean.Net.ConditionalProjection
 import LGTLean.Net.ConfigurationSpace
 import LGTLean.Net.ConnectedColouring
+import LGTLean.Net.ConservedLabel
 import LGTLean.Net.ContourConnected
 import LGTLean.Net.ContourFields
 import LGTLean.Net.ContourSea

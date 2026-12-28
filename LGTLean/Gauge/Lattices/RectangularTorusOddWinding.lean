@@ -38,7 +38,7 @@ theorem stripe_binary (hM : 2 ∣ M) (v : ZMod M × ZMod N) :
   split <;> simp
 
 omit [NeZero M] [NeZero N] in
-private theorem stripe_succ (hM : 2 ∣ M) (x : ZMod M) (y : ZMod N) :
+theorem stripe_succ (hM : 2 ∣ M) (x : ZMod M) (y : ZMod N) :
     stripe hM (x + 1, y) = 1 - stripe hM (x, y) := by
   simp only [stripe, map_add, map_one, show ∀ a : ZMod 2, a + 1 = 0 ↔ a ≠ 0 by decide]
   by_cases hx : ZMod.castHom hM (ZMod 2) x = 0 <;> simp only [hx, ne_eq, not_true_eq_false,

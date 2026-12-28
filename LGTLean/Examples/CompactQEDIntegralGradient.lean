@@ -3,9 +3,7 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
-import LGTLean.Examples.CompactQEDStrongCoupling
-import LGTLean.Examples.ReindexSpectrum
-import LGTLean.Examples.StrongCouplingUntruncated
+import LGTLean.Examples.CompactQEDFluxTranslation
 import LGTLean.Gauge.FluxTube
 import LGTLean.Reduction.LinkNet
 import LGTLean.Reduction.FiniteVolume
@@ -79,21 +77,12 @@ theorem act_add_gradient (hw : ∀ e, w e = φ (Λ.src e) - φ (Λ.dst e))
     (hopData Λ pl g).act y (l + w) =
       (hopData Λ pl g).act (fun x ↦ y (x + w)) l +
       (((hopData Λ pl g).diag (b + w) - (hopData Λ pl g).diag b : ℝ) : ℂ) * y (l + w) := by
-  let c := (hopData Λ pl g).diag (b + w) - (hopData Λ pl g).diag b
-  have hd : ((hopData Λ pl g).diag (l + w) : ℂ) * y (l + w) =
-      (hopData Λ pl g).diag l * y (l + w) + (c : ℂ) * y (l + w) := by
-    by_cases h : ∀ v, Λ.divergence l v = Λ.divergence b v
-    · rw [diag_add_gradient hw h, Complex.ofReal_add, add_mul]
-    · have h' : y (l + w) = 0 := hy _ fun hs ↦ h fun v ↦ by
-        simpa [Lattice.divergence_add] using hs v
-      simp [h']
-  rw [HopData.act, HopData.act, hd, add_right_comm]
-  refine congrArg (· + (c : ℂ) * y (l + w)) ?_
-  refine congrArg (((hopData Λ pl g).diag l : ℂ) * y (l + w) + ·) ?_
-  refine Finset.sum_congr rfl fun p _ ↦ ?_
-  have ha (u t : E → ℤ) : Equiv.addRight u t = t + u := rfl
-  simp only [hopData, Equiv.addRight_symm, ha]
-  rw [add_right_comm l w, add_right_comm l w]
+  apply act_translate y l
+  intro h
+  apply diag_add_gradient hw
+  have hh : ∀ v, Λ.divergence (l + w) v = Λ.divergence (b + w) v :=
+    by_contra fun hn ↦ h (hy _ hn)
+  exact fun v ↦ by simpa [Lattice.divergence_add] using hh v
 
 /-- Exact equality of quadratic forms on the finite-support core. -/
 theorem form_add_gradient (hw : ∀ e, w e = φ (Λ.src e) - φ (Λ.dst e))
@@ -211,28 +200,10 @@ section Spectrum
 variable [Fintype V] {k : ℕ}
 
 omit [Finite V] [DecidableEq E] [Fintype V] in
-private theorem sector_shift (b w : E → ℤ) :
-    Set.MapsTo (Equiv.addRight w)
-      {l | ∀ v, Λ.divergence l v = Λ.divergence b v}
-      {l | ∀ v, Λ.divergence l v = Λ.divergence (b + w) v} := by
-  intro l hl v
-  change Λ.divergence (l + w) v = _
-  rw [Lattice.divergence_add, Lattice.divergence_add, hl v]
-
-private theorem hamiltonian_shift (hw : ∀ e, w e = φ (Λ.src e) - φ (Λ.dst e))
-    (x : (E → ℤ) →₀ ℂ) (hx : ∀ l ∉ {l | ∀ v, Λ.divergence l v = Λ.divergence b v}, x l = 0)
-    (l : E → ℤ) :
-    hamiltonianKS Λ pl g (x.equivMapDomain (Equiv.addRight w)) (l + w) =
-      hamiltonianKS Λ pl g x l +
-        (((hopData Λ pl g).diag (b + w) - (hopData Λ pl g).diag b : ℝ) : ℂ) * x l := by
-  let t := Equiv.addRight w
-  let y := x.equivMapDomain t
-  have hy (i) : y (i + w) = x i := congrArg x (t.symm_apply_apply i)
-  have hz : ∀ i, (¬ ∀ v, Λ.divergence i v = Λ.divergence (b + w) v) → y i = 0 := by
-    intro i hi
-    exact hx _ (fun h ↦ hi (t.apply_symm_apply i ▸ sector_shift b w h))
-  rw [hamiltonianKS_apply, hamiltonianKS_apply, act_add_gradient hw hz, hy,
-    show (fun i ↦ y (i + w)) = ⇑x from funext hy]
+private theorem sector_shift (b w l : E → ℤ) :
+    (∀ v, Λ.divergence (l + w) v = Λ.divergence (b + w) v) ↔
+      ∀ v, Λ.divergence l v = Λ.divergence b v := by
+  simp only [Lattice.divergence_add, add_left_inj]
 
 /-- Every Rayleigh bound is translated by the difference in electric
 energies. This includes the case in which there are no trial spaces of
@@ -244,16 +215,8 @@ theorem mem_minMaxBounds_add_gradient_iff (hw : ∀ e, w e = φ (Λ.src e) - φ 
           {l | ∀ v, Λ.divergence l v = Λ.divergence (b + w) v} k ↔
       a ∈ minMaxBounds (hamiltonianKS Λ pl g)
         {l | ∀ v, Λ.divergence l v = Λ.divergence b v} k := by
-  refine ⟨fun h ↦ ?_, add_mem_minMaxBounds_of_reindex _
-    (sector_shift b w) (hamiltonian_shift hw)⟩
-  have hn : ∀ e, (-w) e = (-φ) (Λ.src e) - (-φ) (Λ.dst e) := by
-    intro e
-    simp only [Pi.neg_apply, hw]
-    abel
-  have h' := add_mem_minMaxBounds_of_reindex _ (sector_shift (b + w) (-w))
-    (hamiltonian_shift hn) h
-  rw [add_neg_cancel_right, ← neg_sub _ ((hopData Λ pl g).diag b), add_neg_cancel_right] at h'
-  exact h'
+  exact mem_minMaxBounds_translate_iff (w := w) (sector_shift (Λ := Λ) b w)
+    (fun _ hl ↦ diag_add_gradient hw hl) a
 
 /-- The translation law for the complete min–max sequence, counting
 multiplicity. The nonemptiness condition states that the index exists. -/
@@ -264,14 +227,8 @@ theorem minMaxValue_add_gradient (hw : ∀ e, w e = φ (Λ.src e) - φ (Λ.dst e
         {l | ∀ v, Λ.divergence l v = Λ.divergence (b + w) v} k =
       minMaxValue (hamiltonianKS Λ pl g) {l | ∀ v, Λ.divergence l v = Λ.divergence b v} k +
         ((hopData Λ pl g).diag (b + w) - (hopData Λ pl g).diag b) := by
-  have hb (S : Set (E → ℤ)) : BddBelow (minMaxBounds (hamiltonianKS Λ pl g) S k) :=
-    ⟨_, fun _ he ↦ StrongCoupling.neg_le_of_mem_minMaxBounds_hamiltonianKS Λ pl he⟩
-  refine le_antisymm (minMaxValue_le_add_of_reindex _ (sector_shift b w)
-    (hamiltonian_shift hw) hne (hb _)) ?_
-  obtain ⟨a, ha⟩ := hne
-  refine le_csInf ⟨_, (mem_minMaxBounds_add_gradient_iff hw a).mpr ha⟩ fun r hr ↦ ?_
-  refine le_sub_iff_add_le.mp (csInf_le (hb _) ?_)
-  exact (mem_minMaxBounds_add_gradient_iff hw _).mp (by rwa [sub_add_cancel])
+  exact minMaxValue_translate (w := w) (sector_shift (Λ := Λ) b w)
+    (fun _ hl ↦ diag_add_gradient hw hl) hne
 
 end Spectrum
 
@@ -281,14 +238,8 @@ theorem groundEnergy_add_gradient (hw : ∀ e, w e = φ (Λ.src e) - φ (Λ.dst 
     (hopData Λ pl g).groundEnergy {l | ∀ v, Λ.divergence l v = Λ.divergence (b + w) v} =
       (hopData Λ pl g).groundEnergy {l | ∀ v, Λ.divergence l v = Λ.divergence b v} +
         ((hopData Λ pl g).diag (b + w) - (hopData Λ pl g).diag b) := by
-  let := Fintype.ofFinite V
-  have hd : ∀ l, 0 ≤ (hopData Λ pl g).diag l := fun l ↦ by
-    simp only [hopData]
-    positivity
-  rw [← minMaxValue_zero_eq_groundEnergy (hamiltonianKS_apply Λ pl g) hd ⟨b + w, fun _ ↦ rfl⟩,
-    ← minMaxValue_zero_eq_groundEnergy (hamiltonianKS_apply Λ pl g) hd ⟨b, fun _ ↦ rfl⟩]
-  exact minMaxValue_add_gradient hw
-    (minMaxBounds_nonempty _ (s := {b}) (by simp) (by simp))
+  exact groundEnergy_translate (w := w) (sector_shift (Λ := Λ) b w)
+    (fun _ hl ↦ diag_add_gradient hw hl) ⟨b, fun _ ↦ rfl⟩
 
 /-- An exact static potential at every nonzero coupling. There is no magnetic
 correction when the classical minimum over real fields is an integral gradient. -/
