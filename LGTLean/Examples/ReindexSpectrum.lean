@@ -28,7 +28,8 @@ variable {X Y : Type*} [DecidableEq X] [DecidableEq Y]
     {S : Set X} {S' : Set Y} {k : ℕ} {a c : ℝ}
 
 omit [DecidableEq X] [DecidableEq Y] in
-private theorem inner_reindex (e : X ≃ Y) (x : X →₀ ℂ) (z : Y →₀ ℂ) :
+/-- Reindex the first argument of the algebraic inner product on finitely supported vectors. -/
+theorem inner_reindex (e : X ≃ Y) (x : X →₀ ℂ) (z : Y →₀ ℂ) :
     basisInner Finsupp.basisSingleOne (x.equivMapDomain e) z =
       ∑ i ∈ x.support, star (x i) * z (e i) := by
   rw [basisInner_eq_sum _ (Finset.Subset.refl _)]

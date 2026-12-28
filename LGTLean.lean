@@ -149,6 +149,7 @@ import LGTLean.Examples.CompactQEDMagnetic
 import LGTLean.Examples.CompactQEDMagneticBasis
 import LGTLean.Examples.CompactQEDOperator
 import LGTLean.Examples.CompactQEDPairRotation
+import LGTLean.Examples.CompactQEDPairing
 import LGTLean.Examples.CompactQEDPhysicalEnergy
 import LGTLean.Examples.CompactQEDPhysicalFluxTail
 import LGTLean.Examples.CompactQEDPhysicalRegister
@@ -164,6 +165,7 @@ import LGTLean.Examples.CompactQEDStrongCoupling
 import LGTLean.Examples.CompactQEDStrongCouplingGap
 import LGTLean.Examples.CompactQEDThermodynamicLimit
 import LGTLean.Examples.CompactQEDTorus
+import LGTLean.Examples.CompactQEDTorusPairing
 import LGTLean.Examples.CompactQEDTrotter
 import LGTLean.Examples.CompactQEDUniqueLimit
 import LGTLean.Examples.CompactQEDVolumeGroundState
@@ -555,6 +557,7 @@ import LGTLean.Examples.PEPS.UntruncatedRepresentationBasis
 import LGTLean.Examples.PEPS.VirtualGaussLaw
 import LGTLean.Examples.PEPS.Z2GaugeHiggs
 import LGTLean.Examples.PairChainStates
+import LGTLean.Examples.PairedSpectrum
 import LGTLean.Examples.ParitySectorVacua
 import LGTLean.Examples.PatternCreators
 import LGTLean.Examples.PatternElectric
@@ -736,6 +739,7 @@ import LGTLean.Examples.TorusFermionEnergy
 import LGTLean.Examples.TorusHeavyQuarks
 import LGTLean.Examples.TorusMatterAreaLaw
 import LGTLean.Examples.TorusPlaced
+import LGTLean.Examples.TorusPlaquetteComponents
 import LGTLean.Examples.TorusReflectedLoops
 import LGTLean.Examples.TorusReflectedSquares
 import LGTLean.Examples.TorusReflectionPositivity
@@ -869,6 +873,7 @@ import LGTLean.Gauge.Forest
 import LGTLean.Gauge.FundamentalGroup
 import LGTLean.Gauge.GaussGenerator
 import LGTLean.Gauge.GlobalSymmetry
+import LGTLean.Gauge.HalfIntegralFlux
 import LGTLean.Gauge.HermitianCouplings
 import LGTLean.Gauge.HoppingCommutator
 import LGTLean.Gauge.Interlacing
@@ -908,8 +913,13 @@ import LGTLean.Gauge.Lattices.OutsideVertex
 import LGTLean.Gauge.Lattices.PlaneWinding
 import LGTLean.Gauge.Lattices.RectangleHeights
 import LGTLean.Gauge.Lattices.RectangularTorus
+import LGTLean.Gauge.Lattices.RectangularTorusCharge
+import LGTLean.Gauge.Lattices.RectangularTorusHarmonic
 import LGTLean.Gauge.Lattices.RectangularTorusLoops
+import LGTLean.Gauge.Lattices.RectangularTorusOddWinding
+import LGTLean.Gauge.Lattices.RectangularTorusParity
 import LGTLean.Gauge.Lattices.RectangularTorusRows
+import LGTLean.Gauge.Lattices.RectangularTorusSeams
 import LGTLean.Gauge.Lattices.SlabField
 import LGTLean.Gauge.Lattices.SquareRectangle
 import LGTLean.Gauge.Lattices.SquareRectangleLinks
@@ -957,6 +967,7 @@ import LGTLean.Gauge.PathSteps
 import LGTLean.Gauge.PathVertices
 import LGTLean.Gauge.PlanarChart
 import LGTLean.Gauge.PlanarHeatBathGap
+import LGTLean.Gauge.PlaquetteComponents
 import LGTLean.Gauge.PrescribedDivergence
 import LGTLean.Gauge.PseudoSpin
 import LGTLean.Gauge.QuadraticFlux
@@ -1834,6 +1845,7 @@ import LGTLean.Net.CutoffFlow
 import LGTLean.Net.CutoffHeight
 import LGTLean.Net.CutoffProjection
 import LGTLean.Net.CutoffSpectrum
+import LGTLean.Net.CyclicDifference
 import LGTLean.Net.CyclicLieAlgebra
 import LGTLean.Net.DecisionTree
 import LGTLean.Net.DegreePart
@@ -1849,6 +1861,7 @@ import LGTLean.Net.DistinctClusters
 import LGTLean.Net.Divergence
 import LGTLean.Net.DominantEigenvalue
 import LGTLean.Net.DominatedFunctions
+import LGTLean.Net.DoubledSpectrum
 import LGTLean.Net.DoubletContraction
 import LGTLean.Net.DrivenEvolution
 import LGTLean.Net.DualClusters
