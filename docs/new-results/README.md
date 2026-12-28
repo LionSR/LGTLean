@@ -98,8 +98,8 @@ source quotations, declarations, and caveats is in
 ## 6. Summary of enhancements relative to the initial `main` baseline
 
 Between the initial `main` commit (`a2210bf6`, Lean `v4.36.0-rc1`, 2026-12-20) and the integrated
-state (`v4.37.0-rc2`, 2026-12-28, 3,564 Lean modules, 143 audited paper-gap notes, 0 `sorry`),
-the library was expanded across 27 branches (21 `claude/*`, 1 `astra/*`, and 5 `codex/*` branches) in seven main directions:
+state (`v4.37.0-rc2`, 2026-12-28, 3,594 Lean modules, 143 audited paper-gap notes, 0 `sorry`),
+the library was expanded across 28 branches (21 `claude/*`, 1 `astra/*`, and 6 `codex/*` branches) in seven main directions:
 
 1. **Cutoff removal and `L²(G)` self-adjoint theory:** from algebraic/truncated statements to
    untruncated compact matrix groups `SU(N)` and `U(N)` on `L²(G^E)` with self-adjoint closures,
@@ -138,12 +138,16 @@ the library was expanded across 27 branches (21 `claude/*`, 1 `astra/*`, and 5 `
    iff characterization of 2D `ℤ₂` topological order (`LGT.Z2.exists_topologicalOrder_iff`), local
    indistinguishability throughout the deconfined phase (`LGT.Z2.exists_localIndistinguishability`),
    toric code in a field (`LGT.Z2.exists_toricCodeOrder`), stability in a second field across every
-   `0 < a < l |β|` and every `J > 0` for the four levels, gap, all local operators on fixed squares
-   around both axes, the exponentially fast infinite-volume limit of local expectations at every
-   place, and one translation-invariant, exponentially clustering gapped ground state of the
-   dynamics on the infinite plane
+   `0 < a < l |β|` and every `J > 0` for the four levels, gap, all local operators on macroscopic
+   squares of side `≤ α L` (`α < 1`) around both axes, vanishing squared overlap with product states
+   under circuits of range `Ds = o(L)`, the exponentially fast infinite-volume limit of local
+   expectations at every place, and one translation-invariant, exponentially clustering gapped ground
+   state of the dynamics on the infinite plane
    (`LGT.Z2.exists_uniformTwoFieldOrder`, `LGT.Z2.exists_stableLocalOrder`,
-   `LGT.Z2.exists_twoFieldLocalPhases`, `LGT.Z2.exists_lowStates_not_circuit`, `LGT.Z2.exists_limitExpectation`, `LGT.Z2.exists_limitMean_clustering`,
+   `LGT.Z2.exists_twoFieldLocalPhases`, `LGT.Z2.exists_macroscopicLocalOrder_axes`,
+   `LGT.Z2.exists_lowStates_not_circuit`, `LGT.Z2.exists_linear_circuit_bound`,
+   `LGT.eventually_exponential_erasure`, `LGT.IsGappedVacua.distinguishability_le`,
+   `LGT.Z2.exists_limitExpectation`, `LGT.Z2.exists_limitMean_clustering`,
    `LGT.Z2.exists_planeState`), isolated static charges below the critical point as a sector of their own
    (`LGT.Z2.exists_isolatedCharge`), a uniform gap for every distribution of static charges
    (`LGT.Z2.exists_chargeClass_gap`), one limit state of the plane for each of them
@@ -157,7 +161,7 @@ the library was expanded across 27 branches (21 `claude/*`, 1 `astra/*`, and 5 `
    comparison, see the table), the surrounding trivial
    phase and exact self-duality (`LGT.Z2.hasUniqueGap_of_lt`, `twoFieldHamiltonian_dualEquiv`), plus
    the unitary-gauge equivalence to 2D `ℤ₂` gauge theory with dynamical Higgs charges (`LGT.Z2.exists_higgsPhases`,
-   `LGT.Z2.exists_higgsLocalPhases`, `exists_higgs_firstGap_eq`), ground-state energy bounds and
+   `LGT.Z2.exists_higgsLocalPhases`, `LGT.Z2.exists_higgsMacroscopicLocalOrder`, `exists_higgs_firstGap_eq`), ground-state energy bounds and
    sharp crossover (with one field and across three regimes in two fields), a corner of the
    thermodynamic ground-state energy per plaquette, and two coexisting gauge-invariant,
    translation-invariant ground states of the infinite plane at the corner (a first-order quantum
