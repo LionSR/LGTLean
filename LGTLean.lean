@@ -1498,6 +1498,13 @@ import LGTLean.Models.YangMills.EvenFermionNet
 import LGTLean.Models.YangMills.EvenReordering
 import LGTLean.Models.YangMills.EvenTerms
 import LGTLean.Models.YangMills.ExcitedLinks
+import LGTLean.Models.YangMills.ExteriorFlux.Characters
+import LGTLean.Models.YangMills.ExteriorFlux.Cuts
+import LGTLean.Models.YangMills.ExteriorFlux.Exterior
+import LGTLean.Models.YangMills.ExteriorFlux.Minimum
+import LGTLean.Models.YangMills.ExteriorFlux.Minor
+import LGTLean.Models.YangMills.ExteriorFlux.Realization
+import LGTLean.Models.YangMills.ExteriorFlux.Sharp
 import LGTLean.Models.YangMills.FermionAlgebra
 import LGTLean.Models.YangMills.FermionChain
 import LGTLean.Models.YangMills.FermionCut
@@ -2609,6 +2616,13 @@ import LGTLean.Realization.DiagonalRep
 import LGTLean.Realization.ElectricEnergy
 import LGTLean.Realization.ElectricFieldAlgebra
 import LGTLean.Realization.ElectricLoopAlgebra
+import LGTLean.Realization.ExteriorFlux.Excess
+import LGTLean.Realization.ExteriorFlux.Highest
+import LGTLean.Realization.ExteriorFlux.Lowering
+import LGTLean.Realization.ExteriorFlux.Residue
+import LGTLean.Realization.ExteriorFlux.Splitting
+import LGTLean.Realization.ExteriorFlux.Translations
+import LGTLean.Realization.ExteriorFlux.Uniqueness
 import LGTLean.Realization.FermionBilinear
 import LGTLean.Realization.FermionCharge
 import LGTLean.Realization.FermionChiralCurrent
