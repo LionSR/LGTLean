@@ -23,7 +23,10 @@ differences. The latter terms can be absorbed. The finite scan is used only insi
 
 When each bond integrates to a constant over its right endpoint, scan with the free
 left marginal at each cut. Only one bond is lost in this comparison, improving the global
-inverse gap to `32 d r²` (`energy_le_of_balanced_intervals`).
+inverse gap to `32 d r²` (`energy_le_of_balanced_intervals`). If in every run of `c`
+spins there is a cut of ratio `q` after averaging intervening sites, the general
+window length can be reduced from order `d r` to order `(2 c + d) q`
+(`energy_le_of_order_of_marginal`). A scan bound is still needed on this window.
 
 This file belongs with the other heat-bath estimates in QICLean when their interface moves there.
 -/
@@ -123,7 +126,85 @@ The consecutive blocks of sites are `T i \ T (i+1)`, for a decreasing family of 
 A cut has ratio at most `r`. A gap of `d` blocks makes the two sides conditionally independent.
 -/
 
-variable {T : ℕ → Finset E} {d : ℕ}
+/-- Integrating out unused coordinates in the updated region does not change
+the conditional projection. -/
+theorem proj_marginal (W : Weight E G) (h : B ⊆ A) (hf : Off B f) :
+    (W.marginal μ B).proj μ A f = W.proj μ A f := by
+  ext x
+  rw [proj_apply, proj_apply]
+  have he : (W.marginal μ B).val * f = resample μ B (W.val * f) := by
+    rw [mul_comm W.val, resample_mul μ hf, mul_comm]
+    rfl
+  rw [he, resample_resample, union_eq_left.mpr h]
+  change _ / resample μ A (resample μ B W.val) x = _
+  rw [resample_resample, union_eq_left.mpr h]
+
+theorem energy_marginal (W : Weight E G) (h : B ⊆ A) (hf : Off B f) :
+    (W.marginal μ B).energy μ A f = W.energy μ A f := by
+  rw [energy, energy, W.proj_marginal μ h hf, sq, sq]
+  have hd := hf.sub ((W.proj_off μ A f).subset h)
+  rw [← mean_resample μ B (W.val * _), mul_comm W.val, pow_two, resample_mul μ (hd.mul hd),
+    mul_comm]
+  rfl
+
+/-- There is a cut between the nested tails `B` and `D` with the given
+ratio after integrating a subset of the intervening spins. The ratio can be
+much smaller than for a cut at a prescribed site with all spins fixed. -/
+def MarginalCut (W : Weight E G) (A B D : Finset E) (r : ℝ) : Prop :=
+  ∃ S J : Finset E, D ⊆ S ∧ S ⊆ B ∧ J ⊆ S \ D ∧ (W.marginal μ J).Cut S (A \ S) r
+
+theorem Cut.marginalCut (h : W.Cut B (A \ B) r) : W.MarginalCut μ A B B r := by
+  refine ⟨B, ∅, subset_rfl, subset_rfl, empty_subset _, ?_⟩
+  have he : W.marginal μ ∅ = W := by
+    have ho : Off ∅ W.val := fun x y h ↦ congrArg W.val (funext fun e ↦ h e (by simp))
+    unfold marginal
+    simp only [resample_fixed μ ho]
+  rwa [he]
+
+theorem MarginalCut.energy_proj_le_sq {D I : Finset E}
+    (h : W.MarginalCut μ A B D r) (hr : 1 ≤ r) (ha : I ⊆ A) (hb : B ⊆ I)
+    (hf : Off (I \ D) f) :
+    W.energy μ I (W.proj μ B f) ≤ ((r - 1) / (r + 1)) ^ 2 * W.energy μ I f := by
+  obtain ⟨S, J, hd, hs, hj, hc⟩ := h
+  have hsi := hs.trans hb
+  have hjs := hj.trans sdiff_subset
+  have hfj := hf.subset (hj.trans (sdiff_subset_sdiff hsi subset_rfl))
+  have h' := (hc.subset subset_rfl (sdiff_subset_sdiff ha subset_rfl)).energy_proj_le_sq
+    μ hr (hf.subset (sdiff_subset_sdiff subset_rfl hd))
+  rw [union_sdiff_of_subset hsi, W.proj_marginal μ hjs hfj,
+    W.energy_marginal μ (hjs.trans hsi) ((W.proj_off μ _ _).subset hjs),
+    W.energy_marginal μ (hjs.trans hsi) hfj] at h'
+  refine le_trans ?_ h'
+  linarith only [W.energy_add_energy_proj μ hsi f, W.energy_add_energy_proj μ hb f,
+    W.energy_mono μ hs f]
+
+variable {T : ℕ → Finset E} {d c : ℕ}
+
+/-- Correlation through several intervening stretches of `c` sites. The extra
+`d` sites between stretches suffice for exact conditional independence. -/
+theorem tail_contraction_of_marginal (hr : 1 ≤ r) (ht : Antitone T)
+    (hc : ∀ k, W.MarginalCut μ (T 0) (T k) (T (k + c)) r)
+    (hs : ∀ k, W.Cut (T (k + d)) (T 0 \ T k) 1)
+    {i j : ℕ} (hij : i ≤ j) (m : ℕ) (hf : Off (T i \ T (j + m * (c + d) + c)) f) :
+    W.energy μ (T i) (W.proj μ (T j) f) ≤
+      (((r - 1) / (r + 1)) ^ 2) ^ (m + 1) * W.energy μ (T i) f := by
+  induction m generalizing f with
+  | zero =>
+    simp only [zero_mul, add_zero] at hf
+    simpa using (hc j).energy_proj_le_sq μ hr (ht (Nat.zero_le i)) (ht hij) hf
+  | succ m ih =>
+    let k := j + m * (c + d) + c
+    rw [show j + (m + 1) * (c + d) + c = k + d + c by unfold k; rw [Nat.succ_mul]; omega] at hf
+    have hs' := (hs k).subset subset_rfl (sdiff_subset_sdiff (ht (Nat.zero_le i)) subset_rfl)
+    have hf' := hf.subset (sdiff_subset_sdiff subset_rfl (ht (by omega : k ≤ k + d + c)))
+    have h1 := ih (hs'.proj_off μ hf')
+    have hj : j ≤ k + d := by unfold k; omega
+    rw [W.proj_proj μ (ht hj)] at h1
+    refine h1.trans ?_
+    rw [pow_succ _ (m + 1), mul_assoc]
+    exact mul_le_mul_of_nonneg_left
+      ((hc (k + d)).energy_proj_le_sq μ hr (ht (Nat.zero_le i)) (ht (hij.trans hj)) hf)
+      (by positivity)
 
 theorem tail_contraction (hr : 1 ≤ r) (ht : Antitone T)
     (hc : ∀ k, W.Cut (T k) (T 0 \ T k) r)
@@ -131,26 +212,8 @@ theorem tail_contraction (hr : 1 ≤ r) (ht : Antitone T)
     {i j : ℕ} (hij : i ≤ j) (m : ℕ) (hf : Off (T i \ T (j + m * d)) f) :
     W.energy μ (T i) (W.proj μ (T j) f) ≤
       (((r - 1) / (r + 1)) ^ 2) ^ (m + 1) * W.energy μ (T i) f := by
-  have step {k : ℕ} (hk : i ≤ k) {g : C(E → G, ℝ)} (hg : Off (T i \ T k) g) :
-      W.energy μ (T i) (W.proj μ (T k) g) ≤
-        ((r - 1) / (r + 1)) ^ 2 * W.energy μ (T i) g := by
-    have h := ((hc k).subset subset_rfl
-      (sdiff_subset_sdiff (ht (Nat.zero_le i)) subset_rfl)).energy_proj_le_sq μ hr hg
-    rwa [union_sdiff_of_subset (ht hk)] at h
-  induction m generalizing f with
-  | zero =>
-    simp only [zero_mul, add_zero] at hf
-    simpa using step hij hf
-  | succ m ih =>
-    rw [Nat.succ_mul, ← add_assoc] at hf
-    have hs' := (hs (j + m * d)).subset subset_rfl
-      (sdiff_subset_sdiff (ht (Nat.zero_le i)) subset_rfl)
-    have hf' := hf.subset (sdiff_subset_sdiff subset_rfl (ht (Nat.le_add_right _ d)))
-    have h1 := ih (hs'.proj_off μ hf')
-    rw [W.proj_proj μ (ht (show j ≤ j + m * d + d by omega))] at h1
-    refine h1.trans ?_
-    rw [pow_succ _ (m + 1), mul_assoc]
-    exact mul_le_mul_of_nonneg_left (step (by omega) hf) (by positivity)
+  exact tail_contraction_of_marginal μ hr ht (c := 0) (fun k ↦ (hc k).marginalCut μ) hs
+    hij m (by simpa using hf)
 
 /-- A gap of order `r (1 + log t)` absorbs a factor `t²` at the cut. -/
 theorem pow_contraction_mul_le (hr : 1 ≤ r) {t : ℝ} (ht : 1 ≤ t) {m : ℕ}
@@ -205,9 +268,9 @@ private theorem sq_sub_le_thirds (W : Weight E G) (f g : C(E → G, ℝ)) :
 /-- A martingale difference is controlled by a two-block energy and an error involving
 three differences. The third block lets us project away the far tail before estimating. -/
 private theorem difference_le (hr : 1 ≤ r) (ht : Antitone T)
-    (hc : ∀ k, W.Cut (T k) (T 0 \ T k) r)
+    (hc : ∀ k, W.MarginalCut μ (T 0) (T k) (T (k + c)) r)
     (hs : ∀ k, W.Cut (T (k + d)) (T 0 \ T k) 1)
-    {l : ℕ} (hl : l = ⌊r⌋₊ * d) (i : ℕ) (f : C(E → G, ℝ)) :
+    {l : ℕ} (hl : l = ⌊r⌋₊ * (c + d) + c) (i : ℕ) (f : C(E → G, ℝ)) :
     W.energy μ (T i) f - W.energy μ (T (i + l)) f ≤
       4 / 3 * W.energy μ (T i \ T (i + l + l)) f +
         1 / 12 * (W.energy μ (T i) f - W.energy μ (T (i + l + l + l)) f) := by
@@ -216,7 +279,8 @@ private theorem difference_le (hr : 1 ≤ r) (ht : Antitone T)
   let D := T (i + l + l + l)
   have hd : d ≤ l := by
     rw [hl]
-    exact Nat.le_mul_of_pos_left d (Nat.le_floor (by simpa using hr))
+    have := Nat.le_mul_of_pos_left (c + d) (Nat.le_floor (by simpa using hr))
+    omega
   have hs' : W.Cut D A 1 := (hs (i + l + l)).subset (ht (by omega))
     (sdiff_subset_sdiff (ht (Nat.zero_le _)) subset_rfl)
   have hb : B ⊆ T i := ht (by omega)
@@ -227,10 +291,10 @@ private theorem difference_le (hr : 1 ≤ r) (ht : Antitone T)
   have hvg : W.energy μ (T i) v ≤ W.energy μ (T i) g :=
     (le_add_of_nonneg_left (W.energy_nonneg μ A g)).trans (W.energy_add_energy_proj μ ha g).le
   have hc' : W.energy μ (T i) (W.proj μ B v) ≤ 1 / 48 * W.energy μ (T i) g := by
-    have hoff : Off (T i \ T (i + l + ⌊r⌋₊ * d)) v := by
-      rw [← hl]
+    have hoff : Off (T i \ T (i + l + ⌊r⌋₊ * (c + d) + c)) v := by
+      rw [Nat.add_assoc (i + l), ← hl]
       exact W.proj_off μ A g
-    exact (tail_contraction μ hr ht hc hs (Nat.le_add_right i l) ⌊r⌋₊ hoff).trans
+    exact (tail_contraction_of_marginal μ hr ht hc hs (Nat.le_add_right i l) ⌊r⌋₊ hoff).trans
       (mul_le_mul (pow_contraction_le hr) hvg (W.energy_nonneg μ _ _) (by norm_num))
   have he : W.proj μ B g = W.proj μ B f := W.proj_proj μ hdb _
   have h₁ : W.sq μ (W.proj μ B g - W.proj μ B v) ≤ W.energy μ A f := by
@@ -321,17 +385,19 @@ theorem le_of_window {x y : ℕ → ℝ} {l : ℕ} {c : ℝ} (hl : 0 < l) (hc : 
   linarith only [hz0, hx (Nat.zero_le (0 + l)), hx (Nat.zero_le (0 + l + l)), hx0 0,
     mul_le_mul_of_nonneg_left (hy (Nat.zero_le (0 + l))) hc, mul_nonneg hc (hy0 0)]
 
-/-- Under the two cut hypotheses the estimate is independent of the number of sites.
+/-- Use the marginal rather than the pointwise ratio in the length of the window.
 The blocks of the ordered partition are the differences of successive tails. The function
 `y` is any nonnegative budget that pays the respective block energies by its decrements. -/
-theorem energy_le_of_tails_of_scan (hr : 1 ≤ r) (ht : Antitone T) (he : ∃ n, T n = ∅)
-    (hc : ∀ k, W.Cut (T k) (T 0 \ T k) r)
+theorem energy_le_of_tails_of_marginal (hr : 1 ≤ r) (ht : Antitone T)
+    (he : ∃ n, T n = ∅)
+    (hc : ∀ k, W.MarginalCut μ (T 0) (T k) (T (k + c)) r)
     (hd : 0 < d) (hs : ∀ k, W.Cut (T (k + d)) (T 0 \ T k) 1)
     (hb : 0 ≤ b) (hscan : W.ScanBound μ T b) (f : C(E → G, ℝ)) {y : ℕ → ℝ} (hy0 : ∀ i, 0 ≤ y i)
     (hy : ∀ i, W.energy μ (T i \ T (i + 1)) f ≤ y i - y (i + 1)) :
-    W.energy μ (T 0) f ≤ 32 * d * r * b * y 0 := by
-  let l := ⌊r⌋₊ * d
-  have hl : 0 < l := Nat.mul_pos (Nat.le_floor (by simpa using hr)) hd
+    W.energy μ (T 0) f ≤ 32 * (2 * (c : ℝ) + d) * r * b * y 0 := by
+  let l := ⌊r⌋₊ * (c + d) + c
+  have hl : 0 < l := Nat.add_pos_left
+    (Nat.mul_pos (Nat.le_floor (by simpa using hr)) (by omega)) _
   have hyt : Antitone y := antitone_nat_of_succ_le fun i ↦
     sub_nonneg.mp ((W.energy_nonneg μ _ _).trans (hy i))
   have hx : Antitone fun k ↦ W.energy μ (T k) f := fun _ _ h ↦ W.energy_mono μ (ht h) f
@@ -343,13 +409,26 @@ theorem energy_le_of_tails_of_scan (hr : 1 ≤ r) (ht : Antitone T) (he : ∃ n,
     have h₂ := hscan.energy_interval_le μ hb f hy i (l + l)
     rw [← Nat.add_assoc i l l, Nat.cast_add] at h₂
     linarith only [h₁, h₂]
-  · have hlr : (l : ℝ) ≤ r * d := by
+  · have hlr : (l : ℝ) ≤ r * (2 * (c : ℝ) + d) := by
       unfold l
-      rw [Nat.cast_mul]
-      exact mul_le_mul_of_nonneg_right (Nat.floor_le (by linarith)) (Nat.cast_nonneg _)
+      push_cast
+      nlinarith [mul_le_mul_of_nonneg_right (Nat.floor_le (zero_le_one.trans hr))
+        (by positivity : (0 : ℝ) ≤ c + d)]
     refine mul_le_mul_of_nonneg_right ?_ (hy0 _)
-    calc 3 * (32 / 3 * l * b) ≤ 3 * (32 / 3 * (r * d) * b) := by gcongr
+    calc 3 * (32 / 3 * l * b) ≤ 3 * (32 / 3 * (r * (2 * (c : ℝ) + d)) * b) := by gcongr
       _ = _ := by ring
+
+/-- Under the two cut hypotheses the estimate is independent of the number of sites.
+The blocks of the ordered partition are the differences of successive tails. The function
+`y` is any nonnegative budget that pays the respective block energies by its decrements. -/
+theorem energy_le_of_tails_of_scan (hr : 1 ≤ r) (ht : Antitone T) (he : ∃ n, T n = ∅)
+    (hc : ∀ k, W.Cut (T k) (T 0 \ T k) r)
+    (hd : 0 < d) (hs : ∀ k, W.Cut (T (k + d)) (T 0 \ T k) 1)
+    (hb : 0 ≤ b) (hscan : W.ScanBound μ T b) (f : C(E → G, ℝ)) {y : ℕ → ℝ} (hy0 : ∀ i, 0 ≤ y i)
+    (hy : ∀ i, W.energy μ (T i \ T (i + 1)) f ≤ y i - y (i + 1)) :
+    W.energy μ (T 0) f ≤ 32 * d * r * b * y 0 := by
+  simpa using energy_le_of_tails_of_marginal μ hr ht he (c := 0)
+    (fun k ↦ (hc k).marginalCut μ) hd hs hb hscan f hy0 hy
 
 theorem energy_le_of_tails (hr : 1 ≤ r) (ht : Antitone T) (he : ∃ n, T n = ∅)
     (hc : ∀ k, W.Cut (T k) (T 0 \ T k) r)
@@ -423,6 +502,26 @@ theorem scanBound_of_ordered_cuts (W : Weight E G) (A : Finset E) (p : E → ℕ
     W.ScanBound μ (fun k ↦ A.filter fun e ↦ k ≤ p e) (r ^ 2) := by
   obtain ⟨ht, _, _, he⟩ := ordered_tails A p
   exact scanBound_of_cuts μ hr ht fun k ↦ by rw [he]; exact hc k
+
+/-- Uniform bound from a scan and a small interaction across a marginal cut
+somewhere within every length-`c` stretch. -/
+theorem energy_le_of_order_of_marginal (W : Weight E G) (A : Finset E) (p : E → ℕ)
+    (hp : Set.InjOn p A) (hr : 1 ≤ r)
+    (hc : ∀ k, W.MarginalCut μ A (A.filter fun e ↦ k ≤ p e)
+      (A.filter fun e ↦ k + c ≤ p e) r)
+    (hd : 0 < d)
+    (hs : ∀ k, W.Cut (A.filter fun e ↦ k + d ≤ p e) (A.filter fun e ↦ p e < k) 1)
+    (hb : 0 ≤ b) (hscan : W.ScanBound μ (fun k ↦ A.filter fun e ↦ k ≤ p e) b)
+    (f : C(E → G, ℝ)) :
+    W.energy μ A f ≤ 32 * (2 * (c : ℝ) + d) * r * b * ∑ e ∈ A, W.energy μ {e} f := by
+  let T := fun k ↦ A.filter fun e ↦ k ≤ p e
+  obtain ⟨ht, _, he, ht'⟩ := ordered_tails A p
+  let y := fun k ↦ ∑ e ∈ T k, W.energy μ {e} f
+  have hy0 (k : ℕ) : 0 ≤ y k := sum_nonneg fun e _ ↦ W.energy_nonneg μ _ _
+  have h := energy_le_of_tails_of_marginal μ hr ht he (c := c) (fun k ↦ by simpa using hc k)
+    hd (fun k ↦ by rw [ht']; exact hs k) hb hscan f hy0
+    (order_budget A p hp (fun S ↦ W.energy μ S f) (by simp))
+  simpa [y, T] using h
 
 theorem energy_le_of_order_of_scan (W : Weight E G) (A : Finset E) (p : E → ℕ)
     (hp : Set.InjOn p A) (hr : 1 ≤ r)

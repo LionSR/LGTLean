@@ -4210,6 +4210,9 @@ The ground space on the torus is the line spanned by the square root of the weig
   and external fields (`LGT.HeatBath.Weight.energy_le_of_order`, `Net/ChainHeatBath.lean`).
   For factors on consecutive intervals whose integral over the right endpoint is constant,
   consistent prefix laws reduce this to `32 d R²` (`energy_le_of_balanced_intervals`).
+  If every stretch of `c` sites admits a cut of ratio `q` after integration of
+  some spins, the width of the window only has to be of order `(2 c + d) q`
+  (`energy_le_of_order_of_marginal`).
 - A transitive local symmetry inserts one site at the maximum of the inverse gaps of the
   previous region and the support (`LGT.HeatBath.Weight.Symmetry.poincare_insert`,
   `Net/HeatBathSymmetry.lean`). The ground-state transform identifies the uniform finite
