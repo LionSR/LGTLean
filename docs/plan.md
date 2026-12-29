@@ -4420,7 +4420,9 @@ The ground space on the torus is the line spanned by the square root of the weig
   `2 q⁴` as for variance (`PlaquetteBounds.tensorizes_torus_of_areaRatio`).
   On an abelian torus the lines through the omitted seam links are disjoint.
   Flat rotations therefore give the alternative additive estimate
-  `PlaquetteBounds.tensorizes_torus_of_lines`.
+  `PlaquetteBounds.tensorizes_torus_of_lines`. For the periodic U(1) Wilson
+  law this gives **`2 · 10¹⁰ (1+β)² exp(2β)`** for all `β ≥ 0` and both
+  sides at least two (`CircleHeatBath.tensorizes`).
 - Independent finite-volume estimates remain available in `Net/ConvolutionPower.lean`,
   `Net/ConditionalProjection.lean`, `Net/OverlapMixing.lean`, `Net/HeatBath.lean`,
   `Gauge/RectangleIntegration.lean` and `Gauge/PlanarChart.lean`. They include the
