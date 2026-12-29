@@ -1756,6 +1756,7 @@ import LGTLean.Models.YangMills.LinkSlice
 import LGTLean.Models.YangMills.LocalCoreLimit
 import LGTLean.Models.YangMills.LocalInteraction
 import LGTLean.Models.YangMills.LoopCharacters
+import LGTLean.Models.YangMills.LoopContractions
 import LGTLean.Models.YangMills.LoopHeights
 import LGTLean.Models.YangMills.LoopLaw
 import LGTLean.Models.YangMills.LoopOperator
@@ -1779,6 +1780,7 @@ import LGTLean.Models.YangMills.OpenChain
 import LGTLean.Models.YangMills.PairMatrix
 import LGTLean.Models.YangMills.PairSinglet
 import LGTLean.Models.YangMills.PairTrial
+import LGTLean.Models.YangMills.ParallelLoops
 import LGTLean.Models.YangMills.ParityBasis
 import LGTLean.Models.YangMills.ParitySectorGauss
 import LGTLean.Models.YangMills.PartialRotation
