@@ -4415,7 +4415,12 @@ The ground space on the torus is the line spanned by the square root of the weig
   same averaged cuts give both entropy and variance estimates
   (`PlanarChart.dualPath_of_areaRatio`). Small rotations complete the
   rectangle with only an additive cost, since each link belongs to at most
-  two stars (`PlanarChart.tensorizes_extend_of_smallStar`).
+  two stars (`PlanarChart.tensorizes_extend_of_smallStar`). The two-cut
+  cover gives entropy tensorization on the torus with the same multiplier
+  `2 q⁴` as for variance (`PlaquetteBounds.tensorizes_torus_of_areaRatio`).
+  On an abelian torus the lines through the omitted seam links are disjoint.
+  Flat rotations therefore give the alternative additive estimate
+  `PlaquetteBounds.tensorizes_torus_of_lines`.
 - Independent finite-volume estimates remain available in `Net/ConvolutionPower.lean`,
   `Net/ConditionalProjection.lean`, `Net/OverlapMixing.lean`, `Net/HeatBath.lean`,
   `Gauge/RectangleIntegration.lean` and `Gauge/PlanarChart.lean`. They include the

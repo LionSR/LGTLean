@@ -50,17 +50,17 @@ private theorem split_disjoint {s t : ℕ} : Disjoint (Ico 0 s) (Ico s t) := by
 
 omit [ν.IsHaarMeasure] in
 /-- Cut along two different rows and columns. Their common interior contains
-all four open subrectangles. It is enough to bound the partition ratios there
-and to have a local Poincaré bound on both cuts. -/
-theorem poincare_torus_of_quadrants {m n : ℕ} {K : ℝ}
+all four open subrectangles. Integrating these subrectangles
+bounds the interaction between the two cuts. -/
+theorem cut_torus_of_quadrants {m n : ℕ}
     (hm : 0 < m) (hm' : m < M) (hn : 0 < n) (hn' : n < N)
-    (hq : 1 ≤ q) (hK : 0 ≤ K)
     (hratio : ∀ i₀ i₁ j₀ j₁, (i₀ = 0 ∧ i₁ = m ∨ i₀ = m ∧ i₁ = M) →
       (j₀ = 0 ∧ j₁ = n ∨ j₀ = n ∧ j₁ = N) →
-      (hw.chart (0 : ZMod M × ZMod N)).RegionRatio hw.inv ν i₀ i₁ j₀ j₁ q)
-    (hp : ∀ v : ZMod M × ZMod N,
-      (hw.torus M N).Poincare (fun _ ↦ ν) ((hw.chart v).region 0 M 0 N) K) :
-    (hw.torus M N).Poincare (fun _ ↦ ν) univ (2 * q ^ 4 * K) := by
+      (hw.chart (0 : ZMod M × ZMod N)).RegionRatio hw.inv ν i₀ i₁ j₀ j₁ q) :
+    ∃ v : ZMod M × ZMod N,
+      let A := (hw.chart (0 : ZMod M × ZMod N)).region 0 M 0 N
+      let B := (hw.chart v).region 0 M 0 N
+      A ∪ B = univ ∧ ∃ J ⊆ A ∩ B, ((hw.torus M N).marginal (fun _ ↦ ν) J).Cut A B (q ^ 4) := by
   let C := hw.chart (0 : ZMod M × ZMod N)
   let A := C.region 0 M 0 N
   let B := (hw.chart ((m : ZMod M), (n : ZMod N))).region 0 M 0 N
@@ -121,21 +121,20 @@ theorem poincare_torus_of_quadrants {m n : ℕ} {K : ℝ}
     change 1 * _ = _
     rw [one_mul]
     rfl
-  obtain ⟨ha, hb⟩ := subset_inter_iff.mp (union_subset hJ hL)
-  rw [← hs]
-  exact (hp 0).union_of_marginal (hp _) hK ha hb (h.cut C hw.inv ν hprod A B) (one_le_pow₀ hq)
+  exact ⟨((m : ZMod M), (n : ZMod N)), hs, J ∪ L, union_subset hJ hL, h.cut C hw.inv ν hprod A B⟩
 
 omit [ν.IsHaarMeasure] in
 /-- If the area is at least nine times the required area of one block, both
 bisectors can be placed so all four rectangles meet the threshold. -/
-theorem poincare_torus_of_areaRatio {K : ℝ} (hM : 2 ≤ M) (hN : 2 ≤ N)
-    (hV : 9 * k ≤ M * N) (hq : 1 ≤ q) (hK : 0 ≤ K)
-    (hratio : (hw.chart (0 : ZMod M × ZMod N)).AreaRatio hw.inv ν k q)
-    (hp : ∀ v : ZMod M × ZMod N,
-      (hw.torus M N).Poincare (fun _ ↦ ν) ((hw.chart v).region 0 M 0 N) K) :
-    (hw.torus M N).Poincare (fun _ ↦ ν) univ (2 * q ^ 4 * K) := by
-  refine hw.poincare_torus_of_quadrants ν (m := M / 2) (n := N / 2)
-    (by omega) (by omega) (by omega) (by omega) hq hK ?_ hp
+theorem cut_torus_of_areaRatio (hM : 2 ≤ M) (hN : 2 ≤ N)
+    (hV : 9 * k ≤ M * N)
+    (hratio : (hw.chart (0 : ZMod M × ZMod N)).AreaRatio hw.inv ν k q) :
+    ∃ v : ZMod M × ZMod N,
+      let A := (hw.chart (0 : ZMod M × ZMod N)).region 0 M 0 N
+      let B := (hw.chart v).region 0 M 0 N
+      A ∪ B = univ ∧ ∃ J ⊆ A ∩ B, ((hw.torus M N).marginal (fun _ ↦ ν) J).Cut A B (q ^ 4) := by
+  refine hw.cut_torus_of_quadrants ν (m := M / 2) (n := N / 2)
+    (by omega) (by omega) (by omega) (by omega) ?_
   intro i₀ i₁ j₀ j₁ hi hj
   apply hratio _ _ _ _ (by omega) (by omega)
   have h : M * N ≤ 9 * ((i₁ - i₀) * (j₁ - j₀)) := calc
@@ -143,6 +142,32 @@ theorem poincare_torus_of_areaRatio {K : ℝ} (hM : 2 ≤ M) (hN : 2 ≤ N)
       Nat.mul_le_mul (by omega) (by omega)
     _ = _ := by ring
   omega
+
+omit [ν.IsHaarMeasure] in
+/-- The two chart interiors cover all links with multiplicity at most two. -/
+theorem poincare_torus_of_areaRatio {K : ℝ} (hM : 2 ≤ M) (hN : 2 ≤ N)
+    (hV : 9 * k ≤ M * N) (hq : 1 ≤ q) (hK : 0 ≤ K)
+    (hratio : (hw.chart (0 : ZMod M × ZMod N)).AreaRatio hw.inv ν k q)
+    (hp : ∀ v : ZMod M × ZMod N,
+      (hw.torus M N).Poincare (fun _ ↦ ν) ((hw.chart v).region 0 M 0 N) K) :
+    (hw.torus M N).Poincare (fun _ ↦ ν) univ (2 * q ^ 4 * K) := by
+  obtain ⟨v, hu, J, hj, hc⟩ := hw.cut_torus_of_areaRatio ν hM hN hV hratio
+  obtain ⟨ha, hb⟩ := subset_inter_iff.mp hj
+  rw [← hu]
+  exact (hp 0).union_of_marginal (hp v) hK ha hb hc (one_le_pow₀ hq)
+
+omit [ν.IsHaarMeasure] in
+/-- The same cover combines two entropy bounds. -/
+theorem tensorizes_torus_of_areaRatio {K : ℝ} (hM : 2 ≤ M) (hN : 2 ≤ N)
+    (hV : 9 * k ≤ M * N) (hq : 1 ≤ q) (hK : 0 ≤ K)
+    (hratio : (hw.chart (0 : ZMod M × ZMod N)).AreaRatio hw.inv ν k q)
+    (hp : ∀ v : ZMod M × ZMod N,
+      (hw.torus M N).Tensorizes (fun _ ↦ ν) ((hw.chart v).region 0 M 0 N) K) :
+    (hw.torus M N).Tensorizes (fun _ ↦ ν) univ (2 * q ^ 4 * K) := by
+  obtain ⟨v, hu, J, hj, hc⟩ := hw.cut_torus_of_areaRatio ν hM hN hV hratio
+  obtain ⟨ha, hb⟩ := subset_inter_iff.mp hj
+  rw [← hu]
+  exact (hp 0).union_of_marginal (hp v) hK ha hb hc (one_le_pow₀ hq)
 
 /-- Only the initial path scan incurs a factor `r` from the original plaquette
 ratio. Each seam link costs a factor involving the *averaged* ratio `q`.
@@ -408,6 +433,35 @@ private def lineSymmetry (e : (ZMod M × ZMod N) × Bool) :
     exact MeasurePreserving.id ν
   invariant := hw.line_invariant e
 
+private theorem mem_line (e : (ZMod M × ZMod N) × Bool) : e ∈ line e := by
+  rcases e with ⟨⟨u, v⟩, _ | _⟩ <;> simp [line]
+
+private theorem line_eq {d e : (ZMod M × ZMod N) × Bool} (hd : d ∈ line e) :
+    line d = line e := by
+  rcases e with ⟨⟨u, v⟩, _ | _⟩ <;> rcases d with ⟨⟨i, j⟩, _ | _⟩ <;>
+    simp [line] at hd <;> subst_vars <;> rfl
+
+omit [CompactSpace G] [T2Space G] [SecondCountableTopology G] [IsProbabilityMeasure ν] in
+private theorem line_transitive {d e : (ZMod M × ZMod N) × Bool} (hd : d ∈ line e)
+    (x y : G) : ∃ g, (hw.lineSymmetry ν e).act d g x = y :=
+  ⟨y * x⁻¹, by simp [lineSymmetry, hd]⟩
+
+omit [CompactSpace G] [T2Space G] [SecondCountableTopology G] [IsProbabilityMeasure ν] in
+private theorem line_steps {D : ((ZMod M × ZMod N) × Bool → G) → ℝ}
+    {n : ℕ} {β c δ ε : ℝ} {V : Set G} (hβ : 0 ≤ β)
+    (hW : ∀ x, (hw.torus M N).val x = Real.exp (β * (c - D x)))
+    (hD : SmallChanges D V δ) (hδ : 0 ≤ δ) (hε : ↑(max M N) * δ ≤ ε)
+    (hr : ∀ g : G, ∃ l : List G, l.length = n ∧ l.prod = g ∧ ∀ t ∈ l, t ∈ V)
+    (e : (ZMod M × ZMod N) × Bool) :
+    (hw.lineSymmetry ν e).SmallSteps (hw.torus M N) (line e) n (Real.exp (β * ε)) := by
+  have hc := Nat.cast_le (α := ℝ) |>.mpr (card_line e)
+  refine (hw.lineSymmetry ν e).smallSteps_of_action hβ hW hD hδ
+    ((mul_le_mul_of_nonneg_right hc hδ).trans hε) ?_
+  intro g
+  obtain ⟨l, hl, hg, hv⟩ := hr g
+  refine ⟨l, hl, hg, fun t ht d hd x ↦ ?_⟩
+  simpa [lineSymmetry, hd, mul_comm t x, ← mul_assoc] using hv t ht
+
 /-- On an abelian torus, flat translations insert the missing links of the
 two seams. The side lengths enter only the cost of moving a whole line, which
 is compared with the planar bound by a maximum. -/
@@ -428,18 +482,53 @@ theorem poincare_torus_of_lines {D : ((ZMod M × ZMod N) × Bool → G) → ℝ}
   let σ := hw.lineSymmetry ν e
   have hm := (hw.line_subset e (fun h ↦ he (hs h))).trans (insert_subset_insert e hs)
   have hc := Nat.cast_le (α := ℝ) |>.mpr (card_line e)
-  have ht (x y : G) : ∃ g, σ.act e g x = y := by
-    have h : e ∈ line e := by rcases e with ⟨⟨u, v⟩, _ | _⟩ <;> simp [line]
-    exact ⟨y * x⁻¹, by simp [σ, lineSymmetry, h]⟩
+  have ht := hw.line_transitive ν (mem_line e)
   refine he (hmax e (mem_univ _) (σ.poincare_insert_of_smallSteps ν ht hm
-    (le_trans (by positivity) hK) h hn (L := Real.exp (β * ε)) ?_ ?_))
-  · refine σ.smallSteps_of_action hβ hW hD hδ ((mul_le_mul_of_nonneg_right hc hδ).trans hε) ?_
-    intro g
-    obtain ⟨l, hl, hg, hv⟩ := hr g
-    refine ⟨l, hl, hg, fun t ht d hd x ↦ ?_⟩
-    simpa [σ, lineSymmetry, hd, mul_comm t x, ← mul_assoc] using hv t ht
+    (le_trans (by positivity) hK) h hn (hw.line_steps ν hβ hW hD hδ hε hr e) ?_))
   refine le_trans ?_ hK
   gcongr
+
+/-- For entropy the cost of moving the lines is additive. Distinct links
+missing from one chart have disjoint line supports. -/
+theorem tensorizes_torus_of_lines {D : ((ZMod M × ZMod N) × Bool → G) → ℝ}
+    {n : ℕ} {β c δ ε K : ℝ} {V : Set G} (hM : 2 ≤ M) (hN : 2 ≤ N) (hβ : 0 ≤ β)
+    (hW : ∀ x, (hw.torus M N).val x = Real.exp (β * (c - D x)))
+    (hD : SmallChanges D V δ) (hδ : 0 ≤ δ) (hε : ↑(max M N) * δ ≤ ε)
+    (hn : 0 < n) (hr : ∀ g : G, ∃ l : List G, l.length = n ∧ l.prod = g ∧ ∀ t ∈ l, t ∈ V)
+    (hK : 0 ≤ K)
+    (hp : (hw.torus M N).Tensorizes (fun _ ↦ ν)
+      ((hw.chart (0 : ZMod M × ZMod N)).region 0 M 0 N) K) :
+    (hw.torus M N).Tensorizes (fun _ ↦ ν) univ
+      (K + (2 + 64 * (1 + 2 * Real.log (r ^ 2)) * n ^ 2 * ↑(max M N) * Real.exp (β * ε))) := by
+  have : ν.IsMulRightInvariant := RepFunctions.isMulRightInvariant_of_compactSpace ν
+  let A := (hw.chart (0 : ZMod M × ZMod N)).region 0 M 0 N
+  let I := univ \ A
+  have h₁ := one_le_pow₀ hw.one_le (n := 2)
+  have hl := Real.log_nonneg h₁
+  refine (hp.extend_of_increments hK (subset_univ _) I line (fun _ _ ↦ subset_univ _)
+    (K' := 2 + 64 * (1 + 2 * Real.log (r ^ 2)) * n ^ 2 * ↑(max M N) * Real.exp (β * ε))
+    (by positivity) ?_ (D := 1) ?_ ?_).mono (by simp)
+  · intro e _ d hd S hm F
+    have hc := Nat.cast_le (α := ℝ) |>.mpr (card_line e)
+    have h := (hw.lineSymmetry ν e).entropy_insert_of_smallSteps ν
+      (hw.line_transitive ν hd) hd hm h₁ (hw.cut_singleton_torus hM hN d) hn
+      (Real.exp_pos _).le (hw.line_steps ν hβ hW hD hδ hε hr e) F
+    refine h.trans (add_le_add le_rfl (mul_le_mul_of_nonneg_right ?_
+      (sum_nonneg fun _ _ ↦ Weight.entropy_nonneg _ _ _ _)))
+    gcongr
+  · intro d _
+    refine card_le_one.mpr ?_
+    intro e he f hf
+    obtain ⟨he, h₁⟩ := mem_filter.mp he
+    obtain ⟨hf, h₂⟩ := mem_filter.mp hf
+    have hem : e ∈ line f := by rw [← line_eq h₂, line_eq h₁]; exact mem_line e
+    exact (mem_insert.mp (hw.line_subset f (mem_sdiff.mp hf).2 hem)).resolve_right
+      (mem_sdiff.mp he).2
+  intro S hs hclose e _
+  by_cases he : e ∈ A
+  · exact hs he
+  exact hclose e (mem_sdiff.mpr ⟨mem_univ _, he⟩) e (mem_line e)
+    ((hw.line_subset e he).trans (insert_subset_insert e hs))
 
 end PlaquetteBounds
 
