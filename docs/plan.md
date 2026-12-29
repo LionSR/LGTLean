@@ -4215,6 +4215,11 @@ The ground space on the torus is the line spanned by the square root of the weig
   continuous observables gives the same bound on the entire spectrum above the simple
   torus ground state (`LGT.PlaquetteBounds.isGappedOperator_torus`). These general tools
   belong in QICLean.
+- Conditional entropy for strictly positive continuous densities obeys data processing
+  and the chain rule (`Net/HeatBathEntropy.lean`). For a transitive symmetry with support
+  `M`, adding one site while the rest of `M` is active increases the entropy by at most
+  its value on `M` (`LGT.HeatBath.Weight.Symmetry.entropy_insert`). This needs no
+  assumption on how different symmetries commute.
 - In `Gauge/PlanarHeatBathStar.lean` a gauge rotation inserts the fourth link incident to
   a vertex at inverse gap `16 R²`. A dual path visits every face. Haar averaging the
   next interior link removes each nonterminal face, so the quadratic chain estimate

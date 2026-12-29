@@ -144,6 +144,21 @@ omit [Fintype E] [DecidableEq E] [CompactSpace G] [T2Space G] [SecondCountableTo
 theorem fixed_of_off {f : C(E → G, ℝ)} (hf : Off M f) : σ.Fixed f :=
   fun h x ↦ hf fun i hi ↦ σ.fixed i hi h (x i)
 
+omit [Fintype E] [CompactSpace G] [T2Space G] [SecondCountableTopology G]
+  [BorelSpace G] [IsTopologicalGroup H] [∀ e, IsProbabilityMeasure (μ e)] in
+/-- For invariant functions, adding a single site in the support does not change the
+exterior algebra if the symmetry acts transitively there. -/
+theorem off_insert {e : E} (ht : ∀ a b, ∃ h, σ.act e h a = b)
+    (hm : M ⊆ insert e A) {g : C(E → G, ℝ)} (hfix : σ.Fixed g) (hg : Off A g) :
+    Off (insert e A) g := by
+  intro x y hxy
+  obtain ⟨h, hh⟩ := ht (x e) (y e)
+  refine (hfix h x).symm.trans (hg fun i hi ↦ ?_)
+  by_cases he : i = e
+  · subst i; exact hh
+  · have hi' : i ∉ insert e A := fun h ↦ (mem_insert.mp h).elim he hi
+    exact (σ.fixed i (fun h ↦ hi' (hm h)) _ _).trans (hxy i hi')
+
 omit [DecidableEq E] [CompactSpace G] [T2Space G] [SecondCountableTopology G]
   [BorelSpace G] [IsTopologicalGroup H] in
 theorem shift_preserving (h : H) :
@@ -289,14 +304,7 @@ theorem poincare_insert {e : E} (ht : ∀ a b, ∃ h, σ.act e h a = b)
   let g := σ.average ν f
   let u := f - g
   have hfix := σ.proj_fixed (σ.average_fixed ν f) A
-  have hoff : Off (insert e A) (W.proj μ A g) := by
-    intro x y hxy
-    obtain ⟨h, hh⟩ := ht (x e) (y e)
-    refine (hfix h x).symm.trans ((W.proj_off μ A g) fun i hi ↦ ?_)
-    by_cases he : i = e
-    · subst i; exact hh
-    · have hi' : i ∉ insert e A := fun h ↦ (mem_insert.mp h).elim he hi
-      exact (σ.fixed i (fun h ↦ hi' (hm h)) _ _).trans (hxy i hi')
+  have hoff := σ.off_insert ht hm hfix (W.proj_off μ A g)
   refine (W.energy_le μ f hoff).trans ?_
   rw [σ.sq_add ν f hfix]
   have hsum (S : Finset E) (hS : S ⊆ insert e A) (v : C(E → G, ℝ)) :
