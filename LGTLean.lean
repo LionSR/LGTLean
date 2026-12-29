@@ -2665,6 +2665,7 @@ import LGTLean.Net.QuasiLocalStar
 import LGTLean.Net.RandomCluster
 import LGTLean.Net.RankOneLie
 import LGTLean.Net.RayleighBounds
+import LGTLean.Net.RayleighSeparation
 import LGTLean.Net.RealSpectrumLimit
 import LGTLean.Net.RedundantInformation
 import LGTLean.Net.ReflectedProducts
@@ -3196,6 +3197,7 @@ import LGTLean.Reduction.BlochMatrix
 import LGTLean.Reduction.BlochMatrixLimit
 import LGTLean.Reduction.BlochMinimum
 import LGTLean.Reduction.BlochNearest
+import LGTLean.Reduction.BlochQuadraticMinimum
 import LGTLean.Reduction.BlochTransitive
 import LGTLean.Reduction.BlockEnergy
 import LGTLean.Reduction.BlockGauge
