@@ -1842,6 +1842,7 @@ import LGTLean.Models.YangMills.MesonStrings
 import LGTLean.Models.YangMills.ModulusEnergy
 import LGTLean.Models.YangMills.OnePlaquette
 import LGTLean.Models.YangMills.OpenChain
+import LGTLean.Models.YangMills.OrientedBandSymmetry
 import LGTLean.Models.YangMills.PairMatrix
 import LGTLean.Models.YangMills.PairSinglet
 import LGTLean.Models.YangMills.PairTrial
