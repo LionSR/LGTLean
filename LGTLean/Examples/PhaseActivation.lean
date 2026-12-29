@@ -142,28 +142,6 @@ namespace ConvexPhase
 
 variable {f : ℝ → ℝ}
 
-/-- The periodic action on the circle. -/
-def action (hf : ConvexPhase f) : C(Circle, ℝ) :=
-  ⟨phaseCost f, hf.continuous.comp
-    (continuous_arccos.comp (Complex.continuous_re.comp continuous_subtypeVal))⟩
-
-theorem action_one (hf : ConvexPhase f) : hf.action 1 = f 0 := by
-  change phaseCost f 1 = f 0
-  simp [phaseCost]
-
-theorem action_neg_one (hf : ConvexPhase f) : hf.action (-1) = f π := by
-  change phaseCost f (-1) = f π
-  simp [phaseCost]
-
-theorem action_nonneg (hf : ConvexPhase f) (h₀ : f 0 = 0) : 0 ≤ hf.action := fun z ↦
-  h₀.symm.le.trans (hf.mono (by rw [abs_zero]; exact abs_nonneg _))
-
-theorem action_deriv (hf : ConvexPhase f) (hd : HasDerivAt f 0 0) :
-    HasDerivAt (fun t ↦ hf.action (Circle.exp t)) 0 0 := by
-  apply hd.congr_of_eventuallyEq
-  filter_upwards [Ioo_mem_nhds (neg_lt_zero.mpr pi_pos) pi_pos] with t ht
-  exact hf.phaseCost_exp (abs_le.mpr ⟨ht.1.le, ht.2.le⟩)
-
 /-- For an even convex lift, one half-turn shared equally between two
 phases has the lowest possible cost for a jump between windings. -/
 theorem pairBarrier (hf : ConvexPhase f) : PairBarrier hf.action (2 * f (π / 2)) := by

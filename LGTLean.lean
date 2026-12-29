@@ -2261,6 +2261,7 @@ import LGTLean.Net.HeatBathHamiltonian
 import LGTLean.Net.HeatBathL2
 import LGTLean.Net.HeatBathMotion
 import LGTLean.Net.HeatBathRates
+import LGTLean.Net.HeatBathSlice
 import LGTLean.Net.HeatBathSymmetry
 import LGTLean.Net.HeightMoves
 import LGTLean.Net.HeightRecursion

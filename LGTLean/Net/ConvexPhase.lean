@@ -10,6 +10,7 @@ import Mathlib.Analysis.Convex.Mul
 import Mathlib.Analysis.Convex.Slope
 import Mathlib.Analysis.SpecialFunctions.Complex.Circle
 import Mathlib.Tactic
+import Mathlib.Topology.ContinuousMap.Ordered
 
 /-!
 # Phase slips for convex costs on lifted angles
@@ -27,7 +28,7 @@ The proof compares slopes of secants, including for nonsmooth costs.
 
 noncomputable section
 
-open Finset Real
+open Finset Real Filter Topology
 
 namespace LGT.AngleModel
 
@@ -134,6 +135,28 @@ theorem phaseCost_arg (h : ConvexPhase f) (z : Circle) : phaseCost f z = f (z : 
 theorem phaseCost_exp (h : ConvexPhase f) (ht : |t| ≤ π) :
     phaseCost f (Circle.exp t) = f t := by
   rw [phaseCost, principal_exp _ ht, h.map_abs]
+
+/-- The periodic action on the circle. -/
+def action (hf : ConvexPhase f) : C(Circle, ℝ) :=
+  ⟨phaseCost f, hf.continuous.comp
+    (continuous_arccos.comp (Complex.continuous_re.comp continuous_subtypeVal))⟩
+
+theorem action_one (hf : ConvexPhase f) : hf.action 1 = f 0 := by
+  change phaseCost f 1 = f 0
+  simp [phaseCost]
+
+theorem action_neg_one (hf : ConvexPhase f) : hf.action (-1) = f π := by
+  change phaseCost f (-1) = f π
+  simp [phaseCost]
+
+theorem action_nonneg (hf : ConvexPhase f) (h₀ : f 0 = 0) : 0 ≤ hf.action := fun z ↦
+  h₀.symm.le.trans (hf.mono (by rw [abs_zero]; exact abs_nonneg _))
+
+theorem action_deriv (hf : ConvexPhase f) (hd : HasDerivAt f 0 0) :
+    HasDerivAt (fun t ↦ hf.action (Circle.exp t)) 0 0 := by
+  apply hd.congr_of_eventuallyEq
+  filter_upwards [Ioo_mem_nhds (neg_lt_zero.mpr pi_pos) pi_pos] with t ht
+  exact hf.phaseCost_exp (abs_le.mpr ⟨ht.1.le, ht.2.le⟩)
 
 theorem phaseCost_exp_le (h : ConvexPhase f) (t : ℝ) : phaseCost f (Circle.exp t) ≤ f t := by
   rcases le_total |t| π with ht | ht
@@ -408,7 +431,6 @@ theorem slipDepth_bounds (h : ConvexPhase f) (hm : 0 < m) (hn : 2 * m ≤ n)
       uniformCost, uniformCost, zero_div, limitingDepth]
     linarith only [h.tangent_le hn' pi_pos]
 
-open Filter Topology
 
 /-- Thermodynamic limit of the *geometric depth*, uniformly in the
 background phase. The temperature limit needed for the rates at fixed

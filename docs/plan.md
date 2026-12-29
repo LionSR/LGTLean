@@ -4567,6 +4567,11 @@ The ground space on the torus is the line spanned by the square root of the weig
   whose integration leaves a flat marginal. The ratio enters only
   after averaging. `BlockEntropy.transfer` projects the inequality
   through a continuous map preserving the reference mean.
+- `Net/HeatBathSlice.lean` lifts tensorization and angular log-Sobolev
+  inequalities on embedded coordinate sets from arbitrary fixed exterior
+  spins with unchanged constants. `Landscape.compact_lower` provides a
+  common prefactor for compact families of actions with uniform
+  communication heights, for every fixed positive slack in the exponent.
 - Independent finite-volume estimates remain available in `Net/ConvolutionPower.lean`,
   `Net/ConditionalProjection.lean`, `Net/OverlapMixing.lean`, `Net/HeatBath.lean`,
   `Gauge/RectangleIntegration.lean` and `Gauge/PlanarChart.lean`. They include the
