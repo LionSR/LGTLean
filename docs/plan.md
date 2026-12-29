@@ -4612,6 +4612,15 @@ The ground space on the torus is the line spanned by the square root of the weig
   the multiplicative distortion of each phase weight, and the constants
   are independent of graph size, backgrounds, $B$, $d$ and coupling.
   `phase_relaxation` also gives the explicit excess at any chosen width.
+- [x] `ConvexPhase.tendsto_log_growing_rates` matches these exponents
+  to the winding tests. Along every filter where coupling and vertex
+  count both tend to infinity, connected graphs of subexponential maximum
+  degree and subexponential local distortion have logarithmic rates
+  `−2 f(π/2)` for the heat-bath gap, tensorization and modified
+  log-Sobolev, and `−f(π)` for the angular gap and log-Sobolev rate.
+  `Villain.tendsto_log_growing_torus_rates` gives `−π²/4` and `−π²/2`
+  on arbitrary growing periodic rectangles, including gauge-invariant
+  angular tests. These are classical relaxation rates per link.
 - Independent finite-volume estimates remain available in `Net/ConvolutionPower.lean`,
   `Net/ConditionalProjection.lean`, `Net/OverlapMixing.lean`, `Net/HeatBath.lean`,
   `Gauge/RectangleIntegration.lean` and `Gauge/PlanarChart.lean`. They include the

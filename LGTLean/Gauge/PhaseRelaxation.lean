@@ -174,3 +174,21 @@ theorem rates_of_phase_relaxation
     fun θ hθ ↦ (ht.entropyRate_spec hK hθ).2.1, by linarith [inv_pos.mpr hL], hh⟩
 
 end LGT.Lattice
+
+namespace LGT
+
+/-- The degree counts incidences with multiplicity, including two
+incidences for a loop when a side of the torus has length one. -/
+theorem dualTorus_linkDegree {M N : ℕ} [NeZero M] [NeZero N] (v : ZMod M × ZMod N) :
+    (dualTorus M N).linkDegree univ v = 4 := by
+  have hs : {e ∈ (univ : Finset ((ZMod M × ZMod N) × Bool)) | (dualTorus M N).src e = v} =
+      ({((v.1, v.2 + 1), false), (v, true)} : Finset _) := by
+    ext ⟨⟨x, y⟩, s⟩
+    cases s <;> simp [dualTorus, Prod.ext_iff, sub_eq_iff_eq_add]
+  have ht : {e ∈ (univ : Finset ((ZMod M × ZMod N) × Bool)) | (dualTorus M N).dst e = v} =
+      ({((v.1 + 1, v.2), true), (v, false)} : Finset _) := by
+    ext ⟨⟨x, y⟩, s⟩
+    cases s <;> simp [dualTorus, Prod.ext_iff, sub_eq_iff_eq_add]
+  rw [Lattice.linkDegree, hs, ht, card_pair (by simp), card_pair (by simp)]
+
+end LGT

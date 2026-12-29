@@ -3,7 +3,6 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
-import LGTLean.Examples.CircleLangevin
 import LGTLean.Examples.PhaseActivation
 import LGTLean.Examples.VillainApproximation
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
@@ -15,8 +14,9 @@ Compare the periodized Gaussian with the nearest image *multiplicatively*,
 including at the branch cut. The worst ratio occurs at a half turn and
 tends to two. At fixed volume this transfers both exact activation
 energies from the squared geodesic action to the Villain measure.
-A separate winding estimate bounds all rates from above uniformly on
-growing graphs, with arbitrary background and arbitrary aspect ratio.
+Together with uniform block estimates this identifies both activation
+exponents for arbitrary joint growth of coupling and volume on periodic
+lattices, without an aspect ratio condition.
 -/
 
 noncomputable section
@@ -363,11 +363,7 @@ variable {M N : ℕ} [NeZero M] [NeZero N]
 
 theorem phaseTests_subset_gaugeInvariant :
     fiberTests ((dualTorus M N).phaseField 1) ⊆ gaugeInvariant M N := by
-  intro f hf k x
-  apply hf
-  funext v
-  simp only [Lattice.phaseField, dualTorus_divergence, GroupElement.holonomy_gaugeAct,
-    mul_comm (k v), mul_inv_cancel_right]
+  exact AngleModel.phaseTests_subset_gaugeInvariant 1
 
 theorem torus_scales (hγ : ∀ i, 0 < γ i) (hb : Tendsto γ l atTop) :
     Scales ((dualTorus M N).phaseAction 1 manton_convex)
@@ -441,6 +437,33 @@ theorem uniform_torus_upper {ε : ℝ} (hε : 0 < ε) :
   rwa [he, graph_dualTorus] at h
 
 end Torus
+
+/-- **Two distinct activation energies in a joint limit.**
+One independent clock per link, or one squared angular derivative
+per link. The coupling and plaquette count tend to infinity at arbitrary
+relative speeds, including trajectories of constant physical area. -/
+theorem tendsto_log_growing_torus_rates
+    {M N : ι → ℕ} [∀ i, NeZero (M i)] [∀ i, NeZero (N i)]
+    (hγ : ∀ i, 0 < γ i) (hb : Tendsto γ l atTop)
+    (hn : Tendsto (fun i ↦ M i * N i) l atTop)
+    {θ : ℝ} (hθ : 0 ≤ θ)
+    {S : ∀ i, Set C((ZMod (M i) × ZMod (N i)) × Bool → Circle, ℝ)}
+    (hS : ∀ᶠ i in l, CircleHeatBath.gaugeInvariant (M i) (N i) ⊆ S i)
+    (hs : ∀ᶠ i in l, ∀ g ∈ S i, ∀ c, ContinuousMap.const _ c + g ∈ S i) :
+    let W := fun i ↦ (plaquette (hγ i)).torus (M i) (N i)
+    let j := 𝓝 (-(π ^ 2 / 4))
+    let g := 𝓝 (-(π ^ 2 / 2))
+    Tendsto (fun i ↦ log ((W i).gapL2 (fun _ ↦ ν)) / γ i) l j ∧
+    Tendsto (fun i ↦ log ((W i).entropyRate (fun _ ↦ ν) univ θ) / γ i) l j ∧
+    Tendsto (fun i ↦ log ((W i).gradientGap ν (S i)) / γ i) l g ∧
+    Tendsto (fun i ↦ log ((W i).gradientEntropyRate ν (S i)) / γ i) l g := by
+  have h := manton_convex.tendsto_log_growing_torus_rates (by simp [mantonCost])
+    manton_deriv ν (M := M) (N := N) (b := fun _ ↦ 3)
+    (W := fun i ↦ (plaquette (hγ i)).torus (M i) (N i))
+    hb hn (hb.const_div_atTop _) ((hb.eventually (eventually_ge_atTop 1)).mono
+      fun _ h ↦ ⟨_, phaseBounds h, fun _ ↦ rfl⟩) hθ hS hs
+  rw [show 2 * mantonCost (π / 2) = π ^ 2 / 4 by unfold mantonCost; ring] at h
+  exact h
 
 end Villain
 
