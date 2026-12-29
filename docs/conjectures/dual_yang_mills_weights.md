@@ -1,9 +1,10 @@
 # Signs of the dual weights of pure Yang–Mills theory
 
-**Status: refuted.** Proved in Lean for every `SU(N)`, `N ≥ 2`, on every periodic lattice of dimension
-`d ≥ 4` and extent `L ≥ 3`: some `W(n, n̄)` equals `-N^{-33}`, so some term `W(n, n̄, λ)` is negative. Proved in
-Lean for `U(2)` and `SU(2)` and `d ≥ 3`: some term `W(n, n̄, λ)` equals `-2^{-17}`. The same for `U(3)`, `U(4)`,
-`U(5)` with four cubes is a paper argument with a numerical check.
+**Status.** For `N ≥ 2` and `L ≥ 3`, the average sign is exponentially small in
+volume at every fixed positive coupling for both `SU(N)` and `U(N)` after contraction in `d ≥ 4`
+and with representation labels in `d ≥ 3`.
+In three dimensions every outward boundary of a set of cubes has a strictly positive
+contracted `SU(N)` weight. See [the bounds and proofs](../new-results/dual_weight_bounds.md).
 
 | Statement | Declaration in `LGTLean/DualWeights/` |
 |---|---|
@@ -15,13 +16,17 @@ Lean for `U(2)` and `SU(2)` and `d ≥ 3`: some term `W(n, n̄, λ)` equals `-2^
 | `W(n, n̄) = -N^{-33}` for all `N ≥ 2` | `weight_occupation` |
 | `SU(2)`, `SU(3)`, with occupation numbers `0` and `1` | `exists_weight_two`, `exists_weight_three` |
 | Not all `W(n, n̄)` are nonnegative | `not_weight_nonneg` |
-
 | The irreducible representations as blocks of the group algebra; they sum to `1` | `Block`, `sum_block` |
 | `W(n, n̄, λ)` of equation `final_form`, for `SU(N)` and `U(N)` | `resolvedWeight`, `unitaryResolvedWeight` |
 | `∑_λ W(n, n̄, λ) = W(n, n̄)` for `SU(N)` | `sum_resolvedWeight` |
 | Some `W(n, n̄, λ)` is negative, `SU(N)`, `N ≥ 2`, `d ≥ 4` | `exists_resolvedWeight_neg` |
 | `W(n, n̄, λ) = -2^{-17}`, `SU(2)`, `d ≥ 3`, occupation numbers `0` and `1` | `resolvedWeight_cubes` |
 | The same for `U(2)` | `unitaryResolvedWeight_cubes` |
+| After contraction, `-4/(N^{26}(N²-1))` for both groups in `d ≥ 4` | `DoubleDisc.weight_faces`, `DoubleDisc.balanced`, `unitaryWeight_eq` |
+| After contraction, `-4/(N^{34}(N²-1))` with 38 distinct plaquettes | `DoubleDisc.exists_negative` |
+| One contact, `-binom(N,2) N^{-21}` for both groups, `d ≥ 3` | `Pinch.exists_negative`, `Pinch.resolved_occupation`, `Pinch.unitary_eq` |
+| Exponential decay with volume at fixed `β > 0` | `exists_averageSign_rate`, `exists_resolvedAverageSign_rate` |
+| Positive two-state contraction of outward cubical boundaries | `Cubical.boundary_formula`, `Cubical.weight_boundary_pos` |
 
 No declaration uses an axiom besides `propext`, `Classical.choice` and `Quot.sound`. The definition of
 `W(n, n̄, λ)` inserts the central projector of `λ_ℓ` at every link. That this is the sum over `a_ℓ, b_ℓ` printed in
@@ -75,7 +80,11 @@ For `U(N)`, `N ≥ 2`, take instead `n̄ = 2` on a disc `D` of `F ≥ 2` plaquet
 
 `W = N^{1 - |S|} (d_2^{1-F} - d_{11}^{1-F}) < 0`, `d_2 = N(N+1)/2`, `d_{11} = N(N-1)/2`,
 
-since `tr(C²) = s_2 - s_{11}` and `d_2 > d_{11}`. This case was not evaluated on an explicit surface.
+since `tr(C²) = s_2 - s_{11}` and `d_2 > d_{11}`. The [two-plaquette construction](../new-results/dual_weight_bounds.md)
+realizes this proposal for `F = 2` in Lean. It uses a new sheet with 26 faces in place of
+the 34-face one. Both the charge cancellation and the full weight are verified, and
+the result holds for `SU(N)` too. Replacing one layer of the filling by two caps gives
+the binary example at every rank.
 
 ## Exact evaluation
 
@@ -129,22 +138,26 @@ the smallest ratio `0.998`: about 600 000 steps with occupation numbers up to 2 
 repeated visits and steps skipped for their size included. The terms are those of the expansion of the
 plaquette traces in characters, and some of them are negative. 
 
-A second search used `SU(2)` with occupation numbers `0` and `1` on larger boxes. The occupied plaquettes are then
-the boundary of a set of cubes, and every link has two or four of them. The integral over a link with four is a
+A second search used `SU(2)` with occupation numbers `0` and `1` on larger boxes. The occupied plaquettes were
+taken to be the boundary of a set of cubes, so every occupied link has two or four of them. The integral over a link with four is a
 combination of two pairings, so `W` is a contraction of tensors with bonds of dimension two; it was evaluated in
 floating point, without sampling error. An annealing search that lowers `W` relative to the contraction with
 absolute values met only `W > 0`: 54 000 steps on `2³` cubes, 15 000 on `3³` and 13 000 on `4³`, repeated visits
 included. In 20 random sets of cubes in the `4³` box `W` was a power of two within rounding. This is not general:
-for the checkerboard of 32 cubes `W = 2^{-127.927}`. No proof of positivity was found.
+for the checkerboard of 32 cubes `W ≈ 2^{-127.927}`. The [positive two-state contraction](../new-results/dual_weight_bounds.md)
+now proves strict positivity for that entire class of cubical boundaries, at every rank for
+outward orientations, and at rank two for arbitrary orientations.
 
 Whether `W(n, n̄) ≥ 0` holds for `d = 3` is open,
 and with it the claim "after contracting the tensor network" in three dimensions.
 
 ## Consequences and limits
 
-- Pure Yang–Mills theory in this representation has negative terms in four dimensions, before and after the
-  contraction over `λ`. They appear at order `β^{34}` or lower; the order is not claimed to be minimal, and
-  nothing is said about how severe the sign problem is.
+- The 34-face projective plane with its disc has total order `N + 32` for `SU(N)`.
+  The balanced sheet has order 30 for both groups or 38 with binary occupation.
+  The five-cube example has order 22 at every rank with the labels retained.
+  None of these orders is asserted to be minimal. The volume bounds hold at every fixed
+  `β > 0` and concern these choices of variables.
 - The argument for `W(n, n̄)` needs a one-sided curve on a surface that is embedded up to touching at sites. In three
   dimensions a projective plane does not embed.
 

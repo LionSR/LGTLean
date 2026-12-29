@@ -4072,6 +4072,13 @@ volume (the library's own statements; the question is in the outlook of 2110.069
 - [x] `DualWeights/`: the strong coupling expansion of pure `SU(N)` Yang–Mills theory has negative
   weights `W(n, n̄)` for all `N ≥ 2` and `d ≥ 4`, and negative terms `W(n, n̄, λ)` for `U(2)` and
   `SU(2)` and `d ≥ 3`, against arXiv:1811.02817 and arXiv:1911.08389 (Euclidean); self-contained, record in `docs/conjectures/dual_yang_mills_weights.md`
+- [x] `DualWeights/ResolvedSign.lean`, `DualWeights/ContractedSign.lean`: exponential decay of the
+  Wilson average sign at each fixed positive coupling, for every rank with link labels in
+  `SU(N)` and `U(N)` in `d ≥ 3` and after summing the labels for both groups in `d ≥ 4`.
+  `DualWeights/DoubleDiscWeights.lean` gives a common binary counterexample at every rank.
+  `DualWeights/CubicalBoundary.lean`, `CubicalLowerBound.lean`, `CubicalUpperBound.lean`:
+  positive two-state contraction and sharp area exponents for outward cubical boundaries
+  in three dimensions. See [the proofs and limits](new-results/dual_weight_bounds.md).
 - [x] `DualWeights/ScalarBaryons.lean`, `DualWeights/ScalarMesons.lean`: scalar QCD at strong coupling
   with `N_f ≥ 4` flavors has a negative weight for flavor-dependent exponents, against the conjecture of arXiv:1710.08243
   (Euclidean); self-contained, record in `docs/conjectures/positivity_claims.md`

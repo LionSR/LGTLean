@@ -40,7 +40,7 @@ section Measure
 /-- The trace of an element of `SU(N)`. -/
 noncomputable def tr (g : SU N) : ℂ := (g : Matrix (Fin N) (Fin N) ℂ).trace
 
-theorem continuous_tr : Continuous (tr : SU N → ℂ) := continuous_subtype_val.matrix_trace
+theorem continuous_tr : Continuous (tr : SU N → ℂ) := continuous_subtypeVal.matrix_trace
 
 theorem tr_mul_comm (g h : SU N) : tr (g * h) = tr (h * g) := Matrix.trace_mul_comm _ _
 
@@ -212,41 +212,45 @@ theorem integral_merge (hN : 2 ≤ N) (hφ : φ.Injective) (x : α × Bool) {A B
     exact integral_merge_aux hN hφ e hB hA hG hGe
   · exact integral_merge_aux hN hφ e hA hB hG hGe
 
-/-- The check of a sequence of gluings. The word `w` is joined with the words of the list, in this
-order, along the given letters, and the result is to be the word `c c`. The letter used in a step
-occurs, up to its sign, once in each of the two words, not in the words still to come, and not
-in `c`. -/
-def glues (c : List (α × Bool)) :
+/-- Check a sequence of gluings ending at the word `target`. Each merged link must
+occur once in each of the two words with opposite signs, and neither in the
+remaining words nor among the links used by an external integrand. -/
+def gluesTo (target : List (α × Bool)) (keep : List α) :
     List (α × Bool) → List (List (α × Bool) × (α × Bool)) → Bool
-  | w, [] => w = c ++ c
+  | w, [] => w = target
   | w, (q, x) :: P =>
       x ∈ w && (x.1, !x.2) ∈ q && x.1 ∉ (cut x w).map Prod.fst &&
         x.1 ∉ (cut (x.1, !x.2) q).map Prod.fst && P.all (fun p ↦ x.1 ∉ p.1.map Prod.fst) &&
-        x.1 ∉ c.map Prod.fst && glues c (FreeGroup.reduce (cut x w ++ cut (x.1, !x.2) q)) P
+        x.1 ∉ keep && gluesTo target keep (FreeGroup.reduce (cut x w ++ cut (x.1, !x.2) q)) P
 
-/-- A checked sequence of gluings. -/
-theorem integral_glue (hN : 2 ≤ N) (hφ : φ.Injective) (c : List (α × Bool)) (m : ℕ)
-    (P : List (List (α × Bool) × (α × Bool))) (w : List (α × Bool)) (h : glues c w P = true) :
-    ∫ U, loop (U ∘ φ) w * ((P.map fun p ↦ loop (U ∘ φ) p.1).prod * loop (U ∘ φ) c ^ m)
+/-- The original check for a disc whose boundary traverses the same curve twice. -/
+def glues (c : List (α × Bool)) := gluesTo (c ++ c) (c.map Prod.fst)
+
+/-- Checked gluing with an arbitrary continuous integrand on the protected links. -/
+theorem integral_glue_with (hN : 2 ≤ N) (hφ : φ.Injective) (target : List (α × Bool))
+    (keep : List α) (P : List (List (α × Bool) × (α × Bool))) (w : List (α × Bool))
+    (h : gluesTo target keep w P = true) {F : (α → SU N) → ℂ} (hF : Continuous F)
+    (hu : ∀ e, e ∉ keep → ∀ V g, F (Function.update V e g) = F V) :
+    ∫ U, loop (U ∘ φ) w * ((P.map fun p ↦ loop (U ∘ φ) p.1).prod * F (U ∘ φ))
         ∂linkMeasure N E =
       (N : ℂ)⁻¹ ^ P.length *
-        ∫ U, loop (U ∘ φ) (c ++ c) * loop (U ∘ φ) c ^ m ∂linkMeasure N E := by
+        ∫ U, loop (U ∘ φ) target * F (U ∘ φ) ∂linkMeasure N E := by
   induction P generalizing w with
   | nil =>
-    have hw : w = c ++ c := by simpa [glues] using h
+    have hw : w = target := by simpa [gluesTo] using h
     simp [hw]
   | cons p P ih =>
     obtain ⟨q, x⟩ := p
-    simp only [glues, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true] at h
+    simp only [gluesTo, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true] at h
     obtain ⟨⟨⟨⟨⟨⟨hw, hq⟩, h1⟩, h2⟩, h3⟩, h4⟩, h5⟩ := h
     have hG : Continuous fun V : α → SU N ↦
-        (P.map fun p ↦ loop V p.1).prod * loop V c ^ m :=
-      (continuous_list_prod _ fun p _ ↦ continuous_loop p.1).mul ((continuous_loop c).pow m)
+        (P.map fun p ↦ loop V p.1).prod * F V :=
+      (continuous_list_prod _ fun p _ ↦ continuous_loop p.1).mul hF
     have hGe (V : α → SU N) (g : SU N) :
         (P.map fun p ↦ loop (Function.update V x.1 g) p.1).prod *
-          loop (Function.update V x.1 g) c ^ m =
-        (P.map fun p ↦ loop V p.1).prod * loop V c ^ m := by
-      rw [loop_update V g h4,
+          F (Function.update V x.1 g) =
+        (P.map fun p ↦ loop V p.1).prod * F V := by
+      rw [hu x.1 h4 V g,
         List.map_congr_left fun p hp ↦ loop_update V g (h3 p hp)]
     have key := integral_merge (E := E) hN hφ x h1 h2 hG hGe
     simp only [loop_cut _ hw, loop_cut _ hq] at key
@@ -258,6 +262,17 @@ theorem integral_glue (hN : 2 ≤ N) (hφ : φ.Injective) (c : List (α × Bool)
     simp only [loop]
     rw [ih', pow_succ']
     ring
+
+/-- A checked sequence of gluings. -/
+theorem integral_glue (hN : 2 ≤ N) (hφ : φ.Injective) (c : List (α × Bool)) (m : ℕ)
+    (P : List (List (α × Bool) × (α × Bool))) (w : List (α × Bool)) (h : glues c w P = true) :
+    ∫ U, loop (U ∘ φ) w * ((P.map fun p ↦ loop (U ∘ φ) p.1).prod * loop (U ∘ φ) c ^ m)
+        ∂linkMeasure N E =
+      (N : ℂ)⁻¹ ^ P.length *
+        ∫ U, loop (U ∘ φ) (c ++ c) * loop (U ∘ φ) c ^ m ∂linkMeasure N E := by
+  exact integral_glue_with hN hφ (c ++ c) (c.map Prod.fst) P w h
+    (F := fun V ↦ loop V c ^ m) ((continuous_loop c).pow m)
+    fun _ he V g ↦ congrArg (· ^ m) (loop_update V g he)
 
 omit [DecidableEq α] in
 /-- The integral which remains after the gluing. -/
