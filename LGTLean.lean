@@ -462,9 +462,11 @@ import LGTLean.Examples.IsingBoundary.TorusVariance
 import LGTLean.Examples.IsingBoundary.UniformEven
 import LGTLean.Examples.IsingBoundary.Variance
 import LGTLean.Examples.IsingBoundary.Walk
+import LGTLean.Examples.IsingColumnCriterion
 import LGTLean.Examples.IsingCriterionPhase
 import LGTLean.Examples.IsingCriticalFlux
 import LGTLean.Examples.IsingEvenGap
+import LGTLean.Examples.IsingExitThreshold
 import LGTLean.Examples.IsingFieldTrace
 import LGTLean.Examples.IsingFluxTension
 import LGTLean.Examples.IsingGauge
@@ -961,6 +963,7 @@ import LGTLean.Examples.Z2Square.CircuitFidelity
 import LGTLean.Examples.Z2Square.ClassicalModel
 import LGTLean.Examples.Z2Square.ConfigTrace
 import LGTLean.Examples.Z2Square.CriticalPoint
+import LGTLean.Examples.Z2Square.CriticalRatio
 import LGTLean.Examples.Z2Square.CriticalUpperBound
 import LGTLean.Examples.Z2Square.DualDecay
 import LGTLean.Examples.Z2Square.DualFourier
