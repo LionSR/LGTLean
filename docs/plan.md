@@ -4384,7 +4384,12 @@ The ground space on the torus is the line spanned by the square root of the weig
   For all `β ≥ 0` and both sides at least two, the gradient gap
   is at least `exp(−2β)/(2π² 10⁸(1+β))`
   (`CircleHeatBath.gradient_poincare`). The regularized total charge is
-  gauge invariant (`CircleHeatBath.totalCharge_gauge`).
+  gauge invariant (`CircleHeatBath.totalCharge_gauge`). Cut it off at action
+  `2 − 1/(β + 1)`. Differentiating gives the difference of two slopes per
+  link, both equal to one below the cutoff. In the cutoff layer the squared
+  slope costs order `1+β`. The sign-reversal bound then gives angular energy
+  per link at most `C (1+β) exp(−2β)` in the normalized law for a universal
+  constant (`CircleHeatBath.exists_charge_gradient`).
 - Independent finite-volume estimates remain available in `Net/ConvolutionPower.lean`,
   `Net/ConditionalProjection.lean`, `Net/OverlapMixing.lean`, `Net/HeatBath.lean`,
   `Gauge/RectangleIntegration.lean` and `Gauge/PlanarChart.lean`. They include the
