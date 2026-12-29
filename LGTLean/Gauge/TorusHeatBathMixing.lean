@@ -38,6 +38,106 @@ namespace PlaquetteBounds
 
 variable {w : G → ℝ} {a r : ℝ} (hw : PlaquetteBounds w a r)
 
+private theorem split_disjoint {s t : ℕ} : Disjoint (Ico 0 s) (Ico s t) := by
+  refine disjoint_left.mpr fun p hp hp' ↦ ?_
+  exact (mem_Ico.mp hp).2.not_ge (mem_Ico.mp hp').1
+
+omit [ν.IsHaarMeasure] in
+/-- Cut along two different rows and columns. Their common interior contains
+all four open subrectangles. It is enough to bound the partition ratios there
+and to have a local Poincaré bound on both cuts. -/
+theorem poincare_torus_of_quadrants {m n : ℕ} {K : ℝ}
+    (hm : 0 < m) (hm' : m < M) (hn : 0 < n) (hn' : n < N)
+    (hq : 1 ≤ q) (hK : 0 ≤ K)
+    (hratio : ∀ i₀ i₁ j₀ j₁, (i₀ = 0 ∧ i₁ = m ∨ i₀ = m ∧ i₁ = M) →
+      (j₀ = 0 ∧ j₁ = n ∨ j₀ = n ∧ j₁ = N) →
+      (hw.chart (0 : ZMod M × ZMod N)).RegionRatio hw.inv ν i₀ i₁ j₀ j₁ q)
+    (hp : ∀ v : ZMod M × ZMod N,
+      (hw.torus M N).Poincare (fun _ ↦ ν) ((hw.chart v).region 0 M 0 N) K) :
+    (hw.torus M N).Poincare (fun _ ↦ ν) univ (2 * q ^ 4 * K) := by
+  let C := hw.chart (0 : ZMod M × ZMod N)
+  let A := C.region 0 M 0 N
+  let B := (hw.chart ((m : ZMod M), (n : ZMod N))).region 0 M 0 N
+  have hs : A ∪ B = univ := by
+    apply eq_univ_of_forall
+    rintro ⟨⟨x, y⟩, _ | _⟩
+    · rw [mem_union]
+      by_cases hy : y = 0
+      · right
+        apply (horizontal_mem_torusChart_region hw.central _ _).mpr
+        change y ≠ (n : ZMod N)
+        rw [hy]
+        exact fun he ↦ hn.ne (by simpa [ZMod.val_natCast_of_lt hn'] using congrArg ZMod.val he)
+      exact .inl ((horizontal_mem_torusChart_region hw.central _ _).mpr hy)
+    · rw [mem_union]
+      by_cases hx : x = 0
+      · right
+        apply (vertical_mem_torusChart_region hw.central _ _).mpr
+        change x ≠ (m : ZMod M)
+        rw [hx]
+        exact fun he ↦ hm.ne (by simpa [ZMod.val_natCast_of_lt hm'] using congrArg ZMod.val he)
+      exact .inl ((vertical_mem_torusChart_region hw.central _ _).mpr hx)
+  have hsub (i₀ i₁ j₀ j₁ : ℕ)
+      (hi : i₀ = 0 ∧ i₁ = m ∨ i₀ = m ∧ i₁ = M)
+      (hj : j₀ = 0 ∧ j₁ = n ∨ j₀ = n ∧ j₁ = N) :
+      C.region i₀ i₁ j₀ j₁ ⊆ A ∩ B := by
+    intro e he
+    rcases C.exists_of_mem_region he with ⟨u, v, h, rfl⟩ | ⟨u, v, h, rfl⟩
+    · have hv : v < N := by omega
+      refine mem_inter.mpr ⟨(C.h_mem_region le_rfl le_rfl (by omega) hv.le).mpr (by omega), ?_⟩
+      apply (horizontal_mem_torusChart_region hw.central _ _).mpr
+      change 0 + (v : ZMod N) ≠ (n : ZMod N)
+      rw [zero_add, ne_eq, ZMod.natCast_eq_natCast_iff', Nat.mod_eq_of_lt hv, Nat.mod_eq_of_lt hn']
+      omega
+    · have hu : u < M := by omega
+      refine mem_inter.mpr ⟨(C.v_mem_region le_rfl le_rfl hu.le (by omega)).mpr (by omega), ?_⟩
+      apply (vertical_mem_torusChart_region hw.central _ _).mpr
+      change 0 + (u : ZMod M) ≠ (m : ZMod M)
+      rw [zero_add, ne_eq, ZMod.natCast_eq_natCast_iff', Nat.mod_eq_of_lt hu, Nat.mod_eq_of_lt hm']
+      omega
+  have half (i₀ i₁ : ℕ) (hi : i₀ = 0 ∧ i₁ = m ∨ i₀ = m ∧ i₁ = M) :
+      ∃ J ⊆ A ∩ B, C.IntegratedRatio hw.inv ν (Ico i₀ i₁ ×ˢ range N) J (q * q) := by
+    have hi' : i₁ ≤ M := by omega
+    have h₁ := (hratio i₀ i₁ 0 n hi (.inl ⟨rfl, rfl⟩)).integrated C hw.inv ν hi' hn'.le
+    have h₂ := (hratio i₀ i₁ n N hi (.inr ⟨rfl, rfl⟩)).integrated C hw.inv ν hi' le_rfl
+    have h := h₁.union C hw.inv ν h₂ (disjoint_product.mpr (.inr split_disjoint))
+    rw [← product_union, Ico_union_Ico_eq_Ico (Nat.zero_le _) hn'.le, ← range_eq_Ico] at h
+    exact ⟨_, union_subset (hsub _ _ _ _ hi (.inl ⟨rfl, rfl⟩))
+      (hsub _ _ _ _ hi (.inr ⟨rfl, rfl⟩)), h⟩
+  obtain ⟨J, hJ, h₁⟩ := half 0 m (.inl ⟨rfl, rfl⟩)
+  obtain ⟨L, hL, h₂⟩ := half m M (.inr ⟨rfl, rfl⟩)
+  have h := h₁.union C hw.inv ν h₂ (disjoint_product.mpr (.inl split_disjoint))
+  rw [← union_product, Ico_union_Ico_eq_Ico (Nat.zero_le _) hm'.le, ← range_eq_Ico,
+    show q * q * (q * q) = q ^ 4 by ring] at h
+  have hprod : (hw.torus M N).val = ∏ p ∈ range M ×ˢ range N, C.factor hw.inv p := by
+    ext x
+    rw [prod_apply, C.weight_eq]
+    change 1 * _ = _
+    rw [one_mul]
+    rfl
+  obtain ⟨ha, hb⟩ := subset_inter_iff.mp (union_subset hJ hL)
+  rw [← hs]
+  exact (hp 0).union_of_marginal (hp _) hK ha hb (h.cut C hw.inv ν hprod A B) (one_le_pow₀ hq)
+
+omit [ν.IsHaarMeasure] in
+/-- If the area is at least nine times the required area of one block, both
+bisectors can be placed so all four rectangles meet the threshold. -/
+theorem poincare_torus_of_areaRatio {K : ℝ} (hM : 2 ≤ M) (hN : 2 ≤ N)
+    (hV : 9 * k ≤ M * N) (hq : 1 ≤ q) (hK : 0 ≤ K)
+    (hratio : (hw.chart (0 : ZMod M × ZMod N)).AreaRatio hw.inv ν k q)
+    (hp : ∀ v : ZMod M × ZMod N,
+      (hw.torus M N).Poincare (fun _ ↦ ν) ((hw.chart v).region 0 M 0 N) K) :
+    (hw.torus M N).Poincare (fun _ ↦ ν) univ (2 * q ^ 4 * K) := by
+  refine hw.poincare_torus_of_quadrants ν (m := M / 2) (n := N / 2)
+    (by omega) (by omega) (by omega) (by omega) hq hK ?_ hp
+  intro i₀ i₁ j₀ j₁ hi hj
+  apply hratio _ _ _ _ (by omega) (by omega)
+  have h : M * N ≤ 9 * ((i₁ - i₀) * (j₁ - j₀)) := calc
+    _ ≤ 3 * (i₁ - i₀) * (3 * (j₁ - j₀)) :=
+      Nat.mul_le_mul (by omega) (by omega)
+    _ = _ := by ring
+  omega
+
 /-- Only the initial path scan incurs a factor `r` from the original plaquette
 ratio. Each seam link costs a factor involving the *averaged* ratio `q`.
 All other links are inserted at no further cost. -/

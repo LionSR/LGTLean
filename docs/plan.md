@@ -4230,7 +4230,12 @@ The ground space on the torus is the line spanned by the square root of the weig
   marginal (`PlanarChart.marginal_dualPath`). Two local Poincaré inequalities
   can be combined after integrating any subset of their overlap at a cost
   twice the product-comparison ratio in this marginal
-  (`HeatBath.Weight.Poincare.union_of_marginal`).
+  (`HeatBath.Weight.Poincare.union_of_marginal`). For a torus with both
+  sides at least two, two translated charts together cover every link.
+  Their overlap contains four disjoint open rectangles, each with at least
+  one ninth of the total area. A partition ratio `q` on these rectangles
+  therefore costs a total factor `2 q⁴` on the inverse gap, uniformly in the
+  perimeter (`PlaquetteBounds.poincare_torus_of_areaRatio`).
 - A transitive local symmetry inserts one site at the maximum of the inverse gaps of the
   previous region and the support (`LGT.HeatBath.Weight.Symmetry.poincare_insert`,
   `Net/HeatBathSymmetry.lean`). If a symmetry splits into `n` small transformations

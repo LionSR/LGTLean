@@ -76,15 +76,6 @@ private theorem two_incident {i j l t : ℕ} {e : E} (he : e ∈ C.region i l j 
   · refine ⟨(r - 1, v), ?_, (r, v), ?_, ?_, ?_, ?_⟩ <;>
       simp [face, Nat.sub_add_cancel (show 1 ≤ r by omega)] <;> omega
 
-private theorem face_of_strip {i j : ℕ} (hi : i < M) (hj : j + k ≤ N)
-    {p : ℕ × ℕ} (hp : p ∈ range M ×ˢ range N) {e : E} (he : e ∈ C.strip i j k)
-    (hf : e ∈ C.face p) : p ∈ ({i} : Finset ℕ) ×ˢ Ico j (j + k) := by
-  rcases C.exists_of_mem_region he with ⟨l, t, ht, rfl⟩ | ⟨l, t, ht, rfl⟩
-  · simp only [mem_product, mem_range, mem_singleton, mem_Ico] at hp ⊢
-    rw [C.h_mem_face (by omega) (by omega) (by omega) hp.1 hp.2] at hf
-    omega
-  · omega
-
 variable [IsTopologicalGroup G] [MeasurableSpace G] [Fintype E] [CompactSpace G]
   [T2Space G] [SecondCountableTopology G] [BorelSpace G]
   (hw : PlaquetteBounds w a r) (ν : Measure G) [IsProbabilityMeasure ν]
@@ -114,6 +105,71 @@ theorem AreaRatio.strip (h : C.AreaRatio hw ν k q) : C.StripRatio hw ν k q := 
   intro i j hi hj
   simpa only [RegionRatio, Nat.Ico_succ_singleton, PlanarChart.strip] using h i (i + 1) j (j + k)
     hi hj (by simp)
+
+/-- The indicated spins touch only faces in `I`. On integrating them, the
+product of those face factors lies in a fixed interval of ratio `q`. -/
+def IntegratedRatio (I : Finset (ℕ × ℕ)) (J : Finset E) (q : ℝ) : Prop :=
+  I ⊆ range M ×ˢ range N ∧
+    (∀ p ∈ range M ×ˢ range N, p ∉ I → Off J (C.factor hw p)) ∧
+    ∃ l : ℝ, 0 < l ∧ ∀ x, l ≤ resample (fun _ ↦ ν) J (∏ b ∈ I, C.factor hw b) x ∧
+      resample (fun _ ↦ ν) J (∏ b ∈ I, C.factor hw b) x ≤ q * l
+
+theorem RegionRatio.integrated {i₀ i₁ j₀ j₁ : ℕ} (hi : i₁ ≤ M) (hj : j₁ ≤ N)
+    (hr : C.RegionRatio hw ν i₀ i₁ j₀ j₁ q) :
+    C.IntegratedRatio hw ν (Ico i₀ i₁ ×ˢ Ico j₀ j₁) (C.region i₀ i₁ j₀ j₁) q := by
+  refine ⟨?_, ?_, hr⟩
+  · intro p hp
+    simp only [mem_product, mem_Ico, mem_range] at hp ⊢
+    omega
+  intro p hp hn x y h
+  simp only [mem_product, mem_Ico, mem_range] at hp hn
+  exact congrArg w (C.planarHolonomy_congr hi hj hp.1 hp.2 (by omega) h)
+
+namespace IntegratedRatio
+
+variable {I D : Finset (ℕ × ℕ)} {A B : Finset E} {q' : ℝ}
+
+/-- The ratios multiply for sets of disjoint faces, even when the rectangles
+share boundary links. -/
+theorem union (h : C.IntegratedRatio hw ν I A q)
+    (h' : C.IntegratedRatio hw ν D B q') (hID : Disjoint I D) :
+    C.IntegratedRatio hw ν (I ∪ D) (A ∪ B) (q * q') := by
+  obtain ⟨hi, hoff, a₁, ha₁, h₁⟩ := h
+  obtain ⟨hd, hoff', a₂, ha₂, h₂⟩ := h'
+  refine ⟨union_subset hi hd, fun p hp hn ↦
+    (hoff p hp (fun h ↦ hn (mem_union_left _ h))).union
+      (hoff' p hp (fun h ↦ hn (mem_union_right _ h))), a₁ * a₂, mul_pos ha₁ ha₂, ?_⟩
+  let F := ∏ p ∈ I, C.factor hw p
+  let H := ∏ p ∈ D, C.factor hw p
+  have hf : Off B F :=
+    Off.prod fun p hp ↦ hoff' p (hi hp) (disjoint_left.mp hID hp)
+  have hh : Off A H :=
+    Off.prod fun p hp ↦ hoff p (hd hp) (disjoint_right.mp hID hp)
+  have hfac : resample (fun _ ↦ ν) (A ∪ B) (∏ p ∈ I ∪ D, C.factor hw p) =
+      resample (fun _ ↦ ν) A F * resample (fun _ ↦ ν) B H := by
+    rw [prod_union hID, ← resample_resample, resample_mul _ hf, mul_comm F,
+      resample_mul _ (resample_off_of_off _ _ hh), mul_comm]
+  intro x
+  rw [hfac, mul_apply]
+  have h₀ := ha₁.le.trans (h₁ x).1
+  have h₀' := ha₂.le.trans (h₂ x).1
+  exact ⟨mul_le_mul (h₁ x).1 (h₂ x).1 ha₂.le h₀, (mul_le_mul (h₁ x).2 (h₂ x).2
+    h₀' (h₀.trans (h₁ x).2)).trans_eq (by ring)⟩
+
+/-- If all faces have been accounted for, every cut is controlled by this ratio. -/
+theorem cut (h : C.IntegratedRatio hw ν (range M ×ˢ range N) A q)
+    (hprod : W.val = ∏ p ∈ range M ×ˢ range N, C.factor hw p) (S T : Finset E) :
+    (W.marginal (fun _ ↦ ν) A).Cut S T q := by
+  obtain ⟨_, _, l, hl, h⟩ := h
+  refine ⟨⟨1, fun _ ↦ one_pos⟩, ⟨ContinuousMap.const _ l, fun _ ↦ hl⟩, Off.one _,
+    fun _ _ _ ↦ rfl, ?_⟩
+  intro x
+  change 1 * l ≤ resample (fun _ ↦ ν) A W.val x ∧
+    resample (fun _ ↦ ν) A W.val x ≤ q * (1 * l)
+  rw [one_mul, hprod]
+  exact h x
+
+end IntegratedRatio
 
 omit [IsTopologicalGroup G] [Group G] in
 private theorem cut_of_bundle {I T : Finset (ℕ × ℕ)} (ht : T ⊆ I)
@@ -274,52 +330,31 @@ theorem StripRatio.marginal_cut {i j l m : ℕ} (hi : i < M) (hj : j + k ≤ N)
   let S := {e} ∪ J
   let T := ({i} : Finset ℕ) ×ˢ Ico j (j + k)
   let U := ({l} : Finset ℕ) ×ˢ Ico m (m + k)
-  let F := ∏ p ∈ T, C.factor hw p
-  let H := ∏ p ∈ U, C.factor hw p
-  have ht : T ∪ U ⊆ range M ×ˢ range N := by
-    rintro ⟨r, t⟩ h
-    simp only [T, U, mem_union, mem_product, mem_singleton, mem_Ico, mem_range] at h ⊢
-    omega
   have htu : Disjoint T U := by
     refine disjoint_left.mpr ?_
     rintro ⟨r, t⟩ h h'
     simp only [T, U, mem_product, mem_singleton, mem_Ico] at h h'
     omega
-  have hf : Off (C.strip l m k) F := Off.prod fun p hp ↦
-    C.off_factor hw (disjoint_left.mpr fun a ha h ↦ disjoint_left.mp htu hp
-      (C.face_of_strip hl hm (ht (mem_union_left _ hp)) ha h))
-  have hh : Off (C.strip i j k) H := Off.prod fun p hp ↦
-    C.off_factor hw (disjoint_left.mpr fun a ha h ↦ disjoint_right.mp htu hp
-      (C.face_of_strip hi hj (ht (mem_union_right _ hp)) ha h))
-  have hfac : resample (fun _ ↦ ν) J (∏ p ∈ T ∪ U, C.factor hw p) =
-      resample (fun _ ↦ ν) (C.strip i j k) F * resample (fun _ ↦ ν) (C.strip l m k) H := by
-    unfold J
-    rw [prod_union htu, ← resample_resample, resample_mul _ hf, mul_comm F,
-      resample_mul _ (resample_off_of_off _ _ hh), mul_comm]
-  obtain ⟨a₁, ha₁, h₁⟩ := hr i j hi hj
-  obtain ⟨a₂, ha₂, h₂⟩ := hr l m hl hm
-  have hh' : (W.marginal (fun _ ↦ ν) J).Cut S S (q ^ 2) := by
+  have h₁ : C.IntegratedRatio hw ν T (C.strip i j k) q := by
+    have h : C.RegionRatio hw ν i (i + 1) j (j + k) q := by
+      simpa only [RegionRatio, Nat.Ico_succ_singleton, strip] using hr i j hi hj
+    simpa only [Nat.Ico_succ_singleton, T, strip] using h.integrated C hw ν hi hj
+  have h₂ : C.IntegratedRatio hw ν U (C.strip l m k) q := by
+    have h : C.RegionRatio hw ν l (l + 1) m (m + k) q := by
+      simpa only [RegionRatio, Nat.Ico_succ_singleton, strip] using hr l m hl hm
+    simpa only [Nat.Ico_succ_singleton, U, strip] using h.integrated C hw ν hl hm
+  obtain ⟨ht, hoff, a', ha', h⟩ := h₁.union C hw ν h₂ htu
+  have hh : (W.marginal (fun _ ↦ ν) J).Cut S S (q ^ 2) := by
+    rw [sq]
     refine cut_of_bundle ν ht (A := S) subset_rfl subset_union_right (u := 1)
       (fun _ ↦ one_pos) (Off.one _) (φ := C.factor hw) (by rw [hprod, one_mul])
-      (fun _ _ _ ↦ hw.pos _) ?_ (mul_pos ha₁ ha₂) ?_
-    · intro p hp
-      obtain ⟨hp, hn⟩ := mem_sdiff.mp hp
-      left
-      apply C.off_factor
-      refine disjoint_left.mpr fun a ha h ↦ hn ?_
-      rcases mem_union.mp ha with ha | ha
-      · obtain rfl := mem_singleton.mp ha
-        exact he p hp h
-      rcases mem_union.mp ha with ha | ha
-      · exact mem_union_left _ (C.face_of_strip hi hj hp ha h)
-      · exact mem_union_right _ (C.face_of_strip hl hm hp ha h)
-    · intro x
-      rw [hfac, mul_apply]
-      have h₀ := ha₁.le.trans (h₁ x).1
-      have h₀' := ha₂.le.trans (h₂ x).1
-      exact ⟨mul_le_mul (h₁ x).1 (h₂ x).1 ha₂.le h₀, (mul_le_mul (h₁ x).2 (h₂ x).2
-        h₀' (h₀.trans (h₁ x).2)).trans_eq (by ring)⟩
-  exact hh'.subset subset_union_left subset_union_left
+      (fun _ _ _ ↦ hw.pos _) ?_ ha' h
+    intro p hp
+    obtain ⟨hp, hn⟩ := mem_sdiff.mp hp
+    left
+    refine Off.union (C.off_factor hw ?_) (hoff p hp hn)
+    exact disjoint_singleton_left.mpr fun h ↦ hn (he p hp h)
+  exact hh.subset subset_union_left subset_union_left
 
 variable [ν.IsHaarMeasure]
 
