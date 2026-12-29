@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Examples.CircleHeatBathMixing
-import LGTLean.Net.AngularGradient
+import LGTLean.Net.VonMises
 import LGTLean.Realization.GroupElementGauge
 
 /-!
@@ -14,7 +14,9 @@ The Wilson law conditional on one link is a first harmonic in the exponent.
 The one-site comparison from `Net/AngularGradient` therefore preserves the
 exponential scale of the heat-bath lower bound. For the other direction,
 differentiate the regularized charge. Only links touching a plaquette in
-the cutoff region contribute.
+the cutoff region contribute. Combining approximate tensorization with
+the uniform von Mises inequality gives the same activation exponent
+for the logarithmic Sobolev rate.
 
 The normalization is the Dirichlet form with one squared angular derivative
 per link, without a factor of `1/β`. All statements concern this variational
@@ -42,9 +44,10 @@ private theorem agrees (x : (ZMod M × ZMod N) × Bool → Circle) (e) (t : Circ
 
 /-- The local field is a linear combination of two staples. Its amplitude
 may vanish, which gives a uniform conditional distribution. -/
-theorem exists_mode (hβ : 0 ≤ β) (hM : 2 ≤ M) (hN : 2 ≤ N)
+theorem exists_harmonic (hβ : 0 ≤ β) (hM : 2 ≤ M) (hN : 2 ≤ N)
     (e : (ZMod M × ZMod N) × Bool) (x : (ZMod M × ZMod N) × Bool → Circle) :
-    ∃ z, UnimodalAt (fun t ↦ ((wilson hβ).torus M N).val (Function.update x e t)) z := by
+    ∃ (c : ℝ) (a : ℂ), ∀ y : Circle, ((wilson hβ).torus M N).val (Function.update x e y) =
+      Real.exp (c + (a * y).re) := by
   obtain ⟨v, he⟩ := exists_chart_of_link (w := fun z : Circle ↦ Real.exp (β * (z : ℂ).re))
     (wilson hβ).central e
   let C := (wilson hβ).chart v
@@ -57,13 +60,22 @@ theorem exists_mode (hβ : 0 ≤ β) (hM : 2 ≤ M) (hN : 2 ≤ N)
     simp only [action, a, Circle.coe_mul, Circle.coe_inv_eq_conj, Complex.mul_re,
       Complex.conj_re, Complex.conj_im, Complex.add_re, Complex.add_im]
     ring
+  refine ⟨β * (M * (N : ℝ) - C.total action x + C.faceSum action x D - 2), β * a, ?_⟩
+  intro t
+  rw [wilson_eq_total hβ v, mul_assoc, Complex.re_ofReal_mul]
+  congr 1
+  change β * (M * (N : ℝ) - C.total action (Function.update x e t)) = _
+  linarith only [congrArg (β * ·) (h t)]
+
+/-- The one-link law has a mode, including at zero amplitude. -/
+theorem exists_mode (hβ : 0 ≤ β) (hM : 2 ≤ M) (hN : 2 ≤ N)
+    (e : (ZMod M × ZMod N) × Bool) (x : (ZMod M × ZMod N) × Bool → Circle) :
+    ∃ z, UnimodalAt (fun t ↦ ((wilson hβ).torus M N).val (Function.update x e t)) z := by
+  obtain ⟨c, a, ha⟩ := exists_harmonic hβ hM hN e x
   refine ⟨_, unimodal_of_harmonic a ?_⟩
   intro t s hs
-  rw [wilson_eq_total hβ v, wilson_eq_total hβ v, Real.exp_le_exp]
-  apply mul_le_mul_of_nonneg_left _ hβ
-  change _ - C.total action (Function.update x e t) ≤
-    _ - C.total action (Function.update x e s)
-  linarith only [hs, h t, h s]
+  rw [ha, ha, Real.exp_le_exp]
+  exact add_le_add le_rfl hs
 
 variable (ν : Measure Circle) [ν.IsHaarMeasure] [IsProbabilityMeasure ν]
 
@@ -79,6 +91,22 @@ theorem gradient_poincare (hβ : 0 ≤ β) (hM : 2 ≤ M) (hN : 2 ≤ N)
   refine (poincare ν hβ hM hN f).trans (le_trans (mul_le_mul_of_nonneg_left
     (sum_le_sum (fun e _ ↦ W.energy_le_of_unimodal ν e (exists_mode hβ hM hN e) h))
     (by positivity)) ?_)
+  rw [← mul_sum]
+  exact le_of_eq (by ring)
+
+/-- A log-Sobolev inequality with no volume loss at any aspect ratio. -/
+theorem gradient_logSobolev (hβ : 0 ≤ β) (hM : 2 ≤ M) (hN : 2 ≤ N)
+    {f : C((ZMod M × ZMod N) × Bool → Circle, ℝ)}
+    {D : (ZMod M × ZMod N) × Bool → C((ZMod M × ZMod N) × Bool → Circle, ℝ)}
+    (h : HasAngularGradient f D) :
+    ((wilson hβ).torus M N).entropyOf (fun _ ↦ ν) univ (f ^ 2) ≤
+      (2515200000000000 * (β + 1) ^ 2 * Real.exp (2 * β)) *
+        ∑ e, ((wilson hβ).torus M N).sq (fun _ ↦ ν) (D e) := by
+  let W := (wilson hβ).torus M N
+  have hf : 0 ≤ f ^ 2 := fun x ↦ sq_nonneg (f x)
+  refine ((tensorizes ν hβ hM hN).entropyOf_le hf).trans (le_trans (mul_le_mul_of_nonneg_left
+    (sum_le_sum (fun e _ ↦ W.entropyOf_le_of_harmonic ν e
+      (exists_harmonic hβ hM hN e) h)) (by positivity)) ?_)
   rw [← mul_sum]
   exact le_of_eq (by ring)
 
@@ -479,5 +507,46 @@ theorem tendsto_log_gradient_gap {ι : Type*} {l : Filter ι} {M N : ι → ℕ}
     hb.eventually (eventually_ge_atTop 52), hS] with i hi hj hv ht hs
   rw [pow_one]
   exact ⟨(gradient_gap_lower ν (hβ i) hi hj hs).2, hu (hβ i) ht hi hj hv hs⟩
+
+/-- The sector of gauge-invariant functions is closed under addition of constants. -/
+theorem gaugeInvariant_add_const (f : C((ZMod M × ZMod N) × Bool → Circle, ℝ))
+    (hf : f ∈ gaugeInvariant M N) (c : ℝ) :
+    ContinuousMap.const _ c + f ∈ gaugeInvariant M N :=
+  fun k x ↦ congrArg (c + ·) (hf k x)
+
+/-- The optimal log-Sobolev rate is positive at every coupling and at most
+half the angular Poincaré gap, including for the gauge-invariant sector. -/
+theorem gradient_entropy_bounds (hβ : 0 ≤ β) (hM : 2 ≤ M) (hN : 2 ≤ N)
+    (hS : totalCharge M N (cutoff_lt hβ) ∈ S)
+    (hs : ∀ f ∈ S, ∀ c, ContinuousMap.const _ c + f ∈ S) :
+    let W := (wilson hβ).torus M N
+    IsGreatest (W.gradientEntropyRates ν S) (W.gradientEntropyRate ν S) ∧
+      Real.exp (-(2 * β)) / (2515200000000000 * (β + 1) ^ 2) ≤ W.gradientEntropyRate ν S ∧
+      2 * W.gradientEntropyRate ν S ≤ W.gradientGap ν S := by
+  obtain ⟨hg, hu⟩ := Weight.gradientEntropyRate_spec hs (gradient_gap_lower ν hβ hM hN hS).1
+  refine ⟨hg, hg.2 ?_, hu⟩
+  intro f _ D hd
+  rw [Real.exp_neg, inv_div_left, inv_mul_le_iff₀ (by positivity)]
+  exact gradient_logSobolev ν hβ hM hN hd
+
+/-- **Arrhenius law for the U(1) log-Sobolev rate.** The normalization is
+`ρ Ent(f²) ≤ ∑ E[(∂ᵢ f)²]`. The two scales can grow independently and
+the test class may consist of all gauge-invariant observables. -/
+theorem tendsto_log_gradient_entropy {ι : Type*} {l : Filter ι} {M N : ι → ℕ}
+    [∀ i, NeZero (M i)] [∀ i, NeZero (N i)] {β : ι → ℝ} (hβ : ∀ i, 0 ≤ β i)
+    (hb : Tendsto β l atTop) (hM : ∀ᶠ i in l, 2 ≤ M i) (hN : ∀ᶠ i in l, 2 ≤ N i)
+    (hV : Tendsto (fun i ↦ M i * N i) l atTop)
+    {S : ∀ i, Set C((ZMod (M i) × ZMod (N i)) × Bool → Circle, ℝ)}
+    (hS : ∀ᶠ i in l, totalCharge (M i) (N i) (cutoff_lt (hβ i)) ∈ S i)
+    (hs : ∀ᶠ i in l, ∀ f ∈ S i, ∀ c, ContinuousMap.const _ c + f ∈ S i) :
+    Tendsto (fun i ↦ Real.log (((wilson (hβ i)).torus (M i) (N i)).gradientEntropyRate
+      ν (S i)) / β i) l (𝓝 (-2)) := by
+  obtain ⟨C, hC, hu⟩ := gradient_gap_upper ν
+  refine tendsto_log_of_bounds hV hb (c := 2515200000000000) (C := C / 2)
+    (by norm_num) (by positivity) 2 2 ?_
+  filter_upwards [hM, hN, hV.eventually (eventually_ge_atTop 12),
+    hb.eventually (eventually_ge_atTop 52), hS, hs] with i hi hj hv ht hq hc
+  obtain ⟨_, hl, h'⟩ := gradient_entropy_bounds ν (hβ i) hi hj hq hc
+  exact ⟨hl, by linarith only [h', hu (hβ i) ht hi hj hv hq]⟩
 
 end LGT.CircleHeatBath

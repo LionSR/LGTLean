@@ -4442,6 +4442,13 @@ The ground space on the torus is the line spanned by the square root of the weig
   in every joint low-temperature and large-area limit, using strictly
   positive continuous densities (`CircleHeatBath.entropy_bounds` and
   `CircleHeatBath.tendsto_log_entropyRate` with parameters zero and one).
+- The unit-coefficient angular form also satisfies a log-Sobolev inequality
+  with inverse rate at most `2515200000000000 (1+β)² exp(2β)` on these tori
+  (`CircleHeatBath.gradient_logSobolev`). Linearizing the entropy of a square
+  around a large constant shows that twice the optimal rate is at most
+  the gradient gap (`Weight.gradientEntropyRate_spec`). Thus the same joint
+  limit `log(rate)/β → −2` holds on all tests and on the gauge-invariant
+  tests (`CircleHeatBath.tendsto_log_gradient_entropy`).
 - Independent finite-volume estimates remain available in `Net/ConvolutionPower.lean`,
   `Net/ConditionalProjection.lean`, `Net/OverlapMixing.lean`, `Net/HeatBath.lean`,
   `Gauge/RectangleIntegration.lean` and `Gauge/PlanarChart.lean`. They include the
