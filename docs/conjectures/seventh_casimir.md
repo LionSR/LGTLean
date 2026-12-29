@@ -93,6 +93,39 @@ matrix after the signs `(-1)^{i+j}`, are strictly totally positive as well, afte
 There is the exact relation `X D - D X = D (α - β k) - γ S`, with `k` the index of the ket, `S e_k = f_{k+1}` and constants `α`, `β`, `γ` of the sector, `β = 4 (2Σa + 2Σb + 6n + 3t + 3)` and `γ = 4 (t + 1)(Σa + Σb + 3n + t + 2)` for the smallest quanta `a, b`; its consequences for a degenerate eigenspace are
 tautological. The Krylov determinants of `C_T` for the obvious starting vectors contain large primes, so they have no product formula.
 
+## A sufficient condition for the second claim
+
+Write the kets of a chain as `v₀, …, vₙ₊₁`. On a nonzero eigenspace the overlaps
+with the `n+1` sums `vᵢ + vᵢ₊₁` determine the vector. Indeed if all these overlaps
+vanish, the overlaps with the kets alternate and the vector lies in the kernel.
+One may order the sums in either direction and multiply alternate sums by `−1`.
+Call the resulting vectors `qᵢ`.
+
+Suppose that, for some positive `g`, the action is
+
+    g C_T qᵢ = ∑ⱼ (Q P)ᵢⱼ qⱼ
+
+where `P` and `Q` are two real pentadiagonal matrices satisfying
+[`ProductBounds`](../../LGTLean/Net/Pentadiagonal/Product.lean).
+Then every eigenspace of `C_T` in this sector has dimension at most one.
+The [Lean proof](../../LGTLean/Models/SU3Vertex/Pentadiagonal.lean) is
+`finrank_sector_inf_eigenspace_of_pairAction`. Applying this result in every
+sector requires a proof of the displayed formula and of the coefficient
+inequalities for all quanta. These obligations remain open in Lean.
+
+Here is the idea of the matrix theorem. Given an eigenvalue `μ² > 0`,
+write `P x = −μ y` and `Q y = −μ x`. The inequalities select a position `k`
+where `xₖ = yₖ` would imply that both sequences vanish. To see this, discard
+the two last rows and vary the coefficient of the second forward difference
+from zero to its original value. If `xₖ = yₖ ≥ 0`, the sequences start out
+nondecreasing to the right of `k`. A first equality between successive values
+is impossible for a nonzero solution, by elimination in at most four successive
+rows. A [continuation argument](../../LGTLean/Net/Pentadiagonal/Continuation.lean)
+keeps the inequalities strict, and the last row then rules out a nonzero
+solution. The scalar `xₖ − yₖ` is consequently injective on the eigenspace.
+[An example in dimension four](../../LGTLean/Net/Pentadiagonal/Example.lean)
+checks all the inequalities on two explicit matrices.
+
 ## The second claim
 
 What is known, by computation:
