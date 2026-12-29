@@ -1200,6 +1200,7 @@ import LGTLean.Gauge.ShortestPath
 import LGTLean.Gauge.SignDressing
 import LGTLean.Gauge.SignForm
 import LGTLean.Gauge.SiteIntertwiner
+import LGTLean.Gauge.SpanningOrder
 import LGTLean.Gauge.SpanningTree
 import LGTLean.Gauge.StaticCharge
 import LGTLean.Gauge.StringEnergy

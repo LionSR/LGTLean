@@ -4584,6 +4584,11 @@ The ground space on the torus is the line spanned by the square root of the weig
   sharp worst depths `slipDepth f N m π` plus arbitrary positive
   slack. The result permits a fixed multiplicative perturbation of
   every phase weight and arbitrary outside conditions.
+- `Gauge/SpanningOrder.lean` formalizes a routing corollary of
+  Sekanina's graph ordering. `Lattice.SpanningOrder.exists_of_paths`
+  realizes consecutive vertices by paths of length at most three,
+  using each physical link in at most two paths in total. The result
+  prescribes the starting vertex. No degree bound is needed.
 - Independent finite-volume estimates remain available in `Net/ConvolutionPower.lean`,
   `Net/ConditionalProjection.lean`, `Net/OverlapMixing.lean`, `Net/HeatBath.lean`,
   `Gauge/RectangleIntegration.lean` and `Gauge/PlanarChart.lean`. They include the
