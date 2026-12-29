@@ -1998,6 +1998,7 @@ import LGTLean.Net.Adjoint
 import LGTLean.Net.AlgebraEntropy
 import LGTLean.Net.AlgebraEntropyLower
 import LGTLean.Net.Ampliation
+import LGTLean.Net.AnalyticEigenvalue
 import LGTLean.Net.AncillaFermions
 import LGTLean.Net.AncillaLoops
 import LGTLean.Net.AngleConcentration
@@ -3191,6 +3192,7 @@ import LGTLean.Reduction.BandLocality
 import LGTLean.Reduction.BandMatching
 import LGTLean.Reduction.BandResolvent
 import LGTLean.Reduction.BandSpan
+import LGTLean.Reduction.BlochCurvature
 import LGTLean.Reduction.BlochFrame
 import LGTLean.Reduction.BlochLimit
 import LGTLean.Reduction.BlochMatrix
