@@ -15,10 +15,11 @@ family. Their possible actions, including arbitrary exterior conditions,
 form a compact set once the local coordinates have been indexed by a
 standard finite type.
 
-The jump and angular inverse rates have different exponents. The
-uniform exponents use the exact maximum over the permitted range
-of volumes and all boundary phases. Only the prefactor depends on
-the cap on the number of edges.
+It suffices to give height bounds on canonical finite shapes for
+each allowed volume and background, with possibly distinct jump
+and angular exponents. For convex lifts we use the exact worst
+heights over this family. The cap on the number of edges affects
+only the prefactor.
 -/
 
 noncomputable section
@@ -166,43 +167,33 @@ end Slices
 
 section Uniform
 
-variable {f : ℝ → ℝ} {m N : ℕ} {B ε : ℝ}
+variable {f : ℝ → ℝ} {k m N : ℕ} {B ε J D : ℝ} {a : C(Circle, ℝ)}
 
-private abbrev Shape (N m : ℕ) :=
-  {t : Σ n : Fin (N + 1), Lattice (Fin n.val) (Fin m) //
-    4 ≤ t.1.val ∧ ∃ r, Nonempty (∀ v, t.2.Path v r)}
+/-- A purely geometric hypothesis. It suffices to join every state to a
+common reference on finite graphs with the prescribed range of sizes.
+The reference need not minimize the energy. -/
+def PhaseHeights (a : C(Circle, ℝ)) (k N : ℕ) (J D : ℝ) : Prop :=
+  ∀ ⦃n m : ℕ⦄, k ≤ n → n ≤ N → ∀ (Γ : Lattice (Fin n) (Fin m)) (r : Fin n),
+    (∀ v, Γ.Path v r) → ∀ Q, ∃ z,
+      Passes (Γ.phaseEnergy Q a) z J ∧ ContinuousPasses (Γ.phaseEnergy Q a) z D
 
-private def patchActions (hf : ConvexPhase f) (N m : ℕ) : Set C(Fin m → Circle, ℝ) :=
-  ⋃ t : Shape N m, Set.range (fun Q ↦ t.val.2.phaseAction Q hf)
+theorem PhaseHeights.mono {k' : ℕ} {J' D' : ℝ} (h : PhaseHeights a k N J D)
+    (hk : k ≤ k') (hj : J ≤ J') (hd : D ≤ D') : PhaseHeights a k' N J' D' := by
+  intro n m hn hn' Γ r p Q
+  obtain ⟨z, h₁, h₂⟩ := h (hk.trans hn) hn' Γ r p Q
+  exact ⟨z, fun x t ht ↦ h₁ x t ((add_le_add le_rfl hj).trans_lt ht),
+    fun x t ht ↦ h₂ x t ((add_le_add le_rfl hd).trans_lt ht)⟩
 
-private theorem compact_patchActions (hf : ConvexPhase f) (N m : ℕ) :
-    IsCompact (patchActions hf N m) := by
-  let _inst (n : Fin (N + 1)) : Finite (Lattice (Fin n.val) (Fin m)) :=
-    Finite.of_injective (fun Γ ↦ (Γ.src, Γ.dst)) (by
-      rintro ⟨s, t⟩ ⟨s', t'⟩
-      simp)
-  refine isCompact_iUnion (fun t ↦ isCompact_range ?_)
-  let Γ := t.val.2
-  apply ContinuousMap.continuous_of_continuous_uncurry
-  change Continuous (fun x : (_ → Circle) × (Fin m → Circle) ↦
-    ∑ v, hf.action (x.1 v * Γ.circleDivergence v x.2))
-  exact continuous_finsetSum _ fun v _ ↦ hf.action.continuous.comp
-    (((continuous_apply v).comp continuous_fst).mul
-      ((Γ.continuous_circleDivergence v).comp continuous_snd))
-
-private theorem patch_heights (hf : ConvexPhase f) (A : C(Fin m → Circle, ℝ))
-    (hA : A ∈ patchActions hf N m) :
-    ∃ z, Passes A z (slipDepth f N 2 π) ∧ ContinuousPasses A z (slipDepth f N 1 π) := by
-  obtain ⟨t, Q, rfl⟩ := Set.mem_iUnion.mp hA
-  obtain ⟨hn, r, ⟨p⟩⟩ := t.property
+theorem phaseHeights_convex (hf : ConvexPhase f) (N : ℕ) :
+    PhaseHeights hf.action 4 N (slipDepth f N 2 π) (slipDepth f N 1 π) := by
+  intro n m hn hn' Γ r p Q
   let Φ := (↑(∏ v, Q v) : ℂ).arg
   have hΦ : |Φ| ≤ π := Complex.abs_arg_le_pi _
   have hQ : ∏ v, Q v = Circle.exp Φ := (Circle.exp_arg _).symm
-  have h₁ : 4 ≤ Fintype.card (Fin t.val.1.val) := by simpa using hn
-  have h₂ : (4 : ℝ) ≤ Fintype.card (Fin t.val.1.val) := by exact_mod_cast h₁
-  have ht : (Fintype.card (Fin t.val.1.val) : ℝ) ≤ N := by
-    simp only [Fintype.card_fin]
-    exact_mod_cast Nat.le_of_lt_succ t.val.1.isLt
+  have h₁ : 4 ≤ Fintype.card (Fin n) := by simpa using hn
+  have h₂ : (4 : ℝ) ≤ Fintype.card (Fin n) := by exact_mod_cast h₁
+  have ht : (Fintype.card (Fin n) : ℝ) ≤ N := by
+    simpa only [Fintype.card_fin] using (Nat.cast_le.mpr hn' : (n : ℝ) ≤ N)
   obtain ⟨z, hz⟩ := exists_uniform_phase p hQ
   have hj := passes_phaseAction p hf h₁ hQ hΦ hz
   have hg := continuousPasses_phaseAction p hf (by omega) hQ hΦ hz
@@ -212,27 +203,57 @@ private theorem patch_heights (hf : ConvexPhase f) (A : C(Fin m → Circle, ℝ)
   · exact lt_of_le_of_lt (add_le_add le_rfl
       (hf.slipDepth_le_cap one_pos (by linarith) hΦ ht)) ha
 
+private abbrev Shape (k N m : ℕ) :=
+  {t : Σ n : Fin (N + 1), Lattice (Fin n.val) (Fin m) //
+    k ≤ t.1.val ∧ ∃ r, Nonempty (∀ v, t.2.Path v r)}
+
+private def patchActions (a : C(Circle, ℝ)) (k N m : ℕ) : Set C(Fin m → Circle, ℝ) :=
+  ⋃ t : Shape k N m, Set.range (fun Q ↦ t.val.2.phaseEnergy Q a)
+
+private theorem compact_patchActions (a : C(Circle, ℝ)) (k N m : ℕ) :
+    IsCompact (patchActions a k N m) := by
+  let _inst (n : Fin (N + 1)) : Finite (Lattice (Fin n.val) (Fin m)) :=
+    Finite.of_injective (fun Γ ↦ (Γ.src, Γ.dst)) (by
+      rintro ⟨s, t⟩ ⟨s', t'⟩
+      simp)
+  refine isCompact_iUnion (fun t ↦ isCompact_range ?_)
+  let Γ := t.val.2
+  apply ContinuousMap.continuous_of_continuous_uncurry
+  change Continuous (fun x : (_ → Circle) × (Fin m → Circle) ↦
+    ∑ v, a (x.1 v * Γ.circleDivergence v x.2))
+  exact continuous_finsetSum _ fun v _ ↦ a.continuous.comp
+    (((continuous_apply v).comp continuous_fst).mul
+      ((Γ.continuous_circleDivergence v).comp continuous_snd))
+
+private theorem patch_heights (hD : PhaseHeights a k N J D)
+    (A : C(Fin m → Circle, ℝ)) (hA : A ∈ patchActions a k N m) :
+    ∃ z, Passes A z J ∧ ContinuousPasses A z D := by
+  obtain ⟨t, Q, rfl⟩ := Set.mem_iUnion.mp hA
+  obtain ⟨hn, r, ⟨p⟩⟩ := t.property
+  exact hD hn (Nat.le_of_lt_succ t.val.1.isLt) _ r p Q
+
 variable (ν : Measure Circle) [ν.IsHaarMeasure] [IsProbabilityMeasure ν]
 
-private theorem uniform_shape (hf : ConvexPhase f) (N m : ℕ) (he : 0 < ε) :
-    ∃ C : ℝ, 0 < C ∧ ∀ (n : ℕ), 4 ≤ n → n ≤ N →
+private theorem uniform_shape (hD : PhaseHeights a k N J D) (m : ℕ) (he : 0 < ε) :
+    ∃ C : ℝ, 0 < C ∧ ∀ (n : ℕ), k ≤ n → n ≤ N →
       ∀ (Γ : Lattice (Fin n) (Fin m)) (r : Fin n), (∀ v, Γ.Path v r) →
-      ∀ (Q : Fin n → Circle) {β B : ℝ} {w : Circle → ℝ}, PhaseBounds hf.action w β B →
+      ∀ (Q : Fin n → Circle) {β B : ℝ} {w : Circle → ℝ}, PhaseBounds a w β B →
       ∀ U : Weight (Fin m) Circle, (∃ c : ℝ, 0 < c ∧ ∀ y,
         U.val y = c * ∏ v, w (Γ.phaseField Q y v)) →
-      U.Tensorizes (fun _ ↦ ν) univ (B ^ N * C * exp (β * (slipDepth f N 2 π + ε))) ∧
-      U.AngularLSI ν univ (B ^ N * C * exp (β * (slipDepth f N 1 π + ε))) := by
-  obtain ⟨C, hC, h⟩ := compact_lower ν (compact_patchActions hf N m) (patch_heights hf) he
+      U.Tensorizes (fun _ ↦ ν) univ (B ^ N * C * exp (β * (J + ε))) ∧
+      U.AngularLSI ν univ (B ^ N * C * exp (β * (D + ε))) := by
+  obtain ⟨C, hC, h⟩ := compact_lower ν (compact_patchActions a k N m)
+    (patch_heights hD) he
   refine ⟨C, hC, ?_⟩
   intro n hn hn' Γ r p Q β B w hw U hU
   have hB := hw.one_le
   have hb := zero_lt_one.trans_le hB
   obtain ⟨c, hc, hy⟩ := hU
-  let t : Shape N m := ⟨⟨⟨n, Nat.lt_succ_of_le hn'⟩, Γ⟩, hn, r, ⟨p⟩⟩
-  have hm : Γ.phaseAction Q hf ∈ patchActions hf N m :=
+  let t : Shape k N m := ⟨⟨⟨n, Nat.lt_succ_of_le hn'⟩, Γ⟩, hn, r, ⟨p⟩⟩
+  have hm : Γ.phaseEnergy Q a ∈ patchActions a k N m :=
     Set.mem_iUnion.mpr ⟨t, Q, rfl⟩
-  have ha (x) : exp (β * -Γ.phaseAction Q hf x) ≤ ∏ v, w (Γ.phaseField Q x v) ∧
-      ∏ v, w (Γ.phaseField Q x v) ≤ B ^ N * exp (β * -Γ.phaseAction Q hf x) := by
+  have ha (x) : exp (β * -Γ.phaseEnergy Q a x) ≤ ∏ v, w (Γ.phaseField Q x v) ∧
+      ∏ v, w (Γ.phaseField Q x v) ≤ B ^ N * exp (β * -Γ.phaseEnergy Q a x) := by
     have hp := hw.prod (Γ.phaseField Q x)
     exact ⟨hp.1, hp.2.trans (mul_le_mul_of_nonneg_right
       (pow_le_pow_right₀ hB hn') (exp_pos _).le)⟩
@@ -241,19 +262,18 @@ private theorem uniform_shape (hf : ConvexPhase f) (N m : ℕ) (he : 0 < ε) :
     (fun x ↦ by rw [hy, inv_mul_cancel_left₀ hc.ne']; exact (ha x).1)
   rwa [mul_comm c, mul_assoc (B ^ N) c, mul_inv_cancel₀ hc.ne', mul_one] at h'
 
-/-- Local inequalities for connected patches. The prefactor is uniform
-over the ambient graph, exterior spins, graph shape, background phases
-and the perturbing weight. The exponents are the exact worst depths
-over the vertex cap and all phases. -/
-theorem uniform_patch_scaled (hf : ConvexPhase f) (N M : ℕ) (he : 0 < ε) :
+/-- Uniform local inverse estimates from paths on canonical finite shapes.
+The exterior and the normalization do not enter the exponential cost. -/
+theorem PhaseHeights.uniform_patch (hD : PhaseHeights a k N J D)
+    (hk : 0 < k) (M : ℕ) (he : 0 < ε) :
     ∃ C : ℝ, 0 < C ∧
       ∀ {V E : Type*} [DecidableEq V] [Fintype V] [DecidableEq E] [Fintype E]
         {Λ : Lattice V E} {S : Finset V} {T : Finset E},
-      Λ.Patch S T → 4 ≤ #S → #S ≤ N → #T ≤ M →
-      ∀ (Q : V → Circle) {β B : ℝ} {w : Circle → ℝ} (hw : PhaseBounds hf.action w β B),
-      (hw.density Λ Q).Tensorizes (fun _ ↦ ν) T (B ^ N * C * exp (β * (slipDepth f N 2 π + ε))) ∧
-      (hw.density Λ Q).AngularLSI ν T (B ^ N * C * exp (β * (slipDepth f N 1 π + ε))) := by
-  choose c hc h using fun m : Fin (M + 1) ↦ uniform_shape ν hf N m.val he
+      Λ.Patch S T → k ≤ #S → #S ≤ N → #T ≤ M →
+      ∀ (Q : V → Circle) {β B : ℝ} {w : Circle → ℝ} (hw : PhaseBounds a w β B),
+      (hw.density Λ Q).Tensorizes (fun _ ↦ ν) T (B ^ N * C * exp (β * (J + ε))) ∧
+      (hw.density Λ Q).AngularLSI ν T (B ^ N * C * exp (β * (D + ε))) := by
+  choose c hc h using fun m : Fin (M + 1) ↦ uniform_shape ν hD m.val he
   obtain ⟨u, hu⟩ := Finite.bddAbove_range c
   refine ⟨max 1 u, by positivity, ?_⟩
   intro V E _ _ _ _ Λ S T hp hs hn hm Q β B w hw
@@ -268,6 +288,20 @@ theorem uniform_patch_scaled (hf : ConvexPhase f) (N M : ℕ) (he : 0 < ε) :
   rw [← hj]
   exact ⟨Weight.Tensorizes.of_slice j fun x ↦ (hb x).1.mono (hle _),
     Weight.AngularLSI.of_slice j fun x ↦ (hb x).2.mono (hle _)⟩
+
+/-- Local inequalities for connected patches. The prefactor is uniform
+over the ambient graph, exterior spins, graph shape, background phases
+and the perturbing weight. The exponents are the exact worst depths
+over the vertex cap and all phases. -/
+theorem uniform_patch_scaled (hf : ConvexPhase f) (N M : ℕ) (he : 0 < ε) :
+    ∃ C : ℝ, 0 < C ∧
+      ∀ {V E : Type*} [DecidableEq V] [Fintype V] [DecidableEq E] [Fintype E]
+        {Λ : Lattice V E} {S : Finset V} {T : Finset E},
+      Λ.Patch S T → 4 ≤ #S → #S ≤ N → #T ≤ M →
+      ∀ (Q : V → Circle) {β B : ℝ} {w : Circle → ℝ} (hw : PhaseBounds hf.action w β B),
+      (hw.density Λ Q).Tensorizes (fun _ ↦ ν) T (B ^ N * C * exp (β * (slipDepth f N 2 π + ε))) ∧
+      (hw.density Λ Q).AngularLSI ν T (B ^ N * C * exp (β * (slipDepth f N 1 π + ε))) :=
+  PhaseHeights.uniform_patch ν (phaseHeights_convex hf N) (by decide) M he
 
 /-- Fixed perturbation bound version of `uniform_patch_scaled`. -/
 theorem uniform_patch (hf : ConvexPhase f) (N M : ℕ) (hB : 1 ≤ B) (he : 0 < ε) :

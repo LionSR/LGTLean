@@ -41,12 +41,15 @@ theorem continuous_phaseField (v : V) : Continuous (fun x ↦ Λ.phaseField Q x 
 
 variable [Fintype V] {f : ℝ → ℝ}
 
+/-- Additive cost of the phases, with arbitrary local action. -/
+def phaseEnergy (u : C(Circle, ℝ)) : C(E → Circle, ℝ) where
+  toFun x := ∑ v, u (Λ.phaseField Q x v)
+  continuous_toFun := continuous_finsetSum _ fun v _ ↦
+    u.continuous.comp (Λ.continuous_phaseField Q v)
+
 /-- The energy of a convex lifted potential on the principal branches. -/
-def phaseAction (hf : ConvexPhase f) : C(E → Circle, ℝ) where
-  toFun x := ∑ v, phaseCost f (Λ.phaseField Q x v)
-  continuous_toFun := continuous_finsetSum _ fun v _ ↦ hf.continuous.comp
-    (continuous_arccos.comp (Complex.continuous_re.comp
-      (continuous_subtypeVal.comp (Λ.continuous_phaseField Q v))))
+def phaseAction (hf : ConvexPhase f) : C(E → Circle, ℝ) :=
+  Λ.phaseEnergy Q hf.action
 
 /-- The product density for one positive continuous weight per vertex. -/
 def phaseWeight (w : Circle → ℝ) (hc : Continuous w) (hw : ∀ z, 0 < w z) :
@@ -67,8 +70,9 @@ theorem scales_of_phase_product (hf : ConvexPhase f) {ι : Type*} {l : Filter ι
   filter_upwards [hw, he] with i hi h
   refine ⟨0, fun x ↦ ?_⟩
   rw [hi, zero_sub]
-  change exp (β i * -∑ v, phaseCost f (Λ.phaseField Q x v)) ≤ _ ∧ _
-  simp only [phaseAction, ContinuousMap.coe_mk, ← sum_neg_distrib, mul_sum, exp_sum]
+  change exp (β i * -∑ v, phaseCost f (Λ.phaseField Q x v)) ≤ _ ∧
+    _ ≤ B ^ Fintype.card V * exp (β i * -∑ v, phaseCost f (Λ.phaseField Q x v))
+  simp only [← sum_neg_distrib, mul_sum, exp_sum]
   refine ⟨prod_le_prod₀ (fun _ _ ↦ (exp_pos _).le) (fun _ _ ↦ (h _).1), ?_⟩
   refine (prod_le_prod₀ (fun _ _ ↦ (exp_pos _).le.trans (h _).1)
     (fun _ _ ↦ (h _).2)).trans_eq ?_
@@ -127,9 +131,9 @@ theorem phaseAction_uniform (hf : ConvexPhase f)
   simp only [hx, hf.phaseCost_exp ht, sum_const, nsmul_eq_mul, card_univ, uniformCost]
 
 /-- The fibers of the phase map can be traversed at constant action. -/
-theorem phaseField_connected (p : ∀ v, Λ.Path v r)
-    (he : Λ.phaseField Q x = Λ.phaseField Q y) (ha : Λ.phaseAction Q hf x < a) :
-    ConnectedBelow (Λ.phaseAction Q hf) a x y := by
+theorem phaseEnergy_connected {u : C(Circle, ℝ)} (p : ∀ v, Λ.Path v r)
+    (he : Λ.phaseField Q x = Λ.phaseField Q y) (ha : Λ.phaseEnergy Q u x < a) :
+    ConnectedBelow (Λ.phaseEnergy Q u) a x y := by
   have h (v) : Λ.circleDivergence v (y / x) = 1 := by
     rw [map_div, div_eq_one]
     exact (mul_left_cancel (show Q v * Λ.circleDivergence v x = Q v * Λ.circleDivergence v y
@@ -143,12 +147,12 @@ theorem phaseField_connected (p : ∀ v, Λ.Path v r)
     (show Continuous g from hu.mul continuous_const).continuousOn ?_
     (Set.mem_univ _) (Set.mem_univ _)
   intro t _
-  simpa only [g, phaseAction, ContinuousMap.coe_mk, phaseField, map_mul, hq, one_mul] using ha
+  simpa only [g, phaseEnergy, ContinuousMap.coe_mk, phaseField, map_mul, hq, one_mul] using ha
 
-theorem phaseField_quotient [DecidableEq E] (p : ∀ v, Λ.Path v r)
-    (Q : V → Circle) (hf : ConvexPhase f) :
-    SmoothQuotient (Λ.phaseAction Q hf) (Λ.phaseField Q) where
-  connects _ _ he _ ha := phaseField_connected p he ha
+theorem phaseEnergy_quotient [DecidableEq E] (p : ∀ v, Λ.Path v r)
+    (Q : V → Circle) (u : C(Circle, ℝ)) :
+    SmoothQuotient (Λ.phaseEnergy Q u) (Λ.phaseField Q) where
+  connects _ _ he _ ha := phaseEnergy_connected p he ha
   separates x := by
     let g : C(E → Circle, ℝ) :=
       ⟨fun y ↦ Λ.circleAction (x⁻¹ * y), Λ.circleAction.continuous.comp
@@ -171,6 +175,16 @@ theorem phaseField_quotient [DecidableEq E] (p : ∀ v, Λ.Path v r)
       fun y hy ↦ ?_⟩
     rw [he]
     exact (cosineDistance_nonneg _ _).lt_of_ne (fun h ↦ hy (cosineDistance_eq_zero.mp h.symm))
+
+theorem phaseField_connected (p : ∀ v, Λ.Path v r)
+    (he : Λ.phaseField Q x = Λ.phaseField Q y) (ha : Λ.phaseAction Q hf x < a) :
+    ConnectedBelow (Λ.phaseAction Q hf) a x y :=
+  phaseEnergy_connected p he ha
+
+theorem phaseField_quotient [DecidableEq E] (p : ∀ v, Λ.Path v r)
+    (Q : V → Circle) (hf : ConvexPhase f) :
+    SmoothQuotient (Λ.phaseAction Q hf) (Λ.phaseField Q) :=
+  phaseEnergy_quotient p Q hf.action
 
 section Passage
 

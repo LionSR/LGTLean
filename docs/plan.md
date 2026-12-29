@@ -4623,6 +4623,12 @@ The ground space on the torus is the line spanned by the square root of the weig
   `Villain.tendsto_log_growing_torus_rates` gives `−π²/4` and `−π²/2`
   on arbitrary growing periodic rectangles, including gauge-invariant
   angular tests. These are classical relaxation rates per link.
+- `Lattice.PhaseBarriers.uniform_relaxation` separates the entropy
+  argument from the convex calculation. Uniform geometric height
+  bounds on finite shapes for each sufficiently large block width
+  suffice. Any continuous nonnegative cost vanishing to first order
+  at the identity is allowed. The common reference configuration on
+  a patch need not minimize the pinned action.
 - Independent finite-volume estimates remain available in `Net/ConvolutionPower.lean`,
   `Net/ConditionalProjection.lean`, `Net/OverlapMixing.lean`, `Net/HeatBath.lean`,
   `Gauge/RectangleIntegration.lean` and `Gauge/PlanarChart.lean`. They include the

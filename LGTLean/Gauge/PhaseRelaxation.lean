@@ -62,10 +62,43 @@ private theorem cost_estimate (hk : 0 < k) (hb : 1 ≤ b) (hC : 0 ≤ C) (d : �
   simp only [mul_pow]
   exact le_of_eq (by ring)
 
+variable {a : C(Circle, ℝ)} {J D : ℝ}
+
 /-- Quantitative comparison at any chosen block width. The two costs
 use the same prefactor, independent of volume. At width `k` the price
 of coarse updates is at most `9s` in the exponent, provided the cost
 of each angle up to `2π/k` is at most `s/(2k)`. -/
+theorem PhaseHeights.relaxation
+    (hD : PhaseHeights a k (4 * k + 6 * (4 * k + 1)) J D) (hk₀ : 0 < k) (he : 0 < ε) :
+    ∃ C : ℝ, 0 < C ∧
+      ∀ {V E : Type*} [DecidableEq V] [Fintype V] [DecidableEq E] [Fintype E]
+        {Λ : Lattice V E} {r : V} {d : ℕ}, (∀ v, Λ.Path v r) →
+      (∀ v, Λ.linkDegree univ v ≤ d) → k ≤ Fintype.card V →
+      ∀ {s : ℝ}, 0 ≤ s → (∀ t, |t| ≤ 2 * π / k → 2 * k * a (Circle.exp t) ≤ s) →
+      ∀ (Q : V → Circle) {w : Circle → ℝ} {β b : ℝ} (hw : PhaseBounds a w β b),
+      let W := hw.density Λ Q
+      let R := C * (d + 1 : ℝ) ^ 2 * b ^ (46 * k + 6)
+      W.Tensorizes (fun _ ↦ ν) univ (R * exp (β * (J + ε + 9 * s))) ∧
+      W.AngularLSI ν univ (R * exp (β * (D + ε + 9 * s))) := by
+  obtain ⟨C, hC, h⟩ := PhaseHeights.uniform_patch ν hD hk₀ (3 * (4 * k + 1)) he
+  have hr := Weight.Blocks.one_le_cost (δ := 2 * k) (one_le_blockRatio ν le_rfl hk₀)
+  refine ⟨Weight.Blocks.cost (2 * k) (blockRatio ν 1 k) * C * (↑(3 * (2 * k + 4) : ℕ) : ℝ),
+    by positivity, ?_⟩
+  intro V E _ _ _ _ Λ r d p hd hn s hs ha Q w β b hw
+  obtain ⟨I, U, hB, hU, hP⟩ := phase_block_entropy ν p hd hk₀ hn hs ha Q hw
+  have hlo := zero_le_one.trans (Weight.Blocks.one_le_cost (δ := 2 * k * d)
+    (one_le_mul_of_one_le_of_one_le (one_le_blockRatio ν hw.one_le hk₀)
+      (one_le_exp_iff.mpr (mul_nonneg hw.coupling hs))))
+  have hl (i) (hi : i ∈ I) := h (hP i hi).choose_spec.1
+    (hP i hi).choose_spec.2.1 (hP i hi).choose_spec.2.2.1
+    (hP i hi).choose_spec.2.2.2 Q hw
+  have hb := hw.one_le
+  exact ⟨(hB.tensorizes hlo (by positivity) hU (fun i hi ↦ (hl i hi).1)).mono
+    (cost_estimate ν hk₀ hb hC.le d _),
+    (hB.angularLSI hlo (by positivity) hU (fun i hi ↦ (hl i hi).2)).mono
+      (cost_estimate ν hk₀ hb hC.le d _)⟩
+
+/-- Convex case with the exact pair of height bounds at the vertex cap. -/
 theorem phase_relaxation (hf : ConvexPhase f) (hk : 4 ≤ k) (he : 0 < ε) :
     ∃ C : ℝ, 0 < C ∧
       ∀ {V E : Type*} [DecidableEq V] [Fintype V] [DecidableEq E] [Fintype E]
@@ -77,30 +110,59 @@ theorem phase_relaxation (hf : ConvexPhase f) (hk : 4 ≤ k) (he : 0 < ε) :
       let R := C * (d + 1 : ℝ) ^ 2 * b ^ (46 * k + 6)
       let N : ℝ := ↑(4 * k + 6 * (4 * k + 1) : ℕ)
       W.Tensorizes (fun _ ↦ ν) univ (R * exp (β * (slipDepth f N 2 π + ε + 9 * s))) ∧
-      W.AngularLSI ν univ (R * exp (β * (slipDepth f N 1 π + ε + 9 * s))) := by
-  obtain ⟨C, hC, h⟩ := uniform_patch_scaled ν hf (4 * k + 6 * (4 * k + 1))
-    (3 * (4 * k + 1)) he
-  have hk₀ : 0 < k := by omega
-  have hr := Weight.Blocks.one_le_cost (δ := 2 * k) (one_le_blockRatio ν le_rfl hk₀)
-  refine ⟨Weight.Blocks.cost (2 * k) (blockRatio ν 1 k) * C * (↑(3 * (2 * k + 4) : ℕ) : ℝ),
-    by positivity, ?_⟩
-  intro V E _ _ _ _ Λ r d p hd hn s hs ha Q w β b hw
-  obtain ⟨I, U, hB, hU, hP⟩ := phase_block_entropy ν p hd hk₀ hn hs ha Q hw
-  have hlo := zero_le_one.trans (Weight.Blocks.one_le_cost (δ := 2 * k * d)
-    (one_le_mul_of_one_le_of_one_le (one_le_blockRatio ν hw.one_le hk₀)
-      (one_le_exp_iff.mpr (mul_nonneg hw.coupling hs))))
-  have hl (i) (hi : i ∈ I) := h (hP i hi).choose_spec.1
-    (hk.trans (hP i hi).choose_spec.2.1) (hP i hi).choose_spec.2.2.1
-    (hP i hi).choose_spec.2.2.2 Q hw
-  have hb := hw.one_le
-  exact ⟨(hB.tensorizes hlo (by positivity) hU (fun i hi ↦ (hl i hi).1)).mono
-    (cost_estimate ν hk₀ hb hC.le d _),
-    (hB.angularLSI hlo (by positivity) hU (fun i hi ↦ (hl i hi).2)).mono
-      (cost_estimate ν hk₀ hb hC.le d _)⟩
+      W.AngularLSI ν univ (R * exp (β * (slipDepth f N 1 π + ε + 9 * s))) :=
+  PhaseHeights.relaxation ν
+    (PhaseHeights.mono (phaseHeights_convex hf _) hk le_rfl le_rfl) (by omega) he
+
+/-- An asymptotic *geometric* criterion. The estimates are required only
+on an interval of finite sizes for each sufficiently large width. -/
+def PhaseBarriers (a : C(Circle, ℝ)) (J D : ℝ) : Prop :=
+  ∀ ε > 0, ∀ᶠ k : ℕ in atTop, PhaseHeights a k (4 * k + 6 * (4 * k + 1)) (J + ε) (D + ε)
 
 /-- **Uniform entropy estimates on growing graphs.** For any positive
 slack the width and prefactor can be chosen before the graph, background,
 coupling and perturbation of each local weight. -/
+theorem PhaseBarriers.uniform_relaxation (hD : PhaseBarriers a J D) (h₀ : a 1 = 0)
+    (hd : HasDerivAt (fun t ↦ a (Circle.exp t)) 0 0) (he : 0 < ε) :
+    ∃ k : ℕ, 4 ≤ k ∧ ∃ C : ℝ, 0 < C ∧
+      ∀ {V E : Type*} [DecidableEq V] [Fintype V] [DecidableEq E] [Fintype E]
+        {Λ : Lattice V E} {r : V} {d : ℕ}, (∀ v, Λ.Path v r) →
+      (∀ v, Λ.linkDegree univ v ≤ d) → k ≤ Fintype.card V →
+      ∀ (Q : V → Circle) {w : Circle → ℝ} {β b : ℝ} (hw : PhaseBounds a w β b),
+      let W := hw.density Λ Q
+      let R := C * (d + 1 : ℝ) ^ 2 * b ^ (46 * k + 6)
+      W.Tensorizes (fun _ ↦ ν) univ (R * exp (β * (J + ε))) ∧
+      W.AngularLSI ν univ (R * exp (β * (D + ε))) := by
+  have hε : 0 < ε / 11 := by positivity
+  obtain ⟨k, hk, ha, hk'⟩ := ((eventually_ge_atTop 4).and
+    ((small_phase_costs h₀ hd (by positivity : 0 < 2 * π)
+      (by positivity : 0 < ε / 22)).and (hD _ hε))).exists
+  obtain ⟨C, hC, h⟩ := PhaseHeights.relaxation ν hk' (by omega) hε
+  refine ⟨k, hk, C, hC, ?_⟩
+  intro V E _ _ _ _ Λ r d p hdeg hn Q w β b hw
+  obtain ⟨ha', hg⟩ := h p hdeg hn (by positivity : 0 ≤ ε / 11)
+    (fun t ht ↦ by linarith only [ha t ht]) Q hw
+  rw [show J + ε / 11 + ε / 11 + 9 * (ε / 11) = J + ε by ring] at ha'
+  rw [show D + ε / 11 + ε / 11 + 9 * (ε / 11) = D + ε by ring] at hg
+  exact ⟨ha', hg⟩
+
+theorem phaseBarriers_convex (hf : ConvexPhase f) (h₀ : f 0 = 0)
+    (hd : HasDerivAt f 0 0) : PhaseBarriers hf.action (2 * f (π / 2)) (f π) := by
+  intro ε he
+  filter_upwards [eventually_ge_atTop 4] with k hk
+  let N : ℝ := ↑(4 * k + 6 * (4 * k + 1) : ℕ)
+  have hN : 4 ≤ N := by
+    unfold N
+    exact_mod_cast (by omega : 4 ≤ 4 * k + 6 * (4 * k + 1))
+  have hm (m : ℝ) (hm : 0 < m) (hm' : 2 * m ≤ N) :
+      slipDepth f N m π ≤ m * f (π / m) + ε := by
+    have hu := (hf.slipDepth_bounds hm hm' (by rw [abs_of_pos pi_pos] : |π| ≤ π)).2
+    rw [limitingDepth, h₀, hd.hasDerivWithinAt.derivWithin (uniqueDiffWithinAt_Ioi _)] at hu
+    linarith only [hu, he]
+  refine PhaseHeights.mono (phaseHeights_convex hf _) hk (hm 2 two_pos (by linarith)) ?_
+  simpa only [div_one, one_mul] using hm 1 one_pos (by linarith)
+
+/-- Uniform comparison for convex lifts vanishing to first order. -/
 theorem uniform_phase_relaxation (hf : ConvexPhase f) (h₀ : f 0 = 0)
     (hd : HasDerivAt f 0 0) (he : 0 < ε) :
     ∃ k : ℕ, 4 ≤ k ∧ ∃ C : ℝ, 0 < C ∧
@@ -111,30 +173,9 @@ theorem uniform_phase_relaxation (hf : ConvexPhase f) (h₀ : f 0 = 0)
       let W := hw.density Λ Q
       let R := C * (d + 1 : ℝ) ^ 2 * b ^ (46 * k + 6)
       W.Tensorizes (fun _ ↦ ν) univ (R * exp (β * (2 * f (π / 2) + ε))) ∧
-      W.AngularLSI ν univ (R * exp (β * (f π + ε))) := by
-  obtain ⟨k, hk, ha⟩ := ((eventually_ge_atTop 4).and
-    (small_phase_costs (hf.action_one.trans h₀) (hf.action_deriv hd)
-      (by positivity : 0 < 2 * π) (by positivity : 0 < ε / 20))).exists
-  obtain ⟨C, hC, h⟩ := phase_relaxation ν hf hk (show 0 < ε / 10 by positivity)
-  refine ⟨k, hk, C, hC, ?_⟩
-  intro V E _ _ _ _ Λ r d p hD hn Q w β b hw
-  obtain ⟨ha', hg⟩ := h p hD hn (by positivity : 0 ≤ ε / 10)
-    (fun t ht ↦ by linarith only [ha t ht]) Q hw
-  have hb := hw.one_le
-  let N : ℝ := ↑(4 * k + 6 * (4 * k + 1) : ℕ)
-  have hN : 4 ≤ N := by
-    unfold N
-    exact_mod_cast (by omega : 4 ≤ 4 * k + 6 * (4 * k + 1))
-  have hm (m : ℝ) (hm : 0 < m) (hm' : 2 * m ≤ N) :
-      slipDepth f N m π + ε / 10 + 9 * (ε / 10) ≤ m * f (π / m) + ε := by
-    have hu := (hf.slipDepth_bounds hm hm' (by rw [abs_of_pos pi_pos] : |π| ≤ π)).2
-    rw [limitingDepth, h₀, hd.hasDerivWithinAt.derivWithin (uniqueDiffWithinAt_Ioi _)] at hu
-    linarith only [hu]
-  refine ⟨ha'.mono (mul_le_mul_of_nonneg_left (exp_le_exp.mpr
-    (mul_le_mul_of_nonneg_left (hm 2 two_pos (by linarith)) hw.coupling)) (by positivity)),
-    hg.mono (mul_le_mul_of_nonneg_left (exp_le_exp.mpr
-      (mul_le_mul_of_nonneg_left ?_ hw.coupling)) (by positivity))⟩
-  simpa only [div_one, one_mul] using hm 1 one_pos (by linarith)
+      W.AngularLSI ν univ (R * exp (β * (f π + ε))) :=
+  PhaseBarriers.uniform_relaxation ν (phaseBarriers_convex hf h₀ hd)
+    (hf.action_one.trans h₀) (hf.action_deriv hd) he
 
 /-- On any nontrivial phase quotient the inverse inequalities give lower
 bounds on all the rates, including angular rates on restricted classes. -/
@@ -163,8 +204,7 @@ theorem rates_of_phase_relaxation
     apply mul_left_cancel (a := Q (Λ.src e))
     simpa [x, z, phaseField, circleDivergence_mulSingle, he, he.symm] using
       congrFun h (Λ.src e)
-  have hf : ConvexPhase (fun _ ↦ 0) := ⟨convexOn_const _ convex_univ, fun _ ↦ rfl⟩
-  obtain ⟨g, hg, ⟨J, hJ⟩, hgz, hpos⟩ := (phaseField_quotient p Q hf).separates z
+  obtain ⟨g, hg, ⟨J, hJ⟩, hgz, hpos⟩ := (phaseEnergy_quotient p Q 0).separates z
   have hG := W.gradientGap_spec ν (hS hg) hJ
     (W.energy_pos_of_ne _ (by simp) (hgz.trans_lt (hpos _ hne)).ne)
   obtain ⟨hm, hg'⟩ := Weight.gradientEntropyRate_spec hs hG
