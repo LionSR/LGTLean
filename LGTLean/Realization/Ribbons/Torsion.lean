@@ -1,0 +1,163 @@
+/-
+Copyright (c) 2026 LGTLean contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: LGTLean contributors
+-/
+import LGTLean.Realization.Ribbons.Algebra
+import Mathlib.GroupTheory.QuotientGroup.Basic
+
+/-!
+# Winding readouts as residue classes
+
+For a perfect pairing and intersection numbers `n, d` the number of readouts
+is the order of the image of `n G[d]` in `G / dG`. We retain this description
+for products, so that no particular choice of a duality is needed.
+-/
+
+open Matrix
+open scoped ComplexConjugate
+noncomputable section
+
+namespace LGT.Ribbons
+
+variable {G : Type*} [AddCommGroup G]
+
+/-- The quotient map modulo multiples of `d`. -/
+def residue (G : Type*) [AddCommGroup G] (d : ℕ) :=
+  QuotientAddGroup.mk' (nsmulAddMonoidHom (α := G) d).range
+
+lemma residue_eq_zero {d : ℕ} {x : G} :
+    residue G d x = 0 ↔ ∃ z, d • z = x :=
+  QuotientAddGroup.eq_zero_iff x
+
+lemma residue_eq_iff {d : ℕ} {x y : G} :
+    residue G d x = residue G d y ↔ ∃ z, d • z = x - y := by
+  rw [← sub_eq_zero, ← map_sub, residue_eq_zero]
+
+/-- Restrict the quotient map after multiplying a torsion element by `n`. -/
+def readResidue (G : Type*) [AddCommGroup G] (n d : ℕ) (a : Torsion G d) :=
+  residue G d (n • a.val)
+
+/-- The order of the image of `n G[d]` in `G / dG`. -/
+def order (G : Type*) [AddCommGroup G] (n d : ℕ) : ℕ :=
+  Nat.card (Set.range (readResidue G n d))
+
+lemma readResidue_eq {n d : ℕ} {a b : Torsion G d} :
+    readResidue G n d a = readResidue G n d b ↔
+      ∃ z, d • z = n • (a.val - b.val) := by
+  unfold readResidue
+  rw [residue_eq_iff, smul_sub]
+
+lemma card_cover {α β γ : Type*} (f : α → β) (g : α → γ)
+    (hs : Function.Surjective g) (he : ∀ a b, f a = f b ↔ g a = g b) :
+    Nat.card (Set.range f) = Nat.card γ := by
+  classical
+  choose h hh using (show ∀ x : Set.range f, ∃ a, f a = x.val from fun x => x.property)
+  apply Nat.card_congr
+  refine Equiv.ofBijective (fun x => g (h x)) ⟨?_, ?_⟩
+  · intro x y heq
+    exact Subtype.ext ((hh x).symm.trans (((he _ _).mpr heq).trans (hh y)))
+  · intro y
+    obtain ⟨a, rfl⟩ := hs y
+    exact ⟨⟨f a, a, rfl⟩, (he _ _).mp (hh _)⟩
+
+lemma label_zero_iff [Finite G] (β : G ≃+ AddChar G ℂ) (d : ℕ) (x : G) :
+    label β d x = label β d 0 ↔ residue G d x = 0 := by
+  constructor
+  · intro h
+    apply AddChar.forall_apply_eq_zero.mp
+    intro χ
+    obtain ⟨a, ha⟩ := β.surjective (χ.compAddMonoidHom (residue G d))
+    have hz : d • a = 0 := by
+      apply β.injective
+      rw [map_nsmul, ha, map_zero]
+      ext y
+      rw [AddChar.nsmul_apply, ← AddChar.map_nsmul_eq_pow, AddChar.zero_apply]
+      change χ (residue G d (d • y)) = 1
+      rw [residue_eq_zero.mpr ⟨y, rfl⟩, AddChar.map_zero_eq_one]
+    have hn : β a x = β a 0 := congrFun h ⟨a, hz⟩
+    rw [AddChar.map_zero_eq_one, ha] at hn
+    exact hn
+  · rw [residue_eq_zero]
+    rintro ⟨z, rfl⟩
+    ext a
+    change β a.val (d • z) = β a.val 0
+    rw [AddChar.map_nsmul_eq_pow, ← AddChar.nsmul_apply, ← map_nsmul, a.property, map_zero]
+    simp
+
+lemma label_eq_residue [Finite G] (β : G ≃+ AddChar G ℂ) (d : ℕ) (x y : G) :
+    label β d x = label β d y ↔ residue G d x = residue G d y := by
+  rw [← label_sub_iff (z := y), sub_self, label_zero_iff, map_sub, sub_eq_zero]
+
+theorem count_eq_order [Finite G] (β : G ≃+ AddChar G ℂ) (n d : ℕ) :
+    count β n d = order G n d := by
+  apply card_cover _ (Set.rangeFactorization (readResidue G n d))
+    Set.rangeFactorization_surjective
+  intro a b
+  rw [Subtype.ext_iff]
+  exact label_eq_residue β _ _ _
+
+lemma order_congr {H : Type*} [AddCommGroup H] (e : G ≃+ H) (n d : ℕ) :
+    order G n d = order H n d := by
+  let f : Torsion G d → Torsion H d :=
+    fun a => ⟨e a.val, by rw [← map_nsmul, a.property, map_zero]⟩
+  have hs : Function.Surjective f := by
+    intro b
+    refine ⟨⟨e.symm b.val, by rw [← map_nsmul, b.property, map_zero]⟩, ?_⟩
+    exact Subtype.ext (e.apply_symm_apply _)
+  apply card_cover _ (Set.rangeFactorization (readResidue H n d) ∘ f)
+    (Set.rangeFactorization_surjective.comp hs)
+  intro a b
+  rw [Subtype.ext_iff]
+  change _ ↔ readResidue H n d (f a) = readResidue H n d (f b)
+  rw [readResidue_eq, readResidue_eq]
+  dsimp only [f]
+  rw [← map_sub, ← map_nsmul]
+  constructor
+  · rintro ⟨z, hz⟩
+    exact ⟨e z, by rw [← map_nsmul, hz]⟩
+  · rintro ⟨z, hz⟩
+    exact ⟨e.symm z, by rw [← map_nsmul, hz, e.symm_apply_apply]⟩
+
+lemma order_prod (G H : Type*) [AddCommGroup G] [AddCommGroup H] (n d : ℕ) :
+    order (G × H) n d = order G n d * order H n d := by
+  let f : Torsion (G × H) d →
+      Set.range (readResidue G n d) × Set.range (readResidue H n d) :=
+    fun a => (Set.rangeFactorization _ ⟨a.val.1, congrArg Prod.fst a.property⟩,
+      Set.rangeFactorization _ ⟨a.val.2, congrArg Prod.snd a.property⟩)
+  unfold order
+  rw [← Nat.card_prod]
+  apply card_cover _ f
+  · rintro ⟨⟨_, a, rfl⟩, ⟨_, b, rfl⟩⟩
+    exact ⟨⟨(a.val, b.val), Prod.ext a.property b.property⟩, rfl⟩
+  · intro a b
+    rw [readResidue_eq, Prod.ext_iff]
+    simp only [f, Set.rangeFactorization, Subtype.mk.injEq, readResidue_eq]
+    constructor
+    · rintro ⟨z, hz⟩
+      exact ⟨⟨z.1, congrArg Prod.fst hz⟩, ⟨z.2, congrArg Prod.snd hz⟩⟩
+    · rintro ⟨⟨x, hx⟩, ⟨y, hy⟩⟩
+      exact ⟨(x, y), Prod.ext hx hy⟩
+
+lemma order_pi {ι : Type*} [Fintype ι] (A : ι → Type*) [∀ i, AddCommGroup (A i)] (n d : ℕ) :
+    order (∀ i, A i) n d = ∏ i, order (A i) n d := by
+  let f : Torsion (∀ i, A i) d → ∀ i, Set.range (readResidue (A i) n d) :=
+    fun a i => Set.rangeFactorization _ ⟨a.val i, congrFun a.property i⟩
+  unfold order
+  rw [← Nat.card_pi]
+  apply card_cover _ f
+  · intro u
+    choose a ha using fun i => (u i).property
+    refine ⟨⟨fun i => (a i).val, funext fun i => (a i).property⟩, ?_⟩
+    exact funext fun i => Subtype.ext (ha i)
+  · intro a b
+    rw [readResidue_eq, funext_iff]
+    simp only [f, Set.rangeFactorization, Subtype.mk.injEq, readResidue_eq]
+    constructor
+    · rintro ⟨z, hz⟩ i
+      exact ⟨z i, congrFun hz i⟩
+    · intro h
+      choose z hz using h
+      exact ⟨z, funext hz⟩
+
+end LGT.Ribbons
