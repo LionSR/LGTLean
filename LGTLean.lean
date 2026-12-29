@@ -1049,6 +1049,8 @@ import LGTLean.Gauge.Baryon
 import LGTLean.Gauge.BinaryFlux
 import LGTLean.Gauge.CentralParity
 import LGTLean.Gauge.ChargeDistance
+import LGTLean.Gauge.CircleDepth
+import LGTLean.Gauge.CircleDivergence
 import LGTLean.Gauge.ClosedPathLinks
 import LGTLean.Gauge.ConcaveTransport
 import LGTLean.Gauge.Conj
@@ -2537,6 +2539,7 @@ import LGTLean.Net.PhaseNormalization
 import LGTLean.Net.PhasePressure
 import LGTLean.Net.PhaseReflection
 import LGTLean.Net.PhaseResampling
+import LGTLean.Net.PhaseSlip
 import LGTLean.Net.PhaseTorusOrder
 import LGTLean.Net.PhaseTraceRates
 import LGTLean.Net.PhaseTransport

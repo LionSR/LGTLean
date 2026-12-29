@@ -4466,6 +4466,17 @@ The ground space on the torus is the line spanned by the square root of the weig
   Tests constant on connected parts of level sets suffice for the upper
   bound (`Net/AngularDepth.lean`, `FirstHarmonic.tendsto_log_gradient_gap`,
   `FirstHarmonic.tendsto_log_gradient_entropy`).
+- For the product of outgoing circle links divided by incoming links at
+  each vertex, write `q_v` for this divergence. The action `∑ᵥ (1−Re q_v)`
+  has exact depth `2 + (n−2)(1−cos(π/(n−2))) − n(1−cos(2π/n))` on
+  **every connected graph with n ≥ 4 vertices**. Every strict sublevel component
+  contains a homogeneous local minimum. A phase slip gives the passage
+  out of such a well and a tangent inequality isolates the first winding.
+  The dual torus gives the Wilson model and a cycle gives the XY chain
+  (`Gauge/CircleDivergence.lean`, `Net/PhaseSlip.lean`, `Gauge/CircleDepth.lean`,
+  `Lattice.depth_circleAction`, `Lattice.tendsto_log_circle_rates`). For the
+  cycle, the formula agrees with Berglund, Medvedev and Simpson,
+  arXiv:2412.15136v2, lines 1742–1759, with their height multiplied by `2π/K`.
 - Independent finite-volume estimates remain available in `Net/ConvolutionPower.lean`,
   `Net/ConditionalProjection.lean`, `Net/OverlapMixing.lean`, `Net/HeatBath.lean`,
   `Gauge/RectangleIntegration.lean` and `Gauge/PlanarChart.lean`. They include the
