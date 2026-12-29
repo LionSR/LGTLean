@@ -305,6 +305,7 @@ import LGTLean.Examples.GlueballInfiniteDispersion
 import LGTLean.Examples.GlueballInfiniteSecondOrder
 import LGTLean.Examples.GlueballIsolated
 import LGTLean.Examples.GlueballMass
+import LGTLean.Examples.GlueballMassThree
 import LGTLean.Examples.GlueballMassUnitary
 import LGTLean.Examples.GlueballMinimumThree
 import LGTLean.Examples.GlueballParity
@@ -1758,11 +1759,13 @@ import LGTLean.Models.YangMills.GlueballInfiniteMatrix
 import LGTLean.Models.YangMills.GlueballIsolated
 import LGTLean.Models.YangMills.GlueballLevels
 import LGTLean.Models.YangMills.GlueballLimit
+import LGTLean.Models.YangMills.GlueballMassLimit
 import LGTLean.Models.YangMills.GlueballParticle
 import LGTLean.Models.YangMills.GlueballPlaneWaves
 import LGTLean.Models.YangMills.GlueballProjections
 import LGTLean.Models.YangMills.GlueballSpectrum
 import LGTLean.Models.YangMills.GlueballStates
+import LGTLean.Models.YangMills.GlueballTorusMass
 import LGTLean.Models.YangMills.GlueballVacuumPhase
 import LGTLean.Models.YangMills.GradedBasis
 import LGTLean.Models.YangMills.HaarInner
