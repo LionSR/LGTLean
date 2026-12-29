@@ -51,7 +51,7 @@ private theorem sharedCorrection_bounds {i j : PlaquetteIndex L D × Bool} (hL :
   have hc := card_inter_links_eq hL i.1 j.1
   rw [ite_eq_right (Ne.symm hne), ite_eq_right (fun k ↦ h k.symm)] at hc
   obtain ⟨e, he⟩ := Finset.card_eq_one.1 hc
-  rw [sharedCorrection, he, Finset.sum_singleton]
+  rw [sharedCorrection_eq_sum, he, Finset.sum_singleton]
   split_ifs <;> norm_num
 
 open Classical in
@@ -85,8 +85,8 @@ private theorem oriented_hopping_bounds [Fact (1 < L)] (hL : 3 ≤ L) {a x : ℝ
         (hypercubicSquares L D (0, j.1)).2.links := by
       by_contra hd
       exact h ⟨hp, hd⟩
-    rw [ite_eq_right (not_or_intro hp h), sharedCorrection, Finset.disjoint_iff_inter_eq_empty.1 hd,
-      Finset.sum_empty, zero_mul]
+    rw [ite_eq_right (not_or_intro hp h), sharedCorrection_eq_sum,
+      Finset.disjoint_iff_inter_eq_empty.1 hd, Finset.sum_empty, zero_mul]
     exact ⟨le_rfl, fun _ ↦ by positivity⟩
 
 private theorem oriented_neighbour_le [Fact (1 < L)]

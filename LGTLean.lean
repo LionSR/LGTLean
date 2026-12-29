@@ -304,6 +304,7 @@ import LGTLean.Examples.GlueballBandThree
 import LGTLean.Examples.GlueballCubicLattice
 import LGTLean.Examples.GlueballCubicLevels
 import LGTLean.Examples.GlueballDispersion
+import LGTLean.Examples.GlueballExchange
 import LGTLean.Examples.GlueballFormThree
 import LGTLean.Examples.GlueballGapThree
 import LGTLean.Examples.GlueballHopping

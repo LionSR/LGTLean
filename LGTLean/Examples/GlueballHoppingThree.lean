@@ -33,7 +33,7 @@ omit [NeZero L] in
 /-- Reversal of both orientations preserves the common-edge correction. -/
 theorem sharedCorrection_flipLoop [Fact (1 < L)] (i j : PlaquetteIndex L D × Bool) :
     sharedCorrection (flipLoop i) (flipLoop j) = sharedCorrection i j := by
-  rw [sharedCorrection, sharedCorrection, show (flipLoop i).1 = i.1 from rfl,
+  rw [sharedCorrection_eq_sum, sharedCorrection_eq_sum, show (flipLoop i).1 = i.1 from rfl,
     show (flipLoop j).1 = j.1 from rfl]
   refine Finset.sum_congr rfl fun e he ↦ ?_
   rw [squareDirection_flipLoop (Finset.mem_inter.1 he).1,

@@ -4,8 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Examples.GlueballSquareThree
-import LGTLean.Models.YangMills.PlaquetteContractions
-import LGTLean.Reduction.GroundStateSectorOn
+import LGTLean.Examples.GlueballExchange
 
 /-!
 # Resolvent of a pair of squares in SU(3)
@@ -164,16 +163,11 @@ theorem IsLinkBasis.resolventForm_disjoint_three (hL : 3 ≤ L) {i r : Plaquette
     (a : ℝ) :
     resolventForm (fun x ↦ ∑ e, a * ev (x e)) (a * (16 / 3)) (hb.twoSquares i r)
       (hb.twoSquares i r) = ((3 / 16 * a⁻¹ : ℝ) : ℂ) := by
-  have : Fact (1 < L) := ⟨by omega⟩
-  rw [resolventForm_one_level (r := a * (16 / 3)) _ (fun x hx ↦ ?_),
-    inner_self_eq_norm_sq_to_K,
-    hb.norm_twoSquares hT.sum_mul_self_three (fun _ ↦ mem_range_scalar_of_commute_specialUnitary)
-      hL hir]
-  · simp only [_root_.mul_inv_rev, _root_.inv_div]
-    push_cast
-    ring
-  · rw [hb.energy_twoSquares_disjoint hT.sum_mul_self_three he hx]
-    ring
+  have eq := hb.resolventForm_separated hT (by decide) hL hir he a
+  norm_num [parallelExchange, oppositeExchange, fundamentalCasimir, _root_.mul_inv_rev] at eq
+  rw [eq]
+  push_cast
+  ring
 
 /-- At a parallel common edge the antisymmetric and symmetric channels
 have weights 1/3 and 2/3 and energy differences 4a and 6a. -/
@@ -183,23 +177,11 @@ theorem IsLinkBasis.resolventForm_parallel_three (hL : 3 ≤ L) {i r : Plaquette
     (hd : squareDirection i e = squareDirection r e) (a : ℝ) :
     resolventForm (fun x ↦ ∑ e, a * ev (x e)) (a * (16 / 3)) (hb.twoSquares i r)
       (hb.twoSquares i r) = (((3 / 16 + 1 / 144) * a⁻¹ : ℝ) : ℂ) := by
-  have : Fact (1 < L) := ⟨by omega⟩
-  obtain ⟨hi, hr⟩ := Finset.mem_inter.1 (he.symm ▸ Finset.mem_singleton_self e :
-    e ∈ (hypercubicSquares L D i.1).2.links ∩ (hypercubicSquares L D r.1).2.links)
-  obtain ⟨hs, hw⟩ := hb.twoSquares_parallel hT.sum_mul_self_three hT mem_lieAlgebra_specialUnitary
-    (fun _ ↦ mem_range_scalar_of_commute_specialUnitary) hL hir hi hr hd
-  norm_num [antisymmetricCasimir] at hs hw
-  rw [resolventForm_split (r := 4 * a) (s := 6 * a) _ {x | ev (x e) = 4 / 3}
-    (fun x hx hz ↦ ?_) (fun x hx hz ↦ ?_), hw, inner_self_eq_norm_sq_to_K,
-    hb.norm_twoSquares hT.sum_mul_self_three (fun _ ↦ mem_range_scalar_of_commute_specialUnitary)
-      hL hir]
-  · simp only [_root_.mul_inv_rev]
-    push_cast
-    ring
-  · rw [hb.energy_twoSquares_shared hT.sum_mul_self_three he hz, show ev (x e) = 4 / 3 from hx]
-    ring
-  · rw [hb.energy_twoSquares_shared hT.sum_mul_self_three he hz, (hs x hz).resolve_left hx]
-    ring
+  have eq := hb.resolventForm_parallel hT (by decide) hL hir he hd a
+  norm_num [parallelExchange, oppositeExchange, fundamentalCasimir, _root_.mul_inv_rev] at eq
+  rw [eq]
+  push_cast
+  ring
 
 /-- At an antiparallel common edge the trivial and adjoint channels
 have weights 1/9 and 8/9 and energy differences 8a/3 and 17a/3. -/
@@ -209,29 +191,27 @@ theorem IsLinkBasis.resolventForm_opposite_three (hL : 3 ≤ L) {i r : Plaquette
     (hd : squareDirection i e ≠ squareDirection r e) (a : ℝ) :
     resolventForm (fun x ↦ ∑ e, a * ev (x e)) (a * (16 / 3)) (hb.twoSquares i r)
       (hb.twoSquares i r) = (((3 / 16 + 3 / 272) * a⁻¹ : ℝ) : ℂ) := by
-  have : Fact (1 < L) := ⟨by omega⟩
-  obtain ⟨hs, hw⟩ := hb.twoSquares_opposite hT mem_lieAlgebra_specialUnitary
-    (fun _ ↦ mem_range_scalar_of_commute_specialUnitary) hL hir he hd
-  rw [resolventForm_split (r := a * (8 / 3)) (s := a * (17 / 3)) _ {x | x e = o}
-    (fun x hx hz ↦ ?_) (fun x hx hz ↦ ?_), inner_self_cut, hw, inner_self_eq_norm_sq_to_K,
-    hb.norm_twoSquares hT.sum_mul_self_three (fun _ ↦ mem_range_scalar_of_commute_specialUnitary)
-      hL hir, Fintype.card_fin]
-  · simp only [_root_.mul_inv_rev, _root_.inv_div]
-    push_cast
-    ring
-  · rw [hb.energy_twoSquares_shared hT.sum_mul_self_three he hz, show x e = o from hx, hb.ev_vacuum]
-    ring
-  · rw [hb.energy_twoSquares_shared hT.sum_mul_self_three he hz, (hs x hz).resolve_left hx,
-      Fintype.card_fin]
-    push_cast
-    ring
+  have eq := hb.resolventForm_opposite hT (by decide) hL hir he hd a
+  norm_num [parallelExchange, oppositeExchange, fundamentalCasimir, _root_.mul_inv_rev] at eq
+  rw [eq]
+  push_cast
+  ring
 
 /-- The extra contribution from common edges in the diagonal resolvent,
 relative to two disjoint squares. Only its values for distinct squares
 are needed. -/
 def sharedCorrection (i j : PlaquetteIndex L D × Bool) : ℝ :=
-  ∑ e ∈ (hypercubicSquares L D i.1).2.links ∩ (hypercubicSquares L D j.1).2.links,
-    if squareDirection i e = squareDirection j e then 1 / 144 else 3 / 272
+  squareExchange 3 i j
+
+omit hb hT [NeZero L] [MeasurableSpace (specialUnitaryGroup (Fin 3) ℂ)]
+    [BorelSpace (specialUnitaryGroup (Fin 3) ℂ)] in
+theorem sharedCorrection_eq_sum (i j : PlaquetteIndex L D × Bool) :
+    sharedCorrection i j =
+      ∑ e ∈ (hypercubicSquares L D i.1).2.links ∩ (hypercubicSquares L D j.1).2.links,
+        if squareDirection i e = squareDirection j e then (1 : ℝ) / 144 else 3 / 272 := by
+  rw [sharedCorrection, squareExchange]
+  refine Finset.sum_congr rfl fun e _ ↦ ?_
+  split_ifs <;> norm_num [parallelExchange, oppositeExchange, fundamentalCasimir]
 
 omit hb hT [NeZero L] [MeasurableSpace (specialUnitaryGroup (Fin 3) ℂ)]
     [BorelSpace (specialUnitaryGroup (Fin 3) ℂ)] in
@@ -239,7 +219,7 @@ theorem sharedCorrection_add_flipLoop [Fact (1 < L)] (i j : PlaquetteIndex L D �
     sharedCorrection i j + sharedCorrection i (flipLoop j) =
       ((hypercubicSquares L D i.1).2.links ∩ (hypercubicSquares L D j.1).2.links).card *
         (11 / 612 : ℝ) := by
-  rw [sharedCorrection, sharedCorrection, show (flipLoop j).1 = j.1 from rfl,
+  rw [sharedCorrection_eq_sum, sharedCorrection_eq_sum, show (flipLoop j).1 = j.1 from rfl,
     ← Finset.sum_add_distrib, ← nsmul_eq_mul, ← Finset.sum_const]
   refine Finset.sum_congr rfl fun e he ↦ ?_
   rw [squareDirection_flipLoop (i := j) (Finset.mem_inter.1 he).2]
@@ -261,7 +241,7 @@ theorem IsLinkBasis.resolventForm_diagonal_three (hL : 3 ≤ L) (i j : Plaquette
     exact hb.resolventForm_self_three hT i a
   · rw [(eq_or_flipLoop_of_fst hp.symm).resolve_left (Ne.symm hij)]
     exact hb.resolventForm_neutral_three hT i a
-  rw [sharedCorrection]
+  rw [sharedCorrection_eq_sum]
   by_cases hd : Disjoint (hypercubicSquares L D i.1).2.links (hypercubicSquares L D j.1).2.links
   · rw [Finset.disjoint_iff_inter_eq_empty.1 hd, Finset.sum_empty, add_zero]
     exact hb.resolventForm_disjoint_three hT hL hp hd a

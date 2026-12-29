@@ -48,9 +48,8 @@ variable {L D : ℕ} [NeZero L]
 
 omit [NeZero L] in
 theorem sharedCorrection_nonneg (i j : PlaquetteIndex L D × Bool) :
-    0 ≤ sharedCorrection i j := by
-  refine Finset.sum_nonneg fun e _ ↦ ?_
-  split_ifs <;> norm_num
+    0 ≤ sharedCorrection i j :=
+  squareExchange_nonneg (by decide : 3 ≤ 3) i j
 
 theorem sum_card_inter_links (hL : 3 ≤ L) (p : PlaquetteIndex L D) :
     (∑ q ∈ Finset.univ.erase p,
