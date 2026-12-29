@@ -997,6 +997,7 @@ import LGTLean.Examples.Z2Square.PhaseDiagram
 import LGTLean.Examples.Z2Square.PlaneLoops
 import LGTLean.Examples.Z2Square.PlanePotential
 import LGTLean.Examples.Z2Square.PlaneState
+import LGTLean.Examples.Z2Square.PlaquetteSigns
 import LGTLean.Examples.Z2Square.QuantumDouble
 import LGTLean.Examples.Z2Square.RareShells
 import LGTLean.Examples.Z2Square.SecondField
