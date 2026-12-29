@@ -4328,6 +4328,11 @@ The ground space on the torus is the line spanned by the square root of the weig
   (`HeatBath.resample_ratio_of_shifts`) and a block variance from below by
   the cost of one shift away from an exceptional set
   (`HeatBath.Weight.energy_ge_of_translation`).
+  `Examples/CircleHeatBathTwist.lean` combines these facts. For a torus
+  containing an `m × n` rectangle of area `k ≥ 12`, assume
+  `k π e √(1+β) exp(−β/4) ≤ 1/2`. For `1 ≤ b < 2` the gap is then at most
+  `768 k (π e)² (1+β) exp(β (k (1−cos(2π/k)) − b))`
+  (`CircleHeatBath.gap_le_of_rectangle`).
 - Independent finite-volume estimates remain available in `Net/ConvolutionPower.lean`,
   `Net/ConditionalProjection.lean`, `Net/OverlapMixing.lean`, `Net/HeatBath.lean`,
   `Gauge/RectangleIntegration.lean` and `Gauge/PlanarChart.lean`. They include the
