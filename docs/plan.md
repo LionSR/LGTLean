@@ -4332,7 +4332,11 @@ The ground space on the torus is the line spanned by the square root of the weig
   The converse spectral implication via continuous
   functional calculus in `Net/HeatBathL2.lean` gives the corresponding interval
   for the least positive point of the complex Gibbs `L²` spectrum
-  (`CircleHeatBath.spectral_gap`). The improved inverse-gap upper bound
+  (`CircleHeatBath.spectral_gap`). For nontrivial spins, nonempty lattices
+  and full-support reference measures, a test on one coordinate gives
+  `K ≥ 1` and ensures that the positive spectrum is nonempty
+  (`HeatBath.Weight.Poincare.gapL2_spec_of_fullSupport`).
+  The improved inverse-gap upper bound
   `C exp(β η)` holds for `η > 2 + 5π²/(2k)` when the height is at least `2k`.
   In particular the **exact logarithmic rate** of the gap is
   `log(Δ)/β → −2` when height and inverse temperature tend to infinity

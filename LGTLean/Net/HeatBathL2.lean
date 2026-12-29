@@ -416,6 +416,17 @@ theorem Poincare.gapL2_spec (h : W.Poincare μ univ K) (hK : 0 < K)
   refine ⟨hleast, hgap, hlo, ?_⟩
   simpa using one_div_le_one_div_of_le hk (hl _ (poincare_of_isGappedOperator hgap))
 
+/-- With nontrivial spins and full support, the spectral gap is attained
+in the spectrum and bounded above by the rate of a single link. -/
+theorem Poincare.gapL2_spec_of_fullSupport [Nonempty E] [Nontrivial G]
+    [(Measure.pi μ).IsOpenPosMeasure] (h : W.Poincare μ univ K) :
+    IsLeast {t : ℝ | 0 < t ∧ (t : ℂ) ∈ spectrum ℂ (W.generatorL2 μ)} (W.gapL2 μ) ∧
+      ManyBody.IsGappedOperator ((W.generatorL2 μ).toPMap ⊤) 0 (W.gapL2 μ) ∧
+      K⁻¹ ≤ W.gapL2 μ ∧ W.gapL2 μ ≤ 1 := by
+  have hp := zero_lt_one.trans_le (h.one_le univ_nonempty)
+  simpa only [inv_one] using h.gapL2_spec hp one_pos
+    (fun _ h' ↦ h'.one_le univ_nonempty)
+
 theorem Poincare.exists_gap (h : W.Poincare μ univ K) (hK : 0 < K)
     {k : ℝ} (hk : 0 < k) (hl : ∀ K', W.Poincare μ univ K' → k ≤ K') :
     ∃ Δ : ℝ, (Δ : ℂ) ∈ spectrum ℂ (W.generatorL2 μ) ∧

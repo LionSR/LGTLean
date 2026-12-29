@@ -5,6 +5,7 @@ Authors: LGTLean contributors
 -/
 import LGTLean.Net.ProductHeatBath
 import Mathlib.MeasureTheory.Group.Integral
+import Mathlib.Topology.UrysohnsLemma
 
 /-!
 # Extending a heat-bath bound by a local symmetry
@@ -41,6 +42,43 @@ variable {μ W}
 theorem Poincare.mono (h : W.Poincare μ A K) (hK : K ≤ K') : W.Poincare μ A K' :=
   fun f ↦ (h f).trans (mul_le_mul_of_nonneg_right hK
     (sum_nonneg fun e _ ↦ W.energy_nonneg μ {e} f))
+
+/-- A one-coordinate test gives an inverse gap at least one on every nonempty
+region when the reference measure has full support and spins are nontrivial. -/
+theorem Poincare.one_le [Nontrivial G] [(Measure.pi μ).IsOpenPosMeasure]
+    (h : W.Poincare μ A K) (hA : A.Nonempty) : 1 ≤ K := by
+  obtain ⟨e, he⟩ := hA
+  obtain ⟨a, b, hab⟩ := exists_pair_ne G
+  obtain ⟨g, ha, hb, _⟩ := exists_continuous_zero_one_of_isClosed
+    (isClosed_singleton (X := G) (x := a)) (isClosed_singleton (X := G) (x := b))
+    (Set.disjoint_singleton.mpr hab)
+  let f : C(E → G, ℝ) := ⟨fun x ↦ g (x e), g.continuous.comp (continuous_apply _)⟩
+  let P := W.proj μ {e} f
+  have hne : ∃ x, f x ≠ P x := by
+    by_contra! hh
+    let x : E → G := fun _ ↦ a
+    let y := Function.update x e b
+    have heq : P x = P y := W.proj_off μ _ _ fun i hi ↦
+      (Function.update_of_ne (by simpa using hi) _ _).symm
+    have h₀ : f x = 0 := ha (Set.mem_singleton _)
+    have h₁ : f y = 1 := by
+      change g (Function.update x e b e) = _
+      rw [Function.update_self]
+      exact hb (Set.mem_singleton _)
+    exact zero_ne_one (h₀.symm.trans ((hh x).trans (heq.trans ((hh y).symm.trans h₁))))
+  obtain ⟨x, hx⟩ := hne
+  have hp : 0 < W.energy μ {e} f := by
+    let H := W.val * (f - P) ^ 2
+    exact H.continuous.integral_pos_of_hasCompactSupport_nonneg_ne_zero
+      (HasCompactSupport.of_compactSpace _)
+      (fun z ↦ mul_nonneg (W.pos z).le (_root_.sq_nonneg _))
+      (x := x) (mul_pos (W.pos x) (sq_pos_of_ne_zero (sub_ne_zero.mpr hx))).ne'
+  have h₀ (b : E) (_ : b ∈ A) (hb : b ≠ e) : W.energy μ {b} f = 0 := by
+    have ho : Off {b} f := fun _ _ hx ↦ congrArg g (hx e (by simp [Ne.symm hb]))
+    rw [energy, W.proj_fixed μ ho, sub_self, sq_zero]
+  have ht := (W.energy_mono μ (singleton_subset_iff.mpr he) f).trans (h f)
+  rw [sum_eq_single_of_mem e he h₀] at ht
+  exact le_of_mul_le_mul_right (by simpa only [one_mul] using ht) hp
 
 /-- Comparing two weights costs just the ratio of the extremal relative densities. -/
 theorem Poincare.compare {U : Weight E G} (h : U.Poincare μ A K) (hK : 0 ≤ K)
