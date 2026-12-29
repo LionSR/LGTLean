@@ -295,12 +295,12 @@ private theorem sq_sub_average (f : C(E → G, ℝ)) :
   rw [show W.proj μ M u = p from rfl, hp, add_zero] at hi
   exact hi.ge
 
-include ν in
-/-- **A local transitive symmetry extends the region at no cost.** It suffices to have the
-same bound on the old region and on the support of the action. The two regions can overlap
-arbitrarily. -/
-theorem poincare_insert {e : E} (ht : ∀ a b, ∃ h, σ.act e h a = b)
-    (hm : M ⊆ insert e A) (hK : 0 ≤ K) (ha : W.Poincare μ A K) (hs : W.Poincare μ M K) :
+/-- Only the fluctuation along the symmetry orbit has to be controlled by
+the local energy. No bound is needed for the invariant part on the support. -/
+theorem poincare_insert_of_orbit {e : E} (ht : ∀ a b, ∃ h, σ.act e h a = b)
+    (hm : M ⊆ insert e A) (hK : 0 ≤ K) (ha : W.Poincare μ A K)
+    (hs : ∀ f, W.sq μ (f - σ.average ν f) ≤
+      K * ∑ i ∈ M, W.energy μ {i} (f - σ.average ν f)) :
     W.Poincare μ (insert e A) K := by
   intro f
   let g := σ.average ν f
@@ -314,11 +314,21 @@ theorem poincare_insert {e : E} (ht : ∀ a b, ∃ h, σ.act e h a = b)
     sum_le_sum_of_subset_of_nonneg hS fun i _ _ ↦ W.energy_nonneg μ _ _
   have h₁ := (ha g).trans
     (mul_le_mul_of_nonneg_left (hsum A (subset_insert _ _) g) hK)
-  have h₂ := (σ.sq_sub_average ν f).trans ((hs u).trans
-    (mul_le_mul_of_nonneg_left (hsum M hm u) hK))
+  have h₂ := (hs f).trans
+    (mul_le_mul_of_nonneg_left (hsum M hm u) hK)
   refine (add_le_add h₁ h₂).trans ?_
   rw [← mul_add, ← sum_add_distrib]
   exact le_of_eq (congrArg _ (sum_congr rfl fun i _ ↦ σ.energy_add ν f {i}))
+
+include ν in
+/-- **A local transitive symmetry extends the region at no cost.** It suffices to have the
+same bound on the old region and on the support of the action. The two regions can overlap
+arbitrarily. -/
+theorem poincare_insert {e : E} (ht : ∀ a b, ∃ h, σ.act e h a = b)
+    (hm : M ⊆ insert e A) (hK : 0 ≤ K) (ha : W.Poincare μ A K) (hs : W.Poincare μ M K) :
+    W.Poincare μ (insert e A) K := by
+  exact σ.poincare_insert_of_orbit ν ht hm hK ha fun f ↦
+    (σ.sq_sub_average ν f).trans (hs _)
 
 end Symmetry
 end LGT.HeatBath.Weight
