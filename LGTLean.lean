@@ -2166,6 +2166,7 @@ import LGTLean.Net.DynamicsSymmetry
 import LGTLean.Net.ElementInfluence
 import LGTLean.Net.EmbeddedSites
 import LGTLean.Net.EntanglementEntropy
+import LGTLean.Net.EntropyMoments
 import LGTLean.Net.EntropyZeroRows
 import LGTLean.Net.EntryDominated
 import LGTLean.Net.EssentialSelfAdjoint

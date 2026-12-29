@@ -4553,6 +4553,13 @@ The ground space on the torus is the line spanned by the square root of the weig
   `Villain.uniform_torus_upper` gives `C(ε) exp(β(ε−π²/4))` for jumps
   and `C(ε) exp(β(ε−π²/2))` for angular motion, with no restriction on
   aspect ratio or relative growth of volume and coupling.
+- In `Net/EntropyMoments.lean`, `ProductMoments.sum_rel` controls
+  the sum of entropy changes under bounded conditional likelihoods by
+  one block entropy times their common bound. It needs only product
+  moments for subsets. `Tensorizes.extend_flat` applies this to adding
+  coordinates whose joint marginal is flat, with a cost depending on
+  the one-coordinate ratio and the number of colors needed for
+  disjoint interactions, independent of how many coordinates are added.
 - Independent finite-volume estimates remain available in `Net/ConvolutionPower.lean`,
   `Net/ConditionalProjection.lean`, `Net/OverlapMixing.lean`, `Net/HeatBath.lean`,
   `Gauge/RectangleIntegration.lean` and `Gauge/PlanarChart.lean`. They include the
