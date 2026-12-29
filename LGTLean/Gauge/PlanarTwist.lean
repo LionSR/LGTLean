@@ -142,6 +142,57 @@ theorem surjective_faceHom (hN : 2 ≤ N) (p : ℕ × ℕ) (hp : p ∈ range M �
 
 variable [DecidableEq E]
 
+/-- Prescribe arbitrary plaquette holonomies in an abelian group, provided
+their product is one. All boundary links are kept at the identity. -/
+theorem exists_plaquettes (hi : i + m ≤ M) (hj : j + n ≤ N) (D : ℕ × ℕ → G)
+    (hD : ∏ p ∈ Ico i (i + m) ×ˢ Ico j (j + n), D p = 1) :
+    ∃ y : E → G, AgreeOff (C.region i (i + m) j (j + n)) 1 y ∧
+      ∀ p ∈ Ico i (i + m) ×ˢ Ico j (j + n), C.faceHom p y = D p := by
+  let F (k t : ℕ) := ∏ s ∈ Ico j t, D (k, s)
+  let H (k t : ℕ) := if t < j + n then F k t else 1
+  let R (k : ℕ) := ∏ s ∈ Ico k (i + m), F s (j + n)
+  let V (k t : ℕ) := if t + 1 = j + n then R k else 1
+  have hH (k t : ℕ) (_ : i ≤ k) (_ : k < i + m) (h : t = j ∨ t = j + n) : H k t = 1 := by
+    rcases h with rfl | rfl <;> simp [H, F]
+  have hV (k t : ℕ) (_ : j ≤ t) (_ : t < j + n) (h : k = i ∨ k = i + m) : V k t = 1 := by
+    have hr : R i = 1 := by rw [prod_product] at hD; exact hD
+    rcases h with rfl | rfl
+    · simp [V, hr]
+    simp [V, R]
+  obtain ⟨y, hy, h₁, h₂⟩ := C.assign_region hi hj H V hH hV
+  refine ⟨y, hy, ?_⟩
+  rintro ⟨k, t⟩ hp
+  simp only [mem_product, mem_Ico] at hp
+  obtain ⟨⟨hk₀, hk⟩, ht₀, ht⟩ := hp
+  change planarHolonomy C.h C.v y k t = _
+  rw [planarHolonomy, h₁ k t hk₀ hk ht₀ ht.le, h₂ k t hk₀ hk.le ht₀ ht,
+    h₁ k (t + 1) hk₀ hk (by omega) ht, h₂ (k + 1) t (by omega) hk ht₀ ht]
+  have hs : F k (t + 1) = F k t * D (k, t) := prod_Ico_succ_top ht₀ _
+  rcases Nat.eq_or_lt_of_le ht with h | h
+  · change t + 1 = j + n at h
+    have hr : R k = F k (j + n) * R (k + 1) := prod_eq_prod_Ico_succ_bot hk _
+    rw [h] at hs
+    simp only [H, V, ht, h, lt_self_iff_false, ↓reduceIte, hr, hs, mul_one]
+    rw [← mul_assoc, mul_inv_cancel_right, inv_mul_cancel_left]
+  · simp [H, V, ht, h, h.ne, hs]
+
+/-- Distribute an arbitrary mismatch of exterior data evenly over a rectangle.
+The required root is of the product of the plaquette mismatches. -/
+theorem exists_region_shift (hi : i + m ≤ M) (hj : j + n ≤ N) (x y : E → G) {z : G}
+    (hz : z ^ (m * n) = ∏ p ∈ Ico i (i + m) ×ˢ Ico j (j + n), C.faceHom p (x⁻¹ * y)) :
+    ∃ r : E → G, AgreeOff (C.region i (i + m) j (j + n)) y (x * r) ∧
+      ∀ p ∈ Ico i (i + m) ×ˢ Ico j (j + n), C.faceHom p r = z := by
+  let D (p : ℕ × ℕ) := (C.faceHom p (x⁻¹ * y))⁻¹ * z
+  have hD : ∏ p ∈ Ico i (i + m) ×ˢ Ico j (j + n), D p = 1 := by
+    unfold D
+    rw [prod_mul_distrib, prod_inv_distrib, prod_const, card_product, Nat.card_Ico, Nat.card_Ico,
+      Nat.add_sub_cancel_left, Nat.add_sub_cancel_left, hz, inv_mul_cancel]
+  obtain ⟨u, hu, hs⟩ := C.exists_plaquettes hi hj D hD
+  refine ⟨x⁻¹ * y * u, fun e he ↦ ?_, fun p hp ↦ ?_⟩
+  · rw [← mul_assoc, mul_inv_cancel_left, Pi.mul_apply, ← hu e he, Pi.one_apply, mul_one]
+  rw [map_mul, hs p hp]
+  exact (mul_inv_cancel_left ..)
+
 /-- The twist is a translation of the whole configuration space. Its action
 on plaquettes is constant inside the rectangle and trivial elsewhere. -/
 theorem exists_rectangle_shift (hi : i + m ≤ M) (hj : j + n ≤ N) {z : G}

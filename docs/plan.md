@@ -4301,7 +4301,10 @@ The ground space on the torus is the line spanned by the square root of the weig
   Inside an `m × n` rectangle a twist `z^(m n) = 1` can be distributed
   uniformly over all faces, fixing the boundary. In an abelian group the
   same translation multiplies the holonomy of each face by `z` for every
-  background configuration (`Gauge/PlanarTwist.lean`).
+  background configuration (`Gauge/PlanarTwist.lean`). For abelian spins
+  one can also assign every face with product one, which spreads any
+  mismatch of boundary data uniformly over `k` faces if the product
+  admits a `k`th root (`PlanarChart.exists_region_shift`).
   `Gauge/TorusHeatBathBarrier.lean` turns two-plaquette charge conservation below
   action `b` and separated strip fillings of costs `s ≤ t` into an inverse-gap
   lower bound `C exp(η β)` for every `η < b − 2s − t`, uniformly in both side
