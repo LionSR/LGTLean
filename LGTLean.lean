@@ -113,6 +113,7 @@ import LGTLean.Examples.CircleDeconfinement
 import LGTLean.Examples.CircleHeatBath
 import LGTLean.Examples.CircleHeatBathMixing
 import LGTLean.Examples.CircleHeatBathTwist
+import LGTLean.Examples.CircleLangevin
 import LGTLean.Examples.CircleLaw
 import LGTLean.Examples.CircleMonotone
 import LGTLean.Examples.CircleTrace

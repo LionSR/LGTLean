@@ -125,11 +125,11 @@ theorem energy_link_le (hβ : 0 ≤ β) (hb : b < 2) (hM : 2 ≤ M) (hN : 2 ≤ 
   obtain ⟨v, he⟩ := exists_chart_of_link (w := fun z : Circle ↦ Real.exp (β * (z : ℂ).re))
     (wilson hβ).central e
   let C := (wilson hβ).chart v
-  obtain ⟨D, hD, hd, _, hpair⟩ := C.link_faces hM hN he
+  obtain ⟨D, hD, hd, _, p, q, hpair⟩ := C.link_faces hM hN he
   let B := (4 * π) ^ 2 * Real.exp (-(β * b))
   refine le_trans (W.energy_le_of_endpoints (fun _ ↦ ν) (g := B • penalty hβ v D) ?_) ?_
   · intro x y hxy
-    obtain ⟨p, q, hp⟩ := hpair x
+    have hp := hpair x
     have hx := hp x (fun _ _ ↦ rfl)
     have hy := hp y hxy
     rw [charge_eq_total hβ hb v, ← neg_sub, (hy _ (central (charge b))).1, neg_sub,

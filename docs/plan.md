@@ -4374,6 +4374,13 @@ The ground space on the torus is the line spanned by the square root of the weig
   Consequently `log Δ / β → −2` whenever `β → ∞` and `M N → ∞`, with both
   sides eventually at least two (`CircleHeatBath.tendsto_log_gap_of_area`).
   The aspect ratio and the rates of growth are unrestricted.
+- `Examples/CircleLangevin.lean` transfers the Wilson estimate to the sum of
+  squared angular derivatives. The conditional field on a link is the sum of
+  two continuous staples (`PlanarChart.link_faces`, `CircleHeatBath.exists_mode`).
+  For all `β ≥ 0` and both sides at least two, the gradient gap
+  is at least `exp(−2β)/(2π² 10⁸(1+β))`
+  (`CircleHeatBath.gradient_poincare`). The regularized total charge is
+  gauge invariant (`CircleHeatBath.totalCharge_gauge`).
 - Independent finite-volume estimates remain available in `Net/ConvolutionPower.lean`,
   `Net/ConditionalProjection.lean`, `Net/OverlapMixing.lean`, `Net/HeatBath.lean`,
   `Gauge/RectangleIntegration.lean` and `Gauge/PlanarChart.lean`. They include the

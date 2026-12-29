@@ -85,17 +85,20 @@ private theorem pair_le_twoSum {i j : ℕ} (hij : i + j = 1) (hk : 2 ≤ k)
     norm_num only <;> linarith [h₀ 0 2 n, h₀ 1 1 (n + 1), hf (planarHolonomy C.h C.v x 1 0),
       hf (planarHolonomy C.h C.v x 0 1)]
 
-private theorem link_pair_indices (hM : 2 ≤ M) (hN : 2 ≤ N)
+private theorem link_pair_indices [TopologicalSpace G] [IsTopologicalGroup G]
+    (hM : 2 ≤ M) (hN : 2 ≤ N)
     {e : E} (he : e = C.h 0 1 ∨ e = C.v 1 0) :
-    ∃ i j : ℕ, i + j = 1 ∧ ∀ x : E → G, ∃ p q : G,
+    ∃ i j : ℕ, i + j = 1 ∧ ∃ p q : C(E → G, G), ∀ x : E → G,
       (∀ r l, r < M → l < N → (r, l) ∉ ({(0, 0), (i, j)} : Finset (ℕ × ℕ)) →
         ∀ y, AgreeOff {e} x y → planarHolonomy C.h C.v x r l = planarHolonomy C.h C.v y r l) ∧
       ∀ t : G, ∀ f : G → ℝ, (∀ g h, f (h * g * h⁻¹) = f g) →
         f (planarHolonomy C.h C.v (Function.update x e t) 0 0) +
-        f (planarHolonomy C.h C.v (Function.update x e t) i j) = f (p * t) + f (t⁻¹ * q) := by
+        f (planarHolonomy C.h C.v (Function.update x e t) i j) = f (p x * t) + f (t⁻¹ * q x) := by
   rcases he with rfl | rfl
-  · refine ⟨0, 1, rfl, fun x ↦ ⟨(x (C.v 1 0))⁻¹ * (x (C.h 0 0))⁻¹ * x (C.v 0 0),
-      x (C.v 0 1) * x (C.h 0 2) * (x (C.v 1 1))⁻¹, ?_, ?_⟩⟩
+  · refine ⟨0, 1, rfl,
+      ⟨fun x ↦ (x (C.v 1 0))⁻¹ * (x (C.h 0 0))⁻¹ * x (C.v 0 0), by fun_prop⟩,
+      ⟨fun x ↦ x (C.v 0 1) * x (C.h 0 2) * (x (C.v 1 1))⁻¹, by fun_prop⟩,
+      fun x ↦ ⟨?_, ?_⟩⟩
     · intro r l hr hl h y hy
       simp only [mem_insert, mem_singleton, Prod.mk.injEq] at h
       apply C.planarHolonomy_congr (i₀ := 0) (j₀ := 0) (i₁ := 1) (j₁ := 2)
@@ -110,7 +113,8 @@ private theorem link_pair_indices (hM : 2 ≤ M) (hN : 2 ≤ N)
         C.v_ne_h hr hl (by omega) (by omega) (by omega)
       have hh (l) (hl : l ≤ N) (hl' : l ≠ 1) : C.h 0 l ≠ C.h 0 1 :=
         fun h ↦ hl' (C.h_inj (by omega) hl (by omega) (by omega) (by omega) h).2
-      simp only [planarHolonomy, Function.update_self, Function.update_of_ne (hv 0 0 (by omega)
+      simp only [ContinuousMap.coe_mk, planarHolonomy, Function.update_self,
+        Function.update_of_ne (hv 0 0 (by omega)
         (by omega)), Function.update_of_ne (hv 0 1 (by omega) (by omega)),
         Function.update_of_ne (hv 1 0 (by omega) (by omega)),
         Function.update_of_ne (hv 1 1 (by omega) (by omega)),
@@ -122,8 +126,10 @@ private theorem link_pair_indices (hM : 2 ≤ M) (hN : 2 ≤ N)
         group
       · congr 1
         group
-  · refine ⟨1, 0, rfl, fun x ↦ ⟨x (C.h 1 1) * (x (C.v 2 0))⁻¹ * (x (C.h 1 0))⁻¹,
-      (x (C.h 0 0))⁻¹ * x (C.v 0 0) * x (C.h 0 1), ?_, ?_⟩⟩
+  · refine ⟨1, 0, rfl,
+      ⟨fun x ↦ x (C.h 1 1) * (x (C.v 2 0))⁻¹ * (x (C.h 1 0))⁻¹, by fun_prop⟩,
+      ⟨fun x ↦ (x (C.h 0 0))⁻¹ * x (C.v 0 0) * x (C.h 0 1), by fun_prop⟩,
+      fun x ↦ ⟨?_, ?_⟩⟩
     · intro r l hr hl h y hy
       simp only [mem_insert, mem_singleton, Prod.mk.injEq] at h
       apply C.planarHolonomy_congr (i₀ := 0) (j₀ := 0) (i₁ := 2) (j₁ := 1)
@@ -138,7 +144,8 @@ private theorem link_pair_indices (hM : 2 ≤ M) (hN : 2 ≤ N)
         C.h_ne_v hr hl (by omega) (by omega) (by omega)
       have hv (r) (hr : r ≤ M) (hr' : r ≠ 1) : C.v r 0 ≠ C.v 1 0 :=
         fun h ↦ hr' (C.v_inj hr (by omega) (by omega) (by omega) (by omega) h).1
-      simp only [planarHolonomy, Function.update_self, Function.update_of_ne (hh 0 0 (by omega)
+      simp only [ContinuousMap.coe_mk, planarHolonomy, Function.update_self,
+        Function.update_of_ne (hh 0 0 (by omega)
         (by omega)), Function.update_of_ne (hh 0 1 (by omega) (by omega)),
         Function.update_of_ne (hh 1 0 (by omega) (by omega)),
         Function.update_of_ne (hh 1 1 (by omega) (by omega)),
@@ -155,17 +162,18 @@ private theorem link_pair_indices (hM : 2 ≤ M) (hN : 2 ≤ N)
 
 omit [DecidableEq E] in
 /-- A single update affects a fixed pair of faces. At suitable basepoints their
-holonomies are `p * t` and `t⁻¹ * q`, where only `t` depends on the updated link. -/
-theorem link_faces (hM : 2 ≤ M) (hN : 2 ≤ N)
+holonomies are `p x * t` and `t⁻¹ * q x` with continuous staples `p`, `q`.
+Only `t` depends on the updated link. -/
+theorem link_faces [TopologicalSpace G] [IsTopologicalGroup G] (hM : 2 ≤ M) (hN : 2 ≤ N)
     {e : E} (he : e = C.h 0 1 ∨ e = C.v 1 0) :
     ∃ D ⊆ range M ×ˢ range N, #D = 2 ∧
       (∀ x f, (∀ g, 0 ≤ f g) → ∀ k, 2 ≤ k → C.faceSum f x D ≤ C.twoSum f x k) ∧
-      ∀ x : E → G, ∃ p q : G, ∀ y, AgreeOff {e} x y →
+      ∃ p q : C(E → G, G), ∀ x y, AgreeOff {e} x y →
         ∀ f : G → ℝ, (∀ g h, f (h * g * h⁻¹) = f g) →
           C.total f y - C.total f x = C.faceSum f y D - C.faceSum f x D ∧
-          C.faceSum f y D = f (p * y e) + f ((y e)⁻¹ * q) := by
+          C.faceSum f y D = f (p x * y e) + f ((y e)⁻¹ * q x) := by
   classical
-  obtain ⟨i, j, hij, hu⟩ := C.link_pair_indices hM hN he
+  obtain ⟨i, j, hij, p, q, hu⟩ := C.link_pair_indices hM hN he
   let D := ({(0, 0), (i, j)} : Finset (ℕ × ℕ))
   have ht : D ⊆ range M ×ˢ range N := by
     rintro ⟨r, l⟩ h
@@ -175,14 +183,13 @@ theorem link_faces (hM : 2 ≤ M) (hN : 2 ≤ N)
     simp only [mem_singleton, Prod.mk.injEq]
     omega
   refine ⟨D, ht, by unfold D; rw [card_insert_of_notMem hn, card_singleton],
-    ?_, ?_⟩
+    ?_, p, q, ?_⟩
   · intro x f hf k hk
     unfold faceSum D
     rw [sum_insert hn, sum_singleton]
     exact C.pair_le_twoSum hij hk x f hf
   intro x
-  obtain ⟨p, q, hout, hp⟩ := hu x
-  refine ⟨p, q, ?_⟩
+  obtain ⟨hout, hp⟩ := hu x
   intro y hy f hf
   constructor
   · refine C.total_sub_of_congr f ht ?_
@@ -206,9 +213,11 @@ private theorem link_pair (hM : 2 ≤ M) (hk : 2 ≤ k) (hN : k ≤ N)
       C.total f y - C.total f x =
         f (p * y e) + f ((y e)⁻¹ * q) - (f (p * x e) + f ((x e)⁻¹ * q)) ∧
       ((∀ g, 0 ≤ f g) → f (p * y e) + f ((y e)⁻¹ * q) ≤ C.twoSum f y k) := by
-  obtain ⟨D, _, _, hd, hu⟩ := C.link_faces hM (hk.trans hN) he
-  obtain ⟨p, q, hp⟩ := hu x
-  refine ⟨p, q, ?_⟩
+  let _ : TopologicalSpace G := ⊥
+  let _ : DiscreteTopology G := ⟨rfl⟩
+  obtain ⟨D, _, _, hd, p, q, hu⟩ := C.link_faces hM (hk.trans hN) he
+  have hp := hu x
+  refine ⟨p x, q x, ?_⟩
   intro y hy f hf
   rw [← (hp y hy f hf).2, ← (hp x (fun _ _ ↦ rfl) f hf).2]
   exact ⟨(hp y hy f hf).1, fun h ↦ hd y f h k hk⟩
