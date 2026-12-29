@@ -983,6 +983,7 @@ import LGTLean.Gauge.MatterFactor
 import LGTLean.Gauge.MatterMap
 import LGTLean.Gauge.MatterRotation
 import LGTLean.Gauge.MatterSystem
+import LGTLean.Gauge.MinimumPath
 import LGTLean.Gauge.OrientationReversal
 import LGTLean.Gauge.PathNodup
 import LGTLean.Gauge.PathSteps
@@ -1520,10 +1521,15 @@ import LGTLean.Models.YangMills.ExteriorFlux.Minimum
 import LGTLean.Models.YangMills.ExteriorFlux.Minor
 import LGTLean.Models.YangMills.ExteriorFlux.Paths
 import LGTLean.Models.YangMills.ExteriorFlux.Physical
+import LGTLean.Models.YangMills.ExteriorFlux.Potential
 import LGTLean.Models.YangMills.ExteriorFlux.Realization
 import LGTLean.Models.YangMills.ExteriorFlux.Reduction
 import LGTLean.Models.YangMills.ExteriorFlux.Rigidity
 import LGTLean.Models.YangMills.ExteriorFlux.Sharp
+import LGTLean.Models.YangMills.ExteriorFlux.String
+import LGTLean.Models.YangMills.ExteriorFlux.StringInner
+import LGTLean.Models.YangMills.ExteriorFlux.Weighted
+import LGTLean.Models.YangMills.ExteriorFlux.WeightedSpectrum
 import LGTLean.Models.YangMills.FermionAlgebra
 import LGTLean.Models.YangMills.FermionChain
 import LGTLean.Models.YangMills.FermionCut
@@ -1599,6 +1605,8 @@ import LGTLean.Models.YangMills.LatticeComparison
 import LGTLean.Models.YangMills.LatticeResolvent
 import LGTLean.Models.YangMills.LatticeSymmetry
 import LGTLean.Models.YangMills.LinkBasisChange
+import LGTLean.Models.YangMills.LinkEigenspace
+import LGTLean.Models.YangMills.LinkOrthogonality
 import LGTLean.Models.YangMills.LinkPermutation
 import LGTLean.Models.YangMills.LinkPicture
 import LGTLean.Models.YangMills.LinkSectors
@@ -1685,6 +1693,8 @@ import LGTLean.Models.YangMills.StaticFermionsUnitary
 import LGTLean.Models.YangMills.StaticPotential
 import LGTLean.Models.YangMills.StaticPotentialBoxes
 import LGTLean.Models.YangMills.StaticQuarks
+import LGTLean.Models.YangMills.StaticRepresentation
+import LGTLean.Models.YangMills.StaticString
 import LGTLean.Models.YangMills.StringColours
 import LGTLean.Models.YangMills.StringColumn
 import LGTLean.Models.YangMills.StringEnergy
@@ -1729,6 +1739,7 @@ import LGTLean.Models.YangMills.WaveConjugation
 import LGTLean.Models.YangMills.WilsonConjugation
 import LGTLean.Models.YangMills.WilsonLoopAreaLaw
 import LGTLean.Models.YangMills.WilsonLoopCells
+import LGTLean.Models.YangMills.WilsonRepresentation
 import LGTLean.Models.Z2Chain.Generated
 import LGTLean.Models.Z2Chain.GradientVariance
 import LGTLean.Models.Z2Chain.LieAlgebra
@@ -2633,6 +2644,7 @@ import LGTLean.Realization.CutLink
 import LGTLean.Realization.CutLinkDirection
 import LGTLean.Realization.CutoffFlux
 import LGTLean.Realization.DiagonalRep
+import LGTLean.Realization.EigenProducts
 import LGTLean.Realization.ElectricEnergy
 import LGTLean.Realization.ElectricFieldAlgebra
 import LGTLean.Realization.ElectricLoopAlgebra
