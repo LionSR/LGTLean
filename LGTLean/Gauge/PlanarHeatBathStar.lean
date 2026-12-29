@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Gauge.PlanarChart
+import LGTLean.Net.ChainHeatBath
 import LGTLean.Net.HaarMean
 import LGTLean.Net.HeatBathSymmetry
 
@@ -12,11 +13,10 @@ import LGTLean.Net.HeatBathSymmetry
 
 At an interior vertex a gauge transformation acts transitively on each of the four
 incident links, even for nonabelian or disconnected compact groups. The inverse gap on
-the four links is at most `r³` if all plaquette weights lie in `[a, r a]`. Indeed, only two
-plaquettes couple the incoming pair to the outgoing pair, and only one couples the two
-links of each pair.
+the four links is at most `16 r²` if all plaquette weights lie in `[a, r a]`. The proof
+opens the four-cycle at a single face and uses a scan with consistent prefix laws.
 
-Thus a bound at least `r³` on a region containing three incident links extends with **no
+Thus a bound at least `16 r²` on a region containing three incident links extends with **no
 loss** to include the fourth. This is an inequality for all functions, even those carrying
 a nontrivial gauge charge.
 -/
@@ -258,64 +258,133 @@ private theorem rotate_invariant (hi : i + 1 < M) (hj : j + 1 < N) (g : G) (x : 
     exact C.rotate_fixed i j e (fun h ↦ he
       (C.vertexStar_subset_region hi hj le_rfl le_rfl (Nat.zero_le _) hi (Nat.zero_le _) hj h)) g _
 
+/-! ### Haar integration at a face -/
+
+variable [Fintype E] [CompactSpace G] [T2Space G] [SecondCountableTopology G]
+  [MeasurableSpace G] [BorelSpace G] (ν : Measure G) [IsProbabilityMeasure ν] [ν.IsHaarMeasure]
+
+private theorem off_resample_of_translate {A : Finset E} {e : E} {φ : C(E → G, ℝ)}
+    {g : G → ℝ} (hc : Continuous g)
+    (h : ∀ x, ∃ s t : G, ∀ y, φ (({e} : Finset E).piecewise y x) = g (s * y e * t)) :
+    Off A (resample (fun _ ↦ ν) {e} φ) := by
+  have : ν.IsMulRightInvariant := RepFunctions.isMulRightInvariant_of_compactSpace ν
+  have he (x) : resample (fun _ ↦ ν) {e} φ x = ∫ z, g z ∂ν := by
+    obtain ⟨s, t, hst⟩ := h x
+    have hm : MeasurePreserving (fun y : E → G ↦ s * y e * t)
+        (Measure.pi fun _ ↦ ν) ν := (measurePreserving_mul_right ν t).comp
+      ((measurePreserving_mul_left ν s).comp (measurePreserving_eval _ e))
+    simp only [resample_apply, hst]
+    rw [← integral_map hm.measurable.aemeasurable hc.aestronglyMeasurable, hm.map_eq]
+  exact fun x y _ ↦ (he x).trans (he y).symm
+
+/-- Averaging any interior link on a plaquette removes *all* dependence on the other
+links, with either orientation. No inversion symmetry of the weight is needed. -/
+theorem off_resample_factor {A : Finset E} {e : E} {i₀ i₁ j₀ j₁ : ℕ}
+    (hi : i₁ ≤ M) (hj : j₁ ≤ N) (hk : k < M) (hl : l < N)
+    (he : e ∈ C.region i₀ i₁ j₀ j₁) (hf : e ∈ C.face (k, l)) :
+    Off A (resample (fun _ ↦ ν) {e} (C.factor hw (k, l))) := by
+  obtain ⟨i, j, hij, rfl⟩ | ⟨i, j, hij, rfl⟩ := C.exists_of_mem_region he
+  · have hj' : 0 < j := by omega
+    have hj'' : j < N := by omega
+    obtain ⟨rfl, rfl | rfl⟩ := (C.h_mem_face (by omega) hj' hj'' hk hl).mp hf
+    · apply off_resample_of_translate ν hw.inv.continuous
+      intro x
+      refine ⟨x (C.v (k + 1) l) * (x (C.h k (l + 1)))⁻¹ * (x (C.v k l))⁻¹, 1, fun y ↦ ?_⟩
+      simp [factor, planarHolonomy, C.h_eq hk hj' hj'' hk hl,
+        C.v_ne_h hk.le hl hk hj' hj'', C.v_ne_h hk hl hk hj' hj'', mul_assoc]
+    · apply off_resample_of_translate ν hw.continuous
+      intro x
+      refine ⟨(x (C.h k l))⁻¹ * x (C.v k l), (x (C.v (k + 1) l))⁻¹, fun y ↦ ?_⟩
+      simp [factor, planarHolonomy, C.h_eq hk hj' hj'' hk hl.le,
+        C.v_ne_h hk.le hl hk hj' hj'', C.v_ne_h hk hl hk hj' hj'']
+  · have hi' : 0 < i := by omega
+    have hi'' : i < M := by omega
+    obtain ⟨rfl | rfl, rfl⟩ := (C.v_mem_face hi' hi'' (by omega) hk hl).mp hf
+    · apply off_resample_of_translate ν hw.continuous
+      intro x
+      refine ⟨(x (C.h k l))⁻¹, x (C.h k (l + 1)) * (x (C.v (k + 1) l))⁻¹, fun y ↦ ?_⟩
+      simp [factor, planarHolonomy, C.v_eq hi' hi'' hl hk hl,
+        C.h_ne_v hk hl.le hi' hi'' hl, C.h_ne_v hk hl hi' hi'' hl, mul_assoc]
+    · apply off_resample_of_translate ν hw.inv.continuous
+      intro x
+      refine ⟨1, (x (C.h k (l + 1)))⁻¹ * (x (C.v k l))⁻¹ * x (C.h k l), fun y ↦ ?_⟩
+      simp [factor, planarHolonomy, C.v_eq hi' hi'' hl hk.le hl,
+        C.h_ne_v hk hl.le hi' hi'' hl, C.h_ne_v hk hl hi' hi'' hl, mul_assoc]
+
 /-! ### The cost of the star -/
 
 include hw in
-private theorem cut_of_faces {A B : Finset E} (h : A ∪ B ⊆ C.region 0 M 0 N)
-    (D : Finset (ℕ × ℕ)) {n : ℕ} (hd : #D ≤ n)
-    (hfaces : ∀ k l, k < M → l < N → ¬Disjoint A (C.face (k, l)) →
-      ¬Disjoint B (C.face (k, l)) → (k, l) ∈ D) : W.Cut A B (r ^ n) := by
-  obtain ⟨u, hu, hoff, he⟩ := C.factorization hw (i₀ := 0) (j₀ := 0) le_rfl le_rfl
-  refine Weight.cut_of_product _ D hd hu (hoff.subset h) he hw.one_le
-    (a := fun _ ↦ a) (fun _ _ ↦ hw.lower_pos) (fun _ _ _ ↦ hw.bounds _) ?_
-  rintro ⟨k, l⟩ hp hn
-  simp only [mem_product, mem_Ico] at hp
-  by_cases ha : Disjoint A (C.face (k, l))
-  · exact .inl (C.off_factor hw ha)
-  · exact .inr (C.off_factor hw (by_contra fun hb ↦ hn (hfaces k l hp.1.2 hp.2.2 ha hb)))
-
-variable [Fintype E] [CompactSpace G] [T2Space G] [SecondCountableTopology G]
-  [MeasurableSpace G] [BorelSpace G] (ν : Measure G) [IsProbabilityMeasure ν]
-
-include hw in
-/-- The inverse gap on the four links at an interior vertex is at most `r³`. -/
+/-- The four incident links form a cycle. Delete one factor, use a four-step scan around
+the remaining path, then restore the omitted factor. -/
 theorem poincare_vertexStar (hi : i + 1 < M) (hj : j + 1 < N) :
-    W.Poincare (fun _ ↦ ν) (C.vertexStar i j) (r ^ 3) := by
-  have sub := C.vertexStar_subset_region hi hj le_rfl le_rfl (Nat.zero_le _) hi (Nat.zero_le _) hj
-  have hc : W.Cut (C.outgoing i j) (C.incoming i j) (r ^ 2) := by
-    apply C.cut_of_faces hw sub {(i + 1, j), (i, j + 1)} (by simp)
-    intro k l hk hl
-    simp only [outgoing, incoming, disjoint_insert_left, disjoint_singleton_left,
-      C.h_mem_face hi (by omega) hj hk hl,
-      C.h_mem_face (by omega : i < M) (by omega) hj hk hl,
-      C.v_mem_face (by omega) hi hj hk hl,
-      C.v_mem_face (by omega) hi (by omega : j < N) hk hl, mem_insert, mem_singleton, Prod.mk.injEq]
-    omega
-  have hpair (k l : ℕ) (hk : k < M) (hl : l < N)
-      (hsub : ({C.h k (j + 1), C.v (i + 1) l} : Finset E) ⊆ C.region 0 M 0 N)
-      (f : C(E → G, ℝ)) :
-      W.energy (fun _ ↦ ν) {C.h k (j + 1), C.v (i + 1) l} f ≤
-        r * ∑ e ∈ ({C.h k (j + 1), C.v (i + 1) l} : Finset E),
-          W.energy (fun _ ↦ ν) {e} f := by
-    have h : W.Cut {C.h k (j + 1)} {C.v (i + 1) l} (r ^ 1) := by
-      apply C.cut_of_faces hw (by simpa only [singleton_union] using hsub) {(k, l)} (by simp)
-      intro s t hs ht
-      simp only [disjoint_singleton_left, C.h_mem_face hk (by omega) hj hs ht,
-        C.v_mem_face (by omega) hi hl hs ht, mem_singleton, Prod.mk.injEq]
-      omega
-    have hr := zero_le_one.trans hw.one_le
-    simpa [C.h_ne_v hk hj.le (by omega) hi hl] using
-      h.energy_union_le (fun _ ↦ ν) (pow_nonneg hr 1) f
-  intro f
-  rw [vertexStar, sum_union (C.star_disjoint hi hj)]
-  refine (hc.energy_union_le (fun _ ↦ ν) (sq_nonneg r) f).trans ?_
-  have h₁ := hpair _ _ hi hj (subset_trans subset_union_left sub) f
-  have h₂ := hpair i j (by omega) (by omega) (subset_trans subset_union_right sub) f
-  refine (mul_le_mul_of_nonneg_left (add_le_add h₁ h₂) (sq_nonneg r)).trans ?_
-  rw [← mul_add, ← mul_assoc, ← pow_succ]
-  exact le_rfl
-
-variable [ν.IsHaarMeasure]
+    W.Poincare (fun _ ↦ ν) (C.vertexStar i j) (16 * r ^ 2) := by
+  let A := C.vertexStar i j
+  let I : Finset (ℕ × ℕ) := {(i + 1, j + 1), (i, j + 1), (i, j)}
+  let p (e : E) : ℕ := if e = C.h (i + 1) (j + 1) then 0 else
+    if e = C.v (i + 1) (j + 1) then 1 else if e = C.h i (j + 1) then 2 else 3
+  let q (b : ℕ × ℕ) : ℕ := if b.1 = i + 1 then 0 else if b.2 = j + 1 then 1 else 2
+  have hi' : i < M := by omega
+  have hj' : j < N := by omega
+  have p₀ : p (C.h (i + 1) (j + 1)) = 0 := by simp [p]
+  have p₁ : p (C.v (i + 1) (j + 1)) = 1 := by
+    simp [p, C.v_ne_h hi.le hj hi (by omega) hj]
+  have p₂ : p (C.h i (j + 1)) = 2 := by
+    simp [p, C.h_eq hi (by omega) hj hi' hj.le, C.h_ne_v hi' hj.le (by omega) hi hj]
+  have p₃ : p (C.v (i + 1) j) = 3 := by
+    simp [p, C.v_ne_h hi.le hj' hi (by omega) hj, C.v_ne_h hi.le hj' hi' (by omega) hj,
+      C.v_eq (by omega) hi hj hi.le hj']
+  have hp : Set.InjOn p ↑A := by
+    simp only [Set.InjOn, mem_coe, A, vertexStar_eq, mem_union, mem_insert, mem_singleton]
+    grind
+  have hq : Set.InjOn q ↑I := by
+    simp only [Set.InjOn, mem_coe, I, mem_insert, mem_singleton]
+    rintro b (rfl | rfl | rfl) c (rfl | rfl | rfl) <;> simp [q]
+  have sub : A ⊆ C.region i (i + 2) j (j + 2) :=
+    C.vertexStar_subset_region hi hj hi hj le_rfl (Nat.lt_succ_self _) le_rfl (Nat.lt_succ_self _)
+  obtain ⟨u, hu, hoff, he⟩ := C.factorization hw (i₀ := i) (j₀ := j) (i₁ := i + 2)
+    (j₁ := j + 2) hi hj
+  let U : Weight E G := ⟨u * ∏ b ∈ I, C.factor hw b, fun x ↦ by
+    rw [mul_apply, prod_apply]
+    exact mul_pos (hu x) (prod_pos fun _ _ ↦ hw.pos _)⟩
+  have hW (x) : W.val x = C.factor hw (i + 1, j) x * U.val x := by
+    have pair (n : ℕ) : Ico n (n + 2) = {n, n + 1} := by ext; simp; omega
+    rw [he, pair, pair, prod_product]
+    simp [U, I]
+    ring
+  have hr := zero_le_one.trans hw.one_le
+  rw [show 16 * r ^ 2 = r * (4 * (4 : ℕ) * r) by norm_num; ring]
+  refine Weight.Poincare.mul_factor (U := U) ?_ (by positivity) hw.lower_pos hr
+    (φ := C.factor hw (i + 1, j)) (fun x ↦ hw.bounds _) hW
+  have scan := U.scanBound_of_balanced_intervals (fun _ ↦ ν) A p hp hw.one_le (d := 1)
+    (by decide) I q hq hu (hoff.subset sub) (φ := C.factor hw) rfl (a := fun _ ↦ a)
+    (fun _ _ ↦ hw.lower_pos) (fun _ _ _ ↦ hw.bounds _) ?_ ?_
+  · exact fun f ↦ scan.energy_le_of_order _ hr hp (n := 4)
+      (by intro e _; simp only [p]; split_ifs <;> decide) f
+  · rintro ⟨k, l⟩ hb
+    simp only [I, mem_insert, mem_singleton, Prod.mk.injEq] at hb
+    have hk : k < M := by omega
+    have hl : l < N := by omega
+    apply C.off_factor
+    refine disjoint_left.mpr fun e h hf ↦ ?_
+    obtain ⟨h, hbad⟩ := mem_filter.mp h
+    simp only [A, vertexStar_eq, mem_union, mem_insert, mem_singleton] at h
+    rcases h with (rfl | rfl) | (rfl | rfl) <;>
+      simp only [C.h_mem_face hi (by omega) hj hk hl,
+        C.h_mem_face hi' (by omega) hj hk hl, C.v_mem_face (by omega) hi hj hk hl,
+        C.v_mem_face (by omega) hi hj' hk hl, p₀, p₁, p₂, p₃, q, one_mul] at hf hbad <;>
+      split_ifs at hbad <;> omega
+  · intro b hb _
+    simp only [I, mem_insert, mem_singleton] at hb
+    rcases hb with rfl | rfl | rfl
+    · refine ⟨C.v (i + 1) (j + 1), by simp [A, vertexStar_eq], by simp [p₁, q], ?_⟩
+      exact C.off_resample_factor hw ν hi hj hi hj (sub (by simp [A, vertexStar_eq]))
+        (by simp [face])
+    · refine ⟨C.h i (j + 1), by simp [A, vertexStar_eq], by simp [p₂, q], ?_⟩
+      exact C.off_resample_factor hw ν hi hj hi' hj (sub (by simp [A, vertexStar_eq]))
+        (by simp [face])
+    · refine ⟨C.v (i + 1) j, by simp [A, vertexStar_eq], by simp [p₃, q], ?_⟩
+      exact C.off_resample_factor hw ν hi hj hi' hj' (sub (by simp [A, vertexStar_eq]))
+        (by simp [face])
 
 private def starSymmetry (hi : i + 1 < M) (hj : j + 1 < N) :
     Weight.Symmetry (fun _ ↦ ν) W G (C.vertexStar i j) where
@@ -338,11 +407,11 @@ include hw in
 at a vertex suffices to insert the last one, even when the region contains other links. -/
 theorem poincare_insert_of_vertexStar (hi : i + 1 < M) (hj : j + 1 < N)
     {A : Finset E} {e : E} (he : e ∈ C.vertexStar i j) (hm : C.vertexStar i j ⊆ insert e A)
-    {K : ℝ} (hK : r ^ 3 ≤ K) (h : W.Poincare (fun _ ↦ ν) A K) :
+    {K : ℝ} (hK : 16 * r ^ 2 ≤ K) (h : W.Poincare (fun _ ↦ ν) A K) :
     W.Poincare (fun _ ↦ ν) (insert e A) K := by
   have : ν.IsMulRightInvariant := RepFunctions.isMulRightInvariant_of_compactSpace ν
   exact (C.starSymmetry hw ν hi hj).poincare_insert ν (C.rotate_transitive hi hj he)
-    hm ((pow_nonneg (zero_le_one.trans hw.one_le) _).trans hK) h
+    hm (le_trans (by positivity) hK) h
     ((C.poincare_vertexStar hw ν hi hj).mono hK)
 
 end PlanarChart

@@ -4193,7 +4193,7 @@ Notes for whoever continues:
 Stage 11 (`mass_gap.md`, section 2). For a continuous positive class function of ratio
 `R = max w / min w` and a compact second countable Hausdorff gauge group, the rate-one
 heat bath satisfies a Poincaré inequality on the full complex Gibbs `L²` space. The inverse gap
-is at most `32 R³` on any rectangle with any exterior and `64 R⁴` on any torus with both
+is at most `32 R²` on any rectangle with any exterior and `64 R³` on any torus with both
 sides at least two (`LGT.PlanarChart.poincare_region`, `LGT.PlaquetteBounds.poincare_torus`).
 For finite groups the same bounds hold for the matrix heat bath
 (`LGT.PlanarChart.hasHeatBathGap_region`, `LGT.hasHeatBathGap_torus_of_bounds`).
@@ -4216,8 +4216,9 @@ The ground space on the torus is the line spanned by the square root of the weig
   torus ground state (`LGT.PlaquetteBounds.isGappedOperator_torus`). These general tools
   belong in QICLean.
 - In `Gauge/PlanarHeatBathStar.lean` a gauge rotation inserts the fourth link incident to
-  a vertex at inverse gap `R³`. A dual path visits all faces and reduces the problem to
-  a chain (`Gauge/PlanarHeatBathGap.lean`). On the torus the path needs two extra links.
+  a vertex at inverse gap `16 R²`. A dual path visits every face. Haar averaging the
+  next interior link removes each nonterminal face, so the quadratic chain estimate
+  applies (`Gauge/PlanarHeatBathGap.lean`). On the torus the path needs two extra links.
   Temporarily removing one face frees both and costs one factor `R` when restored
   (`Gauge/TorusHeatBathGap.lean`).
 - Independent finite-volume estimates remain available in `Net/ConvolutionPower.lean`,

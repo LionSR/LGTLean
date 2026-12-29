@@ -55,6 +55,20 @@ theorem Poincare.compare {U : Weight E G} (h : U.Poincare μ A K) (hK : 0 ≤ K)
         mul_le_mul_of_nonneg_left ((h f).trans (mul_le_mul_of_nonneg_left he hK)) hb
     _ = _ := by ring
 
+/-- Restoring one bounded factor costs its oscillation ratio, independently of its support. -/
+theorem Poincare.mul_factor {U : Weight E G} (h : U.Poincare μ A K) (hK : 0 ≤ K)
+    {a r : ℝ} (ha : 0 < a) (hr : 0 ≤ r) {φ : C(E → G, ℝ)}
+    (hφ : ∀ x, a ≤ φ x ∧ φ x ≤ r * a) (he : ∀ x, W.val x = φ x * U.val x) :
+    W.Poincare μ A (r * K) := by
+  rw [show r * K = r * a * a⁻¹ * K by field_simp]
+  apply h.compare hK (by positivity)
+  · intro x
+    rw [he]
+    exact mul_le_mul_of_nonneg_right (hφ x).2 (U.pos x).le
+  · intro x
+    rw [he, le_inv_mul_iff₀ ha]
+    exact mul_le_mul_of_nonneg_right (hφ x).1 (U.pos x).le
+
 variable (μ)
 
 /-- The two-region inequality for a cut. -/

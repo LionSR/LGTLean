@@ -29,8 +29,8 @@ what to read first, the theorems to prove next and an open problem. Agents start
   spectrum and, at strong coupling, a gap uniform in the volume. For compact
   second countable Hausdorff gauge groups, the two-dimensional heat bath
   satisfies a volume-uniform Poincaré inequality at every coupling. With
-  plaquette weight ratio `R` the inverse gap is at most `32 R³` in a rectangle
-  and `64 R⁴` on a torus. This result concerns the relaxation of the Wilson measure.
+  plaquette weight ratio `R` the inverse gap is at most `32 R²` in a rectangle
+  and `64 R³` on a torus. This result concerns the relaxation of the Wilson measure.
 - **Planned.** Further work on compact groups, infinite volume, the Euclidean
   formulation and the continuum limit. All statements about gaps so far are at a
   fixed lattice spacing; the target theorems are in

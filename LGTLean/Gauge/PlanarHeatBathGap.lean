@@ -13,7 +13,7 @@ import LGTLean.Net.HeatBathHamiltonian
 An arbitrary compact second countable Hausdorff group, a continuous positive class
 function with ratio at most `r`, a planar chart, and any rectangle in it. For the links
 inside the rectangle the continuous-time single-link heat bath has inverse gap at most
-`32 r³`. The side lengths, the boundary conditions and the group do not enter the bound.
+`32 r²`. The side lengths, the boundary conditions and the group do not enter the bound.
 
 First keep the links crossed by a path in the dual graph that visits every face in turn.
 The faces then give a chain of two-site interactions. Next insert the omitted links one
@@ -180,20 +180,55 @@ private theorem step_incident (hi : i₁ ≤ M) (hj : j₁ ≤ N) (hs : (i, t) �
     simp only [order]
     split_ifs at * <;> omega
 
+private theorem next_step {k l : ℕ} (hb : (k, l) ∈ Ico i₀ i₁ ×ˢ Ico j₀ j₁)
+    (hlt : order j₀ j₁ (k, l) + 1 < i₁ * (j₁ - j₀)) :
+    ∃ b ∈ steps i₀ i₁ j₀ j₁, b.1 * (j₁ - j₀) + b.2 = order j₀ j₁ (k, l) + 1 ∧
+      C.step j₀ j₁ b ∈ C.face (k, l) := by
+  simp only [mem_product, mem_Ico] at hb
+  let s := if k % 2 = 0 then l - j₀ else j₁ - 1 - l
+  have ho : order j₀ j₁ (k, l) = k * (j₁ - j₀) + s := rfl
+  rw [ho] at hlt ⊢
+  have hs : s < j₁ - j₀ := by unfold s; split <;> omega
+  by_cases ht : s + 1 < j₁ - j₀
+  · refine ⟨(k, s + 1), mem_steps.mpr (by omega), (add_assoc _ _ _).symm, ?_⟩
+    simp only [step, Nat.succ_ne_zero, ite_false, level]
+    unfold s
+    split_ifs
+    · rw [show j₀ + (l - j₀ + 1) = l + 1 by omega]
+      simp [face]
+    · rw [show j₁ - (j₁ - 1 - l + 1) = l by omega]
+      simp [face]
+  · have hki : k + 1 < i₁ := by
+      by_contra! h
+      have hi := Nat.mul_le_mul_right (j₁ - j₀) h
+      rw [Nat.succ_mul] at hi
+      omega
+    refine ⟨(k + 1, 0), mem_steps.mpr (by omega), ?_, ?_⟩
+    · rw [Nat.succ_mul]
+      omega
+    · have hu : turn j₀ j₁ (k + 1) = l := by
+        unfold turn
+        unfold s at ht
+        split_ifs at * <;> omega
+      simp [step, hu, face]
+
 /-- There are injective orders on the path and on the faces such that face `k` can only
-meet path links numbered `k` and `k + 1`. -/
+meet path links numbered `k` and `k + 1`. Every nonterminal face meets the latter. -/
 theorem dualPath_order (hi : i₁ ≤ M) (hj : j₁ ≤ N) (i₀ j₀ : ℕ) :
     ∃ (p : E → ℕ) (q : ℕ × ℕ → ℕ), Set.InjOn p (C.dualPath i₀ i₁ j₀ j₁) ∧
       Set.InjOn q ↑(Ico i₀ i₁ ×ˢ Ico j₀ j₁) ∧
-      ∀ b ∈ Ico i₀ i₁ ×ˢ Ico j₀ j₁, ∀ e ∈ C.dualPath i₀ i₁ j₀ j₁,
-        e ∈ C.face b → q b ≤ p e ∧ p e ≤ q b + 1 := by
+      (∀ b ∈ Ico i₀ i₁ ×ˢ Ico j₀ j₁, ∀ e ∈ C.dualPath i₀ i₁ j₀ j₁,
+        e ∈ C.face b → q b ≤ p e ∧ p e ≤ q b + 1) ∧
+      ∀ b ∈ Ico i₀ i₁ ×ˢ Ico j₀ j₁, q b < max ((C.dualPath i₀ i₁ j₀ j₁).sup p)
+        ((Ico i₀ i₁ ×ˢ Ico j₀ j₁).sup q) →
+        ∃ e ∈ C.dualPath i₀ i₁ j₀ j₁, p e = q b + 1 ∧ e ∈ C.face b := by
   let pos := Function.invFunOn (C.step j₀ j₁) (steps i₀ i₁ j₀ j₁)
   let p (e : E) := (pos e).1 * (j₁ - j₀) + (pos e).2
   have hp (b : ℕ × ℕ) (hb : b ∈ steps i₀ i₁ j₀ j₁) :
       p (C.step j₀ j₁ b) = b.1 * (j₁ - j₀) + b.2 := by
     unfold p pos
     rw [(C.step_inj hi hj).leftInvOn_invFunOn hb]
-  refine ⟨p, order j₀ j₁, ?_, order_inj _ _ _ _, ?_⟩
+  refine ⟨p, order j₀ j₁, ?_, order_inj _ _ _ _, ?_, ?_⟩
   · intro e he f hf h
     obtain ⟨⟨i, s⟩, hs, rfl⟩ := mem_image.mp he
     obtain ⟨⟨k, t⟩, ht, rfl⟩ := mem_image.mp hf
@@ -204,7 +239,23 @@ theorem dualPath_order (hi : i₁ ≤ M) (hj : j₁ ≤ N) (i₀ j₀ : ℕ) :
     obtain ⟨⟨i, t⟩, ht, rfl⟩ := mem_image.mp he
     rw [hp _ ht]
     exact C.step_incident hi hj ht hb h
-
+  · rintro ⟨k, l⟩ hb h
+    have hlt : order j₀ j₁ (k, l) + 1 < i₁ * (j₁ - j₀) := by
+      have bound {i t : ℕ} (hi : i < i₁) (ht : t < j₁ - j₀) :
+          i * (j₁ - j₀) + t < i₁ * (j₁ - j₀) := by
+        have hu := Nat.mul_le_mul_right (j₁ - j₀) (Nat.succ_le_of_lt hi)
+        rw [Nat.succ_mul] at hu
+        omega
+      rcases lt_max_iff.mp h with h | h
+      · obtain ⟨e, he, hl⟩ := Finset.lt_sup_iff.mp h
+        obtain ⟨⟨i, t⟩, ht, rfl⟩ := mem_image.mp he
+        rw [hp _ ht] at hl
+        exact lt_of_le_of_lt hl (bound (mem_steps.mp ht).2.1 (mem_steps.mp ht).2.2.1)
+      · obtain ⟨⟨i, j⟩, hij, hl⟩ := Finset.lt_sup_iff.mp h
+        simp only [mem_product, mem_Ico] at hij
+        exact lt_of_le_of_lt hl (bound hij.1.2 (by split <;> omega))
+    obtain ⟨b, hs, he, hf⟩ := C.next_step hb hlt
+    exact ⟨C.step j₀ j₁ b, mem_image_of_mem _ hs, (hp _ hs).trans he, hf⟩
 
 /-! ### Filling in all the other links of the rectangle -/
 
@@ -217,7 +268,7 @@ include C hw in
 /-- Starting with a bound on the dual path and any extra links `A`, fill in all interior
 links without changing the bound. -/
 theorem poincare_extend_dualPath (hi : i₁ ≤ M) (hj : j₁ ≤ N) {A : Finset E} {K : ℝ}
-    (hK : r ^ 3 ≤ K) (h : W.Poincare (fun _ ↦ ν) (C.dualPath i₀ i₁ j₀ j₁ ∪ A) K) :
+    (hK : 16 * r ^ 2 ≤ K) (h : W.Poincare (fun _ ↦ ν) (C.dualPath i₀ i₁ j₀ j₁ ∪ A) K) :
     W.Poincare (fun _ ↦ ν) (C.region i₀ i₁ j₀ j₁ ∪ A) K := by
   refine h.extend (union_subset_union (C.dualPath_subset_region hi hj) subset_rfl) ?_
   intro S hS _ hs hmax
@@ -252,20 +303,21 @@ theorem poincare_extend_dualPath (hi : i₁ ≤ M) (hj : j₁ ≤ N) {A : Finset
 
 include hw in
 /-- **Uniform planar Poincaré inequality.** The inverse gap of the rate-one single-link heat
-bath inside any rectangle is at most `32 r³`, uniformly in its dimensions, exterior and
+bath inside any rectangle is at most `32 r²`, uniformly in its dimensions, exterior and
 compact gauge group. Each face factor takes values between `a` and `r a`, with `a > 0`. -/
 theorem poincare_region (hi : i₁ ≤ M) (hj : j₁ ≤ N) (i₀ j₀ : ℕ) :
-    W.Poincare (fun _ ↦ ν) (C.region i₀ i₁ j₀ j₁) (32 * r ^ 3) := by
+    W.Poincare (fun _ ↦ ν) (C.region i₀ i₁ j₀ j₁) (32 * r ^ 2) := by
   have hr := zero_le_one.trans hw.one_le
   rw [← union_empty (C.region _ _ _ _)]
-  apply C.poincare_extend_dualPath ν hw hi hj (le_mul_of_one_le_left (by positivity) (by norm_num))
+  apply C.poincare_extend_dualPath ν hw hi hj
+    (mul_le_mul_of_nonneg_right (by norm_num) (sq_nonneg _))
   rw [union_empty]
-  obtain ⟨p, q, hp, hq, hb⟩ := C.dualPath_order hi hj i₀ j₀
+  obtain ⟨p, q, hp, hq, hb, hnext⟩ := C.dualPath_order hi hj i₀ j₀
   obtain ⟨u, hu, hoff, he⟩ := C.factorization hw (i₀ := i₀) (j₀ := j₀) hi hj
   intro f
-  have hf := W.energy_le_of_intervals (fun _ ↦ ν) _ p hp hw.one_le (d := 1) (by decide)
+  have hf := W.energy_le_of_balanced_intervals (fun _ ↦ ν) _ p hp hw.one_le (d := 1) (by decide)
     _ q hq hu (hoff.subset (C.dualPath_subset_region hi hj)) he
-    (a := fun _ ↦ a) (fun _ _ ↦ hw.lower_pos) (fun _ _ _ ↦ hw.bounds _) ?_ f
+    (a := fun _ ↦ a) (fun _ _ ↦ hw.lower_pos) (fun _ _ _ ↦ hw.bounds _) ?_ ?_ f
   · simpa using hf
   · intro b hb'
     apply C.off_factor
@@ -273,6 +325,12 @@ theorem poincare_region (hi : i₁ ≤ M) (hj : j₁ ≤ N) (i₀ j₀ : ℕ) :
     obtain ⟨he, hbad⟩ := mem_filter.mp he
     have h := hb b hb' e he hface
     omega
+  · rintro ⟨k, l⟩ h hle
+    rw [one_mul] at hle ⊢
+    obtain ⟨e, he, hp, hf⟩ := hnext _ h (lt_max_iff.mpr (.inl hle))
+    simp only [mem_product, mem_Ico] at h
+    exact ⟨e, he, hp, C.off_resample_factor hw ν hi hj (h.1.2.trans_le hi)
+      (h.2.2.trans_le hj) (C.dualPath_subset_region hi hj he) hf⟩
 
 end LGT.PlanarChart
 
@@ -288,7 +346,7 @@ theorem PlanarChart.hasHeatBathGap_region {E G : Type*} [Group G] [Fintype G]
     [DecidableEq G] [Fintype E] [DecidableEq E] {W : (E → G) → ℝ} {w : G → ℝ} {M N : ℕ}
     (C : PlanarChart W w M N) {a r : ℝ} (ha : 0 < a) (hb : ∀ g, a ≤ w g ∧ w g ≤ r * a)
     (hclass : ∀ g h, w (h * g * h⁻¹) = w g) {i₁ j₁ : ℕ} (hi : i₁ ≤ M) (hj : j₁ ≤ N)
-    (i₀ j₀ : ℕ) : HasHeatBathGap W (C.region i₀ i₁ j₀ j₁) (32 * r ^ 3)⁻¹ := by
+    (i₀ j₀ : ℕ) : HasHeatBathGap W (C.region i₀ i₁ j₀ j₁) (32 * r ^ 2)⁻¹ := by
   let : TopologicalSpace G := ⊥
   have : DiscreteTopology G := ⟨rfl⟩
   let : MeasurableSpace G := borel G
@@ -319,7 +377,7 @@ theorem exists_forall_hasHeatBathGap_region.{u, v} {G : Type u} [Group G] [Finty
   have : DiscreteTopology G := ⟨rfl⟩
   obtain ⟨a, r, hb⟩ := PlaquetteBounds.exists_of_pos continuous_of_discreteTopology hw hclass
   have hr := hb.one_le
-  exact ⟨(32 * r ^ 3)⁻¹, by positivity, fun _ _ _ _ _ _ C i₀ _ j₀ _ hi hj ↦
+  exact ⟨(32 * r ^ 2)⁻¹, by positivity, fun _ _ _ _ _ _ C i₀ _ j₀ _ hi hj ↦
     C.hasHeatBathGap_region hb.lower_pos hb.bounds hclass hi hj i₀ j₀⟩
 
 end LGT

@@ -62,14 +62,14 @@ inverse-gap bounds. The constants are independent of the group, volume and aspec
 
 | Region | Inverse gap | Compact-group theorem | Finite matrix theorem |
 |---|---:|---|---|
-| Interior of a rectangle, arbitrary boundary | `32 R³` | `PlanarChart.poincare_region` | `PlanarChart.hasHeatBathGap_region` |
-| Torus, both sides at least two | `64 R⁴` | `PlaquetteBounds.poincare_torus` | `hasHeatBathGap_torus_of_bounds` |
+| Interior of a rectangle, arbitrary boundary | `32 R²` | `PlanarChart.poincare_region` | `PlanarChart.hasHeatBathGap_region` |
+| Torus, both sides at least two | `64 R³` | `PlaquetteBounds.poincare_torus` | `hasHeatBathGap_torus_of_bounds` |
 
 The theorems are in `LGTLean/Gauge/PlanarHeatBathGap.lean` and
 `LGTLean/Gauge/TorusHeatBathGap.lean`. The proof first treats real continuous functions.
 `HeatBath.Weight.Poincare.energyL2_le` then gives the same estimate on all of `L²`.
 The positive torus generator has simple ground energy zero and every other point of its
-spectrum is at least `1/(64 R⁴)` (`PlaquetteBounds.isGappedOperator_torus`).
+spectrum is at least `1/(64 R³)` (`PlaquetteBounds.isGappedOperator_torus`).
 For finite groups the ground-state transform
 gives exactly the complex matrix inequality (`HeatBath.Weight.poincare_iff_hasHeatBathGap`).
 The eigenvalue zero on the torus is simple (`LGT.exists_forall_isGapped_torus`).
@@ -78,13 +78,14 @@ For `w = exp(β f)` with `f` real the ratio is `exp(|β| osc f)`. The bounds are
 
 **Argument.** The links crossed by a dual path through all faces have a one-dimensional
 conditional law. Given the other links, each face touches at most two consecutive path
-links. The chain inequality in `Net/ChainHeatBath.lean` applies regardless of the frozen
-values. At a vertex the four incident links have inverse gap at most `R³`. The incoming
-and outgoing pairs are coupled by just two factors, and one factor couples each pair.
+links. Integrating over the last link of each nonterminal face gives a constant by
+Haar invariance. This makes the prefix laws consistent and saves one power of `R` in
+the chain estimate (`Net/ChainHeatBath.lean`). The four links at a vertex form a cycle.
+Removing one factor gives a four-step scan with cost `16 R`. Restoring it costs `R`.
 Averaging over a vertex gauge transformation splits both the variance and every link
 form orthogonally. The invariant part needs only three incident links and the remainder
 is controlled by the star. Thus inserting the fourth link preserves any bound at least
-`R³` (`Gauge/PlanarHeatBathStar.lean`). This fills the rectangle. For the torus retain
+`16 R²` (`Gauge/PlanarHeatBathStar.lean`). This fills the rectangle. For the torus retain
 one horizontal and one vertical seam link at the origin. Temporarily removing the face
 at the origin lets the extra links occupy intermediate positions on the chain. Restoring
 the face costs one ratio `R`. The star argument then fills the interior and both seams.

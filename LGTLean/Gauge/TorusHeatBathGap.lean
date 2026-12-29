@@ -12,7 +12,7 @@ import LGTLean.Net.HeatBathL2
 
 For compact second countable Hausdorff groups and strictly positive continuous class
 functions of ratio at most `r`, the inverse heat-bath gap on **every** rectangular torus
-with sides at least two is at most `64 r⁴`.
+with sides at least two is at most `64 r³`.
 
 Keep the dual path of the cut-open rectangle and one link in each seam. Remove one face,
 common to these two links. Each seam link then belongs to just one remaining factor.
@@ -199,12 +199,16 @@ private def seed (M N : ℕ) [NeZero M] [NeZero N] : Finset ((ZMod M × ZMod N) 
 private theorem seed_order (hM : 2 ≤ M) (hN : 2 ≤ N) :
     ∃ (u : (ZMod M × ZMod N) × Bool → ℕ) (q : ℕ × ℕ → ℕ),
       Set.InjOn u ↑(hw.seed M N) ∧ Set.InjOn q ↑((range M ×ˢ range N).erase (0, 0)) ∧
-      ∀ b ∈ (range M ×ˢ range N).erase (0, 0), ∀ e ∈ hw.seed M N,
+      (∀ b ∈ (range M ×ˢ range N).erase (0, 0), ∀ e ∈ hw.seed M N,
         e ∈ (hw.chart (0 : ZMod M × ZMod N)).face b →
-        2 * q b ≤ u e ∧ u e ≤ 2 * q b + 2 := by
+        2 * q b ≤ u e ∧ u e ≤ 2 * q b + 2) ∧
+      ∀ b ∈ (range M ×ˢ range N).erase (0, 0), 2 * q b + 2 ≤ (hw.seed M N).sup u →
+        ∃ e ∈ hw.seed M N, u e = 2 * q b + 2 ∧
+          e ∈ (hw.chart (0 : ZMod M × ZMod N)).region 0 M 0 N ∧
+          e ∈ (hw.chart (0 : ZMod M × ZMod N)).face b := by
   let C := hw.chart (0 : ZMod M × ZMod N)
-  obtain ⟨p, q, hp, hq, hinc⟩ := C.dualPath_order le_rfl le_rfl 0 0
-  rw [← range_eq_Ico, ← range_eq_Ico] at hq hinc
+  obtain ⟨p, q, hp, hq, hinc, hnext⟩ := C.dualPath_order le_rfl le_rfl 0 0
+  rw [← range_eq_Ico, ← range_eq_Ico] at hq hinc hnext
   have hT := C.dualPath_subset_region (i₀ := 0) (j₀ := 0) le_rfl le_rfl
   have hx : (0, false) ∉ C.dualPath 0 M 0 N := fun he ↦
     (horizontal_mem_torusChart_region hw.central 0 0).mp (hT he) rfl
@@ -217,25 +221,40 @@ private theorem seed_order (hM : 2 ≤ M) (hN : 2 ≤ N) :
     simp only [Prod.mk.injEq] at he
     omega
   obtain ⟨u, hu, hut, hux, huy⟩ := insert_order hp hx hy (by simp) hne
-  refine ⟨u, q, hu, hq.mono (coe_subset.mpr (erase_subset _ _)), ?_⟩
-  intro b hb e he hf
-  rcases mem_union.mp he with ht | h
-  · have h := hinc b (mem_of_mem_erase hb) e ht hf
-    rw [hut _ ht]
-    omega
-  · have hseam := hw.seam_incident b hb
-    rcases mem_insert.mp h with rfl | h
-    · rw [hseam.1 hf, hux]
+  refine ⟨u, q, hu, hq.mono (coe_subset.mpr (erase_subset _ _)), ?_, ?_⟩
+  · intro b hb e he hf
+    rcases mem_union.mp he with ht | h
+    · have h := hinc b (mem_of_mem_erase hb) e ht hf
+      rw [hut _ ht]
       omega
-    · obtain rfl := mem_singleton.mp h
-      rw [hseam.2 hf, huy]
-      omega
+    · have hseam := hw.seam_incident b hb
+      rcases mem_insert.mp h with rfl | h
+      · rw [hseam.1 hf, hux]
+        omega
+      · obtain rfl := mem_singleton.mp h
+        rw [hseam.2 hf, huy]
+        omega
+  · intro b hb h
+    obtain ⟨e, he, hlt⟩ := Finset.lt_sup_iff.mp (show 2 * q b + 1 < (hw.seed M N).sup u from h)
+    obtain ⟨f, hf, heq, hface⟩ := hnext b (mem_of_mem_erase hb) (by
+      rw [lt_max_iff, Finset.lt_sup_iff, Finset.lt_sup_iff]
+      rcases mem_union.mp he with ht | h'
+      · rw [hut _ ht] at hlt
+        exact Or.inl ⟨e, ht, by omega⟩
+      · right
+        rcases mem_insert.mp h' with rfl | h'
+        · rw [hux] at hlt
+          exact ⟨(0, N - 1), by simp; omega, by omega⟩
+        · obtain rfl := mem_singleton.mp h'
+          rw [huy] at hlt
+          exact ⟨(M - 1, 0), by simp; omega, by omega⟩)
+    exact ⟨f, mem_union_left _ hf, by rw [hut _ hf, heq]; omega, hT hf, hface⟩
 
 variable [CompactSpace G] [T2Space G] [SecondCountableTopology G]
-  [MeasurableSpace G] [BorelSpace G] (ν : Measure G) [IsProbabilityMeasure ν]
+  [MeasurableSpace G] [BorelSpace G] (ν : Measure G) [IsProbabilityMeasure ν] [ν.IsHaarMeasure]
 
 private theorem poincare_seed (hM : 2 ≤ M) (hN : 2 ≤ N) :
-    (hw.torus M N).Poincare (fun _ ↦ ν) (hw.seed M N) (64 * r ^ 4) := by
+    (hw.torus M N).Poincare (fun _ ↦ ν) (hw.seed M N) (64 * r ^ 3) := by
   let C := hw.chart (0 : ZMod M × ZMod N)
   let I := (range M ×ˢ range N).erase (0, 0)
   let U : Weight ((ZMod M × ZMod N) × Bool) G :=
@@ -250,13 +269,13 @@ private theorem poincare_seed (hM : 2 ≤ M) (hN : 2 ≤ N) :
     rw [prod_apply]
     exact (mul_prod_erase (range M ×ˢ range N) (fun b ↦ C.factor hw.inv b x)
       (a := (0, 0)) (by simp; omega)).symm
-  have hU : U.Poincare (fun _ ↦ ν) (hw.seed M N) (64 * r ^ 3) := by
-    obtain ⟨u, q, hu, hq, hinc⟩ := hw.seed_order hM hN
+  have hU : U.Poincare (fun _ ↦ ν) (hw.seed M N) (64 * r ^ 2) := by
+    obtain ⟨u, q, hu, hq, hinc, hnext⟩ := hw.seed_order hM hN
     intro f
-    have h := U.energy_le_of_intervals (fun _ ↦ ν) _ u hu hw.one_le (d := 2) (by decide)
+    have h := U.energy_le_of_balanced_intervals (fun _ ↦ ν) _ u hu hw.one_le (d := 2) (by decide)
       I q hq (u := 1) (fun _ ↦ one_pos) (Off.one _) (φ := C.factor hw.inv)
       (one_mul _).symm (a := fun _ ↦ a) (fun _ _ ↦ hw.lower_pos)
-      (fun _ _ _ ↦ hw.inv.bounds _) ?_ f
+      (fun _ _ _ ↦ hw.inv.bounds _) ?_ ?_ f
     · norm_num at h
       exact h
     · intro b hb
@@ -265,29 +284,23 @@ private theorem poincare_seed (hM : 2 ≤ M) (hN : 2 ≤ N) :
       obtain ⟨he, hbad⟩ := mem_filter.mp he
       have := hinc b hb e he hf
       omega
-  have hr := zero_le_one.trans hw.one_le
-  have ha := hw.lower_pos
-  rw [show 64 * r ^ 4 = r * a * a⁻¹ * (64 * r ^ 3) by field_simp]
-  apply hU.compare (by positivity) (by positivity)
-  · intro x
-    rw [hW]
-    exact mul_le_mul_of_nonneg_right (hw.inv.bounds _).2 (U.pos x).le
-  · intro x
-    rw [hW, le_inv_mul_iff₀ ha]
-    exact mul_le_mul_of_nonneg_right (hw.inv.bounds _).1 (U.pos x).le
-
-variable [ν.IsHaarMeasure]
+    · rintro ⟨k, l⟩ hb h
+      obtain ⟨e, he, heq, hreg, hf⟩ := hnext _ hb h
+      simp only [I, mem_erase, mem_product, mem_range] at hb
+      exact ⟨e, he, heq, C.off_resample_factor hw.inv ν le_rfl le_rfl hb.2.1 hb.2.2 hreg hf⟩
+  rw [show 64 * r ^ 3 = r * (64 * r ^ 2) by ring]
+  exact hU.mul_factor (by positivity) hw.lower_pos (zero_le_one.trans hw.one_le)
+    (φ := C.factor hw.inv (0, 0)) (fun _ ↦ hw.inv.bounds _) hW
 
 /-- **Uniform heat-bath Poincaré inequality on a torus.** Each link is updated at rate
 one. The same constant works for every torus with both sides at least two and for every
 compact second countable Hausdorff gauge group. -/
 theorem poincare_torus (hM : 2 ≤ M) (hN : 2 ≤ N) :
-    (hw.torus M N).Poincare (fun _ ↦ ν) univ (64 * r ^ 4) := by
+    (hw.torus M N).Poincare (fun _ ↦ ν) univ (64 * r ^ 3) := by
   let C := hw.chart (0 : ZMod M × ZMod N)
-  have hK : r ^ 3 ≤ 64 * r ^ 4 := by
-    have hr := hw.one_le
-    exact (pow_le_pow_right₀ hr (by decide : 3 ≤ 4)).trans
-      (le_mul_of_one_le_left (by positivity) (by norm_num))
+  have hK : 16 * r ^ 2 ≤ 64 * r ^ 3 :=
+    mul_le_mul (by norm_num) (pow_le_pow_right₀ hw.one_le (by decide : 2 ≤ 3))
+      (sq_nonneg _) (by norm_num)
   have hp := C.poincare_extend_dualPath ν hw.inv (i₀ := 0) (j₀ := 0)
     (A := {(0, false), (0, true)}) le_rfl le_rfl hK (hw.poincare_seed ν hM hN)
   refine hp.extend (subset_univ _) ?_
@@ -340,10 +353,10 @@ theorem poincare_torus (hM : 2 ≤ M) (hN : 2 ≤ N) :
     · exact hv _ _ hx
 
 /-- The positive heat-bath generator on complex Gibbs `L²` on the torus has a simple
-ground state at zero, and its entire remaining spectrum lies above `1/(64 r⁴)`. -/
+ground state at zero, and its entire remaining spectrum lies above `1/(64 r³)`. -/
 theorem isGappedOperator_torus (hM : 2 ≤ M) (hN : 2 ≤ N) :
     ManyBody.IsGappedOperator
-      (((hw.torus M N).generatorL2 (fun _ ↦ ν)).toPMap ⊤) 0 (64 * r ^ 4)⁻¹ := by
+      (((hw.torus M N).generatorL2 (fun _ ↦ ν)).toPMap ⊤) 0 (64 * r ^ 3)⁻¹ := by
   have := hw.one_le
   exact (hw.poincare_torus ν hM hN).isGappedOperator (by positivity)
 
@@ -360,7 +373,7 @@ weight of one plaquette works in every volume. -/
 theorem hasHeatBathGap_torus_of_bounds {w : G → ℝ} {a r : ℝ} (ha : 0 < a)
     (hb : ∀ g, a ≤ w g ∧ w g ≤ r * a) (hclass : ∀ g h, w (h * g * h⁻¹) = w g)
     {M N : ℕ} [NeZero M] [NeZero N] (hM : 2 ≤ M) (hN : 2 ≤ N) :
-    HasHeatBathGap (torusWeight (L₁ := M) (L₂ := N) w) univ (64 * r ^ 4)⁻¹ := by
+    HasHeatBathGap (torusWeight (L₁ := M) (L₂ := N) w) univ (64 * r ^ 3)⁻¹ := by
   let : TopologicalSpace G := ⊥
   have : DiscreteTopology G := ⟨rfl⟩
   let : MeasurableSpace G := borel G
@@ -387,7 +400,7 @@ theorem exists_forall_hasHeatBathGap_torus {w : G → ℝ} (hw : ∀ g, 0 < w g)
   have : DiscreteTopology G := ⟨rfl⟩
   obtain ⟨a, r, hb⟩ := PlaquetteBounds.exists_of_pos continuous_of_discreteTopology hw hclass
   have hr := hb.one_le
-  exact ⟨(64 * r ^ 4)⁻¹, by positivity, fun _ _ _ _ hM hN ↦
+  exact ⟨(64 * r ^ 3)⁻¹, by positivity, fun _ _ _ _ hM hN ↦
     hasHeatBathGap_torus_of_bounds hb.lower_pos hb.bounds hclass hM hN⟩
 
 /-- **A gapped heat-bath Hamiltonian at every coupling on the two-dimensional torus.** For every
