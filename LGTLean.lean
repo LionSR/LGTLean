@@ -1158,6 +1158,7 @@ import LGTLean.Gauge.PathSteps
 import LGTLean.Gauge.PathVertices
 import LGTLean.Gauge.PlanarChart
 import LGTLean.Gauge.PlanarHeatBathGap
+import LGTLean.Gauge.PlanarHeatBathStar
 import LGTLean.Gauge.PlaquetteComponents
 import LGTLean.Gauge.PrescribedDivergence
 import LGTLean.Gauge.PseudoSpin

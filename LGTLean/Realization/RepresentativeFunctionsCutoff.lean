@@ -4,8 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Net.Adjoint
+import LGTLean.Net.HaarMean
 import LGTLean.Realization.SpecialUnitaryGap
-import Mathlib.MeasureTheory.Measure.Haar.Unique
 
 /-!
 # Gauge-invariant cutoffs of the link space of a compact group
@@ -206,19 +206,6 @@ section Basis
 variable {G : Type*} [Group G] {n : Type*} [Fintype n] [DecidableEq n] {D : G →* Matrix n n ℂ}
   [TopologicalSpace G] [CompactSpace G] [MeasurableSpace G] [BorelSpace G]
   [IsTopologicalGroup G] (μ : Measure G) [IsFiniteMeasure μ]
-
-omit [IsFiniteMeasure μ] in
-/-- **A left-invariant probability measure on a compact group is right invariant.** -/
-theorem isMulRightInvariant_of_compactSpace [IsProbabilityMeasure μ] [μ.IsMulLeftInvariant]
-    [μ.IsOpenPosMeasure] : μ.IsMulRightInvariant where
-  map_mul_right_eq_self g := by
-    have : IsProbabilityMeasure (μ.map (· * g)) :=
-      (Measure.isProbabilityMeasure_map_iff (measurable_mul_const g).aemeasurable).2 inferInstance
-    have : μ.IsHaarMeasure := {}
-    have h := Measure.isMulInvariant_eq_smul_of_compactSpace (μ.map (· * g)) μ
-    have hu := congrArg (fun m : Measure G ↦ m Set.univ) h
-    simp only [measure_univ, _root_.smul_apply, ENNReal.smul_def, smul_eq_mul, mul_one] at hu
-    rw [h, ENNReal.coe_eq_one.1 hu.symm, one_smul]
 
 variable (hD : Continuous D) (hU : ∀ g, D g ∈ unitaryGroup n ℂ)
 

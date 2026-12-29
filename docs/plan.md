@@ -4219,7 +4219,10 @@ measures and the external fields (`LGT.HeatBath.Weight.energy_le_of_order`,
 `Net/ChainHeatBath.lean`). A transitive symmetry supported on a region and one more site
 extends its bound to include the site at a cost given by the maximum of the two inverse gaps
 for the original region and the support (`LGT.HeatBath.Weight.Symmetry.poincare_insert`,
-`Net/HeatBathSymmetry.lean`).
+`Net/HeatBathSymmetry.lean`). For Haar links in a planar chart this adds the fourth link of
+a vertex at inverse gap `R³` (`LGT.PlanarChart.poincare_insert_of_vertexStar`,
+`Gauge/PlanarHeatBathStar.lean`). The right invariance of compact Haar probability now
+lives in `Net/HaarMean.lean`, with its original theorem name.
 
 The static potential at every coupling (`mass_gap.md`, section 6), an addition to Stage 16: if the
 gauge group contains the scalar phases, static charges on any finite lattice cost at least their
