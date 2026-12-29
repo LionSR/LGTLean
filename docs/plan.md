@@ -4220,6 +4220,12 @@ The ground space on the torus is the line spanned by the square root of the weig
   `M`, adding one site while the rest of `M` is active increases the entropy by at most
   its value on `M` (`LGT.HeatBath.Weight.Symmetry.entropy_insert`). This needs no
   assumption on how different symmetries commute.
+- The entropy on a chain is at most `15360 d R³ (1 + log R)²` times the sum of its
+  single-site entropies, with the same assumptions as the variance bound. Constant
+  right endpoint integrals improve `R³` to `R²` (`Net/ChainEntropy.lean`,
+  `LGT.HeatBath.Weight.tensorizes_of_order` and `tensorizes_of_balanced_intervals`).
+  An asymmetric split gives linear cost in short windows. Through an overlap use one
+  step to bound the density ratio and then the variance contraction.
 - In `Gauge/PlanarHeatBathStar.lean` a gauge rotation inserts the fourth link incident to
   a vertex at inverse gap `16 R²`. A dual path visits every face. Haar averaging the
   next interior link removes each nonterminal face, so the quadratic chain estimate
