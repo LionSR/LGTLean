@@ -400,6 +400,137 @@ theorem slipDepth_mono (h : ConvexPhase f) (hm : 0 < m) (hn : 2 * m ≤ n)
   unfold slipDepth slipHeight
   linarith only [hi]
 
+/-- Adding the same capacity to two groups saves more energy in the
+group with both larger total and larger average angle. -/
+theorem capacity_increment_le (h : ConvexPhase f) (ha : 0 < a) (hb : 0 < b)
+    {d : ℝ} (hd : 0 ≤ d) (hs : 0 ≤ s) (hst : s ≤ t) (hab : s / a ≤ t / b) :
+    uniformCost f (b + d) t - uniformCost f b t ≤
+      uniformCost f (a + d) s - uniformCost f a s := by
+  rcases hd.eq_or_lt with he | he
+  · subst d
+    simp
+  let r := s / (a + d)
+  have hr : 0 ≤ r := div_nonneg hs (by positivity)
+  have h₁ : r * (a + d) = s := div_mul_cancel₀ s (by positivity)
+  have h₂ : r * (b + d) ≤ t := by
+    rw [← le_div_iff₀ (by positivity : 0 < b + d)]
+    unfold r
+    rw [div_le_div_iff₀ (by positivity) (by positivity)]
+    rw [div_le_div_iff₀ ha hb] at hab
+    linarith only [hab, mul_le_mul_of_nonneg_right hst hd]
+  have h₃ : (s - d * r) / a = r := (div_eq_iff ha.ne').mpr (by linarith only [h₁])
+  have h₄ : (s - d * r) / a ≤ (t - d * r) / b := by
+    rw [h₃, le_div_iff₀ hb]
+    linarith only [h₂]
+  have hi := h.increment_le ha hb (sub_le_self s (mul_nonneg hd hr))
+    (show s - (s - d * r) = t - (t - d * r) by ring) h₄ hab
+  have hu := h.uniformCost_add he (show d < b + d by linarith) (d * r) (t - d * r)
+  rw [add_sub_cancel, add_sub_cancel_right] at hu
+  have heq : uniformCost f (a + d) s =
+      uniformCost f d (d * r) + uniformCost f a (s - d * r) := by
+    unfold uniformCost
+    rw [mul_div_cancel_left₀ _ he.ne', h₃, add_mul, add_comm]
+  linarith only [hi, hu, heq]
+
+/-- At fixed background and slip size, the barrier increases with volume. -/
+theorem slipDepth_mono_volume (h : ConvexPhase f) (hm : 0 < m) (hn : 2 * m ≤ n)
+    (hΦ : |Φ| ≤ π) (hna : n ≤ a) : slipDepth f n m Φ ≤ slipDepth f a m Φ := by
+  have ht : 0 < n - m := by linarith
+  have hp : 0 < n := by linarith
+  have hr : (π - |Φ|) / (n - m) ≤ (2 * π - |Φ|) / n := by
+    rw [div_le_div_iff₀ ht hp]
+    linarith only [mul_nonneg (abs_nonneg Φ) hm.le,
+      mul_le_mul_of_nonneg_right hn pi_pos.le]
+  have hg := h.capacity_increment_le ht hp (sub_nonneg.mpr hna) (sub_nonneg.mpr hΦ)
+    (show π - |Φ| ≤ 2 * π - |Φ| by linarith [pi_pos]) hr
+  rw [add_sub_cancel, show n - m + (a - n) = a - m by ring] at hg
+  unfold slipDepth slipHeight
+  linarith only [hg]
+
+/-- The maximal barrier up to the volume cap occurs at the cap and
+total phase `π`. Both parameters are allowed to vary simultaneously. -/
+theorem slipDepth_le_cap (h : ConvexPhase f) (hm : 0 < m) (hn : 2 * m ≤ n)
+    (hΦ : |Φ| ≤ π) (hna : n ≤ a) : slipDepth f n m Φ ≤ slipDepth f a m π :=
+  (h.slipDepth_mono_volume hm hn hΦ hna).trans
+    (h.slipDepth_mono hm (hn.trans hna) (by simpa [abs_of_pos pi_pos] using hΦ))
+
+/-- Sharp volume- and background-independent bounds on the difference
+of barriers for two slip sizes. The lower endpoint occurs at `n = 2b`
+and total phase zero. Every volume attains the upper endpoint at `π`. -/
+theorem slipDepth_separation (h : ConvexPhase f) (hm : 0 < m) (hb : m ≤ b)
+    (hn : 2 * b ≤ n) (hΦ : |Φ| ≤ π) :
+    uniformCost f m π + uniformCost f (2 * b - m) π - 2 * uniformCost f b π ≤
+        slipDepth f n m Φ - slipDepth f n b Φ ∧
+      slipDepth f n m Φ - slipDepth f n b Φ ≤ limitingDepth f m - limitingDepth f b := by
+  have hp : 0 < b := hm.trans_le hb
+  have h₁ : 0 < n - b := by linarith
+  have h₂ : 0 < n - m := by linarith
+  have hs := sub_nonneg.mpr hΦ
+  have he : (π - |Φ|) / (n - m) ≤ (π - |Φ|) / (n - b) :=
+    div_le_div_of_nonneg_left hs h₁ (sub_le_sub_left hb _)
+  have hi := h.increment_le h₂ h₁ hs
+    (show π - |Φ| - 0 = π - |Φ| - 0 from rfl) (by simp) he
+  have hj := h.increment_le h₂ h₁ (sub_le_self π (abs_nonneg Φ))
+    (show π - (π - |Φ|) = π - (π - |Φ|) from rfl)
+    he (div_le_div_of_nonneg_left pi_pos.le h₁ (sub_le_sub_left hb _))
+  have hk := h.capacity_increment_le h₁ hp (sub_nonneg.mpr hb) pi_pos.le le_rfl
+    (div_le_div_of_nonneg_left pi_pos.le hp (by linarith))
+  rw [show b + (b - m) = 2 * b - m by ring, show n - b + (b - m) = n - m by ring] at hk
+  unfold slipDepth slipHeight
+  constructor
+  · linarith only [hj, hk]
+  · simp only [uniformCost, zero_div] at hi
+    unfold limitingDepth uniformCost
+    linarith only [hi]
+
+/-- Moving a larger set of phases at once lowers the depth. -/
+theorem slipDepth_anti_size (h : ConvexPhase f) (hm : 0 < m) (hb : m ≤ b)
+    (hn : 2 * b ≤ n) (hΦ : |Φ| ≤ π) : slipDepth f n b Φ ≤ slipDepth f n m Φ := by
+  have hp := hm.trans_le hb
+  have h' := h.uniformCost_add hm (show m < 2 * b by linarith) π π
+  rw [show uniformCost f (2 * b) (π + π) = 2 * uniformCost f b π by
+    unfold uniformCost
+    rw [← two_mul, mul_div_mul_left _ _ (by norm_num : (2 : ℝ) ≠ 0), mul_assoc]] at h'
+  linarith only [h', (h.slipDepth_separation hm hb hn hΦ).1]
+
+/-- A strict Jensen gap implies a uniform separation between the two
+dynamics. Only the interval containing the two endpoint averages needs
+strict convexity. -/
+theorem slipDepth_strict (h : ConvexPhase f) (hm : 0 < m) (hb : m < b)
+    (hn : 2 * b ≤ n) (hΦ : |Φ| ≤ π)
+    (hc : StrictConvexOn ℝ (Set.Icc (π / (2 * b - m)) (π / m)) f) :
+    0 < uniformCost f m π + uniformCost f (2 * b - m) π - 2 * uniformCost f b π ∧
+      slipDepth f n b Φ < slipDepth f n m Φ := by
+  have hp := hm.trans hb
+  have ht : 0 < 2 * b - m := by linarith
+  have hl : π / (2 * b - m) < π / m :=
+    div_lt_div_of_pos_left pi_pos hm (by linarith)
+  have hj := hc.2 (Set.right_mem_Icc.mpr hl.le) (Set.left_mem_Icc.mpr hl.le) hl.ne'
+    (show 0 < m / (2 * b) by positivity) (show 0 < (2 * b - m) / (2 * b) by positivity)
+    (by rw [← add_div, add_sub_cancel, div_self (by positivity)])
+  simp only [smul_eq_mul] at hj
+  rw [show m / (2 * b) * (π / m) + (2 * b - m) / (2 * b) * (π / (2 * b - m)) = π / b by
+    field_simp; ring] at hj
+  have hpos : 0 < uniformCost f m π + uniformCost f (2 * b - m) π -
+      2 * uniformCost f b π := by
+    have := mul_lt_mul_of_pos_left hj (show 0 < 2 * b by positivity)
+    unfold uniformCost
+    field_simp at this
+    linarith
+  exact ⟨hpos, sub_pos.mp (hpos.trans_le (h.slipDepth_separation hm hb.le hn hΦ).1)⟩
+
+theorem slipDepth_separation_endpoints (f : ℝ → ℝ) (m b n : ℝ) :
+    slipDepth f (2 * b) m 0 - slipDepth f (2 * b) b 0 =
+        uniformCost f m π + uniformCost f (2 * b - m) π - 2 * uniformCost f b π ∧
+      slipDepth f n m π - slipDepth f n b π = limitingDepth f m - limitingDepth f b := by
+  unfold slipDepth slipHeight
+  constructor
+  · rw [abs_zero, sub_zero, show 2 * b - b = b by ring]
+    ring
+  · rw [abs_of_pos pi_pos, sub_self]
+    simp only [limitingDepth, uniformCost, zero_div]
+    ring
+
 private theorem slope_cost (f : ℝ → ℝ) (hn : 0 < n) (ht : 0 < t) :
     uniformCost f n t = n * f 0 + t * slope f 0 (t / n) := by
   rw [uniformCost, slope_def_field, sub_zero]
@@ -430,7 +561,6 @@ theorem slipDepth_bounds (h : ConvexPhase f) (hm : 0 < m) (hn : 2 * m ≤ n)
     rw [slipDepth, slipHeight, abs_of_pos pi_pos, sub_self, show 2 * π - π = π by ring,
       uniformCost, uniformCost, zero_div, limitingDepth]
     linarith only [h.tangent_le hn' pi_pos]
-
 
 /-- Thermodynamic limit of the *geometric depth*, uniformly in the
 background phase. The temperature limit needed for the rates at fixed

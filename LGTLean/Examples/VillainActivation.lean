@@ -301,16 +301,10 @@ theorem manton_separation {n : ℝ} (hn : 4 ≤ n) (Φ : ℝ) :
 theorem separation_bounds {n : ℝ} (hn : 4 ≤ n) (hΦ : |Φ| ≤ π) :
     π ^ 2 / 6 ≤ slipDepth mantonCost n 1 Φ - slipDepth mantonCost n 2 Φ ∧
     slipDepth mantonCost n 1 Φ - slipDepth mantonCost n 2 Φ ≤ π ^ 2 / 4 := by
-  rw [manton_separation hn]
-  have h₁ : 3 ≤ n - 1 := by linarith
-  have h₂ : 2 ≤ n - 2 := by linarith
-  constructor
-  · have hd : (π - |Φ|) ^ 2 / (2 * (n - 1) * (n - 2)) ≤ π ^ 2 / (2 * 3 * 2) := by
-      have h := sub_nonneg.mpr hΦ
-      gcongr
-      exact sub_le_self _ (abs_nonneg _)
-    linarith only [hd]
-  · exact sub_le_self _ (by positivity)
+  have h := manton_convex.slipDepth_separation one_pos one_le_two (by linarith : 2 * 2 ≤ n) hΦ
+  rw [limitingDepth_manton one_pos, limitingDepth_manton (by norm_num)] at h
+  norm_num [uniformCost, mantonCost] at h
+  constructor <;> linarith only [h.1, h.2]
 
 /-- Separation for arbitrary connected graphs with Villain factors, for
 the whole angular space or any class of tests containing all functions of

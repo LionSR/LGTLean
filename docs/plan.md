@@ -4572,6 +4572,18 @@ The ground space on the torus is the line spanned by the square root of the weig
   spins with unchanged constants. `Landscape.compact_lower` provides a
   common prefactor for compact families of actions with uniform
   communication heights, for every fixed positive slack in the exponent.
+- `ConvexPhase.slipDepth_mono_volume` and `slipDepth_anti_size`
+  give opposite monotonicities in the volume and the number of
+  participating phases. `slipDepth_separation` gives the sharp range
+  of the difference. In particular the angular barrier exceeds the
+  jump barrier by at least `f(π) + 3 f(π/3) − 4 f(π/2)`, positive
+  under strict convexity on that interval.
+  `Gauge/PhasePatch.lean` proves `Lattice.uniform_patch`, with one
+  prefactor for every connected patch of four to `N` vertices and at
+  most `M` links inside any graph. The two inverse rates use the
+  sharp worst depths `slipDepth f N m π` plus arbitrary positive
+  slack. The result permits a fixed multiplicative perturbation of
+  every phase weight and arbitrary outside conditions.
 - Independent finite-volume estimates remain available in `Net/ConvolutionPower.lean`,
   `Net/ConditionalProjection.lean`, `Net/OverlapMixing.lean`, `Net/HeatBath.lean`,
   `Gauge/RectangleIntegration.lean` and `Gauge/PlanarChart.lean`. They include the
