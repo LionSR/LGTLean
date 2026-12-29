@@ -474,9 +474,10 @@ theorem tendsto_log_gradient_gap {ι : Type*} {l : Filter ι} {M N : ι → ℕ}
     Tendsto (fun i ↦ Real.log (((wilson (hβ i)).torus (M i) (N i)).gradientGap ν (S i)) /
       β i) l (𝓝 (-2)) := by
   obtain ⟨C, hC, hu⟩ := gradient_gap_upper ν
-  refine tendsto_log_of_bounds hV hb (c := 2 * π ^ 2 * 10 ^ 8) (by positivity) hC 2 ?_
+  refine tendsto_log_of_bounds hV hb (c := 2 * π ^ 2 * 10 ^ 8) (by positivity) hC 1 2 ?_
   filter_upwards [hM, hN, hV.eventually (eventually_ge_atTop 12),
     hb.eventually (eventually_ge_atTop 52), hS] with i hi hj hv ht hs
+  rw [pow_one]
   exact ⟨(gradient_gap_lower ν (hβ i) hi hj hs).2, hu (hβ i) ht hi hj hv hs⟩
 
 end LGT.CircleHeatBath

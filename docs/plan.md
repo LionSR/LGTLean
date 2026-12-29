@@ -4428,7 +4428,11 @@ The ground space on the torus is the line spanned by the square root of the weig
   Flat rotations therefore give the alternative additive estimate
   `PlaquetteBounds.tensorizes_torus_of_lines`. For the periodic U(1) Wilson
   law this gives **`2 · 10¹⁰ (1+β)² exp(2β)`** for all `β ≥ 0` and both
-  sides at least two (`CircleHeatBath.tensorizes`).
+  sides at least two (`CircleHeatBath.tensorizes`). The optimal tensorization
+  and modified log-Sobolev rates then both satisfy **`log(rate)/β → −2`**
+  in every joint low-temperature and large-area limit, using strictly
+  positive continuous densities (`CircleHeatBath.entropy_bounds` and
+  `CircleHeatBath.tendsto_log_entropyRate` with parameters zero and one).
 - Independent finite-volume estimates remain available in `Net/ConvolutionPower.lean`,
   `Net/ConditionalProjection.lean`, `Net/OverlapMixing.lean`, `Net/HeatBath.lean`,
   `Gauge/RectangleIntegration.lean` and `Gauge/PlanarChart.lean`. They include the
