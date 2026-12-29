@@ -104,4 +104,37 @@ theorem parity_separation (hM : M.IsHermitian) (hq : q ≠ 0)
     rw [hc,mulVec_smul,hv,smul_comm]
   exact Or.inl ⟨Complex.ofReal_injective (smul_left_injective ℂ hz (he.symm.trans hw)),c,hc⟩
 
+/-- A common upper bound on the real quadratic form in a parity subspace
+bounds every complex eigenvalue in the same subspace. -/
+theorem parity_eigenvalue_le (hM : M.IsHermitian) {u : ℝ}
+    (h : ∀ f : X → ℝ, (∀ x, f (π x) = ε * f x) → form M f ≤ u * ∑ x, f x ^ 2)
+    {z : X → ℂ} {μ : ℂ} (hz : z ≠ 0) (hzπ : ∀ x, z (π x) = ε * z x)
+    (he : M.map ((↑) : ℝ → ℂ) *ᵥ z = μ • z) :
+    ∃ t : ℝ, μ = t ∧ t ≤ u := by
+  classical
+  obtain ⟨i, rfl, _⟩ := hM.eq_eigenvalue_of_complex hz he
+  refine ⟨hM.eigenvalues i, rfl, ?_⟩
+  by_contra! hlt
+  have hp (p : ℂ →ₗ[ℝ] ℝ) : ∀ x, p (z x) = 0 := by
+    let f (x) := p (z x)
+    have hs (x) : f (π x) = ε * f x := by
+      rw [show f (π x) = p (z (π x)) from rfl, hzπ, ← Complex.real_smul, map_smul]
+      rfl
+    have hm : M *ᵥ f = hM.eigenvalues i • f := by
+      funext x
+      have hv := congrArg p (congrFun he x)
+      simpa only [mulVec, dotProduct, Matrix.map_apply, Pi.smul_apply, smul_eq_mul, map_sum,
+        ← Complex.real_smul, map_smul, f] using hv
+    have hu := h f hs
+    have hf : form M f = hM.eigenvalues i * ∑ x, f x ^ 2 := by
+      rw [form, hm, mul_sum]
+      exact sum_congr rfl fun x _ ↦ by rw [Pi.smul_apply, smul_eq_mul]; ring
+    rw [hf] at hu
+    intro x
+    by_contra hh
+    have ht : 0 < ∑ y, f y ^ 2 :=
+      sum_pos' (fun y _ ↦ sq_nonneg _) ⟨x, mem_univ _, sq_pos_of_ne_zero hh⟩
+    exact (mul_lt_mul_of_pos_right hlt ht).not_ge hu
+  exact hz (funext fun x ↦ Complex.ext (hp Complex.reLm x) (hp Complex.imLm x))
+
 end LGT.Ising.Boundary

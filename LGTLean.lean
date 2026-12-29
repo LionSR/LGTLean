@@ -967,6 +967,7 @@ import LGTLean.Examples.Z2Square.DualFourier
 import LGTLean.Examples.Z2Square.Duality
 import LGTLean.Examples.Z2Square.FermionSpinHamiltonian
 import LGTLean.Examples.Z2Square.FieldInterval
+import LGTLean.Examples.Z2Square.FrustrationCost
 import LGTLean.Examples.Z2Square.GapClosing
 import LGTLean.Examples.Z2Square.HiggsLocalOrder
 import LGTLean.Examples.Z2Square.HiggsMacroscopicOrder
@@ -2174,6 +2175,7 @@ import LGTLean.Net.FirstGap
 import LGTLean.Net.FirstGapFamily
 import LGTLean.Net.FixedProjection
 import LGTLean.Net.FlatGradient
+import LGTLean.Net.FlipCost
 import LGTLean.Net.FlowComparison
 import LGTLean.Net.FlowConvergence
 import LGTLean.Net.FormCompactness

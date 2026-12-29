@@ -5,11 +5,12 @@ Authors: LGTLean contributors
 -/
 import LGTLean.Examples.IsingBoundary.FieldBulk
 import LGTLean.Gauge.Lattices.TorusTraversal
+import LGTLean.Net.FlipCost
 import LGTLean.Net.IsingEdgeMode
 import LGTLean.Net.IsingTwoCopies
 
 /-!
-# Comparing a square torus with one open chain
+# Magnetization and the first odd level of the periodic square
 
 Fix a site `x` of the torus. Give every site a longitudinal field `u > 0`.
 Deleting this field at `x` in a trial state loses exactly `u` times its
@@ -24,6 +25,10 @@ gives an upper bound on the odd gap of the torus, with exponent proportional to
 the number of sites. The same argument treats arbitrary signs of the bonds for
 the odd sector. For a comparison for the full gap at equal transverse fields see
 `LGT.Ising.graphMatrix_gap`.
+
+In the opposite direction, every ordering of all the single-spin flips joins
+a configuration to its negative. Counting these paths gives an exponential
+lower bound on the same odd energy.
 
 We use the conventions of `LGT.Ising.Boundary.fieldDensity`. In particular
 the transverse field is `b` and the ferromagnetic bond coupling is `a`.
@@ -375,5 +380,76 @@ theorem oddGap_mul_norm_le (ha : 0 < a) (hb : 0 < b) (h : HasOddGap L a b m) :
   have hs := EdgeMode.gap_le (isChain x a b) (div_mul_cancel₀ _ ha.ne') (div_nonneg hb.le ha.le)
     hb.le hg (hN.mulVec_eigenfunction i) ho
   rwa [Nat.sub_add_cancel (show 1 ≤ L ^ 2 from pow_pos (NeZero.pos L) 2)] at hs
+
+/-! ## The lower bound from all orders of the flips -/
+
+private theorem flip_product (U : 𝕌) : U * ∏ x, flip x = flipAll U := by
+  ext p
+  rw [Pi.mul_apply, Finset.prod_apply, prod_eq_single_of_mem p (mem_univ _)]
+  · change U p * flip p p = Multiplicative.ofAdd 1 * U p
+    simp [flip, flipSpin, mul_comm]
+  · intro j _ hj
+    simp [flip, flipSpin, Function.update_of_ne hj.symm]
+
+private theorem potential_bounds (ha : 0 ≤ a) (U : 𝕌) :
+    -(4 * a * (L : ℝ) ^ 2) ≤ isingPotential (fun _ ↦ 1) a U ∧
+      isingPotential (fun _ ↦ 1) a U ≤ 0 := by
+  let W (e : 𝔼) := 1 - sgnR 1 * bond e U
+  have he (e : 𝔼) : 0 ≤ W e ∧ W e ≤ 2 := by
+    rcases signR_eq (U e.1) with h | h <;>
+      rcases signR_eq (U (e.1 + Pi.single e.2 1)) with k | k <;>
+      norm_num [W, bond, sgnR, h, k]
+  have h₀ : 0 ≤ ∑ e, W e := sum_nonneg (fun e _ ↦ (he e).1)
+  have h₁ : ∑ e, W e ≤ ∑ _ : (𝔼), (2 : ℝ) := sum_le_sum (fun e _ ↦ (he e).2)
+  have hc : ∑ _ : (𝔼), (2 : ℝ) = 4 * (L : ℝ) ^ 2 := by
+    simp [Fintype.card_prod, ZMod.card]
+    ring
+  change _ ≤ -(a * ∑ e, W e) ∧ -(a * ∑ e, W e) ≤ 0
+  exact ⟨neg_le_neg ((mul_le_mul_of_nonneg_left (h₁.trans_eq hc) ha).trans_eq (by ring)),
+    neg_nonpos.mpr (mul_nonneg ha h₀)⟩
+
+private theorem form_nonpos (ha : 0 ≤ a) (hb : 0 ≤ b) (f : 𝕌 → ℝ) :
+    form (periodicMatrix L a b) f ≤ 0 := by
+  have hk : 0 ≤ ∑ U, f U * (∑ p, (f U - f (flipSpin p U))) := by
+    simp only [mul_sum]
+    rw [sum_comm]
+    refine sum_nonneg fun p _ ↦ ?_
+    have he := sum_flipSpin p (fun U ↦ f U ^ 2)
+    have hh := sum_nonneg (s := univ) (fun U _ ↦ sq_nonneg (f U - f (flipSpin p U)))
+    simp only [sub_sq, sum_sub_distrib, sum_add_distrib, mul_sub, mul_assoc (2 : ℝ), ← mul_sum,
+      ← sq (f _)] at hh ⊢
+    linarith only [hh, he]
+  have hp := sum_nonpos (s := univ) fun U _ ↦
+    mul_nonpos_of_nonpos_of_nonneg (potential_bounds ha U).2 (sq_nonneg (f U))
+  rw [form]
+  simp only [periodicMatrix, twistedMatrix_mulVec_real, mul_add, mul_neg,
+    mul_left_comm (f _) b, mul_left_comm (f _) (isingPotential _ _ _), ← sq,
+    sum_add_distrib, sum_neg_distrib, ← mul_sum]
+  exact add_nonpos (neg_nonpos.mpr (mul_nonneg hb hk)) hp
+
+private theorem dominates_flips (ha : 0 ≤ a) (b : ℝ) :
+    FlipCost.Dominates (FlipCost.shift (periodicMatrix L a b) ((L : ℝ) ^ 2 * (b + 4 * a)))
+      flip (fun _ ↦ b) := by
+  intro f hf U
+  rw [FlipCost.shift_apply, periodicMatrix, twistedMatrix_mulVec_real]
+  simp only [flip_mul, ← mul_sum, sum_sub_distrib, sum_const, card_univ, nsmul_eq_mul]
+  have hc : (Fintype.card (V) : ℝ) = (L : ℝ) ^ 2 := by simp [ZMod.card]
+  rw [hc]
+  linarith only [mul_le_mul_of_nonneg_right (potential_bounds ha U).1 (hf U)]
+
+/-- **Odd gap lower bound.** There are `(L²)!` shortest flip paths between a
+configuration and its negative. Counting them bounds the gap from below by
+an exponential in the volume. This holds for every bond strength. -/
+theorem hasOddGap_exp (L : ℕ) [NeZero L] (ha : 0 ≤ a) (hb : 0 < b) :
+    HasOddGap L a b (2 * (b + 4 * a) * (b / (Real.exp 1 * (b + 4 * a))) ^ (L ^ 2)) := by
+  intro Λ hΛ f hf
+  have hn : Λ ≤ 0 := by
+    obtain ⟨i, rfl⟩ := hΛ.1
+    rw [← top_form]
+    exact form_nonpos ha hb.le _
+  have hh := FlipCost.cost_uniform (isHermitian_twistedMatrix _ _ _) hΛ
+    (dominates_flips ha b) hb.le (show 0 < b + 4 * a by positivity) univ univ_nonempty
+    (by simpa [ZMod.card] using hn) (f := f) (by simpa only [flip_product] using hf)
+  simpa only [card_univ, show Fintype.card (Fin 2 → ZMod L) = L ^ 2 by simp [ZMod.card]] using hh
 
 end LGT.Ising.Boundary
