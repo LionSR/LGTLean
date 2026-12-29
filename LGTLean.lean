@@ -1786,6 +1786,7 @@ import LGTLean.Models.YangMills.GlueballMassLimit
 import LGTLean.Models.YangMills.GlueballParticle
 import LGTLean.Models.YangMills.GlueballPlaneWaves
 import LGTLean.Models.YangMills.GlueballProjections
+import LGTLean.Models.YangMills.GlueballRestLimit
 import LGTLean.Models.YangMills.GlueballSpectrum
 import LGTLean.Models.YangMills.GlueballStates
 import LGTLean.Models.YangMills.GlueballTorusMass
@@ -2663,6 +2664,7 @@ import LGTLean.Net.QuasiLocalPropagator
 import LGTLean.Net.QuasiLocalStar
 import LGTLean.Net.RandomCluster
 import LGTLean.Net.RankOneLie
+import LGTLean.Net.RayleighBounds
 import LGTLean.Net.RealSpectrumLimit
 import LGTLean.Net.RedundantInformation
 import LGTLean.Net.ReflectedProducts
