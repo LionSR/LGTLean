@@ -2240,6 +2240,7 @@ import LGTLean.Net.HaarMean
 import LGTLean.Net.HeatBath
 import LGTLean.Net.HeatBathBarrier
 import LGTLean.Net.HeatBathComparison
+import LGTLean.Net.HeatBathDepth
 import LGTLean.Net.HeatBathEntropy
 import LGTLean.Net.HeatBathHamiltonian
 import LGTLean.Net.HeatBathL2

@@ -4449,6 +4449,16 @@ The ground space on the torus is the line spanned by the square root of the weig
   the gradient gap (`Weight.gradientEntropyRate_spec`). Thus the same joint
   limit `log(rate)/β → −2` holds on all tests and on the gauge-invariant
   tests (`CircleHeatBath.tendsto_log_gradient_entropy`).
+- At fixed finite volume, take a continuous action `A` on the compact product
+  and a reference product of probabilities of full support. Join points by
+  arbitrary single-coordinate jumps. Given a global minimizer `z`, let `D`
+  be the least excess height sufficient to join every `x` to `z` below any
+  threshold above `A(x)+D`. With weights proportional to `exp(−β A)`,
+  `log(rate)/β → −D` for the complex heat-bath gap, approximate tensorization
+  and modified log-Sobolev rate (`Net/HeatBathDepth.lean`,
+  `HeatBath.Landscape.tendsto_log_gap`, `tendsto_log_entropyRate`).
+  The prefactors can depend on volume and the slack in the exponent.
+  The entropy step uses `Weight.Poincare.tensorizes_of_cuts`.
 - Independent finite-volume estimates remain available in `Net/ConvolutionPower.lean`,
   `Net/ConditionalProjection.lean`, `Net/OverlapMixing.lean`, `Net/HeatBath.lean`,
   `Gauge/RectangleIntegration.lean` and `Gauge/PlanarChart.lean`. They include the
