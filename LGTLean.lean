@@ -326,6 +326,8 @@ import LGTLean.Examples.GlueballSplitting
 import LGTLean.Examples.GlueballSplittingInfinite
 import LGTLean.Examples.GlueballSquareLattice
 import LGTLean.Examples.GlueballSquareThree
+import LGTLean.Examples.GlueballTrace
+import LGTLean.Examples.GlueballTraceStep
 import LGTLean.Examples.GraphFermionNetwork
 import LGTLean.Examples.GroupChargeGap
 import LGTLean.Examples.GroupPlane.Potential
@@ -3234,6 +3236,7 @@ import LGTLean.Reduction.BlochMatrixLimit
 import LGTLean.Reduction.BlochMinimum
 import LGTLean.Reduction.BlochNearest
 import LGTLean.Reduction.BlochQuadraticMinimum
+import LGTLean.Reduction.BlochTrace
 import LGTLean.Reduction.BlochTransitive
 import LGTLean.Reduction.BlockEnergy
 import LGTLean.Reduction.BlockGauge
