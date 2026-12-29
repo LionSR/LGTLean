@@ -237,15 +237,33 @@ private theorem sq_le_of_low {β c : ℝ} {W : Weight E Circle}
 
 variable [ν.IsHaarMeasure]
 
-/-- A barrier gives an upper bound for every admissible gradient rate,
-including on any test class containing all the level-component tests. -/
-theorem FirstHarmonic.gradient_upper (h : FirstHarmonic A)
-    (hz : ∀ y, A z ≤ A y) (hn : ∃ y, A z < A y) {d : ℝ} (hd : d < depth A z) :
+/-- Analytic criterion for an angular activation law. Tests in `U` detect
+all smaller barriers. All larger exponents give log-Sobolev bounds for
+arbitrary tests. -/
+structure GradientBounds (ν : Measure Circle) [IsProbabilityMeasure ν]
+    (A : C(E → Circle, ℝ)) (U : Set C(E → Circle, ℝ)) (D : ℝ) : Prop where
+  trial : ∀ {d : ℝ}, d < D →
+    ∃ f ∈ U, ∃ (J : E → C(E → Circle, ℝ)) (x y : E → Circle) (b : ℝ),
+      HasAngularGradient f J ∧ A x < b ∧ A y < b ∧ f x < f y ∧
+      ∀ e u, A u < b + d → J e u = 0
+  lower : ∀ {d : ℝ}, D < d →
     ∃ C : ℝ, 0 < C ∧ ∀ {β c : ℝ}, 0 ≤ β → ∀ {W : Weight E Circle}, Law A β c W →
-      ∀ {S : Set C(E → Circle, ℝ)}, levelTests A ⊆ S →
+      ∀ S, (C * Real.exp (β * d))⁻¹ ∈ W.gradientEntropyRates ν S
+
+theorem GradientBounds.gradientGap_spec {U : Set C(E → Circle, ℝ)} {D : ℝ}
+    (h : GradientBounds ν A U D) {S : Set C(E → Circle, ℝ)} (hS : U ⊆ S)
+    (W : Weight E Circle) : IsGreatest (W.gradientRates ν S) (W.gradientGap ν S) := by
+  obtain ⟨f, hf, J, x, y, _, hJ, _, _, he, _⟩ := h.trial (sub_one_lt D)
+  exact W.gradientGap_spec ν (hS hf) hJ (W.energy_pos_of_ne _ (by simp) he.ne)
+
+/-- The barrier test controls all admissible gradient rates. -/
+theorem GradientBounds.gradient_upper {U : Set C(E → Circle, ℝ)} {D d : ℝ}
+    (h : GradientBounds ν A U D) (hd : d < D) :
+    ∃ C : ℝ, 0 < C ∧ ∀ {β c : ℝ}, 0 ≤ β → ∀ {W : Weight E Circle}, Law A β c W →
+      ∀ {S : Set C(E → Circle, ℝ)}, U ⊆ S →
         ∀ δ ∈ W.gradientRates ν S, δ ≤ (C * Real.exp (β * d))⁻¹ := by
   let μ := fun _ : E ↦ ν
-  obtain ⟨f, hf, J, x, y, b, hJ, hx, hy, he, hlow⟩ := h.trial hz hn hd
+  obtain ⟨f, hf, J, x, y, b, hJ, hx, hy, he, hlow⟩ := h.trial hd
   obtain ⟨K, hK, hge⟩ := energy_ge μ hx hy he
   let L := (∑ e, ‖J e‖ ^ 2) + 1
   have hL : 0 < L := by unfold L; positivity
@@ -338,29 +356,80 @@ variable {ι : Type*} {l : Filter ι} {β : ι → ℝ} {W : ι → Weight E Cir
 
 /-- Fixed-volume Arrhenius law for the angular Poincaré gap. The test
 class may depend on temperature and may enforce a connected symmetry. -/
-theorem FirstHarmonic.tendsto_log_gradient_gap (h : FirstHarmonic A)
-    (hz : ∀ y, A z ≤ A y) (hn : ∃ y, A z < A y) (hb : Tendsto β l atTop)
+theorem GradientBounds.tendsto_log_gradient_gap {U : Set C(E → Circle, ℝ)}
+    {D : ℝ} (h : GradientBounds ν A U D) (hb : Tendsto β l atTop)
     (hw : ∀ᶠ i in l, ∃ c, Law A (β i) c (W i))
-    (hS : ∀ᶠ i in l, levelTests A ⊆ S i) :
-    Tendsto (fun i ↦ Real.log ((W i).gradientGap ν (S i)) / β i) l (𝓝 (-depth A z)) := by
+    (hS : ∀ᶠ i in l, U ⊆ S i) :
+    Tendsto (fun i ↦ Real.log ((W i).gradientGap ν (S i)) / β i) l (𝓝 (-D)) := by
   refine tendsto_log_of_exp_bounds hb ?_ ?_
   · intro d hd
-    obtain ⟨C, hc, hl⟩ := h.gradient_lower ν hd
+    obtain ⟨C, hc, hl⟩ := h.lower hd
     refine ⟨C, hc, ?_⟩
     filter_upwards [hw, hS, hb.eventually (eventually_ge_atTop 0)] with i hi hs hp
     obtain ⟨c, hi⟩ := hi
     have hr := Weight.gradientRates_of_entropy (fun _ _ _ ↦ Set.mem_univ _)
       (hl hp hi Set.univ)
-    have hg := h.gradientGap_spec ν hn hs (W i)
+    have hg := h.gradientGap_spec ν hs (W i)
     have hle := hg.2 (show 2 * (C * Real.exp (β i * d))⁻¹ ∈ (W i).gradientRates ν (S i)
       from fun f _ ↦ hr f (Set.mem_univ _))
     exact (le_mul_of_one_le_left (by positivity) (by norm_num : (1 : ℝ) ≤ 2)).trans hle
   · intro d hd
-    obtain ⟨C, hc, hu⟩ := h.gradient_upper ν hz hn hd
+    obtain ⟨C, hc, hu⟩ := h.gradient_upper ν hd
     refine ⟨C, hc, ?_⟩
     filter_upwards [hw, hS, hb.eventually (eventually_ge_atTop 0)] with i hi hs hp
     obtain ⟨c, hi⟩ := hi
-    exact hu hp hi hs _ (h.gradientGap_spec ν hn hs (W i)).1
+    exact hu hp hi hs _ (h.gradientGap_spec ν hs (W i)).1
+
+/-- The same activation energy controls the optimal log-Sobolev rate in
+the convention with one squared angular derivative per coordinate. -/
+theorem GradientBounds.tendsto_log_gradient_entropy {U : Set C(E → Circle, ℝ)}
+    {D : ℝ} (h : GradientBounds ν A U D) (hb : Tendsto β l atTop)
+    (hw : ∀ᶠ i in l, ∃ c, Law A (β i) c (W i))
+    (hS : ∀ᶠ i in l, U ⊆ S i)
+    (hs : ∀ᶠ i in l, ∀ f ∈ S i, ∀ c, ContinuousMap.const _ c + f ∈ S i) :
+    Tendsto (fun i ↦ Real.log ((W i).gradientEntropyRate ν (S i)) / β i)
+      l (𝓝 (-D)) := by
+  refine tendsto_log_of_exp_bounds hb ?_ ?_
+  · intro d hd
+    obtain ⟨C, hc, hl⟩ := h.lower hd
+    refine ⟨C, hc, ?_⟩
+    filter_upwards [hw, hS, hs, hb.eventually (eventually_ge_atTop 0)] with i hi hsi ha hp
+    obtain ⟨c, hi⟩ := hi
+    exact (Weight.gradientEntropyRate_spec ha (h.gradientGap_spec ν hsi (W i))).1.2
+      (hl hp hi (S i))
+  · intro d hd
+    obtain ⟨C, hc, hu⟩ := h.gradient_upper ν hd
+    refine ⟨C, hc, ?_⟩
+    filter_upwards [hw, hS, hs, hb.eventually (eventually_ge_atTop 0)] with i hi hsi ha hp
+    obtain ⟨c, hi⟩ := hi
+    have hg := h.gradientGap_spec ν hsi (W i)
+    have hle := (Weight.gradientEntropyRate_spec ha hg).2.trans (hu hp hi hsi _ hg.1)
+    linarith only [hle, show 0 < (C * Real.exp (β i * d))⁻¹ by positivity]
+
+/-- First harmonics meet the criterion at the single-coordinate depth. -/
+theorem FirstHarmonic.gradientBounds (h : FirstHarmonic A)
+    (hz : ∀ y, A z ≤ A y) (hn : ∃ y, A z < A y) :
+    GradientBounds ν A (levelTests A) (depth A z) where
+  trial := fun hd ↦ h.trial hz hn hd
+  lower := fun hd ↦ h.gradient_lower ν hd
+
+/-- A barrier gives an upper bound for every admissible gradient rate,
+including on any test class containing all the level-component tests. -/
+theorem FirstHarmonic.gradient_upper (h : FirstHarmonic A)
+    (hz : ∀ y, A z ≤ A y) (hn : ∃ y, A z < A y) {d : ℝ} (hd : d < depth A z) :
+    ∃ C : ℝ, 0 < C ∧ ∀ {β c : ℝ}, 0 ≤ β → ∀ {W : Weight E Circle}, Law A β c W →
+      ∀ {S : Set C(E → Circle, ℝ)}, levelTests A ⊆ S →
+        ∀ δ ∈ W.gradientRates ν S, δ ≤ (C * Real.exp (β * d))⁻¹ :=
+  (h.gradientBounds ν hz hn).gradient_upper ν hd
+
+/-- Fixed-volume Arrhenius law for the angular Poincaré gap. The test
+class may depend on temperature and may enforce a connected symmetry. -/
+theorem FirstHarmonic.tendsto_log_gradient_gap (h : FirstHarmonic A)
+    (hz : ∀ y, A z ≤ A y) (hn : ∃ y, A z < A y) (hb : Tendsto β l atTop)
+    (hw : ∀ᶠ i in l, ∃ c, Law A (β i) c (W i))
+    (hS : ∀ᶠ i in l, levelTests A ⊆ S i) :
+    Tendsto (fun i ↦ Real.log ((W i).gradientGap ν (S i)) / β i) l (𝓝 (-depth A z)) :=
+  (h.gradientBounds ν hz hn).tendsto_log_gradient_gap ν hb hw hS
 
 /-- The same activation energy controls the optimal log-Sobolev rate in
 the convention with one squared angular derivative per coordinate. -/
@@ -370,22 +439,7 @@ theorem FirstHarmonic.tendsto_log_gradient_entropy (h : FirstHarmonic A)
     (hS : ∀ᶠ i in l, levelTests A ⊆ S i)
     (hs : ∀ᶠ i in l, ∀ f ∈ S i, ∀ c, ContinuousMap.const _ c + f ∈ S i) :
     Tendsto (fun i ↦ Real.log ((W i).gradientEntropyRate ν (S i)) / β i)
-      l (𝓝 (-depth A z)) := by
-  refine tendsto_log_of_exp_bounds hb ?_ ?_
-  · intro d hd
-    obtain ⟨C, hc, hl⟩ := h.gradient_lower ν hd
-    refine ⟨C, hc, ?_⟩
-    filter_upwards [hw, hS, hs, hb.eventually (eventually_ge_atTop 0)] with i hi hsi ha hp
-    obtain ⟨c, hi⟩ := hi
-    exact (Weight.gradientEntropyRate_spec ha (h.gradientGap_spec ν hn hsi (W i))).1.2
-      (hl hp hi (S i))
-  · intro d hd
-    obtain ⟨C, hc, hu⟩ := h.gradient_upper ν hz hn hd
-    refine ⟨C, hc, ?_⟩
-    filter_upwards [hw, hS, hs, hb.eventually (eventually_ge_atTop 0)] with i hi hsi ha hp
-    obtain ⟨c, hi⟩ := hi
-    have hg := h.gradientGap_spec ν hn hsi (W i)
-    have hle := (Weight.gradientEntropyRate_spec ha hg).2.trans (hu hp hi hsi _ hg.1)
-    linarith only [hle, show 0 < (C * Real.exp (β i * d))⁻¹ by positivity]
+      l (𝓝 (-depth A z)) :=
+  (h.gradientBounds ν hz hn).tendsto_log_gradient_entropy ν hb hw hS hs
 
 end LGT.HeatBath.Landscape

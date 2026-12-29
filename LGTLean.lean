@@ -2107,6 +2107,7 @@ import LGTLean.Net.ConditionalProjection
 import LGTLean.Net.ConfigurationSpace
 import LGTLean.Net.ConnectedColouring
 import LGTLean.Net.ConservedLabel
+import LGTLean.Net.ContinuousDepth
 import LGTLean.Net.ContourConnected
 import LGTLean.Net.ContourFields
 import LGTLean.Net.ContourSea
@@ -2468,6 +2469,7 @@ import LGTLean.Net.MinMaxEigenvalues
 import LGTLean.Net.MinMaxProjection
 import LGTLean.Net.MinMaxSpectrum
 import LGTLean.Net.MinMaxValue
+import LGTLean.Net.MixtureEntropy
 import LGTLean.Net.ModulusTrial
 import LGTLean.Net.MultiplierFormBound
 import LGTLean.Net.NearProductState

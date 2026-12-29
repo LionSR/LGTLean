@@ -4508,6 +4508,19 @@ The ground space on the torus is the line spanned by the square root of the weig
   The common exponent for the five rates is `−2` in the joint limit,
   and the same finite-size activation formula holds uniformly over
   chains of length at least four (`XY.uniform_activation`).
+- For any continuous potential on a nonempty finite product of circles,
+  the angular Poincaré and log-Sobolev rates have `log(rate)/β → −D_c`
+  at fixed volume. Here `D_c` uses connected pieces of strict sublevels.
+  Coordinate jumps give `D ≤ D_c`, with equality for first harmonics.
+  The passage proof centers a product of von Mises laws at each point,
+  compares the means on overlaps, and sums the local entropies with a
+  logarithmic cost in the density ratio (`Net/MixtureEntropy.lean`,
+  `Weight.entropyOf_le_sum_of_cover`). The opposite bound only needs
+  smooth functions on a quotient that distinguishes connected pieces
+  (`Net/ContinuousDepth.lean`, `HeatBath.Landscape.tendsto_log_angular_rates`,
+  `SmoothQuotient.gradientBounds`). Compare Holley, Kusuoka and Stroock,
+  [Theorem 1.14](https://doi.org/10.1016/0022-1236(89)90023-2), for
+  polynomial prefactors in the smooth compact-manifold gap theorem.
 - Independent finite-volume estimates remain available in `Net/ConvolutionPower.lean`,
   `Net/ConditionalProjection.lean`, `Net/OverlapMixing.lean`, `Net/HeatBath.lean`,
   `Gauge/RectangleIntegration.lean` and `Gauge/PlanarChart.lean`. They include the
