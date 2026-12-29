@@ -1157,6 +1157,7 @@ import LGTLean.Gauge.PathNodup
 import LGTLean.Gauge.PathSteps
 import LGTLean.Gauge.PathVertices
 import LGTLean.Gauge.PlanarChart
+import LGTLean.Gauge.PlanarHeatBathBound
 import LGTLean.Gauge.PlanarHeatBathGap
 import LGTLean.Gauge.PlanarHeatBathStar
 import LGTLean.Gauge.PlaquetteComponents

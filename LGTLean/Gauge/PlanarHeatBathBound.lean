@@ -1,0 +1,272 @@
+/-
+Copyright (c) 2026 LGTLean contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: LGTLean contributors
+-/
+import LGTLean.Gauge.PlanarHeatBathStar
+import LGTLean.Net.ChainHeatBath
+
+/-!
+# A volume-independent Arrhenius bound for planar heat baths
+
+An arbitrary compact second countable Hausdorff group, a continuous positive class
+function with ratio at most `r`, a planar chart, and any rectangle in it. For the links
+inside the rectangle the continuous-time single-link heat bath has inverse gap at most
+`32 r³`. The side lengths, the boundary conditions and the group do not enter the bound.
+
+First keep the links crossed by a path in the dual graph that visits every face in turn.
+The faces then give a chain of two-site interactions. Next insert the omitted links one
+at a time using `PlanarChart.poincare_insert_of_vertexStar`. This second step costs nothing
+and requires no boundary mixing estimate.
+
+The path and the insertion step can also be used in the presence of extra active boundary
+links, as needed for periodic boundary conditions.
+-/
+
+noncomputable section
+
+open MeasureTheory Finset
+
+namespace LGT.PlanarChart
+
+open HeatBath
+
+variable {E G : Type*} [Group G] [TopologicalSpace G] {w : G → ℝ} {W : Weight E G}
+  {M N : ℕ} (C : PlanarChart W.val w M N) {i₀ i₁ j₀ j₁ i t : ℕ}
+
+/-! ### A dual path, going up the even columns and down the odd columns -/
+
+private def turn (j₀ j₁ i : ℕ) : ℕ := if i % 2 = 0 then j₀ else j₁ - 1
+
+private def level (j₀ j₁ i t : ℕ) : ℕ := if i % 2 = 0 then j₀ + t else j₁ - t
+
+private def step (j₀ j₁ : ℕ) (p : ℕ × ℕ) : E :=
+  if p.2 = 0 then C.v p.1 (turn j₀ j₁ p.1) else C.h p.1 (level j₀ j₁ p.1 p.2)
+
+private def steps (i₀ i₁ j₀ j₁ : ℕ) : Finset (ℕ × ℕ) :=
+  (Ico i₀ i₁ ×ˢ range (j₁ - j₀)).erase (i₀, 0)
+
+private theorem mem_steps :
+    (i, t) ∈ steps i₀ i₁ j₀ j₁ ↔ i₀ ≤ i ∧ i < i₁ ∧ t < j₁ - j₀ ∧ (t = 0 → i₀ < i) := by
+  simp only [steps, mem_erase, mem_product, mem_Ico, mem_range, ne_eq, Prod.mk.injEq]
+  omega
+
+private theorem turn_bounds (h : j₀ < j₁) (i : ℕ) :
+    j₀ ≤ turn j₀ j₁ i ∧ turn j₀ j₁ i < j₁ := by
+  unfold turn
+  split <;> omega
+
+private theorem level_bounds (ht₀ : t ≠ 0) (ht : t < j₁ - j₀) (i : ℕ) :
+    j₀ < level j₀ j₁ i t ∧ level j₀ j₁ i t < j₁ := by
+  unfold level
+  split <;> omega
+
+private theorem step_inj (hi : i₁ ≤ M) (hj : j₁ ≤ N) :
+    Set.InjOn (C.step j₀ j₁) (steps i₀ i₁ j₀ j₁) := by
+  rintro ⟨i, s⟩ hs ⟨k, t⟩ ht h
+  obtain ⟨_, hi', hs, his⟩ := mem_steps.mp hs
+  obtain ⟨_, hk, ht, hkt⟩ := mem_steps.mp ht
+  have hu := turn_bounds (by omega : j₀ < j₁) i
+  have hv := turn_bounds (by omega : j₀ < j₁) k
+  by_cases hs₀ : s = 0
+  · by_cases ht₀ : t = 0
+    · simp only [step, hs₀, ht₀, ite_true] at h
+      have he := C.v_inj (hi'.trans_le hi).le (hu.2.trans_le hj) (by omega)
+        (hk.trans_le hi) (hv.2.trans_le hj) h
+      simp [he.1, hs₀, ht₀]
+    · have hl := level_bounds ht₀ ht k
+      simp only [step, hs₀, ht₀, ite_true, ite_false] at h
+      exact (C.v_ne_h (hi'.trans_le hi).le (hu.2.trans_le hj) (hk.trans_le hi)
+        (by omega) (hl.2.trans_le hj) h).elim
+  have hl := level_bounds hs₀ hs i
+  by_cases ht₀ : t = 0
+  · simp only [step, hs₀, ht₀, ite_true, ite_false] at h
+    exact (C.h_ne_v (hi'.trans_le hi) (hl.2.trans_le hj).le (by omega)
+      (hk.trans_le hi) (hv.2.trans_le hj) h).elim
+  have hl' := level_bounds ht₀ ht k
+  simp only [step, hs₀, ht₀, ite_false] at h
+  obtain ⟨rfl, hst⟩ := C.h_inj (hi'.trans_le hi) (hl.2.trans_le hj).le (hk.trans_le hi)
+    (by omega) (hl'.2.trans_le hj) h
+  refine Prod.ext rfl ?_
+  change s = t
+  unfold level at hst
+  split at hst <;> omega
+
+variable [DecidableEq E]
+
+/-- The links crossed by the dual path through all faces of a rectangle. -/
+def dualPath (i₀ i₁ j₀ j₁ : ℕ) : Finset E :=
+  (steps i₀ i₁ j₀ j₁).image (C.step j₀ j₁)
+
+theorem dualPath_subset_region (hi : i₁ ≤ M) (hj : j₁ ≤ N) :
+    C.dualPath i₀ i₁ j₀ j₁ ⊆ C.region i₀ i₁ j₀ j₁ := by
+  intro e he
+  obtain ⟨⟨i, t⟩, hp, rfl⟩ := mem_image.mp he
+  obtain ⟨hil, hir, ht, h⟩ := mem_steps.mp hp
+  by_cases ht₀ : t = 0
+  · have hu := turn_bounds (by omega : j₀ < j₁) i
+    simp only [step, ht₀, ite_true]
+    exact (C.v_mem_region hi hj (by omega) (hu.2.trans_le hj)).mpr ⟨h ht₀, hir, hu⟩
+  · have hu := level_bounds ht₀ ht i
+    simp only [step, ht₀, ite_false]
+    exact (C.h_mem_region hi hj (by omega) (hu.2.trans_le hj).le).mpr ⟨hil, hir, hu⟩
+
+private theorem h_mem_dualPath {j : ℕ} (hil : i₀ ≤ i) (hir : i < i₁) (hjl : j₀ < j)
+    (hjr : j < j₁) : C.h i j ∈ C.dualPath i₀ i₁ j₀ j₁ := by
+  by_cases h : i % 2 = 0
+  · refine mem_image.mpr ⟨(i, j - j₀), mem_steps.mpr (by omega), ?_⟩
+    simp only [step, level, h, show j - j₀ ≠ 0 by omega, ite_false, ite_true]
+    congr 1
+    omega
+  · refine mem_image.mpr ⟨(i, j₁ - j), mem_steps.mpr (by omega), ?_⟩
+    simp only [step, level, h, show j₁ - j ≠ 0 by omega, ite_false]
+    congr 1
+    omega
+
+private theorem v_mem_dualPath (hil : i₀ < i) (hir : i < i₁) (h : j₀ < j₁) :
+    C.v i (turn j₀ j₁ i) ∈ C.dualPath i₀ i₁ j₀ j₁ :=
+  mem_image.mpr ⟨(i, 0), mem_steps.mpr (by omega), by simp [step]⟩
+
+/-! ### Numbering faces and links -/
+
+private theorem unique_digits {n i k s t : ℕ} (hs : s < n) (ht : t < n)
+    (h : i * n + s = k * n + t) : i = k ∧ s = t := by
+  rcases lt_trichotomy i k with hl | rfl | hg
+  · have hh := Nat.mul_le_mul_right n hl
+    rw [Nat.succ_mul] at hh
+    omega
+  · exact ⟨rfl, Nat.add_left_cancel h⟩
+  · have hh := Nat.mul_le_mul_right n hg
+    rw [Nat.succ_mul] at hh
+    omega
+
+private def order (j₀ j₁ : ℕ) (p : ℕ × ℕ) : ℕ :=
+  p.1 * (j₁ - j₀) + if p.1 % 2 = 0 then p.2 - j₀ else j₁ - 1 - p.2
+
+private theorem order_inj (i₀ i₁ j₀ j₁ : ℕ) :
+    Set.InjOn (order j₀ j₁) ↑(Ico i₀ i₁ ×ˢ Ico j₀ j₁) := by
+  rintro ⟨i, s⟩ hs ⟨k, t⟩ ht h
+  simp only [mem_coe, mem_product, mem_Ico] at hs ht
+  simp only [order] at h
+  obtain ⟨rfl, hst⟩ := unique_digits (by split <;> omega) (by split <;> omega) h
+  refine Prod.ext rfl ?_
+  change s = t
+  split at hst <;> omega
+
+private theorem step_incident (hi : i₁ ≤ M) (hj : j₁ ≤ N) (hs : (i, t) ∈ steps i₀ i₁ j₀ j₁)
+    {k l : ℕ} (hp : (k, l) ∈ Ico i₀ i₁ ×ˢ Ico j₀ j₁)
+    (he : C.step j₀ j₁ (i, t) ∈ C.face (k, l)) :
+    order j₀ j₁ (k, l) ≤ i * (j₁ - j₀) + t ∧
+    i * (j₁ - j₀) + t ≤ order j₀ j₁ (k, l) + 1 := by
+  obtain ⟨hil, hir, ht, h⟩ := mem_steps.mp hs
+  simp only [mem_product, mem_Ico] at hp
+  by_cases ht₀ : t = 0
+  · have hu := turn_bounds (by omega : j₀ < j₁) i
+    simp only [step, ht₀, ite_true] at he
+    obtain ⟨hk, rfl⟩ := (C.v_mem_face (by omega) (hir.trans_le hi)
+      (hu.2.trans_le hj) (by omega) (by omega)).mp he
+    rcases hk with rfl | rfl <;>
+      simp only [order, turn, Nat.succ_mul] <;> split_ifs <;> omega
+  · have hu := level_bounds ht₀ ht i
+    simp only [step, ht₀, ite_false] at he
+    obtain ⟨rfl, hl⟩ := (C.h_mem_face (hir.trans_le hi) (by omega)
+      (hu.2.trans_le hj) (by omega) (by omega)).mp he
+    unfold level at hl
+    simp only [order]
+    split_ifs at * <;> omega
+
+/-- There are injective orders on the path and on the faces such that face `k` can only
+meet path links numbered `k` and `k + 1`. -/
+theorem dualPath_order (hi : i₁ ≤ M) (hj : j₁ ≤ N) (i₀ j₀ : ℕ) :
+    ∃ (p : E → ℕ) (q : ℕ × ℕ → ℕ), Set.InjOn p (C.dualPath i₀ i₁ j₀ j₁) ∧
+      Set.InjOn q ↑(Ico i₀ i₁ ×ˢ Ico j₀ j₁) ∧
+      ∀ b ∈ Ico i₀ i₁ ×ˢ Ico j₀ j₁, ∀ e ∈ C.dualPath i₀ i₁ j₀ j₁,
+        e ∈ C.face b → q b ≤ p e ∧ p e ≤ q b + 1 := by
+  let pos := Function.invFunOn (C.step j₀ j₁) (steps i₀ i₁ j₀ j₁)
+  let p (e : E) := (pos e).1 * (j₁ - j₀) + (pos e).2
+  have hp (b : ℕ × ℕ) (hb : b ∈ steps i₀ i₁ j₀ j₁) :
+      p (C.step j₀ j₁ b) = b.1 * (j₁ - j₀) + b.2 := by
+    unfold p pos
+    rw [(C.step_inj hi hj).leftInvOn_invFunOn hb]
+  refine ⟨p, order j₀ j₁, ?_, order_inj _ _ _ _, ?_⟩
+  · intro e he f hf h
+    obtain ⟨⟨i, s⟩, hs, rfl⟩ := mem_image.mp he
+    obtain ⟨⟨k, t⟩, ht, rfl⟩ := mem_image.mp hf
+    rw [hp _ hs, hp _ ht] at h
+    obtain ⟨rfl, rfl⟩ := unique_digits (mem_steps.mp hs).2.2.1 (mem_steps.mp ht).2.2.1 h
+    rfl
+  · rintro ⟨k, l⟩ hb e he h
+    obtain ⟨⟨i, t⟩, ht, rfl⟩ := mem_image.mp he
+    rw [hp _ ht]
+    exact C.step_incident hi hj ht hb h
+
+
+/-! ### Filling in all the other links of the rectangle -/
+
+variable [IsTopologicalGroup G] [Fintype E] [CompactSpace G] [T2Space G]
+  [SecondCountableTopology G] [MeasurableSpace G] [BorelSpace G]
+  (ν : Measure G) [IsProbabilityMeasure ν] [ν.IsHaarMeasure] {a r : ℝ}
+  (hw : PlaquetteBounds w a r)
+
+include C hw in
+/-- Starting with a bound on the dual path and any extra links `A`, fill in all interior
+links without changing the bound. -/
+theorem poincare_extend_dualPath (hi : i₁ ≤ M) (hj : j₁ ≤ N) {A : Finset E} {K : ℝ}
+    (hK : r ^ 3 ≤ K) (h : W.Poincare (fun _ ↦ ν) (C.dualPath i₀ i₁ j₀ j₁ ∪ A) K) :
+    W.Poincare (fun _ ↦ ν) (C.region i₀ i₁ j₀ j₁ ∪ A) K := by
+  refine h.extend (union_subset_union (C.dualPath_subset_region hi hj) subset_rfl) ?_
+  intro S hS _ hs hmax
+  obtain ⟨hp, ha⟩ := union_subset_iff.mp hS
+  refine union_subset ?_ ha
+  intro e he
+  obtain ⟨i, j, ⟨hil, hir, hjl, hjr⟩, rfl⟩ | ⟨i, j, ⟨hil, hir, hjl, hjr⟩, rfl⟩ :=
+    C.exists_of_mem_region he
+  · exact hp (C.h_mem_dualPath hil hir hjl hjr)
+  obtain _ | i := i
+  · omega
+  have heq (s : ℕ) (hsl : j₀ ≤ s) (hsr : s + 1 < j₁) :
+      C.v (i + 1) s ∈ S ↔ C.v (i + 1) (s + 1) ∈ S := by
+    have h₁ := hp (C.h_mem_dualPath (by omega : i₀ ≤ i) (by omega) (by omega : j₀ < s + 1) hsr)
+    have h₂ := hp (C.h_mem_dualPath hil.le hir (by omega : j₀ < s + 1) hsr)
+    have his := hir.trans_le hi
+    have hjs := hsr.trans_le hj
+    have hstar := C.vertexStar_subset_region his hjs hi hj (by omega : i₀ ≤ i) hir hsl hsr
+    have add (e : E) (he : e ∈ C.vertexStar i s) (hm : C.vertexStar i s ⊆ insert e S) :
+        e ∈ S := hmax e (mem_union_left _ (hstar he))
+      (C.poincare_insert_of_vertexStar hw ν his hjs he hm hK hs)
+    constructor <;> intro hv <;> apply add <;>
+      simp [vertexStar_eq, insert_subset_iff, singleton_subset_iff, h₁, h₂, hv]
+  have column (t : ℕ) (ht : j₀ ≤ t) :
+      t < j₁ → (C.v (i + 1) j₀ ∈ S ↔ C.v (i + 1) t ∈ S) := by
+    induction t, ht using Nat.le_induction with
+    | base => exact fun _ ↦ Iff.rfl
+    | succ s hsl ih => exact fun hsr ↦ (ih (by omega)).trans (heq s hsl hsr)
+  have hu := turn_bounds (by omega : j₀ < j₁) (i + 1)
+  exact (column j hjl hjr).mp ((column _ hu.1 hu.2).mpr
+    (hp (C.v_mem_dualPath hil hir (by omega))))
+
+include hw in
+/-- **Uniform planar Poincaré inequality.** The inverse gap of the rate-one single-link heat
+bath inside any rectangle is at most `32 r³`, uniformly in its dimensions, exterior and
+compact gauge group. Each face factor takes values between `a` and `r a`, with `a > 0`. -/
+theorem poincare_region (hi : i₁ ≤ M) (hj : j₁ ≤ N) (i₀ j₀ : ℕ) :
+    W.Poincare (fun _ ↦ ν) (C.region i₀ i₁ j₀ j₁) (32 * r ^ 3) := by
+  have hr := zero_le_one.trans hw.one_le
+  rw [← union_empty (C.region _ _ _ _)]
+  apply C.poincare_extend_dualPath ν hw hi hj (le_mul_of_one_le_left (by positivity) (by norm_num))
+  rw [union_empty]
+  obtain ⟨p, q, hp, hq, hb⟩ := C.dualPath_order hi hj i₀ j₀
+  obtain ⟨u, hu, hoff, he⟩ := C.factorization hw (i₀ := i₀) (j₀ := j₀) hi hj
+  intro f
+  have hf := W.energy_le_of_intervals (fun _ ↦ ν) _ p hp hw.one_le (d := 1) (by decide)
+    _ q hq hu (hoff.subset (C.dualPath_subset_region hi hj)) he
+    (a := fun _ ↦ a) (fun _ _ ↦ hw.lower_pos) (fun _ _ _ ↦ hw.bounds _) ?_ f
+  · simpa using hf
+  · intro b hb'
+    apply C.off_factor
+    refine disjoint_left.mpr fun e he hface ↦ ?_
+    obtain ⟨he, hbad⟩ := mem_filter.mp he
+    have h := hb b hb' e he hface
+    omega
+
+end LGT.PlanarChart
