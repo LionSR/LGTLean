@@ -124,6 +124,78 @@ theorem perm_iterate {v : Ω → ℂ} (hv : ∀ x, v (T x) = z * v x) (m : ℕ) 
   | succ m ih => rw [Function.iterate_succ_apply',hv,ih,pow_succ',mul_assoc]
 
 /-- The angular powers of one slowly varying mode give a tower
+with one state at each generated pair of momenta. The first difference here
+is an average, in the probability law of the ground state. -/
+theorem IsFlipHamiltonian.exists_angular_pair
+    (A : IsFlipHamiltonian H ψ U τ b E)
+    {L M : ℕ} {d e : ℝ} (hb : 0 ≤ b) (hd : 0 < d) (he : 0 ≤ e)
+    (hL : 0 < L) (hT : ∀ x, ψ (T x) = ψ x) (ht : ∀ x, T^[L] x = U x)
+    (hH : ∀ (t : ℂ) (y : EuclideanSpace ℂ Ω), (∀ x, y (T x) = t * y x) →
+      ∀ x, H y (T x) = t * H y x)
+    {S : Equiv.Perm Ω} (hS : ∀ x, ψ (S x) = ψ x)
+    (hHS : ∀ (t : ℂ) (y : EuclideanSpace ℂ Ω), (∀ x, y (S x) = t * y x) →
+      ∀ x, H y (S x) = t * H y x)
+    (hτ : ∀ a, Function.Involutive (τ a))
+    (hz : ‖z‖ = 1) (hzL : z ^ L = -1) (hM : (M : ℝ) * ‖z - 1‖ < 2)
+    (hf : ∀ x, f (T x) = z * f x)
+    {w : ℂ} (hw : ‖w‖ = 1) (hg : ∀ x, f (S x) = w * f x)
+    (hm : d ≤ ‖trial ψ f‖ ^ 2)
+    (hvar : ∑ a, ∑ x, ‖ψ x‖ ^ 2 * ‖f (τ a x) - f x‖ ^ 2 ≤ e) :
+    ∃ (v : Fin M → EuclideanSpace ℂ Ω) (l : Fin M → ℝ),
+      Orthonormal ℂ v ∧
+      Function.Injective (fun i : Fin M ↦ z ^ (2 * (i.val + 1))) ∧
+      ∀ i, (∀ x, v i (U x) = v i x) ∧ E < l i ∧
+        l i ≤ E + 4 * b * (i.val + 1 : ℝ) ^ 2 * e / d ∧
+        H (v i) = (l i : ℂ) • v i ∧ z ^ (2 * (i.val + 1)) ≠ 1 ∧
+        (∀ x, v i (T x) = z ^ (2 * (i.val + 1)) * v i x) ∧
+        ∀ x, v i (S x) = w ^ (2 * (i.val + 1)) * v i x := by
+  obtain ⟨k,_,_,hk,hroot⟩ := exists_period hL hz hzL
+    (by positivity : 0 ≤ (M : ℝ) / 2) (by linarith only [hM])
+  have hk' : M < k := by exact_mod_cast (show (M : ℝ) < k by linarith only [hk])
+  let m (i : Fin M) := 2 * (i.val + 1)
+  have heig (i : Fin M) : z ^ m i ≠ 1 := by
+    rw [show m i = _ from rfl, pow_mul]
+    exact hroot.pow_ne_one_of_pos_of_lt (by omega) (by omega)
+  have hinj : Function.Injective (fun i : Fin M ↦ z ^ m i) := by
+    intro i j hij
+    simp only [m,pow_mul] at hij
+    exact Fin.ext (Nat.succ.inj (hroot.pow_inj (by omega) (by omega) hij))
+  let V (i : Fin M) := translationSpace T (z ^ m i) ⊓ translationSpace S (w ^ m i)
+  have hv (i : Fin M) :
+      ∃ (v : EuclideanSpace ℂ Ω) (l : ℝ),
+        ‖v‖ = 1 ∧ v ∈ V i ∧ E < l ∧
+        l ≤ E + 4 * b * (i.val + 1 : ℝ) ^ 2 * e / d ∧ H v = (l : ℂ) • v := by
+    have hV : ∀ y ∈ V i, H y ∈ V i := fun y hy ↦ ⟨hH _ y hy.1,hHS _ y hy.2⟩
+    refine A.exists_state_in hT (heig i) (V i) hV inf_le_left
+      (f := angularPower (m i) ∘ f) ⟨?_,?_⟩ ?_ ?_
+    · intro x
+      simp [hf,hT,angularPower_rotate hz,mul_assoc]
+    · intro x
+      simp [hg,hS,angularPower_rotate hw,mul_assoc]
+    · rw [norm_trial_angularPower]
+      exact hd.trans_le hm
+    rw [norm_trial_angularPower]
+    have hi : 0 < m i := by unfold m; positivity
+    calc
+      _ ≤ b * ((m i : ℝ)^2 * e) := mul_le_mul_of_nonneg_left (flipForm_angularPower hτ hvar hi) hb
+      _ = 4 * b * (i.val + 1 : ℝ) ^ 2 * e / d * d := by
+        unfold m
+        push_cast
+        field_simp
+        ring
+      _ ≤ _ := by gcongr
+  choose v l hv htv hl hl' hE using hv
+  have htv' (i) := translationSpace_mem.mp (htv i).1
+  refine ⟨v,l,⟨hv,fun i j hij ↦ perm_orthogonal (htv' i) (htv' j)
+    (by rw [norm_pow,hz,one_pow]) (hinj.ne hij)⟩,hinj,fun i ↦
+    ⟨?_,hl i,hl' i,hE i,heig i,htv' i,(htv i).2⟩⟩
+  intro x
+  have hh : (z ^ m i) ^ L = 1 := by
+    rw [← pow_mul,mul_comm,pow_mul,hzL]
+    simp [m,pow_mul]
+  rw [← ht,perm_iterate (htv' i),hh,one_mul]
+
+/-- The angular powers of one slowly varying mode give a tower
 with one state at each generated momentum. The first difference here
 is an average, in the probability law of the ground state. -/
 theorem IsFlipHamiltonian.exists_angular_tower
@@ -144,43 +216,10 @@ theorem IsFlipHamiltonian.exists_angular_tower
         l i ≤ E + 4 * b * (i.val + 1 : ℝ) ^ 2 * e / d ∧
         H (v i) = (l i : ℂ) • v i ∧ z ^ (2 * (i.val + 1)) ≠ 1 ∧
         ∀ x, v i (T x) = z ^ (2 * (i.val + 1)) * v i x := by
-  obtain ⟨k,_,_,hk,hroot⟩ := exists_period hL hz hzL
-    (by positivity : 0 ≤ (M : ℝ) / 2) (by linarith only [hM])
-  have hk' : M < k := by exact_mod_cast (show (M : ℝ) < k by linarith only [hk])
-  let m (i : Fin M) := 2 * (i.val + 1)
-  have heig (i : Fin M) : z ^ m i ≠ 1 := by
-    rw [show m i = _ from rfl, pow_mul]
-    exact hroot.pow_ne_one_of_pos_of_lt (by omega) (by omega)
-  have hinj : Function.Injective (fun i : Fin M ↦ z ^ m i) := by
-    intro i j hij
-    simp only [m,pow_mul] at hij
-    exact Fin.ext (Nat.succ.inj (hroot.pow_inj (by omega) (by omega) hij))
-  have hv (i : Fin M) :
-      ∃ (v : EuclideanSpace ℂ Ω) (l : ℝ),
-        ‖v‖ = 1 ∧ (∀ x, v (T x) = z ^ m i * v x) ∧ E < l ∧
-        l ≤ E + 4 * b * (i.val + 1 : ℝ) ^ 2 * e / d ∧ H v = (l : ℂ) • v := by
-    refine A.exists_momentum_state hT (hH _) (heig i) (f := angularPower (m i) ∘ f)
-      (fun x ↦ by simp only [Function.comp_apply,hf,angularPower_rotate hz]) ?_ ?_
-    · rw [norm_trial_angularPower]
-      exact hd.trans_le hm
-    rw [norm_trial_angularPower]
-    have hi : 0 < m i := by unfold m; positivity
-    calc
-      _ ≤ b * ((m i : ℝ)^2 * e) := mul_le_mul_of_nonneg_left (flipForm_angularPower hτ hvar hi) hb
-      _ = 4 * b * (i.val + 1 : ℝ) ^ 2 * e / d * d := by
-        unfold m
-        push_cast
-        field_simp
-        ring
-      _ ≤ _ := by gcongr
-  choose v l hv htv hl hl' hE using hv
-  refine ⟨v,l,⟨hv,fun i j hij ↦ perm_orthogonal (htv i) (htv j)
-    (by rw [norm_pow,hz,one_pow]) (hinj.ne hij)⟩,hinj,fun i ↦
-    ⟨?_,hl i,hl' i,hE i,heig i,htv i⟩⟩
-  intro x
-  have hh : (z ^ m i) ^ L = 1 := by
-    rw [← pow_mul,mul_comm,pow_mul,hzL]
-    simp [m,pow_mul]
-  rw [← ht,perm_iterate (htv i),hh,one_mul]
+  obtain ⟨v,l,ho,hinj,hv⟩ := A.exists_angular_pair hb hd he hL hT ht hH hT hH hτ
+    hz hzL hM hf hz hf hm hvar
+  refine ⟨v,l,ho,hinj,fun i ↦ ?_⟩
+  obtain ⟨h₁,h₂,h₃,h₄,h₅,h₆,_⟩ := hv i
+  exact ⟨h₁,h₂,h₃,h₄,h₅,h₆⟩
 
 end LGT.Winding

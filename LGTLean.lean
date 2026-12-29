@@ -776,6 +776,13 @@ import LGTLean.Examples.WegnerDual.Moves
 import LGTLean.Examples.WegnerDual.NearbyPlaquettes
 import LGTLean.Examples.WegnerDual.Shape
 import LGTLean.Examples.WegnerDual.TranslationAverage
+import LGTLean.Examples.Winding.Block
+import LGTLean.Examples.Winding.Ising
+import LGTLean.Examples.Winding.IsingTower
+import LGTLean.Examples.Winding.PlaneOrbit
+import LGTLean.Examples.Winding.Translation
+import LGTLean.Examples.Winding.Unwrapped
+import LGTLean.Examples.Winding.Variation
 import LGTLean.Examples.Z2GaugeHiggs
 import LGTLean.Examples.Z2Square
 import LGTLean.Examples.Z2Square.AbelianComparison
@@ -850,6 +857,13 @@ import LGTLean.Examples.Z2Square.TwoFieldPhases
 import LGTLean.Examples.Z2Square.UniformRectangle
 import LGTLean.Examples.Z2Square.VolumeLimit
 import LGTLean.Examples.Z2Square.WilsonLoops
+import LGTLean.Examples.Z2Square.Winding.GaugeTower
+import LGTLean.Examples.Z2Square.Winding.LocalTest
+import LGTLean.Examples.Z2Square.Winding.Momentum
+import LGTLean.Examples.Z2Square.Winding.PlaneGauge
+import LGTLean.Examples.Z2Square.Winding.Sensitive
+import LGTLean.Examples.Z2Square.Winding.SoftMode
+import LGTLean.Examples.Z2Square.Winding.Translation
 import LGTLean.Examples.Z4Square
 import LGTLean.Examples.ZNClock
 import LGTLean.Examples.ZNLimit
