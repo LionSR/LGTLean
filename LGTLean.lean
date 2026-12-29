@@ -1157,7 +1157,6 @@ import LGTLean.Gauge.PathNodup
 import LGTLean.Gauge.PathSteps
 import LGTLean.Gauge.PathVertices
 import LGTLean.Gauge.PlanarChart
-import LGTLean.Gauge.PlanarHeatBathBound
 import LGTLean.Gauge.PlanarHeatBathGap
 import LGTLean.Gauge.PlanarHeatBathStar
 import LGTLean.Gauge.PlaquetteComponents
@@ -1181,7 +1180,6 @@ import LGTLean.Gauge.TensorAdjointPair
 import LGTLean.Gauge.TensorFunctional
 import LGTLean.Gauge.TensorSystem
 import LGTLean.Gauge.TermEnds
-import LGTLean.Gauge.TorusHeatBathBound
 import LGTLean.Gauge.TorusHeatBathGap
 import LGTLean.Gauge.TouchingCount
 import LGTLean.Gauge.TreeTransport

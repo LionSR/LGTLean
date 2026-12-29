@@ -26,11 +26,12 @@ what to read first, the theorems to prove next and an open problem. Agents start
   as compressions of the untruncated model. For compact groups the untruncated
   Hamiltonian on a finite lattice is also treated as a self-adjoint operator on
   the closure of the algebraic states in `L²` of the gauge group, with its
-  spectrum and, at strong coupling, a gap uniform in the volume. For finite
-  gauge groups, abelian or not, the heat-bath Hamiltonian of the Wilson weight
-  on the two-dimensional torus has a gap uniform in the volume at every
-  coupling; it is a different operator from the Kogut–Susskind Hamiltonian.
-- **Planned.** The same for compact groups, infinite volume, the Euclidean
+  spectrum and, at strong coupling, a gap uniform in the volume. For compact
+  second countable Hausdorff gauge groups, the two-dimensional heat bath
+  satisfies a volume-uniform Poincaré inequality at every coupling. With
+  plaquette weight ratio `R` the inverse gap is at most `32 R³` in a rectangle
+  and `64 R⁴` on a torus. This result concerns the relaxation of the Wilson measure.
+- **Planned.** Further work on compact groups, infinite volume, the Euclidean
   formulation and the continuum limit. All statements about gaps so far are at a
   fixed lattice spacing; the target theorems are in
   [`docs/mass_gap.md`](docs/mass_gap.md). The mass gap of the four-dimensional

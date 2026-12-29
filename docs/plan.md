@@ -309,11 +309,10 @@ belong in QICLean.
 
 ### Stage 11. A gapped nonabelian model in two space dimensions at every coupling
 
-The heat-bath Hamiltonian `Σ_e (1 − E_e)` of the two-dimensional Wilson weight:
-frustration free, gauge invariant, with a gap uniform in the volume for every
-finite gauge group and every `β`. Finite-dimensional, so it uses the matrix
-layers and QICLean's two-projection gap criterion as they are. Compact gauge groups
-follow after Stage 13. Sketch: `mass_gap.md`, section 2.
+At every coupling the two-dimensional Wilson heat bath has a gap uniform in the
+volume. The Poincaré inequality holds for compact second countable Hausdorff groups
+and the finite-group matrix Hamiltonian has a simple ground state on the torus.
+For the constants and scope see `mass_gap.md`, section 2.
 
 ### Stage 12. The strong-coupling gap of the Kogut–Susskind Hamiltonian
 
@@ -4191,46 +4190,34 @@ Notes for whoever continues:
 - `GaugeSystem.tensor_linkEmb_tensorBasis` and `GaugeSystem.tensor_matterEmb_tensorBasis` are
   the way to compute the action of any term on a product basis state.
 
-Stage 11 (`mass_gap.md`, section 2) is done for finite groups. For every finite gauge group,
-abelian or not, every representation `ρ` and every `β`, the heat-bath Hamiltonian of the Wilson
-weight `∏ exp(β Re tr ρ(U_p))` on the `L₁ × L₂` torus has a gap which does not depend on `L₁` and
-`L₂`, and its ground space is the line of the square root of the weight
-(`LGT.exists_forall_isGapped_torus`, `LGT.exists_forall_isGapped_torus_wilson`,
-`Gauge/TorusHeatBathGap.lean`); the same gap holds for the links inside every rectangle with every
-configuration on its boundary (`LGT.exists_forall_hasHeatBathGap_region`,
-`Gauge/PlanarHeatBathGap.lean`). No hypothesis is left. Without gauge theory, and to be moved to
-QICLean: convolution powers (`Net/ConvolutionPower.lean`); conditional expectations as projections
-and the estimates for two regions, with a small parameter and in Doeblin's form
-(`Net/ConditionalProjection.lean`); overlaps which sum to a convolution power
-(`Net/OverlapMixing.lean`); heat baths of regions, the bisection and the gap of a finite region
-(`Net/HeatBath.lean`); the Hamiltonian as a matrix (`Net/HeatBathHamiltonian.lean`). For two
-space-time dimensions: the integration over the links inside a rectangle
-(`Gauge/RectangleIntegration.lean`) and the two-region estimate for overlapping rectangles in any
-system (`Gauge/PlanarChart.lean`). Left: the commutation with gauge transformations, compact groups,
-and the consequences for correlations.
+Stage 11 (`mass_gap.md`, section 2). For a continuous positive class function of ratio
+`R = max w / min w` and a compact second countable Hausdorff gauge group, the rate-one
+heat bath satisfies a Poincaré inequality on continuous real observables. The inverse gap
+is at most `32 R³` on any rectangle with any exterior and `64 R⁴` on any torus with both
+sides at least two (`LGT.PlanarChart.poincare_region`, `LGT.PlaquetteBounds.poincare_torus`).
+For finite groups the same bounds hold for the matrix heat bath
+(`LGT.PlanarChart.hasHeatBathGap_region`, `LGT.hasHeatBathGap_torus_of_bounds`).
+The ground space on the torus is the line spanned by the square root of the weight
+(`LGT.exists_forall_isGapped_torus`, `LGT.exists_forall_isGapped_torus_wilson`).
 
-For compact spin spaces, `Net/ProductHeatBath.lean` gives the unnormalized heat-bath forms
-of a continuous positive weight over any product of Borel probability measures on a second
-countable compact Hausdorff space. A scan of `n` blocks costs at most `4 n R²` in the Poincaré
-inequality when the interaction at each cut has weight ratio at most `R`
-(`LGT.HeatBath.Weight.energy_le_scan`). For a chain with interactions of range `d`, the
-cost for single-site updates is at most `32 d R³` independently of the length, the single-site
-measures and the external fields (`LGT.HeatBath.Weight.energy_le_of_order`,
-`Net/ChainHeatBath.lean`). A transitive symmetry supported on a region and one more site
-extends its bound to include the site at a cost given by the maximum of the two inverse gaps
-for the original region and the support (`LGT.HeatBath.Weight.Symmetry.poincare_insert`,
-`Net/HeatBathSymmetry.lean`). For Haar links in a planar chart this adds the fourth link of
-a vertex at inverse gap `R³` (`LGT.PlanarChart.poincare_insert_of_vertexStar`,
-`Gauge/PlanarHeatBathStar.lean`). The right invariance of compact Haar probability now
-lives in `Net/HaarMean.lean`, with its original theorem name. On any rectangle a dual path
-visits all faces and reduces the estimate to a chain. Filling in the remaining links then gives
-inverse gap at most `32 R³`, independently of the shape, exterior and compact gauge group
-(`LGT.PlanarChart.poincare_region`, `Gauge/PlanarHeatBathBound.lean`). For every torus with
-both sides at least two, the inverse gap is at most `64 R⁴`. One missing plaquette frees
-both seam links and restoring it costs a single factor `R` (`LGT.PlaquetteBounds.poincare_torus`,
-`Gauge/TorusHeatBathBound.lean`). On finite alphabets the real inequality for the uniform
-reference law and the complex matrix gap are equivalent by the ground-state transform
-(`LGT.HeatBath.Weight.poincare_iff_hasHeatBathGap`, `Net/HeatBathHamiltonian.lean`).
+- For compact spins, `Net/ProductHeatBath.lean` gives the unnormalized forms and a scan
+  of `n` blocks at cost `4 n R²` for a ratio `R` across each cut. A chain with interactions
+  of range `d` costs at most `32 d R³` independently of its length, the single-site laws
+  and external fields (`LGT.HeatBath.Weight.energy_le_of_order`, `Net/ChainHeatBath.lean`).
+- A transitive local symmetry inserts one site at the maximum of the inverse gaps of the
+  previous region and the support (`LGT.HeatBath.Weight.Symmetry.poincare_insert`,
+  `Net/HeatBathSymmetry.lean`). The ground-state transform identifies the uniform finite
+  reference law with the complex matrix gap (`LGT.HeatBath.Weight.poincare_iff_hasHeatBathGap`,
+  `Net/HeatBathHamiltonian.lean`). These general tools belong in QICLean.
+- In `Gauge/PlanarHeatBathStar.lean` a gauge rotation inserts the fourth link incident to
+  a vertex at inverse gap `R³`. A dual path visits all faces and reduces the problem to
+  a chain (`Gauge/PlanarHeatBathGap.lean`). On the torus the path needs two extra links.
+  Temporarily removing one face frees both and costs one factor `R` when restored
+  (`Gauge/TorusHeatBathGap.lean`).
+- Independent finite-volume estimates remain available in `Net/ConvolutionPower.lean`,
+  `Net/ConditionalProjection.lean`, `Net/OverlapMixing.lean`, `Net/HeatBath.lean`,
+  `Gauge/RectangleIntegration.lean` and `Gauge/PlanarChart.lean`. They include the
+  exponential overlap estimate for two rectangles and the bisection inequality.
 
 The static potential at every coupling (`mass_gap.md`, section 6), an addition to Stage 16: if the
 gauge group contains the scalar phases, static charges on any finite lattice cost at least their

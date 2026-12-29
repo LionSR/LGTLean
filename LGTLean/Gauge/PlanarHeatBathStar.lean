@@ -49,6 +49,16 @@ theorem PlaquetteBounds.one_le (hw : PlaquetteBounds w a r) : 1 ≤ r :=
   le_of_mul_le_mul_right (by rw [one_mul]; exact (hw.bounds 1).1.trans (hw.bounds 1).2)
     hw.lower_pos
 
+/-- The bounds exist for every positive continuous class function on a compact group. -/
+theorem PlaquetteBounds.exists_of_pos [CompactSpace G] (hc : Continuous w)
+    (hw : ∀ g, 0 < w g) (hclass : ∀ g h, w (h * g * h⁻¹) = w g) :
+    ∃ a r, PlaquetteBounds w a r := by
+  obtain ⟨m, _, hmin⟩ := isCompact_univ.exists_isMinOn Set.univ_nonempty hc.continuousOn
+  obtain ⟨M, _, hmax⟩ := isCompact_univ.exists_isMaxOn Set.univ_nonempty hc.continuousOn
+  refine ⟨w m, w M / w m, hc, hclass, hw m, fun g ↦ ⟨hmin (Set.mem_univ g), ?_⟩⟩
+  rw [div_mul_cancel₀ _ (hw m).ne']
+  exact hmax (Set.mem_univ g)
+
 variable [IsTopologicalGroup G]
 
 theorem PlaquetteBounds.inv (hw : PlaquetteBounds w a r) :

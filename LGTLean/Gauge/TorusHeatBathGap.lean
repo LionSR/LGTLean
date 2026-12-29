@@ -5,250 +5,33 @@ Authors: LGTLean contributors
 -/
 import LGTLean.Gauge.Lattices.RectangularTorus
 import LGTLean.Gauge.PlanarHeatBathGap
-import LGTLean.Net.HeatBathHamiltonian
 
 /-!
-# A gap at every coupling on the two-dimensional torus
+# A volume-independent Arrhenius bound for heat baths on a two-dimensional torus
 
-The Wilson weight of a finite gauge group `G` on the links of the `L₁ × L₂` torus
-(`LGT.rectangularTorus`) is the product of `w(U_p)` over the plaquettes `p`, with a positive class
-function `w`. This file proves that the heat-bath operator of all links,
-```
-H = ∑ e, (1 - P_{e}),
-```
-has a gap above its ground state which depends on `w` only, and not on `L₁` and `L₂`
-(`exists_forall_hasHeatBathGap_torus`). In terms of the matrix `H` on `ℓ²` of the configurations,
-zero is a simple eigenvalue with the eigenvector `√W`, and all other eigenvalues are at least `γ`
-(`exists_forall_isGapped_torus`). The group may be nonabelian, and `w = exp(β Re tr ρ)` is allowed
-for every representation `ρ` and every `β` (`exists_forall_isGapped_torus_wilson`). No hypothesis is
-left.
+For compact second countable Hausdorff groups and strictly positive continuous class
+functions of ratio at most `r`, the inverse heat-bath gap on **every** rectangular torus
+with sides at least two is at most `64 r⁴`.
 
-The proof has one step more than that for rectangles. A torus cut open along a row and a column is a
-planar chart (`torusChart`), so the links outside the row and the column have a gap by
-`LGT.exists_forall_hasHeatBathGap_region`. Two such regions, cut along different rows and columns,
-cover the torus. Their overlap consists of the links inside four rectangles, so the joint weight of
-the links of the two cuts is a product of four convolution powers of `w`, which is bounded above and
-below by the same constants for all sizes of the torus. By Doeblin's bound the heat baths of the two
-regions, one after the other, differ from the heat bath of the torus by an operator whose norm is
-less than one, uniformly in the size.
+Keep the dual path of the cut-open rectangle and one link in each seam. Remove one face,
+common to these two links. Each seam link then belongs to just one remaining factor.
+Doubling the path indices makes room for these links in the chain estimate. Restoring
+the missing factor costs one power of `r`. Gauge transformations then fill in all the
+other links at no further cost.
 
-See `docs/mass_gap.md`, section 2.
+For finite groups the matrix heat-bath Hamiltonian has simple ground state `√W` at
+energy zero. The proof applies at every coupling, including for the Wilson plaquette
+weight `exp(β Re tr ρ)`. See `docs/mass_gap.md`, section 2.
 -/
 
-open Finset Matrix
+noncomputable section
+
+open MeasureTheory Finset Matrix
 open scoped Matrix.Norms.L2Operator
 
 namespace LGT
 
-open ConditionalProjection HeatBath ConvolutionPower RectangleIntegration
-
-/-! ### Four rectangles of a chart -/
-
-namespace PlanarChart
-
-/-- The first row or column of the block: `0` or `1`. -/
-private def blockStart (b : Bool) : ℕ :=
-  cond b 1 0
-
-/-- The number of rows or columns of the block, minus one: the blocks have `1` and `M - 1`. -/
-private def blockSize (M : ℕ) (b : Bool) : ℕ :=
-  cond b (M - 2) 0
-
-/-- The labels of the links inside the four rectangles into which a rectangle of `M × N` plaquettes
-is cut along the lines after its first column and after its first row. -/
-private abbrev BlockLabel (M N : ℕ) : Type :=
-  Σ k : Bool × Bool, InnerLabel (blockSize M k.1) (blockSize N k.2)
-
-variable {E G : Type*} [Group G] {W : (E → G) → ℝ} {w : G → ℝ} {M N : ℕ}
-
-private def blockLink (C : PlanarChart W w M N) (l : BlockLabel M N) : E :=
-  C.innerLink (blockStart l.1.1) (blockStart l.1.2) _ _ l.2
-
-variable [DecidableEq E] (C : PlanarChart W w M N)
-
-private abbrev blockRegion (k : Bool × Bool) : Finset E :=
-  C.region (blockStart k.1) (blockStart k.1 + blockSize M k.1 + 1) (blockStart k.2)
-    (blockStart k.2 + blockSize N k.2 + 1)
-
-private theorem blockStart_add_le {M : ℕ} (hM : 2 ≤ M) (b : Bool) :
-    blockStart b + blockSize M b + 1 ≤ M := by
-  cases b <;> simp only [blockStart, blockSize, Bool.cond_true, Bool.cond_false] <;> omega
-
-private theorem blockIndex_unique {M : ℕ} {b b' : Bool} {i : ℕ}
-    (h : blockStart b ≤ i ∧ i < blockStart b + blockSize M b + 1)
-    (h' : blockStart b' ≤ i ∧ i < blockStart b' + blockSize M b' + 1) : b = b' := by
-  cases b <;> cases b' <;>
-    simp only [blockStart, blockSize, Bool.cond_true, Bool.cond_false] at h h' <;>
-    first | rfl | omega
-
-omit [DecidableEq E] in
-private theorem blockLink_injective (hM : 2 ≤ M) (hN : 2 ≤ N) :
-    Function.Injective C.blockLink := by
-  classical
-  rintro ⟨k, l⟩ ⟨k', l'⟩ h
-  have hk : k = k' := by
-    have h₁ : C.blockLink ⟨k, l⟩ ∈ C.blockRegion k :=
-      (C.mem_region_iff_exists_innerLink _).mpr ⟨l, rfl⟩
-    have h₂ : C.blockLink ⟨k, l⟩ ∈ C.blockRegion k' :=
-      (C.mem_region_iff_exists_innerLink _).mpr ⟨l', h.symm⟩
-    have a₁ := blockStart_add_le hM k.1
-    have a₂ := blockStart_add_le hN k.2
-    have a₃ := blockStart_add_le hM k'.1
-    have a₄ := blockStart_add_le hN k'.2
-    obtain ⟨i, j, hij, he⟩ | ⟨i, j, hij, he⟩ := C.exists_of_mem_region h₁
-    · rw [he, C.h_mem_region a₃ a₄ (by omega) (by omega)] at h₂
-      exact Prod.ext (blockIndex_unique (M := M) (i := i) (by omega) (by omega))
-        (blockIndex_unique (M := N) (i := j) (by omega) (by omega))
-    · rw [he, C.v_mem_region a₃ a₄ (by omega) (by omega)] at h₂
-      exact Prod.ext (blockIndex_unique (M := M) (i := i) (by omega) (by omega))
-        (blockIndex_unique (M := N) (i := j) (by omega) (by omega))
-  subst hk
-  exact congrArg _ (C.innerLink_injective (blockStart_add_le hM _) (blockStart_add_le hN _) h)
-
-omit [DecidableEq E] in
-/-- The holonomy of a plaquette of one block depends on the links inside that block only. -/
-private theorem planarHolonomy_extend_block (hM : 2 ≤ M) (hN : 2 ≤ N) (τ : E → G)
-    (s : BlockLabel M N → G) (k : Bool × Bool) {i j : ℕ}
-    (hi : blockStart k.1 ≤ i ∧ i < blockStart k.1 + blockSize M k.1 + 1)
-    (hj : blockStart k.2 ≤ j ∧ j < blockStart k.2 + blockSize N k.2 + 1) :
-    planarHolonomy C.h C.v (Function.extend C.blockLink s τ) i j =
-      planarHolonomy C.h C.v (Function.extend
-        (C.innerLink (blockStart k.1) (blockStart k.2) (blockSize M k.1) (blockSize N k.2))
-        (fun l ↦ s ⟨k, l⟩) τ) i j := by
-  classical
-  have hinj := C.innerLink_injective (blockStart_add_le hM k.1) (blockStart_add_le hN k.2)
-  have key : ∀ e, (∀ k' ≠ k, e ∉ C.blockRegion k') → Function.extend C.blockLink s τ e =
-      Function.extend
-        (C.innerLink (blockStart k.1) (blockStart k.2) (blockSize M k.1) (blockSize N k.2))
-        (fun l ↦ s ⟨k, l⟩) τ e := by
-    intro e he
-    by_cases h : ∃ l, C.innerLink (blockStart k.1) (blockStart k.2) (blockSize M k.1)
-        (blockSize N k.2) l = e
-    · obtain ⟨l, rfl⟩ := h
-      rw [hinj.extend_apply]
-      exact (C.blockLink_injective hM hN).extend_apply s τ ⟨k, l⟩
-    · rw [Function.extend_apply' _ _ _ h, Function.extend_apply']
-      rintro ⟨⟨k', l⟩, rfl⟩
-      rcases eq_or_ne k' k with rfl | hk
-      · exact h ⟨l, rfl⟩
-      · exact he k' hk ((C.mem_region_iff_exists_innerLink _).mpr ⟨l, rfl⟩)
-  have a₁ := blockStart_add_le hM k.1
-  have a₂ := blockStart_add_le hN k.2
-  rw [planarHolonomy, planarHolonomy, key (C.h i j), key (C.v i j), key (C.h i (j + 1)),
-    key (C.v (i + 1) j)]
-  all_goals
-    intro k' hk h
-    have a₃ := blockStart_add_le hM k'.1
-    have a₄ := blockStart_add_le hN k'.2
-    first
-      | rw [C.h_mem_region a₃ a₄ (by omega) (by omega)] at h
-      | rw [C.v_mem_region a₃ a₄ (by omega) (by omega)] at h
-    exact hk (Prod.ext (blockIndex_unique (M := M) (i := i) (by omega) hi)
-      (blockIndex_unique (M := N) (i := j) (by omega) hj))
-
-/-- The plaquettes of a block. -/
-private abbrev blockPlaquettes (M N : ℕ) (k : Bool × Bool) : Finset (ℕ × ℕ) :=
-  Ico (blockStart k.1) (blockStart k.1 + blockSize M k.1 + 1) ×ˢ
-    Ico (blockStart k.2) (blockStart k.2 + blockSize N k.2 + 1)
-
-private theorem biUnion_blockPlaquettes (hM : 2 ≤ M) (hN : 2 ≤ N) :
-    (univ : Finset (Bool × Bool)).biUnion (blockPlaquettes M N) = range M ×ˢ range N := by
-  ext ⟨i, j⟩
-  simp only [mem_biUnion, mem_univ, true_and, mem_product, mem_Ico, mem_range]
-  constructor
-  · rintro ⟨k, h₁, h₂⟩
-    have a₁ := blockStart_add_le hM k.1
-    have a₂ := blockStart_add_le hN k.2
-    omega
-  · rintro ⟨hi, hj⟩
-    refine ⟨(decide (0 < i), decide (0 < j)), ?_, ?_⟩
-    · by_cases h : 0 < i <;> simp [blockStart, blockSize, h] <;> omega
-    · by_cases h : 0 < j <;> simp [blockStart, blockSize, h] <;> omega
-
-variable [Fintype G]
-
-omit [DecidableEq E] in
-/-- **The sum over the links inside the four blocks** is the product of the four sums. -/
-private theorem sum_prod_blocks [DecidableEq G] (hM : 2 ≤ M) (hN : 2 ≤ N)
-    (hclass : ∀ g h, w (h * g * h⁻¹) = w g) (τ : E → G) :
-    ∑ s : BlockLabel M N → G, ∏ p ∈ range M ×ˢ range N,
-        w (planarHolonomy C.h C.v (Function.extend C.blockLink s τ) p.1 p.2) =
-      ∏ k : Bool × Bool, (Fintype.card G : ℝ) ^ (blockSize N k.2 * (blockSize M k.1 + 1) +
-          (blockSize N k.2 + 1) * blockSize M k.1) *
-        convPow w ((blockSize N k.2 + 1) * (blockSize M k.1 + 1))
-          (C.rectangleHolonomy (blockStart k.1) (blockStart k.2) (blockSize M k.1)
-            (blockSize N k.2) τ) := by
-  have hdisj : ∀ k ∈ (univ : Finset (Bool × Bool)), ∀ k' ∈ (univ : Finset (Bool × Bool)), k ≠ k' →
-      Disjoint (blockPlaquettes M N k) (blockPlaquettes M N k') := by
-    intro k _ k' _ hk
-    rw [disjoint_left]
-    rintro ⟨i, j⟩ h h'
-    simp only [mem_product, mem_Ico] at h h'
-    exact hk (Prod.ext (blockIndex_unique h.1 h'.1) (blockIndex_unique h.2 h'.2))
-  set Φ : (k : Bool × Bool) → (InnerLabel (blockSize M k.1) (blockSize N k.2) → G) → ℝ :=
-    fun k t ↦ ∏ p ∈ blockPlaquettes M N k, w (planarHolonomy C.h C.v (Function.extend
-      (C.innerLink (blockStart k.1) (blockStart k.2) (blockSize M k.1) (blockSize N k.2)) t τ)
-        p.1 p.2) with hΦ
-  have h₁ : ∀ s : BlockLabel M N → G, ∏ p ∈ range M ×ˢ range N,
-      w (planarHolonomy C.h C.v (Function.extend C.blockLink s τ) p.1 p.2) =
-        ∏ k, Φ k fun l ↦ s ⟨k, l⟩ := by
-    intro s
-    rw [← biUnion_blockPlaquettes hM hN, prod_biUnion hdisj]
-    refine prod_congr rfl fun k _ ↦ prod_congr rfl fun p hp ↦ congrArg w ?_
-    simp only [mem_product, mem_Ico] at hp
-    exact C.planarHolonomy_extend_block hM hN τ s k hp.1 hp.2
-  have h₂ : ∑ s : BlockLabel M N → G, ∏ k, Φ k (fun l ↦ s ⟨k, l⟩) = ∏ k, ∑ t, Φ k t := by
-    rw [prod_univ_sum, Fintype.piFinset_univ]
-    exact Equiv.sum_comp (Equiv.piCurry fun (k : Bool × Bool)
-      (_ : InnerLabel (blockSize M k.1) (blockSize N k.2)) ↦ G) fun t ↦ ∏ k, Φ k (t k)
-  rw [sum_congr rfl fun s _ ↦ h₁ s, h₂]
-  exact prod_congr rfl fun k _ ↦ C.sum_prod_planarHolonomy_extend hclass
-    (blockStart_add_le hM k.1) (blockStart_add_le hN k.2) τ
-
-omit [DecidableEq E] in
-/-- The sum over the links inside the four blocks is between two constants whose quotient does not
-depend on the size of the rectangle. -/
-private theorem exists_sum_prod_blocks_mem_Icc (hM : 2 ≤ M) (hN : 2 ≤ N)
-    (hclass : ∀ g h, w (h * g * h⁻¹) = w g) {α β : ℝ} (hα : 0 < α)
-    (hw : ∀ g, α ≤ w g ∧ w g ≤ β) :
-    ∃ κ : ℝ, 0 < κ ∧ ∀ τ : E → G, ∑ s : BlockLabel M N → G, ∏ p ∈ range M ×ˢ range N,
-      w (planarHolonomy C.h C.v (Function.extend C.blockLink s τ) p.1 p.2) ∈
-        Set.Icc (κ * α ^ 4) (κ * β ^ 4) := by
-  classical
-  have hmean : 0 < mean w := by
-    refine hα.trans_le ?_
-    rw [← mean_const (G := G) α]
-    exact mean_mono fun g ↦ (hw g).1
-  have hcard : (0 : ℝ) < Fintype.card G := Nat.cast_pos.mpr Fintype.card_pos
-  have hβ : 0 < β := hα.trans_le ((hw 1).1.trans (hw 1).2)
-  set K : Bool × Bool → ℝ := fun k ↦ (Fintype.card G : ℝ) ^ (blockSize N k.2 *
-    (blockSize M k.1 + 1) + (blockSize N k.2 + 1) * blockSize M k.1) *
-      mean w ^ ((blockSize N k.2 + 1) * (blockSize M k.1 + 1) - 1) with hK
-  have hK0 : ∀ k, 0 < K k := fun k ↦ by positivity
-  have hprod : ∀ r : ℝ, (∏ k, K k) * r ^ 4 = ∏ k, K k * r := fun r ↦ by
-    have h4 : #(univ : Finset (Bool × Bool)) = 4 := rfl
-    rw [prod_mul_distrib (g := fun _ ↦ r), prod_const, h4]
-  refine ⟨∏ k, K k, prod_pos fun k _ ↦ hK0 k, fun τ ↦ ?_⟩
-  rw [C.sum_prod_blocks hM hN hclass, hprod, hprod]
-  have hbound : ∀ (k : Bool × Bool) (g : G),
-      convPow w ((blockSize N k.2 + 1) * (blockSize M k.1 + 1)) g ∈
-        Set.Icc (α * mean w ^ ((blockSize N k.2 + 1) * (blockSize M k.1 + 1) - 1))
-          (β * mean w ^ ((blockSize N k.2 + 1) * (blockSize M k.1 + 1) - 1)) := fun k g ↦ by
-    have hpos : 0 < (blockSize N k.2 + 1) * (blockSize M k.1 + 1) := by positivity
-    have := convPow_succ_mem_Icc hα.le hw ((blockSize N k.2 + 1) * (blockSize M k.1 + 1) - 1) g
-    rwa [Nat.sub_add_cancel hpos] at this
-  constructor
-  · refine prod_le_prod₀ (fun k _ ↦ (mul_pos (hK0 k) hα).le) fun k _ ↦ ?_
-    rw [hK, mul_assoc, mul_comm (mean w ^ _)]
-    exact mul_le_mul_of_nonneg_left (hbound k _).1 (by positivity)
-  · refine prod_le_prod₀ (fun k _ ↦ mul_nonneg (by positivity)
-      (convPow_nonneg (fun g ↦ hα.le.trans (hw g).1) _ _)) fun k _ ↦ ?_
-    rw [hK, mul_assoc, mul_comm (mean w ^ _)]
-    exact mul_le_mul_of_nonneg_left (hbound k _).2 (by positivity)
-
-end PlanarChart
-
-/-! ### The torus -/
+open HeatBath
 
 section Torus
 
@@ -329,104 +112,255 @@ theorem vertical_mem_torusChart_region (v₀ v : ZMod L₁ × ZMod L₂) :
   rw [← sub_ne_zero, ← (ZMod.val_ne_zero (v.1 - v₀.1))]
   omega
 
-/-! ### The gap on the torus -/
+end Torus
 
-variable [Fintype G] [DecidableEq G]
+namespace PlaquetteBounds
 
-omit [Fintype G] [DecidableEq G] in
-/-- Two cuts along different rows and columns: every link is outside one of them. -/
-private theorem torusChart_region_union (h₁ : 2 ≤ L₁) (h₂ : 2 ≤ L₂) :
-    (torusChart (L₁ := L₁) (L₂ := L₂) hclass 0).region 0 L₁ 0 L₂ ∪
-      (torusChart hclass 1).region 0 L₁ 0 L₂ = univ := by
-  have : Fact (1 < L₁) := ⟨h₁⟩
-  have : Fact (1 < L₂) := ⟨h₂⟩
-  refine eq_univ_of_forall ?_
-  rintro ⟨v, _ | _⟩ <;> rw [mem_union]
-  · rw [horizontal_mem_torusChart_region, horizontal_mem_torusChart_region]
-    by_cases h : v.2 = 0
-    · exact Or.inr (by rw [h]; exact zero_ne_one)
-    · exact Or.inl h
-  · rw [vertical_mem_torusChart_region, vertical_mem_torusChart_region]
-    by_cases h : v.1 = 0
-    · exact Or.inr (by rw [h]; exact zero_ne_one)
-    · exact Or.inl h
+variable {G : Type*} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
+  {w : G → ℝ} {a r : ℝ} (hw : PlaquetteBounds w a r)
+  {M N : ℕ} [NeZero M] [NeZero N]
 
-/-- Two cuts of the torus along different rows and columns: the joint weight of the links of the
-first one and of those of the second one is constant up to a factor independent of the size. -/
-private theorem exists_jointWeight_torus_mem_Icc (h₁ : 2 ≤ L₁) (h₂ : 2 ≤ L₂) {α β : ℝ}
-    (hα : 0 < α) (hw : ∀ g, α ≤ w g ∧ w g ≤ β) :
-    ∃ κ : ℝ, 0 < κ ∧ ∀ x y : (ZMod L₁ × ZMod L₂) × Bool → G,
-      keep ((torusChart hclass 0).region 0 L₁ 0 L₂) x = x →
-      keep ((torusChart hclass 1).region 0 L₁ 0 L₂) y = y →
-        κ * α ^ 4 ≤ jointWeight (torusWeight w) (keep ((torusChart hclass 0).region 0 L₁ 0 L₂))
-          (keep ((torusChart hclass 1).region 0 L₁ 0 L₂)) x y ∧
-        jointWeight (torusWeight w) (keep ((torusChart hclass 0).region 0 L₁ 0 L₂))
-          (keep ((torusChart hclass 1).region 0 L₁ 0 L₂)) x y ≤ κ * β ^ 4 := by
-  set C := torusChart (L₁ := L₁) (L₂ := L₂) hclass 0 with hC
-  have hclass' : ∀ g h, (fun g ↦ w g⁻¹) (h * g * h⁻¹) = (fun g ↦ w g⁻¹) g := fun g h ↦ by
-    have : (h * g * h⁻¹)⁻¹ = h * g⁻¹ * h⁻¹ := by group
-    beta_reduce
-    rw [this, hclass]
-  obtain ⟨κ, hκ, hsum⟩ := C.exists_sum_prod_blocks_mem_Icc h₁ h₂ hclass' hα fun g ↦ hw g⁻¹
-  refine ⟨κ, hκ, fun x y hx hy ↦ ?_⟩
-  have hunion : C.region 0 L₁ 0 L₂ ∪ (torusChart hclass 1).region 0 L₁ 0 L₂ = univ :=
-    torusChart_region_union hclass h₁ h₂
-  have hrange : ∀ e, e ∈ C.region 0 L₁ 0 L₂ ∩ (torusChart hclass 1).region 0 L₁ 0 L₂ ↔
-      ∃ l, C.blockLink l = e := by
-    intro e
-    have hmem : (∃ l, C.blockLink l = e) ↔ ∃ k, e ∈ C.blockRegion k := by
-      constructor
-      · rintro ⟨⟨k, l⟩, h⟩
-        exact ⟨k, (C.mem_region_iff_exists_innerLink e).mpr ⟨l, h⟩⟩
-      · rintro ⟨k, h⟩
-        obtain ⟨l, h⟩ := (C.mem_region_iff_exists_innerLink e).mp h
-        exact ⟨⟨k, l⟩, h⟩
-    rw [hmem, mem_inter]
-    constructor
-    · rintro ⟨he, he'⟩
-      obtain ⟨i, j, hij, rfl⟩ | ⟨i, j, hij, rfl⟩ := C.exists_of_mem_region he
-      · have hj : j ≠ 1 := by
-          rintro rfl
-          refine (horizontal_mem_torusChart_region hclass _ _).mp he' ?_
-          simp
-        refine ⟨(decide (0 < i), true), ?_⟩
-        rw [C.h_mem_region (PlanarChart.blockStart_add_le h₁ _)
-          (PlanarChart.blockStart_add_le h₂ _) (by omega) (by omega)]
-        by_cases h : 0 < i <;> simp [PlanarChart.blockStart, PlanarChart.blockSize, h] <;> omega
-      · have hi : i ≠ 1 := by
-          rintro rfl
-          refine (vertical_mem_torusChart_region hclass _ _).mp he' ?_
-          simp
-        refine ⟨(true, decide (0 < j)), ?_⟩
-        rw [C.v_mem_region (PlanarChart.blockStart_add_le h₁ _)
-          (PlanarChart.blockStart_add_le h₂ _) (by omega) (by omega)]
-        by_cases h : 0 < j <;> simp [PlanarChart.blockStart, PlanarChart.blockSize, h] <;> omega
-    · rintro ⟨k, he⟩
-      have a₁ := PlanarChart.blockStart_add_le h₁ k.1
-      have a₂ := PlanarChart.blockStart_add_le h₂ k.2
-      have hone : ∀ {M j : ℕ} {b : Bool}, PlanarChart.blockStart b < j →
-          j < PlanarChart.blockStart b + PlanarChart.blockSize M b + 1 → j ≠ 1 := by
-        rintro M j (_ | _) h h' rfl <;>
-          simp only [PlanarChart.blockStart, PlanarChart.blockSize, Bool.cond_true,
-            Bool.cond_false] at h h' <;> omega
-      obtain ⟨i, j, hij, rfl⟩ | ⟨i, j, hij, rfl⟩ := C.exists_of_mem_region he
-      · refine ⟨(C.h_mem_region le_rfl le_rfl (by omega) (by omega)).mpr (by omega),
-          (horizontal_mem_torusChart_region hclass _ _).mpr fun h ↦ ?_⟩
-        refine hone hij.2.2.1 hij.2.2.2 (natCast_injOn (L := L₂) (by omega) (by omega) ?_)
-        simpa using h
-      · refine ⟨(C.v_mem_region le_rfl le_rfl (by omega) (by omega)).mpr (by omega),
-          (vertical_mem_torusChart_region hclass _ _).mpr fun h ↦ ?_⟩
-        refine hone hij.1 hij.2.1 (natCast_injOn (L := L₁) (by omega) (by omega) ?_)
-        simpa using h
-  rw [jointWeight_keep_eq_sum (C.blockLink_injective h₁ h₂) hrange hx hy
-    (keep_eq_keep_iff.mpr fun e he ↦ absurd (hunion ▸ mem_univ e) he)]
-  set τ := (C.region 0 L₁ 0 L₂).piecewise y x with hτ
-  have hW : ∀ s : PlanarChart.BlockLabel L₁ L₂ → G,
-      torusWeight w (Function.extend C.blockLink s τ) = ∏ p ∈ range L₁ ×ˢ range L₂,
-        w (planarHolonomy C.h C.v (Function.extend C.blockLink s τ) p.1 p.2)⁻¹ := fun s ↦
-    (C.weight_eq _).trans (one_mul _)
-  rw [sum_congr rfl fun s _ ↦ hW s]
-  exact hsum τ
+/-- The usual torus weight, bundled with its positivity and continuity. -/
+def torus (M N : ℕ) [NeZero M] [NeZero N] : Weight ((ZMod M × ZMod N) × Bool) G where
+  val := ⟨torusWeight w, by
+    unfold torusWeight
+    apply continuous_finsetProd
+    intro v _
+    exact hw.continuous.comp (by simp only [rectangularPlaquette, Lattice.Path.holonomy]; fun_prop)⟩
+  pos _ := prod_pos fun _ _ ↦ hw.pos _
+
+private abbrev chart (v : ZMod M × ZMod N) :
+    PlanarChart (hw.torus M N).val (fun g ↦ w g⁻¹) M N :=
+  torusChart hw.central v
+
+omit [NeZero M] in
+private theorem cast_end {i : ℕ} (hi : i ≤ M) (h : (i : ZMod M) = 0) : i = 0 ∨ i = M := by
+  rcases Nat.eq_zero_or_pos i with h₀ | hp
+  · exact .inl h₀
+  · exact .inr (le_antisymm hi (Nat.le_of_dvd hp ((ZMod.natCast_eq_zero_iff i M).mp h)))
+
+private theorem seam_incident (b : ℕ × ℕ)
+    (hb : b ∈ (range M ×ˢ range N).erase (0, 0)) :
+    ((0, false) ∈ (hw.chart (0 : ZMod M × ZMod N)).face b → b = (0, N - 1)) ∧
+    ((0, true) ∈ (hw.chart (0 : ZMod M × ZMod N)).face b → b = (M - 1, 0)) := by
+  obtain ⟨i, j⟩ := b
+  simp only [mem_erase, mem_product, mem_range, ne_eq, Prod.mk.injEq] at hb
+  have hi := hb.2.1
+  have hj := hb.2.2
+  simp only [PlanarChart.face, chart, torusChart, Prod.fst_zero, Prod.snd_zero, zero_add,
+    mem_insert, mem_singleton, Prod.mk.injEq, Bool.false_eq_true, Bool.true_eq_false,
+    and_false, and_true, false_or, or_false]
+  simp only [Prod.ext_iff, Prod.fst_zero, Prod.snd_zero]
+  constructor
+  · rintro (⟨h, h'⟩ | ⟨h, h'⟩)
+    · have := cast_end hi.le h.symm
+      have := cast_end hj.le h'.symm
+      omega
+    · have := cast_end hi.le h.symm
+      have := cast_end hj h'.symm
+      omega
+  · rintro (⟨h, h'⟩ | ⟨h, h'⟩)
+    · have := cast_end hi.le h.symm
+      have := cast_end hj.le h'.symm
+      omega
+    · have := cast_end hi h.symm
+      have := cast_end hj.le h'.symm
+      omega
+
+private theorem insert_order {E : Type*} [DecidableEq E] {T : Finset E} {x y : E}
+    {p : E → ℕ} (hp : Set.InjOn p ↑T) (hx : x ∉ T) (hy : y ∉ T) (hxy : x ≠ y)
+    {m n : ℕ} (hmn : m ≠ n) :
+    ∃ u : E → ℕ, Set.InjOn u ↑(T ∪ {x, y}) ∧ (∀ e ∈ T, u e = 2 * p e) ∧
+      u x = 2 * m + 1 ∧ u y = 2 * n + 1 := by
+  let u (e : E) := if e = x then 2 * m + 1 else if e = y then 2 * n + 1 else 2 * p e
+  have h (e : E) (he : e ∈ T) : u e = 2 * p e := by
+    simp [u, show e ≠ x from fun h ↦ hx (h ▸ he), show e ≠ y from fun h ↦ hy (h ▸ he)]
+  have h₁ : u x = 2 * m + 1 := by simp [u]
+  have h₂ : u y = 2 * n + 1 := by simp [u, hxy.symm]
+  refine ⟨u, ?_, h, h₁, h₂⟩
+  rw [union_comm, insert_union, singleton_union, coe_insert, coe_insert,
+    Set.injOn_insert (by simp [hx, hxy]), Set.injOn_insert (by simpa using hy)]
+  refine ⟨⟨fun e he f hf hef ↦ hp he hf ?_, ?_⟩, ?_⟩
+  · rw [h e he, h f hf] at hef
+    omega
+  · rintro ⟨e, he, heq⟩
+    rw [h e he, h₂] at heq
+    omega
+  · rintro ⟨e, he, heq⟩
+    rcases Set.mem_insert_iff.mp he with rfl | he
+    · omega
+    · rw [h e he] at heq
+      omega
+
+private def seed (M N : ℕ) [NeZero M] [NeZero N] : Finset ((ZMod M × ZMod N) × Bool) :=
+  (hw.chart (0 : ZMod M × ZMod N)).dualPath 0 M 0 N ∪ {(0, false), (0, true)}
+
+private theorem seed_order (hM : 2 ≤ M) (hN : 2 ≤ N) :
+    ∃ (u : (ZMod M × ZMod N) × Bool → ℕ) (q : ℕ × ℕ → ℕ),
+      Set.InjOn u ↑(hw.seed M N) ∧ Set.InjOn q ↑((range M ×ˢ range N).erase (0, 0)) ∧
+      ∀ b ∈ (range M ×ˢ range N).erase (0, 0), ∀ e ∈ hw.seed M N,
+        e ∈ (hw.chart (0 : ZMod M × ZMod N)).face b →
+        2 * q b ≤ u e ∧ u e ≤ 2 * q b + 2 := by
+  let C := hw.chart (0 : ZMod M × ZMod N)
+  obtain ⟨p, q, hp, hq, hinc⟩ := C.dualPath_order le_rfl le_rfl 0 0
+  rw [← range_eq_Ico, ← range_eq_Ico] at hq hinc
+  have hT := C.dualPath_subset_region (i₀ := 0) (j₀ := 0) le_rfl le_rfl
+  have hx : (0, false) ∉ C.dualPath 0 M 0 N := fun he ↦
+    (horizontal_mem_torusChart_region hw.central 0 0).mp (hT he) rfl
+  have hy : (0, true) ∉ C.dualPath 0 M 0 N := fun he ↦
+    (vertical_mem_torusChart_region hw.central 0 0).mp (hT he) rfl
+  have hne : q (0, N - 1) ≠ q (M - 1, 0) := by
+    intro h
+    have he := hq (show (0, N - 1) ∈ range M ×ˢ range N by simp; omega)
+      (show (M - 1, 0) ∈ range M ×ˢ range N by simp; omega) h
+    simp only [Prod.mk.injEq] at he
+    omega
+  obtain ⟨u, hu, hut, hux, huy⟩ := insert_order hp hx hy (by simp) hne
+  refine ⟨u, q, hu, hq.mono (coe_subset.mpr (erase_subset _ _)), ?_⟩
+  intro b hb e he hf
+  rcases mem_union.mp he with ht | h
+  · have h := hinc b (mem_of_mem_erase hb) e ht hf
+    rw [hut _ ht]
+    omega
+  · have hseam := hw.seam_incident b hb
+    rcases mem_insert.mp h with rfl | h
+    · rw [hseam.1 hf, hux]
+      omega
+    · obtain rfl := mem_singleton.mp h
+      rw [hseam.2 hf, huy]
+      omega
+
+variable [CompactSpace G] [T2Space G] [SecondCountableTopology G]
+  [MeasurableSpace G] [BorelSpace G] (ν : Measure G) [IsProbabilityMeasure ν]
+
+private theorem poincare_seed (hM : 2 ≤ M) (hN : 2 ≤ N) :
+    (hw.torus M N).Poincare (fun _ ↦ ν) (hw.seed M N) (64 * r ^ 4) := by
+  let C := hw.chart (0 : ZMod M × ZMod N)
+  let I := (range M ×ˢ range N).erase (0, 0)
+  let U : Weight ((ZMod M × ZMod N) × Bool) G :=
+    ⟨∏ b ∈ I, C.factor hw.inv b, fun x ↦ by
+      rw [prod_apply]
+      exact prod_pos fun _ _ ↦ hw.pos _⟩
+  have hW (x) : (hw.torus M N).val x = C.factor hw.inv (0, 0) x * U.val x := by
+    rw [C.weight_eq]
+    have hr : C.rest x = 1 := rfl
+    rw [hr, one_mul]
+    change _ = _ * (∏ b ∈ I, C.factor hw.inv b) x
+    rw [prod_apply]
+    exact (mul_prod_erase (range M ×ˢ range N) (fun b ↦ C.factor hw.inv b x)
+      (a := (0, 0)) (by simp; omega)).symm
+  have hU : U.Poincare (fun _ ↦ ν) (hw.seed M N) (64 * r ^ 3) := by
+    obtain ⟨u, q, hu, hq, hinc⟩ := hw.seed_order hM hN
+    intro f
+    have h := U.energy_le_of_intervals (fun _ ↦ ν) _ u hu hw.one_le (d := 2) (by decide)
+      I q hq (u := 1) (fun _ ↦ one_pos) (Off.one _) (φ := C.factor hw.inv)
+      (one_mul _).symm (a := fun _ ↦ a) (fun _ _ ↦ hw.lower_pos)
+      (fun _ _ _ ↦ hw.inv.bounds _) ?_ f
+    · norm_num at h
+      exact h
+    · intro b hb
+      apply C.off_factor
+      refine disjoint_left.mpr fun e he hf ↦ ?_
+      obtain ⟨he, hbad⟩ := mem_filter.mp he
+      have := hinc b hb e he hf
+      omega
+  have hr := zero_le_one.trans hw.one_le
+  have ha := hw.lower_pos
+  rw [show 64 * r ^ 4 = r * a * a⁻¹ * (64 * r ^ 3) by field_simp]
+  apply hU.compare (by positivity) (by positivity)
+  · intro x
+    rw [hW]
+    exact mul_le_mul_of_nonneg_right (hw.inv.bounds _).2 (U.pos x).le
+  · intro x
+    rw [hW, le_inv_mul_iff₀ ha]
+    exact mul_le_mul_of_nonneg_right (hw.inv.bounds _).1 (U.pos x).le
+
+variable [ν.IsHaarMeasure]
+
+/-- **Uniform heat-bath Poincaré inequality on a torus.** Each link is updated at rate
+one. The same constant works for every torus with both sides at least two and for every
+compact second countable Hausdorff gauge group. -/
+theorem poincare_torus (hM : 2 ≤ M) (hN : 2 ≤ N) :
+    (hw.torus M N).Poincare (fun _ ↦ ν) univ (64 * r ^ 4) := by
+  let C := hw.chart (0 : ZMod M × ZMod N)
+  have hK : r ^ 3 ≤ 64 * r ^ 4 := by
+    have hr := hw.one_le
+    exact (pow_le_pow_right₀ hr (by decide : 3 ≤ 4)).trans
+      (le_mul_of_one_le_left (by positivity) (by norm_num))
+  have hp := C.poincare_extend_dualPath ν hw.inv (i₀ := 0) (j₀ := 0)
+    (A := {(0, false), (0, true)}) le_rfl le_rfl hK (hw.poincare_seed ν hM hN)
+  refine hp.extend (subset_univ _) ?_
+  intro S hS _ hs hmax
+  obtain ⟨hint, hseam⟩ := union_subset_iff.mp hS
+  have hh (x : ZMod M) (y : ZMod N) (hy : y ≠ 0) : ((x, y), false) ∈ S :=
+    hint ((horizontal_mem_torusChart_region hw.central 0 _).mpr hy)
+  have hv (x : ZMod M) (y : ZMod N) (hx : x ≠ 0) : ((x, y), true) ∈ S :=
+    hint ((vertical_mem_torusChart_region hw.central 0 _).mpr hx)
+  have add (x : ZMod M) (y : ZMod N) (e : (ZMod M × ZMod N) × Bool)
+      (he : e ∈ ({((x, y), false), ((x, y), true)} : Finset _))
+      (h₁ : ((x, y), false) ∈ insert e S) (h₂ : ((x, y), true) ∈ insert e S)
+      (h₃ : ((x - 1, y), false) ∈ S) (h₄ : ((x, y - 1), true) ∈ S) : e ∈ S := by
+    let D := hw.chart (x - 1, y - 1)
+    have hstar : D.vertexStar 0 0 = {((x, y), false), ((x, y), true)} ∪
+        {((x - 1, y), false), ((x, y - 1), true)} := by
+      rw [D.vertexStar_eq]
+      simp [D, torusChart]
+    apply hmax e (mem_univ _)
+    apply D.poincare_insert_of_vertexStar hw.inv ν (i := 0) (j := 0) hM hN _ _ hK hs
+    · rw [hstar]
+      exact mem_union_left _ he
+    · rw [hstar, union_subset_iff, insert_subset_iff, insert_subset_iff, singleton_subset_iff,
+        singleton_subset_iff]
+      exact ⟨⟨h₁, h₂⟩, mem_insert_of_mem h₃, mem_insert_of_mem h₄⟩
+  have row (i : ℕ) (hi : i < M) : (((i : ZMod M), 0), false) ∈ S := by
+    induction i with
+    | zero => simpa using! hseam (mem_insert_self _ _)
+    | succ i ih =>
+      have hx : ((i + 1 : ℕ) : ZMod M) ≠ 0 := fun h ↦ by
+        have := cast_end hi.le h
+        omega
+      exact add _ _ _ (mem_insert_self _ _) (mem_insert_self _ _)
+        (mem_insert_of_mem (hv _ _ hx)) (by simpa using ih (by omega)) (hv _ _ hx)
+  have col (j : ℕ) (hj : j < N) : ((0, (j : ZMod N)), true) ∈ S := by
+    induction j with
+    | zero => simpa using! hseam (mem_insert_of_mem (mem_singleton_self _))
+    | succ j ih =>
+      have hy : ((j + 1 : ℕ) : ZMod N) ≠ 0 := fun h ↦ by
+        have := cast_end hj.le h
+        omega
+      exact add _ _ _ (mem_insert_of_mem (mem_singleton_self _)) (mem_insert_of_mem (hh _ _ hy))
+        (mem_insert_self _ _) (hh _ _ hy) (by simpa using ih (by omega))
+  rintro ⟨⟨x, y⟩, _ | _⟩ _
+  · by_cases hy : y = 0
+    · simpa [hy] using row x.val x.val_lt
+    · exact hh _ _ hy
+  · by_cases hx : x = 0
+    · simpa [hx] using col y.val y.val_lt
+    · exact hv _ _ hx
+
+end PlaquetteBounds
+
+/-! ### The matrix gap for finite groups -/
+
+section Torus
+
+variable {G : Type*} [Group G] [Fintype G] [DecidableEq G]
+
+/-- **Explicit gap for the matrix heat bath on the torus.** A single ratio bound for the
+weight of one plaquette works in every volume. -/
+theorem hasHeatBathGap_torus_of_bounds {w : G → ℝ} {a r : ℝ} (ha : 0 < a)
+    (hb : ∀ g, a ≤ w g ∧ w g ≤ r * a) (hclass : ∀ g h, w (h * g * h⁻¹) = w g)
+    {M N : ℕ} [NeZero M] [NeZero N] (hM : 2 ≤ M) (hN : 2 ≤ N) :
+    HasHeatBathGap (torusWeight (L₁ := M) (L₂ := N) w) univ (64 * r ^ 4)⁻¹ := by
+  let : TopologicalSpace G := ⊥
+  have : DiscreteTopology G := ⟨rfl⟩
+  let : MeasurableSpace G := borel G
+  have : BorelSpace G := ⟨rfl⟩
+  let ν : Measure G := Measure.haarMeasure ⊤
+  have : IsProbabilityMeasure ν := ⟨by simpa using Measure.haarMeasure_self (G := G) (K₀ := ⊤)⟩
+  have hw : PlaquetteBounds w a r := ⟨continuous_of_discreteTopology, hclass, ha, hb⟩
+  have hr := hw.one_le
+  exact (hw.poincare_torus ν hM hN).hasHeatBathGap (by positivity)
 
 /-- **A gap at every coupling on the two-dimensional torus.** Let `G` be a finite gauge group,
 abelian or not, and `w` a positive class function on `G`, for instance `w = exp(β Re χ)` with any
@@ -440,31 +374,12 @@ theorem exists_forall_hasHeatBathGap_torus {w : G → ℝ} (hw : ∀ g, 0 < w g)
     (hclass : ∀ g h, w (h * g * h⁻¹) = w g) :
     ∃ γ : ℝ, 0 < γ ∧ ∀ (L₁ L₂ : ℕ) [NeZero L₁] [NeZero L₂], 2 ≤ L₁ → 2 ≤ L₂ →
       HasHeatBathGap (torusWeight (L₁ := L₁) (L₂ := L₂) w) univ γ := by
-  have hclass' : ∀ g h, (fun g ↦ w g⁻¹) (h * g * h⁻¹) = (fun g ↦ w g⁻¹) g := fun g h ↦ by
-    have : (h * g * h⁻¹)⁻¹ = h * g⁻¹ * h⁻¹ := by group
-    beta_reduce
-    rw [this, hclass]
-  obtain ⟨γ, hγ, hgap⟩ := exists_forall_hasHeatBathGap_region (w := fun g ↦ w g⁻¹)
-    (fun g ↦ hw _) hclass'
-  obtain ⟨g₀, hg₀⟩ := Finite.exists_min w
-  obtain ⟨g₁, hg₁⟩ := Finite.exists_max w
-  have hα := hw g₀
-  have hβ := hw g₁
-  refine ⟨γ * (w g₀ ^ 4 / w g₁ ^ 4) ^ 2 / 2, by positivity, fun L₁ L₂ _ _ h₁ h₂ v ↦ ?_⟩
-  obtain ⟨κ, hκ, hJ⟩ := exists_jointWeight_torus_mem_Icc hclass h₁ h₂ hα fun g ↦ ⟨hg₀ g, hg₁ g⟩
-  have hunion := torusChart_region_union (L₁ := L₁) (L₂ := L₂) hclass h₁ h₂
-  have hW : ∀ ω, 0 < torusWeight (L₁ := L₁) (L₂ := L₂) w ω := fun ω ↦ prod_pos fun _ _ ↦ hw _
-  have hδ := norm_condProj_keep_sub_le_of_union_eq_univ hW hunion (by positivity)
-    (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hα.le (hg₀ g₁) 4) hκ.le) hJ
-  have htwo := one_sub_mul_variance_union_le hW hδ v
-  rw [sub_sub_cancel, hunion, mul_div_mul_left _ _ hκ.ne'] at htwo
-  have hsub : ∀ A : Finset ((ZMod L₁ × ZMod L₂) × Bool),
-      ∑ e ∈ A, variance (torusWeight w) {e} v ≤ ∑ e, variance (torusWeight w) {e} v := fun A ↦
-    sum_le_sum_of_subset_of_nonneg (subset_univ A) fun e _ _ ↦ variance_nonneg _ _ v
-  have hA := (hgap _ _ _ _ (torusChart hclass 0) 0 L₁ 0 L₂ le_rfl le_rfl v).trans (hsub _)
-  have hB := (hgap _ _ _ _ (torusChart hclass 1) 0 L₁ 0 L₂ le_rfl le_rfl v).trans (hsub _)
-  have := mul_le_mul_of_nonneg_left htwo hγ.le
-  linarith
+  let : TopologicalSpace G := ⊥
+  have : DiscreteTopology G := ⟨rfl⟩
+  obtain ⟨a, r, hb⟩ := PlaquetteBounds.exists_of_pos continuous_of_discreteTopology hw hclass
+  have hr := hb.one_le
+  exact ⟨(64 * r ^ 4)⁻¹, by positivity, fun _ _ _ _ hM hN ↦
+    hasHeatBathGap_torus_of_bounds hb.lower_pos hb.bounds hclass hM hN⟩
 
 /-- **A gapped heat-bath Hamiltonian at every coupling on the two-dimensional torus.** For every
 positive class function `w` on the finite group `G` there is `γ > 0` such that on every torus with
