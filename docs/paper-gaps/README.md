@@ -19,6 +19,9 @@ truncated link space.
 
 Notes:
 
+- `f12_ising_commutator.tex` (local correction, resolved) supplies the
+  factor `−2i` for the left mode in the display after (10) of
+  arXiv:1209.0472v2 by telescoping (8).
 - `dgr18_singletons.tex` (false source, resolved) corrects the prefactor in
   arXiv:1808.00439v2, Lemma 1.2. Two adjacent singletons force coefficient
   one, which suffices for arbitrary bounded local tests.

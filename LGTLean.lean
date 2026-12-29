@@ -2283,9 +2283,11 @@ import LGTLean.Net.InvariantRayleigh
 import LGTLean.Net.InvariantSector
 import LGTLean.Net.IrreducibleSubspaces
 import LGTLean.Net.IsingCorrelations
+import LGTLean.Net.IsingEdgeMode
 import LGTLean.Net.IsingExponential
 import LGTLean.Net.IsingRandomCluster
 import LGTLean.Net.IsingSimonLieb
+import LGTLean.Net.IsingTwoCopies
 import LGTLean.Net.IsingWiredFree
 import LGTLean.Net.IsolatedLevels
 import LGTLean.Net.JacobiCounterexample
