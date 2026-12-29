@@ -757,6 +757,7 @@ import LGTLean.Examples.PenaltySpinDiracAlternative
 import LGTLean.Examples.PenaltySpinFermion
 import LGTLean.Examples.PenaltySpinSpectrum
 import LGTLean.Examples.PeriodicGaussianSums
+import LGTLean.Examples.PhaseActivation
 import LGTLean.Examples.PhaseConfinement
 import LGTLean.Examples.PlacedBonds
 import LGTLean.Examples.PlacedFermionAreaLaw
@@ -1180,6 +1181,7 @@ import LGTLean.Gauge.OrientationReversal
 import LGTLean.Gauge.PathNodup
 import LGTLean.Gauge.PathSteps
 import LGTLean.Gauge.PathVertices
+import LGTLean.Gauge.PhaseCover
 import LGTLean.Gauge.PhaseDepth
 import LGTLean.Gauge.PlanarChart
 import LGTLean.Gauge.PlanarHeatBathGap
@@ -2847,6 +2849,7 @@ import LGTLean.Net.TraceLevels
 import LGTLean.Net.TracePositivity
 import LGTLean.Net.TraceSpectrum
 import LGTLean.Net.TransferMixing
+import LGTLean.Net.TranslationVariance
 import LGTLean.Net.TransvectionClosure
 import LGTLean.Net.TrialTransfer
 import LGTLean.Net.TridiagonalDeterminant

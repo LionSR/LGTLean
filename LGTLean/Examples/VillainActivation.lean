@@ -4,8 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Examples.CircleLangevin
+import LGTLean.Examples.PhaseActivation
 import LGTLean.Examples.VillainApproximation
-import LGTLean.Gauge.PhaseDepth
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 
 /-!
@@ -15,6 +15,8 @@ Compare the periodized Gaussian with the nearest image *multiplicatively*,
 including at the branch cut. The worst ratio occurs at a half turn and
 tends to two. At fixed volume this transfers both exact activation
 energies from the squared geodesic action to the Villain measure.
+A separate winding estimate bounds all rates from above uniformly on
+growing graphs, with arbitrary background and arbitrary aspect ratio.
 -/
 
 noncomputable section
@@ -45,12 +47,13 @@ theorem slipDepth_manton {m n : ℝ} (hm : 0 < m) (hn : m < n) (Φ : ℝ) :
   field_simp
   ring
 
+theorem manton_deriv : HasDerivAt mantonCost 0 0 := by
+  unfold mantonCost
+  simpa using (((hasDerivAt_id' (0 : ℝ)).pow 2).div_const 2)
+
 theorem limitingDepth_manton {m : ℝ} (hm : 0 < m) :
     limitingDepth mantonCost m = π ^ 2 / (2 * m) := by
-  have h : HasDerivAt mantonCost 0 0 := by
-    unfold mantonCost
-    simpa using (((hasDerivAt_id' (0 : ℝ)).pow 2).div_const 2)
-  rw [limitingDepth, h.hasDerivWithinAt.derivWithin (uniqueDiffWithinAt_Ioi _)]
+  rw [limitingDepth, manton_deriv.hasDerivWithinAt.derivWithin (uniqueDiffWithinAt_Ioi _)]
   unfold mantonCost
   field_simp
   ring
@@ -243,6 +246,28 @@ theorem plaquette (hβ : 0 < β) :
         (exp_le_one_iff.mpr (mul_nonpos_of_nonneg_of_nonpos hβ.le
           (neg_nonpos.mpr (by unfold phaseCost mantonCost; positivity)))))
 
+/-- The local factor can be bounded independently of the coupling. -/
+theorem phaseBounds (hβ : 1 ≤ β) :
+    PhaseBounds manton_convex.action (weight β) β 3 where
+  continuous := (plaquette (zero_lt_one.trans_le hβ)).continuous
+  nonneg := manton_convex.action_nonneg (by simp [mantonCost])
+  coupling := zero_le_one.trans hβ
+  one_le := by norm_num
+  bounds z := by
+    have hp := zero_lt_one.trans_le hβ
+    obtain ⟨hl, hu⟩ := weight_bounds hp z
+    refine ⟨hl, hu.trans (mul_le_mul_of_nonneg_right ?_ (exp_pos _).le)⟩
+    have hπ : 2 ≤ 4 * π ^ 2 * β := by
+      nlinarith only [pi_gt_three, mul_le_mul_of_nonneg_left hβ
+        (by positivity : 0 ≤ 4 * π ^ 2), sq_nonneg (π - 3)]
+    have he : exp (-(4 * π ^ 2 * β)) ≤ 1 / 3 := by
+      rw [exp_neg, one_div]
+      exact (inv_le_inv₀ (exp_pos _) (by norm_num)).mpr
+        (by linarith only [hπ, add_one_le_exp (4 * π ^ 2 * β)])
+    refine (ratio_pi_bounds hp).2.trans ?_
+    rw [div_le_iff₀ (by linarith only [he])]
+    linarith only [he]
+
 open HeatBath HeatBath.Landscape
 
 variable {V E ι : Type*} [Fintype V] [DecidableEq V] [Fintype E]
@@ -307,6 +332,35 @@ theorem gap_separation (p : ∀ v, Λ.Path v r) (hn : 4 ≤ Fintype.card V)
   simpa only [neg_sub_neg, manton_separation (by exact_mod_cast hn : (4 : ℝ) ≤ Fintype.card V)]
     using hj.sub hg
 
+/-- Arbitrarily small slack in the activation exponents on all connected
+graphs above one size threshold. The background may change with the graph
+or the coupling. -/
+theorem uniform_upper {ε : ℝ} (hε : 0 < ε) :
+    ∃ k : ℕ, ∃ C : ℝ, 0 < C ∧
+      ∀ {V E : Type*} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E]
+        {Λ : LGT.Lattice V E} {r : V} (_ : ∀ v, Λ.Path v r) (_ : k ≤ Fintype.card V)
+        (Q : V → Circle) (ν : Measure Circle) [ν.IsHaarMeasure] [IsProbabilityMeasure ν]
+        {β : ℝ} (hβ : 1 ≤ β) {S : Set C(E → Circle, ℝ)}
+        (_ : fiberTests (Λ.phaseField Q) ⊆ S)
+        (_ : ∀ f ∈ S, ∀ c, ContinuousMap.const _ c + f ∈ S),
+      let W := graph Λ Q (zero_lt_one.trans_le hβ)
+      let R := C * (Fintype.card E / (Fintype.card V : ℝ))
+      W.gapL2 (fun _ ↦ ν) ≤ R * exp (β * (ε - π ^ 2 / 4)) ∧
+      (∀ θ : ℝ, 0 ≤ θ → W.entropyRate (fun _ ↦ ν) univ θ ≤
+        (1 + θ) * (R * exp (β * (ε - π ^ 2 / 4)))) ∧
+      W.gradientGap ν S ≤ R * exp (β * (ε - π ^ 2 / 2)) ∧
+      2 * W.gradientEntropyRate ν S ≤ R * exp (β * (ε - π ^ 2 / 2)) := by
+  have h₀ : mantonCost 0 = 0 := by simp [mantonCost]
+  obtain ⟨k, C, hc, hu⟩ := manton_convex.pairBarrier.uniform_upper
+    (manton_convex.action_nonneg h₀) (manton_convex.action_one.trans h₀)
+    (manton_convex.action_deriv manton_deriv) (by norm_num : (1 : ℝ) ≤ 3) hε
+  refine ⟨k, C, hc, ?_⟩
+  intro V E _ _ _ _ Λ r p hn Q ν _ _ β hβ S hS hs
+  have h := hu p hn Q ν (phaseBounds hβ) hS hs
+  rw [manton_convex.action_neg_one,
+    show 2 * mantonCost (π / 2) = π ^ 2 / 4 by unfold mantonCost; ring] at h
+  exact h
+
 section Torus
 
 open CircleHeatBath
@@ -357,6 +411,40 @@ theorem tendsto_log_torus_rates (hn : 4 ≤ M * N)
   rw [slipDepth_manton zero_lt_two hp, slipDepth_manton one_pos (one_lt_two.trans hp)] at h
   norm_num [Fintype.card_prod, ZMod.card, mul_pow] at h ⊢
   exact h
+
+theorem graph_dualTorus (hβ : 0 < β) :
+    graph (dualTorus M N) 1 hβ = (plaquette hβ).torus M N := by
+  apply Weight.ext
+  ext x
+  change (∏ v, weight β ((dualTorus M N).phaseField 1 x v)) = torusWeight (weight β) x
+  simp only [torusWeight, Lattice.phaseField, Pi.one_apply, one_mul, dualTorus_divergence,
+    weight_inv]
+
+/-- Periodic U(1) rates with a uniform size threshold for each slack.
+In particular this applies along trajectories of fixed physical area. -/
+theorem uniform_torus_upper {ε : ℝ} (hε : 0 < ε) :
+    ∃ k : ℕ, ∃ C : ℝ, 0 < C ∧
+      ∀ {M N : ℕ} [NeZero M] [NeZero N], k ≤ M * N →
+      ∀ {β : ℝ} (hβ : 1 ≤ β) {S : Set C((ZMod M × ZMod N) × Bool → Circle, ℝ)},
+        gaugeInvariant M N ⊆ S → (∀ f ∈ S, ∀ c, ContinuousMap.const _ c + f ∈ S) →
+      let W := (plaquette (zero_lt_one.trans_le hβ)).torus M N
+      W.gapL2 (fun _ ↦ ν) ≤ C * exp (β * (ε - π ^ 2 / 4)) ∧
+      (∀ θ : ℝ, 0 ≤ θ → W.entropyRate (fun _ ↦ ν) univ θ ≤
+        (1 + θ) * (C * exp (β * (ε - π ^ 2 / 4)))) ∧
+      W.gradientGap ν S ≤ C * exp (β * (ε - π ^ 2 / 2)) ∧
+      2 * W.gradientEntropyRate ν S ≤ C * exp (β * (ε - π ^ 2 / 2)) := by
+  obtain ⟨k, C, hc, hu⟩ := uniform_upper hε
+  refine ⟨k, C * 2, by positivity, ?_⟩
+  intro M N _ _ hn β hβ S hS hs
+  have hn' : k ≤ Fintype.card (ZMod M × ZMod N) := by
+    simpa only [Fintype.card_prod, ZMod.card] using hn
+  have h := hu (fun v ↦ (dualTorus_connected v).some) hn' 1 ν hβ
+    (phaseTests_subset_gaugeInvariant.trans hS) hs
+  have he : (Fintype.card ((ZMod M × ZMod N) × Bool) : ℝ) /
+      Fintype.card (ZMod M × ZMod N) = 2 := by
+    rw [Fintype.card_prod _ Bool, Fintype.card_bool, Nat.cast_mul, Nat.cast_ofNat,
+      mul_div_cancel_left₀ _ (by positivity)]
+  rwa [he, graph_dualTorus] at h
 
 end Torus
 

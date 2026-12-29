@@ -4543,6 +4543,16 @@ The ground space on the torus is the line spanned by the square root of the weig
   the heat-bath barrier is `π²(n−4)²/(4n(n−2))` and the angular barrier
   is `π²(n−2)²/(2n(n−1))`. The graph result permits arbitrary background
   phases. The loss of this comparison grows exponentially with volume.
+- `Net/TranslationVariance` sums commuting Metropolis displacements
+  whose log-density and observable have zero mixed differences. Applied
+  to disjoint phase twists, `Gauge/PhaseCover` and `Examples/PhaseActivation`
+  give joint upper bounds for all five rates on any connected graph above
+  a size threshold. The only graph factor is `|E|/|V|`. The interaction
+  may be a bounded relative perturbation per site of a continuous circle
+  cost vanishing to first order at the identity. For Villain weights,
+  `Villain.uniform_torus_upper` gives `C(ε) exp(β(ε−π²/4))` for jumps
+  and `C(ε) exp(β(ε−π²/2))` for angular motion, with no restriction on
+  aspect ratio or relative growth of volume and coupling.
 - Independent finite-volume estimates remain available in `Net/ConvolutionPower.lean`,
   `Net/ConditionalProjection.lean`, `Net/OverlapMixing.lean`, `Net/HeatBath.lean`,
   `Gauge/RectangleIntegration.lean` and `Gauge/PlanarChart.lean`. They include the

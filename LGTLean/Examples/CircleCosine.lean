@@ -67,7 +67,7 @@ private theorem slope_zero {z : Circle} (hz : gate b z < 0) : slope b z = 0 := b
   rw [slope, deriv_zero hz, Real.smoothTransition.zero_of_nonpos hz.le, zero_mul, zero_mul,
     add_zero]
 
-private theorem continuous_slope (hb : b < 2) : Continuous (slope b) := by
+theorem continuous_slope (hb : b < 2) : Continuous (slope b) := by
   rw [continuous_iff_continuousAt]
   intro z
   rcases lt_or_ge (action z) 2 with hz | hz
@@ -128,7 +128,7 @@ theorem one_le_cutoff (hβ : 0 ≤ β) : 1 ≤ cutoff β := by
   unfold cutoff
   linarith only [inv_le_one_of_one_le₀ (show 1 ≤ β + 1 by linarith)]
 
-private theorem slope_one (hb : b < 2) {z : Circle} (hz : action z < b) :
+theorem slope_one (hb : b < 2) {z : Circle} (hz : action z < b) :
     slope b z = 1 := by
   have h : 1 < gate b z := by
     rw [gate, lt_sub_iff_add_lt, lt_div_iff₀ (sub_pos.mpr hb)]
@@ -201,7 +201,7 @@ theorem exists_slope_cost :
   apply le_mul_of_one_le_right (by positivity)
   exact Real.one_le_exp_iff.mpr (by linarith)
 
-private theorem along_pair (hb : b < 2) (p q : Circle) :
+theorem along_pair (hb : b < 2) (p q : Circle) :
     HasDerivAt (fun t ↦ charge b (Circle.exp t * p) + charge b (Circle.exp (-t) * q))
       (slope b p - slope b q) 0 := by
   have h := (deriv_charge hb q).comp_of_eq 0 (hasDerivAt_id' (0 : ℝ)).neg (by simp)
