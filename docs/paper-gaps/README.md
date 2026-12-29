@@ -19,6 +19,9 @@ truncated link space.
 
 Notes:
 
+- `dgr18_singletons.tex` (false source, resolved) corrects the prefactor in
+  arXiv:1808.00439v2, Lemma 1.2. Two adjacent singletons force coefficient
+  one, which suffices for arbitrary bounded local tests.
 - `lt01_antisymmetric_casimir.tex` (local correction, resolved) identifies the
   `K` of the antisymmetric Casimir in arXiv:hep-lat/0107007v2, Appendix A.3,
   with the number `k` of boxes in the column.
