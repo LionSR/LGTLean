@@ -950,6 +950,7 @@ import LGTLean.Examples.Winding.TorusInput
 import LGTLean.Examples.Winding.Translation
 import LGTLean.Examples.Winding.Unwrapped
 import LGTLean.Examples.Winding.Variation
+import LGTLean.Examples.XYChain
 import LGTLean.Examples.Z2GaugeHiggs
 import LGTLean.Examples.Z2Square
 import LGTLean.Examples.Z2Square.AbelianComparison

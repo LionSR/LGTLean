@@ -4496,6 +4496,18 @@ The ground space on the torus is the line spanned by the square root of the weig
   `Lattice.circleGradient_upper`). For bounded edge density a tensorization
   bound of order `poly(β) exp(2β)` now suffices for all the joint limits
   (`Lattice.tendsto_log_circle_rates_of_tensorizes`).
+- `Examples/XYChain.lean` opens the nearest-neighbor periodic XY chain
+  at one spin and realizes the result as a width-one planar chart. Two
+  separated fixed spins suffice on a long ring, while a short ring can be
+  rotated collectively. In the convention of Caputo, Ott and Shapira,
+  arXiv:2407.12610v1, lines 451–469 and 492–506, the upper bound on
+  relaxation time is `2π² 10⁸ β(1+β) exp(2β)`. This eliminates their
+  factor of length squared at a cost of order `√β` in the temperature
+  prefactor. The matching lower bound on the exponential scale has a
+  numerical constant independent of length (`XY.relaxation_bounds`).
+  The common exponent for the five rates is `−2` in the joint limit,
+  and the same finite-size activation formula holds uniformly over
+  chains of length at least four (`XY.uniform_activation`).
 - Independent finite-volume estimates remain available in `Net/ConvolutionPower.lean`,
   `Net/ConditionalProjection.lean`, `Net/OverlapMixing.lean`, `Net/HeatBath.lean`,
   `Gauge/RectangleIntegration.lean` and `Gauge/PlanarChart.lean`. They include the
