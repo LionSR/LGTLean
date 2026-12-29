@@ -250,6 +250,20 @@ private theorem defect {q : ℝ} (hq : q * a = b) (he : M *ᵥ g = v • g)
   rw [mulVec_smul, Pi.smul_apply, Pi.smul_apply, smul_eq_mul, smul_eq_mul]
   linear_combination r * ht
 
+omit [DecidableEq G] in
+include h in
+private theorem mode_form {q : ℝ} (hq : q * a = b) (he : M *ᵥ g = v • g)
+    (r : ℝ) :
+    let y := r • mode d p Z n q g
+    form M y = (v * ∑ x, y x ^ 2) -
+      2 * b * q ^ n * r * ∑ x, y x * (Z n x * g (x * prefixFlip d p (n + 1))) := by
+  intro y
+  rw [form, mul_sum, mul_sum, ← sum_sub_distrib]
+  refine sum_congr rfl fun x _ ↦ ?_
+  unfold y
+  rw [defect h hq he]
+  ring
+
 include h in
 private theorem response_aux {q r : ℝ} (hq : q * a = b) (hq₀ : 0 ≤ q) (hb : 0 ≤ b)
     (hg : ∑ x, g x ^ 2 = 1) (he : M *ᵥ g = v • g)
@@ -273,12 +287,7 @@ private theorem response_aux {q r : ℝ} (hq : q * a = b) (hq₀ : 0 ≤ q) (hb 
     simp only [y, Pi.smul_apply, smul_eq_mul, mul_left_comm (Z 0 _ * g _) r _,
       ← mul_sum, left_overlap h hg q, mul_one]
   have hform : form M y = (v * ∑ x, y x ^ 2) -
-      2 * b * q ^ n * r * ∑ x, y x * w x := by
-    rw [form, mul_sum, mul_sum, ← sum_sub_distrib]
-    refine sum_congr rfl fun x _ ↦ ?_
-    have hx : (M *ᵥ y) x = v * y x - 2 * b * q ^ n * r * w x := defect h hq he r x
-    rw [hx]
-    ring
+      2 * b * q ^ n * r * ∑ x, y x * w x := mode_form h hq he r
   have ht := trial hg he hp hm y
   rw [hform, hz] at ht
   linarith [mul_le_mul_of_nonneg_left hu (show 0 ≤ 2 * b * q ^ n * r by positivity),
@@ -300,5 +309,35 @@ theorem response {q : ℝ} (hq : q * a = b) (hq₀ : 0 ≤ q) (hq₁ : q ≤ 1) 
     rw [Real.sq_sqrt hs, mul_neg_geom_sum]
     exact sub_le_self _ (by positivity))
   linarith [mul_le_mul_of_nonneg_right hr (show 0 ≤ b * q ^ n by positivity)]
+
+omit [DecidableEq G] in
+include h in
+/-- The trial vector built from the mode bounds any gap in its sector. Multiplying
+by the exact norm keeps the estimate informative for `q` close to one. -/
+theorem gap_le {q m : ℝ} (hq : q * a = b) (hq₀ : 0 ≤ q) (hb : 0 ≤ b)
+    (hg : ∑ x, g x ^ 2 = 1) (he : M *ᵥ g = v • g)
+    (hm : form M (mode d p Z n q g) ≤ (v - m) * ∑ x, mode d p Z n q g x ^ 2) :
+    m * √(∑ j ∈ range (n + 1), (q ^ 2) ^ j) ≤ 2 * b * q ^ n := by
+  classical
+  let y := mode d p Z n q g
+  let w (x : G) := Z n x * g (x * prefixFlip d p (n + 1))
+  let C := ∑ j ∈ range (n + 1), (q ^ 2) ^ j
+  have hc : 0 < C := sum_pos' (fun _ _ ↦ by positivity)
+    ⟨0, mem_range.mpr (by omega), by simp⟩
+  have hy : ∑ x, y x ^ 2 = C := norm_mode h hg q
+  have hw : ∑ x, w x ^ 2 = 1 := (norm_string h le_rfl _ _).trans hg
+  have hu : ∑ x, y x * w x ≤ √C := by
+    have hu := sq_sum_mul_le y w
+    rw [hw, mul_one, hy] at hu
+    exact (le_abs_self _).trans ((Real.sqrt_sq_eq_abs _).symm.le.trans (Real.sqrt_le_sqrt hu))
+  have hs : form M y = v * C - 2 * b * q ^ n * ∑ x, y x * w x := by
+    rw [← hy]
+    simpa only [one_smul, mul_one] using mode_form h hq he 1
+  change form M y ≤ (v - m) * ∑ x, y x ^ 2 at hm
+  rw [hs, hy] at hm
+  change m * √C ≤ _
+  apply le_of_mul_le_mul_right _ (Real.sqrt_pos.mpr hc)
+  rw [mul_assoc, Real.mul_self_sqrt hc.le]
+  linarith only [hm, mul_le_mul_of_nonneg_left hu (show 0 ≤ 2 * b * q ^ n by positivity)]
 
 end LGT.Ising.EdgeMode

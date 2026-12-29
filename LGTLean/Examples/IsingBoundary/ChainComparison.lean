@@ -18,6 +18,13 @@ this loss pays for adding either sign of the field at the end of an open
 chain through every site of the torus, with all other bonds deleted. The end mode on this chain
 then gives an explicit lower bound on the magnetization at `x`.
 
+For the odd energy one can omit the longitudinal field altogether. The comparison
+transfers the parity from the chain to the torus. Thus the finite end of the chain
+gives an upper bound on the odd gap of the torus, with exponent proportional to
+the number of sites. The same argument treats arbitrary signs of the bonds for
+the odd sector. For a comparison for the full gap at equal transverse fields see
+`LGT.Ising.graphMatrix_gap`.
+
 We use the conventions of `LGT.Ising.Boundary.fieldDensity`. In particular
 the transverse field is `b` and the ferromagnetic bond coupling is `a`.
 -/
@@ -82,22 +89,38 @@ private theorem site_sign (p : V) (U : 𝕌) :
 private def offset (L : ℕ) [NeZero L] (a b : ℝ) : ℝ :=
   -(b * Fintype.card (Fin 2 → ZMod L)) - a * Fintype.card ((Fin 2 → ZMod L) × Fin 2)
 
-private theorem full_apply (a b u : ℝ) (g : 𝕌 → ℝ) (U : 𝕌) :
-    (addField (periodicMatrix L a b) spinTotal u *ᵥ g) U =
-      (offset L a b + a * ∑ e, bond e U + u * spinTotal U) * g U +
+private theorem signed_apply (J : (𝔼) → ℤˣ) (a b : ℝ) (g : 𝕌 → ℝ) (U : 𝕌) :
+    (twistedMatrix J a b *ᵥ g) U =
+      (offset L a b + a * ∑ e, sgnR (J e) * bond e U) * g U +
         b * ∑ i, g (U * flip i) := by
-  rw [addField, add_mulVec, Pi.add_apply, smul_mulVec, Pi.smul_apply, smul_eq_mul, mulVec_diagonal,
-    periodicMatrix, twistedMatrix_mulVec_real]
-  simp only [isingPotential, show sgnR 1 = 1 by simp [sgnR], one_mul, sum_sub_distrib,
-    sum_const, card_univ, nsmul_eq_mul, flip_mul, offset, bond]
+  rw [twistedMatrix_mulVec_real]
+  simp only [isingPotential, sum_sub_distrib, sum_const, card_univ, nsmul_eq_mul, flip_mul,
+    offset, bond]
   ring
+
+private theorem signed_action (J : (𝔼) → ℤˣ) (a b : ℝ) :
+    HasAction (twistedMatrix J a b) flip (fun _ ↦ b)
+      interaction (Sum.elim (fun e ↦ a * sgnR (J e)) (fun _ ↦ 0)) (offset L a b) := by
+  intro g U
+  rw [signed_apply, Fintype.sum_sum_type]
+  simp only [Sum.elim_inl, Sum.elim_inr, bond_sign, zero_mul, sum_const_zero, add_zero,
+    ← sum_mul, mul_assoc a, ← mul_sum]
+  ring
+
+private theorem periodic_action (a b : ℝ) :
+    HasAction (periodicMatrix L a b) flip (fun _ ↦ b)
+      interaction (Sum.elim (fun _ ↦ a) (fun _ ↦ 0)) (offset L a b) := by
+  simpa only [show sgnR 1 = 1 by simp [sgnR], mul_one] using
+    signed_action (L := L) (fun _ ↦ 1) a b
 
 private theorem full_action (a b u : ℝ) :
     HasAction (addField (periodicMatrix L a b) spinTotal u) flip (fun _ ↦ b)
       interaction (Sum.elim (fun _ ↦ a) (fun _ ↦ u)) (offset L a b) := by
   intro g U
-  rw [full_apply, Fintype.sum_sum_type]
-  simp only [Sum.elim_inl, Sum.elim_inr, bond_sign, site_sign, ← sum_mul, ← mul_sum, spinTotal]
+  rw [addField, add_mulVec, Pi.add_apply, smul_mulVec, Pi.smul_apply, smul_eq_mul, mulVec_diagonal,
+    periodic_action, Fintype.sum_sum_type, Fintype.sum_sum_type]
+  simp only [Sum.elim_inl, Sum.elim_inr, site_sign, zero_mul, sum_const_zero, ← sum_mul,
+    ← mul_sum, spinTotal]
   ring
 
 private theorem point_action {M : Matrix (𝕌) (𝕌) ℝ}
@@ -126,10 +149,10 @@ private def lineMatrix (x : V) (a b : ℝ) : Matrix (𝕌) (𝕌) ℝ :=
 private theorem line_apply (x : V) (a b : ℝ) (g : 𝕌 → ℝ) (U : 𝕌) :
     (lineMatrix x a b *ᵥ g) U = (offset L 0 b + a * linePotential x U) * g U +
       b * ∑ i, g (U * flip i) := by
-  have hh := full_apply 0 b 0 g U
-  simp only [addField, zero_smul, add_zero, zero_mul] at hh
+  have hh := signed_apply (fun _ ↦ 1) 0 b g U
+  simp only [add_zero, zero_mul] at hh
   rw [lineMatrix, addField, add_mulVec, Pi.add_apply, smul_mulVec, Pi.smul_apply, smul_eq_mul,
-    mulVec_diagonal, hh]
+    mulVec_diagonal, periodicMatrix, hh]
   ring
 
 private theorem line_action (x : V) (a b : ℝ) :
@@ -257,5 +280,100 @@ theorem residual_of_lt (hb : 0 ≤ b) (hba : b < a) : ResidualOrder a b := by
   have hh := fieldDensity_ge hb hba hu.le hj
   dsimp only [m] at *
   linarith only [hn, hh]
+
+/-! ## The first odd energy -/
+
+variable {m : ℝ}
+
+private theorem odd_transfer (hb : 0 < b) (h : HasOddGap L a b m)
+    {N : Matrix (𝕌) (𝕌) ℝ} {b' c v : ℝ} {J : (𝔼) → ℝ}
+    (hN : HasAction N flip (fun _ ↦ b') interaction
+      (Sum.elim J (fun _ ↦ 0)) c)
+    (hj : ∀ e, |J e| ≤ a) (hb' : b ≤ b')
+    (hv : ∀ g, form N g ≤ v * ∑ U, g U ^ 2)
+    (g : 𝕌 → ℝ) (hg : ∀ U, g (flipAll U) = -g U) :
+    form N g ≤ (v - m) * ∑ U, g U ^ 2 := by
+  obtain ⟨i, hi⟩ := Finite.exists_max (𝕄).eigenvalues
+  let f := (𝕄).eigenfunction i
+  have he := (twistedMatrix_top _ a hb hi).2
+  have hr (U : 𝕌) : U * (fun _ ↦ Multiplicative.ofAdd 1 : 𝕌) = flipAll U := mul_comm _ _
+  have hx := TwoCopies.sector_le separates (periodic_action a b) hN flip_sq
+    (fun _ ↦ (abs_of_pos hb).le.trans hb') (by
+      rintro (e | y)
+      · exact hj e
+      · simp)
+    (fun _ : Unit ↦ (fun _ ↦ Multiplicative.ofAdd 1 : 𝕌))
+    (ε := fun _ ↦ 1) (η := fun _ ↦ -1) (fun _ ↦ by norm_num)
+    (f := f) (g := g) (fun _ U ↦ by rw [hr, one_mul]; exact he U)
+    (fun _ U ↦ by rw [hr, hg, neg_one_mul])
+    (u := (𝕄).eigenvalues i - m)
+    (fun o ho ↦ h _ ⟨⟨i, rfl⟩, by rintro _ ⟨k, rfl⟩; exact hi k⟩ o
+      (fun U ↦ by simpa only [hr, one_mul, neg_one_mul] using ho () U)) hv
+  have h₁ : ∑ U, f U ^ 2 = 1 := sum_eigenfunction_sq a b i
+  have h₂ : form (periodicMatrix L a b) f = (𝕄).eigenvalues i := top_form _ _
+  rw [h₁, h₂] at hx
+  linarith only [hx]
+
+/-- **Odd gap under frustration.** Reversing any set of bonds, weakening the
+couplings or increasing the transverse field cannot lower the odd energy relative
+to the ground energy of the corresponding system, when compared with the
+unfrustrated torus. -/
+theorem signed_odd_bound (hb : 0 < b) (h : HasOddGap L a b m)
+    {a' b' : ℝ} (ha' : |a'| ≤ a) (hb' : b ≤ b') (J : (𝔼) → ℤˣ)
+    {v : ℝ} (hv : ∀ g, form (twistedMatrix J a' b') g ≤ v * ∑ U, g U ^ 2)
+    (g : 𝕌 → ℝ) (hg : ∀ U, g (flipAll U) = -g U) :
+    form (twistedMatrix J a' b') g ≤ (v - m) * ∑ U, g U ^ 2 := by
+  refine odd_transfer hb h (signed_action J a' b') (fun e ↦ ?_) hb' hv g hg
+  rcases sgnR_eq (J e) with he | he <;> simpa [he] using ha'
+
+private theorem line_top (x : V) (hb : 0 < b) (hN : (lineMatrix x a b).IsHermitian)
+    {i : 𝕌} (hi : ∀ k, hN.eigenvalues k ≤ hN.eigenvalues i) (U : 𝕌) :
+    hN.eigenfunction i (flipAll U) = hN.eigenfunction i U := by
+  have he (U W : 𝕌) (hne : U ≠ W) : lineMatrix x a b U W = periodicMatrix L 0 b U W := by
+    rw [lineMatrix, addField, Matrix.add_apply, Matrix.smul_apply, diagonal_apply_ne _ hne,
+      smul_zero, add_zero]
+  have hp (U W : 𝕌) (hne : U ≠ W) : 0 ≤ lineMatrix x a b U W := by
+    rw [he U W hne]
+    exact twistedMatrix_nonneg _ _ hb.le _ _ hne
+  have hm := hN.eigenvalue_lt_of_connected hp (by
+    intro Z U₀ h₀ hc
+    exact twistedMatrix_connected _ 0 hb Z U₀ h₀ fun P hP W hh hne ↦
+      hc P hP W (hh.trans_eq (he P W hne).symm) hne) hi
+  refine hN.top_comp_eq hm hp flipAll ?_ U
+  intro P W
+  have hP : linePotential x (flipAll P) = linePotential x P :=
+    sum_congr rfl fun e _ ↦ pairSign_flipAll e.1 (e.1 + Pi.single e.2 1) P
+  simp only [lineMatrix, addField, Matrix.add_apply, periodicMatrix, twistedMatrix_flipAll,
+    Matrix.smul_apply, diagonal_apply, Equiv.apply_eq_iff_eq, hP]
+
+omit [NeZero L] in
+private theorem mode_odd (x : V) (n : ℕ) (q : ℝ) {g : 𝕌 → ℝ}
+    (hg : ∀ U, g (flipAll U) = g U) (U : 𝕌) :
+    EdgeMode.mode flip (site x) (lineSpin x) n q g (flipAll U) =
+      -EdgeMode.mode flip (site x) (lineSpin x) n q g U := by
+  rw [EdgeMode.mode, EdgeMode.mode, ← sum_neg_distrib]
+  refine sum_congr rfl fun j _ ↦ ?_
+  have he (W : 𝕌) : flipAll U * W = flipAll (U * W) := mul_assoc _ _ _
+  have hs : lineSpin x j (flipAll U) = -lineSpin x j U := signR_ofAdd_mul _
+  rw [EdgeMode.majorana, he, hg, hs, EdgeMode.majorana, neg_mul, mul_neg]
+
+/-- **Odd gap bound exponential in the volume.** One can take a chain through all
+`L²` sites. Its end mode has an exact norm and changes the parity. The two-copy
+comparison bounds the odd gap of the torus by the Rayleigh cost of that mode. -/
+theorem oddGap_mul_norm_le (ha : 0 < a) (hb : 0 < b) (h : HasOddGap L a b m) :
+    m * √(∑ j ∈ range (L ^ 2), ((b / a) ^ 2) ^ j) ≤ 2 * b * (b / a) ^ (L ^ 2 - 1) := by
+  let x : V := 0
+  have hN : (lineMatrix x a b).IsHermitian :=
+    isHermitian_addField (isHermitian_twistedMatrix (fun _ ↦ 1) 0 b) _ _
+  obtain ⟨i, hi⟩ := Finite.exists_max hN.eigenvalues
+  have hg : ∑ U, hN.eigenfunction i U ^ 2 = 1 := by
+    simpa only [sq, ite_true] using hN.sum_eigenfunction_mul i i
+  have hj (e : 𝔼) : |if e ∈ lineBonds x then a else 0| ≤ a := by
+    split_ifs <;> simp [abs_of_pos ha, ha.le]
+  have ho := odd_transfer hb h (line_action x a b) hj le_rfl (form_le_max _ hi) _
+    (mode_odd x (L ^ 2 - 1) (b / a) (line_top x hb hN hi))
+  have hs := EdgeMode.gap_le (isChain x a b) (div_mul_cancel₀ _ ha.ne') (div_nonneg hb.le ha.le)
+    hb.le hg (hN.mulVec_eigenfunction i) ho
+  rwa [Nat.sub_add_cancel (show 1 ≤ L ^ 2 from pow_pos (NeZero.pos L) 2)] at hs
 
 end LGT.Ising.Boundary
