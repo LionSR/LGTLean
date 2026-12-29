@@ -1185,6 +1185,7 @@ import LGTLean.Gauge.PhaseBlocks
 import LGTLean.Gauge.PhaseCover
 import LGTLean.Gauge.PhaseDepth
 import LGTLean.Gauge.PhaseOscillation
+import LGTLean.Gauge.PhasePair
 import LGTLean.Gauge.PhasePatch
 import LGTLean.Gauge.PhaseRelaxation
 import LGTLean.Gauge.PhaseRouting

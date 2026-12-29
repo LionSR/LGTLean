@@ -4646,6 +4646,15 @@ The ground space on the torus is the line spanned by the square root of the weig
   The continuous local costs need only converge uniformly to `a`,
   with no relation between error, volume and inverse temperature.
   See [the comparison note](new-results/activation.md#several-wells-and-nonsymmetric-actions).
+- `Net/HeatBathDepth.reach_of_preconnected_resample` permits a
+  discontinuously chosen coordinate correction along a connected set.
+  `Gauge/PhasePair` applies this to a single link of a connected phase
+  graph. For any continuous nonnegative cost with connected sublevels,
+  `Lattice.passes_of_singleWell` bounds the jump height by
+  `pairHeight a = max_z min_u [a(u) + a(z/u)]` and the continuous
+  height by `max a` for every graph with at least two sites, arbitrary
+  background and any minimizing reference. Neither smoothness nor
+  convexity is needed here.
 - Independent finite-volume estimates remain available in `Net/ConvolutionPower.lean`,
   `Net/ConditionalProjection.lean`, `Net/OverlapMixing.lean`, `Net/HeatBath.lean`,
   `Gauge/RectangleIntegration.lean` and `Gauge/PlanarChart.lean`. They include the

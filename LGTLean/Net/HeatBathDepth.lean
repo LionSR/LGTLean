@@ -184,6 +184,42 @@ theorem reach_of_preconnected {s : Set (E → G)} (hs : IsPreconnected s)
   intro z hz
   exact or_iff_not_imp_left.mpr fun hn ↦ ⟨h z hz, hn⟩
 
+/-- The height along a connected set need only hold after minimizing
+one coordinate. The minimizing spin may jump. Two choices above the
+same base point communicate in one update, so no continuous selection
+is required. -/
+theorem reach_of_preconnected_resample {s : Set (E → G)} (hs : IsPreconnected s)
+    (e : E) (h : ∀ u ∈ s, ∃ v, AgreeOff {e} u v ∧ A v < a)
+    (hx : x ∈ s) (hxa : A x < a) (hy : y ∈ s) (hya : A y < a) : Reach A a x y := by
+  classical
+  let U (t : Set (E → G)) := {u | ∃ v ∈ t, AgreeOff {e} u v}
+  have hu {t : Set (E → G)} (ht : IsOpen t) : IsOpen (U t) := by
+    refine isOpen_iff_forall_mem_open.mpr ?_
+    rintro u ⟨v, hv, he⟩
+    let f := fun w : E → G ↦ Function.update w e (v e)
+    have hfu : f u = v := by
+      funext i
+      by_cases hi : i = e
+      · simp [f, hi]
+      · simpa [f, hi] using he i (by simpa using hi)
+    refine ⟨f ⁻¹' t, fun w hw ↦ ⟨f w, hw, fun i hi ↦ ?_⟩,
+      ht.preimage (continuous_id.update e continuous_const),
+      by simpa only [Set.mem_preimage, hfu] using hv⟩
+    exact (Function.update_of_ne (by simpa using hi) _ _).symm
+  have hr : s ⊆ U {v | Reach A a x v} := by
+    refine hs.subset_left_of_subset_union (hu (isOpen_reach A a x))
+      (hu (isOpen_not_reach A a x)) ?_ ?_ ⟨x, hx, x, Reach.refl hxa, fun _ _ ↦ rfl⟩
+    · apply Set.disjoint_left.mpr
+      rintro u ⟨v, hv, huv⟩ ⟨w, ⟨hw, hn⟩, huw⟩
+      exact hn (Reach.step hv hw e (huv.symm.trans huw))
+    · intro u hu
+      obtain ⟨v, he, hv⟩ := h u hu
+      by_cases hp : Reach A a x v
+      · exact Or.inl ⟨v, hp, he⟩
+      · exact Or.inr ⟨v, ⟨hv, hp⟩, he⟩
+  obtain ⟨v, hv, he⟩ := hr hy
+  exact Reach.step hv hya e he.symm
+
 theorem reach_of_curve {I : Type*} [TopologicalSpace I] {s : Set I} {p : I → E → G}
     {i j : I} (hs : IsPreconnected s) (hc : ContinuousOn p s)
     (h : ∀ t ∈ s, A (p t) < a) (hi : i ∈ s) (hj : j ∈ s) :

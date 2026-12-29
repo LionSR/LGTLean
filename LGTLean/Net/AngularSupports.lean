@@ -7,9 +7,10 @@ import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Analysis.SpecialFunctions.Complex.Circle
 import Mathlib.Tactic
 import Mathlib.Topology.ContinuousMap.Ordered
+import Mathlib.Topology.Semicontinuity.Basic
 
 /-!
-# Sharing an imposed rotation among many phases
+# The cost of sharing a rotation among phases
 
 A continuous cost with uniform first-order upper supports admits
 arbitrarily cheap collective rotations. Rotate each coordinate by
@@ -18,6 +19,10 @@ Choose the representative so the total linear term is nonpositive.
 The error is small along the entire motion, uniformly over the starting
 phases. This holds for continuously differentiable costs and is preserved
 by taking pointwise minima.
+
+For rotations shared between just two sites, the worst constrained
+minimum is the maximum of the infimal convolution of the local cost
+with itself. It is attained even when the cheapest split jumps.
 -/
 
 noncomputable section
@@ -194,5 +199,83 @@ theorem UpperTangents.share (h : UpperTangents a) (he : 0 < ε) :
     unfold u
     rw [abs_div, abs_of_pos hp, mul_left_comm, mul_div_cancel₀ _ hp.ne']]
   exact (mul_le_mul_of_nonneg_left hts hη.le).trans_eq (div_mul_cancel₀ _ (by positivity))
+
+section Pairs
+
+/-- Every product can be split into two phases of total cost at most `J`. -/
+def PairCover (a : C(Circle, ℝ)) (J : ℝ) : Prop :=
+  ∀ z : Circle, ∃ u v, u * v = z ∧ a u + a v ≤ J
+
+/-- Minimize the two-site energy at fixed product. -/
+def pairCost (a : C(Circle, ℝ)) (z : Circle) : ℝ := ⨅ u, a u + a (z / u)
+
+/-- The largest value of the infimal convolution of the cost with itself. -/
+def pairHeight (a : C(Circle, ℝ)) : ℝ := ⨆ z, pairCost a z
+
+/-- Sublevels of the one-phase cost are connected. Plateaus, including
+at either extremum, are allowed. -/
+def SingleWell (a : C(Circle, ℝ)) : Prop := ∀ z, IsPreconnected {u | a u ≤ a z}
+
+variable {J : ℝ}
+
+private theorem pair_min (a : C(Circle, ℝ)) (z : Circle) :
+    IsLeast (Set.range fun u ↦ a u + a (z / u)) (pairCost a z) := by
+  have h : Continuous (fun u ↦ a u + a (z / u)) :=
+    a.continuous.add (a.continuous.comp (continuous_const.div' continuous_id))
+  obtain ⟨u, _, hu⟩ := isCompact_univ.exists_isMinOn Set.univ_nonempty h.continuousOn
+  have he : IsLeast (Set.range fun w ↦ a w + a (z / w)) (a u + a (z / u)) :=
+    ⟨Set.mem_range_self _, by rintro _ ⟨v, rfl⟩; exact hu (Set.mem_univ v)⟩
+  unfold pairCost iInf
+  rw [he.csInf_eq]
+  exact he
+
+theorem pairCost_le (a : C(Circle, ℝ)) (u v : Circle) :
+    pairCost a (u * v) ≤ a u + a v := by
+  refine (pair_min _ _).2 ⟨u, ?_⟩
+  simp
+
+theorem pairCost_realized (a : C(Circle, ℝ)) (z : Circle) :
+    ∃ u v, u * v = z ∧ a u + a v = pairCost a z := by
+  obtain ⟨u, hu⟩ := (pair_min a z).1
+  exact ⟨u, z / u, mul_div_cancel _ _, hu⟩
+
+/-- The worst product exists on the circle, even at a singular minimizer. -/
+theorem pairHeight_max (a : C(Circle, ℝ)) :
+    IsGreatest (Set.range (pairCost a)) (pairHeight a) := by
+  have h : UpperSemicontinuous (pairCost a) := by
+    exact upperSemicontinuous_ciInf (f := fun u z ↦ a u + a (z / u))
+      (fun z ↦ ⟨_, (pair_min a z).2⟩) (fun _ ↦ (continuous_const.add
+        (a.continuous.comp (continuous_id.div' continuous_const))).upperSemicontinuous)
+  obtain ⟨z, _, hz⟩ := (h.upperSemicontinuousOn _).exists_isMaxOn
+    Set.univ_nonempty isCompact_univ
+  have he : IsGreatest (Set.range (pairCost a)) (pairCost a z) :=
+    ⟨Set.mem_range_self _, by rintro _ ⟨v, rfl⟩; exact hz (Set.mem_univ v)⟩
+  unfold pairHeight iSup
+  rw [he.csSup_eq]
+  exact he
+
+theorem pairHeight_cover (a : C(Circle, ℝ)) : PairCover a (pairHeight a) := by
+  intro z
+  obtain ⟨u, v, h, he⟩ := pairCost_realized a z
+  exact ⟨u, v, h, he.trans_le ((pairHeight_max a).2 (Set.mem_range_self z))⟩
+
+theorem pairCover_iff : PairCover a J ↔ pairHeight a ≤ J := by
+  constructor
+  · intro h
+    obtain ⟨z, hz⟩ := (pairHeight_max a).1
+    obtain ⟨u, v, rfl, hc⟩ := h z
+    exact hz.ge.trans ((pairCost_le a u v).trans hc)
+  · intro h z
+    obtain ⟨u, v, he, hc⟩ := pairHeight_cover a z
+    exact ⟨u, v, he, hc.trans h⟩
+
+theorem PairCover.nonneg (h : PairCover a J) (ha : 0 ≤ a) : 0 ≤ J := by
+  obtain ⟨u, v, _, hc⟩ := h 1
+  exact (add_nonneg (show 0 ≤ a u from ha _) (ha v)).trans hc
+
+theorem PairCover.of_bound (h₀ : a 1 = 0) (h : ∀ z, a z ≤ J) : PairCover a J :=
+  fun z ↦ ⟨z, 1, mul_one z, by simpa [h₀] using h z⟩
+
+end Pairs
 
 end LGT.AngleModel
