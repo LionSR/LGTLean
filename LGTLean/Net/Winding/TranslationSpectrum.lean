@@ -125,7 +125,7 @@ theorem perm_iterate {v : Ω → ℂ} (hv : ∀ x, v (T x) = z * v x) (m : ℕ) 
 
 /-- The angular powers of one slowly varying mode give a tower
 with one state at each generated pair of momenta. The first difference here
-is an average, in the probability law of the ground state. -/
+uses the weights equal to the squared amplitudes of the ground state. -/
 theorem IsFlipHamiltonian.exists_angular_pair
     (A : IsFlipHamiltonian H ψ U τ b E)
     {L M : ℕ} {d e : ℝ} (hb : 0 ≤ b) (hd : 0 < d) (he : 0 ≤ e)
@@ -197,7 +197,7 @@ theorem IsFlipHamiltonian.exists_angular_pair
 
 /-- The angular powers of one slowly varying mode give a tower
 with one state at each generated momentum. The first difference here
-is an average, in the probability law of the ground state. -/
+uses the weights equal to the squared amplitudes of the ground state. -/
 theorem IsFlipHamiltonian.exists_angular_tower
     (A : IsFlipHamiltonian H ψ U τ b E)
     {L M : ℕ} {d e : ℝ} (hb : 0 ≤ b) (hd : 0 < d) (he : 0 ≤ e)
