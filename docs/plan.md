@@ -4272,6 +4272,14 @@ The ground space on the torus is the line spanned by the square root of the weig
   gets a gradient log-Sobolev bound conditional on the one-spin inequality via
   `PlanarChart.entropyOf_region_of_singleSite` and
   `PlaquetteBounds.entropyOf_torus_of_singleSite`.
+- At weak coupling, two marginal comparisons and small gauge rotations reduce
+  the inverse-gap bound to **one power** of the original ratio `R` times
+  `C exp(β η)` on a compact connected group, if all boundary products have
+  length-`k` fillings of cost `s`, the torus height is at least `2k`, and
+  `η > 5s` (`PlaquetteBounds.poincare_torus_of_fillings`). For arbitrarily
+  cheap fillings this gives any positive overhead in a joint limit
+  (`Gauge/TorusHeatBathMixing.lean`). The prefactor does not depend on the
+  aspect ratio, volume or inverse temperature.
 - In the other direction, `Net/HeatBathBarrier.lean` bounds a single-site form by
   the cost of a locally removable action defect and bounds block variances from
   below by separated fillings. Orthogonal block residuals make the estimate

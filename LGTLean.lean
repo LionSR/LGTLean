@@ -1185,6 +1185,7 @@ import LGTLean.Gauge.TensorSystem
 import LGTLean.Gauge.TermEnds
 import LGTLean.Gauge.TorusHeatBathBarrier
 import LGTLean.Gauge.TorusHeatBathGap
+import LGTLean.Gauge.TorusHeatBathMixing
 import LGTLean.Gauge.TouchingCount
 import LGTLean.Gauge.TreeTransport
 import LGTLean.Gauge.UnitaryGauge

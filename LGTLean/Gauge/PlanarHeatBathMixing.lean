@@ -340,5 +340,4 @@ theorem stripRatio_of_fillings (hβ : 0 ≤ β)
   obtain ⟨y, hy, hfy⟩ := C.fill_strip hi hj x l hl hprod
   exact ⟨y, hy, (hfy u hu).le.trans hcost⟩
 
-
 end LGT.PlanarChart
