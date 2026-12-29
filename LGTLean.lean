@@ -1756,6 +1756,7 @@ import LGTLean.Models.YangMills.FillingGap
 import LGTLean.Models.YangMills.FluxReach
 import LGTLean.Models.YangMills.FluxSymmetry
 import LGTLean.Models.YangMills.FluxTail
+import LGTLean.Models.YangMills.FluxWindow
 import LGTLean.Models.YangMills.ForestState
 import LGTLean.Models.YangMills.FreeParity
 import LGTLean.Models.YangMills.FreeSublattice
@@ -2906,6 +2907,7 @@ import LGTLean.Net.Winding.SquareSpectrum
 import LGTLean.Net.Winding.Tower
 import LGTLean.Net.Winding.TranslationSpectrum
 import LGTLean.Net.WindingClusters
+import LGTLean.Net.WindowTail
 import LGTLean.Net.WiredCells
 import LGTLean.Net.WiredComparison
 import LGTLean.Net.WiredExploration
