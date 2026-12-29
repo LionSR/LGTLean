@@ -260,4 +260,59 @@ theorem gap_lower (hβ : 0 ≤ β) (hM : 2 ≤ M) (hN : 2 ≤ N) :
   refine ⟨hs, hg, ?_, hu⟩
   simpa only [gap, Real.exp_neg, mul_inv_rev, div_eq_mul_inv] using hl
 
+open Filter Topology
+
+/-- Passing two-sided polynomial estimates to the logarithmic limit, while
+allowing a correction proportional to inverse physical area. -/
+theorem tendsto_log_of_bounds {ι : Type*} {l : Filter ι} {V : ι → ℕ} {β Δ : ι → ℝ}
+    (hV : Tendsto V l atTop) (hb : Tendsto β l atTop)
+    {c C : ℝ} (hc : 0 < c) (hC : 0 < C) (n : ℕ)
+    (h : ∀ᶠ i in l, Real.exp (-(2 * β i)) / (c * (β i + 1)) ≤ Δ i ∧
+      Δ i ≤ C * (β i + 1) ^ n * Real.exp (max 1 (2 * π ^ 2 * β i / V i) - 2 * β i)) :
+    Tendsto (fun i ↦ Real.log (Δ i) / β i) l (𝓝 (-2)) := by
+  have ht : Tendsto (fun i ↦ β i + 1) l atTop := by
+    refine tendsto_atTop.2 fun r ↦ ?_
+    filter_upwards [hb.eventually (eventually_ge_atTop r)] with i hi
+    linarith
+  have hl : Tendsto (fun i ↦ Real.log (β i + 1) / β i) l (𝓝 0) := by
+    simpa [Function.comp_def] using
+      (Real.tendsto_pow_log_div_mul_add_atTop 1 (-1) 1 one_ne_zero).comp ht
+  have hv : Tendsto (fun i ↦ (V i : ℝ)) l atTop := tendsto_natCast_atTop_atTop.comp hV
+  have hx := ((hb.const_div_atTop 1).max (hv.const_div_atTop (2 * π ^ 2)))
+  have h₁ := (((hb.const_div_atTop (Real.log c)).add hl).neg).sub_const 2
+  have h₂ := (((hb.const_div_atTop (Real.log C)).add (hl.const_mul (n : ℝ))).add hx).sub_const 2
+  simp only [max_self, mul_zero, add_zero, zero_sub, neg_zero] at h₁ h₂
+  refine tendsto_of_tendsto_of_tendsto_of_le_of_le' h₁ h₂ ?_ ?_
+  · filter_upwards [h, hb.eventually (eventually_gt_atTop 0)] with i hi hp
+    have hm := Real.log_le_log (by positivity) hi.1
+    rw [Real.log_div (Real.exp_pos _).ne' (by positivity), Real.log_exp,
+      Real.log_mul hc.ne' (by positivity)] at hm
+    rw [le_div_iff₀ hp]
+    simp only [sub_mul, neg_mul, add_mul, div_mul_cancel₀ _ hp.ne']
+    linarith only [hm]
+  · filter_upwards [h, hb.eventually (eventually_gt_atTop 0)] with i hi hp
+    have hm := Real.log_le_log (lt_of_lt_of_le (by positivity) hi.1) hi.2
+    rw [Real.log_mul (by positivity) (Real.exp_pos _).ne',
+      Real.log_mul hC.ne' (by positivity), Real.log_pow, Real.log_exp] at hm
+    have he : max (1 / β i) (2 * π ^ 2 / V i) * β i =
+        max 1 (2 * π ^ 2 * β i / V i) := by
+      rw [max_mul_of_nonneg _ _ hp.le, div_mul_cancel₀ _ hp.ne', div_mul_eq_mul_div]
+    rw [div_le_iff₀ hp, sub_mul, add_mul, he, add_mul, mul_assoc,
+      div_mul_cancel₀ _ hp.ne', div_mul_cancel₀ _ hp.ne']
+    linarith only [hm]
+
+/-- **Joint limit at arbitrary aspect ratio.** The area and the inverse
+temperature go to infinity at any relative rate. Neither individual side has
+to converge. The link heat-bath rates are one. -/
+theorem tendsto_log_gap_of_area {ι : Type*} {l : Filter ι} {M N : ι → ℕ}
+    [∀ i, NeZero (M i)] [∀ i, NeZero (N i)] {β : ι → ℝ} (hβ : ∀ i, 0 ≤ β i)
+    (hb : Tendsto β l atTop) (hM : ∀ᶠ i in l, 2 ≤ M i) (hN : ∀ᶠ i in l, 2 ≤ N i)
+    (hV : Tendsto (fun i ↦ M i * N i) l atTop) :
+    Tendsto (fun i ↦ Real.log (gap ν (M i) (N i) (hβ i)) / β i) l (𝓝 (-2)) := by
+  refine tendsto_log_of_bounds hV hb (c := 10 ^ 8) (C := 30720 * (π * Real.exp 1) ^ 2)
+    (by norm_num) (by positivity) 2 ?_
+  filter_upwards [hM, hN, hV.eventually (eventually_ge_atTop 12),
+    hb.eventually (eventually_ge_atTop 52)] with i hi hj hv ht
+  exact ⟨(gap_lower ν (hβ i) hi hj).2.2.1, gap_upper ν (hβ i) ht hi hj hv⟩
+
 end LGT.CircleHeatBath

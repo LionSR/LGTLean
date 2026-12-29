@@ -4367,6 +4367,9 @@ The ground space on the torus is the line spanned by the square root of the weig
   (`CircleHeatBath.gap_lower`). The rectangle partition ratio is at most
   `exp(βπ²/k)` above area `k` by averaging opposite shifts. Set `k = ⌊10β⌋ + 1`,
   use the four-rectangle comparison above area `9k` and flat translations below.
+  Consequently `log Δ / β → −2` whenever `β → ∞` and `M N → ∞`, with both
+  sides eventually at least two (`CircleHeatBath.tendsto_log_gap_of_area`).
+  The aspect ratio and the rates of growth are unrestricted.
 - Independent finite-volume estimates remain available in `Net/ConvolutionPower.lean`,
   `Net/ConditionalProjection.lean`, `Net/OverlapMixing.lean`, `Net/HeatBath.lean`,
   `Gauge/RectangleIntegration.lean` and `Gauge/PlanarChart.lean`. They include the
