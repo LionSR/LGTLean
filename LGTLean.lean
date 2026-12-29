@@ -867,6 +867,7 @@ import LGTLean.Gauge.BinaryFlux
 import LGTLean.Gauge.CentralParity
 import LGTLean.Gauge.ChargeDistance
 import LGTLean.Gauge.ClosedPathLinks
+import LGTLean.Gauge.ConcaveTransport
 import LGTLean.Gauge.Conj
 import LGTLean.Gauge.Contraction
 import LGTLean.Gauge.ContractionSign
@@ -888,6 +889,7 @@ import LGTLean.Gauge.FluxCutoff
 import LGTLean.Gauge.FluxTruncation
 import LGTLean.Gauge.FluxTube
 import LGTLean.Gauge.Forest
+import LGTLean.Gauge.ForestPath
 import LGTLean.Gauge.FundamentalGroup
 import LGTLean.Gauge.GaussGenerator
 import LGTLean.Gauge.GlobalSymmetry
@@ -1510,10 +1512,17 @@ import LGTLean.Models.YangMills.EvenTerms
 import LGTLean.Models.YangMills.ExcitedLinks
 import LGTLean.Models.YangMills.ExteriorFlux.Characters
 import LGTLean.Models.YangMills.ExteriorFlux.Cuts
+import LGTLean.Models.YangMills.ExteriorFlux.Electric
 import LGTLean.Models.YangMills.ExteriorFlux.Exterior
+import LGTLean.Models.YangMills.ExteriorFlux.Forests
+import LGTLean.Models.YangMills.ExteriorFlux.Gauss
 import LGTLean.Models.YangMills.ExteriorFlux.Minimum
 import LGTLean.Models.YangMills.ExteriorFlux.Minor
+import LGTLean.Models.YangMills.ExteriorFlux.Paths
+import LGTLean.Models.YangMills.ExteriorFlux.Physical
 import LGTLean.Models.YangMills.ExteriorFlux.Realization
+import LGTLean.Models.YangMills.ExteriorFlux.Reduction
+import LGTLean.Models.YangMills.ExteriorFlux.Rigidity
 import LGTLean.Models.YangMills.ExteriorFlux.Sharp
 import LGTLean.Models.YangMills.FermionAlgebra
 import LGTLean.Models.YangMills.FermionChain
