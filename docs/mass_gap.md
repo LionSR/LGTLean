@@ -90,12 +90,31 @@ one horizontal and one vertical seam link at the origin. Temporarily removing th
 at the origin lets the extra links occupy intermediate positions on the chain. Restoring
 the face costs one ratio `R`. The star argument then fills the interior and both seams.
 
+**Entropy tensorization** (formalized). Write `Ent_A(F)` for the average over the
+exterior of the conditional entropy on `A`. For every strictly positive continuous
+density `F` the same systems satisfy
+
+    Ent_A(F) ≤ C Σ_{e∈A} Ent_{e}(F).
+
+Here `C = 17920 R² (1 + log R)²` on the rectangle (`PlanarChart.tensorizes_region`)
+and `C = 33280 R³ (1 + log R)²` on the torus (`PlaquetteBounds.tensorizes_torus`).
+On the torus the left side is the full entropy. No normalization of the density is needed.
+
+A bounded cut makes the projected density ratio at most `R²`. For a short chain, split
+off one third and charge the larger entropy coefficient to that part. The resulting
+constant grows only linearly in the length. For a long chain, the variance contraction
+through an overlap of order `R (1 + log R)` absorbs the entropy error. The gauge step
+uses data processing. A star is charged only when its last missing link is inserted.
+Each link occurs in at most two stars.
+
 **Related results.** Piazza–Shen, arXiv:2610.35286v1, `thm:main`, lines 225–232,
 prove a volume-uniform gradient log-Sobolev inequality for the `SU(N)` Wilson measure.
 [Pei, Theorem 1.1 and (1.5)](https://peabrane.github.io/files/papers/24122262.pdf)
 gives a gradient log-Sobolev inequality for positive `C¹` class functions on compact
-connected Lie groups. These statements concern Langevin dynamics. The result here uses
-conditional resampling and includes disconnected groups. Lucia, Pérez-García and
+connected Lie groups. These statements concern Langevin dynamics. Pei's Remark 1.5
+explicitly leaves out single-edge entropy tensorization for the original Gibbs measure
+and boxes with boundary conditions. The results here use conditional resampling and
+include disconnected groups. Lucia, Pérez-García and
 Pérez-Hernández, arXiv:2107.01628v3, lines 724–733, prove a volume-uniform gap for
 ergodic Davies dynamics of the quantum double. Their generator acts on quantum
 observables. The matrix in the table is the ground-state transform of a classical

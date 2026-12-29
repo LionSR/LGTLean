@@ -4,7 +4,6 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Gauge.PlanarHeatBathStar
-import LGTLean.Net.ChainHeatBath
 import LGTLean.Net.HeatBathHamiltonian
 
 /-!
@@ -259,21 +258,12 @@ theorem dualPath_order (hi : i₁ ≤ M) (hj : j₁ ≤ N) (i₀ j₀ : ℕ) :
 
 /-! ### Filling in all the other links of the rectangle -/
 
-variable [IsTopologicalGroup G] [Fintype E] [CompactSpace G] [T2Space G]
-  [SecondCountableTopology G] [MeasurableSpace G] [BorelSpace G]
-  (ν : Measure G) [IsProbabilityMeasure ν] [ν.IsHaarMeasure] {a r : ℝ}
-  (hw : PlaquetteBounds w a r)
-
-include C hw in
-/-- Starting with a bound on the dual path and any extra links `A`, fill in all interior
-links without changing the bound. -/
-theorem poincare_extend_dualPath (hi : i₁ ≤ M) (hj : j₁ ≤ N) {A : Finset E} {K : ℝ}
-    (hK : 16 * r ^ 2 ≤ K) (h : W.Poincare (fun _ ↦ ν) (C.dualPath i₀ i₁ j₀ j₁ ∪ A) K) :
-    W.Poincare (fun _ ↦ ν) (C.region i₀ i₁ j₀ j₁ ∪ A) K := by
-  refine h.extend (union_subset_union (C.dualPath_subset_region hi hj) subset_rfl) ?_
-  intro S hS _ hs hmax
-  obtain ⟨hp, ha⟩ := union_subset_iff.mp hS
-  refine union_subset ?_ ha
+/-- A set containing the dual path and closed under completion of a vertex star
+contains the entire interior. No boundary identification changes this argument. -/
+theorem region_subset_of_dualPath {S : Finset E} (hp : C.dualPath i₀ i₁ j₀ j₁ ⊆ S)
+    (hadd : ∀ i j, i₀ ≤ i → i + 1 < i₁ → j₀ ≤ j → j + 1 < j₁ →
+      ∀ e ∈ C.vertexStar i j, C.vertexStar i j ⊆ insert e S → e ∈ S) :
+    C.region i₀ i₁ j₀ j₁ ⊆ S := by
   intro e he
   obtain ⟨i, j, ⟨hil, hir, hjl, hjr⟩, rfl⟩ | ⟨i, j, ⟨hil, hir, hjl, hjr⟩, rfl⟩ :=
     C.exists_of_mem_region he
@@ -284,12 +274,7 @@ theorem poincare_extend_dualPath (hi : i₁ ≤ M) (hj : j₁ ≤ N) {A : Finset
       C.v (i + 1) s ∈ S ↔ C.v (i + 1) (s + 1) ∈ S := by
     have h₁ := hp (C.h_mem_dualPath (by omega : i₀ ≤ i) (by omega) (by omega : j₀ < s + 1) hsr)
     have h₂ := hp (C.h_mem_dualPath hil.le hir (by omega : j₀ < s + 1) hsr)
-    have his := hir.trans_le hi
-    have hjs := hsr.trans_le hj
-    have hstar := C.vertexStar_subset_region his hjs hi hj (by omega : i₀ ≤ i) hir hsl hsr
-    have add (e : E) (he : e ∈ C.vertexStar i s) (hm : C.vertexStar i s ⊆ insert e S) :
-        e ∈ S := hmax e (mem_union_left _ (hstar he))
-      (C.poincare_insert_of_vertexStar hw ν his hjs he hm hK hs)
+    have add := hadd i s (by omega) hir hsl hsr
     constructor <;> intro hv <;> apply add <;>
       simp [vertexStar_eq, insert_subset_iff, singleton_subset_iff, h₁, h₂, hv]
   have column (t : ℕ) (ht : j₀ ≤ t) :
@@ -301,36 +286,105 @@ theorem poincare_extend_dualPath (hi : i₁ ≤ M) (hj : j₁ ≤ N) {A : Finset
   exact (column j hjl hjr).mp ((column _ hu.1 hu.2).mpr
     (hp (C.v_mem_dualPath hil hir (by omega))))
 
+variable [IsTopologicalGroup G] [Fintype E] [CompactSpace G] [T2Space G]
+  [SecondCountableTopology G] [MeasurableSpace G] [BorelSpace G]
+  (ν : Measure G) [IsProbabilityMeasure ν] [ν.IsHaarMeasure] {a r : ℝ}
+  (hw : PlaquetteBounds w a r)
+
+include C hw in
+/-- Starting with a bound on the dual path and any extra links `A`, fill in all interior
+links without changing the bound. -/
+theorem poincare_extend_dualPath (hi : i₁ ≤ M) (hj : j₁ ≤ N) {A : Finset E} {K : ℝ}
+    (hK : 16 * r ^ 2 ≤ K) (h : W.Poincare (fun _ ↦ ν) (C.dualPath i₀ i₁ j₀ j₁ ∪ A) K) :
+    W.Poincare (fun _ ↦ ν) (C.region i₀ i₁ j₀ j₁ ∪ A) K := by
+  refine Weight.extend_by_insert (P := fun S ↦ W.Poincare (fun _ ↦ ν) S K) h
+    (union_subset_union (C.dualPath_subset_region hi hj) subset_rfl) ?_
+  intro S hS _ hs hmax
+  obtain ⟨hp, ha⟩ := union_subset_iff.mp hS
+  refine union_subset ?_ ha
+  refine C.region_subset_of_dualPath hp ?_
+  intro i j hil hir hjl hjr e he hm
+  have his := hir.trans_le hi
+  have hjs := hjr.trans_le hj
+  have hstar := C.vertexStar_subset_region his hjs hi hj hil hir hjl hjr
+  exact hmax e (mem_union_left _ (hstar he))
+    (C.poincare_insert_of_vertexStar hw ν his hjs he hm hK hs)
+
+include hw in
+private theorem dualPath_estimates (hi : i₁ ≤ M) (hj : j₁ ≤ N) (i₀ j₀ : ℕ) :
+    W.Poincare (fun _ ↦ ν) (C.dualPath i₀ i₁ j₀ j₁) (32 * r ^ 2) ∧
+    W.Tensorizes (fun _ ↦ ν) (C.dualPath i₀ i₁ j₀ j₁) (15360 * r ^ 2 * (1 + Real.log r) ^ 2) := by
+  obtain ⟨p, q, hp, hq, hb, hnext⟩ := C.dualPath_order hi hj i₀ j₀
+  obtain ⟨u, hu, hoff, he⟩ := C.factorization hw (i₀ := i₀) (j₀ := j₀) hi hj
+  let A := C.dualPath i₀ i₁ j₀ j₁
+  let I := Ico i₀ i₁ ×ˢ Ico j₀ j₁
+  have hs : ∀ b ∈ I, Off (A.filter fun e ↦ p e < 1 * q b ∨ 1 * q b + 1 < p e)
+      (C.factor hw b) := by
+    intro b hb'
+    apply C.off_factor
+    refine disjoint_left.mpr fun e he hface ↦ ?_
+    obtain ⟨he, hbad⟩ := mem_filter.mp he
+    have h := hb b hb' e he hface
+    omega
+  have hbal : ∀ b ∈ I, 1 * q b + 1 ≤ A.sup p →
+      ∃ e ∈ A, p e = 1 * q b + 1 ∧ Off A (resample (fun _ ↦ ν) {e} (C.factor hw b)) := by
+    rintro ⟨k, l⟩ h hle
+    rw [one_mul] at hle ⊢
+    obtain ⟨e, he, hp, hf⟩ := hnext _ h (lt_max_iff.mpr (.inl hle))
+    simp only [I, mem_product, mem_Ico] at h
+    exact ⟨e, he, hp, C.off_resample_factor hw ν hi hj (h.1.2.trans_le hi)
+      (h.2.2.trans_le hj) (C.dualPath_subset_region hi hj he) hf⟩
+  have hu' := hoff.subset (C.dualPath_subset_region hi hj)
+  constructor
+  · intro f
+    simpa using W.energy_le_of_balanced_intervals (fun _ ↦ ν) _ p hp hw.one_le
+      (d := 1) (by decide) _ q hq hu hu' he (a := fun _ ↦ a) (fun _ _ ↦ hw.lower_pos)
+      (fun _ _ _ ↦ hw.bounds _) hs hbal f
+  · simpa using W.tensorizes_of_balanced_intervals (fun _ ↦ ν) _ p hp hw.one_le
+      (d := 1) (by decide) _ q hq hu hu' he (a := fun _ ↦ a) (fun _ _ ↦ hw.lower_pos)
+      (fun _ _ _ ↦ hw.bounds _) hs hbal
+
 include hw in
 /-- **Uniform planar Poincaré inequality.** The inverse gap of the rate-one single-link heat
 bath inside any rectangle is at most `32 r²`, uniformly in its dimensions, exterior and
 compact gauge group. Each face factor takes values between `a` and `r a`, with `a > 0`. -/
 theorem poincare_region (hi : i₁ ≤ M) (hj : j₁ ≤ N) (i₀ j₀ : ℕ) :
     W.Poincare (fun _ ↦ ν) (C.region i₀ i₁ j₀ j₁) (32 * r ^ 2) := by
-  have hr := zero_le_one.trans hw.one_le
   rw [← union_empty (C.region _ _ _ _)]
   apply C.poincare_extend_dualPath ν hw hi hj
     (mul_le_mul_of_nonneg_right (by norm_num) (sq_nonneg _))
   rw [union_empty]
-  obtain ⟨p, q, hp, hq, hb, hnext⟩ := C.dualPath_order hi hj i₀ j₀
-  obtain ⟨u, hu, hoff, he⟩ := C.factorization hw (i₀ := i₀) (j₀ := j₀) hi hj
-  intro f
-  have hf := W.energy_le_of_balanced_intervals (fun _ ↦ ν) _ p hp hw.one_le (d := 1) (by decide)
-    _ q hq hu (hoff.subset (C.dualPath_subset_region hi hj)) he
-    (a := fun _ ↦ a) (fun _ _ ↦ hw.lower_pos) (fun _ _ _ ↦ hw.bounds _) ?_ ?_ f
-  · simpa using hf
-  · intro b hb'
-    apply C.off_factor
-    refine disjoint_left.mpr fun e he hface ↦ ?_
-    obtain ⟨he, hbad⟩ := mem_filter.mp he
-    have h := hb b hb' e he hface
+  exact (C.dualPath_estimates ν hw hi hj i₀ j₀).1
+
+include hw in
+/-- **Uniform planar entropy tensorization.** For strictly positive continuous densities,
+the entropy on the entire interior is bounded by the sum of the single-link entropies
+times `17920 r² (1 + log r)²`, independently of the rectangle and its boundary. -/
+theorem tensorizes_region (hi : i₁ ≤ M) (hj : j₁ ≤ N) (i₀ j₀ : ℕ) :
+    W.Tensorizes (fun _ ↦ ν) (C.region i₀ i₁ j₀ j₁)
+      (17920 * r ^ 2 * (1 + Real.log r) ^ 2) := by
+  let I := Ico i₀ (i₁ - 1) ×ˢ Ico j₀ (j₁ - 1)
+  let U := fun b : ℕ × ℕ ↦ C.vertexStar b.1 b.2
+  have hd (b) (hb : b ∈ I) : b.1 + 1 < M ∧ b.2 + 1 < N := by
+    simp only [I, mem_product, mem_Ico] at hb
     omega
-  · rintro ⟨k, l⟩ h hle
-    rw [one_mul] at hle ⊢
-    obtain ⟨e, he, hp, hf⟩ := hnext _ h (lt_max_iff.mpr (.inl hle))
-    simp only [mem_product, mem_Ico] at h
-    exact ⟨e, he, hp, C.off_resample_factor hw ν hi hj (h.1.2.trans_le hi)
-      (h.2.2.trans_le hj) (C.dualPath_subset_region hi hj he) hf⟩
+  have hsub (b) (hb : b ∈ I) : U b ⊆ C.region i₀ i₁ j₀ j₁ := by
+    obtain ⟨hi', hj'⟩ := hd b hb
+    simp only [I, mem_product, mem_Ico] at hb
+    exact C.vertexStar_subset_region hi' hj' hi hj hb.1.1 (by omega) hb.2.1 (by omega)
+  have hl := Real.log_nonneg hw.one_le
+  have h := (C.dualPath_estimates ν hw hi hj i₀ j₀).2
+  refine (h.extend (by positivity) (C.dualPath_subset_region hi hj) I U hsub
+    (K' := 1280 * r ^ 2 * (1 + 2 * Real.log r)) (by positivity)
+    (fun b hb ↦ C.tensorizes_vertexStar hw ν (hd b hb).1 (hd b hb).2)
+    (fun b hb _ he _ hm ↦ C.entropy_insert_of_vertexStar hw ν (hd b hb).1 (hd b hb).2 he hm)
+    (D := 2) (fun e _ ↦ C.card_vertexStars_le_two I hd e) ?_).mono ?_
+  · intro S hp hclose
+    apply C.region_subset_of_dualPath hp
+    intro i j hil hir hjl hjr
+    exact hclose (i, j) (by simp [I]; omega)
+  · push_cast
+    nlinarith only [_root_.sq_nonneg (r * Real.log r)]
 
 end LGT.PlanarChart
 

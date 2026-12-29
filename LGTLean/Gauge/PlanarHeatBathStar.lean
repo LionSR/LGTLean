@@ -4,9 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Gauge.PlanarChart
-import LGTLean.Net.ChainHeatBath
+import LGTLean.Net.ChainEntropy
 import LGTLean.Net.HaarMean
-import LGTLean.Net.HeatBathSymmetry
 
 /-!
 # Extending a planar heat-bath estimate across a gauge star
@@ -234,6 +233,48 @@ private theorem rotate_transitive {e : E} (he : e ∈ C.vertexStar i j) (x y : G
 end Geometry
 
 omit [IsTopologicalGroup G] in
+/-- Each link is incident to at most two interior vertices, even in a chart with
+identifications along the boundary. -/
+theorem card_vertexStars_le_two (D : Finset (ℕ × ℕ))
+    (hd : ∀ b ∈ D, b.1 + 1 < M ∧ b.2 + 1 < N) (e : E) :
+    #{b ∈ D | e ∈ C.vertexStar b.1 b.2} ≤ 2 := by
+  rcases (D.filter fun b ↦ e ∈ C.vertexStar b.1 b.2).eq_empty_or_nonempty with h | ⟨b, hb⟩
+  · rw [h, card_empty]
+    decide
+  obtain ⟨hb, he⟩ := mem_filter.mp hb
+  obtain ⟨h₁, h₂⟩ := hd b hb
+  have hreg := C.vertexStar_subset_region h₁ h₂ le_rfl le_rfl (Nat.zero_le _) h₁
+    (Nat.zero_le _) h₂ he
+  have hc (p q : ℕ × ℕ) : #({p, q} : Finset _) ≤ 2 :=
+    (card_insert_le _ _).trans (by simp)
+  obtain ⟨i, j, ⟨_, hi, hj₀, hj⟩, rfl⟩ | ⟨i, j, ⟨hi₀, hi, _, hj⟩, rfl⟩ :=
+    C.exists_of_mem_region hreg
+  · refine (card_le_card ?_).trans (hc (i - 1, j - 1) (i, j - 1))
+    rintro ⟨k, l⟩ h
+    obtain ⟨hk, hl⟩ := hd _ (mem_filter.mp h).1
+    have he := (mem_filter.mp h).2
+    simp only [vertexStar_eq, mem_union, mem_insert, mem_singleton, Prod.mk.injEq] at he ⊢
+    rcases he with (h | h) | (h | h)
+    · have := C.h_inj hk hl.le hi hj₀ hj h.symm
+      omega
+    · exact (C.v_ne_h hk.le hl hi hj₀ hj h.symm).elim
+    · have := C.h_inj (by omega : k < M) hl.le hi hj₀ hj h.symm
+      omega
+    · exact (C.v_ne_h hk.le (by omega : l < N) hi hj₀ hj h.symm).elim
+  · refine (card_le_card ?_).trans (hc (i - 1, j - 1) (i - 1, j))
+    rintro ⟨k, l⟩ h
+    obtain ⟨hk, hl⟩ := hd _ (mem_filter.mp h).1
+    have he := (mem_filter.mp h).2
+    simp only [vertexStar_eq, mem_union, mem_insert, mem_singleton, Prod.mk.injEq] at he ⊢
+    rcases he with (h | h) | (h | h)
+    · exact (C.h_ne_v hk hl.le hi₀ hi hj h.symm).elim
+    · have := C.v_inj hk.le hl hi₀ hi hj h.symm
+      omega
+    · exact (C.h_ne_v (by omega : k < M) hl.le hi₀ hi hj h.symm).elim
+    · have := C.v_inj hk.le (by omega : l < N) hi₀ hi hj h.symm
+      omega
+
+omit [IsTopologicalGroup G] in
 private theorem rotate_fixed (i j : ℕ) (e : E) (he : e ∉ C.vertexStar i j) (g x : G) :
     C.rotate i j e g x = x := by
   simp only [vertexStar, mem_union, not_or] at he
@@ -316,8 +357,9 @@ theorem off_resample_factor {A : Finset E} {e : E} {i₀ i₁ j₀ j₁ : ℕ}
 include hw in
 /-- The four incident links form a cycle. Delete one factor, use a four-step scan around
 the remaining path, then restore the omitted factor. -/
-theorem poincare_vertexStar (hi : i + 1 < M) (hj : j + 1 < N) :
-    W.Poincare (fun _ ↦ ν) (C.vertexStar i j) (16 * r ^ 2) := by
+private theorem vertexStar_estimates (hi : i + 1 < M) (hj : j + 1 < N) :
+    W.Poincare (fun _ ↦ ν) (C.vertexStar i j) (16 * r ^ 2) ∧
+    W.Tensorizes (fun _ ↦ ν) (C.vertexStar i j) (1280 * r ^ 2 * (1 + 2 * Real.log r)) := by
   let A := C.vertexStar i j
   let I : Finset (ℕ × ℕ) := {(i + 1, j + 1), (i, j + 1), (i, j)}
   let p (e : E) : ℕ := if e = C.h (i + 1) (j + 1) then 0 else
@@ -352,15 +394,9 @@ theorem poincare_vertexStar (hi : i + 1 < M) (hj : j + 1 < N) :
     simp [U, I]
     ring
   have hr := zero_le_one.trans hw.one_le
-  rw [show 16 * r ^ 2 = r * (4 * (4 : ℕ) * r) by norm_num; ring]
-  refine Weight.Poincare.mul_factor (U := U) ?_ (by positivity) hw.lower_pos hr
-    (φ := C.factor hw (i + 1, j)) (fun x ↦ hw.bounds _) hW
-  have scan := U.scanBound_of_balanced_intervals (fun _ ↦ ν) A p hp hw.one_le (d := 1)
-    (by decide) I q hq hu (hoff.subset sub) (φ := C.factor hw) rfl (a := fun _ ↦ a)
-    (fun _ _ ↦ hw.lower_pos) (fun _ _ _ ↦ hw.bounds _) ?_ ?_
-  · exact fun f ↦ scan.energy_le_of_order _ hr hp (n := 4)
-      (by intro e _; simp only [p]; split_ifs <;> decide) f
-  · rintro ⟨k, l⟩ hb
+  have hs : ∀ b ∈ I, Off (A.filter fun e ↦ p e < 1 * q b ∨ 1 * q b + 1 < p e)
+      (C.factor hw b) := by
+    rintro ⟨k, l⟩ hb
     simp only [I, mem_insert, mem_singleton, Prod.mk.injEq] at hb
     have hk : k < M := by omega
     have hl : l < N := by omega
@@ -373,6 +409,28 @@ theorem poincare_vertexStar (hi : i + 1 < M) (hj : j + 1 < N) :
         C.h_mem_face hi' (by omega) hj hk hl, C.v_mem_face (by omega) hi hj hk hl,
         C.v_mem_face (by omega) hi hj' hk hl, p₀, p₁, p₂, p₃, q, one_mul] at hf hbad <;>
       split_ifs at hbad <;> omega
+  have hb : ∀ b ∈ I, ∀ x, a ≤ C.factor hw b x ∧ C.factor hw b x ≤ r * a :=
+    fun _ _ _ ↦ hw.bounds _
+  have scan := U.scanBound_of_balanced_intervals (fun _ ↦ ν) A p hp hw.one_le (d := 1)
+    (by decide) I q hq hu (hoff.subset sub) (φ := C.factor hw) rfl (a := fun _ ↦ a)
+    (fun _ _ ↦ hw.lower_pos) hb hs ?_
+  · have hn : ∀ e ∈ A, p e < 4 := by intro e _; simp only [p]; split_ifs <;> decide
+    constructor
+    · rw [show 16 * r ^ 2 = r * (4 * (4 : ℕ) * r) by norm_num; ring]
+      refine Weight.Poincare.mul_factor (U := U) ?_ (by positivity) hw.lower_pos hr
+        (φ := C.factor hw (i + 1, j)) (fun x ↦ hw.bounds _) hW
+      exact fun f ↦ scan.energy_le_of_order _ hr hp hn f
+    · have hl := Real.log_nonneg hw.one_le
+      rw [show 1280 * r ^ 2 * (1 + 2 * Real.log r) =
+        r * (320 * (4 : ℕ) * r * (1 + 2 * Real.log r)) by norm_num; ring]
+      refine Weight.Tensorizes.mul_factor (U := U) ?_ (by positivity) hw.lower_pos hr
+        (φ := C.factor hw (i + 1, j)) (fun x ↦ hw.bounds _) hW
+      refine scan.tensorizes_of_order _ hw.one_le le_rfl hp ?_ hn
+      intro k
+      obtain ⟨L, R, _, hl, hr, he⟩ := (U.interval_cuts A p hw.one_le I q hq hu
+        (hoff.subset sub) (φ := C.factor hw) rfl (a := fun _ ↦ a)
+        (fun _ _ ↦ hw.lower_pos) hb hs).1 k
+      exact Weight.Cut.symm ⟨L, R, hl, hr, he⟩
   · intro b hb _
     simp only [I, mem_insert, mem_singleton] at hb
     rcases hb with rfl | rfl | rfl
@@ -385,6 +443,18 @@ theorem poincare_vertexStar (hi : i + 1 < M) (hj : j + 1 < N) :
     · refine ⟨C.v (i + 1) j, by simp [A, vertexStar_eq], by simp [p₃, q], ?_⟩
       exact C.off_resample_factor hw ν hi hj hi' hj' (sub (by simp [A, vertexStar_eq]))
         (by simp [face])
+
+include hw in
+/-- The inverse heat-bath gap on a vertex star is at most `16 r²`. -/
+theorem poincare_vertexStar (hi : i + 1 < M) (hj : j + 1 < N) :
+    W.Poincare (fun _ ↦ ν) (C.vertexStar i j) (16 * r ^ 2) :=
+  (C.vertexStar_estimates hw ν hi hj).1
+
+include hw in
+/-- Conditional entropy tensorization on a vertex star. -/
+theorem tensorizes_vertexStar (hi : i + 1 < M) (hj : j + 1 < N) :
+    W.Tensorizes (fun _ ↦ ν) (C.vertexStar i j) (1280 * r ^ 2 * (1 + 2 * Real.log r)) :=
+  (C.vertexStar_estimates hw ν hi hj).2
 
 private def starSymmetry (hi : i + 1 < M) (hj : j + 1 < N) :
     Weight.Symmetry (fun _ ↦ ν) W G (C.vertexStar i j) where
@@ -413,6 +483,15 @@ theorem poincare_insert_of_vertexStar (hi : i + 1 < M) (hj : j + 1 < N)
   exact (C.starSymmetry hw ν hi hj).poincare_insert ν (C.rotate_transitive hi hj he)
     hm (le_trans (by positivity) hK) h
     ((C.poincare_vertexStar hw ν hi hj).mono hK)
+
+include hw in
+/-- Inserting the last link of a star costs at most the entropy on the star. -/
+theorem entropy_insert_of_vertexStar (hi : i + 1 < M) (hj : j + 1 < N)
+    {A : Finset E} {e : E} (he : e ∈ C.vertexStar i j) (hm : C.vertexStar i j ⊆ insert e A)
+    (F : Weight E G) :
+    W.entropy (fun _ ↦ ν) (insert e A) F ≤ W.entropy (fun _ ↦ ν) A F +
+      W.entropy (fun _ ↦ ν) (C.vertexStar i j) F :=
+  (C.starSymmetry hw ν hi hj).entropy_insert _ F (C.rotate_transitive hi hj he) hm
 
 end PlanarChart
 

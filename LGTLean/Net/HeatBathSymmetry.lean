@@ -93,13 +93,15 @@ theorem Cut.energy_union_le {r : ℝ} (h : W.Cut A B r) (hr : 0 ≤ r) (f : C(E 
 
 variable {μ}
 
-/-- Choose a maximal region containing the seed with the same bound. It suffices to show that
-every such region contains every site. -/
-theorem Poincare.extend (h : W.Poincare μ A K) (hab : A ⊆ B)
-    (hclose : ∀ S, A ⊆ S → S ⊆ B → W.Poincare μ S K →
-      (∀ e ∈ B, W.Poincare μ (insert e S) K → e ∈ S) → B ⊆ S) : W.Poincare μ B K := by
+omit [Fintype E] [CompactSpace G] [T2Space G] [SecondCountableTopology G]
+  [MeasurableSpace G] [BorelSpace G] in
+/-- A finite region can be filled by insertions preserving a property if every
+maximal intermediate region with that property contains all sites. -/
+theorem extend_by_insert {P : Finset E → Prop} (h : P A) (hab : A ⊆ B)
+    (hclose : ∀ S, A ⊆ S → S ⊆ B → P S →
+      (∀ e ∈ B, P (insert e S) → e ∈ S) → B ⊆ S) : P B := by
   classical
-  let F := {S ∈ B.powerset | A ⊆ S ∧ W.Poincare μ S K}
+  let F := {S ∈ B.powerset | A ⊆ S ∧ P S}
   have ha : A ∈ F := mem_filter.mpr ⟨mem_powerset.mpr hab, subset_rfl, h⟩
   obtain ⟨S, hs, hm⟩ := F.exists_max_image card ⟨A, ha⟩
   obtain ⟨hsb, has, hp⟩ := mem_filter.mp hs

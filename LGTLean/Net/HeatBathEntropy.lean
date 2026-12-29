@@ -334,6 +334,68 @@ theorem Tensorizes.mono (h : W.Tensorizes μ A K) (hK : K ≤ K') : W.Tensorizes
   fun F ↦ (h F).trans (mul_le_mul_of_nonneg_right hK
     (sum_nonneg fun e _ ↦ W.entropy_nonneg μ _ {e}))
 
+/-- Extending by overlapping supports. If the entropy increment is charged to a support
+only when its last site is inserted, each support is charged at most once. Only the
+maximum number `D` of supports containing a given site enters the bound. -/
+theorem Tensorizes.extend {ι : Type*} (h : W.Tensorizes μ A K) (hK : 0 ≤ K)
+    (hab : A ⊆ B) (I : Finset ι) (M : ι → Finset E) (hsub : ∀ v ∈ I, M v ⊆ B)
+    (hK' : 0 ≤ K') (hs : ∀ v ∈ I, W.Tensorizes μ (M v) K')
+    (hinc : ∀ v ∈ I, ∀ e ∈ M v, ∀ S, M v ⊆ insert e S → ∀ F,
+      W.entropy μ (insert e S) F ≤ W.entropy μ S F + W.entropy μ (M v) F)
+    {D : ℕ} (hdeg : ∀ e ∈ B, #{v ∈ I | e ∈ M v} ≤ D)
+    (hclose : ∀ S, A ⊆ S → (∀ v ∈ I, ∀ e ∈ M v, M v ⊆ insert e S → e ∈ S) → B ⊆ S) :
+    W.Tensorizes μ B (K + K' * D) := by
+  classical
+  intro F
+  let z := fun v ↦ W.entropy μ (M v) F
+  let J (S : Finset E) := I.filter fun v ↦ M v ⊆ S
+  let P (S : Finset E) := W.entropy μ S F ≤ W.entropy μ A F + ∑ v ∈ J S, z v
+  have hz (v : ι) : 0 ≤ z v := W.entropy_nonneg μ F _
+  have h₀ : P A := le_add_of_nonneg_right (sum_nonneg fun v _ ↦ hz v)
+  have h₁ : P B := by
+    refine extend_by_insert h₀ hab ?_
+    intro S has _ hS hmax
+    refine hclose S has ?_
+    intro v hv e he hm
+    by_cases he' : e ∈ S
+    · exact he'
+    apply hmax e (hsub _ hv he)
+    have hnew : v ∉ J S := fun h ↦ he' ((mem_filter.mp h).2 he)
+    have hJ : insert v (J S) ⊆ J (insert e S) := by
+      refine insert_subset (mem_filter.mpr ⟨hv, hm⟩) ?_
+      intro w hw
+      obtain ⟨hw, h⟩ := mem_filter.mp hw
+      exact mem_filter.mpr ⟨hw, h.trans (subset_insert _ _)⟩
+    have hcost := sum_le_sum_of_subset_of_nonneg hJ (f := z) (fun v _ _ ↦ hz v)
+    rw [sum_insert hnew, add_comm] at hcost
+    refine (hinc v hv e he S hm F).trans ?_
+    refine (add_le_add_left hS (z v)).trans ?_
+    rw [add_assoc]
+    exact add_le_add le_rfl hcost
+  have h₂ : ∑ v ∈ J B, z v ≤ ∑ v ∈ I, z v :=
+    sum_le_sum_of_subset_of_nonneg (filter_subset _ _) (fun v _ _ ↦ hz v)
+  let y (e : E) := W.entropy μ {e} F
+  have hy (e) : 0 ≤ y e := W.entropy_nonneg μ F _
+  have hsum : ∑ v ∈ I, ∑ e ∈ M v, y e ≤ D * ∑ e ∈ B, y e := by
+    calc
+      _ = ∑ v ∈ I, ∑ e ∈ B, if e ∈ M v then y e else 0 := by
+        refine sum_congr rfl fun v hv ↦ ?_
+        rw [← sum_filter, filter_mem_eq_inter, inter_eq_right.mpr (hsub v hv)]
+      _ ≤ _ := by
+        rw [sum_comm, mul_sum]
+        refine sum_le_sum fun e he ↦ ?_
+        rw [← sum_filter, sum_const, nsmul_eq_mul]
+        exact mul_le_mul_of_nonneg_right (Nat.cast_le.mpr (hdeg e he)) (hy e)
+  have h₃ : ∑ v ∈ I, z v ≤ K' * (D * ∑ e ∈ B, y e) := by
+    refine (sum_le_sum (s := I) (fun v hv ↦ hs v hv F)).trans ?_
+    rw [← mul_sum]
+    exact mul_le_mul_of_nonneg_left hsum hK'
+  have h₄ : W.entropy μ A F ≤ K * ∑ e ∈ B, y e :=
+    (h F).trans (mul_le_mul_of_nonneg_left
+      (sum_le_sum_of_subset_of_nonneg hab fun e _ _ ↦ hy e) hK)
+  rw [add_mul, mul_assoc]
+  exact h₁.trans (add_le_add h₄ (h₂.trans h₃))
+
 /-- Bounded perturbation for conditional entropy tensorization. -/
 theorem Tensorizes.mul_factor {U : Weight E G} (h : U.Tensorizes μ A K) (hK : 0 ≤ K)
     {a r : ℝ} (ha : 0 < a) (hr : 0 ≤ r) {φ : C(E → G, ℝ)}

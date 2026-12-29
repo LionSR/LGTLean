@@ -4195,6 +4195,10 @@ Stage 11 (`mass_gap.md`, section 2). For a continuous positive class function of
 heat bath satisfies a Poincaré inequality on the full complex Gibbs `L²` space. The inverse gap
 is at most `32 R²` on any rectangle with any exterior and `64 R³` on any torus with both
 sides at least two (`LGT.PlanarChart.poincare_region`, `LGT.PlaquetteBounds.poincare_torus`).
+For positive continuous densities the relative entropy is bounded by the sum of
+the single-link conditional entropies times `17920 R² (1 + log R)²` in a rectangle and
+`33280 R³ (1 + log R)²` on a torus (`LGT.PlanarChart.tensorizes_region`,
+`LGT.PlaquetteBounds.tensorizes_torus`).
 For finite groups the same bounds hold for the matrix heat bath
 (`LGT.PlanarChart.hasHeatBathGap_region`, `LGT.hasHeatBathGap_torus_of_bounds`).
 The ground space on the torus is the line spanned by the square root of the weight
@@ -4231,7 +4235,9 @@ The ground space on the torus is the line spanned by the square root of the weig
   next interior link removes each nonterminal face, so the quadratic chain estimate
   applies (`Gauge/PlanarHeatBathGap.lean`). On the torus the path needs two extra links.
   Temporarily removing one face frees both and costs one factor `R` when restored
-  (`Gauge/TorusHeatBathGap.lean`).
+  (`Gauge/TorusHeatBathGap.lean`). For entropy, charge a star only when its last
+  link is inserted. Each link belongs to at most two such stars, including at the
+  seams (`LGT.HeatBath.Weight.Tensorizes.extend`).
 - Independent finite-volume estimates remain available in `Net/ConvolutionPower.lean`,
   `Net/ConditionalProjection.lean`, `Net/OverlapMixing.lean`, `Net/HeatBath.lean`,
   `Gauge/RectangleIntegration.lean` and `Gauge/PlanarChart.lean`. They include the

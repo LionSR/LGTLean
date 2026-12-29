@@ -250,62 +250,50 @@ private theorem seed_order (hM : 2 ≤ M) (hN : 2 ≤ N) :
           exact ⟨(M - 1, 0), by simp; omega, by omega⟩)
     exact ⟨f, mem_union_left _ hf, by rw [hut _ hf, heq]; omega, hT hf, hface⟩
 
-variable [CompactSpace G] [T2Space G] [SecondCountableTopology G]
-  [MeasurableSpace G] [BorelSpace G] (ν : Measure G) [IsProbabilityMeasure ν] [ν.IsHaarMeasure]
+/-! ### Completing the seed by periodic gauge stars -/
 
-private theorem poincare_seed (hM : 2 ≤ M) (hN : 2 ≤ N) :
-    (hw.torus M N).Poincare (fun _ ↦ ν) (hw.seed M N) (64 * r ^ 3) := by
-  let C := hw.chart (0 : ZMod M × ZMod N)
-  let I := (range M ×ˢ range N).erase (0, 0)
-  let U : Weight ((ZMod M × ZMod N) × Bool) G :=
-    ⟨∏ b ∈ I, C.factor hw.inv b, fun x ↦ by
-      rw [prod_apply]
-      exact prod_pos fun _ _ ↦ hw.pos _⟩
-  have hW (x) : (hw.torus M N).val x = C.factor hw.inv (0, 0) x * U.val x := by
-    rw [C.weight_eq]
-    have hr : C.rest x = 1 := rfl
-    rw [hr, one_mul]
-    change _ = _ * (∏ b ∈ I, C.factor hw.inv b) x
-    rw [prod_apply]
-    exact (mul_prod_erase (range M ×ˢ range N) (fun b ↦ C.factor hw.inv b x)
-      (a := (0, 0)) (by simp; omega)).symm
-  have hU : U.Poincare (fun _ ↦ ν) (hw.seed M N) (64 * r ^ 2) := by
-    obtain ⟨u, q, hu, hq, hinc, hnext⟩ := hw.seed_order hM hN
-    intro f
-    have h := U.energy_le_of_balanced_intervals (fun _ ↦ ν) _ u hu hw.one_le (d := 2) (by decide)
-      I q hq (u := 1) (fun _ ↦ one_pos) (Off.one _) (φ := C.factor hw.inv)
-      (one_mul _).symm (a := fun _ ↦ a) (fun _ _ ↦ hw.lower_pos)
-      (fun _ _ _ ↦ hw.inv.bounds _) ?_ ?_ f
-    · norm_num at h
-      exact h
-    · intro b hb
-      apply C.off_factor
-      refine disjoint_left.mpr fun e he hf ↦ ?_
-      obtain ⟨he, hbad⟩ := mem_filter.mp he
-      have := hinc b hb e he hf
-      omega
-    · rintro ⟨k, l⟩ hb h
-      obtain ⟨e, he, heq, hreg, hf⟩ := hnext _ hb h
-      simp only [I, mem_erase, mem_product, mem_range] at hb
-      exact ⟨e, he, heq, C.off_resample_factor hw.inv ν le_rfl le_rfl hb.2.1 hb.2.2 hreg hf⟩
-  rw [show 64 * r ^ 3 = r * (64 * r ^ 2) by ring]
-  exact hU.mul_factor (by positivity) hw.lower_pos (zero_le_one.trans hw.one_le)
-    (φ := C.factor hw.inv (0, 0)) (fun _ ↦ hw.inv.bounds _) hW
+private def star (v : ZMod M × ZMod N) :=
+  (hw.chart (v.1 - 1, v.2 - 1)).vertexStar 0 0
 
-/-- **Uniform heat-bath Poincaré inequality on a torus.** Each link is updated at rate
-one. The same constant works for every torus with both sides at least two and for every
-compact second countable Hausdorff gauge group. -/
-theorem poincare_torus (hM : 2 ≤ M) (hN : 2 ≤ N) :
-    (hw.torus M N).Poincare (fun _ ↦ ν) univ (64 * r ^ 3) := by
+private theorem star_eq (x : ZMod M) (y : ZMod N) :
+    hw.star (x, y) = {((x, y), false), ((x, y), true)} ∪
+        {((x - 1, y), false), ((x, y - 1), true)} := by
+  rw [star, (hw.chart _).vertexStar_eq]
+  simp [torusChart]
+
+private theorem card_stars_le_two (e : (ZMod M × ZMod N) × Bool) :
+    #{v : ZMod M × ZMod N | e ∈ hw.star v} ≤ 2 := by
+  have hc (p q : ZMod M × ZMod N) : #({p, q} : Finset _) ≤ 2 :=
+    (card_insert_le _ _).trans (by simp)
+  rcases e with ⟨⟨x, y⟩, _ | _⟩
+  · refine (card_le_card ?_).trans (hc (x, y) (x + 1, y))
+    rintro ⟨s, t⟩ h
+    simp only [mem_filter, mem_univ, true_and, star_eq, mem_union, mem_insert, mem_singleton,
+      Prod.mk.injEq, Bool.false_eq_true, and_true, and_false, or_false] at h
+    rcases h with ⟨rfl, rfl⟩ | ⟨h, rfl⟩
+    · simp
+    · simp [h]
+  · refine (card_le_card ?_).trans (hc (x, y) (x, y + 1))
+    rintro ⟨s, t⟩ h
+    simp only [mem_filter, mem_univ, true_and, star_eq, mem_union, mem_insert, mem_singleton,
+      Prod.mk.injEq, Bool.true_eq_false, and_true, and_false, false_or] at h
+    rcases h with ⟨rfl, rfl⟩ | ⟨rfl, h⟩
+    · simp
+    · simp [h]
+
+private theorem seed_closure {S : Finset ((ZMod M × ZMod N) × Bool)}
+    (hS : hw.seed M N ⊆ S) (hclose : ∀ v, ∀ e ∈ hw.star v, hw.star v ⊆ insert e S → e ∈ S) :
+    univ ⊆ S := by
   let C := hw.chart (0 : ZMod M × ZMod N)
-  have hK : 16 * r ^ 2 ≤ 64 * r ^ 3 :=
-    mul_le_mul (by norm_num) (pow_le_pow_right₀ hw.one_le (by decide : 2 ≤ 3))
-      (sq_nonneg _) (by norm_num)
-  have hp := C.poincare_extend_dualPath ν hw.inv (i₀ := 0) (j₀ := 0)
-    (A := {(0, false), (0, true)}) le_rfl le_rfl hK (hw.poincare_seed ν hM hN)
-  refine hp.extend (subset_univ _) ?_
-  intro S hS _ hs hmax
-  obtain ⟨hint, hseam⟩ := union_subset_iff.mp hS
+  obtain ⟨hp, hseam⟩ := union_subset_iff.mp hS
+  have hint : C.region 0 M 0 N ⊆ S := by
+    apply C.region_subset_of_dualPath hp
+    intro i j _ _ _ _
+    have he : hw.star ((i : ZMod M) + 1, (j : ZMod N) + 1) = C.vertexStar i j := by
+      rw [star_eq, C.vertexStar_eq]
+      simp [C, torusChart]
+    rw [← he]
+    exact hclose _
   have hh (x : ZMod M) (y : ZMod N) (hy : y ≠ 0) : ((x, y), false) ∈ S :=
     hint ((horizontal_mem_torusChart_region hw.central 0 _).mpr hy)
   have hv (x : ZMod M) (y : ZMod N) (hx : x ≠ 0) : ((x, y), true) ∈ S :=
@@ -314,13 +302,8 @@ theorem poincare_torus (hM : 2 ≤ M) (hN : 2 ≤ N) :
       (he : e ∈ ({((x, y), false), ((x, y), true)} : Finset _))
       (h₁ : ((x, y), false) ∈ insert e S) (h₂ : ((x, y), true) ∈ insert e S)
       (h₃ : ((x - 1, y), false) ∈ S) (h₄ : ((x, y - 1), true) ∈ S) : e ∈ S := by
-    let D := hw.chart (x - 1, y - 1)
-    have hstar : D.vertexStar 0 0 = {((x, y), false), ((x, y), true)} ∪
-        {((x - 1, y), false), ((x, y - 1), true)} := by
-      rw [D.vertexStar_eq]
-      simp [D, torusChart]
-    apply hmax e (mem_univ _)
-    apply D.poincare_insert_of_vertexStar hw.inv ν (i := 0) (j := 0) hM hN _ _ hK hs
+    have hstar := hw.star_eq x y
+    apply hclose (x, y) e
     · rw [hstar]
       exact mem_union_left _ he
     · rw [hstar, union_subset_iff, insert_subset_iff, insert_subset_iff, singleton_subset_iff,
@@ -351,6 +334,102 @@ theorem poincare_torus (hM : 2 ≤ M) (hN : 2 ≤ N) :
   · by_cases hx : x = 0
     · simpa [hx] using col y.val y.val_lt
     · exact hv _ _ hx
+
+variable [CompactSpace G] [T2Space G] [SecondCountableTopology G]
+  [MeasurableSpace G] [BorelSpace G] (ν : Measure G) [IsProbabilityMeasure ν] [ν.IsHaarMeasure]
+
+private theorem seed_estimates (hM : 2 ≤ M) (hN : 2 ≤ N) :
+    (hw.torus M N).Poincare (fun _ ↦ ν) (hw.seed M N) (64 * r ^ 3) ∧
+    (hw.torus M N).Tensorizes (fun _ ↦ ν) (hw.seed M N)
+      (30720 * r ^ 3 * (1 + Real.log r) ^ 2) := by
+  let C := hw.chart (0 : ZMod M × ZMod N)
+  let I := (range M ×ˢ range N).erase (0, 0)
+  let U : Weight ((ZMod M × ZMod N) × Bool) G :=
+    ⟨∏ b ∈ I, C.factor hw.inv b, fun x ↦ by
+      rw [prod_apply]
+      exact prod_pos fun _ _ ↦ hw.pos _⟩
+  have hW (x) : (hw.torus M N).val x = C.factor hw.inv (0, 0) x * U.val x := by
+    rw [C.weight_eq]
+    have hr : C.rest x = 1 := rfl
+    rw [hr, one_mul]
+    change _ = _ * (∏ b ∈ I, C.factor hw.inv b) x
+    rw [prod_apply]
+    exact (mul_prod_erase (range M ×ˢ range N) (fun b ↦ C.factor hw.inv b x)
+      (a := (0, 0)) (by simp; omega)).symm
+  obtain ⟨u, q, hu, hq, hinc, hnext⟩ := hw.seed_order hM hN
+  let A := hw.seed M N
+  have hs : ∀ b ∈ I, Off (A.filter fun e ↦ u e < 2 * q b ∨ 2 * q b + 2 < u e)
+      (C.factor hw.inv b) := by
+    intro b hb
+    apply C.off_factor
+    refine disjoint_left.mpr fun e he hf ↦ ?_
+    obtain ⟨he, hbad⟩ := mem_filter.mp he
+    have := hinc b hb e he hf
+    omega
+  have hbal : ∀ b ∈ I, 2 * q b + 2 ≤ A.sup u →
+      ∃ e ∈ A, u e = 2 * q b + 2 ∧ Off A (resample (fun _ ↦ ν) {e} (C.factor hw.inv b)) := by
+    rintro ⟨k, l⟩ hb h
+    obtain ⟨e, he, heq, hreg, hf⟩ := hnext _ hb h
+    simp only [I, mem_erase, mem_product, mem_range] at hb
+    exact ⟨e, he, heq, C.off_resample_factor hw.inv ν le_rfl le_rfl hb.2.1 hb.2.2 hreg hf⟩
+  have hr := zero_le_one.trans hw.one_le
+  constructor
+  · rw [show 64 * r ^ 3 = r * (64 * r ^ 2) by ring]
+    refine Weight.Poincare.mul_factor (U := U) ?_ (by positivity) hw.lower_pos hr
+      (φ := C.factor hw.inv (0, 0)) (fun _ ↦ hw.inv.bounds _) hW
+    intro f
+    have h := U.energy_le_of_balanced_intervals (fun _ ↦ ν) _ u hu hw.one_le (d := 2) (by decide)
+      I q hq (u := 1) (fun _ ↦ one_pos) (Off.one _) (φ := C.factor hw.inv)
+      (one_mul _).symm (a := fun _ ↦ a) (fun _ _ ↦ hw.lower_pos)
+      (fun _ _ _ ↦ hw.inv.bounds _) hs hbal f
+    norm_num at h
+    exact h
+  · rw [show 30720 * r ^ 3 * (1 + Real.log r) ^ 2 =
+      r * (15360 * (2 : ℕ) * r ^ 2 * (1 + Real.log r) ^ 2) by push_cast; ring]
+    refine Weight.Tensorizes.mul_factor (U := U) ?_ (by positivity) hw.lower_pos hr
+      (φ := C.factor hw.inv (0, 0)) (fun _ ↦ hw.inv.bounds _) hW
+    exact U.tensorizes_of_balanced_intervals (fun _ ↦ ν) _ u hu hw.one_le (d := 2) (by decide)
+      I q hq (u := 1) (fun _ ↦ one_pos) (Off.one _) (φ := C.factor hw.inv)
+      (one_mul _).symm (a := fun _ ↦ a) (fun _ _ ↦ hw.lower_pos)
+      (fun _ _ _ ↦ hw.inv.bounds _) hs hbal
+
+/-- **Uniform heat-bath Poincaré inequality on a torus.** Each link is updated at rate
+one. The same constant works for every torus with both sides at least two and for every
+compact second countable Hausdorff gauge group. -/
+theorem poincare_torus (hM : 2 ≤ M) (hN : 2 ≤ N) :
+    (hw.torus M N).Poincare (fun _ ↦ ν) univ (64 * r ^ 3) := by
+  have hK : 16 * r ^ 2 ≤ 64 * r ^ 3 :=
+    mul_le_mul (by norm_num) (pow_le_pow_right₀ hw.one_le (by decide : 2 ≤ 3))
+      (sq_nonneg _) (by norm_num)
+  refine Weight.extend_by_insert
+    (P := fun S ↦ (hw.torus M N).Poincare (fun _ ↦ ν) S (64 * r ^ 3))
+    (hw.seed_estimates ν hM hN).1 (subset_univ _) ?_
+  intro S hS _ hs hmax
+  refine hw.seed_closure hS ?_
+  intro v e he hm
+  exact hmax e (mem_univ _) ((hw.chart (v.1 - 1, v.2 - 1)).poincare_insert_of_vertexStar
+    hw.inv ν (i := 0) (j := 0) hM hN he hm hK hs)
+
+/-- **Uniform entropy tensorization on the torus.** For positive continuous densities
+relative to the Gibbs weight, the constant is at most `33280 r³ (1 + log r)²`. -/
+theorem tensorizes_torus (hM : 2 ≤ M) (hN : 2 ≤ N) :
+    (hw.torus M N).Tensorizes (fun _ ↦ ν) univ
+      (33280 * r ^ 3 * (1 + Real.log r) ^ 2) := by
+  have hr := hw.one_le
+  have hl := Real.log_nonneg hr
+  have h := (hw.seed_estimates ν hM hN).2
+  refine (h.extend (by positivity) (subset_univ _) univ hw.star (fun _ _ ↦ subset_univ _)
+    (K' := 1280 * r ^ 2 * (1 + 2 * Real.log r)) (by positivity)
+    (fun v _ ↦ (hw.chart (v.1 - 1, v.2 - 1)).tensorizes_vertexStar hw.inv ν
+      (i := 0) (j := 0) hM hN)
+    (fun v _ _ he _ hm ↦ (hw.chart (v.1 - 1, v.2 - 1)).entropy_insert_of_vertexStar
+      hw.inv ν (i := 0) (j := 0) hM hN he hm)
+    (D := 2) (fun e _ ↦ hw.card_stars_le_two e)
+    (fun _ hs hcl ↦ hw.seed_closure hs fun v ↦ hcl v (mem_univ _))).mono ?_
+  push_cast
+  have hy := mul_le_mul_of_nonneg_right (pow_le_pow_right₀ hr (by decide : 2 ≤ 3))
+    (_root_.sq_nonneg (1 + Real.log r))
+  nlinarith only [hy, _root_.sq_nonneg (r * Real.log r)]
 
 /-- The positive heat-bath generator on complex Gibbs `L²` on the torus has a simple
 ground state at zero, and its entire remaining spectrum lies above `1/(64 r³)`. -/
