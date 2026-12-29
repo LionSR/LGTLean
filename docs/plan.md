@@ -4228,7 +4228,9 @@ inverse gap at most `32 R³`, independently of the shape, exterior and compact g
 (`LGT.PlanarChart.poincare_region`, `Gauge/PlanarHeatBathBound.lean`). For every torus with
 both sides at least two, the inverse gap is at most `64 R⁴`. One missing plaquette frees
 both seam links and restoring it costs a single factor `R` (`LGT.PlaquetteBounds.poincare_torus`,
-`Gauge/TorusHeatBathBound.lean`).
+`Gauge/TorusHeatBathBound.lean`). On finite alphabets the real inequality for the uniform
+reference law and the complex matrix gap are equivalent by the ground-state transform
+(`LGT.HeatBath.Weight.poincare_iff_hasHeatBathGap`, `Net/HeatBathHamiltonian.lean`).
 
 The static potential at every coupling (`mass_gap.md`, section 6), an addition to Stage 16: if the
 gauge group contains the scalar phases, static charges on any finite lattice cost at least their
