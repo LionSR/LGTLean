@@ -4332,7 +4332,11 @@ The ground space on the torus is the line spanned by the square root of the weig
   containing an `m × n` rectangle of area `k ≥ 12`, assume
   `k π e √(1+β) exp(−β/4) ≤ 1/2`. For `1 ≤ b < 2` the gap is then at most
   `768 k (π e)² (1+β) exp(β (k (1−cos(2π/k)) − b))`
-  (`CircleHeatBath.gap_le_of_rectangle`).
+  (`CircleHeatBath.gap_le_of_rectangle`). Taking `b ↑ 2` and choosing a
+  rectangle gives an explicit **finite-area** upper bound for all aspect ratios
+  when `β ≥ 52` and `M N ≥ 12`, with both sides at least two
+  (`CircleHeatBath.gap_upper`). It is
+  `30720 (π e)² (1+β)² exp(max(1, 2π² β/(M N)) − 2β)`.
 - Independent finite-volume estimates remain available in `Net/ConvolutionPower.lean`,
   `Net/ConditionalProjection.lean`, `Net/OverlapMixing.lean`, `Net/HeatBath.lean`,
   `Gauge/RectangleIntegration.lean` and `Gauge/PlanarChart.lean`. They include the

@@ -341,4 +341,121 @@ theorem gap_le_of_rectangle (hβ : 0 ≤ β) (hb : 1 ≤ b) (hb' : b < 2)
   field_simp
   norm_num
 
+open Filter Topology
+
+/-- Let the cutoff approach the plaquette barrier. This does not require the
+discontinuous limiting charge itself to belong to the domain of the form. -/
+theorem gap_le_of_area (hβ : 0 ≤ β) (hM : 2 ≤ M) (hN : 2 ≤ N)
+    (hm : m ≤ M) (hn : n ≤ N) (hk : 12 ≤ m * n)
+    (h : (↑(m * n) : ℝ) * cost β * Real.exp (-(β / 4)) ≤ 1 / 2) :
+    gap ν M N hβ ≤ 768 * ↑(m * n) * cost β ^ 2 *
+      Real.exp (β * (twistCost (m * n) - 2)) := by
+  let f (a : ℝ) := 768 * ↑(m * n) * cost β ^ 2 * Real.exp (β * (twistCost (m * n) - a))
+  have hc : Continuous f := by unfold f; fun_prop
+  refine ge_of_tendsto (hc.continuousWithinAt (x := 2) (s := Set.Iio 2)) ?_
+  filter_upwards [Ioo_mem_nhdsLT (show (1 : ℝ) < 2 by norm_num)] with a ha
+  exact gap_le_of_rectangle ν hβ ha.1.le ha.2 hM hN hm hn hk h
+
+private theorem tail_estimate {k : ℕ} (hβ : 52 ≤ β) (hk : (k : ℝ) ≤ 40 * (β + 1)) :
+    (k : ℝ) * cost β * Real.exp (-(β / 4)) ≤ 1 / 2 := by
+  have hp : 0 ≤ β := by linarith
+  have hr : √(β + 1) ≤ (β + 1) / 7 := by
+    rw [Real.sqrt_le_iff]
+    constructor
+    · positivity
+    nlinarith [mul_nonneg (show 0 ≤ β - 48 by linarith) (show 0 ≤ β + 1 by positivity)]
+  have hc : π * Real.exp 1 ≤ 10 := by
+    nlinarith only [mul_le_mul pi_lt_d2.le Real.exp_one_lt_three.le (Real.exp_pos 1).le
+      (show 0 ≤ (3.15 : ℝ) by norm_num)]
+  have he : (800 / 7 : ℝ) * 53 ^ 2 ≤ Real.exp 13 := by
+    calc
+      _ ≤ (2.7 : ℝ) ^ 13 := by norm_num
+      _ ≤ Real.exp 1 ^ 13 := pow_le_pow_left₀ (by norm_num)
+        (by linarith [Real.exp_one_gt_d9]) _
+      _ = _ := by rw [← Real.exp_natCast_mul]; norm_num
+  let x := (β - 52) / 8
+  have hx : β + 1 ≤ 53 * Real.exp x := by
+    have h := Real.add_one_le_exp x
+    unfold x at *
+    linarith
+  rw [Real.exp_neg, ← div_eq_mul_inv, div_le_div_iff₀ (Real.exp_pos _) (by norm_num)]
+  calc
+    _ ≤ 40 * (β + 1) * (10 * ((β + 1) / 7)) * 2 :=
+      mul_le_mul_of_nonneg_right (mul_le_mul hk (mul_le_mul hc hr (by positivity) (by norm_num))
+        (cost_pos hp).le (by positivity)) (by norm_num)
+    _ = (800 / 7) * (β + 1) ^ 2 := by ring
+    _ ≤ (800 / 7) * (53 * Real.exp x) ^ 2 := mul_le_mul_of_nonneg_left
+      (pow_le_pow_left₀ (by positivity) hx 2) (by norm_num)
+    _ = (800 / 7) * 53 ^ 2 * Real.exp x ^ 2 := by ring
+    _ ≤ Real.exp 13 * Real.exp x ^ 2 := mul_le_mul_of_nonneg_right he (by positivity)
+    _ = _ := by rw [sq, ← Real.exp_add, ← Real.exp_add, one_mul]; congr 1; unfold x; ring
+
+private theorem select_size (A : ℕ) :
+    ∃ m n, m ≤ M ∧ n ≤ N ∧ min A (M * N) ≤ m * n ∧ m * n ≤ 2 * A := by
+  have hM : 0 < M := NeZero.pos _
+  have hN : 0 < N := NeZero.pos _
+  by_cases h : A ≤ N
+  · exact ⟨1, A, hM, h, by rw [one_mul]; exact min_le_left _ _, by omega⟩
+  have h₁ : A < (A / N + 1) * N := (Nat.div_lt_iff_lt_mul hN).mp (by omega)
+  have h₂ : (A / N + 1) * N ≤ 2 * A := by
+    rw [add_mul, one_mul]
+    have := Nat.div_mul_le_self A N
+    omega
+  rcases le_total M (A / N + 1) with h | h
+  · exact ⟨M, N, le_rfl, le_rfl, min_le_right _ _, (Nat.mul_le_mul_right _ h).trans h₂⟩
+  exact ⟨A / N + 1, N, h, le_rfl, (min_le_left _ _).trans h₁.le, h₂⟩
+
+/-- Choose a rectangle whose area is comparable to the smaller of the
+torus area and the inverse temperature. Its exponential cost is bounded by a
+constant when the physical area `M N / β` stays away from zero. -/
+theorem exists_rectangle (hβ : 52 ≤ β) (hV : 12 ≤ M * N) :
+    ∃ m n, m ≤ M ∧ n ≤ N ∧ 12 ≤ m * n ∧
+      (↑(m * n) : ℝ) ≤ 40 * (β + 1) ∧
+      (↑(m * n) : ℝ) * cost β * Real.exp (-(β / 4)) ≤ 1 / 2 ∧
+      β * twistCost (m * n) ≤ max 1 (2 * π ^ 2 * β / ↑(M * N)) := by
+  let A := 20 * ⌈β⌉₊
+  have hp : 0 ≤ β := by linarith
+  have ha : 20 * β ≤ (A : ℝ) := by
+    unfold A
+    push_cast
+    exact mul_le_mul_of_nonneg_left (Nat.le_ceil _) (by norm_num)
+  have hA : 12 ≤ A := by exact_mod_cast (show (12 : ℝ) ≤ A by linarith)
+  obtain ⟨m, n, hm, hn, hl, hu⟩ := select_size (M := M) (N := N) A
+  have hk : 12 ≤ m * n := (le_min hA hV).trans hl
+  have hk' : 0 < (↑(m * n) : ℝ) := Nat.cast_pos.mpr (by omega)
+  have h₁ : (↑(m * n) : ℝ) ≤ 40 * (β + 1) := by
+    have hc : (↑(m * n) : ℝ) ≤ 2 * ↑A := by exact_mod_cast hu
+    unfold A at hc
+    push_cast at hc ⊢
+    linarith [Nat.ceil_lt_add_one hp]
+  refine ⟨m, n, hm, hn, hk, h₁, tail_estimate hβ h₁, ?_⟩
+  refine (mul_le_mul_of_nonneg_left (twistCost_le (k := m * n) (by omega)) hp).trans ?_
+  rw [← mul_div_assoc, mul_comm β]
+  rcases le_total A (M * N) with ha' | ha'
+  · rw [min_eq_left ha'] at hl
+    refine le_max_of_le_left ?_
+    rw [div_le_iff₀ hk', one_mul]
+    exact (mul_le_mul_of_nonneg_right (show 2 * π ^ 2 ≤ 20 by
+      nlinarith [pi_pos, pi_lt_d2]) hp).trans (ha.trans (Nat.cast_le.mpr hl))
+  rw [min_eq_right ha'] at hl
+  exact le_max_of_le_right (div_le_div_of_nonneg_left (by positivity)
+    (Nat.cast_pos.mpr (by omega)) (Nat.cast_le.mpr hl))
+
+/-- **Polynomial prefactor at fixed or growing physical area.** The correction
+depends on the area in lattice units `M N`, uniformly over all aspect ratios.
+In particular the gap is `O((β+1)² exp(−2β))` for `M N ≥ c β` at fixed `c > 0`. -/
+theorem gap_upper (hβ : 0 ≤ β) (h : 52 ≤ β) (hM : 2 ≤ M) (hN : 2 ≤ N)
+    (hV : 12 ≤ M * N) :
+    gap ν M N hβ ≤ 30720 * (π * Real.exp 1) ^ 2 * (β + 1) ^ 2 *
+      Real.exp (max 1 (2 * π ^ 2 * β / ↑(M * N)) - 2 * β) := by
+  obtain ⟨m, n, hm, hn, hk, hu, he, ht⟩ := exists_rectangle h hV
+  refine (gap_le_of_area ν hβ hM hN hm hn hk he).trans ?_
+  refine mul_le_mul ?_ (Real.exp_le_exp.mpr (by linarith only [ht]))
+    (Real.exp_pos _).le (by positivity)
+  rw [cost_sq hβ]
+  calc
+    _ ≤ 768 * (40 * (β + 1)) * ((π * Real.exp 1) ^ 2 * (β + 1)) :=
+      mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hu (by norm_num)) (by positivity)
+    _ = _ := by ring
+
 end LGT.CircleHeatBath
