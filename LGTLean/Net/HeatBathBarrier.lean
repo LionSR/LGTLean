@@ -231,7 +231,79 @@ theorem resample_ge_of_near (hV : IsOpen V) (hm : #A ≤ m) {f : C(E → G, ℝ)
       exact hz e he
     _ ≤ _ := setIntegral_le_integral hi (.of_forall fun _ ↦ hf _)
 
+/-- A uniform estimate of a block partition function. The exterior contribution
+`H` is unchanged by the update. The action `d` inside the block is nonnegative
+and can be reduced to `s` with the boundary fixed. A global modulus for changes
+of `D` suffices if all changes in this block are changes of `d`. -/
+theorem resample_of_fillings {D d : (E → G) → ℝ} {f H : C(E → G, ℝ)}
+    {β δ s ε : ℝ} (hβ : 0 ≤ β) (hf : ∀ x, f x = Real.exp (β * (H x - d x)))
+    (hH : Off A H) (hd : ∀ x, 0 ≤ d x)
+    (hdiff : ∀ x y, AgreeOff A x y → D x - D y = d x - d y)
+    (hfill : ∀ x, ∃ y, AgreeOff A x y ∧ d y ≤ s)
+    (hV : IsOpen V) (h1 : (1 : G) ∈ V) (hm : #A ≤ m)
+    (hδ : 0 ≤ δ) (he : m * δ ≤ ε) (hvar : SmallChanges D V δ) (x : E → G) :
+    let l := ν.real V ^ m * Real.exp (β * (H x - (s + ε)))
+    l ≤ resample (fun _ ↦ ν) A f x ∧
+      resample (fun _ ↦ ν) A f x ≤ ((ν.real V ^ m)⁻¹ * Real.exp (β * (s + ε))) * l := by
+  have hp : 0 < ν.real V :=
+    ENNReal.toReal_pos (hV.measure_pos ν ⟨1, h1⟩).ne' (measure_ne_top _ _)
+  constructor
+  · obtain ⟨y, hy, hcost⟩ := hfill x
+    have hf₀ : 0 ≤ f := fun x ↦ show 0 ≤ f x by rw [hf]; positivity
+    refine resample_ge_of_near ν hV hm hf₀ hy (Real.exp_pos _).le ?_
+    intro z hz hv
+    have hb := (le_abs_self _).trans ((hvar.block hz hv).trans
+      ((mul_le_mul_of_nonneg_right (Nat.cast_le.mpr hm) hδ).trans he))
+    rw [hdiff z y hz.symm] at hb
+    have hh : H z = H x := hH (hy.trans hz).symm
+    rw [hf, hh, Real.exp_le_exp]
+    exact mul_le_mul_of_nonneg_left (by linarith only [hb, hcost]) hβ
+  · let g : C(E → G, ℝ) := ⟨fun x ↦ Real.exp (β * H x),
+      (continuous_const.mul H.continuous).rexp⟩
+    have hg : Off A g := fun _ _ h ↦ congrArg (fun t ↦ Real.exp (β * t)) (hH h)
+    have hc : f ≤ g := fun y ↦ show f y ≤ Real.exp (β * H y) by
+      rw [hf, Real.exp_le_exp]
+      exact mul_le_mul_of_nonneg_left (sub_le_self _ (hd y)) hβ
+    have hr := resample_mono (fun _ ↦ ν) A hc x
+    rw [resample_fixed _ hg] at hr
+    refine hr.trans_eq ?_
+    rw [mul_mul_mul_comm, inv_mul_cancel₀ (pow_ne_zero _ hp.ne'), one_mul, ← Real.exp_add]
+    change Real.exp (β * H x) = _
+    congr 1
+    ring
+
 namespace Weight
+
+/-- An integrated density is approximately constant on the extra coordinates
+`B` when a bounded-cost filling is possible in `A` for every boundary value
+and the exterior action ignores both regions. -/
+theorem marginal_cut_of_fillings {W : Weight E G} {D d : (E → G) → ℝ}
+    {β c δ s ε : ℝ} (hβ : 0 ≤ β) (hW : ∀ x, W.val x = Real.exp (β * (c - D x)))
+    (hD : Continuous D) (hd : Continuous d) (hd₀ : ∀ x, 0 ≤ d x)
+    (hoff : ∀ x y, AgreeOff (B ∪ A) x y → D x - d x = D y - d y)
+    (hfill : ∀ x, ∃ y, AgreeOff A x y ∧ d y ≤ s)
+    (hV : IsOpen V) (h1 : (1 : G) ∈ V) (hm : #A ≤ m)
+    (hδ : 0 ≤ δ) (he : m * δ ≤ ε) (hvar : SmallChanges D V δ) :
+    (W.marginal (fun _ ↦ ν) A).Cut B B ((ν.real V ^ m)⁻¹ * Real.exp (β * (s + ε))) := by
+  let H : C(E → G, ℝ) := ⟨fun x ↦ c - (D x - d x), continuous_const.sub (hD.sub hd)⟩
+  have hH : Off (B ∪ A) H := fun x y h ↦ congrArg (c - ·) (hoff x y h)
+  have hf (x) : W.val x = Real.exp (β * (H x - d x)) := by
+    rw [hW, show H x - d x = c - D x by change c - (D x - d x) - d x = _; ring]
+  have hdiff (x y) (h : AgreeOff A x y) : D x - D y = d x - d y := by
+    linarith only [hoff x y (h.mono subset_union_right)]
+  have hp : 0 < ν.real V :=
+    ENNReal.toReal_pos (hV.measure_pos ν ⟨1, h1⟩).ne' (measure_ne_top _ _)
+  let F : Weight E G :=
+    ⟨⟨fun x ↦ ν.real V ^ m * Real.exp (β * (H x - (s + ε))),
+      continuous_const.mul (continuous_const.mul (H.continuous.sub continuous_const)).rexp⟩,
+      fun _ ↦ mul_pos (pow_pos hp _) (Real.exp_pos _)⟩
+  have hF : Off B F.val := fun _ _ h ↦ congrArg
+    (fun t ↦ ν.real V ^ m * Real.exp (β * (t - (s + ε)))) (hH.subset subset_union_left h)
+  let I : Weight E G := ⟨1, fun _ ↦ one_pos⟩
+  refine ⟨F, I, hF, Off.one _, fun x ↦ ?_⟩
+  rw [show I.val x = 1 from rfl, mul_one]
+  exact resample_of_fillings ν hβ hf (hH.subset subset_union_right) hd₀ hdiff
+    hfill hV h1 hm hδ he hvar x
 
 variable (W : Weight E G) {D : (E → G) → ℝ} {F : C(E → G, ℝ)}
   {β c b ε δ L d : ℝ}

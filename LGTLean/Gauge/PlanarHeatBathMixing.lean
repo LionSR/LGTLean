@@ -252,37 +252,19 @@ theorem stripRatio_of_fillings (hβ : 0 ≤ β)
     (hδ : 0 ≤ δ) (he : k * δ ≤ ε) (hvar : SmallChanges (C.total u) V δ) :
     C.StripRatio hw ν k ((ν.real V ^ k)⁻¹ * Real.exp (β * (s + ε))) := by
   intro i j hi hj
-  let A := C.strip i j k
-  let F := ∏ b ∈ ({i} : Finset ℕ) ×ˢ Ico j (j + k), C.factor hw b
-  have hf (x) : F x = Real.exp (β * (k * c - C.stripSum u x i j k)) :=
-    C.strip_product hw hw' x i j k
+  let H : C(E → G, ℝ) := ContinuousMap.const _ (k * c)
+  let d (x) := C.stripSum u x i j k
   have hp : 0 < ν.real V :=
     ENNReal.toReal_pos (hV.measure_pos ν ⟨1, h1⟩).ne' (measure_ne_top _ _)
   refine ⟨ν.real V ^ k * Real.exp (β * (k * c - (s + ε))), by positivity, ?_⟩
+  refine resample_of_fillings ν (H := H) (d := d) hβ
+    (fun x ↦ C.strip_product hw hw' x i j k) (fun _ _ _ ↦ rfl)
+    (fun _ ↦ sum_nonneg fun _ _ ↦ hu₀ _)
+    (fun _ _ h ↦ C.total_sub_of_strip hi hj u h) ?_
+    hV h1 (C.strip_card i j k) hδ he hvar
   intro x
-  constructor
-  · obtain ⟨l, hl, hprod, hcost⟩ := hfill (C.stripHol x i j k)
-    obtain ⟨y, hy, hfy⟩ := C.fill_strip hi hj x l hl hprod
-    have hF : 0 ≤ F := fun x ↦ show 0 ≤ F x by rw [hf]; positivity
-    refine resample_ge_of_near ν hV (C.strip_card i j k) hF hy (Real.exp_pos _).le ?_
-    intro z hz hv
-    have hd := (le_abs_self _).trans ((hvar.block hz hv).trans
-      ((mul_le_mul_of_nonneg_right (Nat.cast_le.mpr (C.strip_card i j k)) hδ).trans he))
-    rw [C.total_sub_of_strip hi hj u hz.symm, hfy u hu] at hd
-    rw [hf, Real.exp_le_exp]
-    exact mul_le_mul_of_nonneg_left (by linarith) hβ
-  · have hc : F ≤ Real.exp (β * (k * c)) • (1 : C(E → G, ℝ)) := by
-      intro y
-      change F y ≤ _ * (1 : ℝ)
-      rw [mul_one, hf, Real.exp_le_exp]
-      exact mul_le_mul_of_nonneg_left (sub_le_self _ (sum_nonneg fun _ _ ↦ hu₀ _)) hβ
-    have hr := resample_mono (fun _ ↦ ν) A hc x
-    rw [map_smul, resample_fixed _ (Off.one _)] at hr
-    change resample (fun _ ↦ ν) A F x ≤ Real.exp (β * (k * c)) * 1 at hr
-    rw [mul_one] at hr
-    refine hr.trans_eq ?_
-    rw [mul_mul_mul_comm, inv_mul_cancel₀ (pow_ne_zero _ hp.ne'), one_mul, ← Real.exp_add]
-    congr 1
-    ring
+  obtain ⟨l, hl, hprod, hcost⟩ := hfill (C.stripHol x i j k)
+  obtain ⟨y, hy, hfy⟩ := C.fill_strip hi hj x l hl hprod
+  exact ⟨y, hy, (hfy u hu).le.trans hcost⟩
 
 end LGT.PlanarChart

@@ -4217,6 +4217,8 @@ The ground space on the torus is the line spanned by the square root of the weig
   partition function then determines `q`. The inverse-gap bound on the path is
   `32 (4 k + 1) q R` (`Gauge/PlanarHeatBathMixing.lean`). Cheap fillings give
   explicit estimates on `q` by integration over a fixed Haar neighbourhood.
+  The same estimate applies to any block whose exterior action ignores the
+  target spins (`LGT.HeatBath.Weight.marginal_cut_of_fillings`).
 - A transitive local symmetry inserts one site at the maximum of the inverse gaps of the
   previous region and the support (`LGT.HeatBath.Weight.Symmetry.poincare_insert`,
   `Net/HeatBathSymmetry.lean`). If a symmetry splits into `n` small transformations
