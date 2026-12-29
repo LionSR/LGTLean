@@ -294,9 +294,11 @@ import LGTLean.Examples.GaussLawCode
 import LGTLean.Examples.GaussianOverlap
 import LGTLean.Examples.GlueballAxisSymmetry
 import LGTLean.Examples.GlueballBand
+import LGTLean.Examples.GlueballBandThree
 import LGTLean.Examples.GlueballCubicLattice
 import LGTLean.Examples.GlueballCubicLevels
 import LGTLean.Examples.GlueballDispersion
+import LGTLean.Examples.GlueballFormThree
 import LGTLean.Examples.GlueballHopping
 import LGTLean.Examples.GlueballInfiniteDispersion
 import LGTLean.Examples.GlueballInfiniteSecondOrder
@@ -3135,6 +3137,7 @@ import LGTLean.Reduction.BandCovariance
 import LGTLean.Reduction.BandFrame
 import LGTLean.Reduction.BandGraph
 import LGTLean.Reduction.BandLocality
+import LGTLean.Reduction.BandMatching
 import LGTLean.Reduction.BandResolvent
 import LGTLean.Reduction.BandSpan
 import LGTLean.Reduction.BlochFrame

@@ -176,7 +176,7 @@ theorem IsLinkBasis.resolventForm_disjoint_three (hL : 3 ≤ L) {i r : Plaquette
     ring
 
 /-- At a parallel common edge the antisymmetric and symmetric channels
-have weights 1/3 and 2/3 and energy differences 4 and 6. -/
+have weights 1/3 and 2/3 and energy differences 4a and 6a. -/
 theorem IsLinkBasis.resolventForm_parallel_three (hL : 3 ≤ L) {i r : PlaquetteIndex L D × Bool}
     (hir : i.1 ≠ r.1) {e : (Fin D → ZMod L) × Fin D}
     (he : (hypercubicSquares L D i.1).2.links ∩ (hypercubicSquares L D r.1).2.links = {e})
@@ -202,7 +202,7 @@ theorem IsLinkBasis.resolventForm_parallel_three (hL : 3 ≤ L) {i r : Plaquette
     ring
 
 /-- At an antiparallel common edge the trivial and adjoint channels
-have weights 1/9 and 8/9 and energy differences 8/3 and 17/3. -/
+have weights 1/9 and 8/9 and energy differences 8a/3 and 17a/3. -/
 theorem IsLinkBasis.resolventForm_opposite_three (hL : 3 ≤ L) {i r : PlaquetteIndex L D × Bool}
     (hir : i.1 ≠ r.1) {e : (Fin D → ZMod L) × Fin D}
     (he : (hypercubicSquares L D i.1).2.links ∩ (hypercubicSquares L D r.1).2.links = {e})
