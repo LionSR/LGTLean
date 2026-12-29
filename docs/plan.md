@@ -4535,6 +4535,14 @@ The ground space on the torus is the line spanned by the square root of the weig
   `m(f(π/m)−f(0)) − π f′₊(0)`. This is an iterated limit for the rates
   (`Net/ConvexPhase.lean`, `Gauge/PhaseDepth.lean`,
   `AngleModel.ConvexPhase.tendsto_slipDepth`, `Lattice.tendsto_log_phase_rates`).
+- `Net/ActivationStability` transfers the jump and angular exponents
+  separately whenever the normalized log density converges uniformly
+  modulo scalar shifts. `Examples/VillainActivation` proves a sharp
+  multiplicative comparison with the squared-geodesic weight. For the
+  periodized U(1) Gaussian on a fixed periodic lattice of area `n ≥ 4`,
+  the heat-bath barrier is `π²(n−4)²/(4n(n−2))` and the angular barrier
+  is `π²(n−2)²/(2n(n−1))`. The graph result permits arbitrary background
+  phases. The loss of this comparison grows exponentially with volume.
 - Independent finite-volume estimates remain available in `Net/ConvolutionPower.lean`,
   `Net/ConditionalProjection.lean`, `Net/OverlapMixing.lean`, `Net/HeatBath.lean`,
   `Gauge/RectangleIntegration.lean` and `Gauge/PlanarChart.lean`. They include the

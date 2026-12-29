@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Gauge.CircleDivergence
+import LGTLean.Net.ActivationStability
 import LGTLean.Net.ContinuousDepth
 import LGTLean.Net.ConvexPhase
 
@@ -46,6 +47,32 @@ def phaseAction (hf : ConvexPhase f) : C(E → Circle, ℝ) where
   continuous_toFun := continuous_finsetSum _ fun v _ ↦ hf.continuous.comp
     (continuous_arccos.comp (Complex.continuous_re.comp
       (continuous_subtypeVal.comp (Λ.continuous_phaseField Q v))))
+
+/-- The product density for one positive continuous weight per vertex. -/
+def phaseWeight (w : Circle → ℝ) (hc : Continuous w) (hw : ∀ z, 0 < w z) :
+    Weight E Circle where
+  val := ⟨fun x ↦ ∏ v, w (Λ.phaseField Q x v),
+    continuous_finsetProd _ fun v _ ↦ hc.comp (Λ.continuous_phaseField Q v)⟩
+  pos _ := prod_pos fun _ _ ↦ hw _
+
+/-- A bounded factor at each vertex is subexponential for a fixed finite graph. -/
+theorem scales_of_phase_product (hf : ConvexPhase f) {ι : Type*} {l : Filter ι}
+    {β : ι → ℝ} {W : ι → Weight E Circle} {w : ι → Circle → ℝ} {B : ℝ}
+    (hb : Tendsto β l atTop)
+    (hw : ∀ᶠ i in l, ∀ x, (W i).val x = ∏ v, w i (Λ.phaseField Q x v))
+    (he : ∀ᶠ i in l, ∀ z, exp (β i * -phaseCost f z) ≤ w i z ∧
+      w i z ≤ B * exp (β i * -phaseCost f z)) :
+    Scales (Λ.phaseAction Q hf) β W l := by
+  apply Scales.of_bounded hb (C := B ^ Fintype.card V)
+  filter_upwards [hw, he] with i hi h
+  refine ⟨0, fun x ↦ ?_⟩
+  rw [hi, zero_sub]
+  change exp (β i * -∑ v, phaseCost f (Λ.phaseField Q x v)) ≤ _ ∧ _
+  simp only [phaseAction, ContinuousMap.coe_mk, ← sum_neg_distrib, mul_sum, exp_sum]
+  refine ⟨prod_le_prod₀ (fun _ _ ↦ (exp_pos _).le) (fun _ _ ↦ (h _).1), ?_⟩
+  refine (prod_le_prod₀ (fun _ _ ↦ (exp_pos _).le.trans (h _).1)
+    (fun _ _ ↦ (h _).2)).trans_eq ?_
+  rw [prod_mul_distrib, prod_const, card_univ]
 
 /-- Sum of the principal arguments. It is a real-valued lift of the fixed total phase. -/
 def phaseSum (x : E → Circle) : ℝ := ∑ v, (Λ.phaseField Q x v : ℂ).arg
@@ -555,12 +582,12 @@ Set `θ = 0` for tensorization and `θ = 1` for modified log-Sobolev.
 Both angular rates may use any class containing observables of the
 vertex phases, closed under addition of constants. The background
 and graph are fixed as the coupling tends to infinity. -/
-theorem tendsto_log_phase_rates [DecidableEq E]
+theorem tendsto_log_phase_rates_of_scales [DecidableEq E]
     (p : ∀ v, Λ.Path v r) (hf : ConvexPhase f) (hn : 4 ≤ Fintype.card V)
     (hQ : ∏ v, Q v = Circle.exp Φ) (hΦ : |Φ| ≤ π)
     (ν : Measure Circle) [ν.IsHaarMeasure] [IsProbabilityMeasure ν]
     {ι : Type*} {l : Filter ι} {β : ι → ℝ} {W : ι → Weight E Circle}
-    (hb : Tendsto β l atTop) (hw : ∀ᶠ i in l, ∃ c, Law (Λ.phaseAction Q hf) (β i) c (W i))
+    (hb : Tendsto β l atTop) (hw : Scales (Λ.phaseAction Q hf) β W l)
     {θ : ℝ} (hθ : 0 ≤ θ) {S : ι → Set C(E → Circle, ℝ)}
     (hS : ∀ᶠ i in l, fiberTests (Λ.phaseField Q) ⊆ S i)
     (hs : ∀ᶠ i in l, ∀ f ∈ S i, ∀ c, ContinuousMap.const _ c + f ∈ S i) :
@@ -583,7 +610,25 @@ theorem tendsto_log_phase_rates [DecidableEq E]
   dsimp only
   rw [← depth_phaseAction p hf hn hQ hΦ hz,
     ← continuousDepth_phaseAction p hf (by omega) hQ hΦ hz]
-  exact ⟨tendsto_log_gap _ hmin hb hw, tendsto_log_entropyRate _ hmin hb hw hθ,
-    h.tendsto_log_gradient_gap ν hb hw hS, h.tendsto_log_gradient_entropy ν hb hw hS hs⟩
+  obtain ⟨h₁, h₂⟩ := hw.tendsto_log_jump_rates (fun _ ↦ ν) hb hmin hθ
+  exact ⟨h₁, h₂, hw.tendsto_log_angular_rates ν hb h hS hs⟩
+
+/-- The exact Boltzmann case. -/
+theorem tendsto_log_phase_rates [DecidableEq E]
+    (p : ∀ v, Λ.Path v r) (hf : ConvexPhase f) (hn : 4 ≤ Fintype.card V)
+    (hQ : ∏ v, Q v = Circle.exp Φ) (hΦ : |Φ| ≤ π)
+    (ν : Measure Circle) [ν.IsHaarMeasure] [IsProbabilityMeasure ν]
+    {ι : Type*} {l : Filter ι} {β : ι → ℝ} {W : ι → Weight E Circle}
+    (hb : Tendsto β l atTop) (hw : ∀ᶠ i in l, ∃ c, Law (Λ.phaseAction Q hf) (β i) c (W i))
+    {θ : ℝ} (hθ : 0 ≤ θ) {S : ι → Set C(E → Circle, ℝ)}
+    (hS : ∀ᶠ i in l, fiberTests (Λ.phaseField Q) ⊆ S i)
+    (hs : ∀ᶠ i in l, ∀ f ∈ S i, ∀ c, ContinuousMap.const _ c + f ∈ S i) :
+    let j := 𝓝 (-slipDepth f (Fintype.card V) 2 Φ)
+    let g := 𝓝 (-slipDepth f (Fintype.card V) 1 Φ)
+    Tendsto (fun i ↦ Real.log ((W i).gapL2 (fun _ ↦ ν)) / β i) l j ∧
+    Tendsto (fun i ↦ Real.log ((W i).entropyRate (fun _ ↦ ν) univ θ) / β i) l j ∧
+    Tendsto (fun i ↦ Real.log ((W i).gradientGap ν (S i)) / β i) l g ∧
+    Tendsto (fun i ↦ Real.log ((W i).gradientEntropyRate ν (S i)) / β i) l g := by
+  exact tendsto_log_phase_rates_of_scales p hf hn hQ hΦ ν hb (Scales.of_law hb hw) hθ hS hs
 
 end LGT.Lattice

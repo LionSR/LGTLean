@@ -924,6 +924,7 @@ import LGTLean.Examples.U1Square
 import LGTLean.Examples.UnitaryGauge
 import LGTLean.Examples.UnitaryLogarithm
 import LGTLean.Examples.VacuumAreaLawTorus
+import LGTLean.Examples.VillainActivation
 import LGTLean.Examples.VillainApproximation
 import LGTLean.Examples.WegnerDual.BlockTerms
 import LGTLean.Examples.WegnerDual.Blocks
@@ -1992,6 +1993,7 @@ import LGTLean.Models.Z2Stark.PowerProtection
 import LGTLean.Models.Z2Stark.ProductState
 import LGTLean.Models.Z2Stark.Resonance
 import LGTLean.Models.Z2Stark.TranslationLimit
+import LGTLean.Net.ActivationStability
 import LGTLean.Net.Adjoint
 import LGTLean.Net.AlgebraEntropy
 import LGTLean.Net.AlgebraEntropyLower
