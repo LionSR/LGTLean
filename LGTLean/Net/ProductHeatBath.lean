@@ -313,21 +313,32 @@ omit [DecidableEq E] [T2Space G] in
 
 @[simp] theorem energy_empty (f : C(E → G, ℝ)) : W.energy μ ∅ f = 0 := by simp [energy]
 
-theorem orthogonal (f : C(E → G, ℝ)) {g : C(E → G, ℝ)} (hg : Off A g) :
-    mean μ (W.val * ((f - W.proj μ A f) * g)) = 0 := by
-  rw [← mean_resample μ A, show W.val * ((f - W.proj μ A f) * g) =
+theorem resample_orthogonal (f : C(E → G, ℝ)) {g : C(E → G, ℝ)} (hg : Off A g) :
+    resample μ A (W.val * ((f - W.proj μ A f) * g)) = 0 := by
+  rw [show W.val * ((f - W.proj μ A f) * g) =
       g * (W.val * f - W.val * W.proj μ A f) by ring,
-    resample_mul μ hg, map_sub, resample_proj, sub_self, mul_zero, map_zero]
+    resample_mul μ hg, map_sub, resample_proj, sub_self, mul_zero]
 
-/-- The projection minimizes the error among observables off the region. -/
-theorem pythagoras (f : C(E → G, ℝ)) {g : C(E → G, ℝ)} (hg : Off A g) :
-    W.energy μ A f + W.sq μ (W.proj μ A f - g) = W.sq μ (f - g) := by
-  have h := W.orthogonal μ f ((W.proj_off μ A f).sub hg)
-  rw [energy, sq, sq, sq, show W.val * (f - g) ^ 2 =
+/-- Pointwise conditional Pythagoras, before integrating over the exterior. -/
+theorem resample_pythagoras (f : C(E → G, ℝ)) {g : C(E → G, ℝ)} (hg : Off A g) :
+    resample μ A (W.val * (f - W.proj μ A f) ^ 2) +
+      resample μ A (W.val * (W.proj μ A f - g) ^ 2) = resample μ A (W.val * (f - g) ^ 2) := by
+  have h := W.resample_orthogonal μ f ((W.proj_off μ A f).sub hg)
+  rw [show W.val * (f - g) ^ 2 =
     W.val * (f - W.proj μ A f) ^ 2 + W.val * (W.proj μ A f - g) ^ 2 +
       (W.val * ((f - W.proj μ A f) * (W.proj μ A f - g)) +
        W.val * ((f - W.proj μ A f) * (W.proj μ A f - g))) by ring,
     map_add, map_add, map_add, h, add_zero, add_zero]
+
+theorem orthogonal (f : C(E → G, ℝ)) {g : C(E → G, ℝ)} (hg : Off A g) :
+    mean μ (W.val * ((f - W.proj μ A f) * g)) = 0 := by
+  rw [← mean_resample μ A, W.resample_orthogonal μ f hg, map_zero]
+
+/-- The projection minimizes the error among observables off the region. -/
+theorem pythagoras (f : C(E → G, ℝ)) {g : C(E → G, ℝ)} (hg : Off A g) :
+    W.energy μ A f + W.sq μ (W.proj μ A f - g) = W.sq μ (f - g) := by
+  simpa only [energy, sq, map_add, mean_resample] using
+    congrArg (mean μ) (W.resample_pythagoras μ f hg)
 
 theorem energy_le (f : C(E → G, ℝ)) {g : C(E → G, ℝ)} (hg : Off A g) :
     W.energy μ A f ≤ W.sq μ (f - g) :=

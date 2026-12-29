@@ -103,6 +103,31 @@ theorem mass_le_mass {U : Weight E G} (h : ∀ x, W.val x ≤ U.val x) (hg : 0 �
     W.mass μ g ≤ U.mass μ g :=
   mean_mono μ (mul_le_mul_of_nonneg_right (show W.val ≤ U.val from h) hg)
 
+/-- Transfer a weighted one-site estimate. Each fixed exterior may use its
+own centering constant. No regularity or measurable selection of these
+constants is needed. -/
+theorem energy_le_sq_of_oneSite {e : E}
+    (hsite : ∀ x, ∃ c : ℝ,
+      (∫ t, W.val (Function.update x e t) * (f (Function.update x e t) - c) ^ 2 ∂μ e) ≤
+      K * ∫ t, W.val (Function.update x e t) * g (Function.update x e t) ^ 2 ∂μ e) :
+    W.energy μ {e} f ≤ K * W.sq μ g := by
+  rw [energy, sq, sq, ← mean_resample μ {e}, ← mean_resample μ {e} (W.val * g ^ 2),
+    ← smul_eq_mul K, ← map_smul]
+  apply mean_mono μ
+  intro x
+  obtain ⟨c, hc⟩ := hsite x
+  let u : C(E → G, ℝ) := ContinuousMap.const _ c
+  have hu : Off {e} u := fun _ _ _ ↦ rfl
+  have hpos : 0 ≤ resample μ {e} (W.val * (W.proj μ {e} f - u) ^ 2) := by
+    refine (map_zero (resample μ {e})).symm.le.trans (resample_mono μ _ fun y ↦ ?_)
+    exact mul_nonneg (W.pos y).le (_root_.sq_nonneg _)
+  refine (le_add_of_nonneg_right (hpos x)).trans ?_
+  refine le_trans (le_of_eq (congrArg (fun p : C(E → G, ℝ) ↦ p x)
+    (W.resample_pythagoras μ f hu))) ?_
+  change resample μ {e} (W.val * (f - u) ^ 2) x ≤ K * resample μ {e} (W.val * g ^ 2) x
+  rw [resample_singleton, resample_singleton]
+  exact hc
+
 /-- A one-site variance estimate transfers at the local ratio. In `Cut {e} {e} r`
 both comparison factors are independent of site `e`. -/
 theorem Cut.energy_le_mass {e : E} (h : W.Cut {e} {e} r) (hr : 0 ≤ r) (hg : 0 ≤ g)
