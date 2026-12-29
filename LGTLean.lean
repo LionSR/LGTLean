@@ -954,6 +954,7 @@ import LGTLean.Examples.Z2Square.AbelianComparison
 import LGTLean.Examples.Z2Square.BoxDecay
 import LGTLean.Examples.Z2Square.CellCorrelation
 import LGTLean.Examples.Z2Square.ChargeEnergy
+import LGTLean.Examples.Z2Square.ChargeFrustration
 import LGTLean.Examples.Z2Square.ChargeGap
 import LGTLean.Examples.Z2Square.ChargeLevels
 import LGTLean.Examples.Z2Square.ChargeLimit
@@ -2738,6 +2739,7 @@ import LGTLean.Net.SeamCluster
 import LGTLean.Net.SeamEnergy
 import LGTLean.Net.SectorDecomposition
 import LGTLean.Net.SectorEntropy
+import LGTLean.Net.SectorMaximum
 import LGTLean.Net.SectorSeparator
 import LGTLean.Net.SectorTrial
 import LGTLean.Net.SemiboundedSelfAdjoint
