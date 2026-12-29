@@ -4404,6 +4404,14 @@ The ground space on the torus is the line spanned by the square root of the weig
   `15360 (2c+d) q b (1+log q)(1+log r)`
   (`Weight.tensorizes_of_order_of_marginal`). Smoothing and contraction
   both use the marginal ratio. This includes the original estimate at `c = 0`.
+  Overlapping regions combine by the same marginal-cut argument as for
+  variance (`Tensorizes.union_of_marginal`). Hellinger distance contracts
+  under conditional expectation (`Weight.root_distance_cond_le`), so a
+  transitive orbit controls the Hellinger error in an entropy increment.
+  Small rotations on a support of size `m` with `n` steps and partial ratio
+  `L` cost `2 + 64 (1 + 2 log r) n² m L` times the sum of single-site
+  entropies on the support for local ratio `r`
+  (`Symmetry.entropy_insert_of_smallSteps`).
 - Independent finite-volume estimates remain available in `Net/ConvolutionPower.lean`,
   `Net/ConditionalProjection.lean`, `Net/OverlapMixing.lean`, `Net/HeatBath.lean`,
   `Gauge/RectangleIntegration.lean` and `Gauge/PlanarChart.lean`. They include the

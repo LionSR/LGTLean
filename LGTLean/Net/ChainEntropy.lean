@@ -102,11 +102,24 @@ variable {E G : Type*} [TopologicalSpace G] [DecidableEq E] [Fintype E]
   (μ : E → Measure G) [∀ e, IsProbabilityMeasure (μ e)] {W : Weight E G}
   {A B : Finset E} {r b : ℝ} {T : ℕ → Finset E} {d : ℕ}
 
-/-- One asymmetric bisection. The coefficient two multiplies only one subinterval,
-so it is advantageous to make that subinterval shorter. -/
-private theorem Cut.entropy_split (h : W.Cut B A r) (hr : 1 ≤ r) (F : Weight E G) :
+omit [DecidableEq E] [T2Space G] in
+/-- Local entropy truncation against an intermediate law with a bounded ratio. -/
+theorem rel_truncated_triangle (W X Y Z : Weight E G) (hr : 1 ≤ r)
+    (hy : Y.val ≤ r ^ 2 • Z.val) :
+    W.rel μ X Z ≤ 2 * W.rel μ X Y +
+      8 * (1 + 2 * Real.log r) * W.sq μ (X.root - Z.root) := by
+  unfold rel
+  change _ ≤ (2 : ℝ) • W.mass μ _ + (8 * (1 + 2 * Real.log r) : ℝ) •
+    W.mass μ ((X.root - Z.root) ^ 2)
+  rw [← map_smul, ← map_smul, ← map_add]
+  exact W.mass_mono μ fun x ↦ divergence.truncated_triangle (X.pos x) (Y.pos x) (Z.pos x)
+    hr (hy x)
+
+/-- Only the Hellinger cost of the conditional averages enters the error. -/
+theorem Cut.entropy_split_of_hellinger (h : W.Cut B A r) (hr : 1 ≤ r) (F : Weight E G) :
     W.entropy μ (B ∪ A) F ≤ W.entropy μ B F + 2 * W.entropy μ A F +
-      16 * (1 + 2 * Real.log r) * W.energy μ (B ∪ A) F.root := by
+      8 * (1 + 2 * Real.log r) *
+        W.sq μ ((W.cond μ B F).root - (W.cond μ (B ∪ A) F).root) := by
   let X := W.cond μ B F
   let Y := W.cond μ B (W.cond μ A F)
   let Z := W.cond μ (B ∪ A) F
@@ -116,21 +129,21 @@ private theorem Cut.entropy_split (h : W.Cut B A r) (hr : 1 ≤ r) (F : Weight E
     rw [← hz]
     exact h.cond_le μ _ (zero_le_one.trans hr) (W.cond_off μ A F)
   have hxy : W.rel μ X Y ≤ W.entropy μ A F := W.rel_cond_le μ F (W.cond μ A F) B
-  have ht : W.rel μ X Z ≤ 2 * W.rel μ X Y +
-      8 * (1 + 2 * Real.log r) * W.sq μ (X.root - Z.root) := by
-    unfold rel
-    change _ ≤ (2 : ℝ) • W.mass μ _ + (8 * (1 + 2 * Real.log r) : ℝ) •
-      W.mass μ ((X.root - Z.root) ^ 2)
-    rw [← map_smul, ← map_smul, ← map_add]
-    exact W.mass_mono μ fun x ↦ divergence.truncated_triangle (X.pos x) (Y.pos x) (Z.pos x)
-      hr (hy x)
-  have hsq : W.sq μ (X.root - Z.root) ≤ 2 * W.energy μ (B ∪ A) F.root :=
-    W.sq_root_cond_le μ F subset_union_left
+  have ht := W.rel_truncated_triangle μ X Y Z hr hy
   have he : W.entropy μ B F + W.rel μ X Z = W.entropy μ (B ∪ A) F :=
     W.entropy_add_rel μ F _ ((W.cond_off μ _ _).subset subset_union_left)
+  linarith only [he, ht, hxy]
+
+/-- One asymmetric bisection. The coefficient two multiplies only one subinterval,
+so it is advantageous to make that subinterval shorter. -/
+private theorem Cut.entropy_split (h : W.Cut B A r) (hr : 1 ≤ r) (F : Weight E G) :
+    W.entropy μ (B ∪ A) F ≤ W.entropy μ B F + 2 * W.entropy μ A F +
+      16 * (1 + 2 * Real.log r) * W.energy μ (B ∪ A) F.root := by
   have hl := Real.log_nonneg hr
-  linarith only [he, ht, hxy, mul_le_mul_of_nonneg_left hsq
-    (by positivity : 0 ≤ 8 * (1 + 2 * Real.log r))]
+  refine (h.entropy_split_of_hellinger μ hr F).trans (add_le_add le_rfl ?_)
+  rw [show 16 * (1 + 2 * Real.log r) = 8 * (1 + 2 * Real.log r) * 2 by ring,
+    mul_assoc (8 * _) 2]
+  exact mul_le_mul_of_nonneg_left (W.sq_root_cond_le μ F subset_union_left) (by positivity)
 
 /-- A length-`n` window costs `320 n b (1 + 2 log r)`. The variance estimate is paid
 once per scale, and the shorter part gets the larger coefficient in the recursion. -/

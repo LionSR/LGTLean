@@ -276,6 +276,25 @@ theorem entropy_cond_le (h : Off A (W.cond μ B (W.cond μ A F)).val) :
     W.entropy μ A (W.cond μ B F) ≤ W.entropy μ A F :=
   (W.entropy_le_rel μ _ _ h).trans (W.rel_cond_le μ _ _ _)
 
+/-- Integrating coordinates ignored by the density does not change its
+conditional entropy on a region containing all these coordinates. -/
+theorem entropy_marginal (h : B ⊆ A) (hf : Off B F.val) :
+    (W.marginal μ B).entropy μ A F = W.entropy μ A F := by
+  have he : (W.marginal μ B).cond μ A F = W.cond μ A F :=
+    Weight.ext (W.proj_marginal μ h hf)
+  unfold entropy rel
+  rw [he]
+  let X := W.cond μ A F
+  let g := F.val * (F.logVal - X.logVal) - F.val + X.val
+  have hx := (W.cond_off μ A F).subset h
+  have hg : Off B g := by
+    intro x y hxy
+    unfold g X
+    rw [add_apply, add_apply, hx hxy,
+      (((hf.mul ((off_logVal hf).sub (off_logVal hx))).sub hf) hxy)]
+  change mean μ (resample μ B W.val * g) = mean μ (W.val * g)
+  rw [← mean_resample μ B (W.val * g), mul_comm W.val, resample_mul μ hg, mul_comm]
+
 /-- Entropy tensorizes across two regions if their successive resamplings have erased
 all dependence on the union. The regions need not be disjoint. -/
 theorem entropy_union_le_of_off (h : Off (A ∪ B) (W.cond μ A (W.cond μ B F)).val) :
@@ -317,6 +336,35 @@ theorem Cut.entropy_union_le {r : ℝ} (h : W.Cut A B r) (hr : 0 ≤ r) :
 
 variable {M : Finset E} {H' : Type*} [Group H'] [TopologicalSpace H']
 
+/-- Integrate a subset of the overlap before comparing the two blocks. -/
+theorem entropy_union_of_marginal {q : ℝ} (hA : M ⊆ A) (hB : M ⊆ B)
+    (hc : (W.marginal μ M).Cut A B q) (hq : 1 ≤ q) :
+    W.entropy μ (A ∪ B) F ≤ q * (W.entropy μ A F + W.entropy μ B F) := by
+  have hu := hA.trans (subset_union_left (s₂ := B))
+  have hg := W.cond_off μ M F
+  have h := hc.entropy_union_le μ (W.cond μ M F) (zero_le_one.trans hq)
+  rw [W.entropy_marginal μ _ hu hg, W.entropy_marginal μ _ hA hg,
+    W.entropy_marginal μ _ hB hg] at h
+  rw [← W.entropy_add_entropy_cond μ F hu, ← W.entropy_add_entropy_cond μ F hA,
+    ← W.entropy_add_entropy_cond μ F hB]
+  nlinarith only [h, W.entropy_nonneg μ F M, mul_nonneg
+    (sub_nonneg.mpr hq) (W.entropy_nonneg μ F M)]
+
+theorem Tensorizes.union_of_marginal {μ : E → Measure G} [∀ e, IsProbabilityMeasure (μ e)]
+    {W : Weight E G} {K : ℝ} (ha : W.Tensorizes μ A K) (hb : W.Tensorizes μ B K)
+    (hK : 0 ≤ K) (hA : M ⊆ A) (hB : M ⊆ B) {q : ℝ} (hc : (W.marginal μ M).Cut A B q)
+    (hq : 1 ≤ q) : W.Tensorizes μ (A ∪ B) (2 * q * K) := by
+  intro F
+  have h (S : Finset E) (hs : S ⊆ A ∪ B) (hp : W.Tensorizes μ S K) :
+      W.entropy μ S F ≤ K * ∑ e ∈ A ∪ B, W.entropy μ {e} F :=
+    (hp F).trans (mul_le_mul_of_nonneg_left (sum_le_sum_of_subset_of_nonneg hs
+      (fun _ _ _ ↦ W.entropy_nonneg μ _ _)) hK)
+  refine (entropy_union_of_marginal μ F hA hB hc hq).trans ?_
+  refine (mul_le_mul_of_nonneg_left
+    (add_le_add (h A subset_union_left ha) (h B subset_union_right hb))
+    (zero_le_one.trans hq)).trans_eq ?_
+  ring
+
 /-- A transitive symmetry on `M` controls the entropy increment when one additional site
 becomes active. Only the symmetry of the conditional expectations is needed. -/
 theorem Symmetry.entropy_insert (σ : Symmetry μ W H' M) {e : E}
@@ -337,20 +385,20 @@ theorem Tensorizes.mono (h : W.Tensorizes μ A K) (hK : K ≤ K') : W.Tensorizes
 /-- Extending by overlapping supports. If the entropy increment is charged to a support
 only when its last site is inserted, each support is charged at most once. Only the
 maximum number `D` of supports containing a given site enters the bound. -/
-theorem Tensorizes.extend {ι : Type*} (h : W.Tensorizes μ A K) (hK : 0 ≤ K)
+theorem Tensorizes.extend_of_increments {ι : Type*} (h : W.Tensorizes μ A K) (hK : 0 ≤ K)
     (hab : A ⊆ B) (I : Finset ι) (M : ι → Finset E) (hsub : ∀ v ∈ I, M v ⊆ B)
-    (hK' : 0 ≤ K') (hs : ∀ v ∈ I, W.Tensorizes μ (M v) K')
+    (hK' : 0 ≤ K')
     (hinc : ∀ v ∈ I, ∀ e ∈ M v, ∀ S, M v ⊆ insert e S → ∀ F,
-      W.entropy μ (insert e S) F ≤ W.entropy μ S F + W.entropy μ (M v) F)
+      W.entropy μ (insert e S) F ≤ W.entropy μ S F + K' * ∑ b ∈ M v, W.entropy μ {b} F)
     {D : ℕ} (hdeg : ∀ e ∈ B, #{v ∈ I | e ∈ M v} ≤ D)
     (hclose : ∀ S, A ⊆ S → (∀ v ∈ I, ∀ e ∈ M v, M v ⊆ insert e S → e ∈ S) → B ⊆ S) :
     W.Tensorizes μ B (K + K' * D) := by
   classical
   intro F
-  let z := fun v ↦ W.entropy μ (M v) F
+  let z := fun v ↦ K' * ∑ b ∈ M v, W.entropy μ {b} F
   let J (S : Finset E) := I.filter fun v ↦ M v ⊆ S
   let P (S : Finset E) := W.entropy μ S F ≤ W.entropy μ A F + ∑ v ∈ J S, z v
-  have hz (v : ι) : 0 ≤ z v := W.entropy_nonneg μ F _
+  have hz (v : ι) : 0 ≤ z v := mul_nonneg hK' (sum_nonneg fun _ _ ↦ W.entropy_nonneg μ F _)
   have h₀ : P A := le_add_of_nonneg_right (sum_nonneg fun v _ ↦ hz v)
   have h₁ : P B := by
     refine extend_by_insert h₀ hab ?_
@@ -387,7 +435,7 @@ theorem Tensorizes.extend {ι : Type*} (h : W.Tensorizes μ A K) (hK : 0 ≤ K)
         rw [← sum_filter, sum_const, nsmul_eq_mul]
         exact mul_le_mul_of_nonneg_right (Nat.cast_le.mpr (hdeg e he)) (hy e)
   have h₃ : ∑ v ∈ I, z v ≤ K' * (D * ∑ e ∈ B, y e) := by
-    refine (sum_le_sum (s := I) (fun v hv ↦ hs v hv F)).trans ?_
+    unfold z
     rw [← mul_sum]
     exact mul_le_mul_of_nonneg_left hsum hK'
   have h₄ : W.entropy μ A F ≤ K * ∑ e ∈ B, y e :=
@@ -395,6 +443,19 @@ theorem Tensorizes.extend {ι : Type*} (h : W.Tensorizes μ A K) (hK : 0 ≤ K)
       (sum_le_sum_of_subset_of_nonneg hab fun e _ _ ↦ hy e) hK)
   rw [add_mul, mul_assoc]
   exact h₁.trans (add_le_add h₄ (h₂.trans h₃))
+
+/-- It suffices to bound the entropy of the whole supporting region. -/
+theorem Tensorizes.extend {ι : Type*} (h : W.Tensorizes μ A K) (hK : 0 ≤ K)
+    (hab : A ⊆ B) (I : Finset ι) (M : ι → Finset E) (hsub : ∀ v ∈ I, M v ⊆ B)
+    (hK' : 0 ≤ K') (hs : ∀ v ∈ I, W.Tensorizes μ (M v) K')
+    (hinc : ∀ v ∈ I, ∀ e ∈ M v, ∀ S, M v ⊆ insert e S → ∀ F,
+      W.entropy μ (insert e S) F ≤ W.entropy μ S F + W.entropy μ (M v) F)
+    {D : ℕ} (hdeg : ∀ e ∈ B, #{v ∈ I | e ∈ M v} ≤ D)
+    (hclose : ∀ S, A ⊆ S → (∀ v ∈ I, ∀ e ∈ M v, M v ⊆ insert e S → e ∈ S) → B ⊆ S) :
+    W.Tensorizes μ B (K + K' * D) := by
+  refine h.extend_of_increments hK hab I M hsub hK' ?_ hdeg hclose
+  intro v hv e he S hm F
+  exact (hinc v hv e he S hm F).trans (add_le_add le_rfl (hs v hv F))
 
 /-- Bounded perturbation for conditional entropy tensorization. -/
 theorem Tensorizes.mul_factor {U : Weight E G} (h : U.Tensorizes μ A K) (hK : 0 ≤ K)
@@ -432,6 +493,40 @@ theorem proj_root_le (A : Finset E) :
     rwa [two_mul, ← sub_sub, sub_add_cancel, sub_nonneg] at h
   intro x
   exact Real.le_sqrt_of_sq_le (he x)
+
+/-- Hellinger distance contracts under conditional expectation. The
+pointwise step is conditional Cauchy–Schwarz on the two square roots. -/
+theorem root_distance_cond_le (A : Finset E) :
+    W.sq μ ((W.cond μ A F).root - (W.cond μ A H).root) ≤ W.sq μ (F.root - H.root) := by
+  let U := W.cond μ A F
+  let V := W.cond μ A H
+  have h : W.proj μ A (F.root * H.root) ≤ U.root * V.root := by
+    intro x
+    let a := U.root x
+    let b := V.root x
+    have ha : 0 < a := Real.sqrt_pos.mpr (U.pos _)
+    have hb : 0 < b := Real.sqrt_pos.mpr (V.pos _)
+    have hs : (2 * a * b) • (F.root * H.root) ≤ (b ^ 2) • F.val + (a ^ 2) • H.val := by
+      rw [← F.root_sq, ← H.root_sq]
+      intro y
+      change 2 * a * b * (F.root y * H.root y) ≤ b ^ 2 * F.root y ^ 2 + a ^ 2 * H.root y ^ 2
+      nlinarith only [_root_.sq_nonneg (b * F.root y - a * H.root y)]
+    have ht := W.proj_mono μ A hs
+    rw [map_add, map_smul, map_smul, map_smul] at ht
+    have hu : 2 * a * b * W.proj μ A (F.root * H.root) x ≤ b ^ 2 * U.val x + a ^ 2 * V.val x :=
+      ht x
+    rw [← U.root_sq, ← V.root_sq] at hu
+    change 2 * a * b * W.proj μ A (F.root * H.root) x ≤ b ^ 2 * a ^ 2 + a ^ 2 * b ^ 2 at hu
+    exact le_of_mul_le_mul_left (hu.trans_eq (show b ^ 2 * a ^ 2 + a ^ 2 * b ^ 2 =
+      2 * a * b * (a * b) by ring)) (by positivity)
+  have h' := W.mass_mono μ h
+  rw [mass_proj] at h'
+  change W.mass μ ((U.root - V.root) ^ 2) ≤ W.mass μ ((F.root - H.root) ^ 2)
+  rw [sub_sq, sub_sq, root_sq, root_sq, root_sq, root_sq, mul_assoc, mul_assoc,
+    two_mul, two_mul]
+  unfold U V at *
+  simp only [map_add, map_sub, cond_val, mass_proj]
+  linarith only [h']
 
 /-- Hellinger distance of a marginal from the conditional mean is controlled by
 the conditional variance of the square root of the original density. -/

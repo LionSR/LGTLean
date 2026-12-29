@@ -3,6 +3,7 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
+import LGTLean.Net.ChainEntropy
 import LGTLean.Net.HeatBathBarrier
 
 /-!
@@ -392,6 +393,78 @@ theorem poincare_insert_of_smallSteps {e : E} (ht : ∀ a b, ∃ h, σ.act e h a
   rw [average_sub_average, sub_zero] at h
   exact h.trans (mul_le_mul_of_nonneg_right hb
     (sum_nonneg fun _ _ ↦ W.energy_nonneg μ _ _))
+
+
+omit [DecidableEq E] [BorelSpace G] [∀ e, IsProbabilityMeasure (μ e)]
+  [SecondCountableTopology H] in
+private theorem average_root (F : Weight E G) :
+    ∃ D : Weight E G, σ.Fixed D.val ∧ D.root = σ.average ν F.root := by
+  let u := σ.average ν F.root
+  have hu (x : E → G) : 0 < u x := by
+    let g (h : H) := F.root (σ.shift h x)
+    have hc : Continuous g :=
+      F.root.continuous.comp (σ.continuous_shift.comp (continuous_id.prodMk continuous_const))
+    have hp (h : H) : 0 < g h := Real.sqrt_pos.mpr (F.pos _)
+    apply (integral_pos_iff_support_of_nonneg (fun h ↦ (hp h).le)
+      (hc.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _))).mpr
+    rw [show Function.support g = Set.univ from Set.eq_univ_of_forall fun h ↦ (hp h).ne',
+      measure_univ]
+    exact one_pos
+  refine ⟨⟨u ^ 2, fun x ↦ pow_pos (hu x) _⟩, ?_, ?_⟩
+  · intro h x
+    exact congrArg (fun s : ℝ ↦ s ^ 2) (σ.average_fixed ν F.root h x)
+  · ext x
+    exact Real.sqrt_sq (hu x).le
+
+omit [SecondCountableTopology H] in
+/-- For the conditional square root, the cost of inserting a site can be
+bounded by the distance from the invariant part of the original square root. -/
+theorem root_insert_le {e : E} (ht : ∀ a b, ∃ h, σ.act e h a = b)
+    (hm : M ⊆ insert e A) (F : Weight E G) :
+    W.sq μ ((W.cond μ A F).root - (W.cond μ (insert e A) F).root) ≤
+      2 * W.sq μ (F.root - σ.average ν F.root) := by
+  obtain ⟨D, hd, hD⟩ := σ.average_root ν F
+  let X := W.cond μ A F
+  have hx := W.cond_off μ A F
+  have hy : Off (insert e A) (W.cond μ A D).val :=
+    σ.off_insert ht hm (σ.proj_fixed hd A) (W.cond_off μ A D)
+  have h := W.sq_root_cond_le μ X (subset_insert e A)
+  rw [W.cond_fixed μ hx, show W.cond μ (insert e A) X = W.cond μ (insert e A) F from
+    W.cond_cond μ (subset_insert e A) F] at h
+  rw [← hD]
+  exact h.trans (mul_le_mul_of_nonneg_left
+    ((W.energy_le μ _ (off_root hy)).trans (W.root_distance_cond_le μ F D A)) (by norm_num))
+
+include ν in
+/-- **Small symmetry steps for entropy.** It suffices to move along the orbit.
+A one-site ratio is only charged logarithmically. -/
+theorem entropy_insert_of_smallSteps {e : E} (ht : ∀ a b, ∃ h, σ.act e h a = b)
+    (he : e ∈ M) (hm : M ⊆ insert e A) {r : ℝ} (hr : 1 ≤ r)
+    (hc : W.Cut {e} {e} r) (hn : 0 < n) (hL : 0 ≤ L) (hs : σ.SmallSteps W M n L)
+    (F : Weight E G) :
+    W.entropy μ (insert e A) F ≤ W.entropy μ A F +
+      (2 + 64 * (1 + 2 * Real.log r) * n ^ 2 * (#M : ℝ) * L) *
+        ∑ i ∈ M, W.entropy μ {i} F := by
+  have hl := Real.log_nonneg hr
+  have hu : W.Cut A {e} r := by
+    obtain ⟨P, Q, hp, hq, hw⟩ := hc
+    refine ⟨⟨P.val * Q.val, fun x ↦ mul_pos (P.pos x) (Q.pos x)⟩,
+      ⟨1, fun _ ↦ one_pos⟩, hp.mul hq, Off.one _, fun x ↦ ?_⟩
+    simpa only [mul_apply, one_apply, mul_one] using hw x
+  have hi := hu.entropy_split_of_hellinger μ hr F
+  rw [union_singleton] at hi
+  have h₀ : Off (M \ M) F.root := by
+    rw [sdiff_self]
+    exact fun _ _ h ↦ congrArg _ (funext fun i ↦ h i (by simp))
+  have h₁ := σ.sq_sub_average_le ν hn hs (fun _ _ ↦ le_rfl) h₀ h₀
+  have h₂ := h₁.trans (mul_le_mul_of_nonneg_left
+    (sum_le_sum (s := M) (fun _ _ ↦ W.energy_root_le_entropy μ F _)) (by positivity))
+  have h₃ := (σ.root_insert_le ν ht hm F).trans (mul_le_mul_of_nonneg_left h₂ (by norm_num))
+  have h₄ := single_le_sum (s := M) (f := fun i ↦ W.entropy μ {i} F)
+    (fun _ _ ↦ W.entropy_nonneg μ F _) he
+  apply hi.trans
+  linarith only [h₄, mul_le_mul_of_nonneg_left h₃
+    (by positivity : 0 ≤ 8 * (1 + 2 * Real.log r))]
 
 include ν in
 /-- Insert a site using a symmetry of arbitrarily large support. After projecting
