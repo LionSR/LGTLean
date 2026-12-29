@@ -2206,6 +2206,7 @@ import LGTLean.Net.GroupedSites
 import LGTLean.Net.HaarMean
 import LGTLean.Net.HeatBath
 import LGTLean.Net.HeatBathHamiltonian
+import LGTLean.Net.HeatBathSymmetry
 import LGTLean.Net.HeightMoves
 import LGTLean.Net.HeightRecursion
 import LGTLean.Net.HermitianNorm

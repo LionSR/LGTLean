@@ -364,5 +364,55 @@ theorem energy_le_of_order (W : Weight E G) (A : Finset E) (p : E → ℕ)
   unfold y at h
   rwa [ht0] at h
 
+/-- A sufficient condition stated directly for factors. A factor numbered `j` may involve
+the sites in the closed interval `[d j, d(j+1)]`. Adjacent intervals meet at a single site.
+The condition allows holes, inhomogeneous couplings and arbitrary frozen spins. -/
+theorem energy_le_of_intervals (W : Weight E G) (A : Finset E) (p : E → ℕ)
+    (hp : Set.InjOn p A) (hr : 1 ≤ r) (hd : 0 < d) {ι : Type*}
+    (I : Finset ι) (j : ι → ℕ) (hj : Set.InjOn j I)
+    {u : C(E → G, ℝ)} (hu : ∀ x, 0 < u x) (hu' : Off A u)
+    {φ : ι → C(E → G, ℝ)} (hw : W.val = u * ∏ i ∈ I, φ i)
+    {a : ι → ℝ} (ha : ∀ i ∈ I, 0 < a i)
+    (hb : ∀ i ∈ I, ∀ x, a i ≤ φ i x ∧ φ i x ≤ r * a i)
+    (hs : ∀ i ∈ I, Off (A.filter fun e ↦ p e < d * j i ∨ d * j i + d < p e) (φ i))
+    (f : C(E → G, ℝ)) :
+    W.energy μ A f ≤ 32 * d * r ^ 3 * ∑ e ∈ A, W.energy μ {e} f := by
+  have hbase (k l : ℕ) : Off ((A.filter fun e ↦ k ≤ p e) ∪ (A.filter fun e ↦ p e < l)) u :=
+    hu'.subset (union_subset (filter_subset _ _) (filter_subset _ _))
+  have h₁ (k : ℕ) (b : ι) (h : b ∈ I) (hb : d * j b + d < k) :
+      Off (A.filter fun e ↦ k ≤ p e) (φ b) := by
+    refine (hs b h).subset fun e he ↦ ?_
+    obtain ⟨he, hke⟩ := mem_filter.mp he
+    exact mem_filter.mpr ⟨he, Or.inr (hb.trans_le hke)⟩
+  have h₂ (k : ℕ) (b : ι) (h : b ∈ I) (hb : k ≤ d * j b) :
+      Off (A.filter fun e ↦ p e < k) (φ b) := by
+    refine (hs b h).subset fun e he ↦ ?_
+    obtain ⟨he, hke⟩ := mem_filter.mp he
+    exact mem_filter.mpr ⟨he, Or.inl (hke.trans_le hb)⟩
+  apply W.energy_le_of_order μ A p hp hr _ hd _ f
+  · intro k
+    let D := I.filter fun i ↦ d * j i < k ∧ k ≤ d * j i + d
+    have hstep {b c : ι} (hb : b ∈ D) (hc : c ∈ D) : j b ≤ j c := by
+      obtain ⟨_, hb, _⟩ := mem_filter.mp hb
+      obtain ⟨_, _, hc⟩ := mem_filter.mp hc
+      by_contra! h
+      have hh := Nat.mul_le_mul_left d h
+      rw [Nat.mul_succ] at hh
+      omega
+    have hD : #D ≤ 1 := card_le_one.mpr fun b hb c hc ↦
+      hj (mem_filter.mp hb).1 (mem_filter.mp hc).1 (le_antisymm (hstep hb hc) (hstep hc hb))
+    rw [← pow_one r]
+    refine cut_of_product I D hD hu (hbase k k) hw hr ha hb fun i hi h ↦ ?_
+    rcases le_or_gt k (d * j i) with hk | hk
+    · exact Or.inr (h₂ _ _ hi hk)
+    · exact Or.inl (h₁ _ _ hi (lt_of_not_ge fun h' ↦ h (mem_filter.mpr ⟨hi, hk, h'⟩)))
+  · intro k
+    rw [← pow_zero r]
+    refine cut_of_product I ∅ (show #(∅ : Finset ι) ≤ 0 by simp) hu (hbase (k + d) k)
+      hw hr ha hb fun i hi _ ↦ ?_
+    rcases le_or_gt k (d * j i) with hk | hk
+    · exact Or.inr (h₂ _ _ hi hk)
+    · exact Or.inl (h₁ _ _ hi (by omega))
+
 end Weight
 end LGT.HeatBath

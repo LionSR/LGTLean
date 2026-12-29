@@ -53,6 +53,12 @@ theorem sub (hf : Off A f) (hg : Off A g) : Off A (f - g) := by
   intro x y h
   rw [sub_apply, sub_apply, hf h, hg h]
 
+theorem prod {ι : Type*} {s : Finset ι} {u : ι → C(E → G, ℝ)}
+    (h : ∀ i ∈ s, Off A (u i)) : Off A (∏ i ∈ s, u i) := by
+  intro x y hxy
+  simp only [prod_apply]
+  exact prod_congr rfl fun i hi ↦ h i hi hxy
+
 theorem zero (A : Finset E) : Off A (0 : C(E → G, ℝ)) := fun _ _ _ ↦ rfl
 
 theorem one (A : Finset E) : Off A (1 : C(E → G, ℝ)) := fun _ _ _ ↦ rfl
@@ -378,6 +384,64 @@ omit [Fintype E] [DecidableEq E] [CompactSpace G] [T2Space G] [SecondCountableTo
 theorem Cut.symm (h : W.Cut A B r) : W.Cut B A r := by
   obtain ⟨L, D, hL, hD, hw⟩ := h
   exact ⟨D, L, hD, hL, fun x ↦ by rw [mul_comm (D.val x)]; exact hw x⟩
+
+omit [Fintype E] [CompactSpace G] [T2Space G] [SecondCountableTopology G]
+  [MeasurableSpace G] [BorelSpace G] in
+/-- If all but at most `n` factors depend on at most one side of a cut, then the ratio
+across the cut is at most `r^n`. The factor off the whole region may be arbitrary. -/
+theorem cut_of_product {ι : Type*} (I D : Finset ι) {n : ℕ} (hD : #D ≤ n)
+    {u : C(E → G, ℝ)} (hu : ∀ x, 0 < u x) (hoff : Off (A ∪ B) u)
+    {φ : ι → C(E → G, ℝ)} (hw : W.val = u * ∏ i ∈ I, φ i)
+    (hr : 1 ≤ r) {a : ι → ℝ} (ha : ∀ i ∈ I, 0 < a i)
+    (hb : ∀ i ∈ I, ∀ x, a i ≤ φ i x ∧ φ i x ≤ r * a i)
+    (hs : ∀ i ∈ I, i ∉ D → Off A (φ i) ∨ Off B (φ i)) : W.Cut A B (r ^ n) := by
+  classical
+  let J := I ∩ D
+  let L := (I \ J).filter fun i ↦ Off B (φ i)
+  let R := (I \ J).filter fun i ↦ ¬Off B (φ i)
+  have hj : J ⊆ I := inter_subset_left
+  have hL : L ⊆ I := (filter_subset _ _).trans sdiff_subset
+  have hR : R ⊆ I := (filter_subset _ _).trans sdiff_subset
+  have hp (s : Finset ι) (h : s ⊆ I) (x : E → G) : 0 < (∏ i ∈ s, φ i) x := by
+    rw [prod_apply]
+    exact prod_pos fun i hi ↦ (ha i (h hi)).trans_le (hb i (h hi) x).1
+  let c := ∏ i ∈ J, a i
+  have hc : 0 < c := prod_pos fun i hi ↦ ha i (hj hi)
+  let g := u * ∏ i ∈ L, φ i
+  let t := ∏ i ∈ R, φ i
+  have hg (x : E → G) : 0 < g x := mul_pos (hu x) (hp L hL x)
+  have hgo : Off B g := (hoff.subset subset_union_right).mul
+    (Off.prod fun _ hi ↦ (mem_filter.mp hi).2)
+  have hto : Off A t := by
+    refine Off.prod fun i hi ↦ ?_
+    have him := mem_filter.mp hi
+    have hii := hR hi
+    exact (hs i hii fun he ↦ (mem_sdiff.mp him.1).2 (mem_inter.mpr ⟨hii, he⟩)).resolve_right
+      him.2
+  refine ⟨⟨g, hg⟩, ⟨c • t, fun x ↦ mul_pos hc (hp R hR x)⟩, hgo, ?_, fun x ↦ ?_⟩
+  · intro x y h
+    rw [smul_apply, smul_apply, hto h]
+  have split : W.val = g * t * ∏ i ∈ J, φ i := by
+    have h : (∏ i ∈ L, φ i) * ∏ i ∈ R, φ i = ∏ i ∈ I \ J, φ i :=
+      prod_filter_mul_prod_filter_not _ _ _
+    unfold g t
+    rw [mul_assoc u, h, mul_assoc u, prod_sdiff hj, hw]
+  have hlo : c ≤ ∏ i ∈ J, φ i x :=
+    prod_le_prod₀ (fun i hi ↦ (ha i (hj hi)).le) fun i hi ↦ (hb i (hj hi) x).1
+  have hhi : ∏ i ∈ J, φ i x ≤ r ^ n * c := by
+    refine (prod_le_prod₀ (fun i hi ↦ ((ha i (hj hi)).trans_le (hb i (hj hi) x).1).le)
+      (fun i hi ↦ (hb i (hj hi) x).2)).trans ?_
+    rw [prod_mul_distrib, prod_const]
+    exact mul_le_mul_of_nonneg_right
+      (pow_le_pow_right₀ hr ((card_le_card inter_subset_right).trans hD)) hc.le
+  have hgt : 0 < g x * t x := mul_pos (hg x) (hp R hR x)
+  change g x * (c * t x) ≤ W.val x ∧ W.val x ≤ r ^ n * (g x * (c * t x))
+  have hx : W.val x = g x * t x * ∏ i ∈ J, φ i x := by
+    rw [split, ← prod_apply]
+    rfl
+  rw [hx]
+  constructor <;> linarith only [mul_le_mul_of_nonneg_left hlo hgt.le,
+    mul_le_mul_of_nonneg_left hhi hgt.le]
 
 /-- An exterior factor cancels from the conditional distribution. -/
 theorem proj_of_factor {L : Weight E G} {d : C(E → G, ℝ)} (hd : Off A d)
