@@ -5,9 +5,9 @@ Authors: LGTLean contributors
 -/
 import LGTLean.Gauge.TorusHeatBathMixing
 import Mathlib.Analysis.SpecialFunctions.Complex.Circle
+import Mathlib.Analysis.SpecialFunctions.SmoothTransition
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 import Mathlib.MeasureTheory.Group.Circle
-import Mathlib.Topology.TietzeExtension
 
 /-!
 # Arrhenius slowing of the periodic two-dimensional U(1) heat bath
@@ -29,7 +29,7 @@ of the Gibbs distribution into topological sectors.
 
 noncomputable section
 
-open Finset MeasureTheory Real
+open Finset MeasureTheory Real Topology Filter
 
 namespace LGT.CircleHeatBath
 
@@ -63,32 +63,92 @@ theorem arg_mul_of_action_lt {p q : Circle} (h : action p + action q < 2) :
   rw [Circle.coe_mul]
   exact Complex.arg_mul (Circle.coe_ne_zero _) (Circle.coe_ne_zero _) ⟨ha.1, ha.2.le⟩
 
-/-- A continuous observable can agree with the principal argument on any closed
-action sublevel below two. Its values on the rest of the circle are immaterial. -/
-theorem exists_charge {b : ℝ} (hb : b < 2) :
-    ∃ u : C(Circle, ℝ), ∀ z, action z ≤ b → u z = (z : ℂ).arg := by
-  let S := {z | action z ≤ b}
-  have hs : IsClosed S := isClosed_le continuous_action continuous_const
-  have hc : Continuous fun z : S ↦ ((z.val : Circle) : ℂ).arg := by
-    rw [continuous_iff_continuousAt]
-    intro z
-    have hz : ((z.val : Circle) : ℂ) ∈ Complex.slitPlane := by
-      refine Complex.mem_slitPlane_iff_arg.mpr ⟨fun he ↦ ?_, Circle.coe_ne_zero _⟩
-      have h := cos_arg z
-      rw [he, Real.cos_pi] at h
-      have h' : 1 - ((z.val : Circle) : ℂ).re ≤ b := z.property
-      linarith
-    exact (Complex.continuousAt_arg hz).comp (f := fun z : S ↦ ((z.val : Circle) : ℂ))
-      (show Continuous fun z : S ↦ ((z.val : Circle) : ℂ) by fun_prop).continuousAt
-  obtain ⟨u, hu⟩ := ContinuousMap.exists_restrict_eq hs ⟨_, hc⟩
-  exact ⟨u, fun z hz ↦ DFunLike.congr_fun hu ⟨z, hz⟩⟩
+/-- Cut off the principal argument near the negative real axis. The interval
+of plaquette actions between `b` and `2` contains the whole transition. -/
+def charge (b : ℝ) (z : Circle) : ℝ :=
+  Real.smoothTransition (2 * (2 - action z) / (2 - b) - 1) * (z : ℂ).arg
 
-private theorem pair_charge {b : ℝ} (hb : b < 2) {u : Circle → ℝ}
+theorem charge_eq {b : ℝ} (hb : b < 2) (z : Circle) (hz : action z ≤ b) :
+    charge b z = (z : ℂ).arg := by
+  rw [charge, Real.smoothTransition.one_of_one_le, one_mul]
+  rw [le_sub_iff_add_le, le_div_iff₀ (sub_pos.mpr hb)]
+  linarith
+
+theorem charge_bound (b : ℝ) (z : Circle) : |charge b z| ≤ π := by
+  rw [charge, abs_mul, abs_of_nonneg (Real.smoothTransition.nonneg _)]
+  exact (mul_le_of_le_one_left (abs_nonneg _) (Real.smoothTransition.le_one _)).trans
+    (Complex.abs_arg_le_pi _)
+
+theorem slitPlane_of_action_lt {z : Circle} (hz : action z < 2) :
+    (z : ℂ) ∈ Complex.slitPlane := by
+  refine Complex.mem_slitPlane_iff_arg.mpr ⟨fun he ↦ ?_, Circle.coe_ne_zero _⟩
+  have h := cos_arg z
+  rw [he, Real.cos_pi] at h
+  unfold action at hz
+  linarith
+
+theorem continuous_charge {b : ℝ} (hb : b < 2) : Continuous (charge b) := by
+  rw [continuous_iff_continuousAt]
+  intro z
+  by_cases hz : action z < 2
+  · refine (Real.smoothTransition.continuous.comp (show Continuous fun w : Circle ↦
+      2 * (2 - action w) / (2 - b) - 1 by unfold action; fun_prop)).continuousAt.mul ?_
+    exact (Complex.continuousAt_arg (slitPlane_of_action_lt hz)).comp
+      (f := fun w : Circle ↦ (w : ℂ)) (by fun_prop)
+  · have h : ∀ᶠ y in 𝓝 z, (2 + b) / 2 < action y :=
+      continuous_action.continuousAt.eventually (lt_mem_nhds (by linarith))
+    refine continuousAt_const.congr (f := fun _ ↦ (0 : ℝ)) ?_
+    filter_upwards [h] with y hy
+    rw [charge, Real.smoothTransition.zero_of_nonpos, zero_mul]
+    rw [sub_nonpos, div_le_iff₀ (sub_pos.mpr hb)]
+    linarith
+
+/-- A bounded continuous observable agrees with the principal argument
+on any closed action sublevel below two. -/
+theorem exists_charge {b : ℝ} (hb : b < 2) :
+    ∃ u : C(Circle, ℝ), ∀ z, action z ≤ b → u z = (z : ℂ).arg :=
+  ⟨⟨_, continuous_charge hb⟩, charge_eq hb⟩
+
+theorem pair_charge {b : ℝ} (hb : b < 2) {u : Circle → ℝ}
     (hu : ∀ z, action z ≤ b → u z = (z : ℂ).arg) (p q : Circle)
     (h : action p + action q < b) :
     u p + u q = ((p * q : Circle) : ℂ).arg := by
   rw [hu p (by linarith [action_nonneg q]), hu q (by linarith [action_nonneg p]),
     arg_mul_of_action_lt (h.trans hb)]
+
+theorem action_exp (x : ℝ) : action (Circle.exp x) = 1 - cos x := by
+  rw [action, Circle.coe_exp, Complex.exp_ofReal_mul_I_re]
+
+theorem action_exp_le (x : ℝ) : action (Circle.exp x) ≤ x ^ 2 / 2 := by
+  rw [action_exp]
+  linarith [Real.one_sub_sq_div_two_le_cos (x := x)]
+
+theorem root_pow {k : ℕ} (hk : 0 < k) (θ : ℝ) :
+    Circle.exp (θ / k) ^ k = Circle.exp θ := by
+  rw [← Circle.exp_nsmul, nsmul_eq_mul, mul_div_cancel₀ _ (by positivity)]
+
+/-- Uniformly distributing an angle minimizes its quadratic action bound. -/
+theorem cost_of_root {k : ℕ} (hk : 0 < k) (θ : ℝ) :
+    (k : ℝ) * action (Circle.exp (θ / k)) ≤ θ ^ 2 / (2 * k) := calc
+  _ ≤ (k : ℝ) * ((θ / k) ^ 2 / 2) :=
+    mul_le_mul_of_nonneg_left (action_exp_le _) (by positivity)
+  _ = _ := by field_simp
+
+theorem norm_sub_one_sq (z : Circle) : ‖(z : ℂ) - 1‖ ^ 2 = 2 * action z := by
+  have h := Complex.sq_norm (z : ℂ)
+  rw [Circle.norm_coe, Complex.normSq_apply] at h
+  simp only [Complex.sq_norm, Complex.normSq_apply, Complex.sub_re, Complex.one_re,
+    Complex.sub_im, Complex.one_im, sub_zero, action]
+  linarith
+
+theorem action_mul_le (x y : Circle) : action (x * y) ≤ 2 * (action x + action y) := by
+  have h : ‖((x * y : Circle) : ℂ) - 1‖ ≤ ‖(y : ℂ) - 1‖ + ‖(x : ℂ) - 1‖ := by
+    rw [Circle.coe_mul, show (x : ℂ) * y - 1 = x * ((y : ℂ) - 1) + (x - 1) by ring]
+    apply (norm_add_le _ _).trans
+    rw [norm_mul, Circle.norm_coe, one_mul]
+  nlinarith only [pow_le_pow_left₀ (norm_nonneg _) h 2,
+    sq_nonneg (‖(y : ℂ) - 1‖ - ‖(x : ℂ) - 1‖),
+    norm_sub_one_sq (x * y), norm_sub_one_sq x, norm_sub_one_sq y]
 
 private theorem alt_angle (g : Circle) :
     ∃ θ : ℝ, Circle.exp θ = g ∧ |θ| ≤ 2 * π ∧ |(g : ℂ).arg - θ| = 2 * π := by
@@ -119,18 +179,13 @@ private theorem filling {b : ℝ} (hb : 1 ≤ b) {u : Circle → ℝ}
     rw [abs_div, abs_of_pos hp, div_le_iff₀ hp]
     exact hθ.trans (by nlinarith [Real.pi_pos])
   have hkv : (k : ℝ) * v = θ := mul_div_cancel₀ _ hp.ne'
-  have ha : action (Circle.exp v) = 1 - cos v := by
-    rw [action, Circle.coe_exp, Complex.exp_ofReal_mul_I_re]
   have h₁ : action (Circle.exp v) ≤ b := by
-    rw [ha]
+    rw [action_exp]
     exact (sub_le_self _ (Real.cos_nonneg_of_mem_Icc (abs_le.mp hv))).trans hb
   refine ⟨List.replicate k (Circle.exp v), List.length_replicate, ?_, ?_, ?_⟩
-  · rw [List.prod_replicate, ← Circle.exp_nsmul, nsmul_eq_mul, hkv]
-  · rw [List.map_replicate, List.sum_replicate, nsmul_eq_mul, ha]
-    calc
-      _ ≤ (k : ℝ) * (v ^ 2 / 2) := mul_le_mul_of_nonneg_left
-        (by linarith [Real.one_sub_sq_div_two_le_cos (x := v)]) hp.le
-      _ = _ := by unfold v; field_simp
+  · rw [List.prod_replicate, root_pow (by omega)]
+  · rw [List.map_replicate, List.sum_replicate, nsmul_eq_mul]
+    exact cost_of_root (by omega) θ
   · rw [List.map_replicate, List.sum_replicate, nsmul_eq_mul, hu _ h₁,
       Circle.arg_exp (by linarith [(abs_le.mp hv).1, Real.pi_pos])
         (by linarith [(abs_le.mp hv).2, Real.pi_pos]), hkv]
@@ -292,8 +347,6 @@ theorem gap_bounds_of_height {k : ℕ} {ε : ℝ} (hk : 4 ≤ k) (hε : 3 * π ^
     (mul_pos hb (Real.exp_pos (β * (2 - ε)))) (fun _ ↦ hlo hM (by omega) hβ)
   exact ⟨hs, hg, by simpa only [gap, Real.exp_neg, mul_inv] using hl,
     by simpa only [gap, Real.exp_neg, mul_inv] using hu⟩
-
-open Filter Topology
 
 /-- **Joint thermodynamic and weak-coupling limit.** The height and inverse
 temperature may tend to infinity at unrelated rates. The width may even stay

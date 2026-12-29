@@ -4305,7 +4305,10 @@ The ground space on the torus is the line spanned by the square root of the weig
   bound `64 exp(6β)` on the inverse gap and a lower bound `C exp(η β)` on
   every torus of width at least two and height at least `k ≥ 4`, for each
   `η < 2 − 3π²/k`. In particular every exponent below two works eventually
-  (`CircleHeatBath.poincare_ge`). The converse spectral implication via continuous
+  (`CircleHeatBath.poincare_ge`). A cutoff of the principal argument using
+  `Real.smoothTransition` agrees with it on any action sublevel below two
+  and is bounded by π everywhere (`charge_eq`, `charge_bound` in `CircleHeatBath`).
+  The converse spectral implication via continuous
   functional calculus in `Net/HeatBathL2.lean` gives the corresponding interval
   for the least positive point of the complex Gibbs `L²` spectrum
   (`CircleHeatBath.spectral_gap`). The improved inverse-gap upper bound
