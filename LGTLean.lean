@@ -299,12 +299,14 @@ import LGTLean.Examples.GlueballCubicLattice
 import LGTLean.Examples.GlueballCubicLevels
 import LGTLean.Examples.GlueballDispersion
 import LGTLean.Examples.GlueballFormThree
+import LGTLean.Examples.GlueballGapThree
 import LGTLean.Examples.GlueballHopping
 import LGTLean.Examples.GlueballInfiniteDispersion
 import LGTLean.Examples.GlueballInfiniteSecondOrder
 import LGTLean.Examples.GlueballIsolated
 import LGTLean.Examples.GlueballMass
 import LGTLean.Examples.GlueballMassUnitary
+import LGTLean.Examples.GlueballMinimumThree
 import LGTLean.Examples.GlueballParity
 import LGTLean.Examples.GlueballResolventThree
 import LGTLean.Examples.GlueballRestEnergy
@@ -3133,6 +3135,7 @@ import LGTLean.Reduction.AffineBands
 import LGTLean.Reduction.ArcWeight
 import LGTLean.Reduction.AsymptoticBand
 import LGTLean.Reduction.AsymptoticVectors
+import LGTLean.Reduction.BandComparison
 import LGTLean.Reduction.BandCovariance
 import LGTLean.Reduction.BandFrame
 import LGTLean.Reduction.BandGraph
