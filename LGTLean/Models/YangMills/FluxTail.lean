@@ -345,6 +345,42 @@ theorem infDist_cutoffStates_sq_le {Ψ : StateSpace bM μ hD L} {t : ℝ}
   exact (pow_le_pow_left₀ Metric.infDist_nonneg (infDist_le_norm_sub_starProjection
     (cutoffEnd_height_mem bM hC0 hev hL N) W hW Φ) 2).trans h1
 
+/-- A product estimate that keeps the lost weight below one guarantees
+the existence of the truncated level, together with a two-sided bound on it. -/
+theorem minMaxValue_cutoff_mem_card (hD : Continuous D) {m N k : ℕ}
+    (hne : (rayleighBounds bM μ 𝓗 L k).Nonempty)
+    (hm : ∀ j ∈ Finset.Ico m (N + 1), 0 < linkCost (a₀ * C) w (minMaxValue bM μ 𝓗 L k - E₀) j) :
+    let t := minMaxValue bM μ 𝓗 L k
+    let θ := fun N : ℕ ↦ ∏ j ∈ Finset.Ico m N, w / linkCost (a₀ * C) w (t - E₀) j
+    Fintype.card E * θ (N + 1) ^ 2 < 1 →
+    (rayleighBounds bM μ 𝓗 (L ⊓ cutoffStates E MM (casimirCutoff T (C * N ^ 2))) k).Nonempty ∧
+      minMaxValue bM μ 𝓗 (L ⊓ cutoffStates E MM (casimirCutoff T (C * N ^ 2))) k ∈
+        Set.Icc t (t + Fintype.card E * ((t - E₀) * θ (N + 1) ^ 2 + 2 * w * θ N * θ (N + 1)) /
+        (1 - Fintype.card E * θ (N + 1) ^ 2)) := by
+  classical
+  intro t θ hN
+  obtain ⟨κ, b, ev, hb, hev, hfin, hE, h⟩ :=
+    exists_basis_hasTailEnergy bM μ (hD := hD) hU matter β plaq hT hC0 hC ha₀ ha hplaq hw
+  have hcost : ∀ j : ℕ, E₀ + (a₀ * C * j ^ 2 - 2 * w) - t = linkCost (a₀ * C) w (t - E₀) j :=
+    fun j ↦ by rw [linkCost]; ring
+  have hval : ∀ L', minMaxValue bM μ 𝓗 L' k =
+      minMaxValueOn (productBasis bM fun _ : E ↦ b) 𝓗 L' k := fun L' ↦ by
+    rw [minMaxValue, rayleighBounds_eq bM μ hD hU hb, minMaxValueOn]
+  have ht : t = minMaxValueOn (productBasis bM fun _ : E ↦ b) 𝓗 L k := hval L
+  have h1 := HasTailEnergy.minMaxValueOn_cutoff_forall_mem h hE (hL.hamiltonian a)
+    (exists_finite_cutoff bM hev hL hfin) (k := k) (m := m) (n := N)
+    (cutoffEnd_height_mem bM hC0 hev hL N) (rayleighBounds_eq bM μ hD hU hb _ L k ▸ hne)
+    fun j hj ↦ by
+      have := hm j hj
+      rw [← ht]
+      change 0 < linkCost (a₀ * C) w (t - E₀) j at this
+      rw [← hcost] at this
+      linarith
+  rw [← ht] at h1
+  simp only [hcost] at h1
+  rw [rayleighBounds_eq bM μ hD hU hb, hval, cutoffStates_eq_height bM hC0 hev]
+  exact h1 hN
+
 /-- **The error of the cutoff `E_e² ≤ C n²` is proportional to the number of links**, with a factor
 that does not depend on the lattice: with `θ_n = ∏_{m ≤ j < n} w / Δ_j(μ_k - E₀)`, if
 `|E| θ_{n+1}² < 1`, the `k`-th eigenvalue at the cutoff is at most
@@ -358,29 +394,8 @@ theorem minMaxValue_cutoff_le_card (hD : Continuous D) {m N k : ℕ}
     minMaxValue bM μ 𝓗 (L ⊓ cutoffStates E MM (casimirCutoff T (C * N ^ 2))) k ≤
       t + Fintype.card E * ((t - E₀) * θ (N + 1) ^ 2 + 2 * w * θ N * θ (N + 1)) /
         (1 - Fintype.card E * θ (N + 1) ^ 2) := by
-  classical
   intro t θ hN
-  obtain ⟨κ, b, ev, hb, hev, hfin, hE, h⟩ :=
-    exists_basis_hasTailEnergy bM μ (hD := hD) hU matter β plaq hT hC0 hC ha₀ ha hplaq hw
-  have hcost : ∀ j : ℕ, E₀ + (a₀ * C * j ^ 2 - 2 * w) - t = linkCost (a₀ * C) w (t - E₀) j :=
-    fun j ↦ by rw [linkCost]; ring
-  have hval : ∀ L', minMaxValue bM μ 𝓗 L' k =
-      minMaxValueOn (productBasis bM fun _ : E ↦ b) 𝓗 L' k := fun L' ↦ by
-    rw [minMaxValue, rayleighBounds_eq bM μ hD hU hb, minMaxValueOn]
-  have ht : t = minMaxValueOn (productBasis bM fun _ : E ↦ b) 𝓗 L k := hval L
-  have h1 := HasTailEnergy.minMaxValueOn_cutoff_forall_le h hE (hL.hamiltonian a)
-    (exists_finite_cutoff bM hev hL hfin) (k := k) (m := m) (n := N)
-    (cutoffEnd_height_mem bM hC0 hev hL N) (rayleighBounds_eq bM μ hD hU hb _ L k ▸ hne)
-    fun j hj ↦ by
-      have := hm j hj
-      rw [← ht]
-      change 0 < linkCost (a₀ * C) w (t - E₀) j at this
-      rw [← hcost] at this
-      linarith
-  rw [← ht] at h1
-  simp only [hcost] at h1
-  rw [hval, cutoffStates_eq_height bM hC0 hev]
-  exact h1 hN
+  exact (minMaxValue_cutoff_mem_card bM μ hU hT hC0 hC ha₀ ha hplaq hw hL hD hne hm hN).2.2
 
 /-- The eigenvalue of a nonzero eigenvector is at least the least energy on all states. -/
 theorem leastEnergy_le_of_mem_graph {Ψ : StateSpace bM μ hD L} {t : ℝ}

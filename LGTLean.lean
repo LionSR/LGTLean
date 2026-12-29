@@ -1759,6 +1759,7 @@ import LGTLean.Models.YangMills.FillingGap
 import LGTLean.Models.YangMills.FluxReach
 import LGTLean.Models.YangMills.FluxSymmetry
 import LGTLean.Models.YangMills.FluxTail
+import LGTLean.Models.YangMills.FluxWindow
 import LGTLean.Models.YangMills.ForestState
 import LGTLean.Models.YangMills.FreeParity
 import LGTLean.Models.YangMills.FreeSublattice
@@ -1881,6 +1882,7 @@ import LGTLean.Models.YangMills.PositiveWaves
 import LGTLean.Models.YangMills.PureGaugeBand
 import LGTLean.Models.YangMills.PureGaugeLevels
 import LGTLean.Models.YangMills.PureGenerator
+import LGTLean.Models.YangMills.QuadraticCutoff
 import LGTLean.Models.YangMills.QuarkClasses
 import LGTLean.Models.YangMills.QuasiLocalBasisChange
 import LGTLean.Models.YangMills.ReducedHamiltonian
@@ -2659,6 +2661,7 @@ import LGTLean.Net.ProductTerms.TruncationConstant
 import LGTLean.Net.ProjectionDiagonal
 import LGTLean.Net.ProjectionKernel
 import LGTLean.Net.QuadraticForm
+import LGTLean.Net.QuadraticTail
 import LGTLean.Net.QuasiLocal
 import LGTLean.Net.QuasiLocalDynamics
 import LGTLean.Net.QuasiLocalPropagator
@@ -2914,6 +2917,7 @@ import LGTLean.Net.Winding.SquareSpectrum
 import LGTLean.Net.Winding.Tower
 import LGTLean.Net.Winding.TranslationSpectrum
 import LGTLean.Net.WindingClusters
+import LGTLean.Net.WindowTail
 import LGTLean.Net.WiredCells
 import LGTLean.Net.WiredComparison
 import LGTLean.Net.WiredExploration
