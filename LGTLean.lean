@@ -1877,6 +1877,7 @@ import LGTLean.Models.YangMills.PositiveWaves
 import LGTLean.Models.YangMills.PureGaugeBand
 import LGTLean.Models.YangMills.PureGaugeLevels
 import LGTLean.Models.YangMills.PureGenerator
+import LGTLean.Models.YangMills.QuadraticCutoff
 import LGTLean.Models.YangMills.QuarkClasses
 import LGTLean.Models.YangMills.QuasiLocalBasisChange
 import LGTLean.Models.YangMills.ReducedHamiltonian
@@ -2654,6 +2655,7 @@ import LGTLean.Net.ProductTerms.TruncationConstant
 import LGTLean.Net.ProjectionDiagonal
 import LGTLean.Net.ProjectionKernel
 import LGTLean.Net.QuadraticForm
+import LGTLean.Net.QuadraticTail
 import LGTLean.Net.QuasiLocal
 import LGTLean.Net.QuasiLocalDynamics
 import LGTLean.Net.QuasiLocalPropagator
