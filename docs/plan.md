@@ -3366,8 +3366,12 @@ Stage 16, started:
   `Examples/CutoffSpectrumU1.lean`). `v` grows with the volume, and so does the cutoff these bounds require
 - [x] at every coupling, tails of the flux of one link, errors of the eigenvalues and errors of local observables with constants
   that do not depend on the volume (`U(1)`, `SU(2)`; compact groups except the corollary on local observables); the cutoff
-  `log |E| / log log |E|` suffices for bounded excitation energy (`Net/{HeightRecursion,SiteTail,SimultaneousCutoff,TailAsymptotics,
-  UniformCutoff}.lean`, `Gauge/LinkTail.lean`, `Examples/FluxTailU1.lean`, `Models/{YangMills,SU2Lattice}/FluxTail.lean`)
+  `log |E| / log log |E|` suffices for bounded excitation energy, extended to the whole closed spectral window `[E₀, E₀ + B]`
+  and every ordered min–max level simultaneously for any leading coefficient `c > 1/4`
+  (`Net/{HeightRecursion,SiteTail,SimultaneousCutoff,TailAsymptotics,UniformCutoff,WindowTail,QuadraticTail}.lean`,
+  `Gauge/LinkTail.lean`, `Examples/FluxTailU1.lean`, `Models/{YangMills,SU2Lattice}/FluxTail.lean`,
+  `Models/YangMills/{FluxWindow,QuadraticCutoff}.lean`, `LGT.YangMills.infDist_cutoffStates_sq_le_of_mem_energySpan`,
+  `LGT.YangMills.minMaxValue_cutoff_mem_card`, `LGT.YangMills.exists_quadratic_cutoff`, `ManyBody.exists_quadratic_cutoff`)
 - [x] the least energy of the pure theory is attained on the gauge-invariant states at every coupling
   (`Models/YangMills/{Diamagnetic,InvariantVacuum}.lean`)
 - [x] the energy of a large colour charge, without a cutoff and for every compact gauge group, with constants that depend on the
@@ -5074,7 +5078,13 @@ centre-phase selection (`Reduction/ResolventForms.lean`, `Models/YangMills/{Loop
 `LGT.YangMills.exists_glueball_gap_torus_three`), and the torus masses converge to the infinite-volume gauge-invariant
 mass gap with the same second-order formula and cubic remainder
 (`Models/YangMills/{GlueballTorusMass,GlueballMassLimit}.lean`, `Examples/GlueballMassThree.lean`,
-`LGT.YangMills.exists_glueball_mass_three`). For `SU(N)`, `N ≥ 2`, it is `4 a C_F + O(θ)`:
+`LGT.YangMills.exists_glueball_mass_three`), attained precisely at rest `k = 0` with a simple lowest Bloch root near `0`,
+two-sided `(x²/a) Σ_μ (1 - cos k_μ)` dispersion bounds (`HasQuadraticMinimum`), holomorphic continuation near `0`, real
+analyticity along every momentum ray, and strictly positive directional curvature at rest
+(`Examples/{GlueballHoppingThree,GlueballRestMinimumThree}.lean`, `Models/YangMills/{OrientedBandSymmetry,GlueballRestLimit}.lean`,
+`Reduction/{BandCovariance,BandInvolution,BlochTransitive,BlochQuadraticMinimum,BlochCurvature}.lean`,
+`Net/{AnalyticEigenvalue,RayleighBounds,RayleighSeparation}.lean`, `Gauge/Lattices/HypercubicInternal.lean`,
+`LGT.YangMills.exists_glueball_mass_at_rest_three`, `LGT.HasQuadraticMinimum.{exists_holomorphic,analyticAt_line,curvature,curvature_pos}`). For `SU(N)`, `N ≥ 2`, it is `4 a C_F + O(θ)`:
 `Examples/GlueballMassUnitary.lean`, `LGT.YangMills.exists_mass_gap_specialUnitary`. With heavy staggered quarks the first excited states at half filling are the
 `D L^D` mesons on the links, at `2 M + a C_F + O(θ²/a)`, for all `N ≥ 2` on the torus: `Examples/MesonBand.lean`,
 with `D - 1` flat bands of `D` in the second order, `Examples/{HopParts,MesonHopping,MesonFlatBand}.lean`, `LGT.YangMills.exists_meson_flat_band`, and a basis that the translations permute, `Examples/MesonTranslation.lean`;
