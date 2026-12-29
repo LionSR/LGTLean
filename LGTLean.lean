@@ -1796,6 +1796,7 @@ import LGTLean.Models.YangMills.LoopLaw
 import LGTLean.Models.YangMills.LoopOperator
 import LGTLean.Models.YangMills.LoopPairs
 import LGTLean.Models.YangMills.LoopPairsSU2
+import LGTLean.Models.YangMills.LoopPhases
 import LGTLean.Models.YangMills.LoopStates
 import LGTLean.Models.YangMills.MassGap
 import LGTLean.Models.YangMills.MassGapSpecialUnitary
@@ -1836,6 +1837,7 @@ import LGTLean.Models.YangMills.PlaquettePotential
 import LGTLean.Models.YangMills.PlaquettePotentialRange
 import LGTLean.Models.YangMills.PlaquetteProducts
 import LGTLean.Models.YangMills.PlaquetteSectors
+import LGTLean.Models.YangMills.PlaquetteSelection
 import LGTLean.Models.YangMills.PlaquetteSquareSU2
 import LGTLean.Models.YangMills.PlaquetteTriples
 import LGTLean.Models.YangMills.PlaquetteVariance
@@ -3551,6 +3553,7 @@ import LGTLean.Reduction.ReferenceSector
 import LGTLean.Reduction.ReferenceState
 import LGTLean.Reduction.RegisterBox
 import LGTLean.Reduction.RegisterGap
+import LGTLean.Reduction.ResolventForms
 import LGTLean.Reduction.RestrictedSpectrum
 import LGTLean.Reduction.RingFilling
 import LGTLean.Reduction.RingVacua
