@@ -130,7 +130,8 @@ def torus (M N : ℕ) [NeZero M] [NeZero N] : Weight ((ZMod M × ZMod N) × Bool
     exact hw.continuous.comp (by simp only [rectangularPlaquette, Lattice.Path.holonomy]; fun_prop)⟩
   pos _ := prod_pos fun _ _ ↦ hw.pos _
 
-private abbrev chart (v : ZMod M × ZMod N) :
+/-- Planar chart for the torus, with its origin translated to `v`. -/
+abbrev chart (v : ZMod M × ZMod N) :
     PlanarChart (hw.torus M N).val (fun g ↦ w g⁻¹) M N :=
   torusChart hw.central v
 
@@ -140,7 +141,8 @@ private theorem cast_end {i : ℕ} (hi : i ≤ M) (h : (i : ZMod M) = 0) : i = 0
   · exact .inl h₀
   · exact .inr (le_antisymm hi (Nat.le_of_dvd hp ((ZMod.natCast_eq_zero_iff i M).mp h)))
 
-private theorem seam_incident (b : ℕ × ℕ)
+/-- The two seam links each meet just one face other than the origin. -/
+theorem seam_incident (b : ℕ × ℕ)
     (hb : b ∈ (range M ×ˢ range N).erase (0, 0)) :
     ((0, false) ∈ (hw.chart (0 : ZMod M × ZMod N)).face b → b = (0, N - 1)) ∧
     ((0, true) ∈ (hw.chart (0 : ZMod M × ZMod N)).face b → b = (M - 1, 0)) := by
@@ -193,7 +195,8 @@ private theorem insert_order {E : Type*} [DecidableEq E] {T : Finset E} {x y : E
     · rw [h e he] at heq
       omega
 
-private def seed (M N : ℕ) [NeZero M] [NeZero N] : Finset ((ZMod M × ZMod N) × Bool) :=
+/-- The dual path completed with one seam link in each direction. -/
+def seed (M N : ℕ) [NeZero M] [NeZero N] : Finset ((ZMod M × ZMod N) × Bool) :=
   (hw.chart (0 : ZMod M × ZMod N)).dualPath 0 M 0 N ∪ {(0, false), (0, true)}
 
 private theorem seed_order (hM : 2 ≤ M) (hN : 2 ≤ N) :
@@ -405,6 +408,23 @@ private theorem seed_estimates (hM : 2 ≤ M) (hN : 2 ≤ N) :
       (one_mul _).symm (a := fun _ ↦ a) (fun _ _ ↦ hw.lower_pos)
       (fun _ _ _ ↦ hw.inv.bounds _) hs hbal
 
+omit [ν.IsHaarMeasure] in
+/-- Fill the torus from a bound on the dual path and the two seam links.
+Any rule for extending the bound across a single gauge star suffices. -/
+theorem poincare_torus_of_seed {K : ℝ}
+    (hp : (hw.torus M N).Poincare (fun _ ↦ ν) (hw.seed M N) K)
+    (hstar : ∀ (v : ZMod M × ZMod N) (S : Finset ((ZMod M × ZMod N) × Bool)) e,
+      e ∈ (hw.chart v).vertexStar 0 0 → (hw.chart v).vertexStar 0 0 ⊆ insert e S →
+      (hw.torus M N).Poincare (fun _ ↦ ν) S K →
+      (hw.torus M N).Poincare (fun _ ↦ ν) (insert e S) K) :
+    (hw.torus M N).Poincare (fun _ ↦ ν) univ K := by
+  refine Weight.extend_by_insert
+    (P := fun S ↦ (hw.torus M N).Poincare (fun _ ↦ ν) S K) hp (subset_univ _) ?_
+  intro S hS _ hs hmax
+  refine hw.seed_closure hS ?_
+  intro v e he hm
+  exact hmax e (mem_univ _) (hstar (v.1 - 1, v.2 - 1) S e he hm hs)
+
 /-- **Uniform heat-bath Poincaré inequality on a torus.** Each link is updated at rate
 one. The same constant works for every torus with both sides at least two and for every
 compact second countable Hausdorff gauge group. -/
@@ -413,14 +433,10 @@ theorem poincare_torus (hM : 2 ≤ M) (hN : 2 ≤ N) :
   have hK : 16 * r ^ 2 ≤ 64 * r ^ 3 :=
     mul_le_mul (by norm_num) (pow_le_pow_right₀ hw.one_le (by decide : 2 ≤ 3))
       (sq_nonneg _) (by norm_num)
-  refine Weight.extend_by_insert
-    (P := fun S ↦ (hw.torus M N).Poincare (fun _ ↦ ν) S (64 * r ^ 3))
-    (hw.seed_estimates ν hM hN).1 (subset_univ _) ?_
-  intro S hS _ hs hmax
-  refine hw.seed_closure hS ?_
-  intro v e he hm
-  exact hmax e (mem_univ _) ((hw.chart (v.1 - 1, v.2 - 1)).poincare_insert_of_vertexStar
-    hw.inv ν (i := 0) (j := 0) hM hN he hm hK hs)
+  refine hw.poincare_torus_of_seed ν (hw.seed_estimates ν hM hN).1 ?_
+  intro v S e he hm hs
+  exact (hw.chart v).poincare_insert_of_vertexStar hw.inv ν (i := 0) (j := 0)
+    hM hN he hm hK hs
 
 /-- **Uniform entropy tensorization on the torus.** For positive continuous densities
 relative to the Gibbs weight, the constant is at most `33280 r³ (1 + log r)²`. -/

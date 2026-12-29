@@ -4231,7 +4231,11 @@ The ground space on the torus is the line spanned by the square root of the weig
   suffices (`Poincare.insert_of_marginal`). Every identity neighbourhood in a
   compact connected group generates the group in boundedly many steps, even
   requiring the inverse and all conjugates of each step to lie in the
-  neighbourhood (`LGT.HeatBath.exists_small_product`).
+  neighbourhood (`LGT.HeatBath.exists_small_product`). This gives a second
+  star extension bound on a planar chart, independent of the worst-case
+  plaquette ratio (`LGT.PlanarChart.poincare_insert_of_smallStar`). Either
+  star estimate can complete the torus from its path and two seam links
+  (`LGT.PlaquetteBounds.poincare_torus_of_seed`).
   The ground-state transform identifies the uniform finite
   reference law with the complex matrix gap (`LGT.HeatBath.Weight.poincare_iff_hasHeatBathGap`,
   `Net/HeatBathHamiltonian.lean`). In `Net/HeatBathL2.lean` the conditional expectation

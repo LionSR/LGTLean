@@ -6,6 +6,7 @@ Authors: LGTLean contributors
 import LGTLean.Gauge.PlanarChart
 import LGTLean.Net.ChainEntropy
 import LGTLean.Net.HaarMean
+import LGTLean.Net.HeatBathMotion
 
 /-!
 # Extending a planar heat-bath estimate across a gauge star
@@ -471,6 +472,42 @@ private def starSymmetry (hi : i + 1 < M) (hj : j + 1 < N) :
     have : ν.IsMulRightInvariant := RepFunctions.isMulRightInvariant_of_compactSpace ν
     exact (measurePreserving_mul_right ν _).comp (measurePreserving_mul_left ν _)
   invariant := C.rotate_invariant hw hi hj
+
+include hw in
+/-- Gauge extension with a bound from small group elements. For a connected
+compact group the number `n` in the factorization can be chosen uniformly,
+independently of the volume and the inverse temperature. -/
+theorem poincare_insert_of_smallStar (hi : i + 1 < M) (hj : j + 1 < N)
+    {A : Finset E} {e : E} (he : e ∈ C.vertexStar i j) (hm : C.vertexStar i j ⊆ insert e A)
+    {D : (E → G) → ℝ} {V : Set G} {K β c δ ε : ℝ} {n : ℕ}
+    (hβ : 0 ≤ β) (hW : ∀ x, W.val x = Real.exp (β * (c - D x)))
+    (hD : SmallChanges D V δ) (hδ : 0 ≤ δ) (hε : 4 * δ ≤ ε)
+    (hn : 0 < n) (hr : ∀ g : G, ∃ l : List G, l.length = n ∧ l.prod = g ∧
+      ∀ h ∈ l, (∀ x : G, x⁻¹ * h * x ∈ V) ∧ h⁻¹ ∈ V)
+    (hK : 16 * n ^ 2 * Real.exp (β * ε) ≤ K) (h : W.Poincare (fun _ ↦ ν) A K) :
+    W.Poincare (fun _ ↦ ν) (insert e A) K := by
+  have : ν.IsMulRightInvariant := RepFunctions.isMulRightInvariant_of_compactSpace ν
+  have hc : (#(C.vertexStar i j) : ℝ) ≤ 4 := by
+    norm_cast
+    rw [vertexStar_eq]
+    refine (card_union_le _ _).trans ?_
+    exact Nat.add_le_add card_le_two card_le_two
+  let σ := C.starSymmetry hw ν hi hj
+  refine σ.poincare_insert_of_smallSteps ν (C.rotate_transitive hi hj he)
+    hm (le_trans (by positivity) hK) h hn (L := Real.exp (β * ε)) ?_ ?_
+  · refine σ.smallSteps_of_action hβ hW hD hδ
+      ((mul_le_mul_of_nonneg_right hc hδ).trans hε) fun g ↦ ?_
+    obtain ⟨l, hl, hp, hh⟩ := hr g
+    refine ⟨l, hl, hp, fun t ht d hd x ↦ ?_⟩
+    change x⁻¹ * C.rotate i j d t x ∈ V
+    rcases mem_union.mp hd with ho | ht'
+    · have ht' := disjoint_left.mp (C.star_disjoint hi hj) ho
+      simpa [rotate, ho, ht', mul_assoc] using (hh t ht).1 x
+    · have ho := disjoint_right.mp (C.star_disjoint hi hj) ht'
+      simpa [rotate, ho, ht'] using (hh t ht).2
+  · refine le_trans ?_ hK
+    rw [show 16 * (n : ℝ) ^ 2 = 4 * (n : ℝ) ^ 2 * 4 by ring]
+    gcongr
 
 include hw in
 /-- **Gauge extension without loss.** Knowing the estimate on any three of the four links

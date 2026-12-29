@@ -286,6 +286,12 @@ private theorem torusSum_eq {f : G → ℝ} (hf : ∀ g h, f (h * g * h⁻¹) = 
   simp only [w, inv_inv]
   rfl
 
+/-- A translated chart gives the same total for a central plaquette observable. -/
+theorem torusSum_eq_total {f w : G → ℝ} (hf : ∀ g h, f (h * g * h⁻¹) = f g)
+    (hw : ∀ g h, w (h * g * h⁻¹) = w g) (v : ZMod M × ZMod N) :
+    torusSum f = (torusChart hw v).total f :=
+  funext (torusSum_eq hf v)
+
 private theorem link_origin (e : (ZMod M × ZMod N) × Bool) :
     ∃ v : ZMod M × ZMod N, e = (baseChart G v).h 0 1 ∨ e = (baseChart G v).v 1 0 := by
   obtain ⟨⟨i, j⟩, _ | _⟩ := e
@@ -323,6 +329,14 @@ private theorem smallChanges {f : G → ℝ} {V : Set G} (hM : 2 ≤ M) (hN : 2 
   have hy : AgreeOff {e} x y := fun i hi ↦ (Function.update_of_ne (by simpa using hi) _ _).symm
   rw [torusSum_eq hf v, torusSum_eq hf v, (hp y hy f hf).1]
   simpa only [y, Function.update_self, mul_inv_rev, mul_assoc] using hv (p * x e) ((x e)⁻¹ * q) t ht
+
+/-- Uniform continuity under a one-link change, independent of the two side lengths. -/
+theorem exists_smallChanges {f : G → ℝ} (hf : Continuous f)
+    (hc : ∀ g h, f (h * g * h⁻¹) = f g) (hδ : 0 < δ) :
+    ∃ V : Set G, IsOpen V ∧ 1 ∈ V ∧ ∀ {M N : ℕ} [NeZero M] [NeZero N], 2 ≤ M → 2 ≤ N →
+      SmallChanges (torusSum (M := M) (N := N) f) V δ := by
+  obtain ⟨V, ho, h1, hv⟩ := change_neighbourhood hf hδ
+  exact ⟨V, ho, h1, fun hM hN ↦ smallChanges hM hN hc hv⟩
 
 private theorem packing {k : ℕ} (hk : 0 < k) (hN : k ≤ N) :
     (#(univ : Finset ((ZMod M × ZMod N) × Bool)) : ℝ) ≤
@@ -429,8 +443,8 @@ theorem poincare_ge {η : ℝ} (hη : η < b - 2 * s - t) :
   have he : (↑(2 * k) : ℝ) * δ ≤ ε := by
     unfold δ
     exact (mul_div_cancel₀ _ (by positivity)).le
-  obtain ⟨V, hV, h1, hv⟩ := change_neighbourhood P.continuous hδ
-  obtain ⟨T, hT, h2, ht⟩ := change_neighbourhood P.continuous_charge hδ
+  obtain ⟨V, hV, h1, hv⟩ := exists_smallChanges P.continuous P.central hδ
+  obtain ⟨T, hT, h2, ht⟩ := exists_smallChanges P.continuous_charge P.central_charge hδ
   let D := V ∩ T
   have hD : IsOpen D := hV.inter hT
   have hD₁ : (1 : G) ∈ D := ⟨h1, h2⟩
@@ -452,9 +466,9 @@ theorem poincare_ge {η : ℝ} (hη : η < b - 2 * s - t) :
       rw [h]
       exact PlanarChart.continuous_total _ P.continuous_charge⟩
   have h₁ : SmallChanges (torusSum (M := M) (N := N) a) D δ :=
-    smallChanges hM (P.length.trans hN) P.central fun p q v h ↦ hv p q v h.1
+    fun x e t h ↦ hv hM (P.length.trans hN) x e t h.1
   have h₂ : SmallChanges F D δ :=
-    smallChanges hM (P.length.trans hN) P.central_charge fun p q v h ↦ ht p q v h.2
+    fun x e t h ↦ ht hM (P.length.trans hN) x e t h.2
   refine le_trans ?_ (P.fixed_bound ν hM hN hD hD₁ hδ.le he hd h₁ h₂ (fun _ ↦ rfl)
     hL hu hβ hU hK)
   refine le_trans (mul_le_mul_of_nonneg_left
