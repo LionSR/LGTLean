@@ -4362,6 +4362,11 @@ The ground space on the torus is the line spanned by the square root of the weig
   when `β ≥ 52` and `M N ≥ 12`, with both sides at least two
   (`CircleHeatBath.gap_upper`). It is
   `30720 (π e)² (1+β)² exp(max(1, 2π² β/(M N)) − 2β)`.
+  `Examples/CircleHeatBathMixing.lean` supplies the complementary bound
+  `Δ ≥ exp(−2β)/(10⁸(1+β))` for **all** `β ≥ 0` and both sides at least two
+  (`CircleHeatBath.gap_lower`). The rectangle partition ratio is at most
+  `exp(βπ²/k)` above area `k` by averaging opposite shifts. Set `k = ⌊10β⌋ + 1`,
+  use the four-rectangle comparison above area `9k` and flat translations below.
 - Independent finite-volume estimates remain available in `Net/ConvolutionPower.lean`,
   `Net/ConditionalProjection.lean`, `Net/OverlapMixing.lean`, `Net/HeatBath.lean`,
   `Gauge/RectangleIntegration.lean` and `Gauge/PlanarChart.lean`. They include the
