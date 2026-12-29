@@ -507,5 +507,87 @@ theorem Cut.cond_le {r : ℝ} (h : W.Cut A B r) (hr : 0 ≤ r) (hf : Off B F.val
   rw [pow_two, mul_smul]
   exact h₃.trans (smul_le_smul_of_nonneg_left h₄ hr)
 
+/-! ### Densities that can vanish -/
+
+end Weight
+
+/-- The entropy integrand with the continuous convention `0 log 0 = 0`. -/
+def xlogx {X : Type*} [TopologicalSpace X] (f : C(X, ℝ)) : C(X, ℝ) :=
+  ⟨fun x ↦ f x * Real.log (f x), Real.continuous_mul_log.comp f.continuous⟩
+
+namespace Weight
+
+variable {E G : Type*} [TopologicalSpace G] [MeasurableSpace G] [Fintype E] [DecidableEq E]
+  [CompactSpace G] [T2Space G] [SecondCountableTopology G] [BorelSpace G]
+  (μ : E → Measure G) [∀ e, IsProbabilityMeasure (μ e)] (W : Weight E G)
+
+/-- Entropy of an arbitrary nonnegative continuous test function conditional on the
+exterior of `A`. At `A = univ` this is the usual entropy, times the partition function. -/
+def entropyOf (A : Finset E) (f : C(E → G, ℝ)) : ℝ :=
+  W.mass μ (xlogx f) - W.mass μ (xlogx (W.proj μ A f))
+
+theorem entropy_eq_entropyOf (A : Finset E) (F : Weight E G) :
+    W.entropy μ A F = W.entropyOf μ A F.val := by
+  have h (U : Weight E G) : xlogx U.val = U.val * U.logVal := rfl
+  have hv := W.mass_proj_mul μ F.val (off_logVal (W.cond_off μ A F))
+  unfold entropyOf
+  rw [h, show W.proj μ A F.val = (W.cond μ A F).val from rfl, h]
+  unfold entropy rel
+  rw [mul_sub, map_add, map_sub, map_sub, cond_val, mass_proj, hv]
+  abel
+
+omit [DecidableEq E] [T2Space G] in
+private theorem continuous_mass_xlogx (f : C(E → G, ℝ)) :
+    Continuous fun t : ℝ ↦ W.mass μ (xlogx (f + t • 1)) := by
+  have hc : Continuous fun p : ℝ × (E → G) ↦ W.val p.2 *
+      ((f p.2 + p.1) * Real.log (f p.2 + p.1)) :=
+    (W.val.continuous.comp continuous_snd).mul (Real.continuous_mul_log.comp
+      ((f.continuous.comp continuous_snd).add continuous_fst))
+  have h := continuous_parametric_integral_of_continuous (μ := Measure.pi μ)
+    (f := fun t x ↦ W.val x * ((f x + t) * Real.log (f x + t))) hc isCompact_univ
+  change Continuous fun t : ℝ ↦ ∫ x,
+    (W.val * xlogx (f + t • (1 : C(E → G, ℝ))) : C(E → G, ℝ)) x ∂Measure.pi μ
+  simpa [xlogx] using h
+
+theorem continuous_entropyOf_add (A : Finset E) (f : C(E → G, ℝ)) :
+    Continuous fun t : ℝ ↦ W.entropyOf μ A (f + t • 1) := by
+  simp only [entropyOf, map_add, map_smul, W.proj_fixed μ (Off.one A)]
+  exact (W.continuous_mass_xlogx μ f).sub (W.continuous_mass_xlogx μ _)
+
+private theorem le_at_zero {x y : ℝ → ℝ} (hx : Continuous x) (hy : Continuous y)
+    (h : ∀ t, 0 < t → x t ≤ y t) : x 0 ≤ y 0 :=
+  (isClosed_le hx hy).closure_subset_iff.mpr
+    (show Set.Ioi 0 ⊆ {t | x t ≤ y t} from fun t ht ↦ h t ht)
+    (by simp [closure_Ioi] : (0 : ℝ) ∈ closure (Set.Ioi 0))
+
+private def regularize (f : C(E → G, ℝ)) (hf : 0 ≤ f) (t : ℝ) (ht : 0 < t) :
+    Weight E G where
+  val := f + t • 1
+  pos x := by simpa using add_pos_of_nonneg_of_pos (show 0 ≤ f x from hf x) ht
+
+variable {W}
+
+theorem entropyOf_le_mul {U : Weight E G} {b : ℝ} (h : ∀ x, W.val x ≤ b * U.val x)
+    (A : Finset E) {f : C(E → G, ℝ)} (hf : 0 ≤ f) :
+    W.entropyOf μ A f ≤ b * U.entropyOf μ A f := by
+  have hc : Continuous fun t : ℝ ↦ b * U.entropyOf μ A (f + t • 1) :=
+    continuous_const.mul (U.continuous_entropyOf_add μ A f)
+  have hh := le_at_zero (W.continuous_entropyOf_add μ A f) hc fun t ht ↦ by
+    simpa only [entropy_eq_entropyOf, regularize] using
+      W.entropy_le_mul μ (regularize f hf t ht) h A
+  simpa using hh
+
+variable {μ} {A : Finset E} {K : ℝ}
+
+/-- Approximate tensorization extends with the same constant to all nonnegative
+continuous densities, including squares of real continuous observables. -/
+theorem Tensorizes.entropyOf_le (h : W.Tensorizes μ A K) {f : C(E → G, ℝ)} (hf : 0 ≤ f) :
+    W.entropyOf μ A f ≤ K * ∑ e ∈ A, W.entropyOf μ {e} f := by
+  have hc : Continuous fun t : ℝ ↦ K * ∑ e ∈ A, W.entropyOf μ {e} (f + t • 1) :=
+    continuous_const.mul (continuous_finsetSum _ (fun e _ ↦ W.continuous_entropyOf_add μ {e} f))
+  have hh := le_at_zero (W.continuous_entropyOf_add μ A f) hc fun t ht ↦ by
+    simpa only [entropy_eq_entropyOf, regularize] using h (regularize f hf t ht)
+  simpa using hh
+
 end Weight
 end LGT.HeatBath

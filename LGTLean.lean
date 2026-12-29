@@ -2207,6 +2207,7 @@ import LGTLean.Net.GroupShell
 import LGTLean.Net.GroupedSites
 import LGTLean.Net.HaarMean
 import LGTLean.Net.HeatBath
+import LGTLean.Net.HeatBathComparison
 import LGTLean.Net.HeatBathEntropy
 import LGTLean.Net.HeatBathHamiltonian
 import LGTLean.Net.HeatBathL2

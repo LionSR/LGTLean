@@ -91,7 +91,7 @@ at the origin lets the extra links occupy intermediate positions on the chain. R
 the face costs one ratio `R`. The star argument then fills the interior and both seams.
 
 **Entropy tensorization** (formalized). Write `Ent_A(F)` for the average over the
-exterior of the conditional entropy on `A`. For every strictly positive continuous
+exterior of the conditional entropy on `A`. For every nonnegative continuous
 density `F` the same systems satisfy
 
     Ent_A(F) ≤ C Σ_{e∈A} Ent_{e}(F).
@@ -99,6 +99,17 @@ density `F` the same systems satisfy
 Here `C = 17920 R² (1 + log R)²` on the rectangle (`PlanarChart.tensorizes_region`)
 and `C = 33280 R³ (1 + log R)²` on the torus (`PlaquetteBounds.tensorizes_torus`).
 On the torus the left side is the full entropy. No normalization of the density is needed.
+The two theorems use positive densities. Apply `HeatBath.Weight.Tensorizes.entropyOf_le`
+to allow zeros, using `0 log 0 = 0`.
+
+A one-site reference inequality for Haar measure transfers at an additional cost of
+`R²` because at most two plaquettes contain a given active link. In particular, if the
+one-site gradient log-Sobolev inequality holds with constant `c` in the convention
+`Ent(f²) ≤ 2 c E |∇f|²`, the corresponding torus bound is
+`33280 c R⁵ (1 + log R)²`. This is a conditional statement.
+`PlaquetteBounds.entropyOf_torus_of_singleSite` accepts a continuous nonnegative energy
+density at each site and the reference inequality for each slice. It does not assume
+or prove a one-site differential inequality for a particular group.
 
 A bounded cut makes the projected density ratio at most `R²`. For a short chain, split
 off one third and charge the larger entropy coefficient to that part. The resulting

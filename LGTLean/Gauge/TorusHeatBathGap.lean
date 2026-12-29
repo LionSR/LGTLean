@@ -335,6 +335,18 @@ private theorem seed_closure {S : Finset ((ZMod M × ZMod N) × Bool)}
     · simpa [hx] using col y.val y.val_lt
     · exact hv _ _ hx
 
+/-- A torus link is interior to a translated chart, so its conditional weight
+varies by at most `r²`, including when a side has length two. -/
+theorem cut_singleton_torus (hM : 2 ≤ M) (hN : 2 ≤ N)
+    (e : (ZMod M × ZMod N) × Bool) : (hw.torus M N).Cut {e} {e} (r ^ 2) := by
+  rcases e with ⟨⟨x, y⟩, b⟩
+  let C := hw.chart (x - 1, y - 1)
+  have he : ((x, y), b) ∈ C.vertexStar 0 0 := by
+    change ((x, y), b) ∈ hw.star (x, y)
+    cases b <;> simp [star_eq]
+  exact C.cut_singleton hw.inv le_rfl le_rfl (C.vertexStar_subset_region
+    (i := 0) (j := 0) hM hN le_rfl le_rfl (Nat.zero_le _) hM (Nat.zero_le _) hN he)
+
 variable [CompactSpace G] [T2Space G] [SecondCountableTopology G]
   [MeasurableSpace G] [BorelSpace G] (ν : Measure G) [IsProbabilityMeasure ν] [ν.IsHaarMeasure]
 
@@ -430,6 +442,38 @@ theorem tensorizes_torus (hM : 2 ≤ M) (hN : 2 ≤ N) :
   have hy := mul_le_mul_of_nonneg_right (pow_le_pow_right₀ hr (by decide : 2 ≤ 3))
     (_root_.sq_nonneg (1 + Real.log r))
   nlinarith only [hy, _root_.sq_nonneg (r * Real.log r)]
+
+/-- Transfer one-spin Haar variance bounds to the torus at cost `64 r⁵`. -/
+theorem energy_torus_of_singleSite (hM : 2 ≤ M) (hN : 2 ≤ N)
+    {f : C((ZMod M × ZMod N) × Bool → G, ℝ)}
+    {q : (ZMod M × ZMod N) × Bool → C((ZMod M × ZMod N) × Bool → G, ℝ)}
+    (hq : ∀ e, 0 ≤ q e)
+    (hsite : ∀ e x, referenceVariance ν (fun t ↦ f (Function.update x e t)) ≤
+      ∫ t, q e (Function.update x e t) ∂ν) :
+    (hw.torus M N).energy (fun _ ↦ ν) univ f ≤
+      64 * r ^ 5 * ∑ e, (hw.torus M N).mass (fun _ ↦ ν) (q e) := by
+  have := hw.one_le
+  rw [show 64 * r ^ 5 = 64 * r ^ 3 * r ^ 2 by ring]
+  exact (hw.poincare_torus ν hM hN).of_singleSite (by positivity) (sq_nonneg _)
+    (fun e _ ↦ hw.cut_singleton_torus hM hN e) (fun e _ ↦ hq e) (fun e _ ↦ hsite e)
+
+/-- Transfer one-spin Haar entropy inequalities to the full torus. In particular,
+a one-spin gradient log-Sobolev bound transfers at cost `33280 r⁵ (1 + log r)²`.
+The one-spin inequality for the chosen energy density is an explicit input. -/
+theorem entropyOf_torus_of_singleSite (hM : 2 ≤ M) (hN : 2 ≤ N)
+    {f : C((ZMod M × ZMod N) × Bool → G, ℝ)} (hf : 0 ≤ f)
+    {q : (ZMod M × ZMod N) × Bool → C((ZMod M × ZMod N) × Bool → G, ℝ)}
+    (hq : ∀ e, 0 ≤ q e)
+    (hsite : ∀ e x, referenceEntropy ν (fun t ↦ f (Function.update x e t)) ≤
+      ∫ t, q e (Function.update x e t) ∂ν) :
+    (hw.torus M N).entropyOf (fun _ ↦ ν) univ f ≤
+      33280 * r ^ 5 * (1 + Real.log r) ^ 2 *
+        ∑ e, (hw.torus M N).mass (fun _ ↦ ν) (q e) := by
+  have := hw.one_le
+  rw [show 33280 * r ^ 5 * (1 + Real.log r) ^ 2 =
+    33280 * r ^ 3 * (1 + Real.log r) ^ 2 * r ^ 2 by ring]
+  exact (hw.tensorizes_torus ν hM hN).of_singleSite (by positivity) (sq_nonneg _)
+    (fun e _ ↦ hw.cut_singleton_torus hM hN e) hf (fun e _ ↦ hq e) (fun e _ ↦ hsite e)
 
 /-- The positive heat-bath generator on complex Gibbs `L²` on the torus has a simple
 ground state at zero, and its entire remaining spectrum lies above `1/(64 r³)`. -/

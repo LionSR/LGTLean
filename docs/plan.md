@@ -4195,7 +4195,7 @@ Stage 11 (`mass_gap.md`, section 2). For a continuous positive class function of
 heat bath satisfies a Poincaré inequality on the full complex Gibbs `L²` space. The inverse gap
 is at most `32 R²` on any rectangle with any exterior and `64 R³` on any torus with both
 sides at least two (`LGT.PlanarChart.poincare_region`, `LGT.PlaquetteBounds.poincare_torus`).
-For positive continuous densities the relative entropy is bounded by the sum of
+For nonnegative continuous densities the relative entropy is bounded by the sum of
 the single-link conditional entropies times `17920 R² (1 + log R)²` in a rectangle and
 `33280 R³ (1 + log R)²` on a torus (`LGT.PlanarChart.tensorizes_region`,
 `LGT.PlaquetteBounds.tensorizes_torus`).
@@ -4238,6 +4238,13 @@ The ground space on the torus is the line spanned by the square root of the weig
   (`Gauge/TorusHeatBathGap.lean`). For entropy, charge a star only when its last
   link is inserted. Each link belongs to at most two such stars, including at the
   seams (`LGT.HeatBath.Weight.Tensorizes.extend`).
+- Extend to nonnegative continuous densities by adding a positive constant and passing
+  to zero (`Tensorizes.entropyOf_le`). The cost of transferring a one-spin inequality
+  from reference Haar measure to each conditional law is at most `R²` since only two
+  plaquettes change. The general comparison is in `Net/HeatBathComparison.lean`. One
+  gets a gradient log-Sobolev bound conditional on the one-spin inequality via
+  `PlanarChart.entropyOf_region_of_singleSite` and
+  `PlaquetteBounds.entropyOf_torus_of_singleSite`.
 - Independent finite-volume estimates remain available in `Net/ConvolutionPower.lean`,
   `Net/ConditionalProjection.lean`, `Net/OverlapMixing.lean`, `Net/HeatBath.lean`,
   `Gauge/RectangleIntegration.lean` and `Gauge/PlanarChart.lean`. They include the

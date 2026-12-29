@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Gauge.PlanarHeatBathStar
+import LGTLean.Net.HeatBathComparison
 import LGTLean.Net.HeatBathHamiltonian
 
 /-!
@@ -385,6 +386,69 @@ theorem tensorizes_region (hi : i₁ ≤ M) (hj : j₁ ≤ N) (i₀ j₀ : ℕ) 
     exact hclose (i, j) (by simp [I]; omega)
   · push_cast
     nlinarith only [_root_.sq_nonneg (r * Real.log r)]
+
+/-! ### Beyond the heat bath -/
+
+include hw in
+omit [Fintype E] [CompactSpace G] [T2Space G] [SecondCountableTopology G]
+  [MeasurableSpace G] [BorelSpace G] in
+/-- At a single interior link, at most two plaquettes change. Both comparison factors
+in this cut are independent of the link. -/
+theorem cut_singleton (hi : i₁ ≤ M) (hj : j₁ ≤ N) {e : E}
+    (he : e ∈ C.region i₀ i₁ j₀ j₁) : W.Cut {e} {e} (r ^ 2) := by
+  obtain ⟨u, hu, hoff, hw'⟩ := C.factorization hw (i₀ := i₀) (j₀ := j₀) hi hj
+  obtain ⟨p, q, hp⟩ : ∃ p q : ℕ × ℕ, ∀ b ∈ Ico i₀ i₁ ×ˢ Ico j₀ j₁,
+      e ∈ C.face b → b = p ∨ b = q := by
+    obtain ⟨i, j, h, rfl⟩ | ⟨i, j, h, rfl⟩ := C.exists_of_mem_region he
+    · refine ⟨(i, j), (i, j - 1), ?_⟩
+      rintro ⟨k, l⟩ hb
+      simp only [mem_product, mem_Ico] at hb
+      rw [C.h_mem_face (by omega) (by omega) (by omega) (by omega) (by omega)]
+      simp only [Prod.mk.injEq]
+      omega
+    · refine ⟨(i, j), (i - 1, j), ?_⟩
+      rintro ⟨k, l⟩ hb
+      simp only [mem_product, mem_Ico] at hb
+      rw [C.v_mem_face (by omega) (by omega) (by omega) (by omega) (by omega)]
+      simp only [Prod.mk.injEq]
+      omega
+  refine Weight.cut_of_product _ {p, q} ((card_insert_le _ _).trans (by simp)) hu
+    (hoff.subset (by simpa using he)) hw' hw.one_le (a := fun _ ↦ a)
+    (fun _ _ ↦ hw.lower_pos) (fun _ _ _ ↦ hw.bounds _) ?_
+  exact fun b hb hn ↦ .inl (C.off_factor hw (disjoint_singleton_left.mpr fun hf ↦
+    hn (by simpa using hp b hb hf)))
+
+include hw in
+/-- Transfer any reference Haar variance bound on one-coordinate slices, with cost
+`32 r⁴` on a rectangle. -/
+theorem energy_region_of_singleSite (hi : i₁ ≤ M) (hj : j₁ ≤ N)
+    {f : C(E → G, ℝ)} {q : E → C(E → G, ℝ)}
+    (hq : ∀ e ∈ C.region i₀ i₁ j₀ j₁, 0 ≤ q e)
+    (hsite : ∀ e ∈ C.region i₀ i₁ j₀ j₁, ∀ x,
+      referenceVariance ν (fun t ↦ f (Function.update x e t)) ≤
+        ∫ t, q e (Function.update x e t) ∂ν) :
+    W.energy (fun _ ↦ ν) (C.region i₀ i₁ j₀ j₁) f ≤
+      32 * r ^ 4 * ∑ e ∈ C.region i₀ i₁ j₀ j₁, W.mass (fun _ ↦ ν) (q e) := by
+  rw [show 32 * r ^ 4 = 32 * r ^ 2 * r ^ 2 by ring]
+  exact (C.poincare_region ν hw hi hj i₀ j₀).of_singleSite (by positivity) (sq_nonneg _)
+    (fun _ he ↦ C.cut_singleton hw hi hj he) hq hsite
+
+include hw in
+/-- Transfer a one-site entropy bound on the reference Haar measure, for example the
+gradient log-Sobolev inequality, at cost `17920 r⁴ (1 + log r)²` in a rectangle. -/
+theorem entropyOf_region_of_singleSite (hi : i₁ ≤ M) (hj : j₁ ≤ N)
+    {f : C(E → G, ℝ)} (hf : 0 ≤ f) {q : E → C(E → G, ℝ)}
+    (hq : ∀ e ∈ C.region i₀ i₁ j₀ j₁, 0 ≤ q e)
+    (hsite : ∀ e ∈ C.region i₀ i₁ j₀ j₁, ∀ x,
+      referenceEntropy ν (fun t ↦ f (Function.update x e t)) ≤
+        ∫ t, q e (Function.update x e t) ∂ν) :
+    W.entropyOf (fun _ ↦ ν) (C.region i₀ i₁ j₀ j₁) f ≤
+      17920 * r ^ 4 * (1 + Real.log r) ^ 2 *
+        ∑ e ∈ C.region i₀ i₁ j₀ j₁, W.mass (fun _ ↦ ν) (q e) := by
+  rw [show 17920 * r ^ 4 * (1 + Real.log r) ^ 2 =
+    17920 * r ^ 2 * (1 + Real.log r) ^ 2 * r ^ 2 by ring]
+  exact (C.tensorizes_region ν hw hi hj i₀ j₀).of_singleSite (by positivity) (sq_nonneg _)
+    (fun _ he ↦ C.cut_singleton hw hi hj he) hf hq hsite
 
 end LGT.PlanarChart
 
