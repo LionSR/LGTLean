@@ -4560,6 +4560,13 @@ The ground space on the torus is the line spanned by the square root of the weig
   coordinates whose joint marginal is flat, with a cost depending on
   the one-coordinate ratio and the number of colors needed for
   disjoint interactions, independent of how many coordinates are added.
+- `Net/BlockEntropy.lean` proves a local lifting principle for product
+  densities. `Weight.Blocks.of_marginal` charges each surviving update
+  only to its incident blocks. `Blocks.of_chain` gives an explicit
+  polynomial bound when the averaged factors have an ordered chain
+  whose integration leaves a flat marginal. The ratio enters only
+  after averaging. `BlockEntropy.transfer` projects the inequality
+  through a continuous map preserving the reference mean.
 - Independent finite-volume estimates remain available in `Net/ConvolutionPower.lean`,
   `Net/ConditionalProjection.lean`, `Net/OverlapMixing.lean`, `Net/HeatBath.lean`,
   `Gauge/RectangleIntegration.lean` and `Gauge/PlanarChart.lean`. They include the

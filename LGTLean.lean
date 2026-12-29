@@ -2043,6 +2043,7 @@ import LGTLean.Net.BasisCompression
 import LGTLean.Net.BasisInner
 import LGTLean.Net.BasisL2
 import LGTLean.Net.BernoulliSets
+import LGTLean.Net.BlockEntropy
 import LGTLean.Net.BlockLevels
 import LGTLean.Net.BlockSchurTest
 import LGTLean.Net.BlockShift
