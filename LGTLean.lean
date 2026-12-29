@@ -305,6 +305,7 @@ import LGTLean.Examples.GlueballDispersion
 import LGTLean.Examples.GlueballFormThree
 import LGTLean.Examples.GlueballGapThree
 import LGTLean.Examples.GlueballHopping
+import LGTLean.Examples.GlueballHoppingThree
 import LGTLean.Examples.GlueballInfiniteDispersion
 import LGTLean.Examples.GlueballInfiniteSecondOrder
 import LGTLean.Examples.GlueballIsolated
@@ -3179,6 +3180,7 @@ import LGTLean.Reduction.BandComparison
 import LGTLean.Reduction.BandCovariance
 import LGTLean.Reduction.BandFrame
 import LGTLean.Reduction.BandGraph
+import LGTLean.Reduction.BandInvolution
 import LGTLean.Reduction.BandLocality
 import LGTLean.Reduction.BandMatching
 import LGTLean.Reduction.BandResolvent
