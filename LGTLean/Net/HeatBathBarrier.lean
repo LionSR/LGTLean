@@ -417,4 +417,144 @@ theorem energy_ge_of_fillings {a : ℝ} (hV : IsOpen V) (hm : #A ≤ m)
 end Weight
 end Haar
 
+section Translation
+
+variable [CommGroup G] [TopologicalSpace G] [IsTopologicalGroup G] [MeasurableSpace G]
+  [Fintype E] [CompactSpace G] [T2Space G] [SecondCountableTopology G] [BorelSpace G]
+  (ν : Measure G) [ν.IsHaarMeasure] [IsProbabilityMeasure ν]
+
+/-- A fixed translation of the full configuration space. -/
+def translate (r : E → G) : C(E → G, E → G) :=
+  ⟨fun x ↦ x * r, continuous_id.mul continuous_const⟩
+
+omit [DecidableEq E] [T2Space G] in
+theorem mean_translate (r : E → G) (f : C(E → G, ℝ)) :
+    mean (fun _ ↦ ν) (f.comp (translate r)) = mean (fun _ ↦ ν) f := by
+  change (∫ x, f (x * r) ∂Measure.pi (fun _ ↦ ν)) = ∫ x, f x ∂Measure.pi (fun _ ↦ ν)
+  simp_rw [mul_comm _ r]
+  exact integral_mul_left_eq_self _ _
+
+theorem resample_translate (r : E → G) (A : Finset E) (f : C(E → G, ℝ)) (x : E → G) :
+    resample (fun _ ↦ ν) A (f.comp (translate r)) x = resample (fun _ ↦ ν) A f (x * r) := by
+  have he (y : E → G) : A.piecewise y x * r = A.piecewise (r * y) (x * r) := by
+    funext i
+    by_cases hi : i ∈ A <;> simp [hi, mul_comm]
+  rw [resample_apply, resample_apply]
+  simp only [ContinuousMap.comp_apply, translate, ContinuousMap.coe_mk, he]
+  exact integral_mul_left_eq_self (fun y ↦ f (A.piecewise y (x * r))) r
+
+omit [CommGroup G] [IsTopologicalGroup G] in
+theorem resample_sq_le_mul (μ : E → Measure G) [∀ i, IsProbabilityMeasure (μ i)]
+    (A : Finset E) {f g h : C(E → G, ℝ)} (hg : ∀ x, 0 < g x)
+    (hs : ∀ x, f x ^ 2 ≤ g x * h x) (x : E → G) :
+    resample μ A f x ^ 2 ≤ resample μ A g x * resample μ A h x := by
+  let a := resample μ A f x
+  let b := resample μ A g x
+  have hb : 0 < b := ((Weight.mk g hg).marginal μ A).pos x
+  have hp : (2 * a * b) • f ≤ (a ^ 2) • g + (b ^ 2) • h := by
+    intro y
+    change 2 * a * b * f y ≤ a ^ 2 * g y + b ^ 2 * h y
+    apply le_of_mul_le_mul_left _ (hg y)
+    have h₁ := mul_le_mul_of_nonneg_left (hs y) (sq_nonneg b)
+    nlinarith only [h₁, sq_nonneg (a * g y - b * f y)]
+  have hq := resample_mono μ A hp x
+  rw [map_smul, map_add, map_smul, map_smul] at hq
+  change 2 * a * b * a ≤ a ^ 2 * b + b ^ 2 * resample μ A h x at hq
+  change a ^ 2 ≤ b * resample μ A h x
+  apply le_of_mul_le_mul_left _ hb
+  nlinarith only [hq]
+
+/-- A comparison of opposite translations bounds the full range of a
+conditional partition function. Taking the initial point at the maximum
+lets one discard the partition function in the other direction. -/
+theorem resample_ratio_of_shifts {f : C(E → G, ℝ)} (hf : ∀ x, 0 < f x)
+    {q : ℝ} (hq : 0 < q)
+    (h : ∀ x y, ∃ r : E → G, AgreeOff A y (x * r) ∧
+      ∀ z, f z ^ 2 ≤ q * f (z * r) * f (z * r⁻¹)) :
+    ∃ l : ℝ, 0 < l ∧ ∀ x, l ≤ resample (fun _ ↦ ν) A f x ∧
+      resample (fun _ ↦ ν) A f x ≤ q * l := by
+  let μ : E → Measure G := fun _ ↦ ν
+  let F := resample μ A f
+  have hp (x) : 0 < F x := ((Weight.mk f hf).marginal μ A).pos x
+  obtain ⟨x, _, hx⟩ := isCompact_univ.exists_isMaxOn Set.univ_nonempty F.continuous.continuousOn
+  refine ⟨F x / q, div_pos (hp x) hq, fun y ↦ ⟨?_, ?_⟩⟩
+  · obtain ⟨r, hr, hs⟩ := h x y
+    have h₁ := resample_sq_le_mul μ A (f := f) (g := q • f.comp (translate r))
+      (h := f.comp (translate r⁻¹)) (fun _ ↦ mul_pos hq (hf _)) hs x
+    rw [map_smul, smul_apply, smul_eq_mul, resample_translate, resample_translate,
+      ← resample_off μ A f hr] at h₁
+    change F x ^ 2 ≤ q * F y * F (x * r⁻¹) at h₁
+    rw [div_le_iff₀ hq, mul_comm]
+    apply le_of_mul_le_mul_right _ (hp x)
+    rw [← pow_two]
+    exact h₁.trans (mul_le_mul_of_nonneg_left (hx (Set.mem_univ _)) (mul_pos hq (hp y)).le)
+  · rw [mul_div_cancel₀ _ hq.ne']
+    exact hx (Set.mem_univ _)
+
+/-- A shift and its inverse separate a test observable outside an exceptional
+set. The function `g` majorizes the indicator of this set. Unlike a comparison
+using a full block neighbourhood, no volume factor is lost in the translation. -/
+theorem Weight.energy_ge_of_translation {W : Weight E G} {f g : C(E → G, ℝ)}
+    {r : E → G} (hr : AgreeOff A 1 r) {d L : ℝ} (hd : 0 < d) (hL : 1 ≤ L)
+    (hg : 0 ≤ g) (hm : W.mass (fun _ ↦ ν) g ≤ W.mass (fun _ ↦ ν) 1 / 2)
+    (h : ∀ x, g x < 1 → ∃ y, (y = x * r ∨ y = x * r⁻¹) ∧
+      W.val x ≤ L * W.val y ∧ 2 * d ≤ |f x - f y|) :
+    d ^ 2 / (6 * L) * W.mass (fun _ ↦ ν) 1 ≤ W.energy (fun _ ↦ ν) A f := by
+  let μ : E → Measure G := fun _ ↦ ν
+  let P := W.proj μ A f
+  let Z := W.val * (f - P) ^ 2
+  let S := Z + Z.comp (translate r) + Z.comp (translate r⁻¹)
+  have hl := zero_lt_one.trans_le hL
+  have hz (x) : 0 ≤ Z x := mul_nonneg (W.pos x).le (_root_.sq_nonneg _)
+  have hs (x) : Z x ≤ S x := le_add_of_le_of_nonneg
+    (le_add_of_nonneg_right (hz _)) (hz _)
+  have hd' (x) (hx : d ≤ |f x - P x|) : W.val x * d ^ 2 ≤ Z x :=
+    mul_le_mul_of_nonneg_left
+      (by simpa only [sq_abs, pow_apply, sub_apply] using pow_le_pow_left₀ hd.le hx 2)
+      (W.pos x).le
+  have he : d ^ 2 • W.val ≤ d ^ 2 • (W.val * g) + L • S := by
+    intro x
+    change d ^ 2 * W.val x ≤ d ^ 2 * (W.val x * g x) + L * S x
+    by_cases hb : 1 ≤ g x
+    · exact le_add_of_le_of_nonneg (mul_le_mul_of_nonneg_left
+        (le_mul_of_one_le_right (W.pos _).le hb) (_root_.sq_nonneg _))
+        (mul_nonneg hl.le ((hz _).trans (hs _)))
+    refine le_add_of_nonneg_of_le (mul_nonneg (_root_.sq_nonneg _)
+      (mul_nonneg (W.pos _).le (hg _))) ?_
+    obtain ⟨y, hy, hw, hf⟩ := h x (not_le.mp hb)
+    have hxy : AgreeOff A x y := by
+      intro i hi
+      have hi' : r i = 1 := (hr i hi).symm
+      rcases hy with rfl | rfl <;> simp [hi']
+    have hp : P x = P y := W.proj_off μ _ _ hxy
+    rw [mul_comm]
+    rcases le_total d |f x - P x| with hx | hx
+    · exact (hd' x hx).trans ((hs x).trans (le_mul_of_one_le_left ((hz _).trans (hs _)) hL))
+    have hy' : d ≤ |f y - P y| := by
+      have ht := abs_sub_le (f x) (P x) (f y)
+      rw [← hp, abs_sub_comm (f y)]
+      linarith only [hf, ht, hx]
+    have hsy : Z y ≤ S x := by
+      rcases hy with rfl | rfl
+      · exact le_add_of_le_of_nonneg (le_add_of_nonneg_left (hz _)) (hz _)
+      · exact le_add_of_nonneg_left (add_nonneg (hz _) (hz _))
+    refine (mul_le_mul_of_nonneg_right hw (_root_.sq_nonneg d)).trans ?_
+    rw [mul_assoc]
+    exact mul_le_mul_of_nonneg_left ((hd' _ hy').trans hsy) hl.le
+  have hi := mean_mono μ he
+  unfold S at hi
+  rw [map_smul, map_add, map_smul, map_smul, map_add, map_add,
+    mean_translate, mean_translate] at hi
+  have hone : W.mass μ 1 = mean μ W.val := by
+    change mean μ (W.val * 1) = _
+    rw [mul_one]
+  change d ^ 2 * mean μ W.val ≤ d ^ 2 * W.mass μ g +
+    L * (W.energy μ A f + W.energy μ A f + W.energy μ A f) at hi
+  rw [← hone] at hi
+  change d ^ 2 / (6 * L) * W.mass μ 1 ≤ W.energy μ A f
+  rw [div_mul_eq_mul_div, div_le_iff₀ (by positivity)]
+  linarith only [hi, mul_le_mul_of_nonneg_left hm (_root_.sq_nonneg d)]
+
+end Translation
+
 end LGT.HeatBath

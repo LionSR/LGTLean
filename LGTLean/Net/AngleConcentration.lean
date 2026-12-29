@@ -198,5 +198,40 @@ theorem exp_moment (hsq : ∀ z : Γ, ∃ w, w * w = z)
   rw [mul_assoc]
   exact mul_le_mul_of_nonneg_left h₂ (by positivity)
 
+
+omit [TopologicalSpace Γ] [IsTopologicalGroup Γ] [CompactSpace Γ]
+  [SecondCountableTopology Γ] [MeasurableSpace Γ] [BorelSpace Γ] in
+/-- Translating by a fixed increment and by its inverse cancels the first-order
+cost of all interactions at once. Only the action of the increment remains. -/
+theorem weight_shift_sq_le (I : Finset ι) (hβ : 0 ≤ β) (x r : Γ) {B : ℝ}
+    (hr : ∑ i ∈ I, (1 - (χ i r : ℂ).re) ≤ B) :
+    weight χ β I x ^ 2 ≤ Real.exp (β * B) ^ 2 *
+      weight χ β I (x * r) * weight χ β I (x * r⁻¹) := by
+  have h (i : ι) :
+      (χ i x : ℂ).re + (χ i x : ℂ).re ≤
+        ((1 - (χ i r : ℂ).re) + (1 - (χ i r : ℂ).re)) +
+          (χ i (x * r) : ℂ).re + (χ i (x * r⁻¹) : ℂ).re := by
+    have hle (z : Circle) : (z : ℂ).re ≤ 1 := by simpa using Complex.re_le_norm (z : ℂ)
+    simp only [map_mul, map_inv, Circle.coe_mul, Circle.coe_inv_eq_conj,
+      Complex.mul_re, Complex.conj_re, Complex.conj_im]
+    nlinarith only [mul_nonneg (sub_nonneg.mpr (hle (χ i x))) (sub_nonneg.mpr (hle (χ i r)))]
+  have hi := sum_le_sum (s := I) (fun i _ ↦ h i)
+  simp only [sum_add_distrib] at hi
+  simp only [weight, pow_two, ← Real.exp_sum, ← mul_sum, ← Real.exp_add, ← mul_add,
+    Real.exp_le_exp]
+  exact mul_le_mul_of_nonneg_left (by linarith only [hi, hr]) hβ
+
+omit [TopologicalSpace Γ] [IsTopologicalGroup Γ] [CompactSpace Γ]
+  [SecondCountableTopology Γ] [MeasurableSpace Γ] [BorelSpace Γ] in
+theorem weight_shift_or_inv (I : Finset ι) (hβ : 0 ≤ β) (x r : Γ) {B : ℝ}
+    (hr : ∑ i ∈ I, (1 - (χ i r : ℂ).re) ≤ B) :
+    weight χ β I x ≤ Real.exp (β * B) * weight χ β I (x * r) ∨
+    weight χ β I x ≤ Real.exp (β * B) * weight χ β I (x * r⁻¹) := by
+  have hp (y) : 0 < weight χ β I y := prod_pos fun _ _ ↦ Real.exp_pos _
+  have h := weight_shift_sq_le χ I hβ x r hr
+  by_contra! h'
+  have ht := mul_lt_mul h'.1 h'.2.le (mul_pos (Real.exp_pos _) (hp _)) (hp x).le
+  nlinarith only [h, ht]
+
 end AngleModel
 end LGT

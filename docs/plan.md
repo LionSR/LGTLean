@@ -4315,7 +4315,12 @@ The ground space on the torus is the line spanned by the square root of the weig
   the expectation of the exponential of the action on any `m` of them
   by `(π e √(1+β))^m` (`LGT.AngleModel.exp_moment`, `Net/AngleConcentration.lean`).
   Only the selected characters need to be onto. The characters can satisfy
-  arbitrary relations.
+  arbitrary relations. For a translation and its inverse, first-order changes
+  in the action cancel (`AngleModel.weight_shift_sq_le`). This can bound a
+  partition function ratio by Cauchy–Schwarz at a maximum
+  (`HeatBath.resample_ratio_of_shifts`) and a block variance from below by
+  the cost of one shift away from an exceptional set
+  (`HeatBath.Weight.energy_ge_of_translation`).
 - Independent finite-volume estimates remain available in `Net/ConvolutionPower.lean`,
   `Net/ConditionalProjection.lean`, `Net/OverlapMixing.lean`, `Net/HeatBath.lean`,
   `Gauge/RectangleIntegration.lean` and `Gauge/PlanarChart.lean`. They include the
