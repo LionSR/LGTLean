@@ -282,29 +282,29 @@ end PlanarChart
 variable {M N : ℕ} [NeZero M] [NeZero N]
 
 /-- The additive torus observable in the orientation of a planar chart. -/
-def torusSum (f : G → ℝ) (x : (ZMod M × ZMod N) × Bool → G) : ℝ :=
+def torusPlaquetteSum (f : G → ℝ) (x : (ZMod M × ZMod N) × Bool → G) : ℝ :=
   ∑ v : ZMod M × ZMod N, f ((rectangularPlaquette v).holonomy x)⁻¹
 
 /-- Convert a Boltzmann product to a single exponential. Inversion accounts
 for the opposite plaquette orientations used by the chart and the torus. -/
 theorem torusWeight_exp_eq {a w : G → ℝ} {β c : ℝ}
     (hw : ∀ g, w g = Real.exp (β * (c - a g⁻¹))) (x : (ZMod M × ZMod N) × Bool → G) :
-    torusWeight w x = Real.exp (β * (M * (N : ℝ) * c - torusSum a x)) := by
+    torusWeight w x = Real.exp (β * (M * (N : ℝ) * c - torusPlaquetteSum a x)) := by
   simp only [torusWeight, hw, ← Real.exp_sum, ← mul_sum, sum_sub_distrib, sum_const,
-    card_univ, Fintype.card_prod, ZMod.card, nsmul_eq_mul, Nat.cast_mul, torusSum]
+    card_univ, Fintype.card_prod, ZMod.card, nsmul_eq_mul, Nat.cast_mul, torusPlaquetteSum]
 
 private def baseChart (G : Type*) [Group G] (v : ZMod M × ZMod N) :=
   torusChart (w := fun _ : G ↦ (1 : ℝ)) (fun _ _ ↦ rfl) v
 
 private theorem torusSum_eq {f : G → ℝ} (hf : ∀ g h, f (h * g * h⁻¹) = f g)
     (v : ZMod M × ZMod N) (x : (ZMod M × ZMod N) × Bool → G) :
-    torusSum f x = (baseChart G v).total f x := by
+    torusPlaquetteSum f x = (baseChart G v).total f x := by
   let w (g : G) := Real.exp (f g⁻¹)
   have hw : ∀ g h, w (h * g * h⁻¹) = w g := by
     intro g h
     simp [w, ← mul_assoc, hf]
   apply Real.exp_injective
-  rw [torusSum, Real.exp_sum, PlanarChart.total, Real.exp_sum]
+  rw [torusPlaquetteSum, Real.exp_sum, PlanarChart.total, Real.exp_sum]
   change torusWeight w x = _
   rw [(torusChart hw v).weight_eq]
   change 1 * _ = _
@@ -317,7 +317,7 @@ private theorem torusSum_eq {f : G → ℝ} (hf : ∀ g h, f (h * g * h⁻¹) = 
 /-- A translated chart gives the same total for a central plaquette observable. -/
 theorem torusSum_eq_total {f w : G → ℝ} (hf : ∀ g h, f (h * g * h⁻¹) = f g)
     (hw : ∀ g h, w (h * g * h⁻¹) = w g) (v : ZMod M × ZMod N) :
-    torusSum f = (torusChart hw v).total f :=
+    torusPlaquetteSum f = (torusChart hw v).total f :=
   funext (torusSum_eq hf v)
 
 private theorem link_origin (e : (ZMod M × ZMod N) × Bool) :
@@ -356,7 +356,7 @@ omit [TopologicalSpace G] [IsTopologicalGroup G] [CompactSpace G] in
 theorem smallChanges {f : G → ℝ} {V : Set G} (hM : 2 ≤ M) (hN : 2 ≤ N)
     (hf : ∀ g h, f (h * g * h⁻¹) = f g)
     (hv : ∀ p q : G, ∀ v ∈ V, |f (p * v) + f (v⁻¹ * q) - (f p + f q)| ≤ δ) :
-    SmallChanges (torusSum (M := M) (N := N) f) V δ := by
+    SmallChanges (torusPlaquetteSum (M := M) (N := N) f) V δ := by
   intro x e t ht
   obtain ⟨v, he⟩ := link_origin (G := G) e
   obtain ⟨p, q, hp⟩ := (baseChart G v).link_pair hM hN le_rfl he x
@@ -369,7 +369,7 @@ theorem smallChanges {f : G → ℝ} {V : Set G} (hM : 2 ≤ M) (hN : 2 ≤ N)
 theorem exists_smallChanges {f : G → ℝ} (hf : Continuous f)
     (hc : ∀ g h, f (h * g * h⁻¹) = f g) (hδ : 0 < δ) :
     ∃ V : Set G, IsOpen V ∧ 1 ∈ V ∧ ∀ {M N : ℕ} [NeZero M] [NeZero N], 2 ≤ M → 2 ≤ N →
-      SmallChanges (torusSum (M := M) (N := N) f) V δ := by
+      SmallChanges (torusPlaquetteSum (M := M) (N := N) f) V δ := by
   obtain ⟨V, ho, h1, hv⟩ := change_neighbourhood hf hδ
   exact ⟨V, ho, h1, fun hM hN ↦ smallChanges hM hN hc hv⟩
 
@@ -414,9 +414,9 @@ include P in
 private theorem fixed_bound (hM : 2 ≤ M) (hN : k ≤ N)
     (hV : IsOpen V) (h1 : (1 : G) ∈ V)
     (hδ : 0 ≤ δ) (he : (↑(2 * k) : ℝ) * δ ≤ ε) (hd : ε < d)
-    (hD : SmallChanges (torusSum (M := M) (N := N) a) V δ) (hF : SmallChanges F V δ)
-    (hf : ∀ x, F x = torusSum u x) (hL : 0 < L) (hLu : ∀ g, |u g| ≤ L)
-    (hβ : 0 ≤ β) (hU : ∀ x, U.val x = Real.exp (β * (c - torusSum a x)))
+    (hD : SmallChanges (torusPlaquetteSum (M := M) (N := N) a) V δ) (hF : SmallChanges F V δ)
+    (hf : ∀ x, F x = torusPlaquetteSum u x) (hL : 0 < L) (hLu : ∀ g, |u g| ≤ L)
+    (hβ : 0 ≤ β) (hU : ∀ x, U.val x = Real.exp (β * (c - torusPlaquetteSum a x)))
     (h : U.Poincare (fun _ ↦ ν) univ K) :
     (ν.real V ^ (2 * k) * Real.exp (-(β * (t + ε))) * (d - ε) ^ 2) /
       (4 * (k : ℝ) * ((4 * L) ^ 2 / (ν.real V ^ (2 * k) *
@@ -462,7 +462,7 @@ and low-temperature limits. -/
 theorem poincare_ge {η : ℝ} (hη : η < b - 2 * s - t) :
     ∃ C : ℝ, 0 < C ∧ ∀ {M N : ℕ} [NeZero M] [NeZero N], 2 ≤ M → k ≤ N →
       ∀ {β c K : ℝ} {U : Weight ((ZMod M × ZMod N) × Bool) G}, 0 ≤ β →
-      (∀ x, U.val x = Real.exp (β * (c - torusSum a x))) →
+      (∀ x, U.val x = Real.exp (β * (c - torusPlaquetteSum a x))) →
       U.Poincare (fun _ ↦ ν) univ K → C * Real.exp (β * η) ≤ K := by
   let ε := min (d / 2) ((b - 2 * s - t - η) / 2)
   have hd : ε < d := (min_le_left _ _).trans_lt (half_lt_self P.separation)
@@ -492,12 +492,13 @@ theorem poincare_ge {η : ℝ} (hη : η < b - 2 * s - t) :
   refine ⟨(ν.real D ^ (2 * k)) ^ 2 * (d - ε) ^ 2 / (4 * k * (4 * L) ^ 2), by positivity, ?_⟩
   intro M N _ _ hM hN β c K U hβ hU hK
   let F : C((ZMod M × ZMod N) × Bool → G, ℝ) :=
-    ⟨torusSum u, by
-      have h : torusSum (M := M) (N := N) u = (baseChart G (0 : ZMod M × ZMod N)).total u :=
+    ⟨torusPlaquetteSum u, by
+      have h : torusPlaquetteSum (M := M) (N := N) u =
+          (baseChart G (0 : ZMod M × ZMod N)).total u :=
         funext (torusSum_eq P.central_charge 0)
       rw [h]
       exact PlanarChart.continuous_total _ P.continuous_charge⟩
-  have h₁ : SmallChanges (torusSum (M := M) (N := N) a) D δ :=
+  have h₁ : SmallChanges (torusPlaquetteSum (M := M) (N := N) a) D δ :=
     fun x e t h ↦ hv hM (P.length.trans hN) x e t h.1
   have h₂ : SmallChanges F D δ :=
     fun x e t h ↦ ht hM (P.length.trans hN) x e t h.2

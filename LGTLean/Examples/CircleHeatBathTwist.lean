@@ -34,7 +34,7 @@ private theorem central (f : Circle → ℝ) (g h : Circle) : f (h * g * h⁻¹)
 /-- Total regularized charge, including the orientation convention of the chart. -/
 def totalCharge (M N : ℕ) [NeZero M] [NeZero N] (hb : b < 2) :
     C((ZMod M × ZMod N) × Bool → Circle, ℝ) :=
-  ⟨torusSum (charge b), by
+  ⟨torusPlaquetteSum (charge b), by
     rw [torusSum_eq_total (central _) (central action) (0 : ZMod M × ZMod N)]
     exact PlanarChart.continuous_total _ (continuous_charge hb)⟩
 

@@ -87,7 +87,7 @@ theorem totalCharge_gauge (hb : b < 2) (k : ZMod M × ZMod N → Circle)
     (x : (ZMod M × ZMod N) × Bool → Circle) :
     totalCharge M N hb (GroupElement.gaugeAct (Λ := rectangularTorus M N) k x) =
       totalCharge M N hb x := by
-  change torusSum (charge b) _ = torusSum (charge b) x
+  change torusPlaquetteSum (charge b) _ = torusPlaquetteSum (charge b) x
   apply sum_congr rfl
   intro v _
   rw [GroupElement.holonomy_gaugeAct, mul_comm (k v), mul_inv_cancel_right]

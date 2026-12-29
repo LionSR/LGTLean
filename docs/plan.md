@@ -4390,7 +4390,9 @@ The ground space on the torus is the line spanned by the square root of the weig
   use the four-rectangle comparison above area `9k` and flat translations below.
   Consequently `log Δ / β → −2` whenever `β → ∞` and `M N → ∞`, with both
   sides eventually at least two (`CircleHeatBath.tendsto_log_gap_of_area`).
-  The aspect ratio and the rates of growth are unrestricted.
+  The aspect ratio and the rates of growth are unrestricted. The additive
+  observable `LGT.torusPlaquetteSum` uses the inverse plaquette holonomy
+  to match the orientation of the planar chart.
 - `Examples/CircleLangevin.lean` transfers the Wilson estimate to the sum of
   squared angular derivatives. The conditional field on a link is the sum of
   two continuous staples (`PlanarChart.link_faces`, `CircleHeatBath.exists_mode`).
