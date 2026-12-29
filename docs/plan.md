@@ -4261,7 +4261,10 @@ The ground space on the torus is the line spanned by the square root of the weig
   bound `64 exp(6β)` on the inverse gap and a lower bound `C exp(η β)` on
   every torus of width at least two and height at least `k ≥ 4`, for each
   `η < 2 − 3π²/k`. In particular every exponent below two works eventually
-  (`CircleHeatBath.poincare_ge`). The exact asymptotic exponent remains open.
+  (`CircleHeatBath.poincare_ge`). The converse spectral implication via continuous
+  functional calculus in `Net/HeatBathL2.lean` gives the corresponding interval
+  for the least positive point of the complex Gibbs `L²` spectrum
+  (`CircleHeatBath.spectral_gap`). The exact asymptotic exponent remains open.
 - Independent finite-volume estimates remain available in `Net/ConvolutionPower.lean`,
   `Net/ConditionalProjection.lean`, `Net/OverlapMixing.lean`, `Net/HeatBath.lean`,
   `Gauge/RectangleIntegration.lean` and `Gauge/PlanarChart.lean`. They include the

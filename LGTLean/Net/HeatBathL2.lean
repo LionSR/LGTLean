@@ -6,6 +6,9 @@ Authors: LGTLean contributors
 import LGTLean.Net.GeneratorGap
 import LGTLean.Net.HeatBath
 import LGTLean.Net.HeatBathSymmetry
+import LGTLean.Net.RealSpectrumLimit
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
+import Mathlib.Analysis.InnerProductSpace.StarOrder
 import Mathlib.MeasureTheory.Function.ContinuousMapDense
 import Mathlib.MeasureTheory.Function.L2Space
 
@@ -16,7 +19,9 @@ The heat bath of a region in `L²` is the orthogonal projection onto the pullbac
 `L²` of the exterior marginal. On continuous real functions it agrees with the explicit
 conditional integral in `ProductHeatBath`. A Poincaré bound on these functions holds with
 the same constant for every complex `L²` observable, and gives a spectral gap above a
-simple ground state for the sum of the single-site terms.
+simple ground state for the sum of the single-site terms. Conversely the spectral gap
+bounds the quadratic form by continuous functional calculus. Two-sided estimates thus
+locate the least positive point of the spectrum, even when there is no eigenbasis.
 
 The reference product laws can be arbitrary Borel probabilities. The element `1` is a
 placeholder for forgotten coordinates in `keep`. No algebraic operations on spins are used.
@@ -28,6 +33,65 @@ noncomputable section
 
 open MeasureTheory Finset
 open scoped InnerProductSpace ComplexConjugate
+
+open ContinuousLinearMap
+namespace ManyBody
+
+variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
+  {T : H →L[ℂ] H} {Δ : ℝ}
+
+/-- On its full domain, a bounded operator has its usual spectrum. -/
+theorem mem_spectrumSet_toPMap_iff {z : ℂ} :
+    z ∈ spectrumSet (T.toPMap ⊤) ↔ z ∈ spectrum ℂ T := by
+  rw [spectrum.mem_iff, ← neg_sub]
+  change (¬ Function.Bijective _) ↔ _
+  apply not_congr
+  constructor
+  · intro h
+    apply IsUnit.neg
+    rw [isUnit_iff_isUnit_toLinearMap, Module.End.isUnit_iff]
+    exact h.comp (Submodule.topEquiv (R := ℂ) (M := H)).symm.bijective
+  · intro h
+    have hu := h.neg
+    rw [neg_neg, isUnit_iff_isUnit_toLinearMap, Module.End.isUnit_iff] at hu
+    exact hu.comp (Submodule.topEquiv (R := ℂ) (M := H)).bijective
+
+/-- The spectral bound controls the quadratic form on the orthogonal complement
+of the kernel, without assuming discrete spectrum. -/
+theorem IsGappedOperator.gap_le_inner_of_bounded
+    (h : IsGappedOperator (T.toPMap ⊤) 0 Δ) (hT : IsSelfAdjoint T)
+    {v : H} (hv : ∀ y, T y = 0 → ⟪v, y⟫_ℂ = 0) :
+    Δ * ‖v‖ ^ 2 ≤ (⟪v, T v⟫_ℂ).re := by
+  let f (x : ℝ) := max (Δ - x) 0
+  have hf : Continuous f := by unfold f; fun_prop
+  have he : T * cfc f T = 0 := by
+    calc
+      _ = cfc (fun x ↦ id x * f x) T := by
+        rw [cfc_mul id f T continuousOn_id hf.continuousOn, cfc_id ℝ T hT]
+      _ = cfc (0 : ℝ → ℝ) T := by
+        apply cfc_congr
+        intro x hx
+        by_cases hx' : x = 0
+        · simp [hx']
+        have hm := mem_spectrumSet_toPMap_iff.mpr (spectrum.algebraMap_mem ℂ hx)
+        obtain ⟨t, ht, hle⟩ := h.exists_le _ hm (by simpa using hx')
+        have hxt : x = t := Complex.ofReal_injective ht
+        simp [f, hxt, max_eq_right (show Δ - t ≤ 0 by linarith)]
+      _ = _ := cfc_zero ℝ _
+  have hker : T (cfc f T v) = 0 := by
+    change (T * cfc f T) v = 0
+    rw [he, zero_apply]
+  have hle : cfc (fun x : ℝ ↦ Δ - id x) T ≤ cfc f T :=
+    (cfc_le_iff _ _ T (by fun_prop) hf.continuousOn hT).mpr fun x _ ↦ le_max_left _ _
+  rw [cfc_sub (fun _ ↦ Δ) id, cfc_id ℝ T hT, cfc_const Δ T hT] at hle
+  have hi := (ContinuousLinearMap.le_def.mp hle).re_inner_nonneg_right v
+  change 0 ≤ (⟪v, _⟫_ℂ).re at hi
+  rw [sub_apply, sub_apply, ContinuousLinearMap.algebraMap_apply, inner_sub_right,
+    hv _ hker, inner_sub_right, ← Complex.coe_smul, inner_smul_right,
+    inner_self_eq_norm_sq_to_K] at hi
+  simpa [← Complex.ofReal_pow] using hi
+
+end ManyBody
 
 namespace LGT.HeatBath.Weight
 
@@ -232,12 +296,9 @@ theorem inner_generatorL2 (v : W.Space μ) :
   conv_rhs => rw [inner_sub_left, ← inner_conj_symm (W.projL2 μ {e} v), h, map_zero, sub_zero]
   rfl
 
-variable {μ W}
-
-/-- The full operator on complex Gibbs `L²` has simple ground energy zero. Every other
-point of its spectrum is real and at least `1/K`, including for infinite spin spaces. -/
-theorem Poincare.isGappedOperator (h : W.Poincare μ univ K) (hK : 0 < K) :
-    ManyBody.IsGappedOperator ((W.generatorL2 μ).toPMap ⊤) 0 K⁻¹ := by
+private theorem exists_groundL2 : ∃ Ω : W.Space μ, ‖Ω‖ = 1 ∧
+    W.exterior μ univ = Submodule.span ℂ {Ω} ∧
+    (Ω, 0) ∈ ((W.generatorL2 μ).toPMap ⊤).graph := by
   let u := W.ofRealL2 μ 1
   have hu : u ≠ 0 := W.ofRealL2_one_ne_zero μ
   let Ω := (‖u‖ : ℂ)⁻¹ • u
@@ -245,27 +306,104 @@ theorem Poincare.isGappedOperator (h : W.Poincare μ univ K) (hK : 0 < K) :
   have hm : W.exterior μ univ = Submodule.span ℂ {Ω} := by
     rw [exterior_univ, Submodule.span_singleton_smul_eq
       (isUnit_iff_ne_zero.mpr (inv_ne_zero (Complex.ofReal_ne_zero.mpr (norm_ne_zero_iff.mpr hu))))]
+  refine ⟨Ω, hΩ, hm, ?_⟩
+  exact (LinearPMap.mem_graph_iff _).mpr
+    ⟨⟨Ω, trivial⟩, rfl, show W.generatorL2 μ Ω = 0 by
+      unfold Ω u
+      rw [map_smul, generatorL2_one, smul_zero]⟩
+
+variable {μ W}
+
+/-- The full operator on complex Gibbs `L²` has simple ground energy zero. Every other
+point of its spectrum is real and at least `1/K`, including for infinite spin spaces. -/
+theorem Poincare.isGappedOperator (h : W.Poincare μ univ K) (hK : 0 < K) :
+    ManyBody.IsGappedOperator ((W.generatorL2 μ).toPMap ⊤) 0 K⁻¹ := by
+  obtain ⟨Ω, hΩ, hm, h0⟩ := W.exists_groundL2 μ
   have hs : IsSelfAdjoint ((W.generatorL2 μ).toPMap ⊤) := by
     rw [LinearPMap.isSelfAdjoint_def,
       ContinuousLinearMap.toPMap_adjoint_eq_adjoint_toPMap_of_dense _ (by simp)]
     have h' : (W.generatorL2 μ).adjoint = W.generatorL2 μ := W.isSelfAdjoint_generatorL2 μ
     rw [h']
-  refine ManyBody.isGappedOperator_of_gap hs hΩ ?_ (inv_pos.mpr hK) ?_
-  · exact (LinearPMap.mem_graph_iff _).mpr
-      ⟨⟨Ω, trivial⟩, rfl, show W.generatorL2 μ Ω = 0 by
-        unfold Ω u
-        rw [map_smul, generatorL2_one, smul_zero]⟩
-  · intro x y hxy
-    obtain ⟨v, rfl, rfl⟩ := (LinearPMap.mem_graph_iff _).mp hxy
-    change _ ≤ (⟪(v : W.Space μ), W.generatorL2 μ v⟫_ℂ).re
-    rw [inner_generatorL2, inv_mul_le_iff₀ hK]
-    refine le_trans ?_ (h.energyL2_le v)
-    have hp : W.projL2 μ univ (v : W.Space μ) = ⟪Ω, (v : W.Space μ)⟫_ℂ • Ω := by
-      unfold projL2
-      simp only [hm, Submodule.starProjection_unit_singleton ℂ hΩ]
-    have hnorm := (W.exterior μ univ).norm_sq_eq_add_norm_sq_starProjection (v : W.Space μ)
-    rw [Submodule.starProjection_orthogonal_val] at hnorm
-    change ‖(v : W.Space μ)‖ ^ 2 = ‖W.projL2 μ univ v‖ ^ 2 + W.energyL2 μ univ v at hnorm
-    rw [hnorm, hp, norm_smul, hΩ, mul_one, add_sub_cancel_left]
+  refine ManyBody.isGappedOperator_of_gap hs hΩ h0 (inv_pos.mpr hK) ?_
+  intro x y hxy
+  obtain ⟨v, rfl, rfl⟩ := (LinearPMap.mem_graph_iff _).mp hxy
+  change _ ≤ (⟪(v : W.Space μ), W.generatorL2 μ v⟫_ℂ).re
+  rw [inner_generatorL2, inv_mul_le_iff₀ hK]
+  refine le_trans ?_ (h.energyL2_le v)
+  have hp : W.projL2 μ univ (v : W.Space μ) = ⟪Ω, (v : W.Space μ)⟫_ℂ • Ω := by
+    unfold projL2
+    simp only [hm, Submodule.starProjection_unit_singleton ℂ hΩ]
+  have hnorm := (W.exterior μ univ).norm_sq_eq_add_norm_sq_starProjection (v : W.Space μ)
+  rw [Submodule.starProjection_orthogonal_val] at hnorm
+  change ‖(v : W.Space μ)‖ ^ 2 = ‖W.projL2 μ univ v‖ ^ 2 + W.energyL2 μ univ v at hnorm
+  rw [hnorm, hp, norm_smul, hΩ, mul_one, add_sub_cancel_left]
+
+/-- The spectral bound implies the continuous Poincaré inequality with the
+reciprocal constant. No assumption on the spectral type is needed. -/
+theorem poincare_of_isGappedOperator {Δ : ℝ}
+    (h : ManyBody.IsGappedOperator ((W.generatorL2 μ).toPMap ⊤) 0 Δ) :
+    W.Poincare μ univ Δ⁻¹ := by
+  intro f
+  let g := f - W.proj μ univ f
+  have hk (y : W.Space μ) (hy : W.generatorL2 μ y = 0) : y ∈ W.exterior μ univ := by
+    obtain ⟨Ω, hΩ, hm, h0⟩ := W.exists_groundL2 μ
+    rw [hm]
+    exact (h.mem_graph_zero_iff hΩ h0).mp
+      ((LinearPMap.mem_graph_iff _).mpr ⟨⟨y, trivial⟩, rfl, hy⟩)
+  have hv (y : W.Space μ) (hy : W.generatorL2 μ y = 0) :
+      ⟪W.ofRealL2 μ g, y⟫_ℂ = 0 := by
+    unfold g
+    rw [map_sub, ← projL2_ofRealL2]
+    exact (W.exterior μ univ).starProjection_inner_eq_zero _ _ (hk y hy)
+  have hi := h.gap_le_inner_of_bounded (W.isSelfAdjoint_generatorL2 μ) hv
+  have ha (e : E) : W.energyL2 μ {e} (W.ofRealL2 μ g) = W.energy μ {e} f := by
+    have ho := (W.proj_off μ univ f).subset (subset_univ ({e} : Finset E))
+    rw [energyL2, projL2_ofRealL2, ← map_sub, norm_ofRealL2_sq]
+    unfold g
+    rw [map_sub, W.proj_fixed μ ho, sub_sub_sub_cancel_right]
+    rfl
+  rw [norm_ofRealL2_sq, inner_generatorL2] at hi
+  simp_rw [ha] at hi
+  rw [le_inv_mul_iff₀ h.gap_pos]
+  exact hi
+
+/-- The optimal Poincaré constant and the spectral gap are reciprocals. -/
+theorem poincare_iff_isGappedOperator (hK : 0 < K) :
+    W.Poincare μ univ K ↔ ManyBody.IsGappedOperator ((W.generatorL2 μ).toPMap ⊤) 0 K⁻¹ :=
+  ⟨fun h ↦ h.isGappedOperator hK,
+    fun h ↦ by simpa only [inv_inv] using poincare_of_isGappedOperator h⟩
+
+/-- Two-sided estimates on the optimal Poincaré constant locate the *least*
+positive point of the spectrum. It need not be an eigenvalue. -/
+theorem Poincare.exists_gap (h : W.Poincare μ univ K) (hK : 0 < K)
+    {k : ℝ} (hk : 0 < k) (hl : ∀ K', W.Poincare μ univ K' → k ≤ K') :
+    ∃ Δ : ℝ, (Δ : ℂ) ∈ spectrum ℂ (W.generatorL2 μ) ∧
+      ManyBody.IsGappedOperator ((W.generatorL2 μ).toPMap ⊤) 0 Δ ∧ K⁻¹ ≤ Δ ∧ Δ ≤ k⁻¹ := by
+  let A := (W.generatorL2 μ).toPMap ⊤
+  have hg : ManyBody.IsGappedOperator A 0 K⁻¹ := h.isGappedOperator hK
+  have hne : ∃ x : ℝ, (x : ℂ) ∈ ManyBody.spectrumSet A ∧ x ≠ 0 := by
+    by_contra! he
+    have hg' : ManyBody.IsGappedOperator A 0 (k / 2)⁻¹ := by
+      refine { hg with gap_pos := by positivity, exists_le := ?_ }
+      intro z hz hn
+      obtain ⟨t, rfl, -⟩ := hg.exists_le _ hz hn
+      exact (hn (congrArg Complex.ofReal (he _ hz))).elim
+    exact (half_lt_self hk).not_ge (hl _ ((poincare_iff_isGappedOperator (half_pos hk)).mpr hg'))
+  obtain ⟨x, hx, hx₀⟩ := hne
+  have hs (z : ℂ) (hz : z ∈ ManyBody.spectrumSet A) : z = 0 ∨ K⁻¹ ≤ z.re := by
+    by_cases hn : z = 0
+    · exact Or.inl hn
+    obtain ⟨t, rfl, ht⟩ := hg.exists_le z hz (by simpa using hn)
+    exact Or.inr (by simpa using ht)
+  obtain ⟨Δ, hΔ, hlo, -, hmin⟩ := ManyBody.exists_least_mem_spectrumSet
+    hg.isSelfAdjoint hg.gap_pos hs hx hx₀
+  have hp := hg.gap_pos.trans_le hlo
+  have hgap : ManyBody.IsGappedOperator A 0 Δ := by
+    refine { hg with gap_pos := hp, exists_le := ?_ }
+    intro z hz hn
+    obtain ⟨t, rfl, -⟩ := hg.exists_le z hz hn
+    exact ⟨t, rfl, by simpa using (hmin _ hz).resolve_left (by simpa using hn)⟩
+  refine ⟨Δ, ManyBody.mem_spectrumSet_toPMap_iff.mp hΔ, hgap, hlo, ?_⟩
+  simpa using one_div_le_one_div_of_le hk (hl _ (poincare_of_isGappedOperator hgap))
 
 end LGT.HeatBath.Weight

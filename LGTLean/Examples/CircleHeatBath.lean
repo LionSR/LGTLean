@@ -218,4 +218,24 @@ theorem poincare_ge (hη : η < 2) :
   rw [lt_sub_comm, div_lt_iff₀ hk']
   linarith
 
+/-- **Two-sided spectral bounds on complex Gibbs `L²`.** The least positive point
+of the spectrum is exponentially small in `β`, with bounds uniform in both sides.
+There is no assumption that this point is an eigenvalue. -/
+theorem spectral_gap (hη : η < 2) :
+    ∃ k : ℕ, ∃ C : ℝ, 0 < C ∧ ∀ {M N : ℕ} [NeZero M] [NeZero N], 2 ≤ M → k ≤ N →
+      ∀ {β : ℝ} (hβ : 0 ≤ β), ∃ Δ : ℝ,
+        (Δ : ℂ) ∈ spectrum ℂ (((wilson hβ).torus M N).generatorL2 (fun _ ↦ ν)) ∧
+        ManyBody.IsGappedOperator
+          ((((wilson hβ).torus M N).generatorL2 (fun _ ↦ ν)).toPMap ⊤) 0 Δ ∧
+        Real.exp (-(6 * β)) / 64 ≤ Δ ∧ Δ ≤ C * Real.exp (-(β * η)) := by
+  obtain ⟨k, C, hC, hlo⟩ := poincare_ge ν hη
+  refine ⟨max 2 k, C⁻¹, inv_pos.mpr hC, ?_⟩
+  intro M N _ _ hM hN β hβ
+  obtain ⟨h₂, hk⟩ := max_le_iff.mp hN
+  obtain ⟨Δ, hs, hg, hl, hu⟩ := (poincare_le ν hβ hM h₂).exists_gap (by positivity)
+    (mul_pos hC (Real.exp_pos (β * η))) (fun _ ↦ hlo hM hk hβ)
+  refine ⟨Δ, hs, hg, ?_, ?_⟩
+  · simpa only [Real.exp_neg, div_eq_mul_inv, mul_inv_rev] using hl
+  · simpa only [Real.exp_neg, mul_inv, mul_comm] using hu
+
 end LGT.CircleHeatBath
