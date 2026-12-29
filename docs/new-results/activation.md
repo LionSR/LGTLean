@@ -127,6 +127,48 @@ and `AngleModel.ConvexPhase.tendsto_log_growing_torus_rates` in
 They use arbitrary filters. The proof needs no bound on $n/\beta$ or
 $\log n/\beta$. A direct comparison using $B^n$ would give neither result.
 
+## Several wells and nonsymmetric actions
+
+For angular dynamics the convex hypothesis can be dropped completely
+if the limiting cost has uniform first-order upper supports. For each
+$\varepsilon>0$ there must exist $\delta>0$ such that at every $z$ one
+can choose a real slope $r$ satisfying
+$$
+a(ze^{it})\le a(z)+rt+\varepsilon |t| \quad (|t|\le\delta).
+$$
+This includes every continuously differentiable periodic lift and
+finite pointwise minima of such functions. It allows downward corners.
+See [AngularSupports](../../LGTLean/Net/AngularSupports.lean).
+
+Let $a_i$ be any continuous costs converging uniformly to $a$.
+Use density proportional to $\exp(-\beta_i\sum_v a_i(q_v))$, retaining
+the graph, degree, angular test class and joint growth conditions above.
+For the angular gap and the angular log-Sobolev rate,
+$$
+\lim_i \frac{\log \rho_i}{\beta_i}=\min a-\max a .
+$$
+There is no relation required between the uniform error, volume or
+inverse temperature. Neither the location nor the multiplicity of the
+extrema is prescribed. See `AngleModel.UpperTangents.tendsto_log_oscillation`
+and `AngleModel.UpperTangents.tendsto_log_torus_oscillation`.
+On the periodic rectangle the latter uses the chart orientation of
+`torusPlaquetteSum` (inverse plaquette holonomy).
+
+For the lower bound, center at any minimum. Set aside a fixed large
+number of phases by bringing each to the identity in turn. Share the
+compensating rotation among the rest. Either orientation on the circle
+works for the endpoint. Choose the one making the sum of linear terms
+nonpositive. The total error on the shared sites can be made arbitrarily
+small throughout each step. Once prepared, the nearly aligned phases
+absorb the product while the remaining sites are returned to the minimum
+one by one. At most one moving site needs the full oscillation at a time.
+[PhaseOscillation](../../LGTLean/Gauge/PhaseOscillation.lean) proves
+this for every connected patch with sufficiently many vertices. The
+entropy comparison below then applies. For the upper bound put the cut
+of the smooth winding observable at any maximum away from the chosen
+minimum. A constant cost permits any other cut. Jumps can skip that
+maximum, so this argument alone does not identify their exponent.
+
 ## The periodized Gaussian
 
 In these conventions $f(t)=t^2/2$ gives the Manton cost and
@@ -290,8 +332,9 @@ import LGTLean
 #print axioms LGT.Lattice.uniform_phase_relaxation
 #print axioms LGT.AngleModel.ConvexPhase.tendsto_log_growing_rates
 #print axioms LGT.Villain.tendsto_log_growing_torus_rates
+#print axioms LGT.AngleModel.UpperTangents.tendsto_log_torus_oscillation
 ```
 
-The four declarations use `propext`, `Classical.choice` and `Quot.sound`.
+These declarations use `propext`, `Classical.choice` and `Quot.sound`.
 OpenAI Codex (GPT-6, task labeled GPT-6.3-Astra) developed and checked
 the proofs and wrote this note.

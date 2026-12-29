@@ -182,6 +182,38 @@ theorem Weight.gradientEntropyRates_compare (h : ρ ∈ U.gradientEntropyRates �
   gradient_compare hρ hb hc h₂ (W.entropyOf_le_mul _ h₁ univ
     (show 0 ≤ f ^ 2 from fun x ↦ _root_.sq_nonneg (f x))) (h f hf J hJ)
 
+/-- Multiplying the whole density by a positive scalar preserves both
+angular rates on every class of tests. The optimizers need not exist. -/
+theorem Weight.angular_rates_eq_of_scale (ν : Measure Circle) [IsProbabilityMeasure ν]
+    (S : Set C(E → Circle, ℝ)) (hc : 0 < c) (h : ∀ x, U.val x = c * W.val x) :
+    U.gradientGap ν S = W.gradientGap ν S ∧
+    U.gradientEntropyRate ν S = W.gradientEntropyRate ν S := by
+  let μ : E → Measure Circle := fun _ ↦ ν
+  have h₁ (x) : U.val x ≤ c * W.val x := (h x).le
+  have h₂ (x) : W.val x ≤ c⁻¹ * U.val x := by rw [h, inv_mul_cancel_left₀ hc.ne']
+  have hs (f : C(E → Circle, ℝ)) : U.sq μ f = c * W.sq μ f :=
+    le_antisymm (U.sq_le_mul μ h₁ f) ((le_inv_mul_iff₀ hc).mp (W.sq_le_mul μ h₂ f))
+  have ha (f : C(E → Circle, ℝ)) : U.energy μ univ f = c * W.energy μ univ f :=
+    le_antisymm (U.energy_le_mul μ h₁ _ f)
+      ((le_inv_mul_iff₀ hc).mp (W.energy_le_mul μ h₂ _ f))
+  have he (f : C(E → Circle, ℝ)) :
+      U.entropyOf μ univ (f ^ 2) = c * W.entropyOf μ univ (f ^ 2) := by
+    have hp : 0 ≤ f ^ 2 := fun x ↦ _root_.sq_nonneg (f x)
+    exact le_antisymm (U.entropyOf_le_mul μ h₁ _ hp)
+      ((le_inv_mul_iff₀ hc).mp (W.entropyOf_le_mul μ h₂ _ hp))
+  have eq (ρ X : ℝ) (J : E → C(E → Circle, ℝ)) :
+      ρ * (c * X) ≤ ∑ e, U.sq μ (J e) ↔ ρ * X ≤ ∑ e, W.sq μ (J e) := by
+    rw [sum_congr rfl (fun e _ ↦ hs (J e)), ← mul_sum, mul_left_comm]
+    exact mul_le_mul_iff_right₀ hc
+  unfold μ at ha he eq
+  constructor
+  · apply congrArg sSup
+    ext ρ
+    simp only [gradientRates, Set.mem_ofPred_eq, ha, eq]
+  · apply congrArg sSup
+    ext ρ
+    simp only [gradientEntropyRates, Set.mem_ofPred_eq, he, eq]
+
 end Angular
 
 namespace Landscape

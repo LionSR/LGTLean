@@ -122,6 +122,22 @@ theorem UpperTangents.deriv_zero (h : UpperTangents a) (ha : 0 ≤ a) (h₀ : a 
     HasDerivAt (fun t ↦ a (Circle.exp t)) 0 0 := by
   simpa only [one_mul] using h.deriv_at_min (z := 1) (fun y ↦ h₀.le.trans (ha y))
 
+/-- Change the origin and zero of energy at once. -/
+def centered (a : C(Circle, ℝ)) (u : Circle) : C(Circle, ℝ) :=
+  ⟨fun z ↦ a (u * z) - a u, (a.continuous.comp (continuous_const.mul continuous_id)).sub
+    continuous_const⟩
+
+theorem UpperTangents.recenter (h : UpperTangents a) (u : Circle) :
+    UpperTangents (AngleModel.centered a u) := by
+  intro ε he
+  obtain ⟨δ, hδ, h⟩ := h ε he
+  refine ⟨δ, hδ, fun z ↦ ?_⟩
+  obtain ⟨r, hr⟩ := h (u * z)
+  refine ⟨r, fun t ht ↦ ?_⟩
+  change a (u * (z * Circle.exp t)) - a u ≤ a (u * z) - a u + r * t + ε * |t|
+  rw [← mul_assoc]
+  linarith only [hr t ht]
+
 private theorem signed_lift (z : Circle) (r : ℝ) :
     ∃ s : ℝ, Circle.exp s = z ∧ |s| ≤ 2 * π ∧ r * s ≤ 0 := by
   let t := (z : ℂ).arg

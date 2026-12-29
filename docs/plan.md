@@ -4638,6 +4638,14 @@ The ground space on the torus is the line spanned by the square root of the weig
   allowed. First reserve a fixed set of phases at the identity using
   small collective shifts, then let this set absorb the residual
   product as the other sites move to the identity one at a time.
+- `AngleModel.UpperTangents.tendsto_log_oscillation` and
+  `tendsto_log_torus_oscillation` match the communication bound by
+  placing the winding cut at any maximum. For the angular gap and
+  angular log-Sobolev rate the joint limit of `log(rate)/β` is
+  `min a − max a` for every limiting cost with these upper supports.
+  The continuous local costs need only converge uniformly to `a`,
+  with no relation between error, volume and inverse temperature.
+  See [the comparison note](new-results/activation.md#several-wells-and-nonsymmetric-actions).
 - Independent finite-volume estimates remain available in `Net/ConvolutionPower.lean`,
   `Net/ConditionalProjection.lean`, `Net/OverlapMixing.lean`, `Net/HeatBath.lean`,
   `Gauge/RectangleIntegration.lean` and `Gauge/PlanarChart.lean`. They include the
