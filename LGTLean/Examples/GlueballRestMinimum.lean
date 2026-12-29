@@ -5,7 +5,7 @@ Authors: LGTLean contributors
 -/
 import LGTLean.Examples.GlueballMass
 import LGTLean.Gauge.Lattices.HypercubicNeighbourForm
-import LGTLean.Reduction.BlochMinimum
+import LGTLean.Reduction.BlochTransitive
 
 /-!
 # The least energy of a glueball of `SU(2)` is that at rest
@@ -95,25 +95,9 @@ theorem IsLinkBasis.IsGlueballBand.exists_sum_eq
     (h : hb.IsGlueballBand (fun _ ↦ β) a θ K g Ψ E Φ t lam) :
     ∃ e : ℝ, (∀ q, ∑ z, ∑ q', (t (z, q) (0, q')).re = e) ∧
       ∀ q', ∑ z, ∑ q, (t (z, q) (0, q')).re = e := by
-  rcases isEmpty_or_nonempty (Directions D) with h0 | ⟨⟨q₀⟩⟩
-  · exact ⟨0, fun q ↦ (h0.false q).elim, fun q ↦ (h0.false q).elim⟩
-  have h1 : ∀ q', ∑ z, ∑ q, (t (z, q) (0, q')).re = ∑ z, ∑ q, (t (z, q) (0, q₀)).re := fun q' ↦ by
-    obtain ⟨σ, hσ⟩ := exists_axisPair_eq q₀ q'
-    rw [← Fintype.sum_prod_type' fun z q ↦ (t (z, q) (0, q')).re,
-      ← Fintype.sum_prod_type' fun z q ↦ (t (z, q) (0, q₀)).re,
-      ← Equiv.sum_comp (axisPlaquettes L σ)]
-    refine Finset.sum_congr rfl fun p _ ↦ ?_
-    have h2 := h.axis_matrix (fun _ _ ↦ rfl) σ p (0, q₀)
-    have h3 : axisPlaquettes L σ (0, q₀) = (0, q') := Prod.ext rfl hσ
-    rw [h3] at h2
-    exact congrArg Complex.re h2
-  refine ⟨_, fun q ↦ ?_, h1⟩
-  rw [← h1 q, ← Equiv.sum_comp (Equiv.neg (Fin D → ZMod L))]
-  refine Finset.sum_congr rfl fun z _ ↦ Finset.sum_congr rfl fun q' _ ↦ ?_
-  have h2 := h.shift_matrix z (-z) q 0 q'
-  rw [neg_add_cancel, zero_add] at h2
-  rw [Equiv.neg_apply, ← h2, ← h.isHermitian.apply]
-  exact Complex.conj_re _
+  refine exists_bloch_sum_eq h.isHermitian h.shift_matrix fun q q' ↦ ?_
+  obtain ⟨σ, hσ⟩ := exists_axisPair_eq q q'
+  exact ⟨axisPlaquettes L σ, Prod.ext rfl hσ, h.axis_matrix (fun _ _ ↦ rfl) σ⟩
 
 /-- **The quadratic form of the band** as a sum of squares. -/
 theorem IsLinkBasis.IsGlueballBand.exists_form_eq
@@ -124,24 +108,7 @@ theorem IsLinkBasis.IsGlueballBand.exists_form_eq
           (∑ q, starRingEnd ℂ (v q) * (blochMatrix t (fun μ ↦ k μ) *ᵥ v) q).re =
             e * ∑ q, ‖v q‖ ^ 2 - 1 / 2 * ∑ z, ∑ q, ∑ q',
               (t (z, q) (0, q')).re * ‖v q - χ (-z) * v q'‖ ^ 2 := by
-  obtain ⟨e, hrow, hcol⟩ := h.exists_sum_eq
-  have hre : ∀ p q, ((t p q).re : ℂ) = t p q := fun p q ↦
-    Complex.conj_eq_iff_re.1 (Complex.conj_eq_iff_im.2 (h.im_eq_zero p q))
-  refine ⟨e, ?_, fun χ k hk v ↦ ?_⟩
-  · funext q
-    change ∑ q', blochMatrix t (fun _ ↦ 0) q q' * 1 = (e : ℂ) * 1
-    rw [mul_one, ← hrow q, Finset.sum_comm, Complex.ofReal_sum]
-    refine Finset.sum_congr rfl fun q' _ ↦ ?_
-    rw [mul_one, blochMatrix_eq_of_addChar t (χ := 1) (fun μ ↦ by simp), Complex.ofReal_sum]
-    exact Finset.sum_congr rfl fun z _ ↦ by rw [hre, _root_.one_apply, one_mul]
-  have h1 : ∀ q, (blochMatrix t (fun μ ↦ (k μ : ℂ)) *ᵥ v) q =
-      ∑ q', (∑ z, χ (-z) * ((t (z, q) (0, q')).re : ℂ)) * v q' := fun q ↦ by
-    change ∑ q', blochMatrix t (fun μ ↦ (k μ : ℂ)) q q' * v q' = _
-    refine Finset.sum_congr rfl fun q' _ ↦ ?_
-    rw [blochMatrix_eq_of_addChar t hk]
-    simp_rw [hre]
-  simp_rw [h1]
-  exact re_form_eq_sub hrow hcol (χ := fun z ↦ χ (-z)) (fun z ↦ AddChar.norm_apply _ _) v
+  exact exists_bloch_form_eq h.im_eq_zero h.exists_sum_eq
 
 /-- The hopping between different plaquettes is that of the neighbouring plaquettes, up to the third
 order. -/
