@@ -387,38 +387,46 @@ theorem Cut.symm (h : W.Cut A B r) : W.Cut B A r := by
 
 omit [Fintype E] [CompactSpace G] [T2Space G] [SecondCountableTopology G]
   [MeasurableSpace G] [BorelSpace G] in
-/-- If all but at most `n` factors depend on at most one side of a cut, then the ratio
-across the cut is at most `r^n`. The factor off the whole region may be arbitrary. -/
-theorem cut_of_product {ι : Type*} (I D : Finset ι) {n : ℕ} (hD : #D ≤ n)
+/-- A prescribed splitting of a product into left and right factors, with at most
+`n` exceptions. The choice of left factor matters for successive cuts in a scan. -/
+theorem cut_with_left_factor {ι : Type*} (I D : Finset ι) {n : ℕ} (hD : #D ≤ n)
     {u : C(E → G, ℝ)} (hu : ∀ x, 0 < u x) (hoff : Off (A ∪ B) u)
     {φ : ι → C(E → G, ℝ)} (hw : W.val = u * ∏ i ∈ I, φ i)
     (hr : 1 ≤ r) {a : ι → ℝ} (ha : ∀ i ∈ I, 0 < a i)
     (hb : ∀ i ∈ I, ∀ x, a i ≤ φ i x ∧ φ i x ≤ r * a i)
-    (hs : ∀ i ∈ I, i ∉ D → Off A (φ i) ∨ Off B (φ i)) : W.Cut A B (r ^ n) := by
+    (P : ι → Prop) [DecidablePred P] (hp : ∀ i ∈ I, P i → i ∉ D ∧ Off B (φ i))
+    (hs : ∀ i ∈ I, i ∉ D → ¬ P i → Off A (φ i)) :
+    ∃ L R : Weight E G, L.val = u * ∏ i ∈ I.filter P, φ i ∧ Off B L.val ∧ Off A R.val ∧
+      ∀ x, L.val x * R.val x ≤ W.val x ∧ W.val x ≤ r ^ n * (L.val x * R.val x) := by
   classical
   let J := I ∩ D
-  let L := (I \ J).filter fun i ↦ Off B (φ i)
-  let R := (I \ J).filter fun i ↦ ¬Off B (φ i)
+  let L := (I \ J).filter P
+  let R := (I \ J).filter fun i ↦ ¬ P i
   have hj : J ⊆ I := inter_subset_left
   have hL : L ⊆ I := (filter_subset _ _).trans sdiff_subset
   have hR : R ⊆ I := (filter_subset _ _).trans sdiff_subset
-  have hp (s : Finset ι) (h : s ⊆ I) (x : E → G) : 0 < (∏ i ∈ s, φ i) x := by
+  have hpos (s : Finset ι) (h : s ⊆ I) (x : E → G) : 0 < (∏ i ∈ s, φ i) x := by
     rw [prod_apply]
     exact prod_pos fun i hi ↦ (ha i (h hi)).trans_le (hb i (h hi) x).1
   let c := ∏ i ∈ J, a i
   have hc : 0 < c := prod_pos fun i hi ↦ ha i (hj hi)
   let g := u * ∏ i ∈ L, φ i
   let t := ∏ i ∈ R, φ i
-  have hg (x : E → G) : 0 < g x := mul_pos (hu x) (hp L hL x)
+  have hg (x : E → G) : 0 < g x := mul_pos (hu x) (hpos L hL x)
   have hgo : Off B g := (hoff.subset subset_union_right).mul
-    (Off.prod fun _ hi ↦ (mem_filter.mp hi).2)
+    (Off.prod fun i hi ↦ (hp i (hL hi) (mem_filter.mp hi).2).2)
   have hto : Off A t := by
     refine Off.prod fun i hi ↦ ?_
     have him := mem_filter.mp hi
     have hii := hR hi
-    exact (hs i hii fun he ↦ (mem_sdiff.mp him.1).2 (mem_inter.mpr ⟨hii, he⟩)).resolve_right
-      him.2
-  refine ⟨⟨g, hg⟩, ⟨c • t, fun x ↦ mul_pos hc (hp R hR x)⟩, hgo, ?_, fun x ↦ ?_⟩
+    exact hs i hii (fun he ↦ (mem_sdiff.mp him.1).2 (mem_inter.mpr ⟨hii, he⟩)) him.2
+  have heq : L = I.filter P := by
+    ext i
+    simp only [L, J, mem_filter, mem_sdiff, mem_inter]
+    exact ⟨fun h ↦ ⟨h.1.1, h.2⟩, fun h ↦ ⟨⟨h.1, fun hi ↦ (hp i h.1 h.2).1 hi.2⟩, h.2⟩⟩
+  refine ⟨⟨g, hg⟩, ⟨c • t, fun x ↦ mul_pos hc (hpos R hR x)⟩, ?_, hgo, ?_, fun x ↦ ?_⟩
+  · change g = _
+    rw [← heq]
   · intro x y h
     rw [smul_apply, smul_apply, hto h]
   have split : W.val = g * t * ∏ i ∈ J, φ i := by
@@ -434,7 +442,7 @@ theorem cut_of_product {ι : Type*} (I D : Finset ι) {n : ℕ} (hD : #D ≤ n)
     rw [prod_mul_distrib, prod_const]
     exact mul_le_mul_of_nonneg_right
       (pow_le_pow_right₀ hr ((card_le_card inter_subset_right).trans hD)) hc.le
-  have hgt : 0 < g x * t x := mul_pos (hg x) (hp R hR x)
+  have hgt : 0 < g x * t x := mul_pos (hg x) (hpos R hR x)
   change g x * (c * t x) ≤ W.val x ∧ W.val x ≤ r ^ n * (g x * (c * t x))
   have hx : W.val x = g x * t x * ∏ i ∈ J, φ i x := by
     rw [split, ← prod_apply]
@@ -442,6 +450,22 @@ theorem cut_of_product {ι : Type*} (I D : Finset ι) {n : ℕ} (hD : #D ≤ n)
   rw [hx]
   constructor <;> linarith only [mul_le_mul_of_nonneg_left hlo hgt.le,
     mul_le_mul_of_nonneg_left hhi hgt.le]
+
+omit [Fintype E] [CompactSpace G] [T2Space G] [SecondCountableTopology G]
+  [MeasurableSpace G] [BorelSpace G] in
+/-- If all but at most `n` factors depend on at most one side of a cut, then the ratio
+across the cut is at most `r^n`. The factor off the whole region may be arbitrary. -/
+theorem cut_of_product {ι : Type*} (I D : Finset ι) {n : ℕ} (hD : #D ≤ n)
+    {u : C(E → G, ℝ)} (hu : ∀ x, 0 < u x) (hoff : Off (A ∪ B) u)
+    {φ : ι → C(E → G, ℝ)} (hw : W.val = u * ∏ i ∈ I, φ i)
+    (hr : 1 ≤ r) {a : ι → ℝ} (ha : ∀ i ∈ I, 0 < a i)
+    (hb : ∀ i ∈ I, ∀ x, a i ≤ φ i x ∧ φ i x ≤ r * a i)
+    (hs : ∀ i ∈ I, i ∉ D → Off A (φ i) ∨ Off B (φ i)) : W.Cut A B (r ^ n) := by
+  classical
+  obtain ⟨L, R, _, hL, hR, hw⟩ := cut_with_left_factor I D hD hu hoff hw hr ha hb
+    (fun i ↦ i ∉ D ∧ Off B (φ i)) (fun _ _ h ↦ h)
+    (fun i hi hd h ↦ (hs i hi hd).resolve_right fun h' ↦ h ⟨hd, h'⟩)
+  exact ⟨L, R, hL, hR, hw⟩
 
 /-- An exterior factor cancels from the conditional distribution. -/
 theorem proj_of_factor {L : Weight E G} {d : C(E → G, ℝ)} (hd : Off A d)
@@ -524,6 +548,36 @@ theorem Cut.sq_replace_le (h : W.Cut A B r) (hr : 0 ≤ r) (f : C(E → G, ℝ))
   exact (W.sq_le_mul μ hWU _).trans (mul_le_mul_of_nonneg_left
     ((U.sq_proj_le μ A f).trans (U.sq_le_mul μ hUW _)) hr)
 
+/-- Interpolate between the identity and any operator with output independent of the region.
+If two successive maps agree on observables independent of the current block, their
+difference is controlled by its heat-bath form. The endpoint need not be a Gibbs mean. -/
+theorem energy_le_interpolation (W : Weight E G) {n : ℕ} (S : ℕ → Finset E)
+    (T : ℕ → C(E → G, ℝ) →ₗ[ℝ] C(E → G, ℝ)) {b : ℝ}
+    (hb : ∀ k ≤ n, ∀ g, W.sq μ (T k g) ≤ b * W.sq μ g)
+    (hm : ∀ k < n, ∀ g, Off (S k) g → T (k + 1) g = T k g)
+    (f : C(E → G, ℝ)) (h₀ : T 0 f = f) (hn : Off A (T n f)) :
+    W.energy μ A f ≤ 4 * n * b * ∑ i ∈ range n, W.energy μ (S i) f := by
+  have hstep (i : ℕ) (hi : i ∈ range n) :
+      W.sq μ (T i f - T (i + 1) f) ≤ 4 * b * W.energy μ (S i) f := by
+    have hi := mem_range.mp hi
+    set g := W.proj μ (S i) f
+    have he := hm i hi g (W.proj_off μ (S i) f)
+    have ht : T i f - T (i + 1) f = T i (f - g) - T (i + 1) (f - g) := by
+      rw [map_sub, map_sub, he]
+      abel
+    rw [ht]
+    refine (W.sq_sub_le μ _ _).trans ?_
+    have h₁ := hb i hi.le (f - g)
+    have h₂ := hb (i + 1) hi (f - g)
+    exact (mul_le_mul_of_nonneg_left (add_le_add h₁ h₂) (by norm_num : (0 : ℝ) ≤ 2)).trans
+      (by change _ ≤ 4 * b * W.sq μ (f - g); exact le_of_eq (by ring))
+  have hsum := W.sq_sum_le μ (range n) fun i ↦ T i f - T (i + 1) f
+  rw [sum_range_sub' (fun i ↦ T i f), h₀, card_range] at hsum
+  refine (W.energy_le μ f hn).trans (hsum.trans
+    ((mul_le_mul_of_nonneg_left (sum_le_sum hstep) (Nat.cast_nonneg _)).trans ?_))
+  rw [← mul_sum]
+  exact le_of_eq (by ring)
+
 /-- A finite scan with a bound on the interaction across each cut. The interpolating operators
 sample an entire prefix from its marginal. On a function independent of the next block they
 agree exactly. There is no factor from the minimum mass of a spin. -/
@@ -532,30 +586,13 @@ theorem energy_le_scan (W : Weight E G) {r : ℝ} (hr : 0 ≤ r) {n : ℕ}
     (hl : ∀ i < n, L (i + 1) = L i ∪ S i) (hd : ∀ i < n, D i = S i ∪ D (i + 1))
     (hc : ∀ i ≤ n, W.Cut (L i) (D i) r) (f : C(E → G, ℝ)) :
     W.energy μ (L n) f ≤ 4 * n * r ^ 2 * ∑ i ∈ range n, W.energy μ (S i) f := by
-  let T (i : ℕ) := W.replace μ (L i) (D i)
-  have h0 : T 0 f = f := by simp [T, hL, replace]
-  have hn : T n f = W.proj μ (L n) f := by simp [T, hD, replace_end]
-  have hstep (i : ℕ) (hi : i ∈ range n) :
-      W.sq μ (T i f - T (i + 1) f) ≤ 4 * r ^ 2 * W.energy μ (S i) f := by
-    have hi := mem_range.mp hi
-    set g := W.proj μ (S i) f
-    have he : T (i + 1) g = T i g := by
-      unfold T
-      rw [hl i hi, hd i hi, replace_move μ W _ _ (W.proj_off μ (S i) f)]
-    have ht : T i f - T (i + 1) f = T i (f - g) - T (i + 1) (f - g) := by
-      rw [map_sub, map_sub, he]
-      abel
-    rw [ht]
-    refine (W.sq_sub_le μ _ _).trans ?_
-    have h₁ := (hc i hi.le).sq_replace_le μ hr (f - g)
-    have h₂ := (hc (i + 1) hi).sq_replace_le μ hr (f - g)
-    exact (mul_le_mul_of_nonneg_left (add_le_add h₁ h₂) (by norm_num : (0 : ℝ) ≤ 2)).trans
-      (by change _ ≤ 4 * r ^ 2 * W.sq μ (f - g); exact le_of_eq (by ring))
-  have hsum := W.sq_sum_le μ (range n) fun i ↦ T i f - T (i + 1) f
-  rw [sum_range_sub' (fun i ↦ T i f), h0, hn, card_range] at hsum
-  refine hsum.trans ((mul_le_mul_of_nonneg_left (sum_le_sum hstep) (Nat.cast_nonneg _)).trans ?_)
-  rw [← mul_sum]
-  exact le_of_eq (by ring)
+  apply W.energy_le_interpolation μ S (fun i ↦ W.replace μ (L i) (D i))
+    (fun i hi g ↦ (hc i hi).sq_replace_le μ hr g) _ f
+  · simp [hL, replace]
+  · rw [hD, replace_end]
+    exact W.proj_off μ _ _
+  · intro i hi g hg
+    rw [hl i hi, hd i hi, replace_move μ W _ _ hg]
 
 end Weight
 end LGT.HeatBath

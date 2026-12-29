@@ -20,6 +20,11 @@ The main estimate, `energy_le_of_order`, bounds the inverse gap by `32 d r³` if
 has range `d`. Break the order into blocks of `d ⌊r⌋` sites. A martingale difference uses the
 energy of a window of two blocks, plus at most a twelfth of the sum of three consecutive
 differences. The latter terms can be absorbed. The finite scan is used only inside a window.
+
+When each bond integrates to a constant over its right endpoint, scan with the free
+left marginal at each cut. Only one bond is lost in this comparison, improving the global
+inverse gap to `32 d r²` (`energy_le_of_balanced_intervals`).
+
 This file belongs with the other heat-bath estimates in QICLean when their interface moves there.
 -/
 
@@ -244,11 +249,16 @@ private theorem difference_le (hr : 1 ≤ r) (ht : Antitone T)
   change _ - W.energy μ B f ≤ 4 / 3 * W.energy μ A f + 1 / 12 * (_ - W.energy μ D f)
   linarith only [h₂, h₃, h₄]
 
-private theorem energy_interval_le (hr : 1 ≤ r) (ht : Antitone T)
-    (hc : ∀ k, W.Cut (T k) (T 0 \ T k) r)
-    (f : C(E → G, ℝ)) {y : ℕ → ℝ}
-    (hy : ∀ i, W.energy μ (T i \ T (i + 1)) f ≤ y i - y (i + 1)) (i n : ℕ) :
-    W.energy μ (T i \ T (i + n)) f ≤ 4 * n * r ^ 2 * (y i - y (i + n)) := by
+/-- A finite scan pays at most `4 n b` inside each window of length `n`. Blocks are
+successive differences of the nested tails `T`. -/
+def ScanBound (W : Weight E G) (T : ℕ → Finset E) (b : ℝ) : Prop :=
+  ∀ (i n : ℕ) (f : C(E → G, ℝ)),
+    W.energy μ (T i \ T (i + n)) f ≤ 4 * n * b *
+      ∑ k ∈ range n, W.energy μ (T (i + k) \ T (i + k + 1)) f
+
+theorem scanBound_of_cuts (hr : 1 ≤ r) (ht : Antitone T)
+    (hc : ∀ k, W.Cut (T k) (T 0 \ T k) r) : W.ScanBound μ T (r ^ 2) := by
+  intro i n f
   let L := fun k ↦ T i \ T (i + k)
   let D := fun k ↦ T (i + k) \ T (i + n)
   let S := fun k ↦ T (i + k) \ T (i + k + 1)
@@ -261,8 +271,15 @@ private theorem energy_interval_le (hr : 1 ≤ r) (ht : Antitone T)
   have hb (k : ℕ) (_ : k ≤ n) : W.Cut (L k) (D k) r :=
     (hc (i + k)).symm.subset (sdiff_subset_sdiff (ht (Nat.zero_le i)) subset_rfl)
       sdiff_subset
-  refine (W.energy_le_scan μ (by linarith : 0 ≤ r) L D S (by simp [L]) (by simp [D])
-    hl hd hb f).trans (mul_le_mul_of_nonneg_left ?_ (by positivity))
+  exact W.energy_le_scan μ (by linarith : 0 ≤ r) L D S (by simp [L]) (by simp [D]) hl hd hb f
+
+variable {b : ℝ}
+
+private theorem ScanBound.energy_interval_le (hb : 0 ≤ b) (hscan : W.ScanBound μ T b)
+    (f : C(E → G, ℝ)) {y : ℕ → ℝ}
+    (hy : ∀ i, W.energy μ (T i \ T (i + 1)) f ≤ y i - y (i + 1)) (i n : ℕ) :
+    W.energy μ (T i \ T (i + n)) f ≤ 4 * n * b * (y i - y (i + n)) := by
+  refine (hscan i n f).trans (mul_le_mul_of_nonneg_left ?_ (by positivity))
   have h := sum_le_sum (s := range n) fun k _ ↦ hy (i + k)
   simp only [Nat.add_assoc] at h
   rw [sum_range_sub' (fun k ↦ y (i + k)), add_zero] at h
@@ -271,22 +288,22 @@ private theorem energy_interval_le (hr : 1 ≤ r) (ht : Antitone T)
 /-- Under the two cut hypotheses the estimate is independent of the number of sites.
 The blocks of the ordered partition are the differences of successive tails. The function
 `y` is any nonnegative budget that pays the respective block energies by its decrements. -/
-theorem energy_le_of_tails (hr : 1 ≤ r) (ht : Antitone T) (he : ∃ n, T n = ∅)
+theorem energy_le_of_tails_of_scan (hr : 1 ≤ r) (ht : Antitone T) (he : ∃ n, T n = ∅)
     (hc : ∀ k, W.Cut (T k) (T 0 \ T k) r)
     (hd : 0 < d) (hs : ∀ k, W.Cut (T (k + d)) (T 0 \ T k) 1)
-    (f : C(E → G, ℝ)) {y : ℕ → ℝ} (hy0 : ∀ i, 0 ≤ y i)
+    (hb : 0 ≤ b) (hscan : W.ScanBound μ T b) (f : C(E → G, ℝ)) {y : ℕ → ℝ} (hy0 : ∀ i, 0 ≤ y i)
     (hy : ∀ i, W.energy μ (T i \ T (i + 1)) f ≤ y i - y (i + 1)) :
-    W.energy μ (T 0) f ≤ 32 * d * r ^ 3 * y 0 := by
+    W.energy μ (T 0) f ≤ 32 * d * r * b * y 0 := by
   let l := ⌊r⌋₊ * d
   have hl : 0 < l := Nat.mul_pos (Nat.le_floor (by simpa using hr)) hd
   let x (i : ℕ) := W.energy μ (T i) f
-  let c : ℝ := 128 * l * r ^ 2
+  let c : ℝ := 128 * l * b
   have hc0 : 0 ≤ c := by unfold c; positivity
   -- Summing the windows amounts to telescoping this potential.
   let z (i : ℕ) := 11 * x i - x (i + l) - x (i + l + l) - c * (y i + y (i + l))
   have hstep (i : ℕ) : z i ≤ z (i + l) := by
     have h₁ := difference_le μ hr ht hc hs (l := l) rfl i f
-    have h₂ := energy_interval_le μ hr ht hc f hy i (l + l)
+    have h₂ := hscan.energy_interval_le μ hb f hy i (l + l)
     rw [← Nat.add_assoc i l l, Nat.cast_add] at h₂
     unfold z x c
     linarith only [h₁, h₂]
@@ -308,30 +325,70 @@ theorem energy_le_of_tails (hr : 1 ≤ r) (ht : Antitone T) (he : ∃ n, T n = �
   have hx (k : ℕ) : x k ≤ x 0 := W.energy_mono μ (ht (Nat.zero_le _)) f
   have hyt : Antitone y := antitone_nat_of_succ_le fun i ↦
     sub_nonneg.mp ((W.energy_nonneg μ _ _).trans (hy i))
-  have hcost : c ≤ 128 * d * r ^ 3 := by
+  have hcost : c ≤ 128 * d * r * b := by
     have hlr : (l : ℝ) ≤ r * d := by
       unfold l
       rw [Nat.cast_mul]
       exact mul_le_mul_of_nonneg_right (Nat.floor_le (by linarith)) (Nat.cast_nonneg _)
-    calc c ≤ 128 * (r * d) * r ^ 2 := by unfold c; gcongr
-      _ = 128 * d * r ^ 3 := by ring
+    calc c ≤ 128 * (r * d) * b := by unfold c; gcongr
+      _ = 128 * d * r * b := by ring
   change x 0 ≤ _
   unfold z at hz0
   linarith only [hz0, hx (0 + l), hx (0 + l + l), hx0 0,
     mul_le_mul_of_nonneg_left (hyt (Nat.zero_le (0 + l))) hc0,
     mul_le_mul_of_nonneg_right hcost (hy0 0)]
 
-/-- **Uniform heat-bath gap from a linear order.** List the sites of `A` in distinct positions
-`p`, possibly with holes. Suppose the interactions across each cut have weight ratio at most
-`r`, and no interaction spans more than `d` positions. The inverse gap is at most `32 d r³`,
-uniformly in the volume, single-spin measures, external spins and fields. -/
-theorem energy_le_of_order (W : Weight E G) (A : Finset E) (p : E → ℕ)
+theorem energy_le_of_tails (hr : 1 ≤ r) (ht : Antitone T) (he : ∃ n, T n = ∅)
+    (hc : ∀ k, W.Cut (T k) (T 0 \ T k) r)
+    (hd : 0 < d) (hs : ∀ k, W.Cut (T (k + d)) (T 0 \ T k) 1)
+    (f : C(E → G, ℝ)) {y : ℕ → ℝ} (hy0 : ∀ i, 0 ≤ y i)
+    (hy : ∀ i, W.energy μ (T i \ T (i + 1)) f ≤ y i - y (i + 1)) :
+    W.energy μ (T 0) f ≤ 32 * d * r ^ 3 * y 0 :=
+  energy_le_of_tails_of_scan μ hr ht he hc hd hs (_root_.sq_nonneg r)
+    (scanBound_of_cuts μ hr ht hc) f hy0 hy |>.trans_eq (by ring)
+
+private theorem order_budget (W : Weight E G) (A : Finset E) (p : E → ℕ)
+    (hp : Set.InjOn p A) (f : C(E → G, ℝ)) (k : ℕ) :
+    let T := fun k ↦ A.filter fun e ↦ k ≤ p e
+    let y := fun k ↦ ∑ e ∈ T k, W.energy μ {e} f
+    W.energy μ (T k \ T (k + 1)) f ≤ y k - y (k + 1) := by
+  intro T y
+  have ht : Antitone T := by
+    intro i j h e he
+    exact mem_filter.mpr ⟨(mem_filter.mp he).1, h.trans (mem_filter.mp he).2⟩
+  unfold y
+  rw [← sum_sdiff_eq_sub (ht (Nat.le_succ k))]
+  rcases (T k \ T (k + 1)).eq_empty_or_nonempty with h | ⟨e, he⟩
+  · simp [h]
+  have hke {a : E} (ha : a ∈ T k \ T (k + 1)) : a ∈ A ∧ p a = k := by
+    simp only [T, mem_sdiff, mem_filter] at ha
+    exact ⟨ha.1.1, le_antisymm (Nat.le_of_not_gt fun h ↦ ha.2 ⟨ha.1.1, h⟩) ha.1.2⟩
+  have h : T k \ T (k + 1) = {e} := by
+    exact eq_singleton_iff_unique_mem.mpr ⟨he, fun a ha ↦
+      hp (hke ha).1 (hke he).1 ((hke ha).2.trans (hke he).2.symm)⟩
+  simp [h]
+
+/-- A scan alone suffices when the length of the entire order is bounded. -/
+theorem ScanBound.energy_le_of_order {p : E → ℕ}
+    (h : W.ScanBound μ (fun k ↦ A.filter fun e ↦ k ≤ p e) b) (hb : 0 ≤ b)
+    (hp : Set.InjOn p A) {n : ℕ} (hn : ∀ e ∈ A, p e < n) (f : C(E → G, ℝ)) :
+    W.energy μ A f ≤ 4 * n * b * ∑ e ∈ A, W.energy μ {e} f := by
+  have he : (A.filter fun e ↦ n ≤ p e) = ∅ :=
+    eq_empty_of_forall_notMem fun e h ↦
+      (hn e (mem_filter.mp h).1).not_ge (mem_filter.mp h).2
+  have h' := h.energy_interval_le μ hb f
+    (y := fun k ↦ ∑ e ∈ A.filter (fun e ↦ k ≤ p e), W.energy μ {e} f)
+    (W.order_budget μ A p hp f) 0 n
+  simpa [he] using h'
+
+theorem energy_le_of_order_of_scan (W : Weight E G) (A : Finset E) (p : E → ℕ)
     (hp : Set.InjOn p A) (hr : 1 ≤ r)
     (hc : ∀ k, W.Cut (A.filter fun e ↦ k ≤ p e) (A.filter fun e ↦ p e < k) r)
     (hd : 0 < d)
     (hs : ∀ k, W.Cut (A.filter fun e ↦ k + d ≤ p e) (A.filter fun e ↦ p e < k) 1)
+    (hb : 0 ≤ b) (hscan : W.ScanBound μ (fun k ↦ A.filter fun e ↦ k ≤ p e) b)
     (f : C(E → G, ℝ)) :
-    W.energy μ A f ≤ 32 * d * r ^ 3 * ∑ e ∈ A, W.energy μ {e} f := by
+    W.energy μ A f ≤ 32 * d * r * b * ∑ e ∈ A, W.energy μ {e} f := by
   let T := fun k ↦ A.filter fun e ↦ k ≤ p e
   have ht : Antitone T := by
     intro i j h e he
@@ -347,22 +404,90 @@ theorem energy_le_of_order (W : Weight E G) (A : Finset E) (p : E → ℕ)
     grind
   let y := fun k ↦ ∑ e ∈ T k, W.energy μ {e} f
   have hy0 (k : ℕ) : 0 ≤ y k := sum_nonneg fun e _ ↦ W.energy_nonneg μ _ _
-  have hy (k : ℕ) : W.energy μ (T k \ T (k + 1)) f ≤ y k - y (k + 1) := by
-    unfold y
-    rw [← sum_sdiff_eq_sub (ht (Nat.le_succ k))]
-    rcases (T k \ T (k + 1)).eq_empty_or_nonempty with h | ⟨e, he⟩
-    · simp [h]
-    have hke {a : E} (ha : a ∈ T k \ T (k + 1)) : a ∈ A ∧ p a = k := by
-      simp only [T, mem_sdiff, mem_filter] at ha
-      exact ⟨ha.1.1, le_antisymm (Nat.le_of_not_gt fun h ↦ ha.2 ⟨ha.1.1, h⟩) ha.1.2⟩
-    have h : T k \ T (k + 1) = {e} := by
-      exact eq_singleton_iff_unique_mem.mpr ⟨he, fun a ha ↦
-        hp (hke ha).1 (hke he).1 ((hke ha).2.trans (hke he).2.symm)⟩
-    simp [h]
-  have h := energy_le_of_tails μ hr ht ⟨_, he⟩ (fun k ↦ by rw [ht']; exact hc k)
-    hd (fun k ↦ by rw [ht']; exact hs k) f hy0 hy
+  have h := energy_le_of_tails_of_scan μ hr ht ⟨_, he⟩ (fun k ↦ by rw [ht']; exact hc k)
+    hd (fun k ↦ by rw [ht']; exact hs k) hb hscan f hy0 (W.order_budget μ A p hp f)
   unfold y at h
   rwa [ht0] at h
+
+/-- **Uniform heat-bath gap from a linear order.** List the sites of `A` in distinct positions
+`p`, possibly with holes. Suppose the interactions across each cut have weight ratio at most
+`r`, and no interaction spans more than `d` positions. The inverse gap is at most `32 d r³`,
+uniformly in the volume, single-spin measures, external spins and fields. -/
+theorem energy_le_of_order (W : Weight E G) (A : Finset E) (p : E → ℕ)
+    (hp : Set.InjOn p A) (hr : 1 ≤ r)
+    (hc : ∀ k, W.Cut (A.filter fun e ↦ k ≤ p e) (A.filter fun e ↦ p e < k) r)
+    (hd : 0 < d)
+    (hs : ∀ k, W.Cut (A.filter fun e ↦ k + d ≤ p e) (A.filter fun e ↦ p e < k) 1)
+    (f : C(E → G, ℝ)) :
+    W.energy μ A f ≤ 32 * d * r ^ 3 * ∑ e ∈ A, W.energy μ {e} f := by
+  have ht : Antitone (fun k ↦ A.filter fun e ↦ k ≤ p e) := by
+    intro i j h e he
+    exact mem_filter.mpr ⟨(mem_filter.mp he).1, h.trans (mem_filter.mp he).2⟩
+  have hscan : W.ScanBound μ (fun k ↦ A.filter fun e ↦ k ≤ p e) (r ^ 2) := by
+    apply scanBound_of_cuts μ hr ht
+    intro k
+    apply (hc k).subset subset_rfl
+    intro e he
+    simp only [mem_sdiff, mem_filter] at he
+    exact mem_filter.mpr ⟨he.1.1, lt_of_not_ge fun h ↦ he.2 ⟨he.1.1, h⟩⟩
+  exact (W.energy_le_of_order_of_scan μ A p hp hr hc hd hs (_root_.sq_nonneg r) hscan f).trans_eq
+    (by ring)
+
+omit [Fintype E] [DecidableEq E] [CompactSpace G] [T2Space G] [SecondCountableTopology G]
+    [MeasurableSpace G] [BorelSpace G] [∀ e, IsProbabilityMeasure (μ e)] in
+private theorem interval_cuts (W : Weight E G) (A : Finset E) (p : E → ℕ)
+    (hr : 1 ≤ r) {ι : Type*}
+    (I : Finset ι) (j : ι → ℕ) (hj : Set.InjOn j I)
+    {u : C(E → G, ℝ)} (hu : ∀ x, 0 < u x) (hu' : Off A u)
+    {φ : ι → C(E → G, ℝ)} (hw : W.val = u * ∏ i ∈ I, φ i)
+    {a : ι → ℝ} (ha : ∀ i ∈ I, 0 < a i)
+    (hb : ∀ i ∈ I, ∀ x, a i ≤ φ i x ∧ φ i x ≤ r * a i)
+    (hs : ∀ i ∈ I, Off (A.filter fun e ↦ p e < d * j i ∨ d * j i + d < p e) (φ i))
+    : (∀ k, ∃ L R : Weight E G,
+        L.val = u * ∏ i ∈ I.filter (fun i ↦ d * j i + d < k), φ i ∧
+        Off (A.filter fun e ↦ k ≤ p e) L.val ∧ Off (A.filter fun e ↦ p e < k) R.val ∧
+        ∀ x, L.val x * R.val x ≤ W.val x ∧ W.val x ≤ r * (L.val x * R.val x)) ∧
+      ∀ k, W.Cut (A.filter fun e ↦ k + d ≤ p e) (A.filter fun e ↦ p e < k) 1 := by
+  classical
+  have hbase (k l : ℕ) : Off ((A.filter fun e ↦ k ≤ p e) ∪ (A.filter fun e ↦ p e < l)) u :=
+    hu'.subset (union_subset (filter_subset _ _) (filter_subset _ _))
+  have h₁ (k : ℕ) (b : ι) (h : b ∈ I) (hb : d * j b + d < k) :
+      Off (A.filter fun e ↦ k ≤ p e) (φ b) := by
+    refine (hs b h).subset fun e he ↦ ?_
+    obtain ⟨he, hke⟩ := mem_filter.mp he
+    exact mem_filter.mpr ⟨he, Or.inr (hb.trans_le hke)⟩
+  have h₂ (k : ℕ) (b : ι) (h : b ∈ I) (hb : k ≤ d * j b) :
+      Off (A.filter fun e ↦ p e < k) (φ b) := by
+    refine (hs b h).subset fun e he ↦ ?_
+    obtain ⟨he, hke⟩ := mem_filter.mp he
+    exact mem_filter.mpr ⟨he, Or.inl (hke.trans_le hb)⟩
+  constructor
+  · intro k
+    let D := I.filter fun i ↦ d * j i < k ∧ k ≤ d * j i + d
+    have hstep {b c : ι} (hb : b ∈ D) (hc : c ∈ D) : j b ≤ j c := by
+      obtain ⟨_, hb, _⟩ := mem_filter.mp hb
+      obtain ⟨_, _, hc⟩ := mem_filter.mp hc
+      by_contra! h
+      have hh := Nat.mul_le_mul_left d h
+      rw [Nat.mul_succ] at hh
+      omega
+    have hD : #D ≤ 1 := card_le_one.mpr fun b hb c hc ↦
+      hj (mem_filter.mp hb).1 (mem_filter.mp hc).1 (le_antisymm (hstep hb hc) (hstep hc hb))
+    have hh := cut_with_left_factor I D hD hu
+      ((hu'.subset (filter_subset (fun e ↦ p e < k) A)).union
+        (hu'.subset (filter_subset (fun e ↦ k ≤ p e) A))) hw hr ha hb
+      (fun i ↦ d * j i + d < k) (fun i hi hl ↦
+        ⟨fun h ↦ (not_lt.mpr (mem_filter.mp h).2.2) hl, h₁ k i hi hl⟩)
+      (fun i hi he hn ↦ h₂ k i hi (le_of_not_gt fun h ↦
+        he (mem_filter.mpr ⟨hi, h, le_of_not_gt hn⟩)))
+    simpa only [pow_one] using hh
+  · intro k
+    rw [← pow_zero r]
+    refine cut_of_product I ∅ (show #(∅ : Finset ι) ≤ 0 by simp) hu (hbase (k + d) k)
+      hw hr ha hb fun i hi _ ↦ ?_
+    rcases le_or_gt k (d * j i) with hk | hk
+    · exact Or.inr (h₂ _ _ hi hk)
+    · exact Or.inl (h₁ _ _ hi (by omega))
 
 /-- A sufficient condition stated directly for factors. A factor numbered `j` may involve
 the sites in the closed interval `[d j, d(j+1)]`. Adjacent intervals meet at a single site.
@@ -377,42 +502,157 @@ theorem energy_le_of_intervals (W : Weight E G) (A : Finset E) (p : E → ℕ)
     (hs : ∀ i ∈ I, Off (A.filter fun e ↦ p e < d * j i ∨ d * j i + d < p e) (φ i))
     (f : C(E → G, ℝ)) :
     W.energy μ A f ≤ 32 * d * r ^ 3 * ∑ e ∈ A, W.energy μ {e} f := by
-  have hbase (k l : ℕ) : Off ((A.filter fun e ↦ k ≤ p e) ∪ (A.filter fun e ↦ p e < l)) u :=
-    hu'.subset (union_subset (filter_subset _ _) (filter_subset _ _))
-  have h₁ (k : ℕ) (b : ι) (h : b ∈ I) (hb : d * j b + d < k) :
-      Off (A.filter fun e ↦ k ≤ p e) (φ b) := by
-    refine (hs b h).subset fun e he ↦ ?_
-    obtain ⟨he, hke⟩ := mem_filter.mp he
-    exact mem_filter.mpr ⟨he, Or.inr (hb.trans_le hke)⟩
-  have h₂ (k : ℕ) (b : ι) (h : b ∈ I) (hb : k ≤ d * j b) :
-      Off (A.filter fun e ↦ p e < k) (φ b) := by
-    refine (hs b h).subset fun e he ↦ ?_
-    obtain ⟨he, hke⟩ := mem_filter.mp he
-    exact mem_filter.mpr ⟨he, Or.inl (hke.trans_le hb)⟩
-  apply W.energy_le_of_order μ A p hp hr _ hd _ f
-  · intro k
-    let D := I.filter fun i ↦ d * j i < k ∧ k ≤ d * j i + d
-    have hstep {b c : ι} (hb : b ∈ D) (hc : c ∈ D) : j b ≤ j c := by
-      obtain ⟨_, hb, _⟩ := mem_filter.mp hb
-      obtain ⟨_, _, hc⟩ := mem_filter.mp hc
-      by_contra! h
-      have hh := Nat.mul_le_mul_left d h
-      rw [Nat.mul_succ] at hh
-      omega
-    have hD : #D ≤ 1 := card_le_one.mpr fun b hb c hc ↦
-      hj (mem_filter.mp hb).1 (mem_filter.mp hc).1 (le_antisymm (hstep hb hc) (hstep hc hb))
-    rw [← pow_one r]
-    refine cut_of_product I D hD hu (hbase k k) hw hr ha hb fun i hi h ↦ ?_
-    rcases le_or_gt k (d * j i) with hk | hk
-    · exact Or.inr (h₂ _ _ hi hk)
-    · exact Or.inl (h₁ _ _ hi (lt_of_not_ge fun h' ↦ h (mem_filter.mpr ⟨hi, hk, h'⟩)))
-  · intro k
-    rw [← pow_zero r]
-    refine cut_of_product I ∅ (show #(∅ : Finset ι) ≤ 0 by simp) hu (hbase (k + d) k)
-      hw hr ha hb fun i hi _ ↦ ?_
-    rcases le_or_gt k (d * j i) with hk | hk
-    · exact Or.inr (h₂ _ _ hi hk)
-    · exact Or.inl (h₁ _ _ hi (by omega))
+  obtain ⟨hc, hs'⟩ := W.interval_cuts A p hr I j hj hu hu' hw ha hb hs
+  refine W.energy_le_of_order μ A p hp hr ?_ hd hs' f
+  intro k
+  obtain ⟨L, R, _, hl, hr, he⟩ := hc k
+  exact Cut.symm ⟨L, R, hl, hr, he⟩
+
+
+/-! ### A sharper scan when the left factors are consistent -/
+
+/-- If the factors on the left of the cut give consistent prefix laws, the finite scan costs
+only one power of the ratio. The last prefix law may differ from the Gibbs law. -/
+theorem scanBound_of_prefix (hr : 0 ≤ r) (ht : Antitone T) {m : ℕ} (he : T (m + 1) = ∅)
+    (L D : ℕ → Weight E G) (hd : ∀ k, Off (T 0 \ T k) (D k).val)
+    (hc : ∀ k x, (L k).val x * (D k).val x ≤ W.val x ∧
+      W.val x ≤ r * ((L k).val x * (D k).val x))
+    (hm : ∀ k ≤ m, ∃ u : C(E → G, ℝ), Off (T 0 \ T k) u ∧
+      resample μ (T k \ T (k + 1)) (L (k + 1)).val = u * (L k).val) :
+    W.ScanBound μ T r := by
+  intro i n f
+  let A := fun k ↦ T i \ T (i + k)
+  let S := fun k ↦ T (i + k) \ T (i + k + 1)
+  let P (k : ℕ) := (L (min (i + k) (m + 1))).proj μ (A k)
+  have hA (k : ℕ) : A k ⊆ T 0 \ T (min (i + k) (m + 1)) := by
+    have hh : T (min (i + k) (m + 1)) ⊆ T (i + k) := by
+      rcases le_total (i + k) (m + 1) with h | h
+      · rw [min_eq_left h]
+      · rw [min_eq_right h, he]
+        exact empty_subset _
+    exact sdiff_subset_sdiff (ht (Nat.zero_le i)) hh
+  refine W.energy_le_interpolation μ S P ?_ ?_ f (by simp [P, A]) ((L _).proj_off μ _ _)
+  · intro k _ g
+    let t := min (i + k) (m + 1)
+    let U : Weight E G :=
+      ⟨(D t).val * (L t).val, fun x ↦ mul_pos ((D t).pos x) ((L t).pos x)⟩
+    have hlow (x) : U.val x ≤ 1 * W.val x := by
+      rw [one_mul]
+      exact (mul_comm _ _).le.trans (hc t x).1
+    have hhigh (x) : W.val x ≤ r * U.val x := by
+      change _ ≤ r * ((D t).val x * (L t).val x)
+      rw [mul_comm ((D t).val x)]
+      exact (hc t x).2
+    have hp : U.proj μ (A k) g = P k g :=
+      proj_of_factor μ ((hd t).subset (hA k)) rfl _
+    rw [← hp]
+    refine (W.sq_le_mul μ hhigh _).trans (mul_le_mul_of_nonneg_left
+      ((U.sq_proj_le μ _ _).trans ?_) hr)
+    simpa only [one_mul] using U.sq_le_mul μ hlow g
+  · intro k _ g hg
+    have ha : A (k + 1) = A k ∪ S k :=
+      (sdiff_union_sdiff_cancel (ht (by omega)) (ht (by omega))).symm
+    unfold P
+    rw [ha]
+    by_cases hk : i + k ≤ m
+    · obtain ⟨u, hu, hmul⟩ := hm (i + k) hk
+      have hs : Off (A k) u := hu.subset (sdiff_subset_sdiff (ht (Nat.zero_le _)) subset_rfl)
+      rw [min_eq_left (by omega : i + (k + 1) ≤ m + 1),
+        min_eq_left (by omega : i + k ≤ m + 1), ← replace_end, replace_move μ _ _ _ hg,
+        union_empty, replace]
+      exact proj_of_factor μ hs hmul _
+    · have hem : S k = ∅ := by
+        have h0 := (ht (by omega : m + 1 ≤ i + k)).trans he.subset
+        exact subset_empty.mp (sdiff_subset.trans h0)
+      rw [min_eq_right (by omega : m + 1 ≤ i + (k + 1)),
+        min_eq_right (by omega : m + 1 ≤ i + k), hem, union_empty]
+
+/-- For factors on adjacent intervals, one power of `r` is saved if averaging a factor
+over its right endpoint makes it independent of the active sites. The final factor,
+which may tilt a boundary spin arbitrarily within the ratio, needs no such condition. -/
+theorem scanBound_of_balanced_intervals (W : Weight E G) (A : Finset E) (p : E → ℕ)
+    (hp : Set.InjOn p A) (hr : 1 ≤ r) (hd : 0 < d) {ι : Type*}
+    (I : Finset ι) (j : ι → ℕ) (hj : Set.InjOn j I)
+    {u : C(E → G, ℝ)} (hu : ∀ x, 0 < u x) (hu' : Off A u)
+    {φ : ι → C(E → G, ℝ)} (hw : W.val = u * ∏ i ∈ I, φ i)
+    {a : ι → ℝ} (ha : ∀ i ∈ I, 0 < a i)
+    (hb : ∀ i ∈ I, ∀ x, a i ≤ φ i x ∧ φ i x ≤ r * a i)
+    (hs : ∀ i ∈ I, Off (A.filter fun e ↦ p e < d * j i ∨ d * j i + d < p e) (φ i))
+    (hbal : ∀ i ∈ I, d * j i + d ≤ A.sup p →
+      ∃ e ∈ A, p e = d * j i + d ∧ Off A (resample μ {e} (φ i))) :
+    W.ScanBound μ (fun k ↦ A.filter fun e ↦ k ≤ p e) r := by
+  classical
+  let T (k : ℕ) := A.filter fun e ↦ k ≤ p e
+  have ht : Antitone T := by
+    intro i j h e he
+    exact mem_filter.mpr ⟨(mem_filter.mp he).1, h.trans (mem_filter.mp he).2⟩
+  have he : T (A.sup p + 1) = ∅ := by
+    refine eq_empty_of_forall_notMem fun e he ↦ ?_
+    obtain ⟨he, h⟩ := mem_filter.mp he
+    exact Nat.not_succ_le_self _ (h.trans (le_sup he))
+  obtain ⟨hc, _⟩ := W.interval_cuts A p hr I j hj hu hu' hw ha hb hs
+  choose L D hL hleft hright hcut using hc
+  have hsub (k : ℕ) : T 0 \ T k ⊆ A.filter fun e ↦ p e < k := by
+    intro e he
+    simp only [T, mem_sdiff, mem_filter] at he
+    exact mem_filter.mpr ⟨he.1.1, lt_of_not_ge fun h ↦ he.2 ⟨he.1.1, h⟩⟩
+  refine scanBound_of_prefix μ (zero_le_one.trans hr) ht he L D
+    (fun k ↦ (hright k).subset (hsub k)) hcut ?_
+  intro k hk
+  let J := I.filter (fun i ↦ d * j i + d = k)
+  have hm : (L (k + 1)).val = (L k).val * ∏ i ∈ J, φ i := by
+    have heq : I.filter (fun i ↦ d * j i + d < k + 1) =
+        (I.filter fun i ↦ d * j i + d < k) ∪ J := by
+      ext i
+      simp only [J, mem_union, mem_filter]
+      grind
+    have hdis : Disjoint (I.filter fun i ↦ d * j i + d < k) J := by
+      refine disjoint_left.mpr fun i hi hi' ↦ ?_
+      exact (mem_filter.mp hi).2.ne (mem_filter.mp hi').2
+    rw [hL, hL, heq, prod_union hdis, mul_assoc]
+  let S := T k \ T (k + 1)
+  have hS : Off S (L k).val := (hleft k).subset sdiff_subset
+  refine ⟨resample μ S (∏ i ∈ J, φ i), Off.subset ?_ ((hsub k).trans (filter_subset _ _)), ?_⟩
+  · rcases J.eq_empty_or_nonempty with hJ | ⟨i, hi⟩
+    · rw [hJ, prod_empty, resample_fixed μ (Off.one S)]
+      exact Off.one _
+    obtain ⟨hi', hki⟩ := mem_filter.mp hi
+    have hJ : J = {i} := by
+      apply eq_singleton_iff_unique_mem.mpr
+      refine ⟨hi, fun b hb ↦ hj (mem_filter.mp hb).1 hi' (Nat.eq_of_mul_eq_mul_left hd ?_)⟩
+      exact Nat.add_right_cancel ((mem_filter.mp hb).2.trans hki.symm)
+    obtain ⟨e, he, hpe, ho⟩ := hbal i hi' (hki.trans_le hk)
+    have hS' : S = {e} := by
+      have hs' (a : E) : a ∈ S ↔ a ∈ A ∧ p a = k := by
+        simp only [S, T, mem_sdiff, mem_filter]
+        grind
+      refine eq_singleton_iff_unique_mem.mpr ⟨(hs' e).mpr ⟨he, hpe.trans hki⟩, fun b hb ↦ ?_⟩
+      exact hp ((hs' b).mp hb).1 he (((hs' b).mp hb).2.trans (hpe.trans hki).symm)
+    rw [hJ, prod_singleton, hS']
+    exact ho
+  · rw [hm, resample_mul μ hS, mul_comm]
+
+/-- **Quadratic inverse gap for chains with constant right-endpoint integrals.**
+This condition is satisfied by plaquette weights along a dual path of Haar links. -/
+theorem energy_le_of_balanced_intervals (W : Weight E G) (A : Finset E) (p : E → ℕ)
+    (hp : Set.InjOn p A) (hr : 1 ≤ r) (hd : 0 < d) {ι : Type*}
+    (I : Finset ι) (j : ι → ℕ) (hj : Set.InjOn j I)
+    {u : C(E → G, ℝ)} (hu : ∀ x, 0 < u x) (hu' : Off A u)
+    {φ : ι → C(E → G, ℝ)} (hw : W.val = u * ∏ i ∈ I, φ i)
+    {a : ι → ℝ} (ha : ∀ i ∈ I, 0 < a i)
+    (hb : ∀ i ∈ I, ∀ x, a i ≤ φ i x ∧ φ i x ≤ r * a i)
+    (hs : ∀ i ∈ I, Off (A.filter fun e ↦ p e < d * j i ∨ d * j i + d < p e) (φ i))
+    (hbal : ∀ i ∈ I, d * j i + d ≤ A.sup p →
+      ∃ e ∈ A, p e = d * j i + d ∧ Off A (resample μ {e} (φ i)))
+    (f : C(E → G, ℝ)) :
+    W.energy μ A f ≤ 32 * d * r ^ 2 * ∑ e ∈ A, W.energy μ {e} f := by
+  obtain ⟨hc, hs'⟩ := W.interval_cuts A p hr I j hj hu hu' hw ha hb hs
+  have hscan := W.scanBound_of_balanced_intervals μ A p hp hr hd I j hj hu hu' hw ha hb hs hbal
+  rw [pow_two, ← mul_assoc (32 * d : ℝ)]
+  refine W.energy_le_of_order_of_scan μ A p hp hr ?_ hd hs' (zero_le_one.trans hr) hscan f
+  intro k
+  obtain ⟨L, R, _, hl, hr, he⟩ := hc k
+  exact Cut.symm ⟨L, R, hl, hr, he⟩
 
 end Weight
 end LGT.HeatBath

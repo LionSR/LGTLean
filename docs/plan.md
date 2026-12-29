@@ -4204,6 +4204,8 @@ The ground space on the torus is the line spanned by the square root of the weig
   of `n` blocks at cost `4 n R²` for a ratio `R` across each cut. A chain with interactions
   of range `d` costs at most `32 d R³` independently of its length, the single-site laws
   and external fields (`LGT.HeatBath.Weight.energy_le_of_order`, `Net/ChainHeatBath.lean`).
+  For factors on consecutive intervals whose integral over the right endpoint is constant,
+  consistent prefix laws reduce this to `32 d R²` (`energy_le_of_balanced_intervals`).
 - A transitive local symmetry inserts one site at the maximum of the inverse gaps of the
   previous region and the support (`LGT.HeatBath.Weight.Symmetry.poincare_insert`,
   `Net/HeatBathSymmetry.lean`). The ground-state transform identifies the uniform finite
