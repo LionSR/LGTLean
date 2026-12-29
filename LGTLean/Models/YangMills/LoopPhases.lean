@@ -45,25 +45,25 @@ omit [DecidableEq P] in
   obtain ⟨p, s⟩ := i
   cases s <;> simp [flipLoop]
 
-private theorem phase_nontrivial {z : ℂˣ} (hz : z ^ 4 ≠ 1) (i : P × Bool) :
+private theorem phase_nontrivial {z : ℂˣ} (hz : z ^ 2 ≠ 1) (i : P × Bool) :
     testPhase i.1 z i ≠ 1 := by
   have h : z ≠ 1 := fun e ↦ hz (by rw [e, one_pow])
   cases he : i.2 <;> simp [testPhase, h, he]
 
-private theorem phase_injective {z : ℂˣ} (hz : z ^ 4 ≠ 1) {i j : P × Bool}
+private theorem phase_injective {z : ℂˣ} (hz : z ^ 2 ≠ 1) {i j : P × Bool}
     (h : i.1 = j.1) (he : testPhase i.1 z i = testPhase i.1 z j) : i = j := by
   have hn : z⁻¹ ≠ z := fun e ↦ hz (by
-    have h2 : z ^ 2 = 1 := by rw [sq]; exact (congrArg (z * ·) e.symm).trans (mul_inv_cancel _)
-    rw [show 4 = 2 * 2 by rfl, pow_mul, h2, one_pow])
+    rw [sq]
+    exact (congrArg (z * ·) e.symm).trans (mul_inv_cancel _))
   apply Prod.ext h
   cases h₁ : i.2 <;> cases h₂ : j.2 <;> simp [testPhase, h, h₁, h₂, hn, Ne.symm hn] at he ⊢
 
 private theorem eq_of_testPhase_mul {i r j u : P × Bool}
-    (h : ∀ p : P, ∃ z : ℂˣ, z ^ 4 ≠ 1 ∧
+    (h : ∀ p : P, ∃ z : ℂˣ, z ^ 2 ≠ 1 ∧
       testPhase p z i * testPhase p z r = testPhase p z j * testPhase p z u)
     (hi : i.1 ≠ r.1) : i = j ∧ r = u ∨ i = u ∧ r = j := by
   have hmem : ∀ a b : P × Bool, a.1 ≠ b.1 →
-      (∀ p : P, ∃ z : ℂˣ, z ^ 4 ≠ 1 ∧
+      (∀ p : P, ∃ z : ℂˣ, z ^ 2 ≠ 1 ∧
         testPhase p z a * testPhase p z b = testPhase p z j * testPhase p z u) →
       a.1 = j.1 ∨ a.1 = u.1 := by
     intro a b hab hh
@@ -79,7 +79,7 @@ private theorem eq_of_testPhase_mul {i r j u : P × Bool}
     obtain ⟨z, hz, he⟩ := h p
     exact ⟨z, hz, (mul_comm _ _).trans he⟩
   have heq : ∀ a b : P × Bool, i.1 = a.1 → r.1 = b.1 →
-      (∀ p : P, ∃ z : ℂˣ, z ^ 4 ≠ 1 ∧
+      (∀ p : P, ∃ z : ℂˣ, z ^ 2 ≠ 1 ∧
         testPhase p z i * testPhase p z r = testPhase p z a * testPhase p z b) →
       i = a ∧ r = b := by
     intro a b ha hb hh
@@ -98,11 +98,9 @@ private theorem eq_of_testPhase_mul {i r j u : P × Bool}
     obtain ⟨z, hz, he⟩ := h p
     exact ⟨z, hz, he.trans (mul_comm _ _)⟩
 
-private theorem testPhase_square {z : ℂˣ} (hz : z ^ 4 ≠ 1) (i : P × Bool) :
-    testPhase i.1 z i ^ 2 ≠ 1 ∧ testPhase i.1 z i ^ 4 ≠ 1 := by
-  have h : testPhase i.1 z i ^ 4 ≠ 1 := by
-    cases he : i.2 <;> simp [testPhase, he, inv_pow, hz]
-  exact ⟨fun h2 ↦ h (by rw [show 4 = 2 * 2 by rfl, pow_mul, h2, one_pow]), h⟩
+private theorem testPhase_pow {z : ℂˣ} {m : ℕ} (hz : z ^ m ≠ 1) (i : P × Bool) :
+    testPhase i.1 z i ^ m ≠ 1 := by
+  cases he : i.2 <;> simp [testPhase, he, inv_pow, hz]
 
 @[simp] theorem testPhase_flipLoop (p : P) (z : ℂˣ) (i : P × Bool) :
     testPhase p z (flipLoop i) = (testPhase p z i)⁻¹ := by
@@ -114,12 +112,14 @@ omit [DecidableEq P] in
 theorem eq_or_flipLoop_of_fst {i j : P × Bool} (h : i.1 = j.1) : i = j ∨ i = flipLoop j := by
   cases h₁ : i.2 <;> cases h₂ : j.2 <;> simp [Prod.ext_iff, flipLoop, h, h₁, h₂]
 
-/-- Two ordered pairs with the same phases are equal up to exchange, or
-both are made up of a loop and its reverse. -/
-theorem match_of_testPhase {i r j u : P × Bool}
-    (h : ∀ p : P, ∃ z : ℂˣ, z ^ 4 ≠ 1 ∧
+/-- A phase different from its inverse distinguishes orientations on distinct
+squares. If the phase has order four there is one more possibility on a
+single square, two copies of each orientation on opposite sides. -/
+theorem match_of_testPhase_sq {i r j u : P × Bool}
+    (h : ∀ p : P, ∃ z : ℂˣ, z ^ 2 ≠ 1 ∧
       testPhase p z i * testPhase p z r = testPhase p z j * testPhase p z u) :
-    (i = j ∧ r = u) ∨ (i = u ∧ r = j) ∨ (r = flipLoop i ∧ u = flipLoop j) := by
+    (i = j ∧ r = u) ∨ (i = u ∧ r = j) ∨ (r = flipLoop i ∧ u = flipLoop j) ∨
+      (r = i ∧ j = flipLoop i ∧ u = j) := by
   by_cases ha : r.1 = i.1
   · by_cases hb : u.1 = j.1
     · obtain ⟨z, hz, he⟩ := h i.1
@@ -129,25 +129,44 @@ theorem match_of_testPhase {i r j u : P × Bool}
       · by_cases hq : j.1 = i.1
         · rcases eq_or_flipLoop_of_fst hq with hj | hj
           · exact .inl ⟨hj.symm, hj.symm⟩
-          · rw [hj, testPhase_flipLoop, ← sq, ← sq, inv_pow] at he
-            exfalso
-            apply (testPhase_square hz i).2
-            rw [show 4 = 2 * 2 by rfl, pow_mul, sq (testPhase i.1 z i ^ 2)]
-            exact (congrArg (testPhase i.1 z i ^ 2 * ·) he).trans (mul_inv_cancel _)
+          · exact .inr (.inr (.inr ⟨rfl, hj, rfl⟩))
         · have he' : testPhase i.1 z j = 1 := ite_eq_right hq
           rw [he', mul_one, ← sq] at he
-          exact absurd he (testPhase_square hz i).1
+          exact absurd he (testPhase_pow hz i)
       · rw [testPhase_flipLoop, mul_inv_cancel, ← sq] at he
-        exact absurd he (testPhase_square hz i).1
+        exact absurd he (testPhase_pow hz i)
       · rw [testPhase_flipLoop, mul_inv_cancel, ← sq] at hf
-        exact absurd hf.symm (testPhase_square hw j).1
-      · exact .inr (.inr ⟨rfl, rfl⟩)
+        exact absurd hf.symm (testPhase_pow hw j)
+      · exact .inr (.inr (.inl ⟨rfl, rfl⟩))
     · have h' := eq_of_testPhase_mul (i := j) (r := u) (j := i) (u := r) (fun p ↦ by
         obtain ⟨z, hz, he⟩ := h p
         exact ⟨z, hz, he.symm⟩) (Ne.symm hb)
       exact h'.elim (fun h ↦ .inl ⟨h.1.symm, h.2.symm⟩)
         (fun h ↦ .inr (.inl ⟨h.2.symm, h.1.symm⟩))
   · exact (eq_of_testPhase_mul h (Ne.symm ha)).elim Or.inl (fun h ↦ .inr (.inl h))
+
+/-- Two ordered pairs with the same phases are equal up to exchange, or
+both are made up of a loop and its reverse. -/
+theorem match_of_testPhase {i r j u : P × Bool}
+    (h : ∀ p : P, ∃ z : ℂˣ, z ^ 4 ≠ 1 ∧
+      testPhase p z i * testPhase p z r = testPhase p z j * testPhase p z u) :
+    (i = j ∧ r = u) ∨ (i = u ∧ r = j) ∨ (r = flipLoop i ∧ u = flipLoop j) := by
+  have h₂ : ∀ p : P, ∃ z : ℂˣ, z ^ 2 ≠ 1 ∧
+      testPhase p z i * testPhase p z r = testPhase p z j * testPhase p z u := by
+    intro p
+    obtain ⟨z, hz, he⟩ := h p
+    exact ⟨z, fun e ↦ hz (by rw [show 4 = 2 * 2 by rfl, pow_mul, e, one_pow]), he⟩
+  rcases match_of_testPhase_sq h₂ with e | e | e | ⟨hr, hj, hu⟩
+  · exact .inl e
+  · exact .inr (.inl e)
+  · exact .inr (.inr e)
+  subst r u j
+  obtain ⟨z, hz, he⟩ := h i.1
+  rw [testPhase_flipLoop, ← sq, ← sq, inv_pow] at he
+  exfalso
+  apply testPhase_pow hz i
+  rw [show 4 = 2 * 2 by rfl, pow_mul, sq (testPhase i.1 z i ^ 2)]
+  exact (congrArg (testPhase i.1 z i ^ 2 * ·) he).trans (mul_inv_cancel _)
 
 end Pairs
 

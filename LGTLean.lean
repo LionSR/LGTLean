@@ -1884,6 +1884,7 @@ import LGTLean.Models.YangMills.PhysicalSpace
 import LGTLean.Models.YangMills.PlanarConfinement
 import LGTLean.Models.YangMills.PlaquetteContractions
 import LGTLean.Models.YangMills.PlaquetteCut
+import LGTLean.Models.YangMills.PlaquetteExchange
 import LGTLean.Models.YangMills.PlaquettePairsSU2
 import LGTLean.Models.YangMills.PlaquettePotential
 import LGTLean.Models.YangMills.PlaquettePotentialRange

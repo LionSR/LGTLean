@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Examples.GlueballResolventThree
+import LGTLean.Models.YangMills.PlaquetteExchange
 
 /-!
 # The second order of the SU(3) glueball matrix
@@ -26,25 +27,6 @@ namespace LGT.YangMills
 
 open MatterSites
 
-section Coefficients
-
-variable {P : Type*}
-
-/-- The coefficient of an oriented Wilson loop. -/
-def loopCoefficient (β : P → ℂ) (i : P × Bool) : ℂ :=
-  if i.2 then star (β i.1) else β i.1
-
-@[simp] theorem loopCoefficient_flipLoop (β : P → ℂ) (i : P × Bool) :
-    loopCoefficient β (flipLoop i) = star (loopCoefficient β i) := by
-  cases h : i.2 <;> simp [flipLoop, loopCoefficient, h]
-
-theorem loopCoefficient_norm (β : P → ℂ) (i : P × Bool) :
-    star (loopCoefficient β i) * loopCoefficient β i = ((‖β i.1‖ ^ 2 : ℝ) : ℂ) := by
-  cases h : i.2 <;>
-    simp [loopCoefficient, h, Complex.conj_mul', Complex.mul_conj']
-
-end Coefficients
-
 variable [MeasurableSpace (specialUnitaryGroup (Fin 3) ℂ)]
   [BorelSpace (specialUnitaryGroup (Fin 3) ℂ)] {μ : Measure (specialUnitaryGroup (Fin 3) ℂ)}
   [IsProbabilityMeasure μ] [μ.IsMulLeftInvariant] {ι' : Type*} [Fintype ι']
@@ -54,33 +36,6 @@ variable [MeasurableSpace (specialUnitaryGroup (Fin 3) ℂ)]
   {L D : ℕ} [NeZero L]
 
 include hb
-
-/-- One oriented circuit of a square on the electric vacuum. -/
-def IsLinkBasis.orientedSquare (i : PlaquetteIndex L D × Bool) :
-    ConfigL2 ((Fin D → ZMod L) × Fin D) κ :=
-  hb.loopOperator (orientedSteps i.1 i.2) (ketL2 fun _ ↦ o)
-
-omit [μ.IsMulLeftInvariant] in
-theorem IsLinkBasis.magnetic_sum_apply (β : PlaquetteIndex L D → ℂ)
-    (ψ : ConfigL2 ((Fin D → ZMod L) × Fin D) κ) :
-    (∑ p, hb.magneticOperator (β p) (hypercubicSquares L D p).2.steps) ψ =
-      ∑ i : PlaquetteIndex L D × Bool,
-        loopCoefficient β i • hb.loopOperator (orientedSteps i.1 i.2) ψ := by
-  rw [_root_.sum_apply, Fintype.sum_prod_type (α₂ := Bool)]
-  refine Finset.sum_congr rfl fun p _ ↦ ?_
-  rw [Fintype.sum_bool, add_comm, magneticOperator, _root_.add_apply, _root_.smul_apply,
-    _root_.smul_apply]
-  rfl
-
-omit [μ.IsMulLeftInvariant] in
-theorem IsLinkBasis.magnetic_sum_orientedSquare (β : PlaquetteIndex L D → ℂ)
-    (i : PlaquetteIndex L D × Bool) :
-    (∑ p, hb.magneticOperator (β p) (hypercubicSquares L D p).2.steps) (hb.orientedSquare i) =
-      ∑ r, loopCoefficient β r • hb.twoSquares i r := by
-  rw [hb.magnetic_sum_apply]
-  refine Finset.sum_congr rfl fun r _ ↦ ?_
-  rw [hb.twoSquares_comm i r]
-  rfl
 
 variable [DecidableEq ι'] (hT : IsColourBasis T)
 

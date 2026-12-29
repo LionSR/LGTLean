@@ -118,16 +118,13 @@ theorem IsLinkBasis.translation_orientedSteps
     rw [Lattice.Path.steps_reverse] at h
     exact h
 
-/-- **The selection rule for the electric resolvent of two squares.** For
-example the defining representation of SU(3) has a central element whose
-fourth power is nontrivial. Only an exchange or two neutral pairs survive
-besides the diagonal. -/
-theorem IsLinkBasis.match_twoSquares [DecidableEq ι'] (hc : 0 < c)
-    (hT : IsColourBasis T) {g : G} {w : ℂˣ} (hg : D₀ g = (w : ℂ) • 1) (hw : w ^ 4 ≠ 1)
+private theorem IsLinkBasis.testPhase_twoSquares [DecidableEq ι'] (hc : 0 < c)
+    (hT : IsColourBasis T) {g : G} {w : ℂˣ} (hg : D₀ g = (w : ℂ) • 1) {m : ℕ} (hw : w ^ m ≠ 1)
     (hL : 3 ≤ L) {a : ℝ} (ha : 0 < a) (y : ℝ) {i r j u : PlaquetteIndex L D × Bool}
     (hn : resolventForm (fun x ↦ ∑ e, a * ev (x e)) (a * y)
       (hb.twoSquares i r) (hb.twoSquares j u) ≠ 0) :
-    (i = j ∧ r = u) ∨ (i = u ∧ r = j) ∨ (r = flipLoop i ∧ u = flipLoop j) := by
+    ∀ p : PlaquetteIndex L D, ∃ z : ℂˣ, z ^ m ≠ 1 ∧
+      testPhase p z i * testPhase p z r = testPhase p z j * testPhase p z u := by
   classical
   have : Fact (1 < L) := ⟨by omega⟩
   let S : Finset (PlaquetteIndex L D) := {i.1, r.1, j.1, u.1}
@@ -135,7 +132,6 @@ theorem IsLinkBasis.match_twoSquares [DecidableEq ι'] (hc : 0 < c)
   have hr : r.1 ∈ S := by simp [S]
   have hj : j.1 ∈ S := by simp [S]
   have hu : u.1 ∈ S := by simp [S]
-  apply match_of_testPhase
   intro p
   by_cases hp : p ∈ S
   · have hS : S.card ≤ 4 := by
@@ -149,7 +145,7 @@ theorem IsLinkBasis.match_twoSquares [DecidableEq ι'] (hc : 0 < c)
       · simpa only [γ, θ, ite_eq_left h] using hg
       · simp [γ, θ, h]
     let z := linePhase θ (orientedSteps p false)
-    have hz : z ^ 4 ≠ 1 := by
+    have hz : z ^ m ≠ 1 := by
       have hz' : z = w ∨ z = w⁻¹ := linePhase_of_present e w (nodup_orientedSteps p false)
         ((mem_map_fst_orientedSteps p false e).2 he)
       rcases hz' with h | h <;> simp [h, inv_pow, hw]
@@ -180,5 +176,34 @@ theorem IsLinkBasis.match_twoSquares [DecidableEq ι'] (hc : 0 < c)
     have h : ∀ k : PlaquetteIndex L D × Bool, k.1 ∈ S → testPhase p w k = 1 :=
       fun k hk ↦ ite_eq_right fun e : k.1 = p ↦ hp (e ▸ hk)
     rw [h i hi, h r hr, h j hj, h u hu]
+
+/-- **The selection rule for the electric resolvent of two squares.** For
+example the defining representation of SU(3) has a central element whose
+fourth power is nontrivial. Only an exchange or two neutral pairs survive
+besides the diagonal. -/
+theorem IsLinkBasis.match_twoSquares [DecidableEq ι'] (hc : 0 < c)
+    (hT : IsColourBasis T) {g : G} {w : ℂˣ} (hg : D₀ g = (w : ℂ) • 1) (hw : w ^ 4 ≠ 1)
+    (hL : 3 ≤ L) {a : ℝ} (ha : 0 < a) (y : ℝ) {i r j u : PlaquetteIndex L D × Bool}
+    (hn : resolventForm (fun x ↦ ∑ e, a * ev (x e)) (a * y)
+      (hb.twoSquares i r) (hb.twoSquares j u) ≠ 0) :
+    (i = j ∧ r = u) ∨ (i = u ∧ r = j) ∨ (r = flipLoop i ∧ u = flipLoop j) :=
+  match_of_testPhase (hb.testPhase_twoSquares hc hT hg hw hL ha y hn)
+
+/-- **Selection between distinct squares.** A central scalar of order at
+least three suffices. In SU(4) the two double circuits with opposite
+orientations can have the same phase only at a single square. -/
+theorem IsLinkBasis.match_twoSquares_of_ne [DecidableEq ι'] (hc : 0 < c)
+    (hT : IsColourBasis T) {g : G} {w : ℂˣ} (hg : D₀ g = (w : ℂ) • 1) (hw : w ^ 2 ≠ 1)
+    (hL : 3 ≤ L) {a : ℝ} (ha : 0 < a) (y : ℝ) {i r j u : PlaquetteIndex L D × Bool}
+    (hij : i.1 ≠ j.1)
+    (hn : resolventForm (fun x ↦ ∑ e, a * ev (x e)) (a * y)
+      (hb.twoSquares i r) (hb.twoSquares j u) ≠ 0) :
+    (r = j ∧ u = i) ∨ (r = flipLoop i ∧ u = flipLoop j) := by
+  rcases match_of_testPhase_sq (hb.testPhase_twoSquares hc hT hg hw hL ha y hn)
+      with h | h | h | h
+  · exact absurd (congrArg Prod.fst h.1) hij
+  · exact .inl ⟨h.2, h.1.symm⟩
+  · exact .inr h
+  · exact absurd (congrArg Prod.fst h.2.1.symm) hij
 
 end LGT.YangMills
