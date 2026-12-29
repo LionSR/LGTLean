@@ -474,6 +474,15 @@ private def starSymmetry (hi : i + 1 < M) (hj : j + 1 < N) :
   invariant := C.rotate_invariant hw hi hj
 
 include hw in
+/-- The marginal loses dependence on the fourth link of a star as soon as
+it is independent of the other three. -/
+theorem off_marginal_of_vertexStar (hi : i + 1 < M) (hj : j + 1 < N)
+    {J A : Finset E} {e : E} (he : e ∈ C.vertexStar i j) (hm : C.vertexStar i j ⊆ insert e A)
+    (h : Off A (W.marginal (fun _ ↦ ν) J).val) :
+    Off (insert e A) (W.marginal (fun _ ↦ ν) J).val :=
+  (C.starSymmetry hw ν hi hj).off_marginal_insert (C.rotate_transitive hi hj he) hm h
+
+include hw in
 /-- Gauge extension with a bound from small group elements. For a connected
 compact group the number `n` in the factorization can be chosen uniformly,
 independently of the volume and the inverse temperature. -/

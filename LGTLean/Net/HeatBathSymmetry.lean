@@ -91,6 +91,37 @@ theorem Cut.energy_union_le {r : ℝ} (h : W.Cut A B r) (hr : 0 ≤ r) (f : C(E 
   rw [← U.energy_add_energy_proj μ (subset_union_left (s₁ := A) (s₂ := B))]
   exact add_le_add (hm _) (he.trans (hm _))
 
+/-- It suffices to control a cut in the law obtained by integrating some or all
+of the overlap. Its variance is counted on both sides of the inequality. -/
+theorem energy_union_of_marginal {q : ℝ} (hA : M ⊆ A) (hB : M ⊆ B)
+    (hc : (W.marginal μ M).Cut A B q) (hq : 1 ≤ q) (f : C(E → G, ℝ)) :
+    W.energy μ (A ∪ B) f ≤ q * (W.energy μ A f + W.energy μ B f) := by
+  have hu := hA.trans (subset_union_left (s₂ := B))
+  have hg := W.proj_off μ M f
+  have h := hc.energy_union_le μ (zero_le_one.trans hq) (W.proj μ M f)
+  rw [W.energy_marginal μ hu hg, W.energy_marginal μ hA hg, W.energy_marginal μ hB hg] at h
+  rw [← W.energy_add_energy_proj μ hu f, ← W.energy_add_energy_proj μ hA f,
+    ← W.energy_add_energy_proj μ hB f]
+  nlinarith only [h, W.energy_nonneg μ M f, mul_nonneg
+    (sub_nonneg.mpr hq) (W.energy_nonneg μ M f)]
+
+/-- Combine overlapping local estimates. This bound uses the maximum
+multiplicity two of the covering, independently of the size of the overlap. -/
+theorem Poincare.union_of_marginal {μ : E → Measure G} [∀ e, IsProbabilityMeasure (μ e)]
+    {W : Weight E G} (ha : W.Poincare μ A K) (hb : W.Poincare μ B K) (hK : 0 ≤ K)
+    (hA : M ⊆ A) (hB : M ⊆ B) {q : ℝ} (hc : (W.marginal μ M).Cut A B q) (hq : 1 ≤ q) :
+    W.Poincare μ (A ∪ B) (2 * q * K) := by
+  intro f
+  have h (S : Finset E) (hs : S ⊆ A ∪ B) (hp : W.Poincare μ S K) :
+      W.energy μ S f ≤ K * ∑ e ∈ A ∪ B, W.energy μ {e} f :=
+    (hp f).trans (mul_le_mul_of_nonneg_left (sum_le_sum_of_subset_of_nonneg hs
+      (fun _ _ _ ↦ W.energy_nonneg μ _ _)) hK)
+  refine (energy_union_of_marginal μ hA hB hc hq f).trans ?_
+  refine (mul_le_mul_of_nonneg_left
+    (add_le_add (h A subset_union_left ha) (h B subset_union_right hb))
+    (zero_le_one.trans hq)).trans_eq ?_
+  ring
+
 variable {μ}
 
 omit [Fintype E] [CompactSpace G] [T2Space G] [SecondCountableTopology G]
@@ -186,6 +217,14 @@ private theorem resample_shift (A : Finset E) {g : C(E → G, ℝ)} (hg : σ.Fix
   refine (congrArg (fun ν ↦ ∫ y, g (A.piecewise y (σ.shift h x)) ∂ν) hs.map_eq.symm).trans ?_
   rw [integral_map hs.measurable.aemeasurable hf.aestronglyMeasurable]
   exact integral_congr_ae (.of_forall fun y ↦ by dsimp; rw [hh, hg h])
+
+omit [IsTopologicalGroup H] in
+/-- A transitive symmetry removes all dependence of the marginal on the last
+site of its support once it is independent of the other sites. -/
+theorem off_marginal_insert {e : E} {J : Finset E} (ht : ∀ a b, ∃ h, σ.act e h a = b)
+    (hm : M ⊆ insert e A) (h : Off A (W.marginal μ J).val) :
+    Off (insert e A) (W.marginal μ J).val :=
+  σ.off_insert ht hm (σ.resample_shift J σ.invariant) h
 
 omit [IsTopologicalGroup H] in
 theorem proj_fixed {f : C(E → G, ℝ)} (hf : σ.Fixed f) (A : Finset E) :

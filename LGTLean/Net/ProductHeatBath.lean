@@ -288,6 +288,23 @@ theorem sq_nonneg (f : C(E → G, ℝ)) : 0 ≤ W.sq μ f := by
   refine (map_zero (mean μ)).symm.le.trans (mean_mono μ fun x ↦ ?_)
   exact mul_nonneg (W.pos x).le (_root_.sq_nonneg (f x))
 
+/-- Integrating out unused coordinates in the updated region does not change
+the conditional projection. -/
+theorem proj_marginal (h : B ⊆ A) (hf : Off B f) :
+    (W.marginal μ B).proj μ A f = W.proj μ A f := by
+  ext x
+  rw [proj_apply, proj_apply]
+  have he : (W.marginal μ B).val * f = resample μ B (W.val * f) := by
+    rw [mul_comm W.val, resample_mul μ hf, mul_comm]
+    rfl
+  rw [he, resample_resample, union_eq_left.mpr h]
+  change _ / resample μ A (resample μ B W.val) x = _
+  rw [resample_resample, union_eq_left.mpr h]
+
+theorem energy_marginal (h : B ⊆ A) (hf : Off B f) :
+    (W.marginal μ B).energy μ A f = W.energy μ A f := by
+  rw [energy, energy, W.proj_marginal μ h hf]
+  exact W.sq_marginal μ (hf.sub ((W.proj_off μ A f).subset h))
 theorem energy_nonneg (A : Finset E) (f : C(E → G, ℝ)) : 0 ≤ W.energy μ A f :=
   W.sq_nonneg μ _
 

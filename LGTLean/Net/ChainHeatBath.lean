@@ -126,24 +126,6 @@ The consecutive blocks of sites are `T i \ T (i+1)`, for a decreasing family of 
 A cut has ratio at most `r`. A gap of `d` blocks makes the two sides conditionally independent.
 -/
 
-/-- Integrating out unused coordinates in the updated region does not change
-the conditional projection. -/
-theorem proj_marginal (W : Weight E G) (h : B ⊆ A) (hf : Off B f) :
-    (W.marginal μ B).proj μ A f = W.proj μ A f := by
-  ext x
-  rw [proj_apply, proj_apply]
-  have he : (W.marginal μ B).val * f = resample μ B (W.val * f) := by
-    rw [mul_comm W.val, resample_mul μ hf, mul_comm]
-    rfl
-  rw [he, resample_resample, union_eq_left.mpr h]
-  change _ / resample μ A (resample μ B W.val) x = _
-  rw [resample_resample, union_eq_left.mpr h]
-
-theorem energy_marginal (W : Weight E G) (h : B ⊆ A) (hf : Off B f) :
-    (W.marginal μ B).energy μ A f = W.energy μ A f := by
-  rw [energy, energy, W.proj_marginal μ h hf]
-  exact W.sq_marginal μ (hf.sub ((W.proj_off μ A f).subset h))
-
 /-- There is a cut between the nested tails `B` and `D` with the given
 ratio after integrating a subset of the intervening spins. The ratio can be
 much smaller than for a cut at a prescribed site with all spins fixed. -/

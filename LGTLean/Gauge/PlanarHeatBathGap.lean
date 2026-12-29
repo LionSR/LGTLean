@@ -293,10 +293,46 @@ theorem region_subset_of_dualPath {S : Finset E} (hp : C.dualPath i₀ i₁ j₀
   exact (column j hjl hjr).mp ((column _ hu.1 hu.2).mpr
     (hp (C.v_mem_dualPath hil hir (by omega))))
 
+/-- Complete a dual path by stars, for any property stable under the individual
+insertions. Extra links can be present from the start. -/
+theorem extend_dualPath (hi : i₁ ≤ M) (hj : j₁ ≤ N) {A : Finset E}
+    {P : Finset E → Prop} (h : P (C.dualPath i₀ i₁ j₀ j₁ ∪ A))
+    (hstar : ∀ i j, i + 1 < M → j + 1 < N → ∀ S e, e ∈ C.vertexStar i j →
+      C.vertexStar i j ⊆ insert e S → P S → P (insert e S)) :
+    P (C.region i₀ i₁ j₀ j₁ ∪ A) := by
+  refine Weight.extend_by_insert h
+    (union_subset_union (C.dualPath_subset_region hi hj) subset_rfl) ?_
+  intro S hS _ hs hmax
+  obtain ⟨hp, ha⟩ := union_subset_iff.mp hS
+  refine union_subset (C.region_subset_of_dualPath hp ?_) ha
+  intro i j hil hir hjl hjr e he hm
+  have his := hir.trans_le hi
+  have hjs := hjr.trans_le hj
+  have hsub := C.vertexStar_subset_region his hjs hi hj hil hir hjl hjr
+  exact hmax e (mem_union_left _ (hsub he)) (hstar i j his hjs S e he hm hs)
+
 variable [IsTopologicalGroup G] [Fintype E] [CompactSpace G] [T2Space G]
   [SecondCountableTopology G] [MeasurableSpace G] [BorelSpace G]
   (ν : Measure G) [IsProbabilityMeasure ν] [ν.IsHaarMeasure] {a r : ℝ}
   (hw : PlaquetteBounds w a r)
+
+include hw in
+/-- Haar integration of the dual path already gives the full marginal of the
+rectangle. The remaining gauge variables contribute a factor one. -/
+theorem marginal_dualPath (hi : i₁ ≤ M) (hj : j₁ ≤ N) (i₀ j₀ : ℕ) :
+    W.marginal (fun _ ↦ ν) (C.dualPath i₀ i₁ j₀ j₁) =
+      W.marginal (fun _ ↦ ν) (C.region i₀ i₁ j₀ j₁) := by
+  let J := C.dualPath i₀ i₁ j₀ j₁
+  have h : Off (C.region i₀ i₁ j₀ j₁) (W.marginal (fun _ ↦ ν) J).val := by
+    rw [← union_empty (C.region _ _ _ _)]
+    refine C.extend_dualPath hi hj (P := fun S ↦ Off S (W.marginal (fun _ ↦ ν) J).val)
+      ?_ (fun _ _ h₁ h₂ _ _ he hm ↦ C.off_marginal_of_vertexStar hw ν h₁ h₂ he hm)
+    rw [union_empty]
+    exact resample_off _ _ _
+  have h' := resample_fixed (fun _ ↦ ν) h
+  change resample _ _ (resample _ _ W.val) = _ at h'
+  rw [resample_resample, union_eq_left.mpr (C.dualPath_subset_region hi hj)] at h'
+  exact Weight.ext h'.symm
 
 include C hw in
 /-- Starting with a bound on the dual path and any extra links `A`, fill in all interior
@@ -304,18 +340,8 @@ links without changing the bound. -/
 theorem poincare_extend_dualPath (hi : i₁ ≤ M) (hj : j₁ ≤ N) {A : Finset E} {K : ℝ}
     (hK : 16 * r ^ 2 ≤ K) (h : W.Poincare (fun _ ↦ ν) (C.dualPath i₀ i₁ j₀ j₁ ∪ A) K) :
     W.Poincare (fun _ ↦ ν) (C.region i₀ i₁ j₀ j₁ ∪ A) K := by
-  refine Weight.extend_by_insert (P := fun S ↦ W.Poincare (fun _ ↦ ν) S K) h
-    (union_subset_union (C.dualPath_subset_region hi hj) subset_rfl) ?_
-  intro S hS _ hs hmax
-  obtain ⟨hp, ha⟩ := union_subset_iff.mp hS
-  refine union_subset ?_ ha
-  refine C.region_subset_of_dualPath hp ?_
-  intro i j hil hir hjl hjr e he hm
-  have his := hir.trans_le hi
-  have hjs := hjr.trans_le hj
-  have hstar := C.vertexStar_subset_region his hjs hi hj hil hir hjl hjr
-  exact hmax e (mem_union_left _ (hstar he))
-    (C.poincare_insert_of_vertexStar hw ν his hjs he hm hK hs)
+  exact C.extend_dualPath hi hj (P := fun S ↦ W.Poincare (fun _ ↦ ν) S K) h
+    (fun _ _ h₁ h₂ _ _ he hm ↦ C.poincare_insert_of_vertexStar hw ν h₁ h₂ he hm hK)
 
 include hw in
 /-- The path order, single-bond cuts and finite scans used with either a

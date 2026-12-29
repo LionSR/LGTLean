@@ -4222,6 +4222,11 @@ The ground space on the torus is the line spanned by the square root of the weig
   incident to a seam link belong to two disjoint strips, integration factors
   and gives a marginal ratio `q²` for the link (`StripRatio.marginal_cut`).
   The active links of both strips already belong to the dual path.
+  In fact integration over the dual path already gives the full rectangle
+  marginal (`PlanarChart.marginal_dualPath`). Two local Poincaré inequalities
+  can be combined after integrating any subset of their overlap at a cost
+  twice the product-comparison ratio in this marginal
+  (`HeatBath.Weight.Poincare.union_of_marginal`).
 - A transitive local symmetry inserts one site at the maximum of the inverse gaps of the
   previous region and the support (`LGT.HeatBath.Weight.Symmetry.poincare_insert`,
   `Net/HeatBathSymmetry.lean`). If a symmetry splits into `n` small transformations
