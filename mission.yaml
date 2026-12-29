@@ -82,13 +82,18 @@ tasks:
       converges in infinite volume (LGT.YangMills.exists_glueball_matrix_infinite), and the mass gap of the infinite
       lattice is known to second order (LGT.YangMills.exists_mass_gap_second_order) and is the energy of a glueball at rest
       (LGT.YangMills.exists_mass_gap_at_rest). On the torus the SU(3) band splits at first order into two parts
-      (LGT.YangMills.exists_glueball_splitting), and the mass gap of the infinite lattice is known to first order
-      for SU(3) (LGT.YangMills.exists_mass_gap_three) and to leading order for SU(N), N >= 2
-      (LGT.YangMills.exists_mass_gap_specialUnitary).
+      (LGT.YangMills.exists_glueball_splitting), and to second order its full spectrum matches an explicit Hermitian
+      matrix uniformly in the volume (LGT.YangMills.exists_glueball_energies_three); for uniform magnetic coefficient
+      -x the torus mass gap equals (16/3) a - x + (13/40 - 2(8D - 12)(11/612)) x^2/a + O(x^3/a^2) uniformly in L >= 5
+      (LGT.YangMills.exists_glueball_gap_torus_three), and the finite-torus masses converge to the infinite-volume
+      gauge-invariant mass gap with the same second-order formula and cubic remainder
+      (LGT.YangMills.exists_glueball_mass_three). To leading order the infinite-volume mass gap is known for all
+      SU(N), N >= 2 (LGT.YangMills.exists_mass_gap_specialUnitary).
       With heavy staggered quarks at half filling the first excited states on the torus are the mesons on the links,
       with the energy of a quark, a hole and one flux quantum up to the second order in the couplings, for all N >= 2
       (LGT.YangMills.exists_meson_band); in the second order of the hopping D - 1 of their D bands are flat
-      (LGT.YangMills.exists_meson_flat_band), and the order that lifts this degeneracy is open. Also open is the dependence on the momentum for N >= 3.
-      Done when: Lean proves a uniform zero-flux gap across all a > l |beta|, sharper bounds on l, or the second
-      order of the glueball energies for SU(3).
+      (LGT.YangMills.exists_meson_flat_band), and the order that lifts this degeneracy is open. Also open is the
+      momentum dependence of glueballs for N >= 3 (including the momentum of the lightest SU(3) state at nonzero coupling).
+      Done when: Lean proves a uniform zero-flux gap across all a > l |beta|, sharper bounds on l, or the momentum
+      dependence of glueballs for N >= 3.
     why: Closes the remaining spectral questions on the confined side of 2D Z2 and in the one-particle sector of SU(N).
