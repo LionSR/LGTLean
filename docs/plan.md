@@ -4477,6 +4477,14 @@ The ground space on the torus is the line spanned by the square root of the weig
   `Lattice.depth_circleAction`, `Lattice.tendsto_log_circle_rates`). For the
   cycle, the formula agrees with Berglund, Medvedev and Simpson,
   arXiv:2412.15136v2, lines 1742–1759, with their height multiplied by `2π/K`.
+- For the two-dimensional periodic Wilson measure, all five logarithmic
+  estimates are **uniform over the side lengths**, including bounded,
+  growing and oscillating areas. For every `ε > 0` and fixed entropy
+  parameter `θ ≥ 0`, one threshold on `β` suffices for
+  `|log(rate)/β + activation(MN)| < ε` at every `M,N ≥ 2`. The angular
+  inequalities include the gauge-invariant sector. The threshold is
+  existential (`Examples/CircleActivation.lean`,
+  `CircleHeatBath.uniform_activation`).
 - Independent finite-volume estimates remain available in `Net/ConvolutionPower.lean`,
   `Net/ConditionalProjection.lean`, `Net/OverlapMixing.lean`, `Net/HeatBath.lean`,
   `Gauge/RectangleIntegration.lean` and `Gauge/PlanarChart.lean`. They include the

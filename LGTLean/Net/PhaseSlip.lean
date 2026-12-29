@@ -276,4 +276,47 @@ theorem tendsto_activation : Tendsto activation atTop (𝓝 2) := by
     ((eventually_ge_atTop 4).mono fun _ h ↦ (activation_bounds h).1)
     ((eventually_ge_atTop 4).mono fun _ h ↦ (activation_bounds h).2)
 
+
+/-- Combine estimates at fixed size with a joint limit along every
+sequence of growing systems. There need only be finitely many admissible
+systems below any fixed size. The predicate records a failure. -/
+theorem uniform_of_sequences {I : Type*} (V : I → ℕ) (D : I → Prop) (P : ℝ → I → Prop)
+    (hf : ∀ k, {j | D j ∧ V j < k}.Finite)
+    (hfixed : ∀ j, D j → ∀ b : ℕ → ℝ, Tendsto b atTop atTop → (∀ i, P (b i) j) → False)
+    (hlarge : ∀ (b : ℕ → ℝ) (u : ℕ → I), Tendsto b atTop atTop →
+      (∀ i, D (u i)) → Tendsto (fun i ↦ V (u i)) atTop atTop → (∀ i, P (b i) (u i)) → False) :
+    ∃ b₀ : ℝ, 0 < b₀ ∧ ∀ b ≥ b₀, ∀ j, D j → ¬P b j := by
+  have ht (j) (hj : D j) : ∃ r : ℝ, ∀ b ≥ r, ¬P b j := by
+    by_contra! hn
+    choose b hb hp using fun i : ℕ ↦ hn i
+    exact hfixed j hj b (tendsto_atTop_mono hb tendsto_natCast_atTop_atTop) hp
+  by_contra! hn
+  choose b hb u hu hp using fun i : ℕ ↦ hn ((i : ℝ) + 1) (by positivity)
+  have hl : Tendsto b atTop atTop := tendsto_atTop_mono
+    (fun i ↦ (lt_add_one _).le.trans (hb i)) tendsto_natCast_atTop_atTop
+  refine hlarge b u hl hu (tendsto_atTop.mpr ?_) hp
+  intro k
+  have := (hf k).fintype
+  have he : ∀ᶠ i in atTop, ∀ j : {j // D j ∧ V j < k}, ¬P (b i) j := by
+    refine eventually_all.mpr fun j ↦ ?_
+    obtain ⟨r, hr⟩ := ht _ j.property.1
+    exact (hl.eventually (eventually_ge_atTop r)).mono (fun i h ↦ hr _ h)
+  filter_upwards [he] with i hi
+  by_contra! h
+  exact hi ⟨u i, hu i, h⟩ (hp i)
+
+/-- Simultaneous convergence of the two gaps and two entropy rates.
+The heat-bath entropy parameter distinguishes tensorization and MLSI. -/
+theorem eventually_close_rates {ι : Type*} {l : Filter ι} {X₁ X₂ X₃ X₄ Y : ι → ℝ}
+    {d ε : ℝ} (hε : 0 < ε) (h₁ : Tendsto X₁ l (𝓝 (-d))) (h₂ : Tendsto X₂ l (𝓝 (-d)))
+    (h₃ : Tendsto X₃ l (𝓝 (-d))) (h₄ : Tendsto X₄ l (𝓝 (-d))) (hy : Tendsto Y l (𝓝 d)) :
+    ∀ᶠ i in l, |X₁ i + Y i| < ε ∧ |X₂ i + Y i| < ε ∧
+      |X₃ i + Y i| < ε ∧ |X₄ i + Y i| < ε := by
+  have close {X : ι → ℝ} (hx : Tendsto X l (𝓝 (-d))) :
+      ∀ᶠ i in l, |X i + Y i| < ε := by
+    have h := hx.add hy
+    rw [neg_add_cancel] at h
+    simpa only [Real.dist_eq, sub_zero] using Metric.tendsto_nhds.mp h ε hε
+  exact (close h₁).and ((close h₂).and ((close h₃).and (close h₄)))
+
 end LGT.AngleModel
