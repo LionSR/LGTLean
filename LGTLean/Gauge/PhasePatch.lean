@@ -81,7 +81,8 @@ variable {S : Finset V} {T : Finset E}
 /-- Give the patch standard finite vertex and edge labels. -/
 theorem Patch.model (h : Λ.Patch S T) (hs : S.Nonempty) :
     ∃ (Γ : Lattice (Fin #S) (Fin #T)) (i : Fin #S ↪ V) (j : Fin #T ↪ E),
-      Λ.Subgraph Γ i j ∧ univ.image j = T ∧ ∃ r, Nonempty (∀ v, Γ.Path v r) := by
+      Λ.Subgraph Γ i j ∧ (∀ x, x ∈ S ↔ ∃ a, i a = x) ∧ univ.image j = T ∧
+        ∃ r, Nonempty (∀ v, Γ.Path v r) := by
   obtain ⟨i, hi⟩ := image_inside S
   obtain ⟨j, hj⟩ := image_inside T
   have he (e : Fin #T) := h.ends (j e) ((hj _).mpr ⟨e, rfl⟩)
@@ -90,7 +91,7 @@ theorem Patch.model (h : Λ.Patch S T) (hs : S.Nonempty) :
   let Γ : Lattice (Fin #S) (Fin #T) := ⟨s, t⟩
   have hsub : Λ.Subgraph Γ i j := ⟨fun e ↦ (hs' e).symm, fun e ↦ (ht' e).symm⟩
   let r : Fin #S := ⟨0, card_pos.mpr hs⟩
-  refine ⟨Γ, i, j, hsub, ?_, r, ⟨fun v ↦ Classical.choice ?_⟩⟩
+  refine ⟨Γ, i, j, hsub, hi, ?_, r, ⟨fun v ↦ Classical.choice ?_⟩⟩
   · ext e
     simp [hj]
   · obtain ⟨p, hp⟩ := h.connected (i v) ((hi _).mpr ⟨v, rfl⟩)
@@ -255,7 +256,7 @@ theorem uniform_patch (hf : ConvexPhase f) (N M : ℕ) (hB : 1 ≤ B) (he : 0 < 
   obtain ⟨u, hu⟩ := Finite.bddAbove_range c
   refine ⟨max 1 u, by positivity, ?_⟩
   intro V E _ _ _ _ Λ S T hp hs hn hm Q β w hw
-  obtain ⟨Γ, i, j, hsub, hj, r, ⟨p⟩⟩ := hp.model (card_pos.mp (by omega))
+  obtain ⟨Γ, i, j, hsub, _, hj, r, ⟨p⟩⟩ := hp.model (card_pos.mp (by omega))
   let m : Fin (M + 1) := ⟨#T, Nat.lt_succ_of_le hm⟩
   have hle (d : ℝ) : c m * exp (β * d) ≤ max 1 u * exp (β * d) :=
     mul_le_mul_of_nonneg_right ((hu (Set.mem_range_self m)).trans (le_max_right _ _))

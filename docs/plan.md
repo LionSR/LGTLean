@@ -4595,6 +4595,14 @@ The ground space on the torus is the line spanned by the square root of the weig
   law. `SpanningOrder.flat` identifies the raw marginal and
   `SpanningOrder.transfer` projects an entropy inequality back to the
   physical graph with at most threefold link counts and overlap.
+- `Gauge/PhaseBlocks.lean` gives the quantitative reduction
+  `Lattice.phase_block_entropy`. For every connected graph of
+  degree at most `d`, the global entropy is controlled by connected
+  patches with `k` to `28k + 6` vertices and at most `12k + 3`
+  links. Their overlap is at most `6kd + 12`. If the phase cost
+  obeys `2k a(exp(it)) ≤ s` for `|t| ≤ 2π/k`, the prefactor is at
+  most `C(k,b)(1+kd) exp(9βs)`, with `b` the local perturbation
+  bound. This step needs neither convexity nor differentiability.
 - Independent finite-volume estimates remain available in `Net/ConvolutionPower.lean`,
   `Net/ConditionalProjection.lean`, `Net/OverlapMixing.lean`, `Net/HeatBath.lean`,
   `Gauge/RectangleIntegration.lean` and `Gauge/PlanarChart.lean`. They include the

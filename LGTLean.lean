@@ -1181,6 +1181,7 @@ import LGTLean.Gauge.OrientationReversal
 import LGTLean.Gauge.PathNodup
 import LGTLean.Gauge.PathSteps
 import LGTLean.Gauge.PathVertices
+import LGTLean.Gauge.PhaseBlocks
 import LGTLean.Gauge.PhaseCover
 import LGTLean.Gauge.PhaseDepth
 import LGTLean.Gauge.PhasePatch
