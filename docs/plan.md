@@ -4269,6 +4269,12 @@ The ground space on the torus is the line spanned by the square root of the weig
   `M`, adding one site while the rest of `M` is active increases the entropy by at most
   its value on `M` (`LGT.HeatBath.Weight.Symmetry.entropy_insert`). This needs no
   assumption on how different symmetries commute.
+- Linearizing around a constant density gives Poincaré at the same cost as
+  tensorization (`Net/HeatBathRates.lean`, `Tensorizes.poincare`). For full support
+  on a nontrivial product the optimal tensorization rate is at most the spectral
+  gap. Adding the reverse divergence gives exactly the pairing with the heat-bath
+  generator (`Weight.production_one`), with optimal rate at most twice the gap
+  (`Tensorizes.entropyRate_spec`). Densities are positive and continuous.
 - The entropy on a chain is at most `15360 d R³ (1 + log R)²` times the sum of its
   single-site entropies, with the same assumptions as the variance bound. Constant
   right endpoint integrals improve `R³` to `R²` (`Net/ChainEntropy.lean`,
