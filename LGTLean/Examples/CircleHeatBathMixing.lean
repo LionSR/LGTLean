@@ -83,9 +83,11 @@ theorem areaRatio (hβ : 0 ≤ β) {W : Weight E Circle}
   rw [he, he, he, hh]
   exact weight_shift_sq_le C.faceHom D hβ v r hc
 
-private def ball (n : ℕ) := {z : Circle | ‖(z : ℂ) - 1‖ ≤ π / n}
+/-- A neighborhood of the identity of radius `π/n` in chordal distance. -/
+def ball (n : ℕ) := {z : Circle | ‖(z : ℂ) - 1‖ ≤ π / n}
 
-private theorem factors (hn : 0 < n) (g : Circle) :
+/-- Divide any translation into `n` small rotations. -/
+theorem factors (hn : 0 < n) (g : Circle) :
     ∃ l : List Circle, l.length = n ∧ l.prod = g ∧ ∀ t ∈ l, t ∈ ball n := by
   let v := (g : ℂ).arg / n
   refine ⟨List.replicate n (Circle.exp v), List.length_replicate, ?_, ?_⟩
@@ -100,13 +102,15 @@ private theorem factors (hn : 0 < n) (g : Circle) :
   rw [← sq_le_sq₀ (by positivity) (by positivity), norm_sub_one_sq, sq_abs]
   linarith [action_exp_le v]
 
-private theorem inv_mem_ball {z : Circle} (hz : z ∈ ball n) : z⁻¹ ∈ ball n := by
+/-- The step size is unchanged on reversing a rotation. -/
+theorem inv_mem_ball {z : Circle} (hz : z ∈ ball n) : z⁻¹ ∈ ball n := by
   have h : ‖((z⁻¹ : Circle) : ℂ) - 1‖ = ‖(z : ℂ) - 1‖ := by
     rw [← sq_eq_sq₀ (by positivity) (by positivity), norm_sub_one_sq, norm_sub_one_sq]
     simp [action]
   exact h.le.trans hz
 
-private theorem single_change (p t : Circle) (ht : t ∈ ball n) :
+/-- A step changes any one cosine cost by at most the step size. -/
+theorem single_change (p t : Circle) (ht : t ∈ ball n) :
     |action (p * t) - action p| ≤ π / n := by
   have h : ‖(p : ℂ) * t - p‖ ≤ π / n := by
     rw [← mul_sub_one, norm_mul, Circle.norm_coe, one_mul]
@@ -124,7 +128,8 @@ private theorem changes [NeZero M] [NeZero N] (hM : 2 ≤ M) (hN : 2 ≤ N) (n :
   rw [mul_comm t⁻¹, add_sub_add_comm, two_mul]
   exact (abs_add_le _ _).trans (add_le_add h₁ h₂)
 
-private theorem length_scale (hβ : 0 ≤ β) :
+/-- Length at which an averaged cut costs at most three. -/
+theorem length_scale (hβ : 0 ≤ β) :
     ∃ k : ℕ, 0 < k ∧ (k : ℝ) ≤ 10 * (β + 1) ∧ Real.exp (β * π ^ 2 / k) ≤ 3 := by
   let k := ⌊10 * β⌋₊ + 1
   have hk : 0 < k := Nat.succ_pos _
@@ -138,6 +143,44 @@ private theorem length_scale (hβ : 0 ≤ β) :
     exact (mul_le_mul_of_nonneg_right (show π ^ 2 ≤ 10 by
       nlinarith [pi_pos, pi_lt_d2]) hβ).trans h.le
 
+private theorem path_cost (hβ : 0 ≤ β) (hk : (k : ℝ) ≤ 10 * (β + 1))
+    (hq : Real.exp (β * π ^ 2 / k) ≤ 3) :
+    32 * (6 * (k : ℝ) + 1) * Real.exp (β * π ^ 2 / k) ≤ 16384 * (β + 1) := by
+  refine (mul_le_mul_of_nonneg_left hq (by positivity : 0 ≤ 32 * (6 * (k : ℝ) + 1))).trans ?_
+  linarith
+
+/-- Sharp exponential-scale estimates on any dual path. -/
+theorem path_bounds (hβ : 0 ≤ β) {W : Weight E Circle}
+    (C : PlanarChart W.val (fun z : Circle ↦ Real.exp (β * ((z⁻¹ : Circle) : ℂ).re)) M N) :
+    W.Poincare (fun _ ↦ ν) (C.dualPath 0 M 0 N) (16384 * (β + 1) * Real.exp (2 * β)) ∧
+    W.Tensorizes (fun _ ↦ ν) (C.dualPath 0 M 0 N)
+      (48000000 * ((β + 1) ^ 2 * Real.exp (2 * β))) := by
+  obtain ⟨k, hk, hlu, hq⟩ := length_scale hβ
+  let q := Real.exp (β * π ^ 2 / k)
+  have hq' : 1 ≤ q := Real.one_le_exp_iff.mpr (by positivity)
+  have hlog := Real.log_nonneg hq'
+  have hlog' : 1 + Real.log q ≤ 3 := by
+    change q ≤ 3 at hq
+    linarith only [hq, Real.log_le_sub_one_of_pos (zero_lt_one.trans_le hq')]
+  let B := (β + 1) ^ 2 * Real.exp (2 * β)
+  have hB : 0 < B := by unfold B; positivity
+  constructor
+  · exact (C.poincare_dualPath_of_areaRatio (wilson hβ).inv ν hq' hk
+      (areaRatio ν hβ C hk)).mono
+        (mul_le_mul_of_nonneg_right (path_cost hβ hlu hq) (Real.exp_pos _).le)
+  · refine (C.dualPath_of_areaRatio (wilson hβ).inv ν hq' hk (areaRatio ν hβ C hk)).2.mono ?_
+    rw [Real.log_exp (2 * β)]
+    calc
+      _ = 480 * (32 * (6 * (k : ℝ) + 1) * q) * Real.exp (2 * β) *
+          (1 + Real.log q) * (1 + 2 * β) := by ring
+      _ ≤ 480 * (16384 * (β + 1)) * Real.exp (2 * β) * 3 * (2 * (β + 1)) := by
+        have hp := path_cost hβ hlu hq
+        change _ * q ≤ _ at hp
+        gcongr
+        linarith
+      _ = (480 * 16384 * 3 * 2) * B := by unfold B; ring
+      _ ≤ _ := by gcongr; norm_num
+
 variable [NeZero M] [NeZero N]
 
 theorem wilson_eq_sum (hβ : 0 ≤ β) (x : (ZMod M × ZMod N) × Bool → Circle) :
@@ -146,12 +189,6 @@ theorem wilson_eq_sum (hβ : 0 ≤ β) (x : (ZMod M × ZMod N) × Bool → Circl
     (f := action) (fun g h ↦ by rw [mul_comm h, mul_inv_cancel_right])
     (wilson hβ).central (0 : ZMod M × ZMod N)]
   exact wilson_eq_total hβ 0 x
-
-private theorem path_cost (hβ : 0 ≤ β) (hk : (k : ℝ) ≤ 10 * (β + 1))
-    (hq : Real.exp (β * π ^ 2 / k) ≤ 3) :
-    32 * (6 * (k : ℝ) + 1) * Real.exp (β * π ^ 2 / k) ≤ 16384 * (β + 1) := by
-  refine (mul_le_mul_of_nonneg_left hq (by positivity : 0 ≤ 32 * (6 * (k : ℝ) + 1))).trans ?_
-  linarith
 
 private theorem star_factors (g : Circle) :
     ∃ l : List Circle, l.length = 32 ∧ l.prod = g ∧
@@ -171,13 +208,8 @@ private theorem poincare_chart (hβ : 0 ≤ β) (hM : 2 ≤ M) (hN : 2 ≤ N)
     ((wilson hβ).torus M N).Poincare (fun _ ↦ ν) (((wilson hβ).chart v).region 0 M 0 N)
       (16384 * (β + 1) * Real.exp (2 * β)) := by
   let C := (wilson hβ).chart v
-  obtain ⟨k, hk, hlu, hq⟩ := length_scale hβ
-  have hq' : 1 ≤ Real.exp (β * π ^ 2 / k) := Real.one_le_exp_iff.mpr (by positivity)
   let K := 16384 * (β + 1) * Real.exp (2 * β)
-  have hpath : ((wilson hβ).torus M N).Poincare (fun _ ↦ ν) (C.dualPath 0 M 0 N) K := by
-    refine (C.poincare_dualPath_of_areaRatio (wilson hβ).inv ν hq' hk
-      (areaRatio ν hβ C hk)).mono ?_
-    exact mul_le_mul_of_nonneg_right (path_cost hβ hlu hq) (Real.exp_pos _).le
+  have hpath := (path_bounds ν hβ (W := (wilson hβ).torus M N) C).1
   rw [← union_empty (C.region 0 M 0 N)]
   refine C.extend_dualPath le_rfl le_rfl
     (P := fun S ↦ ((wilson hβ).torus M N).Poincare (fun _ ↦ ν) S K)
@@ -205,13 +237,15 @@ private theorem short_sides (hM : 2 ≤ M) (hN : 2 ≤ N) (hlu : (k : ℝ) ≤ 1
   have h₂ : 2 * (m : ℝ) ≤ 9 * k := by exact_mod_cast (show 2 * m ≤ 9 * k by omega)
   linarith
 
-private theorem line_step {m : ℕ} (hm : 0 < m) : (m : ℝ) * (2 * (π / ↑(8 * m))) ≤ 1 := by
+/-- Step size for a collective symmetry of length `m`. -/
+theorem line_step {m : ℕ} (hm : 0 < m) : (m : ℝ) * (2 * (π / ↑(8 * m))) ≤ 1 := by
   push_cast
   field_simp
   linarith [pi_lt_four]
 
 omit [NeZero M] [NeZero N] in
-private theorem line_cost (hβ : 0 ≤ β) {m : ℕ} (hm : (m : ℝ) ≤ 45 * (β + 1)) :
+/-- Absorb the small-step cost on lengths of order `1+β`. -/
+theorem line_cost (hβ : 0 ≤ β) {m : ℕ} (hm : (m : ℝ) ≤ 45 * (β + 1)) :
     4 * (↑(8 * m) : ℝ) ^ 2 * m * Real.exp (β * 1) ≤
       10 ^ 8 * (β + 1) * Real.exp (2 * β) := by
   have hs : (β + 1) ^ 2 ≤ 4 * Real.exp β := by
@@ -257,7 +291,8 @@ theorem poincare (hβ : 0 ≤ β) (hM : 2 ≤ M) (hN : 2 ≤ N) :
     (changes hM hN (8 * m)) (by positivity) (line_step hm) (n := 8 * m)
     (by positivity) (factors (by positivity)) (line_cost hβ hms) hp
 
-private theorem entropy_increment_cost (hβ : 0 ≤ β) {x C : ℝ} (hx : 0 ≤ x)
+/-- Convert the cost of a symmetry into an entropy increment. -/
+theorem entropy_increment_cost (hβ : 0 ≤ β) {x C : ℝ} (hx : 0 ≤ x)
     (hc : 4 * x ≤ C * (β + 1) * Real.exp (2 * β)) :
     2 + 64 * (1 + 2 * Real.log (Real.exp (2 * β) ^ 2)) * x ≤
       (2 + 128 * C) * ((β + 1) ^ 2 * Real.exp (2 * β)) := by
@@ -280,29 +315,9 @@ private theorem tensorizes_chart (hβ : 0 ≤ β) (hM : 2 ≤ M) (hN : 2 ≤ N)
     ((wilson hβ).torus M N).Tensorizes (fun _ ↦ ν) (((wilson hβ).chart v).region 0 M 0 N)
       (53000000 * ((β + 1) ^ 2 * Real.exp (2 * β))) := by
   let C := (wilson hβ).chart v
-  obtain ⟨k, hk, hlu, hq⟩ := length_scale hβ
-  let q := Real.exp (β * π ^ 2 / k)
-  have hq' : 1 ≤ q := Real.one_le_exp_iff.mpr (by positivity)
-  have hlog := Real.log_nonneg hq'
-  have hlog' : 1 + Real.log q ≤ 3 := by
-    change q ≤ 3 at hq
-    linarith only [hq, Real.log_le_sub_one_of_pos (zero_lt_one.trans_le hq')]
   let B := (β + 1) ^ 2 * Real.exp (2 * β)
   have hB : 0 < B := by unfold B; positivity
-  have hpath : ((wilson hβ).torus M N).Tensorizes (fun _ ↦ ν) (C.dualPath 0 M 0 N)
-      (48000000 * B) := by
-    refine (C.dualPath_of_areaRatio (wilson hβ).inv ν hq' hk (areaRatio ν hβ C hk)).2.mono ?_
-    rw [Real.log_exp (2 * β)]
-    calc
-      _ = 480 * (32 * (6 * (k : ℝ) + 1) * q) * Real.exp (2 * β) *
-          (1 + Real.log q) * (1 + 2 * β) := by ring
-      _ ≤ 480 * (16384 * (β + 1)) * Real.exp (2 * β) * 3 * (2 * (β + 1)) := by
-        have hp := path_cost hβ hlu hq
-        change _ * q ≤ _ at hp
-        gcongr
-        linarith
-      _ = (480 * 16384 * 3 * 2) * B := by unfold B; ring
-      _ ≤ _ := by gcongr; norm_num
+  have hpath := (path_bounds ν hβ (W := (wilson hβ).torus M N) C).2
   refine (C.tensorizes_extend_of_smallStar (wilson hβ).inv ν hβ (wilson_eq_sum hβ)
     (changes hM hN 32) (by positivity) star_step (n := 32) (by decide) star_factors
     (by positivity) hpath).mono ?_
@@ -347,7 +362,7 @@ theorem tensorizes (hβ : 0 ≤ β) (hM : 2 ≤ M) (hN : 2 ≤ N) :
   rw [← add_mul]
   exact mul_le_mul_of_nonneg_right (by norm_num) (by positivity)
 
-private theorem nontrivial_circle : Nontrivial Circle := by
+theorem nontrivial_circle : Nontrivial Circle := by
   refine ⟨1, Circle.exp π, fun h ↦ ?_⟩
   have h' := action_exp π
   rw [← h, Real.cos_pi] at h'

@@ -19,6 +19,10 @@ truncated link space.
 
 Notes:
 
+- `phase_routing.tex` (scope restriction, resolved) records the rooted
+  routing consequence of the cube-of-a-tree lemma and which incidence
+  counts are used to transfer conditional entropies.
+
 - `f12_ising_commutator.tex` (local correction, resolved) supplies the
   factor `−2i` for the left mode in the display after (10) of
   arXiv:1209.0472v2 by telescoping (8).

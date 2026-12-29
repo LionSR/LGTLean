@@ -108,6 +108,8 @@ import LGTLean.Examples.CellChessboard
 import LGTLean.Examples.ChargeConjugation
 import LGTLean.Examples.ChargeDecay
 import LGTLean.Examples.ChargeDecayTorus
+import LGTLean.Examples.CircleActivation
+import LGTLean.Examples.CircleCosine
 import LGTLean.Examples.CircleCriticalCoupling
 import LGTLean.Examples.CircleDeconfinement
 import LGTLean.Examples.CircleHeatBath
@@ -757,6 +759,7 @@ import LGTLean.Examples.PenaltySpinDiracAlternative
 import LGTLean.Examples.PenaltySpinFermion
 import LGTLean.Examples.PenaltySpinSpectrum
 import LGTLean.Examples.PeriodicGaussianSums
+import LGTLean.Examples.PhaseActivation
 import LGTLean.Examples.PhaseConfinement
 import LGTLean.Examples.PlacedBonds
 import LGTLean.Examples.PlacedFermionAreaLaw
@@ -924,6 +927,7 @@ import LGTLean.Examples.U1Square
 import LGTLean.Examples.UnitaryGauge
 import LGTLean.Examples.UnitaryLogarithm
 import LGTLean.Examples.VacuumAreaLawTorus
+import LGTLean.Examples.VillainActivation
 import LGTLean.Examples.VillainApproximation
 import LGTLean.Examples.WegnerDual.BlockTerms
 import LGTLean.Examples.WegnerDual.Blocks
@@ -950,6 +954,7 @@ import LGTLean.Examples.Winding.TorusInput
 import LGTLean.Examples.Winding.Translation
 import LGTLean.Examples.Winding.Unwrapped
 import LGTLean.Examples.Winding.Variation
+import LGTLean.Examples.XYChain
 import LGTLean.Examples.Z2GaugeHiggs
 import LGTLean.Examples.Z2Square
 import LGTLean.Examples.Z2Square.AbelianComparison
@@ -1054,6 +1059,8 @@ import LGTLean.Gauge.Baryon
 import LGTLean.Gauge.BinaryFlux
 import LGTLean.Gauge.CentralParity
 import LGTLean.Gauge.ChargeDistance
+import LGTLean.Gauge.CircleDepth
+import LGTLean.Gauge.CircleDivergence
 import LGTLean.Gauge.ClosedPathLinks
 import LGTLean.Gauge.ConcaveTransport
 import LGTLean.Gauge.Conj
@@ -1180,6 +1187,14 @@ import LGTLean.Gauge.OrientationReversal
 import LGTLean.Gauge.PathNodup
 import LGTLean.Gauge.PathSteps
 import LGTLean.Gauge.PathVertices
+import LGTLean.Gauge.PhaseBlocks
+import LGTLean.Gauge.PhaseCover
+import LGTLean.Gauge.PhaseDepth
+import LGTLean.Gauge.PhaseOscillation
+import LGTLean.Gauge.PhasePair
+import LGTLean.Gauge.PhasePatch
+import LGTLean.Gauge.PhaseRelaxation
+import LGTLean.Gauge.PhaseRouting
 import LGTLean.Gauge.PlanarChart
 import LGTLean.Gauge.PlanarHeatBathGap
 import LGTLean.Gauge.PlanarHeatBathMixing
@@ -1196,6 +1211,7 @@ import LGTLean.Gauge.ShortestPath
 import LGTLean.Gauge.SignDressing
 import LGTLean.Gauge.SignForm
 import LGTLean.Gauge.SiteIntertwiner
+import LGTLean.Gauge.SpanningOrder
 import LGTLean.Gauge.SpanningTree
 import LGTLean.Gauge.StaticCharge
 import LGTLean.Gauge.StringEnergy
@@ -1996,6 +2012,7 @@ import LGTLean.Models.Z2Stark.PowerProtection
 import LGTLean.Models.Z2Stark.ProductState
 import LGTLean.Models.Z2Stark.Resonance
 import LGTLean.Models.Z2Stark.TranslationLimit
+import LGTLean.Net.ActivationStability
 import LGTLean.Net.Adjoint
 import LGTLean.Net.AlgebraEntropy
 import LGTLean.Net.AlgebraEntropyLower
@@ -2005,7 +2022,9 @@ import LGTLean.Net.AncillaFermions
 import LGTLean.Net.AncillaLoops
 import LGTLean.Net.AngleConcentration
 import LGTLean.Net.AngleMonotone
+import LGTLean.Net.AngularDepth
 import LGTLean.Net.AngularGradient
+import LGTLean.Net.AngularSupports
 import LGTLean.Net.ApproximateEigenvector
 import LGTLean.Net.AssociatedSpins
 import LGTLean.Net.AveragedEvolution
@@ -2043,6 +2062,7 @@ import LGTLean.Net.BasisCompression
 import LGTLean.Net.BasisInner
 import LGTLean.Net.BasisL2
 import LGTLean.Net.BernoulliSets
+import LGTLean.Net.BlockEntropy
 import LGTLean.Net.BlockLevels
 import LGTLean.Net.BlockSchurTest
 import LGTLean.Net.BlockShift
@@ -2112,12 +2132,14 @@ import LGTLean.Net.ConditionalProjection
 import LGTLean.Net.ConfigurationSpace
 import LGTLean.Net.ConnectedColouring
 import LGTLean.Net.ConservedLabel
+import LGTLean.Net.ContinuousDepth
 import LGTLean.Net.ContourConnected
 import LGTLean.Net.ContourFields
 import LGTLean.Net.ContourSea
 import LGTLean.Net.ContourSquares
 import LGTLean.Net.ControlledEntropy
 import LGTLean.Net.ConvergentPotentials
+import LGTLean.Net.ConvexPhase
 import LGTLean.Net.ConvolutionPower
 import LGTLean.Net.CornerSu
 import LGTLean.Net.CorrelationFilter
@@ -2164,6 +2186,7 @@ import LGTLean.Net.DynamicsSymmetry
 import LGTLean.Net.ElementInfluence
 import LGTLean.Net.EmbeddedSites
 import LGTLean.Net.EntanglementEntropy
+import LGTLean.Net.EntropyMoments
 import LGTLean.Net.EntropyZeroRows
 import LGTLean.Net.EntryDominated
 import LGTLean.Net.EssentialSelfAdjoint
@@ -2251,11 +2274,13 @@ import LGTLean.Net.HaarMean
 import LGTLean.Net.HeatBath
 import LGTLean.Net.HeatBathBarrier
 import LGTLean.Net.HeatBathComparison
+import LGTLean.Net.HeatBathDepth
 import LGTLean.Net.HeatBathEntropy
 import LGTLean.Net.HeatBathHamiltonian
 import LGTLean.Net.HeatBathL2
 import LGTLean.Net.HeatBathMotion
 import LGTLean.Net.HeatBathRates
+import LGTLean.Net.HeatBathSlice
 import LGTLean.Net.HeatBathSymmetry
 import LGTLean.Net.HeightMoves
 import LGTLean.Net.HeightRecursion
@@ -2472,6 +2497,7 @@ import LGTLean.Net.MinMaxEigenvalues
 import LGTLean.Net.MinMaxProjection
 import LGTLean.Net.MinMaxSpectrum
 import LGTLean.Net.MinMaxValue
+import LGTLean.Net.MixtureEntropy
 import LGTLean.Net.ModulusTrial
 import LGTLean.Net.MultiplierFormBound
 import LGTLean.Net.NearProductState
@@ -2546,6 +2572,7 @@ import LGTLean.Net.PhaseNormalization
 import LGTLean.Net.PhasePressure
 import LGTLean.Net.PhaseReflection
 import LGTLean.Net.PhaseResampling
+import LGTLean.Net.PhaseSlip
 import LGTLean.Net.PhaseTorusOrder
 import LGTLean.Net.PhaseTraceRates
 import LGTLean.Net.PhaseTransport
@@ -2848,6 +2875,7 @@ import LGTLean.Net.TraceLevels
 import LGTLean.Net.TracePositivity
 import LGTLean.Net.TraceSpectrum
 import LGTLean.Net.TransferMixing
+import LGTLean.Net.TranslationVariance
 import LGTLean.Net.TransvectionClosure
 import LGTLean.Net.TrialTransfer
 import LGTLean.Net.TridiagonalDeterminant

@@ -94,6 +94,8 @@ their publishers. The top-level `LICENSE` does not apply to them.
 | [arXiv:2502.20257v2](https://arxiv.org/abs/2502.20257v2) | Symmetry defects and gauging for quantum states with matrix product unitary symmetries | Adrián Franco-Rubio, Arkadiusz Bochniak, J. Ignacio Cirac | `main.tex` | CC BY 4.0 |
 | [arXiv:2506.00755v4](https://arxiv.org/abs/2506.00755v4) | The Kogut-Susskind Hamiltonian from the orbifold lattice at finite lattice spacing | G. Bergner, M. Hanada, E. Mendicelli | `arXiv_v4.tex` | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | [arXiv:2603.29091v3](https://arxiv.org/abs/2603.29091v3) | Ether of Orbifolds | H. Lamm | `main_revised.tex` | CC BY 4.0 |
+| [arXiv:2407.12610v1](https://arxiv.org/abs/2407.12610v1) | Relaxation time and topology in 1D O(N) models | Pietro Caputo, Sébastien Ott, Assaf Shapira | `1D_ON_arXiv.tex` | CC BY-SA 4.0 |
+| [arXiv:2412.15136v2](https://arxiv.org/abs/2412.15136v2) | Metastability in the stochastic nearest-neighbor Kuramoto model of coupled phase oscillators | Nils Berglund, Georgi S. Medvedev, Gideon Simpson | `meta_revised_preprint.tex` | non-exclusive-distrib 1.0 |
 | [arXiv:2610.35286v1](https://arxiv.org/abs/2610.35286v1) | Log-Sobolev inequality for 2D $\mathrm{SU}(N)$ lattice gauge theory at all couplings | Jack Piazza, Hao Shen | `main.tex` | CC0 1.0 |
 | [arXiv:2611.39042v1](https://arxiv.org/abs/2611.39042v1) | Anisotropic lattice Yang-Mills: mass gap at semi-strong couplings | Hao Shen | `3d-one-beta.tex` | CC0 1.0 |
 | [arXiv:2203.16012v2](https://arxiv.org/abs/2203.16012v2) | Entanglement area law for 1D gauge theories and bosonic systems | N. Abrahamsen, Y. Tong, N. Bao, Y. Su, N. Wiebe | `TEXT_main.tex` | CC BY 4.0 |

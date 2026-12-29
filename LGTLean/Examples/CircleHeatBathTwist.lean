@@ -90,7 +90,8 @@ theorem mass_penalty (hβ : 0 ≤ β) (hN : 2 ≤ N) (v : ZMod M × ZMod N)
   simp only [mul_one]
   exact exp_moment ν μ C.faceHom hsq C.continuous_faceHom hβ hD
     (fun i hi ↦ C.surjective_faceHom hN i (hD hi))
-private theorem cost_pair (hβ : 0 ≤ β) (hb : b < 2) (p q r z : Circle)
+/-- Pairwise charge variations are charged to high-action endpoints. -/
+theorem cost_pair (hβ : 0 ≤ β) (hb : b < 2) (p q r z : Circle)
     (h : p * q = r * z) :
     (charge b p + charge b q - (charge b r + charge b z)) ^ 2 ≤
       ((4 * π) ^ 2 * Real.exp (-(β * b))) * Real.exp (β * (action p + action q)) +

@@ -5,6 +5,7 @@ Authors: LGTLean contributors
 -/
 import LGTLean.Net.AngularGradient
 import LGTLean.Net.ChainEntropy
+import LGTLean.Net.HeatBathRates
 import Mathlib.Analysis.Real.Pi.Bounds
 
 /-!
@@ -320,5 +321,55 @@ theorem entropyOf_le_of_harmonic (e : E)
   have hu : Continuous fun y ↦ Function.update x e y := continuous_const.update e continuous_id
   exact AngleModel.VonMises.entropy_circle ν (W.val.continuous.comp hu) (f.continuous.comp hu)
     ((D e).continuous.comp hu) ha (h.along e x (Circle.exp a.arg)⁻¹) hε
+
+end LGT.HeatBath.Weight
+
+namespace LGT.HeatBath.Weight
+
+open Finset
+
+variable {E : Type*} [Fintype E] [DecidableEq E] (ν : Measure Circle)
+  [IsProbabilityMeasure ν] (W : Weight E Circle)
+
+/-- Rates in the convention `ρ Ent(f²) ≤ ∑ E[(∂ᵢ f)²]` for a test class `S`. -/
+def gradientEntropyRates (S : Set C(E → Circle, ℝ)) : Set ℝ :=
+  {ρ | ∀ f ∈ S, ∀ D, HasAngularGradient f D →
+    ρ * W.entropyOf (fun _ ↦ ν) univ (f ^ 2) ≤ ∑ e, W.sq (fun _ ↦ ν) (D e)}
+
+/-- Best log-Sobolev rate for the angular-gradient form. -/
+def gradientEntropyRate (S : Set C(E → Circle, ℝ)) : ℝ :=
+  sSup (W.gradientEntropyRates ν S)
+
+variable {ν W} {S : Set C(E → Circle, ℝ)}
+
+/-- Any admissible log-Sobolev rate gives twice that Poincaré rate,
+including in a symmetry sector closed under addition of constants. -/
+theorem gradientRates_of_entropy (hs : ∀ f ∈ S, ∀ c, ContinuousMap.const _ c + f ∈ S)
+    {ρ : ℝ} (h : ρ ∈ W.gradientEntropyRates ν S) : 2 * ρ ∈ W.gradientRates ν S := by
+  intro f hf D hd
+  rcases le_total 0 ρ with hρ | hρ
+  · exact energy_le_of_entropyOf_add f hρ (fun c ↦ h _ (hs _ hf c) D
+      (fun e x ↦ (hd e x).const_add c))
+  · exact (mul_nonpos_of_nonpos_of_nonneg (mul_nonpos_of_nonneg_of_nonpos (by norm_num) hρ)
+      (W.energy_nonneg _ _ _)).trans (sum_nonneg fun _ _ ↦ W.sq_nonneg _ _)
+
+/-- The best rate satisfies the inequality and is at most half the gap.
+No extremizing function is assumed. -/
+theorem gradientEntropyRate_spec (hs : ∀ f ∈ S, ∀ c, ContinuousMap.const _ c + f ∈ S)
+    (hg : IsGreatest (W.gradientRates ν S) (W.gradientGap ν S)) :
+    IsGreatest (W.gradientEntropyRates ν S) (W.gradientEntropyRate ν S) ∧
+    2 * W.gradientEntropyRate ν S ≤ W.gradientGap ν S := by
+  have h₀ : 0 ∈ W.gradientEntropyRates ν S := fun _ _ _ _ ↦ by
+    rw [zero_mul]
+    exact sum_nonneg fun _ _ ↦ W.sq_nonneg _ _
+  have hb : BddAbove (W.gradientEntropyRates ν S) :=
+    ⟨W.gradientGap ν S / 2, fun ρ h ↦ by linarith only [hg.2 (gradientRates_of_entropy hs h)]⟩
+  have hm : W.gradientEntropyRate ν S ∈ W.gradientEntropyRates ν S := by
+    intro f hf D hd
+    have hc := csSup_mem_closure (s := W.gradientEntropyRates ν S) ⟨_, h₀⟩ hb
+    exact (isClosed_le (continuous_id.mul_const (W.entropyOf (fun _ ↦ ν) univ (f ^ 2)))
+      (continuous_const (y := ∑ e, W.sq (fun _ ↦ ν) (D e)))).closure_subset_iff.mpr
+      (fun ρ (h : ρ ∈ W.gradientEntropyRates ν S) ↦ h _ hf _ hd) hc
+  exact ⟨⟨hm, fun _ h ↦ le_csSup hb h⟩, hg.2 (gradientRates_of_entropy hs hm)⟩
 
 end LGT.HeatBath.Weight

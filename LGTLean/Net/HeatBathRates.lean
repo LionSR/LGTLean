@@ -221,6 +221,61 @@ theorem Tensorizes.entropyRate_spec [One G] [Nonempty E] [Nontrivial G]
     simpa only [← he, mul_zero] using h₀ F
   exact (le_div_iff₀ he).mp (csSup_le hne fun _ h' ↦ (le_div_iff₀ he).mpr (h' F))
 
+/-- The sharp factor two from linearizing the entropy of a square.
+Any right side invariant under constant shifts gives a variance bound. -/
+theorem energy_le_of_entropyOf_add {ρ : ℝ} (f : C(E → G, ℝ)) (hρ : 0 ≤ ρ)
+    (h : ∀ c : ℝ, ρ * W.entropyOf μ A ((ContinuousMap.const _ c + f) ^ 2) ≤ K) :
+    2 * ρ * W.energy μ A f ≤ K := by
+  let X := 2 * ρ * W.energy μ A f
+  change X ≤ K
+  by_contra! hK
+  obtain ⟨c, hc⟩ := exists_gt (max (2 * ‖f‖) (16 * ‖f‖ * K / (X - K)))
+  obtain ⟨hc, hk⟩ := max_lt_iff.mp hc
+  have hc' : 0 < c := lt_of_le_of_lt (by positivity) hc
+  let a := c - ‖f‖
+  let b := c + ‖f‖
+  have ha : 0 < a := by unfold a; linarith
+  have hf (x : E → G) : c + f x ∈ Set.Icc a b := by
+    obtain ⟨hl, hu⟩ := abs_le.mp (show |f x| ≤ ‖f‖ by
+      simpa only [Real.norm_eq_abs] using f.norm_coe_le_norm x)
+    exact ⟨by unfold a; linarith, by unfold b; linarith⟩
+  let u := ContinuousMap.const (E → G) c
+  let F : Weight E G := ⟨(u + f) ^ 2, fun x ↦ pow_pos (ha.trans_le (hf x).1) 2⟩
+  have hF (x : E → G) : F.val x ∈ Set.Icc (a ^ 2) (b ^ 2) :=
+    ⟨pow_le_pow_left₀ ha.le (hf x).1 2, pow_le_pow_left₀ (ha.le.trans (hf x).1) (hf x).2 2⟩
+  let P := W.cond μ A F
+  have hP := W.cond_mem_Icc μ A hF
+  have hl : (2 * a) ^ 2 * W.energy μ A f ≤ W.sq μ (F.val - P.val) := by
+    have hu : Off A u := fun _ _ _ ↦ rfl
+    refine (mul_le_mul_of_nonneg_left (W.energy_le μ f
+      ((off_root (W.cond_off μ A F)).sub hu)) (_root_.sq_nonneg _)).trans ?_
+    change (2 * a) ^ 2 • W.mass μ ((f - (P.root - u)) ^ 2) ≤ W.mass μ ((F.val - P.val) ^ 2)
+    rw [← map_smul]
+    refine W.mass_mono μ fun x ↦ ?_
+    have hp : a ≤ P.root x := Real.le_sqrt_of_sq_le (hP x).1
+    change (2 * a) ^ 2 * (f x - (P.root x - c)) ^ 2 ≤ ((c + f x) ^ 2 - P.val x) ^ 2
+    have he : P.val x = P.root x ^ 2 := (Real.sq_sqrt (P.pos x).le).symm
+    rw [he, sq_sub_sq, mul_pow (c + f x + P.root x),
+      show f x - (P.root x - c) = c + f x - P.root x by ring]
+    apply mul_le_mul_of_nonneg_right _ (_root_.sq_nonneg _)
+    exact pow_le_pow_left₀ (by positivity) (by linarith only [hp, (hf x).1]) 2
+  have hu := (W.rel_quadratic μ F P (pow_pos ha 2) hF hP).2
+  have he : ρ * W.rel μ F P ≤ K := by
+    rw [← show W.entropy μ A F = W.rel μ F P from rfl, entropy_eq_entropyOf]
+    exact h c
+  have hm : a ^ 2 * X ≤ b ^ 2 * K := by
+    unfold X
+    linarith only [mul_le_mul_of_nonneg_left (hl.trans hu) hρ,
+      mul_le_mul_of_nonneg_left he (_root_.sq_nonneg b)]
+  have h₁ : c ^ 2 ≤ 4 * a ^ 2 := by
+    simpa only [mul_pow, show (2 : ℝ) ^ 2 = 4 by norm_num] using
+      pow_le_pow_left₀ hc'.le (show c ≤ 2 * a by unfold a; linarith) 2
+  have h₂ := mul_le_mul_of_nonneg_right h₁ (sub_pos.mpr hK).le
+  have h₃ := mul_lt_mul_of_pos_left ((div_lt_iff₀ (sub_pos.mpr hK)).mp hk) hc'
+  unfold a b at hm
+  unfold a at h₂
+  linarith only [hm, h₂, h₃]
+
 end Weight
 
 end LGT.HeatBath

@@ -4390,7 +4390,9 @@ The ground space on the torus is the line spanned by the square root of the weig
   use the four-rectangle comparison above area `9k` and flat translations below.
   Consequently `log Δ / β → −2` whenever `β → ∞` and `M N → ∞`, with both
   sides eventually at least two (`CircleHeatBath.tendsto_log_gap_of_area`).
-  The aspect ratio and the rates of growth are unrestricted.
+  The aspect ratio and the rates of growth are unrestricted. The additive
+  observable `LGT.torusPlaquetteSum` uses the inverse plaquette holonomy
+  to match the orientation of the planar chart.
 - `Examples/CircleLangevin.lean` transfers the Wilson estimate to the sum of
   squared angular derivatives. The conditional field on a link is the sum of
   two continuous staples (`PlanarChart.link_faces`, `CircleHeatBath.exists_mode`).
@@ -4440,6 +4442,219 @@ The ground space on the torus is the line spanned by the square root of the weig
   in every joint low-temperature and large-area limit, using strictly
   positive continuous densities (`CircleHeatBath.entropy_bounds` and
   `CircleHeatBath.tendsto_log_entropyRate` with parameters zero and one).
+- The unit-coefficient angular form also satisfies a log-Sobolev inequality
+  with inverse rate at most `2515200000000000 (1+β)² exp(2β)` on these tori
+  (`CircleHeatBath.gradient_logSobolev`). Linearizing the entropy of a square
+  around a large constant shows that twice the optimal rate is at most
+  the gradient gap (`Weight.gradientEntropyRate_spec`). Thus the same joint
+  limit `log(rate)/β → −2` holds on all tests and on the gauge-invariant
+  tests (`CircleHeatBath.tendsto_log_gradient_entropy`).
+- At fixed finite volume, take a continuous action `A` on the compact product
+  and a reference product of probabilities of full support. Join points by
+  arbitrary single-coordinate jumps. Given a global minimizer `z`, let `D`
+  be the least excess height sufficient to join every `x` to `z` below any
+  threshold above `A(x)+D`. With weights proportional to `exp(−β A)`,
+  `log(rate)/β → −D` for the complex heat-bath gap, approximate tensorization
+  and modified log-Sobolev rate (`Net/HeatBathDepth.lean`,
+  `HeatBath.Landscape.tendsto_log_gap`, `tendsto_log_entropyRate`).
+  The prefactors can depend on volume and the slack in the exponent.
+  The entropy step uses `Weight.Poincare.tensorizes_of_cuts`.
+- On products of circles, an action with a first harmonic on each slice
+  has connected slice sublevels. At fixed volume the optimal gradient gap
+  and log-Sobolev rate have the same activation energy `D` whenever the
+  action is nonconstant. Smooth cutoffs localize the sublevel component.
+  Tests constant on connected parts of level sets suffice for the upper
+  bound (`Net/AngularDepth.lean`, `FirstHarmonic.tendsto_log_gradient_gap`,
+  `FirstHarmonic.tendsto_log_gradient_entropy`).
+- For the product of outgoing circle links divided by incoming links at
+  each vertex, write `q_v` for this divergence. The action `∑ᵥ (1−Re q_v)`
+  has exact depth `2 + (n−2)(1−cos(π/(n−2))) − n(1−cos(2π/n))` on
+  **every connected graph with n ≥ 4 vertices**. Every strict sublevel component
+  contains a homogeneous local minimum. A phase slip gives the passage
+  out of such a well and a tangent inequality isolates the first winding.
+  The dual torus gives the Wilson model and a cycle gives the XY chain
+  (`Gauge/CircleDivergence.lean`, `Net/PhaseSlip.lean`, `Gauge/CircleDepth.lean`,
+  `Lattice.depth_circleAction`, `Lattice.tendsto_log_circle_rates`). For the
+  cycle, the formula agrees with Berglund, Medvedev and Simpson,
+  arXiv:2412.15136v2, lines 1742–1759, with their height multiplied by `2π/K`.
+- For the two-dimensional periodic Wilson measure, all five logarithmic
+  estimates are **uniform over the side lengths**, including bounded,
+  growing and oscillating areas. For every `ε > 0` and fixed entropy
+  parameter `θ ≥ 0`, one threshold on `β` suffices for
+  `|log(rate)/β + activation(MN)| < ε` at every `M,N ≥ 2`. The angular
+  inequalities include the gauge-invariant sector. The threshold is
+  existential (`Examples/CircleActivation.lean`,
+  `CircleHeatBath.uniform_activation`).
+- For any finite connected graph with `n ≥ 12` vertices and `m` links,
+  and `β ≥ 52`, both the heat-bath gap and the angular Poincaré gap of
+  the cosine divergence law are bounded above by
+  `C (m/n) (1+β)² exp(max(1, 2π² β/n) − 2β)`. For the heat bath take
+  `C = 15360 (π e)²`. The gradient estimate includes any test class
+  containing the regularized winding. Haar averaging transfers its variance
+  from a one-column torus to the graph. A link changes only the two endpoint
+  phases (`Examples/CircleCosine.lean`, `Lattice.circleGap_upper`,
+  `Lattice.circleGradient_upper`). For bounded edge density a tensorization
+  bound of order `poly(β) exp(2β)` now suffices for all the joint limits
+  (`Lattice.tendsto_log_circle_rates_of_tensorizes`).
+- `Examples/XYChain.lean` opens the nearest-neighbor periodic XY chain
+  at one spin and realizes the result as a width-one planar chart. Two
+  separated fixed spins suffice on a long ring, while a short ring can be
+  rotated collectively. In the convention of Caputo, Ott and Shapira,
+  arXiv:2407.12610v1, lines 451–469 and 492–506, the upper bound on
+  relaxation time is `2π² 10⁸ β(1+β) exp(2β)`. This eliminates their
+  factor of length squared at a cost of order `√β` in the temperature
+  prefactor. The matching lower bound on the exponential scale has a
+  numerical constant independent of length (`XY.relaxation_bounds`).
+  The common exponent for the five rates is `−2` in the joint limit,
+  and the same finite-size activation formula holds uniformly over
+  chains of length at least four (`XY.uniform_activation`).
+- For any continuous potential on a nonempty finite product of circles,
+  the angular Poincaré and log-Sobolev rates have `log(rate)/β → −D_c`
+  at fixed volume. Here `D_c` uses connected pieces of strict sublevels.
+  Coordinate jumps give `D ≤ D_c`, with equality for first harmonics.
+  The passage proof centers a product of von Mises laws at each point,
+  compares the means on overlaps, and sums the local entropies with a
+  logarithmic cost in the density ratio (`Net/MixtureEntropy.lean`,
+  `Weight.entropyOf_le_sum_of_cover`). The opposite bound only needs
+  smooth functions on a quotient that distinguishes connected pieces
+  (`Net/ContinuousDepth.lean`, `HeatBath.Landscape.tendsto_log_angular_rates`,
+  `SmoothQuotient.gradientBounds`). Compare Holley, Kusuoka and Stroock,
+  [Theorem 1.14](https://doi.org/10.1016/0022-1236(89)90023-2), for
+  polynomial prefactors in the smooth compact-manifold gap theorem.
+- For any even convex `f : ℝ → ℝ`, multiply the vertex divergences by
+  fixed phases of product `exp(iΦ)`, `|Φ| ≤ π`, and sum `f` of the principal
+  arguments. Write `U(n,t) = n f(t/n)`. On every fixed connected graph of
+  `n ≥ 4` vertices, the **exact barriers for the two dynamics** are
+  `D_m = U(m,π) + U(n−m,π−|Φ|) − U(n,2π−|Φ|)`. With `m = 2` this governs
+  the single-link heat-bath gap, tensorization and modified log-Sobolev.
+  With `m = 1` it governs both angular rates, also for observables of
+  vertex phases. Below the threshold any `m` coordinates have sum of
+  angles in `(−π,π)`. A slip shares a half turn between `m` coordinates.
+  Secant monotonicity bounds the cost for all higher windings.
+  As `n → ∞`, uniformly in the background, these geometric barriers tend to
+  `m(f(π/m)−f(0)) − π f′₊(0)`. This is an iterated limit for the rates
+  (`Net/ConvexPhase.lean`, `Gauge/PhaseDepth.lean`,
+  `AngleModel.ConvexPhase.tendsto_slipDepth`, `Lattice.tendsto_log_phase_rates`).
+- `Net/ActivationStability` transfers the jump and angular exponents
+  separately whenever the normalized log density converges uniformly
+  modulo scalar shifts. `Examples/VillainActivation` proves a sharp
+  multiplicative comparison with the squared-geodesic weight. For the
+  periodized U(1) Gaussian on a fixed periodic lattice of area `n ≥ 4`,
+  the heat-bath barrier is `π²(n−4)²/(4n(n−2))` and the angular barrier
+  is `π²(n−2)²/(2n(n−1))`. The graph result permits arbitrary background
+  phases. The loss of this comparison grows exponentially with volume.
+- `Net/TranslationVariance` sums commuting Metropolis displacements
+  whose log-density and observable have zero mixed differences. Applied
+  to disjoint phase twists, `Gauge/PhaseCover` and `Examples/PhaseActivation`
+  give joint upper bounds for all five rates on any connected graph above
+  a size threshold. The only graph factor is `|E|/|V|`. The interaction
+  may be a bounded relative perturbation per site of a continuous circle
+  cost vanishing to first order at the identity. For Villain weights,
+  `Villain.uniform_torus_upper` gives `C(ε) exp(β(ε−π²/4))` for jumps
+  and `C(ε) exp(β(ε−π²/2))` for angular motion, with no restriction on
+  aspect ratio or relative growth of volume and coupling.
+- In `Net/EntropyMoments.lean`, `ProductMoments.sum_rel` controls
+  the sum of entropy changes under bounded conditional likelihoods by
+  one block entropy times their common bound. It needs only product
+  moments for subsets. `Tensorizes.extend_flat` applies this to adding
+  coordinates whose joint marginal is flat, with a cost depending on
+  the one-coordinate ratio and the number of colors needed for
+  disjoint interactions, independent of how many coordinates are added.
+- `Net/BlockEntropy.lean` proves a local lifting principle for product
+  densities. `Weight.Blocks.of_marginal` charges each surviving update
+  only to its incident blocks. `Blocks.of_chain` gives an explicit
+  polynomial bound when the averaged factors have an ordered chain
+  whose integration leaves a flat marginal. The ratio enters only
+  after averaging. `BlockEntropy.transfer` projects the inequality
+  through a continuous map preserving the reference mean.
+- `Net/HeatBathSlice.lean` lifts tensorization and angular log-Sobolev
+  inequalities on embedded coordinate sets from arbitrary fixed exterior
+  spins with unchanged constants. `Landscape.compact_lower` provides a
+  common prefactor for compact families of actions with uniform
+  communication heights, for every fixed positive slack in the exponent.
+- `ConvexPhase.slipDepth_mono_volume` and `slipDepth_anti_size`
+  give opposite monotonicities in the volume and the number of
+  participating phases. `slipDepth_separation` gives the sharp range
+  of the difference. In particular the angular barrier exceeds the
+  jump barrier by at least `f(π) + 3 f(π/3) − 4 f(π/2)`, positive
+  under strict convexity on that interval.
+  `Gauge/PhasePatch.lean` proves `Lattice.uniform_patch`, with one
+  prefactor for every connected patch of four to `N` vertices and at
+  most `M` links inside any graph. The two inverse rates use the
+  sharp worst depths `slipDepth f N m π` plus arbitrary positive
+  slack. The result permits a fixed multiplicative perturbation of
+  every phase weight and arbitrary outside conditions.
+- `Gauge/SpanningOrder.lean` formalizes a routing corollary of
+  Sekanina's graph ordering. `Lattice.SpanningOrder.exists_of_paths`
+  realizes consecutive vertices by paths of length at most three,
+  using each physical link in at most two paths in total. The result
+  prescribes the starting vertex. No degree bound is needed.
+- `Gauge/PhaseRouting.lean` adds a chain of auxiliary circle links
+  and projects it along those routes. `Lattice.phaseField_routePhase`
+  and `mean_routePhase` conserve the vertex phases and Haar reference
+  law. `SpanningOrder.flat` identifies the raw marginal and
+  `SpanningOrder.transfer` projects an entropy inequality back to the
+  physical graph with at most threefold link counts and overlap.
+- `Gauge/PhaseBlocks.lean` gives the quantitative reduction
+  `Lattice.phase_block_entropy`. For every connected graph of
+  degree at most `d`, the global entropy is controlled by connected
+  patches with `k` to `28k + 6` vertices and at most `12k + 3`
+  links. Their overlap is at most `6kd + 12`. If the phase cost
+  obeys `2k a(exp(it)) ≤ s` for `|t| ≤ 2π/k`, the prefactor is at
+  most `C(k,b)(1+kd) exp(9βs)`, with `b` the local perturbation
+  bound. This step needs neither convexity nor differentiability.
+- [x] `Gauge/PhaseRelaxation` combines these patch and block estimates.
+  For any even convex lift $f$ vanishing to first order at zero and any
+  $\varepsilon>0$, the inverse tensorization and angular log-Sobolev
+  constants on every sufficiently large connected graph are bounded by
+  $C(1+d)^2 B^p\exp(\beta(D+\varepsilon))$ with $D=2 f(\pi/2)$
+  or $D=f(\pi)$ respectively. Here $d$ bounds vertex degree, $B$ bounds
+  the multiplicative distortion of each phase weight, and the constants
+  are independent of graph size, backgrounds, $B$, $d$ and coupling.
+  `phase_relaxation` also gives the explicit excess at any chosen width.
+- [x] The [activation note](new-results/activation.md) records the
+  normalization, graph assumptions, proof, prior art and scope.
+- [x] `ConvexPhase.tendsto_log_growing_rates` matches these exponents
+  to the winding tests. Along every filter where coupling and vertex
+  count both tend to infinity, connected graphs of subexponential maximum
+  degree and subexponential local distortion have logarithmic rates
+  `−2 f(π/2)` for the heat-bath gap, tensorization and modified
+  log-Sobolev, and `−f(π)` for the angular gap and log-Sobolev rate.
+  `Villain.tendsto_log_growing_torus_rates` gives `−π²/4` and `−π²/2`
+  on arbitrary growing periodic rectangles, including gauge-invariant
+  angular tests. These are classical relaxation rates per link.
+- `Lattice.PhaseBarriers.uniform_relaxation` separates the entropy
+  argument from the convex calculation. Uniform geometric height
+  bounds on finite shapes for each sufficiently large block width
+  suffice. Any continuous nonnegative cost vanishing to first order
+  at the identity is allowed. The common reference configuration on
+  a patch need not minimize the pinned action.
+- `Net/AngularSupports` and `Gauge/PhaseOscillation` give an angular
+  communication height at most the oscillation of the local cost plus
+  arbitrary slack for all sufficiently large connected graphs and all
+  backgrounds. The hypothesis of uniform first-order upper supports
+  holds for every continuously differentiable periodic lift and
+  survives pointwise minima. Several wells and asymmetric costs are
+  allowed. First reserve a fixed set of phases at the identity using
+  small collective shifts, then let this set absorb the residual
+  product as the other sites move to the identity one at a time.
+- `AngleModel.UpperTangents.tendsto_log_oscillation` and
+  `tendsto_log_torus_oscillation` match the communication bound by
+  placing the winding cut at any maximum. For the angular gap and
+  angular log-Sobolev rate the joint limit of `log(rate)/β` is
+  `min a − max a` for every limiting cost with these upper supports.
+  The continuous local costs need only converge uniformly to `a`,
+  with no relation between error, volume and inverse temperature.
+  See [the comparison note](new-results/activation.md#several-wells-and-nonsymmetric-actions).
+- `Net/HeatBathDepth.reach_of_preconnected_resample` permits a
+  discontinuously chosen coordinate correction along a connected set.
+  `Gauge/PhasePair` applies this to a single link of a connected phase
+  graph. For any continuous nonnegative cost with connected sublevels,
+  `Lattice.passes_of_singleWell` bounds the jump height by
+  `pairHeight a = max_z min_u [a(u) + a(z/u)]` and the continuous
+  height by `max a` for every graph with at least two sites, arbitrary
+  background and any minimizing reference. Neither smoothness nor
+  convexity is needed here.
 - Independent finite-volume estimates remain available in `Net/ConvolutionPower.lean`,
   `Net/ConditionalProjection.lean`, `Net/OverlapMixing.lean`, `Net/HeatBath.lean`,
   `Gauge/RectangleIntegration.lean` and `Gauge/PlanarChart.lean`. They include the

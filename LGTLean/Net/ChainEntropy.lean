@@ -145,6 +145,36 @@ private theorem Cut.entropy_split (h : W.Cut B A r) (hr : 1 ≤ r) (F : Weight E
     mul_assoc (8 * _) 2]
   exact mul_le_mul_of_nonneg_left (W.sq_root_cond_le μ F subset_union_left) (by positivity)
 
+/-- A Poincaré inequality yields approximate tensorization at a cost
+linear in the number of active sites and logarithmic in the local
+oscillation. This is useful for low-temperature estimates at fixed volume. -/
+theorem Poincare.tensorizes_of_cuts {K : ℝ} (h : W.Poincare μ A K) (hK : 0 ≤ K)
+    (hr : 1 ≤ r) (hc : ∀ e ∈ A, W.Cut A {e} r) :
+    W.Tensorizes μ A (2 + 16 * #A * (1 + 2 * Real.log r) * K) := by
+  intro F
+  have hl := Real.log_nonneg hr
+  let X := W.energy μ A F.root
+  have h₀ (B : Finset E) (hb : B ⊆ A) : W.entropy μ B F ≤
+      2 * ∑ e ∈ B, W.entropy μ {e} F + 16 * #B * (1 + 2 * Real.log r) * X := by
+    induction B using Finset.induction_on with
+    | empty => simp
+    | @insert e B he ih =>
+      obtain ⟨he', hb'⟩ := insert_subset_iff.mp hb
+      have hs := ((hc e he').subset hb' subset_rfl).entropy_split μ hr F
+      rw [union_singleton] at hs
+      have hm := mul_le_mul_of_nonneg_left (W.energy_mono μ hb F.root)
+        (by positivity : 0 ≤ 16 * (1 + 2 * Real.log r))
+      rw [sum_insert he, card_insert_of_notMem he, Nat.cast_add, Nat.cast_one]
+      specialize ih hb'
+      unfold X at *
+      linarith only [ih, hs, hm]
+  have h₁ : X ≤ K * ∑ e ∈ A, W.entropy μ {e} F :=
+    (h _).trans (mul_le_mul_of_nonneg_left
+      (sum_le_sum fun _ _ ↦ W.energy_root_le_entropy μ F _) hK)
+  refine (h₀ A subset_rfl).trans ?_
+  rw [add_mul, mul_assoc (16 * _ * _)]
+  exact add_le_add le_rfl (mul_le_mul_of_nonneg_left h₁ (by positivity))
+
 /-- A length-`n` window costs `320 n b (1 + 2 log r)`. The variance estimate is paid
 once per scale, and the shorter part gets the larger coefficient in the recursion. -/
 theorem ScanBound.entropy_interval_le (hscan : W.ScanBound μ T b) (hr : 1 ≤ r)

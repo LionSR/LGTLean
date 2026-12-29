@@ -557,7 +557,8 @@ theorem sq_root_cond_le (h : B ⊆ A) :
 
 /-! ### Smoothing across a bounded cut -/
 
-private theorem cond_le_cond {U : Weight E G} {b c : ℝ} (hb : 0 ≤ b)
+/-- Two-sided comparison of weights bounds the change in a conditional mean. -/
+theorem cond_le_cond {U : Weight E G} {b c : ℝ} (hb : 0 ≤ b)
     (h₁ : ∀ x, W.val x ≤ b * U.val x) (h₂ : ∀ x, U.val x ≤ c * W.val x) (A : Finset E) :
     (W.cond μ A F).val ≤ (b * c) • (U.cond μ A F).val := by
   have h₃ : resample μ A (W.val * F.val) ≤ b • resample μ A (U.val * F.val) := by
