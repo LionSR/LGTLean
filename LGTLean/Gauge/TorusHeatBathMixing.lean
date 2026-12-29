@@ -327,7 +327,7 @@ theorem poincare_torus_of_fillings (hc : Continuous u)
   have hvar := hv hM (show 2 ≤ N by omega)
   have hrat : T.StripRatio hw.inv ν k q := by
     have hvar' : SmallChanges (T.total u) V δ := by
-      rw [torusSum_eq_total hu hw.central 0] at hvar
+      rw [torusPlaquetteSum_eq_total hu hw.central 0] at hvar
       exact hvar
     exact T.stripRatio_of_fillings hw.inv ν hβ (c := c) (fun g ↦ by
       rw [hw', inv_inv]) hu hu₀ hfill hV h1 hδ.le he' hvar'

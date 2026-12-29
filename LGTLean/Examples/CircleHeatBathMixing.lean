@@ -115,7 +115,7 @@ private theorem single_change (p t : Circle) (ht : t ∈ ball n) :
   exact (Complex.abs_re_le_norm _).trans h
 
 private theorem changes [NeZero M] [NeZero N] (hM : 2 ≤ M) (hN : 2 ≤ N) (n : ℕ) :
-    SmallChanges (torusSum (M := M) (N := N) action) (ball n) (2 * (π / n)) := by
+    SmallChanges (torusPlaquetteSum (M := M) (N := N) action) (ball n) (2 * (π / n)) := by
   refine PlaquetteBarrier.smallChanges hM hN
     (fun g h ↦ by rw [mul_comm h, mul_inv_cancel_right]) ?_
   intro p q t ht
@@ -141,8 +141,8 @@ private theorem length_scale (hβ : 0 ≤ β) :
 variable [NeZero M] [NeZero N]
 
 theorem wilson_eq_sum (hβ : 0 ≤ β) (x : (ZMod M × ZMod N) × Bool → Circle) :
-    ((wilson hβ).torus M N).val x = Real.exp (β * (M * (N : ℝ) - torusSum action x)) := by
-  rw [torusSum_eq_total (w := fun z : Circle ↦ Real.exp (β * (z : ℂ).re))
+    ((wilson hβ).torus M N).val x = Real.exp (β * (M * (N : ℝ) - torusPlaquetteSum action x)) := by
+  rw [torusPlaquetteSum_eq_total (w := fun z : Circle ↦ Real.exp (β * (z : ℂ).re))
     (f := action) (fun g h ↦ by rw [mul_comm h, mul_inv_cancel_right])
     (wilson hβ).central (0 : ZMod M × ZMod N)]
   exact wilson_eq_total hβ 0 x

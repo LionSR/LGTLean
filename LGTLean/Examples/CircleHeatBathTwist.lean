@@ -34,13 +34,13 @@ private theorem central (f : Circle → ℝ) (g h : Circle) : f (h * g * h⁻¹)
 /-- Total regularized charge, including the orientation convention of the chart. -/
 def totalCharge (M N : ℕ) [NeZero M] [NeZero N] (hb : b < 2) :
     C((ZMod M × ZMod N) × Bool → Circle, ℝ) :=
-  ⟨torusSum (charge b), by
-    rw [torusSum_eq_total (central _) (central action) (0 : ZMod M × ZMod N)]
+  ⟨torusPlaquetteSum (charge b), by
+    rw [torusPlaquetteSum_eq_total (central _) (central action) (0 : ZMod M × ZMod N)]
     exact PlanarChart.continuous_total _ (continuous_charge hb)⟩
 
 theorem charge_eq_total (hβ : 0 ≤ β) (hb : b < 2) (v : ZMod M × ZMod N) :
     ⇑(totalCharge M N hb) = ((wilson hβ).chart v).total (charge b) :=
-  torusSum_eq_total (central _) (wilson hβ).central v
+  torusPlaquetteSum_eq_total (central _) (wilson hβ).central v
 
 theorem wilson_eq_total (hβ : 0 ≤ β) (v : ZMod M × ZMod N)
     (x : (ZMod M × ZMod N) × Bool → Circle) :
@@ -48,7 +48,7 @@ theorem wilson_eq_total (hβ : 0 ≤ β) (v : ZMod M × ZMod N)
       Real.exp (β * (M * (N : ℝ) - ((wilson hβ).chart v).total action x)) := by
   have h := torusWeight_exp_eq (a := action) (c := 1)
     (w := fun z : Circle ↦ Real.exp (β * (z : ℂ).re)) (β := β) (by simp [action]) x
-  rw [mul_one, torusSum_eq_total (central _)
+  rw [mul_one, torusPlaquetteSum_eq_total (central _)
     (w := fun z : Circle ↦ Real.exp (β * (z : ℂ).re)) (wilson hβ).central v] at h
   exact h
 
