@@ -141,11 +141,8 @@ theorem proj_marginal (W : Weight E G) (h : B ⊆ A) (hf : Off B f) :
 
 theorem energy_marginal (W : Weight E G) (h : B ⊆ A) (hf : Off B f) :
     (W.marginal μ B).energy μ A f = W.energy μ A f := by
-  rw [energy, energy, W.proj_marginal μ h hf, sq, sq]
-  have hd := hf.sub ((W.proj_off μ A f).subset h)
-  rw [← mean_resample μ B (W.val * _), mul_comm W.val, pow_two, resample_mul μ (hd.mul hd),
-    mul_comm]
-  rfl
+  rw [energy, energy, W.proj_marginal μ h hf]
+  exact W.sq_marginal μ (hf.sub ((W.proj_off μ A f).subset h))
 
 /-- There is a cut between the nested tails `B` and `D` with the given
 ratio after integrating a subset of the intervening spins. The ratio can be

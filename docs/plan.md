@@ -4223,7 +4223,13 @@ The ground space on the torus is the line spanned by the square root of the weig
   of partial weight cost at most `L`, its orbit variance costs `4 n² L` times
   the number of moving sites (`Net/HeatBathMotion.lean`). After projecting onto
   the exterior of a previously controlled region, a symmetry of arbitrary support
-  can insert the one remaining site at factor `1 + 16 n² L`.
+  can insert the one remaining site at factor `1 + 16 n² L`. If its law only
+  agrees up to a ratio `q` on that exterior, the factor becomes `1 + 16 n² q L`.
+  In particular, a marginal with conditional density comparable with Haar
+  suffices (`Poincare.insert_of_marginal`). Every identity neighbourhood in a
+  compact connected group generates the group in boundedly many steps, even
+  requiring the inverse and all conjugates of each step to lie in the
+  neighbourhood (`LGT.HeatBath.exists_small_product`).
   The ground-state transform identifies the uniform finite
   reference law with the complex matrix gap (`LGT.HeatBath.Weight.poincare_iff_hasHeatBathGap`,
   `Net/HeatBathHamiltonian.lean`). In `Net/HeatBathL2.lean` the conditional expectation

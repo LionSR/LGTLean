@@ -273,6 +273,13 @@ theorem proj_proj (h : A ⊆ B) (f : C(E → G, ℝ)) :
 /-- The unnormalized squared `L²` norm. -/
 def sq (f : C(E → G, ℝ)) : ℝ := mean μ (W.val * f ^ 2)
 
+/-- Integrating out variables ignored by the test function preserves its second moment. -/
+theorem sq_marginal {f : C(E → G, ℝ)} (hf : Off A f) :
+    (W.marginal μ A).sq μ f = W.sq μ f := by
+  rw [sq, sq, ← mean_resample μ A (W.val * _), mul_comm W.val, pow_two,
+    resample_mul μ (hf.mul hf), mul_comm]
+  rfl
+
 /-- The heat-bath form for a region. -/
 def energy (A : Finset E) (f : C(E → G, ℝ)) : ℝ := W.sq μ (f - W.proj μ A f)
 
