@@ -6,7 +6,7 @@ Authors: LGTLean contributors
 import LGTLean.Examples.GlueballDispersion
 import LGTLean.Examples.OneLink.HaarMoment
 import LGTLean.Models.YangMills.PlaquetteTriples
-import LGTLean.Reduction.EigenvalueMatching
+import LGTLean.Reduction.BandMatching
 
 /-!
 # The splitting of the glueballs of `SU(3)`
@@ -191,56 +191,6 @@ theorem charpoly_splittingMatrix (e : ℝ) (β : P → ℂ) :
 end FirstOrder
 
 /-! ### The states -/
-
-section States
-
-variable {X I : Type*} [Fintype I]
-
-/-- An orthonormal basis of eigenvectors of the matrix of an operator gives orthonormal eigenvectors
-of the operator, with the same span. -/
-theorem exists_eigenstates {d : X → ℝ} {B : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)} {Φ : I → ℓ²(X, ℂ)}
-    (hΦ : Orthonormal ℂ Φ) {t : Matrix I I ℂ}
-    (hHΦ : ∀ j x, (d x : ℂ) * Φ j x + B (Φ j) x = ∑ i, t i j * Φ i x)
-    (v : OrthonormalBasis I ℂ (EuclideanSpace ℂ I)) {τ : I → ℝ}
-    (hv : ∀ i, t *ᵥ (v i).ofLp = (τ i : ℂ) • (v i).ofLp) :
-    ∃ Ψ : I → ℓ²(X, ℂ), Orthonormal ℂ Ψ ∧
-      Submodule.span ℂ (Set.range Ψ) = Submodule.span ℂ (Set.range Φ) ∧
-      ∀ i x, (d x : ℂ) * Ψ i x + B (Ψ i) x = τ i * Ψ i x := by
-  classical
-  let Ψ : I → ℓ²(X, ℂ) := fun i ↦ ∑ j, v i j • Φ j
-  have h1 : Orthonormal ℂ Ψ := orthonormal_iff_ite.2 fun i i' ↦ by
-    rw [← orthonormal_iff_ite.1 v.orthonormal i i', PiLp.inner_apply]
-    change ⟪∑ j, v i j • Φ j, ∑ j, v i' j • Φ j⟫_ℂ = _
-    rw [sum_inner]
-    refine Finset.sum_congr rfl fun j _ ↦ ?_
-    rw [inner_smul_left, hΦ.inner_right_fintype, RCLike.inner_apply, mul_comm]
-  refine ⟨Ψ, h1, ?_, fun i x ↦ ?_⟩
-  · have : FiniteDimensional ℂ (Submodule.span ℂ (Set.range Φ)) :=
-      FiniteDimensional.span_of_finite ℂ (Set.finite_range _)
-    refine Submodule.eq_of_le_of_finrank_eq (Submodule.span_le.2 ?_) ?_
-    · rintro _ ⟨i, rfl⟩
-      exact Submodule.sum_mem _ fun j _ ↦
-        Submodule.smul_mem _ _ (Submodule.subset_span ⟨j, rfl⟩)
-    · rw [finrank_span_eq_card h1.linearIndependent, finrank_span_eq_card hΦ.linearIndependent]
-  · have h2 : Ψ i x = ∑ j, v i j * Φ j x := by
-      simp only [Ψ, lp.coeFn_sum, Finset.sum_apply]
-      rfl
-    have h3 : B (Ψ i) x = ∑ j, v i j * B (Φ j) x := by
-      simp only [Ψ, map_sum, map_smul, lp.coeFn_sum, Finset.sum_apply]
-      rfl
-    have h4 : ∀ k, ∑ j, t k j * v i j = τ i * v i k := fun k ↦ congrFun (hv i) k
-    calc _ = ∑ j, v i j * (d x * Φ j x + B (Φ j) x) := by
-          rw [h2, h3, Finset.mul_sum, ← Finset.sum_add_distrib]
-          exact Finset.sum_congr rfl fun j _ ↦ by ring
-      _ = ∑ k, (∑ j, t k j * v i j) * Φ k x := by
-          simp only [hHΦ, Finset.mul_sum, Finset.sum_mul]
-          rw [Finset.sum_comm]
-          exact Finset.sum_congr rfl fun k _ ↦ Finset.sum_congr rfl fun j _ ↦ by ring
-      _ = _ := by
-          rw [h2, Finset.mul_sum]
-          exact Finset.sum_congr rfl fun k _ ↦ by rw [h4, mul_assoc]
-
-end States
 
 /-- **The matrix of the band of `SU(3)` up to the second order**: `16 a / 3` and the coupling of the
 two orientations of a plaquette. -/

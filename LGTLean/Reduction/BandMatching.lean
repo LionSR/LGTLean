@@ -1,0 +1,111 @@
+/-
+Copyright (c) 2026 LGTLean contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: LGTLean contributors
+-/
+import LGTLean.Reduction.EigenvalueMatching
+import LGTLean.Reduction.SilentBand
+
+/-!
+# Comparing the energies of an isolated band with a finite matrix
+
+A uniform bound on the row sums of the absolute errors of a Hermitian
+matrix suffices to approximate every level of an isolated band, including
+multiplicities. A scalar shift of the band may be separated off first.
+-/
+
+open Matrix ManyBody LGT.FluxTail LGT.PatternGap
+open scoped InnerProductSpace lp
+
+noncomputable section
+
+namespace LGT.YangMills
+
+section States
+
+variable {X I : Type*} [Fintype I]
+
+/-- An orthonormal basis of eigenvectors of the matrix of an operator gives orthonormal eigenvectors
+of the operator, with the same span. -/
+theorem exists_eigenstates {d : X → ℝ} {B : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)} {Φ : I → ℓ²(X, ℂ)}
+    (hΦ : Orthonormal ℂ Φ) {t : Matrix I I ℂ}
+    (hHΦ : ∀ j x, (d x : ℂ) * Φ j x + B (Φ j) x = ∑ i, t i j * Φ i x)
+    (v : OrthonormalBasis I ℂ (EuclideanSpace ℂ I)) {τ : I → ℝ}
+    (hv : ∀ i, t *ᵥ (v i).ofLp = (τ i : ℂ) • (v i).ofLp) :
+    ∃ Ψ : I → ℓ²(X, ℂ), Orthonormal ℂ Ψ ∧
+      Submodule.span ℂ (Set.range Ψ) = Submodule.span ℂ (Set.range Φ) ∧
+      ∀ i x, (d x : ℂ) * Ψ i x + B (Ψ i) x = τ i * Ψ i x := by
+  classical
+  let Ψ : I → ℓ²(X, ℂ) := fun i ↦ ∑ j, v i j • Φ j
+  have h1 : Orthonormal ℂ Ψ := orthonormal_iff_ite.2 fun i i' ↦ by
+    rw [← orthonormal_iff_ite.1 v.orthonormal i i', PiLp.inner_apply]
+    change ⟪∑ j, v i j • Φ j, ∑ j, v i' j • Φ j⟫_ℂ = _
+    rw [sum_inner]
+    refine Finset.sum_congr rfl fun j _ ↦ ?_
+    rw [inner_smul_left, hΦ.inner_right_fintype, RCLike.inner_apply, mul_comm]
+  refine ⟨Ψ, h1, ?_, fun i x ↦ ?_⟩
+  · have : FiniteDimensional ℂ (Submodule.span ℂ (Set.range Φ)) :=
+      FiniteDimensional.span_of_finite ℂ (Set.finite_range _)
+    refine Submodule.eq_of_le_of_finrank_eq (Submodule.span_le.2 ?_) ?_
+    · rintro _ ⟨i, rfl⟩
+      exact Submodule.sum_mem _ fun j _ ↦
+        Submodule.smul_mem _ _ (Submodule.subset_span ⟨j, rfl⟩)
+    · rw [finrank_span_eq_card h1.linearIndependent, finrank_span_eq_card hΦ.linearIndependent]
+  · have h2 : Ψ i x = ∑ j, v i j * Φ j x := by
+      simp only [Ψ, lp.coeFn_sum, Finset.sum_apply]
+      rfl
+    have h3 : B (Ψ i) x = ∑ j, v i j * B (Φ j) x := by
+      simp only [Ψ, map_sum, map_smul, lp.coeFn_sum, Finset.sum_apply]
+      rfl
+    have h4 : ∀ k, ∑ j, t k j * v i j = τ i * v i k := fun k ↦ congrFun (hv i) k
+    calc _ = ∑ j, v i j * (d x * Φ j x + B (Φ j) x) := by
+          rw [h2, h3, Finset.mul_sum, ← Finset.sum_add_distrib]
+          exact Finset.sum_congr rfl fun j _ ↦ by ring
+      _ = ∑ k, (∑ j, t k j * v i j) * Φ k x := by
+          simp only [hHΦ, Finset.mul_sum, Finset.sum_mul]
+          rw [Finset.sum_comm]
+          exact Finset.sum_congr rfl fun k _ ↦ Finset.sum_congr rfl fun j _ ↦ by ring
+      _ = _ := by
+          rw [h2, Finset.mul_sum]
+          exact Finset.sum_congr rfl fun k _ ↦ by rw [h4, mul_assoc]
+
+end States
+
+section Match
+
+variable {X I : Type*} [Fintype I] [DecidableEq I] {m : ℕ} {F : Submodule ℂ ℓ²(X, ℂ)}
+    {d : X → ℝ} {T : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)} {Ψ : Fin (m + 1) → ℓ²(X, ℂ)}
+    {E : Fin (m + 1) → ℝ} {Φ : I → ℓ²(X, ℂ)} {t : Matrix I I ℂ} {γ : ℝ}
+
+/-- Comparison with a finite effective Hamiltonian including multiplicities. -/
+theorem _root_.LGT.PatternGap.IsIsolatedBand.exists_matching_states
+    (h : PatternGap.IsIsolatedBand F d T Ψ E Φ t γ) {e η : ℝ} {B : Matrix I I ℂ}
+    (hB : B.IsHermitian) (hη : 0 ≤ η)
+    (hr : ∀ i, ∑ j, ‖t i j - (if i = j then (e : ℂ) else 0) - B i j‖ ≤ η) :
+    ∃ (Ψ' : I → ℓ²(X, ℂ)) (τ : I → ℝ), Orthonormal ℂ Ψ' ∧
+      Submodule.span ℂ (Set.range Ψ') = Submodule.span ℂ (Set.range Φ) ∧
+      (∀ i x, (d x : ℂ) * Ψ' i x + T (Ψ' i) x = τ i * Ψ' i x) ∧
+      ∀ i, |τ i - e - hB.eigenvalues i| ≤ η := by
+  let A := t - (e : ℂ) • (1 : Matrix I I ℂ)
+  have hA : A.IsHermitian := h.isHermitian.sub (isHermitian_one.smul (by simp [IsSelfAdjoint]))
+  have h1 : ∀ i, ∑ j, ‖(A - B) i j‖ ≤ η := fun i ↦ by
+    simpa only [A, Matrix.sub_apply, Matrix.smul_apply, smul_eq_mul, Matrix.one_apply,
+      mul_ite, mul_one, mul_zero] using hr i
+  have h2 : ∀ j, ∑ i, ‖(A - B) i j‖ ≤ η := fun j ↦ by
+    refine (le_of_eq ?_).trans (h1 j)
+    exact Finset.sum_congr rfl fun i _ ↦ by rw [← (hA.sub hB).apply j i, norm_star]
+  obtain ⟨v, τ, hv, hτ, -⟩ := exists_eigenbasis_near hA hB (lam := hB.eigenvalues)
+    (by simpa using hB.charpoly_eq)
+    (norm_toLp_mulVec_le hη h1 h2)
+  have he : ∀ i, t *ᵥ (v i).ofLp = ((τ i + e : ℝ) : ℂ) • (v i).ofLp := fun i ↦ by
+    have h3 := hv i
+    dsimp only [A] at h3
+    rw [sub_mulVec, smul_mulVec, one_mulVec, sub_eq_iff_eq_add] at h3
+    rw [h3, Complex.ofReal_add, add_smul]
+  obtain ⟨φ, hφ, hspan, hE⟩ := exists_eigenstates h.frame_orthonormal h.hopping v
+    (τ := fun i ↦ τ i + e) he
+  exact ⟨φ, fun i ↦ τ i + e, hφ, hspan, hE, fun i ↦ by rw [add_sub_cancel_right]; exact hτ i⟩
+
+end Match
+
+end LGT.YangMills

@@ -4777,7 +4777,19 @@ at rest, and the least energy at the momentum `k` exceeds it by an amount betwee
 order into two parts at `(16/3) a ± |β|`: `Examples/GlueballSplitting.lean`, `LGT.YangMills.exists_glueball_splitting`,
 with the charge conjugation `±1` at `(16/3) a ± β` for real `β`: `Examples/GlueballParity.lean`, `LGT.YangMills.exists_glueball_parity`
 (`Models/YangMills/PlaquetteTriples.lean`), and the mass gap of the infinite lattice, `D ≥ 2`, is `(16/3) a - |β| + O(θ²/a)`:
-`Examples/GlueballSplittingInfinite.lean`, `LGT.YangMills.exists_mass_gap_three`. For `SU(N)`, `N ≥ 2`, it is `4 a C_F + O(θ)`:
+`Examples/GlueballSplittingInfinite.lean`, `LGT.YangMills.exists_mass_gap_three`. Through second order for `SU(3)`:
+centre-phase selection (`Reduction/ResolventForms.lean`, `Models/YangMills/{LoopPhases,PlaquetteSelection}.lean`,
+`LGT.YangMills.IsLinkBasis.match_twoSquares`) and exact two-square resolvent amplitudes
+(`Models/YangMills/PlaquetteContractions.lean`, `Examples/{GlueballSquareThree,GlueballResolventThree}.lean`) match all
+`2|P|` band energies to `glueballMatrixThree` up to `O(θ³/a²)` uniformly in `L ≥ 5` for arbitrary complex `β_p`
+(`Reduction/BandMatching.lean`, `Examples/{GlueballFormThree,GlueballBandThree}.lean`,
+`LGT.YangMills.exists_glueball_energies_three`); for uniform magnetic coefficient `-x`, the torus mass gap is
+`(16/3) a - x + (13/40 - 2(8D - 12)(11/612)) x²/a + O(x³/a²)` (`1109/6120` in `D = 2`, `-217/2040` in `D = 3`,
+`Reduction/BandComparison.lean`, `Examples/{GlueballMinimumThree,GlueballGapThree}.lean`,
+`LGT.YangMills.exists_glueball_gap_torus_three`), and the torus masses converge to the infinite-volume gauge-invariant
+mass gap with the same second-order formula and cubic remainder
+(`Models/YangMills/{GlueballTorusMass,GlueballMassLimit}.lean`, `Examples/GlueballMassThree.lean`,
+`LGT.YangMills.exists_glueball_mass_three`). For `SU(N)`, `N ≥ 2`, it is `4 a C_F + O(θ)`:
 `Examples/GlueballMassUnitary.lean`, `LGT.YangMills.exists_mass_gap_specialUnitary`. With heavy staggered quarks the first excited states at half filling are the
 `D L^D` mesons on the links, at `2 M + a C_F + O(θ²/a)`, for all `N ≥ 2` on the torus: `Examples/MesonBand.lean`,
 with `D - 1` flat bands of `D` in the second order, `Examples/{HopParts,MesonHopping,MesonFlatBand}.lean`, `LGT.YangMills.exists_meson_flat_band`, and a basis that the translations permute, `Examples/MesonTranslation.lean`;
