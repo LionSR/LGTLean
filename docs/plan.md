@@ -4389,7 +4389,15 @@ The ground space on the torus is the line spanned by the square root of the weig
   link, both equal to one below the cutoff. In the cutoff layer the squared
   slope costs order `1+β`. The sign-reversal bound then gives angular energy
   per link at most `C (1+β) exp(−2β)` in the normalized law for a universal
-  constant (`CircleHeatBath.exists_charge_gradient`).
+  constant (`CircleHeatBath.exists_charge_gradient`). Its variance is strictly
+  positive even at size two by two (`CircleHeatBath.charge_energy_pos`).
+  Consequently the angular-gradient gap, defined as the optimal variational
+  rate on functions with continuous angular partial derivatives, obeys
+  `Δ ≤ C (1+β)² exp(max(1, 2π² β/(M N)) − 2β)` for `β ≥ 52`, `M N ≥ 12`
+  (`CircleHeatBath.gradient_gap_upper`). Thus `log Δ / β → −2` in the same
+  joint limit for all tests and also for the gauge-invariant sector
+  (`CircleHeatBath.tendsto_log_gradient_gap`). This is a form estimate,
+  without a construction of the Langevin process or its operator domain.
 - Independent finite-volume estimates remain available in `Net/ConvolutionPower.lean`,
   `Net/ConditionalProjection.lean`, `Net/OverlapMixing.lean`, `Net/HeatBath.lean`,
   `Gauge/RectangleIntegration.lean` and `Gauge/PlanarChart.lean`. They include the

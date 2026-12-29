@@ -356,4 +356,127 @@ theorem exists_charge_gradient :
     (A := K * (β + 1) * Real.exp (-(2 * β))) (by positivity) (hk hβ)
   exact ⟨D, hd, fun e ↦ by simpa only [mul_assoc] using he e⟩
 
+
+/-- The trial observable has strictly positive variance even on a two by two
+torus. Compare the flat configuration with a single uniformly spread turn. -/
+theorem charge_energy_pos (hβ : 0 ≤ β) (hb : 1 ≤ b) (hb' : b < 2)
+    (hM : 2 ≤ M) (hN : 2 ≤ N) :
+    0 < ((wilson hβ).torus M N).energy (fun _ ↦ ν) univ (totalCharge M N hb') := by
+  let v : ZMod M × ZMod N := 0
+  let C := (wilson hβ).chart v
+  let θ : ℝ := 2 * π / ↑(M * N)
+  have hk : 4 ≤ M * N := Nat.mul_le_mul hM hN
+  have hk' : (4 : ℝ) ≤ ↑(M * N) := by exact_mod_cast hk
+  have hθ : 0 < θ := by unfold θ; positivity
+  have hu : θ ≤ π / 2 := by
+    unfold θ
+    rw [div_le_iff₀ (by positivity)]
+    nlinarith [Real.pi_pos]
+  have hz : Circle.exp θ ^ (M * N) = 1 :=
+    (root_pow (by omega) (2 * π)).trans Circle.exp_two_pi
+  obtain ⟨y, _, hy⟩ := C.exists_uniform_twist (Nat.zero_add M).le (Nat.zero_add N).le hz
+  simp only [Nat.zero_add, Nat.Ico_zero_eq_range] at hy
+  have ha : action (Circle.exp θ) ≤ b := by
+    rw [action_exp]
+    exact (sub_le_self _ (cos_nonneg_of_mem_Icc ⟨by linarith, hu⟩)).trans hb
+  have hf (p) (hp : p ∈ range M ×ˢ range N) :
+      charge b (planarHolonomy C.h C.v y p.1 p.2) = θ := by
+    rw [hy p hp, charge_eq hb' _ ha, Circle.arg_exp (by linarith) (by linarith)]
+  apply Weight.energy_pos_of_ne (x := y) (y := 1) _ _ (by simp)
+  rw [charge_eq_total hβ hb' v]
+  change C.total (charge b) y ≠ C.total (charge b) 1
+  have h₀ : charge b 1 = 0 := by simp [charge]
+  unfold PlanarChart.total
+  rw [sum_congr rfl hf]
+  simp only [sum_const, card_product, card_range, nsmul_eq_mul, planarHolonomy, Pi.one_apply,
+    inv_one, one_mul, h₀, mul_zero]
+  positivity
+
+/-- Gauge-invariant continuous real test functions. -/
+def gaugeInvariant (M N : ℕ) [NeZero M] [NeZero N] :
+    Set C((ZMod M × ZMod N) × Bool → Circle, ℝ) :=
+  {f | ∀ k x, f (GroupElement.gaugeAct (Λ := rectangularTorus M N) k x) = f x}
+
+theorem totalCharge_mem (hb : b < 2) : totalCharge M N hb ∈ gaugeInvariant M N :=
+  totalCharge_gauge hb
+
+variable {S : Set C((ZMod M × ZMod N) × Bool → Circle, ℝ)}
+
+/-- The gradient gap is the largest admissible Poincaré rate, both on all
+tests and on the gauge-invariant sector. The bound holds for every test
+class containing the regularized charge. -/
+theorem gradient_gap_lower (hβ : 0 ≤ β) (hM : 2 ≤ M) (hN : 2 ≤ N)
+    (hS : totalCharge M N (cutoff_lt hβ) ∈ S) :
+    IsGreatest (((wilson hβ).torus M N).gradientRates ν S)
+      (((wilson hβ).torus M N).gradientGap ν S) ∧
+    Real.exp (-(2 * β)) / (2 * π ^ 2 * 10 ^ 8 * (β + 1)) ≤
+      ((wilson hβ).torus M N).gradientGap ν S := by
+  let W := (wilson hβ).torus M N
+  obtain ⟨_, _, hc⟩ := exists_charge_gradient ν
+  obtain ⟨D, hd, _⟩ := hc hβ hM hN
+  have hg := W.gradientGap_spec ν hS hd
+    (charge_energy_pos ν hβ (one_le_cutoff hβ) (cutoff_lt hβ) hM hN)
+  refine ⟨hg, hg.2 ?_⟩
+  intro f _ J hj
+  rw [Real.exp_neg, inv_div_left, inv_mul_le_iff₀ (by positivity)]
+  exact gradient_poincare ν hβ hM hN hj
+
+
+/-- **Upper bound with the same Arrhenius exponent.** The numerical prefactor
+is independent of both the volume and the test class. -/
+theorem gradient_gap_upper :
+    ∃ C : ℝ, 0 < C ∧ ∀ {β : ℝ} (hβ : 0 ≤ β) {M N : ℕ} [NeZero M] [NeZero N]
+      {S : Set C((ZMod M × ZMod N) × Bool → Circle, ℝ)},
+      52 ≤ β → 2 ≤ M → 2 ≤ N → 12 ≤ M * N →
+      totalCharge M N (cutoff_lt hβ) ∈ S →
+        ((wilson hβ).torus M N).gradientGap ν S ≤
+          C * (β + 1) ^ 2 * Real.exp (max 1 (2 * π ^ 2 * β / ↑(M * N)) - 2 * β) := by
+  obtain ⟨A, hA, hc⟩ := exists_charge_gradient ν
+  refine ⟨1920 * A / π ^ 2, by positivity, ?_⟩
+  intro β hβ M N _ _ S h hM hN hV hS
+  obtain ⟨m, n, hm, hn, hk, hu, he, ht⟩ := exists_rectangle h hV
+  obtain ⟨D, hd, hd'⟩ := hc hβ hM hN
+  let W := (wilson hβ).torus M N
+  let μ := fun _ : (ZMod M × ZMod N) × Bool ↦ ν
+  let δ := W.gradientGap ν S
+  let t := A * (β + 1) * Real.exp (-(2 * β))
+  have hp : 0 < t := by unfold t; positivity
+  obtain ⟨hmax, hl⟩ := gradient_gap_lower ν hβ hM hN hS
+  have hδ : 0 < δ := lt_of_lt_of_le (by positivity) hl
+  have hh := ge_of_charge ν hβ (one_le_cutoff hβ) (cutoff_lt hβ) hN hm hn hk he
+    (fun e ↦ W.sq μ (D e)) (fun e ↦ W.sq_nonneg _ _) hp hd' (K := δ⁻¹)
+    ((le_inv_mul_iff₀ hδ).mpr (hmax.1 _ hS _ hd))
+  have hk' : 0 < (↑(m * n) : ℝ) := Nat.cast_pos.mpr (by omega)
+  refine ((inv_le_inv₀ (by positivity) hδ).mp hh).trans ?_
+  calc
+    _ = 48 * ↑(m * n) * (A * (β + 1)) / π ^ 2 *
+        Real.exp (β * twistCost (m * n) - 2 * β) := by
+      unfold t
+      rw [sub_eq_add_neg, Real.exp_add]
+      ring
+    _ ≤ 48 * (40 * (β + 1)) * (A * (β + 1)) / π ^ 2 *
+        Real.exp (max 1 (2 * π ^ 2 * β / ↑(M * N)) - 2 * β) := by
+      exact mul_le_mul (div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_right
+        (mul_le_mul_of_nonneg_left hu (by norm_num)) (by positivity)) (sq_nonneg _))
+        (Real.exp_le_exp.mpr (sub_le_sub ht le_rfl)) (Real.exp_pos _).le (by positivity)
+    _ = _ := by ring
+
+/-- **Arrhenius law for the U(1) angular-gradient form.** The test class
+can vary with the lattice and coupling. In particular it may consist of all
+gauge-invariant observables, or of all continuous functions with continuous
+angular derivatives. No relation between the two diverging scales is imposed. -/
+theorem tendsto_log_gradient_gap {ι : Type*} {l : Filter ι} {M N : ι → ℕ}
+    [∀ i, NeZero (M i)] [∀ i, NeZero (N i)] {β : ι → ℝ} (hβ : ∀ i, 0 ≤ β i)
+    (hb : Tendsto β l atTop) (hM : ∀ᶠ i in l, 2 ≤ M i) (hN : ∀ᶠ i in l, 2 ≤ N i)
+    (hV : Tendsto (fun i ↦ M i * N i) l atTop)
+    {S : ∀ i, Set C((ZMod (M i) × ZMod (N i)) × Bool → Circle, ℝ)}
+    (hS : ∀ᶠ i in l, totalCharge (M i) (N i) (cutoff_lt (hβ i)) ∈ S i) :
+    Tendsto (fun i ↦ Real.log (((wilson (hβ i)).torus (M i) (N i)).gradientGap ν (S i)) /
+      β i) l (𝓝 (-2)) := by
+  obtain ⟨C, hC, hu⟩ := gradient_gap_upper ν
+  refine tendsto_log_of_bounds hV hb (c := 2 * π ^ 2 * 10 ^ 8) (by positivity) hC 2 ?_
+  filter_upwards [hM, hN, hV.eventually (eventually_ge_atTop 12),
+    hb.eventually (eventually_ge_atTop 52), hS] with i hi hj hv ht hs
+  exact ⟨(gradient_gap_lower ν (hβ i) hi hj hs).2, hu (hβ i) ht hi hj hv hs⟩
+
 end LGT.CircleHeatBath

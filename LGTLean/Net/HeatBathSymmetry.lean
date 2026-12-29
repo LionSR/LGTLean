@@ -37,6 +37,22 @@ variable {E G : Type*} [TopologicalSpace G] [MeasurableSpace G] [Fintype E] [Dec
 def Poincare (A : Finset E) (K : ℝ) : Prop :=
   ∀ f, W.energy μ A f ≤ K * ∑ e ∈ A, W.energy μ {e} f
 
+/-- With full support it suffices to exhibit two configurations differing
+only in the indicated region to prove strict positivity of its energy. -/
+theorem energy_pos_of_ne [(Measure.pi μ).IsOpenPosMeasure]
+    {f : C(E → G, ℝ)} {x y : E → G} (hxy : ∀ i ∉ A, x i = y i) (hne : f x ≠ f y) :
+    0 < W.energy μ A f := by
+  let P := W.proj μ A f
+  have h : ∃ z, f z ≠ P z := by
+    by_contra! he
+    exact hne ((he x).trans ((W.proj_off μ A f (fun i hi ↦ hxy i hi)).trans (he y).symm))
+  obtain ⟨z, hz⟩ := h
+  let H := W.val * (f - P) ^ 2
+  exact H.continuous.integral_pos_of_hasCompactSupport_nonneg_ne_zero
+    (HasCompactSupport.of_compactSpace _)
+    (fun t ↦ mul_nonneg (W.pos t).le (_root_.sq_nonneg _))
+    (x := z) (mul_pos (W.pos z) (sq_pos_of_ne_zero (sub_ne_zero.mpr hz))).ne'
+
 variable {μ W}
 
 theorem Poincare.mono (h : W.Poincare μ A K) (hK : K ≤ K') : W.Poincare μ A K' :=
@@ -53,26 +69,18 @@ theorem Poincare.one_le [Nontrivial G] [(Measure.pi μ).IsOpenPosMeasure]
     (isClosed_singleton (X := G) (x := a)) (isClosed_singleton (X := G) (x := b))
     (Set.disjoint_singleton.mpr hab)
   let f : C(E → G, ℝ) := ⟨fun x ↦ g (x e), g.continuous.comp (continuous_apply _)⟩
-  let P := W.proj μ {e} f
-  have hne : ∃ x, f x ≠ P x := by
-    by_contra! hh
-    let x : E → G := fun _ ↦ a
-    let y := Function.update x e b
-    have heq : P x = P y := W.proj_off μ _ _ fun i hi ↦
-      (Function.update_of_ne (by simpa using hi) _ _).symm
+  let x : E → G := fun _ ↦ a
+  let y := Function.update x e b
+  have hp : 0 < W.energy μ {e} f := by
+    apply W.energy_pos_of_ne μ (x := x) (y := y)
+      (fun i hi ↦ (Function.update_of_ne (by simpa using hi) _ _).symm)
     have h₀ : f x = 0 := ha (Set.mem_singleton _)
     have h₁ : f y = 1 := by
       change g (Function.update x e b e) = _
       rw [Function.update_self]
       exact hb (Set.mem_singleton _)
-    exact zero_ne_one (h₀.symm.trans ((hh x).trans (heq.trans ((hh y).symm.trans h₁))))
-  obtain ⟨x, hx⟩ := hne
-  have hp : 0 < W.energy μ {e} f := by
-    let H := W.val * (f - P) ^ 2
-    exact H.continuous.integral_pos_of_hasCompactSupport_nonneg_ne_zero
-      (HasCompactSupport.of_compactSpace _)
-      (fun z ↦ mul_nonneg (W.pos z).le (_root_.sq_nonneg _))
-      (x := x) (mul_pos (W.pos x) (sq_pos_of_ne_zero (sub_ne_zero.mpr hx))).ne'
+    rw [h₀, h₁]
+    exact zero_ne_one
   have h₀ (b : E) (_ : b ∈ A) (hb : b ≠ e) : W.energy μ {b} f = 0 := by
     have ho : Off {b} f := fun _ _ hx ↦ congrArg g (hx e (by simp [Ne.symm hb]))
     rw [energy, W.proj_fixed μ ho, sub_self, sq_zero]

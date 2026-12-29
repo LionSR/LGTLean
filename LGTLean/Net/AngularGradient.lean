@@ -172,6 +172,39 @@ theorem energy_le_of_unimodal (e : E)
     (W.val.continuous.comp hc) (fun y ↦ (W.pos _).le) hz
     (f.continuous.comp hc) ((D e).continuous.comp hc) (h.along e x z)⟩
 
+
+/-- Admissible rates for the gradient Poincaré inequality on the chosen
+test class. Both the variance and the gradient form use the same
+unnormalized Gibbs measure. -/
+def gradientRates (S : Set C(E → Circle, ℝ)) : Set ℝ :=
+  {δ | ∀ f ∈ S, ∀ D, HasAngularGradient f D →
+    δ * W.energy (fun _ ↦ ν) univ f ≤ ∑ e, W.sq (fun _ ↦ ν) (D e)}
+
+/-- Variational gap on functions with continuous angular partial derivatives,
+optionally restricted to a symmetry sector by the test set `S`. -/
+def gradientGap (S : Set C(E → Circle, ℝ)) : ℝ := sSup (W.gradientRates ν S)
+
+omit [ν.IsHaarMeasure] in
+/-- A test of positive variance ensures that the optimal rate is finite
+and that the inequality holds at this rate. No minimizer is assumed. -/
+theorem gradientGap_spec {S : Set C(E → Circle, ℝ)} (hf : f ∈ S)
+    (hd : HasAngularGradient f D) (hv : 0 < W.energy (fun _ ↦ ν) univ f) :
+    IsGreatest (W.gradientRates ν S) (W.gradientGap ν S) := by
+  let μ := fun _ : E ↦ ν
+  have h₀ : 0 ∈ W.gradientRates ν S := fun g _ J _ ↦ by
+    rw [zero_mul]
+    exact sum_nonneg fun e _ ↦ W.sq_nonneg _ _
+  have hb : BddAbove (W.gradientRates ν S) :=
+    ⟨(∑ e, W.sq μ (D e)) / W.energy μ univ f, fun _ h ↦
+      (le_div_iff₀ hv).mpr (h f hf D hd)⟩
+  refine ⟨?_, fun _ h ↦ le_csSup hb h⟩
+  intro g hg J hj
+  rcases (W.energy_nonneg μ univ g).eq_or_lt with he | he
+  · rw [← he, mul_zero]
+    exact sum_nonneg fun e _ ↦ W.sq_nonneg _ _
+  apply (le_div_iff₀ he).mp
+  exact csSup_le ⟨0, h₀⟩ (fun _ h ↦ (le_div_iff₀ he).mpr (h g hg J hj))
+
 end HeatBath.Weight
 
 end LGT
