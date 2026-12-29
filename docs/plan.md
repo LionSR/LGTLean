@@ -4235,7 +4235,11 @@ The ground space on the torus is the line spanned by the square root of the weig
   Their overlap contains four disjoint open rectangles, each with at least
   one ninth of the total area. A partition ratio `q` on these rectangles
   therefore costs a total factor `2 q⁴` on the inverse gap, uniformly in the
-  perimeter (`PlaquetteBounds.poincare_torus_of_areaRatio`).
+  perimeter (`PlaquetteBounds.poincare_torus_of_areaRatio`). For an abelian
+  group, rotations of all links crossing a dual cycle preserve every
+  plaquette. They give an alternative for the small-volume regime at the
+  maximum of the planar constant and the cost of moving one line
+  (`PlaquetteBounds.poincare_torus_of_lines`).
 - A transitive local symmetry inserts one site at the maximum of the inverse gaps of the
   previous region and the support (`LGT.HeatBath.Weight.Symmetry.poincare_insert`,
   `Net/HeatBathSymmetry.lean`). If a symmetry splits into `n` small transformations

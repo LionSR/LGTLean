@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Gauge.PlanarHeatBathMixing
+import LGTLean.Gauge.PlanarTwist
 import LGTLean.Gauge.TorusHeatBathBarrier
 
 /-!
@@ -13,7 +14,10 @@ A single power of the plaquette ratio suffices, up to the cost of one
 small gauge rotation and of the boundary dependence of a strip partition
 function. After the dual-path estimate, insert each of the two seam links
 by averaging two disjoint strips. Complete the remaining links by local
-gauge transformations. All estimates are uniform in the number of faces.
+gauge transformations. When a rectangle partition estimate is available,
+two translated charts cover the torus with four rectangles in their overlap.
+For abelian groups there is another option on small tori, moving all parallel
+links across a dual cycle by a common group element.
 
 For a continuous class action on a compact connected group, if every
 boundary product admits arbitrarily cheap long fillings, the exponential
@@ -28,6 +32,8 @@ open Finset MeasureTheory
 namespace LGT
 
 open HeatBath
+
+section General
 
 variable {G : Type*} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
   [CompactSpace G] [T2Space G] [SecondCountableTopology G] [MeasurableSpace G] [BorelSpace G]
@@ -321,5 +327,122 @@ theorem poincare_torus_of_cheap_fillings (hc : Continuous u)
   exact ⟨2 * k, poincare_torus_of_fillings ν hc hu hu₀ hk hf (by linarith)⟩
 
 end PlaquetteBounds
+
+end General
+
+section Commutative
+
+namespace PlaquetteBounds
+
+variable {G : Type*} [CommGroup G] [TopologicalSpace G] [IsTopologicalGroup G]
+  {M N : ℕ} [NeZero M] [NeZero N] {w : G → ℝ} {a r : ℝ}
+  (hw : PlaquetteBounds w a r)
+
+/-- The parallel links crossing one dual cycle. -/
+private def line (e : (ZMod M × ZMod N) × Bool) :=
+  if e.2 then univ.image (fun i : ZMod M ↦ ((i, e.1.2), true))
+  else univ.image (fun j : ZMod N ↦ ((e.1.1, j), false))
+
+private theorem card_line (e : (ZMod M × ZMod N) × Bool) :
+    #(line e) ≤ max M N := by
+  unfold line
+  split
+  · exact card_image_le.trans (by simp [ZMod.card])
+  exact card_image_le.trans (by simp [ZMod.card])
+
+private theorem line_subset (e : (ZMod M × ZMod N) × Bool)
+    (he : e ∉ (hw.chart (0 : ZMod M × ZMod N)).region 0 M 0 N) :
+    line e ⊆ insert e ((hw.chart (0 : ZMod M × ZMod N)).region 0 M 0 N) := by
+  obtain ⟨⟨u, v⟩, _ | _⟩ := e
+  · have hv : v = 0 := not_not.mp fun h ↦
+      he ((horizontal_mem_torusChart_region hw.central _ _).mpr h)
+    rintro f hf
+    obtain ⟨j, _, rfl⟩ := mem_image.mp (show f ∈ univ.image
+      (fun j : ZMod N ↦ ((u, j), false)) from hf)
+    by_cases hj : j = 0
+    · exact mem_insert.mpr (.inl (by rw [hv, hj]))
+    exact mem_insert.mpr (.inr ((horizontal_mem_torusChart_region hw.central _ _).mpr hj))
+  · have hu : u = 0 := not_not.mp fun h ↦
+      he ((vertical_mem_torusChart_region hw.central _ _).mpr h)
+    rintro f hf
+    obtain ⟨i, _, rfl⟩ := mem_image.mp (show f ∈ univ.image
+      (fun i : ZMod M ↦ ((i, v), true)) from hf)
+    by_cases hi : i = 0
+    · exact mem_insert.mpr (.inl (by rw [hu, hi]))
+    exact mem_insert.mpr (.inr ((vertical_mem_torusChart_region hw.central _ _).mpr hi))
+
+private theorem line_invariant (e : (ZMod M × ZMod N) × Bool)
+    (g : G) (x : (ZMod M × ZMod N) × Bool → G) :
+    (hw.torus M N).val (fun d ↦ if d ∈ line e then g * x d else x d) =
+      (hw.torus M N).val x := by
+  let C := hw.chart (0 : ZMod M × ZMod N)
+  let y (d) := if d ∈ line e then g else 1
+  have hy (p : ℕ × ℕ) : C.faceHom p y = 1 := by
+    change planarHolonomy C.h C.v y p.1 p.2 = 1
+    rcases e with ⟨⟨u, v⟩, _ | _⟩ <;>
+      simp [planarHolonomy, C, torusChart, y, line]
+    split <;> simp_all only [inv_mul_cancel, inv_one]
+  have h : (fun d ↦ if d ∈ line e then g * x d else x d) = y * x := by
+    funext d
+    simp [y, ite_mul]
+  rw [h, C.weight_eq, C.weight_eq]
+  change 1 * _ = 1 * _
+  refine congrArg (fun u ↦ 1 * u) (prod_congr rfl fun p _ ↦ ?_)
+  change w (C.faceHom p (y * x))⁻¹ = w (C.faceHom p x)⁻¹
+  rw [map_mul, hy, one_mul]
+
+variable [CompactSpace G] [T2Space G] [SecondCountableTopology G] [MeasurableSpace G]
+  [BorelSpace G] (ν : Measure G) [ν.IsHaarMeasure] [IsProbabilityMeasure ν]
+
+private def lineSymmetry (e : (ZMod M × ZMod N) × Bool) :
+    Weight.Symmetry (fun _ ↦ ν) (hw.torus M N) G (line e) where
+  act d g x := if d ∈ line e then g * x else x
+  continuous d := by
+    by_cases h : d ∈ line e <;> simp only [h, ↓reduceIte] <;> fun_prop
+  mul d g h x := by by_cases hd : d ∈ line e <;> simp [hd, mul_assoc]
+  fixed d hd _ _ := by simp [hd]
+  preserving d g := by
+    by_cases hd : d ∈ line e
+    · simpa only [hd, ↓reduceIte] using measurePreserving_mul_left ν g
+    simp only [hd, ↓reduceIte]
+    exact MeasurePreserving.id ν
+  invariant := hw.line_invariant e
+
+/-- On an abelian torus, flat translations insert the missing links of the
+two seams. The side lengths enter only the cost of moving a whole line, which
+is compared with the planar bound by a maximum. -/
+theorem poincare_torus_of_lines {D : ((ZMod M × ZMod N) × Bool → G) → ℝ}
+    {n : ℕ} {β c δ ε K : ℝ} {V : Set G} (hβ : 0 ≤ β)
+    (hW : ∀ x, (hw.torus M N).val x = Real.exp (β * (c - D x)))
+    (hD : SmallChanges D V δ) (hδ : 0 ≤ δ) (hε : ↑(max M N) * δ ≤ ε)
+    (hn : 0 < n) (hr : ∀ g : G, ∃ l : List G, l.length = n ∧ l.prod = g ∧ ∀ t ∈ l, t ∈ V)
+    (hK : 4 * n ^ 2 * ↑(max M N) * Real.exp (β * ε) ≤ K)
+    (hp : (hw.torus M N).Poincare (fun _ ↦ ν)
+      ((hw.chart (0 : ZMod M × ZMod N)).region 0 M 0 N) K) :
+    (hw.torus M N).Poincare (fun _ ↦ ν) univ K := by
+  have : ν.IsMulRightInvariant := RepFunctions.isMulRightInvariant_of_compactSpace ν
+  refine Weight.extend_by_insert
+    (P := fun S ↦ (hw.torus M N).Poincare (fun _ ↦ ν) S K) hp (subset_univ _) ?_
+  intro S hs _ h hmax e _
+  by_contra he
+  let σ := hw.lineSymmetry ν e
+  have hm := (hw.line_subset e (fun h ↦ he (hs h))).trans (insert_subset_insert e hs)
+  have hc := Nat.cast_le (α := ℝ) |>.mpr (card_line e)
+  have ht (x y : G) : ∃ g, σ.act e g x = y := by
+    have h : e ∈ line e := by rcases e with ⟨⟨u, v⟩, _ | _⟩ <;> simp [line]
+    exact ⟨y * x⁻¹, by simp [σ, lineSymmetry, h]⟩
+  refine he (hmax e (mem_univ _) (σ.poincare_insert_of_smallSteps ν ht hm
+    (le_trans (by positivity) hK) h hn (L := Real.exp (β * ε)) ?_ ?_))
+  · refine σ.smallSteps_of_action hβ hW hD hδ ((mul_le_mul_of_nonneg_right hc hδ).trans hε) ?_
+    intro g
+    obtain ⟨l, hl, hg, hv⟩ := hr g
+    refine ⟨l, hl, hg, fun t ht d hd x ↦ ?_⟩
+    simpa [σ, lineSymmetry, hd, mul_comm t x, ← mul_assoc] using hv t ht
+  refine le_trans ?_ hK
+  gcongr
+
+end PlaquetteBounds
+
+end Commutative
 
 end LGT
