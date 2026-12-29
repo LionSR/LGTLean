@@ -68,9 +68,12 @@ tasks:
     kind: open problem
     url: https://github.com/LionSR/LGTLean/blob/main/docs/conjectures/z2_phase_diagram.md
     summary: >-
-      For the 2D Z2 gauge theory, the library proves topological order iff a < l |beta| and linear confinement for
-      a > l |beta| (LGT.Z2.exists_topologicalOrder_iff, LGT.Z2.exists_sharp_phases), leaving open the spectral gap
-      within the zero-flux sector for all a > l |beta| and certified bounds on l. For pure SU(N), it proves an isolated
+      For the 2D Z2 gauge theory, the library proves topological order iff a < l |beta|, linear confinement for
+      a > l |beta| (LGT.Z2.exists_topologicalOrder_iff, LGT.Z2.exists_sharp_phases), rigorous two-sided bounds
+      1/2 <= l <= 2 (LGT.Z2.half_le_criticalRatio, LGT.Z2.criticalRatio_le_two, LGT.Z2.not_hasTopologicalOrder_of_le),
+      and exact two-sided exponential area bounds for one reversed plaquette at 0 < b <= a (LGT.Z2.frustrationCost_area,
+      LGT.Z2.tendsto_log_frustrationCost), leaving open the spectral gap within the zero-flux sector for all a > l |beta|
+      and sharper bounds on l inside [1/2, 2]. For pure SU(N), it proves an isolated
       one-particle glueball band with a Bloch matrix that is entire in the momentum and bounded uniformly in the volume
       (LGT.YangMills.exists_glueball_dispersion), and for SU(2) on the square lattice at strong coupling that the energy
       depends on the momentum (LGT.YangMills.exists_glueball_dispersion_square) and that it converges in infinite volume

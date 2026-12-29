@@ -1,12 +1,12 @@
 # The two phases of the ℤ₂ gauge theory in two space dimensions
 
-Status: sections 1 and 2 are **proved in Lean** (`LGT.Z2.exists_sharp_phases`, `LGT.Z2.exists_topologicalOrder_iff`, `LGT.Z2.exists_localIndistinguishability`). Section 3 (a gap of the confined phase) is a paper check of a literature proof, without a proof here. Section 4 (a second field): the theorem of 4.4 is **proved in Lean** for every `J > 0`, `LGT.Z2.exists_uniformTwoFieldOrder` (`Examples/Z2Square/TwoFieldOrder.lean`), with the main estimate by the proof in 4.5 (`LGT.Z2.exists_hasBoxDecay_of_criterion`). The proof in linear order and the diagram in two fields are in [`z2_two_fields.md`](z2_two_fields.md). An earlier argument, for `J ≥ J₀`, is wrong and is recorded in section 6 only. No human expert has read the proofs.
+Status: sections 1 and 2 are **proved in Lean** (`LGT.Z2.exists_sharp_phases`, `LGT.Z2.exists_topologicalOrder_iff`, `LGT.Z2.exists_localIndistinguishability`), together with the two-sided bounds `1/2 ≤ l ≤ 2` (`LGT.Z2.half_le_criticalRatio`, `LGT.Z2.criticalRatio_le_two`, `LGT.Z2.not_hasTopologicalOrder_of_le`) and two-sided exponential area bounds for one reversed plaquette at `0 < b ≤ a` (`LGT.Z2.frustrationCost_area`, `LGT.Z2.tendsto_log_frustrationCost`). Section 3 (a gap of the confined phase) is a paper check of a literature proof, without a proof here. Section 4 (a second field): the theorem of 4.4 is **proved in Lean** for every `J > 0`, `LGT.Z2.exists_uniformTwoFieldOrder` (`Examples/Z2Square/TwoFieldOrder.lean`), with the main estimate by the proof in 4.5 (`LGT.Z2.exists_hasBoxDecay_of_criterion`). The proof in linear order and the diagram in two fields are in [`z2_two_fields.md`](z2_two_fields.md). An earlier argument, for `J ≥ J₀`, is wrong and is recorded in section 6 only. No human expert has read the proofs.
 
 `H = a Σ_e (1 - X_e) - b Σ_p W_p`, `a, b > 0`, `b = 2|β|`, with the Gauss law on the torus `(ℤ/L)²`. `E₀` is the lowest energy and `l` the critical value of `toric_code_critical_point.md`.
 
 ## 1. Statement
 
-There is one number `l ∈ (0, ∞)` with the following properties.
+There is one number `l ∈ [1/2, 2]` with the following properties (`1/2 ≤ l` in `Examples/Z2Square/CriticalRatio.lean`, `l ≤ 2` in `Examples/Z2Square/CriticalUpperBound.lean`).
 
 | | `a < l\|β\|` | `a = l\|β\|` | `a > l\|β\|` |
 |---|---|---|---|
