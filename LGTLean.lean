@@ -2780,6 +2780,15 @@ import LGTLean.Realization.RepresentativeFunctionsFourier
 import LGTLean.Realization.RepresentativeFunctionsHaar
 import LGTLean.Realization.RepresentativeFunctionsLie
 import LGTLean.Realization.RepresentativeFunctionsSpectrum
+import LGTLean.Realization.Ribbons.Algebra
+import LGTLean.Realization.Ribbons.Compression
+import LGTLean.Realization.Ribbons.Copies
+import LGTLean.Realization.Ribbons.Elementary
+import LGTLean.Realization.Ribbons.Prices
+import LGTLean.Realization.Ribbons.Storage
+import LGTLean.Realization.Ribbons.Summand
+import LGTLean.Realization.Ribbons.Torsion
+import LGTLean.Realization.Ribbons.Torus
 import LGTLean.Realization.SU2Characters
 import LGTLean.Realization.SU2ClebschGordan
 import LGTLean.Realization.SU2Coupling
