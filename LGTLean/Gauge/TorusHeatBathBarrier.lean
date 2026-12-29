@@ -197,17 +197,13 @@ include P in
 private theorem remove_pair (hM : 2 ≤ M) (hN : k ≤ N)
     (x : E → G) (hx : b ≤ C.twoSum a x k) :
     ∃ y, AgreeOff (C.twoStrips k) x y ∧ C.total a y ≤ C.total a x - (b - 2 * s) := by
-  have h0 : 0 + k ≤ N := by omega
-  obtain ⟨l, _, hl, _, hp, _, hc, -⟩ := P.fill (C.stripHol x 0 0 k)
-  obtain ⟨y, hy, hfy⟩ := C.fill_strip (by omega) h0 x l hl hp
-  obtain ⟨r, _, hr, _, hq, _, he, -⟩ := P.fill (C.stripHol y 1 0 k)
-  obtain ⟨z, hz, hfz⟩ := C.fill_strip (by omega) h0 y r hr hq
-  refine ⟨z, (hy.mono subset_union_left).trans (hz.mono subset_union_right), ?_⟩
-  have hxy := C.total_sub_of_strip (by omega) h0 a hy
-  have hyz := C.total_sub_of_strip (by omega) h0 a hz
-  have heq := C.stripSum_congr (i := 1) (by omega) h0 (by omega) h0 (by omega) a hy
-  unfold twoSum at hx
-  linarith only [hx, hxy, hyz, heq, (hfy a P.central).le.trans hc, (hfz a P.central).le.trans he]
+  have hfill : CanFill a k s := by
+    intro g
+    obtain ⟨l, _, hl, _, hp, _, hc, -⟩ := P.fill g
+    exact ⟨l, hl, hp, hc⟩
+  obtain ⟨z, hz, _, h⟩ := C.fill_disjoint_strips (i := 0) (j := 0) (k := 1) (l := 0)
+    (by omega) (by omega) hM (by omega) (by omega) P.central hfill x
+  exact ⟨z, hz, h.trans (sub_le_sub_left (sub_le_sub_right hx _) _)⟩
 
 include P in
 private theorem separated_strip {i j : ℕ} (hi : i < M) (hj : j + k ≤ N)

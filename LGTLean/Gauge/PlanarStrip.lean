@@ -201,6 +201,33 @@ theorem stripSum_congr {k l r : ℕ} (hi : i < M) (hj : j + n ≤ N)
   rw [mem_Ico] at ht
   exact C.planarHolonomy_congr hk hl hi (by omega) (by omega) h
 
+/-- Every group element admits a length-`k` factorization of total cost at most `s`. -/
+def CanFill (u : G → ℝ) (k : ℕ) (s : ℝ) : Prop :=
+  ∀ g, ∃ l : List G, l.length = k ∧ l.prod = g ∧ (l.map u).sum ≤ s
+
+/-- Two disjoint strips can be filled successively. Their combined action is
+the only part of the total that can change. -/
+theorem fill_disjoint_strips {k l : ℕ} (hi : i < M) (hj : j + n ≤ N)
+    (hk : k < M) (hl : l + n ≤ N) (hsep : i ≠ k ∨ j + n ≤ l ∨ l + n ≤ j)
+    {a : G → ℝ} {s : ℝ} (hc : ∀ g h, a (h * g * h⁻¹) = a g)
+    (hfill : CanFill a n s) (x : E → G) :
+    ∃ y, AgreeOff (C.strip i j n ∪ C.strip k l n) x y ∧
+      C.stripSum a y i j n + C.stripSum a y k l n ≤ 2 * s ∧
+      C.total a y ≤ C.total a x - (C.stripSum a x i j n + C.stripSum a x k l n - 2 * s) := by
+  obtain ⟨u, hu, hp, hb⟩ := hfill (C.stripHol x i j n)
+  obtain ⟨y, hy, hfy⟩ := C.fill_strip hi hj x u hu hp
+  obtain ⟨v, hv, hq, hd⟩ := hfill (C.stripHol y k l n)
+  obtain ⟨z, hz, hfz⟩ := C.fill_strip hk hl y v hv hq
+  have h₁ := (hfy a hc).le.trans hb
+  have h₂ := (hfz a hc).le.trans hd
+  refine ⟨z, (hy.mono subset_union_left).trans (hz.mono subset_union_right), ?_, ?_⟩
+  · rw [← C.stripSum_congr hi hj hk hl hsep a hz, two_mul]
+    exact add_le_add h₁ h₂
+  · have hxy := C.total_sub_of_strip hi hj a hy
+    have hyz := C.total_sub_of_strip hk hl a hz
+    have heq := C.stripSum_congr hk hl hi hj (by omega) a hy
+    linarith only [hxy, hyz, heq, h₁, h₂]
+
 section Continuous
 
 variable [TopologicalSpace G] [IsTopologicalGroup G]

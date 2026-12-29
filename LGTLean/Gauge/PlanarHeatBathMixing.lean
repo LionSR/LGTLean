@@ -59,6 +59,23 @@ private theorem straight_section (hk : 0 < k) (hN : k ≤ N) {m : ℕ} (hm : m +
   simp only [faceIndex, Nat.sub_zero]
   split_ifs <;> omega
 
+/-- All active links of a vertical strip already lie in the dual path. -/
+theorem strip_subset_dualPath {i j : ℕ} (hi : i < M) (hj : j + k ≤ N) :
+    C.strip i j k ⊆ C.dualPath 0 M 0 N := by
+  intro e he
+  rcases C.exists_of_mem_region he with ⟨l, t, ht, rfl⟩ | ⟨l, t, ht, rfl⟩
+  · exact C.h_mem_dualPath (by omega) (by omega) (by omega) (by omega)
+  · omega
+
+private theorem face_of_strip {i j : ℕ} (hi : i < M) (hj : j + k ≤ N)
+    {p : ℕ × ℕ} (hp : p ∈ range M ×ˢ range N) {e : E} (he : e ∈ C.strip i j k)
+    (hf : e ∈ C.face p) : p ∈ ({i} : Finset ℕ) ×ˢ Ico j (j + k) := by
+  rcases C.exists_of_mem_region he with ⟨l, t, ht, rfl⟩ | ⟨l, t, ht, rfl⟩
+  · simp only [mem_product, mem_range, mem_singleton, mem_Ico] at hp ⊢
+    rw [C.h_mem_face (by omega) (by omega) (by omega) hp.1 hp.2] at hf
+    omega
+  · omega
+
 variable [IsTopologicalGroup G] [MeasurableSpace G] [Fintype E] [CompactSpace G]
   [T2Space G] [SecondCountableTopology G] [BorelSpace G]
   (hw : PlaquetteBounds w a r) (ν : Measure G) [IsProbabilityMeasure ν]
@@ -74,14 +91,14 @@ def StripRatio (k : ℕ) (q : ℝ) : Prop :=
 
 omit [IsTopologicalGroup G] [Group G] in
 private theorem cut_of_bundle {I T : Finset (ℕ × ℕ)} (ht : T ⊆ I)
-    {A S J : Finset E} (hs : S ⊆ A) (hj : J ⊆ S)
+    {A B S J : Finset E} (hs : S ⊆ A) (hj : J ⊆ S)
     {u : C(E → G, ℝ)} (hu : ∀ x, 0 < u x) (hoff : Off A u)
     {φ : ℕ × ℕ → C(E → G, ℝ)} (hW : W.val = u * ∏ b ∈ I, φ b)
     (hp : ∀ b ∈ I, ∀ x, 0 < φ b x)
-    (ho : ∀ b ∈ I \ T, Off S (φ b) ∨ Off ((A \ S) ∪ J) (φ b))
+    (ho : ∀ b ∈ I \ T, Off S (φ b) ∨ Off (B ∪ J) (φ b))
     {l : ℝ} (hl : 0 < l) (hb : ∀ x, l ≤ resample (fun _ ↦ ν) J (∏ b ∈ T, φ b) x ∧
       resample (fun _ ↦ ν) J (∏ b ∈ T, φ b) x ≤ q * l) :
-    (W.marginal (fun _ ↦ ν) J).Cut S (A \ S) q := by
+    (W.marginal (fun _ ↦ ν) J).Cut S B q := by
   classical
   let D := I \ T
   let L := D.filter (fun b ↦ Off S (φ b))
@@ -92,7 +109,7 @@ private theorem cut_of_bundle {I T : Finset (ℕ × ℕ)} (ht : T ⊆ I)
   let F := u * ∏ b ∈ L, φ b
   let H := ∏ b ∈ R, φ b
   have hF : Off S F := (hoff.subset hs).mul (Off.prod fun _ h ↦ (mem_filter.mp h).2)
-  have hH : Off ((A \ S) ∪ J) H := Off.prod fun b h ↦
+  have hH : Off (B ∪ J) H := Off.prod fun b h ↦
     (ho b (mem_filter.mp h).1).resolve_left (mem_filter.mp h).2
   have hF₀ (x) : 0 < F x := mul_pos (hu x) (hφ L (filter_subset _ _) x)
   have hH₀ (x) : 0 < H x := hφ R (filter_subset _ _) x
@@ -209,6 +226,66 @@ private theorem strip_marginalCut (hq : 1 ≤ q) (hk : 0 < k) (hN : k ≤ N)
         have := (hJ _ he).2.2
         omega
 
+/-- A seam link touching only two strips has marginal ratio at most `q²`.
+Each of the two strip integrations contributes one factor `q`. -/
+theorem StripRatio.marginal_cut {i j l m : ℕ} (hi : i < M) (hj : j + k ≤ N)
+    (hl : l < M) (hm : m + k ≤ N) (hsep : i ≠ l ∨ j + k ≤ m ∨ m + k ≤ j)
+    {e : E} (he : ∀ p ∈ range M ×ˢ range N, e ∈ C.face p →
+      p ∈ ({i} : Finset ℕ) ×ˢ Ico j (j + k) ∪ ({l} : Finset ℕ) ×ˢ Ico m (m + k))
+    (hprod : W.val = ∏ p ∈ range M ×ˢ range N, C.factor hw p)
+    (hr : C.StripRatio hw ν k q) :
+    (W.marginal (fun _ ↦ ν) (C.strip i j k ∪ C.strip l m k)).Cut {e} {e} (q ^ 2) := by
+  let J := C.strip i j k ∪ C.strip l m k
+  let S := {e} ∪ J
+  let T := ({i} : Finset ℕ) ×ˢ Ico j (j + k)
+  let U := ({l} : Finset ℕ) ×ˢ Ico m (m + k)
+  let F := ∏ p ∈ T, C.factor hw p
+  let H := ∏ p ∈ U, C.factor hw p
+  have ht : T ∪ U ⊆ range M ×ˢ range N := by
+    rintro ⟨r, t⟩ h
+    simp only [T, U, mem_union, mem_product, mem_singleton, mem_Ico, mem_range] at h ⊢
+    omega
+  have htu : Disjoint T U := by
+    refine disjoint_left.mpr ?_
+    rintro ⟨r, t⟩ h h'
+    simp only [T, U, mem_product, mem_singleton, mem_Ico] at h h'
+    omega
+  have hf : Off (C.strip l m k) F := Off.prod fun p hp ↦
+    C.off_factor hw (disjoint_left.mpr fun a ha h ↦ disjoint_left.mp htu hp
+      (C.face_of_strip hl hm (ht (mem_union_left _ hp)) ha h))
+  have hh : Off (C.strip i j k) H := Off.prod fun p hp ↦
+    C.off_factor hw (disjoint_left.mpr fun a ha h ↦ disjoint_right.mp htu hp
+      (C.face_of_strip hi hj (ht (mem_union_right _ hp)) ha h))
+  have hfac : resample (fun _ ↦ ν) J (∏ p ∈ T ∪ U, C.factor hw p) =
+      resample (fun _ ↦ ν) (C.strip i j k) F * resample (fun _ ↦ ν) (C.strip l m k) H := by
+    unfold J
+    rw [prod_union htu, ← resample_resample, resample_mul _ hf, mul_comm F,
+      resample_mul _ (resample_off_of_off _ _ hh), mul_comm]
+  obtain ⟨a₁, ha₁, h₁⟩ := hr i j hi hj
+  obtain ⟨a₂, ha₂, h₂⟩ := hr l m hl hm
+  have hh' : (W.marginal (fun _ ↦ ν) J).Cut S S (q ^ 2) := by
+    refine cut_of_bundle ν ht (A := S) subset_rfl subset_union_right (u := 1)
+      (fun _ ↦ one_pos) (Off.one _) (φ := C.factor hw) (by rw [hprod, one_mul])
+      (fun _ _ _ ↦ hw.pos _) ?_ (mul_pos ha₁ ha₂) ?_
+    · intro p hp
+      obtain ⟨hp, hn⟩ := mem_sdiff.mp hp
+      left
+      apply C.off_factor
+      refine disjoint_left.mpr fun a ha h ↦ hn ?_
+      rcases mem_union.mp ha with ha | ha
+      · obtain rfl := mem_singleton.mp ha
+        exact he p hp h
+      rcases mem_union.mp ha with ha | ha
+      · exact mem_union_left _ (C.face_of_strip hi hj hp ha h)
+      · exact mem_union_right _ (C.face_of_strip hl hm hp ha h)
+    · intro x
+      rw [hfac, mul_apply]
+      have h₀ := ha₁.le.trans (h₁ x).1
+      have h₀' := ha₂.le.trans (h₂ x).1
+      exact ⟨mul_le_mul (h₁ x).1 (h₂ x).1 ha₂.le h₀, (mul_le_mul (h₁ x).2 (h₂ x).2
+        h₀' (h₀.trans (h₁ x).2)).trans_eq (by ring)⟩
+  exact hh'.subset subset_union_left subset_union_left
+
 variable [ν.IsHaarMeasure]
 
 /-- Finite scans only pay the original ratio `r` once. The other factor is the
@@ -226,10 +303,6 @@ theorem poincare_dualPath_of_stripRatio (hq : 1 ≤ q) (hk : 0 < k) (hN : k ≤ 
   convert h using 1
   push_cast
   ring
-
-/-- Every group element admits a length-`k` factorization of total cost at most `s`. -/
-def CanFill (u : G → ℝ) (k : ℕ) (s : ℝ) : Prop :=
-  ∀ g, ∃ l : List G, l.length = k ∧ l.prod = g ∧ (l.map u).sum ≤ s
 
 variable {u : G → ℝ} {s β c ε δ : ℝ} {V : Set G}
 
@@ -266,5 +339,6 @@ theorem stripRatio_of_fillings (hβ : 0 ≤ β)
   obtain ⟨l, hl, hprod, hcost⟩ := hfill (C.stripHol x i j k)
   obtain ⟨y, hy, hfy⟩ := C.fill_strip hi hj x l hl hprod
   exact ⟨y, hy, (hfy u hu).le.trans hcost⟩
+
 
 end LGT.PlanarChart
