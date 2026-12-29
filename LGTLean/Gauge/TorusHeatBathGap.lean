@@ -5,6 +5,7 @@ Authors: LGTLean contributors
 -/
 import LGTLean.Gauge.Lattices.RectangularTorus
 import LGTLean.Gauge.PlanarHeatBathGap
+import LGTLean.Net.HeatBathL2
 
 /-!
 # A volume-independent Arrhenius bound for heat baths on a two-dimensional torus
@@ -337,6 +338,14 @@ theorem poincare_torus (hM : 2 ≤ M) (hN : 2 ≤ N) :
   · by_cases hx : x = 0
     · simpa [hx] using col y.val y.val_lt
     · exact hv _ _ hx
+
+/-- The positive heat-bath generator on complex Gibbs `L²` on the torus has a simple
+ground state at zero, and its entire remaining spectrum lies above `1/(64 r⁴)`. -/
+theorem isGappedOperator_torus (hM : 2 ≤ M) (hN : 2 ≤ N) :
+    ManyBody.IsGappedOperator
+      (((hw.torus M N).generatorL2 (fun _ ↦ ν)).toPMap ⊤) 0 (64 * r ^ 4)⁻¹ := by
+  have := hw.one_le
+  exact (hw.poincare_torus ν hM hN).isGappedOperator (by positivity)
 
 end PlaquetteBounds
 

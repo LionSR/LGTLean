@@ -57,7 +57,7 @@ Hamiltonian from Kogut–Susskind** beyond first order in `β`, and it is not
 expected to have the same continuum limit without an argument.
 
 **Theorem** (formalized). Put `R = max w / min w`. At update rate one per link, the
-heat-bath Poincaré inequality on continuous real observables holds with the following
+heat-bath Poincaré inequality on complex Gibbs `L²` holds with the following
 inverse-gap bounds. The constants are independent of the group, volume and aspect ratio.
 
 | Region | Inverse gap | Compact-group theorem | Finite matrix theorem |
@@ -66,7 +66,11 @@ inverse-gap bounds. The constants are independent of the group, volume and aspec
 | Torus, both sides at least two | `64 R⁴` | `PlaquetteBounds.poincare_torus` | `hasHeatBathGap_torus_of_bounds` |
 
 The theorems are in `LGTLean/Gauge/PlanarHeatBathGap.lean` and
-`LGTLean/Gauge/TorusHeatBathGap.lean`. For finite groups the ground-state transform
+`LGTLean/Gauge/TorusHeatBathGap.lean`. The proof first treats real continuous functions.
+`HeatBath.Weight.Poincare.energyL2_le` then gives the same estimate on all of `L²`.
+The positive torus generator has simple ground energy zero and every other point of its
+spectrum is at least `1/(64 R⁴)` (`PlaquetteBounds.isGappedOperator_torus`).
+For finite groups the ground-state transform
 gives exactly the complex matrix inequality (`HeatBath.Weight.poincare_iff_hasHeatBathGap`).
 The eigenvalue zero on the torus is simple (`LGT.exists_forall_isGapped_torus`).
 For `w = exp(β f)` with `f` real the ratio is `exp(|β| osc f)`. The bounds are exponential in
