@@ -69,7 +69,8 @@ variable {E : Type*} [DecidableEq E] {W : (E → G) → ℝ} {w : G → ℝ}
 corner, regardless of the orientation of the link. -/
 private def twoStrips (k : ℕ) : Finset E := C.strip 0 0 k ∪ C.strip 1 0 k
 
-private def twoSum (a : G → ℝ) (x : E → G) (k : ℕ) : ℝ :=
+/-- Sum over the first two columns up to height `k`. -/
+def twoSum (a : G → ℝ) (x : E → G) (k : ℕ) : ℝ :=
   C.stripSum a x 0 0 k + C.stripSum a x 1 0 k
 
 omit [DecidableEq E] in
@@ -85,16 +86,16 @@ private theorem pair_le_twoSum {i j : ℕ} (hij : i + j = 1) (hk : 2 ≤ k)
       hf (planarHolonomy C.h C.v x 0 1)]
 
 private theorem link_pair_indices (hM : 2 ≤ M) (hN : 2 ≤ N)
-    {e : E} (he : e = C.h 0 1 ∨ e = C.v 1 0) (x : E → G) :
-    ∃ (i j : ℕ) (p q : G), i + j = 1 ∧
+    {e : E} (he : e = C.h 0 1 ∨ e = C.v 1 0) :
+    ∃ i j : ℕ, i + j = 1 ∧ ∀ x : E → G, ∃ p q : G,
       (∀ r l, r < M → l < N → (r, l) ∉ ({(0, 0), (i, j)} : Finset (ℕ × ℕ)) →
         ∀ y, AgreeOff {e} x y → planarHolonomy C.h C.v x r l = planarHolonomy C.h C.v y r l) ∧
       ∀ t : G, ∀ f : G → ℝ, (∀ g h, f (h * g * h⁻¹) = f g) →
         f (planarHolonomy C.h C.v (Function.update x e t) 0 0) +
         f (planarHolonomy C.h C.v (Function.update x e t) i j) = f (p * t) + f (t⁻¹ * q) := by
   rcases he with rfl | rfl
-  · refine ⟨0, 1, (x (C.v 1 0))⁻¹ * (x (C.h 0 0))⁻¹ * x (C.v 0 0),
-      x (C.v 0 1) * x (C.h 0 2) * (x (C.v 1 1))⁻¹, rfl, ?_, ?_⟩
+  · refine ⟨0, 1, rfl, fun x ↦ ⟨(x (C.v 1 0))⁻¹ * (x (C.h 0 0))⁻¹ * x (C.v 0 0),
+      x (C.v 0 1) * x (C.h 0 2) * (x (C.v 1 1))⁻¹, ?_, ?_⟩⟩
     · intro r l hr hl h y hy
       simp only [mem_insert, mem_singleton, Prod.mk.injEq] at h
       apply C.planarHolonomy_congr (i₀ := 0) (j₀ := 0) (i₁ := 1) (j₁ := 2)
@@ -121,8 +122,8 @@ private theorem link_pair_indices (hM : 2 ≤ M) (hN : 2 ≤ N)
         group
       · congr 1
         group
-  · refine ⟨1, 0, x (C.h 1 1) * (x (C.v 2 0))⁻¹ * (x (C.h 1 0))⁻¹,
-      (x (C.h 0 0))⁻¹ * x (C.v 0 0) * x (C.h 0 1), rfl, ?_, ?_⟩
+  · refine ⟨1, 0, rfl, fun x ↦ ⟨x (C.h 1 1) * (x (C.v 2 0))⁻¹ * (x (C.h 1 0))⁻¹,
+      (x (C.h 0 0))⁻¹ * x (C.v 0 0) * x (C.h 0 1), ?_, ?_⟩⟩
     · intro r l hr hl h y hy
       simp only [mem_insert, mem_singleton, Prod.mk.injEq] at h
       apply C.planarHolonomy_congr (i₀ := 0) (j₀ := 0) (i₁ := 2) (j₁ := 1)
@@ -153,42 +154,64 @@ private theorem link_pair_indices (hM : 2 ≤ M) (hN : 2 ≤ N)
         group
 
 omit [DecidableEq E] in
-/-- At suitable basepoints the two affected holonomies depend on the updated
-coordinate as `p * t` and `t⁻¹ * q`. Their ordered product is fixed. -/
+/-- A single update affects a fixed pair of faces. At suitable basepoints their
+holonomies are `p * t` and `t⁻¹ * q`, where only `t` depends on the updated link. -/
+theorem link_faces (hM : 2 ≤ M) (hN : 2 ≤ N)
+    {e : E} (he : e = C.h 0 1 ∨ e = C.v 1 0) :
+    ∃ D ⊆ range M ×ˢ range N, #D = 2 ∧
+      (∀ x f, (∀ g, 0 ≤ f g) → ∀ k, 2 ≤ k → C.faceSum f x D ≤ C.twoSum f x k) ∧
+      ∀ x : E → G, ∃ p q : G, ∀ y, AgreeOff {e} x y →
+        ∀ f : G → ℝ, (∀ g h, f (h * g * h⁻¹) = f g) →
+          C.total f y - C.total f x = C.faceSum f y D - C.faceSum f x D ∧
+          C.faceSum f y D = f (p * y e) + f ((y e)⁻¹ * q) := by
+  classical
+  obtain ⟨i, j, hij, hu⟩ := C.link_pair_indices hM hN he
+  let D := ({(0, 0), (i, j)} : Finset (ℕ × ℕ))
+  have ht : D ⊆ range M ×ˢ range N := by
+    rintro ⟨r, l⟩ h
+    simp only [D, mem_insert, mem_singleton, Prod.mk.injEq, mem_product, mem_range] at h ⊢
+    omega
+  have hn : (0, 0) ∉ ({(i, j)} : Finset (ℕ × ℕ)) := by
+    simp only [mem_singleton, Prod.mk.injEq]
+    omega
+  refine ⟨D, ht, by unfold D; rw [card_insert_of_notMem hn, card_singleton],
+    ?_, ?_⟩
+  · intro x f hf k hk
+    unfold faceSum D
+    rw [sum_insert hn, sum_singleton]
+    exact C.pair_le_twoSum hij hk x f hf
+  intro x
+  obtain ⟨p, q, hout, hp⟩ := hu x
+  refine ⟨p, q, ?_⟩
+  intro y hy f hf
+  constructor
+  · refine C.total_sub_of_congr f ht ?_
+    rintro ⟨r, l⟩ h h'
+    simp only [mem_product, mem_range] at h
+    exact (hout _ _ h.1 h.2 h' _ hy).symm
+  · have heq : Function.update x e (y e) = y := by
+      funext r
+      by_cases hr : r = e
+      · simp [hr]
+      rw [Function.update_of_ne hr]
+      exact hy _ (by simp [hr])
+    unfold faceSum D
+    rw [sum_insert hn, sum_singleton]
+    simpa only [heq] using hp (y e) f hf
+
+omit [DecidableEq E] in
 private theorem link_pair (hM : 2 ≤ M) (hk : 2 ≤ k) (hN : k ≤ N)
     {e : E} (he : e = C.h 0 1 ∨ e = C.v 1 0) (x : E → G) :
     ∃ p q : G, ∀ y, AgreeOff {e} x y → ∀ f : G → ℝ, (∀ g h, f (h * g * h⁻¹) = f g) →
       C.total f y - C.total f x =
         f (p * y e) + f ((y e)⁻¹ * q) - (f (p * x e) + f ((x e)⁻¹ * q)) ∧
       ((∀ g, 0 ≤ f g) → f (p * y e) + f ((y e)⁻¹ * q) ≤ C.twoSum f y k) := by
-  classical
-  obtain ⟨i, j, p, q, hij, hout, hp⟩ := C.link_pair_indices hM (hk.trans hN) he x
+  obtain ⟨D, _, _, hd, hu⟩ := C.link_faces hM (hk.trans hN) he
+  obtain ⟨p, q, hp⟩ := hu x
   refine ⟨p, q, ?_⟩
   intro y hy f hf
-  have hpy (z) (hz : AgreeOff {e} x z) :
-      f (planarHolonomy C.h C.v z 0 0) + f (planarHolonomy C.h C.v z i j) =
-        f (p * z e) + f ((z e)⁻¹ * q) := by
-    have heq : Function.update x e (z e) = z := by
-      funext r
-      by_cases hr : r = e
-      · simp [hr]
-      rw [Function.update_of_ne hr]
-      exact hz _ (by simp [hr])
-    simpa only [heq] using hp (z e) f hf
-  rw [← hpy y hy, ← hpy x (fun _ _ ↦ rfl)]
-  refine ⟨?_, C.pair_le_twoSum hij hk y f⟩
-  have ht : ({(0, 0), (i, j)} : Finset (ℕ × ℕ)) ⊆ range M ×ˢ range N := by
-    rintro ⟨r, l⟩ h
-    simp only [mem_insert, mem_singleton, Prod.mk.injEq, mem_product, mem_range] at h ⊢
-    omega
-  rw [C.total_sub_of_congr f ht (x := y) (y := x)]
-  · have hn : (0, 0) ∉ ({(i, j)} : Finset (ℕ × ℕ)) := by
-      simp only [mem_singleton, Prod.mk.injEq]
-      omega
-    rw [sum_insert hn, sum_singleton, sum_insert hn, sum_singleton]
-  · rintro ⟨r, l⟩ h h'
-    simp only [mem_product, mem_range] at h
-    exact (hout _ _ h.1 h.2 h' _ hy).symm
+  rw [← (hp y hy f hf).2, ← (hp x (fun _ _ ↦ rfl) f hf).2]
+  exact ⟨(hp y hy f hf).1, fun h ↦ hd y f h k hk⟩
 
 variable [TopologicalSpace G] {a u : G → ℝ} {b s t d : ℝ}
   (P : PlaquetteBarrier a u k b s t d)
@@ -294,6 +317,12 @@ private theorem link_origin (e : (ZMod M × ZMod N) × Bool) :
   · exact ⟨(i, j - 1), Or.inl (by simp [baseChart, torusChart])⟩
   · exact ⟨(i - 1, j), Or.inr (by simp [baseChart, torusChart])⟩
 
+/-- Place a given link in the standard pair position by translating the chart. -/
+theorem exists_chart_of_link {w : G → ℝ} (hw : ∀ g h, w (h * g * h⁻¹) = w g)
+    (e : (ZMod M × ZMod N) × Bool) :
+    ∃ v : ZMod M × ZMod N, e = (torusChart hw v).h 0 1 ∨ e = (torusChart hw v).v 1 0 :=
+  link_origin (G := G) e
+
 namespace PlaquetteBarrier
 
 variable [TopologicalSpace G] [IsTopologicalGroup G] [CompactSpace G]
@@ -314,7 +343,8 @@ private theorem change_neighbourhood {f : G → ℝ} (hf : Continuous f) (hδ : 
     ⟨ht, hw (Set.mem_univ _)⟩)⟩
 
 omit [TopologicalSpace G] [IsTopologicalGroup G] [CompactSpace G] in
-private theorem smallChanges {f : G → ℝ} {V : Set G} (hM : 2 ≤ M) (hN : 2 ≤ N)
+/-- Transport a uniform two-plaquette continuity bound to arbitrary periodic lattices. -/
+theorem smallChanges {f : G → ℝ} {V : Set G} (hM : 2 ≤ M) (hN : 2 ≤ N)
     (hf : ∀ g h, f (h * g * h⁻¹) = f g)
     (hv : ∀ p q : G, ∀ v ∈ V, |f (p * v) + f (v⁻¹ * q) - (f p + f q)| ≤ δ) :
     SmallChanges (torusSum (M := M) (N := N) f) V δ := by
@@ -334,26 +364,36 @@ theorem exists_smallChanges {f : G → ℝ} (hf : Continuous f)
   obtain ⟨V, ho, h1, hv⟩ := change_neighbourhood hf hδ
   exact ⟨V, ho, h1, fun hM hN ↦ smallChanges hM hN hc hv⟩
 
+private theorem le_twice_tiles {k n : ℕ} (hk : 0 < k) (hn : k ≤ n) :
+    n ≤ 2 * k * (n / k) := by
+  have hq : 1 ≤ n / k := (Nat.le_div_iff_mul_le hk).mpr (by simpa)
+  have hu : n < (n / k + 1) * k := (Nat.div_lt_iff_lt_mul hk).mp (by omega)
+  have hv : k ≤ n / k * k := by simpa using Nat.mul_le_mul_right k hq
+  rw [add_mul, one_mul] at hu
+  rw [mul_assoc, mul_comm k]
+  omega
+
+/-- Two links per face, and less than half of each side length lost to rounding. -/
+theorem torus_packing {m n : ℕ} (hm : 0 < m) (hn : 0 < n) (hM : m ≤ M) (hN : n ≤ N) :
+    (#(univ : Finset ((ZMod M × ZMod N) × Bool)) : ℝ) ≤
+      8 * ↑(m * n) * ↑(M / m * (N / n)) := by
+  rw [card_univ, Fintype.card_prod, Fintype.card_bool, Fintype.card_prod, ZMod.card, ZMod.card]
+  have h : M * N * 2 ≤ 8 * (m * n) * (M / m * (N / n)) := calc
+    _ ≤ 2 * m * (M / m) * (2 * n * (N / n)) * 2 :=
+      Nat.mul_le_mul_right _ (Nat.mul_le_mul (le_twice_tiles hm hM) (le_twice_tiles hn hN))
+    _ = _ := by ring
+  exact_mod_cast h
+
 private theorem packing {k : ℕ} (hk : 0 < k) (hN : k ≤ N) :
     (#(univ : Finset ((ZMod M × ZMod N) × Bool)) : ℝ) ≤
-      4 * (k : ℝ) * #(range M ×ˢ range (N / k)) := by
-  have hq : 1 ≤ N / k := (Nat.le_div_iff_mul_le hk).mpr (by simpa)
-  have hu : N < (N / k + 1) * k := (Nat.div_lt_iff_lt_mul hk).mp (by omega)
-  have hv : k ≤ N / k * k := by simpa using Nat.mul_le_mul_right k hq
-  rw [add_mul, one_mul] at hu
+      4 * (k : ℝ) * ↑(M / 1 * (N / k)) := by
   rw [card_univ, Fintype.card_prod, Fintype.card_bool, Fintype.card_prod, ZMod.card, ZMod.card,
-    card_product, card_range, card_range]
-  have hn : M * N * 2 ≤ 4 * k * (M * (N / k)) := by
-    calc
-      _ ≤ M * (N / k * k + N / k * k) * 2 :=
-        Nat.mul_le_mul_right _ (Nat.mul_le_mul_left _ (by omega))
-      _ = _ := by ring
-  exact_mod_cast hn
-
-omit [NeZero N] in
-private theorem upper_strip {j : ℕ} (hj : j < N / k) : k * j + k ≤ N := by
-  rw [← Nat.mul_succ]
-  exact (Nat.mul_le_mul_left k hj).trans (Nat.mul_div_le N k)
+    Nat.div_one]
+  have h : M * N * 2 ≤ 4 * k * (M * (N / k)) := calc
+    _ ≤ M * (2 * k * (N / k)) * 2 :=
+      Nat.mul_le_mul_right _ (Nat.mul_le_mul_left _ (le_twice_tiles hk hN))
+    _ = _ := by ring
+  exact_mod_cast h
 
 variable [T2Space G] [SecondCountableTopology G] [MeasurableSpace G] [BorelSpace G]
   (ν : Measure G) [ν.IsHaarMeasure] [IsProbabilityMeasure ν]
@@ -373,38 +413,25 @@ private theorem fixed_bound (hM : 2 ≤ M) (hN : k ≤ N)
       (4 * (k : ℝ) * ((4 * L) ^ 2 / (ν.real V ^ (2 * k) *
         Real.exp (β * (b - 2 * s - ε))))) ≤ K := by
   let C := baseChart G (0 : ZMod M × ZMod N)
-  let I := range M ×ˢ range (N / k)
-  let S (p : ℕ × ℕ) := C.strip p.1 (k * p.2) k
   have hk : 0 < k := lt_of_lt_of_le (by decide) P.length
-  have hI : I.Nonempty := ⟨(0, 0), mem_product.mpr ⟨mem_range.mpr (by omega),
-    mem_range.mpr ((Nat.le_div_iff_mul_le hk).mpr (by simpa))⟩⟩
   have hv : 0 < ν.real V :=
     ENNReal.toReal_pos (hV.measure_pos ν ⟨1, h1⟩).ne' (measure_ne_top _ _)
   have hde := sub_pos.mpr hd
-  refine h.ge_of_blocks I S F hI (by positivity) (packing hk hN) (by positivity)
-    (by positivity) (fun _ _ ↦ subset_univ _) ?_ ?_ ?_
-  · rintro ⟨i, j⟩ hij ⟨l, r⟩ hlr hne
-    simp only [I, mem_product, mem_range] at hij hlr
-    have hsep : i ≠ l ∨ k * j + k ≤ k * r ∨ k * r + k ≤ k * j := by
-      by_cases hi : i = l
-      · subst l
-        have hn : j ≠ r := by rintro rfl; contradiction
-        rw [← Nat.mul_succ, ← Nat.mul_succ]
-        exact Or.inr (hn.lt_or_gt.imp (Nat.mul_le_mul_left k) (Nat.mul_le_mul_left k))
-      exact Or.inl hi
-    exact C.off_residual_of_strip (fun _ ↦ ν) hij.1 (upper_strip hij.2) hlr.1
-      (upper_strip hlr.2) hsep P.continuous P.continuous_charge
-      (fun x ↦ by rw [hU, torusSum_eq P.central (0 : ZMod M × ZMod N)])
-      (fun x ↦ by rw [hf, torusSum_eq P.central_charge (0 : ZMod M × ZMod N)])
-  · rintro ⟨i, j⟩ hij
-    simp only [I, mem_product, mem_range] at hij
-    have hm : #(S (i, j)) ≤ 2 * k := (C.strip_card i (k * j) k).trans (by omega)
+  refine C.ge_of_rectangles (fun _ ↦ ν) (m := 1) (by decide) hk (by omega) hN
+    P.continuous P.continuous_charge
+    (U := U) (F := F) (β := β) (c := c)
+    (fun x ↦ by rw [hU, torusSum_eq P.central (0 : ZMod M × ZMod N)])
+    (fun x ↦ by rw [hf, torusSum_eq P.central_charge (0 : ZMod M × ZMod N)])
+    (fun e ↦ U.energy (fun _ ↦ ν) {e} F) (fun e ↦ U.energy_nonneg _ _ _) (h F)
+    (by positivity) (packing hk hN) (by positivity) (by positivity) ?_ ?_
+  · intro i j hi hj
+    have hm : #(C.strip i j k) ≤ 2 * k := (C.strip_card i j k).trans (by omega)
     refine U.energy_ge_of_fillings ν hV hm hδ he hd.le hD hF hβ hU ?_
     intro x z
     simp only [hf, torusSum_eq P.central (0 : ZMod M × ZMod N),
       torusSum_eq P.central_charge (0 : ZMod M × ZMod N)]
-    exact C.separated_strip P hij.1 (upper_strip hij.2) x z
-  · intro e _
+    exact C.separated_strip P hi hj x z
+  · intro e
     obtain ⟨v, hev⟩ := link_origin (G := G) e
     let D := baseChart G v
     have hm : #(D.twoStrips k) ≤ 2 * k := (card_union_le _ _).trans

@@ -4283,12 +4283,16 @@ The ground space on the torus is the line spanned by the square root of the weig
 - In the other direction, `Net/HeatBathBarrier.lean` bounds a single-site form by
   the cost of a locally removable action defect and bounds block variances from
   below by separated fillings. Orthogonal block residuals make the estimate
-  extensive (`HeatBath.Weight.Poincare.ge_of_blocks`). This comparison only charges
+  extensive (`HeatBath.Weight.ge_of_blocks`). This comparison only charges
   the Haar volume of a neighbourhood on the active links.
   `Gauge/PlanarStrip.lean` realizes any list of plaquettes with the prescribed
   boundary product, up to conjugacy, and checks the residual condition for strips
   with disjoint faces even if their boundary links coincide. This residual
   property extends to rectangles (`PlanarChart.off_residual_of_region`).
+  Packing disjoint rectangles compares their conditional variances against
+  an arbitrary sum of local energies (`PlanarChart.ge_of_rectangles`).
+  The two faces used for a single-link update form a fixed set independent
+  of the background configuration (`PlanarChart.link_faces`).
   Inside an `m × n` rectangle a twist `z^(m n) = 1` can be distributed
   uniformly over all faces, fixing the boundary. In an abelian group the
   same translation multiplies the holonomy of each face by `z` for every

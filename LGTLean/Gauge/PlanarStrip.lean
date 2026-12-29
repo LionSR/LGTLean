@@ -316,19 +316,48 @@ theorem off_residual_of_region {i₀ i₁ j₀ j₁ k₀ k₁ l₀ l₁ : ℕ}
   rw [heq]
   exact hv.sub (hcut.proj_off μ hv)
 
-/-- The centered block fluctuation is unchanged by any other strip whose *faces*
-are disjoint. The strips may share boundary links. -/
-theorem off_residual_of_strip {k l r : ℕ} (hi : i < M) (hj : j + n ≤ N)
-    (hk : k < M) (hl : l + r ≤ N) (hsep : i ≠ k ∨ j + n ≤ l ∨ l + r ≤ j)
-    {U : Weight E G} {F : C(E → G, ℝ)} {β c : ℝ} {a u : G → ℝ}
+private theorem upper_tile {m p : ℕ} (h : p < M / m) : m * p + m ≤ M := by
+  rw [← Nat.mul_succ]
+  exact (Nat.mul_le_mul_left m h).trans (Nat.mul_div_le M m)
+
+private theorem eq_of_mem_tile {m p q z : ℕ}
+    (hp : z ∈ Ico (m * p) (m * p + m)) (hq : z ∈ Ico (m * q) (m * q + m)) : p = q := by
+  rw [mem_Ico, ← Nat.mul_succ] at hp hq
+  exact le_antisymm (le_of_not_gt fun h ↦ hq.2.not_ge ((Nat.mul_le_mul_left m h).trans hp.1))
+    (le_of_not_gt fun h ↦ hp.2.not_ge ((Nat.mul_le_mul_left m h).trans hq.1))
+
+/-- Test a Poincaré inequality against the sum of a plaquette observable.
+Each rectangle contributes its local conditional variance. The bound holds for
+any choice of nonnegative local energies, including heat bath and Langevin. -/
+theorem ge_of_rectangles {m : ℕ} (hm : 0 < m) (hn : 0 < n) (hM : m ≤ M) (hN : n ≤ N)
+    {U : Weight E G} {F : C(E → G, ℝ)} {β c K s t R : ℝ} {a u : G → ℝ}
     (ha : Continuous a) (hu : Continuous u)
     (hU : ∀ x, U.val x = Real.exp (β * (c - C.total a x)))
-    (hF : ∀ x, F x = C.total u x) :
-    Off (C.strip k l r) (F - U.proj μ (C.strip i j n) F) := by
-  refine C.off_residual_of_region μ hi hj hk hl ?_ ha hu hU hF
-  refine disjoint_left.mpr fun p hp hp' ↦ ?_
-  simp only [mem_product, mem_Ico] at hp hp'
-  omega
+    (hF : ∀ x, F x = C.total u x)
+    (T : E → ℝ) (hT : ∀ e, 0 ≤ T e) (h : U.energy μ univ F ≤ K * ∑ e, T e)
+    (hR : 0 < R) (hcard : (#(univ : Finset E) : ℝ) ≤ R * ↑(M / m * (N / n)))
+    (hs : 0 < s) (ht : 0 < t)
+    (hl : ∀ i j, i + m ≤ M → j + n ≤ N →
+      s * U.mass μ 1 ≤ U.energy μ (C.region i (i + m) j (j + n)) F)
+    (he : ∀ e, T e ≤ t * U.mass μ 1) :
+    s / (R * t) ≤ K := by
+  let I := range (M / m) ×ˢ range (N / n)
+  let S (p : ℕ × ℕ) := C.region (m * p.1) (m * p.1 + m) (n * p.2) (n * p.2 + n)
+  have hI : I.Nonempty := ⟨(0, 0), mem_product.mpr
+    ⟨mem_range.mpr ((Nat.le_div_iff_mul_le hm).mpr (by simpa)),
+      mem_range.mpr ((Nat.le_div_iff_mul_le hn).mpr (by simpa))⟩⟩
+  refine U.ge_of_blocks μ I S F T (fun e _ ↦ hT e) h hI hR (by simpa [I] using hcard)
+    hs ht (fun _ _ ↦ subset_univ _) ?_ ?_ (fun e _ ↦ he e)
+  · rintro ⟨i, j⟩ hij ⟨l, r⟩ hlr hne
+    simp only [I, mem_product, mem_range] at hij hlr
+    refine C.off_residual_of_region μ (upper_tile hij.1) (upper_tile hij.2)
+      (upper_tile hlr.1) (upper_tile hlr.2) ?_ ha hu hU hF
+    refine disjoint_left.mpr fun p hp hp' ↦ hne ?_
+    rw [mem_product] at hp hp'
+    exact Prod.ext (eq_of_mem_tile hp.1 hp'.1) (eq_of_mem_tile hp.2 hp'.2)
+  · rintro ⟨i, j⟩ hij
+    simp only [I, mem_product, mem_range] at hij
+    exact hl _ _ (upper_tile hij.1) (upper_tile hij.2)
 
 end Continuous
 

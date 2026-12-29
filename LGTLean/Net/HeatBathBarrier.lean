@@ -123,23 +123,24 @@ theorem sum_energy_le {ι : Type*} (I : Finset ι) (S : ι → Finset E) (f : C(
     exact add_le_add le_rfl hu
 
 /-- Test any Poincaré bound against a family of local fluctuations and an update
-estimate. Only the ratio of the numbers of links and blocks is needed. -/
-theorem Poincare.ge_of_blocks {μ : E → Measure G} [∀ e, IsProbabilityMeasure (μ e)]
-    {W : Weight E G} {K s t R : ℝ} (h : W.Poincare μ A K)
+estimate. The single-coordinate contributions `T` can also be gradient energies.
+Only the ratio of the numbers of links and blocks is needed. -/
+theorem ge_of_blocks {K s t R : ℝ}
     {ι : Type*} (I : Finset ι) (S : ι → Finset E) (f : C(E → G, ℝ))
+    (T : E → ℝ) (hT : ∀ e ∈ A, 0 ≤ T e) (h : W.energy μ A f ≤ K * ∑ e ∈ A, T e)
     (hI : I.Nonempty) (hR : 0 < R) (hcard : (#A : ℝ) ≤ R * #I)
     (hs : 0 < s) (ht : 0 < t)
     (hsub : ∀ i ∈ I, S i ⊆ A)
     (ho : ∀ i ∈ I, ∀ j ∈ I, i ≠ j → Off (S j) (f - W.proj μ (S i) f))
     (hl : ∀ i ∈ I, s * W.mass μ 1 ≤ W.energy μ (S i) f)
-    (hu : ∀ e ∈ A, W.energy μ {e} f ≤ t * W.mass μ 1) :
+    (hu : ∀ e ∈ A, T e ≤ t * W.mass μ 1) :
     s / (R * t) ≤ K := by
   have hi : 0 < (#I : ℝ) := Nat.cast_pos.mpr (card_pos.mpr hI)
   have hm := W.mass_one_pos μ
-  have hdraw := (sum_le_sum hl).trans ((W.sum_energy_le μ I S f hsub ho).trans (h f))
+  have hdraw := (sum_le_sum hl).trans ((W.sum_energy_le μ I S f hsub ho).trans h)
   rw [sum_const, nsmul_eq_mul] at hdraw
   have hK := pos_of_mul_pos_left (lt_of_lt_of_le (mul_pos hi (mul_pos hs hm)) hdraw)
-    (sum_nonneg fun _ _ ↦ W.energy_nonneg μ _ _)
+    (sum_nonneg hT)
   have hb := sum_le_sum hu
   rw [sum_const, nsmul_eq_mul] at hb
   rw [div_le_iff₀ (mul_pos hR ht)]
