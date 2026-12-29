@@ -4356,7 +4356,11 @@ The ground space on the torus is the line spanned by the square root of the weig
   partition function ratio by Cauchy–Schwarz at a maximum
   (`HeatBath.resample_ratio_of_shifts`) and a block variance from below by
   the cost of one shift away from an exceptional set
-  (`HeatBath.Weight.energy_ge_of_translation`).
+  (`HeatBath.Weight.energy_ge_of_translation`). Reversing some cosine
+  couplings cannot increase the partition function (`AngleModel.flip_moment`).
+  This gives an antipodal tail estimate with unit prefactor by positivity of
+  the kernel of the hyperbolic sine. It requires neither surjectivity of
+  those characters nor square roots in the group.
   `Examples/CircleHeatBathTwist.lean` combines these facts. For a torus
   containing an `m × n` rectangle of area `k ≥ 12`, assume
   `k π e √(1+β) exp(−β/4) ≤ 1/2`. For `1 ≤ b < 2` the gap is then at most

@@ -198,6 +198,59 @@ theorem exp_moment (hsq : ∀ z : Γ, ∃ w, w * w = z)
   rw [mul_assoc]
   exact mul_le_mul_of_nonneg_left h₂ (by positivity)
 
+private theorem haar_nonneg {f : Γ → ℝ} (hc : Continuous f)
+    (hk : IsPosKernel fun x y ↦ f (x * y⁻¹)) :
+    0 ≤ ∫ x, f x ∂μ := by
+  have h : Continuous (fun z : Γ × Γ ↦ f (z.1 * z.2⁻¹)) := by fun_prop
+  obtain ⟨C, hC⟩ := isCompact_univ.exists_bound_of_continuousOn hc.continuousOn
+  have hi := hk.integral_nonneg (μ := μ) h.measurable (C := C)
+    (fun x y ↦ by simpa only [Real.norm_eq_abs] using hC (x * y⁻¹) (Set.mem_univ _))
+  have hv (y : Γ) : (∫ x, f (x * y⁻¹) ∂μ) = ∫ x, f x ∂μ := by
+    simp_rw [mul_comm _ y⁻¹]
+    exact integral_mul_left_eq_self f _
+  rw [integral_prod_symm _ (h.integrable_of_hasCompactSupport
+    (HasCompactSupport.of_compactSpace _))] at hi
+  simpa only [hv, integral_const, probReal_univ, one_smul] using hi
+
+/-- **Reversing signs cannot increase the partition function.** This gives
+an exponential moment near the antipode without the square-root prefactor
+of deleting a character. The characters may obey arbitrary relations.
+No surjectivity of the characters or of the squaring map is used. -/
+theorem flip_moment (hc : ∀ i, Continuous (χ i)) (hβ : 0 ≤ β)
+    {I D : Finset ι} (hd : D ⊆ I) :
+    (∫ x, weight χ β I x * Real.exp (-(2 * β * ∑ i ∈ D, (χ i x : ℂ).re)) ∂μ) ≤
+      ∫ x, weight χ β I x ∂μ := by
+  classical
+  let u (A : Finset ι) (x : Γ) := β * ∑ i ∈ A, (χ i x : ℂ).re
+  have hk (A : Finset ι) : IsPosKernel fun x y ↦ u A (x * y⁻¹) := by
+    apply IsPosKernel.smul _ hβ
+    apply IsPosKernel.sum
+    intro i _
+    convert (isPosKernel_re.add isPosKernel_im).comp (χ i) using 3 with x y
+    rw [map_mul, map_inv, re_mul_inv]
+  let w (x : Γ) := weight χ β I x
+  let v (x : Γ) := w x * Real.exp (-(2 * β * ∑ i ∈ D, (χ i x : ℂ).re))
+  have hw : Continuous w := continuous_weight χ hc I
+  have hv : Continuous v := by
+    unfold v
+    exact hw.mul ((continuous_const.mul (continuous_finsetSum _ fun i _ ↦
+      Complex.continuous_re.comp (continuous_subtypeVal.comp (hc i)))).neg.rexp)
+  change (∫ x, v x ∂μ) ≤ ∫ x, w x ∂μ
+  rw [← sub_nonneg, ← integral_sub (hw.integrable_of_hasCompactSupport
+    (HasCompactSupport.of_compactSpace _)) (hv.integrable_of_hasCompactSupport
+    (HasCompactSupport.of_compactSpace _))]
+  apply haar_nonneg μ (hw.sub hv)
+  have he (x : Γ) : w x - v x = Real.exp (u (I \ D) x) * (2 * Real.sinh (u D x)) := by
+    have hs : w x = Real.exp (u (I \ D) x) * Real.exp (u D x) := by
+      unfold w weight u
+      rw [← Real.exp_sum, ← Real.exp_add, ← mul_sum, ← mul_add, sum_sdiff hd]
+    have hn : -(2 * β * ∑ i ∈ D, (χ i x : ℂ).re) = -(2 * u D x) := by unfold u; ring
+    unfold v
+    rw [hs, hn, mul_assoc, ← Real.exp_add (u D x),
+      show u D x + -(2 * u D x) = -u D x by ring, Real.sinh_eq]
+    ring
+  simp only [Pi.sub_apply, he]
+  exact (hk _).exp.mul ((hk _).sinh.smul zero_le_two)
 
 omit [TopologicalSpace Γ] [IsTopologicalGroup Γ] [CompactSpace Γ]
   [SecondCountableTopology Γ] [MeasurableSpace Γ] [BorelSpace Γ] in
