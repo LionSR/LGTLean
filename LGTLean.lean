@@ -1179,6 +1179,7 @@ import LGTLean.Gauge.OrientationReversal
 import LGTLean.Gauge.PathNodup
 import LGTLean.Gauge.PathSteps
 import LGTLean.Gauge.PathVertices
+import LGTLean.Gauge.PhaseDepth
 import LGTLean.Gauge.PlanarChart
 import LGTLean.Gauge.PlanarHeatBathGap
 import LGTLean.Gauge.PlanarHeatBathMixing
@@ -2114,6 +2115,7 @@ import LGTLean.Net.ContourSea
 import LGTLean.Net.ContourSquares
 import LGTLean.Net.ControlledEntropy
 import LGTLean.Net.ConvergentPotentials
+import LGTLean.Net.ConvexPhase
 import LGTLean.Net.ConvolutionPower
 import LGTLean.Net.CornerSu
 import LGTLean.Net.CorrelationFilter

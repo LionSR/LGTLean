@@ -4521,6 +4521,20 @@ The ground space on the torus is the line spanned by the square root of the weig
   `SmoothQuotient.gradientBounds`). Compare Holley, Kusuoka and Stroock,
   [Theorem 1.14](https://doi.org/10.1016/0022-1236(89)90023-2), for
   polynomial prefactors in the smooth compact-manifold gap theorem.
+- For any even convex `f : ℝ → ℝ`, multiply the vertex divergences by
+  fixed phases of product `exp(iΦ)`, `|Φ| ≤ π`, and sum `f` of the principal
+  arguments. Write `U(n,t) = n f(t/n)`. On every fixed connected graph of
+  `n ≥ 4` vertices, the **exact barriers for the two dynamics** are
+  `D_m = U(m,π) + U(n−m,π−|Φ|) − U(n,2π−|Φ|)`. With `m = 2` this governs
+  the single-link heat-bath gap, tensorization and modified log-Sobolev.
+  With `m = 1` it governs both angular rates, also for observables of
+  vertex phases. Below the threshold any `m` coordinates have sum of
+  angles in `(−π,π)`. A slip shares a half turn between `m` coordinates.
+  Secant monotonicity bounds the cost for all higher windings.
+  As `n → ∞`, uniformly in the background, these geometric barriers tend to
+  `m(f(π/m)−f(0)) − π f′₊(0)`. This is an iterated limit for the rates
+  (`Net/ConvexPhase.lean`, `Gauge/PhaseDepth.lean`,
+  `AngleModel.ConvexPhase.tendsto_slipDepth`, `Lattice.tendsto_log_phase_rates`).
 - Independent finite-volume estimates remain available in `Net/ConvolutionPower.lean`,
   `Net/ConditionalProjection.lean`, `Net/OverlapMixing.lean`, `Net/HeatBath.lean`,
   `Gauge/RectangleIntegration.lean` and `Gauge/PlanarChart.lean`. They include the
