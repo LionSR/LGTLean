@@ -4253,6 +4253,10 @@ The ground space on the torus is the line spanned by the square root of the weig
   `Gauge/PlanarStrip.lean` realizes any list of plaquettes with the prescribed
   boundary product, up to conjugacy, and checks the residual condition for strips
   with disjoint faces even if their boundary links coincide.
+  `Gauge/TorusHeatBathBarrier.lean` turns two-plaquette charge conservation below
+  action `b` and separated strip fillings of costs `s ≤ t` into an inverse-gap
+  lower bound `C exp(η β)` for every `η < b − 2s − t`, uniformly in both side
+  lengths beyond a fixed strip height (`PlaquetteBarrier.poincare_ge`).
 - Independent finite-volume estimates remain available in `Net/ConvolutionPower.lean`,
   `Net/ConditionalProjection.lean`, `Net/OverlapMixing.lean`, `Net/HeatBath.lean`,
   `Gauge/RectangleIntegration.lean` and `Gauge/PlanarChart.lean`. They include the
