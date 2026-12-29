@@ -4245,6 +4245,11 @@ The ground space on the torus is the line spanned by the square root of the weig
   gets a gradient log-Sobolev bound conditional on the one-spin inequality via
   `PlanarChart.entropyOf_region_of_singleSite` and
   `PlaquetteBounds.entropyOf_torus_of_singleSite`.
+- In the other direction, `Net/HeatBathBarrier.lean` bounds a single-site form by
+  the cost of a locally removable action defect and bounds block variances from
+  below by separated fillings. Orthogonal block residuals make the estimate
+  extensive (`HeatBath.Weight.Poincare.ge_of_blocks`). This comparison only charges
+  the Haar volume of a neighbourhood on the active links.
 - Independent finite-volume estimates remain available in `Net/ConvolutionPower.lean`,
   `Net/ConditionalProjection.lean`, `Net/OverlapMixing.lean`, `Net/HeatBath.lean`,
   `Gauge/RectangleIntegration.lean` and `Gauge/PlanarChart.lean`. They include the
