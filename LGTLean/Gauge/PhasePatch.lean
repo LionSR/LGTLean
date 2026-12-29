@@ -214,18 +214,19 @@ private theorem patch_heights (hf : ConvexPhase f) (A : C(Fin m → Circle, ℝ)
 
 variable (ν : Measure Circle) [ν.IsHaarMeasure] [IsProbabilityMeasure ν]
 
-private theorem uniform_shape (hf : ConvexPhase f) (N m : ℕ) (hB : 1 ≤ B) (he : 0 < ε) :
+private theorem uniform_shape (hf : ConvexPhase f) (N m : ℕ) (he : 0 < ε) :
     ∃ C : ℝ, 0 < C ∧ ∀ (n : ℕ), 4 ≤ n → n ≤ N →
       ∀ (Γ : Lattice (Fin n) (Fin m)) (r : Fin n), (∀ v, Γ.Path v r) →
-      ∀ (Q : Fin n → Circle) {β : ℝ} {w : Circle → ℝ}, PhaseBounds hf.action w β B →
+      ∀ (Q : Fin n → Circle) {β B : ℝ} {w : Circle → ℝ}, PhaseBounds hf.action w β B →
       ∀ U : Weight (Fin m) Circle, (∃ c : ℝ, 0 < c ∧ ∀ y,
         U.val y = c * ∏ v, w (Γ.phaseField Q y v)) →
-      U.Tensorizes (fun _ ↦ ν) univ (C * exp (β * (slipDepth f N 2 π + ε))) ∧
-      U.AngularLSI ν univ (C * exp (β * (slipDepth f N 1 π + ε))) := by
+      U.Tensorizes (fun _ ↦ ν) univ (B ^ N * C * exp (β * (slipDepth f N 2 π + ε))) ∧
+      U.AngularLSI ν univ (B ^ N * C * exp (β * (slipDepth f N 1 π + ε))) := by
   obtain ⟨C, hC, h⟩ := compact_lower ν (compact_patchActions hf N m) (patch_heights hf) he
+  refine ⟨C, hC, ?_⟩
+  intro n hn hn' Γ r p Q β B w hw U hU
+  have hB := hw.one_le
   have hb := zero_lt_one.trans_le hB
-  refine ⟨B ^ N * C, by positivity, ?_⟩
-  intro n hn hn' Γ r p Q β w hw U hU
   obtain ⟨c, hc, hy⟩ := hU
   let t : Shape N m := ⟨⟨⟨n, Nat.lt_succ_of_le hn'⟩, Γ⟩, hn, r, ⟨p⟩⟩
   have hm : Γ.phaseAction Q hf ∈ patchActions hf N m :=
@@ -244,6 +245,31 @@ private theorem uniform_shape (hf : ConvexPhase f) (N m : ℕ) (hB : 1 ≤ B) (h
 over the ambient graph, exterior spins, graph shape, background phases
 and the perturbing weight. The exponents are the exact worst depths
 over the vertex cap and all phases. -/
+theorem uniform_patch_scaled (hf : ConvexPhase f) (N M : ℕ) (he : 0 < ε) :
+    ∃ C : ℝ, 0 < C ∧
+      ∀ {V E : Type*} [DecidableEq V] [Fintype V] [DecidableEq E] [Fintype E]
+        {Λ : Lattice V E} {S : Finset V} {T : Finset E},
+      Λ.Patch S T → 4 ≤ #S → #S ≤ N → #T ≤ M →
+      ∀ (Q : V → Circle) {β B : ℝ} {w : Circle → ℝ} (hw : PhaseBounds hf.action w β B),
+      (hw.density Λ Q).Tensorizes (fun _ ↦ ν) T (B ^ N * C * exp (β * (slipDepth f N 2 π + ε))) ∧
+      (hw.density Λ Q).AngularLSI ν T (B ^ N * C * exp (β * (slipDepth f N 1 π + ε))) := by
+  choose c hc h using fun m : Fin (M + 1) ↦ uniform_shape ν hf N m.val he
+  obtain ⟨u, hu⟩ := Finite.bddAbove_range c
+  refine ⟨max 1 u, by positivity, ?_⟩
+  intro V E _ _ _ _ Λ S T hp hs hn hm Q β B w hw
+  obtain ⟨Γ, i, j, hsub, _, hj, r, ⟨p⟩⟩ := hp.model (card_pos.mp (by omega))
+  let m : Fin (M + 1) := ⟨#T, Nat.lt_succ_of_le hm⟩
+  have hle (d : ℝ) : B ^ N * c m * exp (β * d) ≤ B ^ N * max 1 u * exp (β * d) := by
+    have := hw.one_le
+    exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left
+      ((hu (Set.mem_range_self m)).trans (le_max_right _ _)) (by positivity)) (by positivity)
+  have hb (x : E → Circle) := h m #S hs hn Γ r p (Λ.phaseField Q (slice j x 1) ∘ i) hw
+    ((hw.density Λ Q).precompose (slice j x)) (hsub.density Q hw x)
+  rw [← hj]
+  exact ⟨Weight.Tensorizes.of_slice j fun x ↦ (hb x).1.mono (hle _),
+    Weight.AngularLSI.of_slice j fun x ↦ (hb x).2.mono (hle _)⟩
+
+/-- Fixed perturbation bound version of `uniform_patch_scaled`. -/
 theorem uniform_patch (hf : ConvexPhase f) (N M : ℕ) (hB : 1 ≤ B) (he : 0 < ε) :
     ∃ C : ℝ, 0 < C ∧
       ∀ {V E : Type*} [DecidableEq V] [Fintype V] [DecidableEq E] [Fintype E]
@@ -252,20 +278,10 @@ theorem uniform_patch (hf : ConvexPhase f) (N M : ℕ) (hB : 1 ≤ B) (he : 0 < 
       ∀ (Q : V → Circle) {β : ℝ} {w : Circle → ℝ} (hw : PhaseBounds hf.action w β B),
       (hw.density Λ Q).Tensorizes (fun _ ↦ ν) T (C * exp (β * (slipDepth f N 2 π + ε))) ∧
       (hw.density Λ Q).AngularLSI ν T (C * exp (β * (slipDepth f N 1 π + ε))) := by
-  choose c hc h using fun m : Fin (M + 1) ↦ uniform_shape ν hf N m.val hB he
-  obtain ⟨u, hu⟩ := Finite.bddAbove_range c
-  refine ⟨max 1 u, by positivity, ?_⟩
+  obtain ⟨C, hC, h⟩ := uniform_patch_scaled ν hf N M he
+  refine ⟨B ^ N * C, by positivity, ?_⟩
   intro V E _ _ _ _ Λ S T hp hs hn hm Q β w hw
-  obtain ⟨Γ, i, j, hsub, _, hj, r, ⟨p⟩⟩ := hp.model (card_pos.mp (by omega))
-  let m : Fin (M + 1) := ⟨#T, Nat.lt_succ_of_le hm⟩
-  have hle (d : ℝ) : c m * exp (β * d) ≤ max 1 u * exp (β * d) :=
-    mul_le_mul_of_nonneg_right ((hu (Set.mem_range_self m)).trans (le_max_right _ _))
-      (by positivity)
-  have hb (x : E → Circle) := h m #S hs hn Γ r p (Λ.phaseField Q (slice j x 1) ∘ i) hw
-    ((hw.density Λ Q).precompose (slice j x)) (hsub.density Q hw x)
-  rw [← hj]
-  exact ⟨Weight.Tensorizes.of_slice j fun x ↦ (hb x).1.mono (hle _),
-    Weight.AngularLSI.of_slice j fun x ↦ (hb x).2.mono (hle _)⟩
+  exact h hp hs hn hm Q hw
 
 end Uniform
 

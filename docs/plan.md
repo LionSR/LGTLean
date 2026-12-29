@@ -4603,6 +4603,15 @@ The ground space on the torus is the line spanned by the square root of the weig
   obeys `2k a(exp(it)) ≤ s` for `|t| ≤ 2π/k`, the prefactor is at
   most `C(k,b)(1+kd) exp(9βs)`, with `b` the local perturbation
   bound. This step needs neither convexity nor differentiability.
+- [x] `Gauge/PhaseRelaxation` combines these patch and block estimates.
+  For any even convex lift $f$ vanishing to first order at zero and any
+  $\varepsilon>0$, the inverse tensorization and angular log-Sobolev
+  constants on every sufficiently large connected graph are bounded by
+  $C(1+d)^2 B^p\exp(\beta(D+\varepsilon))$ with $D=2 f(\pi/2)$
+  or $D=f(\pi)$ respectively. Here $d$ bounds vertex degree, $B$ bounds
+  the multiplicative distortion of each phase weight, and the constants
+  are independent of graph size, backgrounds, $B$, $d$ and coupling.
+  `phase_relaxation` also gives the explicit excess at any chosen width.
 - Independent finite-volume estimates remain available in `Net/ConvolutionPower.lean`,
   `Net/ConditionalProjection.lean`, `Net/OverlapMixing.lean`, `Net/HeatBath.lean`,
   `Gauge/RectangleIntegration.lean` and `Gauge/PlanarChart.lean`. They include the
