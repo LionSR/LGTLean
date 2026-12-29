@@ -6,6 +6,7 @@ Authors: LGTLean contributors
 import Mathlib.Analysis.CStarAlgebra.Classes
 import Mathlib.MeasureTheory.Group.Integral
 import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
+import Mathlib.MeasureTheory.Measure.Haar.Unique
 
 /-!
 # The mean of a representation of a compact group in a Banach algebra
@@ -31,6 +32,20 @@ The file states no gauge theory; it belongs in QICLean.
 open MeasureTheory
 
 noncomputable section
+
+/-- **A left-invariant probability measure on a compact group is right invariant.** -/
+theorem LGT.RepFunctions.isMulRightInvariant_of_compactSpace {G : Type*} [Group G]
+    [TopologicalSpace G] [CompactSpace G] [MeasurableSpace G] [BorelSpace G]
+    [IsTopologicalGroup G] (μ : Measure G) [IsProbabilityMeasure μ] [μ.IsMulLeftInvariant]
+    [μ.IsOpenPosMeasure] : μ.IsMulRightInvariant where
+  map_mul_right_eq_self g := by
+    have : IsProbabilityMeasure (μ.map (· * g)) :=
+      (Measure.isProbabilityMeasure_map_iff (measurable_mul_const g).aemeasurable).2 inferInstance
+    have : μ.IsHaarMeasure := {}
+    have h := Measure.isMulInvariant_eq_smul_of_compactSpace (μ.map (· * g)) μ
+    have hu := congrArg (fun m : Measure G ↦ m Set.univ) h
+    simp only [measure_univ, _root_.smul_apply, ENNReal.smul_def, smul_eq_mul, mul_one] at hu
+    rw [h, ENNReal.coe_eq_one.1 hu.symm, one_smul]
 
 namespace ManyBody
 

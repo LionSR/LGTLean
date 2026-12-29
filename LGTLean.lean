@@ -110,6 +110,10 @@ import LGTLean.Examples.ChargeDecay
 import LGTLean.Examples.ChargeDecayTorus
 import LGTLean.Examples.CircleCriticalCoupling
 import LGTLean.Examples.CircleDeconfinement
+import LGTLean.Examples.CircleHeatBath
+import LGTLean.Examples.CircleHeatBathMixing
+import LGTLean.Examples.CircleHeatBathTwist
+import LGTLean.Examples.CircleLangevin
 import LGTLean.Examples.CircleLaw
 import LGTLean.Examples.CircleMonotone
 import LGTLean.Examples.CircleTrace
@@ -1172,6 +1176,10 @@ import LGTLean.Gauge.PathSteps
 import LGTLean.Gauge.PathVertices
 import LGTLean.Gauge.PlanarChart
 import LGTLean.Gauge.PlanarHeatBathGap
+import LGTLean.Gauge.PlanarHeatBathMixing
+import LGTLean.Gauge.PlanarHeatBathStar
+import LGTLean.Gauge.PlanarStrip
+import LGTLean.Gauge.PlanarTwist
 import LGTLean.Gauge.PlaquetteComponents
 import LGTLean.Gauge.PrescribedDivergence
 import LGTLean.Gauge.PseudoSpin
@@ -1193,7 +1201,9 @@ import LGTLean.Gauge.TensorAdjointPair
 import LGTLean.Gauge.TensorFunctional
 import LGTLean.Gauge.TensorSystem
 import LGTLean.Gauge.TermEnds
+import LGTLean.Gauge.TorusHeatBathBarrier
 import LGTLean.Gauge.TorusHeatBathGap
+import LGTLean.Gauge.TorusHeatBathMixing
 import LGTLean.Gauge.TouchingCount
 import LGTLean.Gauge.TreeTransport
 import LGTLean.Gauge.UnitaryGauge
@@ -1982,7 +1992,9 @@ import LGTLean.Net.AlgebraEntropyLower
 import LGTLean.Net.Ampliation
 import LGTLean.Net.AncillaFermions
 import LGTLean.Net.AncillaLoops
+import LGTLean.Net.AngleConcentration
 import LGTLean.Net.AngleMonotone
+import LGTLean.Net.AngularGradient
 import LGTLean.Net.ApproximateEigenvector
 import LGTLean.Net.AssociatedSpins
 import LGTLean.Net.AveragedEvolution
@@ -2044,6 +2056,8 @@ import LGTLean.Net.CellHistorySum
 import LGTLean.Net.CellLadder
 import LGTLean.Net.CenteredPrimitive
 import LGTLean.Net.ChainDecay
+import LGTLean.Net.ChainEntropy
+import LGTLean.Net.ChainHeatBath
 import LGTLean.Net.ChannelMass
 import LGTLean.Net.Charge
 import LGTLean.Net.ChargeCost
@@ -2224,7 +2238,14 @@ import LGTLean.Net.GroupShell
 import LGTLean.Net.GroupedSites
 import LGTLean.Net.HaarMean
 import LGTLean.Net.HeatBath
+import LGTLean.Net.HeatBathBarrier
+import LGTLean.Net.HeatBathComparison
+import LGTLean.Net.HeatBathEntropy
 import LGTLean.Net.HeatBathHamiltonian
+import LGTLean.Net.HeatBathL2
+import LGTLean.Net.HeatBathMotion
+import LGTLean.Net.HeatBathRates
+import LGTLean.Net.HeatBathSymmetry
 import LGTLean.Net.HeightMoves
 import LGTLean.Net.HeightRecursion
 import LGTLean.Net.HermitianNorm
@@ -2607,6 +2628,7 @@ import LGTLean.Net.ProductFormula.WeightedBracket
 import LGTLean.Net.ProductFormula.Weights
 import LGTLean.Net.ProductFormula.ZenoShortTime
 import LGTLean.Net.ProductFunctional
+import LGTLean.Net.ProductHeatBath
 import LGTLean.Net.ProductSum
 import LGTLean.Net.ProductTerms.BufferDiscount
 import LGTLean.Net.ProductTerms.CutBudget
@@ -2843,6 +2865,7 @@ import LGTLean.Net.ValenceBondIndependence
 import LGTLean.Net.VariableRates
 import LGTLean.Net.VariationalPrinciple
 import LGTLean.Net.VectorizedThermal
+import LGTLean.Net.VonMises
 import LGTLean.Net.WeakLimit
 import LGTLean.Net.WeightVectors
 import LGTLean.Net.Winding.Angular

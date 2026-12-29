@@ -309,11 +309,10 @@ belong in QICLean.
 
 ### Stage 11. A gapped nonabelian model in two space dimensions at every coupling
 
-The heat-bath Hamiltonian `Σ_e (1 − E_e)` of the two-dimensional Wilson weight:
-frustration free, gauge invariant, with a gap uniform in the volume for every
-finite gauge group and every `β`. Finite-dimensional, so it uses the matrix
-layers and QICLean's two-projection gap criterion as they are. Compact gauge groups
-follow after Stage 13. Sketch: `mass_gap.md`, section 2.
+At every coupling the two-dimensional Wilson heat bath has a gap uniform in the
+volume. The Poincaré inequality holds for compact second countable Hausdorff groups
+and the finite-group matrix Hamiltonian has a simple ground state on the torus.
+For the constants and scope see `mass_gap.md`, section 2.
 
 ### Stage 12. The strong-coupling gap of the Kogut–Susskind Hamiltonian
 
@@ -4191,23 +4190,260 @@ Notes for whoever continues:
 - `GaugeSystem.tensor_linkEmb_tensorBasis` and `GaugeSystem.tensor_matterEmb_tensorBasis` are
   the way to compute the action of any term on a product basis state.
 
-Stage 11 (`mass_gap.md`, section 2) is done for finite groups. For every finite gauge group,
-abelian or not, every representation `ρ` and every `β`, the heat-bath Hamiltonian of the Wilson
-weight `∏ exp(β Re tr ρ(U_p))` on the `L₁ × L₂` torus has a gap which does not depend on `L₁` and
-`L₂`, and its ground space is the line of the square root of the weight
-(`LGT.exists_forall_isGapped_torus`, `LGT.exists_forall_isGapped_torus_wilson`,
-`Gauge/TorusHeatBathGap.lean`); the same gap holds for the links inside every rectangle with every
-configuration on its boundary (`LGT.exists_forall_hasHeatBathGap_region`,
-`Gauge/PlanarHeatBathGap.lean`). No hypothesis is left. Without gauge theory, and to be moved to
-QICLean: convolution powers (`Net/ConvolutionPower.lean`); conditional expectations as projections
-and the estimates for two regions, with a small parameter and in Doeblin's form
-(`Net/ConditionalProjection.lean`); overlaps which sum to a convolution power
-(`Net/OverlapMixing.lean`); heat baths of regions, the bisection and the gap of a finite region
-(`Net/HeatBath.lean`); the Hamiltonian as a matrix (`Net/HeatBathHamiltonian.lean`). For two
-space-time dimensions: the integration over the links inside a rectangle
-(`Gauge/RectangleIntegration.lean`) and the two-region estimate for overlapping rectangles in any
-system (`Gauge/PlanarChart.lean`). Left: the commutation with gauge transformations, compact groups,
-and the consequences for correlations.
+Stage 11 (`mass_gap.md`, section 2). For a continuous positive class function of ratio
+`R = max w / min w` and a compact second countable Hausdorff gauge group, the rate-one
+heat bath satisfies a Poincaré inequality on the full complex Gibbs `L²` space. The inverse gap
+is at most `32 R²` on any rectangle with any exterior and `64 R³` on any torus with both
+sides at least two (`LGT.PlanarChart.poincare_region`, `LGT.PlaquetteBounds.poincare_torus`).
+For nonnegative continuous densities the relative entropy is bounded by the sum of
+the single-link conditional entropies times `17920 R² (1 + log R)²` in a rectangle and
+`33280 R³ (1 + log R)²` on a torus (`LGT.PlanarChart.tensorizes_region`,
+`LGT.PlaquetteBounds.tensorizes_torus`).
+For finite groups the same bounds hold for the matrix heat bath
+(`LGT.PlanarChart.hasHeatBathGap_region`, `LGT.hasHeatBathGap_torus_of_bounds`).
+The ground space on the torus is the line spanned by the square root of the weight
+(`LGT.exists_forall_isGapped_torus`, `LGT.exists_forall_isGapped_torus_wilson`).
+
+- For compact spins, `Net/ProductHeatBath.lean` gives the unnormalized forms and a scan
+  of `n` blocks at cost `4 n R²` for a ratio `R` across each cut. A chain with interactions
+  of range `d` costs at most `32 d R³` independently of its length, the single-site laws
+  and external fields (`LGT.HeatBath.Weight.energy_le_of_order`, `Net/ChainHeatBath.lean`).
+  For factors on consecutive intervals whose integral over the right endpoint is constant,
+  consistent prefix laws reduce this to `32 d R²` (`energy_le_of_balanced_intervals`).
+  If every stretch of `c` sites admits a cut of ratio `q` after integration of
+  some spins, the width of the window only has to be of order `(2 c + d) q`
+  (`energy_le_of_order_of_marginal`). For the dual path, each such stretch of
+  `2 k` steps contains `k` consecutive plaquettes in the same column. The strip
+  partition function then determines `q`. The inverse-gap bound on the path is
+  `32 (4 k + 1) q R` (`Gauge/PlanarHeatBathMixing.lean`). Cheap fillings give
+  explicit estimates on `q` by integration over a fixed Haar neighbourhood.
+  When the ratio holds for all rectangles with at least `k` faces, short
+  columns can instead be grouped into complete rectangles. The bound
+  `32 (6 k + 1) q R` then has no side-length condition
+  (`PlanarChart.poincare_dualPath_of_areaRatio`).
+  The same estimate applies to any block whose exterior action ignores the
+  target spins (`LGT.HeatBath.Weight.marginal_cut_of_fillings`). If all faces
+  incident to a seam link belong to two disjoint strips, integration factors
+  and gives a marginal ratio `q²` for the link (`StripRatio.marginal_cut`).
+  The active links of both strips already belong to the dual path.
+  In fact integration over the dual path already gives the full rectangle
+  marginal (`PlanarChart.marginal_dualPath`). Two local Poincaré inequalities
+  can be combined after integrating any subset of their overlap at a cost
+  twice the product-comparison ratio in this marginal
+  (`HeatBath.Weight.Poincare.union_of_marginal`). For a torus with both
+  sides at least two, two translated charts together cover every link.
+  Their overlap contains four disjoint open rectangles, each with at least
+  one ninth of the total area. A partition ratio `q` on these rectangles
+  therefore costs a total factor `2 q⁴` on the inverse gap, uniformly in the
+  perimeter (`PlaquetteBounds.poincare_torus_of_areaRatio`). For an abelian
+  group, rotations of all links crossing a dual cycle preserve every
+  plaquette. They give an alternative for the small-volume regime at the
+  maximum of the planar constant and the cost of moving one line
+  (`PlaquetteBounds.poincare_torus_of_lines`).
+- A transitive local symmetry inserts one site at the maximum of the inverse gaps of the
+  previous region and the support (`LGT.HeatBath.Weight.Symmetry.poincare_insert`,
+  `Net/HeatBathSymmetry.lean`). If a symmetry splits into `n` small transformations
+  of partial weight cost at most `L`, its orbit variance costs `4 n² L` times
+  the number of moving sites (`Net/HeatBathMotion.lean`). After projecting onto
+  the exterior of a previously controlled region, a symmetry of arbitrary support
+  can insert the one remaining site at factor `1 + 16 n² L`. If its law only
+  agrees up to a ratio `q` on that exterior, the factor becomes `1 + 16 n² q L`.
+  In particular, a marginal with conditional density comparable with Haar
+  suffices (`Poincare.insert_of_marginal`). Every identity neighbourhood in a
+  compact connected group generates the group in boundedly many steps, even
+  requiring the inverse and all conjugates of each step to lie in the
+  neighbourhood (`LGT.HeatBath.exists_small_product`). This gives a second
+  star extension bound on a planar chart, independent of the worst-case
+  plaquette ratio (`LGT.PlanarChart.poincare_insert_of_smallStar`). Either
+  star estimate can complete the torus from its path and two seam links
+  (`LGT.PlaquetteBounds.poincare_torus_of_seed`).
+  The ground-state transform identifies the uniform finite
+  reference law with the complex matrix gap (`LGT.HeatBath.Weight.poincare_iff_hasHeatBathGap`,
+  `Net/HeatBathHamiltonian.lean`). In `Net/HeatBathL2.lean` the conditional expectation
+  is the projection onto the pullback of `L²` of the exterior marginal. Density of
+  continuous observables gives the same bound on the entire spectrum above the simple
+  torus ground state (`LGT.PlaquetteBounds.isGappedOperator_torus`). These general tools
+  belong in QICLean.
+- Conditional entropy for strictly positive continuous densities obeys data processing
+  and the chain rule (`Net/HeatBathEntropy.lean`). For a transitive symmetry with support
+  `M`, adding one site while the rest of `M` is active increases the entropy by at most
+  its value on `M` (`LGT.HeatBath.Weight.Symmetry.entropy_insert`). This needs no
+  assumption on how different symmetries commute.
+- Linearizing around a constant density gives Poincaré at the same cost as
+  tensorization (`Net/HeatBathRates.lean`, `Tensorizes.poincare`). For full support
+  on a nontrivial product the optimal tensorization rate is at most the spectral
+  gap. Adding the reverse divergence gives exactly the pairing with the heat-bath
+  generator (`Weight.production_one`), with optimal rate at most twice the gap
+  (`Tensorizes.entropyRate_spec`). Densities are positive and continuous.
+- The entropy on a chain is at most `15360 d R³ (1 + log R)²` times the sum of its
+  single-site entropies, with the same assumptions as the variance bound. Constant
+  right endpoint integrals improve `R³` to `R²` (`Net/ChainEntropy.lean`,
+  `LGT.HeatBath.Weight.tensorizes_of_order` and `tensorizes_of_balanced_intervals`).
+  An asymmetric split gives linear cost in short windows. Through an overlap use one
+  step to bound the density ratio and then the variance contraction.
+- In `Gauge/PlanarHeatBathStar.lean` a gauge rotation inserts the fourth link incident to
+  a vertex at inverse gap `16 R²`. A dual path visits every face. Haar averaging the
+  next interior link removes each nonterminal face, so the quadratic chain estimate
+  applies (`Gauge/PlanarHeatBathGap.lean`). On the torus the path needs two extra links.
+  Temporarily removing one face frees both and costs one factor `R` when restored
+  (`Gauge/TorusHeatBathGap.lean`). For entropy, charge a star only when its last
+  link is inserted. Each link belongs to at most two such stars, including at the
+  seams (`LGT.HeatBath.Weight.Tensorizes.extend`).
+- Extend to nonnegative continuous densities by adding a positive constant and passing
+  to zero (`Tensorizes.entropyOf_le`). The cost of transferring a one-spin inequality
+  from reference Haar measure to each conditional law is at most `R²` since only two
+  plaquettes change. The general comparison is in `Net/HeatBathComparison.lean`. One
+  gets a gradient log-Sobolev bound conditional on the one-spin inequality via
+  `PlanarChart.entropyOf_region_of_singleSite` and
+  `PlaquetteBounds.entropyOf_torus_of_singleSite`. Alternatively, transfer
+  a one-site weighted estimate directly, with a center depending arbitrarily
+  on the exterior (`Weight.energy_le_sq_of_oneSite` for variance and
+  `Weight.entropyOf_le_sq_of_oneSite` for relative entropy). For circle spins with
+  conditionally unimodal weights this costs at most `2π²`, independently of
+  the oscillation (`Weight.energy_le_of_unimodal`, `Net/AngularGradient.lean`).
+  For the weight `exp(c + κ cos t)` on the circle the anchored Poincaré
+  inequality has constant at most `3136/(1+κ)` for `κ ≥ 0`. The gain offsets
+  a factor `1+κ` in a relative entropy bound. Thus **every first-harmonic
+  conditional law has log-Sobolev constant at most 125760**, even for
+  vanishing or arbitrarily large fields (`Net/VonMises.lean`,
+  `AngleModel.VonMises.anchored_poincare`, `Weight.entropyOf_le_of_harmonic`).
+- At weak coupling, two marginal comparisons and small gauge rotations reduce
+  the inverse-gap bound to **one power** of the original ratio `R` times
+  `C exp(β η)` on a compact connected group, if all boundary products have
+  length-`k` fillings of cost `s`, the torus height is at least `2k`, and
+  `η > 5s` (`PlaquetteBounds.poincare_torus_of_fillings`). For arbitrarily
+  cheap fillings this gives any positive overhead in a joint limit
+  (`Gauge/TorusHeatBathMixing.lean`). The prefactor does not depend on the
+  aspect ratio, volume or inverse temperature.
+- In the other direction, `Net/HeatBathBarrier.lean` bounds a single-site form by
+  the cost of a locally removable action defect and bounds block variances from
+  below by separated fillings. Orthogonal block residuals make the estimate
+  extensive (`HeatBath.Weight.ge_of_blocks`). This comparison only charges
+  the Haar volume of a neighbourhood on the active links.
+  `Gauge/PlanarStrip.lean` realizes any list of plaquettes with the prescribed
+  boundary product, up to conjugacy, and checks the residual condition for strips
+  with disjoint faces even if their boundary links coincide. This residual
+  property extends to rectangles (`PlanarChart.off_residual_of_region`).
+  Packing disjoint rectangles compares their conditional variances against
+  an arbitrary sum of local energies (`PlanarChart.ge_of_rectangles`).
+  The two faces used for a single-link update form a fixed set independent
+  of the background configuration (`PlanarChart.link_faces`).
+  Inside an `m × n` rectangle a twist `z^(m n) = 1` can be distributed
+  uniformly over all faces, fixing the boundary. In an abelian group the
+  same translation multiplies the holonomy of each face by `z` for every
+  background configuration (`Gauge/PlanarTwist.lean`). For abelian spins
+  one can also assign every face with product one, which spreads any
+  mismatch of boundary data uniformly over `k` faces if the product
+  admits a `k`th root (`PlanarChart.exists_region_shift`).
+  `Gauge/TorusHeatBathBarrier.lean` turns two-plaquette charge conservation below
+  action `b` and separated strip fillings of costs `s ≤ t` into an inverse-gap
+  lower bound `C exp(η β)` for every `η < b − 2s − t`, uniformly in both side
+  lengths beyond a fixed strip height (`PlaquetteBarrier.poincare_ge`).
+  For the U(1) Wilson weight, `Examples/CircleHeatBath.lean` proves an upper
+  bound `64 exp(6β)` on the inverse gap and a lower bound `C exp(η β)` on
+  every torus of width at least two and height at least `k ≥ 4`, for each
+  `η < 2 − 3π²/k`. In particular every exponent below two works eventually
+  (`CircleHeatBath.poincare_ge`). A cutoff of the principal argument using
+  `Real.smoothTransition` agrees with it on any action sublevel below two
+  and is bounded by π everywhere (`charge_eq`, `charge_bound` in `CircleHeatBath`).
+  The converse spectral implication via continuous
+  functional calculus in `Net/HeatBathL2.lean` gives the corresponding interval
+  for the least positive point of the complex Gibbs `L²` spectrum
+  (`CircleHeatBath.spectral_gap`). For nontrivial spins, nonempty lattices
+  and full-support reference measures, a test on one coordinate gives
+  `K ≥ 1` and ensures that the positive spectrum is nonempty
+  (`HeatBath.Weight.Poincare.gapL2_spec_of_fullSupport`).
+  The improved inverse-gap upper bound
+  `C exp(β η)` holds for `η > 2 + 5π²/(2k)` when the height is at least `2k`.
+  In particular the **exact logarithmic rate** of the gap is
+  `log(Δ)/β → −2` when height and inverse temperature tend to infinity
+  at arbitrary relative rates and width is eventually at least two
+  (`CircleHeatBath.tendsto_log_gap`, `CircleHeatBath.gap_bounds_of_height`).
+  The proof is for the single-link heat bath at unit rate per link.
+- For cosine interactions of circle characters, Ginibre's inequality bounds
+  the expectation of the exponential of the action on any `m` of them
+  by `(π e √(1+β))^m` (`LGT.AngleModel.exp_moment`, `Net/AngleConcentration.lean`).
+  Only the selected characters need to be onto. The characters can satisfy
+  arbitrary relations. For a translation and its inverse, first-order changes
+  in the action cancel (`AngleModel.weight_shift_sq_le`). This can bound a
+  partition function ratio by Cauchy–Schwarz at a maximum
+  (`HeatBath.resample_ratio_of_shifts`) and a block variance from below by
+  the cost of one shift away from an exceptional set
+  (`HeatBath.Weight.energy_ge_of_translation`). Reversing some cosine
+  couplings cannot increase the partition function (`AngleModel.flip_moment`).
+  This gives an antipodal tail estimate with unit prefactor by positivity of
+  the kernel of the hyperbolic sine. It requires neither surjectivity of
+  those characters nor square roots in the group.
+  `Examples/CircleHeatBathTwist.lean` combines these facts. For a torus
+  containing an `m × n` rectangle of area `k ≥ 12`, assume
+  `k π e √(1+β) exp(−β/4) ≤ 1/2`. For `1 ≤ b < 2` the gap is then at most
+  `768 k (π e)² (1+β) exp(β (k (1−cos(2π/k)) − b))`
+  (`CircleHeatBath.gap_le_of_rectangle`). Taking `b ↑ 2` and choosing a
+  rectangle gives an explicit **finite-area** upper bound for all aspect ratios
+  when `β ≥ 52` and `M N ≥ 12`, with both sides at least two
+  (`CircleHeatBath.gap_upper`). It is
+  `30720 (π e)² (1+β)² exp(max(1, 2π² β/(M N)) − 2β)`.
+  `Examples/CircleHeatBathMixing.lean` supplies the complementary bound
+  `Δ ≥ exp(−2β)/(10⁸(1+β))` for **all** `β ≥ 0` and both sides at least two
+  (`CircleHeatBath.gap_lower`). The rectangle partition ratio is at most
+  `exp(βπ²/k)` above area `k` by averaging opposite shifts. Set `k = ⌊10β⌋ + 1`,
+  use the four-rectangle comparison above area `9k` and flat translations below.
+  Consequently `log Δ / β → −2` whenever `β → ∞` and `M N → ∞`, with both
+  sides eventually at least two (`CircleHeatBath.tendsto_log_gap_of_area`).
+  The aspect ratio and the rates of growth are unrestricted.
+- `Examples/CircleLangevin.lean` transfers the Wilson estimate to the sum of
+  squared angular derivatives. The conditional field on a link is the sum of
+  two continuous staples (`PlanarChart.link_faces`, `CircleHeatBath.exists_mode`).
+  For all `β ≥ 0` and both sides at least two, the gradient gap
+  is at least `exp(−2β)/(2π² 10⁸(1+β))`
+  (`CircleHeatBath.gradient_poincare`). The regularized total charge is
+  gauge invariant (`CircleHeatBath.totalCharge_gauge`). Cut it off at action
+  `2 − 1/(β + 1)`. Differentiating gives the difference of two slopes per
+  link, both equal to one below the cutoff. In the cutoff layer the squared
+  slope costs order `1+β`. The sign-reversal bound then gives angular energy
+  per link at most `C (1+β) exp(−2β)` in the normalized law for a universal
+  constant (`CircleHeatBath.exists_charge_gradient`). Its variance is strictly
+  positive even at size two by two (`CircleHeatBath.charge_energy_pos`).
+  Consequently the angular-gradient gap, defined as the optimal variational
+  rate on functions with continuous angular partial derivatives, obeys
+  `Δ ≤ C (1+β)² exp(max(1, 2π² β/(M N)) − 2β)` for `β ≥ 52`, `M N ≥ 12`
+  (`CircleHeatBath.gradient_gap_upper`). Thus `log Δ / β → −2` in the same
+  joint limit for all tests and also for the gauge-invariant sector
+  (`CircleHeatBath.tendsto_log_gradient_gap`). This is a form estimate,
+  without a construction of the Langevin process or its operator domain.
+- The chain entropy estimate also works with a marginal cut of ratio `q`
+  within every stretch of length `c`. For scan cost `b`, unaveraged cut
+  ratio `r ≤ b` and range `d`, its constant is
+  `15360 (2c+d) q b (1+log q)(1+log r)`
+  (`Weight.tensorizes_of_order_of_marginal`). Smoothing and contraction
+  both use the marginal ratio. This includes the original estimate at `c = 0`.
+  Overlapping regions combine by the same marginal-cut argument as for
+  variance (`Tensorizes.union_of_marginal`). Hellinger distance contracts
+  under conditional expectation (`Weight.root_distance_cond_le`), so a
+  transitive orbit controls the Hellinger error in an entropy increment.
+  Small rotations on a support of size `m` with `n` steps and partial ratio
+  `L` cost `2 + 64 (1 + 2 log r) n² m L` times the sum of single-site
+  entropies on the support for local ratio `r`
+  (`Symmetry.entropy_insert_of_smallSteps`). On the planar dual path the
+  same averaged cuts give both entropy and variance estimates
+  (`PlanarChart.dualPath_of_areaRatio`). Small rotations complete the
+  rectangle with only an additive cost, since each link belongs to at most
+  two stars (`PlanarChart.tensorizes_extend_of_smallStar`). The two-cut
+  cover gives entropy tensorization on the torus with the same multiplier
+  `2 q⁴` as for variance (`PlaquetteBounds.tensorizes_torus_of_areaRatio`).
+  On an abelian torus the lines through the omitted seam links are disjoint.
+  Flat rotations therefore give the alternative additive estimate
+  `PlaquetteBounds.tensorizes_torus_of_lines`. For the periodic U(1) Wilson
+  law this gives **`2 · 10¹⁰ (1+β)² exp(2β)`** for all `β ≥ 0` and both
+  sides at least two (`CircleHeatBath.tensorizes`). The optimal tensorization
+  and modified log-Sobolev rates then both satisfy **`log(rate)/β → −2`**
+  in every joint low-temperature and large-area limit, using strictly
+  positive continuous densities (`CircleHeatBath.entropy_bounds` and
+  `CircleHeatBath.tendsto_log_entropyRate` with parameters zero and one).
+- Independent finite-volume estimates remain available in `Net/ConvolutionPower.lean`,
+  `Net/ConditionalProjection.lean`, `Net/OverlapMixing.lean`, `Net/HeatBath.lean`,
+  `Gauge/RectangleIntegration.lean` and `Gauge/PlanarChart.lean`. They include the
+  exponential overlap estimate for two rectangles and the bisection inequality.
 
 The static potential at every coupling (`mass_gap.md`, section 6), an addition to Stage 16: if the
 gauge group contains the scalar phases, static charges on any finite lattice cost at least their
