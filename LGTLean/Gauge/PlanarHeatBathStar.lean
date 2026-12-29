@@ -483,6 +483,37 @@ theorem off_marginal_of_vertexStar (hi : i + 1 < M) (hj : j + 1 < N)
   (C.starSymmetry hw ν hi hj).off_marginal_insert (C.rotate_transitive hi hj he) hm h
 
 include hw in
+omit [Fintype E] [T2Space G] [SecondCountableTopology G] in
+/-- Realize a vertex rotation by small steps of controlled partial cost.
+The same transformations work for the variance and entropy estimates. -/
+theorem exists_smallStar (hi : i + 1 < M) (hj : j + 1 < N)
+    {D : (E → G) → ℝ} {V : Set G} {β c δ ε : ℝ} {n : ℕ}
+    (hβ : 0 ≤ β) (hW : ∀ x, W.val x = Real.exp (β * (c - D x)))
+    (hD : SmallChanges D V δ) (hδ : 0 ≤ δ) (hε : 4 * δ ≤ ε)
+    (hr : ∀ g : G, ∃ l : List G, l.length = n ∧ l.prod = g ∧
+      ∀ h ∈ l, (∀ x : G, x⁻¹ * h * x ∈ V) ∧ h⁻¹ ∈ V) :
+    ∃ σ : Weight.Symmetry (fun _ ↦ ν) W G (C.vertexStar i j),
+      (∀ e ∈ C.vertexStar i j, ∀ x y, ∃ h, σ.act e h x = y) ∧
+      (#(C.vertexStar i j) : ℝ) ≤ 4 ∧ σ.SmallSteps W (C.vertexStar i j) n (Real.exp (β * ε)) := by
+  have hc : (#(C.vertexStar i j) : ℝ) ≤ 4 := by
+    norm_cast
+    rw [vertexStar_eq]
+    refine (card_union_le _ _).trans ?_
+    exact Nat.add_le_add card_le_two card_le_two
+  let σ := C.starSymmetry hw ν hi hj
+  refine ⟨σ, fun _ he ↦ C.rotate_transitive hi hj he, hc, ?_⟩
+  refine σ.smallSteps_of_action hβ hW hD hδ
+    ((mul_le_mul_of_nonneg_right hc hδ).trans hε) fun g ↦ ?_
+  obtain ⟨l, hl, hp, hh⟩ := hr g
+  refine ⟨l, hl, hp, fun t ht d hd x ↦ ?_⟩
+  change x⁻¹ * C.rotate i j d t x ∈ V
+  rcases mem_union.mp hd with ho | ht'
+  · have ht' := disjoint_left.mp (C.star_disjoint hi hj) ho
+    simpa [rotate, ho, ht', mul_assoc] using (hh t ht).1 x
+  · have ho := disjoint_right.mp (C.star_disjoint hi hj) ht'
+    simpa [rotate, ho, ht'] using (hh t ht).2
+
+include hw in
 /-- Gauge extension with a bound from small group elements. For a connected
 compact group the number `n` in the factorization can be chosen uniformly,
 independently of the volume and the inverse temperature. -/
@@ -496,27 +527,11 @@ theorem poincare_insert_of_smallStar (hi : i + 1 < M) (hj : j + 1 < N)
     (hK : 16 * n ^ 2 * Real.exp (β * ε) ≤ K) (h : W.Poincare (fun _ ↦ ν) A K) :
     W.Poincare (fun _ ↦ ν) (insert e A) K := by
   have : ν.IsMulRightInvariant := RepFunctions.isMulRightInvariant_of_compactSpace ν
-  have hc : (#(C.vertexStar i j) : ℝ) ≤ 4 := by
-    norm_cast
-    rw [vertexStar_eq]
-    refine (card_union_le _ _).trans ?_
-    exact Nat.add_le_add card_le_two card_le_two
-  let σ := C.starSymmetry hw ν hi hj
-  refine σ.poincare_insert_of_smallSteps ν (C.rotate_transitive hi hj he)
-    hm (le_trans (by positivity) hK) h hn (L := Real.exp (β * ε)) ?_ ?_
-  · refine σ.smallSteps_of_action hβ hW hD hδ
-      ((mul_le_mul_of_nonneg_right hc hδ).trans hε) fun g ↦ ?_
-    obtain ⟨l, hl, hp, hh⟩ := hr g
-    refine ⟨l, hl, hp, fun t ht d hd x ↦ ?_⟩
-    change x⁻¹ * C.rotate i j d t x ∈ V
-    rcases mem_union.mp hd with ho | ht'
-    · have ht' := disjoint_left.mp (C.star_disjoint hi hj) ho
-      simpa [rotate, ho, ht', mul_assoc] using (hh t ht).1 x
-    · have ho := disjoint_right.mp (C.star_disjoint hi hj) ht'
-      simpa [rotate, ho, ht'] using (hh t ht).2
-  · refine le_trans ?_ hK
-    rw [show 16 * (n : ℝ) ^ 2 = 4 * (n : ℝ) ^ 2 * 4 by ring]
-    gcongr
+  obtain ⟨σ, ht, hc, hs⟩ := C.exists_smallStar hw ν hi hj hβ hW hD hδ hε hr
+  refine σ.poincare_insert_of_smallSteps ν (ht _ he) hm (le_trans (by positivity) hK) h hn hs ?_
+  refine le_trans ?_ hK
+  rw [show 16 * (n : ℝ) ^ 2 = 4 * (n : ℝ) ^ 2 * 4 by ring]
+  gcongr
 
 include hw in
 /-- **Gauge extension without loss.** Knowing the estimate on any three of the four links

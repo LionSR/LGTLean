@@ -358,16 +358,33 @@ theorem StripRatio.marginal_cut {i j l m : ℕ} (hi : i < M) (hj : j + k ≤ N)
 
 variable [ν.IsHaarMeasure]
 
-private theorem poincare_dualPath_of_sections {c : ℕ} (hq : 1 ≤ q)
+private theorem dualPath_of_sections {c : ℕ} (hq : 1 ≤ q)
     (hratio : C.Sections hw ν c q) :
-    W.Poincare (fun _ ↦ ν) (C.dualPath 0 M 0 N) (32 * (2 * c + 1 : ℝ) * q * r) := by
-  obtain ⟨p, hp, hbound, hinj, hinc, -, hs, hb⟩ := C.dualPath_scan ν hw le_rfl le_rfl 0 0
+    W.Poincare (fun _ ↦ ν) (C.dualPath 0 M 0 N) (32 * (2 * c + 1 : ℝ) * q * r) ∧
+    W.Tensorizes (fun _ ↦ ν) (C.dualPath 0 M 0 N)
+      (15360 * (2 * c + 1 : ℝ) * q * r * (1 + Real.log q) * (1 + Real.log r)) := by
+  obtain ⟨p, hp, hbound, hinj, hinc, hcut, hs, hb⟩ := C.dualPath_scan ν hw le_rfl le_rfl 0 0
   rw [← range_eq_Ico, ← range_eq_Ico] at hinj hinc
   simp only [Nat.sub_zero] at hbound
   have hc := C.section_marginalCut hw ν hq hratio p hbound hinj hinc
-  intro f
-  simpa only [Nat.cast_one] using W.energy_le_of_order_of_marginal (fun _ ↦ ν) _ p hp hq hc
-    (d := 1) (by decide) hs (zero_le_one.trans hw.one_le) hb f
+  constructor
+  · intro f
+    simpa only [Nat.cast_one] using W.energy_le_of_order_of_marginal (fun _ ↦ ν) _ p hp hq hc
+      (d := 1) (by decide) hs (zero_le_one.trans hw.one_le) hb f
+  simpa only [Nat.cast_one] using W.tensorizes_of_order_of_marginal (fun _ ↦ ν)
+    _ p hp hw.one_le hcut hq hc (d := 1) (by decide) hs le_rfl hb
+
+omit [ν.IsHaarMeasure] in
+private theorem strip_sections {c : ℕ} (hk : 0 < k) (hN : k ≤ N) (hc : 2 * k ≤ c)
+    (hratio : C.StripRatio hw ν k q) : C.Sections hw ν c q := by
+  intro m hm
+  obtain ⟨i, j, v, hi, hj, hlo, hhi, ha⟩ := straight_section (M := M) (m := m) hk hN (by omega)
+  refine ⟨i, i + 1, j, j + k, v, v + k, hi, hj, hlo, by omega, by omega,
+    (C.dualPath_subset_region hi hj).trans (C.strip_subset_dualPath hi hj), ?_, ?_⟩
+  · rintro ⟨l, t⟩ hp
+    simp only [mem_product, mem_range, Nat.Ico_succ_singleton, mem_singleton, mem_Ico] at hp ⊢
+    exact ha l t hp.1 hp.2
+  simpa only [RegionRatio, Nat.Ico_succ_singleton, PlanarChart.strip] using hratio i j hi hj
 
 /-- Finite scans only pay the original ratio `r` once. The other factor is the
 ratio `q` after averaging a strip of `k` faces. -/
@@ -375,15 +392,7 @@ theorem poincare_dualPath_of_stripRatio (hq : 1 ≤ q) (hk : 0 < k) (hN : k ≤ 
     (hratio : C.StripRatio hw ν k q) :
     W.Poincare (fun _ ↦ ν) (C.dualPath 0 M 0 N) (32 * (4 * k + 1 : ℝ) * q * r) := by
   rw [show (4 * (k : ℝ)) = 2 * ↑(2 * k) by push_cast; ring]
-  refine C.poincare_dualPath_of_sections hw ν hq ?_
-  intro m hm
-  obtain ⟨i, j, v, hi, hj, hlo, hhi, ha⟩ := straight_section hk hN hm
-  refine ⟨i, i + 1, j, j + k, v, v + k, hi, hj, hlo, by omega, hhi,
-    (C.dualPath_subset_region hi hj).trans (C.strip_subset_dualPath hi hj), ?_, ?_⟩
-  · rintro ⟨l, t⟩ hp
-    simp only [mem_product, mem_range, Nat.Ico_succ_singleton, mem_singleton, mem_Ico] at hp ⊢
-    exact ha l t hp.1 hp.2
-  simpa only [RegionRatio, Nat.Ico_succ_singleton, PlanarChart.strip] using hratio i j hi hj
+  exact (C.dualPath_of_sections hw ν hq (C.strip_sections hw ν hk hN le_rfl hratio)).1
 
 omit [ν.IsHaarMeasure] in
 private theorem column_sections (hN : N < k) (hratio : C.AreaRatio hw ν k q) :
@@ -426,20 +435,49 @@ private theorem column_sections (hN : N < k) (hratio : C.AreaRatio hw ν k q) :
   rw [Nat.add_sub_cancel_left, Nat.sub_zero]
   exact hl.le
 
-/-- A partition ratio valid above an area threshold gives a path bound uniform
-in both side lengths. Short columns are grouped into bundles of complete
-columns, long columns contain straight strips. -/
+/-- An area threshold gives both a Poincaré inequality and entropy
+tensorization on the dual path. Short columns are grouped into bundles
+of complete columns. Long columns contain suitable straight strips. -/
+theorem dualPath_of_areaRatio (hq : 1 ≤ q) (hk : 0 < k)
+    (hratio : C.AreaRatio hw ν k q) :
+    W.Poincare (fun _ ↦ ν) (C.dualPath 0 M 0 N) (32 * (6 * k + 1 : ℝ) * q * r) ∧
+    W.Tensorizes (fun _ ↦ ν) (C.dualPath 0 M 0 N)
+      (15360 * (6 * k + 1 : ℝ) * q * r * (1 + Real.log q) * (1 + Real.log r)) := by
+  rw [show (6 * (k : ℝ)) = 2 * ↑(3 * k) by push_cast; ring]
+  refine C.dualPath_of_sections hw ν hq ?_
+  rcases le_or_gt k N with hN | hN
+  · exact C.strip_sections hw ν hk hN (by omega) (hratio.strip C hw ν)
+  exact C.column_sections hw ν hN hratio
+
+/-- The variance part of `dualPath_of_areaRatio`. -/
 theorem poincare_dualPath_of_areaRatio (hq : 1 ≤ q) (hk : 0 < k)
     (hratio : C.AreaRatio hw ν k q) :
-    W.Poincare (fun _ ↦ ν) (C.dualPath 0 M 0 N) (32 * (6 * k + 1 : ℝ) * q * r) := by
-  rcases le_or_gt k N with hN | hN
-  · have hr := hw.one_le
-    exact (C.poincare_dualPath_of_stripRatio hw ν hq hk hN (hratio.strip C hw ν)).mono
-      (by gcongr; norm_num)
-  have h := C.poincare_dualPath_of_sections hw ν hq (C.column_sections hw ν hN hratio)
-  convert h using 1
-  push_cast
-  ring
+    W.Poincare (fun _ ↦ ν) (C.dualPath 0 M 0 N) (32 * (6 * k + 1 : ℝ) * q * r) :=
+  (C.dualPath_of_areaRatio hw ν hq hk hratio).1
+
+include hw in
+/-- A path entropy bound extends to all interior links. With small steps
+the extra term depends on the logarithm of the local plaquette ratio. -/
+theorem tensorizes_extend_of_smallStar {D : (E → G) → ℝ} {V : Set G} {K β c δ ε : ℝ}
+    {n : ℕ} (hβ : 0 ≤ β) (hW : ∀ x, W.val x = Real.exp (β * (c - D x)))
+    (hD : SmallChanges D V δ) (hδ : 0 ≤ δ) (hε : 4 * δ ≤ ε)
+    (hn : 0 < n) (hr : ∀ g : G, ∃ l : List G, l.length = n ∧ l.prod = g ∧
+      ∀ h ∈ l, (∀ x : G, x⁻¹ * h * x ∈ V) ∧ h⁻¹ ∈ V)
+    (hK : 0 ≤ K) (h : W.Tensorizes (fun _ ↦ ν) (C.dualPath 0 M 0 N) K) :
+    W.Tensorizes (fun _ ↦ ν) (C.region 0 M 0 N)
+      (K + (2 + 64 * (1 + 2 * Real.log (r ^ 2)) * n ^ 2 * 4 * Real.exp (β * ε)) * 2) := by
+  have h₁ := one_le_pow₀ hw.one_le (n := 2)
+  have hl := Real.log_nonneg h₁
+  have : ν.IsMulRightInvariant := RepFunctions.isMulRightInvariant_of_compactSpace ν
+  refine C.tensorizes_extend_dualPath ν le_rfl le_rfl hK (by positivity) h ?_
+  intro i j hi hj e he S hm F
+  obtain ⟨σ, ht, hc, hs⟩ := C.exists_smallStar hw ν hi hj hβ hW hD hδ hε hr
+  have hcut := C.cut_singleton hw le_rfl le_rfl (C.vertexStar_subset_region hi hj
+    le_rfl le_rfl (Nat.zero_le _) hi (Nat.zero_le _) hj he)
+  refine (σ.entropy_insert_of_smallSteps ν (ht e he) he hm h₁ hcut hn
+    (Real.exp_pos _).le hs F).trans (add_le_add le_rfl ?_)
+  apply mul_le_mul_of_nonneg_right _ (sum_nonneg fun _ _ ↦ W.entropy_nonneg _ _ _)
+  gcongr
 
 variable {u : G → ℝ} {s β c ε δ : ℝ} {V : Set G}
 

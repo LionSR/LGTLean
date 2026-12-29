@@ -4411,7 +4411,11 @@ The ground space on the torus is the line spanned by the square root of the weig
   Small rotations on a support of size `m` with `n` steps and partial ratio
   `L` cost `2 + 64 (1 + 2 log r) n² m L` times the sum of single-site
   entropies on the support for local ratio `r`
-  (`Symmetry.entropy_insert_of_smallSteps`).
+  (`Symmetry.entropy_insert_of_smallSteps`). On the planar dual path the
+  same averaged cuts give both entropy and variance estimates
+  (`PlanarChart.dualPath_of_areaRatio`). Small rotations complete the
+  rectangle with only an additive cost, since each link belongs to at most
+  two stars (`PlanarChart.tensorizes_extend_of_smallStar`).
 - Independent finite-volume estimates remain available in `Net/ConvolutionPower.lean`,
   `Net/ConditionalProjection.lean`, `Net/OverlapMixing.lean`, `Net/HeatBath.lean`,
   `Gauge/RectangleIntegration.lean` and `Gauge/PlanarChart.lean`. They include the

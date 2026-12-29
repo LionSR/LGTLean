@@ -423,13 +423,18 @@ theorem poincare_region (hi : i₁ ≤ M) (hj : j₁ ≤ N) (i₀ j₀ : ℕ) :
   rw [union_empty]
   exact (C.dualPath_estimates ν hw hi hj i₀ j₀).1
 
-include hw in
-/-- **Uniform planar entropy tensorization.** For strictly positive continuous densities,
-the entropy on the entire interior is bounded by the sum of the single-link entropies
-times `17920 r² (1 + log r)²`, independently of the rectangle and its boundary. -/
-theorem tensorizes_region (hi : i₁ ≤ M) (hj : j₁ ≤ N) (i₀ j₀ : ℕ) :
-    W.Tensorizes (fun _ ↦ ν) (C.region i₀ i₁ j₀ j₁)
-      (17920 * r ^ 2 * (1 + Real.log r) ^ 2) := by
+omit [ν.IsHaarMeasure] [IsTopologicalGroup G] in
+/-- Extend arbitrary entropy estimates from the path. Only the entropy
+increment for completing a star is needed, and every link is charged at
+most twice. -/
+theorem tensorizes_extend_dualPath (hi : i₁ ≤ M) (hj : j₁ ≤ N) {K L : ℝ}
+    (hK : 0 ≤ K) (hL : 0 ≤ L)
+    (h : W.Tensorizes (fun _ ↦ ν) (C.dualPath i₀ i₁ j₀ j₁) K)
+    (hinc : ∀ i j, i + 1 < M → j + 1 < N → ∀ e ∈ C.vertexStar i j,
+      ∀ S, C.vertexStar i j ⊆ insert e S → ∀ F,
+      W.entropy (fun _ ↦ ν) (insert e S) F ≤ W.entropy (fun _ ↦ ν) S F +
+        L * ∑ b ∈ C.vertexStar i j, W.entropy (fun _ ↦ ν) {b} F) :
+    W.Tensorizes (fun _ ↦ ν) (C.region i₀ i₁ j₀ j₁) (K + L * 2) := by
   let I := Ico i₀ (i₁ - 1) ×ˢ Ico j₀ (j₁ - 1)
   let U := fun b : ℕ × ℕ ↦ C.vertexStar b.1 b.2
   have hd (b) (hb : b ∈ I) : b.1 + 1 < M ∧ b.2 + 1 < N := by
@@ -439,19 +444,30 @@ theorem tensorizes_region (hi : i₁ ≤ M) (hj : j₁ ≤ N) (i₀ j₀ : ℕ) 
     obtain ⟨hi', hj'⟩ := hd b hb
     simp only [I, mem_product, mem_Ico] at hb
     exact C.vertexStar_subset_region hi' hj' hi hj hb.1.1 (by omega) hb.2.1 (by omega)
+  have ha := h.extend_of_increments hK (C.dualPath_subset_region hi hj) I U hsub hL
+    (fun b hb ↦ hinc b.1 b.2 (hd b hb).1 (hd b hb).2)
+    (D := 2) (fun e _ ↦ C.card_vertexStars_le_two I hd e) (by
+      intro S hp hclose
+      apply C.region_subset_of_dualPath hp
+      intro i j hil hir hjl hjr
+      exact hclose (i, j) (by simp [I]; omega))
+  simpa only [Nat.cast_ofNat] using ha
+
+include hw in
+/-- **Uniform planar entropy tensorization.** For strictly positive continuous densities,
+the entropy on the entire interior is bounded by the sum of the single-link entropies
+times `17920 r² (1 + log r)²`, independently of the rectangle and its boundary. -/
+theorem tensorizes_region (hi : i₁ ≤ M) (hj : j₁ ≤ N) (i₀ j₀ : ℕ) :
+    W.Tensorizes (fun _ ↦ ν) (C.region i₀ i₁ j₀ j₁)
+      (17920 * r ^ 2 * (1 + Real.log r) ^ 2) := by
   have hl := Real.log_nonneg hw.one_le
   have h := (C.dualPath_estimates ν hw hi hj i₀ j₀).2
-  refine (h.extend (by positivity) (C.dualPath_subset_region hi hj) I U hsub
-    (K' := 1280 * r ^ 2 * (1 + 2 * Real.log r)) (by positivity)
-    (fun b hb ↦ C.tensorizes_vertexStar hw ν (hd b hb).1 (hd b hb).2)
-    (fun b hb _ he _ hm ↦ C.entropy_insert_of_vertexStar hw ν (hd b hb).1 (hd b hb).2 he hm)
-    (D := 2) (fun e _ ↦ C.card_vertexStars_le_two I hd e) ?_).mono ?_
-  · intro S hp hclose
-    apply C.region_subset_of_dualPath hp
-    intro i j hil hir hjl hjr
-    exact hclose (i, j) (by simp [I]; omega)
-  · push_cast
-    nlinarith only [_root_.sq_nonneg (r * Real.log r)]
+  refine (C.tensorizes_extend_dualPath ν hi hj (by positivity)
+    (L := 1280 * r ^ 2 * (1 + 2 * Real.log r)) (by positivity) h ?_).mono ?_
+  · intro i j hi' hj' e he S hm F
+    exact (C.entropy_insert_of_vertexStar hw ν hi' hj' he hm F).trans
+      (add_le_add le_rfl (C.tensorizes_vertexStar hw ν hi' hj' F))
+  · nlinarith only [_root_.sq_nonneg (r * Real.log r)]
 
 /-! ### Beyond the heat bath -/
 
