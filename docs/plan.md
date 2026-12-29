@@ -4459,6 +4459,13 @@ The ground space on the torus is the line spanned by the square root of the weig
   `HeatBath.Landscape.tendsto_log_gap`, `tendsto_log_entropyRate`).
   The prefactors can depend on volume and the slack in the exponent.
   The entropy step uses `Weight.Poincare.tensorizes_of_cuts`.
+- On products of circles, an action with a first harmonic on each slice
+  has connected slice sublevels. At fixed volume the optimal gradient gap
+  and log-Sobolev rate have the same activation energy `D` whenever the
+  action is nonconstant. Smooth cutoffs localize the sublevel component.
+  Tests constant on connected parts of level sets suffice for the upper
+  bound (`Net/AngularDepth.lean`, `FirstHarmonic.tendsto_log_gradient_gap`,
+  `FirstHarmonic.tendsto_log_gradient_entropy`).
 - Independent finite-volume estimates remain available in `Net/ConvolutionPower.lean`,
   `Net/ConditionalProjection.lean`, `Net/OverlapMixing.lean`, `Net/HeatBath.lean`,
   `Gauge/RectangleIntegration.lean` and `Gauge/PlanarChart.lean`. They include the

@@ -1994,6 +1994,7 @@ import LGTLean.Net.AncillaFermions
 import LGTLean.Net.AncillaLoops
 import LGTLean.Net.AngleConcentration
 import LGTLean.Net.AngleMonotone
+import LGTLean.Net.AngularDepth
 import LGTLean.Net.AngularGradient
 import LGTLean.Net.ApproximateEigenvector
 import LGTLean.Net.AssociatedSpins
