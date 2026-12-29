@@ -359,6 +359,7 @@ import LGTLean.Examples.IsingBoundary.BlockSpin
 import LGTLean.Examples.IsingBoundary.BlockTime
 import LGTLean.Examples.IsingBoundary.Bonds
 import LGTLean.Examples.IsingBoundary.BoxRelabel
+import LGTLean.Examples.IsingBoundary.ChainComparison
 import LGTLean.Examples.IsingBoundary.ChargeBound
 import LGTLean.Examples.IsingBoundary.Congestion
 import LGTLean.Examples.IsingBoundary.Criterion
@@ -960,6 +961,7 @@ import LGTLean.Examples.Z2Square.CircuitFidelity
 import LGTLean.Examples.Z2Square.ClassicalModel
 import LGTLean.Examples.Z2Square.ConfigTrace
 import LGTLean.Examples.Z2Square.CriticalPoint
+import LGTLean.Examples.Z2Square.CriticalUpperBound
 import LGTLean.Examples.Z2Square.DualDecay
 import LGTLean.Examples.Z2Square.DualFourier
 import LGTLean.Examples.Z2Square.Duality
@@ -1141,6 +1143,7 @@ import LGTLean.Gauge.Lattices.TorusFoldingPlane
 import LGTLean.Gauge.Lattices.TorusIsoperimetry
 import LGTLean.Gauge.Lattices.TorusRectangleArea
 import LGTLean.Gauge.Lattices.TorusSublattices
+import LGTLean.Gauge.Lattices.TorusTraversal
 import LGTLean.Gauge.Lattices.TorusWalls
 import LGTLean.Gauge.Leafless
 import LGTLean.Gauge.Link

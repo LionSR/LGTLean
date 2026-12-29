@@ -1,0 +1,261 @@
+/-
+Copyright (c) 2026 LGTLean contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: LGTLean contributors
+-/
+import LGTLean.Examples.IsingBoundary.FieldBulk
+import LGTLean.Gauge.Lattices.TorusTraversal
+import LGTLean.Net.IsingEdgeMode
+import LGTLean.Net.IsingTwoCopies
+
+/-!
+# Comparing a square torus with one open chain
+
+Fix a site `x` of the torus. Give every site a longitudinal field `u > 0`.
+Deleting this field at `x` in a trial state loses exactly `u` times its
+magnetization at `x`. The two-copy inequality shows that for a ground state
+this loss pays for adding either sign of the field at the end of an open
+chain through every site of the torus, with all other bonds deleted. The end mode on this chain
+then gives an explicit lower bound on the magnetization at `x`.
+
+We use the conventions of `LGT.Ising.Boundary.fieldDensity`. In particular
+the transverse field is `b` and the ferromagnetic bond coupling is `a`.
+-/
+
+open Filter Topology Matrix Finset
+
+noncomputable section
+
+namespace LGT.Ising.Boundary
+
+open GroupElement Z2 FieldResponse TwoCopies
+
+variable {L : ℕ} [NeZero L] {a b u : ℝ}
+
+local notation "ℤ₂" => Multiplicative (ZMod 2)
+local notation "V" => Fin 2 → ZMod L
+local notation "𝕌" => (Fin 2 → ZMod L) → ℤ₂
+local notation "𝔼" => (Fin 2 → ZMod L) × Fin 2
+local notation "𝕄" => isHermitian_twistedMatrix (l := L) (fun _ ↦ 1) a b
+local notation "ℍ" => isHermitian_addField (𝕄) spinTotal u
+
+private def flip (p : V) : 𝕌 := flipSpin p 1
+
+omit [NeZero L] in
+private theorem flip_mul (p : V) (U : 𝕌) : U * flip p = flipSpin p U := by
+  ext x
+  by_cases hx : x = p
+  · subst x
+    simp [flip, flipSpin, mul_comm]
+  · simp [flip, flipSpin, Function.update_of_ne hx]
+
+private theorem flip_sq (p : V) : flip p * flip p = 1 := by
+  rw [flip_mul, flip, flipSpin_flipSpin]
+
+private def spin (p : V) : 𝕌 →* ℤˣ where
+  toFun U := signEquiv (U p)
+  map_one' := show signEquiv 1 = 1 by decide
+  map_mul' U W := signEquiv_mul (U p) (W p)
+
+omit [NeZero L] in
+private theorem separates : TwoCopies.Separates (𝕌) := by
+  intro U W h
+  by_contra! h'
+  exact h (funext fun x ↦ signEquiv.injective (h' (spin x)))
+
+private def bond (e : 𝔼) (U : 𝕌) : ℝ :=
+  signR (U e.1) * signR (U (e.1 + Pi.single e.2 1))
+
+private def interaction : (𝔼) ⊕ (V) → (𝕌) →* ℤˣ
+  | .inl e => spin e.1 * spin (e.1 + Pi.single e.2 1)
+  | .inr p => spin p
+
+omit [NeZero L] in
+private theorem bond_sign (e : 𝔼) (U : 𝕌) :
+    sgnR (interaction (.inl e) U) = bond e U := by
+  simp [interaction, spin, sgnR, bond, signR]
+
+omit [NeZero L] in
+private theorem site_sign (p : V) (U : 𝕌) :
+    sgnR (interaction (.inr p) U) = signR (U p) := rfl
+
+private def offset (L : ℕ) [NeZero L] (a b : ℝ) : ℝ :=
+  -(b * Fintype.card (Fin 2 → ZMod L)) - a * Fintype.card ((Fin 2 → ZMod L) × Fin 2)
+
+private theorem full_apply (a b u : ℝ) (g : 𝕌 → ℝ) (U : 𝕌) :
+    (addField (periodicMatrix L a b) spinTotal u *ᵥ g) U =
+      (offset L a b + a * ∑ e, bond e U + u * spinTotal U) * g U +
+        b * ∑ i, g (U * flip i) := by
+  rw [addField, add_mulVec, Pi.add_apply, smul_mulVec, Pi.smul_apply, smul_eq_mul, mulVec_diagonal,
+    periodicMatrix, twistedMatrix_mulVec_real]
+  simp only [isingPotential, show sgnR 1 = 1 by simp [sgnR], one_mul, sum_sub_distrib,
+    sum_const, card_univ, nsmul_eq_mul, flip_mul, offset, bond]
+  ring
+
+private theorem full_action (a b u : ℝ) :
+    HasAction (addField (periodicMatrix L a b) spinTotal u) flip (fun _ ↦ b)
+      interaction (Sum.elim (fun _ ↦ a) (fun _ ↦ u)) (offset L a b) := by
+  intro g U
+  rw [full_apply, Fintype.sum_sum_type]
+  simp only [Sum.elim_inl, Sum.elim_inr, bond_sign, site_sign, ← sum_mul, ← mul_sum, spinTotal]
+  ring
+
+private theorem point_action {M : Matrix (𝕌) (𝕌) ℝ}
+    {J : (𝔼) → ℝ} {K : (V) → ℝ} {c : ℝ}
+    (h : HasAction M flip (fun _ ↦ b) interaction (Sum.elim J K) c)
+    (x : V) (t : ℝ) :
+    HasAction (addField M (fun U ↦ signR (U x)) t) flip (fun _ ↦ b)
+      interaction (Sum.elim J (fun y ↦ K y + if y = x then t else 0)) c := by
+  intro g U
+  rw [addField, add_mulVec, Pi.add_apply, smul_mulVec, Pi.smul_apply, smul_eq_mul, mulVec_diagonal,
+    h, Fintype.sum_sum_type, Fintype.sum_sum_type]
+  simp only [Sum.elim_inl, Sum.elim_inr, add_mul, sum_add_distrib, ite_mul, zero_mul,
+    sum_ite_eq', mem_univ, ↓reduceIte, site_sign]
+  ring
+
+open TorusTraversal
+
+private def lineBonds (x : V) : Finset (𝔼) :=
+  (range (L ^ 2 - 1)).image (fun j ↦ (site x j, direction L 2 j))
+
+private def linePotential (x : V) (U : 𝕌) : ℝ := ∑ e ∈ lineBonds x, bond e U
+
+private def lineMatrix (x : V) (a b : ℝ) : Matrix (𝕌) (𝕌) ℝ :=
+  addField (periodicMatrix L 0 b) (linePotential x) a
+
+private theorem line_apply (x : V) (a b : ℝ) (g : 𝕌 → ℝ) (U : 𝕌) :
+    (lineMatrix x a b *ᵥ g) U = (offset L 0 b + a * linePotential x U) * g U +
+      b * ∑ i, g (U * flip i) := by
+  have hh := full_apply 0 b 0 g U
+  simp only [addField, zero_smul, add_zero, zero_mul] at hh
+  rw [lineMatrix, addField, add_mulVec, Pi.add_apply, smul_mulVec, Pi.smul_apply, smul_eq_mul,
+    mulVec_diagonal, hh]
+  ring
+
+private theorem line_action (x : V) (a b : ℝ) :
+    HasAction (lineMatrix x a b) flip (fun _ ↦ b)
+      interaction (Sum.elim (fun e ↦ if e ∈ lineBonds x then a else 0) (fun _ ↦ 0))
+        (offset L 0 b) := by
+  intro g U
+  rw [line_apply, Fintype.sum_sum_type]
+  simp only [Sum.elim_inl, Sum.elim_inr, bond_sign, zero_mul, sum_const_zero, add_zero,
+    ite_mul, ← sum_filter, filter_mem_eq_inter, univ_inter, ← sum_mul, ← mul_sum, linePotential]
+  ring
+
+private def lineSpin (x : V) (j : ℕ) (U : 𝕌) := signR (U (site x j))
+
+private theorem isChain (x : V) (a b : ℝ) :
+    EdgeMode.IsChain (lineMatrix x a b) flip (site x) (lineSpin x) (L ^ 2 - 1)
+      a b (offset L 0 b) := by
+  refine ⟨site_inj x, flip_sq, ?_, ?_, ?_⟩
+  · intro j _ U
+    exact unit_sq (signEquiv (U (site x j)))
+  · intro j _ i U
+    rw [lineSpin, flip_mul, flipSpin, lineSpin]
+    split_ifs with he
+    · subst i
+      rw [Function.update_self, signR_ofAdd_mul]
+    · rw [Function.update_of_ne (Ne.symm he)]
+  · intro g U
+    rw [line_apply, linePotential, lineBonds, sum_image]
+    · congr 4
+      refine sum_congr rfl fun j hj ↦ ?_
+      rw [bond, lineSpin, lineSpin, site_succ x (by have := mem_range.mp hj; omega)]
+    · intro i hi j hj he
+      exact site_inj x (mem_range.mp hi).le (mem_range.mp hj).le (congrArg Prod.fst he)
+
+private theorem field_transfer (x : V) (ha : 0 ≤ a) (hb : 0 ≤ b) (hu : 0 ≤ u) {i : 𝕌}
+    (hi : ∀ k, (ℍ).eigenvalues k ≤ (ℍ).eigenvalues i)
+    {v : ℝ} (hv : ∀ g, form (lineMatrix x a b) g ≤ v * ∑ U, g U ^ 2)
+    {t : ℝ} (ht : |t| = u) (g : 𝕌 → ℝ) :
+    form (addField (lineMatrix x a b) (lineSpin x 0) t) g ≤
+      (v + u * (∑ U, signR (U x) * ((ℍ).eigenfunction i U) ^ 2)) * ∑ U, g U ^ 2 := by
+  let f := (ℍ).eigenfunction i
+  have hf : ∑ U, f U ^ 2 = 1 := by
+    simpa only [f, sq, ite_true] using (ℍ).sum_eigenfunction_mul i i
+  have hs : lineSpin x 0 = fun U ↦ signR (U x) := by
+    funext U
+    simp only [lineSpin, site_zero]
+  rw [hs]
+  have hM := full_action (L := L) a b u
+  have hN := line_action x a b
+  refine TwoCopies.response_le separates (point_action hM x (-u)) (point_action hN x t)
+    hM hN flip_sq (fun _ ↦ hb) ?_ hf rfl ?_ hv g
+  · rintro (e | y) ε
+    · simp only [Sum.elim_inl]
+      apply abs_le.mpr
+      refine ⟨?_, le_rfl⟩
+      rcases Int.units_eq_one_or ε with rfl | rfl <;> split_ifs <;> simp [sgnR] <;> linarith
+    · by_cases he : y = x
+      · have hv' : |sgnR ε| = 1 := by
+          rcases Int.units_eq_one_or ε with rfl | rfl <;> simp [sgnR]
+        simp [he, abs_mul, hv', ht]
+      · simp [he, abs_of_nonneg hu]
+  · intro w
+    rw [form_addField _ (-u) f, show form (addField (periodicMatrix L a b) spinTotal u) f =
+      (ℍ).eigenvalues i from top_form _ _]
+    have hc := form_le_max (ℍ) hi w
+    dsimp only [f]
+    linarith only [hc]
+
+/-- For every site of the periodic square, a field of strength `u` times its ground
+state magnetization exceeds the response bound from a single open chain. The error
+is explicit even when `u` depends on the side length. -/
+theorem site_magnetization_ge (x : V) (hb : 0 ≤ b) (hba : b < a) (hu : 0 ≤ u) {i : 𝕌}
+    (hi : ∀ k, (ℍ).eigenvalues k ≤ (ℍ).eigenvalues i) :
+    u * √(1 - (b / a) ^ 2) - b * (b / a) ^ (L ^ 2 - 1) ≤
+      u * (∑ U, signR (U x) * ((ℍ).eigenfunction i U) ^ 2) := by
+  have ha := hb.trans_lt hba
+  have hN : (lineMatrix x a b).IsHermitian :=
+    isHermitian_addField (isHermitian_twistedMatrix (fun _ ↦ 1) 0 b) _ _
+  obtain ⟨j, _, hj⟩ := exists_max_image univ hN.eigenvalues univ_nonempty
+  have htop := form_le_max hN (i := j) (fun k ↦ hj k (mem_univ k))
+  have hg : ∑ U, hN.eigenfunction j U ^ 2 = 1 := by
+    simpa only [sq, ite_true] using hN.sum_eigenfunction_mul j j
+  exact EdgeMode.response (isChain x a b) (div_mul_cancel₀ _ ha.ne') (div_nonneg hb ha.le)
+    ((div_le_one ha).mpr hba.le) hb hg (hN.mulVec_eigenfunction j)
+    (field_transfer x ha.le hb hu hi htop (abs_of_nonneg hu))
+    (field_transfer x ha.le hb hu hi htop ((abs_neg u).trans (abs_of_nonneg hu)))
+
+/-- **Magnetization on a square torus.** The finite-size error in the field times
+the magnetization density decreases exponentially in the number of sites. -/
+theorem fieldDensity_ge (hb : 0 ≤ b) (hba : b < a) (hu : 0 ≤ u) {i : 𝕌}
+    (hi : ∀ k, (ℍ).eigenvalues k ≤ (ℍ).eigenvalues i) :
+    u * √(1 - (b / a) ^ 2) - b * (b / a) ^ (L ^ 2 - 1) ≤ u * fieldDensity L a b u i := by
+  have hp := NeZero.pos L
+  have ht := sum_le_sum (s := univ) (fun x _ ↦ site_magnetization_ge x hb hba hu hi)
+  rw [sum_const, card_univ, nsmul_eq_mul, ← mul_sum, sum_comm] at ht
+  have hc : (Fintype.card (V) : ℝ) = (L : ℝ) ^ 2 := by simp [ZMod.card]
+  rw [hc, mul_comm ((L : ℝ) ^ 2)] at ht
+  rw [fieldDensity, ← mul_div_assoc, le_div_iff₀ (by positivity)]
+  simpa only [spinTotal, sum_mul] using ht
+
+/-- Below unit transverse-to-bond ratio the order persists as the field decreases
+to zero after the thermodynamic limit. -/
+theorem residual_of_lt (hb : 0 ≤ b) (hba : b < a) : ResidualOrder a b := by
+  have ha := hb.trans_lt hba
+  have hq := div_nonneg hb ha.le
+  have hq' := (div_lt_one ha).mpr hba
+  have hs : 0 < 1 - (b / a) ^ 2 := by nlinarith
+  let m := √(1 - (b / a) ^ 2) / 2
+  have hm : 0 < m := by dsimp [m]; positivity
+  refine ⟨m, hm, ?_⟩
+  filter_upwards [self_mem_nhdsWithin] with u hu
+  change 0 < u at hu
+  have ht : Tendsto (fun n : ℕ ↦ b * (b / a) ^ ((2 * n + 1) ^ 2 - 1)) atTop (𝓝 0) := by
+    have hlim : Tendsto (fun n : ℕ ↦ (2 * n + 1) ^ 2 - 1) atTop atTop := by
+      refine tendsto_atTop_mono (f := id) (fun n ↦ ?_) tendsto_id
+      have h : n + 1 ≤ (2 * n + 1) ^ 2 := by nlinarith
+      exact Nat.le_sub_one_of_lt h
+    simpa using ((tendsto_pow_atTop_nhds_zero_of_lt_one hq hq').comp hlim).const_mul b
+  apply Eventually.frequently
+  filter_upwards [ht.eventually_lt_const (mul_pos hu hm)] with n hn
+  let A := isHermitian_addField
+    (isHermitian_twistedMatrix (l := 2 * n + 1) (fun _ ↦ 1) a b) spinTotal u
+  obtain ⟨j, hj⟩ := Finite.exists_max A.eigenvalues
+  refine ⟨j, hj, le_of_mul_le_mul_left ?_ hu⟩
+  have hh := fieldDensity_ge hb hba hu.le hj
+  dsimp only [m] at *
+  linarith only [hn, hh]
+
+end LGT.Ising.Boundary
