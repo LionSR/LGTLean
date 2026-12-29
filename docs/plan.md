@@ -4589,6 +4589,12 @@ The ground space on the torus is the line spanned by the square root of the weig
   realizes consecutive vertices by paths of length at most three,
   using each physical link in at most two paths in total. The result
   prescribes the starting vertex. No degree bound is needed.
+- `Gauge/PhaseRouting.lean` adds a chain of auxiliary circle links
+  and projects it along those routes. `Lattice.phaseField_routePhase`
+  and `mean_routePhase` conserve the vertex phases and Haar reference
+  law. `SpanningOrder.flat` identifies the raw marginal and
+  `SpanningOrder.transfer` projects an entropy inequality back to the
+  physical graph with at most threefold link counts and overlap.
 - Independent finite-volume estimates remain available in `Net/ConvolutionPower.lean`,
   `Net/ConditionalProjection.lean`, `Net/OverlapMixing.lean`, `Net/HeatBath.lean`,
   `Gauge/RectangleIntegration.lean` and `Gauge/PlanarChart.lean`. They include the
