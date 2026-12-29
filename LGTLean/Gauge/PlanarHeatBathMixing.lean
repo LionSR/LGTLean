@@ -7,10 +7,10 @@ import LGTLean.Gauge.PlanarHeatBathGap
 import LGTLean.Gauge.PlanarStrip
 
 /-!
-# Shortening the mixing length by averaging strips
+# Shortening the mixing length by averaging rectangles
 
-Along the dual path any sufficiently long interval contains a straight strip.
-Integrating the interior links of such a strip reduces the interaction across
+Along the dual path any sufficiently long interval contains a straight strip
+or several complete columns. Integrating the rectangle reduces the interaction across
 the cut to its boundary partition function. Thus only the short-window scan
 pays the original plaquette ratio. The length of the window depends instead
 on the much smaller ratio for the *averaged* strip. In particular, if every
@@ -67,6 +67,15 @@ theorem strip_subset_dualPath {i j : ℕ} (hi : i < M) (hj : j + k ≤ N) :
   · exact C.h_mem_dualPath (by omega) (by omega) (by omega) (by omega)
   · omega
 
+private theorem two_incident {i j l t : ℕ} {e : E} (he : e ∈ C.region i l j t) :
+    ∃ p ∈ Ico i l ×ˢ Ico j t, ∃ q ∈ Ico i l ×ˢ Ico j t,
+      p ≠ q ∧ e ∈ C.face p ∧ e ∈ C.face q := by
+  rcases C.exists_of_mem_region he with ⟨r, v, h, rfl⟩ | ⟨r, v, h, rfl⟩
+  · refine ⟨(r, v - 1), ?_, (r, v), ?_, ?_, ?_, ?_⟩ <;>
+      simp [face, Nat.sub_add_cancel (show 1 ≤ v by omega)] <;> omega
+  · refine ⟨(r - 1, v), ?_, (r, v), ?_, ?_, ?_, ?_⟩ <;>
+      simp [face, Nat.sub_add_cancel (show 1 ≤ r by omega)] <;> omega
+
 private theorem face_of_strip {i j : ℕ} (hi : i < M) (hj : j + k ≤ N)
     {p : ℕ × ℕ} (hp : p ∈ range M ×ˢ range N) {e : E} (he : e ∈ C.strip i j k)
     (hf : e ∈ C.face p) : p ∈ ({i} : Finset ℕ) ×ˢ Ico j (j + k) := by
@@ -88,6 +97,23 @@ def StripRatio (k : ℕ) (q : ℝ) : Prop :=
       (∏ b ∈ ({i} : Finset ℕ) ×ˢ Ico j (j + k), C.factor hw b) x ∧
       resample (fun _ ↦ ν) (C.strip i j k)
       (∏ b ∈ ({i} : Finset ℕ) ×ˢ Ico j (j + k), C.factor hw b) x ≤ q * l
+
+/-- A uniform bound on the ratio of partition functions for one rectangle. -/
+def RegionRatio (i₀ i₁ j₀ j₁ : ℕ) (q : ℝ) : Prop :=
+  ∃ l : ℝ, 0 < l ∧ ∀ x, l ≤ resample (fun _ ↦ ν) (C.region i₀ i₁ j₀ j₁)
+    (∏ b ∈ Ico i₀ i₁ ×ˢ Ico j₀ j₁, C.factor hw b) x ∧
+    resample (fun _ ↦ ν) (C.region i₀ i₁ j₀ j₁)
+    (∏ b ∈ Ico i₀ i₁ ×ˢ Ico j₀ j₁, C.factor hw b) x ≤ q * l
+
+/-- Ratio bound for every rectangle containing at least `k` faces. -/
+def AreaRatio (k : ℕ) (q : ℝ) : Prop :=
+  ∀ i₀ i₁ j₀ j₁, i₁ ≤ M → j₁ ≤ N → k ≤ (i₁ - i₀) * (j₁ - j₀) →
+    C.RegionRatio hw ν i₀ i₁ j₀ j₁ q
+
+theorem AreaRatio.strip (h : C.AreaRatio hw ν k q) : C.StripRatio hw ν k q := by
+  intro i j hi hj
+  simpa only [RegionRatio, Nat.Ico_succ_singleton, PlanarChart.strip] using h i (i + 1) j (j + k)
+    hi hj (by simp)
 
 omit [IsTopologicalGroup G] [Group G] in
 private theorem cut_of_bundle {I T : Finset (ℕ × ℕ)} (ht : T ⊆ I)
@@ -129,21 +155,41 @@ private theorem cut_of_bundle {I T : Finset (ℕ × ℕ)} (ht : T ⊆ I)
   exact ⟨mul_le_mul_of_nonneg_left (hb x).1 (mul_pos (hF₀ x) (hH₀ x)).le,
     mul_le_mul_of_nonneg_left (hb x).2 (mul_pos (hF₀ x) (hH₀ x)).le⟩
 
-private theorem strip_marginalCut (hq : 1 ≤ q) (hk : 0 < k) (hN : k ≤ N)
-    (hratio : C.StripRatio hw ν k q) (p : E → ℕ)
+private def Sections (c : ℕ) (q : ℝ) : Prop :=
+  ∀ m, m + c < M * N →
+    ∃ i₀ i₁ j₀ j₁ v u : ℕ, i₁ ≤ M ∧ j₁ ≤ N ∧ m ≤ v ∧ v < u ∧ u ≤ m + c ∧
+      C.dualPath i₀ i₁ j₀ j₁ ⊆ C.dualPath 0 M 0 N ∧
+      (∀ p ∈ range M ×ˢ range N, p ∈ Ico i₀ i₁ ×ˢ Ico j₀ j₁ ↔
+        v ≤ faceIndex 0 N p ∧ faceIndex 0 N p < u) ∧
+      C.RegionRatio hw ν i₀ i₁ j₀ j₁ q
+
+private theorem resample_dualPath [ν.IsHaarMeasure] {i₀ i₁ j₀ j₁ : ℕ}
+    (hi : i₁ ≤ M) (hj : j₁ ≤ N) :
+    let F := ∏ b ∈ Ico i₀ i₁ ×ˢ Ico j₀ j₁, C.factor hw b
+    resample (fun _ ↦ ν) (C.dualPath i₀ i₁ j₀ j₁) F =
+      resample (fun _ ↦ ν) (C.region i₀ i₁ j₀ j₁) F := by
+  obtain ⟨u, hu, hoff, he⟩ := C.factorization hw (i₀ := i₀) (j₀ := j₀) hi hj
+  have h := congrArg Weight.val (C.marginal_dualPath ν hw hi hj i₀ j₀)
+  simp only [Weight.marginal, he, resample_mul _ hoff,
+    resample_mul _ (hoff.subset (C.dualPath_subset_region hi hj))] at h
+  ext x
+  exact mul_left_cancel₀ (hu x).ne' (DFunLike.congr_fun h x)
+
+private theorem section_marginalCut [ν.IsHaarMeasure] {d : ℕ} (hq : 1 ≤ q)
+    (hratio : C.Sections hw ν d q) (p : E → ℕ)
     (hp : ∀ e ∈ C.dualPath 0 M 0 N, p e < M * N)
     (hinj : Set.InjOn (faceIndex 0 N) ↑(range M ×ˢ range N))
     (hinc : ∀ b ∈ range M ×ˢ range N, ∀ e ∈ C.dualPath 0 M 0 N, e ∈ C.face b →
       faceIndex 0 N b ≤ p e ∧ p e ≤ faceIndex 0 N b + 1) (m : ℕ) :
     let A := C.dualPath 0 M 0 N
     W.MarginalCut (fun _ ↦ ν) A (A.filter fun e ↦ m ≤ p e)
-      (A.filter fun e ↦ m + 2 * k ≤ p e) q := by
+      (A.filter fun e ↦ m + d ≤ p e) q := by
   let A := C.dualPath 0 M 0 N
   let I := range M ×ˢ range N
   dsimp only
-  by_cases hm : m + 2 * k < M * N
+  by_cases hm : m + d < M * N
   case neg =>
-    have he : (A.filter fun e ↦ m + 2 * k ≤ p e) = ∅ := by
+    have he : (A.filter fun e ↦ m + d ≤ p e) = ∅ := by
       refine eq_empty_of_forall_notMem fun e h ↦ ?_
       obtain ⟨he, hle⟩ := mem_filter.mp h
       exact hm (hle.trans_lt (hp _ he))
@@ -156,34 +202,24 @@ private theorem strip_marginalCut (hq : 1 ≤ q) (hk : 0 < k) (hN : k ≤ N)
     change 1 * U.val x ≤ U.val x ∧ U.val x ≤ q * (1 * U.val x)
     rw [one_mul]
     exact ⟨le_rfl, le_mul_of_one_le_left (U.pos x).le hq⟩
-  obtain ⟨i, j, v, hi, hj, hlo, hhi, ha⟩ := straight_section hk hN hm
-  let T := ({i} : Finset ℕ) ×ˢ Ico j (j + k)
+  obtain ⟨i₀, i₁, j₀, j₁, v, u, hi, hj, hlo, hvu, hhi, hsub, ha, hr⟩ := hratio m hm
+  let T := Ico i₀ i₁ ×ˢ Ico j₀ j₁
   let S := A.filter fun e ↦ v + 1 ≤ p e
-  let J := C.strip i j k
+  let J := C.dualPath i₀ i₁ j₀ j₁
   have hT : T ⊆ I := by
-    rintro ⟨l, t⟩ h
-    simp only [T, I, mem_product, mem_singleton, mem_Ico, mem_range] at h ⊢
+    intro b h
+    simp only [T, I, mem_product, mem_Ico, mem_range] at h ⊢
     omega
-  have hJ (e : E) (he : e ∈ J) : e ∈ A ∧ v < p e ∧ p e < v + k := by
-    rcases C.exists_of_mem_region he with ⟨l, t, ht, rfl⟩ | ⟨l, t, ht, rfl⟩
-    · have hli : l = i := by omega
-      subst l
-      have h' : C.h i t ∈ A := C.h_mem_dualPath (by omega) hi (by omega) (by omega)
-      refine ⟨h', ?_⟩
-      have ht₁ : (i, t - 1) ∈ I := by simp [I]; omega
-      have ht₂ : (i, t) ∈ I := by simp [I]; omega
-      have h₁ := hinc _ ht₁ _ h' ((C.h_mem_face hi (by omega) (by omega) hi (by omega)).mpr
-        ⟨rfl, Or.inr (by omega)⟩)
-      have h₂ := hinc _ ht₂ _ h' ((C.h_mem_face hi (by omega) (by omega) hi (by omega)).mpr
-        ⟨rfl, Or.inl rfl⟩)
-      have ha₁ := (ha i (t - 1) hi (by omega)).mp (by omega)
-      have ha₂ := (ha i t hi (by omega)).mp (by omega)
-      have hne : faceIndex 0 N (i, t) ≠ faceIndex 0 N (i, t - 1) := fun h ↦ by
-        have hh := congrArg Prod.snd (hinj ht₂ ht₁ h)
-        dsimp at hh
-        omega
-      omega
-    · omega
+  have hJ (e : E) (he : e ∈ J) : e ∈ A ∧ v < p e ∧ p e < u := by
+    obtain ⟨b, hb, b', hb', hne, h₁, h₂⟩ := C.two_incident
+      (C.dualPath_subset_region hi hj he)
+    have he' := hsub he
+    have h₃ := hinc b (hT hb) e he' h₁
+    have h₄ := hinc b' (hT hb') e he' h₂
+    have h₅ := (ha b (hT hb)).mp hb
+    have h₆ := (ha b' (hT hb')).mp hb'
+    have h₇ : faceIndex 0 N b ≠ faceIndex 0 N b' := fun h ↦ hne (hinj (hT hb) (hT hb') h)
+    exact ⟨he', by omega⟩
   have hs : J ⊆ S := fun _ he ↦ mem_filter.mpr ⟨(hJ _ he).1, (hJ _ he).2.1⟩
   refine ⟨S, J, ?_, ?_, ?_, ?_⟩
   · intro e he
@@ -197,18 +233,17 @@ private theorem strip_marginalCut (hq : 1 ≤ q) (hk : 0 < k) (hN : k ≤ N)
     have := (hJ _ he).2.2
     have := (mem_filter.mp h).2
     omega
-  · obtain ⟨l, hl, hb⟩ := hratio i j hi hj
-    obtain ⟨u, hu, hoff, he⟩ := C.factorization hw (i₀ := 0) (j₀ := 0) le_rfl le_rfl
+  · obtain ⟨l, hl, hb⟩ := hr
+    rw [← C.resample_dualPath hw ν hi hj] at hb
+    obtain ⟨f, hu, hoff, he⟩ := C.factorization hw (i₀ := 0) (j₀ := 0) le_rfl le_rfl
     rw [← range_eq_Ico, ← range_eq_Ico] at he
     refine cut_of_bundle ν hT (filter_subset _ _) hs hu
       (hoff.subset (C.dualPath_subset_region le_rfl le_rfl)) he
       (fun _ _ _ ↦ hw.pos _) ?_ hl hb
     rintro ⟨l, t⟩ ht
     obtain ⟨hb, hn⟩ := mem_sdiff.mp ht
-    have hlt := hb
-    simp only [I, T, mem_product, mem_singleton, mem_Ico, mem_range] at hlt hn
-    have h := mt (ha l t hlt.1 hlt.2).mpr hn
-    rcases show faceIndex 0 N (l, t) < v ∨ v + k ≤ faceIndex 0 N (l, t) by omega with h | h
+    have h := mt (ha (l, t) hb).mpr hn
+    rcases show faceIndex 0 N (l, t) < v ∨ u ≤ faceIndex 0 N (l, t) by omega with h | h
     · left
       apply C.off_factor
       refine disjoint_left.mpr fun e he hf ↦ ?_
@@ -288,18 +323,85 @@ theorem StripRatio.marginal_cut {i j l m : ℕ} (hi : i < M) (hj : j + k ≤ N)
 
 variable [ν.IsHaarMeasure]
 
+private theorem poincare_dualPath_of_sections {c : ℕ} (hq : 1 ≤ q)
+    (hratio : C.Sections hw ν c q) :
+    W.Poincare (fun _ ↦ ν) (C.dualPath 0 M 0 N) (32 * (2 * c + 1 : ℝ) * q * r) := by
+  obtain ⟨p, hp, hbound, hinj, hinc, -, hs, hb⟩ := C.dualPath_scan ν hw le_rfl le_rfl 0 0
+  rw [← range_eq_Ico, ← range_eq_Ico] at hinj hinc
+  simp only [Nat.sub_zero] at hbound
+  have hc := C.section_marginalCut hw ν hq hratio p hbound hinj hinc
+  intro f
+  simpa only [Nat.cast_one] using W.energy_le_of_order_of_marginal (fun _ ↦ ν) _ p hp hq hc
+    (d := 1) (by decide) hs (zero_le_one.trans hw.one_le) hb f
+
 /-- Finite scans only pay the original ratio `r` once. The other factor is the
 ratio `q` after averaging a strip of `k` faces. -/
 theorem poincare_dualPath_of_stripRatio (hq : 1 ≤ q) (hk : 0 < k) (hN : k ≤ N)
     (hratio : C.StripRatio hw ν k q) :
     W.Poincare (fun _ ↦ ν) (C.dualPath 0 M 0 N) (32 * (4 * k + 1 : ℝ) * q * r) := by
-  obtain ⟨p, hp, hbound, hinj, hinc, -, hs, hb⟩ := C.dualPath_scan ν hw le_rfl le_rfl 0 0
-  rw [← range_eq_Ico, ← range_eq_Ico] at hinj hinc
-  simp only [Nat.sub_zero] at hbound
-  have hc := C.strip_marginalCut hw ν hq hk hN hratio p hbound hinj hinc
-  intro f
-  have h := W.energy_le_of_order_of_marginal (fun _ ↦ ν) _ p hp hq hc (d := 1)
-    (by decide) hs (zero_le_one.trans hw.one_le) hb f
+  rw [show (4 * (k : ℝ)) = 2 * ↑(2 * k) by push_cast; ring]
+  refine C.poincare_dualPath_of_sections hw ν hq ?_
+  intro m hm
+  obtain ⟨i, j, v, hi, hj, hlo, hhi, ha⟩ := straight_section hk hN hm
+  refine ⟨i, i + 1, j, j + k, v, v + k, hi, hj, hlo, by omega, hhi,
+    (C.dualPath_subset_region hi hj).trans (C.strip_subset_dualPath hi hj), ?_, ?_⟩
+  · rintro ⟨l, t⟩ hp
+    simp only [mem_product, mem_range, Nat.Ico_succ_singleton, mem_singleton, mem_Ico] at hp ⊢
+    exact ha l t hp.1 hp.2
+  simpa only [RegionRatio, Nat.Ico_succ_singleton, PlanarChart.strip] using hratio i j hi hj
+
+omit [ν.IsHaarMeasure] in
+private theorem column_sections (hN : N < k) (hratio : C.AreaRatio hw ν k q) :
+    C.Sections hw ν (3 * k) q := by
+  intro m hm
+  have hn : 0 < N := Nat.pos_of_ne_zero (by rintro rfl; simp at hm)
+  let i := m / N + 1
+  let l := i + (k / N + 1)
+  have hi : m < i * N := (Nat.div_lt_iff_lt_mul hn).mp (by unfold i; omega)
+  have hi' : i * N ≤ m + N := by
+    unfold i
+    rw [Nat.succ_mul]
+    exact Nat.add_le_add_right (Nat.div_mul_le_self _ _) _
+  have hl : k < (k / N + 1) * N := (Nat.div_lt_iff_lt_mul hn).mp (by omega)
+  have hu : l * N ≤ m + 3 * k := by
+    unfold l
+    rw [Nat.add_mul i (k / N + 1) N, Nat.succ_mul (k / N) N]
+    have := Nat.div_mul_le_self k N
+    omega
+  have hl' := Nat.lt_of_mul_lt_mul_right (hu.trans_lt hm)
+  have hv : i * N < l * N := by
+    unfold l
+    rw [Nat.add_mul i (k / N + 1) N]
+    omega
+  refine ⟨i, l, 0, N, i * N, l * N, hl'.le, le_rfl, hi.le, hv, hu,
+    C.dualPath_mono (Nat.zero_le _) hl'.le, ?_, hratio i l 0 N hl'.le le_rfl ?_⟩
+  · rintro ⟨s, t⟩ hp
+    simp only [mem_product, mem_range, mem_Ico] at hp ⊢
+    have h (v) : v * N ≤ faceIndex 0 N (s, t) ↔ v ≤ s := by
+      have ht : s * N ≤ faceIndex 0 N (s, t) ∧ faceIndex 0 N (s, t) < (s + 1) * N := by
+        simp only [faceIndex, Nat.sub_zero, Nat.succ_mul]
+        split <;> omega
+      constructor
+      · intro hx
+        exact Nat.le_of_lt_succ (Nat.lt_of_mul_lt_mul_right (hx.trans_lt ht.2))
+      exact fun hx ↦ (Nat.mul_le_mul_right _ hx).trans ht.1
+    simp only [lt_iff_not_ge, h]
+    omega
+  unfold l
+  rw [Nat.add_sub_cancel_left, Nat.sub_zero]
+  exact hl.le
+
+/-- A partition ratio valid above an area threshold gives a path bound uniform
+in both side lengths. Short columns are grouped into bundles of complete
+columns, long columns contain straight strips. -/
+theorem poincare_dualPath_of_areaRatio (hq : 1 ≤ q) (hk : 0 < k)
+    (hratio : C.AreaRatio hw ν k q) :
+    W.Poincare (fun _ ↦ ν) (C.dualPath 0 M 0 N) (32 * (6 * k + 1 : ℝ) * q * r) := by
+  rcases le_or_gt k N with hN | hN
+  · have hr := hw.one_le
+    exact (C.poincare_dualPath_of_stripRatio hw ν hq hk hN (hratio.strip C hw ν)).mono
+      (by gcongr; norm_num)
+  have h := C.poincare_dualPath_of_sections hw ν hq (C.column_sections hw ν hN hratio)
   convert h using 1
   push_cast
   ring

@@ -103,6 +103,15 @@ variable [DecidableEq E]
 def dualPath (i₀ i₁ j₀ j₁ : ℕ) : Finset E :=
   (steps i₀ i₁ j₀ j₁).image (C.step j₀ j₁)
 
+/-- Restricting the set of columns preserves the order of traversal and
+omits only links outside the smaller rectangle. -/
+theorem dualPath_mono {k₀ k₁ : ℕ} (hl : k₀ ≤ i₀) (hr : i₁ ≤ k₁) :
+    C.dualPath i₀ i₁ j₀ j₁ ⊆ C.dualPath k₀ k₁ j₀ j₁ := by
+  refine image_subset_image fun p hp ↦ ?_
+  obtain ⟨s, t⟩ := p
+  rw [mem_steps] at hp ⊢
+  omega
+
 theorem dualPath_subset_region (hi : i₁ ≤ M) (hj : j₁ ≤ N) :
     C.dualPath i₀ i₁ j₀ j₁ ⊆ C.region i₀ i₁ j₀ j₁ := by
   intro e he

@@ -4217,6 +4217,10 @@ The ground space on the torus is the line spanned by the square root of the weig
   partition function then determines `q`. The inverse-gap bound on the path is
   `32 (4 k + 1) q R` (`Gauge/PlanarHeatBathMixing.lean`). Cheap fillings give
   explicit estimates on `q` by integration over a fixed Haar neighbourhood.
+  When the ratio holds for all rectangles with at least `k` faces, short
+  columns can instead be grouped into complete rectangles. The bound
+  `32 (6 k + 1) q R` then has no side-length condition
+  (`PlanarChart.poincare_dualPath_of_areaRatio`).
   The same estimate applies to any block whose exterior action ignores the
   target spins (`LGT.HeatBath.Weight.marginal_cut_of_fillings`). If all faces
   incident to a seam link belong to two disjoint strips, integration factors
