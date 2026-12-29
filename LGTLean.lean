@@ -1816,6 +1816,7 @@ import LGTLean.Net.AncillaFermions
 import LGTLean.Net.AncillaLoops
 import LGTLean.Net.AngleMonotone
 import LGTLean.Net.ApproximateEigenvector
+import LGTLean.Net.AssociatedSpins
 import LGTLean.Net.AveragedEvolution
 import LGTLean.Net.AveragedGenerator
 import LGTLean.Net.AxisComparison
@@ -1986,6 +1987,7 @@ import LGTLean.Net.FactorClusters
 import LGTLean.Net.FermionModes
 import LGTLean.Net.FermionOccupation
 import LGTLean.Net.FermionOneBody
+import LGTLean.Net.FerromagneticFields
 import LGTLean.Net.Feshbach.FourthOrder
 import LGTLean.Net.Feshbach.FourthOrderConstants
 import LGTLean.Net.Feshbach.FourthOrderEigenvalues
@@ -2634,6 +2636,7 @@ import LGTLean.Net.TwistedPottsLevels
 import LGTLean.Net.TwoBoxes
 import LGTLean.Net.TwoPhaseShift
 import LGTLean.Net.TwoProjections
+import LGTLean.Net.TwoSpinCorrelation
 import LGTLean.Net.TwoTimes
 import LGTLean.Net.UniformCutoff
 import LGTLean.Net.UniformDecay
