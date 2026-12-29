@@ -4485,6 +4485,17 @@ The ground space on the torus is the line spanned by the square root of the weig
   inequalities include the gauge-invariant sector. The threshold is
   existential (`Examples/CircleActivation.lean`,
   `CircleHeatBath.uniform_activation`).
+- For any finite connected graph with `n ≥ 12` vertices and `m` links,
+  and `β ≥ 52`, both the heat-bath gap and the angular Poincaré gap of
+  the cosine divergence law are bounded above by
+  `C (m/n) (1+β)² exp(max(1, 2π² β/n) − 2β)`. For the heat bath take
+  `C = 15360 (π e)²`. The gradient estimate includes any test class
+  containing the regularized winding. Haar averaging transfers its variance
+  from a one-column torus to the graph. A link changes only the two endpoint
+  phases (`Examples/CircleCosine.lean`, `Lattice.circleGap_upper`,
+  `Lattice.circleGradient_upper`). For bounded edge density a tensorization
+  bound of order `poly(β) exp(2β)` now suffices for all the joint limits
+  (`Lattice.tendsto_log_circle_rates_of_tensorizes`).
 - Independent finite-volume estimates remain available in `Net/ConvolutionPower.lean`,
   `Net/ConditionalProjection.lean`, `Net/OverlapMixing.lean`, `Net/HeatBath.lean`,
   `Gauge/RectangleIntegration.lean` and `Gauge/PlanarChart.lean`. They include the

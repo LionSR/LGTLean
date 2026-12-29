@@ -109,6 +109,7 @@ import LGTLean.Examples.ChargeConjugation
 import LGTLean.Examples.ChargeDecay
 import LGTLean.Examples.ChargeDecayTorus
 import LGTLean.Examples.CircleActivation
+import LGTLean.Examples.CircleCosine
 import LGTLean.Examples.CircleCriticalCoupling
 import LGTLean.Examples.CircleDeconfinement
 import LGTLean.Examples.CircleHeatBath

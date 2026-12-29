@@ -30,13 +30,6 @@ open HeatBath Landscape AngleModel
 
 variable {M N : ℕ} [NeZero M] [NeZero N] {β : ℝ}
 
-theorem law_dualTorus (hβ : 0 ≤ β) :
-    Law (dualTorus M N).circleAction β (M * (N : ℝ)) ((wilson hβ).torus M N) := by
-  intro x
-  rw [wilson_eq_sum hβ]
-  simp only [Lattice.circleAction, ContinuousMap.coe_mk, dualTorus_divergence,
-    torusPlaquetteSum, action]
-
 theorem levelTests_subset_gaugeInvariant :
     levelTests (dualTorus M N).circleAction ⊆ gaugeInvariant M N := by
   intro f hf k x

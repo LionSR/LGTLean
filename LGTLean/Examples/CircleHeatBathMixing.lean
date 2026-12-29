@@ -347,7 +347,7 @@ theorem tensorizes (hβ : 0 ≤ β) (hM : 2 ≤ M) (hN : 2 ≤ N) :
   rw [← add_mul]
   exact mul_le_mul_of_nonneg_right (by norm_num) (by positivity)
 
-private theorem nontrivial_circle : Nontrivial Circle := by
+theorem nontrivial_circle : Nontrivial Circle := by
   refine ⟨1, Circle.exp π, fun h ↦ ?_⟩
   have h' := action_exp π
   rw [← h, Real.cos_pi] at h'
