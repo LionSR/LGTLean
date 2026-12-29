@@ -4250,6 +4250,9 @@ The ground space on the torus is the line spanned by the square root of the weig
   below by separated fillings. Orthogonal block residuals make the estimate
   extensive (`HeatBath.Weight.Poincare.ge_of_blocks`). This comparison only charges
   the Haar volume of a neighbourhood on the active links.
+  `Gauge/PlanarStrip.lean` realizes any list of plaquettes with the prescribed
+  boundary product, up to conjugacy, and checks the residual condition for strips
+  with disjoint faces even if their boundary links coincide.
 - Independent finite-volume estimates remain available in `Net/ConvolutionPower.lean`,
   `Net/ConditionalProjection.lean`, `Net/OverlapMixing.lean`, `Net/HeatBath.lean`,
   `Gauge/RectangleIntegration.lean` and `Gauge/PlanarChart.lean`. They include the
