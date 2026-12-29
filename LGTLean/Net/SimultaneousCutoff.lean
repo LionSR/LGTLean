@@ -386,6 +386,57 @@ theorem mem_minMaxBoundsOn_cutoff_forall {m n : ℕ}
         nlinarith [mul_le_mul_of_nonneg_left h5 h14]
     linarith
 
+/-- The trial space for level `k` survives the simultaneous cutoff. This gives
+both bounds on the restricted min–max value, including the lower bound for
+which nonemptiness at the cutoff is essential. -/
+theorem minMaxValueOn_cutoff_forall_mem {m n : ℕ}
+    (hPL : ∀ x ∈ L, cutoffEnd b (fun k ↦ ∀ i, f i k ≤ n) x ∈ L)
+    (hne : (minMaxBoundsOn b H L k).Nonempty)
+    (hd : ∀ j ∈ Finset.Ico m (n + 1), minMaxValueOn b H L k < Λ j) :
+    let μ := minMaxValueOn b H L k
+    let θ := fun n : ℕ ↦ ∏ j ∈ Finset.Ico m n, χ / (Λ j - μ)
+    Fintype.card ι * θ (n + 1) ^ 2 < 1 →
+    (minMaxBoundsOn b H (L ⊓ cutoffSpan b fun k ↦ ∀ i, f i k ≤ n) k).Nonempty ∧
+      minMaxValueOn b H (L ⊓ cutoffSpan b fun k ↦ ∀ i, f i k ≤ n) k ∈
+        Set.Icc μ (μ + Fintype.card ι * ((μ - E₀) * θ (n + 1) ^ 2 + 2 * χ * θ n * θ (n + 1)) /
+        (1 - Fintype.card ι * θ (n + 1) ^ 2)) := by
+  intro μ θ hN
+  have hb : ∀ L' : Submodule ℂ M, BddBelow (minMaxBoundsOn b H L' k) := fun L' ↦
+    ⟨E₀, fun _ ↦ le_of_mem_minMaxBoundsOn_of_forall hE₀⟩
+  have hcont : ∀ n' ≤ n + 1,
+      ContinuousAt (fun e : ℝ ↦ ∏ j ∈ Finset.Ico m n', χ / (Λ j - e)) μ := fun n' hn' ↦
+    tendsto_finsetProd _ fun j hj ↦ continuousAt_const.div (by fun_prop)
+      (sub_pos.2 (hd j (Finset.mem_Ico.2 (by rw [Finset.mem_Ico] at hj; omega)))).ne'
+  have h1 := hcont (n + 1) le_rfl
+  have h2 := hcont n (Nat.le_succ n)
+  have h3 : ContinuousAt (fun e : ℝ ↦
+      1 - Fintype.card ι * (∏ j ∈ Finset.Ico m (n + 1), χ / (Λ j - e)) ^ 2) μ :=
+    continuousAt_const.sub (continuousAt_const.mul (h1.pow 2))
+  have hevent : ∀ᶠ e in 𝓝 μ, (∀ j ∈ Finset.Ico m (n + 1), e < Λ j) ∧
+      Fintype.card ι * (∏ j ∈ Finset.Ico m (n + 1), χ / (Λ j - e)) ^ 2 < 1 :=
+    ((eventually_all_finset (Finset.Ico m (n + 1))).2 fun j hj ↦ gt_mem_nhds (hd j hj)).and
+      ((h3.eventually (lt_mem_nhds (sub_pos.2 hN))).mono fun _ he ↦ sub_pos.1 he)
+  have hcut : (minMaxBoundsOn b H (L ⊓ cutoffSpan b fun k ↦ ∀ i, f i k ≤ n) k).Nonempty := by
+    obtain ⟨δ, hδ, hδ'⟩ := Metric.eventually_nhds_iff.1 hevent
+    obtain ⟨e, he, hee⟩ := exists_lt_of_csInf_lt hne (lt_add_of_pos_right _ hδ)
+    obtain ⟨he₁, he₂⟩ := hδ' (y := e) (by
+      have hμ : μ ≤ e := csInf_le (hb L) he
+      rw [Real.dist_eq, abs_of_nonneg (sub_nonneg.2 hμ)]
+      exact sub_lt_iff_lt_add'.2 hee)
+    exact ⟨_, mem_minMaxBoundsOn_cutoff_forall h hE₀ hH hq hPL he₁ he₂ he⟩
+  refine ⟨hcut, minMaxValueOn_le_cutoff (hb L) hcut, ?_⟩
+  refine minMaxValueOn_le_of_forall (r := fun e ↦ e + Fintype.card ι *
+    ((e - E₀) * (∏ j ∈ Finset.Ico m (n + 1), χ / (Λ j - e)) ^ 2 +
+        2 * χ * (∏ j ∈ Finset.Ico m n, χ / (Λ j - e)) *
+          ∏ j ∈ Finset.Ico m (n + 1), χ / (Λ j - e)) /
+        (1 - Fintype.card ι * (∏ j ∈ Finset.Ico m (n + 1), χ / (Λ j - e)) ^ 2))
+    hne (hb L) (hb _) ?_ ?_
+  · exact continuousAt_id.add ((continuousAt_const.mul
+      (((continuousAt_id.sub continuousAt_const).mul (h1.pow 2)).add
+        ((continuousAt_const.mul h2).mul h1))).div h3 (sub_pos.2 hN).ne')
+  · filter_upwards [hevent] with e hevent' he
+    exact mem_minMaxBoundsOn_cutoff_forall h hE₀ hH hq hPL hevent'.1 hevent'.2 he
+
 /-- **The error of a simultaneous cutoff is proportional to the number of sites**: with
 `θ_n = ∏_{j = m}^{n} χ / (Λ j - μ)`, for a lower bound `E₀` of `H` and if `N θ_n² < 1`, the `k`-th
 eigenvalue of the truncated operator is at most
@@ -401,29 +452,7 @@ theorem minMaxValueOn_cutoff_forall_le {m n : ℕ}
       μ + Fintype.card ι * ((μ - E₀) * θ (n + 1) ^ 2 + 2 * χ * θ n * θ (n + 1)) /
         (1 - Fintype.card ι * θ (n + 1) ^ 2) := by
   intro μ θ hN
-  have hb : ∀ L' : Submodule ℂ M, BddBelow (minMaxBoundsOn b H L' k) := fun L' ↦
-    ⟨E₀, fun _ ↦ le_of_mem_minMaxBoundsOn_of_forall hE₀⟩
-  have hcont : ∀ n' ≤ n + 1,
-      ContinuousAt (fun e : ℝ ↦ ∏ j ∈ Finset.Ico m n', χ / (Λ j - e)) μ := fun n' hn' ↦
-    tendsto_finsetProd _ fun j hj ↦ continuousAt_const.div (by fun_prop)
-      (sub_pos.2 (hd j (Finset.mem_Ico.2 (by rw [Finset.mem_Ico] at hj; omega)))).ne'
-  have h1 := hcont (n + 1) le_rfl
-  have h2 := hcont n (Nat.le_succ n)
-  have h3 : ContinuousAt (fun e : ℝ ↦
-      1 - Fintype.card ι * (∏ j ∈ Finset.Ico m (n + 1), χ / (Λ j - e)) ^ 2) μ :=
-    continuousAt_const.sub (continuousAt_const.mul (h1.pow 2))
-  refine minMaxValueOn_le_of_forall (r := fun e ↦ e + Fintype.card ι *
-    ((e - E₀) * (∏ j ∈ Finset.Ico m (n + 1), χ / (Λ j - e)) ^ 2 +
-        2 * χ * (∏ j ∈ Finset.Ico m n, χ / (Λ j - e)) *
-          ∏ j ∈ Finset.Ico m (n + 1), χ / (Λ j - e)) /
-        (1 - Fintype.card ι * (∏ j ∈ Finset.Ico m (n + 1), χ / (Λ j - e)) ^ 2))
-    hne (hb L) (hb _) ?_ ?_
-  · exact continuousAt_id.add ((continuousAt_const.mul
-      (((continuousAt_id.sub continuousAt_const).mul (h1.pow 2)).add
-        ((continuousAt_const.mul h2).mul h1))).div h3 (sub_pos.2 hN).ne')
-  · filter_upwards [(eventually_all_finset (Finset.Ico m (n + 1))).2 fun j hj ↦
-      gt_mem_nhds (hd j hj), h3.eventually (lt_mem_nhds (sub_pos.2 hN))] with e hee hNe he
-    exact mem_minMaxBoundsOn_cutoff_forall h hE₀ hH hq hPL hee (sub_pos.1 hNe) he
+  exact (minMaxValueOn_cutoff_forall_mem h hE₀ hH hq hPL hne hd hN).2.2
 
 end HasTailEnergy
 
