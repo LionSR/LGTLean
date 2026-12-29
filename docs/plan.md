@@ -4612,6 +4612,8 @@ The ground space on the torus is the line spanned by the square root of the weig
   the multiplicative distortion of each phase weight, and the constants
   are independent of graph size, backgrounds, $B$, $d$ and coupling.
   `phase_relaxation` also gives the explicit excess at any chosen width.
+- [x] The [activation note](new-results/activation.md) records the
+  normalization, graph assumptions, proof, prior art and scope.
 - [x] `ConvexPhase.tendsto_log_growing_rates` matches these exponents
   to the winding tests. Along every filter where coupling and vertex
   count both tend to infinity, connected graphs of subexponential maximum

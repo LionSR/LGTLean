@@ -25,7 +25,8 @@ DOI 10.1007/s00453-024-01257-w.
 **Scope restriction (routing corollary):** we prescribe only the starting
 vertex. We bound the number of consecutive pairs using each link, without
 counting directions separately. The lattice may have loops and parallel
-links and need not have a given spanning tree.
+links and need not have a given spanning tree. See
+`docs/paper-gaps/phase_routing.tex`.
 -/
 
 noncomputable section

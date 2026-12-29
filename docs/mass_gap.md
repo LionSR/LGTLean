@@ -131,6 +131,15 @@ ergodic Davies dynamics of the quantum double. Their generator acts on quantum
 observables. The matrix in the table is the ground-state transform of a classical
 resampling process.
 
+**Activation energies for periodic U(1).** The same Gibbs measure can
+give different exponents for the resampling and derivative forms. For the
+Villain weight with principal Gaussian `exp(−β t²/2)`, let both the number
+of plaquettes and `β` tend to infinity. The logarithmic rates divided by
+`β` tend to `−π²/4` for resampling and `−π²/2` for angular motion, at
+any aspect ratio. The result covers both the gaps and entropy rates.
+See [the activation note](new-results/activation.md) for fixed-size
+formulas, hypotheses, normalization and the comparison with earlier work.
+
 ### 2.2 Independent two-region estimate for finite groups
 
 Write `E_A` for the conditional expectation given the links outside `A`. Let `A`
