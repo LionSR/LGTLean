@@ -4297,7 +4297,8 @@ The ground space on the torus is the line spanned by the square root of the weig
   `PlanarChart.entropyOf_region_of_singleSite` and
   `PlaquetteBounds.entropyOf_torus_of_singleSite`. Alternatively, transfer
   a one-site weighted estimate directly, with a center depending arbitrarily
-  on the exterior (`Weight.energy_le_sq_of_oneSite`). For circle spins with
+  on the exterior (`Weight.energy_le_sq_of_oneSite` for variance and
+  `Weight.entropyOf_le_sq_of_oneSite` for relative entropy). For circle spins with
   conditionally unimodal weights this costs at most `2π²`, independently of
   the oscillation (`Weight.energy_le_of_unimodal`, `Net/AngularGradient.lean`).
 - At weak coupling, two marginal comparisons and small gauge rotations reduce

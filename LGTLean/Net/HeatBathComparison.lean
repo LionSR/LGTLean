@@ -128,6 +128,53 @@ theorem energy_le_sq_of_oneSite {e : E}
   rw [resample_singleton, resample_singleton]
   exact hc
 
+/-- The analogous transfer for entropy, with any positive comparison value
+for each exterior. The hypothesis only needs to hold for the strictly
+positive density `f + ε`. No measurable selection of the comparison is needed. -/
+theorem entropyOf_le_sq_of_oneSite {e : E} (hf : 0 ≤ f)
+    (hsite : ∀ ε : ℝ, 0 < ε → ∀ x, ∃ c : ℝ, 0 < c ∧
+      (∫ t, W.val (Function.update x e t) * divergence (f (Function.update x e t) + ε) c ∂μ e)
+        ≤ K * ∫ t, W.val (Function.update x e t) * g (Function.update x e t) ^ 2 ∂μ e) :
+    W.entropyOf μ {e} f ≤ K * W.sq μ g := by
+  suffices h : ∀ ε : ℝ, 0 < ε → W.entropyOf μ {e} (f + ε • 1) ≤ K * W.sq μ g by
+    have hh := (isClosed_le (W.continuous_entropyOf_add μ {e} f)
+      (continuous_const (y := K * W.sq μ g))).closure_subset_iff.mpr
+      (show Set.Ioi 0 ⊆ {t | W.entropyOf μ {e} (f + t • 1) ≤ K * W.sq μ g}
+        from fun t ht ↦ h t ht)
+      (by simp [closure_Ioi] : (0 : ℝ) ∈ closure (Set.Ioi 0))
+    simpa using hh
+  intro ε hε
+  let F : Weight E G := ⟨f + ε • 1,
+    fun x ↦ by simpa using add_pos_of_nonneg_of_pos (show 0 ≤ f x from hf x) hε⟩
+  let P := W.cond μ {e} F
+  let u (X Y : Weight E G) := W.val * (X.val * (X.logVal - Y.logVal) - X.val + Y.val)
+  rw [← W.entropy_eq_entropyOf μ {e} F]
+  change mean μ (u F P) ≤ K * mean μ (W.val * g ^ 2)
+  rw [← mean_resample μ {e}, ← mean_resample μ {e} (W.val * g ^ 2), ← smul_eq_mul K,
+    ← map_smul]
+  apply mean_mono μ
+  intro x
+  obtain ⟨c, hc, hs⟩ := hsite ε hε x
+  let U : Weight E G := ⟨ContinuousMap.const _ c, fun _ ↦ hc⟩
+  have hu : Off {e} U.val := fun _ _ _ ↦ rfl
+  have hp : 0 ≤ resample μ {e} (u P U) := by
+    refine (map_zero (resample μ {e})).symm.le.trans (resample_mono μ _ fun y ↦ ?_)
+    exact mul_nonneg (W.pos y).le (divergence.nonneg (P.pos y) (U.pos y))
+  have he : resample μ {e} (u F U) =
+      resample μ {e} (u F P) + resample μ {e} (u P U) := by
+    rw [show u F U = u F P + u P U +
+        W.val * ((F.val - P.val) * (P.logVal - U.logVal)) by unfold u; ring,
+      map_add, map_add, add_eq_left]
+    exact W.resample_orthogonal μ F.val ((off_logVal (W.cond_off μ {e} F)).sub (off_logVal hu))
+  refine (le_add_of_nonneg_right (hp x)).trans ?_
+  change (resample μ {e} (u F P) + resample μ {e} (u P U)) x ≤
+    K * resample μ {e} (W.val * g ^ 2) x
+  rw [← he, resample_singleton, resample_singleton]
+  change (∫ t, W.val (Function.update x e t) *
+    divergence (f (Function.update x e t) + ε * 1) c ∂μ e) ≤
+      K * ∫ t, W.val (Function.update x e t) * g (Function.update x e t) ^ 2 ∂μ e
+  simpa only [mul_one] using hs
+
 /-- A one-site variance estimate transfers at the local ratio. In `Cut {e} {e} r`
 both comparison factors are independent of site `e`. -/
 theorem Cut.energy_le_mass {e : E} (h : W.Cut {e} {e} r) (hr : 0 ≤ r) (hg : 0 ≤ g)
