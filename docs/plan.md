@@ -4213,7 +4213,10 @@ For compact spin spaces, `Net/ProductHeatBath.lean` gives the unnormalized heat-
 of a continuous positive weight over any product of Borel probability measures on a second
 countable compact Hausdorff space. A scan of `n` blocks costs at most `4 n R²` in the Poincaré
 inequality when the interaction at each cut has weight ratio at most `R`
-(`LGT.HeatBath.Weight.energy_le_scan`).
+(`LGT.HeatBath.Weight.energy_le_scan`). For a chain with interactions of range `d`, the
+cost for single-site updates is at most `32 d R³` independently of the length, the single-site
+measures and the external fields (`LGT.HeatBath.Weight.energy_le_of_order`,
+`Net/ChainHeatBath.lean`).
 
 The static potential at every coupling (`mass_gap.md`, section 6), an addition to Stage 16: if the
 gauge group contains the scalar phases, static charges on any finite lattice cost at least their

@@ -1,0 +1,368 @@
+/-
+Copyright (c) 2026 LGTLean contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: LGTLean contributors
+-/
+import LGTLean.Net.ProductHeatBath
+import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+import Mathlib.Analysis.Complex.ExponentialBounds
+
+/-!
+# Heat-bath gaps from a linear order
+
+A chain may have arbitrary on-site fields and nonidentical bonds. Only the interaction across
+a cut enters the estimate. At a single cut the contraction on centered observables has the
+Birkhoff coefficient `(r-1)/(r+1)`, where the weight is between one and `r` times a product.
+The proof compares two variances with opposite signs under that product. Several cuts in
+series give a contraction independent of the length of the system.
+
+The main estimate, `energy_le_of_order`, bounds the inverse gap by `32 d r³` if the interaction
+has range `d`. Break the order into blocks of `d ⌊r⌋` sites. A martingale difference uses the
+energy of a window of two blocks, plus at most a twelfth of the sum of three consecutive
+differences. The latter terms can be absorbed. The finite scan is used only inside a window.
+This file belongs with the other heat-bath estimates in QICLean when their interface moves there.
+-/
+
+noncomputable section
+
+open MeasureTheory Finset
+
+namespace LGT.HeatBath
+
+variable {E G : Type*} [TopologicalSpace G]
+
+theorem Off.smul {A : Finset E} {f : C(E → G, ℝ)} (hf : Off A f) (r : ℝ) : Off A (r • f) := by
+  intro x y h
+  rw [smul_apply, smul_apply, hf h]
+
+namespace Weight
+
+variable [DecidableEq E] [Fintype E] [CompactSpace G] [T2Space G] [SecondCountableTopology G]
+  [MeasurableSpace G] [BorelSpace G] (μ : E → Measure G) [∀ e, IsProbabilityMeasure (μ e)]
+  (W : Weight E G) {A B : Finset E} {f g : C(E → G, ℝ)} {r : ℝ}
+
+theorem energy_smul (A : Finset E) (c : ℝ) (f : C(E → G, ℝ)) :
+    W.energy μ A (c • f) = c ^ 2 * W.energy μ A f := by
+  rw [energy, map_smul, ← smul_sub, energy, sq, sq]
+  change _ = c ^ 2 • mean μ _
+  rw [← map_smul]
+  congr 1
+  ext x
+  simp only [mul_apply, pow_apply, smul_apply, smul_eq_mul]
+  ring
+
+theorem energy_add_off (f : C(E → G, ℝ)) (hg : Off A g) :
+    W.energy μ A (f + g) = W.energy μ A f := by
+  rw [energy, energy, map_add, W.proj_fixed μ hg, add_sub_add_right_eq_sub]
+
+private theorem energy_add_smul_proj (h : A ⊆ B) (s t : ℝ) (f : C(E → G, ℝ)) :
+    W.energy μ B (s • f + t • W.proj μ A f) =
+      s ^ 2 * W.energy μ A f + (s + t) ^ 2 * W.energy μ B (W.proj μ A f) := by
+  rw [← W.energy_add_energy_proj μ h, W.energy_add_off μ _
+    ((W.proj_off μ A f).smul t), map_add, map_smul, map_smul,
+    W.proj_fixed μ (W.proj_off μ A f), ← add_smul, energy_smul, energy_smul]
+
+variable {W}
+
+private theorem Cut.energy_add (h : W.Cut A B 1) (hf : Off B f) (hg : Off A g) :
+    W.energy μ (A ∪ B) (f + g) = W.energy μ A f + W.energy μ (A ∪ B) g := by
+  have hfg := (W.proj_off μ A f).union (h.proj_off μ hf)
+  rw [← W.energy_add_energy_proj μ (subset_union_left (s₁ := A) (s₂ := B)),
+    W.energy_add_off μ _ hg, map_add, W.proj_fixed μ hg, add_comm (W.proj μ A f),
+    W.energy_add_off μ _ hfg]
+
+/-- Squared maximal correlation across a cut. Compare the variances of
+`(r-1) f ± (r+1) P_A f`. Under the product the signs make no difference. The estimate
+is sharp already for a two-spin Ising bond with weights `1` and `r`. -/
+theorem Cut.energy_proj_le_sq (h : W.Cut A B r) (hr : 1 ≤ r) (hf : Off B f) :
+    W.energy μ (A ∪ B) (W.proj μ A f) ≤
+      ((r - 1) / (r + 1)) ^ 2 * W.energy μ (A ∪ B) f := by
+  rcases hr.eq_or_lt with he | hr
+  · subst r
+    have h0 := (W.proj_off μ A f).union (h.proj_off μ hf)
+    simp [energy, W.proj_fixed μ h0]
+  obtain ⟨L, D, hL, hD, hw⟩ := h
+  let U : Weight E G := ⟨L.val * D.val, fun x ↦ mul_pos (L.pos x) (D.pos x)⟩
+  have hc : U.Cut A B 1 :=
+    ⟨L, D, hL, hD, fun x ↦ ⟨le_rfl, (one_mul _).symm.le⟩⟩
+  let g (t : ℝ) := (r - 1) • f + t • W.proj μ A f
+  have he : U.energy μ (A ∪ B) (g (r + 1)) = U.energy μ (A ∪ B) (g (-(r + 1))) := by
+    have hq := W.proj_off μ A f
+    unfold g
+    rw [hc.energy_add μ (hf.smul _) (hq.smul _), hc.energy_add μ (hf.smul _) (hq.smul _),
+      energy_smul μ U _ (r + 1), energy_smul μ U _ (-(r + 1)), neg_sq]
+  have h₁ := W.energy_le_mul μ (U := U) (fun x ↦ (hw x).2) (A ∪ B) (g (r + 1))
+  have h₂ := U.energy_le_mul μ (U := W) (r := 1)
+    (fun x ↦ (hw x).1.trans (one_mul _).symm.le) (A ∪ B) (g (-(r + 1)))
+  rw [he] at h₁
+  rw [one_mul] at h₂
+  have h₃ := h₁.trans (mul_le_mul_of_nonneg_left h₂ (by linarith))
+  unfold g at h₃
+  have hs : A ⊆ A ∪ B := subset_union_left
+  rw [energy_add_smul_proj μ W hs, energy_add_smul_proj μ W hs] at h₃
+  rw [← W.energy_add_energy_proj μ hs f, div_pow, div_mul_eq_mul_div,
+    le_div_iff₀ (by positivity)]
+  apply le_of_mul_le_mul_left _ (sub_pos.mpr hr)
+  linarith only [h₃]
+
+/-- Projecting one side of an exact cut can only decrease the error on the other. -/
+theorem Cut.energy_proj_le (h : W.Cut A B 1) (f : C(E → G, ℝ)) :
+    W.energy μ B (W.proj μ A f) ≤ W.energy μ B f := by
+  refine (W.energy_le μ _ (h.proj_off μ (W.proj_off μ B f))).trans ?_
+  rw [← map_sub]
+  exact W.sq_proj_le μ A _
+
+/-! ### Moving along a chain
+
+The consecutive blocks of sites are `T i \ T (i+1)`, for a decreasing family of tails `T`.
+A cut has ratio at most `r`. A gap of `d` blocks makes the two sides conditionally independent.
+-/
+
+variable {T : ℕ → Finset E} {d : ℕ}
+
+private theorem tail_contraction (hr : 1 ≤ r) (ht : Antitone T)
+    (hc : ∀ k, W.Cut (T k) (T 0 \ T k) r)
+    (hs : ∀ k, W.Cut (T (k + d)) (T 0 \ T k) 1)
+    {i j : ℕ} (hij : i ≤ j) (m : ℕ) (hf : Off (T i \ T (j + m * d)) f) :
+    W.energy μ (T i) (W.proj μ (T j) f) ≤
+      (((r - 1) / (r + 1)) ^ 2) ^ (m + 1) * W.energy μ (T i) f := by
+  have step {k : ℕ} (hk : i ≤ k) {g : C(E → G, ℝ)} (hg : Off (T i \ T k) g) :
+      W.energy μ (T i) (W.proj μ (T k) g) ≤
+        ((r - 1) / (r + 1)) ^ 2 * W.energy μ (T i) g := by
+    have h := ((hc k).subset subset_rfl
+      (sdiff_subset_sdiff (ht (Nat.zero_le i)) subset_rfl)).energy_proj_le_sq μ hr hg
+    rwa [union_sdiff_of_subset (ht hk)] at h
+  induction m generalizing f with
+  | zero =>
+    simp only [zero_mul, add_zero] at hf
+    simpa using step hij hf
+  | succ m ih =>
+    rw [Nat.succ_mul, ← add_assoc] at hf
+    have hs' := (hs (j + m * d)).subset subset_rfl
+      (sdiff_subset_sdiff (ht (Nat.zero_le i)) subset_rfl)
+    have hf' := hf.subset (sdiff_subset_sdiff subset_rfl (ht (Nat.le_add_right _ d)))
+    have h1 := ih (hs'.proj_off μ hf')
+    rw [W.proj_proj μ (ht (show j ≤ j + m * d + d by omega))] at h1
+    refine h1.trans ?_
+    rw [pow_succ _ (m + 1), mul_assoc]
+    exact mul_le_mul_of_nonneg_left (step (by omega) hf) (by positivity)
+
+private theorem pow_contraction_le (hr : 1 ≤ r) :
+    (((r - 1) / (r + 1)) ^ 2) ^ (⌊r⌋₊ + 1) ≤ 1 / 48 := by
+  rcases hr.eq_or_lt with h | h
+  · subst r; norm_num
+  have hr0 : 0 < r := by linarith
+  have hm : (0 : ℝ) < (r - 1) / (r + 1) := by positivity
+  have hl : Real.log ((r - 1) / (r + 1)) ≤ -(2 / r) := by
+    have hlog := Real.sum_range_le_log_div (x := 1 / r) (by positivity)
+      (by rw [div_lt_iff₀ hr0]; linarith) 1
+    have ht : (1 + 1 / r) / (1 - 1 / r) = ((r - 1) / (r + 1))⁻¹ := by
+      field_simp
+    rw [ht, Real.log_inv, sum_range_one] at hlog
+    norm_num at hlog
+    rw [div_eq_mul_inv 2 r]
+    linarith
+  have h48 : 48 ≤ Real.exp 4 := by
+    have ht := pow_le_pow_left₀ (by norm_num) Real.exp_one_gt_d9.le 4
+    rw [← Real.exp_natCast_mul] at ht
+    norm_num at ht
+    linarith
+  have hh : Real.exp (-4) ≤ 1 / 48 := by
+    rw [Real.exp_neg, ← one_div]
+    exact one_div_le_one_div_of_le (by norm_num) h48
+  refine le_trans ?_ hh
+  rw [← Real.log_le_log_iff (by positivity) (Real.exp_pos _), Real.log_exp,
+    Real.log_pow, Real.log_pow]
+  push_cast
+  refine (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hl
+    (by norm_num : (0 : ℝ) ≤ 2)) (by positivity)).trans ?_
+  have := Nat.lt_floor_add_one r
+  field_simp
+  linarith
+
+omit [DecidableEq E] [T2Space G] in
+private theorem sq_sub_le_thirds (W : Weight E G) (f g : C(E → G, ℝ)) :
+    W.sq μ (f - g) ≤ 4 / 3 * W.sq μ f + 4 * W.sq μ g := by
+  simp only [sq]
+  change _ ≤ (4 / 3 : ℝ) • mean μ _ + (4 : ℝ) • mean μ _
+  rw [← map_smul, ← map_smul, ← map_add]
+  refine mean_mono μ (ContinuousMap.le_def.mpr fun x ↦ ?_)
+  simp only [add_apply, mul_apply, pow_apply, sub_apply, smul_apply, smul_eq_mul]
+  nlinarith [mul_nonneg (W.pos x).le (_root_.sq_nonneg (f x + 3 * g x))]
+
+/-- A martingale difference is controlled by a two-block energy and an error involving
+three differences. The third block lets us project away the far tail before estimating. -/
+private theorem difference_le (hr : 1 ≤ r) (ht : Antitone T)
+    (hc : ∀ k, W.Cut (T k) (T 0 \ T k) r)
+    (hs : ∀ k, W.Cut (T (k + d)) (T 0 \ T k) 1)
+    {l : ℕ} (hl : l = ⌊r⌋₊ * d) (i : ℕ) (f : C(E → G, ℝ)) :
+    W.energy μ (T i) f - W.energy μ (T (i + l)) f ≤
+      4 / 3 * W.energy μ (T i \ T (i + l + l)) f +
+        1 / 12 * (W.energy μ (T i) f - W.energy μ (T (i + l + l + l)) f) := by
+  let A := T i \ T (i + l + l)
+  let B := T (i + l)
+  let D := T (i + l + l + l)
+  have hd : d ≤ l := by
+    rw [hl]
+    exact Nat.le_mul_of_pos_left d (Nat.le_floor (by simpa using hr))
+  have hs' : W.Cut D A 1 := (hs (i + l + l)).subset (ht (by omega))
+    (sdiff_subset_sdiff (ht (Nat.zero_le _)) subset_rfl)
+  have hb : B ⊆ T i := ht (by omega)
+  have hdb : D ⊆ B := ht (by omega)
+  have ha : A ⊆ T i := sdiff_subset
+  let g := W.proj μ D f
+  let v := W.proj μ A g
+  have hvg : W.energy μ (T i) v ≤ W.energy μ (T i) g :=
+    (le_add_of_nonneg_left (W.energy_nonneg μ A g)).trans (W.energy_add_energy_proj μ ha g).le
+  have hc' : W.energy μ (T i) (W.proj μ B v) ≤ 1 / 48 * W.energy μ (T i) g := by
+    have hoff : Off (T i \ T (i + l + ⌊r⌋₊ * d)) v := by
+      rw [← hl]
+      exact W.proj_off μ A g
+    exact (tail_contraction μ hr ht hc hs (Nat.le_add_right i l) ⌊r⌋₊ hoff).trans
+      (mul_le_mul (pow_contraction_le hr) hvg (W.energy_nonneg μ _ _) (by norm_num))
+  have he : W.proj μ B g = W.proj μ B f := W.proj_proj μ hdb _
+  have h₁ : W.sq μ (W.proj μ B g - W.proj μ B v) ≤ W.energy μ A f := by
+    rw [← map_sub]
+    exact (W.sq_proj_le μ _ _).trans (hs'.energy_proj_le μ f)
+  have h₂ : W.energy μ (T i) (W.proj μ B g) ≤
+      4 / 3 * W.energy μ A f + 4 * (1 / 48 * W.energy μ (T i) g) := by
+    have h₀ : W.proj μ (T i) (W.proj μ B g) = W.proj μ (T i) (W.proj μ B v) := by
+      rw [W.proj_proj μ hb, W.proj_proj μ hb]
+      exact (W.proj_proj μ ha g).symm
+    have hh := W.sq_sub_le_thirds μ (W.proj μ B g - W.proj μ B v)
+      (W.proj μ (T i) (W.proj μ B v) - W.proj μ B v)
+    rw [sub_sub_sub_cancel_right, ← h₀] at hh
+    have hsqr : W.sq μ (W.proj μ (T i) (W.proj μ B g) - W.proj μ B v) =
+        W.energy μ (T i) (W.proj μ B v) := by
+      rw [h₀, energy, sq, sq, sub_sq_comm]
+    rw [hsqr] at hh
+    exact hh.trans (add_le_add (by gcongr) (mul_le_mul_of_nonneg_left hc' (by norm_num)))
+  rw [he] at h₂
+  have h₃ := W.energy_add_energy_proj μ hb f
+  have h₄ : W.energy μ D f + W.energy μ (T i) g = W.energy μ (T i) f :=
+    W.energy_add_energy_proj μ (hdb.trans hb) f
+  change _ - W.energy μ B f ≤ 4 / 3 * W.energy μ A f + 1 / 12 * (_ - W.energy μ D f)
+  linarith only [h₂, h₃, h₄]
+
+private theorem energy_interval_le (hr : 1 ≤ r) (ht : Antitone T)
+    (hc : ∀ k, W.Cut (T k) (T 0 \ T k) r)
+    (f : C(E → G, ℝ)) {y : ℕ → ℝ}
+    (hy : ∀ i, W.energy μ (T i \ T (i + 1)) f ≤ y i - y (i + 1)) (i n : ℕ) :
+    W.energy μ (T i \ T (i + n)) f ≤ 4 * n * r ^ 2 * (y i - y (i + n)) := by
+  let L := fun k ↦ T i \ T (i + k)
+  let D := fun k ↦ T (i + k) \ T (i + n)
+  let S := fun k ↦ T (i + k) \ T (i + k + 1)
+  have hl : ∀ k < n, L (k + 1) = L k ∪ S k := by
+    intro k _
+    exact (sdiff_union_sdiff_cancel (ht (by omega)) (ht (by omega))).symm
+  have hd : ∀ k < n, D k = S k ∪ D (k + 1) := by
+    intro k hk
+    exact (sdiff_union_sdiff_cancel (ht (by omega)) (ht (by omega))).symm
+  have hb (k : ℕ) (_ : k ≤ n) : W.Cut (L k) (D k) r :=
+    (hc (i + k)).symm.subset (sdiff_subset_sdiff (ht (Nat.zero_le i)) subset_rfl)
+      sdiff_subset
+  refine (W.energy_le_scan μ (by linarith : 0 ≤ r) L D S (by simp [L]) (by simp [D])
+    hl hd hb f).trans (mul_le_mul_of_nonneg_left ?_ (by positivity))
+  have h := sum_le_sum (s := range n) fun k _ ↦ hy (i + k)
+  simp only [Nat.add_assoc] at h
+  rw [sum_range_sub' (fun k ↦ y (i + k)), add_zero] at h
+  exact h
+
+/-- Under the two cut hypotheses the estimate is independent of the number of sites.
+The blocks of the ordered partition are the differences of successive tails. The function
+`y` is any nonnegative budget that pays the respective block energies by its decrements. -/
+theorem energy_le_of_tails (hr : 1 ≤ r) (ht : Antitone T) (he : ∃ n, T n = ∅)
+    (hc : ∀ k, W.Cut (T k) (T 0 \ T k) r)
+    (hd : 0 < d) (hs : ∀ k, W.Cut (T (k + d)) (T 0 \ T k) 1)
+    (f : C(E → G, ℝ)) {y : ℕ → ℝ} (hy0 : ∀ i, 0 ≤ y i)
+    (hy : ∀ i, W.energy μ (T i \ T (i + 1)) f ≤ y i - y (i + 1)) :
+    W.energy μ (T 0) f ≤ 32 * d * r ^ 3 * y 0 := by
+  let l := ⌊r⌋₊ * d
+  have hl : 0 < l := Nat.mul_pos (Nat.le_floor (by simpa using hr)) hd
+  let x (i : ℕ) := W.energy μ (T i) f
+  let c : ℝ := 128 * l * r ^ 2
+  have hc0 : 0 ≤ c := by unfold c; positivity
+  -- Summing the windows amounts to telescoping this potential.
+  let z (i : ℕ) := 11 * x i - x (i + l) - x (i + l + l) - c * (y i + y (i + l))
+  have hstep (i : ℕ) : z i ≤ z (i + l) := by
+    have h₁ := difference_le μ hr ht hc hs (l := l) rfl i f
+    have h₂ := energy_interval_le μ hr ht hc f hy i (l + l)
+    rw [← Nat.add_assoc i l l, Nat.cast_add] at h₂
+    unfold z x c
+    linarith only [h₁, h₂]
+  have hz (n : ℕ) : z 0 ≤ z (n * l) := by
+    induction n with
+    | zero => simp
+    | succ n ih => rw [Nat.succ_mul]; exact ih.trans (hstep _)
+  obtain ⟨n, hn⟩ := he
+  have hbig : T (n * l) = ∅ :=
+    subset_empty.mp ((ht (Nat.le_mul_of_pos_right n hl)).trans hn.subset)
+  have hxn : x (n * l) = 0 := by simp [x, hbig]
+  have hx0 (k : ℕ) : 0 ≤ x k := W.energy_nonneg μ _ _
+  have hz0 : z 0 ≤ 0 := by
+    refine (hz n).trans ?_
+    unfold z
+    rw [hxn]
+    linarith only [hx0 (n * l + l), hx0 (n * l + l + l),
+      mul_nonneg hc0 (add_nonneg (hy0 (n * l)) (hy0 (n * l + l)))]
+  have hx (k : ℕ) : x k ≤ x 0 := W.energy_mono μ (ht (Nat.zero_le _)) f
+  have hyt : Antitone y := antitone_nat_of_succ_le fun i ↦
+    sub_nonneg.mp ((W.energy_nonneg μ _ _).trans (hy i))
+  have hcost : c ≤ 128 * d * r ^ 3 := by
+    have hlr : (l : ℝ) ≤ r * d := by
+      unfold l
+      rw [Nat.cast_mul]
+      exact mul_le_mul_of_nonneg_right (Nat.floor_le (by linarith)) (Nat.cast_nonneg _)
+    calc c ≤ 128 * (r * d) * r ^ 2 := by unfold c; gcongr
+      _ = 128 * d * r ^ 3 := by ring
+  change x 0 ≤ _
+  unfold z at hz0
+  linarith only [hz0, hx (0 + l), hx (0 + l + l), hx0 0,
+    mul_le_mul_of_nonneg_left (hyt (Nat.zero_le (0 + l))) hc0,
+    mul_le_mul_of_nonneg_right hcost (hy0 0)]
+
+/-- **Uniform heat-bath gap from a linear order.** List the sites of `A` in distinct positions
+`p`, possibly with holes. Suppose the interactions across each cut have weight ratio at most
+`r`, and no interaction spans more than `d` positions. The inverse gap is at most `32 d r³`,
+uniformly in the volume, single-spin measures, external spins and fields. -/
+theorem energy_le_of_order (W : Weight E G) (A : Finset E) (p : E → ℕ)
+    (hp : Set.InjOn p A) (hr : 1 ≤ r)
+    (hc : ∀ k, W.Cut (A.filter fun e ↦ k ≤ p e) (A.filter fun e ↦ p e < k) r)
+    (hd : 0 < d)
+    (hs : ∀ k, W.Cut (A.filter fun e ↦ k + d ≤ p e) (A.filter fun e ↦ p e < k) 1)
+    (f : C(E → G, ℝ)) :
+    W.energy μ A f ≤ 32 * d * r ^ 3 * ∑ e ∈ A, W.energy μ {e} f := by
+  let T := fun k ↦ A.filter fun e ↦ k ≤ p e
+  have ht : Antitone T := by
+    intro i j h e he
+    exact mem_filter.mpr ⟨(mem_filter.mp he).1, h.trans (mem_filter.mp he).2⟩
+  have ht0 : T 0 = A := by simp [T]
+  have he : T (A.sup p + 1) = ∅ := by
+    refine eq_empty_of_forall_notMem fun e he ↦ ?_
+    obtain ⟨he, h⟩ := mem_filter.mp he
+    exact Nat.not_succ_le_self _ (h.trans (le_sup he))
+  have ht' (k : ℕ) : T 0 \ T k = A.filter fun e ↦ p e < k := by
+    ext e
+    simp [T]
+    grind
+  let y := fun k ↦ ∑ e ∈ T k, W.energy μ {e} f
+  have hy0 (k : ℕ) : 0 ≤ y k := sum_nonneg fun e _ ↦ W.energy_nonneg μ _ _
+  have hy (k : ℕ) : W.energy μ (T k \ T (k + 1)) f ≤ y k - y (k + 1) := by
+    unfold y
+    rw [← sum_sdiff_eq_sub (ht (Nat.le_succ k))]
+    rcases (T k \ T (k + 1)).eq_empty_or_nonempty with h | ⟨e, he⟩
+    · simp [h]
+    have hke {a : E} (ha : a ∈ T k \ T (k + 1)) : a ∈ A ∧ p a = k := by
+      simp only [T, mem_sdiff, mem_filter] at ha
+      exact ⟨ha.1.1, le_antisymm (Nat.le_of_not_gt fun h ↦ ha.2 ⟨ha.1.1, h⟩) ha.1.2⟩
+    have h : T k \ T (k + 1) = {e} := by
+      exact eq_singleton_iff_unique_mem.mpr ⟨he, fun a ha ↦
+        hp (hke ha).1 (hke he).1 ((hke ha).2.trans (hke he).2.symm)⟩
+    simp [h]
+  have h := energy_le_of_tails μ hr ht ⟨_, he⟩ (fun k ↦ by rw [ht']; exact hc k)
+    hd (fun k ↦ by rw [ht']; exact hs k) f hy0 hy
+  unfold y at h
+  rwa [ht0] at h
+
+end Weight
+end LGT.HeatBath

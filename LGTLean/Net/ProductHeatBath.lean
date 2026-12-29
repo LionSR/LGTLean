@@ -397,21 +397,6 @@ theorem Cut.proj_off (h : W.Cut A B 1) (hf : Off B f) : Off B (W.proj μ A f) :=
   rw [proj_apply, proj_apply, resample_off_of_off μ A (hL.mul hf) h,
     resample_off_of_off μ A hL h]
 
-/-- One bond contracts the variance remaining after projection by at least a fraction `1/r`. -/
-theorem Cut.energy_le_mul_of_off (h : W.Cut A B r) (hr : 0 ≤ r) (hf : Off B f) :
-    W.energy μ (A ∪ B) f ≤ r * W.energy μ A f := by
-  obtain ⟨L, D, hL, hD, hw⟩ := h
-  let U : Weight E G := ⟨L.val * D.val, fun x ↦ mul_pos (L.pos x) (D.pos x)⟩
-  have hc : U.Cut A B 1 :=
-    ⟨L, D, hL, hD, fun x ↦ ⟨le_rfl, (one_mul _).symm.le⟩⟩
-  have h₁ : U.energy μ (A ∪ B) f ≤ U.energy μ A f :=
-    U.energy_le μ f ((U.proj_off μ A f).union (hc.proj_off μ hf))
-  have h₂ : U.energy μ A f ≤ W.energy μ A f :=
-    (U.energy_le_mul μ (U := W) (r := 1)
-      (fun x ↦ (hw x).1.trans (one_mul _).symm.le) A f).trans (one_mul _).le
-  exact (W.energy_le_mul μ (U := U) (fun x ↦ (hw x).2) _ f).trans
-    (mul_le_mul_of_nonneg_left (h₁.trans h₂) hr)
-
 /-! ### Passing a cut across a block -/
 
 /-- Replace the spins in `A` by an independent sample of their marginal on `A ∪ B`.
