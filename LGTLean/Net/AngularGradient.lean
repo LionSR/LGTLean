@@ -28,7 +28,8 @@ namespace LGT
 
 namespace AngleModel
 
-private theorem segment {f D w : ℝ → ℝ} (hw : Continuous w) (hd : Continuous D)
+/-- A weighted bound on an angular increment along a semicircle. -/
+theorem segment_bound {f D w : ℝ → ℝ} (hw : Continuous w) (hd : Continuous D)
     (hf : ∀ t, HasDerivAt f (D t) t) (hp : ∀ t, 0 ≤ w t)
     {a b c : ℝ} (ha : -π ≤ a) (hb : b ≤ π) (hab : a ≤ b) (hl : b - a ≤ π)
     (hc : 0 ≤ c) (hm : ∀ t ∈ Set.Icc a b, c ≤ w t) :
@@ -81,7 +82,7 @@ theorem anchored_poincare {f D w : Circle → ℝ} {z : Circle}
   have h (t : ℝ) (ht : t ∈ Set.Icc (-π) π) :
       g (r t) ≤ π * ((2 * π) * ∫ y, q y ∂ν) := by
     rw [← integral_circle_angle ν hq z]
-    have hu := @segment (fun t ↦ f (r t)) (D ∘ r) (w ∘ r) (hw.comp hr) (hd.comp hr) hf
+    have hu := @segment_bound (fun t ↦ f (r t)) (D ∘ r) (w ∘ r) (hw.comp hr) (hd.comp hr) hf
       (fun s ↦ hp (r s))
     have he : r 0 = z := by simp [r]
     by_cases ha : 0 ≤ t
@@ -106,23 +107,25 @@ theorem anchored_poincare {f D w : Circle → ℝ} {z : Circle}
     ring))
 
 
-/-- A first harmonic selects a mode, even for zero amplitude. -/
-theorem unimodal_of_harmonic {w : Circle → ℝ} (a : ℂ)
-    (h : ∀ x y : Circle, (a * x).re ≤ (a * y).re → w x ≤ w y) :
-    UnimodalAt w (Circle.exp a.arg)⁻¹ := by
+/-- Recenter a first harmonic at its mode, including zero amplitude. -/
+theorem harmonic_angle (a : ℂ) (t : ℝ) :
+    (a * (↑(Circle.exp t * (Circle.exp a.arg)⁻¹) : ℂ)).re = ‖a‖ * Real.cos t := by
   have hu : a * (↑((Circle.exp a.arg)⁻¹) : ℂ) = ↑‖a‖ := by
     have he : (↑‖a‖ : ℂ) * (Circle.exp a.arg : ℂ) = a := by
       rw [Circle.coe_exp, Complex.norm_mul_exp_arg_mul_I]
     calc
       _ = (↑‖a‖ * (Circle.exp a.arg : ℂ)) * (↑((Circle.exp a.arg)⁻¹) : ℂ) := by rw [he]
       _ = _ := by rw [mul_assoc, ← Circle.coe_mul, mul_inv_cancel, Circle.coe_one, mul_one]
-  have he (t : ℝ) : (a * (↑(Circle.exp t * (Circle.exp a.arg)⁻¹) : ℂ)).re =
-      ‖a‖ * Real.cos t := by
-    rw [Circle.coe_mul, mul_comm (Circle.exp t : ℂ), ← mul_assoc, hu,
-      Complex.re_ofReal_mul, Circle.coe_exp, Complex.exp_ofReal_mul_I_re]
+  rw [Circle.coe_mul, mul_comm (Circle.exp t : ℂ), ← mul_assoc, hu,
+    Complex.re_ofReal_mul, Circle.coe_exp, Complex.exp_ofReal_mul_I_re]
+
+/-- A first harmonic selects a mode, even for zero amplitude. -/
+theorem unimodal_of_harmonic {w : Circle → ℝ} (a : ℂ)
+    (h : ∀ x y : Circle, (a * x).re ≤ (a * y).re → w x ≤ w y) :
+    UnimodalAt w (Circle.exp a.arg)⁻¹ := by
   intro t ht s hs
   apply h
-  rw [he, he]
+  rw [harmonic_angle, harmonic_angle]
   apply mul_le_mul_of_nonneg_left _ (norm_nonneg _)
   rcases le_total 0 t with ht' | ht'
   · rw [Set.uIcc_of_le ht'] at hs

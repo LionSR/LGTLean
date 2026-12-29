@@ -2855,6 +2855,7 @@ import LGTLean.Net.ValenceBondIndependence
 import LGTLean.Net.VariableRates
 import LGTLean.Net.VariationalPrinciple
 import LGTLean.Net.VectorizedThermal
+import LGTLean.Net.VonMises
 import LGTLean.Net.WeakLimit
 import LGTLean.Net.WeightVectors
 import LGTLean.Net.Winding.Angular

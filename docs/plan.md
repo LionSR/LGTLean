@@ -4301,6 +4301,12 @@ The ground space on the torus is the line spanned by the square root of the weig
   `Weight.entropyOf_le_sq_of_oneSite` for relative entropy). For circle spins with
   conditionally unimodal weights this costs at most `2π²`, independently of
   the oscillation (`Weight.energy_le_of_unimodal`, `Net/AngularGradient.lean`).
+  For the weight `exp(c + κ cos t)` on the circle the anchored Poincaré
+  inequality has constant at most `3136/(1+κ)` for `κ ≥ 0`. The gain offsets
+  a factor `1+κ` in a relative entropy bound. Thus **every first-harmonic
+  conditional law has log-Sobolev constant at most 125760**, even for
+  vanishing or arbitrarily large fields (`Net/VonMises.lean`,
+  `AngleModel.VonMises.anchored_poincare`, `Weight.entropyOf_le_of_harmonic`).
 - At weak coupling, two marginal comparisons and small gauge rotations reduce
   the inverse-gap bound to **one power** of the original ratio `R` times
   `C exp(β η)` on a compact connected group, if all boundary products have
