@@ -4398,6 +4398,12 @@ The ground space on the torus is the line spanned by the square root of the weig
   joint limit for all tests and also for the gauge-invariant sector
   (`CircleHeatBath.tendsto_log_gradient_gap`). This is a form estimate,
   without a construction of the Langevin process or its operator domain.
+- The chain entropy estimate also works with a marginal cut of ratio `q`
+  within every stretch of length `c`. For scan cost `b`, unaveraged cut
+  ratio `r ≤ b` and range `d`, its constant is
+  `15360 (2c+d) q b (1+log q)(1+log r)`
+  (`Weight.tensorizes_of_order_of_marginal`). Smoothing and contraction
+  both use the marginal ratio. This includes the original estimate at `c = 0`.
 - Independent finite-volume estimates remain available in `Net/ConvolutionPower.lean`,
   `Net/ConditionalProjection.lean`, `Net/OverlapMixing.lean`, `Net/HeatBath.lean`,
   `Gauge/RectangleIntegration.lean` and `Gauge/PlanarChart.lean`. They include the

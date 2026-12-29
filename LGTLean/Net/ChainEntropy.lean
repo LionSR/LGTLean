@@ -229,27 +229,44 @@ private theorem sq_standardized_le_rel (W : Weight E G) (F Z : Weight E G)
   rw [← map_smul]
   exact W.mass_mono μ fun x ↦ divergence.standardized_sq_le (F.pos x) (Z.pos x) hr (h x)
 
+/-- Smooth a density across any cut in an intervening window. An input
+depending only on the far tail is unchanged by integrating the hidden
+coordinates of the cut. -/
+theorem MarginalCut.cond_le {I D : Finset E}
+    (h : W.MarginalCut μ A B D r) (hr : 0 ≤ r) (ha : I ⊆ A) (hb : B ⊆ I)
+    {F : Weight E G} (hf : Off (I \ D) F.val) :
+    (W.cond μ B F).val ≤ r ^ 2 • (W.cond μ I F).val := by
+  obtain ⟨S, J, hd, hs, hj, hc⟩ := h
+  have hsi := hs.trans hb
+  have hjs := hj.trans sdiff_subset
+  have hfj := hf.subset (hj.trans (sdiff_subset_sdiff hsi subset_rfl))
+  have hh := (hc.subset subset_rfl (sdiff_subset_sdiff ha subset_rfl)).cond_le
+    μ F hr (hf.subset (sdiff_subset_sdiff subset_rfl hd))
+  rw [union_sdiff_of_subset hsi, cond_val, cond_val, W.proj_marginal μ hjs hfj,
+    W.proj_marginal μ (hjs.trans hsi) hfj] at hh
+  have h' := W.proj_mono μ B hh
+  rwa [W.proj_proj μ hs, map_smul, W.proj_fixed μ ((W.proj_off μ I F.val).subset hb)] at h'
+
+variable {c : ℕ} {q : ℝ}
+
 /-- Smooth at the right cut, then contract a centered `L²` observable through the
 remaining cuts. This works for arbitrary density ratios at the input. -/
 private theorem entropy_overlap (hr : 1 ≤ r) (ht : Antitone T)
-    (hc : ∀ k, W.Cut (T k) (T 0 \ T k) r)
+    (hc : ∀ k, W.MarginalCut μ (T 0) (T k) (T (k + c)) r)
     (hs : ∀ k, W.Cut (T (k + d)) (T 0 \ T k) 1)
     {i j m : ℕ} (hij : i ≤ j) (hm : r * (1 + Real.log r) < (m : ℝ) + 1)
-    {F : Weight E G} (hf : Off (T i \ T (j + m * d + d)) F.val) :
+    {F : Weight E G} (hf : Off (T i \ T (j + m * (c + d) + c + d + c)) F.val) :
     W.sq μ ((W.cond μ (T j) F).standardized (W.cond μ (T i) F)) ≤
       1 / 12 * W.entropy μ (T i) F := by
-  let k := j + m * d
+  let k := j + m * (c + d) + c
   let J := T (k + d)
   let X := W.cond μ J F
   let Z := W.cond μ (T i) F
   have hz : Off (T i) Z.val := W.cond_off μ _ _
   have hj : J ⊆ T j := ht (by unfold k; omega)
   have hi := hj.trans (ht hij)
-  have hcut : W.Cut J (T i \ J) r := (hc (k + d)).subset subset_rfl
-    (sdiff_subset_sdiff (ht (Nat.zero_le _)) subset_rfl)
-  have hbound : X.val ≤ r ^ 2 • Z.val := by
-    have h := hcut.cond_le μ F (zero_le_one.trans hr) hf
-    rwa [union_sdiff_of_subset hi] at h
+  have hbound : X.val ≤ r ^ 2 • Z.val := (hc (k + d)).cond_le μ (zero_le_one.trans hr)
+    (ht (Nat.zero_le i)) hi hf
   have hrel : W.rel μ X Z ≤ W.entropy μ (T i) F :=
     (le_add_of_nonneg_left (W.entropy_nonneg μ F J)).trans_eq
       (W.entropy_add_rel μ F Z (hz.subset hi))
@@ -258,8 +275,8 @@ private theorem entropy_overlap (hr : 1 ≤ r) (ht : Antitone T)
   have hoff : Off (T i \ T k) X.val := by
     apply ((hs k).subset subset_rfl
       (sdiff_subset_sdiff (ht (Nat.zero_le i)) subset_rfl)).proj_off μ
-    exact hf.subset (sdiff_subset_sdiff subset_rfl (ht (Nat.le_add_right k d)))
-  have hctr := tail_contraction μ hr ht hc hs hij m
+    exact hf.subset (sdiff_subset_sdiff subset_rfl (ht (by omega : k ≤ k + d + c)))
+  have hctr := tail_contraction_of_marginal μ hr ht hc hs hij m
     (off_standardized hoff (hz.subset sdiff_subset))
   have hzero : W.proj μ (T i) (X.standardized Z) = 0 := by
     rw [W.proj_standardized μ X hz, show W.cond μ (T i) X = Z from W.cond_cond μ hi _]
@@ -276,9 +293,9 @@ private theorem entropy_overlap (hr : 1 ≤ r) (ht : Antitone T)
 /-- An entropy martingale increment needs the entropy of two blocks plus at most a
 twelfth of the entropy in three consecutive increments. -/
 private theorem entropy_difference_le (hr : 1 ≤ r) (ht : Antitone T)
-    (hc : ∀ k, W.Cut (T k) (T 0 \ T k) r)
+    (hc : ∀ k, W.MarginalCut μ (T 0) (T k) (T (k + c)) r)
     (hs : ∀ k, W.Cut (T (k + d)) (T 0 \ T k) 1)
-    {l m : ℕ} (hl : l = m * d + d) (hm : r * (1 + Real.log r) < (m : ℝ) + 1)
+    {l m : ℕ} (hl : l = m * (c + d) + c + d + c) (hm : r * (1 + Real.log r) < (m : ℝ) + 1)
     (i : ℕ) (F : Weight E G) :
     W.entropy μ (T i) F - W.entropy μ (T (i + l)) F ≤
       2 * W.entropy μ (T i \ T (i + l + l)) F +
@@ -301,8 +318,8 @@ private theorem entropy_difference_le (hr : 1 ≤ r) (ht : Antitone T)
   have h₂ : W.entropy μ (T i) V ≤ W.entropy μ (T i) P :=
     (le_add_of_nonneg_left (W.entropy_nonneg μ P A)).trans_eq
       (W.entropy_add_entropy_cond μ P ha)
-  have hoff : Off (T i \ T (i + l + m * d + d)) V.val := by
-    rw [Nat.add_assoc (i + l), ← hl]
+  have hoff : Off (T i \ T (i + l + m * (c + d) + c + d + c)) V.val := by
+    rw [show i + l + m * (c + d) + c + d + c = i + l + l by omega]
     exact W.cond_off μ A P
   have h₃ := entropy_overlap μ hr ht hc hs (Nat.le_add_right i l) hm hoff
   rw [he] at h₃
@@ -322,17 +339,20 @@ private theorem entropy_difference_le (hr : 1 ≤ r) (ht : Antitone T)
 
 /-- Relative entropy is controlled by the local entropies on successive differences
 of the tails. The function `y` can be any nonnegative budget for the latter. -/
-theorem entropy_le_of_tails_of_scan (hr : 1 ≤ r) (ht : Antitone T) (he : ∃ n, T n = ∅)
+theorem entropy_le_of_tails_of_marginal (hr : 1 ≤ r) (ht : Antitone T) (he : ∃ n, T n = ∅)
     (hc : ∀ k, W.Cut (T k) (T 0 \ T k) r) (hd : 0 < d)
+    (hq : 1 ≤ q) (hmarg : ∀ k, W.MarginalCut μ (T 0) (T k) (T (k + c)) q)
     (hs : ∀ k, W.Cut (T (k + d)) (T 0 \ T k) 1)
     (hb : r ≤ b) (hscan : W.ScanBound μ T b) (F : Weight E G) {y : ℕ → ℝ}
     (hy0 : ∀ i, 0 ≤ y i) (hy : ∀ i, W.entropy μ (T i \ T (i + 1)) F ≤ y i - y (i + 1)) :
-    W.entropy μ (T 0) F ≤ 15360 * d * r * b * (1 + Real.log r) ^ 2 * y 0 := by
-  let m := ⌊r * (1 + Real.log r)⌋₊
-  let l := m * d + d
+    W.entropy μ (T 0) F ≤ 15360 * (2 * (c : ℝ) + d) * q * b *
+      (1 + Real.log q) * (1 + Real.log r) * y 0 := by
+  let m := ⌊q * (1 + Real.log q)⌋₊
+  let l := m * (c + d) + c + d + c
   have hl : 0 < l := by unfold l; omega
-  have hm : r * (1 + Real.log r) < (m : ℝ) + 1 := Nat.lt_floor_add_one _
+  have hm : q * (1 + Real.log q) < (m : ℝ) + 1 := Nat.lt_floor_add_one _
   have hlog := Real.log_nonneg hr
+  have hlogq := Real.log_nonneg hq
   have hyt : Antitone y := antitone_nat_of_succ_le fun i ↦
     sub_nonneg.mp ((W.entropy_nonneg μ F _).trans (hy i))
   have hx : Antitone fun k ↦ W.entropy μ (T k) F := fun _ _ h ↦ W.entropy_mono μ F (ht h)
@@ -342,24 +362,50 @@ theorem entropy_le_of_tails_of_scan (hr : 1 ≤ r) (ht : Antitone T) (he : ∃ n
   refine (le_of_window (c := 1280 * l * b * (1 + 2 * Real.log r)) hl (by positivity)
     hen (fun _ ↦ W.entropy_nonneg μ F _) hy0 hx hyt ?_).trans ?_
   · intro i
-    have h₁ := entropy_difference_le μ hr ht hc hs (l := l) rfl hm i F
+    have h₁ := entropy_difference_le μ hq ht hmarg hs (l := l) rfl hm i F
     have h₂ := hscan.entropy_interval_le μ hr hb ht hc F hy i (l + l)
     rw [← Nat.add_assoc i l l, Nat.cast_add] at h₂
     linarith only [h₁, h₂]
-  · have hlr : (l : ℝ) ≤ 2 * r * (1 + Real.log r) * d := by
+  · have hlr : (l : ℝ) ≤ 2 * q * (1 + Real.log q) * (2 * c + d) := by
+      have h₁ : (m : ℝ) ≤ q * (1 + Real.log q) := Nat.floor_le (by positivity)
+      have h₂ : 1 ≤ q * (1 + Real.log q) :=
+        one_le_mul_of_one_le_of_one_le hq (by linarith)
+      have hu : (m : ℝ) + 1 ≤ 2 * q * (1 + Real.log q) := by linarith
+      refine le_trans (b := ((m : ℝ) + 1) * (2 * c + d)) ?_
+        (mul_le_mul_of_nonneg_right hu (by positivity))
       unfold l
-      rw [Nat.cast_add, Nat.cast_mul, ← add_one_mul]
-      apply mul_le_mul_of_nonneg_right _ (Nat.cast_nonneg _)
-      have h₁ : (m : ℝ) ≤ r * (1 + Real.log r) := Nat.floor_le (by positivity)
-      have h₂ : 1 ≤ r * (1 + Real.log r) :=
-        one_le_mul_of_one_le_of_one_le hr (by linarith)
-      linarith
+      push_cast
+      nlinarith
     apply mul_le_mul_of_nonneg_right _ (hy0 _)
     calc
-      _ ≤ 3 * (1280 * (2 * r * (1 + Real.log r) * d) * b * (2 * (1 + Real.log r))) := by
+      _ ≤ 3 * (1280 * (2 * q * (1 + Real.log q) * (2 * c + d)) * b * (2 * (1 + Real.log r))) := by
         gcongr
         linarith
       _ = _ := by ring
+
+/-- Large one-step ratios enter once through the scan and logarithmically
+through the truncation. The mixing length is controlled by the smaller
+marginal ratio. -/
+theorem tensorizes_of_order_of_marginal (W : Weight E G) (A : Finset E) (p : E → ℕ)
+    (hp : Set.InjOn p A) (hr : 1 ≤ r)
+    (hc : ∀ k, W.Cut (A.filter fun e ↦ k ≤ p e) (A.filter fun e ↦ p e < k) r)
+    (hq : 1 ≤ q) (hmarg : ∀ k, W.MarginalCut μ A (A.filter fun e ↦ k ≤ p e)
+      (A.filter fun e ↦ k + c ≤ p e) q)
+    (hd : 0 < d)
+    (hs : ∀ k, W.Cut (A.filter fun e ↦ k + d ≤ p e) (A.filter fun e ↦ p e < k) 1)
+    (hb : r ≤ b) (hscan : W.ScanBound μ (fun k ↦ A.filter fun e ↦ k ≤ p e) b) :
+    W.Tensorizes μ A (15360 * (2 * (c : ℝ) + d) * q * b *
+      (1 + Real.log q) * (1 + Real.log r)) := by
+  intro F
+  let T := fun k ↦ A.filter fun e ↦ k ≤ p e
+  obtain ⟨ht, _, he, ht'⟩ := ordered_tails A p
+  let y := fun k ↦ ∑ e ∈ T k, W.entropy μ {e} F
+  have hy0 (k : ℕ) : 0 ≤ y k := sum_nonneg fun e _ ↦ W.entropy_nonneg μ F _
+  have h := entropy_le_of_tails_of_marginal μ hr ht he (fun k ↦ by rw [ht']; exact hc k)
+    hd hq (c := c) (fun k ↦ by simpa using hmarg k)
+    (fun k ↦ by rw [ht']; exact hs k) hb hscan F hy0
+    (order_budget A p hp (fun S ↦ W.entropy μ S F) (by simp))
+  simpa [y, T] using h
 
 /-- The entropy estimate on a chain presented by an injective order. -/
 theorem tensorizes_of_order_of_scan (W : Weight E G) (A : Finset E) (p : E → ℕ)
@@ -369,15 +415,16 @@ theorem tensorizes_of_order_of_scan (W : Weight E G) (A : Finset E) (p : E → �
     (hs : ∀ k, W.Cut (A.filter fun e ↦ k + d ≤ p e) (A.filter fun e ↦ p e < k) 1)
     (hb : r ≤ b) (hscan : W.ScanBound μ (fun k ↦ A.filter fun e ↦ k ≤ p e) b) :
     W.Tensorizes μ A (15360 * d * r * b * (1 + Real.log r) ^ 2) := by
-  intro F
-  let T := fun k ↦ A.filter fun e ↦ k ≤ p e
-  obtain ⟨ht, _, he, ht'⟩ := ordered_tails A p
-  let y := fun k ↦ ∑ e ∈ T k, W.entropy μ {e} F
-  have hy0 (k : ℕ) : 0 ≤ y k := sum_nonneg fun e _ ↦ W.entropy_nonneg μ F _
-  have h := entropy_le_of_tails_of_scan μ hr ht he (fun k ↦ by rw [ht']; exact hc k)
-    hd (fun k ↦ by rw [ht']; exact hs k) hb hscan F hy0
-    (order_budget A p hp (fun S ↦ W.entropy μ S F) (by simp))
-  simpa [y, T] using h
+  obtain ⟨_, ht, _, ht'⟩ := ordered_tails A p
+  rw [ht] at ht'
+  rw [pow_two, ← mul_assoc]
+  simpa only [Nat.cast_zero, mul_zero, zero_add] using
+    W.tensorizes_of_order_of_marginal μ A p hp hr hc hr (c := 0)
+      (fun k ↦ by
+        rw [Nat.add_zero]
+        exact (show W.Cut (A.filter fun e ↦ k ≤ p e) (A \ (A.filter fun e ↦ k ≤ p e)) r
+          from by rw [ht']; exact hc k).marginalCut μ)
+      hd hs hb hscan
 
 /-- **Approximate tensorization on a chain with arbitrary reference laws and fields.**
 One positive factor of ratio at most `r` may cross each cut. The range is at most `d`.
