@@ -21,6 +21,11 @@ with a unitary matrix `V`, and (`LGT.exists_covariant_frame`)
   `|(V* t V)_{ij} - ε δ_{ij}| ≤ 2 N K e^{-κ ρ(i, j) / 2}`, where `N` bounds the sums
   `∑_j e^{-κ ρ(i, j) / 2}`.
 
+To separate the second order, take a matrix `B` approximating `t - ε` with error `M` in the
+same estimate. The matrix `V* t V - t - (B V - V B)` has a bound of order
+`η² K + η M` with the slower decay rate. Thus the commutator accounts for the change of the
+quadratic term if `η` and `K` are first order and `M` is second order.
+
 The bounds do not depend on the number of the indices. The root of the Gram matrix is found from
 the fixed point equation of `LGT.exists_inverse_root`, and the decay is expressed by the norms of
 the conjugates with `e^{κ ρ(i, ·) / 2}`.
@@ -259,6 +264,15 @@ theorem matOp_sub_smul_one {ι : Type*} [Fintype ι] [DecidableEq ι] (B : Matri
 
 /-- **The decay in a new frame**: for an isometry `T` that is close to the identity in the norms
 with weights, the matrix `T* t T` decays, and it is close to `t`. -/
+private theorem commutator_norm_bound {R : Type*} [NormedRing R] {a b : R} {A B : ℝ}
+    (ha : ‖a‖ ≤ A) (hb : ‖b‖ ≤ B) : ‖a * b - b * a‖ ≤ 2 * A * B := by
+  have ha' := (norm_nonneg _).trans ha
+  have hb' := (norm_nonneg _).trans hb
+  refine (norm_sub_le _ _).trans ((add_le_add ((norm_mul_le _ _).trans
+    (mul_le_mul ha hb (norm_nonneg _) ha')) ((norm_mul_le _ _).trans
+    (mul_le_mul hb ha (norm_nonneg _) hb'))).trans_eq ?_)
+  ring
+
 private theorem decay_of_frame [DecidableEq ι] (hρ : ∀ i, ρ i i = 0) (hρ0 : ∀ i j, 0 ≤ ρ i j)
     (hρs : ∀ i j, ρ i j = ρ j i) (hρt : ∀ i j k, ρ i k ≤ ρ i j + ρ j k) (hκ : 0 ≤ κ) (hN0 : 0 ≤ N)
     (hN : ∀ i, ∑ j, Real.exp (-(κ / 2 * ρ i j)) ≤ N) {η : ℝ} (hη : 0 ≤ η) (hNη : N * η ≤ 1 / 40)
@@ -270,7 +284,13 @@ private theorem decay_of_frame [DecidableEq ι] (hρ : ∀ i, ρ i i = 0) (hρ0 
     ‖((kernelMatrix T).conjTranspose * t * kernelMatrix T) i j - if i = j then ε else 0‖ ≤
         2 * (N * K) * Real.exp (-(κ / 2 * ρ i j)) ∧
       ‖((kernelMatrix T).conjTranspose * t * kernelMatrix T) i j - t i j‖ ≤
-        14 * (N * η * (N * K)) * Real.exp (-(κ / 2 * ρ i j)) := by
+        14 * (N * η * (N * K)) * Real.exp (-(κ / 2 * ρ i j)) ∧
+      ∀ (B : Matrix ι ι ℂ) (M : ℝ), 0 ≤ M →
+        (∀ i j, ‖t i j - (if i = j then ε else 0) - B i j‖ ≤ M * Real.exp (-(κ * ρ i j))) →
+        ‖((kernelMatrix T).conjTranspose * t * kernelMatrix T) i j - t i j -
+          (B * kernelMatrix T - (kernelMatrix T) * B) i j‖ ≤
+          (6 * (N * η) * (2 * (N * K) * (6 * (N * η))) + 2 * (N * M) * (6 * (N * η))) *
+            Real.exp (-(κ / 2 * ρ i j)) := by
   have hone : ‖(1 : ℓ²(ι, ℂ) →L[ℂ] ℓ²(ι, ℂ))‖ ≤ 1 := ContinuousLinearMap.norm_id_le
   have hdiag := matOp_sub_smul_one (ι := ι)
   have hneg : ∀ {F : ι → ℝ}, (∀ j k, F j - F k ≤ κ / 2 * ρ j k) →
@@ -351,14 +371,56 @@ private theorem decay_of_frame [DecidableEq ι] (hρ : ∀ i, ρ i i = 0) (hρ0 
     exact mul_le_mul_of_nonneg_right h7 (Real.exp_pos _).le
   have h3 : (τ - ε • 1) (ketL2 j) i = t i j - if i = j then ε else 0 := by
     rw [hτ, hdiag, matOp_ketL2_apply, Matrix.of_apply]
-  refine ⟨h2 ▸ hel D _ hDn, ?_⟩
-  have h4 : ((kernelMatrix T).conjTranspose * t * kernelMatrix T) i j - t i j =
-      (D - (τ - ε • 1)) (ketL2 j) i := by
-    change _ = D (ketL2 j) i - (τ - ε • 1) (ketL2 j) i
+  refine ⟨h2 ▸ hel D _ hDn, ?_, ?_⟩
+  · have h4 : ((kernelMatrix T).conjTranspose * t * kernelMatrix T) i j - t i j =
+        (D - (τ - ε • 1)) (ketL2 j) i := by
+      change _ = D (ketL2 j) i - (τ - ε • 1) (ketL2 j) i
+      rw [← h2, h3]
+      ring
+    rw [h4]
+    exact hel _ _ hDn'
+  intro B M hM hB
+  set X := τ - ε • 1 with hX
+  set Y := matOp B with hY
+  have hXY : ‖expConj F _ hF (X - Y)‖ ≤ N * M := by
+    have hxy : X - Y = matOp (Matrix.of fun i j ↦
+        t i j - (if i = j then ε else 0) - B i j) := by
+      rw [← matOp_kernelMatrix (X - Y)]
+      congr 1
+      ext k l
+      change X (ketL2 l) k - Y (ketL2 l) k = _
+      rw [hX, hτ, hdiag, matOp_ketL2_apply, hY, matOp_ketL2_apply]
+      rfl
+    rw [hxy]
+    exact norm_expConj_matOp_le hρs hN0 hN hM hB hF hFρ
+  have h4 : ((kernelMatrix T).conjTranspose * t * kernelMatrix T) i j - t i j -
+      (B * kernelMatrix T - kernelMatrix T * B) i j =
+      (D - X - (Y * T - T * Y)) (ketL2 j) i := by
+    have h5 : kernelMatrix (Y * T) = B * kernelMatrix T := by
+      rw [kernelMatrix_mul, hY, kernelMatrix_matOp]
+    have h6 : kernelMatrix (T * Y) = kernelMatrix T * B := by
+      rw [kernelMatrix_mul, hY, kernelMatrix_matOp]
+    rw [Matrix.sub_apply, ← h5, ← h6]
+    change _ = D (ketL2 j) i - (τ - ε • 1) (ketL2 j) i -
+      (kernelMatrix (Y * T) i j - kernelMatrix (T * Y) i j)
     rw [← h2, h3]
     ring
   rw [h4]
-  exact hel _ _ hDn'
+  apply hel
+  have hid : D - X - (Y * T - T * Y) =
+      star (T - 1) * (X * (T - 1) - (T - 1) * X) +
+      ((X - Y) * (T - 1) - (T - 1) * (X - Y)) := by
+    change star T * X * T - X - _ = _
+    rw [star_sub, star_one]
+    calc
+      _ = star T * X * T - (star T * T) * X - (Y * T - T * Y) := by rw [hTT, one_mul]
+      _ = _ := by noncomm_ring
+  rw [hid, map_add, map_sub, map_mul, map_sub, map_mul, map_mul, map_mul, map_mul]
+  have h5 := hT1 hF hFρ
+  have h6 := (norm_star_expConj hF (T - 1)).le.trans (hT1 _ (hneg hFρ))
+  refine (norm_add_le _ _).trans (add_le_add ((norm_mul_le _ _).trans
+    (mul_le_mul h6 (commutator_norm_bound hXn h5) (norm_nonneg _) (by positivity)))
+    (commutator_norm_bound hXY h5))
 
 /-- **Orthonormalization that keeps the symmetry and the decay.** Let `ρ ≥ 0` be symmetric with
 `ρ i i = 0` and the triangle inequality, let `∑_j e^{-κ ρ(i, j) / 2} ≤ N`, let the `Φ_i` be
@@ -387,7 +449,12 @@ theorem exists_covariant_frame [DecidableEq ι] {H : Type*} [NormedAddCommGroup 
         ∀ i j, ‖(V.conjTranspose * t * V) i j - if i = j then ε else 0‖ ≤
             2 * (N * K) * Real.exp (-(κ / 2 * ρ i j)) ∧
           ‖(V.conjTranspose * t * V) i j - t i j‖ ≤
-            14 * (N * η * (N * K)) * Real.exp (-(κ / 2 * ρ i j))) ∧
+            14 * (N * η * (N * K)) * Real.exp (-(κ / 2 * ρ i j)) ∧
+          ∀ (B : Matrix ι ι ℂ) (M : ℝ), 0 ≤ M →
+            (∀ i j, ‖t i j - (if i = j then ε else 0) - B i j‖ ≤ M * Real.exp (-(κ * ρ i j))) →
+            ‖(V.conjTranspose * t * V) i j - t i j - (B * V - V * B) i j‖ ≤
+              (6 * (N * η) * (2 * (N * K) * (6 * (N * η))) + 2 * (N * M) * (6 * (N * η))) *
+                Real.exp (-(κ / 2 * ρ i j))) ∧
       ∀ (C : H →ₗ⋆[ℂ] H) (z : ℂ), (∀ x y, ⟪C x, C y⟫_ℂ = ⟪y, x⟫_ℂ) → ‖z‖ = 1 →
         (∀ j, C (f j) = z • f j) → ∀ j, C (∑ i, V i j • Φ i) = z • ∑ i, V i j • Φ i := by
   have hdiag := matOp_sub_smul_one (ι := ι)

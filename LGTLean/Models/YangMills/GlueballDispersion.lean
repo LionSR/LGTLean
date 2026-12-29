@@ -15,9 +15,11 @@ In the setting of `LGT.YangMills.exists_glueball_basis` let the couplings of the
 invariant under the translations of the torus. Then the basis of the band can be chosen covariant:
 a translation by `v` maps `Φ_{x, q}` to `λ_v Φ_{x + v, q}`, where `λ_v` is the eigenvalue of the
 ground state, `|λ_v| = 1`. The hopping matrix is invariant, `t_{i + v, j + v} = t_{ij}`, and decays
-exponentially, uniformly in the volume (`LGT.YangMills.exists_covariant_glueball_basis`). It is
-that of the first order of perturbation theory, up to the second order. All these properties are
-collected in `LGT.YangMills.IsLinkBasis.IsCovariantBand`.
+exponentially, uniformly in the volume (`LGT.YangMills.exists_covariant_glueball_basis`). In the
+expansion through second order, the change to this basis contributes a commutator with the
+first order matrix `A`. On each eigenspace of `A` the compression of this commutator is zero.
+The cubic remainder still decays exponentially. These properties are collected in
+`LGT.YangMills.IsLinkBasis.IsCovariantBand`.
 
 *Proof.* The states `tr U_p Ω` that the plaquettes create from the ground state `Ω` are permuted by
 the translations. Their projections on the band are close to the basis of
@@ -190,6 +192,7 @@ theorem relabelL2_torusLinkShift_mem {κ : Type*} {b : Module.Basis κ ℂ (Spac
   relabelL2_mem_invariantLinks (V := Fin D → ZMod L) (Λ := hypercubicTorus L D) hb
     (torusLinkShift v) (σ := Equiv.addRight v) (src_torusLinkShift v) (dst_torusLinkShift v) hψ
 
+omit [μ.IsMulLeftInvariant] in
 /-- The translations on the states that a Wilson loop creates from an eigenvector of them. -/
 theorem IsLinkBasis.relabelL2_loopOperator_shift {κ : Type*}
     {b : Module.Basis κ ℂ (Space D₀)} {ev : κ → ℝ} {o : κ} {c : ℝ}
@@ -205,6 +208,7 @@ theorem IsLinkBasis.relabelL2_loopOperator_shift {κ : Type*}
     hb.loopOperator (orientedSteps (plaquetteShift v p) r) (relabelL2 (torusLinkShift v) Ω) at h1
   rw [h1, hΩ, map_smul]
 
+omit [μ.IsMulLeftInvariant] in
 /-- The matrix elements between a state `φ` and the states that the Wilson loops create from the
 ground state, from those of the magnetic energies. -/
 private theorem IsLinkBasis.norm_inner_created_sub_le {κ : Type*} {b : Module.Basis κ ℂ (Space D₀)}
@@ -237,53 +241,58 @@ private theorem IsLinkBasis.norm_inner_created_sub_le {κ : Type*} {b : Module.B
   rw [SimpleGraph.dist_comm, div_eq_inv_mul ((hypercubicNeighbours L D).dist j.1 i.1 : ℝ) 2,
     one_div]
 
-/-- The second order of a matrix does not change in a new basis that is close to the old one, up to
-the third order. -/
-private theorem second_order_transfer {I : Type*} {a θ K K₁ K₂ N : ℝ} (ha : 0 < a) (hθ : 0 < θ)
-    (hθa : θ ≤ a) (hK₁ : 0 < K₁) (hK₂ : 0 < K₂) (hN : 1 ≤ N) {ζ : ℂ} (hζ : 1 / 2 ≤ ‖ζ‖)
+/-- The basis change contributes a commutator with the first order matrix. -/
+private theorem second_order_transfer {I : Type*} [Fintype I] {a θ K K₁ K₂ N : ℝ}
+    (ha : 0 < a) (hθ : 0 < θ) (hθa : θ ≤ a) (hK₁ : 0 < K₁) (hK₂ : 0 < K₂)
+    (hN : 1 ≤ N) {ζ : ℂ} (hζ : 1 / 2 ≤ ‖ζ‖)
     {ρ : I → I → ℝ} (hρ : ∀ i j, 0 ≤ ρ i j) {t t' e z : I → I → ℂ}
+    {B V : Matrix I I ℂ}
     (h₁ : ∀ i j, ‖t i j - e i j - z i j‖ ≤ K₁ * (θ ^ 3 / a ^ 2) * Real.exp (-(ρ i j / 2)))
-    (h₂ : ∀ i j, ‖z i j‖ ≤ K₂ * (θ ^ 2 / a) * Real.exp (-(ρ i j / 2)))
-    (h₃ : ∀ K' : ℝ, 0 ≤ K' → (∀ i j, ‖t i j - e i j‖ ≤ K' * Real.exp (-(ρ i j / 2))) →
-      ∀ i j, ‖t' i j - t i j‖ ≤
-        14 * (N * (K₁ * (θ / a) / ‖ζ‖) * (N * K')) * Real.exp (-(1 / 2 / 2 * ρ i j)))
-    (hK : K₁ + 28 * (N * K₁ * (N * (K₁ + K₂))) ≤ K) (i j : I) :
-    ‖t' i j - e i j - z i j‖ ≤ K * (θ ^ 3 / a ^ 2) * Real.exp (-(ρ i j / 4)) := by
+    (h₂ : ∀ i j, ‖z i j - B i j‖ ≤ K₂ * (θ ^ 2 / a) * Real.exp (-(ρ i j / 2)))
+    (h₃ : ∀ M : ℝ, 0 ≤ M → (∀ i j, ‖t i j - e i j - B i j‖ ≤ M * Real.exp (-(ρ i j / 2))) →
+      ∀ i j, ‖t' i j - t i j - (B * V - V * B) i j‖ ≤
+        (6 * (N * (K₁ * (θ / a) / ‖ζ‖)) * (2 * (N * (K₁ * θ)) * (6 * (N * (K₁ * (θ / a) / ‖ζ‖)))) +
+          2 * (N * M) * (6 * (N * (K₁ * (θ / a) / ‖ζ‖)))) * Real.exp (-(1 / 2 / 2 * ρ i j)))
+    (hK : K₁ + 288 * (N * K₁) ^ 3 + 24 * (N * (K₁ + K₂)) * (N * K₁) ≤ K) (i j : I) :
+    ‖t' i j - e i j - z i j - (B * V - V * B) i j‖ ≤
+      K * (θ ^ 3 / a ^ 2) * Real.exp (-(ρ i j / 4)) := by
   have h0 : 0 ≤ θ ^ 3 / a ^ 2 := by positivity
   have h4 : θ ^ 3 / a ^ 2 ≤ θ ^ 2 / a := by
     have h5 : θ ^ 3 / a ^ 2 = θ ^ 2 / a * (θ / a) := by field_simp
     rw [h5]
     exact mul_le_of_le_one_right (by positivity) ((div_le_one ha).2 hθa)
-  have h5 : ∀ i j, ‖t i j - e i j‖ ≤ (K₁ + K₂) * (θ ^ 2 / a) * Real.exp (-(ρ i j / 2)) :=
-    fun i j ↦ by
-      have h6 : t i j - e i j = (t i j - e i j - z i j) + z i j := by ring
-      rw [h6]
-      refine (norm_add_le _ _).trans ((add_le_add (h₁ i j) (h₂ i j)).trans ?_)
-      have h7 : K₁ * (θ ^ 3 / a ^ 2) * Real.exp (-(ρ i j / 2)) ≤
-          K₁ * (θ ^ 2 / a) * Real.exp (-(ρ i j / 2)) := by gcongr
-      linarith
+  have h5 : ∀ i j, ‖t i j - e i j - B i j‖ ≤
+      (K₁ + K₂) * (θ ^ 2 / a) * Real.exp (-(ρ i j / 2)) := fun i j ↦ by
+    rw [show t i j - e i j - B i j =
+      (t i j - e i j - z i j) + (z i j - B i j) by ring]
+    refine (norm_add_le _ _).trans ((add_le_add (h₁ i j) (h₂ i j)).trans ?_)
+    have h7 : K₁ * (θ ^ 3 / a ^ 2) * Real.exp (-(ρ i j / 2)) ≤
+        K₁ * (θ ^ 2 / a) * Real.exp (-(ρ i j / 2)) := by gcongr
+    linarith
   have h6 := h₃ _ (by positivity) h5 i j
-  have h7 : 1 / 2 / 2 * ρ i j = ρ i j / 4 := by ring
-  rw [h7] at h6
-  have h8 : 14 * (N * (K₁ * (θ / a) / ‖ζ‖) * (N * ((K₁ + K₂) * (θ ^ 2 / a)))) ≤
-      28 * (N * K₁ * (N * (K₁ + K₂))) * (θ ^ 3 / a ^ 2) := by
-    have h9 : K₁ * (θ / a) / ‖ζ‖ ≤ 2 * (K₁ * (θ / a)) := by
+  rw [show 1 / 2 / 2 * ρ i j = ρ i j / 4 by ring] at h6
+  have h7 : 6 * (N * (K₁ * (θ / a) / ‖ζ‖)) ≤ 12 * (N * K₁) * (θ / a) := by
+    have h8 : K₁ * (θ / a) / ‖ζ‖ ≤ 2 * (K₁ * (θ / a)) := by
       rw [div_le_iff₀ (by linarith)]
-      have : 0 ≤ K₁ * (θ / a) := by positivity
-      nlinarith
-    calc _ ≤ 14 * (N * (2 * (K₁ * (θ / a))) * (N * ((K₁ + K₂) * (θ ^ 2 / a)))) := by gcongr
-      _ = _ := by field_simp; ring
+      nlinarith [show 0 ≤ K₁ * (θ / a) by positivity]
+    calc _ ≤ 6 * (N * (2 * (K₁ * (θ / a)))) := by gcongr
+      _ = _ := by ring
+  have h8 : ‖t' i j - t i j - (B * V - V * B) i j‖ ≤
+      (288 * (N * K₁) ^ 3 + 24 * (N * (K₁ + K₂)) * (N * K₁)) * (θ ^ 3 / a ^ 2) *
+        Real.exp (-(ρ i j / 4)) := by
+    refine h6.trans (mul_le_mul_of_nonneg_right ?_ (Real.exp_pos _).le)
+    calc _ ≤ 12 * (N * K₁) * (θ / a) * (2 * (N * (K₁ * θ)) * (12 * (N * K₁) * (θ / a))) +
+          2 * (N * ((K₁ + K₂) * (θ ^ 2 / a))) * (12 * (N * K₁) * (θ / a)) := by gcongr
+      _ = _ := by ring
   have h9 : Real.exp (-(ρ i j / 2)) ≤ Real.exp (-(ρ i j / 4)) :=
     Real.exp_le_exp.2 (by linarith [hρ i j])
-  have h10 : t' i j - e i j - z i j = (t' i j - t i j) + (t i j - e i j - z i j) := by ring
-  rw [h10]
-  calc _ ≤ 28 * (N * K₁ * (N * (K₁ + K₂))) * (θ ^ 3 / a ^ 2) * Real.exp (-(ρ i j / 4)) +
-        K₁ * (θ ^ 3 / a ^ 2) * Real.exp (-(ρ i j / 4)) := by
-        refine (norm_add_le _ _).trans (add_le_add (h6.trans
-          (mul_le_mul_of_nonneg_right h8 (Real.exp_pos _).le)) ((h₁ i j).trans ?_))
-        gcongr
-    _ = (K₁ + 28 * (N * K₁ * (N * (K₁ + K₂)))) * (θ ^ 3 / a ^ 2) *
-        Real.exp (-(ρ i j / 4)) := by ring
+  rw [show t' i j - e i j - z i j - (B * V - V * B) i j =
+    (t' i j - t i j - (B * V - V * B) i j) + (t i j - e i j - z i j) by ring]
+  refine (norm_add_le _ _).trans ((add_le_add h8 (h₁ i j)).trans ?_)
+  calc _ ≤ (288 * (N * K₁) ^ 3 + 24 * (N * (K₁ + K₂)) * (N * K₁)) * (θ ^ 3 / a ^ 2) *
+        Real.exp (-(ρ i j / 4)) + K₁ * (θ ^ 3 / a ^ 2) * Real.exp (-(ρ i j / 4)) := by gcongr
+    _ = (K₁ + 288 * (N * K₁) ^ 3 + 24 * (N * (K₁ + K₂)) * (N * K₁)) *
+        (θ ^ 3 / a ^ 2) * Real.exp (-(ρ i j / 4)) := by ring
     _ ≤ _ := by gcongr
 
 /-- The first order of a matrix in a new basis that is close to the old one. -/
@@ -342,14 +351,17 @@ private theorem exists_covariant_plaquette_basis {X : Type*} {d : X → ℝ}
       (∀ i j, ‖t' i j - t i j‖ ≤ 28 * (plaquetteSum D (Fintype.card Q) * K₁ *
         (plaquetteSum D (Fintype.card Q) * K₁)) * (θ ^ 2 / a) *
           Real.exp (-((hypercubicNeighbours L D).dist i.1 j.1 / 4))) ∧
-      (∀ z : (Fin D → ZMod L) × Q → (Fin D → ZMod L) × Q → ℂ,
+      (∃ V : Matrix ((Fin D → ZMod L) × Q) ((Fin D → ZMod L) × Q) ℂ,
+        ∀ (z : (Fin D → ZMod L) × Q → (Fin D → ZMod L) × Q → ℂ)
+          (F : Matrix ((Fin D → ZMod L) × Q) ((Fin D → ZMod L) × Q) ℂ),
         (∀ i j, ‖t i j - (if i = j then e else 0) - z i j‖ ≤ K₁ * (θ ^ 3 / a ^ 2) *
           Real.exp (-((hypercubicNeighbours L D).dist i.1 j.1 / 2))) →
-        (∀ i j, ‖z i j‖ ≤ K₂ * (θ ^ 2 / a) *
+        (∀ i j, ‖z i j - F i j‖ ≤ K₂ * (θ ^ 2 / a) *
           Real.exp (-((hypercubicNeighbours L D).dist i.1 j.1 / 2))) →
-        ∀ i j, ‖t' i j - (if i = j then e else 0) - z i j‖ ≤
-          (K₁ + 28 * (plaquetteSum D (Fintype.card Q) * K₁ *
-            (plaquetteSum D (Fintype.card Q) * (K₁ + K₂)))) * (θ ^ 3 / a ^ 2) *
+        ∀ i j, ‖t' i j - (if i = j then e else 0) - z i j - (F * V - V * F) i j‖ ≤
+          (K₁ + 288 * (plaquetteSum D (Fintype.card Q) * K₁) ^ 3 +
+            24 * (plaquetteSum D (Fintype.card Q) * (K₁ + K₂)) *
+              (plaquetteSum D (Fintype.card Q) * K₁)) * (θ ^ 3 / a ^ 2) *
               Real.exp (-((hypercubicNeighbours L D).dist i.1 j.1 / 4))) ∧
       (∀ (V : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)) (π : Equiv.Perm ((Fin D → ZMod L) × Q)) (z : ℂ),
         IsEnergySymmetry d B (Submodule.span ℂ (Set.range Φ)) V → ‖z‖ = 1 →
@@ -367,7 +379,8 @@ private theorem exists_covariant_plaquette_basis {X : Type*} {d : X → ℝ}
     ((hypercubicNeighbours L D).dist i.1 j.1 : ℝ) with hρ
   have hhalf : ∀ y : ℝ, y / 2 = 1 / 2 * y := fun y ↦ by ring
   have hζ0 : ζ ≠ 0 := norm_pos_iff.1 (lt_of_lt_of_le (by norm_num) hζ)
-  obtain ⟨Φ', t', h1, h2, h3, h4, h5, h6, h7, h8, hsym, hreal⟩ := exists_covariant_band_basis
+  obtain ⟨Φ', t', h1, h2, h3, h4, h5, h6, h7, h8, ⟨V, hV⟩, hsym, hreal⟩ :=
+    exists_covariant_band_basis
     (d := d) (T := B) (ρ := ρ) (κ := 1 / 2) (N := N) (ε := e) (K := K₁ * θ) (S := Sh)
     (π := fun v ↦ Equiv.prodCongr (Equiv.addRight v) (Equiv.refl _)) (lam := lam) (g := gs)
     (η := K₁ * (θ / a))
@@ -384,12 +397,12 @@ private theorem exists_covariant_plaquette_basis {X : Type*} {d : X → ℝ}
       rwa [hhalf] at h1) hS hSW hSH hlam (fun v i ↦ hSg v i.1 i.2) hζ0 (by positivity) hgs
     (by linarith)
   refine ⟨Φ', t', h1, h2, h3, h4, fun i j ↦ ?_, fun v x q ↦ h6 v (x, q),
-    fun v x q y q' ↦ h7 v (x, q) (y, q'), fun i j ↦ ?_, fun z hz hz' i j ↦
+    fun v x q y q' ↦ h7 v (x, q) (y, q'), fun i j ↦ ?_, ⟨V, fun z F hz hz' i j ↦
       second_order_transfer ha hθ hθa hK₁ hK₂ hN1 hζ (ρ := ρ) (fun i j ↦ Nat.cast_nonneg _)
         (e := fun i j ↦ if i = j then e else 0) hz hz' (fun K' hK' h i j ↦
-          h8 K' hK' (fun i j ↦ by
+          hV F K' hK' (fun i j ↦ by
             have h9 := h i j
-            rwa [hhalf] at h9) i j) le_rfl i j, hsym, hreal⟩
+            rwa [hhalf] at h9) i j) le_rfl i j⟩, hsym, hreal⟩
   · have h9 := h5 i j
     have h10 : 1 / 2 / 2 * ρ i j = ρ i j / 4 := by ring
     rwa [h10] at h9
@@ -515,21 +528,22 @@ structure IsLinkBasis.IsCovariantBand (dir : Q → Directions D) (ori : Q → Bo
           (hb.loopOperator (orientedSteps (i.1, dir i.2) (ori i.2)) (ketL2 fun _ ↦ o))
           (hb.loopOperator (orientedSteps (j.1, dir j.2) (ori j.2)) (ketL2 fun _ ↦ o))‖ ≤
     K * (θ ^ 2 / a) * Real.exp (-((hypercubicNeighbours L D).dist i.1 j.1 / 4))
-  /-- **The second order**, if the magnetic energy has no matrix elements between the states
-  `tr U_p 1` and the value zero in the state `1` without flux: `t` is the second order of
-  perturbation theory for these states, up to the third order. -/
-  second_order : (∀ i j : (Fin D → ZMod L) × Q,
-      ⟪hb.loopOperator (orientedSteps (i.1, dir i.2) (ori i.2)) (ketL2 fun _ ↦ o),
-        (∑ p : PlaquetteIndex L D, hb.magneticOperator (β p.2) (hypercubicSquares L D p).2.steps)
-          (hb.loopOperator (orientedSteps (j.1, dir j.2) (ori j.2)) (ketL2 fun _ ↦ o))⟫_ℂ = 0) →
-    ⟪(ketL2 fun _ ↦ o : ConfigL2 ((Fin D → ZMod L) × Fin D) κ),
-      (∑ p : PlaquetteIndex L D, hb.magneticOperator (β p.2) (hypercubicSquares L D p).2.steps)
-        (ketL2 fun _ ↦ o)⟫_ℂ = 0 →
+  /-- **The second order in a covariant basis.** The change of basis adds a commutator
+  with the first order matrix `A`. In particular its compression to any single eigenspace
+  of `A` vanishes. The error of order three decays with the distance. -/
+  second_order_commutator : ∀ A : Matrix ((Fin D → ZMod L) × Q) ((Fin D → ZMod L) × Q) ℂ,
+    (∀ i j, A i j =
+      firstForm (∑ p : PlaquetteIndex L D,
+        hb.magneticOperator (β p.2) (hypercubicSquares L D p).2.steps) (fun _ ↦ o)
+          (hb.loopOperator (orientedSteps (i.1, dir i.2) (ori i.2)) (ketL2 fun _ ↦ o))
+          (hb.loopOperator (orientedSteps (j.1, dir j.2) (ori j.2)) (ketL2 fun _ ↦ o))) →
+    ∃ V : Matrix ((Fin D → ZMod L) × Q) ((Fin D → ZMod L) × Q) ℂ,
     ∀ i j, ‖t i j - (if i = j then ((E 0 + 4 * a * c : ℝ) : ℂ) else 0) -
         secondForm (fun x ↦ ∑ e, a * ev (x e)) (a * (4 * c)) (∑ p : PlaquetteIndex L D,
           hb.magneticOperator (β p.2) (hypercubicSquares L D p).2.steps) (fun _ ↦ o)
             (hb.loopOperator (orientedSteps (i.1, dir i.2) (ori i.2)) (ketL2 fun _ ↦ o))
-            (hb.loopOperator (orientedSteps (j.1, dir j.2) (ori j.2)) (ketL2 fun _ ↦ o))‖ ≤
+            (hb.loopOperator (orientedSteps (j.1, dir j.2) (ori j.2)) (ketL2 fun _ ↦ o)) -
+        (A * V - V * A) i j‖ ≤
       K * (θ ^ 3 / a ^ 2) * Real.exp (-((hypercubicNeighbours L D).dist i.1 j.1 / 4))
   /-- **The symmetries**: if a symmetry of the Hamiltonian permutes the operators `tr U_p` by `π`,
   then it permutes the states `Φ_i` by `π`, up to its phase `z` on the ground state, and `t` is
@@ -567,6 +581,36 @@ structure IsLinkBasis.IsCovariantBand (dir : Q → Directions D) (ori : Q → Bo
     (Submodule.span ℂ (Set.range Φ))
     (fun i ↦ hb.loopOperator (orientedSteps (i.1, dir i.2) (ori i.2)) (Ψ 0))
     ((E 0 + 4 * a * c : ℝ) : ℂ) (K * (θ / a)) (K * θ)
+
+variable {hb}
+
+omit [μ.IsMulLeftInvariant] in
+open Classical in
+/-- If the magnetic energy has zero matrix elements within the electric band and
+zero expectation in the electric vacuum, the commutator term vanishes. -/
+theorem IsLinkBasis.IsCovariantBand.second_order {dir : Q → Directions D} {ori : Q → Bool}
+    {β : Directions D → ℂ} {a θ K g : ℝ} {m : ℕ}
+    {Ψ : Fin (m + 1) → ConfigL2 ((Fin D → ZMod L) × Fin D) κ} {E : Fin (m + 1) → ℝ}
+    {Φ : (Fin D → ZMod L) × Q → ConfigL2 ((Fin D → ZMod L) × Fin D) κ}
+    {t : Matrix ((Fin D → ZMod L) × Q) ((Fin D → ZMod L) × Q) ℂ} {lam : (Fin D → ZMod L) → ℂ}
+    (h : hb.IsCovariantBand dir ori β a θ K g Ψ E Φ t lam) :
+    (∀ i j : (Fin D → ZMod L) × Q,
+      ⟪hb.loopOperator (orientedSteps (i.1, dir i.2) (ori i.2)) (ketL2 fun _ ↦ o),
+        (∑ p : PlaquetteIndex L D, hb.magneticOperator (β p.2) (hypercubicSquares L D p).2.steps)
+          (hb.loopOperator (orientedSteps (j.1, dir j.2) (ori j.2)) (ketL2 fun _ ↦ o))⟫_ℂ = 0) →
+    ⟪(ketL2 fun _ ↦ o : ConfigL2 ((Fin D → ZMod L) × Fin D) κ),
+      (∑ p : PlaquetteIndex L D, hb.magneticOperator (β p.2) (hypercubicSquares L D p).2.steps)
+        (ketL2 fun _ ↦ o)⟫_ℂ = 0 →
+    ∀ i j, ‖t i j - (if i = j then ((E 0 + 4 * a * c : ℝ) : ℂ) else 0) -
+        secondForm (fun x ↦ ∑ e, a * ev (x e)) (a * (4 * c)) (∑ p : PlaquetteIndex L D,
+          hb.magneticOperator (β p.2) (hypercubicSquares L D p).2.steps) (fun _ ↦ o)
+            (hb.loopOperator (orientedSteps (i.1, dir i.2) (ori i.2)) (ketL2 fun _ ↦ o))
+            (hb.loopOperator (orientedSteps (j.1, dir j.2) (ori j.2)) (ketL2 fun _ ↦ o))‖ ≤
+      K * (θ ^ 3 / a ^ 2) * Real.exp (-((hypercubicNeighbours L D).dist i.1 j.1 / 4)) := by
+  intro hf hz
+  obtain ⟨V, hV⟩ := h.second_order_commutator 0 (fun i j ↦ by
+    simp only [Matrix.zero_apply, firstForm, hf, hz, zero_mul, sub_zero])
+  simpa only [zero_mul, mul_zero, sub_zero, Matrix.zero_apply] using hV
 
 end Band
 
@@ -606,10 +650,14 @@ theorem exists_covariant_glueball_basis [Nonempty n] (hc : 0 < c) (hR : IsIrrepB
   -- the sum of the exponentials
   set N : ℝ := plaquetteSum D (Fintype.card Q) with hN
   have hN1 : 1 ≤ N := one_le_plaquetteSum _ _
-  set K₃ : ℝ := K₁ + 28 * (N * K₁ * (N * (K₁ + K₂))) with hK₃
-  set K : ℝ := 2 * (N * K₁) + K₂ + K₃ + 4 * c * K₁ with hK
+  set K₃ : ℝ := K₁ + 288 * (N * K₁) ^ 3 + 24 * (N * (K₁ + K₂)) * (N * K₁) with hK₃
+  set K : ℝ := 2 * (N * K₁) + K₂ + K₃ + 4 * c * K₁ + 28 * (N * K₁ * (N * K₁)) with hK
   have hcK : 0 < 4 * c * K₁ := by positivity
-  have hKK : K₁ ≤ K := by nlinarith [show 0 ≤ K₃ by positivity]
+  have hrot : 0 ≤ 28 * (N * K₁ * (N * K₁)) := by positivity
+  have hK₁₃ : K₁ ≤ K₃ := by
+    rw [hK₃]
+    exact (le_add_of_nonneg_right (by positivity)).trans (le_add_of_nonneg_right (by positivity))
+  have hKK : K₁ ≤ K := hK₁₃.trans (by linarith [show 0 ≤ 2 * (N * K₁) by positivity])
   refine ⟨min (min x₁ 1) (min (1 / (80 * N * K₁)) (g / (2 * K₁ * (8 * c + g)))), K, by positivity,
     by positivity, ?_⟩
   intro L _ β a θ m hL ha hθ hθx hβ hm
@@ -675,17 +723,17 @@ theorem exists_covariant_glueball_basis [Nonempty n] (hc : 0 < c) (hR : IsIrrepB
   have h9 : 2 * (N * (K₁ * θ)) ≤ K * θ := by
     rw [hK]
     linarith [show 0 ≤ K₃ * θ by positivity, show 0 ≤ K₂ * θ by positivity,
-      show 0 ≤ 4 * c * K₁ * θ by positivity]
-  have h10 : K₃ ≤ K := by linarith [show 0 ≤ 2 * (N * K₁) by positivity]
+      show 0 ≤ 4 * c * K₁ * θ by positivity, show 0 ≤ 28 * (N * K₁ * (N * K₁)) * θ by positivity]
+  have h10 : K₃ ≤ K := by linarith [show 0 ≤ 2 * (N * K₁) by positivity,
+    show 0 ≤ 28 * (N * K₁ * (N * K₁)) by positivity]
   have h13 : K₁ + K₂ + 28 * (N * K₁ * (N * K₁)) ≤ K := by
-    rw [hK, hK₃]
-    nlinarith [show 0 ≤ N * K₁ * (N * K₂) by positivity]
+    linarith [show 0 ≤ N * K₁ by positivity]
   have hH₂ := fun i j ↦ H₂ (β := fun p ↦ β p.2) hL ha hθ (fun p ↦ hβ p.2) hm'
     (pl := fun i ↦ (i.1, dir i.2)) hm.symm hwF hw hQw hwx hwc i j
   refine ⟨Ψ, E, Φ', t', lam, hΨF, hΨ, hΨE, fun k hk ↦ (hEk k hk).trans ?_,
     fun w hw z hz hwΨ ↦ (mul_le_mul_of_nonneg_right (by gcongr) (sq_nonneg _)).trans
       (hγ w hw z hz hwΨ), h1, h2.trans hspan, h4, h3, fun i j ↦ ?_, hlam1, hShΨ, h6, h7,
-    fun i j ↦ ?_, fun hz₁ hz₂ i j ↦ ?_, fun V π hV hVW ↦ ?_, fun J hJ hJJ hJF hJH hJW ↦ ?_, ?_⟩
+    fun i j ↦ ?_, fun A₀ hA₀ ↦ ?_, fun V π hV hVW ↦ ?_, fun J hJ hJJ hJF hJH hJW ↦ ?_, ?_⟩
   · have h11 : K₁ * (θ / a) * (4 * a * c) = 4 * c * K₁ * θ := by field_simp
     rw [h11]
     exact mul_le_mul_of_nonneg_right (by linarith [show 0 ≤ 2 * (N * K₁) + K₂ + K₃ by positivity])
@@ -704,9 +752,10 @@ theorem exists_covariant_glueball_basis [Nonempty n] (hc : 0 < c) (hR : IsIrrepB
     exact (first_order_transfer ha hθ hθa1 hK₁ hK₂ (Nat.cast_nonneg _) h11 h12 (hH₂ i j)).trans
       (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right h13 (by positivity))
         (Real.exp_pos _).le)
-  · have hf := hH₂
-    simp only [firstForm, hz₁, hz₂, zero_mul, sub_zero] at hf
-    have h11 := (h8' _ (fun i j ↦ by convert ht2 i j) hf i j).trans
+  · obtain ⟨V, hV⟩ := h8'
+    refine ⟨V, fun i j ↦ ?_⟩
+    have h11 := (hV _ A₀ (fun i j ↦ by convert ht2 i j)
+      (fun i j ↦ by rw [hA₀]; exact hH₂ i j) i j).trans
       (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right h10 (by positivity))
         (Real.exp_pos _).le)
     convert h11
@@ -732,10 +781,7 @@ theorem exists_covariant_glueball_basis [Nonempty n] (hc : 0 < c) (hR : IsIrrepB
       (ε := ((E 0 + 4 * a * c : ℝ) : ℂ)) hΦ hHΦ (fun i j ↦ by convert htε i j) hζ hζ'
       (fun i j ↦ by convert hgs i j) hsm₁ hK₁ ha hθ
     have h12 : 3 * K₁ ≤ K := by
-      rw [hK, hK₃]
-      have : K₁ ≤ N * K₁ := le_mul_of_one_le_left hK₁.le hN1
-      have : 0 ≤ 28 * (N * K₁ * (N * (K₁ + K₂))) := by positivity
-      linarith
+      linarith [le_mul_of_one_le_left hK₁.le hN1]
     rw [show (1 / 4 : ℝ) = 1 / 2 / 2 by norm_num]
     convert h11.mono (mul_le_mul_of_nonneg_right h12 hθa.le)
       (mul_le_mul_of_nonneg_right h12 hθ.le)
