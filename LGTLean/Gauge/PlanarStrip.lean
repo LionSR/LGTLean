@@ -160,6 +160,10 @@ theorem fill_strip (hi : i < M) (hj : j + n ≤ N)
   C.fill_aux hi hj x 1 l hl (by simp [hp])
 
 
+/-- Sum of a plaquette observable on a set of faces. -/
+def faceSum (f : G → ℝ) (x : E → G) (I : Finset (ℕ × ℕ)) : ℝ :=
+  ∑ p ∈ I, f (planarHolonomy C.h C.v x p.1 p.2)
+
 /-- Sum of a one-plaquette observable over all faces of the chart. -/
 def total (f : G → ℝ) (x : E → G) : ℝ :=
   ∑ p ∈ range M ×ˢ range N, f (planarHolonomy C.h C.v x p.1 p.2)
@@ -238,12 +242,79 @@ theorem continuous_stripSum {f : G → ℝ} (hf : Continuous f) (i j n : ℕ) :
   continuous_finsetSum _ fun _ _ ↦ hf.comp (by unfold planarHolonomy; fun_prop)
 
 omit [DecidableEq E] in
+theorem continuous_faceSum {f : G → ℝ} (hf : Continuous f) (I : Finset (ℕ × ℕ)) :
+    Continuous fun x ↦ C.faceSum f x I :=
+  continuous_finsetSum _ fun _ _ ↦ hf.comp (by unfold planarHolonomy; fun_prop)
+
+omit [DecidableEq E] in
 theorem continuous_total {f : G → ℝ} (hf : Continuous f) : Continuous (C.total f) :=
   continuous_finsetSum _ fun _ _ ↦ hf.comp (by unfold planarHolonomy; fun_prop)
 
 variable [MeasurableSpace G] [Fintype E] [CompactSpace G] [T2Space G]
   [SecondCountableTopology G] [BorelSpace G] (μ : E → Measure G)
   [∀ e, IsProbabilityMeasure (μ e)]
+
+/-- Centered block residuals on rectangles with disjoint faces do not
+depend on one another's interior links. Boundary links may coincide. -/
+theorem off_residual_of_region {i₀ i₁ j₀ j₁ k₀ k₁ l₀ l₁ : ℕ}
+    (hi : i₁ ≤ M) (hj : j₁ ≤ N) (hk : k₁ ≤ M) (hl : l₁ ≤ N)
+    (hsep : Disjoint (Ico i₀ i₁ ×ˢ Ico j₀ j₁) (Ico k₀ k₁ ×ˢ Ico l₀ l₁))
+    {U : Weight E G} {F : C(E → G, ℝ)} {β c : ℝ} {a u : G → ℝ}
+    (ha : Continuous a) (hu : Continuous u)
+    (hU : ∀ x, U.val x = Real.exp (β * (c - C.total a x)))
+    (hF : ∀ x, F x = C.total u x) :
+    Off (C.region k₀ k₁ l₀ l₁) (F - U.proj μ (C.region i₀ i₁ j₀ j₁) F) := by
+  let B := C.region i₀ i₁ j₀ j₁
+  let D := C.region k₀ k₁ l₀ l₁
+  let I := Ico i₀ i₁ ×ˢ Ico j₀ j₁
+  have hI : I ⊆ range M ×ˢ range N := by
+    intro p hp
+    simp only [I, mem_product, mem_range, mem_Ico] at hp ⊢
+    omega
+  have hother (f : G → ℝ) {x y} (h : AgreeOff D x y) :
+      C.faceSum f x I = C.faceSum f y I := by
+    refine sum_congr rfl fun p hp ↦ congrArg f ?_
+    have hnot := disjoint_left.mp hsep hp
+    simp only [I, mem_product, mem_Ico] at hnot hp
+    exact C.planarHolonomy_congr hk hl (by omega) (by omega) (by omega) h
+  have hchange (f : G → ℝ) {x y} (h : AgreeOff B x y) :
+      C.total f x - C.total f y = C.faceSum f x I - C.faceSum f y I := by
+    refine C.total_sub_of_congr f hI ?_
+    intro p hp hn
+    simp only [I, mem_product, mem_range, mem_Ico] at hp hn
+    exact C.planarHolonomy_congr hi hj hp.1 hp.2 (by omega) h
+  let L : Weight E G := ⟨⟨fun x ↦ Real.exp (-β * C.faceSum a x I),
+    (continuous_const.mul (C.continuous_faceSum ha I)).rexp⟩, fun x ↦ Real.exp_pos _⟩
+  let R : Weight E G := ⟨⟨fun x ↦ Real.exp (β * (c - (C.total a x - C.faceSum a x I))),
+    (continuous_const.mul (continuous_const.sub
+      ((C.continuous_total ha).sub (C.continuous_faceSum ha I)))).rexp⟩,
+        fun x ↦ Real.exp_pos _⟩
+  have hcut : U.Cut B D 1 := by
+    refine ⟨L, R, ?_, ?_, ?_⟩
+    · intro x y h
+      exact congrArg (fun z ↦ Real.exp (-β * z)) (hother a h)
+    · intro x y h
+      exact congrArg (fun z ↦ Real.exp (β * (c - z)))
+        (sub_eq_sub_iff_sub_eq_sub.mp (hchange a h))
+    · intro x
+      have he : L.val x * R.val x = U.val x := by
+        rw [hU]
+        simp only [L, R, ContinuousMap.coe_mk, ← Real.exp_add]
+        congr 1
+        ring
+      rw [he, one_mul]
+      exact ⟨le_rfl, le_rfl⟩
+  let v : C(E → G, ℝ) := ⟨fun x ↦ C.faceSum u x I, C.continuous_faceSum hu I⟩
+  have hv : Off D v := fun _ _ h ↦ hother u h
+  have he : Off B (F - v) := by
+    intro x y h
+    simp only [sub_apply, hF]
+    exact sub_eq_sub_iff_sub_eq_sub.mp (hchange u h)
+  have hp := U.proj_fixed μ he
+  rw [map_sub] at hp
+  have heq : F - U.proj μ B F = v - U.proj μ B v := sub_eq_sub_iff_sub_eq_sub.mp hp.symm
+  rw [heq]
+  exact hv.sub (hcut.proj_off μ hv)
 
 /-- The centered block fluctuation is unchanged by any other strip whose *faces*
 are disjoint. The strips may share boundary links. -/
@@ -254,40 +325,10 @@ theorem off_residual_of_strip {k l r : ℕ} (hi : i < M) (hj : j + n ≤ N)
     (hU : ∀ x, U.val x = Real.exp (β * (c - C.total a x)))
     (hF : ∀ x, F x = C.total u x) :
     Off (C.strip k l r) (F - U.proj μ (C.strip i j n) F) := by
-  let B := C.strip i j n
-  let D := C.strip k l r
-  let L : Weight E G := ⟨⟨fun x ↦ Real.exp (-β * C.stripSum a x i j n),
-    (continuous_const.mul (C.continuous_stripSum ha i j n)).rexp⟩, fun x ↦ Real.exp_pos _⟩
-  let R : Weight E G := ⟨⟨fun x ↦ Real.exp (β * (c - (C.total a x - C.stripSum a x i j n))),
-    (continuous_const.mul (continuous_const.sub
-      ((C.continuous_total ha).sub (C.continuous_stripSum ha i j n)))).rexp⟩,
-        fun x ↦ Real.exp_pos _⟩
-  have hcut : U.Cut B D 1 := by
-    refine ⟨L, R, ?_, ?_, ?_⟩
-    · intro x y h
-      exact congrArg (fun z ↦ Real.exp (-β * z)) (C.stripSum_congr hi hj hk hl hsep a h)
-    · intro x y h
-      exact congrArg (fun z ↦ Real.exp (β * (c - z)))
-        (sub_eq_sub_iff_sub_eq_sub.mp (C.total_sub_of_strip hi hj a h))
-    · intro x
-      have he : L.val x * R.val x = U.val x := by
-        rw [hU]
-        simp only [L, R, ContinuousMap.coe_mk, ← Real.exp_add]
-        congr 1
-        ring
-      rw [he, one_mul]
-      exact ⟨le_rfl, le_rfl⟩
-  let v : C(E → G, ℝ) := ⟨fun x ↦ C.stripSum u x i j n, C.continuous_stripSum hu i j n⟩
-  have hv : Off D v := fun _ _ h ↦ C.stripSum_congr hi hj hk hl hsep u h
-  have he : Off B (F - v) := by
-    intro x y h
-    simp only [sub_apply, hF]
-    exact sub_eq_sub_iff_sub_eq_sub.mp (C.total_sub_of_strip hi hj u h)
-  have hp := U.proj_fixed μ he
-  rw [map_sub] at hp
-  have heq : F - U.proj μ B F = v - U.proj μ B v := sub_eq_sub_iff_sub_eq_sub.mp hp.symm
-  rw [heq]
-  exact hv.sub (hcut.proj_off μ hv)
+  refine C.off_residual_of_region μ hi hj hk hl ?_ ha hu hU hF
+  refine disjoint_left.mpr fun p hp hp' ↦ ?_
+  simp only [mem_product, mem_Ico] at hp hp'
+  omega
 
 end Continuous
 

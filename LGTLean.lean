@@ -1162,6 +1162,7 @@ import LGTLean.Gauge.PlanarHeatBathGap
 import LGTLean.Gauge.PlanarHeatBathMixing
 import LGTLean.Gauge.PlanarHeatBathStar
 import LGTLean.Gauge.PlanarStrip
+import LGTLean.Gauge.PlanarTwist
 import LGTLean.Gauge.PlaquetteComponents
 import LGTLean.Gauge.PrescribedDivergence
 import LGTLean.Gauge.PseudoSpin

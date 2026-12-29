@@ -1,0 +1,185 @@
+/-
+Copyright (c) 2026 LGTLean contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: LGTLean contributors
+-/
+import LGTLean.Gauge.PlanarStrip
+
+/-!
+# Spreading a twist over a rectangle
+
+A group element `z` with `z^(m n) = 1` can be put on all `m n` plaquettes of
+a rectangle by changing only interior links. The construction uses powers of
+a single element and works in any group. For a commutative group, translating
+any configuration by these links multiplies all plaquettes in the rectangle
+by `z`, without changing the others.
+-/
+
+noncomputable section
+
+open Finset
+
+namespace LGT.PlanarChart
+
+open HeatBath
+
+variable {E G : Type*} {W : (E → G) → ℝ} {w : G → ℝ} {M N i j m n : ℕ}
+
+section Group
+
+variable [Group G] (C : PlanarChart W w M N) [DecidableEq E]
+
+/-- Assign horizontal and vertical links in a rectangle. The boundary values
+are required to be one, so the construction tolerates boundary identifications. -/
+theorem assign_region (hi : i + m ≤ M) (hj : j + n ≤ N) (H V : ℕ → ℕ → G)
+    (hH : ∀ k t, i ≤ k → k < i + m → t = j ∨ t = j + n → H k t = 1)
+    (hV : ∀ k t, j ≤ t → t < j + n → k = i ∨ k = i + m → V k t = 1) :
+    ∃ y : E → G, AgreeOff (C.region i (i + m) j (j + n)) 1 y ∧
+      (∀ k t, i ≤ k → k < i + m → j ≤ t → t ≤ j + n → y (C.h k t) = H k t) ∧
+      (∀ k t, i ≤ k → k ≤ i + m → j ≤ t → t < j + n → y (C.v k t) = V k t) := by
+  let A := C.region i (i + m) j (j + n)
+  have h (e : E) : ∃ g : G, (e ∉ A → g = 1) ∧
+      (∀ k t, i ≤ k → k < i + m → j ≤ t → t ≤ j + n → C.h k t = e → g = H k t) ∧
+      (∀ k t, i ≤ k → k ≤ i + m → j ≤ t → t < j + n → C.v k t = e → g = V k t) := by
+    by_cases he : e ∈ A
+    · rcases C.exists_of_mem_region he with ⟨u, v, h, rfl⟩ | ⟨u, v, h, rfl⟩
+      · refine ⟨H u v, fun h ↦ (h he).elim, ?_, ?_⟩
+        · intro k t _ hk _ ht h'
+          obtain ⟨rfl, rfl⟩ := C.h_inj (hk.trans_le hi) (ht.trans hj)
+            (by omega) (by omega) (by omega) h'
+          rfl
+        · intro k t _ hk _ ht h'
+          exact (C.v_ne_h (hk.trans hi) (ht.trans_le hj) (by omega)
+            (by omega) (by omega) h').elim
+      · refine ⟨V u v, fun h ↦ (h he).elim, ?_, ?_⟩
+        · intro k t _ hk _ ht h'
+          exact (C.h_ne_v (hk.trans_le hi) (ht.trans hj) (by omega)
+            (by omega) (by omega) h').elim
+        · intro k t _ hk _ ht h'
+          obtain ⟨rfl, rfl⟩ := C.v_inj (hk.trans hi) (ht.trans_le hj)
+            (by omega) (by omega) (by omega) h'
+          rfl
+    · refine ⟨1, fun _ ↦ rfl, ?_, ?_⟩
+      · intro k t hk₀ hk ht₀ ht h'
+        unfold A at he
+        rw [← h', C.h_mem_region hi hj (hk.trans_le hi) (ht.trans hj)] at he
+        exact (hH k t hk₀ hk (by omega)).symm
+      · intro k t hk₀ hk ht₀ ht h'
+        unfold A at he
+        rw [← h', C.v_mem_region hi hj (hk.trans hi) (ht.trans_le hj)] at he
+        exact (hV k t ht₀ ht (by omega)).symm
+  choose y hy using h
+  exact ⟨y, fun e he ↦ ((hy e).1 he).symm, fun k t h₁ h₂ h₃ h₄ ↦
+    (hy _).2.1 k t h₁ h₂ h₃ h₄ rfl, fun k t h₁ h₂ h₃ h₄ ↦
+    (hy _).2.2 k t h₁ h₂ h₃ h₄ rfl⟩
+
+/-- A uniform twist on a rectangle, with every exterior and boundary link fixed. -/
+theorem exists_uniform_twist (hi : i + m ≤ M) (hj : j + n ≤ N) {z : G}
+    (hz : z ^ (m * n) = 1) :
+    ∃ y : E → G, AgreeOff (C.region i (i + m) j (j + n)) 1 y ∧
+      ∀ p ∈ Ico i (i + m) ×ˢ Ico j (j + n), planarHolonomy C.h C.v y p.1 p.2 = z := by
+  let H (_ t : ℕ) := if t < j + n then z ^ (t - j) else 1
+  let V (k t : ℕ) := if t + 1 = j + n then (z ^ n) ^ (i + m - k) else 1
+  have hH (k t) (_ : i ≤ k) (_ : k < i + m) (h : t = j ∨ t = j + n) : H k t = 1 := by
+    rcases h with rfl | rfl <;> simp [H]
+  have hV (k t) (_ : j ≤ t) (_ : t < j + n) (h : k = i ∨ k = i + m) : V k t = 1 := by
+    rcases h with rfl | rfl <;> simp [V, ← pow_mul, mul_comm n m, hz]
+  obtain ⟨y, hy, h₁, h₂⟩ := C.assign_region hi hj H V hH hV
+  refine ⟨y, hy, ?_⟩
+  rintro ⟨k, t⟩ hp
+  simp only [mem_product, mem_Ico] at hp
+  obtain ⟨⟨hk₀, hk⟩, ht₀, ht⟩ := hp
+  change planarHolonomy C.h C.v y k t = z
+  rw [planarHolonomy, h₁ k t hk₀ hk ht₀ ht.le, h₂ k t hk₀ hk.le ht₀ ht,
+    h₁ k (t + 1) hk₀ hk (by omega) ht, h₂ (k + 1) t (by omega) hk ht₀ ht]
+  rcases Nat.eq_or_lt_of_le ht with h | h
+  · change t + 1 = j + n at h
+    have hpow : (z ^ n) ^ (i + m - k) = z ^ n * (z ^ n) ^ (i + m - (k + 1)) := by
+      rw [show i + m - k = i + m - (k + 1) + 1 by omega, pow_succ']
+    simp only [H, V, ht, h, lt_self_iff_false, ↓reduceIte, hpow, mul_one]
+    rw [mul_assoc, mul_assoc, mul_inv_cancel, mul_one,
+      show n = t - j + 1 by omega, pow_succ, inv_mul_cancel_left]
+  · simp [H, V, h.ne, h, ht, show t + 1 - j = t - j + 1 by omega, pow_succ]
+
+end Group
+
+section Commutative
+
+variable [CommGroup G] (C : PlanarChart W w M N)
+
+/-- For abelian spins, the plaquette holonomy is a group homomorphism. -/
+def faceHom (p : ℕ × ℕ) : (E → G) →* G where
+  toFun x := planarHolonomy C.h C.v x p.1 p.2
+  map_one' := by simp [planarHolonomy]
+  map_mul' x y := by
+    simp only [planarHolonomy, Pi.mul_apply, mul_inv]
+    ac_rfl
+
+theorem continuous_faceHom [TopologicalSpace G] [IsTopologicalGroup G] (p : ℕ × ℕ) :
+    Continuous (C.faceHom p) := by
+  change Continuous fun x ↦ planarHolonomy C.h C.v x p.1 p.2
+  unfold planarHolonomy
+  fun_prop
+
+theorem surjective_faceHom (hN : 2 ≤ N) (p : ℕ × ℕ) (hp : p ∈ range M ×ˢ range N) :
+    Function.Surjective (C.faceHom p) := by
+  classical
+  obtain ⟨i, j⟩ := p
+  simp only [mem_product, mem_range] at hp
+  obtain ⟨hi, hj⟩ := hp
+  intro z
+  change ∃ y, planarHolonomy C.h C.v y i j = z
+  rcases Nat.eq_zero_or_pos j with rfl | hj₀
+  · have h₁ : C.h i 0 ≠ C.h i 1 := fun he ↦
+      Nat.zero_ne_one (C.h_inj hi hj.le hi (by omega) hN he).2
+    refine ⟨Function.update 1 (C.h i 1) z, ?_⟩
+    simp [planarHolonomy, h₁, C.v_ne_h hi.le hj hi (by omega) hN,
+      C.v_ne_h hi hj hi (by omega) hN]
+  · have h₁ : C.h i (j + 1) ≠ C.h i j := fun he ↦
+      Nat.succ_ne_self _ (C.h_inj hi hj hi hj₀ hj he).2
+    refine ⟨Function.update 1 (C.h i j) z⁻¹, ?_⟩
+    simp [planarHolonomy, h₁, C.v_ne_h hi.le hj hi hj₀ hj, C.v_ne_h hi hj hi hj₀ hj]
+
+variable [DecidableEq E]
+
+/-- The twist is a translation of the whole configuration space. Its action
+on plaquettes is constant inside the rectangle and trivial elsewhere. -/
+theorem exists_rectangle_shift (hi : i + m ≤ M) (hj : j + n ≤ N) {z : G}
+    (hz : z ^ (m * n) = 1) :
+    ∃ y : E → G, AgreeOff (C.region i (i + m) j (j + n)) 1 y ∧
+      ∀ p ∈ range M ×ˢ range N,
+        C.faceHom p y = if p ∈ Ico i (i + m) ×ˢ Ico j (j + n) then z else 1 := by
+  obtain ⟨y, hy, h⟩ := C.exists_uniform_twist hi hj hz
+  refine ⟨y, hy, fun p hp ↦ ?_⟩
+  split
+  · exact h p ‹_›
+  · rename_i hn
+    simp only [mem_product, mem_range, mem_Ico] at hp hn
+    rw [← map_one (C.faceHom p)]
+    exact C.planarHolonomy_congr hi hj hp.1 hp.2 (by omega) hy.symm
+
+/-- Spread a boundary mismatch uniformly over a strip. Multiplication by
+the resulting configuration sends the first exterior to the second. -/
+theorem exists_strip_shift (hi : i < M) (hj : j + n ≤ N) (x y : E → G) {z : G}
+    (hz : z ^ n = C.stripHol (x⁻¹ * y) i j n) :
+    ∃ r : E → G, AgreeOff (C.strip i j n) y (x * r) ∧
+      ∀ p ∈ ({i} : Finset ℕ) ×ˢ Ico j (j + n), C.faceHom p r = z := by
+  classical
+  obtain ⟨r, hr, hs⟩ := C.fill_strip hi hj (x⁻¹ * y) (List.replicate n z)
+    List.length_replicate ((List.prod_replicate ..).trans hz)
+  refine ⟨r, fun e he ↦ ?_, ?_⟩
+  · rw [Pi.mul_apply, ← hr e he, Pi.mul_apply, Pi.inv_apply, mul_inv_cancel_left]
+  let f : G → ℝ := fun t ↦ if t = z then 0 else 1
+  have hf (g a : G) : f (a * g * a⁻¹) = f g := by rw [mul_comm a, mul_inv_cancel_right]
+  have he := hs f hf
+  rw [List.map_replicate, List.sum_replicate, show f z = 0 by simp [f], smul_zero] at he
+  have hf₀ (g) : 0 ≤ f g := by unfold f; split <;> norm_num
+  rintro ⟨u, t⟩ hp
+  obtain ⟨rfl, ht⟩ : u = i ∧ t ∈ Ico j (j + n) := by
+    simpa only [mem_product, mem_singleton] using hp
+  have h := (sum_eq_zero_iff_of_nonneg (fun _ _ ↦ hf₀ _)).mp he t ht
+  simpa [f, faceHom] using h
+
+end Commutative
+
+end LGT.PlanarChart

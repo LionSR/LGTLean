@@ -4287,7 +4287,12 @@ The ground space on the torus is the line spanned by the square root of the weig
   the Haar volume of a neighbourhood on the active links.
   `Gauge/PlanarStrip.lean` realizes any list of plaquettes with the prescribed
   boundary product, up to conjugacy, and checks the residual condition for strips
-  with disjoint faces even if their boundary links coincide.
+  with disjoint faces even if their boundary links coincide. This residual
+  property extends to rectangles (`PlanarChart.off_residual_of_region`).
+  Inside an `m × n` rectangle a twist `z^(m n) = 1` can be distributed
+  uniformly over all faces, fixing the boundary. In an abelian group the
+  same translation multiplies the holonomy of each face by `z` for every
+  background configuration (`Gauge/PlanarTwist.lean`).
   `Gauge/TorusHeatBathBarrier.lean` turns two-plaquette charge conservation below
   action `b` and separated strip fillings of costs `s ≤ t` into an inverse-gap
   lower bound `C exp(η β)` for every `η < b − 2s − t`, uniformly in both side
