@@ -1969,6 +1969,7 @@ import LGTLean.Net.AlgebraEntropyLower
 import LGTLean.Net.Ampliation
 import LGTLean.Net.AncillaFermions
 import LGTLean.Net.AncillaLoops
+import LGTLean.Net.AngleConcentration
 import LGTLean.Net.AngleMonotone
 import LGTLean.Net.ApproximateEigenvector
 import LGTLean.Net.AssociatedSpins

@@ -4306,6 +4306,11 @@ The ground space on the torus is the line spanned by the square root of the weig
   at arbitrary relative rates and width is eventually at least two
   (`CircleHeatBath.tendsto_log_gap`, `CircleHeatBath.gap_bounds_of_height`).
   The proof is for the single-link heat bath at unit rate per link.
+- For cosine interactions of circle characters, Ginibre's inequality bounds
+  the expectation of the exponential of the action on any `m` of them
+  by `(π e √(1+β))^m` (`LGT.AngleModel.exp_moment`, `Net/AngleConcentration.lean`).
+  Only the selected characters need to be onto. The characters can satisfy
+  arbitrary relations.
 - Independent finite-volume estimates remain available in `Net/ConvolutionPower.lean`,
   `Net/ConditionalProjection.lean`, `Net/OverlapMixing.lean`, `Net/HeatBath.lean`,
   `Gauge/RectangleIntegration.lean` and `Gauge/PlanarChart.lean`. They include the
