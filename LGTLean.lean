@@ -1184,6 +1184,7 @@ import LGTLean.Gauge.PathVertices
 import LGTLean.Gauge.PhaseBlocks
 import LGTLean.Gauge.PhaseCover
 import LGTLean.Gauge.PhaseDepth
+import LGTLean.Gauge.PhaseOscillation
 import LGTLean.Gauge.PhasePatch
 import LGTLean.Gauge.PhaseRelaxation
 import LGTLean.Gauge.PhaseRouting
@@ -2011,6 +2012,7 @@ import LGTLean.Net.AngleConcentration
 import LGTLean.Net.AngleMonotone
 import LGTLean.Net.AngularDepth
 import LGTLean.Net.AngularGradient
+import LGTLean.Net.AngularSupports
 import LGTLean.Net.ApproximateEigenvector
 import LGTLean.Net.AssociatedSpins
 import LGTLean.Net.AveragedEvolution

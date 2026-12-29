@@ -4629,6 +4629,15 @@ The ground space on the torus is the line spanned by the square root of the weig
   suffice. Any continuous nonnegative cost vanishing to first order
   at the identity is allowed. The common reference configuration on
   a patch need not minimize the pinned action.
+- `Net/AngularSupports` and `Gauge/PhaseOscillation` give an angular
+  communication height at most the oscillation of the local cost plus
+  arbitrary slack for all sufficiently large connected graphs and all
+  backgrounds. The hypothesis of uniform first-order upper supports
+  holds for every continuously differentiable periodic lift and
+  survives pointwise minima. Several wells and asymmetric costs are
+  allowed. First reserve a fixed set of phases at the identity using
+  small collective shifts, then let this set absorb the residual
+  product as the other sites move to the identity one at a time.
 - Independent finite-volume estimates remain available in `Net/ConvolutionPower.lean`,
   `Net/ConditionalProjection.lean`, `Net/OverlapMixing.lean`, `Net/HeatBath.lean`,
   `Gauge/RectangleIntegration.lean` and `Gauge/PlanarChart.lean`. They include the
