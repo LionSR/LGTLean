@@ -4299,7 +4299,13 @@ The ground space on the torus is the line spanned by the square root of the weig
   (`CircleHeatBath.poincare_ge`). The converse spectral implication via continuous
   functional calculus in `Net/HeatBathL2.lean` gives the corresponding interval
   for the least positive point of the complex Gibbs `L²` spectrum
-  (`CircleHeatBath.spectral_gap`). The exact asymptotic exponent remains open.
+  (`CircleHeatBath.spectral_gap`). The improved inverse-gap upper bound
+  `C exp(β η)` holds for `η > 2 + 5π²/(2k)` when the height is at least `2k`.
+  In particular the **exact logarithmic rate** of the gap is
+  `log(Δ)/β → −2` when height and inverse temperature tend to infinity
+  at arbitrary relative rates and width is eventually at least two
+  (`CircleHeatBath.tendsto_log_gap`, `CircleHeatBath.gap_bounds_of_height`).
+  The proof is for the single-link heat bath at unit rate per link.
 - Independent finite-volume estimates remain available in `Net/ConvolutionPower.lean`,
   `Net/ConditionalProjection.lean`, `Net/OverlapMixing.lean`, `Net/HeatBath.lean`,
   `Gauge/RectangleIntegration.lean` and `Gauge/PlanarChart.lean`. They include the

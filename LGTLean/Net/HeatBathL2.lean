@@ -272,6 +272,10 @@ theorem ofRealL2_one_ne_zero : W.ofRealL2 μ 1 ≠ 0 := by
 opposite sign. -/
 def generatorL2 : W.Space μ →L[ℂ] W.Space μ := ∑ e : E, (1 - W.projL2 μ {e})
 
+/-- The bottom of the positive spectrum, when nonempty. Two-sided bounds
+on the Poincaré constant guarantee attainment by `Poincare.gapL2_spec`. -/
+def gapL2 : ℝ := sInf {t : ℝ | 0 < t ∧ (t : ℂ) ∈ spectrum ℂ (W.generatorL2 μ)}
+
 omit [T2Space G] [CompactSpace G] [∀ e, IsProbabilityMeasure (μ e)] in
 theorem isSelfAdjoint_generatorL2 : IsSelfAdjoint (W.generatorL2 μ) :=
   isSelfAdjoint_sum _ fun _ _ ↦ (IsSelfAdjoint.one _).sub (isSelfAdjoint_starProjection _)
@@ -375,10 +379,11 @@ theorem poincare_iff_isGappedOperator (hK : 0 < K) :
 
 /-- Two-sided estimates on the optimal Poincaré constant locate the *least*
 positive point of the spectrum. It need not be an eigenvalue. -/
-theorem Poincare.exists_gap (h : W.Poincare μ univ K) (hK : 0 < K)
+theorem Poincare.gapL2_spec (h : W.Poincare μ univ K) (hK : 0 < K)
     {k : ℝ} (hk : 0 < k) (hl : ∀ K', W.Poincare μ univ K' → k ≤ K') :
-    ∃ Δ : ℝ, (Δ : ℂ) ∈ spectrum ℂ (W.generatorL2 μ) ∧
-      ManyBody.IsGappedOperator ((W.generatorL2 μ).toPMap ⊤) 0 Δ ∧ K⁻¹ ≤ Δ ∧ Δ ≤ k⁻¹ := by
+    IsLeast {t : ℝ | 0 < t ∧ (t : ℂ) ∈ spectrum ℂ (W.generatorL2 μ)} (W.gapL2 μ) ∧
+      ManyBody.IsGappedOperator ((W.generatorL2 μ).toPMap ⊤) 0 (W.gapL2 μ) ∧
+      K⁻¹ ≤ W.gapL2 μ ∧ W.gapL2 μ ≤ k⁻¹ := by
   let A := (W.generatorL2 μ).toPMap ⊤
   have hg : ManyBody.IsGappedOperator A 0 K⁻¹ := h.isGappedOperator hK
   have hne : ∃ x : ℝ, (x : ℂ) ∈ ManyBody.spectrumSet A ∧ x ≠ 0 := by
@@ -403,7 +408,19 @@ theorem Poincare.exists_gap (h : W.Poincare μ univ K) (hK : 0 < K)
     intro z hz hn
     obtain ⟨t, rfl, -⟩ := hg.exists_le z hz hn
     exact ⟨t, rfl, by simpa using (hmin _ hz).resolve_left (by simpa using hn)⟩
-  refine ⟨Δ, ManyBody.mem_spectrumSet_toPMap_iff.mp hΔ, hgap, hlo, ?_⟩
+  have hleast : IsLeast {t : ℝ | 0 < t ∧ (t : ℂ) ∈ spectrum ℂ (W.generatorL2 μ)} Δ := by
+    refine ⟨⟨hp, ManyBody.mem_spectrumSet_toPMap_iff.mp hΔ⟩, fun t ht ↦ ?_⟩
+    simpa using (hmin t (ManyBody.mem_spectrumSet_toPMap_iff.mpr ht.2)).resolve_left
+      (by simpa using ht.1.ne')
+  rw [gapL2, hleast.csInf_eq]
+  refine ⟨hleast, hgap, hlo, ?_⟩
   simpa using one_div_le_one_div_of_le hk (hl _ (poincare_of_isGappedOperator hgap))
+
+theorem Poincare.exists_gap (h : W.Poincare μ univ K) (hK : 0 < K)
+    {k : ℝ} (hk : 0 < k) (hl : ∀ K', W.Poincare μ univ K' → k ≤ K') :
+    ∃ Δ : ℝ, (Δ : ℂ) ∈ spectrum ℂ (W.generatorL2 μ) ∧
+      ManyBody.IsGappedOperator ((W.generatorL2 μ).toPMap ⊤) 0 Δ ∧ K⁻¹ ≤ Δ ∧ Δ ≤ k⁻¹ := by
+  obtain ⟨hs, hg, hlo, hhi⟩ := h.gapL2_spec hK hk hl
+  exact ⟨_, hs.1.2, hg, hlo, hhi⟩
 
 end LGT.HeatBath.Weight
