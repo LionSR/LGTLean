@@ -304,12 +304,14 @@ import LGTLean.Examples.GlueballIsolated
 import LGTLean.Examples.GlueballMass
 import LGTLean.Examples.GlueballMassUnitary
 import LGTLean.Examples.GlueballParity
+import LGTLean.Examples.GlueballResolventThree
 import LGTLean.Examples.GlueballRestEnergy
 import LGTLean.Examples.GlueballRestMinimum
 import LGTLean.Examples.GlueballSecondOrderMatrix
 import LGTLean.Examples.GlueballSplitting
 import LGTLean.Examples.GlueballSplittingInfinite
 import LGTLean.Examples.GlueballSquareLattice
+import LGTLean.Examples.GlueballSquareThree
 import LGTLean.Examples.GraphFermionNetwork
 import LGTLean.Examples.GroupChargeGap
 import LGTLean.Examples.GroupPlane.Potential
@@ -1831,6 +1833,7 @@ import LGTLean.Models.YangMills.PhysicalHamiltonian
 import LGTLean.Models.YangMills.PhysicalProjection
 import LGTLean.Models.YangMills.PhysicalSpace
 import LGTLean.Models.YangMills.PlanarConfinement
+import LGTLean.Models.YangMills.PlaquetteContractions
 import LGTLean.Models.YangMills.PlaquetteCut
 import LGTLean.Models.YangMills.PlaquettePairsSU2
 import LGTLean.Models.YangMills.PlaquettePotential
