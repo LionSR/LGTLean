@@ -116,7 +116,7 @@ theorem dualPath_subset_region (hi : i₁ ≤ M) (hj : j₁ ≤ N) :
     simp only [step, ht₀, ite_false]
     exact (C.h_mem_region hi hj (by omega) (hu.2.trans_le hj).le).mpr ⟨hil, hir, hu⟩
 
-private theorem h_mem_dualPath {j : ℕ} (hil : i₀ ≤ i) (hir : i < i₁) (hjl : j₀ < j)
+theorem h_mem_dualPath {j : ℕ} (hil : i₀ ≤ i) (hir : i < i₁) (hjl : j₀ < j)
     (hjr : j < j₁) : C.h i j ∈ C.dualPath i₀ i₁ j₀ j₁ := by
   by_cases h : i % 2 = 0
   · refine mem_image.mpr ⟨(i, j - j₀), mem_steps.mpr (by omega), ?_⟩
@@ -145,14 +145,15 @@ private theorem unique_digits {n i k s t : ℕ} (hs : s < n) (ht : t < n)
     rw [Nat.succ_mul] at hh
     omega
 
-private def order (j₀ j₁ : ℕ) (p : ℕ × ℕ) : ℕ :=
+/-- Position of a face in the alternating vertical traversal. -/
+def faceIndex (j₀ j₁ : ℕ) (p : ℕ × ℕ) : ℕ :=
   p.1 * (j₁ - j₀) + if p.1 % 2 = 0 then p.2 - j₀ else j₁ - 1 - p.2
 
 private theorem order_inj (i₀ i₁ j₀ j₁ : ℕ) :
-    Set.InjOn (order j₀ j₁) ↑(Ico i₀ i₁ ×ˢ Ico j₀ j₁) := by
+    Set.InjOn (faceIndex j₀ j₁) ↑(Ico i₀ i₁ ×ˢ Ico j₀ j₁) := by
   rintro ⟨i, s⟩ hs ⟨k, t⟩ ht h
   simp only [mem_coe, mem_product, mem_Ico] at hs ht
-  simp only [order] at h
+  simp only [faceIndex] at h
   obtain ⟨rfl, hst⟩ := unique_digits (by split <;> omega) (by split <;> omega) h
   refine Prod.ext rfl ?_
   change s = t
@@ -161,8 +162,8 @@ private theorem order_inj (i₀ i₁ j₀ j₁ : ℕ) :
 private theorem step_incident (hi : i₁ ≤ M) (hj : j₁ ≤ N) (hs : (i, t) ∈ steps i₀ i₁ j₀ j₁)
     {k l : ℕ} (hp : (k, l) ∈ Ico i₀ i₁ ×ˢ Ico j₀ j₁)
     (he : C.step j₀ j₁ (i, t) ∈ C.face (k, l)) :
-    order j₀ j₁ (k, l) ≤ i * (j₁ - j₀) + t ∧
-    i * (j₁ - j₀) + t ≤ order j₀ j₁ (k, l) + 1 := by
+    faceIndex j₀ j₁ (k, l) ≤ i * (j₁ - j₀) + t ∧
+    i * (j₁ - j₀) + t ≤ faceIndex j₀ j₁ (k, l) + 1 := by
   obtain ⟨hil, hir, ht, h⟩ := mem_steps.mp hs
   simp only [mem_product, mem_Ico] at hp
   by_cases ht₀ : t = 0
@@ -171,22 +172,22 @@ private theorem step_incident (hi : i₁ ≤ M) (hj : j₁ ≤ N) (hs : (i, t) �
     obtain ⟨hk, rfl⟩ := (C.v_mem_face (by omega) (hir.trans_le hi)
       (hu.2.trans_le hj) (by omega) (by omega)).mp he
     rcases hk with rfl | rfl <;>
-      simp only [order, turn, Nat.succ_mul] <;> split_ifs <;> omega
+      simp only [faceIndex, turn, Nat.succ_mul] <;> split_ifs <;> omega
   · have hu := level_bounds ht₀ ht i
     simp only [step, ht₀, ite_false] at he
     obtain ⟨rfl, hl⟩ := (C.h_mem_face (hir.trans_le hi) (by omega)
       (hu.2.trans_le hj) (by omega) (by omega)).mp he
     unfold level at hl
-    simp only [order]
+    simp only [faceIndex]
     split_ifs at * <;> omega
 
 private theorem next_step {k l : ℕ} (hb : (k, l) ∈ Ico i₀ i₁ ×ˢ Ico j₀ j₁)
-    (hlt : order j₀ j₁ (k, l) + 1 < i₁ * (j₁ - j₀)) :
-    ∃ b ∈ steps i₀ i₁ j₀ j₁, b.1 * (j₁ - j₀) + b.2 = order j₀ j₁ (k, l) + 1 ∧
+    (hlt : faceIndex j₀ j₁ (k, l) + 1 < i₁ * (j₁ - j₀)) :
+    ∃ b ∈ steps i₀ i₁ j₀ j₁, b.1 * (j₁ - j₀) + b.2 = faceIndex j₀ j₁ (k, l) + 1 ∧
       C.step j₀ j₁ b ∈ C.face (k, l) := by
   simp only [mem_product, mem_Ico] at hb
   let s := if k % 2 = 0 then l - j₀ else j₁ - 1 - l
-  have ho : order j₀ j₁ (k, l) = k * (j₁ - j₀) + s := rfl
+  have ho : faceIndex j₀ j₁ (k, l) = k * (j₁ - j₀) + s := rfl
   rw [ho] at hlt ⊢
   have hs : s < j₁ - j₀ := by unfold s; split <;> omega
   by_cases ht : s + 1 < j₁ - j₀
@@ -215,7 +216,8 @@ private theorem next_step {k l : ℕ} (hb : (k, l) ∈ Ico i₀ i₁ ×ˢ Ico j�
 /-- There are injective orders on the path and on the faces such that face `k` can only
 meet path links numbered `k` and `k + 1`. Every nonterminal face meets the latter. -/
 theorem dualPath_order (hi : i₁ ≤ M) (hj : j₁ ≤ N) (i₀ j₀ : ℕ) :
-    ∃ (p : E → ℕ) (q : ℕ × ℕ → ℕ), Set.InjOn p (C.dualPath i₀ i₁ j₀ j₁) ∧
+    ∃ (p : E → ℕ) (q : ℕ × ℕ → ℕ), q = faceIndex j₀ j₁ ∧
+      (∀ e ∈ C.dualPath i₀ i₁ j₀ j₁, p e < i₁ * (j₁ - j₀)) ∧ Set.InjOn p (C.dualPath i₀ i₁ j₀ j₁) ∧
       Set.InjOn q ↑(Ico i₀ i₁ ×ˢ Ico j₀ j₁) ∧
       (∀ b ∈ Ico i₀ i₁ ×ˢ Ico j₀ j₁, ∀ e ∈ C.dualPath i₀ i₁ j₀ j₁,
         e ∈ C.face b → q b ≤ p e ∧ p e ≤ q b + 1) ∧
@@ -228,7 +230,16 @@ theorem dualPath_order (hi : i₁ ≤ M) (hj : j₁ ≤ N) (i₀ j₀ : ℕ) :
       p (C.step j₀ j₁ b) = b.1 * (j₁ - j₀) + b.2 := by
     unfold p pos
     rw [(C.step_inj hi hj).leftInvOn_invFunOn hb]
-  refine ⟨p, order j₀ j₁, ?_, order_inj _ _ _ _, ?_, ?_⟩
+  have bound {i t : ℕ} (hi : i < i₁) (ht : t < j₁ - j₀) :
+      i * (j₁ - j₀) + t < i₁ * (j₁ - j₀) := by
+    have hu := Nat.mul_le_mul_right (j₁ - j₀) (Nat.succ_le_of_lt hi)
+    rw [Nat.succ_mul] at hu
+    omega
+  refine ⟨p, faceIndex j₀ j₁, rfl, ?_, ?_, order_inj _ _ _ _, ?_, ?_⟩
+  · intro e he
+    obtain ⟨⟨i, t⟩, ht, rfl⟩ := mem_image.mp he
+    rw [hp _ ht]
+    exact bound (mem_steps.mp ht).2.1 (mem_steps.mp ht).2.2.1
   · intro e he f hf h
     obtain ⟨⟨i, s⟩, hs, rfl⟩ := mem_image.mp he
     obtain ⟨⟨k, t⟩, ht, rfl⟩ := mem_image.mp hf
@@ -240,12 +251,7 @@ theorem dualPath_order (hi : i₁ ≤ M) (hj : j₁ ≤ N) (i₀ j₀ : ℕ) :
     rw [hp _ ht]
     exact C.step_incident hi hj ht hb h
   · rintro ⟨k, l⟩ hb h
-    have hlt : order j₀ j₁ (k, l) + 1 < i₁ * (j₁ - j₀) := by
-      have bound {i t : ℕ} (hi : i < i₁) (ht : t < j₁ - j₀) :
-          i * (j₁ - j₀) + t < i₁ * (j₁ - j₀) := by
-        have hu := Nat.mul_le_mul_right (j₁ - j₀) (Nat.succ_le_of_lt hi)
-        rw [Nat.succ_mul] at hu
-        omega
+    have hlt : faceIndex j₀ j₁ (k, l) + 1 < i₁ * (j₁ - j₀) := by
       rcases lt_max_iff.mp h with h | h
       · obtain ⟨e, he, hl⟩ := Finset.lt_sup_iff.mp h
         obtain ⟨⟨i, t⟩, ht, rfl⟩ := mem_image.mp he
@@ -312,10 +318,18 @@ theorem poincare_extend_dualPath (hi : i₁ ≤ M) (hj : j₁ ≤ N) {A : Finset
     (C.poincare_insert_of_vertexStar hw ν his hjs he hm hK hs)
 
 include hw in
-private theorem dualPath_estimates (hi : i₁ ≤ M) (hj : j₁ ≤ N) (i₀ j₀ : ℕ) :
-    W.Poincare (fun _ ↦ ν) (C.dualPath i₀ i₁ j₀ j₁) (32 * r ^ 2) ∧
-    W.Tensorizes (fun _ ↦ ν) (C.dualPath i₀ i₁ j₀ j₁) (15360 * r ^ 2 * (1 + Real.log r) ^ 2) := by
-  obtain ⟨p, q, hp, hq, hb, hnext⟩ := C.dualPath_order hi hj i₀ j₀
+/-- The path order, single-bond cuts and finite scans used with either a
+pointwise bound or an averaged strip bound. -/
+theorem dualPath_scan (hi : i₁ ≤ M) (hj : j₁ ≤ N) (i₀ j₀ : ℕ) :
+    let A := C.dualPath i₀ i₁ j₀ j₁
+    let I := Ico i₀ i₁ ×ˢ Ico j₀ j₁
+    let q := faceIndex j₀ j₁
+    ∃ p : E → ℕ, Set.InjOn p A ∧ (∀ e ∈ A, p e < i₁ * (j₁ - j₀)) ∧
+      Set.InjOn q I ∧ (∀ b ∈ I, ∀ e ∈ A, e ∈ C.face b → q b ≤ p e ∧ p e ≤ q b + 1) ∧
+      (∀ k, W.Cut (A.filter fun e ↦ k ≤ p e) (A.filter fun e ↦ p e < k) r) ∧
+      (∀ k, W.Cut (A.filter fun e ↦ k + 1 ≤ p e) (A.filter fun e ↦ p e < k) 1) ∧
+      W.ScanBound (fun _ ↦ ν) (fun k ↦ A.filter fun e ↦ k ≤ p e) r := by
+  obtain ⟨p, q, hpos, hbound, hp, hq, hb, hnext⟩ := C.dualPath_order hi hj i₀ j₀
   obtain ⟨u, hu, hoff, he⟩ := C.factorization hw (i₀ := i₀) (j₀ := j₀) hi hj
   let A := C.dualPath i₀ i₁ j₀ j₁
   let I := Ico i₀ i₁ ×ˢ Ico j₀ j₁
@@ -336,14 +350,31 @@ private theorem dualPath_estimates (hi : i₁ ≤ M) (hj : j₁ ≤ N) (i₀ j�
     exact ⟨e, he, hp, C.off_resample_factor hw ν hi hj (h.1.2.trans_le hi)
       (h.2.2.trans_le hj) (C.dualPath_subset_region hi hj he) hf⟩
   have hu' := hoff.subset (C.dualPath_subset_region hi hj)
+  obtain ⟨hc, hs'⟩ := W.interval_cuts A p hw.one_le I q hq hu hu' he (d := 1)
+    (a := fun _ ↦ a) (fun _ _ ↦ hw.lower_pos) (fun _ _ _ ↦ hw.bounds _) hs
+  dsimp only
+  rw [← hpos]
+  refine ⟨p, hp, hbound, hq, hb, ?_, hs', ?_⟩
+  · intro k
+    obtain ⟨L, R, _, hl, hr, he⟩ := hc k
+    exact Weight.Cut.symm ⟨L, R, hl, hr, he⟩
+  · exact W.scanBound_of_balanced_intervals (fun _ ↦ ν) A p hp hw.one_le (d := 1)
+      (by decide) I q hq hu hu' he (a := fun _ ↦ a) (fun _ _ ↦ hw.lower_pos)
+      (fun _ _ _ ↦ hw.bounds _) hs hbal
+
+include hw in
+private theorem dualPath_estimates (hi : i₁ ≤ M) (hj : j₁ ≤ N) (i₀ j₀ : ℕ) :
+    W.Poincare (fun _ ↦ ν) (C.dualPath i₀ i₁ j₀ j₁) (32 * r ^ 2) ∧
+    W.Tensorizes (fun _ ↦ ν) (C.dualPath i₀ i₁ j₀ j₁) (15360 * r ^ 2 * (1 + Real.log r) ^ 2) := by
+  obtain ⟨p, hp, -, -, -, hc, hs, hb⟩ := C.dualPath_scan ν hw hi hj i₀ j₀
   constructor
   · intro f
-    simpa using W.energy_le_of_balanced_intervals (fun _ ↦ ν) _ p hp hw.one_le
-      (d := 1) (by decide) _ q hq hu hu' he (a := fun _ ↦ a) (fun _ _ ↦ hw.lower_pos)
-      (fun _ _ _ ↦ hw.bounds _) hs hbal f
-  · simpa using W.tensorizes_of_balanced_intervals (fun _ ↦ ν) _ p hp hw.one_le
-      (d := 1) (by decide) _ q hq hu hu' he (a := fun _ ↦ a) (fun _ _ ↦ hw.lower_pos)
-      (fun _ _ _ ↦ hw.bounds _) hs hbal
+    simpa only [Nat.cast_one, mul_one, pow_two, mul_assoc] using
+      W.energy_le_of_order_of_scan (fun _ ↦ ν) _ p hp hw.one_le hc (d := 1) (by decide)
+        hs (zero_le_one.trans hw.one_le) hb f
+  · simpa only [Nat.cast_one, mul_one, pow_two, mul_assoc] using
+      W.tensorizes_of_order_of_scan (fun _ ↦ ν) _ p hp hw.one_le hc (d := 1) (by decide)
+        hs le_rfl hb
 
 include hw in
 /-- **Uniform planar Poincaré inequality.** The inverse gap of the rate-one single-link heat

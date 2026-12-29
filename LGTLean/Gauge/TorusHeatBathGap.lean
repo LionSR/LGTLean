@@ -207,7 +207,7 @@ private theorem seed_order (hM : 2 ≤ M) (hN : 2 ≤ N) :
           e ∈ (hw.chart (0 : ZMod M × ZMod N)).region 0 M 0 N ∧
           e ∈ (hw.chart (0 : ZMod M × ZMod N)).face b := by
   let C := hw.chart (0 : ZMod M × ZMod N)
-  obtain ⟨p, q, hp, hq, hinc, hnext⟩ := C.dualPath_order le_rfl le_rfl 0 0
+  obtain ⟨p, q, -, -, hp, hq, hinc, hnext⟩ := C.dualPath_order le_rfl le_rfl 0 0
   rw [← range_eq_Ico, ← range_eq_Ico] at hq hinc hnext
   have hT := C.dualPath_subset_region (i₀ := 0) (j₀ := 0) le_rfl le_rfl
   have hx : (0, false) ∉ C.dualPath 0 M 0 N := fun he ↦

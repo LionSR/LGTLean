@@ -4212,7 +4212,11 @@ The ground space on the torus is the line spanned by the square root of the weig
   consistent prefix laws reduce this to `32 d R²` (`energy_le_of_balanced_intervals`).
   If every stretch of `c` sites admits a cut of ratio `q` after integration of
   some spins, the width of the window only has to be of order `(2 c + d) q`
-  (`energy_le_of_order_of_marginal`).
+  (`energy_le_of_order_of_marginal`). For the dual path, each such stretch of
+  `2 k` steps contains `k` consecutive plaquettes in the same column. The strip
+  partition function then determines `q`. The inverse-gap bound on the path is
+  `32 (4 k + 1) q R` (`Gauge/PlanarHeatBathMixing.lean`). Cheap fillings give
+  explicit estimates on `q` by integration over a fixed Haar neighbourhood.
 - A transitive local symmetry inserts one site at the maximum of the inverse gaps of the
   previous region and the support (`LGT.HeatBath.Weight.Symmetry.poincare_insert`,
   `Net/HeatBathSymmetry.lean`). The ground-state transform identifies the uniform finite
