@@ -1002,6 +1002,7 @@ import LGTLean.Examples.Z2Square.QuantumDouble
 import LGTLean.Examples.Z2Square.RareShells
 import LGTLean.Examples.Z2Square.SecondField
 import LGTLean.Examples.Z2Square.ShellInputs
+import LGTLean.Examples.Z2Square.SignedDuality
 import LGTLean.Examples.Z2Square.SquareAlgebra
 import LGTLean.Examples.Z2Square.StableLocalOrder
 import LGTLean.Examples.Z2Square.StateSpaceOrder
