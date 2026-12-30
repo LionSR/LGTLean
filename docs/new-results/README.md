@@ -24,6 +24,7 @@ algebra of a connected graph, including both middle-weight cases on branching bi
 | Abelian doubles in two fields | [Sparse erasures, coherent readout and preparation fidelity](macroscopic_order.md) | Gapped paths in the subcritical rectangles. The second-field width is existential. |
 | Abelian doubles at zero fields | [Full spectrum, weighted trace and linear sweep](abelian_spectrum.md) | Finite abelian groups of any order. The sweep uses uniform couplings. |
 | Finite group doubles | [Maximally mixed regions, readout and optimal preparation costs](double_circuits.md) | Pair gates. Postselection is covered by the work bounds. |
+| Finite group doubles at low energy | [Exponential tail, exact pinned spectrum and optimal energy scaling](double_energy.md) | Separable inputs, nonadaptive channels and bounded-diameter gates. |
 
 ## 1. Entanglement area laws and tensor networks without a cutoff
 

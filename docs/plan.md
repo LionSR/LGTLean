@@ -3132,6 +3132,10 @@ Stage 16, started:
   `4L−2` links, optimal pair depth of order `log(min(L,t)) + L/t` at range `t ≥ 2`
   and a sharp scaling law for excess work with bounded memory. See
   [quantum double circuits](new-results/double_circuits.md) and `Models/PureGauge/Double/`.
+- [x] Nonadaptive preparations have exponentially small probability of passing all checks
+  on a grid of disjoint patches. Pinned forest circuits attain the inverse-square scaling
+  of the optimal low-energy cutoff. See [depth and energy](new-results/double_energy.md),
+  `LGT.QuantumDouble.Annular.energy` and `Forest.inverse_square`.
 - [ ] topological order up to the critical point for every finite abelian group, plan in
   `docs/conjectures/abelian_groups_topological_order.md`. Done: the inequality for decision trees and monotone weights,
   `LGT.DecisionTree.variance_le` (`Net/DecisionTree.lean`); the exploration of clusters (`Net/ClusterExploration.lean`);

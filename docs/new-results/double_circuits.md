@@ -6,6 +6,9 @@ The $N$ registers live on the links. All the costs below are for finite
 circuits. A two-register gate may be any unitary on that pair. Distances
 are measured [between link origins](../../LGTLean/Gauge/Lattices/TorusDistance.lean).
 
+[Depth and energy](double_energy.md) gives complementary bounds on the probability
+of passing the local checks, including at very small success probabilities.
+
 ## What a set of registers can see
 
 * A set $D$ has maximally mixed reduced density in **every** ground state

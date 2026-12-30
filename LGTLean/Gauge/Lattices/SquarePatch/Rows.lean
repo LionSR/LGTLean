@@ -1,0 +1,81 @@
+/-
+Copyright (c) 2026 LGTLean contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: LGTLean contributors
+-/
+import LGTLean.Gauge.Lattices.SquarePatch.Regions
+
+/-!
+# Connection along rows and columns of the control region
+-/
+
+open Finset
+
+noncomputable section
+
+namespace LGT.SquarePatch
+
+variable {L s r i j m n w : ℕ} [NeZero L] {u v : ZMod L × ZMod L}
+  {e f : (ZMod L × ZMod L) × Bool} {o : ZMod L × ZMod L}
+
+local notation "𝒱" => ZMod L × ZMod L
+local notation "ℰ" => (ZMod L × ZMod L) × Bool
+
+variable {A : Finset ((ZMod L × ZMod L) × Bool)}
+
+omit [NeZero L] in
+theorem across (h : i ≤ m) (he : ∀ k, i ≤ k → k < m → (pos o k j, false) ∈ A) :
+    (squareTorus L).Routed A (pos o i j) (pos o m j) := by
+  refine Lattice.Routed.chain (fun k ↦ pos o k j) h (fun k hi hm ↦ ?_)
+  rw [← dst_east]
+  exact Lattice.Routed.link (he k hi hm)
+
+omit [NeZero L] in
+theorem upward (h : j ≤ n) (he : ∀ k, j ≤ k → k < n → (pos o i k, true) ∈ A) :
+    (squareTorus L).Routed A (pos o i j) (pos o i n) := by
+  refine Lattice.Routed.chain (fun k ↦ pos o i k) h (fun k hj hn ↦ ?_)
+  rw [← dst_north]
+  exact Lattice.Routed.link (he k hj hn)
+
+theorem in_disk (h : Fits L s) (hi : 1 ≤ i) (hi' : i ≤ 2 * s + 1)
+    (hj : 1 ≤ j) (hj' : j ≤ 2 * s + 1) : pos o i j ∈ disk o s := by
+  obtain ⟨_, _⟩ := h
+  rw [mem_disk, col_pos (by omega), row_pos (by omega)]
+  exact ⟨hi, hi', hj, hj'⟩
+
+theorem rim_row (h : Fits L s) (hi : 1 ≤ i) (hi' : i ≤ 2 * s + 1)
+    (hj : j = 1 ∨ j = 2 * s + 1) :
+    (squareTorus L).Routed (rail o s) (pos o 1 j) (pos o i j) := by
+  refine across hi fun k hk hk' ↦ mem_filter.2 ⟨?_, ?_, ?_⟩
+  · obtain ⟨_, _⟩ := h
+    rw [mem_rim]
+    simp only [col_pos (show k < L by omega), row_pos (show j < L by omega)]
+    omega
+  · exact in_disk h hk (by omega) (by omega) (by omega)
+  rw [dst_east]
+  exact in_disk h (by omega) (by omega) (by omega) (by omega)
+
+theorem rim_col (h : Fits L s) (hi : i = 1 ∨ i = 2 * s + 1)
+    (hj : 1 ≤ j) (hj' : j ≤ 2 * s + 1) :
+    (squareTorus L).Routed (rail o s) (pos o i 1) (pos o i j) := by
+  refine upward hj fun k hk hk' ↦ mem_filter.2 ⟨?_, ?_, ?_⟩
+  · obtain ⟨_, _⟩ := h
+    rw [mem_rim]
+    simp only [col_pos (show i < L by omega), row_pos (show k < L by omega)]
+    omega
+  · exact in_disk h (by omega) (by omega) hk (by omega)
+  rw [dst_north]
+  exact in_disk h (by omega) (by omega) (by omega) (by omega)
+
+theorem connected (h : Fits L s) (hv : v ∈ disk o s)
+    (he : col o v = 1 ∨ row o v = 1 ∨ col o v = 2 * s + 1 ∨ row o v = 2 * s + 1) :
+    (squareTorus L).Routed (rail o s) (pos o 1 1) v := by
+  obtain ⟨hi, hi', hj, hj'⟩ := mem_disk.1 hv
+  conv_rhs => rw [← pos_coord o v]
+  by_cases hx : col o v = 1 ∨ col o v = 2 * s + 1
+  · exact (rim_row h hi hi' (.inl rfl)).trans (rim_col h hx hj hj')
+  exact (rim_col h (.inl rfl) hj hj').trans (rim_row h hi hi' (by omega))
+
+end LGT.SquarePatch
+
+end
