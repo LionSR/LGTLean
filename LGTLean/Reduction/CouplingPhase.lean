@@ -29,18 +29,18 @@ namespace LGT
 
 variable {X : Type*} {F : Submodule ℂ ℓ²(X, ℂ)} {d : X → ℝ} {T T' : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)}
 
-/-- **The gap above the lowest of finitely many eigenvectors.** Let `H = d + T` have orthonormal
-eigenvectors `Ψ_0, …, Ψ_m` in `F`, those with `k ≠ 0` with at least the energy `e`, and let the
-energy be at least `e` on the vectors of `F` that are orthogonal to all of them. Then it is at least
-`e` on the vectors of `F` that are orthogonal to `Ψ_0`. -/
-theorem le_inner_of_orthogonal_zero (hT : IsSelfAdjoint T) {m : ℕ} {Ψ : Fin (m + 1) → ℓ²(X, ℂ)}
-    {E : Fin (m + 1) → ℝ} {e : ℝ} (hΨF : ∀ k, Ψ k ∈ F) (hΨ : Orthonormal ℂ Ψ)
-    (hE : ∀ k x, (d x : ℂ) * Ψ k x + T (Ψ k) x = E k * Ψ k x) (he : ∀ k, k ≠ 0 → e ≤ E k)
+/-- A lower bound on the orthogonal complement of a finite family of
+eigenvectors also holds on vectors orthogonal just to the eigenvectors
+in the family below the proposed bound. -/
+theorem le_inner_of_orthogonal_low (hT : IsSelfAdjoint T) {I : Type*} [Finite I] {Ψ : I → ℓ²(X, ℂ)}
+    {E : I → ℝ} {e : ℝ} (hΨF : ∀ k, Ψ k ∈ F) (hΨ : Orthonormal ℂ Ψ)
+    (hE : ∀ k x, (d x : ℂ) * Ψ k x + T (Ψ k) x = E k * Ψ k x)
     (hgap : ∀ w ∈ F, ∀ y : ℓ²(X, ℂ), (∀ x, y x = (d x : ℂ) * w x + T w x) →
       (∀ k, ⟪Ψ k, w⟫_ℂ = 0) → e * ‖w‖ ^ 2 ≤ (⟪w, y⟫_ℂ).re) {w y : ℓ²(X, ℂ)} (hw : w ∈ F)
-    (hw0 : ⟪Ψ 0, w⟫_ℂ = 0) (hy : ∀ x, y x = (d x : ℂ) * w x + T w x) :
+    (hw0 : ∀ k, E k < e → ⟪Ψ k, w⟫_ℂ = 0) (hy : ∀ x, y x = (d x : ℂ) * w x + T w x) :
     e * ‖w‖ ^ 2 ≤ (⟪w, y⟫_ℂ).re := by
-  set c : Fin (m + 1) → ℂ := fun k ↦ ⟪Ψ k, w⟫_ℂ with hc
+  let := Fintype.ofFinite I
+  set c : I → ℂ := fun k ↦ ⟪Ψ k, w⟫_ℂ with hc
   set v := ∑ k, c k • Ψ k with hv
   set v' := ∑ k, ((E k : ℂ) * c k) • Ψ k with hv'
   set w' := w - v with hw'
@@ -60,7 +60,7 @@ theorem le_inner_of_orthogonal_zero (hT : IsSelfAdjoint T) {m : ℕ} {Ψ : Fin (
   have h6 : ∀ k, ⟪Ψ k, y - v'⟫_ℂ = 0 := fun k ↦ by
     rw [← inner_energy_comm hT (z := (E k : ℂ) • Ψ k) (fun x ↦ (hE k x).symm) h2,
       inner_smul_left, h1, mul_zero]
-  have h5 : ∀ (a : Fin (m + 1) → ℂ) (u : ℓ²(X, ℂ)), (∀ k, ⟪Ψ k, u⟫_ℂ = 0) →
+  have h5 : ∀ (a : I → ℂ) (u : ℓ²(X, ℂ)), (∀ k, ⟪Ψ k, u⟫_ℂ = 0) →
       ⟪∑ k, a k • Ψ k, u⟫_ℂ = 0 := fun a u hu ↦ by
     rw [sum_inner]
     exact Finset.sum_eq_zero fun k _ ↦ by rw [inner_smul_left, hu, mul_zero]
@@ -93,12 +93,29 @@ theorem le_inner_of_orthogonal_zero (hT : IsSelfAdjoint T) {m : ℕ} {Ψ : Fin (
   have h15 : e * ∑ k, ‖c k‖ ^ 2 ≤ ∑ k, E k * ‖c k‖ ^ 2 := by
     rw [Finset.mul_sum]
     refine Finset.sum_le_sum fun k _ ↦ ?_
-    by_cases hk : k = 0
-    · have h16 : c k = 0 := by rw [hk]; exact hw0
-      simp [h16]
-    · exact mul_le_mul_of_nonneg_right (he k hk) (by positivity)
+    rcases lt_or_ge (E k) e with hk | hk
+    · simp [hc, hw0 k hk]
+    · exact mul_le_mul_of_nonneg_right hk (by positivity)
   rw [h11, h12, h9, Complex.add_re, Complex.ofReal_re, h10]
   linarith
+
+/-- **The gap above the lowest of finitely many eigenvectors.** Let `H = d + T` have orthonormal
+eigenvectors `Ψ_0, …, Ψ_m` in `F`, those with `k ≠ 0` with at least the energy `e`, and let the
+energy be at least `e` on the vectors of `F` that are orthogonal to all of them. Then it is at least
+`e` on the vectors of `F` that are orthogonal to `Ψ_0`. -/
+theorem le_inner_of_orthogonal_zero (hT : IsSelfAdjoint T) {m : ℕ} {Ψ : Fin (m + 1) → ℓ²(X, ℂ)}
+    {E : Fin (m + 1) → ℝ} {e : ℝ} (hΨF : ∀ k, Ψ k ∈ F) (hΨ : Orthonormal ℂ Ψ)
+    (hE : ∀ k x, (d x : ℂ) * Ψ k x + T (Ψ k) x = E k * Ψ k x) (he : ∀ k, k ≠ 0 → e ≤ E k)
+    (hgap : ∀ w ∈ F, ∀ y : ℓ²(X, ℂ), (∀ x, y x = (d x : ℂ) * w x + T w x) →
+      (∀ k, ⟪Ψ k, w⟫_ℂ = 0) → e * ‖w‖ ^ 2 ≤ (⟪w, y⟫_ℂ).re) {w y : ℓ²(X, ℂ)} (hw : w ∈ F)
+    (hw0 : ⟪Ψ 0, w⟫_ℂ = 0) (hy : ∀ x, y x = (d x : ℂ) * w x + T w x) :
+    e * ‖w‖ ^ 2 ≤ (⟪w, y⟫_ℂ).re := by
+  refine le_inner_of_orthogonal_low hT hΨF hΨ hE hgap hw (fun k hk ↦ ?_) hy
+  have h : k = 0 := by
+    by_contra hn
+    exact (he k hn).not_gt hk
+  subst k
+  exact hw0
 
 /-- **A ground state with a gap on a subspace, and the phase of a symmetry on it**: `Ψ` is a unit
 vector of `F` with `(d + T) Ψ = E Ψ`, the energy of the vectors of `F` that are orthogonal to `Ψ` is

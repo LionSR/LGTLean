@@ -81,6 +81,19 @@ def blochMatrix [NeZero L] (t : Matrix ((Fin D → ZMod L) × Q) ((Fin D → ZMo
     (k : Fin D → ℂ) : Matrix Q Q ℂ :=
   .of fun q q' ↦ ∑ z, blochPhase k z * t (z, q) (0, q')
 
+/-- A uniform shift and rescaling commute with the Bloch transform,
+also between the torus momenta. -/
+theorem blochMatrix_affine [NeZero L] [DecidableEq Q] (x y : ℂ)
+    (t : Matrix ((Fin D → ZMod L) × Q) ((Fin D → ZMod L) × Q) ℂ) (k : Fin D → ℂ) :
+    blochMatrix (x • 1 + y • t) k = x • 1 + y • blochMatrix t k := by
+  have hz : blochPhase k (0 : Fin D → ZMod L) = 1 := by
+    simp [blochPhase, momentumPairing]
+  ext q q'
+  simp only [blochMatrix, Matrix.of_apply, Matrix.add_apply, Matrix.smul_apply, smul_eq_mul,
+    Matrix.one_apply, mul_add, Finset.sum_add_distrib, mul_left_comm (blochPhase k _) y,
+    ← Finset.mul_sum]
+  by_cases h : q = q' <;> simp [h, hz]
+
 /-- The matrix at the momentum `k` is an entire function of `k`. -/
 theorem differentiable_blochMatrix [NeZero L]
     (t : Matrix ((Fin D → ZMod L) × Q) ((Fin D → ZMod L) × Q) ℂ) (q q' : Q) :

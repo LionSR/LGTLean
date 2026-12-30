@@ -426,6 +426,8 @@ import LGTLean.Examples.GlueballRestMinimumThree
 import LGTLean.Examples.GlueballRestOriented
 import LGTLean.Examples.GlueballReturn
 import LGTLean.Examples.GlueballSecondOrderMatrix
+import LGTLean.Examples.GlueballSeparation
+import LGTLean.Examples.GlueballSeparationScale
 import LGTLean.Examples.GlueballSignedMass
 import LGTLean.Examples.GlueballSlopes
 import LGTLean.Examples.GlueballSpeed
@@ -1278,6 +1280,7 @@ import LGTLean.Gauge.Lattices.OpenDistance
 import LGTLean.Gauge.Lattices.OpenRectangleLinks
 import LGTLean.Gauge.Lattices.OpenRectanglePlaquettes
 import LGTLean.Gauge.Lattices.OutsideVertex
+import LGTLean.Gauge.Lattices.PairWaveSpectrum
 import LGTLean.Gauge.Lattices.PairWaveTrial
 import LGTLean.Gauge.Lattices.PairWaves
 import LGTLean.Gauge.Lattices.PlaneWinding
@@ -2350,7 +2353,9 @@ import LGTLean.Models.YangMills.GlueballRelativeLimit
 import LGTLean.Models.YangMills.GlueballRepresentative
 import LGTLean.Models.YangMills.GlueballRestLevels
 import LGTLean.Models.YangMills.GlueballRestLimit
+import LGTLean.Models.YangMills.GlueballRestLine
 import LGTLean.Models.YangMills.GlueballRestVector
+import LGTLean.Models.YangMills.GlueballSeparation
 import LGTLean.Models.YangMills.GlueballSpectrum
 import LGTLean.Models.YangMills.GlueballStates
 import LGTLean.Models.YangMills.GlueballTorusMass
@@ -2489,6 +2494,8 @@ import LGTLean.Models.YangMills.SiteBridge
 import LGTLean.Models.YangMills.SpecialUnitary
 import LGTLean.Models.YangMills.SpinHalfFermions
 import LGTLean.Models.YangMills.SquareExchange
+import LGTLean.Models.YangMills.SquareIncidence
+import LGTLean.Models.YangMills.SquareIncidenceWaves
 import LGTLean.Models.YangMills.StaggeredMassGap
 import LGTLean.Models.YangMills.StaticCharges
 import LGTLean.Models.YangMills.StaticFermions
@@ -2523,6 +2530,7 @@ import LGTLean.Models.YangMills.SymmetricDiagonal
 import LGTLean.Models.YangMills.SymmetryProjections
 import LGTLean.Models.YangMills.ThresholdThree
 import LGTLean.Models.YangMills.TorusClustering
+import LGTLean.Models.YangMills.TorusExcitationBounds
 import LGTLean.Models.YangMills.TorusGaugeInvariance
 import LGTLean.Models.YangMills.TorusHalves
 import LGTLean.Models.YangMills.TorusMassPair
@@ -4250,9 +4258,12 @@ import LGTLean.Reduction.BandLocality
 import LGTLean.Reduction.BandMatching
 import LGTLean.Reduction.BandRepresentation
 import LGTLean.Reduction.BandResolvent
+import LGTLean.Reduction.BandSeparation
 import LGTLean.Reduction.BandSpan
+import LGTLean.Reduction.BandTorusSeparation
 import LGTLean.Reduction.BlochAtoms
 import LGTLean.Reduction.BlochBasis
+import LGTLean.Reduction.BlochComponent
 import LGTLean.Reduction.BlochContinuousPart
 import LGTLean.Reduction.BlochCorner
 import LGTLean.Reduction.BlochCosines
@@ -4261,9 +4272,11 @@ import LGTLean.Reduction.BlochDifference
 import LGTLean.Reduction.BlochDifferenceLimit
 import LGTLean.Reduction.BlochEdge
 import LGTLean.Reduction.BlochEdgeMeasure
+import LGTLean.Reduction.BlochFirstMomentum
 import LGTLean.Reduction.BlochFrame
 import LGTLean.Reduction.BlochFullMeasure
 import LGTLean.Reduction.BlochGrid
+import LGTLean.Reduction.BlochIsolation
 import LGTLean.Reduction.BlochKernel
 import LGTLean.Reduction.BlochLevels
 import LGTLean.Reduction.BlochLimit
@@ -4762,6 +4775,7 @@ import LGTLean.Reduction.SectorPenalty
 import LGTLean.Reduction.SectorPerturbation
 import LGTLean.Reduction.SelectedHeights
 import LGTLean.Reduction.ShiftRegister
+import LGTLean.Reduction.SignedRayleigh
 import LGTLean.Reduction.SilentBand
 import LGTLean.Reduction.SinglePattern
 import LGTLean.Reduction.SiteEnergyEntropy

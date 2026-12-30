@@ -4,8 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Models.YangMills.FourierThree
-import LGTLean.Gauge.Lattices.PairWaves
-import LGTLean.Net.PairPolynomial
+import LGTLean.Gauge.Lattices.PairWaveSpectrum
 import LGTLean.Net.SecularFold
 
 /-!
@@ -27,20 +26,8 @@ variable {D : ℕ} {a β : ℝ}
 
 open Polynomial
 
-theorem card_directions (D : ℕ) : Fintype.card (Directions D) = D.choose 2 := by
-  unfold Directions
-  rw [Nat.choose_two_right, ← two_mul_card_lt_pairs]
-  omega
-
-private theorem pair_count (hD : 2 ≤ D) : D - 1 ≤ D.choose 2 := by
-  rw [Nat.choose_two_right]
-  have h := Nat.mul_le_mul_right (D - 1) hD
-  omega
-
-private theorem pair_count' (hD : 3 ≤ D) : D ≤ D.choose 2 := by
-  rw [Nat.choose_two_right]
-  have h := Nat.mul_le_mul_left D (show 2 ≤ D - 1 by omega)
-  omega
+theorem card_directions (D : ℕ) : Fintype.card (Directions D) = D.choose 2 :=
+  card_pairIndex_fin D
 
 theorem evenThree_factor (a β : ℝ) (k : Fin D → ℝ) :
     (evenThree a β fun μ ↦ k μ) =
@@ -82,18 +69,13 @@ theorem charpoly_oddThree (hD : 2 ≤ D) (a β : ℝ) (k : Fin D → ℝ) :
     (oddThree a β fun μ ↦ k μ).charpoly =
       (X - C (oddCenter D a β : ℂ)) ^ (D.choose 2 - (D - 1)) *
         (X - C (oddMoving a β k : ℂ)) ^ (D - 1) := by
-  have h : Fintype.card (PairIndex (Fin D)) = D.choose 2 := card_directions D
-  rw [oddThree_factor, charpoly_pair_difference _ _ _ (by rw [Fintype.card_fin]; omega)
-    (by rw [h, Fintype.card_fin]; exact pair_count hD), h, Fintype.card_fin,
-    normSqSum_minusWave, oddMoving]
+  rw [oddThree_factor, charpoly_minusWave hD, oddMoving]
 
 /-- **At most D nonflat even modes** irrespective of the number of planes. -/
 theorem charpoly_evenThree (hD : 3 ≤ D) (a β : ℝ) (k : Fin D → ℝ) :
     (evenThree a β fun μ ↦ k μ).charpoly =
       (X - C (evenCenter D a β : ℂ)) ^ (D.choose 2 - D) * evenSecular a β k := by
-  have h : Fintype.card (PairIndex (Fin D)) = D.choose 2 := card_directions D
-  rw [evenThree_factor, charpoly_pair_sum _ _ _
-    (by rw [h, Fintype.card_fin]; exact pair_count' hD), h, Fintype.card_fin, evenSecular]
+  rw [evenThree_factor, charpoly_plusWave hD, evenSecular]
 
 /-- In two dimensions the even block has just one eigenvalue. -/
 def evenSquare (a β : ℝ) (k : Fin 2 → ℝ) :=
@@ -101,17 +83,7 @@ def evenSquare (a β : ℝ) (k : Fin 2 → ℝ) :=
 
 theorem charpoly_evenThree_two (a β : ℝ) (k : Fin 2 → ℝ) :
     (evenThree a β fun μ ↦ k μ).charpoly = X - C (evenSquare a β k : ℂ) := by
-  let q : Directions 2 := ⟨(0, 1), by decide⟩
-  have hq : ∀ r : Directions 2, r = q := by decide
-  have h : (evenThree a β fun μ ↦ k μ) = diagonal fun _ ↦ (evenSquare a β k : ℂ) := by
-    ext i j
-    rw [hq i, hq j, diagonal_apply_eq, evenThree_factor, affineGram_apply, evenSquare]
-    have h1 := normSqSum_plusWave k
-    norm_num at h1
-    rw [← h1, normSqSum, Fin.sum_univ_two, Fin.sum_univ_two]
-    simp [pairFactor, q, Complex.mul_conj', add_comm]
-  rw [h, charpoly_diagonal, prod_const, card_univ, card_directions]
-  norm_num
+  rw [evenThree_factor, charpoly_plusWave_two, evenSquare]
 
 theorem charpoly_blochThree_two (a β : ℝ) (k : Fin 2 → ℝ) :
     (blochThree a β fun μ ↦ k μ).charpoly =

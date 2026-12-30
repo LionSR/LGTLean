@@ -88,6 +88,16 @@ $$
 \end{aligned}
 $$
 
+The [finite torus calculation](../../LGTLean/Models/YangMills/SquareIncidenceWaves.lean)
+works for every side $L\ge 2$ and arbitrary real coefficients $x_0,y_0$ in
+$x_0 I+y_0 A^* A$. Here $A$ is the [link by square matrix](../../LGTLean/Models/YangMills/SquareIncidence.lean).
+Its signed entries count backward traversals positively, reversing the
+sign of $C$. This sign cancels in the Gram matrix. Period two is included
+because the calculation counts **each** shared link. The
+[characteristic polynomials](../../LGTLean/Gauge/Lattices/PairWaveSpectrum.lean)
+retain the multiplicities even when the two odd energies coincide.
+The side restrictions of the physical model still apply.
+
 The [parity decomposition](../../LGTLean/Models/YangMills/GlueballParityThree.lean)
 takes the [same matrix as in the torus calculation](../../LGTLean/Examples/GlueballBandThree.lean)
 to [these two blocks][fourier]. [The infinite-volume theorem][infinite]
