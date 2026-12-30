@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Examples.GlueballMinimumThree
-import LGTLean.Models.YangMills.FieldConjugation
+import LGTLean.Examples.GlueballRestOriented
 import LGTLean.Reduction.BandInvolution
 
 /-!
@@ -46,16 +46,6 @@ theorem glueballMatrixThree_flipLoop (hL : 3 ≤ L) (a x : ℝ) (i j : Plaquette
   simp only [hi.injective.eq_iff]
   rfl
 
-/-- Reverse the orientation in the indices of the translating basis. -/
-def reverseOrientation (L D : ℕ) :
-    Equiv.Perm ((Fin D → ZMod L) × Directions D × Bool) :=
-  Equiv.prodCongr (Equiv.refl _) (Equiv.prodCongr (Equiv.refl _) Equiv.boolNot)
-
-omit [NeZero L] in
-theorem reverseOrientation_involutive : Function.Involutive (reverseOrientation L D) := by
-  rintro ⟨z, q, s⟩
-  cases s <;> rfl
-
 variable [MeasurableSpace (specialUnitaryGroup (Fin 3) ℂ)]
     [BorelSpace (specialUnitaryGroup (Fin 3) ℂ)]
     {μ : Measure (specialUnitaryGroup (Fin 3) ℂ)} [IsProbabilityMeasure μ] [μ.IsMulLeftInvariant]
@@ -75,16 +65,7 @@ theorem IsLinkBasis.IsCovariantBand.reverse_matrix_three (hT : IsColourBasis T)
     (h : hb.IsCovariantBand Prod.fst Prod.snd (fun _ ↦ -(x : ℂ)) a x K g Ψ E Φ t lam)
     (i j : (Fin D → ZMod L) × Directions D × Bool) :
     t (reverseOrientation L D i) (reverseOrientation L D j) = t i j := by
-  have := isOpenPosMeasure_of_mulLeftInvariant_of_compact (μ := μ)
-  obtain ⟨C, hC⟩ := hb.exists_isFieldConjugation (θ := specialUnitaryConj (Fin 3))
-    specialUnitaryHom_injective (hypercubicTorus L D) continuous_specialUnitaryConj
-    surjective_specialUnitaryConj
-  have hs := hC.isEnergySymmetry continuous_specialUnitaryConj surjective_specialUnitaryConj
-    isDualHom_specialUnitaryConj hT a (β := fun _ : PlaquetteIndex L D ↦ -(x : ℂ)) (by simp)
-  obtain ⟨_, -, -, -, ht⟩ := h.symmetry C (reverseOrientation L D) hs fun k w ↦
-    hC.loopOperator continuous_specialUnitaryConj surjective_specialUnitaryConj
-      isDualHom_specialUnitaryConj (k.1, k.2.1) k.2.2 w
-  exact ht i j
+  exact h.reverse_matrix_oriented hT i j
 
 /-- **Second order hopping for SU(3) in the covariant basis.** The estimate
 retains the decay in the separation of the two plaquettes, including when

@@ -341,8 +341,10 @@ import LGTLean.Examples.GlueballPropagation
 import LGTLean.Examples.GlueballRecurrence
 import LGTLean.Examples.GlueballResolventThree
 import LGTLean.Examples.GlueballRestEnergy
+import LGTLean.Examples.GlueballRestForm
 import LGTLean.Examples.GlueballRestMinimum
 import LGTLean.Examples.GlueballRestMinimumThree
+import LGTLean.Examples.GlueballRestOriented
 import LGTLean.Examples.GlueballReturn
 import LGTLean.Examples.GlueballSecondOrderMatrix
 import LGTLean.Examples.GlueballSlopes
