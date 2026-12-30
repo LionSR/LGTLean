@@ -186,7 +186,13 @@ tasks:
       on [m, E(pi,...,pi)) starting at the physical mass gap m = E 0 there is no normalizable infinite-volume
       eigenstate in the gauge-invariant sector, every probability density on [m, E(pi,...,pi)) is realized by a
       single normalized band packet, and every packet confined to it has decaying survival amplitude
-      (LGT.YangMills.exists_glueball_continuous_edge, LGT.OneParticleBand.HasContinuousEdge).
+      (LGT.YangMills.exists_glueball_continuous_edge, LGT.OneParticleBand.HasContinuousEdge); every subinterval
+      [a, a + w] in [m, E(pi,...,pi)) (width >= 2 D orientedLower N D a x = Theta(x^2/a)) supports a normalized
+      physical packet with uniform energy law, orthonormal time translates at step 2pi/w, and exact linear
+      orbit-approximation dimension rate (1 - eps^2) w / (2pi) for all 0 < eps < 1 (LGT.YangMills.exists_glueball_sampling,
+      LGT.OneParticleBand.HasIntervalSamples, ManyBody.UnitaryFlow.IsIntervalPacket.tendsto_orbitDimension), matching
+      the general unitary-flow converse and sharp speed limit tau * volume(s) >= 2pi for orthonormal time translates
+      (ManyBody.UnitaryFlow.orthonormal_samples_iff, ManyBody.UnitaryFlow.time_mul_volume_of_orthonormal_samples).
       Done when: Lean proves a uniform zero-flux gap across all a > l |beta|, sharper bounds on l inside [1/2, 2],
       the order lifting the meson flat bands, or exclusion of all flat glueball energies above E(pi,...,pi) for N >= 3.
     why: Closes the remaining spectral questions on the confined side of 2D Z2 and in the one-particle sector of SU(N).
