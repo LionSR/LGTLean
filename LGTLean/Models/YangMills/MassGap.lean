@@ -236,13 +236,17 @@ variable [DecidableEq ι] (hT : IsColourBasis T) (hTh : ∀ i, (T i).val.IsHermi
 
 omit [DecidableEq V] in
 include hT hTh in
-/-- **Every cutoff has a dressed vacuum at strong coupling.** -/
-theorem exists_isDressedCutoff (hc : HasLinkGap T c)
+/-- On each cutoff containing the constants, retain the cluster solution
+together with the gauge-invariant dressing that it defines. -/
+theorem exists_isDressedCutoff_and_cluster (hc : HasLinkGap T c)
     (hs : IsStrongCoupling Λ (Fintype.card n) a plaq β c Δ v k d) {F : Submodule ℂ (Space D)}
     (hF : IsCutoff F) (h1 : (1 : Space D) ∈ F) :
     ∃ (κ : Type) (_ : DecidableEq κ) (b : Module.Basis κ ℂ (Space D)) (ev : κ → ℝ) (s : Finset κ)
       (o : s) (S : (CutoffMatrix E s)ˣ) (E₁ : ℝ),
-      IsDressedCutoff Λ T μ hD hU a plaq β (linkGap Δ v k d) F b ev s o S E₁ := by
+      IsDressedCutoff Λ T μ hD hU a plaq β (linkGap Δ v k d) F b ev s o S E₁ ∧
+      ProductVacuum.HasClusterDressing (fun _ : E ↦ o) 2 (cutoffEnergy s ev a)
+        (fun p ↦ (plaq p).2.links) (cutoffInteraction Λ b s plaq β).term Δ (√2 ^ k * v) k d
+        S (E₁ : ℂ) := by
   classical
   have hr : μ.IsMulRightInvariant := isMulRightInvariant_of_compactSpace μ
   obtain ⟨κ, b, ev, s, h⟩ := exists_isAdaptedBasis μ hD hU hTh hF
@@ -256,8 +260,22 @@ theorem exists_isDressedCutoff (hc : HasLinkGap T c)
       rw [hr, casimir_algebraMap, ← hr, eq_comm, smul_eq_zero] at h2
       exact_mod_cast h2.resolve_right (b.ne_zero k)
   obtain ⟨o, ho⟩ := h.exists_vacuum h1 hev0
-  obtain ⟨S, E₁, hS⟩ := exists_isSymmetricDressing_cutoff Λ h hF hT hc ho hev0 hs
-  exact ⟨κ, inferInstance, b, ev, s, o, S, E₁, hF, h, fun k ↦ (hev0 k).1, ho, hS, hr⟩
+  obtain ⟨S, E₁, hS, he⟩ :=
+    exists_isSymmetricDressing_cutoff_and_cluster Λ h hF hT hc ho hev0 hs
+  exact ⟨κ, inferInstance, b, ev, s, o, S, E₁, ⟨hF, h, fun k ↦ (hev0 k).1, ho, hS, hr⟩, he⟩
+
+omit [DecidableEq V] in
+include hT hTh in
+/-- **Every cutoff has a dressed vacuum at strong coupling.** -/
+theorem exists_isDressedCutoff (hc : HasLinkGap T c)
+    (hs : IsStrongCoupling Λ (Fintype.card n) a plaq β c Δ v k d) {F : Submodule ℂ (Space D)}
+    (hF : IsCutoff F) (h1 : (1 : Space D) ∈ F) :
+    ∃ (κ : Type) (_ : DecidableEq κ) (b : Module.Basis κ ℂ (Space D)) (ev : κ → ℝ) (s : Finset κ)
+      (o : s) (S : (CutoffMatrix E s)ˣ) (E₁ : ℝ),
+      IsDressedCutoff Λ T μ hD hU a plaq β (linkGap Δ v k d) F b ev s o S E₁ := by
+  obtain ⟨κ, _, b, ev, s, o, S, E₁, hd, _⟩ :=
+    exists_isDressedCutoff_and_cluster (hD := hD) (hU := hU) (μ := μ) hT hTh hc hs hF h1
+  exact ⟨κ, _, b, ev, s, o, S, E₁, hd⟩
 
 section Matter
 

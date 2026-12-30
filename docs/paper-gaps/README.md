@@ -22,6 +22,10 @@ Notes:
 - `dgr18_singletons.tex` (false source, resolved) corrects the prefactor in
   arXiv:1808.00439v2, Lemma 1.2. Two adjacent singletons force coefficient
   one, which suffices for arbitrary bounded local tests.
+- `dprv02_string_coefficient.tex` (local correction, resolved) expands the
+  exact fraction in arXiv:hep-th/0111090v3, (3.14). The first two terms of
+  the difference between the charge-two and charge-one coefficients are
+  `3/N - 1/N²`. The stated order in `1/N` is unchanged.
 - `lt01_antisymmetric_casimir.tex` (local correction, resolved) identifies the
   `K` of the antisymmetric Casimir in arXiv:hep-lat/0107007v2, Appendix A.3,
   with the number `k` of boxes in the column.

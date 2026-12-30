@@ -47,6 +47,9 @@ This file mentions no gauge theory; it belongs in QICLean. The method is that of
   the algebra of excitations.
 * `LGT.ProductVacuum.IsWeakPerturbationIn.exists_isSymmetricDressing` — a weak perturbation of a
   product vacuum has a dressing that commutes with its product symmetries.
+* `LGT.ProductVacuum.HasClusterDressing.enclosure` — every
+  eigenvalue relative to the dressed vacuum lies within `2 e v d` per occupied site of the
+  diagonal energy of one configuration in the undressed eigenvector.
 -/
 
 open ManyBody
@@ -388,19 +391,20 @@ theorem mulVec_clusterStep (hw : FixesVacuum o w) (hσ : σ.IsPreservedBy w)
     ring
 
 /-- **A dressing by a function fixed by product symmetries is symmetric.** -/
-theorem IsDressing.exists_isSymmetricDressing {H : Matrix (Config X) (Config X) ℂ} {δ : ℝ}
+theorem IsDressing.exists_isSymmetricDressing_and_inv {H : Matrix (Config X) (Config X) ℂ} {δ : ℝ}
     {T : Config X → ℂ} {E₀ : ℂ} (hT : IsDressing (.trivial o) H δ T E₀)
     (𝒲 : Set (∀ e, Matrix (X e) (X e) ℂ)) (h𝒲 : ∀ w ∈ 𝒲, FixesVacuum o w)
     (hTL : ∀ w ∈ 𝒲, Matrix.piKronecker w *ᵥ T = T) :
-    ∃ S, IsSymmetricDressing o H δ (Matrix.piKronecker '' 𝒲) S E₀ := by
+    ∃ S, IsSymmetricDressing o H δ (Matrix.piKronecker '' 𝒲) S E₀ ∧
+      S⁻¹.val = toMatrix (NormedSpace.exp (-creation (.trivial o) T)) := by
   set C := creation (.trivial o) T
   let S : (Matrix (Config X) (Config X) ℂ)ˣ :=
     ⟨toMatrix (NormedSpace.exp C), toMatrix (NormedSpace.exp (-C)),
       toMatrix_mul_toMatrix (exp_mul_exp_neg C), toMatrix_mul_toMatrix (exp_neg_mul_exp C)⟩
   have hψ : S.val *ᵥ Pi.single o 1 = WithLp.ofLp (NormedSpace.exp C (ket o)) :=
     toMatrix_mulVec _ _
-  refine ⟨S, ?_, ?_, ?_, ?_, fun n lam φ hφ hlam hne hx ↦
-    hT.gap n lam φ hφ hlam hne fun x hxs ↦ hx x ?_⟩
+  refine ⟨S, ⟨?_, ?_, ?_, ?_, fun n lam φ hφ hlam hne hx ↦
+    hT.gap n lam φ hφ hlam hne fun x hxs ↦ hx x ?_⟩, rfl⟩
   · rintro _ ⟨w, hw, rfl⟩
     exact commute_toMatrix (commute_ofMatrix_piKronecker_creation (h𝒲 w hw)
       ExchangeFactor.isPreservedBy_trivial (hTL w hw)).exp_right
@@ -411,6 +415,152 @@ theorem IsDressing.exists_isSymmetricDressing {H : Matrix (Config X) (Config X) 
   · change (toMatrix _ *ᵥ φ) x ≠ 0
     rw [toMatrix_mulVec]
     exact hxs
+
+/-- **A dressing by a function fixed by product symmetries is symmetric.** -/
+theorem IsDressing.exists_isSymmetricDressing {H : Matrix (Config X) (Config X) ℂ} {δ : ℝ}
+    {T : Config X → ℂ} {E₀ : ℂ} (hT : IsDressing (.trivial o) H δ T E₀)
+    (𝒲 : Set (∀ e, Matrix (X e) (X e) ℂ)) (h𝒲 : ∀ w ∈ 𝒲, FixesVacuum o w)
+    (hTL : ∀ w ∈ 𝒲, Matrix.piKronecker w *ᵥ T = T) :
+    ∃ S, IsSymmetricDressing o H δ (Matrix.piKronecker '' 𝒲) S E₀ := by
+  obtain ⟨S, hS, _⟩ := hT.exists_isSymmetricDressing_and_inv 𝒲 h𝒲 hTL
+  exact ⟨S, hS⟩
+
+/-! ### Locating the spectrum above a symmetric vacuum -/
+
+/-- Every eigenvalue is close to the energy of some configuration in the undressed
+eigenvector. The radius is proportional to the number of excited sites in that particular
+configuration. The two quantities must be read off *the same* configuration. -/
+def HasSpectralEnclosure (o : Config X) (H : Matrix (Config X) (Config X) ℂ)
+    (ε : ∀ e, X e → ℝ) (r : ℝ) (U : (Matrix (Config X) (Config X) ℂ)ˣ) (E₀ : ℂ) : Prop :=
+  ∀ ⦃lam : ℂ⦄ ⦃φ : Config X → ℂ⦄, φ ≠ 0 → H *ᵥ φ = lam • φ →
+    ∃ x, (U⁻¹.val *ᵥ φ) x ≠ 0 ∧ ‖lam - (E₀ + energy ε x)‖ ≤ r * (excited o x).card
+
+/-- A diagonal residual cannot be larger than its allowance at *every* nonzero
+coefficient. This also works for the block sup norm, where strict monotonicity fails. -/
+theorem exists_norm_le_of_blockNorm_le_weigh {p : ℝ≥0∞} [Fact (1 ≤ p)]
+    {f D : Config X → ℂ} {w : Finset E → ℝ} (hf : f ≠ 0) (hw : ∀ I, 0 ≤ w I)
+    (h : blockNorm p o (fun x ↦ D x * f x) ≤ blockNorm p o (weigh o w f)) :
+    ∃ x, f x ≠ 0 ∧ ‖D x‖ ≤ w (excited o x) := by
+  obtain ⟨y, hy⟩ := Function.ne_iff.mp hf
+  obtain ⟨z, hz, hmin⟩ := Set.exists_min_image {x | f x ≠ 0}
+    (fun x ↦ ‖D x‖ - w (excited o x)) (Set.toFinite _) ⟨y, hy⟩
+  refine ⟨z, hz, ?_⟩
+  by_contra! hlt
+  let τ := ‖D z‖ - w (excited o z)
+  have ht : 0 < τ := sub_pos.mpr hlt
+  have hsum : blockNorm p o (weigh o w f) + blockNorm p o (weigh o (fun _ ↦ τ) f) ≤
+      blockNorm p o (weigh o w f) := by
+    rw [blockNorm_weigh_add p o hw (fun _ ↦ ht.le)]
+    refine (blockNorm_mono p o fun x ↦ ?_).trans h
+    rw [weigh, norm_mul, norm_mul, Complex.norm_real, Real.norm_of_nonneg (add_nonneg (hw _) ht.le)]
+    by_cases hx : f x = 0
+    · simp [hx]
+    exact mul_le_mul_of_nonneg_right (by rw [add_comm]; exact le_sub_iff_add_le.mp (hmin x hx))
+      (norm_nonneg _)
+  have hn : ‖weigh o (fun _ ↦ τ) f y‖ ≤ 0 :=
+    (norm_apply_le_blockNorm p o _ y).trans (by linarith only [hsum])
+  rw [weigh, norm_mul, Complex.norm_real, Real.norm_of_nonneg ht.le] at hn
+  exact (mul_pos ht (norm_pos_iff.mpr (show f y ≠ 0 from hy))).not_ge hn
+
+/-- Pull one eigenvector back through the dressing, keeping the operator equation. -/
+theorem conjugated_eigenvector {C : L1 (Config X) →L[ℂ] L1 (Config X)}
+    {H : Matrix (Config X) (Config X) ℂ} {U : (Matrix (Config X) (Config X) ℂ)ˣ}
+    (hU : U⁻¹.val = toMatrix (NormedSpace.exp (-C)))
+    {lam : ℂ} {φ : Config X → ℂ} (hφ : φ ≠ 0) (hlam : H *ᵥ φ = lam • φ) :
+    let f := U⁻¹.val *ᵥ φ
+    f ≠ 0 ∧ conjExp C (ofMatrix H) (WithLp.toLp 1 f) = lam • WithLp.toLp 1 f := by
+  intro f
+  have hf : f ≠ 0 := fun h0 ↦ hφ (by
+    have eq := congrArg (U.val *ᵥ ·) h0
+    rwa [show f = U⁻¹.val *ᵥ φ from rfl, Matrix.mulVec_mulVec, U.mul_inv,
+      Matrix.one_mulVec, Matrix.mulVec_zero] at eq)
+  have hvec : ofMatrix H (WithLp.toLp 1 φ) = lam • WithLp.toLp 1 φ := by
+    ext x
+    rw [ofMatrix_apply]
+    exact congrFun hlam x
+  have hconj : conjExp C (ofMatrix H) (WithLp.toLp 1 f) = lam • WithLp.toLp 1 f := by
+    have huf : WithLp.toLp 1 f = NormedSpace.exp (-C) (WithLp.toLp 1 φ) := by
+      rw [show f = U⁻¹.val *ᵥ φ from rfl, hU, toMatrix_mulVec]
+    rw [huf, ← mul_apply_eq_comp, conjExp, mul_assoc, exp_mul_exp_neg, mul_one,
+      mul_apply_eq_comp, hvec, map_smul]
+  exact ⟨hf, hconj⟩
+
+/-- Retain the entire diagonal energy in the estimate of the conjugated Hamiltonian.
+No lower bound on the excitation energy is substituted for the energy itself. -/
+theorem IsWeakPerturbationIn.enclosure_of_cluster {p : ℝ≥0∞} [Fact (1 ≤ p)]
+    (h : IsWeakPerturbationIn σ p ε S A Δ v k d) {T : Config X → ℂ}
+    (hTc : σ.IsCentralFun T) (hT : ∀ e, siteNorm o p T e ≤ 1 / (2 * k))
+    (heq : ∀ x ≠ o, (energy ε x : ℂ) * T x =
+      -(conjExp (creation σ T) (ofMatrix (∑ i, A i)) (ket o) x))
+    {U : (Matrix (Config X) (Config X) ℂ)ˣ}
+    (hU : U⁻¹.val = toMatrix (NormedSpace.exp (-creation σ T))) :
+    HasSpectralEnclosure o (Matrix.diagonal (fun x ↦ (energy ε x : ℂ)) + ∑ i, A i)
+      ε (2 * Real.exp 1 * v * d) U (conjExp (creation σ T) (ofMatrix (∑ i, A i)) (ket o) o) := by
+  intro lam φ hφ hlam
+  let C := creation σ T
+  let H := Matrix.diagonal (fun x ↦ (energy ε x : ℂ)) + ∑ i, A i
+  let E₀ := conjExp C (ofMatrix (∑ i, A i)) (ket o) o
+  let f := U⁻¹.val *ᵥ φ
+  obtain ⟨hf, hconj⟩ := conjugated_eigenvector hU hφ hlam
+  have hv := h.nonneg
+  have hr : 0 ≤ 2 * Real.exp 1 * v * d := by positivity
+  refine exists_norm_le_of_blockNorm_le_weigh (p := p) (o := o)
+    (D := fun x ↦ lam - (E₀ + energy ε x)) (w := fun I ↦ 2 * Real.exp 1 * v * d * I.card)
+    hf (fun _ ↦ by positivity) ?_
+  have hres := h.blockNorm_conjExp_sub_le hTc hT heq f
+  rw [blockNorm_weigh_mul p o hr]
+  have hH : ofMatrix H = diag (fun y ↦ (energy ε y : ℂ)) + ofMatrix (∑ i, A i) := by
+    unfold H
+    rw [ofMatrix_add, ofMatrix_diagonal]
+  rw [← hH, hconj] at hres
+  refine le_trans (le_of_eq (congrArg (blockNorm p o) ?_)) hres
+  funext x
+  exact sub_mul _ _ _
+
+/-- The cluster solution for this particular dressing. Keeping it available
+allows refinements that use the action of individual terms on excited sites. -/
+def HasClusterDressing (o : Config X) (p : ℝ≥0∞) [Fact (1 ≤ p)] (ε : ∀ e, X e → ℝ)
+    (S : ι → Finset E) (A : ι → Matrix (Config X) (Config X) ℂ) (Δ v : ℝ) (k d : ℕ)
+    (U : (Matrix (Config X) (Config X) ℂ)ˣ) (E₀ : ℂ) : Prop :=
+  IsWeakPerturbationIn (.trivial o) p ε S A Δ v k d ∧
+  ∃ T : Config X → ℂ, T o = 0 ∧ (∀ e, siteNorm o p T e ≤ 1 / (2 * k)) ∧
+    (∀ x ≠ o, (energy ε x : ℂ) * T x =
+      -(conjExp (creation (.trivial o) T) (ofMatrix (∑ i, A i)) (ket o) x)) ∧
+    U⁻¹.val = toMatrix (NormedSpace.exp (-creation (.trivial o) T)) ∧
+    E₀ = conjExp (creation (.trivial o) T) (ofMatrix (∑ i, A i)) (ket o) o
+
+/-- The cluster solution gives the occupied-site enclosure without any
+selection rule on the terms. -/
+theorem HasClusterDressing.enclosure {p : ℝ≥0∞} [Fact (1 ≤ p)]
+    {U : (Matrix (Config X) (Config X) ℂ)ˣ} {E₀ : ℂ}
+    (h : HasClusterDressing o p ε S A Δ v k d U E₀) :
+    HasSpectralEnclosure o (Matrix.diagonal (fun x ↦ (energy ε x : ℂ)) + ∑ i, A i)
+      ε (2 * Real.exp 1 * v * d) U E₀ := by
+  obtain ⟨h, T, _, hT, heq, hinv, rfl⟩ := h
+  exact h.enclosure_of_cluster (ExchangeFactor.isCentralFun_trivial T) hT heq hinv
+
+/-- Choose a symmetric dressing while retaining a solution of the cluster equation. -/
+theorem IsWeakPerturbationIn.exists_isSymmetricDressing_and_cluster {p : ℝ≥0∞} [Fact (1 ≤ p)]
+    (h : IsWeakPerturbationIn (.trivial o) p ε S A Δ v k d)
+    (𝒲 : Set (∀ e, Matrix (X e) (X e) ℂ)) (h𝒲 : ∀ w ∈ 𝒲, FixesVacuum o w)
+    (hε : ∀ w ∈ 𝒲, ∀ e a b, w e a b ≠ 0 → ε e a = ε e b)
+    (hΦ : ∀ w ∈ 𝒲, Commute (Matrix.piKronecker w) (∑ i, A i)) :
+    ∃ U E₀, IsSymmetricDressing o
+      (Matrix.diagonal (fun x ↦ (energy ε x : ℂ)) + ∑ i, A i)
+      (Δ - 2 * Real.exp 1 * v * d) (Matrix.piKronecker '' 𝒲) U E₀ ∧
+      HasClusterDressing o p ε S A Δ v k d U E₀ := by
+  obtain ⟨T, hTL, hT0, hT, heq⟩ := h.exists_cluster_solution_mem
+    { carrier := {T | ∀ w ∈ 𝒲, Matrix.piKronecker w *ᵥ T = T}
+      add_mem' := fun h1 h2 w hw ↦ by rw [Matrix.mulVec_add, h1 w hw, h2 w hw]
+      zero_mem' := fun _ _ ↦ Matrix.mulVec_zero _
+      smul_mem' := fun c T h1 w hw ↦ by rw [Matrix.mulVec_smul, h1 w hw] }
+    (fun T _ ↦ ExchangeFactor.isCentralFun_trivial T)
+    fun T hT w hw ↦ mulVec_clusterStep (h𝒲 w hw)
+      ExchangeFactor.isPreservedBy_trivial (hε w hw) (hΦ w hw) (hT w hw)
+  have hc := ExchangeFactor.isCentralFun_trivial (o := o) T
+  have hd := h.isDressing_of_cluster hc hT0 hT heq
+  obtain ⟨U, hu, hinv⟩ := hd.exists_isSymmetricDressing_and_inv 𝒲 h𝒲 hTL
+  exact ⟨U, _, hu, h, T, hT0, hT, heq, hinv, rfl⟩
 
 /-- **The symmetric dressing of a weakly perturbed product vacuum.** Let `H = Σ_e ε_e + Σ_p V_p` be
 a weak perturbation, `2 e v d (k + 1) ≤ Δ`, and let `𝒲` be a set of product matrices `⊗_e w_e` that
@@ -425,15 +575,7 @@ theorem IsWeakPerturbationIn.exists_isSymmetricDressing {p : ℝ≥0∞} [Fact (
     ∃ S E₀, IsSymmetricDressing o
       (Matrix.diagonal (fun x ↦ (energy ε x : ℂ)) + ∑ i, A i)
       (Δ - 2 * Real.exp 1 * v * d) (Matrix.piKronecker '' 𝒲) S E₀ := by
-  obtain ⟨T, hTL, E₀, hT⟩ := h.exists_isDressing
-    { carrier := {T | ∀ w ∈ 𝒲, Matrix.piKronecker w *ᵥ T = T}
-      add_mem' := fun h1 h2 w hw ↦ by rw [Matrix.mulVec_add, h1 w hw, h2 w hw]
-      zero_mem' := fun _ _ ↦ Matrix.mulVec_zero _
-      smul_mem' := fun c T h1 w hw ↦ by rw [Matrix.mulVec_smul, h1 w hw] }
-    (fun T _ ↦ ExchangeFactor.isCentralFun_trivial T)
-    fun T hT w hw ↦ mulVec_clusterStep (h𝒲 w hw)
-      ExchangeFactor.isPreservedBy_trivial (hε w hw) (hΦ w hw) (hT w hw)
-  obtain ⟨S, hS⟩ := hT.exists_isSymmetricDressing 𝒲 h𝒲 hTL
+  obtain ⟨S, E₀, hS, _⟩ := h.exists_isSymmetricDressing_and_cluster 𝒲 h𝒲 hε hΦ
   exact ⟨S, E₀, hS⟩
 
 /-- **The symmetric dressing for bounded column sums**: the case `p = 1` of
