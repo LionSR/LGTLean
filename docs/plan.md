@@ -5097,10 +5097,14 @@ mass gap with the same second-order formula and cubic remainder
 `LGT.YangMills.exists_glueball_mass_three`), attained precisely at rest `k = 0` with a simple lowest Bloch root near `0`,
 two-sided `(x²/a) Σ_μ (1 - cos k_μ)` dispersion bounds (`HasQuadraticMinimum`), holomorphic continuation near `0`, real
 analyticity along every momentum ray, and strictly positive directional curvature at rest
-(`Examples/{GlueballHoppingThree,GlueballRestMinimumThree,GlueballEdgeThree}.lean`, `Models/YangMills/{OrientedBandSymmetry,GlueballRestLimit}.lean`,
-`Reduction/{BandCovariance,BandInvolution,BlochTransitive,BlochQuadraticMinimum,BlochCurvature,BlochPeriod,BlochEdge,BlochEdgeMeasure}.lean`,
-`Net/{AnalyticEigenvalue,RayleighBounds,RayleighSeparation,QuadraticDensity}.lean`, `Gauge/Lattices/HypercubicInternal.lean`,
+(`Examples/{GlueballHoppingThree,GlueballRestMinimumThree,GlueballEdgeThree,GlueballEdgeCountThree,GlueballCurvatureThree,GlueballWindowLimitThree}.lean`,
+`Models/YangMills/{OrientedBandSymmetry,GlueballRestLimit,GlueballCurvature,GlueballRestLevels}.lean`,
+`Reduction/{BandCovariance,BandInvolution,BlochTransitive,BlochQuadraticMinimum,BlochCurvature,BlochPeriod,BlochEdge,BlochEdgeMeasure,EnergyCount,MomentumCenter,MomentumIndex,BlochSampling,BlochWindowLimit,LatticeEnergyLimit}.lean`,
+`Net/{AnalyticEigenvalue,RayleighBounds,RayleighSeparation,QuadraticDensity,QuadraticSampling}.lean`, `Gauge/Lattices/HypercubicInternal.lean`,
 `LGT.YangMills.exists_glueball_mass_at_rest_three`, `LGT.YangMills.exists_glueball_edge_three`,
+`LGT.YangMills.exists_glueball_edge_count_three`, `LGT.YangMills.exists_glueball_curvature_three`,
+`LGT.YangMills.exists_glueball_window_limit_three`, `LGT.YangMills.exists_glueball_scaling_limits_three`,
+`LGT.IsLatticeEnergyLimit.{heat,count_of_radius}`,
 `LGT.HasQuadraticMinimum.{exists_holomorphic,analyticAt_line,curvature,curvature_pos,tendsto_blochEnergyMeasure_edge}`). For `SU(N)`, `N ≥ 2`, it is `4 a C_F + O(θ)`:
 `Examples/GlueballMassUnitary.lean`, `LGT.YangMills.exists_mass_gap_specialUnitary`. For every `SU(N)`, `N ≥ 3`, and `D ≥ 2`,
 second-order exchange on distinct squares yields the Bloch trace dispersion on every torus and in infinite volume, complete
@@ -5108,17 +5112,20 @@ physical momentum eigenbases, distinct-momentum glueball pairs with volume-unifo
 infinite-volume first physical band into `D(D - 1)` compact intervals at least one of which has length
 `≥ x² / (a C_F (2N² - 1))`, global `O(x²/a)` Lipschitz speeds with positive directional derivatives of order `x²/a` on
 positive-measure sets in every direction, `Ω(L^D w/(x²/a))` distinct-momentum physical eigenstates in every small energy
-window on every torus `L ≥ 5`, the exact measure class of the Bloch density of states (equivalent to Lebesgue measure on
+window on every torus `L ≥ 5`, recovery of the Bloch density of states from `(2π/L)^D`-weighted finite-torus physical
+excitation counts (`isEnergyMeasureLimit`), its exact measure class (equivalent to Lebesgue measure on
 the first physical band plus exact multiplicity atoms at the finitely many flat energies, with zero singular continuous part
-and a uniform Lebesgue lower bound on one level), and incomplete late-time Bloch trace return (`flatCount < D(D - 1)`)
-(`Models/YangMills/{PlaquetteExchange,GlueballMomentum,GlueballTraceLimit,BlochVariation,GlueballCount}.lean`,
-`Reduction/{BlochBasis,BlochCorner,BlochLevels,BlochTrace,BlochSpeed,BlochSlopes,BlochGrid,EigenstateCount,BlochMeasure,BlochContinuousPart,BlochAtoms,BlochFullMeasure,BlochNullSets,BlochReturn}.lean`,
+and a uniform Lebesgue lower bound on one level), and incomplete late-time Bloch trace return (`flatCount < D(D - 1)`) vs.
+full finite-torus recurrence, proving non-commutativity of volume and time limits
+(`Models/YangMills/{PlaquetteExchange,GlueballMomentum,GlueballTraceLimit,BlochVariation,GlueballCount,GlueballGrid,GlueballLevelLimit,GlueballList,GlueballMeasureLimit}.lean`,
+`Reduction/{BlochBasis,BlochCorner,BlochLevels,BlochTrace,BlochSpeed,BlochSlopes,BlochGrid,EigenstateCount,BlochMeasure,BlochContinuousPart,BlochAtoms,BlochFullMeasure,BlochNullSets,BlochReturn,MomentumGrid,MomentumSum,EigenstateList,BlochMeasureLimit,FiniteBandTrace}.lean`,
 `Net/{AnalyticLevels,AnalyticLevelMeasure,AnalyticMultiplicity,ReturnAmplitude}.lean`,
-`Examples/{GlueballExchange,GlueballTraceStep,GlueballTrace,GlueballMotion,GlueballMotionInfinite,GlueballIntervals,GlueballSpeed,GlueballSlopes,GlueballWindows,GlueballDensity,GlueballMeasureClass,GlueballReturn}.lean`,
+`Examples/{GlueballExchange,GlueballTraceStep,GlueballTrace,GlueballMotion,GlueballMotionInfinite,GlueballIntervals,GlueballSpeed,GlueballSlopes,GlueballWindows,GlueballDensity,GlueballMeasureClass,GlueballReturn,GlueballRecurrence}.lean`,
 `LGT.YangMills.exists_glueball_motion`, `LGT.YangMills.exists_glueball_motion_infinite`,
 `LGT.YangMills.exists_glueball_intervals`, `LGT.YangMills.exists_glueball_speeds`,
 `LGT.YangMills.exists_glueball_windows`, `LGT.YangMills.exists_glueball_density`,
 `LGT.YangMills.exists_glueball_measure_class`, `LGT.YangMills.exists_glueball_return`,
+`LGT.YangMills.exists_glueball_recurrence`, `LGT.YangMills.IsLinkBasis.IsInfiniteBlochMatrix.isEnergyMeasureLimit`,
 `LGT.YangMills.IsLinkBasis.IsCovariantBand.exists_glueball_pair`). With heavy staggered quarks the first excited states at half filling are the
 `D L^D` mesons on the links, at `2 M + a C_F + O(θ²/a)`, for all `N ≥ 2` on the torus: `Examples/MesonBand.lean`,
 with `D - 1` flat bands of `D` in the second order, `Examples/{HopParts,MesonHopping,MesonFlatBand}.lean`, `LGT.YangMills.exists_meson_flat_band`, and a basis that the translations permute, `Examples/MesonTranslation.lean`;
