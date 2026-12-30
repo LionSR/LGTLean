@@ -302,6 +302,8 @@ import LGTLean.Examples.GaussianOverlap
 import LGTLean.Examples.GlueballAxisSymmetry
 import LGTLean.Examples.GlueballBand
 import LGTLean.Examples.GlueballBandThree
+import LGTLean.Examples.GlueballCharge
+import LGTLean.Examples.GlueballChargeMass
 import LGTLean.Examples.GlueballCompleteness
 import LGTLean.Examples.GlueballCubicLattice
 import LGTLean.Examples.GlueballCubicLevels
@@ -2018,6 +2020,7 @@ import LGTLean.Models.YangMills.SymmetryProjections
 import LGTLean.Models.YangMills.TorusClustering
 import LGTLean.Models.YangMills.TorusGaugeInvariance
 import LGTLean.Models.YangMills.TorusHalves
+import LGTLean.Models.YangMills.TorusMassPair
 import LGTLean.Models.YangMills.TorusStaggeredSigns
 import LGTLean.Models.YangMills.TorusString
 import LGTLean.Models.YangMills.TorusTranslations

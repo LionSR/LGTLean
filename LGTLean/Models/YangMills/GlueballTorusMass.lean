@@ -3,8 +3,7 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
-import LGTLean.Models.YangMills.GlueballProjections
-import LGTLean.Reduction.BandComparison
+import LGTLean.Models.YangMills.TorusMassPair
 
 /-!
 # The variational mass of a translation-covariant band
@@ -115,14 +114,8 @@ physical eigenstates realizes the difference, which is positive and
 is the least expectation relative to the vacuum among all normalized
 physical vectors perpendicular to it in the operator domain. -/
 def IsLinkBasis.IsTorusMass (L D : ℕ) [NeZero L] (a : ℝ) (β : ℂ) (r : ℝ) : Prop :=
-  let V := ∑ p : PlaquetteIndex L D, hb.magneticOperator β (hypercubicSquares L D p).2.steps
-  let d := fun y : (Fin D → ZMod L) × Fin D → κ ↦ ∑ e, a * ev (y e)
-  let F := invariantLinks b (hypercubicTorus L D)
   0 < r ∧ ∃ (e : ℝ) (Ω φ : ConfigL2 ((Fin D → ZMod L) × Fin D) κ),
-    Ω ∈ F ∧ φ ∈ F ∧ ‖Ω‖ = 1 ∧ ‖φ‖ = 1 ∧ ⟪Ω, φ⟫_ℂ = 0 ∧
-    (∀ y, (d y : ℂ) * Ω y + V Ω y = e * Ω y) ∧
-    (∀ y, (d y : ℂ) * φ y + V φ y = ((e + r : ℝ) : ℂ) * φ y) ∧
-    IsLeast (PatternGap.IsIsolatedBand.excitationEnergies F d V Ω e) r
+    hb.IsTorusMassPair L D a β r e Ω φ
 
 theorem IsLinkBasis.IsCovariantBand.exists_isTorusMass [Nonempty Q]
     (h : hb.IsCovariantBand dir ori (fun _ ↦ β) a θ K g Ψ E Φ t lam)
