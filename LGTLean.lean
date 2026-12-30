@@ -331,6 +331,7 @@ import LGTLean.Examples.GlueballMinimumThree
 import LGTLean.Examples.GlueballMotion
 import LGTLean.Examples.GlueballMotionInfinite
 import LGTLean.Examples.GlueballOrientation
+import LGTLean.Examples.GlueballOrientedBand
 import LGTLean.Examples.GlueballParity
 import LGTLean.Examples.GlueballPropagation
 import LGTLean.Examples.GlueballRecurrence
