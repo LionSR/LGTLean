@@ -1862,6 +1862,7 @@ import LGTLean.Models.YangMills.GlueballProjections
 import LGTLean.Models.YangMills.GlueballRestLevels
 import LGTLean.Models.YangMills.GlueballRestLimit
 import LGTLean.Models.YangMills.GlueballRestVector
+import LGTLean.Models.YangMills.GlueballSeparation
 import LGTLean.Models.YangMills.GlueballSpectrum
 import LGTLean.Models.YangMills.GlueballStates
 import LGTLean.Models.YangMills.GlueballTorusMass
@@ -2018,6 +2019,7 @@ import LGTLean.Models.YangMills.StrongCouplingSpectrum
 import LGTLean.Models.YangMills.SupportComponents
 import LGTLean.Models.YangMills.SymmetryProjections
 import LGTLean.Models.YangMills.TorusClustering
+import LGTLean.Models.YangMills.TorusExcitationBounds
 import LGTLean.Models.YangMills.TorusGaugeInvariance
 import LGTLean.Models.YangMills.TorusHalves
 import LGTLean.Models.YangMills.TorusMassPair
