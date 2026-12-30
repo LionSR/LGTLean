@@ -69,9 +69,9 @@ tasks:
     url: https://github.com/LionSR/LGTLean/blob/main/docs/conjectures/z2_phase_diagram.md
     summary: >-
       For 2D Z2, prove a uniform zero-flux gap throughout a > l |beta| or sharpen the bounds
-      1/2 <= l <= 2. For SU(N), find the order lifting the flat meson bands, or prove the
-      full second-order glueball mass and rest minimum for N >= 4. Both signs of the
-      second-order SU(3) mass formula are proved at strong coupling.
+      1/2 <= l <= 2. For SU(N), find the order lifting the flat meson bands, or match the
+      second-order glueball spectrum uniformly and locate the minimum for N >= 4.
+      Both signs of the SU(3) mass formula are proved at strong coupling.
     x-status: >-
       For the 2D Z2 gauge theory, the library proves topological order iff a < l |beta|, linear confinement for
       a > l |beta| (LGT.Z2.exists_topologicalOrder_iff, LGT.Z2.exists_sharp_phases), rigorous two-sided bounds
@@ -133,8 +133,13 @@ tasks:
       With heavy staggered quarks at half filling the first excited states on the torus are the mesons on the links,
       with the energy of a quark, a hole and one flux quantum up to the second order in the couplings, for all N >= 2
       (LGT.YangMills.exists_meson_band); in the second order of the hopping D - 1 of their D bands are flat
-      (LGT.YangMills.exists_meson_flat_band), and the order that lifts this degeneracy is open. Also open for N >= 4
-      are the full on-site second-order glueball mass formula and identifying the momentum of the lowest single branch.
+      (LGT.YangMills.exists_meson_flat_band), and the order that lifts this degeneracy is open. For every SU(N) with
+      N >= 4 on tori L >= 3 and arbitrary complex square-by-square couplings, the linear term vanishes and every entry
+      of the vacuum-subtracted second-order reduced glueball matrix in the oriented square basis is evaluated explicitly,
+      including the SU(4) determinant reversal channel (LGT.YangMills.IsLinkBasis.firstForm_eq_zero,
+      LGT.YangMills.IsLinkBasis.secondForm_reversal, LGT.YangMills.IsLinkBasis.secondForm_eq_glueballForm);
+      uniform matching of the physical band eigenvalues and identifying the momentum of the lowest single branch
+      for N >= 4 remain open.
       Done when: Lean proves a uniform zero-flux gap across all a > l |beta|, sharper bounds on l inside [1/2, 2],
-      the order lifting the meson flat bands, or the full second-order glueball mass and rest minimum for N >= 4.
+      the order lifting the meson flat bands, or uniform second-order glueball eigenvalue matching and rest minimum for N >= 4.
     why: Closes the remaining spectral questions on the confined side of 2D Z2 and in the one-particle sector of SU(N).

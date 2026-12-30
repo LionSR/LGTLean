@@ -96,6 +96,35 @@ theorem parallelExchange_le_squareExchange (hN : 3 ≤ N) {i j : PlaquetteIndex 
   · exact le_rfl
   · exact (parallelExchange_lt_oppositeExchange hN).le
 
+theorem squareExchange_comm (N : ℕ) (i j : PlaquetteIndex L D × Bool) :
+    squareExchange N i j = squareExchange N j i := by
+  rw [squareExchange, squareExchange, Finset.inter_comm]
+  exact Finset.sum_congr rfl fun e _ ↦ by simp only [eq_comm (a := squareDirection i e)]
+
+/-- Reversal of both orientations preserves the common-edge correction. -/
+theorem squareExchange_flipLoop [Fact (1 < L)] (N : ℕ) (i j : PlaquetteIndex L D × Bool) :
+    squareExchange N (flipLoop i) (flipLoop j) = squareExchange N i j := by
+  rw [squareExchange, squareExchange, show (flipLoop i).1 = i.1 from rfl,
+    show (flipLoop j).1 = j.1 from rfl]
+  refine Finset.sum_congr rfl fun e he ↦ ?_
+  rw [squareDirection_flipLoop (Finset.mem_inter.1 he).1,
+    squareDirection_flipLoop (Finset.mem_inter.1 he).2]
+  simp
+
+/-- The sum over the two orientations is independent of the direction
+of the common link. -/
+theorem squareExchange_add_flipLoop [Fact (1 < L)] (N : ℕ)
+    (i j : PlaquetteIndex L D × Bool) :
+    squareExchange N i j + squareExchange N i (flipLoop j) =
+      ((hypercubicSquares L D i.1).2.links ∩ (hypercubicSquares L D j.1).2.links).card *
+        (parallelExchange N + oppositeExchange N) := by
+  rw [squareExchange, squareExchange, show (flipLoop j).1 = j.1 from rfl,
+    ← Finset.sum_add_distrib, ← nsmul_eq_mul, ← Finset.sum_const]
+  refine Finset.sum_congr rfl fun e he ↦ ?_
+  rw [squareDirection_flipLoop (i := j) (Finset.mem_inter.1 he).2]
+  cases squareDirection i e <;> cases squareDirection j e <;> simp [add_comm]
+
+
 end Pairs
 
 variable {N : ℕ} [MeasurableSpace (specialUnitaryGroup (Fin N) ℂ)]
@@ -220,7 +249,20 @@ theorem IsLinkBasis.resolventForm_distinct (hN : 3 ≤ N) (hL : 3 ≤ L)
   · exact hb.resolventForm_opposite hT hN hL hij he h a
 
 omit hb hT in
-private theorem no_vector_fixed {N : ℕ} (hN : 3 ≤ N) :
+/-- A central scalar detected by any power not divisible by the number of colours. -/
+theorem exists_central_scalar {N k : ℕ} [NeZero N] (hk : ¬ N ∣ k) :
+    ∃ (g : specialUnitaryGroup (Fin N) ℂ) (w : ℂˣ),
+      specialUnitaryHom (Fin N) g = (w : ℂ) • 1 ∧ w ^ k ≠ 1 := by
+  obtain ⟨g, hg, -⟩ := exists_centre_rootN (N := N)
+  let w : ℂˣ := Units.mk0 (rootN N) rootN_ne_zero
+  refine ⟨g, w, hg, fun he ↦ ?_⟩
+  have hz : (rootN N) ^ k = 1 := by
+    simpa [w] using congrArg (fun z : ℂˣ ↦ (z : ℂ)) he
+  exact hk ((isPrimitiveRoot_rootN (N := N)).dvd_of_pow_eq_one k hz)
+
+omit hb hT in
+/-- The fundamental representation of SU(N) has no nonzero fixed vector for N ≥ 2. -/
+theorem no_vector_fixed_specialUnitary {N : ℕ} (hN : 2 ≤ N) :
     ∀ v : Fin N → ℂ, (∀ g, specialUnitaryHom (Fin N) g *ᵥ v = v) → v = 0 := by
   have : NeZero N := ⟨by omega⟩
   apply eq_zero_of_forall_mulVec_eq specialUnitaryHom_mem_unitaryGroup
@@ -250,8 +292,9 @@ theorem IsLinkBasis.firstForm_at_origin (hN : 3 ≤ N) (hL : 3 ≤ L) (β : Dire
   obtain ⟨J, hJ⟩ := hb.exists_waveIso (V := Fin D → ZMod L) (E := (Fin D → ZMod L) × Fin D)
     specialUnitaryHom_injective (hypercubicTorus L D)
   dsimp only [orientedSquare]
-  simp only [firstForm, hb.inner_magnetic_bare (no_vector_fixed hN), zero_mul, sub_zero,
-    hb.inner_magnetic_plaquettes hJ hL (no_vector_fixed hN), Prod.mk.injEq]
+  simp only [firstForm, hb.inner_magnetic_bare (no_vector_fixed_specialUnitary (by omega)),
+    zero_mul, sub_zero,
+    hb.inner_magnetic_plaquettes hJ hL (no_vector_fixed_specialUnitary (by omega)), Prod.mk.injEq]
   by_cases h : x = y <;> simp [h]
 
 omit [μ.IsMulLeftInvariant] [NeZero L] in
@@ -288,19 +331,13 @@ theorem IsLinkBasis.secondForm_exchange (hc : 0 < c₀) (hN : 3 ≤ N) (hL : 3 �
   have := isOpenPosMeasure_of_mulLeftInvariant_of_compact (μ := μ)
   obtain ⟨J, hJ⟩ := hb.exists_waveIso (V := Fin D → ZMod L) (E := (Fin D → ZMod L) × Fin D)
     specialUnitaryHom_injective (hypercubicTorus L D)
-  obtain ⟨g, hg, -⟩ := exists_centre_rootN (N := N)
-  let w : ℂˣ := Units.mk0 (rootN N) rootN_ne_zero
-  have hw : w ^ 2 ≠ 1 := by
-    intro he
-    have hz : (rootN N) ^ 2 = 1 := by
-      simpa [w] using congrArg (fun z : ℂˣ ↦ (z : ℂ)) he
-    exact (by omega : ¬ N ≤ 2) (Nat.le_of_dvd (by decide)
-      ((isPrimitiveRoot_rootN (N := N)).dvd_of_pow_eq_one 2 hz))
+  obtain ⟨g, w, hg, hw⟩ := exists_central_scalar (N := N) (k := 2)
+    (fun h ↦ (by omega : ¬ N ≤ 2) (Nat.le_of_dvd (by decide) h))
   have hz : ⟪hb.orientedSquare i,
       (∑ p, hb.magneticOperator (β p) (hypercubicSquares L D p).2.steps)
         (hb.orientedSquare j)⟫_ℂ = 0 := by
     rw [orientedSquare, orientedSquare, hb.inner_magnetic_plaquettes hJ hL
-      (no_vector_fixed hN), ite_eq_right hij]
+      (no_vector_fixed_specialUnitary (by omega)), ite_eq_right hij]
   rw [secondForm, hz, hb.inner_orientedSquare_of_ne hT hN hL hij,
     hb.magnetic_exchange hc hT mem_lieAlgebra_specialUnitary
       (w := w) hg hw hL β hij ha, hb.resolventForm_distinct hT hN hL hij]

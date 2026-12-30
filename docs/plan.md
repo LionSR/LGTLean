@@ -3354,6 +3354,10 @@ Stage 16, started:
   `g⁴ ≥ 320 e N²(d − 1)/(N² − 1)`: the gap is at least `4δ` and the string tension lies between
   `δ = (g²/2) C_F − 16 e N(d − 1)/g²` and `(g²/2) C_F` (`Models/YangMills/ClassicalStrongCoupling.lean`,
   `LGT.YangMills.strongCoupling_specialUnitary`)
+- [x] axial quark strings in untruncated `SU(N)` at fixed spacing. For `8192 e (d−1)² ≤ 3g⁴` the
+  relative deficit from the electric value is at most `(256 e (d−1)/(3g⁴))² (16(d−1)+5)`, including
+  the thermodynamic and long-distance lower and upper limits
+  (`Models/YangMills/QuadraticStringTension.lean`, [proof and limitations](new-results/magnetic_strings.md))
 - [x] the link gap: `N/2` for `U(N)` (`Realization/UnitaryGap.lean`); some `c > 0` for every compact connected group, and for a
   compact group exactly when only the constants have no electric energy (`Realization/CompactLinkGap.lean`,
   `LGT.RepFunctions.exists_hasLinkGap_iff`). Finite groups and `O(N)` have none
@@ -5181,10 +5185,13 @@ excitation counts (`isEnergyMeasureLimit`), its exact measure class (equivalent 
 the first physical band plus exact multiplicity atoms at the finitely many flat energies, with zero singular continuous part
 and a uniform Lebesgue lower bound on one level), and incomplete late-time Bloch trace return (`flatCount < D(D - 1)`) vs.
 full finite-torus recurrence, proving non-commutativity of volume and time limits
-(`Models/YangMills/{PlaquetteExchange,GlueballMomentum,GlueballTraceLimit,BlochVariation,GlueballCount,GlueballGrid,GlueballLevelLimit,GlueballList,GlueballMeasureLimit}.lean`,
+(`Models/YangMills/{PlaquetteExchange,PlaquetteReturn,GlueballMomentum,GlueballTraceLimit,BlochVariation,GlueballCount,GlueballGrid,GlueballLevelLimit,GlueballList,GlueballMeasureLimit}.lean`,
+`Realization/HaarPath.lean`,
 `Reduction/{BlochBasis,BlochCorner,BlochLevels,BlochTrace,BlochSpeed,BlochSlopes,BlochGrid,EigenstateCount,BlochMeasure,BlochContinuousPart,BlochAtoms,BlochFullMeasure,BlochNullSets,BlochReturn,MomentumGrid,MomentumSum,EigenstateList,BlochMeasureLimit,FiniteBandTrace}.lean`,
 `Net/{AnalyticLevels,AnalyticLevelMeasure,AnalyticMultiplicity,ReturnAmplitude}.lean`,
-`Examples/{GlueballExchange,GlueballTraceStep,GlueballTrace,GlueballMotion,GlueballMotionInfinite,GlueballIntervals,GlueballSpeed,GlueballSlopes,GlueballWindows,GlueballDensity,GlueballMeasureClass,GlueballReturn,GlueballRecurrence}.lean`,
+`Examples/{DoubleCircuit,GlueballLocal,GlueballLocalResolvent,GlueballLinear,GlueballOrientation,GlueballForm,GlueballExchange,GlueballTraceStep,GlueballTrace,GlueballMotion,GlueballMotionInfinite,GlueballIntervals,GlueballSpeed,GlueballSlopes,GlueballWindows,GlueballDensity,GlueballMeasureClass,GlueballReturn,GlueballRecurrence}.lean`,
+`LGT.YangMills.IsLinkBasis.firstForm_eq_zero`, `LGT.YangMills.IsLinkBasis.secondForm_reversal`,
+`LGT.YangMills.IsLinkBasis.secondForm_eq_glueballForm`, `LGT.YangMills.isHermitian_glueballMatrix`,
 `LGT.YangMills.exists_glueball_motion`, `LGT.YangMills.exists_glueball_motion_infinite`,
 `LGT.YangMills.exists_glueball_intervals`, `LGT.YangMills.exists_glueball_speeds`,
 `LGT.YangMills.exists_glueball_windows`, `LGT.YangMills.exists_glueball_density`,

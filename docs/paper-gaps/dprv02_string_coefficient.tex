@@ -1,0 +1,61 @@
+\documentclass{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+\input{command}
+
+\title{The large-$N$ expansion of a string-tension coefficient}
+\author{}
+\date{2026-12-29}
+
+\begin{document}
+\maketitle
+\gapnote{local-correction}{resolved}
+
+\section{Source}
+L.~Del Debbio, H.~Panagopoulos, P.~Rossi and E.~Vicari,
+\emph{Spectrum of confining strings in $\mathrm{SU}(N)$ gauge theories},
+\href{https://arxiv.org/abs/hep-th/0111090v3}{arXiv:hep-th/0111090v3},
+\path{final2.tex}, lines 1017--1054 and 1073--1092, equations
+(3.9)--(3.11) and (3.13)--(3.14).
+
+\section{Expansion}
+Write $x=1/N$. Divide the numerator and denominator of the rational
+function in (3.14) by $N^{11}$. The denominator has nonzero constant
+term. Direct division gives
+\[
+ e_4(2,N)-e_4(1,N)
+ =\frac{48x-88x^2+O(x^3)}{16-24x+O(x^2)}
+ =3x-x^2+O(x^3).
+\]
+The expansion printed on the last line of (3.14) doubles both
+coefficients. The exact fraction in the preceding line and the
+order $O(1/N)$ stated after (3.14) stand unchanged.
+
+\section{Independent check}
+For $D=2(N^2-1)/N$ combine the two channels in each orientation of
+(3.10) before subtracting the vacuum term. This gives
+\[
+ e_4(k,N)=-\frac{16N^3}{D}
+ \sum_{b=k,N-k}
+ \frac{1}{(D-(1+1/N)b)(D+1-b/N)} ,
+\]
+where the two summands are counted separately even when $2k=N$.
+At fixed $k\ge 1$ its expansion is
+\[
+ -6+3(k-1)x+\frac{-9k^2+25k-53}{2}x^2+O_k(x^3).
+\]
+The difference of the cases $k=2$ and $k=1$ gives the same correction.
+
+\section{Formal boundary}
+In the namespace \leanid{LGT.YangMills.DPRV},
+\leanid{e4_eq_response} combines the channels,
+\leanid{e4_two_sub_one_eq} checks the exact rational function, and
+\leanid{e4_fixed_charge} and \leanid{e4_two_sub_one} prove the
+expansions with a continuous remainder times $x^3$. The calculation
+concerns the algebraic coefficient. It makes no convergence claim for
+the strong-coupling series.
+
+\end{document}
