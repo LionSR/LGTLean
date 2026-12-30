@@ -30,13 +30,15 @@ def ApproximatesOrbit (U : UnitaryFlow K) (x : K) (T ε : ℝ) (S : Submodule �
   ∀ t ∈ Icc 0 T, ∃ z ∈ S, ‖U t x - z‖ ≤ ε
 
 /-- Bessel's inequality summed over an orthonormal basis of the approximating space. -/
-theorem dimension_of_orthonormal_samples {ι : Type*} {y : ι → K}
-    (hy : Orthonormal ℂ y) (s : Finset ι) (S : Submodule ℂ K) [FiniteDimensional ℂ S]
+theorem dimension_of_bessel_samples {ι : Type*} {y : ι → K}
+    (s : Finset ι) {A B : ℝ} (hd : ∀ i ∈ s, ‖y i‖ ^ 2 = A)
+    (hb : ∀ z : K, ∑ i ∈ s, ‖⟪y i, z⟫_ℂ‖ ^ 2 ≤ B * ‖z‖ ^ 2)
+    (S : Submodule ℂ K) [FiniteDimensional ℂ S]
     {ε : ℝ} (h : ∀ i ∈ s, ∃ z ∈ S, ‖y i - z‖ ≤ ε) :
-    (s.card : ℝ) * (1 - ε ^ 2) ≤ Module.finrank ℂ S := by
+    (s.card : ℝ) * (A - ε ^ 2) ≤ B * Module.finrank ℂ S := by
   let b := stdOrthonormalBasis ℂ S
   calc
-    _ = ∑ _i ∈ s, (1 - ε ^ 2) := by rw [Finset.sum_const, nsmul_eq_mul]
+    _ = ∑ _i ∈ s, (A - ε ^ 2) := by rw [Finset.sum_const, nsmul_eq_mul]
     _ ≤ ∑ i ∈ s, ‖S.orthogonalProjectionOnto (y i)‖ ^ 2 := by
       apply Finset.sum_le_sum
       intro i hi
@@ -46,15 +48,24 @@ theorem dimension_of_orthonormal_samples {ι : Type*} {y : ι → K}
         exact (ciInf_le (show BddBelow (Set.range fun u : S ↦ ‖y i - (u : K)‖) from
           ⟨0, by rintro _ ⟨u, rfl⟩; exact norm_nonneg _⟩) (⟨z, hz⟩ : S)).trans he
       have h₁ := Submodule.norm_sq_eq_add_norm_sq_starProjection (y i) S
-      rw [hy.1 i, Submodule.starProjection_apply, S.norm_coe] at h₁
+      rw [hd i hi, Submodule.starProjection_apply, S.norm_coe] at h₁
       linarith [pow_le_pow_left₀ (norm_nonneg _) h₀ 2]
     _ = ∑ i ∈ s, ∑ j, ‖⟪y i, (b j : K)⟫_ℂ‖ ^ 2 := by
       simp_rw [← b.sum_sq_norm_inner_left, Submodule.inner_orthogonalProjectionOnto_eq_of_mem_right]
-    _ ≤ ∑ _j : Fin (Module.finrank ℂ S), (1 : ℝ) := by
+    _ ≤ ∑ _j : Fin (Module.finrank ℂ S), B := by
       rw [Finset.sum_comm]
       refine Finset.sum_le_sum fun j _ ↦ ?_
-      simpa [S.norm_coe] using hy.sum_inner_products_le (s := s) (b j : K)
-    _ = _ := by simp
+      simpa [S.norm_coe] using hb (b j : K)
+    _ = _ := by simp [mul_comm]
+
+/-- Each orthonormal sample contributes at least the fraction `1 - ε ^ 2`. -/
+theorem dimension_of_orthonormal_samples {ι : Type*} {y : ι → K}
+    (hy : Orthonormal ℂ y) (s : Finset ι) (S : Submodule ℂ K) [FiniteDimensional ℂ S]
+    {ε : ℝ} (h : ∀ i ∈ s, ∃ z ∈ S, ‖y i - z‖ ≤ ε) :
+    (s.card : ℝ) * (1 - ε ^ 2) ≤ Module.finrank ℂ S := by
+  simpa using dimension_of_bessel_samples (y := y) s (A := 1) (B := 1)
+    (fun i _ ↦ by rw [hy.1, one_pow])
+    (fun z ↦ by simpa using hy.sum_inner_products_le (s := s) z) S h
 
 /-- A packet uniform on a width `w` needs at least the indicated fraction
 of the number of grid times in the observation interval. -/

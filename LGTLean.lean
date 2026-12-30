@@ -2670,6 +2670,7 @@ import LGTLean.Net.BasisCompression
 import LGTLean.Net.BasisInner
 import LGTLean.Net.BasisL2
 import LGTLean.Net.BernoulliSets
+import LGTLean.Net.BesselSamples
 import LGTLean.Net.BlochGram
 import LGTLean.Net.BlochMultiplier
 import LGTLean.Net.BlochSpace
@@ -3300,6 +3301,7 @@ import LGTLean.Net.OrbitCompression
 import LGTLean.Net.OrbitDimension
 import LGTLean.Net.OrbitEigenvectors
 import LGTLean.Net.OrbitHermitian
+import LGTLean.Net.OrbitLaw
 import LGTLean.Net.OrbitMultiplicities
 import LGTLean.Net.OrbitRate
 import LGTLean.Net.OrbitSampling
