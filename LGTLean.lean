@@ -4720,6 +4720,9 @@ import LGTLean.Reduction.PositiveGroundState
 import LGTLean.Reduction.PositiveResolvent
 import LGTLean.Reduction.PositiveTrace
 import LGTLean.Reduction.PrescribedWeights
+import LGTLean.Reduction.ProbeCoordinates
+import LGTLean.Reduction.ProbeMeasure
+import LGTLean.Reduction.ProbeWeights
 import LGTLean.Reduction.ProductGroundGap
 import LGTLean.Reduction.ProductState
 import LGTLean.Reduction.ProductSymmetry
