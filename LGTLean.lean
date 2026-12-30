@@ -1859,6 +1859,7 @@ import LGTLean.Models.YangMills.GlueballProbes
 import LGTLean.Models.YangMills.GlueballProjections
 import LGTLean.Models.YangMills.GlueballRestLevels
 import LGTLean.Models.YangMills.GlueballRestLimit
+import LGTLean.Models.YangMills.GlueballRestVector
 import LGTLean.Models.YangMills.GlueballSpectrum
 import LGTLean.Models.YangMills.GlueballStates
 import LGTLean.Models.YangMills.GlueballTorusMass
@@ -3343,6 +3344,7 @@ import LGTLean.Reduction.BlochNearest
 import LGTLean.Reduction.BlochNullSets
 import LGTLean.Reduction.BlochPeriod
 import LGTLean.Reduction.BlochQuadraticMinimum
+import LGTLean.Reduction.BlochRestVector
 import LGTLean.Reduction.BlochReturn
 import LGTLean.Reduction.BlochSampling
 import LGTLean.Reduction.BlochSign
