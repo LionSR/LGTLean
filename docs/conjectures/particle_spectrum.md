@@ -269,6 +269,31 @@ with quadratic coefficient `1109/6120` in `D = 2` (`LGT.YangMills.massCoefficien
 
 **Theorem** (`LGT.YangMills.exists_glueball_mass_at_rest_three`, `Examples/GlueballMassThree.lean`; `LGT.HasQuadraticMinimum.{exists_holomorphic,analyticAt_line,curvature,curvature_pos}`, `Reduction/BlochCurvature.lean`). In the same uniform-coupling `SU(3)` setting (`D ≥ 2`, `0 < x ≤ x₀ a`), covariant second-order hopping (`Examples/GlueballHoppingThree.lean`, `Reduction/BandCovariance.lean`, `Reduction/BandInvolution.lean`), oriented axis symmetry (`Models/YangMills/OrientedBandSymmetry.lean`), and torus Rayleigh bounds (`Examples/GlueballRestMinimumThree.lean`, `Gauge/Lattices/HypercubicInternal.lean`, `Reduction/BlochTransitive.lean`) pass to infinite volume (`Models/YangMills/GlueballRestLimit.lean`, `Net/{RayleighBounds,RayleighSeparation}.lean`, `Reduction/BlochQuadraticMinimum.lean`), showing that the infinite-volume mass gap `r` is attained **precisely at rest `k = 0` (mod `2π`)** (`F 0 = r`), with `HasQuadraticMinimum` giving two-sided bounds `(x²/(576 C_D a)) Σ_μ (1 - cos k_μ) ≤ F k - r ≤ (2 T_D x²/a) Σ_μ (1 - cos k_μ)` and a simple lowest Bloch root near `0` (`rootMultiplicity = 1`). By `Net/AnalyticEigenvalue.lean` and `Reduction/BlochCurvature.lean`, for any holomorphic Bloch matrix with `HasQuadraticMinimum`, this lowest sheet continues holomorphically near `k = 0`, is real analytic along every real line `t ↦ E(t • v)`, and has strictly positive directional second derivative bounded between `c₁ Σ_μ v_μ²` and `c₂ Σ_μ v_μ²` for every `v ≠ 0`. Furthermore (`Examples/GlueballEdgeThree.lean`, `Reduction/{BlochPeriod,BlochEdge,BlochEdgeMeasure}.lean`, `Net/QuadraticDensity.lean`, `LGT.YangMills.exists_glueball_edge_three`), the `SU(3)` first band begins with a purely absolutely continuous interval `[m, u)` (`m = E 0 < u = E(π,…,π)`, `(blochEnergyMeasure F).restrict (Iio u) ≪ volume`, no flat energy below `u`), and the integrated density of states obeys the exact quadratic band-edge power law `(blochEnergyMeasure F).real (Iic (m + r²)) / r^D → blochEdgeVolume E > 0` as `r → 0⁺`, realized directly by taking `L → ∞` on the weighted finite-torus excitation counts `(2π/L)^D #{j | E_L(j) - E_L(0) ≤ m + r²}` and then `r → 0⁺` (`Examples/GlueballEdgeCountThree.lean`, `Reduction/EnergyCount.lean`, `LGT.YangMills.exists_glueball_edge_count_three`), and also in any simultaneous shrinking-window limit `r_L → 0⁺, L r_L → ∞` (`Examples/GlueballWindowLimitThree.lean`, `Reduction/{MomentumCenter,BlochSampling,BlochWindowLimit}.lean`, `Net/QuadraticSampling.lean`, `LGT.YangMills.exists_glueball_window_limit_three`, `LGT.IsLocalEnergyLimit`), while at the first momentum scale `(2π/L)²` the same physical lists resolve the discrete integer-lattice curvature shells `Q(z) = (1/2) ∂_z² E(0)` (`z ∈ ℤ^D`) with heat-trace convergence `Σ exp(-t T_L) → Σ_z exp(-t Q(z))` and exact eventual threshold counts off the limiting shells (`Reduction/{MomentumIndex,LatticeEnergyLimit}.lean`, `LGT.YangMills.exists_glueball_scaling_limits_three`, `LGT.IsLatticeEnergyLimit.{heat,count_of_radius}`), while rescaled finite-torus energies `(G_L(r_L • u_L) j - m_L) / r_L²` recover the exact infinite-volume directional curvature `(1/2) (d²/ds²)|_{s=0} E(s • v)` down to the first nonzero torus momentum (`Examples/GlueballCurvatureThree.lean`, `Models/YangMills/{GlueballCurvature,GlueballRestLevels}.lean`, `LGT.YangMills.exists_glueball_curvature_three`). Not shown: counts with the endpoint on a limiting shell, possible splittings of levels within one shell at finite volume, normalizable eigenvectors of the infinite-volume Hamiltonian at energy `r`, spectral measures of individual vectors in the infinite-volume Hilbert space for `N ≥ 3`, upper-branch `SU(3)` dispersion, or the momentum of the lowest single branch for `N ≥ 4`.
 
+**A smaller comparison constant.** The $C_D$ in this bound is now
+$\max(1,D/4)$, for both the two-orientation comparison here and the
+single-orientation estimate for `SU(2)`. Write $n=D(D-1)/2$ and $m=2n$.
+The earlier comparison gave $17Dn+4n^2+1$ for one orientation and
+$(1+m+m^2)(17Dn+4n^2+1)$ for both. In $D=3$ the constants go from
+$190$ and $8170$ respectively to $1$. Other quantities such as $T_D$
+and the small-coupling threshold can still depend on $D$.
+
+The scalar [character estimate](../../LGTLean/Gauge/Lattices/HypercubicNeighbourSpectrum.lean)
+factors the plaquette form through link amplitudes.
+[The extension to arbitrary finite internal labels](../../LGTLean/Gauge/Lattices/HypercubicInternalSpectrum.lean)
+uses complete coupling between the labels on adjacent faces. For vectors
+$x,y$ on a finite label set, let $V(x)=\sum_{i,j}|x_i-x_j|^2$. For $|u|=1$,
+
+$$
+\sum_{i,j}|x_i-u y_j|^2
+= \left|\sum_i x_i-u\sum_j y_j\right|^2 + \frac{V(x)+V(y)}{2}.
+$$
+
+Apply the scalar estimate to the sums, keeping only the variation on the
+right of each directed edge. Each face has $8D-12$ neighbours and contributes
+one more copy of its variation on itself. This pays for all internal
+fluctuations without a factor for the number of labels. The character bounds
+use $L\ge 3$. The glueball applications still take $L\ge 5$.
+
 **Theorem** (`LGT.YangMills.exists_glueball_motion`, `Examples/GlueballMotion.lean`; `LGT.YangMills.exists_glueball_motion_infinite`, `Examples/GlueballMotionInfinite.lean`; `LGT.YangMills.exists_glueball_intervals`, `Examples/GlueballIntervals.lean`). For **every `SU(N)` (`N ≥ 3`, `SU(4)` included)**, every `D ≥ 2`, and any small uniform nonzero real magnetic coefficient `x` (`|x| ≤ x₀ a`), the exchange rule for distinct squares (`Models/YangMills/PlaquetteExchange.lean`, `Examples/GlueballExchange.lean`, with `parallelExchange N = (4 C_F)⁻¹ / (4N² - 9)` and `oppositeExchange N = (4 C_F)⁻¹ / (2N² - 1)`) yields a basis-independent trace expansion (`Examples/{GlueballTraceStep,GlueballTrace}.lean`, `Reduction/BlochTrace.lean`, `Models/YangMills/GlueballTraceLimit.lean`):
 
 `Re Tr M(k) - Re Tr M(0) = 4(D - 1) oppositeExchange(N) (x²/a) Σ_μ (1 - cos k_μ) + O(|x|³/a²) Σ_μ (1 - cos k_μ)`,

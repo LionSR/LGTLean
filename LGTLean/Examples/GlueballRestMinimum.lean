@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Examples.GlueballMass
-import LGTLean.Gauge.Lattices.HypercubicNeighbourForm
+import LGTLean.Gauge.Lattices.HypercubicNeighbourSpectrum
 import LGTLean.Reduction.BlochTransitive
 
 /-!
@@ -17,7 +17,7 @@ momentum zero. On the torus the matrix `ε(k)` of the band satisfies
 `Re ⟨v, ε(k) v⟩ ≥ (e + c ∑_μ (1 - cos k_μ)) |v|²`, `c = c₀ (2 Re β)² / a`,
 
 where `e` is the eigenvalue of `ε(0)` for the vector with equal components
-(`LGT.YangMills.IsLinkBasis.IsGlueballBand.exists_form_ge`). In infinite volume the mass gap `m` is
+(`LGT.YangMills.IsLinkBasis.IsGlueballBand.exists_form_bounds`). In infinite volume `m` is
 an eigenvalue of `M(0)`, and all eigenvalues of `M(k)` are at least
 `m + c ∑_μ (1 - cos k_μ)` (`LGT.YangMills.exists_mass_gap_at_rest`).
 
@@ -26,7 +26,7 @@ matrix `t` is invariant under them, under the translations and under the transpo
 all its rows have the same sum `e`, and `Re ⟨v, ε(k) v⟩ - e |v|²` is
 `- ½ ∑ t_{(z, q), (0, q')} |v_q - χ(-z) v_{q'}|²` (`LGT.re_form_eq_sub`). For plaquettes with a
 common link `- t` is `(2 Re β)² / (21 a)`, which gives a positive form
-(`LGT.sum_le_neighbourForm`), and the other elements are of the third order and decay exponentially
+(`LGT.sum_le_neighbourForm_character`), and the third-order errors decay exponentially
 (`LGT.sum_exp_mul_norm_sub_sq_le`).
 -/
 
@@ -58,12 +58,12 @@ theorem exists_axisPair_eq {D : ℕ} (q q' : Directions D) :
     rw [Equiv.trans_apply, Equiv.swap_apply_left]
   simp only [axisPair, h3, h4, h', dite_true]
 
-/-- The constant of the quadratic form of the neighbouring plaquettes. -/
-def neighbourConstant (D : ℕ) : ℝ :=
-  17 * D * Fintype.card (Directions D) + 4 * (Fintype.card (Directions D) : ℝ) ^ 2 + 1
+/-- The comparison costs D/4 for torus characters. We round up to one
+in low dimensions to use the same estimate on the error. -/
+def neighbourConstant (D : ℕ) : ℝ := max 1 (D / 4)
 
 theorem one_le_neighbourConstant (D : ℕ) : 1 ≤ neighbourConstant D :=
-  le_add_of_nonneg_left (by positivity)
+  le_max_left _ _
 
 /-- The constant of the contribution of the third order. -/
 def tailConstant (D : ℕ) : ℝ :=
@@ -200,12 +200,8 @@ theorem IsLinkBasis.IsGlueballBand.exists_form_bounds (hL : 5 ≤ L) (hK : 0 ≤
     have hP0 : 0 ≤ P := neighbourForm_nonneg _ _
     have hW0 : 0 ≤ W := by positivity
     have hPS : S + W ≤ C * P := by
-      refine (sum_le_neighbourForm (χ := fun z ↦ χ (-z)) (k := k) (by simp)
-        (fun z ↦ AddChar.norm_apply _ _) (fun μ ↦ ?_) v).trans ?_
-      · rw [AddChar.map_neg_eq_conj, hk, Complex.conj_re, mul_comm, Complex.exp_ofReal_mul_I_re]
-      · refine mul_le_mul_of_nonneg_right ?_ hP0
-        rw [hC, neighbourConstant]
-        linarith
+      exact (sum_le_neighbourForm_character (by omega : 3 ≤ L) hk v).trans
+        (mul_le_mul_of_nonneg_right (le_max_right _ _) hP0)
     have hsum := (abs_le.1 hhop).2
     have h2 : M * R ≤ w / 2 * P := by
       have h3 := mul_le_mul_of_nonneg_left (htail.trans (mul_le_mul_of_nonneg_left hPS hT0)) hM0

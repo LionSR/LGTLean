@@ -3145,6 +3145,9 @@ Stage 16, started:
   (`LGT.YangMills.MatterSites.IsWallShape.arc_le_ring`). The uniform compression error for all
   bounded number tests on `S` is `ε² |S|/2 + 3 ε` in `LGT.YangMills.exists_resolved_wall`
   at sufficiently small hopping, with the same condition on the circumference.
+- [x] improve the comparison constant for glueball motion from quartic in `D` for `SU(2)` and
+  eighth order for `SU(3)` to `max(1, D/4)` in both cases. See `LGT.sum_le_neighbourForm_character`
+  and `LGT.sum_le_internalNeighbourForm_character` for the geometry behind the estimate.
 - [ ] topological order up to the critical point for every finite abelian group, plan in
   `docs/conjectures/abelian_groups_topological_order.md`. Done: the inequality for decision trees and monotone weights,
   `LGT.DecisionTree.variance_le` (`Net/DecisionTree.lean`); the exploration of clusters (`Net/ClusterExploration.lean`);

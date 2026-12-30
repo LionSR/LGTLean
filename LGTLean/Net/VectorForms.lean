@@ -43,17 +43,47 @@ theorem normSqSum_eq (v : I → ℂ) : star v ⬝ᵥ v = (normSqSum v : ℂ) := 
   simp only [dotProduct, Pi.star_apply, Complex.star_def, Complex.conj_mul',
     normSqSum, Complex.ofReal_sum, Complex.ofReal_pow]
 
-theorem spreadSq_eq (v : I → ℂ) :
-    spreadSq v = 2 * (Fintype.card I * normSqSum v - ‖∑ i, v i‖ ^ 2) := by
-  have h : ∑ i, ∑ j, (v i * starRingEnd ℂ (v j)).re = ‖∑ i, v i‖ ^ 2 := by
-    simp_rw [← Complex.re_sum, ← mul_sum, ← sum_mul, ← map_sum, Complex.mul_conj',
-      ← Complex.ofReal_pow, Complex.ofReal_re]
+private theorem sum_norm_sub_sq (v w : I → ℂ) :
+    ∑ i, ∑ j, ‖v i - w j‖ ^ 2 = ‖(∑ i, v i) - ∑ j, w j‖ ^ 2 +
+      (Fintype.card I * normSqSum v - ‖∑ i, v i‖ ^ 2) +
+      (Fintype.card I * normSqSum w - ‖∑ i, w i‖ ^ 2) := by
+  have h : ∑ i, ∑ j, (v i * starRingEnd ℂ (w j)).re =
+      ((∑ i, v i) * starRingEnd ℂ (∑ j, w j)).re := by
+    simp_rw [← Complex.re_sum, ← mul_sum, ← sum_mul, ← map_sum]
   have h' (x y : ℂ) : ‖x - y‖ ^ 2 = ‖x‖ ^ 2 + ‖y‖ ^ 2 -
       2 * (x * starRingEnd ℂ y).re := by
     rw [← Complex.normSq_eq_norm_sq, Complex.normSq_sub, Complex.normSq_eq_norm_sq,
       Complex.normSq_eq_norm_sq]
-  simp only [spreadSq, h', sum_sub_distrib, sum_add_distrib, sum_const, card_univ,
+  simp only [h', sum_sub_distrib, sum_add_distrib, sum_const, card_univ,
     nsmul_eq_mul, ← mul_sum, h, normSqSum]
+  ring
+
+theorem spreadSq_eq (v : I → ℂ) :
+    spreadSq v = 2 * (Fintype.card I * normSqSum v - ‖∑ i, v i‖ ^ 2) := by
+  simpa [spreadSq, two_mul] using sum_norm_sub_sq v v
+
+/-- A complete set of couplings between two fibres only sees the sums
+and the total variation in each fibre. The phase need not be real. -/
+theorem sum_norm_sub_phase_sq (v w : I → ℂ) {z : ℂ} (hz : ‖z‖ = 1) :
+    ∑ i, ∑ j, ‖v i - z * w j‖ ^ 2 = ‖(∑ i, v i) - z * ∑ j, w j‖ ^ 2 +
+      spreadSq v / 2 + spreadSq w / 2 := by
+  rw [sum_norm_sub_sq v (fun j ↦ z * w j), spreadSq_eq, spreadSq_eq]
+  simp only [normSqSum, ← mul_sum, norm_mul, hz, one_mul]
+  ring
+
+/-- No division by the fibre cardinality is needed, even for an empty fibre. -/
+theorem normSqSum_prod (v : I × J → ℂ) :
+    Fintype.card J * normSqSum v = normSqSum (fun i ↦ ∑ j, v (i, j)) +
+      (∑ i, spreadSq fun j ↦ v (i, j)) / 2 := by
+  rw [normSqSum, Fintype.sum_prod_type, mul_sum, normSqSum, Finset.sum_div,
+    ← sum_add_distrib]
+  exact sum_congr rfl fun i _ ↦ by rw [spreadSq_eq, normSqSum]; ring
+
+theorem spreadSq_prod (v : I × J → ℂ) :
+    spreadSq v = spreadSq (fun i ↦ ∑ j, v (i, j)) +
+      Fintype.card I * ∑ i, spreadSq fun j ↦ v (i, j) := by
+  rw [spreadSq_eq, spreadSq_eq, Fintype.sum_prod_type, Fintype.card_prod, Nat.cast_mul,
+    mul_assoc, normSqSum_prod]
   ring
 
 theorem normSqSum_add_le (v w : I → ℂ) :

@@ -1219,9 +1219,11 @@ import LGTLean.Gauge.Lattices.HypercubicCubes
 import LGTLean.Gauge.Lattices.HypercubicDistanceSum
 import LGTLean.Gauge.Lattices.HypercubicFlow
 import LGTLean.Gauge.Lattices.HypercubicInternal
+import LGTLean.Gauge.Lattices.HypercubicInternalSpectrum
 import LGTLean.Gauge.Lattices.HypercubicLinkWaves
 import LGTLean.Gauge.Lattices.HypercubicNeighbourCount
 import LGTLean.Gauge.Lattices.HypercubicNeighbourForm
+import LGTLean.Gauge.Lattices.HypercubicNeighbourSpectrum
 import LGTLean.Gauge.Lattices.HypercubicNeighbours
 import LGTLean.Gauge.Lattices.HypercubicOpen
 import LGTLean.Gauge.Lattices.HypercubicOpenDistance
@@ -1238,6 +1240,7 @@ import LGTLean.Gauge.Lattices.OpenDistance
 import LGTLean.Gauge.Lattices.OpenRectangleLinks
 import LGTLean.Gauge.Lattices.OpenRectanglePlaquettes
 import LGTLean.Gauge.Lattices.OutsideVertex
+import LGTLean.Gauge.Lattices.PairWaves
 import LGTLean.Gauge.Lattices.PlaneWinding
 import LGTLean.Gauge.Lattices.RectangleHeights
 import LGTLean.Gauge.Lattices.RectangularTorus
@@ -2510,6 +2513,7 @@ import LGTLean.Models.Z2Stark.Resonance
 import LGTLean.Models.Z2Stark.TranslationLimit
 import LGTLean.Net.ActivationStability
 import LGTLean.Net.Adjoint
+import LGTLean.Net.AffineGram
 import LGTLean.Net.AlgebraEntropy
 import LGTLean.Net.AlgebraEntropyLower
 import LGTLean.Net.Ampliation
@@ -2766,6 +2770,7 @@ import LGTLean.Net.FlipCost
 import LGTLean.Net.FlowComparison
 import LGTLean.Net.FlowConvergence
 import LGTLean.Net.FormCompactness
+import LGTLean.Net.FourierForm
 import LGTLean.Net.FourierMoment
 import LGTLean.Net.FreeBadChains
 import LGTLean.Net.FreeBadDecay
@@ -2837,6 +2842,7 @@ import LGTLean.Net.HoppingMask
 import LGTLean.Net.HoppingMiddle
 import LGTLean.Net.HoppingOrder
 import LGTLean.Net.HoppingWedge
+import LGTLean.Net.IncidentPairs
 import LGTLean.Net.InfiniteVolumeRegister
 import LGTLean.Net.InfluenceInequality
 import LGTLean.Net.InnerBox
@@ -3186,6 +3192,9 @@ import LGTLean.Net.OuterWiring
 import LGTLean.Net.OverlapBalls
 import LGTLean.Net.OverlapMixing
 import LGTLean.Net.PaddedSites
+import LGTLean.Net.PairGram
+import LGTLean.Net.PairNorm
+import LGTLean.Net.PairPoincare
 import LGTLean.Net.PairSign
 import LGTLean.Net.PartSymmetry
 import LGTLean.Net.PartialFlip

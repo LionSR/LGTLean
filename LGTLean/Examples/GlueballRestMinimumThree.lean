@@ -6,7 +6,7 @@ Authors: LGTLean contributors
 import LGTLean.Examples.GlueballRestMinimum
 import LGTLean.Examples.GlueballHoppingThree
 import LGTLean.Models.YangMills.OrientedBandSymmetry
-import LGTLean.Gauge.Lattices.HypercubicInternal
+import LGTLean.Gauge.Lattices.HypercubicInternalSpectrum
 
 /-!
 # The minimum of the SU(3) glueball energy on the torus
@@ -31,17 +31,12 @@ open MatterSites
 
 variable {L D : ℕ} [NeZero L]
 
-/-- The constant in the inequality for the two orientations. -/
-def neighbourConstantThree (D : ℕ) : ℝ :=
-  let m : ℝ := Fintype.card (Directions D × Bool)
-  (1 + m + m ^ 2) * neighbourConstant D
+/-- Summing the two orientations and controlling their variation leaves
+exactly the same comparison constant as in the unoriented problem. -/
+abbrev neighbourConstantThree (D : ℕ) : ℝ := neighbourConstant D
 
-theorem one_le_neighbourConstantThree (D : ℕ) : 1 ≤ neighbourConstantThree D := by
-  unfold neighbourConstantThree
-  dsimp only
-  exact one_le_mul_of_one_le_of_one_le
-    ((le_add_of_nonneg_right (by positivity)).trans (le_add_of_nonneg_right (by positivity)))
-    (one_le_neighbourConstant D)
+theorem one_le_neighbourConstantThree (D : ℕ) : 1 ≤ neighbourConstantThree D :=
+  one_le_neighbourConstant D
 
 omit [NeZero L] in
 private theorem sharedCorrection_bounds {i j : PlaquetteIndex L D × Bool} (hL : 3 ≤ L)
@@ -88,26 +83,6 @@ private theorem oriented_hopping_bounds [Fact (1 < L)] (hL : 3 ≤ L) {a x : ℝ
     rw [ite_eq_right (not_or_intro hp h), sharedCorrection_eq_sum,
       Finset.disjoint_iff_inter_eq_empty.1 hd, Finset.sum_empty, zero_mul]
     exact ⟨le_rfl, fun _ ↦ by positivity⟩
-
-private theorem oriented_neighbour_le [Fact (1 < L)]
-    {χ : AddChar (Fin D → ZMod L) ℂ} {k : Fin D → ℝ}
-    (hk : ∀ μ, χ (Pi.single μ 1) = Complex.exp (Complex.I * k μ))
-    (v : Directions D × Bool → ℂ) :
-    (∑ μ, (1 - Real.cos (k μ))) * ∑ i, ‖v i‖ ^ 2 + ∑ i, ∑ j, ‖v i - v j‖ ^ 2 ≤
-      neighbourConstantThree D * internalNeighbourForm (fun z ↦ χ (-z)) v := by
-  have hs : 0 ≤ ∑ μ, (1 - Real.cos (k μ)) :=
-    Finset.sum_nonneg fun μ _ ↦ sub_nonneg.2 (Real.cos_le_one _)
-  have hc := one_le_neighbourConstant D
-  refine (sum_le_internalNeighbourForm (χ := fun z ↦ χ (-z)) (by simp) hs hc ?_ v).trans ?_
-  · intro w
-    refine (sum_le_neighbourForm (χ := fun z ↦ χ (-z)) (k := k) (by simp)
-      (fun z ↦ AddChar.norm_apply _ _) (fun μ ↦ ?_) w).trans ?_
-    · rw [AddChar.map_neg_eq_conj, hk, Complex.conj_re, mul_comm, Complex.exp_ofReal_mul_I_re]
-    · exact mul_le_mul_of_nonneg_right (le_add_of_nonneg_right zero_le_one)
-        (neighbourForm_nonneg _ _)
-  · refine mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right ?_ (by linarith : 0 ≤
-      neighbourConstant D)) (internalNeighbourForm_nonneg _ _)
-    linarith
 
 private theorem oriented_tail_le [Fact (1 < L)]
     {χ : AddChar (Fin D → ZMod L) ℂ} {k : Fin D → ℝ}
@@ -207,7 +182,9 @@ private theorem IsLinkBasis.IsCovariantBand.form_lower_three (hT : IsColourBasis
   have hs : 0 ≤ ∑ μ, (1 - Real.cos (k μ)) :=
     Finset.sum_nonneg fun μ _ ↦ sub_nonneg.2 (Real.cos_le_one _)
   refine lower_form_three (by positivity) (one_le_neighbourConstantThree D) (by positivity)
-    (by positivity) hsm (oriented_neighbour_le hk v) (oriented_tail_le hk v) ?_
+    (by positivity) hsm ((sum_le_internalNeighbourForm_character (by omega : 3 ≤ L) hk v).trans
+      (mul_le_mul_of_nonneg_right (le_max_right _ _) (internalNeighbourForm_nonneg _ _)))
+    (oriented_tail_le hk v) ?_
   rw [internalNeighbourForm]
   simp_rw [Finset.mul_sum, ← Finset.sum_neg_distrib, ← Finset.sum_add_distrib]
   refine Finset.sum_le_sum fun z _ ↦ Finset.sum_le_sum fun i _ ↦ Finset.sum_le_sum fun j _ ↦ ?_
