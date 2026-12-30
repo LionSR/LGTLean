@@ -82,18 +82,19 @@ private theorem sum_neighbour_spread_left (hL : 3 ≤ L) (b : PairIndex (Fin D) 
     ⟨neighbour_reverse hL, fun h ↦ by simpa using neighbour_reverse hL h⟩
   simp only [Equiv.neg_apply, he, Prod.mk.injEq, neg_eq_zero, eq_comm (a := p)]
 
-/-- The scalar field and the fluctuations within each fibre decouple
-exactly. This identity holds even for an empty fibre. -/
-theorem internalNeighbourForm_eq (hL : 3 ≤ L) {χ : (Fin D → ZMod L) → ℂ}
+open Classical in
+/-- Splitting at each pair of fibres works even at period two, where
+some plaquettes share two links. -/
+theorem internalNeighbourForm_spread {χ : (Fin D → ZMod L) → ℂ}
     (hχ : ∀ z, ‖χ z‖ = 1) (h0 : χ 0 = 1) (v : PairIndex (Fin D) × R → ℂ) :
+    let b := fun p ↦ spreadSq fun i ↦ v (p, i)
     internalNeighbourForm χ v = neighbourForm χ (fun q ↦ ∑ i, v (q, i)) +
-      (8 * (D : ℝ) - 11) * ∑ q, spreadSq (fun i ↦ v (q, i)) := by
-  classical
-  let b (p) := spreadSq fun i ↦ v (p, i)
-  have hb : (8 * (D : ℝ) - 11) * ∑ q, b q =
-      (4 * D - 11 / 2) * ∑ q, b q + (4 * D - 11 / 2) * ∑ q, b q := by ring
-  have he := congrArg₂ (· + ·) (sum_neighbour_spread hL b) (sum_neighbour_spread_left hL b)
-  rw [hb, ← he, neighbourForm, internalNeighbourForm]
+      ((∑ z : Fin D → ZMod L, ∑ q, ∑ p, ((if IsNeighbour z q p then b p / 2 else 0) +
+          (if (z, q) = (0, p) then b p / 2 else 0))) +
+       ∑ z : Fin D → ZMod L, ∑ q, ∑ p, ((if IsNeighbour z q p then b q / 2 else 0) +
+          (if (z, q) = (0, p) then b q / 2 else 0))) := by
+  intro b
+  rw [neighbourForm, internalNeighbourForm]
   simp_rw [Fintype.sum_prod_type]
   rw [← sum_add_distrib, ← sum_add_distrib]
   refine sum_congr rfl fun z _ ↦ ?_
@@ -110,6 +111,16 @@ theorem internalNeighbourForm_eq (hL : 3 ≤ L) {χ : (Fin D → ZMod L) → ℂ
     unfold b
     ring
   simp [he, hn]
+
+/-- The scalar field and the fluctuations within each fibre decouple
+exactly. This identity holds even for an empty fibre. -/
+theorem internalNeighbourForm_eq (hL : 3 ≤ L) {χ : (Fin D → ZMod L) → ℂ}
+    (hχ : ∀ z, ‖χ z‖ = 1) (h0 : χ 0 = 1) (v : PairIndex (Fin D) × R → ℂ) :
+    internalNeighbourForm χ v = neighbourForm χ (fun q ↦ ∑ i, v (q, i)) +
+      (8 * (D : ℝ) - 11) * ∑ q, spreadSq (fun i ↦ v (q, i)) := by
+  rw [internalNeighbourForm_spread hχ h0 v, sum_neighbour_spread hL,
+    sum_neighbour_spread_left hL]
+  ring
 
 private theorem phase_and_size_le (hD : 2 ≤ D) (k : Fin D → ℝ) :
     (∑ μ, (1 - Real.cos (k μ))) / 4 + Fintype.card (PairIndex (Fin D)) ≤

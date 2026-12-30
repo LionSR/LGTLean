@@ -222,6 +222,27 @@ Taking only the variation term in the numerator already gives the claimed
 lower bound. This leaves an additive gap of less than $1/2$ for every $D$.
 The bounds leave the exact finite-dimension constant for all momenta undetermined.
 
+### Two orientations and the short torus
+
+The [oriented comparison](../../LGTLean/Examples/GlueballRestOriented.lean)
+enters [the lower dispersion coefficient and the smallness estimate](../../LGTLean/Examples/GlueballRestComparison.lean)
+for **every** $N\ge 3$. It costs $\max(1,D/4)$, the same constant as in the
+single-orientation estimate. In $D=3$ the old two-orientation constant was
+$8170$ and the new one is $1$. These changes concern a factor in the bounds.
+The other constants, including the tail sum, still depend on dimension.
+
+For $L=2$, parallel plaquettes can share two links. Let $\delta$ be the
+[incidence deficit](../../LGTLean/Gauge/Lattices/PairWaves.lean)
+of a scalar field. The energy counted with link multiplicities is
+$2\delta$. Cauchy–Schwarz on the $D-1$ entries in each adjoint incidence
+row [bounds the overcount](../../LGTLean/Gauge/Lattices/HypercubicParallelPlanes.lean)
+by $\delta/(D-1)$. Each square also contributes to the internal variation
+with coefficient [at least $4D-5$](../../LGTLean/Gauge/Lattices/HypercubicFibreDegree.lean).
+For at least two labels, the fibre-sum field pays at most half the scalar
+phase cost. This absorbs the loss and gives the
+[same rounded bound](../../LGTLean/Gauge/Lattices/HypercubicFibreComparison.lean)
+for all $L\ge 2$. The physical rest estimates use $L\ge 5$.
+
 ## A scalar heat kernel and a check of the formulas
 
 Define

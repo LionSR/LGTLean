@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Examples.GlueballBandThree
-import LGTLean.Examples.GlueballSecondOrderMatrix
+import LGTLean.Examples.GlueballUniform
 import LGTLean.Models.YangMills.MassCoefficientThree
 import Mathlib.LinearAlgebra.Matrix.Gershgorin
 

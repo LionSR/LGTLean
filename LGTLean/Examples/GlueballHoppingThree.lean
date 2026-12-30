@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Examples.GlueballMinimumThree
-import LGTLean.Models.YangMills.OrientationFlip
+import LGTLean.Examples.GlueballRestOriented
 import LGTLean.Reduction.BandInvolution
 
 /-!
@@ -65,11 +65,10 @@ variable [MeasurableSpace (specialUnitaryGroup (Fin 3) ℂ)]
 
 /-- Charge conjugation reverses the orientation of every plaquette. -/
 theorem IsLinkBasis.IsCovariantBand.reverse_matrix_three (hT : IsColourBasis T)
-    (h : hb.IsCovariantBand Prod.fst Prod.snd (fun _ ↦ -(x : ℂ)) a θ K g Ψ E Φ t lam)
+    (h : hb.IsCovariantBand Prod.fst Prod.snd (fun _ ↦ -(x : ℂ)) a x K g Ψ E Φ t lam)
     (i j : (Fin D → ZMod L) × Directions D × Bool) :
     t (reverseOrientation L D i) (reverseOrientation L D j) = t i j := by
-  exact h.flip hT specialUnitaryHom_injective continuous_specialUnitaryConj
-    surjective_specialUnitaryConj isDualHom_specialUnitaryConj (by simp) i j
+  exact h.reverse_matrix_oriented hT i j
 
 /-- **Second order hopping for SU(3) in the covariant basis.** The estimate
 retains the decay in the separation of the two plaquettes, including when
@@ -106,7 +105,7 @@ theorem IsLinkBasis.IsCovariantBand.hopping_three_bound (hT : IsColourBasis T)
     (c := -(x : ℂ)) (reverseOrientation_involutive (L := L) (D := D)) (fun _ _ ↦ rfl)
     (fun r s ↦ ?_) (fun _ _ ↦ rfl) (fun r s ↦ ?_) i j
   · have hf : ∀ r, f (reverseOrientation L D r) = flipLoop (f r) := fun _ ↦ rfl
-    simp only [D₀, h.reverse_matrix_three hT, (reverseOrientation L D).injective.eq_iff,
+    simp only [D₀, h.reverse_matrix_oriented hT, (reverseOrientation L D).injective.eq_iff,
       hf, glueballMatrixThree_flipLoop (by omega : 3 ≤ L)]
   · have h1 := hV r s
     rw [hc'', hc] at h1

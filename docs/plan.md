@@ -3149,9 +3149,11 @@ Stage 16, started:
   fixed layout has `L / 4 + 1` sites when `ε²/2 + 3 ε/2 < 1/2`.
   See `LGT.YangMills.MatterSites.IsWallShape.readout_cost_ring`.
 - [x] improve the comparison constant for glueball motion from quartic in `D` for `SU(2)` and
-  eighth order for `SU(3)` to `max(1, D/4)` in both cases. See `LGT.sum_le_neighbourForm_character`
-  and `LGT.sum_le_internalNeighbourForm_character` for the geometry behind the estimate.
-  The raw comparison costs at most `D/4` before rounding. With `D ≥ 3`, the optimal
+  eighth order for the two orientations of `SU(N)`, `N ≥ 3`, to `max(1, D/4)` in both cases.
+  The bound also holds at period two for two or more labels
+  (`LGT.sum_le_internalNeighbourForm_nontrivial`). See `LGT.sum_le_neighbourForm_character`
+  and `LGT.sum_le_internalNeighbourForm_character` for the raw `D/4` comparison at `L ≥ 3`.
+  For these periods and `D ≥ 3`, the optimal
   zero-momentum constant is `(D−1)/8`. The optimal coefficient for all characters divided
   by `D` converges to `1/4` even for varying side lengths and nonempty finite fibres
   (`LGT.internalNeighbourForm_one_optimal`, `LGT.tendsto_plaquetteComparisonConstants`).
@@ -5185,13 +5187,23 @@ excitation counts (`isEnergyMeasureLimit`), its exact measure class (equivalent 
 the first physical band plus exact multiplicity atoms at the finitely many flat energies, with zero singular continuous part
 and a uniform Lebesgue lower bound on one level), and incomplete late-time Bloch trace return (`flatCount < D(D - 1)`) vs.
 full finite-torus recurrence, proving non-commutativity of volume and time limits
-(`Models/YangMills/{PlaquetteExchange,PlaquetteReturn,GlueballMomentum,GlueballTraceLimit,BlochVariation,GlueballCount,GlueballGrid,GlueballLevelLimit,GlueballList,GlueballMeasureLimit}.lean`,
+(`Models/YangMills/{PlaquetteExchange,PlaquetteReturn,GlueballMomentum,GlueballTraceLimit,BlochVariation,GlueballCount,GlueballGrid,GlueballLevelLimit,GlueballList,GlueballMeasureLimit,GlueballRestVector,TorusMassPair}.lean`,
 `Realization/HaarPath.lean`,
-`Reduction/{BlochBasis,BlochCorner,BlochLevels,BlochTrace,BlochSpeed,BlochSlopes,BlochGrid,EigenstateCount,BlochMeasure,BlochContinuousPart,BlochAtoms,BlochFullMeasure,BlochNullSets,BlochReturn,MomentumGrid,MomentumSum,EigenstateList,BlochMeasureLimit,FiniteBandTrace}.lean`,
+`Reduction/{BlochBasis,BlochCorner,BlochLevels,BlochTrace,BlochSpeed,BlochSlopes,BlochGrid,EigenstateCount,BlochMeasure,BlochContinuousPart,BlochAtoms,BlochFullMeasure,BlochNullSets,BlochReturn,MomentumGrid,MomentumSum,EigenstateList,BlochMeasureLimit,FiniteBandTrace,ParityMatrix,PairedDifferences,BlochSign,BlochRestVector}.lean`,
 `Net/{AnalyticLevels,AnalyticLevelMeasure,AnalyticMultiplicity,ReturnAmplitude}.lean`,
-`Examples/{DoubleCircuit,GlueballLocal,GlueballLocalResolvent,GlueballLinear,GlueballOrientation,GlueballForm,GlueballExchange,GlueballTraceStep,GlueballTrace,GlueballMotion,GlueballMotionInfinite,GlueballIntervals,GlueballSpeed,GlueballSlopes,GlueballWindows,GlueballDensity,GlueballMeasureClass,GlueballReturn,GlueballRecurrence}.lean`,
+`Examples/{DoubleCircuit,GlueballLocal,GlueballLocalResolvent,GlueballLinear,GlueballOrientation,GlueballForm,GlueballOrientedBand,GlueballUniform,GlueballParityShift,GlueballMinimum,GlueballGap,GlueballNeighbours,GlueballWeight,GlueballRestOriented,GlueballRestForm,GlueballRestComparison,GlueballMassOriented,GlueballCharge,GlueballChargeMass,GlueballExchange,GlueballTraceStep,GlueballTrace,GlueballMotion,GlueballMotionInfinite,GlueballIntervals,GlueballSpeed,GlueballSlopes,GlueballWindows,GlueballDensity,GlueballMeasureClass,GlueballReturn,GlueballRecurrence}.lean`,
 `LGT.YangMills.IsLinkBasis.firstForm_eq_zero`, `LGT.YangMills.IsLinkBasis.secondForm_reversal`,
 `LGT.YangMills.IsLinkBasis.secondForm_eq_glueballForm`, `LGT.YangMills.isHermitian_glueballMatrix`,
+`LGT.YangMills.exists_oriented_energies`, `LGT.YangMills.isLeast_glueballShifts`,
+`LGT.YangMills.exists_glueball_gap_torus`, `LGT.YangMills.glueballWeight_lower`,
+`LGT.YangMills.IsLinkBasis.IsCovariantBand.exists_form_bounds_oriented`,
+`LGT.YangMills.IsLinkBasis.IsCovariantBand.exists_oriented_rest`,
+`LGT.YangMills.IsLinkBasis.IsCovariantBand.mass_oriented`,
+`LGT.YangMills.IsLinkBasis.IsInfiniteBlochMatrix.exists_rest_bounds_of_sign`,
+`LGT.restVector`, `LGT.YangMills.IsLinkBasis.IsCovariantBand.isLeast_of_signed_rest`,
+`LGT.YangMills.exists_glueball_charge`, `LGT.YangMills.IsLinkBasis.IsTorusMassPair`,
+`LGT.YangMills.IsLinkBasis.IsCovariantBand.charge_eq_reverse`,
+`LGT.YangMills.exists_oriented_mass_at_rest`, `LGT.YangMills.exists_glueball_mass`,
 `LGT.YangMills.exists_glueball_motion`, `LGT.YangMills.exists_glueball_motion_infinite`,
 `LGT.YangMills.exists_glueball_intervals`, `LGT.YangMills.exists_glueball_speeds`,
 `LGT.YangMills.exists_glueball_windows`, `LGT.YangMills.exists_glueball_density`,
