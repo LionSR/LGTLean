@@ -57,16 +57,19 @@ theorem IsLinkBasis.IsCovariantBand.hasMomentumLevel [DecidableEq Q]
   rw [← Complex.ofReal_injective hi]
   exact ⟨w i, hw.1 i, hm i, hx, hy, heig i⟩
 
-private theorem orthonormal_of_characters {J : Type*}
-    (χ : J ↪ AddChar (Fin D → ZMod L) ℂ)
+/-- For translation eigenvectors with a common vacuum phase,
+only vectors with the same character need an orthogonality check. -/
+theorem orthonormal_of_characters {J : Type*}
+    (χ : J → AddChar (Fin D → ZMod L) ℂ)
     {w : J → ConfigL2 ((Fin D → ZMod L) × Fin D) κ}
     (hl : ∀ v, ‖lam v‖ = 1) (hw : ∀ j, ‖w j‖ = 1)
+    (hs : ∀ ⦃i j⦄, i ≠ j → χ i = χ j → ⟪w i, w j⟫_ℂ = 0)
     (ht : ∀ j v, relabelL2 (torusLinkShift v) (w j) = (lam v * χ j (-v)) • w j) :
     Orthonormal ℂ w := by
   refine ⟨hw, fun i j hij ↦ ?_⟩
   by_contra hn
-  apply hij
-  apply χ.injective
+  apply hn
+  apply hs hij
   apply DFunLike.ext
   intro v
   have he := inner_relabelL2 (torusLinkShift (-v)) (w i) (w j)
@@ -92,7 +95,8 @@ theorem IsLinkBasis.IsCovariantBand.card_le_of_momenta
   classical
   choose e hs hlev using he
   choose w hw hm hspan ht heig using hlev
-  have ho := orthonormal_of_characters χ h.norm_phase hw ht
+  have ho := orthonormal_of_characters χ h.norm_phase hw
+    (fun _ _ hij he ↦ (hij (χ.injective he)).elim) ht
   rw [← Set.fintypeCard_eq_ncard]
   refine card_le_of_mem_span_eigen (Ψ := fun i : Fin m ↦ Ψ i.succ)
     (E := fun i : Fin m ↦ (E i.succ : ℂ))
