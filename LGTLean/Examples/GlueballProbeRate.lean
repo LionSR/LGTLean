@@ -1,0 +1,109 @@
+/-
+Copyright (c) 2026 LGTLean contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: LGTLean contributors
+-/
+import LGTLean.Examples.GlueballCompleteness
+import LGTLean.Examples.GlueballDensity
+import LGTLean.Reduction.ProbeDensity
+
+/-!
+# A single local plaquette with a quantitative time cost
+
+The vectors here are created by the original oriented plaquettes on
+the infinite lattice. The lower bound concerns their full trajectories
+in the vacuum Hilbert space, with absolute norm error. The proof uses
+only the spectral weight of their first-band projections.
+-/
+
+open Filter Matrix ManyBody MeasureTheory Topology LGT.CompactGroup LGT.FluxTail
+  LGT.PatternGap LGT.ProductVacuum LGT.RepFunctions
+open scoped InnerProductSpace lp
+
+noncomputable section
+
+namespace LGT.YangMills
+
+open MatterSites
+
+/-- **A uniform lower bound for a local probe.** For either sign of the
+small nonzero magnetic coefficient, at least one oriented plaquette at
+the origin needs dimension growing at rate at least
+`oppositeExchange N * (x²/a) / (2π D(D-1))`. A single positive error
+tolerance works for all the couplings considered. The choice of plaquette
+may depend on coupling but works for all smaller positive tolerances. -/
+theorem exists_glueball_probe_rate {N : ℕ} (hN : 3 ≤ N)
+    [MeasurableSpace (specialUnitaryGroup (Fin N) ℂ)] [BorelSpace (specialUnitaryGroup (Fin N) ℂ)]
+    (μ : Measure (specialUnitaryGroup (Fin N) ℂ)) [IsProbabilityMeasure μ] [μ.IsMulLeftInvariant]
+    {ι : Type*} {d : ι → Type*} [∀ J, Fintype (d J)] [∀ J, DecidableEq (d J)]
+    (R : IrrepFamily (specialUnitaryGroup (Fin N) ℂ) d) {κ : Type*} [Fintype κ] [DecidableEq κ]
+    {T : κ → lieAlgebra (specialUnitaryHom (Fin N))} (hT : IsColourBasis T)
+    {D : ℕ} (hD : 2 ≤ D) :
+    ∃ (b : Module.Basis (Σ J, d J × d J) ℂ (Space (specialUnitaryHom (Fin N)))) (C : ι → ℝ)
+      (o : Σ J, d J × d J) (hb : IsLinkBasis μ continuous_specialUnitaryHom
+        specialUnitaryHom_mem_unitaryGroup T b (fun k ↦ C k.1) o (fundamentalCasimir (Fin N))),
+      IsIrrepBasis R b ∧ ∃ x₀ ε₀ : ℝ, 0 < x₀ ∧ 0 < ε₀ ∧
+        ∀ {a x : ℝ}, 0 < a → x ≠ 0 → |x| ≤ x₀ * a →
+          ∃ (hs : IsUniformStrongCoupling (Fintype.card (Fin N)) D
+               (fundamentalCasimir (Fin N)) a (x : ℂ) (1 / 2))
+            (q : Directions D × Bool), ∀ ε : ℝ, 0 < ε → ε ≤ ε₀ →
+              oppositeExchange N * (x ^ 2 / a) ≤
+                ((D * (D - 1) : ℕ) : ℝ) * (2 * Real.pi) *
+                  (hb.vacuumFlow hs).orbitRate
+                    (hb.plaquetteVector Prod.fst Prod.snd hs (0, q)) ε := by
+  obtain ⟨b, C, o, hb, hR, x₀, K, V, g, hx₀, hK, hV, hg, H⟩ :=
+    exists_glueball_density hN μ R hT hD
+  have : Nontrivial (Fin N) := Fin.nontrivial_iff_two_le.mpr (by omega)
+  have hc : 0 < fundamentalCasimir (Fin N) := fundamentalCasimir_pos
+  obtain ⟨y, hy, Hy⟩ := exists_coupling_bound N D (Fintype.card (Directions D × Bool))
+    hc hK (lt_max_of_lt_left (by norm_num : (0 : ℝ) < 1)) hg
+    (le_max_right 1 (blochConstant K D))
+  have ho : 0 < oppositeExchange N :=
+    (parallelExchange_pos hN).trans (parallelExchange_lt_oppositeExchange hN)
+  let n := D * (D - 1)
+  have hn : 0 < n := Nat.mul_pos (by omega) (by omega)
+  let p := (oppositeExchange N / V) ^ (D - 1)
+  let m := (1 / 8 * ((2 * Real.pi) ^ D)⁻¹ * p) * oppositeExchange N
+  let ε₀ := Real.sqrt (m / (V * n))
+  have hp : 0 < p := by unfold p; positivity
+  have hm : 0 < m := by unfold m; positivity
+  have he : 0 < ε₀ := by unfold ε₀; positivity
+  have he' : V * n * ε₀ ^ 2 = m := by
+    unfold ε₀
+    rw [Real.sq_sqrt (by positivity), mul_div_cancel₀ _ (by positivity)]
+  refine ⟨b, C, o, hb, hR, min x₀ y, ε₀, lt_min hx₀ hy, he, ?_⟩
+  intro a x ha hx hxa
+  rw [min_mul_of_nonneg _ _ ha.le, le_min_iff] at hxa
+  obtain ⟨hs, M, F, ht, hM, -, -, hF, -, -, -, i, hi⟩ := H ha hx hxa.1
+  obtain ⟨-, hsm, hgap, -, hd⟩ := Hy (β := (x : ℂ)) ha (abs_pos.mpr hx) hxa.2 (by simp)
+  choose n' Ψ E Φ t _ h _ _ using fun i : ℕ ↦ ht (i + 5) (by omega)
+  obtain ⟨B, -⟩ := hM.exists_glueballRepresentation hR hT (tendsto_add_atTop_nat 5)
+    (fun i ↦ by omega) h hs hg hK.le (abs_nonneg x) hsm hgap hd
+  have hn' : 0 < Fintype.card (Directions D × Bool) := by
+    rw [card_oriented_directions]
+    exact hn
+  have : Nonempty (Directions D × Bool) := Fintype.card_pos_iff.mp hn'
+  have ht' : 0 < x ^ 2 / a := div_pos (sq_pos_of_ne_zero hx) ha
+  let r := oppositeExchange N * (x ^ 2 / a)
+  have hi' : ENNReal.ofReal p • volume.restrict (Set.Icc (F 0 i + r) (F 0 i + 3 * r)) ≤
+      ENNReal.ofReal (V * (x ^ 2 / a)) • blochLevelMeasure (fun k ↦ F k i) := by
+    unfold p r
+    rw [ENNReal.ofReal_pow (by positivity)]
+    exact hi
+  have hw : 2 * r ≤ volume.real (Set.Icc (F 0 i + r) (F 0 i + 3 * r)) := by
+    rw [Real.volume_real_Icc]
+    exact le_max_of_le_left (by linarith)
+  have hh : V * (x ^ 2 / a) * (Fintype.card (Directions D × Bool) * ε₀ ^ 2) ≤
+      1 / 8 * ((2 * Real.pi) ^ D)⁻¹ * p * r := by
+    rw [card_oriented_directions]
+    apply le_of_eq
+    calc
+      _ = V * n * ε₀ ^ 2 * (x ^ 2 / a) := by unfold n; ring
+      _ = 1 / 8 * ((2 * Real.pi) ^ D)⁻¹ * p * r := by rw [he']; unfold m r; ring
+  obtain ⟨q, hq⟩ := OneParticleBand.exists_probe_rate_of_density
+    (A := fun k : Fin D → ℝ ↦ M fun j ↦ k j) B hF
+    (by rw [Real.volume_Icc]; exact ENNReal.ofReal_ne_top) hp (by positivity) he hw hi' hh
+  refine ⟨hs, q, ?_⟩
+  simpa only [card_oriented_directions] using hq
+
+end LGT.YangMills

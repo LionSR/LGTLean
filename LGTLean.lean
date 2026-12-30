@@ -423,6 +423,7 @@ import LGTLean.Examples.GlueballPackets
 import LGTLean.Examples.GlueballParity
 import LGTLean.Examples.GlueballParityShift
 import LGTLean.Examples.GlueballParitySwitch
+import LGTLean.Examples.GlueballProbeRate
 import LGTLean.Examples.GlueballPropagation
 import LGTLean.Examples.GlueballQuadraticThree
 import LGTLean.Examples.GlueballRecurrence
@@ -2739,6 +2740,7 @@ import LGTLean.Net.ColumnChainDegree
 import LGTLean.Net.ColumnInfrared
 import LGTLean.Net.ColumnSchurTest
 import LGTLean.Net.ColumnSum
+import LGTLean.Net.CombinedWidth
 import LGTLean.Net.CommutantNet
 import LGTLean.Net.CommutantPropagation
 import LGTLean.Net.CommutingCharges
@@ -4722,6 +4724,7 @@ import LGTLean.Reduction.PositiveResolvent
 import LGTLean.Reduction.PositiveTrace
 import LGTLean.Reduction.PrescribedWeights
 import LGTLean.Reduction.ProbeCoordinates
+import LGTLean.Reduction.ProbeDensity
 import LGTLean.Reduction.ProbeMeasure
 import LGTLean.Reduction.ProbeOrbit
 import LGTLean.Reduction.ProbeWeights
