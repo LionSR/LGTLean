@@ -2831,6 +2831,8 @@ import LGTLean.Net.DualSum
 import LGTLean.Net.DynamicsSymmetry
 import LGTLean.Net.ElementInfluence
 import LGTLean.Net.EmbeddedSites
+import LGTLean.Net.EnergyGrid
+import LGTLean.Net.EnergyPart
 import LGTLean.Net.EnergySamples
 import LGTLean.Net.EnergyWidth
 import LGTLean.Net.EntanglementEntropy
@@ -3772,6 +3774,7 @@ import LGTLean.Net.SpectralFlow.UniformMoments
 import LGTLean.Net.SpectralFlow.Window
 import LGTLean.Net.SpectralFlow.WindowBasis
 import LGTLean.Net.SpectralLabels
+import LGTLean.Net.SpectralOrbitRate
 import LGTLean.Net.SpectralOverlaps
 import LGTLean.Net.SpectralSubspace
 import LGTLean.Net.SpectrumDistance
