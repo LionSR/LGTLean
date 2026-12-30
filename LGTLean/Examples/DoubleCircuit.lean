@@ -6,6 +6,7 @@ Authors: LGTLean contributors
 import LGTLean.Realization.HaarPath
 import LGTLean.Models.DualWeights.DoubleTrace
 import LGTLean.Models.DualWeights.DeterminantHaar
+import LGTLean.Models.YangMills.PhysicalHamiltonian
 import LGTLean.Models.YangMills.PlaquetteTriples
 
 /-!

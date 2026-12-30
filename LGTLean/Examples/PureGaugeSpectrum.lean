@@ -3,6 +3,8 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
+import LGTLean.Models.YangMills.FundamentalLabel
+import LGTLean.Models.YangMills.PhysicalHamiltonian
 import LGTLean.Models.YangMills.PureGaugeLevels
 import LGTLean.Realization.SpecialUnitaryGap
 

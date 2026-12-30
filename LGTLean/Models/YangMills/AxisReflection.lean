@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Models.YangMills.LatticeSymmetry
+import LGTLean.Models.YangMills.PhysicalHamiltonian
 import LGTLean.Models.YangMills.PlaquettePairsSU2
 import LGTLean.Realization.SU2Characters
 import LGTLean.Reduction.BandCovariance
