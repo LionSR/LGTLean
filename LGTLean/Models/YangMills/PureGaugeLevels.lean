@@ -9,6 +9,7 @@ import LGTLean.Models.YangMills.IrrepLinkBasis
 import LGTLean.Models.YangMills.LoopLaw
 import LGTLean.Models.YangMills.PartialRotation
 import LGTLean.Realization.FundamentalUniqueness
+import LGTLean.Reduction.ColumnReach
 import LGTLean.Reduction.PatternLevels
 import LGTLean.Reduction.ReferenceSector
 import LGTLean.Reduction.StageEnlarge

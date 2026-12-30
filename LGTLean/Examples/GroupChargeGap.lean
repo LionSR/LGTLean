@@ -67,7 +67,7 @@ private theorem eq_of_lt_chargeCost {u f : (Link → G) → ℝ}
     let d := fun z ↦ f (t g z) - f z
     have hd (z) : op a U d z = μ * d z := by
       have h1 : op a U d z = op a U (fun y ↦ f (t g y)) z - op a U f z := by
-        simp only [op, d, mean, sum_sub_distrib, mul_sub]
+        simp only [op, VariableRates.op, d, mean, sum_sub_distrib, mul_sub]
         ring
       rw [h1]
       unfold U t

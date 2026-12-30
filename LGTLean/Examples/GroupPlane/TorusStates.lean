@@ -83,12 +83,12 @@ theorem IsTop.sum_mul_op_le (hφ : IsTop a U l φ) (ha : 0 ≤ a) (f : (E → G)
       a * ∑ e, ∑ h, f h * mean e f' h + ∑ h, U h * (f h * f' h) := fun f f' ↦ by
     rw [sum_comm, mul_sum, ← sum_add_distrib]
     refine sum_congr rfl fun h _ ↦ ?_
-    rw [op, ← mul_sum]
+    rw [op, VariableRates.op, ← mul_sum, ← mul_sum]
     ring
   have h2 : l * ∑ h, f h ^ 2 = ∑ h, f h ^ 2 / φ h * op a U φ h := by
     rw [mul_sum]
     refine sum_congr rfl fun h _ ↦ ?_
-    rw [hφ.op_eq]
+    rw [show op a U φ h = l * φ h from hφ.op_eq h]
     field_simp [(hφ.pos h).ne']
   rw [h2, h1, h1 (fun h ↦ f h ^ 2 / φ h) φ]
   refine add_le_add (mul_le_mul_of_nonneg_left (sum_le_sum fun e _ ↦
@@ -101,7 +101,9 @@ theorem IsTop.comp_eq (hφ : IsTop a U l φ) (ha : 0 < a) (σ : Equiv.Perm E)
     (hU : ∀ h, U (h ∘ σ) = U h) (h : E → G) : φ (h ∘ σ) = φ h := by
   classical
   have h1 : ∀ h, op a U (fun h ↦ φ (h ∘ σ)) h = l * φ (h ∘ σ) := fun h ↦ by
-    rw [← hφ.op_eq, op, op, hU, ← Equiv.sum_comp σ fun e ↦ mean e (fun h ↦ φ (h ∘ σ)) h]
+    rw [← show op a U φ (h ∘ σ) = l * φ (h ∘ σ) from hφ.op_eq (h ∘ σ), op, op, VariableRates.op,
+      VariableRates.op, ← mul_sum, ← mul_sum, hU,
+      ← Equiv.sum_comp σ fun e ↦ mean e (fun h ↦ φ (h ∘ σ)) h]
     congr 2
     refine sum_congr rfl fun e _ ↦ ?_
     rw [mean, mean]
@@ -180,13 +182,13 @@ theorem torusOp_eq (a b : ℝ) (f : ((ZMod L × ZMod L) × Bool → G) → ℂ)
     exact_mod_cast congrArg (fun x : ℝ ↦ (x : ℂ)) (card_links (L := L))
   rw [torusOp, h1, sum_sub_distrib, sum_const, card_univ, nsmul_eq_mul, h4]
   refine Complex.ext ?_ ?_
-  · simp only [op, mean, Complex.add_re, Complex.sub_re, Complex.re_sum,
-      Complex.mul_re, Complex.I_re, Complex.I_im, Complex.ofReal_re, Complex.ofReal_im,
-      ← Complex.ofReal_natCast, ← Complex.ofReal_inv]
+  · simp only [op, VariableRates.op, ← mul_sum, mean, Complex.add_re, Complex.sub_re,
+      Complex.re_sum, Complex.mul_re, Complex.I_re, Complex.I_im, Complex.ofReal_re,
+      Complex.ofReal_im, ← Complex.ofReal_natCast, ← Complex.ofReal_inv]
     ring_nf
-  · simp only [op, mean, Complex.add_im, Complex.sub_im, Complex.im_sum,
-      Complex.mul_im, Complex.I_re, Complex.I_im, Complex.ofReal_re, Complex.ofReal_im,
-      ← Complex.ofReal_natCast, ← Complex.ofReal_inv]
+  · simp only [op, VariableRates.op, ← mul_sum, mean, Complex.add_im, Complex.sub_im,
+      Complex.im_sum, Complex.mul_im, Complex.I_re, Complex.I_im, Complex.ofReal_re,
+      Complex.ofReal_im, ← Complex.ofReal_natCast, ← Complex.ofReal_inv]
     ring_nf
 
 theorem totalOn_eq_torusOp (a b : ℝ) (f : ((ZMod L × ZMod L) × Bool → G) → ℂ) :
@@ -251,14 +253,14 @@ theorem exists_torusState {a b E₀ : ℝ} (ha : 0 < a)
     congr 1
     funext g
     have h1 : op a U (fun g ↦ (√N)⁻¹ * ψ g) g = (√N)⁻¹ * op a U ψ g := by
-      simp only [op, mean, ← mul_sum]
+      simp only [op, VariableRates.op, mean, ← mul_sum]
       simp only [mul_left_comm _ (√N)⁻¹]
       ring
-    have h2 : op a U (fun _ ↦ 0) g = 0 := by simp [op, mean]
+    have h2 : op a U (fun _ ↦ 0) g = 0 := by simp [op, VariableRates.op, mean]
     rw [torusOp_eq]
     simp only [hf, Complex.ofReal_re, Complex.ofReal_im]
     change (((D * _ - op a U _ g : ℝ)) : ℂ) + (((D * 0 - op a U _ g : ℝ)) : ℂ) * _ = _
-    rw [h1, h2, hψ.op_eq, Pi.smul_apply, smul_eq_mul]
+    rw [h1, h2, show op a U ψ g = _ from hψ.op_eq g, Pi.smul_apply, smul_eq_mul]
     push_cast
     ring
   · rintro _ ⟨f, rfl⟩
