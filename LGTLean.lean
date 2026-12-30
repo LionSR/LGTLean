@@ -354,6 +354,7 @@ import LGTLean.Examples.GlueballRestMinimumThree
 import LGTLean.Examples.GlueballRestOriented
 import LGTLean.Examples.GlueballReturn
 import LGTLean.Examples.GlueballSecondOrderMatrix
+import LGTLean.Examples.GlueballSectorMinima
 import LGTLean.Examples.GlueballSeparation
 import LGTLean.Examples.GlueballSeparationScale
 import LGTLean.Examples.GlueballSlopes
@@ -2030,6 +2031,7 @@ import LGTLean.Models.YangMills.TorusExcitationBounds
 import LGTLean.Models.YangMills.TorusGaugeInvariance
 import LGTLean.Models.YangMills.TorusHalves
 import LGTLean.Models.YangMills.TorusMassPair
+import LGTLean.Models.YangMills.TorusParityMinima
 import LGTLean.Models.YangMills.TorusStaggeredSigns
 import LGTLean.Models.YangMills.TorusString
 import LGTLean.Models.YangMills.TorusTranslations
@@ -3336,6 +3338,7 @@ import LGTLean.Reduction.BandRepresentation
 import LGTLean.Reduction.BandResolvent
 import LGTLean.Reduction.BandSeparation
 import LGTLean.Reduction.BandSpan
+import LGTLean.Reduction.BandSubspaceMinimum
 import LGTLean.Reduction.BandTorusSeparation
 import LGTLean.Reduction.BlochAtoms
 import LGTLean.Reduction.BlochBasis
