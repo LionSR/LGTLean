@@ -2035,6 +2035,7 @@ import LGTLean.Net.Ampliation
 import LGTLean.Net.AnalyticEigenvalue
 import LGTLean.Net.AnalyticLevelMeasure
 import LGTLean.Net.AnalyticLevels
+import LGTLean.Net.AnalyticMultiplicity
 import LGTLean.Net.AncillaFermions
 import LGTLean.Net.AncillaLoops
 import LGTLean.Net.AngleConcentration
@@ -3241,6 +3242,7 @@ import LGTLean.Reduction.BandLocality
 import LGTLean.Reduction.BandMatching
 import LGTLean.Reduction.BandResolvent
 import LGTLean.Reduction.BandSpan
+import LGTLean.Reduction.BlochAtoms
 import LGTLean.Reduction.BlochBasis
 import LGTLean.Reduction.BlochContinuousPart
 import LGTLean.Reduction.BlochCorner
