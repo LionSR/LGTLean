@@ -133,7 +133,7 @@ source quotations, declarations, and caveats is in
 
 Between the initial `main` commit (`a2210bf6`, Lean `v4.36.0-rc1`, 2026-12-20) and the integrated
 state (`v4.37.0-rc2`, 2026-12-30, 4,061 Lean modules, 147 audited paper-gap notes, 0 `sorry`),
-the library was expanded across 89 branches (21 `claude/*`, 3 `astra/*`, and 65 `codex/*` branches) in seven main directions:
+the library was expanded across 90 branches (21 `claude/*`, 3 `astra/*`, 65 `codex/*`, and 1 `dot/*` branch) in seven main directions:
 
 1. **Cutoff removal and `L²(G)` self-adjoint theory:** from algebraic/truncated statements to
    untruncated compact matrix groups `SU(N)` and `U(N)` on `L²(G^E)` with self-adjoint closures,
