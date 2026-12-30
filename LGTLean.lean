@@ -4668,6 +4668,7 @@ import LGTLean.Reduction.LowStateHeights
 import LGTLean.Reduction.LowStatesCut
 import LGTLean.Reduction.LowStatesSubspace
 import LGTLean.Reduction.MatchingSum
+import LGTLean.Reduction.MeanProbe
 import LGTLean.Reduction.MetastableDynamics
 import LGTLean.Reduction.MomentumCenter
 import LGTLean.Reduction.MomentumGrid

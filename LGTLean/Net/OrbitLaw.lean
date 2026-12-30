@@ -132,4 +132,64 @@ theorem exists_orbit_contraction [CompleteSpace K] [CompleteSpace H]
   obtain ⟨C, hC, hc⟩ := extend_trajectory V W hb
   exact ⟨C, hC, fun t ↦ by simpa [V, W] using hc (Finsupp.single t 1)⟩
 
+private def gramValue {I : Type*} (a : I →₀ ℂ) : (I → I → ℂ) →ₗ[ℂ] ℂ :=
+  ∑ i ∈ a.support, ∑ j ∈ a.support,
+    (star (a i) * a j) • ((LinearMap.proj j : (I → ℂ) →ₗ[ℂ] ℂ).comp
+      (LinearMap.proj i : (I → I → ℂ) →ₗ[ℂ] (I → ℂ)))
+
+private theorem gramValue_eq {I : Type*} (a : I →₀ ℂ) (u : I → K) :
+    gramValue a (fun i j ↦ ⟪u i, u j⟫_ℂ) = ⟪Finsupp.linearCombination ℂ u a,
+      Finsupp.linearCombination ℂ u a⟫_ℂ := by
+  simp only [gramValue, LinearMap.sum_apply, LinearMap.smul_apply, LinearMap.comp_apply,
+    LinearMap.proj_apply, smul_eq_mul, Finsupp.linearCombination_apply, Finsupp.sum,
+    sum_inner, inner_sum, inner_smul_left, inner_smul_right, mul_assoc]
+  rw [Finset.sum_comm]
+  refine Finset.sum_congr rfl fun i _ ↦ ?_
+  rw [Finset.mul_sum]
+  exact Finset.sum_congr rfl fun j _ ↦ mul_left_comm _ _ _
+
+/-- **Comparison by a mean Gram matrix.** Suppose each family `v q` has
+the same inner products as `u`. Apply a contraction to each, then average
+the resulting Gram matrices. Any realization `w` of this average is the
+image of `u` under a single contraction. -/
+theorem exists_contraction_of_mean_inner [CompleteSpace K] [CompleteSpace H]
+    {I Q B : Type*} [Fintype Q] [Nonempty Q] [NormedAddCommGroup B] [InnerProductSpace ℂ B]
+    {u : I → K} {v : Q → I → K} {w : I → H} {P : K →L[ℂ] B}
+    (hP : ‖P‖ ≤ 1) (hv : ∀ q i j, ⟪v q i, v q j⟫_ℂ = ⟪u i, u j⟫_ℂ)
+    (hw : ∀ i j, (Fintype.card Q : ℂ) * ⟪w i, w j⟫_ℂ = ∑ q, ⟪P (v q i), P (v q j)⟫_ℂ) :
+    ∃ C : K →L[ℂ] H, ‖C‖ ≤ 1 ∧ ∀ t, C (u t) = w t := by
+  let V := Finsupp.linearCombination ℂ u
+  let W := Finsupp.linearCombination ℂ w
+  have he : (Fintype.card Q : ℂ) • (fun i j ↦ ⟪w i, w j⟫_ℂ) =
+      ∑ q, fun i j ↦ ⟪P (v q i), P (v q j)⟫_ℂ := by
+    funext i j
+    simp only [Pi.smul_apply, smul_eq_mul, Finset.sum_apply, hw]
+  have hb (a : I →₀ ℂ) : ‖W a‖ ≤ ‖V a‖ := by
+    let Y (q) := Finsupp.linearCombination ℂ (v q) a
+    have hu (q) : ‖Y q‖ = ‖V a‖ := by
+      have hh : ⟪Y q, Y q⟫_ℂ = ⟪V a, V a⟫_ℂ := by
+        unfold Y V
+        rw [← gramValue_eq, ← gramValue_eq]
+        exact congrArg (gramValue a) (funext fun i ↦ funext (hv q i))
+      apply (sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _)).mp
+      rw [norm_sq_eq_re_inner (𝕜 := ℂ), norm_sq_eq_re_inner (𝕜 := ℂ), hh]
+    have h₁ (q) : gramValue a (fun i j ↦ ⟪P (v q i), P (v q j)⟫_ℂ) =
+        ⟪P (Y q), P (Y q)⟫_ℂ := by
+      rw [gramValue_eq a (fun i ↦ P (v q i))]
+      simp only [Y, Finsupp.linearCombination_apply, Finsupp.sum, map_sum, map_smul]
+    have h₂ := congrArg (gramValue a) he
+    rw [map_smul, gramValue_eq, map_sum, smul_eq_mul] at h₂
+    simp only [h₁, inner_self_eq_norm_sq_to_K] at h₂
+    have h₃ : (Fintype.card Q : ℝ) * ‖W a‖ ^ 2 = ∑ q, ‖P (Y q)‖ ^ 2 := by
+      apply Complex.ofReal_injective
+      push_cast
+      exact h₂
+    have h₄ : (Fintype.card Q : ℝ) * ‖W a‖ ^ 2 ≤ Fintype.card Q * ‖V a‖ ^ 2 := by
+      rw [h₃, ← nsmul_eq_mul, ← Finset.card_univ, ← Finset.sum_const]
+      refine Finset.sum_le_sum fun q _ ↦ pow_le_pow_left₀ (norm_nonneg _) ?_ _
+      exact (P.le_opNorm _).trans ((mul_le_of_le_one_left (norm_nonneg _) hP).trans_eq (hu q))
+    exact le_of_sq_le_sq (le_of_mul_le_mul_left h₄ (by positivity)) (norm_nonneg _)
+  obtain ⟨C, hC, h⟩ := extend_trajectory V W hb
+  exact ⟨C, hC, fun t ↦ by simpa [V, W] using h (Finsupp.single t 1)⟩
+
 end ManyBody.UnitaryFlow
