@@ -5058,7 +5058,14 @@ spectrum (`Examples/{GlueballSecondOrderMatrix,GlueballInfiniteSecondOrder}.lean
 `LGT.YangMills.exists_glueball_matrix_infinite`; for every compact group with bands of one glueball on all tori
 `Models/YangMills/Glueball{Projections,Limit,PlaneWaves,InfiniteMatrix,Spectrum,Isolated}.lean`,
 `LGT.YangMills.exists_infinite_spectrum`; without gauge theory
-`Reduction/{BlochFrame,BlochMatrixLimit,RestrictedSpectrum,WavePacketFrame}.lean`). The mass gap of the infinite lattice for `SU(2)` to the second
+`Reduction/{BlochFrame,BlochMatrixLimit,RestrictedSpectrum,WavePacketFrame}.lean`). For `SU(N)` the projected
+plaquettes span the entire band in infinite volume. Its momentum multiplicity is one per pair of directions for `N = 2`
+and two per pair for `N ≥ 3` (`Examples/GlueballCompleteness.lean`, `LGT.YangMills.exists_complete_glueball_band_specialUnitary`).
+The general criterion uses centered local probes and clustering (`Reduction/{BandDetection,LocalBandBasis,OneParticleBand}.lean`).
+For `SU(2)` on the square lattice at small nonzero real coupling the energy law is absolutely continuous and the packets
+spread ballistically. For an initial Wannier state, the logarithmic tail bounds beyond the propagation front
+have matching power `3/2` in the excess speed (`Examples/{GlueballVelocity,GlueballPropagation}.lean`, `LGT.YangMills.exists_propagating_glueball_band`,
+[proof and scope](new-results/glueball_completeness.md)). The mass gap of the infinite lattice for `SU(2)` to the second
 order, every `D ≥ 2`: `Examples/GlueballMass.lean`, `LGT.YangMills.exists_mass_gap_second_order`. It is the energy of a glueball
 at rest, and the least energy at the momentum `k` exceeds it by an amount between two multiples of `Σ_μ (1 - cos k_μ)`
 (`Examples/{GlueballRestMinimum,GlueballRestEnergy}.lean`, `LGT.YangMills.exists_mass_gap_at_rest`; without gauge theory

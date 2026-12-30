@@ -79,8 +79,12 @@ tasks:
       depends on the momentum (LGT.YangMills.exists_glueball_dispersion_square) and that it converges in infinite volume
       to an analytic dispersion relation with its minimum at zero momentum
       and with values that are an isolated part of the spectrum of the infinite system in the gauge-invariant sector
-      (LGT.YangMills.exists_glueball_dispersion_infinite), leaving open that there is one state for each momentum
-      in infinite volume. On the cubic lattice the energies of the three SU(2) states at zero momentum are known to second
+      (LGT.YangMills.exists_glueball_dispersion_infinite). In infinite volume the entire SU(N) band has one component
+      per direction pair at almost every momentum for N = 2 and two for N ≥ 3
+      (LGT.YangMills.exists_complete_glueball_band_specialUnitary). For square-lattice SU(2) at small nonzero real
+      coupling the energy distribution of every packet is absolutely continuous and the position divided by time
+      converges in law to the group velocity (LGT.YangMills.exists_propagating_glueball_band).
+      On the cubic lattice the energies of the three SU(2) states at zero momentum are known to second
       order (LGT.YangMills.exists_glueball_rest_cubic). In every dimension the matrix of one SU(2) glueball at a momentum
       converges in infinite volume (LGT.YangMills.exists_glueball_matrix_infinite), and the mass gap of the infinite
       lattice is known to second order (LGT.YangMills.exists_mass_gap_second_order) and is the energy of a glueball at rest
