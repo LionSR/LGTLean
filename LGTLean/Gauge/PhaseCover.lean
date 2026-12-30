@@ -386,16 +386,19 @@ end AngleModel.PhaseCover
 
 /-- A smooth winding test. Its pair sum is fixed by the product below
 the jump threshold `j`. Its opposing angular derivatives cancel below
-the continuous threshold `d`. The constant `C` controls both squares. -/
-structure AngleModel.SlipTest (a g h : C(Circle, ℝ)) (j d C : ℝ) : Prop where
-  jump : ∀ p q, a p + a q < j → g p + g q = (↑(p * q) : ℂ).arg
+the continuous threshold `d`. The constant `C` controls both squares.
+The product lift `F` need not be continuous or use the same branch as
+the one-site test. Only its values on low-cost products are used. -/
+structure AngleModel.SlipTest (a g h : C(Circle, ℝ)) (j d C : ℝ)
+    (F : Circle → ℝ := fun z ↦ (z : ℂ).arg) : Prop where
+  jump : ∀ p q, a p + a q < j → g p + g q = F (p * q)
   derivative : ∀ p q, HasDerivAt
     (fun t ↦ g (Circle.exp t * p) + g (Circle.exp (-t) * q)) (h p - h q) 0
   flat : ∀ p q, a p + a q < d → h p = h q
   jump_sq : ∀ p q s t, (g p + g q - (g s + g t)) ^ 2 ≤ C
   derivative_sq : ∀ p q, (h p - h q) ^ 2 ≤ C
 
-variable {h : C(Circle, ℝ)} {j d C : ℝ} {Λ} [DecidableEq E]
+variable {h : C(Circle, ℝ)} {j d C : ℝ} {Λ} [DecidableEq E] {F : Circle → ℝ}
 
 namespace Lattice
 
@@ -435,7 +438,7 @@ private theorem phaseTest_pair (g : C(Circle, ℝ)) {e : E} (he : Λ.src e ≠ �
   dsimp only
   linarith only [hu]
 
-theorem phaseTest_gradient (ht : SlipTest a g h j d C) :
+theorem phaseTest_gradient (ht : SlipTest a g h j d C F) :
     HasAngularGradient (Λ.phaseTest Q g) (Λ.phaseGradient Q h) := by
   intro e x
   have he (t : Circle) : Function.update x e (t * x e) = x * Pi.mulSingle e t := by
@@ -490,7 +493,7 @@ private theorem penalize {t L A : ℝ} (hβ : 0 ≤ β) (ht : t ≤ L)
   exact mul_nonneg hβ (by linarith)
 
 theorem link_energy (p : ∀ v, Λ.Path v r) (hw : PhaseBounds a w β B)
-    (ht : SlipTest a g h j d C) (hc : 0 ≤ C)
+    (ht : SlipTest a g h j d C F) (hc : 0 ≤ C)
     (hk : 2 ≤ k) (hn : k ≤ Fintype.card V) (e : E) :
     (hw.density Λ Q).energy (fun _ ↦ ν) {e} (Λ.phaseTest Q g) ≤
       C * exp (-(β * j)) * (P.price B β * (hw.density Λ Q).mass (fun _ ↦ ν) 1) := by
@@ -546,7 +549,7 @@ theorem link_energy (p : ∀ v, Λ.Path v r) (hw : PhaseBounds a w β B)
 
 omit [DecidableEq E] in
 theorem link_gradient (p : ∀ v, Λ.Path v r) (hw : PhaseBounds a w β B)
-    (ht : SlipTest a g h j d C) (hc : 0 ≤ C)
+    (ht : SlipTest a g h j d C F) (hc : 0 ≤ C)
     (hk : 2 ≤ k) (hn : k ≤ Fintype.card V) (e : E) :
     (hw.density Λ Q).sq (fun _ ↦ ν) (Λ.phaseGradient Q h e) ≤
       C * exp (-(β * d)) * (P.price B β * (hw.density Λ Q).mass (fun _ ↦ ν) 1) := by
@@ -619,7 +622,7 @@ open Landscape
 required between volume and coupling. The only dependence on the graph
 beyond the minimum number of vertices is through `|E|/|V|`. -/
 theorem rates_upper (p : ∀ v, Λ.Path v r) (hw : PhaseBounds a w β B)
-    (ht : SlipTest a g h j d C) (hc : 0 ≤ C)
+    (ht : SlipTest a g h j d C F) (hc : 0 ≤ C)
     (hk : 2 ≤ k) (hn : k ≤ Fintype.card V)
     {S : Set C(E → Circle, ℝ)} (hS : Λ.phaseTest Q g ∈ S)
     (hs : ∀ f ∈ S, ∀ c, ContinuousMap.const _ c + f ∈ S) :

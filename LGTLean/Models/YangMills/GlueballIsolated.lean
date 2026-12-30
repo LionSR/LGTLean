@@ -34,9 +34,9 @@ gauge invariant (`LGT.YangMills.IsLinkBasis.exists_near_invariant`), and the bou
 infinite volume (`LGT.le_norm_of_finite_volumes`,
 `LGT.YangMills.notMem_spectrumSet_gaugeInvariantFlow`).
 
-It is not proved here that in infinite volume there is exactly one state for each index `q ∈ Q` and
-momentum, that is, that `H` on the spectral subspace of the band is the multiplication by a matrix
-on the vector-valued functions of `k`.
+For the multiplicity of this band see `LGTLean/Models/YangMills/GlueballCompleteness.lean`.
+It constructs a unitary equivalence of the whole band with vector-valued `L²` of momentum,
+with one component per index `q ∈ Q`, under which `H` acts by matrix multiplication.
 -/
 
 open Filter Matrix ManyBody MeasureTheory Topology LGT.CompactGroup LGT.FluxTail LGT.PatternGap

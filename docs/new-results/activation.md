@@ -127,6 +127,59 @@ and `AngleModel.ConvexPhase.tendsto_log_growing_torus_rates` in
 They use arbitrary filters. The proof needs no bound on $n/\beta$ or
 $\log n/\beta$. A direct comparison using $B^n$ would give neither result.
 
+## Single wells without reflection symmetry
+
+Let $a$ be a continuous nonnegative cost on the circle. Assume every
+sublevel set is connected, $a(1)=0$ and
+$\left.\frac{d}{dt}a(e^{it})\right|_{t=0}=0$. A flat minimum is allowed.
+Keep the graph, angular test class and growth hypotheses above and use
+$e^{-\beta a(z)}\le w(z)\le B e^{-\beta a(z)}$. Define
+$$
+C(t)=\min_{uv=t}\{a(u)+a(v)\},\qquad
+J=\max_t C(t),\qquad D=\max_z a(z).
+$$
+Then $\log(\mathrm{rate})/\beta$ tends to $-J$ for the heat-bath gap
+and the two jump entropy rates and to $-D$ for both angular rates.
+The limits hold for every joint growth of the graph and inverse
+temperature subject to the stated degree and distortion bounds.
+See `AngleModel.SingleWell.tendsto_log_growing_rates`
+and `AngleModel.SingleWell.tendsto_log_growing_torus_rates` in
+[PhaseActivation](../../LGTLean/Examples/PhaseActivation.lean). The
+torus statement uses `torusWeight`. Reversing the dual links makes the
+divergence exactly the oriented plaquette holonomy.
+
+For the lower bound on rates, the finite-graph argument in
+[PhasePair](../../LGTLean/Gauge/PhasePair.lean) already controls the
+heights by $J$ and $D$. The other direction needs two branch cuts.
+Put the one-phase cut at a maximizer $z$ of $a$ and the product cut
+at a maximizer $t$ of $C$. Write $L_z$ and $L_t$ for the corresponding
+angle lifts, normalized to vanish at $1$. Whenever $a(p)+a(q)<J$,
+$$
+L_z(p)+L_z(q)=L_t(pq).
+$$
+Indeed, the product of the sublevels through $p$ and $q$ is connected,
+contains $(1,1)$ and avoids both obstructions. The two continuous lifts
+of multiplication agree at $(1,1)$, so uniqueness of lifting gives the
+identity. This is `cutAngle_add_of_sublevels` in
+[AngularSupports](../../LGTLean/Net/AngularSupports.lean). At positive
+slack the one-site lift can be smoothed near its cut while preserving
+the identity on all pairs below the reduced threshold. A link update
+preserves the product and therefore the test on these pairs. The
+derivative bound uses the one-site cut only. If $J=0$ the strict
+pair condition is empty.
+
+**Why the cuts differ.** Take $-1\le x\le 1$ and set
+$$
+a(e^{i\pi x})=\max\{0,\ 2x-1,\ (-3x-1)/2\}.
+$$
+The endpoints agree and the minimum is the interval $[-1/3,1/2]$.
+Here $D=1$ at the antipode, yet $C(-1)=0$ by taking $x=1/2$ twice.
+Every product has an equal split with $x\in[-3/7,4/7]$, so $J\le 2/7$.
+Conversely, if the cost of two angles $x,y$ is less than $2/7$,
+the two affine lower bounds imply $-6/7<x+y<8/7$. Their product cannot
+be $e^{8\pi i/7}$. Hence $J=2/7$. These are joint logarithmic limits.
+At fixed volume the communication bounds alone need not be sharp.
+
 ## Several wells and nonsymmetric actions
 
 For angular dynamics the convex hypothesis can be dropped completely
@@ -333,6 +386,7 @@ import LGTLean
 #print axioms LGT.AngleModel.ConvexPhase.tendsto_log_growing_rates
 #print axioms LGT.Villain.tendsto_log_growing_torus_rates
 #print axioms LGT.AngleModel.UpperTangents.tendsto_log_torus_oscillation
+#print axioms LGT.AngleModel.SingleWell.tendsto_log_growing_torus_rates
 ```
 
 These declarations use `propext`, `Classical.choice` and `Quot.sound`.

@@ -83,7 +83,9 @@ theorem IsLinkBasis.IsCovariantBand.mass_three
 
 end Comparison
 
-private theorem rest_small_three {D : ℕ} {a x K : ℝ} (ha : 0 < a) (hx : 0 < x)
+/-- A bound on the coupling ratio sufficient for the cubic
+remainder to preserve the lower bound above rest. -/
+theorem rest_small_three {D : ℕ} {a x K : ℝ} (ha : 0 < a) (hx : 0 < x)
     (hK : 0 < K) (h : x ≤ (576 * neighbourConstantThree D * (tailConstant D + 1) * K)⁻¹ * a) :
     576 * neighbourConstantThree D * (tailConstant D + 1) * (K * (x ^ 3 / a ^ 2)) ≤ x ^ 2 / a := by
   have hc : 0 < neighbourConstantThree D := lt_of_lt_of_le zero_lt_one
