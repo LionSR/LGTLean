@@ -10,9 +10,12 @@ import QICLean.Spectral.Eigenvalue.CompressionEnergyBounds
 # The boundary matrix in the two charge sectors
 
 In the second order glueball matrix at a uniform real coupling, the odd
-block is a scalar plus a positive multiple of the Gram matrix of the
-boundary operator. Its lowest eigenvalue is attained by every translation-invariant
-combination of oriented squares. This identifies the bottom of the odd
+block is a scalar plus a nonnegative multiple of the Gram matrix of the
+boundary operator for positive electric coupling. The multiple is positive
+for three or more colours and nonzero magnetic coupling. In `squareIncidence`
+the sign is positive for a backward traversal. Reversing all these signs
+leaves the Gram matrix unchanged. Every translation-invariant
+combination of oriented squares is in the kernel. This identifies the bottom of the odd
 block even when the absolute row bound is strict.
 -/
 
