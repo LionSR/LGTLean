@@ -263,6 +263,33 @@ arcs across the periodic boundary, the empty arc and a full turn.
 The estimate concerns the event probability for $u=w$ and also controls
 off-diagonal matrix elements.
 
+### The minimum number of fixed observation sites
+
+The endpoints above can be chosen separately for any requested arc. A different
+question is how many detectors to install in advance to test **each individual
+position**. For each candidate wall, allow a separate yes/no event in the counts
+at at most two installed sites. Its probability must exceed one half on the
+corresponding localized basis state and fall below one half on every other one.
+
+Suppose $\varepsilon^2/2+3\varepsilon/2<1/2$. In either wall band the
+[exact minimum](../../LGTLean/Examples/QuarkWall/RingReadout.lean) is
+$\lfloor L/4\rfloor+1$. In fact the [successful layouts](../../LGTLean/Examples/QuarkWall/WallReadout.lean)
+are exactly the vertex covers of the cycle on the $p=L/2$ positive-mass sites.
+
+* If two consecutive free sites are missed, shifting a defect by two bonds
+  across the missed pair leaves all observed ideal numbers unchanged.
+  Every allowed event stays within the error above of its ideal value.
+  Thus it cannot distinguish those two positions at the required threshold.
+* Conversely, measure the endpoints of the proposed defect if both are
+  available. If one is missing, measure the sites on either side of it.
+  In that two-bond gap unequal counts signal a defect. The endpoint matching
+  its known charge distinguishes the two possible bonds.
+
+Each site covers at most two bonds. Taking alternate sites around the odd
+cycle attains the bound. This is a guarantee for the individual tests on
+the localized basis. It gives no bound on the success of a joint decoding
+of all positions from a single copy, or on adaptive strategies.
+
 ### Crossing of the wall bands
 
 For the closed Hamiltonian let $F_n(u)$ be the minimum at quark number $n$ including the chemical potential,

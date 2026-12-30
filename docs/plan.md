@@ -3145,6 +3145,9 @@ Stage 16, started:
   (`LGT.YangMills.MatterSites.IsWallShape.arc_le_ring`). The uniform compression error for all
   bounded number tests on `S` is `ε² |S|/2 + 3 ε` in `LGT.YangMills.exists_resolved_wall`
   at sufficiently small hopping, with the same condition on the circumference.
+  For two-site number tests of individual positions with error below one half, the minimum
+  fixed layout has `L / 4 + 1` sites when `ε²/2 + 3 ε/2 < 1/2`.
+  See `LGT.YangMills.MatterSites.IsWallShape.readout_cost_ring`.
 - [x] improve the comparison constant for glueball motion from quartic in `D` for `SU(2)` and
   eighth order for `SU(3)` to `max(1, D/4)` in both cases. See `LGT.sum_le_neighbourForm_character`
   and `LGT.sum_le_internalNeighbourForm_character` for the geometry behind the estimate.

@@ -25,7 +25,7 @@ algebra of a connected graph, including both middle-weight cases on branching bi
 | Abelian doubles at zero fields | [Full spectrum, weighted trace and linear sweep](abelian_spectrum.md) | Finite abelian groups of any order. The sweep uses uniform couplings. |
 | Finite group doubles | [Maximally mixed regions, readout and optimal preparation costs](double_circuits.md) | Pair gates. Postselection is covered by the work bounds. |
 | Finite group doubles at low energy | [Exponential tail, exact pinned spectrum and optimal energy scaling](double_energy.md) | Separable inputs, nonadaptive channels and bounded-diameter gates. |
-| Quark crystal | [Two endpoints detect a wall in any arc](../conjectures/quark_matter_onset.md#reading-an-arc-from-two-sites) | Staggered rings, `L ≡ 2 mod 4`, strong coupling |
+| Quark crystal | [Two endpoints test an arc and a minimum vertex cover tests all positions](../conjectures/quark_matter_onset.md#reading-an-arc-from-two-sites) | Staggered rings, `L ≡ 2 mod 4`, strong coupling |
 | Glueball dispersion | [Comparison independent of the number of internal states](../../LGTLean/Gauge/Lattices/HypercubicInternalSpectrum.lean) | Torus characters, complete coupling of the internal labels, `max(1, D/4)` |
 | `SU(3)` glueballs | [Mass at either sign, relative dispersion and spectral reductions](su3_glueballs.md) | Strong coupling, fixed spacing, exact symmetry reduction at negative coupling |
 
