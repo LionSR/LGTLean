@@ -2966,6 +2966,7 @@ import LGTLean.Net.HoppingMiddle
 import LGTLean.Net.HoppingOrder
 import LGTLean.Net.HoppingWedge
 import LGTLean.Net.HypercubicSymmetry
+import LGTLean.Net.ImplicitEuler
 import LGTLean.Net.IncidentPairs
 import LGTLean.Net.InfiniteVolumeRegister
 import LGTLean.Net.InfluenceInequality
@@ -4633,6 +4634,7 @@ import LGTLean.Reduction.KineticMass
 import LGTLean.Reduction.LatticeEnergyLimit
 import LGTLean.Reduction.LeastSector
 import LGTLean.Reduction.LevelFrame
+import LGTLean.Reduction.LimitDynamics
 import LGTLean.Reduction.LimitState
 import LGTLean.Reduction.LimitVectors
 import LGTLean.Reduction.LineGraphBand
