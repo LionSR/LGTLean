@@ -3,7 +3,7 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
-import LGTLean.Examples.StrongCouplingAreaLaw
+import LGTLean.Models.PureFlux.StrongCouplingAreaLaw
 import LGTLean.Examples.ZNLimitEvolution
 import LGTLean.Net.GroundVectorExistence
 import LGTLean.Net.GroundVectorLimit
@@ -12,7 +12,7 @@ import QICLean.Analysis.TraceNorm.SubmatrixTraceNorm
 /-!
 # The entanglement area law of compact QED without a flux cutoff
 
-The bound of `LGTLean/Examples/StrongCouplingAreaLaw.lean` for compact QED with the fluxes cut off
+The bound of `LGTLean/Models/PureFlux/StrongCouplingAreaLaw.lean` for compact QED with the fluxes cut off
 at `|l_e| ≤ M` does not depend on `M`. Here the cutoff is removed. The Kogut–Susskind Hamiltonian
 acts on the finitely supported wave functions of the integer fluxes, and its ground vector `Ω` is a
 unit vector of `ℓ²(ℤ^E)`, an eigenvector of the closure of the Hamiltonian

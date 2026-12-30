@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Gauge.WilsonLine
+import LGTLean.Net.CAR
 import LGTLean.Net.LadderPhase
 import Mathlib.Data.Finset.NoncommProd
 import Mathlib.Order.Interval.Finset.Defs
@@ -86,6 +87,10 @@ structure IsCAR : Prop where
   ψ_ψ : ∀ a b, m.ψ a * m.ψ b + m.ψ b * m.ψ a = 0
   ψdag_ψdag : ∀ a b, m.ψdag a * m.ψdag b + m.ψdag b * m.ψdag a = 0
   ψ_ψdag : ∀ a b, m.ψ a * m.ψdag b + m.ψdag b * m.ψ a = if a = b then 1 else 0
+
+/-- Conversion to the general canonical anticommutation relations `LGT.IsCAR`. -/
+theorem IsCAR.toIsCAR {m : Matter D A} (h : m.IsCAR) : LGT.IsCAR m.ψ m.ψdag :=
+  ⟨h.ψ_ψ, h.ψdag_ψdag, h.ψ_ψdag⟩
 
 end Matter
 

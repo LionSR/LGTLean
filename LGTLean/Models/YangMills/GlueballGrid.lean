@@ -55,9 +55,6 @@ def IsLinkBasis.IsCovariantBand.orderedLevels
     Fin (Fintype.card Q) → ℝ :=
   (h.isHermitian_excitation k).eigenvalues₀
 
-set_option maxHeartbeats 800000 in
--- Comparing the two eigenvalue equations unfolds the configuration space and the action
--- of translations on functions with infinite support.
 /-- Evaluate a test function on all excited entries of the
 physical list. Each translation character contributes the
 whole list of ordered eigenvalues of its Bloch matrix. -/
@@ -90,13 +87,19 @@ theorem IsLinkBasis.IsCovariantBand.sum_eq_grid_of_phase
     rw [finrank_span_eq_card h.basis_orthonormal.linearIndependent,
       finrank_span_eq_card hΨ.linearIndependent] at hc
     simpa [Fintype.card_fun, ZMod.card] using hc.symm
+  let d : (((Fin D → ZMod L) × Fin D) → κ) → ℂ := fun x ↦ ((∑ r, a * ev (x r) : ℝ) : ℂ)
+  let M : ConfigL2 ((Fin D → ZMod L) × Fin D) κ →L[ℂ]
+      ConfigL2 ((Fin D → ZMod L) × Fin D) κ :=
+    ∑ p : PlaquetteIndex L D,
+      hb.magneticOperator (β p.2) (hypercubicSquares L D p).2.steps
+  have hΨe : ∀ (i : Fin m) (x : ((Fin D → ZMod L) × Fin D) → κ),
+      d x * Ψ i.succ x + M (Ψ i.succ) x = (E i.succ : ℂ) * Ψ i.succ x := fun i ↦ h.eigen i.succ
+  have hwe : ∀ (j : (Fin D → Fin L) × Q) (x : ((Fin D → ZMod L) × Fin D) → κ),
+      d x * W j x + M (W j) x = (e j.1 j.2 : ℂ) * W j x := fun j ↦ heig j.1 j.2
   have hlist := energies_eq_of_mem_span_eigen (w := W)
     (Ψ := fun i : Fin m ↦ Ψ i.succ) (E := fun i : Fin m ↦ E i.succ)
-    (e := fun j ↦ e j.1 j.2) (d := fun x ↦ ((∑ r, a * ev (x r) : ℝ) : ℂ))
-    (T := ∑ p : PlaquetteIndex L D,
-      hb.magneticOperator (β p.2) (hypercubicSquares L D p).2.steps)
-    hc (h.orthonormal.comp _ (Fin.succ_injective m)) (fun i ↦ h.eigen i.succ)
-    ho (fun j ↦ (ht j.1 j.2).1) (fun j ↦ heig j.1 j.2)
+    (e := fun j ↦ e j.1 j.2) (d := d) (T := M)
+    hc (h.orthonormal.comp _ (Fin.succ_injective m)) hΨe ho (fun j ↦ (ht j.1 j.2).1) hwe
   have he := congrArg (Multiset.map (fun x ↦ f (x - E 0))) hlist
   rw [Multiset.map_map, Multiset.map_map] at he
   refine (congrArg Multiset.sum he).trans ?_

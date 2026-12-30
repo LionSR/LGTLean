@@ -3,7 +3,8 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
-import LGTLean.Gauge.Lattices.SquareTorusLinks
+import LGTLean.Gauge.Lattice
+import Mathlib.Data.ZMod.Basic
 
 /-!
 # The square lattice on a rectangular torus
@@ -38,15 +39,11 @@ abbrev rectangularTorus (M N : ℕ) : Lattice (ZMod M × ZMod N) ((ZMod M × ZMo
     | false => (e.1.1 + 1, e.1.2)
     | true => (e.1.1, e.1.2 + 1)
 
-/-- The `L × L` torus is `LGT.squareTorus L`. -/
-theorem rectangularTorus_self (L : ℕ) : rectangularTorus L L = squareTorus L :=
-  rfl
-
 variable {M N : ℕ}
 
 /-- The plaquette at the vertex `v`: the boundary of the unit square with lower left corner
 `v`, traversed counterclockwise. -/
-def rectangularPlaquette (v : ZMod M × ZMod N) : (rectangularTorus M N).Path v v :=
+abbrev rectangularPlaquette (v : ZMod M × ZMod N) : (rectangularTorus M N).Path v v :=
   .forward (v, false) <|
     .forward ((v.1 + 1, v.2), true) <|
       .backward ((v.1, v.2 + 1), false) <|

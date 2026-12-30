@@ -3,7 +3,7 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
-import LGTLean.Examples.ZNLimit
+import LGTLean.Models.PureFlux.ZNLimit
 
 /-!
 # The `ℤ_N` Hamiltonian tends to the Kogut–Susskind Hamiltonian, as operators
@@ -11,7 +11,7 @@ import LGTLean.Examples.ZNLimit
 Reduction modulo `N` carries a finitely supported wave function `x` of the integer fluxes to the
 wave function `x mod N` of the `ℤ_N` theory, `|l⟩ ↦ |l mod N⟩`; it is isometric on `x` once `N` is
 large (`LGT.ZNLimit.injOn_reduce`). With the scaling `λ = g² / δ²` and the plaquette coupling
-`1 / g²` of `LGTLean.Examples.ZNLimit`, for every such `x`
+`1 / g²` of `LGTLean.Models.PureFlux.ZNLimit`, for every such `x`
 
   `‖(H_N + λ |E|) (x mod N) - (H_KS x) mod N‖ → 0` as `N → ∞`,
 

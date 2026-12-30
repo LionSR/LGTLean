@@ -5,7 +5,7 @@ Authors: LGTLean contributors
 -/
 import LGTLean.Examples.CompactGroupFermionPEPS
 import LGTLean.Examples.StaggeredFermionAreaLaw
-import LGTLean.Models.YangMills.FermionModes
+import LGTLean.States.PEPS.Fermionic.YangMillsModes
 import LGTLean.Realization.FermionFockSign
 
 /-!

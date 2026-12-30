@@ -64,7 +64,166 @@ def factor {L A C : Type} (K : L → Matrix (Fin N) (Fin N) 𝓐) (v : A → �
     (x : L → Fin N) (y : L ⊕ C → Fin N) : L ⊕ (A ⊕ C) → 𝓐 :=
   Sum.elim (fun i ↦ K i (x i) (y (.inl i))) (Sum.elim v fun β ↦ u β (y (.inr β)))
 
-set_option linter.longDeclaration false in
+private theorem absorb_line {Cl : ℕ → Matrix (Fin N) (Fin N) 𝓐 → Prop} {Q : ℕ → (Fin N → 𝓐) → Prop}
+    (hmul : ∀ {d d' K K'}, Cl d K → Cl d' K' → ∃ K'', Cl (d + d') K'' ∧
+      ∀ a b, (K * K') a b - K'' a b ∈ S.fewer (d + d'))
+    (hdress : ∀ {d d' u K}, Q d u → Cl d' K → ∃ u', Q (d + d') u' ∧
+      ∀ z, ∑ x, u x * K x z - u' z ∈ S.fewer (d + d'))
+    {α A C R : Type} (v : (R → Fin N) → A → 𝓐) (dA : A → ℕ)
+    (τ : Option (α ⊕ C) ≃ Option (α ⊕ R)) {t₀ : α ⊕ C} (ht₀ : τ (some t₀) = none)
+    (dL : Option α → ℕ) (K : Option α → Matrix (Fin N) (Fin N) 𝓐) (dC : C → ℕ)
+    (u : C → Fin N → 𝓐) (hK : ∀ i, Cl (dL i) (K i)) (hu : ∀ β, Q (dC β) (u β)) :
+    let σ₀ := Equiv.removeNone τ
+    let ι : α ⊕ (A ⊕ C) → Option α ⊕ (A ⊕ C) := Sum.map some id
+    let f : Fin N → (α → Fin N) × (R → Fin N) → Option α ⊕ (A ⊕ C) → 𝓐 := fun x₀ t ↦
+      factor K (v t.2) u (fun o ↦ o.elim x₀ t.1)
+        (fun j ↦ (τ (optionSum α C j)).elim x₀ (Sum.elim t.1 t.2))
+    let deg : Option α ⊕ (A ⊕ C) → ℕ := Sum.elim dL (Sum.elim dA dC)
+    let i₀ : α ⊕ (A ⊕ C) := Sum.map id Sum.inr t₀
+    ∃ (dL' : α → ℕ) (K' : α → Matrix (Fin N) (Fin N) 𝓐) (dC' : C → ℕ)
+      (u' : C → Fin N → 𝓐), (∀ i, Cl (dL' i) (K' i)) ∧ (∀ β, Q (dC' β) (u' β)) ∧
+      (∀ i, i ≠ i₀ → ∀ x₀ t, f x₀ t (ι i) =
+        factor K' (v t.2) u' t.1 (Sum.elim t.1 t.2 ∘ σ₀) i) ∧
+      (∀ i, i ≠ i₀ → Sum.elim dL' (Sum.elim dA dC') i = deg (ι i)) ∧
+      Sum.elim dL' (Sum.elim dA dC') i₀ = deg (ι i₀) + dL none ∧
+      ∀ t : (α → Fin N) × (R → Fin N), ∑ x₀, f x₀ t (ι i₀) * f x₀ t (.inl none) -
+        factor K' (v t.2) u' t.1 (Sum.elim t.1 t.2 ∘ σ₀) i₀ ∈
+          S.fewer (deg (ι i₀) + dL none) := by
+  classical
+  intro σ₀ ι f deg i₀
+  have hne : ∀ t, t ≠ t₀ → τ (some t) = some (σ₀ t) := fun t ht ↦
+    (Equiv.removeNone_some τ (Option.ne_none_iff_exists'.mp fun h ↦ ht (by
+      simpa using τ.injective (h.trans ht₀.symm)))).symm
+  have hσ₀ : τ none = some (σ₀ t₀) := (Equiv.removeNone_none τ ht₀).symm
+  have hnone : ∀ x₀ t, f x₀ t (.inl none) = K none x₀ (Sum.elim t.1 t.2 (σ₀ t₀)) :=
+    fun x₀ t ↦ by
+      change K none x₀ ((τ none).elim _ _) = _
+      rw [hσ₀]
+      rfl
+  have hl1 : ∀ x₀ t i, (.inl i : α ⊕ C) ≠ t₀ → f x₀ t (ι (.inl i)) =
+      K (some i) (t.1 i) (Sum.elim t.1 t.2 (σ₀ (.inl i))) := fun x₀ t i hi ↦ by
+    change K _ _ ((τ (some (.inl i))).elim _ _) = _
+    rw [hne _ hi]
+    rfl
+  have hl2 : ∀ x₀ t i, (.inr i : α ⊕ C) ≠ t₀ → f x₀ t (ι (.inr (.inr i))) =
+      u i (Sum.elim t.1 t.2 (σ₀ (.inr i))) := fun x₀ t i hi ↦ by
+    change u _ ((τ (some (.inr i))).elim _ _) = _
+    rw [hne _ hi]
+    rfl
+  rcases t₀ with a | β₀
+  · obtain ⟨K₁, h₁, h₂⟩ := hmul (hK (some a)) (hK none)
+    refine ⟨Function.update (dL ∘ some) a (dL (some a) + dL none),
+      Function.update (K ∘ some) a K₁, dC, u, fun i ↦ ?_, hu, ?_, ?_, by simp [i₀, deg, ι],
+      fun t ↦ ?_⟩
+    · by_cases hi : i = a
+      · subst hi
+        simpa using h₁
+      · simpa [Function.update_of_ne hi] using hK (some i)
+    · rintro (i | i | i) hi x₀ t
+      · have hi' : i ≠ a := fun h ↦ hi (by rw [h]; rfl)
+        rw [hl1 _ _ _ (by simpa using hi')]
+        simp [factor, Function.update_of_ne hi']
+      · rfl
+      · rw [hl2 _ _ _ (by simp)]
+        rfl
+    · rintro (i | i | i) hi
+      · have hi' : i ≠ a := fun h ↦ hi (by rw [h]; rfl)
+        simp [Function.update_of_ne hi', deg, ι]
+      · rfl
+      · rfl
+    · have h4 : ∀ x₀, f x₀ t (ι i₀) = K (some a) (t.1 a) x₀ := fun x₀ ↦ by
+        change K _ _ ((τ (some (.inl a))).elim _ _) = _
+        rw [ht₀]
+        rfl
+      simp only [h4, hnone]
+      have h5 := h₂ (t.1 a) (Sum.elim t.1 t.2 (σ₀ (.inl a)))
+      rw [Matrix.mul_apply] at h5
+      change _ - Function.update (K ∘ some) a K₁ a _ _ ∈ _
+      rw [Function.update_self]
+      exact h5
+  · obtain ⟨u₁, h₁, h₂⟩ := hdress (hu β₀) (hK none)
+    refine ⟨dL ∘ some, K ∘ some, Function.update dC β₀ (dC β₀ + dL none),
+      Function.update u β₀ u₁, fun i ↦ hK _, fun i ↦ ?_, ?_, ?_, Function.update_self _ _ _,
+      fun t ↦ ?_⟩
+    · by_cases hi : i = β₀
+      · subst hi
+        simpa using h₁
+      · rw [Function.update_of_ne hi, Function.update_of_ne hi]
+        exact hu i
+    · rintro (i | i | i) hi x₀ t
+      · rw [hl1 _ _ _ (by simp)]
+        rfl
+      · rfl
+      · have hi' : i ≠ β₀ := fun h ↦ hi (by rw [h]; rfl)
+        rw [hl2 _ _ _ (by simpa using hi')]
+        simp [factor, Function.update_of_ne hi']
+    · rintro (i | i | i) hi
+      · rfl
+      · rfl
+      · exact Function.update_of_ne (fun h ↦ hi (by rw [h]; rfl)) _ _
+    · have h4 : ∀ x₀, f x₀ t (ι i₀) = u β₀ x₀ := fun x₀ ↦ by
+        change u _ ((τ (some (.inr β₀))).elim _ _) = _
+        rw [ht₀]
+        rfl
+      simp only [h4, hnone]
+      change _ - Function.update u β₀ u₁ β₀ _ ∈ _
+      rw [Function.update_self]
+      exact h₂ (Sum.elim t.1 t.2 (σ₀ (.inr β₀)))
+
+private theorem sum_factor_mem_order {Cl : ℕ → Matrix (Fin N) (Fin N) 𝓐 → Prop}
+    {Q : ℕ → (Fin N → 𝓐) → Prop}
+    (hCl : ∀ {d K}, Cl d K → ∀ a b, K a b ∈ S.part false d)
+    (hQ : ∀ {d u}, Q d u → ∀ a, u a ∈ S.part true d)
+    {A C R L : Type} [Fintype R] [DecidableEq R] [Fintype (L → Fin N)] (w : (R → Fin N) → ℂ)
+    {pA : A → Bool} {dA : A → ℕ} {v : (R → Fin N) → A → 𝓐}
+    (hv : ∀ c α, v c α ∈ S.part (pA α) (dA α))
+    (σ : L ⊕ C ≃ L ⊕ R) (dL : L → ℕ) (K : L → Matrix (Fin N) (Fin N) 𝓐)
+    (dC : C → ℕ) (u : C → Fin N → 𝓐) (hK : ∀ i, Cl (dL i) (K i)) (hu : ∀ β, Q (dC β) (u β))
+    (l₀ : List (L ⊕ (A ⊕ C))) (h₀ : l₀.Nodup) (h₀' : ∀ i, i ∈ l₀)
+    (h : ∑ t : (L → Fin N) × (R → Fin N),
+      w t.2 • (l₀.map (factor K (v t.2) u t.1 (Sum.elim t.1 t.2 ∘ σ))).prod ∈
+        S.closed (l₀.map (Sum.elim dL (Sum.elim dA dC))).sum)
+    (l : List (L ⊕ (A ⊕ C))) (hl : l.Nodup) (hl' : ∀ i, i ∈ l) :
+    ∑ t : (L → Fin N) × (R → Fin N),
+      w t.2 • (l.map (factor K (v t.2) u t.1 (Sum.elim t.1 t.2 ∘ σ))).prod ∈
+        S.closed (l.map (Sum.elim dL (Sum.elim dA dC))).sum := by
+  refine S.sum_prod_mem_closed_of_perm (Sum.elim (fun _ ↦ false) (Sum.elim pA fun _ ↦ true)) _
+    ((List.perm_ext_iff_of_nodup hl h₀).mpr fun i ↦ iff_of_true (hl' i) (h₀' i))
+    (fun t : (L → Fin N) × (R → Fin N) ↦ w t.2) ?_ h
+  rintro t (i | α | β)
+  · exact hCl (hK i) _ _
+  · exact hv _ α
+  · exact hQ (hu β) _
+
+private theorem sum_factor_option_eq {α A C R : Type} [Fintype α] [DecidableEq α]
+    [Fintype R] [DecidableEq R]
+    (w : (R → Fin N) → ℂ) (v : (R → Fin N) → A → 𝓐)
+    (σ : Option α ⊕ C ≃ Option α ⊕ R) (K : Option α → Matrix (Fin N) (Fin N) 𝓐)
+    (u : C → Fin N → 𝓐) (l : List (Option α ⊕ (A ⊕ C))) :
+    let τ : Option (α ⊕ C) ≃ Option (α ⊕ R) :=
+      ((optionSum α C).symm.trans σ).trans (optionSum α R)
+    ∑ t : (Option α → Fin N) × (R → Fin N),
+      w t.2 • (l.map (factor K (v t.2) u t.1 (Sum.elim t.1 t.2 ∘ σ))).prod =
+        ∑ t : (α → Fin N) × (R → Fin N), ∑ x₀, w t.2 • (l.map (factor K (v t.2) u
+          (fun o ↦ o.elim x₀ t.1)
+          (fun j ↦ (τ (optionSum α C j)).elim x₀ (Sum.elim t.1 t.2)))).prod := by
+  intro τ
+  have hτ : ∀ j, optionSum α R (σ j) = τ (optionSum α C j) := fun j ↦ by simp [τ]
+  rw [Fintype.sum_prod_type, Fintype.sum_prod_type,
+    ← (Equiv.piOptionEquivProd (β := fun _ : Option α ↦ Fin N)).symm.sum_comp,
+    Fintype.sum_prod_type, Finset.sum_comm]
+  refine Finset.sum_congr rfl fun x _ ↦ ?_
+  rw [Finset.sum_comm]
+  refine Finset.sum_congr rfl fun c _ ↦ Finset.sum_congr rfl fun x₀ _ ↦ ?_
+  have hc : (Equiv.piOptionEquivProd (β := fun _ : Option α ↦ Fin N)).symm (x₀, x) =
+      fun o : Option α ↦ o.elim x₀ x := by
+    funext j
+    cases j <;> rfl
+  rw [hc]
+  congr 4
+  funext j
+  rw [Function.comp_apply, sumElim_eq_optionSum, hτ]
+
 /-- **Closed lines contracted with each other and with matter fields.** The column indices of the
 lines `K_i` and the indices of the multiplets `u_β` are matched by `σ` with the row indices of the
 lines and with free indices `c`. If the contractions without lines are polynomials in the loops,
@@ -102,24 +261,6 @@ theorem sum_factor_mem {Cl : ℕ → Matrix (Fin N) (Fin N) 𝓐 → Prop} {Q : 
         w t.2 • (l.map (factor K (v t.2) u t.1 (Sum.elim t.1 t.2 ∘ σ))).prod ∈
           S.closed (l.map (Sum.elim dL (Sum.elim dA dC))).sum from
     fun σ dL K dC u hK hu l hl hl' ↦ by convert H _ σ dL K dC u hK hu l hl hl'
-  -- it suffices to treat one order of the factors
-  have horder : ∀ (L : Type) [Fintype (L → Fin N)] (σ : L ⊕ C ≃ L ⊕ R) (dL : L → ℕ)
-      (K : L → Matrix (Fin N) (Fin N) 𝓐) (dC : C → ℕ) (u : C → Fin N → 𝓐),
-      (∀ i, Cl (dL i) (K i)) → (∀ β, Q (dC β) (u β)) → ∀ l₀ : List (L ⊕ (A ⊕ C)),
-      l₀.Nodup → (∀ i, i ∈ l₀) → ∑ t : (L → Fin N) × (R → Fin N),
-        w t.2 • (l₀.map (factor K (v t.2) u t.1 (Sum.elim t.1 t.2 ∘ σ))).prod ∈
-          S.closed (l₀.map (Sum.elim dL (Sum.elim dA dC))).sum →
-      ∀ l : List (L ⊕ (A ⊕ C)), l.Nodup → (∀ i, i ∈ l) → ∑ t : (L → Fin N) × (R → Fin N),
-        w t.2 • (l.map (factor K (v t.2) u t.1 (Sum.elim t.1 t.2 ∘ σ))).prod ∈
-          S.closed (l.map (Sum.elim dL (Sum.elim dA dC))).sum := by
-    intro L _ σ dL K dC u hK hu l₀ h₀ h₀' h l hl hl'
-    refine S.sum_prod_mem_closed_of_perm (Sum.elim (fun _ ↦ false) (Sum.elim pA fun _ ↦ true)) _
-      ((List.perm_ext_iff_of_nodup hl h₀).mpr fun i ↦ iff_of_true (hl' i) (h₀' i))
-      (fun t : (L → Fin N) × (R → Fin N) ↦ w t.2) ?_ h
-    rintro t (i | α | β)
-    · exact hCl (hK i) _ _
-    · exact hv _ α
-    · exact hQ (hu β) _
   refine Fintype.induction_empty_option (P := fun L _ ↦ ∀ (_ : Fintype (L → Fin N))
     (σ : L ⊕ C ≃ L ⊕ R) (dL : L → ℕ)
       (K : L → Matrix (Fin N) (Fin N) 𝓐) (dC : C → ℕ) (u : C → Fin N → 𝓐),
@@ -151,31 +292,20 @@ theorem sum_factor_mem {Cl : ℕ → Matrix (Fin N) (Fin N) 𝓐 → Prop} {Q : 
     have h := hbase (((Equiv.emptySum PEmpty C).symm.trans σ).trans (Equiv.emptySum PEmpty R)) dC u
       hu (l.map ε) (hl.map ε.injective) (fun a ↦ List.mem_map.mpr ⟨ε.symm a, hl' _, by simp⟩)
     have hx : ∀ (x : PEmpty.{1} → Fin N) (c : R → Fin N) (j : PEmpty.{1} ⊕ R),
-        Sum.elim x c j = c (Equiv.emptySum PEmpty R j) := by
-      rintro x c (j | j)
-      · exact j.elim
-      · rfl
+        Sum.elim x c j = c (Equiv.emptySum PEmpty R j) :=
+      fun _ _ j ↦ match j with | .inl j => j.elim | .inr _ => rfl
     convert h using 1
-    · rw [List.map_map]
-      congr 3
-      funext i
-      rcases i with i | i
-      · exact i.elim
-      · rfl
+    · rw [List.map_map]; congr 3
+      exact funext fun i ↦ match i with | .inl i => i.elim | .inr _ => rfl
     · rw [Fintype.sum_prod_type, Fintype.sum_unique]
       refine Finset.sum_congr rfl fun c _ ↦ ?_
-      rw [List.map_map]
-      congr 3
-      funext i
-      rcases i with i | i | i
+      rw [List.map_map]; congr 3; funext i; rcases i with i | i | i
       · exact i.elim
       · rfl
-      · simp only [factor, Function.comp_apply, hx]
-        rfl
+      · simp only [factor, Function.comp_apply, hx]; rfl
   · intro α _ ih _ σ dL K dC u hK hu
     let τ : Option (α ⊕ C) ≃ Option (α ⊕ R) :=
       ((optionSum α C).symm.trans σ).trans (optionSum α R)
-    have hτ : ∀ j, optionSum α R (σ j) = τ (optionSum α C j) := fun j ↦ by simp [τ]
     let σ₀ := Equiv.removeNone τ
     let ι : α ⊕ (A ⊕ C) → Option α ⊕ (A ⊕ C) := Sum.map some id
     have hι : Function.Injective ι := Sum.map_injective.mpr
@@ -185,21 +315,8 @@ theorem sum_factor_mem {Cl : ℕ → Matrix (Fin N) (Fin N) 𝓐 → Prop} {Q : 
         (fun j ↦ (τ (optionSum α C j)).elim x₀ (Sum.elim t.1 t.2))
     have hsum : ∀ l : List (Option α ⊕ (A ⊕ C)), ∑ t : (Option α → Fin N) × (R → Fin N),
         w t.2 • (l.map (factor K (v t.2) u t.1 (Sum.elim t.1 t.2 ∘ σ))).prod =
-          ∑ t : (α → Fin N) × (R → Fin N), ∑ x₀, w t.2 • (l.map (f x₀ t)).prod := fun l ↦ by
-      rw [Fintype.sum_prod_type, Fintype.sum_prod_type,
-        ← (Equiv.piOptionEquivProd (β := fun _ : Option α ↦ Fin N)).symm.sum_comp,
-        Fintype.sum_prod_type, Finset.sum_comm]
-      refine Finset.sum_congr rfl fun x _ ↦ ?_
-      rw [Finset.sum_comm]
-      refine Finset.sum_congr rfl fun c _ ↦ Finset.sum_congr rfl fun x₀ _ ↦ ?_
-      have hc : (Equiv.piOptionEquivProd (β := fun _ : Option α ↦ Fin N)).symm (x₀, x) =
-          fun o : Option α ↦ o.elim x₀ x := by
-        funext j
-        cases j <;> rfl
-      rw [hc]
-      congr 4
-      funext j
-      rw [Function.comp_apply, sumElim_eq_optionSum, hτ]
+          ∑ t : (α → Fin N) × (R → Fin N), ∑ x₀, w t.2 • (l.map (f x₀ t)).prod :=
+      fun l ↦ by convert sum_factor_option_eq w v σ K u l
     let deg : Option α ⊕ (A ⊕ C) → ℕ := Sum.elim dL (Sum.elim dA dC)
     have hf : ∀ x₀ t i, f x₀ t i ∈ S.fewer (deg i + 1) := by
       rintro x₀ t (i | i | i)
@@ -213,9 +330,10 @@ theorem sum_factor_mem {Cl : ℕ → Matrix (Fin N) (Fin N) 𝓐 → Prop} {Q : 
           simpa using τ.injective (h.trans h₀.symm))).symm
       have h1 := ih inferInstance σ₀ (dL ∘ some) (K ∘ some) dC u (fun a ↦ hK _) hu
         Finset.univ.toList (Finset.nodup_toList _) (by simp)
-      refine horder _ σ dL K dC u hK hu (.inl none :: Finset.univ.toList.map ι)
+      refine fun l hl hl' ↦ sum_factor_mem_order S hCl hQ w hv σ dL K dC u hK hu
+        (.inl none :: Finset.univ.toList.map ι)
         (List.nodup_cons.mpr ⟨by simp [ι], (Finset.nodup_toList _).map hι⟩)
-        (fun o ↦ by rcases o with (_ | o) | o <;> simp [ι]) ?_
+        (fun o ↦ by rcases o with (_ | o) | o <;> simp [ι]) ?_ l hl hl'
       have h2 := S.mul_mem_closed (htr (hK none)) h1
       convert h2 using 1
       · simp only [List.map_cons, List.sum_cons, List.map_map, Sum.elim_inl]
@@ -225,20 +343,13 @@ theorem sum_factor_mem {Cl : ℕ → Matrix (Fin N) (Fin N) 𝓐 → Prop} {Q : 
       · rw [hsum, Finset.mul_sum]
         refine Finset.sum_congr rfl fun t _ ↦ ?_
         have hr : ∀ x₀, f x₀ t ∘ ι = factor (K ∘ some) (v t.2) u t.1 (Sum.elim t.1 t.2 ∘ σ₀) :=
-          fun x₀ ↦ by
-            funext i
+          fun x₀ ↦ funext fun i ↦ by
             rcases i with i | i | i
-            · change K _ _ ((τ (some (.inl i))).elim _ _) = _
-              rw [hσ]
-              rfl
+            · change K _ _ ((τ (some (.inl i))).elim _ _) = _; rw [hσ]; rfl
             · rfl
-            · change u _ ((τ (some (.inr i))).elim _ _) = _
-              rw [hσ]
-              rfl
+            · change u _ ((τ (some (.inr i))).elim _ _) = _; rw [hσ]; rfl
         have h3 : ∀ x₀, f x₀ t (.inl none) = K none x₀ x₀ := fun x₀ ↦ by
-          change K none x₀ ((τ none).elim _ _) = _
-          rw [h₀]
-          rfl
+          change K none x₀ ((τ none).elim _ _) = _; rw [h₀]; rfl
         simp only [List.map_cons, List.prod_cons, List.map_map, hr, h3]
         rw [← Finset.smul_sum, ← Finset.sum_mul, mul_smul_comm]
         rfl
@@ -248,95 +359,9 @@ theorem sum_factor_mem {Cl : ℕ → Matrix (Fin N) (Fin N) 𝓐 → Prop} {Q : 
         cases j with
         | none => exact absurd hj h₀
         | some t => exact ⟨t, hj⟩
-      have hne : ∀ t, t ≠ t₀ → τ (some t) = some (σ₀ t) := fun t ht ↦
-        (Equiv.removeNone_some τ (Option.ne_none_iff_exists'.mp fun h ↦ ht (by
-          simpa using τ.injective (h.trans ht₀.symm)))).symm
-      have hσ₀ : τ none = some (σ₀ t₀) := (Equiv.removeNone_none τ ht₀).symm
       let i₀ : α ⊕ (A ⊕ C) := Sum.map id Sum.inr t₀
-      obtain ⟨dL', K', dC', u', hK', hu', hoff, hdoff, hd, hon⟩ :
-          ∃ (dL' : α → ℕ) (K' : α → Matrix (Fin N) (Fin N) 𝓐) (dC' : C → ℕ)
-            (u' : C → Fin N → 𝓐), (∀ i, Cl (dL' i) (K' i)) ∧ (∀ β, Q (dC' β) (u' β)) ∧
-            (∀ i, i ≠ i₀ → ∀ x₀ t, f x₀ t (ι i) =
-              factor K' (v t.2) u' t.1 (Sum.elim t.1 t.2 ∘ σ₀) i) ∧
-            (∀ i, i ≠ i₀ → Sum.elim dL' (Sum.elim dA dC') i = deg (ι i)) ∧
-            Sum.elim dL' (Sum.elim dA dC') i₀ = deg (ι i₀) + dL none ∧
-            ∀ t : (α → Fin N) × (R → Fin N), ∑ x₀, f x₀ t (ι i₀) * f x₀ t (.inl none) -
-              factor K' (v t.2) u' t.1 (Sum.elim t.1 t.2 ∘ σ₀) i₀ ∈
-                S.fewer (deg (ι i₀) + dL none) := by
-        have hnone : ∀ x₀ t, f x₀ t (.inl none) = K none x₀ (Sum.elim t.1 t.2 (σ₀ t₀)) :=
-          fun x₀ t ↦ by
-            change K none x₀ ((τ none).elim _ _) = _
-            rw [hσ₀]
-            rfl
-        have hl1 : ∀ x₀ t i, (.inl i : α ⊕ C) ≠ t₀ → f x₀ t (ι (.inl i)) =
-            K (some i) (t.1 i) (Sum.elim t.1 t.2 (σ₀ (.inl i))) := fun x₀ t i hi ↦ by
-          change K _ _ ((τ (some (.inl i))).elim _ _) = _
-          rw [hne _ hi]
-          rfl
-        have hl2 : ∀ x₀ t i, (.inr i : α ⊕ C) ≠ t₀ → f x₀ t (ι (.inr (.inr i))) =
-            u i (Sum.elim t.1 t.2 (σ₀ (.inr i))) := fun x₀ t i hi ↦ by
-          change u _ ((τ (some (.inr i))).elim _ _) = _
-          rw [hne _ hi]
-          rfl
-        rcases t₀ with a | β₀
-        · obtain ⟨K₁, h₁, h₂⟩ := hmul (hK (some a)) (hK none)
-          refine ⟨Function.update (dL ∘ some) a (dL (some a) + dL none),
-            Function.update (K ∘ some) a K₁, dC, u, fun i ↦ ?_, hu, ?_, ?_, by simp [i₀, deg, ι],
-            fun t ↦ ?_⟩
-          · by_cases hi : i = a
-            · subst hi
-              simpa using h₁
-            · simpa [Function.update_of_ne hi] using hK (some i)
-          · rintro (i | i | i) hi x₀ t
-            · have hi' : i ≠ a := fun h ↦ hi (by rw [h]; rfl)
-              rw [hl1 _ _ _ (by simpa using hi')]
-              simp [factor, Function.update_of_ne hi']
-            · rfl
-            · rw [hl2 _ _ _ (by simp)]
-              rfl
-          · rintro (i | i | i) hi
-            · have hi' : i ≠ a := fun h ↦ hi (by rw [h]; rfl)
-              simp [Function.update_of_ne hi', deg, ι]
-            · rfl
-            · rfl
-          · have h4 : ∀ x₀, f x₀ t (ι i₀) = K (some a) (t.1 a) x₀ := fun x₀ ↦ by
-              change K _ _ ((τ (some (.inl a))).elim _ _) = _
-              rw [ht₀]
-              rfl
-            simp only [h4, hnone]
-            have h5 := h₂ (t.1 a) (Sum.elim t.1 t.2 (σ₀ (.inl a)))
-            rw [Matrix.mul_apply] at h5
-            change _ - Function.update (K ∘ some) a K₁ a _ _ ∈ _
-            rw [Function.update_self]
-            exact h5
-        · obtain ⟨u₁, h₁, h₂⟩ := hdress (hu β₀) (hK none)
-          refine ⟨dL ∘ some, K ∘ some, Function.update dC β₀ (dC β₀ + dL none),
-            Function.update u β₀ u₁, fun i ↦ hK _, fun i ↦ ?_, ?_, ?_, Function.update_self _ _ _,
-            fun t ↦ ?_⟩
-          · by_cases hi : i = β₀
-            · subst hi
-              simpa using h₁
-            · rw [Function.update_of_ne hi, Function.update_of_ne hi]
-              exact hu i
-          · rintro (i | i | i) hi x₀ t
-            · rw [hl1 _ _ _ (by simp)]
-              rfl
-            · rfl
-            · have hi' : i ≠ β₀ := fun h ↦ hi (by rw [h]; rfl)
-              rw [hl2 _ _ _ (by simpa using hi')]
-              simp [factor, Function.update_of_ne hi']
-          · rintro (i | i | i) hi
-            · rfl
-            · rfl
-            · exact Function.update_of_ne (fun h ↦ hi (by rw [h]; rfl)) _ _
-          · have h4 : ∀ x₀, f x₀ t (ι i₀) = u β₀ x₀ := fun x₀ ↦ by
-              change u _ ((τ (some (.inr β₀))).elim _ _) = _
-              rw [ht₀]
-              rfl
-            simp only [h4, hnone]
-            change _ - Function.update u β₀ u₁ β₀ _ ∈ _
-            rw [Function.update_self]
-            exact h₂ (Sum.elim t.1 t.2 (σ₀ (.inr β₀)))
+      obtain ⟨dL', K', dC', u', hK', hu', hoff, hdoff, hd, hon⟩ :=
+        absorb_line S hmul hdress v dA τ ht₀ dL K dC u hK hu
       let r : List (α ⊕ (A ⊕ C)) := (Finset.univ.erase i₀).toList
       have hr : ∀ i ∈ r, i ≠ i₀ := fun i hi ↦ by simpa [r] using hi
       have hmem : ∀ i, i = i₀ ∨ i ∈ r := fun i ↦ by
@@ -344,9 +369,10 @@ theorem sum_factor_mem {Cl : ℕ → Matrix (Fin N) (Fin N) 𝓐 → Prop} {Q : 
       have h1 := ih inferInstance σ₀ dL' K' dC' u' hK' hu' (i₀ :: r)
         (List.nodup_cons.mpr ⟨by simp [r], Finset.nodup_toList _⟩)
         (fun i ↦ List.mem_cons.mpr (hmem i))
-      refine horder _ σ dL K dC u hK hu (ι i₀ :: .inl none :: r.map ι)
+      refine fun l hl hl' ↦ sum_factor_mem_order S hCl hQ w hv σ dL K dC u hK hu
+        (ι i₀ :: .inl none :: r.map ι)
         (List.nodup_cons.mpr ⟨?_, List.nodup_cons.mpr ⟨by simp [ι],
-          (Finset.nodup_toList _).map hι⟩⟩) (fun o ↦ ?_) ?_
+          (Finset.nodup_toList _).map hι⟩⟩) (fun o ↦ ?_) ?_ l hl hl'
       · simp only [List.mem_cons, List.mem_map, not_or, not_exists, not_and]
         exact ⟨by rcases t₀ with t₀ | t₀ <;> simp [i₀, ι], fun i hi h ↦ hr i hi (hι h)⟩
       · have : ∀ i, ι i ∈ ι i₀ :: .inl none :: r.map ι := fun i ↦ by
@@ -377,8 +403,8 @@ theorem sum_factor_mem {Cl : ℕ → Matrix (Fin N) (Fin N) 𝓐 → Prop} {Q : 
         List.map_congr_left fun i hi ↦ hoff i (hr i hi) x₀ t
       simp only [List.map_cons, List.prod_cons, List.map_map, hrest, ← mul_assoc]
       rw [← Finset.smul_sum, ← Finset.sum_mul, ← smul_sub, ← sub_mul]
-      refine Submodule.smul_mem _ _ (S.mul_mem_fewer (j := (r.map (deg ∘ ι)).sum + 1) (by omega)
-        (hon t) ?_)
+      refine Submodule.smul_mem _ _ (S.mul_mem_fewer (j := (r.map (deg ∘ ι)).sum + 1)
+        (by dsimp only [deg, ι, i₀] at *; omega) (hon t) ?_)
       rcases isEmpty_or_nonempty (Fin N) with hN | ⟨⟨x₀⟩⟩
       · rcases hmem i₀ with _ | _
         all_goals

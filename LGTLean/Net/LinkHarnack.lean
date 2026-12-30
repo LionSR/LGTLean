@@ -63,22 +63,22 @@ theorem harnack_update (ha : 0 < a)
     have := r z.1 (z.1 i)
     rw [update_eq_self] at this
     exact le_of_mul_le_mul_right (by rwa [one_mul]) (hf z.1)
-  have hi : mean i f v = mean i f z.1 := by simp [v, mean]
+  have hi : mean i f v = mean i f z.1 := by simp [v, VariableRates.mean]
   have hi' : q⁻¹ * f v ≤ mean i f z.1 :=
     mul_le_mul_of_nonneg_left (single_le_sum (f := fun g ↦ f (update z.1 i g))
       (fun _ _ ↦ (hf _).le) (mem_univ z.2)) (inv_pos.mpr hq).le
   have hj : ∑ j ∈ univ.erase i, mean j f v ≤ R * ∑ j ∈ univ.erase i, mean j f z.1 := by
     rw [mul_sum]
     refine sum_le_sum fun j hj ↦ ?_
-    rw [mean, mean, mul_left_comm, mul_sum _ _ R]
+    rw [VariableRates.mean, VariableRates.mean, mul_left_comm, mul_sum _ _ R]
     refine mul_le_mul_of_nonneg_left (sum_le_sum fun g _ ↦ ?_) (inv_pos.mpr hq).le
     rw [show update v j g = update (update z.1 j g) i z.2 from
       update_comm (mem_erase.mp hj).1.symm _ _ _]
     exact r _ _
   have h0 := (hK v).1
   have h1 := mul_le_mul_of_nonneg_left (hK z.1).2 hR.le
-  rw [op, ← add_sum_erase _ _ (mem_univ i), hi] at h0
-  rw [op, ← add_sum_erase _ _ (mem_univ i)] at h1
+  rw [op_eq, ← add_sum_erase _ _ (mem_univ i), hi] at h0
+  rw [op_eq, ← add_sum_erase _ _ (mem_univ i)] at h1
   have h2 : (R - 1) * (a / q) ≤ D + C := by
     apply le_of_mul_le_mul_right _ (hf v)
     have h3 := mul_le_mul_of_nonneg_left hi' (mul_nonneg ha.le (sub_nonneg.mpr hr))
@@ -110,10 +110,10 @@ theorem IsTop.gap_of_local_sign (hu : IsTop a U l u) (ha : 0 < a) (hD : 0 ≤ D)
   have h (y) : f y ≤ M * u y := (div_le_iff₀ (hu.pos y)).mp (hx y)
   have hμ : μ ≤ l := by
     apply le_of_mul_le_mul_right _ (show 0 < f x by rw [← he]; exact mul_pos hM (hu.pos x))
-    rw [← hf, ← he, mul_left_comm, ← hu.op_eq, op, op, ← he, mul_add, mul_left_comm M a,
-      mul_left_comm M (U x), mul_sum _ _ M]
+    rw [← hf, ← he, mul_left_comm, ← show op a U u x = l * u x from hu.op_eq x, op_eq, op_eq,
+      ← he, mul_add, mul_left_comm M a, mul_left_comm M (U x), mul_sum _ _ M]
     refine add_le_add_left (mul_le_mul_of_nonneg_left (sum_le_sum fun i _ ↦ ?_) ha.le) _
-    rw [mean, mean, mul_left_comm, mul_sum _ _ M]
+    rw [VariableRates.mean, VariableRates.mean, mul_left_comm, mul_sum _ _ M]
     exact mul_le_mul_of_nonneg_left (sum_le_sum fun _ _ ↦ h _) (by positivity)
   by_contra! hgap
   let ε := t ^ n
@@ -124,9 +124,9 @@ theorem IsTop.gap_of_local_sign (hu : IsTop a U l u) (ha : 0 < a) (hD : 0 ≤ D)
   have hFp (z) : 0 < F z := (mul_pos (mul_pos hε hM) (hu.pos _)).trans_le (hF z)
   have hK (z) : μ * F z ≤ op a U F z ∧ op a U F z ≤ (μ + C) * F z := by
     have h1 : op a U F z = (1 + ε) * M * op a U u z - op a U f z := by
-      simp only [op, mean, F, sum_sub_distrib, ← mul_sum]
+      simp only [op_eq, VariableRates.mean, F, sum_sub_distrib, ← mul_sum]
       ring
-    rw [h1, hu.op_eq, hf]
+    rw [h1, show op a U u z = l * u z from hu.op_eq z, hf]
     have h2 : (1 + ε) * (l - μ) ≤ C * ε := by
       nlinarith only [mul_le_mul_of_nonneg_right (show 1 + ε ≤ 2 by linarith)
         (sub_nonneg.mpr hμ), show l - μ < C * ε / 2 from hgap]

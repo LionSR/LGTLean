@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Reduction.PositionParity
+import LGTLean.Gauge.InterlacingCutSign
 
 /-!
 # The strings of an order of the positions as signs of an auxiliary `ℤ₂` field
@@ -23,7 +24,7 @@ There can be any number of fermion modes at a position. The statements are about
 operators are not treated in this file.
 -/
 
-open ManyBody LGT.YangMills.MatterSites
+open ManyBody LGT.Z2Chains
 
 noncomputable section
 

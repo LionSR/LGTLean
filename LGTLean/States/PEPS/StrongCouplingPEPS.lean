@@ -3,7 +3,7 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
-import LGTLean.Examples.StrongCouplingAreaLaw
+import LGTLean.Models.PureFlux.StrongCouplingAreaLaw
 import LGTLean.Models.SU2Lattice.EntropyAreaLaw
 import LGTLean.Net.HermitianNorm
 import LGTLean.States.PEPS.GappedPlanarGauge

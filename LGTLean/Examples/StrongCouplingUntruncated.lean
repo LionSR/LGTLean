@@ -3,14 +3,14 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
-import LGTLean.Examples.StrongCouplingConfinement
+import LGTLean.Models.PureFlux.StrongCouplingConfinement
 import LGTLean.Examples.ZNLimitSpectrum
 import LGTLean.Gauge.Lattices.HypercubicTorusConnected
 
 /-!
 # Mass gap and linear confinement of untruncated compact QED at strong coupling
 
-The bounds of `LGTLean/Examples/StrongCouplingConfinement.lean` for compact QED with the flux cutoff
+The bounds of `LGTLean/Models/PureFlux/StrongCouplingConfinement.lean` for compact QED with the flux cutoff
 `|l_e| ≤ M` do not depend on `M`. Here the cutoff is removed. The Kogut–Susskind Hamiltonian acts on
 the finitely supported wave functions of the integer fluxes, and its low spectrum on a sector is
 given by the min–max values `LGT.Compression.minMaxValue`, infima over trial spaces of finitely

@@ -4,8 +4,9 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Gauge.ClosedPathLinks
+import LGTLean.Gauge.PathConnectivity
 import LGTLean.Models.YangMills.FermionTerms
-import LGTLean.States.PEPS.Fermionic.ExpansionNetwork
+import LGTLean.Reduction.ProductVacuum.ClusterSign
 
 /-!
 # The graph of the links and vertices, for the networks of a lattice gauge theory with fermions
@@ -122,12 +123,12 @@ theorem isSiteConnected_networkSites [Fintype E] {plaq : P → Σ x : V, Λ.Path
   rcases i with p | e
   · refine IsSiteConnected.biUnion isSiteConnected_hopSites
       ⟨h p, fun U hU hne hUQ ↦ ?_⟩
-    obtain ⟨e, he, h1⟩ := (PEPS.isConnectedFamily_links (plaq p).2 (h p)).1.2 U hU hne hUQ
+    obtain ⟨e, he, h1⟩ := (Lattice.isConnectedFamily_links (plaq p).2 (h p)).1.2 U hU hne hUQ
     refine ⟨e, he, ?_⟩
     obtain ⟨v, hv, h2⟩ := not_disjoint_iff.1 h1
     obtain ⟨e', he', h3⟩ := mem_biUnion.1 h2
-    have h4 : ∀ {e : E}, v ∈ PEPS.linkEnds Λ e → (.inr v : E ⊕ V) ∈ hopSites Λ e := fun {e} h ↦ by
-      simp only [PEPS.linkEnds, mem_insert, mem_singleton] at h
+    have h4 : ∀ {e : E}, v ∈ Λ.linkEnds e → (.inr v : E ⊕ V) ∈ hopSites Λ e := fun {e} h ↦ by
+      simp only [Lattice.linkEnds, mem_insert, mem_singleton] at h
       rcases h with rfl | rfl <;> simp [hopSites]
     exact not_disjoint_iff.2 ⟨.inr v, h4 hv, mem_biUnion.2 ⟨e', he', h4 h3⟩⟩
   · exact isSiteConnected_hopSites e

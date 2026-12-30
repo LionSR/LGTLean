@@ -133,7 +133,7 @@ Sectors invariant under the translation, such as the target sector, are not affe
 
 ## Numerical only
 
-`scripts/stark_protection.py`, exact diagonalization, `J = 1`, `λ = 0.5`, `h = 0.54` and the coefficients
+`scripts/numerics/stark_protection.py`, exact diagonalization, `J = 1`, `λ = 0.5`, `h = 0.54` and the coefficients
 of the source.
 
 - Mean of the leaving probability over all times:

@@ -5,6 +5,7 @@ Authors: LGTLean contributors
 -/
 import LGTLean.Models.YangMills.PenaltyOperator
 import LGTLean.Models.YangMills.PlaquettePotential
+import LGTLean.Realization.HeatKernel
 import LGTLean.Reduction.TwistedPartition
 
 /-!
@@ -99,6 +100,55 @@ theorem loopPartition_eq (hb : IsLinkBasis μ hD hU T b ev o c) {Λ : Lattice V 
     loopPartition b Λ β₀ ψ lam g = loopPartition b Λ β₀ ψ' lam' g :=
   h.thermal.twistedPartition_eq h'.thermal
     (isSelfAdjoint_sum _ fun _ _ ↦ hb.isSelfAdjoint_magneticOperator _ _) h.complete h'.complete _
+
+section LinkGauge
+
+variable {Λ : Lattice V E} (hb : IsLinkBasis μ hD hU T b ev o c)
+
+omit [Fintype P] [μ.IsOpenPosMeasure] in
+include hb in
+/-- A gauge transformation is an isometry. -/
+theorem isL2Bounded_linksGauge (g : V → G) : IsL2Bounded (configBasis b V E)
+    ((system Λ (noMatter V D)).gauge g : Module.End ℂ _) 1 := fun x ↦ by
+  have hr := isMulRightInvariant_of_compactSpace μ
+  have h1 : ∀ x, ‖toL2 (configBasis b V E) x‖ = ‖toL2 (pureBasis b V E) x‖ := fun x ↦ by
+    rw [← sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _), norm_sq_toL2, norm_sq_toL2,
+      basisInner_configBasis]
+  rw [h1, h1, hb.norm_toL2_gauge, one_mul]
+
+omit [Fintype P] [μ.IsOpenPosMeasure] in
+include hb in
+/-- The matrix elements of a gauge transformation. -/
+theorem linksGaugeL2_ketL2 (g : V → G) (x y : E → κ) : linksGaugeL2 b Λ g (ketL2 y) x =
+    ∏ e, b.repr ((leftHom D (g (Λ.src e)) * rightHom D (g (Λ.dst e))) (b (y e))) (x e) := by
+  classical
+  rw [← toL2_basis_eq_ketL2 (b := configBasis b V E), linksGaugeL2,
+    extendL2_toL2 (isL2Bounded_linksGauge hb g), toL2_apply, configBasis_apply, configBasis,
+    Module.Basis.repr_reindex_apply]
+  exact repr_gauge_pureBasis b g (default, y) (default, x)
+
+omit [Fintype P] [μ.IsOpenPosMeasure] in
+include hb in
+/-- The gauge transformations of the links are isometric. -/
+theorem norm_linksGaugeL2 (g : V → G) (f : ConfigL2 E κ) : ‖linksGaugeL2 b Λ g f‖ = ‖f‖ := by
+  have hr := isMulRightInvariant_of_compactSpace μ
+  refine (denseRange_toL2 (configBasis b V E)).induction_on
+    (p := fun f ↦ ‖linksGaugeL2 b Λ g f‖ = ‖f‖) f
+    (isClosed_eq (linksGaugeL2 b Λ g).continuous.norm continuous_norm) fun x ↦ ?_
+  have h1 : ∀ x, ‖toL2 (configBasis b V E) x‖ = ‖toL2 (pureBasis b V E) x‖ := fun x ↦ by
+    rw [← sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _), norm_sq_toL2, norm_sq_toL2,
+      basisInner_configBasis]
+  rw [linksGaugeL2, extendL2_toL2 (isL2Bounded_linksGauge (Λ := Λ) hb g), h1, h1,
+    hb.norm_toL2_gauge]
+
+omit [Fintype V] [Fintype E] [DecidableEq V] [DecidableEq E] [Fintype P] in
+include hb in
+theorem summable_exp_ev [DecidableEq ι] (hT : IsColourBasis T) {s : ℝ} (hs : 0 < s) :
+    Summable fun k ↦ Real.exp (-(s * ev k)) := by
+  obtain ⟨Z, hZ⟩ := exists_sum_exp_casimir_le μ hD hU hT hs
+  exact summable_of_sum_le (fun _ ↦ (Real.exp_pos _).le) (hZ hb.haarInner_eq hb.casimir_eq)
+
+end LinkGauge
 
 end YangMills
 

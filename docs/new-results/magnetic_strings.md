@@ -180,7 +180,7 @@ repository root run
 lake build LGTLean.Models.YangMills.QuadraticStringTension \
   LGTLean.Models.YangMills.ExteriorFlux.SquareResponse \
   LGTLean.Net.QuadraticResponse
-python3 scripts/check_magnetic_strings.py
+python3 scripts/numerics/check_magnetic_strings.py
 python3 scripts/check_paper_gaps.py
 ```
 

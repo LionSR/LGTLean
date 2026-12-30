@@ -31,11 +31,17 @@ or cache-cleared worktree. Fetch and verify the prebuilt cache before any build.
 lake exe cache get
 test -f .lake/packages/mathlib/.lake/build/lib/lean/Mathlib.olean
 lake build
+lake build LGTComparator
 lake build LGTLean.Path.To.File
 
-# Check for sorrys/axioms in changed files
-rg -n "sorry|axiom" LGTLean/Path/To/File.lean || true
+# Architecture, paper-gap, citation, and integrity checks
+python3 scripts/check_import_layers.py
+python3 scripts/check_paper_gaps.py
+python3 scripts/check_citations.py
+rg -n "sorry|admit|native_decide|unsafeCast|^\s*axiom\b" LGTLean LGTLean.lean comparator/*/Solution.lean || true
 ```
+
+Standalone numerical and exact-arithmetic check scripts live in `scripts/numerics/`.
 
 QICLean and TNLean have no prebuilt cache: the modules of those libraries that
 LGTLean imports are compiled on the first build. Keep the import closure of
@@ -62,10 +68,11 @@ the layers below `States` small.
 | **Rep** | `LGTLean/Rep/` | Representations of the observable algebra, the gauge-invariant subspace, sectors, intertwiners | Gauge |
 | **Realization** | `LGTLean/Realization/` | Concrete link and matter algebras: finite groups, the flux basis of an abelian group, the representation basis of `SU(2)`, spins and hard-core bosons | Rep |
 | **Reduction** | `LGTLean/Reduction/` | Elimination of the gauge field and of the matter field, dualities, truncations | Realization |
-| **Models** | `LGTLean/Models/` | One directory for each model | Reduction |
+| **Models** | `LGTLean/Models/` | One directory for each model (no loose files directly under `Models/`) | Reduction |
 | **States** | `LGTLean/States/` | Gauge-invariant matrix product states and projected entangled pair states, the gauging map | all of the above, TNLean |
+| **Examples** | `LGTLean/Examples/` | Concrete instantiations, cross-model theorems, counterexamples, and paper-specific applications | all of the above |
 
-Imports point downward. Nothing below `States` imports TNLean. The design, the
+Imports point downward (enforced by `scripts/check_import_layers.py` in CI). Nothing below `States` imports TNLean. The design, the
 conventions (orientation, left and right translations, Gauss law) and the
 staged plan are in `docs/plan.md`; its Status section says what is done and
 what is next, and is updated in the same commit as the work.

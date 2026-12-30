@@ -3,7 +3,7 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
-import LGTLean.Reduction.SiteResolution
+import LGTLean.Net.SiteResolution
 import Mathlib.Analysis.SpecialFunctions.Exponential
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import QICLean.Analysis.FixedPoint.CompactConvexFixedPoint
@@ -57,7 +57,7 @@ system is the one of independent sites and the perturbation is diagonal in the b
 configurations, which allows the short proof above and explicit constants.
 
 The file mentions no gauge theory and belongs in QICLean, with
-`LGTLean/Reduction/GroupFourierNorm.lean` and `LGTLean/Reduction/SiteResolution.lean`; it is stated
+`LGTLean/Net/GroupFourierNorm.lean` and `LGTLean/Net/SiteResolution.lean`; it is stated
 here while its interface is unsettled.
 
 ## Main definitions

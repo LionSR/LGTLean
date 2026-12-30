@@ -82,9 +82,6 @@ theorem orthonormal_of_characters {J : Type*}
   have hs : starRingEnd ℂ (lam (-v) * χ i v) ≠ 0 := left_ne_zero_of_mul_eq_one h₂
   exact mul_left_cancel₀ hl' (mul_left_cancel₀ hs (h₂.trans h₁.symm))
 
-set_option maxHeartbeats 600000 in
--- Matching the unbounded diagonal and the plaquette sum in the two eigenvalue equations
--- requires unfolding the configuration space and its pointwise operations.
 /-- **Distinct translation characters count with multiplicity.**
 The set of allowed energies need not be an interval. -/
 theorem IsLinkBasis.IsCovariantBand.card_le_of_momenta
@@ -98,14 +95,20 @@ theorem IsLinkBasis.IsCovariantBand.card_le_of_momenta
   have ho := orthonormal_of_characters χ h.norm_phase hw
     (fun _ _ hij he ↦ (hij (χ.injective he)).elim) ht
   rw [← Set.fintypeCard_eq_ncard]
+  let d : (((Fin D → ZMod L) × Fin D) → κ) → ℂ := fun x ↦ ((∑ r, a * ev (x r) : ℝ) : ℂ)
+  let M : ConfigL2 ((Fin D → ZMod L) × Fin D) κ →L[ℂ]
+      ConfigL2 ((Fin D → ZMod L) × Fin D) κ :=
+    ∑ p : PlaquetteIndex L D,
+      hb.magneticOperator (β p.2) (hypercubicSquares L D p).2.steps
+  have hΨe : ∀ (i : Fin m) (x : ((Fin D → ZMod L) × Fin D) → κ),
+      d x * Ψ i.succ x + M (Ψ i.succ) x = (E i.succ : ℂ) * Ψ i.succ x := fun i ↦ h.eigen i.succ
+  have hwe : ∀ (j : J) (x : ((Fin D → ZMod L) × Fin D) → κ),
+      d x * w j x + M (w j) x = (e j : ℂ) * w j x := heig
   refine card_le_of_mem_span_eigen (Ψ := fun i : Fin m ↦ Ψ i.succ)
     (E := fun i : Fin m ↦ (E i.succ : ℂ))
     (s := {i : Fin m | E i.succ ∈ s})
-    (ε := fun j ↦ (e j : ℂ)) (d := fun x ↦ ((∑ r, a * ev (x r) : ℝ) : ℂ))
-    (T := ∑ p : PlaquetteIndex L D,
-      hb.magneticOperator (β p.2) (hypercubicSquares L D p).2.steps)
-    (h.orthonormal.comp _ (Fin.succ_injective m)) (fun i ↦ h.eigen i.succ)
-    ho hspan heig (fun j i hi ↦ ?_)
+    (ε := fun j ↦ (e j : ℂ)) (d := d) (T := M)
+    (h.orthonormal.comp _ (Fin.succ_injective m)) hΨe ho hspan hwe (fun j i hi ↦ ?_)
   change E i.succ ∈ s
   rw [Complex.ofReal_injective hi]
   exact hs j

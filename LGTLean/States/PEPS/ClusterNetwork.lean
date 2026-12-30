@@ -3,6 +3,7 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
+import LGTLean.Gauge.PathVertices
 import LGTLean.Net.PolymerSums
 import LGTLean.States.PEPS.GaugeInvariance
 
@@ -97,8 +98,8 @@ def clusterVertex (Λ : Lattice V E) (𝓛 : Finset (ClusterLabel E κ)) (v : V)
     (η : LocalConfig Λ.src Λ.dst (ClusterBond 𝓛) v) (_ : Unit) : ℂ :=
   if ∀ p q l, (η p).label = some l → q.val.1 ∈ l.1 → (η q).label = some l then 1 else 0
 
-/-- The two vertices of a link. -/
-def linkEnds (Λ : Lattice V E) (e : E) : Finset V := {Λ.src e, Λ.dst e}
+/-- The two vertices of a link (specialized alias for `LGT.Lattice.linkEnds`). -/
+abbrev linkEnds (Λ : Lattice V E) (e : E) : Finset V := Λ.linkEnds e
 
 section Proof
 
@@ -169,7 +170,7 @@ theorem isLabelling_of_clusterTerm_ne_zero (h𝓛 : ∀ l ∈ 𝓛, IsConnectedF
     refine h9 (mem_filter.2 ⟨h8, ?_⟩)
     have hend : ∀ e' : E, v ∈ linkEnds Λ e' →
         ∃ b, endpointVertex Λ.src Λ.dst ((e', b) : Endpoint E) = v := fun e' he' ↦ by
-      rw [linkEnds, mem_insert, mem_singleton] at he'
+      rw [linkEnds, Lattice.linkEnds, mem_insert, mem_singleton] at he'
       obtain rfl | rfl := he'
       · exact ⟨false, by simp [endpointVertex]⟩
       · exact ⟨true, by simp [endpointVertex]⟩

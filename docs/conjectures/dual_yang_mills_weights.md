@@ -6,7 +6,7 @@ and with representation labels in `d ≥ 3`.
 In three dimensions every outward boundary of a set of cubes has a strictly positive
 contracted `SU(N)` weight. See [the bounds and proofs](../new-results/dual_weight_bounds.md).
 
-| Statement | Declaration in `LGTLean/DualWeights/` |
+| Statement | Declaration in `LGTLean/Models/DualWeights/` |
 |---|---|
 | `∫ tr(UA) tr(U⁻¹B) dU = tr(AB)/N` | `integral_trace_mul_trace_inv` |
 | `∫ tr(U²) (tr U)^{N-2} dU = -1` | `integral_trace_sq` |

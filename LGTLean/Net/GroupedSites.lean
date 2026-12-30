@@ -3,10 +3,10 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
-import LGTLean.Reduction.ProductVacuum.CutNorm
 import QICLean.Analysis.Norm.BipartiteDecomposition
 import QICLean.Analysis.Norm.L2OpNormReindex
 import QICLean.ManyBody.Entropy.RegionEntropy
+import QICLean.ManyBody.Sites.CutMatrix
 import QICLean.ManyBody.Sites.Support
 
 /-!
@@ -204,14 +204,13 @@ theorem regionEntropy_groupVector (χ : EuclideanSpace ℂ (Config X)) (B : Fins
   let eA := (Equiv.ofBijective _ (ungroup_bijective (X := X) hB)).symm
   let eC := (Equiv.ofBijective _ (ungroup_bijective (X := X) (P := fun e ↦ e ∉ sitesOver pos B)
     (P' := fun v ↦ v ∉ B) fun e ↦ not_congr (hB e))).symm
-  have hM : LGT.ProductVacuum.cutMatrix B (WithLp.toLp 1 (WithLp.ofLp (groupVector pos χ))) =
-      (LGT.ProductVacuum.cutMatrix (sitesOver pos B) (WithLp.toLp 1 (WithLp.ofLp χ))).submatrix
-        eA.symm eC.symm := by
+  have hM : cutMatrix B (groupVector pos χ) =
+      (cutMatrix (sitesOver pos B) χ).submatrix eA.symm eC.symm := by
     ext a c
     exact congrArg (WithLp.ofLp χ) (groupEquiv_symm_cutEquiv_symm B a c)
   have hρ : regionState (groupVector pos χ) B =
       (regionState χ (sitesOver pos B)).submatrix eA.symm eA.symm := by
-    rw [LGT.ProductVacuum.regionState_eq_cutMatrix, LGT.ProductVacuum.regionState_eq_cutMatrix, hM,
+    rw [regionState_eq_cutMatrix_mul_conjTranspose, regionState_eq_cutMatrix_mul_conjTranspose, hM,
       conjTranspose_submatrix, submatrix_mul_equiv]
   rw [regionEntropy, regionEntropy]
   simp only [hρ]

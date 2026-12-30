@@ -59,5 +59,5 @@ Existence: a contraction for the density relative to the semicircle law and the 
 
 ## Check
 
-`scripts/check_simplicial_expansion.py`: the recursion over the integers, and the integral equation solved
+`scripts/numerics/check_simplicial_expansion.py`: the recursion over the integers, and the integral equation solved
 at `d = 200` by quadrature, where the two agree to `10⁻⁸`.

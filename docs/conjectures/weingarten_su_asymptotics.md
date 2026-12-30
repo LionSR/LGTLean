@@ -56,4 +56,4 @@ the product is `1 + O(1/N)`, and `Σ_λ d(λ) χ_λ(σ) = r! δ_{σ,1}`.
 
 ## Numerical check
 
-`scripts/check_weingarten_su.py`, exact arithmetic from the definition for `r ≤ 2`, `q ≤ 3`, `N ≤ 16`.
+`scripts/numerics/check_weingarten_su.py`, exact arithmetic from the definition for `r ≤ 2`, `q ≤ 3`, `N ≤ 16`.

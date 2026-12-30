@@ -249,39 +249,204 @@ theorem sum_first (hN : 2 ≤ N) (l : List (Choices T)) (hlen : 2 * l.length = F
   simp_rw [hv]
   rw [sum_constraints, hl l, hlen, pow_add]
 
-/-- Branch only where the second smoothing exists. -/
-def check : List (Choices T) → List (Channel T) → Bool
-  | [], acc => positiveCoeffs (contract acc [])
-  | x :: l, acc =>
-      check l (acc ++ [.fixed x.first]) &&
-      match x.other with
-      | none => true
-      | some b => check l (acc ++ [.traceless x.first b])
+/-- Binary decision tree of channel polynomials computed bottom-up, avoiding repeated `nullity`
+evaluations across traceless channels. -/
+inductive PolyTree
+  | leaf (p : List ℤ)
+  | branch (first traceless : PolyTree)
+
+/-- Combine two trees of the same shape leafwise. -/
+def PolyTree.zipWith (f : List ℤ → List ℤ → List ℤ) : PolyTree → PolyTree → PolyTree
+  | .leaf p, .leaf q => .leaf (f p q)
+  | .branch l₁ r₁, .branch l₂ r₂ => .branch (zipWith f l₁ l₂) (zipWith f r₁ r₂)
+  | t, _ => t
+
+/-- Check a predicate on every leaf of a tree. -/
+def PolyTree.all (P : List ℤ → Bool) : PolyTree → Bool
+  | .leaf p => P p
+  | .branch l r => all P l && all P r
+
+/-- Look up the polynomial selected by channel bits `bs` along `l`. -/
+def PolyTree.get {T : Type} : List (Choices T) → List Bool → PolyTree → List ℤ
+  | [], _, .leaf p => p
+  | x :: l, b :: bs, t =>
+    match x.other, t with
+    | some _, .branch t₁ t₂ => if b then t₂.get l bs else t₁.get l bs
+    | _, t => t.get l bs
+  | _, _, .leaf p => p
+  | _, _, .branch _ _ => []
+
+/-- Shape invariant matching a `PolyTree` to a list of choices. -/
+inductive PolyTree.HasShape {T : Type} : List (Choices T) → PolyTree → Prop
+  | nil (p : List ℤ) : HasShape [] (.leaf p)
+  | single {x : Choices T} {l : List (Choices T)} {t : PolyTree}
+      (hx : x.other = none) (ht : HasShape l t) : HasShape (x :: l) t
+  | split {x : Choices T} {b : Matching T} {l : List (Choices T)} {t₁ t₂ : PolyTree}
+      (hx : x.other = some b) (h₁ : HasShape l t₁) (h₂ : HasShape l t₂) :
+      HasShape (x :: l) (.branch t₁ t₂)
+
+theorem PolyTree.zipWith_hasShape {T : Type} {f : List ℤ → List ℤ → List ℤ}
+    {l : List (Choices T)} {t₁ t₂ : PolyTree}
+    (h₁ : t₁.HasShape l) (h₂ : t₂.HasShape l) : (t₁.zipWith f t₂).HasShape l := by
+  induction h₁ generalizing t₂ with
+  | nil p =>
+    cases h₂ with
+    | nil q => exact .nil _
+  | single hx _ ih =>
+    cases h₂ with
+    | single _ h₂' => exact .single hx (ih h₂')
+    | split hx' => simp [hx] at hx'
+  | split hx _ _ ih₁ ih₂ =>
+    cases h₂ with
+    | single hx' => simp [hx] at hx'
+    | split _ h₂₁ h₂₂ => exact .split hx (ih₁ h₂₁) (ih₂ h₂₂)
+
+theorem PolyTree.get_zipWith {T : Type} {f : List ℤ → List ℤ → List ℤ}
+    {l : List (Choices T)} {t₁ t₂ : PolyTree}
+    (h₁ : t₁.HasShape l) (h₂ : t₂.HasShape l) {bs : List Bool} (hbs : bs.length = l.length) :
+    (t₁.zipWith f t₂).get l bs = f (t₁.get l bs) (t₂.get l bs) := by
+  induction h₁ generalizing t₂ bs with
+  | nil p =>
+    cases h₂ with
+    | nil q =>
+      cases bs <;> rfl
+  | single hx _ ih =>
+    cases bs with
+    | nil => simp at hbs
+    | cons b bs =>
+      cases h₂ with
+      | single _ h₂' =>
+        simp only [PolyTree.get, hx]
+        exact ih h₂' (by simpa using hbs)
+      | split hx' => simp [hx] at hx'
+  | split hx _ _ ih₁ ih₂ =>
+    cases bs with
+    | nil => simp at hbs
+    | cons b bs =>
+      cases h₂ with
+      | single hx' => simp [hx] at hx'
+      | split _ h₂₁ h₂₂ =>
+        cases b <;> simp only [PolyTree.zipWith, PolyTree.get, hx, Bool.false_eq_true, ↓reduceIte]
+        · exact ih₁ h₂₁ (by simpa using hbs)
+        · exact ih₂ h₂₂ (by simpa using hbs)
+
+theorem PolyTree.all_get {T : Type} {P : List ℤ → Bool} {l : List (Choices T)} {t : PolyTree}
+    (ht : t.HasShape l) {bs : List Bool} (hbs : bs.length = l.length) (ha : t.all P = true) :
+    P (t.get l bs) = true := by
+  induction ht generalizing bs with
+  | nil p => simpa [PolyTree.all, PolyTree.get] using ha
+  | single hx _ ih =>
+    cases bs with
+    | nil => simp at hbs
+    | cons b bs =>
+      simp only [PolyTree.get, hx]
+      exact ih (by simpa using hbs) ha
+  | split hx _ _ ih₁ ih₂ =>
+    cases bs with
+    | nil => simp at hbs
+    | cons b bs =>
+      simp only [PolyTree.all, Bool.and_eq_true] at ha
+      cases b <;> simp only [PolyTree.get, hx, Bool.false_eq_true, ↓reduceIte]
+      · exact ih₁ (by simpa using hbs) ha.1
+      · exact ih₂ (by simpa using hbs) ha.2
+
+/-- Compute all channel polynomials bottom-up with at most `2^k` `nullity` evaluations. -/
+def allPolys : List (Choices T) → List (Edge T) → PolyTree
+  | [], es => .leaf (monomial (nullity es))
+  | x :: l, es =>
+    let t₁ := allPolys l (x.first.1 :: x.first.2 :: es)
+    match x.other with
+    | none => t₁
+    | some b =>
+      let t₂ := allPolys l (b.1 :: b.2 :: es)
+      .branch t₁ (PolyTree.zipWith (fun p₁ p₂ ↦ diff (timesN p₂) p₁) t₁ t₂)
 
 omit [Fintype T] in
-theorem check_sound {ι : Type} (f : ι → Choices T) (s : ι → Bool) (l : List ι)
-    (acc : List (Channel T)) (hc : check (l.map f) acc) :
-    positiveCoeffs (contract (acc ++ l.map (fun i ↦ (f i).choose (s i))) []) := by
-  induction l generalizing acc with
-  | nil => simpa only [List.map_nil, List.append_nil, check] using hc
-  | cons i l ih =>
-    rw [List.map_cons, check, Bool.and_eq_true] at hc
-    rw [List.map_cons, ← List.singleton_append, ← List.append_assoc]
-    apply ih
-    unfold Choices.choose
-    cases h : (f i).other <;> cases s i <;> simp only [h] at hc ⊢
-    · exact hc.1
-    · exact hc.1
-    · exact hc.1
-    · exact hc.2
+theorem allPolys_hasShape (l : List (Choices T)) (es : List (Edge T)) :
+    (allPolys l es).HasShape l := by
+  induction l generalizing es with
+  | nil => exact .nil _
+  | cons x l ih =>
+    unfold allPolys
+    cases hx : x.other with
+    | none => exact .single hx (ih _)
+    | some b => exact .split hx (ih _) (PolyTree.zipWith_hasShape (ih _) (ih _))
+
+theorem eval_get_allPolys (hN : 2 ≤ N) (l : List (Choices T)) (bs : List Bool)
+    (hbs : bs.length = l.length) (es : List (Edge T))
+    (hlen : 2 * l.length + es.length = Fintype.card T) :
+    eval N ((allPolys l es).get l bs) =
+      ∑ c : T → Fin N, (List.zipWith (fun x b ↦ value c (x.choose b)) l bs).prod *
+        constraints c es := by
+  induction l generalizing bs es with
+  | nil =>
+    cases bs with
+    | nil =>
+      have h : es.length = Fintype.card T := by simpa using hlen
+      simp only [allPolys, PolyTree.get, eval_monomial, List.zipWith_nil_left, List.prod_nil,
+        one_mul]
+      have hn : (N : ℂ) ≠ 0 := by exact_mod_cast (show N ≠ 0 by omega)
+      refine mul_left_cancel₀ (pow_ne_zero es.length hn) ?_
+      rw [sum_constraints, h, pow_add]
+    | cons _ _ => simp at hbs
+  | cons x l ih =>
+    cases bs with
+    | nil => simp at hbs
+    | cons b bs =>
+      have hbs' : bs.length = l.length := by simpa using hbs
+      have hlen' : 2 * l.length + (es.length + 2) = Fintype.card T := by
+        simp only [List.length_cons] at hlen; omega
+      have hstep (m : Matching T) :
+          eval N ((allPolys l (m.1 :: m.2 :: es)).get l bs) =
+            ∑ c : T → Fin N, matchingValue c m *
+              (List.zipWith (fun x b ↦ value c (x.choose b)) l bs).prod * constraints c es := by
+        rw [ih bs hbs' (m.1 :: m.2 :: es) (by simp only [List.length_cons] at hlen ⊢; omega)]
+        refine sum_congr rfl fun c _ ↦ ?_
+        simp only [matchingValue, constraints, List.map_cons, List.prod_cons]
+        ring
+      unfold allPolys
+      cases hx : x.other with
+      | none =>
+        have hch : x.choose b = .fixed x.first := by simp [Choices.choose, hx]
+        have hv (c : T → Fin N) : value c (.fixed x.first) = matchingValue c x.first := rfl
+        simp only [PolyTree.get, hx, List.zipWith_cons_cons, List.prod_cons, hch, hv]
+        exact hstep x.first
+      | some m =>
+        cases b with
+        | false =>
+          have hch : x.choose false = .fixed x.first := by simp [Choices.choose, hx]
+          have hv (c : T → Fin N) : value c (.fixed x.first) = matchingValue c x.first := rfl
+          simp only [PolyTree.get, hx, Bool.false_eq_true, ↓reduceIte, List.zipWith_cons_cons,
+            List.prod_cons, hch, hv]
+          exact hstep x.first
+        | true =>
+          have hch : x.choose true = .traceless x.first m := by simp [Choices.choose, hx]
+          have hv (c : T → Fin N) :
+              value c (.traceless x.first m) = N * matchingValue c m - matchingValue c x.first :=
+            rfl
+          simp only [PolyTree.get, hx, ↓reduceIte, List.zipWith_cons_cons, List.prod_cons, hch, hv]
+          rw [PolyTree.get_zipWith (allPolys_hasShape l _) (allPolys_hasShape l _) hbs',
+            eval_diff, eval_timesN, hstep x.first, hstep m, mul_sum, ← sum_sub_distrib]
+          refine sum_congr rfl fun c _ ↦ ?_
+          ring
+
+/-- Branch bottom-up across all smoothings and verify nonnegative coefficients in `N - 2`. -/
+def check (l : List (Choices T)) (_acc : List (Channel T) := []) : Bool :=
+  (allPolys l []).all positiveCoeffs
 
 /-- A certificate for one vertex covers every choice of channels and every `N ≥ 2`. -/
 theorem sum_nonneg_of_check (hN : 2 ≤ N) {ι : Type} (f : ι → Choices T) (s : ι → Bool)
     (l : List ι) (hlen : 2 * l.length = Fintype.card T) (hc : check (l.map f) []) :
     0 ≤ ∑ c : T → Fin N, (l.map (fun i ↦ value c ((f i).choose (s i)))).prod := by
-  have h := eval_nonneg hN (check_sound f s l [] hc)
-  rw [eval_contract hN _ _ (by simpa using hlen)] at h
-  simpa only [List.nil_append, List.map_map, constraints, List.map_nil, List.prod_nil,
-    mul_one, Function.comp_def] using h
+  have h := eval_nonneg hN (PolyTree.all_get (allPolys_hasShape (l.map f) [])
+    (bs := l.map s) (by simp) hc)
+  rw [eval_get_allPolys hN (l.map f) (l.map s) (by simp) [] (by simpa using hlen)] at h
+  have hzip (c : T → Fin N) :
+      List.zipWith (fun x b ↦ value c (x.choose b)) (l.map f) (l.map s) =
+        l.map (fun i ↦ value c ((f i).choose (s i))) := by
+    induction l with
+    | nil => rfl
+    | cons i l ih => simp [ih]
+  simpa only [hzip, constraints, List.map_nil, List.prod_nil, mul_one] using h
 
 end LGT.LoopPolynomial

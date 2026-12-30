@@ -41,6 +41,7 @@ what to read first, the theorems to prove next and an open problem. Agents start
 
 | Layer | Directory | Content | May import |
 |-------|-----------|---------|------------|
+| **Tau Ceti copies** | `LGTLean/TauCeti/` | Files copied from Tau Ceti until LGTLean can require it (the Clebsch–Gordan coefficients of `SU(2)`) | Mathlib, each other |
 | **Net** | `LGTLean/Net/` | Nets of local algebras (`ManyBody.LocalNet`), interactions on them, commuting site algebras (`ManyBody.SiteAlgebras`), the net of matrix algebras | Mathlib, QICLean |
 | **Gauge** | `LGTLean/Gauge/` | Lattices, link and matter structures, the gauge group and its action, Wilson lines, the Kogut–Susskind interaction, gauge invariance | Net |
 | **Rep** | `LGTLean/Rep/` | Representations of the observable algebra, the gauge-invariant subspace, sectors, intertwiners | Gauge |
@@ -48,10 +49,12 @@ what to read first, the theorems to prove next and an open problem. Agents start
 | **Reduction** | `LGTLean/Reduction/` | Elimination of the gauge field and of the matter field, dualities, truncations | Realization |
 | **Models** | `LGTLean/Models/` | One directory for each model | Reduction |
 | **States** | `LGTLean/States/` | Gauge-invariant matrix product states and projected entangled pair states, the gauging map | all of the above, TNLean |
+| **Examples** | `LGTLean/Examples/` | Concrete instantiations, cross-model theorems, counterexamples, and paper-specific applications | all of the above |
 
-Only `Net` and `States` may import QICLean and TNLean modules directly;
-nothing below `States` imports TNLean. `Net` mentions no gauge theory and is
-meant to move to QICLean once its interface is settled.
+Imports point downward and are checked by `scripts/check_import_layers.py`.
+Nothing below `States` imports TNLean; layers below `States` may import QICLean
+directly while keeping their import closure small. `Net` mentions no gauge
+theory and is meant to move to QICLean once its interface is settled.
 
 The architecture, the conventions, the staged plan with its sources and the
 current status are in [`docs/plan.md`](docs/plan.md). A thematic index of new

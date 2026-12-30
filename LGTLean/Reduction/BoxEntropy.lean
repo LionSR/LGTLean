@@ -3,6 +3,7 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
+import LGTLean.Net.ControlledEntropy
 import LGTLean.Net.EntanglementEntropy
 import LGTLean.Net.SiteProducts
 import LGTLean.Reduction.GroundStateBox
@@ -701,6 +702,41 @@ theorem regionEntropy_boxState_le {Ω : ℓ²(E → κ, ℂ)} (hΩ : ‖Ω‖ = 
   have h2 : 0 ≤ regionEntropy (boxState Ω s) B := regionEntropy_nonneg (norm_boxState hΩ h) _
   have h3 : 1 / 4 ≤ ‖cut (Set.range (boxConfig s)) Ω‖ ^ 2 := by nlinarith
   nlinarith
+
+/-- The finite sections of the coefficients of a unit vector have norm at most one. -/
+theorem sum_norm_sq_splitMatrix_le {𝔼 X : Type*} [DecidableEq 𝔼] {Ω : ConfigL2 𝔼 X}
+    (hΩ : ‖Ω‖ = 1) (S : Finset 𝔼)
+    (t : Finset ({e // e ∈ S} → X)) (t' : Finset ({e // e ∉ S} → X)) :
+    ∑ x ∈ t, ∑ y ∈ t', ‖splitMatrix Ω S x y‖ ^ 2 ≤ 1 := by
+  classical
+  let g : ({e // e ∈ S} → X) × ({e // e ∉ S} → X) → 𝔼 → X :=
+    fun q e ↦ if h : e ∈ S then q.1 ⟨e, h⟩ else q.2 ⟨e, h⟩
+  have hg : Function.Injective g := fun q q' h ↦ by
+    refine Prod.ext (funext fun e ↦ ?_) (funext fun e ↦ ?_)
+    · simpa only [g, dite_eq_left e.property] using congrFun h e
+    · simpa only [g, dite_eq_right e.property] using congrFun h e
+  have h1 : Summable fun k ↦ ‖Ω k‖ ^ 2 := memℓp_two_iff.1 (lp.memℓp Ω)
+  have h2 : ∑' k, ‖Ω k‖ ^ 2 = 1 := by
+    rw [tsum_norm_sq, hΩ, one_pow]
+  rw [← Finset.sum_product', ← h2]
+  calc ∑ q ∈ t ×ˢ t', ‖splitMatrix Ω S q.1 q.2‖ ^ 2 =
+        ∑ k ∈ (t ×ˢ t').map ⟨g, hg⟩, ‖Ω k‖ ^ 2 := by rw [Finset.sum_map]; rfl
+    _ ≤ _ := h1.sum_le_tsum _ fun _ _ ↦ sq_nonneg _
+
+/-- Multiplication with contractions that depend on one side only does not increase the entropy. -/
+theorem configEntropy_le_of_sign {𝔼 X : Type*} [DecidableEq 𝔼]
+    {Ω Ω' : (𝔼 → X) → ℂ} {S : Finset 𝔼}
+    (hΩ : ∀ (s : Finset ({e // e ∈ S} → X)) (s' : Finset ({e // e ∉ S} → X)),
+      ∑ x ∈ s, ∑ y ∈ s', ‖splitMatrix Ω S x y‖ ^ 2 ≤ 1)
+    {u : ({e // e ∈ S} → X) → ℂ} {w : ({e // e ∉ S} → X) → ℂ} (hu : ∀ x, ‖u x‖ ≤ 1)
+    (hw : ∀ y, ‖w y‖ ≤ 1) (h : ∀ x y, splitMatrix Ω' S x y = u x * w y * splitMatrix Ω S x y) :
+    configEntropy Ω' S ≤ configEntropy Ω S := by
+  have h1 := SiteEntropy.entanglementEntropy_controlled_le hΩ (fun _ ↦ ()) (fun _ ↦ ())
+    (u := fun x _ ↦ u x) (v := fun y _ ↦ w y) (fun x _ ↦ hu x) fun y _ ↦ hw y
+  have h2 : splitMatrix Ω' S = fun x y ↦ u x * (w y * splitMatrix Ω S x y) :=
+    funext fun x ↦ funext fun y ↦ by rw [h, mul_assoc]
+  rw [Fintype.card_unit, Nat.cast_one, Real.log_one, add_zero, ENNReal.ofReal_zero, add_zero] at h1
+  rwa [configEntropy, h2]
 
 end BoxEntropy
 

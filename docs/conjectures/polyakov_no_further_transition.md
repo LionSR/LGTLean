@@ -106,7 +106,7 @@ Let `K ∈ (0,1)` be the parameter of `Φ`, `AB = K(1/(1+K) + u/(1−K))²`, and
 
 ## Numerical check
 
-`scripts/check_polyakov_mean_field.py`: the start of the density at the critical surface, the
+`scripts/numerics/check_polyakov_mean_field.py`: the start of the density at the critical surface, the
 monotonicity of `μ(u)`, the formula for `dμ/du` and `∂F/∂μ = u`, for `b` up to `0.99`.
-`scripts/check_polyakov_lattice.py`: two sites with exact moments, for the statements on the lattice
+`scripts/numerics/check_polyakov_lattice.py`: two sites with exact moments, for the statements on the lattice
 model.

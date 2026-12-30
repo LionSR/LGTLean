@@ -3,6 +3,7 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
+import LGTLean.Gauge.PathConnectivity
 import LGTLean.Net.ClusterCounting
 import LGTLean.Reduction.ProductVacuum.PolymerExpansion
 import LGTLean.States.PEPS.ClusterNetwork
@@ -39,25 +40,9 @@ section Paths
 variable {V E : Type*} [DecidableEq V] [DecidableEq E] {Λ : Lattice V E}
 
 /-- The links of a path are connected through vertices, and the path starts at one of them. -/
-theorem isConnectedFamily_links : ∀ {x y : V} (p : Λ.Path x y), p.links.Nonempty →
-    IsConnectedFamily (linkEnds Λ) p.links ∧ x ∈ p.links.biUnion (linkEnds Λ)
-  | _, _, .nil _, h => absurd h (by simp [Lattice.Path.links])
-  | _, _, .forward e p, _ => by
-    have hx : Λ.src e ∈ linkEnds Λ e := by simp [linkEnds]
-    refine ⟨?_, mem_biUnion.2 ⟨e, mem_insert_self _ _, hx⟩⟩
-    by_cases hp : p.links.Nonempty
-    · obtain ⟨h1, h2⟩ := isConnectedFamily_links p hp
-      exact h1.insert (not_disjoint_iff.2 ⟨Λ.dst e, by simp [linkEnds], h2⟩)
-    · rw [Lattice.Path.links, not_nonempty_iff_eq_empty.1 hp, insert_empty_eq]
-      exact isConnectedFamily_singleton _ e
-  | _, _, .backward e p, _ => by
-    have hx : Λ.dst e ∈ linkEnds Λ e := by simp [linkEnds]
-    refine ⟨?_, mem_biUnion.2 ⟨e, mem_insert_self _ _, hx⟩⟩
-    by_cases hp : p.links.Nonempty
-    · obtain ⟨h1, h2⟩ := isConnectedFamily_links p hp
-      exact h1.insert (not_disjoint_iff.2 ⟨Λ.src e, by simp [linkEnds], h2⟩)
-    · rw [Lattice.Path.links, not_nonempty_iff_eq_empty.1 hp, insert_empty_eq]
-      exact isConnectedFamily_singleton _ e
+theorem isConnectedFamily_links {x y : V} (p : Λ.Path x y) (hp : p.links.Nonempty) :
+    IsConnectedFamily (linkEnds Λ) p.links ∧ x ∈ p.links.biUnion (linkEnds Λ) :=
+  Lattice.isConnectedFamily_links p hp
 
 /-- The union of the supports of a connected set of terms is a connected set of links. -/
 theorem isConnectedFamily_biUnion_links {ι : Type*} [DecidableEq ι] {S : ι → Finset E}
@@ -68,7 +53,7 @@ theorem isConnectedFamily_biUnion_links {ι : Type*} [DecidableEq ι] {S : ι �
   obtain ⟨i, hi, h1⟩ := hQ.2 U hU hne hUQ
   obtain ⟨e, he, h2⟩ := not_disjoint_iff.1 h1
   obtain ⟨j, hj, h3⟩ := mem_biUnion.1 h2
-  have hx : Λ.src e ∈ linkEnds Λ e := by simp [linkEnds]
+  have hx : Λ.src e ∈ linkEnds Λ e := by simp [linkEnds, Lattice.linkEnds]
   exact ⟨i, hi, not_disjoint_iff.2 ⟨Λ.src e, mem_biUnion.2 ⟨e, he, hx⟩,
     mem_biUnion.2 ⟨j, hj, mem_biUnion.2 ⟨e, h3, hx⟩⟩⟩⟩
 

@@ -106,7 +106,7 @@ Fock-space operators is taken. The isomorphisms are of Lie algebras, not of grou
 
 ## Numerical check
 
-`scripts/check_onsager_flavor.py 5` computes the dimensions for d≤5: whole algebra 2, 6, 16,
+`scripts/numerics/check_onsager_flavor.py 5` computes the dimensions for d≤5: whole algebra 2, 6, 16,
 36, 72; commutators of the Q_g 2, 6, 15, 36, 72; single shifts 2, 4, 7, 11, 16; table 2, 4,
 8, 16, 32. The charges of the table above for d ≤ 4, built from their
 definitions, commute with Q_0 and both span and generate 2, 4, 8 and 16 dimensions.

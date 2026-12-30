@@ -43,7 +43,7 @@ of the multiplicity space of `μ`.
 
 ## Check
 
-`scripts/check_iz_pair_correlator.py`: both sides are equal as exact rational numbers at one rational point for each `N`, degree by
+`scripts/numerics/check_iz_pair_correlator.py`: both sides are equal as exact rational numbers at one rational point for each `N`, degree by
 degree: `|λ| ≤ 6` for `N = 2, 3` and `|λ| ≤ 5` for `N = 4`. The case `λ = (3,2,1)`, `N = 3`, with three removable boxes, is included;
 the source has no check with three boxes.
 

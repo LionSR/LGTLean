@@ -3,7 +3,8 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
-import LGTLean.Net.BoxHomology
+import Mathlib.Algebra.BigOperators.Intervals
+import Mathlib.Data.Int.Interval
 import Mathlib.Tactic.Abel
 
 /-!
@@ -21,16 +22,31 @@ by its lowest vertex and its normal direction, and a box is a product of three i
 * `LGT.OrientedBox.exists_volume_interior`: a surface whose boundary is in the surface of the box
   can be changed by a volume such that it is in the surface of the box.
 
-No field is needed. `LGTLean/Net/BoxHomology.lean` has the same statements modulo two, where the
-signs do not matter; the two files are not yet unified. The proofs push a chain down in one
-direction after the other. The statements mention no gauge theory; the file moves to QICLean.
+No field is needed. `LGTLean/Net/BoxHomology.lean` specializes this canonical development to
+`A = ZMod 2`. The proofs push a chain down in one direction after the other. The statements mention
+no gauge theory; the file moves to QICLean.
 -/
 
-open Finset LGT.Box
+open Finset
 
 noncomputable section
 
 namespace LGT
+
+namespace Box
+
+/-- A box, the product of the intervals `[a, a']`, `[b, b']` and `[c, c']`. -/
+structure Region where
+  a : ℤ
+  a' : ℤ
+  b : ℤ
+  b' : ℤ
+  c : ℤ
+  c' : ℤ
+
+end Box
+
+open LGT.Box
 
 namespace OrientedBox
 

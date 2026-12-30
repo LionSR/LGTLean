@@ -3,7 +3,9 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
-import LGTLean.Reduction.QubitFieldGap
+import LGTLean.Net.RealRotation
+import Mathlib.Data.Matrix.Mul
+import Mathlib.Tactic.LinearCombination
 
 /-!
 # The gap of a sum of two operators of rank one
@@ -114,7 +116,9 @@ theorem exists_gap_two_rankOne {A B : n → ℝ} {a h m : ℝ} (hA : A ⬝ᵥ A 
     rw [hN1]
     rcases hs0.eq_or_lt with h0 | h0
     · refine ⟨0, ?_⟩
-      have h1 : W = 0 := dotProduct_self_eq_zero.1 (hWW.trans h0.symm)
+      have h1 : W = 0 := funext fun i ↦ mul_self_eq_zero.1 <|
+        (Finset.sum_eq_zero_iff_of_nonneg fun j _ ↦ mul_self_nonneg (W j)).1
+          (hWW.trans h0.symm) i (Finset.mem_univ i)
       rw [hN, ← h0, h1]
       simp
     · refine ⟨(√s)⁻¹ • N, ?_⟩

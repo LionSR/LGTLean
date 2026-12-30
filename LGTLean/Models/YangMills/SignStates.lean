@@ -145,12 +145,7 @@ theorem apply_addBits_of_mem_flatSubspace {φ : ConfigL2 (E ⊕ V) ((κ × Bool)
   rw [← inner_ketL2, ← h1, ← ContinuousLinearMap.adjoint_inner_right,
     adjoint_extendL2 zero_le_one hb ha, hφ p, inner_ketL2]
 
-variable (Λ) in
-/-- **Every closed set of links is a sum of plaquettes**: a function of the sets of links that does
-not change if a plaquette is added does not change if a closed set is added. -/
-def IsFilledBy (plaq : P → Σ x : V, Λ.Path x x) : Prop :=
-  ∀ φ : (E → Bool) → ℂ, (∀ p ε, φ (addBits ε (pathBits (plaq p).2)) = φ ε) →
-    ∀ ε ζ, (∀ v, vertexSign Λ ζ v = 1) → φ (addBits ε ζ) = φ ε
+export Z2Chains (IsFilledBy)
 
 /-! ### The Gauss law -/
 

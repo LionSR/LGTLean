@@ -1363,7 +1363,7 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
 
 - [x] `Examples/Z2Square.lean`, `Examples/D3.lean`, `Examples/U1Square.lean`,
   `Examples/ZNSquare.lean`
-- [x] `Examples/SU2Half.lean`: the `SU(2)` link truncated at `J_max = ½` (1409.3085 lines
+- [x] `Realization/SU2Half.lean`: the `SU(2)` link truncated at `J_max = ½` (1409.3085 lines
   680–748) is a gauge link for any representation with values of determinant one;
   `Tr(U†U) = 2 − (3/2) P_{½}`; not invertible
 - [x] `Examples/Z2GaugeHiggs.lean`: the `ℤ₂` gauge–Higgs model of 1407.1025 on any finite graph;
@@ -1458,10 +1458,10 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
 - [x] the local symmetry of `ψ_{AB}` for the `D₁₀` tensors (`LGT.D10.local_symmetry`), from
   `States/GaussLaw.lean`
 - [x] the review of Zohar, Cirac and Reznik (arXiv:1503.02312; notes in
-  `docs/sources/1503.02312.md`): `Examples/ZNClock.lean`, `Examples/SpinGauge.lean` (with
+  `docs/sources/1503.02312.md`): `Models/PureFlux/ZNClock.lean`, `Examples/SpinGauge.lean` (with
   `AbelianFlux.weightedLink`, of which `cutoffLink` is now an instance),
   `Examples/SchwingerBosons.lean`, `Examples/SU2HalfHyperfine.lean` (with the paper-gap note
-  `zcr16_hyperfine_hint_normalization.tex`), `Examples/SU2HalfGenerators.lean`,
+  `zcr16_hyperfine_hint_normalization.tex`), `Realization/SU2HalfGenerators.lean`,
   `Gauge/FluxTube.lean` and `Examples/StrongCouplingU1.lean` (the strong-coupling flux tube and
   its minimality), `Examples/SumGaussLaw.lean`
 - [x] the prepotential link `U = U_L U_R` of `SU(2)` (`Realization/Boson.lean`,
@@ -2160,7 +2160,7 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   `Λ.sum Λ.reverse`, used for finite groups; `Matter.chargeMatrix` is in `Gauge/Matter.lean`,
   `SU2Fermion.siteBasis` in `Realization/SU2Fermion.lean`
 - [x] the large-`N` limit of the `ℤ_N` theory on flux windows (1503.02312 lines 856–868,
-  `Examples/ZNLimit.lean`): with the scaling `λ = g²/δ²` the source leaves unstated, the
+  `Models/PureFlux/ZNLimit.lean`): with the scaling `λ = g²/δ²` the source leaves unstated, the
   compressions of `H_N + λ|E|` and `H_KS` to `|l_e| ≤ M` agree up to
   `|E| g² (2π)² M⁴/(24N²)` eigenvalue by eigenvalue, also on the gauge-invariant window, and
   converge as `N → ∞` (`LGT.ZNLimit.abs_eigenvalues_compressAlong_sub_le`,
@@ -2168,7 +2168,7 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
 - [x] `hamiltonianZN` and `hamiltonianKS` are the library's Kogut–Susskind Hamiltonian
   `PureFlux.hamiltonian` (`Models/PureFlux/Defs.lean`, the pure abelian flux theory as a
   `KogutSusskind` model on `ℓ²(F^E)`) with gauge group the `N`-th roots of unity and `U(1)`,
-  plaquettes being closed paths; `Examples/ZNLimitConfinement.lean` confines the low-energy
+  plaquettes being closed paths; `Models/PureFlux/ZNLimitConfinement.lean` confines the low-energy
   states of the untruncated `ℤ_N` theory to the window `|m_e| ≤ M`, uniformly in `N`, with
   weight `O(1/M)` (`LGT.ZNLimit.norm_sub_starProjection_zmodWindow_le`)
 - [x] for the `ℤ_N` limit, convergence of the low spectrum on the whole flux space
@@ -4138,27 +4138,27 @@ volume (the library's own statements; the question is in the outlook of 2110.069
 - [x] `CenterSubsets/`: the weights of the center subsets of `SU(3)` configurations with staggered
   quarks are not all positive, against the conjecture of arXiv:1508.03522; counterexamples on
   the lattices `N_t × 2^d` with even `N_t ≥ 4` and `d ≥ 2` (Euclidean); self-contained, record in `docs/conjectures/center_subsets.md`
-- [x] `Euclidean/WindingSums.lean`: three finite sums over windings for the quark number density of
+- [x] `Models/SubsetMethod/WindingSums.lean`: three finite sums over windings for the quark number density of
   one-dimensional `SU(N_c)` QCD agree for all `μ` and `N_f`, conjectured in arXiv:1307.1416 for
   `SU(3)`;
   self-contained, record in `docs/conjectures/winding_sums.md`
 - [x] `DualWeights/`: the strong coupling expansion of pure `SU(N)` Yang–Mills theory has negative
   weights `W(n, n̄)` for all `N ≥ 2` and `d ≥ 4`, and negative terms `W(n, n̄, λ)` for `U(2)` and
   `SU(2)` and `d ≥ 3`, against arXiv:1811.02817 and arXiv:1911.08389 (Euclidean); self-contained, record in `docs/conjectures/dual_yang_mills_weights.md`
-- [x] `DualWeights/ResolvedSign.lean`, `DualWeights/ContractedSign.lean`: exponential decay of the
+- [x] `Models/DualWeights/ResolvedSign.lean`, `Models/DualWeights/ContractedSign.lean`: exponential decay of the
   Wilson average sign at each fixed positive coupling, for every rank with link labels in
   `SU(N)` and `U(N)` in `d ≥ 3` and after summing the labels for both groups in `d ≥ 4`.
-  `DualWeights/DoubleDiscWeights.lean` gives a common binary counterexample at every rank.
-  `DualWeights/CubicalBoundary.lean`, `CubicalLowerBound.lean`, `CubicalUpperBound.lean`:
+  `Models/DualWeights/DoubleDiscWeights.lean` gives a common binary counterexample at every rank.
+  `Models/DualWeights/CubicalBoundary.lean`, `CubicalLowerBound.lean`, `CubicalUpperBound.lean`:
   positive two-state contraction and sharp area exponents for outward cubical boundaries
   in three dimensions. See [the proofs and limits](new-results/dual_weight_bounds.md).
-- [x] `DualWeights/ScalarBaryons.lean`, `DualWeights/ScalarMesons.lean`: scalar QCD at strong coupling
+- [x] `Models/DualWeights/ScalarBaryons.lean`, `Models/DualWeights/ScalarMesons.lean`: scalar QCD at strong coupling
   with `N_f ≥ 4` flavors has a negative weight for flavor-dependent exponents, against the conjecture of arXiv:1710.08243
   (Euclidean); self-contained, record in `docs/conjectures/positivity_claims.md`
-- [x] `DualWeights/ChiralModelVertex.lean`: the vertex functions of the weak coupling expansion of the
+- [x] `Models/DualWeights/ChiralModelVertex.lean`: the vertex functions of the weak coupling expansion of the
   principal chiral model are positive, stated without proof in arXiv:1705.03368; self-contained, record
   in `docs/conjectures/positivity_claims.md`
-- [x] `DualWeights/DecouplingOperators.lean`: the decoupling operators of `SU(N)` link integrals are
+- [x] `Models/DualWeights/DecouplingOperators.lean`: the decoupling operators of `SU(N)` link integrals are
   dependent, a question left open in arXiv:1911.08389; self-contained, record in
   `docs/conjectures/positivity_claims.md`
 - [x] `HeavyDense/`: the pressure of lattice QCD with Wilson quarks at `β = 0` on the filled lattice, exactly
@@ -4761,7 +4761,7 @@ coupling the entropy of the ground state on a set of links is at most a constant
 on every finite lattice and with a constant independent of the cutoff: for a weakly perturbed product
 state (`Reduction/ProductVacuum/{CutNorm,EntropyBound}.lean`, to be moved to QICLean), for truncated
 `SU(2)` (`Models/SU2Lattice/EntropyAreaLaw.lean`), for compact QED and `ℤ_N`
-(`Examples/StrongCouplingAreaLaw.lean`), and for compact QED without a cutoff
+(`Models/PureFlux/StrongCouplingAreaLaw.lean`), and for compact QED without a cutoff
 (`Examples/StrongCouplingAreaLawUntruncated.lean`). On the square lattice a gap implies an area law
 and an approximation by PEPS of polynomial bond dimension (`States/PEPS/GappedPlanarGauge.lean`),
 without a hypothesis at strong coupling (`States/PEPS/StrongCouplingPEPS.lean`); these constants
@@ -5322,5 +5322,7 @@ positive (`IsGaugeGibbs.nonneg_of_reflection`), if the squares have the form of 
 All energy levels above one pattern (`Reduction/EnergyLevels.lean`, `Reduction/PatternLevels.lean`): for `H = Σ_b h_b + Σ_X V_X` with a single unperturbed pattern `p` and relatively bounded local perturbations `V_X` of decay rate `κ₀` and strength `a ≤ a₀`, every min–max level `E_k(H)` on a closed invariant subspace containing `1_p` satisfies `|E_k(H) - E_0(H) - e_k| ≤ C a e_k` (`LGT.PatternGap.exists_levels`), uniformly in volume, `k`, the energies, and the local dimension. Both files mention no gauge theory and belong in QICLean.
 
 Ising partition functions on circles in time of different lengths (`Net/JoinedExcess.lean`, `Examples/BoundaryDecay.lean`, `Examples/CircleTrace.lean`, record in section 4 of [`conjectures/toric_code_critical_point.md`](conjectures/toric_code_critical_point.md)): under the finite decay criterion on `(ℤ/l)² × ℤ/N`, `Z_N(K)^q ≤ e^{q (l² w^N + 2 l² N K 2^{-n})} Z_{qN}(K)` (`LGT.Ising.circleSum_pow_le`), formalizing the classical trace comparison towards topological order of the 2D `ℤ₂` gauge theory up to its sharp critical point `a < l |β|`.
+
+**End-of-year architecture and debt cleanup (2026-12-30):** eliminated all 24 upward layer imports, folded the 8 top-level model directories (`CenterSubsets`, `DualWeights`, `Euclidean`, `HeavyDense`, `SignProblem`, `StrongCoupling`, `SubsetMethod`, `Torelon`) under Layer 6 `LGTLean/Models/` (with `Net/SpecialUnitaryHaar` moved to `Net/` and `Models/SubsetMethod/WindingSums` folded into `Models/SubsetMethod/`), severed the 83-file transitive `Models -> TNLean` leak, unified duplicated definitions (`OrientedBox`/`BoxHomology`, `VariableRates`/`LinkPotential`/`LinkStep`, `RectangularTorus`/`SquareTorus`, `Net/CAR`, `Lattice.linkEnds`, `QICLean.ManyBody.Sites.CutMatrix`), removed all 6 `maxHeartbeats` overrides and all 3 `linter.longDeclaration` monolithic theorems plus `SurfaceQuantumDouble`'s `maxRecDepth 100000` overrides, organized the 40 standalone numerical check scripts under `scripts/numerics/`, and added `scripts/check_import_layers.py`, offline `check_citations.py`, `lake build LGTComparator`, and `unsafeCast` checks to CI.
 
 A consolidated thematic index of all new results and significant enhancements across the integrated branches is in [`docs/new-results/README.md`](new-results/README.md).

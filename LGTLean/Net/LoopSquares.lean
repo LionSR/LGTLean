@@ -49,35 +49,44 @@ private theorem eval_timesD (N : ℕ) (p : List ℤ) :
 
 variable {T : Type} [DecidableEq T] {N : ℕ}
 
-private def squares : List (Choices T) → List (Channel T) → List ℤ
-  | [], acc => let p := contract acc []; multiply p p
-  | x :: l, acc =>
-    let first := timesD (squares l (acc ++ [.fixed x.first]))
-    match x.other with
-    | none => first
-    | some b => plus first (squares l (acc ++ [.traceless x.first b]))
+private def sumTreeSquares : List (Choices T) → PolyTree → List ℤ
+  | [], .leaf p => multiply p p
+  | [], .branch _ _ => []
+  | x :: l, t =>
+    match x.other, t with
+    | none, t => timesD (sumTreeSquares l t)
+    | some _, .branch t₁ t₂ => plus (timesD (sumTreeSquares l t₁)) (sumTreeSquares l t₂)
+    | _, _ => []
 
 /-- The channel weight in the squared norm with a common denominator cleared. -/
 noncomputable def factor (N : ℕ) (x : Choices T) (s : Bool) : ℂ :=
   if s then if x.other.isSome then 1 else 0 else (N : ℂ) ^ 2 - 1
 
-private theorem eval_squares (N : ℕ) {n : ℕ} (f : Fin n → Choices T)
-    (acc : List (Channel T)) :
-    eval N (squares (List.ofFn f) acc) =
+private theorem eval_sumTreeSquares (N : ℕ) {n : ℕ} (f : Fin n → Choices T)
+    (t : PolyTree) (ht : t.HasShape (List.ofFn f)) :
+    eval N (sumTreeSquares (List.ofFn f) t) =
       ∑ s : Fin n → Bool, (∏ i, factor N (f i) (s i)) *
-        eval N (contract (acc ++ List.ofFn (fun i ↦ (f i).choose (s i))) []) ^ 2 := by
-  induction n generalizing acc with
-  | zero => simp [squares, eval_multiply, sq]
+        eval N (t.get (List.ofFn f) (List.ofFn s)) ^ 2 := by
+  induction n generalizing t with
+  | zero =>
+    cases ht with
+    | nil p => simp [sumTreeSquares, PolyTree.get, eval_multiply, sq]
   | succ n ih =>
-    rw [List.ofFn_succ, squares, ← Equiv.sum_comp (Fin.consEquiv fun _ : Fin (n + 1) ↦ Bool),
+    rw [List.ofFn_succ] at ht ⊢
+    rw [← Equiv.sum_comp (Fin.consEquiv fun _ : Fin (n + 1) ↦ Bool),
       Fintype.sum_prod_type, Fintype.sum_bool]
     conv_rhs => rw [add_comm]
-    cases h : (f 0).other <;>
-      simp only [Fin.prod_univ_succ, List.ofFn_succ, Fin.consEquiv_apply, Fin.cons_zero,
-        Fin.cons_succ, eval_plus, eval_timesD, ih, mul_sum, factor, Choices.choose, h] <;>
-      simp only [ite_true, ite_false, Bool.false_eq_true, Option.isSome_none,
-        Option.isSome_some, zero_mul, one_mul, sum_const_zero, add_zero, List.append_assoc,
-        List.singleton_append, mul_assoc]
+    cases ht with
+    | single hx ht' =>
+      simp only [sumTreeSquares, hx, eval_timesD, ih _ _ ht', Fin.prod_univ_succ,
+        Fin.consEquiv_apply, Fin.cons_zero, Fin.cons_succ, List.ofFn_succ, PolyTree.get,
+        factor, Option.isSome_none, Bool.false_eq_true, ↓reduceIte, zero_mul, sum_const_zero,
+        add_zero, mul_sum, mul_assoc]
+    | split hx h₁ h₂ =>
+      simp only [sumTreeSquares, hx, eval_plus, eval_timesD, ih _ _ h₁, ih _ _ h₂,
+        Fin.prod_univ_succ, Fin.consEquiv_apply, Fin.cons_zero, Fin.cons_succ, List.ofFn_succ,
+        PolyTree.get, factor, Option.isSome_some, Bool.false_eq_true, ↓reduceIte, one_mul,
+        mul_sum, mul_assoc]
 
 private def powerD : ℕ → List ℤ → List ℤ
   | 0, p => p
@@ -91,7 +100,8 @@ private theorem eval_powerD (N k : ℕ) (p : List ℤ) :
 
 /-- Certificate for an upper bound of the form `(N²-1)^n 2^k N^m`. -/
 def checkSquares (l : List (Choices T)) (k m : ℕ) : Bool :=
-  positiveCoeffs (diff (powerD l.length ((monomial m).map (((2 : ℤ) ^ k) * ·))) (squares l []))
+  positiveCoeffs (diff (powerD l.length ((monomial m).map (((2 : ℤ) ^ k) * ·)))
+    (sumTreeSquares l (allPolys l [])))
 
 /-- Check the squared norm of the tensor after summing the colors. -/
 theorem sum_squares_le [Fintype T] (hN : 2 ≤ N) {n k m : ℕ} (f : Fin n → Choices T)
@@ -101,14 +111,23 @@ theorem sum_squares_le [Fintype T] (hN : 2 ≤ N) {n k m : ℕ} (f : Fin n → C
       ((N : ℂ) ^ 2 - 1) ^ n * (2 ^ k * (N : ℂ) ^ m) := by
   unfold checkSquares at hc
   have h := eval_nonneg hN hc
-  rw [eval_diff, eval_powerD, List.length_ofFn, eval_scale, eval_monomial, eval_squares] at h
+  rw [eval_diff, eval_powerD, List.length_ofFn, eval_scale, eval_monomial,
+    eval_sumTreeSquares N f _ (allPolys_hasShape _ _)] at h
   push_cast at h
   have he (s : Fin n → Bool) :
-      eval N (contract ([] ++ List.ofFn (fun i ↦ (f i).choose (s i))) []) =
+      eval N ((allPolys (List.ofFn f) []).get (List.ofFn f) (List.ofFn s)) =
         ∑ c : T → Fin N, ∏ i, value c ((f i).choose (s i)) := by
-    rw [eval_contract hN _ _ (by simpa using hlen)]
-    simp only [List.nil_append, List.map_ofFn, List.prod_ofFn, constraints, List.map_nil,
-      List.prod_nil, mul_one, Function.comp_def]
+    rw [eval_get_allPolys hN (List.ofFn f) (List.ofFn s) (by simp) [] (by simpa using hlen)]
+    have hzip (c : T → Fin N) :
+        (List.zipWith (fun x b ↦ value c (x.choose b)) (List.ofFn f) (List.ofFn s)).prod =
+          ∏ i, value c ((f i).choose (s i)) := by
+      rw [← List.prod_ofFn]
+      congr 1
+      apply List.ext_getElem
+      · simp
+      · intro i hi₁ hi₂
+        simp
+    simp only [hzip, constraints, List.map_nil, List.prod_nil, mul_one]
   simp_rw [he] at h
   exact sub_nonneg.mp h
 

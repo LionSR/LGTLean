@@ -27,7 +27,7 @@ conserved, so that configurations with different charges are not connected. See
 
 The proof builds the rectangle from blocks of `2 × 3` sites. Some condition on the graph is needed:
 on a cycle with six vertices and four colours the statement is false, by direct enumeration
-(`scripts/pair_flip_grids.py`).
+(`scripts/numerics/pair_flip_grids.py`).
 -/
 
 namespace LGT.PairFlip

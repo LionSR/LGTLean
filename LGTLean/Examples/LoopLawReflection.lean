@@ -105,37 +105,6 @@ end Box
 
 section Gauge
 
-variable {G : Type*} [Group G] [TopologicalSpace G] [CompactSpace G] [MeasurableSpace G]
-  [BorelSpace G] [IsTopologicalGroup G] {μ : Measure G} [IsProbabilityMeasure μ]
-  [μ.IsMulLeftInvariant] [μ.IsOpenPosMeasure] {n : Type*} [Fintype n] [DecidableEq n]
-  {D : G →* Matrix n n ℂ} {hD : Continuous D} {hU : ∀ g, D g ∈ Matrix.unitaryGroup n ℂ}
-  {ι : Type*} [Fintype ι] {T : ι → lieAlgebra D} {κ : Type*}
-  {b : Module.Basis κ ℂ (Space D)} {ev : κ → ℝ} {o : κ} {c₀ : ℝ}
-  (hb : IsLinkBasis μ hD hU T b ev o c₀) {V E : Type*} [Fintype V] [DecidableEq V] [Fintype E]
-  [DecidableEq E] {Λ : Lattice V E}
-
-omit [μ.IsOpenPosMeasure] in
-include hb in
-/-- A gauge transformation is an isometry. -/
-theorem isL2Bounded_linksGauge (g : V → G) : IsL2Bounded (configBasis b V E)
-    ((system Λ (noMatter V D)).gauge g : Module.End ℂ _) 1 := fun x ↦ by
-  have hr := isMulRightInvariant_of_compactSpace μ
-  have h1 : ∀ x, ‖toL2 (configBasis b V E) x‖ = ‖toL2 (pureBasis b V E) x‖ := fun x ↦ by
-    rw [← sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _), norm_sq_toL2, norm_sq_toL2,
-      basisInner_configBasis]
-  rw [h1, h1, hb.norm_toL2_gauge, one_mul]
-
-omit [μ.IsOpenPosMeasure] in
-include hb in
-/-- The matrix elements of a gauge transformation. -/
-theorem linksGaugeL2_ketL2 (g : V → G) (x y : E → κ) : linksGaugeL2 b Λ g (ketL2 y) x =
-    ∏ e, b.repr ((leftHom D (g (Λ.src e)) * rightHom D (g (Λ.dst e))) (b (y e))) (x e) := by
-  classical
-  rw [← toL2_basis_eq_ketL2 (b := configBasis b V E), linksGaugeL2,
-    extendL2_toL2 (isL2Bounded_linksGauge hb g), toL2_apply, configBasis_apply, configBasis,
-    Module.Basis.repr_reindex_apply]
-  exact repr_gauge_pureBasis b g (default, y) (default, x)
-
 end Gauge
 
 section Operators

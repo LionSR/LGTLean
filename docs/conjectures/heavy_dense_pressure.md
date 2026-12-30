@@ -4,7 +4,7 @@ Record of 2026-12-26.
 
 ## What is proved in Lean
 
-`LGTLean/HeavyDense/`, for `SU(N_c)` with `N_c ≥ 2`, `N_f` flavors, `β = 0`, on periodic lattices with `N_τ L³` sites, `L ≥ 3`,
+`LGTLean/Models/HeavyDense/`, for `SU(N_c)` with `N_c ≥ 2`, `N_f` flavors, `β = 0`, on periodic lattices with `N_τ L³` sites, `L ≥ 3`,
 antiperiodic in time:
 
 | Statement | Declaration |

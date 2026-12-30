@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Examples.QuarkMatterStaircase
-import LGTLean.Models.YangMills.MassiveBridge
+import LGTLean.Examples.QuarkWall.MassiveBridge
 
 /-!
 # The energies with a given number of quarks in the two models

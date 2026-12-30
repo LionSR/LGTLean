@@ -72,7 +72,7 @@ theorem symStep_mulVec {a b s x w : ℝ} (hx : x = s * (a / Fintype.card G))
     congr 1
     push_cast
     ring
-  rw [step, h1, mul_assoc, inv_mul_cancel_left₀ (pow_pos hw0 _).ne', Matrix.mulVec, dotProduct,
+  rw [step_eq, h1, mul_assoc, inv_mul_cancel_left₀ (pow_pos hw0 _).ne', Matrix.mulVec, dotProduct,
     mul_sum]
   refine sum_congr rfl fun h' _ ↦ ?_
   rw [symStep, Matrix.mul_diagonal, Matrix.diagonal_mul, linkMatrix, Matrix.of_apply, ← hx]
@@ -237,8 +237,9 @@ theorem exists_jump_eigenvalue {t u η : ℝ} (ht : 1 < t) (hq : t ^ 224 = Finty
       IsTop (4 * lg) (fun h ↦ τ * b * flatNumber L h) (τ * l b L) φ := fun b L _ ↦ by
     obtain ⟨φ, h1⟩ := hl b L
     refine ⟨φ, h1.pos, fun h ↦ ?_⟩
-    have h2 := h1.op_eq h
-    rw [op] at h2 ⊢
+    have h2 : op a (fun h ↦ b * flatNumber L h) φ h = l b L * φ h := h1.op_eq h
+    change op (4 * lg) (fun h ↦ τ * b * flatNumber L h) φ h = _
+    rw [op_eq] at h2 ⊢
     rw [← hτa, mul_assoc τ (l b L), ← h2]
     ring
   set x : ℕ × ℕ → ℝ := fun n ↦ ((n.2 + 1 : ℕ) : ℝ)⁻¹ * (4 * lg / Fintype.card G) with hx

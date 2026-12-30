@@ -174,20 +174,6 @@ variable [TopologicalSpace G] [CompactSpace G] [MeasurableSpace G] [BorelSpace G
   {bM : ∀ v, Module.Basis (κM v) ℂ (MM v)} {Λ : Lattice V E}
   {matter : ∀ v, Matter D (Module.End ℂ (MM v))}
 
-omit [μ.IsOpenPosMeasure] in
-include hb in
-/-- The gauge transformations of the links are isometric. -/
-theorem norm_linksGaugeL2 (g : V → G) (f : ConfigL2 E κ) : ‖linksGaugeL2 b Λ g f‖ = ‖f‖ := by
-  have hr := isMulRightInvariant_of_compactSpace μ
-  refine (denseRange_toL2 (configBasis b V E)).induction_on
-    (p := fun f ↦ ‖linksGaugeL2 b Λ g f‖ = ‖f‖) f
-    (isClosed_eq (linksGaugeL2 b Λ g).continuous.norm continuous_norm) fun x ↦ ?_
-  have h1 : ∀ x, ‖toL2 (configBasis b V E) x‖ = ‖toL2 (pureBasis b V E) x‖ := fun x ↦ by
-    rw [← sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _), norm_sq_toL2, norm_sq_toL2,
-      basisInner_configBasis]
-  rw [linksGaugeL2, extendL2_toL2 (isL2Bounded_linksGauge (Λ := Λ) hb g), h1, h1,
-    hb.norm_toL2_gauge]
-
 variable (b bM Λ matter) in
 /-- The gauge transformation as a finite sum over the states of the charges. -/
 private def sectorGauge (g : V → G) :

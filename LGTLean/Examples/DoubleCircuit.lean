@@ -4,8 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Realization.HaarPath
-import LGTLean.DualWeights.DoubleTrace
-import LGTLean.DualWeights.DeterminantHaar
+import LGTLean.Models.DualWeights.DoubleTrace
+import LGTLean.Models.DualWeights.DeterminantHaar
 import LGTLean.Models.YangMills.PlaquetteTriples
 
 /-!

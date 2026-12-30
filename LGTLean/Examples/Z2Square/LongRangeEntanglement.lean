@@ -569,8 +569,82 @@ theorem Spreads.norm_sq {U : 𝓗 ≃ₗ[ℂ] 𝓗} {R : ℕ} (hU : Spreads U R)
   rw [stateInner_self_eq, stateInner_self_eq] at h
   exact_mod_cast h
 
-set_option maxHeartbeats 600000 in
--- The coefficient sums, the unitary pullback and the translation average share one basis.
+private def failureWeight (r : ℕ) (φ : 𝓗) (v : 𝒱) : ℝ :=
+  open scoped Classical in
+  ∑ g : 𝒞, if AllUp v r g then 0 else ‖linkFun φ g‖ ^ 2
+
+private theorem failureWeight_le_one_sub {r : ℕ} {φ : 𝓗} (hφ1 : ∑ g : 𝒞, ‖linkFun φ g‖ ^ 2 = 1)
+    (v : 𝒱) : failureWeight r φ v ≤ 1 - ‖linkFun φ 1‖ ^ 2 := by
+  classical
+  unfold failureWeight
+  rw [← hφ1, ← sum_erase_eq_sub (mem_univ _)]
+  conv_lhs => rw [← add_sum_erase _ _ (mem_univ (1 : 𝒞)), ite_eq_left
+    (show AllUp v r 1 from fun _ _ ↦ rfl), zero_add]
+  refine sum_le_sum fun g _ ↦ ?_
+  split <;> first | positivity | exact le_rfl
+
+private theorem sq_le_sum_failureWeight {r : ℕ} (hr : r ≤ L) {φ : 𝓗}
+    (hφ1 : ∑ g : 𝒞, ‖linkFun φ g‖ ^ 2 = 1) (hφ0 : linkFun φ 1 = 0) :
+    (r : ℝ) ^ 2 ≤ ∑ v : 𝒱, failureWeight r φ v := by
+  classical
+  unfold failureWeight
+  rw [sum_comm]
+  conv_lhs => rw [← mul_one ((r : ℝ) ^ 2), ← hφ1, mul_sum]
+  refine sum_le_sum fun g _ ↦ ?_
+  by_cases h : g = 1
+  · simp [h, hφ0]
+  · have hcount := card_failure_squares hr h
+    have ha : (∑ v : 𝒱, if AllUp v r g then (0 : ℝ) else ‖linkFun φ g‖ ^ 2) =
+        ∑ _v ∈ univ.filter (fun v ↦ ¬ AllUp v r g), ‖linkFun φ g‖ ^ 2 := by
+      rw [sum_filter]
+      exact sum_congr rfl fun v _ ↦ by by_cases hv : AllUp v r g <;> simp [hv]
+    rw [ha, sum_const, nsmul_eq_mul]
+    exact mul_le_mul_of_nonneg_right (by exact_mod_cast hcount) (sq_nonneg _)
+
+private theorem failureWeight_sub_le {r R : ℕ} {ψ : Fin 4 → 𝓗} {ε : ℝ}
+    (hloc : ∀ v : 𝒱, ∀ O ∈ squareAlgebra v (r + 2 * R), HasNormLE O 1 → IsNearlyScalar ψ O ε)
+    {U : 𝓗 ≃ₗ[ℂ] 𝓗} (hU : Spreads U R) {c d : Fin 4 → ℂ}
+    (hc1 : ∑ i, ‖c i‖ ^ 2 = 1) (hd1 : ∑ i, ‖d i‖ ^ 2 = 1) (v : 𝒱) :
+    failureWeight r (U.symm (∑ i, d i • ψ i)) v - failureWeight r (U.symm (∑ i, c i • ψ i)) v ≤
+      32 * ε := by
+  classical
+  have hnorm := hU.norm_sq
+  obtain ⟨P, h1, hP⟩ := exists_failure_projection v r
+  set O : Module.End ℂ 𝓗 := U.toLinearMap ∘ₗ P ∘ₗ U.symm.toLinearMap
+  have h2 : HasNormLE O 1 := fun φ ↦ by
+    have h3 : O φ = U (P (U.symm φ)) := rfl
+    have h4 := hnorm (U.symm φ)
+    rw [U.apply_symm_apply] at h4
+    rw [h3, hnorm, h4, one_pow, one_mul]
+    refine sum_le_sum fun g _ ↦ ?_
+    rw [hP]
+    split_ifs
+    · simp
+    · exact le_rfl
+  obtain ⟨z, hz⟩ := hloc _ O (hU.2 _ _ _ h1) h2
+  have h3 : ∀ φ, stateInner L φ (O φ) = (failureWeight r (U.symm φ) v : ℂ) := fun φ ↦ by
+    have h4 : O φ = U (P (U.symm φ)) := rfl
+    have h5 := hU.1 (U.symm φ) (P (U.symm φ))
+    rw [U.apply_symm_apply] at h5
+    rw [h4, h5, stateInner_eq_sum]
+    unfold failureWeight
+    push_cast
+    refine sum_congr rfl fun g _ ↦ ?_
+    rw [hP]
+    split <;> simp [Complex.conj_mul']
+  have h4 := norm_expectation_sub_le hz hc1
+  have h5 := norm_expectation_sub_le hz hd1
+  rw [h3] at h4 h5
+  have h6 : ‖((failureWeight r (U.symm (∑ i, d i • ψ i)) v -
+      failureWeight r (U.symm (∑ i, c i • ψ i)) v : ℝ) : ℂ)‖ ≤ 32 * ε := by
+    have h7 := norm_sub_le ((failureWeight r (U.symm (∑ i, d i • ψ i)) v : ℂ) - z)
+      ((failureWeight r (U.symm (∑ i, c i • ψ i)) v : ℂ) - z)
+    rw [sub_sub_sub_cancel_right] at h7
+    push_cast
+    linarith
+  rw [Complex.norm_real, Real.norm_eq_abs] at h6
+  exact (le_abs_self _).trans h6
+
 /-- A bound on the squared overlap with a circuit output. The square
 measurements have error `ε` in each matrix entry. Pull them back through
 the circuit and average over translations. This gives an area fraction
@@ -584,7 +658,6 @@ theorem square_fidelity_bound {r R : ℕ} (hr : r ≤ L) {ψ : Fin 4 → 𝓗} {
     (r : ℝ) ^ 2 ≤ L ^ 2 * (1 - ‖stateInner L (U (upState L)) χ‖ ^ 2 + 32 * ε) := by
   classical
   have hnorm := hU.norm_sq
-  -- the coefficients
   have hinner : ∀ c d : Fin 4 → ℂ, stateInner L (∑ i, c i • ψ i) (∑ i, d i • ψ i) =
       ∑ i, star (c i) * d i := fun c d ↦ by
     rw [map_sum (stateInner L), LinearMap.sum_apply]
@@ -601,7 +674,6 @@ theorem square_fidelity_bound {r R : ℕ} (hr : r ≤ L) {ψ : Fin 4 → 𝓗} {
       simp only [Complex.star_def, Complex.conj_mul'] at h1
       exact_mod_cast h1
   have hc1 : ∑ i, ‖c i‖ ^ 2 = 1 := by rw [← hunit, hc, hχ1]
-  -- Choose a second vector orthogonal to the circuit output.
   obtain ⟨d, hd1, hd⟩ :=
     exists_orthogonal (fun i ↦ star (stateInner L (U (upState L)) (ψ i)))
   set η := ∑ i, d i • ψ i with hη
@@ -610,73 +682,18 @@ theorem square_fidelity_bound {r R : ℕ} (hr : r ≤ L) {ψ : Fin 4 → 𝓗} {
     rw [hη, map_sum]
     simp only [map_smul, smul_eq_mul]
     simpa only [star_star, mul_comm] using hd
-  -- pulled back by `U`
-  set χ' := U.symm χ with hχ'
-  set η' := U.symm η with hη'
-  have hχU : U χ' = χ := U.apply_symm_apply χ
-  have hηU : U η' = η := U.apply_symm_apply η
   have hover (φ : 𝓗) : stateInner L (U (upState L)) φ = linkFun (U.symm φ) 1 := by
     rw [← stateInner_upState, ← hU.1 (upState L) (U.symm φ), U.apply_symm_apply]
   rw [hover] at hη0 ⊢
-  let w (φ : 𝓗) (v : 𝒱) := ∑ g : 𝒞, if AllUp v r g then 0 else ‖linkFun φ g‖ ^ 2
-  have hwχ (v : 𝒱) : w χ' v ≤ 1 - ‖linkFun χ' 1‖ ^ 2 := by
-    have hχ'1 : ∑ g, ‖linkFun χ' g‖ ^ 2 = 1 := by rw [← hnorm, hχU, hχ1]
-    unfold w
-    rw [← hχ'1, ← sum_erase_eq_sub (mem_univ _)]
-    conv_lhs => rw [← add_sum_erase _ _ (mem_univ (1 : 𝒞)), ite_eq_left
-      (show AllUp v r 1 from fun _ _ ↦ rfl), zero_add]
-    refine sum_le_sum fun g _ ↦ ?_
-    split <;> first | positivity | exact le_rfl
-  have hwη (v : 𝒱) : w η' v ≤ 1 - ‖linkFun χ' 1‖ ^ 2 + 32 * ε := by
-    obtain ⟨P, h1, hP⟩ := exists_failure_projection v r
-    set O : Module.End ℂ 𝓗 := U.toLinearMap ∘ₗ P ∘ₗ U.symm.toLinearMap
-    have h2 : HasNormLE O 1 := fun φ ↦ by
-      have h3 : O φ = U (P (U.symm φ)) := rfl
-      have h4 := hnorm (U.symm φ)
-      rw [U.apply_symm_apply] at h4
-      rw [h3, hnorm, h4, one_pow, one_mul]
-      refine sum_le_sum fun g _ ↦ ?_
-      rw [hP]
-      split_ifs
-      · simp
-      · exact le_rfl
-    obtain ⟨z, hz⟩ := hloc _ O (hU.2 _ _ _ h1) h2
-    have h3 : ∀ φ, stateInner L φ (O φ) = (w (U.symm φ) v : ℂ) := fun φ ↦ by
-      have h4 : O φ = U (P (U.symm φ)) := rfl
-      have h5 := hU.1 (U.symm φ) (P (U.symm φ))
-      rw [U.apply_symm_apply] at h5
-      rw [h4, h5, stateInner_eq_sum]
-      unfold w
-      push_cast
-      refine sum_congr rfl fun g _ ↦ ?_
-      rw [hP]
-      split <;> simp [Complex.conj_mul']
-    have h4 := norm_expectation_sub_le hz hc1
-    have h5 := norm_expectation_sub_le hz hd1
-    rw [hc, h3] at h4
-    rw [← hη, h3] at h5
-    have h6 : ‖((w η' v - w χ' v : ℝ) : ℂ)‖ ≤ 32 * ε := by
-      have h7 := norm_sub_le ((w η' v : ℂ) - z) ((w χ' v : ℂ) - z)
-      rw [sub_sub_sub_cancel_right] at h7
-      push_cast
-      linarith
-    rw [Complex.norm_real, Real.norm_eq_abs] at h6
-    linarith [le_abs_self (w η' v - w χ' v), hwχ v]
-  have hlow : (r : ℝ) ^ 2 ≤ ∑ v, w η' v := by
-    have hη'1 : ∑ g, ‖linkFun η' g‖ ^ 2 = 1 := by rw [← hnorm, hηU, hη1]
-    unfold w
-    rw [sum_comm]
-    conv_lhs => rw [← mul_one ((r : ℝ) ^ 2), ← hη'1, mul_sum]
-    refine sum_le_sum fun g _ ↦ ?_
-    by_cases h : g = 1
-    · simp [h, hη', hη0]
-    · have hcount := card_failure_squares hr h
-      have ha : (∑ v : 𝒱, if AllUp v r g then (0 : ℝ) else ‖linkFun η' g‖ ^ 2) =
-          ∑ _v ∈ univ.filter (fun v ↦ ¬ AllUp v r g), ‖linkFun η' g‖ ^ 2 := by
-        rw [sum_filter]
-        exact sum_congr rfl fun v _ ↦ by by_cases hv : AllUp v r g <;> simp [hv]
-      rw [ha, sum_const, nsmul_eq_mul]
-      exact mul_le_mul_of_nonneg_right (by exact_mod_cast hcount) (sq_nonneg _)
+  have hχ'1 : ∑ g, ‖linkFun (U.symm χ) g‖ ^ 2 = 1 := by
+    rw [← hnorm, U.apply_symm_apply, hχ1]
+  have hη'1 : ∑ g, ‖linkFun (U.symm η) g‖ ^ 2 = 1 := by
+    rw [← hnorm, U.apply_symm_apply, hη1]
+  have hlow := sq_le_sum_failureWeight hr hη'1 hη0
+  have hwη (v : 𝒱) : failureWeight r (U.symm η) v ≤ 1 - ‖linkFun (U.symm χ) 1‖ ^ 2 + 32 * ε := by
+    have hsub := failureWeight_sub_le hloc hU hc1 hd1 v
+    rw [hc, ← hη] at hsub
+    linarith [failureWeight_le_one_sub (r := r) hχ'1 v]
   refine hlow.trans ((sum_le_sum fun v _ ↦ hwη v).trans (le_of_eq ?_))
   rw [sum_const, card_univ, nsmul_eq_mul, Fintype.card_prod, ZMod.card]
   push_cast

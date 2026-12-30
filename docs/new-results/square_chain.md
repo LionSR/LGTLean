@@ -426,7 +426,7 @@ The order $1/N$ of that coefficient difference is unchanged.
 * [SquareResponse](../../LGTLean/Models/YangMills/ExteriorFlux/SquareResponse.lean)
   derives (1) from (8) and the value of $L$, then proves strict ordering
   and both limits under (1).
-* `python3 scripts/check_magnetic_strings.py` checks the channel
+* `python3 scripts/numerics/check_magnetic_strings.py` checks the channel
   calculation by independent exact dimensions and Casimirs.
 
 The passage from the lattice to these hypotheses, including the endpoint

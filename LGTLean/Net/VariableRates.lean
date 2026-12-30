@@ -3,7 +3,9 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
-import LGTLean.Net.LinkStep
+import LGTLean.Net.PositiveEigenvector
+import Mathlib.Analysis.Calculus.Deriv.Slope
+import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 
 /-!
 # Variables with different rates and a potential
@@ -13,19 +15,19 @@ function `U` of the configurations, `LGT.VariableRates.op` is the operator
 
 `Σ_e z e P_e + U`,
 
-with `P_e f` the mean of `f` over the values of the variable `e` (`LGT.LinkPotential.mean`). For
-equal rates this is `LGT.LinkPotential.op` (`LGT.VariableRates.op_const`).
+with `P_e f` the mean of `f` over the values of the variable `e` (`LGT.VariableRates.mean`).
+`LGTLean/Net/LinkPotential.lean` and `LGTLean/Net/LinkStep.lean` specialize this canonical
+development to equal rates `z = fun _ ↦ a`.
 
 * `LGT.VariableRates.exists_isTop`: it has a positive eigenvector.
 * `LGT.VariableRates.IsTop.ge_of_le_op`, `LGT.VariableRates.IsTop.le_of_op_le`: pointwise estimates
   with one positive function bound the eigenvalue on both sides; so it is unique
-  (`LGT.VariableRates.IsTop.unique`).
+  (`LGT.VariableRates.IsTop.unique`) and simple (`LGT.VariableRates.IsTop.eq_mul`).
 * `LGT.VariableRates.IsTop.tile`: disjoint blocks of variables.
 * `LGT.VariableRates.eventually_step`: short steps in time act on the positive eigenvector nearly as
   exponentials.
 
-The proofs are those of `LGTLean/Net/LinkPotential.lean` and `LGTLean/Net/LinkStep.lean`, which have
-one rate. The file mentions no gauge theory; it belongs in QICLean.
+The file mentions no gauge theory; it belongs in QICLean.
 -/
 
 open Finset Function Filter Topology
@@ -34,17 +36,36 @@ noncomputable section
 
 namespace LGT.VariableRates
 
-open LinkPotential (mean sum_mul_mean)
-
 variable {G E : Type*} [Fintype G] [Fintype E] [DecidableEq E]
+
+/-- The exchange of the value of a variable with a new one. -/
+def swapLink (e : E) : (E → G) × G ≃ (E → G) × G where
+  toFun q := (update q.1 e q.2, q.1 e)
+  invFun q := (update q.1 e q.2, q.1 e)
+  left_inv q := by simp
+  right_inv q := by simp
+
+theorem sum_update {M : Type*} [AddCommMonoid M] (e : E) (F : (E → G) → (E → G) → M) :
+    ∑ g, ∑ h : G, F g (update g e h) = ∑ g, ∑ h : G, F (update g e h) g := by
+  classical
+  rw [← Fintype.sum_prod_type' (f := fun g h ↦ F g (update g e h)),
+    ← Fintype.sum_prod_type' (f := fun g h ↦ F (update g e h) g)]
+  refine Fintype.sum_equiv (swapLink e) _ _ fun q ↦ ?_
+  simp [swapLink]
+
+/-- The mean over the values of one variable. -/
+def mean (e : E) (f : (E → G) → ℝ) (h : E → G) : ℝ :=
+  (Fintype.card G : ℝ)⁻¹ * ∑ g, f (update h e g)
+
+theorem sum_mul_mean (e : E) (f f' : (E → G) → ℝ) :
+    ∑ h, f h * mean e f' h = ∑ h, f' h * mean e f h := by
+  simp only [mean, mul_sum]
+  rw [sum_update e fun h h' ↦ f h * ((Fintype.card G : ℝ)⁻¹ * f' h')]
+  exact sum_congr rfl fun h _ ↦ sum_congr rfl fun g _ ↦ by ring
 
 /-- The operator `Σ_e z e P_e + U`. -/
 def op (z : E → ℝ) (U : (E → G) → ℝ) (f : (E → G) → ℝ) (h : E → G) : ℝ :=
   ∑ e, z e * mean e f h + U h * f h
-
-theorem op_const (a : ℝ) (U f : (E → G) → ℝ) : op (fun _ ↦ a) U f = LinkPotential.op a U f := by
-  funext h
-  rw [op, LinkPotential.op, mul_sum]
 
 /-- `φ` is a positive eigenvector with the eigenvalue `l`. -/
 structure IsTop (z : E → ℝ) (U : (E → G) → ℝ) (l : ℝ) (φ : (E → G) → ℝ) : Prop where
@@ -129,6 +150,32 @@ theorem exists_isTop [Nonempty G] {z : E → ℝ} (hz : ∀ e, 0 < z e) (U : (E 
       simpa using h2 univ)
   exact ⟨l, φ, hφ, fun h ↦ by rw [← hmul, h1]; rfl⟩
 
+/-- A nonnegative eigenvector with a zero vanishes: the zero spreads along single variables. -/
+theorem eq_zero_of_nonneg [Nonempty G] {z : E → ℝ} {U f : (E → G) → ℝ} {l : ℝ}
+    (hz : ∀ e, 0 < z e) (hf : ∀ h, op z U f h = l * f h) (h0 : ∀ h, 0 ≤ f h) {h₀ : E → G}
+    (hz0 : f h₀ = 0) : f = 0 := by
+  classical
+  have hq : (0 : ℝ) < Fintype.card G := Nat.cast_pos.2 Fintype.card_pos
+  have hstep : ∀ h, f h = 0 → ∀ e g, f (update h e g) = 0 := fun h hh e g ↦ by
+    have h1 := hf h
+    rw [op, hh, mul_zero, mul_zero, add_zero] at h1
+    have h2 := (sum_eq_zero_iff_of_nonneg fun e _ ↦ mul_nonneg (hz e).le
+      (mul_nonneg (inv_pos.2 hq).le (sum_nonneg fun g _ ↦ h0 (update h e g)))).1 h1 e (mem_univ e)
+    have h3 := (mul_eq_zero.1 h2).resolve_left (hz e).ne'
+    have h4 := (mul_eq_zero.1 h3).resolve_left (inv_pos.2 hq).ne'
+    exact (sum_eq_zero_iff_of_nonneg fun g _ ↦ h0 (update h e g)).1 h4 g (mem_univ g)
+  funext h
+  have h2 : ∀ s : Finset E, f (fun e ↦ if e ∈ s then h e else h₀ e) = 0 := fun s ↦ by
+    induction s using Finset.induction_on with
+    | empty => simpa using hz0
+    | insert e s he ih =>
+      convert hstep _ ih e (h e) using 2
+      funext e'
+      by_cases h3 : e' = e
+      · subst h3; simp
+      · simp [h3]
+  simpa using h2 univ
+
 namespace IsTop
 
 variable {l μ : ℝ} {z : E → ℝ} {U φ Φ : (E → G) → ℝ}
@@ -161,6 +208,32 @@ theorem unique [Nonempty G] {l' : ℝ} {φ' : (E → G) → ℝ} (hφ : IsTop z 
     (hφ' : IsTop z U l' φ') : l = l' :=
   le_antisymm (hφ.le_of_op_le hφ'.pos fun h ↦ (hφ'.op_eq h).le)
     (hφ'.le_of_op_le hφ.pos fun h ↦ (hφ.op_eq h).le)
+
+/-- **The eigenvalue with a positive eigenvector is simple.** -/
+theorem eq_mul [Nonempty G] (hφ : IsTop z U l φ) (hz : ∀ e, 0 < z e) {f : (E → G) → ℝ}
+    (hf : ∀ h, op z U f h = l * f h) : ∃ c : ℝ, ∀ h, f h = c * φ h := by
+  classical
+  obtain ⟨h₀, hmin⟩ := Finite.exists_min fun h ↦ f h / φ h
+  refine ⟨f h₀ / φ h₀, fun h ↦ ?_⟩
+  have h1 : (fun h ↦ f h - f h₀ / φ h₀ * φ h) = 0 :=
+    eq_zero_of_nonneg (U := U) (l := l) hz (fun h ↦ by
+      have h2 := hf h
+      have h3 := hφ.op_eq h
+      have h4 : ∀ e, mean e (fun h ↦ f h - f h₀ / φ h₀ * φ h) h =
+          mean e f h - f h₀ / φ h₀ * mean e φ h := fun e ↦ by
+        simp only [mean, sum_sub_distrib, ← mul_sum]
+        ring
+      rw [op] at h2 h3 ⊢
+      have h5 : ∑ e, z e * mean e (fun h ↦ f h - f h₀ / φ h₀ * φ h) h =
+          ∑ e, z e * mean e f h - f h₀ / φ h₀ * ∑ e, z e * mean e φ h := by
+        simp only [h4, mul_sub, sum_sub_distrib, mul_sum]
+        congr 1
+        exact sum_congr rfl fun e _ ↦ by ring
+      rw [h5]
+      linear_combination h2 - f h₀ / φ h₀ * h3)
+      (fun h ↦ sub_nonneg.2 ((le_div_iff₀ (hφ.pos h)).1 (hmin h))) (h₀ := h₀)
+      (by rw [div_mul_cancel₀ _ (hφ.pos h₀).ne', sub_self])
+  exact sub_eq_zero.1 (congrFun h1 h)
 
 /-- The rates and the potential may be scaled together. -/
 theorem scale (hφ : IsTop z U l φ) (c : ℝ) :
@@ -263,6 +336,25 @@ theorem step_zero (z : E → ℝ) (U f : (E → G) → ℝ) : step z U 0 f = f :
   simp only [step, h1]
   simp
 
+/-- The configurations that differ from `h` only at one variable. -/
+theorem sum_erase (e : E) (f : (E → G) → ℝ) (h : E → G) :
+    ∑ h', (∏ e' ∈ univ.erase e, if h' e' = h e' then (1 : ℝ) else 0) * f h' =
+      ∑ g, f (update h e g) := by
+  have h1 : ∀ h' : E → G, (∏ e' ∈ univ.erase e, if h' e' = h e' then (1 : ℝ) else 0) * f h' =
+      if ∀ e', e' ≠ e → h' e' = h e' then f h' else 0 := fun h' ↦ by
+    simp only [Finset.prod_ite_zero, prod_const_one, mem_erase, mem_univ, and_true, ite_mul,
+      one_mul, zero_mul]
+  rw [sum_congr rfl fun h' _ ↦ h1 h', ← sum_filter]
+  refine sum_bij' (fun h' _ ↦ h' e) (fun g _ ↦ update h e g) (fun _ _ ↦ mem_univ _)
+    (fun g _ ↦ mem_filter.2 ⟨mem_univ _, fun e' he ↦ update_of_ne he _ _⟩) (fun h' hh ↦ ?_)
+    (fun g _ ↦ update_self _ _ _) fun h' hh ↦ ?_ <;>
+  · have h2 : update h e (h' e) = h' := by
+      funext e'
+      by_cases he : e' = e
+      · subst he; simp
+      · rw [update_of_ne he, (mem_filter.1 hh).2 e' he]
+    first | exact h2 | rw [h2]
+
 /-- **The derivative of a step.** -/
 theorem hasDerivAt_step (z : E → ℝ) (U f : (E → G) → ℝ) (h : E → G) :
     HasDerivAt (fun s ↦ step z U s f h) (op z U f h) 0 := by
@@ -285,13 +377,22 @@ theorem hasDerivAt_step (z : E → ℝ) (U f : (E → G) → ℝ) (h : E → G) 
     simp only [zero_mul, zero_add, smul_eq_mul, sum_mul]
     rw [sum_comm]
     refine sum_congr rfl fun e _ ↦ ?_
-    rw [mean, ← LinkStep.sum_erase, mul_sum, mul_sum]
+    rw [mean, ← sum_erase, mul_sum, mul_sum]
     refine sum_congr rfl fun h' _ ↦ ?_
     rw [hc]
     ring
   rw [h4, h5, op]
   simp
   ring
+
+/-- A function with a positive derivative at a zero is positive after it. -/
+theorem eventually_pos {f : ℝ → ℝ} {d : ℝ} (hf : HasDerivAt f d 0) (h0 : f 0 = 0) (hd : 0 < d) :
+    ∀ᶠ s in 𝓝[>] 0, 0 < f s := by
+  have h1 := (hasDerivAt_iff_tendsto_slope.1 hf).mono_left
+    (nhdsWithin_mono 0 (show Set.Ioi (0 : ℝ) ⊆ {0}ᶜ from fun _ hx ↦ (Set.mem_Ioi.1 hx).ne'))
+  filter_upwards [h1.eventually (lt_mem_nhds hd), self_mem_nhdsWithin] with s hs hs0
+  rw [slope_def_field, h0, sub_zero, sub_zero] at hs
+  exact (div_pos_iff_of_pos_right hs0).1 hs
 
 /-- **Short steps act on the positive eigenvector nearly as exponentials.** -/
 theorem eventually_step {l ε : ℝ} {z : E → ℝ} {U φ : (E → G) → ℝ} (hφ : IsTop z U l φ)
@@ -305,8 +406,8 @@ theorem eventually_step {l ε : ℝ} {z : E → ℝ} {U φ : (E → G) → ℝ} 
     simpa using ((hasDerivAt_mul_const (x := (0 : ℝ)) x).exp).mul_const (φ h)
   have h3 := hφ.pos h
   have h0 : step z U 0 φ h = φ h := congrFun (step_zero z U φ) h
-  have h4 := LinkStep.eventually_pos (h1.sub (h2 (l - ε))) (by simp [h0]) (by nlinarith)
-  have h5 := LinkStep.eventually_pos ((h2 (l + ε)).sub h1) (by simp [h0]) (by nlinarith)
+  have h4 := eventually_pos (h1.sub (h2 (l - ε))) (by simp [h0]) (by nlinarith)
+  have h5 := eventually_pos ((h2 (l + ε)).sub h1) (by simp [h0]) (by nlinarith)
   filter_upwards [h4, h5] with s hs hs'
   exact ⟨(sub_pos.1 hs).le, (sub_pos.1 hs').le⟩
 

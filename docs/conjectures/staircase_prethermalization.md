@@ -48,7 +48,7 @@ Exact diagonalization with `J_a = 1`, `J_f = 0.54` and the error of the source a
   (`λ = 0.3, 0.1`): every level is simple or a pair `k, -k`.
 - Point 3: `ω₀ = 0.699`, `ω_π = 0.555`, and full violation is passed near `t = 2.5 / λ`. The law agrees
   with the exact evolution within `0.0004` for `λ = 0.01` and `s ≤ 20`
-  (`scripts/staircase_four_sites.py`). The violation reaches `1.91`.
+  (`scripts/numerics/staircase_four_sites.py`). The violation reaches `1.91`.
 - `L = 4`: the levels with `k = ± π/2` are coupled by the violation, and the time average is below `1`
   for some gauge-invariant states, down to `0.85` at `λ = 0.3`. For the staggered product state of the
   source it is `1`.

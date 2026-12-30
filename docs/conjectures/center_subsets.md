@@ -125,7 +125,7 @@ For `4 × 2` and hoppings `U - ωU` the number `(K₁ - β)/2` came out as the i
 
 ## Declarations
 
-All in `LGTLean/CenterSubsets/`, namespace `LGT.CenterSubsets`.
+All in `LGTLean/Models/CenterSubsets/`, namespace `LGT.CenterSubsets`.
 
 | File | Content |
 |------|---------|

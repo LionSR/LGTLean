@@ -55,7 +55,7 @@ known for the whole state (arXiv:2110.06942), whose outlook asks for a bound for
 the statement here, for the ground state, its proof and its constants are the library's own.
 
 The Hamiltonian is that of arXiv:1503.02312, `eq:abKS` (line 726), and that of `ℤ_N` is that of
-`LGTLean/Examples/ZNLimit.lean`.
+`LGTLean/Models/PureFlux/ZNLimit.lean`.
 
 ## Main definitions
 

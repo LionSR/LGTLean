@@ -30,11 +30,11 @@ def linearOp (a : ℝ) (U : (E → G) → ℝ) : Module.End ℝ (EuclideanSpace 
   toFun f := WithLp.toLp 2 (op a U f)
   map_add' f g := by
     ext x
-    simp only [PiLp.add_apply, op, mean, sum_add_distrib, mul_add]
+    simp only [PiLp.add_apply, op, op_eq, VariableRates.mean, sum_add_distrib, mul_add]
     ring
   map_smul' c f := by
     ext x
-    simp only [RingHom.id_apply, PiLp.smul_apply, smul_eq_mul, op, mean,
+    simp only [RingHom.id_apply, PiLp.smul_apply, smul_eq_mul, op, op_eq, VariableRates.mean,
       ← mul_sum]
     ring
 
@@ -84,7 +84,7 @@ variable [Nonempty G]
 theorem IsTop.perm_eq (hu : IsTop a U l u) (ha : 0 < a) (σ : Equiv.Perm (E → G))
     (hσ : ∀ f, op a U (f ∘ σ) = op a U f ∘ σ) : u ∘ σ = u := by
   obtain ⟨c, hc⟩ := hu.eq_mul ha (f := u ∘ σ) fun x ↦ by
-    rw [hσ, comp_apply, hu.op_eq]; rfl
+    rw [hσ, comp_apply, show op a U u (σ x) = l * u (σ x) from hu.op_eq (σ x)]; rfl
   have h : ∑ x, (u ∘ σ) x = ∑ x, u x := Equiv.sum_comp σ u
   simp only [hc, ← mul_sum] at h
   have hs : 0 < ∑ x, u x := sum_pos (fun x _ ↦ hu.pos x) univ_nonempty
@@ -130,7 +130,7 @@ theorem IsTop.strength_le (hu : IsTop a U l u) (ha : 0 ≤ a)
       rw [sum_comm (s := (univ : Finset E)), mul_sum, mul_sum, ← sum_sub_distrib]
       refine sum_congr rfl fun x _ ↦ ?_
       have hx := hu.op_eq x
-      simp only [sum_sub_distrib, ← mul_sum, Pi.mul_apply, op] at hx ⊢
+      simp only [sum_sub_distrib, ← mul_sum, Pi.mul_apply, op_eq] at hx ⊢
       linear_combination -(F x ^ 2 * u x) * hx
     _ ≤ a * ∑ _e : E, (D ^ 2 / 2 * ∑ x, u x ^ 2) :=
       mul_le_mul_of_nonneg_left (sum_le_sum fun e _ ↦
@@ -142,7 +142,7 @@ theorem IsTop.le_add_of_le {U' v : (E → G) → ℝ} {l' c : ℝ} (hu : IsTop a
     (hv : IsTop a U' l' v) (h : ∀ x, U x - U' x ≤ c) : l ≤ l' + c := by
   refine hu.le_of_op_le hv.pos fun x ↦ ?_
   have hx := hv.op_eq x
-  rw [op] at hx ⊢
+  simp only [op_eq] at hx ⊢
   linarith only [hx, mul_le_mul_of_nonneg_right (h x) (hv.pos x).le]
 
 private theorem IsTop.level_lt (hu : IsTop a U l u) (ha : 0 < a) {z : ℝ}
@@ -154,9 +154,9 @@ private theorem IsTop.level_lt (hu : IsTop a U l u) (ha : 0 < a) {z : ℝ}
       ⟨y, (abs_ne_zero.mpr hy)⟩ fun x ↦ ?_
     have h : (z - U x) * f x = a * ∑ e, mean e f x := by
       have := hz x
-      rw [op] at this
+      rw [op_eq] at this
       linarith
-    rw [op, ← sub_le_iff_le_add, ← sub_mul]
+    rw [op_eq, ← sub_le_iff_le_add, ← sub_mul]
     refine le_trans (mul_le_mul_of_nonneg_right (le_abs_self _) (abs_nonneg _)) ?_
     rw [← abs_mul, h, abs_mul, abs_of_pos ha]
     refine mul_le_mul_of_nonneg_left ((abs_sum_le_sum_abs _ _).trans
@@ -229,7 +229,7 @@ theorem IsTop.exists_level_of_response {l' d g μ : ℝ} {v : (E → G) → ℝ}
     intro x
     have h1 := hu.op_eq x
     have h2 := hv.op_eq x
-    simp only [t, op, mean, sum_sub_distrib, ← mul_sum] at h1 h2 ⊢
+    simp only [t, op_eq, mean, sum_sub_distrib, ← mul_sum] at h1 h2 ⊢
     linear_combination c * h2 - h1
   let R := ∑ x, r x * t x
   have hresp : (l' - l - d * μ) * ∑ x, u x ^ 2 = d * R := by
@@ -358,7 +358,7 @@ theorem exists_level_of_secants {p : ℝ → ℝ} (ha : 0 < a)
     have hσF : F ∘ σ = F := by
       funext x
       have h1 := congrFun (hσ 1 (fun _ ↦ 1)) x
-      simpa [op, mean, comp_def] using h1.symm
+      simpa [op_eq, mean, comp_def] using h1.symm
     exact congrArg₂ (· * ·) hσF (huV b σ hσ)
   have hv : IsTop a (fun x ↦ b * F x + d * F x) (p (b + d)) (u (b + d)) := by
     simpa only [add_mul] using hu (b + d)

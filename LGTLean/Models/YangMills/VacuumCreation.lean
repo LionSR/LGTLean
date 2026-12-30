@@ -3,7 +3,7 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
-import LGTLean.Examples.SpecialUnitarySecondOrder
+import LGTLean.Models.YangMills.SpecialUnitarySecondOrder
 import LGTLean.Gauge.StringEnergy
 import LGTLean.Gauge.VacuumEnergy
 import LGTLean.Models.YangMills.BaryonOnset

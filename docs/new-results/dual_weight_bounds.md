@@ -262,10 +262,10 @@ not claimed sharp.
 From the repository root with the pinned toolchain and prebuilt dependencies,
 
 ```sh
-lake build LGTLean.DualWeights.ResolvedSign LGTLean.DualWeights.CubicalExamples \
-  LGTLean.DualWeights.CubicalUpperBound LGTLean.DualWeights.ContractedSign
-python3 scripts/check_double_disc.py
-python3 scripts/check_cubical_weights.py
+lake build LGTLean.Models.DualWeights.ResolvedSign LGTLean.Models.DualWeights.CubicalExamples \
+  LGTLean.Models.DualWeights.CubicalUpperBound LGTLean.Models.DualWeights.ContractedSign
+python3 scripts/numerics/check_double_disc.py
+python3 scripts/numerics/check_cubical_weights.py
 ```
 
 Both scripts use only the standard library and exact integers and fractions.
