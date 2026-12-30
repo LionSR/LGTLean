@@ -325,6 +325,8 @@ import LGTLean.Examples.GlueballRestEnergy
 import LGTLean.Examples.GlueballRestMinimum
 import LGTLean.Examples.GlueballRestMinimumThree
 import LGTLean.Examples.GlueballSecondOrderMatrix
+import LGTLean.Examples.GlueballSlopes
+import LGTLean.Examples.GlueballSpeed
 import LGTLean.Examples.GlueballSplitting
 import LGTLean.Examples.GlueballSplittingInfinite
 import LGTLean.Examples.GlueballSquareLattice
@@ -1696,6 +1698,7 @@ import LGTLean.Models.TruncatedU1.StrongCouplingSecondOrder
 import LGTLean.Models.YangMills.AxisPermutation
 import LGTLean.Models.YangMills.AxisReflection
 import LGTLean.Models.YangMills.BaryonOnset
+import LGTLean.Models.YangMills.BlochVariation
 import LGTLean.Models.YangMills.BoxComparison
 import LGTLean.Models.YangMills.BoxSites
 import LGTLean.Models.YangMills.BrokenString
@@ -3244,6 +3247,8 @@ import LGTLean.Reduction.BlochMatrixLimit
 import LGTLean.Reduction.BlochMinimum
 import LGTLean.Reduction.BlochNearest
 import LGTLean.Reduction.BlochQuadraticMinimum
+import LGTLean.Reduction.BlochSlopes
+import LGTLean.Reduction.BlochSpeed
 import LGTLean.Reduction.BlochTrace
 import LGTLean.Reduction.BlochTransitive
 import LGTLean.Reduction.BlockEnergy

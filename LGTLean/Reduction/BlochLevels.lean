@@ -117,6 +117,16 @@ theorem IsOrderedBlochSpectrum.eq_of_charpoly_eq (h : IsOrderedBlochSpectrum M E
   rw [← List.ofFn_inj, ← sort_list_of_antitone (h.ordered k),
     ← sort_list_of_antitone (h.ordered k'), ← h.roots, ← h.roots, he]
 
+/-- The nonincreasing list is also the ordered spectrum of every
+Hermitian representative with this characteristic polynomial. -/
+theorem IsOrderedBlochSpectrum.eq_eigenvalues₀ (h : IsOrderedBlochSpectrum M E)
+    {k : P} {A : Matrix Q Q ℂ} (hA : A.IsHermitian) (he : A.charpoly = (M k).charpoly) :
+    E k = hA.eigenvalues₀ := by
+  rw [← List.ofFn_inj, ← sort_list_of_antitone (h.ordered k),
+    ← sort_list_of_antitone hA.eigenvalues₀_antitone, ← h.roots, ← he,
+    hA.roots_charpoly_eq_eigenvalues₀]
+  rfl
+
 theorem IsOrderedBlochSpectrum.trace_re (h : IsOrderedBlochSpectrum M E) (k : P) :
     (M k).trace.re = ∑ i, E k i :=
   trace_re_eq_sum_of_roots (h.roots k)
