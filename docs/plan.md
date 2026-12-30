@@ -3298,6 +3298,10 @@ Stage 16, started:
   `g⁴ ≥ 320 e N²(d − 1)/(N² − 1)`: the gap is at least `4δ` and the string tension lies between
   `δ = (g²/2) C_F − 16 e N(d − 1)/g²` and `(g²/2) C_F` (`Models/YangMills/ClassicalStrongCoupling.lean`,
   `LGT.YangMills.strongCoupling_specialUnitary`)
+- [x] axial quark strings in untruncated `SU(N)` at fixed spacing. For `8192 e (d−1)² ≤ 3g⁴` the
+  relative deficit from the electric value is at most `(256 e (d−1)/(3g⁴))² (16(d−1)+5)`, including
+  the thermodynamic and long-distance lower and upper limits
+  (`Models/YangMills/QuadraticStringTension.lean`, [proof and limitations](new-results/magnetic_strings.md))
 - [x] the link gap: `N/2` for `U(N)` (`Realization/UnitaryGap.lean`); some `c > 0` for every compact connected group, and for a
   compact group exactly when only the constants have no electric energy (`Realization/CompactLinkGap.lean`,
   `LGT.RepFunctions.exists_hasLinkGap_iff`). Finite groups and `O(N)` have none
