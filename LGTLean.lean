@@ -2223,6 +2223,7 @@ import LGTLean.Net.CommutantNet
 import LGTLean.Net.CommutantPropagation
 import LGTLean.Net.CommutingCharges
 import LGTLean.Net.CompactResolvent
+import LGTLean.Net.CompactSelection
 import LGTLean.Net.ConditionalProjection
 import LGTLean.Net.ConfigurationSpace
 import LGTLean.Net.ConnectedColouring
@@ -3716,6 +3717,7 @@ import LGTLean.Reduction.OrthonormalNear
 import LGTLean.Reduction.PacketAmplitude
 import LGTLean.Reduction.PacketCell
 import LGTLean.Reduction.PacketDecay
+import LGTLean.Reduction.PacketFrame
 import LGTLean.Reduction.PacketFront
 import LGTLean.Reduction.PacketMeasure
 import LGTLean.Reduction.PacketReturn
