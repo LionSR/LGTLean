@@ -189,6 +189,17 @@ theorem IsLinkBasis.match_twoSquares [DecidableEq ι'] (hc : 0 < c)
     (i = j ∧ r = u) ∨ (i = u ∧ r = j) ∨ (r = flipLoop i ∧ u = flipLoop j) :=
   match_of_testPhase (hb.testPhase_twoSquares hc hT hg hw hL ha y hn)
 
+/-- Selection with a central scalar whose square is nontrivial. The last
+case allows opposite double circuits, as occurs in SU(4). -/
+theorem IsLinkBasis.match_twoSquares_sq [DecidableEq ι'] (hc : 0 < c)
+    (hT : IsColourBasis T) {g : G} {w : ℂˣ} (hg : D₀ g = (w : ℂ) • 1) (hw : w ^ 2 ≠ 1)
+    (hL : 3 ≤ L) {a : ℝ} (ha : 0 < a) (y : ℝ) {i r j u : PlaquetteIndex L D × Bool}
+    (hn : resolventForm (fun x ↦ ∑ e, a * ev (x e)) (a * y)
+      (hb.twoSquares i r) (hb.twoSquares j u) ≠ 0) :
+    (i = j ∧ r = u) ∨ (i = u ∧ r = j) ∨ (r = flipLoop i ∧ u = flipLoop j) ∨
+      (r = i ∧ j = flipLoop i ∧ u = j) :=
+  match_of_testPhase_sq (hb.testPhase_twoSquares hc hT hg hw hL ha y hn)
+
 /-- **Selection between distinct squares.** A central scalar of order at
 least three suffices. In SU(4) the two double circuits with opposite
 orientations can have the same phase only at a single square. -/
@@ -199,8 +210,7 @@ theorem IsLinkBasis.match_twoSquares_of_ne [DecidableEq ι'] (hc : 0 < c)
     (hn : resolventForm (fun x ↦ ∑ e, a * ev (x e)) (a * y)
       (hb.twoSquares i r) (hb.twoSquares j u) ≠ 0) :
     (r = j ∧ u = i) ∨ (r = flipLoop i ∧ u = flipLoop j) := by
-  rcases match_of_testPhase_sq (hb.testPhase_twoSquares hc hT hg hw hL ha y hn)
-      with h | h | h | h
+  rcases hb.match_twoSquares_sq hc hT hg hw hL ha y hn with h | h | h | h
   · exact absurd (congrArg Prod.fst h.1) hij
   · exact .inl ⟨h.2, h.1.symm⟩
   · exact .inr h

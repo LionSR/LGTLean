@@ -33,8 +33,7 @@ variable {L D : ℕ} [NeZero L]
 omit [NeZero L] in
 theorem sharedCorrection_comm (i j : PlaquetteIndex L D × Bool) :
     sharedCorrection i j = sharedCorrection j i := by
-  rw [sharedCorrection_eq_sum, sharedCorrection_eq_sum, Finset.inter_comm]
-  exact Finset.sum_congr rfl fun e _ ↦ by simp only [eq_comm (a := squareDirection i e)]
+  exact squareExchange_comm 3 i j
 
 /-- Linear and quadratic terms of the one-particle Hamiltonian in SU(3),
 with both the vacuum energy and the constant electric energy subtracted. -/
