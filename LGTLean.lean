@@ -326,6 +326,7 @@ import LGTLean.Examples.GlueballResolventThree
 import LGTLean.Examples.GlueballRestEnergy
 import LGTLean.Examples.GlueballRestMinimum
 import LGTLean.Examples.GlueballRestMinimumThree
+import LGTLean.Examples.GlueballReturn
 import LGTLean.Examples.GlueballSecondOrderMatrix
 import LGTLean.Examples.GlueballSlopes
 import LGTLean.Examples.GlueballSpeed
@@ -2735,6 +2736,7 @@ import LGTLean.Net.RelativeFlow
 import LGTLean.Net.RelativeFormBound
 import LGTLean.Net.ReorderingSign
 import LGTLean.Net.ResolventFlow
+import LGTLean.Net.ReturnAmplitude
 import LGTLean.Net.SU2Current
 import LGTLean.Net.SchmidtEntropy
 import LGTLean.Net.SchriefferWolff.AdjointSeries
@@ -3260,6 +3262,7 @@ import LGTLean.Reduction.BlochMinimum
 import LGTLean.Reduction.BlochNearest
 import LGTLean.Reduction.BlochNullSets
 import LGTLean.Reduction.BlochQuadraticMinimum
+import LGTLean.Reduction.BlochReturn
 import LGTLean.Reduction.BlochSlopes
 import LGTLean.Reduction.BlochSpeed
 import LGTLean.Reduction.BlochTrace
