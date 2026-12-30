@@ -2635,6 +2635,7 @@ import LGTLean.Net.AngularGradient
 import LGTLean.Net.AngularSupports
 import LGTLean.Net.ApproximateEigenvector
 import LGTLean.Net.AssociatedSpins
+import LGTLean.Net.AtomicOrbit
 import LGTLean.Net.AveragedEvolution
 import LGTLean.Net.AveragedGenerator
 import LGTLean.Net.AxisComparison
@@ -4000,6 +4001,7 @@ import LGTLean.Net.Wiring.Layer
 import LGTLean.Net.Wiring.MoveCut
 import LGTLean.Net.Wiring.RootedCuts
 import LGTLean.Net.Wiring.Wires
+import LGTLean.Net.ZeroEnergyWidth
 import LGTLean.Net.ZeroSumLattice
 import LGTLean.Realization.AbelianFlux
 import LGTLean.Realization.AbelianFluxInvariantOperators
