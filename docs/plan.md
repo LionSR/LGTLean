@@ -3159,6 +3159,8 @@ Stage 16, started:
 - [x] control the lowest `SU(3)` energy above rest with relative error at every momentum for
   small negative coupling. The isotropic quadratic coefficient is
   `(2 − 2/D) (11/612) β²/a + O_D(|β|³/a²)` (`LGT.YangMills.exists_glueball_quadratic_three`).
+- [x] a quantitative Gaussian limit for the scalar heat kernel of the lowest dispersion
+  (`LGT.YangMills.IsGlueballEdgeThree.heat` and `heat_uniform`) at small negative coupling.
 - [ ] topological order up to the critical point for every finite abelian group, plan in
   `docs/conjectures/abelian_groups_topological_order.md`. Done: the inequality for decision trees and monotone weights,
   `LGT.DecisionTree.variance_le` (`Net/DecisionTree.lean`); the exploration of clusters (`Net/ClusterExploration.lean`);

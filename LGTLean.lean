@@ -378,6 +378,7 @@ import LGTLean.Examples.GlueballEdgeThree
 import LGTLean.Examples.GlueballExchange
 import LGTLean.Examples.GlueballFormThree
 import LGTLean.Examples.GlueballGapThree
+import LGTLean.Examples.GlueballHeatThree
 import LGTLean.Examples.GlueballHopping
 import LGTLean.Examples.GlueballHoppingThree
 import LGTLean.Examples.GlueballInfiniteDispersion
@@ -2857,6 +2858,11 @@ import LGTLean.Net.HeatBathMotion
 import LGTLean.Net.HeatBathRates
 import LGTLean.Net.HeatBathSlice
 import LGTLean.Net.HeatBathSymmetry
+import LGTLean.Net.HeatComparison
+import LGTLean.Net.HeatGaussian
+import LGTLean.Net.HeatKernel
+import LGTLean.Net.HeatLimit
+import LGTLean.Net.HeatMomentum
 import LGTLean.Net.HeightMoves
 import LGTLean.Net.HeightRecursion
 import LGTLean.Net.HermitianNorm
@@ -4497,6 +4503,7 @@ import LGTLean.Reduction.InvariantTraceObservable
 import LGTLean.Reduction.InvolutionFamily
 import LGTLean.Reduction.KernelTraces
 import LGTLean.Reduction.KineticForm
+import LGTLean.Reduction.KineticHeat
 import LGTLean.Reduction.KineticMass
 import LGTLean.Reduction.LatticeEnergyLimit
 import LGTLean.Reduction.LeastSector
@@ -4640,6 +4647,7 @@ import LGTLean.Reduction.ProjectedStates
 import LGTLean.Reduction.Propagator
 import LGTLean.Reduction.PropagatorScale
 import LGTLean.Reduction.QuadraticBand
+import LGTLean.Reduction.QuadraticHeat
 import LGTLean.Reduction.QubitDuality
 import LGTLean.Reduction.QubitFieldGap
 import LGTLean.Reduction.ReferenceColours
