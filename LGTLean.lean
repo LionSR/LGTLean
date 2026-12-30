@@ -316,6 +316,7 @@ import LGTLean.Examples.GlueballMass
 import LGTLean.Examples.GlueballMassThree
 import LGTLean.Examples.GlueballMassUnitary
 import LGTLean.Examples.GlueballMinimumThree
+import LGTLean.Examples.GlueballMotion
 import LGTLean.Examples.GlueballParity
 import LGTLean.Examples.GlueballResolventThree
 import LGTLean.Examples.GlueballRestEnergy
@@ -3228,6 +3229,7 @@ import LGTLean.Reduction.BandLocality
 import LGTLean.Reduction.BandMatching
 import LGTLean.Reduction.BandResolvent
 import LGTLean.Reduction.BandSpan
+import LGTLean.Reduction.BlochCorner
 import LGTLean.Reduction.BlochCurvature
 import LGTLean.Reduction.BlochFrame
 import LGTLean.Reduction.BlochLimit

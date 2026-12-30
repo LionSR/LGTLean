@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Examples.GlueballHopping
-import LGTLean.Reduction.BlochNearest
+import LGTLean.Reduction.BlochCorner
 
 /-!
 # The dispersion relation of the glueball of `SU(2)` in two dimensions
@@ -309,18 +309,7 @@ theorem IsLinkBasis.IsGlueballBand.exists_le_energy_sub (hL : 5 ≤ L) (hK : 0 �
       4 * glueballHopping (β squareDirections) a -
         2 * (dispersionConstant K * (θ ^ 3 / a ^ 2)) ≤ E j.succ - E i.succ := by
   have : Fact (1 < L) := ⟨by omega⟩
-  have hL0 : (0 : ℝ) < L := by exact_mod_cast (by omega : 0 < L)
-  set k : ℝ := 2 * Real.pi * ((L / 2 : ℕ) : ℤ) / L with hk
-  have h1 : Real.cos k ≤ 0 := by
-    have h2 : (L : ℝ) ≤ 4 * ((L / 2 : ℕ) : ℝ) := by exact_mod_cast (by omega : L ≤ 4 * (L / 2))
-    have h3 : 2 * ((L / 2 : ℕ) : ℝ) ≤ L := by exact_mod_cast (by omega : 2 * (L / 2) ≤ L)
-    have hπ := Real.pi_pos
-    refine Real.cos_nonpos_of_pi_div_two_le_of_le ?_ ?_
-    · rw [hk, le_div_iff₀ hL0, Int.cast_natCast]
-      nlinarith [mul_nonneg hπ.le (sub_nonneg.2 h2)]
-    · rw [hk, div_le_iff₀ hL0, Int.cast_natCast]
-      nlinarith [mul_nonneg hπ.le (sub_nonneg.2 h3), mul_pos hπ hL0]
-  obtain ⟨χ, hχ⟩ := exists_addChar_sum (L := L) (D := 2) ((L / 2 : ℕ) : ℤ)
+  obtain ⟨k, h1, χ, hχ⟩ := exists_addChar_cos_nonpos (by omega : 2 ≤ L) 2
   obtain ⟨j, hj⟩ := h.exists_energy_eq (k := fun _ ↦ (k : ℂ)) hχ
   obtain ⟨i, hi⟩ := h.exists_energy_eq (χ := 1) (k := 0) fun μ ↦ by simp
   refine ⟨i, j, hi, fun l ↦ ?_, ?_⟩
