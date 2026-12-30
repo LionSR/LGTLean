@@ -5121,10 +5121,13 @@ excitation counts (`isEnergyMeasureLimit`), its exact measure class (equivalent 
 the first physical band plus exact multiplicity atoms at the finitely many flat energies, with zero singular continuous part
 and a uniform Lebesgue lower bound on one level), and incomplete late-time Bloch trace return (`flatCount < D(D - 1)`) vs.
 full finite-torus recurrence, proving non-commutativity of volume and time limits
-(`Models/YangMills/{PlaquetteExchange,GlueballMomentum,GlueballTraceLimit,BlochVariation,GlueballCount,GlueballGrid,GlueballLevelLimit,GlueballList,GlueballMeasureLimit}.lean`,
+(`Models/YangMills/{PlaquetteExchange,PlaquetteReturn,GlueballMomentum,GlueballTraceLimit,BlochVariation,GlueballCount,GlueballGrid,GlueballLevelLimit,GlueballList,GlueballMeasureLimit}.lean`,
+`Realization/HaarPath.lean`,
 `Reduction/{BlochBasis,BlochCorner,BlochLevels,BlochTrace,BlochSpeed,BlochSlopes,BlochGrid,EigenstateCount,BlochMeasure,BlochContinuousPart,BlochAtoms,BlochFullMeasure,BlochNullSets,BlochReturn,MomentumGrid,MomentumSum,EigenstateList,BlochMeasureLimit,FiniteBandTrace}.lean`,
 `Net/{AnalyticLevels,AnalyticLevelMeasure,AnalyticMultiplicity,ReturnAmplitude}.lean`,
-`Examples/{GlueballExchange,GlueballTraceStep,GlueballTrace,GlueballMotion,GlueballMotionInfinite,GlueballIntervals,GlueballSpeed,GlueballSlopes,GlueballWindows,GlueballDensity,GlueballMeasureClass,GlueballReturn,GlueballRecurrence}.lean`,
+`Examples/{DoubleCircuit,GlueballLocal,GlueballLocalResolvent,GlueballLinear,GlueballOrientation,GlueballForm,GlueballExchange,GlueballTraceStep,GlueballTrace,GlueballMotion,GlueballMotionInfinite,GlueballIntervals,GlueballSpeed,GlueballSlopes,GlueballWindows,GlueballDensity,GlueballMeasureClass,GlueballReturn,GlueballRecurrence}.lean`,
+`LGT.YangMills.IsLinkBasis.firstForm_eq_zero`, `LGT.YangMills.IsLinkBasis.secondForm_reversal`,
+`LGT.YangMills.IsLinkBasis.secondForm_eq_glueballForm`, `LGT.YangMills.isHermitian_glueballMatrix`,
 `LGT.YangMills.exists_glueball_motion`, `LGT.YangMills.exists_glueball_motion_infinite`,
 `LGT.YangMills.exists_glueball_intervals`, `LGT.YangMills.exists_glueball_speeds`,
 `LGT.YangMills.exists_glueball_windows`, `LGT.YangMills.exists_glueball_density`,
