@@ -39,6 +39,15 @@ structure IsNumberProfile (c : α → V → ℕ)
       ‖⟪∑ i, a i • φ i, A (∑ i, b i • φ i)⟫_ℂ -
         ∑ i, starRingEnd ℂ (a i) * (b i * f (c i))‖ ≤ u * S.card + v
 
+/-- Relax either part of the error bound without changing the basis. -/
+theorem IsNumberProfile.mono {c : α → V → ℕ}
+    {Ψ φ : α → ConfigL2 (E ⊕ V) (κ × Finset n)} {u v u' v' : ℝ}
+    (h : IsNumberProfile c Ψ φ u v) (hu : u ≤ u') (hv : v ≤ v') :
+    IsNumberProfile c Ψ φ u' v' :=
+  ⟨h.orthonormal, h.mem_span, fun S f hf hl A hA a b ha hb ↦
+    (h.near S f hf hl A hA a b ha hb).trans
+      (add_le_add (mul_le_mul_of_nonneg_right hu (Nat.cast_nonneg _)) hv)⟩
+
 /-- In particular, the basis has the same span as the given orthonormal family. -/
 theorem IsNumberProfile.span_eq {c : α → V → ℕ}
     {Ψ φ : α → ConfigL2 (E ⊕ V) (κ × Finset n)} {u v : ℝ}

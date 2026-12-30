@@ -872,6 +872,8 @@ import LGTLean.Examples.QuarkStringBreaking
 import LGTLean.Examples.QuarkWall.NumberProfile
 import LGTLean.Examples.QuarkWall.QuarkNumbers
 import LGTLean.Examples.QuarkWall.QuarkRing
+import LGTLean.Examples.QuarkWall.RingArc
+import LGTLean.Examples.QuarkWall.WallArc
 import LGTLean.Examples.QuarkWall.WallConfigurations
 import LGTLean.Examples.QuarkWall.WallCrossing
 import LGTLean.Examples.QuarkWall.WallDensity
@@ -2349,6 +2351,7 @@ import LGTLean.Models.YangMills.MatterSitesSymmetry
 import LGTLean.Models.YangMills.MesonLink
 import LGTLean.Models.YangMills.MesonStrings
 import LGTLean.Models.YangMills.ModulusEnergy
+import LGTLean.Models.YangMills.NumberTest
 import LGTLean.Models.YangMills.OnePlaquette
 import LGTLean.Models.YangMills.OpenChain
 import LGTLean.Models.YangMills.OrientedBandSymmetry

@@ -38,7 +38,7 @@ def HasResolvedWall {V E κ n : Type*} [Fintype V] [Fintype E] [Fintype n] [Deci
   ∃ (Ψ : {v // s v = false} → ConfigL2 (E ⊕ V) (κ × Finset n)) (E' : {v // s v = false} → ℝ),
     IsGappedGroundSpaceOn K d T Ψ E' E₀ (ε * g) ((1 - ε) * g) ∧
     (∀ i, Ψ i ∈ numberSubspace κ V E (Finset.card : Finset n → ℕ) Q) ∧
-    ∃ c φ, IsWallShape (Fintype.card n) s σ b c ∧ IsNumberProfile c Ψ φ (2 * ε) (6 * ε)
+    ∃ c φ, IsWallShape (Fintype.card n) s σ b c ∧ IsNumberProfile c Ψ φ (ε ^ 2 / 2) (3 * ε)
 
 variable {N : ℕ} {ι : Type*} [Fintype ι] [DecidableEq ι]
   {T : ι → lieAlgebra (specialUnitaryHom (Fin N))}
@@ -56,7 +56,7 @@ private theorem choose_wall_scale (N : ℝ) (hN : 1 ≤ N) {K K' a : ℝ}
   exact le_rfl
 
 /-- The site-space form of the wall theorem. The error for a number measurement
-supported on `S` is bounded by `(2 |S| + 6) ε` in the band, including off-diagonal
+supported on `S` is bounded by `ε² |S| / 2 + 3 ε` in the band, including off-diagonal
 matrix elements of arbitrary normalized superpositions. -/
 theorem IsQuarkLinkBasis.exists_resolved_ring (hN : 3 ≤ N) (hT : IsColourBasis T)
     [MeasurableSpace (specialUnitaryGroup (Fin N) ℂ)] [BorelSpace (specialUnitaryGroup (Fin N) ℂ)]
@@ -93,7 +93,12 @@ theorem IsQuarkLinkBasis.exists_resolved_ring (hN : 3 ≤ N) (hT : IsColourBasis
   have hC : 0 < fundamentalCasimir (Fin N) := fundamentalCasimir_pos
   obtain ⟨z₀, ζ, hζ, hz₀⟩ := exists_isPrimitiveRoot_specialUnitaryGroup (Fin N)
   have hζ' : IsPrimitiveRoot (ζ : ℂ) (Fintype.card (Fin N)) := IsPrimitiveRoot.coe_units_iff.2 hζ
-  let ρ := min ε (ε * β₀ / 4)
+  -- Reserve an eighth of the width for the relative gap loss and make
+  -- the cost per observed site quadratic in the requested precision.
+  let ρ := min (ε ^ 2 / 4) (ε * β₀ / 8)
+  have hρ₁ : ρ ≤ ε ^ 2 / 4 := min_le_left _ _
+  have hρε : ρ ≤ ε := by nlinarith
+  have hρ₂ : ρ ≤ 1 / 8 := by nlinarith
   have hρ : 0 < ρ := by unfold ρ; positivity
   obtain ⟨a, c₀, ha, hc, ha1, H⟩ := exists_wall_profiles hT hC.le hb hUl
     (fun g ↦ (Matrix.mem_specialUnitaryGroup_iff.1 g.property).2) hζ' hz₀
@@ -162,9 +167,9 @@ theorem IsQuarkLinkBasis.exists_resolved_ring (hN : 3 ≤ N) (hT : IsColourBasis
     omega
   have hodd : ℓ % 2 = 1 := by omega
   obtain ⟨m₀, p, hp⟩ := hring.exists_one_wall_family hs hq2 hodd hg0 hg
-  have hwidth : 2 * ρ * J₂ + 2 * (3 * J₂ *
+  have hres : 2 * ρ * J₂ + 2 * (3 * J₂ *
       Fintype.card ((Fin 1 → ZMod L) × Fin 1 ⊕ (Fin 1 → ZMod L)) *
-        Real.exp (-(1 / 2 * Fintype.card {v // s v = false}))) ≤ ε * g := by
+        Real.exp (-(1 / 2 * Fintype.card {v // s v = false}))) ≤ ε * ((1 - ρ) * g) := by
     have hcA : (Fintype.card {v // s v = false} : ℝ) = L / 2 := by
       have hh' : 2 * Fintype.card {v // s v = false} = L := by omega
       have h1 : (2 : ℝ) * Fintype.card {v // s v = false} = L := by exact_mod_cast hh'
@@ -172,10 +177,13 @@ theorem IsQuarkLinkBasis.exists_resolved_ring (hN : 3 ≤ N) (hT : IsColourBasis
     have hcE : (Fintype.card ((Fin 1 → ZMod L) × Fin 1 ⊕ (Fin 1 → ZMod L)) : ℝ) = 2 * L := by
       simp [Fintype.card_sum, Fintype.card_prod, hcard, two_mul]
     rw [hcE, hcA, show (1 / 2 * (L / 2) : ℝ) = L / 4 by ring]
-    have h1 : 2 * ρ + 12 * L * Real.exp (-(L / 4)) ≤ 2 * (ε * β₀) := by
-      linarith [show ρ ≤ ε * β₀ / 4 from min_le_right _ _]
+    have h1 : 2 * ρ + 12 * L * Real.exp (-(L / 4)) ≤ 7 / 4 * (ε * β₀) := by
+      linarith [show ρ ≤ ε * β₀ / 8 from min_le_right _ _]
     have h2 := mul_le_mul h1 hg'.2.2 hb3.le (by positivity)
-    linarith [mul_le_mul_of_nonneg_left hβg hε.le]
+    linarith only [h2, mul_le_mul_of_nonneg_left hβg hε.le,
+      mul_le_mul_of_nonneg_right hρ₂ (mul_pos hε hg0).le]
+  have hwidth := hres.trans (mul_le_mul_of_nonneg_left
+    (mul_le_of_le_one_left hg0.le (by linarith : 1 - ρ ≤ 1)) hε.le)
   obtain ⟨w, hw, hw'⟩ := hmod.couplings c₀ hc
   obtain ⟨Ψ, E', E₀, hΨ, hnum, φ, hprof⟩ :=
     H (plaq := hypercubicSquares L 1) (β := β) r hmod.free hmod.commute
@@ -192,7 +200,7 @@ theorem IsQuarkLinkBasis.exists_resolved_ring (hN : 3 ≤ N) (hT : IsColourBasis
         exact h1)
       hp (by omega) hg0
       (hg'.2.1.trans (hb6.trans (mul_le_of_le_one_left (by positivity) (ha1.trans (by norm_num)))))
-      (min_le_left _ _) hε2 hwidth
+      hρε hε2 hwidth
   rw [Fintype.card_fin] at hnum
   refine ⟨hA, N * m₀, E₀ - 2 * M * (Fintype.card (Fin N) * (ℓ : ℝ)), fun hlt ↦ ?_,
     fun hlt ↦ ?_, Ψ, (fun i ↦ E' i + -(2 * M * (Fintype.card (Fin N) * (ℓ : ℝ)))),
@@ -215,9 +223,8 @@ theorem IsQuarkLinkBasis.exists_resolved_ring (hN : 3 ≤ N) (hT : IsColourBasis
       unfold ℓ
       push_cast
       ring
-  · refine ⟨hprof.orthonormal, hprof.mem_span, fun S f hf hl A hA a b ha hb ↦
-      (hprof.near S f hf hl A hA a b ha hb).trans ?_⟩
-    linarith only [mul_le_mul_of_nonneg_right (show ρ ≤ ε from min_le_left _ _)
-      (Nat.cast_nonneg S.card)]
+  · apply hprof.mono (by linarith only [hρ₁])
+    exact mul_le_mul_of_nonneg_left
+      ((div_le_iff₀ (mul_pos (by linarith : 0 < 1 - ρ) hg0)).2 hres) (by norm_num)
 
 end LGT.YangMills

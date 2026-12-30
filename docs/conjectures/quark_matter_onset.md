@@ -208,14 +208,23 @@ Let $f$ be a real function of the quark numbers on a set $S$ with $|f|\le1$. The
 
 $$
 \left\|\bigl(\langle\phi_i,f(n)\phi_j\rangle\bigr)_{ij}
-           -\operatorname{diag}_j f(c_j)\right\| \le (2|S|+6)\varepsilon .
+           -\operatorname{diag}_j f(c_j)\right\| \le \tfrac12 \varepsilon^2 |S|+3\varepsilon .
 $$
 
 Indeed the bound holds between any two unit vectors of coefficients.
 One basis works for all the tests. The vectors need not be energy eigenvectors.
 The estimate is independent of the number of wall positions because
 [the comparison of the two subspaces](../../LGTLean/Reduction/PolarBand.lean)
-applies to the whole band at once.
+applies to the whole band at once. In
+[the comparison estimate](../../LGTLean/Examples/QuarkWall/WallResolution.lean)
+we retain the actual width divided by the lower bound $(1-\rho)g$ on the gap.
+[On the ring](../../LGTLean/Examples/QuarkWall/QuarkRing.lean), choose
+$\rho=\min(\varepsilon^2/4,\varepsilon\varepsilon'/8)$.
+Then $2\rho + 12L e^{-L/4} \le 7\varepsilon\varepsilon'/4$ under the same size
+condition $8L e^{-L/4}\le\varepsilon\varepsilon'$. The width-to-gap ratio is at
+most $\varepsilon$ and the cost per measured site is $2\rho\le\varepsilon^2/2$.
+The allowed hopping threshold can be smaller. For $|S|\le 1/\varepsilon$ the
+total error stays below $4\varepsilon$.
 
 Give each cell half of each endpoint and the intervening site in full. Its excess baryon number is
 $B_j=(n_j+2n_{j+1}+n_{j+2}-3N)/(2N)$. In the ideal table its only nonzero entry is
@@ -223,12 +232,36 @@ $\pm 1/2$ at the wall. Since $-3/2\le B_j\le1/2$, the estimate applies to $B_j+1
 Thus for $\phi=\sum_i z_i\phi_i$ of norm one,
 
 $$
- \left|\langle\phi,B_j\phi\rangle \mp \tfrac12 |z_j|^2\right|\le12\varepsilon
+ \left|\langle\phi,B_j\phi\rangle \mp \tfrac12 |z_j|^2\right|\le \tfrac32\varepsilon^2+3\varepsilon
 $$
 
 in the sector with $Q_\pm=3NL/4\pm N/2$ quarks. The
 [Lean proof](../../LGTLean/Examples/QuarkWall/WallDensity.lean) also gives the off-diagonal matrix elements.
 This local error is uniform in $L$. The total charge follows separately from the quark number of the sector.
+
+### Reading an arc from two sites
+
+Start at any positive-mass site $v$, advance $d$ steps of two lattice spacings
+and measure the quark counts only at the endpoints. Label a full site by one
+and all others by zero. Accept if the two bits disagree with the parity
+predicted by $d$ steps of alternation. In the ideal table this happens
+[exactly when](../../LGTLean/Examples/QuarkWall/WallArc.lean) the exceptional
+bond starts in $A=\{v,v+2,\ldots,v+2(d-1)\}$. Thus even a macroscopic arc
+requires only two local measurements. For the corresponding event projection
+$P$ and any two unit coefficient vectors $u,w$,
+[`IsWallShape.arc_le_ring`](../../LGTLean/Examples/QuarkWall/RingArc.lean) gives
+
+$$
+\left|\left\langle\sum_i u_i\phi_i,P\sum_i w_i\phi_i\right\rangle
+    - \sum_{i\in A}\overline{u_i}w_i\right|
+\le \tfrac12\varepsilon^2+\tfrac32\varepsilon
+\quad(0\le d\le L/2).
+$$
+
+Apply the compression estimate to $2P-I$ to halve the error. This includes
+arcs across the periodic boundary, the empty arc and a full turn.
+The estimate concerns the event probability for $u=w$ and also controls
+off-diagonal matrix elements.
 
 ### Crossing of the wall bands
 

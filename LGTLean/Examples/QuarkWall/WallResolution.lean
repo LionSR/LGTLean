@@ -47,6 +47,22 @@ theorem IsOneWallFamily.avoid {V E : Type*} [Fintype V] [DecidableEq V] [Fintype
     exact ⟨p i, fun _ v hv hvX _ ↦ hp.alternating i v hv fun he ↦ hi (he ▸ hvX)⟩
   · exact ⟨fun _ ↦ false, fun h ↦ False.elim (hx h)⟩
 
+/-- Bound on the probability of leaving the trial level. Keep the actual
+width divided by the lower bound on the gap until the ring parameters are set.
+Here `m` counts the sites and links, `p` the positive-mass sites. -/
+def wallLeakage (ρ J₂ g : ℝ) (m p : ℕ) : ℝ :=
+  (2 * ρ * J₂ + 2 * (3 * J₂ * m * Real.exp (-(1 / 2 * p)))) / ((1 - ρ) * g)
+
+/-- The former profile error `6 * ε` follows from the width hypothesis alone.
+Use this bound with `IsNumberProfile.mono` when the actual width is unavailable. -/
+theorem wallLeakage_le_two_mul {ρ J₂ g ε : ℝ} {m p : ℕ} (hg : 0 < g)
+    (h₀ : 0 ≤ ε) (hρε : ρ ≤ ε) (hε : ε < 1 / 2)
+    (hwidth : 2 * ρ * J₂ + 2 * (3 * J₂ * m * Real.exp (-(1 / 2 * p))) ≤ ε * g) :
+    wallLeakage ρ J₂ g m p ≤ 2 * ε := by
+  apply (div_le_iff₀ (mul_pos (by linarith : 0 < 1 - ρ) hg)).2
+  refine hwidth.trans ?_
+  linarith only [mul_nonneg (mul_nonneg h₀ hg.le) (show 0 ≤ 1 - 2 * ρ by linarith)]
+
 /-- Inside either open wall interval, a narrow band of width `ε g`, separated from the
 other energies by a threshold `(1-ε) g` above its lower bound, carries the individual wall
 profiles. Only the small relative error `ρ` and the fixed degree enter the choice of
@@ -92,7 +108,8 @@ theorem exists_wall_profiles {G : Type*} [Group G] {n : Type*} [Fintype n] [Line
           (fun x ↦ ∑ i, freeEnergy o u s m₀ Ji i x - ξ * (totalNumber Finset.card x : ℕ))
           (∑ i, quarkTerm b Λ plaq β t r i) Ψ E' E₀ (ε * g) ((1 - ε) * g) ∧
         (∀ i, Ψ i ∈ numberSubspace κ V E (Finset.card : Finset n → ℕ) (Fintype.card n * M)) ∧
-        ∃ φ, IsNumberProfile (occupationTable (Fintype.card n) s p) Ψ φ (2 * ρ) (3 * (2 * ε)) := by
+        ∃ φ, IsNumberProfile (occupationTable (Fintype.card n) s p) Ψ φ (2 * ρ)
+          (3 * wallLeakage ρ J₂ g (Fintype.card (E ⊕ V)) (Fintype.card {v // s v = false})) := by
   obtain ⟨u₂, C₂, hu₂, hC₂, -, H₂⟩ := exists_equivalent_of_splitting (κ₀ := 1) one_pos
     (Cs := 3 + (1 + q : ℕ) * Real.exp (1 * (1 + 2 * q : ℕ))) (by
       have : 0 ≤ ((1 + q : ℕ) : ℝ) * Real.exp (1 * (1 + 2 * q : ℕ)) := by positivity
@@ -171,14 +188,16 @@ theorem exists_wall_profiles {G : Type*} [Group G] {n : Type*} [Fintype n] [Line
   let δ := 2 * (C₂ * α) * J₂ + 2 * η
   let G₂ := (1 - C₂ * α) * (J₂ + g - J₂)
   have he0 : 0 < ε := hρ.trans_le hρε
-  have hδ : δ ≤ ε * g := by
-    change 2 * (C₂ * α) * J₂ + 2 * η ≤ _
-    exact le_trans (by linarith [mul_le_mul_of_nonneg_right hcα hj.le] :
-      2 * (C₂ * α) * J₂ + 2 * η ≤ 2 * ρ * J₂ + 2 * η) hwidth
-  have hG : (1 - ε) * g ≤ G₂ := by
+  let D := 2 * ρ * J₂ + 2 * η
+  have hδD : δ ≤ D := by
+    unfold δ D
+    linarith only [mul_le_mul_of_nonneg_right hcα hj.le]
+  have hδ : δ ≤ ε * g := hδD.trans hwidth
+  have hGρ : (1 - ρ) * g ≤ G₂ := by
     unfold G₂
     rw [add_sub_cancel_left]
-    exact mul_le_mul_of_nonneg_right (by linarith) hg.le
+    exact mul_le_mul_of_nonneg_right (by linarith only [hcα]) hg.le
+  have hG := (mul_le_mul_of_nonneg_right (sub_le_sub_left hρε 1) hg.le).trans hGρ
   have hgap : δ < G₂ := hδ.trans_lt
     ((mul_lt_mul_of_pos_right (by linarith : ε < 1 - ε) hg).trans_le hG)
   have heq : ∀ y ∈ {y : E ⊕ V → κ × Finset n | ∀ v, (y (.inr v)).1 = o},
@@ -222,11 +241,17 @@ theorem exists_wall_profiles {G : Type*} [Group G] {n : Type*} [Fintype n] [Line
     ((hT₂.isNearlyLocal.of_le (fun X A hA ↦ mem_freeSpace_of_wallSpace r hA)).mul hnear
       (norm_le_one_of_mem_unitary hUeq.mem_unitary)
       (norm_le_one_of_mem_unitary hT₂.mem_unitary)).mono (by linarith [ha.trans (min_le_right _ _)])
-  have hg1 : g / 2 ≤ G₂ := le_trans (by nlinarith : g / 2 ≤ (1 - ε) * g) hG
-  have hδq : δ ≤ 2 * ε * G₂ := by nlinarith [mul_le_mul_of_nonneg_left hg1 he0.le]
+  have hp : 0 < 1 - ρ := by linarith
+  have hd0 : 0 ≤ D := by unfold D η; positivity
+  have hq : D / ((1 - ρ) * g) < 1 :=
+    (wallLeakage_le_two_mul hg he0.le hρε hε hwidth).trans_lt (by linarith)
+  have hδq : δ ≤ D / ((1 - ρ) * g) * G₂ := calc
+    δ ≤ D := hδD
+    _ = D / ((1 - ρ) * g) * ((1 - ρ) * g) := (div_mul_cancel₀ _ (by positivity)).symm
+    _ ≤ _ := mul_le_mul_of_nonneg_left hGρ (by positivity)
   obtain ⟨φ, hφ⟩ := hT₂.exists_diagonal_basis (by linarith) hKc
     (fun X A hA ↦ hKf X A (mem_freeSpace_of_wallSpace r hA)) hx hlow hhigh hΨ hUeq.mem_unitary
-    (by positivity) hn (by positivity) (by linarith) ((by positivity : 0 < g / 2).trans_le hg1) hδq
+    (by positivity) hn (by positivity) hq ((mul_pos hp hg).trans_le hGρ) hδq
   obtain ⟨hUK, hUK'⟩ := hUF K hKc hKf
   have hE := hΨ.congr_on (d := fun y ↦ ∑ i, freeEnergy o u s m₀ Ji i y) hagree
   have hE' := (hE.of_isEquivalent hUeq hUK hUK' hfin MatterLattice.monotone_energyBox

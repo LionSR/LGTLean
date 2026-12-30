@@ -43,8 +43,8 @@ def HasWallPair (s : V → Bool) (σ : V → V) (L N Q : ℕ) (W ε c : ℝ)
     (A B : {v // s v = false} → ℝ) (i j : {v // s v = false}),
     (∀ k, Ψ k ∈ numberSubspace κ V E (Finset.card : Finset (Fin N) → ℕ) Q) ∧
     (∀ k, Φ k ∈ numberSubspace κ V E (Finset.card : Finset (Fin N) → ℕ) (Q + N)) ∧
-    (∃ p ψ, IsWallShape N s σ false p ∧ IsNumberProfile p Ψ ψ (2 * ε) (6 * ε)) ∧
-    (∃ p φ, IsWallShape N s σ true p ∧ IsNumberProfile p Φ φ (2 * ε) (6 * ε)) ∧
+    (∃ p ψ, IsWallShape N s σ false p ∧ IsNumberProfile p Ψ ψ (ε ^ 2 / 2) (3 * ε)) ∧
+    (∃ p φ, IsWallShape N s σ true p ∧ IsNumberProfile p Φ φ (ε ^ 2 / 2) (3 * ε)) ∧
     (∀ k, A i ≤ A k) ∧ (∀ k, B j ≤ B k) ∧
     let l := -(W / N) * Q
     let r := -(W / N) * (Q + N : ℕ)

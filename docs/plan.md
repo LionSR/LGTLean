@@ -3141,6 +3141,10 @@ Stage 16, started:
   and sufficient for every toric code band vector in the two signed rectangles.
   See `LGT.Z2.exists_optimalCircuits`, `Examples/Z2Square/Preparation.lean`
   and `LGT.AbelianFields.exists_matching_channels` for the noisy depth result.
+- [x] test for a wall in a half-open arc of any length with two endpoint quark counts
+  (`LGT.YangMills.MatterSites.IsWallShape.arc_le_ring`). The uniform compression error for all
+  bounded number tests on `S` is `ε² |S|/2 + 3 ε` in `LGT.YangMills.exists_resolved_wall`
+  at sufficiently small hopping, with the same condition on the circumference.
 - [ ] topological order up to the critical point for every finite abelian group, plan in
   `docs/conjectures/abelian_groups_topological_order.md`. Done: the inequality for decision trees and monotone weights,
   `LGT.DecisionTree.variance_le` (`Net/DecisionTree.lean`); the exploration of clusters (`Net/ClusterExploration.lean`);

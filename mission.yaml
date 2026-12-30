@@ -45,7 +45,8 @@ tasks:
     summary: >-
       Proved in LGT.YangMills.exists_resolved_wall. For N >= 3, at strong coupling and L = 2 mod 4,
       one orthonormal basis of the L/2 low states locates the wall for all local quark number measurements.
-      The cell excess is half a baryon with either sign, up to a uniform error. The wall dispersion remains open.
+      The cell excess is half a baryon with either sign, up to a uniform error. Two endpoint counts
+      detect a wall in any arc with an error independent of its length. The wall dispersion remains open.
     why: Shows an excitation of dense quark matter with a fraction of the baryon number.
     adds: Local observables in a low-energy space whose dimension grows with the size of the system.
   - id: lgt-su3-seventh-casimir

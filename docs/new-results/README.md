@@ -25,6 +25,7 @@ algebra of a connected graph, including both middle-weight cases on branching bi
 | Abelian doubles at zero fields | [Full spectrum, weighted trace and linear sweep](abelian_spectrum.md) | Finite abelian groups of any order. The sweep uses uniform couplings. |
 | Finite group doubles | [Maximally mixed regions, readout and optimal preparation costs](double_circuits.md) | Pair gates. Postselection is covered by the work bounds. |
 | Finite group doubles at low energy | [Exponential tail, exact pinned spectrum and optimal energy scaling](double_energy.md) | Separable inputs, nonadaptive channels and bounded-diameter gates. |
+| Quark crystal | [Two endpoints detect a wall in any arc](../conjectures/quark_matter_onset.md#reading-an-arc-from-two-sites) | Staggered rings, `L ≡ 2 mod 4`, strong coupling |
 
 ## 1. Entanglement area laws and tensor networks without a cutoff
 
