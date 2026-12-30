@@ -13,8 +13,9 @@ on the span of the naive loop-string-hadron kets with labels `(p₁, q₁, p₂,
 Naskar, Raychowdhury and Stryker (arXiv:2407.19181v2, lines 883–885) state that in every sector the
 lowest eigenvalue of `C_T` is zero and the spectrum is nondegenerate, which they confirmed in
 low-dimensional sectors, without a proof. This file proves the first
-statement in every sector, and that the eigenvalue zero is nondegenerate. The nondegeneracy of the
-other eigenvalues is open; see `docs/conjectures/seventh_casimir.md`.
+statement in every sector, and that the eigenvalue zero is nondegenerate.
+`SeventhSpectrum.lean` proves nondegeneracy at every eigenvalue.
+See `docs/conjectures/seventh_casimir.md` for the full argument.
 
 The proof. Evaluate polynomials at a point where all `a(I)·b(I)` vanish, the determinant of one
 species vanishes, and the determinant of the other species and all `a(I)·b(J)`, `I ≠ J`, do not.

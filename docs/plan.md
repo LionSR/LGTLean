@@ -4913,8 +4913,16 @@ Conjectures from the literature, outside the stages (register: `docs/conjectures
 The trivalent vertex of `SU(3)` in the loop-string-hadron form (`Models/SU3Vertex/`, record in
 [`conjectures/seventh_casimir.md`](conjectures/seventh_casimir.md)): the irreducible Schwinger
 bosons on polynomials, the naive kets, and the operator `C_T = (T_A T_B)† T_A T_B`, which preserves
-every sector and whose lowest eigenvalue is zero and nondegenerate there. It is nondegenerate in dimensions three and four by computer algebra. Left: the nondegeneracy of
-the other eigenvalues in sectors of dimension at least five. The classical cubic missing-label operator
+every sector. The lowest eigenvalue is zero in every nonempty sector and all levels
+are simple, by `finrank_sector_inf_seventh_eigenspace_le_one` and
+`exists_orthonormal_seventhCasimir` in `SeventhSpectrum.lean`.
+The [proof](conjectures/seventh_casimir_proof.md) gives a fixed sampling coordinate.
+`IntegerRecurrence.lean`, `SpectralState.lean` and `SpectralDual.lean` give a
+division-free determinant recurrence and a construction of each state and its dual.
+`CompressedState.lean` and `SupportComparison.lean` give a verified
+[integer solver](conjectures/seventh_casimir_algorithms.md) with matching upper
+and lower bounds on worst-case naive-ket support for the ground state.
+The stronger total positivity question is open. The classical cubic missing-label operator
 is tridiagonal on the naive kets, so its spectrum is nondegenerate in every sector.
 `Net/PolynomialFock.lean` is to be moved to QICLean.
 

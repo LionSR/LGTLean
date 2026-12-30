@@ -54,13 +54,13 @@ tasks:
     paper: arxiv/2407.19181
     url: https://github.com/LionSR/LGTLean/blob/main/docs/conjectures/seventh_casimir.md
     summary: >-
-      The library proves that the lowest eigenvalue of C_T = (T_A T_B)† T_A T_B is zero and nondegenerate in every
-      irrep sector (LGT.SU3Vertex.isLeast_eigenvalue, finrank_sector_inf_ker) and that the cubic missing-label
-      operator has nondegenerate spectrum in every sector. Nondegeneracy of all eigenvalues of C_T is checked by
-      computer algebra in dimensions 3 and 4 and remains open from dimension 5 on.
-      Done when: Lean proves nondegeneracy of C_T in every sector (or exhibits a degenerate sector).
+      Both claims before Eq. (76) of arXiv:2407.19181v2 are proved in every nonempty sector.
+      One fixed coordinate separates all eigenspaces. See seventh_casimir_proof.md and
+      seventh_casimir_algorithms.md for the proof and optimal sparse ground-state bounds.
+      Strict total positivity between cubic eigenbases remains open.
+      See LGT.SU3Vertex.finrank_sector_inf_seventh_eigenspace_le_one.
     why: Resolves the missing-label problem for the loop-string-hadron formulation of SU(3) lattice gauge theory.
-    adds: Spectral simplicity for totally positive or tridiagonal intertwiner matrices.
+    adds: A simplicity criterion for products of five-diagonal matrices and verified sparse state construction.
 
   # Open problem.
   - id: lgt-z2-gap-range

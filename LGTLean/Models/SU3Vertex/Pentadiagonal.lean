@@ -11,8 +11,9 @@ import LGTLean.Net.Pentadiagonal.Product
 
 Kadam, Naskar, Raychowdhury and Stryker ask about the multiplicities of `C_T` in
 arXiv:2407.19181v2, lines 883–885. We give sufficient conditions for simplicity
-on a sector. It remains to construct the two matrices, prove the asserted action
-on sums of neighbouring kets and verify the row inequalities for arbitrary quanta.
+on a sector. For the unconditional result see `SeventhSpectrum.lean`. That proof
+uses a different criterion on a shorter chain and does not require the
+row inequalities below.
 
 The sum of two consecutive kets tests the departure from the alternating
 overlap condition for the kernel. On a nonzero eigenspace the list of such

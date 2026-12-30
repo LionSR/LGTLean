@@ -18,15 +18,26 @@ the authors believe, without a proof, that in every sector
 
 ## Status
 
-| Claim | Status |
-|---|---|
-| 1, in every sector, with a kernel of dimension exactly one | proved in Lean: `isLeast_eigenvalue` and `finrank_sector_inf_ker` in `LGTLean/Models/SU3Vertex/SeventhCasimir.lean` |
-| 2 for sectors of dimension two | proved in Lean: `finrank_sector_inf_eigenspace_le_one` in `SectorInvariance.lean` |
-| 2 for sectors of dimension three and four | computer algebra, exact, all sectors: `numerics/seventh_casimir_symbolic.py`; not in Lean |
-| 2 in general | open; follows from the total positivity below, which is tested in 2033 sectors |
+**Both claims are proved in Lean for arbitrary labels.** The ground state assertion
+assumes the sector is nonempty. Simplicity also holds for the zero space.
 
-In Lean the sector is the span of its naive kets inside the full Fock space, and `C_T` is an operator on
-that space; `seventhCasimir_mem_sector` proves that it preserves every sector.
+| Result | Declaration in `LGT.SU3Vertex` |
+|---|---|
+| Zero is the lowest eigenvalue, with a one-dimensional kernel | [`isLeast_eigenvalue`, `finrank_sector_inf_ker`](../../LGTLean/Models/SU3Vertex/SeventhCasimir.lean) |
+| Every joint eigenspace has dimension at most one | [`finrank_sector_inf_seventh_eigenspace_le_one`](../../LGTLean/Models/SU3Vertex/SeventhSpectrum.lean) |
+| Orthonormal basis of eigenvectors with distinct real levels | [`exists_orthonormal_seventhCasimir`](../../LGTLean/Models/SU3Vertex/SeventhSpectrum.lean) |
+
+In Lean the sector is the span of its naive kets inside the full Fock space.
+`seventhCasimir_mem_sector` proves that the original operator of Eq. (67) preserves it.
+
+* [Proof in arbitrary dimension](seventh_casimir_proof.md) — two five-diagonal matrices,
+  a weighted energy estimate and a single coordinate that sees every level.
+* [Calculating levels and kets](seventh_casimir_algorithms.md) — exact integer recurrences,
+  one linear system of order at most four at a specified level, and a verified Lean algorithm
+  with worst-case optimal support scaling for the ground state.
+
+The stronger total positivity question below remains open. The numerical and
+low-dimensional approaches are retained for comparison.
 
 ## Proof of the first claim
 
@@ -64,7 +75,7 @@ differ by exchanging one of these products for the other. So modulo the range of
 In particular a sector of dimension two has the eigenvalues `0 < λ`, so the second claim
 holds there.
 
-## Dimensions three and four
+## Earlier computer algebra in dimensions three and four
 
 Let `V_n` be a sector with `n + 1` naive kets and `D = T_A† T_B† : V_{n-1} → V_n`. Modulo `J`, `D` is the multiplication with `L†₁₂L†₂₃L†₃₁ + L†₁₃L†₂₁L†₃₂`, so `D e_k = f_k + f_{k+1}` in the naive kets. As `C_T = D D†` on `V_n`, its positive eigenvalues, with multiplicities, are the eigenvalues of `M = D†D` on `V_{n-1}`, all positive. So the
 second claim for dimension `n + 1` says that `M` has a simple spectrum in dimension `n`.
@@ -91,7 +102,7 @@ matrix after the signs `(-1)^{i+j}`, are strictly totally positive as well, afte
 
 *What does not work so far.* The factorizations `D̂ = V⁻¹ D G'⁻¹ W⁻ᵀ N'` and `D̂ = N⁻¹ Vᵀ G D W`, with the Gram matrices `G, G'` and the matrices `V, W` of eigenvectors, have totally positive factors only up to signs that do not match, so Cauchy–Binet cannot be applied to them. The eigenvalues of `X` at the two levels do not interlace in general.
 There is the exact relation `X D - D X = D (α - β k) - γ S`, with `k` the index of the ket, `S e_k = f_{k+1}` and constants `α`, `β`, `γ` of the sector, `β = 4 (2Σa + 2Σb + 6n + 3t + 3)` and `γ = 4 (t + 1)(Σa + Σb + 3n + t + 2)` for the smallest quanta `a, b`; its consequences for a degenerate eigenspace are
-tautological. The Krylov determinants of `C_T` for the obvious starting vectors contain large primes, so they have no product formula.
+tautological. The Krylov determinants of `C_T` for the obvious starting vectors contain large primes. This observation alone cannot exclude product formulas.
 
 ## A sufficient condition for the second claim
 
@@ -109,9 +120,9 @@ where `P` and `Q` are two real pentadiagonal matrices satisfying
 [`ProductBounds`](../../LGTLean/Net/Pentadiagonal/Product.lean).
 Then every eigenspace of `C_T` in this sector has dimension at most one.
 The [Lean proof](../../LGTLean/Models/SU3Vertex/Pentadiagonal.lean) is
-`finrank_sector_inf_eigenspace_of_pairAction`. Applying this result in every
-sector requires a proof of the displayed formula and of the coefficient
-inequalities for all quanta. These obligations remain open in Lean.
+`finrank_sector_inf_eigenspace_of_pairAction`. The [unconditional proof](seventh_casimir_proof.md) above uses a different
+criterion on a shorter chain. It does not assume or establish these particular
+row inequalities for all quanta.
 
 Here is the idea of the matrix theorem. Given an eigenvalue `μ² > 0`,
 write `P x = −μ y` and `Q y = −μ x`. The inequalities select a position `k`
@@ -126,9 +137,11 @@ solution. The scalar `xₖ − yₖ` is consequently injective on the eigenspace
 [An example in dimension four](../../LGTLean/Net/Pentadiagonal/Example.lean)
 checks all the inequalities on two explicit matrices.
 
-## The second claim
+## Earlier experiments on the second claim
 
-What is known, by computation:
+[GramSigns.lean](../../LGTLean/Models/SU3Vertex/GramSigns.lean) proves strict
+positivity of every entry of the signed Gram matrix in every sector.
+The following observations preceded the simplicity proof.
 
 * The matrix of `C_T` in the naive basis was computed in exact arithmetic
   (`numerics/seventh_casimir.py`); it reproduces every spectrum printed in the source.
@@ -140,7 +153,7 @@ What is known, by computation:
 * In all of them the eigenvector of the `j`-th eigenvalue from the top has exactly `j - 1` changes of sign in
   the naive basis, `j = 1, 2, …`, as for a Jacobi matrix.
 
-What does not work:
+Some limitations of these approaches are visible already in small examples.
 
 * `C_T` is not tridiagonal in the naive basis (it has four diagonals on each side), nor in the bases
   that use `det a · det b` as one of the two generators.
@@ -167,7 +180,8 @@ matrices were totally nonnegative in those sectors.
 
 The source (lines 687–691) asks for a Hermitian operator that (i) commutes with all `P_I` and `Q_I`,
 (ii) has a nondegenerate spectrum in every sector, and (iii) has eigenstates that can be constructed
-systematically, and says that (iii) remains open. The cubic missing-label operator does this. With the electric
+systematically, and says that (iii) remains open. The [band algorithm](seventh_casimir_algorithms.md)
+constructs the states of `C_T` itself. The cubic missing-label operator also has these properties. With the electric
 fields `E(I)_{ij} = A†_i(I) A_j(I) - B†_j(I) B_i(I)`,
 
     X = tr E(1)E(1)E(2) + tr E(2)E(1)E(1) - tr E(1)E(2)E(2) - tr E(2)E(2)E(1).
@@ -205,8 +219,8 @@ Both in `RationalOverlaps.lean`, for every sector.
 * *"It is perhaps not an accident that the lowest eigenvector of `C_T` … always had rational coefficients in the naive
   basis"* (line 1043). This is a theorem, `exists_rat_seventhCasimir_eq_zero`: the overlaps of the kets are rational,
   and a vector of a sector is annihilated by `C_T` if and only if its overlaps with the kets of the chain are
-  proportional to `1, -1, 1, …` (`seventhCasimir_eq_zero_iff_inner`). A product formula for the coefficients
-  does not exist: in lowest terms large primes occur, for example `20521` and `25411` in the sector `(4,4,4,4,4,4)`.
+  proportional to `1, -1, 1, …` (`seventhCasimir_eq_zero_iff_inner`). Large primes occur in the reduced
+  coefficients, for example `20521` and `25411` in the sector `(4,4,4,4,4,4)`.
 * The overlaps satisfy a recurrence, from the symmetry of the cubic operator (`chainUpper_mul_inner_chainKet`), so those with
-  the first ket determine all others. No product formula is possible here either: the source's
+  the first ket determine all others. The source's
   `⟨ket_0|ket_0⟩ = 136512/25` in `(2,2,2,2,2,2)` contains the prime `79`.
