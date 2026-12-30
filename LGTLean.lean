@@ -368,10 +368,13 @@ import LGTLean.Examples.GlueballBand
 import LGTLean.Examples.GlueballBandThree
 import LGTLean.Examples.GlueballBlochThree
 import LGTLean.Examples.GlueballCompleteness
+import LGTLean.Examples.GlueballCosinesThree
 import LGTLean.Examples.GlueballCubicLattice
 import LGTLean.Examples.GlueballCubicLevels
 import LGTLean.Examples.GlueballCurvatureThree
 import LGTLean.Examples.GlueballDensity
+import LGTLean.Examples.GlueballDiagonalEdge
+import LGTLean.Examples.GlueballDiagonalThree
 import LGTLean.Examples.GlueballDispersion
 import LGTLean.Examples.GlueballEdgeCountThree
 import LGTLean.Examples.GlueballEdgeThree
@@ -394,6 +397,7 @@ import LGTLean.Examples.GlueballMinimumThree
 import LGTLean.Examples.GlueballModesThree
 import LGTLean.Examples.GlueballMotion
 import LGTLean.Examples.GlueballMotionInfinite
+import LGTLean.Examples.GlueballOrderingThree
 import LGTLean.Examples.GlueballParity
 import LGTLean.Examples.GlueballPropagation
 import LGTLean.Examples.GlueballQuadraticThree
@@ -414,6 +418,7 @@ import LGTLean.Examples.GlueballSquareLattice
 import LGTLean.Examples.GlueballSquareThree
 import LGTLean.Examples.GlueballTrace
 import LGTLean.Examples.GlueballTraceStep
+import LGTLean.Examples.GlueballVelocitiesThree
 import LGTLean.Examples.GlueballVelocity
 import LGTLean.Examples.GlueballWindowLimitThree
 import LGTLean.Examples.GlueballWindows
@@ -2206,6 +2211,8 @@ import LGTLean.Models.YangMills.CutoffStrongCoupling
 import LGTLean.Models.YangMills.DecoupledCharges
 import LGTLean.Models.YangMills.Defs
 import LGTLean.Models.YangMills.DegreeBasis
+import LGTLean.Models.YangMills.DiagonalEndpoints
+import LGTLean.Models.YangMills.DiagonalModelThree
 import LGTLean.Models.YangMills.Diamagnetic
 import LGTLean.Models.YangMills.DressingHeights
 import LGTLean.Models.YangMills.DynamicalMatter
@@ -2473,6 +2480,8 @@ import LGTLean.Models.YangMills.StrongCouplingGap
 import LGTLean.Models.YangMills.StrongCouplingGroundVector
 import LGTLean.Models.YangMills.StrongCouplingSpectrum
 import LGTLean.Models.YangMills.SupportComponents
+import LGTLean.Models.YangMills.SymmetricCosines
+import LGTLean.Models.YangMills.SymmetricDiagonal
 import LGTLean.Models.YangMills.SymmetryProjections
 import LGTLean.Models.YangMills.ThresholdThree
 import LGTLean.Models.YangMills.TorusClustering
@@ -2554,6 +2563,7 @@ import LGTLean.Net.AnalyticLevel
 import LGTLean.Net.AnalyticLevelMeasure
 import LGTLean.Net.AnalyticLevels
 import LGTLean.Net.AnalyticMultiplicity
+import LGTLean.Net.AnalyticPairModes
 import LGTLean.Net.AncillaFermions
 import LGTLean.Net.AncillaLoops
 import LGTLean.Net.AngleConcentration
@@ -2655,6 +2665,7 @@ import LGTLean.Net.ClusterInsertion
 import LGTLean.Net.ClusterLinking
 import LGTLean.Net.ClusterWeights
 import LGTLean.Net.CollapsedGraph
+import LGTLean.Net.ColoredPairs
 import LGTLean.Net.ColourWeights
 import LGTLean.Net.ColouredSurface
 import LGTLean.Net.ColumnBounds
@@ -2684,6 +2695,7 @@ import LGTLean.Net.ConvolutionPower
 import LGTLean.Net.CornerSu
 import LGTLean.Net.CorrelationFilter
 import LGTLean.Net.CosetLength
+import LGTLean.Net.CosineSlope
 import LGTLean.Net.CovariantBasis
 import LGTLean.Net.CovariantShift
 import LGTLean.Net.CoverPaths
@@ -3218,6 +3230,10 @@ import LGTLean.Net.OneScale
 import LGTLean.Net.OperatorFlow
 import LGTLean.Net.OperatorNetwork
 import LGTLean.Net.OrbitAverage
+import LGTLean.Net.OrbitCompression
+import LGTLean.Net.OrbitEigenvectors
+import LGTLean.Net.OrbitHermitian
+import LGTLean.Net.OrbitMultiplicities
 import LGTLean.Net.OrderedGibbs
 import LGTLean.Net.OrderedInvariantLevel
 import LGTLean.Net.OrderedLocalLimits
@@ -3232,10 +3248,21 @@ import LGTLean.Net.OuterWiring
 import LGTLean.Net.OverlapBalls
 import LGTLean.Net.OverlapMixing
 import LGTLean.Net.PaddedSites
+import LGTLean.Net.PairAssembly
+import LGTLean.Net.PairCommutant
+import LGTLean.Net.PairCompression
+import LGTLean.Net.PairCounts
+import LGTLean.Net.PairDual
+import LGTLean.Net.PairFactors
 import LGTLean.Net.PairGram
+import LGTLean.Net.PairMarkers
+import LGTLean.Net.PairModes
 import LGTLean.Net.PairNorm
+import LGTLean.Net.PairOrbits
 import LGTLean.Net.PairPoincare
 import LGTLean.Net.PairPolynomial
+import LGTLean.Net.PairReversal
+import LGTLean.Net.PairRoles
 import LGTLean.Net.PairSign
 import LGTLean.Net.ParityForms
 import LGTLean.Net.ParityLift
@@ -4186,6 +4213,7 @@ import LGTLean.Reduction.BlochAtoms
 import LGTLean.Reduction.BlochBasis
 import LGTLean.Reduction.BlochContinuousPart
 import LGTLean.Reduction.BlochCorner
+import LGTLean.Reduction.BlochCosines
 import LGTLean.Reduction.BlochCurvature
 import LGTLean.Reduction.BlochDifference
 import LGTLean.Reduction.BlochDifferenceLimit
@@ -4501,6 +4529,7 @@ import LGTLean.Reduction.InvariantSectors
 import LGTLean.Reduction.InvariantTrace
 import LGTLean.Reduction.InvariantTraceObservable
 import LGTLean.Reduction.InvolutionFamily
+import LGTLean.Reduction.JointMode
 import LGTLean.Reduction.KernelTraces
 import LGTLean.Reduction.KineticForm
 import LGTLean.Reduction.KineticHeat
@@ -4557,6 +4586,7 @@ import LGTLean.Reduction.PacketFront
 import LGTLean.Reduction.PacketVelocity
 import LGTLean.Reduction.PairChain
 import LGTLean.Reduction.PairChainOscillation
+import LGTLean.Reduction.PairPencil
 import LGTLean.Reduction.ParityOrders
 import LGTLean.Reduction.PathKernels
 import LGTLean.Reduction.PathPolymers

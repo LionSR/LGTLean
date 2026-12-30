@@ -219,6 +219,13 @@ Euclidean theory, Yarotsky for perturbed classical lattice systems).
 `QICLean/ManyBody/Hamiltonian/GroundPerturbation.lean` did not suffice: it uses
 the norm of the whole perturbation, which grows with the volume.
 
+At fixed lattice spacing the [`SU(3)` expansion](new-results/su3_glueballs.md)
+gives the infinite-volume mass through order $\beta^2/a$ at either sign
+of the uniform real plaquette coefficient. At negative coupling the
+remainder in the energy above the mass is bounded relative to the
+second-order dispersion. These results require sufficiently small
+$|\beta|/a$ in each fixed spatial dimension $D\ge 2$.
+
 ## 4. Lattices of three and four space-time dimensions
 
 Dimensions here count time: the Kogut–Susskind Hamiltonian in `d` space

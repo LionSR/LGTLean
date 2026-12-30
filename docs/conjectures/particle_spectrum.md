@@ -294,6 +294,16 @@ one more copy of its variation on itself. This pays for all internal
 fluctuations without a factor for the number of labels. The character bounds
 use $L\ge 3$. The glueball applications still take $L\ge 5$.
 
+**Both signs of the coupling and the relative dispersion.**
+[The calculation](../new-results/su3_glueballs.md) extends the mass polynomial
+to $\beta>0$, controls the error relative to $E(k)-E(0)$ for $\beta<0$,
+and recovers the isotropic coefficient through second order. It also
+gives two reductions of the Bloch calculation. The second-order characteristic
+polynomial takes linear work in $D$ per evaluation. The exact spectrum
+at negative coupling can be recovered, with multiplicities, from a matrix
+of size at most $9m^2$ given access to a symmetric representative, where
+$m$ is the number of distinct coordinate cosines.
+
 **Theorem** (`LGT.YangMills.exists_glueball_motion`, `Examples/GlueballMotion.lean`; `LGT.YangMills.exists_glueball_motion_infinite`, `Examples/GlueballMotionInfinite.lean`; `LGT.YangMills.exists_glueball_intervals`, `Examples/GlueballIntervals.lean`). For **every `SU(N)` (`N ≥ 3`, `SU(4)` included)**, every `D ≥ 2`, and any small uniform nonzero real magnetic coefficient `x` (`|x| ≤ x₀ a`), the exchange rule for distinct squares (`Models/YangMills/PlaquetteExchange.lean`, `Examples/GlueballExchange.lean`, with `parallelExchange N = (4 C_F)⁻¹ / (4N² - 9)` and `oppositeExchange N = (4 C_F)⁻¹ / (2N² - 1)`) yields a basis-independent trace expansion (`Examples/{GlueballTraceStep,GlueballTrace}.lean`, `Reduction/BlochTrace.lean`, `Models/YangMills/GlueballTraceLimit.lean`):
 
 `Re Tr M(k) - Re Tr M(0) = 4(D - 1) oppositeExchange(N) (x²/a) Σ_μ (1 - cos k_μ) + O(|x|³/a²) Σ_μ (1 - cos k_μ)`,
