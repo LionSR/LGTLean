@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Examples.GlueballSquareThree
+import LGTLean.Examples.GlueballLocalResolvent
 import LGTLean.Examples.GlueballExchange
 
 /-!
@@ -71,43 +72,16 @@ theorem IsLinkBasis.cut_twoSquares_self [Fact (1 < L)] {i : PlaquetteIndex L D �
     rw [Lattice.Path.steps_reverse] at h'
     simpa only [reverseSteps] using h'
 
+omit [μ.IsMulLeftInvariant] in
 /-- The value at any one of the four edges determines the entire
 electric energy of a repeated circuit. -/
 theorem IsLinkBasis.energy_twoSquares_self [Fact (1 < L)] {i : PlaquetteIndex L D × Bool}
     {e : (Fin D → ZMod L) × Fin D} (he : e ∈ (hypercubicSquares L D i.1).2.links)
     {x : (Fin D → ZMod L) × Fin D → κ} (hx : hb.twoSquares i i x ≠ 0) (a : ℝ) :
     ∑ f, a * ev (x f) = if ev (x e) = 4 / 3 then a * (16 / 3) else a * (40 / 3) := by
-  let S := (hypercubicSquares L D i.1).2.links
-  have h : ∀ f ∈ S, ev (x f) = if ev (x e) = 4 / 3 then 4 / 3 else 10 / 3 := by
-    intro f hf
-    have hc : cut {y | ev (y f) = 4 / 3} (hb.twoSquares i i) =
-        cut {y | ev (y e) = 4 / 3} (hb.twoSquares i i) := by
-      rw [hb.cut_twoSquares_self hT (i := i) hf, hb.cut_twoSquares_self hT he]
-    have h1 := congrArg (fun ψ : ConfigL2 ((Fin D → ZMod L) × Fin D) κ ↦ ψ x) hc
-    change cut _ _ x = cut _ _ x at h1
-    split_ifs with h2
-    · by_contra hn
-      rw [cut_apply_of_mem (x := x) (B := {y | ev (y e) = 4 / 3}) h2,
-        cut_apply_of_notMem (x := x) (B := {y | ev (y f) = 4 / 3}) hn] at h1
-      exact hx h1.symm
-    have h3 : ev (x f) ≠ 4 / 3 := by
-      intro hn
-      rw [cut_apply_of_mem (x := x) (B := {y | ev (y f) = 4 / 3}) hn,
-        cut_apply_of_notMem (x := x) (B := {y | ev (y e) = 4 / 3}) h2] at h1
-      exact hx h1
-    obtain ⟨l, hl, -, hlm⟩ := hb.exists_square_tail (i := i) hf
-    have h4 : f ∉ l.map Prod.fst := fun hn ↦ ((hlm _).1 hn).2 rfl
-    rw [twoSquares, hl] at hx
-    have h5 := hb.support_parallel_loops hT mem_lieAlgebra_specialUnitary h4 h4 hx
-    norm_num [antisymmetricCasimir] at h5
-    exact h5.resolve_left h3
-  rw [← Finset.sum_subset (Finset.subset_univ S)
-    (fun f _ hf ↦ by rw [hb.twoSquares_outside hx hf hf, hb.ev_vacuum, mul_zero]),
-    Finset.sum_congr rfl fun f hf ↦ by rw [h f hf], Finset.sum_const,
-    show S.card = 4 from card_links_hypercubicSquares _]
-  rw [nsmul_eq_mul]
-  push_cast
-  split_ifs <;> ring
+  have h := hb.energy_twoSquares_repeated hT mem_lieAlgebra_specialUnitary he hx a
+  norm_num [antisymmetricCasimir] at h
+  exact h
 
 /-- Two circuits in the same direction. Only the symmetric representation
 contributes to the reduced resolvent. -/
@@ -115,19 +89,9 @@ theorem IsLinkBasis.resolventForm_self_three [Fact (1 < L)] (i : PlaquetteIndex 
     (a : ℝ) :
     resolventForm (fun x ↦ ∑ e, a * ev (x e)) (a * (16 / 3)) (hb.twoSquares i i)
       (hb.twoSquares i i) = ((1 / 8 * a⁻¹ : ℝ) : ℂ) := by
-  obtain ⟨e, he⟩ : (hypercubicSquares L D i.1).2.links.Nonempty := by
-    rw [← Finset.card_pos, card_links_hypercubicSquares]
-    norm_num
-  have hn : ⟪hb.twoSquares i i, hb.twoSquares i i⟫_ℂ = 2 := hb.inner_pair_self_three i.1 i.2 i.2
-  rw [resolventForm_split (r := 0) (s := 8 * a) _ {x | ev (x e) = 4 / 3}
-    (fun x hx hz ↦ ?_) (fun x hx hz ↦ ?_), inner_self_cut, hb.cut_twoSquares_self hT he,
-    hb.norm_oriented_square (fun _ ↦ mem_range_scalar_of_commute_specialUnitary) (flipLoop i), hn]
-  · simp only [_root_.mul_inv_rev, _root_.inv_zero]
-    push_cast
-    ring
-  · rw [hb.energy_twoSquares_self hT he hz, ite_eq_left (show ev (x e) = 4 / 3 from hx), add_zero]
-  · rw [hb.energy_twoSquares_self hT he hz, ite_eq_right (show ev (x e) ≠ 4 / 3 from hx)]
-    ring
+  have h := hb.resolventForm_self hT (by decide) i a
+  norm_num [parallelReturn, fundamentalCasimir, antisymmetricCasimir] at h ⊢
+  exact h
 
 /-- Two circuits in opposite directions. The vacuum contributes −3/16 and
 the adjoint loop 3/20, before multiplication by the inverse coupling. -/
@@ -135,26 +99,9 @@ theorem IsLinkBasis.resolventForm_neutral_three [Fact (1 < L)] (i : PlaquetteInd
     (a : ℝ) :
     resolventForm (fun x ↦ ∑ e, a * ev (x e)) (a * (16 / 3)) (hb.twoSquares i (flipLoop i))
       (hb.twoSquares i (flipLoop i)) = ((-(3 / 80) * a⁻¹ : ℝ) : ℂ) := by
-  obtain ⟨e, he⟩ : (hypercubicSquares L D i.1).2.links.Nonempty := by
-    rw [← Finset.card_pos, card_links_hypercubicSquares]
-    norm_num
-  have h := hb.twoSquares_neutral hT mem_lieAlgebra_specialUnitary i he
-  have hn : ⟪hb.twoSquares i (flipLoop i), hb.twoSquares i (flipLoop i)⟫_ℂ = 2 :=
-    hb.inner_pair_self_three i.1 i.2 (!i.2)
-  rw [resolventForm_split (r := a * (-(16 / 3))) (s := a * (20 / 3)) _ {x | x e = o}
-    (fun x hx hz ↦ ?_) (fun x hx hz ↦ ?_), inner_self_cut, h.1, LocalCutoff.norm_ketL2_eq_one, hn]
-  · simp only [_root_.mul_inv_rev, _root_.inv_neg, _root_.inv_div]
-    push_cast
-    ring
-  · have hx' := (h.2 x hz).resolve_right (by
-      rw [show x e = o from hx, hb.ev_vacuum]
-      norm_num)
-    rw [hx', Finset.sum_eq_zero fun _ _ ↦ by rw [hb.ev_vacuum, mul_zero]]
-    ring
-  · rw [hb.energy_twoSquares_neutral hT mem_lieAlgebra_specialUnitary hz
-      (fun he' ↦ hx (show x e = o from congrFun he' e)), Fintype.card_fin]
-    push_cast
-    ring
+  have h := hb.resolventForm_neutral hT (by decide) i a
+  norm_num [neutralReturn, fundamentalCasimir] at h ⊢
+  exact h
 
 /-- The diagonal element at two distinct squares with no common edge. -/
 theorem IsLinkBasis.resolventForm_disjoint_three (hL : 3 ≤ L) {i r : PlaquetteIndex L D × Bool}

@@ -105,7 +105,9 @@ private theorem trace_mul_squared (hN : 2 ≤ N) (B : SU N) :
   have hB : tr B = ∑ a, entry B a a := rfl
   simp only [sum_add_distrib, ← mul_sum, ← sum_mul, hB, sq]
 
-private theorem trace_fourth (hN : 2 ≤ N) :
+/-- Two forward and two reverse traces on one link. For two colours the formula
+holds, since both two-box diagrams still occur. -/
+theorem trace_fourth (hN : 2 ≤ N) :
     ∫ U, tr U ^ 2 * tr U⁻¹ ^ 2 ∂haar N = 2 := by
   have hx (U : SU N) : tr U ^ 2 * tr U⁻¹ ^ 2 =
       ∑ a, ∑ b, entry U a a * entry U b b * tr U⁻¹ ^ 2 := by
@@ -127,16 +129,26 @@ private theorem trace_fourth (hN : 2 ≤ N) :
   field_simp
   ring
 
+/-- Joining the two positive traces of the fourth moment gives zero.
+The two channels of the tensor square contribute with opposite signs. -/
+theorem integral_crossed_trace (hN : 2 ≤ N) :
+    ∫ U, tr (U * U) * tr U⁻¹ ^ 2 ∂haar N = 0 := by
+  have hn : (N : ℂ) ≠ 0 := by exact_mod_cast (show N ≠ 0 by omega)
+  have h1 : tr (1 : SU N) = (N : ℂ) := by
+    change (1 : Matrix (Fin N) (Fin N) ℂ).trace = _
+    simp
+  have h := trace_mul_squared hN (1 : SU N)
+  simp only [mul_one, h1] at h
+  rw [h, exchanged]
+  field_simp
+  ring
+
 /-- **The two-disc integral.** Equivalently `1/d_sym - 1/d_alt`. -/
 theorem integral_double_trace (hN : 2 ≤ N) :
     (∫ B, ∫ A, tr (A * B * (A * B)) * tr A⁻¹ ^ 2 * tr B⁻¹ ^ 2 ∂haar N ∂haar N) =
       -(4 / ((N : ℂ) * (N ^ 2 - 1))) := by
   have hn : (N : ℂ) ≠ 0 := by exact_mod_cast (show N ≠ 0 by omega)
-  have h1 : tr (1 : SU N) = (N : ℂ) := by
-    change (1 : Matrix (Fin N) (Fin N) ℂ).trace = _
-    simp
-  have h0 := trace_mul_squared hN (1 : SU N)
-  simp only [mul_one, h1] at h0
+  have h0 := integral_crossed_trace hN
   have hi : Continuous (fun U : SU N ↦ tr U⁻¹ ^ 2) :=
     (continuous_tr.comp continuous_inv).pow 2
   simp only [integral_mul_const, trace_mul_squared hN, add_mul, mul_assoc (direct N),

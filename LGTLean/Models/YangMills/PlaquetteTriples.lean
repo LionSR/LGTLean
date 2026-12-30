@@ -67,7 +67,7 @@ theorem star_orientedTrace (hU : ∀ g, D₀ g ∈ Matrix.unitaryGroup n ℂ) (s
 variable (μ : Measure G) [IsProbabilityMeasure μ] [μ.IsMulLeftInvariant]
 
 /-- The path around a plaquette in one of the two orientations. -/
-private def orientedPath (p : PlaquetteIndex L D) (s : Bool) :
+def orientedPath (p : PlaquetteIndex L D) (s : Bool) :
     (hypercubicTorus L D).Path p.1 p.1 :=
   if s then (hypercubicSquares L D p).2.reverse else (hypercubicSquares L D p).2
 
@@ -81,7 +81,13 @@ private theorem plaquetteTrace_eq (p : PlaquetteIndex L D) (s : Bool)
   · change (D₀ _⁻¹).trace = (D₀ ((hypercubicSquares L D p).2.reverse.holonomy u)).trace
     rw [Lattice.Path.holonomy_reverse]
 
-private theorem count_orientedPath [Fact (1 < L)] (p : PlaquetteIndex L D) (s : Bool)
+theorem steps_orientedPath (p : PlaquetteIndex L D) (s : Bool) :
+    (orientedPath p s).steps = orientedSteps p s := by
+  cases s
+  · rfl
+  · exact Lattice.Path.steps_reverse _
+
+theorem count_orientedPath [Fact (1 < L)] (p : PlaquetteIndex L D) (s : Bool)
     {e : (Fin D → ZMod L) × Fin D} (he : e ∈ (hypercubicSquares L D p).2.links) :
     (orientedPath p s).linkList.count e = 1 := by
   have h1 : (orientedPath p s).linkList.Nodup := by
@@ -147,6 +153,7 @@ theorem exists_link_of_not_equal (hL : 3 ≤ L) {p q r : PlaquetteIndex L D}
   obtain ⟨e, h1, h2, h3⟩ := key hpq hpr
   exact ⟨e, .inl ⟨h1, h2, h3⟩⟩
 
+omit [μ.IsMulLeftInvariant] in
 theorem memLp_plaquetteTrace [NeZero L] (hD : Continuous D₀) (p : PlaquetteIndex L D) (s : Bool) :
     MemLp (plaquetteTrace D₀ p s) ⊤ (Measure.pi fun _ : (Fin D → ZMod L) × Fin D ↦ μ) := by
   rw [show plaquetteTrace D₀ p s = fun u ↦ (D₀ ((orientedPath p s).holonomy u)).trace from
@@ -279,17 +286,18 @@ theorem IsLinkBasis.coeFn_loopOperator_orientedSteps (p : PlaquetteIndex L D) (s
     rw [Lattice.Path.holonomy_reverse] at hu
     exact hu
 
-omit [μ.IsMulLeftInvariant] in
+omit hJ [μ.IsMulLeftInvariant] [NeZero L] in
 /-- The wave function of the state without flux is a constant phase. -/
-theorem IsLinkBasis.exists_vacuum_wave : ∃ ω : ℂ, ‖ω‖ = 1 ∧
+theorem IsLinkBasis.exists_vacuum_wave {V E : Type*} [Fintype V] [Fintype E]
+    {J : ConfigL2 E κ ≃ₗᵢ[ℂ] Lp ℂ 2 (Measure.pi fun _ : E ↦ μ)}
+    (hJ : ∀ ψ, J (toL2 (configBasis b V E) ψ) = waveLp V E μ hD ψ) : ∃ ω : ℂ, ‖ω‖ = 1 ∧
     J (ketL2 fun _ ↦ o) =ᵐ[Measure.pi fun _ ↦ μ] fun _ ↦ ω := by
   classical
   obtain ⟨r, hr⟩ := hb.vacuum
-  set E := (Fin D → ZMod L) × Fin D with hE
   have h1 : J (ketL2 fun _ ↦ o) =
-      waveLp (Fin D → ZMod L) E μ hD (configBasis b (Fin D → ZMod L) E fun _ ↦ o) := by
+      waveLp V E μ hD (configBasis b V E fun _ ↦ o) := by
     rw [← hJ, toL2_basis_eq_ketL2]
-  have h2 : ∀ u : E → G, wave (configBasis b (Fin D → ZMod L) E fun _ ↦ o) u = ∏ _e : E, r :=
+  have h2 : ∀ u : E → G, wave (configBasis b V E fun _ ↦ o) u = ∏ _e : E, r :=
     fun u ↦ by
     rw [configBasis_eq_productState, wave_productState]
     refine Finset.prod_congr rfl fun e _ ↦ ?_
