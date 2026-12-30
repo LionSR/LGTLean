@@ -3311,6 +3311,7 @@ import LGTLean.Net.OrbitLaw
 import LGTLean.Net.OrbitMultiplicities
 import LGTLean.Net.OrbitRate
 import LGTLean.Net.OrbitSampling
+import LGTLean.Net.OrbitSubadditivity
 import LGTLean.Net.OrbitWidth
 import LGTLean.Net.OrderedGibbs
 import LGTLean.Net.OrderedInvariantLevel
@@ -4722,6 +4723,7 @@ import LGTLean.Reduction.PositiveTrace
 import LGTLean.Reduction.PrescribedWeights
 import LGTLean.Reduction.ProbeCoordinates
 import LGTLean.Reduction.ProbeMeasure
+import LGTLean.Reduction.ProbeOrbit
 import LGTLean.Reduction.ProbeWeights
 import LGTLean.Reduction.ProductGroundGap
 import LGTLean.Reduction.ProductState
