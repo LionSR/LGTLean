@@ -16,7 +16,7 @@ dressed terms (`LGT.PositionParity.isUnitaryProductFamily_enlarged`). The functi
 are the states without strings (`LGT.PositionParity.mem_dressedSubspace_iff_family`).
 -/
 
-open ManyBody LGT.FluxTail LGT.LocalCutoff LGT.YangMills.MatterSites
+open ManyBody LGT.FluxTail LGT.LocalCutoff LGT.Z2Chains
 open scoped lp InnerProductSpace TensorProduct
 
 noncomputable section

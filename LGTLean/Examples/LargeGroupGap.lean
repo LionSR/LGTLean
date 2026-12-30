@@ -79,7 +79,7 @@ theorem op_mul_central (a b : ℝ) {w : Link → G} (hc : ∀ i g, Commute (w i)
     · subst j
       simp
     · simp [hj]
-  simp only [op, h2, comp_apply, show Equiv.mulLeft w x = w * x from rfl, h1]
+  simp only [op, VariableRates.op, h2, comp_apply, show Equiv.mulLeft w x = w * x from rfl, h1]
 
 variable [DecidableEq G] {a b E : ℝ}
 
@@ -156,8 +156,10 @@ theorem exists_lowExcitation_of_secants {E₀ : ℝ → ℝ} (ha : 0 < a) (hL : 
     rw [U.apply_symm_apply]
     ext g
     rw [waveHamiltonian_apply, PiLp.smul_apply, smul_eq_mul]
-    have h1 := congrArg Complex.ofReal (he g)
-    simp only [op, mean] at h1
+    have h1 := he g
+    rw [op, VariableRates.op, ← Finset.mul_sum] at h1
+    simp only [mean] at h1
+    have h1 := congrArg Complex.ofReal h1
     dsimp [x, E₁]
     push_cast at h1 ⊢
     linear_combination -h1

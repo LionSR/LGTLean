@@ -18,7 +18,7 @@ the sites (`LGT.PositionParity.encode_range_apply_ne_zero`). No condition on the
 graph is needed for this.
 -/
 
-open ManyBody LGT.FluxTail LGT.LocalCutoff LGT.YangMills.MatterSites ContinuousLinearMap
+open ManyBody LGT.FluxTail LGT.LocalCutoff LGT.Z2Chains ContinuousLinearMap
 open scoped lp InnerProductSpace
 
 noncomputable section

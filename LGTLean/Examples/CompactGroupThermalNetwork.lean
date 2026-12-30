@@ -396,7 +396,7 @@ theorem card_termRegion_hypercubicTorus_le {L d : ℕ} [NeZero L] (v : Fin d →
       rw [steps_hypercubicPlaquette] at h1
       have key : ∃ c, v = x + corner c q := by
         have hv' : v = e.1 ∨ v = e.1 + Pi.single e.2 1 := by
-          simpa [PEPS.linkEnds, hypercubicTorus] using hv
+          simpa [PEPS.linkEnds, Lattice.linkEnds, hypercubicTorus] using hv
         simp only [hypercubicPlaquettes, List.map_cons, List.map_nil, List.mem_cons,
           List.not_mem_nil, or_false] at h1
         rcases h1 with rfl | rfl | rfl | rfl <;> rcases hv' with rfl | rfl

@@ -22,7 +22,7 @@ A function is a state without strings if and only if these involutions and the l
 it (`LGT.PositionParity.mem_dressedSubspace_iff_fixed`).
 -/
 
-open ManyBody LGT.FluxTail LGT.LocalCutoff LGT.YangMills.MatterSites
+open ManyBody LGT.FluxTail LGT.LocalCutoff LGT.Z2Chains
 open scoped lp InnerProductSpace TensorProduct
 
 noncomputable section

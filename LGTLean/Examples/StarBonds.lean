@@ -69,7 +69,7 @@ theorem isLinkConnected_plaquette [DecidableEq V] [DecidableEq E] {p : Σ x : V,
   obtain ⟨hconn, -⟩ := PEPS.isConnectedFamily_links p.2 hp
   set C := p.2.links with hC
   have hends : ∀ {e v}, v ∈ PEPS.linkEnds Λ e ↔ Λ.src e = v ∨ Λ.dst e = v := fun {e v} ↦ by
-    simp [PEPS.linkEnds, eq_comm]
+    simp [PEPS.linkEnds, Lattice.linkEnds, eq_comm]
   intro W hW hne hW'
   by_contra hno
   have key : ∀ e ∈ C, (Λ.src e ∈ W ↔ Λ.dst e ∈ W) := fun e he ↦ by
