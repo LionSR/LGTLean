@@ -3710,6 +3710,7 @@ import LGTLean.Reduction.PairChainOscillation
 import LGTLean.Reduction.PairedDifferences
 import LGTLean.Reduction.ParityMatrix
 import LGTLean.Reduction.ParityOrders
+import LGTLean.Reduction.ParityStates
 import LGTLean.Reduction.PathKernels
 import LGTLean.Reduction.PathPolymers
 import LGTLean.Reduction.PatternBalance

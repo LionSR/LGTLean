@@ -77,6 +77,35 @@ variable {X I : Type*} [Fintype I] [DecidableEq I] {m : ℕ} {F : Submodule ℂ 
     {d : X → ℝ} {T : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)} {Ψ : Fin (m + 1) → ℓ²(X, ℂ)}
     {E : Fin (m + 1) → ℝ} {Φ : I → ℓ²(X, ℂ)} {t : Matrix I I ℂ} {γ : ℝ}
 
+/-- Matching in an orthonormal family on which the Hamiltonian acts
+by a Hermitian matrix. One may prescribe any enumeration of the comparison
+spectrum, including multiplicity. -/
+theorem exists_matching_eigenstates
+    (hΦ : Orthonormal ℂ Φ)
+    (hHΦ : ∀ j x, (d x : ℂ) * Φ j x + T (Φ j) x = ∑ i, t i j * Φ i x)
+    (ht : t.IsHermitian) {e η : ℝ} {B : Matrix I I ℂ} (hB : B.IsHermitian)
+    {lam : I → ℝ} (hχ : B.charpoly = ∏ i, (Polynomial.X - Polynomial.C (lam i : ℂ)))
+    (hη : 0 ≤ η) (hr : ∀ i, ∑ j, ‖(t - (e : ℂ) • 1 - B) i j‖ ≤ η) :
+    ∃ (Ψ' : I → ℓ²(X, ℂ)) (τ : I → ℝ), Orthonormal ℂ Ψ' ∧
+      Submodule.span ℂ (Set.range Ψ') = Submodule.span ℂ (Set.range Φ) ∧
+      (∀ i x, (d x : ℂ) * Ψ' i x + T (Ψ' i) x = τ i * Ψ' i x) ∧
+      ∀ i, |τ i - e - lam i| ≤ η := by
+  let A := t - (e : ℂ) • (1 : Matrix I I ℂ)
+  have hA : A.IsHermitian := ht.sub (isHermitian_one.smul (by simp [IsSelfAdjoint]))
+  have h2 : ∀ j, ∑ i, ‖(A - B) i j‖ ≤ η := fun j ↦ by
+    refine (le_of_eq ?_).trans (hr j)
+    exact Finset.sum_congr rfl fun i _ ↦ by rw [← (hA.sub hB).apply j i, norm_star]
+  obtain ⟨v, τ, hv, hτ, -⟩ := exists_eigenbasis_near hA hB hχ
+    (norm_toLp_mulVec_le hη hr h2)
+  have he : ∀ i, t *ᵥ (v i).ofLp = ((τ i + e : ℝ) : ℂ) • (v i).ofLp := fun i ↦ by
+    have h3 := hv i
+    dsimp only [A] at h3
+    rw [sub_mulVec, smul_mulVec, one_mulVec, sub_eq_iff_eq_add] at h3
+    rw [h3, Complex.ofReal_add, add_smul]
+  obtain ⟨φ, hφ, hspan, hE⟩ := exists_eigenstates hΦ hHΦ v
+    (τ := fun i ↦ τ i + e) he
+  exact ⟨φ, fun i ↦ τ i + e, hφ, hspan, hE, fun i ↦ by rw [add_sub_cancel_right]; exact hτ i⟩
+
 /-- Comparison with a finite effective Hamiltonian including multiplicities. -/
 theorem _root_.LGT.PatternGap.IsIsolatedBand.exists_matching_states
     (h : PatternGap.IsIsolatedBand F d T Ψ E Φ t γ) {e η : ℝ} {B : Matrix I I ℂ}
@@ -86,25 +115,10 @@ theorem _root_.LGT.PatternGap.IsIsolatedBand.exists_matching_states
       Submodule.span ℂ (Set.range Ψ') = Submodule.span ℂ (Set.range Φ) ∧
       (∀ i x, (d x : ℂ) * Ψ' i x + T (Ψ' i) x = τ i * Ψ' i x) ∧
       ∀ i, |τ i - e - hB.eigenvalues i| ≤ η := by
-  let A := t - (e : ℂ) • (1 : Matrix I I ℂ)
-  have hA : A.IsHermitian := h.isHermitian.sub (isHermitian_one.smul (by simp [IsSelfAdjoint]))
-  have h1 : ∀ i, ∑ j, ‖(A - B) i j‖ ≤ η := fun i ↦ by
-    simpa only [A, Matrix.sub_apply, Matrix.smul_apply, smul_eq_mul, Matrix.one_apply,
-      mul_ite, mul_one, mul_zero] using hr i
-  have h2 : ∀ j, ∑ i, ‖(A - B) i j‖ ≤ η := fun j ↦ by
-    refine (le_of_eq ?_).trans (h1 j)
-    exact Finset.sum_congr rfl fun i _ ↦ by rw [← (hA.sub hB).apply j i, norm_star]
-  obtain ⟨v, τ, hv, hτ, -⟩ := exists_eigenbasis_near hA hB (lam := hB.eigenvalues)
-    (by simpa using hB.charpoly_eq)
-    (norm_toLp_mulVec_le hη h1 h2)
-  have he : ∀ i, t *ᵥ (v i).ofLp = ((τ i + e : ℝ) : ℂ) • (v i).ofLp := fun i ↦ by
-    have h3 := hv i
-    dsimp only [A] at h3
-    rw [sub_mulVec, smul_mulVec, one_mulVec, sub_eq_iff_eq_add] at h3
-    rw [h3, Complex.ofReal_add, add_smul]
-  obtain ⟨φ, hφ, hspan, hE⟩ := exists_eigenstates h.frame_orthonormal h.hopping v
-    (τ := fun i ↦ τ i + e) he
-  exact ⟨φ, fun i ↦ τ i + e, hφ, hspan, hE, fun i ↦ by rw [add_sub_cancel_right]; exact hτ i⟩
+  refine exists_matching_eigenstates h.frame_orthonormal h.hopping h.isHermitian hB
+    (by simpa using hB.charpoly_eq) hη fun i ↦ ?_
+  simpa only [Matrix.sub_apply, Matrix.smul_apply, smul_eq_mul, Matrix.one_apply,
+    mul_ite, mul_one, mul_zero] using hr i
 
 end Match
 
