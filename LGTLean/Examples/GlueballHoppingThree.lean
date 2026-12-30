@@ -71,8 +71,8 @@ theorem IsLinkBasis.IsCovariantBand.reverse_matrix_three (hT : IsColourBasis T)
   exact h.reverse_matrix_oriented hT i j
 
 /-- **Second order hopping for SU(3) in the covariant basis.** The estimate
-retains the decay in the separation of the two plaquettes, including when
-the first order splits the band. -/
+uses the bound `θ` on the coupling and retains the decay in the separation
+of the two plaquettes, including when the first order splits the band. -/
 theorem IsLinkBasis.IsCovariantBand.hopping_three_bound (hT : IsColourBasis T)
     (h : hb.IsCovariantBand Prod.fst Prod.snd (fun _ ↦ -(x : ℂ)) a θ K g Ψ E Φ t lam)
     (hL : 5 ≤ L) (ha : 0 < a) (i j : (Fin D → ZMod L) × Directions D × Bool) :
@@ -118,14 +118,14 @@ theorem IsLinkBasis.IsCovariantBand.hopping_three_bound (hT : IsColourBasis T)
     · simp only [ite_eq_right hrs] at h1 ⊢
       exact h1
 
-/-- The physical negative coefficient, with the perturbation bound set to `x`. -/
+/-- The physical negative coefficient, with an independent perturbation bound `θ`. -/
 theorem IsLinkBasis.IsCovariantBand.hopping_three (hT : IsColourBasis T)
-    (h : hb.IsCovariantBand Prod.fst Prod.snd (fun _ ↦ -(x : ℂ)) a x K g Ψ E Φ t lam)
+    (h : hb.IsCovariantBand Prod.fst Prod.snd (fun _ ↦ -(x : ℂ)) a θ K g Ψ E Φ t lam)
     (hL : 5 ≤ L) (ha : 0 < a) (i j : (Fin D → ZMod L) × Directions D × Bool) :
     ‖t i j - (if i = j then ((E 0 + a * (16 / 3) : ℝ) : ℂ) else 0) -
         glueballMatrixThree a (fun _ ↦ -(x : ℂ)) ((i.1, i.2.1), i.2.2)
           ((j.1, j.2.1), j.2.2)‖ ≤
-      K * (x ^ 3 / a ^ 2) * Real.exp (-((hypercubicNeighbours L D).dist i.1 j.1 / 4)) := by
+      K * (θ ^ 3 / a ^ 2) * Real.exp (-((hypercubicNeighbours L D).dist i.1 j.1 / 4)) := by
   exact h.hopping_three_bound hT hL ha i j
 
 /-- Both signs of the real coefficient, with an independent perturbation bound. -/

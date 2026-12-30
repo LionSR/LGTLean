@@ -7,6 +7,7 @@ import LGTLean.Models.YangMills.GlueballGrid
 import LGTLean.Models.YangMills.GlueballPlaneWaves
 import LGTLean.Models.YangMills.GlueballTorusMass
 import LGTLean.Net.RayleighBounds
+import LGTLean.Reduction.BlochSign
 
 /-!
 # Finite-volume levels above the rest energy
@@ -77,6 +78,48 @@ theorem IsLinkBasis.IsCovariantBand.exists_momentum_orderedLevels
   · rw [← hj]
     exact ⟨w q, hw.1 q, hm q, hx, hy, he q⟩
 
+/-- A fixed choice of sign on each internal state does not change the ordered
+levels. Apply the Rayleigh bounds in that basis and identify the least level
+at rest, with `r` the absolute energy before subtracting the vacuum. -/
+theorem IsLinkBasis.IsCovariantBand.orderedLevels_at_signed_rest [Nonempty Q]
+    (h : hb.IsCovariantBand dir ori β a θ K g Ψ E Φ t lam) {r δ : ℝ}
+    {s : Q → ℝ} (hs : ∀ i, s i * s i = 1)
+    {f u : (Fin D → ℝ) → ℝ} (hδ : 0 ≤ δ) (hf : f 0 = 0) (hu : u 0 = 0)
+    (hA : ∀ k : Fin D → ℝ, IsTorusMomentum L (fun μ ↦ k μ) →
+      HasRayleighBounds (signedMatrix s (blochMatrix t fun μ ↦ k μ)) (r + f k) (r + u k) δ)
+    {j : Fin (Fintype.card Q)} (hj : ∀ k, k ≤ j) :
+    h.orderedLevels 0 j = r - E 0 ∧
+      ∀ k : Fin D → ℝ, IsTorusMomentum L (fun μ ↦ k μ) → ∀ i,
+        h.orderedLevels 0 j + f k ≤ h.orderedLevels k i := by
+  have hsp (k : Fin D → ℝ) :
+      spectrum ℂ (signedMatrix s (blochMatrix t fun μ ↦ k μ)) =
+        spectrum ℂ (blochMatrix t fun μ ↦ k μ) := by
+    ext z
+    rw [Matrix.mem_spectrum_iff_isRoot_charpoly, charpoly_signedMatrix hs,
+      Matrix.mem_spectrum_iff_isRoot_charpoly]
+  have hl (k : Fin D → ℝ) (hk : IsTorusMomentum L (fun μ ↦ k μ)) (i) :
+      r - E 0 + f k ≤ h.orderedLevels k i := by
+    have H := (h.mem_spectrum_iff_orderedLevels k _).2 ⟨i, rfl⟩
+    rw [← hsp k] at H
+    replace H := (hA k hk).le_re hδ H
+    rw [Complex.ofReal_re] at H
+    linarith
+  have ht : IsTorusMomentum L (fun μ ↦ (((0 : Fin D → ℝ) μ : ℝ) : ℂ)) :=
+    ⟨1, fun μ ↦ by simp⟩
+  have he : h.orderedLevels 0 j = r - E 0 := by
+    refine le_antisymm ?_ (by simpa only [hf, add_zero] using hl 0 ht j)
+    obtain ⟨x, hx, hx'⟩ := (hA 0 ht).exists_le
+      (isHermitian_signedMatrix s
+        (isHermitian_blochMatrix h.isHermitian h.shift_matrix fun _ ↦ Complex.ofReal_im _))
+    rw [hsp 0] at hx
+    obtain ⟨i, hi⟩ := (h.mem_spectrum_iff_orderedLevels 0 (x - E 0)).1
+      (by rw [sub_add_cancel]; exact hx)
+    have ho : h.orderedLevels 0 j ≤ h.orderedLevels 0 i :=
+      (h.isHermitian_excitation 0).eigenvalues₀_antitone (hj i)
+    rw [hu] at hx'
+    linarith
+  exact ⟨he, by rw [he]; exact hl⟩
+
 /-- Bounds for all ordered levels, with equality at zero
 momentum for the last index. Here `r` is an absolute energy. -/
 theorem IsLinkBasis.IsCovariantBand.orderedLevels_at_rest [Nonempty Q]
@@ -88,24 +131,8 @@ theorem IsLinkBasis.IsCovariantBand.orderedLevels_at_rest [Nonempty Q]
     h.orderedLevels 0 j = r - E 0 ∧
       ∀ k : Fin D → ℝ, IsTorusMomentum L (fun μ ↦ k μ) → ∀ i,
         h.orderedLevels 0 j + f k ≤ h.orderedLevels k i := by
-  have hl (k : Fin D → ℝ) (hk : IsTorusMomentum L (fun μ ↦ k μ)) (i) :
-      r - E 0 + f k ≤ h.orderedLevels k i := by
-    have H := (hA k hk).le_re hδ ((h.mem_spectrum_iff_orderedLevels k _).2 ⟨i, rfl⟩)
-    rw [Complex.ofReal_re] at H
-    linarith
-  have ht : IsTorusMomentum L (fun μ ↦ (((0 : Fin D → ℝ) μ : ℝ) : ℂ)) :=
-    ⟨1, fun μ ↦ by simp⟩
-  have he : h.orderedLevels 0 j = r - E 0 := by
-    refine le_antisymm ?_ (by simpa only [hf, add_zero] using hl 0 ht j)
-    obtain ⟨x, hx, hx'⟩ := (hA 0 ht).exists_le
-      (isHermitian_blochMatrix h.isHermitian h.shift_matrix fun _ ↦ Complex.ofReal_im _)
-    obtain ⟨i, hi⟩ := (h.mem_spectrum_iff_orderedLevels 0 (x - E 0)).1
-      (by rw [sub_add_cancel]; exact hx)
-    have ho : h.orderedLevels 0 j ≤ h.orderedLevels 0 i :=
-      (h.isHermitian_excitation 0).eigenvalues₀_antitone (hj i)
-    rw [hu] at hx'
-    linarith
-  exact ⟨he, by rw [he]; exact hl⟩
+  exact h.orderedLevels_at_signed_rest (s := fun _ ↦ 1) (fun _ ↦ one_mul 1) hδ hf hu
+    (fun k hk ↦ by rw [signedMatrix_const_one]; exact hA k hk) hj
 
 /-- When the least ordered level is attained at rest, that
 level is the variational gap on the full physical space. -/

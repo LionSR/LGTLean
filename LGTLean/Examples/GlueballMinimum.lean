@@ -48,7 +48,7 @@ theorem parityMatrix_glueballMatrix (hL : 3 ≤ L) (N : ℕ) (a x : ℝ)
 
 /-- A lower bound in each parity block by the left ends of the
 Gershgorin discs. -/
-theorem parity_row_bound (hN : 4 ≤ N) (hL : 3 ≤ L) {a : ℝ} (ha : 0 < a)
+theorem parity_row_bound_of_three_le (hN : 3 ≤ N) (hL : 3 ≤ L) {a : ℝ} (ha : 0 < a)
     (x : ℝ) (r : Bool) (p : PlaquetteIndex L D) :
     let A := parityMatrix (glueballMatrix N a (fun _ ↦ -(x : ℂ))) r
     parityLower N D r * (x ^ 2 / a) + (∑ q ∈ Finset.univ.erase p, ‖A p q‖) ≤
@@ -64,10 +64,21 @@ theorem parity_row_bound (hN : 4 ≤ N) (hL : 3 ≤ L) {a : ℝ} (ha : 0 < a)
       0 ≤ x ^ 2 / a)]
   exact mul_le_mul_of_nonneg_right (abs_parityExchange_le (by omega) r p q) (by positivity)
 
-/-- The absolute row bound is attained in the lighter block. -/
-theorem sum_parityMatrix_light (hL : 3 ≤ L) (N : ℕ) (a x : ℝ) (p : PlaquetteIndex L D) :
-    (∑ q, parityMatrix (glueballMatrix N a (fun _ ↦ -(x : ℂ))) (lightParity N D) p q) =
-      ((parityLower N D (lightParity N D) * (x ^ 2 / a) : ℝ) : ℂ) := by
+theorem parity_row_bound (hN : 4 ≤ N) (hL : 3 ≤ L) {a : ℝ} (ha : 0 < a)
+    (x : ℝ) (r : Bool) (p : PlaquetteIndex L D) :
+    let A := parityMatrix (glueballMatrix N a (fun _ ↦ -(x : ℂ))) r
+    parityLower N D r * (x ^ 2 / a) + (∑ q ∈ Finset.univ.erase p, ‖A p q‖) ≤
+      (A p p).re :=
+  parity_row_bound_of_three_le (by omega) hL ha x r p
+
+/-- The row bound is attained when every off-diagonal exchange has the
+same sign and maximal magnitude on its common links. -/
+theorem sum_parityMatrix_of_exchange (hL : 3 ≤ L) (N : ℕ) (a x : ℝ) (r : Bool)
+    (p : PlaquetteIndex L D) (hr : ∀ q, p ≠ q → parityExchange N r p q =
+      ((hypercubicSquares L D p).2.links ∩ (hypercubicSquares L D q).2.links).card *
+        parityHopping N r) :
+    (∑ q, parityMatrix (glueballMatrix N a (fun _ ↦ -(x : ℂ))) r p q) =
+      ((parityLower N D r * (x ^ 2 / a) : ℝ) : ℂ) := by
   have : Fact (1 < L) := ⟨by omega⟩
   simp_rw [parityMatrix_glueballMatrix hL]
   rw [← Complex.ofReal_sum, ← Finset.sum_mul, ← Finset.add_sum_erase _ _ (Finset.mem_univ p),
@@ -76,7 +87,14 @@ theorem sum_parityMatrix_light (hL : 3 ≤ L) (N : ℕ) (a x : ℝ) (p : Plaquet
   congr 3
   exact Finset.sum_congr rfl fun q hq ↦ by
     have h := Ne.symm (Finset.mem_erase.1 hq).1
-    rw [ite_eq_right h, parityExchange_light N h]
+    rw [ite_eq_right h, hr q h]
+
+/-- The absolute row bound is attained in the lighter block. -/
+theorem sum_parityMatrix_light (hL : 3 ≤ L) (N : ℕ) (a x : ℝ) (p : PlaquetteIndex L D) :
+    (∑ q, parityMatrix (glueballMatrix N a (fun _ ↦ -(x : ℂ))) (lightParity N D) p q) =
+      ((parityLower N D (lightParity N D) * (x ^ 2 / a) : ℝ) : ℂ) := by
+  have : Fact (1 < L) := ⟨by omega⟩
+  exact sum_parityMatrix_of_exchange hL N a x _ p fun _ h ↦ parityExchange_light N h
 
 /-- **The lowest second-order shift.** Either sign of the uniform
 real coefficient is allowed. -/

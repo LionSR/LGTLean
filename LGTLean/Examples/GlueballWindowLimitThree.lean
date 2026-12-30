@@ -3,22 +3,14 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
+import LGTLean.Examples.GlueballWindowLimit
 import LGTLean.Examples.GlueballCurvatureThree
-import LGTLean.Reduction.BlochWindowLimit
 
 /-!
 # Counting SU(3) glueballs in shrinking energy windows
 
-There are two regimes according to how many momentum cells meet
-the energy window. The discrete limit retains one level per
-integer wave number. The continuous limit counts by volume.
-
-Let `m_L` be the mass on a torus of side `L`. Count the levels
-of the first band up to `m_L + r²` above the vacuum, including
-multiplicities. If `r → 0` and `L r → ∞`, the count is asymptotic
-to `(L r / (2π))^D` times the volume of the curvature ellipsoid.
-In particular the same coefficient occurs as when one takes
-the volume limit first.
+The three-colour case of `exists_glueball_scaling_limits` has positive `x`
+for a plaquette coefficient `-x`. We retain the original normalization.
 -/
 
 open Filter Topology Matrix ManyBody MeasureTheory LGT.CompactGroup LGT.FluxTail LGT.PatternGap
@@ -76,32 +68,11 @@ theorem exists_glueball_scaling_limits_three (μ : Measure (specialUnitaryGroup 
               Tendsto (fun i ↦ w i * {k | Z i k ≤ m i + r i ^ 2}.ncard)
                 atTop (𝓝 (blochEdgeVolume E)) := by
   obtain ⟨b, C, o, hb, hR, x₀, K, g, hx₀, hK, hg, H⟩ :=
-    exists_glueball_curvature_three μ R hT hD
+    exists_glueball_scaling_limits (N := 3) le_rfl μ R hT hD
   refine ⟨b, C, o, hb, hR, x₀, K, g, hx₀, hK, hg, fun {a x} ha hx hxa ↦ ?_⟩
-  obtain ⟨hs, M, E, F, hM, hF, h, hpos, hlow, hsp, hvol, j, d', Y, G, _, hj,
-    hY, hG, hmass, hm, hl, he⟩ := H ha hx hxa
-  choose Ψ Φ t ht hlevel using hG
-  refine ⟨hs, M, E, F, hM, hF, h, hpos, hlow, hsp, hvol, d', Y, fun i ↦ G i 0 j, hY,
-    hmass, hm, ?_⟩
-  let Z := fun i (k : Fin (d' i)) ↦ Y i k.succ - Y i 0
-  have ht' (z : ℕ → Fin D → ℝ) (hz : ∀ i, IsTorusMomentum (i + 5) (fun μ ↦ z i μ))
-      (hz' : Tendsto z atTop (𝓝 0)) (k) :
-      Tendsto (fun i ↦ G i (z i) k) atTop (𝓝 (F 0 k)) := by
-    simp_rw [hlevel]
-    exact hM.tendsto_orderedLevels (tendsto_add_atTop_nat 5) (fun _ ↦ by omega) ht hz hz' hF k
-  have hsum (i) (f : ℝ → ℝ) : ∑ k, f (Z i k) =
-      ∑ p : Fin D → Fin (i + 5), ∑ q, f (G i (centeredMomentum p) q) := by
-    rw [hlevel]
-    exact (ht i).sum_eq_centered f
-  have hp := tendsto_add_atTop_nat 5
-  refine ⟨h.isLatticeEnergyLimit hF hj hp hsum hl ht' (fun u v hu hk ↦
-    he _ u v (tendsto_momentum_spacing hp) hu hk), fun r hr hrP ↦ ?_⟩
-  have ht'' := h.isLocalEnergyLimit hF hj (tendsto_add_atTop_nat 5) hsum hl ht' hr hrP
-    (fun u v hu hk ↦ he r u v hr hu hk)
-  have hc : Measurable E := by
-    rw [← funext hj]
-    exact ((continuous_apply j).comp hF.continuous).measurable
-  exact ⟨ht'', h.tendsto_count_of_local hM.differentiableOn hc hr ht''⟩
+  have h := H ha hx.ne' (fun _ ↦ hx) (by rwa [abs_of_pos hx])
+  rw [abs_of_pos hx] at h
+  exact h
 
 /-- **Joint limit of the physical lists at the SU(3) mass.**
 For every small positive `x/a` with plaquette coefficient `-x`,
