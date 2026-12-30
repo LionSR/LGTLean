@@ -2520,6 +2520,7 @@ import LGTLean.Net.Leakage.Window
 import LGTLean.Net.Leakage.WindowNet
 import LGTLean.Net.LevelBlocks
 import LGTLean.Net.LevelVariance
+import LGTLean.Net.LevelWeights
 import LGTLean.Net.LiebRobinson
 import LGTLean.Net.LightCone
 import LGTLean.Net.LightConeHamiltonian
@@ -3713,7 +3714,9 @@ import LGTLean.Reduction.OrderParameterValues
 import LGTLean.Reduction.OrthonormalNear
 import LGTLean.Reduction.PacketDecay
 import LGTLean.Reduction.PacketFront
+import LGTLean.Reduction.PacketMeasure
 import LGTLean.Reduction.PacketVelocity
+import LGTLean.Reduction.PacketWeights
 import LGTLean.Reduction.PairChain
 import LGTLean.Reduction.PairChainOscillation
 import LGTLean.Reduction.PairedDifferences
