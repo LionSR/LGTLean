@@ -2989,6 +2989,7 @@ import LGTLean.Net.IntegerGaussian.Sobolev
 import LGTLean.Net.IntegerGaussian.Susceptibility
 import LGTLean.Net.IntegerGaussian.Translations
 import LGTLean.Net.InterlacedDrive
+import LGTLean.Net.IntervalPacket
 import LGTLean.Net.InvariantConstraints
 import LGTLean.Net.InvariantFilter.LocalSymmetry
 import LGTLean.Net.InvariantFilter.Optimum
@@ -3295,9 +3296,12 @@ import LGTLean.Net.OperatorFlow
 import LGTLean.Net.OperatorNetwork
 import LGTLean.Net.OrbitAverage
 import LGTLean.Net.OrbitCompression
+import LGTLean.Net.OrbitDimension
 import LGTLean.Net.OrbitEigenvectors
 import LGTLean.Net.OrbitHermitian
 import LGTLean.Net.OrbitMultiplicities
+import LGTLean.Net.OrbitRate
+import LGTLean.Net.OrbitSampling
 import LGTLean.Net.OrderedGibbs
 import LGTLean.Net.OrderedInvariantLevel
 import LGTLean.Net.OrderedLocalLimits
@@ -3311,6 +3315,7 @@ import LGTLean.Net.OuterChains
 import LGTLean.Net.OuterWiring
 import LGTLean.Net.OverlapBalls
 import LGTLean.Net.OverlapMixing
+import LGTLean.Net.PacketRestriction
 import LGTLean.Net.PaddedSites
 import LGTLean.Net.PairAssembly
 import LGTLean.Net.PairCommutant
