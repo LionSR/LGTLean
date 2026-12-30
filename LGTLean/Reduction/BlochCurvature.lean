@@ -166,4 +166,15 @@ theorem HasQuadraticMinimum.curvature_pos (h : HasQuadraticMinimum M E c₁ c₂
   exact lt_of_lt_of_le (mul_pos h.lower_pos (Finset.sum_pos' (fun _ _ ↦ sq_nonneg _)
     ⟨μ, Finset.mem_univ _, sq_pos_of_ne_zero hμ⟩)) (h.curvature hM v).2.1
 
+/-- Along each ray the rescaled rise converges to half the
+directional second derivative. -/
+theorem HasQuadraticMinimum.tendsto_sub_div_sq (h : HasQuadraticMinimum M E c₁ c₂)
+    (hM : ∀ i j, DifferentiableOn ℂ (fun k ↦ M k i j) (momentumStrip (1 / 16)))
+    (v : Fin D → ℝ) :
+    Tendsto (fun r : ℝ ↦ (E (r • v) - E 0) / r ^ 2) (𝓝[>] 0)
+      (𝓝 (deriv (deriv (fun t : ℝ ↦ E (t • v))) 0 / 2)) := by
+  have ht := tendsto_second (h.analyticAt_line hM v) (h.curvature hM v).1
+  rw [zero_smul] at ht
+  exact ht.mono_left (nhdsWithin_mono _ (fun _ hx ↦ ne_of_gt hx))
+
 end LGT

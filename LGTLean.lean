@@ -305,6 +305,7 @@ import LGTLean.Examples.GlueballCubicLattice
 import LGTLean.Examples.GlueballCubicLevels
 import LGTLean.Examples.GlueballDensity
 import LGTLean.Examples.GlueballDispersion
+import LGTLean.Examples.GlueballEdgeThree
 import LGTLean.Examples.GlueballExchange
 import LGTLean.Examples.GlueballFormThree
 import LGTLean.Examples.GlueballGapThree
@@ -2707,6 +2708,7 @@ import LGTLean.Net.ProductTerms.TruncatedConstraints
 import LGTLean.Net.ProductTerms.TruncationConstant
 import LGTLean.Net.ProjectionDiagonal
 import LGTLean.Net.ProjectionKernel
+import LGTLean.Net.QuadraticDensity
 import LGTLean.Net.QuadraticForm
 import LGTLean.Net.QuadraticTail
 import LGTLean.Net.QuasiLocal
@@ -3250,6 +3252,8 @@ import LGTLean.Reduction.BlochBasis
 import LGTLean.Reduction.BlochContinuousPart
 import LGTLean.Reduction.BlochCorner
 import LGTLean.Reduction.BlochCurvature
+import LGTLean.Reduction.BlochEdge
+import LGTLean.Reduction.BlochEdgeMeasure
 import LGTLean.Reduction.BlochFrame
 import LGTLean.Reduction.BlochFullMeasure
 import LGTLean.Reduction.BlochGrid
@@ -3261,6 +3265,7 @@ import LGTLean.Reduction.BlochMeasure
 import LGTLean.Reduction.BlochMinimum
 import LGTLean.Reduction.BlochNearest
 import LGTLean.Reduction.BlochNullSets
+import LGTLean.Reduction.BlochPeriod
 import LGTLean.Reduction.BlochQuadraticMinimum
 import LGTLean.Reduction.BlochReturn
 import LGTLean.Reduction.BlochSlopes
