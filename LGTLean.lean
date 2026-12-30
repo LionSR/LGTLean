@@ -308,6 +308,7 @@ import LGTLean.Examples.GlueballChargeMass
 import LGTLean.Examples.GlueballChargeMatching
 import LGTLean.Examples.GlueballChargeShift
 import LGTLean.Examples.GlueballCompleteness
+import LGTLean.Examples.GlueballContinuousEdge
 import LGTLean.Examples.GlueballCubicLattice
 import LGTLean.Examples.GlueballCubicLevels
 import LGTLean.Examples.GlueballCurvature
@@ -1864,6 +1865,7 @@ import LGTLean.Models.YangMills.GlueballLevelLimit
 import LGTLean.Models.YangMills.GlueballLevels
 import LGTLean.Models.YangMills.GlueballLimit
 import LGTLean.Models.YangMills.GlueballList
+import LGTLean.Models.YangMills.GlueballLowerEdge
 import LGTLean.Models.YangMills.GlueballMassLimit
 import LGTLean.Models.YangMills.GlueballMeasureLimit
 import LGTLean.Models.YangMills.GlueballMomentum
@@ -3718,6 +3720,7 @@ import LGTLean.Reduction.OrthonormalNear
 import LGTLean.Reduction.PacketAmplitude
 import LGTLean.Reduction.PacketCell
 import LGTLean.Reduction.PacketDecay
+import LGTLean.Reduction.PacketEdge
 import LGTLean.Reduction.PacketEigenstate
 import LGTLean.Reduction.PacketFrame
 import LGTLean.Reduction.PacketFront
