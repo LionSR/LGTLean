@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Examples.GlueballMinimumThree
-import LGTLean.Reduction.BandComparison
+import LGTLean.Examples.GlueballGap
 
 /-!
 # The first excitation of SU(3) on a torus
@@ -52,37 +52,15 @@ theorem IsLinkBasis.IsGlueballBandThree.minimum_three
     ∃ k, k ≠ 0 ∧ (∀ j, j ≠ 0 → E k ≤ E j) ∧
       |E k - E 0 - massThree D a x| ≤
         K * (θ ^ 3 / a ^ 2) * plaquetteSum D (Fintype.card (Directions D × Bool)) := by
-  obtain ⟨Ψ', τ, hΨ', hs, he, hτ⟩ := h.matching hL hK hθ
-  have hr : Set.range τ = Set.range (fun j : Fin m ↦ E j.succ) :=
-    range_energy_eq_of_span_eq
-      (isSelfAdjoint_sum _ fun p _ ↦ hb.isSelfAdjoint_magneticOperator _ _)
-      hΨ' (h.isolated.orthonormal.comp Fin.succ (Fin.succ_injective _))
-      he (fun j ↦ h.isolated.eigen j.succ) (hs.trans h.isolated.span_eq)
-  obtain ⟨⟨i, hi⟩, hle⟩ := isLeast_glueballShiftsThree (L := L) hD (by omega) ha hx hxa
-  have hm : τ i ∈ Set.range (fun j : Fin m ↦ E j.succ) := hr ▸ (Set.mem_range_self i)
-  obtain ⟨j, hj⟩ := hm
-  obtain ⟨k, hk, hk'⟩ := Finset.exists_min_image (Finset.univ.erase (0 : Fin (m + 1))) E
-    ⟨j.succ, by simp⟩
-  have hk0 := (Finset.mem_erase.1 hk).1
-  refine ⟨k, hk0, fun l hl ↦ hk' l (by simp [hl]), abs_le.2 ⟨?_, ?_⟩⟩
-  · obtain ⟨l, rfl⟩ := Fin.exists_succ_eq_of_ne_zero hk0
-    have hm' : E l.succ ∈ Set.range τ := by rw [hr]; exact ⟨l, rfl⟩
-    obtain ⟨r, hr'⟩ := hm'
-    have h1 := (abs_le.1 (hτ r)).1
-    rw [hr'] at h1
-    linarith [hle (Set.mem_range_self r)]
-  · have h1 := (abs_le.1 (hτ i)).2
-    rw [hi] at h1
-    change E j.succ = τ i at hj
-    linarith [hk' j.succ (by simp)]
+  exact IsLinkBasis.IsOrientedBand.minimum_of_isLeast h hL hK hθ
+    (isLeast_glueballShiftsThree (L := L) hD (by omega) ha hx hxa)
 
 omit [μ.IsMulLeftInvariant] in
 theorem IsLinkBasis.IsGlueballBandThree.window
     {β : PlaquetteIndex L D → ℂ} (h : hb.IsGlueballBandThree β a θ K g Ψ E Φ t)
     (ha : 0 < a) (hg' : g ≤ 2 / 3) {k : Fin (m + 1)} (hk : k ≠ 0) :
     E 0 < E k ∧ E k ≤ E 0 + a * (16 / 3 + g) := by
-  obtain ⟨h1, h2⟩ := abs_le.1 (h.energy k hk)
-  constructor <;> nlinarith [mul_le_mul_of_nonneg_left hg' ha.le]
+  exact IsLinkBasis.IsOrientedBand.window h ha (by norm_num) (by linarith) hk
 
 end Band
 

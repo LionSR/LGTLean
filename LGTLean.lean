@@ -313,6 +313,7 @@ import LGTLean.Examples.GlueballEdgeThree
 import LGTLean.Examples.GlueballExchange
 import LGTLean.Examples.GlueballForm
 import LGTLean.Examples.GlueballFormThree
+import LGTLean.Examples.GlueballGap
 import LGTLean.Examples.GlueballGapThree
 import LGTLean.Examples.GlueballHopping
 import LGTLean.Examples.GlueballHoppingThree
