@@ -118,17 +118,16 @@ theorem norm_blochMatrix_sub_blochMatrix_le [NeZero L] [Fact (1 < L)]
         (show 0 ≤ 8 * D * M * dist k k' by positivity) using 1
       ring
 
-/-- Compare ordered levels at two momenta by comparing Hermitian
-representatives there. No choice of representatives elsewhere is needed. -/
-theorem IsOrderedBlochSpectrum.abs_sub_le_of_hermitian [Fintype Q] [DecidableEq Q]
-    {P : Type*} [TopologicalSpace P] {M : P → Matrix Q Q ℂ}
-    {E : P → Fin (Fintype.card Q) → ℝ} (h : IsOrderedBlochSpectrum M E)
-    {k k' : P} {A B : Matrix Q Q ℂ}
-    (hA : A.IsHermitian) (ha : A.charpoly = (M k).charpoly)
-    (hB : B.IsHermitian) (hb : B.charpoly = (M k').charpoly)
-    {δ : ℝ} (hδ : 0 ≤ δ) (hd : ∀ i j, ‖A i j - B i j‖ ≤ δ)
-    (i : Fin (Fintype.card Q)) : |E k i - E k' i| ≤ Fintype.card Q * δ := by
-  rw [h.eq_eigenvalues₀ hA ha, h.eq_eigenvalues₀ hB hb, abs_sub_comm]
+section Ordered
+
+variable [Fintype Q] [DecidableEq Q]
+
+/-- Weyl's estimate in terms of an entrywise difference bound. -/
+theorem abs_eigenvalues₀_sub_le {A B : Matrix Q Q ℂ}
+    (hA : A.IsHermitian) (hB : B.IsHermitian) {δ : ℝ} (hδ : 0 ≤ δ)
+    (hd : ∀ i j, ‖A i j - B i j‖ ≤ δ) (i : Fin (Fintype.card Q)) :
+    |hA.eigenvalues₀ i - hB.eigenvalues₀ i| ≤ Fintype.card Q * δ := by
+  rw [abs_sub_comm]
   refine Perturbation.abs_eigenvalues_sub_le (isSymmetric_toEuclideanLin_iff.2 hB)
     (isSymmetric_toEuclideanLin_iff.2 hA) finrank_euclideanSpace (fun x ↦ ?_) i
   rw [← map_sub]
@@ -139,5 +138,36 @@ theorem IsOrderedBlochSpectrum.abs_sub_le_of_hermitian [Fintype Q] [DecidableEq 
   · intro j
     simpa [nsmul_eq_mul] using
       Finset.sum_le_sum (s := Finset.univ) (fun k _ ↦ hd k j)
+
+/-- For a Hermitian family with uniformly Lipschitz entries, all
+ordered energies have a common Lipschitz constant. -/
+theorem exists_orderedBlochSpectrum_of_lipschitz {P : Type*} [PseudoMetricSpace P]
+    {M : P → Matrix Q Q ℂ} (hm : ∀ p, (M p).IsHermitian) {A : ℝ} (hA : 0 ≤ A)
+    (hd : ∀ p q i j, ‖M p i j - M q i j‖ ≤ A * dist p q) :
+    ∃ E, IsOrderedBlochSpectrum M E ∧
+      ∀ p q i, |E p i - E q i| ≤ Fintype.card Q * A * dist p q := by
+  let E := fun p ↦ (hm p).eigenvalues₀
+  have he (p q : P) (i) : |E p i - E q i| ≤ Fintype.card Q * A * dist p q := by
+    rw [mul_assoc]
+    exact abs_eigenvalues₀_sub_le (hm p) (hm q) (mul_nonneg hA dist_nonneg) (hd p q) i
+  refine ⟨E, ⟨continuous_pi fun i ↦ ?_, fun p ↦ (hm p).eigenvalues₀_antitone,
+    fun p ↦ (hm p).roots_charpoly_eq_eigenvalues₀⟩, he⟩
+  apply LipschitzWith.continuous (K := ⟨Fintype.card Q * A, by positivity⟩)
+  exact lipschitzWith_iff_dist_le_mul.2 fun p q ↦ by rw [Real.dist_eq]; exact he p q i
+
+/-- Compare ordered levels at two momenta by comparing Hermitian
+representatives there. No choice of representatives elsewhere is needed. -/
+theorem IsOrderedBlochSpectrum.abs_sub_le_of_hermitian
+    {P : Type*} [TopologicalSpace P] {M : P → Matrix Q Q ℂ}
+    {E : P → Fin (Fintype.card Q) → ℝ} (h : IsOrderedBlochSpectrum M E)
+    {k k' : P} {A B : Matrix Q Q ℂ}
+    (hA : A.IsHermitian) (ha : A.charpoly = (M k).charpoly)
+    (hB : B.IsHermitian) (hb : B.charpoly = (M k').charpoly)
+    {δ : ℝ} (hδ : 0 ≤ δ) (hd : ∀ i j, ‖A i j - B i j‖ ≤ δ)
+    (i : Fin (Fintype.card Q)) : |E k i - E k' i| ≤ Fintype.card Q * δ := by
+  rw [h.eq_eigenvalues₀ hA ha, h.eq_eigenvalues₀ hB hb]
+  exact abs_eigenvalues₀_sub_le hA hB hδ hd i
+
+end Ordered
 
 end LGT

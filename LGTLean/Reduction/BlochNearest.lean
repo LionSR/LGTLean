@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Reduction.BlochMatrix
+import LGTLean.Reduction.EigenstateCount
 
 /-!
 # Hopping between nearest neighbours, and the energies of plane waves
@@ -388,29 +389,14 @@ theorem exists_eq_of_mem_span {X I : Type*} [Finite I] {d : X → ℂ} {T : ℓ�
     (hE : ∀ i x, d x * Ψ i x + T (Ψ i) x = E i * Ψ i x) {w : ℓ²(X, ℂ)} {ε : ℂ}
     (hw : w ∈ Submodule.span ℂ (Set.range Ψ)) (h0 : w ≠ 0)
     (hε : ∀ x, d x * w x + T w x = ε * w x) : ∃ i, ε = E i := by
-  cases nonempty_fintype I
-  obtain ⟨c, rfl⟩ := (Submodule.mem_span_range_iff_exists_fun ℂ).1 hw
-  have h1 : ∑ i, (c i * (E i - ε)) • Ψ i = 0 := by
-    refine lp.ext (funext fun x ↦ ?_)
-    have h2 := hε x
-    have h3 : ∀ (e : I → ℂ), (∑ i, e i • Ψ i : ℓ²(X, ℂ)) x = ∑ i, e i * Ψ i x := fun e ↦ by
-      rw [lp.coeFn_sum, Finset.sum_apply]
-      rfl
-    have h4 : T (∑ i, c i • Ψ i) x = ∑ i, c i * T (Ψ i) x := by
-      rw [map_sum, lp.coeFn_sum, Finset.sum_apply]
-      refine Finset.sum_congr rfl fun i _ ↦ ?_
-      rw [map_smul]
-      rfl
-    rw [h3, h4, Finset.mul_sum, Finset.mul_sum, ← Finset.sum_add_distrib] at h2
-    rw [h3]
-    change _ = (0 : ℂ)
-    rw [← sub_eq_zero.2 h2, ← Finset.sum_sub_distrib]
-    refine Finset.sum_congr rfl fun i _ ↦ ?_
-    linear_combination -(c i) * hE i x
-  have h5 := Fintype.linearIndependent_iff.1 hΨ.linearIndependent _ h1
-  by_contra! h6
-  refine h0 (Finset.sum_eq_zero fun i _ ↦ ?_)
-  rw [(mul_eq_zero.1 (h5 i)).resolve_right fun h ↦ h6 i (sub_eq_zero.1 h).symm, zero_smul]
+  by_contra! h
+  have he := mem_span_of_eigen_eq hΨ hE hw hε (s := ∅) fun i hi ↦ (h i hi.symm).elim
+  have hr : (Set.range fun i : (∅ : Set I) ↦ Ψ i) = ∅ := by
+    refine Set.eq_empty_of_forall_notMem ?_
+    rintro _ ⟨i, rfl⟩
+    exact i.property
+  rw [hr, Submodule.span_empty, Submodule.mem_bot] at he
+  exact h0 he
 
 /-- A character of the torus with the momentum `2 π n / L` in every direction. -/
 theorem exists_addChar_sum [NeZero L] (n : ℤ) : ∃ χ : AddChar (Fin D → ZMod L) ℂ,

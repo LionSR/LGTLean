@@ -333,6 +333,7 @@ import LGTLean.Examples.GlueballSquareLattice
 import LGTLean.Examples.GlueballSquareThree
 import LGTLean.Examples.GlueballTrace
 import LGTLean.Examples.GlueballTraceStep
+import LGTLean.Examples.GlueballWindows
 import LGTLean.Examples.GraphFermionNetwork
 import LGTLean.Examples.GroupChargeGap
 import LGTLean.Examples.GroupPlane.Potential
@@ -1803,6 +1804,7 @@ import LGTLean.Models.YangMills.GaugeReduction
 import LGTLean.Models.YangMills.GaugeRemoval
 import LGTLean.Models.YangMills.GaugeThermal
 import LGTLean.Models.YangMills.GaussLaw
+import LGTLean.Models.YangMills.GlueballCount
 import LGTLean.Models.YangMills.GlueballDispersion
 import LGTLean.Models.YangMills.GlueballInfiniteMatrix
 import LGTLean.Models.YangMills.GlueballIsolated
@@ -3240,6 +3242,7 @@ import LGTLean.Reduction.BlochBasis
 import LGTLean.Reduction.BlochCorner
 import LGTLean.Reduction.BlochCurvature
 import LGTLean.Reduction.BlochFrame
+import LGTLean.Reduction.BlochGrid
 import LGTLean.Reduction.BlochLevels
 import LGTLean.Reduction.BlochLimit
 import LGTLean.Reduction.BlochMatrix
@@ -3373,6 +3376,7 @@ import LGTLean.Reduction.EffectiveSymmetry
 import LGTLean.Reduction.EffectiveTwo
 import LGTLean.Reduction.EffectiveVacua
 import LGTLean.Reduction.EffectiveWords
+import LGTLean.Reduction.EigenstateCount
 import LGTLean.Reduction.EigenstateCut
 import LGTLean.Reduction.EigenvalueMatching
 import LGTLean.Reduction.EncodeRange
