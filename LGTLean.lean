@@ -3605,6 +3605,7 @@ import LGTLean.Reduction.InvariantTrace
 import LGTLean.Reduction.InvariantTraceObservable
 import LGTLean.Reduction.InvolutionFamily
 import LGTLean.Reduction.KernelTraces
+import LGTLean.Reduction.LatticeEnergyLimit
 import LGTLean.Reduction.LeastSector
 import LGTLean.Reduction.LevelFrame
 import LGTLean.Reduction.LimitState
@@ -3640,6 +3641,7 @@ import LGTLean.Reduction.MatchingSum
 import LGTLean.Reduction.MetastableDynamics
 import LGTLean.Reduction.MomentumCenter
 import LGTLean.Reduction.MomentumGrid
+import LGTLean.Reduction.MomentumIndex
 import LGTLean.Reduction.MomentumSum
 import LGTLean.Reduction.NearVacuumEntropy
 import LGTLean.Reduction.NetExtension
