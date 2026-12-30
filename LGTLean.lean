@@ -351,6 +351,8 @@ import LGTLean.Examples.GlueballRestMinimumThree
 import LGTLean.Examples.GlueballRestOriented
 import LGTLean.Examples.GlueballReturn
 import LGTLean.Examples.GlueballSecondOrderMatrix
+import LGTLean.Examples.GlueballSeparation
+import LGTLean.Examples.GlueballSeparationScale
 import LGTLean.Examples.GlueballSlopes
 import LGTLean.Examples.GlueballSpeed
 import LGTLean.Examples.GlueballSplitting
@@ -1861,6 +1863,7 @@ import LGTLean.Models.YangMills.GlueballProbes
 import LGTLean.Models.YangMills.GlueballProjections
 import LGTLean.Models.YangMills.GlueballRestLevels
 import LGTLean.Models.YangMills.GlueballRestLimit
+import LGTLean.Models.YangMills.GlueballRestLine
 import LGTLean.Models.YangMills.GlueballRestVector
 import LGTLean.Models.YangMills.GlueballSeparation
 import LGTLean.Models.YangMills.GlueballSpectrum
