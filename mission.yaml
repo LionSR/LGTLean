@@ -95,12 +95,23 @@ tasks:
       and strictly positive directional curvature (LGT.YangMills.exists_glueball_mass_at_rest_three,
       LGT.HasQuadraticMinimum.exists_holomorphic, LGT.HasQuadraticMinimum.analyticAt_line,
       LGT.HasQuadraticMinimum.curvature_pos). To leading order the infinite-volume mass gap is known for all
-      SU(N), N >= 2 (LGT.YangMills.exists_mass_gap_specialUnitary).
+      SU(N), N >= 2 (LGT.YangMills.exists_mass_gap_specialUnitary), and for every SU(N) with N >= 3 and D >= 2
+      at uniform nonzero real magnetic coupling x the Bloch trace has quadratic dispersion on every torus and in
+      infinite volume (LGT.YangMills.exists_glueball_motion, LGT.YangMills.exists_glueball_motion_infinite,
+      LGT.YangMills.IsLinkBasis.IsCovariantBand.exists_glueball_pair), exhausting the infinite-volume first physical
+      band as a union of D(D - 1) compact intervals at least one of which has length at least x^2 / (a C_F (2N^2 - 1))
+      (LGT.YangMills.exists_glueball_intervals), with global O(x^2/a) Lipschitz speeds and positive directional
+      derivatives on positive-measure sets in every direction (LGT.YangMills.exists_glueball_speeds) and
+      Omega(L^D w/(x^2/a)) distinct-momentum physical eigenstates in every small energy window on every torus L >= 5
+      (LGT.YangMills.exists_glueball_windows), and the exact measure class of the Bloch density of states (equivalent to
+      Lebesgue measure on the first physical band plus exact multiplicity atoms at the finitely many flat energies, with
+      zero singular continuous part and a uniform Lebesgue lower bound on one level: LGT.YangMills.exists_glueball_density,
+      LGT.YangMills.exists_glueball_measure_class).
       With heavy staggered quarks at half filling the first excited states on the torus are the mesons on the links,
       with the energy of a quark, a hole and one flux quantum up to the second order in the couplings, for all N >= 2
       (LGT.YangMills.exists_meson_band); in the second order of the hopping D - 1 of their D bands are flat
-      (LGT.YangMills.exists_meson_flat_band), and the order that lifts this degeneracy is open. Also open is the
-      momentum dependence of glueballs for N >= 4.
-      Done when: Lean proves a uniform zero-flux gap across all a > l |beta|, sharper bounds on l, or the momentum
-      dependence of glueballs for N >= 4.
+      (LGT.YangMills.exists_meson_flat_band), and the order that lifts this degeneracy is open. Also open for N >= 4
+      are the full on-site second-order glueball mass formula and identifying the momentum of the lowest single branch.
+      Done when: Lean proves a uniform zero-flux gap across all a > l |beta|, sharper bounds on l inside [1/2, 2],
+      the order lifting the meson flat bands, or the full second-order glueball mass and rest minimum for N >= 4.
     why: Closes the remaining spectral questions on the confined side of 2D Z2 and in the one-particle sector of SU(N).
