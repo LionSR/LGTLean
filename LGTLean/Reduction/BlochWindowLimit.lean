@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Reduction.MomentumSum
+import LGTLean.Reduction.LatticeEnergyLimit
 import LGTLean.Reduction.BlochEdgeMeasure
 
 /-!
@@ -26,27 +27,6 @@ namespace LGT
 variable {D n : ℕ} {P : ℕ → ℕ} [∀ i, NeZero (P i)] {r m : ℕ → ℝ}
     {A : ∀ i, (Fin D → Fin (P i)) → Fin n → ℝ} {a : Fin n → ℝ}
     {j : Fin n} {c : ℝ} {Q : (Fin D → ℝ) → ℝ}
-
-/-- The contribution of a single momentum in rescaled coordinates.
-Only the chosen index survives. -/
-private theorem tendsto_sum_at_momentum (hr : Tendsto r atTop (𝓝[>] 0))
-    (hm : Tendsto m atTop (𝓝 (a j))) (hj : ∀ k, k ≠ j → a j < a k)
-    {G : ℕ → Fin n → ℝ} (hG : ∀ k, Tendsto (fun i ↦ G i k) atTop (𝓝 (a k)))
-    {y : ℝ} (hy : Tendsto (fun i ↦ (G i j - m i) / r i ^ 2) atTop (𝓝 y))
-    {f : ℝ → ℝ} {B : ℝ} (hf : ∀ x, B < x → f x = 0) (hc : ContinuousAt f y) :
-    Tendsto (fun i ↦ ∑ k, f ((G i k - m i) / r i ^ 2)) atTop (𝓝 (f y)) := by
-  have he : f y = ∑ k : Fin n, if k = j then f y else 0 := by simp
-  rw [he]
-  refine tendsto_finsetSum _ fun k _ ↦ ?_
-  split_ifs with h
-  · subst k
-    exact hc.tendsto.comp hy
-  obtain ⟨hr₀, hr'⟩ := tendsto_nhdsWithin_iff.mp hr
-  have hb : Tendsto (fun i ↦ m i + B * r i ^ 2) atTop (𝓝 (a j)) := by
-    simpa using hm.add ((hr₀.pow 2).const_mul B)
-  refine tendsto_const_nhds.congr' ?_
-  filter_upwards [hb.eventually_lt (hG k) (hj k h), hr'] with i hi hi'
-  exact (hf _ ((lt_div_iff₀ (sq_pos_of_pos hi')).mpr (by linarith only [hi]))).symm
 
 /-- **Local density of levels at a quadratic minimum.** The
 rescaled momentum mesh tends to zero. A test function may
@@ -90,8 +70,9 @@ theorem tendsto_sum_blochWindow (hP : Tendsto P atTop atTop)
       refine hh.congr' ?_
       filter_upwards [hr'] with i hi
       exact smul_inv_smul₀ (ne_of_gt hi) _
-    exact tendsto_sum_at_momentum hr hm hj (G := fun i ↦ A i (p i))
-      (hA p he) (hQ v p hp) hf hv
+    exact tendsto_sum_at_index hr hm hj (G := fun i ↦ A i (p i))
+      (hA p he) (hQ v p hp) (tendsto_const_nhds.congr'
+        ((eventually_gt_atTop B).mono fun x hx ↦ (hf x hx).symm)) hv
 
 /-- Local convergence of weighted energy lists near the lower
 edge. The limiting momentum space is all of `ℝ^D` and may
@@ -138,6 +119,17 @@ variable {X : Type*} [Fintype X] [DecidableEq X]
     {G : ℕ → (Fin D → ℝ) → Fin (Fintype.card X) → ℝ}
     {c₁ c₂ : ℝ} {d : ℕ → ℕ} {Y : ∀ i, Fin (d i) → ℝ} {q : Fin (Fintype.card X)}
 
+private theorem HasQuadraticMinimum.lt_at_rest (h : HasQuadraticMinimum M E c₁ c₂)
+    (hF : IsOrderedBlochSpectrum (fun k : Fin D → ℝ ↦ M fun i ↦ k i) F)
+    (hq : ∀ k, F k q = E k) : ∀ k, k ≠ q → F 0 q < F 0 k := by
+  obtain ⟨j, _, ε, hε, hsep⟩ := h.exists_bottom_level hF
+  have heq : q = j := hsep 0 q ((hq 0).le.trans (le_add_of_nonneg_right hε.le))
+  subst j
+  have hj (k) (hk : k ≠ q) : F 0 q < F 0 k :=
+    lt_of_not_ge fun h' ↦ hk (hsep 0 k ((h'.trans_eq (hq 0)).trans
+      (le_add_of_nonneg_right hε.le)))
+  exact hj
+
 /-- **Local limit of the complete lists at a quadratic minimum.**
 The weight is the volume of one rescaled momentum cell. The
 centering uses the finite-volume energy at rest. -/
@@ -159,12 +151,7 @@ theorem HasQuadraticMinimum.isLocalEnergyLimit (h : HasQuadraticMinimum M E c₁
     IsLocalEnergyLimit (fun i ↦ (2 * π / (P i * r i)) ^ D)
       (fun i j ↦ (Y i j - G i 0 q) / r i ^ 2)
       (fun v ↦ deriv (deriv (fun s : ℝ ↦ E (s • v))) 0 / 2) := by
-  obtain ⟨j, _, ε, hε, hsep⟩ := h.exists_bottom_level hF
-  have heq : q = j := hsep 0 q ((hq 0).le.trans (le_add_of_nonneg_right hε.le))
-  subst j
-  have hj (k) (hk : k ≠ q) : F 0 q < F 0 k :=
-    lt_of_not_ge fun h' ↦ hk (hsep 0 k ((h'.trans_eq (hq 0)).trans
-      (le_add_of_nonneg_right hε.le)))
+  have hj := h.lt_at_rest hF hq
   have hm := hG (fun _ ↦ 0) (fun _ ↦ ⟨1, fun _ ↦ by simp⟩) tendsto_const_nhds q
   have hc := h.lower_pos
   intro f B C hf hb ht
@@ -190,6 +177,62 @@ theorem HasQuadraticMinimum.isLocalEnergyLimit (h : HasQuadraticMinimum M E c₁
     refine (he _ v hp hu).congr' ?_
     filter_upwards [(tendsto_nhdsWithin_iff.mp hr).2] with i hi
     rw [smul_inv_smul₀ (ne_of_gt hi)]
+
+/-- **Resolution of the discrete shells at a quadratic minimum.**
+The unit of energy is now the square of the spacing between successive
+momenta. Each integer wave number gives one limiting level. -/
+theorem HasQuadraticMinimum.isLatticeEnergyLimit (h : HasQuadraticMinimum M E c₁ c₂)
+    (hF : IsOrderedBlochSpectrum (fun k : Fin D → ℝ ↦ M fun i ↦ k i) F)
+    (hq : ∀ k, F k q = E k)
+    (hP : Tendsto P atTop atTop)
+    (hs : ∀ i (f : ℝ → ℝ), ∑ j, f (Y i j) =
+      ∑ p : Fin D → Fin (P i), ∑ k, f (G i (centeredMomentum p) k))
+    (hl : ∀ i (z : Fin D → ℝ), IsTorusMomentum (P i) (fun μ ↦ z μ) →
+      ∀ k, G i 0 q + c₁ * momentumWeight z ≤ G i z k)
+    (hG : ∀ z : ℕ → Fin D → ℝ, (∀ i, IsTorusMomentum (P i) (fun μ ↦ z i μ)) →
+      Tendsto z atTop (𝓝 0) → ∀ k, Tendsto (fun i ↦ G i (z i) k) atTop (𝓝 (F 0 k)))
+    (he : ∀ (u : ℕ → Fin D → ℝ) (v : Fin D → ℝ), Tendsto u atTop (𝓝 v) →
+      (∀ i, IsTorusMomentum (P i) (fun μ ↦ (((2 * π / P i) • u i) μ : ℂ))) →
+      Tendsto (fun i ↦ (G i ((2 * π / P i) • u i) q - G i 0 q) / (2 * π / P i) ^ 2)
+        atTop (𝓝 (deriv (deriv (fun s : ℝ ↦ E (s • v))) 0 / 2))) :
+    IsLatticeEnergyLimit (fun i j ↦ (Y i j - G i 0 q) / (2 * π / P i) ^ 2)
+      (fun z : Fin D → ℤ ↦ deriv (deriv (fun s : ℝ ↦ E (s • fun μ ↦ (z μ : ℝ)))) 0 / 2) := by
+  classical
+  let r (i : ℕ) := 2 * π / P i
+  have hr : Tendsto r atTop (𝓝[>] 0) := tendsto_momentum_spacing hP
+  have hm := hG (fun _ ↦ 0) (fun _ ↦ ⟨1, fun _ ↦ by simp⟩) tendsto_const_nhds q
+  have hc := h.lower_pos
+  refine isLatticeEnergyLimit_of_grid (G := fun i z k ↦ (G i z k - G i 0 q) / r i ^ 2)
+    hP (show 0 < c₁ * (2 / π ^ 2) by positivity) (fun i f ↦
+      hs i (fun x ↦ f ((x - G i 0 q) / r i ^ 2))) ?_ ?_
+  · intro i p k
+    have hr' : 0 < r i := div_pos (by positivity) (Nat.cast_pos.mpr (NeZero.pos _))
+    have hb := norm_sq_le_momentumWeight (centeredMomentum_mem p)
+    have h₁ := (mul_le_mul_of_nonneg_left hb hc.le).trans
+      (le_sub_iff_add_le'.mpr (hl i _ (isTorusMomentum_centeredMomentum p) k))
+    rw [centeredMomentum_eq_smul p, norm_smul, norm_intCast_eq_intNorm,
+      Real.norm_eq_abs, abs_of_pos hr'] at h₁
+    rw [← centeredMomentum_eq_smul p] at h₁
+    apply (le_div_iff₀ (sq_pos_of_pos hr')).mpr
+    refine le_trans ?_ h₁
+    exact le_of_eq (by ring)
+  · intro z f hf hcont
+    let v := fun μ ↦ (z μ : ℝ)
+    let u := fun i ↦ if IsTorusMomentum (P i) (fun μ ↦ ((r i • v) μ : ℂ)) then v else 0
+    have hu : ∀ᶠ i in atTop, u i = v :=
+      (eventually_isTorusMomentum_smul hP z).mono fun _ hi ↦ ite_eq_left hi
+    have ht : Tendsto u atTop (𝓝 v) := tendsto_const_nhds.congr' (hu.mono fun _ hi ↦ hi.symm)
+    have htor (i) : IsTorusMomentum (P i) (fun μ ↦ ((r i • u i) μ : ℂ)) := by
+      unfold u
+      split_ifs with h'
+      · exact h'
+      · exact ⟨1, by simp⟩
+    have hz : Tendsto (fun i ↦ r i • u i) atTop (𝓝 0) := by
+      simpa only [zero_smul] using (tendsto_nhdsWithin_iff.mp hr).1.smul ht
+    refine (tendsto_sum_at_index hr hm (h.lt_at_rest hF hq) (G := fun i ↦ G i (r i • u i))
+      (hG _ htor hz) (he u v ht htor) hf hcont).congr' ?_
+    filter_upwards [hu] with i hi
+    rw [hi]
 
 /-- **Count up to one rescaled energy unit.** The limiting
 threshold has null preimage by homogeneity, so inclusion of
