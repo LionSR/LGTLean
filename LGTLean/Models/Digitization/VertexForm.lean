@@ -27,8 +27,6 @@ The statements are proved for `SU(N)`, `N ≥ 2`.
 open Matrix MeasureTheory Set Filter Topology
 open scoped Matrix.Norms.Frobenius
 
-set_option backward.isDefEq.respectTransparency false
-
 noncomputable section
 
 namespace LGT.Digitization

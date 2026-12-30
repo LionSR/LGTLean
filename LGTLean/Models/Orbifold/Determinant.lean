@@ -23,7 +23,6 @@ plaquettes, differ in the two limits.
 open Matrix MeasureTheory Filter
 open scoped Matrix.Norms.Frobenius
 
-set_option backward.isDefEq.respectTransparency false
 set_option linter.unusedDecidableInType false
 set_option linter.unusedFintypeInType false
 

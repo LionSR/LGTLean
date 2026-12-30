@@ -19,7 +19,6 @@ compared with balls of the space of matrices by an exchange of integrals.
 open Matrix MeasureTheory Set Filter Module
 open scoped Matrix.Norms.Frobenius
 
-set_option backward.isDefEq.respectTransparency false
 set_option linter.unusedDecidableInType false
 set_option linter.unusedFintypeInType false
 set_option linter.unusedSectionVars false

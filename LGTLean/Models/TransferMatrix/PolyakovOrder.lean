@@ -24,7 +24,6 @@ classical spin model. The properties of the heat kernel are in
 open Matrix MeasureTheory Set Filter Topology
 open scoped Matrix.Norms.Frobenius
 
-set_option backward.isDefEq.respectTransparency false
 set_option linter.unusedDecidableInType false
 set_option linter.unusedFintypeInType false
 set_option linter.unusedSectionVars false
@@ -286,7 +285,6 @@ theorem IsHeatFamily.exists_polyakov_order_law [Nonempty n] (hp : IsHeatFamily �
   change I * (N ^ 2 * (1 - ε)) ≤ (N ^ 2 * (1 - 2 * δ) - 2 * N ^ 2 * m) * I +
     2 * N ^ 2 * ∑ z ∈ Z, ∫ g, W g * f z g ∂π
   linarith
-
 
 /-- **Order of the Polyakov loops at small `s`.** Let `D ≥ 2`, `N ≥ 1`, and let `p` be a heat family
 on `SU(N)` with the loop kernel `K_s`. For every `ε > 0` there is `s₀ > 0` such that for
