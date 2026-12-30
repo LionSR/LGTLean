@@ -311,6 +311,7 @@ import LGTLean.Examples.GlueballDispersion
 import LGTLean.Examples.GlueballEdgeCountThree
 import LGTLean.Examples.GlueballEdgeThree
 import LGTLean.Examples.GlueballExchange
+import LGTLean.Examples.GlueballForm
 import LGTLean.Examples.GlueballFormThree
 import LGTLean.Examples.GlueballGapThree
 import LGTLean.Examples.GlueballHopping
@@ -319,6 +320,7 @@ import LGTLean.Examples.GlueballInfiniteDispersion
 import LGTLean.Examples.GlueballInfiniteSecondOrder
 import LGTLean.Examples.GlueballIntervals
 import LGTLean.Examples.GlueballIsolated
+import LGTLean.Examples.GlueballLinear
 import LGTLean.Examples.GlueballLocal
 import LGTLean.Examples.GlueballLocalResolvent
 import LGTLean.Examples.GlueballMass
@@ -328,6 +330,7 @@ import LGTLean.Examples.GlueballMeasureClass
 import LGTLean.Examples.GlueballMinimumThree
 import LGTLean.Examples.GlueballMotion
 import LGTLean.Examples.GlueballMotionInfinite
+import LGTLean.Examples.GlueballOrientation
 import LGTLean.Examples.GlueballParity
 import LGTLean.Examples.GlueballPropagation
 import LGTLean.Examples.GlueballRecurrence

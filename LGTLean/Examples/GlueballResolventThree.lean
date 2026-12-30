@@ -166,11 +166,9 @@ theorem sharedCorrection_add_flipLoop [Fact (1 < L)] (i j : PlaquetteIndex L D �
     sharedCorrection i j + sharedCorrection i (flipLoop j) =
       ((hypercubicSquares L D i.1).2.links ∩ (hypercubicSquares L D j.1).2.links).card *
         (11 / 612 : ℝ) := by
-  rw [sharedCorrection_eq_sum, sharedCorrection_eq_sum, show (flipLoop j).1 = j.1 from rfl,
-    ← Finset.sum_add_distrib, ← nsmul_eq_mul, ← Finset.sum_const]
-  refine Finset.sum_congr rfl fun e he ↦ ?_
-  rw [squareDirection_flipLoop (i := j) (Finset.mem_inter.1 he).2]
-  cases squareDirection i e <;> cases squareDirection j e <;> norm_num
+  have h := squareExchange_add_flipLoop 3 i j
+  norm_num [parallelExchange, oppositeExchange, fundamentalCasimir] at h
+  exact h
 
 /-- Diagonal matrix element, with the factor of inverse electric coupling removed. -/
 def pairWeightThree (i j : PlaquetteIndex L D × Bool) : ℝ :=
