@@ -344,6 +344,7 @@ import LGTLean.Examples.GlueballMotionInfinite
 import LGTLean.Examples.GlueballNeighbours
 import LGTLean.Examples.GlueballOrientation
 import LGTLean.Examples.GlueballOrientedBand
+import LGTLean.Examples.GlueballPackets
 import LGTLean.Examples.GlueballParity
 import LGTLean.Examples.GlueballParityShift
 import LGTLean.Examples.GlueballParitySwitch
@@ -3720,6 +3721,7 @@ import LGTLean.Reduction.PacketDecay
 import LGTLean.Reduction.PacketEigenstate
 import LGTLean.Reduction.PacketFrame
 import LGTLean.Reduction.PacketFront
+import LGTLean.Reduction.PacketLaws
 import LGTLean.Reduction.PacketMeasure
 import LGTLean.Reduction.PacketRealization
 import LGTLean.Reduction.PacketReturn
