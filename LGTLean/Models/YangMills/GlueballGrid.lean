@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Models.YangMills.GlueballCount
-import LGTLean.Reduction.MomentumGrid
+import LGTLean.Reduction.MomentumCenter
 import LGTLean.Reduction.EigenstateList
 
 /-!
@@ -61,23 +61,26 @@ set_option maxHeartbeats 800000 in
 /-- Evaluate a test function on all excited entries of the
 physical list. Each translation character contributes the
 whole list of ordered eigenvalues of its Bloch matrix. -/
-theorem IsLinkBasis.IsCovariantBand.sum_eq_grid
-    (h : hb.IsCovariantBand dir ori β a θ K g Ψ E Φ t lam) (f : ℝ → ℝ) :
+theorem IsLinkBasis.IsCovariantBand.sum_eq_grid_of_phase
+    (h : hb.IsCovariantBand dir ori β a θ K g Ψ E Φ t lam)
+    {k : (Fin D → Fin L) → Fin D → ℝ}
+    {χ : (Fin D → Fin L) ↪ AddChar (Fin D → ZMod L) ℂ}
+    (hk : ∀ p μ, χ p (Pi.single μ 1) = Complex.exp (Complex.I * k p μ)) (f : ℝ → ℝ) :
     ∑ i : Fin m, f (E i.succ - E 0) =
-      ∑ p : Fin D → Fin L, ∑ i, f (h.orderedLevels (gridMomentum p) i) := by
+      ∑ p : Fin D → Fin L, ∑ i, f (h.orderedLevels (k p) i) := by
   classical
   choose w e hw hs _ heig _ hroot using fun p : Fin D → Fin L ↦
-    h.exists_momentum_basis (gridCharacterFin_phase p)
+    h.exists_momentum_basis (hk p)
   let W := fun j : (Fin D → Fin L) × Q ↦ w j.1 j.2
   have ht (p : Fin D → Fin L) (i : Q) :=
     ((hs p _).1 (Submodule.subset_span (Set.mem_range_self i)))
   have ho : Orthonormal ℂ W := by
     refine orthonormal_of_characters (w := W) (lam := lam)
-      (fun j ↦ gridCharacterFin j.1) h.norm_phase (fun j ↦ (hw j.1).1 j.2) ?_ ?_
+      (fun j ↦ χ j.1) h.norm_phase (fun j ↦ (hw j.1).1 j.2) ?_ ?_
     swap
     · exact fun ⟨p, i⟩ ↦ (ht p i).2
     rintro ⟨p, i⟩ ⟨q, j⟩ hn hpq
-    have hp : p = q := gridCharacterFin.injective hpq
+    have hp : p = q := χ.injective hpq
     subst q
     exact (hw p).2 (fun hij ↦ hn (Prod.ext rfl hij))
   have hc : Fintype.card (Fin m) = Fintype.card ((Fin D → Fin L) × Q) := by
@@ -100,6 +103,20 @@ theorem IsLinkBasis.IsCovariantBand.sum_eq_grid
   change ∑ j : (Fin D → Fin L) × Q, f (e j.1 j.2 - E 0) = _
   rw [Fintype.sum_prod_type]
   exact Finset.sum_congr rfl fun p _ ↦
-    sum_shifted_of_roots (hroot p) (h.isHermitian_excitation (gridMomentum p)) f
+    sum_shifted_of_roots (hroot p) (h.isHermitian_excitation (k p)) f
+
+/-- The sum over the momentum grid with components in `[0,2π)`. -/
+theorem IsLinkBasis.IsCovariantBand.sum_eq_grid
+    (h : hb.IsCovariantBand dir ori β a θ K g Ψ E Φ t lam) (f : ℝ → ℝ) :
+    ∑ i : Fin m, f (E i.succ - E 0) =
+      ∑ p : Fin D → Fin L, ∑ i, f (h.orderedLevels (gridMomentum p) i) :=
+  h.sum_eq_grid_of_phase gridCharacterFin_phase f
+
+/-- The same sum over the centred momentum grid. -/
+theorem IsLinkBasis.IsCovariantBand.sum_eq_centered
+    (h : hb.IsCovariantBand dir ori β a θ K g Ψ E Φ t lam) (f : ℝ → ℝ) :
+    ∑ i : Fin m, f (E i.succ - E 0) =
+      ∑ p : Fin D → Fin L, ∑ i, f (h.orderedLevels (centeredMomentum p) i) :=
+  h.sum_eq_grid_of_phase centeredCharacter_phase f
 
 end LGT.YangMills

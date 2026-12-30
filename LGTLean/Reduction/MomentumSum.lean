@@ -3,7 +3,9 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
-import LGTLean.Reduction.MomentumGrid
+import LGTLean.Reduction.MomentumCenter
+import Mathlib.MeasureTheory.Measure.Haar.NormedSpace
+import Mathlib.MeasureTheory.Group.Integral
 import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
 
@@ -14,6 +16,10 @@ The values on each momentum grid may depend on the side length.
 We require a common bound and convergence along grid points
 approaching almost every point of the momentum cube. This permits
 indicator functions of energy windows with null boundary weight.
+
+For shrinking windows we instead dilate the centred grid by
+an increasing factor. We assume that the mesh after dilation
+tends to zero and the supports remain bounded.
 -/
 
 open Filter MeasureTheory Real Set Topology
@@ -152,5 +158,132 @@ theorem tendsto_sum_gridMomentum {P : ℕ → ℕ} [∀ n, NeZero (P n)] (hP : T
       tendsto_iff_dist_tendsto_zero.2 (squeeze_zero (fun _ ↦ dist_nonneg)
         (fun n ↦ dist_gridMomentum_le (hp n)) hl)
     exact (ht p hg).congr fun n ↦ (momentumStep_eq _ (hp n)).symm
+
+private def rescaledMomentumStep (a : (Fin D → Fin L) → ℝ) (r : ℝ) (v : Fin D → ℝ) : ℝ :=
+  momentumStep a (r • v + fun _ ↦ momentumCenter L)
+
+private theorem integral_rescaledMomentumStep (a : (Fin D → Fin L) → ℝ) {r : ℝ} (hr : 0 < r) :
+    ∫ v, rescaledMomentumStep a r v = (2 * π / (L * r)) ^ D * ∑ p, a p := by
+  let c : Fin D → ℝ := fun _ ↦ momentumCenter L
+  have he : ∫ k, momentumStep a k = (2 * π / L) ^ D * ∑ p, a p := by
+    refine Eq.trans ?_ (integral_momentumStep a)
+    symm
+    refine setIntegral_eq_integral_of_forall_compl_eq_zero fun k hk ↦ ?_
+    exact Finset.sum_eq_zero fun p _ ↦
+      indicator_of_notMem (fun hp ↦ hk (momentumCell_subset p hp)) _
+  rw [show rescaledMomentumStep a r = fun v ↦ momentumStep a (r • v + c) from rfl,
+    Measure.integral_comp_smul_of_nonneg volume (fun v ↦ momentumStep a (v + c)) r (hR := hr.le),
+    integral_add_right_eq_self (momentumStep a) c, he, Module.finrank_pi, Fintype.card_fin,
+    smul_eq_mul, ← div_div, div_pow (2 * π / L) r, div_eq_mul_inv _ (r ^ D)]
+  ring
+
+private theorem rescaledMomentumStep_dist {v : Fin D → ℝ} {r : ℝ} (hr : 0 < r)
+    {p : Fin D → Fin L} (hp : r • v + (fun _ ↦ momentumCenter L) ∈ momentumCell p) :
+    dist (r⁻¹ • centeredMomentum p) v ≤ 2 * π / (L * r) := by
+  have he : r⁻¹ • centeredMomentum p - v =
+      r⁻¹ • (gridMomentum p - (r • v + fun _ ↦ momentumCenter L)) := by
+    rw [add_comm, ← sub_sub, smul_sub, inv_smul_smul₀ hr.ne']
+    rfl
+  rw [dist_eq_norm, he, norm_smul, Real.norm_eq_abs, abs_inv, abs_of_pos hr, ← dist_eq_norm,
+    ← div_div, div_eq_inv_mul]
+  exact mul_le_mul_of_nonneg_left (dist_gridMomentum_le hp) (by positivity)
+
+private theorem rescaledMomentumStep_zero {v : Fin D → ℝ}
+    (a : (Fin D → Fin L) → ℝ) {r : ℝ}
+    (h : ∀ p : Fin D → Fin L, r • v + (fun _ ↦ momentumCenter L) ∉ momentumCell p) :
+    rescaledMomentumStep a r v = 0 :=
+  Finset.sum_eq_zero fun p _ ↦ indicator_of_notMem (h p) _
+
+private theorem integrable_and_tendsto {A : ℕ → (Fin D → ℝ) → ℝ}
+    {F b : (Fin D → ℝ) → ℝ} (hb : Integrable b volume)
+    (hm : ∀ i, AEStronglyMeasurable (A i) volume)
+    (hd : ∀ᶠ i in atTop, ∀ v, ‖A i v‖ ≤ b v)
+    (ht : ∀ᵐ v ∂volume, Tendsto (fun i ↦ A i v) atTop (𝓝 (F v))) :
+    Integrable F volume ∧ Tendsto (fun i ↦ ∫ v, A i v) atTop (𝓝 (∫ v, F v)) := by
+  refine ⟨hb.mono' (aestronglyMeasurable_of_tendsto_ae _ hm ht) ?_,
+    tendsto_integral_filter_of_dominated_convergence b (Eventually.of_forall hm)
+      (hd.mono fun _ h ↦ ae_of_all _ h) hb ht⟩
+  filter_upwards [ht] with v hv
+  exact le_of_tendsto hv.norm (hd.mono fun _ h ↦ h v)
+
+/-- **Momentum sums on shrinking scales.** The spacing after
+dilation by `1 / r n` tends to zero. Uniform boundedness,
+bounded support after dilation, and convergence at almost
+every limiting direction suffice. -/
+theorem tendsto_sum_centeredMomentum {P : ℕ → ℕ} [∀ n, NeZero (P n)]
+    (hP : Tendsto P atTop atTop) {r : ℕ → ℝ} (hr : Tendsto r atTop (𝓝[>] 0))
+    (hm : Tendsto (fun n ↦ P n * r n) atTop atTop)
+    {a : ∀ n, (Fin D → Fin (P n)) → ℝ} {F : (Fin D → ℝ) → ℝ} {B C : ℝ}
+    (hb : ∀ n p, ‖a n p‖ ≤ C)
+    (hs : ∀ᶠ n in atTop, ∀ p, a n p ≠ 0 → ‖centeredMomentum p‖ ≤ r n * B)
+    (ht : ∀ᵐ v ∂volume, ∀ p : ∀ n, Fin D → Fin (P n),
+      Tendsto (fun n ↦ (r n)⁻¹ • centeredMomentum (p n)) atTop (𝓝 v) →
+        Tendsto (fun n ↦ a n (p n)) atTop (𝓝 (F v))) :
+    Integrable F volume ∧
+      Tendsto (fun n ↦ (2 * π / (P n * r n)) ^ D * ∑ p, a n p) atTop (𝓝 (∫ v, F v)) := by
+  classical
+  let K := Metric.closedBall (0 : Fin D → ℝ) (B + 1)
+  have he : Integrable (K.indicator fun _ ↦ |C|) volume :=
+    (integrable_indicator_iff measurableSet_closedBall).2
+      (integrableOn_const (isCompact_closedBall _ _).measure_lt_top.ne)
+  have hmesh := hm.const_div_atTop (2 * π)
+  obtain ⟨hr₀, hr'⟩ := tendsto_nhdsWithin_iff.mp hr
+  have hh : Integrable F volume ∧ Tendsto (fun n ↦ ∫ v, rescaledMomentumStep (a n) (r n) v)
+      atTop (𝓝 (∫ v, F v)) := by
+    refine integrable_and_tendsto he ?_ ?_ ?_
+    · have hstep (n) : Measurable (momentumStep (a n)) :=
+        Finset.measurable_fun_sum _ fun p _ ↦ measurable_const.indicator
+          (measurableSet_momentumCell p)
+      have hc (n : ℕ) : Measurable (fun v : Fin D → ℝ ↦
+          r n • v + (fun _ ↦ momentumCenter (P n))) := by fun_prop
+      exact fun n ↦ ((hstep n).comp (hc n)).aestronglyMeasurable
+    · filter_upwards [hr', hs, hmesh.eventually_le_const zero_lt_one] with n hn hn' hd
+      change 0 < r n at hn
+      intro v
+      by_cases hp : ∃ p : Fin D → Fin (P n),
+          r n • v + (fun _ ↦ momentumCenter (P n)) ∈ momentumCell p
+      · obtain ⟨p, hp⟩ := hp
+        rw [rescaledMomentumStep, momentumStep_eq _ hp]
+        by_cases hz : a n p = 0
+        · rw [hz, norm_zero]
+          exact indicator_nonneg (fun _ _ ↦ abs_nonneg _) _
+        have hk : v ∈ K := by
+          have h₁ : ‖(r n)⁻¹ • centeredMomentum p‖ ≤ B := by
+            rw [norm_smul, Real.norm_eq_abs, abs_inv, abs_of_pos hn, inv_mul_le_iff₀ hn]
+            exact hn' p hz
+          have h₂ := (rescaledMomentumStep_dist hn hp).trans hd
+          rw [Metric.mem_closedBall]
+          rw [dist_comm] at h₂
+          rw [← dist_zero_right] at h₁
+          exact (dist_triangle v ((r n)⁻¹ • centeredMomentum p) 0).trans
+            (by linarith only [h₁, h₂])
+        rw [indicator_of_mem hk]
+        exact (hb n p).trans (le_abs_self _)
+      · rw [rescaledMomentumStep_zero _ (not_exists.mp hp), norm_zero]
+        exact indicator_nonneg (fun _ _ ↦ abs_nonneg _) _
+    · filter_upwards [ht] with v hv
+      let k (n : ℕ) := r n • v + fun _ ↦ momentumCenter (P n)
+      let U : Set (Fin D → ℝ) := univ.pi (fun _ ↦ Ico 0 (2 * π))
+      have hc : Tendsto k atTop (𝓝 (fun _ ↦ π)) := by
+        have h₀ : Tendsto (fun n ↦ fun _ : Fin D ↦ momentumCenter (P n)) atTop (𝓝 fun _ ↦ π) :=
+          tendsto_pi_nhds.mpr fun _ ↦ tendsto_momentumCenter.comp hP
+        simpa using (hr₀.smul_const v).add h₀
+      have hk : ∀ᶠ n in atTop, k n ∈ U := by
+        refine hc.eventually ?_
+        exact set_pi_mem_nhds (Set.finite_univ) fun i _ ↦
+          Ico_mem_nhds pi_pos (by linarith [pi_pos])
+      have hex (n) : ∃ p : Fin D → Fin (P n), k n ∈ U → k n ∈ momentumCell p := by
+        by_cases hu : k n ∈ U
+        · obtain ⟨p, hp⟩ := exists_momentumCell (P n) hu
+          exact ⟨p, fun _ ↦ hp⟩
+        · exact ⟨0, fun h ↦ (hu h).elim⟩
+      choose p hp using hex
+      have hp' : Tendsto (fun n ↦ (r n)⁻¹ • centeredMomentum (p n)) atTop (𝓝 v) := by
+        refine tendsto_iff_dist_tendsto_zero.mpr (squeeze_zero'
+          (Eventually.of_forall fun _ ↦ dist_nonneg) ?_ hmesh)
+        filter_upwards [hk, hr'] with n hn hn'
+        exact rescaledMomentumStep_dist hn' (hp n hn)
+      exact (hv p hp').congr' (hk.mono fun n hn ↦ (momentumStep_eq _ (hp n hn)).symm)
+  exact ⟨hh.1, hh.2.congr' (hr'.mono fun n hn ↦ integral_rescaledMomentumStep _ hn)⟩
 
 end LGT

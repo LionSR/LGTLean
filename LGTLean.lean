@@ -340,6 +340,7 @@ import LGTLean.Examples.GlueballSquareLattice
 import LGTLean.Examples.GlueballSquareThree
 import LGTLean.Examples.GlueballTrace
 import LGTLean.Examples.GlueballTraceStep
+import LGTLean.Examples.GlueballWindowLimitThree
 import LGTLean.Examples.GlueballWindows
 import LGTLean.Examples.GraphFermionNetwork
 import LGTLean.Examples.GroupChargeGap
@@ -3284,6 +3285,7 @@ import LGTLean.Reduction.BlochSlopes
 import LGTLean.Reduction.BlochSpeed
 import LGTLean.Reduction.BlochTrace
 import LGTLean.Reduction.BlochTransitive
+import LGTLean.Reduction.BlochWindowLimit
 import LGTLean.Reduction.BlockEnergy
 import LGTLean.Reduction.BlockGauge
 import LGTLean.Reduction.BlockOperators
@@ -3594,6 +3596,7 @@ import LGTLean.Reduction.LowStatesCut
 import LGTLean.Reduction.LowStatesSubspace
 import LGTLean.Reduction.MatchingSum
 import LGTLean.Reduction.MetastableDynamics
+import LGTLean.Reduction.MomentumCenter
 import LGTLean.Reduction.MomentumGrid
 import LGTLean.Reduction.MomentumSum
 import LGTLean.Reduction.NearVacuumEntropy

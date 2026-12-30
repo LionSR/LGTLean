@@ -66,6 +66,18 @@ private theorem homogeneous_of_ray_limit
   simp only [Function.comp_apply, smul_smul]
   field_simp
 
+/-- A quadratic limit along rays is measurable and its unit
+level set has Haar measure zero. -/
+theorem measurable_ray_limit (μ : Measure X) [μ.IsAddHaarMeasure] (hF : Measurable F)
+    (hl : ∀ v, Tendsto (fun r : ℝ ↦ (F (r • v) - F 0) / r ^ 2) (𝓝[>] 0) (𝓝 (Q v))) :
+    Measurable Q ∧ ∀ᵐ v ∂μ, Q v ≠ 1 := by
+  have hQ : Measurable Q := measurable_of_tendsto_metrizable' (𝓝[>] (0 : ℝ))
+    (f := fun r v ↦ (F (r • v) - F 0) / r ^ 2)
+    (fun _ ↦ by fun_prop) (tendsto_pi_nhds.2 hl)
+  have ha : ∀ᵐ v ∂μ, Q v ≠ 1 := by
+    simpa [ae_iff] using measure_unit_level_eq_zero (μ := μ) hQ (homogeneous_of_ray_limit hl)
+  exact ⟨hQ, ha⟩
+
 /-- The sublevel volume in a measurable neighbourhood `K` of the
 minimum, at excess energy `r²`. Its leading coefficient is the
 volume of the unit sublevel set of the directional limit `Q`. -/
@@ -93,11 +105,7 @@ theorem tendsto_volume_sublevel_div_pow (μ : Measure X) [μ.IsAddHaarMeasure]
     refine Real.le_sqrt_of_sq_le ((le_div_iff₀ hc).2 ?_)
     apply le_of_mul_le_mul_left _ (sq_pos_of_pos hr)
     linarith only [ht]
-  have hQ : Measurable Q := measurable_of_tendsto_metrizable' (𝓝[>] (0 : ℝ))
-    (f := fun r v ↦ (F (r • v) - F 0) / r ^ 2)
-    (fun _ ↦ by fun_prop) (tendsto_pi_nhds.2 hl)
-  have ha : ∀ᵐ v ∂μ, Q v ≠ 1 := by
-    simpa [ae_iff] using measure_unit_level_eq_zero (μ := μ) hQ (homogeneous_of_ray_limit hl)
+  obtain ⟨hQ, ha⟩ := measurable_ray_limit μ hF hl
   have hInt : Integrable (B.indicator (1 : X → ℝ)) μ :=
     (integrable_indicator_iff measurableSet_closedBall).2
       (integrableOn_const (isCompact_closedBall _ _).measure_lt_top.ne)

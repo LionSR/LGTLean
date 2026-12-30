@@ -64,7 +64,8 @@ theorem HasQuadraticMinimum.blochEdgeVolume_pos (h : HasQuadraticMinimum M E c�
       _ = D * ‖v‖ ^ 2 := by simp
       _ ≤ _ := mul_le_mul_of_nonneg_right (by simp) (sq_nonneg _)
 
-private theorem norm_sq_le_momentumWeight {k : Fin D → ℝ}
+/-- A quadratic lower bound on the kinetic term for centred momenta. -/
+theorem norm_sq_le_momentumWeight {k : Fin D → ℝ}
     (hk : k ∈ Icc (fun _ ↦ -π) (fun _ ↦ π)) :
     2 / π ^ 2 * ‖k‖ ^ 2 ≤ momentumWeight k := by
   refine (mul_le_mul_of_nonneg_left (norm_sq_le_sum_sq k) (by positivity : 0 ≤ 2 / π ^ 2)).trans ?_
