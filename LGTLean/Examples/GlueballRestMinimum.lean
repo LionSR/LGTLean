@@ -42,22 +42,6 @@ namespace YangMills
 
 open MatterSites
 
-/-- The permutations of the axes act transitively on the pairs of directions. -/
-theorem exists_axisPair_eq {D : ℕ} (q q' : Directions D) :
-    ∃ σ : Equiv.Perm (Fin D), axisPair σ q = q' := by
-  obtain ⟨⟨μ, ν⟩, h⟩ := q
-  obtain ⟨⟨μ', ν'⟩, h'⟩ := q'
-  dsimp only at h h'
-  set σ₁ := Equiv.swap μ μ' with hσ₁
-  have h1 : σ₁ μ = μ' := Equiv.swap_apply_left _ _
-  have h2 : μ' ≠ σ₁ ν := fun h3 ↦ h.ne (σ₁.injective (h1.trans h3))
-  refine ⟨σ₁.trans (Equiv.swap (σ₁ ν) ν'), ?_⟩
-  have h3 : (σ₁.trans (Equiv.swap (σ₁ ν) ν')) μ = μ' := by
-    rw [Equiv.trans_apply, h1, Equiv.swap_apply_of_ne_of_ne h2 h'.ne]
-  have h4 : (σ₁.trans (Equiv.swap (σ₁ ν) ν')) ν = ν' := by
-    rw [Equiv.trans_apply, Equiv.swap_apply_left]
-  simp only [axisPair, h3, h4, h', dite_true]
-
 /-- The comparison costs D/4 for torus characters. We round up to one
 in low dimensions to use the same estimate on the error. -/
 def neighbourConstant (D : ℕ) : ℝ := max 1 (D / 4)

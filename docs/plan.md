@@ -3156,6 +3156,9 @@ Stage 16, started:
   coupling (`LGT.YangMills.exists_mass_gap_three_second_order`). Match the dispersion with
   multiplicity and evaluate the model characteristic polynomial in linear work per point
   (`LGT.YangMills.blochValueThree_eq`).
+- [x] control the lowest `SU(3)` energy above rest with relative error at every momentum for
+  small negative coupling. The isotropic quadratic coefficient is
+  `(2 − 2/D) (11/612) β²/a + O_D(|β|³/a²)` (`LGT.YangMills.exists_glueball_quadratic_three`).
 - [ ] topological order up to the critical point for every finite abelian group, plan in
   `docs/conjectures/abelian_groups_topological_order.md`. Done: the inequality for decision trees and monotone weights,
   `LGT.DecisionTree.variance_le` (`Net/DecisionTree.lean`); the exploration of clusters (`Net/ClusterExploration.lean`);

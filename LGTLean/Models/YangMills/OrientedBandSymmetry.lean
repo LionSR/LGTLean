@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Models.YangMills.AxisPermutation
-import LGTLean.Models.YangMills.FieldConjugation
+import LGTLean.Models.YangMills.OrientationFlip
 import LGTLean.Models.YangMills.WaveConjugation
 import LGTLean.Models.YangMills.PlaquettePotential
 
@@ -34,6 +34,24 @@ open MatterSites
 
 variable {L D : ℕ} [NeZero L]
 
+/-- An axis permutation changes the orientation on planes for which
+it reverses the order of the two directions. -/
+def axisSign (σ : Equiv.Perm (Fin D)) (q : Directions D) : Equiv.Perm Bool :=
+  if σ q.val.1 < σ q.val.2 then Equiv.refl _ else Equiv.boolNot
+
+/-- The signed action on the internal labels. -/
+def axisOrientedPair (σ : Equiv.Perm (Fin D)) : Equiv.Perm (Directions D × Bool) :=
+  (Equiv.prodCongrRight (axisSign σ)).trans ((axisDirections σ).prodCongr (Equiv.refl _))
+
+omit [NeZero L] in
+private theorem oriented_axes_steps (σ : Equiv.Perm (Fin D)) (p : PlaquetteIndex L D) (s : Bool) :
+    (orientedSteps p s).map (Prod.map (axisLinks L σ) id) =
+      orientedSteps (axisPlaquettes L σ p) (axisSign σ p.2 s) := by
+  by_cases h : σ p.2.val.1 < σ p.2.val.2
+  · cases s <;> simp [orientedSteps, ← reverseSteps_map, steps_axisPlaquettes_eq, axisSign, h]
+  · cases s <;> simp [orientedSteps, ← reverseSteps_map, steps_axisPlaquettes_eq, axisSign, h,
+      reverseSteps_reverseSteps]
+
 omit [NeZero L] in
 /-- Each permutation of the axes induces a permutation of the oriented squares. -/
 theorem exists_oriented_axis_permutation (σ : Equiv.Perm (Fin D)) :
@@ -41,22 +59,8 @@ theorem exists_oriented_axis_permutation (σ : Equiv.Perm (Fin D)) :
       (∀ i, ((π i).1, (π i).2.1) = axisPlaquettes L σ (i.1, i.2.1)) ∧
       ∀ i, (orientedSteps (i.1, i.2.1) i.2.2).map (Prod.map (axisLinks L σ) id) =
         orientedSteps ((π i).1, (π i).2.1) (π i).2.2 := by
-  have H : ∀ p : PlaquetteIndex L D, ∃ e : Equiv.Perm Bool, ∀ s,
-      (orientedSteps p s).map (Prod.map (axisLinks L σ) id) =
-        orientedSteps (axisPlaquettes L σ p) (e s) := by
-    intro p
-    rcases steps_axisPlaquettes σ p with h | h
-    · refine ⟨Equiv.refl _, ?_⟩
-      intro s
-      cases s <;> simp [orientedSteps, ← reverseSteps_map, h]
-    · refine ⟨Equiv.boolNot, ?_⟩
-      intro s
-      cases s <;> simp [orientedSteps, ← reverseSteps_map, h, reverseSteps_reverseSteps]
-  choose e he using H
-  let f : PlaquetteIndex L D × Bool ≃ (Fin D → ZMod L) × Directions D × Bool :=
-    Equiv.prodAssoc _ _ _
-  exact ⟨f.symm.trans ((Equiv.prodShear (axisPlaquettes L σ) e).trans f), fun _ ↦ rfl,
-    fun i ↦ he (i.1, i.2.1) i.2.2⟩
+  exact ⟨(axisSites L σ).prodCongr (axisOrientedPair σ), fun _ ↦ rfl,
+    fun i ↦ oriented_axes_steps σ (i.1, i.2.1) i.2.2⟩
 
 variable {G : Type*} [Group G] {n : Type*} [Fintype n] [DecidableEq n]
     {D₀ : G →* Matrix n n ℂ}
@@ -79,29 +83,26 @@ theorem IsLinkBasis.oriented_axis_symmetry (hb : IsLinkBasis μ hD hU T b ev o c
       hb.magneticOperator β (hypercubicSquares L D p).2.steps)
       (invariantLinks b (hypercubicTorus L D)) (relabelL2 (axisLinks L σ)) := by
   refine ⟨inner_relabelL2 _, fun w hw ↦ relabelL2_mem_invariantLinks hb (axisLinks L σ)
-    (σ := axisSites L σ) (src_axisLinks σ) (dst_axisLinks σ) hw, fun w z hz x ↦ ?_⟩
-  have h1 : relabelL2 (axisLinks L σ) ((∑ p : PlaquetteIndex L D,
-      hb.magneticOperator β (hypercubicSquares L D p).2.steps) w) =
-        (∑ p : PlaquetteIndex L D, hb.magneticOperator β (hypercubicSquares L D p).2.steps)
-          (relabelL2 (axisLinks L σ) w) := by
-    rw [_root_.sum_apply, _root_.sum_apply, map_sum, ← Equiv.sum_comp (axisPlaquettes L σ)
-      fun p ↦ hb.magneticOperator β (hypercubicSquares L D p).2.steps
-        (relabelL2 (axisLinks L σ) w)]
-    refine Finset.sum_congr rfl fun p _ ↦ ?_
-    have h2 := DFunLike.congr_fun (hb.relabelL2_magneticOperator (axisLinks L σ) β
-      (hypercubicSquares L D p).2.steps) w
-    rcases steps_axisPlaquettes σ p with hp | hp
-    · rw [hp] at h2
-      exact h2
-    · let l := (hypercubicSquares L D (axisPlaquettes L σ p)).2.steps
-      have h3 : hb.magneticOperator β (reverseSteps l) = hb.magneticOperator β l := by
-        rw [IsLinkBasis.magneticOperator, IsLinkBasis.magneticOperator,
-          reverseSteps_reverseSteps, hβ, add_comm]
-      rw [hp, h3] at h2
-      exact h2
-  rw [← h1, relabelL2_apply, relabelL2_apply, relabelL2_apply, hz]
-  congr 3
-  exact Equiv.sum_comp (axisLinks L σ) fun e ↦ a * ev (x e)
+    (σ := axisSites L σ) (src_axisLinks σ) (dst_axisLinks σ) hw,
+    hb.relabelL2_axisLinks_energy_of_reverse (β := β) ?_ σ⟩
+  intro l
+  rw [IsLinkBasis.magneticOperator, IsLinkBasis.magneticOperator, reverseSteps_reverseSteps,
+    hβ, add_comm]
+
+/-- The induced permutation of orientations is independent of the base point. -/
+theorem IsLinkBasis.IsCovariantBand.oriented_axes_eq (hβ : star β = β)
+    (h : hb.IsCovariantBand Prod.fst Prod.snd (fun _ ↦ β) a θ K g Ψ E Φ t lam)
+    (σ : Equiv.Perm (Fin D)) (i j : OrientedIndex L D) :
+    t (axisSites L σ i.1, axisOrientedPair σ i.2)
+      (axisSites L σ j.1, axisOrientedPair σ j.2) = t i j := by
+  let π := (axisSites L σ).prodCongr (axisOrientedPair σ)
+  have h1 := hb.oriented_axis_symmetry hβ a σ (L := L)
+  obtain ⟨-, -, -, -, ht⟩ := h.symmetry (relabelL2 (axisLinks L σ)) π h1 (fun i w ↦ by
+    have h2 := DFunLike.congr_fun (hb.relabelL2_loopOperator (axisLinks L σ)
+      (orientedSteps (i.1, i.2.1) i.2.2)) w
+    rw [oriented_axes_steps] at h2
+    exact h2)
+  exact ht i j
 
 /-- Axis covariance, allowing for the exchange of a trace and its conjugate. -/
 theorem IsLinkBasis.IsCovariantBand.exists_oriented_axis_matrix (hβ : star β = β)
@@ -110,14 +111,28 @@ theorem IsLinkBasis.IsCovariantBand.exists_oriented_axis_matrix (hβ : star β =
     ∃ π : Equiv.Perm ((Fin D → ZMod L) × Directions D × Bool),
       (∀ i, ((π i).1, (π i).2.1) = axisPlaquettes L σ (i.1, i.2.1)) ∧
       ∀ i j, t (π i) (π j) = t i j := by
-  obtain ⟨π, hπ, hπ'⟩ := exists_oriented_axis_permutation (L := L) σ
-  have hsym := hb.oriented_axis_symmetry hβ a σ (L := L)
-  obtain ⟨_, -, -, -, ht⟩ := h.symmetry (relabelL2 (axisLinks L σ)) π hsym fun i w ↦ by
-    have h1 := DFunLike.congr_fun (hb.relabelL2_loopOperator (axisLinks L σ)
-      (orientedSteps (i.1, i.2.1) i.2.2)) w
-    rw [hπ'] at h1
-    exact h1
-  exact ⟨π, hπ, ht⟩
+  exact ⟨(axisSites L σ).prodCongr (axisOrientedPair σ), fun _ ↦ rfl,
+    h.oriented_axes_eq hβ σ⟩
+
+/-- Every label at the origin is equivalent to every other one. -/
+theorem IsLinkBasis.IsCovariantBand.oriented_transitive [DecidableEq ι]
+    (h : hb.IsCovariantBand Prod.fst Prod.snd (fun _ ↦ β) a θ K g Ψ E Φ t lam)
+    (hT : IsColourBasis T) (hinj : Function.Injective D₀)
+    {σ : G →* G} (hc : Continuous σ) (hs : Function.Surjective σ)
+    (hd : IsDualHom D₀ σ) (hβ : star β = β) (i j : Directions D × Bool) :
+    ∃ π : Equiv.Perm (OrientedIndex L D), π (0, i) = (0, j) ∧
+      ∀ p q, t (π p) (π q) = t p q := by
+  obtain ⟨τ, hτ⟩ := exists_axisPair_eq i.1 j.1
+  obtain ⟨π, hπ, ht⟩ := h.exists_oriented_axis_matrix hβ τ
+  obtain ⟨hx, hq⟩ := Prod.mk.inj (hπ (0, i))
+  have hx' : (π (0, i)).1 = 0 := hx
+  have hq' : (π (0, i)).2.1 = j.1 := hq.trans hτ
+  by_cases he : (π (0, i)).2.2 = j.2
+  · exact ⟨π, Prod.ext hx' (Prod.ext hq' he), ht⟩
+  refine ⟨π.trans (reverseOrientation L D), Prod.ext hx' (Prod.ext hq' ?_), fun p q ↦ ?_⟩
+  · change (!(π (0, i)).2.2) = j.2
+    exact (show ∀ a b : Bool, a ≠ b → (!a) = b by decide) _ _ he
+  · exact (h.flip hT hinj hc hs hd (fun _ ↦ hβ) (π p) (π q)).trans (ht p q)
 
 omit [NeZero L] [μ.IsMulLeftInvariant] in
 private theorem oriented_loop_conjugate

@@ -88,23 +88,90 @@ theorem dst_axisLinks (σ : Equiv.Perm (Fin D)) (e : (Fin D → ZMod L) × Fin D
   change axisSites L σ e.1 + Pi.single (σ e.2) 1 = axisSites L σ (e.1 + Pi.single e.2 1)
   rw [axisSites_add, axisSites_single]
 
+/-- The order of the images of the two directions determines the orientation. -/
+theorem steps_axisPlaquettes_eq (σ : Equiv.Perm (Fin D)) (p : PlaquetteIndex L D) :
+    (hypercubicSquares L D p).2.steps.map (Prod.map (axisLinks L σ) id) =
+      if σ p.2.val.1 < σ p.2.val.2 then (hypercubicSquares L D (axisPlaquettes L σ p)).2.steps
+      else reverseSteps (hypercubicSquares L D (axisPlaquettes L σ p)).2.steps := by
+  obtain ⟨x, ⟨μ, ν⟩, h⟩ := p
+  dsimp only at h
+  have h1 : (axisPlaquettes L σ (x, ⟨(μ, ν), h⟩)) = (axisSites L σ x, axisPair σ ⟨(μ, ν), h⟩) := rfl
+  have h2 : ∀ y κ, axisLinks L σ (y, κ) = (axisSites L σ y, σ κ) := fun _ _ ↦ rfl
+  by_cases h3 : σ μ < σ ν
+  · simp [h1, h2, axisPair, h3, hypercubicSquares, hypercubicPlaquette, Lattice.Path.steps,
+      axisSites_add, axisSites_single]
+  · simp [h1, h2, axisPair, h3, hypercubicSquares, hypercubicPlaquette, Lattice.Path.steps,
+      axisSites_add, axisSites_single, reverseSteps]
+
 /-- The steps of the image of a plaquette, up to the orientation. -/
 theorem steps_axisPlaquettes (σ : Equiv.Perm (Fin D)) (p : PlaquetteIndex L D) :
     (hypercubicSquares L D p).2.steps.map (Prod.map (axisLinks L σ) id) =
         (hypercubicSquares L D (axisPlaquettes L σ p)).2.steps ∨
       (hypercubicSquares L D p).2.steps.map (Prod.map (axisLinks L σ) id) =
         reverseSteps (hypercubicSquares L D (axisPlaquettes L σ p)).2.steps := by
-  obtain ⟨x, ⟨μ, ν⟩, h⟩ := p
-  dsimp only at h
-  have h1 : (axisPlaquettes L σ (x, ⟨(μ, ν), h⟩)) = (axisSites L σ x, axisPair σ ⟨(μ, ν), h⟩) := rfl
-  have h2 : ∀ y κ, axisLinks L σ (y, κ) = (axisSites L σ y, σ κ) := fun _ _ ↦ rfl
-  by_cases h3 : σ μ < σ ν
-  · left
-    simp [h1, h2, axisPair, h3, hypercubicSquares, hypercubicPlaquette, Lattice.Path.steps,
-      axisSites_add, axisSites_single]
-  · right
-    simp [h1, h2, axisPair, h3, hypercubicSquares, hypercubicPlaquette, Lattice.Path.steps,
-      axisSites_add, axisSites_single, reverseSteps]
+  rw [steps_axisPlaquettes_eq]
+  split <;> simp
+
+/-- The permutations of the axes act transitively on the pairs of directions. -/
+theorem exists_axisPair_eq {D : ℕ} (q q' : Directions D) :
+    ∃ σ : Equiv.Perm (Fin D), axisPair σ q = q' := by
+  obtain ⟨⟨μ, ν⟩, h⟩ := q
+  obtain ⟨⟨μ', ν'⟩, h'⟩ := q'
+  dsimp only at h h'
+  set σ₁ := Equiv.swap μ μ' with hσ₁
+  have h1 : σ₁ μ = μ' := Equiv.swap_apply_left _ _
+  have h2 : μ' ≠ σ₁ ν := fun h3 ↦ h.ne (σ₁.injective (h1.trans h3))
+  refine ⟨σ₁.trans (Equiv.swap (σ₁ ν) ν'), ?_⟩
+  have h3 : (σ₁.trans (Equiv.swap (σ₁ ν) ν')) μ = μ' := by
+    rw [Equiv.trans_apply, h1, Equiv.swap_apply_of_ne_of_ne h2 h'.ne]
+  have h4 : (σ₁.trans (Equiv.swap (σ₁ ν) ν')) ν = ν' := by
+    rw [Equiv.trans_apply, Equiv.swap_apply_left]
+  simp only [axisPair, h3, h4, h', dite_true]
+
+section Reversal
+
+variable {G : Type*} [Group G] {n : Type*} [Fintype n] [DecidableEq n]
+  {D₀ : G →* Matrix n n ℂ}
+  [TopologicalSpace G] [CompactSpace G] [MeasurableSpace G] [BorelSpace G]
+  [IsTopologicalGroup G] {μ : Measure G} [IsProbabilityMeasure μ]
+  {hD : Continuous D₀} {hU : ∀ g, D₀ g ∈ Matrix.unitaryGroup n ℂ}
+  {ι : Type*} [Fintype ι] {T : ι → lieAlgebra D₀} {κ : Type*}
+  {b : Module.Basis κ ℂ (Space D₀)} {ev : κ → ℝ} {o : κ} {c : ℝ}
+  (hb : IsLinkBasis μ hD hU T b ev o c)
+
+/-- A uniform magnetic coupling gives an axis symmetry whenever reversing
+a loop does not change its magnetic energy. -/
+theorem IsLinkBasis.relabelL2_axisLinks_energy_of_reverse [NeZero L] {β : ℂ} {a : ℝ}
+    (hrev : ∀ l : List (((Fin D → ZMod L) × Fin D) × Bool),
+      hb.magneticOperator β (reverseSteps l) = hb.magneticOperator β l)
+    (σ : Equiv.Perm (Fin D)) (ψ z : ConfigL2 ((Fin D → ZMod L) × Fin D) κ)
+    (hz : ∀ x, z x = ((∑ e, a * ev (x e) : ℝ) : ℂ) * ψ x + (∑ p : PlaquetteIndex L D,
+      hb.magneticOperator β (hypercubicSquares L D p).2.steps) ψ x)
+    (x : (Fin D → ZMod L) × Fin D → κ) :
+    relabelL2 (axisLinks L σ) z x =
+      ((∑ e, a * ev (x e) : ℝ) : ℂ) * relabelL2 (axisLinks L σ) ψ x +
+        (∑ p : PlaquetteIndex L D, hb.magneticOperator β (hypercubicSquares L D p).2.steps)
+          (relabelL2 (axisLinks L σ) ψ) x := by
+  have h1 : relabelL2 (axisLinks L σ) ((∑ p : PlaquetteIndex L D,
+      hb.magneticOperator β (hypercubicSquares L D p).2.steps) ψ) =
+        (∑ p : PlaquetteIndex L D, hb.magneticOperator β (hypercubicSquares L D p).2.steps)
+          (relabelL2 (axisLinks L σ) ψ) := by
+    rw [_root_.sum_apply, _root_.sum_apply, map_sum, ← Equiv.sum_comp (axisPlaquettes L σ)
+      fun p : PlaquetteIndex L D ↦ hb.magneticOperator β (hypercubicSquares L D p).2.steps
+        (relabelL2 (axisLinks L σ) ψ)]
+    refine Finset.sum_congr rfl fun p _ ↦ ?_
+    have h2 := DFunLike.congr_fun (hb.relabelL2_magneticOperator (axisLinks L σ) β
+      (hypercubicSquares L D p).2.steps) ψ
+    rcases steps_axisPlaquettes σ p with h | h
+    · rw [h] at h2
+      exact h2
+    · rw [h, hrev] at h2
+      exact h2
+  rw [← h1, relabelL2_apply, relabelL2_apply, relabelL2_apply, hz]
+  congr 3
+  exact Equiv.sum_comp (axisLinks L σ) fun e ↦ a * ev (x e)
+
+end Reversal
 
 section Operators
 
@@ -142,19 +209,9 @@ theorem IsLinkBasis.relabelL2_axisLinks_energy [NeZero L] {β : ℂ} {a : ℝ}
       ((∑ e, a * ev (x e) : ℝ) : ℂ) * relabelL2 (axisLinks L σ) ψ x +
         (∑ p : PlaquetteIndex L D, hb.magneticOperator β (hypercubicSquares L D p).2.steps)
           (relabelL2 (axisLinks L σ) ψ) x := by
-  have h1 : relabelL2 (axisLinks L σ) ((∑ p : PlaquetteIndex L D,
-      hb.magneticOperator β (hypercubicSquares L D p).2.steps) ψ) =
-        (∑ p : PlaquetteIndex L D, hb.magneticOperator β (hypercubicSquares L D p).2.steps)
-          (relabelL2 (axisLinks L σ) ψ) := by
-    rw [_root_.sum_apply, _root_.sum_apply, map_sum, ← Equiv.sum_comp (axisPlaquettes L σ)
-      fun p : PlaquetteIndex L D ↦ hb.magneticOperator β (hypercubicSquares L D p).2.steps
-        (relabelL2 (axisLinks L σ) ψ)]
-    refine Finset.sum_congr rfl fun p _ ↦ ?_
-    simp only [magneticOperator, hb.loopOperator_reverse_two, _root_.add_apply,
-      _root_.smul_apply, map_add, map_smul, hb.relabelL2_axisLinks_loopOperator]
-  rw [← h1, relabelL2_apply, relabelL2_apply, relabelL2_apply, hz]
-  congr 3
-  exact Equiv.sum_comp (axisLinks L σ) fun e ↦ a * ev (x e)
+  apply hb.relabelL2_axisLinks_energy_of_reverse _ σ ψ z hz x
+  intro l
+  simp only [magneticOperator, hb.loopOperator_reverse_two]
 
 end Operators
 
