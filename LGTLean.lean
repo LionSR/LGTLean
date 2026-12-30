@@ -3717,6 +3717,7 @@ import LGTLean.Reduction.OrthonormalNear
 import LGTLean.Reduction.PacketAmplitude
 import LGTLean.Reduction.PacketCell
 import LGTLean.Reduction.PacketDecay
+import LGTLean.Reduction.PacketEigenstate
 import LGTLean.Reduction.PacketFrame
 import LGTLean.Reduction.PacketFront
 import LGTLean.Reduction.PacketMeasure
