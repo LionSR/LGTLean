@@ -5,6 +5,7 @@ Authors: LGTLean contributors
 -/
 import LGTLean.Examples.GlueballCharge
 import LGTLean.Examples.GlueballDispersion
+import LGTLean.Examples.GlueballSeparation
 import LGTLean.Models.YangMills.GlueballIsolated
 
 /-!
@@ -28,10 +29,13 @@ namespace LGT.YangMills
 
 open MatterSites
 
-/-- **A physical pair at rest on the torus.** Both states are normalized and
-translation invariant. Charge conjugation fixes the vacuum, and its eigenvalue
-on the state attaining the gap is `bandSign (lightParity N D)`. -/
-theorem exists_glueball_charge {N : ℕ} (hN : 3 ≤ N)
+/-- **Isolation of the physical mass on a torus.** The gap is attained on
+a single line. On the orthogonal complement of this line and the vacuum,
+the infimum of the energy above the mass level lies between `A` and `B`
+times `x² / (a L²)`. In the opposite charge parity, orthogonality to
+the vacuum alone gives a separation of at least `A x² / a`.
+The bounds are on the physical operator domain. -/
+theorem exists_isolated_glueball_charge {N : ℕ} (hN : 3 ≤ N)
     [MeasurableSpace (specialUnitaryGroup (Fin N) ℂ)]
     [BorelSpace (specialUnitaryGroup (Fin N) ℂ)] (μ : Measure (specialUnitaryGroup (Fin N) ℂ))
     [IsProbabilityMeasure μ] [μ.IsMulLeftInvariant] {ι : Type*} {d : ι → Type*}
@@ -42,7 +46,7 @@ theorem exists_glueball_charge {N : ℕ} (hN : 3 ≤ N)
     ∃ (b : Module.Basis (Σ J, d J × d J) ℂ (Space (specialUnitaryHom (Fin N)))) (C : ι → ℝ)
       (o : Σ J, d J × d J) (hb : IsLinkBasis μ continuous_specialUnitaryHom
         specialUnitaryHom_mem_unitaryGroup T b (fun k ↦ C k.1) o (fundamentalCasimir (Fin N))),
-      IsIrrepBasis R b ∧ ∃ x₀ : ℝ, 0 < x₀ ∧
+      IsIrrepBasis R b ∧ ∃ x₀ A B : ℝ, 0 < x₀ ∧ 0 < A ∧ 0 < B ∧
       ∀ {a x : ℝ}, 0 < a → x ≠ 0 → (N = 3 → 0 < x) → |x| ≤ x₀ * a →
       ∀ (L : ℕ) [NeZero L], 5 ≤ L → ∃ (r e : ℝ)
         (Ω φ : ConfigL2 ((Fin D → ZMod L) × Fin D) (Σ J, d J × d J))
@@ -51,7 +55,9 @@ theorem exists_glueball_charge {N : ℕ} (hN : 3 ≤ N)
         0 < r ∧ hb.IsTorusMassPair L D a (-(x : ℂ)) r e Ω φ ∧
         (∀ w, relabelL2 (torusLinkShift w) Ω = Ω ∧ relabelL2 (torusLinkShift w) φ = φ) ∧
         IsLinkBasis.IsFieldConjugation (Fin D → ZMod L) hb (specialUnitaryConj (Fin N)) U ∧
-        U Ω = Ω ∧ U φ = (bandSign (lightParity N D) : ℂ) • φ := by
+        U Ω = Ω ∧ U φ = (bandSign (lightParity N D) : ℂ) • φ ∧
+        hb.HasTorusExcitationBounds L D a (-(x : ℂ)) (e + r) Ω φ U (bandSign (lightParity N D))
+          (A * (x ^ 2 / a) / L ^ 2) (A * (x ^ 2 / a)) (B * (x ^ 2 / a) / L ^ 2) := by
   classical
   have : Nontrivial (Fin N) := Fin.nontrivial_iff_two_le.2 (by omega)
   obtain ⟨b, C, l, o, hR, hb, hl⟩ := exists_isLinkBasis_irrep μ continuous_specialUnitaryHom
@@ -63,7 +69,9 @@ theorem exists_glueball_charge {N : ℕ} (hN : 3 ≤ N)
     hc hK (lt_max_of_lt_left (by norm_num : (0 : ℝ) < 1)) hg
     (le_max_right 1 (blochConstant K D))
   have hA := orientedRestScale_pos hN hD hK
-  refine ⟨b, C, o, hb, hR, min (min x₀ y) (min 1 (orientedRestScale N D K)), by positivity, ?_⟩
+  refine ⟨b, C, o, hb, hR, min (min x₀ y) (min 1 (orientedRestScale N D K)),
+    glueballSeparationConstant N D g, glueballSeparationUpper D, by positivity,
+    glueballSeparationConstant_pos hN hD hg, glueballSeparationUpper_pos D, ?_⟩
   intro a x ha hx hx' hxa L _ hL
   have hp := abs_pos.2 hx
   simp only [min_mul_of_nonneg _ _ ha.le, one_mul, le_min_iff] at hxa
@@ -95,6 +103,38 @@ theorem exists_glueball_charge {N : ℕ} (hN : 3 ≤ N)
   subst lam
   obtain ⟨r, φ, hr, hpair, htr, hu⟩ := h.exists_charge_pair hT hN hD hL ha hx hx' hK
     hxa.2.1 hxa.2.2 hg hsm hsmall hΦ
-  exact ⟨r, E 0, Ψ 0, φ, U, hr, hpair, htr, hU, hΩ, hu⟩
+  exact ⟨r, E 0, Ψ 0, φ, U, hr, hpair, htr, hU, hΩ, hu,
+    h.glueball_separation hT hN hD hL ha hx hx' hK hxa.2.1 hxa.2.2 hg hsm hsmall hU hΦ hpair⟩
+
+/-- **A physical pair at rest on the torus.** Both states are normalized and
+translation invariant. Charge conjugation fixes the vacuum, and its eigenvalue
+on the state attaining the gap is `bandSign (lightParity N D)`. -/
+theorem exists_glueball_charge {N : ℕ} (hN : 3 ≤ N)
+    [MeasurableSpace (specialUnitaryGroup (Fin N) ℂ)]
+    [BorelSpace (specialUnitaryGroup (Fin N) ℂ)] (μ : Measure (specialUnitaryGroup (Fin N) ℂ))
+    [IsProbabilityMeasure μ] [μ.IsMulLeftInvariant] {ι : Type*} {d : ι → Type*}
+    [∀ J, Fintype (d J)] [∀ J, DecidableEq (d J)]
+    (R : IrrepFamily (specialUnitaryGroup (Fin N) ℂ) d)
+    {κ : Type*} [Fintype κ] [DecidableEq κ]
+    {T : κ → lieAlgebra (specialUnitaryHom (Fin N))} (hT : IsColourBasis T) {D : ℕ} (hD : 2 ≤ D) :
+    ∃ (b : Module.Basis (Σ J, d J × d J) ℂ (Space (specialUnitaryHom (Fin N)))) (C : ι → ℝ)
+      (o : Σ J, d J × d J) (hb : IsLinkBasis μ continuous_specialUnitaryHom
+        specialUnitaryHom_mem_unitaryGroup T b (fun k ↦ C k.1) o (fundamentalCasimir (Fin N))),
+      IsIrrepBasis R b ∧ ∃ x₀ : ℝ, 0 < x₀ ∧
+      ∀ {a x : ℝ}, 0 < a → x ≠ 0 → (N = 3 → 0 < x) → |x| ≤ x₀ * a →
+      ∀ (L : ℕ) [NeZero L], 5 ≤ L → ∃ (r e : ℝ)
+        (Ω φ : ConfigL2 ((Fin D → ZMod L) × Fin D) (Σ J, d J × d J))
+        (U : ConfigL2 ((Fin D → ZMod L) × Fin D) (Σ J, d J × d J) →L[ℂ]
+          ConfigL2 ((Fin D → ZMod L) × Fin D) (Σ J, d J × d J)),
+        0 < r ∧ hb.IsTorusMassPair L D a (-(x : ℂ)) r e Ω φ ∧
+        (∀ w, relabelL2 (torusLinkShift w) Ω = Ω ∧ relabelL2 (torusLinkShift w) φ = φ) ∧
+        IsLinkBasis.IsFieldConjugation (Fin D → ZMod L) hb (specialUnitaryConj (Fin N)) U ∧
+        U Ω = Ω ∧ U φ = (bandSign (lightParity N D) : ℂ) • φ := by
+  obtain ⟨b, C, o, hb, hR, x₀, A, B, hx₀, -, -, H⟩ :=
+    exists_isolated_glueball_charge hN μ R hT hD
+  refine ⟨b, C, o, hb, hR, x₀, hx₀, ?_⟩
+  intro a x ha hx hx' hxa L _ hL
+  obtain ⟨r, e, Ω, φ, U, hr, hpair, htr, hU, hΩ, hu, -⟩ := H ha hx hx' hxa L hL
+  exact ⟨r, e, Ω, φ, U, hr, hpair, htr, hU, hΩ, hu⟩
 
 end LGT.YangMills
