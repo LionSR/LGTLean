@@ -60,7 +60,7 @@ theorem ringColors_column (h : Region L) (v : Site 3 L) (a : Fin 3) :
     ringColors h (v - step a, a) = sectors (atSite h v) (a, true) := by
   funext i
   fin_cases a <;> fin_cases i <;>
-    simp [ringColors, sectors, atSite] <;> congr 1 <;> abel
+    simp [ringColors, sectors, sectorIndex, atSite] <;> congr 1 <;> abel
 
 /-- Site of the link relative to the base of its plaquette. -/
 def sideOffset (j : Slot) : Site 3 L :=
@@ -143,7 +143,7 @@ theorem address_orientation (h : Region L) (e : Link 3 L) (i : Fin 4) :
   have hneq' : ∀ b c : Bool, ((¬b = c) → b = !c) ↔ True := by decide
   simp only [active, outward, address, Equiv.symm_apply_apply]
   fin_cases a <;> fin_cases i <;>
-    simp [sideSlot, sideOffset, axes, isForward, ringColors, sectors, hflip, hneq, hneq',
+    simp [sideSlot, sideOffset, axes, isForward, ringColors, sectors, sectorIndex, hflip, hneq, hneq',
       atSite, show (0 : Fin 4) - 1 = 3 by rfl, show (2 : Fin 4) - 1 = 1 by rfl,
       show (3 : Fin 4) - 1 = 2 by rfl, h10, h20, h21]
 

@@ -37,7 +37,8 @@ private def colorEquiv (L N : ℕ) : Colors L N ≃ (Plaquette 3 L → Fin 4 →
   (Equiv.curry _ _ _).symm.trans (((cornerEquiv L).symm.arrowCongr (Equiv.refl _)).trans
     (Equiv.curry _ _ _))
 
-private def endColors (c : Colors L N) (e : Link 3 L) (t : Bool) : Fin 4 → Fin N :=
+/-- Restrict the site colors to the corners at one end of a given link. -/
+def endColors (c : Colors L N) (e : Link 3 L) (t : Bool) : Fin 4 → Fin N :=
   c (if t then e.1 + step e.2 else e.1) ∘ cornerSlot (e.2, t)
 
 private theorem color_address (c : Colors L N) (e : Link 3 L) (i : Fin 4) (t : Bool) :
@@ -97,7 +98,8 @@ private theorem sum_colors (h : Region L) (U : Link 3 L → SU N) :
   rw [← Fintype.prod_prod_type', ← (addressEquiv L).prod_comp, Fintype.prod_prod_type]
   exact prod_congr rfl fun e _ ↦ prod_congr rfl fun i _ ↦ faceSide_address h U c e i
 
-private theorem integrate_links (hN : 2 ≤ N) (h : Region L) :
+/-- Sum over corner colors after doing all one-link integrals. -/
+theorem integrate_links (hN : 2 ≤ N) (h : Region L) :
     (∏ p, padding N h p) * weight N (boundary h true) (boundary h false) =
       ∑ c : Colors L N, ∏ e, linkTensor (pattern (ringColors h e))
         (endColors c e false) (endColors c e true) := by

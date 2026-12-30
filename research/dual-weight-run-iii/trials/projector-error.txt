@@ -1,0 +1,1 @@
+LGTLean/DualWeights/CubicalProjectors.lean:41:54: error: not a positivity goal

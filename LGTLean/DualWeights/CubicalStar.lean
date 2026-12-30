@@ -3,7 +3,7 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
-import LGTLean.Net.LoopPolynomial
+import LGTLean.Net.LoopColors
 import LGTLean.DualWeights.ResolvedWeight
 
 /-!
@@ -14,9 +14,9 @@ Each half-link has zero, two or four occupied plaquettes. In the four-strand cas
 we use the smoothing around the `true` cubes first. This convention agrees at
 the two ends of a link.
 
-There are 256 stars. For each one the kernel checks nonnegative coefficients in
-`N - 2` for every channel using `LGT.LoopPolynomial.check`. The all-first term
-is strictly positive.
+Each vertex entry counts colorings of the empty cubes with `N²` colors, up
+to a positive factor independent of the channels. The kernel checks the change
+in loop count upon smoothing the 256 stars. The all-first term is positive.
 -/
 
 open Finset LGT.LoopPolynomial
@@ -74,10 +74,12 @@ def cornerSlot (a : Arm) (i : Fin 4) : Slot :=
 abbrev Star := Fin 8 → Bool
 
 /-- The four incident cubes in cyclic order, with the above offset convention. -/
-def sectors (x : Star) (a : Arm) : Fin 4 → Bool :=
-  x ∘ (if a.2 then
+def sectorIndex (a : Arm) : Fin 4 → Fin 8 :=
+  (if a.2 then
     ![![1, 3, 7, 5], ![2, 3, 7, 6], ![4, 5, 7, 6]]
     else ![![0, 2, 6, 4], ![0, 1, 5, 4], ![0, 1, 3, 2]]) a.1
+
+def sectors (x : Star) (a : Arm) : Fin 4 → Bool := x ∘ sectorIndex a
 
 def starChoices (x : Star) (a : Arm) : Choices Slot :=
   choices (cornerSlot a) (pattern (sectors x a))
@@ -85,18 +87,42 @@ def starChoices (x : Star) (a : Arm) : Choices Slot :=
 /-- The six half-links in product order. -/
 def arms : List Arm := [(0, true), (0, false), (1, true), (1, false), (2, true), (2, false)]
 
-def checkStar (x : Star) := check (arms.map (starChoices x)) []
+/-- Loops in the first smoothing, including the unused slots. -/
+def firstLoops (x : Star) : ℕ := nullity (firstEdges (arms.map (starChoices x)))
+
+/-- Adjacent empty cubes have equal colors. The order is the bit mask of
+the octants. The edges form the one-skeleton of a cube. -/
+def emptyPairs (x : Star) : List (Edge (Fin 8)) :=
+  [(0,1),(2,3),(4,5),(6,7),(0,2),(1,3),(4,6),(5,7),(0,4),(1,5),(2,6),(3,7)].filter
+    fun e ↦ !x e.1 && !x e.2
+
+/-- At a four-sheet arm, compare the colors of the *empty* opposite sectors.
+The other arms impose only a self-equality. -/
+def oppositePair (x : Star) (a : Arm) : Edge (Fin 8) :=
+  match pattern (sectors x a) with
+  | .four true => (sectorIndex a 1, sectorIndex a 3)
+  | .four false => (sectorIndex a 0, sectorIndex a 2)
+  | _ => (0, 0)
+
+/-- Number of colorings with the prescribed disagreement edges. Colors
+of occupied octants are free and cancel from the ratio. -/
+def coloringCount (N : ℕ) (x : Star) (s : Arm → Bool) :=
+  colorCount (N ^ 2) (starChoices x) (oppositePair x) s arms (emptyPairs x)
+
+private def switchTest (x : Star) :=
+  checkColors (firstLoops x) (nullity (arms.map (oppositePair x) ++ emptyPairs x))
+    (arms.map fun a ↦ (starChoices x a, oppositePair x a)) 0 [] (emptyPairs x)
 
 set_option maxHeartbeats 3000000 in
--- The kernel checks all 256 stars and branches on the doubly occupied arms.
-private theorem check_all : ∀ a b c d e f g h : Bool, checkStar ![a,b,c,d,e,f,g,h] = true := by
+-- Check the loop identity on the 256 stars, branching only at four-strand arms.
+private theorem switchTest_all : ∀ a b c d e f g h : Bool,
+    switchTest ![a,b,c,d,e,f,g,h] = true := by
   decide +kernel
 
-/-- All assignments of colors to the eight cubes, including the checkerboard. -/
-theorem check_star (x : Star) : checkStar x := by
+private theorem switchTest_star (x : Star) : switchTest x := by
   have hx : ![x 0,x 1,x 2,x 3,x 4,x 5,x 6,x 7] = x := by
     funext i; fin_cases i <;> rfl
-  exact hx ▸ check_all (x 0) (x 1) (x 2) (x 3) (x 4) (x 5) (x 6) (x 7)
+  exact hx ▸ switchTest_all (x 0) (x 1) (x 2) (x 3) (x 4) (x 5) (x 6) (x 7)
 
 variable {N : ℕ}
 
@@ -104,14 +130,28 @@ variable {N : ℕ}
 noncomputable def vertex (N : ℕ) (x : Star) (s : Arm → Bool) : ℂ :=
   ∑ c : Slot → Fin N, ∏ a : Arm, LoopPolynomial.value c ((starChoices x a).choose (s a))
 
+/-- **Exact classical coloring formula.** A marked singular arm prescribes
+unequal colors. Every other comparison prescribes equal colors. -/
+theorem vertex_coloring (hN : 2 ≤ N) (x : Star) (s : Arm → Bool) :
+    vertex N x s * (coloringCount N x (fun _ ↦ false) : ℂ) =
+      (N : ℂ) ^ firstLoops x * coloringCount N x s := by
+  have h := sum_eq_colorCount hN (starChoices x) (oppositePair x) s arms (emptyPairs x)
+    (firstLoops x) (by decide) (switchTest_star x)
+  simpa only [arms, List.map_cons, List.map_nil, List.prod_cons, List.prod_nil, mul_one,
+    vertex, coloringCount, Fintype.prod_prod_type, Fin.prod_univ_three, Fintype.prod_bool,
+    mul_assoc] using h
+
+theorem coloringCount_pos (hN : 2 ≤ N) (x : Star) :
+    0 < coloringCount N x (fun _ ↦ false) :=
+  colorCount_first_pos (pow_pos (by omega : 0 < N) 2)
+    (starChoices x) (oppositePair x) arms (emptyPairs x)
+
 theorem vertex_nonneg (hN : 2 ≤ N) (x : Star) (s : Arm → Bool) :
     0 ≤ vertex N x s := by
-  have h := sum_nonneg_of_check hN (starChoices x) s arms (by decide) (check_star x)
-  simpa only [arms, List.map_cons, List.map_nil, List.prod_cons, List.prod_nil, mul_one,
-    vertex, Fintype.prod_prod_type, Fin.prod_univ_three, Fintype.prod_bool, mul_assoc] using h
-
-/-- Loops in the first smoothing, including the unused slots. -/
-def firstLoops (x : Star) : ℕ := nullity (firstEdges (arms.map (starChoices x)))
+  have hp : 0 < (coloringCount N x (fun _ ↦ false) : ℂ) :=
+    by exact_mod_cast coloringCount_pos hN x
+  rw [(eq_div_iff hp.ne').mpr (vertex_coloring hN x s)]
+  positivity
 
 theorem vertex_first (hN : 2 ≤ N) (x : Star) :
     vertex N x (fun _ ↦ false) = (N : ℂ) ^ firstLoops x := by

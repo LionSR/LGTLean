@@ -4079,6 +4079,10 @@ volume (the library's own statements; the question is in the outlook of 2110.069
   `DualWeights/CubicalBoundary.lean`, `CubicalLowerBound.lean`, `CubicalUpperBound.lean`:
   positive two-state contraction and sharp area exponents for outward cubical boundaries
   in three dimensions. See [the proofs and limits](new-results/dual_weight_bounds.md).
+- [x] Archive branch only, `DualWeights/CubicalStar.lean` and `Net/LoopColors.lean`
+  express each vertex as a count with $N^2$ colors up to normalization.
+  [Run III records](../research/dual-weight-run-iii/README.md) include the separate
+  unfinished large-rank calculation.
 - [x] `DualWeights/ScalarBaryons.lean`, `DualWeights/ScalarMesons.lean`: scalar QCD at strong coupling
   with `N_f ≥ 4` flavors has a negative weight for flavor-dependent exponents, against the conjecture of arXiv:1710.08243
   (Euclidean); self-contained, record in `docs/conjectures/positivity_claims.md`

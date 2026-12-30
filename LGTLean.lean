@@ -2398,6 +2398,7 @@ import LGTLean.Net.LocalSchriefferWolff.Solutions
 import LGTLean.Net.LocalSchriefferWolff.Theorem
 import LGTLean.Net.LocalSchriefferWolff.Weights
 import LGTLean.Net.LongClusters
+import LGTLean.Net.LoopColors
 import LGTLean.Net.LoopDecay
 import LGTLean.Net.LoopPolynomial
 import LGTLean.Net.LoopSquares

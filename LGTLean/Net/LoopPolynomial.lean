@@ -249,39 +249,4 @@ theorem sum_first (hN : 2 ≤ N) (l : List (Choices T)) (hlen : 2 * l.length = F
   simp_rw [hv]
   rw [sum_constraints, hl l, hlen, pow_add]
 
-/-- Branch only where the second smoothing exists. -/
-def check : List (Choices T) → List (Channel T) → Bool
-  | [], acc => positiveCoeffs (contract acc [])
-  | x :: l, acc =>
-      check l (acc ++ [.fixed x.first]) &&
-      match x.other with
-      | none => true
-      | some b => check l (acc ++ [.traceless x.first b])
-
-omit [Fintype T] in
-theorem check_sound {ι : Type} (f : ι → Choices T) (s : ι → Bool) (l : List ι)
-    (acc : List (Channel T)) (hc : check (l.map f) acc) :
-    positiveCoeffs (contract (acc ++ l.map (fun i ↦ (f i).choose (s i))) []) := by
-  induction l generalizing acc with
-  | nil => simpa only [List.map_nil, List.append_nil, check] using hc
-  | cons i l ih =>
-    rw [List.map_cons, check, Bool.and_eq_true] at hc
-    rw [List.map_cons, ← List.singleton_append, ← List.append_assoc]
-    apply ih
-    unfold Choices.choose
-    cases h : (f i).other <;> cases s i <;> simp only [h] at hc ⊢
-    · exact hc.1
-    · exact hc.1
-    · exact hc.1
-    · exact hc.2
-
-/-- A certificate for one vertex covers every choice of channels and every `N ≥ 2`. -/
-theorem sum_nonneg_of_check (hN : 2 ≤ N) {ι : Type} (f : ι → Choices T) (s : ι → Bool)
-    (l : List ι) (hlen : 2 * l.length = Fintype.card T) (hc : check (l.map f) []) :
-    0 ≤ ∑ c : T → Fin N, (l.map (fun i ↦ value c ((f i).choose (s i)))).prod := by
-  have h := eval_nonneg hN (check_sound f s l [] hc)
-  rw [eval_contract hN _ _ (by simpa using hlen)] at h
-  simpa only [List.nil_append, List.map_map, constraints, List.map_nil, List.prod_nil,
-    mul_one, Function.comp_def] using h
-
 end LGT.LoopPolynomial
