@@ -3328,6 +3328,7 @@ import LGTLean.Reduction.BandResolvent
 import LGTLean.Reduction.BandSpan
 import LGTLean.Reduction.BlochAtoms
 import LGTLean.Reduction.BlochBasis
+import LGTLean.Reduction.BlochComponent
 import LGTLean.Reduction.BlochContinuousPart
 import LGTLean.Reduction.BlochCorner
 import LGTLean.Reduction.BlochCurvature
