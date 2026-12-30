@@ -325,6 +325,7 @@ import LGTLean.Examples.GlueballLinear
 import LGTLean.Examples.GlueballLocal
 import LGTLean.Examples.GlueballLocalResolvent
 import LGTLean.Examples.GlueballMass
+import LGTLean.Examples.GlueballMassOriented
 import LGTLean.Examples.GlueballMassThree
 import LGTLean.Examples.GlueballMassUnitary
 import LGTLean.Examples.GlueballMeasureClass
@@ -340,6 +341,7 @@ import LGTLean.Examples.GlueballParityShift
 import LGTLean.Examples.GlueballPropagation
 import LGTLean.Examples.GlueballRecurrence
 import LGTLean.Examples.GlueballResolventThree
+import LGTLean.Examples.GlueballRestComparison
 import LGTLean.Examples.GlueballRestEnergy
 import LGTLean.Examples.GlueballRestForm
 import LGTLean.Examples.GlueballRestMinimum
