@@ -3,21 +3,14 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
+import LGTLean.Examples.GlueballEdge
 import LGTLean.Examples.GlueballMassThree
-import LGTLean.Reduction.BlochEdgeMeasure
 
 /-!
 # The integrated density of states at the SU(3) mass
 
-In the strong coupling interval, the lowest Bloch energy at
-zero momentum is the physical mass. The first band has a
-positive interval of absolutely continuous density of states
-starting there. The leading weight up to excess energy `r²`
-is `r^D` times a positive volume determined by the curvature.
-
-The measure counts the first band in momentum space. This
-statement does not identify the spectral measures of individual
-vectors in the infinite volume Hilbert space.
+The three-colour case of §exists_glueball_edge` has positive `x`
+for a plaquette coefficient `-x`. We retain the original normalization.
 -/
 
 open Filter Topology Matrix ManyBody MeasureTheory LGT.CompactGroup LGT.FluxTail LGT.PatternGap
@@ -77,38 +70,11 @@ theorem exists_glueball_edge_three (μ : Measure (specialUnitaryGroup (Fin 3) �
           0 < blochEdgeVolume E ∧
           Tendsto (fun r : ℝ ↦ (blochEnergyMeasure F).real (Set.Iic (m + r ^ 2)) / r ^ D)
             (𝓝[>] 0) (𝓝 (blochEdgeVolume E)) := by
-  obtain ⟨b, C, o, hb, hR, x₀, B, K, g, hx₀, -, hK, hg, H⟩ :=
-    exists_glueball_mass_at_rest_three μ R hT hD
+  obtain ⟨b, C, o, hb, hR, x₀, K, g, hx₀, hK, hg, H⟩ :=
+    exists_glueball_edge (N := 3) le_rfl μ R hT hD
   refine ⟨b, C, o, hb, hR, x₀, K, g, hx₀, hK, hg, fun {a x} ha hx hxa ↦ ?_⟩
-  obtain ⟨hs, r, _, M, E, hM, ht, h, h₀, hspec, hbd, hout, hr, -, hleast, -⟩ := H ha hx hxa
-  let c := fundamentalCasimir (Fin 3)
-  let R₀ := a * min (min 1 c) (g / 4)
-  have he (k : Fin D → ℝ) (z : ℂ) (hz : z ∈ spectrum ℂ (M fun i ↦ k i)) :
-      z.re ∈ Set.Icc (4 * a * c - R₀) (4 * a * c + R₀) := by
-    have hu := (Complex.abs_re_le_norm _).trans (hbd k z hz).2
-    rw [Complex.sub_re, Complex.ofReal_re, abs_le] at hu
-    exact ⟨by linarith only [hu.1], by linarith only [hu.2]⟩
-  obtain ⟨F, hF⟩ := exists_orderedBlochSpectrum hM.continuous (hM.exists_isHermitian
-    (fun L _ hL ↦ by
-      obtain ⟨m, Ψ, E', Φ, t, h'⟩ := ht L hL
-      exact ⟨m, Ψ, E', Φ, t, _, h'⟩)) he
-  have : Nonempty (Fin D) := Fin.pos_iff_nonempty.1 (by omega)
-  subst r
-  refine ⟨hs, M, E, F, hM, ht, hbd, hF, h, hr, h.nonconstant, hleast, ?_, ?_, ?_,
-    h.blochEnergyMeasure_absolutelyContinuous hF hM.differentiableOn _,
-    h.blochEdgeVolume_pos hM.differentiableOn,
-    h.tendsto_blochEnergyMeasure_edge hF hM.differentiableOn hM.periodic⟩
-  · intro e he
-    obtain ⟨i, hi, -⟩ := h.exists_bottom_level hF
-    have hc : Continuous E := (funext hi : (fun k ↦ F k i) = E) ▸
-      ((continuous_apply i).comp hF.continuous)
-    obtain ⟨k, rfl⟩ := intermediate_value_univ _ _ hc he
-    exact hspec k _ (h.mem k)
-  · exact fun k i ↦ hspec k _ ((hF.mem_iff k _).2 ⟨i, rfl⟩)
-  · intro z hz
-    rcases hout z hz with h₁ | ⟨k, hk⟩ | h₂
-    · exact Or.inl h₁
-    · exact Or.inr (Or.inl ⟨k, (hF.mem_iff k _).1 hk⟩)
-    · exact Or.inr (Or.inr h₂)
+  have h := H ha hx.ne' (fun _ ↦ hx) (by rwa [abs_of_pos hx])
+  rw [abs_of_pos hx] at h
+  exact h
 
 end LGT.YangMills

@@ -3,18 +3,14 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
+import LGTLean.Examples.GlueballEdgeCount
 import LGTLean.Examples.GlueballEdgeThree
-import LGTLean.Models.YangMills.GlueballList
-import LGTLean.Reduction.EnergyCount
 
 /-!
 # Counting physical levels above the SU(3) vacuum
 
-At each fixed threshold strictly below the corner energy, the
-number of excited states up to that threshold, multiplied by one
-momentum cell, converges to the corresponding integrated density
-of states. Shrinking the energy window to the infinite volume mass
-after this limit gives a power law with an explicit coefficient.
+The three-colour case of §exists_glueball_edge_count` has positive `x`
+for a plaquette coefficient `-x`. We retain the original normalization.
 -/
 
 open Filter Topology Matrix ManyBody MeasureTheory LGT.CompactGroup LGT.FluxTail LGT.PatternGap
@@ -77,36 +73,10 @@ theorem exists_glueball_edge_count_three (μ : Measure (specialUnitaryGroup (Fin
               (fun i ↦ w i * {j | Z i j ≤ m + r ^ 2}.ncard)) / r ^ D)
               (𝓝[>] 0) (𝓝 (blochEdgeVolume E)) := by
   obtain ⟨b, C, o, hb, hR, x₀, K, g, hx₀, hK, hg, H⟩ :=
-    exists_glueball_edge_three μ R hT hD
-  let c := fundamentalCasimir (Fin 3)
-  have hc : 0 < c := fundamentalCasimir_pos
-  let y := g / 2 / (K * (4 * c + g + 1))
-  refine ⟨b, C, o, hb, hR, min x₀ (min (2 * c / K) y), K, g, by unfold y; positivity,
-    hK, hg, fun {a x} ha hx hxa ↦ ?_⟩
-  simp only [min_mul_of_nonneg _ _ ha.le, le_min_iff] at hxa
-  obtain ⟨hs, M, E, F, hM, ht, hbd, hF, h, h₀, hmu, hlow, hI, hsp, hout, hac, hvol, hlim⟩ :=
-    H ha hx hxa.1
-  have he (i : ℕ) : ∃ (m : ℕ) (Y : Fin (m + 1) → ℝ),
-      hb.IsTorusGlueballList (i + 5) D (-(x : ℂ)) a x K g Y := by
-    obtain ⟨m, Ψ, Y, Φ, t, hb'⟩ := ht (i + 5) (by omega)
-    refine ⟨m, Y, Ψ, Φ, t, hb', fun j ↦ ?_⟩
-    have hK₂ : K * x ≤ 2 * a * c := by
-      rw [mul_comm, ← le_div_iff₀ hK, mul_right_comm (2 : ℝ) a, mul_div_right_comm]
-      exact hxa.2.1
-    have hs' : x * (K * (4 * c + g + 1)) ≤ g / 2 * a := by
-      rw [← le_div_iff₀ (by positivity), mul_div_right_comm]
-      exact hxa.2.2
-    have heq : (1 - K * (x / a)) * (a * (4 * fundamentalCasimir (Fin 3) + g)) =
-        (a - K * x) * (4 * fundamentalCasimir (Fin 3) + g) := by field_simp
-    rw [heq]
-    obtain ⟨h₁, h₂⟩ := abs_le.1 (hb'.energy j.succ (Fin.succ_ne_zero _))
-    constructor <;> linarith only [hs', hK₂, h₁, h₂]
-  choose d' Y hY using he
-  have hl : IsEnergyMeasureLimit (m := d')
-      (fun i ↦ (2 * Real.pi / ((i + 5 : ℕ) : ℝ)) ^ D)
-      (fun i j ↦ Y i j.succ - Y i 0) (blochEnergyMeasure F) :=
-    hM.isEnergyMeasureLimit_of_lists hF (tendsto_add_atTop_nat 5) (fun _ ↦ by omega) hY
-  exact ⟨hs, M, E, F, hM, hbd, hF, h, h₀, hmu, hlow, hI, hsp, hout, hac, hvol,
-    d', Y, hY, hl, fun _ hz ↦ hl.count_le hac hz, hl.tendsto_count_edge hac hmu hlim⟩
+    exists_glueball_edge_count (N := 3) le_rfl μ R hT hD
+  refine ⟨b, C, o, hb, hR, x₀, K, g, hx₀, hK, hg, fun {a x} ha hx hxa ↦ ?_⟩
+  have h := H ha hx.ne' (fun _ ↦ hx) (by rwa [abs_of_pos hx])
+  rw [abs_of_pos hx] at h
+  exact h
 
 end LGT.YangMills

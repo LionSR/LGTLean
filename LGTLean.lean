@@ -313,6 +313,8 @@ import LGTLean.Examples.GlueballCubicLevels
 import LGTLean.Examples.GlueballCurvatureThree
 import LGTLean.Examples.GlueballDensity
 import LGTLean.Examples.GlueballDispersion
+import LGTLean.Examples.GlueballEdge
+import LGTLean.Examples.GlueballEdgeCount
 import LGTLean.Examples.GlueballEdgeCountThree
 import LGTLean.Examples.GlueballEdgeThree
 import LGTLean.Examples.GlueballExchange
