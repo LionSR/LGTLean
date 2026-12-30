@@ -2257,6 +2257,7 @@ import LGTLean.Models.YangMills.FluxSymmetry
 import LGTLean.Models.YangMills.FluxTail
 import LGTLean.Models.YangMills.FluxWindow
 import LGTLean.Models.YangMills.ForestState
+import LGTLean.Models.YangMills.FourierThree
 import LGTLean.Models.YangMills.FreeParity
 import LGTLean.Models.YangMills.FreeSublattice
 import LGTLean.Models.YangMills.FundamentalLabel
@@ -2287,8 +2288,10 @@ import LGTLean.Models.YangMills.GlueballLevels
 import LGTLean.Models.YangMills.GlueballLimit
 import LGTLean.Models.YangMills.GlueballList
 import LGTLean.Models.YangMills.GlueballMassLimit
+import LGTLean.Models.YangMills.GlueballMatrixThree
 import LGTLean.Models.YangMills.GlueballMeasureLimit
 import LGTLean.Models.YangMills.GlueballMomentum
+import LGTLean.Models.YangMills.GlueballParityThree
 import LGTLean.Models.YangMills.GlueballParticle
 import LGTLean.Models.YangMills.GlueballPlaneWaves
 import LGTLean.Models.YangMills.GlueballProbes
@@ -2306,6 +2309,7 @@ import LGTLean.Models.YangMills.HaarValue
 import LGTLean.Models.YangMills.HeatDensity
 import LGTLean.Models.YangMills.HeatPositivity
 import LGTLean.Models.YangMills.HilbertSpace
+import LGTLean.Models.YangMills.IncidenceThree
 import LGTLean.Models.YangMills.InfiniteLatticeRegister
 import LGTLean.Models.YangMills.InfiniteVolume
 import LGTLean.Models.YangMills.InfiniteVolumeClassical
@@ -2334,6 +2338,7 @@ import LGTLean.Models.YangMills.LinkSlice
 import LGTLean.Models.YangMills.LocalCoreLimit
 import LGTLean.Models.YangMills.LocalInteraction
 import LGTLean.Models.YangMills.LoopCharacters
+import LGTLean.Models.YangMills.LoopCoefficients
 import LGTLean.Models.YangMills.LoopContractions
 import LGTLean.Models.YangMills.LoopHeights
 import LGTLean.Models.YangMills.LoopLaw
@@ -2342,6 +2347,7 @@ import LGTLean.Models.YangMills.LoopPairs
 import LGTLean.Models.YangMills.LoopPairsSU2
 import LGTLean.Models.YangMills.LoopPhases
 import LGTLean.Models.YangMills.LoopStates
+import LGTLean.Models.YangMills.MassCoefficientThree
 import LGTLean.Models.YangMills.MassGap
 import LGTLean.Models.YangMills.MassGapSpecialUnitary
 import LGTLean.Models.YangMills.MassGapSpectrum
@@ -2358,6 +2364,7 @@ import LGTLean.Models.YangMills.NumberTest
 import LGTLean.Models.YangMills.OnePlaquette
 import LGTLean.Models.YangMills.OpenChain
 import LGTLean.Models.YangMills.OrientedBandSymmetry
+import LGTLean.Models.YangMills.OrientedGeometry
 import LGTLean.Models.YangMills.PairMatrix
 import LGTLean.Models.YangMills.PairSinglet
 import LGTLean.Models.YangMills.PairTrial
@@ -2414,9 +2421,11 @@ import LGTLean.Models.YangMills.SignCover
 import LGTLean.Models.YangMills.SignIsometry
 import LGTLean.Models.YangMills.SignStates
 import LGTLean.Models.YangMills.SignedFermionEntropy
+import LGTLean.Models.YangMills.SignedLinkWaves
 import LGTLean.Models.YangMills.SiteBridge
 import LGTLean.Models.YangMills.SpecialUnitary
 import LGTLean.Models.YangMills.SpinHalfFermions
+import LGTLean.Models.YangMills.SquareExchange
 import LGTLean.Models.YangMills.StaggeredMassGap
 import LGTLean.Models.YangMills.StaticCharges
 import LGTLean.Models.YangMills.StaticFermions
@@ -3196,6 +3205,7 @@ import LGTLean.Net.PairGram
 import LGTLean.Net.PairNorm
 import LGTLean.Net.PairPoincare
 import LGTLean.Net.PairSign
+import LGTLean.Net.ParityLift
 import LGTLean.Net.PartSymmetry
 import LGTLean.Net.PartialFlip
 import LGTLean.Net.PathBound

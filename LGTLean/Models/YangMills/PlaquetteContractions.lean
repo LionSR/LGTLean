@@ -5,6 +5,7 @@ Authors: LGTLean contributors
 -/
 import LGTLean.Models.YangMills.LoopContractions
 import LGTLean.Models.YangMills.PlaquetteSelection
+import LGTLean.Models.YangMills.SquareExchange
 
 /-!
 # Oriented pairs of squares
@@ -30,49 +31,6 @@ open scoped symmDiff
 section Geometry
 
 variable {L D : ℕ}
-
-/-- The direction in which a square traverses an edge of its boundary.
-Its value off that boundary is immaterial. -/
-def squareDirection (i : PlaquetteIndex L D × Bool) (e : (Fin D → ZMod L) × Fin D) : Bool :=
-  decide ((e, true) ∈ orientedSteps i.1 i.2)
-
-theorem mem_squareDirection {i : PlaquetteIndex L D × Bool}
-    {e : (Fin D → ZMod L) × Fin D} (he : e ∈ (hypercubicSquares L D i.1).2.links) :
-    (e, squareDirection i e) ∈ orientedSteps i.1 i.2 := by
-  by_cases h : (e, true) ∈ orientedSteps i.1 i.2
-  · simp [squareDirection, h]
-  obtain ⟨⟨f, s⟩, hs, hfe⟩ := List.mem_map.1 ((mem_map_fst_orientedSteps i.1 i.2 e).2 he)
-  change f = e at hfe
-  subst f
-  cases s
-  · simpa [squareDirection, h] using hs
-  · exact absurd hs h
-
-theorem orientedSteps_flipLoop (i : PlaquetteIndex L D × Bool) :
-    orientedSteps (flipLoop i).1 (flipLoop i).2 = reverseSteps (orientedSteps i.1 i.2) := by
-  cases h : i.2 <;> simp [flipLoop, h, orientedSteps, reverseSteps_reverseSteps]
-
-private theorem eq_of_step_mem {E : Type*} {l : List (E × Bool)} (hl : (l.map Prod.fst).Nodup)
-    {e : E} {s t : Bool} (hs : (e, s) ∈ l) (ht : (e, t) ∈ l) : s = t := by
-  induction l with
-  | nil => simp at hs
-  | cons u l ih =>
-    rw [List.map_cons, List.nodup_cons] at hl
-    rcases List.mem_cons.1 hs with h | h <;> rcases List.mem_cons.1 ht with h' | h'
-    · exact congrArg Prod.snd (h.trans h'.symm)
-    · subst u
-      exact False.elim (hl.1 (List.mem_map.2 ⟨_, h', rfl⟩))
-    · subst u
-      exact False.elim (hl.1 (List.mem_map.2 ⟨_, h, rfl⟩))
-    · exact ih hl.2 h h'
-
-theorem squareDirection_flipLoop [Fact (1 < L)] {i : PlaquetteIndex L D × Bool}
-    {e : (Fin D → ZMod L) × Fin D} (he : e ∈ (hypercubicSquares L D i.1).2.links) :
-    squareDirection (flipLoop i) e = !squareDirection i e := by
-  refine eq_of_step_mem (nodup_orientedSteps (flipLoop i).1 (flipLoop i).2)
-    (mem_squareDirection he) ?_
-  rw [orientedSteps_flipLoop, reverseSteps, List.mem_reverse]
-  exact List.mem_map.2 ⟨(e, squareDirection i e), mem_squareDirection he, rfl⟩
 
 theorem exists_edge_outside (hL : 3 ≤ L) {p q : PlaquetteIndex L D} (hpq : p ≠ q) :
     ∃ e ∈ (hypercubicSquares L D p).2.links, e ∉ (hypercubicSquares L D q).2.links := by

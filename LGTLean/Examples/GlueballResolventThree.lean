@@ -5,6 +5,7 @@ Authors: LGTLean contributors
 -/
 import LGTLean.Examples.GlueballSquareThree
 import LGTLean.Examples.GlueballExchange
+import LGTLean.Models.YangMills.GlueballMatrixThree
 
 /-!
 # Resolvent of a pair of squares in SU(3)
@@ -196,22 +197,6 @@ theorem IsLinkBasis.resolventForm_opposite_three (hL : 3 ≤ L) {i r : Plaquette
   rw [eq]
   push_cast
   ring
-
-/-- The extra contribution from common edges in the diagonal resolvent,
-relative to two disjoint squares. Only its values for distinct squares
-are needed. -/
-def sharedCorrection (i j : PlaquetteIndex L D × Bool) : ℝ :=
-  squareExchange 3 i j
-
-omit hb hT [NeZero L] [MeasurableSpace (specialUnitaryGroup (Fin 3) ℂ)]
-    [BorelSpace (specialUnitaryGroup (Fin 3) ℂ)] in
-theorem sharedCorrection_eq_sum (i j : PlaquetteIndex L D × Bool) :
-    sharedCorrection i j =
-      ∑ e ∈ (hypercubicSquares L D i.1).2.links ∩ (hypercubicSquares L D j.1).2.links,
-        if squareDirection i e = squareDirection j e then (1 : ℝ) / 144 else 3 / 272 := by
-  rw [sharedCorrection, squareExchange]
-  refine Finset.sum_congr rfl fun e _ ↦ ?_
-  split_ifs <;> norm_num [parallelExchange, oppositeExchange, fundamentalCasimir]
 
 omit hb hT [NeZero L] [MeasurableSpace (specialUnitaryGroup (Fin 3) ℂ)]
     [BorelSpace (specialUnitaryGroup (Fin 3) ℂ)] in

@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Models.YangMills.CenterGroundState
+import LGTLean.Models.YangMills.LoopCoefficients
 import LGTLean.Reduction.ConnectedLinks
 import LGTLean.Reduction.ResolventForms
 
@@ -32,18 +33,6 @@ variable {P : Type*} [DecidableEq P]
 /-- The phase of an oriented label in the test at `p`. -/
 def testPhase (p : P) (z : ℂˣ) (i : P × Bool) : ℂˣ :=
   if i.1 = p then (if i.2 then z⁻¹ else z) else 1
-
-/-- Reversal acts on the orientation only. -/
-def flipLoop (i : P × Bool) : P × Bool := (i.1, !i.2)
-
-omit [DecidableEq P] in
-@[simp] theorem flipLoop_flipLoop (i : P × Bool) : flipLoop (flipLoop i) = i := by
-  simp [flipLoop]
-
-omit [DecidableEq P] in
-@[simp] theorem flipLoop_ne (i : P × Bool) : flipLoop i ≠ i := by
-  obtain ⟨p, s⟩ := i
-  cases s <;> simp [flipLoop]
 
 private theorem phase_nontrivial {z : ℂˣ} (hz : z ^ 2 ≠ 1) (i : P × Bool) :
     testPhase i.1 z i ≠ 1 := by

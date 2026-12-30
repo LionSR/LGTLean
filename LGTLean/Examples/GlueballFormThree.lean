@@ -189,12 +189,6 @@ private theorem pairWeightThree_sum [Fact (1 < L)] (i : PlaquetteIndex L D × Bo
   simp only [pairWeightThree, ite_eq_right hp, ite_eq_right (Ne.symm hp)]
   linear_combination -h
 
-/-- Diagonal correction in units of inverse electric coupling. Each
-neighbor occurs once, with the squared modulus of its own coefficient. -/
-def diagonalThree (β : PlaquetteIndex L D → ℂ) (p : PlaquetteIndex L D) : ℝ :=
-  23 / 80 * ‖β p‖ ^ 2 - 11 / 612 * ∑ q ∈ Finset.univ.erase p,
-    ((hypercubicSquares L D p).2.links ∩ (hypercubicSquares L D q).2.links).card * ‖β q‖ ^ 2
-
 omit hb hT hc [μ.IsMulLeftInvariant] [MeasurableSpace (specialUnitaryGroup (Fin 3) ℂ)]
     [BorelSpace (specialUnitaryGroup (Fin 3) ℂ)] in
 private theorem diagonalThree_eq [Fact (1 < L)] (β : PlaquetteIndex L D → ℂ)
@@ -218,16 +212,6 @@ private theorem diagonalThree_eq [Fact (1 < L)] (β : PlaquetteIndex L D → ℂ
   refine Finset.sum_congr rfl fun p hp ↦ ?_
   rw [ite_eq_right (Finset.mem_erase.1 hp).1]
   ring
-
-/-- Linear and quadratic coefficients of the glueball band above the
-vacuum, in the basis of oriented square traces. -/
-def glueballFormThree (a : ℝ) (β : PlaquetteIndex L D → ℂ)
-    (i j : PlaquetteIndex L D × Bool) : ℂ :=
-  if i = j then ((diagonalThree β i.1 * a⁻¹ : ℝ) : ℂ)
-  else if i.1 = j.1 then
-    star (loopCoefficient β i) + loopCoefficient β i ^ 2 * ((3 / 80 * a⁻¹ : ℝ) : ℂ)
-  else -(loopCoefficient β i * star (loopCoefficient β j)) *
-    ((sharedCorrection i j * a⁻¹ : ℝ) : ℂ)
 
 end Matrix
 

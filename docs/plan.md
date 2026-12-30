@@ -3148,6 +3148,10 @@ Stage 16, started:
 - [x] improve the comparison constant for glueball motion from quartic in `D` for `SU(2)` and
   eighth order for `SU(3)` to `max(1, D/4)` in both cases. See `LGT.sum_le_neighbourForm_character`
   and `LGT.sum_le_internalNeighbourForm_character` for the geometry behind the estimate.
+- [x] apply the physical second-order `SU(3)` matrix with `4F` incidence updates and `4F` reads
+  for `F` plaquettes and arbitrary complex couplings (`LGT.YangMills.MagneticThree.applyKernel_eq_mulVec`).
+  At real constant coupling the two parity blocks are link Gram matrices with shifts
+  (`LGT.YangMills.fourier_glueballMatrixThree`).
 - [ ] topological order up to the critical point for every finite abelian group, plan in
   `docs/conjectures/abelian_groups_topological_order.md`. Done: the inequality for decision trees and monotone weights,
   `LGT.DecisionTree.variance_le` (`Net/DecisionTree.lean`); the exploration of clusters (`Net/ClusterExploration.lean`);

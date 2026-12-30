@@ -36,12 +36,6 @@ theorem sharedCorrection_comm (i j : PlaquetteIndex L D × Bool) :
   rw [sharedCorrection_eq_sum, sharedCorrection_eq_sum, Finset.inter_comm]
   exact Finset.sum_congr rfl fun e _ ↦ by simp only [eq_comm (a := squareDirection i e)]
 
-/-- Linear and quadratic terms of the one-particle Hamiltonian in SU(3),
-with both the vacuum energy and the constant electric energy subtracted. -/
-def glueballMatrixThree (a : ℝ) (β : PlaquetteIndex L D → ℂ) :
-    Matrix (PlaquetteIndex L D × Bool) (PlaquetteIndex L D × Bool) ℂ :=
-  .of (glueballFormThree a β)
-
 theorem isHermitian_glueballMatrixThree (a : ℝ) (β : PlaquetteIndex L D → ℂ) :
     (glueballMatrixThree a β).IsHermitian := by
   ext i j

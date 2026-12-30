@@ -205,13 +205,14 @@ theorem norm_blochPhase_le [NeZero L] [Fact (1 < L)] (k : Fin D → ℂ) (z : Fi
     (Complex.exp (Complex.I * momentumPairing k (-z)))]
 
 open Classical in
-/-- **The matrix on a strip of complex momenta** whose width does not depend on the period. -/
-theorem norm_blochMatrix_sub_le [NeZero L] [Fact (1 < L)]
-    {t : Matrix ((Fin D → ZMod L) × Q) ((Fin D → ZMod L) × Q) ℂ} {e : ℂ} {M c : ℝ} (hc : 0 < c)
+/-- **The matrix on any strictly smaller strip of complex momenta**. For real momenta
+one can take `b = c` and keep the full decay rate. -/
+theorem norm_blochMatrix_sub_le_cubeMass [NeZero L] [Fact (1 < L)]
+    {t : Matrix ((Fin D → ZMod L) × Q) ((Fin D → ZMod L) × Q) ℂ} {e : ℂ} {M c b : ℝ} (hb : 0 < b)
     (ht : ∀ i j, ‖t i j - if i = j then e else 0‖ ≤
       M * Real.exp (-(c * (hypercubicNeighbours L D).dist i.1 j.1)))
-    {k : Fin D → ℂ} (hk : ∑ μ, |(k μ).im| ≤ c / 2) (q q' : Q) :
-    ‖blochMatrix t k q q' - if q = q' then e else 0‖ ≤ M * distanceSum D (c / 2) := by
+    {k : Fin D → ℂ} (hk : ∑ μ, |(k μ).im| ≤ c - b) (q q' : Q) :
+    ‖blochMatrix t k q q' - if q = q' then e else 0‖ ≤ M * cubeMass D b := by
   have hM : 0 ≤ M := by
     have h := (norm_nonneg _).trans (ht (0, q) (0, q))
     exact nonneg_of_mul_nonneg_left h (Real.exp_pos _)
@@ -228,7 +229,7 @@ theorem norm_blochMatrix_sub_le [NeZero L] [Fact (1 < L)]
     · simp
   rw [h1]
   calc _ ≤ ∑ z : Fin D → ZMod L,
-        M * Real.exp (-(c / 2 * (hypercubicNeighbours L D).dist 0 z)) := by
+        M * Real.exp (-(b * (hypercubicNeighbours L D).dist 0 z)) := by
         refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun z _ ↦ ?_)
         rw [norm_mul]
         refine (mul_le_mul (norm_blochPhase_le k z) (ht (z, q) (0, q')) (norm_nonneg _)
@@ -240,7 +241,20 @@ theorem norm_blochMatrix_sub_le [NeZero L] [Fact (1 < L)]
         linarith
     _ ≤ _ := by
         rw [← Finset.mul_sum]
-        exact mul_le_mul_of_nonneg_left (sum_exp_neg_dist_le (by positivity) 0) hM
+        exact mul_le_mul_of_nonneg_left (sum_exp_neg_dist_le_cubeMass hb 0) hM
+
+open Classical in
+/-- **The matrix on a strip of complex momenta** whose width does not depend on the period. -/
+theorem norm_blochMatrix_sub_le [NeZero L] [Fact (1 < L)]
+    {t : Matrix ((Fin D → ZMod L) × Q) ((Fin D → ZMod L) × Q) ℂ} {e : ℂ} {M c : ℝ} (hc : 0 < c)
+    (ht : ∀ i j, ‖t i j - if i = j then e else 0‖ ≤
+      M * Real.exp (-(c * (hypercubicNeighbours L D).dist i.1 j.1)))
+    {k : Fin D → ℂ} (hk : ∑ μ, |(k μ).im| ≤ c / 2) (q q' : Q) :
+    ‖blochMatrix t k q q' - if q = q' then e else 0‖ ≤ M * distanceSum D (c / 2) := by
+  have hM : 0 ≤ M :=
+    nonneg_of_mul_nonneg_left ((norm_nonneg _).trans (ht (0, q) (0, q))) (Real.exp_pos _)
+  exact (norm_blochMatrix_sub_le_cubeMass (half_pos hc) ht (hk.trans (by linarith)) q q').trans
+    (mul_le_mul_of_nonneg_left (cubeMass_le D (c / 2)) hM)
 
 end LGT
 

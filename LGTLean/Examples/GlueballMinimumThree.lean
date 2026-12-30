@@ -5,6 +5,7 @@ Authors: LGTLean contributors
 -/
 import LGTLean.Examples.GlueballBandThree
 import LGTLean.Examples.GlueballSecondOrderMatrix
+import LGTLean.Models.YangMills.MassCoefficientThree
 import Mathlib.LinearAlgebra.Matrix.Gershgorin
 
 /-!
@@ -28,20 +29,6 @@ namespace LGT.YangMills
 
 open MatterSites
 
-/-- The coefficient of `x² / a` at the bottom of the band. -/
-def massCoefficientThree (D : ℕ) : ℝ := 13 / 40 - 2 * (8 * D - 12) * (11 / 612)
-
-theorem massCoefficientThree_square : massCoefficientThree 2 = 1109 / 6120 := by
-  norm_num [massCoefficientThree]
-
-theorem massCoefficientThree_cubic : massCoefficientThree 3 = -(217 / 2040) := by
-  norm_num [massCoefficientThree]
-
-/-- Energy relative to the vacuum through the quadratic term, for a
-coefficient `-x` on every square. -/
-def massThree (D : ℕ) (a x : ℝ) : ℝ :=
-  a * (16 / 3) - x + massCoefficientThree D * (x ^ 2 / a)
-
 section Matrix
 
 variable {L D : ℕ} [NeZero L]
@@ -50,47 +37,6 @@ omit [NeZero L] in
 theorem sharedCorrection_nonneg (i j : PlaquetteIndex L D × Bool) :
     0 ≤ sharedCorrection i j :=
   squareExchange_nonneg (by decide : 3 ≤ 3) i j
-
-theorem sum_card_inter_links (hL : 3 ≤ L) (p : PlaquetteIndex L D) :
-    (∑ q ∈ Finset.univ.erase p,
-      (((hypercubicSquares L D p).2.links ∩ (hypercubicSquares L D q).2.links).card : ℝ)) =
-      8 * D - 12 := by
-  have : Fact (1 < L) := ⟨by omega⟩
-  have hc := congrArg (Nat.cast (R := ℝ)) (card_common_link_all hL p)
-  push_cast at hc
-  rw [← hc, add_sub_cancel_right]
-  have h : Finset.univ.filter (fun r ↦ r ≠ p ∧ ¬Disjoint (hypercubicSquares L D p).2.links
-      (hypercubicSquares L D r).2.links) =
-      (Finset.univ.erase p).filter (fun r ↦ ¬Disjoint (hypercubicSquares L D r).2.links
-      (hypercubicSquares L D p).2.links) := by
-    ext r
-    simp [disjoint_comm]
-  rw [h, ← Finset.sum_boole]
-  refine Finset.sum_congr rfl fun q hq ↦ ?_
-  rw [card_inter_links_eq hL, ite_eq_right (Finset.mem_erase.1 hq).1]
-  split_ifs <;> simp_all only [Nat.cast_zero, Nat.cast_one]
-
-theorem diagonalThree_const (hL : 3 ≤ L) (p : PlaquetteIndex L D) (x : ℝ) :
-    diagonalThree (fun _ ↦ -(x : ℂ)) p =
-      (23 / 80 - (8 * D - 12) * (11 / 612)) * x ^ 2 := by
-  simp only [diagonalThree, norm_neg, Complex.norm_real, Real.norm_eq_abs, sq_abs]
-  rw [← Finset.sum_mul, sum_card_inter_links hL]
-  ring
-
-omit [NeZero L] in
-theorem loopCoefficient_const_neg (i : PlaquetteIndex L D × Bool) (x : ℝ) :
-    loopCoefficient (fun _ ↦ -(x : ℂ)) i = -(x : ℂ) := by
-  simp [loopCoefficient]
-
-theorem glueballMatrixThree_const_neg (hL : 3 ≤ L) (a x : ℝ) (i j : PlaquetteIndex L D × Bool) :
-    glueballMatrixThree a (fun _ ↦ -(x : ℂ)) i j =
-      ((if i = j then (23 / 80 - (8 * D - 12) * (11 / 612)) * (x ^ 2 / a)
-        else if i.1 = j.1 then -x + 3 / 80 * (x ^ 2 / a)
-        else -sharedCorrection i j * (x ^ 2 / a) : ℝ) : ℂ) := by
-  rw [glueballMatrixThree, Matrix.of_apply, glueballFormThree, diagonalThree_const hL,
-    loopCoefficient_const_neg, loopCoefficient_const_neg]
-  split_ifs <;> simp only [star_neg, Complex.star_def, Complex.conj_ofReal, div_eq_mul_inv] <;>
-    push_cast <;> ring
 
 theorem glueballMatrixThree_offdiag (hL : 3 ≤ L) {a x : ℝ} (ha : 0 < a) (hx : 0 ≤ x)
     (hxa : x ≤ a) {i j : PlaquetteIndex L D × Bool} (hij : i ≠ j) :

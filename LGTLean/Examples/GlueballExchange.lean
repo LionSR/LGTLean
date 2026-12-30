@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Models.YangMills.PlaquetteExchange
+import LGTLean.Models.YangMills.SquareExchange
 import LGTLean.Examples.GlueballDispersion
 import LGTLean.Models.YangMills.PlaquetteTriples
 import LGTLean.Reduction.GroundStateSectorOn
@@ -27,14 +28,6 @@ noncomputable section
 namespace LGT.YangMills
 
 open MatterSites
-
-/-- Excess over the vacuum denominator for two parallel traversals. -/
-def parallelExchange (N : ℕ) : ℝ :=
-  (4 * fundamentalCasimir (Fin N))⁻¹ / (4 * (N : ℝ) ^ 2 - 9)
-
-/-- Excess over the vacuum denominator for two opposite traversals. -/
-def oppositeExchange (N : ℕ) : ℝ :=
-  (4 * fundamentalCasimir (Fin N))⁻¹ / (2 * (N : ℝ) ^ 2 - 1)
 
 theorem parallelExchange_pos {N : ℕ} (hN : 3 ≤ N) : 0 < parallelExchange N := by
   have : Nontrivial (Fin N) := Fin.nontrivial_iff_two_le.2 (by omega)
@@ -81,12 +74,6 @@ private theorem opposite_channels {N : ℕ} (hN : 3 ≤ N) :
 section Pairs
 
 variable {N L D : ℕ}
-
-/-- The exchange coefficient is supported on common links. It will be
-used only for squares with different underlying plaquettes. -/
-def squareExchange (N : ℕ) (i j : PlaquetteIndex L D × Bool) : ℝ :=
-  ∑ e ∈ (hypercubicSquares L D i.1).2.links ∩ (hypercubicSquares L D j.1).2.links,
-    if squareDirection i e = squareDirection j e then parallelExchange N else oppositeExchange N
 
 theorem squareExchange_nonneg (hN : 3 ≤ N) (i j : PlaquetteIndex L D × Bool) :
     0 ≤ squareExchange N i j := by

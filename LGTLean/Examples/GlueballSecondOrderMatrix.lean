@@ -169,21 +169,6 @@ theorem glueballSecondOrder_const (hL : 3 ≤ L) (β : ℂ) (a : ℝ) (p : Plaqu
   · simp [ha]
   field_simp
 
-omit [NeZero L] in
-/-- The number of common links of two plaquettes. -/
-theorem card_inter_links_eq (hL : 3 ≤ L) (p r : PlaquetteIndex L D) :
-    ((hypercubicSquares L D p).2.links ∩ (hypercubicSquares L D r).2.links).card =
-      if r = p then 4 else if Disjoint (hypercubicSquares L D r).2.links
-        (hypercubicSquares L D p).2.links then 0 else 1 := by
-  have : Fact (1 < L) := ⟨by omega⟩
-  by_cases hr : r = p
-  · rw [hr, Finset.inter_self, card_links_hypercubicSquares, ite_eq_left rfl]
-  · rw [ite_eq_right hr]
-    split_ifs with h
-    · rw [Finset.disjoint_iff_inter_eq_empty.1 h.symm, Finset.card_empty]
-    · exact le_antisymm (card_inter_links_hypercubicSquares_le hL (Ne.symm hr))
-        (Finset.card_pos.2 (Finset.not_disjoint_iff_nonempty_inter.1 fun h' ↦ h h'.symm))
-
 section Band
 
 variable [MeasurableSpace (specialUnitaryGroup (Fin 2) ℂ)]

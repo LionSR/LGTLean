@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Gauge.Lattices.FourLinks
+import LGTLean.Models.YangMills.OrientedGeometry
 import LGTLean.Models.YangMills.PlaquetteSectors
 
 /-!
@@ -95,10 +96,6 @@ variable {G : Type*} [Group G] {n : Type*} [Fintype n] [DecidableEq n] {D₀ : G
   {ι : Type*} {d : ι → Type*} [∀ J, Fintype (d J)] [∀ J, DecidableEq (d J)] {R : IrrepFamily G d}
   {b : Module.Basis (Σ J, d J × d J) ℂ (Space D₀)} {C : ι → ℝ} {o : Σ J, d J × d J} {c : ℝ}
   {L D : ℕ}
-
-/-- The indices of the plaquettes of the torus. -/
-abbrev PlaquetteIndex (L D : ℕ) : Type :=
-  (Fin D → ZMod L) × {μν : Fin D × Fin D // μν.1 < μν.2}
 
 open Classical in
 /-- **The labels of the flux around a plaquette**: `J` on two links, `J'` on the other two, and `O`

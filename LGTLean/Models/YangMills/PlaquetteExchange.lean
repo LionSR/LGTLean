@@ -26,25 +26,6 @@ namespace LGT.YangMills
 
 open MatterSites
 
-section Coefficients
-
-variable {P : Type*}
-
-/-- The coefficient of an oriented Wilson loop. -/
-def loopCoefficient (β : P → ℂ) (i : P × Bool) : ℂ :=
-  if i.2 then star (β i.1) else β i.1
-
-@[simp] theorem loopCoefficient_flipLoop (β : P → ℂ) (i : P × Bool) :
-    loopCoefficient β (flipLoop i) = star (loopCoefficient β i) := by
-  cases h : i.2 <;> simp [flipLoop, loopCoefficient, h]
-
-theorem loopCoefficient_norm (β : P → ℂ) (i : P × Bool) :
-    star (loopCoefficient β i) * loopCoefficient β i = ((‖β i.1‖ ^ 2 : ℝ) : ℂ) := by
-  cases h : i.2 <;>
-    simp [loopCoefficient, h, Complex.conj_mul', Complex.mul_conj']
-
-end Coefficients
-
 variable {G : Type*} [Group G] {n : Type*} [Fintype n] [DecidableEq n] {D₀ : G →* Matrix n n ℂ}
   [TopologicalSpace G] [CompactSpace G] [MeasurableSpace G] [BorelSpace G]
   [IsTopologicalGroup G] {μ : Measure G} [IsProbabilityMeasure μ]

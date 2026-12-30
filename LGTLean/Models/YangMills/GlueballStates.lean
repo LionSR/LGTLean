@@ -5,6 +5,7 @@ Authors: LGTLean contributors
 -/
 import LGTLean.Models.YangMills.GlueballParticle
 import LGTLean.Models.YangMills.LoopStates
+import LGTLean.Models.YangMills.OrientedGeometry
 
 /-!
 # The states of one plaquette on the torus
@@ -26,42 +27,6 @@ namespace LGT
 namespace YangMills
 
 open MatterSites
-
-/-- The pairs of directions of a plaquette in `D` dimensions. -/
-abbrev Directions (D : ℕ) : Type := {μν : Fin D × Fin D // μν.1 < μν.2}
-
-/-- The steps of a plaquette of the torus, in one of the two orientations. -/
-def orientedSteps {L D : ℕ} (p : PlaquetteIndex L D) (r : Bool) :
-    List (((Fin D → ZMod L) × Fin D) × Bool) :=
-  if r then reverseSteps (hypercubicSquares L D p).2.steps else (hypercubicSquares L D p).2.steps
-
-theorem map_fst_reverseSteps {𝔼 : Type*} (l : List (𝔼 × Bool)) :
-    (reverseSteps l).map Prod.fst = (l.map Prod.fst).reverse := by
-  rw [reverseSteps, List.map_reverse, List.map_map]
-  rfl
-
-theorem mem_map_fst_orientedSteps {L D : ℕ} (p : PlaquetteIndex L D) (r : Bool)
-    (e : (Fin D → ZMod L) × Fin D) :
-    e ∈ (orientedSteps p r).map Prod.fst ↔ e ∈ (hypercubicSquares L D p).2.links := by
-  rw [Lattice.Path.mem_links_iff]
-  have h1 : ∀ {x y : Fin D → ZMod L} (q : (hypercubicTorus L D).Path x y),
-      e ∈ q.steps.map Prod.fst ↔ e ∈ q.linkList := fun q ↦ Iff.rfl
-  rw [orientedSteps, ← h1]
-  split_ifs
-  · rw [map_fst_reverseSteps, List.mem_reverse]
-  · rfl
-
-theorem nodup_orientedSteps {L D : ℕ} [Fact (1 < L)] (p : PlaquetteIndex L D) (r : Bool) :
-    ((orientedSteps p r).map Prod.fst).Nodup := by
-  have h1 : ((hypercubicSquares L D p).2.steps.map Prod.fst).Nodup := by
-    refine Lattice.Path.nodup_linkList_of_card (p := (hypercubicSquares L D p).2) ?_
-    rw [card_links_hypercubicSquares]
-    simp [hypercubicSquares, hypercubicPlaquette, Lattice.Path.length]
-  rw [orientedSteps]
-  split_ifs
-  · rw [map_fst_reverseSteps]
-    exact List.nodup_reverse.2 h1
-  · exact h1
 
 variable {G : Type*} [Group G] {n : Type*} [Fintype n] [DecidableEq n] {D₀ : G →* Matrix n n ℂ}
   [TopologicalSpace G] [CompactSpace G] [MeasurableSpace G] [BorelSpace G]
