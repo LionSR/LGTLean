@@ -343,6 +343,7 @@ import LGTLean.Examples.GlueballOrientation
 import LGTLean.Examples.GlueballOrientedBand
 import LGTLean.Examples.GlueballParity
 import LGTLean.Examples.GlueballParityShift
+import LGTLean.Examples.GlueballParitySwitch
 import LGTLean.Examples.GlueballPropagation
 import LGTLean.Examples.GlueballRecurrence
 import LGTLean.Examples.GlueballResolventThree
