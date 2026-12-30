@@ -28,7 +28,9 @@ namespace LGT
 
 variable {Q : Type*} [Fintype Q] [DecidableEq Q]
 
-private theorem contDiff_eval_charpoly :
+/-- Evaluating the characteristic polynomial is analytic in the
+matrix entries and in the spectral parameter jointly. -/
+theorem contDiff_eval_charpoly :
     ContDiff ℂ ω (fun p : (Q → Q → ℂ) × ℂ ↦ (Matrix.of p.1).charpoly.eval p.2) := by
   simp only [Matrix.eval_charpoly, Matrix.det_apply]
   refine ContDiff.sum fun σ _ ↦ ?_
