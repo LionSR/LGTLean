@@ -23,6 +23,11 @@ by taking pointwise minima.
 For rotations shared between just two sites, the worst constrained
 minimum is the maximum of the infimal convolution of the local cost
 with itself. It is attained even when the cheapest split jumps.
+If low sublevels are connected, uniqueness of lifts forces a sum of
+angles at low cost to depend only on the product.
+
+This analytic interface is still evolving with the phase models.
+Move it to QICLean when the support and product constraints stabilize.
 -/
 
 noncomputable section
@@ -275,6 +280,82 @@ theorem PairCover.nonneg (h : PairCover a J) (ha : 0 ≤ a) : 0 ≤ J := by
 
 theorem PairCover.of_bound (h₀ : a 1 = 0) (h : ∀ z, a z ≤ J) : PairCover a J :=
   fun z ↦ ⟨z, 1, mul_one z, by simpa [h₀] using h z⟩
+
+/-- The real lift with a cut at `z`, normalized to vanish at the identity. -/
+def cutAngle (z w : Circle) : ℝ :=
+  (↑(w * (-z)⁻¹) : ℂ).arg - (↑((-z)⁻¹) : ℂ).arg
+
+theorem cutAngle_one (z : Circle) : cutAngle z 1 = 0 := by simp [cutAngle]
+
+theorem exp_cutAngle (z w : Circle) : Circle.exp (cutAngle z w) = w := by
+  rw [cutAngle, Circle.exp_sub, Circle.exp_arg, Circle.exp_arg, mul_div_cancel_right]
+
+theorem continuousAt_cutAngle {z w : Circle} (hw : w ≠ z) : ContinuousAt (cutAngle z) w := by
+  let y := (-z)⁻¹
+  have h : (↑(w * y) : ℂ) ∈ Complex.slitPlane := by
+    refine Complex.mem_slitPlane_iff_arg.mpr ⟨fun he ↦ ?_, Circle.coe_ne_zero _⟩
+    have hp : Circle.exp π = -1 := by simpa using Circle.exp_arg (-1)
+    have h' := Circle.exp_arg (w * y)
+    rw [he, hp] at h'
+    have hm := congrArg (fun u : Circle ↦ u * -z) h'
+    exact hw (by simpa [y] using hm.symm)
+  exact ((Complex.continuousAt_arg h).comp (f := fun t : Circle ↦ (↑(t * y) : ℂ))
+    (continuous_subtypeVal.comp (continuous_id.mul continuous_const)).continuousAt).sub
+    continuousAt_const
+
+private theorem cutAngle_add_on {z t : Circle} {s : Set (Circle × Circle)}
+    (hs : IsPreconnected s) (h₁ : ((1, 1) : Circle × Circle) ∈ s)
+    (he : ∀ w ∈ s, w.1 ≠ z ∧ w.2 ≠ z ∧ w.1 * w.2 ≠ t) :
+    ∀ w ∈ s, cutAngle z w.1 + cutAngle z w.2 = cutAngle t (w.1 * w.2) := by
+  let f (w : Circle × Circle) := cutAngle z w.1 + cutAngle z w.2
+  let g (w : Circle × Circle) := cutAngle t (w.1 * w.2)
+  have hf : ContinuousOn f s := by
+    intro w hw
+    apply ContinuousWithinAt.add
+    · exact (continuousAt_cutAngle (he w hw).1).comp_continuousWithinAt
+        (f := Prod.fst) continuous_fst.continuousWithinAt
+    · exact (continuousAt_cutAngle (he w hw).2.1).comp_continuousWithinAt
+        (f := Prod.snd) continuous_snd.continuousWithinAt
+  have hg : ContinuousOn g s := by
+    intro w hw
+    exact (continuousAt_cutAngle (he w hw).2.2).comp_continuousWithinAt
+      (f := fun u : Circle × Circle ↦ u.1 * u.2)
+      (continuous_fst.mul continuous_snd).continuousWithinAt
+  have hfg : s.EqOn (Circle.exp ∘ f) (Circle.exp ∘ g) := by
+    intro w _
+    simp only [Function.comp_apply, f, g, Circle.exp_add, exp_cutAngle]
+  have h₀' : f (1, 1) = g (1, 1) := by simp [f, g, cutAngle_one]
+  have heq : s.EqOn f g :=
+    Circle.isCoveringMap_exp.eqOn_of_comp_eqOn hs hf hg hfg h₁ h₀'
+  exact fun _ hw ↦ heq hw
+
+/-- At low cost the two lifted phases add to a function of their
+product. The cut for a single phase may differ from the cut for the
+product. This matters for asymmetric costs. -/
+theorem cutAngle_add_of_sublevels (ha : 0 ≤ a) (h₀ : a 1 = 0)
+    (hw : ∀ r, a r < J → IsPreconnected {u | a u ≤ a r})
+    {z t : Circle} (hz : J ≤ a z) (ht : J ≤ pairCost a t)
+    {p q : Circle} (h : a p + a q < J) :
+    cutAngle z p + cutAngle z q = cutAngle t (p * q) := by
+  let s : Set (Circle × Circle) := {u | a u ≤ a p} ×ˢ {v | a v ≤ a q}
+  have hp : a p < J := (le_add_of_nonneg_right (ha q)).trans_lt h
+  have hq : a q < J := (le_add_of_nonneg_left (ha p)).trans_lt h
+  have hs : IsPreconnected s := (hw p hp).prod (hw q hq)
+  have he (w : Circle × Circle) (hw : w ∈ s) :
+      w.1 ≠ z ∧ w.2 ≠ z ∧ w.1 * w.2 ≠ t := by
+    have h₁ : a w.1 ≤ a p := hw.1
+    have h₂ : a w.2 ≤ a q := hw.2
+    refine ⟨fun he ↦ ?_, fun he ↦ ?_, fun he ↦ ?_⟩
+    · rw [he] at h₁
+      exact (h₁.trans_lt hp).not_ge hz
+    · rw [he] at h₂
+      exact (h₂.trans_lt hq).not_ge hz
+    · rw [← he] at ht
+      exact ((add_le_add h₁ h₂).trans_lt h).not_ge (ht.trans (pairCost_le a _ _))
+  have h₁ : ((1, 1) : Circle × Circle) ∈ s :=
+    ⟨h₀.le.trans (ha p), h₀.le.trans (ha q)⟩
+  have hpq : (p, q) ∈ s := ⟨le_refl (a p), le_refl (a q)⟩
+  exact cutAngle_add_on hs h₁ he (p, q) hpq
 
 end Pairs
 

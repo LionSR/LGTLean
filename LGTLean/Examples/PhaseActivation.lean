@@ -4,7 +4,9 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Examples.CircleLangevin
+import LGTLean.Gauge.LatticeIso
 import LGTLean.Gauge.PhaseOscillation
+import LGTLean.Gauge.PhasePair
 
 /-!
 # Exact joint activation laws on growing graphs
@@ -20,6 +22,10 @@ from `Gauge/PhaseRelaxation`. They yield distinct exact activation
 exponents for the jump and derivative forms for strictly convex lifts.
 The results cover any relative growth of coupling and volume, including
 periodic two-dimensional U(1) at any aspect ratio.
+
+For arbitrary connected sublevels the jump barrier is the largest
+minimum two-phase cost under a fixed product constraint. The two cuts,
+for single phases and for products, need not occur at the same point.
 
 For angular motion alone the cut may be placed at any maximum. This
 identifies the barrier with oscillation for arbitrary smooth costs
@@ -124,20 +130,23 @@ theorem PairBarrier.exists_cover (h : PairBarrier a J) (ha : 0 ≤ a) (h₀ : a 
 /-- For any positive tolerance, a regular winding test and a bounded
 set of rotations of low total cost. The jump exponent can be zero
 when only angular motion is under study. -/
-def WindingTests (a : C(Circle, ℝ)) (J D : ℝ) : Prop :=
+def WindingTests (a : C(Circle, ℝ)) (J D : ℝ)
+    (F : Circle → ℝ := fun z ↦ (z : ℂ).arg) : Prop :=
   ∀ ε > 0, ∃ (k : ℕ) (g q : C(Circle, ℝ)) (C : ℝ), 2 ≤ k ∧ 0 < C ∧
-    SlipTest a g q (J - ε) (D - ε) C ∧ Nonempty (PhaseCover a g k ε)
+    SlipTest a g q (J - ε) (D - ε) C F ∧ Nonempty (PhaseCover a g k ε)
 
 theorem PairBarrier.windingTests (h : PairBarrier a J) (ha : 0 ≤ a) (h₀ : a 1 = 0)
     (hd : HasDerivAt (fun t ↦ a (Circle.exp t)) 0 0) : WindingTests a J (a (-1)) :=
   fun _ he ↦ h.exists_cover ha h₀ hd he
 
+variable {F : Circle → ℝ}
+
 /-- A local lift near the identity is enough to build the displacement test. -/
 theorem windingTests_of_local {D : ℝ} (h₀ : a 1 = 0)
     (hd : HasDerivAt (fun t ↦ a (Circle.exp t)) 0 0)
     (h : ∀ ε > 0, ∃ (g q : C(Circle, ℝ)) (C : ℝ), 0 < C ∧
-      SlipTest a g q (J - ε) (D - ε) C ∧ ∀ᶠ t in 𝓝 0, g (Circle.exp t) = t) :
-    WindingTests a J D := by
+      SlipTest a g q (J - ε) (D - ε) C F ∧ ∀ᶠ t in 𝓝 0, g (Circle.exp t) = t) :
+    WindingTests a J D F := by
   intro ε he
   obtain ⟨g, q, C, hC, ht, hg⟩ := h ε he
   obtain ⟨δ, hδ, hδ'⟩ := Metric.eventually_nhds_iff.mp hg
@@ -150,12 +159,13 @@ theorem windingTests_of_local {D : ℝ} (h₀ : a 1 = 0)
   rw [Real.dist_eq, sub_zero]
   exact h.trans_lt hu
 
-/-- Place the cut wherever the energy is high. Away from the identity
-the location is arbitrary and the potential can have several wells.
-Only the angular barrier is used here. -/
-theorem windingTests_of_cut (ha : 0 ≤ a) (h₀ : a 1 = 0)
-    (hd : HasDerivAt (fun t ↦ a (Circle.exp t)) 0 0) (z : Circle) (hz : z ≠ 1) :
-    WindingTests a 0 (a z) := by
+/-- Only the low-cost pair sums need to factor through a product.
+The test itself is regularized in a neighborhood of the one-site cut. -/
+theorem windingTests_of_product (ha : 0 ≤ a) (h₀ : a 1 = 0)
+    (hd : HasDerivAt (fun t ↦ a (Circle.exp t)) 0 0) {z : Circle} (hz : z ≠ 1)
+    (hj : J ≤ a z)
+    (hF : ∀ p q, a p + a q < J → cutAngle z p + cutAngle z q = F (p * q)) :
+    WindingTests a J (a z) F := by
   apply windingTests_of_local h₀ hd
   intro ε he
   let y := (-z)⁻¹
@@ -180,8 +190,12 @@ theorem windingTests_of_cut (ha : 0 ≤ a) (h₀ : a 1 = 0)
   refine ⟨g, q, max ((4 * π) ^ 2) ((2 * ‖q‖) ^ 2), lt_max_of_lt_left (by positivity),
     ⟨?_, ?_, ?_, ?_, ?_⟩, ?_⟩
   · intro p r h
-    exact False.elim ((add_nonneg (show 0 ≤ a p from ha p) (ha r)).not_gt
-      (h.trans (sub_lt_self _ he)))
+    have h' := h.trans_le (sub_le_sub hj le_rfl)
+    have hp := hui p ((le_add_of_nonneg_right (ha r)).trans_lt h')
+    have hr := hui r ((le_add_of_nonneg_left (ha p)).trans_lt h')
+    change charge b (p * y) - charge b y + (charge b (r * y) - charge b y) = _
+    rw [charge_eq hb' _ hp.le, charge_eq hb' _ hr.le, charge_eq hb' _ hy'.le]
+    exact hF p r (h.trans (sub_lt_self _ he))
   · intro p r
     have h := (along_pair hb' (p * y) (r * y)).sub_const (charge b y + charge b y)
     simp only [← sub_add_sub_comm, ← mul_assoc] at h
@@ -216,10 +230,42 @@ theorem windingTests_of_cut (ha : 0 ≤ a) (h₀ : a 1 = 0)
     rw [charge_eq hb' _ hu.le, charge_eq hb' _ hy'.le, arg_mul_of_action_lt hw,
       Circle.arg_exp ht.1 ht.2.le, add_sub_cancel_right]
 
+/-- Place the cut wherever the energy is high, using only the angular barrier. -/
+theorem windingTests_of_cut (ha : 0 ≤ a) (h₀ : a 1 = 0)
+    (hd : HasDerivAt (fun t ↦ a (Circle.exp t)) 0 0) (z : Circle) (hz : z ≠ 1) :
+    WindingTests a 0 (a z) := by
+  refine windingTests_of_product ha h₀ hd hz (ha z) ?_
+  intro p q h
+  exact False.elim ((add_nonneg (show 0 ≤ a p from ha p) (ha q)).not_gt h)
+
+/-- Choose independent cuts at the highest one-phase and two-phase
+costs. The jump obstruction only uses connectedness below the latter. -/
+theorem windingTests_of_sublevels (ha : 0 ≤ a) (h₀ : a 1 = 0)
+    (hd : HasDerivAt (fun t ↦ a (Circle.exp t)) 0 0)
+    (hw : ∀ r, a r < pairHeight a → IsPreconnected {u | a u ≤ a r})
+    {z : Circle} (hz : ∀ y, a y ≤ a z) :
+    ∃ t, WindingTests a (pairHeight a) (a z) (cutAngle t) := by
+  obtain ⟨t, ht⟩ := (pairHeight_max a).1
+  have hJ := pairCover_iff.mp (PairCover.of_bound h₀ hz)
+  have hcut : ∃ w : Circle, w ≠ 1 ∧ a w = a z := by
+    by_cases h : z = 1
+    · refine ⟨-1, ?_, le_antisymm (hz _) ?_⟩
+      · intro he
+        have h' := congrArg (fun u : Circle ↦ (u : ℂ).re) he
+        norm_num at h'
+      · rw [h, h₀]
+        exact ha _
+    exact ⟨z, h, rfl⟩
+  obtain ⟨w, hw', he⟩ := hcut
+  rw [← he] at hJ ⊢
+  exact ⟨t, windingTests_of_product ha h₀ hd hw' hJ fun _ _ h ↦
+    cutAngle_add_of_sublevels ha h₀ hw hJ ht.ge h⟩
+
 /-- A joint estimate, valid even if the number of vertices grows faster
 than every exponential in the coupling. For any fixed slack, the same
 constant works for every admissible graph and every background. -/
-theorem WindingTests.uniform_upper_scaled {D : ℝ} (h : WindingTests a J D) (hε : 0 < ε) :
+theorem WindingTests.uniform_upper_scaled {D : ℝ} (h : WindingTests a J D F)
+    (hε : 0 < ε) :
     ∃ k : ℕ, ∃ C : ℝ, 0 < C ∧
       ∀ {V E : Type*} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E]
         {Λ : LGT.Lattice V E} {r : V} (_ : ∀ v, Λ.Path v r) (_ : k ≤ Fintype.card V)
@@ -376,7 +422,7 @@ private theorem RateInterval.of_bounds {γ D d ε K R Δ : ℝ} (hK : 0 < K)
 /-- Transfer the two geometric upper heights and two winding
 obstructions to all four rates. Different barriers may be used when
 the geometry is sharp for one dynamics alone. -/
-theorem WindingTests.growing_bounds {D J' D' : ℝ} (hu : WindingTests a J' D')
+theorem WindingTests.growing_bounds {D J' D' : ℝ} (hu : WindingTests a J' D' F)
     (hl : Lattice.PhaseBarriers a J D) (h₀ : a 1 = 0)
     (ha' : HasDerivAt (fun t ↦ a (Circle.exp t)) 0 0)
     (ν : Measure Circle) [ν.IsHaarMeasure] [IsProbabilityMeasure ν]
@@ -434,7 +480,7 @@ theorem WindingTests.growing_bounds {D J' D' : ℝ} (hu : WindingTests a J' D')
       (le_trans (le_mul_of_one_le_left (lt_of_lt_of_le (by positivity) h₄l).le one_le_two) h₄u)⟩
 
 /-- Matching geometric heights and winding barriers give exact rates. -/
-theorem WindingTests.tendsto_log_growing_rates {D : ℝ} (hu : WindingTests a J D)
+theorem WindingTests.tendsto_log_growing_rates {D : ℝ} (hu : WindingTests a J D F)
     (hl : Lattice.PhaseBarriers a J D) (h₀ : a 1 = 0)
     (ha' : HasDerivAt (fun t ↦ a (Circle.exp t)) 0 0)
     (ν : Measure Circle) [ν.IsHaarMeasure] [IsProbabilityMeasure ν]
@@ -462,6 +508,125 @@ theorem WindingTests.tendsto_log_growing_rates {D : ℝ} (hu : WindingTests a J 
     RateInterval.tendsto_log hb fun _ he ↦ (H _ he).mono fun _ h ↦ h.2.1,
     RateInterval.tendsto_log hb fun _ he ↦ (H _ he).mono fun _ h ↦ h.2.2.1,
     RateInterval.tendsto_log hb fun _ he ↦ (H _ he).mono fun _ h ↦ h.2.2.2⟩
+
+/-- **Joint activation for arbitrary single-well costs.** A local cost
+with connected sublevels, vanishing to first order at the identity,
+has jump exponent given by the worst constrained pair minimum. The
+angular exponent is the full height. The background and the relative
+growth of volume and coupling are unrestricted. -/
+theorem SingleWell.tendsto_log_growing_rates (h : SingleWell a)
+    (ha : 0 ≤ a) (h₀ : a 1 = 0) (ha' : HasDerivAt (fun t ↦ a (Circle.exp t)) 0 0)
+    {z : Circle} (hz : ∀ y, a y ≤ a z)
+    (ν : Measure Circle) [ν.IsHaarMeasure] [IsProbabilityMeasure ν]
+    {V E : ι → Type*} [∀ i, Fintype (V i)] [∀ i, DecidableEq (V i)]
+    [∀ i, Fintype (E i)] [∀ i, DecidableEq (E i)]
+    {Λ : ∀ i, LGT.Lattice (V i) (E i)} {Q : ∀ i, V i → Circle}
+    {W : ∀ i, Weight (E i) Circle} {S : ∀ i, Set C(E i → Circle, ℝ)}
+    (hb : Tendsto β l atTop) (hn : Tendsto (fun i ↦ Fintype.card (V i)) l atTop)
+    (hp : ∀ᶠ i in l, ∃ r, ∀ v, Nonempty ((Λ i).Path v r))
+    (hdeg : ∀ᶠ i in l, ∀ v, (Λ i).linkDegree univ v ≤ d i)
+    (hd : Tendsto (fun i ↦ log ((d i : ℝ) + 1) / β i) l (𝓝 0))
+    (hB : Tendsto (fun i ↦ log (b i) / β i) l (𝓝 0))
+    (hw : ∀ᶠ i in l, ∃ w, ∃ h : PhaseBounds a w (β i) (b i),
+      W i = h.density (Λ i) (Q i))
+    {θ : ℝ} (hθ : 0 ≤ θ) (hS : ∀ᶠ i in l, fiberTests ((Λ i).phaseField (Q i)) ⊆ S i)
+    (hs : ∀ᶠ i in l, ∀ g ∈ S i, ∀ c, ContinuousMap.const _ c + g ∈ S i) :
+    let j := 𝓝 (-pairHeight a)
+    let g := 𝓝 (-a z)
+    Tendsto (fun i ↦ log ((W i).gapL2 (fun _ ↦ ν)) / β i) l j ∧
+    Tendsto (fun i ↦ log ((W i).entropyRate (fun _ ↦ ν) univ θ) / β i) l j ∧
+    Tendsto (fun i ↦ log ((W i).gradientGap ν (S i)) / β i) l g ∧
+    Tendsto (fun i ↦ log ((W i).gradientEntropyRate ν (S i)) / β i) l g := by
+  obtain ⟨_, hu⟩ := windingTests_of_sublevels ha h₀ ha' (fun r _ ↦ h r) hz
+  exact hu.tendsto_log_growing_rates (Lattice.phaseBarriers_of_singleWell h ha hz)
+    h₀ ha' ν hb hn hp hdeg hd hB hw hθ hS hs
+
+private theorem reverse_path {V E : Type*} {Γ : LGT.Lattice V E} {x y : V}
+    (p : Γ.Path x y) : Nonempty (Γ.reverse.Path x y) := by
+  induction p with
+  | nil x => exact ⟨.nil x⟩
+  | forward e _ ih => exact ⟨.backward e ih.some⟩
+  | backward e _ ih => exact ⟨.forward e ih.some⟩
+
+private theorem reverse_phase {M N : ℕ} [NeZero M] [NeZero N]
+    (x : (ZMod M × ZMod N) × Bool → Circle) (v : ZMod M × ZMod N) :
+    (dualTorus M N).reverse.phaseField 1 x v = (rectangularPlaquette v).holonomy x := by
+  have he : (dualTorus M N).reverse.circleDivergence v x =
+      ((dualTorus M N).circleDivergence v x)⁻¹ := by
+    rw [Lattice.circleDivergence_eq, Lattice.circleDivergence_eq, inv_div]
+    rfl
+  rw [Lattice.phaseField, Pi.one_apply, one_mul, he, dualTorus_divergence, inv_inv]
+
+/-- Transfer matching barriers to periodic gauge theory. Reversing the
+dual links makes the divergence the plaquette itself, so the local
+cost may distinguish a holonomy from its inverse. -/
+theorem WindingTests.tendsto_log_growing_torus_rates {D : ℝ} (hu : WindingTests a J D F)
+    (hl : Lattice.PhaseBarriers a J D) (h₀ : a 1 = 0)
+    (ha' : HasDerivAt (fun t ↦ a (Circle.exp t)) 0 0)
+    (ν : Measure Circle) [ν.IsHaarMeasure] [IsProbabilityMeasure ν]
+    {M N : ι → ℕ} [∀ i, NeZero (M i)] [∀ i, NeZero (N i)]
+    {W : ∀ i, Weight ((ZMod (M i) × ZMod (N i)) × Bool) Circle}
+    {S : ∀ i, Set C((ZMod (M i) × ZMod (N i)) × Bool → Circle, ℝ)}
+    (hb : Tendsto β l atTop) (hn : Tendsto (fun i ↦ M i * N i) l atTop)
+    (hB : Tendsto (fun i ↦ log (b i) / β i) l (𝓝 0))
+    (hw : ∀ᶠ i in l, ∃ w, PhaseBounds a w (β i) (b i) ∧
+      ∀ x, (W i).val x = torusWeight w x)
+    {θ : ℝ} (hθ : 0 ≤ θ) (hS : ∀ᶠ i in l, gaugeInvariant (M i) (N i) ⊆ S i)
+    (hs : ∀ᶠ i in l, ∀ g ∈ S i, ∀ c, ContinuousMap.const _ c + g ∈ S i) :
+    let j := 𝓝 (-J)
+    let g := 𝓝 (-D)
+    Tendsto (fun i ↦ log ((W i).gapL2 (fun _ ↦ ν)) / β i) l j ∧
+    Tendsto (fun i ↦ log ((W i).entropyRate (fun _ ↦ ν) univ θ) / β i) l j ∧
+    Tendsto (fun i ↦ log ((W i).gradientGap ν (S i)) / β i) l g ∧
+    Tendsto (fun i ↦ log ((W i).gradientEntropyRate ν (S i)) / β i) l g := by
+  refine hu.tendsto_log_growing_rates hl h₀ ha' ν
+    (Λ := fun i ↦ (dualTorus (M i) (N i)).reverse) (Q := fun _ ↦ 1) (W := W)
+    (d := fun _ ↦ 4) hb ?_ (.of_forall fun _ ↦ ⟨0, fun v ↦ reverse_path
+      (dualTorus_connected v).some⟩) ?_ (hb.const_div_atTop _) hB ?_ hθ ?_ hs
+  · simpa only [Fintype.card_prod, ZMod.card] using hn
+  · refine .of_forall fun _ v ↦ ?_
+    rw [Lattice.linkDegree, Lattice.reverse_src, Lattice.reverse_dst, add_comm]
+    exact (dualTorus_linkDegree v).le
+  · filter_upwards [hw] with i hi
+    obtain ⟨w, h, hx⟩ := hi
+    refine ⟨w, h, Weight.ext ?_⟩
+    ext x
+    simp only [hx, torusWeight, PhaseBounds.density, Lattice.phaseWeight,
+      ContinuousMap.coe_mk, reverse_phase]
+  · filter_upwards [hS] with i hi
+    intro f hf
+    apply hi
+    intro k x
+    apply hf
+    funext v
+    simp only [reverse_phase, GroupElement.holonomy_gaugeAct, mul_comm (k v),
+      mul_inv_cancel_right]
+
+/-- **Periodic U(1), with no reflection symmetry of the action.**
+The two heights are the worst constrained pair minimum and the
+one-site maximum. Only the number of plaquettes needs to diverge. -/
+theorem SingleWell.tendsto_log_growing_torus_rates (h : SingleWell a)
+    (ha : 0 ≤ a) (h₀ : a 1 = 0) (ha' : HasDerivAt (fun t ↦ a (Circle.exp t)) 0 0)
+    {z : Circle} (hz : ∀ y, a y ≤ a z)
+    (ν : Measure Circle) [ν.IsHaarMeasure] [IsProbabilityMeasure ν]
+    {M N : ι → ℕ} [∀ i, NeZero (M i)] [∀ i, NeZero (N i)]
+    {W : ∀ i, Weight ((ZMod (M i) × ZMod (N i)) × Bool) Circle}
+    {S : ∀ i, Set C((ZMod (M i) × ZMod (N i)) × Bool → Circle, ℝ)}
+    (hb : Tendsto β l atTop) (hn : Tendsto (fun i ↦ M i * N i) l atTop)
+    (hB : Tendsto (fun i ↦ log (b i) / β i) l (𝓝 0))
+    (hw : ∀ᶠ i in l, ∃ w, PhaseBounds a w (β i) (b i) ∧
+      ∀ x, (W i).val x = torusWeight w x)
+    {θ : ℝ} (hθ : 0 ≤ θ) (hS : ∀ᶠ i in l, gaugeInvariant (M i) (N i) ⊆ S i)
+    (hs : ∀ᶠ i in l, ∀ g ∈ S i, ∀ c, ContinuousMap.const _ c + g ∈ S i) :
+    let j := 𝓝 (-pairHeight a)
+    let g := 𝓝 (-a z)
+    Tendsto (fun i ↦ log ((W i).gapL2 (fun _ ↦ ν)) / β i) l j ∧
+    Tendsto (fun i ↦ log ((W i).entropyRate (fun _ ↦ ν) univ θ) / β i) l j ∧
+    Tendsto (fun i ↦ log ((W i).gradientGap ν (S i)) / β i) l g ∧
+    Tendsto (fun i ↦ log ((W i).gradientEntropyRate ν (S i)) / β i) l g := by
+  obtain ⟨_, hu⟩ := windingTests_of_sublevels ha h₀ ha' (fun r _ ↦ h r) hz
+  exact hu.tendsto_log_growing_torus_rates (Lattice.phaseBarriers_of_singleWell h ha hz)
+    h₀ ha' ν hb hn hB hw hθ hS hs
 
 /-- **Angular activation is exactly the oscillation.** For all
 continuously differentiable periodic costs, their finite minima, or
@@ -691,25 +856,11 @@ theorem tendsto_log_growing_torus_rates
     Tendsto (fun i ↦ log ((W i).entropyRate (fun _ ↦ ν) univ θ) / β i) l j ∧
     Tendsto (fun i ↦ log ((W i).gradientGap ν (S i)) / β i) l g ∧
     Tendsto (fun i ↦ log ((W i).gradientEntropyRate ν (S i)) / β i) l g := by
-  refine hf.tendsto_log_growing_rates h₀ hf' ν
-    (Λ := fun i ↦ dualTorus (M i) (N i)) (Q := fun _ ↦ 1) (W := W) (d := fun _ ↦ 4)
-    hb ?_ (.of_forall fun _ ↦ ⟨0, dualTorus_connected⟩)
-    (.of_forall fun _ v ↦ (dualTorus_linkDegree v).le) (hb.const_div_atTop _) hB ?_ hθ
-    (hS.mono fun _ hi ↦ (phaseTests_subset_gaugeInvariant 1).trans hi) hs
-  · simpa only [Fintype.card_prod, ZMod.card] using hn
-  filter_upwards [hw] with i hi
-  obtain ⟨w, h, hx⟩ := hi
-  have hi : PhaseBounds hf.action (fun z ↦ w z⁻¹) (β i) (b i) := by
-    refine ⟨h.continuous.comp continuous_inv, h.nonneg, h.coupling, h.one_le, fun z ↦ ?_⟩
-    have hz : hf.action z⁻¹ = hf.action z := by
-      change phaseCost f z⁻¹ = phaseCost f z
-      simp [phaseCost]
-    simpa only [hz] using h.bounds z⁻¹
-  refine ⟨_, hi, Weight.ext ?_⟩
-  ext x
-  rw [hx]
-  simp only [torusWeight, PhaseBounds.density, Lattice.phaseWeight, ContinuousMap.coe_mk,
-    Lattice.phaseField, Pi.one_apply, one_mul, dualTorus_divergence, inv_inv]
+  have hu := hf.pairBarrier.windingTests (hf.action_nonneg h₀)
+    (hf.action_one.trans h₀) (hf.action_deriv hf')
+  rw [hf.action_neg_one] at hu
+  exact hu.tendsto_log_growing_torus_rates (Lattice.phaseBarriers_convex hf h₀ hf')
+    (hf.action_one.trans h₀) (hf.action_deriv hf') ν hb hn hB hw hθ hS hs
 
 end ConvexPhase
 
