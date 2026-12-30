@@ -141,10 +141,16 @@ tasks:
       (LGT.YangMills.IsLinkBasis.IsInfiniteBlochMatrix.exists_rest_bounds_of_sign), and lifting of a signed rest
       eigenvector to a physical torus eigenstate realizing the variational mass gap (LGT.restVector,
       LGT.YangMills.IsLinkBasis.IsCovariantBand.isLeast_of_signed_rest) with exact absolute charge-conjugation
-      eigenvalue on every torus L >= 5 (-1 for D = 2, N >= 5 and +1 for N = 3, N = 4, and all D >= 3, fixing the
-      vacuum: LGT.YangMills.exists_glueball_charge, LGT.YangMills.IsLinkBasis.IsTorusMassPair,
-      LGT.YangMills.IsLinkBasis.IsCovariantBand.charge_eq_reverse; existence on the torus without asserting
-      uniqueness or an infinite-volume charge eigenvector), assembling the unified
+      eigenvalue and uniform spectral isolation on every torus L >= 5 (-1 for D = 2, N >= 5 and +1 for N = 3,
+      N = 4, and all D >= 3, fixing the vacuum; the first physical excitation spans a unique line, with excess
+      energy on {Omega, phi}^perp having infimum between A x^2/(a L^2) and B x^2/(a L^2) and every opposite-parity
+      physical state orthogonal to Omega having excess energy at least A x^2/a uniformly in L >= 5:
+      LGT.YangMills.exists_isolated_glueball_charge, LGT.YangMills.exists_glueball_charge,
+      LGT.YangMills.IsLinkBasis.HasTorusExcitationBounds, LGT.YangMills.IsLinkBasis.IsTorusMassPair,
+      LGT.YangMills.IsLinkBasis.IsCovariantBand.charge_eq_reverse; without asserting infinite-volume normalizability
+      or a matching upper bound in the opposite parity; signed/unsigned square incidence matrices and cycle identity
+      for constant odd modes in LGT.YangMills.squareIncidence, LGT.YangMills.squareIncidence_mulVec_const),
+      assembling the unified
       infinite-volume glueball mass formula and quadratic rest minimum for every SU(N) with N >= 3 and D >= 2
       (LGT.YangMills.exists_oriented_mass_at_rest, LGT.YangMills.exists_glueball_mass,
       LGT.YangMills.IsLinkBasis.IsCovariantBand.mass_oriented): at uniform real coupling -x (x > 0 for N = 3,
