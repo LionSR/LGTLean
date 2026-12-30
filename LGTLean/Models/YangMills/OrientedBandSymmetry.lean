@@ -44,7 +44,8 @@ def axisOrientedPair (σ : Equiv.Perm (Fin D)) : Equiv.Perm (Directions D × Boo
   (Equiv.prodCongrRight (axisSign σ)).trans ((axisDirections σ).prodCongr (Equiv.refl _))
 
 omit [NeZero L] in
-private theorem oriented_axes_steps (σ : Equiv.Perm (Fin D)) (p : PlaquetteIndex L D) (s : Bool) :
+/-- The order of the image axes determines the orientation of the image loop. -/
+theorem oriented_axes_steps (σ : Equiv.Perm (Fin D)) (p : PlaquetteIndex L D) (s : Bool) :
     (orientedSteps p s).map (Prod.map (axisLinks L σ) id) =
       orientedSteps (axisPlaquettes L σ p) (axisSign σ p.2 s) := by
   by_cases h : σ p.2.val.1 < σ p.2.val.2

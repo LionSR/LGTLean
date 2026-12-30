@@ -2462,6 +2462,7 @@ import LGTLean.Models.YangMills.PhysicalProjection
 import LGTLean.Models.YangMills.PhysicalSpace
 import LGTLean.Models.YangMills.PlanarConfinement
 import LGTLean.Models.YangMills.PlaquetteContractions
+import LGTLean.Models.YangMills.PlaquetteCovariance
 import LGTLean.Models.YangMills.PlaquetteCover
 import LGTLean.Models.YangMills.PlaquetteCut
 import LGTLean.Models.YangMills.PlaquetteExchange
@@ -2550,6 +2551,7 @@ import LGTLean.Models.YangMills.TorusGaugeInvariance
 import LGTLean.Models.YangMills.TorusHalves
 import LGTLean.Models.YangMills.TorusMassPair
 import LGTLean.Models.YangMills.TorusParityMinima
+import LGTLean.Models.YangMills.TorusProbeSymmetry
 import LGTLean.Models.YangMills.TorusStaggeredSigns
 import LGTLean.Models.YangMills.TorusString
 import LGTLean.Models.YangMills.TorusTranslations
@@ -3860,6 +3862,7 @@ import LGTLean.Net.ThreeRegions.Remote
 import LGTLean.Net.ThreeRegions.Supported
 import LGTLean.Net.ThreeRegions.Triangle
 import LGTLean.Net.ThreeRegions.Witness
+import LGTLean.Net.TimeCorrelation
 import LGTLean.Net.TimeDecay
 import LGTLean.Net.TimeTwist
 import LGTLean.Net.TorusBoundary
