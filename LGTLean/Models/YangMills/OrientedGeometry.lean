@@ -110,7 +110,7 @@ theorem squareDirection_of_mem [Fact (1 < L)] {p : PlaquetteIndex L D} {s v : Bo
   exact (mem_map_fst_orientedSteps p s e).1 (List.mem_map.2 ⟨(e, v), h, rfl⟩)
 
 /-- The number of common links of two plaquettes. -/
-theorem card_inter_links_eq (hL : 3 ≤ L) (p r : PlaquetteIndex L D) :
+theorem card_inter_links_eq {D L : ℕ} (hL : 3 ≤ L) (p r : PlaquetteIndex L D) :
     ((hypercubicSquares L D p).2.links ∩ (hypercubicSquares L D r).2.links).card =
       if r = p then 4 else if Disjoint (hypercubicSquares L D r).2.links
         (hypercubicSquares L D p).2.links then 0 else 1 := by

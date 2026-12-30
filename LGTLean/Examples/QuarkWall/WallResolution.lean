@@ -66,8 +66,8 @@ theorem wallLeakage_le_two_mul {ρ J₂ g ε : ℝ} {m p : ℕ} (hg : 0 < g)
 /-- Inside either open wall interval, a narrow band of width `ε g`, separated from the
 other energies by a threshold `(1-ε) g` above its lower bound, carries the individual wall
 profiles. Only the small relative error `ρ` and the fixed degree enter the choice of
-the coupling constants. -/
-theorem exists_wall_profiles {G : Type*} [Group G] {n : Type*} [Fintype n] [LinearOrder n]
+the coupling constants. The error keeps the actual width divided by the gap. -/
+theorem exists_wall_profiles_leakage {G : Type*} [Group G] {n : Type*} [Fintype n] [LinearOrder n]
     [Nonempty n] {D : G →* Matrix n n ℂ} {κ ι : Type*} [Fintype ι] [DecidableEq ι]
     [TopologicalSpace G] [CompactSpace G] [MeasurableSpace G] [BorelSpace G]
     [IsTopologicalGroup G] {μ : Measure G} [IsProbabilityMeasure μ] [μ.IsMulLeftInvariant]
@@ -263,5 +263,61 @@ theorem exists_wall_profiles {G : Type*} [Group G] {n : Type*} [Fintype n] [Line
     fun y hy hf h0 ↦ (mul_le_mul_of_nonneg_right (by linarith) (sq_nonneg _)).trans
       (hE'.gap y hy hf h0)⟩, fun i ↦ ((hUF F hFc hFf).2 _ (hΨF i)).2, φ,
     numberProfile_of_filling hφ⟩
+
+/-- **Width-only version of `exists_wall_profiles_leakage`.** The same
+basis works with additive error `6 ε` independently of the volume and
+the energy scales in `wallLeakage`. -/
+theorem exists_wall_profiles {G : Type*} [Group G] {n : Type*} [Fintype n] [LinearOrder n]
+    [Nonempty n] {D : G →* Matrix n n ℂ} {κ ι : Type*} [Fintype ι] [DecidableEq ι]
+    [TopologicalSpace G] [CompactSpace G] [MeasurableSpace G] [BorelSpace G]
+    [IsTopologicalGroup G] {μ : Measure G} [IsProbabilityMeasure μ] [μ.IsMulLeftInvariant]
+    {hD : Continuous D} {hU : ∀ g, D g ∈ Matrix.unitaryGroup n ℂ}
+    {T : ι → lieAlgebra D} (hT : IsColourBasis T) {b : Module.Basis κ ℂ (Space D)} {ev : κ → ℝ}
+    {o : κ} {c : ℝ} (hc : 0 ≤ c)
+    (hb : IsLinkBasis μ hD hU T b ev o c) {f : κ → ℕ}
+    (hUl : IsUnitaryLink b f (linkU D) (linkUrev D))
+    (hdet : ∀ g, (D g).det = 1) {z₀ : G} {ζ : ℂ} (hζ : IsPrimitiveRoot ζ (Fintype.card n))
+    (hz₀ : D z₀ = ζ • 1) (hN : 3 ≤ Fintype.card n) (q : ℕ) {ρ : ℝ} (hρ : 0 < ρ) :
+    ∃ a₁ c₀ : ℝ, 0 < a₁ ∧ 0 ≤ c₀ ∧ a₁ ≤ 1 / 10 ^ 4 ∧ ∀ {V E P : Type*} [DecidableEq V]
+      [DecidableEq E] [Fintype V] [Fintype E] [Fintype P] [IsEmpty P] {Λ : Lattice V E}
+      {u : Bool → E → κ → ℝ} {plaq : P → Σ x : V, Λ.Path x x} {β : P → ℂ} {t : E → ℂ}
+      {Ji m₀ a₀ C J : ℝ} {s : V → Bool} (r : V ↪ ℕ)
+      (hm : IsFreeModel o u Ji m₀ s a₀ C ev n T Λ J),
+      (∀ g e x, Commute (diagonalEnd b fun k ↦ (u g e k : ℂ)) (leftHom D x) ∧
+        Commute (diagonalEnd b fun k ↦ (u g e k : ℂ)) (rightHom D x)) →
+      (∀ v, (Finset.univ.filter fun e ↦ Λ.src e = v ∨ Λ.dst e = v).card ≤ q) →
+      ∀ {σV : Equiv.Perm V} {σE : Equiv.Perm E} {σP : Equiv.Perm P} {e₁ e₂ : V → E},
+      MatterLattice.IsLatticeSymmetry Λ plaq σV σE σP → IsWallRing Λ s σV e₁ e₂ →
+      (∀ g e k, u g (σE e) k = u g e k) → (∀ e, t (σE e) = t e) →
+      ∀ {τ : Finset (E ⊕ V) → ℝ} {a : ℝ},
+      IsBoundedFamily (freeEnergy o u s m₀ Ji) freeSupport J (freeSpace b Λ o u Ji m₀ s r)
+        (∑ i, couplingFamily b Λ plaq β t r i) τ → HasWeight c₀ τ a → 0 ≤ a → a ≤ a₁ →
+      ∀ {ξ J₂ h W e₀ : ℝ}, Fintype.card n * |ξ| ≤ a₁ * J → 0 < J₂ → J₂ ≤ a₁ * J →
+      J₂ = min (h / 2) (W - h / 2) → a ^ 5 * J ≤ a₁ * J₂ →
+      (∀ ν : V → Bool, fillingEnergy b plaq β t r hm ν - ξ * (Fintype.card n * fullNumber s ν) =
+        e₀ + ∑ z, if s z = true then wallValue h W (fullNeighbours Λ s ν z) else 0) →
+      ∀ {ε g : ℝ} {M : ℕ} {p : {v // s v = false} → V → Bool},
+      IsOneWallFamily Λ s σV h W g M p → 0 < Fintype.card {v // s v = false} →
+      0 < g → J₂ + g ≤ J → ρ ≤ ε → ε < 1 / 2 →
+      2 * ρ * J₂ + 2 * (3 * J₂ * Fintype.card (E ⊕ V) *
+        Real.exp (-(1 / 2 * Fintype.card {v // s v = false}))) ≤ ε * g →
+      ∃ (Ψ : {v // s v = false} → ConfigL2 (E ⊕ V) (κ × Finset n))
+        (E' : {v // s v = false} → ℝ) (E₀ : ℝ),
+        IsGappedGroundSpaceOn
+          (physicalSubspace b (FermionFock.basis n) Λ (fun _ : V ↦ FermionFock.matter D) o ∅)
+          (fun x ↦ ∑ i, freeEnergy o u s m₀ Ji i x - ξ * (totalNumber Finset.card x : ℕ))
+          (∑ i, quarkTerm b Λ plaq β t r i) Ψ E' E₀ (ε * g) ((1 - ε) * g) ∧
+        (∀ i, Ψ i ∈ numberSubspace κ V E (Finset.card : Finset n → ℕ) (Fintype.card n * M)) ∧
+        ∃ φ, IsNumberProfile (occupationTable (Fintype.card n) s p) Ψ φ (2 * ρ) (3 * (2 * ε)) := by
+  obtain ⟨a₁, c₀, ha₁, hc₀, ha₁', H⟩ :=
+    exists_wall_profiles_leakage hT hc hb hUl hdet hζ hz₀ hN q hρ
+  refine ⟨a₁, c₀, ha₁, hc₀, ha₁', ?_⟩
+  intro V E P _ _ _ _ _ _ Λ u plaq β t Ji m₀ a₀ C J s r hm htr hq σV σE σP e₁ e₂ hσ hR hu ht
+    τ a hTb hτ ha0 ha ξ J₂ h W e₀ hξ hj hj' hjm hw hΦ ε g M p hp hn₀ hg hgg hρε hε hwidth
+  obtain ⟨Ψ, E', E₀, hΨ, hmem, φ, hφ⟩ :=
+    H r hm htr hq hσ hR hu ht hTb hτ ha0 ha hξ hj hj' hjm hw hΦ hp hn₀ hg hgg hρε hε hwidth
+  exact ⟨Ψ, E', E₀, hΨ, hmem, φ, hφ.mono le_rfl
+    (mul_le_mul_of_nonneg_left (wallLeakage_le_two_mul hg (hρ.le.trans hρε) hρε hε hwidth)
+      (by norm_num))⟩
 
 end LGT.YangMills.MatterSites

@@ -49,6 +49,12 @@ def neighbourConstant (D : ℕ) : ℝ := max 1 (D / 4)
 theorem one_le_neighbourConstant (D : ℕ) : 1 ≤ neighbourConstant D :=
   le_max_left _ _
 
+/-- In dimensions up to and including four the comparison introduces
+no additional factor in the sufficient smallness condition. -/
+theorem neighbourConstant_eq_one_iff (D : ℕ) : neighbourConstant D = 1 ↔ D ≤ 4 := by
+  rw [neighbourConstant, max_eq_left_iff, div_le_iff₀ (by norm_num : (0 : ℝ) < 4), one_mul]
+  norm_cast
+
 /-- The constant of the contribution of the third order. -/
 def tailConstant (D : ℕ) : ℝ :=
   2 * distanceSum D (1 / 4) + 32 / (1 / 4) ^ 2 * D * Fintype.card (Directions D) *

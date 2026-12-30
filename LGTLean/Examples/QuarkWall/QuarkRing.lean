@@ -100,9 +100,10 @@ theorem IsQuarkLinkBasis.exists_resolved_ring (hN : 3 ≤ N) (hT : IsColourBasis
   have hρε : ρ ≤ ε := by nlinarith
   have hρ₂ : ρ ≤ 1 / 8 := by nlinarith
   have hρ : 0 < ρ := by unfold ρ; positivity
-  obtain ⟨a, c₀, ha, hc, ha1, H⟩ := exists_wall_profiles hT hC.le hb hUl
-    (fun g ↦ (Matrix.mem_specialUnitaryGroup_iff.1 g.property).2) hζ' hz₀
-    (by rwa [Fintype.card_fin]) (2 * 1) hρ
+  obtain ⟨a, c₀, ha, hc, ha1, H⟩ :=
+    exists_wall_profiles_leakage hT hC.le hb hUl
+      (fun g ↦ (Matrix.mem_specialUnitaryGroup_iff.1 g.property).2) hζ' hz₀
+      (by rwa [Fintype.card_fin]) (2 * 1) hρ
   have hn : (1 : ℝ) ≤ N := by exact_mod_cast (by omega : 1 ≤ N)
   have hn' : 0 < (N : ℝ) := by linarith
   have hK : 0 < couplingConstant N 1 4 :=
