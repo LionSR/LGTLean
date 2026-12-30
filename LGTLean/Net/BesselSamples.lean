@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Net.OrbitLaw
+import LGTLean.Net.OrbitRate
 
 /-!
 # A finite-time lower bound for arbitrary spectral measures

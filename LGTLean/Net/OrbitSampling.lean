@@ -3,13 +3,13 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
-import LGTLean.Net.IntervalPacket
+import LGTLean.Net.EnergySamples
 import Mathlib.MeasureTheory.Measure.CharacteristicFunction.TaylorExpansion
 
 /-!
 # Approximation by a finite interval of samples
 
-All times in `[0,T]` can be handled by the orthogonal samples there
+All times in `[0,T]` can be handled by equally spaced samples
 with a bounded number of extra grid points at either end. The number
 of extra points can depend on the accuracy. First approximate phases
 on one compact period, then translate that approximation to each period.
@@ -22,50 +22,55 @@ noncomputable section
 
 namespace ManyBody.UnitaryFlow
 
-section Phase
+variable {K : Type*} [NormedAddCommGroup K] [InnerProductSpace ℂ K]
+  {a w : ℝ} {μ : Measure ℝ} [IsFiniteMeasure μ]
 
-variable (a w : ℝ) [hw : Fact (0 < w)]
-
-theorem continuous_intervalWave : Continuous (intervalWave a w) := by
-  have := intervalLaw_probability a hw.out
-  have h (s t : ℝ) :
-      ‖intervalWave a w s - intervalWave a w t‖ ^ 2 =
-        2 - 2 * (charFun (intervalLaw a w) (s - t)).re := by
-    have hu (u : ℝ) : ‖intervalWave a w u‖ ^ 2 = 1 := by
-      have hh := congrArg Complex.re (inner_intervalWave a w u u)
-      rw [inner_self_eq_norm_sq_to_K, RCLike.ofReal_eq_complex_ofReal, ← Complex.ofReal_pow,
-        Complex.ofReal_re, sub_self, charFun_zero] at hh
-      exact hh.trans (by simp)
-    rw [norm_sub_sq (𝕜 := ℂ), hu, hu, inner_intervalWave, RCLike.re_to_complex]
+theorem continuous_of_energyLaw {y : ℝ → K}
+    (hy : ∀ s t, ⟪y s, y t⟫_ℂ = charFun μ (s - t)) : Continuous y := by
+  have h (s t : ℝ) : ‖y s - y t‖ ^ 2 = 2 * μ.real univ - 2 * (charFun μ (s - t)).re := by
+    have hu (u : ℝ) : ‖y u‖ ^ 2 = μ.real univ := by
+      rw [norm_sq_eq_re_inner (𝕜 := ℂ), hy, sub_self, charFun_zero]
+      rfl
+    rw [norm_sub_sq (𝕜 := ℂ), hu, hu, hy, RCLike.re_to_complex]
     ring
   rw [continuous_iff_continuousAt]
   intro t
   change Tendsto _ _ _
   rw [tendsto_iff_norm_sub_tendsto_zero]
-  have hc : Continuous (fun s ↦ ‖intervalWave a w s - intervalWave a w t‖ ^ 2) := by
+  have hc : Continuous (fun s ↦ ‖y s - y t‖ ^ 2) := by
     simp_rw [h]
-    have he := continuous_charFun (μ := intervalLaw a w)
+    have he := continuous_charFun (μ := μ)
     fun_prop
   simpa [Real.sqrt_sq (norm_nonneg _)] using hc.sqrt.continuousAt (x := t) |>.tendsto
 
-private theorem finite_interval_approximation {ε : ℝ} (hε : 0 < ε) :
+theorem continuous_intervalWave (a w : ℝ) [hw : Fact (0 < w)] :
+    Continuous (intervalWave a w) := by
+  have := intervalLaw_probability a hw.out
+  exact continuous_of_energyLaw (inner_intervalWave a w)
+
+private theorem finite_interval_approximation (hw : 0 < w)
+    (hμ : ∀ᵐ e ∂μ, e ∈ Ico a (a + w)) {ε : ℝ} (hε : 0 < ε) :
     ∃ B : ℤ, ∀ t ∈ Icc 0 (2 * π / w), ∃ (s : Finset ℤ) (c : ℤ → ℂ),
       (∀ i ∈ s, |i| ≤ B) ∧
-        ‖intervalWave a w t - ∑ i ∈ s, c i • AddCircle.fourierBasis i‖ < ε := by
+        ‖energyWave μ t - ∑ i ∈ s, c i • energyWave μ (i * (2 * π / w))‖ < ε := by
   classical
-  let b := @AddCircle.fourierBasis w hw
+  let b (i : ℤ) := energyWave μ (i * (2 * π / w))
   let A (s : Finset ℤ) := {t : ℝ | ∃ c : ℤ → ℂ,
-    ‖intervalWave a w t - ∑ i ∈ s, c i • b i‖ < ε}
+    ‖energyWave μ t - ∑ i ∈ s, c i • b i‖ < ε}
   have ho (s) : IsOpen (A s) := by
     rw [show A s = ⋃ c : ℤ → ℂ, {t : ℝ |
-        ‖intervalWave a w t - ∑ i ∈ s, c i • b i‖ < ε} from by ext; simp [A]]
-    exact isOpen_iUnion fun _ ↦ isOpen_lt ((continuous_intervalWave a w).sub
+        ‖energyWave μ t - ∑ i ∈ s, c i • b i‖ < ε} from by ext; simp [A]]
+    exact isOpen_iUnion fun _ ↦ isOpen_lt ((continuous_of_energyLaw (inner_energyWave μ)).sub
       continuous_const).norm continuous_const
   have hc : Icc 0 (2 * π / w) ⊆ ⋃ s, A s := by
     intro t _
-    obtain ⟨s, hs⟩ := (Metric.tendsto_nhds.mp (b.hasSum_repr (intervalWave a w t)) ε hε).exists
-    exact mem_iUnion.mpr ⟨s, b.repr (intervalWave a w t), by
-      rwa [← dist_eq_norm, dist_comm]⟩
+    obtain ⟨z, hz, he⟩ := Metric.mem_closure_iff.mp
+      (energyWave_mem_sample_closure hw hμ t) ε hε
+    change z ∈ Submodule.span ℂ (range b) at hz
+    rw [← Finsupp.range_linearCombination] at hz
+    obtain ⟨c, rfl⟩ := hz
+    exact mem_iUnion.mpr ⟨c.support, c, by
+      simpa only [dist_eq_norm, Finsupp.linearCombination_apply, Finsupp.sum] using he⟩
   obtain ⟨F, hF⟩ := isCompact_Icc.elim_finite_subcover A ho hc
   obtain ⟨B, hB⟩ := ((F.biUnion id).image (fun n ↦ |n|)).bddAbove
   refine ⟨B, fun t ht ↦ ?_⟩
@@ -74,22 +79,17 @@ private theorem finite_interval_approximation {ε : ℝ} (hε : 0 < ε) :
   exact ⟨s, c, fun i hi ↦ hB (Finset.mem_image_of_mem _
     (Finset.mem_biUnion.mpr ⟨s, hsF, hi⟩)), hc⟩
 
-end Phase
-
-variable {K : Type*} [NormedAddCommGroup K] [InnerProductSpace ℂ K]
-  {U : UnitaryFlow K} {x : K} {a w : ℝ}
-
 /-- For every positive error there is a fixed buffer of extra samples at each
 end of the observation interval. No dependence on `T` is hidden in this buffer. -/
-theorem finite_interval_samples [CompleteSpace K] {y : ℝ → K} (hw : 0 < w)
-    (hy : ∀ s t, ⟪y s, y t⟫_ℂ = charFun (intervalLaw a w) (s - t))
+theorem finite_samples_of_ae_interval [CompleteSpace K] {y : ℝ → K} (hw : 0 < w)
+    (hμ : ∀ᵐ e ∂μ, e ∈ Ico a (a + w))
+    (hy : ∀ s t, ⟪y s, y t⟫_ℂ = charFun μ (s - t))
     {ε : ℝ} (hε : 0 < ε) :
     ∃ B : ℤ, 0 ≤ B ∧ ∀ T : ℝ, 0 ≤ T →
       let h := 2 * π / w
       let S := Submodule.span ℂ ((fun i : ℤ ↦ y (i * h)) '' Icc (-B) (⌊T / h⌋ + B))
       ∀ t ∈ Icc 0 T, ∃ z ∈ S, ‖y t - z‖ < ε := by
-  have : Fact (0 < w) := ⟨hw⟩
-  obtain ⟨b, hb⟩ := finite_interval_approximation a w hε
+  obtain ⟨b, hb⟩ := finite_interval_approximation hw hμ hε
   refine ⟨max b 0, le_max_right _ _, ?_⟩
   intro T _ h S t ht
   have hp : 0 < h := by unfold h; positivity
@@ -103,33 +103,37 @@ theorem finite_interval_samples [CompleteSpace K] {y : ℝ → K} (hw : 0 < w)
     unfold r k
     linarith
   obtain ⟨s, c, hs, he⟩ := hb r hr
-  obtain ⟨V, hV⟩ := exists_interval_isometry (a := a) (w := w)
-    (y := fun u ↦ y (u + k * h)) (fun s t ↦ by rw [hy, add_sub_add_right_eq_sub])
-  refine ⟨V (∑ i ∈ s, c i • AddCircle.fourierBasis i), ?_, ?_⟩
-  · rw [map_sum]
+  obtain ⟨V, hV, hVy⟩ := exists_orbit_contraction (le_refl μ) (inner_energyWave μ)
+    (v := fun u ↦ y (u + k * h)) (fun s t ↦ by rw [hy, add_sub_add_right_eq_sub])
+  let z := ∑ i ∈ s, c i • energyWave μ (i * (2 * π / w))
+  refine ⟨V z, ?_, ?_⟩
+  · unfold z
+    rw [map_sum]
     refine S.sum_mem fun i hi ↦ ?_
-    rw [map_smul, ← intervalWave_sample a, hV]
-    refine S.smul_mem _ (Submodule.subset_span ⟨k - i, ?_, ?_⟩)
+    rw [map_smul, hVy]
+    refine S.smul_mem _ (Submodule.subset_span ⟨k + i, ?_, ?_⟩)
     · have hsi := abs_le.mp (hs i hi)
       constructor <;> omega
     · push_cast
       congr 1
       unfold h
       ring
-  · rw [← V.norm_map (intervalWave a w r - _), map_sub, hV,
-      show r + k * h = t by unfold r; ring] at he
-    exact he
+  · have hb' : ‖V (energyWave μ r - z)‖ < ε :=
+      (V.le_opNorm _).trans_lt ((mul_le_of_le_one_left (norm_nonneg _) hV).trans_lt he)
+    rw [map_sub, hVy, show r + k * h = t by unfold r; ring] at hb'
+    exact hb'
 
-/-- The leading dimension in the finite approximation is width over `2π`
-per unit of time. This upper estimate holds for every fixed positive accuracy. -/
-theorem exists_interval_span [CompleteSpace K] {y : ℝ → K} (hw : 0 < w)
-    (hy : ∀ s t, ⟪y s, y t⟫_ℂ = charFun (intervalLaw a w) (s - t))
+/-- At any fixed positive accuracy the dimension is bounded above by
+`T w / (2π) + C`. A smaller space can suffice for a nonuniform law. -/
+theorem exists_span_of_ae_interval [CompleteSpace K] {y : ℝ → K} (hw : 0 < w)
+    (hμ : ∀ᵐ e ∂μ, e ∈ Ico a (a + w))
+    (hy : ∀ s t, ⟪y s, y t⟫_ℂ = charFun μ (s - t))
     {ε : ℝ} (hε : 0 < ε) :
     ∃ C : ℝ, ∀ T : ℝ, 0 ≤ T → ∃ S : Submodule ℂ K,
       FiniteDimensional ℂ S ∧ (Module.finrank ℂ S : ℝ) ≤ T * (w / (2 * π)) + C ∧
         ∀ t ∈ Icc 0 T, ∃ z ∈ S, ‖y t - z‖ < ε := by
   classical
-  obtain ⟨B, hB, h⟩ := finite_interval_samples hw hy hε
+  obtain ⟨B, hB, h⟩ := finite_samples_of_ae_interval hw hμ hy hε
   refine ⟨2 * B + 1, fun T hT ↦ ?_⟩
   let d := 2 * π / w
   have hd : 0 < d := by unfold d; positivity
@@ -148,5 +152,26 @@ theorem exists_interval_span [CompleteSpace K] {y : ℝ → K} (hw : 0 < w)
     rw [h₂]
     linarith [Int.floor_le (T / d)]
   · simpa only [s, Finset.coe_image, Finset.coe_Icc, d] using h T hT
+
+/-- The uniform interval law is a special case. -/
+theorem finite_interval_samples [CompleteSpace K] {y : ℝ → K} (hw : 0 < w)
+    (hy : ∀ s t, ⟪y s, y t⟫_ℂ = charFun (intervalLaw a w) (s - t))
+    {ε : ℝ} (hε : 0 < ε) :
+    ∃ B : ℤ, 0 ≤ B ∧ ∀ T : ℝ, 0 ≤ T →
+      let h := 2 * π / w
+      let S := Submodule.span ℂ ((fun i : ℤ ↦ y (i * h)) '' Icc (-B) (⌊T / h⌋ + B))
+      ∀ t ∈ Icc 0 T, ∃ z ∈ S, ‖y t - z‖ < ε := by
+  have := intervalLaw_probability a hw
+  exact finite_samples_of_ae_interval hw (ae_intervalLaw a w) hy hε
+
+/-- The uniform interval law is a special case. -/
+theorem exists_interval_span [CompleteSpace K] {y : ℝ → K} (hw : 0 < w)
+    (hy : ∀ s t, ⟪y s, y t⟫_ℂ = charFun (intervalLaw a w) (s - t))
+    {ε : ℝ} (hε : 0 < ε) :
+    ∃ C : ℝ, ∀ T : ℝ, 0 ≤ T → ∃ S : Submodule ℂ K,
+      FiniteDimensional ℂ S ∧ (Module.finrank ℂ S : ℝ) ≤ T * (w / (2 * π)) + C ∧
+        ∀ t ∈ Icc 0 T, ∃ z ∈ S, ‖y t - z‖ < ε := by
+  have := intervalLaw_probability a hw
+  exact exists_span_of_ae_interval hw (ae_intervalLaw a w) hy hε
 
 end ManyBody.UnitaryFlow

@@ -2831,6 +2831,7 @@ import LGTLean.Net.DualSum
 import LGTLean.Net.DynamicsSymmetry
 import LGTLean.Net.ElementInfluence
 import LGTLean.Net.EmbeddedSites
+import LGTLean.Net.EnergySamples
 import LGTLean.Net.EnergyWidth
 import LGTLean.Net.EntanglementEntropy
 import LGTLean.Net.EntropyMoments
