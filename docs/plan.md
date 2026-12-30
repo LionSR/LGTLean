@@ -3115,6 +3115,13 @@ Stage 16, started:
   band independent of `α`. See `LGT.Z2.exists_macroscopicLocalOrder_axes` in
   `Examples/Z2Square/MacroscopicOrder.lean` and `LGT.eventually_exponential_erasure` in
   `Examples/Z2Square/TorusErasure.lean`
+- [x] Spectral flow for a whole band, with one family of bounds on widely separated
+  regions, local tests, readout and preparation fidelity. See
+  [macroscopic order](new-results/macroscopic_order.md), `Net/SpectralFlow/`,
+  `LGT.AbelianFields.exists_twoFieldCodes` for finite abelian groups,
+  `LGT.Z2.exists_codeRectangle` for signed fields and
+  `LGT.Z2.exists_higgsMacroscopicOrder` with matter. `LGT.Z2.exists_linearDepth`
+  excludes sublinear diameter times depth at fixed positive fidelity.
 - [ ] topological order up to the critical point for every finite abelian group, plan in
   `docs/conjectures/abelian_groups_topological_order.md`. Done: the inequality for decision trees and monotone weights,
   `LGT.DecisionTree.variance_le` (`Net/DecisionTree.lean`); the exploration of clusters (`Net/ClusterExploration.lean`);

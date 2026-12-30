@@ -21,6 +21,7 @@ algebra of a connected graph, including both middle-weight cases on branching bi
 | Model | Result and proof guide | Scope |
 |---|---|---|
 | Trivalent SU(3) vertex | [Simple seventh Casimir spectrum](../conjectures/seventh_casimir_proof.md) and [optimal ground-state support](../conjectures/seventh_casimir_algorithms.md) | All six labels, per-sector simplicity. The support bound is worst-case over sectors of a given dimension. |
+| Abelian doubles in two fields | [Sparse erasures, coherent readout and preparation fidelity](macroscopic_order.md) | Gapped paths in the subcritical rectangles. The second-field width is existential. |
 
 ## 1. Entanglement area laws and tensor networks without a cutoff
 

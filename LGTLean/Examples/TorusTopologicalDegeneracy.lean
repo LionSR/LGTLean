@@ -3,9 +3,9 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
-import LGTLean.Gauge.Lattices.RectangularTorus
 import LGTLean.Gauge.Lattices.SquareTorusWindings
 import LGTLean.Models.PureGauge.TopologicalSectors
+import LGTLean.Models.PureGauge.TorusFlux
 import LGTLean.Examples.RectangleWeakCouplingInformation
 
 /-!
@@ -46,70 +46,11 @@ namespace AbelianDuality
 open Z2 (cyclicPrefixProd cyclicPrefixProd_zero cyclicPrefixProd_add_one
   apply_eq_apply_zero_of_add_one)
 
-/-- The links of the torus. -/
-abbrev TorusLink (M N : ℕ) : Type := (ZMod M × ZMod N) × Bool
-
-/-- The plaquettes of the torus. -/
-abbrev torusPlaquettes (M N : ℕ) :
-    ZMod M × ZMod N → Σ x : ZMod M × ZMod N, (rectangularTorus M N).Path x x :=
-  fun v ↦ ⟨v, rectangularPlaquette v⟩
-
 variable {M N : ℕ}
 
 section Group
 
-variable {G : Type*} [CommGroup G]
-
-theorem flux_torus (g : TorusLink M N → G) (p : ZMod M × ZMod N) :
-    flux (torusPlaquettes M N) g p =
-      g (p, false) * g ((p.1 + 1, p.2), true) * (g ((p.1, p.2 + 1), false))⁻¹ *
-        (g (p, true))⁻¹ := by
-  simp [flux_apply, rectangularPlaquette, Lattice.Path.holonomy, mul_assoc]
-
-variable [NeZero M] [NeZero N]
-
-/-- The product of the horizontal links in the row `y`, a character with values in the group. -/
-def rowHolonomy (y : ZMod N) : (TorusLink M N → G) →* G where
-  toFun g := ∏ x, g ((x, y), false)
-  map_one' := by simp
-  map_mul' g g' := by simp [Finset.prod_mul_distrib]
-
-/-- The product of the vertical links in the column `x`. -/
-def columnHolonomy (x : ZMod M) : (TorusLink M N → G) →* G where
-  toFun g := ∏ y, g ((x, y), true)
-  map_one' := by simp
-  map_mul' g g' := by simp [Finset.prod_mul_distrib]
-
-omit [NeZero N] in
-/-- The product of the fluxes in a row. -/
-theorem prod_flux_row (g : TorusLink M N → G) (y : ZMod N) :
-    ∏ x, flux (torusPlaquettes M N) g (x, y) =
-      rowHolonomy (M := M) y g * (rowHolonomy (M := M) (y + 1) g)⁻¹ := by
-  simp only [flux_torus, Finset.prod_mul_distrib, Finset.prod_inv_distrib, rowHolonomy,
-    MonoidHom.coe_mk, OneHom.coe_mk]
-  have h : ∏ x : ZMod M, g ((x + 1, y), true) = ∏ x : ZMod M, g ((x, y), true) :=
-    Fintype.prod_equiv (Equiv.addRight 1) _ _ fun _ ↦ rfl
-  rw [h]
-  rw [mul_right_comm _ _ (_)⁻¹, mul_inv_cancel_right]
-
-omit [NeZero M] in
-/-- The product of the fluxes in a column. -/
-theorem prod_flux_column (g : TorusLink M N → G) (x : ZMod M) :
-    ∏ y, flux (torusPlaquettes M N) g (x, y) =
-      columnHolonomy (N := N) (x + 1) g * (columnHolonomy (N := N) x g)⁻¹ := by
-  simp only [flux_torus, Finset.prod_mul_distrib, Finset.prod_inv_distrib, columnHolonomy,
-    MonoidHom.coe_mk, OneHom.coe_mk]
-  have h : ∏ y : ZMod N, g ((x, y + 1), false) = ∏ y : ZMod N, g ((x, y), false) :=
-    Fintype.prod_equiv (Equiv.addRight 1) _ _ fun _ ↦ rfl
-  rw [h, mul_inv_cancel_comm]
-
-/-- **The product of all fluxes on the torus is one.** -/
-theorem prod_flux_torus (g : TorusLink M N → G) : ∏ p, flux (torusPlaquettes M N) g p = 1 := by
-  rw [Fintype.prod_prod_type_right]
-  simp only [prod_flux_row, Finset.prod_mul_distrib, Finset.prod_inv_distrib]
-  have h : ∏ y : ZMod N, rowHolonomy (M := M) (y + 1) g = ∏ y : ZMod N, rowHolonomy (M := M) y g :=
-    Fintype.prod_equiv (Equiv.addRight 1) _ _ fun _ ↦ rfl
-  rw [h, mul_inv_cancel]
+variable {G : Type*} [CommGroup G] [NeZero M] [NeZero N]
 
 /-- **Every configuration of fluxes with the product one occurs on the torus.** -/
 theorem exists_flux_torus_eq (u : ZMod M × ZMod N → G) (hu : ∏ p, u p = 1) :
@@ -245,41 +186,7 @@ end Group
 
 /-! ### Distances on the torus -/
 
-/-- The distance of two residues on the cycle. -/
-def cycleDist (a b : ZMod M) : ℕ := (a - b).valMinAbs.natAbs
-
-theorem cycleDist_self (a : ZMod M) : cycleDist a a = 0 := by simp [cycleDist]
-
-theorem cycleDist_comm (a b : ZMod M) : cycleDist a b = cycleDist b a := by
-  rw [cycleDist, ← neg_sub, ZMod.natAbs_valMinAbs_neg, cycleDist]
-
 variable [NeZero M] [NeZero N]
-
-omit [NeZero M] [NeZero N] in
-theorem cycleDist_triangle (a b c : ZMod M) : cycleDist a c ≤ cycleDist a b + cycleDist b c := by
-  have h := ZMod.natAbs_valMinAbs_add_le (a - b) (b - c)
-  rw [sub_add_sub_cancel] at h
-  exact h.trans (Int.natAbs_add_le _ _)
-
-omit [NeZero N] in
-theorem cycleDist_add_one_le (a : ZMod M) : cycleDist (a + 1) a ≤ 1 := by
-  rw [cycleDist, add_sub_cancel_left]
-  rcases Nat.lt_or_ge M 2 with h | h
-  · have h1 : M = 1 := by have := NeZero.pos M; omega
-    subst h1
-    simp [Subsingleton.elim (1 : ZMod 1) 0]
-  · have h1 := ZMod.valMinAbs_natCast_of_le_half (n := M) (a := 1) (by omega)
-    rw [Nat.cast_one] at h1
-    rw [h1]
-    rfl
-
-omit [NeZero M] [NeZero N] in
-theorem cycleDist_half (a : ZMod M) : cycleDist a (a + (M / 2 : ℕ)) = M / 2 := by
-  rw [cycleDist_comm, cycleDist, add_sub_cancel_left, ZMod.valMinAbs_natCast_of_le_half le_rfl]
-  rfl
-
-/-- The distance of two plaquettes of the torus. -/
-def torusDist (p q : ZMod M × ZMod N) : ℕ := cycleDist p.1 q.1 + cycleDist p.2 q.2
 
 omit [NeZero M] [NeZero N] in
 theorem mem_plaquettesAt_torus [NeZero M] [NeZero N] {e : TorusLink M N} {p : ZMod M × ZMod N} :
