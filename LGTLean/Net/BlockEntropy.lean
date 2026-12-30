@@ -16,7 +16,7 @@ coordinates of the factors it touches. No ratio bound on the original
 factors enters this step.
 
 A second estimate gives a polynomial cost when the averaged factors
-admit an ordered chain of coordinates and integrating this chain leaves
+allow an ordered chain of coordinates and integrating this chain leaves
 a flat marginal. Other coordinates can cross the chain arbitrarily.
 -/
 
