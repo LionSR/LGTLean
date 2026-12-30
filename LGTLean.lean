@@ -332,6 +332,7 @@ import LGTLean.Examples.GlueballMinimum
 import LGTLean.Examples.GlueballMinimumThree
 import LGTLean.Examples.GlueballMotion
 import LGTLean.Examples.GlueballMotionInfinite
+import LGTLean.Examples.GlueballNeighbours
 import LGTLean.Examples.GlueballOrientation
 import LGTLean.Examples.GlueballOrientedBand
 import LGTLean.Examples.GlueballParity
@@ -354,6 +355,7 @@ import LGTLean.Examples.GlueballTrace
 import LGTLean.Examples.GlueballTraceStep
 import LGTLean.Examples.GlueballUniform
 import LGTLean.Examples.GlueballVelocity
+import LGTLean.Examples.GlueballWeight
 import LGTLean.Examples.GlueballWindowLimitThree
 import LGTLean.Examples.GlueballWindows
 import LGTLean.Examples.GraphFermionNetwork
@@ -3682,6 +3684,7 @@ import LGTLean.Reduction.PacketFront
 import LGTLean.Reduction.PacketVelocity
 import LGTLean.Reduction.PairChain
 import LGTLean.Reduction.PairChainOscillation
+import LGTLean.Reduction.PairedDifferences
 import LGTLean.Reduction.ParityMatrix
 import LGTLean.Reduction.ParityOrders
 import LGTLean.Reduction.PathKernels
