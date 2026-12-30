@@ -303,6 +303,7 @@ import LGTLean.Examples.GlueballBand
 import LGTLean.Examples.GlueballBandThree
 import LGTLean.Examples.GlueballCubicLattice
 import LGTLean.Examples.GlueballCubicLevels
+import LGTLean.Examples.GlueballDensity
 import LGTLean.Examples.GlueballDispersion
 import LGTLean.Examples.GlueballExchange
 import LGTLean.Examples.GlueballFormThree
@@ -3247,6 +3248,7 @@ import LGTLean.Reduction.BlochLevels
 import LGTLean.Reduction.BlochLimit
 import LGTLean.Reduction.BlochMatrix
 import LGTLean.Reduction.BlochMatrixLimit
+import LGTLean.Reduction.BlochMeasure
 import LGTLean.Reduction.BlochMinimum
 import LGTLean.Reduction.BlochNearest
 import LGTLean.Reduction.BlochQuadraticMinimum
