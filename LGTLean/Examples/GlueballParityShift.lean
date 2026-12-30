@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Examples.GlueballForm
-import LGTLean.Reduction.ParityMatrix
+import LGTLean.Models.YangMills.SquareIncidence
 
 /-!
 # Which charge conjugation sector gives the lower second-order bound?
@@ -119,33 +119,6 @@ theorem parityLower_light_le (hN : 4 ≤ N) (hD : 2 ≤ D) (r : Bool) :
   exact (parityLower_light_lt hN hD).le
 
 variable {L : ℕ}
-
-/-- Two different translates in the same coordinate plane run in
-opposite directions on a common link. -/
-theorem squareDirection_ne_of_plane_eq {p q : PlaquetteIndex L D} (hpq : p ≠ q)
-    (hd : p.2 = q.2) {e : (Fin D → ZMod L) × Fin D}
-    (hp : e ∈ (hypercubicSquares L D p).2.links)
-    (hq : e ∈ (hypercubicSquares L D q).2.links) :
-    squareDirection (p, false) e ≠ squareDirection (q, false) e := by
-  intro he
-  have h₁ := mem_squareDirection (i := (p, false)) hp
-  have h₂ := mem_squareDirection (i := (q, false)) hq
-  rw [he] at h₁
-  generalize squareDirection (q, false) e = s at h₁ h₂
-  obtain ⟨x, i⟩ := p
-  obtain ⟨y, j⟩ := q
-  change i = j at hd
-  subst j
-  have hij := i.property.ne
-  apply hpq
-  obtain ⟨z, a⟩ := e
-  simp only [orientedSteps, Bool.false_eq_true, ite_false, hypercubicSquares, hypercubicPlaquette,
-    Lattice.Path.steps_forward, Lattice.Path.steps_cast, Lattice.Path.steps_backward,
-    Lattice.Path.steps_nil, List.mem_cons, Prod.mk.injEq, List.not_mem_nil, or_false] at h₁ h₂
-  cases s <;> simp only [Bool.false_eq_true, Bool.true_eq_false, and_false, and_true, or_false,
-    false_or] at h₁ h₂ <;>
-    rcases h₁ with ⟨hx, rfl⟩ | ⟨hx, rfl⟩ <;> rcases h₂ with ⟨hy, h⟩ | ⟨hy, h⟩ <;>
-    simp_all
 
 /-- The signed coefficient in a parity block is the sum of the
 two exchange amplitudes in the even sector and their difference in

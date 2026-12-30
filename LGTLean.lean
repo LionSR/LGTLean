@@ -1991,6 +1991,7 @@ import LGTLean.Models.YangMills.SignedFermionEntropy
 import LGTLean.Models.YangMills.SiteBridge
 import LGTLean.Models.YangMills.SpecialUnitary
 import LGTLean.Models.YangMills.SpinHalfFermions
+import LGTLean.Models.YangMills.SquareIncidence
 import LGTLean.Models.YangMills.StaggeredMassGap
 import LGTLean.Models.YangMills.StaticCharges
 import LGTLean.Models.YangMills.StaticFermions
