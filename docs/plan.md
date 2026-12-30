@@ -3127,6 +3127,11 @@ Stage 16, started:
   a uniform one takes four powers. One monotone sweep counts a spectral cutoff and two
   count a level. See `Examples/AbelianFlow/{JointSpectrum,PartitionFunction,CountCertificate}.lean`
   and [the counting algorithm](new-results/abelian_spectrum.md).
+- [x] For any nontrivial finite group, simultaneous primal and dual forests characterize
+  universally maximally mixed regions. The torus code has distance `L`, a decoder on
+  `4L−2` links, optimal pair depth of order `log(min(L,t)) + L/t` at range `t ≥ 2`
+  and a sharp scaling law for excess work with bounded memory. See
+  [quantum double circuits](new-results/double_circuits.md) and `Models/PureGauge/Double/`.
 - [ ] topological order up to the critical point for every finite abelian group, plan in
   `docs/conjectures/abelian_groups_topological_order.md`. Done: the inequality for decision trees and monotone weights,
   `LGT.DecisionTree.variance_le` (`Net/DecisionTree.lean`); the exploration of clusters (`Net/ClusterExploration.lean`);
