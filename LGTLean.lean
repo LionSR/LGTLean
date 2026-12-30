@@ -3341,6 +3341,7 @@ import LGTLean.Reduction.BlochPeriod
 import LGTLean.Reduction.BlochQuadraticMinimum
 import LGTLean.Reduction.BlochReturn
 import LGTLean.Reduction.BlochSampling
+import LGTLean.Reduction.BlochSign
 import LGTLean.Reduction.BlochSlopes
 import LGTLean.Reduction.BlochSpeed
 import LGTLean.Reduction.BlochTrace
