@@ -305,6 +305,7 @@ import LGTLean.Examples.GlueballBandThree
 import LGTLean.Examples.GlueballBoundary
 import LGTLean.Examples.GlueballCharge
 import LGTLean.Examples.GlueballChargeMass
+import LGTLean.Examples.GlueballChargeMatching
 import LGTLean.Examples.GlueballChargeShift
 import LGTLean.Examples.GlueballCompleteness
 import LGTLean.Examples.GlueballCubicLattice

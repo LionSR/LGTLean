@@ -68,15 +68,15 @@ theorem IsLinkBasis.IsCovariantBand.reverse_matrix_three (hT : IsColourBasis T)
   exact h.reverse_matrix_oriented hT i j
 
 /-- **Second order hopping for SU(3) in the covariant basis.** The estimate
-retains the decay in the separation of the two plaquettes, including when
-the first order splits the band. -/
-theorem IsLinkBasis.IsCovariantBand.hopping_three (hT : IsColourBasis T)
-    (h : hb.IsCovariantBand Prod.fst Prod.snd (fun _ ↦ -(x : ℂ)) a x K g Ψ E Φ t lam)
+uses the bound `θ` on the coupling and retains the decay in the separation
+of the two plaquettes, including when the first order splits the band. -/
+theorem IsLinkBasis.IsCovariantBand.hopping_three (hT : IsColourBasis T) {θ : ℝ}
+    (h : hb.IsCovariantBand Prod.fst Prod.snd (fun _ ↦ -(x : ℂ)) a θ K g Ψ E Φ t lam)
     (hL : 5 ≤ L) (ha : 0 < a) (i j : (Fin D → ZMod L) × Directions D × Bool) :
     ‖t i j - (if i = j then ((E 0 + a * (16 / 3) : ℝ) : ℂ) else 0) -
         glueballMatrixThree a (fun _ ↦ -(x : ℂ)) ((i.1, i.2.1), i.2.2)
           ((j.1, j.2.1), j.2.2)‖ ≤
-      K * (x ^ 3 / a ^ 2) * Real.exp (-((hypercubicNeighbours L D).dist i.1 j.1 / 4)) := by
+      K * (θ ^ 3 / a ^ 2) * Real.exp (-((hypercubicNeighbours L D).dist i.1 j.1 / 4)) := by
   classical
   have hc : 4 * fundamentalCasimir (Fin 3) = 16 / 3 := by
     norm_num [fundamentalCasimir]
@@ -96,12 +96,12 @@ theorem IsLinkBasis.IsCovariantBand.hopping_three (hT : IsColourBasis T)
   let D₀ := fun r s ↦ t r s - (if r = s then ((E 0 + a * (16 / 3) : ℝ) : ℂ) else 0) -
     glueballMatrixThree a (fun _ ↦ -(x : ℂ)) (f r) (f s)
   let B₀ := fun r s : (Fin D → ZMod L) × Directions D × Bool ↦
-    K * (x ^ 3 / a ^ 2) * Real.exp (-((hypercubicNeighbours L D).dist r.1 s.1 / 4))
+    K * (θ ^ 3 / a ^ 2) * Real.exp (-((hypercubicNeighbours L D).dist r.1 s.1 / 4))
   refine norm_le_of_commutator_involution (D := D₀) (B := B₀) (A := A) (V := V)
     (c := -(x : ℂ)) (reverseOrientation_involutive (L := L) (D := D)) (fun _ _ ↦ rfl)
     (fun r s ↦ ?_) (fun _ _ ↦ rfl) (fun r s ↦ ?_) i j
   · have hf : ∀ r, f (reverseOrientation L D r) = flipLoop (f r) := fun _ ↦ rfl
-    simp only [D₀, h.reverse_matrix_three hT, (reverseOrientation L D).injective.eq_iff,
+    simp only [D₀, h.reverse_matrix_oriented hT, (reverseOrientation L D).injective.eq_iff,
       hf, glueballMatrixThree_flipLoop (by omega : 3 ≤ L)]
   · have h1 := hV r s
     rw [hc'', hc] at h1
