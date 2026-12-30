@@ -234,6 +234,7 @@ import LGTLean.Examples.D3QuantumDoubleCubic
 import LGTLean.Examples.D4WilsonLoops
 import LGTLean.Examples.DensityOperatorNetwork
 import LGTLean.Examples.DihedralDigital
+import LGTLean.Examples.DoubleCircuit
 import LGTLean.Examples.ElectricConfinement
 import LGTLean.Examples.ElectricDeconfinement
 import LGTLean.Examples.ElectricDeconfinementTrace
@@ -318,6 +319,8 @@ import LGTLean.Examples.GlueballInfiniteDispersion
 import LGTLean.Examples.GlueballInfiniteSecondOrder
 import LGTLean.Examples.GlueballIntervals
 import LGTLean.Examples.GlueballIsolated
+import LGTLean.Examples.GlueballLocal
+import LGTLean.Examples.GlueballLocalResolvent
 import LGTLean.Examples.GlueballMass
 import LGTLean.Examples.GlueballMassThree
 import LGTLean.Examples.GlueballMassUnitary
@@ -1932,6 +1935,7 @@ import LGTLean.Models.YangMills.PlaquettePairsSU2
 import LGTLean.Models.YangMills.PlaquettePotential
 import LGTLean.Models.YangMills.PlaquettePotentialRange
 import LGTLean.Models.YangMills.PlaquetteProducts
+import LGTLean.Models.YangMills.PlaquetteReturn
 import LGTLean.Models.YangMills.PlaquetteSectors
 import LGTLean.Models.YangMills.PlaquetteSelection
 import LGTLean.Models.YangMills.PlaquetteSquareSU2
@@ -3170,6 +3174,7 @@ import LGTLean.Realization.GroupElementTwirl
 import LGTLean.Realization.GroupElementUnitary
 import LGTLean.Realization.GroupElementWilson
 import LGTLean.Realization.HaarHolonomy
+import LGTLean.Realization.HaarPath
 import LGTLean.Realization.HardCoreBoson
 import LGTLean.Realization.HardCoreFermion
 import LGTLean.Realization.HardCoreMultiplet
