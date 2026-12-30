@@ -366,6 +366,7 @@ import LGTLean.Examples.GaussianOverlap
 import LGTLean.Examples.GlueballAxisSymmetry
 import LGTLean.Examples.GlueballBand
 import LGTLean.Examples.GlueballBandThree
+import LGTLean.Examples.GlueballBlochThree
 import LGTLean.Examples.GlueballCompleteness
 import LGTLean.Examples.GlueballCubicLattice
 import LGTLean.Examples.GlueballCubicLevels
@@ -381,6 +382,7 @@ import LGTLean.Examples.GlueballHopping
 import LGTLean.Examples.GlueballHoppingThree
 import LGTLean.Examples.GlueballInfiniteDispersion
 import LGTLean.Examples.GlueballInfiniteSecondOrder
+import LGTLean.Examples.GlueballInfiniteThree
 import LGTLean.Examples.GlueballIntervals
 import LGTLean.Examples.GlueballIsolated
 import LGTLean.Examples.GlueballMass
@@ -388,6 +390,7 @@ import LGTLean.Examples.GlueballMassThree
 import LGTLean.Examples.GlueballMassUnitary
 import LGTLean.Examples.GlueballMeasureClass
 import LGTLean.Examples.GlueballMinimumThree
+import LGTLean.Examples.GlueballModesThree
 import LGTLean.Examples.GlueballMotion
 import LGTLean.Examples.GlueballMotionInfinite
 import LGTLean.Examples.GlueballParity
@@ -399,6 +402,7 @@ import LGTLean.Examples.GlueballRestMinimum
 import LGTLean.Examples.GlueballRestMinimumThree
 import LGTLean.Examples.GlueballReturn
 import LGTLean.Examples.GlueballSecondOrderMatrix
+import LGTLean.Examples.GlueballSignedMass
 import LGTLean.Examples.GlueballSlopes
 import LGTLean.Examples.GlueballSpeed
 import LGTLean.Examples.GlueballSplitting
@@ -2359,10 +2363,12 @@ import LGTLean.Models.YangMills.MatterSitesGauss
 import LGTLean.Models.YangMills.MatterSitesSymmetry
 import LGTLean.Models.YangMills.MesonLink
 import LGTLean.Models.YangMills.MesonStrings
+import LGTLean.Models.YangMills.ModesThree
 import LGTLean.Models.YangMills.ModulusEnergy
 import LGTLean.Models.YangMills.NumberTest
 import LGTLean.Models.YangMills.OnePlaquette
 import LGTLean.Models.YangMills.OpenChain
+import LGTLean.Models.YangMills.OrientationFlip
 import LGTLean.Models.YangMills.OrientedBandSymmetry
 import LGTLean.Models.YangMills.OrientedGeometry
 import LGTLean.Models.YangMills.PairMatrix
@@ -2415,6 +2421,7 @@ import LGTLean.Models.YangMills.RegisterSize
 import LGTLean.Models.YangMills.RepresentationLabels
 import LGTLean.Models.YangMills.Screening
 import LGTLean.Models.YangMills.SecondOrderVacuum
+import LGTLean.Models.YangMills.SecularThree
 import LGTLean.Models.YangMills.SignCharacters
 import LGTLean.Models.YangMills.SignCoisometry
 import LGTLean.Models.YangMills.SignCover
@@ -2455,6 +2462,7 @@ import LGTLean.Models.YangMills.StrongCouplingGroundVector
 import LGTLean.Models.YangMills.StrongCouplingSpectrum
 import LGTLean.Models.YangMills.SupportComponents
 import LGTLean.Models.YangMills.SymmetryProjections
+import LGTLean.Models.YangMills.ThresholdThree
 import LGTLean.Models.YangMills.TorusClustering
 import LGTLean.Models.YangMills.TorusGaugeInvariance
 import LGTLean.Models.YangMills.TorusHalves
@@ -2523,6 +2531,7 @@ import LGTLean.Models.Z2Stark.TranslationLimit
 import LGTLean.Net.ActivationStability
 import LGTLean.Net.Adjoint
 import LGTLean.Net.AffineGram
+import LGTLean.Net.AffinePolynomial
 import LGTLean.Net.AlgebraEntropy
 import LGTLean.Net.AlgebraEntropyLower
 import LGTLean.Net.Ampliation
@@ -2804,6 +2813,7 @@ import LGTLean.Net.Ginibre
 import LGTLean.Net.GinibreOrder
 import LGTLean.Net.GluedHalves
 import LGTLean.Net.GoodShell
+import LGTLean.Net.GramTrial
 import LGTLean.Net.GraphCauchySchwarz
 import LGTLean.Net.GraphLiebRobinson
 import LGTLean.Net.GraphPotential
@@ -3204,6 +3214,7 @@ import LGTLean.Net.PaddedSites
 import LGTLean.Net.PairGram
 import LGTLean.Net.PairNorm
 import LGTLean.Net.PairPoincare
+import LGTLean.Net.PairPolynomial
 import LGTLean.Net.PairSign
 import LGTLean.Net.ParityLift
 import LGTLean.Net.PartSymmetry
@@ -3394,6 +3405,7 @@ import LGTLean.Net.QuasiLocalDynamics
 import LGTLean.Net.QuasiLocalPropagator
 import LGTLean.Net.QuasiLocalStar
 import LGTLean.Net.RandomCluster
+import LGTLean.Net.RankOneDeterminant
 import LGTLean.Net.RankOneLie
 import LGTLean.Net.RayleighBounds
 import LGTLean.Net.RayleighSeparation
@@ -3518,6 +3530,7 @@ import LGTLean.Net.SectorEntropy
 import LGTLean.Net.SectorMaximum
 import LGTLean.Net.SectorSeparator
 import LGTLean.Net.SectorTrial
+import LGTLean.Net.SecularFold
 import LGTLean.Net.SemiboundedSelfAdjoint
 import LGTLean.Net.SeparatedBadCells
 import LGTLean.Net.SeparatingSpins
@@ -4637,6 +4650,7 @@ import LGTLean.Reduction.SiteProductSymmetry
 import LGTLean.Reduction.SiteResolution
 import LGTLean.Reduction.SiteTerms
 import LGTLean.Reduction.SiteVacuumEnergy
+import LGTLean.Reduction.SpectralMatching
 import LGTLean.Reduction.SpinHalfChain
 import LGTLean.Reduction.SpinHalfChainBasis
 import LGTLean.Reduction.SpinHalfChainCharge

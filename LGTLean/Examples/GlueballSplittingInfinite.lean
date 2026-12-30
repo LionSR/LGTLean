@@ -28,9 +28,9 @@ matrices, so its eigenvalues are close to `(16 / 3) a ± |β|`
 (`LGT.YangMills.exists_glueball_splitting_infinite`). They belong to the spectrum, and all other
 points of the spectrum are `0` or higher by a gap (`LGT.YangMills.exists_infinite_spectrum`).
 
-It is not proved which momentum has the least energy: this is a question of the second order, which
-is not calculated for `SU(3)`. The lattice spacing is fixed, and nothing is said on the continuum
-limit.
+The second-order analysis continues in `GlueballEdgeThree.lean`, where the minimum is
+proved to be at rest for sufficiently small real negative coupling. The lattice spacing
+is fixed throughout.
 -/
 
 open Filter Matrix ManyBody MeasureTheory Topology LGT.CompactGroup LGT.FluxTail LGT.PatternGap

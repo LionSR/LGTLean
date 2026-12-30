@@ -3152,6 +3152,10 @@ Stage 16, started:
   for `F` plaquettes and arbitrary complex couplings (`LGT.YangMills.MagneticThree.applyKernel_eq_mulVec`).
   At real constant coupling the two parity blocks are link Gram matrices with shifts
   (`LGT.YangMills.fourier_glueballMatrixThree`).
+- [x] the infinite-volume glueball mass through second order at either sign of the real uniform
+  coupling (`LGT.YangMills.exists_mass_gap_three_second_order`). Match the dispersion with
+  multiplicity and evaluate the model characteristic polynomial in linear work per point
+  (`LGT.YangMills.blochValueThree_eq`).
 - [ ] topological order up to the critical point for every finite abelian group, plan in
   `docs/conjectures/abelian_groups_topological_order.md`. Done: the inequality for decision trees and monotone weights,
   `LGT.DecisionTree.variance_le` (`Net/DecisionTree.lean`); the exploration of clusters (`Net/ClusterExploration.lean`);
