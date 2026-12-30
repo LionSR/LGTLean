@@ -303,6 +303,7 @@ import LGTLean.Examples.GlueballBand
 import LGTLean.Examples.GlueballBandThree
 import LGTLean.Examples.GlueballCubicLattice
 import LGTLean.Examples.GlueballCubicLevels
+import LGTLean.Examples.GlueballCurvatureThree
 import LGTLean.Examples.GlueballDensity
 import LGTLean.Examples.GlueballDispersion
 import LGTLean.Examples.GlueballEdgeCountThree
@@ -1811,6 +1812,7 @@ import LGTLean.Models.YangMills.GaugeRemoval
 import LGTLean.Models.YangMills.GaugeThermal
 import LGTLean.Models.YangMills.GaussLaw
 import LGTLean.Models.YangMills.GlueballCount
+import LGTLean.Models.YangMills.GlueballCurvature
 import LGTLean.Models.YangMills.GlueballDispersion
 import LGTLean.Models.YangMills.GlueballGrid
 import LGTLean.Models.YangMills.GlueballInfiniteMatrix
@@ -1825,6 +1827,7 @@ import LGTLean.Models.YangMills.GlueballMomentum
 import LGTLean.Models.YangMills.GlueballParticle
 import LGTLean.Models.YangMills.GlueballPlaneWaves
 import LGTLean.Models.YangMills.GlueballProjections
+import LGTLean.Models.YangMills.GlueballRestLevels
 import LGTLean.Models.YangMills.GlueballRestLimit
 import LGTLean.Models.YangMills.GlueballSpectrum
 import LGTLean.Models.YangMills.GlueballStates
@@ -2716,6 +2719,7 @@ import LGTLean.Net.ProjectionDiagonal
 import LGTLean.Net.ProjectionKernel
 import LGTLean.Net.QuadraticDensity
 import LGTLean.Net.QuadraticForm
+import LGTLean.Net.QuadraticSampling
 import LGTLean.Net.QuadraticTail
 import LGTLean.Net.QuasiLocal
 import LGTLean.Net.QuasiLocalDynamics
@@ -3275,6 +3279,7 @@ import LGTLean.Reduction.BlochNullSets
 import LGTLean.Reduction.BlochPeriod
 import LGTLean.Reduction.BlochQuadraticMinimum
 import LGTLean.Reduction.BlochReturn
+import LGTLean.Reduction.BlochSampling
 import LGTLean.Reduction.BlochSlopes
 import LGTLean.Reduction.BlochSpeed
 import LGTLean.Reduction.BlochTrace

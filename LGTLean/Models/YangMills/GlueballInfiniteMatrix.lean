@@ -370,6 +370,31 @@ theorem IsLinkBasis.IsInfiniteBlochMatrix.exists_tendsto
   exact ⟨k', A, h1, h2, hA, hA'⟩
 
 omit [μ.IsMulLeftInvariant] [DecidableEq ι'] [∀ J, Fintype (d J)] [∀ J, DecidableEq (d J)] in
+/-- The first-order bound for a torus extends to a common strip of complex momenta. -/
+theorem IsLinkBasis.IsCovariantBand.norm_blochMatrix_sub_first_le_of_strip
+    {L : ℕ} [NeZero L] (hL : 5 ≤ L)
+    {m : ℕ} {Ψ : Fin (m + 1) → ConfigL2 ((Fin D → ZMod L) × Fin D) (Σ J, d J × d J)}
+    {E : Fin (m + 1) → ℝ}
+    {Φ : (Fin D → ZMod L) × Q → ConfigL2 ((Fin D → ZMod L) × Fin D) (Σ J, d J × d J)}
+    {t : Matrix ((Fin D → ZMod L) × Q) ((Fin D → ZMod L) × Q) ℂ} {lam : (Fin D → ZMod L) → ℂ}
+    (h : hb.IsCovariantBand dir ori (fun _ ↦ β) a θ K g Ψ E Φ t lam)
+    {k : Fin D → ℂ} (hk : k ∈ momentumStrip (1 / 4 / 2)) (q q' : Q) :
+    ‖(blochMatrix t k - (E 0 : ℂ) • 1 - ((4 * a * c : ℝ) : ℂ) • 1) q q'‖ ≤
+      K * θ * distanceSum D (1 / 4 / 2) := by
+  have : Fact (1 < L) := ⟨by omega⟩
+  have h2 := norm_blochMatrix_sub_le (t := t) (M := K * θ) (c := 1 / 4)
+    (e := ((E 0 + 4 * a * c : ℝ) : ℂ)) (by norm_num) (fun j j' ↦ by
+      have h2 := h.norm_sub_le j j'
+      rw [one_div_mul_eq_div (4 : ℝ)]
+      convert h2) (k := k) (le_of_lt hk) q q'
+  refine (le_of_eq (congrArg norm ?_)).trans h2
+  simp only [Matrix.sub_apply, Matrix.smul_apply, Matrix.one_apply, smul_eq_mul]
+  split_ifs
+  · push_cast
+    ring
+  · ring
+
+omit [μ.IsMulLeftInvariant] [DecidableEq ι'] [∀ J, Fintype (d J)] [∀ J, DecidableEq (d J)] in
 /-- On a torus the matrix `ε(k) - E_0` is `4 a c` up to the first order. -/
 theorem IsLinkBasis.IsCovariantBand.norm_blochMatrix_sub_first_le {L : ℕ} [NeZero L] (hL : 5 ≤ L)
     {m : ℕ} {Ψ : Fin (m + 1) → ConfigL2 ((Fin D → ZMod L) × Fin D) (Σ J, d J × d J)}
@@ -379,18 +404,8 @@ theorem IsLinkBasis.IsCovariantBand.norm_blochMatrix_sub_first_le {L : ℕ} [NeZ
     (h : hb.IsCovariantBand dir ori (fun _ ↦ β) a θ K g Ψ E Φ t lam) (k : Fin D → ℝ) (q q' : Q) :
     ‖(blochMatrix t (fun μ ↦ k μ) - (E 0 : ℂ) • 1 - ((4 * a * c : ℝ) : ℂ) • 1) q q'‖ ≤
       K * θ * distanceSum D (1 / 4 / 2) := by
-  have : Fact (1 < L) := ⟨by omega⟩
-  have h2 := norm_blochMatrix_sub_le (t := t) (M := K * θ) (c := 1 / 4)
-    (e := ((E 0 + 4 * a * c : ℝ) : ℂ)) (by norm_num) (fun j j' ↦ by
-      have h2 := h.norm_sub_le j j'
-      rw [one_div_mul_eq_div (4 : ℝ)]
-      convert h2) (k := fun μ ↦ (k μ : ℂ)) (by simp; norm_num) q q'
-  refine (le_of_eq (congrArg norm ?_)).trans h2
-  simp only [Matrix.sub_apply, Matrix.smul_apply, Matrix.one_apply, smul_eq_mul]
-  split_ifs
-  · push_cast
-    ring
-  · ring
+  exact h.norm_blochMatrix_sub_first_le_of_strip hL (k := fun μ ↦ (k μ : ℂ))
+    (by simp [momentumStrip]) q q'
 
 omit [μ.IsMulLeftInvariant] [DecidableEq ι'] [∀ J, Fintype (d J)] [∀ J, DecidableEq (d J)] in
 /-- Along every sequence of bands of tori whose periods tend to infinity, and for momenta `k_i` of
