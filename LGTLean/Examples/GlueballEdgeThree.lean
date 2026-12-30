@@ -9,7 +9,7 @@ import LGTLean.Examples.GlueballMassThree
 /-!
 # The integrated density of states at the SU(3) mass
 
-The three-colour case of §exists_glueball_edge` has positive `x`
+The three-colour case of `exists_glueball_edge` has positive `x`
 for a plaquette coefficient `-x`. We retain the original normalization.
 -/
 

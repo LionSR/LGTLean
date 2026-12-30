@@ -310,6 +310,7 @@ import LGTLean.Examples.GlueballChargeShift
 import LGTLean.Examples.GlueballCompleteness
 import LGTLean.Examples.GlueballCubicLattice
 import LGTLean.Examples.GlueballCubicLevels
+import LGTLean.Examples.GlueballCurvature
 import LGTLean.Examples.GlueballCurvatureThree
 import LGTLean.Examples.GlueballDensity
 import LGTLean.Examples.GlueballDispersion
@@ -371,6 +372,7 @@ import LGTLean.Examples.GlueballTraceStep
 import LGTLean.Examples.GlueballUniform
 import LGTLean.Examples.GlueballVelocity
 import LGTLean.Examples.GlueballWeight
+import LGTLean.Examples.GlueballWindowLimit
 import LGTLean.Examples.GlueballWindowLimitThree
 import LGTLean.Examples.GlueballWindows
 import LGTLean.Examples.GraphFermionNetwork

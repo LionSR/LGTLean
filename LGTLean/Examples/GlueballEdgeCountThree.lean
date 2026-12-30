@@ -9,7 +9,7 @@ import LGTLean.Examples.GlueballEdgeThree
 /-!
 # Counting physical levels above the SU(3) vacuum
 
-The three-colour case of §exists_glueball_edge_count` has positive `x`
+The three-colour case of `exists_glueball_edge_count` has positive `x`
 for a plaquette coefficient `-x`. We retain the original normalization.
 -/
 
