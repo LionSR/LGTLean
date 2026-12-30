@@ -193,6 +193,16 @@ tasks:
       LGT.OneParticleBand.HasIntervalSamples, ManyBody.UnitaryFlow.IsIntervalPacket.tendsto_orbitDimension), matching
       the general unitary-flow converse and sharp speed limit tau * volume(s) >= 2pi for orthonormal time translates
       (ManyBody.UnitaryFlow.orthonormal_samples_iff, ManyBody.UnitaryFlow.time_mul_volume_of_orthonormal_samples).
+      More generally, for every vector of a strongly continuous unitary flow the orbit-dimension rate exists by
+      subadditivity (ManyBody.UnitaryFlow.tendsto_orbitRate) and equals energyWidth mu (eps^2) / (2pi) for any
+      finite spectral law mu (ManyBody.UnitaryFlow.tendsto_orbitDimension_of_energyLaw), giving a sharp dichotomy
+      between a fixed finite-dimensional span for all real times and linear growth (LGT.OneParticleBand.tendsto_orbitDimension_zero_iff,
+      LGT.YangMills.exists_glueball_cell_rates) plus a uniform quantitative lower bound
+      (2 - (eps / eps_0)^2) * oppositeExchange N * (x^2/a) <= 2pi * orbitRate for every original local oriented
+      plaquette vector at any site and orientation in the full infinite-volume vacuum Hilbert space at a
+      coupling-independent error scale eps_0 > 0 (LGT.YangMills.exists_glueball_plaquette_rates,
+      LGT.YangMills.exists_glueball_probe_rate, LGT.YangMills.IsLinkBasis.plaquette_orbit_inner,
+      LGT.TendstoLocally.unitaryFlow, LGT.OneParticleBand.probe_rate_of_common_inner).
       Done when: Lean proves a uniform zero-flux gap across all a > l |beta|, sharper bounds on l inside [1/2, 2],
       the order lifting the meson flat bands, or exclusion of all flat glueball energies above E(pi,...,pi) for N >= 3.
     why: Closes the remaining spectral questions on the confined side of 2D Z2 and in the one-particle sector of SU(N).
