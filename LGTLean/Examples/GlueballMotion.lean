@@ -6,6 +6,7 @@ Authors: LGTLean contributors
 import LGTLean.Examples.GlueballTrace
 import LGTLean.Reduction.BlochCorner
 import LGTLean.Models.YangMills.GlueballVacuumPhase
+import LGTLean.Models.YangMills.GlueballMomentum
 
 /-!
 # Momentum dependence of SU(N) glueballs
@@ -194,5 +195,57 @@ theorem exists_glueball_motion {N : ℕ} (hN : 3 ≤ N)
   rw [heq]
   obtain ⟨h₁, h₂⟩ := abs_le.1 (h.energy j.succ (Fin.succ_ne_zero _))
   constructor <;> linarith only [hs, hK₂, h₁, h₂]
+
+section States
+
+variable {L D : ℕ} [NeZero L]
+
+variable {N : ℕ} [MeasurableSpace (specialUnitaryGroup (Fin N) ℂ)]
+    [BorelSpace (specialUnitaryGroup (Fin N) ℂ)]
+    {μ : Measure (specialUnitaryGroup (Fin N) ℂ)} [IsProbabilityMeasure μ]
+    {ι' : Type*} [Fintype ι']
+    {T : ι' → lieAlgebra (specialUnitaryHom (Fin N))} {κ : Type*}
+    {b : Module.Basis κ ℂ (Space (specialUnitaryHom (Fin N)))} {ev : κ → ℝ} {o : κ}
+    {hb : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup
+      T b ev o (fundamentalCasimir (Fin N))}
+    {a x K g : ℝ} {m : ℕ}
+    {Ψ : Fin (m + 1) → ConfigL2 ((Fin D → ZMod L) × Fin D) κ} {E : Fin (m + 1) → ℝ}
+    {Φ : (Fin D → ZMod L) × Directions D × Bool → ConfigL2 ((Fin D → ZMod L) × Fin D) κ}
+    {t : Matrix ((Fin D → ZMod L) × Directions D × Bool)
+      ((Fin D → ZMod L) × Directions D × Bool) ℂ}
+
+/-- **A glueball at rest and one at nonzero momentum.** For the bands
+of `exists_glueball_motion` the two translation characters are distinct
+and the energy difference is bounded below independently of the period.
+The two states need not belong to one simple branch. -/
+theorem IsLinkBasis.IsCovariantBand.exists_glueball_pair
+    (h : hb.IsCovariantBand Prod.fst Prod.snd (fun _ ↦ (x : ℂ)) a |x| K g Ψ E Φ t (fun _ ↦ 1))
+    (hm : HasGlueballMotion N a x K (blochMatrix t)) (hL : 5 ≤ L) (hD : 2 ≤ D) :
+    ∃ (χ : AddChar (Fin D → ZMod L) ℂ) (i j : Fin m), χ ≠ 1 ∧
+      hb.HasMomentumLevel (fun _ ↦ (x : ℂ)) a Ψ (fun _ ↦ 1) 1 (E i.succ) ∧
+      hb.HasMomentumLevel (fun _ ↦ (x : ℂ)) a Ψ (fun _ ↦ 1) χ (E j.succ) ∧
+      E i.succ < E j.succ ∧
+      glueballTraceCoefficient N D / 2 * (x ^ 2 / a) * D ≤
+        Fintype.card (Directions D × Bool) * (E j.succ - E i.succ) := by
+  let q : Directions D := ⟨(⟨0, by omega⟩, ⟨1, by omega⟩), Fin.mk_lt_mk.2 zero_lt_one⟩
+  have : Nonempty (Directions D × Bool) := ⟨(q, false)⟩
+  obtain ⟨k, ⟨χ, hk⟩, hne, hlow⟩ := hm.exists_torus_momentum (by omega : 2 ≤ L) hD
+  have hz : ∀ ν, (1 : AddChar (Fin D → ZMod L) ℂ) (Pi.single ν 1) =
+      Complex.exp (Complex.I * ((0 : Fin D → ℝ) ν : ℂ)) := fun _ ↦ by simp
+  obtain ⟨i, j, hi, hj, hu⟩ := h.exists_momentum_difference hz hk
+  have he : (fun ν ↦ ((0 : Fin D → ℝ) ν : ℂ)) = 0 := by ext; simp
+  rw [he] at hu
+  refine ⟨χ, i, j, ?_, hi, hj, ?_, hlow.trans hu⟩
+  · intro hn
+    subst χ
+    have eq : (blochMatrix t fun ν ↦ k ν) = blochMatrix t 0 := by
+      ext i j : 1
+      rw [blochMatrix_eq_of_addChar _ hk, ← he, blochMatrix_eq_of_addChar _ hz]
+    exact hne (congrArg (fun A ↦ A.charpoly.roots) eq)
+  · have hd : (0 : ℝ) < D := Nat.cast_pos.2 (by omega)
+    exact sub_pos.1 (pos_of_mul_pos_right ((mul_pos hm.pos hd).trans_le (hlow.trans hu))
+      (by positivity))
+
+end States
 
 end LGT.YangMills

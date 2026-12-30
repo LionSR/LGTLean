@@ -1804,6 +1804,7 @@ import LGTLean.Models.YangMills.GlueballIsolated
 import LGTLean.Models.YangMills.GlueballLevels
 import LGTLean.Models.YangMills.GlueballLimit
 import LGTLean.Models.YangMills.GlueballMassLimit
+import LGTLean.Models.YangMills.GlueballMomentum
 import LGTLean.Models.YangMills.GlueballParticle
 import LGTLean.Models.YangMills.GlueballPlaneWaves
 import LGTLean.Models.YangMills.GlueballProjections
@@ -3229,6 +3230,7 @@ import LGTLean.Reduction.BandLocality
 import LGTLean.Reduction.BandMatching
 import LGTLean.Reduction.BandResolvent
 import LGTLean.Reduction.BandSpan
+import LGTLean.Reduction.BlochBasis
 import LGTLean.Reduction.BlochCorner
 import LGTLean.Reduction.BlochCurvature
 import LGTLean.Reduction.BlochFrame
