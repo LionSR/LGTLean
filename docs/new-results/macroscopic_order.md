@@ -130,6 +130,44 @@ $$
  Ds\le L/(16(1+|80\log(4/\varepsilon)|)).
 $$
 
+## Preparation at the proved scale
+
+For either signed toric-code rectangle and any fixed squared fidelity
+$0<F<1$, [`exists_optimalCircuits`](../../LGTLean/Examples/Z2Square/Preparation.lean)
+gives matching depth and gate-count bounds for **every** normalized
+superposition of the four levels. For all sufficiently large $L$ and
+square gates of side $s$ between the explicit `squareThreshold` and $L$,
+[`OptimalCircuits`](../../LGTLean/Examples/Z2Square/PreparationScales.lean)
+bounds the least depth $D$ and gate count $N$ by
+
+$$
+ c(F)L < D s \le 68L,\qquad L^2<72Ns^2,\qquad Ns^2\le848L^2 .
+$$
+
+One circuit attains both upper bounds on the original links. The
+[diameter estimate](../../LGTLean/Examples/AbelianFlow/EncodingOverhead.lean)
+is $O(\log L\log\log L)$ at fixed accuracy, including polynomially small
+error targets. It does not give a two-link construction at nonzero fields.
+
+For finite abelian groups the [channel theorem](../../LGTLean/Examples/AbelianFlow/ChannelPreparation.lean)
+concerns any nonzero subspace of the dressed band. Fix a lower bound $f>0$
+on projection weight, $f\le F<1$, and $2\theta<1-\sqrt{1-f}$. At large
+enough size, for diameter $t$ from the stated dressing threshold to $L$,
+the minimum nonadaptive channel depth $d$ from a separable input and the
+minimum physical unitary depth $u$ obey
+
+$$
+ \theta L< dt\le ut\le 34 L .
+$$
+
+The lower bound holds at every diameter, including for weight one. It uses
+approximate privacy of the complements of thick crosses, with the discarded
+environment included. A [separate operation-count bound](../../LGTLean/Examples/AbelianFlow/AdaptiveMixtures.lean)
+allows adaptive choices, with a support condition on each selected branch.
+
+At zero fields [finite group circuits](double_circuits.md) also apply to
+nonabelian groups, with sharper results for [low-energy tails](double_energy.md).
+
 These are fixed-spacing statements. The width $h_0$ is existential.
 The interior transition curve, a purely exponential estimate for general
 finite abelian groups and the optimal interacting readout size remain open here.

@@ -3136,6 +3136,11 @@ Stage 16, started:
   on a grid of disjoint patches. Pinned forest circuits attain the inverse-square scaling
   of the optimal low-energy cutoff. See [depth and energy](new-results/double_energy.md),
   `LGT.QuantumDouble.Annular.energy` and `Forest.inverse_square`.
+- [x] Above an explicit gate side of order at most `log L log log L` at fixed
+  fidelity, depth of order `L/s` and gate count of order `(L/s)²` are necessary
+  and sufficient for every toric code band vector in the two signed rectangles.
+  See `LGT.Z2.exists_optimalCircuits`, `Examples/Z2Square/Preparation.lean`
+  and `LGT.AbelianFields.exists_matching_channels` for the noisy depth result.
 - [ ] topological order up to the critical point for every finite abelian group, plan in
   `docs/conjectures/abelian_groups_topological_order.md`. Done: the inequality for decision trees and monotone weights,
   `LGT.DecisionTree.variance_le` (`Net/DecisionTree.lean`); the exploration of clusters (`Net/ClusterExploration.lean`);
