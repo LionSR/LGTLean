@@ -3325,7 +3325,9 @@ import LGTLean.Reduction.BandLocality
 import LGTLean.Reduction.BandMatching
 import LGTLean.Reduction.BandRepresentation
 import LGTLean.Reduction.BandResolvent
+import LGTLean.Reduction.BandSeparation
 import LGTLean.Reduction.BandSpan
+import LGTLean.Reduction.BandTorusSeparation
 import LGTLean.Reduction.BlochAtoms
 import LGTLean.Reduction.BlochBasis
 import LGTLean.Reduction.BlochComponent
