@@ -3334,9 +3334,11 @@ import LGTLean.Reduction.BlochCorner
 import LGTLean.Reduction.BlochCurvature
 import LGTLean.Reduction.BlochEdge
 import LGTLean.Reduction.BlochEdgeMeasure
+import LGTLean.Reduction.BlochFirstMomentum
 import LGTLean.Reduction.BlochFrame
 import LGTLean.Reduction.BlochFullMeasure
 import LGTLean.Reduction.BlochGrid
+import LGTLean.Reduction.BlochIsolation
 import LGTLean.Reduction.BlochLevels
 import LGTLean.Reduction.BlochLimit
 import LGTLean.Reduction.BlochMatrix
@@ -3822,6 +3824,7 @@ import LGTLean.Reduction.SectorPenalty
 import LGTLean.Reduction.SectorPerturbation
 import LGTLean.Reduction.SelectedHeights
 import LGTLean.Reduction.ShiftRegister
+import LGTLean.Reduction.SignedRayleigh
 import LGTLean.Reduction.SilentBand
 import LGTLean.Reduction.SinglePattern
 import LGTLean.Reduction.SiteEnergyEntropy
