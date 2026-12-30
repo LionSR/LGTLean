@@ -3720,6 +3720,7 @@ import LGTLean.Reduction.PacketDecay
 import LGTLean.Reduction.PacketFrame
 import LGTLean.Reduction.PacketFront
 import LGTLean.Reduction.PacketMeasure
+import LGTLean.Reduction.PacketRealization
 import LGTLean.Reduction.PacketReturn
 import LGTLean.Reduction.PacketVelocity
 import LGTLean.Reduction.PacketWeights
@@ -3752,6 +3753,7 @@ import LGTLean.Reduction.PositiveFamily
 import LGTLean.Reduction.PositiveGroundState
 import LGTLean.Reduction.PositiveResolvent
 import LGTLean.Reduction.PositiveTrace
+import LGTLean.Reduction.PrescribedWeights
 import LGTLean.Reduction.ProductGroundGap
 import LGTLean.Reduction.ProductState
 import LGTLean.Reduction.ProductSymmetry
