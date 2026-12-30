@@ -69,9 +69,10 @@ tasks:
     url: https://github.com/LionSR/LGTLean/blob/main/docs/conjectures/z2_phase_diagram.md
     summary: >-
       For 2D Z2, prove a uniform zero-flux gap throughout a > l |beta| or sharpen the bounds
-      1/2 <= l <= 2. For SU(N), find the order lifting the flat meson bands or study
-      band-edge scaling limits and packet spectral measures for N >= 3. Both signs of
-      the SU(3) mass formula are proved at strong coupling.
+      1/2 <= l <= 2. For SU(N), find the order lifting the flat meson bands or exclude all
+      flat glueball energies above the continuous edge for N >= 3. Both signs of
+      the SU(3) mass formula, full N >= 3 band-edge scaling limits, and infinite-volume
+      one-glueball packet spectral laws with a purely continuous lower edge are proved at strong coupling.
     x-status: >-
       For the 2D Z2 gauge theory, the library proves topological order iff a < l |beta|, linear confinement for
       a > l |beta| (LGT.Z2.exists_topologicalOrder_iff, LGT.Z2.exists_sharp_phases), rigorous two-sided bounds
@@ -167,7 +168,25 @@ tasks:
       both signs x != 0 for N >= 4), the lowest Bloch energy attains its unique minimum at k = 0 as a simple root
       near 0 with two-sided (x^2/a) sum_mu (1 - cos k_mu) dispersion bounds, equals the infinite-volume physical
       mass gap and the limit of finite-torus masses, and satisfies the same uniform O(|x|^3/a^2) remainder bound
-      in both finite and infinite volume (without asserting a normalizable infinite-volume eigenstate at the edge).
+      in both finite and infinite volume. Simultaneous O(|x|^3/a^2) physical thresholds are attained by
+      normalized eigenstates in both C = +-1 sectors on every torus L >= 5 for all N >= 3, D >= 2, and either sign
+      of -x (LGT.YangMills.exists_glueball_charge_spectrum, LGT.YangMills.IsLinkBasis.HasTorusChargeMinima,
+      LGT.YangMills.parityMatrix_eq_gram, LGT.YangMills.isLeast_chargeShifts), with the uniform SU(3) parity switch
+      r_odd - r_even = 2x + ((880D - 1879)/6120)(x^2/a) + O(|x|^3/a^2) selecting even for x > 0 and odd for x < 0
+      (LGT.YangMills.exists_glueball_parity_switch, LGT.YangMills.chargeDifferenceThree). The r^D band-edge
+      integrated density of states, sequential and shrinking-window Van Hove counts, finite-torus curvature
+      recovery, and discrete (2pi/L)^2 curvature-shell scaling limits now hold for every SU(N) with N >= 3 and
+      D >= 2 (LGT.YangMills.exists_glueball_edge, LGT.YangMills.exists_glueball_edge_count,
+      LGT.YangMills.exists_glueball_curvature, LGT.YangMills.exists_glueball_scaling_limits). Moreover, in the
+      complete infinite-volume one-glueball representation for every SU(N) (N >= 3, D >= 2), unit packet energy
+      laws are exactly all probability measures << blochEnergyMeasure, the point spectrum of the full
+      infinite-volume gauge-invariant generator in (0, a(4 C_F + g/2)) is exactly flatEnergies, every packet's
+      limsup survival amplitude equals its flat weight, and the cell return sum equals the integer
+      flatCount < D(D - 1) (LGT.YangMills.exists_glueball_packet_laws, LGT.OneParticleBand.HasPacketLaws);
+      on [m, E(pi,...,pi)) starting at the physical mass gap m = E 0 there is no normalizable infinite-volume
+      eigenstate in the gauge-invariant sector, every probability density on [m, E(pi,...,pi)) is realized by a
+      single normalized band packet, and every packet confined to it has decaying survival amplitude
+      (LGT.YangMills.exists_glueball_continuous_edge, LGT.OneParticleBand.HasContinuousEdge).
       Done when: Lean proves a uniform zero-flux gap across all a > l |beta|, sharper bounds on l inside [1/2, 2],
-      the order lifting the meson flat bands, or band-edge scaling limits and packet spectral measures for N >= 3.
+      the order lifting the meson flat bands, or exclusion of all flat glueball energies above E(pi,...,pi) for N >= 3.
     why: Closes the remaining spectral questions on the confined side of 2D Z2 and in the one-particle sector of SU(N).
