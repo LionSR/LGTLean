@@ -160,6 +160,22 @@ theorem sum_le_internalNeighbourForm_character [Fact (1 < L)] (hL : 3 ≤ L)
   linarith only [hw, mul_le_mul_of_nonneg_left hn hs,
     mul_le_mul_of_nonneg_right (phase_and_size_le hD k) hb]
 
+/-- Lift a scalar trial field to any nonempty finite fibre, preserving
+both its full pair variation and its neighbour form. -/
+theorem exists_internalNeighbourForm_lift [Nonempty R] (hL : 3 ≤ L)
+    {χ : (Fin D → ZMod L) → ℂ} (hχ : ∀ z, ‖χ z‖ = 1) (h0 : χ 0 = 1)
+    (w : PairIndex (Fin D) → ℂ) :
+    ∃ v : PairIndex (Fin D) × R → ℂ, spreadSq v = spreadSq w ∧
+      internalNeighbourForm χ v = neighbourForm χ w := by
+  let v : PairIndex (Fin D) × R → ℂ := fun p ↦ w p.1 / (Fintype.card R : ℂ)
+  have hw : (fun q ↦ ∑ i, v (q, i)) = w := by
+    funext q
+    have hn : (Fintype.card R : ℂ) ≠ 0 := by exact_mod_cast Fintype.card_ne_zero
+    simp [v, mul_div_cancel₀ _ hn]
+  have hb : (∑ q, spreadSq (fun i ↦ v (q, i))) = 0 := by simp [v, spreadSq]
+  exact ⟨v, by rw [spreadSq_prod, hw, hb, mul_zero, add_zero],
+    by rw [internalNeighbourForm_eq hL hχ h0, hw, hb, mul_zero, add_zero]⟩
+
 /-- For every nonempty finite fibre, the optimal zero-momentum constant
 is unchanged. Constant-on-fibre modes still attain it. -/
 theorem internalNeighbourForm_one_optimal [Fact (1 < L)] [Nonempty R]
@@ -176,15 +192,10 @@ theorem internalNeighbourForm_one_optimal [Fact (1 < L)] [Nonempty R]
     rw [spreadSq_prod, hf, mul_add, ← mul_assoc]
     exact add_le_add (hopt.1 _) (mul_le_mul_of_nonneg_right ha
       (sum_nonneg fun _ _ ↦ spreadSq_nonneg _))
-  · let v : PairIndex (Fin D) × R → ℂ := fun p ↦ w p.1 / (Fintype.card R : ℂ)
-    have hw : (fun q ↦ ∑ i, v (q, i)) = w := by
-      funext q
-      have hn : (Fintype.card R : ℂ) ≠ 0 := by exact_mod_cast Fintype.card_ne_zero
-      simp [v, mul_div_cancel₀ _ hn]
-    have hb : (∑ q, spreadSq (fun i ↦ v (q, i))) = 0 := by simp [v, spreadSq]
-    have ht := hC v
-    rw [spreadSq_prod, hf, hw, hb, mul_zero, mul_zero, add_zero, add_zero] at ht
-    exact ht
+  · obtain ⟨v, hs, he⟩ := exists_internalNeighbourForm_lift (R := R) (χ := fun _ ↦ 1)
+      hL (by simp) rfl w
+    rw [← hs, ← he]
+    exact hC v
 
 end LGT
 

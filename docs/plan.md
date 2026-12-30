@@ -3151,6 +3151,10 @@ Stage 16, started:
 - [x] improve the comparison constant for glueball motion from quartic in `D` for `SU(2)` and
   eighth order for `SU(3)` to `max(1, D/4)` in both cases. See `LGT.sum_le_neighbourForm_character`
   and `LGT.sum_le_internalNeighbourForm_character` for the geometry behind the estimate.
+  The raw comparison costs at most `D/4` before rounding. With `D ≥ 3`, the optimal
+  zero-momentum constant is `(D−1)/8`. The optimal coefficient for all characters divided
+  by `D` converges to `1/4` even for varying side lengths and nonempty finite fibres
+  (`LGT.internalNeighbourForm_one_optimal`, `LGT.tendsto_plaquetteComparisonConstants`).
 - [x] apply the physical second-order `SU(3)` matrix with `4F` incidence updates and `4F` reads
   for `F` plaquettes and arbitrary complex couplings (`LGT.YangMills.MagneticThree.applyKernel_eq_mulVec`).
   At real constant coupling the two parity blocks are link Gram matrices with shifts

@@ -288,10 +288,13 @@ $$
 = \left|\sum_i x_i-u\sum_j y_j\right|^2 + \frac{V(x)+V(y)}{2}.
 $$
 
-Apply the scalar estimate to the sums, keeping only the variation on the
-right of each directed edge. Each face has $8D-12$ neighbours and contributes
-one more copy of its variation on itself. This pays for all internal
-fluctuations without a factor for the number of labels. The character bounds
+Keep both halves of the variation and reverse the directed edges in one
+sum. Each face has $8D-12$ neighbours and contributes one more copy of
+its variation on itself. The form is exactly the scalar form of the sums
+plus $8D-11$ times the sum of the internal variations. The raw comparison
+constant is at most $D/4$, rounded up to at least one in the mass bound.
+The [optimal leading coefficient](../new-results/su3_glueballs.md#the-cost-of-comparing-plaquette-forms)
+is $1/4$ for every nonempty finite label space. The character bounds
 use $L\ge 3$. The glueball applications still take $L\ge 5$.
 
 **Both signs of the coupling and the relative dispersion.**

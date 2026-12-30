@@ -1228,6 +1228,7 @@ import LGTLean.Gauge.Lattices.FourLinks
 import LGTLean.Gauge.Lattices.Girth
 import LGTLean.Gauge.Lattices.HypercubicBlocks
 import LGTLean.Gauge.Lattices.HypercubicBoxes
+import LGTLean.Gauge.Lattices.HypercubicComparisonRate
 import LGTLean.Gauge.Lattices.HypercubicCube
 import LGTLean.Gauge.Lattices.HypercubicCubes
 import LGTLean.Gauge.Lattices.HypercubicDistanceSum

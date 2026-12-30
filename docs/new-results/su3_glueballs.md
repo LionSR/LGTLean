@@ -178,11 +178,49 @@ The model comparison uses the sharp factor $2-2/D$ for a pair incidence
 matrix ([PairNorm.lean][pair]). The same argument gives a
 [torus comparison][lattice] with coefficient $D/4$ in the character
 estimate. The [comparison for complete internal couplings](../../LGTLean/Gauge/Lattices/HypercubicInternalSpectrum.lean)
-has constant $\max(1,D/4)$ for any finite number of internal labels.
+has the same bound for any finite number of internal labels.
 [RelativeMatching.lean][matching] uses the absolute and
 relative form estimates for the same eigenvalue labeling. An analytic
 implicit function at a simple root and hypercubic symmetry give the
 isotropic quadratic expansion.
+
+## The cost of comparing plaquette forms
+
+Let $C$ be the infimum of the constants in
+[the character comparison](../../LGTLean/Gauge/Lattices/HypercubicComparisonRate.lean).
+The numerator is the phase cost $\sum_\mu(1-\cos k_\mu)\sum_i|v_i|^2$
+plus $V(v)=\sum_{i,j}|v_i-v_j|^2$. The denominator is the nearest-plaquette
+form $Q$, with every internal label coupled to every label across a common
+link and also on the same face. Take $D\ge 3$, a torus of side $L\ge 3$
+and any nonempty finite label set $R$. Then
+
+$$
+ \frac{(D-1)(D-2)}{2(2D-3)} \le C \le \frac D4,
+ \qquad \lim_{D\to\infty}\frac{C}{D}=\frac14.
+$$
+
+The limit allows $L$ and $R$ to change with $D$. No convergence of the
+other factors in a mass estimate follows from this limit.
+
+For the upper bound, sum the field on each fibre. Its scalar form plus
+$(8D-11)$ times the sum of the variations within individual fibres is
+exactly $Q$ (`internalNeighbourForm_eq`). In the reverse direction, lifting a
+scalar field by sharing the amplitude equally among the labels preserves
+both $V$ and $Q$. At zero momentum the best constant is exactly $(D-1)/8$.
+A difference of vertex indicators lifted through the unsigned incidence
+matrix attains it (`internalNeighbourForm_one_optimal`).
+
+For the stronger lower bound above, choose a character with nontrivial
+phase $z$ in just one direction. Assign amplitude $z$ to the planes through
+that direction and $1$ to all others. After the lift, with $d=|1-z|^2$,
+
+$$
+ V=(D-1)^2(D-2)d,\qquad Q=2(D-1)(2D-3)d.
+$$
+
+Taking only the variation term in the numerator already gives the claimed
+lower bound. This leaves an additive gap of less than $1/2$ for every $D$.
+The bounds leave the exact finite-dimension constant for all momenta undetermined.
 
 ## A scalar heat kernel and a check of the formulas
 
