@@ -126,4 +126,49 @@ theorem sum_packetWeight (hE : IsOrderedBlochSpectrum A E) (x : R.space) :
   rw [Complex.ofReal_sum, Complex.ofReal_pow]
   exact ht
 
+/-- The state in the reference cell in the orthonormal band coordinates.
+These states need not be the original projected local excitations. -/
+def cellPacket (q : Q) : R.space :=
+  R.fourier.symm (BlochSpace.wave (0, q))
+
+theorem norm_cellPacket (q : Q) : ‖R.cellPacket q‖ = 1 := by
+  rw [cellPacket, LinearIsometryEquiv.norm_map]
+  exact BlochSpace.orthonormal_wave.norm_eq_one _
+
+private theorem sum_basisWeights_single {B : Matrix Q Q ℂ} (hB : B.IsHermitian)
+    (j : Fin (Fintype.card Q)) : ∑ q, basisWeights B (Pi.single q 1) j = 1 := by
+  let i := Fintype.equivOfCardEq (Fintype.card_fin _) j
+  let U : Matrix Q Q ℂ := hB.eigenvectorUnitary
+  have he : Uᴴ * U = 1 := Unitary.star_mul_self_of_mem hB.eigenvectorUnitary.prop
+  have hi := congrArg (fun M ↦ M i i) he
+  simp only [Matrix.mul_apply, one_apply_eq] at hi
+  apply Complex.ofReal_injective
+  rw [Complex.ofReal_one, Complex.ofReal_sum]
+  refine Eq.trans ?_ hi
+  refine Finset.sum_congr rfl fun q _ ↦ ?_
+  simp only [basisWeights, dite_eq_left hB, IsHermitian.spectralWeight, mulVec_single_one,
+    col_apply, Complex.normSq_eq_conj_mul_self, i, U, conjTranspose_apply, Complex.star_def,
+    starRingEnd_self_apply]
+  exact mul_comm _ _
+
+/-- At each level the sum of the weights over one orthonormal cell
+is one, including for repeated indices. -/
+theorem sum_cellPacket_weight (i : Fin (Fintype.card Q)) :
+    ∀ᵐ t ∂momentumMeasure D, ∑ q, R.packetWeight E (R.cellPacket q) t i = 1 := by
+  filter_upwards [R.hermitian,
+    ae_all_iff.2 (fun q : Q ↦ BlochSpace.wave_ae (D := D) (0, q))] with t ht he
+  have hv (q) : (R.fourier (R.cellPacket q) t).ofLp = Pi.single q (1 : ℂ) := by
+    simp [cellPacket, he, mFourier_zero, EuclideanSpace.single]
+  let L := E (physicalMomentum t)
+  let d := ∑ j, if L j = L i then (1 : ℝ) else 0
+  have hd : 0 < d := Finset.sum_pos' (fun j _ ↦ by split <;> simp)
+    ⟨i, Finset.mem_univ _, by simp⟩
+  simp only [packetWeight, levelWeight, hv]
+  rw [← Finset.sum_div, Finset.sum_comm, div_eq_iff hd.ne', one_mul]
+  refine Finset.sum_congr rfl fun j _ ↦ ?_
+  by_cases hj : E (physicalMomentum t) j = E (physicalMomentum t) i
+  · simp only [L, hj, ↓reduceIte]
+    exact sum_basisWeights_single ht j
+  simp [L, hj]
+
 end LGT.OneParticleBand

@@ -3714,6 +3714,7 @@ import LGTLean.Reduction.OperatorEntropy
 import LGTLean.Reduction.OrderParameterValues
 import LGTLean.Reduction.OrthonormalNear
 import LGTLean.Reduction.PacketAmplitude
+import LGTLean.Reduction.PacketCell
 import LGTLean.Reduction.PacketDecay
 import LGTLean.Reduction.PacketFront
 import LGTLean.Reduction.PacketMeasure
