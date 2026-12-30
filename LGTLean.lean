@@ -2831,6 +2831,7 @@ import LGTLean.Net.DualSum
 import LGTLean.Net.DynamicsSymmetry
 import LGTLean.Net.ElementInfluence
 import LGTLean.Net.EmbeddedSites
+import LGTLean.Net.EnergyWidth
 import LGTLean.Net.EntanglementEntropy
 import LGTLean.Net.EntropyMoments
 import LGTLean.Net.EntropyZeroRows
@@ -3305,6 +3306,7 @@ import LGTLean.Net.OrbitLaw
 import LGTLean.Net.OrbitMultiplicities
 import LGTLean.Net.OrbitRate
 import LGTLean.Net.OrbitSampling
+import LGTLean.Net.OrbitWidth
 import LGTLean.Net.OrderedGibbs
 import LGTLean.Net.OrderedInvariantLevel
 import LGTLean.Net.OrderedLocalLimits
