@@ -110,7 +110,7 @@ theorem op_gaugeAct (a b : ℝ) (f : ((ZMod L × ZMod L) × Bool → G) → ℝ)
     · subst he
       simp [gaugeAct]
     · simp [gaugeAct, he]
-  simp only [op, h1, h2]
+  simp only [op, VariableRates.op, h1, h2]
 
 /-- **The lowest energy of the gauge-invariant states is that of all states**: the constant minus
 the eigenvalue with a positive eigenvector. -/
@@ -130,13 +130,13 @@ theorem IsGroundState.isTop {a b E₀ : ℝ}
     have hop : ∀ g, op a (fun h ↦ b * flatNumber L h) Φ g = l * Φ g := fun g ↦ by
       have h1 : op a (fun h ↦ b * flatNumber L h) Φ g = ∑ k, op a (fun h ↦ b * flatNumber L h)
           (fun h ↦ ψ (gaugeAct (Λ := squareTorus L) k h)) g := by
-        simp only [op, mean, hΦ, sum_add_distrib, mul_sum]
+        simp only [op, VariableRates.op, mean, hΦ, sum_add_distrib, mul_sum]
         congr 1
         symm
         rw [sum_comm]
         exact sum_congr rfl fun e _ ↦ sum_comm
       rw [h1, hΦ, mul_sum]
-      exact sum_congr rfl fun k _ ↦ by rw [op_gaugeAct, hψ.op_eq]
+      exact sum_congr rfl fun k _ ↦ by rw [op_gaugeAct]; exact hψ.op_eq _
     set x : EuclideanSpace ℂ ((ZMod L × ZMod L) × Bool → G) := WithLp.toLp 2 fun g ↦ (Φ g : ℂ)
       with hx
     have hxW : x ∈ wavePhysical G L := toLp_mem_wavePhysical fun k g ↦ by
@@ -152,7 +152,7 @@ theorem IsGroundState.isTop {a b E₀ : ℝ}
       ext g
       rw [waveHamiltonian_apply, PiLp.smul_apply, smul_eq_mul]
       have h1 := hop g
-      rw [op] at h1
+      rw [op, VariableRates.op, ← Finset.mul_sum] at h1
       simp only [mean] at h1
       have h2 := congrArg (fun y : ℝ ↦ (y : ℂ)) h1
       push_cast at h2 ⊢
@@ -194,7 +194,7 @@ theorem IsGroundState.isTop {a b E₀ : ℝ}
     have h6 := mul_le_mul_of_nonneg_right
       (le_abs_self (2 * a * L ^ 2 + b * L ^ 2 - E₀ - b * flatNumber L g)) (norm_nonneg (y g))
     rw [← Real.norm_eq_abs, h3] at h6
-    rw [op]
+    rw [op, VariableRates.op, ← Finset.mul_sum]
     linarith
 
 /-- The energy of a ground state is unique. -/
@@ -231,10 +231,10 @@ theorem waveEigen_re_im {a b E₀ : ℝ}
     push_cast at h1 ⊢
     linear_combination -h1
   constructor <;> intro g
-  · simpa only [Complex.add_re, Complex.re_ofReal_mul, Complex.re_sum, op, mean] using
-      congrArg Complex.re (h2 g)
-  · simpa only [Complex.add_im, Complex.im_ofReal_mul, Complex.im_sum, op, mean] using
-      congrArg Complex.im (h2 g)
+  · simpa only [Complex.add_re, Complex.re_ofReal_mul, Complex.re_sum, op, VariableRates.op,
+        ← Finset.mul_sum, mean] using congrArg Complex.re (h2 g)
+  · simpa only [Complex.add_im, Complex.im_ofReal_mul, Complex.im_sum, op, VariableRates.op,
+        ← Finset.mul_sum, mean] using congrArg Complex.im (h2 g)
 
 /-- The wave function of a ground state is a multiple of the positive eigenvector. -/
 theorem IsGroundState.exists_eq_mul {a b E₀ : ℝ}

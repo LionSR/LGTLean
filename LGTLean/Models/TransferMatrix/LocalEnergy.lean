@@ -18,6 +18,7 @@ common first-order expansion, which is what the lower bound of the levels needs.
 open Matrix MeasureTheory Set Filter Topology
 open scoped Matrix.Norms.Frobenius
 
+set_option backward.isDefEq.respectTransparency false
 set_option linter.unusedDecidableInType false
 set_option linter.unusedFintypeInType false
 set_option linter.unusedSectionVars false

@@ -123,7 +123,7 @@ theorem isBondConnected_plaquetteSites {p : Σ x : V, Λ.Path x x} (hp : p.2.lin
   set C := p.2.links with hC
   intro U hU hne hproper
   have hends : ∀ {e v}, v ∈ linkEnds Λ e ↔ Λ.src e = v ∨ Λ.dst e = v := fun {e v} ↦ by
-    simp [linkEnds, eq_comm]
+    simp [linkEnds, Lattice.linkEnds, eq_comm]
   have hR : ∀ {e v}, e ∈ C → v ∈ linkEnds Λ e → (.inr v : E ⊕ V) ∈ plaquetteSites Λ p :=
     fun he hv ↦ inr_mem_disjSum.2 (mem_biUnion.2 ⟨_, he, hv⟩)
   by_contra hno
@@ -180,7 +180,7 @@ theorem exists_vertex_of_mem_termRegion {p : P ⊕ E} {s : E ⊕ V} (hs : s ∈ 
         (.inr (Λ.src e) : E ⊕ V) ∈ termRegion Λ pl p' := by
       rintro (p' | e') h
       · refine inr_mem_disjSum.2 (mem_biUnion.2 ⟨e, inl_mem_disjSum.1 h, ?_⟩)
-        simp [linkEnds]
+        simp [linkEnds, Lattice.linkEnds]
       · have : e = e' := by simpa [termRegion, hopSites] using h
         subst this
         simp [termRegion, hopSites]

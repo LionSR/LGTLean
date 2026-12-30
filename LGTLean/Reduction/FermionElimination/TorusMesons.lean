@@ -267,7 +267,7 @@ private theorem horString (a b : ZMod L) (N : ℕ) :
       xiMeson S.P (fun j ↦ torusLeft (a + j, b)) (fun j ↦ torusUp (a + j, b))
         (fun j ↦ torusDown (a + j, b)) N) := by
   have h := torusOrder_isHorString a b N
-  exact ⟨by simpa only [torusLeft_natCast_succ] using h.ends,
+  exact ⟨fun j _ ↦ ⟨rfl, by simp [add_assoc]⟩,
     by simpa only [torusLeft_natCast_succ] using h.prod_xiLinks S.parity⟩
 
 omit [Algebra ℂ R] in
@@ -279,7 +279,7 @@ private theorem vertString (a b : ZMod L) (N : ℕ) :
         (torusOrder L).xiLinks ((a, b + j), true)).map S.P).prod =
       xiVertMeson S.P (fun j ↦ torusDown (a, b + j)) (fun j ↦ torusLeft (a, b + j)) N := by
   have h := torusOrder_isVertString a b N
-  exact ⟨by simpa only [torusDown_natCast_succ] using h.ends,
+  exact ⟨fun j _ ↦ ⟨rfl, by simp [add_assoc]⟩,
     by simpa only [torusDown_natCast_succ] using h.prod_xiLinks (P := S.P)⟩
 
 /-! ### Strings of any length -/

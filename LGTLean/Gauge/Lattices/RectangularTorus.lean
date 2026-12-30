@@ -51,11 +51,11 @@ abbrev rectangularPlaquette (v : ZMod M × ZMod N) : (rectangularTorus M N).Path
           .nil v
 
 /-- The link to the left of a vertex `v`, from `v - (1, 0)` to `v`. -/
-def rectLeft (v : ZMod M × ZMod N) : (ZMod M × ZMod N) × Bool :=
+abbrev rectLeft (v : ZMod M × ZMod N) : (ZMod M × ZMod N) × Bool :=
   ((v.1 - 1, v.2), false)
 
 /-- The link down from a vertex `v`, from `v - (0, 1)` to `v`. -/
-def rectDown (v : ZMod M × ZMod N) : (ZMod M × ZMod N) × Bool :=
+abbrev rectDown (v : ZMod M × ZMod N) : (ZMod M × ZMod N) × Bool :=
   ((v.1, v.2 - 1), true)
 
 /-- The link to the left of `v + (1, 0)` is the link to the right of `v`. -/

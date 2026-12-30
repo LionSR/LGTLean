@@ -23,7 +23,7 @@ import LGTLean.Reduction.PositionParityGap
 The file mentions no gauge theory.
 -/
 
-open ManyBody LGT.FluxTail LGT.LocalCutoff LGT.YangMills.MatterSites
+open ManyBody LGT.FluxTail LGT.LocalCutoff LGT.Z2Chains
 open scoped lp InnerProductSpace TensorProduct
 
 noncomputable section

@@ -88,7 +88,7 @@ theorem isFilledBy_hypercubicOpen :
     refine Subtype.ext (Prod.ext (funext fun a ↦ ?_) h.2)
     fin_cases a
     exacts [h.1.1, h.1.2]
-  refine (isFilledBy_squareLinks (L := L)).restrict
+  refine IsFilledBy.restrict (isFilledBy_squareLinks (L := L))
     (j := fun x ↦ ((x 0).castSucc, (x 1).castSucc)) (fun x y h ↦ ?_) hi (fun _ ↦ rfl) ?_ ?_
   · simp only [Prod.mk.injEq, Fin.castSucc_inj] at h
     funext a
