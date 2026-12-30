@@ -434,6 +434,7 @@ import LGTLean.Examples.GlueballRestMinimum
 import LGTLean.Examples.GlueballRestMinimumThree
 import LGTLean.Examples.GlueballRestOriented
 import LGTLean.Examples.GlueballReturn
+import LGTLean.Examples.GlueballSampling
 import LGTLean.Examples.GlueballSecondOrderMatrix
 import LGTLean.Examples.GlueballSectorMinima
 import LGTLean.Examples.GlueballSeparation
@@ -4671,6 +4672,7 @@ import LGTLean.Reduction.PacketLaws
 import LGTLean.Reduction.PacketMeasure
 import LGTLean.Reduction.PacketRealization
 import LGTLean.Reduction.PacketReturn
+import LGTLean.Reduction.PacketSampling
 import LGTLean.Reduction.PacketVelocity
 import LGTLean.Reduction.PacketWeights
 import LGTLean.Reduction.PairChain
