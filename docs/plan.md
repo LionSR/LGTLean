@@ -4659,6 +4659,15 @@ The ground space on the torus is the line spanned by the square root of the weig
   height by `max a` for every graph with at least two sites, arbitrary
   background and any minimizing reference. Neither smoothness nor
   convexity is needed here.
+- [x] `AngleModel.SingleWell.tendsto_log_growing_rates` and
+  `tendsto_log_growing_torus_rates` match the two height bounds in
+  the joint limit for costs vanishing to first order at the identity.
+  Keep the degree and local distortion hypotheses above. Reflection
+  symmetry is unnecessary. The one-phase lift cuts at a maximum of
+  the cost and the product lift at a maximum of the constrained
+  pair minimum. These cuts can differ, as the
+  [asymmetric example](new-results/activation.md#single-wells-without-reflection-symmetry)
+  with jump height `2/7` and angular height `1` illustrates.
 - Independent finite-volume estimates remain available in `Net/ConvolutionPower.lean`,
   `Net/ConditionalProjection.lean`, `Net/OverlapMixing.lean`, `Net/HeatBath.lean`,
   `Gauge/RectangleIntegration.lean` and `Gauge/PlanarChart.lean`. They include the
