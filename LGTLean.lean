@@ -302,6 +302,7 @@ import LGTLean.Examples.GaussianOverlap
 import LGTLean.Examples.GlueballAxisSymmetry
 import LGTLean.Examples.GlueballBand
 import LGTLean.Examples.GlueballBandThree
+import LGTLean.Examples.GlueballBoundary
 import LGTLean.Examples.GlueballCharge
 import LGTLean.Examples.GlueballChargeMass
 import LGTLean.Examples.GlueballCompleteness
