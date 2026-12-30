@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Examples.GlueballBandThree
-import LGTLean.Examples.GlueballSecondOrderMatrix
+import LGTLean.Examples.GlueballUniform
 import Mathlib.LinearAlgebra.Matrix.Gershgorin
 
 /-!
@@ -51,36 +51,12 @@ theorem sharedCorrection_nonneg (i j : PlaquetteIndex L D × Bool) :
     0 ≤ sharedCorrection i j :=
   squareExchange_nonneg (by decide : 3 ≤ 3) i j
 
-theorem sum_card_inter_links (hL : 3 ≤ L) (p : PlaquetteIndex L D) :
-    (∑ q ∈ Finset.univ.erase p,
-      (((hypercubicSquares L D p).2.links ∩ (hypercubicSquares L D q).2.links).card : ℝ)) =
-      8 * D - 12 := by
-  have : Fact (1 < L) := ⟨by omega⟩
-  have hc := congrArg (Nat.cast (R := ℝ)) (card_common_link_all hL p)
-  push_cast at hc
-  rw [← hc, add_sub_cancel_right]
-  have h : Finset.univ.filter (fun r ↦ r ≠ p ∧ ¬Disjoint (hypercubicSquares L D p).2.links
-      (hypercubicSquares L D r).2.links) =
-      (Finset.univ.erase p).filter (fun r ↦ ¬Disjoint (hypercubicSquares L D r).2.links
-      (hypercubicSquares L D p).2.links) := by
-    ext r
-    simp [disjoint_comm]
-  rw [h, ← Finset.sum_boole]
-  refine Finset.sum_congr rfl fun q hq ↦ ?_
-  rw [card_inter_links_eq hL, ite_eq_right (Finset.mem_erase.1 hq).1]
-  split_ifs <;> simp_all only [Nat.cast_zero, Nat.cast_one]
-
 theorem diagonalThree_const (hL : 3 ≤ L) (p : PlaquetteIndex L D) (x : ℝ) :
     diagonalThree (fun _ ↦ -(x : ℂ)) p =
       (23 / 80 - (8 * D - 12) * (11 / 612)) * x ^ 2 := by
   simp only [diagonalThree, norm_neg, Complex.norm_real, Real.norm_eq_abs, sq_abs]
   rw [← Finset.sum_mul, sum_card_inter_links hL]
   ring
-
-omit [NeZero L] in
-theorem loopCoefficient_const_neg (i : PlaquetteIndex L D × Bool) (x : ℝ) :
-    loopCoefficient (fun _ ↦ -(x : ℂ)) i = -(x : ℂ) := by
-  simp [loopCoefficient]
 
 theorem glueballMatrixThree_const_neg (hL : 3 ≤ L) (a x : ℝ) (i j : PlaquetteIndex L D × Bool) :
     glueballMatrixThree a (fun _ ↦ -(x : ℂ)) i j =

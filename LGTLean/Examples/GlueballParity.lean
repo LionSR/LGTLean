@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Examples.GlueballSplitting
+import LGTLean.Reduction.ParityMatrix
 import LGTLean.Models.YangMills.FieldConjugation
 import LGTLean.Models.YangMills.GlueballVacuumPhase
 
@@ -48,12 +49,6 @@ open MatterSites
 section Pairs
 
 variable {X P : Type*} [Fintype P] [DecidableEq P]
-
-/-- The sign of a parity: `1` for `false` and `-1` for `true`. -/
-def bandSign (r : Bool) : ℝ := if r then -1 else 1
-
-theorem bandSign_mul_self (r : Bool) : bandSign r * bandSign r = 1 := by
-  cases r <;> simp [bandSign]
 
 /-- The combination `(Φ_{p, +} ± Φ_{p, -}) / √2`. -/
 def parityState (Φ : P × Bool → ℓ²(X, ℂ)) (r : Bool) (p : P) : ℓ²(X, ℂ) :=
@@ -104,20 +99,6 @@ theorem mem_span_parityState (Φ : P × Bool → ℓ²(X, ℂ)) (i : P × Bool) 
   rw [h4]
   exact Submodule.smul_mem _ _ (Submodule.add_mem _ (Submodule.subset_span ⟨(p, false), rfl⟩)
     (Submodule.smul_mem _ _ (Submodule.subset_span ⟨(p, true), rfl⟩)))
-
-/-- The matrix of one of the two parts. -/
-def parityMatrix (t : Matrix (P × Bool) (P × Bool) ℂ) (r : Bool) : Matrix P P ℂ :=
-  .of fun p q ↦ t (p, false) (q, false) + (bandSign r : ℂ) * t (p, false) (q, true)
-
-omit [Fintype P] [DecidableEq P] in
-theorem isHermitian_parityMatrix {t : Matrix (P × Bool) (P × Bool) ℂ} (ht : t.IsHermitian)
-    (hflip : ∀ p s q s', t (p, !s) (q, !s') = t (p, s) (q, s')) (r : Bool) :
-    (parityMatrix t r).IsHermitian := by
-  ext p q
-  simp only [parityMatrix, Matrix.conjTranspose_apply, Matrix.of_apply, star_add, star_mul',
-    ht.apply]
-  rw [← hflip p true q false, Complex.star_def, Complex.conj_ofReal]
-  rfl
 
 omit [Fintype P] in
 /-- The first order for a real coupling is diagonal in the two parts. -/
