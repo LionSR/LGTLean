@@ -354,6 +354,64 @@ theorem exists_coupling_bound (N D q : ℕ) {c K K' g : ℝ} (hc : 0 < c) (hK : 
     rw [blochConstant] at h4
     linarith
 
+/-- **The spectrum at a fixed magnetic coefficient.** Once the smallness
+threshold has been chosen from the band constants, it suffices to have
+bands on the tori at the particular couplings under consideration. -/
+theorem exists_infinite_spectrum_of_bands
+    (hR : IsIrrepBasis R b) (hT : IsColourBasis T) (hc : 0 < c)
+    (hK : 0 < K) (hg : 0 < g) :
+    ∃ x₁ > 0, ∀ {β : ℂ} {a θ : ℝ}, 0 < a → 0 < θ → θ ≤ x₁ * a → ‖β‖ ≤ θ →
+      (∀ (L : ℕ) [NeZero L], 5 ≤ L → ∃ (m : ℕ)
+        (Ψ : Fin (m + 1) → ConfigL2 ((Fin D → ZMod L) × Fin D) (Σ J, d J × d J))
+        (E : Fin (m + 1) → ℝ)
+        (Φ : (Fin D → ZMod L) × Q → ConfigL2 ((Fin D → ZMod L) × Fin D) (Σ J, d J × d J))
+        (t : Matrix ((Fin D → ZMod L) × Q) ((Fin D → ZMod L) × Q) ℂ) (lam : (Fin D → ZMod L) → ℂ),
+        hb.IsCovariantBand dir ori (fun _ ↦ β) a θ K g Ψ E Φ t lam) →
+      ∃ M : (Fin D → ℂ) → Matrix Q Q ℂ,
+        hb.IsInfiniteBlochMatrix dir ori β a θ K g (blochConstant K D) M ∧
+        (∀ k : Fin D → ℝ, ∀ z ∈ spectrum ℂ (M fun μ ↦ k μ), z.im = 0 ∧
+          ‖z - ((4 * a * c : ℝ) : ℂ)‖ ≤ a * min (min 1 c) (g / 4)) ∧
+        ∃ hs : IsUniformStrongCoupling (Fintype.card n) D c a β (1 / 2),
+          (∀ k : Fin D → ℝ, ∀ z ∈ spectrum ℂ (M fun μ ↦ k μ),
+            z ∈ spectrumSet (hb.gaugeInvariantFlow hT hs).generator) ∧
+          ∀ z ∈ spectrumSet (hb.gaugeInvariantFlow hT hs).generator,
+            z = 0 ∨ (∃ k : Fin D → ℝ, z ∈ spectrum ℂ (M fun μ ↦ k μ)) ∨
+              ∃ e : ℝ, z = e ∧ a * (4 * c + g / 2) ≤ e := by
+  have hbl : 0 < blochConstant K D := by
+    have h1 : 0 < distanceSum D (1 / 8) :=
+      (summable_distanceSum D (by norm_num)).tsum_pos (fun r ↦ by positivity) 0 (by simp)
+    rw [blochConstant]
+    positivity
+  obtain ⟨x₁, hx₁, Hx⟩ :=
+    exists_coupling_bound (Fintype.card n) D (Fintype.card Q) hc hK hbl hg le_rfl
+  refine ⟨x₁, hx₁, fun {β a θ} ha hθ hθx hβ hband ↦ ?_⟩
+  have hθa : θ = θ / a * a := by field_simp
+  obtain ⟨hs, m1, m2, m5, m3⟩ := Hx ha hθ hθx hβ
+  have m4 : K * θ < 4 * a * c := by
+    have h3 : bandGap a c g ≤ a * (4 * c) := mul_le_mul_of_nonneg_left (min_le_left _ _) ha.le
+    have h4 : 0 < K * θ := mul_pos hK hθ
+    linarith
+  obtain ⟨M, hM⟩ := hb.exists_isInfiniteBlochMatrix (K := K) (g := g) (θ := θ) hR hT hs hg hK.le
+    hθ.le m1 m2 m3 hband
+  have hreal : ∀ k : Fin D → ℝ, ∀ z ∈ spectrum ℂ (M fun μ ↦ k μ), z.im = 0 := fun k z hz ↦ by
+    obtain ⟨N, hN, hN'⟩ := hM.exists_isHermitian hband k
+    exact im_eq_zero_of_mem_spectrum hN (spectrum_eq_of_charpoly_eq hN' ▸ hz)
+  refine ⟨M, hM, fun k z hz ↦ ⟨hreal k z hz, ?_⟩, hs, fun k z hz ↦ ?_, fun z hz ↦ ?_⟩
+  · refine (norm_sub_le_of_mem_spectrum (by positivity)
+      (hM.norm_sub_le _ (ofReal_mem_momentumStrip k)) hz).trans ?_
+    have h3 := mul_le_mul_of_nonneg_right m5 ha.le
+    refine (le_of_eq ?_).trans (h3.trans (le_of_eq (mul_comm _ _)))
+    rw [mul_assoc, mul_assoc, ← hθa]
+  · obtain ⟨x, rfl⟩ : ∃ x : ℝ, z = x := ⟨z.re, (Complex.conj_eq_iff_re.1
+      (Complex.conj_eq_iff_im.2 (hreal k z hz))).symm⟩
+    exact hM.mem_spectrumSet_gaugeInvariantFlow hR hT hs hg hK.le hθ.le m1 m2 m3 hband hz
+  · refine (hM.eq_or_le_of_mem_spectrumSet hR hT hs hg m1 m4 hband hz).imp_right
+      (Or.imp_right ?_)
+    rintro ⟨e, he, h3⟩
+    refine ⟨e, he, le_trans ?_ h3⟩
+    have h5 := mul_le_mul_of_nonneg_left m1 ha.le
+    linarith
+
 /-- **The spectrum of the infinite lattice up to the energies of one glueball.** Let the tori of all
 periods `L ≥ 5` have bands of one glueball with the constants `K` and `g`, for `θ ≤ x₀ a`. Then
 there is `x₁ > 0` such that for `θ ≤ x₁ a` there is the matrix `M(k)` of the infinite lattice; for
@@ -380,42 +438,11 @@ theorem exists_infinite_spectrum (hR : IsIrrepBasis R b) (hT : IsColourBasis T) 
           ∀ z ∈ spectrumSet (hb.gaugeInvariantFlow hT hs).generator,
             z = 0 ∨ (∃ k : Fin D → ℝ, z ∈ spectrum ℂ (M fun μ ↦ k μ)) ∨
               ∃ e : ℝ, z = e ∧ a * (4 * c + g / 2) ≤ e := by
-  have hbl : 0 < blochConstant K D := by
-    have h1 : 0 < distanceSum D (1 / 8) :=
-      (summable_distanceSum D (by norm_num)).tsum_pos (fun r ↦ by positivity) 0 (by simp)
-    rw [blochConstant]
-    positivity
-  obtain ⟨x₁, hx₁, Hx⟩ :=
-    exists_coupling_bound (Fintype.card n) D (Fintype.card Q) hc hK hbl hg le_rfl
+  obtain ⟨x₁, hx₁, Hx⟩ := exists_infinite_spectrum_of_bands (hb := hb)
+    (dir := dir) (ori := ori) hR hT hc hK hg
   refine ⟨min x₀ x₁, lt_min hx₀ hx₁, min_le_left _ _, fun {β a θ} ha hθ hθx hβ ↦ ?_⟩
-  have hθa : θ = θ / a * a := by field_simp
-  obtain ⟨hs, m1, m2, m5, m3⟩ := Hx ha hθ
-    (hθx.trans (mul_le_mul_of_nonneg_right (min_le_right _ _) ha.le)) hβ
-  have hband := H ha hθ (hθx.trans (mul_le_mul_of_nonneg_right (min_le_left _ _) ha.le)) hβ
-  have m4 : K * θ < 4 * a * c := by
-    have h3 : bandGap a c g ≤ a * (4 * c) := mul_le_mul_of_nonneg_left (min_le_left _ _) ha.le
-    have h4 : 0 < K * θ := mul_pos hK hθ
-    linarith
-  obtain ⟨M, hM⟩ := hb.exists_isInfiniteBlochMatrix (K := K) (g := g) (θ := θ) hR hT hs hg hK.le
-    hθ.le m1 m2 m3 hband
-  have hreal : ∀ k : Fin D → ℝ, ∀ z ∈ spectrum ℂ (M fun μ ↦ k μ), z.im = 0 := fun k z hz ↦ by
-    obtain ⟨N, hN, hN'⟩ := hM.exists_isHermitian hband k
-    exact im_eq_zero_of_mem_spectrum hN (spectrum_eq_of_charpoly_eq hN' ▸ hz)
-  refine ⟨M, hM, fun k z hz ↦ ⟨hreal k z hz, ?_⟩, hs, fun k z hz ↦ ?_, fun z hz ↦ ?_⟩
-  · refine (norm_sub_le_of_mem_spectrum (by positivity)
-      (hM.norm_sub_le _ (ofReal_mem_momentumStrip k)) hz).trans ?_
-    have h3 := mul_le_mul_of_nonneg_right m5 ha.le
-    refine (le_of_eq ?_).trans (h3.trans (le_of_eq (mul_comm _ _)))
-    rw [mul_assoc, mul_assoc, ← hθa]
-  · obtain ⟨x, rfl⟩ : ∃ x : ℝ, z = x := ⟨z.re, (Complex.conj_eq_iff_re.1
-      (Complex.conj_eq_iff_im.2 (hreal k z hz))).symm⟩
-    exact hM.mem_spectrumSet_gaugeInvariantFlow hR hT hs hg hK.le hθ.le m1 m2 m3 hband hz
-  · refine (hM.eq_or_le_of_mem_spectrumSet hR hT hs hg m1 m4 hband hz).imp_right
-      (Or.imp_right ?_)
-    rintro ⟨e, he, h3⟩
-    refine ⟨e, he, le_trans ?_ h3⟩
-    have h5 := mul_le_mul_of_nonneg_left m1 ha.le
-    linarith
+  rw [min_mul_of_nonneg _ _ ha.le, le_min_iff] at hθx
+  exact Hx ha hθ hθx.2 hβ (H ha hθ hθx.1 hβ)
 
 omit [DecidableEq Q] in
 /-- **The mass gap of the infinite lattice to the first order.** Under the conditions of

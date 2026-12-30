@@ -317,6 +317,7 @@ import LGTLean.Examples.GlueballMassThree
 import LGTLean.Examples.GlueballMassUnitary
 import LGTLean.Examples.GlueballMinimumThree
 import LGTLean.Examples.GlueballMotion
+import LGTLean.Examples.GlueballMotionInfinite
 import LGTLean.Examples.GlueballParity
 import LGTLean.Examples.GlueballResolventThree
 import LGTLean.Examples.GlueballRestEnergy
@@ -1812,6 +1813,7 @@ import LGTLean.Models.YangMills.GlueballRestLimit
 import LGTLean.Models.YangMills.GlueballSpectrum
 import LGTLean.Models.YangMills.GlueballStates
 import LGTLean.Models.YangMills.GlueballTorusMass
+import LGTLean.Models.YangMills.GlueballTraceLimit
 import LGTLean.Models.YangMills.GlueballVacuumPhase
 import LGTLean.Models.YangMills.GradedBasis
 import LGTLean.Models.YangMills.HaarInner
