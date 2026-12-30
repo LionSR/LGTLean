@@ -3588,6 +3588,8 @@ import LGTLean.Net.Routing.Supported
 import LGTLean.Net.Routing.Terminal
 import LGTLean.Net.Routing.Transfer
 import LGTLean.Net.SU2Current
+import LGTLean.Net.SamplingLaw
+import LGTLean.Net.SamplingWidth
 import LGTLean.Net.SchmidtEntropy
 import LGTLean.Net.SchriefferWolff.AdjointSeries
 import LGTLean.Net.SchriefferWolff.Bimodule
