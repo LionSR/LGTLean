@@ -2602,6 +2602,7 @@ import LGTLean.Net.MinMaxSpectrum
 import LGTLean.Net.MinMaxValue
 import LGTLean.Net.MixtureEntropy
 import LGTLean.Net.ModulusTrial
+import LGTLean.Net.MomentumCube
 import LGTLean.Net.MomentumShift
 import LGTLean.Net.MultiplierFormBound
 import LGTLean.Net.NearProductState
@@ -3712,9 +3713,11 @@ import LGTLean.Reduction.OneParticleBand
 import LGTLean.Reduction.OperatorEntropy
 import LGTLean.Reduction.OrderParameterValues
 import LGTLean.Reduction.OrthonormalNear
+import LGTLean.Reduction.PacketAmplitude
 import LGTLean.Reduction.PacketDecay
 import LGTLean.Reduction.PacketFront
 import LGTLean.Reduction.PacketMeasure
+import LGTLean.Reduction.PacketReturn
 import LGTLean.Reduction.PacketVelocity
 import LGTLean.Reduction.PacketWeights
 import LGTLean.Reduction.PairChain
