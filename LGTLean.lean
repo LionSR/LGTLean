@@ -311,6 +311,7 @@ import LGTLean.Examples.GlueballHopping
 import LGTLean.Examples.GlueballHoppingThree
 import LGTLean.Examples.GlueballInfiniteDispersion
 import LGTLean.Examples.GlueballInfiniteSecondOrder
+import LGTLean.Examples.GlueballIntervals
 import LGTLean.Examples.GlueballIsolated
 import LGTLean.Examples.GlueballMass
 import LGTLean.Examples.GlueballMassThree
@@ -3236,6 +3237,7 @@ import LGTLean.Reduction.BlochBasis
 import LGTLean.Reduction.BlochCorner
 import LGTLean.Reduction.BlochCurvature
 import LGTLean.Reduction.BlochFrame
+import LGTLean.Reduction.BlochLevels
 import LGTLean.Reduction.BlochLimit
 import LGTLean.Reduction.BlochMatrix
 import LGTLean.Reduction.BlochMatrixLimit

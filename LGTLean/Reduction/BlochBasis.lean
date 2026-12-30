@@ -126,8 +126,8 @@ theorem exists_le_card_mul_sub {Q : Type*} [Fintype Q] [Nonempty Q] {a b : Q →
   simpa only [Finset.sum_const, nsmul_eq_mul, Finset.card_univ] using Finset.sum_le_sum hi
 
 /-- A real list of all the roots gives the real part of the trace. -/
-theorem trace_re_eq_sum_of_roots {Q : Type*} [Fintype Q] [DecidableEq Q]
-    {A : Matrix Q Q ℂ} {e : Q → ℝ}
+theorem trace_re_eq_sum_of_roots {Q I : Type*} [Fintype Q] [DecidableEq Q] [Fintype I]
+    {A : Matrix Q Q ℂ} {e : I → ℝ}
     (h : A.charpoly.roots = Multiset.map (fun q ↦ (e q : ℂ)) Finset.univ.val) :
     A.trace.re = ∑ q, e q := by
   rw [trace_eq_sum_roots_charpoly, h]
