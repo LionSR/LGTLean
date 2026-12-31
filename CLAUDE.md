@@ -140,6 +140,18 @@ material includes the quantum double and toric code under
 `QICLean/Algebra/Module/CommonFixedSubmodule.lean`, and the Schur–Weyl modules
 under `QICLean/Representation/SchurWeyl/`.
 
+After adding several modules, compare the built library with itself and with its
+dependencies. The program is in QICLean, checked out next to this repository, and
+needs about 14 GB of memory:
+
+```bash
+lake env lean --run ../QICLean/scripts/redundant.lean LGTLean
+```
+
+It lists statements and definitions that occur more than once, statements that
+QICLean or TNLean already prove, and private declarations without use. Keep the
+proof in the lowest layer, make it public there, and delete the others.
+
 ### General rules
 
 - Prefer minimal diffs.
