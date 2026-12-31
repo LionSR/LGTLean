@@ -3003,6 +3003,7 @@ import LGTLean.Net.InsertionVolume
 import LGTLean.Net.IntegerGaussian.Affinity
 import LGTLean.Net.IntegerGaussian.Cancellation
 import LGTLean.Net.IntegerGaussian.Dirichlet
+import LGTLean.Net.IntegerGaussian.DisplacementBounds
 import LGTLean.Net.IntegerGaussian.Duality
 import LGTLean.Net.IntegerGaussian.Entries
 import LGTLean.Net.IntegerGaussian.Ferromagnetic
@@ -3017,6 +3018,7 @@ import LGTLean.Net.IntegerGaussian.Line
 import LGTLean.Net.IntegerGaussian.Observation
 import LGTLean.Net.IntegerGaussian.Offset
 import LGTLean.Net.IntegerGaussian.Parity
+import LGTLean.Net.IntegerGaussian.PinnedOffset
 import LGTLean.Net.IntegerGaussian.Pinning
 import LGTLean.Net.IntegerGaussian.Restrictions
 import LGTLean.Net.IntegerGaussian.Rows
@@ -3026,6 +3028,7 @@ import LGTLean.Net.IntegerGaussian.Sobolev
 import LGTLean.Net.IntegerGaussian.Subgroups
 import LGTLean.Net.IntegerGaussian.Susceptibility
 import LGTLean.Net.IntegerGaussian.Translations
+import LGTLean.Net.IntegerGaussian.Trigonometric
 import LGTLean.Net.InterlacedDrive
 import LGTLean.Net.IntervalPacket
 import LGTLean.Net.InvariantConstraints

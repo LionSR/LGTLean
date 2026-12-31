@@ -2407,6 +2407,11 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   and (4a)–(4c). The normalized sum increases when additive constraints are released.
   In the centred law any two additive restrictions are positively correlated
   (`Net/IntegerGaussian/Parity.lean` and `Subgroups.lean`, lines 954–1002 of the paper).
+- [x] Gaussian partition ratios for pinned heights with a separate offset per link,
+  positive correlation of zero pins without a sign condition on the precision,
+  and the cosine inequalities (4d)–(4e) of arXiv:1502.04796v3
+  (`Net/IntegerGaussian/PinnedOffset.lean`, `Trigonometric.lean` and `DisplacementBounds.lean`).
+  The link matrix must be injective on the real height space.
 - [x] one unitary for all levels of an unbounded operator: a uniform gap of the levels for a bounded
   perturbation, and of their square roots for one bounded relative to the square root
   (`Net/SchriefferWolff/FactorizedResolvent.lean`, `LevelInverse.lean`, `SeparatedLevels.lean`,
