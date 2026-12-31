@@ -3016,12 +3016,14 @@ import LGTLean.Net.IntegerGaussian.Interior
 import LGTLean.Net.IntegerGaussian.Line
 import LGTLean.Net.IntegerGaussian.Observation
 import LGTLean.Net.IntegerGaussian.Offset
+import LGTLean.Net.IntegerGaussian.Parity
 import LGTLean.Net.IntegerGaussian.Pinning
 import LGTLean.Net.IntegerGaussian.Restrictions
 import LGTLean.Net.IntegerGaussian.Rows
 import LGTLean.Net.IntegerGaussian.Sheet
 import LGTLean.Net.IntegerGaussian.SignChanges
 import LGTLean.Net.IntegerGaussian.Sobolev
+import LGTLean.Net.IntegerGaussian.Subgroups
 import LGTLean.Net.IntegerGaussian.Susceptibility
 import LGTLean.Net.IntegerGaussian.Translations
 import LGTLean.Net.InterlacedDrive

@@ -2401,6 +2401,12 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   shift, with the first and second moments (`Net/GaussianForm.lean`, `Net/PoissonSummation.lean`,
   `Net/PoissonMoments.lean`), and between the integer vectors of sum zero and those modulo constants
   (`Net/ZeroSumLattice.lean`)
+- [x] products of displaced partition sums for an additive group of integer fields,
+  resolved by the common parity class of the sum and difference, and the resulting
+  inequalities of Regev and Stephens-Davidowitz, arXiv:1502.04796v3, Theorem 2.1
+  and (4a)–(4c). The normalized sum increases when additive constraints are released.
+  In the centred law any two additive restrictions are positively correlated
+  (`Net/IntegerGaussian/Parity.lean` and `Subgroups.lean`, lines 954–1002 of the paper).
 - [x] one unitary for all levels of an unbounded operator: a uniform gap of the levels for a bounded
   perturbation, and of their square roots for one bounded relative to the square root
   (`Net/SchriefferWolff/FactorizedResolvent.lean`, `LevelInverse.lean`, `SeparatedLevels.lean`,
