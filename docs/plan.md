@@ -2401,6 +2401,36 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   shift, with the first and second moments (`Net/GaussianForm.lean`, `Net/PoissonSummation.lean`,
   `Net/PoissonMoments.lean`), and between the integer vectors of sum zero and those modulo constants
   (`Net/ZeroSumLattice.lean`)
+- [x] products of displaced partition sums for an additive group of integer fields,
+  resolved by the common parity class of the sum and difference, and the resulting
+  inequalities of Regev and Stephens-Davidowitz, arXiv:1502.04796v3, Theorem 2.1
+  and (4a)–(4c). The normalized sum increases when additive constraints are released.
+  In the centred law any two additive restrictions are positively correlated
+  (`Net/IntegerGaussian/Parity.lean` and `Subgroups.lean`, lines 954–1002 of the paper).
+- [x] Gaussian partition ratios for pinned heights with a separate offset per link,
+  positive correlation of zero pins without a sign condition on the precision,
+  and the cosine inequalities (4d)–(4e) of arXiv:1502.04796v3
+  (`Net/IntegerGaussian/PinnedOffset.lean`, `Trigonometric.lean` and `DisplacementBounds.lean`).
+  The link matrix must be injective on the real height space.
+- [x] on any additive subgroup of integer fields, the variance of every linear probe is
+  smallest at zero displacement. Two probes in the centred law satisfy the mixed
+  fourth moment inequality with twice the squared covariance, arXiv:1502.04796v3,
+  Corollary 3.2 and lines 629–636 (`Net/IntegerGaussian/SecondVariation.lean`,
+  `CovarianceMinimum.lean` and `FourthMoment.lean`).
+- [x] monotonicity of the displaced partition ratio in the covariance matrix,
+  arXiv:1502.04796v3, Proposition 4.2, and the scale derivative with a
+  [correction](paper-gaps/rsd15_covariance_derivative.tex) to the prefactor
+  (`Net/IntegerGaussian/QuadraticProbe.lean`, `Precision.lean` and `ScaleDerivative.lean`).
+- [x] Wilson integrals for Villain `U(1)` gauge theory on a finite complex, in the
+  conventions of arXiv:2107.04021v2, lines 406–434. The expectation is positive
+  exactly for integer boundaries. It increases with the precision on real face
+  angles and satisfies `W(nJ) ≥ W(J)^(n²)` for natural `n`
+  (`Gauge/VillainFourier.lean`, `VillainWilson.lean` and `VillainComparison.lean`).
+- [x] a finite spin-wave upper bound for the Villain Wilson integral, attained
+  precisely when the real filling of least energy is integral, with an elementary
+  perimeter estimate from incidence numbers (`Gauge/VillainSpinWave.lean`,
+  `VillainProjection.lean` and `VillainPerimeter.lean`). Compare arXiv:2107.04021v2,
+  lines 1726–1735 and 1895–1901. The sharp Green function estimate there remains open.
 - [x] one unitary for all levels of an unbounded operator: a uniform gap of the levels for a bounded
   perturbation, and of their square roots for one bounded relative to the square root
   (`Net/SchriefferWolff/FactorizedResolvent.lean`, `LevelInverse.lean`, `SeparatedLevels.lean`,

@@ -22,6 +22,7 @@ their publishers. The top-level `LICENSE` does not apply to them.
 | Exact source | Title | Authors | Main source file | arXiv license |
 |---|---|---|---|---|
 | [arXiv:1409.3085v2](https://arxiv.org/abs/1409.3085v2) | A Formulation of Lattice Gauge Theories for Quantum Simulations | E. Zohar, M. Burrello | `LGT.tex` | [non-exclusive-distrib 1.0](https://arxiv.org/licenses/nonexclusive-distrib/1.0/) |
+| [arXiv:1502.04796v3](https://arxiv.org/abs/1502.04796v3) | An Inequality for Gaussians on Lattices | Oded Regev, Noah Stephens-Davidowitz | `mergedriemann.tex` | non-exclusive-distrib 1.0 |
 | [arXiv:1503.02312v2](https://arxiv.org/abs/1503.02312v2) | Quantum Simulations of Lattice Gauge Theories using Ultracold Atoms in Optical Lattices | E. Zohar, J. I. Cirac, B. Reznik | `progrep.tex` | non-exclusive-distrib 1.0 |
 | [arXiv:1305.3765v2](https://arxiv.org/abs/1305.3765v2) | The mass spectrum of the Schwinger model with Matrix Product States | M. C. Bañuls, K. Cichy, J. I. Cirac, K. Jansen | `MPSSchwinger.tex` | non-exclusive-distrib 1.0 |
 | [arXiv:1505.04441v3](https://arxiv.org/abs/1505.04441v3) | Non-Abelian string breaking phenomena with Matrix Product States | S. Kühn, E. Zohar, J. I. Cirac, M. C. Bañuls | `SU2.tex` | non-exclusive-distrib 1.0 |
@@ -439,6 +440,7 @@ their publishers. The top-level `LICENSE` does not apply to them.
 | [arXiv:0812.4834v2](https://arxiv.org/abs/0812.4834v2) | Random Current Representation for Transverse Field Ising Models | Nicholas Crawford, Dmitry Ioffe | `RCRFinal.tex` | non-exclusive-distrib 1.0 |
 | [arXiv:2312.06831v2](https://arxiv.org/abs/2312.06831v2) | Slab percolation for the Ising model revisited | Franco Severo | `main.tex` | non-exclusive-distrib 1.0 |
 | [arXiv:1109.1588v3](https://arxiv.org/abs/1109.1588v3) | Stability of Frustration-Free Hamiltonians | Spyridon Michalakis, Justyna Pytel | `1109.1588v4.tex` | non-exclusive-distrib 1.0 |
+| [arXiv:2107.04021v2](https://arxiv.org/abs/2107.04021v2) | Improved spin-wave estimate for Wilson loops in U(1) lattice gauge theory | Christophe Garban, Avelio Sepúlveda | `ImprovedSWestimateAbelianYM.tex` | non-exclusive-distrib 1.0 |
 | [arXiv:2107.09243v3](https://arxiv.org/abs/2107.09243v3) | A New Correlation Inequality for Ising Models with External Fields | Jian Ding, Jian Song, Rongfeng Sun | `main.tex` | non-exclusive-distrib 1.0 |
 | [arXiv:cond-mat/0104199v2](https://arxiv.org/abs/cond-mat/0104199v2) | Expansions for one quasiparticle states in spin 1/2 systems | Nilanjana Datta, Tom Kennedy | `main.tex` | assumed 1991–2003 |
 | [arXiv:cond-mat/0403587v2](https://arxiv.org/abs/cond-mat/0403587v2) | The ordering of energy levels for SU(n) symmetric antiferromagnetic chains | Tigran Hakobyan | `sln-fund-npb.tex` | assumed 1991–2003 |
