@@ -1,0 +1,110 @@
+/-
+Copyright (c) 2026 LGTLean contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: LGTLean contributors
+-/
+import LGTLean.Net.IntegerGaussian.PinnedOffset
+
+/-!
+# Correlations of two cosines in the integer Gaussian
+
+Regev and Stephens-Davidowitz, arXiv:1502.04796v3, Corollary 2.2,
+equations (4d) and (4e). The stronger comparison retains the square of
+the sine correlation. We use the Poisson formula in lattice coordinates
+to express each cosine mean as a ratio at the inverse precision.
+
+The choice of real or complex character means is unsettled. Move this
+to QICLean when the real probes are integrated with `IntegerGaussian.Fourier`.
+-/
+
+open Matrix
+open scoped Real
+
+noncomputable section
+
+namespace ManyBody.IntegerGaussian
+
+variable {ι : Type*} [Fintype ι] {A : Matrix ι ι ℝ}
+
+/-- The mean of a real probe under the centred integer Gaussian. -/
+def mean (A : Matrix ι ι ℝ) (f : (ι → ℤ) → ℝ) : ℝ :=
+  (∑' k, f k * wt A k) / mass A
+
+/-- Cosine of the character in arXiv:1502.04796v3, lines 518–522. -/
+def cosProbe (x : ι → ℝ) (k : ι → ℤ) := Real.cos (2 * π * (embed k ⬝ᵥ x))
+
+/-- Sine of the same character. -/
+def sinProbe (x : ι → ℝ) (k : ι → ℤ) := Real.sin (2 * π * (embed k ⬝ᵥ x))
+
+private theorem sum_cosProbe [DecidableEq ι] (hA : A.PosDef) (x : ι → ℝ) :
+    (∑' k, cosProbe x k * wt A k) = (√A.det)⁻¹ * subgroupMass ⊤ A⁻¹ x := by
+  have hs : Summable fun k ↦ (wt A k : ℂ) * mode x k := by
+    refine Summable.of_norm_bounded (summable_wt hA) fun k ↦ ?_
+    rw [norm_mul, mode, char_norm, mul_one, Complex.norm_real, Real.norm_eq_abs,
+      abs_of_pos (wt_pos _ _)]
+  have he := congrArg Complex.re (poisson_center hA x)
+  rw [Complex.re_tsum hs, Complex.ofReal_re, ← subgroupMass_top, subgroupMass_neg] at he
+  refine Eq.trans (tsum_congr fun k ↦ ?_) he
+  rw [mode, char_reduce, Complex.re_ofReal_mul]
+  have hp : (2 * (π : ℂ) * Complex.I * ↑(embed k ⬝ᵥ x)) =
+      ↑(2 * π * (embed k ⬝ᵥ x) : ℝ) * Complex.I := by push_cast; ring
+  rw [hp, Complex.exp_ofReal_mul_I_re, cosProbe, mul_comm]
+
+/-- Poisson summation in the proof of arXiv:1502.04796v3, lines 527–536.
+The normalization cancels the determinant. -/
+theorem mean_cosProbe [DecidableEq ι] (hA : A.PosDef) (x : ι → ℝ) :
+    mean A (cosProbe x) = subgroupRatio ⊤ A⁻¹ x := by
+  have h0 := sum_cosProbe hA 0
+  simp only [cosProbe, dotProduct_zero, mul_zero, Real.cos_zero, one_mul] at h0
+  rw [mean, sum_cosProbe hA, mass, h0, subgroupRatio]
+  exact mul_div_mul_left _ _ (inv_pos.mpr (Real.sqrt_pos.mpr hA.det_pos)).ne'
+
+private theorem summable_probe_pair (hA : A.PosDef) {f g : (ι → ℤ) → ℝ}
+    (hf : ∀ k, |f k| ≤ 1) (hg : ∀ k, |g k| ≤ 1) :
+    Summable fun k ↦ (f * g) k * wt A k := by
+  refine Summable.of_norm_bounded (summable_wt hA) fun k ↦ ?_
+  rw [Pi.mul_apply, Real.norm_eq_abs, abs_mul, abs_mul, abs_of_pos (wt_pos A k)]
+  exact mul_le_of_le_one_left (wt_pos _ _).le
+    ((mul_le_of_le_one_left (abs_nonneg _) (hf k)).trans (hg k))
+
+/-- The two addition formulas for the normalized averages in
+arXiv:1502.04796v3, lines 527–536. -/
+theorem mean_cosProbe_add_sub (hA : A.PosDef) (x y : ι → ℝ) :
+    mean A (cosProbe (x + y)) =
+      mean A (cosProbe x * cosProbe y) - mean A (sinProbe x * sinProbe y) ∧
+    mean A (cosProbe (x - y)) =
+      mean A (cosProbe x * cosProbe y) + mean A (sinProbe x * sinProbe y) := by
+  have hc := summable_probe_pair (f := cosProbe x) (g := cosProbe y) hA
+    (fun _ ↦ Real.abs_cos_le_one _) (fun _ ↦ Real.abs_cos_le_one _)
+  have hs := summable_probe_pair (f := sinProbe x) (g := sinProbe y) hA
+    (fun _ ↦ Real.abs_sin_le_one _) (fun _ ↦ Real.abs_sin_le_one _)
+  unfold mean
+  constructor
+  · rw [← sub_div, ← hc.tsum_sub hs]
+    simp only [cosProbe, sinProbe, dotProduct_add, mul_add, Real.cos_add, sub_mul, Pi.mul_apply]
+  · rw [← add_div, ← hc.tsum_add hs]
+    simp only [cosProbe, sinProbe, dotProduct_sub, mul_sub, Real.cos_sub, add_mul, Pi.mul_apply]
+
+/-- Equation (4d) of arXiv:1502.04796v3. -/
+theorem mean_cosProbe_mul_sq_le (hA : A.PosDef) (x y : ι → ℝ) :
+    mean A (cosProbe x) ^ 2 * mean A (cosProbe y) ^ 2 ≤
+      mean A (cosProbe x * cosProbe y) ^ 2 - mean A (sinProbe x * sinProbe y) ^ 2 := by
+  classical
+  have h := subgroupRatio_mul_sq_le ⊤ hA.inv x y
+  simp only [← mean_cosProbe hA] at h
+  obtain ⟨hp, hm⟩ := mean_cosProbe_add_sub hA x y
+  rw [sq_sub_sq, ← hp, ← hm, mul_comm (mean A (cosProbe (x - y)))]
+  exact h
+
+/-- Equation (4e) of arXiv:1502.04796v3. Two cosine probes have
+nonnegative covariance, for any frequencies and precision matrix. -/
+theorem mean_cosProbe_mul_le (hA : A.PosDef) (x y : ι → ℝ) :
+    mean A (cosProbe x) * mean A (cosProbe y) ≤ mean A (cosProbe x * cosProbe y) := by
+  classical
+  have h := subgroupRatio_mul_le ⊤ hA.inv x y
+  simp only [← mean_cosProbe hA] at h
+  obtain ⟨hp, hm⟩ := mean_cosProbe_add_sub hA x y
+  rw [hp, hm] at h
+  exact h.trans_eq (by ring)
+
+end ManyBody.IntegerGaussian
