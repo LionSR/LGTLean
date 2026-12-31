@@ -1399,6 +1399,9 @@ import LGTLean.Gauge.TreeTransport
 import LGTLean.Gauge.UnitaryGauge
 import LGTLean.Gauge.VacuumEnergy
 import LGTLean.Gauge.VertexNet
+import LGTLean.Gauge.VillainComparison
+import LGTLean.Gauge.VillainFourier
+import LGTLean.Gauge.VillainWilson
 import LGTLean.Gauge.WilsonAdjoint
 import LGTLean.Gauge.WilsonColumnSum
 import LGTLean.Gauge.WilsonLine

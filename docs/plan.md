@@ -2421,6 +2421,11 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   arXiv:1502.04796v3, Proposition 4.2, and the scale derivative with a
   [correction](paper-gaps/rsd15_covariance_derivative.tex) to the prefactor
   (`Net/IntegerGaussian/QuadraticProbe.lean`, `Precision.lean` and `ScaleDerivative.lean`).
+- [x] Wilson integrals for Villain `U(1)` gauge theory on a finite complex, in the
+  conventions of arXiv:2107.04021v2, lines 406–434. The expectation is positive
+  exactly for integer boundaries. It increases with the precision on real face
+  angles and satisfies `W(nJ) ≥ W(J)^(n²)` for natural `n`
+  (`Gauge/VillainFourier.lean`, `VillainWilson.lean` and `VillainComparison.lean`).
 - [x] one unitary for all levels of an unbounded operator: a uniform gap of the levels for a bounded
   perturbation, and of their square roots for one bounded relative to the square root
   (`Net/SchriefferWolff/FactorizedResolvent.lean`, `LevelInverse.lean`, `SeparatedLevels.lean`,
