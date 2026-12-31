@@ -241,7 +241,7 @@ theorem continuous_compress [DecidableEq X] {𝓣 : Type*} [TopologicalSpace �
     simp only [Function.comp_def, hΘk]
     by_cases hx : (p.1 : X) ∈ fluxBox c Y β
     · by_cases hz : (p.2 : X) ∈ fluxBox c Y β
-      · exact (hc p.1 p.2).congr fun t ↦ (kernel_conj_cut hx hz).symm
+      · exact (hc p.1 p.2).congr fun t ↦ (kernel_conj_cut _ hx hz).symm
       · exact continuous_const.congr fun t ↦ (kernel_compress_of_notMem_right hz).symm
     · exact continuous_const.congr fun t ↦ (cut_apply_of_notMem hx _).symm
   exact continuous_subtypeVal.comp h1

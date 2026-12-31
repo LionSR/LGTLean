@@ -82,8 +82,9 @@ theorem summable_exp_coordNorm {c : ℝ} (hc : 0 < c) :
   · exact Summable.of_finite
   have hd' : (0 : ℝ) < d := by exact_mod_cast hd
   have h1 : Summable fun x : Fin d → ZMod 0 ↦ ∏ κ, Real.exp (-(c / d * (x κ).val)) :=
-    ManyBody.GaussianSum.summable_prod _ (fun _ _ ↦ Real.exp_nonneg _)
-      fun _ : Fin d ↦ summable_exp_natAbs (div_pos hc hd')
+    ManyBody.GaussianSum.summable_prod
+      (fun (_ : Fin d) (z : ℤ) ↦ Real.exp (-(c / d * z.natAbs)))
+      (fun _ _ ↦ Real.exp_nonneg _) fun _ ↦ summable_exp_natAbs (div_pos hc hd')
   refine h1.of_nonneg_of_le (fun _ ↦ Real.exp_nonneg _) fun x ↦ ?_
   rw [← Real.exp_sum, sum_neg_distrib]
   refine Real.exp_le_exp.2 (neg_le_neg ?_)

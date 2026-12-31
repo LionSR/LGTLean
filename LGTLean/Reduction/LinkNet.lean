@@ -124,10 +124,17 @@ section Compression
 
 variable {X : Type*}
 
+/-- A cut keeps the basis vectors of the configurations of the set. -/
+theorem cut_single_of_mem [DecidableEq X] {C : Set X} {z : X} (hz : z ∈ C) :
+    cut C (lp.single 2 z (1 : ℂ)) = lp.single 2 z 1 := by
+  refine lp.ext <| funext fun x ↦ ?_
+  by_cases hx : x ∈ C
+  · rw [cut_apply_of_mem hx]
+  · rw [cut_apply_of_notMem hx, lp.single_apply_ne _ _ _ fun h ↦ hx (by rwa [h])]
+
 /-- The matrix elements of a compression between configurations of the set. -/
 theorem kernel_conj_cut [DecidableEq X] {C : Set X} (A : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)) {x z : X}
-  (hx : x ∈ C)
-    (hz : z ∈ C) : kernel (cut C * A * cut C) x z = kernel A x z := by
+    (hx : x ∈ C) (hz : z ∈ C) : kernel (cut C * A * cut C) x z = kernel A x z := by
   change cut C (A (cut C (lp.single 2 z 1))) x = _
   rw [cut_apply_of_mem hx, cut_single_of_mem hz]
   rfl

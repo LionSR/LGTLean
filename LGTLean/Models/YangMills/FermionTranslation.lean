@@ -153,6 +153,7 @@ variable [Fintype E] [Fintype Pq] {f : κ → ℕ} {q : V → m → ℂ}
 
 include hF hU
 
+omit [Fintype Pq] in
 /-- **The symmetry permutes the plaquettes and the hopping terms.** -/
 theorem fermionSymmetry_fermionCoupling {β : Pq → ℂ} {t : E → ℂ} (hβ : ∀ p, β (σP p) = β p)
     (ht : ∀ e, t (σE e) = t e) (p : Pq ⊕ E) (ψ : ConfigL2 (E ⊕ V) (κ × m)) :

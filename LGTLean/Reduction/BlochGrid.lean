@@ -74,12 +74,12 @@ private theorem gridCharacter_injective {R S : ℕ}
     have hi := he i.succ
     rw [hh] at hi
     apply Fin.ext
-    apply CharP.natCast_injOn_Iio (ZMod _) _ ((p i).isLt.trans_le hR) ((p' i).isLt.trans_le hR)
+    apply CharP.natCast_injOn_Iio (ZMod L) L ((p i).isLt.trans_le hR) ((p' i).isLt.trans_le hR)
     simpa [faceIndex] using add_right_cancel hi
   subst p'
   have heq : q p + b.val = q p + b'.val :=
-    CharP.natCast_injOn_Iio (ZMod _) _ (Set.mem_Iio.2 (by have := hq p; omega))
-          (Set.mem_Iio.2 (by have := hq p; omega)) hh
+    CharP.natCast_injOn_Iio (ZMod L) L (Set.mem_Iio.2 (by have := hq p; omega))
+      (Set.mem_Iio.2 (by have := hq p; omega)) hh
   exact Prod.ext rfl (Fin.ext (Nat.add_left_cancel heq))
 
 section Diagonal
