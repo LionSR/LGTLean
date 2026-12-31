@@ -190,7 +190,7 @@ theorem subgroupMass_mul_sq_le (hA : A.PosDef) (x y : ι → ℝ) :
   exact le_of_tendsto_of_tendsto' (h.pow 2) (Filter.Tendsto.mul hp hm) fun s ↦
     Finset.sum_mul_sq_le_sq_mul_sq s (parityMass M A (x + y)) (parityMass M A (x - y))
 
-/-- The normalized displaced sum `f_M` of arXiv:1502.04796v3, lines 506–517. -/
+/-- The normalized displaced sum `f_M` of arXiv:1502.04796v3, lines 506–526. -/
 def subgroupRatio (A : Matrix ι ι ℝ) (x : ι → ℝ) : ℝ :=
   subgroupMass M A x / subgroupMass M A 0
 

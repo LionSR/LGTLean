@@ -3002,6 +3002,7 @@ import LGTLean.Net.InnerShells
 import LGTLean.Net.InsertionVolume
 import LGTLean.Net.IntegerGaussian.Affinity
 import LGTLean.Net.IntegerGaussian.Cancellation
+import LGTLean.Net.IntegerGaussian.CovarianceMinimum
 import LGTLean.Net.IntegerGaussian.Dirichlet
 import LGTLean.Net.IntegerGaussian.DisplacementBounds
 import LGTLean.Net.IntegerGaussian.Duality
@@ -3010,6 +3011,7 @@ import LGTLean.Net.IntegerGaussian.Ferromagnetic
 import LGTLean.Net.IntegerGaussian.FifthPower
 import LGTLean.Net.IntegerGaussian.Folded
 import LGTLean.Net.IntegerGaussian.Fourier
+import LGTLean.Net.IntegerGaussian.FourthMoment
 import LGTLean.Net.IntegerGaussian.Green
 import LGTLean.Net.IntegerGaussian.Inclusion
 import LGTLean.Net.IntegerGaussian.IncreasingBoxes
@@ -3022,6 +3024,7 @@ import LGTLean.Net.IntegerGaussian.PinnedOffset
 import LGTLean.Net.IntegerGaussian.Pinning
 import LGTLean.Net.IntegerGaussian.Restrictions
 import LGTLean.Net.IntegerGaussian.Rows
+import LGTLean.Net.IntegerGaussian.SecondVariation
 import LGTLean.Net.IntegerGaussian.Sheet
 import LGTLean.Net.IntegerGaussian.SignChanges
 import LGTLean.Net.IntegerGaussian.Sobolev

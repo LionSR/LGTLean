@@ -2412,6 +2412,11 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   and the cosine inequalities (4d)–(4e) of arXiv:1502.04796v3
   (`Net/IntegerGaussian/PinnedOffset.lean`, `Trigonometric.lean` and `DisplacementBounds.lean`).
   The link matrix must be injective on the real height space.
+- [x] on any additive subgroup of integer fields, the variance of every linear probe is
+  smallest at zero displacement. Two probes in the centred law satisfy the mixed
+  fourth moment inequality with twice the squared covariance, arXiv:1502.04796v3,
+  Corollary 3.2 and lines 629–636 (`Net/IntegerGaussian/SecondVariation.lean`,
+  `CovarianceMinimum.lean` and `FourthMoment.lean`).
 - [x] one unitary for all levels of an unbounded operator: a uniform gap of the levels for a bounded
   perturbation, and of their square roots for one bounded relative to the square root
   (`Net/SchriefferWolff/FactorizedResolvent.lean`, `LevelInverse.lean`, `SeparatedLevels.lean`,
