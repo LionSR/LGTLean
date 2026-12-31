@@ -42,7 +42,7 @@ theorem one_le_orientedNeighbourConstant (D : ℕ) : 1 ≤ orientedNeighbourCons
 theorem oriented_neighbour_le [Fact (1 < L)]
     {χ : AddChar (Fin D → ZMod L) ℂ} {k : Fin D → ℝ}
     (hk : ∀ μ, χ (Pi.single μ 1) = Complex.exp (Complex.I * k μ))
-    (v : Directions D × Bool → ℂ) :
+    (v : Plane D × Bool → ℂ) :
     (∑ μ, (1 - Real.cos (k μ))) * ∑ i, ‖v i‖ ^ 2 + ∑ i, ∑ j, ‖v i - v j‖ ^ 2 ≤
       orientedNeighbourConstant D * internalNeighbourForm (fun z ↦ χ (-z)) v := by
   exact sum_le_internalNeighbourForm_nontrivial hk v
@@ -50,7 +50,7 @@ theorem oriented_neighbour_le [Fact (1 < L)]
 theorem oriented_tail_le [Fact (1 < L)]
     {χ : AddChar (Fin D → ZMod L) ℂ} {k : Fin D → ℝ}
     (hk : ∀ μ, χ (Pi.single μ 1) = Complex.exp (Complex.I * k μ))
-    (v : Directions D × Bool → ℂ) :
+    (v : Plane D × Bool → ℂ) :
     ∑ z, ∑ i, ∑ j, Real.exp (-(1 / 4 * (hypercubicNeighbours L D).dist 0 z)) *
         ‖v i - χ (-z) * v j‖ ^ 2 ≤ 2 * tailConstant D *
       ((∑ μ, (1 - Real.cos (k μ))) * ∑ i, ‖v i‖ ^ 2 + ∑ i, ∑ j, ‖v i - v j‖ ^ 2) := by
@@ -76,19 +76,19 @@ theorem oriented_form_lower {S P R H w C T M : ℝ} (hw : 0 ≤ w) (hc : 1 ≤ C
   linarith
 
 theorem oriented_form_upper [Fact (1 < L)]
-    {A : Matrix ((Fin D → ZMod L) × Directions D × Bool)
-      ((Fin D → ZMod L) × Directions D × Bool) ℂ} {w M : ℝ} (hw : 0 ≤ w) (hsm : M ≤ w)
+    {A : Matrix ((Fin D → ZMod L) × Plane D × Bool)
+      ((Fin D → ZMod L) × Plane D × Bool) ℂ} {w M : ℝ} (hw : 0 ≤ w) (hsm : M ≤ w)
     (hu : ∀ z, z ≠ 0 → ∀ i j, -(A (z, i) (0, j)).re ≤
       (w + M) * Real.exp (-(1 / 4 * (hypercubicNeighbours L D).dist 0 z)))
     {χ : AddChar (Fin D → ZMod L) ℂ} {k : Fin D → ℝ}
     (hk : ∀ μ, χ (Pi.single μ 1) = Complex.exp (Complex.I * k μ)) :
     -(1 / 2) * ∑ z, ∑ i, ∑ j, (A (z, i) (0, j)).re * ‖1 - χ (-z) * 1‖ ^ 2 ≤
       w * (2 * tailConstant D) * (∑ μ, (1 - Real.cos (k μ))) *
-        Fintype.card (Directions D × Bool) := by
+        Fintype.card (Plane D × Bool) := by
   have h1 := oriented_tail_le hk (fun _ ↦ 1)
-  have h2 : (∑ _ : Directions D × Bool, ‖(1 : ℂ)‖ ^ 2) =
-      Fintype.card (Directions D × Bool) := by simp
-  have h3 : (∑ _ : Directions D × Bool, ∑ _ : Directions D × Bool, ‖(1 : ℂ) - 1‖ ^ 2) = 0 := by
+  have h2 : (∑ _ : Plane D × Bool, ‖(1 : ℂ)‖ ^ 2) =
+      Fintype.card (Plane D × Bool) := by simp
+  have h3 : (∑ _ : Plane D × Bool, ∑ _ : Plane D × Bool, ‖(1 : ℂ) - 1‖ ^ 2) = 0 := by
     simp
   rw [h2, h3, add_zero] at h1
   rw [mul_assoc (w * _), mul_assoc]
@@ -113,22 +113,22 @@ variable {N : ℕ} [MeasurableSpace (specialUnitaryGroup (Fin N) ℂ)]
       T b ev o (fundamentalCasimir (Fin N))}
     {a x θ K g : ℝ} {m : ℕ}
     {Ψ : Fin (m + 1) → ConfigL2 ((Fin D → ZMod L) × Fin D) κ} {E : Fin (m + 1) → ℝ}
-    {Φ : (Fin D → ZMod L) × Directions D × Bool → ConfigL2 ((Fin D → ZMod L) × Fin D) κ}
-    {t : Matrix ((Fin D → ZMod L) × Directions D × Bool)
-      ((Fin D → ZMod L) × Directions D × Bool) ℂ} {lam : (Fin D → ZMod L) → ℂ}
+    {Φ : (Fin D → ZMod L) × Plane D × Bool → ConfigL2 ((Fin D → ZMod L) × Fin D) κ}
+    {t : Matrix ((Fin D → ZMod L) × Plane D × Bool)
+      ((Fin D → ZMod L) × Plane D × Bool) ℂ} {lam : (Fin D → ZMod L) → ℂ}
 
 /-- Charge conjugation reverses the orientation of every plaquette. -/
 theorem IsLinkBasis.IsCovariantBand.reverse_matrix_oriented (hT : IsColourBasis T)
     (h : hb.IsCovariantBand Prod.fst Prod.snd (fun _ ↦ -(x : ℂ)) a θ K g Ψ E Φ t lam)
-    (i j : (Fin D → ZMod L) × Directions D × Bool) :
+    (i j : (Fin D → ZMod L) × Plane D × Bool) :
     t (reverseOrientation L D i) (reverseOrientation L D j) = t i j := by
   exact h.flip hT specialUnitaryHom_injective continuous_specialUnitaryConj
     surjective_specialUnitaryConj isDualHom_specialUnitaryConj (by simp) i j
 
 private theorem IsLinkBasis.IsCovariantBand.transitive_oriented (hT : IsColourBasis T)
     (h : hb.IsCovariantBand Prod.fst Prod.snd (fun _ ↦ -(x : ℂ)) a θ K g Ψ E Φ t lam)
-    (i j : Directions D × Bool) :
-    ∃ π : Equiv.Perm ((Fin D → ZMod L) × Directions D × Bool),
+    (i j : Plane D × Bool) :
+    ∃ π : Equiv.Perm ((Fin D → ZMod L) × Plane D × Bool),
       π (0, i) = (0, j) ∧ ∀ p q, t (π p) (π q) = t p q := by
   obtain ⟨σ, hσ⟩ := exists_axisPair_eq i.1 j.1
   obtain ⟨π, hπ, ht⟩ := h.exists_oriented_axis_matrix (by simp) σ
@@ -147,9 +147,9 @@ private theorem IsLinkBasis.IsCovariantBand.transitive_oriented (hT : IsColourBa
 private theorem IsLinkBasis.IsCovariantBand.transitive_signed (hT : IsColourBasis T)
     (h : hb.IsCovariantBand Prod.fst Prod.snd (fun _ ↦ -(x : ℂ)) a θ K g Ψ E Φ t lam)
     {s : Bool → ℝ} (hs : ∀ b, s b * s b = 1) (hs' : s false ≠ s true → D = 2)
-    (i j : Directions D × Bool) :
+    (i j : Plane D × Bool) :
     let A := signedMatrix (fun r ↦ s r.2.2) t
-    ∃ π : Equiv.Perm ((Fin D → ZMod L) × Directions D × Bool),
+    ∃ π : Equiv.Perm ((Fin D → ZMod L) × Plane D × Bool),
       π (0, i) = (0, j) ∧ ∀ p q, A (π p) (π q) = A p q := by
   intro A
   by_cases he : s false = s true
@@ -162,7 +162,7 @@ private theorem IsLinkBasis.IsCovariantBand.transitive_signed (hT : IsColourBasi
     exact h.transitive_oriented hT i j
   have hd := hs' he
   subst D
-  have hu : ∀ p q : Directions 2, p = q := by decide
+  have hu : ∀ p q : Plane 2, p = q := by decide
   obtain ⟨i, b⟩ := i
   obtain ⟨j, c⟩ := j
   have hij := hu i j
@@ -186,7 +186,7 @@ theorem IsLinkBasis.IsCovariantBand.signed_form_bounds (hT : IsColourBasis T)
     {c₁ c₂ : ℝ}
     (hl : ∀ {χ : AddChar (Fin D → ZMod L) ℂ} {k : Fin D → ℝ},
       (∀ μ, χ (Pi.single μ 1) = Complex.exp (Complex.I * k μ)) →
-      ∀ v : Directions D × Bool → ℂ,
+      ∀ v : Plane D × Bool → ℂ,
         c₁ * ((∑ μ, (1 - Real.cos (k μ))) * ∑ i, ‖v i‖ ^ 2 +
           ∑ i, ∑ j, ‖v i - v j‖ ^ 2) ≤
         -(1 / 2) * ∑ z, ∑ i, ∑ j, (signedMatrix (fun r ↦ s r.2.2) t (z, i) (0, j)).re *
@@ -195,7 +195,7 @@ theorem IsLinkBasis.IsCovariantBand.signed_form_bounds (hT : IsColourBasis T)
       (∀ μ, χ (Pi.single μ 1) = Complex.exp (Complex.I * k μ)) →
         -(1 / 2) * ∑ z, ∑ i, ∑ j, (signedMatrix (fun r ↦ s r.2.2) t (z, i) (0, j)).re *
           ‖1 - χ (-z) * 1‖ ^ 2 ≤
-        c₂ * (∑ μ, (1 - Real.cos (k μ))) * Fintype.card (Directions D × Bool)) :
+        c₂ * (∑ μ, (1 - Real.cos (k μ))) * Fintype.card (Plane D × Bool)) :
     ∃ e : ℝ, signedMatrix (fun i ↦ s i.2) (blochMatrix t fun _ ↦ 0) *ᵥ (fun _ ↦ 1) =
         (e : ℂ) • (fun _ ↦ 1) ∧
       ∀ k : Fin D → ℝ, IsTorusMomentum L (fun μ ↦ k μ) →

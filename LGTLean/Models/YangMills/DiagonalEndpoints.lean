@@ -22,10 +22,10 @@ noncomputable section
 namespace LGT.YangMills
 
 variable {D : ℕ}
-  {M N : (Fin D → ℂ) → Matrix (Directions D × Bool) (Directions D × Bool) ℂ}
+  {M N : (Fin D → ℂ) → Matrix (Plane D × Bool) (Plane D × Bool) ℂ}
   {x : ℝ}
 
-private theorem exists_axis_outside {p q : Directions D} (hpq : p ≠ q) :
+private theorem exists_axis_outside {p q : Plane D} (hpq : p ≠ q) :
     ∃ i, (i = q.val.1 ∨ i = q.val.2) ∧ ¬(i = p.val.1 ∨ i = p.val.2) := by
   by_contra! h
   have h1 := h q.val.1 (.inl rfl)

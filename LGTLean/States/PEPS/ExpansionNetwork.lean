@@ -41,19 +41,19 @@ variable {V E : Type*} [DecidableEq V] [DecidableEq E] {Λ : Lattice V E}
 
 /-- The links of a path are connected through vertices, and the path starts at one of them. -/
 theorem isConnectedFamily_links {x y : V} (p : Λ.Path x y) (hp : p.links.Nonempty) :
-    IsConnectedFamily (linkEnds Λ) p.links ∧ x ∈ p.links.biUnion (linkEnds Λ) :=
+    IsConnectedFamily (Λ.linkEnds) p.links ∧ x ∈ p.links.biUnion (Λ.linkEnds) :=
   Lattice.isConnectedFamily_links p hp
 
 /-- The union of the supports of a connected set of terms is a connected set of links. -/
 theorem isConnectedFamily_biUnion_links {ι : Type*} [DecidableEq ι] {S : ι → Finset E}
-    (hS : ∀ i, IsConnectedFamily (linkEnds Λ) (S i)) {Q : Finset ι} (hQ : IsConnectedFamily S Q) :
-    IsConnectedFamily (linkEnds Λ) (Q.biUnion S) := by
-  refine isConnectedFamily_biUnion_coverSet (S := linkEnds Λ) ⟨hQ.1, fun U hU hne hUQ ↦ ?_⟩
+    (hS : ∀ i, IsConnectedFamily (Λ.linkEnds) (S i)) {Q : Finset ι} (hQ : IsConnectedFamily S Q) :
+    IsConnectedFamily (Λ.linkEnds) (Q.biUnion S) := by
+  refine isConnectedFamily_biUnion_coverSet (S := Λ.linkEnds) ⟨hQ.1, fun U hU hne hUQ ↦ ?_⟩
     fun i _ ↦ hS i
   obtain ⟨i, hi, h1⟩ := hQ.2 U hU hne hUQ
   obtain ⟨e, he, h2⟩ := not_disjoint_iff.1 h1
   obtain ⟨j, hj, h3⟩ := mem_biUnion.1 h2
-  have hx : Λ.src e ∈ linkEnds Λ e := by simp [linkEnds, Lattice.linkEnds]
+  have hx : Λ.src e ∈ Λ.linkEnds e := by simp [Lattice.linkEnds]
   exact ⟨i, hi, not_disjoint_iff.2 ⟨Λ.src e, mem_biUnion.2 ⟨e, he, hx⟩,
     mem_biUnion.2 ⟨j, hj, mem_biUnion.2 ⟨e, h3, hx⟩⟩⟩⟩
 
@@ -134,7 +134,7 @@ lattice, with a bond dimension that does not depend on the number of the states 
 theorem exists_gpeps_eq_truncatedVacuum (Λ : Lattice V E)
     (h : IsWeakPerturbationIn (.trivial fun _ : E ↦ o) 2 ε S Φ.term Δ v k d) (hc : ‖c‖ ≤ 1)
     (hρ0 : 0 ≤ ρ) (hρ : ρ < 1) (hd1 : 1 ≤ d)
-    (hS : ∀ i, IsConnectedFamily (linkEnds Λ) (S i)) {f : α → ℕ} {r : ℕ} (hfo : f o = 0)
+    (hS : ∀ i, IsConnectedFamily (Λ.linkEnds) (S i)) {f : α → ℕ} {r : ℕ} (hfo : f o = 0)
     (hr : ∀ n x, dressingCoeff (.trivial fun _ : E ↦ o) ε Φ.term c n x ≠ 0 →
       ∑ e, f (x e) ≤ r * n) {z Z : ℝ}
     (hz : 0 < z) (hz1 : z ≤ 1) (hZ : ∑ a, z ^ f a ≤ Z) (M : ℕ) :

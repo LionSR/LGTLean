@@ -45,10 +45,6 @@ variable {G : Type*} [Group G] [Fintype G] [DecidableEq G] {V E P : Type*} [Deci
 
 /-! ### The Hamiltonian -/
 
-variable (G) in
-/-- The projection of a link on zero flux, the mean over the translations. -/
-abbrev zeroFlux : Module.End ℂ (G →₀ ℂ) := electric ℂ fun _ ↦ (Fintype.card G : ℂ)⁻¹
-
 theorem one_sub_zeroFlux_mem :
     (1 - zeroFlux G : Module.End ℂ (G →₀ ℂ)) ∈ (gaugeLink (regularRep ℂ G)).invariants :=
   sub_mem (one_mem _) (electric_mem_invariants _ _ fun _ _ ↦ rfl)

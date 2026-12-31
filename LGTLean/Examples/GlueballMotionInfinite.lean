@@ -42,7 +42,7 @@ variable {N D : ℕ} [MeasurableSpace (specialUnitaryGroup (Fin N) ℂ)]
     {o : Σ J, d J × d J}
     {hb : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem
       T b (fun k ↦ C k.1) o (fundamentalCasimir (Fin N))}
-    {a x K g K' : ℝ} {M : (Fin D → ℂ) → Matrix (Directions D × Bool) (Directions D × Bool) ℂ}
+    {a x K g K' : ℝ} {M : (Fin D → ℂ) → Matrix (Plane D × Bool) (Plane D × Bool) ℂ}
 
 /-- **The same dispersion estimate holds in infinite volume.** -/
 theorem IsLinkBasis.HasGlueballMotionOnTori.limit
@@ -85,7 +85,7 @@ theorem exists_glueball_motion_infinite {N : ℕ} (hN : 3 ≤ N)
       IsIrrepBasis R b ∧ ∃ x₀ K g : ℝ, 0 < x₀ ∧ 0 < K ∧ 0 < g ∧
         ∀ {a x : ℝ}, 0 < a → x ≠ 0 → |x| ≤ x₀ * a →
           hb.HasGlueballMotionOnTori D a x K g ∧
-          ∃ M : (Fin D → ℂ) → Matrix (Directions D × Bool) (Directions D × Bool) ℂ,
+          ∃ M : (Fin D → ℂ) → Matrix (Plane D × Bool) (Plane D × Bool) ℂ,
             hb.IsInfiniteBlochMatrix Prod.fst Prod.snd (x : ℂ) a |x| K g (blochConstant K D) M ∧
             HasGlueballMotion N a x K M ∧
             (∀ k : Fin D → ℝ, ∀ z ∈ spectrum ℂ (M fun ν ↦ k ν), z.im = 0 ∧
@@ -101,7 +101,7 @@ theorem exists_glueball_motion_infinite {N : ℕ} (hN : 3 ≤ N)
   have : Nontrivial (Fin N) := Fin.nontrivial_iff_two_le.2 (by omega)
   obtain ⟨b, C, o, hb, hR, x₀, K, g, hx₀, hK, hg, H⟩ := exists_glueball_motion hN μ R hT hD
   obtain ⟨x₁, hx₁, Hx⟩ := exists_infinite_spectrum_of_bands (hb := hb)
-    (Q := Directions D × Bool) (dir := Prod.fst) (ori := Prod.snd)
+    (Q := Plane D × Bool) (dir := Prod.fst) (ori := Prod.snd)
     hR hT fundamentalCasimir_pos hK hg
   refine ⟨b, C, o, hb, hR, min x₀ x₁, K, g, lt_min hx₀ hx₁, hK, hg, ?_⟩
   intro a x ha hx hxa

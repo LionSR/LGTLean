@@ -33,7 +33,7 @@ open MatterSites
 
 /-- The sum of the energies has a quadratic minimum at rest. -/
 structure HasGlueballMotion (N : ℕ) {D : ℕ} (a x K : ℝ)
-    (M : (Fin D → ℂ) → Matrix (Directions D × Bool) (Directions D × Bool) ℂ) : Prop where
+    (M : (Fin D → ℂ) → Matrix (Plane D × Bool) (Plane D × Bool) ℂ) : Prop where
   expansion : HasGlueballTraceExpansion N a x K M
   pos : 0 < glueballTraceCoefficient N D / 2 * (x ^ 2 / a)
   lower (k : Fin D → ℝ) :
@@ -43,7 +43,7 @@ structure HasGlueballMotion (N : ℕ) {D : ℕ} (a x K : ℝ)
 section Trace
 
 variable {N D : ℕ} {a x K : ℝ}
-    {M : (Fin D → ℂ) → Matrix (Directions D × Bool) (Directions D × Bool) ℂ}
+    {M : (Fin D → ℂ) → Matrix (Plane D × Bool) (Plane D × Bool) ℂ}
 
 theorem HasGlueballTraceExpansion.motion (h : HasGlueballTraceExpansion N a x K M)
     (hN : 3 ≤ N) (hD : 2 ≤ D) (ha : 0 < a) (hx : x ≠ 0)
@@ -112,10 +112,10 @@ def IsLinkBasis.HasGlueballMotionOnTori (hb : IsLinkBasis μ continuous_specialU
   ∀ (L : ℕ) [NeZero L], 5 ≤ L → ∃ (m : ℕ)
     (Ψ : Fin (m + 1) → ConfigL2 ((Fin D → ZMod L) × Fin D) κ)
     (E : Fin (m + 1) → ℝ)
-    (Φ : (Fin D → ZMod L) × Directions D × Bool → ConfigL2 ((Fin D → ZMod L) × Fin D) κ)
-    (t : Matrix ((Fin D → ZMod L) × Directions D × Bool)
-      ((Fin D → ZMod L) × Directions D × Bool) ℂ),
-    m = Fintype.card ((Fin D → ZMod L) × Directions D × Bool) ∧
+    (Φ : (Fin D → ZMod L) × Plane D × Bool → ConfigL2 ((Fin D → ZMod L) × Fin D) κ)
+    (t : Matrix ((Fin D → ZMod L) × Plane D × Bool)
+      ((Fin D → ZMod L) × Plane D × Bool) ℂ),
+    m = Fintype.card ((Fin D → ZMod L) × Plane D × Bool) ∧
     hb.IsCovariantBand Prod.fst Prod.snd (fun _ ↦ (x : ℂ)) a |x| K g Ψ E Φ t (fun _ ↦ 1) ∧
     HasGlueballMotion N a x K (blochMatrix t) ∧
     ∀ j : Fin m, E 0 + 2 * a * fundamentalCasimir (Fin N) ≤ E j.succ ∧
@@ -210,9 +210,9 @@ variable {N : ℕ} [MeasurableSpace (specialUnitaryGroup (Fin N) ℂ)]
       T b ev o (fundamentalCasimir (Fin N))}
     {a x K g : ℝ} {m : ℕ}
     {Ψ : Fin (m + 1) → ConfigL2 ((Fin D → ZMod L) × Fin D) κ} {E : Fin (m + 1) → ℝ}
-    {Φ : (Fin D → ZMod L) × Directions D × Bool → ConfigL2 ((Fin D → ZMod L) × Fin D) κ}
-    {t : Matrix ((Fin D → ZMod L) × Directions D × Bool)
-      ((Fin D → ZMod L) × Directions D × Bool) ℂ}
+    {Φ : (Fin D → ZMod L) × Plane D × Bool → ConfigL2 ((Fin D → ZMod L) × Fin D) κ}
+    {t : Matrix ((Fin D → ZMod L) × Plane D × Bool)
+      ((Fin D → ZMod L) × Plane D × Bool) ℂ}
 
 /-- **A glueball at rest and one at nonzero momentum.** For the bands
 of `exists_glueball_motion` the two translation characters are distinct
@@ -226,9 +226,9 @@ theorem IsLinkBasis.IsCovariantBand.exists_glueball_pair
       hb.HasMomentumLevel (fun _ ↦ (x : ℂ)) a Ψ (fun _ ↦ 1) χ (E j.succ) ∧
       E i.succ < E j.succ ∧
       glueballTraceCoefficient N D / 2 * (x ^ 2 / a) * D ≤
-        Fintype.card (Directions D × Bool) * (E j.succ - E i.succ) := by
-  let q : Directions D := ⟨(⟨0, by omega⟩, ⟨1, by omega⟩), Fin.mk_lt_mk.2 zero_lt_one⟩
-  have : Nonempty (Directions D × Bool) := ⟨(q, false)⟩
+        Fintype.card (Plane D × Bool) * (E j.succ - E i.succ) := by
+  let q : Plane D := ⟨(⟨0, by omega⟩, ⟨1, by omega⟩), Fin.mk_lt_mk.2 zero_lt_one⟩
+  have : Nonempty (Plane D × Bool) := ⟨(q, false)⟩
   obtain ⟨k, ⟨χ, hk⟩, hne, hlow⟩ := hm.exists_torus_momentum (by omega : 2 ≤ L) hD
   have hz : ∀ ν, (1 : AddChar (Fin D → ZMod L) ℂ) (Pi.single ν 1) =
       Complex.exp (Complex.I * ((0 : Fin D → ℝ) ν : ℂ)) := fun _ ↦ by simp

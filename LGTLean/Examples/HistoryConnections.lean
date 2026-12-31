@@ -20,6 +20,7 @@ units of time, and one between cells in slabs; the two are compared under explic
 `r` and `τ`.
 -/
 
+open LGT.SquareTorus (plaquetteLinks)
 open Finset Function Relation LGT.Clusters LGT.ContourField
 
 set_option linter.unusedDecidableInType false
@@ -318,7 +319,7 @@ theorem reach_time {b : Cell (2 * ℓ)} (hb : IsDisordered r (b 0, b 1) (slice g
 
 /-- A link of a disordered cell has a cut. -/
 theorem exists_cut {b : Cell (2 * ℓ)} (hb : IsDisordered r (b 0, b 1) (slice g (b 2)))
-    {e : (ZMod (2 * ℓ) × ZMod (2 * ℓ)) × Bool} (he : e ∈ sideSet (b 0, b 1)) :
+    {e : (ZMod (2 * ℓ) × ZMod (2 * ℓ)) × Bool} (he : e ∈ plaquetteLinks (b 0, b 1)) :
     ∃ j < r, (e, slabStart ℓ r (b 2) + (j : ℕ)) ∈ K := by
   by_contra! hK
   have h1 : ∀ j ≤ r, slice g (b 2) j e = slice g (b 2) 0 e := fun j hj ↦ by
@@ -340,7 +341,8 @@ theorem reach_dir {b c : Cell (2 * ℓ)} (hb : IsDisordered r (b 0, b 1) (slice 
   have key : ∀ i : Fin 2, c 2 = b 2 → (![c 0, c 1] : Fin 2 → ZMod (2 * ℓ)) =
       ![b 0, b 1] + Pi.single i 1 → Reach ends (openBonds K M) {corner r b} (corner r c) :=
     fun i h2 h3 ↦ by
-      have h4 : dualLink ![b 0, b 1] i ∈ sideSet (b 0, b 1) := (dualLink_mem ![b 0, b 1] (b 2) i).1
+      have h4 : dualLink ![b 0, b 1] i ∈ plaquetteLinks (b 0, b 1) := (dualLink_mem ![b 0, b 1] (b
+          2) i).1
       obtain ⟨j, hj, hK⟩ := exists_cut h hb h4
       have h5 := (reach_time h hc hj.le).symm
       have h6 : (![c 0, c 1], slabStart ℓ r (c 2) + (j : ZMod (2 * ℓ * r))) =

@@ -385,19 +385,15 @@ theorem not_isInvertible : ¬ (gaugeLink D hD).IsInvertible := by
   have h00 := congrFun (congrFun (congrArg Prod.snd hp) 0) 0
   norm_num at h00
 
-/-- The defining representation of `SU(2)`. -/
-def su2Rep : Matrix.specialUnitaryGroup (Fin 2) ℂ →* Matrix (Fin 2) (Fin 2) ℂ :=
-  (Matrix.specialUnitaryGroup (Fin 2) ℂ).subtype
-
-theorem det_su2Rep (g : Matrix.specialUnitaryGroup (Fin 2) ℂ) : (su2Rep g).det = 1 :=
+theorem det_su2Rep (g : Matrix.specialUnitaryGroup (Fin 2) ℂ) : (doublet g).det = 1 :=
   (Matrix.mem_specialUnitaryGroup_iff.mp g.property).2
 
 /-- The `SU(2)` link truncated at `J_max = ½`, the example of arXiv:1409.3085v2, lines 725–739. -/
-def su2Link : GaugeLink su2Rep (Module.End ℂ Space) :=
-  gaugeLink su2Rep det_su2Rep
+def su2Link : GaugeLink doublet (Module.End ℂ Space) :=
+  gaugeLink doublet det_su2Rep
 
 theorem not_isInvertible_su2Link : ¬ su2Link.IsInvertible :=
-  not_isInvertible su2Rep det_su2Rep
+  not_isInvertible doublet det_su2Rep
 
 end Gauge
 

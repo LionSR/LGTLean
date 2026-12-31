@@ -71,7 +71,7 @@ variable {V E Pq : Type*} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E
 
 /-- The vertices of a term: the corners of a plaquette, the ends of a link, a vertex. -/
 def termVertices (Λ : Lattice V E) (pl : Pq → Σ x : V, Λ.Path x x) : (Pq ⊕ E) ⊕ V → Finset V :=
-  Sum.elim (Sum.elim (fun p ↦ (pl p).2.links.biUnion (PEPS.linkEnds Λ))
+  Sum.elim (Sum.elim (fun p ↦ (pl p).2.links.biUnion (Λ.linkEnds))
     fun e ↦ {Λ.src e, Λ.dst e}) fun v ↦ {v}
 
 /-- The vertex of a condition. -/
@@ -93,7 +93,7 @@ theorem termVertices_nonempty (hpl : ∀ p, (pl p).2.links.Nonempty) (k : (Pq �
     (termVertices Λ pl k).Nonempty := by
   rcases k with (p | e) | v
   · obtain ⟨e, he⟩ := hpl p
-    exact ⟨Λ.src e, mem_biUnion.2 ⟨e, he, by simp [PEPS.linkEnds, Lattice.linkEnds]⟩⟩
+    exact ⟨Λ.src e, mem_biUnion.2 ⟨e, he, by simp [Lattice.linkEnds]⟩⟩
   · exact insert_nonempty _ _
   · exact singleton_nonempty v
 
@@ -116,7 +116,8 @@ theorem dressedSites_subset_starSites (r : V ↪ ℕ) (k : (Pq ⊕ E) ⊕ V) :
   · obtain ⟨s, hs, rfl⟩ := mem_map.1 hy
     rcases k with (p | e) | v
     · obtain ⟨e, he, rfl⟩ := mem_map.1 hs
-      exact mem_starSites.2 ⟨Λ.src e, mem_biUnion.2 ⟨e, he, by simp [PEPS.linkEnds, Lattice.linkEnds]⟩, .inl rfl⟩
+      exact mem_starSites.2 ⟨Λ.src e, mem_biUnion.2 ⟨e, he, by
+        simp [Lattice.linkEnds]⟩, .inl rfl⟩
     · rcases mem_union.1 hs with hs | hs
       · simp only [hopSites, mem_insert, mem_singleton] at hs
         rcases hs with rfl | rfl | rfl

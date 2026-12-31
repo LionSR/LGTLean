@@ -115,20 +115,20 @@ theorem links_nonempty_of_length_ne_zero {x y : V} (p : Λ.Path x y) (hp : p.len
 
 /-- The links of a closed path and their ends. -/
 def plaquetteSites (Λ : Lattice V E) (p : Σ x : V, Λ.Path x x) : Finset (E ⊕ V) :=
-  p.2.links.disjSum (p.2.links.biUnion (linkEnds Λ))
+  p.2.links.disjSum (p.2.links.biUnion (Λ.linkEnds))
 
 theorem isBondConnected_plaquetteSites {p : Σ x : V, Λ.Path x x} (hp : p.2.links.Nonempty) :
     IsBondConnected (incidence Λ) (plaquetteSites Λ p) := by
   obtain ⟨hconn, -⟩ := isConnectedFamily_links p.2 hp
   set C := p.2.links with hC
   intro U hU hne hproper
-  have hends : ∀ {e v}, v ∈ linkEnds Λ e ↔ Λ.src e = v ∨ Λ.dst e = v := fun {e v} ↦ by
-    simp [linkEnds, Lattice.linkEnds, eq_comm]
-  have hR : ∀ {e v}, e ∈ C → v ∈ linkEnds Λ e → (.inr v : E ⊕ V) ∈ plaquetteSites Λ p :=
+  have hends : ∀ {e v}, v ∈ Λ.linkEnds e ↔ Λ.src e = v ∨ Λ.dst e = v := fun {e v} ↦ by
+    simp [Lattice.linkEnds, eq_comm]
+  have hR : ∀ {e v}, e ∈ C → v ∈ Λ.linkEnds e → (.inr v : E ⊕ V) ∈ plaquetteSites Λ p :=
     fun he hv ↦ inr_mem_disjSum.2 (mem_biUnion.2 ⟨_, he, hv⟩)
   by_contra hno
   -- without a bond that leaves `U`, a link and its ends are together in `U` or outside
-  have key : ∀ e ∈ C, ∀ v ∈ linkEnds Λ e, ((.inl e : E ⊕ V) ∈ U ↔ (.inr v : E ⊕ V) ∈ U) := by
+  have key : ∀ e ∈ C, ∀ v ∈ Λ.linkEnds e, ((.inl e : E ⊕ V) ∈ U ↔ (.inr v : E ⊕ V) ∈ U) := by
     intro e he v hv
     by_contra hiff
     refine hno (exists_bond (hends.1 hv) (inl_mem_disjSum.2 he) (hR he hv) ?_)
@@ -164,7 +164,7 @@ def termRegion (Λ : Lattice V E) (pl : P → Σ x : V, Λ.Path x x) : P ⊕ E �
 variable {pl : P → Σ x : V, Λ.Path x x}
 
 theorem loopSites_subset_termRegion (p : P ⊕ E) :
-    MatterLattice.loopSites Λ pl p ⊆ termRegion Λ pl p := by
+    fermionSites pl p ⊆ termRegion Λ pl p := by
   rcases p with p | e
   · intro s hs
     obtain ⟨e, he, rfl⟩ := mem_map.1 hs
@@ -180,7 +180,7 @@ theorem exists_vertex_of_mem_termRegion {p : P ⊕ E} {s : E ⊕ V} (hs : s ∈ 
         (.inr (Λ.src e) : E ⊕ V) ∈ termRegion Λ pl p' := by
       rintro (p' | e') h
       · refine inr_mem_disjSum.2 (mem_biUnion.2 ⟨e, inl_mem_disjSum.1 h, ?_⟩)
-        simp [linkEnds, Lattice.linkEnds]
+        simp [Lattice.linkEnds]
       · have : e = e' := by simpa [termRegion, hopSites] using h
         subst this
         simp [termRegion, hopSites]
@@ -190,7 +190,7 @@ theorem exists_vertex_of_mem_termRegion {p : P ⊕ E} {s : E ⊕ V} (hs : s ∈ 
 theorem card_termRegion_le (hlen : ∀ p, (pl p).2.links.card ≤ 4) (p : P ⊕ E) :
     (termRegion Λ pl p).card ≤ 12 := by
   rcases p with p | e
-  · have h1 : ((pl p).2.links.biUnion (linkEnds Λ)).card ≤ (pl p).2.links.card * 2 :=
+  · have h1 : ((pl p).2.links.biUnion (Λ.linkEnds)).card ≤ (pl p).2.links.card * 2 :=
       card_biUnion_le_card_mul _ _ _ fun e _ ↦ card_le_two
     change (plaquetteSites Λ (pl p)).card ≤ 12
     rw [plaquetteSites, card_disjSum]

@@ -112,7 +112,7 @@ def comap {H : Type*} [Group H] (f : H →* G) (m : Matter D A) : Matter (D.comp
 /-- Conjugation by a unit is unchanged when the unit is multiplied by a scalar. -/
 theorem conjAlgEquiv_map_algebraMap_mul (c : 𝕜ˣ) (u : Aˣ) (x : A) :
     conjAlgEquiv 𝕜 (Units.map (algebraMap 𝕜 A : 𝕜 →* A) c * u) x = conjAlgEquiv 𝕜 u x := by
-  simp only [conjAlgEquiv_apply, mul_inv_rev, Units.val_mul, Units.coe_map, ← map_inv,
+  simp only [conjAlgEquiv_apply, _root_.mul_inv_rev, Units.val_mul, Units.coe_map, ← map_inv,
     MonoidHom.coe_ofClass]
   rw [← Algebra.commutes, ← Algebra.smul_def, ← Algebra.smul_def, smul_mul_assoc, smul_mul_assoc,
     mul_smul_comm, smul_smul, Units.mul_inv, one_smul]

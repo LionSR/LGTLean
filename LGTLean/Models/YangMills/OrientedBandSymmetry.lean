@@ -36,11 +36,11 @@ variable {L D : ℕ} [NeZero L]
 
 /-- An axis permutation changes the orientation on planes for which
 it reverses the order of the two directions. -/
-def axisSign (σ : Equiv.Perm (Fin D)) (q : Directions D) : Equiv.Perm Bool :=
+def axisSign (σ : Equiv.Perm (Fin D)) (q : Plane D) : Equiv.Perm Bool :=
   if σ q.val.1 < σ q.val.2 then Equiv.refl _ else Equiv.boolNot
 
 /-- The signed action on the internal labels. -/
-def axisOrientedPair (σ : Equiv.Perm (Fin D)) : Equiv.Perm (Directions D × Bool) :=
+def axisOrientedPair (σ : Equiv.Perm (Fin D)) : Equiv.Perm (Plane D × Bool) :=
   (Equiv.prodCongrRight (axisSign σ)).trans ((axisDirections σ).prodCongr (Equiv.refl _))
 
 omit [NeZero L] in
@@ -56,7 +56,7 @@ theorem oriented_axes_steps (σ : Equiv.Perm (Fin D)) (p : PlaquetteIndex L D) (
 omit [NeZero L] in
 /-- Each permutation of the axes induces a permutation of the oriented squares. -/
 theorem exists_oriented_axis_permutation (σ : Equiv.Perm (Fin D)) :
-    ∃ π : Equiv.Perm ((Fin D → ZMod L) × Directions D × Bool),
+    ∃ π : Equiv.Perm ((Fin D → ZMod L) × Plane D × Bool),
       (∀ i, ((π i).1, (π i).2.1) = axisPlaquettes L σ (i.1, i.2.1)) ∧
       ∀ i, (orientedSteps (i.1, i.2.1) i.2.2).map (Prod.map (axisLinks L σ) id) =
         orientedSteps ((π i).1, (π i).2.1) (π i).2.2 := by
@@ -73,9 +73,9 @@ variable {G : Type*} [Group G] {n : Type*} [Fintype n] [DecidableEq n]
     {hb : IsLinkBasis μ hD hU T b ev o c}
     {β : ℂ} {a θ K g : ℝ} {m : ℕ}
     {Ψ : Fin (m + 1) → ConfigL2 ((Fin D → ZMod L) × Fin D) κ} {E : Fin (m + 1) → ℝ}
-    {Φ : (Fin D → ZMod L) × Directions D × Bool → ConfigL2 ((Fin D → ZMod L) × Fin D) κ}
-    {t : Matrix ((Fin D → ZMod L) × Directions D × Bool)
-      ((Fin D → ZMod L) × Directions D × Bool) ℂ} {lam : (Fin D → ZMod L) → ℂ}
+    {Φ : (Fin D → ZMod L) × Plane D × Bool → ConfigL2 ((Fin D → ZMod L) × Fin D) κ}
+    {t : Matrix ((Fin D → ZMod L) × Plane D × Bool)
+      ((Fin D → ZMod L) × Plane D × Bool) ℂ} {lam : (Fin D → ZMod L) → ℂ}
 
 /-- For constant real coupling the Hamiltonian commutes with the axis permutations. -/
 theorem IsLinkBasis.oriented_axis_symmetry (hb : IsLinkBasis μ hD hU T b ev o c)
@@ -109,7 +109,7 @@ theorem IsLinkBasis.IsCovariantBand.oriented_axes_eq (hβ : star β = β)
 theorem IsLinkBasis.IsCovariantBand.exists_oriented_axis_matrix (hβ : star β = β)
     (h : hb.IsCovariantBand Prod.fst Prod.snd (fun _ ↦ β) a θ K g Ψ E Φ t lam)
     (σ : Equiv.Perm (Fin D)) :
-    ∃ π : Equiv.Perm ((Fin D → ZMod L) × Directions D × Bool),
+    ∃ π : Equiv.Perm ((Fin D → ZMod L) × Plane D × Bool),
       (∀ i, ((π i).1, (π i).2.1) = axisPlaquettes L σ (i.1, i.2.1)) ∧
       ∀ i j, t (π i) (π j) = t i j := by
   exact ⟨(axisSites L σ).prodCongr (axisOrientedPair σ), fun _ ↦ rfl,
@@ -120,7 +120,7 @@ theorem IsLinkBasis.IsCovariantBand.oriented_transitive [DecidableEq ι]
     (h : hb.IsCovariantBand Prod.fst Prod.snd (fun _ ↦ β) a θ K g Ψ E Φ t lam)
     (hT : IsColourBasis T) (hinj : Function.Injective D₀)
     {σ : G →* G} (hc : Continuous σ) (hs : Function.Surjective σ)
-    (hd : IsDualHom D₀ σ) (hβ : star β = β) (i j : Directions D × Bool) :
+    (hd : IsDualHom D₀ σ) (hβ : star β = β) (i j : Plane D × Bool) :
     ∃ π : Equiv.Perm (OrientedIndex L D), π (0, i) = (0, j) ∧
       ∀ p q, t (π p) (π q) = t p q := by
   obtain ⟨τ, hτ⟩ := exists_axisPair_eq i.1 j.1

@@ -77,13 +77,13 @@ theorem weightedMean_mono {W W' : (V → ℤˣ) → ℝ} (h0 : 0 ≤ W) (h0' : 0
 variable {src dst : E → V} {t : E → ℝ}
 
 theorem weight_eq_prod_val (σ : V → ℤˣ) : Ising.weight src dst t σ =
-    ∏ e, (1 + t e * (val (σ (src e)) * val (σ (dst e)))) := by
+    ∏ e, (1 + t e * (sgnR (σ (src e)) * sgnR (σ (dst e)))) := by
   rw [weight_apply]
   exact prod_congr rfl fun e _ ↦ by rw [bond_apply]; rfl
 
 theorem link_nonneg {t : ℝ} (ht : 0 ≤ t) (ht1 : t ≤ 1) (a b : ℤˣ) :
-    0 ≤ 1 + t * (val a * val b) := by
-  rcases val_eq a with h | h <;> rcases val_eq b with h' | h' <;> rw [h, h'] <;> linarith
+    0 ≤ 1 + t * (sgnR a * sgnR b) := by
+  rcases sgnR_eq a with h | h <;> rcases sgnR_eq b with h' | h' <;> rw [h, h'] <;> linarith
 
 /-- The weight is supermodular. -/
 theorem weight_supermodular (ht : ∀ e, 0 ≤ t e) (ht1 : ∀ e, t e ≤ 1) (σ τ : V → ℤˣ) :
@@ -111,7 +111,7 @@ def fixedWeight (src dst : E → V) (t : E → ℝ) (P : Finset V) (x : ℤˣ) (
 theorem weight_const_pos (ht : ∀ e, 0 ≤ t e) (x : ℤˣ) : 0 < Ising.weight src dst t fun _ ↦ x := by
   rw [weight_eq_prod_val]
   refine prod_pos fun e _ ↦ ?_
-  have h1 : val x * val x = 1 := by rcases val_eq x with h | h <;> rw [h] <;> norm_num
+  have h1 : sgnR x * sgnR x = 1 := by rcases sgnR_eq x with h | h <;> rw [h] <;> norm_num
   rw [h1]
   linarith [ht e]
 
@@ -128,7 +128,7 @@ theorem sum_fixedWeight_pos (ht : ∀ e, 0 ≤ t e) (ht1 : ∀ e, t e ≤ 1) (P 
     exact weight_const_pos ht x⟩
 
 theorem weightedMean_fixed_one (P : Finset V) (a : V) :
-    weightedMean (fixedWeight src dst t P 1) (fun σ ↦ val (σ a)) = plusMean src dst t P a := by
+    weightedMean (fixedWeight src dst t P 1) (fun σ ↦ sgnR (σ a)) = plusMean src dst t P a := by
   classical
   rw [weightedMean, plusMean, sum_filter, sum_filter]
   have h : ∀ σ : V → ℤˣ, σ ∈ plus P ↔ ∀ b ∈ P, σ b = 1 := fun σ ↦ Iff.rfl
@@ -144,7 +144,7 @@ theorem weightedMean_fixed_one (P : Finset V) (a : V) :
     simp only [h]
 
 theorem weightedMean_fixed_neg (P : Finset V) (a : V) :
-    weightedMean (fixedWeight src dst t P (-1)) (fun σ ↦ val (σ a)) = -plusMean src dst t P a := by
+    weightedMean (fixedWeight src dst t P (-1)) (fun σ ↦ sgnR (σ a)) = -plusMean src dst t P a := by
   have h1 : ∀ σ : V → ℤˣ, fixedWeight src dst t P (-1) (-σ) = fixedWeight src dst t P 1 σ :=
     fun σ ↦ by
       have h2 : Ising.weight src dst t (-σ) = Ising.weight src dst t σ := by
@@ -157,9 +157,9 @@ theorem weightedMean_fixed_neg (P : Finset V) (a : V) :
 
 theorem monotone_add_sum {A : Finset V} {f : (V → ℤˣ) → ℝ} (hf : ∀ σ, |f σ| ≤ 1)
     (hA : ∀ σ τ : V → ℤˣ, (∀ a ∈ A, σ a = τ a) → f σ = f τ) :
-    Monotone fun σ ↦ f σ + ∑ a ∈ A, val (σ a) := fun σ τ h ↦ by
+    Monotone fun σ ↦ f σ + ∑ a ∈ A, sgnR (σ a) := fun σ τ h ↦ by
   have h1 : ∀ a b : ℤˣ, a ≤ b → a = b ∨ a = -1 ∧ b = 1 := by decide
-  have hle : ∀ a, val (σ a) ≤ val (τ a) := fun a ↦ by
+  have hle : ∀ a, sgnR (σ a) ≤ sgnR (τ a) := fun a ↦ by
     rcases h1 _ _ (h a) with h2 | ⟨h2, h3⟩
     · rw [h2]
     · rw [h2, h3]
@@ -170,8 +170,8 @@ theorem monotone_add_sum {A : Finset V} {f : (V → ℤˣ) → ℝ} (hf : ∀ σ
   · push Not at hall
     obtain ⟨a, ha, hne⟩ := hall
     have h2 := (h1 _ _ (h a)).resolve_left hne
-    have h3 : ∑ a ∈ A, val (σ a) + 2 ≤ ∑ a ∈ A, val (τ a) := by
-      rw [← add_sum_erase A _ ha, ← add_sum_erase A (fun a ↦ val (τ a)) ha, h2.1, h2.2, val_neg,
+    have h3 : ∑ a ∈ A, sgnR (σ a) + 2 ≤ ∑ a ∈ A, sgnR (τ a) := by
+      rw [← add_sum_erase A _ ha, ← add_sum_erase A (fun a ↦ sgnR (τ a)) ha, h2.1, h2.2, val_neg,
         val_one]
       have := sum_le_sum fun a' (_ : a' ∈ A.erase a) ↦ hle a'
       linarith
@@ -231,9 +231,9 @@ theorem abs_weightedMean_sub_fixed_le (ht : ∀ e, 0 ≤ t e) (ht1 : ∀ e, t e 
     · rw [fixedWeight, ite_eq_right h, zero_mul]
       exact mul_nonneg (fixedWeight_nonneg ht ht1 P (-1) _) (hW0 _)
   -- the sum of the spins in `A`
-  set S : (V → ℤˣ) → ℝ := fun σ ↦ ∑ a ∈ A, val (σ a) with hS
+  set S : (V → ℤˣ) → ℝ := fun σ ↦ ∑ a ∈ A, sgnR (σ a) with hS
   have hSsum : ∀ W' : (V → ℤˣ) → ℝ, weightedMean W' S =
-      ∑ a ∈ A, weightedMean W' fun σ ↦ val (σ a) := fun W' ↦ by
+      ∑ a ∈ A, weightedMean W' fun σ ↦ sgnR (σ a) := fun W' ↦ by
     simp only [weightedMean, hS, sum_mul, ← sum_div]
     rw [sum_comm]
   have hSmono : Monotone S := by

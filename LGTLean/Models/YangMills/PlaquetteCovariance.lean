@@ -56,8 +56,8 @@ include hR hT hP h5 h hg hK hθ hsm hsm' hβ
 /-- **Space group covariance of the two-time plaquette correlation.**
 The translations and permutations of axes act simultaneously on both sites. -/
 theorem IsLinkBasis.plaquette_covariance (σ : Equiv.Perm (Fin D)) (v : Fin D → ℤ)
-    (p q : (Fin D → ℤ) × Directions D × Bool) (s r : ℝ) :
-    let π : ((Fin D → ℤ) × Directions D × Bool) → (Fin D → ℤ) × Directions D × Bool :=
+    (p q : (Fin D → ℤ) × Plane D × Bool) (s r : ℝ) :
+    let π : ((Fin D → ℤ) × Plane D × Bool) → (Fin D → ℤ) × Plane D × Bool :=
       fun j ↦ (j.1 ∘ σ.symm + v, axisOrientedPair σ j.2)
     let W := hb.vacuumFlow hs
     let f := hb.plaquetteVector Prod.fst Prod.snd hs
@@ -75,7 +75,7 @@ theorem IsLinkBasis.plaquette_covariance (σ : Equiv.Perm (Fin D)) (v : Fin D �
   have H := hb.isBandApproximation hR hT hP h5 h hs hg hK hθ hsm hsm' hΩ hΩz hU
   let V := fun i ↦ ((U i).rotate (E i 0)).rotate (4 * a * c)
   let F := fun i j ↦ hb.torusExcitation Prod.fst Prod.snd (Ω i) (plaquettePosition (P i) j)
-  have he (j : (Fin D → ℤ) × Directions D × Bool) (t : ℝ) :
+  have he (j : (Fin D → ℤ) × Plane D × Bool) (t : ℝ) :
       TendstoLocally l (torusVector (D := D) o P Ω) (hb.localVacuumVector hs)
         (fun i ↦ V i t (F i j))
         (W.rotate (4 * a * c) t (f j)) := by
@@ -99,7 +99,7 @@ theorem IsLinkBasis.plaquette_covariance (σ : Equiv.Perm (Fin D)) (v : Fin D �
 
 /-- **Universality of the local orbit Gram matrix.** Every single oriented
 plaquette, at any site, has the same two-time correlation in the vacuum. -/
-theorem IsLinkBasis.plaquette_orbit_inner (p q : (Fin D → ℤ) × Directions D × Bool) (s r : ℝ) :
+theorem IsLinkBasis.plaquette_orbit_inner (p q : (Fin D → ℤ) × Plane D × Bool) (s r : ℝ) :
     let W := hb.vacuumFlow hs
     let f := hb.plaquetteVector Prod.fst Prod.snd hs
     W.timeCorrelation s r (f p) (f p) = W.timeCorrelation s r (f q) (f q) := by

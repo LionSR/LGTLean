@@ -41,6 +41,7 @@ That the slope of the energy jumps for all large `q` is
 `LGT.GroupElement.exists_corner_large_group` in `LGTLean/Examples/LargeGroupTransition.lean`.
 -/
 
+open LGT.SquareTorus (plaquetteLinks)
 open Finset
 open scoped InnerProductSpace
 
@@ -50,28 +51,20 @@ namespace LGT.GroupElement
 
 variable {G : Type*} [Group G] [Fintype G] [DecidableEq G] {L : ℕ} [NeZero L]
 
-/-- The plaquettes of the square torus. -/
-abbrev torusPlaquettes (L : ℕ) (v : ZMod L × ZMod L) :
-    Σ x : ZMod L × ZMod L, (squareTorus L).Path x x := ⟨v, squarePlaquette v⟩
-
 local notation "𝓗" => EuclideanSpace ℂ ((ZMod L × ZMod L) × Bool → G)
 
-/-- The four links of a plaquette. -/
-def sideSet (v : ZMod L × ZMod L) : Finset ((ZMod L × ZMod L) × Bool) :=
-  {(v, false), ((v.1 + 1, v.2), true), ((v.1, v.2 + 1), false), (v, true)}
-
 theorem sum_sideSet (hL : 2 ≤ L) (v : ZMod L × ZMod L) (N : (ZMod L × ZMod L) × Bool → ℝ) :
-    ∑ e ∈ sideSet v, N e = N (v, false) + (N ((v.1 + 1, v.2), true) +
+    ∑ e ∈ plaquetteLinks v, N e = N (v, false) + (N ((v.1 + 1, v.2), true) +
       (N ((v.1, v.2 + 1), false) + N (v, true))) := by
   have : Fact (1 < L) := ⟨hL⟩
   have h1 : (v.1 + 1, v.2) ≠ v := fun h ↦ one_ne_zero (add_eq_left.1 (congrArg Prod.fst h))
   have h2 : (v.1, v.2 + 1) ≠ v := fun h ↦ one_ne_zero (add_eq_left.1 (congrArg Prod.snd h))
-  rw [sideSet, sum_insert, sum_insert, sum_insert, sum_singleton]
+  rw [plaquetteLinks, sum_insert, sum_insert, sum_insert, sum_singleton]
   · simp
   · simp [h1]
   · simp [h2.symm]
 
-theorem card_sideSet (hL : 2 ≤ L) (v : ZMod L × ZMod L) : (#(sideSet v) : ℝ) = 4 := by
+theorem card_sideSet (hL : 2 ≤ L) (v : ZMod L × ZMod L) : (#(plaquetteLinks v) : ℝ) = 4 := by
   have h1 := sum_sideSet hL v fun _ ↦ 1
   rw [sum_const, nsmul_eq_mul, mul_one] at h1
   rw [h1]
@@ -79,7 +72,7 @@ theorem card_sideSet (hL : 2 ≤ L) (v : ZMod L × ZMod L) : (#(sideSet v) : ℝ
 
 /-- Every link is in two plaquettes. -/
 theorem sum_sum_sideSet (hL : 2 ≤ L) (N : (ZMod L × ZMod L) × Bool → ℝ) :
-    ∑ v, ∑ e ∈ sideSet v, N e = 2 * ∑ e, N e := by
+    ∑ v, ∑ e ∈ plaquetteLinks v, N e = 2 * ∑ e, N e := by
   have h1 : ∑ v : ZMod L × ZMod L, N ((v.1 + 1, v.2), true) = ∑ v, N (v, true) :=
     Equiv.sum_comp ((Equiv.addRight (1 : ZMod L)).prodCongr (Equiv.refl (ZMod L)))
       fun v ↦ N (v, true)
@@ -94,7 +87,7 @@ theorem sum_sum_sideSet (hL : 2 ≤ L) (N : (ZMod L × ZMod L) × Bool → ℝ) 
 
 /-- **One value of a link makes the holonomy trivial**, given the others. -/
 theorem holonomy_update_unique (hL : 2 ≤ L) (v : ZMod L × ZMod L)
-    {e : (ZMod L × ZMod L) × Bool} (he : e ∈ sideSet v) (g : (ZMod L × ZMod L) × Bool → G)
+    {e : (ZMod L × ZMod L) × Bool} (he : e ∈ plaquetteLinks v) (g : (ZMod L × ZMod L) × Bool → G)
     (h h' : G) (h1 : (squarePlaquette v).holonomy (Function.update g e h) = 1)
     (h2 : (squarePlaquette v).holonomy (Function.update g e h') = 1) : h = h' := by
   have : Fact (1 < L) := ⟨hL⟩
@@ -102,7 +95,7 @@ theorem holonomy_update_unique (hL : 2 ≤ L) (v : ZMod L × ZMod L)
   have hv2 : (v.1, v.2 + 1) ≠ v := fun h ↦ one_ne_zero (add_eq_left.1 (congrArg Prod.snd h))
   have h3 := h1.trans h2.symm
   rw [holonomy_squarePlaquette, holonomy_squarePlaquette] at h3
-  simp only [sideSet, mem_insert, mem_singleton] at he
+  simp only [plaquetteLinks, mem_insert, mem_singleton] at he
   rcases he with rfl | rfl | rfl | rfl
   · simpa [Function.update_apply, hv1, hv2] using h3
   · simpa [Function.update_apply, hv1.symm, hv2] using h3
@@ -134,14 +127,14 @@ theorem plaquette_le {V E : Type*} [DecidableEq V] [Fintype V] [Fintype E]
 /-- **The lower bound of the quadratic form.** -/
 theorem le_form (hL : 2 ≤ L) {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (f : 𝓗) :
     L ^ 2 * (min (2 * a) b - √(2 * a * b / Fintype.card G)) * ‖f‖ ^ 2 ≤
-      a * fluxForm f + b * vortexForm (squareTorus L) (torusPlaquettes L) f := by
+      a * fluxForm f + b * vortexForm (squareTorus L) (squareTorusPlaquettes L) f := by
   set q : ℝ := (Fintype.card G : ℝ) with hq
   have hq0 : 0 < q := Nat.cast_pos.2 Fintype.card_pos
   have h1 : ∀ v : ZMod L × ZMod L,
       b * ‖flatPart (squareTorus L) (squarePlaquette v) f‖ ^ 2 +
-        a / 2 * ∑ e ∈ sideSet v, ‖linkAverage e f‖ ^ 2 ≤
+        a / 2 * ∑ e ∈ plaquetteLinks v, ‖linkAverage e f‖ ^ 2 ≤
           (max b (2 * a) + √(2 * a * b / q)) * ‖f‖ ^ 2 := fun v ↦ by
-    have h2 := plaquette_le (squareTorus L) (squarePlaquette v) (sideSet v)
+    have h2 := plaquette_le (squareTorus L) (squarePlaquette v) (plaquetteLinks v)
       (fun e he ↦ holonomy_update_unique hL v he) hb (div_nonneg ha zero_le_two) f
     rw [card_sideSet hL] at h2
     rwa [show a / 2 * 4 = 2 * a by ring, show b * (a / 2) * 4 = 2 * a * b by ring] at h2
@@ -150,7 +143,7 @@ theorem le_form (hL : 2 ≤ L) {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (f : �
     nsmul_eq_mul, card_plaquettes] at h2
   have h3 : fluxForm f = 2 * L ^ 2 * ‖f‖ ^ 2 - ∑ e, ‖linkAverage e f‖ ^ 2 := by
     rw [fluxForm, sum_sub_distrib, sum_const, card_univ, nsmul_eq_mul, card_squareTorus_links _]
-  have h4 : vortexForm (squareTorus L) (torusPlaquettes L) f = L ^ 2 * ‖f‖ ^ 2 -
+  have h4 : vortexForm (squareTorus L) (squareTorusPlaquettes L) f = L ^ 2 * ‖f‖ ^ 2 -
       ∑ v, ‖flatPart (squareTorus L) (squarePlaquette v) f‖ ^ 2 := by
     rw [vortexForm, sum_sub_distrib, sum_const, card_univ, nsmul_eq_mul, card_plaquettes]
   have h5 : min (2 * a) b = 2 * a + b - max b (2 * a) := by
@@ -169,7 +162,7 @@ def torusPhysical (G : Type*) [Group G] [Fintype G] [DecidableEq G] (L : ℕ) [N
 abbrev torusProjectionHamiltonian (G : Type*) [Group G] [Fintype G] [DecidableEq G] (L : ℕ)
     [NeZero L] (a b : ℝ) :
     Module.End ℂ (PureState ℂ G (ZMod L × ZMod L) ((ZMod L × ZMod L) × Bool)) :=
-  projectionHamiltonian G (squareTorus L) (torusPlaquettes L) a b
+  projectionHamiltonian G (squareTorus L) (squareTorusPlaquettes L) a b
 
 /-- `φ` is a gauge-invariant ground state with the energy `E₀`. -/
 structure IsGroundState (a b E₀ : ℝ)
@@ -186,7 +179,7 @@ def excitedLinks (φ : PureState ℂ G (ZMod L × ZMod L) ((ZMod L × ZMod L) ×
 
 /-- The mean number of excited plaquettes, `Σ_p ⟨1 - Q_p⟩`, in a state. -/
 def excitedPlaquettes (φ : PureState ℂ G (ZMod L × ZMod L) ((ZMod L × ZMod L) × Bool)) : ℝ :=
-  vortexForm (squareTorus L) (torusPlaquettes L) (waveEquiv G _ _ φ) / ‖waveEquiv G _ _ φ‖ ^ 2
+  vortexForm (squareTorus L) (squareTorusPlaquettes L) (waveEquiv G _ _ φ) / ‖waveEquiv G _ _ φ‖ ^ 2
 
 section States
 
@@ -202,14 +195,14 @@ theorem energy_eq (hφ : φ ≠ 0) {μ : ℂ} (h : torusProjectionHamiltonian G 
   have hn := norm_wave_pos hφ
   have h1 := congrArg (waveEquiv G _ _) h
   rw [waveEquiv_projectionHamiltonian, map_smul] at h1
-  have h2 := inner_waveHamiltonian (squareTorus L) (torusPlaquettes L) a b (waveEquiv G _ _ φ)
+  have h2 := inner_waveHamiltonian (squareTorus L) (squareTorusPlaquettes L) a b (waveEquiv G _ _ φ)
   rw [h1, inner_smul_right, inner_self_eq_norm_sq_to_K] at h2
   have h3 : ((‖waveEquiv G _ _ φ‖ ^ 2 : ℝ) : ℂ) ≠ 0 := Complex.ofReal_ne_zero.2 hn.ne'
   refine mul_right_cancel₀ h3 ?_
   rw [← Complex.ofReal_mul]
   have h4 : (a * excitedLinks φ + b * excitedPlaquettes φ) * ‖waveEquiv G _ _ φ‖ ^ 2 =
       a * fluxForm (waveEquiv G _ _ φ) +
-        b * vortexForm (squareTorus L) (torusPlaquettes L) (waveEquiv G _ _ φ) := by
+        b * vortexForm (squareTorus L) (squareTorusPlaquettes L) (waveEquiv G _ _ φ) := by
     rw [excitedLinks, excitedPlaquettes, add_mul, mul_assoc, mul_assoc, div_mul_cancel₀ _ hn.ne',
       div_mul_cancel₀ _ hn.ne']
   rw [h4, ← h2]
@@ -260,11 +253,11 @@ theorem exists_isGroundState (G : Type*) [Group G] [Fintype G] [DecidableEq G] (
       IsGroundState a b E₀ φ ∧ ∀ ψ ∈ torusPhysical G L, ψ ≠ 0 →
         E₀ ≤ a * excitedLinks ψ + b * excitedPlaquettes ψ := by
   set U := waveEquiv G (ZMod L × ZMod L) ((ZMod L × ZMod L) × Bool) with hU
-  have hTU : ∀ x, waveHamiltonian (squareTorus L) (torusPlaquettes L) a b x =
+  have hTU : ∀ x, waveHamiltonian (squareTorus L) (squareTorusPlaquettes L) a b x =
       U (torusProjectionHamiltonian G L a b (U.symm x)) := fun x ↦ by
     rw [waveEquiv_projectionHamiltonian, ← hU, U.apply_symm_apply]
   have hinv : ∀ x ∈ wavePhysical G L,
-      waveHamiltonian (squareTorus L) (torusPlaquettes L) a b x ∈ wavePhysical G L :=
+      waveHamiltonian (squareTorus L) (squareTorusPlaquettes L) a b x ∈ wavePhysical G L :=
     fun x hx ↦ by
       rw [mem_wavePhysical_iff, hTU, U.symm_apply_apply]
       have h1 := (mem_wavePhysical_iff x).1 hx
@@ -275,7 +268,7 @@ theorem exists_isGroundState (G : Type*) [Group G] [Fintype G] [DecidableEq G] (
     rw [h, Submodule.mem_bot] at h1
     exact one_ne_zero (congrFun (congrArg WithLp.ofLp h1) 1)
   obtain ⟨E₀, x, hxW, hx0, hx, hmin⟩ := exists_lowest
-    (isSymmetric_waveHamiltonian (squareTorus L) (torusPlaquettes L) a b) hinv hW0
+    (isSymmetric_waveHamiltonian (squareTorus L) (squareTorusPlaquettes L) a b) hinv hW0
   have hφ0 : U.symm x ≠ 0 := fun h ↦ hx0 (U.symm.map_eq_zero_iff.1 h)
   have hφ : torusProjectionHamiltonian G L a b (U.symm x) = (E₀ : ℂ) • U.symm x := by
     apply U.injective
@@ -311,7 +304,8 @@ theorem exists_groundEnergy_large_group (hL : 2 ≤ L) {a b : ℝ} (ha : 0 ≤ a
   -- the two trial states
   set U := waveEquiv G (ZMod L × ZMod L) ((ZMod L × ZMod L) × Bool) with hU
   have hmin' : ∀ y ∈ wavePhysical G L, 0 < ‖y‖ ^ 2 → E₀ * ‖y‖ ^ 2 ≤
-      a * fluxForm y + b * vortexForm (squareTorus L) (torusPlaquettes L) y := fun y hy hn ↦ by
+      a * fluxForm y + b * vortexForm (squareTorus L) (squareTorusPlaquettes L) y := fun y hy hn ↦
+          by
     have h1 := hmean _ ((mem_wavePhysical_iff y).1 hy) fun h ↦ by
       rw [LinearEquiv.map_eq_zero_iff] at h
       rw [h, norm_zero] at hn
@@ -321,7 +315,7 @@ theorem exists_groundEnergy_large_group (hL : 2 ≤ L) {a b : ℝ} (ha : 0 ≤ a
     exact h1
   set f₁ : 𝓗 := WithLp.toLp 2 fun _ ↦ 1 with hf₁
   set f₂ : 𝓗 := WithLp.toLp 2 fun g ↦ open scoped Classical in
-    if IsFlat (torusPlaquettes L) g then 1 else 0 with hf₂
+    if IsFlat (squareTorusPlaquettes L) g then 1 else 0 with hf₂
   have hne : ∀ f : 𝓗, f 1 = 1 → 0 < ‖f‖ ^ 2 := fun f hf ↦ by
     have : f ≠ 0 := fun h ↦ by simp [h] at hf
     positivity
@@ -331,8 +325,8 @@ theorem exists_groundEnergy_large_group (hL : 2 ≤ L) {a b : ℝ} (ha : 0 ≤ a
     simp)
   have hf₁W : f₁ ∈ wavePhysical G L := toLp_mem_wavePhysical fun _ _ ↦ rfl
   have hf₂W : f₂ ∈ wavePhysical G L := toLp_mem_wavePhysical fun k g ↦ by
-    have h1 := isFlat_gaugeAct_iff (Λ := squareTorus L) (torusPlaquettes L) k g
-    by_cases h : IsFlat (torusPlaquettes L) g
+    have h1 := isFlat_gaugeAct_iff (Λ := squareTorus L) (squareTorusPlaquettes L) k g
+    by_cases h : IsFlat (squareTorusPlaquettes L) g
     · rw [ite_eq_left h, ite_eq_left (h1.2 h)]
     · rw [ite_eq_right h, ite_eq_right fun h2 ↦ h (h1.1 h2)]
   have hflux : fluxForm f₁ = 0 := sum_eq_zero fun e _ ↦ by
@@ -341,9 +335,9 @@ theorem exists_groundEnergy_large_group (hL : 2 ≤ L) {a b : ℝ} (ha : 0 ≤ a
       rw [linkAverage_apply]
       simp [hf₁]
     rw [h1, sub_self]
-  have hvortex : vortexForm (squareTorus L) (torusPlaquettes L) f₂ = 0 :=
+  have hvortex : vortexForm (squareTorus L) (squareTorusPlaquettes L) f₂ = 0 :=
     sum_eq_zero fun v _ ↦ by
-      have h1 : flatPart (squareTorus L) (torusPlaquettes L v).2 f₂ = f₂ := by
+      have h1 : flatPart (squareTorus L) (squareTorusPlaquettes L v).2 f₂ = f₂ := by
         ext g
         rw [flatPart_apply]
         split_ifs with h2
@@ -365,7 +359,7 @@ theorem exists_groundEnergy_large_group (hL : 2 ≤ L) {a b : ℝ} (ha : 0 ≤ a
       calc a * fluxForm f₂ ≤ a * (2 * L ^ 2 * ‖f₂‖ ^ 2) := mul_le_mul_of_nonneg_left h2 ha
         _ = _ := by ring
     · have h1 := hmin' f₁ hf₁W h₁
-      have h2 := (vortexForm_mem (squareTorus L) (torusPlaquettes L) f₁).2
+      have h2 := (vortexForm_mem (squareTorus L) (squareTorusPlaquettes L) f₁).2
       rw [card_plaquettes] at h2
       rw [hflux, mul_zero, zero_add] at h1
       refine le_of_mul_le_mul_right (h1.trans ?_) h₁

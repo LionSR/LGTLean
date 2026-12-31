@@ -16,6 +16,7 @@ at and above the threshold. In the latter statement all energies are
 measured from the minimum for that reversal.
 -/
 
+open LGT.GroupElement (sgn)
 open Matrix Finset
 
 noncomputable section
@@ -58,9 +59,9 @@ theorem hasUntwistedGap_of_odd (h : HasGapAboveOdd L a b d) (p : ZMod L × ZMod 
   refine hasUntwistedGap_of_parity (a := a) (b := b) (ε := -1) hq
     (by simpa only [neg_one_mul] using hp) hs
     (fun f hf ↦ (hg f (by simpa only [neg_one_mul] using hf)).2)
-    (fun U ↦ (signR (U P) : ℂ)) (fun _ ↦ signR_mul_self _) ?_ (by norm_num) fun x hx ↦ ?_
+    (fun U ↦ (sgn (U P) : ℂ)) (fun _ ↦ signR_mul_self _) ?_ (by norm_num) fun x hx ↦ ?_
   · intro U
-    have he : signR (flipAll U P) = -signR (U P) := signR_ofAdd_mul _
+    have he : sgn (flipAll U P) = -sgn (U P) := signR_ofAdd_mul _
     simp [he]
   refine ⟨_,Submodule.add_mem _ (twistedDualHamiltonian_mem_dualConstraint 1 a b hx)
     (Submodule.smul_mem _ _ (dualZ_mem_dualConstraint p hx)),

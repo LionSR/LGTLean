@@ -36,7 +36,7 @@ variable {x : ZMod L}
 theorem successor (hr : 0 < r) (hn : x + 1 ≠ 0)
     (hx : index r (x + 1) ≠ index r x) :
     (index r (x + 1)).val = (index r x).val + 1 := by
-  have he := val_step hn
+  have he := LGT.val_add_one_of_ne_zero hn
   have hh : x.val / r ≤ (x + 1).val / r := Nat.div_le_div_right (by omega)
   have ht : (x + 1).val / r < x.val / r + 2 := by
     apply (Nat.div_lt_iff_lt_mul hr).2

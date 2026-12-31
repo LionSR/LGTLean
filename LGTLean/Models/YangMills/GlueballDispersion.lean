@@ -44,10 +44,6 @@ section Translation
 
 variable {L D : ℕ}
 
-/-- The translation of the links by `v`. -/
-def torusLinkShift (v : Fin D → ZMod L) : Equiv.Perm ((Fin D → ZMod L) × Fin D) :=
-  Equiv.prodCongr (Equiv.addRight v) (Equiv.refl _)
-
 /-- The translation of the plaquettes by `v`. -/
 def plaquetteShift (v : Fin D → ZMod L) : Equiv.Perm (PlaquetteIndex L D) :=
   Equiv.prodCongr (Equiv.addRight v) (Equiv.refl _)
@@ -213,7 +209,7 @@ omit [μ.IsMulLeftInvariant] in
 ground state, from those of the magnetic energies. -/
 private theorem IsLinkBasis.norm_inner_created_sub_le {κ : Type*} {b : Module.Basis κ ℂ (Space D₀)}
     {ev : κ → ℝ} {o : κ} {c : ℝ} (hb : IsLinkBasis μ hD hU T b ev o c) {L D : ℕ} [NeZero L]
-    {Q : Type*} [DecidableEq Q] {dir : Q → Directions D} {ori : Q → Bool}
+    {Q : Type*} [DecidableEq Q] {dir : Q → Plane D} {ori : Q → Bool}
     (hw : Orthonormal ℂ fun i : (Fin D → ZMod L) × Q ↦
       hb.loopOperator (orientedSteps (i.1, dir i.2) (ori i.2)) (ketL2 fun _ ↦ o))
     {φ Ω : ConfigL2 ((Fin D → ZMod L) × Fin D) κ} {ζ : ℂ} {η : ℝ} {j : (Fin D → ZMod L) × Q}
@@ -476,8 +472,8 @@ and `c` is the electric energy of the defining representation. There are the gro
 the states `Ψ_1, …, Ψ_m` of one glueball with their energies `E`, an orthonormal basis `Φ_{x, q}` of
 the span of these states, and the matrix `t` of `H` in this basis. The number `θ` bounds the
 couplings, and `K` and `g` are the constants of the estimates. -/
-structure IsLinkBasis.IsCovariantBand (dir : Q → Directions D) (ori : Q → Bool)
-    (β : Directions D → ℂ) (a θ K g : ℝ) {m : ℕ}
+structure IsLinkBasis.IsCovariantBand (dir : Q → Plane D) (ori : Q → Bool)
+    (β : Plane D → ℂ) (a θ K g : ℝ) {m : ℕ}
     (Ψ : Fin (m + 1) → ConfigL2 ((Fin D → ZMod L) × Fin D) κ) (E : Fin (m + 1) → ℝ)
     (Φ : (Fin D → ZMod L) × Q → ConfigL2 ((Fin D → ZMod L) × Fin D) κ)
     (t : Matrix ((Fin D → ZMod L) × Q) ((Fin D → ZMod L) × Q) ℂ) (lam : (Fin D → ZMod L) → ℂ) :
@@ -588,8 +584,8 @@ omit [μ.IsMulLeftInvariant] in
 open Classical in
 /-- If the magnetic energy has zero matrix elements within the electric band and
 zero expectation in the electric vacuum, the commutator term vanishes. -/
-theorem IsLinkBasis.IsCovariantBand.second_order {dir : Q → Directions D} {ori : Q → Bool}
-    {β : Directions D → ℂ} {a θ K g : ℝ} {m : ℕ}
+theorem IsLinkBasis.IsCovariantBand.second_order {dir : Q → Plane D} {ori : Q → Bool}
+    {β : Plane D → ℂ} {a θ K g : ℝ} {m : ℕ}
     {Ψ : Fin (m + 1) → ConfigL2 ((Fin D → ZMod L) × Fin D) κ} {E : Fin (m + 1) → ℝ}
     {Φ : (Fin D → ZMod L) × Q → ConfigL2 ((Fin D → ZMod L) × Fin D) κ}
     {t : Matrix ((Fin D → ZMod L) × Q) ((Fin D → ZMod L) × Q) ℂ} {lam : (Fin D → ZMod L) → ℂ}
@@ -628,14 +624,14 @@ theorem exists_covariant_glueball_basis [Nonempty n] (hc : 0 < c) (hR : IsIrrepB
     {A A' : ι} (hA : IsConjugate R A A') {g : ℝ} (hg0 : 0 < g) (hg : g ≤ c)
     (hgap : ∀ J, C J < c + g → J = o.1 ∨ J = A ∨ J = A') (hCA : C A = c) (hCA' : C A' = c)
     (hCT : ∑ e, (T e).val * (T e).val = (c : ℂ) • 1) (D : ℕ)
-    {Q : Type*} [Fintype Q] {dir : Q → Directions D} {ori : Q → Bool}
-    (hQ : Fintype.card Q = Fintype.card (Directions D) * ({A, A'} : Finset ι).card)
+    {Q : Type*} [Fintype Q] {dir : Q → Plane D} {ori : Q → Bool}
+    (hQ : Fintype.card Q = Fintype.card (Plane D) * ({A, A'} : Finset ι).card)
     (hn : ∀ (L : ℕ) [NeZero L], 5 ≤ L → ∀ (x : Fin D → ZMod L) q,
       ‖hb.loopOperator (orientedSteps (x, dir q) (ori q)) (ketL2 fun _ ↦ o)‖ = 1)
     (horth : ∀ (L : ℕ) [NeZero L], 5 ≤ L → ∀ (x : Fin D → ZMod L) q q', q ≠ q' →
       dir q = dir q' → ⟪hb.loopOperator (orientedSteps (x, dir q) (ori q)) (ketL2 fun _ ↦ o),
         hb.loopOperator (orientedSteps (x, dir q') (ori q')) (ketL2 fun _ ↦ o)⟫_ℂ = 0) :
-    ∃ x₀ K : ℝ, 0 < x₀ ∧ 0 < K ∧ ∀ {L : ℕ} [NeZero L] {β : Directions D → ℂ} {a θ : ℝ}
+    ∃ x₀ K : ℝ, 0 < x₀ ∧ 0 < K ∧ ∀ {L : ℕ} [NeZero L] {β : Plane D → ℂ} {a θ : ℝ}
       {m : ℕ}, 5 ≤ L → 0 < a → 0 < θ → θ ≤ x₀ * a → (∀ q, ‖β q‖ ≤ θ) →
       m = Fintype.card ((Fin D → ZMod L) × Q) →
       ∃ (Ψ : Fin (m + 1) → ConfigL2 ((Fin D → ZMod L) × Fin D) (Σ J, d J × d J))

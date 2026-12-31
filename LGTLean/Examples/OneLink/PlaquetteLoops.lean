@@ -52,6 +52,9 @@ theorem plaqInt_im {F : Matrix (Fin (N + 1)) (Fin (N + 1)) ℂ → ℂ} (hF : Co
   refine h.symm.trans (integral_congr_ae (Filter.Eventually.of_forall fun U ↦ ?_))
   simp only [plaqWeight_ofReal, RCLike.im_eq_complex_im, Pi.mul_apply, Complex.im_mul_ofReal]
 
+private theorem cont_tr : Continuous fun W : Matrix (Fin N) (Fin N) ℂ ↦ W.trace :=
+  continuous_id.matrix_trace
+
 theorem plaqInt_one (x : ℝ) : (plaqInt μ x fun _ ↦ 1) = plaqD (N + 1) x := by
   rw [← integral_exp_re_trace μ, plaqInt, ← integral_complex_ofReal]
   simp only [one_mul, plaqWeight_ofReal]
@@ -70,7 +73,7 @@ private theorem trace_im (hx : 0 < x) : (plaqInt μ x trace).im = 0 := by
   rw [integral_const_mul] at h
   have h2 : ∫ U, ((((inclU (N + 1) U).trace.im : ℝ) : ℂ) * plaqWeight x (inclU (N + 1) U)) ∂μ =
       ((plaqInt μ x trace).im : ℂ) := by
-    rw [plaqInt_im μ continuous_id.matrix_trace, ← integral_complex_ofReal]
+    rw [plaqInt_im μ cont_tr, ← integral_complex_ofReal]
     refine integral_congr_ae (Filter.Eventually.of_forall fun U ↦ ?_)
     simp only [plaqWeight_ofReal]; push_cast; rfl
   rw [h2] at h
@@ -80,7 +83,7 @@ theorem plaqInt_trace (hx : 0 < x) : plaqInt μ x trace = (plaqW N x * plaqD (N 
   have h := integral_re_trace μ hx
   rw [integral_exp_re_trace, div_eq_iff (plaqD_pos (N + 1) hx).ne'] at h
   apply Complex.ext
-  · rw [plaqInt_re μ continuous_id.matrix_trace, Complex.ofReal_re, ← h]
+  · rw [plaqInt_re μ cont_tr, Complex.ofReal_re, ← h]
   · rw [trace_im μ hx, Complex.ofReal_im]
 
 /-- `W' = 1 - α² - W / x`. -/
@@ -116,7 +119,7 @@ theorem plaqInt_re_sq (hx : 0 < x) :
 theorem plaqInt_trace_sq (hx : 0 < x) : plaqInt μ x (fun W ↦ W.trace ^ 2) =
     ((plaqW N x ^ 2 + 1 - plaqAlpha (N + 1) x ^ 2 - 2 * plaqW N x / x) * plaqD (N + 1) x : ℝ) := by
   have hc : Continuous fun W : Matrix (Fin (N + 1)) (Fin (N + 1)) ℂ ↦ W.trace * star W.trace :=
-    continuous_id.matrix_trace.mul (continuous_star.comp continuous_id.matrix_trace)
+    cont_tr.mul (continuous_star.comp cont_tr)
   set A := plaqInt μ x fun W ↦ W.trace * star W.trace with hA
   set S := plaqInt μ x fun W ↦ W.trace ^ 2 with hS
   have h1 : A.im = 0 := by
@@ -132,10 +135,9 @@ theorem plaqInt_trace_sq (hx : 0 < x) : plaqInt μ x (fun W ↦ W.trace ^ 2) =
       ((Complex.continuous_re.comp h3).mul (by fun_prop)) (HasCompactSupport.of_compactSpace _)
   have h2 : S.re + A.re = 2 * ((1 - plaqAlpha (N + 1) x ^ 2 - plaqW N x / x + plaqW N x ^ 2) *
       plaqD (N + 1) x) := by
-    rw [← plaqInt_re_sq μ hx, hS, hA, plaqInt_re μ (F := fun W ↦ W.trace ^ 2)
-      (continuous_id.matrix_trace.pow 2),
+    rw [← plaqInt_re_sq μ hx, hS, hA, plaqInt_re μ (F := fun W ↦ W.trace ^ 2) (cont_tr.pow 2),
       plaqInt_re μ hc,
-      ← integral_add (hint (F := fun W ↦ W.trace ^ 2) (continuous_id.matrix_trace.pow 2)) (hint hc),
+      ← integral_add (hint (F := fun W ↦ W.trace ^ 2) (cont_tr.pow 2)) (hint hc),
       ← integral_const_mul]
     refine integral_congr_ae (Filter.Eventually.of_forall fun U ↦ ?_)
     simp [pow_two]; ring

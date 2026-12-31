@@ -216,7 +216,7 @@ theorem exists_gap_le_torus_of_not_dvd {N : ℕ} (hN : 2 ≤ N)
     (isLatticeSymmetry_hypercubicTorus (Pi.single ν 1)) (fun x ↦ by
       change (x + Pi.single ν 1 : Fin d → ZMod L) ν = x ν + 1
       rw [Pi.add_apply, Pi.single_eq_same]) (fun e ↦ by
-      simp [directionLinks, hypercubicLinkTranslation]) (fun _ ↦ rfl) (fun _ ↦ rfl)
+      simp [directionLinks, torusLinkShift]) (fun _ ↦ rfl) (fun _ ↦ rfl)
     (fun e ↦ ha e.1 e.2) (fun p ↦ hβ p.1 p.2) (fun e ↦ ht e.1 e.2) hM hω hZ hDZ
     (fun _ ↦ charge_fock_of_smul_one hDZ) (fun e he ↦ by
       have h1 : e.2 = ν := (Finset.mem_filter.1 he).2

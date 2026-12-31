@@ -43,6 +43,7 @@ grows at most like a power of `L`. The theorem does not decide between a gap tha
 another number of vacua, and it does not prove a gap.
 -/
 
+open LGT.AbelianDuality (cycleDist)
 open ManyBody MeasureTheory SpectralFilter LGT.FluxTail LGT.LocalCutoff LGT.ProductVacuum
   LGT.UniformTrotter LGT.ChargeEnds
 open scoped InnerProductSpace lp TensorProduct
@@ -299,6 +300,7 @@ def fermionInteraction [Nonempty κ] (Λ : Lattice V E) (plaq : P → Σ x : V, 
     (evenNet (E := E) κ par μ₀ r).Interaction (fermionSites plaq) :=
   ⟨fermionCoupling b bm Λ matter τ r plaq β t, hF.fermionCoupling_mem_evenNet r hU⟩
 
+omit [DecidableEq P] [Fintype P] in
 /-- **A gauge theory with fermions on a lattice with a periodic direction is a charged ring.** The
 charge is the number of the fermions, and `e^{iφ}` is the scalar by which the central element `Z`
 acts on a fermion. -/
@@ -353,7 +355,7 @@ theorem isChargedRing [Nonempty κ] (hS : ∀ e ∈ S, c (Λ.dst e) = c (Λ.src 
     unfold stepLinks at he
     have h2 : e ∈ S ∧ c (Λ.dst e) = x := by_contra fun h0 ↦ he (ite_eq_right h0)
     rw [mem_window]
-    change ringDist (c (Λ.src e)) x ≤ 1
+    change cycleDist (c (Λ.src e)) x ≤ 1
     rw [← h2.2, hS e h2.1, ringDist_comm]
     exact ringDist_add_one _
   have hcoord : ∀ s, siteCoord Λ c (siteEquiv σV σE s) = siteCoord Λ c s + 1 := by

@@ -28,7 +28,7 @@ variable {L N : ℕ} [NeZero L] [NeZero N] {a b β h : ℝ}
 private theorem fieldSum_eq (w y h : ℝ) :
     fieldSum L N w y h = ∑ σ, fieldWeight (bsrc _) (bdst _)
       (dirCoupling (sides L N) (spaceTime (Real.tanh y) w))
-      (fun _ s ↦ Real.exp (h * Ising.val s)) σ := by
+      (fun _ s ↦ Real.exp (h * Ising.sgnR s)) σ := by
   refine sum_congr rfl fun σ _ ↦ ?_
   rw [fieldWeight,weight_apply,mul_sum,Real.exp_sum]
   congr 1
@@ -66,7 +66,7 @@ theorem exists_field_bound (ha : 0 ≤ a) (hβ : β < 0) (h : HasFiniteCriterion
   have hcov := hm L N hl (Nat.mul_le_mul_right _ ht) t ht₀ ht₂
   have hp := partition_le (src := bsrc (sides L N)) (dst := bdst _) ht₀ ht₁
     (C := C * (m + 1)) (h := u / (m + 1)) (fun x v ↦
-      (sum_le_sum fun z _ ↦ (hcov (fun _ s ↦ Real.exp (x * Ising.val s))
+      (sum_le_sum fun z _ ↦ (hcov (fun _ s ↦ Real.exp (x * Ising.sgnR s))
         (fun _ _ ↦ Real.exp_pos _) v z).2.2).trans (row_decay hκ v m))
     (by positivity) (by positivity)
   have hm' : (Fintype.card (Box (sides L N)) : ℝ) * (C * (m + 1)) * (u / (m + 1)) ^ 2 =

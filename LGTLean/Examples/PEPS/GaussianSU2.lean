@@ -44,10 +44,6 @@ namespace GaugedSU2
 open FermionFock SU2Irreps
 open scoped FermionFock
 
-/-- The defining representation of `SU(2)`. -/
-def doublet : SU2 →* Matrix (Fin 2) (Fin 2) ℂ :=
-  (specialUnitaryGroup (Fin 2) ℂ).subtype
-
 theorem continuous_doublet : Continuous doublet :=
   continuous_subtypeVal
 

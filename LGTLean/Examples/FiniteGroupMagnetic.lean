@@ -285,9 +285,9 @@ omit [Fintype G] [DecidableEq G] in
 /-- The sum over the squares with ordered pairs of directions is that over the plaquettes. -/
 theorem plaquetteSum_hypercubic {d L : ℕ} [NeZero L] (hU : ∀ g, D g ∈ Matrix.unitaryGroup n ℂ)
     (U : (Fin d → ZMod L) × Fin d → G) :
-    plaquetteSum D (QuantumDouble.hypercubicPlaquettes L d) U = GroupFold.squareSum D U := by
+    plaquetteSum D (hypercubicSquares L d) U = GroupFold.squareSum D U := by
   have h1 : ∀ p : (Fin d → ZMod L) × {μν : Fin d × Fin d // μν.1 < μν.2},
-      (D ((QuantumDouble.hypercubicPlaquettes L d p).2.holonomy U)).trace.re =
+      (D ((hypercubicSquares L d p).2.holonomy U)).trace.re =
         GroupFold.square D U p.1 p.2.val.1 p.2.val.2 := fun p ↦ by
     refine congrArg (fun g ↦ (D g).trace.re) ?_
     exact holonomy_hypercubicPlaquette U p.1 p.2.val.1 p.2.val.2
@@ -319,11 +319,11 @@ theorem exists_magnetic_deconfinement_finite {w : G → ℝ} (hw : ClassHeat.IsL
         IsFixedEigenbasis (groupBasis (noMatterBasis _))
           (gaugeHom (hypercubicTorus L d) (noMatter _ D))
           (ksHamiltonian (hypercubicTorus L d) (noMatter _ D) (ClassHeat.laplace w) a β
-            (QuantumDouble.hypercubicPlaquettes L d)) φ₀ ω₀ →
+            (hypercubicSquares L d)) φ₀ ω₀ →
         IsFixedEigenbasis (groupBasis fun v ↦ Pi.basisFun ℂ ((pairColour x y v).Index n))
           (gaugeHom (hypercubicTorus L d) (quarkPair D x y))
           (ksHamiltonian (hypercubicTorus L d) (quarkPair D x y) (ClassHeat.laplace w) a β
-            (QuantumDouble.hypercubicPlaquettes L d)) φ ω →
+            (hypercubicSquares L d)) φ ω →
           0 < ∑ i, Real.exp (-(β₀ * ω₀ i)) ∧
           (Fintype.card n : ℝ) ^ 2 * (1 - ε) * ∑ i, Real.exp (-(β₀ * ω₀ i)) ≤
             ∑ j, Real.exp (-(β₀ * ω j)) := by
@@ -339,7 +339,7 @@ theorem exists_magnetic_deconfinement_finite {w : G → ℝ} (hw : ClassHeat.IsL
     x y
   have hWe' : ∀ g, GroupFold.twisted (hypercubicTorus L d).src (hypercubicTorus L d).dst
       (ClassHeat.laplace w) (β₀ * a) (fun U ↦ -(β₀ * β) *
-        plaquetteSum D (QuantumDouble.hypercubicPlaquettes L d) U) g = W g := fun g ↦ by
+        plaquetteSum D (hypercubicSquares L d) U) g = W g := fun g ↦ by
     simp only [plaquetteSum_hypercubic hU]
     exact hWe g
   set q : ℝ := (Fintype.card ((Fin d → ZMod L) → G) : ℝ)⁻¹ with hq
@@ -351,7 +351,7 @@ theorem exists_magnetic_deconfinement_finite {w : G → ℝ} (hw : ClassHeat.IsL
   -- the states without charges
   have hZ : ∑ i, Real.exp (-(β₀ * ω₀ i)) = q * ∑ g, W g := by
     have h3 := sum_exp_eq_sum_twisted (matter := noMatter _ D) (bM := noMatterBasis _) hU
-      (ClassHeat.laplace w) a β β₀ (QuantumDouble.hypercubicPlaquettes L d) (fun _ _ _ _ ↦ rfl) h₀
+      (ClassHeat.laplace w) a β β₀ (hypercubicSquares L d) (fun _ _ _ _ ↦ rfl) h₀
     have h5 : ∀ (v : Fin d → ZMod L) (g : G) (k : Unit), (noMatterBasis _ v).repr
         (((noMatter _ D v).charge g : Module.End ℂ ℂ) (noMatterBasis _ v k)) k = 1 :=
       fun v g k ↦ by
@@ -366,7 +366,7 @@ theorem exists_magnetic_deconfinement_finite {w : G → ℝ} (hw : ClassHeat.IsL
       q * ∑ g, ((D (g x)).trace * star (D (g y)).trace).re * W g := by
     have h3 := sum_exp_eq_sum_twisted (matter := quarkPair D x y)
       (bM := fun v ↦ Pi.basisFun ℂ ((pairColour x y v).Index n)) hU (ClassHeat.laplace w) a β β₀
-      (QuantumDouble.hypercubicPlaquettes L d)
+      (hypercubicSquares L d)
       (fun v g ↦ basisInner_static_charge (fun g ↦ staticColour_hom_mem_unitaryGroup hU g _) g) hφ
     simp only [prod_trace_quarkPair hU hxy, hWe', hqc] at h3
     rw [← Complex.ofReal_sum] at h3
@@ -398,11 +398,11 @@ theorem exists_magnetic_deconfinement_of_isIrreducible {w : G → ℝ}
         IsFixedEigenbasis (groupBasis (noMatterBasis _))
           (gaugeHom (hypercubicTorus L d) (noMatter _ D))
           (ksHamiltonian (hypercubicTorus L d) (noMatter _ D) (ClassHeat.laplace w) a β
-            (QuantumDouble.hypercubicPlaquettes L d)) φ₀ ω₀ →
+            (hypercubicSquares L d)) φ₀ ω₀ →
         IsFixedEigenbasis (groupBasis fun v ↦ Pi.basisFun ℂ ((pairColour x y v).Index n))
           (gaugeHom (hypercubicTorus L d) (quarkPair D x y))
           (ksHamiltonian (hypercubicTorus L d) (quarkPair D x y) (ClassHeat.laplace w) a β
-            (QuantumDouble.hypercubicPlaquettes L d)) φ ω →
+            (hypercubicSquares L d)) φ ω →
           0 < ∑ i, Real.exp (-(β₀ * ω₀ i)) ∧
           (Fintype.card n : ℝ) ^ 2 * (1 - ε) * ∑ i, Real.exp (-(β₀ * ω₀ i)) ≤
             ∑ j, Real.exp (-(β₀ * ω j)) :=

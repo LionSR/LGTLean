@@ -15,6 +15,7 @@ this to the four smaller averages and use translation invariance in the
 chosen chart. The estimates on successive scales form two geometric sums.
 -/
 
+open LGT.GroupElement (sgn)
 open Matrix Finset
 
 noncomputable section
@@ -48,8 +49,8 @@ theorem blockSecondMoment_double (hn : 0 < n) (hL : 2 * n ≤ L) (hD : 0 < D) :
       (16 / (D : ℝ) + b * D / (2 * a)) / (2 * n) + 448 * (n : ℝ) ^ 2 / L := by
   let ψ := (isHermitian_twistedMatrix (torusSign s) a b).eigenfunction i
   let y (ν : Fin 2) : 𝕍 := Pi.single ν (n : ZMod L)
-  let P (p : 𝕍) (x : 𝒮) := average n p (signR ∘ x)
-  let R (x : 𝒮) := average (2 * n) 0 (signR ∘ x)
+  let P (p : 𝕍) (x : 𝒮) := average n p (sgn ∘ x)
+  let R (x : 𝒮) := average (2 * n) 0 (sgn ∘ x)
   let w (x) := ψ x ^ 2
   have he (ν μ) : (y ν μ).val = if μ = ν then n else 0 := by
     by_cases h : μ = ν

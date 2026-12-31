@@ -65,20 +65,20 @@ theorem isLinkConnected_pair [DecidableEq V] (e : E) :
 
 /-- The vertices of a plaquette are connected. -/
 theorem isLinkConnected_plaquette [DecidableEq V] [DecidableEq E] {p : Σ x : V, Λ.Path x x}
-    (hp : p.2.links.Nonempty) : IsLinkConnected Λ (p.2.links.biUnion (PEPS.linkEnds Λ)) := by
+    (hp : p.2.links.Nonempty) : IsLinkConnected Λ (p.2.links.biUnion (Λ.linkEnds)) := by
   obtain ⟨hconn, -⟩ := PEPS.isConnectedFamily_links p.2 hp
   set C := p.2.links with hC
-  have hends : ∀ {e v}, v ∈ PEPS.linkEnds Λ e ↔ Λ.src e = v ∨ Λ.dst e = v := fun {e v} ↦ by
-    simp [PEPS.linkEnds, Lattice.linkEnds, eq_comm]
+  have hends : ∀ {e v}, v ∈ Λ.linkEnds e ↔ Λ.src e = v ∨ Λ.dst e = v := fun {e v} ↦ by
+    simp [Lattice.linkEnds, eq_comm]
   intro W hW hne hW'
   by_contra hno
   have key : ∀ e ∈ C, (Λ.src e ∈ W ↔ Λ.dst e ∈ W) := fun e he ↦ by
-    have h1 : Λ.src e ∈ C.biUnion (PEPS.linkEnds Λ) := mem_biUnion.2 ⟨e, he, hends.2 (.inl rfl)⟩
-    have h2 : Λ.dst e ∈ C.biUnion (PEPS.linkEnds Λ) := mem_biUnion.2 ⟨e, he, hends.2 (.inr rfl)⟩
+    have h1 : Λ.src e ∈ C.biUnion (Λ.linkEnds) := mem_biUnion.2 ⟨e, he, hends.2 (.inl rfl)⟩
+    have h2 : Λ.dst e ∈ C.biUnion (Λ.linkEnds) := mem_biUnion.2 ⟨e, he, hends.2 (.inr rfl)⟩
     by_contra h3
     refine hno ⟨e, ?_⟩
     tauto
-  have key' : ∀ e ∈ C, ∀ v ∈ PEPS.linkEnds Λ e, (Λ.src e ∈ W ↔ v ∈ W) := fun e he v hv ↦ by
+  have key' : ∀ e ∈ C, ∀ v ∈ Λ.linkEnds e, (Λ.src e ∈ W ↔ v ∈ W) := fun e he v hv ↦ by
     rcases hends.1 hv with rfl | rfl
     exacts [Iff.rfl, key e he]
   set U := C.filter fun e ↦ Λ.src e ∈ W with hU

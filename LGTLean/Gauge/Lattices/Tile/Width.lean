@@ -43,8 +43,8 @@ private theorem no_pair (h : Earlier (ℓ).inner (timing L hr).score S)
       apply ZMod.val_injective
       have := prev_val (interior_pos (interior_row hv'))
       omega
-    have hh : outLink u = inLink v := congrArg (fun w ↦ (w, true)) (Prod.ext hx he')
-    change outLink u ∈ S
+    have hh : torusUp u = inLink v := congrArg (fun w ↦ (w, true)) (Prod.ext hx he')
+    change torusUp u ∈ S
     rw [hh]
     exact hb
   refine h.2 _ hb _ ((ℓ).mem_inner.2 ((timing L hr).last_inner hu')) ?_

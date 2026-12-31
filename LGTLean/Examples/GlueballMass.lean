@@ -58,9 +58,9 @@ theorem massCoefficient_three : massCoefficient 3 = -(71 / 105) := by
 
 section Matrix
 
-variable {D : ℕ} {N : Matrix (Directions D) (Directions D) ℂ} {a x δ : ℝ}
+variable {D : ℕ} {N : Matrix (Plane D) (Plane D) ℂ} {a x δ : ℝ}
 
-private theorem smul_one_add_mulVec (k : Fin D → ℂ) (v : Directions D → ℂ) :
+private theorem smul_one_add_mulVec (k : Fin D → ℂ) (v : Plane D → ℂ) :
     (((3 * a : ℝ) : ℂ) • 1 + secondOrderMatrix x k) *ᵥ v =
       ((3 * a : ℝ) : ℂ) • v + secondOrderMatrix x k *ᵥ v := by
   rw [add_mulVec, smul_mulVec, one_mulVec]
@@ -69,7 +69,7 @@ private theorem smul_one_add_mulVec (k : Fin D → ℂ) (v : Directions D → �
 theorem le_re_of_mem_spectrum_second (hD : 1 ≤ D) (hx : 0 ≤ x) (hδ : 0 ≤ δ) {k : Fin D → ℝ}
     (hN : ∀ q q', ‖(N - (((3 * a : ℝ) : ℂ) • 1 + secondOrderMatrix x fun μ ↦ k μ)) q q'‖ ≤ δ)
     {z : ℂ} (hz : z ∈ spectrum ℂ N) :
-    3 * a + massCoefficient D * x - Fintype.card (Directions D) * δ ≤ z.re := by
+    3 * a + massCoefficient D * x - Fintype.card (Plane D) * δ ≤ z.re := by
   obtain ⟨v, hv, hv'⟩ := Matrix.exists_mulVec_eq_zero_iff.2 (mem_spectrum_iff_det.1 hz)
   rw [sub_mulVec, sub_eq_zero, smul_mulVec, one_mulVec] at hv'
   refine sub_le_re_of_mulVec_eq hδ hN (fun v ↦ ?_) hv hv'
@@ -91,8 +91,8 @@ theorem exists_mem_spectrum_second (hD : 2 ≤ D) (hH : N.IsHermitian) (hδ : 0 
     (hN : ∀ q q', ‖(N - (((3 * a : ℝ) : ℂ) • 1 +
       secondOrderMatrix x fun μ ↦ ((0 : Fin D → ℝ) μ : ℂ))) q q'‖ ≤ δ) :
     ∃ z : ℝ, (z : ℂ) ∈ spectrum ℂ N ∧
-      |z - (3 * a + massCoefficient D * x)| ≤ Fintype.card (Directions D) * δ := by
-  have hQ : Nonempty (Directions D) :=
+      |z - (3 * a + massCoefficient D * x)| ≤ Fintype.card (Plane D) * δ := by
+  have hQ : Nonempty (Plane D) :=
     ⟨⟨(⟨0, by omega⟩, ⟨1, by omega⟩), Fin.mk_lt_mk.2 zero_lt_one⟩⟩
   obtain ⟨i, hi⟩ := exists_abs_eigenvalue_sub_le (c := 3 * a + massCoefficient D * x) hH hδ hN
     (w := fun _ ↦ 1) (fun h ↦ one_ne_zero (congrFun h (Classical.arbitrary _))) (by
@@ -134,7 +134,7 @@ theorem exists_mass_gap_second_order [MeasurableSpace (specialUnitaryGroup (Fin 
   classical
   obtain ⟨b, C, o, hb, hR, x₀, K, K', g, hx₀, hK, hK', hg, H⟩ :=
     exists_glueball_matrix_infinite μ R hT D
-  set n : ℝ := (Fintype.card (Directions D) : ℝ) with hn
+  set n : ℝ := (Fintype.card (Plane D) : ℝ) with hn
   have hn0 : 0 ≤ n := Nat.cast_nonneg _
   refine ⟨b, C, o, hb, hR, min x₀ (min 1 (g / 8)), (n + 1) * K',
     lt_min hx₀ (lt_min one_pos (by positivity)), by positivity, ?_⟩

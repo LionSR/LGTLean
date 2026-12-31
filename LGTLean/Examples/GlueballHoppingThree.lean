@@ -59,23 +59,23 @@ variable [MeasurableSpace (specialUnitaryGroup (Fin 3) ℂ)]
       T b ev o (fundamentalCasimir (Fin 3))}
     {a x θ K g : ℝ} {m : ℕ}
     {Ψ : Fin (m + 1) → ConfigL2 ((Fin D → ZMod L) × Fin D) κ} {E : Fin (m + 1) → ℝ}
-    {Φ : (Fin D → ZMod L) × Directions D × Bool → ConfigL2 ((Fin D → ZMod L) × Fin D) κ}
-    {t : Matrix ((Fin D → ZMod L) × Directions D × Bool)
-      ((Fin D → ZMod L) × Directions D × Bool) ℂ} {lam : (Fin D → ZMod L) → ℂ}
+    {Φ : (Fin D → ZMod L) × Plane D × Bool → ConfigL2 ((Fin D → ZMod L) × Fin D) κ}
+    {t : Matrix ((Fin D → ZMod L) × Plane D × Bool)
+      ((Fin D → ZMod L) × Plane D × Bool) ℂ} {lam : (Fin D → ZMod L) → ℂ}
 
 /-- Charge conjugation reverses the orientation of every plaquette. -/
 theorem IsLinkBasis.IsCovariantBand.reverse_matrix_three (hT : IsColourBasis T)
     (h : hb.IsCovariantBand Prod.fst Prod.snd (fun _ ↦ -(x : ℂ)) a x K g Ψ E Φ t lam)
-    (i j : (Fin D → ZMod L) × Directions D × Bool) :
+    (i j : (Fin D → ZMod L) × Plane D × Bool) :
     t (reverseOrientation L D i) (reverseOrientation L D j) = t i j := by
   exact h.reverse_matrix_oriented hT i j
 
 /-- **Second order hopping for SU(3) in the covariant basis.** The estimate
 uses the bound `θ` on the coupling and retains the decay in the separation
 of the two plaquettes, including when the first order splits the band. -/
-theorem IsLinkBasis.IsCovariantBand.hopping_three_bound (hT : IsColourBasis T)
+theorem IsLinkBasis.IsCovariantBand.hopping_three (hT : IsColourBasis T)
     (h : hb.IsCovariantBand Prod.fst Prod.snd (fun _ ↦ -(x : ℂ)) a θ K g Ψ E Φ t lam)
-    (hL : 5 ≤ L) (ha : 0 < a) (i j : (Fin D → ZMod L) × Directions D × Bool) :
+    (hL : 5 ≤ L) (ha : 0 < a) (i j : (Fin D → ZMod L) × Plane D × Bool) :
     ‖t i j - (if i = j then ((E 0 + a * (16 / 3) : ℝ) : ℂ) else 0) -
         glueballMatrixThree a (fun _ ↦ -(x : ℂ)) ((i.1, i.2.1), i.2.2)
           ((j.1, j.2.1), j.2.2)‖ ≤
@@ -89,7 +89,7 @@ theorem IsLinkBasis.IsCovariantBand.hopping_three_bound (hT : IsColourBasis T)
     rw [mul_comm (4 : ℝ), mul_assoc, hc]
   let u := reverseOrientation L D
   let A := Matrix.of fun r s ↦ if u r = s then -(x : ℂ) else 0
-  let f : (Fin D → ZMod L) × Directions D × Bool ≃ PlaquetteIndex L D × Bool :=
+  let f : (Fin D → ZMod L) × Plane D × Bool ≃ PlaquetteIndex L D × Bool :=
     (Equiv.prodAssoc _ _ _).symm
   obtain ⟨V, hV⟩ := h.second_order_commutator A (fun r s ↦ by
     rw [hb.firstForm_three (by omega) (fun _ ↦ -(x : ℂ)) (r.1, r.2.1) (s.1, s.2.1)
@@ -99,7 +99,7 @@ theorem IsLinkBasis.IsCovariantBand.hopping_three_bound (hT : IsColourBasis T)
     cases r <;> cases s <;> simp [A, u, reverseOrientation])
   let D₀ := fun r s ↦ t r s - (if r = s then ((E 0 + a * (16 / 3) : ℝ) : ℂ) else 0) -
     glueballMatrixThree a (fun _ ↦ -(x : ℂ)) (f r) (f s)
-  let B₀ := fun r s : (Fin D → ZMod L) × Directions D × Bool ↦
+  let B₀ := fun r s : (Fin D → ZMod L) × Plane D × Bool ↦
     K * (θ ^ 3 / a ^ 2) * Real.exp (-((hypercubicNeighbours L D).dist r.1 s.1 / 4))
   refine norm_le_of_commutator_involution (D := D₀) (B := B₀) (A := A) (V := V)
     (c := -(x : ℂ)) (reverseOrientation_involutive (L := L) (D := D)) (fun _ _ ↦ rfl)
@@ -118,21 +118,11 @@ theorem IsLinkBasis.IsCovariantBand.hopping_three_bound (hT : IsColourBasis T)
     · simp only [ite_eq_right hrs] at h1 ⊢
       exact h1
 
-/-- The physical negative coefficient, with an independent perturbation bound `θ`. -/
-theorem IsLinkBasis.IsCovariantBand.hopping_three (hT : IsColourBasis T)
-    (h : hb.IsCovariantBand Prod.fst Prod.snd (fun _ ↦ -(x : ℂ)) a θ K g Ψ E Φ t lam)
-    (hL : 5 ≤ L) (ha : 0 < a) (i j : (Fin D → ZMod L) × Directions D × Bool) :
-    ‖t i j - (if i = j then ((E 0 + a * (16 / 3) : ℝ) : ℂ) else 0) -
-        glueballMatrixThree a (fun _ ↦ -(x : ℂ)) ((i.1, i.2.1), i.2.2)
-          ((j.1, j.2.1), j.2.2)‖ ≤
-      K * (θ ^ 3 / a ^ 2) * Real.exp (-((hypercubicNeighbours L D).dist i.1 j.1 / 4)) := by
-  exact h.hopping_three_bound hT hL ha i j
-
 /-- Both signs of the real coefficient, with an independent perturbation bound. -/
 theorem IsLinkBasis.IsCovariantBand.hopping_three_real {β : ℝ}
    (hT : IsColourBasis T)
     (h : hb.IsCovariantBand Prod.fst Prod.snd (fun _ ↦ (β : ℂ)) a θ K g Ψ E Φ t lam)
-    (hL : 5 ≤ L) (ha : 0 < a) (i j : (Fin D → ZMod L) × Directions D × Bool) :
+    (hL : 5 ≤ L) (ha : 0 < a) (i j : (Fin D → ZMod L) × Plane D × Bool) :
     ‖t i j - (if i = j then ((E 0 + 16 / 3 * a : ℝ) : ℂ) else 0) -
         glueballMatrixThree a (fun _ ↦ (β : ℂ)) ((i.1, i.2.1), i.2.2)
           ((j.1, j.2.1), j.2.2)‖ ≤
@@ -140,6 +130,6 @@ theorem IsLinkBasis.IsCovariantBand.hopping_three_real {β : ℝ}
   have h' : hb.IsCovariantBand Prod.fst Prod.snd (fun _ ↦ -((-β : ℝ) : ℂ)) a θ K g Ψ E Φ t lam :=
     by simpa only [Complex.ofReal_neg, neg_neg] using h
   simpa only [Complex.ofReal_neg, neg_neg, mul_comm a (16 / 3)] using
-    h'.hopping_three_bound hT hL ha i j
+    h'.hopping_three hT hL ha i j
 
 end LGT.YangMills

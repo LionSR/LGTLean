@@ -57,7 +57,7 @@ theorem exists_nearest_physical (x : (⨂[ℂ] v, MM v) ⊗[ℂ] (⨂[ℂ] _ : E
   -- The projection of an invariant state onto the cutoff is invariant.
   obtain ⟨z, hz, hzl⟩ := K.starProjection_apply_mem (J l')
   have hz' : z ∈ (system Λ matter).physical := by
-    refine (GaugeSystem.mem_physical_iff _ _).2 fun h ↦ stateL2_injective bM μ hD hU ?_
+    refine (GaugeSystem.mem_physical_iff _ _).2 fun h ↦ stateL2_injective bM μ (hD := hD) hU ?_
     change J _ = J _
     rw [← gaugeStateL2_stateL2 bM μ matter, hzl]
     refine apply_starProjection_eq_of_adjoint K (gaugeStateL2 bM μ Λ matter h) ?_ ?_ ?_

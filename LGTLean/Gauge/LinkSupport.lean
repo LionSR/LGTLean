@@ -191,14 +191,14 @@ theorem exists_initial : ∀ {x y : V} (p : Λ.Path x y), p.links.card = p.lengt
     obtain rfl : z = v := by simpa [vertices] using hz
     exact ⟨.nil z, by simp [links], rfl⟩
   | _, _, forward e p, hp, z, hz => by
-    obtain ⟨he, hp'⟩ := notMem_links_of_card hp
+    obtain ⟨he, hp'⟩ := notMem_links_of_card p e hp
     rcases Finset.mem_insert.mp hz with rfl | hz
     · exact ⟨.nil _, by simp [links], rfl⟩
     · obtain ⟨q, hq, hq'⟩ := p.exists_initial hp' hz
       refine ⟨.forward e q, Finset.insert_subset_insert _ hq, ?_⟩
       rw [links, length, Finset.card_insert_of_notMem fun h ↦ he (hq h), hq']
   | _, _, backward e p, hp, z, hz => by
-    obtain ⟨he, hp'⟩ := notMem_links_of_card hp
+    obtain ⟨he, hp'⟩ := notMem_links_of_card p e hp
     rcases Finset.mem_insert.mp hz with rfl | hz
     · exact ⟨.nil _, by simp [links], rfl⟩
     · obtain ⟨q, hq, hq'⟩ := p.exists_initial hp' hz
@@ -247,12 +247,12 @@ theorem linkDegree_links_mod_two : ∀ {x y : V} (p : Λ.Path x y), p.links.card
     rw [links, linkDegree_empty]
     split_ifs <;> rfl
   | _, _, forward e p, hp, v => by
-    obtain ⟨he, hp'⟩ := notMem_links_of_card hp
+    obtain ⟨he, hp'⟩ := notMem_links_of_card p e hp
     have ih := p.linkDegree_links_mod_two hp' v
     rw [links, linkDegree_insert he]
     split_ifs at ih ⊢ <;> omega
   | _, _, backward e p, hp, v => by
-    obtain ⟨he, hp'⟩ := notMem_links_of_card hp
+    obtain ⟨he, hp'⟩ := notMem_links_of_card p e hp
     have ih := p.linkDegree_links_mod_two hp' v
     rw [links, linkDegree_insert he]
     split_ifs at ih ⊢ <;> omega

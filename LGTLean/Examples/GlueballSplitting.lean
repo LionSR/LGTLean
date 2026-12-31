@@ -201,11 +201,11 @@ theorem IsLinkBasis.IsCovariantBand.norm_sub_splittingMatrix_le
     {b : Module.Basis κ ℂ (Space (specialUnitaryHom (Fin 3)))} {ev : κ → ℝ} {o : κ}
     {hb : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem T b ev o
       (fundamentalCasimir (Fin 3))}
-    {L D : ℕ} [NeZero L] (hL : 5 ≤ L) {β : Directions D → ℂ} {a θ K g : ℝ} {m : ℕ}
+    {L D : ℕ} [NeZero L] (hL : 5 ≤ L) {β : Plane D → ℂ} {a θ K g : ℝ} {m : ℕ}
     {Ψ : Fin (m + 1) → ConfigL2 ((Fin D → ZMod L) × Fin D) κ} {E : Fin (m + 1) → ℝ}
-    {Φ : (Fin D → ZMod L) × Directions D × Bool → ConfigL2 ((Fin D → ZMod L) × Fin D) κ}
-    {t : Matrix ((Fin D → ZMod L) × Directions D × Bool)
-      ((Fin D → ZMod L) × Directions D × Bool) ℂ} {lam : (Fin D → ZMod L) → ℂ}
+    {Φ : (Fin D → ZMod L) × Plane D × Bool → ConfigL2 ((Fin D → ZMod L) × Fin D) κ}
+    {t : Matrix ((Fin D → ZMod L) × Plane D × Bool)
+      ((Fin D → ZMod L) × Plane D × Bool) ℂ} {lam : (Fin D → ZMod L) → ℂ}
     (h : hb.IsCovariantBand Prod.fst Prod.snd β a θ K g Ψ E Φ t lam)
     (i j : PlaquetteIndex L D × Bool) :
     ‖(t.submatrix (Equiv.prodAssoc _ _ _) (Equiv.prodAssoc _ _ _) -
@@ -217,7 +217,7 @@ theorem IsLinkBasis.IsCovariantBand.norm_sub_splittingMatrix_le
     rw [fundamentalCasimir, Fintype.card_fin]
     norm_num
     ring
-  let f : PlaquetteIndex L D × Bool ≃ (Fin D → ZMod L) × Directions D × Bool :=
+  let f : PlaquetteIndex L D × Bool ≃ (Fin D → ZMod L) × Plane D × Bool :=
     Equiv.prodAssoc _ _ _
   have h2 := h.first_order (f i) (f j)
   rw [hb.firstForm_three (by omega) (fun p ↦ β p.2) ((f i).1, (f i).2.1) ((f j).1, (f j).2.1)
@@ -255,15 +255,15 @@ theorem exists_glueball_splitting [MeasurableSpace (specialUnitaryGroup (Fin 3) 
       (o : Σ J, d J × d J) (hb : IsLinkBasis μ continuous_specialUnitaryHom
         specialUnitaryHom_mem T b (fun k ↦ C k.1) o (fundamentalCasimir (Fin 3))),
       IsIrrepBasis R b ∧ ∃ x₀ K K' g : ℝ, 0 < x₀ ∧ 0 < K ∧ 0 < K' ∧ 0 < g ∧
-      ∀ {L : ℕ} [NeZero L] {β : Directions D → ℂ} {a θ : ℝ} {m : ℕ},
+      ∀ {L : ℕ} [NeZero L] {β : Plane D → ℂ} {a θ : ℝ} {m : ℕ},
         5 ≤ L → 0 < a → 0 < θ → θ ≤ x₀ * a → (∀ q, ‖β q‖ ≤ θ) →
-        m = Fintype.card ((Fin D → ZMod L) × Directions D × Bool) →
+        m = Fintype.card ((Fin D → ZMod L) × Plane D × Bool) →
         ∃ (Ψ : Fin (m + 1) → ConfigL2 ((Fin D → ZMod L) × Fin D) (Σ J, d J × d J))
           (E : Fin (m + 1) → ℝ)
-          (Φ : (Fin D → ZMod L) × Directions D × Bool →
+          (Φ : (Fin D → ZMod L) × Plane D × Bool →
             ConfigL2 ((Fin D → ZMod L) × Fin D) (Σ J, d J × d J))
-          (t : Matrix ((Fin D → ZMod L) × Directions D × Bool)
-            ((Fin D → ZMod L) × Directions D × Bool) ℂ) (lam : (Fin D → ZMod L) → ℂ)
+          (t : Matrix ((Fin D → ZMod L) × Plane D × Bool)
+            ((Fin D → ZMod L) × Plane D × Bool) ℂ) (lam : (Fin D → ZMod L) → ℂ)
           (Ψ' : PlaquetteIndex L D × Bool → ConfigL2 ((Fin D → ZMod L) × Fin D) (Σ J, d J × d J))
           (E' : PlaquetteIndex L D × Bool → ℝ),
           hb.IsCovariantBand Prod.fst Prod.snd β a θ K g Ψ E Φ t lam ∧ Orthonormal ℂ Ψ' ∧
@@ -279,20 +279,20 @@ theorem exists_glueball_splitting [MeasurableSpace (specialUnitaryGroup (Fin 3) 
     specialUnitaryHom_mem specialUnitaryHom_injective R hT
       (hasLinkGap_specialUnitary hT)
   obtain ⟨x₀, K, g, hx₀, hK, hg, H⟩ := exists_isCovariantBand_bool le_rfl hT hR hb hl D
-  have hN1 := one_le_plaquetteSum D (Fintype.card (Directions D × Bool))
-  set N := plaquetteSum D (Fintype.card (Directions D × Bool)) with hN
+  have hN1 := one_le_plaquetteSum D (Fintype.card (Plane D × Bool))
+  set N := plaquetteSum D (Fintype.card (Plane D × Bool)) with hN
   refine ⟨b, C, o, hb, hR, x₀, K, K * N, g, hx₀, hK, by positivity, hg, ?_⟩
   intro L _ β a θ m hL ha hθ hθx hβ hm
   have : Fact (1 < L) := ⟨by omega⟩
   obtain ⟨Ψ, E, Φ, t, lam, h⟩ := H hL ha hθ hθx hβ hm
-  let f : PlaquetteIndex L D × Bool ≃ (Fin D → ZMod L) × Directions D × Bool :=
+  let f : PlaquetteIndex L D × Bool ≃ (Fin D → ZMod L) × Plane D × Bool :=
     Equiv.prodAssoc _ _ _
   set e : ℝ := E 0 + 16 / 3 * a with he
   -- the first order
   have h1 := h.norm_sub_splittingMatrix_le hL
   have h2 : ∀ x : Fin D → ZMod L, ∑ j : PlaquetteIndex L D × Bool, Real.exp (-(1 / 2 / 2 *
       ((hypercubicNeighbours L D).dist x j.1.1 : ℝ))) ≤ N := fun x ↦ by
-    refine (le_of_eq ?_).trans (sum_exp_dist_plaquette_le (Q := Directions D × Bool) x)
+    refine (le_of_eq ?_).trans (sum_exp_dist_plaquette_le (Q := Plane D × Bool) x)
     exact f.sum_comp fun j ↦ Real.exp (-(1 / 2 / 2 * ((hypercubicNeighbours L D).dist x j.1 : ℝ)))
   have hM0 : 0 ≤ K * (θ ^ 2 / a) := by positivity
   obtain ⟨v, τ, hv, hτ, -⟩ := exists_eigenbasis_near (A := t.submatrix f f)

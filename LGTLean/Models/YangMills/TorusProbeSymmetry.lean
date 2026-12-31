@@ -39,7 +39,7 @@ private theorem perm_two {i j k l : Fin D} (h : i ≠ j) (h' : k ≠ l) :
     Equiv.swap_apply_left _ _⟩
 
 /-- Axis permutations alone act transitively on oriented coordinate planes. -/
-theorem exists_axisOrientedPair_eq (p q : Directions D × Bool) :
+theorem exists_axisOrientedPair_eq (p q : Plane D × Bool) :
     ∃ σ : Equiv.Perm (Fin D), axisOrientedPair σ p = q := by
   obtain ⟨⟨⟨i, j⟩, h⟩, s⟩ := p
   obtain ⟨⟨⟨k, l⟩, h'⟩, r⟩ := q
@@ -138,7 +138,7 @@ theorem IsLinkBasis.IsCovariantBand.torus_probe_covariance (hβ : star β = β)
     let f := hb.torusExcitation Prod.fst Prod.snd Ω
     ⟪W s (f i), W r (f j)⟫_ℂ = ⟪W s (f (π i)), W r (f (π j))⟫_ℂ := by
   let τ := (axisSites L σ).prodCongr (axisOrientedPair σ)
-  let ρ := (Equiv.addRight v).prodCongr (Equiv.refl (Directions D × Bool))
+  let ρ := (Equiv.addRight v).prodCongr (Equiv.refl (Plane D × Bool))
   have h₁ := torus_inner h hΩ hU₀ (axisLinks L σ) τ
     (hb.oriented_axis_symmetry hβ a σ)
     (fun p ↦ oriented_axes_steps σ (p.1, p.2.1) p.2.2) i j s r

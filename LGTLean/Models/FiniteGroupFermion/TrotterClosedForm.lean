@@ -56,6 +56,7 @@ character (`d_U = 1`). Documented in `docs/paper-gaps/bzfc18_trotter_constants.t
   `LGT.FiniteGroupFermion.norm_exp_sub_symmetricTrotter_le_closedForm` — the bounds on the torus.
 -/
 
+open LGT.SquareTorus (plaquetteLinks)
 open Finset ProductFormula
 open scoped Matrix.Norms.L2Operator
 
@@ -297,9 +298,9 @@ theorem parityClass_eq_iff_linkPart (hL : 2 ∣ L) (e e' : (ZMod L × ZMod L) ×
 
 /-- The plaquette terms of the torus are the plaquettes in both orientations. -/
 theorem links_orientedPlaquette (p : (ZMod L × ZMod L) × Bool) :
-    (orientedPlaquette (torusPlaquette L) p).2.links = plaquetteLinks p.1 := by
+    (orientedPlaquette (squareTorusPlaquettes L) p).2.links = plaquetteLinks p.1 := by
   obtain ⟨⟨a, b⟩, _ | _⟩ := p <;>
-    ext e <;> simp [orientedPlaquette, torusPlaquette, squarePlaquette, Lattice.Path.reverse,
+    ext e <;> simp [orientedPlaquette, squareTorusPlaquettes, squarePlaquette, Lattice.Path.reverse,
       Lattice.Path.append, Lattice.Path.links, plaquetteLinks]
   tauto
 
@@ -308,7 +309,7 @@ both orientations, for `L > 1`: the `2(d - 1)` plaquettes through a link of
 arXiv:1804.02082, line 1146, at `d = 2`. -/
 theorem card_filter_mem_links_orientedPlaquette [NeZero L] [Fact (1 < L)]
     (e : (ZMod L × ZMod L) × Bool) :
-    (univ.filter fun p ↦ e ∈ (orientedPlaquette (torusPlaquette L) p).2.links).card = 4 := by
+    (univ.filter fun p ↦ e ∈ (orientedPlaquette (squareTorusPlaquettes L) p).2.links).card = 4 := by
   simp only [links_orientedPlaquette]
   have h : (univ.filter fun p : (ZMod L × ZMod L) × Bool ↦ e ∈ plaquetteLinks p.1) =
       (univ.filter fun w ↦ e ∈ plaquetteLinks w) ×ˢ univ := by
@@ -351,7 +352,7 @@ variable {G : Type*} [Group G] [Fintype G] [DecidableEq G] (c : G →* ℂˣ) [N
   (helecH : ∀ g g' : G, elec (Finsupp.single g' 1) g = star (elec (Finsupp.single g 1) g'))
 
 /-- The Kogut–Susskind structure of the model. -/
-local notation "𝕂" => model c (torusLinks hL) (torusPlaquette L) elec helec lamE lamB lamGM m
+local notation "𝕂" => model c (torusLinks hL) (squareTorusPlaquettes L) elec helec lamE lamB lamGM m
 
 include hlamE hm helecH in
 /-- **The first-order Trotter error on the torus in closed form**: on the even `L × L` torus
@@ -369,7 +370,8 @@ theorem norm_exp_sub_trotter_le_closedForm (hL2 : 2 < L)
           3 / 2 * ‖lamGM‖ ^ 2) := by
   have : Fact (1 < L) := ⟨by omega⟩
   refine (norm_exp_sub_trotter_le_lattice c (squareTorus L) (torusLinks hL).parity helec lamGM
-    (isOrientationReversal_orientedPlaquette G (torusPlaquette L) lamB) hlamE hm helecH (d := 2)
+    (isOrientationReversal_orientedPlaquette G (squareTorusPlaquettes L) lamB) hlamE hm helecH (d :=
+        2)
     (fun p ↦ (congrArg _ (links_orientedPlaquette p)).trans (card_plaquetteLinks p.1))
     (fun e ↦ (card_filter_mem_links_orientedPlaquette e).le)
     (isMatchingSplitting_torus hL hL2 hcls) σ t hN).trans_eq ?_
@@ -401,7 +403,7 @@ theorem norm_exp_sub_symmetricTrotter_le_closedForm (hL2 : 2 < L)
   have : Fact (1 < L) := ⟨by omega⟩
   have hsplit := isMatchingSplitting_torus hL hL2 hcls
   refine (norm_exp_sub_symmetricTrotter_le_lattice c (squareTorus L) (torusLinks hL).parity helec
-    lamGM (isOrientationReversal_orientedPlaquette G (torusPlaquette L) lamB) hlamE hm helecH
+    lamGM (isOrientationReversal_orientedPlaquette G (squareTorusPlaquettes L) lamB) hlamE hm helecH
     (d := 2)
     (fun p ↦ (congrArg _ (links_orientedPlaquette p)).trans (card_plaquetteLinks p.1))
     (fun e ↦ (card_filter_mem_links_orientedPlaquette e).le) hsplit

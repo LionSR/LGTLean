@@ -207,11 +207,8 @@ section Hypercubic
 
 variable {L d : ℕ}
 
-/-- The planes of two directions. -/
-abbrev LatticePlane (d : ℕ) : Type := {q : Fin d × Fin d // q.1 < q.2}
-
 /-- The plaquettes of the hypercubic torus, one for every vertex and every plane. -/
-def hypercubicPlaquettes (L d : ℕ) (p : (Fin d → ZMod L) × LatticePlane d) :
+def hypercubicPlaquettes (L d : ℕ) (p : (Fin d → ZMod L) × Plane d) :
     Σ x : Fin d → ZMod L, (hypercubicTorus L d).Path x x :=
   ⟨p.1, hypercubicPlaquette p.1 p.2.val.1 p.2.val.2⟩
 
@@ -237,24 +234,20 @@ theorem isSquareLattice_hypercubicTorus (hL : 2 ≤ L) :
     rw [steps_hypercubicPlaquette]
     simp [Prod.ext_iff, h1, h2, h2.symm]
 
-/-- The translations of the links of the hypercubic torus. -/
-def hypercubicLinkTranslation (w : Fin d → ZMod L) : Equiv.Perm ((Fin d → ZMod L) × Fin d) :=
-  Equiv.prodCongr (Equiv.addRight w) (Equiv.refl _)
-
 /-- **The translations are symmetries of the hypercubic torus.** -/
 theorem isLatticeSymmetry_hypercubicTorus (w : Fin d → ZMod L) :
     IsLatticeSymmetry (hypercubicTorus L d) (hypercubicPlaquettes L d) (Equiv.addRight w)
-      (hypercubicLinkTranslation w) (Equiv.prodCongr (Equiv.addRight w) (Equiv.refl _)) where
+      (torusLinkShift w) (Equiv.prodCongr (Equiv.addRight w) (Equiv.refl _)) where
   src _ := rfl
   dst e := add_right_comm _ _ _
   steps p := by
     change (hypercubicPlaquette _ _ _).steps = (hypercubicPlaquette _ _ _).steps.map _
     rw [steps_hypercubicPlaquette, steps_hypercubicPlaquette]
-    simp [hypercubicLinkTranslation, hypercubicPlaquettes, add_right_comm]
+    simp [torusLinkShift, hypercubicPlaquettes, add_right_comm]
 
 /-- There are at most `d²` planes and directions. -/
-theorem card_latticePlane_add_le (d : ℕ) : Fintype.card (LatticePlane d) + d ≤ d ^ 2 := by
-  have h1 : Fintype.card (LatticePlane d ⊕ Fin d) ≤ Fintype.card (Fin d × Fin d) := by
+theorem card_latticePlane_add_le (d : ℕ) : Fintype.card (Plane d) + d ≤ d ^ 2 := by
+  have h1 : Fintype.card (Plane d ⊕ Fin d) ≤ Fintype.card (Fin d × Fin d) := by
     refine Fintype.card_le_of_injective (Sum.elim Subtype.val fun i ↦ (i, i)) ?_
     rintro (⟨q, hq⟩ | i) (⟨q', hq'⟩ | i') h
     · exact congrArg Sum.inl (Subtype.ext h)
@@ -274,11 +267,11 @@ theorem _root_.LGT.YangMills.IsLinkBasis.mean_electric_energy_hypercubicTorus_le
     (hb : IsLinkBasis μ hD hU T b ev o c) (hT : IsColourBasis T)
     (hTh : ∀ c, (T c).val.IsHermitian) {bm : Module.Basis m ℂ Mm} {μ₀ : m} {a₀ a₁ B M₁ Δ : ℝ}
     (ha₀ : 0 < a₀) (hB : 0 ≤ B) (hΔ : 0 < Δ) [NeZero L] (hL : 2 ≤ L)
-    {matter : Matter D (Module.End ℂ Mm)} {a : Fin d → ℝ} {β : LatticePlane d → ℂ} {t : Fin d → ℂ}
+    {matter : Matter D (Module.End ℂ Mm)} {a : Fin d → ℝ} {β : Plane d → ℂ} {t : Fin d → ℂ}
     {M : m → ℝ} {χ : Mm}
     {Ω : ConfigL2 ((Fin d → ZMod L) × Fin d ⊕ (Fin d → ZMod L)) (κ × m)} {E₀ : ℝ}
     (h : IsBoundedLatticeMatter (V := Fin d → ZMod L) (E := (Fin d → ZMod L) × Fin d)
-      (Pq := (Fin d → ZMod L) × LatticePlane d) bm (fun _ ↦ matter) (fun e ↦ a e.2)
+      (Pq := (Fin d → ZMod L) × Plane d) bm (fun _ ↦ matter) (fun e ↦ a e.2)
       (fun p ↦ β p.2) (fun e ↦ t e.2) (fun _ ↦ M) a₀ a₁ B M₁)
     (hχ0 : χ ≠ 0) (hχ : ∀ g, (matter.charge g).val χ = χ)
     (hΩ : IsGappedGroundStateOn (physicalSubspace b bm (hypercubicTorus L d) (fun _ ↦ matter) o μ₀)
@@ -293,7 +286,7 @@ theorem _root_.LGT.YangMills.IsLinkBasis.mean_electric_energy_hypercubicTorus_le
     (fun _ _ ↦ rfl) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl) ?_ hΩ e
     fun w w' h0 ↦ add_left_cancel (congrArg Prod.fst h0)
   have h1 := Nat.mul_le_mul_left (Fintype.card (Fin d → ZMod L)) (card_latticePlane_add_le d)
-  rw [Fintype.card_sum, Fintype.card_prod (Fin d → ZMod L) (LatticePlane d),
+  rw [Fintype.card_sum, Fintype.card_prod (Fin d → ZMod L) (Plane d),
     Fintype.card_prod (Fin d → ZMod L) (Fin d), Fintype.card_fin, ← mul_add, mul_comm ((d : ℝ) ^ 2)]
   exact_mod_cast h1
 

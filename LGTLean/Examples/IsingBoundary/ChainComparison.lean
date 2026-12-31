@@ -34,6 +34,7 @@ We use the conventions of `LGT.Ising.Boundary.fieldDensity`. In particular
 the transverse field is `b` and the ferromagnetic bond coupling is `a`.
 -/
 
+open LGT.GroupElement (sgn)
 open Filter Topology Matrix Finset
 
 noncomputable section
@@ -76,7 +77,7 @@ private theorem separates : TwoCopies.Separates (𝕌) := by
   exact h (funext fun x ↦ signEquiv.injective (h' (spin x)))
 
 private def bond (e : 𝔼) (U : 𝕌) : ℝ :=
-  signR (U e.1) * signR (U (e.1 + Pi.single e.2 1))
+  sgn (U e.1) * sgn (U (e.1 + Pi.single e.2 1))
 
 private def interaction : (𝔼) ⊕ (V) → (𝕌) →* ℤˣ
   | .inl e => spin e.1 * spin (e.1 + Pi.single e.2 1)
@@ -85,11 +86,11 @@ private def interaction : (𝔼) ⊕ (V) → (𝕌) →* ℤˣ
 omit [NeZero L] in
 private theorem bond_sign (e : 𝔼) (U : 𝕌) :
     sgnR (interaction (.inl e) U) = bond e U := by
-  simp [interaction, spin, sgnR, bond, signR]
+  simp [interaction, spin, sgnR, bond, sgn]
 
 omit [NeZero L] in
 private theorem site_sign (p : V) (U : 𝕌) :
-    sgnR (interaction (.inr p) U) = signR (U p) := rfl
+    sgnR (interaction (.inr p) U) = sgn (U p) := rfl
 
 private def offset (L : ℕ) [NeZero L] (a b : ℝ) : ℝ :=
   -(b * Fintype.card (Fin 2 → ZMod L)) - a * Fintype.card ((Fin 2 → ZMod L) × Fin 2)
@@ -132,7 +133,7 @@ private theorem point_action {M : Matrix (𝕌) (𝕌) ℝ}
     {J : (𝔼) → ℝ} {K : (V) → ℝ} {c : ℝ}
     (h : HasAction M flip (fun _ ↦ b) interaction (Sum.elim J K) c)
     (x : V) (t : ℝ) :
-    HasAction (addField M (fun U ↦ signR (U x)) t) flip (fun _ ↦ b)
+    HasAction (addField M (fun U ↦ sgn (U x)) t) flip (fun _ ↦ b)
       interaction (Sum.elim J (fun y ↦ K y + if y = x then t else 0)) c := by
   intro g U
   rw [addField, add_mulVec, Pi.add_apply, smul_mulVec, Pi.smul_apply, smul_eq_mul, mulVec_diagonal,
@@ -170,7 +171,7 @@ private theorem line_action (x : V) (a b : ℝ) :
     ite_mul, ← sum_filter, filter_mem_eq_inter, univ_inter, ← sum_mul, ← mul_sum, linePotential]
   ring
 
-private def lineSpin (x : V) (j : ℕ) (U : 𝕌) := signR (U (site x j))
+private def lineSpin (x : V) (j : ℕ) (U : 𝕌) := sgn (U (site x j))
 
 private theorem isChain (x : V) (a b : ℝ) :
     EdgeMode.IsChain (lineMatrix x a b) flip (site x) (lineSpin x) (L ^ 2 - 1)
@@ -197,11 +198,11 @@ private theorem field_transfer (x : V) (ha : 0 ≤ a) (hb : 0 ≤ b) (hu : 0 ≤
     {v : ℝ} (hv : ∀ g, form (lineMatrix x a b) g ≤ v * ∑ U, g U ^ 2)
     {t : ℝ} (ht : |t| = u) (g : 𝕌 → ℝ) :
     form (addField (lineMatrix x a b) (lineSpin x 0) t) g ≤
-      (v + u * (∑ U, signR (U x) * ((ℍ).eigenfunction i U) ^ 2)) * ∑ U, g U ^ 2 := by
+      (v + u * (∑ U, sgn (U x) * ((ℍ).eigenfunction i U) ^ 2)) * ∑ U, g U ^ 2 := by
   let f := (ℍ).eigenfunction i
   have hf : ∑ U, f U ^ 2 = 1 := by
     simpa only [f, sq, ite_true] using (ℍ).sum_eigenfunction_mul i i
-  have hs : lineSpin x 0 = fun U ↦ signR (U x) := by
+  have hs : lineSpin x 0 = fun U ↦ sgn (U x) := by
     funext U
     simp only [lineSpin, site_zero]
   rw [hs]
@@ -232,7 +233,7 @@ is explicit even when `u` depends on the side length. -/
 theorem site_magnetization_ge (x : V) (hb : 0 ≤ b) (hba : b < a) (hu : 0 ≤ u) {i : 𝕌}
     (hi : ∀ k, (ℍ).eigenvalues k ≤ (ℍ).eigenvalues i) :
     u * √(1 - (b / a) ^ 2) - b * (b / a) ^ (L ^ 2 - 1) ≤
-      u * (∑ U, signR (U x) * ((ℍ).eigenfunction i U) ^ 2) := by
+      u * (∑ U, sgn (U x) * ((ℍ).eigenfunction i U) ^ 2) := by
   have ha := hb.trans_lt hba
   have hN : (lineMatrix x a b).IsHermitian :=
     isHermitian_addField (isHermitian_twistedMatrix (fun _ ↦ 1) 0 b) _ _

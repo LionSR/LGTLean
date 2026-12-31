@@ -57,7 +57,7 @@ theorem neighbourConstant_eq_one_iff (D : ℕ) : neighbourConstant D = 1 ↔ D �
 
 /-- The constant of the contribution of the third order. -/
 def tailConstant (D : ℕ) : ℝ :=
-  2 * distanceSum D (1 / 4) + 32 / (1 / 4) ^ 2 * D * Fintype.card (Directions D) *
+  2 * distanceSum D (1 / 4) + 32 / (1 / 4) ^ 2 * D * Fintype.card (Plane D) *
     distanceSum D (1 / 4 / 2)
 
 theorem tailConstant_nonneg (D : ℕ) : 0 ≤ tailConstant D := by
@@ -94,7 +94,7 @@ theorem IsLinkBasis.IsGlueballBand.exists_form_eq
     (h : hb.IsGlueballBand (fun _ ↦ β) a θ K g Ψ E Φ t lam) :
     ∃ e : ℝ, (blochMatrix t fun _ ↦ 0) *ᵥ (fun _ ↦ 1) = (e : ℂ) • (fun _ ↦ 1) ∧
       ∀ (χ : AddChar (Fin D → ZMod L) ℂ) (k : Fin D → ℝ),
-        (∀ μ, χ (Pi.single μ 1) = Complex.exp (Complex.I * k μ)) → ∀ v : Directions D → ℂ,
+        (∀ μ, χ (Pi.single μ 1) = Complex.exp (Complex.I * k μ)) → ∀ v : Plane D → ℂ,
           (∑ q, starRingEnd ℂ (v q) * (blochMatrix t (fun μ ↦ k μ) *ᵥ v) q).re =
             e * ∑ q, ‖v q‖ ^ 2 - 1 / 2 * ∑ z, ∑ q, ∑ q',
               (t (z, q) (0, q')).re * ‖v q - χ (-z) * v q'‖ ^ 2 := by
@@ -104,7 +104,7 @@ theorem IsLinkBasis.IsGlueballBand.exists_form_eq
 order. -/
 theorem IsLinkBasis.IsGlueballBand.abs_sum_hopping_add_le
     (h : hb.IsGlueballBand (fun _ ↦ β) a θ K g Ψ E Φ t lam) (χ : AddChar (Fin D → ZMod L) ℂ)
-    (v : Directions D → ℂ) :
+    (v : Plane D → ℂ) :
     |∑ z, ∑ q, ∑ q', (t (z, q) (0, q')).re * ‖v q - χ (-z) * v q'‖ ^ 2 +
         (2 * β.re) ^ 2 / (21 * a) * neighbourForm (fun z ↦ χ (-z)) v| ≤
       K * (θ ^ 3 / a ^ 2) * ∑ z, ∑ q, ∑ q',
@@ -157,12 +157,12 @@ theorem IsLinkBasis.IsGlueballBand.exists_form_bounds (hL : 5 ≤ L) (hK : 0 ≤
       (2 * β.re) ^ 2 / (21 * a)) (ha : 0 < a) :
     ∃ e : ℝ, (blochMatrix t fun _ ↦ 0) *ᵥ (fun _ ↦ 1) = (e : ℂ) • (fun _ ↦ 1) ∧
       ∀ k : Fin D → ℝ, IsTorusMomentum L (fun μ ↦ k μ) →
-        (∀ v : Directions D → ℂ, (e + (2 * β.re) ^ 2 / (21 * a) / (4 * neighbourConstant D) *
+        (∀ v : Plane D → ℂ, (e + (2 * β.re) ^ 2 / (21 * a) / (4 * neighbourConstant D) *
               ∑ μ, (1 - Real.cos (k μ))) * ∑ q, ‖v q‖ ^ 2 ≤
             (∑ q, starRingEnd ℂ (v q) * (blochMatrix t (fun μ ↦ k μ) *ᵥ v) q).re) ∧
         (∑ q, (blochMatrix t (fun μ ↦ k μ) *ᵥ fun _ ↦ 1) q).re ≤
           (e + (2 * β.re) ^ 2 / (21 * a) * (tailConstant D + 1) * ∑ μ, (1 - Real.cos (k μ))) *
-            Fintype.card (Directions D) := by
+            Fintype.card (Plane D) := by
   classical
   have : Fact (1 < L) := ⟨by omega⟩
   obtain ⟨e, he, H⟩ := h.exists_form_eq
@@ -204,20 +204,20 @@ theorem IsLinkBasis.IsGlueballBand.exists_form_bounds (hL : 5 ≤ L) (hK : 0 ≤
       field_simp
     rw [add_mul, mul_assoc]
     linarith
-  · set n : ℝ := (Fintype.card (Directions D) : ℝ) with hn
+  · set n : ℝ := (Fintype.card (Plane D) : ℝ) with hn
     have hn0 : 0 ≤ n := Nat.cast_nonneg _
     have htail := sum_exp_mul_norm_sub_sq_le hk (c := 1 / 4) (by norm_num)
-      fun _ : Directions D ↦ 1
+      fun _ : Plane D ↦ 1
     have hhop := h.abs_sum_hopping_add_le χ fun _ ↦ 1
     have h1 := H χ k hk fun _ ↦ 1
     simp_rw [map_one, one_mul] at h1
     rw [h1]
-    set P := neighbourForm (fun z ↦ χ (-z)) fun _ : Directions D ↦ 1 with hP
-    set R := ∑ z, ∑ q : Directions D, ∑ q' : Directions D,
+    set P := neighbourForm (fun z ↦ χ (-z)) fun _ : Plane D ↦ 1 with hP
+    set R := ∑ z, ∑ q : Plane D, ∑ q' : Plane D,
       Real.exp (-(1 / 4 * (hypercubicNeighbours L D).dist 0 z)) *
         ‖(1 : ℂ) - χ (-z) * 1‖ ^ 2 with hR
-    have hV : ∑ _q : Directions D, ‖(1 : ℂ)‖ ^ 2 = n := by simp [hn]
-    have hW : ∑ _q : Directions D, ∑ _q' : Directions D, ‖(1 : ℂ) - 1‖ ^ 2 = 0 := by simp
+    have hV : ∑ _q : Plane D, ‖(1 : ℂ)‖ ^ 2 = n := by simp [hn]
+    have hW : ∑ _q : Plane D, ∑ _q' : Plane D, ‖(1 : ℂ) - 1‖ ^ 2 = 0 := by simp
     rw [hV, hW, add_zero] at htail
     change R ≤ T * (s * n) at htail
     have hPR : P ≤ 2 * R := by

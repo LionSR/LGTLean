@@ -114,7 +114,7 @@ theorem exists_propagating_glueball_band
         specialUnitaryHom_mem T b (fun k ↦ C k.1) o (fundamentalCasimir (Fin 2))),
       IsIrrepBasis R b ∧ ∃ x₀ K g : ℝ, 0 < x₀ ∧ 0 < K ∧ 0 < g ∧
       ∀ {a β : ℝ}, 0 < a → 0 < |β| → |β| ≤ x₀ * a →
-        ∃ M : (Fin 2 → ℂ) → Matrix (Directions 2) (Directions 2) ℂ,
+        ∃ M : (Fin 2 → ℂ) → Matrix (Plane 2) (Plane 2) ℂ,
           hb.IsInfiniteDispersion β a |β| K g (dispersionConstant K)
             (fun k ↦ M k squareDirections squareDirections) ∧
           ∃ hs : IsUniformStrongCoupling (Fintype.card (Fin 2)) 2 (fundamentalCasimir (Fin 2))

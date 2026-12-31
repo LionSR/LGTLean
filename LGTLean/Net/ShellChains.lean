@@ -55,10 +55,10 @@ def outside (lo hi : Fin 3 → ℕ) : Finset (Option (BoxCube n)) :=
   {q | ¬∃ c, q = some c ∧ ∀ j, lo j ≤ (c j : ℕ) ∧ (c j : ℕ) < hi j}
 
 /-- The blocks at a distance of at most `a` from a sub-box. -/
-def nearBlocks (τ : Fin 3) (m : ℕ) (lo hi : Fin 3 → ℕ) (a : ℕ) : Finset (Block n) :=
+def nearBlocks (τ : Fin 3) (m : ℕ) (lo hi : Fin 3 → ℕ) (a : ℕ) : Finset (BoxVertex n) :=
   {x | ∀ j, lo j / blockSide τ m j ≤ x j + a ∧ (x j : ℕ) ≤ hi j / blockSide τ m j + a}
 
-theorem blockDist_lt_iff {x y : Block n} {R : ℕ} (hR : 0 < R) :
+theorem blockDist_lt_iff {x y : BoxVertex n} {R : ℕ} (hR : 0 < R) :
     blockDist x y < R ↔ ∀ j, (x j : ℕ) < y j + R ∧ (y j : ℕ) < x j + R := by
   rw [blockDist, dist_pi_lt_iff (Nat.cast_pos.2 hR)]
   refine forall_congr' fun j ↦ ?_
@@ -258,11 +258,11 @@ def ChainReached (q : Option (BoxCube n)) : Prop :=
     (plaqBlocks τ m) (spaceLinkSet n τ) (hullBlocks τ m) O₁ O₂ x l ∧
       ∃ v ∈ blockCubes τ m (lastBlock x l), Reach plaqEnds O₁ {v} q
 
-theorem mem_nearBlocks {a : ℕ} {x : Block n} : x ∈ nearBlocks τ m lo hi a ↔
+theorem mem_nearBlocks {a : ℕ} {x : BoxVertex n} : x ∈ nearBlocks τ m lo hi a ↔
     ∀ j, lo j / blockSide τ m j ≤ x j + a ∧ (x j : ℕ) ≤ hi j / blockSide τ m j + a := by
   simp [nearBlocks]
 
-theorem mem_blockCubes {x : Block n} {q : Option (BoxCube n)} :
+theorem mem_blockCubes {x : BoxVertex n} {q : Option (BoxCube n)} :
     q ∈ blockCubes τ m x ↔ ∃ c, cubeBlock τ m c = x ∧ some c = q := by
   classical
   rw [blockCubes, mem_filter]
@@ -270,7 +270,7 @@ theorem mem_blockCubes {x : Block n} {q : Option (BoxCube n)} :
 
 /-- The last block of a chain is near `K`. -/
 theorem lastBlock_near (hR : 0 < R) (hbad : ¬IsBadShell τ m ρ R lo hi lo' hi' O₁ O₂)
-    {x : Block n} (hx : x ∈ nearBlocks τ m lo hi (ρ + 2)) {l : List _}
+    {x : BoxVertex n} (hx : x ∈ nearBlocks τ m lo hi (ρ + 2)) {l : List _}
     (hl : IsChain plaqEnds linkEnds (blockCubes τ m) (plaqBlocks τ m)
       (spaceLinkSet n τ) (hullBlocks τ m) O₁ O₂ x l) :
     lastBlock x l ∈ nearBlocks τ m lo hi (ρ + 2 + R) := by

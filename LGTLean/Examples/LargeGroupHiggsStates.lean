@@ -51,7 +51,7 @@ namespace LGT.GroupElement
 open GroupPlane MatterCells HistoryCells TorusDensity
 
 /-- The translation of the links by `w`. -/
-local notation "shift" => GroupPlane.linkShift
+local notation "shift" => SquareTorus.linkTranslation
 
 variable {G : Type*} [Group G] [Fintype G] [DecidableEq G] {L : ℕ} [NeZero L]
 
@@ -231,12 +231,12 @@ theorem norm_onPlane (f : EuclideanSpace ℂ ((ZMod L × ZMod L) × Bool → G))
 
 /-- A sum over the configurations is invariant under translations. -/
 theorem sum_comp_linkShift (w : ZMod L × ZMod L) (F : ((ZMod L × ZMod L) × Bool → G) → ℝ) :
-    ∑ g, F (g ∘ linkShift w) = ∑ g, F g :=
-  Equiv.sum_comp (Equiv.arrowCongr (linkShift w).symm (Equiv.refl G)) F
+    ∑ g, F (g ∘ SquareTorus.linkTranslation w) = ∑ g, F g :=
+  Equiv.sum_comp (Equiv.arrowCongr (SquareTorus.linkTranslation w).symm (Equiv.refl G)) F
 
 /-- **The probability of nontrivial holonomy** is the same for all plaquettes. -/
 theorem inner_flat_eq {f : EuclideanSpace ℂ ((ZMod L × ZMod L) × Bool → G)} (hn : ‖f‖ = 1)
-    (hf : ∀ w g, f (g ∘ linkShift w) = f g) (v : ZMod L × ZMod L) :
+    (hf : ∀ w g, f (g ∘ SquareTorus.linkTranslation w) = f g) (v : ZMod L × ZMod L) :
     ⟪onPlane fun g ↦ f g, (1 - flatPlane (torusShift L) (planeVertex L v) :
       ConfigL2 𝔼 G →L[ℂ] ConfigL2 𝔼 G) (onPlane fun g ↦ f g)⟫_ℂ = ((vortexDensity f : ℝ) : ℂ) := by
   classical
@@ -246,7 +246,7 @@ theorem inner_flat_eq {f : EuclideanSpace ℂ ((ZMod L × ZMod L) × Bool → G)
     simp only [hA, EuclideanSpace.norm_sq_eq]
     rw [← sum_comp_linkShift v fun g ↦ ‖flatPart (squareTorus L) (squarePlaquette 0) f g‖ ^ 2]
     refine sum_congr rfl fun g _ ↦ ?_
-    have h1 : (squarePlaquette 0).holonomy (g ∘ linkShift v) = 1 ↔
+    have h1 : (squarePlaquette 0).holonomy (g ∘ SquareTorus.linkTranslation v) = 1 ↔
         (squarePlaquette v).holonomy g = 1 := by
       have h2 := flat_comp_linkShift v 0 g
       rwa [zero_add] at h2
@@ -271,7 +271,7 @@ theorem inner_flat_eq {f : EuclideanSpace ℂ ((ZMod L × ZMod L) × Bool → G)
 /-- **The probability of a value other than one** is the same for all links of one direction, and
 the sum over the two directions is twice the mean density. -/
 theorem inner_unit_eq {f : EuclideanSpace ℂ ((ZMod L × ZMod L) × Bool → G)} (hn : ‖f‖ = 1)
-    (hf : ∀ w g, f (g ∘ linkShift w) = f g) : ∃ B : Bool → ℝ,
+    (hf : ∀ w g, f (g ∘ SquareTorus.linkTranslation w) = f g) : ∃ B : Bool → ℝ,
       B false + B true = 2 * fieldDensity f ∧ (∀ i, B i ≤ 1) ∧ (∀ i, 0 ≤ B i) ∧
       ∀ v i, ⟪onPlane fun g ↦ f g, (1 - unitPlane G (planeLink L (v, i)) :
         ConfigL2 𝔼 G →L[ℂ] ConfigL2 𝔼 G) (onPlane fun g ↦ f g)⟫_ℂ = ((B i : ℝ) : ℂ) := by
@@ -281,7 +281,7 @@ theorem inner_unit_eq {f : EuclideanSpace ℂ ((ZMod L × ZMod L) × Bool → G)
     simp only [hA, EuclideanSpace.norm_sq_eq]
     rw [← sum_comp_linkShift v fun g ↦ ‖unitPart (0, i) f g‖ ^ 2]
     refine sum_congr rfl fun g _ ↦ ?_
-    have h1 : (g ∘ linkShift v) (0, i) = g (v, i) := by
+    have h1 : (g ∘ SquareTorus.linkTranslation v) (0, i) = g (v, i) := by
       change g (0 + v, i) = _
       rw [zero_add]
     rw [unitPart_apply, unitPart_apply, hf, h1]

@@ -37,6 +37,8 @@ noncomputable section
 
 namespace LGT
 
+open RepFunctions (specialUnitaryHom)
+
 open LinkFunction GroupElement
 
 variable {n : Type*} [Fintype n] [DecidableEq n]
@@ -120,22 +122,19 @@ end Exp
 
 variable {E : Type*}
 
-variable (n) in
-/-- The fundamental representation of `SU(N)`. -/
-abbrev suRep : specialUnitaryGroup n ℂ →* Matrix n n ℂ := (specialUnitaryGroup n ℂ).subtype
-
 /-- The variable of an oriented link. -/
 def linkVar (o : E × Bool) (g : E → specialUnitaryGroup n ℂ) : Matrix n n ℂ :=
-  if o.2 then suRep n (g o.1) else suRep n (g o.1)⁻¹
+  if o.2 then specialUnitaryHom n (g o.1) else specialUnitaryHom n (g o.1)⁻¹
 
 theorem linkVar_mem (o : E × Bool) (a b : n) :
-    (fun g ↦ linkVar o g a b) ∈ polynomialAlgebra (suRep n) E := by
+    (fun g ↦ linkVar o g a b) ∈ polynomialAlgebra (specialUnitaryHom n) E := by
   obtain ⟨e, _ | _⟩ := o
   · exact Algebra.subset_adjoin ⟨e, a, b, .inr rfl⟩
   · exact Algebra.subset_adjoin ⟨e, a, b, .inl rfl⟩
 
 /-- The matrix element of `P U_o Q` as a polynomial. -/
-def entry (o : E × Bool) (P Q : Matrix n n ℂ) (a b : n) : polynomialAlgebra (suRep n) E :=
+def entry (o : E × Bool) (P Q : Matrix n n ℂ) (a b : n) : polynomialAlgebra (specialUnitaryHom n) E
+    :=
   ∑ d, ∑ c, (P a c * Q d b) • ⟨fun g ↦ linkVar o g c d, linkVar_mem o c d⟩
 
 theorem entry_apply (o : E × Bool) (P Q : Matrix n n ℂ) (a b : n)
@@ -144,7 +143,7 @@ theorem entry_apply (o : E × Bool) (P Q : Matrix n n ℂ) (a b : n)
     Finset.sum_apply, SetLike.val_smul, Pi.smul_apply, smul_eq_mul]
   exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦ by ring
 
-theorem adjoin_entry : Algebra.adjoin ℂ {p : polynomialAlgebra (suRep n) E |
+theorem adjoin_entry : Algebra.adjoin ℂ {p : polynomialAlgebra (specialUnitaryHom n) E |
     ∃ (o : E × Bool) (a b : n), p = entry o 1 1 a b} = ⊤ := by
   refine top_le_iff.mp ((Algebra.adjoin_adjoin_coe_preimage (R := ℂ)).ge.trans
     (Algebra.adjoin_mono ?_))
@@ -163,14 +162,16 @@ open Classical in
 /-- The derivation `d` acts on the variable of the link `e` by `U_e ↦ X U_e + U_e Y`, `Z = (X, Y)`,
 and on the other links by zero. -/
 def IsLinkDerivation (e : E) (Z : Matrix n n ℂ × Matrix n n ℂ)
-    (d : Derivation ℂ (polynomialAlgebra (suRep n) E) (polynomialAlgebra (suRep n) E)) : Prop :=
+    (d : Derivation ℂ (polynomialAlgebra (specialUnitaryHom n) E) (polynomialAlgebra
+        (specialUnitaryHom n) E)) : Prop :=
   ∀ o a b, d (entry o 1 1 a b) =
     if o.1 = e then entry o (side Z o.2).1 1 a b + entry o 1 (side Z o.2).2 a b else 0
 
 namespace IsLinkDerivation
 
 variable {e : E} {Z Z' : Matrix n n ℂ × Matrix n n ℂ}
-  {d d' : Derivation ℂ (polynomialAlgebra (suRep n) E) (polynomialAlgebra (suRep n) E)}
+  {d d' : Derivation ℂ (polynomialAlgebra (specialUnitaryHom n) E) (polynomialAlgebra
+      (specialUnitaryHom n) E)}
 
 theorem unique (h : IsLinkDerivation e Z d) (h' : IsLinkDerivation e Z d') : d = d' := by
   refine Derivation.ext_of_adjoin_eq_top _ adjoin_entry ?_
@@ -204,7 +205,8 @@ theorem zero : IsLinkDerivation e (0 : Matrix n n ℂ × Matrix n n ℂ) 0 := fu
   · rfl
 
 theorem sum {ι : Type*} (s : Finset ι) {Z : ι → Matrix n n ℂ × Matrix n n ℂ}
-    {d : ι → Derivation ℂ (polynomialAlgebra (suRep n) E) (polynomialAlgebra (suRep n) E)}
+    {d : ι → Derivation ℂ (polynomialAlgebra (specialUnitaryHom n) E) (polynomialAlgebra
+        (specialUnitaryHom n) E)}
     (h : ∀ i, IsLinkDerivation e (Z i) (d i)) :
     IsLinkDerivation e (∑ i ∈ s, Z i) (∑ i ∈ s, d i) := by
   classical
@@ -295,7 +297,8 @@ theorem hasDerivAt_linkVar (e : E) {X Y : Matrix n n ℂ} (hX : IsSu X) (hY : Is
     · convert hasDerivAt_exp_mul_mul_exp (-Y) (-X) (linkVar (e', false) g) a b using 1
       · funext t
         simp only [linkVar, linkCurve, Function.update_self, Bool.false_eq_true, ite_false,
-          _root_.mul_inv_rev, map_mul, Submonoid.subtype_apply, coe_suExp_inv, smul_neg, mul_assoc]
+          _root_.mul_inv_rev, map_mul, specialUnitaryHom, Submonoid.subtype_apply, coe_suExp_inv,
+              smul_neg, mul_assoc]
       · simp [side]
     · convert hasDerivAt_exp_mul_mul_exp X Y (linkVar (e', true) g) a b using 1
       · funext t
@@ -310,9 +313,10 @@ theorem hasDerivAt_linkVar (e : E) {X Y : Matrix n n ℂ} (hX : IsSu X) (hY : Is
 
 /-- The derivative of a polynomial along `linkCurve` is a polynomial. -/
 theorem exists_hasDerivAt (e : E) {X Y : Matrix n n ℂ} (hX : IsSu X) (hY : IsSu Y)
-    (p : polynomialAlgebra (suRep n) E) : ∃ q : polynomialAlgebra (suRep n) E,
+    (p : polynomialAlgebra (specialUnitaryHom n) E) : ∃ q : polynomialAlgebra (specialUnitaryHom n)
+        E,
       ∀ g, HasDerivAt (fun t ↦ p.val (linkCurve e hX hY t g)) (q.val g) 0 := by
-  have hp : p ∈ Algebra.adjoin ℂ {p : polynomialAlgebra (suRep n) E |
+  have hp : p ∈ Algebra.adjoin ℂ {p : polynomialAlgebra (specialUnitaryHom n) E |
       ∃ (o : E × Bool) (a b : n), p = entry o 1 1 a b} := by
     rw [adjoin_entry]
     exact Algebra.mem_top
@@ -344,7 +348,7 @@ theorem exists_isLinkDerivation_of_isSu (e : E) {X Y : Matrix n n ℂ} (hX : IsS
     ∃ d, IsLinkDerivation e (X, Y) d := by
   classical
   choose d hd using exists_hasDerivAt e hX hY
-  have huniq : ∀ (p q : polynomialAlgebra (suRep n) E),
+  have huniq : ∀ (p q : polynomialAlgebra (specialUnitaryHom n) E),
       (∀ g, HasDerivAt (fun t ↦ p.val (linkCurve e hX hY t g)) (q.val g) 0) → d p = q := fun p q h ↦
     Subtype.ext (funext fun g ↦ (hd p g).unique (h g))
   refine ⟨Derivation.mk'
@@ -458,7 +462,8 @@ def fieldMatrix (s : Bool) (a b : n) : Matrix n n ℂ × Matrix n n ℂ :=
 the entry `(a, b)` of the left field of the link `e` is `U_e ↦ T U_e` and that of the right field
 `U_e ↦ U_e T`, with `T` the traceless part of `|b⟩⟨a|`. -/
 def electricField (f : E × Bool) (a b : n) :
-    Derivation ℂ (polynomialAlgebra (suRep n) E) (polynomialAlgebra (suRep n) E) :=
+    Derivation ℂ (polynomialAlgebra (specialUnitaryHom n) E) (polynomialAlgebra (specialUnitaryHom
+        n) E) :=
   (exists_isLinkDerivation f.1 (Z := fieldMatrix f.2 a b)
     (by cases f.2 <;> simp [fieldMatrix, trace_slUnit])
     (by cases f.2 <;> simp [fieldMatrix, trace_slUnit])).choose
@@ -469,7 +474,8 @@ theorem isLinkDerivation_electricField (f : E × Bool) (a b : n) :
 
 /-- A derivation by traceless matrices is a combination of electric fields. -/
 theorem IsLinkDerivation.mem_span {e : E} {Z : Matrix n n ℂ × Matrix n n ℂ}
-    {d : Derivation ℂ (polynomialAlgebra (suRep n) E) (polynomialAlgebra (suRep n) E)}
+    {d : Derivation ℂ (polynomialAlgebra (specialUnitaryHom n) E) (polynomialAlgebra
+        (specialUnitaryHom n) E)}
     (h : IsLinkDerivation e Z d) (h₁ : Z.1.trace = 0) (h₂ : Z.2.trace = 0) :
     d ∈ Submodule.span ℂ (Set.range fun t : (E × Bool) × n × n ↦
       electricField t.1 t.2.1 t.2.2) := by
@@ -501,9 +507,9 @@ theorem translate_one {G : Type*} [Group G] (D : G →* Matrix n n ℂ) :
 
 /-- The gauge transformations of the wave functions. -/
 def gaugeUnit (k : V → specialUnitaryGroup n ℂ) :
-    (Module.End ℂ (polynomialAlgebra (suRep n) E))ˣ where
-  val := (translate (suRep n) Λ k).toLinearMap
-  inv := (translate (suRep n) Λ k⁻¹).toLinearMap
+    (Module.End ℂ (polynomialAlgebra (specialUnitaryHom n) E))ˣ where
+  val := (translate (specialUnitaryHom n) Λ k).toLinearMap
+  inv := (translate (specialUnitaryHom n) Λ k⁻¹).toLinearMap
   val_inv := LinearMap.ext fun p ↦ by
     change translate _ Λ k (translate _ Λ k⁻¹ p) = p
     rw [← translate_mul, mul_inv_cancel, translate_one]
@@ -514,15 +520,15 @@ def gaugeUnit (k : V → specialUnitaryGroup n ℂ) :
     rfl
 
 theorem translate_entry (k : V → specialUnitaryGroup n ℂ) (o : E × Bool) (P Q : Matrix n n ℂ)
-    (a b : n) : translate (suRep n) Λ k (entry o P Q a b) =
-      entry o (P * suRep n (k (if o.2 then Λ.src o.1 else Λ.dst o.1))⁻¹)
-        (suRep n (k (if o.2 then Λ.dst o.1 else Λ.src o.1)) * Q) a b := by
+    (a b : n) : translate (specialUnitaryHom n) Λ k (entry o P Q a b) =
+      entry o (P * specialUnitaryHom n (k (if o.2 then Λ.src o.1 else Λ.dst o.1))⁻¹)
+        (specialUnitaryHom n (k (if o.2 then Λ.dst o.1 else Λ.src o.1)) * Q) a b := by
   refine Subtype.ext (funext fun g ↦ ?_)
   change (entry o P Q a b).val _ = _
   rw [entry_apply, entry_apply]
   have : linkVar o (gaugeAct (Λ := Λ) k⁻¹ g) =
-      suRep n (k (if o.2 then Λ.src o.1 else Λ.dst o.1))⁻¹ * linkVar o g *
-        suRep n (k (if o.2 then Λ.dst o.1 else Λ.src o.1)) := by
+      specialUnitaryHom n (k (if o.2 then Λ.src o.1 else Λ.dst o.1))⁻¹ * linkVar o g *
+        specialUnitaryHom n (k (if o.2 then Λ.dst o.1 else Λ.src o.1)) := by
     simp only [linkVar, gaugeAct, Pi.inv_apply, inv_inv]
     cases o.2 <;> simp [mul_assoc]
   rw [this]
@@ -530,17 +536,20 @@ theorem translate_entry (k : V → specialUnitaryGroup n ℂ) (o : E × Bool) (P
 
 /-- The conjugate of a derivation by a gauge transformation. -/
 theorem IsLinkDerivation.conj {e : E} {Z : Matrix n n ℂ × Matrix n n ℂ}
-    {d : Derivation ℂ (polynomialAlgebra (suRep n) E) (polynomialAlgebra (suRep n) E)}
+    {d : Derivation ℂ (polynomialAlgebra (specialUnitaryHom n) E) (polynomialAlgebra
+        (specialUnitaryHom n) E)}
     (h : IsLinkDerivation e Z d) (k : V → specialUnitaryGroup n ℂ) :
     ∃ d', IsLinkDerivation e
-        (suRep n (k (Λ.src e)) * Z.1 * suRep n (k (Λ.src e))⁻¹,
-          suRep n (k (Λ.dst e)) * Z.2 * suRep n (k (Λ.dst e))⁻¹) d' ∧
-      ∀ p, d' p = translate (suRep n) Λ k (d (translate (suRep n) Λ k⁻¹ p)) := by
-  have hinv : ∀ p, translate (suRep n) Λ k (translate (suRep n) Λ k⁻¹ p) = p := fun p ↦ by
+        (specialUnitaryHom n (k (Λ.src e)) * Z.1 * specialUnitaryHom n (k (Λ.src e))⁻¹,
+          specialUnitaryHom n (k (Λ.dst e)) * Z.2 * specialUnitaryHom n (k (Λ.dst e))⁻¹) d' ∧
+      ∀ p, d' p = translate (specialUnitaryHom n) Λ k (d (translate (specialUnitaryHom n) Λ k⁻¹ p))
+          := by
+  have hinv : ∀ p, translate (specialUnitaryHom n) Λ k (translate (specialUnitaryHom n) Λ k⁻¹ p) = p
+      := fun p ↦ by
     rw [← translate_mul, mul_inv_cancel, translate_one]
     rfl
-  refine ⟨Derivation.mk' ((translate (suRep n) Λ k).toLinearMap ∘ₗ d.toLinearMap ∘ₗ
-    (translate (suRep n) Λ k⁻¹).toLinearMap) fun p q ↦ ?_, fun o a b ↦ ?_, fun _ ↦ rfl⟩
+  refine ⟨Derivation.mk' ((translate (specialUnitaryHom n) Λ k).toLinearMap ∘ₗ d.toLinearMap ∘ₗ
+    (translate (specialUnitaryHom n) Λ k⁻¹).toLinearMap) fun p q ↦ ?_, fun o a b ↦ ?_, fun _ ↦ rfl⟩
   · change translate _ Λ k (d (translate _ Λ k⁻¹ (p * q))) = _
     rw [map_mul, Derivation.leibniz, map_add, smul_eq_mul, smul_eq_mul, map_mul, map_mul, hinv,
       hinv]
@@ -549,7 +558,7 @@ theorem IsLinkDerivation.conj {e : E} {Z : Matrix n n ℂ × Matrix n n ℂ}
     rw [translate_entry, h.apply_entry]
     by_cases ho : o.1 = e
     · rw [ite_eq_left ho, ite_eq_left ho, map_add, translate_entry, translate_entry]
-      have hk : ∀ x, suRep n (k x) * suRep n (k x)⁻¹ = 1 := fun x ↦ by
+      have hk : ∀ x, specialUnitaryHom n (k x) * specialUnitaryHom n (k x)⁻¹ = 1 := fun x ↦ by
         rw [← map_mul, mul_inv_cancel, map_one]
       subst ho
       refine Subtype.ext (funext fun g ↦ ?_)
@@ -562,14 +571,14 @@ theorem IsLinkDerivation.conj {e : E} {Z : Matrix n n ℂ × Matrix n n ℂ}
 /-- **The operators of the pure `SU(N)` gauge theory** on the polynomial wave functions of the
 links: the functions of the links act by multiplication and the electric fields as derivations. -/
 def specialUnitaryFields :
-    ElectricFields (suRep n) Λ (E × Bool)
-      (Module.End ℂ (polynomialAlgebra (suRep n) E)) where
+    ElectricFields (specialUnitaryHom n) Λ (E × Bool)
+      (Module.End ℂ (polynomialAlgebra (specialUnitaryHom n) E)) where
   link := Algebra.lmul ℂ _
   loc f := if f.2 then Λ.src f.1 else Λ.dst f.1
   el f a b := (electricField f a b).toLinearMap
   act k := (conjAlgEquiv ℂ (gaugeUnit Λ k)).toAlgHom
   act_link k p p' h := by
-    have hp : p' = translate (suRep n) Λ k p := Subtype.ext (funext h)
+    have hp : p' = translate (specialUnitaryHom n) Λ k p := Subtype.ext (funext h)
     refine LinearMap.ext fun q ↦ ?_
     change translate _ Λ k (p * translate _ Λ k⁻¹ q) = p' * q
     rw [map_mul, ← hp, ← translate_mul, mul_inv_cancel, translate_one]
@@ -580,11 +589,14 @@ def specialUnitaryFields :
     set x := if s then Λ.src e else Λ.dst e with hx
     have hsum : IsLinkDerivation e _ _ := .sum Finset.univ fun c ↦ .sum Finset.univ fun d ↦
       (isLinkDerivation_electricField (e, s) c d).smul
-        (suRep n (k x)⁻¹ a c * suRep n (k x) d b)
-    have hZ : (∑ c, ∑ d, (suRep n (k x)⁻¹ a c * suRep n (k x) d b) • fieldMatrix s c d) =
-        (suRep n (k (Λ.src e)) * (fieldMatrix s a b).1 * suRep n (k (Λ.src e))⁻¹,
-          suRep n (k (Λ.dst e)) * (fieldMatrix s a b).2 * suRep n (k (Λ.dst e))⁻¹) := by
-      have hk := conj_slUnit (k := suRep n (k x)) (k' := suRep n (k x)⁻¹)
+        (specialUnitaryHom n (k x)⁻¹ a c * specialUnitaryHom n (k x) d b)
+    have hZ : (∑ c, ∑ d, (specialUnitaryHom n (k x)⁻¹ a c * specialUnitaryHom n (k x) d b) •
+        fieldMatrix s c d) =
+        (specialUnitaryHom n (k (Λ.src e)) * (fieldMatrix s a b).1 * specialUnitaryHom n (k (Λ.src
+            e))⁻¹,
+          specialUnitaryHom n (k (Λ.dst e)) * (fieldMatrix s a b).2 * specialUnitaryHom n (k (Λ.dst
+              e))⁻¹) := by
+      have hk := conj_slUnit (k := specialUnitaryHom n (k x)) (k' := specialUnitaryHom n (k x)⁻¹)
         (by rw [← map_mul, mul_inv_cancel, map_one]) a b
       rw [hx] at hk ⊢
       cases s <;> refine Prod.ext ?_ ?_ <;>
@@ -596,8 +608,9 @@ def specialUnitaryFields :
     refine LinearMap.ext fun p ↦ ?_
     refine (h p).symm.trans ?_
     rw [hd]
-    let ev : Derivation ℂ (polynomialAlgebra (suRep n) E) (polynomialAlgebra (suRep n) E) →ₗ[ℂ]
-        polynomialAlgebra (suRep n) E :=
+    let ev : Derivation ℂ (polynomialAlgebra (specialUnitaryHom n) E) (polynomialAlgebra
+        (specialUnitaryHom n) E) →ₗ[ℂ]
+        polynomialAlgebra (specialUnitaryHom n) E :=
       { toFun := fun d ↦ d p
         map_add' := fun _ _ ↦ rfl
         map_smul' := fun _ _ ↦ rfl }
@@ -618,8 +631,9 @@ def specialUnitaryFields :
       · rw [IsLinkDerivation.lie_of_ne he (isLinkDerivation_electricField f a b)
           (isLinkDerivation_electricField f' a' b')]
         exact zero_mem _
-    let ι : Derivation ℂ (polynomialAlgebra (suRep n) E) (polynomialAlgebra (suRep n) E) →ₗ[ℂ]
-        Module.End ℂ (polynomialAlgebra (suRep n) E) :=
+    let ι : Derivation ℂ (polynomialAlgebra (specialUnitaryHom n) E) (polynomialAlgebra
+        (specialUnitaryHom n) E) →ₗ[ℂ]
+        Module.End ℂ (polynomialAlgebra (specialUnitaryHom n) E) :=
       { toFun := fun d ↦ d.toLinearMap
         map_add' := fun _ _ ↦ rfl
         map_smul' := fun _ _ ↦ rfl }
@@ -631,10 +645,10 @@ def specialUnitaryFields :
 electric fields that commute with the gauge transformations are the polynomials in the Wilson
 loops with insertions of electric fields.** -/
 theorem commute_gaugeUnit_iff_mem_insertionAlgebra
-    {X : Module.End ℂ (polynomialAlgebra (suRep n) E)}
+    {X : Module.End ℂ (polynomialAlgebra (specialUnitaryHom n) E)}
     (hX : X ∈ (specialUnitaryFields (n := n) Λ).operatorAlgebra) :
     (∀ k : V → specialUnitaryGroup n ℂ,
-        Commute (gaugeUnit Λ k : Module.End ℂ (polynomialAlgebra (suRep n) E)) X) ↔
+        Commute (gaugeUnit Λ k : Module.End ℂ (polynomialAlgebra (specialUnitaryHom n) E)) X) ↔
       X ∈ (specialUnitaryFields (n := n) Λ).insertionAlgebra := by
   rw [ElectricFields.mem_insertionAlgebra_iff _ continuous_subtypeVal
     (fun U hU ↦ ⟨⟨U, hU⟩, rfl⟩), and_iff_right hX]

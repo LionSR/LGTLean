@@ -24,32 +24,32 @@ namespace LGT.Ising.Boundary
 variable {V E : Type*} [Fintype V] [DecidableEq V] [Fintype E]
   {src dst : E → V} {t : E → ℝ} {C h : ℝ}
 
-local notation "φ" => fun (x : ℝ) (_ : V) (s : ℤˣ) ↦ Real.exp (x * Ising.val s)
+local notation "φ" => fun (x : ℝ) (_ : V) (s : ℤˣ) ↦ Real.exp (x * Ising.sgnR s)
 local notation "W" => fun x ↦ fieldWeight src dst t ((φ) x)
 local notation "Z" => fun x ↦ ∑ σ, (W) x σ
-local notation "m" => fun x v ↦ fieldMean src dst t ((φ) x) (fun σ ↦ Ising.val (σ v))
+local notation "m" => fun x v ↦ fieldMean src dst t ((φ) x) (fun σ ↦ Ising.sgnR (σ v))
 local notation "K" => fun x v u ↦ fieldMean src dst t ((φ) x)
-  (fun σ ↦ Ising.val (σ v) * Ising.val (σ u)) - (m) x v * (m) x u
+  (fun σ ↦ Ising.sgnR (σ v) * Ising.sgnR (σ u)) - (m) x v * (m) x u
 
 omit [DecidableEq V] in
 private theorem deriv_weight (x : ℝ) (σ : V → ℤˣ) :
-    HasDerivAt (fun y ↦ (W) y σ) ((∑ v, Ising.val (σ v)) * (W) x σ) x := by
+    HasDerivAt (fun y ↦ (W) y σ) ((∑ v, Ising.sgnR (σ v)) * (W) x σ) x := by
   classical
-  have he (y) : (W) y σ = weight src dst t σ * Real.exp (y * ∑ v, Ising.val (σ v)) := by
+  have he (y) : (W) y σ = weight src dst t σ * Real.exp (y * ∑ v, Ising.sgnR (σ v)) := by
     simp only [fieldWeight,weight_apply,mul_sum,Real.exp_sum]
     congr 1
     exact prod_congr rfl fun e _ ↦ by rw [bond_apply]; rfl
   simp only [he]
-  convert (((hasDerivAt_id' x).mul_const (∑ v, Ising.val (σ v))).exp.const_mul
+  convert (((hasDerivAt_id' x).mul_const (∑ v, Ising.sgnR (σ v))).exp.const_mul
     (weight src dst t σ)) using 1
   ring
 
 private theorem deriv_partition (x : ℝ) :
-    HasDerivAt (Z) (∑ σ, (∑ v, Ising.val (σ v)) * (W) x σ) x :=
+    HasDerivAt (Z) (∑ σ, (∑ v, Ising.sgnR (σ v)) * (W) x σ) x :=
   HasDerivAt.fun_sum fun _ _ ↦ deriv_weight _ _
 
 private theorem spin_sum (x : ℝ) :
-    ∑ v, (m) x v = (∑ σ, (∑ v, Ising.val (σ v)) * (W) x σ) / (Z) x := by
+    ∑ v, (m) x v = (∑ σ, (∑ v, Ising.sgnR (σ v)) * (W) x σ) / (Z) x := by
   simp only [fieldMean,← sum_div]
   rw [sum_comm]
   simp only [sum_mul]
@@ -72,23 +72,23 @@ private theorem deriv_spin (x : ℝ) (v : V) :
     HasDerivAt (fun y ↦ (m) y v) (∑ u, (K) x v u) x := by
   have hz : (Z) x ≠ 0 := (partition_pos (src := src) (dst := dst) ht ht₁ _).ne'
   have he : ∑ u, (K) x v u =
-      (∑ σ, Ising.val (σ v) * ((∑ u, Ising.val (σ u)) * (W) x σ)) / (Z) x -
-      (m) x v * ((∑ σ, (∑ u, Ising.val (σ u)) * (W) x σ) / (Z) x) := by
+      (∑ σ, Ising.sgnR (σ v) * ((∑ u, Ising.sgnR (σ u)) * (W) x σ)) / (Z) x -
+      (m) x v * ((∑ σ, (∑ u, Ising.sgnR (σ u)) * (W) x σ) / (Z) x) := by
     rw [sum_sub_distrib,← mul_sum,spin_sum]
     congr 1
     simp only [fieldMean,← sum_div]
     rw [sum_comm]
     simp only [sum_mul,mul_sum,mul_assoc]
   rw [he]
-  have h₁ : HasDerivAt (fun y ↦ ∑ σ, Ising.val (σ v) * (W) y σ)
-      (∑ σ, Ising.val (σ v) * ((∑ u, Ising.val (σ u)) * (W) x σ)) x :=
+  have h₁ : HasDerivAt (fun y ↦ ∑ σ, Ising.sgnR (σ v) * (W) y σ)
+      (∑ σ, Ising.sgnR (σ v) * ((∑ u, Ising.sgnR (σ u)) * (W) x σ)) x :=
     HasDerivAt.fun_sum fun σ _ ↦ (deriv_weight x σ).const_mul _
   convert h₁.fun_div (deriv_partition x) hz using 1
   · rfl
   have hk (a b c d : ℝ) (hd : d ≠ 0) : a / d - b / d * (c / d) =
       (a * d - b * c) / d ^ 2 := by
     field_simp
-  exact hk _ (∑ σ, Ising.val (σ v) * (W) x σ) _ _ hz
+  exact hk _ (∑ σ, Ising.sgnR (σ v) * (W) x σ) _ _ hz
 
 private theorem spin_le (hcov : ∀ x : ℝ, ∀ v, ∑ u, (K) x v u ≤ C) (hh : 0 < h) (v : V) :
     (m) h v ≤ C * h := by

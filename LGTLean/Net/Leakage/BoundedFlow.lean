@@ -174,13 +174,6 @@ section ExtendL2
 
 variable {κ M : Type*} [AddCommGroup M] [Module ℂ M] {b : Module.Basis κ ℂ M}
 
-theorem extendL2_sum {ι : Type*} (s : Finset ι) {A : ι → Module.End ℂ M} {C : ι → ℝ}
-    (h : ∀ i ∈ s, IsL2Bounded b (A i) (C i)) :
-    extendL2 b (∑ i ∈ s, A i) = ∑ i ∈ s, extendL2 b (A i) :=
-  extendL2_eq_of_toL2 (IsL2Bounded.sum s h) fun x ↦ by
-    rw [_root_.sum_apply, LinearMap.sum_apply, map_sum]
-    exact Finset.sum_congr rfl fun i hi ↦ extendL2_toL2 (h i hi) x
-
 /-- The extension of `P A P` is the compression of the extension of `A`. -/
 theorem extendL2_cutoff {A : Module.End ℂ M} {C : ℝ} (hC : 0 ≤ C) (hA : IsL2Bounded b A C)
     (p : κ → Prop) [DecidablePred p] : extendL2 b (cutoffEnd b p * A * cutoffEnd b p) =

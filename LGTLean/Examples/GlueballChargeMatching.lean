@@ -41,16 +41,16 @@ variable {N : ℕ} [MeasurableSpace (specialUnitaryGroup (Fin N) ℂ)]
       T b ev o (fundamentalCasimir (Fin N))}
     {a x θ K g : ℝ} {m : ℕ}
     {Ψ : Fin (m + 1) → ConfigL2 ((Fin D → ZMod L) × Fin D) κ} {E : Fin (m + 1) → ℝ}
-    {Φ : (Fin D → ZMod L) × Directions D × Bool → ConfigL2 ((Fin D → ZMod L) × Fin D) κ}
-    {t : Matrix ((Fin D → ZMod L) × Directions D × Bool)
-      ((Fin D → ZMod L) × Directions D × Bool) ℂ} {lam : (Fin D → ZMod L) → ℂ}
+    {Φ : (Fin D → ZMod L) × Plane D × Bool → ConfigL2 ((Fin D → ZMod L) × Fin D) κ}
+    {t : Matrix ((Fin D → ZMod L) × Plane D × Bool)
+      ((Fin D → ZMod L) × Plane D × Bool) ℂ} {lam : (Fin D → ZMod L) → ℂ}
 
 variable {U : ConfigL2 ((Fin D → ZMod L) × Fin D) κ →L[ℂ]
     ConfigL2 ((Fin D → ZMod L) × Fin D) κ}
 
 theorem IsLinkBasis.IsCovariantBand.hopping_charge (hT : IsColourBasis T)
     (h : hb.IsCovariantBand Prod.fst Prod.snd (fun _ ↦ -(x : ℂ)) a θ K g Ψ E Φ t lam)
-    (hN : 3 ≤ N) (hL : 5 ≤ L) (ha : 0 < a) (i j : (Fin D → ZMod L) × Directions D × Bool) :
+    (hN : 3 ≤ N) (hL : 5 ≤ L) (ha : 0 < a) (i j : (Fin D → ZMod L) × Plane D × Bool) :
     ‖t i j - (if i = j then ((E 0 + 4 * a * fundamentalCasimir (Fin N) : ℝ) : ℂ) else 0) -
         orientedCorrection N a (fun _ ↦ -(x : ℂ)) ((i.1, i.2.1), i.2.2)
           ((j.1, j.2.1), j.2.2)‖ ≤
@@ -72,12 +72,12 @@ theorem IsLinkBasis.IsCovariantBand.sum_hopping_charge (hT : IsColourBasis T)
     (h : hb.IsCovariantBand Prod.fst Prod.snd (fun _ ↦ -(x : ℂ)) a θ K g Ψ E Φ t lam)
     (hN : 3 ≤ N) (hL : 5 ≤ L) (ha : 0 < a) (hθ : 0 < θ) (hK : 0 < K)
     (i : PlaquetteIndex L D × Bool) :
-    let f : PlaquetteIndex L D × Bool ≃ (Fin D → ZMod L) × Directions D × Bool :=
+    let f : PlaquetteIndex L D × Bool ≃ (Fin D → ZMod L) × Plane D × Bool :=
       Equiv.prodAssoc _ _ _
     ∑ j, ‖(t.submatrix f f) i j -
         (if i = j then ((E 0 + 4 * a * fundamentalCasimir (Fin N) : ℝ) : ℂ) else 0) -
         orientedCorrection N a (fun _ ↦ -(x : ℂ)) i j‖ ≤
-      K * (θ ^ 3 / a ^ 2) * plaquetteSum D (Fintype.card (Directions D × Bool)) := by
+      K * (θ ^ 3 / a ^ 2) * plaquetteSum D (Fintype.card (Plane D × Bool)) := by
   have : Fact (1 < L) := ⟨by omega⟩
   intro f
   refine le_trans (b := ∑ j, K * (θ ^ 3 / a ^ 2) *
@@ -88,7 +88,7 @@ theorem IsLinkBasis.IsCovariantBand.sum_hopping_charge (hT : IsColourBasis T)
     exact hj
   · rw [← Finset.mul_sum]
     apply mul_le_mul_of_nonneg_left _ (by positivity)
-    refine le_trans ?_ (sum_exp_dist_plaquette_le (Q := Directions D × Bool) (f i).1)
+    refine le_trans ?_ (sum_exp_dist_plaquette_le (Q := Plane D × Bool) (f i).1)
     rw [← f.sum_comp]
     refine Finset.sum_le_sum fun j _ ↦ Real.exp_le_exp.2 ?_
     ring_nf
@@ -111,18 +111,18 @@ theorem IsLinkBasis.IsCovariantBand.charge_matching (hT : IsColourBasis T)
       (∀ i, U (V i) = (bandSign i.2 : ℂ) • V i) ∧
       ∀ i, |τ i - (E 0 + 4 * a * fundamentalCasimir (Fin N)) -
         chargeShifts (by omega : 3 ≤ L) N D a x i.2 i.1| ≤
-          K * (θ ^ 3 / a ^ 2) * plaquetteSum D (Fintype.card (Directions D × Bool)) := by
+          K * (θ ^ 3 / a ^ 2) * plaquetteSum D (Fintype.card (Plane D × Bool)) := by
   classical
   have := isOpenPosMeasure_of_mulLeftInvariant_of_compact (μ := μ)
-  let f : PlaquetteIndex L D × Bool ≃ (Fin D → ZMod L) × Directions D × Bool :=
+  let f : PlaquetteIndex L D × Bool ≃ (Fin D → ZMod L) × Plane D × Bool :=
     Equiv.prodAssoc _ _ _
   have hL' : 3 ≤ L := by omega
   let A := orientedCorrection (L := L) (D := D) N a (fun _ ↦ -(x : ℂ))
   have hA (r : Bool) : (parityMatrix A r).IsHermitian :=
     isHermitian_parityMatrix (isHermitian_orientedCorrection _ _ _)
       (orientedCorrection_flip hL' N a x) r
-  have hs := one_le_plaquetteSum D (Fintype.card (Directions D × Bool))
-  let η := K * (θ ^ 3 / a ^ 2) * plaquetteSum D (Fintype.card (Directions D × Bool))
+  have hs := one_le_plaquetteSum D (Fintype.card (Plane D × Bool))
+  let η := K * (θ ^ 3 / a ^ 2) * plaquetteSum D (Fintype.card (Plane D × Bool))
   obtain ⟨V, τ, hV, hspan, hτ, hc, he⟩ := exists_matching_parity_states (Φ := Φ ∘ f)
     (t := t.submatrix f f) (d := fun y : (Fin D → ZMod L) × Fin D → κ ↦ ∑ e, a * ev (y e))
     (B := ∑ p : PlaquetteIndex L D,

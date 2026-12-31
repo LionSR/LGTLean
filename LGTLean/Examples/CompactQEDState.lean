@@ -40,13 +40,15 @@ variable {L : ℕ} [NeZero L]
 /-! ### The squared modes of a height class -/
 
 theorem mode_add_const (x : ZMod L × ZMod L → ℂ) (a : ℂ) {k : ZMod L × ZMod L} (hk : k ≠ 0) :
-    mode (fun p ↦ x p + a) k = mode x k := by
-  simp only [mode, mul_add, sum_add_distrib, ← sum_mul, sum_wave_right, ite_eq_right hk, zero_mul,
+    SquareTorus.fourier (fun p ↦ x p + a) k = SquareTorus.fourier x k := by
+  simp only [SquareTorus.fourier, mul_add, sum_add_distrib, ← sum_mul, sum_wave_right, ite_eq_right
+      hk, zero_mul,
     add_zero]
 
 /-- The squared modes `|(n + ε)_k|²`, `k ≠ 0`, of a height class. -/
 def heightWeight (ε : ZMod L × ZMod L → ℝ) (k : Momentum L) : Heights L ℤ → ℝ :=
-  Quotient.lift (fun n : ZMod L × ZMod L → ℤ ↦ ‖mode (fun p ↦ (n p : ℂ) + ε p) k‖ ^ 2) (by
+  Quotient.lift
+    (fun n : ZMod L × ZMod L → ℤ ↦ ‖SquareTorus.fourier (fun p ↦ (n p : ℂ) + ε p) k‖ ^ 2) (by
     intro n m h
     obtain ⟨a, ha⟩ := QuotientAddGroup.leftRel_apply.mp h
     have h1 : ∀ p, m p = n p + a := fun p ↦ by
@@ -58,11 +60,12 @@ def heightWeight (ε : ZMod L × ZMod L → ℝ) (k : Momentum L) : Heights L �
       rw [h1]
       push_cast
       ring
-    change ‖mode (fun p ↦ (n p : ℂ) + ε p) k‖ ^ 2 = ‖mode (fun p ↦ (m p : ℂ) + ε p) k‖ ^ 2
+    change ‖SquareTorus.fourier (fun p ↦ (n p : ℂ) + ε p) k‖ ^ 2 = ‖SquareTorus.fourier (fun p ↦ (m
+        p : ℂ) + ε p) k‖ ^ 2
     rw [h2, mode_add_const _ _ k.property])
 
 theorem heightWeight_mk (ε : ZMod L × ZMod L → ℝ) (k : Momentum L) (n : ZMod L × ZMod L → ℤ) :
-    heightWeight ε k (Heights.mk n) = ‖mode (fun p ↦ (n p : ℂ) + ε p) k‖ ^ 2 :=
+    heightWeight ε k (Heights.mk n) = ‖SquareTorus.fourier (fun p ↦ (n p : ℂ) + ε p) k‖ ^ 2 :=
   rfl
 
 theorem heightWeight_nonneg (ε : ZMod L × ZMod L → ℝ) (k : Momentum L) (q : Heights L ℤ) :
@@ -95,10 +98,10 @@ def heightsEquiv : Based (0 : ZMod L × ZMod L) ≃ Heights L ℤ :=
 theorem heightWeight_heightsEquiv (ε : ZMod L × ZMod L → ℝ) (k : Momentum L)
     (M : Based (0 : ZMod L × ZMod L)) :
     heightWeight ε k (heightsEquiv M) = dualModeWeight ε k M := by
-  change ‖mode (fun p ↦ (((-(M : ZMod L × ZMod L → ℤ)) p : ℤ) : ℂ) + ε p) k‖ ^ 2 = _
-  have h : mode (fun p ↦ (((-(M : ZMod L × ZMod L → ℤ)) p : ℤ) : ℂ) + ε p) k =
-      -mode (fun p ↦ ((M : ZMod L × ZMod L → ℤ) p : ℂ) - ε p) k := by
-    simp only [mode, ← mul_neg, ← sum_neg_distrib]
+  change ‖SquareTorus.fourier (fun p ↦ (((-(M : ZMod L × ZMod L → ℤ)) p : ℤ) : ℂ) + ε p) k‖ ^ 2 = _
+  have h : SquareTorus.fourier (fun p ↦ (((-(M : ZMod L × ZMod L → ℤ)) p : ℤ) : ℂ) + ε p) k =
+      -SquareTorus.fourier (fun p ↦ ((M : ZMod L × ZMod L → ℤ) p : ℂ) - ε p) k := by
+    simp only [SquareTorus.fourier, ← mul_neg, ← sum_neg_distrib]
     refine congrArg _ (sum_congr rfl fun p _ ↦ ?_)
     rw [Pi.neg_apply]
     push_cast
@@ -341,9 +344,10 @@ theorem dual_eq_gram (ε : ZMod L × ZMod L → ℝ) (k k' : Momentum L) :
   have e2 : meanSq g h ε k' = _ := electricMean_norm_mode_sq hγ hp ε k'.property
   have e3 : meanSqMul g h ε k k' = _ :=
     electricMean_norm_mode_sq_mul hγ hp ε k.property k'.property
-  have e4 : (dualMean (total g h) ε fun M ↦ ‖mode (fun p ↦ (M p : ℂ) - ε p) k‖ ^ 2) =
+  have e4 : (dualMean (total g h) ε fun M ↦ ‖SquareTorus.fourier (fun p ↦ (M p : ℂ) - ε p) k‖ ^ 2) =
     dualSq (total g h) ε k := rfl
-  have e5 : (dualMean (total g h) ε fun M ↦ ‖mode (fun p ↦ (M p : ℂ) - ε p) k'‖ ^ 2) =
+  have e5 : (dualMean (total g h) ε fun M ↦ ‖SquareTorus.fourier (fun p ↦ (M p : ℂ) - ε p) k'‖ ^ 2)
+      =
     dualSq (total g h) ε k' := rfl
   rw [e4] at e1
   rw [e5] at e2
@@ -458,28 +462,32 @@ theorem exists_isHalfSystem :
   exact Quotient.sound h
 
 theorem mode_single (q k : ZMod L × ZMod L) :
-    mode (fun p ↦ ((Pi.single q 1 : ZMod L × ZMod L → ℤ) p : ℂ)) k = (L : ℂ)⁻¹ * wave k q := by
-  simp [mode, Pi.single_apply]
+    SquareTorus.fourier (fun p ↦ ((Pi.single q 1 : ZMod L × ZMod L → ℤ) p : ℂ)) k =
+        (L : ℂ)⁻¹ * wave k q := by
+  simp [SquareTorus.fourier, Pi.single_apply]
 
 /-- A linear combination of the squared modes that is constant on the integer vectors is zero. -/
 theorem eq_zero_of_sum_mul_norm_mode_sq_eq {ι : Type*} [Fintype ι] {ρ : ι → Momentum L}
     (hρ : IsHalfSystem ρ) (ε : ZMod L × ZMod L → ℝ) {d : ι → ℂ} {β : ℂ}
     (hd : ∀ n : ZMod L × ZMod L → ℤ,
-      ∑ i, d i * ((‖mode (fun p ↦ (n p : ℂ) + ε p) (ρ i)‖ ^ 2 : ℝ) : ℂ) = β) : d = 0 := by
+      ∑ i, d i * ((‖SquareTorus.fourier (fun p ↦ (n p : ℂ) + ε p) (ρ i)‖ ^ 2 : ℝ) : ℂ) = β) : d = 0
+          := by
   classical
   have hL : (L : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (NeZero.ne L)
   have h1 : ∀ q : ZMod L × ZMod L,
       ∑ i, d i * (wave (ρ i).val q + conj (wave (ρ i).val q)) = 0 := fun q ↦ by
     let u : ZMod L × ZMod L → ℤ := Pi.single 0 1
     let v : ZMod L × ZMod L → ℤ := Pi.single q 1
-    have h2 : ∀ i, d i * ((‖mode (fun p ↦ ((u + v) p : ℂ) + ε p) (ρ i)‖ ^ 2 : ℝ) : ℂ) -
-        d i * ((‖mode (fun p ↦ (u p : ℂ) + ε p) (ρ i)‖ ^ 2 : ℝ) : ℂ) -
-        d i * ((‖mode (fun p ↦ (v p : ℂ) + ε p) (ρ i)‖ ^ 2 : ℝ) : ℂ) +
-        d i * ((‖mode (fun p ↦ (((0 : ZMod L × ZMod L → ℤ) p : ℤ) : ℂ) + ε p) (ρ i)‖ ^ 2 : ℝ) : ℂ) =
+    have h2 : ∀ i, d i * ((‖SquareTorus.fourier (fun p ↦ ((u + v) p : ℂ) + ε p) (ρ i)‖ ^ 2 : ℝ) : ℂ)
+        -
+        d i * ((‖SquareTorus.fourier (fun p ↦ (u p : ℂ) + ε p) (ρ i)‖ ^ 2 : ℝ) : ℂ) -
+        d i * ((‖SquareTorus.fourier (fun p ↦ (v p : ℂ) + ε p) (ρ i)‖ ^ 2 : ℝ) : ℂ) +
+        d i * ((‖SquareTorus.fourier (fun p ↦ (((0 : ZMod L × ZMod L → ℤ) p : ℤ) : ℂ) + ε p) (ρ i)‖
+            ^ 2 : ℝ) : ℂ) =
         ((L : ℂ) ^ 2)⁻¹ * (d i * (wave (ρ i).val q + conj (wave (ρ i).val q))) := fun i ↦ by
-      have ma : ∀ x y : ZMod L × ZMod L → ℂ, mode (fun p ↦ x p + y p) (ρ i) =
-          mode x (ρ i) + mode y (ρ i) := fun x y ↦ by
-        simp only [mode, mul_add, sum_add_distrib]
+      have ma : ∀ x y : ZMod L × ZMod L → ℂ, SquareTorus.fourier (fun p ↦ x p + y p) (ρ i) =
+          SquareTorus.fourier x (ρ i) + SquareTorus.fourier y (ρ i) := fun x y ↦ by
+        simp only [SquareTorus.fourier, mul_add, sum_add_distrib]
       have e1 : (fun p ↦ (((u + v) p : ℤ) : ℂ) + ε p) =
           fun p ↦ (fun p ↦ (u p : ℂ) + v p) p + ε p := by
         funext p
@@ -487,7 +495,8 @@ theorem eq_zero_of_sum_mul_norm_mode_sq_eq {ι : Type*} [Fintype ι] {ρ : ι �
       rw [e1, ma _ fun p ↦ (ε p : ℂ), ma _ fun p ↦ (ε p : ℂ), ma _ fun p ↦ (ε p : ℂ),
         ma _ fun p ↦ (ε p : ℂ), ma (fun p ↦ (u p : ℂ)) fun p ↦ (v p : ℂ), mode_single, mode_single,
         wave_zero_right]
-      have e2 : mode (fun p ↦ (((0 : ZMod L × ZMod L → ℤ) p : ℤ) : ℂ)) (ρ i) = 0 := by simp [mode]
+      have e2 : SquareTorus.fourier (fun p ↦ (((0 : ZMod L × ZMod L → ℤ) p : ℤ) : ℂ)) (ρ i) = 0 :=
+          by simp [SquareTorus.fourier]
       rw [e2]
       simp only [← normSq_eq_norm_sq, ← mul_conj, map_add, map_mul, map_inv₀, map_natCast, map_one,
         map_zero]

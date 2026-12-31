@@ -53,7 +53,7 @@ theorem blochThree_diagonal (D : ℕ) (a β t : ℝ) :
     affineGram_pair_constant _ _ _ (1 - Complex.exp (Complex.I * t)), hp, hm]
   simp only [pairOperator, pairEven,
     diagonalModelThree, pairIncidence, pairOdd, Complex.ofReal_zero]
-  rw [show (Matrix.of (fun _ _ ↦ (0 : ℂ)) : Matrix (Directions D) (Directions D) ℂ) = 0 from rfl,
+  rw [show (Matrix.of (fun _ _ ↦ (0 : ℂ)) : Matrix (Plane D) (Plane D) ℂ) = 0 from rfl,
     add_zero]
 
 /-- Rate of increase per unit of `1 - cos(t)`, in model units. -/

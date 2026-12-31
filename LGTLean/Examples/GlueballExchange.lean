@@ -276,8 +276,8 @@ theorem no_vector_fixed_specialUnitary {N : ℕ} (hN : 2 ≤ N) :
 omit hT [DecidableEq ι'] in
 /-- The first order is confined to each square. For translation-invariant
 couplings, the matrix at one position is repeated at every other position. -/
-theorem IsLinkBasis.firstForm_at_origin (hN : 3 ≤ N) (hL : 3 ≤ L) (β : Directions D → ℂ)
-    (x y : Fin D → ZMod L) (i j : Directions D × Bool) :
+theorem IsLinkBasis.firstForm_at_origin (hN : 3 ≤ N) (hL : 3 ≤ L) (β : Plane D → ℂ)
+    (x y : Fin D → ZMod L) (i j : Plane D × Bool) :
     let B := ∑ p : PlaquetteIndex L D,
       hb.magneticOperator (β p.2) (hypercubicSquares L D p).2.steps
     firstForm B (fun _ ↦ o) (hb.orientedSquare ((x, i.1), i.2))

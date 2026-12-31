@@ -41,9 +41,9 @@ theorem exists_glueball_edge_count_three (μ : Measure (specialUnitaryGroup (Fin
       ∀ {a x : ℝ}, 0 < a → 0 < x → x ≤ x₀ * a →
         ∃ (hs : IsUniformStrongCoupling (Fintype.card (Fin 3)) D
           (fundamentalCasimir (Fin 3)) a (-(x : ℂ)) (1 / 2))
-          (M : (Fin D → ℂ) → Matrix (Directions D × Bool) (Directions D × Bool) ℂ)
+          (M : (Fin D → ℂ) → Matrix (Plane D × Bool) (Plane D × Bool) ℂ)
           (E : (Fin D → ℝ) → ℝ)
-          (F : (Fin D → ℝ) → Fin (Fintype.card (Directions D × Bool)) → ℝ),
+          (F : (Fin D → ℝ) → Fin (Fintype.card (Plane D × Bool)) → ℝ),
           hb.IsInfiniteBlochMatrix Prod.fst Prod.snd (-(x : ℂ)) a x K g (blochConstant K D) M ∧
           (∀ k : Fin D → ℝ, ∀ z ∈ spectrum ℂ (M fun μ ↦ k μ), z.im = 0 ∧
             ‖z - ((4 * a * fundamentalCasimir (Fin 3) : ℝ) : ℂ)‖ ≤

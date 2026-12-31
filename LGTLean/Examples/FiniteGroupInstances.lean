@@ -122,9 +122,6 @@ section Quaternion
 def quaternionDiag (i : ZMod (2 * 2)) : Matrix (Fin 2) (Fin 2) ℂ :=
   !![Complex.I ^ i.val, 0; 0, (-Complex.I) ^ i.val]
 
-/-- The matrix of `x`. -/
-def quaternionFlip : Matrix (Fin 2) (Fin 2) ℂ := !![0, -1; 1, 0]
-
 theorem quaternionDiag_mul (i j : ZMod (2 * 2)) :
     quaternionDiag i * quaternionDiag j = quaternionDiag (i + j) := by
   have h1 : ∀ z : ℂ, z ^ 4 = 1 → z ^ i.val * z ^ j.val = z ^ (i + j).val := fun z hz ↦ by
@@ -137,13 +134,13 @@ theorem quaternionDiag_mul (i j : ZMod (2 * 2)) :
 theorem quaternionDiag_zero : quaternionDiag 0 = 1 := by
   simp [quaternionDiag, Matrix.one_fin_two]
 
-theorem quaternionFlip_mul_self : quaternionFlip * quaternionFlip = quaternionDiag 2 := by
+theorem quaternionFlip_mul_self : SU2Irreps.weyl * SU2Irreps.weyl = quaternionDiag 2 := by
   have h1 : (2 : ZMod (2 * 2)).val = 2 := rfl
   have h2 : (-Complex.I) ^ 2 = -1 := by rw [neg_sq, Complex.I_sq]
-  simp [quaternionFlip, quaternionDiag, h1, h2]
+  simp [SU2Irreps.weyl, quaternionDiag, h1, h2]
 
 theorem quaternionDiag_mul_flip (i : ZMod (2 * 2)) :
-    quaternionDiag i * quaternionFlip = quaternionFlip * quaternionDiag (-i) := by
+    quaternionDiag i * SU2Irreps.weyl = SU2Irreps.weyl * quaternionDiag (-i) := by
   have h1 : Complex.I ^ i.val * (-Complex.I) ^ i.val = 1 := by
     rw [← mul_pow, mul_neg, Complex.I_mul_I, neg_neg, one_pow]
   have h2 : quaternionDiag (-i) * quaternionDiag i = 1 := by
@@ -159,26 +156,26 @@ theorem quaternionDiag_mul_flip (i : ZMod (2 * 2)) :
           rw [← Matrix.mul_assoc, h3, Matrix.one_mul]
       _ = _ := by rw [h5, Matrix.mul_one]
   rw [h6]
-  simp [quaternionDiag, quaternionFlip]
+  simp [quaternionDiag, SU2Irreps.weyl]
 
 /-- **The two-dimensional representation of `Q₈`.** -/
 def quaternionRep : QuaternionGroup 2 →* Matrix (Fin 2) (Fin 2) ℂ where
   toFun
     | .a i => quaternionDiag i
-    | .xa i => quaternionFlip * quaternionDiag i
+    | .xa i => SU2Irreps.weyl * quaternionDiag i
   map_one' := quaternionDiag_zero
   map_mul' g h := by
     rcases g with i | i <;> rcases h with j | j
     · exact (quaternionDiag_mul i j).symm
-    · change quaternionFlip * quaternionDiag (j - i) = _
-      change _ = quaternionDiag i * (quaternionFlip * quaternionDiag j)
+    · change SU2Irreps.weyl * quaternionDiag (j - i) = _
+      change _ = quaternionDiag i * (SU2Irreps.weyl * quaternionDiag j)
       rw [← Matrix.mul_assoc, quaternionDiag_mul_flip, Matrix.mul_assoc, quaternionDiag_mul,
         neg_add_eq_sub]
-    · change quaternionFlip * quaternionDiag (i + j) =
-        quaternionFlip * quaternionDiag i * quaternionDiag j
+    · change SU2Irreps.weyl * quaternionDiag (i + j) =
+        SU2Irreps.weyl * quaternionDiag i * quaternionDiag j
       rw [Matrix.mul_assoc, quaternionDiag_mul]
     · change quaternionDiag ((2 : ℕ) + j - i) =
-        quaternionFlip * quaternionDiag i * (quaternionFlip * quaternionDiag j)
+        SU2Irreps.weyl * quaternionDiag i * (SU2Irreps.weyl * quaternionDiag j)
       rw [Matrix.mul_assoc, ← Matrix.mul_assoc (quaternionDiag i), quaternionDiag_mul_flip,
         Matrix.mul_assoc, quaternionDiag_mul, ← Matrix.mul_assoc, quaternionFlip_mul_self,
         quaternionDiag_mul]
@@ -198,11 +195,11 @@ theorem quaternionDiag_mem_unitaryGroup (i : ZMod (2 * 2)) :
 
 theorem quaternionRep_mem_unitaryGroup (g : QuaternionGroup 2) :
     quaternionRep g ∈ Matrix.unitaryGroup (Fin 2) ℂ := by
-  have h1 : quaternionFlip ∈ Matrix.unitaryGroup (Fin 2) ℂ := by
+  have h1 : SU2Irreps.weyl ∈ Matrix.unitaryGroup (Fin 2) ℂ := by
     rw [Matrix.mem_unitaryGroup_iff, star_eq_conjTranspose]
     ext a b
     fin_cases a <;> fin_cases b <;>
-      simp [quaternionFlip, Matrix.mul_apply, Fin.sum_univ_two]
+      simp [SU2Irreps.weyl, Matrix.mul_apply, Fin.sum_univ_two]
   rcases g with i | i
   · exact quaternionDiag_mem_unitaryGroup i
   · exact mul_mem h1 (quaternionDiag_mem_unitaryGroup i)
@@ -307,11 +304,11 @@ def HasMagneticDeconfinement {G : Type*} [Group G] [Fintype G] [DecidableEq G] {
       IsFixedEigenbasis (groupBasis (YangMills.noMatterBasis _))
         (gaugeHom (hypercubicTorus L d) (YangMills.noMatter _ D))
         (ksHamiltonian (hypercubicTorus L d) (YangMills.noMatter _ D) (ClassHeat.laplace w) a β
-          (QuantumDouble.hypercubicPlaquettes L d)) φ₀ ω₀ →
+          (hypercubicSquares L d)) φ₀ ω₀ →
       IsFixedEigenbasis (groupBasis fun v ↦ Pi.basisFun ℂ ((YangMills.pairColour x y v).Index n))
         (gaugeHom (hypercubicTorus L d) (YangMills.quarkPair D x y))
         (ksHamiltonian (hypercubicTorus L d) (YangMills.quarkPair D x y) (ClassHeat.laplace w) a β
-          (QuantumDouble.hypercubicPlaquettes L d)) φ ω →
+          (hypercubicSquares L d)) φ ω →
         0 < ∑ i, Real.exp (-(β₀ * ω₀ i)) ∧
         (Fintype.card n : ℝ) ^ 2 * (1 - ε) * ∑ i, Real.exp (-(β₀ * ω₀ i)) ≤
           ∑ j, Real.exp (-(β₀ * ω j))

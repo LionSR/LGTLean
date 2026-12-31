@@ -62,10 +62,10 @@ theorem card_hypercubicTorus_eq_mul_card_cells {L d ℓ : ℕ} [NeZero L] (hℓ 
 
 /-- There are at most `d²` plaquettes and links for every vertex of the torus. -/
 theorem card_hypercubicTorus_loops_le {L d : ℕ} [NeZero L] :
-    (Fintype.card ((Fin d → ZMod L) × LatticePlane d ⊕ (Fin d → ZMod L) × Fin d) : ℝ) ≤
+    (Fintype.card ((Fin d → ZMod L) × Plane d ⊕ (Fin d → ZMod L) × Fin d) : ℝ) ≤
       (d : ℝ) ^ 2 * Fintype.card (Fin d → ZMod L) := by
   have h1 := Nat.mul_le_mul_left (Fintype.card (Fin d → ZMod L)) (card_latticePlane_add_le d)
-  rw [Fintype.card_sum, Fintype.card_prod (Fin d → ZMod L) (LatticePlane d),
+  rw [Fintype.card_sum, Fintype.card_prod (Fin d → ZMod L) (Plane d),
     Fintype.card_prod (Fin d → ZMod L) (Fin d), Fintype.card_fin, ← mul_add, mul_comm ((d : ℝ) ^ 2)]
   exact_mod_cast h1
 

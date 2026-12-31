@@ -41,9 +41,9 @@ variable {N : ℕ} [MeasurableSpace (specialUnitaryGroup (Fin N) ℂ)]
       T b ev o (fundamentalCasimir (Fin N))}
     {a x K g : ℝ} {m : ℕ}
     {Ψ : Fin (m + 1) → ConfigL2 ((Fin D → ZMod L) × Fin D) κ} {E : Fin (m + 1) → ℝ}
-    {Φ : (Fin D → ZMod L) × Directions D × Bool → ConfigL2 ((Fin D → ZMod L) × Fin D) κ}
-    {t : Matrix ((Fin D → ZMod L) × Directions D × Bool)
-      ((Fin D → ZMod L) × Directions D × Bool) ℂ} {lam : (Fin D → ZMod L) → ℂ}
+    {Φ : (Fin D → ZMod L) × Plane D × Bool → ConfigL2 ((Fin D → ZMod L) × Fin D) κ}
+    {t : Matrix ((Fin D → ZMod L) × Plane D × Bool)
+      ((Fin D → ZMod L) × Plane D × Bool) ℂ} {lam : (Fin D → ZMod L) → ℂ}
 
 /-- Moving from one site to another costs at least two magnetic
 insertions. The first-order estimate therefore bounds the hopping
@@ -51,7 +51,7 @@ itself off the diagonal in position. -/
 theorem IsLinkBasis.IsCovariantBand.norm_hop_le
     (h : hb.IsCovariantBand Prod.fst Prod.snd (fun _ ↦ (x : ℂ)) a |x| K g Ψ E Φ t lam)
     (hN : 3 ≤ N) (hL : 5 ≤ L) {z w : Fin D → ZMod L} (hzw : z ≠ w)
-    (i j : Directions D × Bool) :
+    (i j : Plane D × Bool) :
     ‖t (z, i) (w, j)‖ ≤ K * (x ^ 2 / a) *
       Real.exp (-((hypercubicNeighbours L D).dist z w / 4)) := by
   have he := hb.firstForm_at_origin hN (by omega) (fun _ ↦ (x : ℂ)) z w i j
@@ -66,7 +66,7 @@ end Torus
 
 /-- A coefficient for the upper bound in units of `x² / a`. -/
 def glueballSpeedBound (D : ℕ) (K : ℝ) : ℝ :=
-  Fintype.card (Directions D × Bool) * (8 * D * distanceSum D (1 / 8) * K)
+  Fintype.card (Plane D × Bool) * (8 * D * distanceSum D (1 / 8) * K)
 
 section Band
 
@@ -79,7 +79,7 @@ variable {N D : ℕ} [MeasurableSpace (specialUnitaryGroup (Fin N) ℂ)]
     {o : Σ J, d J × d J}
     {hb : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem
       T b (fun k ↦ C k.1) o (fundamentalCasimir (Fin N))}
-    {a x K g K' : ℝ} {M : (Fin D → ℂ) → Matrix (Directions D × Bool) (Directions D × Bool) ℂ}
+    {a x K g K' : ℝ} {M : (Fin D → ℂ) → Matrix (Plane D × Bool) (Plane D × Bool) ℂ}
 
 /-- **Variation of each ordered energy.** The same constant works
 on the entire Brillouin zone and includes crossings. -/
@@ -87,9 +87,9 @@ theorem IsLinkBasis.HasGlueballMotionOnTori.le_speedBound
     (h : hb.HasGlueballMotionOnTori D a x K g)
     (hM : hb.IsInfiniteBlochMatrix Prod.fst Prod.snd (x : ℂ) a |x| K g K' M)
     (hN : 3 ≤ N) (ha : 0 < a) (hK : 0 < K)
-    {F : (Fin D → ℝ) → Fin (Fintype.card (Directions D × Bool)) → ℝ}
+    {F : (Fin D → ℝ) → Fin (Fintype.card (Plane D × Bool)) → ℝ}
     (hF : IsOrderedBlochSpectrum (fun k : Fin D → ℝ ↦ M fun i ↦ k i) F)
-    (k k' : Fin D → ℝ) (i : Fin (Fintype.card (Directions D × Bool))) :
+    (k k' : Fin D → ℝ) (i : Fin (Fintype.card (Plane D × Bool))) :
     |F k i - F k' i| ≤ glueballSpeedBound D K * (x ^ 2 / a) * dist k k' := by
   let δ := 8 * D * distanceSum D (1 / 8) * (K * (x ^ 2 / a))
   have hd : 0 ≤ δ := by
@@ -97,7 +97,7 @@ theorem IsLinkBasis.HasGlueballMotionOnTori.le_speedBound
     unfold δ
     positivity
   have he : glueballSpeedBound D K * (x ^ 2 / a) * dist k k' =
-      Fintype.card (Directions D × Bool) * (δ * dist k k') := by
+      Fintype.card (Plane D × Bool) * (δ * dist k k') := by
     unfold glueballSpeedBound δ
     ring
   rw [he]

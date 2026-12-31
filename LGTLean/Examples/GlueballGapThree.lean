@@ -51,7 +51,7 @@ theorem IsLinkBasis.IsGlueballBandThree.minimum_three
     (hK : 0 < K) (hθ : 0 < θ) :
     ∃ k, k ≠ 0 ∧ (∀ j, j ≠ 0 → E k ≤ E j) ∧
       |E k - E 0 - massThree D a x| ≤
-        K * (θ ^ 3 / a ^ 2) * plaquetteSum D (Fintype.card (Directions D × Bool)) := by
+        K * (θ ^ 3 / a ^ 2) * plaquetteSum D (Fintype.card (Plane D × Bool)) := by
   exact IsLinkBasis.IsOrientedBand.minimum_of_isLeast h hL hK hθ
     (isLeast_glueballShiftsThree (L := L) hD (by omega) ha hx hxa)
 
@@ -101,8 +101,8 @@ theorem exists_glueball_gap_torus_three [MeasurableSpace (specialUnitaryGroup (F
     specialUnitaryHom_mem specialUnitaryHom_injective R hT
       (hasLinkGap_specialUnitary hT)
   obtain ⟨x₀, K, g, hx, hK, hg, hg', H⟩ := exists_isGlueballBandThree hT hR hb hl D
-  have hN := one_le_plaquetteSum D (Fintype.card (Directions D × Bool))
-  refine ⟨b, C, o, hb, hR, min x₀ 1, K, K * plaquetteSum D (Fintype.card (Directions D × Bool)),
+  have hN := one_le_plaquetteSum D (Fintype.card (Plane D × Bool))
+  refine ⟨b, C, o, hb, hR, min x₀ 1, K, K * plaquetteSum D (Fintype.card (Plane D × Bool)),
     g, by positivity, hK, by positivity, hg, hg', ?_⟩
   intro L _ a x m hL ha hx' hxa hm
   rw [min_mul_of_nonneg _ _ ha.le, one_mul, le_min_iff] at hxa

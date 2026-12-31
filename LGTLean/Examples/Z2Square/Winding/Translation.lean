@@ -17,6 +17,7 @@ translations on the dual spins. We keep track of the sign of the
 displacement in `translate`, which acts by pullback.
 -/
 
+open LGT.SquareTorus (linkTranslation)
 open Finset
 
 noncomputable section

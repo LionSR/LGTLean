@@ -29,7 +29,7 @@ namespace SquareTorus
 
 variable {L : ℕ}
 
-/-- The vertex with the coordinates `(i, j)` relative to `y`. -/
+/-- The vertex `i` steps in the first and `j` in the second direction from `y`. -/
 def pos (y : ZMod L × ZMod L) (i j : ℕ) : ZMod L × ZMod L :=
   (y.1 + i, y.2 + j)
 

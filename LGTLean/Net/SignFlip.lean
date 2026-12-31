@@ -5,6 +5,7 @@ Authors: LGTLean contributors
 -/
 import LGTLean.Net.OnSiteDynamics
 import LGTLean.Net.StatesProjection
+import LGTLean.Net.TraceIntertwiner
 
 /-!
 # Products of `Z` and `X` on infinitely many qubits
@@ -24,6 +25,7 @@ the operator `ManyBody.signFlip G F` is `Π_{e ∈ G} Z_e Π_{e ∈ F} X_e`, for
 This file mentions no gauge theory and belongs in QICLean.
 -/
 
+open Matrix (signOn)
 open Finset LGT
 open scoped InnerProductSpace lp
 
@@ -33,13 +35,10 @@ namespace ManyBody
 
 variable {𝔼 : Type*} [DecidableEq 𝔼]
 
-/-- The configuration that is `-1` on `F` and `1` elsewhere. -/
-def flipAt (F : Finset 𝔼) : 𝔼 → ℤˣ := fun e ↦ if e ∈ F then -1 else 1
-
-theorem flipAt_mul_self (F : Finset 𝔼) : flipAt F * flipAt F = 1 :=
+theorem flipAt_mul_self (F : Finset 𝔼) : signOn F * signOn F = 1 :=
   funext fun _ ↦ Int.units_mul_self _
 
-theorem flipAt_empty : flipAt (∅ : Finset 𝔼) = 1 := rfl
+theorem flipAt_empty : signOn (∅ : Finset 𝔼) = 1 := rfl
 
 /-- The product of the signs in `G`, as a complex number. -/
 def signAt (G : Finset 𝔼) (x : 𝔼 → ℤˣ) : ℂ := ∏ e ∈ G, ((x e : ℤ) : ℂ)
@@ -67,16 +66,16 @@ theorem signAt_empty (x : 𝔼 → ℤˣ) : signAt ∅ x = 1 := prod_empty
 
 /-- The change of the signs in `F`. -/
 def flipEmb (F : Finset 𝔼) : (𝔼 → ℤˣ) ↪ (𝔼 → ℤˣ) :=
-  ⟨fun x ↦ x * flipAt F, mul_left_injective _⟩
+  ⟨fun x ↦ x * signOn F, mul_left_injective _⟩
 
 /-- **The product** `Π_{e ∈ G} Z_e Π_{e ∈ F} X_e`. -/
 def signFlip (G F : Finset 𝔼) : ConfigL2 𝔼 ℤˣ →L[ℂ] ConfigL2 𝔼 ℤˣ :=
   diagonalL2 (signAt G) ∘L (embedL2 (flipEmb F)).toContinuousLinearMap
 
 theorem signFlip_apply (G F : Finset 𝔼) (f : ConfigL2 𝔼 ℤˣ) (x : 𝔼 → ℤˣ) :
-    signFlip G F f x = signAt G x * f (x * flipAt F) := by
-  have h1 : x = flipEmb F (x * flipAt F) := by
-    change x = x * flipAt F * flipAt F
+    signFlip G F f x = signAt G x * f (x * signOn F) := by
+  have h1 : x = flipEmb F (x * signOn F) := by
+    change x = x * signOn F * signOn F
     rw [mul_assoc, flipAt_mul_self, mul_one]
   rw [signFlip, ContinuousLinearMap.comp_apply, diagonalL2_apply fun k ↦ (norm_signAt G k).le]
   congr 1
@@ -96,17 +95,17 @@ theorem signFlip_empty : signFlip (∅ : Finset 𝔼) ∅ = 1 :=
 
 open Classical in
 theorem signFlip_ketL2 (G F : Finset 𝔼) (x y : 𝔼 → ℤˣ) :
-    signFlip G F (ketL2 y) x = signAt G x * if x * flipAt F = y then 1 else 0 := by
+    signFlip G F (ketL2 y) x = signAt G x * if x * signOn F = y then 1 else 0 := by
   rw [signFlip_apply, ketL2_apply]
 
 /-- **The product of two products on disjoint sets of sites.** -/
 theorem signFlip_mul {G F G' F' : Finset 𝔼} (hG : Disjoint G G') (hF : Disjoint F F')
     (h : Disjoint F G') : signFlip G F * signFlip G' F' = signFlip (G ∪ G') (F ∪ F') := by
   refine ContinuousLinearMap.ext fun f ↦ lp.ext (funext fun x ↦ ?_)
-  have h1 : signAt G' (x * flipAt F) = signAt G' x := prod_congr rfl fun e he ↦ by
-    rw [Pi.mul_apply, flipAt, ite_eq_right fun h' ↦ disjoint_left.1 h h' he, mul_one]
-  have h2 : flipAt F * flipAt F' = flipAt (F ∪ F') := funext fun e ↦ by
-    simp only [Pi.mul_apply, flipAt, mem_union]
+  have h1 : signAt G' (x * signOn F) = signAt G' x := prod_congr rfl fun e he ↦ by
+    rw [Pi.mul_apply, signOn, ite_eq_right fun h' ↦ disjoint_left.1 h h' he, mul_one]
+  have h2 : signOn F * signOn F' = signOn (F ∪ F') := funext fun e ↦ by
+    simp only [Pi.mul_apply, signOn, mem_union]
     by_cases h3 : e ∈ F
     · simp [h3, disjoint_left.1 hF h3]
     · simp [h3]
@@ -122,16 +121,16 @@ theorem signFlip_mem_region (G F : Finset 𝔼) :
   rw [mem_configNet_region_iff]
   refine ⟨fun x y ⟨e, he, hxy⟩ ↦ ?_, fun x y x' y' hx hy hxy hxy' ↦ ?_⟩
   · rw [signFlip_ketL2, ite_eq_right fun h ↦ hxy ?_, mul_zero]
-    rw [← h, Pi.mul_apply, flipAt, ite_eq_right fun h' ↦ he (mem_union_right _ h'), mul_one]
+    rw [← h, Pi.mul_apply, signOn, ite_eq_right fun h' ↦ he (mem_union_right _ h'), mul_one]
   · rw [signFlip_ketL2, signFlip_ketL2]
     have h1 : signAt G x = signAt G x' :=
       prod_congr rfl fun e he ↦ by rw [hx e (mem_union_left _ he)]
-    have h2 : x * flipAt F = y ↔ x' * flipAt F = y' := by
+    have h2 : x * signOn F = y ↔ x' * signOn F = y' := by
       simp only [funext_iff, Pi.mul_apply]
       refine forall_congr' fun e ↦ ?_
       by_cases he : e ∈ G ∪ F
       · rw [hx e he, hy e he]
-      · rw [flipAt, ite_eq_right fun h' ↦ he (mem_union_right _ h'), mul_one, mul_one]
+      · rw [signOn, ite_eq_right fun h' ↦ he (mem_union_right _ h'), mul_one, mul_one]
         exact iff_of_true (hxy e he) (hxy' e he)
     rw [h1, if_congr h2 rfl rfl]
 
@@ -143,7 +142,7 @@ theorem star_signFlip {G F : Finset 𝔼} (h : G = ∅ ∨ F = ∅) :
   have h1 : star (signFlip G F) (ketL2 y) x = (starRingEnd ℂ) (signFlip G F (ketL2 x) y) := by
     rw [ContinuousLinearMap.star_eq_adjoint, ← inner_ketL2,
       ContinuousLinearMap.adjoint_inner_right, ← inner_conj_symm, inner_ketL2]
-  have h2 : y * flipAt F = x ↔ x * flipAt F = y := by
+  have h2 : y * signOn F = x ↔ x * signOn F = y := by
     constructor <;> rintro rfl <;> rw [mul_assoc, flipAt_mul_self, mul_one]
   rw [h1, signFlip_ketL2, signFlip_ketL2, map_mul, star_signAt]
   simp only [h2]
@@ -156,19 +155,19 @@ theorem star_signFlip {G F : Finset 𝔼} (h : G = ∅ ∨ F = ∅) :
 
 /-- The average of the products of signs is the indicator of one configuration on `Y`. -/
 private theorem sum_signAt_mul (Y S : Finset 𝔼) (x : 𝔼 → ℤˣ) :
-    ((2 : ℂ) ^ Y.card)⁻¹ * ∑ G ∈ Y.powerset, signAt G (flipAt S) * signAt G x =
-      if ∀ e ∈ Y, x e = flipAt S e then 1 else 0 := by
-  have h1 : ∑ G ∈ Y.powerset, signAt G (flipAt S) * signAt G x =
-      ∏ e ∈ Y, (1 + ((flipAt S e : ℤ) : ℂ) * ((x e : ℤ) : ℂ)) := by
+    ((2 : ℂ) ^ Y.card)⁻¹ * ∑ G ∈ Y.powerset, signAt G (signOn S) * signAt G x =
+      if ∀ e ∈ Y, x e = signOn S e then 1 else 0 := by
+  have h1 : ∑ G ∈ Y.powerset, signAt G (signOn S) * signAt G x =
+      ∏ e ∈ Y, (1 + ((signOn S e : ℤ) : ℂ) * ((x e : ℤ) : ℂ)) := by
     rw [prod_one_add]
     exact sum_congr rfl fun G _ ↦ by rw [signAt, signAt, prod_mul_distrib]
-  have h2 : ∀ e, (1 + ((flipAt S e : ℤ) : ℂ) * ((x e : ℤ) : ℂ)) =
-      2 * if x e = flipAt S e then 1 else 0 := fun e ↦ by
+  have h2 : ∀ e, (1 + ((signOn S e : ℤ) : ℂ) * ((x e : ℤ) : ℂ)) =
+      2 * if x e = signOn S e then 1 else 0 := fun e ↦ by
     rcases Int.units_eq_one_or (x e) with h | h <;>
-      rcases Int.units_eq_one_or (flipAt S e) with h' | h' <;> rw [h, h'] <;> norm_num
+      rcases Int.units_eq_one_or (signOn S e) with h' | h' <;> rw [h, h'] <;> norm_num
   rw [h1, prod_congr rfl fun e _ ↦ h2 e, prod_mul_distrib, prod_const, ← mul_assoc,
     inv_mul_cancel₀ (by positivity), one_mul]
-  by_cases h : ∀ e ∈ Y, x e = flipAt S e
+  by_cases h : ∀ e ∈ Y, x e = signOn S e
   · rw [ite_eq_left h]
     exact prod_eq_one fun e he ↦ ite_eq_left (h e he)
   · rw [ite_eq_right h]
@@ -177,8 +176,8 @@ private theorem sum_signAt_mul (Y S : Finset 𝔼) (x : 𝔼 → ℤˣ) :
     exact prod_eq_zero he (ite_eq_right hne)
 
 private theorem flipAt_filter (Y : Finset 𝔼) (x : 𝔼 → ℤˣ) {e : 𝔼} (he : e ∈ Y) :
-    flipAt (Y.filter fun e ↦ x e = -1) e = x e := by
-  rw [flipAt]
+    signOn (Y.filter fun e ↦ x e = -1) e = x e := by
+  rw [signOn]
   rcases Int.units_eq_one_or (x e) with h | h
   · rw [ite_eq_right (by simp [h]), h]
   · rw [ite_eq_left (mem_filter.2 ⟨he, h⟩), h]
@@ -191,14 +190,14 @@ theorem region_le_span_signFlip (Y : Finset 𝔼) {O : ConfigL2 𝔼 ℤˣ →L[
   classical
   rw [mem_configNet_region_iff] at hO
   have key : O = ∑ F ∈ Y.powerset, ∑ S ∈ Y.powerset,
-      O (ketL2 (flipAt S * flipAt F)) (flipAt S) • (((2 : ℂ) ^ Y.card)⁻¹ •
-        ∑ G ∈ Y.powerset, signAt G (flipAt S) • signFlip G F) := by
+      O (ketL2 (signOn S * signOn F)) (signOn S) • (((2 : ℂ) ^ Y.card)⁻¹ •
+        ∑ G ∈ Y.powerset, signAt G (signOn S) • signFlip G F) := by
     refine ext_ketL2 fun y ↦ lp.ext (funext fun x ↦ ?_)
-    have h1 : ∀ F S : Finset 𝔼, (O (ketL2 (flipAt S * flipAt F)) (flipAt S) •
-        (((2 : ℂ) ^ Y.card)⁻¹ • ∑ G ∈ Y.powerset, signAt G (flipAt S) • signFlip G F))
-          (ketL2 y) x = O (ketL2 (flipAt S * flipAt F)) (flipAt S) *
-            ((if ∀ e ∈ Y, x e = flipAt S e then 1 else 0) *
-              if x * flipAt F = y then 1 else 0) := fun F S ↦ by
+    have h1 : ∀ F S : Finset 𝔼, (O (ketL2 (signOn S * signOn F)) (signOn S) •
+        (((2 : ℂ) ^ Y.card)⁻¹ • ∑ G ∈ Y.powerset, signAt G (signOn S) • signFlip G F))
+          (ketL2 y) x = O (ketL2 (signOn S * signOn F)) (signOn S) *
+            ((if ∀ e ∈ Y, x e = signOn S e then 1 else 0) *
+              if x * signOn F = y then 1 else 0) := fun F S ↦ by
       rw [← sum_signAt_mul, _root_.smul_apply, _root_.smul_apply, _root_.sum_apply, lp.coeFn_smul,
         lp.coeFn_smul, lp.coeFn_sum, Pi.smul_apply, Pi.smul_apply, Finset.sum_apply, smul_eq_mul,
         smul_eq_mul, mul_assoc, sum_mul]
@@ -207,10 +206,10 @@ theorem region_le_span_signFlip (Y : Finset 𝔼) {O : ConfigL2 𝔼 ℤˣ →L[
       rw [_root_.smul_apply, lp.coeFn_smul, Pi.smul_apply, signFlip_ketL2, smul_eq_mul, mul_assoc]
     simp only [_root_.sum_apply, lp.coeFn_sum, Finset.sum_apply, h1]
     set S₀ := Y.filter fun e ↦ x e = -1 with hS₀
-    have hS₀x : ∀ e ∈ Y, x e = flipAt S₀ e := fun e he ↦ (flipAt_filter Y x he).symm
-    have hS : ∀ F, ∑ S ∈ Y.powerset, O (ketL2 (flipAt S * flipAt F)) (flipAt S) *
-        ((if ∀ e ∈ Y, x e = flipAt S e then (1 : ℂ) else 0) * if x * flipAt F = y then 1 else 0) =
-        O (ketL2 (flipAt S₀ * flipAt F)) (flipAt S₀) * if x * flipAt F = y then 1 else 0 :=
+    have hS₀x : ∀ e ∈ Y, x e = signOn S₀ e := fun e he ↦ (flipAt_filter Y x he).symm
+    have hS : ∀ F, ∑ S ∈ Y.powerset, O (ketL2 (signOn S * signOn F)) (signOn S) *
+        ((if ∀ e ∈ Y, x e = signOn S e then (1 : ℂ) else 0) * if x * signOn F = y then 1 else 0) =
+        O (ketL2 (signOn S₀ * signOn F)) (signOn S₀) * if x * signOn F = y then 1 else 0 :=
       fun F ↦ by
         rw [sum_eq_single S₀ (fun S hS hne ↦ ?_) fun h ↦ absurd (mem_powerset.2
           (filter_subset _ _)) h, ite_eq_left hS₀x, one_mul]
@@ -220,31 +219,31 @@ theorem region_le_span_signFlip (Y : Finset 𝔼) {O : ConfigL2 𝔼 ℤˣ →L[
         constructor
         · intro he
           have he' := mem_powerset.1 hS he
-          exact ⟨he', by rw [h e he', flipAt, ite_eq_left he]⟩
+          exact ⟨he', by rw [h e he', signOn, ite_eq_left he]⟩
         · rintro ⟨he, hx⟩
           by_contra h'
-          rw [h e he, flipAt, ite_eq_right h'] at hx
+          rw [h e he, signOn, ite_eq_right h'] at hx
           exact absurd hx (by decide)
     simp only [hS]
     by_cases hxy : ∀ e ∉ Y, x e = y e
     · set F₀ := Y.filter fun e ↦ (x * y) e = -1 with hF₀
-      have hF₀x : x * flipAt F₀ = y := funext fun e ↦ by
+      have hF₀x : x * signOn F₀ = y := funext fun e ↦ by
         rw [Pi.mul_apply]
         by_cases he : e ∈ Y
         · rw [hF₀, flipAt_filter Y (x * y) he, Pi.mul_apply, ← mul_assoc, Int.units_mul_self,
             one_mul]
-        · rw [flipAt, ite_eq_right fun h ↦ he (mem_filter.1 h).1, mul_one, hxy e he]
+        · rw [signOn, ite_eq_right fun h ↦ he (mem_filter.1 h).1, mul_one, hxy e he]
       rw [sum_eq_single F₀ (fun F hF hne ↦ ?_) fun h ↦ absurd (mem_powerset.2
         (filter_subset _ _)) h, ite_eq_left hF₀x, mul_one]
       · refine hO.2 _ _ _ _ hS₀x (fun e he ↦ ?_) hxy fun e he ↦ ?_
         · rw [Pi.mul_apply, ← hS₀x e he, ← hF₀x, Pi.mul_apply]
-        · rw [Pi.mul_apply, flipAt, flipAt, ite_eq_right fun h ↦ he (mem_filter.1 h).1,
+        · rw [Pi.mul_apply, signOn, signOn, ite_eq_right fun h ↦ he (mem_filter.1 h).1,
             ite_eq_right fun h ↦ he (mem_filter.1 h).1, mul_one]
       · rw [ite_eq_right fun h ↦ hne ?_, mul_zero]
-        have h2 : flipAt F = flipAt F₀ := mul_left_cancel (h.trans hF₀x.symm)
+        have h2 : signOn F = signOn F₀ := mul_left_cancel (h.trans hF₀x.symm)
         ext e
         have h3 := congrFun h2 e
-        rw [flipAt, flipAt] at h3
+        rw [signOn, signOn] at h3
         by_cases h4 : e ∈ F <;> by_cases h5 : e ∈ F₀
         · exact iff_of_true h4 h5
         · rw [ite_eq_left h4, ite_eq_right h5] at h3
@@ -257,7 +256,7 @@ theorem region_le_span_signFlip (Y : Finset 𝔼) {O : ConfigL2 𝔼 ℤˣ →L[
       rw [hO.1 x y ⟨e, he, hne⟩]
       refine (sum_eq_zero fun F hF ↦ ?_).symm
       rw [ite_eq_right fun h ↦ hne ?_, mul_zero]
-      rw [← h, Pi.mul_apply, flipAt, ite_eq_right fun h' ↦ he (mem_powerset.1 hF h'), mul_one]
+      rw [← h, Pi.mul_apply, signOn, ite_eq_right fun h' ↦ he (mem_powerset.1 hF h'), mul_one]
   rw [key]
   exact sum_mem fun F hF ↦ sum_mem fun S _ ↦ Submodule.smul_mem _ _ (Submodule.smul_mem _ _
     (sum_mem fun G hG ↦ Submodule.smul_mem _ _
@@ -284,14 +283,14 @@ theorem extendConfig_of_notMem (g : E → ℤˣ) {x : 𝔼} (hx : ∀ e, w e ≠
   Function.extend_apply' _ _ _ fun ⟨e, he⟩ ↦ hx e he
 
 theorem extendConfig_mul_flipAt [DecidableEq E] (g : E → ℤˣ) (F : Finset E) :
-    extendConfig w g * flipAt (F.map w) = extendConfig w (g * flipAt F) := funext fun x ↦ by
+    extendConfig w g * signOn (F.map w) = extendConfig w (g * signOn F) := funext fun x ↦ by
   rw [Pi.mul_apply]
   by_cases hx : ∃ e, w e = x
   · obtain ⟨e, rfl⟩ := hx
-    rw [extendConfig_apply, extendConfig_apply, Pi.mul_apply, flipAt, flipAt]
+    rw [extendConfig_apply, extendConfig_apply, Pi.mul_apply, signOn, signOn]
     simp only [mem_map']
   · push Not at hx
-    rw [extendConfig_of_notMem w _ hx, extendConfig_of_notMem w _ hx, flipAt, ite_eq_right, one_mul]
+    rw [extendConfig_of_notMem w _ hx, extendConfig_of_notMem w _ hx, signOn, ite_eq_right, one_mul]
     intro h
     obtain ⟨e, -, he⟩ := mem_map.1 h
     exact hx e he
@@ -328,7 +327,7 @@ theorem inner_placeState (φ φ' : (E → ℤˣ) → ℂ) :
 /-- **The products of `Z` and `X` on the placed sites** act as on the states of `E`. -/
 theorem signFlip_placeState (G F : Finset E) (φ : (E → ℤˣ) → ℂ) :
     signFlip (G.map w) (F.map w) (placeState w φ) =
-      placeState w fun g ↦ signAt G g * φ (g * flipAt F) := by
+      placeState w fun g ↦ signAt G g * φ (g * signOn F) := by
   refine lp.ext (funext fun x ↦ ?_)
   rw [signFlip_apply]
   by_cases hx : ∃ g, extendConfig w g = x
@@ -339,7 +338,7 @@ theorem signFlip_placeState (G F : Finset E) (φ : (E → ℤˣ) → ℂ) :
   · push Not at hx
     rw [placeState_of_notMem w _ hx, placeState_of_notMem w, mul_zero]
     intro g hg
-    refine hx (g * flipAt F) ?_
+    refine hx (g * signOn F) ?_
     rw [← extendConfig_mul_flipAt, hg, mul_assoc, flipAt_mul_self, mul_one]
 
 end Place

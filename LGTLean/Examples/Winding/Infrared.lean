@@ -16,6 +16,7 @@ is of order n²/L. These are summable over dyadic scales from a large
 constant up to a small multiple of the square root of L.
 -/
 
+open LGT.GroupElement (sgn)
 open Matrix Finset
 
 noncomputable section
@@ -61,8 +62,8 @@ theorem signed_average_sub_sq_le (ha : 0 < a) (hb : 0 < b) (hn : 0 < n)
     (hi : ∀ j, (isHermitian_twistedMatrix (l := L) (torusSign s) a b).eigenvalues j ≤
       (isHermitian_twistedMatrix (torusSign s) a b).eigenvalues i) :
     (∑ x, (isHermitian_twistedMatrix (torusSign s) a b).eigenfunction i x ^ 2 *
-      (average n 0 (signR ∘ x) -
-        average n (Pi.single ν (n : ZMod L)) (signR ∘ x)) ^ 2) ≤
+      (average n 0 (sgn ∘ x) -
+        average n (Pi.single ν (n : ZMod L)) (sgn ∘ x)) ^ 2) ≤
       16 / (r : ℝ) + (b / a) * r / (2 * (n : ℝ) ^ 2) + 896 * (n : ℝ) ^ 2 / L := by
   let ψ := (isHermitian_twistedMatrix (torusSign s) a b).eigenfunction i
   have hψ : ∑ x, ψ x ^ 2 = 1 := by
@@ -72,7 +73,7 @@ theorem signed_average_sub_sq_le (ha : 0 < a) (hb : 0 < b) (hn : 0 < n)
   let I := Fin 2 → Fin m
   let y : 𝕍 := Pi.single ν (n : ZMod L)
   let A (j : I) (x : 𝒮) :=
-    average n (p j) (signR ∘ x) - average n (p j + y) (signR ∘ x)
+    average n (p j) (sgn ∘ x) - average n (p j + y) (sgn ∘ x)
   let F (u : I → ℝ) (e : ℰ) := ∑ j, u j * flow n n (p j) ν e
   have hc : (Fintype.card I : ℝ) = (m : ℝ) ^ 2 := by simp [I]
   have hA (j x) : |A j x| ≤ 2 :=
@@ -87,7 +88,7 @@ theorem signed_average_sub_sq_le (ha : 0 < a) (hb : 0 < b) (hn : 0 < n)
     unfold Function.Involutive; decide) hB ψ hψ A hA hg F
     (dipole_field_reward hn (by omega) ν p hd) hr
   have ht' (j : I) : ∑ x, ψ x ^ 2 * A j x ^ 2 =
-      ∑ x, ψ x ^ 2 * (average n 0 (signR ∘ x) - average n y (signR ∘ x)) ^ 2 := by
+      ∑ x, ψ x ^ 2 * (average n 0 (sgn ∘ x) - average n y (sgn ∘ x)) ^ 2 := by
     exact sum_average_translate hb hi (p j) y (n := n) (fun μ ↦ by
       have hh := hp j μ
       have hy : (y μ).val ≤ n := coordinate_bound hn hL ν μ

@@ -194,22 +194,20 @@ theorem sum_eigenvalues_kinetic (x : ℝ) {u : Fin L → Matrix n n ℂ}
 
 /-! ### The vacuum on a chain of `2 K` sites -/
 
-/-- The staggering sign `(-1)^v`. -/
-def sign (v : Fin (L + 1)) : ℤˣ :=
-  (-1) ^ (v : ℕ)
-
 theorem sign_dst (e : Fin L) :
-    sign ((Schwinger.chain L).dst e) = -sign ((Schwinger.chain L).src e) := by
-  simp [sign, pow_succ]
+    chainStaggering L ((Schwinger.chain L).dst e) = -chainStaggering L ((Schwinger.chain L).src e)
+        := by
+  simp [chainStaggering, pow_succ]
 
 variable {K : ℕ} (hK : L + 1 = 2 * K) (x μ : ℝ) {u : Fin L → Matrix n n ℂ}
   (hu : ∀ e, u e ∈ unitaryGroup n ℂ)
 include hK
 
 variable (n) in
-theorem trace_massSign : (StaggeredDirac.massSign n (sign (L := L))).trace = 0 := by
-  have h1 : ∑ v : Fin (L + 1), (((sign v : ℤˣ) : ℤ) : ℂ) = 0 := by
-    simp only [sign, Units.val_pow_eq_pow_val, Units.val_neg, Units.val_one, Int.cast_pow,
+theorem trace_massSign : (StaggeredDirac.massSign n (chainStaggering L)).trace = 0 := by
+  have h1 : ∑ v : Fin (L + 1), (((chainStaggering L v : ℤˣ) : ℤ) : ℂ) = 0 := by
+    simp only [chainStaggering, Units.val_pow_eq_pow_val, Units.val_neg, Units.val_one,
+        Int.cast_pow,
       Int.cast_neg, Int.cast_one]
     rw [Fin.sum_univ_eq_sum_range fun i ↦ (-1 : ℂ) ^ i, hK, neg_one_geom_sum]
     simp
@@ -242,7 +240,7 @@ unitary background: `-C Σ_{q = 1}^{N/2} √(μ² + 4 x² cos²(q π / (N + 1)))
 the energy of arXiv:1310.4118, lines 152–153, without the constant `μ N / 2`. -/
 theorem freeEnergy_eq :
     FermionFock.freeEnergy (StaggeredDirac.isSelfAdjoint_hamiltonian (Schwinger.chain L)
-        (fun e ↦ (x : ℂ) • u e) sign μ) =
+        (fun e ↦ (x : ℂ) • u e) (chainStaggering L) μ) =
       -(Fintype.card n * ∑ q ∈ Finset.range K,
         √(μ ^ 2 + 4 * x ^ 2 * Real.cos ((q + 1) * Real.pi / (2 * K + 1)) ^ 2)) := by
   have h1 := StaggeredDirac.freeEnergy_eq (Schwinger.chain L) (fun e ↦ (x : ℂ) • u e) (m := μ)
@@ -259,10 +257,10 @@ background: `⟨ψ†βψ⟩ = -C Σ_{q = 1}^{N/2} μ / √(μ² + 4 x² cos²(q
 For one colour, `√x / N` times this is `eq:freecond` of arXiv:1310.4118 with the opposite sign. -/
 theorem expect_massSign (hμ : 0 < μ) {v : FermionFock.Fock (n × Fin (L + 1))} (hv : v ≠ 0)
     (h : FermionFock.oneBody (StaggeredDirac.hamiltonian (Schwinger.chain L)
-        (fun e ↦ (x : ℂ) • u e) sign μ) v =
+        (fun e ↦ (x : ℂ) • u e) (chainStaggering L) μ) v =
       (FermionFock.freeEnergy (StaggeredDirac.isSelfAdjoint_hamiltonian (Schwinger.chain L)
-        (fun e ↦ (x : ℂ) • u e) sign μ) : ℂ) • v) :
-    FermionFock.expect v (FermionFock.oneBody (StaggeredDirac.massSign n sign)) =
+        (fun e ↦ (x : ℂ) • u e) (chainStaggering L) μ) : ℂ) • v) :
+    FermionFock.expect v (FermionFock.oneBody (StaggeredDirac.massSign n (chainStaggering L))) =
       -(Fintype.card n * ∑ q ∈ Finset.range K,
         μ / √(μ ^ 2 + 4 * x ^ 2 * Real.cos ((q + 1) * Real.pi / (2 * K + 1)) ^ 2) : ℝ) := by
   have h1 := StaggeredDirac.expect_massSign _ _ sign_dst hμ hv h

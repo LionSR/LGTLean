@@ -143,7 +143,7 @@ theorem isUnitaryLink_truncatedLink (hU : ∀ g, D g ∈ unitaryGroup (Fin 2) �
   GaugeLink.isUnitaryLink_compress (ℓ := (normCoupling D hD).gaugeLink) _ _ _
     (isAdjoint_gaugeLink_left hD fun g ↦ mem_unitaryGroup_iff'.mp (hU g))
     (isAdjoint_gaugeLink_right hD fun g ↦ mem_unitaryGroup_iff'.mp (hU g))
-    (isAdjoint_U D hD) (normCoupling_isInvertible hD).2
+    (isAdjoint_U hD) (normCoupling_isInvertible hD).2
 
 section Continuous
 

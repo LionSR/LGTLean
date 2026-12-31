@@ -112,7 +112,7 @@ end Terms
 
 /-- The sites of a term. -/
 abbrev termSites : Corner L ⊕ Link L → Finset (Link L ⊕ Vertex L) :=
-  MatterLattice.loopSites (squareLinks L) (plaquettes L)
+  fermionSites (Λ := squareLinks L) (plaquettes L)
 
 /-- The position of a site: a link is at the vertex where it begins. -/
 def sitePos (s : Link L ⊕ Vertex L) : ↥(rectangularDomain (L + 1) (L + 1)) :=

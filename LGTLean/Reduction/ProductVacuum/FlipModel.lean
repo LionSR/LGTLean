@@ -5,6 +5,7 @@ Authors: LGTLean contributors
 -/
 import LGTLean.Reduction.ProductVacuum.PerimeterLaw
 import LGTLean.Reduction.ProductVacuum.SelectionRule
+import LGTLean.Net.TraceIntertwiner
 
 /-!
 # Signs with flips on sets of sites
@@ -31,6 +32,7 @@ signs one. If a set `S_i` has at most `k` sites, a site is in at most `d` sets, 
 This file mentions no gauge theory; it belongs in QICLean.
 -/
 
+open Matrix (signOn)
 open ManyBody
 open scoped ComplexOrder Matrix
 
@@ -41,9 +43,6 @@ namespace LGT
 namespace ProductVacuum
 
 variable {α ι : Type*} [Fintype α] [DecidableEq α] [Fintype ι] {S : ι → Finset α}
-
-/-- The configuration of signs that is `-1` on `D`. -/
-def flipSign (D : Finset α) : α → ℤˣ := fun a ↦ if a ∈ D then -1 else 1
 
 /-- The product of the signs in `A`. -/
 def signs (A : Finset α) (x : α → ℤˣ) : ℤˣ := ∏ a ∈ A, x a
@@ -57,19 +56,19 @@ omit [Fintype α] [DecidableEq α] in
 theorem signs_one (A : Finset α) : signs A (1 : α → ℤˣ) = 1 := Finset.prod_const_one
 
 omit [Fintype α] in
-theorem signs_flipSign (A D : Finset α) : signs A (flipSign D) = (-1) ^ (A ∩ D).card := by
+theorem signs_flipSign (A D : Finset α) : signs A (signOn D) = (-1) ^ (A ∩ D).card := by
   rw [signs, ← Finset.prod_const, ← Finset.filter_mem_eq_inter, Finset.prod_filter]
   rfl
 
 omit [Fintype α] in
-theorem flipSign_mul_self (D : Finset α) : flipSign D * flipSign D = 1 :=
+theorem flipSign_mul_self (D : Finset α) : signOn D * signOn D = 1 :=
   funext fun _ ↦ Int.units_mul_self _
 
 variable (S) in
 /-- **The Hamiltonian with flips**:
 `(H φ)(x) = h Σ_a (1 - x_a) φ(x) - J Σ_i φ(x with the signs in S_i flipped)`. -/
 def flipHam (h J : ℝ) (φ : (α → ℤˣ) → ℂ) (x : α → ℤˣ) : ℂ :=
-  (h * ∑ a, (1 - ((x a : ℤ) : ℂ))) * φ x - J * ∑ i, φ (x * flipSign (S i))
+  (h * ∑ a, (1 - ((x a : ℤ) : ℂ))) * φ x - J * ∑ i, φ (x * signOn (S i))
 
 variable (S) in
 /-- **A weak perturbation by flips**: `h > 0`, `0 < ρ < 1`, a set has at most `k ≥ 1` sites, a site
@@ -100,19 +99,19 @@ theorem IsWeakFlip.zero {h J ρ t : ℝ} {k d : ℕ} (hw : IsWeakFlip S h J ρ t
 
 /-- The matrix of the flip of the signs in `D`. -/
 def flipMat (D : Finset α) : Matrix (Config fun _ : α ↦ ℤˣ) (Config fun _ : α ↦ ℤˣ) ℂ :=
-  .of fun x y ↦ if x = y * flipSign D then 1 else 0
+  .of fun x y ↦ if x = y * signOn D then 1 else 0
 
 theorem flipMat_mulVec (D : Finset α) (φ : (α → ℤˣ) → ℂ) (x : α → ℤˣ) :
-    (flipMat D *ᵥ φ) x = φ (x * flipSign D) := by
-  have h1 : ∀ y : α → ℤˣ, x = y * flipSign D ↔ y = x * flipSign D := fun y ↦ by
+    (flipMat D *ᵥ φ) x = φ (x * signOn D) := by
+  have h1 : ∀ y : α → ℤˣ, x = y * signOn D ↔ y = x * signOn D := fun y ↦ by
     constructor <;> rintro rfl <;> rw [mul_assoc, flipSign_mul_self, mul_one]
-  change ∑ y, (if x = y * flipSign D then (1 : ℂ) else 0) * φ y = _
+  change ∑ y, (if x = y * signOn D then (1 : ℂ) else 0) * φ y = _
   simp only [h1, ite_mul, one_mul, zero_mul, Finset.sum_ite_eq', Finset.mem_univ, ite_true]
 
 omit [Fintype α] in
 private theorem mul_flipSign_apply (D : Finset α) (y : α → ℤˣ) (a : α) :
-    (y * flipSign D) a = if a ∈ D then -y a else y a := by
-  rw [Pi.mul_apply, flipSign]
+    (y * signOn D) a = if a ∈ D then -y a else y a := by
+  rw [Pi.mul_apply, signOn]
   split_ifs <;> simp
 
 theorem flipMat_mem (D : Finset α) : flipMat D ∈ supportedOperators (fun _ : α ↦ ℤˣ) D := by
@@ -120,7 +119,7 @@ theorem flipMat_mem (D : Finset α) : flipMat D ∈ supportedOperators (fun _ : 
   · refine ite_eq_right fun h ↦ hne ?_
     rw [h, mul_flipSign_apply, ite_eq_right ha]
   · have h1 : ∀ x y : α → ℤˣ, (∀ a ∉ D, x a = y a) →
-        (x = y * flipSign D ↔ ∀ a ∈ D, x a = -y a) := fun x y h ↦ by
+        (x = y * signOn D ↔ ∀ a ∈ D, x a = -y a) := fun x y h ↦ by
       rw [funext_iff]
       refine ⟨fun h2 a ha ↦ by rw [h2, mul_flipSign_apply, ite_eq_left ha], fun h2 a ↦ ?_⟩
       rw [mul_flipSign_apply]
@@ -173,10 +172,10 @@ private theorem isHermitian (S : ι → Finset α) (h J ρ : ℝ) :
     exact Complex.conj_ofReal _
   · rw [Matrix.IsHermitian, Interaction.hamiltonian, Matrix.conjTranspose_sum]
     refine Finset.sum_congr rfl fun i _ ↦ Matrix.ext fun x y ↦ ?_
-    have h1 : y = x * flipSign (S i) ↔ x = y * flipSign (S i) := by
+    have h1 : y = x * signOn (S i) ↔ x = y * signOn (S i) := by
       constructor <;> rintro rfl <;> rw [mul_assoc, flipSign_mul_self, mul_one]
-    change star ((ρ : ℂ) * (-((J / ρ : ℝ) : ℂ) * if y = x * flipSign (S i) then 1 else 0)) =
-      (ρ : ℂ) * (-((J / ρ : ℝ) : ℂ) * if x = y * flipSign (S i) then 1 else 0)
+    change star ((ρ : ℂ) * (-((J / ρ : ℝ) : ℂ) * if y = x * signOn (S i) then 1 else 0)) =
+      (ρ : ℂ) * (-((J / ρ : ℝ) : ℂ) * if x = y * signOn (S i) then 1 else 0)
     simp only [h1, Complex.star_def, map_mul, map_neg, Complex.conj_ofReal]
     split_ifs <;> simp
 
@@ -184,8 +183,8 @@ omit [Fintype ι] in
 private theorem column_sum (u : ℝ) (i : ι) (y : α → ℤˣ) :
     ∑ x, ‖(flipInteraction S u).term i x y‖ ≤ |u| := by
   have h1 : ∀ x, ‖(flipInteraction S u).term i x y‖ =
-      if x = y * flipSign (S i) then |u| else 0 := fun x ↦ by
-    change ‖-(u : ℂ) * if x = y * flipSign (S i) then 1 else 0‖ = _
+      if x = y * signOn (S i) then |u| else 0 := fun x ↦ by
+    change ‖-(u : ℂ) * if x = y * signOn (S i) then 1 else 0‖ = _
     split_ifs <;> simp
   rw [Finset.sum_congr rfl fun x _ ↦ h1 x, Finset.sum_ite_eq', ite_eq_left (Finset.mem_univ _)]
 
@@ -288,7 +287,7 @@ theorem isFlipGround (hw : IsWeakFlip S h J ρ 0 k d) :
 
 omit [Fintype α] [Fintype ι] in
 theorem signs_mul_flipSign_of_even {A D : Finset α} (h : Even (A ∩ D).card) (x : α → ℤˣ) :
-    signs A (x * flipSign D) = signs A x := by
+    signs A (x * signOn D) = signs A x := by
   rw [signs_mul, signs_flipSign, h.neg_one_pow, mul_one]
 
 /-- **Symmetries**: a product of signs that all flips preserve is one on the ground state. -/
@@ -375,8 +374,8 @@ theorem IsWeakFlip.exp_le_norm_sum_signs (hw : IsWeakFlip S h J ρ 2 k d) {lev :
     rw [Nat.not_odd_iff_even] at h3
     refine (Finset.mem_filter.1 hi).2 (Matrix.ext fun x y ↦ ?_)
     rw [conjDiag_term]
-    change _ * (-((J / ρ : ℝ) : ℂ) * if x = y * flipSign (S i) then 1 else 0) =
-      -((J / ρ : ℝ) : ℂ) * if x = y * flipSign (S i) then 1 else 0
+    change _ * (-((J / ρ : ℝ) : ℂ) * if x = y * signOn (S i) then 1 else 0) =
+      -((J / ρ : ℝ) : ℂ) * if x = y * signOn (S i) then 1 else 0
     split_ifs with h4
     · rw [hprod, hprod, h4, signs_mul_flipSign_of_even h3, div_self, one_mul]
       exact_mod_cast (signs A y).ne_zero
@@ -400,30 +399,30 @@ even number. If `e |J| d (k + 1) ≤ ρ h`, the expectation value of the flip of
 state is at most `2 e^{|D|/k} ρ^{|𝒥|}`. -/
 theorem IsWeakFlip.norm_sum_flip_le (hw : IsWeakFlip S h J ρ 0 k d) {D : Finset α} {𝒥 : Finset ι}
     (h𝒥 : ∀ j ∈ 𝒥, ∃ R : Finset α, Odd (R ∩ D).card ∧ ∀ i, i ≠ j → Even (R ∩ S i).card) :
-    ‖∑ x, star (flipGround S h J ρ x) * flipGround S h J ρ (x * flipSign D)‖ ≤
+    ‖∑ x, star (flipGround S h J ρ x) * flipGround S h J ρ (x * signOn D)‖ ≤
       2 * Real.exp (D.card / k) * ρ ^ 𝒥.card * ∑ x, ‖flipGround S h J ρ x‖ ^ 2 := by
   classical
   have hin := hw.isWeakPerturbation.isWeakPerturbationIn
   have h1 := dotProduct_flipGround hw (flipMat D)
   have h2 : star (flipGround S h J ρ) ⬝ᵥ (flipMat D *ᵥ flipGround S h J ρ) =
-      ∑ x, star (flipGround S h J ρ x) * flipGround S h J ρ (x * flipSign D) :=
+      ∑ x, star (flipGround S h J ρ x) * flipGround S h J ρ (x * signOn D) :=
     Finset.sum_congr rfl fun x _ ↦ by rw [flipMat_mulVec, Pi.star_apply]
   rw [← h2, h1, mul_comm]
   refine mul_le_mul_of_nonneg_right ?_ (Finset.sum_nonneg fun _ _ ↦ sq_nonneg _)
   have hnorm : blockOpNorm 1 (1 : α → ℤˣ) (ofMatrix (flipMat D)) ≤ 1 := by
     refine blockOpNorm_le 1 _ zero_le_one fun f ↦ ?_
     rw [one_mul, blockNorm_one_eq, blockNorm_one_eq]
-    have h3 : ∀ x, ofMatrix (flipMat D) f x = f (x * flipSign D) := fun x ↦
+    have h3 : ∀ x, ofMatrix (flipMat D) f x = f (x * signOn D) := fun x ↦
       (ofMatrix_apply _ f x).trans (flipMat_mulVec D _ x)
     simp only [h3]
-    exact (Equiv.sum_comp (Equiv.mulRight (flipSign D)) fun x ↦ ‖f x‖).le
+    exact (Equiv.sum_comp (Equiv.mulRight (signOn D)) fun x ↦ ‖f x‖).le
   have h3 := hin.norm_vacuumExpectation_le_pow_of_cells (J := 𝒥)
     (fun i ↦ if hi : i ∈ 𝒥 then some ⟨i, hi⟩ else none) hw.pos hw.lt_one hw.norm_coupling
     (flipMat_mem D) hnorm fun j c' hc' hj ↦ ?_
   · rwa [one_mul, Fintype.card_coe] at h3
   obtain ⟨R, hRD, hR⟩ := h𝒥 j j.property
   have hcj : c' j = 0 := hj j (by simp)
-  have hflip : ∀ (D' : Finset α) (x y : α → ℤˣ), x = y * flipSign D' →
+  have hflip : ∀ (D' : Finset α) (x y : α → ℤˣ), x = y * signOn D' →
       (((signs R x : ℤˣ) : ℤ) : ℂ) = (-1) ^ (R ∩ D').card * (((signs R y : ℤˣ) : ℤ) : ℂ) := by
     rintro D' x y rfl
     rw [signs_mul, signs_flipSign, mul_comm]
@@ -439,8 +438,8 @@ theorem IsWeakFlip.norm_sum_flip_le (hw : IsWeakFlip S h J ρ 0 k d) {D : Finset
       exact Commute.zero_right _
     · refine Commute.smul_right (Commute.smul_right (Matrix.ext fun x y ↦ ?_) _) _
       rw [Matrix.diagonal_mul, Matrix.mul_diagonal]
-      change _ * (if x = y * flipSign (S i) then (1 : ℂ) else 0) =
-        (if x = y * flipSign (S i) then (1 : ℂ) else 0) * _
+      change _ * (if x = y * signOn (S i) then (1 : ℂ) else 0) =
+        (if x = y * signOn (S i) then (1 : ℂ) else 0) * _
       split_ifs with h4
       · rw [hflip _ x y h4, (hR i hi).neg_one_pow, one_mul, mul_one]
       · rw [mul_zero, zero_mul]
@@ -450,8 +449,8 @@ theorem IsWeakFlip.norm_sum_flip_le (hw : IsWeakFlip S h J ρ 0 k d) {D : Finset
       simp
     · rw [ite_eq_right (Ne.symm hy), ite_eq_right hy]
   · rw [Matrix.smul_apply, Matrix.diagonal_mul, Matrix.mul_diagonal, smul_eq_mul]
-    change (if x = y * flipSign D then (1 : ℂ) else 0) * _ =
-      -1 * (_ * if x = y * flipSign D then (1 : ℂ) else 0)
+    change (if x = y * signOn D then (1 : ℂ) else 0) * _ =
+      -1 * (_ * if x = y * signOn D then (1 : ℂ) else 0)
     split_ifs with h4
     · rw [hflip _ x y h4, hRD.neg_one_pow]
       ring

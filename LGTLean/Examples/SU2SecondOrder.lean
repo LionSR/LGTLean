@@ -162,7 +162,7 @@ theorem isFluxFreeTwo_constProj :
     simpa using integral_coeff_mul_coeffInv μ le_rfl a b c d
   have h1 : ∀ a b, coeff 𝐃 a b = (if a = b then 1 else -1 : ℂ) • coeffInv 𝐃 (1 - b) (1 - a) :=
     fun a b ↦ by
-      rw [coeffInv_eq_adjugate, smul_smul]
+      rw [SU2Irreps.coeffInv_eq_adjugate, smul_smul]
       fin_cases a <;> fin_cases b <;> simp
   refine ⟨constProj_mul_self μ _, fun a b c d ↦ ?_, fun a b c d ↦ ?_, fun a b c d ↦ ?_,
     fun a b c d ↦ ?_⟩ <;>
@@ -170,7 +170,7 @@ theorem isFluxFreeTwo_constProj :
     rw [constProj_mul_lmul_mul_constProj]
   · rw [h1 c d, mul_smul_comm, map_smul, h0]
     fin_cases a <;> fin_cases b <;> fin_cases c <;> fin_cases d <;> simp [epsilonHalf]
-  · rw [coeffInv_eq_adjugate a b, smul_mul_assoc, map_smul, h0]
+  · rw [SU2Irreps.coeffInv_eq_adjugate a b, smul_mul_assoc, map_smul, h0]
     fin_cases a <;> fin_cases b <;> fin_cases c <;> fin_cases d <;> simp [epsilonHalf]
   · rw [h0, ite_smul, zero_smul]
   · rw [mul_comm, h0, ite_smul, zero_smul]

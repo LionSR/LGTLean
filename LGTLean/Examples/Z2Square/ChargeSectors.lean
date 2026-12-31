@@ -33,6 +33,7 @@ exponentially close to each other is `LGT.Z2.exists_chargeLevels`, the infinite 
 `docs/conjectures/static_charge_sectors.md`.
 -/
 
+open LGT.GroupElement (sgn)
 open Finset ManyBody
 
 set_option linter.unusedDecidableInType false
@@ -361,15 +362,15 @@ theorem dualFourier_signedDualHamiltonian (j : 𝒞) (κ b : ℝ) (x : DualSpace
     one_apply_eq_self, map_sub, map_smul, map_sum, Pi.sub_apply, Pi.smul_apply, Finset.sum_apply,
     dualFourier_dualZ, dualFourier_dualBond, smul_eq_mul]
   have h1 : ∑ e : (ZMod L × ZMod L) × Bool, (dualFourier x U - ((j e : ℤ) : ℂ) *
-      (((signR (U (dualLink e).1) * signR (U ((dualLink e).1 + Pi.single (dualLink e).2 1)) : ℝ) :
+      (((sgn (U (dualLink e).1) * sgn (U ((dualLink e).1 + Pi.single (dualLink e).2 1)) : ℝ) :
         ℂ) * dualFourier x U)) = (∑ e : (Fin 2 → ZMod L) × Fin 2,
           (1 - ((sgnR (dualSigns j e) *
-            (signR (U e.1) * signR (U (e.1 + Pi.single e.2 1))) : ℝ) : ℂ))) * dualFourier x U := by
+            (sgn (U e.1) * sgn (U (e.1 + Pi.single e.2 1))) : ℝ) : ℂ))) * dualFourier x U := by
     rw [← Equiv.sum_comp dualLinkEquiv, sum_mul]
     refine sum_congr rfl fun e _ ↦ ?_
     rw [dualSigns, Equiv.symm_apply_apply]
-    change _ = (1 - ((sgnR (j e) * (signR (U (dualLink e).1) *
-      signR (U ((dualLink e).1 + Pi.single (dualLink e).2 1))) : ℝ) : ℂ)) * _
+    change _ = (1 - ((sgnR (j e) * (sgn (U (dualLink e).1) *
+      sgn (U ((dualLink e).1 + Pi.single (dualLink e).2 1))) : ℝ) : ℂ)) * _
     rw [sgnR]
     push_cast
     ring

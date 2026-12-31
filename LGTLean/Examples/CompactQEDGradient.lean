@@ -57,13 +57,13 @@ def coshMean (g h ε : ZMod L × ZMod L → ℝ) (p : ZMod L × ZMod L) : ℂ :=
 lines 885–887. -/
 def coshMeanSq (g h ε : ZMod L × ZMod L → ℝ) (p k : ZMod L × ZMod L) : ℂ :=
   electricMean (total g h) ε fun N ↦ signCosh {p} (loopCoeff (h / g) {p}) N *
-    ((‖mode (fun p ↦ (N p : ℂ)) k‖ ^ 2 : ℝ) : ℂ)
+    ((‖SquareTorus.fourier (fun p ↦ (N p : ℂ)) k‖ ^ 2 : ℝ) : ℂ)
 
 /-- The average `⟨(-1)^{N_p} Re(N_k e^{-ik·p}) sinh(π Σ_k' Re(N_k' b_k'^p))⟩`. Source:
 arXiv:2006.10038v2, lines 893–895. -/
 def sinhMean (g h ε : ZMod L × ZMod L → ℝ) (p k : ZMod L × ZMod L) : ℂ :=
   electricMean (total g h) ε fun N ↦ signSinh {p} (loopCoeff (h / g) {p}) N *
-    ((mode (fun p ↦ (N p : ℂ)) k * conj (wave k p)).re : ℝ)
+    ((SquareTorus.fourier (fun p ↦ (N p : ℂ)) k * conj (wave k p)).re : ℝ)
 
 /-- The magnetic energy `(1/e²) Σ_p (1 - e^{-(π/4L²) Σ_k 1/γ_k^R} ⟨(-1)^{N_p} cosh(…)⟩)`. Source:
 arXiv:2006.10038v2, `varenergy`. -/
@@ -227,9 +227,9 @@ theorem electricMean_signSinh_mul_loopForm (γ ε : ZMod L × ZMod L → ℝ) (b
     (p k : ZMod L × ZMod L) :
     (electricMean γ ε fun N ↦ signSinh {p} b N * loopForm {p} k N) =
       1 / L * electricMean γ ε fun N ↦ signSinh {p} b N *
-        ((mode (fun p ↦ (N p : ℂ)) k * conj (wave k p)).re : ℝ) := by
+        ((SquareTorus.fourier (fun p ↦ (N p : ℂ)) k * conj (wave k p)).re : ℝ) := by
   have h : ∀ N : ZMod L × ZMod L → ℤ, loopForm {p} k N =
-      (L : ℝ)⁻¹ * (mode (fun p ↦ (N p : ℂ)) k * conj (wave k p)).re := fun N ↦ by
+      (L : ℝ)⁻¹ * (SquareTorus.fourier (fun p ↦ (N p : ℂ)) k * conj (wave k p)).re := fun N ↦ by
     rw [loopForm, loopCoeff, sum_singleton, Pi.one_apply, ofReal_one, mul_one, mul_left_comm,
       show (L : ℂ)⁻¹ = (((L : ℝ)⁻¹ : ℝ) : ℂ) by push_cast; rfl, re_ofReal_mul]
   simp only [h, electricMean]
@@ -333,7 +333,8 @@ theorem mult_neg (k : ZMod L × ZMod L) : mult (-k) = mult k := by
   simp only [mult, neg_neg, eq_comm]
 
 theorem norm_mode_neg (N : ZMod L × ZMod L → ℤ) (k : ZMod L × ZMod L) :
-    ‖mode (fun p ↦ (N p : ℂ)) (-k)‖ = ‖mode (fun p ↦ (N p : ℂ)) k‖ := by
+    ‖SquareTorus.fourier (fun p ↦ (N p : ℂ)) (-k)‖ = ‖SquareTorus.fourier (fun p ↦ (N p : ℂ)) k‖ :=
+        by
   have h := conj_mode (fun p ↦ (N p : ℝ)) k
   simp only [ofReal_intCast] at h
   rw [← h, norm_conj]
@@ -362,8 +363,8 @@ theorem electricGradIm_neg (e : ℝ) (ε : ZMod L × ZMod L → ℝ) (k : ZMod L
 
 omit hg hh in
 theorem re_mode_mul_wave_neg (N : ZMod L × ZMod L → ℤ) (p k : ZMod L × ZMod L) :
-    (mode (fun p ↦ (N p : ℂ)) (-k) * conj (wave (-k) p)).re =
-      (mode (fun p ↦ (N p : ℂ)) k * conj (wave k p)).re := by
+    (SquareTorus.fourier (fun p ↦ (N p : ℂ)) (-k) * conj (wave (-k) p)).re =
+      (SquareTorus.fourier (fun p ↦ (N p : ℂ)) k * conj (wave k p)).re := by
   have h := conj_mode (fun p ↦ (N p : ℝ)) k
   simp only [ofReal_intCast] at h
   rw [← h, wave_neg_left, ← map_mul, conj_re]

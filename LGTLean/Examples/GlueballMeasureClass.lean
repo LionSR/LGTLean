@@ -51,8 +51,8 @@ theorem exists_glueball_measure_class {N : ℕ} (hN : 3 ≤ N)
         ∀ {a x : ℝ}, 0 < a → x ≠ 0 → |x| ≤ x₀ * a →
           ∃ (hs : IsUniformStrongCoupling (Fintype.card (Fin N)) D
                (fundamentalCasimir (Fin N)) a (x : ℂ) (1 / 2))
-            (M : (Fin D → ℂ) → Matrix (Directions D × Bool) (Directions D × Bool) ℂ)
-            (F : (Fin D → ℝ) → Fin (Fintype.card (Directions D × Bool)) → ℝ),
+            (M : (Fin D → ℂ) → Matrix (Plane D × Bool) (Plane D × Bool) ℂ)
+            (F : (Fin D → ℝ) → Fin (Fintype.card (Plane D × Bool)) → ℝ),
             hb.HasGlueballMotionOnTori D a x K g ∧
             hb.IsInfiniteBlochMatrix Prod.fst Prod.snd (x : ℂ) a |x| K g (blochConstant K D) M ∧
             HasGlueballMotion N a x K M ∧

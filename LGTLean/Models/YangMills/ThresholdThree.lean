@@ -43,7 +43,7 @@ theorem evenThreshold_eq (hD : 1 ≤ D) (a β : ℝ) :
   ring
 
 theorem evenThree_form_ge (hD : 1 ≤ D) (ha : 0 < a) (β : ℝ) (k : Fin D → ℝ)
-    (v : Directions D → ℂ) :
+    (v : Plane D → ℂ) :
     evenThreshold D a β * ∑ q, ‖v q‖ ^ 2 ≤
       (∑ q, starRingEnd ℂ (v q) * (evenThree a β (fun μ ↦ k μ) *ᵥ v) q).re := by
   rw [evenThree_eq_affineGram, affineGram_form, evenThreshold_eq hD, add_mul, mul_assoc]
@@ -54,7 +54,7 @@ theorem evenThree_form_ge (hD : 1 ≤ D) (ha : 0 < a) (β : ℝ) (k : Fin D → 
     (mul_nonpos_of_nonpos_of_nonneg (by norm_num) (by unfold scaleThree; positivity))
 
 theorem oddThree_form_ge (ha : 0 < a) (β : ℝ) (k : Fin D → ℝ)
-    (v : Directions D → ℂ) :
+    (v : Plane D → ℂ) :
     oddCenter D a β * ∑ q, ‖v q‖ ^ 2 ≤
       (∑ q, starRingEnd ℂ (v q) * (oddThree a β (fun μ ↦ k μ) *ᵥ v) q).re := by
   rw [oddThree_eq_affineGram, affineGram_form]
@@ -94,8 +94,8 @@ theorem threshold_le_blochThree (hD : 1 ≤ D) (ha : 0 < a) {k : Fin D → ℝ} 
 theorem thresholds_mem_blochThree (hD : 2 ≤ D) (a β : ℝ) :
     (evenThreshold D a β : ℂ) ∈ spectrum ℂ (blochThree a β (0 : Fin D → ℂ)) ∧
     (oddCenter D a β : ℂ) ∈ spectrum ℂ (blochThree a β (0 : Fin D → ℂ)) := by
-  let q : Directions D := ⟨(⟨0, by omega⟩, ⟨1, by omega⟩), Fin.mk_lt_mk.2 zero_lt_one⟩
-  have hv : (fun _ : Directions D ↦ (1 : ℂ)) ≠ 0 := fun h ↦ one_ne_zero (congrFun h q)
+  let q : Plane D := ⟨(⟨0, by omega⟩, ⟨1, by omega⟩), Fin.mk_lt_mk.2 zero_lt_one⟩
+  have hv : (fun _ : Plane D ↦ (1 : ℂ)) ≠ 0 := fun h ↦ one_ne_zero (congrFun h q)
   constructor
   · refine mem_spectrum_blochThree.mpr (.inl (mem_spectrum_iff_det.mpr
       (Matrix.exists_mulVec_eq_zero_iff.mp ⟨_, hv, ?_⟩)))

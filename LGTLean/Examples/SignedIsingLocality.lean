@@ -28,6 +28,7 @@ given there.
 This file mentions no gauge theory; it belongs in QICLean.
 -/
 
+open LGT.GroupElement (sgn)
 open Finset Matrix ManyBody
 open scoped Matrix.Norms.L2Operator InnerProductSpace ComplexOrder
 
@@ -56,7 +57,7 @@ def flipVertexMatrix (p : V) : Matrix (Config fun _ : V ↦ ℤ₂) (Config fun 
 
 /-- The matrix of the product of the spins at `u` and `v`. -/
 def pairMatrix (u v : V) : Matrix (Config fun _ : V ↦ ℤ₂) (Config fun _ : V ↦ ℤ₂) ℂ :=
-  diagonal fun U ↦ ((signR (U u) * signR (U v) : ℝ) : ℂ)
+  diagonal fun U ↦ ((sgn (U u) * sgn (U v) : ℝ) : ℂ)
 
 /-- **The Hamiltonian** `b Σ_p (1 - F_p) - Σ_e x_e σ_{src e} σ_{dst e}` with real couplings. -/
 def isingEnergy (src dst : E → V) (x : E → ℝ) (b : ℝ) :
@@ -184,8 +185,8 @@ theorem isingEnergy_eq (x : E → ℝ) (b : ℝ) : isingEnergy src dst x b =
   · subst h
     simp only [ite_true, mul_one]
     have h3 : ∑ e, |x e| * (1 - sgnR (couplingSign x e) *
-        (signR (U (src e)) * signR (U (dst e)))) =
-          ∑ e, |x e| - ∑ e, x e * (signR (U (src e)) * signR (U (dst e))) := by
+        (sgn (U (src e)) * sgn (U (dst e)))) =
+          ∑ e, |x e| - ∑ e, x e * (sgn (U (src e)) * sgn (U (dst e))) := by
       rw [← sum_sub_distrib]
       exact sum_congr rfl fun e _ ↦ by rw [mul_sub, mul_one, ← mul_assoc, h2]
     rw [h3]

@@ -113,7 +113,7 @@ theorem steps_axisPlaquettes (σ : Equiv.Perm (Fin D)) (p : PlaquetteIndex L D) 
   split <;> simp
 
 /-- The permutations of the axes act transitively on the pairs of directions. -/
-theorem exists_axisPair_eq {D : ℕ} (q q' : Directions D) :
+theorem exists_axisPair_eq {D : ℕ} (q q' : Plane D) :
     ∃ σ : Equiv.Perm (Fin D), axisPair σ q = q' := by
   obtain ⟨⟨μ, ν⟩, h⟩ := q
   obtain ⟨⟨μ', ν'⟩, h'⟩ := q'

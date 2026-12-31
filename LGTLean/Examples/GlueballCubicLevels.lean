@@ -51,16 +51,16 @@ open MatterSites
 
 /-- The permutations of the three axes act on the ordered pairs of different pairs of directions
 transitively. -/
-theorem exists_axisDirections_eq : ∀ q₁ q₂ q₃ q₄ : Directions 3, q₁ ≠ q₂ → q₃ ≠ q₄ →
+theorem exists_axisDirections_eq : ∀ q₁ q₂ q₃ q₄ : Plane 3, q₁ ≠ q₂ → q₃ ≠ q₄ →
     ∃ σ : Equiv.Perm (Fin 3), axisPair σ q₁ = q₃ ∧ axisPair σ q₂ = q₄ := by
   decide
 
 /-- An invariant matrix has equal diagonal elements and equal other elements. -/
-theorem exists_eq_symmetricMatrix {N : Matrix (Directions 3) (Directions 3) ℂ}
+theorem exists_eq_symmetricMatrix {N : Matrix (Plane 3) (Plane 3) ℂ}
     (hN : ∀ (σ : Equiv.Perm (Fin 3)) q q', N (axisDirections σ q) (axisDirections σ q') = N q q') :
-    ∃ α β, N = symmetricMatrix (Directions 3) α β := by
-  let q₀ : Directions 3 := ⟨(0, 1), by decide⟩
-  let q₁ : Directions 3 := ⟨(0, 2), by decide⟩
+    ∃ α β, N = symmetricMatrix (Plane 3) α β := by
+  let q₀ : Plane 3 := ⟨(0, 1), by decide⟩
+  let q₁ : Plane 3 := ⟨(0, 2), by decide⟩
   have h01 : q₀ ≠ q₁ := by decide
   refine ⟨N q₀ q₀ - N q₀ q₁, N q₀ q₁, ?_⟩
   ext q q'
@@ -82,9 +82,9 @@ theorem exists_eq_symmetricMatrix {N : Matrix (Directions 3) (Directions 3) ℂ}
     rw [ite_eq_right h, h2, zero_add]
 
 theorem symmetricMatrix_add_smul_one (α β e : ℂ) :
-    symmetricMatrix (Directions 3) α β + e • 1 = symmetricMatrix (Directions 3) (α + e) β := by
+    symmetricMatrix (Plane 3) α β + e • 1 = symmetricMatrix (Plane 3) (α + e) β := by
   ext q q'
-  change (if q = q' then α else 0) + β + e * (1 : Matrix (Directions 3) (Directions 3) ℂ) q q' =
+  change (if q = q' then α else 0) + β + e * (1 : Matrix (Plane 3) (Plane 3) ℂ) q q' =
     (if q = q' then α + e else 0) + β
   rw [Matrix.one_apply]
   split_ifs <;> ring
@@ -114,12 +114,12 @@ theorem blochMatrix_zero_eq_restMatrix : blochMatrix t (0 : Fin 3 → ℂ) = res
 theorem IsLinkBasis.IsGlueballBand.exists_symmetric_frame (hL : 5 ≤ L) (ha : 0 < a) (hg : 0 < g)
     (hK : 0 ≤ K) (hθ : 0 ≤ θ) (hsm : K * (θ / a) * (4 * c + g) ≤ g / 2)
     (hsm' : 4 * (K * θ) ≤ bandGap a c g)
-    (hN : Fintype.card (Directions 3) * (K * (θ / a) * distanceSum 3 (1 / 8)) ≤ 1 / 8)
+    (hN : Fintype.card (Plane 3) * (K * (θ / a) * distanceSum 3 (1 / 8)) ≤ 1 / 8)
     (h : hb.IsGlueballBand (fun _ ↦ β) a θ K g Ψ E Φ t lam)
     (hc : hb.IsCreatedFrame id (fun _ ↦ false) β a θ K Ψ E Φ ζ g' y)
-    {N : Matrix (Directions 3) (Directions 3) ℂ}
+    {N : Matrix (Plane 3) (Plane 3) ℂ}
     (hNf : ∀ q', ∑ x, y (x, q') = ∑ q, N q q' • ∑ x, g' (x, q)) :
-    ∃ α β, N = symmetricMatrix (Directions 3) α β := by
+    ∃ α β, N = symmetricMatrix (Plane 3) α β := by
   have : Fact (1 < L) := ⟨by omega⟩
   have hbd := norm_sum_projections_sq_mem (g' := g') (by positivity : 0 ≤ K * (θ / a))
     hc.half_le_norm (IsLinkBasis.norm_projection_le (hb := hb) (dir := id) (ori := fun _ ↦ false)
@@ -133,9 +133,9 @@ theorem IsLinkBasis.IsGlueballBand.exists_symmetric_frame (hL : 5 ≤ L) (ha : 0
 theorem IsLinkBasis.IsGlueballBand.exists_rest_levels (hL : 5 ≤ L) (ha : 0 < a) (hg : 0 < g)
     (hK : 0 ≤ K) (hθ : 0 ≤ θ) (hsm : K * (θ / a) * (4 * c + g) ≤ g / 2)
     (hsm' : 4 * (K * θ) ≤ bandGap a c g)
-    (hN : Fintype.card (Directions 3) * (K * (θ / a) * distanceSum 3 (1 / 8)) ≤ 1 / 8)
+    (hN : Fintype.card (Plane 3) * (K * (θ / a) * distanceSum 3 (1 / 8)) ≤ 1 / 8)
     (h : hb.IsGlueballBand (fun _ ↦ β) a θ K g Ψ E Φ t lam) :
-    ∃ (G : Directions 3 → ConfigL2 ((Fin 3 → ZMod L) × Fin 3) κ)
+    ∃ (G : Plane 3 → ConfigL2 ((Fin 3 → ZMod L) × Fin 3) κ)
       (ω : Equiv.Perm (Fin 3) → ℂ) (eA eE : ℝ), LinearIndependent ℂ G ∧
       (∀ q, G q ∈ Submodule.span ℂ (Set.range Φ)) ∧
       (∀ v q, relabelL2 (torusLinkShift v) (G q) = lam v • G q) ∧
@@ -146,7 +146,7 @@ theorem IsLinkBasis.IsGlueballBand.exists_rest_levels (hL : 5 ≤ L) (ha : 0 < a
       (∀ x, ((∑ e, a * ev (x e) : ℝ) : ℂ) * (∑ q, G q) x + (∑ p : PlaquetteIndex L 3,
         hb.magneticOperator β (hypercubicSquares L 3 p).2.steps) (∑ q, G q) x =
           eA * (∑ q, G q) x) ∧
-      (∀ u : Directions 3 → ℂ, ∑ q, u q = 0 → ∀ x,
+      (∀ u : Plane 3 → ℂ, ∑ q, u q = 0 → ∀ x,
         ((∑ e, a * ev (x e) : ℝ) : ℂ) * (∑ q, u q • G q) x + (∑ p : PlaquetteIndex L 3,
           hb.magneticOperator β (hypercubicSquares L 3 p).2.steps) (∑ q, u q • G q) x =
             eE * (∑ q, u q • G q) x) ∧
@@ -176,9 +176,9 @@ theorem IsLinkBasis.IsGlueballBand.exists_rest_levels (hL : 5 ≤ L) (ha : 0 < a
         charpoly_inv_mul_mul hA, blochMatrix_zero_eq_restMatrix])
     (c := 4 / 21 * ((2 * β.re) ^ 2 / a)) (by positivity) (by positivity)
     hrest
-  set G : Directions 3 → ConfigL2 ((Fin 3 → ZMod L) × Fin 3) κ := fun q ↦ ∑ x, g' (x, q) with hG
+  set G : Plane 3 → ConfigL2 ((Fin 3 → ZMod L) × Fin 3) κ := fun q ↦ ∑ x, g' (x, q) with hG
   -- the energies of the combinations
-  have hen : ∀ (u : Directions 3 → ℂ) x, ((∑ e, a * ev (x e) : ℝ) : ℂ) * (∑ q, u q • G q) x +
+  have hen : ∀ (u : Plane 3 → ℂ) x, ((∑ e, a * ev (x e) : ℝ) : ℂ) * (∑ q, u q • G q) x +
       (∑ p : PlaquetteIndex L 3, hb.magneticOperator β (hypercubicSquares L 3 p).2.steps)
         (∑ q, u q • G q) x = (∑ q, (eE * u q + γ * ∑ q', u q') • G q) x := by
     intro u x
@@ -197,19 +197,19 @@ theorem IsLinkBasis.IsGlueballBand.exists_rest_levels (hL : 5 ≤ L) (ha : 0 < a
     rw [← energy_sum_smul (d := fun x : (Fin 3 → ZMod L) × Fin 3 → κ ↦ ∑ e, a * ev (x e)) h3 u x]
     refine congrArg (fun w : ConfigL2 ((Fin 3 → ZMod L) × Fin 3) κ ↦ w x) ?_
     have h5 : ∀ q, ∑ s : Fin 3 → ZMod L, (1 : ℂ) • (y (s, q) + (e : ℂ) • g' (s, q)) =
-        (e : ℂ) • G q + ∑ p, symmetricMatrix (Directions 3) α γ p q • G p := fun q ↦ by
+        (e : ℂ) • G q + ∑ p, symmetricMatrix (Plane 3) α γ p q • G p := fun q ↦ by
       simp only [one_smul]
       rw [Finset.sum_add_distrib, ← Finset.smul_sum, hAN, hsymm, add_comm]
     simp_rw [h5, smul_add, Finset.sum_add_distrib, Finset.smul_sum]
-    rw [Finset.sum_comm (s := (Finset.univ : Finset (Directions 3))), ← Finset.sum_add_distrib]
+    rw [Finset.sum_comm (s := (Finset.univ : Finset (Plane 3))), ← Finset.sum_add_distrib]
     refine Finset.sum_congr rfl fun p _ ↦ ?_
     have h6 := symmetricMatrix_mulVec α γ u p
-    change ∑ q, symmetricMatrix (Directions 3) α γ p q * u q = _ at h6
+    change ∑ q, symmetricMatrix (Plane 3) α γ p q * u q = _ at h6
     simp_rw [smul_smul]
     rw [← Finset.sum_smul, ← add_smul]
     congr 1
-    have h7 : ∑ q, u q * symmetricMatrix (Directions 3) α γ p q =
-        ∑ q, symmetricMatrix (Directions 3) α γ p q * u q :=
+    have h7 : ∑ q, u q * symmetricMatrix (Plane 3) α γ p q =
+        ∑ q, symmetricMatrix (Plane 3) α γ p q * u q :=
       Finset.sum_congr rfl fun q _ ↦ mul_comm _ _
     rw [h7, h6, hE1]
     ring
@@ -278,25 +278,25 @@ variable [MeasurableSpace (specialUnitaryGroup (Fin 2) ℂ)]
 omit [DecidableEq ι'] [∀ J, Fintype (d J)] [∀ J, DecidableEq (d J)] in
 /-- **The two levels of one glueball at rest in infinite volume.** -/
 theorem IsLinkBasis.IsInfiniteBlochMatrix.exists_rest_levels {K' : ℝ}
-    {M : (Fin 3 → ℂ) → Matrix (Directions 3) (Directions 3) ℂ}
+    {M : (Fin 3 → ℂ) → Matrix (Plane 3) (Plane 3) ℂ}
     (hM : hb.IsInfiniteBlochMatrix id (fun _ ↦ false) β a θ K g K' M) (ha : 0 < a) (hg : 0 < g)
     (hK : 0 ≤ K) (hθ : 0 ≤ θ) (hsm : K * (θ / a) * (4 * c + g) ≤ g / 2)
     (hsm' : 4 * (K * θ) ≤ bandGap a c g)
-    (hN : Fintype.card (Directions 3) * (K * (θ / a) * distanceSum 3 (1 / 8)) ≤ 1 / 8)
+    (hN : Fintype.card (Plane 3) * (K * (θ / a) * distanceSum 3 (1 / 8)) ≤ 1 / 8)
     (hband : ∀ (L : ℕ) [NeZero L], 5 ≤ L → ∃ (m : ℕ)
       (Ψ : Fin (m + 1) → ConfigL2 ((Fin 3 → ZMod L) × Fin 3) (Σ J, d J × d J))
       (E : Fin (m + 1) → ℝ)
       (Φ : PlaquetteIndex L 3 → ConfigL2 ((Fin 3 → ZMod L) × Fin 3) (Σ J, d J × d J))
       (t : Matrix (PlaquetteIndex L 3) (PlaquetteIndex L 3) ℂ) (lam : (Fin 3 → ZMod L) → ℂ),
       hb.IsGlueballBand (fun _ ↦ β) a θ K g Ψ E Φ t lam) :
-    ∃ eA eE : ℝ, M 0 = symmetricMatrix (Directions 3) eE ((eA - eE) / 3) ∧
+    ∃ eA eE : ℝ, M 0 = symmetricMatrix (Plane 3) eE ((eA - eE) / 3) ∧
       |eA - (3 * a - 71 / 105 * ((2 * β.re) ^ 2 / a))| ≤
         75 * (K * distanceSum 3 (1 / 4) * (θ ^ 3 / a ^ 2)) ∧
       |eE - (3 * a - 11 / 105 * ((2 * β.re) ^ 2 / a))| ≤
         75 * (K * distanceSum 3 (1 / 4) * (θ ^ 3 / a ^ 2)) := by
   classical
   have h0 : (0 : Fin 3 → ℂ) ∈ momentumStrip (1 / 16) := by simp [momentumStrip]
-  obtain ⟨α, γ, hsymm⟩ : ∃ α γ, M 0 = symmetricMatrix (Directions 3) α γ := by
+  obtain ⟨α, γ, hsymm⟩ : ∃ α γ, M 0 = symmetricMatrix (Plane 3) α γ := by
     refine exists_eq_symmetricMatrix fun σ q q' ↦ ?_
     refine sub_eq_zero.1 (norm_le_zero_iff.1 (le_of_forall_pos_le_add fun ε hε ↦ ?_))
     obtain ⟨L₀, hL₀⟩ := hM.frame (ε / 2) (half_pos hε)
@@ -311,8 +311,8 @@ theorem IsLinkBasis.IsInfiniteBlochMatrix.exists_rest_levels {K' : ℝ}
     have h1 := hclose (axisDirections σ q) (axisDirections σ q')
     have h2 := hclose q q'
     have h3 : M 0 (axisDirections σ q) (axisDirections σ q') - M 0 q q' =
-        (symmetricMatrix (Directions 3) α γ - (M 0 - ((4 * a * c : ℝ) : ℂ) • 1)) q q' -
-          (symmetricMatrix (Directions 3) α γ - (M 0 - ((4 * a * c : ℝ) : ℂ) • 1))
+        (symmetricMatrix (Plane 3) α γ - (M 0 - ((4 * a * c : ℝ) : ℂ) • 1)) q q' -
+          (symmetricMatrix (Plane 3) α γ - (M 0 - ((4 * a * c : ℝ) : ℂ) • 1))
             (axisDirections σ q) (axisDirections σ q') := by
       simp only [Matrix.sub_apply, Matrix.smul_apply, Matrix.one_apply, symmetricMatrix,
         Matrix.of_apply, EmbeddingLike.apply_eq_iff_eq]
@@ -332,13 +332,13 @@ theorem IsLinkBasis.IsInfiniteBlochMatrix.exists_rest_levels {K' : ℝ}
       refine (le_of_eq (congrArg norm ?_)).trans (hNn q q')
       have h2 : ∑ κ, linkWave (0 : Fin 3 → ℂ) κ q * linkWave (-0) κ q' =
           if q = q' then 8 else 4 := by
-        have h3 : ∀ q q' : Directions 3, ∑ κ, (if κ = q.val.1 ∨ κ = q.val.2 then 2 else 0) *
+        have h3 : ∀ q q' : Plane 3, ∑ κ, (if κ = q.val.1 ∨ κ = q.val.2 then 2 else 0) *
             (if κ = q'.val.1 ∨ κ = q'.val.2 then 2 else 0) = if q = q' then 8 else 4 := by decide
         have h4 := congrArg (Nat.cast (R := ℂ)) (h3 q q')
         push_cast at h4
         simp_rw [neg_zero, linkWave_zero]
         exact h4
-      change _ = N q q' - (((3 * a : ℝ) : ℂ) * (1 : Matrix (Directions 3) (Directions 3) ℂ) q q' +
+      change _ = N q q' - (((3 * a : ℝ) : ℂ) * (1 : Matrix (Plane 3) (Plane 3) ℂ) q q' +
         ((if q = q' then _ else 0) - _ * ∑ κ, linkWave 0 κ q * linkWave (-0) κ q'))
       rw [h2, Matrix.one_apply]
       split_ifs <;> push_cast <;> ring
@@ -384,7 +384,7 @@ theorem exists_glueball_levels_cubic [MeasurableSpace (specialUnitaryGroup (Fin 
             (E : Fin (Fintype.card (PlaquetteIndex L 3) + 1) → ℝ)
             (Φ : PlaquetteIndex L 3 → ConfigL2 ((Fin 3 → ZMod L) × Fin 3) (Σ J, d J × d J))
             (t : Matrix (PlaquetteIndex L 3) (PlaquetteIndex L 3) ℂ) (lam : (Fin 3 → ZMod L) → ℂ)
-            (G : Directions 3 → ConfigL2 ((Fin 3 → ZMod L) × Fin 3) (Σ J, d J × d J))
+            (G : Plane 3 → ConfigL2 ((Fin 3 → ZMod L) × Fin 3) (Σ J, d J × d J))
             (ω : Equiv.Perm (Fin 3) → ℂ) (eA eE : ℝ),
             hb.IsGlueballBand (fun _ ↦ β) a θ K g Ψ E Φ t lam ∧ LinearIndependent ℂ G ∧
             (∀ q, G q ∈ Submodule.span ℂ (Set.range Φ)) ∧
@@ -396,15 +396,15 @@ theorem exists_glueball_levels_cubic [MeasurableSpace (specialUnitaryGroup (Fin 
             (∀ x, ((∑ e, a * C (x e).1 : ℝ) : ℂ) * (∑ q, G q) x + (∑ p : PlaquetteIndex L 3,
               hb.magneticOperator β (hypercubicSquares L 3 p).2.steps) (∑ q, G q) x =
                 eA * (∑ q, G q) x) ∧
-            (∀ u : Directions 3 → ℂ, ∑ q, u q = 0 → ∀ x,
+            (∀ u : Plane 3 → ℂ, ∑ q, u q = 0 → ∀ x,
               ((∑ e, a * C (x e).1 : ℝ) : ℂ) * (∑ q, u q • G q) x + (∑ p : PlaquetteIndex L 3,
                 hb.magneticOperator β (hypercubicSquares L 3 p).2.steps) (∑ q, u q • G q) x =
                   eE * (∑ q, u q • G q) x) ∧
             |eA - (E 0 + 3 * a - 71 / 105 * ((2 * β.re) ^ 2 / a))| ≤ K'' * (θ ^ 3 / a ^ 2) ∧
             |eE - (E 0 + 3 * a - 11 / 105 * ((2 * β.re) ^ 2 / a))| ≤ K'' * (θ ^ 3 / a ^ 2)) ∧
-        ∃ M : (Fin 3 → ℂ) → Matrix (Directions 3) (Directions 3) ℂ,
+        ∃ M : (Fin 3 → ℂ) → Matrix (Plane 3) (Plane 3) ℂ,
           hb.IsInfiniteBlochMatrix id (fun _ ↦ false) β a θ K g K' M ∧
-          ∃ eA eE : ℝ, M 0 = symmetricMatrix (Directions 3) eE ((eA - eE) / 3) ∧
+          ∃ eA eE : ℝ, M 0 = symmetricMatrix (Plane 3) eE ((eA - eE) / 3) ∧
             |eA - (3 * a - 71 / 105 * ((2 * β.re) ^ 2 / a))| ≤ K'' * (θ ^ 3 / a ^ 2) ∧
             |eE - (3 * a - 11 / 105 * ((2 * β.re) ^ 2 / a))| ≤ K'' * (θ ^ 3 / a ^ 2) := by
   obtain ⟨b, C, o, hb, hR, x₀, K, g, hx₀, hK, hg, H⟩ := exists_glueball_hopping μ R hT 3
@@ -416,7 +416,7 @@ theorem exists_glueball_levels_cubic [MeasurableSpace (specialUnitaryGroup (Fin 
     rw [blochConstant]
     positivity
   obtain ⟨x₁, hx₁, Hx⟩ := exists_coupling_bound (Fintype.card (Fin 2)) 3
-    (Fintype.card (Directions 3))
+    (Fintype.card (Plane 3))
     (c := fundamentalCasimir (Fin 2)) (by rw [fundamentalCasimir_two]; norm_num) hK hbl hg le_rfl
   refine ⟨b, C, o, hb, hR, min x₀ x₁, K, blochConstant K 3, 75 * (K * distanceSum 3 (1 / 4)), g,
     lt_min hx₀ hx₁, hK, hbl, by positivity, hg, ?_⟩

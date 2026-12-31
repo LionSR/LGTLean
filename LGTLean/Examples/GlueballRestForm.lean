@@ -39,22 +39,22 @@ variable {N : ℕ} [MeasurableSpace (specialUnitaryGroup (Fin N) ℂ)]
       T b ev o (fundamentalCasimir (Fin N))}
     {a x θ K g : ℝ} {m : ℕ}
     {Ψ : Fin (m + 1) → ConfigL2 ((Fin D → ZMod L) × Fin D) κ} {E : Fin (m + 1) → ℝ}
-    {Φ : (Fin D → ZMod L) × Directions D × Bool → ConfigL2 ((Fin D → ZMod L) × Fin D) κ}
-    {t : Matrix ((Fin D → ZMod L) × Directions D × Bool)
-      ((Fin D → ZMod L) × Directions D × Bool) ℂ} {lam : (Fin D → ZMod L) → ℂ}
+    {Φ : (Fin D → ZMod L) × Plane D × Bool → ConfigL2 ((Fin D → ZMod L) × Fin D) κ}
+    {t : Matrix ((Fin D → ZMod L) × Plane D × Bool)
+      ((Fin D → ZMod L) × Plane D × Bool) ℂ} {lam : (Fin D → ZMod L) → ℂ}
 
 /-- The second order estimate in the translating basis. The
 commutator from the change of basis is zero in these colours. -/
 theorem IsLinkBasis.IsCovariantBand.hopping_oriented (hT : IsColourBasis T)
     (h : hb.IsCovariantBand Prod.fst Prod.snd (fun _ ↦ -(x : ℂ)) a θ K g Ψ E Φ t lam)
-    (hN : 4 ≤ N) (hL : 5 ≤ L) (ha : 0 < a) (i j : (Fin D → ZMod L) × Directions D × Bool) :
+    (hN : 4 ≤ N) (hL : 5 ≤ L) (ha : 0 < a) (i j : (Fin D → ZMod L) × Plane D × Bool) :
     ‖t i j - (if i = j then ((E 0 + 4 * a * fundamentalCasimir (Fin N) : ℝ) : ℂ) else 0) -
         glueballMatrix N a (fun _ ↦ -(x : ℂ)) ((i.1, i.2.1), i.2.2)
           ((j.1, j.2.1), j.2.2)‖ ≤
       K * (θ ^ 3 / a ^ 2) * Real.exp (-((hypercubicNeighbours L D).dist i.1 j.1 / 4)) := by
   classical
   have : Nontrivial (Fin N) := Fin.nontrivial_iff_two_le.2 (by omega)
-  let f : (Fin D → ZMod L) × Directions D × Bool ≃ PlaquetteIndex L D × Bool :=
+  let f : (Fin D → ZMod L) × Plane D × Bool ≃ PlaquetteIndex L D × Bool :=
     (Equiv.prodAssoc _ _ _).symm
   obtain ⟨V, hV⟩ := h.second_order_commutator 0 (fun r s ↦
     (hb.firstForm_eq_zero hN (by omega) (fun _ ↦ -(x : ℂ)) (f r) (f s)).symm)
@@ -72,7 +72,7 @@ theorem IsLinkBasis.IsCovariantBand.hopping_oriented (hT : IsColourBasis T)
 
 private theorem IsLinkBasis.IsCovariantBand.weight_error (hT : IsColourBasis T)
     (h : hb.IsCovariantBand Prod.fst Prod.snd (fun _ ↦ -(x : ℂ)) a θ K g Ψ E Φ t lam)
-    (hN : 4 ≤ N) (hL : 5 ≤ L) (ha : 0 < a) (z : Fin D → ZMod L) (i j : Directions D × Bool)
+    (hN : 4 ≤ N) (hL : 5 ≤ L) (ha : 0 < a) (z : Fin D → ZMod L) (i j : Plane D × Bool)
     (hne : (z, i) ≠ (0, j)) :
     |(signedMatrix (fun r ↦ lightSign N D r.2.2) t (z, i) (0, j)).re +
       x ^ 2 / a * glueballWeight N z i j| ≤
@@ -92,7 +92,7 @@ private theorem IsLinkBasis.IsCovariantBand.form_lower_oriented (hT : IsColourBa
       x ^ 2 / a * glueballCoercivity N D)
     {χ : AddChar (Fin D → ZMod L) ℂ} {k : Fin D → ℝ}
     (hk : ∀ μ, χ (Pi.single μ 1) = Complex.exp (Complex.I * k μ))
-    (v : Directions D × Bool → ℂ) :
+    (v : Plane D × Bool → ℂ) :
     (x ^ 2 / a * glueballCoercivity N D) / (4 * orientedNeighbourConstant D) *
         ((∑ μ, (1 - Real.cos (k μ))) * ∑ i, ‖v i‖ ^ 2 + ∑ i, ∑ j, ‖v i - v j‖ ^ 2) ≤
       -(1 / 2) * ∑ z, ∑ i, ∑ j, (signedMatrix (fun r ↦ lightSign N D r.2.2) t (z, i) (0, j)).re *
@@ -130,7 +130,7 @@ theorem IsLinkBasis.IsCovariantBand.exists_form_bounds_oriented (hT : IsColourBa
     (hN : 4 ≤ N) (hD : 2 ≤ D) (hL : 5 ≤ L) (ha : 0 < a) (hθ : 0 ≤ θ) (hK : 0 ≤ K)
     (hsm : 4 * orientedNeighbourConstant D * (tailConstant D + 1) * (K * (θ ^ 3 / a ^ 2)) ≤
       x ^ 2 / a * glueballCoercivity N D) (hsm' : K * (θ ^ 3 / a ^ 2) ≤ x ^ 2 / a) :
-    let s := fun i : Directions D × Bool ↦ lightSign N D i.2
+    let s := fun i : Plane D × Bool ↦ lightSign N D i.2
     let c₁ := (x ^ 2 / a * glueballCoercivity N D) / (4 * orientedNeighbourConstant D)
     let c₂ := x ^ 2 / a * (2 * tailConstant D)
     ∃ e : ℝ, signedMatrix s (blochMatrix t fun _ ↦ 0) *ᵥ (fun _ ↦ 1) =

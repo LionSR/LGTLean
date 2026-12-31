@@ -83,8 +83,8 @@ theorem plaquetteState_basis {L D : ℕ} [NeZero L] (hL : 5 ≤ L) (hc : 0 < c) 
     (hA : IsConjugate R A A') {g : ℝ} (hg0 : 0 < g) (hg : g ≤ c)
     (hgap : ∀ J, C J < c + g → J = o.1 ∨ J = A ∨ J = A') (hCA : C A = c) (hCA' : C A' = c)
     (hCT : ∑ e, (T e).val * (T e).val = (c : ℂ) • 1) {a : ℝ} (ha : 0 < a)
-    {Q : Type*} [Fintype Q] {dir : Q → Directions D} {ori : Q → Bool}
-    (hQ : Fintype.card Q = Fintype.card (Directions D) * ({A, A'} : Finset ι).card)
+    {Q : Type*} [Fintype Q] {dir : Q → Plane D} {ori : Q → Bool}
+    (hQ : Fintype.card Q = Fintype.card (Plane D) * ({A, A'} : Finset ι).card)
     (hn : ∀ (x : Fin D → ZMod L) q,
       ‖hb.loopOperator (orientedSteps (x, dir q) (ori q)) (ketL2 fun _ ↦ o)‖ = 1)
     (horth : ∀ (x : Fin D → ZMod L) q q', q ≠ q' → dir q = dir q' →

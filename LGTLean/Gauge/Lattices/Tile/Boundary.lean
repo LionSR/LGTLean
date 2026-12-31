@@ -40,7 +40,8 @@ theorem last_step (hr : 0 < r) (h : x + 1 = 0 ∨ index r (x + 1) ≠ index r x)
   by_contra! he
   have hn := step_ne_zero (he.trans_le (min_le_left _ _))
   have hd := h.resolve_left hn
-  exact hd (belongs hr (by rw [val_step hn]; omega) (by rwa [val_step hn]))
+  exact hd (belongs hr (by rw [LGT.val_add_one_of_ne_zero hn]; omega) (by rwa
+      [LGT.val_add_one_of_ne_zero hn]))
 
 theorem first_step (hr : 0 < r) (h : x + 1 = 0 ∨ index r (x + 1) ≠ index r x) :
     Side r (x + 1) := by
@@ -48,7 +49,7 @@ theorem first_step (hr : 0 < r) (h : x + 1 = 0 ∨ index r (x + 1) ≠ index r x
   · rw [hn]
     exact side_zero
   left
-  have hh := val_step hn
+  have hh := LGT.val_add_one_of_ne_zero hn
   obtain ⟨ha, hb⟩ := bounds hr (rfl : index r (x + 1) = index r (x + 1))
   by_contra he
   exact (h.resolve_left hn) (belongs hr (by omega) (by omega) :
@@ -66,7 +67,7 @@ theorem across (hr : 0 < r) (h : index r (x + 1) ≠ index r x) :
   rw [next, ← last_step hr (Or.inr h), Nat.cast_succ, ZMod.natCast_zmod_val]
 
 theorem prev_val (h : x ≠ 0) : (x - 1).val + 1 = x.val := by
-  have he := (val_step (x := x - 1) (by rwa [sub_add_cancel])).symm
+  have he := (LGT.val_add_one_of_ne_zero (x := x - 1) (by rwa [sub_add_cancel])).symm
   rwa [sub_add_cancel] at he
 
 theorem back (hr : 0 < r) (hx : index r x = i) (hn : x ≠ low i) :

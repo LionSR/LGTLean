@@ -14,6 +14,7 @@ density obtained from the energy argument with the local observable
 in the definition of the residual magnetization.
 -/
 
+open LGT.GroupElement (sgn)
 open Filter Matrix Finset
 
 noncomputable section
@@ -46,7 +47,7 @@ private theorem translated_action (p : 𝕍) (a b u : ℝ) (v : 𝕌 → ℝ) (U
       fun W ↦ v (W ∘ Equiv.addRight p)) U =
     (addField (periodicMatrix L a b) spinTotal u *ᵥ v) (U ∘ Equiv.addRight p) := by
   have he : spinTotal (U ∘ Equiv.addRight p) = spinTotal U :=
-    Equiv.sum_comp (Equiv.addRight p) (fun x ↦ signR (U x))
+    Equiv.sum_comp (Equiv.addRight p) (fun x ↦ sgn (U x))
   rw [field_action,field_action,he]
   have h := isingPotential_add a p U
   change isingPotential (fun _ ↦ 1) a (U ∘ Equiv.addRight p) = _ at h
@@ -82,7 +83,7 @@ theorem field_site (hb : 0 < b) {i : 𝕌}
       rw [hc,mul_pow,hc',one_mul]
     rw [h₁]
     have h₂ : oneSign 0 (P U) = oneSign p U := by
-      change signR (U (0 + p)) = _
+      change sgn (U (0 + p)) = _
       rw [zero_add]
       rfl
     rw [h₂]

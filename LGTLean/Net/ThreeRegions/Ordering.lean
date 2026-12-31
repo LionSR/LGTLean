@@ -46,7 +46,7 @@ theorem error_mul {n : Type*} [Fintype n] [DecidableEq n] {P Q : Matrix n n ℂ}
     abel
   unfold error
   rw [he', map_add, LinearMap.add_apply, toEuclideanLin_mul_apply, toEuclideanLin_mul_apply]
-  exact (norm_add_le _ _).trans (add_le_add_left ((contract hQ _).trans
+  exact (norm_add_le _ _).trans (add_le_add_left (((apply_le hQ _).trans_eq (one_mul _)).trans
     (l2_opNorm_mulVec _ _)) _)
 
 variable [DecidableEq I]

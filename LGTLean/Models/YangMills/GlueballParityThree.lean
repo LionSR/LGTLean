@@ -88,7 +88,7 @@ private theorem sum_phase_mix {Z : Type*} [Fintype Z] (s t : Bool) (χ u v : Z �
 variable [Fact (1 < L)]
 
 omit [Fact (1 < L)] in
-private theorem phase_diagonal (χ : AddChar (Fin D → ZMod L) ℂ) (q q' : Directions D)
+private theorem phase_diagonal (χ : AddChar (Fin D → ZMod L) ℂ) (q q' : Plane D)
     (b : ℂ) :
     ∑ z, χ (-z) * (if ((z, q) : PlaquetteIndex L D) = (0, q') then b else 0) =
       if q = q' then b else 0 := by
@@ -97,7 +97,7 @@ private theorem phase_diagonal (χ : AddChar (Fin D → ZMod L) ℂ) (q q' : Dir
 theorem fourier_glueballMatrixThree (hL : 3 ≤ L) (a β : ℝ)
     {χ : AddChar (Fin D → ZMod L) ℂ} {k : Fin D → ℂ}
     (hk : ∀ μ, χ (Pi.single μ 1) = Complex.exp (Complex.I * k μ))
-    (q q' : Directions D) (s t : Bool) :
+    (q q' : Plane D) (s t : Bool) :
     ∑ z, χ (-z) *
       ((if ((z, q) : PlaquetteIndex L D) = (0, q') ∧ s = t then ((16 / 3 * a : ℝ) : ℂ) else 0) +
         glueballMatrixThree a (fun _ ↦ (β : ℂ)) ((z, q), s) ((0, q'), t)) =

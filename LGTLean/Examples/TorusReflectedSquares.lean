@@ -104,9 +104,6 @@ section Classification
 
 variable {d L : ℕ} [NeZero L] (i : Fin d) (c : ZMod L)
 
-/-- The directions of a square. -/
-abbrev Plane (d : ℕ) : Type := {μν : Fin d × Fin d // μν.1 < μν.2}
-
 /-- The square contains the direction `i`. -/
 def squareExt (q : Plane d) : Prop := q.val.1 = i ∨ q.val.2 = i
 

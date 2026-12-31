@@ -146,17 +146,17 @@ theorem IsLinkBasis.IsOrientedBand.matching
         (∑ p, hb.magneticOperator (β p) (hypercubicSquares L D p).2.steps) (Ψ' i) x =
           τ i * Ψ' i x) ∧
       ∀ i, |τ i - (E 0 + a * ε) - orientedShifts N a β i| ≤
-        K * (θ ^ 3 / a ^ 2) * plaquetteSum D (Fintype.card (Directions D × Bool)) := by
+        K * (θ ^ 3 / a ^ 2) * plaquetteSum D (Fintype.card (Plane D × Bool)) := by
   have : Fact (1 < L) := ⟨by omega⟩
-  have hsum := one_le_plaquetteSum D (Fintype.card (Directions D × Bool))
-  let f : PlaquetteIndex L D × Bool ≃ (Fin D → ZMod L) × Directions D × Bool :=
+  have hsum := one_le_plaquetteSum D (Fintype.card (Plane D × Bool))
+  let f : PlaquetteIndex L D × Bool ≃ (Fin D → ZMod L) × Plane D × Bool :=
     Equiv.prodAssoc _ _ _
   refine h.isolated.exists_matching_states (e := E 0 + a * ε)
     (isHermitian_orientedCorrection N a β) (by positivity) fun i ↦ ?_
   refine (Finset.sum_le_sum fun j _ ↦ h.second_order i j).trans ?_
   rw [← Finset.mul_sum]
   refine mul_le_mul_of_nonneg_left ?_ (by positivity)
-  refine le_trans ?_ (sum_exp_dist_plaquette_le (Q := Directions D × Bool) i.1.1)
+  refine le_trans ?_ (sum_exp_dist_plaquette_le (Q := Plane D × Bool) i.1.1)
   rw [← f.sum_comp]
   refine Finset.sum_le_sum fun j _ ↦ Real.exp_le_exp.2 ?_
   change -((hypercubicNeighbours L D).dist i.1.1 j.1.1 / 2 : ℝ) ≤
@@ -249,7 +249,7 @@ theorem exists_isOrientedBand (hN : 3 ≤ N) (hT : IsColourBasis T)
     rw [hm, Fintype.card_prod, Fintype.card_bool, hpair]
   obtain ⟨hwF, hw, hQ, hsites, hcomplete⟩ := plaquetteState_basis hL hgapT.pos hR hb hO hconj
     hg hgc hgap hCA hCA' hT.sum_mul_self_eq_fundamentalCasimir ha
-    (Q := Directions D × Bool) (dir := Prod.fst) (ori := Prod.snd)
+    (Q := Plane D × Bool) (dir := Prod.fst) (ori := Prod.snd)
     (by rw [Fintype.card_prod, Fintype.card_bool, hpair])
     (fun x q ↦ norm_loopOperator_specialUnitary hb (x, q.1) _)
     (fun x q r hqr hdir ↦ by
@@ -257,7 +257,7 @@ theorem exists_isOrientedBand (hN : 3 ≤ N) (hT : IsColourBasis T)
         hqr (Prod.ext hdir (Prod.mk.inj h).2)
       exact (hb.inner_orientedSquare hT hN (by omega) ((x, q.1), q.2)
         ((x, r.1), r.2)).trans (ite_eq_right hh))
-  let f : PlaquetteIndex L D × Bool ≃ (Fin D → ZMod L) × Directions D × Bool :=
+  let f : PlaquetteIndex L D × Bool ≃ (Fin D → ZMod L) × Plane D × Bool :=
     Equiv.prodAssoc _ _ _
   obtain ⟨Ψ, E, Φ, t, hΨF, hΨ, hE, hEk, hγ, hΦF, hΦ, hspan, hhop, ht, -, ht₂, hcr⟩ :=
     H hL ha hθ hθx.1 hβ hm' (I := PlaquetteIndex L D × Bool) (pl := Prod.fst)
@@ -333,8 +333,8 @@ theorem exists_oriented_energies {N : ℕ} (hN : 3 ≤ N)
     specialUnitaryHom_mem specialUnitaryHom_injective R hT
       (hasLinkGap_specialUnitary hT)
   obtain ⟨x₀, K, g, hx, hK, hg, hg', H⟩ := exists_isOrientedBand hN hT hR hb hl D
-  have hsum := one_le_plaquetteSum D (Fintype.card (Directions D × Bool))
-  refine ⟨b, C, o, hb, hR, x₀, K, K * plaquetteSum D (Fintype.card (Directions D × Bool)), g,
+  have hsum := one_le_plaquetteSum D (Fintype.card (Plane D × Bool))
+  refine ⟨b, C, o, hb, hR, x₀, K, K * plaquetteSum D (Fintype.card (Plane D × Bool)), g,
     hx, hK, by positivity, hg, hg', ?_⟩
   intro L _ β a θ m hL ha hθ hθx hβ hm
   obtain ⟨Ψ, E, Φ, t, h⟩ := H hL ha hθ hθx hβ hm

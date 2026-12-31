@@ -204,12 +204,12 @@ abbrev flavourMatter : GaugeSystem (Lattice.noLinks V) (scalarRep c Φ) (fun _ �
   matterAlone fun v ↦ flavourSite c (bg v)
 
 theorem jwStringOn_flavour_single (J : Finset V) (s : V → Finset Φ) (r : ℂ) :
-    (flavourMatter c bg).jwStringOn (fun _ ↦ flavourParity Φ) J (Finsupp.single s r) =
+    (flavourMatter c bg).jwStringOn (fun _ ↦ parityOp Φ) J (Finsupp.single s r) =
       Finsupp.single s ((∏ v ∈ J, (-1 : ℂ) ^ (s v).card) * r) := by
-  have hsite : ∀ (v : V) (r : ℂ), siteOp (X := fun _ : V ↦ Finset Φ) v (flavourParity Φ)
+  have hsite : ∀ (v : V) (r : ℂ), siteOp (X := fun _ : V ↦ Finset Φ) v (parityOp Φ)
       (Finsupp.single s r) = Finsupp.single s ((-1 : ℂ) ^ (s v).card * r) := fun v r ↦ by
     have hr : Finsupp.single s r = r • Finsupp.single s (1 : ℂ) := by simp
-    rw [hr, map_smul, siteOp_single, flavourParity, diagEnd_single, Finsupp.mapDomain_single,
+    rw [hr, map_smul, siteOp_single, parityOp, diagEnd_single, Finsupp.mapDomain_single,
       Function.update_eq_self, mul_one, Finsupp.smul_single, smul_eq_mul, mul_comm]
   induction J using Finset.induction_on generalizing r with
   | empty => simp [GaugeSystem.jwStringOn_empty]
@@ -221,7 +221,7 @@ theorem jwStringOn_flavour_single (J : Finset V) (s : V → Finset Φ) (r : ℂ)
     exact hsite v _
 
 theorem jwAnnihilation_flavour_single (v : V) (a : Φ) (s : V → Finset Φ) :
-    (flavourMatter c bg).jwAnnihilation (fun _ ↦ flavourParity Φ) v a (Finsupp.single s 1) =
+    (flavourMatter c bg).jwAnnihilation (fun _ ↦ parityOp Φ) v a (Finsupp.single s 1) =
       if Occupied s (toLex (v, a)) then
         Finsupp.single (emptyMode (toLex (v, a)) s)
           (stringSign (Finset.univ.filter (· < toLex (v, a))) s) else 0 := by
@@ -241,7 +241,7 @@ theorem jwAnnihilation_flavour_single (v : V) (a : Φ) (s : V → Finset Φ) :
   · rw [Finsupp.mapDomain_zero, map_zero]
 
 theorem jwCreation_flavour_single (v : V) (a : Φ) (s : V → Finset Φ) :
-    (flavourMatter c bg).jwCreation (fun _ ↦ flavourParity Φ) v a (Finsupp.single s 1) =
+    (flavourMatter c bg).jwCreation (fun _ ↦ parityOp Φ) v a (Finsupp.single s 1) =
       if Occupied s (toLex (v, a)) then 0 else
         Finsupp.single (fillMode (toLex (v, a)) s)
           (stringSign (Finset.univ.filter (· < toLex (v, a))) s) := by
@@ -258,7 +258,7 @@ theorem jwCreation_flavour_single (v : V) (a : Φ) (s : V → Finset Φ) :
 
 /-- **The Jordan–Wigner transformation**, `ψ_{v,a} = ∏_{k < (v,a)} (-σᶻ_k) σ⁻_{v,a}`. -/
 theorem jwAnnihilation_eq_spin (v : V) (a : Φ) :
-    (flavourMatter c bg).jwAnnihilation (fun _ ↦ flavourParity Φ) v a =
+    (flavourMatter c bg).jwAnnihilation (fun _ ↦ parityOp Φ) v a =
       spinString (-1) (Finset.univ.filter (· < toLex (v, a))) * spinDown (toLex (v, a)) := by
   refine Finsupp.lhom_ext' fun s ↦ LinearMap.ext_ring ?_
   rw [LinearMap.comp_apply, LinearMap.comp_apply, Finsupp.lsingle_apply,
@@ -272,7 +272,7 @@ theorem jwAnnihilation_eq_spin (v : V) (a : Φ) :
 
 /-- **The Jordan–Wigner transformation**, `ψ†_{v,a} = ∏_{k < (v,a)} (-σᶻ_k) σ⁺_{v,a}`. -/
 theorem jwCreation_eq_spin (v : V) (a : Φ) :
-    (flavourMatter c bg).jwCreation (fun _ ↦ flavourParity Φ) v a =
+    (flavourMatter c bg).jwCreation (fun _ ↦ parityOp Φ) v a =
       spinString (-1) (Finset.univ.filter (· < toLex (v, a))) * spinUp (toLex (v, a)) := by
   refine Finsupp.lhom_ext' fun s ↦ LinearMap.ext_ring ?_
   rw [LinearMap.comp_apply, LinearMap.comp_apply, Finsupp.lsingle_apply,
@@ -314,8 +314,8 @@ theorem stringSign_lt_eq_mul {k l : V ×ₗ Φ} (h : k < l) {s : V → Finset Φ
 `ψ†_{v,a} ψ_{w,b} = σ⁺_{v,a} ∏_{(v,a) < k < (w,b)} (-σᶻ_k) σ⁻_{w,b}`. Source: arXiv:1611.00705, the
 hopping term of `spin_hamiltonian_raw`. -/
 theorem jwCreation_mul_jwAnnihilation_of_lt {v w : V} {a b : Φ} (h : toLex (v, a) < toLex (w, b)) :
-    (flavourMatter c bg).jwCreation (fun _ ↦ flavourParity Φ) v a *
-        (flavourMatter c bg).jwAnnihilation (fun _ ↦ flavourParity Φ) w b =
+    (flavourMatter c bg).jwCreation (fun _ ↦ parityOp Φ) v a *
+        (flavourMatter c bg).jwAnnihilation (fun _ ↦ parityOp Φ) w b =
       spinUp (toLex (v, a)) * spinString (-1) (modesBetween (toLex (v, a)) (toLex (w, b))) *
         spinDown (toLex (w, b)) := by
   rw [jwCreation_eq_spin, jwAnnihilation_eq_spin]
@@ -342,8 +342,8 @@ theorem jwCreation_mul_jwAnnihilation_of_lt {v w : V} {a b : Φ} (h : toLex (v, 
 /-- **Hopping to a later mode**: for `(v, a) < (w, b)`,
 `ψ†_{w,b} ψ_{v,a} = σ⁺_{w,b} ∏_{(v,a) < k < (w,b)} (-σᶻ_k) σ⁻_{v,a}`. -/
 theorem jwCreation_mul_jwAnnihilation_of_gt {v w : V} {a b : Φ} (h : toLex (v, a) < toLex (w, b)) :
-    (flavourMatter c bg).jwCreation (fun _ ↦ flavourParity Φ) w b *
-        (flavourMatter c bg).jwAnnihilation (fun _ ↦ flavourParity Φ) v a =
+    (flavourMatter c bg).jwCreation (fun _ ↦ parityOp Φ) w b *
+        (flavourMatter c bg).jwAnnihilation (fun _ ↦ parityOp Φ) v a =
       spinUp (toLex (w, b)) * spinString (-1) (modesBetween (toLex (v, a)) (toLex (w, b))) *
         spinDown (toLex (v, a)) := by
   rw [jwCreation_eq_spin, jwAnnihilation_eq_spin]

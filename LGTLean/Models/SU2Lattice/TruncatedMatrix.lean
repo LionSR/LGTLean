@@ -351,7 +351,7 @@ theorem commute_gaugeMatrix_loopMatrix
 theorem isAdjoint_truncatedCoupling_U (N : ℕ) (m m' : Fin 2) :
     IsAdjoint linkBasis ((truncatedCoupling D hD N).U m m')
       ((truncatedCoupling D hD N).Urev m' m) := by
-  have h := isAdjoint_U D hD m m'
+  have h := isAdjoint_U hD m m'
   rw [isAdjoint_iff] at h ⊢
   intro k r
   rw [repr_truncatedCoupling_U, repr_truncatedCoupling_Urev, apply_ite star, star_zero, h]

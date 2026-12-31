@@ -63,6 +63,8 @@ These statements mention no gauge theory and belong in QICLean. They are not tak
 open MeasureTheory NormedSpace Set Finset ManyBody AffineMap
 open scoped Nat
 
+attribute [local instance 100] LieRing.ofAssociativeRing
+
 namespace ProductFormula
 
 /-! ### The formula and the error -/

@@ -42,18 +42,18 @@ def evenHopping (a β : ℝ) := -(11 / 612) * scaleThree a β
 def oddHopping (a β : ℝ) := 5 / 1224 * scaleThree a β
 
 /-- The even block through order two. -/
-def evenThree (a β : ℝ) (k : Fin D → ℂ) : Matrix (Directions D) (Directions D) ℂ :=
+def evenThree (a β : ℝ) (k : Fin D → ℂ) : Matrix (Plane D) (Plane D) ℂ :=
   .of fun q q' ↦ (if q = q' then (evenCenter D a β : ℂ) else 0) +
     (evenHopping a β : ℂ) * ∑ μ, linkWave k μ q * linkWave (-k) μ q'
 
 /-- The odd block through order two. -/
-def oddThree (a β : ℝ) (k : Fin D → ℂ) : Matrix (Directions D) (Directions D) ℂ :=
+def oddThree (a β : ℝ) (k : Fin D → ℂ) : Matrix (Plane D) (Plane D) ℂ :=
   .of fun q q' ↦ (if q = q' then (oddCenter D a β : ℂ) else 0) +
     (oddHopping a β : ℂ) * ∑ μ, boundaryWave k μ q * boundaryWave (-k) μ q'
 
 /-- The second-order prediction in the same coordinates as the exact Bloch matrix. -/
 def blochThree (a β : ℝ) (k : Fin D → ℂ) :
-    Matrix (Directions D × Bool) (Directions D × Bool) ℂ :=
+    Matrix (Plane D × Bool) (Plane D × Bool) ℂ :=
   parityLift (evenThree a β k) (oddThree a β k)
 
 theorem charpoly_blochThree (a β : ℝ) (k : Fin D → ℂ) :
@@ -62,14 +62,14 @@ theorem charpoly_blochThree (a β : ℝ) (k : Fin D → ℂ) :
 
 theorem continuous_blochThree (a β : ℝ) :
     Continuous (fun k : Fin D → ℂ ↦ blochThree a β k) := by
-  have hGram (w : (Fin D → ℂ) → Fin D → Directions D → ℂ)
-      (hw : ∀ μ q, Continuous fun k ↦ w k μ q) (q q' : Directions D) :
+  have hGram (w : (Fin D → ℂ) → Fin D → Plane D → ℂ)
+      (hw : ∀ μ q, Continuous fun k ↦ w k μ q) (q q' : Plane D) :
       Continuous fun k ↦ ∑ μ, w k μ q * w (-k) μ q' :=
     continuous_finsetSum _ fun μ _ ↦ (hw μ q).mul ((hw μ q').comp continuous_neg)
-  have he (q q' : Directions D) : Continuous fun k ↦ evenThree a β k q q' :=
+  have he (q q' : Plane D) : Continuous fun k ↦ evenThree a β k q q' :=
     continuous_const.add (continuous_const.mul
       (hGram linkWave (fun μ q ↦ by simp only [linkWave]; split_ifs <;> fun_prop) q q'))
-  have ho (q q' : Directions D) : Continuous fun k ↦ oddThree a β k q q' :=
+  have ho (q q' : Plane D) : Continuous fun k ↦ oddThree a β k q q' :=
     continuous_const.add (continuous_const.mul
       (hGram boundaryWave (fun μ q ↦ by simp only [boundaryWave]; split_ifs <;> fun_prop) q q'))
   refine continuous_matrix fun i j ↦ ?_

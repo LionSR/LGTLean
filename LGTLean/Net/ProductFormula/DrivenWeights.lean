@@ -127,7 +127,7 @@ theorem IsEvolution.exists_mul_eq {A : Type*} [CStarAlgebra A] {K K' V : ℝ →
         ∫ s in (0 : ℝ)..r, -(Complex.I • (star (V s) * ((K' s - K s) * V' s))) := by
       rw [← h1, add_sub_cancel]
     rw [← hbM r, h2, ← intervalIntegral.integral_const_mul]
-    refine (norm_add_le _ _).trans (add_le_add (IsStarProjection.norm_le (1 : A) .one)
+    refine (norm_add_le _ _).trans (add_le_add (IsStarProjection.norm_le (1 : A) (.one _))
       (intervalIntegral.norm_integral_le_of_norm_le hr.1 (.of_forall fun s _ ↦ ?_)
         (Continuous.intervalIntegrable (by fun_prop) _ _)))
     rw [norm_neg, norm_smul, Complex.norm_I, one_mul, hbM]

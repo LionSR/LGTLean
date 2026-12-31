@@ -121,10 +121,10 @@ theorem abs_le (ht : ∀ i, 0 ≤ t i) (ht1 : ∀ i, t i < 1)
 omit [Fintype V] [DecidableEq V] in
 private theorem monotone_sum {P : Finset V} {f : Ω → ℝ} (hf : ∀ σ, |f σ| ≤ 1)
     (hp : ∀ σ τ, (∀ x ∈ P, σ x = τ x) → f σ = f τ) :
-    Monotone ((∑ x ∈ P, fun σ : Ω ↦ val (σ x)) + f) := by
+    Monotone ((∑ x ∈ P, fun σ : Ω ↦ sgnR (σ x)) + f) := by
   intro σ τ h
   simp only [Pi.add_apply, Finset.sum_apply]
-  have hle (x : V) : val (σ x) ≤ val (τ x) := by
+  have hle (x : V) : sgnR (σ x) ≤ sgnR (τ x) := by
     have hd := (show ∀ a b : ℤˣ, a ≤ b → a = b ∨ (a = -1 ∧ b = 1) by decide) _ _ (h x)
     rcases hd with h' | ⟨h', h''⟩
     · rw [h']
@@ -136,8 +136,8 @@ private theorem monotone_sum {P : Finset V} {f : Ω → ℝ} (hf : ∀ σ, |f σ
   obtain ⟨x, hx, hn⟩ := he
   have hh : σ x = -1 ∧ τ x = 1 :=
     (show ∀ a b : ℤˣ, a ≤ b → a ≠ b → a = -1 ∧ b = 1 by decide) _ _ (h x) hn
-  have hd : (2 : ℝ) ≤ ∑ z ∈ P, (val (τ z) - val (σ z)) := by
-    refine le_trans ?_ (single_le_sum (f := fun z ↦ val (τ z) - val (σ z))
+  have hd : (2 : ℝ) ≤ ∑ z ∈ P, (sgnR (τ z) - sgnR (σ z)) := by
+    refine le_trans ?_ (single_le_sum (f := fun z ↦ sgnR (τ z) - sgnR (σ z))
       (fun z _ ↦ sub_nonneg.mpr (hle z)) hx)
     norm_num [hh.1, hh.2]
   rw [sum_sub_distrib] at hd
@@ -153,8 +153,8 @@ theorem abs_le_sum (ht : ∀ i, 0 ≤ t i) (ht1 : ∀ i, t i < 1) (hφ : ∀ v x
     {P Q : Finset V} {f g : Ω → ℝ} (hf : ∀ σ, |f σ| ≤ 1) (hg : ∀ σ, |g σ| ≤ 1)
     (hp : ∀ σ τ, (∀ x ∈ P, σ x = τ x) → f σ = f τ)
     (hq : ∀ σ τ, (∀ x ∈ Q, σ x = τ x) → g σ = g τ) :
-    |C f g| ≤ ∑ x ∈ P, ∑ y ∈ Q, C (fun σ ↦ val (σ x)) (fun σ ↦ val (σ y)) := by
-  rw [← sum_both P Q (fun x σ ↦ val (σ x))]
+    |C f g| ≤ ∑ x ∈ P, ∑ y ∈ Q, C (fun σ ↦ sgnR (σ x)) (fun σ ↦ sgnR (σ y)) := by
+  rw [← sum_both P Q (fun x σ ↦ sgnR (σ x))]
   exact abs_le ht ht1 hφ (monotone_sum hf hp)
     (monotone_sum (fun σ ↦ by simpa using hf σ) fun σ τ h ↦ congrArg Neg.neg (hp σ τ h))
     (monotone_sum hg hq)
@@ -167,7 +167,7 @@ theorem abs_le_sum_zero_field (ht : ∀ i, 0 ≤ t i) (ht1 : ∀ i, t i < 1)
     (hp : ∀ σ τ, (∀ x ∈ P, σ x = τ x) → f σ = f τ)
     (hq : ∀ σ τ, (∀ x ∈ Q, σ x = τ x) → g σ = g τ) :
     |C f g| ≤ ∑ x ∈ P, ∑ y ∈ Q,
-      fieldMean src dst t (fun _ _ ↦ 1) (fun σ ↦ val (σ x) * val (σ y)) := by
+      fieldMean src dst t (fun _ _ ↦ 1) (fun σ ↦ sgnR (σ x) * sgnR (σ y)) := by
   classical
   exact (abs_le_sum ht ht1 hφ hf hg hp hq).trans (sum_le_sum fun x _ ↦
     sum_le_sum fun y _ ↦ (covariance_le src dst ht ht1 hφ x y).2)
@@ -179,7 +179,7 @@ one. The fields may have either sign. See `docs/paper-gaps/dgr18_singletons.tex`
 theorem abs_spin_le_sum (ht : ∀ i, 0 ≤ t i) (ht1 : ∀ i, t i < 1)
     (hφ : ∀ v x, 0 < φ v x) (A B : Finset V) :
     |C (spin A) (spin B)| ≤
-      ∑ x ∈ A, ∑ y ∈ B, C (fun σ ↦ val (σ x)) (fun σ ↦ val (σ y)) := by
+      ∑ x ∈ A, ∑ y ∈ B, C (fun σ ↦ sgnR (σ x)) (fun σ ↦ sgnR (σ y)) := by
   apply abs_le_sum ht ht1 hφ (fun σ ↦ (abs_spin A σ).le) (fun σ ↦ (abs_spin B σ).le)
   · intro σ τ h
     exact prod_congr rfl fun x hx ↦ by rw [h x hx]

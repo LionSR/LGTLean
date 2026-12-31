@@ -61,10 +61,10 @@ def squareLinks (L : ℕ) (p : PlaneSquare L) : Finset ((Fin 2 → ZMod L) × Fi
     (symmDiff {(p.1 + Pi.single 1 1, 0)} {(p.1, 1)})
 
 theorem sgn_holonomy_square (p : PlaneSquare L) (U : (Fin 2 → ZMod L) × Fin 2 → ℤ₂) :
-    sgn ((QuantumDouble.hypercubicPlaquettes L 2 p).2.holonomy U) =
+    sgn ((hypercubicSquares L 2 p).2.holonomy U) =
       spin (squareLinks L p) fun e ↦ signEquiv (U e) := by
   obtain ⟨v, q⟩ := p
-  rw [eq_thePlane q, QuantumDouble.hypercubicPlaquettes, holonomy_hypercubicPlaquette, squareLinks,
+  rw [eq_thePlane q, hypercubicSquares, holonomy_hypercubicPlaquette, squareLinks,
     ← spin_mul_spin, ← spin_mul_spin, ← spin_mul_spin, thePlane, sgn_mul, sgn_mul, sgn_mul,
     sgn_inv, sgn_inv]
   simp only [spin, prod_singleton, sgn]

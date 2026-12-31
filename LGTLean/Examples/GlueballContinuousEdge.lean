@@ -46,9 +46,9 @@ theorem exists_glueball_continuous_edge {N : ℕ} (hN : 3 ≤ N)
       ∀ {a x : ℝ}, 0 < a → x ≠ 0 → (N = 3 → 0 < x) → |x| ≤ x₀ * a →
         ∃ (hs : IsUniformStrongCoupling (Fintype.card (Fin N)) D
           (fundamentalCasimir (Fin N)) a (-(x : ℂ)) (1 / 2))
-          (M : (Fin D → ℂ) → Matrix (Directions D × Bool) (Directions D × Bool) ℂ)
+          (M : (Fin D → ℂ) → Matrix (Plane D × Bool) (Plane D × Bool) ℂ)
           (E : (Fin D → ℝ) → ℝ)
-          (F : (Fin D → ℝ) → Fin (Fintype.card (Directions D × Bool)) → ℝ)
+          (F : (Fin D → ℝ) → Fin (Fintype.card (Plane D × Bool)) → ℝ)
           (B : hb.GlueballRepresentation Prod.fst Prod.snd hs |x| K g M),
           hb.IsInfiniteBlochMatrix Prod.fst Prod.snd (-(x : ℂ)) a |x| K g (blochConstant K D) M ∧
           IsOrderedBlochSpectrum (fun k : Fin D → ℝ ↦ M fun i ↦ k i) F ∧
@@ -69,7 +69,7 @@ theorem exists_glueball_continuous_edge {N : ℕ} (hN : 3 ≤ N)
   have : Nontrivial (Fin N) := Fin.nontrivial_iff_two_le.mpr (by omega)
   let c := fundamentalCasimir (Fin N)
   have hc : 0 < c := fundamentalCasimir_pos
-  obtain ⟨y, hy, Hy⟩ := exists_coupling_bound N D (Fintype.card (Directions D × Bool))
+  obtain ⟨y, hy, Hy⟩ := exists_coupling_bound N D (Fintype.card (Plane D × Bool))
     hc hK (lt_max_of_lt_left (by norm_num : (0 : ℝ) < 1)) hg
     (le_max_right 1 (blochConstant K D))
   refine ⟨b, C, o, hb, hR, min x₀ y, K, g, lt_min hx₀ hy, hK, hg, ?_⟩

@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Examples.HopParts
+import LGTLean.Models.YangMills.ColourConfig
 
 /-!
 # The second order of the hopping of a meson
@@ -282,7 +283,7 @@ theorem IsFreeModel.of_upHop_mesonState {e g : E} (hge : g ≠ e) {x : E ⊕ V �
     (hx : upHop b Λ s r g (mesonState b Λ o s r e) x ≠ 0) :
     (∀ e', (x (.inl e')).1 ≠ o ↔ e' = g ∨ e' = e) ∧
       ∑ i, quarkHoleEnergy o u s M Ji i x = 2 * (2 * M + a₀ * C) := by
-  obtain ⟨ξ, hξ, h1⟩ := exists_ne_zero_of_apply_ne_zero hx
+  obtain ⟨ξ, hξ, h1⟩ := LGT.exists_ne_zero_of_apply_ne_zero hx
   have h2 := hm.isMesonConfig r hU hUl hb hξ
   have h3 : (ξ (.inl g)).1 = o := congrArg Prod.fst (h2.link g hge)
   have h4 := energy_of_upHop (s := s) hU hUl r hb hm.casimir h3 h1
@@ -312,7 +313,7 @@ theorem IsFreeModel.of_upHop_mesonState_self [DecidableEq ι] (hT : IsColourBasi
         Fintype.card n) ∧ ∑ i, quarkHoleEnergy o u s M Ji i x =
           2 * M + a₀ * C + doublePairEnergy (Fintype.card n) M a₀ C := by
   have hs := hm.bipartite
-  obtain ⟨ξ, hξ, h1⟩ := exists_ne_zero_of_apply_ne_zero hx
+  obtain ⟨ξ, hξ, h1⟩ := LGT.exists_ne_zero_of_apply_ne_zero hx
   have h2 := hm.isMesonConfig r hU hUl hb hξ
   obtain ⟨c1, c2, c3, h5, -⟩ := of_upHop hs hU hUl r (o := o) h1
   have h4 : ev (x (.inl e)).1 = antisymmetricCasimir (Fintype.card n) := by
@@ -474,7 +475,7 @@ theorem IsFreeModel.inner_hopTerms [DecidableEq ι] (hT : IsColourBasis T)
       upHop b Λ s r g (mesonState b Λ o s r e) x ≠ 0 →
         (ketL2 (staggeredVacuum n E o s) : ConfigL2 (E ⊕ V) (κ × Finset n)) x ≠ 0 → False :=
     fun g e x hx hx' ↦ by
-      obtain ⟨ξ, -, h1⟩ := exists_ne_zero_of_apply_ne_zero hx
+      obtain ⟨ξ, -, h1⟩ := LGT.exists_ne_zero_of_apply_ne_zero hx
       have h2 := (of_upHop hm.bipartite hU hUl r (o := o) h1).1
       rw [eq_of_ketL2_ne_zero hx', staggeredVacuum_free hm.bipartite, Finset.card_empty] at h2
       omega

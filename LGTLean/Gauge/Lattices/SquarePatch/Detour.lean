@@ -13,6 +13,7 @@ left corner. The construction does not require a parity choice on
 the torus.
 -/
 
+open LGT.SquareTorus (pos)
 open Finset
 
 noncomputable section
@@ -68,7 +69,7 @@ theorem detour (h : Fits L s) (o : 𝒱) :
   · obtain ⟨_, _⟩ := h
     rw [mem_disk, col_pos (by omega)]
     omega
-  · refine Lattice.Routed.trans (b := pos o (3 * s + 1) (s + 1))
+  · refine Lattice.Linked.trans (y := pos o (3 * s + 1) (s + 1))
       (across (by omega) ?_) (upward (by omega) ?_)
     · intro k _ hk
       obtain ⟨hb, _, hy⟩ := corner h o hk.le (show s + 1 ≤ 3 * s + 1 by omega) false hk
@@ -76,7 +77,7 @@ theorem detour (h : Fits L s) (o : 𝒱) :
     intro k _ hk
     obtain ⟨hb, hx, _⟩ := corner h o le_rfl hk.le true hk
     exact mem_filter.2 ⟨hb, .inr hx⟩
-  · refine Lattice.Routed.trans (b := pos o (s + 1) (3 * s + 1))
+  · refine Lattice.Linked.trans (y := pos o (s + 1) (3 * s + 1))
       (upward (by omega) ?_) (across (by omega) ?_)
     · intro k _ hk
       obtain ⟨hb, hx, _⟩ := corner h o (show s + 1 ≤ 3 * s + 1 by omega) hk.le true hk

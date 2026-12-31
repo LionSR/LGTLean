@@ -25,6 +25,7 @@ function of `a₀`, `M` and `τ`, and `LGT.YangMills.abs_quarkOnset_sub_le` its 
 order. The theorems on the crystal and on the wall are stated with this one number.
 -/
 
+open LGT.Z2Chains (oneBit)
 open ManyBody MeasureTheory LGT.FluxTail LGT.LocalCutoff LGT.PatternGap
 open Matrix (specialUnitaryGroup)
 open scoped lp TensorProduct InnerProductSpace
@@ -151,21 +152,21 @@ theorem _root_.LGT.YangMills.MatterSites.HasFillingEnergy.oneFilled_eq
     (hE : HasFillingEnergy r hm b plaq β t κ₁ W)
     (hΛ : ∀ e e', fullEnd Λ s e = fullEnd Λ s e' → freeEnd Λ s e = freeEnd Λ s e' → e = e')
     {x : V} (hx : s x = false) :
-    κ₁ = fillingEnergy b plaq β t r hm (oneFilled x) -
+    κ₁ = fillingEnergy b plaq β t r hm (oneBit x) -
       fillingEnergy b plaq β t r hm fun _ ↦ false := by
-  have h1 : freeNumber s (oneFilled x) = 1 := by
+  have h1 : freeNumber s (oneBit x) = 1 := by
     rw [freeNumber, Finset.card_eq_one]
     refine ⟨x, ?_⟩
     ext v
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_singleton, oneFilled,
+    simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_singleton, oneBit,
       decide_eq_true_eq]
     exact ⟨fun h ↦ h.2, fun h ↦ ⟨h ▸ hx, h⟩⟩
-  have h2 : ∀ z, (fullNeighbours Λ s (oneFilled x) z).choose 2 = 0 := fun z ↦ by
+  have h2 : ∀ z, (fullNeighbours Λ s (oneBit x) z).choose 2 = 0 := fun z ↦ by
     refine Nat.choose_eq_zero_of_lt (Nat.lt_succ_of_le (Finset.card_le_one.2 fun e he e' he' ↦ ?_))
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and, oneFilled, decide_eq_true_eq]
+    simp only [Finset.mem_filter, Finset.mem_univ, true_and, oneBit, decide_eq_true_eq]
       at he he'
     exact hΛ e e' (he.1.trans he'.1.symm) (he.2.trans he'.2.symm)
-  rw [hE.eq (oneFilled x), h1]
+  rw [hE.eq (oneBit x), h1]
   simp [h2]
 
 end Filling
@@ -211,7 +212,7 @@ theorem IsQuarkLinkBasis.exists_onset {N : ℕ}
     if h : IsFreeModel o (fun g (_ : Fin 4) ↦ w a₀ g) (min (a₀ * fundamentalCasimir (Fin N)) M / 4)
         (2 * M) chainColour a₀ (fundamentalCasimir (Fin N)) ev (Fin N) T chainFive
         (min (a₀ * fundamentalCasimir (Fin N)) M / 4) then
-      fillingEnergy b noPlaquettes (fun _ ↦ 0) (fun _ ↦ (τ : ℂ)) Fin.valEmbedding h (oneFilled 2) -
+      fillingEnergy b noPlaquettes (fun _ ↦ 0) (fun _ ↦ (τ : ℂ)) Fin.valEmbedding h (oneBit 2) -
         fillingEnergy b noPlaquettes (fun _ ↦ 0) (fun _ ↦ (τ : ℂ)) Fin.valEmbedding h
           fun _ ↦ false
     else 0

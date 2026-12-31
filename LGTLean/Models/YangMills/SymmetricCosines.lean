@@ -25,7 +25,7 @@ noncomputable section
 namespace LGT.YangMills
 
 variable {D : ℕ}
-  {M N : (Fin D → ℂ) → Matrix (Directions D × Bool) (Directions D × Bool) ℂ}
+  {M N : (Fin D → ℂ) → Matrix (Plane D × Bool) (Plane D × Bool) ℂ}
 
 /-- The distinct values of the component cosines. -/
 abbrev Cosines (x : Fin D → ℝ) := Set.range (fun i ↦ Real.cos (x i))
@@ -71,7 +71,7 @@ theorem table (hN : IsBlochRepresentative M N) (hD : 2 ≤ D) (x : Fin D → ℝ
     IsSpectralTable (M fun i ↦ x i).charpoly
       (normalizedQuotient u.cell (u.quotient (N fun i ↦ foldMomentum x i)))
       (cellWeight u.cell u.rep) := by
-  have hQ : Nonempty (Directions D) :=
+  have hQ : Nonempty (Plane D) :=
     ⟨⟨(⟨0, by omega⟩, ⟨1, by omega⟩), Fin.mk_lt_mk.mpr zero_lt_one⟩⟩
   have hu : Nonempty u.Cell := Nonempty.map u.cell inferInstance
   rw [← hN.fold (hs.charpoly hN)]

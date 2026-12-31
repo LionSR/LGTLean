@@ -51,6 +51,8 @@ The file states no gauge theory and belongs in QICLean.
 open Finset
 open scoped Nat
 
+attribute [local instance 100] LieRing.ofAssociativeRing
+
 namespace ManyBody
 
 namespace BlockSplitting
@@ -128,12 +130,12 @@ private theorem nestedLie_pred (k : ℕ) :
 
 private theorem nestedLie_one_three : nestedLie S X 1 3 = ⁅S 1, X 2⁆ + ⁅S 2, X 1⁆ := by
   rw [nestedLie_succ' hS]
-  simp [sum_range_succ, nestedLie_zero, hX, ringLie_zero]
+  simp [sum_range_succ, nestedLie_zero, hX]
 
 private theorem nestedLie_one_four :
     nestedLie S X 1 4 = ⁅S 1, X 3⁆ + ⁅S 2, X 2⁆ + ⁅S 3, X 1⁆ := by
   rw [nestedLie_succ' hS]
-  simp [sum_range_succ, nestedLie_zero, hX, ringLie_zero]
+  simp [sum_range_succ, nestedLie_zero, hX]
 
 private theorem nestedLie_two_four :
     nestedLie S X 2 4 = ⁅S 1, ⁅S 1, X 2⁆ + ⁅S 2, X 1⁆⁆ + ⁅S 2, ⁅S 1, X 1⁆⁆ := by
@@ -141,7 +143,7 @@ private theorem nestedLie_two_four :
   have h0 : nestedLie S X 1 0 = 0 := nestedLie_eq_zero hS X one_pos
   have h2 : nestedLie S X 1 2 = ⁅S 1, X 1⁆ := nestedLie_pred hS hX 0
   rw [nestedLie_succ' hS]
-  simp [sum_range_succ, nestedLie_one_three hS hX, h0, h1, h2, ringLie_zero]
+  simp [sum_range_succ, nestedLie_one_three hS hX, h0, h1, h2]
 
 end Orders
 

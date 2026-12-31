@@ -156,7 +156,7 @@ variable (G L d) in
 /-- **The gauge orbits of flat configurations on the hypercubic torus are the commuting `d`-tuples
 up to simultaneous conjugation.** -/
 def hypercubicFlatOrbitEquiv :
-    FlatOrbit G (hypercubicTorus L d) (hypercubicPlaquettes L d) ≃
+    FlatOrbit G (hypercubicTorus L d) (hypercubicSquares L d) ≃
       CommutingTupleClass (Fin d) G where
   toFun := Quotient.lift
     (fun g ↦ ⟦⟨hypercubicWinding g.val, commute_hypercubicWinding g.property⟩⟧) (by
@@ -193,7 +193,7 @@ every `d` and every `L ≥ 1`. Source: arXiv:1409.3085v2, lines 603–605, for t
 degeneracy is proved here. -/
 theorem finrank_quantumDoubleGroundSpace_hypercubic :
     Module.finrank 𝕜
-        (quantumDoubleGroundSpace 𝕜 G (hypercubicTorus L d) (hypercubicPlaquettes L d)) =
+        (quantumDoubleGroundSpace 𝕜 G (hypercubicTorus L d) (hypercubicSquares L d)) =
       Nat.card (CommutingTupleClass (Fin d) G) := by
   rw [GroupElement.finrank_quantumDoubleGroundSpace,
     Nat.card_congr (hypercubicFlatOrbitEquiv G L d)]
@@ -202,7 +202,7 @@ variable (G L d) in
 /-- **The degeneracy times the order of the group is the number of commuting `(d + 1)`-tuples.** -/
 theorem finrank_quantumDoubleGroundSpace_hypercubic_mul_card :
     Module.finrank 𝕜
-        (quantumDoubleGroundSpace 𝕜 G (hypercubicTorus L d) (hypercubicPlaquettes L d)) *
+        (quantumDoubleGroundSpace 𝕜 G (hypercubicTorus L d) (hypercubicSquares L d)) *
       Nat.card G = Nat.card (CommutingTuple (Fin (d + 1)) G) := by
   rw [finrank_quantumDoubleGroundSpace_hypercubic, card_commutingTupleClass_mul_card]
 
@@ -211,7 +211,7 @@ variable (L d) in
 theorem finrank_quantumDoubleGroundSpace_hypercubic_of_comm (A : Type*) [CommGroup A] [Fintype A]
     [DecidableEq A] :
     Module.finrank 𝕜
-        (quantumDoubleGroundSpace 𝕜 A (hypercubicTorus L d) (hypercubicPlaquettes L d)) =
+        (quantumDoubleGroundSpace 𝕜 A (hypercubicTorus L d) (hypercubicSquares L d)) =
       Fintype.card A ^ d := by
   rw [finrank_quantumDoubleGroundSpace_hypercubic,
     Nat.card_congr (commutingTupleClassEquivOfComm (Fin d) A), Nat.card_eq_fintype_card,
@@ -222,7 +222,7 @@ variable (L) in
 torus has dimension eight. -/
 theorem finrank_quantumDoubleGroundSpace_cubic_units_int :
     Module.finrank 𝕜
-        (quantumDoubleGroundSpace 𝕜 ℤˣ (hypercubicTorus L 3) (hypercubicPlaquettes L 3)) = 8 := by
+        (quantumDoubleGroundSpace 𝕜 ℤˣ (hypercubicTorus L 3) (hypercubicSquares L 3)) = 8 := by
   rw [finrank_quantumDoubleGroundSpace_hypercubic_of_comm, Fintype.card_units_int]
   norm_num
 

@@ -103,7 +103,7 @@ theorem squareIncidence_gram_self (r : Bool) (p : PlaquetteIndex L D) :
 incidence is minus the oriented wave, the even incidence the unsigned wave. -/
 theorem sum_squareIncidence_character {χ : AddChar (Fin D → ZMod L) ℂ} {k : Fin D → ℂ}
     (hk : ∀ μ, χ (Pi.single μ 1) = Complex.exp (Complex.I * k μ))
-    (r : Bool) (e : TorusEdge L D) (q : Directions D) :
+    (r : Bool) (e : TorusEdge L D) (q : Plane D) :
     ∑ y, χ (-y) * squareIncidence L D r e (y, q) =
       χ (-e.1) * (if r then -boundaryWave k e.2 q else linkWave k e.2 q) := by
   cases r
@@ -115,13 +115,13 @@ theorem sum_squareIncidence_character {χ : AddChar (Fin D → ZMod L) ℂ} {k :
 
 /-- At each link the two incident translates of a fixed square have
 opposite incidence numbers. -/
-theorem sum_squareIncidence_odd (e : (Fin D → ZMod L) × Fin D) (q : Directions D) :
+theorem sum_squareIncidence_odd (e : (Fin D → ZMod L) × Fin D) (q : Plane D) :
     ∑ y, squareIncidence L D true e (y, q) = 0 := by
   simpa [boundaryWave_zero] using
     sum_squareIncidence_character (χ := 1) (k := 0) (by simp) true e q
 
 /-- Every translation-invariant combination of squares is a cycle. -/
-theorem squareIncidence_mulVec_const (v : Directions D → ℂ) :
+theorem squareIncidence_mulVec_const (v : Plane D → ℂ) :
     squareIncidence L D true *ᵥ (fun p ↦ v p.2) = 0 := by
   funext e
   rw [Matrix.mulVec, dotProduct, Fintype.sum_prod_type_right]

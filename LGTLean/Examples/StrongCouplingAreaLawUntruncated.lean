@@ -316,11 +316,6 @@ theorem norm_sq_restrictVector (Ω : ℓ²(E → ℤ, ℂ)) (M : ℕ) : ‖WithL
   · rw [mem_window] at hl
     exact ⟨fun e ↦ ⟨l e, Finset.mem_Icc.2 (abs_le.1 (hl e))⟩, Finset.mem_univ _, rfl⟩
 
-omit [Fintype E] [DecidableEq E] in
-theorem LGT.FluxTail.hasSum_norm_sq (Ω : ℓ²(E → ℤ, ℂ)) : HasSum (fun l ↦ ‖Ω l‖ ^ 2) (‖Ω‖ ^ 2) := by
-  have h := lp.hasSum_norm (p := 2) (by norm_num) Ω
-  simpa using h
-
 /-- The norms of the restrictions of a vector to the fluxes `|l_e| ≤ M` tend to its norm. -/
 theorem tendsto_norm_restrictVector (Ω : ℓ²(E → ℤ, ℂ)) :
     Tendsto (fun M : ℕ ↦ ‖WithLp.toLp 2

@@ -40,9 +40,9 @@ a translation invariant vacuum and quantitative separation. -/
 def IsLinkBasis.IsTorusGlueballList (hb : IsLinkBasis μ hD hU T b ev o c)
     (L D : ℕ) [NeZero L] (β : ℂ) (a θ K g : ℝ) {m : ℕ} (E : Fin (m + 1) → ℝ) : Prop :=
   ∃ (Ψ : Fin (m + 1) → ConfigL2 ((Fin D → ZMod L) × Fin D) κ)
-    (Φ : (Fin D → ZMod L) × Directions D × Bool → ConfigL2 ((Fin D → ZMod L) × Fin D) κ)
-    (t : Matrix ((Fin D → ZMod L) × Directions D × Bool)
-      ((Fin D → ZMod L) × Directions D × Bool) ℂ),
+    (Φ : (Fin D → ZMod L) × Plane D × Bool → ConfigL2 ((Fin D → ZMod L) × Fin D) κ)
+    (t : Matrix ((Fin D → ZMod L) × Plane D × Bool)
+      ((Fin D → ZMod L) × Plane D × Bool) ℂ),
     hb.IsCovariantBand Prod.fst Prod.snd (fun _ ↦ β) a θ K g Ψ E Φ t (fun _ ↦ 1) ∧
     ∀ j : Fin m, E 0 + 2 * a * c ≤ E j.succ ∧
       E j.succ + a * g / 2 ≤ E 0 + (1 - K * (θ / a)) * (a * (4 * c + g))
@@ -50,10 +50,10 @@ def IsLinkBasis.IsTorusGlueballList (hb : IsLinkBasis μ hD hU T b ev o c)
 theorem IsLinkBasis.IsTorusGlueballList.card {hb : IsLinkBasis μ hD hU T b ev o c}
     {L D : ℕ} [NeZero L] {m : ℕ} {a θ K g : ℝ} {β : ℂ} {E : Fin (m + 1) → ℝ}
     (h : hb.IsTorusGlueballList L D β a θ K g E) :
-    m = L ^ D * Fintype.card (Directions D × Bool) := by
+    m = L ^ D * Fintype.card (Plane D × Bool) := by
   obtain ⟨_, _, _, hband, -⟩ := h
   have hc := hband.sum_eq_grid (fun _ ↦ 1)
-  have hc' : (m : ℝ) = (L : ℝ) ^ D * Fintype.card (Directions D × Bool) := by
+  have hc' : (m : ℝ) = (L : ℝ) ^ D * Fintype.card (Plane D × Bool) := by
     simpa using hc
   exact_mod_cast hc'
 
@@ -65,13 +65,13 @@ variable {c : ℝ} {D : ℕ}
   {o : Σ J, d J × d J}
   {hb : IsLinkBasis μ hD hU T b (fun k ↦ C k.1) o c}
   {β : ℂ} {a θ K g K' : ℝ}
-  {M : (Fin D → ℂ) → Matrix (Directions D × Bool) (Directions D × Bool) ℂ}
+  {M : (Fin D → ℂ) → Matrix (Plane D × Bool) (Plane D × Bool) ℂ}
 
 /-- For all choices of separated physical lists the same limit
 holds as the side length tends to infinity. -/
 theorem IsLinkBasis.IsInfiniteBlochMatrix.isEnergyMeasureLimit_of_lists
     (hM : hb.IsInfiniteBlochMatrix Prod.fst Prod.snd β a θ K g K' M)
-    {F : (Fin D → ℝ) → Fin (Fintype.card (Directions D × Bool)) → ℝ}
+    {F : (Fin D → ℝ) → Fin (Fintype.card (Plane D × Bool)) → ℝ}
     (hF : IsOrderedBlochSpectrum (fun k : Fin D → ℝ ↦ M fun i ↦ k i) F)
     {P : ℕ → ℕ} [∀ i, NeZero (P i)] (hP : Tendsto P atTop atTop)
     (h₅ : ∀ i, 5 ≤ P i) {m : ℕ → ℕ} {E : ∀ i, Fin (m i + 1) → ℝ}

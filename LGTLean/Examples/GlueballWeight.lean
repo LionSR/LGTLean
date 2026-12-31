@@ -66,7 +66,7 @@ private theorem reversal_le (N : ℕ) (hD : 2 ≤ D) :
   linarith
 
 private theorem signed_exchange_bounds (hN : 4 ≤ N) (hL : 3 ≤ L)
-    {z : Fin D → ZMod L} {i j : Directions D} (h : IsNeighbour z i j) :
+    {z : Fin D → ZMod L} {i j : Plane D} (h : IsNeighbour z i j) :
     let s := bandSign (lightParity N D)
     let A := squareExchange N ((z, i), false) ((0, j), false)
     let B := squareExchange N ((z, i), false) ((0, j), true)
@@ -97,12 +97,12 @@ variable [NeZero L]
 
 /-- The negative real part of the second-order coefficient after
 changing the sign of the reversed orientation in the odd case. -/
-def glueballWeight (N : ℕ) (z : Fin D → ZMod L) (i j : Directions D × Bool) : ℝ :=
+def glueballWeight (N : ℕ) (z : Fin D → ZMod L) (i j : Plane D × Bool) : ℝ :=
   -(lightSign N D i.2 * lightSign N D j.2 *
     (glueballMatrix N 1 (fun _ ↦ -((1 : ℝ) : ℂ)) ((z, i.1), i.2) ((0, j.1), j.2)).re)
 
 theorem glueballWeight_scale (N : ℕ) (a x : ℝ) (z : Fin D → ZMod L)
-    (i j : Directions D × Bool) :
+    (i j : Plane D × Bool) :
     x ^ 2 / a * glueballWeight N z i j =
       -(lightSign N D i.2 * lightSign N D j.2 *
         (glueballMatrix N a (fun _ ↦ -(x : ℂ)) ((z, i.1), i.2) ((0, j.1), j.2)).re) := by
@@ -113,7 +113,7 @@ theorem glueballWeight_scale (N : ℕ) (a x : ℝ) (z : Fin D → ZMod L)
   ring
 
 private theorem glueballWeight_of_ne (hL : 3 ≤ L) (N : ℕ) {z : Fin D → ZMod L}
-    {i j : Directions D} (h : (z, i) ≠ (0, j)) (b c : Bool) :
+    {i j : Plane D} (h : (z, i) ≠ (0, j)) (b c : Bool) :
     glueballWeight N z (i, b) (j, c) =
       lightSign N D b * lightSign N D c * squareExchange N ((z, i), b) ((0, j), c) := by
   have hh : ((z, i), b) ≠ ((0, j), c) := fun he ↦ h (congrArg Prod.fst he)
@@ -121,20 +121,20 @@ private theorem glueballWeight_of_ne (hL : 3 ≤ L) (N : ℕ) {z : Fin D → ZMo
     one_pow, div_one, mul_one, Complex.ofReal_re, mul_neg, neg_neg]
 
 private theorem glueballWeight_flip (hL : 3 ≤ L) (N : ℕ) (z : Fin D → ZMod L)
-    (i j : Directions D) (b c : Bool) :
+    (i j : Plane D) (b c : Bool) :
     glueballWeight N z (i, !b) (j, !c) = glueballWeight N z (i, b) (j, c) := by
   have he : lightSign N D (!b) * lightSign N D (!c) = lightSign N D b * lightSign N D c := by
     cases b <;> cases c <;> simp [lightSign, bandSign_mul_self]
   simp only [glueballWeight, he, glueballMatrix_flip hL]
 
-private theorem glueballWeight_reverse (hL : 3 ≤ L) (N : ℕ) (i : Directions D) :
+private theorem glueballWeight_reverse (hL : 3 ≤ L) (N : ℕ) (i : Plane D) :
     glueballWeight N (0 : Fin D → ZMod L) (i, false) (i, true) =
       -bandSign (lightParity N D) * orientationShift N := by
   rw [glueballWeight, glueballMatrix_const_neg hL]
   simp [lightSign]
 
 private theorem weight_neighbour (hN : 4 ≤ N) (hL : 3 ≤ L) {z : Fin D → ZMod L}
-    {i j : Directions D} (h : IsNeighbour z i j) (u v w y : ℂ) :
+    {i j : Plane D} (h : IsNeighbour z i j) (u v w y : ℂ) :
     let s := bandSign (lightParity N D)
     let c := glueballCoercivity N D
     let x := ‖u - w‖ ^ 2 + ‖v - y‖ ^ 2
@@ -147,12 +147,12 @@ private theorem weight_neighbour (hN : 4 ≤ N) (hL : 3 ≤ L) {z : Fin D → ZM
     ite_true, one_mul]
   exact paired_differences_le h₁ h₂ h₃ u v w y
 
-private def orientationDifference (v : Directions D × Bool → ℂ) (i : Directions D) : ℝ :=
+private def orientationDifference (v : Plane D × Bool → ℂ) (i : Plane D) : ℝ :=
   ‖v (i, false) - v (i, true)‖ ^ 2
 
 open Classical in
 private theorem weight_pair (hN : 4 ≤ N) (hD : 2 ≤ D) (hL : 3 ≤ L) (z : Fin D → ZMod L)
-    (i j : Directions D) (v : Directions D × Bool → ℂ) (ξ : ℂ) (hξ : ‖ξ‖ = 1)
+    (i j : Plane D) (v : Plane D × Bool → ℂ) (ξ : ℂ) (hξ : ‖ξ‖ = 1)
     (h0 : z = 0 → ξ = 1) :
     let c := glueballCoercivity N D
     let k := bandSign (lightParity N D) * parallelExchange N - c
@@ -196,7 +196,7 @@ private theorem weight_pair (hN : 4 ≤ N) (hD : 2 ≤ D) (hL : 3 ≤ L) (z : Fi
     simp [he, hn, glueballWeight_of_ne hL N he, squareExchange,
       Finset.disjoint_iff_inter_eq_empty.1 hd]
 
-private theorem group_orientations (g : Directions D × Bool → Directions D × Bool → ℝ) :
+private theorem group_orientations (g : Plane D × Bool → Plane D × Bool → ℝ) :
     ∑ i, ∑ j, g i j = ∑ i, ∑ j, ∑ b, ∑ b', g (i, b) (j, b') := by
   simp only [Fintype.sum_prod_type]
   exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_comm
@@ -205,7 +205,7 @@ private theorem group_orientations (g : Directions D × Bool → Directions D ×
 No volume enters the comparison constant. -/
 theorem glueballWeight_lower (hN : 4 ≤ N) (hD : 2 ≤ D) (hL : 3 ≤ L)
     {χ : (Fin D → ZMod L) → ℂ} (h0 : χ 0 = 1) (hχ : ∀ z, ‖χ z‖ = 1)
-    (v : Directions D × Bool → ℂ) :
+    (v : Plane D × Bool → ℂ) :
     glueballCoercivity N D * internalNeighbourForm χ v ≤
       ∑ z, ∑ i, ∑ j, glueballWeight N z i j * ‖v i - χ z * v j‖ ^ 2 := by
   classical
@@ -215,7 +215,7 @@ theorem glueballWeight_lower (hN : 4 ≤ N) (hD : 2 ≤ D) (hL : 3 ≤ L)
   let f := orientationDifference v
   have he : k * (∑ z : Fin D → ZMod L, ∑ i, ∑ j,
         if IsNeighbour z i j then f i + f j else 0) -
-      2 * d * k * (∑ z : Fin D → ZMod L, ∑ i, ∑ j : Directions D,
+      2 * d * k * (∑ z : Fin D → ZMod L, ∑ i, ∑ j : Plane D,
         if (z, i) = (0, j) then f i else 0) = 0 := by
     rw [sum_neighbour_pair hL, sum_same_square]
     dsimp only [d]
@@ -244,7 +244,7 @@ private theorem oppositeExchange_le_half (hN : 3 ≤ N) : oppositeExchange N ≤
 /-- Upper bound on an edge between different translates, in the
 exponential weight used for the higher orders of the expansion. -/
 theorem glueballWeight_upper (hN : 4 ≤ N) (hL : 3 ≤ L) {z : Fin D → ZMod L} (hz : z ≠ 0)
-    (i j : Directions D × Bool) :
+    (i j : Plane D × Bool) :
     glueballWeight N z i j ≤ Real.exp (-(1 / 4 * (hypercubicNeighbours L D).dist 0 z)) := by
   have hi : (z, i.1) ≠ (0, j.1) := fun he ↦ hz (congrArg Prod.fst he)
   have hn : 3 ≤ N := by omega

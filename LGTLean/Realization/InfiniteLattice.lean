@@ -5,12 +5,13 @@ Authors: LGTLean contributors
 -/
 import LGTLean.Realization.LoopPotential
 import Mathlib.Algebra.BigOperators.Ring.Finset
+import LGTLean.Gauge.Lattices.HypercubicBoxes
 
 /-!
 # The plaquettes of the infinite hypercubic lattice
 
 The links of `ℤ^d` are the pairs `(y, μ)` of a vertex and a direction, `(y, μ)` leads from `y` to
-`y + e_μ` (`LGT.InfiniteLink`), and the plaquettes are the triples `(y, μ, ν)` with `μ < ν`
+`y + e_μ` (`LGT.IntLink`), and the plaquettes are the triples `(y, μ, ν)` with `μ < ν`
 (`LGT.InfinitePlaquette`). They form the locally finite family `LGT.infinitePlaquettes`:
 
 * every link is on at most `2(d-1)` plaquettes (`LGT.card_through_infinitePlaquettes_le`);
@@ -28,20 +29,17 @@ noncomputable section
 
 namespace LGT
 
-/-- **The links of `ℤ^d`**: a vertex and a direction. -/
-abbrev InfiniteLink (d : ℕ) : Type := (Fin d → ℤ) × Fin d
-
 /-- **The plaquettes of `ℤ^d`**: a vertex and two directions in increasing order. -/
 abbrev InfinitePlaquette (d : ℕ) : Type := (Fin d → ℤ) × {p : Fin d × Fin d // p.1 < p.2}
 
 variable {d : ℕ}
 
 /-- The boundary of a plaquette, `(y, μ) (y + e_μ, ν) (y + e_ν, μ)⁻¹ (y, ν)⁻¹`. -/
-def infinitePlaquetteSteps (p : InfinitePlaquette d) : List (InfiniteLink d × Bool) :=
+def infinitePlaquetteSteps (p : InfinitePlaquette d) : List (IntLink d × Bool) :=
   [((p.1, p.2.val.1), false), ((p.1 + Pi.single p.2.val.1 1, p.2.val.2), false),
     ((p.1 + Pi.single p.2.val.2 1, p.2.val.1), true), ((p.1, p.2.val.2), true)]
 
-theorem mem_loopLinks_infinitePlaquetteSteps {p : InfinitePlaquette d} {x : InfiniteLink d} :
+theorem mem_loopLinks_infinitePlaquetteSteps {p : InfinitePlaquette d} {x : IntLink d} :
     x ∈ loopLinks (infinitePlaquetteSteps p) ↔ x = (p.1, p.2.val.1) ∨
       x = (p.1 + Pi.single p.2.val.1 1, p.2.val.2) ∨
         x = (p.1 + Pi.single p.2.val.2 1, p.2.val.1) ∨ x = (p.1, p.2.val.2) := by
@@ -57,7 +55,7 @@ def sortDirections {μ ν : Fin d} (h : ν ≠ μ) : {p : Fin d × Fin d // p.1 
   if h' : μ < ν then ⟨(μ, ν), h'⟩ else ⟨(ν, μ), lt_of_le_of_ne (not_lt.1 h') h⟩
 
 /-- **The plaquettes of `ℤ^d`** as a locally finite family of closed paths. -/
-def infinitePlaquettes (d : ℕ) : LoopFamily (InfiniteLink d) (InfinitePlaquette d) where
+def infinitePlaquettes (d : ℕ) : LoopFamily (IntLink d) (InfinitePlaquette d) where
   steps := infinitePlaquetteSteps
   nodup p := by
     obtain ⟨y, ⟨μ, ν⟩, h⟩ := p
@@ -91,7 +89,7 @@ def infinitePlaquettes (d : ℕ) : LoopFamily (InfiniteLink d) (InfinitePlaquett
       simp [sortDirections, not_lt.2 (le_of_lt (show μ < ν from hμν))]
 
 /-- **Every link is on at most `2(d-1)` plaquettes.** -/
-theorem card_through_infinitePlaquettes_le (x : InfiniteLink d) :
+theorem card_through_infinitePlaquettes_le (x : IntLink d) :
     ((infinitePlaquettes d).through x).card ≤ 2 * (d - 1) := by
   refine (Finset.card_filter_le _ _).trans (Finset.card_image_le.trans (le_of_eq ?_))
   rw [Finset.card_product, Finset.card_attach, Finset.card_erase_of_mem (Finset.mem_univ _),
@@ -100,7 +98,7 @@ theorem card_through_infinitePlaquettes_le (x : InfiniteLink d) :
 /-! ### Distances -/
 
 /-- The distance of the link `(y, μ)` from the vertex `o`, `Σ_i |y_i - o_i|`. -/
-def linkDistance (o : Fin d → ℤ) (x : InfiniteLink d) : ℕ := ∑ i, (x.1 i - o i).natAbs
+def linkDistance (o : Fin d → ℤ) (x : IntLink d) : ℕ := ∑ i, (x.1 i - o i).natAbs
 
 theorem sum_natAbs_add_single (o y : Fin d → ℤ) (μ : Fin d) :
     ∑ i, ((y + Pi.single μ 1 : Fin d → ℤ) i - o i).natAbs ≤ ∑ i, (y i - o i).natAbs + 1 ∧
@@ -157,7 +155,7 @@ theorem sum_half_pow_natAbs_sub_le (s : Finset ℤ) (a : ℤ) :
   linarith
 
 /-- **The growth of the balls of `ℤ^d`**: `Σ_x 2^{-ρ(x)} ≤ d 3^d`. -/
-theorem sum_linkDistance_le (o : Fin d → ℤ) (Λ : Finset (InfiniteLink d)) :
+theorem sum_linkDistance_le (o : Fin d → ℤ) (Λ : Finset (IntLink d)) :
     ∑ x ∈ Λ, (1 / 2 : ℝ) ^ linkDistance o x ≤ d * 3 ^ d := by
   have h1 : Λ ⊆ Fintype.piFinset (fun i ↦ Λ.image fun x ↦ x.1 i) ×ˢ Finset.univ := fun x hx ↦
     Finset.mem_product.2 ⟨Fintype.mem_piFinset.2 fun i ↦ Finset.mem_image_of_mem _ hx,
@@ -177,7 +175,7 @@ theorem sum_linkDistance_le (o : Fin d → ℤ) (Λ : Finset (InfiniteLink d)) :
   exact mul_le_mul_of_nonneg_left h2 (Nat.cast_nonneg d)
 
 /-- **The number of links of a ball** is at most `d (2R+1)^d`. -/
-theorem card_le_of_linkDistance_le {o : Fin d → ℤ} {R : ℕ} {Λ : Finset (InfiniteLink d)}
+theorem card_le_of_linkDistance_le {o : Fin d → ℤ} {R : ℕ} {Λ : Finset (IntLink d)}
     (h : ∀ x ∈ Λ, linkDistance o x ≤ R) : Λ.card ≤ d * (2 * R + 1) ^ d := by
   have h1 : Λ ⊆ Fintype.piFinset (fun i ↦ Finset.Icc (o i - R) (o i + R)) ×ˢ Finset.univ :=
     fun x hx ↦ Finset.mem_product.2 ⟨Fintype.mem_piFinset.2 fun i ↦ by

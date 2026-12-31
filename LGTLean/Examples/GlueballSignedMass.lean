@@ -36,7 +36,7 @@ open scoped TensorProduct
 namespace IsGlueballSpectrumThree
 
 variable {a β g δ : ℝ} {σ : Set ℂ}
-  {M : (Fin D → ℂ) → Matrix (Directions D × Bool) (Directions D × Bool) ℂ}
+  {M : (Fin D → ℂ) → Matrix (Plane D × Bool) (Plane D × Bool) ℂ}
 
 theorem at_rest (h : IsGlueballSpectrumThree a β g δ σ M) {r : ℝ}
     (hr : (r : ℂ) ∈ spectrum ℂ (blochThree a β (0 : Fin D → ℂ))) :

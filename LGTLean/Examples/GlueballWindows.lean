@@ -45,9 +45,9 @@ variable {N : ℕ} [MeasurableSpace (specialUnitaryGroup (Fin N) ℂ)]
       T b ev o (fundamentalCasimir (Fin N))}
     {a x K g : ℝ} {m : ℕ}
     {Ψ : Fin (m + 1) → ConfigL2 ((Fin D → ZMod L) × Fin D) κ} {E : Fin (m + 1) → ℝ}
-    {Φ : (Fin D → ZMod L) × Directions D × Bool → ConfigL2 ((Fin D → ZMod L) × Fin D) κ}
-    {t : Matrix ((Fin D → ZMod L) × Directions D × Bool)
-      ((Fin D → ZMod L) × Directions D × Bool) ℂ} {lam : (Fin D → ZMod L) → ℂ}
+    {Φ : (Fin D → ZMod L) × Plane D × Bool → ConfigL2 ((Fin D → ZMod L) × Fin D) κ}
+    {t : Matrix ((Fin D → ZMod L) × Plane D × Bool)
+      ((Fin D → ZMod L) × Plane D × Bool) ℂ} {lam : (Fin D → ZMod L) → ℂ}
 
 /-- The same Lipschitz bound as in infinite volume holds for the
 ordered roots of the torus matrix at arbitrary real momenta. -/
@@ -109,11 +109,11 @@ theorem exists_glueball_windows {N : ℕ} (hN : 3 ≤ N)
           ∀ (L : ℕ) [NeZero L], 5 ≤ L → ∃ (m : ℕ)
             (Ψ : Fin (m + 1) → ConfigL2 ((Fin D → ZMod L) × Fin D) (Σ J, d J × d J))
             (E : Fin (m + 1) → ℝ)
-            (Φ : (Fin D → ZMod L) × Directions D × Bool →
+            (Φ : (Fin D → ZMod L) × Plane D × Bool →
               ConfigL2 ((Fin D → ZMod L) × Fin D) (Σ J, d J × d J))
-            (t : Matrix ((Fin D → ZMod L) × Directions D × Bool)
-              ((Fin D → ZMod L) × Directions D × Bool) ℂ),
-            m = Fintype.card ((Fin D → ZMod L) × Directions D × Bool) ∧
+            (t : Matrix ((Fin D → ZMod L) × Plane D × Bool)
+              ((Fin D → ZMod L) × Plane D × Bool) ℂ),
+            m = Fintype.card ((Fin D → ZMod L) × Plane D × Bool) ∧
             hb.IsCovariantBand Prod.fst Prod.snd (fun _ ↦ (x : ℂ)) a |x| K g Ψ E Φ t (fun _ ↦ 1) ∧
             HasGlueballMotion N a x K (blochMatrix t) ∧
             (∀ j : Fin m, E 0 + 2 * a * fundamentalCasimir (Fin N) ≤ E j.succ ∧

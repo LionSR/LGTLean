@@ -151,7 +151,6 @@ theorem slitSum_eq (γ : Fin d → K) (F : ((Fin d → ZMod M) → K) → ℝ) (
         refine Prod.ext rfl ?_
         simp [step]
       simp only [hind, bondInd, torusDst, twist, IsSlit, reduceCtorEq, false_and, ite_false, h3]
-      congr 1
     simp only [stepMatrix, of_apply, h2, prod_mul_distrib, prod_const, card_univ, ZMod.card]
     rw [mul_left_comm]
     congr 1

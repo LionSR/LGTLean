@@ -39,9 +39,9 @@ variable {N : ℕ} [MeasurableSpace (specialUnitaryGroup (Fin N) ℂ)]
       T b ev o (fundamentalCasimir (Fin N))}
     {a x θ K g : ℝ} {m : ℕ}
     {Ψ : Fin (m + 1) → ConfigL2 ((Fin D → ZMod L) × Fin D) κ} {E : Fin (m + 1) → ℝ}
-    {Φ : (Fin D → ZMod L) × Directions D × Bool → ConfigL2 ((Fin D → ZMod L) × Fin D) κ}
-    {t : Matrix ((Fin D → ZMod L) × Directions D × Bool)
-      ((Fin D → ZMod L) × Directions D × Bool) ℂ} {lam : (Fin D → ZMod L) → ℂ}
+    {Φ : (Fin D → ZMod L) × Plane D × Bool → ConfigL2 ((Fin D → ZMod L) × Fin D) κ}
+    {t : Matrix ((Fin D → ZMod L) × Plane D × Bool)
+      ((Fin D → ZMod L) × Plane D × Bool) ℂ} {lam : (Fin D → ZMod L) → ℂ}
 
 variable {U : ConfigL2 ((Fin D → ZMod L) × Fin D) κ →L[ℂ]
     ConfigL2 ((Fin D → ZMod L) × Fin D) κ}
@@ -58,11 +58,11 @@ theorem IsLinkBasis.IsCovariantBand.charge_minima (hT : IsColourBasis T)
     ∃ (r : Bool → ℝ) (φ : Bool → ConfigL2 ((Fin D → ZMod L) × Fin D) κ),
       hb.HasTorusChargeMinima L D a (-(x : ℂ)) (E 0) (Ψ 0) U r φ ∧
       ∀ s, |r s - 4 * a * fundamentalCasimir (Fin N) - parityThreshold N D a x s| ≤
-        K * (θ ^ 3 / a ^ 2) * plaquetteSum D (Fintype.card (Directions D × Bool)) := by
+        K * (θ ^ 3 / a ^ 2) * plaquetteSum D (Fintype.card (Plane D × Bool)) := by
   classical
   have : Nontrivial (Fin N) := Fin.nontrivial_iff_two_le.2 (by omega)
   have := isOpenPosMeasure_of_mulLeftInvariant_of_compact (μ := μ)
-  let q : Directions D := ⟨(⟨0, by omega⟩, ⟨1, by omega⟩), Fin.mk_lt_mk.2 zero_lt_one⟩
+  let q : Plane D := ⟨(⟨0, by omega⟩, ⟨1, by omega⟩), Fin.mk_lt_mk.2 zero_lt_one⟩
   have : Nonempty (PlaquetteIndex L D) := ⟨(0, q)⟩
   obtain ⟨V, τ, hV, hspan, hτ, hUV, he⟩ := h.charge_matching hT hN hL ha hθ hK hC hU
   have hm (s : Bool) : ∃ p, ∀ j, τ (p, s) ≤ τ (j, s) := by

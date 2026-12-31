@@ -105,7 +105,7 @@ theorem column_fit (ht : 2 ^ k ≤ t) : Chain.Fits (column (L := L)) (L - 1) k (
     exact ⟨Subsingleton.elim _ _, cast_inj hu hv he⟩
   rintro ⟨⟩ j _
   rw [column_next]
-  exact parent_dist (0, j)
+  exact parent_dist (0, (j : ZMod L))
 
 end LGT.QuantumDouble.TreeRegisters.Dyadic
 

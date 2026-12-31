@@ -41,7 +41,7 @@ variable {a θ K g : ℝ} {m : ℕ}
   {t : Matrix (OrientedIndex L D) (OrientedIndex L D) ℂ} {lam : (Fin D → ZMod L) → ℂ}
 
 /-- The dual homomorphism exchanges the two orientations. -/
-theorem IsLinkBasis.IsCovariantBand.flip {β : Directions D → ℂ}
+theorem IsLinkBasis.IsCovariantBand.flip {β : Plane D → ℂ}
     (h : hb.IsCovariantBand Prod.fst Prod.snd β a θ K g Ψ E Φ t lam)
     (hT : IsColourBasis T) (hinj : Function.Injective D₀)
     {σ : G →* G} (hc : Continuous σ) (hs : Function.Surjective σ)

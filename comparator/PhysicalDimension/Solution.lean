@@ -154,9 +154,9 @@ theorem physicalSpace_eq_comap (hL : 2 ∣ L) (N : ℕ) [NeZero N] : physicalSpa
 theorem pauli_eq {ι : Type} [Fintype ι] (a v : ι → ZMod 2) : pauli a v = LGT.pauliMatrix a v := by
   classical
   ext x y
-  have h (t : ZMod 2) : (-1 : ℂ) ^ t.val = LGT.zsign t := by
+  have h (t : ZMod 2) : (-1 : ℂ) ^ t.val = LGT.paritySign t := by
     rcases (by decide : ∀ t : ZMod 2, t = 0 ∨ t = 1) t with rfl | rfl <;>
-      simp [LGT.zsign, ZMod.val_one]
+      simp [LGT.paritySign, ZMod.val_one]
   simp only [pauli, LGT.pauliMatrix, Matrix.of_apply, h]
 
 theorem isClifford_iff {ι : Type} [Fintype ι] [DecidableEq ι]

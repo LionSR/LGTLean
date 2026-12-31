@@ -274,7 +274,7 @@ theorem chainBoundary_dualChain {A : P → Finset E}
     set a := ∑ p, incidence A e p * s (p, i)
     set b := ∑ p, incidence A e p * s (p, i - 1)
     calc _ = (h e + h e) + (a + a) + (b + b) := by ring
-      _ = 0 := by simp only [CharTwo.add_self_eq_zero, add_zero]
+      _ = 0 := by simp only [CharTwo.add_self_eq_zero]
 
 variable {A : P → Finset E} {n : ℕ} {t : (E × Fin (n + 1)) ⊕ (P × Fin (n + 1)) → ℝ}
 

@@ -21,6 +21,7 @@ multiplication with `Π_e u_e(g_e)` (`LGT.AbelianFields.insMatrix`).
   at the plaquettes and links of their time step (`LGT.AbelianFields.shiftCond`).
 -/
 
+open LGT.AbelianPotts (linkPhase)
 open Finset Matrix Filter Topology
 open scoped Matrix.Norms.Operator
 
@@ -39,9 +40,6 @@ variable {G : Type*} [CommGroup G] [Fintype G] [DecidableEq G] {L : ℕ} [NeZero
 local notation "𝓛" => CubicCells.TorusLink (timeSides L n)
 
 /-! ### The operators -/
-
-/-- The product of the characters `u_e` of the links. -/
-def linkPhase (u : TorusLink L L → Dual G) (g : TorusLink L L → G) : ℂ := ∏ e, chr (u e) (g e)
 
 theorem linkPhase_mul (u : TorusLink L L → Dual G) (g g' : TorusLink L L → G) :
     linkPhase u (g * g') = linkPhase u g * linkPhase u g' := by

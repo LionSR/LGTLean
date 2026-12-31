@@ -274,7 +274,8 @@ theorem norm_rotation_sub_le_nested (hN : IsSelfAdjoint N) (hV : IsSelfAdjoint V
   have hU₂ := exp_mem_unitary_of_skew hS₂ 1
   rw [one_smul] at hU₂
   have hB : pairTerm N V V lam = (1 / 2 : ℝ) • ⁅generator N V lam, V + average N V⁆ := rfl
-  rw [rotation, star_mul, DirectRotation.star_exp hS, DirectRotation.star_exp hS₂]
+  rw [rotation, star_mul, ManyBody.DirectRotation.star_exp hS,
+    ManyBody.DirectRotation.star_exp hS₂]
   set S := generator N V lam
   set S₂ := secondGenerator N V lam
   set D := average N V
@@ -309,7 +310,8 @@ theorem norm_rotation_sub_le_nested (hN : IsSelfAdjoint N) (hV : IsSelfAdjoint V
           rw [h1, hR3, hR4, hR5]
           noncomm_ring
   have h3 : ‖exp S₂ * (R1 + R2) * exp (-S₂)‖ ≤ ‖R1‖ + ‖R2‖ := by
-    rw [← DirectRotation.star_exp hS₂, CStarRing.norm_mul_mem_unitary _ (Unitary.star_mem hU₂),
+    rw [← ManyBody.DirectRotation.star_exp hS₂,
+      CStarRing.norm_mul_mem_unitary _ (Unitary.star_mem hU₂),
       CStarRing.norm_mem_unitary_mul _ hU₂]
     exact norm_add_le _ _
   rw [h2]

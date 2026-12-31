@@ -160,8 +160,8 @@ theorem IsLinkBasis.siteWeight_vacuum_and_le
     · exact hc.le.trans (hb.le_ev k hk)
   refine ⟨?_, fun x hx ↦ ?_⟩
   · rcases s with e | v
-    · simp [siteWeight, electricWeight, matterWeight, hev0]
-    · simp [siteWeight, electricWeight, matterWeight, hev0, hMv]
+    · simp [MatterSites.siteWeight, electricWeight, matterWeight, hev0]
+    · simp [MatterSites.siteWeight, electricWeight, matterWeight, hev0, hMv]
   have hw0 : Δ ≤ electricWeight (V := V) a a₀ s * c := by
     rcases s with e | v
     exacts [ha e, ha₀]

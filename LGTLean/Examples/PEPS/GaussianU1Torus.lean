@@ -406,13 +406,6 @@ lines 187–194. -/
 def matterTranslation (v : ZMod L × ZMod L) : Matrix (TorusMode L) (TorusMode L) ℂ :=
   fromBlocks (monomial (isoPhysical Unit (squareTorusTranslation L v)) fun _ ↦ 1) 0 0 1
 
-private theorem star_mul_self_of_pow_four {ηp : ℂ} (hp : ηp ^ 4 = -1) : star ηp * ηp = 1 := by
-  have h : ‖ηp‖ = 1 := by
-    have h1 : ‖ηp‖ ^ 4 = 1 := by rw [← norm_pow, hp, norm_neg, norm_one]
-    exact (pow_eq_one_iff_of_nonneg (norm_nonneg _) (by norm_num)).mp h1
-  rw [mul_comm, RCLike.star_def, Complex.mul_conj, Complex.normSq_eq_norm_sq, h]
-  norm_num
-
 /-- The rotation of the staggered state with the matrix of Statement `lemma:rot`, as a symmetry
 whose change of modes is block diagonal. -/
 private theorem isSymmetry_stagger_rotation (hL : 2 ∣ L) {ηp : ℂ} (hp : ηp ^ 4 = -1)

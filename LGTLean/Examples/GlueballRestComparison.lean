@@ -40,9 +40,9 @@ variable {N : ℕ} [MeasurableSpace (specialUnitaryGroup (Fin N) ℂ)]
   {L D : ℕ} [NeZero L]
   {a x θ K g K' g' : ℝ} {m n : ℕ}
   {Ψ : Fin (m + 1) → ConfigL2 ((Fin D → ZMod L) × Fin D) κ} {E : Fin (m + 1) → ℝ}
-  {Φ : (Fin D → ZMod L) × Directions D × Bool → ConfigL2 ((Fin D → ZMod L) × Fin D) κ}
-  {t : Matrix ((Fin D → ZMod L) × Directions D × Bool)
-    ((Fin D → ZMod L) × Directions D × Bool) ℂ} {lam : (Fin D → ZMod L) → ℂ}
+  {Φ : (Fin D → ZMod L) × Plane D × Bool → ConfigL2 ((Fin D → ZMod L) × Fin D) κ}
+  {t : Matrix ((Fin D → ZMod L) × Plane D × Bool)
+    ((Fin D → ZMod L) × Plane D × Bool) ℂ} {lam : (Fin D → ZMod L) → ℂ}
   {Ψ' : Fin (n + 1) → ConfigL2 ((Fin D → ZMod L) × Fin D) κ} {E' : Fin (n + 1) → ℝ}
   {Φ' : PlaquetteIndex L D × Bool → ConfigL2 ((Fin D → ZMod L) × Fin D) κ}
   {t' : Matrix (PlaquetteIndex L D × Bool) (PlaquetteIndex L D × Bool) ℂ}
@@ -78,7 +78,7 @@ theorem IsLinkBasis.IsOrientedBand.minimum_oriented
     (hx : N = 3 → 0 < x) (hxa : |x| ≤ a) (hK : 0 < K) (hθ : 0 < θ) :
     ∃ k, k ≠ 0 ∧ (∀ j, j ≠ 0 → E' k ≤ E' j) ∧
       |E' k - E' 0 - orientedMass N D a x| ≤
-        K * (θ ^ 3 / a ^ 2) * plaquetteSum D (Fintype.card (Directions D × Bool)) := by
+        K * (θ ^ 3 / a ^ 2) * plaquetteSum D (Fintype.card (Plane D × Bool)) := by
   rw [orientedMass]
   split_ifs with h3
   · subst N
@@ -98,7 +98,7 @@ theorem IsLinkBasis.IsCovariantBand.mass_oriented
     (hsmall : 4 * (K * θ) ≤ bandGap a (fundamentalCasimir (Fin N)) g)
     {k : Fin (m + 1)} (hk : k ≠ 0) (hle : ∀ j, j ≠ 0 → E k ≤ E j) :
     |E k - E 0 - orientedMass N D a x| ≤
-      K' * (θ ^ 3 / a ^ 2) * plaquetteSum D (Fintype.card (Directions D × Bool)) := by
+      K' * (θ ^ 3 / a ^ 2) * plaquetteSum D (Fintype.card (Plane D × Bool)) := by
   obtain ⟨l, hl, hle', hmass⟩ := h'.minimum_oriented hN hD hL ha hx hxa hK' hθ
   have : Nontrivial (Fin N) := Fin.nontrivial_iff_two_le.2 (by omega)
   have hc : 0 < fundamentalCasimir (Fin N) := fundamentalCasimir_pos
@@ -170,16 +170,16 @@ variable {N : ℕ} [MeasurableSpace (specialUnitaryGroup (Fin N) ℂ)]
       T b ev o (fundamentalCasimir (Fin N))}
     {a x θ K g : ℝ} {m : ℕ}
     {Ψ : Fin (m + 1) → ConfigL2 ((Fin D → ZMod L) × Fin D) κ} {E : Fin (m + 1) → ℝ}
-    {Φ : (Fin D → ZMod L) × Directions D × Bool → ConfigL2 ((Fin D → ZMod L) × Fin D) κ}
-    {t : Matrix ((Fin D → ZMod L) × Directions D × Bool)
-      ((Fin D → ZMod L) × Directions D × Bool) ℂ} {lam : (Fin D → ZMod L) → ℂ}
+    {Φ : (Fin D → ZMod L) × Plane D × Bool → ConfigL2 ((Fin D → ZMod L) × Fin D) κ}
+    {t : Matrix ((Fin D → ZMod L) × Plane D × Bool)
+      ((Fin D → ZMod L) × Plane D × Bool) ℂ} {lam : (Fin D → ZMod L) → ℂ}
 
 theorem IsLinkBasis.IsCovariantBand.exists_oriented_rest (hT : IsColourBasis T)
     (h : hb.IsCovariantBand Prod.fst Prod.snd (fun _ ↦ -(x : ℂ)) a |x| K g Ψ E Φ t lam)
     (hN : 3 ≤ N) (hD : 2 ≤ D) (hL : 5 ≤ L) (ha : 0 < a) (hx : x ≠ 0)
     (hx' : N = 3 → 0 < x) (hK : 0 < K) (hxa : |x| ≤ a)
     (hxb : |x| ≤ orientedRestScale N D K * a) :
-    let s := fun i : Directions D × Bool ↦ lightSign N D i.2
+    let s := fun i : Plane D × Bool ↦ lightSign N D i.2
     let c₁ := orientedLower N D a x
     let c₂ := x ^ 2 / a * (2 * tailConstant D)
     ∃ e : ℝ, signedMatrix s (blochMatrix t fun _ ↦ 0) *ᵥ (fun _ ↦ 1) =
@@ -193,7 +193,7 @@ theorem IsLinkBasis.IsCovariantBand.exists_oriented_rest (hT : IsColourBasis T)
     rw [orientedRestScale, ite_eq_left rfl] at hxb
     obtain ⟨e, he, H⟩ := h.exists_form_bounds_three hT hL ha hx₀.le hxa hK.le
       (rest_small_three ha hx₀ hK hxb)
-    have hs : (fun i : Directions D × Bool ↦ lightSign 3 D i.2) = fun _ ↦ 1 := by
+    have hs : (fun i : Plane D × Bool ↦ lightSign 3 D i.2) = fun _ ↦ 1 := by
       ext i
       simp [lightSign, lightParity, bandSign]
     dsimp only

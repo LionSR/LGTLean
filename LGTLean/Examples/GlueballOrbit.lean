@@ -45,15 +45,15 @@ theorem exists_glueball_cell_rates {N : ℕ} (hN : 3 ≤ N)
         ∀ {a x : ℝ}, 0 < a → x ≠ 0 → |x| ≤ x₀ * a →
           ∃ (hs : IsUniformStrongCoupling (Fintype.card (Fin N)) D
                (fundamentalCasimir (Fin N)) a (x : ℂ) (1 / 2))
-            (M : (Fin D → ℂ) → Matrix (Directions D × Bool) (Directions D × Bool) ℂ)
-            (F : (Fin D → ℝ) → Fin (Fintype.card (Directions D × Bool)) → ℝ)
+            (M : (Fin D → ℂ) → Matrix (Plane D × Bool) (Plane D × Bool) ℂ)
+            (F : (Fin D → ℝ) → Fin (Fintype.card (Plane D × Bool)) → ℝ)
             (B : hb.GlueballRepresentation Prod.fst Prod.snd hs |x| K g M),
             hb.IsInfiniteBlochMatrix Prod.fst Prod.snd (x : ℂ) a |x| K g (blochConstant K D) M ∧
             (∀ z X, B.translation z (hb.localVacuumVector hs X) =
               hb.localVacuumVector hs (localShift z X)) ∧
             let A := fun k : Fin D → ℝ ↦ M fun i ↦ k i
             ∃ hF : IsOrderedBlochSpectrum A F, hF.flatCount < D * (D - 1) ∧
-              ∃ J : Finset (Directions D × Bool), D * (D - 1) - hF.flatCount ≤ J.card ∧
+              ∃ J : Finset (Plane D × Bool), D * (D - 1) - hF.flatCount ≤ J.card ∧
                 ∀ q ∈ J, ∀ ε : ℝ, 0 < ε → ε ^ 2 * (hF.flatCount + 1 : ℝ) < 1 →
                   ∃ v : ℝ, 0 < v ∧ Tendsto (fun t : ℝ ↦
                     ((hb.vacuumFlow hs).orbitDimension

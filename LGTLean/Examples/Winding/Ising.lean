@@ -19,6 +19,7 @@ for arbitrary bond signs. The last estimate uses the four bonds incident
 on one vertex, counted with their multiplicities.
 -/
 
+open LGT.GroupElement (sgn)
 open Matrix Finset
 open scoped InnerProductSpace
 
@@ -61,11 +62,11 @@ private theorem spin_comm (p q : 𝕍) (x : 𝒮) :
 theorem potential_flip_le (J : (Fin 2 → ZMod L) × Fin 2 → ℤˣ) {a : ℝ} (ha : 0 ≤ a)
     (p : 𝕍) (x : 𝒮) : isingPotential J a (flipSpin p x) - isingPotential J a x ≤ 8 * a := by
   let G (x : 𝒮) (e : (𝕍) × Fin 2) :=
-    sgnR (J e) * (signR (x e.1) * signR (x (e.1 + Pi.single e.2 1)))
+    sgnR (J e) * (sgn (x e.1) * sgn (x (e.1 + Pi.single e.2 1)))
   have hb (x : 𝒮) (e) : |G x e| = 1 := by
     unfold G
     rw [abs_mul, abs_mul]
-    have hs (g : ℤ₂) : |signR g| = 1 := by rcases signR_eq g with h | h <;> simp [h]
+    have hs (g : ℤ₂) : |sgn g| = 1 := by rcases signR_eq g with h | h <;> simp [h]
     rcases sgnR_eq (J e) with h | h <;> simp [h, hs]
   let g (x : 𝕍) : ℝ := if x = p then 2 else 0
   have hr (e : (𝕍) × Fin 2) : G (flipSpin p x) e - G x e ≤ g e.1 + g (e.1 + Pi.single e.2 1) := by

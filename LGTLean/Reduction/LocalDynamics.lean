@@ -58,6 +58,8 @@ open scoped lp
 
 noncomputable section
 
+attribute [local instance 100] LieRing.ofAssociativeRing
+
 namespace LGT
 
 open FluxTail UniformTrotter

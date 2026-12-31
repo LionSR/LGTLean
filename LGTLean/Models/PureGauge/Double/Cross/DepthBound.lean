@@ -45,18 +45,13 @@ private theorem translate (hw : W ≤ 𝓦) (hf : Achieves Γ 𝕏 W F d)
   simpa only [sub_zero] using
     hf.square (rank L G) hw (by simp [sq]) hc le_rfl he
 
-private theorem missed_limit (L m : ℕ) [NeZero L] :
-    (L - m) ^ 2 ≤ Fintype.card (ZMod L × ZMod L) := by
-  rw [Fintype.card_prod, ZMod.card, ← sq]
-  exact Nat.pow_le_pow_left (Nat.sub_le ..) _
-
 theorem arity (h : Fan Γ a) (hw : W ≤ 𝓦) (hf : Achieves Γ 𝕏 W F d) :
     Constraint L (a ^ d) F :=
-  translate hw hf (size_coverage h (missed_limit ..) fun _ hs ↦ missed_card hs)
+  translate hw hf (size_coverage h (SquareTorus.sq_sub_le_card ..) fun _ hs ↦ missed_card hs)
 
 theorem radius (h : RangeBound Γ (linkGeometry L) t) (hw : W ≤ 𝓦)
     (hf : Achieves Γ 𝕏 W F d) : Constraint L (2 * (t * d) + 1) F :=
-  translate hw hf (range_coverage h (missed_limit ..) fun i _ hs ↦ missed_ball i hs)
+  translate hw hf (range_coverage h (SquareTorus.sq_sub_le_card ..) fun i _ hs ↦ missed_ball i hs)
 
 /-- Joint bounds for the binary geometry. -/
 theorem both (hw : W ≤ 𝓦) (hf : Achieves (couplings (near t)) 𝕏 W F d) :

@@ -13,6 +13,7 @@ kernels are internal bonds. The last joins the final observed spin
 configuration to a prescribed configuration U.
 -/
 
+open LGT.GroupElement (sgn)
 open Matrix Finset
 
 noncomputable section
@@ -28,7 +29,7 @@ local notation "𝕌" => (Fin 2 → ZMod L) → Multiplicative (ZMod 2)
 
 /-- The horizontal bonds of a time slice. -/
 def sliceFactor (τ : ℝ) (U : 𝕌) :=
-  ∏ p : 𝕍, ∏ i : Fin 2, (1 + τ * (signR (U p) * signR (U (p + Pi.single i 1))))
+  ∏ p : 𝕍, ∏ i : Fin 2, (1 + τ * (sgn (U p) * sgn (U (p + Pi.single i 1))))
 
 theorem step_factorization (a b : ℝ) (m : ℕ) (U V : 𝕌) :
     stepMatrix L a b m U V = stepFactor L (a / (m + 1)) *
@@ -41,7 +42,7 @@ theorem step_factorization (a b : ℝ) (m : ℕ) (U V : 𝕌) :
   simp only [weight_two,ht]
   have h : sgnR 1 = 1 := by simp [sgnR]
   simp only [prod_mul_distrib,prod_const,card_univ,h,one_mul,stepFactor,stepTime,terminalKernel,
-    Function.comp_apply,signR,pairValue,mul_pow]
+    Function.comp_apply,sgn,pairValue,mul_pow]
   ring
 
 theorem slab_weight_prod (w τ : ℝ) (n : ℕ) (u : Fin (n + 1) → 𝕌) :

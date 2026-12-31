@@ -36,7 +36,7 @@ namespace LGT.Z2
 
 local notation "𝔼" => (ℤ × ℤ) × Bool
 local notation "𝔅" => ConfigL2 𝔼 ℤˣ →L[ℂ] ConfigL2 𝔼 ℤˣ
-local notation "σ" => ManyBody.flipAt
+local notation "σ" => Matrix.signOn
 
 /-- The operator `A_v` on the plane, as a bounded operator. -/
 abbrev starOp (v : ℤ × ℤ) : 𝔅 := signFlip ∅ (shiftStar (Equiv.addRight 1) v)
@@ -253,7 +253,7 @@ theorem starSign_plaquette (p v : ℤ × ℤ) :
       cases i <;> simp only [shiftStar, mem_symmDiff, mem_singleton, Prod.mk.injEq, h3, linkEnd,
         Bool.false_eq_true, Bool.true_eq_false, ite_false, ite_true, e1, e2, and_true,
         and_false] <;> tauto
-    rw [ManyBody.flipAt, if_congr h4 rfl rfl]
+    rw [Matrix.signOn, if_congr h4 rfl rfl]
     by_cases h5 : (x, y) = (a, b) <;> by_cases h6 : linkEnd ((x, y), i) = (a, b) <;> simp [h5, h6]
   obtain ⟨a, b⟩ := p
   have h1 : shiftPlaquette (Equiv.addRight 1) (a, b) =

@@ -42,9 +42,9 @@ theorem exists_glueball_scaling_limits_three (μ : Measure (specialUnitaryGroup 
       ∀ {a x : ℝ}, 0 < a → 0 < x → x ≤ x₀ * a →
         ∃ (hs : IsUniformStrongCoupling (Fintype.card (Fin 3)) D
           (fundamentalCasimir (Fin 3)) a (-(x : ℂ)) (1 / 2))
-          (M : (Fin D → ℂ) → Matrix (Directions D × Bool) (Directions D × Bool) ℂ)
+          (M : (Fin D → ℂ) → Matrix (Plane D × Bool) (Plane D × Bool) ℂ)
           (E : (Fin D → ℝ) → ℝ)
-          (F : (Fin D → ℝ) → Fin (Fintype.card (Directions D × Bool)) → ℝ),
+          (F : (Fin D → ℝ) → Fin (Fintype.card (Plane D × Bool)) → ℝ),
           hb.IsInfiniteBlochMatrix Prod.fst Prod.snd (-(x : ℂ)) a x K g (blochConstant K D) M ∧
           IsOrderedBlochSpectrum (fun k : Fin D → ℝ ↦ M fun i ↦ k i) F ∧
           HasQuadraticMinimum M E (x ^ 2 / a / (576 * neighbourConstantThree D))
@@ -93,9 +93,9 @@ theorem exists_glueball_window_limit_three (μ : Measure (specialUnitaryGroup (F
       ∀ {a x : ℝ}, 0 < a → 0 < x → x ≤ x₀ * a →
         ∃ (hs : IsUniformStrongCoupling (Fintype.card (Fin 3)) D
           (fundamentalCasimir (Fin 3)) a (-(x : ℂ)) (1 / 2))
-          (M : (Fin D → ℂ) → Matrix (Directions D × Bool) (Directions D × Bool) ℂ)
+          (M : (Fin D → ℂ) → Matrix (Plane D × Bool) (Plane D × Bool) ℂ)
           (E : (Fin D → ℝ) → ℝ)
-          (F : (Fin D → ℝ) → Fin (Fintype.card (Directions D × Bool)) → ℝ),
+          (F : (Fin D → ℝ) → Fin (Fintype.card (Plane D × Bool)) → ℝ),
           hb.IsInfiniteBlochMatrix Prod.fst Prod.snd (-(x : ℂ)) a x K g (blochConstant K D) M ∧
           IsOrderedBlochSpectrum (fun k : Fin D → ℝ ↦ M fun i ↦ k i) F ∧
           HasQuadraticMinimum M E (x ^ 2 / a / (576 * neighbourConstantThree D))

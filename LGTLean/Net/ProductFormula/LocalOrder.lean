@@ -262,16 +262,6 @@ private theorem exists_state_of_isSplitting {r : List (E →L[ℂ] E)} (hr : ∀
     · obtain ⟨z, hz, h1⟩ := ih hr' hPQ
       exact ⟨z, hz.append_left _, h1⟩
 
-omit [InnerProductSpace ℂ E] [CompleteSpace E] in
-/-- Nested commutators of commutators with the `A_k`. -/
-private theorem nestedNorm_adLinear {𝔸 κ : Type*} [NormedRing 𝔸] [NormedAlgebra ℝ 𝔸] [Fintype κ]
-    (ν : Seminorm ℝ (𝔸 →L[ℝ] 𝔸)) (A : κ → 𝔸) (n : ℕ) (X : 𝔸) :
-    nestedNorm ν (fun k ↦ adLinear 𝔸 (A k)) (fun _ ↦ 1) n (adLinear 𝔸 X) =
-      nestedNorm (ν.comp (adLinear 𝔸)) A (fun _ ↦ 1) n X := by
-  induction n generalizing X with
-  | zero => rfl
-  | succ n ih => simp only [nestedNorm, ← adLinear_lie, ih]
-
 omit [CompleteSpace E] in
 /-- The expectation value of a bounded operator. -/
 theorem norm_inner_apply_le_of_norm_le {Z : E →L[ℂ] E} {y : E} {R q : ℝ} (hy : ‖y‖ ≤ R)

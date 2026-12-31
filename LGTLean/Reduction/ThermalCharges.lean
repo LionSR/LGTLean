@@ -390,6 +390,8 @@ theorem continuous_chargeFactor (w : V) (S : Finset (E ⊕ V)) (s : E ⊕ V) :
   · change Continuous fun g ↦ if w = v then M w g else 1
     exact continuous_if_const _ (fun _ ↦ H.continuous_matter w) fun _ ↦ continuous_const
 
+omit [Fintype V] [DecidableEq K] [CompactSpace G] [OpensMeasurableSpace G]
+  [IsProbabilityMeasure μ] in
 theorem norm_chargeFactor_le (w : V) (S : Finset (E ⊕ V)) (g : G) (s : E ⊕ V) :
     ‖chargeFactor src dst L R M w S g s‖ ≤ 1 := by
   rcases s with e | v

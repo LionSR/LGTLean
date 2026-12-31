@@ -170,7 +170,6 @@ theorem pathSum_link_eq (c : (Fin d → ZMod M) × Fin d → K) (φ : ((Fin d �
         refine Prod.ext rfl ?_
         simp [step]
       simp only [hind, bondInd, torusDst, linkTwist, h3]
-      congr 1
     simp only [h2, prod_mul_distrib, prod_const, card_univ, ZMod.card]
     rw [mul_left_comm]
     congr 1

@@ -39,10 +39,6 @@ theorem op_eq (a : ℝ) (U f : (E → G) → ℝ) (h : E → G) :
 abbrev IsTop (a : ℝ) (U : (E → G) → ℝ) (l : ℝ) (φ : (E → G) → ℝ) : Prop :=
   VariableRates.IsTop (fun _ ↦ a) U l φ
 
-theorem sum_mul_mean (e : E) (f f' : (E → G) → ℝ) :
-    ∑ h, f h * mean e f' h = ∑ h, f' h * mean e f h :=
-  VariableRates.sum_mul_mean e f f'
-
 /-- **The operator is symmetric.** -/
 theorem sum_mul_op (a : ℝ) (U f f' : (E → G) → ℝ) :
     ∑ h, f h * op a U f' h = ∑ h, f' h * op a U f h :=

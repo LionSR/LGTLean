@@ -37,14 +37,14 @@ open scoped TensorProduct
 /-- From a pointwise exponential error to an eigenvalue error, with
 the full decay exponent and the dimension of the orientation space. -/
 def absoluteConstantThree (D : ℕ) (K : ℝ) :=
-  max 1 (Fintype.card (Directions D × Bool) : ℝ) * (K * cubeMass D (1 / 4))
+  max 1 (Fintype.card (Plane D × Bool) : ℝ) * (K * cubeMass D (1 / 4))
 
 theorem absoluteConstantThree_pos (D : ℕ) {K : ℝ} (hK : 0 < K) :
     0 < absoluteConstantThree D K :=
   mul_pos (lt_of_lt_of_le zero_lt_one (le_max_left _ _)) (mul_pos hK (cubeMass_pos _ (by norm_num)))
 
 theorem absoluteConstantThree_bound (D : ℕ) {K u : ℝ} (hK : 0 < K) (hu : 0 ≤ u) :
-    Fintype.card (Directions D × Bool) * (K * u * cubeMass D (1 / 4)) ≤
+    Fintype.card (Plane D × Bool) * (K * u * cubeMass D (1 / 4)) ≤
       absoluteConstantThree D K * u := by
   have h := cubeMass_pos D (by norm_num : (0 : ℝ) < 1 / 4)
   unfold absoluteConstantThree
@@ -53,7 +53,7 @@ theorem absoluteConstantThree_bound (D : ℕ) {K u : ℝ} (hK : 0 < K) (hu : 0 �
 
 /-- The entire low spectrum, in units with fixed lattice spacing. -/
 structure IsGlueballSpectrumThree (a β g δ : ℝ) (σ : Set ℂ)
-    (M : (Fin D → ℂ) → Matrix (Directions D × Bool) (Directions D × Bool) ℂ) : Prop where
+    (M : (Fin D → ℂ) → Matrix (Plane D × Bool) (Plane D × Bool) ℂ) : Prop where
   matched : ∀ k : Fin D → ℝ, MatchesSpectrum (M fun μ ↦ k μ) (blochThree a β fun μ ↦ k μ) δ
   band : ∀ k : Fin D → ℝ, ∀ z ∈ spectrum ℂ (M fun μ ↦ k μ),
     z ∈ σ ∧ z.im = 0 ∧ a ≤ z.re ∧ z.re ≤ a * (16 / 3 + g / 4)
@@ -80,7 +80,7 @@ theorem exists_glueball_dispersion_three (D : ℕ) :
       ∀ {a β θ : ℝ}, 0 < a → 0 < θ → θ ≤ x₀ * a → |β| ≤ θ →
         ∃ (hs : IsUniformStrongCoupling (Fintype.card (Fin 3)) D (fundamentalCasimir (Fin 3))
             a (β : ℂ) (1 / 2))
-          (M : (Fin D → ℂ) → Matrix (Directions D × Bool) (Directions D × Bool) ℂ),
+          (M : (Fin D → ℂ) → Matrix (Plane D × Bool) (Plane D × Bool) ℂ),
           hb.IsInfiniteBlochMatrix Prod.fst Prod.snd β a θ K g (blochConstant K D) M ∧
           IsGlueballSpectrumThree a β g (absoluteConstantThree D K * (θ ^ 3 / a ^ 2))
             (spectrumSet (hb.gaugeInvariantFlow hT hs).generator) M ∧
@@ -96,7 +96,7 @@ theorem exists_glueball_dispersion_three (D : ℕ) :
       (hasLinkGap_specialUnitary hT)
   obtain ⟨x₀, K, g, hx₀, hK, hg, H⟩ := exists_isCovariantBand_bool le_rfl hT hR hb hl D
   have hc := fundamentalCasimir_three
-  obtain ⟨x₁, hx₁, hx₁₀, Hx⟩ := exists_infinite_spectrum (hb := hb) (Q := Directions D × Bool)
+  obtain ⟨x₁, hx₁, hx₁₀, Hx⟩ := exists_infinite_spectrum (hb := hb) (Q := Plane D × Bool)
     (dir := Prod.fst) (ori := Prod.snd) hR hT (by rw [hc]; norm_num) hx₀ hK hg
       fun {β a θ} ha hθ hθx hβ L _ hL ↦
         ⟨_, H (β := fun _ ↦ β) hL ha hθ hθx (fun _ ↦ hβ) rfl⟩

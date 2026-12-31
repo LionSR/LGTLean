@@ -55,7 +55,7 @@ variable [MeasurableSpace (specialUnitaryGroup (Fin 2) ℂ)]
   {b : Module.Basis (Σ J, d J × d J) ℂ (Space (specialUnitaryHom (Fin 2)))} {C : ι → ℝ}
   {o : Σ J, d J × d J}
   {hb : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem T b
-    (fun k ↦ C k.1) o c} {K' : ℝ} {M : (Fin D → ℂ) → Matrix (Directions D) (Directions D) ℂ}
+    (fun k ↦ C k.1) o c} {K' : ℝ} {M : (Fin D → ℂ) → Matrix (Plane D) (Plane D) ℂ}
 
 /-- **The least energy of one glueball in infinite volume is that at rest.** The least eigenvalue
 `m` of `M(0)` satisfies `m + c₀ x s(k) ≤ E(k) ≤ m + C₀ x s(k)` for the least eigenvalue `E(k)` of
@@ -76,7 +76,7 @@ theorem IsLinkBasis.IsInfiniteBlochMatrix.exists_rest_energy
         (4 * neighbourConstant D) * ∑ μ, (1 - Real.cos (k μ)) ≤ z.re) ∧
       ∃ z ∈ spectrum ℂ (M fun μ ↦ k μ), z.re ≤ m + (2 * β.re) ^ 2 / (21 * a) *
         (tailConstant D + 1) * ∑ μ, (1 - Real.cos (k μ)) := by
-  have : Nonempty (Directions D) :=
+  have : Nonempty (Plane D) :=
     ⟨⟨(⟨0, by omega⟩, ⟨1, by omega⟩), Fin.mk_lt_mk.2 zero_lt_one⟩⟩
   let f := fun k : Fin D → ℝ ↦ (2 * β.re) ^ 2 / (21 * a) / (4 * neighbourConstant D) *
     ∑ μ, (1 - Real.cos (k μ))
@@ -122,7 +122,7 @@ theorem exists_mass_gap_at_rest [MeasurableSpace (specialUnitaryGroup (Fin 2) �
       IsIrrepBasis R b ∧ ∃ x₀ K₀ K K' g c₁ c₂ : ℝ, 0 < x₀ ∧ 0 < K₀ ∧ 0 < c₁ ∧ 0 < c₂ ∧
       ∀ {β : ℂ} {a θ : ℝ}, 0 < a → 0 < θ → θ ≤ x₀ * a → ‖β‖ ≤ θ → θ ^ 3 ≤ x₀ * a * β.re ^ 2 →
         ∃ (hs : IsUniformStrongCoupling (Fintype.card (Fin 2)) D (fundamentalCasimir (Fin 2)) a β
-            (1 / 2)) (M : (Fin D → ℂ) → Matrix (Directions D) (Directions D) ℂ)
+            (1 / 2)) (M : (Fin D → ℂ) → Matrix (Plane D) (Plane D) ℂ)
           (E : (Fin D → ℝ) → ℝ),
           hb.IsInfiniteBlochMatrix id (fun _ ↦ false) β a θ K g K' M ∧ 0 < E 0 ∧
           (∀ z ∈ spectrumSet (hb.gaugeInvariantFlow hT hs).generator,
@@ -137,7 +137,7 @@ theorem exists_mass_gap_at_rest [MeasurableSpace (specialUnitaryGroup (Fin 2) �
   classical
   obtain ⟨b, C, o, hb, hR, x₀, K, K', g, hx₀, hK, hK', hg, H⟩ :=
     exists_glueball_matrix_infinite μ R hT D
-  set n : ℝ := (Fintype.card (Directions D) : ℝ) with hn
+  set n : ℝ := (Fintype.card (Plane D) : ℝ) with hn
   have hn0 : 0 ≤ n := Nat.cast_nonneg _
   have hC := one_le_neighbourConstant D
   have hC0 : 0 < neighbourConstant D := one_pos.trans_le hC

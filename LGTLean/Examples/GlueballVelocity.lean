@@ -52,7 +52,7 @@ variable {μ : Measure (specialUnitaryGroup (Fin 2) ℂ)}
 omit [μ.IsMulLeftInvariant] [DecidableEq ι'] [∀ J, Fintype (d J)] [∀ J, DecidableEq (d J)] in
 /-- The finite-volume estimates imply a uniform velocity bound in infinite volume. -/
 theorem IsLinkBasis.IsInfiniteBlochMatrix.dispersion_and_velocity
-    {M : (Fin 2 → ℂ) → Matrix (Directions 2) (Directions 2) ℂ}
+    {M : (Fin 2 → ℂ) → Matrix (Plane 2) (Plane 2) ℂ}
     (hM : hb.IsInfiniteBlochMatrix id (fun _ ↦ false) β a θ K g (blochConstant K 2) M)
     (ha : 0 < a) (hK : 0 ≤ K) (hθ : 0 ≤ θ)
     (hband : ∀ (L : ℕ) [NeZero L], 5 ≤ L → ∃ (m : ℕ)

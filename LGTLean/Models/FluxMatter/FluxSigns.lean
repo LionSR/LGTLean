@@ -92,7 +92,7 @@ def localSign (s : V → ℤ) (r : E → ℕ) (k : P ⊕ E) (x : E → ℤ) : �
 
 /-- The links that have a vertex in common with a link that the term `k` changes. -/
 def touching (k : P ⊕ E) : Finset E :=
-  univ.filter fun f ↦ ∃ e, fluxChange Λ plaq k e ≠ 0 ∧ Λ.Touch e f
+  univ.filter fun f ↦ ∃ e, fluxChange Λ plaq k e ≠ 0 ∧ Λ.Touches e f
 
 variable {Λ plaq}
 

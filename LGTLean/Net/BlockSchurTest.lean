@@ -105,7 +105,7 @@ theorem hasSum (x : E) : HasSum (fun j ↦ P j x) x := by
   rw [map_sub, h3, hP.apply_apply, sub_self]
 
 /-- **Parseval's identity**: `∑ j, ‖P_j x‖² = ‖x‖²`. -/
-theorem LGT.FluxTail.hasSum_norm_sq (x : E) : HasSum (fun j ↦ ‖P j x‖ ^ 2) (‖x‖ ^ 2) := by
+theorem hasSum_norm_sq (x : E) : HasSum (fun j ↦ ‖P j x‖ ^ 2) (‖x‖ ^ 2) := by
   have h1 : HasSum (fun j ↦ ⟪x, P j x⟫_ℂ) ⟪x, x⟫_ℂ := (hP.hasSum x).mapL (innerSL ℂ x)
   have h2 := h1.mapL Complex.reCLM
   convert h2 using 1

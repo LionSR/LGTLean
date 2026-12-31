@@ -61,19 +61,14 @@ theorem shadow_missed (h : ∀ f : ℰ → ZMod L, (∀ e, f e = e.1.1) ∨ (∀
   exact Nat.mul_le_mul (Nat.sub_le_sub_left (h _ (.inl fun _ ↦ rfl)) _)
     (Nat.sub_le_sub_left (h _ (.inr fun _ ↦ rfl)) _)
 
-private theorem upper (L m : ℕ) [NeZero L] :
-    (L - m) ^ 2 ≤ Fintype.card (ZMod L × ZMod L) := by
-  rw [Fintype.card_prod, ZMod.card, ← sq]
-  exact Nat.pow_le_pow_left (Nat.sub_le ..) _
-
 theorem fan_cover (h : Fan Γ a) (d r : ℕ) :
     Coverage Γ (fun z ↦ thickCross z r) d ((L - a ^ d * (2 * r - 1)) ^ 2) := by
-  refine size_coverage h (upper ..) fun S hS ↦ shadow_missed fun f _ ↦ ?_
+  refine size_coverage h (SquareTorus.sq_sub_le_card ..) fun S hS ↦ shadow_missed fun f _ ↦ ?_
   exact (shadow_card _).trans (Nat.mul_le_mul_right _ hS)
 
 theorem range_cover (h : RangeBound Γ (linkGeometry L) t) (d r : ℕ) :
     Coverage Γ (fun z ↦ thickCross z r) d ((L - (2 * (t * d) + (2 * r - 1))) ^ 2) := by
-  refine range_coverage h (upper ..) fun x S hS ↦ shadow_missed fun f hf ↦
+  refine range_coverage h (SquareTorus.sq_sub_le_card ..) fun x S hS ↦ shadow_missed fun f hf ↦
     shadow_ball f x fun e he ↦ ?_
   have hh : cycleDist x.1.1 e.1.1 + cycleDist x.1.2 e.1.2 ≤ t * d := hS e he
   rcases hf with hh' | hh' <;> rw [hh', hh'] <;> omega

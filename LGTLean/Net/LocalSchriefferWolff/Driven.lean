@@ -513,7 +513,7 @@ theorem exists_dressing : ∃ (Y : Finset V → PeriodicFunction T A) (D' : Fins
     rw [← totalOn_apply, ← totalOn_apply, h1]
     rfl
   · have h1 := (splitting 𝔄 hT hcl).localNorm_conjRotation_sub_le_scale (H := H)
-    (div_pos Real.two_pi_pos hT) hκ' h
+      (div_pos Real.two_pi_pos hT) hκ' h
       hn (by rwa [splitting_scale]) Φ
     rwa [splitting_scale] at h1
 

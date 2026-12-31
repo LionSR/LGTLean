@@ -34,6 +34,7 @@ sides are fixed by the reflection, and `LGT.ReflectedProduct.sq_le` applies. A r
 reverses the links in its direction, whose values are inverted. The group need not be abelian.
 -/
 
+open LGT.SquareTorus (plaquetteLinks)
 open Finset Function ReflectionMaximum
 
 noncomputable section
@@ -188,19 +189,19 @@ theorem flat_iff (p : ZMod L × ZMod L) (h : (ZMod L × ZMod L) × Bool → G) :
   rw [Flat, holonomy_squarePlaquette, mul_assoc, ← mul_inv_rev, mul_inv_eq_one]
 
 theorem flat_congr {p : ZMod L × ZMod L} {h h' : (ZMod L × ZMod L) × Bool → G}
-    (H : ∀ e ∈ sideSet p, h e = h' e) : Flat p h ↔ Flat p h' := by
-  rw [flat_iff, flat_iff, H _ (by simp [sideSet]), H _ (by simp [sideSet]),
-    H _ (by simp [sideSet]), H _ (by simp [sideSet])]
+    (H : ∀ e ∈ plaquetteLinks p, h e = h' e) : Flat p h ↔ Flat p h' := by
+  rw [flat_iff, flat_iff, H _ (by simp [plaquetteLinks]), H _ (by simp [plaquetteLinks]),
+    H _ (by simp [plaquetteLinks]), H _ (by simp [plaquetteLinks])]
 
 /-- **The cell is ordered**: in the slab with the configurations `s 0, …, s r` the links of `p` do
 not change, and `p` is flat. -/
 def IsOrdered (r : ℕ) (p : ZMod L × ZMod L) (s : ℕ → (ZMod L × ZMod L) × Bool → G) : Prop :=
-  ∀ j ≤ r, (∀ e ∈ sideSet p, s j e = s 0 e) ∧ Flat p (s j)
+  ∀ j ≤ r, (∀ e ∈ plaquetteLinks p, s j e = s 0 e) ∧ Flat p (s j)
 
 /-- **The cell is disordered**: all links of `p` have different values at the two ends of the slab,
 and `p` is never flat in it. -/
 def IsDisordered (r : ℕ) (p : ZMod L × ZMod L) (s : ℕ → (ZMod L × ZMod L) × Bool → G) : Prop :=
-  (∀ e ∈ sideSet p, s r e ≠ s 0 e) ∧ ∀ j ≤ r, ¬ Flat p (s j)
+  (∀ e ∈ plaquetteLinks p, s r e ≠ s 0 e) ∧ ∀ j ≤ r, ¬ Flat p (s j)
 
 /-- A cell is bad if it is neither ordered nor disordered. -/
 def IsBad (r : ℕ) (p : ZMod L × ZMod L) (s : ℕ → (ZMod L × ZMod L) × Bool → G) : Prop :=
@@ -208,7 +209,7 @@ def IsBad (r : ℕ) (p : ZMod L × ZMod L) (s : ℕ → (ZMod L × ZMod L) × Bo
 
 /-- The kind of a cell depends on the values that it sees. -/
 theorem isBad_congr {r : ℕ} {p : ZMod L × ZMod L} {s s' : ℕ → (ZMod L × ZMod L) × Bool → G}
-    (H : ∀ j ≤ r, ∀ e ∈ sideSet p, s j e = s' j e) : IsBad r p s ↔ IsBad r p s' := by
+    (H : ∀ j ≤ r, ∀ e ∈ plaquetteLinks p, s j e = s' j e) : IsBad r p s ↔ IsBad r p s' := by
   have h1 : ∀ j ≤ r, (Flat p (s j) ↔ Flat p (s' j)) := fun j hj ↦ flat_congr (H j hj)
   refine and_congr (not_congr (forall₂_congr fun j hj ↦ and_congr
     (forall₂_congr fun e he ↦ ?_) (h1 j hj))) (not_congr (and_congr (forall₂_congr fun e he ↦ ?_)
@@ -223,7 +224,7 @@ theorem isBad_reverse (r : ℕ) (p : ZMod L × ZMod L) (s : ℕ → (ZMod L × Z
     ⟨fun h j hj ↦ by simpa [Nat.sub_sub_self hj] using h (r - j) (Nat.sub_le r j),
       fun h j _ ↦ h _ (Nat.sub_le r j)⟩
   refine and_congr (not_congr ?_) (not_congr ?_)
-  · refine (h1 fun j ↦ (∀ e ∈ sideSet p, s j e = s (r - 0) e) ∧ Flat p (s j)).trans ?_
+  · refine (h1 fun j ↦ (∀ e ∈ plaquetteLinks p, s j e = s (r - 0) e) ∧ Flat p (s j)).trans ?_
     simp only [tsub_zero]
     refine ⟨fun h j hj ↦ ⟨fun e he ↦ ?_, (h j hj).2⟩, fun h j hj ↦ ⟨fun e he ↦ ?_, (h j hj).2⟩⟩
     · rw [(h j hj).1 e he, (h 0 (Nat.zero_le r)).1 e he]
@@ -236,7 +237,7 @@ open scoped Classical in
 /-- The factor of one step in time at a plaquette. Every link gives the square root of its factor
 to each of its two plaquettes, and a plaquette at a time to each of the two steps. -/
 def stepFactor (x w : ℝ) (p : ZMod L × ZMod L) (h h' : (ZMod L × ZMod L) × Bool → G) : ℝ :=
-  (∏ e ∈ sideSet p, √(x + if h' e = h e then 1 else 0)) *
+  (∏ e ∈ plaquetteLinks p, √(x + if h' e = h e then 1 else 0)) *
     ((if Flat p h then w ^ 2 else 1) * if Flat p h' then w ^ 2 else 1)
 
 theorem stepFactor_nonneg (x w : ℝ) (p : ZMod L × ZMod L)
@@ -283,7 +284,7 @@ structure IsSpaceReflection (θ : (ZMod L × ZMod L) × Bool → (ZMod L × ZMod
   link : ∀ e, θ (θ e) = e
   inj : ∀ e, Injective (τ e)
   type : ∀ e, τ (θ e) = τ e
-  side : ∀ p e, e ∈ sideSet p → θ e ∈ sideSet (ρ p)
+  side : ∀ p e, e ∈ plaquetteLinks p → θ e ∈ plaquetteLinks (ρ p)
   plaq : ∀ p, ρ (ρ p) = p
   flat : ∀ p h, Flat (ρ p) (fun e ↦ τ e (h (θ e))) ↔ Flat p h
 
@@ -294,11 +295,11 @@ theorem IsSpaceReflection.cellFactor_eq {θ : (ZMod L × ZMod L) × Bool → (ZM
     (s : ℕ → (ZMod L × ZMod L) × Bool → G) :
     cellFactor x w r (ρ p) v (fun j e ↦ τ e (s j (θ e))) = cellFactor x w r p v s := by
   classical
-  have h1 : ∀ e, e ∈ sideSet (ρ p) → θ e ∈ sideSet p := fun e he ↦ by
+  have h1 : ∀ e, e ∈ plaquetteLinks (ρ p) → θ e ∈ plaquetteLinks p := fun e he ↦ by
     have := H.side _ _ he
     rwa [H.plaq] at this
   have h2 : ∀ (Q : (ZMod L × ZMod L) × Bool → Prop),
-      (∀ e ∈ sideSet (ρ p), Q (θ e)) ↔ ∀ e ∈ sideSet p, Q e := fun Q ↦
+      (∀ e ∈ plaquetteLinks (ρ p), Q (θ e)) ↔ ∀ e ∈ plaquetteLinks p, Q e := fun Q ↦
     ⟨fun h e he ↦ by simpa only [H.link] using h _ (H.side p e he), fun h e he ↦ h _ (h1 e he)⟩
   have h3 : IsBad r (ρ p) (fun j e ↦ τ e (s j (θ e))) ↔ IsBad r p s := by
     simp only [IsBad, IsOrdered, IsDisordered, H.flat, ne_eq, (H.inj _).eq_iff]
@@ -314,9 +315,9 @@ theorem IsSpaceReflection.cellFactor_eq {θ : (ZMod L × ZMod L) × Bool → (ZM
   unfold cellFactor
   simp only [h3, h4]
 
-theorem mem_sideSet {p : ZMod L × ZMod L} {e : (ZMod L × ZMod L) × Bool} : e ∈ sideSet p ↔
+theorem mem_sideSet {p : ZMod L × ZMod L} {e : (ZMod L × ZMod L) × Bool} : e ∈ plaquetteLinks p ↔
     e = (p, false) ∨ e = ((p.1 + 1, p.2), true) ∨ e = ((p.1, p.2 + 1), false) ∨ e = (p, true) := by
-  simp [sideSet]
+  simp [plaquetteLinks]
 
 /-- The reflection of the links in the first direction. -/
 def linkX (c : ZMod L) (e : (ZMod L × ZMod L) × Bool) : (ZMod L × ZMod L) × Bool :=
@@ -405,12 +406,12 @@ def boxFactor (x w : ℝ) (b : Fin 3 → ZMod (2 * ℓ)) (v : Bool) (g : Site �
 
 /-- The closed cell. -/
 def closedCell (b : Fin 3 → ZMod (2 * ℓ)) : Set (Site ℓ r) :=
-  {i | i.1 ∈ sideSet (b 0, b 1) ∧ ∃ j ≤ r, i.2 = slabStart ℓ r (b 2) + (j : ℕ)}
+  {i | i.1 ∈ plaquetteLinks (b 0, b 1) ∧ ∃ j ≤ r, i.2 = slabStart ℓ r (b 2) + (j : ℕ)}
 
 theorem boxFactor_congr (x w : ℝ) (b : Fin 3 → ZMod (2 * ℓ)) (v : Bool) {g g' : Site ℓ r → G}
     (h : ∀ i ∈ closedCell b, g i = g' i) : boxFactor x w b v g = boxFactor x w b v g' := by
   classical
-  have h1 : ∀ j ≤ r, ∀ e ∈ sideSet (b 0, b 1), slice g (b 2) j e = slice g' (b 2) j e :=
+  have h1 : ∀ j ≤ r, ∀ e ∈ plaquetteLinks (b 0, b 1), slice g (b 2) j e = slice g' (b 2) j e :=
     fun j hj e he ↦ h _ ⟨he, j, hj, rfl⟩
   have h2 : ∀ j ≤ r, Flat (b 0, b 1) (slice g (b 2) j) ↔ Flat (b 0, b 1) (slice g' (b 2) j) :=
     fun j hj ↦ by
@@ -519,7 +520,7 @@ theorem sq_closedSum_le_space (x w : ℝ) (i : Fin 3) (hi : i ≠ 2) (c : ZMod (
     (hτ : ∀ e y, τ e (τ e y) = y)
     (hρ : ∀ b : Fin 3 → ZMod (2 * ℓ), ρ (b 0, b 1) = (reflectAt i c b 0, reflectAt i c b 1))
     (hplane : ∀ (e : (ZMod (2 * ℓ) × ZMod (2 * ℓ)) × Bool) (b b' : Fin 3 → ZMod (2 * ℓ)),
-      e ∈ sideSet (b 0, b 1) → e ∈ sideSet (b' 0, b' 1) → IsRight c (b i) →
+      e ∈ plaquetteLinks (b 0, b 1) → e ∈ plaquetteLinks (b' 0, b' 1) → IsRight c (b i) →
         ¬ IsRight c (b' i) → θ e = e ∧ ∀ y, τ e y = y) (f : (Fin 3 → ZMod (2 * ℓ)) → Bool) :
     closedSum G r x w f ^ 2 ≤ closedSum G r x w (foldAt i c f) *
       closedSum G r x w (foldAt i c (f ∘ reflectAt i c)) := by

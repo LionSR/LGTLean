@@ -47,7 +47,7 @@ private theorem sharedCorrection_bounds {i j : PlaquetteIndex L D × Bool} (hL :
 
 open Classical in
 private theorem oriented_hopping_bounds [Fact (1 < L)] (hL : 3 ≤ L) {a x : ℝ} (ha : 0 < a)
-    (hx : 0 ≤ x) (hxa : x ≤ a) (z : Fin D → ZMod L) (i j : Directions D × Bool)
+    (hx : 0 ≤ x) (hxa : x ≤ a) (z : Fin D → ZMod L) (i j : Plane D × Bool)
     (hne : (z, i) ≠ (0, j)) :
     let w := -(glueballMatrixThree a (fun _ ↦ -(x : ℂ)) ((z, i.1), i.2) ((0, j.1), j.2)).re
     (if (z, i.1) = (0, j.1) ∨ IsNeighbour z i.1 j.1 then x ^ 2 / a / 144 else 0) ≤ w ∧
@@ -99,15 +99,15 @@ variable [MeasurableSpace (specialUnitaryGroup (Fin 3) ℂ)]
       T b ev o (fundamentalCasimir (Fin 3))}
     {a x K g : ℝ} {m : ℕ}
     {Ψ : Fin (m + 1) → ConfigL2 ((Fin D → ZMod L) × Fin D) κ} {E : Fin (m + 1) → ℝ}
-    {Φ : (Fin D → ZMod L) × Directions D × Bool → ConfigL2 ((Fin D → ZMod L) × Fin D) κ}
-    {t : Matrix ((Fin D → ZMod L) × Directions D × Bool)
-      ((Fin D → ZMod L) × Directions D × Bool) ℂ} {lam : (Fin D → ZMod L) → ℂ}
+    {Φ : (Fin D → ZMod L) × Plane D × Bool → ConfigL2 ((Fin D → ZMod L) × Fin D) κ}
+    {t : Matrix ((Fin D → ZMod L) × Plane D × Bool)
+      ((Fin D → ZMod L) × Plane D × Bool) ℂ} {lam : (Fin D → ZMod L) → ℂ}
 
 open Classical in
 private theorem IsLinkBasis.IsCovariantBand.hopping_bounds_three (hT : IsColourBasis T)
     (h : hb.IsCovariantBand Prod.fst Prod.snd (fun _ ↦ -(x : ℂ)) a x K g Ψ E Φ t lam)
     (hL : 5 ≤ L) (ha : 0 < a) (hx : 0 ≤ x) (hxa : x ≤ a)
-    (z : Fin D → ZMod L) (i j : Directions D × Bool) (hne : (z, i) ≠ (0, j)) :
+    (z : Fin D → ZMod L) (i j : Plane D × Bool) (hne : (z, i) ≠ (0, j)) :
     let w := Real.exp (-(1 / 4 * (hypercubicNeighbours L D).dist 0 z))
     (if (z, i.1) = (0, j.1) ∨ IsNeighbour z i.1 j.1 then x ^ 2 / a / 144 else 0) ≤
         -(t (z, i) (0, j)).re + K * (x ^ 3 / a ^ 2) * w ∧
@@ -131,7 +131,7 @@ private theorem IsLinkBasis.IsCovariantBand.form_lower_three (hT : IsColourBasis
       x ^ 2 / a)
     {χ : AddChar (Fin D → ZMod L) ℂ} {k : Fin D → ℝ}
     (hk : ∀ μ, χ (Pi.single μ 1) = Complex.exp (Complex.I * k μ))
-    (v : Directions D × Bool → ℂ) :
+    (v : Plane D × Bool → ℂ) :
     (x ^ 2 / a) / (576 * neighbourConstantThree D) *
         ((∑ μ, (1 - Real.cos (k μ))) * ∑ i, ‖v i‖ ^ 2 + ∑ i, ∑ j, ‖v i - v j‖ ^ 2) ≤
       -(1 / 2) * ∑ z, ∑ i, ∑ j, (t (z, i) (0, j)).re * ‖v i - χ (-z) * v j‖ ^ 2 := by
@@ -165,14 +165,14 @@ theorem IsLinkBasis.IsCovariantBand.exists_form_bounds_three (hT : IsColourBasis
       x ^ 2 / a) :
     ∃ e : ℝ, (blochMatrix t fun _ ↦ 0) *ᵥ (fun _ ↦ 1) = (e : ℂ) • (fun _ ↦ 1) ∧
       ∀ k : Fin D → ℝ, IsTorusMomentum L (fun μ ↦ k μ) →
-        (∀ v : Directions D × Bool → ℂ,
+        (∀ v : Plane D × Bool → ℂ,
           (e + x ^ 2 / a / (576 * neighbourConstantThree D) * ∑ μ, (1 - Real.cos (k μ))) *
             (∑ i, ‖v i‖ ^ 2) +
               x ^ 2 / a / (576 * neighbourConstantThree D) * ∑ i, ∑ j, ‖v i - v j‖ ^ 2 ≤
             (∑ i, starRingEnd ℂ (v i) * (blochMatrix t (fun μ ↦ k μ) *ᵥ v) i).re) ∧
         (∑ i, (blochMatrix t (fun μ ↦ k μ) *ᵥ fun _ ↦ 1) i).re ≤
           (e + x ^ 2 / a * (2 * tailConstant D) * ∑ μ, (1 - Real.cos (k μ))) *
-            Fintype.card (Directions D × Bool) := by
+            Fintype.card (Plane D × Bool) := by
   have : Fact (1 < L) := ⟨by omega⟩
   have hc : 1 ≤ 576 * neighbourConstantThree D * (tailConstant D + 1) :=
     one_le_mul_of_one_le_of_one_le

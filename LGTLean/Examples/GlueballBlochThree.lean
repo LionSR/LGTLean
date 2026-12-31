@@ -46,7 +46,7 @@ energy subtracted. No volume factor appears in the remainder. -/
 theorem IsLinkBasis.IsCovariantBand.norm_blochMatrix_sub_three
     (h : hb.IsCovariantBand Prod.fst Prod.snd (fun _ ↦ (β : ℂ)) a θ K g Ψ E Φ t lam)
     (hT : IsColourBasis T) (hL : 5 ≤ L) (ha : 0 < a) {k : Fin D → ℝ}
-    (hk : IsTorusMomentum L fun μ ↦ (k μ : ℂ)) (q q' : Directions D × Bool) :
+    (hk : IsTorusMomentum L fun μ ↦ (k μ : ℂ)) (q q' : Plane D × Bool) :
     ‖(blochMatrix t (fun μ ↦ (k μ : ℂ)) - (E 0 : ℂ) • 1 -
       blochThree a β fun μ ↦ k μ) q q'‖ ≤ K * (θ ^ 3 / a ^ 2) * cubeMass D (1 / 4) := by
   classical

@@ -22,7 +22,7 @@ noncomputable section
 namespace LGT.YangMills
 
 variable {D : ℕ}
-  {M N : (Fin D → ℂ) → Matrix (Directions D × Bool) (Directions D × Bool) ℂ}
+  {M N : (Fin D → ℂ) → Matrix (Plane D × Bool) (Plane D × Bool) ℂ}
   {x : ℝ}
 
 theorem axes_endpoints (σ : Equiv.Perm (Fin D)) (p : ArrowPair (Fin D)) :
@@ -33,7 +33,7 @@ theorem axes_endpoints (σ : Equiv.Perm (Fin D)) (p : ArrowPair (Fin D)) :
     simp [src, dst, axisSign, axisPair, h, hp]
 
 /-- The actual coefficients of the symmetry sectors. -/
-def diagonalCoefficients (N : (Fin D → ℂ) → Matrix (Directions D × Bool) (Directions D × Bool) ℂ)
+def diagonalCoefficients (N : (Fin D → ℂ) → Matrix (Plane D × Bool) (Plane D × Bool) ℂ)
     (t : ℝ) : PairCoefficients :=
   pairCoefficients (N fun _ ↦ t)
 

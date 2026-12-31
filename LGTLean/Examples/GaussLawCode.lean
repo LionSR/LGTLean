@@ -281,8 +281,7 @@ omit [∀ μ, NeZero (L μ)] in
 theorem add_unit_ne (hL : ∀ μ, 2 ≤ L μ) (n : Site L) (μ : Fin D) : n + unit L μ ≠ n := by
   intro h
   have := congrFun (add_eq_left.1 h) μ
-  simp [unit] at this
-  have h1 := ZMod.one_eq_zero_iff.1 this
+  have h1 : L μ = 1 := by simpa [unit, ZMod.one_eq_zero_iff] using this
   have h2 := hL μ
   omega
 
@@ -290,8 +289,7 @@ omit [∀ μ, NeZero (L μ)] in
 theorem unit_injective (hL : ∀ μ, 2 ≤ L μ) {μ ν : Fin D} (h : unit L μ = unit L ν) : μ = ν := by
   by_contra hne
   have := congrFun h μ
-  simp [unit, hne] at this
-  have h1 := ZMod.one_eq_zero_iff.1 this
+  have h1 : L μ = 1 := by simpa [unit, hne, ZMod.one_eq_zero_iff] using this
   have h2 := hL μ
   omega
 
@@ -303,8 +301,7 @@ theorem unit_add_unit_ne_zero (hL : ∀ μ, 3 ≤ L μ) (μ ν : Fin D) : unit L
   · subst hμν
     simp only [unit, Pi.add_apply, Pi.single_eq_same, Pi.zero_apply] at this
     exact two_ne_zero_of_three_le (hL ν) (by rw [← this]; norm_num)
-  · simp [unit, Ne.symm hμν] at this
-    have h1 := ZMod.one_eq_zero_iff.1 this
+  · have h1 : L μ = 1 := by simpa [unit, Ne.symm hμν, ZMod.one_eq_zero_iff] using this
     have h2 := hL μ
     omega
 

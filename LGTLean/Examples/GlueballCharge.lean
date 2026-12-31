@@ -40,9 +40,9 @@ variable {N : ℕ} [MeasurableSpace (specialUnitaryGroup (Fin N) ℂ)]
       T b ev o (fundamentalCasimir (Fin N))}
     {a x θ K g : ℝ} {m : ℕ}
     {Ψ : Fin (m + 1) → ConfigL2 ((Fin D → ZMod L) × Fin D) κ} {E : Fin (m + 1) → ℝ}
-    {Φ : (Fin D → ZMod L) × Directions D × Bool → ConfigL2 ((Fin D → ZMod L) × Fin D) κ}
-    {t : Matrix ((Fin D → ZMod L) × Directions D × Bool)
-      ((Fin D → ZMod L) × Directions D × Bool) ℂ} {lam : (Fin D → ZMod L) → ℂ}
+    {Φ : (Fin D → ZMod L) × Plane D × Bool → ConfigL2 ((Fin D → ZMod L) × Fin D) κ}
+    {t : Matrix ((Fin D → ZMod L) × Plane D × Bool)
+      ((Fin D → ZMod L) × Plane D × Bool) ℂ} {lam : (Fin D → ZMod L) → ℂ}
 
 variable {U : ConfigL2 ((Fin D → ZMod L) × Fin D) κ →L[ℂ]
     ConfigL2 ((Fin D → ZMod L) × Fin D) κ}
@@ -68,9 +68,9 @@ theorem IsLinkBasis.IsCovariantBand.charge_eq_reverse (hT : IsColourBasis T)
     (H : ∀ s : ℝ, 0 ≤ s → s ≤ 1 → ∃
       (Ψ : Fin (m + 1) → ConfigL2 ((Fin D → ZMod L) × Fin D) κ)
       (E : Fin (m + 1) → ℝ)
-      (Φ : (Fin D → ZMod L) × Directions D × Bool → ConfigL2 ((Fin D → ZMod L) × Fin D) κ)
-      (t : Matrix ((Fin D → ZMod L) × Directions D × Bool)
-        ((Fin D → ZMod L) × Directions D × Bool) ℂ) (lam : (Fin D → ZMod L) → ℂ),
+      (Φ : (Fin D → ZMod L) × Plane D × Bool → ConfigL2 ((Fin D → ZMod L) × Fin D) κ)
+      (t : Matrix ((Fin D → ZMod L) × Plane D × Bool)
+        ((Fin D → ZMod L) × Plane D × Bool) ℂ) (lam : (Fin D → ZMod L) → ℂ),
       hb.IsCovariantBand Prod.fst Prod.snd (fun _ ↦ -((s * x : ℝ) : ℂ)) a θ K g Ψ E Φ t lam) :
     U (Ψ 0) = Ψ 0 ∧ ∀ i, U (Φ i) = Φ (reverseOrientation L D i) := by
   have : Nontrivial (Fin N) := Fin.nontrivial_iff_two_le.2 (by omega)
@@ -114,9 +114,9 @@ theorem IsLinkBasis.IsCovariantBand.exists_charge_pair (hT : IsColourBasis T)
       U φ = (bandSign (lightParity N D) : ℂ) • φ := by
   classical
   have : Nontrivial (Fin N) := Fin.nontrivial_iff_two_le.2 (by omega)
-  let q : Directions D := ⟨(⟨0, by omega⟩, ⟨1, by omega⟩), Fin.mk_lt_mk.2 zero_lt_one⟩
-  have : Nonempty (Directions D × Bool) := ⟨(q, false)⟩
-  let s := fun i : Directions D × Bool ↦ lightSign N D i.2
+  let q : Plane D := ⟨(⟨0, by omega⟩, ⟨1, by omega⟩), Fin.mk_lt_mk.2 zero_lt_one⟩
+  have : Nonempty (Plane D × Bool) := ⟨(q, false)⟩
+  let s := fun i : Plane D × Bool ↦ lightSign N D i.2
   let v := fun i ↦ (s i : ℂ)
   have hv : v ≠ 0 := by
     intro he

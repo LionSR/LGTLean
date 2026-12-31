@@ -36,7 +36,7 @@ open FermionFock FermionicPEPS FermionicPEPS.SU2 FermionicPEPS.GaugedSU2 SU2Half
   SquareTorus
 
 open private pos corner cornerMatrix bondMatrix linkFactor turn vertexMatrix_apply
-  gaugedBond_sub_transpose ε_mul_ε ε_mul_ε_mul step_out step_in
+  gaugedBond_sub_transpose ε_mul_ε_mul step_out step_in
   from LGTLean.Examples.PEPS.PlaquetteCoefficient
 
 variable {L : ℕ}

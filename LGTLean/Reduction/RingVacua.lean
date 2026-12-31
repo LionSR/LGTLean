@@ -6,6 +6,7 @@ Authors: LGTLean contributors
 import LGTLean.Net.LowDeterminant
 import LGTLean.Reduction.LowSpaceClustering
 import LGTLean.Reduction.RingFilling
+import LGTLean.Gauge.Lattices.TorusDistance
 
 /-!
 # The charge of one step of a ring with several vacua
@@ -37,6 +38,7 @@ main argument.
 The file mentions no gauge theory and belongs in QICLean.
 -/
 
+open LGT.AbelianDuality (cycleDist)
 open Filter ManyBody MeasureTheory SpectralFilter Topology LGT.LocalCutoff
 open scoped lp InnerProductSpace
 
@@ -60,7 +62,7 @@ theorem IsChargedRing.disjoint_ball (h : IsChargedRing Φ u hw 𝒦 ρ φ ζ η 
     {l m r : ℕ} (hl : 2 * l ≤ L) (hr : 2 * m + r < l) :
     Disjoint (window ρ a m ∪ (ball S (window ρ a m) r).biUnion S)
       (window ρ (a + (l : ZMod L)) m) := by
-  have hreach : ∀ r, ∀ k ∈ reach S (window ρ a m) r, ∀ e ∈ S k, ringDist (ρ e) a ≤ m + r + 1 := by
+  have hreach : ∀ r, ∀ k ∈ reach S (window ρ a m) r, ∀ e ∈ S k, cycleDist (ρ e) a ≤ m + r + 1 := by
     intro r
     induction r with
     | zero =>
@@ -79,7 +81,7 @@ theorem IsChargedRing.disjoint_ball (h : IsChargedRing Φ u hw 𝒦 ρ φ ζ η 
       have h6 := ringDist_triangle (ρ e) (ρ e') a
       omega
   refine Finset.disjoint_left.2 fun e he he' ↦ ?_
-  have h1 : ringDist (ρ e) a ≤ m + r := by
+  have h1 : cycleDist (ρ e) a ≤ m + r := by
     rcases Finset.mem_union.1 he with h2 | h2
     · exact ((mem_window ρ).1 h2).trans (by omega)
     · obtain ⟨k, hk, hek⟩ := Finset.mem_biUnion.1 h2

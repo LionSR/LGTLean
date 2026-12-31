@@ -47,7 +47,7 @@ private theorem mean_eq_coupled (src dst : E → V) (t : E → ℝ)
         coupledWeight (sets src dst) (Sum.elim t (bias φ)) σ * ∏ x, c x := by
     rw [fieldWeight, coupledWeight, Fintype.prod_sum_type]
     simp only [sets, Sum.elim_inl, Sum.elim_inr, ← spin_mul_spin, he σ, prod_mul_distrib]
-    simp only [spin, prod_singleton, val, mul_assoc]
+    simp only [spin, prod_singleton, sgnR, mul_assoc]
   simp only [fieldMean, coupledMean, hw, ← mul_assoc, ← sum_mul]
   exact mul_div_mul_right _ _ hc.ne'
 
@@ -76,7 +76,7 @@ theorem spin_bounds (ht : ∀ i, 0 ≤ t i) (ht1 : ∀ i, t i < 1) (hφ : ∀ i 
     0 ≤ fieldCovariance src dst t φ (spin A) (spin B) ∧
     fieldCovariance src dst t φ (spin A) (spin B) ≤
       ∑ x ∈ A, ∑ y ∈ B, fieldCovariance src dst t φ
-        (fun σ ↦ val (σ x)) (fun σ ↦ val (σ y)) :=
+        (fun σ ↦ sgnR (σ x)) (fun σ ↦ sgnR (σ y)) :=
   ⟨spin_nonneg ht (fun i ↦ (ht1 i).le) hφ hp A B,
     (le_abs_self _).trans (abs_spin_le_sum ht ht1 hφ A B)⟩
 

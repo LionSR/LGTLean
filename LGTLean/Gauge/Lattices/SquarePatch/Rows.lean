@@ -9,6 +9,7 @@ import LGTLean.Gauge.Lattices.SquarePatch.Regions
 # Connection along rows and columns of the control region
 -/
 
+open LGT.SquareTorus (pos)
 open Finset
 
 noncomputable section
@@ -25,17 +26,17 @@ variable {A : Finset ((ZMod L × ZMod L) × Bool)}
 
 omit [NeZero L] in
 theorem across (h : i ≤ m) (he : ∀ k, i ≤ k → k < m → (pos o k j, false) ∈ A) :
-    (squareTorus L).Routed A (pos o i j) (pos o m j) := by
-  refine Lattice.Routed.chain (fun k ↦ pos o k j) h (fun k hi hm ↦ ?_)
+    (squareTorus L).Linked A (pos o i j) (pos o m j) := by
+  refine Lattice.Linked.chain (fun k ↦ pos o k j) h (fun k hi hm ↦ ?_)
   rw [← dst_east]
-  exact Lattice.Routed.link (he k hi hm)
+  exact Lattice.Linked.single _ (he k hi hm)
 
 omit [NeZero L] in
 theorem upward (h : j ≤ n) (he : ∀ k, j ≤ k → k < n → (pos o i k, true) ∈ A) :
-    (squareTorus L).Routed A (pos o i j) (pos o i n) := by
-  refine Lattice.Routed.chain (fun k ↦ pos o i k) h (fun k hj hn ↦ ?_)
+    (squareTorus L).Linked A (pos o i j) (pos o i n) := by
+  refine Lattice.Linked.chain (fun k ↦ pos o i k) h (fun k hj hn ↦ ?_)
   rw [← dst_north]
-  exact Lattice.Routed.link (he k hj hn)
+  exact Lattice.Linked.single _ (he k hj hn)
 
 theorem in_disk (h : Fits L s) (hi : 1 ≤ i) (hi' : i ≤ 2 * s + 1)
     (hj : 1 ≤ j) (hj' : j ≤ 2 * s + 1) : pos o i j ∈ disk o s := by
@@ -45,7 +46,7 @@ theorem in_disk (h : Fits L s) (hi : 1 ≤ i) (hi' : i ≤ 2 * s + 1)
 
 theorem rim_row (h : Fits L s) (hi : 1 ≤ i) (hi' : i ≤ 2 * s + 1)
     (hj : j = 1 ∨ j = 2 * s + 1) :
-    (squareTorus L).Routed (rail o s) (pos o 1 j) (pos o i j) := by
+    (squareTorus L).Linked (rail o s) (pos o 1 j) (pos o i j) := by
   refine across hi fun k hk hk' ↦ mem_filter.2 ⟨?_, ?_, ?_⟩
   · obtain ⟨_, _⟩ := h
     rw [mem_rim]
@@ -57,7 +58,7 @@ theorem rim_row (h : Fits L s) (hi : 1 ≤ i) (hi' : i ≤ 2 * s + 1)
 
 theorem rim_col (h : Fits L s) (hi : i = 1 ∨ i = 2 * s + 1)
     (hj : 1 ≤ j) (hj' : j ≤ 2 * s + 1) :
-    (squareTorus L).Routed (rail o s) (pos o i 1) (pos o i j) := by
+    (squareTorus L).Linked (rail o s) (pos o i 1) (pos o i j) := by
   refine upward hj fun k hk hk' ↦ mem_filter.2 ⟨?_, ?_, ?_⟩
   · obtain ⟨_, _⟩ := h
     rw [mem_rim]
@@ -69,7 +70,7 @@ theorem rim_col (h : Fits L s) (hi : i = 1 ∨ i = 2 * s + 1)
 
 theorem connected (h : Fits L s) (hv : v ∈ disk o s)
     (he : col o v = 1 ∨ row o v = 1 ∨ col o v = 2 * s + 1 ∨ row o v = 2 * s + 1) :
-    (squareTorus L).Routed (rail o s) (pos o 1 1) v := by
+    (squareTorus L).Linked (rail o s) (pos o 1 1) v := by
   obtain ⟨hi, hi', hj, hj'⟩ := mem_disk.1 hv
   conv_rhs => rw [← pos_coord o v]
   by_cases hx : col o v = 1 ∨ col o v = 2 * s + 1

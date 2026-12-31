@@ -41,7 +41,7 @@ variable [MeasurableSpace (specialUnitaryGroup (Fin 2) ℂ)]
   {hb : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem T b
     (fun k ↦ C k.1) o c}
 
-variable {K' : ℝ} {M : (Fin D → ℂ) → Matrix (Directions D) (Directions D) ℂ}
+variable {K' : ℝ} {M : (Fin D → ℂ) → Matrix (Plane D) (Plane D) ℂ}
 
 /-- Along every sequence of bands of tori whose periods tend to infinity, and for momenta `k_i` of
 the tori with the limit `k`, the Hermitian matrices `ε_i(k_i) - E_0` converge along an ultrafilter
@@ -60,7 +60,7 @@ theorem IsLinkBasis.IsInfiniteBlochMatrix.exists_tendsto_isHermitian_second
     (h : ∀ i, hb.IsGlueballBand (fun _ ↦ β) a θ K g (Ψ i) (E i) (Φ i) (t i) (lam i))
     {k : Fin D → ℝ} {k' : I → Fin D → ℝ} (hk' : ∀ i, IsTorusMomentum (P i) (fun μ ↦ k' i μ))
     (hk'' : Tendsto k' l (𝓝 k)) :
-    ∃ (U : Ultrafilter I) (N : Matrix (Directions D) (Directions D) ℂ), ↑U ≤ l ∧
+    ∃ (U : Ultrafilter I) (N : Matrix (Plane D) (Plane D) ℂ), ↑U ≤ l ∧
       Tendsto (fun i ↦ blochMatrix (t i) (fun μ ↦ k' i μ) - (E i 0 : ℂ) • 1) U (𝓝 N) ∧
       N.IsHermitian ∧ N.charpoly = (M fun μ ↦ k μ).charpoly ∧ ∀ q q',
         ‖(N - (((3 * a : ℝ) : ℂ) • 1 + secondOrderMatrix ((2 * β.re) ^ 2 / a) fun μ ↦ k μ)) q q'‖ ≤
@@ -88,7 +88,7 @@ theorem IsLinkBasis.IsInfiniteBlochMatrix.exists_isHermitian_second
       (Φ : PlaquetteIndex L D → ConfigL2 ((Fin D → ZMod L) × Fin D) (Σ J, d J × d J))
       (t : Matrix (PlaquetteIndex L D) (PlaquetteIndex L D) ℂ) (lam : (Fin D → ZMod L) → ℂ),
       hb.IsGlueballBand (fun _ ↦ β) a θ K g Ψ E Φ t lam) (k : Fin D → ℝ) :
-    ∃ N : Matrix (Directions D) (Directions D) ℂ, N.IsHermitian ∧
+    ∃ N : Matrix (Plane D) (Plane D) ℂ, N.IsHermitian ∧
       N.charpoly = (M fun μ ↦ k μ).charpoly ∧ ∀ q q',
         ‖(N - (((3 * a : ℝ) : ℂ) • 1 + secondOrderMatrix ((2 * β.re) ^ 2 / a) fun μ ↦ k μ)) q q'‖ ≤
           K * distanceSum D (1 / 4) * (θ ^ 3 / a ^ 2) := by

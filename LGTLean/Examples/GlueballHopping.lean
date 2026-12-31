@@ -172,7 +172,7 @@ private theorem diagonal_second_le (hc : 0 < c) (hc3 : 4 * c = 3) (hL : 5 ≤ L)
 `H = a Σ_e E_e² + Σ_p (β_p tr U_p + h.c.)` with couplings that depend on the directions of a
 plaquette only: a band as in `LGT.YangMills.IsLinkBasis.IsCovariantBand` with one state for each
 plaquette, since `tr U_p` is real, and with the additional properties for `SU(2)`. -/
-structure IsLinkBasis.IsGlueballBand (β : Directions D → ℂ) (a θ K g : ℝ)
+structure IsLinkBasis.IsGlueballBand (β : Plane D → ℂ) (a θ K g : ℝ)
     {m : ℕ} (Ψ : Fin (m + 1) → ConfigL2 ((Fin D → ZMod L) × Fin D) κ) (E : Fin (m + 1) → ℝ)
     (Φ : PlaquetteIndex L D → ConfigL2 ((Fin D → ZMod L) × Fin D) κ)
     (t : Matrix (PlaquetteIndex L D) (PlaquetteIndex L D) ℂ) (lam : (Fin D → ZMod L) → ℂ) : Prop
@@ -205,7 +205,7 @@ variable [MeasurableSpace (specialUnitaryGroup (Fin 2) ℂ)]
   {T : ι' → lieAlgebra (specialUnitaryHom (Fin 2))} {κ : Type*}
   {b : Module.Basis κ ℂ (Space (specialUnitaryHom (Fin 2)))} {ev : κ → ℝ} {o : κ} {c : ℝ}
   {hb : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem T b ev o c}
-  {L D : ℕ} [NeZero L] {β : Directions D → ℂ} {a θ K g : ℝ} {m : ℕ}
+  {L D : ℕ} [NeZero L] {β : Plane D → ℂ} {a θ K g : ℝ} {m : ℕ}
   {Ψ : Fin (m + 1) → ConfigL2 ((Fin D → ZMod L) × Fin D) κ} {E : Fin (m + 1) → ℝ}
   {Φ : PlaquetteIndex L D → ConfigL2 ((Fin D → ZMod L) × Fin D) κ}
   {t : Matrix (PlaquetteIndex L D) (PlaquetteIndex L D) ℂ} {lam : (Fin D → ZMod L) → ℂ}
@@ -245,7 +245,7 @@ variable [MeasurableSpace (specialUnitaryGroup (Fin 2) ℂ)]
 private theorem IsLinkBasis.IsCovariantBand.second_order_two {hb : IsLinkBasis μ
       continuous_specialUnitaryHom specialUnitaryHom_mem T b ev o
         (fundamentalCasimir (Fin 2))} (hT : IsColourBasis T) (hL : 5 ≤ L)
-    {β : Directions D → ℂ} {a θ K g : ℝ} {m : ℕ}
+    {β : Plane D → ℂ} {a θ K g : ℝ} {m : ℕ}
     {Ψ : Fin (m + 1) → ConfigL2 ((Fin D → ZMod L) × Fin D) κ} {E : Fin (m + 1) → ℝ}
     {Φ : PlaquetteIndex L D → ConfigL2 ((Fin D → ZMod L) × Fin D) κ}
     {t : Matrix (PlaquetteIndex L D) (PlaquetteIndex L D) ℂ} {lam : (Fin D → ZMod L) → ℂ}
@@ -264,7 +264,7 @@ plaquettes are equal. -/
 private theorem IsLinkBasis.IsCovariantBand.axis_matrix {hb : IsLinkBasis μ
       continuous_specialUnitaryHom specialUnitaryHom_mem T b ev o
         (fundamentalCasimir (Fin 2))}
-    {β : Directions D → ℂ} {a θ K g : ℝ}
+    {β : Plane D → ℂ} {a θ K g : ℝ}
     {m : ℕ} {Ψ : Fin (m + 1) → ConfigL2 ((Fin D → ZMod L) × Fin D) κ} {E : Fin (m + 1) → ℝ}
     {Φ : PlaquetteIndex L D → ConfigL2 ((Fin D → ZMod L) × Fin D) κ}
     {t : Matrix (PlaquetteIndex L D) (PlaquetteIndex L D) ℂ} {lam : (Fin D → ZMod L) → ℂ}
@@ -272,7 +272,7 @@ private theorem IsLinkBasis.IsCovariantBand.axis_matrix {hb : IsLinkBasis μ
     (σ : Equiv.Perm (Fin D)) (p q : PlaquetteIndex L D) :
     t (axisPlaquettes L σ p) (axisPlaquettes L σ q) = t p q := by
   obtain ⟨β₀, rfl⟩ : ∃ β₀, β = fun _ ↦ β₀ := by
-    rcases isEmpty_or_nonempty (Directions D) with h0 | ⟨⟨q₀⟩⟩
+    rcases isEmpty_or_nonempty (Plane D) with h0 | ⟨⟨q₀⟩⟩
     · exact ⟨0, funext fun q ↦ (h0.false q).elim⟩
     · exact ⟨β q₀, funext fun q ↦ hβ q q₀⟩
   have h1 : IsEnergySymmetry (fun x ↦ ∑ e, a * ev (x e)) (∑ p : PlaquetteIndex L D,
@@ -289,7 +289,7 @@ private theorem IsLinkBasis.IsCovariantBand.axis_matrix {hb : IsLinkBasis μ
 private theorem IsLinkBasis.IsCovariantBand.isGlueballBand {hb : IsLinkBasis μ
       continuous_specialUnitaryHom specialUnitaryHom_mem T b ev o
         (fundamentalCasimir (Fin 2))} (hT : IsColourBasis T) (hL : 5 ≤ L)
-    {β : Directions D → ℂ} {a θ K g : ℝ} (ha : 0 < a) (hθ : 0 < θ)
+    {β : Plane D → ℂ} {a θ K g : ℝ} (ha : 0 < a) (hθ : 0 < θ)
     {m : ℕ} {Ψ : Fin (m + 1) → ConfigL2 ((Fin D → ZMod L) × Fin D) κ} {E : Fin (m + 1) → ℝ}
     {Φ : PlaquetteIndex L D → ConfigL2 ((Fin D → ZMod L) × Fin D) κ}
     {t : Matrix (PlaquetteIndex L D) (PlaquetteIndex L D) ℂ} {lam : (Fin D → ZMod L) → ℂ}
@@ -351,7 +351,7 @@ private theorem exists_isGlueballBand (hT : IsColourBasis T) {M : ℕ}
     exists_fundamental_pair le_rfl μ hT hb hR
   obtain ⟨x₀, K, hx₀, hK, H⟩ := exists_covariant_glueball_basis hgapT.pos hR hb hl
     (isTrivialIrrep_of_eq_algebraMap hR hb.vacuum) hb.finite hconj hg0 hgc hgap hCA hCA'
-    hT.sum_mul_self_eq_fundamentalCasimir D (Q := Directions D) (dir := id) (ori := fun _ ↦ false)
+    hT.sum_mul_self_eq_fundamentalCasimir D (Q := Plane D) (dir := id) (ori := fun _ ↦ false)
     (by rw [hcard, ite_eq_left rfl, mul_one])
     (fun L _ hL x q ↦ by
       have : Fact (1 < L) := ⟨by omega⟩

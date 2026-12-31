@@ -230,7 +230,7 @@ theorem IsLinkBasis.exists_norm_exp_card_mul_filling_torus_le (hT : IsColourBasi
     (isLatticeSymmetry_hypercubicTorus (Pi.single ν 1)) (fun x ↦ by
       change (x + Pi.single ν 1 : Fin d → ZMod L) ν = x ν + 1
       rw [Pi.add_apply, Pi.single_eq_same]) (fun e ↦ by
-      simp [directionLinks, hypercubicLinkTranslation]) (fun _ ↦ rfl) (fun _ ↦ rfl)
+      simp [directionLinks, torusLinkShift]) (fun _ ↦ rfl) (fun _ ↦ rfl)
     (fun e ↦ ha e.1 e.2) (fun p ↦ hβ p.1 p.2) (fun e ↦ ht e.1 e.2)
     (fun x ↦ funext fun s ↦ congrFun (hM x) s.card) hZ (by
       rw [hω, hφ]

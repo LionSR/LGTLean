@@ -24,6 +24,7 @@ Without the matter variables, that is with the projections on gauge invariance a
 which change four links at once, this is not visible.
 -/
 
+open LGT.SquareTorus (plaquetteLinks)
 open Finset Function ReflectionMaximum
 
 set_option linter.unusedDecidableInType false
@@ -95,12 +96,12 @@ open scoped Classical in
 for each aligned link. -/
 def timeFactor (b n : ℝ) (p : ZMod L × ZMod L) (U : Var L → G) : ℝ :=
   (if Flat p (fun e ↦ U (.inl e)) then b else 1) *
-    ∏ e ∈ sideSet p, if Aligned e U then n else 1
+    ∏ e ∈ plaquetteLinks p, if Aligned e U then n else 1
 
 /-- The factor of one step in time at a plaquette, with the rates `x` of the links and `y` of the
 vertices. -/
 def stepFactor (x y b n : ℝ) (p : ZMod L × ZMod L) (U U' : Var L → G) : ℝ :=
-  (∏ e ∈ sideSet p, √(x + if U' (.inl e) = U (.inl e) then 1 else 0)) *
+  (∏ e ∈ plaquetteLinks p, √(x + if U' (.inl e) = U (.inl e) then 1 else 0)) *
     (∏ v ∈ corners p, √√(y + if U' (.inr v) = U (.inr v) then 1 else 0)) *
       (timeFactor b n p U * timeFactor b n p U')
 
@@ -128,7 +129,7 @@ theorem timeFactor_congr (b n : ℝ) {p : ZMod L × ZMod L} {U U' : Var L → G}
   classical
   have h1 : Flat p (fun e ↦ U (.inl e)) ↔ Flat p (fun e ↦ U' (.inl e)) :=
     flat_congr fun e he ↦ h _ (inl_mem_var.2 he)
-  have h2 : ∀ e ∈ sideSet p, Aligned e U ↔ Aligned e U' := fun e he ↦
+  have h2 : ∀ e ∈ plaquetteLinks p, Aligned e U ↔ Aligned e U' := fun e he ↦
     sat_iff (c := .inr e) fun x hx ↦ h x (bd_subset_var p _ (by simp [con, he]) hx)
   unfold timeFactor
   simp only [h1]
@@ -238,7 +239,7 @@ theorem conMap_mem {p : ZMod L × ZMod L} {c : Con L} (hc : c ∈ con p) :
   · have : p' = p := by simpa [con] using hc
     subst this
     exact mem_insert_self _ _
-  · have : e ∈ sideSet p := by simpa [con] using hc
+  · have : e ∈ plaquetteLinks p := by simpa [con] using hc
     exact mem_insert_of_mem (mem_map.2 ⟨θ e, H.space.side p e this, rfl⟩)
 
 theorem varMap_mem_bd {c : Con L} {x : Var L} (hx : x ∈ bd c) :
@@ -330,7 +331,7 @@ theorem cellFactor_refl (hτ : ∀ e a, τ e (τ e a) = a) (r : ℕ) (x y b n : 
     (p : ZMod L × ZMod L) (v : Bool) (s : ℕ → Var L → G) :
     cellFactor r x y b n (ρ p) v (fun j ↦ refl θ κ τ (s j)) = cellFactor r x y b n p v s := by
   classical
-  have hside : ∀ e, e ∈ sideSet (ρ p) → θ e ∈ sideSet p := fun e he ↦ by
+  have hside : ∀ e, e ∈ plaquetteLinks (ρ p) → θ e ∈ plaquetteLinks p := fun e he ↦ by
     have := H.space.side _ _ he
     rwa [H.space.plaq] at this
   have hcorn : ∀ u, u ∈ corners (ρ p) → κ u ∈ corners p := fun u hu ↦ by

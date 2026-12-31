@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Examples.FreeVertexPairs
+import LGTLean.Gauge.Z2Chains
 
 /-!
 # The energy of a filling of the free sublattice in the fourth order
@@ -22,6 +23,7 @@ modulus `τ`, where `n_z` is the number of the links from `z` to full vertices a
 of `LGTLean/Examples/FreeVertexPairs.lean`.
 -/
 
+open LGT.Z2Chains (oneBit)
 open ManyBody MeasureTheory LGT.FluxTail LGT.LocalCutoff LGT.PatternGap LGT.ProductVacuum
 open scoped lp TensorProduct InnerProductSpace
 
@@ -35,12 +37,9 @@ section Filling
 
 variable {V : Type*} [Fintype V] [DecidableEq V]
 
-/-- The filling with one full vertex. -/
-def oneFilled (x : V) : V → Bool := fun v ↦ decide (v = x)
-
 /-- The part of a function of a filling that is not a constant and a sum over the full vertices. -/
 def nonlinearPart (g : (V → Bool) → ℝ) (ν : V → Bool) : ℝ :=
-  g ν - g (fun _ ↦ false) - ∑ x, if ν x then g (oneFilled x) - g (fun _ ↦ false) else 0
+  g ν - g (fun _ ↦ false) - ∑ x, if ν x then g (oneBit x) - g (fun _ ↦ false) else 0
 
 theorem nonlinearPart_sum {ι : Type*} (S : Finset ι) (g : ι → (V → Bool) → ℝ) (ν : V → Bool) :
     nonlinearPart (fun ν ↦ ∑ i ∈ S, g i ν) ν = ∑ i ∈ S, nonlinearPart (g i) ν := by
@@ -59,33 +58,33 @@ theorem nonlinearPart_add (g g' : (V → Bool) → ℝ) (ν : V → Bool) :
 
 theorem nonlinearPart_const {g : (V → Bool) → ℝ} (hg : ∀ ν ν', g ν = g ν') (ν : V → Bool) :
     nonlinearPart g ν = 0 := by
-  have h1 : ∀ x, g (oneFilled x) - g (fun _ ↦ false) = 0 := fun x ↦ sub_eq_zero.2 (hg _ _)
+  have h1 : ∀ x, g (oneBit x) - g (fun _ ↦ false) = 0 := fun x ↦ sub_eq_zero.2 (hg _ _)
   simp only [nonlinearPart, h1, ite_self, Finset.sum_const_zero, sub_zero]
   exact sub_eq_zero.2 (hg _ _)
 
 /-- A function of one vertex has no nonlinear part. -/
 theorem nonlinearPart_eq_zero {g : (V → Bool) → ℝ} (a : V)
     (hg : ∀ ν ν' : V → Bool, ν a = ν' a → g ν = g ν') (ν : V → Bool) : nonlinearPart g ν = 0 := by
-  have h1 : ∀ x ≠ a, g (oneFilled x) = g fun _ ↦ false := fun x hx ↦
+  have h1 : ∀ x ≠ a, g (oneBit x) = g fun _ ↦ false := fun x hx ↦
     hg _ _ (decide_eq_false (Ne.symm hx))
   rw [nonlinearPart, Finset.sum_eq_single a (fun x _ hx ↦ by rw [h1 x hx, sub_self, ite_self])
     fun h ↦ absurd (Finset.mem_univ a) h]
   split_ifs with h
-  · rw [hg ν (oneFilled a) (by rw [h]; exact (decide_eq_true rfl).symm)]; ring
+  · rw [hg ν (oneBit a) (by rw [h]; exact (decide_eq_true rfl).symm)]; ring
   · rw [hg ν (fun _ ↦ false) (by simpa using h)]; ring
 
 /-- The nonlinear part of a function of two vertices. -/
 theorem nonlinearPart_eq_of_pair {g : (V → Bool) → ℝ} {a a' : V} (haa : a ≠ a')
     (hg : ∀ ν ν' : V → Bool, ν a = ν' a → ν a' = ν' a' → g ν = g ν') {w : ℝ} {ν₂ : V → Bool}
     (h1 : ν₂ a = true) (h2 : ν₂ a' = true)
-    (hw : g ν₂ + g (fun _ ↦ false) - g (oneFilled a) - g (oneFilled a') = w) (ν : V → Bool) :
+    (hw : g ν₂ + g (fun _ ↦ false) - g (oneBit a) - g (oneBit a') = w) (ν : V → Bool) :
     nonlinearPart g ν = if ν a = true ∧ ν a' = true then w else 0 := by
-  have h3 : ∀ x, x ≠ a → x ≠ a' → g (oneFilled x) = g fun _ ↦ false := fun x hx hx' ↦
+  have h3 : ∀ x, x ≠ a → x ≠ a' → g (oneBit x) = g fun _ ↦ false := fun x hx hx' ↦
     hg _ _ (decide_eq_false (Ne.symm hx)) (decide_eq_false (Ne.symm hx'))
-  have e1 : oneFilled a a = true := decide_eq_true rfl
-  have e2 : oneFilled a a' = false := decide_eq_false (Ne.symm haa)
-  have e3 : oneFilled a' a' = true := decide_eq_true rfl
-  have e4 : oneFilled a' a = false := decide_eq_false haa
+  have e1 : oneBit a a = true := decide_eq_true rfl
+  have e2 : oneBit a a' = false := decide_eq_false (Ne.symm haa)
+  have e3 : oneBit a' a' = true := decide_eq_true rfl
+  have e4 : oneBit a' a = false := decide_eq_false haa
   rw [nonlinearPart, ← Finset.sum_subset (Finset.subset_univ {a, a'}) fun x _ hx ↦ by
     simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hx
     rw [h3 x hx.1 hx.2, sub_self, ite_self], Finset.sum_pair haa]
@@ -94,10 +93,10 @@ theorem nonlinearPart_eq_of_pair {g : (V → Bool) → ℝ} {a a' : V} (haa : a 
       hg ν ν₂ (by rw [ha, h1]) (by rw [ha', h2])]
     ring
   · rw [ite_eq_left ha, ite_eq_right ha', ite_eq_right fun h ↦ ha' h.2,
-      hg ν (oneFilled a) (by rw [ha, e1]) (by rw [e2]; simpa using ha')]
+      hg ν (oneBit a) (by rw [ha, e1]) (by rw [e2]; simpa using ha')]
     ring
   · rw [ite_eq_right ha, ite_eq_left ha', ite_eq_right fun h ↦ ha h.1,
-      hg ν (oneFilled a') (by rw [e4]; simpa using ha) (by rw [ha', e3])]
+      hg ν (oneBit a') (by rw [e4]; simpa using ha) (by rw [ha', e3])]
     ring
   · rw [ite_eq_right ha, ite_eq_right ha', ite_eq_right fun h ↦ ha h.1,
       hg ν (fun _ ↦ false) (by simpa using ha) (by simpa using ha')]
@@ -296,14 +295,14 @@ theorem nonlinearPart_pair [DecidableEq P] (hsp : HasSimplePlaquettes plaq)
           fun ν e₁ ↦ by
             change fill n (s _ || ν _) = _
             rw [s_freeEnd hm.bipartite, Bool.false_or]
-        have e1 : oneFilled (freeEnd Λ s e) (freeEnd Λ s e) = true := decide_eq_true rfl
-        have e2 : oneFilled (freeEnd Λ s e) (freeEnd Λ s e') = false :=
+        have e1 : oneBit (freeEnd Λ s e) (freeEnd Λ s e) = true := decide_eq_true rfl
+        have e2 : oneBit (freeEnd Λ s e) (freeEnd Λ s e') = false :=
           decide_eq_false (Ne.symm hfr)
-        have e3 : oneFilled (freeEnd Λ s e') (freeEnd Λ s e') = true := decide_eq_true rfl
-        have e4 : oneFilled (freeEnd Λ s e') (freeEnd Λ s e) = false := decide_eq_false hfr
+        have e3 : oneBit (freeEnd Λ s e') (freeEnd Λ s e') = true := decide_eq_true rfl
+        have e4 : oneBit (freeEnd Λ s e') (freeEnd Λ s e) = false := decide_eq_false hfr
         have key := hm.linkInteraction_second_difference hU hUl r hb hsp htr (β := β) (t := t) hQ
           hee hff hfr (y := fun i j ↦ fillingState n E o s (if i then if j then fun _ ↦ true else
-            oneFilled (freeEnd Λ s e) else if j then oneFilled (freeEnd Λ s e') else fun _ ↦ false))
+            oneBit (freeEnd Λ s e) else if j then oneBit (freeEnd Λ s e') else fun _ ↦ false))
           (fun _ _ ↦ isFreeVacuum_fillingState _) (fun i j ↦ by
             rw [hfill]; cases i <;> cases j <;> simp [e1, e4])
           fun i j ↦ by rw [hfill]; cases i <;> cases j <;> simp [e2, e3]
@@ -397,7 +396,7 @@ theorem fillingEnergy_eq [Fintype P] (hsp : HasSimplePlaquettes plaq)
     (hΛ : ∀ e e', fullEnd Λ s e = fullEnd Λ s e' → freeEnd Λ s e = freeEnd Λ s e' → e = e') {θ : ℝ}
     (hθ : ∀ e, ‖t e‖ = θ) (ν : V → Bool) :
     fillingEnergy b plaq β t r hm ν = fillingEnergy b plaq β t r hm (fun _ ↦ false) +
-      (∑ x, if ν x then fillingEnergy b plaq β t r hm (oneFilled x) -
+      (∑ x, if ν x then fillingEnergy b plaq β t r hm (oneBit x) -
         fillingEnergy b plaq β t r hm (fun _ ↦ false) else 0) +
       repulsion n (a₀ * C) m₀ * θ ^ 4 * ∑ z, ((fullNeighbours Λ s ν z).choose 2 : ℝ) := by
   classical

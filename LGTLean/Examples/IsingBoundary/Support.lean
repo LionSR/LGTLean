@@ -15,6 +15,7 @@ A vanishing component must then change sign under the flip of all
 spins, by removing two sources at a time.
 -/
 
+open LGT.GroupElement (sgn)
 open Finset
 
 noncomputable section
@@ -80,8 +81,8 @@ theorem IsMoment.pair_pos (hh : IsMoment h) (ha : 0 < a) (hb : 0 ≤ b)
 private theorem pair_flip (x y : 𝕍) (U : 𝕌) :
     chi (pairCharge x y) (signEquiv ∘ flipAll U) = chi (pairCharge x y) (signEquiv ∘ U) := by
   simp only [pairCharge,chi_add,chi_single]
-  change signR (Multiplicative.ofAdd 1 * U x) * signR (Multiplicative.ofAdd 1 * U y) =
-    signR (U x) * signR (U y)
+  change sgn (Multiplicative.ofAdd 1 * U x) * sgn (Multiplicative.ofAdd 1 * U y) =
+    sgn (U x) * sgn (U y)
   rw [signR_ofAdd_mul,signR_ofAdd_mul,neg_mul_neg]
 
 theorem odd_if_zero (hh : IsMoment h) (hp : ∀ x y, 0 < h (pairCharge x y))

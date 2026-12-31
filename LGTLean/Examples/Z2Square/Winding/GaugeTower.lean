@@ -20,6 +20,7 @@ specified square of the signed Ising model. The conditional conclusion
 uses neither the critical point nor the parity of the side length.
 -/
 
+open LGT.GroupElement (sgn)
 open Matrix Finset Filter
 open scoped InnerProductSpace ComplexConjugate
 
@@ -183,7 +184,7 @@ theorem eventually_hasSectorTower_of_moment {α γ d : ℝ} (hγ : 0 < γ) (hα 
         (∀ j, sectorEigenvalue (L := L) a b ![s.2, s.1] j ≤
           sectorEigenvalue a b ![s.2, s.1] i) →
         d ≤ ∑ x, (isHermitian_twistedMatrix (torusSign ![s.2, s.1]) a b).eigenfunction i x ^ 2 *
-          (Block.average ⌊(L : ℝ) ^ α⌋₊ 0 (signR ∘ x)) ^ 2 →
+          (Block.average ⌊(L : ℝ) ^ α⌋₊ 0 (sgn ∘ x)) ^ 2 →
         HasSectorTower L a b s (d / 256 * (L : ℝ) ^ γ)
           (64 * (b + 8 * a) / d ^ 2 * (L : ℝ) ^ (-(2 * α))) := by
   filter_upwards [eventually_twistedMatrix_tower hγ hα hα' hd] with L h

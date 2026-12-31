@@ -37,7 +37,7 @@ variable {G : Type*} [Group G] {n : Type*} [Fintype n] [DecidableEq n] {D₀ : G
   {b : Module.Basis (Σ J, d J × d J) ℂ (Space D₀)} {C : ι → ℝ}
   {o : Σ J, d J × d J}
   {hb : IsLinkBasis μ hD hU T b (fun k ↦ C k.1) o c}
-  {Q : Type*} [Fintype Q] [DecidableEq Q] [Nonempty Q] {dir : Q → Directions D} {ori : Q → Bool}
+  {Q : Type*} [Fintype Q] [DecidableEq Q] [Nonempty Q] {dir : Q → Plane D} {ori : Q → Bool}
   {β : ℂ} {a θ K g K' : ℝ} {M : (Fin D → ℂ) → Matrix Q Q ℂ}
 
 /-- Bounds for a polarization with prescribed signs on the internal

@@ -105,7 +105,7 @@ variable {G : Type*} [Group G] {D : G →* Matrix (Fin 2) (Fin 2) ℂ} (hD : ∀
 theorem isLoopFamily_normCoupling :
     IsLoopFamily D hD Λ N fun _ p ↦ loopMatrix D Λ (normCoupling D hD) N p :=
   isLoopFamily_loopMatrix D hD Λ N (isColumnBounded_normCoupling_U hD)
-    (isColumnBounded_normCoupling_Urev hD) (isAdjoint_U D hD)
+    (isColumnBounded_normCoupling_Urev hD) (isAdjoint_U hD)
 
 /-- **The matrix of the compression of the Hamiltonian with all spins** to the configurations with
 `j_e ≤ N/2`. -/

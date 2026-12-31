@@ -39,8 +39,8 @@ private theorem order (h : Earlier (ℓ).inner (pass L).score S)
   · have hy : u.2 = v.2 - 1 := by
       have hk := ZMod.val_injective _ ((step hu').trans hh)
       rw [← hk, add_sub_cancel_right]
-    have hx : outLink u = inLink v := congrArg (fun x ↦ (x, true)) (Prod.ext he hy)
-    change outLink u ∈ S
+    have hx : torusUp u = inLink v := congrArg (fun x ↦ (x, true)) (Prod.ext he hy)
+    change torusUp u ∈ S
     rw [hx]
     exact hb
   refine h.2 _ hb _ ((ℓ).mem_inner.2 ((pass L).last_inner hu')) ?_

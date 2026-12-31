@@ -88,7 +88,7 @@ theorem exists_fermionic_thermal_network_flavours (hT : IsColourBasis T) :
                 (fun _ ↦ FermionFock.matter (flavourHom F (specialUnitaryHom n))) o ∅) ψ p ε
               (Real.exp (C * (1 + β₀) * Real.log ((Fintype.card (Fin d → ZMod L) +
                 2 * Fintype.card ((Fin d → ZMod L) × Fin d) +
-                Fintype.card ((Fin d → ZMod L) × LatticePlane d)) *
+                Fintype.card ((Fin d → ZMod L) × Plane d)) *
                   (1 + β₀ + 1 / β₀) / ε) ^ 2)) := by
   have hU := flavourHom_mem_unitaryGroup (F := F) (specialUnitaryHom_mem (n := n))
   have hT' := hT.flavourColour (F := F)
@@ -107,7 +107,7 @@ theorem exists_fermionic_thermal_network_flavours (hT : IsColourBasis T) :
   have hbd := isBoundedLatticeMatter_flavours (F := F) (V := Fin d → ZMod L)
     (D := specialUnitaryHom n) specialUnitaryHom_mem
     (a := fun _ : (Fin d → ZMod L) × Fin d ↦ Fintype.card F * (g ^ 2 / 2))
-    (β := fun _ : (Fin d → ZMod L) × LatticePlane d ↦
+    (β := fun _ : (Fin d → ZMod L) × Plane d ↦
       -(1 / (2 * (g : ℂ) ^ 2 * Fintype.card F))) (fun _ ↦ le_rfl)
     (fun _ ↦ le_rfl) (fun _ ↦ (norm_magnetic_coupling_flavours F g).trans (le_max_left _ t₀))
     (fun e ↦ (ht e).trans (le_max_right _ _)) hm₁ hm 0
@@ -160,7 +160,7 @@ theorem exists_fermionic_thermal_network_staggered (hT : IsColourBasis T) :
                 (fun _ ↦ FermionFock.matter (flavourHom F (specialUnitaryHom n))) o ∅) ψ p ε
               (Real.exp (C * (1 + β₀) * Real.log ((Fintype.card (Fin d → ZMod L) +
                 2 * Fintype.card ((Fin d → ZMod L) × Fin d) +
-                Fintype.card ((Fin d → ZMod L) × LatticePlane d)) *
+                Fintype.card ((Fin d → ZMod L) × Plane d)) *
                   (1 + β₀ + 1 / β₀) / ε) ^ 2)) := by
   obtain ⟨κ, b, ev, o, hb, H⟩ := exists_fermionic_thermal_network_flavours (F := F) μ hT
   refine ⟨κ, b, ev, o, hb, fun {g} hg t₀ {m₀ μ₁} hm₀ hμ₁ {d} hd ↦ ?_⟩

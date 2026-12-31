@@ -50,6 +50,7 @@ in `ℤ²` (lines 149–152), the magnetic step in two parts (lines 554–611), 
 * `LGT.Digital.card_plaquettes_and_links_squareRectangle` — the count of line 1490.
 -/
 
+open LGT.SquareTorus (plaquetteLinks)
 open Matrix NormedSpace
 
 noncomputable section
@@ -63,10 +64,6 @@ namespace Digital
 section Torus
 
 variable {G : Type*} [Group G] {L : ℕ}
-
-/-- The links of the plaquette at `v`: `(v, 1)`, `(v + 1̂, 2)`, `(v + 2̂, 1)` and `(v, 2)`. -/
-def plaquetteLinks (v : ZMod L × ZMod L) : Finset ((ZMod L × ZMod L) × Bool) :=
-  {(v, false), ((v.1 + 1, v.2), true), ((v.1, v.2 + 1), false), (v, true)}
 
 /-- **A plaquette acts on its own links only**: its holonomy depends on the configuration of its
 four links alone. -/

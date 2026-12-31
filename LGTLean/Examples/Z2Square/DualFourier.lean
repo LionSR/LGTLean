@@ -22,6 +22,7 @@ is a bijection (`LGT.Z2.dualFourierEquiv`), and there the Hamiltonian is, up to 
 invariant under the flip of all spins (`LGT.Z2.mem_dualConstraint_of_even`).
 -/
 
+open LGT.GroupElement (sgn)
 open Finset
 
 set_option linter.unusedDecidableInType false
@@ -229,7 +230,7 @@ def dualLinkEquiv : (ZMod L × ZMod L) × Bool ≃ (Fin 2 → ZMod L) × Fin 2 :
 /-- The dual bond of a link in the basis of the couplings. -/
 theorem spinCharacter_bondSign (U : (Fin 2 → ZMod L) → ℤ₂) (e : (ZMod L × ZMod L) × Bool) :
     ((spinCharacter U (bondSign (squareTorus L) (squareTorusPlaquettes L) e) : ℤ) : ℂ) =
-      ((signR (U (dualLink e).1) * signR (U ((dualLink e).1 + Pi.single (dualLink e).2 1)) : ℝ) :
+      ((sgn (U (dualLink e).1) * sgn (U ((dualLink e).1 + Pi.single (dualLink e).2 1)) : ℝ) :
         ℂ) := by
   have h1 : ∀ p, spinCharacter U (Pi.mulSingle p (-1)) =
       signEquiv (U (vertexEquiv L p)) := fun p ↦ by
@@ -265,14 +266,14 @@ theorem spinCharacter_bondSign (U : (Fin 2 → ZMod L) → ℤ₂) (e : (ZMod L 
       subst hq'
       simp only [plaquetteSign, Pi.mulSingle_apply, Prod.mk.injEq, and_true, Bool.false_eq_true,
         and_false, ite_false, mul_one, one_mul, eq_sub_iff_add_eq]
-  rw [h2, spinCharacter_mul, h1, h1, hq, dualLink_end, signR, signR]
+  rw [h2, spinCharacter_mul, h1, h1, hq, dualLink_end, sgn, sgn]
   push_cast
   rfl
 
 theorem dualFourier_dualBond (e : (ZMod L × ZMod L) × Bool) (x : DualSpace (ZMod L × ZMod L))
     (U : (Fin 2 → ZMod L) → ℤ₂) :
     dualFourier (dualBond (squareTorus L) (squareTorusPlaquettes L) e x) U =
-      ((signR (U (dualLink e).1) * signR (U ((dualLink e).1 + Pi.single (dualLink e).2 1)) : ℝ) :
+      ((sgn (U (dualLink e).1) * sgn (U ((dualLink e).1 + Pi.single (dualLink e).2 1)) : ℝ) :
         ℂ) * dualFourier x U := by
   rw [← spinCharacter_bondSign, dualFourier_apply, dualFourier_apply, mul_sum]
   let τ : (ZMod L × ZMod L → ℤˣ) ≃ (ZMod L × ZMod L → ℤˣ) :=
@@ -342,14 +343,14 @@ theorem dualFourier_twistedDualHamiltonian (s : ℤˣ × ℤˣ) (κ b : ℝ)
     one_apply_eq_self, map_sub, map_smul, map_sum, Pi.sub_apply, Pi.smul_apply, Finset.sum_apply,
     dualFourier_dualZ, dualFourier_dualBond, smul_eq_mul]
   have h1 : ∑ e : (ZMod L × ZMod L) × Bool, (dualFourier x U - ((twistSign s e : ℤ) : ℂ) *
-      (((signR (U (dualLink e).1) * signR (U ((dualLink e).1 + Pi.single (dualLink e).2 1)) : ℝ) :
+      (((sgn (U (dualLink e).1) * sgn (U ((dualLink e).1 + Pi.single (dualLink e).2 1)) : ℝ) :
         ℂ) * dualFourier x U)) = (∑ e : (Fin 2 → ZMod L) × Fin 2,
           (1 - ((sgnR (torusSign ![s.2, s.1] e) *
-            (signR (U e.1) * signR (U (e.1 + Pi.single e.2 1))) : ℝ) : ℂ))) * dualFourier x U := by
+            (sgn (U e.1) * sgn (U (e.1 + Pi.single e.2 1))) : ℝ) : ℂ))) * dualFourier x U := by
     rw [← Equiv.sum_comp dualLinkEquiv, sum_mul]
     refine sum_congr rfl fun e _ ↦ ?_
-    change _ = (1 - ((sgnR (torusSign ![s.2, s.1] (dualLink e)) * (signR (U (dualLink e).1) *
-      signR (U ((dualLink e).1 + Pi.single (dualLink e).2 1))) : ℝ) : ℂ)) * _
+    change _ = (1 - ((sgnR (torusSign ![s.2, s.1] (dualLink e)) * (sgn (U (dualLink e).1) *
+      sgn (U ((dualLink e).1 + Pi.single (dualLink e).2 1))) : ℝ) : ℂ)) * _
     rw [twistSign_eq, sgnR]
     push_cast
     ring

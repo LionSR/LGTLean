@@ -46,7 +46,7 @@ theorem glueballTraceCoefficient_pos {N D : ℕ} (hN : 3 ≤ N) (hD : 2 ≤ D) :
 
 /-- Cost of summing the remainder over orientations, planes and displacements. -/
 def glueballTraceError (D : ℕ) : ℝ :=
-  128 * D * Fintype.card (Directions D × Bool) * distanceSum D (1 / 8)
+  128 * D * Fintype.card (Plane D × Bool) * distanceSum D (1 / 8)
 
 theorem glueballTraceError_nonneg (D : ℕ) : 0 ≤ glueballTraceError D := by
   have : 0 ≤ distanceSum D (1 / 8) := tsum_nonneg fun _ ↦ by positivity
@@ -65,9 +65,9 @@ variable {N : ℕ} [MeasurableSpace (specialUnitaryGroup (Fin N) ℂ)]
       T b ev o (fundamentalCasimir (Fin N))}
     {a x K g : ℝ} {m : ℕ}
     {Ψ : Fin (m + 1) → ConfigL2 ((Fin D → ZMod L) × Fin D) κ} {E : Fin (m + 1) → ℝ}
-    {Φ : (Fin D → ZMod L) × Directions D × Bool → ConfigL2 ((Fin D → ZMod L) × Fin D) κ}
-    {t : Matrix ((Fin D → ZMod L) × Directions D × Bool)
-      ((Fin D → ZMod L) × Directions D × Bool) ℂ} {lam : (Fin D → ZMod L) → ℂ}
+    {Φ : (Fin D → ZMod L) × Plane D × Bool → ConfigL2 ((Fin D → ZMod L) × Fin D) κ}
+    {t : Matrix ((Fin D → ZMod L) × Plane D × Bool)
+      ((Fin D → ZMod L) × Plane D × Bool) ℂ} {lam : (Fin D → ZMod L) → ℂ}
 
 /-- Trace of a block of the hopping matrix between distinct positions. -/
 theorem IsLinkBasis.IsCovariantBand.trace_step (hT : IsColourBasis T)
@@ -77,19 +77,19 @@ theorem IsLinkBasis.IsCovariantBand.trace_step (hT : IsColourBasis T)
         z = w + Pi.single ν 1 ∨ w = z + Pi.single ν 1
         then ((-(x ^ 2 / a * (2 * ((D - 1 : ℕ) : ℝ) * oppositeExchange N)) : ℝ) : ℂ)
         else 0)‖ ≤
-      Fintype.card (Directions D × Bool) * (K * (|x| ^ 3 / a ^ 2)) *
+      Fintype.card (Plane D × Bool) * (K * (|x| ^ 3 / a ^ 2)) *
         Real.exp (-(1 / 4 * (hypercubicNeighbours L D).dist z w)) := by
   have : Nontrivial (Fin N) := Fin.nontrivial_iff_two_le.2 (by omega)
-  let A : Matrix (Directions D × Bool) (Directions D × Bool) ℂ :=
+  let A : Matrix (Plane D × Bool) (Plane D × Bool) ℂ :=
     .of fun i j ↦ firstForm (∑ p : PlaquetteIndex L D,
       hb.magneticOperator (x : ℂ) (hypercubicSquares L D p).2.steps) (fun _ ↦ o)
         (hb.orientedSquare ((0, i.1), i.2)) (hb.orientedSquare ((0, j.1), j.2))
-  let B : Matrix ((Fin D → ZMod L) × Directions D × Bool)
-      ((Fin D → ZMod L) × Directions D × Bool) ℂ :=
+  let B : Matrix ((Fin D → ZMod L) × Plane D × Bool)
+      ((Fin D → ZMod L) × Plane D × Bool) ℂ :=
     .of fun i j ↦ if i.1 = j.1 then A i.2 j.2 else 0
   obtain ⟨V, hV⟩ := h.second_order_commutator B fun i j ↦
     (hb.firstForm_at_origin hN (by omega) (fun _ ↦ (x : ℂ)) i.1 j.1 i.2 j.2).symm
-  let s : Directions D × Bool → ℂ := fun q ↦
+  let s : Plane D × Bool → ℂ := fun q ↦
     ((-(x ^ 2 / a * squareExchange N ((z, q.1), q.2) ((w, q.1), q.2)) : ℝ) : ℂ)
   have hs : ∑ q, s q = if ∃ ν : Fin D,
         z = w + Pi.single ν 1 ∨ w = z + Pi.single ν 1
@@ -117,7 +117,7 @@ theorem IsLinkBasis.IsCovariantBand.trace_step (hT : IsColourBasis T)
 /-- The expansion at every real momentum, with the factor vanishing
 quadratically at zero also retained on the error term. -/
 def HasGlueballTraceExpansion (N : ℕ) {D : ℕ} (a x K : ℝ)
-    (M : (Fin D → ℂ) → Matrix (Directions D × Bool) (Directions D × Bool) ℂ) : Prop :=
+    (M : (Fin D → ℂ) → Matrix (Plane D × Bool) (Plane D × Bool) ℂ) : Prop :=
   ∀ k : Fin D → ℝ,
     |(M (fun ν ↦ k ν)).trace.re - (M 0).trace.re -
         glueballTraceCoefficient N D * (x ^ 2 / a) * momentumWeight k| ≤

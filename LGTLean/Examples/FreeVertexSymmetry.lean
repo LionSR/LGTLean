@@ -342,10 +342,6 @@ theorem expectation_fockSymmetry (T : OpFamily (E ⊕ V) (κ × Finset n))
   rw [h5, h3, map_smul, inner_smul_left, inner_smul_right, ← mul_assoc, Complex.conj_mul', hzn]
   simp
 
-omit hU hb hUl htr [Fintype V] [Fintype E] [Fintype n] [LinearOrder n] [Nonempty n]
-  [TopologicalSpace G] [CompactSpace G] [MeasurableSpace G]
-  [BorelSpace G] [IsTopologicalGroup G] in
-
 omit [Nonempty n] [TopologicalSpace G] [CompactSpace G] [MeasurableSpace G] [BorelSpace G]
   [IsTopologicalGroup G] hb htr in
 include hU hUl in

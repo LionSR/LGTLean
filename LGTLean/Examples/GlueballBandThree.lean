@@ -101,7 +101,7 @@ theorem IsLinkBasis.IsGlueballBandThree.matching
         (∑ p, hb.magneticOperator (β p) (hypercubicSquares L D p).2.steps) (Ψ' i) x =
           τ i * Ψ' i x) ∧
       ∀ i, |τ i - (E 0 + a * (16 / 3)) - glueballShiftsThree a β i| ≤
-        K * (θ ^ 3 / a ^ 2) * plaquetteSum D (Fintype.card (Directions D × Bool)) := by
+        K * (θ ^ 3 / a ^ 2) * plaquetteSum D (Fintype.card (Plane D × Bool)) := by
   exact IsLinkBasis.IsOrientedBand.matching h hL hK hθ
 
 end Band

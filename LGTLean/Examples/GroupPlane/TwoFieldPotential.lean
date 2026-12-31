@@ -245,7 +245,7 @@ theorem totalOn_twoFieldPotential (a b J h : ℝ) (f : ((ZMod L × ZMod L) × Bo
       LinearMap.add_apply, LinearMap.smul_apply, LinearMap.sum_apply, LinearMap.sub_apply,
       LinearMap.id_apply, PiLp.add_apply, PiLp.smul_apply, WithLp.ofLp_sum, Finset.sum_apply,
       PiLp.sub_apply, linkAverage_apply, flatPart_apply, vertexAverage_apply, unitPart_apply,
-      smul_eq_mul, torusPlaquettes, mul_sum]
+      smul_eq_mul, squareTorusPlaquettes, mul_sum]
   · push Not at hx
     simp only [onPlane, finiteL2_apply_of_notMem _ _ hx, sub_zero, mul_zero, sum_const_zero,
       add_zero]

@@ -261,11 +261,12 @@ theorem isDeep_mono {x : BoxVertex n} {k k' : ℕ} (h : k ≤ k') (hx : IsDeep �
 open scoped Classical in
 /-- **The sum over the cells of a sub-box**, from the sums over the blocks. -/
 theorem sum_ballCells_le (hm : 0 < m) {c : BoxPlaq n ⊕ BoxLink n → ℝ} (hc : ∀ i, 0 ≤ c i) {C₁ : ℝ}
-    (hC₁ : ∀ b : Block n, ∑ i with vertexBlock τ m (cellCorner i) = b ∧ ¬IsBoundaryCell i, c i ≤ C₁)
+    (hC₁ : ∀ b : BoxVertex n, ∑ i with vertexBlock τ m (cellCorner i) = b ∧ ¬IsBoundaryCell i, c i ≤
+        C₁)
     {x : BoxVertex n} {k : ℕ} (hx : IsDeep τ m x k) :
     ∑ i ∈ ballCells τ m x k, c i ≤ (2 * k + 1) ^ 3 * C₁ := by
   have hC₁0 : 0 ≤ C₁ := (sum_nonneg fun i _ ↦ hc i).trans (hC₁ (vertexBlock τ m x))
-  let B : Finset (Block n) := {b | ∀ j, (x j : ℕ) / blockSide τ m j ≤ b j + k ∧
+  let B : Finset (BoxVertex n) := {b | ∀ j, (x j : ℕ) / blockSide τ m j ≤ b j + k ∧
     (b j : ℕ) ≤ (x j : ℕ) / blockSide τ m j + k}
   have hB : ∀ i ∈ ballCells τ m x k, vertexBlock τ m (cellCorner i) ∈ B := fun i hi ↦ by
     refine mem_filter.2 ⟨mem_univ _, fun j ↦ ?_⟩
@@ -327,7 +328,8 @@ theorem factor_openProb_sub_le_exp_depth {C₀ c₀ C₁ : ℝ} (hC₀ : 0 ≤ C
       (∀ e, 0 ≤ p e) → (∀ e, p' e ≤ 1) → (∀ e, p e ≤ p' e) →
       (∀ e, ¬IsBoundaryCell e → p' e = p e) → (∀ i, 0 ≤ c i) →
       (∀ i, FactorClusters.openProb f p' i - FactorClusters.openProb f p i ≤ c i) →
-      (∀ b : Block n, ∑ i with vertexBlock τ m (cellCorner i) = b ∧ ¬IsBoundaryCell i, c i ≤ C₁) →
+      (∀ b : BoxVertex n, ∑ i with vertexBlock τ m (cellCorner i) = b ∧ ¬IsBoundaryCell i, c i ≤ C₁)
+          →
       -- the influence of the outside of the smallest sub-box
       (∀ i, IsDeep τ m (cellCorner i) s → ∀ η η', η ⊆ η' →
         FactorClusters.openProb f (outerValues (ballCells τ m (cellCorner i) s) p η') i -
@@ -482,7 +484,8 @@ theorem openProb_sub_le_exp_depth {C₀ c₀ C₁ : ℝ} (hC₀ : 0 ≤ C₀) (h
       (∀ e, 0 ≤ p e) → (∀ e, p' e ≤ 1) → (∀ e, p e ≤ p' e) →
       (∀ e, ¬IsBoundaryCell e → p' e = p e) → (∀ i, 0 ≤ c i) →
       (∀ i, openProb (boxSet n) p' i - openProb (boxSet n) p i ≤ c i) →
-      (∀ b : Block n, ∑ i with vertexBlock τ m (cellCorner i) = b ∧ ¬IsBoundaryCell i, c i ≤ C₁) →
+      (∀ b : BoxVertex n, ∑ i with vertexBlock τ m (cellCorner i) = b ∧ ¬IsBoundaryCell i, c i ≤ C₁)
+          →
       -- the influence of the outside of the smallest sub-box
       (∀ i, IsDeep τ m (cellCorner i) s → ∀ η η', η ⊆ η' →
         openProb (boxSet n) (outerValues (ballCells τ m (cellCorner i) s) p η') i -

@@ -150,7 +150,7 @@ theorem trace_le_gauge_twist (ha : 0 < a) (hb : 0 ≤ b)
   obtain ⟨ht, ht1⟩ := refresh_mem (q := Fintype.card G) Fintype.card_pos ha hb
   rw [Nat.mul_comm n, pow_mul, ← card_plaquettes]
   refine trace_le_twisted (gaugeAct (Λ := squareTorus (2 * ℓ))) gaugeAct_one gaugeAct_gaugeAct
-    (hi r) (pow_nonneg hp _) (pow_le_one₀ ht.le ht1.le) ?_ n k
+    (hi r) (Matrix.pow_apply_nonneg hp _) (pow_le_one₀ ht.le ht1.le) ?_ n k
   exact fun v a u y ↦ star_le (f := fun z ↦ (K ^ r) z y) (fun _ ↦ Matrix.pow_apply_nonneg hp _ _ _)
     ht.le ht1.le (hchange y) v a u
 

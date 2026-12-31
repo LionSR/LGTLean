@@ -13,6 +13,7 @@ Here the first spatial coordinate indexes the layers. The second
 spatial coordinate and time label the spins of a single layer.
 -/
 
+open LGT.GroupElement (sgn)
 open Finset
 
 noncomputable section
@@ -63,7 +64,7 @@ omit [NeZero L] [NeZero N] in
 private theorem factor_nonneg {c : ℝ} (hc : 0 ≤ c) (hc' : c < 1) (u v : ℤˣ) :
     0 ≤ 1 + c * (((u : ℤ) : ℝ) * ((v : ℤ) : ℝ)) := by
   have he (z : ℤˣ) : ((z : ℤ) : ℝ) = 1 ∨ ((z : ℤ) : ℝ) = -1 := by
-    simpa [signR] using signR_eq (GroupElement.signEquiv.symm z)
+    simpa [sgn] using signR_eq (GroupElement.signEquiv.symm z)
   rcases he u with h|h <;> rcases he v with h'|h' <;> rw [h,h'] <;> linarith
 
 theorem layerWeight_nonneg (hw : 0 ≤ w) (hw' : w < 1) (ht : 0 ≤ τ) (ht' : τ < 1)

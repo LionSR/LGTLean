@@ -42,9 +42,9 @@ theorem exists_glueball_curvature_three (μ : Measure (specialUnitaryGroup (Fin 
       ∀ {a x : ℝ}, 0 < a → 0 < x → x ≤ x₀ * a →
         ∃ (hs : IsUniformStrongCoupling (Fintype.card (Fin 3)) D
           (fundamentalCasimir (Fin 3)) a (-(x : ℂ)) (1 / 2))
-          (M : (Fin D → ℂ) → Matrix (Directions D × Bool) (Directions D × Bool) ℂ)
+          (M : (Fin D → ℂ) → Matrix (Plane D × Bool) (Plane D × Bool) ℂ)
           (E : (Fin D → ℝ) → ℝ)
-          (F : (Fin D → ℝ) → Fin (Fintype.card (Directions D × Bool)) → ℝ),
+          (F : (Fin D → ℝ) → Fin (Fintype.card (Plane D × Bool)) → ℝ),
           hb.IsInfiniteBlochMatrix Prod.fst Prod.snd (-(x : ℂ)) a x K g (blochConstant K D) M ∧
           IsOrderedBlochSpectrum (fun k : Fin D → ℝ ↦ M fun i ↦ k i) F ∧
           HasQuadraticMinimum M E (x ^ 2 / a / (576 * neighbourConstantThree D))
@@ -52,17 +52,17 @@ theorem exists_glueball_curvature_three (μ : Measure (specialUnitaryGroup (Fin 
           let S := spectrumSet (hb.gaugeInvariantFlow hT hs).generator
           0 < E 0 ∧ (∀ z ∈ S, z = 0 ∨ z.im = 0 ∧ E 0 ≤ z.re) ∧
           (∀ k i, (F k i : ℂ) ∈ S) ∧ 0 < blochEdgeVolume E ∧
-          ∃ (j : Fin (Fintype.card (Directions D × Bool))) (d' : ℕ → ℕ)
+          ∃ (j : Fin (Fintype.card (Plane D × Bool))) (d' : ℕ → ℕ)
             (Y : ∀ i, Fin (d' i + 1) → ℝ)
-            (G : ℕ → (Fin D → ℝ) → Fin (Fintype.card (Directions D × Bool)) → ℝ),
+            (G : ℕ → (Fin D → ℝ) → Fin (Fintype.card (Plane D × Bool)) → ℝ),
             (∀ q, q ≤ j) ∧ (∀ k, F k j = E k) ∧
             (∀ i, hb.IsTorusGlueballList (i + 5) D (-(x : ℂ)) a x K g (Y i)) ∧
             (∀ i, ∃ (Ψ : Fin (d' i + 1) → ConfigL2 ((Fin D → ZMod (i + 5)) × Fin D)
                 (Σ J, d J × d J))
-              (Φ : (Fin D → ZMod (i + 5)) × Directions D × Bool →
+              (Φ : (Fin D → ZMod (i + 5)) × Plane D × Bool →
                 ConfigL2 ((Fin D → ZMod (i + 5)) × Fin D) (Σ J, d J × d J))
-              (t : Matrix ((Fin D → ZMod (i + 5)) × Directions D × Bool)
-                ((Fin D → ZMod (i + 5)) × Directions D × Bool) ℂ)
+              (t : Matrix ((Fin D → ZMod (i + 5)) × Plane D × Bool)
+                ((Fin D → ZMod (i + 5)) × Plane D × Bool) ℂ)
               (h : hb.IsCovariantBand Prod.fst Prod.snd (fun _ ↦ -(x : ℂ)) a x K g Ψ (Y i) Φ t
                 (fun _ ↦ 1)), G i = h.orderedLevels) ∧
             let m := fun i ↦ G i 0 j

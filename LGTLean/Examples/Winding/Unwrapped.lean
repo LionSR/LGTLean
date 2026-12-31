@@ -15,6 +15,7 @@ relative position, is unchanged by any translation keeping both squares
 in the chosen coordinate rectangle.
 -/
 
+open LGT.GroupElement (sgn)
 open Matrix Finset
 
 noncomputable section
@@ -131,13 +132,13 @@ rectangle preserves their joint distribution. -/
 theorem sum_average_translate (q y : 𝕍)
     (h : ∀ μ, (q μ).val + (y μ).val + n ≤ L) (F : ℝ → ℝ → ℝ) :
     ∑ x, (isHermitian_twistedMatrix (torusSign s) a b).eigenfunction i x ^ 2 *
-      F (Block.average n q (signR ∘ x)) (Block.average n (q+y) (signR ∘ x)) =
+      F (Block.average n q (sgn ∘ x)) (Block.average n (q+y) (sgn ∘ x)) =
     ∑ x, (isHermitian_twistedMatrix (torusSign s) a b).eigenfunction i x ^ 2 *
-      F (Block.average n 0 (signR ∘ x)) (Block.average n y (signR ∘ x)) := by
+      F (Block.average n 0 (sgn ∘ x)) (Block.average n y (sgn ∘ x)) := by
   obtain ⟨T,ht,hs⟩ := exists_unwrapped_translate hb hi q
   refine Fintype.sum_equiv T _ _ fun x ↦ ?_
   have he (u : 𝕍) (hu : ∀ μ, (q μ).val + (u μ).val + n ≤ L) :
-      Block.average n (q+u) (signR ∘ x) = Block.average n u (signR ∘ T x) := by
+      Block.average n (q+u) (sgn ∘ x) = Block.average n u (sgn ∘ T x) := by
     unfold Block.average
     congr 1
     refine sum_congr rfl fun j hj ↦ sum_congr rfl fun k hk ↦ ?_

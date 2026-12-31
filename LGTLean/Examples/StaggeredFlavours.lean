@@ -391,7 +391,7 @@ theorem exists_physicalThermalState_flavours (hT : IsColourBasis T) :
   have hbd := isBoundedLatticeMatter_flavours (F := F) (V := Fin d → ZMod L)
     (D := specialUnitaryHom n) specialUnitaryHom_mem
     (a := fun _ : (Fin d → ZMod L) × Fin d ↦ Fintype.card F * (g ^ 2 / 2))
-    (β := fun _ : (Fin d → ZMod L) × LatticePlane d ↦
+    (β := fun _ : (Fin d → ZMod L) × Plane d ↦
       -(1 / (2 * (g : ℂ) ^ 2 * Fintype.card F))) (fun _ ↦ le_rfl)
     (fun _ ↦ le_rfl) (fun _ ↦ (norm_magnetic_coupling_flavours F g).trans (le_max_left _ t₀))
     (fun e ↦ (ht e).trans (le_max_right _ _)) hm₁ hm K

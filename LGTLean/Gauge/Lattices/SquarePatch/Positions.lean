@@ -5,7 +5,7 @@ Authors: LGTLean contributors
 -/
 import Mathlib.Data.ZMod.Basic
 import LGTLean.Gauge.RegionalPaths
-import LGTLean.Gauge.Lattices.SquareTorus
+import LGTLean.Gauge.Lattices.SquareTorusBox
 
 /-!
 # Coordinates in a translated square
@@ -15,6 +15,7 @@ the opposite sides. A pitch of `4 * s + 1` includes space to separate
 different patches. Coordinates count forward from the corner.
 -/
 
+open LGT.SquareTorus (pos)
 open Finset
 
 noncomputable section
@@ -26,9 +27,6 @@ variable {L s r i j m n w : ℕ} [NeZero L] {u v : ZMod L × ZMod L}
 
 local notation "𝒱" => ZMod L × ZMod L
 local notation "ℰ" => (ZMod L × ZMod L) × Bool
-
-/-- Coordinates and their inverse in a square based at `o`. -/
-def pos (o : 𝒱) (i j : ℕ) : 𝒱 := (o.1 + i, o.2 + j)
 
 /-- First local coordinate. -/
 def col (o v : 𝒱) : ℕ := ZMod.val (v.1 - o.1)

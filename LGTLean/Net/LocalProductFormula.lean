@@ -60,6 +60,8 @@ open scoped Topology
 
 noncomputable section
 
+attribute [local instance 100] LieRing.ofAssociativeRing
+
 namespace ManyBody
 
 variable {𝒜 : Type*} [CStarAlgebra 𝒜]

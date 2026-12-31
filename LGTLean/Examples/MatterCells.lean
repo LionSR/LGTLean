@@ -30,6 +30,7 @@ kinds of good cells (`LGT.MatterCells.Kind`), by the variables that do not chang
 This is section 4 of `docs/conjectures/large_group_two_fields.md`.
 -/
 
+open LGT.SquareTorus (plaquetteLinks)
 open Finset Function
 
 set_option linter.unusedDecidableInType false
@@ -64,14 +65,14 @@ def corners (p : ZMod L × ZMod L) : Finset (ZMod L × ZMod L) :=
   {p, (p.1 + 1, p.2), (p.1 + 1, p.2 + 1), (p.1, p.2 + 1)}
 
 /-- The links of a plaquette as variables. -/
-def links (p : ZMod L × ZMod L) : Finset (Var L) := (sideSet p).map Embedding.inl
+def links (p : ZMod L × ZMod L) : Finset (Var L) := (plaquetteLinks p).map Embedding.inl
 
 /-- The variables of a cell. -/
 def var (p : ZMod L × ZMod L) : Finset (Var L) := links p ∪ (corners p).map Embedding.inr
 
 /-- The constraints of a cell. -/
 def con (p : ZMod L × ZMod L) : Finset (Con L) :=
-  insert (.inl p) ((sideSet p).map Embedding.inr)
+  insert (.inl p) ((plaquetteLinks p).map Embedding.inr)
 
 /-- The variables of a constraint. -/
 def bd : Con L → Finset (Var L)
@@ -87,12 +88,12 @@ def Sat : Con L → (Var L → G) → Prop
 def Kind (p : ZMod L × ZMod L) (O : Finset (Var L)) : Prop := O = ∅ ∨ O = links p ∨ O = var p
 
 theorem inl_mem_links {p : ZMod L × ZMod L} {e : (ZMod L × ZMod L) × Bool} :
-    (.inl e : Var L) ∈ links p ↔ e ∈ sideSet p := by simp [links]
+    (.inl e : Var L) ∈ links p ↔ e ∈ plaquetteLinks p := by simp [links]
 
 theorem inr_notMem_links {p v : ZMod L × ZMod L} : (.inr v : Var L) ∉ links p := by simp [links]
 
 theorem inl_mem_var {p : ZMod L × ZMod L} {e : (ZMod L × ZMod L) × Bool} :
-    (.inl e : Var L) ∈ var p ↔ e ∈ sideSet p := by simp [var, links]
+    (.inl e : Var L) ∈ var p ↔ e ∈ plaquetteLinks p := by simp [var, links]
 
 theorem inr_mem_var {p v : ZMod L × ZMod L} : (.inr v : Var L) ∈ var p ↔ v ∈ corners p := by
   simp [var, links]
@@ -101,7 +102,7 @@ theorem mem_corners {p v : ZMod L × ZMod L} : v ∈ corners p ↔
     v = p ∨ v = (p.1 + 1, p.2) ∨ v = (p.1 + 1, p.2 + 1) ∨ v = (p.1, p.2 + 1) := by simp [corners]
 
 theorem ends_mem_corners {p : ZMod L × ZMod L} {e : (ZMod L × ZMod L) × Bool}
-    (he : e ∈ sideSet p) : e.1 ∈ corners p ∧ target e ∈ corners p := by
+    (he : e ∈ plaquetteLinks p) : e.1 ∈ corners p ∧ target e ∈ corners p := by
   rw [mem_corners, mem_corners]
   rcases mem_sideSet.1 he with rfl | rfl | rfl | rfl <;> simp [target]
 
@@ -110,7 +111,7 @@ theorem bd_subset_var (p : ZMod L × ZMod L) : ∀ c ∈ con p, bd c ⊆ var p :
   · have h1 : p' = p := by simpa [con] using hc
     subst h1
     exact subset_union_left
-  · have h1 : e ∈ sideSet p := by simpa [con] using hc
+  · have h1 : e ∈ plaquetteLinks p := by simpa [con] using hc
     have h2 := ends_mem_corners h1
     intro x hx
     simp only [bd, mem_insert, mem_singleton] at hx
@@ -190,14 +191,14 @@ open scoped Classical in
 theorem card_con_le (x : Var (2 * ℓ)) : #(univ.filter fun c : Con (2 * ℓ) ↦ x ∈ bd c) ≤ 4 := by
   rcases x with e | v
   · have h1 : (univ.filter fun c : Con (2 * ℓ) ↦ (.inl e : Var (2 * ℓ)) ∈ bd c) ⊆
-        ((univ.filter fun p ↦ e ∈ sideSet p).map Embedding.inl) ∪ {.inr e} := fun c hc ↦ by
+        ((univ.filter fun p ↦ e ∈ plaquetteLinks p).map Embedding.inl) ∪ {.inr e} := fun c hc ↦ by
       have h2 := (mem_filter.1 hc).2
       rcases c with p | e'
       · exact mem_union_left _ (mem_map.2 ⟨p, mem_filter.2 ⟨mem_univ _, inl_mem_links.1 h2⟩, rfl⟩)
       · have : e = e' := by simpa [bd] using h2
         subst this
         exact mem_union_right _ (mem_singleton_self _)
-    have h2 : #(univ.filter fun p ↦ e ∈ sideSet p) ≤ 2 := by convert card_plaqs_at_le e
+    have h2 : #(univ.filter fun p ↦ e ∈ plaquetteLinks p) ≤ 2 := by convert card_plaqs_at_le e
     have h3 := (card_le_card h1).trans (card_union_le _ _)
     rw [card_map, card_singleton] at h3
     omega
@@ -360,7 +361,8 @@ theorem share_le [NeZero L] {β η A B Λ w : ℝ} (hβ : 1 ≤ β) (hη : 1 ≤
     fun e he ↦ by
       have h := hS (.inr e) he
       exact ⟨h (by simp [bd]), h (by simp [bd]), h (by simp [bd])⟩
-  have hfl : Flat p (fun e ↦ U (.inl e)) → ∀ e ∈ sideSet p, (.inl e : Var L) ∈ S := fun h e he ↦
+  have hfl : Flat p (fun e ↦ U (.inl e)) → ∀ e ∈ plaquetteLinks p, (.inl e : Var L) ∈ S := fun h e
+      he ↦
     hS (.inl p) h (inl_mem_links.2 he)
   have ha1 := ha (p, false)
   have ha2 := ha ((p.1 + 1, p.2), true)
@@ -422,9 +424,10 @@ theorem share_le [NeZero L] {β η A B Λ w : ℝ} (hβ : 1 ≤ β) (hη : 1 ≤
     have := hmono fun h ↦ (ha4 h).1
     omega
   -- all links are of the ordered type
-  have hi4' : (∀ e ∈ sideSet p, (.inl e : Var L) ∈ S) → i = 4 := fun h ↦ by
-    simp [hi, h (p, false) (by simp [sideSet]), h ((p.1 + 1, p.2), true) (by simp [sideSet]),
-      h ((p.1, p.2 + 1), false) (by simp [sideSet]), h (p, true) (by simp [sideSet])]
+  have hi4' : (∀ e ∈ plaquetteLinks p, (.inl e : Var L) ∈ S) → i = 4 := fun h ↦ by
+    simp [hi, h (p, false) (by simp [plaquetteLinks]), h ((p.1 + 1, p.2), true) (by simp
+        [plaquetteLinks]),
+      h ((p.1, p.2 + 1), false) (by simp [plaquetteLinks]), h (p, true) (by simp [plaquetteLinks])]
   set f := if Flat p (fun e ↦ U (.inl e)) then 1 else 0 with hf
   have e4 : (if Flat p (fun e ↦ U (.inl e)) then β else 1) ^ 4 = β ^ (4 * f) := by
     rw [hf]
@@ -453,7 +456,7 @@ theorem share_le [NeZero L] {β η A B Λ w : ℝ} (hβ : 1 ≤ β) (hη : 1 ≤
   have hvert : ∀ v ∈ corners p, ∀ Q : ZMod L × ZMod L → Prop, Q p → Q (p.1 + 1, p.2) →
       Q (p.1 + 1, p.2 + 1) → Q (p.1, p.2 + 1) → Q v := fun v hv Q q1 q2 q3 q4 ↦ by
     rcases mem_corners.1 hv with rfl | rfl | rfl | rfl <;> assumption
-  have hlink : ∀ e ∈ sideSet p, ∀ Q : (ZMod L × ZMod L) × Bool → Prop, Q (p, false) →
+  have hlink : ∀ e ∈ plaquetteLinks p, ∀ Q : (ZMod L × ZMod L) × Bool → Prop, Q (p, false) →
       Q ((p.1 + 1, p.2), true) → Q ((p.1, p.2 + 1), false) → Q (p, true) → Q e :=
     fun e he Q q1 q2 q3 q4 ↦ by
       rcases mem_sideSet.1 he with rfl | rfl | rfl | rfl <;> assumption
@@ -476,14 +479,14 @@ theorem share_le [NeZero L] {β η A B Λ w : ℝ} (hβ : 1 ≤ β) (hη : 1 ≤
         · have h8 : p' = p := by simpa [con] using hc'
           subst h8
           exact h7 h
-        · have h8 : e ∈ sideSet p := by simpa [con] using hc'
+        · have h8 : e ∈ plaquetteLinks p := by simpa [con] using hc'
           exact hv0 _ (ends_mem_corners h8).1 (h6 (by simp [bd]))
     · -- confinement
       have hi0 : i = 0 := by
         have h6 : f = 0 := by rw [hf, ite_eq_right h]
         have := hno1 h6
         omega
-      have hl0 : ∀ e ∈ sideSet p, (.inl e : Var L) ∉ S := fun e he ↦ by
+      have hl0 : ∀ e ∈ plaquetteLinks p, (.inl e : Var L) ∉ S := fun e he ↦ by
         have h6 : ∀ {P : Prop} [Decidable P], (decide P).toNat = 0 → ¬ P := fun {P} _ h ↦ by
           simpa using h
         exact hlink e he (fun e ↦ (.inl e : Var L) ∉ S) (h6 (by omega)) (h6 (by omega))
@@ -497,11 +500,12 @@ theorem share_le [NeZero L] {β η A B Λ w : ℝ} (hβ : 1 ≤ β) (hη : 1 ≤
       · rcases c' with p' | e
         · have h8 : p' = p := by simpa [con] using hc'
           subst h8
-          exact hl0 (p', false) (by simp [sideSet]) (h6 (inl_mem_links.2 (by simp [sideSet])))
-        · have h8 : e ∈ sideSet p := by simpa [con] using hc'
+          exact hl0 (p', false) (by simp [plaquetteLinks]) (h6 (inl_mem_links.2 (by simp
+              [plaquetteLinks])))
+        · have h8 : e ∈ plaquetteLinks p := by simpa [con] using hc'
           exact hv0 _ (ends_mem_corners h8).1 (h6 (by simp [bd]))
   · -- the Higgs phase
-    have hal : ∀ e ∈ sideSet p, Aligned e U := fun e he ↦
+    have hal : ∀ e ∈ plaquetteLinks p, Aligned e U := fun e he ↦
       hlink e he (fun e ↦ Aligned e U) l1 l2 l3 l4
     have hv1 : ∀ v ∈ corners p, (.inr v : Var L) ∈ S := fun v hv ↦
       hvert v hv (fun v ↦ (.inr v : Var L) ∈ S) v1 v2 v3 v4

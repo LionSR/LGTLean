@@ -544,6 +544,10 @@ def boxCenter (R m : ℕ) : BoxVertex (boxSides R m)
       change R * (m + 1) < 2 * R * (m + 1) + 1
       nlinarith [Nat.zero_le (R * (m + 1))]⟩
 
+/-- The corner of the box around the vertex `v` at the time `z`. -/
+def boxOrigin (R m : ℕ) (v : ZMod L × ZMod L) (z : Fin (n + 1)) : TorusVertex (timeSides L n) :=
+  fun j ↦ atTime v z j - ((boxCenter R m j : ℕ) : ZMod _)
+
 /-- The link in space in the middle of the box. -/
 def centerLink {R : ℕ} (hR : 0 < R) (m : ℕ) (d : Bool) : BoxLink (boxSides R m) :=
   ⟨(boxCenter R m, linkDirection d), by

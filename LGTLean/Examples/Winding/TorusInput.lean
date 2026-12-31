@@ -18,6 +18,7 @@ periodic potentials. No regularity of the ground energy in either
 coupling is needed.
 -/
 
+open LGT.GroupElement (sgn)
 open Matrix Finset
 
 noncomputable section
@@ -74,7 +75,7 @@ theorem card_negative_torusSign (s : Fin 2 → ℤˣ) :
 
 theorem abs_potential_sub_le (s : Fin 2 → ℤˣ) {a : ℝ} (ha : 0 ≤ a) (x : 𝒮) :
     |isingPotential (fun _ ↦ 1) a x - isingPotential (torusSign s) a x| ≤ 4 * a * L := by
-  let f (e : ℰ) := signR (x (torusSrc e)) * signR (x (torusDst e))
+  let f (e : ℰ) := sgn (x (torusSrc e)) * sgn (x (torusDst e))
   have h (e : ℰ) :
       |(1 - sgnR (torusSign s e) * f e) - (1 - sgnR 1 * f e)| ≤
         if torusSign s e = -1 then (2 : ℝ) else 0 := by
@@ -100,15 +101,15 @@ theorem abs_potential_sub_le (s : Fin 2 → ℤˣ) {a : ℝ} (ha : 0 ≤ a) (x :
     (by linarith only [mul_le_mul_of_nonneg_left hc ha])
 
 private theorem score_eval (a b : ℝ) (ψ : 𝒮 → ℝ) :
-    score torusSrc torusDst signR τ a b ψ 0 =
+    score torusSrc torusDst sgn τ a b ψ 0 =
       (∑ x, ψ x * (twistedMatrix (fun _ ↦ 1) a b *ᵥ ψ) x) +
         b * Fintype.card (𝕍) * ∑ x, ψ x ^ 2 := by
   have h (x : 𝒮) :
-      a / 2 * ∑ e : ℰ, (signR (x (torusSrc e)) - signR (x (torusDst e))) ^ 2 =
+      a / 2 * ∑ e : ℰ, (sgn (x (torusSrc e)) - sgn (x (torusDst e))) ^ 2 =
         -isingPotential (fun _ ↦ 1) a x := by
     rw [isingPotential,neg_neg,mul_sum,mul_sum]
     refine sum_congr rfl fun e _ ↦ ?_
-    change _ = a * (1 - sgnR 1 * (signR (x (torusSrc e)) * signR (x (torusDst e))))
+    change _ = a * (1 - sgnR 1 * (sgn (x (torusSrc e)) * sgn (x (torusDst e))))
     rcases signR_eq (x (torusSrc e)) with h | h <;>
       rcases signR_eq (x (torusDst e)) with h' | h' <;> norm_num [h,h',sgnR] <;> ring
   unfold score flipScore bondCost
@@ -134,13 +135,13 @@ volume term. -/
 theorem signed_score_deficit (s : Fin 2 → ℤˣ) {a b : ℝ} (ha : 0 ≤ a)
     {i : 𝒮} (hi : ∀ j, (isHermitian_twistedMatrix (l := L) (torusSign s) a b).eigenvalues j ≤
       (isHermitian_twistedMatrix (torusSign s) a b).eigenvalues i) :
-    ∃ B, (∀ φ : 𝒮 → ℝ, score torusSrc torusDst signR τ a b φ 0 ≤ B * ∑ x, φ x ^ 2) ∧
-      B - score torusSrc torusDst signR τ a b
+    ∃ B, (∀ φ : 𝒮 → ℝ, score torusSrc torusDst sgn τ a b φ 0 ≤ B * ∑ x, φ x ^ 2) ∧
+      B - score torusSrc torusDst sgn τ a b
         ((isHermitian_twistedMatrix (torusSign s) a b).eigenfunction i) 0 ≤ 8 * a * L := by
   let M := twistedMatrix (l := L) (torusSign s) a b
   have hM : M.IsHermitian := isHermitian_twistedMatrix _ _ _
   have hc (φ : 𝒮 → ℝ) :
-      |score torusSrc torusDst signR τ a b φ 0 -
+      |score torusSrc torusDst sgn τ a b φ 0 -
         ((∑ x, φ x * (M *ᵥ φ) x) + b * Fintype.card (𝕍) * ∑ x, φ x ^ 2)| ≤
         4 * a * L * ∑ x, φ x ^ 2 := by
     rw [score_eval,add_sub_add_right_eq_sub, ← sum_sub_distrib,mul_sum]

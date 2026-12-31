@@ -76,7 +76,7 @@ variable {G : Type*} [Group G] {n : Type*} [Fintype n] [DecidableEq n] {L d : �
 omit [NeZero L] in
 /-- The reference configuration of a sector is flat. -/
 theorem holonomy_hypercubicPlaquettes_tupleConfig (w : Fin d → ℤˣ) :
-    ∀ p, (hypercubicPlaquettes L d p).2.holonomy (tupleConfig w) = 1 :=
+    ∀ p, (hypercubicSquares L d p).2.holonomy (tupleConfig w) = 1 :=
   isFlat_tupleConfig fun _ _ ↦ Commute.all _ _
 
 /-- The cycle in the direction `μ` has holonomy `w_μ` in the sector `w`. -/
@@ -91,12 +91,12 @@ strings of `Z` around the `d` coordinate cycles, satisfies `(∏_{ℓ ∈ p} Z_�
 every closed path `p`, with `c(p)` the holonomy of the reference configuration of `w`. Source:
 arXiv:1805.05347, lines 399–403 and 446, for `d = 2`, and line 457. -/
 theorem tmul_zString_mul_of_hypercubicSector (w : Fin d → ℤˣ) {Ψ : 𝒜 ⊗[ℂ] Q}
-    (hplaq : ∀ p, (1 ⊗ₜ zString q (hypercubicPlaquettes L d p).2) * Ψ = Ψ)
+    (hplaq : ∀ p, (1 ⊗ₜ zString q (hypercubicSquares L d p).2) * Ψ = Ψ)
     (hw : ∀ μ, (1 ⊗ₜ zString q (coordinateLoop (L := L) μ)) * Ψ = sgn (w μ) • Ψ)
     {x : Fin d → ZMod L} (p : (hypercubicTorus L d).Path x x) :
     (1 ⊗ₜ zString q p) * Ψ = sgn (p.holonomy (tupleConfig w)) • Ψ := by
   refine tmul_zString_mul_of_generates q hq
-    (Sum.elim (hypercubicPlaquettes L d) fun μ ↦ ⟨0, coordinateLoop μ⟩) (tupleConfig w) ?_ ?_ p
+    (Sum.elim (hypercubicSquares L d) fun μ ↦ ⟨0, coordinateLoop μ⟩) (tupleConfig w) ?_ ?_ p
   · intro z hz y r
     refine holonomy_eq_of_hypercubicWinding_eq
       (fun p ↦ (hz (.inl p)).trans (holonomy_hypercubicPlaquettes_tupleConfig w p))
@@ -124,7 +124,7 @@ theorem isometry_z2Average_hypercubicSector (w : Fin d → ℤˣ) :
 and line 457. -/
 theorem z2Average_mul_tmul_zConfigProj_mul_hypercubic (w : Fin d → ℤˣ) {Ψ : 𝒜 ⊗[ℂ] Q}
     (hG : ∀ s, (GS.z2Gauge hJW q hq s : 𝒜 ⊗[ℂ] Q) * Ψ = Ψ)
-    (hplaq : ∀ p, (1 ⊗ₜ zString q (hypercubicPlaquettes L d p).2) * Ψ = Ψ)
+    (hplaq : ∀ p, (1 ⊗ₜ zString q (hypercubicSquares L d p).2) * Ψ = Ψ)
     (hw : ∀ μ, (1 ⊗ₜ zString q (coordinateLoop (L := L) μ)) * Ψ = sgn (w μ) • Ψ) :
     GS.z2Average hJW q hq ∅ * (1 ⊗ₜ zConfigProj q hq (tupleConfig w)) * Ψ = (2 : ℂ) • Ψ :=
   GS.z2Average_mul_tmul_zConfigProj_mul hJW q hq hypercubicTorus_connected _ hG
@@ -134,7 +134,7 @@ theorem z2Average_mul_tmul_zConfigProj_mul_hypercubic (w : Fin d → ℤˣ) {Ψ 
 plaquette, and the string of `Z` around the cycle in the direction `μ` acts on it by `w_μ`.
 Source: arXiv:1805.05347, lines 399–403 and 446, for `d = 2`, and line 457. -/
 theorem tmul_zString_mul_z2Average_mul_tmul_hypercubicSector (w : Fin d → ℤˣ) :
-    (∀ p, (1 ⊗ₜ zString q (hypercubicPlaquettes L d p).2) *
+    (∀ p, (1 ⊗ₜ zString q (hypercubicSquares L d p).2) *
         (GS.z2Average hJW q hq ∅ * (1 ⊗ₜ zConfigProj q hq (tupleConfig w))) =
       GS.z2Average hJW q hq ∅ * (1 ⊗ₜ zConfigProj q hq (tupleConfig w))) ∧
     ∀ μ, (1 ⊗ₜ zString q (coordinateLoop (L := L) μ)) *
@@ -208,7 +208,7 @@ same laws. Source: arXiv:1805.05347, line 446, for `d = 2`: "the whole space has
 line 457. -/
 theorem eq_sum_hypercubicSectors {Ψ : 𝒜 ⊗[ℂ] Q}
     (hG : ∀ s, (GS.z2Gauge hJW q hq s : 𝒜 ⊗[ℂ] Q) * Ψ = Ψ)
-    (hplaq : ∀ p, (1 ⊗ₜ zString q (hypercubicPlaquettes L d p).2) * Ψ = Ψ) :
+    (hplaq : ∀ p, (1 ⊗ₜ zString q (hypercubicSquares L d p).2) * Ψ = Ψ) :
     Ψ = ∑ w : Fin d → ℤˣ, (2⁻¹ : ℂ) • (GS.z2Average hJW q hq ∅ *
       (1 ⊗ₜ zConfigProj q hq (tupleConfig w)) * (hypercubicWindingProj q hq w * Ψ)) := by
   have hw (w : Fin d → ℤˣ) : GS.z2Average hJW q hq ∅ *

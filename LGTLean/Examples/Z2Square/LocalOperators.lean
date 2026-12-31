@@ -71,11 +71,11 @@ theorem linkFun_linkX_prod (l : List ((ZMod L × ZMod L) × Bool)) (φ : 𝓗) (
   induction l generalizing g with
   | nil => simp
   | cons e l ih =>
-    have h1 : (ProductVacuum.flipSign {e} : 𝒞) = Pi.mulSingle e (-1) := funext fun e' ↦ by
+    have h1 : (Matrix.signOn {e} : 𝒞) = Pi.mulSingle e (-1) := funext fun e' ↦ by
       by_cases h : e' = e
       · subst h
-        simp [ProductVacuum.flipSign]
-      · simp [ProductVacuum.flipSign, h]
+        simp [Matrix.signOn]
+      · simp [Matrix.signOn, h]
     rw [List.map_cons, List.prod_cons, mul_apply_eq_comp, linkX, linkFun_flip, ih, List.map_cons,
       List.prod_cons, h1, mul_assoc]
 

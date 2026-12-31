@@ -48,7 +48,7 @@ two positive site weights. -/
 theorem one_bond (ht : 0 ≤ t) (ht1 : t < 1)
     (hφ : ∀ i x, 0 < φ i x) :
     fieldCovariance (fun _ : Unit ↦ true) (fun _ ↦ false) (fun _ ↦ t) φ
-      (fun σ ↦ val (σ true)) (fun σ ↦ val (σ false)) =
+      (fun σ ↦ sgnR (σ true)) (fun σ ↦ sgnR (σ false)) =
         16 * t * φ true 1 * φ true (-1) * φ false 1 * φ false (-1) / Z ^ 2 := by
   have hz : 0 < Z := sum_pos (fun σ _ ↦ fieldWeight_pos (fun _ ↦ ht)
     (fun _ ↦ ht1) hφ σ) univ_nonempty
@@ -66,7 +66,7 @@ The failure persists in arbitrary finite fields, including those induced
 by fixed plus neighbours. See `docs/paper-gaps/dgr18_singletons.tex`. -/
 theorem singleton_violation (ht : 0 < t) (ht1 : t < 1) (hφ : ∀ i x, 0 < φ i x) :
     let c := fieldCovariance (fun _ : Unit ↦ true) (fun _ ↦ false) (fun _ ↦ t) φ
-      (fun σ ↦ val (σ true)) (fun σ ↦ val (σ false))
+      (fun σ ↦ sgnR (σ true)) (fun σ ↦ sgnR (σ false))
     c / 4 < c := by
   dsimp only
   rw [one_bond ht.le ht1 hφ]

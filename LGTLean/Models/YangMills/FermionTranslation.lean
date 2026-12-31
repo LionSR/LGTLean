@@ -35,6 +35,8 @@ open scoped Matrix TensorProduct InnerProductSpace lp
 
 noncomputable section
 
+open LGT.YangMills.MatterSites (fermionSites)
+
 namespace LGT
 
 /-- **The order carried along by a permutation** `σ`: the vertex `σ v` has the rank of `v`. -/

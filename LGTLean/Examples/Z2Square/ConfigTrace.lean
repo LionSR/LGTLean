@@ -27,6 +27,7 @@ of the sum over all gauge transformations (`LGT.Z2.sectorKernel_mul_transpose`),
 configuration is determined up to a gauge transformation by `Φ` and `w`.
 -/
 
+open LGT.GroupElement (sgn)
 open Finset Matrix
 open scoped Matrix.Norms.Operator
 
@@ -208,10 +209,10 @@ theorem isHermitian_sectorMatrix (κ b : ℝ) : (sectorMatrix (L := L) κ b).IsH
 
 theorem sectorKernel_flip (g : 𝒞) (e : (ZMod L × ZMod L) × Bool) (U : (Fin 2 → ZMod L) → ℤ₂)
     (s : ℤˣ × ℤˣ) : sectorKernel (g * Pi.mulSingle e (-1)) (U, s) =
-      sgnR (torusSign ![s.2, s.1] (dualLink e)) * (signR (U (dualLink e).1) *
-        signR (U ((dualLink e).1 + Pi.single (dualLink e).2 1))) * sectorKernel g (U, s) := by
+      sgnR (torusSign ![s.2, s.1] (dualLink e)) * (sgn (U (dualLink e).1) *
+        sgn (U ((dualLink e).1 + Pi.single (dualLink e).2 1))) * sectorKernel g (U, s) := by
   have h1 : sgnR (spinCharacter U (bondSign (squareTorus L) (squareTorusPlaquettes L) e)) =
-      signR (U (dualLink e).1) * signR (U ((dualLink e).1 + Pi.single (dualLink e).2 1)) := by
+      sgn (U (dualLink e).1) * sgn (U ((dualLink e).1 + Pi.single (dualLink e).2 1)) := by
     have h := spinCharacter_bondSign U e
     rw [sgnR]
     exact_mod_cast h
@@ -254,8 +255,8 @@ theorem configMatrix_mul_sectorKernel (κ b : ℝ) :
   simp only [sum_ite_eq', mem_univ, ite_true, sectorKernel_flip]
   have h2 : isingPotential (torusSign (l := L) ![s.2, s.1]) κ U =
       -(κ * ∑ e : (ZMod L × ZMod L) × Bool, (1 - sgnR (torusSign ![s.2, s.1] (dualLink e)) *
-        (signR (U (dualLink e).1) *
-          signR (U ((dualLink e).1 + Pi.single (dualLink e).2 1))))) := by
+        (sgn (U (dualLink e).1) *
+          sgn (U ((dualLink e).1 + Pi.single (dualLink e).2 1))))) := by
     rw [isingPotential, ← Equiv.sum_comp (dualLinkEquiv (L := L))]
     rfl
   have h3 : (Fintype.card (ZMod L × ZMod L) : ℝ) = L ^ 2 := by

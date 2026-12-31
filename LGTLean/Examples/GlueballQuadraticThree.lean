@@ -42,7 +42,7 @@ open scoped TensorProduct
 /-- The physical band, its exact lowest branch and a common matching
 for the absolute and relative estimates on all its eigenvalues. -/
 structure IsGlueballEdgeThree (a β g δ η : ℝ) (σ : Set ℂ)
-    (M : (Fin D → ℂ) → Matrix (Directions D × Bool) (Directions D × Bool) ℂ)
+    (M : (Fin D → ℂ) → Matrix (Plane D × Bool) (Plane D × Bool) ℂ)
     (E : (Fin D → ℝ) → ℝ) : Prop where
   physical : IsGlueballSpectrumThree a β g δ σ M
   dispersion : IsQuadraticBand M E (weightThree a β) η
@@ -60,7 +60,7 @@ structure IsGlueballEdgeThree (a β g δ η : ℝ) (σ : Set ℂ)
 namespace IsGlueballEdgeThree
 
 variable {a β g δ η : ℝ} {σ : Set ℂ}
-  {M : (Fin D → ℂ) → Matrix (Directions D × Bool) (Directions D × Bool) ℂ}
+  {M : (Fin D → ℂ) → Matrix (Plane D × Bool) (Plane D × Bool) ℂ}
   {E : (Fin D → ℝ) → ℝ} (h : IsGlueballEdgeThree a β g δ η σ M E)
 
 include h
@@ -137,7 +137,7 @@ theorem exists_glueball_quadratic_three (hD : 2 ≤ D) :
       ∀ {a β : ℝ}, 0 < a → β < 0 → |β| ≤ x₀ * a →
         ∃ (hs : IsUniformStrongCoupling (Fintype.card (Fin 3)) D (fundamentalCasimir (Fin 3))
             a (β : ℂ) (1 / 2))
-          (M : (Fin D → ℂ) → Matrix (Directions D × Bool) (Directions D × Bool) ℂ)
+          (M : (Fin D → ℂ) → Matrix (Plane D × Bool) (Plane D × Bool) ℂ)
           (E : (Fin D → ℝ) → ℝ),
           hb.IsInfiniteBlochMatrix Prod.fst Prod.snd β a |β| K g (blochConstant K D) M ∧
           IsGlueballEdgeThree a β g (absoluteConstantThree D K * (|β| ^ 3 / a ^ 2))
@@ -146,7 +146,7 @@ theorem exists_glueball_quadratic_three (hD : 2 ≤ D) :
   classical
   obtain ⟨b, C, o, hb, hR, x₀, K, g, hx₀, hK, hg, H⟩ :=
     exists_glueball_dispersion_three μ R hT D
-  have hQ : Nonempty (Directions D) :=
+  have hQ : Nonempty (Plane D) :=
     ⟨⟨(⟨0, by omega⟩, ⟨1, by omega⟩), Fin.mk_lt_mk.mpr zero_lt_one⟩⟩
   have hd : 0 < (D : ℝ) := by exact_mod_cast (by omega : 0 < D)
   have hC := relativeConstantThree_pos hD hK

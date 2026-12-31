@@ -196,10 +196,6 @@ theorem boxSides_le (hRL : 2 * R + 1 ≤ L) (hRT : 2 * R + 1 ≤ 2 * T) (j : Fin
       omega
     omega
 
-/-- The corner of the box around the vertex `v` at the time `z`. -/
-def boxOrigin (R m : ℕ) (v : ZMod L × ZMod L) (z : Fin (n + 1)) : TorusVertex (timeSides L n) :=
-  fun j ↦ atTime v z j - ((boxCenter R m j : ℕ) : ZMod _)
-
 /-- The boxes around a vertex at the times `0` and `T` are disjoint. -/
 theorem place_ne_place (hT : 0 < T) (hRT : 2 * R < T) (v v' : ZMod L × ZMod L)
     (x y : BoxVertex (boxSides R m)) :

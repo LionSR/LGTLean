@@ -172,8 +172,8 @@ theorem frame_axis {B : ℝ}
       ‖∑ p, φ p • g' p‖ ^ 2 ≤ B * ∑ p, ‖φ p‖ ^ 2) {σ : Equiv.Perm (Fin D)} {z : ℂ} (hz : z ≠ 0)
     (h1 : ∀ p, relabelL2 (axisLinks L σ) (g' p) = z • g' (axisPlaquettes L σ p))
     (h2 : ∀ p, relabelL2 (axisLinks L σ) (y p) = z • y (axisPlaquettes L σ p))
-    {N : Matrix (Directions D) (Directions D) ℂ}
-    (hN : ∀ q', ∑ x, y (x, q') = ∑ q, N q q' • ∑ x, g' (x, q)) (q q' : Directions D) :
+    {N : Matrix (Plane D) (Plane D) ℂ}
+    (hN : ∀ q', ∑ x, y (x, q') = ∑ q, N q q' • ∑ x, g' (x, q)) (q q' : Plane D) :
     N (axisDirections σ q) (axisDirections σ q') = N q q' := by
   have h3 : ∀ f : PlaquetteIndex L D → ConfigL2 ((Fin D → ZMod L) × Fin D) κ,
       (∀ p, relabelL2 (axisLinks L σ) (f p) = z • f (axisPlaquettes L σ p)) → ∀ q,

@@ -167,7 +167,7 @@ theorem hamiltonian_eq_sum (a b J h : ℝ) :
   simp only [Fintype.sum_sum_type, term, fieldTerm, sum_add_distrib, ← smul_sum]
   unfold torusTwoFieldHamiltonian twoFieldHamiltonian waveHamiltonian
   change _ = _ + (_ + _)
-  simp only [torusPlaquettes, Module.End.one_eq_id]
+  simp only [squareTorusPlaquettes, Module.End.one_eq_id]
   abel
 
 theorem isSymmetric_term (a b J h : ℝ) (i : Term L) : (term (G := G) a b J h i).IsSymmetric := by

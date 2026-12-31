@@ -277,7 +277,8 @@ theorem norm_cut_sq (B : Set X) (ψ : ℓ²(X, ℂ)) :
     simp
 
 /-- The cutoff is symmetric. -/
-theorem inner_cut_left (B : Set X) (u v : ℓ²(X, ℂ)) : ⟪cut B u, v⟫_ℂ = ⟪u, cut B v⟫_ℂ := by
+theorem inner_cut_left (B : Set X) (u v : ℓ²(X, ℂ)) :
+    inner ℂ (cut B u) v = inner ℂ u (cut B v) := by
   rw [lp.inner_eq_tsum, lp.inner_eq_tsum]
   refine tsum_congr fun x ↦ ?_
   by_cases hx : x ∈ B

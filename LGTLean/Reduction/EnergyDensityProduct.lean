@@ -66,16 +66,6 @@ theorem kernel_extend [DecidableEq X] {A : Module.End ℂ M} {c : ℝ} (hA : IsL
     (x x' : X) : kernel (extendL2 b A) x x' = b.repr (A (b x')) x := by
   rw [kernel, ← toL2_basis b, extendL2_toL2 hA, toL2_apply]
 
-/-- The extension is additive on bounded operators. -/
-theorem extend_sum {K : Type*} (s : Finset K) {A : K → Module.End ℂ M} {c : K → ℝ}
-    (hA : ∀ k ∈ s, IsL2Bounded b (A k) (c k)) :
-    extendL2 b (∑ k ∈ s, A k) = ∑ k ∈ s, extendL2 b (A k) := by
-  refine ContinuousLinearMap.coeFn_injective ((denseRange_toL2 b).equalizer
-    (ContinuousLinearMap.continuous _) (ContinuousLinearMap.continuous _) (funext fun y ↦ ?_))
-  simp only [Function.comp_apply]
-  rw [extendL2_toL2 (IsL2Bounded.sum s hA), LinearMap.sum_apply, map_sum, _root_.sum_apply]
-  exact sum_congr rfl fun k hk ↦ (extendL2_toL2 (hA k hk) y).symm
-
 /-- **The energy is the expectation value of the Hamiltonian** on the states of finite support. -/
 theorem energy_toL2 {A : Module.End ℂ M} {c : ℝ} (hA : IsL2Bounded b A c) (d : X → ℝ) (y : M) :
     energy d (extendL2 b A) (toL2 b y) = (basisInner b y ((diagOp b d + A) y)).re := by

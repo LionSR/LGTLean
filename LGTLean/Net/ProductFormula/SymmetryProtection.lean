@@ -53,6 +53,8 @@ symmetries numerically (lines 722–852). The bounds here are not in the source.
 
 open Finset NormedSpace LGT.PeriodicAverage
 
+attribute [local instance 100] LieRing.ofAssociativeRing
+
 namespace ManyBody
 
 /-! ### Sequences that run through a list in every step -/

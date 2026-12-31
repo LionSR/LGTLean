@@ -42,7 +42,7 @@ variable {D L : ℕ} [NeZero L]
 /-- **The second order of the Hamiltonian of one glueball** at the momentum `k`, for
 `x = (2 Re β)² / a`. -/
 def secondOrderMatrix (x : ℝ) (k : Fin D → ℂ) :
-    Matrix (Directions D) (Directions D) ℂ :=
+    Matrix (Plane D) (Plane D) ℂ :=
   .of fun q q' ↦ (if q = q' then (((7 / 15 - (8 * D - 16) / 21) * x : ℝ) : ℂ) else 0) -
     ((x / 21 : ℝ) : ℂ) * ∑ κ, linkWave k κ q * linkWave (-k) κ q'
 
@@ -61,7 +61,7 @@ theorem continuous_secondOrderMatrix (x : ℝ) : Continuous (secondOrderMatrix (
 
 /-- **A lower bound of the quadratic form** of the second order at the real momenta. -/
 theorem secondOrderMatrix_form_ge (hD : 1 ≤ D) {x : ℝ} (hx : 0 ≤ x) (k : Fin D → ℝ)
-    (v : Directions D → ℂ) : (7 / 15 - (16 * D - 24) / 21) * x * ∑ q, ‖v q‖ ^ 2 ≤
+    (v : Plane D → ℂ) : (7 / 15 - (16 * D - 24) / 21) * x * ∑ q, ‖v q‖ ^ 2 ≤
       (∑ q, starRingEnd ℂ (v q) * (secondOrderMatrix x (fun μ ↦ (k μ : ℂ)) *ᵥ v) q).re := by
   set w : Fin D → ℂ := fun κ ↦ ∑ q, linkWave (fun μ ↦ (k μ : ℂ)) κ q * starRingEnd ℂ (v q) with hw
   have h1 : ∑ q, starRingEnd ℂ (v q) * (secondOrderMatrix x (fun μ ↦ (k μ : ℂ)) *ᵥ v) q =
@@ -119,7 +119,7 @@ theorem secondOrderMatrix_zero_mulVec (hD : 1 ≤ D) (x : ℝ) :
 
 /-- A bound of the matrix elements at the real momenta. -/
 theorem norm_secondOrderMatrix_le (x : ℝ) (k : Fin D → ℝ)
-    (q q' : Directions D) :
+    (q q' : Plane D) :
     ‖secondOrderMatrix x (fun μ ↦ (k μ : ℂ)) q q'‖ ≤
       |(7 / 15 - (8 * D - 16) / 21) * x| + |x / 21| * (D * 16) := by
   have h1 : ∀ (k : Fin D → ℝ) κ q, ‖linkWave (fun μ ↦ (k μ : ℂ)) κ q‖ ≤ 4 := fun k κ q ↦ by
@@ -216,7 +216,7 @@ theorem IsLinkBasis.IsGlueballBand.norm_blochMatrix_sub_second_le (hL : 3 ≤ L)
     (hθ : 0 ≤ θ) (h : hb.IsGlueballBand (fun _ ↦ β) a θ K g Ψ E Φ t lam)
     {χ : AddChar (Fin D → ZMod L) ℂ} {k : Fin D → ℂ}
     (hk : ∀ μ, χ (Pi.single μ 1) = Complex.exp (Complex.I * k μ))
-    (q q' : Directions D) :
+    (q q' : Plane D) :
     ‖(blochMatrix t k - ((E 0 + 3 * a : ℝ) : ℂ) • 1 - secondOrderMatrix ((2 * β.re) ^ 2 / a) k)
         q q'‖ ≤ K * distanceSum D (1 / 4) * (θ ^ 3 / a ^ 2) := by
   have : Fact (1 < L) := ⟨by omega⟩

@@ -120,7 +120,7 @@ end States
 
 /-- The internal indices of the glueballs of `SU(N)` in `D` dimensions: the directions of the
 plaquette, and one orientation for `N = 2`, two orientations otherwise. -/
-abbrev GlueballIndex (N D : ℕ) : Type := Directions D × Fin (if N = 2 then 1 else 2)
+abbrev GlueballIndex (N D : ℕ) : Type := Plane D × Fin (if N = 2 then 1 else 2)
 
 section Family
 
@@ -140,7 +140,7 @@ theorem exists_isCovariantBand (hN : 2 ≤ N) (hT : IsColourBasis T) {M : ℕ}
       specialUnitaryHom_mem T b (fun k ↦ C k.1) o (fundamentalCasimir (Fin N)))
     (hl : IsIrrepLabel b C l o.1 (fundamentalCasimir (Fin N)) M) (D : ℕ) :
     ∃ x₀ K g : ℝ, 0 < x₀ ∧ 0 < K ∧ 0 < g ∧
-      ∀ {L : ℕ} [NeZero L] {β : Directions D → ℂ} {a θ : ℝ} {m : ℕ},
+      ∀ {L : ℕ} [NeZero L] {β : Plane D → ℂ} {a θ : ℝ} {m : ℕ},
         5 ≤ L → 0 < a → 0 < θ → θ ≤ x₀ * a → (∀ q, ‖β q‖ ≤ θ) →
         m = Fintype.card ((Fin D → ZMod L) × GlueballIndex N D) →
         ∃ (Ψ : Fin (m + 1) → ConfigL2 ((Fin D → ZMod L) × Fin D) (Σ J, d J × d J))
@@ -197,15 +197,15 @@ theorem exists_isCovariantBand_bool (hN : 3 ≤ N) (hT : IsColourBasis T) {M : �
       specialUnitaryHom_mem T b (fun k ↦ C k.1) o (fundamentalCasimir (Fin N)))
     (hl : IsIrrepLabel b C l o.1 (fundamentalCasimir (Fin N)) M) (D : ℕ) :
     ∃ x₀ K g : ℝ, 0 < x₀ ∧ 0 < K ∧ 0 < g ∧
-      ∀ {L : ℕ} [NeZero L] {β : Directions D → ℂ} {a θ : ℝ} {m : ℕ},
+      ∀ {L : ℕ} [NeZero L] {β : Plane D → ℂ} {a θ : ℝ} {m : ℕ},
         5 ≤ L → 0 < a → 0 < θ → θ ≤ x₀ * a → (∀ q, ‖β q‖ ≤ θ) →
-        m = Fintype.card ((Fin D → ZMod L) × Directions D × Bool) →
+        m = Fintype.card ((Fin D → ZMod L) × Plane D × Bool) →
         ∃ (Ψ : Fin (m + 1) → ConfigL2 ((Fin D → ZMod L) × Fin D) (Σ J, d J × d J))
           (E : Fin (m + 1) → ℝ)
-          (Φ : (Fin D → ZMod L) × Directions D × Bool →
+          (Φ : (Fin D → ZMod L) × Plane D × Bool →
             ConfigL2 ((Fin D → ZMod L) × Fin D) (Σ J, d J × d J))
-          (t : Matrix ((Fin D → ZMod L) × Directions D × Bool)
-            ((Fin D → ZMod L) × Directions D × Bool) ℂ) (lam : (Fin D → ZMod L) → ℂ),
+          (t : Matrix ((Fin D → ZMod L) × Plane D × Bool)
+            ((Fin D → ZMod L) × Plane D × Bool) ℂ) (lam : (Fin D → ZMod L) → ℂ),
           hb.IsCovariantBand Prod.fst Prod.snd β a θ K g Ψ E Φ t lam := by
   classical
   have : NeZero N := ⟨by omega⟩
@@ -215,7 +215,7 @@ theorem exists_isCovariantBand_bool (hN : 3 ≤ N) (hT : IsColourBasis T) {M : �
     exists_fundamental_pair (by omega) μ hT hb hR
   obtain ⟨x₀, K, hx₀, hK, H⟩ := exists_covariant_glueball_basis hgapT.pos hR hb hl
     (isTrivialIrrep_of_eq_algebraMap hR hb.vacuum) hb.finite hconj hg0 hgc hgap hCA hCA'
-    hT.sum_mul_self_eq_fundamentalCasimir D (Q := Directions D × Bool) (dir := Prod.fst)
+    hT.sum_mul_self_eq_fundamentalCasimir D (Q := Plane D × Bool) (dir := Prod.fst)
     (ori := Prod.snd)
     (by
       rw [Fintype.card_prod, Fintype.card_bool]
@@ -273,7 +273,7 @@ theorem exists_glueball_dispersion {N : ℕ} (hN : 2 ≤ N)
       (o : Σ J, d J × d J) (hb : IsLinkBasis μ continuous_specialUnitaryHom
         specialUnitaryHom_mem T b (fun k ↦ C k.1) o (fundamentalCasimir (Fin N))),
       IsIrrepBasis R b ∧ ∃ x₀ K K' g : ℝ, 0 < x₀ ∧ 0 < K ∧ 0 < g ∧
-      ∀ {L : ℕ} [NeZero L] {β : Directions D → ℂ} {a θ : ℝ} {m : ℕ},
+      ∀ {L : ℕ} [NeZero L] {β : Plane D → ℂ} {a θ : ℝ} {m : ℕ},
         5 ≤ L → 0 < a → 0 < θ → θ ≤ x₀ * a → (∀ q, ‖β q‖ ≤ θ) →
         m = Fintype.card ((Fin D → ZMod L) × GlueballIndex N D) →
         ∃ (Ψ : Fin (m + 1) → ConfigL2 ((Fin D → ZMod L) × Fin D) (Σ J, d J × d J))

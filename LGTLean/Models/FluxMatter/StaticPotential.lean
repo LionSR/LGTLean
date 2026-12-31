@@ -94,37 +94,35 @@ variable {V E : Type*} [DecidableEq E] [Fintype V] [LinearOrder V] [Fintype E]
 
 /-! ### Neighbouring vertices and links -/
 
-/-- The vertex `x` and the links at `x`. -/
-def siteStar (Λ : Lattice V E) (x : V) : Finset (V ⊕ E) := ({x} : Finset V).disjSum (star Λ x)
-
 /-- Two vertices or links are neighbours if they are equal, or a link and its end, or two links with
 a common end. -/
-def Adjacent (Λ : Lattice V E) (i j : V ⊕ E) : Prop := ∃ x, i ∈ siteStar Λ x ∧ j ∈ siteStar Λ x
+def Adjacent (Λ : Lattice V E) (i j : V ⊕ E) : Prop := ∃ x, i ∈ starSupport Λ x ∧ j ∈ starSupport Λ
+    x
 
 omit [DecidableEq E] [Fintype V] in
-theorem inl_mem_siteStar {w x : V} : (.inl w : V ⊕ E) ∈ siteStar Λ x ↔ w = x := by
-  rw [siteStar, inl_mem_disjSum, mem_singleton]
+theorem inl_mem_siteStar {w x : V} : (.inl w : V ⊕ E) ∈ starSupport Λ x ↔ w = x := by
+  rw [starSupport, inl_mem_disjSum, mem_singleton]
 
 omit [DecidableEq E] [Fintype V] in
 theorem inr_mem_siteStar {e : E} {x : V} :
-    (.inr e : V ⊕ E) ∈ siteStar Λ x ↔ Λ.src e = x ∨ Λ.dst e = x := by
-  rw [siteStar, inr_mem_disjSum, star, mem_filter, and_iff_right (mem_univ e)]
+    (.inr e : V ⊕ E) ∈ starSupport Λ x ↔ Λ.src e = x ∨ Λ.dst e = x := by
+  rw [starSupport, inr_mem_disjSum, Lattice.linksAt, mem_filter, and_iff_right (mem_univ e)]
 
 omit [DecidableEq E] [Fintype V] in
 /-- **The number of neighbours.** -/
-theorem exists_card_le_of_adjacent (hz : ∀ x, (star Λ x).card ≤ z) (i : V ⊕ E) :
+theorem exists_card_le_of_adjacent (hz : ∀ x, (Λ.linksAt x).card ≤ z) (i : V ⊕ E) :
     ∃ N : Finset (V ⊕ E), N.card ≤ 2 * (z + 1) ∧ i ∈ N ∧ ∀ j, Adjacent Λ i j → j ∈ N := by
   classical
-  have h1 : ∀ x, (siteStar Λ x).card ≤ z + 1 := fun x ↦ by
-    rw [siteStar, card_disjSum, card_singleton, add_comm]
+  have h1 : ∀ x, (starSupport Λ x).card ≤ z + 1 := fun x ↦ by
+    rw [starSupport, card_disjSum, card_singleton, add_comm]
     exact Nat.add_le_add_right (hz x) 1
   cases i with
   | inl w =>
-    refine ⟨siteStar Λ w, (h1 w).trans (by omega), inl_mem_siteStar.2 rfl, ?_⟩
+    refine ⟨starSupport Λ w, (h1 w).trans (by omega), inl_mem_siteStar.2 rfl, ?_⟩
     rintro j ⟨x, h2, h3⟩
     rwa [inl_mem_siteStar.1 h2]
   | inr e =>
-    refine ⟨siteStar Λ (Λ.src e) ∪ siteStar Λ (Λ.dst e), (card_union_le _ _).trans ?_,
+    refine ⟨starSupport Λ (Λ.src e) ∪ starSupport Λ (Λ.dst e), (card_union_le _ _).trans ?_,
       mem_union_left _ (inr_mem_siteStar.2 (Or.inl rfl)), ?_⟩
     · have h2 := h1 (Λ.src e)
       have h3 := h1 (Λ.dst e)
@@ -137,7 +135,7 @@ theorem exists_card_le_of_adjacent (hz : ∀ x, (star Λ x).card ≤ z) (i : V �
 omit [DecidableEq E] [Fintype V] in
 /-- The divergence at a vertex depends on the links at the vertex. -/
 theorem divergence_congr_star {x y : E → ℤ} {w : V}
-    (h : ∀ e, (.inr e : V ⊕ E) ∈ siteStar Λ w → x e = y e) :
+    (h : ∀ e, (.inr e : V ⊕ E) ∈ starSupport Λ w → x e = y e) :
     Λ.divergence x w = Λ.divergence y w := by
   rw [Lattice.divergence, Lattice.divergence]
   congr 1 <;> refine sum_congr rfl fun e _ ↦ ?_
@@ -154,16 +152,16 @@ omit [Fintype V] in
 with the charges of the vertices at which `B` contains something excited. -/
 theorem IsExcitation.restrict_of_adjacent (hl : IsExcitation Λ s q l) {B : Finset (V ⊕ E)}
     (hB : ∀ i ∈ B, ∀ j ∉ B, Adjacent Λ i j → l i = 0 ∨ l j = 0)
-    (h1 : ∀ x, (∃ i ∈ B, i ∈ siteStar Λ x ∧ l i ≠ 0) → q' x = q x)
-    (h2 : ∀ x, (∀ i ∈ B, i ∈ siteStar Λ x → l i = 0) → q' x = 0) :
+    (h1 : ∀ x, (∃ i ∈ B, i ∈ starSupport Λ x ∧ l i ≠ 0) → q' x = q x)
+    (h2 : ∀ x, (∀ i ∈ B, i ∈ starSupport Λ x → l i = 0) → q' x = 0) :
     IsExcitation Λ s q' (restrict B l) := by
   refine ⟨fun x ↦ ?_, fun x ↦ ?_⟩
   · rw [restrict_apply]
     split_ifs
     · exact hl.1 x
     · exact Or.inl rfl
-  · by_cases h : ∃ i ∈ B, i ∈ siteStar Λ x ∧ l i ≠ 0
-    · have h3 : ∀ j ∈ siteStar Λ x, restrict B l j = l j := fun j hj ↦ by
+  · by_cases h : ∃ i ∈ B, i ∈ starSupport Λ x ∧ l i ≠ 0
+    · have h3 : ∀ j ∈ starSupport Λ x, restrict B l j = l j := fun j hj ↦ by
         rw [restrict_apply]
         by_cases h4 : j ∈ B
         · rw [ite_eq_left h4]
@@ -172,7 +170,7 @@ theorem IsExcitation.restrict_of_adjacent (hl : IsExcitation Λ s q l) {B : Fins
       rw [h3 _ (inl_mem_siteStar.2 rfl), hl.2 x, h1 x h,
         divergence_congr_star (x := fun e ↦ restrict B l (.inr e)) fun e he ↦ h3 _ he]
     · push Not at h
-      have h3 : ∀ j ∈ siteStar Λ x, restrict B l j = 0 := fun j hj ↦ by
+      have h3 : ∀ j ∈ starSupport Λ x, restrict B l j = 0 := fun j hj ↦ by
         rw [restrict_apply]
         by_cases h4 : j ∈ B
         · rw [ite_eq_left h4, h j h4 hj]
@@ -228,7 +226,8 @@ of all occupations `n` and fluxes `l` that obey Gauss' law with the static charg
 least energy with these static charges is at least `m₀ - λ Σ_x |q_x|` above the least energy with
 the static charges `s`. -/
 theorem add_le_groundEnergy_charges (hΛ : ∀ e, Λ.src e ≠ Λ.dst e)
-    (hz : ∀ x, (star Λ x).card ≤ z) (hb : ∀ e, (univ.filter fun p ↦ (plaq p).2.flow e ≠ 0).card ≤ b)
+    (hz : ∀ x, (Λ.linksAt x).card ≤ z) (hb : ∀ e, (univ.filter fun p ↦ (plaq p).2.flow e ≠ 0).card ≤
+        b)
     (hv : 0 ≤ v) (hvp : P → (g ^ 2)⁻¹ ≤ v) (hvt : ∀ e, ‖t e‖ ≤ v)
     (hq : ∃ c, staticCharge Λ c = occNum s + q) {m₀ : ℝ}
     (hm₀ : ∀ c, staticCharge Λ c = occNum s + q → m₀ ≤ excessMass s m c.1 +
@@ -250,11 +249,11 @@ theorem add_le_groundEnergy_charges (hΛ : ∀ e, Λ.src e ≠ Λ.dst e)
   rw [add_zero] at h0
   have h1 := isLocalShiftSystem (m := m) hΛ h0 hvp hvt
   have h2 := isShiftChart (m := m) (isFluxSign (plaq := plaq) hΛ (occNum s) q hr) hvp hvt
-  set F : Finset (V ⊕ E) := univ.filter fun i ↦ ∃ x, q x ≠ 0 ∧ i ∈ siteStar Λ x with hF
-  have hFmem : ∀ {i x}, q x ≠ 0 → i ∈ siteStar Λ x → i ∈ F := fun h3 h4 ↦
+  set F : Finset (V ⊕ E) := univ.filter fun i ↦ ∃ x, q x ≠ 0 ∧ i ∈ starSupport Λ x with hF
+  have hFmem : ∀ {i x}, q x ≠ 0 → i ∈ starSupport Λ x → i ∈ F := fun h3 h4 ↦
     mem_filter.2 ⟨mem_univ _, _, h3, h4⟩
   -- at a charged vertex something is excited
-  have hex : ∀ l, IsExcitation Λ s q l → ∀ x, q x ≠ 0 → ∃ i ∈ siteStar Λ x, l i ≠ 0 :=
+  have hex : ∀ l, IsExcitation Λ s q l → ∀ x, q x ≠ 0 → ∃ i ∈ starSupport Λ x, l i ≠ 0 :=
     fun l hl x hx ↦ by
       by_contra h3
       push Not at h3
@@ -333,7 +332,7 @@ probability that the occupation of a vertex differs from `s` is at most `ε²`, 
 the square of the flux of a link is at most `ε²/3`, whatever the size of the lattice. The gap and
 the uniqueness of the ground state are not used. -/
 theorem vacuum_fluctuations_le (hg : g ≠ 0) (hΛ : ∀ e, Λ.src e ≠ Λ.dst e)
-    (hs : ∀ x, 0 ≤ excitationMass s m x) (hz : ∀ x, (star Λ x).card ≤ z)
+    (hs : ∀ x, 0 ≤ excitationMass s m x) (hz : ∀ x, (Λ.linksAt x).card ≤ z)
     (hb : ∀ e, (univ.filter fun p ↦ (plaq p).2.flow e ≠ 0).card ≤ b)
     (hv : 0 ≤ v) (hvp : P → (g ^ 2)⁻¹ ≤ v) (hvt : ∀ e, ‖t e‖ ≤ v)
     (hsmall : 96 * (z * (z + 1) * (b + 1)) * v ≤ g ^ 2)
@@ -416,7 +415,7 @@ of the vertices with `n_x ≠ s_x`, with `|F| ε² ≤ 1/2`. Then the least ener
 
 above the least energy with the static charges `s`. -/
 theorem groundEnergy_charges_le (hg : g ≠ 0) (hΛ : ∀ e, Λ.src e ≠ Λ.dst e)
-    (hs : ∀ x, 0 ≤ excitationMass s m x) (hz : ∀ x, (star Λ x).card ≤ z)
+    (hs : ∀ x, 0 ≤ excitationMass s m x) (hz : ∀ x, (Λ.linksAt x).card ≤ z)
     (hb : ∀ e, (univ.filter fun p ↦ (plaq p).2.flow e ≠ 0).card ≤ b)
     (hv : 0 ≤ v) (hvp : P → (g ^ 2)⁻¹ ≤ v) (hvt : ∀ e, ‖t e‖ ≤ v)
     (hsmall : 96 * (z * (z + 1) * (b + 1)) * v ≤ g ^ 2) {ε : ℝ}
@@ -494,7 +493,7 @@ at most one along every link, for example the distance from `y`, and let the cre
 fermions cost at least the mass energy `M`. Then the energy of the static charges `1` at `x` and
 `-1` at `y` is at least `min((g²/2 - 3 λ) (f(x) - f(y)), M) - 2 λ`, `λ = 8 z (z + 1) (b + 1) v`. -/
 theorem min_le_groundEnergy_pair [inst : DecidableEq V] (hΛ : ∀ e, Λ.src e ≠ Λ.dst e)
-    (hs : ∀ x, 0 ≤ excitationMass s m x) (hz : ∀ x, (star Λ x).card ≤ z)
+    (hs : ∀ x, 0 ≤ excitationMass s m x) (hz : ∀ x, (Λ.linksAt x).card ≤ z)
     (hb : ∀ e, (univ.filter fun p ↦ (plaq p).2.flow e ≠ 0).card ≤ b)
     (hv : 0 ≤ v) (hvp : P → (g ^ 2)⁻¹ ≤ v) (hvt : ∀ e, ‖t e‖ ≤ v)
     (hsmall : 96 * (z * (z + 1) * (b + 1)) * v ≤ g ^ 2) {x y : V}
@@ -606,7 +605,7 @@ theorem min_le_groundEnergy_pair [inst : DecidableEq V] (hΛ : ∀ e, Λ.src e �
 is at most `(g²/2) (1 + 4 ε²/3) Σ_e f_e²` for every flux `f` from `x` to `y`. -/
 theorem groundEnergy_pair_le_string [inst : DecidableEq V] (hg : g ≠ 0)
     (hΛ : ∀ e, Λ.src e ≠ Λ.dst e)
-    (hs : ∀ x, 0 ≤ excitationMass s m x) (hz : ∀ x, (star Λ x).card ≤ z)
+    (hs : ∀ x, 0 ≤ excitationMass s m x) (hz : ∀ x, (Λ.linksAt x).card ≤ z)
     (hb : ∀ e, (univ.filter fun p ↦ (plaq p).2.flow e ≠ 0).card ≤ b)
     (hv : 0 ≤ v) (hvp : P → (g ^ 2)⁻¹ ≤ v) (hvt : ∀ e, ‖t e‖ ≤ v)
     (hsmall : 96 * (z * (z + 1) * (b + 1)) * v ≤ g ^ 2) {ε : ℝ}
@@ -630,7 +629,7 @@ at `x` and `-1` at `y` is at most
 `m_{x'} - m_{y'} + (g²/2) (1 + 4 ε²/3) Σ_e f_e² + 2 ε Σ_{e at x' or y'} |t_e|`. -/
 theorem groundEnergy_pair_le_broken [inst : DecidableEq V] (hg : g ≠ 0)
     (hΛ : ∀ e, Λ.src e ≠ Λ.dst e)
-    (hs : ∀ x, 0 ≤ excitationMass s m x) (hz : ∀ x, (star Λ x).card ≤ z)
+    (hs : ∀ x, 0 ≤ excitationMass s m x) (hz : ∀ x, (Λ.linksAt x).card ≤ z)
     (hb : ∀ e, (univ.filter fun p ↦ (plaq p).2.flow e ≠ 0).card ≤ b)
     (hv : 0 ≤ v) (hvp : P → (g ^ 2)⁻¹ ≤ v) (hvt : ∀ e, ‖t e‖ ≤ v)
     (hsmall : 96 * (z * (z + 1) * (b + 1)) * v ≤ g ^ 2) {ε : ℝ}

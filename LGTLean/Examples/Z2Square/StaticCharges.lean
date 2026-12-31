@@ -198,7 +198,7 @@ theorem sum_oneSite_laplace_mul (e : (Fin 2 → ZMod L) × Fin 2)
 
 /-- The magnetic energy in the signs of the links. -/
 theorem plaquetteSum_linkElements (g : 𝒞) :
-    plaquetteSum (cyclicCharge 2) (QuantumDouble.hypercubicPlaquettes L 2) (linkElements g) =
+    plaquetteSum (cyclicCharge 2) (hypercubicSquares L 2) (linkElements g) =
       2 * ∑ v, ((plaquetteSign g v : ℤ) : ℝ) := by
   have huniq : ∀ μν : {μν : Fin 2 × Fin 2 // μν.1 < μν.2}, μν = ⟨(0, 1), by decide⟩ := by decide
   have hinv : ∀ u : ℤˣ, (signEquiv.symm u)⁻¹ = signEquiv.symm u := by decide
@@ -208,7 +208,7 @@ theorem plaquetteSum_linkElements (g : 𝒞) :
   refine sum_congr rfl fun x _ ↦ ?_
   rw [Fintype.sum_eq_single ⟨(0, 1), by decide⟩ fun μν h ↦ (h (huniq μν)).elim]
   congr 1
-  have h1 : (QuantumDouble.hypercubicPlaquettes L 2 (x, ⟨(0, 1), by decide⟩)).2.holonomy
+  have h1 : (hypercubicSquares L 2 (x, ⟨(0, 1), by decide⟩)).2.holonomy
       (linkElements g) = signEquiv.symm (plaquetteSign g (squareVertex L x)) := by
     refine (holonomy_hypercubicPlaquette (linkElements g) x 0 1).trans ?_
     simp only [linkElements_apply, hinv, hmul]
@@ -230,16 +230,16 @@ theorem plaquetteSum_linkElements (g : 𝒞) :
 theorem chargeEquiv_ksHamiltonian (a β : ℝ)
     (x : (⨂[ℂ] v, MM v) ⊗[ℂ] (⨂[ℂ] _ : (Fin 2 → ZMod L) × Fin 2, (ℤ₂ →₀ ℂ))) :
     chargeEquiv bM (ksHamiltonian (hypercubicTorus L 2) matter (ClassHeat.laplace (cyclicWeight 2))
-      a β (QuantumDouble.hypercubicPlaquettes L 2) x) =
+      a β (hypercubicSquares L 2) x) =
         twoFieldHamiltonian L a (-(2 * β) : ℝ) (0 : ℝ) (0 : ℝ) (chargeEquiv bM x) := by
   refine linkFun_injective (funext fun g ↦ ?_)
   have h1 := toMatrix_ksHamiltonian (Λ := hypercubicTorus L 2) (matter := matter) (bM := bM)
     (cyclicCharge_mem_unitaryGroup 2) (ClassHeat.laplace (cyclicWeight 2)) a β (-1)
-    (QuantumDouble.hypercubicPlaquettes L 2)
+    (hypercubicSquares L 2)
   rw [show (((-1 : ℝ) : ℂ)) = -1 by push_cast; rfl, neg_one_smul, neg_neg] at h1
   rw [linkFun_chargeEquiv, repr_apply_of_toMatrix_eq bM h1, linkFun_twoFieldHamiltonian_apply,
     Matrix.one_apply_eq, one_mul]
-  have h2 : ∀ e : (ZMod L × ZMod L) × Bool, ManyBody.flipAt {e} = Pi.mulSingle e (-1) := fun e ↦ by
+  have h2 : ∀ e : (ZMod L × ZMod L) × Bool, Matrix.signOn {e} = Pi.mulSingle e (-1) := fun e ↦ by
     have h2 := prod_mulSingle_eq_flipOn ({e} : Finset ((ZMod L × ZMod L) × Bool))
     rw [prod_singleton] at h2
     exact h2.symm
@@ -411,7 +411,7 @@ theorem isLowestChargeEnergy_iff_isLeast {s : ZMod L × ZMod L → ℤˣ}
     {φ : J → (⨂[ℂ] v, MM v) ⊗[ℂ] (⨂[ℂ] _ : (Fin 2 → ZMod L) × Fin 2, (ℤ₂ →₀ ℂ))} {ω : J → ℝ}
     (h : IsFixedEigenbasis (groupBasis bM) (gaugeHom (hypercubicTorus L 2) matter)
       (ksHamiltonian (hypercubicTorus L 2) matter (ClassHeat.laplace (cyclicWeight 2)) a β
-        (QuantumDouble.hypercubicPlaquettes L 2)) φ ω) (E : ℝ) :
+        (hypercubicSquares L 2)) φ ω) (E : ℝ) :
     IsLowestChargeEnergy L a (-(2 * β)) 0 s E ↔ IsLeast (Set.range ω) E := by
   have h1 : {E : ℝ | ∃ φ ∈ chargeSpace L s, φ ≠ 0 ∧
       twoFieldHamiltonian L a (-(2 * β) : ℝ) (0 : ℝ) (0 : ℝ) φ = (E : ℂ) • φ} = Set.range ω := by

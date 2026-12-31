@@ -74,11 +74,11 @@ theorem exists_glueball_charge_spectrum {N : ℕ} (hN : 3 ≤ N)
       (hasLinkGap_specialUnitary hT)
   obtain ⟨x₀, K, g, hx₀, hK, hg, H⟩ := exists_isCovariantBand_bool hN hT hR hb hl D
   have hc : 0 < fundamentalCasimir (Fin N) := fundamentalCasimir_pos
-  obtain ⟨y, hy, Hy⟩ := exists_coupling_bound N D (Fintype.card (Directions D × Bool))
+  obtain ⟨y, hy, Hy⟩ := exists_coupling_bound N D (Fintype.card (Plane D × Bool))
     hc hK (lt_max_of_lt_left (by norm_num : (0 : ℝ) < 1)) hg
     (le_max_right 1 (blochConstant K D))
   have hA := orientedRestScale_pos hN hD hK
-  let S := plaquetteSum D (Fintype.card (Directions D × Bool))
+  let S := plaquetteSum D (Fintype.card (Plane D × Bool))
   have hs : 1 ≤ S := one_le_plaquetteSum _ _
   refine ⟨b, C, o, hb, hR, min (min x₀ y) (min 1 (orientedRestScale N D K)),
     K * S, glueballSeparationConstant N D g, glueballSeparationUpper D, by positivity,

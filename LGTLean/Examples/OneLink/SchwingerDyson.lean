@@ -280,6 +280,9 @@ private theorem plaqInt_comb (x : ℝ) (a b c d : ℂ) {F G H K : Matrix (Fin N)
     plaqInt_add μ x (F := fun W ↦ c * H W) (G := fun W ↦ d * K W) h3 h4]
   simp only [plaqInt_const_mul]
 
+private theorem cont_tr : Continuous fun W : Matrix (Fin N) (Fin N) ℂ ↦ W.trace :=
+  continuous_id.matrix_trace
+
 private theorem cont_tr2 : Continuous fun W : Matrix (Fin N) (Fin N) ℂ ↦ (W * W).trace :=
   (continuous_id.matrix_mul continuous_id).matrix_trace
 
@@ -310,8 +313,7 @@ theorem loop_one (x : ℝ) : N * plaqInt μ x trace +
     (fun i j ↦ isCurveDeriv_entry i j) fun W hW ↦ by
       simp only [entryLinearMap_apply]
       rw [sum_entry, hW, trace_one, Fintype.card_fin]; ring
-  replace h := (plaqInt_comb μ x _ _ _ _ continuous_id.matrix_trace continuous_id.matrix_trace
-    cont_tr2 continuous_const).symm.trans h
+  replace h := (plaqInt_comb μ x _ _ _ _ cont_tr cont_tr cont_tr2 continuous_const).symm.trans h
   linear_combination h
 
 /-- `N ⟨Tr U²⟩ + ⟨(Tr U)²⟩ + (x / 2)(⟨Tr U³⟩ - ⟨Tr U⟩) = 0`, before normalization. -/
@@ -328,8 +330,7 @@ theorem loop_two (x : ℝ) : N * plaqInt μ x (fun W ↦ (W * W).trace) +
         rw [← Matrix.mul_assoc]; rfl
       simp only [e, Finset.sum_add_distrib]
       rw [sum_entry, sum_entry', ← Matrix.mul_assoc Wᴴ, hW, Matrix.one_mul]; ring
-  replace h := (plaqInt_comb μ x _ _ _ _ cont_tr2 (continuous_id.matrix_trace.pow 2) cont_tr3
-    continuous_id.matrix_trace).symm.trans h
+  replace h := (plaqInt_comb μ x _ _ _ _ cont_tr2 (cont_tr.pow 2) cont_tr3 cont_tr).symm.trans h
   linear_combination h
 
 /-- `N ⟨(Tr U)²⟩ + ⟨Tr U²⟩ + (x / 2)(⟨Tr U Tr U²⟩ - N ⟨Tr U⟩) = 0`, before normalization. -/
@@ -347,9 +348,8 @@ theorem loop_pair (x : ℝ) : N * plaqInt μ x (fun W ↦ W.trace ^ 2) +
       rw [sum_entry, e, Matrix.mul_smul, Matrix.mul_smul, hW, trace_smul, trace_smul, trace_one,
         Fintype.card_fin, smul_eq_mul, smul_eq_mul]
       ring
-  replace h := (plaqInt_comb μ x _ _ _ _ (continuous_id.matrix_trace.pow 2) cont_tr2
-    (continuous_id.matrix_trace.mul cont_tr2)
-    continuous_id.matrix_trace).symm.trans h
+  replace h := (plaqInt_comb μ x _ _ _ _ (cont_tr.pow 2) cont_tr2 (cont_tr.mul cont_tr2)
+    cont_tr).symm.trans h
   linear_combination h
 
 /-- `⟨Tr U⟩ + (x / 2)(⟨(Tr U)²⟩ - ⟨|Tr U|²⟩) = 0`, before normalization. -/
@@ -366,9 +366,8 @@ theorem loop_center (x : ℝ) : plaqInt μ x trace +
   change plaqInt μ x (fun W ↦ (1 * W.trace + 0 * W.trace) + (x / 2 * W.trace ^ 2 +
     -(x / 2) * (W.trace * star W.trace))) = 0 at h
   have hs : Continuous fun W : Matrix (Fin N) (Fin N) ℂ ↦ W.trace * star W.trace :=
-    continuous_id.matrix_trace.mul (continuous_star.comp continuous_id.matrix_trace)
-  replace h := (plaqInt_comb μ x _ _ _ _ continuous_id.matrix_trace continuous_id.matrix_trace
-    (continuous_id.matrix_trace.pow 2) hs).symm.trans h
+    cont_tr.mul (continuous_star.comp cont_tr)
+  replace h := (plaqInt_comb μ x _ _ _ _ cont_tr cont_tr (cont_tr.pow 2) hs).symm.trans h
   linear_combination h
 
 end LGT.OneLink

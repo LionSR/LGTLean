@@ -40,17 +40,17 @@ theorem exists_glueball_edge_three (μ : Measure (specialUnitaryGroup (Fin 3) �
       ∀ {a x : ℝ}, 0 < a → 0 < x → x ≤ x₀ * a →
         ∃ (hs : IsUniformStrongCoupling (Fintype.card (Fin 3)) D
           (fundamentalCasimir (Fin 3)) a (-(x : ℂ)) (1 / 2))
-          (M : (Fin D → ℂ) → Matrix (Directions D × Bool) (Directions D × Bool) ℂ)
+          (M : (Fin D → ℂ) → Matrix (Plane D × Bool) (Plane D × Bool) ℂ)
           (E : (Fin D → ℝ) → ℝ)
-          (F : (Fin D → ℝ) → Fin (Fintype.card (Directions D × Bool)) → ℝ),
+          (F : (Fin D → ℝ) → Fin (Fintype.card (Plane D × Bool)) → ℝ),
           hb.IsInfiniteBlochMatrix Prod.fst Prod.snd (-(x : ℂ)) a x K g (blochConstant K D) M ∧
           (∀ (L : ℕ) [NeZero L], 5 ≤ L → ∃ (m : ℕ)
             (Ψ : Fin (m + 1) → ConfigL2 ((Fin D → ZMod L) × Fin D) (Σ J, d J × d J))
             (E : Fin (m + 1) → ℝ)
-            (Φ : (Fin D → ZMod L) × Directions D × Bool →
+            (Φ : (Fin D → ZMod L) × Plane D × Bool →
               ConfigL2 ((Fin D → ZMod L) × Fin D) (Σ J, d J × d J))
-            (t : Matrix ((Fin D → ZMod L) × Directions D × Bool)
-              ((Fin D → ZMod L) × Directions D × Bool) ℂ),
+            (t : Matrix ((Fin D → ZMod L) × Plane D × Bool)
+              ((Fin D → ZMod L) × Plane D × Bool) ℂ),
             hb.IsCovariantBand Prod.fst Prod.snd (fun _ ↦ -(x : ℂ)) a x K g Ψ E Φ t (fun _ ↦ 1)) ∧
           (∀ k : Fin D → ℝ, ∀ z ∈ spectrum ℂ (M fun μ ↦ k μ), z.im = 0 ∧
             ‖z - ((4 * a * fundamentalCasimir (Fin 3) : ℝ) : ℂ)‖ ≤

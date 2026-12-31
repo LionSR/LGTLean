@@ -28,6 +28,8 @@ closed it is a mean in the box, the same for both tori
 (`LGTLean/Net/InsertionVolume.lean`). The box is fixed before the tori.
 -/
 
+open LGT.AbelianPotts (linkPhase)
+open LGT.Z2 (boxOrigin)
 open Finset Filter Topology LGT.CubicCells LGT.SpinClusters
 
 set_option linter.unusedDecidableInType false

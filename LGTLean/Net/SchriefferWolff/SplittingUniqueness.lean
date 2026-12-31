@@ -289,8 +289,8 @@ private theorem solution_eq (hP : ∀ X, P.prim (P.diag X) = 0) (hδ : IsClosedD
   · rw [map_add, hP, zero_add, hS0]
   · have h1 := LinearPMap.mem_graph_snd_inj δ h (hδ.exp_mem hn hS) rfl
     have h2 := congrArg (· * NormedSpace.exp (-S)) h1
-    simp only [sub_mul, mul_assoc _ (NormedSpace.exp S), ProductFormula.exp_mul_exp_neg, mul_one] at
-      h2
+    simp only [sub_mul, mul_assoc _ (NormedSpace.exp S), ProductFormula.exp_mul_exp_neg, mul_one]
+      at h2
     rw [expDivSeries_eq, evalSeries_add (norm_adMap_pow_le hn) isAbsSummable_expTail
       isAbsSummable_one, evalSeries_one, add_apply, one_apply_eq_self] at h2
     rw [evalSeries_exp, exp_adMap_apply, eq_sub_iff_add_eq, add_assoc, add_comm Y, ← h2]

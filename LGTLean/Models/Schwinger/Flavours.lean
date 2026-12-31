@@ -68,10 +68,6 @@ the character `c`. -/
 def flavourSite : Matter (scalarRep c Φ) (Module.End ℂ (Finset Φ →₀ ℂ)) :=
   basisMatter (scalarRep c Φ) (c ^ (-s))
 
-/-- The parity `(-1)^{|t|}` of the site, the string element. -/
-def flavourParity (Φ : Type*) : Module.End ℂ (Finset Φ →₀ ℂ) :=
-  diagEnd fun t ↦ (-1 : ℂ) ^ t.card
-
 /-- The charge `|t| - s` of the set `t` of occupied flavours. -/
 def flavourCharge (t : Finset Φ) : ℤ :=
   t.card - s
@@ -87,11 +83,11 @@ theorem flavourSite_charge (g : G) :
   rw [flavourCharge, sub_eq_add_neg, _root_.zpow_add, zpow_natCast, Units.val_mul, mul_comm]
   simp
 
-theorem flavourParity_eq : flavourParity Φ = basisConj Φ parity :=
+theorem flavourParity_eq : parityOp Φ = basisConj Φ parity :=
   basisConj_parity.symm
 
 theorem flavourParity_mem_invariants :
-    flavourParity Φ ∈ (flavourSite (Φ := Φ) c s).invariants :=
+    parityOp Φ ∈ (flavourSite (Φ := Φ) c s).invariants :=
   parity_mem_basisMatter_invariants _ _
 
 theorem isCAR_flavourSite : (flavourSite (Φ := Φ) c s).IsCAR where
@@ -109,7 +105,7 @@ theorem isCAR_flavourSite : (flavourSite (Φ := Φ) c s).IsCAR where
     refine h.trans ?_
     split_ifs <;> simp
 
-theorem isJWString_flavourParity : (flavourSite (Φ := Φ) c s).IsJWString (flavourParity Φ) where
+theorem isJWString_flavourParity : (flavourSite (Φ := Φ) c s).IsJWString (parityOp Φ) where
   mul_self := by rw [flavourParity_eq, ← map_mul, parity_mul_self, map_one]
   mem_invariants := flavourParity_mem_invariants c s
   anticomm_ψ a := by
@@ -143,7 +139,7 @@ theorem transports_c (a : Φ) :
 
 /-- The operators of the site change its charge by `±1`. -/
 theorem isCharge_flavourSite :
-    IsCharge (flavourSite (Φ := Φ) c s) (flavourParity Φ) (flavourCharge s) where
+    IsCharge (flavourSite (Φ := Φ) c s) (parityOp Φ) (flavourCharge s) where
   ψdag := transports_cdag s
   ψ := transports_c s
   string := Transports.diagEnd _
@@ -180,7 +176,7 @@ theorem isGenerator_flavourBilinear (Y : Matrix Φ Φ ℂ) :
     rfl
 
 theorem commute_flavourBilinear_parity (Y : Matrix Φ Φ ℂ) :
-    Commute (flavourBilinear Y) (flavourParity Φ) := by
+    Commute (flavourBilinear Y) (parityOp Φ) := by
   rw [flavourParity_eq]
   exact (commute_oneBody_parity Y).map (basisConj Φ)
 
@@ -233,13 +229,13 @@ background charges `bg`, electric energies `f`, mass matrices `μ` and hopping m
 and `t'` against the links. Source: arXiv:1611.00705, equation `hamiltonian`. -/
 def flavourHamiltonian :
     Module.End ℂ (SpeciesMatter.StateSpace ℂ Λ (fun _ : Fin (L + 1) ↦ Finset Φ) (Fin L)) :=
-  speciesHamiltonian χ u hc (fun v ↦ flavourSite c (bg v)) (fun _ ↦ flavourParity Φ) f
+  speciesHamiltonian χ u hc (fun v ↦ flavourSite c (bg v)) (fun _ ↦ parityOp Φ) f
     (fun v ↦ flavourBilinear (μ v)) t t'
 
 /-- **The effective Hamiltonian of the fermions alone.** -/
 def flavourEffectiveHamiltonian (c : G →* ℂˣ) :
     Module.End ℂ ((Fin (L + 1) → Finset Φ) →₀ ℂ) :=
-  speciesEffectiveHamiltonian u (fun v ↦ flavourSite c (bg v)) (fun _ ↦ flavourParity Φ)
+  speciesEffectiveHamiltonian u (fun v ↦ flavourSite c (bg v)) (fun _ ↦ parityOp Φ)
     (fun v ↦ flavourCharge (bg v)) f (fun v ↦ flavourBilinear (μ v)) t t'
 
 /-- **Gauge invariance** of the Schwinger model with several flavours. -/
