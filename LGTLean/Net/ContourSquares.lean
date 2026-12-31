@@ -25,11 +25,11 @@ noncomputable section
 
 namespace LGT.ContourField
 
-variable {L : ℕ} [NeZero L] {X : Set (Cell L)} {γ : Finset (Face L)}
+variable {L : ℕ} [NeZero L] {X : Set (TorusSite 3 L)} {γ : Finset (Face L)}
 
 /-- Two faces at one square, both in the boundary, belong to the same contour. -/
 theorem mem_iff_of_square (hγ : γ ∈ contours X) {a b : Face L} (ha : a ∈ boundary X)
-    (hb : b ∈ boundary X) {z : Cell L} {i j : Fin 3} (ha' : a ∈ square z i j)
+    (hb : b ∈ boundary X) {z : TorusSite 3 L} {i j : Fin 3} (ha' : a ∈ square z i j)
     (hb' : b ∈ square z i j) : a ∈ γ ↔ b ∈ γ := by
   have key : ∀ a b : Face L, a ∈ boundary X → b ∈ boundary X → a ∈ square z i j →
       b ∈ square z i j → a ∈ γ → b ∈ γ := fun a b _ hb ha' hb' h ↦ by
@@ -40,11 +40,11 @@ theorem mem_iff_of_square (hγ : γ ∈ contours X) {a b : Face L} (ha : a ∈ b
   exact ⟨key a b ha hb ha' hb', key b a hb ha hb' ha'⟩
 
 /-- The two cells belong to the square with the corner `z` and the directions `i`, `j`. -/
-def InSquare (z : Cell L) (i j : Fin 3) (x : Cell L) : Prop :=
+def InSquare (z : TorusSite 3 L) (i j : Fin 3) (x : TorusSite 3 L) : Prop :=
   x = z ∨ x = z + dir i ∨ x = z + dir j ∨ x = z + dir i + dir j
 
 /-- **The potential of a contour has one value in the cells of a square outside of `X`.** -/
-theorem potential_eq_of_square (hγ : γ ∈ contours X) (hL : 2 * #γ ≤ L) {z x y : Cell L}
+theorem potential_eq_of_square (hγ : γ ∈ contours X) (hL : 2 * #γ ≤ L) {z x y : TorusSite 3 L}
     {i j : Fin 3} (hx : InSquare z i j x) (hy : InSquare z i j y) (hxX : x ∉ X) (hyX : y ∉ X) :
     potential γ x = potential γ y := by
   obtain ⟨h5, -⟩ := potential_spec hγ hL
@@ -105,7 +105,7 @@ theorem potential_eq_of_square (hγ : γ ∈ contours X) (hL : 2 * #γ ≤ L) {z
 /-- A long chain in the complement of a sea forces a large contour, even if consecutive
 cells of the chain only share an edge. -/
 theorem IsSea.exists_contour_of_square_chain {K m : ℕ} (h : IsSea K X)
-    (hKL : 2 * K ≤ L) {b : Cell L}
+    (hKL : 2 * K ≤ L) {b : TorusSite 3 L}
     (hc : b ∉ X ∧ ∃ b', Relation.ReflTransGen
       (fun x y ↦ x ∉ X ∧ y ∉ X ∧ ∃ z i j, InSquare z i j x ∧ InSquare z i j y) b b' ∧
         ∃ i, 4 * m ≤ (b' i - b i).valMinAbs.natAbs) :
@@ -139,12 +139,13 @@ theorem IsSea.exists_contour_of_square_chain {K m : ℕ} (h : IsSea K X)
   rw [sub_add_sub_cancel] at h12
   omega
 
-variable {Ω : Type*} [Fintype Ω] {ρ : Ω → ℝ} {A B : Ω → Set (Cell L)} {v : ℝ}
+variable {Ω : Type*} [Fintype Ω] {ρ : Ω → ℝ} {A B : Ω → Set (TorusSite 3 L)} {v : ℝ}
 
 /-- **Chains of cells outside of `A` are short, unless `B` has the part `3/4` of the cells**, also
 if two cells of the chain have only an edge in common. -/
 theorem IsTwoPhase.square_chain_le (H : IsTwoPhase ρ A B v) (hv : 0 ≤ v)
-    (hw : 13122 * v ≤ 1 / 192000) {K : ℕ} (hK : 1 ≤ K) (hKL : 2 * K ≤ L) (b : Cell L) (m : ℕ) :
+    (hw : 13122 * v ≤ 1 / 192000) {K : ℕ} (hK : 1 ≤ K) (hKL : 2 * K
+        ≤ L) (b : TorusSite 3 L) (m : ℕ) :
     eventWeight ρ {ω | b ∉ A ω ∧ ∃ b', Relation.ReflTransGen
       (fun x y ↦ x ∉ A ω ∧ y ∉ A ω ∧ ∃ z i j, InSquare z i j x ∧ InSquare z i j y) b b' ∧
         ∃ i, 4 * m ≤ (b' i - b i).valMinAbs.natAbs} ≤

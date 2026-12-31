@@ -66,7 +66,7 @@ theorem potential_flip_le (J : (Fin 2 → ZMod L) × Fin 2 → ℤˣ) {a : ℝ} 
   have hb (x : 𝒮) (e) : |G x e| = 1 := by
     unfold G
     rw [abs_mul, abs_mul]
-    have hs (g : ℤ₂) : |sgn g| = 1 := by rcases signR_eq g with h | h <;> simp [h]
+    have hs (g : ℤ₂) : |sgn g| = 1 := by rcases GroupElement.sgn_eq g with h | h <;> simp [h]
     rcases sgnR_eq (J e) with h | h <;> simp [h, hs]
   let g (x : 𝕍) : ℝ := if x = p then 2 else 0
   have hr (e : (𝕍) × Fin 2) : G (flipSpin p x) e - G x e ≤ g e.1 + g (e.1 + Pi.single e.2 1) := by

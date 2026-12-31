@@ -91,15 +91,15 @@ private theorem testPhase_pow {z : ℂˣ} {m : ℕ} (hz : z ^ m ≠ 1) (i : P ×
     testPhase i.1 z i ^ m ≠ 1 := by
   cases he : i.2 <;> simp [testPhase, he, inv_pow, hz]
 
-@[simp] theorem testPhase_flipLoop (p : P) (z : ℂˣ) (i : P × Bool) :
-    testPhase p z (flipLoop i) = (testPhase p z i)⁻¹ := by
+@[simp] theorem testPhase_flipDir (p : P) (z : ℂˣ) (i : P × Bool) :
+    testPhase p z (flipDir i) = (testPhase p z i)⁻¹ := by
   by_cases h : i.1 = p
-  · cases h1 : i.2 <;> simp [testPhase, flipLoop, h, h1]
-  · simp [testPhase, flipLoop, h]
+  · cases h1 : i.2 <;> simp [testPhase, flipDir, h, h1]
+  · simp [testPhase, flipDir, h]
 
 omit [DecidableEq P] in
-theorem eq_or_flipLoop_of_fst {i j : P × Bool} (h : i.1 = j.1) : i = j ∨ i = flipLoop j := by
-  cases h₁ : i.2 <;> cases h₂ : j.2 <;> simp [Prod.ext_iff, flipLoop, h, h₁, h₂]
+theorem eq_or_flipDir_of_fst {i j : P × Bool} (h : i.1 = j.1) : i = j ∨ i = flipDir j := by
+  cases h₁ : i.2 <;> cases h₂ : j.2 <;> simp [Prod.ext_iff, flipDir, h, h₁, h₂]
 
 /-- A phase different from its inverse distinguishes orientations on distinct
 squares. If the phase has order four there is one more possibility on a
@@ -107,24 +107,24 @@ single square, two copies of each orientation on opposite sides. -/
 theorem match_of_testPhase_sq {i r j u : P × Bool}
     (h : ∀ p : P, ∃ z : ℂˣ, z ^ 2 ≠ 1 ∧
       testPhase p z i * testPhase p z r = testPhase p z j * testPhase p z u) :
-    (i = j ∧ r = u) ∨ (i = u ∧ r = j) ∨ (r = flipLoop i ∧ u = flipLoop j) ∨
-      (r = i ∧ j = flipLoop i ∧ u = j) := by
+    (i = j ∧ r = u) ∨ (i = u ∧ r = j) ∨ (r = flipDir i ∧ u = flipDir j) ∨
+      (r = i ∧ j = flipDir i ∧ u = j) := by
   by_cases ha : r.1 = i.1
   · by_cases hb : u.1 = j.1
     · obtain ⟨z, hz, he⟩ := h i.1
       obtain ⟨w, hw, hf⟩ := h j.1
-      rcases eq_or_flipLoop_of_fst ha with hr | hr <;>
-        rcases eq_or_flipLoop_of_fst hb with hu | hu <;> subst r <;> subst u
+      rcases eq_or_flipDir_of_fst ha with hr | hr <;>
+        rcases eq_or_flipDir_of_fst hb with hu | hu <;> subst r <;> subst u
       · by_cases hq : j.1 = i.1
-        · rcases eq_or_flipLoop_of_fst hq with hj | hj
+        · rcases eq_or_flipDir_of_fst hq with hj | hj
           · exact .inl ⟨hj.symm, hj.symm⟩
           · exact .inr (.inr (.inr ⟨rfl, hj, rfl⟩))
         · have he' : testPhase i.1 z j = 1 := ite_eq_right hq
           rw [he', mul_one, ← sq] at he
           exact absurd he (testPhase_pow hz i)
-      · rw [testPhase_flipLoop, mul_inv_cancel, ← sq] at he
+      · rw [testPhase_flipDir, mul_inv_cancel, ← sq] at he
         exact absurd he (testPhase_pow hz i)
-      · rw [testPhase_flipLoop, mul_inv_cancel, ← sq] at hf
+      · rw [testPhase_flipDir, mul_inv_cancel, ← sq] at hf
         exact absurd hf.symm (testPhase_pow hw j)
       · exact .inr (.inr (.inl ⟨rfl, rfl⟩))
     · have h' := eq_of_testPhase_mul (i := j) (r := u) (j := i) (u := r) (fun p ↦ by
@@ -139,7 +139,7 @@ both are made up of a loop and its reverse. -/
 theorem match_of_testPhase {i r j u : P × Bool}
     (h : ∀ p : P, ∃ z : ℂˣ, z ^ 4 ≠ 1 ∧
       testPhase p z i * testPhase p z r = testPhase p z j * testPhase p z u) :
-    (i = j ∧ r = u) ∨ (i = u ∧ r = j) ∨ (r = flipLoop i ∧ u = flipLoop j) := by
+    (i = j ∧ r = u) ∨ (i = u ∧ r = j) ∨ (r = flipDir i ∧ u = flipDir j) := by
   have h₂ : ∀ p : P, ∃ z : ℂˣ, z ^ 2 ≠ 1 ∧
       testPhase p z i * testPhase p z r = testPhase p z j * testPhase p z u := by
     intro p
@@ -151,7 +151,7 @@ theorem match_of_testPhase {i r j u : P × Bool}
   · exact .inr (.inr e)
   subst r u j
   obtain ⟨z, hz, he⟩ := h i.1
-  rw [testPhase_flipLoop, ← sq, ← sq, inv_pow] at he
+  rw [testPhase_flipDir, ← sq, ← sq, inv_pow] at he
   exfalso
   apply testPhase_pow hz i
   rw [show 4 = 2 * 2 by rfl, pow_mul, sq (testPhase i.1 z i ^ 2)]

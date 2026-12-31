@@ -75,4 +75,10 @@ theorem hamiltonian_netEquiv [Fintype ι] (Φ : Interaction X S) :
 
 end Interaction
 
+/-- A unitary matrix preserves the norm of a vector. -/
+theorem norm_toEuclideanLin_of_unitary {n : Type*} [Fintype n] [DecidableEq n] {U : Matrix n n ℂ}
+    (hU : U ∈ unitary (Matrix n n ℂ)) (x : EuclideanSpace ℂ n) : ‖toEuclideanLin U x‖ = ‖x‖ :=
+  ContinuousLinearMap.norm_map_of_mem_unitary
+    (Unitary.map_mem (toEuclideanCLM (n := n) (𝕜 := ℂ)) hU) x
+
 end ManyBody

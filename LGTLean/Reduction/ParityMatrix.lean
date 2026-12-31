@@ -3,6 +3,7 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
+import LGTLean.Net.Elementary
 import Mathlib.Analysis.Matrix.Spectrum
 import Mathlib.LinearAlgebra.Matrix.Gershgorin
 import Mathlib.Tactic.LinearCombination
@@ -25,15 +26,9 @@ namespace LGT.YangMills
 
 variable {P : Type*}
 
-/-- The sign of a parity is `1` for `false` and `-1` for `true`. -/
-def bandSign (r : Bool) : ℝ := if r then -1 else 1
-
-theorem bandSign_mul_self (r : Bool) : bandSign r * bandSign r = 1 := by
-  cases r <;> simp [bandSign]
-
 /-- The matrix of one of the two parts. -/
 def parityMatrix (t : Matrix (P × Bool) (P × Bool) ℂ) (r : Bool) : Matrix P P ℂ :=
-  .of fun p q ↦ t (p, false) (q, false) + (bandSign r : ℂ) * t (p, false) (q, true)
+  .of fun p q ↦ t (p, false) (q, false) + (oddSign r : ℂ) * t (p, false) (q, true)
 
 theorem isHermitian_parityMatrix {t : Matrix (P × Bool) (P × Bool) ℂ} (ht : t.IsHermitian)
     (hflip : ∀ p s q s', t (p, !s) (q, !s') = t (p, s) (q, s')) (r : Bool) :
@@ -48,7 +43,7 @@ variable [Fintype P] {t : Matrix (P × Bool) (P × Bool) ℂ}
 
 /-- Sum or difference of the two entries of a vector above a point. -/
 def parityComponent (r : Bool) (v : P × Bool → ℂ) (p : P) : ℂ :=
-  v (p, false) + (bandSign r : ℂ) * v (p, true)
+  v (p, false) + (oddSign r : ℂ) * v (p, true)
 
 theorem parityComponent_mulVec
     (hflip : ∀ p s q s', t (p, !s) (q, !s') = t (p, s) (q, s'))
@@ -62,7 +57,7 @@ theorem parityComponent_mulVec
   simp only [parityComponent, parityMatrix, of_apply, mulVec, dotProduct,
     Fintype.sum_prod_type, Fintype.sum_bool, Finset.mul_sum, ← Finset.sum_add_distrib, h₀, h₁]
   refine Finset.sum_congr rfl fun q _ ↦ ?_
-  cases r <;> simp [bandSign] <;> ring
+  cases r <;> simp [oddSign] <;> ring
 
 omit [Fintype P] in
 theorem eq_of_parityComponent_eq {u v : P × Bool → ℂ}
@@ -70,7 +65,7 @@ theorem eq_of_parityComponent_eq {u v : P × Bool → ℂ}
   funext ⟨p, s⟩
   have hp := congrFun (h false) p
   have hm := congrFun (h true) p
-  simp [parityComponent, bandSign] at hp hm
+  simp [parityComponent, oddSign] at hp hm
   cases s
   · linear_combination (hp + hm) / 2
   · linear_combination (hp - hm) / 2
@@ -107,12 +102,12 @@ theorem mem_spectrum_iff_parityMatrix
   · rintro ⟨r, h⟩
     obtain ⟨v, h₁, h₂⟩ := h.exists_hasEigenvector
     have hv : parityMatrix t r *ᵥ v = z • v := Module.End.mem_eigenspace_iff.1 h₁
-    let u : P × Bool → ℂ := fun i ↦ if i.2 then (bandSign r : ℂ) * v i.1 else v i.1
+    let u : P × Bool → ℂ := fun i ↦ if i.2 then (oddSign r : ℂ) * v i.1 else v i.1
     have hu : u ≠ 0 := fun h' ↦ h₂ (funext fun p ↦ congrFun h' (p, false))
     refine Module.End.hasEigenvalue_of_hasEigenvector
       ⟨Module.End.mem_eigenspace_iff.2 (eq_of_parityComponent_eq fun s ↦ ?_), hu⟩
     rw [Matrix.mulVecLin_apply, parityComponent_mulVec hflip, parityComponent_smul]
-    have hs : parityComponent s u = (1 + (bandSign s : ℂ) * bandSign r) • v := by
+    have hs : parityComponent s u = (1 + (oddSign s : ℂ) * oddSign r) • v := by
       ext p
       simp only [parityComponent, u, Bool.false_eq_true, ↓reduceIte, Pi.smul_apply, smul_eq_mul]
       ring
@@ -120,7 +115,7 @@ theorem mem_spectrum_iff_parityMatrix
     by_cases h : s = r
     · subst s
       rw [hv, smul_comm]
-    · cases r <;> cases s <;> simp_all [bandSign]
+    · cases r <;> cases s <;> simp_all [oddSign]
 
 /-- The left endpoints of the Gershgorin discs bound real eigenvalues below. -/
 theorem le_of_mem_spectrum_of_row_bound {A : Matrix P P ℂ} {b y : ℝ}

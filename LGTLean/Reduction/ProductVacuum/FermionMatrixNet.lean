@@ -96,8 +96,8 @@ theorem mem_fermionMatrixNet_iff {S : Finset 𝔼} {M : Matrix (𝔼 → F) (�
       ((∀ x y : 𝔼 → F, (∃ e ∉ S, x e ≠ y e) → M x y = 0) ∧
       ∀ x y x' y' : 𝔼 → F, (∀ e ∈ S, x e = x' e) → (∀ e ∈ S, y e = y' e) →
         (∀ e ∉ S, x e = y e) → (∀ e ∉ S, x' e = y' e) →
-        sign (cutExponent p r S x + cutExponent p r S y) * M x y =
-          sign (cutExponent p r S x' + cutExponent p r S y') * M x' y') ∧
+        paritySign (cutExponent p r S x + cutExponent p r S y) * M x y =
+          paritySign (cutExponent p r S x' + cutExponent p r S y') * M x' y') ∧
       ∀ x y, M x y ≠ 0 →
         parity (X := fun _ : 𝔼 ↦ F) p x = parity (X := fun _ : 𝔼 ↦ F) p y := by
   constructor
@@ -112,7 +112,8 @@ theorem isTraceNet_fermionMatrixNet : IsTraceNet (fermionMatrixNet hr) where
   apply_eq_zero := fun {_ _} hO {x y} h ↦ (mem_fermionMatrixNet_iff.1 hO).1.1 x y h
   diag_congr := fun {_ _} hO {x y} h ↦ by
     have h1 := (mem_fermionMatrixNet_iff.1 hO).1.2 x x y y h h (fun _ _ ↦ rfl) fun _ _ ↦ rfl
-    rwa [CharTwo.add_self_eq_zero, CharTwo.add_self_eq_zero, sign_zero, one_mul, one_mul] at h1
+    rwa [CharTwo.add_self_eq_zero, CharTwo.add_self_eq_zero, paritySign_zero, one_mul,
+        one_mul] at h1
 
 theorem diagonal_mem_fermionMatrixNet (e : 𝔼) (g : F → ℂ) :
     diagonal (fun x : 𝔼 → F ↦ g (x e)) ∈ (fermionMatrixNet hr).region {e} := by
@@ -267,7 +268,7 @@ theorem vacuumPart_inter (v : 𝔼 → F) {G S : Finset 𝔼} (hG : ∀ e ∈ G,
         have h : e ∉ G ∩ S := fun h ↦ he (mem_inter.1 h).2
         rw [withVacuum_of_notMem h, withVacuum_of_notMem h, hoff e he]
       rw [hcut, hcut] at h4
-      exact mul_left_cancel₀ (sign_ne_zero' _) h4
+      exact mul_left_cancel₀ (paritySign_ne_zero _) h4
     · push Not at hoff
       obtain ⟨e, he, hne⟩ := hoff
       have h : e ∉ G := fun h ↦ hne (hxy e h)

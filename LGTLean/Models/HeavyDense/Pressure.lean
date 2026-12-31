@@ -5,6 +5,7 @@ Authors: LGTLean contributors
 -/
 import LGTLean.Models.HeavyDense.HoppingExpansion
 import LGTLean.Models.HeavyDense.SaturatedDeterminant
+import LGTLean.Net.Elementary
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
 import Mathlib.MeasureTheory.Integral.Pi
 
@@ -40,22 +41,19 @@ namespace LGT.HeavyDense
 
 variable {Nt L N : ℕ} [NeZero Nt] [NeZero L]
 
-/-- The spatial sites. -/
-abbrev Space (L : ℕ) : Type := Fin 3 → ZMod L
-
 /-- The index of the hopping matrices: time, spatial site and color. -/
-abbrev Index (Nt L N : ℕ) : Type := (ZMod Nt × Space L) × Fin N
+abbrev Index (Nt L N : ℕ) : Type := (ZMod Nt × TorusSite 3 L) × Fin N
 
 /-- The antiperiodic boundary condition in the direction of time. -/
 def boundary (t : ZMod Nt) : ℂ := if t + 1 = 0 then -1 else 1
 
 /-- The hopping in the direction of time. -/
-def timeHop (u : ZMod Nt × Space L → SU N) : Matrix (Index Nt L N) (Index Nt L N) ℂ :=
+def timeHop (u : ZMod Nt × TorusSite 3 L → SU N) : Matrix (Index Nt L N) (Index Nt L N) ℂ :=
   Matrix.of fun p q ↦ if q.1 = (p.1.1 + 1, p.1.2) then
     boundary p.1.1 * (u p.1 : Matrix (Fin N) (Fin N) ℂ) p.2 q.2 else 0
 
 /-- The hopping in the spatial direction `i`. -/
-def spaceHop (v : ZMod Nt → Space L × Fin 3 → SU N) (i : Fin 3) :
+def spaceHop (v : ZMod Nt → TorusSite 3 L × Fin 3 → SU N) (i : Fin 3) :
     Matrix (Index Nt L N) (Index Nt L N) ℂ :=
   Matrix.of fun p q ↦ if q.1 = (p.1.1, p.1.2 + Pi.single i 1) then
     (v p.1.1 (p.1.2, i) : Matrix (Fin N) (Fin N) ℂ) p.2 q.2 else 0
@@ -64,12 +62,12 @@ omit [NeZero Nt] in
 theorem boundary_sq (t : ZMod Nt) : boundary t ^ 2 = 1 := by
   unfold boundary; split_ifs <;> norm_num
 
-theorem det_timeHop_sq (u : ZMod Nt × Space L → SU N) : (timeHop u).det ^ 2 = 1 := by
-  let e : Fin N × (ZMod Nt × Space L) ≃ Index Nt L N := Equiv.prodComm _ _
-  let σ : Equiv.Perm (Fin N × (ZMod Nt × Space L)) :=
+theorem det_timeHop_sq (u : ZMod Nt × TorusSite 3 L → SU N) : (timeHop u).det ^ 2 = 1 := by
+  let e : Fin N × (ZMod Nt × TorusSite 3 L) ≃ Index Nt L N := Equiv.prodComm _ _
+  let σ : Equiv.Perm (Fin N × (ZMod Nt × TorusSite 3 L)) :=
     (Equiv.refl _).prodCongr ((Equiv.addRight 1).prodCongr (Equiv.refl _))
   have h : ((timeHop u).submatrix e e).submatrix id σ =
-      blockDiagonal fun p : ZMod Nt × Space L ↦
+      blockDiagonal fun p : ZMod Nt × TorusSite 3 L ↦
         boundary p.1 • (u p : Matrix (Fin N) (Fin N) ℂ) := by
     ext ⟨a, t, x⟩ ⟨b, t', x'⟩
     simp only [timeHop, submatrix_apply, id, of_apply, blockDiagonal_apply, e, σ,
@@ -80,7 +78,7 @@ theorem det_timeHop_sq (u : ZMod Nt × Space L → SU N) : (timeHop u).det ^ 2 =
     by_cases h1 : t = t' <;> by_cases h2 : x = x' <;> simp [h1, h2, eq_comm]
   have h1 := congrArg Matrix.det h
   rw [det_permute', det_submatrix_equiv_self, det_blockDiagonal] at h1
-  have h2 (p : ZMod Nt × Space L) : (boundary p.1 • (u p : Matrix (Fin N) (Fin N) ℂ)).det =
+  have h2 (p : ZMod Nt × TorusSite 3 L) : (boundary p.1 • (u p : Matrix (Fin N) (Fin N) ℂ)).det =
       boundary p.1 ^ N := by
     have h : (u p : Matrix (Fin N) (Fin N) ℂ).det = 1 := (u p).2.2
     rw [det_smul, Fintype.card_fin, h, mul_one]
@@ -93,7 +91,8 @@ theorem det_timeHop_sq (u : ZMod Nt × Space L → SU N) : (timeHop u).det ^ 2 =
   refine prod_eq_one fun p _ ↦ ?_
   rw [← pow_mul, mul_comm, pow_mul, boundary_sq, one_pow]
 
-theorem hopping_apply (hL : 3 ≤ L) (u : Space L × Fin 3 → SU N) (x y : Space L) (a b : Fin N) :
+theorem hopping_apply (hL : 3 ≤ L) (u : TorusSite 3 L × Fin 3
+    → SU N) (x y : TorusSite 3 L) (a b : Fin N) :
     hopping (cubic L hL) u (x, a) (y, b) =
       ∑ i, ((if y = x + Pi.single i 1 then (u (x, i) : Matrix (Fin N) (Fin N) ℂ) a b else 0) +
         if x = y + Pi.single i 1 then star ((u (y, i) : Matrix (Fin N) (Fin N) ℂ) b a) else 0) := by
@@ -117,10 +116,10 @@ theorem hopping_apply (hL : 3 ≤ L) (u : Space L × Fin 3 → SU N) (x y : Spac
     · simp
 
 /-- The spatial hopping separates into the time slices. -/
-theorem det_spaceHop (hL : 3 ≤ L) (κ : ℂ) (v : ZMod Nt → Space L × Fin 3 → SU N) :
+theorem det_spaceHop (hL : 3 ≤ L) (κ : ℂ) (v : ZMod Nt → TorusSite 3 L × Fin 3 → SU N) :
     (1 - κ • ∑ i, (spaceHop v i + (spaceHop v i)ᴴ)).det =
       ∏ t, (1 - κ • hopping (cubic L hL) (v t)).det := by
-  let e : (Space L × Fin N) × ZMod Nt ≃ Index Nt L N :=
+  let e : (TorusSite 3 L × Fin N) × ZMod Nt ≃ Index Nt L N :=
     { toFun := fun p ↦ ((p.2, p.1.1), p.1.2)
       invFun := fun p ↦ ((p.1.2, p.2), p.1.1)
       left_inv := fun _ ↦ rfl
@@ -142,11 +141,12 @@ theorem det_spaceHop (hL : 3 ≤ L) (κ : ℂ) (v : ZMod Nt → Space L × Fin 3
 
 /-- The links in the direction of time and the spatial links on every time slice. -/
 abbrev Config (Nt L N : ℕ) : Type :=
-  (ZMod Nt × Space L → SU N) × (ZMod Nt → Space L × Fin 3 → SU N)
+  (ZMod Nt × TorusSite 3 L → SU N) × (ZMod Nt → TorusSite 3 L × Fin 3 → SU N)
 
 /-- The Haar measure of all links. -/
 noncomputable abbrev configHaar (Nt L N : ℕ) [NeZero Nt] [NeZero L] : Measure (Config Nt L N) :=
-  (linkHaar (ZMod Nt × Space L) N).prod (Measure.pi fun _ ↦ linkHaar (Space L × Fin 3) N)
+  (linkHaar (ZMod Nt × TorusSite 3 L) N).prod (Measure.pi fun _ ↦
+      linkHaar (TorusSite 3 L × Fin 3) N)
 
 /-- **The partition function at `β = 0`** with `N_f` flavors: `Re ∫ det(D)^{N_f} dU`. -/
 noncomputable def partition (Nt L N Nf : ℕ) [NeZero Nt] [NeZero L] (κ μ : ℝ) : ℝ :=
@@ -164,7 +164,7 @@ theorem continuous_timeHop : Continuous (timeHop (Nt := Nt) (L := L) (N := N)) :
 
 omit [NeZero Nt] [NeZero L] in
 theorem continuous_spaceHop (i : Fin 3) :
-    Continuous fun v : ZMod Nt → Space L × Fin 3 → SU N ↦ spaceHop v i := by
+    Continuous fun v : ZMod Nt → TorusSite 3 L × Fin 3 → SU N ↦ spaceHop v i := by
   refine continuous_matrix fun p q ↦ ?_
   simp only [spaceHop, of_apply]
   split_ifs
@@ -195,8 +195,8 @@ theorem continuous_scaled (κ : ℂ) : Continuous fun x : ℂ × Config Nt L N �
 
 /-- **The Wilson determinant at large `μ`**: for one flavor, `κ ≠ 0` and all links,
 `det D / (2 κ e^μ)^{2 N_c N_τ L³} → ∏_t det(1 - κ A_t)²`. -/
-theorem tendsto_det_wilson (hL : 3 ≤ L) {κ : ℂ} (hκ : κ ≠ 0) (u : ZMod Nt × Space L → SU N)
-    (v : ZMod Nt → Space L × Fin 3 → SU N) :
+theorem tendsto_det_wilson (hL : 3 ≤ L) {κ : ℂ} (hκ : κ ≠ 0) (u : ZMod Nt × TorusSite 3 L → SU N)
+    (v : ZMod Nt → TorusSite 3 L × Fin 3 → SU N) :
     Tendsto (fun μ : ℝ ↦ ((2 * κ * Real.exp μ) ^ (2 * Fintype.card (Index Nt L N)))⁻¹ *
       (wilson κ (Real.exp μ) (timeHop u) (spaceHop v)).det) atTop
       (𝓝 (∏ t, (1 - κ • hopping (cubic L hL) (v t)).det ^ 2)) := by
@@ -222,7 +222,7 @@ theorem tendsto_partition (hL : 3 ≤ L) {κ : ℝ} (hκ : 0 < κ) (Nf : ℕ) :
   let F (μ : ℝ) (c : Config Nt L N) : ℂ :=
     (((2 * (κ : ℂ) * Real.exp μ) ^ (2 * Fintype.card (Index Nt L N)))⁻¹ *
       (wilson (κ : ℂ) (Real.exp μ) (timeHop c.1) (spaceHop c.2)).det) ^ Nf
-  let g (v : ZMod Nt → Space L × Fin 3 → SU N) : ℂ :=
+  let g (v : ZMod Nt → TorusSite 3 L × Fin 3 → SU N) : ℂ :=
     ∏ t, (((((1 - (κ : ℂ) • hopping (cubic L hL) (v t)).det.re) ^ (2 * Nf) : ℝ)) : ℂ)
   have hκ' : (κ : ℂ) ≠ 0 := by exact_mod_cast hκ.ne'
   have hF (μ : ℝ) (c : Config Nt L N) : F μ c = (((2 * (κ : ℂ)) ^ (2 * Fintype.card
@@ -274,7 +274,7 @@ theorem tendsto_partition (hL : 3 ≤ L) {κ : ℝ} (hκ : 0 < κ) (Nf : ℕ) :
       ((hoppingIntegral (cubic L hL) N (2 * Nf) κ ^ Nt : ℝ) : ℂ) := by
     rw [integral_fun_snd, probReal_univ, one_smul]
     simp only [g]
-    rw [integral_fintype_prod_eq_prod (fun _ (w : Space L × Fin 3 → SU N) ↦
+    rw [integral_fintype_prod_eq_prod (fun _ (w : TorusSite 3 L × Fin 3 → SU N) ↦
       (((((1 - (κ : ℂ) • hopping (cubic L hL) w).det.re) ^ (2 * Nf) : ℝ)) : ℂ)), prod_const,
           card_univ,
       ZMod.card, integral_complex_ofReal]
@@ -317,7 +317,7 @@ theorem hoppingIntegral_pos {V E : Type*} [Fintype V] [DecidableEq V] [Fintype E
 /-- **The pressure of the filled lattice.** For `μ → ∞` the pressure approaches
 `2 N_f N_c (ln (2 κ) + μ) + L⁻³ ln ∫ det(1 - κ A)^{2 N_f} dU`. -/
 theorem tendsto_pressure (hL : 3 ≤ L) (Nf : ℕ) {κ : ℝ} (hκ : 0 < κ)
-    (hκ' : κ ≤ 1 / (2 * (1 + traceSq (Space L) 6 N))) :
+    (hκ' : κ ≤ 1 / (2 * (1 + traceSq (TorusSite 3 L) 6 N))) :
     Tendsto (fun μ : ℝ ↦ pressure Nt L N Nf κ μ - 2 * Nf * N * (Real.log (2 * κ) + μ)) atTop
       (𝓝 (Real.log (hoppingIntegral (cubic L hL) N (2 * Nf) κ) / L ^ 3)) := by
   have hI : 0 < hoppingIntegral (cubic L hL) N (2 * Nf) κ :=

@@ -48,8 +48,8 @@ private theorem squarePairWeight_sum [Fact (1 < L)] (N : ℕ) (i : PlaquetteInde
   · subst p
     obtain ⟨q, s⟩ := i
     cases s <;> simp [squarePairWeight, singleSquareShift] <;> ring
-  have h := squareExchange_add_flipLoop N i (p, false)
-  simp only [flipLoop, Bool.not_false] at h
+  have h := squareExchange_add_flipDir N i (p, false)
+  simp only [flipDir, Bool.not_false] at h
   simp only [squarePairWeight, ite_eq_right hp, ite_eq_right (Ne.symm hp)]
   linear_combination -h
 
@@ -112,7 +112,7 @@ theorem isHermitian_glueballMatrix (N : ℕ) (a : ℝ) (β : PlaquetteIndex L D 
   rw [ite_eq_right h, ite_eq_right (Ne.symm h)]
   by_cases hp : i.1 = j.1
   · rw [ite_eq_left hp, ite_eq_left hp.symm,
-      (eq_or_flipLoop_of_fst hp.symm).resolve_left (Ne.symm h), loopCoefficient_flipLoop]
+      (eq_or_flipDir_of_fst hp.symm).resolve_left (Ne.symm h), loopCoefficient_flipDir]
     by_cases h4 : N = 4 <;> simp [orientationAmplitude, mul_comm, h4]
   rw [ite_eq_right hp, ite_eq_right (Ne.symm hp), squareExchange_comm N j i]
   simp [mul_comm]
@@ -164,7 +164,7 @@ theorem IsLinkBasis.resolventForm_diagonal (hN : 3 ≤ N) (hL : 3 ≤ L)
   split_ifs with hp hij
   · subst j
     exact hb.resolventForm_self hT (by omega) i a
-  · rw [(eq_or_flipLoop_of_fst hp.symm).resolve_left (Ne.symm hij)]
+  · rw [(eq_or_flipDir_of_fst hp.symm).resolve_left (Ne.symm hij)]
     exact hb.resolventForm_neutral hT (by omega) i a
   rw [hb.resolventForm_distinct hT hN hL hp]
   simp only [_root_.mul_inv_rev]
@@ -196,7 +196,7 @@ theorem IsLinkBasis.diagonal_resolvent (hN : 3 ≤ N) (hL : 3 ≤ L)
     · exact hu h.2.symm
     · exact hu (h.1.symm.trans h.2.symm)
     · exact hu (h.2.trans h.1.symm)
-    · exact (flipLoop_ne i) h.2.2.1.symm
+    · exact (flipDir_ne i) h.2.2.1.symm
   · simp
 
 /-- **Locality and coefficients of the complete oriented square
@@ -219,7 +219,7 @@ theorem IsLinkBasis.secondForm_eq_glueballForm (hN : 4 ≤ N) (hL : 3 ≤ L)
       ← Finset.sum_sub_distrib, ← diagonalShift_eq N β i a]
     push_cast
     rfl
-  · rw [(eq_or_flipLoop_of_fst hp.symm).resolve_left (Ne.symm hij)]
+  · rw [(eq_or_flipDir_of_fst hp.symm).resolve_left (Ne.symm hij)]
     exact hb.secondForm_reversal hT hc hN hL β i ha
   · exact hb.secondForm_exchange hT hc (by omega) hL β hp ha
 

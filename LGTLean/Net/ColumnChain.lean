@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Net.CellDegree
+import LGTLean.Net.Elementary
 import Mathlib.Algebra.CharP.Two
 import Mathlib.Data.ZMod.Basic
 import Mathlib.LinearAlgebra.Multilinear.Basic
@@ -221,11 +222,6 @@ section Ring
 variable (hN : 3 ≤ N) (hL : Condition L)
 include hN
 
-private theorem two_ne : (2 : ZMod N) ≠ 0 := fun h ↦ by
-  have h1 := (ZMod.natCast_eq_zero_iff 2 N).mp (by exact_mod_cast h)
-  have := Nat.le_of_dvd two_pos h1
-  omega
-
 include hL
 
 /-- The sum and the difference of the two conditions. -/
@@ -236,7 +232,7 @@ private theorem condition_expand (K : ZMod N → Column) (x : ZMod N) (t w w' : 
     (t - w') * L (Function.update (Function.update K (x - 1) (symv t w)) (x + 1) sing) +
       (t - w) * L (Function.update (Function.update K (x - 1) sing) (x + 1) (symv t w')) = 0 := by
   have h1 := mt ZMod.one_eq_zero_iff.1 (by omega : N ≠ 1)
-  have h2 := two_ne hN
+  have h2 := LGT.two_ne_zero_of_three_le hN
   have hp : x ≠ x - 1 := fun h ↦ h1 (by linear_combination h)
   have hq : x ≠ x + 1 := fun h ↦ h1 (by linear_combination -h)
   have hpq : x - 1 ≠ x + 1 := fun h ↦ h2 (by linear_combination -h)
@@ -363,7 +359,7 @@ theorem Ends.step (hN : 4 ≤ N) (hL : Condition L) {F : Finset (ZMod N)} {o : Z
       have := add_natCast_inj o (by omega) hy h
       omega
     have hzp : o + (x : ZMod N) - 1 ≠ p := fun h ↦
-      two_ne (by omega : 3 ≤ N) (by linear_combination hxp - h)
+      LGT.two_ne_zero_of_three_le (by omega : 3 ≤ N) (by linear_combination hxp - h)
     have hzq : o + (x : ZMod N) - 1 ≠ q := fun h ↦ by
       have h1 : ((3 : ℕ) : ZMod N) = 0 := by
         rw [hq] at h
@@ -534,7 +530,7 @@ theorem ends_of_pair (hN : 4 ≤ N) (hL : Condition L) {F : Finset (ZMod N)} {o 
     push_cast
     ring
   have hzp : o + (z : ZMod N) - 1 ≠ p := fun h ↦
-    two_ne (by omega : 3 ≤ N) (by linear_combination e1 - h)
+    LGT.two_ne_zero_of_three_le (by omega : 3 ≤ N) (by linear_combination e1 - h)
   -- the form as a function of the column `p`
   have h4 := double_zero (K := K') (x := p) (t := t) fun w ↦
     eq_zero_of_pair (by omega : 3 ≤ N) hL (hK'.update hz1 (symv_mem t w))
@@ -578,7 +574,8 @@ private theorem degreeBound_ring (hN : 3 ≤ N) (P : Finset (ZMod N)) :
       · rintro ⟨h | h, h' | h'⟩
         · exact h
         · exact h
-        · exact absurd (h.symm.trans h') fun h ↦ two_ne hN (by linear_combination -h)
+        · exact absurd (h.symm.trans h') fun h ↦ LGT.two_ne_zero_of_three_le hN
+            (by linear_combination -h)
         · exact h'
       · rintro rfl
         exact ⟨.inl rfl, .inr rfl⟩
@@ -708,7 +705,7 @@ private theorem exists_normal (hN : 4 ≤ N) (hL : Condition L) {F : Finset (ZMo
           ∃ c', L (conf F c') ≠ 0 ∧ ∀ x, x ≠ y → x ≠ y + 1 → c' x = c x := by
   have : NeZero N := ⟨by omega⟩
   have n1 := (mt ZMod.one_eq_zero_iff.1 (by omega : N ≠ 1))
-  have n2 := two_ne (by omega : 3 ≤ N)
+  have n2 := LGT.two_ne_zero_of_three_le (by omega : 3 ≤ N)
   have n3 : (3 : ZMod N) ≠ 0 := fun h ↦ by
     have := Nat.le_of_dvd (by norm_num)
       ((ZMod.natCast_eq_zero_iff 3 N).mp (by exact_mod_cast h))
@@ -856,7 +853,7 @@ private theorem weight_ring (hN : 4 ≤ N) (hL : Condition L) {d : ℕ}
         omega
     · rw [e0, a5 _ (notMem_empty _) (fun h ↦ ?_) fun h ↦ ?_, a6]
       · exact (mt ZMod.one_eq_zero_iff.1 (by omega : m + 1 + 4 ≠ 1)) (by linear_combination -h)
-      · exact two_ne (by omega : 3 ≤ m + 1 + 4) (by linear_combination -h)
+      · exact LGT.two_ne_zero_of_three_le (by omega : 3 ≤ m + 1 + 4) (by linear_combination -h)
     · rw [e1, a3]
     · rw [e2, a4]
 
@@ -988,7 +985,7 @@ private theorem ends_of_min (hN : 4 ≤ N) (hL : Condition L) {F : Finset (ZMod 
   refine ⟨0, fun K' hK' _ s _ hs hw ↦ ?_⟩
   set x := o + (j : ZMod N) with hx
   have n1 := (mt ZMod.one_eq_zero_iff.1 (by omega : N ≠ 1))
-  have n2 := two_ne (by omega : 3 ≤ N)
+  have n2 := LGT.two_ne_zero_of_three_le (by omega : 3 ≤ N)
   have e1 : o + ((j + 1 : ℕ) : ZMod N) = x + 1 := by
     rw [hx]
     push_cast

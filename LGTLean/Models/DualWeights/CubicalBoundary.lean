@@ -31,7 +31,7 @@ namespace LGT.DualWeights.Cubical
 variable {L N : ℕ}
 
 /-- At each site, a color slot for every incident plaquette corner. -/
-abbrev Colors (L N : ℕ) := Site 3 L → Slot → Fin N
+abbrev Colors (L N : ℕ) := TorusSite 3 L → Slot → Fin N
 
 private def colorEquiv (L N : ℕ) : Colors L N ≃ (Plaquette 3 L → Fin 4 → Fin N) :=
   (Equiv.curry _ _ _).symm.trans (((cornerEquiv L).symm.arrowCongr (Equiv.refl _)).trans
@@ -118,12 +118,12 @@ private theorem integrate_links (hN : 2 ≤ N) (h : Region L) :
   exact prod_congr rfl fun e _ ↦ integral_strands hN _ _ _ _
 
 /-- The labels of the six half-links at a site. -/
-def localLabels (s : Link 3 L → Bool) (v : Site 3 L) (a : Arm) : Bool :=
+def localLabels (s : Link 3 L → Bool) (v : TorusSite 3 L) (a : Arm) : Bool :=
   s (if a.2 then v - step a.1 else v, a.1)
 
 /-- Reassign the column ends to their sites. -/
 @[to_additive]
-theorem prod_ends {M : Type*} [CommMonoid M] (F : Site 3 L → Arm → M) :
+theorem prod_ends {M : Type*} [CommMonoid M] (F : TorusSite 3 L → Arm → M) :
     (∏ e : Link 3 L, F e.1 (e.2, false) * F (e.1 + step e.2) (e.2, true)) =
       ∏ v, ∏ a, F v a := by
   simp only [Fintype.prod_prod_type, Fintype.prod_bool, prod_mul_distrib]

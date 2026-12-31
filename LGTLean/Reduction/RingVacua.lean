@@ -38,7 +38,7 @@ main argument.
 The file mentions no gauge theory and belongs in QICLean.
 -/
 
-open LGT.AbelianDuality (cycleDist)
+open LGT.AbelianDuality (cycleDist cycleDist_comm cycleDist_triangle)
 open Filter ManyBody MeasureTheory SpectralFilter Topology LGT.LocalCutoff
 open scoped lp InnerProductSpace
 
@@ -70,7 +70,7 @@ theorem IsChargedRing.disjoint_ball (h : IsChargedRing Φ u hw 𝒦 ρ φ ζ η 
       obtain ⟨e', h1, h2⟩ := Finset.not_disjoint_iff.1 (mem_reach_zero.1 hk)
       have h3 := h.ringDist_le_one k he h1
       have h4 := (mem_window ρ).1 h2
-      have h5 := ringDist_triangle (ρ e) (ρ e') a
+      have h5 := cycleDist_triangle (ρ e) (ρ e') a
       omega
     | succ r ih =>
       intro k hk e he
@@ -78,7 +78,7 @@ theorem IsChargedRing.disjoint_ball (h : IsChargedRing Φ u hw 𝒦 ρ φ ζ η 
       obtain ⟨e', h2, h3⟩ := Finset.not_disjoint_iff.1 (mem_near.1 h1)
       have h4 := ih i hi e' h2
       have h5 := h.ringDist_le_one k he h3
-      have h6 := ringDist_triangle (ρ e) (ρ e') a
+      have h6 := cycleDist_triangle (ρ e) (ρ e') a
       omega
   refine Finset.disjoint_left.2 fun e he he' ↦ ?_
   have h1 : cycleDist (ρ e) a ≤ m + r := by
@@ -88,8 +88,8 @@ theorem IsChargedRing.disjoint_ball (h : IsChargedRing Φ u hw 𝒦 ρ φ ζ η 
       obtain ⟨r', hr', hk'⟩ := mem_ball.1 hk
       exact (hreach r' k hk' e hek).trans (by omega)
   have h2 := (mem_window ρ).1 he'
-  have h3 := ringDist_triangle (a + (l : ZMod L)) (ρ e) a
-  rw [ringDist_add_natCast a hl, ringDist_comm (a + (l : ZMod L))] at h3
+  have h3 := cycleDist_triangle (a + (l : ZMod L)) (ρ e) a
+  rw [ringDist_add_natCast a hl, cycleDist_comm (a + (l : ZMod L))] at h3
   omega
 
 /-! ### The states with a given charge -/

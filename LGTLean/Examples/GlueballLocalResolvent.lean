@@ -41,7 +41,7 @@ include hb
 
 private theorem IsLinkBasis.inner_square_twice (hN : 2 ≤ N)
     (i : PlaquetteIndex L D × Bool) (s : Bool) (h4 : s = false → N = 4) :
-    let j := if s then i else flipLoop i
+    let j := if s then i else flipDir i
     let l := orientedSteps i.1 i.2
     ⟪hb.twoSquares j j, hb.twoSquares i i⟫_ℂ = (if s then 2 else 1) ∧
     ⟪hb.twoSquares j j, hb.loopOperator (l ++ l) (ketL2 fun _ ↦ o)⟫_ℂ =
@@ -54,7 +54,7 @@ private theorem IsLinkBasis.inner_square_twice (hN : 2 ≤ N)
   cases s
   · simp only [Bool.false_eq_true, ↓reduceIte, Lattice.Path.steps_reverse,
       steps_orientedPath] at h
-    simp only [twoSquares, Bool.false_eq_true, ↓reduceIte, orientedSteps_flipLoop]
+    simp only [twoSquares, Bool.false_eq_true, ↓reduceIte, orientedSteps_flipDir]
     exact h
   · simp only [↓reduceIte, steps_orientedPath] at h
     exact h
@@ -64,8 +64,8 @@ loop is reversed. -/
 theorem IsLinkBasis.inner_twoSquares_repeated (hN : 2 ≤ N)
     (i : PlaquetteIndex L D × Bool) :
     ⟪hb.twoSquares i i, hb.twoSquares i i⟫_ℂ = 2 ∧
-    ⟪hb.twoSquares i (flipLoop i), hb.twoSquares i (flipLoop i)⟫_ℂ = 2 := by
-  rw [hb.inner_twoSquares_flipLoop]
+    ⟪hb.twoSquares i (flipDir i), hb.twoSquares i (flipDir i)⟫_ℂ = 2 := by
+  rw [hb.inner_twoSquares_flipDir]
   exact and_self_iff.mpr (hb.inner_square_twice hN i true (by simp)).1
 
 variable [DecidableEq ι'] (hT : IsColourBasis T)
@@ -77,7 +77,7 @@ after projection to the alternating representation. -/
 theorem IsLinkBasis.inner_cut_twice (hN : 2 ≤ N) (i : PlaquetteIndex L D × Bool)
     {e : (Fin D → ZMod L) × Fin D} (he : e ∈ (hypercubicSquares L D i.1).2.links)
     (s : Bool) (h4 : s = false → N = 4) :
-    let j := if s then i else flipLoop i
+    let j := if s then i else flipDir i
     ⟪hb.twoSquares j j, cut {x | ev (x e) = antisymmetricCasimir N} (hb.twoSquares i i)⟫_ℂ =
       1 := by
   have : NeZero N := ⟨by omega⟩
@@ -92,7 +92,7 @@ theorem IsLinkBasis.inner_cut_twice (hN : 2 ≤ N) (i : PlaquetteIndex L D × Bo
 
 private theorem IsLinkBasis.resolventForm_twice (hN : 2 ≤ N)
     (i : PlaquetteIndex L D × Bool) (a : ℝ) (s : Bool) (h4 : s = false → N = 4) :
-    let j := if s then i else flipLoop i
+    let j := if s then i else flipDir i
     let C := fundamentalCasimir (Fin N)
     let A := antisymmetricCasimir N
     resolventForm (fun x ↦ ∑ e, a * ev (x e)) (a * (4 * C))
@@ -135,7 +135,7 @@ energy exceeds the reference energy by five halves in electric units. -/
 theorem IsLinkBasis.resolventForm_reversal (h4 : N = 4)
     (i : PlaquetteIndex L D × Bool) (a : ℝ) :
     resolventForm (fun x ↦ ∑ e, a * ev (x e)) (a * (4 * fundamentalCasimir (Fin N)))
-      (hb.twoSquares (flipLoop i) (flipLoop i)) (hb.twoSquares i i) =
+      (hb.twoSquares (flipDir i) (flipDir i)) (hb.twoSquares i i) =
         ((2 / 5 * a⁻¹ : ℝ) : ℂ) := by
   have h := hb.resolventForm_twice hT (by omega) i a false (fun _ ↦ h4)
   norm_num [h4, antisymmetricCasimir, fundamentalCasimir] at h ⊢
@@ -147,7 +147,7 @@ electric coupling is positive. -/
 theorem IsLinkBasis.resolventForm_neutral (hN : 2 ≤ N)
     (i : PlaquetteIndex L D × Bool) (a : ℝ) :
     resolventForm (fun x ↦ ∑ e, a * ev (x e)) (a * (4 * fundamentalCasimir (Fin N)))
-      (hb.twoSquares i (flipLoop i)) (hb.twoSquares i (flipLoop i)) =
+      (hb.twoSquares i (flipDir i)) (hb.twoSquares i (flipDir i)) =
         ((neutralReturn N * a⁻¹ : ℝ) : ℂ) := by
   have : NeZero N := ⟨by omega⟩
   obtain ⟨e, he⟩ : (hypercubicSquares L D i.1).2.links.Nonempty := by

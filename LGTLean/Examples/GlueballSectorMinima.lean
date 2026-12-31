@@ -76,11 +76,11 @@ theorem IsLinkBasis.IsCovariantBand.charge_minima (hT : IsColourBasis T)
   have hB : IsSelfAdjoint B := isSelfAdjoint_sum _ fun p _ ↦ hb.isSelfAdjoint_magneticOperator _ _
   have hwin := fun k hk ↦ h.window ha fundamentalCasimir_pos hg hsm hsmall (k := k) hk
   refine ⟨fun s ↦ τ (i s) - E 0, fun s ↦ V (i s), fun s ↦ ?_, fun s ↦ ?_⟩
-  · have hs : ∀ j : PlaquetteIndex L D × Bool, (bandSign j.2 : ℂ) =
-        (bandSign (i s).2 : ℂ) → τ (i s) ≤ τ j := by
+  · have hs : ∀ j : PlaquetteIndex L D × Bool, (oddSign j.2 : ℂ) =
+        (oddSign (i s).2 : ℂ) → τ (i s) ≤ τ j := by
       rintro ⟨j, r⟩ hj
       have hr : r = s := by
-        cases r <;> cases s <;> first | rfl | norm_num [i, bandSign] at hj
+        cases r <;> cases s <;> first | rfl | norm_num [i, oddSign] at hj
       subst r
       exact hp s j
     obtain ⟨hm, ho, ht, hc⟩ := h.isolatedOnLinks.isLeast_eigenspace hB hV hspan hτ hwin

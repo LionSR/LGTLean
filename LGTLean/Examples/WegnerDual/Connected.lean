@@ -22,8 +22,10 @@ namespace LGT.WegnerDual
 variable {L : Fin 3 → ℕ} {A : Type*} [AddCommGroup A]
 
 /-- Walking along a line of the lattice. -/
-lemma walk [∀ i, NeZero (L i)] {P : Site L → Prop} (i : Fin 3) {c : Site L} (h : P c)
-    (hs : ∀ n : ℕ, n + 1 < L i → P (c + n • u i) → P (c + n • u i + u i)) {c' : Site L}
+lemma walk [∀ i, NeZero (L i)] {P : CubicCells.TorusVertex L
+    → Prop} (i : Fin 3) {c : CubicCells.TorusVertex L} (h : P c)
+    (hs : ∀ n : ℕ, n + 1 < L i → P (c + n • u i) → P (c + n • u i
+        + u i)) {c' : CubicCells.TorusVertex L}
     (hc : ∀ j, j ≠ i → c' j = c j) : P c' := by
   have key (n : ℕ) (hn : n < L i) : P (c + n • u i) := by
     induction n with
@@ -41,16 +43,17 @@ lemma walk [∀ i, NeZero (L i)] {P : Site L → Prop} (i : Fin 3) {c : Site L} 
   rw [e]
   exact key _ (ZMod.val_lt _)
 
-lemma line_apply {i j : Fin 3} (hj : j ≠ i) (c : Site L) (n : ℕ) :
-    (c + n • u i : Site L) j = c j := by
+lemma line_apply {i j : Fin 3} (hj : j ≠ i) (c : CubicCells.TorusVertex L) (n : ℕ) :
+    (c + n • u i : CubicCells.TorusVertex L) j = c j := by
   simp [u_ne hj]
 
 variable (A) in
 /-- Every plaquette in the directions `e`, `f` with corner `c` is allowed by `l`. -/
-def Good (l : Link L) (e f : Fin 3) (c : Site L) : Prop :=
+def Good (l : Link L) (e f : Fin 3) (c : CubicCells.TorusVertex L) : Prop :=
   ∀ r, IsCorner e f r c → Add A l e f r
 
-lemma Good.swap {l : Link L} {e f : Fin 3} {c : Site L} (h : Good A l e f c) : Good A l f e c :=
+lemma Good.swap {l : Link L} {e f : Fin 3} {c : CubicCells.TorusVertex L} (h : Good A l e f c) :
+    Good A l f e c :=
   fun r hr ↦ (h r hr.swap).swap
 
 variable [Nontrivial A] {e f h : Fin 3}
@@ -59,9 +62,10 @@ section Vertical
 
 /-! ### Links orthogonal to the plane of the two long directions -/
 
-variable {v₀ : Site L}
+variable {v₀ : CubicCells.TorusVertex L}
 
-lemma Good.up (hef : e ≠ f) (heh : e ≠ h) (hfh : f ≠ h) (hf : 2 ≤ L f) {c : Site L}
+lemma Good.up (hef : e ≠ f) (heh : e ≠ h) (hfh : f ≠ h) (hf : 2
+    ≤ L f) {c : CubicCells.TorusVertex L}
     (hc : c e ≠ v₀ e) (hg : Good A (v₀, h) e f c) :
     Good A (v₀, h) e f (c + u f) ∧ Good A (v₀, h) e f (c + u h) := by
   have h1 : Add A (v₀, h) f h c := by
@@ -69,7 +73,8 @@ lemma Good.up (hef : e ≠ f) (heh : e ≠ h) (hfh : f ≠ h) (hf : 2 ≤ L f) {
     have e1 : v₀ ≠ c + u f := fun h' ↦ hc (by rw [h']; simp [u_ne hef])
     have e2 : v₀ ≠ c := fun h' ↦ hc (by rw [h'])
     rw [bd_right hfh]; simp [e1, e2]
-  have h2 (c' : Site L) (hc' : IsCorner h f c c') : Good A (v₀, h) e f c' := fun r hr ↦
+  have h2 (c' : CubicCells.TorusVertex L) (hc' : IsCorner h f c c') : Good A (v₀, h) e f c' :=
+      fun r hr ↦
     (h1.swap.hop hfh.symm heh.symm hef.symm hf hc' hr.swap
       fun a ↦ bd_third hfh.symm heh.symm _ _ _).swap
   exact ⟨h2 _ (Or.inr (Or.inr (Or.inl rfl))), h2 _ (Or.inr (Or.inl rfl))⟩
@@ -80,11 +85,11 @@ lemma eq_or_eq (hef : e ≠ f) (heh : e ≠ h) (hfh : f ≠ h) (j : Fin 3) : j =
   revert e f h j; decide
 
 lemma good_vertical (hef : e ≠ f) (heh : e ≠ h) (hfh : f ≠ h) (he : 2 ≤ L e) (hf : 2 ≤ L f)
-    {c : Site L} (hc : c e ≠ v₀ e) : Good A (v₀, h) e f c := by
+    {c : CubicCells.TorusVertex L} (hc : c e ≠ v₀ e) : Good A (v₀, h) e f c := by
   have : Fact (1 < L e) := ⟨he⟩
   have : Fact (1 < L f) := ⟨hf⟩
   have h0 : Add A (v₀, h) e f v₀ := Add.of_perp hef ⟨heh.symm, hfh.symm, Or.inl (Or.inl rfl)⟩
-  have hne : (v₀ + u e : Site L) e ≠ v₀ e := by simp
+  have hne : (v₀ + u e : CubicCells.TorusVertex L) e ≠ v₀ e := by simp
   -- the site next to the link
   have h1 : Good A (v₀, h) e f (v₀ + u e) := by
     have e1 : v₀ ≠ v₀ + u e + u f := fun h' ↦ by
@@ -96,8 +101,10 @@ lemma good_vertical (hef : e ≠ f) (heh : e ≠ h) (hfh : f ≠ h) (he : 2 ≤ 
     exact fun r hr ↦ (h2.swap.hop hfh.symm heh.symm hef.symm hf (Or.inl rfl) hr.swap
       fun a ↦ bd_third hfh.symm heh.symm _ _ _).swap
   -- all sites with the same coordinate `e`
-  have h2 (c : Site L) (hc : c e = (v₀ + u e : Site L) e) : Good A (v₀, h) e f c := by
-    have h3 : Good A (v₀, h) e f (Function.update c h ((v₀ + u e : Site L) h)) := by
+  have h2 (c : CubicCells.TorusVertex L) (hc : c e = (v₀ + u e : CubicCells.TorusVertex L) e) :
+      Good A (v₀, h) e f c := by
+    have h3 :
+        Good A (v₀, h) e f (Function.update c h ((v₀ + u e : CubicCells.TorusVertex L) h)) := by
       refine walk f h1 (fun n _ hn ↦ (hn.up hef heh hfh hf ?_).1) fun j hj ↦ ?_
       · rw [line_apply hef]; exact hne
       · rcases eq_or_eq hef heh hfh j with rfl | rfl | rfl
@@ -108,20 +115,20 @@ lemma good_vertical (hef : e ≠ f) (heh : e ≠ h) (hfh : f ≠ h) (he : 2 ≤ 
     · rw [line_apply heh, Function.update_of_ne heh, hc]; exact hne
     · rw [Function.update_of_ne hj]
   -- all sites with another coordinate `f`
-  have h3 (c : Site L) (hc : c f ≠ v₀ f) : Good A (v₀, h) e f c := by
+  have h3 (c : CubicCells.TorusVertex L) (hc : c f ≠ v₀ f) : Good A (v₀, h) e f c := by
     refine walk (P := Good A (v₀, h) e f) e
-      (h2 (Function.update c e ((v₀ + u e : Site L) e)) (by simp))
+      (h2 (Function.update c e ((v₀ + u e : CubicCells.TorusVertex L) e)) (by simp))
       (fun n _ hn ↦ (hn.swap.up hef.symm hfh heh he ?_).1.swap) fun j hj ↦ ?_
     · rw [line_apply hef.symm, Function.update_of_ne hef.symm]; exact hc
     · rw [Function.update_of_ne hj]
   refine walk (P := Good A (v₀, h) e f) f
-    (h3 (Function.update c f ((v₀ + u f : Site L) f)) (by simp))
+    (h3 (Function.update c f ((v₀ + u f : CubicCells.TorusVertex L) f)) (by simp))
     (fun n _ hn ↦ (hn.up hef heh hfh hf ?_).1) fun j hj ↦ ?_
   · rw [line_apply hef, Function.update_of_ne hef]; exact hc
   · rw [Function.update_of_ne hj]
 
 lemma add_vertical (hef : e ≠ f) (heh : e ≠ h) (hfh : f ≠ h) (he : 2 ≤ L e) (hf : 2 ≤ L f)
-    (r : Site L) : Add A (v₀, h) e f r := by
+    (r : CubicCells.TorusVertex L) : Add A (v₀, h) e f r := by
   have : Fact (1 < L e) := ⟨he⟩
   by_cases hr : r e = v₀ e
   · exact good_vertical hef heh hfh he hf (c := r + u e) (by simp [hr]) r (Or.inr (Or.inl rfl))
@@ -133,13 +140,13 @@ section Horizontal
 
 /-! ### Links in the direction `e` of the plane of the two long directions -/
 
-variable {v₀ : Site L}
+variable {v₀ : CubicCells.TorusVertex L}
 
 omit [Nontrivial A] in
-lemma exists_clean (hef : e ≠ f) (he : 2 ≤ L e) (c : Site L) :
+lemma exists_clean (hef : e ≠ f) (he : 2 ≤ L e) (c : CubicCells.TorusVertex L) :
     ∃ r, IsCorner e f r c ∧ ∀ a : A, bd e f r a (v₀, e) = 0 := by
   have : Fact (1 < L e) := ⟨he⟩
-  have key (r : Site L) (hr : r e ≠ v₀ e) (a : A) : bd e f r a (v₀, e) = 0 := by
+  have key (r : CubicCells.TorusVertex L) (hr : r e ≠ v₀ e) (a : A) : bd e f r a (v₀, e) = 0 := by
     have e1 : v₀ ≠ r := fun h' ↦ hr (by rw [h'])
     have e2 : v₀ ≠ r + u f := fun h' ↦ hr (by rw [h']; simp [u_ne hef])
     rw [bd_left hef]; simp [e1, e2]
@@ -149,7 +156,8 @@ lemma exists_clean (hef : e ≠ f) (he : 2 ≤ L e) (c : Site L) :
 
 /-- From a plaquette orthogonal to `e` to all those with one of its corners. -/
 lemma Add.around (hef : e ≠ f) (heh : e ≠ h) (hfh : f ≠ h) (he : 2 ≤ L e) (hf : 2 ≤ L f)
-    {r c : Site L} (hr : Add A (v₀, e) f h r) (hc : IsCorner f h r c) : Good A (v₀, e) f h c := by
+    {r c : CubicCells.TorusVertex L} (hr : Add A (v₀, e) f h r) (hc : IsCorner f h r c) : Good A
+        (v₀, e) f h c := by
   obtain ⟨r', hr', hcl⟩ := exists_clean (A := A) (v₀ := v₀) hef he c
   have h1 : Add A (v₀, e) f e r' := hr.swap.hop hfh.symm heh.symm hef.symm hf hc.swap hr'.swap
     fun a ↦ by rw [bd_swap]; exact hcl _
@@ -158,9 +166,9 @@ lemma Add.around (hef : e ≠ f) (heh : e ≠ h) (hfh : f ≠ h) (he : 2 ≤ L e
 variable [∀ i, NeZero (L i)]
 
 lemma add_normal (hef : e ≠ f) (heh : e ≠ h) (hfh : f ≠ h) (he : 2 ≤ L e) (hf : 2 ≤ L f)
-    (r : Site L) : Add A (v₀, e) f h r := by
+    (r : CubicCells.TorusVertex L) : Add A (v₀, e) f h r := by
   -- moving orthogonally to `e`
-  have hplane (c c' : Site L) (hc : Good A (v₀, e) f h c) (hcc : c' e = c e) :
+  have hplane (c c' : CubicCells.TorusVertex L) (hc : Good A (v₀, e) f h c) (hcc : c' e = c e) :
       Good A (v₀, e) f h c' := by
     have h1 : Good A (v₀, e) f h (Function.update c' h (c h)) := by
       refine walk f hc (fun n _ hn ↦ (hn _ (Or.inl rfl)).around hef heh hfh he hf
@@ -173,7 +181,7 @@ lemma add_normal (hef : e ≠ f) (heh : e ≠ h) (hfh : f ≠ h) (he : 2 ≤ L e
       (Or.inr (Or.inr (Or.inl rfl)))) fun j hj ↦ ?_
     rw [Function.update_of_ne hj]
   -- moving along `e`, away from the link
-  have hstep (c : Site L) (hc : Good A (v₀, e) f h c) (hne : c e ≠ v₀ e) :
+  have hstep (c : CubicCells.TorusVertex L) (hc : Good A (v₀, e) f h c) (hne : c e ≠ v₀ e) :
       Good A (v₀, e) f h (c + u e) := by
     have e1 : v₀ ≠ c := fun h' ↦ hne (by rw [h'])
     have e2 : v₀ ≠ c + u f := fun h' ↦ hne (by rw [h']; simp [u_ne hef])
@@ -183,7 +191,7 @@ lemma add_normal (hef : e ≠ f) (heh : e ≠ h) (hfh : f ≠ h) (he : 2 ≤ L e
       fun a ↦ bd_third hef heh _ _ _
   have h0 : Good A (v₀, e) f h (v₀ + u e) := fun r hr ↦
     Add.of_perp hfh ⟨hef, heh, Or.inr hr⟩
-  have h1 : Good A (v₀, e) f h (Function.update (v₀ + u e : Site L) e (r e)) := by
+  have h1 : Good A (v₀, e) f h (Function.update (v₀ + u e : CubicCells.TorusVertex L) e (r e)) := by
     refine walk e h0 (fun n hn hn' ↦ hstep _ hn' ?_) fun j hj ↦ by rw [Function.update_of_ne hj]
     intro h'
     have h2 : ((n + 1 : ℕ) : ZMod (L e)) = 0 := by
@@ -201,7 +209,8 @@ variable [∀ i, NeZero (L i)]
 /-- **Every link allows every plaquette** whose boundary vanishes there, if the extents in two
 directions `e`, `f` are at least `2`. -/
 theorem add_of_clean (hef : e ≠ f) (heh : e ≠ h) (hfh : f ≠ h) (he : 2 ≤ L e) (hf : 2 ≤ L f)
-    (l : Link L) {μ ν : Fin 3} (hμν : μ ≠ ν) (r : Site L) (hcl : ∀ a : A, bd μ ν r a l = 0) :
+    (l : Link L) {μ ν : Fin 3} (hμν : μ ≠ ν) (r : CubicCells.TorusVertex L) (hcl : ∀ a : A,
+        bd μ ν r a l = 0) :
     Add A l μ ν r := by
   -- the six ordered pairs of directions reduce to three
   suffices H : ((∀ a : A, bd e f r a l = 0) → Add A l e f r) ∧
@@ -216,7 +225,7 @@ theorem add_of_clean (hef : e ≠ f) (heh : e ≠ h) (hfh : f ≠ h) (he : 2 ≤
     exacts [absurd rfl hμν, H1 hcl, H2 hcl, hsw H1 hcl, absurd rfl hμν, H3 hcl, hsw H2 hcl,
       hsw H3 hcl, absurd rfl hμν]
   have main {e f : Fin 3} (hef : e ≠ f) (heh : e ≠ h) (hfh : f ≠ h) (he : 2 ≤ L e) (hf : 2 ≤ L f)
-      (v : Site L) : ((∀ a : A, bd e f r a (v, e) = 0) → Add A (v, e) e f r) ∧
+      (v : CubicCells.TorusVertex L) : ((∀ a : A, bd e f r a (v, e) = 0) → Add A (v, e) e f r) ∧
       ((∀ a : A, bd e h r a (v, e) = 0) → Add A (v, e) e h r) := by
     refine ⟨fun hc ↦ ?_, fun hc ↦ ?_⟩
     · exact ((add_normal hef heh hfh he hf r).swap.hop hfh.symm heh.symm hef.symm hf (Or.inl rfl)
@@ -257,12 +266,15 @@ lemma exists_third : ∀ μ ν : Fin 3, ∃ k, k ≠ μ ∧ k ≠ ν := by decid
 
 omit [Nontrivial A] [∀ i, NeZero (L i)] in
 /-- A plaquette without common links, and a link where its boundary does not vanish. -/
-lemma exists_disjoint (hL : Wide L) {μ ν : Fin 3} (hμν : μ ≠ ν) (r : Site L) :
-    ∃ (r' : Site L) (l : Link L), (∀ (a b : A) l', bd μ ν r a l' = 0 ∨ bd μ ν r' b l' = 0) ∧
+lemma exists_disjoint (hL : Wide L) {μ ν : Fin 3} (hμν : μ ≠ ν) (r : CubicCells.TorusVertex L) :
+    ∃ (r' : CubicCells.TorusVertex L) (l : Link L), (∀ (a b : A) l',
+        bd μ ν r a l' = 0 ∨ bd μ ν r' b l' = 0) ∧
       ∀ a : A, a ≠ 0 → bd μ ν r' a l ≠ 0 := by
-  have hdis : ∃ r' : Site L, ∀ (a b : A) l', bd μ ν r a l' = 0 ∨ bd μ ν r' b l' = 0 := by
+  have hdis : ∃ r' : CubicCells.TorusVertex L, ∀ (a b : A) l',
+      bd μ ν r a l' = 0 ∨ bd μ ν r' b l' = 0 := by
     -- a coordinate which separates the links in the direction `μ`, and one for the direction `ν`
-    have key (r' : Site L) (h1 : ∃ k, k ≠ ν ∧ r' k ≠ r k) (h2 : ∃ k, k ≠ μ ∧ r' k ≠ r k)
+    have key (r' : CubicCells.TorusVertex L) (h1 : ∃ k, k ≠ ν ∧ r' k ≠ r k) (h2 : ∃ k,
+        k ≠ μ ∧ r' k ≠ r k)
         (a b : A) (l' : Link L) : bd μ ν r a l' = 0 ∨ bd μ ν r' b l' = 0 := by
       obtain ⟨v, d⟩ := l'
       by_cases hd : d = μ
@@ -312,9 +324,10 @@ lemma exists_disjoint (hL : Wide L) {μ ν : Fin 3} (hμν : μ ≠ ν) (r : Sit
 
 /-- The boundary of a plaquette can be added to every nonzero chain, if the result is not zero. -/
 lemma rel_add_bd (hL : Wide L) {σ : Link L → A} (hσ : σ ≠ 0) {μ ν : Fin 3} (hμν : μ ≠ ν)
-    (r : Site L) (a : A) (hne : σ + bd μ ν r a ≠ 0) : Rel σ (σ + bd μ ν r a) := by
+    (r : CubicCells.TorusVertex L) (a : A) (hne : σ + bd μ ν r a ≠ 0) : Rel σ (σ + bd μ ν r a) := by
   obtain ⟨e, f, h, hef, heh, hfh, he, hf⟩ := hL.exists_long
-  have hadd (l : Link L) {r : Site L} (hcl : ∀ a : A, bd μ ν r a l = 0) : Add A l μ ν r :=
+  have hadd (l : Link L) {r : CubicCells.TorusVertex L} (hcl : ∀ a : A,
+      bd μ ν r a l = 0) : Add A l μ ν r :=
     add_of_clean hef heh hfh he hf l hμν r hcl
   obtain ⟨r', l₃, hdis, hl₃⟩ := exists_disjoint (A := A) hL hμν r
   have hc₃ (a : A) : bd μ ν r a l₃ = 0 := by

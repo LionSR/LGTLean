@@ -159,7 +159,8 @@ theorem pairProduct_eq (Q : Finset E) (U : V → ℤ₂) :
   | insert e Q he ih =>
     rw [pairProduct, prod_insert he]
     rcases ih with h | h <;> rw [pairProduct] at h <;> rw [h] <;>
-      rcases signR_eq (U (src e)) with h1 | h1 <;> rcases signR_eq (U (dst e)) with h2 | h2 <;>
+      rcases GroupElement.sgn_eq (U (src e)) with h1 | h1 <;> rcases GroupElement.sgn_eq (U (dst e))
+          with h2 | h2 <;>
         rw [h1, h2] <;> norm_num
 
 /-- **The operator `F_S B_Q`**: first the product of the pairs of spins, then the flips. -/

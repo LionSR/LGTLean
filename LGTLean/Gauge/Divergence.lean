@@ -41,6 +41,10 @@ in the Abelian Gauss law) and lines 871–884 (the `ℤ_N` Gauss law).
 
 namespace LGT
 
+/-- The occupation number of a vertex or link as an integer. -/
+def FluxMatter.occNum {V : Type*} (occ : V → Bool) (v : V) : ℤ :=
+  if occ v then 1 else 0
+
 namespace Lattice
 
 variable {V E : Type*} (Λ : Lattice V E) [DecidableEq V] [Fintype E] {X : Type*}

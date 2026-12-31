@@ -65,10 +65,6 @@ variable {V E : Type*} [DecidableEq V] [DecidableEq E]
 
 /-! ### The hopping permutation -/
 
-/-- The occupation number of a vertex as an integer. -/
-def occNum (occ : V → Bool) (v : V) : ℤ :=
-  if occ v then 1 else 0
-
 /-- The occupations with the two vertices `x`, `y` exchanged. -/
 def swapOcc (x y : V) (occ : V → Bool) : V → Bool :=
   occ ∘ Equiv.swap x y

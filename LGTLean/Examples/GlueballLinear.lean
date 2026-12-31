@@ -98,11 +98,11 @@ theorem IsLinkBasis.inner_orientedSquare (hN : 3 ≤ N) (hL : 3 ≤ L)
   rw [ite_eq_right h]
   by_cases hp : i.1 = j.1
   · rw [orientedSquare, orientedSquare, ← ContinuousLinearMap.adjoint_inner_right,
-      ← ContinuousLinearMap.star_eq_adjoint, hb.star_loopOperator, ← orientedSteps_flipLoop,
+      ← ContinuousLinearMap.star_eq_adjoint, hb.star_loopOperator, ← orientedSteps_flipDir,
       inner_ketL2]
-    change hb.twoSquares (flipLoop i) j (fun _ ↦ o) = 0
+    change hb.twoSquares (flipDir i) j (fun _ ↦ o) = 0
     by_contra hn
-    have hj : j = flipLoop i := (eq_or_flipLoop_of_fst hp.symm).resolve_left (Ne.symm h)
+    have hj : j = flipDir i := (eq_or_flipDir_of_fst hp.symm).resolve_left (Ne.symm h)
     rw [← hj] at hn
     obtain ⟨e, he⟩ : (hypercubicSquares L D j.1).2.links.Nonempty := by
       rw [← Finset.card_pos, card_links_hypercubicSquares]

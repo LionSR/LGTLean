@@ -128,7 +128,8 @@ theorem norm_pairMatrix_le (u v : V) : ‖pairMatrix u v‖ ≤ 1 := by
   rw [pairMatrix, l2_opNorm_diagonal]
   refine (pi_norm_le_iff_of_nonneg zero_le_one).2 fun U ↦ ?_
   rw [Complex.norm_real, Real.norm_eq_abs, abs_mul]
-  rcases signR_eq (U u) with h | h <;> rcases signR_eq (U v) with h' | h' <;> rw [h, h'] <;>
+  rcases GroupElement.sgn_eq (U u) with h | h <;> rcases GroupElement.sgn_eq (U v) with h' | h' <;>
+      rw [h, h'] <;>
     norm_num
 
 /-! ### The gap -/

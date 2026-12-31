@@ -22,7 +22,7 @@ namespace LGT.WegnerDual
 variable {L : Fin 3 → ℕ} [∀ i, NeZero (L i)] {A : Type*} [AddCommGroup A]
 
 /-- The Gauss law for a chain, written out. -/
-lemma divergence_apply (σ : Link L → A) (v : Site L) :
+lemma divergence_apply (σ : Link L → A) (v : CubicCells.TorusVertex L) :
     (cubicTorus L).divergence σ v = ∑ i, (σ (v, i) - σ (v - u i, i)) := by
   rw [Lattice.divergence, sum_sub_distrib, Fintype.sum_prod_type_right,
     Fintype.sum_prod_type_right]
@@ -35,14 +35,16 @@ lemma divergence_apply (σ : Link L → A) (v : Site L) :
     · simp
 
 /-- The flux through the plane `v i = 0`. -/
-def winding (i : Fin 3) (σ : Link L → A) : A := ∑ v : Site L, if v i = 0 then σ (v, i) else 0
+def winding (i : Fin 3) (σ : Link L → A) : A := ∑ v : CubicCells.TorusVertex L,
+    if v i = 0 then σ (v, i) else 0
 
 lemma winding_add (i : Fin 3) (σ τ : Link L → A) :
     winding i (σ + τ) = winding i σ + winding i τ := by
   rw [winding, winding, winding, ← sum_add_distrib]
   exact sum_congr rfl fun v _ ↦ by split_ifs <;> simp
 
-lemma divergence_add' (σ τ : Link L → A) (v : Site L) : (cubicTorus L).divergence (σ + τ) v =
+lemma divergence_add' (σ τ : Link L → A) (v : CubicCells.TorusVertex L) : (cubicTorus L).divergence
+    (σ + τ) v =
     (cubicTorus L).divergence σ v + (cubicTorus L).divergence τ v := by
   simp only [divergence_apply, Pi.add_apply, ← sum_add_distrib]
   exact sum_congr rfl fun i _ ↦ by abel
@@ -61,7 +63,7 @@ def cycles : AddSubgroup (Link L → A) where
 lemma sum_mem_cycles {b : Link L → A} (h : ∀ v, ∑ i, (b (v, i) - b (v - u i, i)) = 0) :
     b ∈ cycles L A := fun v ↦ by rw [divergence_apply, h]
 
-lemma bd_mem_cycles {μ ν : Fin 3} (hμν : μ ≠ ν) (r : Site L) (a : A) :
+lemma bd_mem_cycles {μ ν : Fin 3} (hμν : μ ≠ ν) (r : CubicCells.TorusVertex L) (a : A) :
     bd μ ν r a ∈ cycles L A := by
   refine sum_mem_cycles fun v ↦ ?_
   obtain ⟨k, hk1, hk2⟩ := exists_third μ ν
@@ -77,9 +79,10 @@ lemma bd_mem_cycles {μ ν : Fin 3} (hμν : μ ≠ ν) (r : Site L) (a : A) :
   simp only [e1, e2, e3, e4]
   abel
 
-lemma winding_bd {μ ν : Fin 3} (hμν : μ ≠ ν) (r : Site L) (a : A) (i : Fin 3) :
+lemma winding_bd {μ ν : Fin 3} (hμν : μ ≠ ν) (r : CubicCells.TorusVertex L) (a : A) (i : Fin 3) :
     winding i (bd μ ν r a) = 0 := by
-  have key (P : Site L → Prop) [DecidablePred P] (x y : Site L) (h : P x ↔ P y) :
+  have key (P : CubicCells.TorusVertex L → Prop) [DecidablePred P] (x y : CubicCells.TorusVertex L)
+      (h : P x ↔ P y) :
       ∑ v, (if P v then (if v = x then a else 0) - (if v = y then a else 0) else 0) = 0 := by
     have : ∀ v, (if P v then (if v = x then a else 0) - (if v = y then a else 0) else 0) =
         (if v = x then (if P x then a else 0) else 0) -
@@ -143,14 +146,15 @@ lemma cyclic_primitive {n : ℕ} [NeZero n] (g : ZMod n → A) (x : ZMod n) :
     abel
 
 /-- The sum of `f` along the line through `v` in the direction `i`. -/
-def lineSum (i : Fin 3) (f : Site L → A) (v : Site L) : A := ∑ t, f (Function.update v i t)
+def lineSum (i : Fin 3) (f : CubicCells.TorusVertex L → A) (v : CubicCells.TorusVertex L) : A :=
+    ∑ t, f (Function.update v i t)
 
 /-- The sum of `f` along the line in the direction `i` from the coordinate `0` to `v`. -/
-def primitive (i : Fin 3) (f : Site L → A) (v : Site L) : A :=
+def primitive (i : Fin 3) (f : CubicCells.TorusVertex L → A) (v : CubicCells.TorusVertex L) : A :=
   ∑ n ∈ range ((v i).val + 1), f (Function.update v i (n : ZMod (L i)))
 
 omit [∀ i, NeZero (L i)] in
-lemma update_sub_u (i : Fin 3) (v : Site L) (t : ZMod (L i)) :
+lemma update_sub_u (i : Fin 3) (v : CubicCells.TorusVertex L) (t : ZMod (L i)) :
     Function.update (v - u i) i t = Function.update v i t := by
   funext j
   by_cases hj : j = i
@@ -158,7 +162,7 @@ lemma update_sub_u (i : Fin 3) (v : Site L) (t : ZMod (L i)) :
   · simp [Function.update_of_ne hj, u_ne hj]
 
 /-- The difference of `f` and its line sum put at the coordinate `0` is a difference. -/
-lemma primitive_sub (i : Fin 3) (f : Site L → A) (v : Site L) :
+lemma primitive_sub (i : Fin 3) (f : CubicCells.TorusVertex L → A) (v : CubicCells.TorusVertex L) :
     primitive i f v - primitive i f (v - u i) =
       f v - if v i = 0 then lineSum i f v else 0 := by
   have h := cyclic_primitive (fun t ↦ f (Function.update v i t)) (v i)
@@ -171,11 +175,11 @@ lemma primitive_sub (i : Fin 3) (f : Site L → A) (v : Site L) :
 
 omit [∀ i, NeZero (L i)] in
 /-- A primitive in the direction `i` inherits the invariance in another direction. -/
-lemma primitive_invariant {i j : Fin 3} (hij : i ≠ j) {f : Site L → A}
-    (hf : ∀ v, f v = f (Function.update v j 0)) (v : Site L) :
+lemma primitive_invariant {i j : Fin 3} (hij : i ≠ j) {f : CubicCells.TorusVertex L → A}
+    (hf : ∀ v, f v = f (Function.update v j 0)) (v : CubicCells.TorusVertex L) :
     primitive i f (v - u j) = primitive i f v := by
   rw [primitive, primitive]
-  have h1 : (v - u j : Site L) i = v i := by simp [u_ne hij]
+  have h1 : (v - u j : CubicCells.TorusVertex L) i = v i := by simp [u_ne hij]
   rw [h1]
   refine sum_congr rfl fun n _ ↦ ?_
   rw [hf, hf (Function.update v i _), Function.update_comm hij, update_sub_u,
@@ -183,47 +187,55 @@ lemma primitive_invariant {i j : Fin 3} (hij : i ≠ j) {f : Site L → A}
 
 omit [∀ i, NeZero (L i)] in
 /-- A primitive in the direction `i` inherits the vanishing off a plane. -/
-lemma primitive_support {i j : Fin 3} (hij : i ≠ j) {f : Site L → A}
-    (hf : ∀ v, v j ≠ 0 → f v = 0) {v : Site L} (hv : v j ≠ 0) : primitive i f v = 0 :=
+lemma primitive_support {i j : Fin 3} (hij : i ≠ j) {f : CubicCells.TorusVertex L → A}
+    (hf : ∀ v, v j ≠ 0 → f v = 0) {v : CubicCells.TorusVertex L} (hv : v j ≠ 0) : primitive i f v
+        = 0 :=
   sum_eq_zero fun n _ ↦ hf _ (by rwa [Function.update_of_ne hij.symm])
 
-lemma lineSum_support {i j : Fin 3} (hij : i ≠ j) {f : Site L → A}
-    (hf : ∀ v, v j ≠ 0 → f v = 0) {v : Site L} (hv : v j ≠ 0) : lineSum i f v = 0 :=
+lemma lineSum_support {i j : Fin 3} (hij : i ≠ j) {f : CubicCells.TorusVertex L → A}
+    (hf : ∀ v, v j ≠ 0 → f v = 0) {v : CubicCells.TorusVertex L} (hv : v j ≠ 0) : lineSum i f v
+        = 0 :=
   sum_eq_zero fun t _ ↦ hf _ (by rwa [Function.update_of_ne hij.symm])
 
 omit [AddCommGroup A] in
 /-- A function which is constant along the direction `i` except possibly at the coordinate `0` is
 constant along `i`. -/
-lemma invariant_of_step {i : Fin 3} {g : Site L → A} (h : ∀ v, v i ≠ 0 → g v = g (v - u i))
-    (v : Site L) : g v = g (Function.update v i 0) := by
+lemma invariant_of_step {i : Fin 3} {g : CubicCells.TorusVertex L → A} (h : ∀ v,
+    v i ≠ 0 → g v = g (v - u i))
+    (v : CubicCells.TorusVertex L) : g v = g (Function.update v i 0) := by
   refine walk (P := fun w ↦ g w = g (Function.update v i 0)) i (c := Function.update v i 0) rfl
     (fun n hn hP ↦ ?_) fun j hj ↦ by rw [Function.update_of_ne hj]
   rw [h _ ?_, add_sub_cancel_right]
   · exact hP
-  · have e : (Function.update v i 0 + n • u i + u i : Site L) i = ((n + 1 : ℕ) : ZMod (L i)) := by
+  · have e : (Function.update v i 0 + n • u i + u i : CubicCells.TorusVertex L) i = ((n
+      + 1 : ℕ) : ZMod (L i)) := by
       simp
     rw [e, Ne, ZMod.natCast_eq_zero_iff]
     exact fun h' ↦ absurd (Nat.le_of_dvd (by omega) h') (by omega)
 
 /-- The sum of the boundaries of all plaquettes in the directions `μ`, `ν`. -/
-def layer (μ ν : Fin 3) (q : Site L → A) : Link L → A := ∑ r, bd μ ν r (q r)
+def layer (μ ν : Fin 3) (q : CubicCells.TorusVertex L → A) : Link L → A := ∑ r, bd μ ν r (q r)
 
-lemma layer_mem {μ ν : Fin 3} (hμν : μ ≠ ν) (q : Site L → A) : layer μ ν q ∈ boundaries L A :=
+lemma layer_mem {μ ν : Fin 3} (hμν : μ ≠ ν) (q : CubicCells.TorusVertex L
+    → A) : layer μ ν q ∈ boundaries L A :=
   sum_mem fun r _ ↦ AddSubgroup.subset_closure ⟨μ, ν, r, q r, hμν, rfl⟩
 
-lemma layer_left {μ ν : Fin 3} (hμν : μ ≠ ν) (q : Site L → A) (v : Site L) :
+lemma layer_left {μ ν : Fin 3} (hμν : μ ≠ ν) (q : CubicCells.TorusVertex L
+    → A) (v : CubicCells.TorusVertex L) :
     layer μ ν q (v, μ) = q v - q (v - u ν) := by
   rw [layer, Finset.sum_apply]
   simp only [bd_left hμν, sum_sub_distrib, ← sub_eq_iff_eq_add]
   simp
 
-lemma layer_right {μ ν : Fin 3} (hμν : μ ≠ ν) (q : Site L → A) (v : Site L) :
+lemma layer_right {μ ν : Fin 3} (hμν : μ ≠ ν) (q : CubicCells.TorusVertex L
+    → A) (v : CubicCells.TorusVertex L) :
     layer μ ν q (v, ν) = q (v - u μ) - q v := by
   rw [layer, Finset.sum_apply]
   simp only [bd_right hμν, sum_sub_distrib, ← sub_eq_iff_eq_add]
   simp
 
-lemma layer_third {μ ν k : Fin 3} (h1 : k ≠ μ) (h2 : k ≠ ν) (q : Site L → A) (v : Site L) :
+lemma layer_third {μ ν k : Fin 3} (h1 : k ≠ μ) (h2 : k ≠ ν) (q : CubicCells.TorusVertex L
+    → A) (v : CubicCells.TorusVertex L) :
     layer μ ν q (v, k) = 0 := by
   rw [layer, Finset.sum_apply]
   exact sum_eq_zero fun r _ ↦ bd_third h1 h2 _ _ _
@@ -231,7 +243,8 @@ lemma layer_third {μ ν k : Fin 3} (h1 : k ≠ μ) (h2 : k ≠ ν) (q : Site L 
 /-- A flux along one axis is zero if its winding is zero. -/
 lemma eq_zero_of_axis {i j k : Fin 3} (hij : i ≠ j) (hik : i ≠ k) (hjk : j ≠ k) {σ : Link L → A}
     (hinv : ∀ v, σ (v, i) = σ (Function.update v i 0, i))
-    (hsupp : ∀ v, v j ≠ 0 ∨ v k ≠ 0 → σ (v, i) = 0) (hw : winding i σ = 0) (v : Site L) :
+    (hsupp : ∀ v, v j ≠ 0 ∨ v k ≠ 0 → σ (v, i) = 0) (hw : winding i σ
+        = 0) (v : CubicCells.TorusVertex L) :
     σ (v, i) = 0 := by
   have h0 : σ (0, i) = 0 := by
     rw [← hw, winding, sum_eq_single 0]
@@ -266,7 +279,7 @@ theorem mem_boundaries_of_winding_eq_zero {σ : Link L → A} (hσ : σ ∈ cycl
       (hσ : σ ∈ cycles L A) (hw : ∀ i, winding i σ = 0) : σ ∈ boundaries L A :=
     (AddSubgroup.add_mem_cancel_right _ hb).1 (h (add_mem hσ (boundaries_le_cycles hb)) fun i ↦ by
       rw [winding_add, hw, winding_of_mem_boundaries hb, add_zero])
-  have hdiv {σ : Link L → A} (hσ : σ ∈ cycles L A) (v : Site L) :
+  have hdiv {σ : Link L → A} (hσ : σ ∈ cycles L A) (v : CubicCells.TorusVertex L) :
       (σ (v, 0) - σ (v - u 0, 0)) + (σ (v, 1) - σ (v - u 1, 1)) +
         (σ (v, 2) - σ (v - u 2, 2)) = 0 := by
     have := hσ v; rwa [divergence_apply, Fin.sum_univ_three] at this
@@ -286,24 +299,25 @@ theorem mem_boundaries_of_winding_eq_zero {σ : Link L → A} (hσ : σ ∈ cycl
       (h1 : ∀ v, v 2 ≠ 0 → σ (v, 1) = 0) (h2 : ∀ v, σ (v, 2) = 0) (hσ : σ ∈ cycles L A)
       (hw : ∀ i, winding i σ = 0) : σ ∈ boundaries L A := by
     have hinv {σ : Link L → A} (h0 : ∀ v, v 1 ≠ 0 ∨ v 2 ≠ 0 → σ (v, 0) = 0)
-        (h2 : ∀ v, σ (v, 2) = 0) (hσ : σ ∈ cycles L A) (v : Site L) :
+        (h2 : ∀ v, σ (v, 2) = 0) (hσ : σ ∈ cycles L A) (v : CubicCells.TorusVertex L) :
         σ (v, 1) = σ (Function.update v 1 0, 1) :=
       invariant_of_step (g := fun v ↦ σ (v, 1)) (fun v hv ↦ by
         have := hdiv hσ v
         rw [h0 v (Or.inl hv), h0 (v - u 0) (Or.inl (by simpa [u_ne] using hv)), h2, h2] at this
         simpa [sub_eq_zero] using this) v
     set q := primitive 0 fun v ↦ σ (v, 1) with hq
-    have hqinv (v : Site L) : q (v - u 1) = q v :=
+    have hqinv (v : CubicCells.TorusVertex L) : q (v - u 1) = q v :=
       primitive_invariant (by decide) (hinv h0 h2 hσ) v
-    have e0 (v : Site L) : (σ + layer 0 1 q) (v, 0) = σ (v, 0) := by
+    have e0 (v : CubicCells.TorusVertex L) : (σ + layer 0 1 q) (v, 0) = σ (v, 0) := by
       rw [Pi.add_apply, layer_left (by decide), hqinv, sub_self, add_zero]
-    have e1 (v : Site L) : (σ + layer 0 1 q) (v, 1) =
+    have e1 (v : CubicCells.TorusVertex L) : (σ + layer 0 1 q) (v, 1) =
         if v 0 = 0 then lineSum 0 (fun v ↦ σ (v, 1)) v else 0 := by
       rw [Pi.add_apply, layer_right (μ := 0) (by decide), ← neg_sub (q v), hq, primitive_sub]; abel
-    have e2 (v : Site L) : (σ + layer 0 1 q) (v, 2) = 0 := by
+    have e2 (v : CubicCells.TorusVertex L) : (σ + layer 0 1 q) (v, 2) = 0 := by
       rw [Pi.add_apply, layer_third (by decide) (by decide), h2, add_zero]
     refine red (layer_mem (μ := 0) (ν := 1) (by decide) q) (fun hσ' hw' ↦ ?_) hσ hw
-    have h0' (v : Site L) (hv : v 1 ≠ 0 ∨ v 2 ≠ 0) : (σ + layer 0 1 q) (v, 0) = 0 := by
+    have h0' (v : CubicCells.TorusVertex L) (hv : v 1 ≠ 0 ∨ v 2 ≠ 0) : (σ + layer 0 1 q) (v,
+        0) = 0 := by
       rw [e0, h0 v hv]
     refine s6 _ h0' ?_ e2 hσ' hw'
     refine eq_zero_of_axis (i := 1) (j := 0) (k := 2) (by decide) (by decide) (by decide)
@@ -317,7 +331,7 @@ theorem mem_boundaries_of_winding_eq_zero {σ : Link L → A} (hσ : σ ∈ cycl
       (h2 : ∀ v, σ (v, 2) = 0) (hσ : σ ∈ cycles L A) (hw : ∀ i, winding i σ = 0) :
       σ ∈ boundaries L A := by
     set q := primitive 1 fun v ↦ -σ (v, 0) with hq
-    have hq0 {v : Site L} (hv : v 2 ≠ 0) : q v = 0 :=
+    have hq0 {v : CubicCells.TorusVertex L} (hv : v 2 ≠ 0) : q v = 0 :=
       primitive_support (by decide) (fun v hv ↦ by rw [h0 v hv, neg_zero]) hv
     refine red (layer_mem (μ := 0) (ν := 1) (by decide) q) (s5 _ (fun v hv ↦ ?_) (fun v hv ↦ ?_)
       fun v ↦ ?_) hσ hw
@@ -331,7 +345,8 @@ theorem mem_boundaries_of_winding_eq_zero {σ : Link L → A} (hσ : σ ∈ cycl
     · rw [Pi.add_apply, layer_third (by decide) (by decide), h2, add_zero]
   -- with the fluxes `0` and `1` in the plane `v 2 = 0`, the flux `2` is constant along `2`
   have hinv {σ : Link L → A} (h0 : ∀ v, v 2 ≠ 0 → σ (v, 0) = 0) (h1 : ∀ v, v 2 ≠ 0 → σ (v, 1) = 0)
-      (hσ : σ ∈ cycles L A) (v : Site L) : σ (v, 2) = σ (Function.update v 2 0, 2) :=
+      (hσ : σ ∈ cycles L A) (v : CubicCells.TorusVertex L) : σ (v, 2) = σ (Function.update v 2 0,
+          2) :=
     invariant_of_step (g := fun v ↦ σ (v, 2)) (fun v hv ↦ by
       have := hdiv hσ v
       rw [h0 v hv, h0 (v - u 0) (by simpa [u_ne] using hv), h1 v hv,
@@ -342,14 +357,16 @@ theorem mem_boundaries_of_winding_eq_zero {σ : Link L → A} (hσ : σ ∈ cycl
       (h2 : ∀ v, v 0 ≠ 0 → σ (v, 2) = 0) (hσ : σ ∈ cycles L A) (hw : ∀ i, winding i σ = 0) :
       σ ∈ boundaries L A := by
     set q := primitive 1 fun v ↦ σ (v, 2) with hq
-    have hqinv (v : Site L) : q (v - u 2) = q v :=
+    have hqinv (v : CubicCells.TorusVertex L) : q (v - u 2) = q v :=
       primitive_invariant (by decide) (hinv h0 h1 hσ) v
-    have e0 (v : Site L) : (σ + layer 1 2 q) (v, 0) = σ (v, 0) := by
+    have e0 (v : CubicCells.TorusVertex L) : (σ + layer 1 2 q) (v, 0) = σ (v, 0) := by
       rw [Pi.add_apply, layer_third (by decide) (by decide), add_zero]
-    have e1 (v : Site L) : (σ + layer 1 2 q) (v, 1) = σ (v, 1) := by
+    have e1 (v : CubicCells.TorusVertex L) : (σ + layer 1 2 q) (v, 1) = σ (v, 1) := by
       rw [Pi.add_apply, layer_left (by decide), hqinv, sub_self, add_zero]
-    have h0' (v : Site L) (hv : v 2 ≠ 0) : (σ + layer 1 2 q) (v, 0) = 0 := by rw [e0, h0 v hv]
-    have h1' (v : Site L) (hv : v 2 ≠ 0) : (σ + layer 1 2 q) (v, 1) = 0 := by rw [e1, h1 v hv]
+    have h0' (v : CubicCells.TorusVertex L) (hv : v 2 ≠ 0) : (σ + layer 1 2 q) (v, 0) = 0 := by
+        rw [e0, h0 v hv]
+    have h1' (v : CubicCells.TorusVertex L) (hv : v 2 ≠ 0) : (σ + layer 1 2 q) (v, 1) = 0 := by
+        rw [e1, h1 v hv]
     refine red (layer_mem (μ := 1) (ν := 2) (by decide) q)
       (fun hσ' hw' ↦ s4 _ h0' h1' ?_ hσ' hw') hσ hw
     refine eq_zero_of_axis (i := 2) (j := 0) (k := 1) (by decide) (by decide) (by decide)
@@ -362,7 +379,7 @@ theorem mem_boundaries_of_winding_eq_zero {σ : Link L → A} (hσ : σ ∈ cycl
   have s2 (σ : Link L → A) (h0 : ∀ v, v 2 ≠ 0 → σ (v, 0) = 0) (h1 : ∀ v, v 2 ≠ 0 → σ (v, 1) = 0)
       (hσ : σ ∈ cycles L A) (hw : ∀ i, winding i σ = 0) : σ ∈ boundaries L A := by
     set q := primitive 0 fun v ↦ σ (v, 2) with hq
-    have hqinv (v : Site L) : q (v - u 2) = q v :=
+    have hqinv (v : CubicCells.TorusVertex L) : q (v - u 2) = q v :=
       primitive_invariant (by decide) (hinv h0 h1 hσ) v
     refine red (layer_mem (μ := 0) (ν := 2) (by decide) q) (s3 _ (fun v hv ↦ ?_) (fun v hv ↦ ?_)
       fun v hv ↦ ?_) hσ hw

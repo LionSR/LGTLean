@@ -62,7 +62,7 @@ def opZ (l : Link L) : Module.End ℂ (Wave L N) := translate (Pi.single l 1)
 def opZinv (l : Link L) : Module.End ℂ (Wave L N) := translate (-Pi.single l 1)
 
 /-- The product of the `Z_l^{±1}` around the plaquette at `r` in the directions `μ`, `ν`. -/
-def opB (μ ν : Fin 3) (r : Site L) : Module.End ℂ (Wave L N) :=
+def opB (μ ν : Fin 3) (r : CubicCells.TorusVertex L) : Module.End ℂ (Wave L N) :=
   opZ (r, μ) * opZ (r + u μ, ν) * opZinv (r + u ν, μ) * opZinv (r, ν)
 
 /-- The projection on `X_l ≠ 1`. -/
@@ -70,22 +70,23 @@ noncomputable def projX (l : Link L) : Module.End ℂ (Wave L N) :=
   1 - (N : ℂ)⁻¹ • ∑ k ∈ range N, opX l ^ k
 
 /-- The projection on `B_p ≠ 1`. -/
-noncomputable def projB (μ ν : Fin 3) (r : Site L) : Module.End ℂ (Wave L N) :=
+noncomputable def projB (μ ν : Fin 3) (r : CubicCells.TorusVertex L) : Module.End ℂ (Wave L N) :=
   1 - (N : ℂ)⁻¹ • ∑ k ∈ range N, opB μ ν r ^ k
 
 /-- The term `P_l Q_p`. -/
-noncomputable def term (l : Link L) (μ ν : Fin 3) (r : Site L) : Module.End ℂ (Wave L N) :=
+noncomputable def term (l : Link L) (μ ν : Fin 3) (r : CubicCells.TorusVertex L) : Module.End ℂ
+    (Wave L N) :=
   projX l * projB μ ν r
 
 variable (L N) in
 /-- **The Hamiltonian** `∑_{l ⟂ p} P_l Q_p`; the plaquettes are labelled by their normal
 direction `d` and their site. -/
 noncomputable def hamiltonian : Module.End ℂ (Wave L N) :=
-  open Classical in ∑ l : Link L, ∑ d : Fin 3, ∑ r : Site L,
+  open Classical in ∑ l : Link L, ∑ d : Fin 3, ∑ r : CubicCells.TorusVertex L,
     if Perp l (d + 1) (d + 2) r then term l (d + 1) (d + 2) r else 0
 
 /-- The Gauss operator `∏_i X_{(v,i)} X_{(v-î,i)}⁻¹`. -/
-noncomputable def opG (v : Site L) : Module.End ℂ (Wave L N) where
+noncomputable def opG (v : CubicCells.TorusVertex L) : Module.End ℂ (Wave L N) where
   toFun ψ σ := (∏ i, (ZMod.stdAddChar (σ (v, i)) * ZMod.stdAddChar (-σ (v - u i, i)))) * ψ σ
   map_add' _ _ := by funext σ; simp [mul_add]
   map_smul' _ _ := by funext σ; simp [mul_left_comm]
@@ -110,13 +111,13 @@ lemma translate_mul (b c : Link L → ZMod N) :
   rw [sub_sub]
 
 omit [∀ i, NeZero (L i)] [NeZero N] in
-lemma opB_eq (μ ν : Fin 3) (r : Site L) :
+lemma opB_eq (μ ν : Fin 3) (r : CubicCells.TorusVertex L) :
     (opB μ ν r : Module.End ℂ (Wave L N)) = translate (bd μ ν r 1) := by
   rw [opB, opZ, opZ, opZinv, opZinv, translate_mul, translate_mul, translate_mul, bd]
   congr 1; abel
 
 omit [∀ i, NeZero (L i)] [NeZero N] in
-lemma opB_pow (μ ν : Fin 3) (r : Site L) (k : ℕ) :
+lemma opB_pow (μ ν : Fin 3) (r : CubicCells.TorusVertex L) (k : ℕ) :
     (opB μ ν r ^ k : Module.End ℂ (Wave L N)) = translate (bd μ ν r (k : ZMod N)) := by
   induction k with
   | zero =>
@@ -131,7 +132,8 @@ lemma sum_range_cast (f : ZMod N → ℂ) : ∑ k ∈ range N, f k = ∑ a, f a 
   exact sum_congr rfl fun t _ ↦ congrArg f (ZMod.natCast_zmod_val (n := m + 1) t)
 
 omit [∀ i, NeZero (L i)] in
-lemma projB_apply (μ ν : Fin 3) (r : Site L) (ψ : Wave L N) (σ : Link L → ZMod N) :
+lemma projB_apply (μ ν : Fin 3) (r : CubicCells.TorusVertex L) (ψ : Wave L N) (σ : Link L
+    → ZMod N) :
     projB μ ν r ψ σ = ψ σ - (N : ℂ)⁻¹ * ∑ a, ψ (σ - bd μ ν r a) := by
   rw [← sum_range_cast fun a ↦ ψ (σ - bd μ ν r a)]
   simp only [projB, opB_pow, LinearMap.sub_apply, LinearMap.smul_apply, LinearMap.sum_apply,
@@ -168,7 +170,7 @@ lemma projX_apply (l : Link L) (ψ : Wave L N) (σ : Link L → ZMod N) :
 
 lemma mem_physical {ψ : Wave L N} :
     ψ ∈ physical L N ↔ ∀ σ, σ ∉ cycles L (ZMod N) → ψ σ = 0 := by
-  have hG (v : Site L) (σ : Link L → ZMod N) :
+  have hG (v : CubicCells.TorusVertex L) (σ : Link L → ZMod N) :
       opG v ψ σ = ZMod.stdAddChar ((cubicTorus L).divergence σ v) * ψ σ := by
     change (∏ i, _) * ψ σ = _
     have hsum (f : Fin 3 → ZMod N) : (ZMod.stdAddChar (∑ i, f i) : ℂ) =
@@ -201,7 +203,8 @@ lemma mem_physical {ψ : Wave L N} :
 /-! ### Energy and the kernel of the Hamiltonian -/
 
 /-- The energy of a term `P_l Q_p` is a sum of squares. -/
-lemma re_term {l : Link L} {μ ν : Fin 3} {r : Site L} (h : Perp l μ ν r) (ψ : Wave L N) :
+lemma re_term {l : Link L} {μ ν : Fin 3} {r : CubicCells.TorusVertex L} (h : Perp l μ ν r)
+    (ψ : Wave L N) :
     (∑ σ, star (ψ σ) * term l μ ν r ψ σ).re =
       (2 * N : ℝ)⁻¹ * ∑ σ, ∑ a : ZMod N,
         if σ l = 0 then 0 else ‖ψ σ - ψ (σ - bd μ ν r a)‖ ^ 2 := by
@@ -243,17 +246,20 @@ lemma re_term {l : Link L} {μ ν : Fin 3} {r : Site L} (h : Perp l μ ν r) (ψ
   field_simp
   ring
 
-lemma re_term_nonneg {l : Link L} {μ ν : Fin 3} {r : Site L} (h : Perp l μ ν r) (ψ : Wave L N) :
+lemma re_term_nonneg {l : Link L} {μ ν : Fin 3} {r : CubicCells.TorusVertex L} (h : Perp l μ ν r)
+    (ψ : Wave L N) :
     0 ≤ (∑ σ, star (ψ σ) * term l μ ν r ψ σ).re := by
   rw [re_term h]
   refine mul_nonneg (by positivity) (sum_nonneg fun σ _ ↦ sum_nonneg fun a _ ↦ ?_)
   split_ifs <;> positivity
 
 lemma energy_eq (ψ : Wave L N) : (∑ σ, star (ψ σ) * hamiltonian L N ψ σ).re =
-    open Classical in ∑ l : Link L, ∑ d : Fin 3, ∑ r : Site L, if Perp l (d + 1) (d + 2) r then
+    open Classical in ∑ l : Link L, ∑ d : Fin 3, ∑ r : CubicCells.TorusVertex L,
+        if Perp l (d + 1) (d + 2) r then
       (∑ σ, star (ψ σ) * term l (d + 1) (d + 2) r ψ σ).re else 0 := by
   classical
-  have e (σ : Link L → ZMod N) : hamiltonian L N ψ σ = ∑ l : Link L, ∑ d : Fin 3, ∑ r : Site L,
+  have e (σ : Link L → ZMod N) : hamiltonian L N ψ σ = ∑ l : Link L, ∑ d : Fin 3,
+      ∑ r : CubicCells.TorusVertex L,
       if Perp l (d + 1) (d + 2) r then term l (d + 1) (d + 2) r ψ σ else 0 := by
     simp only [hamiltonian, LinearMap.sum_apply, Finset.sum_apply]
     refine sum_congr rfl fun l _ ↦ sum_congr rfl fun d _ ↦ sum_congr rfl fun r _ ↦ ?_
@@ -284,11 +290,12 @@ theorem mem_ker_hamiltonian {ψ : Wave L N} : ψ ∈ LinearMap.ker (hamiltonian 
     have h0 : (∑ σ, star (ψ σ) * hamiltonian L N ψ σ).re = 0 := by
       rw [LinearMap.mem_ker.1 hψ]; simp
     rw [energy_eq] at h0
-    have hnn (l : Link L) (d : Fin 3) (r : Site L) : 0 ≤ if Perp l (d + 1) (d + 2) r then
+    have hnn (l : Link L) (d : Fin 3) (r : CubicCells.TorusVertex L) : 0 ≤ if Perp l (d + 1) (d
+        + 2) r then
         (∑ σ, star (ψ σ) * term l (d + 1) (d + 2) r ψ σ).re else 0 := by
       split_ifs with h
       exacts [re_term_nonneg h ψ, le_rfl]
-    have key {d : Fin 3} {r : Site L} {l : Link L} (h : Perp l (d + 1) (d + 2) r)
+    have key {d : Fin 3} {r : CubicCells.TorusVertex L} {l : Link L} (h : Perp l (d + 1) (d + 2) r)
         (σ : Link L → ZMod N) (hσ : σ l ≠ 0) (a : ZMod N) :
         ψ σ = ψ (σ - bd (d + 1) (d + 2) r a) := by
       have h1 := (sum_eq_zero_iff_of_nonneg fun l _ ↦ sum_nonneg fun d _ ↦ sum_nonneg fun r _ ↦
@@ -343,7 +350,7 @@ def axes (w : Fin 3 → ZMod N) : Link L → ZMod N :=
 omit [NeZero N] in
 lemma axes_mem_cycles (w : Fin 3 → ZMod N) : (axes w : Link L → ZMod N) ∈ cycles L (ZMod N) := by
   refine sum_mem_cycles fun v ↦ sum_eq_zero fun i _ ↦ ?_
-  have : (∀ j, j ≠ i → (v - u i : Site L) j = 0) ↔ ∀ j, j ≠ i → v j = 0 :=
+  have : (∀ j, j ≠ i → (v - u i : CubicCells.TorusVertex L) j = 0) ↔ ∀ j, j ≠ i → v j = 0 :=
     forall₂_congr fun j hj ↦ by simp [u_ne hj]
   simp only [axes, this, sub_self]
 

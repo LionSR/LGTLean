@@ -88,7 +88,7 @@ private theorem odd_le (hb : 0 < b) (h : HasOddGap L a b m) : m ≤ 2 * b := by
   have hn := sum_eigenfunction_sq a b i
   have hu : ∑ U, (S U * v U) ^ 2 = 1 := by
     refine Eq.trans (sum_congr rfl fun U _ ↦ ?_) hn
-    rcases signR_eq (U 0) with h | h <;> simp [v, S, h]
+    rcases GroupElement.sgn_eq (U 0) with h | h <;> simp [v, S, h]
   have ho : ∀ U, S (flipAll U) * v (flipAll U) = -(S U * v U) := by
     intro U
     have hs : S (flipAll U) = -S U := signR_ofAdd_mul _
@@ -100,7 +100,7 @@ private theorem odd_le (hb : 0 < b) (h : HasOddGap L a b m) : m ≤ 2 * b := by
       by_cases hp : p = 0
       · subst p
         rw [ite_eq_left rfl]
-        rcases signR_eq (U 0) with h | h <;>
+        rcases GroupElement.sgn_eq (U 0) with h | h <;>
           simp [S, flipSpin, signR_ofAdd_mul, h] <;> norm_num
       · simp [S, flipSpin, Function.update_of_ne (Ne.symm hp), hp])
   simp only [sum_ite_eq', mem_univ, ↓reduceIte] at ht

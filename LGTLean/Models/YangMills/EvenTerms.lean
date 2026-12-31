@@ -92,8 +92,8 @@ include hF
 omit [LinearOrder V] [DecidableEq E] [Fintype V] [Fintype E] in
 theorem prod_sign_vertices (J : Finset V) (k : E ⊕ V → κ × m) :
     ∏ v ∈ J, q v (k (.inr v)).2 =
-      (∏ v ∈ J, q v μ₀) * sign (parityOn 𝐩 (vertexSites E J) k) := by
-  rw [parityOn, vertexSites, Finset.sum_map, sign_sum, ← Finset.prod_mul_distrib]
+      (∏ v ∈ J, q v μ₀) * paritySign (parityOn 𝐩 (vertexSites E J) k) := by
+  rw [parityOn, vertexSites, Finset.sum_map, paritySign_sum, ← Finset.prod_mul_distrib]
   exact Finset.prod_congr rfl fun v _ ↦
     stringValue_eq (E := E) (μ₀ := μ₀) hF.string_apply hF.mul_self v (k (.inr v))
 
@@ -137,8 +137,8 @@ theorem siteSign_eq_of_parity (s : E ⊕ V) (a a' : κ × m)
   · have h1 := stringValue_eq (E := E) (μ₀ := μ₀) hF.string_apply hF.mul_self v a
     have h2 := stringValue_eq (E := E) (μ₀ := μ₀) hF.string_apply hF.mul_self v a'
     change q v a.2 = q v a'.2 * _
-    rw [h1, h2, h, sign_add]
-    by_cases h3 : (Sum.inr v : E ⊕ V) ∈ Q <;> simp [h3, bitSign, sign_one]
+    rw [h1, h2, h, paritySign_add]
+    by_cases h3 : (Sum.inr v : E ⊕ V) ∈ Q <;> simp [h3, bitSign, paritySign_one]
 
 end Fermions
 
@@ -160,19 +160,19 @@ theorem parityOn_eq_add_of_ne_zero (hO : O ∈ fermionRegion 𝐩 vertexRel S) (
 /-- The product of a string with a part of an even operator, in the two orders. -/
 theorem signOp_mul_parityPart (hO : O ∈ fermionRegion 𝐩 vertexRel S) (hQ : Q ⊆ S)
     (A : Finset (E ⊕ V)) : signOp (parityOn 𝐩 A) * parityPart 𝐩 S Q O =
-      sign ((A ∩ Q).card : ZMod 2) • (parityPart 𝐩 S Q O * signOp (parityOn 𝐩 A)) := by
+      paritySign ((A ∩ Q).card : ZMod 2) • (parityPart 𝐩 S Q O * signOp (parityOn 𝐩 A)) := by
   refine ext_ketL2_apply fun x y ↦ ?_
   have h1 : (signOp (parityOn 𝐩 A) * parityPart 𝐩 S Q O) (ketL2 y) x =
-      sign (parityOn 𝐩 A x) * parityPart 𝐩 S Q O (ketL2 y) x := signOp_apply _ _ x
-  have h2 : (sign ((A ∩ Q).card : ZMod 2) • (parityPart 𝐩 S Q O * signOp (parityOn 𝐩 A)))
-      (ketL2 y) x = sign ((A ∩ Q).card : ZMod 2) *
-        (sign (parityOn 𝐩 A y) * parityPart 𝐩 S Q O (ketL2 y) x) := by
+      paritySign (parityOn 𝐩 A x) * parityPart 𝐩 S Q O (ketL2 y) x := signOp_apply _ _ x
+  have h2 : (paritySign ((A ∩ Q).card : ZMod 2) • (parityPart 𝐩 S Q O * signOp (parityOn 𝐩 A)))
+      (ketL2 y) x = paritySign ((A ∩ Q).card : ZMod 2) *
+        (paritySign (parityOn 𝐩 A y) * parityPart 𝐩 S Q O (ketL2 y) x) := by
     change _ * (parityPart 𝐩 S Q O (signOp _ (ketL2 y)) x) = _
     rw [signOp_ketL2, map_smul, lp.coeFn_smul, Pi.smul_apply, smul_eq_mul]
   rw [h1, h2]
   by_cases h0 : parityPart 𝐩 S Q O (ketL2 y) x = 0
   · rw [h0, mul_zero, mul_zero, mul_zero]
-  · rw [parityOn_eq_add_of_ne_zero hO hQ h0, sign_add]
+  · rw [parityOn_eq_add_of_ne_zero hO hQ h0, paritySign_add]
     ring
 
 section Dressed
@@ -252,7 +252,7 @@ theorem exists_isDressed_parityPart {Γ : Lattice P F} {σ : P → ℂ} (hσ : �
     refine Finset.sum_congr rfl fun v _ ↦ ?_
     have hz : ∀ u : ZMod 2, u + u = 0 := by decide
     by_cases h6 : (Sum.inr v : E ⊕ V) ∈ T <;> by_cases h7 : v ∈ A <;> simp [h6, h7, hz]
-  set u : ℂ := sign ((vertexSites E J ∩ Q).card : ZMod 2) with hu
+  set u : ℂ := paritySign ((vertexSites E J ∩ Q).card : ZMod 2) with hu
   have hJQ : vertexSites E J ∩ Q = vertexSites E A ∩ Q := by
     ext s
     rw [Finset.mem_inter, Finset.mem_inter]
@@ -275,7 +275,7 @@ theorem exists_isDressed_parityPart {Γ : Lattice P F} {σ : P → ℂ} (hσ : �
       ∏ v ∈ A, q v μ₀) * hc + ((∏ v ∈ A, q v μ₀) * ∏ v ∈ A, q v μ₀) * hσ2 + hCA2
   have hstar {z : ℂ} (hz : z * z = 1) : star z = z := by
     rcases mul_self_eq_one_iff.1 hz with rfl | rfl <;> simp
-  have hu2 : u * u = 1 := sign_mul_self _
+  have hu2 : u * u = 1 := paritySign_mul_self _
   have hc2 : (c₁ * CJ) * (c₁ * CJ) = 1 := by linear_combination CJ * CJ * hc₁2 + hCJ2
   set SA := signOp (parityOn 𝐩 (vertexSites E A)) with hSA
   set SJ := signOp (parityOn 𝐩 (vertexSites E J)) with hSJ
@@ -298,7 +298,7 @@ theorem exists_isDressed_parityPart {Γ : Lattice P F} {σ : P → ℂ} (hσ : �
       extendL2_mul zero_le_one hXs.isL2Bounded_adjoint hbJ, hX₁', hUs, hstrJ, smul_mul_assoc, hSJU,
       mul_smul_comm, smul_comm]
   have hterm := (isSiteTerm_mul_jwStringOn (b := b) (Λ := Λ) (matter := matter) hF hXs J
-    (norm_sign _).le hcomm).smul_of_norm_le (c := c₁ * CJ)
+    (norm_paritySign _).le hcomm).smul_of_norm_le (c := c₁ * CJ)
     (norm_eq_one_of_mul_self hc2).le
   set Y := (c₁ * CJ) • (X₁ * (𝐒).jwStringOn τ J) with hY
   set Y' := star (c₁ * CJ) • (u • (X₁' * (𝐒).jwStringOn τ J)) with hY'
@@ -428,7 +428,7 @@ theorem exists_isDressed_parityPart {Γ : Lattice P F} {σ : P → ℂ} (hσ : �
     generalize (vertexSites E A ∩ Q).card = l'
     induction l' with
     | zero => simp
-    | succ l' ih => rw [pow_succ, ih, Nat.cast_succ, sign_add, sign_one]
+    | succ l' ih => rw [pow_succ, ih, Nat.cast_succ, paritySign_add, paritySign_one]
   have hYb' : IsL2Bounded 𝐁 Y' 1 := hterm.isL2Bounded_adjoint
   refine ⟨I, R, Z, J, columnEnd 𝐁 W₀ (finite_column hoff hKW), Y, Y', extendL2_columnEnd,
     isL2Bounded_columnEnd.mono hW1, ⟨?_, ?_, ?_, ?_, fun ε ψ ↦ ?_, fun ε ψ ↦ ?_⟩, hterm, h1,

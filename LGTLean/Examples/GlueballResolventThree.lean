@@ -59,12 +59,12 @@ channel gives exactly one circuit in the opposite direction. -/
 theorem IsLinkBasis.cut_twoSquares_self [Fact (1 < L)] {i : PlaquetteIndex L D × Bool}
     {e : (Fin D → ZMod L) × Fin D} (he : e ∈ (hypercubicSquares L D i.1).2.links) :
     cut {x | ev (x e) = 4 / 3} (hb.twoSquares i i) =
-      hb.loopOperator (orientedSteps (flipLoop i).1 (flipLoop i).2) (ketL2 fun _ ↦ o) := by
+      hb.loopOperator (orientedSteps (flipDir i).1 (flipDir i).2) (ketL2 fun _ ↦ o) := by
   have hc : antisymmetricCasimir (Fintype.card (Fin 3)) = 4 / 3 := by
     norm_num [antisymmetricCasimir]
   rw [← hc, twoSquares, hb.cut_loopOperator_twice hT mem_lieAlgebra_specialUnitary
     (nodup_orientedSteps i.1 i.2) ((mem_map_fst_orientedSteps i.1 i.2 e).2 he),
-    orientedSteps_flipLoop, ← hb.star_loopOperator]
+    orientedSteps_flipDir, ← hb.star_loopOperator]
   cases i.2 <;> simp only [orientedSteps, Bool.false_eq_true, ↓reduceIte]
   · convert hb.loopOperator_twice_three (hypercubicTorus L D) (hypercubicSquares L D i.1).2
       (ketL2 fun _ ↦ o)
@@ -98,8 +98,8 @@ theorem IsLinkBasis.resolventForm_self_three [Fact (1 < L)] (i : PlaquetteIndex 
 the adjoint loop 3/20, before multiplication by the inverse coupling. -/
 theorem IsLinkBasis.resolventForm_neutral_three [Fact (1 < L)] (i : PlaquetteIndex L D × Bool)
     (a : ℝ) :
-    resolventForm (fun x ↦ ∑ e, a * ev (x e)) (a * (16 / 3)) (hb.twoSquares i (flipLoop i))
-      (hb.twoSquares i (flipLoop i)) = ((-(3 / 80) * a⁻¹ : ℝ) : ℂ) := by
+    resolventForm (fun x ↦ ∑ e, a * ev (x e)) (a * (16 / 3)) (hb.twoSquares i (flipDir i))
+      (hb.twoSquares i (flipDir i)) = ((-(3 / 80) * a⁻¹ : ℝ) : ℂ) := by
   have h := hb.resolventForm_neutral hT (by decide) i a
   norm_num [neutralReturn, fundamentalCasimir] at h ⊢
   exact h
@@ -147,11 +147,11 @@ theorem IsLinkBasis.resolventForm_opposite_three (hL : 3 ≤ L) {i r : Plaquette
 
 omit hb hT [NeZero L] [MeasurableSpace (specialUnitaryGroup (Fin 3) ℂ)]
     [BorelSpace (specialUnitaryGroup (Fin 3) ℂ)] in
-theorem sharedCorrection_add_flipLoop [Fact (1 < L)] (i j : PlaquetteIndex L D × Bool) :
-    sharedCorrection i j + sharedCorrection i (flipLoop j) =
+theorem sharedCorrection_add_flipDir [Fact (1 < L)] (i j : PlaquetteIndex L D × Bool) :
+    sharedCorrection i j + sharedCorrection i (flipDir j) =
       ((hypercubicSquares L D i.1).2.links ∩ (hypercubicSquares L D j.1).2.links).card *
         (11 / 612 : ℝ) := by
-  have h := squareExchange_add_flipLoop 3 i j
+  have h := squareExchange_add_flipDir 3 i j
   norm_num [parallelExchange, oppositeExchange, fundamentalCasimir] at h
   exact h
 
@@ -169,7 +169,7 @@ theorem IsLinkBasis.resolventForm_diagonal_three (hL : 3 ≤ L) (i j : Plaquette
   split_ifs with hp hij
   · subst j
     exact hb.resolventForm_self_three hT i a
-  · rw [(eq_or_flipLoop_of_fst hp.symm).resolve_left (Ne.symm hij)]
+  · rw [(eq_or_flipDir_of_fst hp.symm).resolve_left (Ne.symm hij)]
     exact hb.resolventForm_neutral_three hT i a
   rw [sharedCorrection_eq_sum]
   by_cases hd : Disjoint (hypercubicSquares L D i.1).2.links (hypercubicSquares L D j.1).2.links
@@ -195,12 +195,12 @@ theorem IsLinkBasis.resolventForm_pairs_three (hL : 3 ≤ L)
       (hb.twoSquares j u) =
       (((if i = j then if r = u then pairWeightThree i r else 0 else
         (if r = j ∧ u = i then pairWeightThree i j else 0) +
-        (if i.1 ≠ j.1 ∧ r = flipLoop i ∧ u = flipLoop j then -(3 / 16) else 0))
+        (if i.1 ≠ j.1 ∧ r = flipDir i ∧ u = flipDir j then -(3 / 16) else 0))
         * a⁻¹ : ℝ) : ℂ) := by
   have match' : resolventForm (fun x ↦ ∑ e, a * ev (x e)) (a * (16 / 3))
       (hb.twoSquares i r) (hb.twoSquares j u) ≠ 0 →
       (i = j ∧ r = u) ∨ (r = j ∧ u = i) ∨
-      (i.1 ≠ j.1 ∧ r = flipLoop i ∧ u = flipLoop j) := by
+      (i.1 ≠ j.1 ∧ r = flipDir i ∧ u = flipDir j) := by
     obtain ⟨g, hg, -⟩ := exists_centre_rootN (N := 3)
     let w : ℂˣ := Units.mk0 (rootN 3) rootN_ne_zero
     have hw : w ^ 4 ≠ 1 := by
@@ -213,9 +213,9 @@ theorem IsLinkBasis.resolventForm_pairs_three (hL : 3 ≤ L)
     · exact .inl h
     · exact .inr (.inl ⟨h.2, h.1.symm⟩)
     by_cases h : i.1 = j.1
-    · rcases eq_or_flipLoop_of_fst h with h | h
+    · rcases eq_or_flipDir_of_fst h with h | h
       · exact .inl ⟨h, by rw [hr, hu, h]⟩
-      · exact .inr (.inl ⟨by rw [hr, h, flipLoop_flipLoop], hu.trans h.symm⟩)
+      · exact .inr (.inl ⟨by rw [hr, h, flipDir_flipDir], hu.trans h.symm⟩)
     · exact .inr (.inr ⟨h, hr, hu⟩)
   by_cases hij : i = j
   · rw [ite_eq_left hij]
@@ -230,8 +230,8 @@ theorem IsLinkBasis.resolventForm_pairs_three (hL : 3 ≤ L)
     · exact h'.1 (congrArg Prod.fst hij)
   rw [ite_eq_right hij]
   by_cases h : r = j ∧ u = i
-  · have h' : ¬(i.1 ≠ j.1 ∧ r = flipLoop i ∧ u = flipLoop j) := fun h' ↦
-      h'.1 (show (flipLoop i).1 = j.1 from congrArg Prod.fst (h'.2.1.symm.trans h.1))
+  · have h' : ¬(i.1 ≠ j.1 ∧ r = flipDir i ∧ u = flipDir j) := fun h' ↦
+      h'.1 (show (flipDir i).1 = j.1 from congrArg Prod.fst (h'.2.1.symm.trans h.1))
     rw [ite_eq_left h, ite_eq_right h', add_zero, h.1, h.2, hb.twoSquares_comm j i]
     exact hb.resolventForm_diagonal_three hT hL i j a
   rw [ite_eq_right h, zero_add]

@@ -60,10 +60,6 @@ theorem signs_flipSign (A D : Finset α) : signs A (signOn D) = (-1) ^ (A ∩ D)
   rw [signs, ← Finset.prod_const, ← Finset.filter_mem_eq_inter, Finset.prod_filter]
   rfl
 
-omit [Fintype α] in
-theorem flipSign_mul_self (D : Finset α) : signOn D * signOn D = 1 :=
-  funext fun _ ↦ Int.units_mul_self _
-
 variable (S) in
 /-- **The Hamiltonian with flips**:
 `(H φ)(x) = h Σ_a (1 - x_a) φ(x) - J Σ_i φ(x with the signs in S_i flipped)`. -/
@@ -104,7 +100,7 @@ def flipMat (D : Finset α) : Matrix (Config fun _ : α ↦ ℤˣ) (Config fun _
 theorem flipMat_mulVec (D : Finset α) (φ : (α → ℤˣ) → ℂ) (x : α → ℤˣ) :
     (flipMat D *ᵥ φ) x = φ (x * signOn D) := by
   have h1 : ∀ y : α → ℤˣ, x = y * signOn D ↔ y = x * signOn D := fun y ↦ by
-    constructor <;> rintro rfl <;> rw [mul_assoc, flipSign_mul_self, mul_one]
+    constructor <;> rintro rfl <;> rw [mul_assoc, Matrix.signOn_mul_self, mul_one]
   change ∑ y, (if x = y * signOn D then (1 : ℂ) else 0) * φ y = _
   simp only [h1, ite_mul, one_mul, zero_mul, Finset.sum_ite_eq', Finset.mem_univ, ite_true]
 
@@ -173,7 +169,7 @@ private theorem isHermitian (S : ι → Finset α) (h J ρ : ℝ) :
   · rw [Matrix.IsHermitian, Interaction.hamiltonian, Matrix.conjTranspose_sum]
     refine Finset.sum_congr rfl fun i _ ↦ Matrix.ext fun x y ↦ ?_
     have h1 : y = x * signOn (S i) ↔ x = y * signOn (S i) := by
-      constructor <;> rintro rfl <;> rw [mul_assoc, flipSign_mul_self, mul_one]
+      constructor <;> rintro rfl <;> rw [mul_assoc, Matrix.signOn_mul_self, mul_one]
     change star ((ρ : ℂ) * (-((J / ρ : ℝ) : ℂ) * if y = x * signOn (S i) then 1 else 0)) =
       (ρ : ℂ) * (-((J / ρ : ℝ) : ℂ) * if x = y * signOn (S i) then 1 else 0)
     simp only [h1, Complex.star_def, map_mul, map_neg, Complex.conj_ofReal]

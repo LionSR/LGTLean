@@ -3,6 +3,7 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
+import LGTLean.Net.Elementary
 import LGTLean.Net.SpecialUnitaryHaar
 import Mathlib.LinearAlgebra.Matrix.Kronecker
 import Mathlib.LinearAlgebra.Matrix.Hermitian
@@ -55,19 +56,13 @@ def start (d : E × Bool) : V := cond d.2 (G.src d.1) (G.tgt d.1)
 /-- The last site of an oriented link. -/
 def stop (d : E × Bool) : V := cond d.2 (G.tgt d.1) (G.src d.1)
 
-/-- The oriented link in the other direction. -/
-def rev (d : E × Bool) : E × Bool := (d.1, !d.2)
-
 omit [Fintype V] [DecidableEq E]
 
-theorem start_rev (d : E × Bool) : G.start (rev d) = G.stop d := by
+theorem start_flipDir (d : E × Bool) : G.start (flipDir d) = G.stop d := by
   rcases d with ⟨e, _ | _⟩ <;> rfl
 
-theorem stop_rev (d : E × Bool) : G.stop (rev d) = G.start d := by
+theorem stop_flipDir (d : E × Bool) : G.stop (flipDir d) = G.start d := by
   rcases d with ⟨e, _ | _⟩ <;> rfl
-
-omit [Fintype E] in
-theorem rev_rev (d : E × Bool) : rev (rev d) = d := by simp [rev]
 
 theorem eq_of (d d' : E × Bool) (h : G.start d = G.start d') (h' : G.stop d = G.stop d') : d = d' :=
   G.inj d d' h h'
@@ -80,10 +75,10 @@ theorem start_ne_stop (d : E × Bool) : G.start d ≠ G.stop d := by
 theorem card_start (x : V) : #{d : E × Bool | G.start d = x} = r := G.regular x
 
 omit [Fintype E] in
-theorem eq_or_eq_rev {d d' : E × Bool} (h : d.1 = d'.1) : d' = d ∨ d' = rev d := by
+theorem eq_or_eq_flipDir {d d' : E × Bool} (h : d.1 = d'.1) : d' = d ∨ d' = flipDir d := by
   rcases d with ⟨e, b⟩; rcases d' with ⟨e', b'⟩
   obtain rfl : e = e' := h
-  cases b <;> cases b' <;> simp [rev]
+  cases b <;> cases b' <;> simp [flipDir]
 
 end LinkSet
 
@@ -99,13 +94,13 @@ noncomputable def hopping (G : LinkSet V E r) (u : E → SU N) :
   ∑ d : E × Bool, single (G.start d) (G.stop d) (1 : ℂ) ⊗ₖ linkMatrix u d
 
 omit [Fintype E] [DecidableEq E] in
-theorem linkMatrix_rev (u : E → SU N) (d : E × Bool) :
-    linkMatrix u (LinkSet.rev d) = (linkMatrix u d)ᴴ := by
-  rcases d with ⟨e, _ | _⟩ <;> simp [linkMatrix, LinkSet.rev, star_eq_conjTranspose]
+theorem linkMatrix_flipDir (u : E → SU N) (d : E × Bool) :
+    linkMatrix u (flipDir d) = (linkMatrix u d)ᴴ := by
+  rcases d with ⟨e, _ | _⟩ <;> simp [linkMatrix, flipDir, star_eq_conjTranspose]
 
 omit [Fintype E] [DecidableEq E] in
-theorem linkMatrix_mul_rev (u : E → SU N) (d : E × Bool) :
-    linkMatrix u d * linkMatrix u (LinkSet.rev d) = 1 := by
+theorem linkMatrix_mul_flipDir (u : E → SU N) (d : E × Bool) :
+    linkMatrix u d * linkMatrix u (flipDir d) = 1 := by
   have h := (u d.1).2.1
   rcases d with ⟨e, _ | _⟩
   · exact mem_unitaryGroup_iff'.mp h
@@ -114,10 +109,11 @@ theorem linkMatrix_mul_rev (u : E → SU N) (d : E × Bool) :
 omit [Fintype V] [DecidableEq E] in
 theorem hopping_isHermitian (G : LinkSet V E r) (u : E → SU N) : (hopping G u).IsHermitian := by
   rw [IsHermitian, hopping, conjTranspose_sum]
-  refine Fintype.sum_equiv (Function.Involutive.toPerm LinkSet.rev LinkSet.rev_rev) _ _ fun d ↦ ?_
-  change _ = single (G.start (LinkSet.rev d)) (G.stop (LinkSet.rev d)) (1 : ℂ) ⊗ₖ
-    linkMatrix u (LinkSet.rev d)
-  rw [conjTranspose_kronecker, linkMatrix_rev, G.start_rev, G.stop_rev, conjTranspose_single,
+  refine Fintype.sum_equiv (Function.Involutive.toPerm flipDir flipDir_flipDir) _ _ fun d ↦ ?_
+  change _ = single (G.start (flipDir d)) (G.stop (flipDir d)) (1 : ℂ) ⊗ₖ
+    linkMatrix u (flipDir d)
+  rw [conjTranspose_kronecker, linkMatrix_flipDir, G.start_flipDir, G.stop_flipDir,
+      conjTranspose_single,
     star_one]
 
 omit [Fintype E] [DecidableEq E] in
@@ -281,12 +277,12 @@ theorem trace_hopping_sq (u : E → SU N) :
     (hopping G u ^ 2).trace = r * Fintype.card V * N := by
   have h (d₁ d₂ : E × Bool) :
       (if G.stop d₁ = G.start d₂ ∧ G.stop d₂ = G.start d₁ then (1 : ℂ) else 0) *
-        (linkMatrix u d₁ * linkMatrix u d₂).trace = if d₂ = LinkSet.rev d₁ then (N : ℂ) else 0 := by
-    by_cases h : d₂ = LinkSet.rev d₁
-    · subst h; simp [G.start_rev, G.stop_rev, linkMatrix_mul_rev]
+        (linkMatrix u d₁ * linkMatrix u d₂).trace = if d₂ = flipDir d₁ then (N : ℂ) else 0 := by
+    by_cases h : d₂ = flipDir d₁
+    · subst h; simp [G.start_flipDir, G.stop_flipDir, linkMatrix_mul_flipDir]
     · rw [ite_eq_right h, ite_eq_right, zero_mul]
       rintro ⟨h1, h2⟩
-      exact h (G.eq_of _ _ (by rw [G.start_rev, h1]) (by rw [G.stop_rev, h2]))
+      exact h (G.eq_of _ _ (by rw [G.start_flipDir, h1]) (by rw [G.stop_flipDir, h2]))
   rw [trace_hopping_sq_eq]
   simp only [h, sum_ite_eq', mem_univ, ite_true, sum_const, card_univ, nsmul_eq_mul]
   rw [card_oriented G]
@@ -316,15 +312,15 @@ theorem integral_trace_cube (hN : 2 ≤ N) :
   · obtain ⟨h1, h2, h3⟩ := h
     have e2 : d₁.1 ≠ d₂.1 := by
       intro h'
-      rcases LinkSet.eq_or_eq_rev h' with rfl | rfl
+      rcases LinkSet.eq_or_eq_flipDir h' with rfl | rfl
       · exact G.start_ne_stop _ h1.symm
-      · rw [G.stop_rev] at h2
+      · rw [G.stop_flipDir] at h2
         exact G.start_ne_stop d₃ (h2.symm.trans h3.symm)
     have e3 : d₁.1 ≠ d₃.1 := by
       intro h'
-      rcases LinkSet.eq_or_eq_rev h' with rfl | rfl
+      rcases LinkSet.eq_or_eq_flipDir h' with rfl | rfl
       · exact G.start_ne_stop _ h3.symm
-      · rw [G.start_rev] at h2
+      · rw [G.start_flipDir] at h2
         exact G.start_ne_stop d₂ (h1.symm.trans h2.symm)
     simp only [mul_assoc]
     rw [integral_trace_eq_zero hN d₁ (fun u ↦ linkMatrix u d₂ * linkMatrix u d₃) fun g u ↦ by
@@ -337,63 +333,66 @@ theorem integral_trace_path (hN : 2 ≤ N) (d₁ d₂ d₃ d₄ : E × Bool) :
         G.stop d₄ = G.start d₁ then (1 : ℂ) else 0) *
       ∫ u, (linkMatrix u d₁ * linkMatrix u d₂ * linkMatrix u d₃ * linkMatrix u d₄).trace
         ∂linkHaar E N =
-    (if G.start d₃ = G.start d₁ ∧ d₂ = LinkSet.rev d₁ ∧ d₄ = LinkSet.rev d₃ then (N : ℂ) else 0) +
-      (if G.start d₂ = G.stop d₁ ∧ d₃ = LinkSet.rev d₂ ∧ d₄ = LinkSet.rev d₁ then (N : ℂ) else 0) -
-      if d₂ = LinkSet.rev d₁ ∧ d₃ = d₁ ∧ d₄ = LinkSet.rev d₁ then (N : ℂ) else 0 := by
-  by_cases A : G.start d₃ = G.start d₁ ∧ d₂ = LinkSet.rev d₁ ∧ d₄ = LinkSet.rev d₃
+    (if G.start d₃ = G.start d₁ ∧ d₂ = flipDir d₁ ∧ d₄ = flipDir d₃ then (N : ℂ) else 0) +
+      (if G.start d₂ = G.stop d₁ ∧ d₃ = flipDir d₂ ∧ d₄ = flipDir d₁ then (N : ℂ) else 0) -
+      if d₂ = flipDir d₁ ∧ d₃ = d₁ ∧ d₄ = flipDir d₁ then (N : ℂ) else 0 := by
+  by_cases A : G.start d₃ = G.start d₁ ∧ d₂ = flipDir d₁ ∧ d₄ = flipDir d₃
   · obtain ⟨h1, rfl, rfl⟩ := A
-    have ht (u : E → SU N) : (linkMatrix u d₁ * linkMatrix u (LinkSet.rev d₁) * linkMatrix u d₃ *
-        linkMatrix u (LinkSet.rev d₃)).trace = N := by
-      rw [mul_assoc, linkMatrix_mul_rev, linkMatrix_mul_rev]; simp
-    simp only [ht, integral_const, probReal_univ, one_smul, G.start_rev, G.stop_rev, h1, true_and,
+    have ht (u : E → SU N) : (linkMatrix u d₁ * linkMatrix u (flipDir d₁) * linkMatrix u d₃ *
+        linkMatrix u (flipDir d₃)).trace = N := by
+      rw [mul_assoc, linkMatrix_mul_flipDir, linkMatrix_mul_flipDir]; simp
+    simp only [ht, integral_const, probReal_univ, one_smul, G.start_flipDir, G.stop_flipDir, h1,
+        true_and,
       and_true, ite_true, one_mul]
     by_cases h : d₃ = d₁
-    · subst h; simp [LinkSet.rev_rev]
-    · have h' : ¬ (d₃ = LinkSet.rev (LinkSet.rev d₁) ∧ LinkSet.rev d₃ = LinkSet.rev d₁) := by
-        rw [LinkSet.rev_rev]; exact fun h2 ↦ h h2.1
-      simp [h, h']
-  · by_cases B : G.start d₂ = G.stop d₁ ∧ d₃ = LinkSet.rev d₂ ∧ d₄ = LinkSet.rev d₁
+    · subst h; simp [flipDir_flipDir]
+    · simp [h]
+  · by_cases B : G.start d₂ = G.stop d₁ ∧ d₃ = flipDir d₂ ∧ d₄ = flipDir d₁
     · obtain ⟨h1, rfl, rfl⟩ := B
-      have ht (u : E → SU N) : (linkMatrix u d₁ * linkMatrix u d₂ * linkMatrix u (LinkSet.rev d₂) *
-          linkMatrix u (LinkSet.rev d₁)).trace = N := by
-        rw [mul_assoc (linkMatrix u d₁), linkMatrix_mul_rev, mul_one, linkMatrix_mul_rev]; simp
-      have h' : ¬ (d₂ = LinkSet.rev d₁ ∧ LinkSet.rev d₂ = d₁ ∧
-          LinkSet.rev d₁ = LinkSet.rev d₁) := by
+      have ht (u : E → SU N) : (linkMatrix u d₁ * linkMatrix u d₂ * linkMatrix u (flipDir d₂) *
+          linkMatrix u (flipDir d₁)).trace = N := by
+        rw [mul_assoc (linkMatrix u d₁), linkMatrix_mul_flipDir, mul_one,
+            linkMatrix_mul_flipDir]; simp
+      have h' : ¬ (d₂ = flipDir d₁ ∧ flipDir d₂ = d₁ ∧
+          flipDir d₁ = flipDir d₁) := by
         rintro ⟨rfl, -⟩
-        exact A ⟨by rw [G.start_rev, G.stop_rev], rfl, by rw [LinkSet.rev_rev]⟩
+        exact A ⟨by rw [G.start_flipDir, G.stop_flipDir], rfl, by rw [flipDir_flipDir]⟩
       rw [ite_eq_right A, ite_eq_right h']
-      simp only [ht, integral_const, probReal_univ, one_smul, G.start_rev, G.stop_rev, h1, and_true,
+      simp only [ht, integral_const, probReal_univ, one_smul, G.start_flipDir, G.stop_flipDir, h1,
+          and_true,
         ite_true, one_mul]
       ring
-    · have C : ¬ (d₂ = LinkSet.rev d₁ ∧ d₃ = d₁ ∧ d₄ = LinkSet.rev d₁) := by
+    · have C : ¬ (d₂ = flipDir d₁ ∧ d₃ = d₁ ∧ d₄ = flipDir d₁) := by
         rintro ⟨rfl, rfl, rfl⟩; exact A ⟨rfl, rfl, rfl⟩
       rw [ite_eq_right A, ite_eq_right B, ite_eq_right C, add_zero, sub_zero]
       split_ifs with h
       · obtain ⟨h1, h2, h3, h4⟩ := h
         have hA : G.stop d₂ ≠ G.start d₁ := by
           intro h
-          refine A ⟨h2.symm.trans h, G.eq_of _ _ (by rw [G.start_rev, h1]) (by rw [G.stop_rev, h]),
-            G.eq_of _ _ (by rw [G.start_rev, h3]) ?_⟩
-          rw [G.stop_rev, h4, ← h, h2]
+          refine A ⟨h2.symm.trans h, G.eq_of _ _ (by rw [G.start_flipDir,
+              h1]) (by rw [G.stop_flipDir, h]),
+            G.eq_of _ _ (by rw [G.start_flipDir, h3]) ?_⟩
+          rw [G.stop_flipDir, h4, ← h, h2]
         have hB : G.stop d₃ ≠ G.stop d₁ := by
           intro h
-          refine B ⟨h1.symm, G.eq_of _ _ (by rw [G.start_rev, h2]) (by rw [G.stop_rev, h, h1]),
-            G.eq_of _ _ (by rw [G.start_rev, ← h3, h]) (by rw [G.stop_rev, h4])⟩
+          refine B ⟨h1.symm, G.eq_of _ _ (by rw [G.start_flipDir, h2]) (by rw [G.stop_flipDir, h,
+              h1]),
+            G.eq_of _ _ (by rw [G.start_flipDir, ← h3, h]) (by rw [G.stop_flipDir, h4])⟩
         have e2 : d₁.1 ≠ d₂.1 := by
           intro h'
-          rcases LinkSet.eq_or_eq_rev h' with rfl | rfl
+          rcases LinkSet.eq_or_eq_flipDir h' with rfl | rfl
           · exact G.start_ne_stop _ h1.symm
-          · exact hA (G.stop_rev d₁)
+          · exact hA (G.stop_flipDir d₁)
         have e3 : d₁.1 ≠ d₃.1 := by
           intro h'
-          rcases LinkSet.eq_or_eq_rev h' with rfl | rfl
+          rcases LinkSet.eq_or_eq_flipDir h' with rfl | rfl
           · exact hB rfl
-          · rw [G.start_rev] at h2; exact G.start_ne_stop d₂ (h1.symm.trans h2.symm)
+          · rw [G.start_flipDir] at h2; exact G.start_ne_stop d₂ (h1.symm.trans h2.symm)
         have e4 : d₁.1 ≠ d₄.1 := by
           intro h'
-          rcases LinkSet.eq_or_eq_rev h' with rfl | rfl
+          rcases LinkSet.eq_or_eq_flipDir h' with rfl | rfl
           · exact G.start_ne_stop _ h4.symm
-          · rw [G.start_rev] at h3; exact hB h3
+          · rw [G.start_flipDir] at h3; exact hB h3
         simp only [mul_assoc]
         rw [integral_trace_eq_zero hN d₁
           (fun u ↦ linkMatrix u d₂ * (linkMatrix u d₃ * linkMatrix u d₄)) fun g u ↦ by
@@ -434,18 +433,18 @@ theorem integral_trace_fourth (hN : 2 ≤ N) :
     congr 1
     · congr 1
       · rw [← hs (G.start d₁)]
-        rw [sum_eq_single (LinkSet.rev d₁) (by intro b _ hb; simp [hb]) (by simp)]
+        rw [sum_eq_single (flipDir d₁) (by intro b _ hb; simp [hb]) (by simp)]
         refine sum_congr rfl fun d₃ _ ↦ ?_
-        rw [sum_eq_single (LinkSet.rev d₃) (by intro b _ hb; simp [hb]) (by simp)]
+        rw [sum_eq_single (flipDir d₃) (by intro b _ hb; simp [hb]) (by simp)]
         simp
       · rw [← hs (G.stop d₁)]
         refine sum_congr rfl fun d₂ _ ↦ ?_
-        rw [sum_eq_single (LinkSet.rev d₂) (by intro b _ hb; simp [hb]) (by simp)]
-        rw [sum_eq_single (LinkSet.rev d₁) (by intro b _ hb; simp [hb]) (by simp)]
+        rw [sum_eq_single (flipDir d₂) (by intro b _ hb; simp [hb]) (by simp)]
+        rw [sum_eq_single (flipDir d₁) (by intro b _ hb; simp [hb]) (by simp)]
         simp
-    · rw [sum_eq_single (LinkSet.rev d₁) (by intro b _ hb; simp [hb]) (by simp),
+    · rw [sum_eq_single (flipDir d₁) (by intro b _ hb; simp [hb]) (by simp),
         sum_eq_single d₁ (by intro b _ hb; simp [hb]) (by simp),
-        sum_eq_single (LinkSet.rev d₁) (by intro b _ hb; simp [hb]) (by simp)]
+        sum_eq_single (flipDir d₁) (by intro b _ hb; simp [hb]) (by simp)]
       simp
   rw [sum_congr rfl fun d₁ _ ↦ h d₁, sum_const, card_univ, card_oriented G, nsmul_eq_mul]
   push_cast

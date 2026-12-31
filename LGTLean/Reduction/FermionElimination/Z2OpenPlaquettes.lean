@@ -66,9 +66,9 @@ closed path `p`, including those through the outside vertex. -/
 theorem tmul_zString_mul_of_openRectanglePlaquette (c : OpenRectangleLink m k → ℤˣ)
     {Ψ : 𝒜 ⊗[ℂ] Q}
     (hΨ : ∀ i, (1 ⊗ₜ zString q (openRectanglePlaquette i).2) * Ψ =
-      sgn ((openRectanglePlaquette i).2.holonomy c) • Ψ)
+      unitSign ((openRectanglePlaquette i).2.holonomy c) • Ψ)
     {x : Option (Fin (m + 1) × Fin (k + 1))} (p : (openRectangle m k).Path x x) :
-    (1 ⊗ₜ zString q p) * Ψ = sgn (p.holonomy c) • Ψ :=
+    (1 ⊗ₜ zString q p) * Ψ = unitSign (p.holonomy c) • Ψ :=
   tmul_zString_mul_of_generates q hq openRectanglePlaquette c
     (fun _ hz _ r ↦ holonomy_eq_of_openRectanglePlaquette hz r) hΨ p
 
@@ -82,9 +82,9 @@ theorem tmul_zString_mul_of_openRectanglePlaquette_eq {Ψ : 𝒜 ⊗[ℂ] Q}
     {x : Option (Fin (m + 1) × Fin (k + 1))} (p : (openRectangle m k).Path x x) :
     (1 ⊗ₜ zString q p) * Ψ = Ψ := by
   have h := tmul_zString_mul_of_openRectanglePlaquette q hq 1 (Ψ := Ψ)
-    (fun i ↦ by rw [Lattice.Path.holonomy_one, hΨ]; simp [sgn]) p
+    (fun i ↦ by rw [Lattice.Path.holonomy_one, hΨ]; simp [unitSign]) p
   rw [h, Lattice.Path.holonomy_one]
-  simp [sgn]
+  simp [unitSign]
 
 /-- **`W` maps onto the enlarged physical space of the source on the open rectangle**: every
 `Ψ'` obeying the `ℤ₂` Gauss laws `Gauss2` at the vertices of the rectangle and the dual Gauss law

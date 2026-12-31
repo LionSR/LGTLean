@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Net.ChessboardTorus
+import LGTLean.Net.Elementary
 import Mathlib.Algebra.QuadraticDiscriminant
 import Mathlib.Analysis.Complex.Basic
 import Mathlib.Data.Fin.Rev
@@ -96,9 +97,6 @@ theorem IsTorusReflectionPositive.sq_le [NeZero L] {ρ : ((Fin D → ZMod L) →
 
 /-- The vector with the components `0` and `1` that belongs to a corner of the cube. -/
 def corner (L : ℕ) (e : Fin D → Bool) : Fin D → ZMod L := fun i ↦ if e i then 1 else 0
-
-/-- The opposite end of the edge of a cube in the direction `i`. -/
-def flipAt (i : Fin D) (e : Fin D → Bool) : Fin D → Bool := update e i (!e i)
 
 /-- **A condition on the numbers in the cubes** `x + {0, 1}^D` that is compatible with the
 reflections. -/

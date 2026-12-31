@@ -90,12 +90,12 @@ omit [μ.IsMulLeftInvariant] in
 theorem charge_restVector
     (hU : ∀ i, U (Φ i) = Φ (reverseOrientation L D i)) (N : ℕ) :
     U (restVector Φ fun q ↦ (lightSign N D q.2 : ℂ)) =
-      (bandSign (lightParity N D) : ℂ) • restVector Φ (fun q ↦ (lightSign N D q.2 : ℂ)) := by
+      (oddSign (lightParity N D) : ℂ) • restVector Φ (fun q ↦ (lightSign N D q.2 : ℂ)) := by
   refine map_restVector (reverseOrientation L D) hU ?_
   rintro ⟨x, p, b⟩
   change (lightSign N D b : ℂ) =
-    (bandSign (lightParity N D) : ℂ) * (lightSign N D (!b) : ℂ)
-  cases b <;> cases hp : lightParity N D <;> simp [lightSign, hp, bandSign]
+    (oddSign (lightParity N D) : ℂ) * (lightSign N D (!b) : ℂ)
+  cases b <;> cases hp : lightParity N D <;> simp [lightSign, hp, oddSign]
 
 /-- A normalized physical pair attaining the mass, at zero momentum
 and with the prescribed charge conjugation eigenvalue for the excitation. -/
@@ -111,7 +111,7 @@ theorem IsLinkBasis.IsCovariantBand.exists_charge_pair (hT : IsColourBasis T)
       hb.IsTorusMassPair L D a (-(x : ℂ)) r (E 0) (Ψ 0) φ ∧
       (∀ w, relabelL2 (torusLinkShift w) (Ψ 0) = Ψ 0 ∧
         relabelL2 (torusLinkShift w) φ = φ) ∧
-      U φ = (bandSign (lightParity N D) : ℂ) • φ := by
+      U φ = (oddSign (lightParity N D) : ℂ) • φ := by
   classical
   have : Nontrivial (Fin N) := Fin.nontrivial_iff_two_le.2 (by omega)
   let q : Plane D := ⟨(⟨0, by omega⟩, ⟨1, by omega⟩), Fin.mk_lt_mk.2 zero_lt_one⟩

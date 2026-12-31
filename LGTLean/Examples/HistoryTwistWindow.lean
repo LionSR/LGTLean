@@ -28,7 +28,7 @@ variable {G : Type*} [CommGroup G] [Fintype G] [DecidableEq G] {ℓ r K : ℕ}
 
 open scoped Classical in
 theorem not_sea_le_window {x w ε : ℝ}
-    {A D : Data G ℓ r → Set (Cell (2 * ℓ))}
+    {A D : Data G ℓ r → Set (TorusSite 3 (2 * ℓ))}
     (h : IsTwoPhase (law G ℓ r x w) A D spoiled) (h1 : 1 ≤ K) (hK : K ≤ ℓ)
     (hL : (2 * ℓ : ℝ) ≤ 4000 * (K : ℝ) ^ 2)
     (hd : eventWeight (law G ℓ r x w) {ω | 3 * (2 * ℓ) ^ 3 ≤ 4 * Set.ncard (D ω)} ≤
@@ -51,7 +51,7 @@ theorem not_sea_le_window {x w ε : ℝ}
 
 open scoped Classical in
 private theorem historyMean_le_sea {x w ε : ℝ}
-    {A D : Data G ℓ r → Set (Cell (2 * ℓ))}
+    {A D : Data G ℓ r → Set (TorusSite 3 (2 * ℓ))}
     (h : IsTwoPhase (law G ℓ r x w) A D spoiled) (h1 : 1 ≤ K) (hK : K ≤ ℓ)
     (hL : (2 * ℓ : ℝ) ≤ 4000 * (K : ℝ) ^ 2)
     (hd : eventWeight (law G ℓ r x w) {ω | 3 * (2 * ℓ) ^ 3 ≤ 4 * Set.ncard (D ω)} ≤

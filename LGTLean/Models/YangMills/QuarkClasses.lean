@@ -17,7 +17,7 @@ basis of the Fock space (`LGT.YangMills.MatterSites.isMatterClass_hole`,
 `LGT.YangMills.MatterSites.nonempty_equiv_conjRep_quarkRep`).
 -/
 
-open LGT.FermionFock (holeSign)
+open LGT.FermionFock (holeSign holeSign_mul_self)
 open Matrix ManyBody Module LGT.CompactGroup
 
 noncomputable section
@@ -42,9 +42,6 @@ theorem isMatterClass_quark :
   simp only [h2]
   exact h1
 
-theorem fullSign_mul_self (a : n) : holeSign a * holeSign a = 1 :=
-  FermionFock.insertSign_mul_self (Finset.notMem_erase a _)
-
 theorem star_fullSign (a : n) : star (holeSign a) = holeSign a :=
   FermionFock.star_insertSign _ _
 
@@ -53,12 +50,12 @@ theorem basis_erase_eq (a : n) : FermionFock.basis n (Finset.univ.erase a) =
     holeSign a • FermionFock.c a (FermionFock.basis n Finset.univ) := by
   rw [FermionFock.c_basis_of_mem (Finset.mem_univ a), smul_smul]
   change _ = (holeSign a * holeSign a) • _
-  rw [fullSign_mul_self, one_smul]
+  rw [holeSign_mul_self, one_smul]
 
 private theorem signs_mul_self :
     diagonal (holeSign : n → ℂ) * diagonal (holeSign : n → ℂ) = (1 : Matrix n n ℂ) := by
   rw [diagonal_mul_diagonal, ← diagonal_one]
-  exact congrArg diagonal (funext fullSign_mul_self)
+  exact congrArg diagonal (funext holeSign_mul_self)
 
 variable (D) in
 /-- **The representation of the states with one hole.** -/
@@ -88,7 +85,7 @@ theorem isMatterClass_hole (hU : ∀ g, D g ∈ unitaryGroup n ℂ) (hdet : ∀ 
   refine Finset.sum_congr rfl fun a' _ ↦ ?_
   rw [holeRep_apply, basis_erase_eq, smul_smul, smul_smul]
   congr 1
-  linear_combination (-holeSign a * star (D h a' a)) * fullSign_mul_self a'
+  linear_combination (-holeSign a * star (D h a' a)) * holeSign_mul_self a'
 
 theorem holeRep_mem_unitaryGroup (hU : ∀ g, D g ∈ unitaryGroup n ℂ) (g : G) :
     holeRep D g ∈ unitaryGroup n ℂ := by
@@ -177,7 +174,7 @@ theorem nonempty_equiv_conjRep_quarkRep [Nonempty n] (hU : ∀ g, D g ∈ unitar
     ext a a'
     rw [mul_diagonal, diagonal_mul, conjRep_apply, holeRep_apply, star_mul', star_mul', star_star,
       star_fullSign, star_fullSign]
-    linear_combination (-D g a a' * holeSign a') * fullSign_mul_self a
+    linear_combination (-D g a a' * holeSign a') * holeSign_mul_self a
 
 theorem quarkState_injective (full : Bool) : Function.Injective (quarkState (n := n) full) := by
   intro a a' h

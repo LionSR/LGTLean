@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Gauge.Z2Extension
+import LGTLean.Net.Elementary
 import LGTLean.Realization.RepresentativeFunctions
 
 /-!
@@ -38,12 +39,6 @@ theorem z2Rep_apply (D : G →* Matrix n n ℂ) (x : G × ℤˣ) (a b : n) :
     z2Rep D x a b = ((x.2 : ℤ) : ℂ) * D x.1 a b := by
   rw [z2Rep, auxRep_apply, z2Char_apply, Matrix.smul_apply, smul_eq_mul]
 
-theorem sign_mul_self (s : ℤˣ) : ((s : ℤ) : ℂ) * ((s : ℤ) : ℂ) = 1 := by
-  rcases Int.units_eq_one_or s with rfl | rfl <;> norm_num
-
-theorem sign_inv (s : ℤˣ) : (((s⁻¹ : ℤˣ) : ℤ) : ℂ) = ((s : ℤ) : ℂ) := by
-  rcases Int.units_eq_one_or s with rfl | rfl <;> norm_num
-
 variable (D) in
 /-- The sign `(g, s) ↦ s` is a representative function of `D'(g, s) = s D(g)`. -/
 def HasSign : Prop :=
@@ -64,7 +59,7 @@ theorem hasSign_of_det (hD : ∀ g, (D g).det = 1) (hn : Odd (Fintype.card n)) :
       exact z2Rep_apply D x a b
     rw [h3, Matrix.det_smul, hD, mul_one]
     obtain ⟨k, hk⟩ := hn
-    rw [hk, pow_succ, pow_mul, sq, sign_mul_self, one_pow, one_mul]
+    rw [hk, pow_succ, pow_mul, sq, unitSign_mul_self, one_pow, one_mul]
   rw [HasSign, h1]
   exact Subtype.property _
 
@@ -87,7 +82,7 @@ def liftFun : Space D →ₐ[ℂ] Space (z2Rep D) :=
         have h1 : ((AlgHom.pi fun x : G × ℤˣ ↦ Pi.evalAlgHom ℂ (fun _ : G ↦ ℂ) x.1).comp
             (functions D).val) (coeff D a b) = (signFun h * coeff (z2Rep D) a b).val := by
           funext x
-          rw [mul_apply, signFun_apply, coeff_apply, z2Rep_apply, ← mul_assoc, sign_mul_self,
+          rw [mul_apply, signFun_apply, coeff_apply, z2Rep_apply, ← mul_assoc, unitSign_mul_self,
             one_mul]
           rfl
         rw [h1]
@@ -96,8 +91,8 @@ def liftFun : Space D →ₐ[ℂ] Space (z2Rep D) :=
         have h1 : ((AlgHom.pi fun x : G × ℤˣ ↦ Pi.evalAlgHom ℂ (fun _ : G ↦ ℂ) x.1).comp
             (functions D).val) (coeffInv D a b) = (signFun h * coeffInv (z2Rep D) a b).val := by
           funext x
-          rw [mul_apply, signFun_apply, coeffInv_apply, z2Rep_apply, Prod.snd_inv, sign_inv,
-            ← mul_assoc, sign_mul_self, one_mul]
+          rw [mul_apply, signFun_apply, coeffInv_apply, z2Rep_apply, Prod.snd_inv,
+            Int.units_inv_eq_self, ← mul_assoc, unitSign_mul_self, one_mul]
           rfl
         rw [h1]
         exact Subtype.property _)
@@ -130,7 +125,8 @@ def restrictFun (s : ℤˣ) : Space (z2Rep D) →ₐ[ℂ] Space D :=
             (functions (z2Rep D)).val) (coeffInv (z2Rep D) a b) =
               (((s : ℤ) : ℂ) • coeffInv D a b).val := by
           funext g
-          rw [smul_apply, coeffInv_apply, ← sign_inv s]
+          rw [smul_apply, coeffInv_apply,
+            ← show (((s⁻¹ : ℤˣ) : ℤ) : ℂ) = ((s : ℤ) : ℂ) by rw [Int.units_inv_eq_self]]
           exact z2Rep_apply D (g, s)⁻¹ a b
         rw [h1]
         exact Subtype.property _)
@@ -238,7 +234,7 @@ theorem coeff_mul_signBasis (i j : n) (k l : κ) (ε ε' : Bool) :
   · simp only [Bool.not_false, if_true, Bool.false_eq_true, if_false]
     ring
   · simp only [Bool.not_true, if_true, Bool.false_eq_true, if_false]
-    linear_combination (D x.1 i j * (b k).val x.1) * sign_mul_self x.2
+    linear_combination (D x.1 i j * (b k).val x.1) * unitSign_mul_self x.2
 
 /-- **The multiplication by the sign**, the operator `Z` of the qubit, changes `ε` only. -/
 theorem signFun_mul_signBasis (k : κ) (ε : Bool) :
@@ -248,7 +244,7 @@ theorem signFun_mul_signBasis (k : κ) (ε : Bool) :
   cases ε
   · simp
   · simp only [Bool.not_true, if_true, Bool.false_eq_true, if_false]
-    linear_combination (b k).val x.1 * sign_mul_self x.2
+    linear_combination (b k).val x.1 * unitSign_mul_self x.2
 
 end Sign
 

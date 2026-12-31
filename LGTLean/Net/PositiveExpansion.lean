@@ -24,6 +24,9 @@ noncomputable section
 
 namespace ManyBody
 
+theorem re_inner_self {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E] (x : E) :
+    (⟪x, x⟫_ℂ).re = ‖x‖ ^ 2 := inner_self_eq_norm_sq (𝕜 := ℂ) x
+
 variable {I V : Type*} [Fintype I] [NormedAddCommGroup V] [InnerProductSpace ℂ V]
 
 /-- A decomposition into summands with nonnegative pairings and

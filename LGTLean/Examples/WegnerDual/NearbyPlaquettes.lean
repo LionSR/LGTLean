@@ -18,14 +18,15 @@ namespace LGT.WegnerDual
 variable {L : Fin 3 → ℕ} [∀ i, NeZero (L i)] {N : ℕ} [NeZero N]
 
 /-- The three plaquettes based at `c` cost at most `n`. -/
-def Based (N : ℕ) [NeZero N] (n : ℕ) (l : Link L) (c : Site L) : Prop :=
+def Based (N : ℕ) [NeZero N] (n : ℕ) (l : Link L) (c : CubicCells.TorusVertex L) : Prop :=
   ∀ μ ν, μ ≠ ν → Cost N n l μ ν c
 
 /-- The site `c` differs from the site of `l` in the first two coordinates. -/
-def Apart (l : Link L) (c : Site L) : Prop := l.1 0 ≠ c 0 ∧ l.1 1 ≠ c 1
+def Apart (l : Link L) (c : CubicCells.TorusVertex L) : Prop := l.1 0 ≠ c 0 ∧ l.1 1 ≠ c 1
 
 omit [∀ i, NeZero (L i)] [NeZero N] in
-lemma Apart.bd_eq_zero {l : Link L} {c : Site L} (h : Apart l c) (μ ν : Fin 3) (a : ZMod N) :
+lemma Apart.bd_eq_zero {l : Link L} {c : CubicCells.TorusVertex L} (h : Apart l c) (μ ν : Fin 3)
+    (a : ZMod N) :
     bd μ ν c a l = 0 := by
   have h1 (i : Fin 3) : l ≠ (c, i) := fun h' ↦ h.1 (by rw [h'])
   have h2 (i j : Fin 3) : l ≠ (c + u i, j) := fun h' ↦ by
@@ -37,7 +38,7 @@ lemma Apart.bd_eq_zero {l : Link L} {c : Site L} (h : Apart l c) (μ ν : Fin 3)
 variable (hN : 2 ≤ N) (hL : ∀ i, 2 ≤ L i)
 include hN hL
 
-lemma Based.down {n : ℕ} {l : Link L} {c : Site L} (h : Based N n l c) (i : Fin 3)
+lemma Based.down {n : ℕ} {l : Link L} {c : CubicCells.TorusVertex L} (h : Based N n l c) (i : Fin 3)
     (hc : Apart l (c - u i)) : Based N (n + 2) l (c - u i) := by
   have hc' : c = c - u i + u i := (sub_add_cancel _ _).symm
   have h1 (ν : Fin 3) (hν : i ≠ ν) : Cost N (n + 1) l i ν (c - u i) := by
@@ -51,7 +52,7 @@ lemma Based.down {n : ℕ} {l : Link L} {c : Site L} (h : Based N n l c) (i : Fi
   · subst hν; exact (h1 μ hμ).swap.mono (by omega)
   · exact (h1 μ hμ).hop hN hμ hν hμν (hL μ) (Or.inl rfl) (Or.inl rfl) (hc.bd_eq_zero _ _)
 
-lemma Based.up {n : ℕ} {l : Link L} {c : Site L} (h : Based N n l c) (i : Fin 3)
+lemma Based.up {n : ℕ} {l : Link L} {c : CubicCells.TorusVertex L} (h : Based N n l c) (i : Fin 3)
     (hc : Apart l (c + u i)) : Based N (n + 1) l (c + u i) := by
   have h1 (ν : Fin 3) (hν : i ≠ ν) : Cost N (n + 1) l i ν (c + u i) := by
     obtain ⟨k, hk, hk'⟩ := exists_third i ν
@@ -65,7 +66,8 @@ lemma Based.up {n : ℕ} {l : Link L} {c : Site L} (h : Based N n l c) (i : Fin 
   · exact (h i μ hμ).hop hN hμ hν hμν (hL μ) (Or.inr (Or.inl rfl)) (Or.inl rfl)
       (hc.bd_eq_zero _ _)
 
-lemma Based.downs {n : ℕ} {l : Link L} {c : Site L} (h : Based N n l c) (i : Fin 3) (m : ℕ)
+lemma Based.downs {n : ℕ} {l : Link L} {c : CubicCells.TorusVertex L} (h : Based N n l c)
+    (i : Fin 3) (m : ℕ)
     (hc : ∀ k, k < m → Apart l (c - (k + 1) • u i)) : Based N (n + 2 * m) l (c - m • u i) := by
   induction m with
   | zero => simpa using h
@@ -110,7 +112,8 @@ lemma based_start (l : Link L) : Based N 2 l (l.1 - u 0 - u 1) := by
 
 omit hL in
 /-- **The cost at a bounded distance.** -/
-lemma cost_of_offset (hL6 : ∀ i, 6 ≤ L i) (l : Link L) {r : Site L} {i j k : ℕ} (hi : i < 5)
+lemma cost_of_offset (hL6 : ∀ i, 6 ≤ L i) (l : Link L) {r : CubicCells.TorusVertex L} {i j k : ℕ}
+    (hi : i < 5)
     (hj : j < 5) (hk : k < 5) (h0 : l.1 0 = r 0 + ((i + 1 : ℕ) : ZMod (L 0)))
     (h1 : l.1 1 = r 1 + ((j + 1 : ℕ) : ZMod (L 1))) (h2 : l.1 2 + 2 = r 2 + (k : ZMod (L 2)))
     {μ ν : Fin 3} (hμν : μ ≠ ν) : Cost N 28 l μ ν r := by
@@ -134,7 +137,8 @@ lemma cost_of_offset (hL6 : ∀ i, 6 ≤ L i) (l : Link L) {r : Site L} {i j k :
   have a2 := a1.downs hN hL 1 j fun n hn ↦ ⟨by
       simpa [u_ne e01] using hne 0 i (by omega) (l.1 0), by
       simpa [u_ne e10] using hne 1 (n + 1) (by omega) (l.1 1)⟩
-  have hap (c : Site L) (hc0 : c 0 = l.1 0 - 1 - i) (hc1 : c 1 = l.1 1 - 1 - j) : Apart l c :=
+  have hap (c : CubicCells.TorusVertex L) (hc0 : c 0 = l.1 0 - 1 - i) (hc1 : c 1 = l.1 1 - 1
+      - j) : Apart l c :=
     ⟨by rw [hc0]; exact hne 0 i hi _, by rw [hc1]; exact hne 1 j hj _⟩
   have a3' := a2.up hN hL 2 (hap _ (by simp [u_ne e01, u_ne e02]) (by simp [u_ne e10, u_ne e12]))
   have a3 := a3'.up hN hL 2 (hap _ (by simp [u_ne e01, u_ne e02]) (by simp [u_ne e10, u_ne e12]))

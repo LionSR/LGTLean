@@ -84,9 +84,9 @@ theorem reverseConf_flipAt (A : Finset (Fin N)) (n : Fin N) (x : Fin N → Bool)
     by_cases hA : m ∈ A <;> simp [reverseConf, hA, flipAt_same]
   · simp [reverseConf, flipAt_ne h]
 
-theorem sgn_reverseConf (A : Finset (Fin N)) (x : Fin N → Bool) (n : Fin N) :
-    sgn (reverseConf A x n) = (if n ∈ A then -1 else 1) * sgn (x n) := by
-  by_cases h : n ∈ A <;> simp [reverseConf, h, sgn_not]
+theorem complexSign_reverseConf (A : Finset (Fin N)) (x : Fin N → Bool) (n : Fin N) :
+    complexSign (reverseConf A x n) = (if n ∈ A then -1 else 1) * complexSign (x n) := by
+  by_cases h : n ∈ A <;> simp [reverseConf, h, complexSign_not]
 
 theorem reverse_diag (A : Finset (Fin N)) (h : (Fin N → Bool) → ℂ) (f : LinkState N) :
     reverse A (diag h f) = diag (fun x ↦ h (reverseConf A x)) (reverse A f) :=
@@ -123,7 +123,7 @@ theorem reverse_univ_gauge (B : Finset (Fin N)) (f : LinkState N) :
     reverse Finset.univ (gaugeTerm B f) = -gaugeTerm B (reverse Finset.univ f) := by
   funext x
   rw [gaugeTerm, reverse_diag, Pi.neg_apply, diag_apply, diag_apply]
-  simp [sgn_reverseConf]
+  simp [complexSign_reverseConf]
 
 theorem odd_sub_add (hN : Even N) (n : Fin N) : n - 1 ∈ oddSites N ↔ n + 1 ∈ oddSites N := by
   have h1 := odd_add_one hN n
@@ -139,7 +139,7 @@ theorem reverse_odd_mass (hN : Even N) (f : LinkState N) :
   congr 1
   rw [massValue, massValue, ← Finset.sum_neg_distrib]
   refine Finset.sum_congr rfl fun n _ ↦ ?_
-  rw [sgn_reverseConf, sgn_reverseConf]
+  rw [complexSign_reverseConf, complexSign_reverseConf]
   have h1 := odd_add_one hN n
   simp only [oddSites, Finset.mem_filter, Finset.mem_univ, true_and, h1]
   by_cases h : Odd n.val <;> simp [h]
@@ -153,7 +153,7 @@ theorem reverse_odd_gauge_odd (f : LinkState N) :
   congr 1
   rw [← Finset.sum_neg_distrib]
   refine Finset.sum_congr rfl fun n hn ↦ ?_
-  rw [sgn_reverseConf, ite_eq_left hn, neg_one_mul]
+  rw [complexSign_reverseConf, ite_eq_left hn, neg_one_mul]
 
 omit [NeZero N] in
 theorem mem_evenSites {n : Fin N} : n ∈ evenSites N ↔ n ∉ oddSites N := by
@@ -167,21 +167,21 @@ theorem reverse_odd_gauge_even (f : LinkState N) :
   rw [gaugeTerm, reverse_diag, diag_apply, diag_apply]
   congr 1
   refine Finset.sum_congr rfl fun n hn ↦ ?_
-  rw [sgn_reverseConf, ite_eq_right (mem_evenSites.1 hn), one_mul]
+  rw [complexSign_reverseConf, ite_eq_right (mem_evenSites.1 hn), one_mul]
 
 /-! ### Commutators of the hopping and gauge terms -/
 
 theorem lie_gauge_hop (A B : Finset (Fin N)) (f : LinkState N) (x : Fin N → Bool) :
     ⁅gaugeTerm (N := N) A, hopTerm (N := N) B⁆ f x = ∑ n, if n ∈ B ∧ x (n - 1) = x (n + 1) then
-      (if n ∈ A then 2 * sgn (x n) else 0) * f (flipAt n x) else 0 := by
+      (if n ∈ A then 2 * complexSign (x n) else 0) * f (flipAt n x) else 0 := by
   rw [gaugeTerm, hopTerm, lie_diag_flips]
   refine Finset.sum_congr rfl fun n _ ↦ ?_
-  have h : ∑ m ∈ A, sgn (x m) - ∑ m ∈ A, sgn (flipAt n x m) =
-      if n ∈ A then 2 * sgn (x n) else 0 := by
+  have h : ∑ m ∈ A, complexSign (x m) - ∑ m ∈ A, complexSign (flipAt n x m) =
+      if n ∈ A then 2 * complexSign (x n) else 0 := by
     rw [← Finset.sum_sub_distrib]
     split_ifs with hn
     · rw [Finset.sum_eq_single n (fun m _ hm ↦ by rw [flipAt_ne hm, sub_self])
-        (fun h ↦ absurd hn h), flipAt_same, sgn_not]
+        (fun h ↦ absurd hn h), flipAt_same, complexSign_not]
       ring
     · exact Finset.sum_eq_zero fun m hm ↦ by
         rw [flipAt_ne (fun h : m = n ↦ hn (h ▸ hm)), sub_self]
@@ -192,19 +192,20 @@ theorem lie_lie_gauge_hop (A B : Finset (Fin N)) :
     ⁅gaugeTerm A, ⁅gaugeTerm A, hopTerm B⁆⁆ = (4 : ℂ) • hopTerm (N := N) (A ∩ B) := by
   refine LinearMap.ext fun f ↦ funext fun x ↦ ?_
   have h1 : ⁅gaugeTerm A, ⁅gaugeTerm (N := N) A, hopTerm (N := N) B⁆⁆ f x =
-      (∑ m ∈ A, sgn (x m)) * ⁅gaugeTerm (N := N) A, hopTerm (N := N) B⁆ f x -
+      (∑ m ∈ A, complexSign (x m)) * ⁅gaugeTerm (N := N) A, hopTerm (N := N) B⁆ f x -
         ⁅gaugeTerm (N := N) A, hopTerm (N := N) B⁆ (gaugeTerm A f) x := rfl
   rw [h1, lie_gauge_hop, lie_gauge_hop, LinearMap.smul_apply, Pi.smul_apply, hopTerm, flips_apply,
     smul_eq_mul, Finset.mul_sum, Finset.mul_sum, ← Finset.sum_sub_distrib]
   refine Finset.sum_congr rfl fun n _ ↦ ?_
   rw [gaugeTerm, diag_apply]
   by_cases hA : n ∈ A
-  · have h : ∑ m ∈ A, sgn (flipAt n x m) = ∑ m ∈ A, sgn (x m) - 2 * sgn (x n) := by
-      rw [← Finset.add_sum_erase _ _ hA, ← Finset.add_sum_erase A (fun m ↦ sgn (x m)) hA,
-        flipAt_same, sgn_not,
+  · have h : ∑ m ∈ A, complexSign (flipAt n x m) = ∑ m ∈ A, complexSign (x m)
+      - 2 * complexSign (x n) := by
+      rw [← Finset.add_sum_erase _ _ hA, ← Finset.add_sum_erase A (fun m ↦ complexSign (x m)) hA,
+        flipAt_same, complexSign_not,
         Finset.sum_congr rfl fun m hm ↦ by rw [flipAt_ne (Finset.ne_of_mem_erase hm)]]
       ring
-    have hs : sgn (x n) * sgn (x n) = 1 := by cases x n <;> simp [sgn]
+    have hs : complexSign (x n) * complexSign (x n) = 1 := by cases x n <;> simp [complexSign]
     rw [h]
     by_cases hB : n ∈ B <;> by_cases h3 : x (n - 1) = x (n + 1) <;> simp [hA, hB, h3]
     linear_combination (4 * f (flipAt n x)) * hs
@@ -303,7 +304,7 @@ theorem single_signsOn_mem {W : Submodule ℂ (LinkState N)} {A : Finset (Fin N)
       Finset.mul_sum]
     refine Finset.sum_congr rfl fun n _ ↦ ?_
     by_cases h1 : n ∈ A <;> by_cases h2 : x (n - 1) = x (n + 1) <;> cases h3 : x n <;>
-      simp [h1, h2, sgn]; ring
+      simp [h1, h2, complexSign]; ring
   let w : ℕ → LinkState N := fun k ↦ (P ^ k) (const false)
   have hw : ∀ k, w (k + 1) = P (w k) := fun k ↦ by
     change (P ^ (k + 1)) _ = P ((P ^ k) _)
@@ -367,7 +368,7 @@ theorem single_signsOn_mem {W : Submodule ℂ (LinkState N)} {A : Finset (Fin N)
       change gaugeTerm A (const false) = _ • const false
       rw [gaugeTerm, diag_const]
       congr 1
-      simp [sgn]
+      simp [complexSign]
     | succ k ih =>
       rw [hw, shift_eigen (lie_gauge_shiftPart (one_mul 1) A) ih]
       congr 1
@@ -380,7 +381,7 @@ theorem single_signsOn_mem {W : Submodule ℂ (LinkState N)} {A : Finset (Fin N)
       change gaugeTerm Aᶜ (const false) = _ • const false
       rw [gaugeTerm, diag_const]
       congr 1
-      simp [sgn]
+      simp [complexSign]
     | succ k ih =>
       have h1 : ⁅gaugeTerm Aᶜ, P⁆ = (0 : ℂ) • P := by
         have h2 := lie_gauge_hop_of_disjoint (N := N) (disjoint_compl_left (a := A))
@@ -403,25 +404,25 @@ theorem single_signsOn_mem {W : Submodule ℂ (LinkState N)} {A : Finset (Fin N)
     intro x hx
     have e1 := mul_right_cancel₀ hx (congrFun (he1 A.card) x)
     have e2 := mul_right_cancel₀ hx (congrFun (he2 A.card) x)
-    have f1 : ∑ n ∈ A, (1 - sgn (x n)) = 0 := by
+    have f1 : ∑ n ∈ A, (1 - complexSign (x n)) = 0 := by
       rw [Finset.sum_sub_distrib, Finset.sum_const, nsmul_eq_mul, mul_one]
       linear_combination -e1
-    have f2 : ∑ n ∈ Aᶜ, (1 - sgn (!x n)) = 0 := by
-      simp only [sgn_not, Finset.sum_sub_distrib, Finset.sum_neg_distrib, Finset.sum_const,
+    have f2 : ∑ n ∈ Aᶜ, (1 - complexSign (!x n)) = 0 := by
+      simp only [complexSign_not, Finset.sum_sub_distrib, Finset.sum_neg_distrib, Finset.sum_const,
         nsmul_eq_mul, mul_one]
       linear_combination e2
-    have g1 := (Finset.sum_eq_zero_iff_of_nonneg fun n _ ↦ one_sub_sgn_nonneg (x n)).1 f1
-    have g2 := (Finset.sum_eq_zero_iff_of_nonneg fun n _ ↦ one_sub_sgn_nonneg (!x n)).1 f2
+    have g1 := (Finset.sum_eq_zero_iff_of_nonneg fun n _ ↦ one_sub_complexSign_nonneg (x n)).1 f1
+    have g2 := (Finset.sum_eq_zero_iff_of_nonneg fun n _ ↦ one_sub_complexSign_nonneg (!x n)).1 f2
     funext n
     by_cases hn : n ∈ A
     · have h := g1 n hn
       cases hx' : x n
-      · rw [hx'] at h; norm_num [sgn] at h
+      · rw [hx'] at h; norm_num [complexSign] at h
       · simp [signsOn, hn]
     · have h := g2 n (Finset.mem_compl.2 hn)
       cases hx' : x n
       · simp [signsOn, hn]
-      · rw [hx'] at h; norm_num [sgn] at h
+      · rw [hx'] at h; norm_num [complexSign] at h
   have hr := (hpos A.card A subset_rfl rfl).ne'
   have h1 : (Pi.single (signsOn A) 1 : LinkState N) =
       (w A.card (signsOn A))⁻¹ • w A.card := by
@@ -461,7 +462,7 @@ theorem gaugeTerm_add :
   congr 1
   rw [add_comm]
   exact Finset.sum_filter_add_sum_filter_not Finset.univ (fun n : Fin N ↦ Odd n.val)
-    fun n ↦ sgn (x n)
+    fun n ↦ complexSign (x n)
 
 /-- The two constant states lie in every subspace that contains the initial state and is preserved
 by the gauge term. -/
@@ -470,12 +471,13 @@ theorem const_mem {W : Submodule ℂ (LinkState N)} {r : ℂ} (hr : r ≠ 0)
     (b : Bool) : const b ∈ W := by
   have hN0 : (N : ℂ) ≠ 0 := Nat.cast_ne_zero.2 (NeZero.ne N)
   have h5 := W.smul_mem (r⁻¹ * (1 / 2)) (W.add_mem hψ
-    (W.smul_mem (sgn b * (N : ℂ)⁻¹) (hG _ hψ)))
+    (W.smul_mem (complexSign b * (N : ℂ)⁻¹) (hG _ hψ)))
   convert h5 using 1
   rw [map_smul, map_add, gauge_const_smul, gauge_const_smul]
   funext x
   simp only [Pi.smul_apply, Pi.add_apply, smul_eq_mul]
-  cases b <;> simp only [sgn, ite_true, Bool.false_eq_true, ite_false] <;> field_simp <;> ring
+  cases b <;> simp only [complexSign, ite_true, Bool.false_eq_true,
+      ite_false] <;> field_simp <;> ring
 
 omit [NeZero N] in
 theorem lie_diag_diag (h h' : (Fin N → Bool) → ℂ) : ⁅diag h, diag h'⁆ = (0 : ℂ) • diag h' :=
@@ -675,7 +677,7 @@ theorem trace_gauge_eq_zero {Ts : List (End ℂ (LinkState N))} (hTs : ∀ T ∈
         · have e : reverse Finset.univ (massTerm v) = massTerm (reverse Finset.univ v) := by
             funext x
             rw [massTerm, reverse_diag, diag_apply, diag_apply]
-            simp [massValue, sgn_reverseConf]
+            simp [massValue, complexSign_reverseConf]
           rw [e]
           exact map_mem_circuitSubspace hT hv'
     exact h

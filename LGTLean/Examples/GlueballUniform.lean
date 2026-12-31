@@ -56,8 +56,8 @@ theorem glueballMatrix_flip (hL : 3 ≤ L) (N : ℕ) (a x : ℝ)
     glueballMatrix N a (fun _ ↦ -(x : ℂ)) (p, !s) (q, !s') =
       glueballMatrix N a (fun _ ↦ -(x : ℂ)) (p, s) (q, s') := by
   have : Fact (1 < L) := ⟨by omega⟩
-  have h := squareExchange_flipLoop N (p, s) (q, s')
-  simp only [flipLoop] at h
+  have h := squareExchange_flipDir N (p, s) (q, s')
+  simp only [flipDir] at h
   simp [glueballMatrix_const_neg hL, h]
 
 end LGT.YangMills

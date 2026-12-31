@@ -104,8 +104,10 @@ theorem HasRayGap.preparation [CommGroup G] [Nontrivial G] {a b J h s M : ℝ} {
   constructor
   · intro x hx d η hη hcl r k hk y hy hy'
     have hc := hU.clustersAt hp hs (by norm_num) hM0 hH hT hB hx hcl r
-    have h1 := zeroField_overlap ((norm_unitary (Unitary.star_mem hU.1) x).trans hx)
-      (hS (hinv y hy)) ((norm_unitary (Unitary.star_mem hU.1) y).trans hy') hc (by positivity) hk
+    have h1 := zeroField_overlap ((norm_toEuclideanLin_of_unitary (Unitary.star_mem hU.1) x).trans
+        hx)
+      (hS (hinv y hy)) ((norm_toEuclideanLin_of_unitary (Unitary.star_mem hU.1) y).trans hy') hc
+          (by positivity) hk
     rw [inner_unitary (Unitary.star_mem hU.1), hdim] at h1
     refine h1.trans_eq ?_
     rw [Nat.cast_pow, hcard]
@@ -118,8 +120,9 @@ theorem HasRayGap.preparation [CommGroup G] [Nontrivial G] {a b J h s M : ℝ} {
         R S hsep O hO X hX hO' hX').trans (le_trans (le_of_eq ?_) (hr n hn))
       rw [hcard]
       ring
-    have h1 := zeroField_dyadic ((norm_unitary (Unitary.star_mem hU.1) x).trans hx)
-      (hS (hinv y hy)) ((norm_unitary (Unitary.star_mem hU.1) y).trans hy') hc hL
+    have h1 := zeroField_dyadic ((norm_toEuclideanLin_of_unitary (Unitary.star_mem hU.1) x).trans
+        hx)
+      (hS (hinv y hy)) ((norm_toEuclideanLin_of_unitary (Unitary.star_mem hU.1) y).trans hy') hc hL
     rw [inner_unitary (Unitary.star_mem hU.1), hdim, Nat.cast_pow] at h1
     exact h1
 

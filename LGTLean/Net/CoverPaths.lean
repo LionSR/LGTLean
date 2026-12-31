@@ -39,37 +39,15 @@ variable {d M T : ℕ}
 
 /-! ### The cover -/
 
-/-- The step in a direction. -/
-def coverStep : Option (Fin d) → Point d
-  | none => (0, 1)
-  | some i => (Pi.single i 1, 0)
+theorem toTorus_neg (y : Point d) : (toTorus (-y) : Vertex d M T) = -toTorus y := by
+  refine Prod.ext (funext fun i ↦ ?_) ?_ <;> simp [toTorus]
 
-/-- The projection on the torus. -/
-def proj (z : Point d) : Vertex d M T := (fun i ↦ (z.1 i : ZMod M), (z.2 : ZMod T))
-
-theorem proj_add (y z : Point d) : (proj (y + z) : Vertex d M T) = proj y + proj z := by
-  refine Prod.ext (funext fun i ↦ ?_) ?_ <;> simp [proj]
-
-theorem proj_neg (y : Point d) : (proj (-y) : Vertex d M T) = -proj y := by
-  refine Prod.ext (funext fun i ↦ ?_) ?_ <;> simp [proj]
-
-theorem proj_coverStep (o : Option (Fin d)) : (proj (coverStep o) : Vertex d M T) = step o := by
-  rcases o with - | i
-  · simp only [proj, coverStep, step]
-    refine Prod.ext (funext fun i ↦ ?_) ?_ <;> simp
-  · simp only [proj, coverStep, step]
-    refine Prod.ext (funext fun j ↦ ?_) ?_
-    · by_cases h : j = i
-      · subst h; simp
-      · simp [h]
-    · simp
-
-theorem proj_zero : (proj (0 : Point d) : Vertex d M T) = 0 := by
-  refine Prod.ext (funext fun i ↦ ?_) ?_ <;> simp [proj]
+theorem toTorus_zero : (toTorus (0 : Point d) : Vertex d M T) = 0 := by
+  refine Prod.ext (funext fun i ↦ ?_) ?_ <;> simp [toTorus]
 
 /-- Two points of the cover are the ends of a lift of an open bond. -/
 def Adj (O : Finset (Bond d M T)) (y z : Point d) : Prop :=
-  ∃ o, z = y + coverStep o ∧ (proj y, o) ∈ O ∨ y = z + coverStep o ∧ (proj z, o) ∈ O
+  ∃ o, z = y + pointStep o ∧ (toTorus y, o) ∈ O ∨ y = z + pointStep o ∧ (toTorus z, o) ∈ O
 
 theorem Adj.symm {O : Finset (Bond d M T)} {y z : Point d} (h : Adj O y z) : Adj O z y := by
   obtain ⟨o, h⟩ := h
@@ -142,16 +120,17 @@ theorem slitSpins_eq_empty {γ : Fin d → K} {i : Fin d} (hγ : γ i ≠ 1) {O 
   refine eq_empty_of_forall_notMem fun g hg ↦ hγ ?_
   have hg := (mem_filter.1 hg).2
   -- the spins on the cover
-  set f : Point d → K := fun z ↦ g (proj z) * (∏ j, γ j ^ (z.1 j / (M : ℤ)))⁻¹ * k ^ (z.2 / (T : ℤ))
+  set f : Point d → K := fun z ↦ g (toTorus z) * (∏ j, γ j ^ (z.1 j / (M : ℤ)))⁻¹ * k ^
+      (z.2 / (T : ℤ))
     with hf
-  have hstep : ∀ (z : Point d) (o : Option (Fin d)), ((proj z, o) : Bond d M T) ∈ O →
-      f z = f (z + coverStep o) := fun z o ho ↦ by
+  have hstep : ∀ (z : Point d) (o : Option (Fin d)), ((toTorus z, o) : Bond d M T) ∈ O →
+      f z = f (z + pointStep o) := fun z o ho ↦ by
     have h1 := hg _ ho
-    simp only [hf, proj_add, proj_coverStep]
+    simp only [hf, toTorus_add, toTorus_pointStep]
     rcases o with - | j
     · simp only [IsSlit, true_and, twist, mul_one] at h1
-      have h2 : ∀ j, (z + coverStep none).1 j = z.1 j := fun j ↦ by simp [coverStep]
-      have h3 : (z + coverStep none).2 = z.2 + 1 := by simp [coverStep]
+      have h2 : ∀ j, (z + pointStep none).1 j = z.1 j := fun j ↦ by simp [pointStep]
+      have h3 : (z + pointStep none).2 = z.2 + 1 := by simp [pointStep]
       simp only [h2, h3]
       rw [ediv_add_one, zpow_add]
       change (if (z.2 : ZMod T) + 1 = 0 then _ else _) at h1
@@ -162,14 +141,14 @@ theorem slitSpins_eq_empty {γ : Fin d → K} {i : Fin d} (hγ : γ i ≠ 1) {O 
       · rw [ite_eq_right h4] at h1
         rw [h1, zpow_zero, mul_one]
     · simp only [IsSlit, reduceCtorEq, false_and, ite_false] at h1
-      have h2 : ∀ l, (z + coverStep (some j)).1 l = z.1 l + if l = j then 1 else 0 := fun l ↦ by
+      have h2 : ∀ l, (z + pointStep (some j)).1 l = z.1 l + if l = j then 1 else 0 := fun l ↦ by
         by_cases hl : l = j
-        · subst hl; simp [coverStep]
-        · simp [coverStep, hl]
-      have h3 : (z + coverStep (some j)).2 = z.2 := by simp [coverStep]
+        · subst hl; simp [pointStep]
+        · simp [pointStep, hl]
+      have h3 : (z + pointStep (some j)).2 = z.2 := by simp [pointStep]
       simp only [h2, h3]
       have h4 : ∏ l, γ l ^ ((z.1 l + if l = j then 1 else 0) / (M : ℤ)) =
-          (∏ l, γ l ^ (z.1 l / (M : ℤ))) * spaceTwist γ ((proj z : Vertex d M T).1, j) := by
+          (∏ l, γ l ^ (z.1 l / (M : ℤ))) * spaceTwist γ ((toTorus z : Vertex d M T).1, j) := by
         rw [← mul_prod_erase univ _ (mem_univ j),
           ← mul_prod_erase univ (fun l ↦ γ l ^ (z.1 l / (M : ℤ))) (mem_univ j), ite_eq_left rfl,
           ediv_add_one, zpow_add]
@@ -177,7 +156,7 @@ theorem slitSpins_eq_empty {γ : Fin d → K} {i : Fin d} (hγ : γ i ≠ 1) {O 
             ∏ l ∈ univ.erase j, γ l ^ (z.1 l / (M : ℤ)) := prod_congr rfl fun l hl ↦ by
           rw [ite_eq_right (ne_of_mem_erase hl), add_zero]
         rw [h5]
-        have h6 : spaceTwist γ ((proj z : Vertex d M T).1, j) =
+        have h6 : spaceTwist γ ((toTorus z : Vertex d M T).1, j) =
             if (z.1 j : ZMod M) + 1 = 0 then γ j else 1 := rfl
         rw [h6]
         split_ifs
@@ -191,11 +170,11 @@ theorem slitSpins_eq_empty {γ : Fin d → K} {i : Fin d} (hγ : γ i ≠ 1) {O 
     rcases h2 with ⟨rfl, h2⟩ | ⟨rfl, h2⟩
     exacts [hstep y o h2, (hstep z o h2).symm]
   have hM : (M : ℤ) ≠ 0 := by exact_mod_cast NeZero.ne M
-  have h2 : (proj (axis i (M : ℤ)) : Vertex d M T) = proj 0 := by
+  have h2 : (toTorus (axis i (M : ℤ)) : Vertex d M T) = toTorus 0 := by
     refine Prod.ext (funext fun j ↦ ?_) rfl
     by_cases hj : j = i
-    · subst hj; simp [proj, axis]
-    · simp [proj, axis, hj]
+    · subst hj; simp [toTorus, axis]
+    · simp [toTorus, axis, hj]
   have h3 : ∏ j, γ j ^ ((axis i (M : ℤ)).1 j / (M : ℤ)) = γ i := by
     rw [prod_eq_single i (fun j _ hj ↦ by simp [axis, hj]) fun h ↦ (h (mem_univ _)).elim]
     simp [axis, Int.ediv_self hM]
@@ -278,16 +257,16 @@ theorem prob_map (φ : Vertex d M T ≃ Vertex d M T) (ψ : Bond d M T ≃ Bond 
 /-! ### Translations -/
 
 theorem adj_map_translate (w : Point d) {O : Finset (Bond d M T)} {y z : Point d}
-    (h : Adj O y z) : Adj (O.map ((Equiv.addRight (proj w)).prodCongr
+    (h : Adj O y z) : Adj (O.map ((Equiv.addRight (toTorus w)).prodCongr
       (Equiv.refl (Option (Fin d)))).toEmbedding) (y + w) (z + w) := by
   obtain ⟨o, ⟨rfl, h⟩ | ⟨rfl, h⟩⟩ := h
   · refine ⟨o, .inl ⟨add_right_comm _ _ _, mem_map.2 ⟨_, h, ?_⟩⟩⟩
-    exact Prod.ext (proj_add y w).symm rfl
+    exact Prod.ext (toTorus_add y w).symm rfl
   · refine ⟨o, .inr ⟨add_right_comm _ _ _, mem_map.2 ⟨_, h, ?_⟩⟩⟩
-    exact Prod.ext (proj_add z w).symm rfl
+    exact Prod.ext (toTorus_add z w).symm rfl
 
 theorem joined_map_translate (w : Point d) {O : Finset (Bond d M T)} {x y : Point d}
-    (h : Joined O Set.univ x y) : Joined (O.map ((Equiv.addRight (proj w)).prodCongr
+    (h : Joined O Set.univ x y) : Joined (O.map ((Equiv.addRight (toTorus w)).prodCongr
       (Equiv.refl (Option (Fin d)))).toEmbedding) Set.univ (x + w) (y + w) := by
   induction h with
   | start _ => exact .start (Set.mem_univ _)
@@ -303,8 +282,9 @@ include hq hα hβ hτ
 theorem prob_joined_le_translate (w x y : Point d) :
     prob K q α β τ (fun O : Finset (Bond d M T) ↦ Joined O Set.univ x y) ≤
       prob K q α β τ fun O : Finset (Bond d M T) ↦ Joined O Set.univ (x + w) (y + w) := by
-  rw [← prob_map (K := K) (q := q) (α := α) (β := β) (τ := τ) (Equiv.addRight (proj w))
-    ((Equiv.addRight (proj w)).prodCongr (Equiv.refl (Option (Fin d)))) (fun e ↦ ?_) (fun _ ↦ rfl)
+  rw [← prob_map (K := K) (q := q) (α := α) (β := β) (τ := τ) (Equiv.addRight (toTorus w))
+    ((Equiv.addRight (toTorus w)).prodCongr (Equiv.refl (Option (Fin d)))) (fun e ↦ ?_) (fun _ ↦
+        rfl)
     fun O : Finset (Bond d M T) ↦ Joined O Set.univ (x + w) (y + w)]
   · exact prob_mono hq hα hβ hτ fun O h ↦ joined_map_translate w h
   · simp only [ends, map_insert, map_singleton]
@@ -422,18 +402,18 @@ theorem ends_bondFlip (i : Fin d) (e : Bond d M T) :
     exact pair_comm _ _
 
 theorem proj_coverFlip (i : Fin d) (z : Point d) :
-    (proj (coverFlip i z) : Vertex d M T) = flip i (proj z) := by
+    (toTorus (coverFlip i z) : Vertex d M T) = flip i (toTorus z) := by
   refine Prod.ext (funext fun j ↦ ?_) ?_
-  · by_cases h : j = i <;> simp [proj, coverFlip, flip, h]
-  · simp [proj, coverFlip, flip]
+  · by_cases h : j = i <;> simp [toTorus, coverFlip, flip, h]
+  · simp [toTorus, coverFlip, flip]
 
 theorem coverFlip_add_coverStep (i : Fin d) (z : Point d) (o : Option (Fin d)) :
-    coverFlip i (z + coverStep o) =
-      if o = some i then coverFlip i z + coverStep o else coverFlip i z - coverStep o := by
+    coverFlip i (z + pointStep o) =
+      if o = some i then coverFlip i z + pointStep o else coverFlip i z - pointStep o := by
   rcases o with - | j
   · refine Prod.ext (funext fun l ↦ ?_) ?_
-    · simp [coverFlip, coverStep]
-    · simp [coverFlip, coverStep]
+    · simp [coverFlip, pointStep]
+    · simp [coverFlip, pointStep]
       ring
   · by_cases h : j = i
     · subst h
@@ -441,21 +421,21 @@ theorem coverFlip_add_coverStep (i : Fin d) (z : Point d) (o : Option (Fin d)) :
       refine Prod.ext (funext fun l ↦ ?_) ?_
       · by_cases hl : l = j
         · simp [coverFlip, hl]
-        · simp [coverFlip, coverStep, hl]
-      · simp [coverFlip, coverStep]
+        · simp [coverFlip, pointStep, hl]
+      · simp [coverFlip, pointStep]
     · rw [ite_eq_right (by simpa using h)]
       refine Prod.ext (funext fun l ↦ ?_) ?_
       · by_cases hl : l = i
         · subst hl
-          simp [coverFlip, coverStep, Ne.symm h]
+          simp [coverFlip, pointStep, Ne.symm h]
         · simp [coverFlip, hl]
           ring
-      · simp [coverFlip, coverStep]
+      · simp [coverFlip, pointStep]
 
 theorem adj_map_flip (i : Fin d) {O : Finset (Bond d M T)} {y z : Point d} (h : Adj O y z) :
     Adj (O.map (bondFlip i).toEmbedding) (coverFlip i y) (coverFlip i z) := by
-  have key : ∀ (y : Point d) (o : Option (Fin d)), ((proj y, o) : Bond d M T) ∈ O →
-      Adj (O.map (bondFlip i).toEmbedding) (coverFlip i y) (coverFlip i (y + coverStep o)) :=
+  have key : ∀ (y : Point d) (o : Option (Fin d)), ((toTorus y, o) : Bond d M T) ∈ O →
+      Adj (O.map (bondFlip i).toEmbedding) (coverFlip i y) (coverFlip i (y + pointStep o)) :=
     fun y o ho ↦ by
       have h1 := mem_map_of_mem (bondFlip i).toEmbedding ho
       rw [coverFlip_add_coverStep]
@@ -466,7 +446,8 @@ theorem adj_map_flip (i : Fin d) {O : Finset (Bond d M T)} {y z : Point d} (h : 
         simpa [bondFlip, h] using h1
       · rw [ite_eq_right h]
         refine ⟨o, .inr ⟨(sub_add_cancel _ _).symm, ?_⟩⟩
-        rw [sub_eq_add_neg, proj_add, proj_neg, proj_coverStep, proj_coverFlip, ← sub_eq_add_neg]
+        rw [sub_eq_add_neg, toTorus_add, toTorus_neg, toTorus_pointStep, proj_coverFlip,
+            ← sub_eq_add_neg]
         simpa [bondFlip, h] using h1
   obtain ⟨o, ⟨rfl, h⟩ | ⟨rfl, h⟩⟩ := h
   exacts [key y o h, (key z o h).symm]

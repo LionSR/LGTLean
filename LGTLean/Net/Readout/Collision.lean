@@ -74,7 +74,7 @@ theorem collision (hU : U ∈ unitaryGroup _ ℂ) (hs : U ∈ supportedOperators
     simp [a, hn]
   refine ⟨x, W.smul_mem _ (W.add_mem hv hw), hx, toEuclideanLin U x,
     by rw [he]; exact W.smul_mem _ (W.sub_mem hv hw),
-    (norm_unitary hU x).trans hx, ?_, retain_disjoint hU hs hd _⟩
+    (norm_toEuclideanLin_of_unitary hU x).trans hx, ?_, retain_disjoint hU hs hd _⟩
   have ho' : ⟪w, v⟫_ℂ = 0 := by rw [← inner_conj_symm, ho, map_zero]
   rw [he]
   simp [x, inner_smul_left, inner_smul_right, inner_add_left, inner_sub_right,

@@ -67,12 +67,12 @@ theorem swap : Relations x y dx dy Q (-P) q (-p) where
     · rw [neg_mul, mul_neg, h.p_b hb]
 
 omit h h' in
-theorem raise_swap (h : Relations x y dx dy p q P Q) (v : V) : raise Q (-p) v = raise p Q v := by
-  simp [raise, h.Q_p]
+theorem raise_swap (h : Relations x y dx dy p q P Q) (v : V) : pair Q (-p) v = pair p Q v := by
+  simp [pair, h.Q_p]
 
 omit h h' in
-theorem lower_swap (h : Relations x y dx dy p q P Q) (v : V) : lower (-P) q v = lower q P v := by
-  simp [lower, h.P_q]
+theorem lower_swap (h : Relations x y dx dy p q P Q) (v : V) : pair (-P) q v = pair q P v := by
+  simp [pair, h.P_q]
 
 omit h h' in
 theorem weight_swap (h : Relations x y dx dy p q P Q) (v : V) :
@@ -394,7 +394,7 @@ theorem mem_pathSpan (h : Relations x y dx dy p q P Q) (h' : Holes P Q)
     (hΩ : IsVacuum x y dx dy Ω P Q) (hc : IsComplete x y dx dy Ω P Q) {N : ℕ}
     (he : Set.InjOn e (Set.Iio N)) {n : ℕ} (hn : n ≤ N) {d : ℤ} {ψ : M}
     (h0 : ∀ v, (∀ k < n, v ≠ e k) → P v ψ = 0 ∧ Q v ψ = 0)
-    (hR : partialSum e (raise p Q) n ψ = y (dx ψ)) (hL : partialSum e (lower q P) n ψ = x (dy ψ))
+    (hR : partialSum e (pair p Q) n ψ = y (dx ψ)) (hL : partialSum e (pair q P) n ψ = x (dy ψ))
     (hW : partialSum e (weight p q P Q) n ψ = x (dx ψ) - y (dy ψ))
     (hd : degree x y dx dy ψ = (d : ℂ) • ψ) : ψ ∈ pathSpan x y dx dy p q e Ω n d := by
   induction n generalizing ψ d with
@@ -413,8 +413,8 @@ theorem mem_pathSpan (h : Relations x y dx dy p q P Q) (h' : Holes P Q)
     · rw [hc.nonneg ψ d hd hd0]
       exact zero_mem _
     have hsw := h.swap h'
-    have r1 : raise Q (-p) = raise p Q := funext h.raise_swap
-    have r2 : lower (-P) q = lower q P := funext h.lower_swap
+    have r1 : pair Q (-p) = pair p Q := funext h.raise_swap
+    have r2 : pair (-P) q = pair q P := funext h.lower_swap
     have r3 : weight Q (-P) q (-p) = weight p q P Q := funext h.weight_swap
     have claim : ∀ a, emptyAt p q P Q (e n) (add x y dx dy Q (-P) 0 (e n) a ψ) ∈
         pathSpan x y dx dy p q e Ω n (d + a.step) := fun a ↦ by

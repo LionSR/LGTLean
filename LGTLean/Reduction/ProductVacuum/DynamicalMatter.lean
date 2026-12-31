@@ -251,7 +251,7 @@ theorem string_eigenvalue_mul_self (v : V) (m : κM v) : t v m * t v m = 1 := by
 
 omit [LinearOrder V] [Fintype V] [Fintype E] [DecidableEq E] in
 theorem string_eigenvalue_eq (v : V) (m : κM v) :
-    t v m = t v (oM v) * sign (siteParity (κL := κL) t oM (.inl v) m) := by
+    t v m = t v (oM v) * paritySign (siteParity (κL := κL) t oM (.inl v) m) := by
   have h1 := string_eigenvalue_mul_self ht hτ v m
   have h2 := string_eigenvalue_mul_self ht hτ v (oM v)
   by_cases h : t v m = t v (oM v)
@@ -259,7 +259,7 @@ theorem string_eigenvalue_eq (v : V) (m : κM v) :
   · have h3 : (t v m - t v (oM v)) * (t v m + t v (oM v)) = 0 := by linear_combination h1 - h2
     have h4 := (mul_eq_zero.1 h3).resolve_left (sub_ne_zero.2 h)
     have h5 : siteParity (κL := κL) t oM (.inl v) m = 1 := ite_eq_right h
-    rw [h5, sign_one]
+    rw [h5, paritySign_one]
     linear_combination h4
 
 omit [Fintype V] [Fintype E] in
@@ -268,7 +268,7 @@ theorem jwStringOn_vertexLinkBasis [Finite V] [Finite E] (s : Finset V)
     (q : Config (SiteLabel κM κL)) :
     (𝐒).jwStringOn τ s (vertexLinkBasis bM bL q) =
       ((∏ l ∈ s, t l (oM l)) *
-        sign (∑ l ∈ s, siteParity (κL := κL) t oM (.inl l) (q (.inl l)))) •
+        paritySign (∑ l ∈ s, siteParity (κL := κL) t oM (.inl l) (q (.inl l)))) •
           vertexLinkBasis bM bL q := by
   induction s using Finset.induction_on with
   | empty => simp [jwStringOn_empty]
@@ -276,7 +276,8 @@ theorem jwStringOn_vertexLinkBasis [Finite V] [Finite E] (s : Finset V)
     rw [Finset.insert_eq, jwStringOn_union _ _ (disjoint_singleton_left.2 hv),
       jwStringOn_singleton, mul_apply_eq_comp, ih, map_smul, ← Finset.insert_eq, prod_insert hv,
       sum_insert hv, vertexLinkBasis_apply,
-      (isFactorAction_matterEmb Λ link matter bM bL v).apply_of_eigen (ht v), smul_smul, sign_add,
+      (isFactorAction_matterEmb Λ link matter bM bL v).apply_of_eigen (ht v), smul_smul,
+          paritySign_add,
       string_eigenvalue_eq (κL := κL) (oM := oM) ht hτ v (q (.inl v))]
     congr 1
     ring
@@ -315,7 +316,7 @@ theorem isOddLocal_jwString_mul {v : V} (hv : .inl v ∈ S) {A : Module.End ℂ 
         (sum_congr rfl fun l _ ↦ rfl)
     rw [((𝐒).commute_jwString_matterEmb τ le_rfl A).eq, mul_apply_eq_comp, jwString,
       jwStringOn_vertexLinkBasis (oM := oM) ht hτ, map_smul, matterEmb_vertexLinkBasis]
-    refine Eq.trans ?_ (congrArg₂ (· • ·) (congrArg sign h1.symm)
+    refine Eq.trans ?_ (congrArg₂ (· • ·) (congrArg paritySign h1.symm)
       (((Finsupp.linearCombination ℂ _).map_smul _ _).symm))
     rw [smul_smul, mul_comm]
     rfl
@@ -349,7 +350,7 @@ theorem parity_eq_of_repr_ne_zero {A : Module.End ℂ ((⨂[ℂ] v, MM v) ⊗[�
     rw [parity, Fintype.sum_sum_type]
     simp [siteParity]
   rw [h3, h3]
-  exact sign_injective (mul_left_cancel₀ h2 h1)
+  exact paritySign_injective (mul_left_cancel₀ h2 h1)
 
 omit [Fintype E] ht hτ in
 /-- A Wilson loop commutes with the total parity. -/

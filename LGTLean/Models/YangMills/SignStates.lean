@@ -96,7 +96,7 @@ theorem lmul_signFun_mul_self : Algebra.lmul ℂ (Space (z2Rep D)) (signFun h) *
     Algebra.lmul ℂ (Space (z2Rep D)) (signFun h) = 1 := by
   rw [← map_mul]
   have h1 : signFun h * signFun h = 1 := RepFunctions.ext fun x ↦ by
-    rw [RepFunctions.mul_apply, signFun_apply, sign_mul_self]
+    rw [RepFunctions.mul_apply, signFun_apply, unitSign_mul_self]
     rfl
   rw [h1, map_one]
 

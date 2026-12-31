@@ -372,7 +372,7 @@ theorem totalOn_torusPotential_placeState (hL : 2 ≤ L) (κ b J h : ℝ)
   funext g
   rw [linkFun_twoFieldHamiltonian_apply]
   simp only [Pi.add_apply, Finset.sum_apply, Pi.sub_apply, Pi.smul_apply, smul_eq_mul, signAt_empty,
-    one_mul, flipAt_empty, mul_one]
+    one_mul, signOn_empty, mul_one]
 
 /-! ### Larger and larger tori -/
 

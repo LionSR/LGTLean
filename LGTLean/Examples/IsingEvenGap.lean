@@ -217,7 +217,8 @@ variable {a b : ℝ} {i₀ : (Fin 2 → ZMod l) → ℤ₂}
 theorem sq_pairSign (p q : Fin 2 → ZMod l) (U : (Fin 2 → ZMod l) → ℤ₂) :
     pairSign p q U ^ 2 = 1 := by
   rw [pairSign]
-  rcases signR_eq (U p) with h | h <;> rcases signR_eq (U q) with h' | h' <;> rw [h, h'] <;>
+  rcases GroupElement.sgn_eq (U p) with h | h <;> rcases GroupElement.sgn_eq (U q) with h' | h' <;>
+      rw [h, h'] <;>
     norm_num
 
 theorem pairSign_flipAll (p q : Fin 2 → ZMod l) (U : (Fin 2 → ZMod l) → ℤ₂) :
@@ -234,7 +235,7 @@ theorem groundPair_self (p : Fin 2 → ZMod l) : groundPair l a b i₀ p p = 1 :
   rw [groundPair, ← sum_eigenfunction_sq a b i₀]
   refine sum_congr rfl fun U _ ↦ ?_
   have h1 := sq_pairSign p p U
-  rcases signR_eq (U p) with h | h <;> simp [pairSign, h]
+  rcases GroupElement.sgn_eq (U p) with h | h <;> simp [pairSign, h]
 
 theorem groundPair_le_one (p q : Fin 2 → ZMod l) : groundPair l a b i₀ p q ≤ 1 := by
   rw [groundPair, ← sum_eigenfunction_sq a b i₀]

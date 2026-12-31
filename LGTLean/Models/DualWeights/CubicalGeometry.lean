@@ -21,7 +21,7 @@ namespace LGT.DualWeights.Cubical
 variable {L : ℕ}
 
 /-- A choice of a subset of elementary cubes. -/
-abbrev Region (L : ℕ) := Site 3 L → Bool
+abbrev Region (L : ℕ) := TorusSite 3 L → Bool
 
 /-- The three planes, indexed by the omitted axis. -/
 def axes : Fin 3 ≃ {p : Fin 3 × Fin 3 // p.1 < p.2} where
@@ -31,7 +31,7 @@ def axes : Fin 3 ≃ {p : Fin 3 × Fin 3 // p.1 < p.2} where
   right_inv := by decide +kernel
 
 /-- Positive unit step in a coordinate direction. -/
-def step (a : Fin 3) : Site 3 L := Pi.single a 1
+def step (a : Fin 3) : TorusSite 3 L := Pi.single a 1
 
 /-- The plaquettes on the interface of the two colors. -/
 def active (h : Region L) (p : Plaquette 3 L) : Bool :=
@@ -47,7 +47,7 @@ def boundary (h : Region L) (b : Bool) (p : Plaquette 3 L) : ℕ :=
   if active h p && (outward h p == b) then 1 else 0
 
 /-- The color at each of the eight incident cubes. -/
-def atSite (h : Region L) (v : Site 3 L) : Star :=
+def atSite (h : Region L) (v : TorusSite 3 L) : Star :=
   ![h v, h (v - step 0), h (v - step 1), h (v - step 0 - step 1),
     h (v - step 2), h (v - step 0 - step 2), h (v - step 1 - step 2),
     h (v - step 0 - step 1 - step 2)]
@@ -56,20 +56,20 @@ def atSite (h : Region L) (v : Site 3 L) : Star :=
 def ringColors (h : Region L) (e : Link 3 L) : Fin 4 → Bool :=
   sectors (atSite h e.1) (e.2, false)
 
-theorem ringColors_column (h : Region L) (v : Site 3 L) (a : Fin 3) :
+theorem ringColors_column (h : Region L) (v : TorusSite 3 L) (a : Fin 3) :
     ringColors h (v - step a, a) = sectors (atSite h v) (a, true) := by
   funext i
   fin_cases a <;> fin_cases i <;>
     simp [ringColors, sectors, atSite] <;> congr 1 <;> abel
 
 /-- Site of the link relative to the base of its plaquette. -/
-def sideOffset (j : Slot) : Site 3 L :=
+def sideOffset (j : Slot) : TorusSite 3 L :=
   ![0, step (axes j.1).val.1, step (axes j.1).val.2, 0] j.2
 
 /-- Site of the corner relative to the base of its plaquette. -/
-def cornerOffset (j : Slot) : Site 3 L :=
-  let u : Site 3 L := step (axes j.1).val.1
-  let v : Site 3 L := step (axes j.1).val.2
+def cornerOffset (j : Slot) : TorusSite 3 L :=
+  let u : TorusSite 3 L := step (axes j.1).val.1
+  let v : TorusSite 3 L := step (axes j.1).val.2
   ![0, u, u + v, v] j.2
 
 def slotEquiv : Slot ≃ Slot where
@@ -106,11 +106,11 @@ theorem side_address (e : Link 3 L) (i : Fin 4) :
     simp [address, sideSlot, sideOffset, axes, side, step]
 
 /-- The site and local slot of a plaquette corner. -/
-def corner (p : Plaquette 3 L) (k : Fin 4) : Site 3 L × Slot :=
+def corner (p : Plaquette 3 L) (k : Fin 4) : TorusSite 3 L × Slot :=
   let j := (axes.symm p.2, k)
   (p.1 + cornerOffset j, j)
 
-def cornerEquiv (L : ℕ) : (Plaquette 3 L × Fin 4) ≃ (Site 3 L × Slot) where
+def cornerEquiv (L : ℕ) : (Plaquette 3 L × Fin 4) ≃ (TorusSite 3 L × Slot) where
   toFun := Function.uncurry corner
   invFun := fun z ↦ ((z.1 - cornerOffset z.2, axes z.2.1), z.2.2)
   left_inv := by rintro ⟨⟨v, p⟩, i⟩; simp [corner]

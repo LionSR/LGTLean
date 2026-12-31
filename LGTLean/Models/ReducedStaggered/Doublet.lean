@@ -46,30 +46,31 @@ namespace ReducedStaggered
 variable {d L : ℕ} [NeZero L]
 
 /-- The site parity `ε(x) = (-1)^{x_1 + … + x_d}`. -/
-def siteParity (x : Site d L) : ℤ :=
+def siteParity (x : TorusSite d L) : ℤ :=
   (-1) ^ ∑ i, (x i).val
 
 /-- The link field `𝒰_μ(x)`: `U` on even and `U*` on odd sites. Source:
 arXiv:1810.00853v1, `eq:x`. -/
-def reducedLink (U : Site d L → Fin d → Matrix (Fin 2) (Fin 2) ℂ) (x : Site d L) (μ : Fin d) :
+def reducedLink (U : TorusSite d L → Fin d → Matrix (Fin 2) (Fin 2) ℂ) (x : TorusSite d L)
+    (μ : Fin d) :
     Matrix (Fin 2) (Fin 2) ℂ :=
   if siteParity x = 1 then U x μ else (U x μ).map conj
 
 /-- **The antisymmetric fermion matrix** of one reduced staggered doublet, `S = χ^T M χ`. -/
-def doubletMatrix (r : Site d L → Fin d → ℝ) (m : ℝ)
-    (U : Site d L → Fin d → Matrix (Fin 2) (Fin 2) ℂ) :
-    Matrix (Site d L × Fin 2) (Site d L × Fin 2) ℂ :=
+def doubletMatrix (r : TorusSite d L → Fin d → ℝ) (m : ℝ)
+    (U : TorusSite d L → Fin d → Matrix (Fin 2) (Fin 2) ℂ) :
+    Matrix (TorusSite d L × Fin 2) (TorusSite d L × Fin 2) ℂ :=
   of fun p q ↦ ∑ μ, (1 / 2 : ℂ) *
       ((if q.1 = shift p.1 μ then (r p.1 μ : ℂ) * reducedLink U p.1 μ p.2 q.2 else 0) -
         if p.1 = shift q.1 μ then (r q.1 μ : ℂ) * reducedLink U q.1 μ q.2 p.2 else 0) +
-    if p.1 = q.1 then (m : ℂ) * siteParity p.1 * (Complex.I • pauliTwo) p.2 q.2 else 0
+    if p.1 = q.1 then (m : ℂ) * siteParity p.1 * (Complex.I • SpinCover.pauli 1) p.2 q.2 else 0
 
 omit [NeZero L] in
-theorem siteParity_eq_or (x : Site d L) : siteParity x = 1 ∨ siteParity x = -1 :=
+theorem siteParity_eq_or (x : TorusSite d L) : siteParity x = 1 ∨ siteParity x = -1 :=
   neg_one_pow_eq_or ℤ _
 
 /-- On a lattice of even extent a step changes the parity. -/
-theorem siteParity_shift (hL : Even L) (x : Site d L) (μ : Fin d) :
+theorem siteParity_shift (hL : Even L) (x : TorusSite d L) (μ : Fin d) :
     siteParity (shift x μ) = -siteParity x := by
   have h1 : ∀ a : ZMod L, ((-1 : ℤ)) ^ (a + 1).val = -(-1) ^ a.val := fun a ↦ by
     have h2 : (a + 1).val % 2 = (a.val + 1) % 2 := by
@@ -90,10 +91,10 @@ theorem siteParity_shift (hL : Even L) (x : Site d L) (μ : Fin d) :
     rw [shift, Pi.add_apply, Pi.single_eq_of_ne (Finset.ne_of_mem_erase hi), add_zero]
 
 /-- The even sites. -/
-abbrev EvenSite (d L : ℕ) : Type := {x : Site d L // siteParity x = 1}
+abbrev EvenSite (d L : ℕ) : Type := {x : TorusSite d L // siteParity x = 1}
 
 /-- The decomposition into even sites and their neighbours in a fixed direction. -/
-def paritySplit (hL : Even L) (μ₀ : Fin d) : Site d L ≃ EvenSite d L ⊕ EvenSite d L where
+def paritySplit (hL : Even L) (μ₀ : Fin d) : TorusSite d L ≃ EvenSite d L ⊕ EvenSite d L where
   toFun x := if h : siteParity x = 1 then .inl ⟨x, h⟩ else
     .inr ⟨x - Pi.single μ₀ 1, by
       have h1 := siteParity_shift hL (x - Pi.single μ₀ 1) μ₀
@@ -114,18 +115,18 @@ def paritySplit (hL : Even L) (μ₀ : Fin d) : Site d L ≃ EvenSite d L ⊕ Ev
 
 /-- The same with the colour index. -/
 def doubletSplit (hL : Even L) (μ₀ : Fin d) :
-    Site d L × Fin 2 ≃ EvenSite d L × Fin 2 ⊕ EvenSite d L × Fin 2 :=
+    TorusSite d L × Fin 2 ≃ EvenSite d L × Fin 2 ⊕ EvenSite d L × Fin 2 :=
   ((paritySplit hL μ₀).prodCongr (Equiv.refl _)).trans (Equiv.sumProdDistrib _ _ _)
 
 /-- The block of the fermion matrix between even and odd sites. -/
-def doubletBlock (μ₀ : Fin d) (r : Site d L → Fin d → ℝ) (m : ℝ)
-    (U : Site d L → Fin d → Matrix (Fin 2) (Fin 2) ℂ) :
+def doubletBlock (μ₀ : Fin d) (r : TorusSite d L → Fin d → ℝ) (m : ℝ)
+    (U : TorusSite d L → Fin d → Matrix (Fin 2) (Fin 2) ℂ) :
     Matrix (EvenSite d L × Fin 2) (EvenSite d L × Fin 2) ℂ :=
   of fun p q ↦ doubletMatrix r m U (p.1.val, p.2) (shift q.1.val μ₀, q.2)
 
 omit [NeZero L] in
-theorem doubletMatrix_transpose (r : Site d L → Fin d → ℝ) (m : ℝ)
-    (U : Site d L → Fin d → Matrix (Fin 2) (Fin 2) ℂ) :
+theorem doubletMatrix_transpose (r : TorusSite d L → Fin d → ℝ) (m : ℝ)
+    (U : TorusSite d L → Fin d → Matrix (Fin 2) (Fin 2) ℂ) :
     (doubletMatrix r m U)ᵀ = -doubletMatrix r m U := by
   ext ⟨x, a⟩ ⟨y, b⟩
   simp only [transpose_apply, Matrix.neg_apply, doubletMatrix, of_apply]
@@ -135,21 +136,22 @@ theorem doubletMatrix_transpose (r : Site d L → Fin d → ℝ) (m : ℝ)
   · by_cases h : x = y
     · subst h
       rw [ite_eq_left rfl, ite_eq_left rfl]
-      fin_cases a <;> fin_cases b <;> simp [pauliTwo]
+      fin_cases a <;> fin_cases b <;> simp [SpinCover.pauli_one]
     · rw [ite_eq_right h, ite_eq_right (Ne.symm h), neg_zero]
 
-variable {r : Site d L → Fin d → ℝ} {m : ℝ} {U : Site d L → Fin d → Matrix (Fin 2) (Fin 2) ℂ}
+variable {r : TorusSite d L → Fin d → ℝ} {m : ℝ} {U : TorusSite d L → Fin d
+    → Matrix (Fin 2) (Fin 2) ℂ}
 
 theorem doubletMatrix_submatrix (hL : Even L) (μ₀ : Fin d) :
     doubletMatrix r m U = (fromBlocks ((m : ℂ) • siteEps (EvenSite d L)) (doubletBlock μ₀ r m U)
       (-(doubletBlock μ₀ r m U)ᵀ) (-((m : ℂ) • siteEps (EvenSite d L)))).submatrix
         (doubletSplit hL μ₀) (doubletSplit hL μ₀) := by
-  have hstep : ∀ (x y : Site d L) (μ : Fin d), siteParity x = siteParity y → x ≠ shift y μ :=
+  have hstep : ∀ (x y : TorusSite d L) (μ : Fin d), siteParity x = siteParity y → x ≠ shift y μ :=
     fun x y μ h h' ↦ by
       have h1 := siteParity_shift hL y μ
       rw [← h', h] at h1
       rcases siteParity_eq_or y with h2 | h2 <;> rw [h2] at h1 <;> norm_num at h1
-  have hinj : ∀ x y : Site d L, shift x μ₀ = shift y μ₀ ↔ x = y := fun x y ↦ by
+  have hinj : ∀ x y : TorusSite d L, shift x μ₀ = shift y μ₀ ↔ x = y := fun x y ↦ by
     simp [shift]
   have h1 : (doubletMatrix r m U).submatrix (doubletSplit hL μ₀).symm (doubletSplit hL μ₀).symm =
       fromBlocks ((m : ℂ) • siteEps (EvenSite d L)) (doubletBlock μ₀ r m U)
@@ -223,9 +225,10 @@ theorem quatConj_doubletBlock (hL : Even L) (μ₀ : Fin d) (hU : ∀ x μ, IsQu
 all real masses `m` the Pfaffian is `c · s` with `s ≥ 0`. This covers arXiv:1810.00853v1 with both
 mass terms, and arXiv:1112.1855v2 with a real scalar field; the boundary condition is
 part of `r`. -/
-theorem exists_pfaffian_doublet_eq (hL : Even L) (μ₀ : Fin d) {l : List (Site d L × Fin 2)}
+theorem exists_pfaffian_doublet_eq (hL : Even L) (μ₀ : Fin d) {l : List (TorusSite d L × Fin 2)}
     (hn : l.Nodup) (hall : ∀ i, i ∈ l) : ∃ c : ℂ, c ≠ 0 ∧
-      ∀ (r : Site d L → Fin d → ℝ) (m : ℝ) (U : Site d L → Fin d → Matrix (Fin 2) (Fin 2) ℂ),
+      ∀ (r : TorusSite d L → Fin d → ℝ) (m : ℝ) (U : TorusSite d L → Fin d
+          → Matrix (Fin 2) (Fin 2) ℂ),
         (∀ x μ, U x μ ∈ specialUnitaryGroup (Fin 2) ℂ) →
           ∃ s : ℝ, 0 ≤ s ∧ pfaffianList (doubletMatrix r m U) l = c * s := by
   obtain ⟨c, hc, h⟩ := exists_pfaffian_massive_eq (doubletSplit hL μ₀) hn hall

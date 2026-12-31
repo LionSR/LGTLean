@@ -191,13 +191,10 @@ omit [LinearOrder V] [Fintype V] [Fintype E] [DecidableEq E] in
 instance [DecidableEq V] (e f : E) : Decidable (Λ.Touches e f) :=
   inferInstanceAs (Decidable (_ ∨ _ ∨ _ ∨ _))
 
-omit [LinearOrder V] [Fintype V] [Fintype E] [DecidableEq E] in
-theorem touch_self (e : E) : Λ.Touches e e := Or.inl rfl
-
 /-- The coefficients of the correction vanish off the links that meet a link of `δ`. -/
 theorem signCoeff_eq_zero {r : E → ℕ} {δ : E → ℤ} {f : E}
     (h : ∀ e, δ e ≠ 0 → ¬Λ.Touches e f) : Λ.signCoeff r δ f = 0 := by
-  have h1 : δ f = 0 := by_contra fun h2 ↦ h f h2 (touch_self f)
+  have h1 : δ f = 0 := by_contra fun h2 ↦ h f h2 (Λ.touches_self f)
   rw [signCoeff, h1, zero_mul, neg_zero, zero_add]
   refine sum_eq_zero fun e _ ↦ ?_
   split_ifs

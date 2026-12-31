@@ -171,7 +171,8 @@ theorem spinOf_polar (e f : Fin 6 → ℝ) :
     spinor_apply, spinor_apply, Fin.sum_univ_castSucc, Fin.sum_univ_five]
   ext ⟨a, b⟩ ⟨a', b'⟩
   fin_cases a <;> fin_cases b <;> fin_cases a' <;> fin_cases b' <;>
-    simp [Matrix.mul_apply, Fintype.sum_prod_type, sigma1, sigma2, sigma3, Matrix.one_apply] <;>
+    simp [Matrix.mul_apply, Fintype.sum_prod_type, SpinCover.pauli_zero, SpinCover.pauli_one,
+        SpinCover.pauli_two, Matrix.one_apply] <;>
     ring_nf <;> simp only [Complex.I_sq, Complex.I_pow_four] <;> ring
 
 theorem spinOf_unitary {e : Fin 6 → ℝ} (he : ∑ a, e a ^ 2 = 1) : (spinOf e)ᴴ * spinOf e = 1 := by
@@ -419,26 +420,27 @@ def linkShift (U : Site N → Fin 2 → ℂ) (μ : Fin 2) : Matrix (Site N) (Sit
 
 /-- `γ_μ` with `γ₀ = σ₁`, `γ₁ = σ₂`. -/
 def diracGamma : Fin 2 → Matrix (Fin 2) (Fin 2) ℂ :=
-  ![sigma1, sigma2]
+  ![SpinCover.pauli 0, SpinCover.pauli 1]
 
 /-- **The Hermitian Wilson–Dirac operator** `H_w = γ₃ (D_w - m₀)` in the link field `U`, where
 `D_w = ∑_μ (γ_μ (S_μ - S_μ†)/2 + 1 - (S_μ + S_μ†)/2)`. -/
 def wilsonKernel (U : Site N → Fin 2 → ℂ) (m₀ : ℝ) :
     Matrix (Site N × Fin 2) (Site N × Fin 2) ℂ :=
-  ∑ μ, (((1 / 2 : ℂ) • (linkShift U μ - (linkShift U μ)ᴴ)) ⊗ₖ (sigma3 * diracGamma μ) +
-      (1 - (1 / 2 : ℂ) • (linkShift U μ + (linkShift U μ)ᴴ)) ⊗ₖ sigma3) -
-    (m₀ : ℂ) • ((1 : Matrix (Site N) (Site N) ℂ) ⊗ₖ sigma3)
+  ∑ μ, (((1 / 2 : ℂ) • (linkShift U μ - (linkShift U μ)ᴴ)) ⊗ₖ (SpinCover.pauli 2 * diracGamma μ) +
+      (1 - (1 / 2 : ℂ) • (linkShift U μ + (linkShift U μ)ᴴ)) ⊗ₖ (SpinCover.pauli 2)) -
+    (m₀ : ℂ) • ((1 : Matrix (Site N) (Site N) ℂ) ⊗ₖ (SpinCover.pauli 2))
 
 omit [NeZero N] in
 theorem wilsonKernel_isHermitian (U : Site N → Fin 2 → ℂ) (m₀ : ℝ) :
     (wilsonKernel U m₀).IsHermitian := by
-  have h3 : sigma3ᴴ = sigma3 := by
+  have h3 : (SpinCover.pauli 2)ᴴ = SpinCover.pauli 2 := by
     ext a b
-    fin_cases a <;> fin_cases b <;> simp [sigma3]
-  have hg : ∀ μ, (sigma3 * diracGamma μ)ᴴ = -(sigma3 * diracGamma μ) := fun μ ↦ by
+    fin_cases a <;> fin_cases b <;> simp [SpinCover.pauli_two]
+  have hg : ∀ μ, (SpinCover.pauli 2 * diracGamma μ)ᴴ = -(SpinCover.pauli 2 * diracGamma μ) :=
+      fun μ ↦ by
     ext a b
     fin_cases μ <;> fin_cases a <;> fin_cases b <;>
-      simp [sigma1, sigma2, sigma3, diracGamma]
+      simp [SpinCover.pauli_zero, SpinCover.pauli_one, SpinCover.pauli_two, diracGamma]
   rw [IsHermitian, wilsonKernel, conjTranspose_sub, conjTranspose_sum, conjTranspose_smul,
     conjTranspose_kronecker, h3, conjTranspose_one, RCLike.star_def, Complex.conj_ofReal]
   congr 1
@@ -446,7 +448,7 @@ theorem wilsonKernel_isHermitian (U : Site N → Fin 2 → ℂ) (m₀ : ℝ) :
   rw [conjTranspose_add, conjTranspose_kronecker, conjTranspose_kronecker, hg, h3]
   congr 1
   · ext i j
-    simp [kroneckerMap_apply]
+    simp [kroneckerMap_apply, -SpinCover.pauli_two]
     ring
   · ext i j
     simp [kroneckerMap_apply, add_comm]
@@ -475,9 +477,9 @@ def chargeConj (S : Type*) [Fintype S] [DecidableEq S] :
     by_cases h : i = j <;> simp [Matrix.algebraMap_matrix_apply, h]
   map_star' A := by
     have h1 : (spinFlip S)ᴴ = spinFlip S := by
-      have h2 : sigma1ᴴ = sigma1 := by
+      have h2 : (SpinCover.pauli 0)ᴴ = SpinCover.pauli 0 := by
         ext a b
-        fin_cases a <;> fin_cases b <;> simp [sigma1]
+        fin_cases a <;> fin_cases b <;> simp [SpinCover.pauli_zero]
       rw [spinFlip, conjTranspose_kronecker, conjTranspose_one, h2]
     rw [star_eq_conjTranspose, star_eq_conjTranspose, conjTranspose_mul, conjTranspose_mul, h1,
       Matrix.mul_assoc]
@@ -488,7 +490,8 @@ field `U*`. -/
 theorem chargeConj_wilsonKernel (U : Site N → Fin 2 → ℂ) (m₀ : ℝ) :
     chargeConj (Site N) (wilsonKernel U m₀) = -wilsonKernel (fun x μ ↦ conj (U x μ)) m₀ := by
   have hk : ∀ (A : Matrix (Site N) (Site N) ℂ) (B : Matrix (Fin 2) (Fin 2) ℂ),
-      chargeConj (Site N) (A ⊗ₖ B) = A.map conj ⊗ₖ (sigma1 * B.map conj * sigma1) := fun A B ↦ by
+      chargeConj (Site N) (A ⊗ₖ B) = A.map conj ⊗ₖ
+          (SpinCover.pauli 0 * B.map conj * SpinCover.pauli 0) := fun A B ↦ by
     have h1 : (A ⊗ₖ B).map conj = A.map conj ⊗ₖ B.map conj := by
       ext i j
       simp [kroneckerMap_apply]
@@ -498,31 +501,36 @@ theorem chargeConj_wilsonKernel (U : Site N → Fin 2 → ℂ) (m₀ : ℝ) :
       A ⊗ₖ (-B) = -(A ⊗ₖ B) := fun A B ↦ by
     ext i j
     simp [kroneckerMap_apply]
-  have c1 : sigma1.map conj = sigma1 := by
+  have c1 : (SpinCover.pauli 0).map conj = SpinCover.pauli 0 := by
     ext a b
-    fin_cases a <;> fin_cases b <;> simp [sigma1]
-  have c2 : sigma2.map conj = -sigma2 := by
+    fin_cases a <;> fin_cases b <;> simp [SpinCover.pauli_zero]
+  have c2 : (SpinCover.pauli 1).map conj = -SpinCover.pauli 1 := by
     ext a b
-    fin_cases a <;> fin_cases b <;> simp [sigma2]
-  have c3 : sigma3.map conj = sigma3 := by
+    fin_cases a <;> fin_cases b <;> simp [SpinCover.pauli_one]
+  have c3 : (SpinCover.pauli 2).map conj = SpinCover.pauli 2 := by
     ext a b
-    fin_cases a <;> fin_cases b <;> simp [sigma3]
-  have h3 : sigma1 * sigma3.map conj * sigma1 = -sigma3 := by
+    fin_cases a <;> fin_cases b <;> simp [SpinCover.pauli_two]
+  have h3 : SpinCover.pauli 0 * (SpinCover.pauli 2).map conj * SpinCover.pauli 0
+      = -SpinCover.pauli 2 := by
     rw [c3]
     ext a b
-    fin_cases a <;> fin_cases b <;> simp [sigma1, sigma3]
-  have hg : ∀ μ, sigma1 * (sigma3 * diracGamma μ).map conj * sigma1 = -(sigma3 * diracGamma μ) :=
+    fin_cases a <;> fin_cases b <;> simp [SpinCover.pauli_zero, SpinCover.pauli_two]
+  have hg : ∀ μ, SpinCover.pauli 0 * (SpinCover.pauli 2 * diracGamma μ).map conj * SpinCover.pauli 0
+      = -(SpinCover.pauli 2 * diracGamma μ) :=
     fun μ ↦ by
       rw [Matrix.map_mul, c3]
       fin_cases μ
-      · change sigma1 * (sigma3 * sigma1.map conj) * sigma1 = -(sigma3 * sigma1)
+      · change SpinCover.pauli 0 * (SpinCover.pauli 2 * (SpinCover.pauli 0).map conj) *
+          SpinCover.pauli 0 = -(SpinCover.pauli 2 * SpinCover.pauli 0)
         rw [c1]
         ext a b
-        fin_cases a <;> fin_cases b <;> simp [sigma1, sigma3]
-      · change sigma1 * (sigma3 * sigma2.map conj) * sigma1 = -(sigma3 * sigma2)
+        fin_cases a <;> fin_cases b <;> simp [SpinCover.pauli_zero, SpinCover.pauli_two]
+      · change SpinCover.pauli 0 * (SpinCover.pauli 2 * (SpinCover.pauli 1).map conj) *
+          SpinCover.pauli 0 = -(SpinCover.pauli 2 * SpinCover.pauli 1)
         rw [c2]
         ext a b
-        fin_cases a <;> fin_cases b <;> simp [sigma1, sigma2, sigma3]
+        fin_cases a <;> fin_cases b <;> simp [SpinCover.pauli_zero, SpinCover.pauli_one,
+            SpinCover.pauli_two]
   have hS : ∀ μ, (linkShift U μ).map conj = linkShift (fun x μ ↦ conj (U x μ)) μ := fun μ ↦ by
     ext x y
     simp only [linkShift, Matrix.map_apply, of_apply]

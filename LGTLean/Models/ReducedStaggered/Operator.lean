@@ -4,10 +4,12 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Models.MirrorFermion.Pfaffian
+import LGTLean.Net.Elementary
 import Mathlib.Analysis.Complex.Basic
 import Mathlib.Data.ZMod.Basic
 import Mathlib.LinearAlgebra.Matrix.Trace
 import Mathlib.LinearAlgebra.UnitaryGroup
+import QICLean.Algebra.SpinCover.Basic
 
 /-!
 # Reduced staggered fermions in the bifundamental representation of `SU(2) × SU(2)`
@@ -48,9 +50,6 @@ namespace ReducedStaggered
 
 /-! ### Quaternions as matrices -/
 
-/-- The Pauli matrix `σ₂`. -/
-def pauliTwo : Matrix (Fin 2) (Fin 2) ℂ := !![0, -Complex.I; Complex.I, 0]
-
 /-- The matrices `σ_A = (1, i σ₁, i σ₂, i σ₃)`. Source: line 153. -/
 def quatBasis : Fin 4 → Matrix (Fin 2) (Fin 2) ℂ :=
   ![1, !![0, Complex.I; Complex.I, 0], !![0, 1; -1, 0], !![Complex.I, 0; 0, -Complex.I]]
@@ -58,18 +57,17 @@ def quatBasis : Fin 4 → Matrix (Fin 2) (Fin 2) ℂ :=
 /-- The real span of the matrices `σ_A`: `conj X = σ₂ X σ₂`. Every element of `SU(2)` has this
 property. -/
 def IsQuaternion (X : Matrix (Fin 2) (Fin 2) ℂ) : Prop :=
-  X.map conj = pauliTwo * X * pauliTwo
+  X.map conj = SpinCover.pauli 1 * X * SpinCover.pauli 1
 
-theorem pauliTwo_mul_self : pauliTwo * pauliTwo = 1 := by
-  ext a b
-  fin_cases a <;> fin_cases b <;> simp [pauliTwo]
+theorem pauli_one_mul_self : SpinCover.pauli 1 * SpinCover.pauli 1 = 1 :=
+  SpinCover.pauli_mul_eq 1 1
 
 theorem isQuaternion_iff (X : Matrix (Fin 2) (Fin 2) ℂ) :
     IsQuaternion X ↔ conj (X 0 0) = X 1 1 ∧ conj (X 0 1) = -X 1 0 := by
-  have h : ∀ a b, (pauliTwo * X * pauliTwo) a b =
+  have h : ∀ a b, (SpinCover.pauli 1 * X * SpinCover.pauli 1) a b =
       (!![X 1 1, -X 1 0; -X 0 1, X 0 0] : Matrix (Fin 2) (Fin 2) ℂ) a b := fun a b ↦ by
     fin_cases a <;> fin_cases b <;>
-      simp [pauliTwo, Matrix.mul_apply, Fin.sum_univ_two, vecMul, dotProduct]
+      simp [SpinCover.pauli_one, Matrix.mul_apply, Fin.sum_univ_two, vecMul, dotProduct]
     · linear_combination (-X 1 1) * Complex.I_sq
     · linear_combination X 1 0 * Complex.I_sq
     · linear_combination X 0 1 * Complex.I_sq
@@ -96,8 +94,9 @@ theorem isQuaternion_iff (X : Matrix (Fin 2) (Fin 2) ℂ) :
 theorem IsQuaternion.mul {X Y : Matrix (Fin 2) (Fin 2) ℂ} (hX : IsQuaternion X)
     (hY : IsQuaternion Y) : IsQuaternion (X * Y) := by
   rw [IsQuaternion, Matrix.map_mul, hX, hY]
-  calc _ = pauliTwo * X * (pauliTwo * pauliTwo) * Y * pauliTwo := by simp only [Matrix.mul_assoc]
-    _ = _ := by rw [pauliTwo_mul_self, Matrix.mul_one, Matrix.mul_assoc pauliTwo]
+  calc _ = SpinCover.pauli 1 * X * (SpinCover.pauli 1 * SpinCover.pauli 1) * Y * SpinCover.pauli 1
+      := by simp only [Matrix.mul_assoc]
+    _ = _ := by rw [pauli_one_mul_self, Matrix.mul_one, Matrix.mul_assoc (SpinCover.pauli 1)]
 
 theorem IsQuaternion.conjTranspose {X : Matrix (Fin 2) (Fin 2) ℂ} (hX : IsQuaternion X) :
     IsQuaternion Xᴴ := by
@@ -136,27 +135,24 @@ theorem isQuaternion_of_mem {X : Matrix (Fin 2) (Fin 2) ℂ}
 
 variable {d L : ℕ}
 
-/-- The sites of the periodic lattice `(ℤ/L)^d`. -/
-abbrev Site (d L : ℕ) : Type := Fin d → ZMod L
-
 /-- The neighbour `x + μ`. -/
-def shift (x : Site d L) (μ : Fin d) : Site d L :=
+def shift (x : TorusSite d L) (μ : Fin d) : TorusSite d L :=
   x + Pi.single μ 1
 
 /-- The staggered phase `η_μ(x) = (-1)^{x_1 + … + x_{μ-1}}`. Source: line 127. -/
-def phase (μ : Fin d) (x : Site d L) : ℤ :=
+def phase (μ : Fin d) (x : TorusSite d L) : ℤ :=
   (-1) ^ ∑ i ∈ Finset.univ.filter (· < μ), (x i).val
 
 /-- The sign of the boundary condition: `τ_μ` on the links from `x_μ = L - 1` to `x_μ = 0`. -/
-def boundarySign (τ : Fin d → ℤ) (x : Site d L) (μ : Fin d) : ℤ :=
+def boundarySign (τ : Fin d → ℤ) (x : TorusSite d L) (μ : Fin d) : ℤ :=
   if x μ = -1 then τ μ else 1
 
 /-- **The fermion matrix** of the action `S = ∑ χ_A(x) M_{(x,A),(y,B)} χ_B(y)`, in the link fields
 `U` and `V` of the two groups and the scalar field `φ`. Source: arXiv:2111.01001v1, `covdif`, with
 `ψ = ∑_A σ_A χ_A`. -/
-def fermionMatrix (τ : Fin d → ℤ) (U V : Site d L → Fin d → Matrix (Fin 2) (Fin 2) ℂ)
-    (φ : Site d L → Matrix (Fin 2) (Fin 2) ℂ) :
-    Matrix (Site d L × Fin 4) (Site d L × Fin 4) ℂ :=
+def fermionMatrix (τ : Fin d → ℤ) (U V : TorusSite d L → Fin d → Matrix (Fin 2) (Fin 2) ℂ)
+    (φ : TorusSite d L → Matrix (Fin 2) (Fin 2) ℂ) :
+    Matrix (TorusSite d L × Fin 4) (TorusSite d L × Fin 4) ℂ :=
   of fun p q ↦ ∑ μ, (1 / 2 : ℂ) * phase μ p.1 *
       ((if q.1 = shift p.1 μ then boundarySign τ p.1 μ *
           ((quatBasis p.2)ᴴ * U p.1 μ * quatBasis q.2 * (V p.1 μ)ᴴ).trace else 0) -
@@ -165,7 +161,7 @@ def fermionMatrix (τ : Fin d → ℤ) (U V : Site d L → Fin d → Matrix (Fin
     if p.1 = q.1 then ((quatBasis p.2)ᴴ * φ p.1 * quatBasis q.2).trace else 0
 
 /-- The phase does not change along its own direction. -/
-theorem phase_shift (μ : Fin d) (x : Site d L) : phase μ (shift x μ) = phase μ x := by
+theorem phase_shift (μ : Fin d) (x : TorusSite d L) : phase μ (shift x μ) = phase μ x := by
   rw [phase, phase]
   congr 1
   refine Finset.sum_congr rfl fun i hi ↦ ?_
@@ -186,7 +182,7 @@ theorem trace_quat_swap {X Y : Matrix (Fin 2) (Fin 2) ℂ} (hX : IsQuaternion X)
 
 /-- **The fermion matrix is antisymmetric** for links in `SU(2)` and vanishing `φ`. -/
 theorem fermionMatrix_transpose (τ : Fin d → ℤ)
-    {U V : Site d L → Fin d → Matrix (Fin 2) (Fin 2) ℂ} (hU : ∀ x μ, IsQuaternion (U x μ))
+    {U V : TorusSite d L → Fin d → Matrix (Fin 2) (Fin 2) ℂ} (hU : ∀ x μ, IsQuaternion (U x μ))
     (hV : ∀ x μ, IsQuaternion (V x μ)) :
     (fermionMatrix τ U V 0)ᵀ = -fermionMatrix τ U V 0 := by
   ext ⟨x, A⟩ ⟨y, B⟩
@@ -218,8 +214,8 @@ theorem fermionMatrix_transpose (τ : Fin d → ℤ)
   · simp [h3, h4]
 
 theorem fermionMatrix_self (τ : Fin d → ℤ)
-    {U V : Site d L → Fin d → Matrix (Fin 2) (Fin 2) ℂ} (hU : ∀ x μ, IsQuaternion (U x μ))
-    (hV : ∀ x μ, IsQuaternion (V x μ)) (p : Site d L × Fin 4) :
+    {U V : TorusSite d L → Fin d → Matrix (Fin 2) (Fin 2) ℂ} (hU : ∀ x μ, IsQuaternion (U x μ))
+    (hV : ∀ x μ, IsQuaternion (V x μ)) (p : TorusSite d L × Fin 4) :
     fermionMatrix τ U V 0 p p = 0 := by
   have h := congrFun (congrFun (fermionMatrix_transpose τ hU hV) p) p
   rw [transpose_apply, Matrix.neg_apply] at h
@@ -227,8 +223,8 @@ theorem fermionMatrix_self (τ : Fin d → ℤ)
 
 /-- **The entries of the fermion matrix are real** in the basis `χ_A`. -/
 theorem conj_fermionMatrix (τ : Fin d → ℤ)
-    {U V : Site d L → Fin d → Matrix (Fin 2) (Fin 2) ℂ} (hU : ∀ x μ, IsQuaternion (U x μ))
-    (hV : ∀ x μ, IsQuaternion (V x μ)) (p q : Site d L × Fin 4) :
+    {U V : TorusSite d L → Fin d → Matrix (Fin 2) (Fin 2) ℂ} (hU : ∀ x μ, IsQuaternion (U x μ))
+    (hV : ∀ x μ, IsQuaternion (V x μ)) (p q : TorusSite d L × Fin 4) :
     conj (fermionMatrix τ U V 0 p q) = fermionMatrix τ U V 0 p q := by
   have h1 : ∀ x μ A B, conj ((quatBasis A)ᴴ * U x μ * quatBasis B * (V x μ)ᴴ).trace =
       ((quatBasis A)ᴴ * U x μ * quatBasis B * (V x μ)ᴴ).trace := fun x μ A B ↦

@@ -46,7 +46,7 @@ section Cells
 variable {G : Type*} [Group G] [Fintype G] [DecidableEq G] {ℓ r : ℕ} [NeZero ℓ] [NeZero r]
 
 /-- The cell in the coordinates of the contours. -/
-def toCube (y : SpaceTime.Vertex 2 (2 * ℓ) (2 * ℓ)) : Cell (2 * ℓ) := cellAt y.1 y.2
+def toCube (y : SpaceTime.Vertex 2 (2 * ℓ) (2 * ℓ)) : TorusSite 3 (2 * ℓ) := cellAt y.1 y.2
 
 theorem slabTime_eq (n : ZMod (2 * ℓ)) (j : ℕ) :
     slabTime r n j = slabStart ℓ r n + (j : ZMod (2 * ℓ * r)) := by

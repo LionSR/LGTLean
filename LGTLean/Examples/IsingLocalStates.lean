@@ -177,8 +177,6 @@ theorem seamWeight_pos {t : Box (sides l N) × Option (Fin 2) → ℝ} (ht : ∀
     (ht1 : ∀ e, t e < 1) (J : (Fin 2 → ZMod l) × Fin 2 → ℤˣ) (σ : Box (sides l N) → ℤˣ) :
     0 < seamWeight J t σ := prod_pos fun e _ ↦ seamLink_pos ht ht1 J e σ
 
-theorem val_mul (a b : ℤˣ) : sgnR (a * b) = sgnR a * sgnR b := by simp [sgnR]
-
 /-- **The comparison of the two boundary conditions**, for a function `f` of spins in the box and
 its image `f'` under the flip of the spins that removes the signs. -/
 theorem abs_signedMean_sub_le {ρ : ℕ} (hρ : 2 * ρ + 3 ≤ l) (s : Fin 2 → ℤˣ) (c : Fin 2 → ZMod l)
@@ -215,7 +213,7 @@ theorem abs_signedMean_sub_le {ρ : ℕ} (hρ : 2 * ρ + 3 ≤ l) (s : Fin 2 →
     refine prod_congr rfl fun e he ↦ ?_
     rw [seamLink, htin]
     dsimp only
-    rw [ite_eq_left he, val_mul, val_mul]
+    rw [ite_eq_left he, sgnR_mul, sgnR_mul]
     linear_combination t e * (sgnR (σ (bsrc _ e)) * sgnR (σ (bdst _ e))) * h e he
   have hGpos : ∀ J ξ σ, 0 < G J ξ σ := fun J ξ σ ↦
     prod_pos fun e _ ↦ seamLink_pos ht ht1 J e _
@@ -233,7 +231,7 @@ theorem abs_signedMean_sub_le {ρ : ℕ} (hρ : 2 * ρ + 3 ≤ l) (s : Fin 2 →
       fun u hu μ ↦ by
         by_contra h1
         exact hu (mem_filter.2 ⟨mem_univ _, some μ, not_le.1 h1⟩)
-    rw [← val_mul, ← val_mul]
+    rw [← sgnR_mul, ← sgnR_mul]
     rcases i with - | ν
     · have h1 : spacePart (bdst (sides l N) (v, none)) = spacePart v := funext fun μ ↦ by
         change (v + Pi.single none 1 : Box (sides l N)) (some μ) = _
@@ -903,8 +901,8 @@ theorem abs_stepMean_sub_le {a β : ℝ} (ha : 0 ≤ a) (hβ : β < 0) {M R m : 
       have h2 := unwind_link (l := l) hrk s (c := c) (x := e.1) (ν := e.2)
         (.inl (hdist _ (hA e he).1 _))
       have h3 := congrArg sgnR h2
-      rw [val_mul, val_mul, val_one] at h3
-      rw [val_mul, val_mul, hspace, hspace, val_one, one_mul]
+      rw [sgnR_mul, sgnR_mul, val_one] at h3
+      rw [sgnR_mul, sgnR_mul, hspace, hspace, val_one, one_mul]
       linear_combination (sgnR (σ (columnEquiv l N (e.1, 0))) *
         sgnR (σ (columnEquiv l N (e.1 + Pi.single e.2 1, 0)))) * h3
   have h2 : |weightedMean (seamWeight (torusSign s) t) (cutProd N (stepTime b m) B) -
@@ -917,7 +915,7 @@ theorem abs_stepMean_sub_le {a β : ℝ} (ha : 0 ≤ a) (hβ : β < 0) {M R m : 
       exact h3.2
     · exact prod_congr rfl fun p hp ↦ by rw [h _ (hA0 _ (hB hp)), h _ (hA1 _ (hB hp))]
     · refine prod_congr rfl fun p hp ↦ ?_
-      rw [val_mul, val_mul, hspace, hspace]
+      rw [sgnR_mul, sgnR_mul, hspace, hspace]
       linear_combination (stepTime b m * (sgnR (σ (columnEquiv l N (p, -1))) *
         sgnR (σ (columnEquiv l N (p, 0)))) / 2) * hsq p
   -- positivity

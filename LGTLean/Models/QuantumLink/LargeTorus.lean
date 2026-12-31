@@ -65,8 +65,8 @@ private theorem val_add_val_mod_two (a : Active M N c) :
   have h : (((a.val.1 - firstColumn M c).val + a.val.2.val : ℕ) : ZMod 2) = (1 : ℕ) := by
     push_cast
     rw [val_mod_two, val_mod_two, cast_sub', cast_firstColumn]
-    have h1 : color a.val = c := a.property
-    rw [color] at h1
+    have h1 : checkerboard a.val = c := a.property
+    rw [checkerboard] at h1
     have h2 : ∀ u v w : ZMod 2, u + v = w → u - (w + 1) + v = 1 := by decide
     exact h2 _ _ _ h1
   exact (ZMod.natCast_eq_natCast_iff _ _ _).mp h
@@ -155,8 +155,8 @@ theorem le_card_of_mem_spinScars_of_six_le (hM6 : 6 ≤ M) (hN6 : 6 ≤ N) {z : 
     (degreePart φ #σ) (degreePart_ne_zero hσ) fun p _ x hx ↦ ?_
   · have h2 := totalDegree_degreePart_le φ #σ
     omega
-  · have hp : color (vertexAt c p) ≠ c := by
-      rw [color_vertexAt]
+  · have hp : checkerboard (vertexAt c p) ≠ c := by
+      rw [checkerboard_vertexAt]
       simp
     rw [eval_degreePart]
     by_cases hne : (neighbours c (vertexAt c p)).Nonempty

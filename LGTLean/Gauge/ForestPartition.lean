@@ -41,7 +41,7 @@ theorem Peels.partition (h : Λ.Peels D U w) (f : A → V) (hf : Λ.Fits D t B f
     have hu := Λ.tip_mem (mem_insert_self e D) s
     by_cases ht : load f (Λ.tip e s) < t
     · obtain ⟨g, hg, hc⟩ := ih _ (hf.merge he ht)
-      refine ⟨g ∘ redirect (Λ.tip e s) (Λ.tip e (!s)), hg, ?_⟩
+      refine ⟨g ∘ Function.update id (Λ.tip e s) (Λ.tip e (!s)), hg, ?_⟩
       rw [changes_merge g he hv]
       exact hc.trans (sum_load_redirect f _ hu hs)
     obtain ⟨g, hg, hc⟩ := ih f hf.drop

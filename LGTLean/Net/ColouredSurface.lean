@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Net.SurfaceExpansion
+import LGTLean.Net.TwistOn
 
 /-!
 # An area law for groups of independent variables with a weak coupling
@@ -39,20 +40,6 @@ namespace LGT
 
 variable {I E P X : Type*} [Fintype I] [DecidableEq I] [DecidableEq E] [Fintype P] [DecidableEq P]
   [MeasurableSpace X] {A : Type*} [CommRing A] [Fintype A] [DecidableEq A]
-
-/-- The map `τ` applied to the variables in `J`. -/
-def twistOn (τ : X → X) (J : Finset I) (x : I → X) : I → X := fun i ↦ if i ∈ J then τ (x i) else x i
-
-theorem measurePreserving_twistOn {μ : I → Measure X} [∀ i, IsFiniteMeasure (μ i)] {τ : X → X}
-    (hτ : ∀ i, MeasurePreserving τ (μ i) (μ i)) (J : Finset I) :
-    MeasurePreserving (twistOn τ J) (Measure.pi μ) (Measure.pi μ) := by
-  classical
-  have h1 := measurePreserving_pi μ μ (f := fun i ↦ if i ∈ J then τ else id) fun i ↦ by
-    split_ifs
-    exacts [hτ i, .id _]
-  convert h1 using 1
-  funext x i
-  by_cases h : i ∈ J <;> simp [twistOn, h]
 
 /-- **Independent variables with colours and a weak coupling.** -/
 structure IsColouredCoupling (μ : I → Measure X) (τ : X → X) (col : I → E) (ψ : AddChar A ℂ)

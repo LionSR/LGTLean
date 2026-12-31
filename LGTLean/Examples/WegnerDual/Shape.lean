@@ -24,7 +24,7 @@ namespace LGT.WegnerDual
 variable {L : Fin 3 → ℕ} [∀ i, NeZero (L i)] {N : ℕ} [NeZero N]
 
 omit [∀ i, NeZero (L i)] in
-lemma u_eq_zero {i : Fin 3} (h : L i = 1) : (u i : Site L) = 0 := by
+lemma u_eq_zero {i : Fin 3} (h : L i = 1) : (u i : CubicCells.TorusVertex L) = 0 := by
   funext j
   by_cases hj : j = i
   · subst hj
@@ -34,7 +34,8 @@ lemma u_eq_zero {i : Fin 3} (h : L i = 1) : (u i : Site L) = 0 := by
 
 omit [∀ i, NeZero (L i)] [NeZero N] in
 /-- If both extents are `1`, the boundary of the plaquette is zero. -/
-lemma bd_eq_zero {i j : Fin 3} (hi : L i = 1) (hj : L j = 1) (r : Site L) (a : ZMod N) :
+lemma bd_eq_zero {i j : Fin 3} (hi : L i = 1) (hj : L j = 1) (r : CubicCells.TorusVertex L)
+    (a : ZMod N) :
     bd i j r a = 0 := by
   rw [bd, u_eq_zero hi, u_eq_zero hj, add_zero]; abel
 
@@ -70,7 +71,8 @@ lemma le_finrank_groundSpace {i j k : Fin 3} (hij : i ≠ j) (hik : i ≠ k) (hj
         fun h ↦ ?_, fun l ↦ by rw [winding_add, winding_axes, winding_bd hik.symm, add_zero]⟩
       have h1 := h 0 i hik
       rw [Pi.add_apply, hw 0 i hik, zero_add, bd_right hik.symm, zero_add] at h1
-      have h2 : (0 : Site L) ≠ u k := fun h' ↦ add_u_ne hk 0 (by rw [zero_add, ← h'])
+      have h2 : (0 : CubicCells.TorusVertex L) ≠ u k := fun h' ↦
+          add_u_ne hk 0 (by rw [zero_add, ← h'])
       simp [h2] at h1
     · exact ⟨axes w, axes_mem_cycles w, hw, winding_axes w⟩
   choose rep hrc hrp hrw using hex
@@ -106,14 +108,15 @@ lemma le_finrank_groundSpace {i j k : Fin 3} (hij : i ≠ j) (hik : i ≠ k) (hj
 
 lemma finrank_groundSpace_one (h : ∀ i, L i = 1) :
     Module.finrank ℂ (groundSpace L N) = N ^ 3 := by
-  have hbd (μ ν : Fin 3) (r : Site L) (a : ZMod N) : bd μ ν r a = 0 := bd_eq_zero (h μ) (h ν) r a
+  have hbd (μ ν : Fin 3) (r : CubicCells.TorusVertex L) (a : ZMod N) : bd μ ν r a = 0 :=
+      bd_eq_zero (h μ) (h ν) r a
   have htop : groundSpace L N = ⊤ := by
     refine eq_top_iff.2 fun ψ _ ↦ ⟨mem_physical.2 fun σ hσ ↦ absurd (sum_mem_cycles fun v ↦ ?_) hσ,
       mem_ker_hamiltonian.2 ?_⟩
     · exact sum_eq_zero fun i _ ↦ by rw [u_eq_zero (h i), sub_zero, sub_self]
     · rintro σ _ ⟨μ, ν, r, a, l, -, -, -, rfl⟩
       rw [hbd, add_zero]
-  have hsite : Fintype.card (Site L) = 1 := by
+  have hsite : Fintype.card (CubicCells.TorusVertex L) = 1 := by
     rw [Fintype.card_pi]; simp [h]
   rw [htop, finrank_top, Module.finrank_fintype_fun_eq_card, Fintype.card_fun, ZMod.card,
     Fintype.card_prod, hsite, Fintype.card_fin, one_mul]

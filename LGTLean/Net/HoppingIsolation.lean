@@ -21,6 +21,8 @@ open Matrix
 
 namespace ManyBody.Hopping
 
+open LGT (oddSign)
+
 variable {V : Type*} [Fintype V] [DecidableEq V]
 
 variable {G : SimpleGraph V} {i j a b : V} {f m : V → Bool} {S T : Finset V}
@@ -39,7 +41,7 @@ theorem phase_toggle (m : V → Bool) (a b : V) (S : Finset V) :
   unfold toggle
   rw [phase_xor, phase_xor]
   have p (i : V) : phase (fun x ↦ x == i) S = if i ∈ S then -1 else 1 := by
-    simp [phase, sgn, Finset.prod_ite_eq']
+    simp [phase, oddSign, Finset.prod_ite_eq']
   rw [p, p]
   by_cases ha : a ∈ S <;> by_cases hb : b ∈ S <;> simp [ha, hb]
 

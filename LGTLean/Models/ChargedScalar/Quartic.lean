@@ -327,7 +327,7 @@ theorem hasGrowth_sum_density_sq :
     constructor <;> linarith
   · rw [norm_mul, mul_assoc]
     refine mul_le_mul_of_nonneg_left ?_ (norm_nonneg _)
-    have h0 := occ_nonneg (q.1 j.1)
+    have h0 := Boson.level_nonneg (q.1 j.1)
     have h6 := occ_le_totalOcc q.1 j.1
     refine le_trans ?_ (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (by linarith)
       (show Boson.level (q.1 j.1) + 1 ≤ 1 + totalOcc q.1 by linarith) 2) (by norm_num))

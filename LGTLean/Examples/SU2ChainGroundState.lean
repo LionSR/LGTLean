@@ -66,9 +66,9 @@ def matterSector (L l r K : ℕ) (ν : ℕ → ℕ) :
 /-- The gauge-invariant states of the matter have no total charge. -/
 theorem partialSum_apply_eq_zero {χ : ⨂[ℂ] _ : Fin (L + 1), FermionFock.Fock (Fin 2)}
     (g1 : χ ∈ matterInvariants (fermions (Fin (L + 1)) (specialUnitaryHom (Fin 2)))) :
-    partialSum (site L) (raise (fun v ↦ jwCd (Fin (L + 1)) (specialUnitaryHom (Fin 2)) v 0)
+    partialSum (site L) (pair (fun v ↦ jwCd (Fin (L + 1)) (specialUnitaryHom (Fin 2)) v 0)
         fun v ↦ jwC (Fin (L + 1)) (specialUnitaryHom (Fin 2)) v 1) (L + 1) χ = 0 ∧
-      partialSum (site L) (lower (fun v ↦ jwCd (Fin (L + 1)) (specialUnitaryHom (Fin 2)) v 1)
+      partialSum (site L) (pair (fun v ↦ jwCd (Fin (L + 1)) (specialUnitaryHom (Fin 2)) v 1)
         fun v ↦ jwC (Fin (L + 1)) (specialUnitaryHom (Fin 2)) v 0) (L + 1) χ = 0 ∧
       partialSum (site L) (SpinHalfChain.weight
         (fun v ↦ jwCd (Fin (L + 1)) (specialUnitaryHom (Fin 2)) v 0)

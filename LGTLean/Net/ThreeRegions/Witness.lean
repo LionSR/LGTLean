@@ -61,22 +61,18 @@ structure Compatible (X : V → Type*) [∀ i, Fintype (X i)] [∀ i, DecidableE
   local_check : Near X K p.check ε
   separation : ∃ M N, Disjoint (M ∩ N) K ∧ Near X M p.first ε ∧ Near X N p.second ε
 
-/-- Sites of the reference test for a collection of patches. -/
-def tested (D : I → Finset V) (R : Finset I) := R.biUnion D
-
 theorem tested_union (D : I → Finset V) [DecidableEq I] (R H : Finset I) (a : 𝓧) :
-    pin a (tested D (R ∪ H)) = pin a (tested D R) * pin a (tested D H) := by
-  rw [tested, union_biUnion, pin_union]
-  rfl
+    pin a ((R ∪ H).biUnion D) = pin a (R.biUnion D) * pin a (H.biUnion D) := by
+  rw [union_biUnion, pin_union]
 
 theorem tested_insert (D : I → Finset V) [DecidableEq I] (i : I) (R : Finset I) (a : 𝓧) :
-    pin a (tested D (insert i R)) = pin a (D i) * pin a (tested D R) := by
+    pin a ((insert i R).biUnion D) = pin a (D i) * pin a (R.biUnion D) := by
   rw [← singleton_union, tested_union]
-  simp [tested]
+  simp
 
 /-- All subfamilies already meet the desired contraction rate. -/
 def Passed (D : I → Finset V) (a : 𝓧) (z : ℋ) (ρ : ℝ) (R : Finset I) : Prop :=
-  ∀ H ⊆ R, ‖toEuclideanLin (pin a (tested D H)) z‖ ≤ ρ ^ H.card
+  ∀ H ⊆ R, ‖toEuclideanLin (pin a (H.biUnion D)) z‖ ≤ ρ ^ H.card
 
 end ManyBody.ThreeRegions
 

@@ -44,6 +44,8 @@ namespace LGT
 
 namespace QuantumLinkRing
 
+open ManyBody.GaussianSum (intVec)
+
 /-! ### The rest -/
 
 /-- The two kinds of configurations of the rest. -/

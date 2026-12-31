@@ -37,7 +37,7 @@ theorem sharedCorrection_parity [Fact (1 < L)] (p q : PlaquetteIndex L D) (s t :
     obtain ⟨hp, hq⟩ := mem_inter.mp he
     have hv (r : PlaquetteIndex L D) (h : e ∈ faceLinks r) :
         squareDirection (r, true) e = !(squareDirection (r, false) e) :=
-      squareDirection_flipLoop (i := (r, false)) h
+      squareDirection_flipDir (i := (r, false)) h
     cases h₁ : squareDirection (p, false) e <;> cases h₂ : squareDirection (q, false) e <;>
       cases s <;> cases t <;>
       norm_num [hv p hp, hv q hq, boundaryEntry, parityMix, h₁, h₂]

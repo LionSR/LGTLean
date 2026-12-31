@@ -58,7 +58,7 @@ theorem route (a : 𝓧) (hA : A ∈ unitary (Matrix 𝓧 𝓧 ℂ))
   refine square_gap (norm_nonneg _) (norm_nonneg _) ((pin_contraction ..).trans hz)
     ((pin_contraction ..).trans hy) (by positivity) ?_
   refine (pin_mono hs a z).trans ?_
-  rw [← norm_unitary hA, add_mul]
+  rw [← norm_toEuclideanLin_of_unitary hA, add_mul]
   refine (norm_le_norm_add_norm_sub _ _).trans (add_le_add_right ?_ _)
   rw [norm_sub_rev]
   refine (norm_sub_le_norm_sub_add_norm_sub _ (toEuclideanLin (pin a S)

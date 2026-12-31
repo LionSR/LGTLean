@@ -55,7 +55,7 @@ theorem of_unitary {U : Matrix (Config X) (Config X) ℂ} (hx : ‖x‖ = 1)
     · have hb : 1 + ‖⟪toEuclideanLin U x, x⟫_ℂ‖ ≤ 2 * a := by
         rw [norm_inner_symm]
         exact ha
-      simpa [A, inner_self_eq_norm_sq_to_K, hx, norm_unitary hU] using hb
+      simpa [A, inner_self_eq_norm_sq_to_K, hx, norm_toEuclideanLin_of_unitary hU] using hb
 
 private theorem inner_le {A B C D : Matrix (Config X) (Config X) ℂ}
     (hA : A ∈ unitary _) (hB : B ∈ unitary _) (hC : C ∈ unitary _) (hD : D ∈ unitary _)

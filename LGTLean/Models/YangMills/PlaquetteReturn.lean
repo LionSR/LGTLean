@@ -37,15 +37,15 @@ include hb
 
 /-- The products with and without reversal have the same norm, by
 normality of the Wilson loop. -/
-theorem IsLinkBasis.inner_twoSquares_flipLoop (i : PlaquetteIndex L D × Bool) :
-    ⟪hb.twoSquares i (flipLoop i), hb.twoSquares i (flipLoop i)⟫_ℂ =
+theorem IsLinkBasis.inner_twoSquares_flipDir (i : PlaquetteIndex L D × Bool) :
+    ⟪hb.twoSquares i (flipDir i), hb.twoSquares i (flipDir i)⟫_ℂ =
       ⟪hb.twoSquares i i, hb.twoSquares i i⟫_ℂ := by
   let A := hb.loopOperator (orientedSteps i.1 i.2)
   have hc : Commute A (star A) := by
     dsimp only [A]
     rw [hb.star_loopOperator]
     exact hb.commute_loopOperator _ _
-  rw [hb.twoSquares_comm, twoSquares, orientedSteps_flipLoop, ← hb.star_loopOperator, twoSquares]
+  rw [hb.twoSquares_comm, twoSquares, orientedSteps_flipDir, ← hb.star_loopOperator, twoSquares]
   let u := A (ketL2 fun _ ↦ o)
   change ⟪star A u, star A u⟫_ℂ = ⟪A u, A u⟫_ℂ
   rw [ContinuousLinearMap.star_eq_adjoint, ContinuousLinearMap.adjoint_inner_left,

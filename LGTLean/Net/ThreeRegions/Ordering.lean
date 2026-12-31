@@ -53,12 +53,12 @@ variable [DecidableEq I]
 
 theorem Remote.ordered (hd : Remote D a i ε A) (hε : 0 ≤ ε) (hρ : 1 / 2 ≤ ρ)
     (hi : i ∉ R) (hdis : Disjoint R H) (hp : Passed D a z ρ (R ∪ H)) :
-    error (pin a (tested D R)) A (toEuclideanLin (pin a (tested D H)) z) ≤
+    error (pin a (R.biUnion D)) A (toEuclideanLin (pin a (H.biUnion D)) z) ≤
       ε * (1 - (1 / 2 : ℝ) ^ R.card) * ρ ^ (R.card + H.card) := by
   induction R using Finset.strongInductionOn generalizing H with
   | _ R ih =>
     rcases R.eq_empty_or_nonempty with rfl | hr
-    · simp [tested, pin_empty, error]
+    · simp [pin_empty, error]
     obtain ⟨j, hj, he⟩ := hd R hi hr
     let T := R.erase j
     have hh : j ∉ H := disjoint_left.1 hdis hj
@@ -70,13 +70,13 @@ theorem Remote.ordered (hd : Remote D a i ε A) (hε : 0 ≤ ε) (hρ : 1 / 2 �
     have h2 := ih T (erase_ssubset hj) (fun h ↦ hi (mem_of_mem_erase h))
       h1 (ht.symm ▸ hp)
     rw [tested_insert, toEuclideanLin_mul_apply, card_insert_of_notMem hh] at h2
-    have hc : Commute (pin a (D j)) (pin a (tested D T)) := by
+    have hc : Commute (pin a (D j)) (pin a (T.biUnion D)) := by
       rw [Commute, SemiconjBy, ← pin_union, ← pin_union, union_comm]
     have h3 := hp H subset_union_right
     have cn : T.card + 1 = R.card := card_erase_add_one hj
     have h4 := (mul_le_mul he h3 (norm_nonneg _) (by positivity)).trans
       (scale_error hε hρ)
-    rw [show pin a (tested D R) = _ from congrArg (fun U ↦ pin a (tested D U)) ht',
+    rw [show pin a (R.biUnion D) = _ from congrArg (fun U ↦ pin a (U.biUnion D)) ht',
       tested_insert]
     refine (error_mul (projection ..).norm_le hc A _).trans ((add_le_add h4 h2).trans_eq ?_)
     rw [← cn, pow_succ, show T.card + (H.card + 1) = T.card + 1 + H.card by omega]
@@ -86,11 +86,11 @@ theorem Remote.ordered (hd : Remote D a i ε A) (hε : 0 ≤ ε) (hρ : 1 / 2 �
 omit [DecidableEq I] in
 theorem Remote.bound (hd : Remote D a i ε A) (hε : 0 ≤ ε) (hρ : 1 / 2 ≤ ρ)
     (hi : i ∉ R) (hp : Passed D a z ρ R) :
-    error (pin a (tested D R)) A z ≤ ε * ρ ^ R.card := by
+    error (pin a (R.biUnion D)) A z ≤ ε * ρ ^ R.card := by
   classical
   have h := hd.ordered (z := z) hε hρ hi (disjoint_empty_right _) (by simpa using hp)
   have he : toEuclideanLin (1 : Matrix 𝓧 𝓧 ℂ) z = z := WithLp.ofLp_injective 2 (one_mulVec _)
-  rw [show tested D ∅ = ∅ by simp [tested], pin_empty, he, card_empty, add_zero] at h
+  rw [biUnion_empty, pin_empty, he, card_empty, add_zero] at h
   have hu : 0 ≤ ρ := by linarith
   exact h.trans (mul_le_mul_of_nonneg_right (mul_le_of_le_one_right hε
     (sub_le_self _ (by positivity))) (by positivity))

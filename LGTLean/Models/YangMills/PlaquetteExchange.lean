@@ -80,11 +80,11 @@ theorem IsLinkBasis.resolventForm_exchange (hL : 3 ≤ L)
     let R := resolventForm (fun x ↦ ∑ e, a * ev (x e)) (a * y)
     R (hb.twoSquares i r) (hb.twoSquares j u) =
       (if r = j ∧ u = i then R (hb.twoSquares i j) (hb.twoSquares i j) else 0) +
-      (if r = flipLoop i ∧ u = flipLoop j then ((-(a * y)⁻¹ : ℝ) : ℂ) else 0) := by
+      (if r = flipDir i ∧ u = flipDir j then ((-(a * y)⁻¹ : ℝ) : ℂ) else 0) := by
   dsimp only
   by_cases h : r = j ∧ u = i
-  · have hn : ¬(r = flipLoop i ∧ u = flipLoop j) :=
-      fun h' ↦ hij (show (flipLoop i).1 = j.1 from congrArg Prod.fst (h'.1.symm.trans h.1))
+  · have hn : ¬(r = flipDir i ∧ u = flipDir j) :=
+      fun h' ↦ hij (show (flipDir i).1 = j.1 from congrArg Prod.fst (h'.1.symm.trans h.1))
     rw [ite_eq_left h, ite_eq_right hn, add_zero, h.1, h.2, hb.twoSquares_comm j i]
   rw [ite_eq_right h, zero_add]
   split_ifs with h'
@@ -116,7 +116,7 @@ theorem IsLinkBasis.magnetic_exchange (hL : 3 ≤ L) (β : PlaquetteIndex L D �
       simp [hr]
     · simp
   simp only [hb.resolventForm_exchange hc hT hD0 hg hw hL hij _ _ ha y, mul_add,
-    Finset.sum_add_distrib, hs, loopCoefficient_flipLoop, star_star, Complex.ofReal_neg]
+    Finset.sum_add_distrib, hs, loopCoefficient_flipDir, star_star, Complex.ofReal_neg]
   ring
 
 end LGT.YangMills

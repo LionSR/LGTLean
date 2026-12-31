@@ -313,7 +313,7 @@ section Lattice
 variable {d L : ℕ}
 
 /-- The site of the lattice with a given label. The coordinates beyond the third vanish. -/
-def site3 (d L : ℕ) (v : Label3) : Site d L :=
+def site3 (d L : ℕ) (v : Label3) : TorusSite d L :=
   fun j ↦ if h : j.val < 3 then (digit3 v ⟨j, h⟩ : ZMod L) else 0
 
 /-- The link of the lattice with a given label. -/

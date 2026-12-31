@@ -71,8 +71,8 @@ theorem sum_glueballMatrixThree_pair (hL : 3 ≤ L) (a x : ℝ)
   · subst q
     obtain ⟨p, s⟩ := i
     cases s <;> simp <;> ring
-  have h := sharedCorrection_add_flipLoop i (q, false)
-  simp only [flipLoop, Bool.not_false] at h
+  have h := sharedCorrection_add_flipDir i (q, false)
+  simp only [flipDir, Bool.not_false] at h
   have ht : i ≠ (q, true) := fun he ↦ hp (congrArg Prod.fst he.symm)
   have hf : i ≠ (q, false) := fun he ↦ hp (congrArg Prod.fst he.symm)
   simp only [ite_eq_right hp, ite_eq_right ht, ite_eq_right hf, ite_eq_right (Ne.symm hp)]

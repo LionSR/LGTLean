@@ -181,6 +181,9 @@ theorem insertSign_mul_self {a : n} {t : Finset n} (ha : a ∉ t) :
     insertSign a t * insertSign a t = 1 := by
   rcases (insertSign_spec ha).2 with h | h <;> rw [h] <;> norm_num
 
+theorem holeSign_mul_self (a : n) : holeSign a * holeSign a = 1 :=
+  insertSign_mul_self (Finset.notMem_erase a _)
+
 /-- The sign `ε_{a,t}` is real. -/
 theorem star_insertSign (a : n) (t : Finset n) : star (insertSign a t) = insertSign a t := by
   by_cases ha : a ∈ t

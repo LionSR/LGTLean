@@ -67,7 +67,8 @@ def IsGaugeInvariant (Φ : State V E) : Prop :=
 
 theorem IsGaugeInvariant.isStaticCharge {Φ : State V E} (h : IsGaugeInvariant Λ Φ) (v : V) :
     IsStaticCharge Λ v 0 fun _ : Unit ↦ Φ :=
-  ⟨fun _ ↦ ⟨0, by simp, by simpa using h v sigmaZ (by simp [sigmaZ])⟩, fun i j hij _ ↦ by
+  ⟨fun _ ↦ ⟨0, by simp, by simpa using h v (SpinCover.pauli 2) (by simp [SpinCover.pauli_two])⟩,
+                    fun i j hij _ ↦ by
     rw [h v _ (by fin_cases i <;> fin_cases j <;> simp at hij ⊢)]
     exact zero_mem _⟩
 

@@ -233,8 +233,8 @@ theorem chargeConj_eq : (chargeConj : Module.End ℂ (State M N)) = LGT.QuantumL
     Finsupp.mapDomain_single, LinearEquiv.coe_toLinearMap, Finsupp.domLCongr_single]
   rfl
 
-theorem color_eq (r : Site M N) : color r = LGT.QuantumLink.color r := by
-  rw [color, LGT.QuantumLink.color, Nat.cast_add, ZMod.natCast_val, ZMod.natCast_val]
+theorem color_eq (r : Site M N) : color r = LGT.checkerboard r := by
+  rw [color, LGT.checkerboard, Nat.cast_add, ZMod.natCast_val, ZMod.natCast_val]
 
 theorem sublatticeScars_eq (c : ZMod 2) (z : ℂ) :
     sublatticeScars M N c z = LGT.QuantumLink.sublatticeScars M N c z := by

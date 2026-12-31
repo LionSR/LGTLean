@@ -148,10 +148,10 @@ theorem singularLinks_le (h : Region L) : singularLinks h ≤ area h := by
 
 theorem sum_localCount (h : Region L) :
     ∑ v, localCount (atSite h v) = 8 * cubeCount h := by
-  let offset : Fin 8 → Site 3 L :=
+  let offset : Fin 8 → TorusSite 3 L :=
     ![0, step 0, step 1, step 0 + step 1, step 2, step 0 + step 2, step 1 + step 2,
       step 0 + (step 1 + step 2)]
-  have hx (v : Site 3 L) (i : Fin 8) : atSite h v i = h (v - offset i) := by
+  have hx (v : TorusSite 3 L) (i : Fin 8) : atSite h v i = h (v - offset i) := by
     fin_cases i <;> simp [atSite, offset, sub_sub, add_assoc]
   have hs (i : Fin 8) : ∑ v, (h (v - offset i)).toNat = cubeCount h :=
     Equiv.sum_comp (Equiv.subRight (offset i)) fun v ↦ (h v).toNat
@@ -167,7 +167,7 @@ theorem active_opposite (h : Region L) (p : Plaquette 3 L) :
     active (opposite h) p = active h p := by simp [active, opposite]
 
 omit [NeZero L] in
-theorem atSite_opposite (h : Region L) (v : Site 3 L) :
+theorem atSite_opposite (h : Region L) (v : TorusSite 3 L) :
     atSite (opposite h) v = flip (atSite h v) := by
   funext i
   fin_cases i <;> rfl
@@ -186,10 +186,10 @@ theorem normalPower_opposite (h : Region L) :
   simp [normalPower, padPower, area, active_opposite]
 
 theorem normalPower_add (h : Region L) :
-    normalPower h + 2 * area h = 12 * Fintype.card (Site 3 L) := by
+    normalPower h + 2 * area h = 12 * Fintype.card (TorusSite 3 L) := by
   have h₁ (p : Plaquette 3 L) : (if active h p then 0 else 4) + 4 * (active h p).toNat = 4 := by
     cases active h p <;> rfl
-  have h₂ : Fintype.card (Plaquette 3 L) = Fintype.card (Site 3 L) * 3 := by
+  have h₂ : Fintype.card (Plaquette 3 L) = Fintype.card (TorusSite 3 L) * 3 := by
     rw [Fintype.card_prod, ← Fintype.card_congr axes, Fintype.card_fin]
   have he := sum_congr (s₁ := univ) rfl fun p _ ↦ h₁ p
   rw [sum_add_distrib, ← mul_sum, sum_const, card_univ, h₂, smul_eq_mul] at he

@@ -38,7 +38,7 @@ theorem sumSign_flip (D : Finset (𝕍)) (x : 𝕍) (U : 𝕌) :
   by_cases h : x ∈ D
   · rw [ite_eq_left h,sum_eq_single_of_mem x h]
     · rw [flipSpin,Function.update_self,signR_ofAdd_mul]
-      rcases signR_eq (U x) with he|he <;> rw [he] <;> norm_num
+      rcases GroupElement.sgn_eq (U x) with he|he <;> rw [he] <;> norm_num
     intro y _ hy
     rw [flipSpin,Function.update_of_ne hy,sub_self]
   · rw [ite_eq_right h,sum_eq_zero (fun y hy ↦ ?_),zero_pow (by decide : (2:ℕ) ≠ 0)]

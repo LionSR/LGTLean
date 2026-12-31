@@ -40,7 +40,7 @@ def input (z : 𝒲) : 𝓘 →ₗ[ℂ] 𝓚 :=
   (toEuclideanLin initial).comp (pin (X := fun _ : ℰ ↦ G) (controls L) z)
 
 theorem input_norm (z : 𝒲) (f : 𝓘) : ‖input z f‖ = ‖f‖ := by
-  rw [input, LinearMap.comp_apply, norm_unitary initial_unitary, pin_norm]
+  rw [input, LinearMap.comp_apply, norm_toEuclideanLin_of_unitary initial_unitary, pin_norm]
 
 theorem input_injective (z : 𝒲) : Function.Injective (input z) := by
   refine (injective_iff_map_eq_zero _).2 fun f hf ↦ norm_eq_zero.1 ?_

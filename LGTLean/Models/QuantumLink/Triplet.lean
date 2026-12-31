@@ -97,14 +97,14 @@ theorem cast_sub' (x y : ZMod M) : (ZMod.cast (x - y) : ZMod 2) = ZMod.cast x - 
 omit hN in
 /-- The vertices of `H` are the inactive plaquettes in the even rows. -/
 theorem exists_vertexAt_eq_iff (r : ZMod M × ZMod N) :
-    (∃ p, vertexAt c p = r) ↔ color r = c + 1 ∧ (ZMod.cast r.2 : ZMod 2) = 0 := by
+    (∃ p, vertexAt c p = r) ↔ checkerboard r = c + 1 ∧ (ZMod.cast r.2 : ZMod 2) = 0 := by
   constructor
   · rintro ⟨⟨⟨x, hx⟩, ⟨y, hy⟩⟩, rfl⟩
     refine ⟨?_, hy⟩
-    simp only [color, vertexAt, cast_add', cast_firstColumn, hx, hy, add_zero]
+    simp only [checkerboard, vertexAt, cast_add', cast_firstColumn, hx, hy, add_zero]
   · obtain ⟨x, y⟩ := r
     rintro ⟨h1, h2⟩
-    simp only [color] at h1 h2
+    simp only [checkerboard] at h1 h2
     refine ⟨(⟨x - firstColumn M c, ?_⟩, ⟨y, h2⟩), ?_⟩
     · rw [cast_sub', cast_firstColumn]
       rw [h2, add_zero] at h1
@@ -120,7 +120,8 @@ theorem vertexAt_injective :
 omit hM hN in
 /-- **The rows are orthogonal**: every vertex of a face is on two edges of the face, which enter
 with opposite signs. -/
-theorem vertexRow_faceRow {r f : ZMod M × ZMod N} (hr : color r = c + 1) (hf : color f = c + 1)
+theorem vertexRow_faceRow {r f : ZMod M × ZMod N} (hr : checkerboard r = c + 1) (hf : checkerboard f
+    = c + 1)
     (hr0 : (ZMod.cast r.2 : ZMod 2) = 0) (hf0 : (ZMod.cast f.2 : ZMod 2) = 1) :
     faceRow f (r.1 + 1, r.2) - faceRow f (r.1 - 1, r.2) + faceRow f (r.1, r.2 + 1) -
       faceRow f (r.1, r.2 - 1) = 0 := by
@@ -131,7 +132,7 @@ theorem vertexRow_faceRow {r f : ZMod M × ZMod N} (hr : color r = c + 1) (hf : 
     simp_all
   have h2 : x ≠ u := by
     rintro rfl
-    simp only [color] at hr hf hr0 hf0
+    simp only [checkerboard] at hr hf hr0 hf0
     rw [hr0] at hr
     rw [hf0] at hf
     rw [← hf] at hr
@@ -152,7 +153,7 @@ variable [NeZero M] [NeZero N]
 
 omit hM hN in
 /-- A sum over the active plaquettes with an indicator function. -/
-theorem sum_active_delta (g : ZMod M × ZMod N → ℂ) {r : ZMod M × ZMod N} (hr : color r = c) :
+theorem sum_active_delta (g : ZMod M × ZMod N → ℂ) {r : ZMod M × ZMod N} (hr : checkerboard r = c) :
     ∑ a : Active M N c, delta a.val r * g a.val = g r := by
   rw [sum_eq_single ⟨r, hr⟩ (fun a _ ha ↦ ?_) (by simp)]
   · simp [delta]
@@ -161,52 +162,53 @@ theorem sum_active_delta (g : ZMod M × ZMod N → ℂ) {r : ZMod M × ZMod N} (
 
 /-- The sum over the active plaquettes with a row of the incidence matrix of the vertices. -/
 theorem sum_active_vertexRow (g : ZMod M × ZMod N → ℂ) {r : ZMod M × ZMod N}
-    (hr : color r = c + 1) :
+    (hr : checkerboard r = c + 1) :
     ∑ a : Active M N c, vertexRow r a.val * g a.val =
       g (r.1 + 1, r.2) - g (r.1 - 1, r.2) + g (r.1, r.2 + 1) - g (r.1, r.2 - 1) := by
   obtain ⟨x, y⟩ := r
-  have h0 : color (x, y) + 1 = c := by
+  have h0 : checkerboard (x, y) + 1 = c := by
     rw [hr, add_assoc, CharTwo.add_self_eq_zero, add_zero]
   simp only [vertexRow, add_mul, sub_mul, sum_add_distrib, sum_sub_distrib]
-  rw [sum_active_delta g ((color_add_one_left x y).trans h0),
-    sum_active_delta g ((color_sub_one_left x y).trans h0),
-    sum_active_delta g ((color_add_one_right x y).trans h0),
-    sum_active_delta g ((color_sub_one_right x y).trans h0)]
+  rw [sum_active_delta g ((checkerboard_add_one_left x y).trans h0),
+    sum_active_delta g ((checkerboard_sub_one_left x y).trans h0),
+    sum_active_delta g ((checkerboard_add_one_right x y).trans h0),
+    sum_active_delta g ((checkerboard_sub_one_right x y).trans h0)]
 
 /-- The sum over the active plaquettes with a row of the incidence matrix of the faces. -/
 theorem sum_active_faceRow (g : ZMod M × ZMod N → ℂ) {r : ZMod M × ZMod N}
-    (hr : color r = c + 1) :
+    (hr : checkerboard r = c + 1) :
     ∑ a : Active M N c, faceRow r a.val * g a.val =
       g (r.1 + 1, r.2) - g (r.1 - 1, r.2) - g (r.1, r.2 + 1) + g (r.1, r.2 - 1) := by
   obtain ⟨x, y⟩ := r
-  have h0 : color (x, y) + 1 = c := by
+  have h0 : checkerboard (x, y) + 1 = c := by
     rw [hr, add_assoc, CharTwo.add_self_eq_zero, add_zero]
   simp only [faceRow, add_mul, sub_mul, sum_add_distrib, sum_sub_distrib]
-  rw [sum_active_delta g ((color_add_one_left x y).trans h0),
-    sum_active_delta g ((color_sub_one_left x y).trans h0),
-    sum_active_delta g ((color_add_one_right x y).trans h0),
-    sum_active_delta g ((color_sub_one_right x y).trans h0)]
+  rw [sum_active_delta g ((checkerboard_add_one_left x y).trans h0),
+    sum_active_delta g ((checkerboard_sub_one_left x y).trans h0),
+    sum_active_delta g ((checkerboard_add_one_right x y).trans h0),
+    sum_active_delta g ((checkerboard_sub_one_right x y).trans h0)]
 
 /-- The face of `H` to the upper right of a vertex. -/
 def faceAt (c : ZMod 2) (p : Strip M × Strip N) : ZMod M × ZMod N :=
   ((vertexAt c p).1 + 1, (vertexAt c p).2 + 1)
 
 omit hN [NeZero M] [NeZero N] in
-theorem color_vertexAt (p : Strip M × Strip N) : color (vertexAt c p) = c + 1 :=
+theorem checkerboard_vertexAt (p : Strip M × Strip N) : checkerboard (vertexAt c p) = c + 1 :=
   ((exists_vertexAt_eq_iff _).mp ⟨p, rfl⟩).1
 
 omit [NeZero M] [NeZero N] in
-theorem color_faceAt (p : Strip M × Strip N) : color (faceAt c p) = c + 1 := by
-  rw [faceAt, color_add_one_left, color_add_one_right, add_assoc, CharTwo.add_self_eq_zero,
-    add_zero, Prod.mk.eta, color_vertexAt]
+theorem checkerboard_faceAt (p : Strip M × Strip N) : checkerboard (faceAt c p) = c + 1 := by
+  rw [faceAt, checkerboard_add_one_left, checkerboard_add_one_right, add_assoc,
+      CharTwo.add_self_eq_zero,
+    add_zero, Prod.mk.eta, checkerboard_vertexAt]
 
 omit [NeZero M] [NeZero N] in
 theorem exists_faceAt_eq_iff (r : ZMod M × ZMod N) :
-    (∃ p, faceAt c p = r) ↔ color r = c + 1 ∧ (ZMod.cast r.2 : ZMod 2) = 1 := by
+    (∃ p, faceAt c p = r) ↔ checkerboard r = c + 1 ∧ (ZMod.cast r.2 : ZMod 2) = 1 := by
   obtain ⟨x, y⟩ := r
   have h1 : (∃ p, faceAt c p = (x, y)) ↔ ∃ p, vertexAt c p = (x - 1, y - 1) := by
     simp only [faceAt, Prod.ext_iff, eq_sub_iff_add_eq]
-  rw [h1, exists_vertexAt_eq_iff, color_sub_one_left, color_sub_one_right, add_assoc,
+  rw [h1, exists_vertexAt_eq_iff, checkerboard_sub_one_left, checkerboard_sub_one_right, add_assoc,
     CharTwo.add_self_eq_zero, add_zero, cast_sub_one, add_one_eq_iff_ne]
   have h2 : ∀ z : ZMod 2, z ≠ 0 ↔ z = 1 := by decide
   rw [h2]
@@ -241,8 +243,9 @@ theorem sum_vertexRow (a : Active M N c) : ∑ p, vertexRow (vertexAt c p) a.val
       delta (x, y + 1) (vertexAt c p) := by
     simp only [delta, Prod.ext_iff, eq_sub_iff_add_eq]
   simp only [vertexRow, e1, e2, e3, e4, sum_add_distrib, sum_sub_distrib,
-    sum_delta vertexAt_injective, exists_vertexAt_eq_iff, color_add_one_left, color_sub_one_left,
-    color_add_one_right, color_sub_one_right, cast_add_one, cast_sub_one]
+    sum_delta vertexAt_injective, exists_vertexAt_eq_iff, checkerboard_add_one_left,
+        checkerboard_sub_one_left,
+    checkerboard_add_one_right, checkerboard_sub_one_right, cast_add_one, cast_sub_one]
   ring
 
 /-- **Every edge is on two faces**, which enter with opposite signs. -/
@@ -266,15 +269,15 @@ theorem sum_faceRow (a : Active M N c) : ∑ p, faceRow (faceAt c p) a.val = 0 :
       delta (x, y + 1) (faceAt c p) := by
     simp only [delta, Prod.ext_iff, eq_sub_iff_add_eq]
   simp only [faceRow, e1, e2, e3, e4, sum_add_distrib, sum_sub_distrib,
-    sum_delta hinj, exists_faceAt_eq_iff, color_add_one_left, color_sub_one_left,
-    color_add_one_right, color_sub_one_right, cast_add_one, cast_sub_one]
+    sum_delta hinj, exists_faceAt_eq_iff, checkerboard_add_one_left, checkerboard_sub_one_left,
+    checkerboard_add_one_right, checkerboard_sub_one_right, cast_add_one, cast_sub_one]
   ring
 
 /-- The rows of the two incidence matrices are orthogonal. -/
 theorem sum_vertexRow_mul_faceRow (p q : Strip M × Strip N) :
     ∑ a : Active M N c, vertexRow (vertexAt c p) a.val * faceRow (faceAt c q) a.val = 0 := by
-  rw [sum_active_vertexRow _ (color_vertexAt p)]
-  exact vertexRow_faceRow (color_vertexAt p) (color_faceAt q)
+  rw [sum_active_vertexRow _ (checkerboard_vertexAt p)]
+  exact vertexRow_faceRow (checkerboard_vertexAt p) (checkerboard_faceAt q)
     ((exists_vertexAt_eq_iff _).mp ⟨p, rfl⟩).2 ((exists_faceAt_eq_iff _).mp ⟨q, rfl⟩).2
 
 /-! ### The state -/
@@ -339,7 +342,7 @@ theorem tripletState_mem_spinScars (hM4 : 4 ≤ M) :
     push_cast
     ring
   · rintro ⟨⟨x, y⟩, hr⟩ σ hσ
-    have hr : color (x, y) = c + 1 := by
+    have hr : checkerboard (x, y) = c + 1 := by
       have h : ∀ a b : ZMod 2, a ≠ b → a = b + 1 := by decide
       exact h _ _ hr
     have : Nontrivial (Strip M × Strip N) := by
@@ -402,17 +405,19 @@ private def tree : Finset (Active M N c) :=
   univ.filter fun a ↦ InTree M N (a.val.1 - firstColumn M c).val a.val.2.val
 
 omit [NeZero M] [NeZero N] in
-private theorem color_pt (r y : ℕ) (h : (r + y) % 2 = 1) : color (pt M N c r y) = c := by
+private theorem checkerboard_pt (r y : ℕ) (h : (r + y) % 2 = 1) :
+    checkerboard (pt M N c r y) = c := by
   have h1 : ((r + y : ℕ) : ZMod 2) = 1 := by
     rw [← Nat.cast_one, ZMod.natCast_eq_natCast_iff]
     exact h
-  rw [pt, color, cast_add', cast_firstColumn, ZMod.cast_natCast hM.out, ZMod.cast_natCast hN.out]
+  rw [pt, checkerboard, cast_add', cast_firstColumn, ZMod.cast_natCast hM.out,
+      ZMod.cast_natCast hN.out]
   push_cast at h1
   rw [add_assoc, h1, add_assoc, CharTwo.add_self_eq_zero, add_zero]
 
 private theorem isUp_tree (r y : ℕ) (hr : r < M) (hy : y < N) (h : (r + y) % 2 = 1) :
     IsUp (tree M N c) (pt M N c r y) ↔ InTree M N r y := by
-  rw [isUp_iff (⟨pt M N c r y, color_pt r y h⟩ : Active M N c), tree]
+  rw [isUp_iff (⟨pt M N c r y, checkerboard_pt r y h⟩ : Active M N c), tree]
   simp only [mem_filter, mem_univ, true_and, pt, add_sub_cancel_left, ZMod.val_natCast_of_lt hr,
     ZMod.val_natCast_of_lt hy]
 
@@ -460,7 +465,7 @@ private theorem eq_zero_of_tree (hM4 : 4 ≤ M) (hN4 : 4 ≤ N) {w : Strip M × 
       rw [ZMod.cast_natCast hN.out, ZMod.natCast_eq_zero_iff]
       exact Nat.dvd_of_mod_eq_zero hj
     set q : Strip M × Strip N := (⟨i, hi'⟩, ⟨j, hj'⟩) with hq
-    have h1 := sum_active_faceRow (c := c) G (color_faceAt q)
+    have h1 := sum_active_faceRow (c := c) G (checkerboard_faceAt q)
     have h2 : ∑ a : Active M N c, faceRow (faceAt c q) a.val * G a.val = 0 := by
       rw [← h q, ← sum_subset (subset_univ (tree M N c)) fun a _ ha ↦ by
         simp [hG, isUp_iff, ha]]

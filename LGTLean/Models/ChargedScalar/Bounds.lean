@@ -64,8 +64,6 @@ def groundConfig : Config Bool F V E := (0, 0)
 
 section Link
 
-theorem occ_nonneg (n : Bool → ℕ) : 0 ≤ Boson.level n := by unfold Boson.level; positivity
-
 /-- The square of the coefficient of `create σ`. -/
 def upSq : Bool → (Bool → ℕ) → ℝ
   | true, n => n true + 1
@@ -130,7 +128,7 @@ theorem linkOcc_eq (e : E) (d : Bool) (q : Config Bool F V E) :
 
 omit [AddCommGroup F] [Fintype V] [Fintype E] [DecidableEq V] [DecidableEq E] in
 theorem linkOcc_nonneg (e : E) (q : Config Bool F V E) : 0 ≤ linkOcc Λ e q :=
-  add_nonneg (occ_nonneg _) (occ_nonneg _)
+  add_nonneg (Boson.level_nonneg _) (Boson.level_nonneg _)
 
 omit [Fintype V] [Fintype E] in
 theorem linkOcc_hopCfg {e : E} (he : Λ.src e ≠ Λ.dst e) {j : Bool × Bool × Bool}
@@ -227,7 +225,7 @@ theorem sum_occ_le_energy (S : Finset V) (q : Config Bool F V E) :
   have h2 : 0 ≤ ∑ e, (f e (q.2 e) - f e 0) :=
     Finset.sum_nonneg fun e _ ↦ sub_nonneg.mpr (hf e _)
   have h3 : ∑ v ∈ S, Boson.level (q.1 v) ≤ ∑ v, Boson.level (q.1 v) :=
-    Finset.sum_le_univ_sum_of_nonneg fun v ↦ occ_nonneg _
+    Finset.sum_le_univ_sum_of_nonneg fun v ↦ Boson.level_nonneg _
   rw [inv_mul_eq_div, le_div_iff₀ hμ, mul_comm]
   linarith [mul_le_mul_of_nonneg_left h3 hμ.le,
     le_abs_self (diagEnergy f W q - diagEnergy f W groundConfig)]

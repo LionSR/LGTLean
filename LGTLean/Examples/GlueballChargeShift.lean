@@ -34,7 +34,7 @@ variable {N L D : ℕ} [NeZero L]
 
 /-- First-order shift in one charge sector at uniform coupling `-x`. -/
 def parityLinear (N : ℕ) (x : ℝ) (r : Bool) : ℝ :=
-  if N = 3 then -bandSign r * x else 0
+  if N = 3 then -oddSign r * x else 0
 
 /-- Shift of the least energy in the sector, through order two. -/
 def parityThreshold (N D : ℕ) (a x : ℝ) (r : Bool) : ℝ :=
@@ -46,13 +46,13 @@ theorem orientedCorrection_flip (hL : 3 ≤ L) (N : ℕ) (a x : ℝ)
       orientedCorrection N a (fun _ ↦ -(x : ℂ)) (p, s) (q, s') := by
   rw [orientedCorrection]
   split
-  · exact glueballMatrixThree_flipLoop hL a x (p, s) (q, s')
+  · exact glueballMatrixThree_flipDir hL a x (p, s) (q, s')
   · exact glueballMatrix_flip hL N a x p s q s'
 
 private theorem glueballMatrixThree_eq (hL : 3 ≤ L) (a x : ℝ)
     (i j : PlaquetteIndex L D × Bool) :
     glueballMatrixThree a (fun _ ↦ -(x : ℂ)) i j =
-      (if i = flipLoop j then -(x : ℂ) else 0) +
+      (if i = flipDir j then -(x : ℂ) else 0) +
         glueballMatrix 3 a (fun _ ↦ -(x : ℂ)) i j := by
   have h₁ : singleSquareShift 3 = 23 / 80 := by
     norm_num [singleSquareShift, parallelReturn, neutralReturn, fundamentalCasimir,
@@ -66,8 +66,8 @@ private theorem glueballMatrixThree_eq (hL : 3 ≤ L) (a x : ℝ)
   obtain ⟨q, t⟩ := j
   by_cases hp : p = q
   · subst q
-    cases s <;> cases t <;> simp [flipLoop]
-  · simp [hp, sharedCorrection, flipLoop]
+    cases s <;> cases t <;> simp [flipDir]
+  · simp [hp, sharedCorrection, flipDir]
 
 /-- Removing the linear scalar leaves the corresponding block of the
 same quadratic matrix for every colour. -/
@@ -79,7 +79,7 @@ theorem parityMatrix_orientedCorrection (hL : 3 ≤ L) (N : ℕ) (a x : ℝ) (r 
   · subst N
     ext p q
     simp only [orientedCorrection, ↓reduceIte, parityMatrix, Matrix.of_apply, Matrix.add_apply,
-      Matrix.smul_apply, Matrix.one_apply, smul_eq_mul, glueballMatrixThree_eq hL, flipLoop,
+      Matrix.smul_apply, Matrix.one_apply, smul_eq_mul, glueballMatrixThree_eq hL, flipDir,
       parityLinear]
     by_cases hp : p = q <;> simp [hp]
     ring
@@ -123,7 +123,7 @@ theorem isLeast_chargeShifts (hN : 3 ≤ N) (hD : 2 ≤ D) (hL : 3 ≤ L)
 theorem parityThreshold_three_even (D : ℕ) (a x : ℝ) :
     parityThreshold 3 D a x false = -x + massCoefficientThree D * (x ^ 2 / a) := by
   norm_num [parityThreshold, parityLinear, parityMinimum, parityLower, parityDiagonal,
-    parityHopping, bandSign, singleSquareShift, parallelReturn, neutralReturn, fundamentalCasimir,
+    parityHopping, oddSign, singleSquareShift, parallelReturn, neutralReturn, fundamentalCasimir,
     antisymmetricCasimir, orientationShift, parallelExchange, oppositeExchange,
     massCoefficientThree]
   left
@@ -132,7 +132,7 @@ theorem parityThreshold_three_even (D : ℕ) (a x : ℝ) :
 theorem parityThreshold_three_odd (D : ℕ) (a x : ℝ) :
     parityThreshold 3 D a x true = x + (11 * (25 - 8 * D) / 612) * (x ^ 2 / a) := by
   norm_num [parityThreshold, parityLinear, parityMinimum, parityDiagonal, parityHopping,
-    bandSign, singleSquareShift, parallelReturn, neutralReturn, fundamentalCasimir,
+    oddSign, singleSquareShift, parallelReturn, neutralReturn, fundamentalCasimir,
     antisymmetricCasimir, orientationShift, parallelExchange, oppositeExchange]
   left
   ring

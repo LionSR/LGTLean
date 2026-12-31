@@ -324,9 +324,9 @@ theorem le_cutoff_of_pairVacuum (hk : Function.Injective k) {P : κ → Prop} {�
   set u := |r * t| with hu
   have hT : |Real.tanh (r * t)| = Real.tanh u := by
     rcases abs_cases (r * t) with ⟨h1, h2⟩ | ⟨h1, h2⟩
-    · rw [hu, h1, abs_of_nonneg (tanh_nonneg_of_nonneg h2)]
+    · rw [hu, h1, abs_of_nonneg (LGT.tanh_nonneg h2)]
     · rw [hu, h1, Real.tanh_neg, abs_of_nonpos]
-      have := tanh_nonneg_of_nonneg (neg_nonneg.mpr h2.le)
+      have := LGT.tanh_nonneg (neg_nonneg.mpr h2.le)
       rw [Real.tanh_neg] at this
       linarith
   rw [hT] at h

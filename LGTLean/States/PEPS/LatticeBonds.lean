@@ -119,7 +119,7 @@ def plaquetteSites (Λ : Lattice V E) (p : Σ x : V, Λ.Path x x) : Finset (E �
 
 theorem isBondConnected_plaquetteSites {p : Σ x : V, Λ.Path x x} (hp : p.2.links.Nonempty) :
     IsBondConnected (incidence Λ) (plaquetteSites Λ p) := by
-  obtain ⟨hconn, -⟩ := isConnectedFamily_links p.2 hp
+  obtain ⟨hconn, -⟩ := Lattice.isConnectedFamily_links p.2 hp
   set C := p.2.links with hC
   intro U hU hne hproper
   have hends : ∀ {e v}, v ∈ Λ.linkEnds e ↔ Λ.src e = v ∨ Λ.dst e = v := fun {e v} ↦ by

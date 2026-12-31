@@ -47,7 +47,7 @@ theorem apply_congr_of_parity (hA : A ∈ fermionRegion p r X) {x y x' y' : 𝔼
     rw [cutExponent, pairExponent, pairExponent]
     simp only [h]
   have h1 := (mem_fermionRegion_iff.1 hA).1.2 x y x' y' hx hy hxy hxy'
-  have h2 (a : ZMod 2) : sign (a + a) = 1 := by rw [CharTwo.add_self_eq_zero, sign_zero]
+  have h2 (a : ZMod 2) : paritySign (a + a) = 1 := by rw [CharTwo.add_self_eq_zero, paritySign_zero]
   rwa [h0 x y fun e ↦ ?_, h0 x' y' fun e ↦ ?_, h2, h2, one_mul, one_mul] at h1
   · by_cases he : e ∈ X
     exacts [by rw [← hx e he, ← hy e he, hp e he], congrArg _ (hxy' e he)]

@@ -227,4 +227,6 @@ namespace LGT
 /-- The sign `±1` of a Boolean, `+1` for `true`. -/
 def boolSign (a : Bool) : ℝ := if a then 1 else -1
 
+theorem abs_boolSign (a : Bool) : |boolSign a| = 1 := by cases a <;> simp [boolSign]
+
 end LGT

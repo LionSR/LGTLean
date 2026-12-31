@@ -112,14 +112,14 @@ instance (e : Strip M → ZMod 2) (a : Active M N c) : Decidable (IsLower e a) :
 /-- **The other plaquette of the singlet** that contains the plaquette `a`. -/
 def partner (e : Strip M → ZMod 2) (a : Active M N c) : Active M N c :=
   ⟨(other a.val.1, if IsLower e a then a.val.2 + 1 else a.val.2 - 1), by
-    have h : color a.val = c := a.property
+    have h : checkerboard a.val = c := a.property
     have h1 : (ZMod.cast (if IsLower e a then a.val.2 + 1 else a.val.2 - 1) : ZMod 2) =
         ZMod.cast a.val.2 + 1 := by
       split_ifs
       · exact cast_add_one _
       · exact cast_sub_one _
     refine Eq.trans ?_ h
-    rw [color, cast_other, h1, color]
+    rw [checkerboard, cast_other, h1, checkerboard]
     linear_combination CharTwo.add_self_eq_zero (1 : ZMod 2)⟩
 
 theorem partner_val_of_isLower {e : Strip M → ZMod 2} {a : Active M N c} (h : IsLower e a) :
@@ -220,9 +220,9 @@ product of singlets vanishes where it is flippable. -/
 theorem vanishesOnConstant_stripState (e : Strip M → ZMod 2) :
     VanishesOnConstant (cells M N c) (stripState e) := by
   rintro ⟨⟨x, y⟩, hr⟩ σ hσ
-  have h1 : color (other x, y) = c := by
-    have h2 : color (other x, y) = color (x, y) + 1 := by
-      rw [color, cast_other, color]
+  have h1 : checkerboard (other x, y) = c := by
+    have h2 : checkerboard (other x, y) = checkerboard (x, y) + 1 := by
+      rw [checkerboard, cast_other, checkerboard]
       ring
     rw [h2, add_one_eq_iff_ne]
     exact hr
@@ -294,11 +294,11 @@ theorem stripState_testConfig_of_ne (hN4 : 4 ≤ N) {e e' : Strip M → ZMod 2} 
     exact hj.symm
   obtain ⟨a, ha1, ha2⟩ : ∃ a : Active M N c, a.val.2 = y ∧ strip a.val.1 = j := by
     have hs : strip j.val = j := by rw [strip, dite_eq_left j.property]
-    by_cases hc : color (j.val, y) = c
+    by_cases hc : checkerboard (j.val, y) = c
     · exact ⟨⟨(j.val, y), hc⟩, rfl, hs⟩
     · refine ⟨⟨(other j.val, y), ?_⟩, rfl, (strip_other _).trans hs⟩
-      have h2 : color (other j.val, y) = color (j.val, y) + 1 := by
-        rw [color, cast_other, color]
+      have h2 : checkerboard (other j.val, y) = checkerboard (j.val, y) + 1 := by
+        rw [checkerboard, cast_other, checkerboard]
         ring
       rwa [h2, add_one_eq_iff_ne]
   have h1 : IsLower e a := by rw [IsLower, ha1, ha2, hyc]
@@ -389,13 +389,13 @@ theorem sublatticeScars_le_anomalousZeroModes (c : ZMod 2) :
   refine ⟨⟨⟨?_, ?_⟩, ?_⟩, ?_⟩
   · exact LinearMap.mem_ker.mpr (by rw [h1, zero_smul])
   · refine Module.End.mem_eigenspace_iff.mpr ?_
-    have h4 : potential M N ψ = ∑ r : ZMod M × ZMod N, if color r = c then ψ else 0 := by
+    have h4 : potential M N ψ = ∑ r : ZMod M × ZMod N, if checkerboard r = c then ψ else 0 := by
       rw [potential, LinearMap.sum_apply]
       refine Finset.sum_congr rfl fun r _ ↦ ?_
       split_ifs with hr
       · exact h2 r hr
       · exact h3 r hr
-    have h5 : #(univ.filter fun r : ZMod M × ZMod N ↦ color r = c) = M * N / 2 := by
+    have h5 : #(univ.filter fun r : ZMod M × ZMod N ↦ checkerboard r = c) = M * N / 2 := by
       have h6 := two_mul_card_active (M := M) (N := N) c
       rw [Fintype.card_subtype] at h6
       omega

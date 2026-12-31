@@ -43,7 +43,7 @@ grows at most like a power of `L`. The theorem does not decide between a gap tha
 another number of vacua, and it does not prove a gap.
 -/
 
-open LGT.AbelianDuality (cycleDist)
+open LGT.AbelianDuality (cycleDist cycleDist_comm cycleDist_add_one_le)
 open ManyBody MeasureTheory SpectralFilter LGT.FluxTail LGT.LocalCutoff LGT.ProductVacuum
   LGT.UniformTrotter LGT.ChargeEnds
 open scoped InnerProductSpace lp TensorProduct
@@ -356,8 +356,8 @@ theorem isChargedRing [Nonempty κ] (hS : ∀ e ∈ S, c (Λ.dst e) = c (Λ.src 
     have h2 : e ∈ S ∧ c (Λ.dst e) = x := by_contra fun h0 ↦ he (ite_eq_right h0)
     rw [mem_window]
     change cycleDist (c (Λ.src e)) x ≤ 1
-    rw [← h2.2, hS e h2.1, ringDist_comm]
-    exact ringDist_add_one _
+    rw [← h2.2, hS e h2.1, cycleDist_comm]
+    exact cycleDist_add_one_le _
   have hcoord : ∀ s, siteCoord Λ c (siteEquiv σV σE s) = siteCoord Λ c s + 1 := by
     rintro (e | v)
     · change c (Λ.src (σE e)) = c (Λ.src e) + 1

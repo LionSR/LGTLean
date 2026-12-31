@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Examples.AbelianFlow.ExcitationStream
+import LGTLean.Net.Elementary
 import Mathlib.Algebra.Order.Ring.Cast
 import Mathlib.Algebra.Order.Ring.Rat
 
@@ -29,28 +30,28 @@ def cumulative (q n : ℕ) (b J : A) (p : A → Prop) [DecidablePred p] : ℕ :=
   let u := decide (b < 0)
   let v := decide (0 < J)
   MonotoneSweep.count (stream u q n) (stream v q n)
-    (fun k l ↦ p (index u n k * b + index v n l * J)) (n + 1) (n + 1) (q ^ n)
+    (fun k l ↦ p (revIndex u n k * b + revIndex v n l * J)) (n + 1) (n + 1) (q ^ n)
 
 /-- Count one level, including all coincidences of the two excitation energies. -/
 def levelCount (q n : ℕ) (b J e : A) : ℕ :=
   cumulative q n b J (· ≤ e) - cumulative q n b J (· < e)
 
 private theorem increasing (b : A) (n : ℕ) :
-    Monotone (fun i ↦ (index (decide (b < 0)) n i : A) * b) := by
+    Monotone (fun i ↦ (revIndex (decide (b < 0)) n i : A) * b) := by
   intro i j hij
   by_cases hb : b < 0
-  · simp only [index, hb, decide_true, ↓reduceIte]
+  · simp only [revIndex, hb, decide_true, ↓reduceIte]
     exact mul_le_mul_of_nonpos_right (Nat.cast_le.2 (Nat.sub_le_sub_left hij n)) hb.le
-  · simp only [index, hb, decide_false, Bool.false_eq_true, ↓reduceIte]
+  · simp only [revIndex, hb, decide_false, Bool.false_eq_true, ↓reduceIte]
     exact mul_le_mul_of_nonneg_right (Nat.cast_le.2 hij) (le_of_not_gt hb)
 
 private theorem decreasing (J : A) (n : ℕ) :
-    Antitone (fun i ↦ (index (decide (0 < J)) n i : A) * J) := by
+    Antitone (fun i ↦ (revIndex (decide (0 < J)) n i : A) * J) := by
   intro i j hij
   by_cases hJ : 0 < J
-  · simp only [index, hJ, decide_true, ↓reduceIte]
+  · simp only [revIndex, hJ, decide_true, ↓reduceIte]
     exact mul_le_mul_of_nonneg_right (Nat.cast_le.2 (Nat.sub_le_sub_left hij n)) hJ.le
-  · simp only [index, hJ, decide_false, Bool.false_eq_true, ↓reduceIte]
+  · simp only [revIndex, hJ, decide_false, Bool.false_eq_true, ↓reduceIte]
     exact mul_le_mul_of_nonpos_right (Nat.cast_le.2 hij) (le_of_not_gt hJ)
 
 theorem cumulative_eq {q n : ℕ} (hs : ∑ k ∈ range (n + 1), ways q n k = q ^ n)
@@ -60,7 +61,7 @@ theorem cumulative_eq {q n : ℕ} (hs : ∑ k ∈ range (n + 1), ways q n k = q 
         if p (k * b + l * J) then ways q n k * ways q n l else 0 := by
   let u := decide (b < 0)
   let v := decide (0 < J)
-  let P := fun k l ↦ p (index u n k * b + index v n l * J)
+  let P := fun k l ↦ p (revIndex u n k * b + revIndex v n l * J)
   have h : Staircase P (n + 1) (n + 1) := by
     constructor
     · intro i _ j k hj _
@@ -73,7 +74,7 @@ theorem cumulative_eq {q n : ℕ} (hs : ∑ k ∈ range (n + 1), ways q n k = q 
   have hr (k x : ℕ) := stream_sum v q n (fun l y ↦ if p (k * b + l * J) then x * y else 0)
   refine Eq.trans ?_ (stream_sum u q n (fun k x ↦ ∑ l ∈ range (n + 1),
     if p (k * b + l * J) then x * ways q n l else 0))
-  exact sum_congr rfl fun i _ ↦ hr (index u n i) ((stream u q n).coeff i)
+  exact sum_congr rfl fun i _ ↦ hr (revIndex u n i) ((stream u q n).coeff i)
 
 theorem levelCount_eq {q n : ℕ} (hs : ∑ k ∈ range (n + 1), ways q n k = q ^ n)
     (b J e : A) :

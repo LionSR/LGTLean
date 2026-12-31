@@ -5,6 +5,7 @@ Authors: LGTLean contributors
 -/
 import LGTLean.Gauge.Divergence
 import LGTLean.Net.CubeCocycle
+import LGTLean.Net.ReorderingSign
 import LGTLean.Reduction.FermionElimination.AuxiliaryModes
 import Mathlib.Analysis.Complex.Basic
 import QICLean.Algebra.Combinatorics.BinaryCharacterSum
@@ -28,8 +29,8 @@ Used for Irmejs, Bañuls and Cirac, arXiv:2206.08909, lines 193–212.
 
 ## Main definitions
 
-* `LGT.FermionElimination.z2Sign`, `LGT.FermionElimination.linkSign` — the sign `(-1)^x` and the
-  product of the signs of a list of links.
+* `LGT.FermionElimination.linkSign` — the product of the signs `(-1)^x` (`LGT.paritySign`) of a
+  list of links.
 * `LGT.FermionElimination.z2Charge`, `LGT.FermionElimination.z2CumCharge` — the Gauss charge
   modulo two, and its sum over the vertices up to a given one.
 * `LGT.FermionElimination.z2Phase` — the phases `φ`.
@@ -158,28 +159,6 @@ end LinkOrder
 
 /-! ### Signs and charges modulo two -/
 
-/-- The sign `(-1)^x` of a residue modulo two: the eigenvalue of `P = e^{iπE}` on the flux `x`. -/
-def z2Sign (x : ZMod 2) : ℂ :=
-  (-1) ^ x.val
-
-@[simp] theorem z2Sign_zero : z2Sign 0 = 1 := by simp [z2Sign]
-
-@[simp] theorem z2Sign_one : z2Sign 1 = -1 := by simp [z2Sign, ZMod.val_one]
-
-theorem z2Sign_add (x y : ZMod 2) : z2Sign (x + y) = z2Sign x * z2Sign y :=
-  ZMod.neg_one_pow_val_add x y
-
-theorem z2Sign_mul_self (x : ZMod 2) : z2Sign x * z2Sign x = 1 := by
-  rw [← z2Sign_add, CharTwo.add_self_eq_zero, z2Sign_zero]
-
-theorem z2Sign_natCast (n : ℕ) : z2Sign n = (-1) ^ n := by
-  induction n with
-  | zero => simp
-  | succ n ih => rw [Nat.cast_succ, z2Sign_add, ih, z2Sign_one, pow_succ]
-
-theorem star_z2Sign (x : ZMod 2) : star (z2Sign x) = z2Sign x := by
-  simp [z2Sign]
-
 section Phase
 
 variable {V E : Type*}
@@ -187,13 +166,13 @@ variable {V E : Type*}
 /-- **The sign factor of a list of links**: the product of `P_ℓ = (-1)^{E_ℓ}` over the list, a
 function of the fluxes. Source: arXiv:1805.05347, `sgnfactors` (lines 244–255). -/
 def linkSign (L : List E) (l : E → ZMod 2) : ℂ :=
-  (L.map fun e ↦ z2Sign (l e)).prod
+  (L.map fun e ↦ paritySign (l e)).prod
 
 theorem linkSign_eq (L : List E) (l : E → ZMod 2) :
-    linkSign L l = z2Sign (L.map l).sum := by
+    linkSign L l = paritySign (L.map l).sum := by
   induction L with
   | nil => simp [linkSign]
-  | cons e L ih => rw [List.map_cons, List.sum_cons, z2Sign_add, ← ih]; simp [linkSign]
+  | cons e L ih => rw [List.map_cons, List.sum_cons, paritySign_add, ← ih]; simp [linkSign]
 
 theorem sum_map_add_single [DecidableEq E] (L : List E) (l : E → ZMod 2) (e : E) :
     (L.map (l + Pi.single e 1 : E → ZMod 2)).sum = (L.map l).sum + L.count e := by
@@ -309,26 +288,26 @@ theorem stepExponent_comm (e f : E) (l : E → ZMod 2) :
 
 /-- The factor by which the phase of the elimination changes when the flux on `e` flips. -/
 def stepPhase (e : E) (l : E → ZMod 2) : ℂ :=
-  Complex.I * z2Sign (stepExponent s O e l)
+  Complex.I * paritySign (stepExponent s O e l)
 
 theorem star_stepPhase_mul_self (e : E) (l : E → ZMod 2) :
     star (stepPhase s O e l) * stepPhase s O e l = 1 := by
-  rw [stepPhase, star_mul', star_z2Sign, Complex.star_def, Complex.conj_I]
-  linear_combination -(z2Sign (stepExponent s O e l) ^ 2) * Complex.I_sq +
-    z2Sign_mul_self (stepExponent s O e l)
+  rw [stepPhase, star_mul', star_paritySign, Complex.star_def, Complex.conj_I]
+  linear_combination -(paritySign (stepExponent s O e l) ^ 2) * Complex.I_sq +
+    paritySign_mul_self (stepExponent s O e l)
 
 theorem exists_z2Phase : ∃ φ : (E → ZMod 2) → ℂ, (∀ l, φ l ∈ unitary ℂ) ∧
     ∀ e l, φ (l + Pi.single e 1) = stepPhase s O e l * φ l := by
   have hinv (e : E) (l : E → ZMod 2) :
       stepPhase s O e (l + Pi.single e 1) * stepPhase s O e l = 1 := by
-    have h := congrArg z2Sign (stepExponent_self s O e l)
-    rw [z2Sign_add, z2Sign_one] at h
+    have h := congrArg paritySign (stepExponent_self s O e l)
+    rw [paritySign_add, paritySign_one] at h
     rw [stepPhase, stepPhase]
     linear_combination Complex.I ^ 2 * h - Complex.I_sq
   have hcomm (e f : E) (l : E → ZMod 2) : stepPhase s O e (l + Pi.single f 1) * stepPhase s O f l =
       stepPhase s O f (l + Pi.single e 1) * stepPhase s O e l := by
-    have h := congrArg z2Sign (stepExponent_comm s O e f l)
-    rw [z2Sign_add, z2Sign_add] at h
+    have h := congrArg paritySign (stepExponent_comm s O e f l)
+    rw [paritySign_add, paritySign_add] at h
     rw [stepPhase, stepPhase, stepPhase, stepPhase]
     linear_combination Complex.I ^ 2 * h
   obtain ⟨φ, hφ⟩ := exists_phase_of_cubeCocycle
@@ -374,19 +353,19 @@ theorem flow_backward_smul (e : E) {w : V} (p : Λ.Path (Λ.src e) w) :
 omit [Fintype V] [Fintype E] [DecidableEq V] [LinearOrder V] in
 theorem pathCoeff_forward_cons (e : E) {w : V} (p : Λ.Path (Λ.dst e) w) :
     O.pathCoeff (.forward e p) =
-      z2Sign ((p.linkList.flatMap O.xiLinks).count e : ℕ) * -Complex.I * O.pathCoeff p := by
+      paritySign ((p.linkList.flatMap O.xiLinks).count e : ℕ) * -Complex.I * O.pathCoeff p := by
   simp only [LinkOrder.pathCoeff, Lattice.Path.linkList_forward, listCrossings,
     Lattice.Path.length, Lattice.Path.backwardCount, Lattice.Path.steps_forward, pow_add, pow_one,
-    z2Sign_natCast, List.countP_cons, Bool.false_eq_true, ite_false, add_zero]
+    paritySign_natCast, List.countP_cons, Bool.false_eq_true, ite_false, add_zero]
   ring
 
 omit [Fintype V] [Fintype E] [DecidableEq V] [LinearOrder V] in
 theorem pathCoeff_backward_cons (e : E) {w : V} (p : Λ.Path (Λ.src e) w) :
     O.pathCoeff (.backward e p) =
-      z2Sign ((p.linkList.flatMap O.xiLinks).count e : ℕ) * Complex.I * O.pathCoeff p := by
+      paritySign ((p.linkList.flatMap O.xiLinks).count e : ℕ) * Complex.I * O.pathCoeff p := by
   simp only [LinkOrder.pathCoeff, Lattice.Path.linkList_backward, listCrossings,
     Lattice.Path.length, Lattice.Path.backwardCount, Lattice.Path.steps_backward, pow_add,
-    pow_one, z2Sign_natCast, List.countP_cons, ite_true]
+    pow_one, paritySign_natCast, List.countP_cons, ite_true]
   ring
 
 /-- **The change of the phase along a path**: the coefficient and the sign factor of the
@@ -394,7 +373,7 @@ transformed string, and a sign from the ordering of the vertices, trivial for a 
 theorem z2Phase_add_flow : ∀ {x y : V} (p : Λ.Path x y) (l : E → ZMod 2),
     z2Phase s O (l + fun e ↦ p.flow e • (1 : ZMod 2)) =
       O.pathCoeff p * linkSign (p.linkList.flatMap O.xiLinks) l *
-        z2Sign (1 + z2CumCharge Λ s l x + z2CumCharge Λ s l y + if x ≤ y then 1 else 0) *
+        paritySign (1 + z2CumCharge Λ s l x + z2CumCharge Λ s l y + if x ≤ y then 1 else 0) *
         z2Phase s O l
   | _, _, .nil v, l => by
     have h0 : (l + fun e ↦ (Lattice.Path.nil v : Λ.Path v v).flow e • (1 : ZMod 2)) = l := by
@@ -427,8 +406,8 @@ theorem z2Phase_add_flow : ∀ {x y : V} (p : Λ.Path x y) (l : E → ZMod 2),
           if (Λ.src e) ≤ y then 1 else 0) := by
       linear_combination hle + (z2CumCharge Λ s l (Λ.dst e) +
         (if Λ.dst e ≤ y then 1 else 0) + 1) * h2
-    have h := congrArg z2Sign hexp
-    simp only [z2Sign_add, z2Sign_one] at h ⊢
+    have h := congrArg paritySign hexp
+    simp only [paritySign_add, paritySign_one] at h ⊢
     linear_combination Complex.I * O.pathCoeff p * z2Phase s O l * h
   | _, y, .backward e p, l => by
     have hle := ite_le_add_ite_le (Λ.src e) (Λ.dst e)
@@ -452,8 +431,8 @@ theorem z2Phase_add_flow : ∀ {x y : V} (p : Λ.Path x y) (l : E → ZMod 2),
           if (Λ.dst e) ≤ y then 1 else 0) := by
       linear_combination (z2CumCharge Λ s l (Λ.src e) + (if Λ.dst e ≤ Λ.src e then 1 else 0) +
         (if Λ.src e ≤ y then 1 else 0) + 1) * h2
-    have h := congrArg z2Sign hexp
-    simp only [z2Sign_add, z2Sign_one] at h ⊢
+    have h := congrArg paritySign hexp
+    simp only [paritySign_add, paritySign_one] at h ⊢
     linear_combination Complex.I * O.pathCoeff p * z2Phase s O l * h
 
 end Phase

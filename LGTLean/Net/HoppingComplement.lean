@@ -22,6 +22,8 @@ open Matrix
 
 namespace ManyBody.Hopping
 
+open LGT (oddSign oddSign_xor oddSign_true)
+
 variable {V : Type*} [Fintype V] [DecidableEq V]
 
 variable {G : SimpleGraph V} {i j : V} {f : V → Bool}
@@ -39,7 +41,7 @@ omit [DecidableEq V] in
 /-- The sign for the square of signed complement. -/
 theorem phase_univ (f : V → Bool) :
     phase f Finset.univ = (-1 : ℝ) ^ (Finset.univ.filter fun i ↦ f i).card := by
-  simp [phase, sgn, ← Finset.prod_filter]
+  simp [phase, oddSign, ← Finset.prod_filter]
 
 /-- Commutation with the operator taking `e_S` to `phase f S • e_{Sᶜ}`. -/
 def Respects (f : V → Bool) (A : Matrix (Finset V) (Finset V) ℝ) : Prop :=
@@ -85,10 +87,10 @@ theorem phase_pair {S T : Finset V} (h : f i ≠ f j) (p : pairRot i j S T ≠ 0
   rw [← dressed_zero hij, dressed, Matrix.sub_apply, move, move] at p
   have aux {a b : V} (hab : f a ≠ f b) (ha : a ∈ S) (hb : b ∉ S)
       (e : T = insert b (S.erase a)) : phase f S * phase f T = -1 := by
-    have e₁ : phase f S = sgn (f a) * phase f (S.erase a) := by
+    have e₁ : phase f S = oddSign (f a) * phase f (S.erase a) := by
       simpa [ha] using phase_insert f (Finset.notMem_erase a S)
-    have e₂ : sgn (f a) * sgn (f b) = -1 := by
-      rw [← sgn_xor, show (f a ^^ f b) = true by grind, sgn_true]
+    have e₂ : oddSign (f a) * oddSign (f b) = -1 := by
+      rw [← oddSign_xor, show (f a ^^ f b) = true by grind, oddSign_true]
     rw [e₁, e, phase_insert _ (by grind), mul_mul_mul_comm, e₂, phase_sq, mul_one]
   split at p
   · exact aux h (by grind) (by grind) (by grind)

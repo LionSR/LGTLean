@@ -45,10 +45,10 @@ def IsLinkBasis.HasTorusChargeMinima (L D : ℕ) [NeZero L] (a : ℝ) (β : ℂ)
   let d := fun y : (Fin D → ZMod L) × Fin D → κ ↦ ∑ i, a * ev (y i)
   let F := invariantLinks b (hypercubicTorus L D)
   ∀ s, 0 < r s ∧ φ s ∈ F ∧ ‖φ s‖ = 1 ∧ ⟪Ω, φ s⟫_ℂ = 0 ∧
-    U (φ s) = (bandSign s : ℂ) • φ s ∧
+    U (φ s) = (oddSign s : ℂ) • φ s ∧
     (∀ y, (d y : ℂ) * φ s y + V (φ s) y = ((e + r s : ℝ) : ℂ) * φ s y) ∧
     IsLeast (IsIsolatedBand.excitationEnergies
-      (F ⊓ Module.End.eigenspace U.toLinearMap (bandSign s : ℂ)) d V Ω e) (r s) ∧
+      (F ⊓ Module.End.eigenspace U.toLinearMap (oddSign s : ℂ)) d V Ω e) (r s) ∧
     (r s ≤ r (!s) → hb.IsTorusMassPair L D a β (r s) e Ω (φ s))
 
 /-- A physical mass state with known charge determines that sector's
@@ -60,7 +60,7 @@ theorem IsLinkBasis.HasTorusChargeMinima.eq_of_isTorusMassPair
       ConfigL2 ((Fin D → ZMod L) × Fin D) κ}
     {r : Bool → ℝ} {φ : Bool → ConfigL2 ((Fin D → ZMod L) × Fin D) κ}
     (h : hb.HasTorusChargeMinima L D a β e Ω U r φ)
-    (hp : hb.IsTorusMassPair L D a β m e Ω w) {s : Bool} (hw : U w = (bandSign s : ℂ) • w) :
+    (hp : hb.IsTorusMassPair L D a β m e Ω w) {s : Bool} (hw : U w = (oddSign s : ℂ) • w) :
     r s = m := by
   obtain ⟨-, -, -, -, -, -, hmin, -⟩ := h s
   obtain ⟨-, hm, -, hn, ho, -, he, hmass⟩ := hp

@@ -48,13 +48,13 @@ private theorem near_error (M : ℕ) :
   linarith
 
 private theorem local_chain_le
-    {A D : Data G ℓ r → Set (Cell (2 * ℓ))}
+    {A D : Data G ℓ r → Set (TorusSite 3 (2 * ℓ))}
     (h : IsTwoPhase (law G ℓ r x w) A D spoiled)
     (hd : eventWeight (law G ℓ r x w) {ω | 3 * (2 * ℓ) ^ 3 ≤ 4 * Set.ncard (D ω)} ≤
       Real.exp (-((2 * ℓ : ℝ) ^ 2)))
     (hsize : 32 ≤ ℓ) (hM : M ≤ 2 * ℓ)
     (he : mixedBound (Fintype.card G) (2 * ℓ) (2 * ℓ / 32) ≤ Real.exp (-((2 * ℓ : ℕ) : ℝ) / 64))
-    (z : Cell (2 * ℓ)) (P : Set (Data G ℓ r))
+    (z : TorusSite 3 (2 * ℓ)) (P : Set (Data G ℓ r))
     (hp : ∀ ω : Data G ℓ r, jointWeight x w ω.1 ω.2.1 ω.2.2 ≠ 0 → ω ∈ P →
       z ∉ A ω ∧ ∃ z', Relation.ReflTransGen
         (fun u v ↦ u ∉ A ω ∧ v ∉ A ω ∧ ∃ t i j, InSquare t i j u ∧ InSquare t i j v) z z' ∧

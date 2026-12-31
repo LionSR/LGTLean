@@ -81,14 +81,14 @@ def funX (f : ZMod N → ℝ) (l : Link L) : Module.End ℂ (Wave L N) where
 
 /-- The operator `g(B_p)`: the sum of `g k` times the spectral projection
 `(1/N) ∑_a e^{-2πika/N} B_p^a`. -/
-noncomputable def funB (g : ZMod N → ℝ) (μ ν : Fin 3) (r : Site L) :
+noncomputable def funB (g : ZMod N → ℝ) (μ ν : Fin 3) (r : CubicCells.TorusVertex L) :
     Module.End ℂ (Wave L N) :=
   ∑ k, (g k : ℂ) • (N : ℂ)⁻¹ • ∑ a, ZMod.stdAddChar (-(k * a)) • translate (bd μ ν r a)
 
 variable (L) in
 /-- The Hamiltonian `∑_{l ⟂ p} f(X_l) g(B_p)`. -/
 noncomputable def hamiltonianFun (f g : ZMod N → ℝ) : Module.End ℂ (Wave L N) :=
-  open Classical in ∑ l : Link L, ∑ d : Fin 3, ∑ r : Site L,
+  open Classical in ∑ l : Link L, ∑ d : Fin 3, ∑ r : CubicCells.TorusVertex L,
     if Perp l (d + 1) (d + 2) r then funX f l * funB g (d + 1) (d + 2) r else 0
 
 variable (L) in
@@ -97,7 +97,8 @@ noncomputable def groundSpaceFun (f g : ZMod N → ℝ) : Submodule ℂ (Wave L 
   physical L N ⊓ LinearMap.ker (hamiltonianFun L f g)
 
 omit [∀ i, NeZero (L i)] in
-lemma funB_apply (g : ZMod N → ℝ) (μ ν : Fin 3) (r : Site L) (ψ : Wave L N) (σ : Conf L N) :
+lemma funB_apply (g : ZMod N → ℝ) (μ ν : Fin 3) (r : CubicCells.TorusVertex L) (ψ : Wave L N)
+    (σ : Conf L N) :
     funB g μ ν r ψ σ = ∑ k, g k *
       ((N : ℂ)⁻¹ * ∑ a, ZMod.stdAddChar (-(k * a)) * ψ (σ - bd μ ν r a)) := by
   simp only [funB, LinearMap.sum_apply, LinearMap.smul_apply, Finset.sum_apply, Pi.smul_apply,
@@ -114,7 +115,8 @@ lemma sum_char_mul (b : ZMod N) :
 
 omit [∀ i, NeZero (L i)] in
 /-- The kernel of `g(B_p)` in the electric basis. -/
-lemma funB_apply' (g : ZMod N → ℝ) (μ ν : Fin 3) (r : Site L) (ψ : Wave L N) (σ : Conf L N) :
+lemma funB_apply' (g : ZMod N → ℝ) (μ ν : Fin 3) (r : CubicCells.TorusVertex L) (ψ : Wave L N)
+    (σ : Conf L N) :
     funB g μ ν r ψ σ = (N : ℂ)⁻¹ * ∑ a, (∑ k, g k * ZMod.stdAddChar (-(k * a))) *
       ψ (σ - bd μ ν r a) := by
   rw [funB_apply]
@@ -130,7 +132,7 @@ lemma projX_eq (l : Link L) : (projX l : Module.End ℂ (Wave L N)) = funX offZe
   rw [offZero]; split_ifs <;> simp
 
 omit [∀ i, NeZero (L i)] in
-lemma projB_eq (μ ν : Fin 3) (r : Site L) :
+lemma projB_eq (μ ν : Fin 3) (r : CubicCells.TorusVertex L) :
     (projB μ ν r : Module.End ℂ (Wave L N)) = funB offZero μ ν r := by
   have hN : (N : ℂ) ≠ 0 := Nat.cast_ne_zero.2 (NeZero.ne N)
   refine LinearMap.ext fun ψ ↦ funext fun σ ↦ ?_
@@ -152,11 +154,11 @@ lemma hamiltonian_eq : hamiltonian L N = hamiltonianFun L offZero offZero := by
 /-! ### Positivity and comparison -/
 
 /-- The product of the spectral projections of `X_l` and `B_p`. -/
-noncomputable def jointProj (l : Link L) (p : Fin 3 × Site L) (j k : ZMod N) :
+noncomputable def jointProj (l : Link L) (p : Fin 3 × CubicCells.TorusVertex L) (j k : ZMod N) :
     Module.End ℂ (EuclideanSpace ℂ (Conf L N)) :=
   ind {σ | σ l = j} * specProj (bdHom N p) k
 
-lemma jointProj_isSymmetricProjection {l : Link L} {p : Fin 3 × Site L}
+lemma jointProj_isSymmetricProjection {l : Link L} {p : Fin 3 × CubicCells.TorusVertex L}
     (h : Perp l (p.1 + 1) (p.1 + 2) p.2) (j k : ZMod N) :
     (jointProj l p j k).IsSymmetricProjection := by
   classical
@@ -173,7 +175,8 @@ variable (L) in
 /-- `hamiltonianFun` on the Hilbert space, by the joint spectral projections. -/
 noncomputable def hamiltonianFunE (f g : ZMod N → ℝ) :
     Module.End ℂ (EuclideanSpace ℂ (Conf L N)) :=
-  open Classical in ∑ l : Link L, ∑ d : Fin 3, ∑ r : Site L, if Perp l (d + 1) (d + 2) r then
+  open Classical in ∑ l : Link L, ∑ d : Fin 3, ∑ r : CubicCells.TorusVertex L,
+      if Perp l (d + 1) (d + 2) r then
     ∑ j, ∑ k, ((f j * g k : ℝ) : ℂ) • jointProj l (d, r) j k else 0
 
 lemma hamiltonianFunE_apply (f g : ZMod N → ℝ) (ψ : EuclideanSpace ℂ (Conf L N)) :
@@ -196,7 +199,7 @@ lemma hamiltonianFunE_apply (f g : ZMod N → ℝ) (ψ : EuclideanSpace ℂ (Con
 /-- The energy as a sum of squares. -/
 lemma re_inner_hamiltonianFunE (f g : ZMod N → ℝ) (v : EuclideanSpace ℂ (Conf L N)) :
     open Classical in (⟪hamiltonianFunE L f g v, v⟫_ℂ).re =
-      ∑ l : Link L, ∑ d : Fin 3, ∑ r : Site L, if Perp l (d + 1) (d + 2) r then
+      ∑ l : Link L, ∑ d : Fin 3, ∑ r : CubicCells.TorusVertex L, if Perp l (d + 1) (d + 2) r then
         ∑ j, ∑ k, f j * g k * ‖jointProj l (d, r) j k v‖ ^ 2 else 0 := by
   classical
   simp only [hamiltonianFunE, LinearMap.sum_apply, sum_inner, Complex.re_sum]
@@ -366,7 +369,7 @@ noncomputable def clockX (l : Link L) : Module.End ℂ (Wave L N) :=
   1 - (2 : ℂ)⁻¹ • (opX l + opX l ^ (N - 1))
 
 /-- The operator `1 - (B_p + B_p†)/2`. -/
-noncomputable def clockB (μ ν : Fin 3) (r : Site L) : Module.End ℂ (Wave L N) :=
+noncomputable def clockB (μ ν : Fin 3) (r : CubicCells.TorusVertex L) : Module.End ℂ (Wave L N) :=
   1 - (2 : ℂ)⁻¹ • (opB μ ν r + opB μ ν r ^ (N - 1))
 
 variable (L N) in
@@ -374,7 +377,7 @@ variable (L N) in
 `Q = (1 - B)/2`, of arXiv:2512.04174, paragraph "Generalising to `ℤ_N` qudits", without the
 positive prefactor. -/
 noncomputable def clockHamiltonian : Module.End ℂ (Wave L N) :=
-  open Classical in ∑ l : Link L, ∑ d : Fin 3, ∑ r : Site L,
+  open Classical in ∑ l : Link L, ∑ d : Fin 3, ∑ r : CubicCells.TorusVertex L,
     if Perp l (d + 1) (d + 2) r then clockX l * clockB (d + 1) (d + 2) r else 0
 
 /-- The value `1 - cos (2πk/N)`. -/
@@ -397,7 +400,7 @@ lemma clockX_eq (l : Link L) : (clockX l : Module.End ℂ (Wave L N)) = funX clo
   rw [opX_pow_apply, cast_pred, clockWeight_eq, neg_one_mul]; ring
 
 omit [∀ i, NeZero (L i)] in
-lemma clockB_eq (μ ν : Fin 3) (r : Site L) :
+lemma clockB_eq (μ ν : Fin 3) (r : CubicCells.TorusVertex L) :
     (clockB μ ν r : Module.End ℂ (Wave L N)) = funB clockWeight μ ν r := by
   have hN : (N : ℂ) ≠ 0 := Nat.cast_ne_zero.2 (NeZero.ne N)
   refine LinearMap.ext fun ψ ↦ funext fun σ ↦ ?_

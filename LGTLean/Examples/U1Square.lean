@@ -43,16 +43,13 @@ open AbelianFlux
 
 variable {G : Type*} [Group G] (c : G →* ℂˣ) {L : ℕ} [NeZero L] (s : ZMod L × ZMod L → ℤ)
 
-/-- The plaquettes of the square torus, one at every vertex. -/
-def plaq (v : ZMod L × ZMod L) : Σ x : ZMod L × ZMod L, (squareTorus L).Path x x :=
-  ⟨v, squarePlaquette v⟩
-
 /-- The Hamiltonian of the `U(1)` theory with hard-core matter on the square torus: electric
 energy `κ l²`, mass coefficients `m`, hopping amplitude `t` in both directions, plaquette
 coupling `-β`. -/
 def hamiltonian (κ β t : ℂ) (m : ZMod L × ZMod L → ℂ) :
     Module.End ℂ (FluxMatter.StateSpace ℂ ℤ (ZMod L × ZMod L) ((ZMod L × ZMod L) × Bool)) :=
-  FluxMatter.hamiltonian (integerPairing c) 1 (integerPairing_one c) (squareTorus L) s plaq
+  FluxMatter.hamiltonian (integerPairing c) 1 (integerPairing_one c) (squareTorus L) s
+      (squareTorusPlaquettes L)
     (fun _ ↦ -β) (fun _ l ↦ κ * (l : ℂ) ^ 2) m (fun _ ↦ t) (fun _ ↦ t)
 
 /-- **The Hamiltonian is gauge invariant.** -/
@@ -68,7 +65,8 @@ lines 299–400. -/
 theorem hamiltonian_comp_embedFlux [Fact (1 < L)] (κ β t : ℂ) (m : ZMod L × ZMod L → ℂ) :
     hamiltonian c s κ β t m ∘ₗ FluxMatter.embedFlux ℂ (squareTorus L) s =
       FluxMatter.embedFlux ℂ (squareTorus L) s ∘ₗ
-        FluxMatter.fluxHamiltonian torus_src_ne_dst plaq (fun _ ↦ -β) (fun _ l ↦ κ * (l : ℂ) ^ 2) m
+        FluxMatter.fluxHamiltonian torus_src_ne_dst (squareTorusPlaquettes L) (fun _ ↦
+            -β) (fun _ l ↦ κ * (l : ℂ) ^ 2) m
           (fun _ ↦ t) (fun _ ↦ t) :=
   FluxMatter.hamiltonian_comp_embedFlux c torus_src_ne_dst _ _ _ m _ _
 

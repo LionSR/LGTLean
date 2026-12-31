@@ -60,7 +60,7 @@ theorem isSignVariable_signFun :
     rw [RepFunctions.mul_apply, RepFunctions.mul_apply, signFun_apply, signFun_apply,
       ← mul_assoc]
     congr 1
-    rw [Prod.snd_mul, Prod.snd_inv, Units.val_mul, Int.cast_mul, sign_inv]
+    rw [Prod.snd_mul, Prod.snd_inv, Units.val_mul, Int.cast_mul, Int.units_inv_eq_self]
   right e x := by
     refine conjAlgEquiv_eq_of_mul_eq (LinearMap.ext fun f ↦ RepFunctions.ext fun y ↦ ?_)
     change (signFun h * f).val (y * x) =

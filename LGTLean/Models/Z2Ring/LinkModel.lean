@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Models.Z2Ring.Spectrum
+import LGTLean.Net.Elementary
 import LGTLean.Net.RankOneLie
 import Mathlib.Analysis.Complex.Order
 
@@ -43,12 +44,6 @@ abbrev LinkState : Type := (Fin N → Bool) → ℂ
 
 variable {N}
 
-/-- The sign of a link as a number. -/
-def sgn (b : Bool) : ℂ := if b then 1 else -1
-
-/-- The configuration with the sign of the link `n` flipped. -/
-def flipAt (n : Fin N) (x : Fin N → Bool) : Fin N → Bool := Function.update x n (!x n)
-
 /-- A diagonal operator. -/
 def diag (h : (Fin N → Bool) → ℂ) : End ℂ (LinkState N) where
   toFun f x := h x * f x
@@ -69,10 +64,10 @@ def flips (p : Fin N → (Fin N → Bool) → Prop) [∀ n x, Decidable (p n x)]
 variable [NeZero N]
 
 /-- The gauge term of the links in `A`. -/
-def gaugeTerm (A : Finset (Fin N)) : End ℂ (LinkState N) := diag fun x ↦ ∑ n ∈ A, sgn (x n)
+def gaugeTerm (A : Finset (Fin N)) : End ℂ (LinkState N) := diag fun x ↦ ∑ n ∈ A, complexSign (x n)
 
 /-- The mass of a configuration. -/
-def massValue (x : Fin N → Bool) : ℂ := ∑ n : Fin N, sgn (x n) * sgn (x (n + 1))
+def massValue (x : Fin N → Bool) : ℂ := ∑ n : Fin N, complexSign (x n) * complexSign (x (n + 1))
 
 /-- The mass term. -/
 def massTerm : End ℂ (LinkState N) := diag massValue
@@ -87,45 +82,35 @@ def raise (b : Bool) : End ℂ (LinkState N) :=
   flips fun n x ↦ x n = true ∧ x (n - 1) = b ∧ x (n + 1) = b
 
 omit [NeZero N] in
-theorem flipAt_same (n : Fin N) (x : Fin N → Bool) : flipAt n x n = !x n := by
-  simp [flipAt]
-
-omit [NeZero N] in
-theorem flipAt_ne {n m : Fin N} (h : m ≠ n) (x : Fin N → Bool) : flipAt n x m = x m := by
-  simp [flipAt, h]
-
-omit [NeZero N] in
 theorem sum_flipAt (n : Fin N) (x : Fin N → Bool) :
-    ∑ m, sgn (flipAt n x m) = ∑ m, sgn (x m) - 2 * sgn (x n) := by
+    ∑ m, complexSign (flipAt n x m) = ∑ m, complexSign (x m) - 2 * complexSign (x n) := by
   rw [← Finset.add_sum_erase _ _ (Finset.mem_univ n),
-    ← Finset.add_sum_erase Finset.univ (fun m ↦ sgn (x m)) (Finset.mem_univ n), flipAt_same,
+    ← Finset.add_sum_erase Finset.univ (fun m ↦ complexSign (x m)) (Finset.mem_univ n), flipAt_same,
     Finset.sum_congr rfl fun m hm ↦ by rw [flipAt_ne (Finset.ne_of_mem_erase hm)]]
-  cases x n <;> simp [sgn] <;> ring
-
-omit [NeZero N] in
-theorem sgn_not (b : Bool) : sgn (!b) = -sgn b := by
-  cases b <;> simp [sgn]
+  cases x n <;> simp [complexSign] <;> ring
 
 theorem massValue_flipAt (h2N : 2 ≤ N) (n : Fin N) (x : Fin N → Bool) :
     massValue (flipAt n x) =
-      massValue x - 2 * sgn (x n) * (sgn (x (n - 1)) + sgn (x (n + 1))) := by
+      massValue x -
+        2 * complexSign (x n) * (complexSign (x (n - 1)) + complexSign (x (n + 1))) := by
   have h1 : n + 1 ≠ n := (val_ne_add_one (by lia) n).symm
   have h2 : n - 1 ≠ n := fun h ↦ h1 (by nth_rw 1 [← h]; exact sub_add_cancel n 1)
-  have hv : ∀ y : Fin N → Bool, massValue y = sgn (y n) * sgn (y (n + 1)) +
-      (sgn (y (n - 1)) * sgn (y n) +
-        ∑ m ∈ (Finset.univ.erase n).erase (n - 1), sgn (y m) * sgn (y (m + 1))) := by
+  have hv : ∀ y : Fin N → Bool, massValue y = complexSign (y n) * complexSign (y (n + 1)) +
+      (complexSign (y (n - 1)) * complexSign (y n) +
+        ∑ m ∈ (Finset.univ.erase n).erase (n - 1),
+          complexSign (y m) * complexSign (y (m + 1))) := by
     intro y
     rw [massValue, ← Finset.add_sum_erase _ _ (Finset.mem_univ n), ← Finset.add_sum_erase
       (Finset.univ.erase n) _ (Finset.mem_erase.2 ⟨h2, Finset.mem_univ (n - 1)⟩), sub_add_cancel]
   rw [hv, hv x, flipAt_same, flipAt_ne h1, flipAt_ne h2]
   have h4 : ∑ m ∈ (Finset.univ.erase n).erase (n - 1),
-      sgn (flipAt n x m) * sgn (flipAt n x (m + 1)) =
-      ∑ m ∈ (Finset.univ.erase n).erase (n - 1), sgn (x m) * sgn (x (m + 1)) := by
+      complexSign (flipAt n x m) * complexSign (flipAt n x (m + 1)) =
+      ∑ m ∈ (Finset.univ.erase n).erase (n - 1), complexSign (x m) * complexSign (x (m + 1)) := by
     refine Finset.sum_congr rfl fun m hm ↦ ?_
     have h5 := Finset.mem_erase.1 hm
     have h6 := Finset.mem_erase.1 h5.2
     rw [flipAt_ne h6.1, flipAt_ne fun h ↦ h5.1 (eq_sub_of_add_eq h)]
-  rw [h4, sgn_not]
+  rw [h4, complexSign_not]
   ring
 
 /-! ### Commutators -/
@@ -155,18 +140,18 @@ theorem lie_gauge_raise (b : Bool) :
   refine Finset.sum_congr rfl fun n _ ↦ ?_
   split_ifs with h
   · rw [sum_flipAt, h.1]
-    simp [sgn]
+    simp [complexSign]
   · simp
 
 theorem lie_mass_raise (h2 : 2 ≤ N) (b : Bool) :
-    ⁅massTerm (N := N), raise (N := N) b⁆ = (4 * sgn b) • raise b := by
+    ⁅massTerm (N := N), raise (N := N) b⁆ = (4 * complexSign b) • raise b := by
   refine LinearMap.ext fun f ↦ funext fun x ↦ ?_
   rw [massTerm, raise, lie_diag_flips]
   rw [LinearMap.smul_apply, Pi.smul_apply, smul_eq_mul, flips_apply, Finset.mul_sum]
   refine Finset.sum_congr rfl fun n _ ↦ ?_
   split_ifs with h
   · rw [massValue_flipAt h2, h.1, h.2.1, h.2.2]
-    simp only [sgn, ite_true]
+    simp only [complexSign, ite_true]
     ring
   · simp
 
@@ -190,10 +175,10 @@ theorem raise_mem (h2 : 2 ≤ N) (hT : hopTerm Finset.univ ∈ 𝔨) (hG : gauge
     refine Finset.sum_congr rfl fun n _ ↦ ?_
     rw [sum_flipAt]
     cases h4 : x n <;> cases h5 : x (n - 1) <;> cases h6 : x (n + 1) <;>
-      simp [sgn, h4, h5, h6] <;> ring
+      simp [complexSign, h4, h5, h6] <;> ring
   have h3 := 𝔨.lie_mem hM h1
   rw [lie_add, lie_mass_raise h2, lie_mass_raise h2] at h3
-  simp only [sgn, ite_true, Bool.false_eq_true, ite_false] at h3
+  simp only [complexSign, ite_true, Bool.false_eq_true, ite_false] at h3
   cases b
   · have h := 𝔨.smul_mem (1 / 2) (𝔨.sub_mem h1 (𝔨.smul_mem (1 / 4) h3))
     convert h using 1
@@ -205,43 +190,45 @@ theorem raise_mem (h2 : 2 ≤ N) (hT : hopTerm Finset.univ ∈ 𝔨) (hG : gauge
 /-! ### Configurations with extreme values -/
 
 omit [NeZero N] in
-theorem one_sub_sgn_nonneg (b : Bool) : (0 : ℂ) ≤ 1 - sgn b := by
-  cases b <;> simp [sgn]; norm_num
+theorem one_sub_complexSign_nonneg (b : Bool) : (0 : ℂ) ≤ 1 - complexSign b := by
+  cases b <;> simp [complexSign]; norm_num
 
 omit [NeZero N] in
-theorem eq_true_of_sum {x : Fin N → Bool} (h : ∑ n, sgn (x n) = N) : x = fun _ ↦ true := by
-  have h1 : ∑ n, (1 - sgn (x n)) = 0 := by simp [Finset.sum_sub_distrib, h]
-  have h2 := (Finset.sum_eq_zero_iff_of_nonneg fun n _ ↦ one_sub_sgn_nonneg (x n)).1 h1
+theorem eq_true_of_sum {x : Fin N → Bool} (h : ∑ n, complexSign (x n) = N) : x = fun _ ↦ true := by
+  have h1 : ∑ n, (1 - complexSign (x n)) = 0 := by simp [Finset.sum_sub_distrib, h]
+  have h2 := (Finset.sum_eq_zero_iff_of_nonneg fun n _ ↦ one_sub_complexSign_nonneg (x n)).1 h1
   funext n
   have h3 := h2 n (Finset.mem_univ n)
   cases h4 : x n
   · rw [h4] at h3
-    norm_num [sgn] at h3
+    norm_num [complexSign] at h3
   · rfl
 
 omit [NeZero N] in
 theorem eq_const_of_gauge_sub {x y : Fin N → Bool}
-    (h : ∑ n, sgn (x n) - ∑ n, sgn (y n) = 2 * N) : (x = fun _ ↦ true) ∧ y = fun _ ↦ false := by
-  have h1 : ∑ n, ((1 - sgn (x n)) + (1 - sgn (!y n))) = 0 := by
-    simp only [sgn_not, Finset.sum_add_distrib, Finset.sum_sub_distrib, Finset.sum_neg_distrib,
+    (h : ∑ n, complexSign (x n) - ∑ n, complexSign (y n) = 2 * N) : (x = fun _ ↦ true) ∧ y = fun _ ↦
+        false := by
+  have h1 : ∑ n, ((1 - complexSign (x n)) + (1 - complexSign (!y n))) = 0 := by
+    simp only [complexSign_not, Finset.sum_add_distrib, Finset.sum_sub_distrib,
+        Finset.sum_neg_distrib,
       Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, mul_one]
     linear_combination -h
   have h2 := (Finset.sum_eq_zero_iff_of_nonneg fun n _ ↦
-    add_nonneg (one_sub_sgn_nonneg (x n)) (one_sub_sgn_nonneg (!y n))).1 h1
+    add_nonneg (one_sub_complexSign_nonneg (x n)) (one_sub_complexSign_nonneg (!y n))).1 h1
   constructor <;> funext n <;> have h3 := h2 n (Finset.mem_univ n) <;>
-    cases h4 : x n <;> cases h5 : y n <;> rw [h4, h5] at h3 <;> norm_num [sgn] at h3
+    cases h4 : x n <;> cases h5 : y n <;> rw [h4, h5] at h3 <;> norm_num [complexSign] at h3
 
 theorem eq_const_of_mass {x : Fin N → Bool} (h : massValue x = N) : ∀ n, x n = x 0 := by
-  have h1 : ∑ n, (1 - sgn (x n) * sgn (x (n + 1))) = 0 := by
+  have h1 : ∑ n, (1 - complexSign (x n) * complexSign (x (n + 1))) = 0 := by
     rw [Finset.sum_sub_distrib]
     change _ - massValue x = 0
     simp [h]
   have h2 := (Finset.sum_eq_zero_iff_of_nonneg fun n _ ↦ by
-    cases x n <;> cases x (n + 1) <;> simp [sgn] <;> norm_num).1 h1
+    cases x n <;> cases x (n + 1) <;> simp [complexSign] <;> norm_num).1 h1
   have h3 : ∀ n, x (n + 1) = x n := fun n ↦ by
     have h4 := h2 n (Finset.mem_univ n)
     cases h5 : x n <;> cases h6 : x (n + 1) <;> rw [h5, h6] at h4 <;>
-      norm_num [sgn] at h4
+      norm_num [complexSign] at h4
   have h4 : ∀ k : ℕ, ∀ hk : k < N, x ⟨k, hk⟩ = x 0 := by
     intro k
     induction k with
@@ -290,14 +277,14 @@ theorem gauge_const : gaugeTerm Finset.univ (const (N := N) false) =
   funext x
   rw [gaugeTerm, diag_apply, const, Pi.smul_apply, smul_eq_mul]
   by_cases h : x = fun _ ↦ false
-  · subst h; simp [sgn]
+  · subst h; simp [complexSign]
   · simp [h]
 
 theorem mass_const : massTerm (const (N := N) false) = (N : ℂ) • const (N := N) false := by
   funext x
   rw [massTerm, diag_apply, const, Pi.smul_apply, smul_eq_mul]
   by_cases h : x = fun _ ↦ false
-  · subst h; simp [massValue, sgn]
+  · subst h; simp [massValue, complexSign]
   · simp [h]
 
 theorem gauge_ladder (j : ℕ) : gaugeTerm Finset.univ (ladder (N := N) j) =
@@ -318,12 +305,12 @@ theorem mass_ladder (h2 : 2 ≤ N) (j : ℕ) : massTerm (ladder (N := N) j) =
   | zero =>
     rw [ladder, shift_eigen (lie_mass_raise h2 false) mass_const]
     congr 1
-    simp [sgn]
+    simp [complexSign]
     ring
   | succ j ih =>
     rw [ladder, shift_eigen (lie_mass_raise h2 true) (shift_eigen (lie_mass_raise h2 false) ih)]
     congr 1
-    simp [sgn]
+    simp [complexSign]
 
 /-- **Only the full ladder survives**: `u (u d)^j d |-⋯-⟩ = 0` for `j + 1 < N / 2`, since this
 state has the mass `N`, so all signs are equal. -/
@@ -338,20 +325,20 @@ theorem raise_ladder (h2 : 2 ≤ N) {j : ℕ} (hj : 2 * (j + 1) < N) :
   have hx : v x ≠ 0 := hx
   have e1 := mul_right_cancel₀ hx (congrFun h1 x)
   have e2 := mul_right_cancel₀ hx (congrFun h3 x)
-  have e3 := eq_const_of_mass (x := x) (by rw [e1]; simp [sgn])
+  have e3 := eq_const_of_mass (x := x) (by rw [e1]; simp [complexSign])
   simp only [e3] at e2
   rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul] at e2
   cases h4 : x 0
   · rw [h4] at e2
     have e4 : ((4 * (j + 1) : ℕ) : ℂ) = 0 := by
       push_cast
-      simp only [sgn, Bool.false_eq_true, ite_false] at e2
+      simp only [complexSign, Bool.false_eq_true, ite_false] at e2
       linear_combination -e2
     exact absurd (Nat.cast_eq_zero.1 e4) (by lia)
   · rw [h4] at e2
     have e4 : ((4 * (j + 1) : ℕ) : ℂ) = ((2 * N : ℕ) : ℂ) := by
       push_cast
-      simp only [sgn, ite_true] at e2
+      simp only [complexSign, ite_true] at e2
       linear_combination -e2
     have := Nat.cast_injective e4
     lia
@@ -537,7 +524,7 @@ theorem exists_lie_nested (hN : Even N) (h2 : 2 ≤ N) : ∃ r : ℂ, r ≠ 0 �
     intro x y hxy
     refine eq_const_of_gauge_sub ?_
     have h1 : gaugeTerm Finset.univ (Pi.single y 1 : LinkState N) =
-        (∑ n, sgn (y n)) • (Pi.single y 1 : LinkState N) := by
+        (∑ n, complexSign (y n)) • (Pi.single y 1 : LinkState N) := by
       funext z
       rw [gaugeTerm, diag_apply, Pi.smul_apply, smul_eq_mul]
       by_cases h : z = y
@@ -644,13 +631,13 @@ theorem ket_mem (hN : Even N) (h2 : 2 ≤ N) (hT : hopTerm Finset.univ ∈ 𝔨)
           exact 𝔨.neg_mem hG
         refine LinearMap.ext fun f ↦ funext fun x ↦ ?_
         rw [hc, LinearMap.neg_apply, Pi.neg_apply, gaugeTerm, diag_apply, diag_apply, swap_apply]
-        simp [sgn_not]
+        simp [complexSign_not]
       · change c massTerm ∈ 𝔨
         suffices h : c (massTerm (N := N)) = massTerm (N := N) by
           rwa [h]
         refine LinearMap.ext fun f ↦ funext fun x ↦ ?_
         rw [hc, massTerm, diag_apply, diag_apply, swap_apply]
-        simp [sgn_not, massValue]
+        simp [complexSign_not, massValue]
     have h0 : ket (const (N := N) false) (amp (N := N) true) =
         c (ket (const (N := N) true) (amp (N := N) false)) := by
       refine LinearMap.ext fun f ↦ funext fun x ↦ ?_

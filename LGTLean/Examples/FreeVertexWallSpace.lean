@@ -255,8 +255,6 @@ end Symmetry
 
 /-! ### The balanced pair -/
 
-theorem abs_fillSign (a : Bool) : |boolSign a| = 1 := by cases a <;> simp [boolSign]
-
 variable (Λ s) in
 /-- The functions of the cells and of the stars: `± 1` for a vertex of `A` that is not empty or
 empty, and `n_z - 1`. -/
@@ -358,7 +356,7 @@ theorem IsWallRing.isLocallyBalanced (hσ : MatterLattice.IsLatticeSymmetry Λ p
       refine Eq.trans (map_zero (patternCut _ _ X)) ?_
       simp
   have hdmem : ∀ v x, |boolSign (isOff (n := n) (κ := κ) (E := E) (V := V) false x v)| ≤ 1 :=
-    fun v x ↦ (abs_fillSign _).le
+    fun v x ↦ (abs_boolSign _).le
   exact
     { energy_zero := fun X hXc _ a i hi ↦ hR.energy_alternatingState hm (hν X hXc) a i hi
       eq_or_eq := fun X hXc hX x hx ↦

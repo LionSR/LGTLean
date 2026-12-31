@@ -6,6 +6,7 @@ Authors: LGTLean contributors
 import LGTLean.Models.MirrorFermion.Determinant
 import Mathlib.LinearAlgebra.Matrix.Block
 import Mathlib.LinearAlgebra.Matrix.Kronecker
+import QICLean.Algebra.SpinCover.Basic
 
 /-!
 # Mirror fermions coupled to an `SO(6)` vector spin field: the determinant is nonnegative
@@ -77,26 +78,17 @@ theorem exists_det_eq_ofReal_of_conj {n : Type*} [Fintype n] [DecidableEq n] {R 
 
 /-! ### The matrices of flavour -/
 
-/-- The Pauli matrices. -/
-def sigma1 : Matrix (Fin 2) (Fin 2) ℂ := !![0, 1; 1, 0]
-
-/-- See `LGT.MirrorFermion.sigma1`. -/
-def sigma2 : Matrix (Fin 2) (Fin 2) ℂ := !![0, -Complex.I; Complex.I, 0]
-
-/-- See `LGT.MirrorFermion.sigma1`. -/
-def sigma3 : Matrix (Fin 2) (Fin 2) ℂ := !![1, 0; 0, -1]
-
 /-- The index of the four components with `Γ⁷ = 1`. -/
 abbrev Flavour : Type := Fin 2 × Fin 2
 
 /-- The five matrices `g_j`: `Γ^j = g_j ⊗ σ₁` for `j = 1, …, 5` and `Γ⁶ = 1 ⊗ σ₂` in the
 representation of the source, `Γ^a = C⁻¹ T^a`. -/
 def gammaFive : Fin 5 → Matrix Flavour Flavour ℂ
-  | 0 => sigma1 ⊗ₖ sigma1
-  | 1 => sigma2 ⊗ₖ sigma1
-  | 2 => sigma3 ⊗ₖ sigma1
-  | 3 => 1 ⊗ₖ sigma2
-  | 4 => 1 ⊗ₖ sigma3
+  | 0 => SpinCover.pauli 0 ⊗ₖ (SpinCover.pauli 0)
+  | 1 => SpinCover.pauli 1 ⊗ₖ (SpinCover.pauli 0)
+  | 2 => SpinCover.pauli 2 ⊗ₖ (SpinCover.pauli 0)
+  | 3 => 1 ⊗ₖ (SpinCover.pauli 1)
+  | 4 => 1 ⊗ₖ (SpinCover.pauli 2)
 
 /-- The combination `c - i ∑_j t_j g_j`. -/
 def spinor (c : ℝ) (t : Fin 5 → ℝ) : Matrix Flavour Flavour ℂ :=
@@ -104,7 +96,7 @@ def spinor (c : ℝ) (t : Fin 5 → ℝ) : Matrix Flavour Flavour ℂ :=
 
 /-- The matrices `Γ^1, …, Γ^6` of the source on eight components, the last index being `Γ⁷`. -/
 def gammaSix : Fin 6 → Matrix (Flavour × Fin 2) (Flavour × Fin 2) ℂ :=
-  Fin.snoc (fun j ↦ gammaFive j ⊗ₖ sigma1) (1 ⊗ₖ sigma2)
+  Fin.snoc (fun j ↦ gammaFive j ⊗ₖ (SpinCover.pauli 0)) (1 ⊗ₖ (SpinCover.pauli 1))
 
 /-- **The block of `i Γ⁶ Γ^a E^a` on the components with `Γ⁷ = 1`** is
 `i (E⁶ - i ∑_j E^j g_j)`. -/
@@ -118,13 +110,13 @@ theorem gammaSix_block (E : Fin 6 → ℝ) :
       simp only [gammaSix, Fin.snoc_last, Fin.snoc_castSucc]
       rw [← mul_kronecker_mul, Matrix.one_mul]
       ext f f'
-      simp [sigma1, sigma2, mul_comm]
+      simp [SpinCover.pauli_zero, SpinCover.pauli_one, mul_comm]
   have h2 : (gammaSix (Fin.last 5) * gammaSix (Fin.last 5)).submatrix
       (fun f : Flavour ↦ (f, (0 : Fin 2))) (fun f ↦ (f, 0)) = 1 := by
     simp only [gammaSix, Fin.snoc_last]
     rw [← mul_kronecker_mul, Matrix.one_mul]
     ext f f'
-    simp [sigma2, Matrix.one_apply]
+    simp [SpinCover.pauli_one, Matrix.one_apply]
   rw [Fin.sum_univ_castSucc, Matrix.mul_add, Finset.mul_sum, spinor, ← h2]
   have h3 : ∀ j : Fin 5,
       (gammaSix (Fin.last 5) * (E j.castSucc : ℂ) • gammaSix j.castSucc).submatrix
@@ -145,9 +137,11 @@ theorem gammaSix_block (E : Fin 6 → ℝ) :
 /-! ### The Clifford relations -/
 
 theorem spinor_apply (c : ℝ) (t : Fin 5 → ℝ) : spinor c t =
-    (c : ℂ) • 1 - Complex.I • ((t 0 : ℂ) • (sigma1 ⊗ₖ sigma1) + (t 1 : ℂ) • (sigma2 ⊗ₖ sigma1) +
-      (t 2 : ℂ) • (sigma3 ⊗ₖ sigma1) + (t 3 : ℂ) • (1 ⊗ₖ sigma2) +
-        (t 4 : ℂ) • (1 ⊗ₖ sigma3)) := by
+    (c : ℂ) • 1 - Complex.I • ((t 0 : ℂ) • (SpinCover.pauli 0 ⊗ₖ (SpinCover.pauli 0))
+        + (t 1 : ℂ) • (SpinCover.pauli 1 ⊗ₖ (SpinCover.pauli 0)) +
+      (t 2 : ℂ) • (SpinCover.pauli 2 ⊗ₖ (SpinCover.pauli 0))
+          + (t 3 : ℂ) • (1 ⊗ₖ (SpinCover.pauli 1)) +
+        (t 4 : ℂ) • (1 ⊗ₖ (SpinCover.pauli 2))) := by
   rw [spinor, Fin.sum_univ_five]
   rfl
 
@@ -158,14 +152,15 @@ theorem spinor_mul (c c' : ℝ) (t t' : Fin 5 → ℝ) (r : ℝ) (ht : t' = r �
   rw [spinor_apply, spinor_apply, spinor_apply, Fin.sum_univ_five]
   ext ⟨a, b⟩ ⟨a', b'⟩
   fin_cases a <;> fin_cases b <;> fin_cases a' <;> fin_cases b' <;>
-    simp [Matrix.mul_apply, Fintype.sum_prod_type, sigma1, sigma2, sigma3, Matrix.one_apply] <;>
+    simp [Matrix.mul_apply, Fintype.sum_prod_type, SpinCover.pauli_zero, SpinCover.pauli_one,
+        SpinCover.pauli_two, Matrix.one_apply] <;>
     ring_nf <;> simp only [Complex.I_sq, Complex.I_pow_four] <;> ring
 
 theorem spinor_conjTranspose (c : ℝ) (t : Fin 5 → ℝ) : (spinor c t)ᴴ = spinor c (-t) := by
   rw [spinor_apply, spinor_apply]
   ext ⟨a, b⟩ ⟨a', b'⟩
   fin_cases a <;> fin_cases b <;> fin_cases a' <;> fin_cases b' <;>
-    simp [sigma1, sigma2, sigma3] <;> ring
+    simp [SpinCover.pauli_zero, SpinCover.pauli_one, SpinCover.pauli_two] <;> ring
 
 theorem det_spinor (c : ℝ) (t : Fin 5 → ℝ) (h : c ^ 2 + ∑ j, t j ^ 2 = 1) :
     (spinor c t).det = 1 := by
@@ -185,7 +180,8 @@ theorem det_spinor (c : ℝ) (t : Fin 5 → ℝ) (h : c ^ 2 + ∑ j, t j ^ 2 = 1
     rw [spinor_apply]
     ext i j
     fin_cases i <;> fin_cases j <;>
-      simp [finProdFinEquiv, Fin.divNat, Fin.modNat, sigma1, sigma2, sigma3] <;>
+      simp [finProdFinEquiv, Fin.divNat, Fin.modNat, SpinCover.pauli_zero, SpinCover.pauli_one,
+          SpinCover.pauli_two] <;>
       ring
   rw [← det_submatrix_equiv_self finProdFinEquiv.symm, h2]
   simp only [det_succ_row_zero, Fin.sum_univ_succ, det_unique]
@@ -201,21 +197,22 @@ theorem det_spinor (c : ℝ) (t : Fin 5 → ℝ) (h : c ^ 2 + ∑ j, t j ^ 2 = 1
 
 /-- The charge conjugation `σ₂ ⊗ σ₃` of flavour. -/
 def flavourConj : Matrix Flavour Flavour ℂ :=
-  sigma2 ⊗ₖ sigma3
+  SpinCover.pauli 1 ⊗ₖ (SpinCover.pauli 2)
 
 theorem flavourConj_mul_map (c : ℝ) (t : Fin 5 → ℝ) :
     flavourConj * (spinor c t).map conj = (spinor c t)ᴴ * flavourConj := by
   rw [spinor_conjTranspose, spinor_apply, spinor_apply, flavourConj]
   ext ⟨a, b⟩ ⟨a', b'⟩
   fin_cases a <;> fin_cases b <;> fin_cases a' <;> fin_cases b' <;>
-    simp [Matrix.mul_apply, Fintype.sum_prod_type, sigma1, sigma2, sigma3, Matrix.one_apply] <;>
+    simp [Matrix.mul_apply, Fintype.sum_prod_type, SpinCover.pauli_zero, SpinCover.pauli_one,
+        SpinCover.pauli_two, Matrix.one_apply] <;>
     ring
 
 theorem flavourConj_mul_conj : flavourConj * flavourConj.map conj = -1 := by
   rw [flavourConj]
   ext ⟨a, b⟩ ⟨a', b'⟩
   fin_cases a <;> fin_cases b <;> fin_cases a' <;> fin_cases b' <;>
-    simp [Matrix.mul_apply, Fintype.sum_prod_type, sigma2, sigma3]
+    simp [Matrix.mul_apply, Fintype.sum_prod_type, SpinCover.pauli_one, SpinCover.pauli_two]
 
 /-- **The square root**: every unit vector of `ℝ⁶` gives a square of a matrix of the same kind. -/
 theorem exists_spinor_sq (E : Fin 6 → ℝ) (hE : ∑ a, E a ^ 2 = 1) :
@@ -276,11 +273,11 @@ def vectorSpinMatrix (u : Matrix (S × Fin 2) m ℂ) (E : S → Fin 6 → ℝ) :
 
 /-- The spin matrix `σ₁` at every site. -/
 def spinFlip (S : Type*) [DecidableEq S] : Matrix (S × Fin 2) (S × Fin 2) ℂ :=
-  (1 : Matrix S S ℂ) ⊗ₖ sigma1
+  (1 : Matrix S S ℂ) ⊗ₖ (SpinCover.pauli 0)
 
 omit [Fintype S] in
 theorem spinFlip_apply (y y' : S × Fin 2) :
-    spinFlip S y y' = if y.1 = y'.1 then sigma1 y.2 y'.2 else 0 := by
+    spinFlip S y y' = if y.1 = y'.1 then SpinCover.pauli 0 y.2 y'.2 else 0 := by
   rw [spinFlip, kroneckerMap_apply, Matrix.one_apply]
   split_ifs <;> simp
 
@@ -291,14 +288,12 @@ theorem spinFlip_map : (spinFlip S).map conj = spinFlip S := by
   split_ifs
   · generalize y.2 = a
     generalize y'.2 = b
-    fin_cases a <;> fin_cases b <;> simp [sigma1]
+    fin_cases a <;> fin_cases b <;> simp [SpinCover.pauli_zero]
   · simp
 
 theorem spinFlip_mul_self : spinFlip S * spinFlip S = 1 := by
   rw [spinFlip, ← mul_kronecker_mul, Matrix.one_mul]
-  have : sigma1 * sigma1 = 1 := by
-    ext a b
-    fin_cases a <;> fin_cases b <;> simp [sigma1]
+  have : SpinCover.pauli 0 * SpinCover.pauli 0 = 1 := SpinCover.pauli_mul_eq 0 0
   rw [this, one_kronecker_one]
 
 /-- The compression of the square of a matrix `W` of determinant `1` with `W W† = 1`. -/

@@ -51,11 +51,6 @@ section Sign
 
 variable {X : Type*}
 
-theorem sign_ne_zero' (a : ZMod 2) : sign a ≠ 0 := fun h ↦ by
-  have h1 := norm_sign a
-  rw [h, norm_zero] at h1
-  exact zero_ne_one h1
-
 theorem abs_neg_one_pow_val (a : ZMod 2) : |(-1 : ℝ) ^ a.val| ≤ 1 := by simp
 
 /-- The multiplication by the sign `(-1)^{a(x)}` on `ℓ²(X)`. -/
@@ -63,19 +58,19 @@ def signOp (a : X → ZMod 2) : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ) :=
   mulOp (fun x ↦ (-1 : ℝ) ^ (a x).val) 1 fun _ ↦ abs_neg_one_pow_val _
 
 theorem signOp_apply (a : X → ZMod 2) (ψ : ℓ²(X, ℂ)) (x : X) :
-    signOp a ψ x = sign (a x) * ψ x := by
-  rw [signOp, mulOp_apply, sign]
+    signOp a ψ x = paritySign (a x) * ψ x := by
+  rw [signOp, mulOp_apply, paritySign_eq_neg_one_pow]
   push_cast
   rfl
 
 theorem signOp_mul (a a' : X → ZMod 2) : signOp a * signOp a' = signOp (a + a') := by
   refine ContinuousLinearMap.ext fun ψ ↦ lp.ext (funext fun x ↦ ?_)
   change signOp a (signOp a' ψ) x = _
-  rw [signOp_apply, signOp_apply, signOp_apply, Pi.add_apply, sign_add, mul_assoc]
+  rw [signOp_apply, signOp_apply, signOp_apply, Pi.add_apply, paritySign_add, mul_assoc]
 
 theorem signOp_zero : signOp (0 : X → ZMod 2) = 1 := by
   refine ContinuousLinearMap.ext fun ψ ↦ lp.ext (funext fun x ↦ ?_)
-  rw [signOp_apply, Pi.zero_apply, sign_zero, one_mul]
+  rw [signOp_apply, Pi.zero_apply, paritySign_zero, one_mul]
   rfl
 
 theorem signOp_mul_self (a : X → ZMod 2) : signOp a * signOp a = 1 := by
@@ -85,7 +80,8 @@ theorem signOp_mul_self (a : X → ZMod 2) : signOp a * signOp a = 1 := by
 def signUnit (a : X → ZMod 2) : (ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ))ˣ :=
   ⟨signOp a, signOp a, signOp_mul_self a, signOp_mul_self a⟩
 
-theorem signOp_ketL2 (a : X → ZMod 2) (y : X) : signOp a (ketL2 y) = sign (a y) • ketL2 y := by
+theorem signOp_ketL2 (a : X → ZMod 2) (y : X) :
+    signOp a (ketL2 y) = paritySign (a y) • ketL2 y := by
   classical
   refine lp.ext (funext fun x ↦ ?_)
   rw [signOp_apply, lp.coeFn_smul, Pi.smul_apply, smul_eq_mul, ketL2_apply]
@@ -95,9 +91,10 @@ theorem signOp_ketL2 (a : X → ZMod 2) (y : X) : signOp a (ketL2 y) = sign (a y
 
 /-- The matrix elements between two signs. -/
 theorem signOp_mul_mul_apply (a a' : X → ZMod 2) (O : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)) (x y : X) :
-    (signOp a * O * signOp a') (ketL2 y) x = sign (a x + a' y) * O (ketL2 y) x := by
+    (signOp a * O * signOp a') (ketL2 y) x = paritySign (a x + a' y) * O (ketL2 y) x := by
   change signOp a (O (signOp a' (ketL2 y))) x = _
-  rw [signOp_apply, signOp_ketL2, map_smul, lp.coeFn_smul, Pi.smul_apply, smul_eq_mul, sign_add,
+  rw [signOp_apply, signOp_ketL2, map_smul, lp.coeFn_smul, Pi.smul_apply, smul_eq_mul,
+      paritySign_add,
     mul_assoc]
 
 theorem ext_ketL2_apply {O O' : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)}
@@ -107,15 +104,15 @@ theorem ext_ketL2_apply {O O' : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)}
 /-- An operator commutes with a sign if and only if it preserves the exponent. -/
 theorem commute_signOp_iff {a : X → ZMod 2} {O : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)} :
     Commute O (signOp a) ↔ ∀ x y, O (ketL2 y) x ≠ 0 → a x = a y := by
-  have h1 (x y : X) : (O * signOp a) (ketL2 y) x = sign (a y) * O (ketL2 y) x := by
+  have h1 (x y : X) : (O * signOp a) (ketL2 y) x = paritySign (a y) * O (ketL2 y) x := by
     change O (signOp a (ketL2 y)) x = _
     rw [signOp_ketL2, map_smul, lp.coeFn_smul, Pi.smul_apply, smul_eq_mul]
-  have h2 (x y : X) : (signOp a * O) (ketL2 y) x = sign (a x) * O (ketL2 y) x :=
+  have h2 (x y : X) : (signOp a * O) (ketL2 y) x = paritySign (a x) * O (ketL2 y) x :=
     signOp_apply a _ x
   refine ⟨fun h x y hxy ↦ ?_, fun h ↦ ext_ketL2_apply fun x y ↦ ?_⟩
   · have h3 := h1 x y
     rw [h.eq, h2] at h3
-    exact sign_injective (mul_right_cancel₀ hxy h3)
+    exact paritySign_injective (mul_right_cancel₀ hxy h3)
   · rw [h1, h2]
     by_cases hxy : O (ketL2 y) x = 0
     · rw [hxy, mul_zero, mul_zero]
@@ -193,11 +190,11 @@ theorem mem_fermionRegion_iff {S : Finset 𝔼} {O : ConfigL2 𝔼 κ →L[ℂ] 
       ((∀ x y : 𝔼 → κ, (∃ e ∉ S, x e ≠ y e) → O (ketL2 y) x = 0) ∧
       ∀ x y x' y' : 𝔼 → κ, (∀ e ∈ S, x e = x' e) → (∀ e ∈ S, y e = y' e) →
         (∀ e ∉ S, x e = y e) → (∀ e ∉ S, x' e = y' e) →
-        sign (cutExponent p r S x + cutExponent p r S y) * O (ketL2 y) x =
-          sign (cutExponent p r S x' + cutExponent p r S y') * O (ketL2 y') x') ∧
+        paritySign (cutExponent p r S x + cutExponent p r S y) * O (ketL2 y) x =
+          paritySign (cutExponent p r S x' + cutExponent p r S y') * O (ketL2 y') x') ∧
       ∀ x y, O (ketL2 y) x ≠ 0 →
         parity (X := fun _ : 𝔼 ↦ κ) p x = parity (X := fun _ : 𝔼 ↦ κ) p y := by
-  have h0 (a : ZMod 2) : sign a ≠ 0 := fun h ↦ by simpa [h] using norm_sign a
+  have h0 (a : ZMod 2) : paritySign a ≠ 0 := fun h ↦ by simpa [h] using norm_paritySign a
   rw [mem_fermionRegion, commute_signOp_iff, mem_configNet_region_iff]
   simp only [signOp_mul_mul_apply, mul_eq_zero, h0, false_or]
 
@@ -348,7 +345,7 @@ theorem commute_of_sign_conj_mem (hr : IsOddOrder (X := fun _ : 𝔼 ↦ κ) p r
       have h4 : O' (ketL2 y) x ≠ 0 := fun h0 ↦ hxy (by
         have h5 := congrArg (fun A : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ ↦ A (ketL2 y) x) h2
         simp only [signOp_mul_mul_apply, h0, mul_zero] at h5
-        exact (mul_eq_zero.1 h5.symm).resolve_left (sign_ne_zero' _))
+        exact (mul_eq_zero.1 h5.symm).resolve_left (paritySign_ne_zero _))
       have h5 := hpar x y h4
       rw [parity, parity, ← Finset.sum_add_sum_compl S', ← Finset.sum_add_sum_compl S',
         sum_eq_of_apply_ne_zero h1 hxy disjoint_compl_left] at h5
@@ -380,7 +377,7 @@ theorem apply_eq_zero_of_mem_fermionRegion {S : Finset 𝔼}
 /-- **The regions are closed under the adjoint.** -/
 theorem star_mem_fermionRegion {S : Finset 𝔼} {O : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ}
     (hO : O ∈ fermionRegion p r S) : star O ∈ fermionRegion p r S := by
-  have hs (a : ZMod 2) : star (sign a) = sign a := by simp [sign]
+  have hs (a : ZMod 2) : star (paritySign a) = paritySign a := star_paritySign a
   rw [mem_fermionRegion_iff] at hO ⊢
   simp only [star_ketL2_apply]
   refine ⟨⟨fun x y ⟨e, he, hne⟩ ↦ ?_, fun x y x' y' h1 h2 h3 h4 ↦ ?_⟩, fun x y h ↦ ?_⟩
@@ -449,8 +446,8 @@ theorem apply_eq (h : IsOddIn p r S O) {x y : 𝔼 → κ} (hxy : (O * 𝐏) (ke
   have h3 : (-(O * 𝐏)) (ketL2 y) x = -((O * 𝐏) (ketL2 y) x) := rfl
   rw [h3, ← neg_one_mul] at h2
   have h4 := mul_right_cancel₀ hxy h2
-  rw [← sign_one] at h4
-  have h5 := sign_injective h4
+  rw [← paritySign_one] at h4
+  have h5 := paritySign_injective h4
   linear_combination h5 - CharTwo.add_self_eq_zero (parity (X := fun _ : 𝔼 ↦ κ) p y)
 
 /-- `O Π` does not change the states of the sites outside `S`. -/
@@ -458,7 +455,7 @@ theorem mul_apply_eq_zero (h : IsOddIn p r S O) {x y : 𝔼 → κ} (hxy : ∃ e
     (O * 𝐏) (ketL2 y) x = 0 := by
   have h1 := (mem_configNet_region_iff.1 h.sign_conj_mem).1 x y hxy
   rw [signOp_mul_mul_apply] at h1
-  exact (mul_eq_zero.1 h1).resolve_left (sign_ne_zero' _)
+  exact (mul_eq_zero.1 h1).resolve_left (paritySign_ne_zero _)
 
 /-- An odd operator does not change the states of the sites outside `S`. -/
 theorem apply_eq_zero (h : IsOddIn p r S O) {x y : 𝔼 → κ} (hxy : ∃ e ∉ S, x e ≠ y e) :
@@ -466,7 +463,7 @@ theorem apply_eq_zero (h : IsOddIn p r S O) {x y : 𝔼 → κ} (hxy : ∃ e ∉
   have h1 := h.mul_apply_eq_zero hxy
   change O (𝐏 (ketL2 y)) x = 0 at h1
   rw [signOp_ketL2, map_smul, lp.coeFn_smul, Pi.smul_apply, smul_eq_mul] at h1
-  exact (mul_eq_zero.1 h1).resolve_left (sign_ne_zero' _)
+  exact (mul_eq_zero.1 h1).resolve_left (paritySign_ne_zero _)
 
 /-- **An odd operator commutes with the even operators of disjoint regions.** -/
 theorem commute_even (h : IsOddIn p r S O) (hr : IsOddOrder (X := fun _ : 𝔼 ↦ κ) p r)
@@ -489,7 +486,7 @@ theorem commute_mul_parity (h : IsOddIn p r S O) (h' : IsOddIn p r S' O')
   have h4 : signOp a * (O' * 𝐏) * signOp a = X₁ * signOp c := by
     rw [h3]
     refine ext_ketL2_apply fun x y ↦ ?_
-    have h5 : (X₁ * signOp c) (ketL2 y) x = sign (c y) * X₁ (ketL2 y) x := by
+    have h5 : (X₁ * signOp c) (ketL2 y) x = paritySign (c y) * X₁ (ketL2 y) x := by
       change X₁ (signOp c (ketL2 y)) x = _
       rw [signOp_ketL2, map_smul, lp.coeFn_smul, Pi.smul_apply, smul_eq_mul]
     rw [signOp_mul_mul_apply, h5]
@@ -498,7 +495,7 @@ theorem commute_mul_parity (h : IsOddIn p r S O) (h' : IsOddIn p r S' O')
     have h6 : (O' * 𝐏) (ketL2 y) x ≠ 0 := fun h0 ↦ hxy (by
       have h7 := congrArg (fun A : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ ↦ A (ketL2 y) x) h3
       simp only [signOp_mul_mul_apply, h0, mul_zero] at h7
-      exact (mul_eq_zero.1 h7.symm).resolve_left (sign_ne_zero' _))
+      exact (mul_eq_zero.1 h7.symm).resolve_left (paritySign_ne_zero _))
     have h7 := h'.apply_eq h6
     rw [parity, parity, ← Finset.sum_add_sum_compl S', ← Finset.sum_add_sum_compl S',
       sum_eq_of_apply_ne_zero h2 hxy disjoint_compl_left] at h7
@@ -509,10 +506,10 @@ theorem commute_mul_parity (h : IsOddIn p r S O) (h' : IsOddIn p r S' O')
       ((∑ e ∈ S', p e (y e)) * ∑ e ∈ S, p e (y e))
   have h5 : B₁ * signOp c = -(signOp c * B₁) := by
     refine ext_ketL2_apply fun x y ↦ ?_
-    have h5 : (B₁ * signOp c) (ketL2 y) x = sign (c y) * B₁ (ketL2 y) x := by
+    have h5 : (B₁ * signOp c) (ketL2 y) x = paritySign (c y) * B₁ (ketL2 y) x := by
       change B₁ (signOp c (ketL2 y)) x = _
       rw [signOp_ketL2, map_smul, lp.coeFn_smul, Pi.smul_apply, smul_eq_mul]
-    have h6 : (-(signOp c * B₁)) (ketL2 y) x = -(sign (c x) * B₁ (ketL2 y) x) :=
+    have h6 : (-(signOp c * B₁)) (ketL2 y) x = -(paritySign (c x) * B₁ (ketL2 y) x) :=
       congrArg Neg.neg (signOp_apply c _ x)
     rw [h5, h6]
     by_cases hxy : B₁ (ketL2 y) x = 0
@@ -523,7 +520,7 @@ theorem commute_mul_parity (h : IsOddIn p r S O) (h' : IsOddIn p r S' O')
     rw [parity, parity, ← Finset.sum_add_sum_compl S, ← Finset.sum_add_sum_compl S,
       sum_eq_of_apply_ne_zero h1 hxy disjoint_compl_left] at h8
     have h9 : c x = c y + 1 := by simp only [hc]; linear_combination h8
-    rw [h9, sign_add, sign_one]
+    rw [h9, paritySign_add, paritySign_one]
     ring
   have h6 := (configNet 𝔼 κ).commute_of_disjoint hS h1 h2
   have h7 : (O * 𝐏) * (O' * 𝐏) = -((O' * 𝐏) * (O * 𝐏)) := by

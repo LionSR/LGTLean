@@ -34,13 +34,13 @@ variable {N D : ℕ}
 /-- Magnitude of a hop between neighbouring squares in a parity block,
 with the common factor `x² / a` removed. -/
 def parityHopping (N : ℕ) (r : Bool) : ℝ :=
-  oppositeExchange N + bandSign r * parallelExchange N
+  oppositeExchange N + oddSign r * parallelExchange N
 
 /-- Diagonal coefficient in a parity block, including the reversal
 of a square. -/
 def parityDiagonal (N D : ℕ) (r : Bool) : ℝ :=
   singleSquareShift N - (8 * D - 12) * (parallelExchange N + oppositeExchange N) +
-    bandSign r * orientationShift N
+    oddSign r * orientationShift N
 
 /-- The diagonal coefficient less the sum of absolute hopping amplitudes. -/
 def parityLower (N D : ℕ) (r : Bool) : ℝ :=
@@ -53,7 +53,7 @@ def lightParity (N D : ℕ) : Bool := decide (D = 2 ∧ 5 ≤ N)
 theorem parityHopping_pos (hN : 3 ≤ N) (r : Bool) : 0 < parityHopping N r := by
   have hp := parallelExchange_pos hN
   have ho := parallelExchange_lt_oppositeExchange hN
-  cases r <;> simp [parityHopping, bandSign] <;> linarith
+  cases r <;> simp [parityHopping, oddSign] <;> linarith
 
 theorem orientationShift_eq_exchange (hN : 5 ≤ N) :
     orientationShift N = (8 - 26 / ((N : ℝ) ^ 2 + 1)) * parallelExchange N := by
@@ -72,7 +72,7 @@ theorem orientationShift_eq_exchange (hN : 5 ≤ N) :
 theorem parityLower_sub (N D : ℕ) :
     parityLower N D true - parityLower N D false =
       2 * ((8 * D - 12) * parallelExchange N - orientationShift N) := by
-  simp [parityLower, parityDiagonal, parityHopping, bandSign]
+  simp [parityLower, parityDiagonal, parityHopping, oddSign]
   ring
 
 theorem parityLower_odd_lt (hN : 5 ≤ N) :
@@ -124,7 +124,7 @@ variable {L : ℕ}
 two exchange amplitudes in the even sector and their difference in
 the odd sector. -/
 def parityExchange (N : ℕ) (r : Bool) (p q : PlaquetteIndex L D) : ℝ :=
-  squareExchange N (p, false) (q, false) + bandSign r * squareExchange N (p, false) (q, true)
+  squareExchange N (p, false) (q, false) + oddSign r * squareExchange N (p, false) (q, true)
 
 variable [Fact (1 < L)]
 
@@ -132,14 +132,14 @@ theorem parityExchange_eq_sum (N : ℕ) (r : Bool) (p q : PlaquetteIndex L D) :
     parityExchange N r p q =
       ∑ e ∈ (hypercubicSquares L D p).2.links ∩ (hypercubicSquares L D q).2.links,
         if squareDirection (p, false) e = squareDirection (q, false) e
-        then bandSign r * parityHopping N r else parityHopping N r := by
+        then oddSign r * parityHopping N r else parityHopping N r := by
   rw [parityExchange, squareExchange, squareExchange, Finset.mul_sum, ← Finset.sum_add_distrib]
   refine Finset.sum_congr rfl fun e he ↦ ?_
-  have h := squareDirection_flipLoop (i := (q, false)) (Finset.mem_inter.1 he).2
+  have h := squareDirection_flipDir (i := (q, false)) (Finset.mem_inter.1 he).2
   change squareDirection (q, true) e = _ at h
   rw [h]
   cases squareDirection (p, false) e <;> cases squareDirection (q, false) e <;>
-    cases r <;> simp [parityHopping, bandSign] <;> ring
+    cases r <;> simp [parityHopping, oddSign] <;> ring
 
 theorem abs_parityExchange_le (hN : 3 ≤ N) (r : Bool) (p q : PlaquetteIndex L D) :
     |parityExchange N r p q| ≤
@@ -149,7 +149,7 @@ theorem abs_parityExchange_le (hN : 3 ≤ N) (r : Bool) (p q : PlaquetteIndex L 
   refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun e _ ↦ ?_)
   have hp := parityHopping_pos hN r
   split_ifs
-  · rw [abs_mul, abs_of_pos hp, show |bandSign r| = 1 by cases r <;> simp [bandSign]]
+  · rw [abs_mul, abs_of_pos hp, show |oddSign r| = 1 by cases r <;> simp [oddSign]]
     exact le_of_eq (one_mul _)
   · exact (abs_of_pos hp).le
 
@@ -167,7 +167,7 @@ theorem parityExchange_even (N : ℕ) (p q : PlaquetteIndex L D) :
     parityExchange N false p q =
       ((hypercubicSquares L D p).2.links ∩ (hypercubicSquares L D q).2.links).card *
         parityHopping N false := by
-  simp [parityExchange_eq_sum, bandSign]
+  simp [parityExchange_eq_sum, oddSign]
 
 /-- In the lighter sector all the signed hoppings have the same sign.
 In particular the bound by absolute row sums is attained. -/
@@ -187,7 +187,7 @@ omit [Fact (1 < L)] in
 theorem parityLower_square (hN : 5 ≤ N) :
     parityLower N 2 (lightParity N 2) =
       singleSquareShift N - orientationShift N - 8 * oppositeExchange N := by
-  simp [parityLower, lightParity, hN, parityDiagonal, parityHopping, bandSign]
+  simp [parityLower, lightParity, hN, parityDiagonal, parityHopping, oddSign]
   ring
 
 omit [Fact (1 < L)] in
@@ -197,7 +197,7 @@ theorem parityLower_of_even (h : N = 4 ∨ 3 ≤ D) :
     parityLower N D (lightParity N D) = singleSquareShift N + orientationShift N -
       2 * (8 * D - 12) * (parallelExchange N + oppositeExchange N) := by
   have he : lightParity N D = false := decide_eq_false (by omega)
-  simp [he, parityLower, parityDiagonal, parityHopping, bandSign]
+  simp [he, parityLower, parityDiagonal, parityHopping, oddSign]
   ring
 
 omit [Fact (1 < L)] in

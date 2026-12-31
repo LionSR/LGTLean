@@ -54,7 +54,7 @@ omit [Fintype P] in
 /-- The first order for a real coupling is diagonal in the two parts. -/
 theorem parityMatrix_splittingMatrix (e : ℝ) (β : P → ℝ) (r : Bool) :
     parityMatrix (splittingMatrix e fun p ↦ (β p : ℂ)) r =
-      Matrix.diagonal fun p ↦ ((e + bandSign r * β p : ℝ) : ℂ) := by
+      Matrix.diagonal fun p ↦ ((e + oddSign r * β p : ℝ) : ℂ) := by
   ext p q
   rw [parityMatrix, Matrix.of_apply, Matrix.diagonal_apply]
   simp only [splittingMatrix, Matrix.of_apply]
@@ -113,12 +113,12 @@ theorem exists_glueball_parity [MeasurableSpace (specialUnitaryGroup (Fin 3) ℂ
           (∀ i x, ((∑ e, a * C (x e).1 : ℝ) : ℂ) * Ψ' i x + (∑ p : PlaquetteIndex L D,
             hb.magneticOperator (β p.2) (hypercubicSquares L D p).2.steps) (Ψ' i) x =
               E' i * Ψ' i x) ∧
-          (∀ p r, Cj (Ψ' (p, r)) = (bandSign r : ℂ) • Ψ' (p, r)) ∧
-          (∀ p r, |E' (p, r) - (E 0 + 16 / 3 * a + bandSign r * β p.2)| ≤ K' * (θ ^ 2 / a)) ∧
+          (∀ p r, Cj (Ψ' (p, r)) = (oddSign r : ℂ) • Ψ' (p, r)) ∧
+          (∀ p r, |E' (p, r) - (E 0 + 16 / 3 * a + oddSign r * β p.2)| ≤ K' * (θ ^ 2 / a)) ∧
           ∀ (r : Bool) (e : ℝ), ∀ w ∈ invariantLinks b (hypercubicTorus L D), w ≠ 0 →
             (∀ x, ((∑ e, a * C (x e).1 : ℝ) : ℂ) * w x + (∑ p : PlaquetteIndex L D,
               hb.magneticOperator (β p.2) (hypercubicSquares L D p).2.steps) w x = e * w x) →
-            Cj w = (bandSign r : ℂ) • w → ⟪Ψ 0, w⟫_ℂ = 0 →
+            Cj w = (oddSign r : ℂ) • w → ⟪Ψ 0, w⟫_ℂ = 0 →
               (∃ p, e = E' (p, r)) ∨ E 0 + (1 - K * (θ / a)) * (a * (16 / 3 + g)) ≤ e := by
   classical
   have := isOpenPosMeasure_of_mulLeftInvariant_of_compact (μ := μ)
@@ -177,7 +177,7 @@ theorem exists_glueball_parity [MeasurableSpace (specialUnitaryGroup (Fin 3) ℂ
   rw [one_smul] at hz0
   have hM0 : 0 ≤ K * (θ ^ 2 / a) := by positivity
   -- the first order on the two parts
-  set e : Bool → PlaquetteIndex L D → ℝ := fun r p ↦ E 0 + 16 / 3 * a + bandSign r * β p.2 with he
+  set e : Bool → PlaquetteIndex L D → ℝ := fun r p ↦ E 0 + 16 / 3 * a + oddSign r * β p.2 with he
   have h1 : ∀ r (p q : PlaquetteIndex L D), ‖(parityMatrix (t.submatrix f f) r -
       Matrix.diagonal fun p ↦ (e r p : ℂ)) p q‖ ≤
         2 * (K * (θ ^ 2 / a)) * Real.exp (-(1 / 2 / 2 *
@@ -187,7 +187,7 @@ theorem exists_glueball_parity [MeasurableSpace (specialUnitaryGroup (Fin 3) ℂ
     have k3 : (parityMatrix (t.submatrix f f) r -
         Matrix.diagonal fun p ↦ (e r p : ℂ)) p q =
         (t.submatrix f f - splittingMatrix (E 0 + 16 / 3 * a)
-          fun p : PlaquetteIndex L D ↦ (β p.2 : ℂ)) (p, false) (q, false) + bandSign r *
+          fun p : PlaquetteIndex L D ↦ (β p.2 : ℂ)) (p, false) (q, false) + oddSign r *
         (t.submatrix f f - splittingMatrix (E 0 + 16 / 3 * a)
           fun p : PlaquetteIndex L D ↦ (β p.2 : ℂ)) (p, false) (q, true) := by
       rw [he]
@@ -195,7 +195,7 @@ theorem exists_glueball_parity [MeasurableSpace (specialUnitaryGroup (Fin 3) ℂ
       rw [← parityMatrix_splittingMatrix (E 0 + 16 / 3 * a) (fun p : PlaquetteIndex L D ↦ β p.2) r]
       simp only [Matrix.sub_apply, parityMatrix, Matrix.of_apply]
       ring
-    have k4 : ‖(bandSign r : ℂ)‖ = 1 := by cases r <;> simp [bandSign]
+    have k4 : ‖(oddSign r : ℂ)‖ = 1 := by cases r <;> simp [oddSign]
     rw [k3]
     refine (norm_add_le _ _).trans ?_
     rw [norm_mul, k4, one_mul]
@@ -247,8 +247,8 @@ theorem exists_glueball_parity [MeasurableSpace (specialUnitaryGroup (Fin 3) ℂ
       exact_mod_cast (sub_eq_zero.1 k2).symm
     · have k1 := hCj.inner continuous_specialUnitaryConj surjective_specialUnitaryConj
         (Ψ' (p, s)) w
-      have k2 : (bandSign s : ℂ) * bandSign r = -1 := by
-        cases r <;> cases s <;> simp [bandSign] at hrs ⊢
+      have k2 : (oddSign s : ℂ) * oddSign r = -1 := by
+        cases r <;> cases s <;> simp [oddSign] at hrs ⊢
       rw [h6, hwC, mul_one, inner_smul_left, inner_smul_right, Complex.conj_ofReal] at k1
       have k4 : ⟪Ψ' (p, s), w⟫_ℂ = -⟪Ψ' (p, s), w⟫_ℂ := by
         linear_combination -k1 + ⟪Ψ' (p, s), w⟫_ℂ * k2

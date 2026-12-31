@@ -131,7 +131,7 @@ theorem Admissible.occupied (hN : 2 ≤ N) {R : Finset (Link d L)} {n : Occupati
   cases b <;> exact Nat.ne_of_gt (Nat.zero_lt_of_lt i.isLt)
 
 theorem Admissible.move {R : Finset (Link d L)} {n : Occupations d L}
-    (hR : Admissible N R n) (x : Site d L) :
+    (hR : Admissible N R n) (x : TorusSite d L) :
     Admissible N (moveSet x R) (moveOccupation x n) := by
   intro e he
   obtain ⟨e, rfl⟩ := (moveLink x).surjective e

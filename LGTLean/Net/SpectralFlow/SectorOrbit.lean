@@ -120,7 +120,7 @@ theorem orthonormal_sector_orbit (hu : ∀ i, W i ∈ unitary (Matrix n n ℂ))
     (hshift : ∀ i a, labelTest q (i * a) * W i = W i * labelTest q a)
     {a : ι} {y : EuclideanSpace ℂ n} (hy : ‖y‖ = 1) (hya : toEuclideanLin (labelTest q a) y = y) :
     Orthonormal ℂ (fun i ↦ toEuclideanLin (W i) y) := by
-  refine ⟨fun i ↦ (norm_unitary (hu i) y).trans hy, fun {i j} hij ↦ ?_⟩
+  refine ⟨fun i ↦ (norm_toEuclideanLin_of_unitary (hu i) y).trans hy, fun {i j} hij ↦ ?_⟩
   have h1 := orbit_orthogonal hshift hya (O := 1) (fun _ ↦ Commute.one_left _) hij
   have h2 : toEuclideanLin (1 : Matrix n n ℂ) (toEuclideanLin (W j) y) =
       toEuclideanLin (W j) y := WithLp.ofLp_injective 2 (one_mulVec _)

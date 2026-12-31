@@ -112,6 +112,10 @@ variable {V : Type*} [Fintype V] [DecidableEq V]
 def signOn (T : Finset V) : V → ℤˣ := fun v ↦ if v ∈ T then -1 else 1
 
 omit [Fintype V] in
+theorem signOn_mul_self (T : Finset V) : signOn T * signOn T = 1 :=
+  funext fun _ ↦ Int.units_mul_self _
+
+omit [Fintype V] in
 theorem signOn_insert {v : V} {T : Finset V} (h : v ∉ T) :
     signOn (insert v T) = Pi.mulSingle v (-1) * signOn T := by
   funext w

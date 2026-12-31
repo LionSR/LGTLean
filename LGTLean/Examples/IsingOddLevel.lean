@@ -96,12 +96,12 @@ theorem sq_spinTotal_sub (p : Fin 2 → ZMod l) (U : (Fin 2 → ZMod l) → ℤ�
       rw [flipSpin, Function.update_of_ne hq, sub_self]
     · exact fun h ↦ (h (mem_univ _)).elim
   rw [h1]
-  rcases signR_eq (U p) with h | h <;> rw [h] <;> norm_num
+  rcases GroupElement.sgn_eq (U p) with h | h <;> rw [h] <;> norm_num
 
 theorem abs_spinTotal_le (U : (Fin 2 → ZMod l) → ℤ₂) : |spinTotal U| ≤ l ^ 2 := by
   refine (abs_sum_le_sum_abs _ _).trans ?_
   have h : ∀ p, |sgn (U p)| = 1 := fun p ↦ by
-    rcases signR_eq (U p) with h | h <;> rw [h] <;> norm_num
+    rcases GroupElement.sgn_eq (U p) with h | h <;> rw [h] <;> norm_num
   simp only [h, sum_const, card_univ, Fintype.card_fun, ZMod.card, Fintype.card_fin, nsmul_eq_mul,
     mul_one]
   push_cast
@@ -347,8 +347,9 @@ theorem form_periodicMatrix_mono {a a' b : ℝ} (haa : a ≤ a')
           (sgn (U e.1) * sgn (U (e.1 + Pi.single e.2 1))) ≤ 2 := fun e ↦ by
       have h3 : sgnR ((fun _ ↦ 1 : (Fin 2 → ZMod l) × Fin 2 → ℤˣ) e) = 1 := by simp [sgnR]
       rw [h3]
-      rcases signR_eq (U e.1) with h | h <;>
-        rcases signR_eq (U (e.1 + Pi.single e.2 1)) with h' | h' <;> rw [h, h'] <;> norm_num
+      rcases GroupElement.sgn_eq (U e.1) with h | h <;>
+        rcases GroupElement.sgn_eq (U (e.1 + Pi.single e.2 1)) with h' | h' <;> rw [h,
+            h'] <;> norm_num
     refine ⟨sum_nonneg fun e _ ↦ (h2 e).1, (sum_le_sum fun e _ ↦ (h2 e).2).trans (le_of_eq ?_)⟩
     rw [sum_const, card_univ, Fintype.card_prod, Fintype.card_fun, ZMod.card, Fintype.card_fin,
       nsmul_eq_mul]

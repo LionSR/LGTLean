@@ -219,4 +219,6 @@ namespace LGT.Boson
 /-- The number of particles in both modes. -/
 def level (n : Bool → ℕ) : ℝ := n true + n false
 
+theorem level_nonneg (n : Bool → ℕ) : 0 ≤ level n := by unfold level; positivity
+
 end LGT.Boson

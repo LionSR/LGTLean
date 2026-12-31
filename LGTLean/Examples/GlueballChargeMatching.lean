@@ -108,7 +108,7 @@ theorem IsLinkBasis.IsCovariantBand.charge_matching (hT : IsColourBasis T)
       (∀ i y, ((∑ e, a * ev (y e) : ℝ) : ℂ) * V i y + (∑ p : PlaquetteIndex L D,
         hb.magneticOperator (-(x : ℂ)) (hypercubicSquares L D p).2.steps) (V i) y =
           τ i * V i y) ∧
-      (∀ i, U (V i) = (bandSign i.2 : ℂ) • V i) ∧
+      (∀ i, U (V i) = (oddSign i.2 : ℂ) • V i) ∧
       ∀ i, |τ i - (E 0 + 4 * a * fundamentalCasimir (Fin N)) -
         chargeShifts (by omega : 3 ≤ L) N D a x i.2 i.1| ≤
           K * (θ ^ 3 / a ^ 2) * plaquetteSum D (Fintype.card (Plane D × Bool)) := by

@@ -186,7 +186,7 @@ theorem IsLinkBasis.match_twoSquares [DecidableEq ι'] (hc : 0 < c)
     (hL : 3 ≤ L) {a : ℝ} (ha : 0 < a) (y : ℝ) {i r j u : PlaquetteIndex L D × Bool}
     (hn : resolventForm (fun x ↦ ∑ e, a * ev (x e)) (a * y)
       (hb.twoSquares i r) (hb.twoSquares j u) ≠ 0) :
-    (i = j ∧ r = u) ∨ (i = u ∧ r = j) ∨ (r = flipLoop i ∧ u = flipLoop j) :=
+    (i = j ∧ r = u) ∨ (i = u ∧ r = j) ∨ (r = flipDir i ∧ u = flipDir j) :=
   match_of_testPhase (hb.testPhase_twoSquares hc hT hg hw hL ha y hn)
 
 /-- Selection with a central scalar whose square is nontrivial. The last
@@ -196,8 +196,8 @@ theorem IsLinkBasis.match_twoSquares_sq [DecidableEq ι'] (hc : 0 < c)
     (hL : 3 ≤ L) {a : ℝ} (ha : 0 < a) (y : ℝ) {i r j u : PlaquetteIndex L D × Bool}
     (hn : resolventForm (fun x ↦ ∑ e, a * ev (x e)) (a * y)
       (hb.twoSquares i r) (hb.twoSquares j u) ≠ 0) :
-    (i = j ∧ r = u) ∨ (i = u ∧ r = j) ∨ (r = flipLoop i ∧ u = flipLoop j) ∨
-      (r = i ∧ j = flipLoop i ∧ u = j) :=
+    (i = j ∧ r = u) ∨ (i = u ∧ r = j) ∨ (r = flipDir i ∧ u = flipDir j) ∨
+      (r = i ∧ j = flipDir i ∧ u = j) :=
   match_of_testPhase_sq (hb.testPhase_twoSquares hc hT hg hw hL ha y hn)
 
 /-- **Selection between distinct squares.** A central scalar of order at
@@ -209,7 +209,7 @@ theorem IsLinkBasis.match_twoSquares_of_ne [DecidableEq ι'] (hc : 0 < c)
     (hij : i.1 ≠ j.1)
     (hn : resolventForm (fun x ↦ ∑ e, a * ev (x e)) (a * y)
       (hb.twoSquares i r) (hb.twoSquares j u) ≠ 0) :
-    (r = j ∧ u = i) ∨ (r = flipLoop i ∧ u = flipLoop j) := by
+    (r = j ∧ u = i) ∨ (r = flipDir i ∧ u = flipDir j) := by
   rcases hb.match_twoSquares_sq hc hT hg hw hL ha y hn with h | h | h | h
   · exact absurd (congrArg Prod.fst h.1) hij
   · exact .inl ⟨h.2, h.1.symm⟩

@@ -162,7 +162,7 @@ theorem signs_mul_fourier (D : Finset E) (φ : (E → ℤˣ) → ℂ) (g : E →
   rw [character_mul_left, character_flipSign]
   push_cast
   linear_combination (((character s g : ℤˣ) : ℤ) : ℂ) * φ (s * signOn D) *
-    RepFunctions.sign_mul_self (signs D g)
+    unitSign_mul_self (signs D g)
 
 /-- A flip is a multiplication by a sign in the Fourier picture. -/
 theorem fourier_mul_flipSign (φ : (E → ℤˣ) → ℂ) (g : E → ℤˣ) (e : E) :
@@ -264,7 +264,7 @@ theorem linkFun_flip (e : E) (ψ : StateSpace V E) (g : E → ℤˣ) :
   have h2 : σ (fun _ ↦ (), g * signOn {e}) = (fun _ ↦ (), g) :=
     Prod.ext rfl (by
       change g * signOn {e} * Pi.mulSingle e (-1) = g
-      rw [← h0, mul_assoc, flipSign_mul_self, mul_one])
+      rw [← h0, mul_assoc, Matrix.signOn_mul_self, mul_one])
   rw [h2] at h1
   exact h1
 

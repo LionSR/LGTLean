@@ -189,4 +189,7 @@ end RepFunctions
 def doublet : Matrix.specialUnitaryGroup (Fin 2) ℂ →* Matrix (Fin 2) (Fin 2) ℂ :=
   (Matrix.specialUnitaryGroup (Fin 2) ℂ).subtype
 
+theorem det_doublet (g : Matrix.specialUnitaryGroup (Fin 2) ℂ) : (doublet g).det = 1 :=
+  g.property.2
+
 end LGT

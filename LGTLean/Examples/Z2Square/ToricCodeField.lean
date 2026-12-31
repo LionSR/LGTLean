@@ -279,7 +279,7 @@ def chargeSum (U : (Fin 2 → ZMod L) → Multiplicative (ZMod 2)) : ℝ :=
 
 theorem chargeSum_le (U : (Fin 2 → ZMod L) → Multiplicative (ZMod 2)) :
     chargeSum U ≤ L ^ 2 ∧ (U ≠ 1 → chargeSum U ≤ L ^ 2 - 2) := by
-  have hle : ∀ g, sgn g ≤ 1 := fun g ↦ by rcases signR_eq g with h | h <;> linarith
+  have hle : ∀ g, sgn g ≤ 1 := fun g ↦ by rcases GroupElement.sgn_eq g with h | h <;> linarith
   have hcard : ∑ _v : ZMod L × ZMod L, (1 : ℝ) = L ^ 2 := by
     rw [sum_const, card_univ, Fintype.card_prod, ZMod.card, nsmul_eq_mul]
     push_cast

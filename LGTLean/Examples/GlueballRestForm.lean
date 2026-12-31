@@ -121,7 +121,7 @@ private theorem IsLinkBasis.IsCovariantBand.form_lower_oriented (hT : IsColourBa
 /-- **The least glueball energy on the torus is attained at zero momentum
 relative to the vacuum.**
 In the translating basis the internal state at rest has amplitude
-`1` on one orientation and `bandSign (lightParity N D)` on the other.
+`1` on one orientation and `oddSign (lightParity N D)` on the other.
 Conjugating by these signs gives an eigenvector with constant
 components. The lower estimate holds for every vector. For `x ≠ 0`
 it includes a strict penalty for variation of the components. -/
@@ -142,7 +142,7 @@ theorem IsLinkBasis.IsCovariantBand.exists_form_bounds_oriented (hT : IsColourBa
   have hs : lightSign N D false ≠ lightSign N D true → D = 2 := by
     contrapose!
     intro hd
-    simp [lightSign, lightParity, hd, bandSign]
+    simp [lightSign, lightParity, hd, oddSign]
   refine h.signed_form_bounds hT (lightSign_mul_self N D) hs
     (fun {_ _} hk v ↦ h.form_lower_oriented hT hN hD hL ha hθ hK hsm hk v) ?_
   intro χ k hk

@@ -45,9 +45,9 @@ namespace ReducedStaggered
 variable {d L : ℕ} [NeZero L]
 
 /-- The operator `D` on doublets: the covariant difference operator plus `φ`. -/
-def doubletOperator (τ : Fin d → ℤ) (U : Site d L → Fin d → Matrix (Fin 2) (Fin 2) ℂ)
-    (φ : Site d L → Matrix (Fin 2) (Fin 2) ℂ) :
-    Matrix (Site d L × Fin 2) (Site d L × Fin 2) ℂ :=
+def doubletOperator (τ : Fin d → ℤ) (U : TorusSite d L → Fin d → Matrix (Fin 2) (Fin 2) ℂ)
+    (φ : TorusSite d L → Matrix (Fin 2) (Fin 2) ℂ) :
+    Matrix (TorusSite d L × Fin 2) (TorusSite d L × Fin 2) ℂ :=
   of fun p q ↦ (∑ μ, ((1 / 2 : ℂ) * phase μ p.1) •
       ((if q.1 = shift p.1 μ then (boundarySign τ p.1 μ : ℂ) • U p.1 μ else 0) -
         if p.1 = shift q.1 μ then (boundarySign τ q.1 μ : ℂ) • (U q.1 μ)ᴴ else 0) +
@@ -55,27 +55,27 @@ def doubletOperator (τ : Fin d → ℤ) (U : Site d L → Fin d → Matrix (Fin
 
 /-- `σ₂` at every site. -/
 def siteTwo (S : Type*) [DecidableEq S] : Matrix (S × Fin 2) (S × Fin 2) ℂ :=
-  (1 : Matrix S S ℂ) ⊗ₖ pauliTwo
+  (1 : Matrix S S ℂ) ⊗ₖ (SpinCover.pauli 1)
 
 theorem siteTwo_mul_self (S : Type*) [Fintype S] [DecidableEq S] :
     siteTwo S * siteTwo S = 1 := by
-  rw [siteTwo, ← mul_kronecker_mul, Matrix.one_mul, pauliTwo_mul_self, one_kronecker_one]
+  rw [siteTwo, ← mul_kronecker_mul, Matrix.one_mul, pauli_one_mul_self, one_kronecker_one]
 
 theorem siteTwo_map (S : Type*) [DecidableEq S] : (siteTwo S).map conj = -siteTwo S := by
   ext ⟨x, a⟩ ⟨y, b⟩
   by_cases h : x = y <;> fin_cases a <;> fin_cases b <;>
-    simp [siteTwo, kroneckerMap_apply, pauliTwo, h]
+    simp [siteTwo, kroneckerMap_apply, SpinCover.pauli_one, h]
 
 theorem siteTwo_transpose (S : Type*) [DecidableEq S] : (siteTwo S)ᵀ = -siteTwo S := by
   ext ⟨x, a⟩ ⟨y, b⟩
   by_cases h : x = y <;> fin_cases a <;> fin_cases b <;>
-    simp [siteTwo, kroneckerMap_apply, pauliTwo, h, eq_comm]
+    simp [siteTwo, kroneckerMap_apply, SpinCover.pauli_one, h, eq_comm]
 
 /-- `σ₂ X σ₂` in blocks. -/
 theorem siteTwo_conj_apply {S : Type*} [Fintype S] [DecidableEq S]
     (X : Matrix (S × Fin 2) (S × Fin 2) ℂ) (x y : S) (a b : Fin 2) :
     (siteTwo S * X * siteTwo S) (x, a) (y, b) =
-      (pauliTwo * (of fun a b ↦ X (x, a) (y, b)) * pauliTwo) a b := by
+      (SpinCover.pauli 1 * (of fun a b ↦ X (x, a) (y, b)) * SpinCover.pauli 1) a b := by
   rw [Matrix.mul_apply, Fintype.sum_prod_type, Finset.sum_eq_single y (fun z _ hz ↦ by
     simp [siteTwo, kroneckerMap_apply, hz]) (by simp), Matrix.mul_apply]
   refine Finset.sum_congr rfl fun c _ ↦ ?_
@@ -83,8 +83,8 @@ theorem siteTwo_conj_apply {S : Type*} [Fintype S] [DecidableEq S]
     simp [siteTwo, kroneckerMap_apply, hz.symm]) (by simp), Matrix.mul_apply]
   simp [siteTwo, kroneckerMap_apply]
 
-variable (τ : Fin d → ℤ) {U : Site d L → Fin d → Matrix (Fin 2) (Fin 2) ℂ}
-  {φ : Site d L → Matrix (Fin 2) (Fin 2) ℂ}
+variable (τ : Fin d → ℤ) {U : TorusSite d L → Fin d → Matrix (Fin 2) (Fin 2) ℂ}
+  {φ : TorusSite d L → Matrix (Fin 2) (Fin 2) ℂ}
 
 theorem isQuaternion_zero : IsQuaternion 0 := by
   simp [IsQuaternion]
@@ -121,7 +121,7 @@ omit [NeZero L] in
 /-- `D` commutes with `σ₂ ∘ conj`. -/
 theorem doubletOperator_map (hU : ∀ x μ, IsQuaternion (U x μ)) (hφ : ∀ x, IsQuaternion (φ x))
     [NeZero L] : (doubletOperator τ U φ).map conj =
-      siteTwo (Site d L) * doubletOperator τ U φ * siteTwo (Site d L) := by
+      siteTwo (TorusSite d L) * doubletOperator τ U φ * siteTwo (TorusSite d L) := by
   ext ⟨x, a⟩ ⟨y, b⟩
   rw [siteTwo_conj_apply]
   have h : IsQuaternion ((∑ μ, ((1 / 2 : ℂ) * phase μ x) •
@@ -160,7 +160,8 @@ theorem doubletOperator_conjTranspose (hφ : ∀ x, (φ x)ᴴ = -φ x) :
     · refine Finset.sum_congr rfl fun μ _ ↦ ?_
       have hs : star ((1 / 2 : ℂ) * phase μ y) = (1 / 2 : ℂ) * phase μ y := by
         rw [RCLike.star_def, map_mul, conj_half, map_intCast]
-      have ht : ∀ z : Site d L, star (boundarySign τ z μ : ℂ) = boundarySign τ z μ := fun z ↦ by
+      have ht : ∀ z : TorusSite d L, star (boundarySign τ z μ : ℂ) = boundarySign τ z μ :=
+        fun z ↦ by
         rw [RCLike.star_def, map_intCast]
       rw [conjTranspose_smul, conjTranspose_sub, hs]
       by_cases h3 : x = shift y μ <;> by_cases h4 : y = shift x μ
@@ -192,7 +193,7 @@ theorem doubletOperator_conjTranspose (hφ : ∀ x, (φ x)ᴴ = -φ x) :
 theorem exists_det_doubletOperator_eq_ofReal (hU : ∀ x μ, IsQuaternion (U x μ))
     (hφ : ∀ x, IsQuaternion (φ x)) :
     ∃ r : ℝ, 0 ≤ r ∧ (doubletOperator τ U φ).det = r := by
-  refine MirrorFermion.exists_det_eq_ofReal_of_conj (R := siteTwo (Site d L)) ?_ ?_
+  refine MirrorFermion.exists_det_eq_ofReal_of_conj (R := siteTwo (TorusSite d L)) ?_ ?_
   · rw [siteTwo_map, Matrix.mul_neg, siteTwo_mul_self]
   · rw [doubletOperator_map τ hU hφ, ← Matrix.mul_assoc, ← Matrix.mul_assoc, siteTwo_mul_self,
       Matrix.one_mul]
@@ -235,19 +236,19 @@ def colourEquiv (S : Type*) : S × Fin 4 ≃ S × Fin 2 ⊕ S × Fin 2 where
 /-- The identity `Tr (σ_A† X σ_B) = ∑ (σ_A)_{αa} (σ₂ X)_{αγ} (σ₂)_{ba} (σ_B)_{γb}`. -/
 private theorem trace_eq_sum (X : Matrix (Fin 2) (Fin 2) ℂ) (A B : Fin 4) :
     ((quatBasis A)ᴴ * X * quatBasis B).trace =
-      ∑ α, ∑ γ, Complex.I * (pauliTwo * X) α γ *
+      ∑ α, ∑ γ, Complex.I * (SpinCover.pauli 1 * X) α γ *
         (quatBasis A α 0 * quatBasis B γ 1 - quatBasis A α 1 * quatBasis B γ 0) := by
-  have h : ∀ α γ, (pauliTwo * X) α γ =
+  have h : ∀ α γ, (SpinCover.pauli 1 * X) α γ =
       (!![-Complex.I * X 1 0, -Complex.I * X 1 1; Complex.I * X 0 0, Complex.I * X 0 1] :
         Matrix (Fin 2) (Fin 2) ℂ) α γ := fun α γ ↦ by
-    fin_cases α <;> fin_cases γ <;> simp [pauliTwo, Matrix.mul_apply, Fin.sum_univ_two]
+    fin_cases α <;> fin_cases γ <;> simp [SpinCover.pauli_one, Matrix.mul_apply, Fin.sum_univ_two]
   simp only [h, Matrix.trace_fin_two, Matrix.mul_apply, Fin.sum_univ_two, conjTranspose_apply]
   fin_cases A <;> fin_cases B <;> simp [quatBasis] <;> ring_nf <;>
     simp only [Complex.I_sq, Complex.I_pow_three] <;> ring
 
 omit [NeZero L] in
 /-- The entries of the fermion matrix in terms of the blocks of `D`. -/
-theorem fermionMatrix_oneGroup_apply (x y : Site d L) (A B : Fin 4) :
+theorem fermionMatrix_oneGroup_apply (x y : TorusSite d L) (A B : Fin 4) :
     fermionMatrix τ U (fun _ _ ↦ 1) φ (x, A) (y, B) =
       ((quatBasis A)ᴴ * (of fun a b ↦ doubletOperator τ U φ (x, a) (y, b)) *
         quatBasis B).trace := by
@@ -271,7 +272,8 @@ theorem fermionMatrix_oneGroup_apply (x y : Site d L) (A B : Fin 4) :
 /-- `σ₂ D` is symmetric. -/
 theorem siteTwo_mul_doubletOperator_transpose (hU : ∀ x μ, IsQuaternion (U x μ))
     (hφ : ∀ x, IsQuaternion (φ x)) (hφ' : ∀ x, (φ x)ᴴ = -φ x) :
-    (siteTwo (Site d L) * doubletOperator τ U φ)ᵀ = siteTwo (Site d L) * doubletOperator τ U φ := by
+    (siteTwo (TorusSite d L) * doubletOperator τ U φ)ᵀ = siteTwo (TorusSite d L) * doubletOperator τ
+        U φ := by
   have h1 : (doubletOperator τ U φ)ᵀ = -(doubletOperator τ U φ).map conj := by
     have h2 := congrArg (fun M ↦ M.map conj) (doubletOperator_conjTranspose τ (U := U) hφ')
     ext i j
@@ -285,23 +287,24 @@ theorem siteTwo_mul_doubletOperator_transpose (hU : ∀ x μ, IsQuaternion (U x 
 /-- The matrix of the action in the components `ψ_{αa}`. -/
 theorem fermionMatrix_oneGroup_eq (hU : ∀ x μ, IsQuaternion (U x μ))
     (hφ : ∀ x, IsQuaternion (φ x)) (hφ' : ∀ x, (φ x)ᴴ = -φ x) :
-    fermionMatrix τ U (fun _ _ ↦ 1) φ = ((1 : Matrix (Site d L) (Site d L) ℂ) ⊗ₖ quatMatrix) *
-      (fromBlocks 0 (Complex.I • (siteTwo (Site d L) * doubletOperator τ U φ))
-        (-(Complex.I • (siteTwo (Site d L) * doubletOperator τ U φ))ᵀ) 0).submatrix
+    fermionMatrix τ U (fun _ _ ↦ 1) φ = ((1 : Matrix (TorusSite d L) (TorusSite d L) ℂ) ⊗ₖ
+        quatMatrix) *
+      (fromBlocks 0 (Complex.I • (siteTwo (TorusSite d L) * doubletOperator τ U φ))
+        (-(Complex.I • (siteTwo (TorusSite d L) * doubletOperator τ U φ))ᵀ) 0).submatrix
           (colourEquiv _) (colourEquiv _) *
-        ((1 : Matrix (Site d L) (Site d L) ℂ) ⊗ₖ quatMatrix)ᵀ := by
+        ((1 : Matrix (TorusSite d L) (TorusSite d L) ℂ) ⊗ₖ quatMatrix)ᵀ := by
   rw [transpose_smul, siteTwo_mul_doubletOperator_transpose τ hU hφ hφ']
-  have hN : ∀ x y a b, (siteTwo (Site d L) * doubletOperator τ U φ) (x, a) (y, b) =
-      (pauliTwo * of fun a b ↦ doubletOperator τ U φ (x, a) (y, b)) a b := fun x y a b ↦ by
+  have hN : ∀ x y a b, (siteTwo (TorusSite d L) * doubletOperator τ U φ) (x, a) (y, b) =
+      (SpinCover.pauli 1 * of fun a b ↦ doubletOperator τ U φ (x, a) (y, b)) a b := fun x y a b ↦ by
     rw [Matrix.mul_apply, Fintype.sum_prod_type, Finset.sum_eq_single x (fun z _ hz ↦ by
       simp [siteTwo, kroneckerMap_apply, hz.symm]) (by simp), Matrix.mul_apply]
     simp [siteTwo, kroneckerMap_apply]
-  generalize siteTwo (Site d L) * doubletOperator τ U φ = N at hN ⊢
+  generalize siteTwo (TorusSite d L) * doubletOperator τ U φ = N at hN ⊢
   ext ⟨x, A⟩ ⟨y, B⟩
   rw [fermionMatrix_oneGroup_apply, trace_eq_sum, Matrix.mul_apply, Fintype.sum_prod_type,
     Finset.sum_eq_single y (fun z _ hz ↦ by simp [kroneckerMap_apply, hz.symm]) (by simp),
     ← Equiv.sum_comp pairEquiv.symm, Fintype.sum_prod_type]
-  have h2 : ∀ (γ b : Fin 2), (((1 : Matrix (Site d L) (Site d L) ℂ) ⊗ₖ quatMatrix) *
+  have h2 : ∀ (γ b : Fin 2), (((1 : Matrix (TorusSite d L) (TorusSite d L) ℂ) ⊗ₖ quatMatrix) *
       (fromBlocks 0 (Complex.I • N) (-(Complex.I • N)) 0).submatrix
         (colourEquiv _) (colourEquiv _)) (x, A) (y, pairEquiv.symm (γ, b)) =
       ∑ α, if b = 0 then -(quatBasis A α 1 * (Complex.I * N (x, α) (y, γ))) else
@@ -321,22 +324,23 @@ theorem fermionMatrix_oneGroup_eq (hU : ∀ x μ, IsQuaternion (U x μ))
 boundary condition and every order `l` of the variables there is a constant `c ≠ 0` such that the
 Pfaffian is `c · r` with `r ≥ 0` for all link fields `U` in `SU(2)` and all fields `φ` in the Lie
 algebra of `SU(2)`. -/
-theorem exists_pfaffian_oneGroup_eq {l : List (Site d L × Fin 4)} (hn : l.Nodup)
+theorem exists_pfaffian_oneGroup_eq {l : List (TorusSite d L × Fin 4)} (hn : l.Nodup)
     (hall : ∀ i, i ∈ l) : ∃ c : ℂ, c ≠ 0 ∧
-      ∀ (U : Site d L → Fin d → Matrix (Fin 2) (Fin 2) ℂ) (φ : Site d L → Matrix (Fin 2) (Fin 2) ℂ),
+      ∀ (U : TorusSite d L → Fin d → Matrix (Fin 2) (Fin 2) ℂ) (φ : TorusSite d L
+          → Matrix (Fin 2) (Fin 2) ℂ),
         (∀ x μ, U x μ ∈ specialUnitaryGroup (Fin 2) ℂ) → (∀ x, (φ x)ᴴ = -φ x) →
           (∀ x, (φ x).trace = 0) → ∃ r : ℝ, 0 ≤ r ∧
             pfaffianList (fermionMatrix τ U (fun _ _ ↦ 1) φ) l = c * r := by
-  obtain ⟨c, hc, h⟩ := exists_pfaffianList_bipartite (R := ℂ) (colourEquiv (Site d L)) hn hall
-  have ht : ((1 : Matrix (Site d L) (Site d L) ℂ) ⊗ₖ quatMatrix).det ≠ 0 := by
+  obtain ⟨c, hc, h⟩ := exists_pfaffianList_bipartite (R := ℂ) (colourEquiv (TorusSite d L)) hn hall
+  have ht : ((1 : Matrix (TorusSite d L) (TorusSite d L) ℂ) ⊗ₖ quatMatrix).det ≠ 0 := by
     rw [det_kronecker, Matrix.det_one, one_pow, one_mul]
     exact pow_ne_zero _ det_quatMatrix_ne_zero
-  have hs : (siteTwo (Site d L)).det ≠ 0 := fun h0 ↦ by
-    have h1 := congrArg det (siteTwo_mul_self (Site d L))
+  have hs : (siteTwo (TorusSite d L)).det ≠ 0 := fun h0 ↦ by
+    have h1 := congrArg det (siteTwo_mul_self (TorusSite d L))
     rw [det_mul, h0, zero_mul, Matrix.det_one] at h1
     exact zero_ne_one h1
-  refine ⟨((1 : Matrix (Site d L) (Site d L) ℂ) ⊗ₖ quatMatrix).det *
-    (c * (Complex.I ^ Fintype.card (Site d L × Fin 2) * (siteTwo (Site d L)).det)),
+  refine ⟨((1 : Matrix (TorusSite d L) (TorusSite d L) ℂ) ⊗ₖ quatMatrix).det *
+    (c * (Complex.I ^ Fintype.card (TorusSite d L × Fin 2) * (siteTwo (TorusSite d L)).det)),
     mul_ne_zero ht (mul_ne_zero hc (mul_ne_zero (pow_ne_zero _ Complex.I_ne_zero) hs)),
     fun U φ hU hφ hφ₀ ↦ ?_⟩
   have hU' := fun x μ ↦ isQuaternion_of_mem (hU x μ)

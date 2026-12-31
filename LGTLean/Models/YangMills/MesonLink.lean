@@ -58,9 +58,6 @@ theorem secondQMatrix_singleton (M : Matrix n n ℂ) (i k : n) : secondQMatrix M
     Finset.sum_apply, Finsupp.smul_apply, smul_eq_mul, Finsupp.single_apply,
     Finset.singleton_inj, mul_ite, mul_one, mul_zero, Finset.sum_ite_eq', Finset.mem_univ, ite_true]
 
-theorem holeSign_mul_self (a : n) : holeSign a * holeSign a = 1 :=
-  insertSign_mul_self (Finset.notMem_erase a _)
-
 theorem secondQMatrix_hole {M N : Matrix n n ℂ} (h : N * M = 1) (hM : M.det = 1) (j l : n) :
     secondQMatrix M (Finset.univ.erase j) (Finset.univ.erase l) = holeSign j * holeSign l * N l j := by
   have h1 : ∀ a, c a (basis n Finset.univ) = holeSign a • basis n (Finset.univ.erase a) := fun a ↦
