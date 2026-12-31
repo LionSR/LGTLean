@@ -197,6 +197,35 @@ theorem fermionSymmetry_sum {β : Pq → ℂ} {t : E → ℂ} (hβ : ∀ p, β (
 
 end IsLatticeSymmetry
 
+omit [Fintype V] in
+/-- A symmetry of the lattice moves the sites of a term to those of the moved term. -/
+theorem IsLatticeSymmetry.fermionSites_sumCongr {P : Type*} {plaq : P → Σ x : V, Λ.Path x x}
+    {σV : Equiv.Perm V} {σE : Equiv.Perm E} {σP : Equiv.Perm P}
+    (hσ : IsLatticeSymmetry Λ plaq σV σE σP) (p : P ⊕ E) :
+    fermionSites plaq (Equiv.sumCongr σP σE p) =
+      (fermionSites plaq p).map (siteEquiv σV σE).toEmbedding := by
+  have hlinks : ∀ p, ((plaq p).2.steps.map Prod.fst).toFinset = (plaq p).2.links := fun p ↦ by
+    ext e
+    rw [List.mem_toFinset]
+    refine ⟨fun h ↦ ?_, mem_map_steps_of_mem_links _⟩
+    obtain ⟨s, hs, rfl⟩ := List.mem_map.1 h
+    exact Lattice.Path.mem_links_of_mem_steps _ hs
+  rcases p with p | e
+  · change ((plaq (σP p)).2.links).map _ = ((plaq p).2.links.map _).map _
+    rw [← hlinks, ← hlinks, hσ.steps, List.map_map]
+    ext s
+    simp only [Finset.mem_map, List.mem_toFinset, List.mem_map, Function.Embedding.inl_apply,
+      Function.comp_apply, Prod.map_fst]
+    constructor
+    · rintro ⟨_, ⟨x, hx, rfl⟩, rfl⟩
+      exact ⟨_, ⟨_, ⟨x, hx, rfl⟩, rfl⟩, rfl⟩
+    · rintro ⟨_, ⟨_, ⟨x, hx, rfl⟩, rfl⟩, rfl⟩
+      exact ⟨_, ⟨x, hx, rfl⟩, rfl⟩
+  · change hopSites Λ (σE e) = (hopSites Λ e).map _
+    rw [hopSites, hopSites, hσ.src, hσ.dst, Finset.map_insert, Finset.map_insert,
+      Finset.map_singleton]
+    rfl
+
 section Symmetry
 
 variable {q : V → m → ℂ} (hF : IsFermionMatter bm matter τ q)

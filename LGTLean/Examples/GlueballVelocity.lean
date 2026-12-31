@@ -46,7 +46,7 @@ variable {μ : Measure (specialUnitaryGroup (Fin 2) ℂ)}
   [∀ J, DecidableEq (d J)]
   {b : Module.Basis (Σ J, d J × d J) ℂ (Space (specialUnitaryHom (Fin 2)))} {C : ι → ℝ}
   {o : Σ J, d J × d J}
-  {hb : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup T b
+  {hb : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem T b
     (fun k ↦ C k.1) o c}
 
 omit [μ.IsMulLeftInvariant] [DecidableEq ι'] [∀ J, Fintype (d J)] [∀ J, DecidableEq (d J)] in

@@ -101,13 +101,13 @@ variable {N : ℕ} [MeasurableSpace (specialUnitaryGroup (Fin N) ℂ)]
     {ι' : Type*} [Fintype ι'] [DecidableEq ι']
     {T : ι' → lieAlgebra (specialUnitaryHom (Fin N))} {κ : Type*}
     {b : Module.Basis κ ℂ (Space (specialUnitaryHom (Fin N)))} {ev : κ → ℝ} {o : κ}
-    {hb : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup
+    {hb : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem
       T b ev o (fundamentalCasimir (Fin N))}
 
 /-- For each period, a first band with the translation phase fixed and
 a quantitative change of the sum of the energies with momentum. -/
 def IsLinkBasis.HasGlueballMotionOnTori (hb : IsLinkBasis μ continuous_specialUnitaryHom
-    specialUnitaryHom_mem_unitaryGroup T b ev o (fundamentalCasimir (Fin N)))
+    specialUnitaryHom_mem T b ev o (fundamentalCasimir (Fin N)))
     (D : ℕ) (a x K g : ℝ) : Prop :=
   ∀ (L : ℕ) [NeZero L], 5 ≤ L → ∃ (m : ℕ)
     (Ψ : Fin (m + 1) → ConfigL2 ((Fin D → ZMod L) × Fin D) κ)
@@ -142,7 +142,7 @@ theorem exists_glueball_motion {N : ℕ} (hN : 3 ≤ N)
     {D : ℕ} (hD : 2 ≤ D) :
     ∃ (b : Module.Basis (Σ J, d J × d J) ℂ (Space (specialUnitaryHom (Fin N)))) (C : ι → ℝ)
       (o : Σ J, d J × d J) (hb : IsLinkBasis μ continuous_specialUnitaryHom
-        specialUnitaryHom_mem_unitaryGroup T b (fun k ↦ C k.1) o (fundamentalCasimir (Fin N))),
+        specialUnitaryHom_mem T b (fun k ↦ C k.1) o (fundamentalCasimir (Fin N))),
       IsIrrepBasis R b ∧ ∃ x₀ K g : ℝ, 0 < x₀ ∧ 0 < K ∧ 0 < g ∧
         ∀ {a x : ℝ}, 0 < a → x ≠ 0 → |x| ≤ x₀ * a →
           hb.HasGlueballMotionOnTori D a x K g := by
@@ -150,7 +150,7 @@ theorem exists_glueball_motion {N : ℕ} (hN : 3 ≤ N)
   have : NeZero N := ⟨by omega⟩
   have : Nontrivial (Fin N) := Fin.nontrivial_iff_two_le.2 (by omega)
   obtain ⟨b, C, l, o, hR, hb, hl⟩ := exists_isLinkBasis_irrep μ continuous_specialUnitaryHom
-    specialUnitaryHom_mem_unitaryGroup specialUnitaryHom_injective R hT
+    specialUnitaryHom_mem specialUnitaryHom_injective R hT
       (hasLinkGap_specialUnitary hT)
   obtain ⟨x₀, K, g, hx₀, hK, hg, H⟩ := exists_isCovariantBand_bool hN hT hR hb hl D
   have hc : 0 < fundamentalCasimir (Fin N) := fundamentalCasimir_pos
@@ -206,7 +206,7 @@ variable {N : ℕ} [MeasurableSpace (specialUnitaryGroup (Fin N) ℂ)]
     {ι' : Type*} [Fintype ι']
     {T : ι' → lieAlgebra (specialUnitaryHom (Fin N))} {κ : Type*}
     {b : Module.Basis κ ℂ (Space (specialUnitaryHom (Fin N)))} {ev : κ → ℝ} {o : κ}
-    {hb : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup
+    {hb : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem
       T b ev o (fundamentalCasimir (Fin N))}
     {a x K g : ℝ} {m : ℕ}
     {Ψ : Fin (m + 1) → ConfigL2 ((Fin D → ZMod L) × Fin D) κ} {E : Fin (m + 1) → ℝ}

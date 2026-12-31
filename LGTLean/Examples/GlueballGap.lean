@@ -33,7 +33,7 @@ variable {N : ℕ} [MeasurableSpace (specialUnitaryGroup (Fin N) ℂ)]
   [IsProbabilityMeasure μ] [μ.IsMulLeftInvariant] {ι' : Type*} [Fintype ι']
   {T : ι' → lieAlgebra (specialUnitaryHom (Fin N))} {κ : Type*}
   {b : Module.Basis κ ℂ (Space (specialUnitaryHom (Fin N)))} {ev : κ → ℝ} {o : κ} {c : ℝ}
-  {hb : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup T b ev o c}
+  {hb : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem T b ev o c}
   {L D : ℕ} [NeZero L]
 
 variable {ε a θ K g : ℝ} {m : ℕ}
@@ -117,7 +117,7 @@ theorem exists_glueball_gap_torus {N : ℕ} (hN : 4 ≤ N)
     {T : κ → lieAlgebra (specialUnitaryHom (Fin N))} (hT : IsColourBasis T) {D : ℕ} (hD : 2 ≤ D) :
     ∃ (b : Module.Basis (Σ J, d J × d J) ℂ (Space (specialUnitaryHom (Fin N)))) (C : ι → ℝ)
       (o : Σ J, d J × d J) (hb : IsLinkBasis μ continuous_specialUnitaryHom
-        specialUnitaryHom_mem_unitaryGroup T b (fun k ↦ C k.1) o (fundamentalCasimir (Fin N))),
+        specialUnitaryHom_mem T b (fun k ↦ C k.1) o (fundamentalCasimir (Fin N))),
       IsIrrepBasis R b ∧ ∃ x₀ K K' g : ℝ, 0 < x₀ ∧ 0 < K ∧ 0 < K' ∧ 0 < g ∧
         g ≤ fundamentalCasimir (Fin N) / 2 ∧
       ∀ {L : ℕ} [NeZero L] {a x : ℝ} {m : ℕ},
@@ -140,7 +140,7 @@ theorem exists_glueball_gap_torus {N : ℕ} (hN : 4 ≤ N)
   have : NeZero N := ⟨by omega⟩
   have : Nontrivial (Fin N) := Fin.nontrivial_iff_two_le.2 (by omega)
   obtain ⟨b, C, l, o, hR, hb, hl⟩ := exists_isLinkBasis_irrep μ continuous_specialUnitaryHom
-    specialUnitaryHom_mem_unitaryGroup specialUnitaryHom_injective R hT
+    specialUnitaryHom_mem specialUnitaryHom_injective R hT
       (hasLinkGap_specialUnitary hT)
   obtain ⟨x₀, K, g, hx, hK, hg, hg', H⟩ := exists_isOrientedBand (by omega) hT hR hb hl D
   have hsum := one_le_plaquetteSum D (Fintype.card (Directions D × Bool))

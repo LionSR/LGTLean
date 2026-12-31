@@ -89,15 +89,6 @@ theorem commute_wilsonLine_apply_of_disjoint [DecidableEq E] {x y x' y' : V} {p 
     (S.wilsonLine_apply_mem_region p subset_rfl i j)
     (S.wilsonLine_apply_mem_region q subset_rfl k l)
 
-/-- An operator of a link outside a path commutes with the entries of its Wilson line. -/
-theorem commute_linkEmb_wilsonLine_apply [DecidableEq E] {e : E} (a : AL e) {x y : V}
-    {p : Λ.Path x y} (he : e ∉ p.links) (i j : n) :
-    Commute (S.linkEmb e a) (S.wilsonLine p i j) :=
-  S.commute_of_mem_region_of_disjoint (Vs := ∅) (Vs' := ∅) (Finset.disjoint_empty_left _)
-    (Finset.disjoint_singleton_left.mpr he)
-    (S.linkEmb_mem_region (Finset.mem_singleton_self e) a)
-    (S.wilsonLine_apply_mem_region p subset_rfl i j)
-
 variable (τ : ∀ v, AM v)
 
 variable [LinearOrder V] [Fintype V]
@@ -129,7 +120,7 @@ theorem commute_fermionHopping_of_forall {Z : 𝒜} {x y : V} {p : Λ.Path x y}
 theorem commute_linkEmb_fermionHopping [DecidableEq E] {e : E} (a : AL e) {x y : V} {p : Λ.Path x y}
     (he : e ∉ p.links) : Commute (S.linkEmb e a) (S.fermionHopping τ p) :=
   S.commute_fermionHopping_of_forall τ (S.commute_linkEmb_jwCreation (τ := τ) e a x)
-    (S.commute_linkEmb_wilsonLine_apply a he) (S.commute_linkEmb_jwAnnihilation (τ := τ) e a y)
+    (S.commute_linkEmb_wilsonLine a _ he) (S.commute_linkEmb_jwAnnihilation (τ := τ) e a y)
 
 /-- A family of vertex operators commuting with the string elements: the operator of a vertex
 other than the end points commutes with the fermionic hopping term. -/

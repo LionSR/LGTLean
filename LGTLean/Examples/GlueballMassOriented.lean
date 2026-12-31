@@ -57,7 +57,7 @@ theorem exists_oriented_mass_at_rest {N : ℕ} (hN : 3 ≤ N)
     {T : κ → lieAlgebra (specialUnitaryHom (Fin N))} (hT : IsColourBasis T) {D : ℕ} (hD : 2 ≤ D) :
     ∃ (b : Module.Basis (Σ J, d J × d J) ℂ (Space (specialUnitaryHom (Fin N)))) (C : ι → ℝ)
       (o : Σ J, d J × d J) (hb : IsLinkBasis μ continuous_specialUnitaryHom
-        specialUnitaryHom_mem_unitaryGroup T b (fun k ↦ C k.1) o (fundamentalCasimir (Fin N))),
+        specialUnitaryHom_mem T b (fun k ↦ C k.1) o (fundamentalCasimir (Fin N))),
       IsIrrepBasis R b ∧ ∃ x₀ B K g : ℝ, 0 < x₀ ∧ 0 < B ∧ 0 < K ∧ 0 < g ∧
       ∀ {a x : ℝ}, 0 < a → x ≠ 0 → (N = 3 → 0 < x) → |x| ≤ x₀ * a →
         ∃ (hs : IsUniformStrongCoupling (Fintype.card (Fin N)) D
@@ -91,7 +91,7 @@ theorem exists_oriented_mass_at_rest {N : ℕ} (hN : 3 ≤ N)
   classical
   have : Nontrivial (Fin N) := Fin.nontrivial_iff_two_le.2 (by omega)
   obtain ⟨b, C, l, o, hR, hb, hl⟩ := exists_isLinkBasis_irrep μ continuous_specialUnitaryHom
-    specialUnitaryHom_mem_unitaryGroup specialUnitaryHom_injective R hT
+    specialUnitaryHom_mem specialUnitaryHom_injective R hT
       (hasLinkGap_specialUnitary hT)
   obtain ⟨y, K', g', hy, hK', -, hg', H'⟩ := exists_isOrientedBand hN hT hR hb hl D
   have hpl := one_le_plaquetteSum D (Fintype.card (Directions D × Bool))
@@ -210,7 +210,7 @@ theorem exists_glueball_mass {N : ℕ} (hN : 4 ≤ N)
     {T : κ → lieAlgebra (specialUnitaryHom (Fin N))} (hT : IsColourBasis T) {D : ℕ} (hD : 2 ≤ D) :
     ∃ (b : Module.Basis (Σ J, d J × d J) ℂ (Space (specialUnitaryHom (Fin N)))) (C : ι → ℝ)
       (o : Σ J, d J × d J) (hb : IsLinkBasis μ continuous_specialUnitaryHom
-        specialUnitaryHom_mem_unitaryGroup T b (fun k ↦ C k.1) o (fundamentalCasimir (Fin N))),
+        specialUnitaryHom_mem T b (fun k ↦ C k.1) o (fundamentalCasimir (Fin N))),
       IsIrrepBasis R b ∧ ∃ x₀ B : ℝ, 0 < x₀ ∧ 0 < B ∧
       ∀ {a x : ℝ}, 0 < a → x ≠ 0 → |x| ≤ x₀ * a →
         ∃ (hs : IsUniformStrongCoupling (Fintype.card (Fin N)) D

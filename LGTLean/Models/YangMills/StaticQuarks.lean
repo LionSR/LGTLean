@@ -395,7 +395,8 @@ theorem gauge_wilsonLine_apply [Fintype V] [Fintype E] {MM : V → Type*}
   exact Finset.sum_congr rfl fun a _ ↦ Finset.sum_congr rfl fun b _ ↦ by rw [mul_comm]
 
 omit [DecidableEq n] in
-private theorem sum_sum_comm {M : Type*} [AddCommMonoid M] (f : n → n → n → n → M) :
+/-- Exchange of two pairs of sums. -/
+theorem sum_sum_comm {M : Type*} [AddCommMonoid M] (f : n → n → n → n → M) :
     ∑ i, ∑ j, ∑ a, ∑ b, f i j a b = ∑ a, ∑ b, ∑ i, ∑ j, f i j a b := by
   rw [← Fintype.sum_prod_type' (f := fun i j ↦ ∑ a, ∑ b, f i j a b), Finset.sum_comm]
   refine Finset.sum_congr rfl fun a _ ↦ ?_

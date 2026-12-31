@@ -8,6 +8,7 @@ import Mathlib.Algebra.Group.Subgroup.Pointwise
 import Mathlib.Data.ZMod.Basic
 import Mathlib.Tactic.Abel
 import Mathlib.Tactic.LinearCombination
+import QICLean.Algebra.Combinatorics.HypercubePhasePotential
 
 /-!
 # Sets closed under sums of anticommuting elements
@@ -78,11 +79,6 @@ inductive Generated (G : Set E) : E → Prop
 def Target (V : AddSubgroup E) (v : E) : Prop :=
   v ∈ V ∧ F.Q v = 1 ∧ ∃ u ∈ V, F.B v u = 1
 
-theorem zmod_two (x : ZMod 2) : x = 0 ∨ x = 1 := by
-  revert x; decide
-
-theorem one_of_ne_zero {x : ZMod 2} (h : x ≠ 0) : x = 1 := (zmod_two x).resolve_left h
-
 variable {F}
 
 theorem Target.mono {V V' : AddSubgroup E} (h : V ≤ V') {v : E} (hv : F.Target V v) :
@@ -151,7 +147,7 @@ theorem Core.next {T X : Set E} {g g' : E} (h : F.Core T g) (hQg : F.Q g = 1)
   · exact ⟨hgt, Or.inl hgg⟩
   · obtain ⟨hbt, hl⟩ := h b hb
     refine ⟨hbt.mono hle, Or.inr ?_⟩
-    rcases zmod_two (F.B b g) with h0 | h1
+    rcases Hypercube.zmod_two_eq_zero_or_one (F.B b g) with h0 | h1
     · obtain ⟨w, hw, hwg, hbw⟩ := hl.resolve_left (by rw [h0]; decide)
       refine ⟨g + w, ⟨V'.add_mem hgV (hle hw.1), ?_, g, hgV, ?_⟩, ?_, ?_⟩
       · rw [F.Q_add, hQg, hw.2.1, F.B_comm, hwg]; decide
@@ -267,12 +263,12 @@ theorem Linked.exists_aux {T : Set E} {g : E} (h : F.Linked T g) {a : E}
   · push Not at hw0
     -- every element of the target that anticommutes with `g` anticommutes with `a`
     have hW : ∀ w, F.Target V w → F.B w g = 1 → F.B w a = 1 := fun w hw hwg ↦ by
-      refine one_of_ne_zero fun h0 ↦ ?_
+      refine (Hypercube.zmod_two_eq_zero_or_one _).resolve_left fun h0 ↦ ?_
       exact hcon w hw hwg h0 (hsum w hw h0 (hw0 w hw hwg))
     have hT : ∀ b ∈ T, F.B b a = F.B b g := by
       intro b hb
       have hbt := h.target b hb
-      rcases zmod_two (F.B b g) with h0 | h1
+      rcases Hypercube.zmod_two_eq_zero_or_one (F.B b g) with h0 | h1
       · obtain ⟨w, hw, hwg, hbw⟩ := (h.link b hb).resolve_left (by rw [h0]; decide)
         have ht : F.Target V (w + b) := by
           refine ⟨V.add_mem hw.1 hbt.1, ?_, w, hw.1, ?_⟩
@@ -318,7 +314,8 @@ theorem Linked.target_insert {T : Set E} {g : E} (h : F.Linked T g) (hQg : F.Q g
     by_cases hr : ∃ u ∈ V, F.B a u = 1
     · exact hadd _ _ (hS a ⟨ha, hQ, hr⟩) hg hag
     · push Not at hr
-      have hr0 : ∀ u ∈ V, F.B a u = 0 := fun u hu ↦ (zmod_two _).resolve_right (hr u hu)
+      have hr0 : ∀ u ∈ V, F.B a u = 0 := fun u hu ↦ (Hypercube.zmod_two_eq_zero_or_one
+        _).resolve_right (hr u hu)
       obtain ⟨w, hw, hwg⟩ := h.nonempty
       have h3 : S (a + w + g) := by
         refine h2 _ (V.add_mem ha hw.1) ?_ ?_ ⟨w, hw.1, ?_⟩
@@ -337,7 +334,8 @@ theorem Linked.target_insert {T : Set E} {g : E} (h : F.Linked T g) (hQg : F.Q g
   · by_cases hr : ∃ u ∈ V, F.B v u = 1
     · exact hS v ⟨hvV', hQ, hr⟩
     · push Not at hr
-      have hr0 : ∀ u ∈ V, F.B v u = 0 := fun u hu ↦ (zmod_two _).resolve_right (hr u hu)
+      have hr0 : ∀ u ∈ V, F.B v u = 0 := fun u hu ↦ (Hypercube.zmod_two_eq_zero_or_one
+        _).resolve_right (hr u hu)
       have hvg : F.B v g = 1 := by
         rcases hmem u hu with hu' | ⟨b, hb, rfl⟩
         · rw [hr0 u hu'] at hvu; exact absurd hvu (by decide)
@@ -345,7 +343,7 @@ theorem Linked.target_insert {T : Set E} {g : E} (h : F.Linked T g) (hQg : F.Q g
       have h4 := hadd _ _ (h1 v hvV' hQ hvg) hg (by rw [F.add_B, hvg, F.B_self, add_zero])
       rwa [F.add_add_self] at h4
   · rw [F.Q_add, hQg] at hQ
-    rcases zmod_two (F.B a g) with h0 | h0
+    rcases Hypercube.zmod_two_eq_zero_or_one (F.B a g) with h0 | h0
     · rw [h0] at hQ
       refine h2 a ha ?_ h0 ?_
       · revert hQ

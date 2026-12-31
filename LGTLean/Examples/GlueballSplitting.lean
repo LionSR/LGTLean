@@ -80,7 +80,7 @@ theorem integral_three_orientedTrace (s t s' : Bool) :
     exact h
   have hs : ∀ g, orientedTrace (specialUnitaryHom (Fin 3)) true g =
       star (specialUnitaryHom (Fin 3) g).trace := fun g ↦
-    (star_orientedTrace specialUnitaryHom_mem_unitaryGroup false g).symm
+    (star_orientedTrace specialUnitaryHom_mem false g).symm
   have h1' : ∫ g : specialUnitaryGroup (Fin 3) ℂ, star (specialUnitaryHom (Fin 3) g).trace ^ 3 ∂μ =
       1 := by
     have h := congrArg (starRingEnd ℂ) h1
@@ -107,7 +107,7 @@ theorem integral_three_orientedTrace (s t s' : Bool) :
 variable {μ} {ι' : Type*} [Fintype ι']
   {T : ι' → lieAlgebra (specialUnitaryHom (Fin 3))} {κ : Type*}
   {b : Module.Basis κ ℂ (Space (specialUnitaryHom (Fin 3)))} {ev : κ → ℝ} {o : κ} {c : ℝ}
-  (hb : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup T b ev o c)
+  (hb : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem T b ev o c)
   {L D : ℕ} [NeZero L]
 
 include hb
@@ -123,7 +123,7 @@ theorem IsLinkBasis.firstForm_three (hL : 3 ≤ L) (β : PlaquetteIndex L D → 
   have : Fact (1 < L) := ⟨by omega⟩
   have := isOpenPosMeasure_of_mulLeftInvariant_of_compact (μ := μ)
   have h0 : ∀ v : Fin 3 → ℂ, (∀ g, specialUnitaryHom (Fin 3) g *ᵥ v = v) → v = 0 :=
-    eq_zero_of_forall_mulVec_eq specialUnitaryHom_mem_unitaryGroup
+    eq_zero_of_forall_mulVec_eq specialUnitaryHom_mem
       (fun X hX ↦ mem_range_scalar_of_commute_specialUnitary hX) (by
         obtain ⟨z₀, hz₀, -⟩ := exists_centre_rootN (N := 3)
         refine ⟨z₀, fun h ↦ (isPrimitiveRoot_rootN (N := 3)).ne_one (by norm_num) ?_⟩
@@ -199,7 +199,7 @@ theorem IsLinkBasis.IsCovariantBand.norm_sub_splittingMatrix_le
     {μ : Measure (specialUnitaryGroup (Fin 3) ℂ)} [IsProbabilityMeasure μ] [μ.IsMulLeftInvariant]
     {ι' : Type*} [Fintype ι'] {T : ι' → lieAlgebra (specialUnitaryHom (Fin 3))} {κ : Type*}
     {b : Module.Basis κ ℂ (Space (specialUnitaryHom (Fin 3)))} {ev : κ → ℝ} {o : κ}
-    {hb : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup T b ev o
+    {hb : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem T b ev o
       (fundamentalCasimir (Fin 3))}
     {L D : ℕ} [NeZero L] (hL : 5 ≤ L) {β : Directions D → ℂ} {a θ K g : ℝ} {m : ℕ}
     {Ψ : Fin (m + 1) → ConfigL2 ((Fin D → ZMod L) × Fin D) κ} {E : Fin (m + 1) → ℝ}
@@ -253,7 +253,7 @@ theorem exists_glueball_splitting [MeasurableSpace (specialUnitaryGroup (Fin 3) 
     {T : κ → lieAlgebra (specialUnitaryHom (Fin 3))} (hT : IsColourBasis T) (D : ℕ) :
     ∃ (b : Module.Basis (Σ J, d J × d J) ℂ (Space (specialUnitaryHom (Fin 3)))) (C : ι → ℝ)
       (o : Σ J, d J × d J) (hb : IsLinkBasis μ continuous_specialUnitaryHom
-        specialUnitaryHom_mem_unitaryGroup T b (fun k ↦ C k.1) o (fundamentalCasimir (Fin 3))),
+        specialUnitaryHom_mem T b (fun k ↦ C k.1) o (fundamentalCasimir (Fin 3))),
       IsIrrepBasis R b ∧ ∃ x₀ K K' g : ℝ, 0 < x₀ ∧ 0 < K ∧ 0 < K' ∧ 0 < g ∧
       ∀ {L : ℕ} [NeZero L] {β : Directions D → ℂ} {a θ : ℝ} {m : ℕ},
         5 ≤ L → 0 < a → 0 < θ → θ ≤ x₀ * a → (∀ q, ‖β q‖ ≤ θ) →
@@ -276,7 +276,7 @@ theorem exists_glueball_splitting [MeasurableSpace (specialUnitaryGroup (Fin 3) 
             K' * (θ ^ 2 / a) := by
   classical
   obtain ⟨b, C, l, o, hR, hb, hl⟩ := exists_isLinkBasis_irrep μ continuous_specialUnitaryHom
-    specialUnitaryHom_mem_unitaryGroup specialUnitaryHom_injective R hT
+    specialUnitaryHom_mem specialUnitaryHom_injective R hT
       (hasLinkGap_specialUnitary hT)
   obtain ⟨x₀, K, g, hx₀, hK, hg, H⟩ := exists_isCovariantBand_bool le_rfl hT hR hb hl D
   have hN1 := one_le_plaquetteSum D (Fintype.card (Directions D × Bool))

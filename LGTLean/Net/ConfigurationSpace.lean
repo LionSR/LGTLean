@@ -204,6 +204,49 @@ theorem norm_compressMatrix_le [DecidableEq A] (j : A ↪ B) (O : ℓ²(B, ℂ) 
 
 end Embed
 
+/-! ### Matrix elements of bounded operators -/
+
+/-- The value of an operator as a sum over the matrix elements. -/
+theorem _root_.LGT.hasSum_apply_ketL2 {X : Type*} (A : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)) (ψ : ℓ²(X, ℂ))
+  (x : X) :
+    HasSum (fun y ↦ ψ y * A (ketL2 y) x) (A ψ x) := by
+  classical
+  have h2 := lp.hasSum_single (p := 2) (by norm_num) ψ
+  have h3 := (h2.mapL A).mapL (lp.evalCLM ℂ (fun _ : X ↦ ℂ) 2 x)
+  refine h3.congr_fun fun z ↦ ?_
+  have h4 : lp.single 2 z (ψ z) = ψ z • ketL2 z := by
+    refine lp.ext (funext fun u ↦ ?_)
+    rw [lp.coeFn_smul, Pi.smul_apply, smul_eq_mul, ketL2_apply, lp.single_apply]
+    by_cases hu : u = z
+    · subst hu; simp
+    · simp [hu]
+  change _ = A (lp.single 2 z (ψ z)) x
+  rw [h4, map_smul]
+  rfl
+
+/-- A value of `T ψ` that is not zero comes from a configuration in `ψ`. -/
+theorem _root_.LGT.exists_ne_zero_of_apply_ne_zero {Z : Type*} {T : ℓ²(Z, ℂ) →L[ℂ] ℓ²(Z, ℂ)}
+  {ψ : ℓ²(Z, ℂ)}
+    {x : Z} (h : T ψ x ≠ 0) : ∃ y, ψ y ≠ 0 ∧ T (ketL2 y) x ≠ 0 := by
+  by_contra! h0
+  have h1 := ((hasSum_smul_ketL2 ψ).mapL T).mapL (lp.evalCLM ℂ (fun _ : Z ↦ ℂ) 2 x)
+  have h2 : HasSum (fun y ↦ (lp.evalCLM ℂ (fun _ : Z ↦ ℂ) 2 x) (T (ψ y • ketL2 y))) (0 : ℂ) := by
+    refine hasSum_zero.congr_fun fun y ↦ ?_
+    rw [map_smul, map_smul]
+    change ψ y * T (ketL2 y) x = 0
+    by_cases hy : ψ y = 0
+    · rw [hy, zero_mul]
+    · rw [h0 y hy, mul_zero]
+  exact h (h1.unique h2)
+
+/-- The matrix elements of the adjoint. -/
+theorem _root_.LGT.ProductVacuum.star_ketL2_apply {X : Type*} (O : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ))
+  (x y : X) :
+    star O (ketL2 y) x = star (O (ketL2 x) y) := by
+  rw [← inner_ketL2, ContinuousLinearMap.star_eq_adjoint, ContinuousLinearMap.adjoint_inner_right,
+    ← inner_conj_symm, inner_ketL2]
+  rfl
+
 /-! ### The net of the operators on finitely many sites -/
 
 variable (E κ : Type*)

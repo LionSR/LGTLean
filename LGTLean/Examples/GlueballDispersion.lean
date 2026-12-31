@@ -48,7 +48,7 @@ variable {N : ℕ} [MeasurableSpace (specialUnitaryGroup (Fin N) ℂ)]
   [IsProbabilityMeasure μ] [μ.IsMulLeftInvariant]
   {κ : Type*} [Fintype κ] [DecidableEq κ] {T : κ → lieAlgebra (specialUnitaryHom (Fin N))}
   {κ' : Type*} {b : Module.Basis κ' ℂ (Space (specialUnitaryHom (Fin N)))} {ev : κ' → ℝ} {o : κ'}
-  {c : ℝ} (hb : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup T b
+  {c : ℝ} (hb : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem T b
     ev o c) {L D : ℕ}
 
 include hb
@@ -137,7 +137,7 @@ orientations. -/
 theorem exists_isCovariantBand (hN : 2 ≤ N) (hT : IsColourBasis T) {M : ℕ}
     {b : Module.Basis (Σ J, d J × d J) ℂ (Space (specialUnitaryHom (Fin N)))} {C l : ι → ℝ}
     {o : Σ J, d J × d J} (hR : IsIrrepBasis R b) (hb : IsLinkBasis μ continuous_specialUnitaryHom
-      specialUnitaryHom_mem_unitaryGroup T b (fun k ↦ C k.1) o (fundamentalCasimir (Fin N)))
+      specialUnitaryHom_mem T b (fun k ↦ C k.1) o (fundamentalCasimir (Fin N)))
     (hl : IsIrrepLabel b C l o.1 (fundamentalCasimir (Fin N)) M) (D : ℕ) :
     ∃ x₀ K g : ℝ, 0 < x₀ ∧ 0 < K ∧ 0 < g ∧
       ∀ {L : ℕ} [NeZero L] {β : Directions D → ℂ} {a θ : ℝ} {m : ℕ},
@@ -194,7 +194,7 @@ of directions and a truth value for the orientation. -/
 theorem exists_isCovariantBand_bool (hN : 3 ≤ N) (hT : IsColourBasis T) {M : ℕ}
     {b : Module.Basis (Σ J, d J × d J) ℂ (Space (specialUnitaryHom (Fin N)))} {C l : ι → ℝ}
     {o : Σ J, d J × d J} (hR : IsIrrepBasis R b) (hb : IsLinkBasis μ continuous_specialUnitaryHom
-      specialUnitaryHom_mem_unitaryGroup T b (fun k ↦ C k.1) o (fundamentalCasimir (Fin N)))
+      specialUnitaryHom_mem T b (fun k ↦ C k.1) o (fundamentalCasimir (Fin N)))
     (hl : IsIrrepLabel b C l o.1 (fundamentalCasimir (Fin N)) M) (D : ℕ) :
     ∃ x₀ K g : ℝ, 0 < x₀ ∧ 0 < K ∧ 0 < g ∧
       ∀ {L : ℕ} [NeZero L] {β : Directions D → ℂ} {a θ : ℝ} {m : ℕ},
@@ -271,7 +271,7 @@ theorem exists_glueball_dispersion {N : ℕ} (hN : 2 ≤ N)
     {T : κ → lieAlgebra (specialUnitaryHom (Fin N))} (hT : IsColourBasis T) (D : ℕ) :
     ∃ (b : Module.Basis (Σ J, d J × d J) ℂ (Space (specialUnitaryHom (Fin N)))) (C : ι → ℝ)
       (o : Σ J, d J × d J) (hb : IsLinkBasis μ continuous_specialUnitaryHom
-        specialUnitaryHom_mem_unitaryGroup T b (fun k ↦ C k.1) o (fundamentalCasimir (Fin N))),
+        specialUnitaryHom_mem T b (fun k ↦ C k.1) o (fundamentalCasimir (Fin N))),
       IsIrrepBasis R b ∧ ∃ x₀ K K' g : ℝ, 0 < x₀ ∧ 0 < K ∧ 0 < g ∧
       ∀ {L : ℕ} [NeZero L] {β : Directions D → ℂ} {a θ : ℝ} {m : ℕ},
         5 ≤ L → 0 < a → 0 < θ → θ ≤ x₀ * a → (∀ q, ‖β q‖ ≤ θ) →
@@ -299,7 +299,7 @@ theorem exists_glueball_dispersion {N : ℕ} (hN : 2 ≤ N)
   have : NeZero N := ⟨by omega⟩
   have : Nontrivial (Fin N) := Fin.nontrivial_iff_two_le.2 hN
   obtain ⟨b, C, l, o, hR, hb, hl⟩ := exists_isLinkBasis_irrep μ continuous_specialUnitaryHom
-    specialUnitaryHom_mem_unitaryGroup specialUnitaryHom_injective R hT
+    specialUnitaryHom_mem specialUnitaryHom_injective R hT
       (hasLinkGap_specialUnitary hT)
   obtain ⟨x₀, K, g, hx₀, hK, hg0, H⟩ := exists_isCovariantBand hN hT hR hb hl D
   refine ⟨b, C, o, hb, hR, x₀, K, K * distanceSum D (1 / 4 / 2), g, hx₀, hK, hg0, ?_⟩

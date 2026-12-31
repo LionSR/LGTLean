@@ -334,7 +334,7 @@ theorem IsQuarkLinkBasis.exists_linkEnergy {N : ℕ}
   intro d hd L _ hL3 r a₀ M θ τ m β t ha₀ hM hθ hm hβ hβt ht hτ hle
   have : NeZero d := ⟨by omega⟩
   have : Nontrivial (Fin N) := Fin.nontrivial_iff_two_le.2 (by omega)
-  have hU := specialUnitaryHom_mem_unitaryGroup (n := Fin N)
+  have hU := specialUnitaryHom_mem (n := Fin N)
   have hl := fun g ↦ (hb.isAdjoint_translations g).1
   have hr := fun g ↦ (hb.isAdjoint_translations g).2
   have hN' : (3 : ℝ) ≤ N := by exact_mod_cast hN
@@ -536,7 +536,7 @@ theorem IsQuarkLinkBasis.exists_corners {N : ℕ} (hN : 3 ≤ N)
   have : NeZero d := ⟨by omega⟩
   have : Nontrivial (Fin N) := Fin.nontrivial_iff_two_le.2 (by omega)
   obtain ⟨u₀, hb, ⟨f, hUl⟩, hu, hQ, hmodel⟩ := hq
-  have hU := specialUnitaryHom_mem_unitaryGroup (n := Fin N)
+  have hU := specialUnitaryHom_mem (n := Fin N)
   have hl := fun g ↦ (hb.isAdjoint_translations g).1
   have hr := fun g ↦ (hb.isAdjoint_translations g).2
   have hN' : (3 : ℝ) ≤ N := by exact_mod_cast hN

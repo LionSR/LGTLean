@@ -71,7 +71,7 @@ theorem waveHamiltonian_apply (a b : ℝ)
     · rw [ite_eq_left hF, ite_eq_left (show _ = (1 : G) from hF)]
     · rw [ite_eq_right hF, ite_eq_right (show ¬ _ = (1 : G) from hF)]
   have h2 : (Fintype.card ((ZMod L × ZMod L) × Bool) : ℂ) = 2 * L ^ 2 := by
-    exact_mod_cast card_links (L := L)
+    exact_mod_cast card_squareTorus_links L
   have h3 : (Fintype.card (ZMod L × ZMod L) : ℂ) = L ^ 2 := by
     exact_mod_cast card_plaquettes (L := L)
   have h4 : ((flatNumber L g : ℝ) : ℂ) = ∑ v, (if Flat v g then 1 else 0 : ℂ) := by

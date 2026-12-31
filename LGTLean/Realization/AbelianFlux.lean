@@ -137,6 +137,12 @@ theorem lower_single (l : Λ) (c : 𝕜) :
     lower (𝕜 := 𝕜) u (Finsupp.single l c) = Finsupp.single (l - u) c :=
   shiftEnd_single _ _ _
 
+/-- Raising by `-u` is lowering by `u`. -/
+theorem raise_neg {X : Type*} [AddCommGroup X] (u : X) : raise (𝕜 := 𝕜) (-u) = lower u :=
+  Finsupp.lhom_ext fun l c ↦ by
+    simp only [raise_single, lower_single, sub_eq_add_neg]
+
+
 theorem raise_mul_lower : raise (𝕜 := 𝕜) u * lower u = 1 :=
   Finsupp.lhom_ext fun l c ↦ by
     simp only [mul_apply_eq_comp, lower_single, raise_single, sub_add_cancel,

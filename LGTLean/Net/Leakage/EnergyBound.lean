@@ -71,7 +71,7 @@ theorem hasSum_re_inner_diagonalL2 {g : κ → ℝ} {C : ℝ} (hg : ∀ k, |g k|
 theorem hasSum_norm_sq_diagonalL2 (p : κ → Prop) [DecidablePred p] (x : ℓ²(κ, ℂ)) :
     HasSum (fun k ↦ (if p k then 0 else 1) * ‖x k‖ ^ 2)
       (‖diagonalL2 (fun k ↦ if p k then 0 else 1) x‖ ^ 2) := by
-  refine (hasSum_norm_sq _).congr_fun fun k ↦ ?_
+  refine (LGT.FluxTail.hasSum_norm_sq _).congr_fun fun k ↦ ?_
   have h2 : diagonalL2 (fun k ↦ if p k then 0 else 1) x k = (if p k then 0 else 1 : ℂ) * x k :=
     diagonalL2_apply (C := 1) (fun k ↦ by split_ifs <;> simp) x k
   refine Eq.trans ?_ (congrArg (fun z : ℂ ↦ ‖z‖ ^ 2) h2.symm)
@@ -113,7 +113,7 @@ private theorem re_inner_le_of_bounded {κ τ : Type*} [Fintype τ] {H : Module.
       by_cases hk : ω k ≤ e₀
       · exact mul_le_mul_of_nonneg_right hk (sq_nonneg _)
       · have h6 : x k = 0 := hx k hk
-        simp [h6]) (hasSum_re_inner_diagonalL2 hω x) ((hasSum_norm_sq x).mul_left e₀)
+        simp [h6]) (hasSum_re_inner_diagonalL2 hω x) ((LGT.FluxTail.hasSum_norm_sq x).mul_left e₀)
   have h6 := hasSum_le (fun k ↦ mul_le_mul_of_nonneg_right (huω k) (sq_nonneg ‖z k‖))
     (hasSum_re_inner_diagonalL2 hu z) (hasSum_re_inner_diagonalL2 hω z)
   rw [hzn] at h4
@@ -209,7 +209,7 @@ theorem IsGeneratedBy.mul_sum_norm_sq_sub_starProjection_le (hU : IsGeneratedBy 
   have h1 := hU.re_inner_diagonalL2_le h hf hω hu hp hx hxf t
   have h2 := (((hasSum_sum fun i (_ : i ∈ Finset.univ) ↦
     hasSum_norm_sq_diagonalL2 (p i) (U t x)).mul_left Δ).sub
-    ((hasSum_norm_sq (U t x)).mul_left e₁)).unique
+    ((LGT.FluxTail.hasSum_norm_sq (U t x)).mul_left e₁)).unique
     ((hasSum_re_inner_diagonalL2 hu (U t x)).congr_fun fun k ↦ by
       rw [← Finset.sum_mul, sub_mul, mul_assoc, Finset.card_filter]
       push_cast

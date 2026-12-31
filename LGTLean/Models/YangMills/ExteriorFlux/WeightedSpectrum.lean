@@ -96,12 +96,12 @@ theorem centralMinimum_le_eigenvalue
   let μ : Measure G₀ := Measure.haarMeasure ⊤
   have : IsProbabilityMeasure μ := ⟨Measure.haarMeasure_self⟩
   have hb := isIrrepBasis_repBasis μ continuous_specialUnitaryHom R₀
-    specialUnitaryHom_mem_unitaryGroup specialUnitaryHom_injective
+    specialUnitaryHom_mem specialUnitaryHom_injective
   obtain ⟨C, hC⟩ := exists_casimir_repBasis μ continuous_specialUnitaryHom
-    specialUnitaryHom_mem_unitaryGroup specialUnitaryHom_injective R₀ hT
+    specialUnitaryHom_mem specialUnitaryHom_injective R₀ hT
   obtain ⟨q, A, ha, hq⟩ := exists_flux_minimum hz hb hT hC
   let b := repBasis μ continuous_specialUnitaryHom R₀
-    specialUnitaryHom_mem_unitaryGroup specialUnitaryHom_injective
+    specialUnitaryHom_mem specialUnitaryHom_injective
   let B := productBasis bM fun _ : E ↦ b
   obtain ⟨p, hp⟩ : ∃ p, B.repr ψ p ≠ 0 := by
     by_contra! h

@@ -133,7 +133,7 @@ theorem density_mem {f : 𝓗} (hf : f ≠ 0) :
   have h2 := vortexForm_mem (squareTorus L) (torusPlaquettes L) f
   have h3 := chargeForm_mem (squareTorus L) f
   have h4 := fieldForm_mem f
-  rw [card_links] at h1 h4
+  rw [card_squareTorus_links _] at h1 h4
   rw [card_plaquettes] at h2 h3
   exact ⟨⟨div_nonneg h1.1 (by positivity), div_le_one_of_le₀ h1.2 (by positivity)⟩,
     ⟨div_nonneg h2.1 (by positivity), div_le_one_of_le₀ h2.2 (by positivity)⟩,
@@ -160,7 +160,8 @@ theorem fluxDensity_eq {f : 𝓗} (hf : f ≠ 0) :
     fluxDensity f = 1 - (∑ e, ‖linkAverage e f‖ ^ 2) / (2 * (L ^ 2 * ‖f‖ ^ 2)) := by
   have hn : 0 < ‖f‖ ^ 2 := by positivity
   have hL := sq_L_pos (L := L)
-  rw [fluxDensity, fluxForm, sum_sub_distrib, sum_const, card_univ, nsmul_eq_mul, card_links,
+  rw [fluxDensity, fluxForm, sum_sub_distrib, sum_const, card_univ, nsmul_eq_mul,
+    card_squareTorus_links _,
     sub_div, div_self (by positivity), mul_assoc 2]
 
 theorem vortexDensity_eq {f : 𝓗} (hf : f ≠ 0) : vortexDensity f =
@@ -181,7 +182,8 @@ theorem fieldDensity_eq {f : 𝓗} (hf : f ≠ 0) :
     fieldDensity f = 1 - (∑ e, ‖unitPart e f‖ ^ 2) / (2 * (L ^ 2 * ‖f‖ ^ 2)) := by
   have hn : 0 < ‖f‖ ^ 2 := by positivity
   have hL := sq_L_pos (L := L)
-  rw [fieldDensity, fieldForm, sum_sub_distrib, sum_const, card_univ, nsmul_eq_mul, card_links,
+  rw [fieldDensity, fieldForm, sum_sub_distrib, sum_const, card_univ, nsmul_eq_mul,
+    card_squareTorus_links _,
     sub_div, div_self (by positivity), mul_assoc 2]
 
 /-- Trivial holonomy and zero flux of a link that determines the holonomy. -/
@@ -236,7 +238,7 @@ theorem flux_add_field {f : 𝓗} (hf : f ≠ 0) :
     norm_sq_add_norm_sq_le (isSymmetric_unitPart (G := G) e) (unitPart_unitPart e)
       (isSymmetric_linkAverage e) (linkAverage_linkAverage e) hq
       (norm_sq_linkAverage_unitPart_le e) f
-  rw [sum_add_distrib, sum_const, card_univ, nsmul_eq_mul, card_links] at h1
+  rw [sum_add_distrib, sum_const, card_univ, nsmul_eq_mul, card_squareTorus_links _] at h1
   rw [fluxDensity_eq hf, fieldDensity_eq hf]
   have h2 : (∑ e, ‖linkAverage e f‖ ^ 2) / (2 * (L ^ 2 * ‖f‖ ^ 2)) +
       (∑ e, ‖unitPart e f‖ ^ 2) / (2 * (L ^ 2 * ‖f‖ ^ 2)) ≤ 1 + 1 / √(Fintype.card G) := by
@@ -254,7 +256,7 @@ theorem charge_add_field (hL : 2 ≤ L) {f : 𝓗} (hf : f ≠ 0) :
     norm_sq_add_norm_sq_le (isSymmetric_unitPart (G := G) e) (unitPart_unitPart e)
       (isSymmetric_vertexAverage (squareTorus L) e.1) (vertexAverage_vertexAverage _ e.1) hq
       (norm_sq_vertexAverage_unitPart_le (squareTorus L) (rect_src_ne_dst e) (Or.inl rfl)) f
-  rw [sum_add_distrib, sum_const, card_univ, nsmul_eq_mul, card_links] at h1
+  rw [sum_add_distrib, sum_const, card_univ, nsmul_eq_mul, card_squareTorus_links _] at h1
   have h2 : ∑ e : (ZMod L × ZMod L) × Bool, ‖vertexAverage (squareTorus L) e.1 f‖ ^ 2 =
       2 * ∑ v, ‖vertexAverage (squareTorus L) v f‖ ^ 2 := by
     rw [Fintype.sum_prod_type]

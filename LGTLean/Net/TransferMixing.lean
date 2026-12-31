@@ -23,14 +23,6 @@ namespace LGT.TransferMixing
 
 variable {X : Type*} [Fintype X] [DecidableEq X]
 
-theorem pow_nonneg {K : Matrix X X ℝ} (hK : ∀ i j, 0 ≤ K i j) (n : ℕ) (i j : X) :
-    0 ≤ (K ^ n) i j := by
-  induction n generalizing i with
-  | zero => rw [pow_zero, Matrix.one_apply]; split <;> norm_num
-  | succ n ih =>
-    rw [pow_succ', Matrix.mul_apply]
-    exact sum_nonneg fun k _ ↦ mul_nonneg (hK i k) (ih k)
-
 section Product
 
 variable {G E : Type*} [Fintype G] [DecidableEq G] [Fintype E] [DecidableEq E]
@@ -58,7 +50,7 @@ theorem pow_update_le [Nonempty G] {K : Matrix (E → G) (E → G) ℝ}
     rw [hK]
     exact mul_nonneg (hD _) (prod_nonneg fun _ _ ↦ by split <;> positivity)
   induction n generalizing x with
-  | zero => simpa only [Nat.cast_zero, zero_mul, zero_div] using pow_nonneg hp 0 x y
+  | zero => simpa only [Nat.cast_zero, zero_mul, zero_div] using Matrix.pow_apply_nonneg hp 0 x y
   | succ n ih =>
     let r := n * s / Real.exp (n * (s + d))
     let t := ((n : ℝ) + 1) * s / Real.exp (((n : ℝ) + 1) * (s + d))
@@ -81,7 +73,7 @@ theorem pow_update_le [Nonempty G] {K : Matrix (E → G) (E → G) ℝ}
         (Real.one_le_exp_iff.mpr (by positivity : 0 ≤ (n : ℝ) * (s + d))) hs]
     let F := fun z : E → G ↦ (∏ j ∈ univ.erase i, (s + if z j = x j then 1 else 0)) * (K ^ n) z y
     have hF : ∀ z, 0 ≤ F z := fun z ↦
-      mul_nonneg (prod_nonneg fun _ _ ↦ by split <;> positivity) (pow_nonneg hp _ _ _)
+      mul_nonneg (prod_nonneg fun _ _ ↦ by split <;> positivity) (Matrix.pow_apply_nonneg hp _ _ _)
     have hcomp : ∀ z, r * F (update z i g) ≤ F (update z i (x i)) := fun z ↦ by
       have hprod : ∀ a : G, (∏ j ∈ univ.erase i, (s + if update z i a j = x j then 1 else 0)) =
           ∏ j ∈ univ.erase i, (s + if z j = x j then 1 else 0) := fun a ↦
@@ -95,7 +87,7 @@ theorem pow_update_le [Nonempty G] {K : Matrix (E → G) (E → G) ℝ}
     have hA : t * Real.exp d * A g ≤ A (x i) := by
       have hsum : ∀ a, Fintype.card G * A a =
           ∑ z, ∑ u, (s + if u = a then 1 else 0) * F (update z i u) := fun a ↦ by
-        have h := LinkPotential.sum_update i
+        have h := VariableRates.sum_update i
           (fun _ z ↦ (s + if z i = a then 1 else 0) * F z)
         simpa only [update_self, sum_const, card_univ, nsmul_eq_mul, ← mul_sum, A] using h.symm
       refine le_of_mul_le_mul_left ?_ (show 0 < (Fintype.card G : ℝ) by positivity)
@@ -165,7 +157,8 @@ theorem sub_translate_le (τ : H → X → X) (h1 : ∀ i, τ 1 i = i)
     induction m with
     | zero =>
       intro i
-      simpa only [B, c, pow_zero, sub_self, zero_div, zero_mul, sub_zero] using pow_nonneg hK 0 i j
+      simpa only [B, c, pow_zero, sub_self, zero_div, zero_mul, sub_zero] using
+        Matrix.pow_apply_nonneg hK 0 i j
     | succ n ih =>
       intro i
       have hstep : ∀ i, ∑ k, K i k * B n k = (K ^ (n + 1)) i j - c n * S (n + 1) i := by
@@ -261,7 +254,8 @@ theorem trace_le_twisted {H V : Type*} [Group H] [Fintype H] [Fintype V] [Decida
   rcases le_total 0 (1 - (Fintype.card V : ℝ) * Fintype.card H * (1 - α) ^ n) with hc | hc
   · exact (mul_le_mul_of_nonneg_left (hmax 1) hc).trans (by linarith only [h2])
   · exact (mul_nonpos_of_nonpos_of_nonneg hc
-      (sum_nonneg fun _ _ ↦ pow_nonneg hK _ _ _)).trans (sum_nonneg fun _ _ ↦ pow_nonneg hK _ _ _)
+      (sum_nonneg fun _ _ ↦ Matrix.pow_apply_nonneg hK _ _ _)).trans (sum_nonneg fun _ _ ↦
+        Matrix.pow_apply_nonneg hK _ _ _)
 
 end LGT.TransferMixing
 

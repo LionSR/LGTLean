@@ -340,13 +340,6 @@ theorem isMatchingSplitting_torus [NeZero L] (hL : 2 ∣ L) (hL2 : 2 < L)
     (fun _ _ ↦ eq_of_torus_pair_eq hL2) fun v l l' hl hl' h ↦ linkPart_injOn hL v
       ((torusLinks_iff v l).mpr hl) ((torusLinks_iff v l').mpr hl') ((hcls l l').mp h)
 
-/-- The torus has `2 L²` links. -/
-theorem card_links_torus [NeZero L] :
-    (Fintype.card ((ZMod L × ZMod L) × Bool) : ℝ) = 2 * L ^ 2 := by
-  simp only [Fintype.card_prod, ZMod.card, Fintype.card_bool]
-  push_cast
-  ring
-
 /-! ### The model on the square torus -/
 
 section Torus
@@ -380,7 +373,7 @@ theorem norm_exp_sub_trotter_le_closedForm (hL2 : 2 < L)
     (fun p ↦ (congrArg _ (links_orientedPlaquette p)).trans (card_plaquetteLinks p.1))
     (fun e ↦ (card_filter_mem_links_orientedPlaquette e).le)
     (isMatchingSplitting_torus hL hL2 hcls) σ t hN).trans_eq ?_
-  rw [card_links_torus]
+  rw [card_squareTorus_links _]
   unfold model
   push_cast
   ring
@@ -415,7 +408,7 @@ theorem norm_exp_sub_symmetricTrotter_le_closedForm (hL2 : 2 < L)
     (.inl (hsplit.card_fiber_of_card_star fun v ↦ by
       rw [filter_mem_ends_torus, List.toFinset_card_of_nodup (nodup_torusLinks v)]; rfl))
     t hN).trans_eq ?_
-  rw [card_links_torus]
+  rw [card_squareTorus_links _]
   unfold model
   push_cast
   ring

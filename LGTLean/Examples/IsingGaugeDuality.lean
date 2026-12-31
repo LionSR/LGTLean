@@ -5,6 +5,7 @@ Authors: LGTLean contributors
 -/
 import LGTLean.Examples.IsingGaugeMagnetic
 import LGTLean.Net.SpinChains
+import Mathlib.Algebra.CharP.Two
 
 /-!
 # The dual spins of the `ℤ₂` gauge theory in space and time
@@ -273,7 +274,7 @@ theorem chainBoundary_dualChain {A : P → Finset E}
     set a := ∑ p, incidence A e p * s (p, i)
     set b := ∑ p, incidence A e p * s (p, i - 1)
     calc _ = (h e + h e) + (a + a) + (b + b) := by ring
-      _ = 0 := by simp only [zmod_two_add_self, add_zero]
+      _ = 0 := by simp only [CharTwo.add_self_eq_zero, add_zero]
 
 variable {A : P → Finset E} {n : ℕ} {t : (E × Fin (n + 1)) ⊕ (P × Fin (n + 1)) → ℝ}
 
@@ -376,10 +377,11 @@ theorem eq_dualChain {f : (E × Fin (n + 1)) ⊕ (P × Fin (n + 1)) → ZMod 2} 
   · change _ = spinsOf f (p, i) + spinsOf f (p, i - 1) +
       if i = 0 then spinsOf f (p, Fin.last n) else 0
     induction i using Fin.cases with
-    | zero => rw [spinsOf_zero, fin_zero_sub_one, ite_eq_left rfl, add_assoc, zmod_two_add_self,
+    | zero => rw [spinsOf_zero, fin_zero_sub_one, ite_eq_left rfl, add_assoc,
+      CharTwo.add_self_eq_zero,
         add_zero]
     | succ j => rw [spinsOf_succ, hpred, ite_eq_right (Fin.succ_ne_zero j), add_zero, add_assoc,
-        zmod_two_add_self, add_zero]
+        CharTwo.add_self_eq_zero, add_zero]
 
 /-- **The upper bound**: every chain is that of an electric field at the last time, of the parity
 of the changes of every plaquette, and of dual spins. -/

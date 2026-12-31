@@ -6,6 +6,7 @@ Authors: LGTLean contributors
 import QICLean.ManyBody.Sites.Twirl
 import TNLean.MPS.Tensor.OpenMPS.OpenMPSCutRank
 import TNLean.MPS.Tensor.OpenMPS.SupportedCutRank
+import QICLean.Analysis.Norm.MatrixToEuclidean
 
 /-!
 # The projection of a matrix product state onto the vectors fixed by local symmetries
@@ -74,11 +75,6 @@ theorem toEuclideanLin_fixedProj (φ : EuclideanSpace ℂ n) :
   rw [fixedProj, LinearEquiv.apply_symm_apply]
   rfl
 
-theorem toEuclideanLin_mul_apply (A B : Matrix n n ℂ) (φ : EuclideanSpace ℂ n) :
-    toEuclideanLin (A * B) φ = toEuclideanLin A (toEuclideanLin B φ) := by
-  rw [toLpLin_mul_same]
-  rfl
-
 theorem inner_toEuclideanLin (A : Matrix n n ℂ) (φ χ : EuclideanSpace ℂ n) :
     ⟪toEuclideanLin A φ, χ⟫_ℂ = ⟪φ, toEuclideanLin Aᴴ χ⟫_ℂ := by
   rw [toEuclideanLin_conjTranspose_eq_adjoint, LinearMap.adjoint_inner_right]
@@ -89,13 +85,13 @@ theorem commute_fixedProj (hs : ∀ U ∈ 𝒰, Uᴴ ∈ 𝒰) (hA : ∀ U ∈ �
     Commute A (fixedProj 𝒰) := by
   have h1 : ∀ B : Matrix n n ℂ, (∀ U ∈ 𝒰, Commute B U) → ∀ φ ∈ fixedVectors 𝒰,
       toEuclideanLin B φ ∈ fixedVectors 𝒰 := fun B hB φ hφ U hU ↦ by
-    rw [← toEuclideanLin_mul_apply, ← (hB U hU).eq, toEuclideanLin_mul_apply, hφ U hU]
+    rw [← Matrix.toEuclideanLin_mul_apply, ← (hB U hU).eq, Matrix.toEuclideanLin_mul_apply, hφ U hU]
   have h2 : ∀ U ∈ 𝒰, Commute Aᴴ U := fun U hU ↦ by
     have h3 := congrArg conjTranspose (hA _ (hs U hU)).eq
     rw [conjTranspose_mul, conjTranspose_mul, conjTranspose_conjTranspose] at h3
     exact h3.symm
   refine toEuclideanLin.injective (LinearMap.ext fun φ ↦ ?_)
-  rw [toEuclideanLin_mul_apply, toEuclideanLin_mul_apply, toEuclideanLin_fixedProj,
+  rw [Matrix.toEuclideanLin_mul_apply, Matrix.toEuclideanLin_mul_apply, toEuclideanLin_fixedProj,
     toEuclideanLin_fixedProj]
   refine (Submodule.eq_starProjection_of_mem_of_inner_eq_zero
     (h1 A hA _ (Submodule.starProjection_apply_mem _ _)) fun w hw ↦ ?_).symm
@@ -119,12 +115,12 @@ theorem fixedProj_union (hs : ∀ U ∈ 𝒰, Uᴴ ∈ 𝒰) (hs' : ∀ V ∈ �
   refine Submodule.eq_starProjection_of_mem_of_inner_eq_zero ?_ fun w hw ↦ ?_
   · rw [fixedVectors_union]
     refine ⟨?_, ?_⟩
-    · rw [toEuclideanLin_mul_apply, toEuclideanLin_fixedProj]
+    · rw [Matrix.toEuclideanLin_mul_apply, toEuclideanLin_fixedProj]
       exact Submodule.starProjection_apply_mem _ _
-    · rw [h2.eq, toEuclideanLin_mul_apply, toEuclideanLin_fixedProj]
+    · rw [h2.eq, Matrix.toEuclideanLin_mul_apply, toEuclideanLin_fixedProj]
       exact Submodule.starProjection_apply_mem _ _
   · rw [fixedVectors_union] at hw
-    rw [toEuclideanLin_mul_apply, toEuclideanLin_fixedProj, toEuclideanLin_fixedProj,
+    rw [Matrix.toEuclideanLin_mul_apply, toEuclideanLin_fixedProj, toEuclideanLin_fixedProj,
       ← sub_add_sub_cancel φ ((fixedVectors 𝒱).starProjection φ), inner_add_left,
       Submodule.starProjection_inner_eq_zero _ _ hw.2,
       Submodule.starProjection_inner_eq_zero _ _ hw.1, add_zero]
@@ -219,7 +215,8 @@ theorem isOpenMPS_starProjection_fixedVectors (hq : 1 ≤ q) {Γ : Type*}
     rw [mem_interval] at hw ⊢
     have : v.val = k := hv
     omega)
-  rw [← toEuclideanLin_fixedProj, hprod, toEuclideanLin_mul_apply, toEuclideanLin_mul_apply]
+  rw [← toEuclideanLin_fixedProj, hprod, Matrix.toEuclideanLin_mul_apply,
+    Matrix.toEuclideanLin_mul_apply]
   refine (rank_cutMatrix_toEuclideanLin_le_of_subset_interval hq h1 subset_rfl _).trans ?_
   refine (rank_cutMatrix_toEuclideanLin_le_of_disjoint_interval hq h2
     (Finset.disjoint_left.2 fun w hw hw' ↦ ?_) _).trans ?_

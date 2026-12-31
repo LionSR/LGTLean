@@ -658,7 +658,7 @@ theorem exists_isLongLivedString_specialUnitary {N : ℕ} (hN : 2 ≤ N)
     {T : κ → lieAlgebra (specialUnitaryHom (Fin N))} (hT : IsColourBasis T) :
     ∃ (b : Module.Basis (Σ J, d J × d J) ℂ (Space (specialUnitaryHom (Fin N)))) (C : ι → ℝ)
       (o : Σ J, d J × d J) (A : ι), IsIrrepBasis R b ∧
-      IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup T b
+      IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem T b
         (fun k ↦ C k.1) o (fundamentalCasimir (Fin N)) ∧
       Nonempty ((mulVecRepresentation (specialUnitaryHom (Fin N))).Equiv
         (mulVecRepresentation (R.rep A))) ∧ C A = fundamentalCasimir (Fin N) ∧
@@ -678,16 +678,16 @@ theorem exists_isLongLivedString_specialUnitary {N : ℕ} (hN : 2 ≤ N)
   have hgap := hasLinkGap_specialUnitary hT
   have hC := hT.sum_mul_self_eq_fundamentalCasimir
   obtain ⟨b, C, ℓ, o, hb, hlb, hℓ⟩ := exists_isLinkBasis_irrep μ continuous_specialUnitaryHom
-    specialUnitaryHom_mem_unitaryGroup specialUnitaryHom_injective R hT hgap
+    specialUnitaryHom_mem specialUnitaryHom_injective R hT hgap
   obtain ⟨A, hA, hCA⟩ := exists_fundamental_irrep R hb hT hlb.casimir_eq
   have hAO : A ≠ o.1 := fun h ↦ by
     have h1 := hℓ.energy_vacuum
     rw [← h, hCA] at h1
     exact hgap.pos.ne' h1
-  exact ⟨b, C, o, A, hb, hlb, hA, hCA, exists_isLongLivedString specialUnitaryHom_mem_unitaryGroup
+  exact ⟨b, C, o, A, hb, hlb, hA, hCA, exists_isLongLivedString specialUnitaryHom_mem
     (fun g ↦ (hlb.isAdjoint_translations g).1) (fun g ↦ (hlb.isAdjoint_translations g).2) hb
     (isTrivialIrrep_of_eq_algebraMap hb hlb.vacuum) (fun g ↦ g.2.2)
-    (isUnitaryLink_linkU continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup μ hT
+    (isUnitaryLink_linkU continuous_specialUnitaryHom specialUnitaryHom_mem μ hT
       hlb.haarInner_eq hgap.pos hlb.casimir_eq
       fun i j ↦ ⟨coeff_mem_casimirCutoff hC i j, coeffInv_mem_casimirCutoff hC i j⟩) hℓ hAO⟩
 

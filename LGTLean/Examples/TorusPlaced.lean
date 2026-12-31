@@ -31,20 +31,16 @@ namespace MatterLattice
 
 variable {L : ℕ}
 
-theorem one_ne_zero_zmod (hL : 2 ≤ L) : (1 : ZMod L) ≠ 0 := by
-  have : Fact (1 < L) := ⟨hL⟩
-  exact one_ne_zero
-
 /-- For `L ≥ 2` a plaquette of the torus has four different links. -/
 theorem isSquareLattice_squareTorus (hL : 2 ≤ L) :
     IsSquareLattice (squareTorus L) (squareTorusPlaquettes L) where
   src_ne_dst := by
     rintro ⟨v, _ | _⟩ h
-    · exact one_ne_zero_zmod hL (left_eq_add.1 (congrArg Prod.fst h))
-    · exact one_ne_zero_zmod hL (left_eq_add.1 (congrArg Prod.snd h))
+    · exact (mt ZMod.one_eq_zero_iff.1 (by omega : L ≠ 1)) (left_eq_add.1 (congrArg Prod.fst h))
+    · exact (mt ZMod.one_eq_zero_iff.1 (by omega : L ≠ 1)) (left_eq_add.1 (congrArg Prod.snd h))
   length_eq _ := rfl
   nodup v := by
-    have h1 := one_ne_zero_zmod hL
+    have h1 := (mt ZMod.one_eq_zero_iff.1 (by omega : L ≠ 1))
     simp [squarePlaquette, Prod.ext_iff, h1]
 
 /-- **The translations are symmetries of the torus.** -/

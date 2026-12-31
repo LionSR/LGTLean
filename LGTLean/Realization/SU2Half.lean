@@ -62,6 +62,12 @@ namespace SU2Half
 /-- The antisymmetric matrix `ε`. -/
 def ε : Matrix (Fin 2) (Fin 2) ℂ := !![0, 1; -1, 0]
 
+/-- The antisymmetric tensor is unitary. -/
+theorem ε_conjTranspose_mul : εᴴ * ε = 1 := by
+  ext i j
+  fin_cases i <;> fin_cases j <;> simp [ε, Matrix.mul_apply, Fin.sum_univ_two]
+
+
 theorem transpose_mul_ε_mul (A : Matrix (Fin 2) (Fin 2) ℂ) : Aᵀ * ε * A = A.det • ε := by
   ext i j
   fin_cases i <;> fin_cases j <;>
@@ -269,16 +275,14 @@ include hD in
 theorem transpose_mul_ε_mul_self (g : G) : (D g)ᵀ * ε * D g = ε := by
   rw [transpose_mul_ε_mul, hD, one_smul]
 
-theorem inv_mul_self (g : G) : D g⁻¹ * D g = 1 := by
-  rw [← map_mul, inv_mul_cancel, map_one]
-
 theorem self_mul_inv (g : G) : D g * D g⁻¹ = 1 := by
   rw [← map_mul, mul_inv_cancel, map_one]
 
 include hD in
 theorem inv_transpose_mul_ε (g : G) : (D g⁻¹)ᵀ * ε = ε * D g := by
   have h := transpose_mul_ε_mul_self D hD g⁻¹
-  calc (D g⁻¹)ᵀ * ε = (D g⁻¹)ᵀ * ε * (D g⁻¹ * D g) := by rw [inv_mul_self, Matrix.mul_one]
+  calc (D g⁻¹)ᵀ * ε = (D g⁻¹)ᵀ * ε * (D g⁻¹ * D g) := by rw [map_mul_eq_one D (inv_mul_cancel _),
+    Matrix.mul_one]
     _ = ε * D g := by rw [← Matrix.mul_assoc, h]
 
 include hD in
@@ -335,7 +339,8 @@ def gaugeLink : GaugeLink D (Module.End ℂ Space) where
     · simp only [Prod.fst_sum, Prod.smul_fst, smul_eq_mul]
       have h := sum_mul_mul_left (D g)ᵀ ((D g⁻¹)ᵀ * p.2) c b a
       simp only [Matrix.transpose_apply] at h
-      rw [h, ← Matrix.mul_assoc, ← Matrix.transpose_mul, inv_mul_self, Matrix.transpose_one,
+      rw [h, ← Matrix.mul_assoc, ← Matrix.transpose_mul, map_mul_eq_one D (inv_mul_cancel _),
+        Matrix.transpose_one,
         Matrix.one_mul]
     · simp only [Prod.snd_sum, Prod.smul_snd, smul_smul]
       have hs : ∑ x, (D g x b * (c * p.1)) • (ε * single x a (1 : ℂ) * εᵀ) =
@@ -355,7 +360,8 @@ def gaugeLink : GaugeLink D (Module.End ℂ Space) where
     · simp only [Prod.fst_sum, Prod.smul_fst, smul_eq_mul]
       have h := sum_mul_mul_right (D g⁻¹)ᵀ (p.2 * (D g)ᵀ) c b a
       simp only [Matrix.transpose_apply] at h
-      rw [h, Matrix.mul_assoc, ← Matrix.transpose_mul, inv_mul_self, Matrix.transpose_one,
+      rw [h, Matrix.mul_assoc, ← Matrix.transpose_mul, map_mul_eq_one D (inv_mul_cancel _),
+        Matrix.transpose_one,
         Matrix.mul_one]
     · simp only [Prod.snd_sum, Prod.smul_snd, smul_smul]
       have hs : ∑ x, (D g⁻¹ a x * (c * p.1)) • (ε * single b x (1 : ℂ) * εᵀ) =

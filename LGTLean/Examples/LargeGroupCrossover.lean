@@ -114,11 +114,6 @@ theorem card_plaquettes : (Fintype.card (ZMod L × ZMod L) : ℝ) = L ^ 2 := by
   push_cast
   ring
 
-theorem card_links : (Fintype.card ((ZMod L × ZMod L) × Bool) : ℝ) = 2 * L ^ 2 := by
-  rw [Fintype.card_prod, Nat.cast_mul, card_plaquettes, Fintype.card_bool]
-  push_cast
-  ring
-
 /-- The bound at one plaquette, for a set `s` of links each of which determines the holonomy. -/
 theorem plaquette_le {V E : Type*} [DecidableEq V] [Fintype V] [Fintype E]
     [DecidableEq E]
@@ -154,7 +149,7 @@ theorem le_form (hL : 2 ≤ L) {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (f : �
   rw [sum_add_distrib, ← mul_sum, ← mul_sum, sum_sum_sideSet hL, sum_const, card_univ,
     nsmul_eq_mul, card_plaquettes] at h2
   have h3 : fluxForm f = 2 * L ^ 2 * ‖f‖ ^ 2 - ∑ e, ‖linkAverage e f‖ ^ 2 := by
-    rw [fluxForm, sum_sub_distrib, sum_const, card_univ, nsmul_eq_mul, card_links]
+    rw [fluxForm, sum_sub_distrib, sum_const, card_univ, nsmul_eq_mul, card_squareTorus_links _]
   have h4 : vortexForm (squareTorus L) (torusPlaquettes L) f = L ^ 2 * ‖f‖ ^ 2 -
       ∑ v, ‖flatPart (squareTorus L) (squarePlaquette v) f‖ ^ 2 := by
     rw [vortexForm, sum_sub_distrib, sum_const, card_univ, nsmul_eq_mul, card_plaquettes]
@@ -364,7 +359,7 @@ theorem exists_groundEnergy_large_group (hL : 2 ≤ L) {a b : ℝ} (ha : 0 ≤ a
     constructor
     · have h1 := hmin' f₂ hf₂W h₂
       have h2 := (fluxForm_mem f₂).2
-      rw [card_links] at h2
+      rw [card_squareTorus_links _] at h2
       rw [hvortex, mul_zero, add_zero] at h1
       refine le_of_mul_le_mul_right (h1.trans ?_) h₂
       calc a * fluxForm f₂ ≤ a * (2 * L ^ 2 * ‖f₂‖ ^ 2) := mul_le_mul_of_nonneg_left h2 ha

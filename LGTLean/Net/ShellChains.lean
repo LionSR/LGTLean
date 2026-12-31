@@ -496,7 +496,7 @@ theorem isGood_of_not_isBad (hm : 0 < m) (hR : 0 < R) (hK : ∀ j, lo j ≤ hi j
       have h2 := linkCluster_eq h1
       change _ ∨ _ at ih ⊢
       rw [← h2]
-      refine ih.imp (fun ⟨u, hu, h3⟩ ↦ ⟨u, (reflTransGen_joined_symm h1).trans hu, ?_⟩) id
+      refine ih.imp (fun ⟨u, hu, h3⟩ ↦ ⟨u, (reflTransGen_symm h1).trans hu, ?_⟩) id
       rwa [← h2]
     | @plaq q q' _ h ih =>
       obtain ⟨x, hx, l, hl, v, hv, h1⟩ := ih

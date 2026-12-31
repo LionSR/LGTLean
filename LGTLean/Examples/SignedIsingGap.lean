@@ -116,12 +116,6 @@ def flipGraph : Equiv.Perm (V → ℤ₂) := Equiv.mulLeft fun _ ↦ Multiplicat
 
 variable {src dst : E → V} (J : E → ℤˣ) (K : E → ℝ) {b : ℝ}
 
-theorem signR_flip (g : ℤ₂) : signR (Multiplicative.ofAdd 1 * g) = -signR g := by
-  have h4 : signEquiv (Multiplicative.ofAdd 1) = -1 := by decide
-  rw [signR, signR, signEquiv_mul, h4]
-  push_cast
-  ring
-
 theorem isHermitian_graphMatrix (b : ℝ) : (graphMatrix src dst J K b).IsHermitian := by
   have hc := (ClassHeat.isReal_laplace (isLaplaceWeight_cyclicWeight 2)).inv
   refine Matrix.IsHermitian.ext fun U U' ↦ ?_
@@ -211,7 +205,8 @@ theorem graphMatrix_flip (b : ℝ) (U U' : V → ℤ₂) :
   have h1 : ∀ (U : V → ℤ₂) p, flipGraph U p = Multiplicative.ofAdd 1 * U p := fun _ _ ↦ rfl
   have h2 : ∀ g g' : ℤ₂, Multiplicative.ofAdd 1 * g * (Multiplicative.ofAdd 1 * g')⁻¹ =
       g * g'⁻¹ := by decide
-  simp only [graphMatrix, GroupFold.realEnergy, Matrix.of_apply, graphPotential, h1, h2, signR_flip,
+  simp only [graphMatrix, GroupFold.realEnergy, Matrix.of_apply, graphPotential, h1, h2,
+    signR_ofAdd_mul,
     mul_right_inj, neg_mul_neg, (flipGraph (V := V)).injective.eq_iff]
 
 /-! ### Small time steps -/
@@ -560,7 +555,7 @@ theorem graphMatrix_gap {K' : E → ℝ} (hKK : ∀ e, K e ≤ K' e) {Λ g : ℝ
         conv_lhs => rw [Matrix.IsHermitian.realCoefficient, ← Equiv.sum_comp flipGraph]
         rw [Matrix.IsHermitian.realCoefficient, ← sum_neg_distrib]
         refine sum_congr rfl fun U _ ↦ ?_
-        rw [h1, s3, show signR (flipGraph U p) = -signR (U p) from signR_flip _]
+        rw [h1, s3, show signR (flipGraph U p) = -signR (U p) from signR_ofAdd_mul _]
         ring
       linarith
     · funext U

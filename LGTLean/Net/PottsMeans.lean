@@ -113,7 +113,7 @@ theorem HasDecay.mono (hβ : 0 < β) {α' : ℝ} (hα' : 0 < α') (h : α' ≤ �
 
 /-- The bonds with the twists `γ`. -/
 def bondMatrix (γ : Fin d → K) : Matrix ((Fin d → ZMod M) → K) ((Fin d → ZMod M) → K) ℝ :=
-  bondSum (fun e : (Fin d → ZMod M) × Fin d ↦ e.1) spaceDst (spaceTwist γ)
+  bondSum (fun e : (Fin d → ZMod M) × Fin d ↦ e.1) torusDst (spaceTwist γ)
 
 /-- **The Potts model** with the twists `γ`. -/
 def pottsMatrix (γ : Fin d → K) (α β : ℝ) :
@@ -141,10 +141,10 @@ theorem trace_exp_pottsMatrix_pos (γ : Fin d → K) (α β k : ℝ) :
 
 /-- The sum over the spins in space and time, without an observable. -/
 theorem tendsto_trace_one (γ : Fin d → K) (α β : ℝ) (k : ℕ) [NeZero k] :
-    Tendsto (fun m : ℕ ↦ pathSum (fun e : (Fin d → ZMod M) × Fin d ↦ e.1) spaceDst (spaceTwist γ)
+    Tendsto (fun m : ℕ ↦ pathSum (fun e : (Fin d → ZMod M) × Fin d ↦ e.1) torusDst (spaceTwist γ)
       (k * (m + 1)) (fun _ ↦ 1) (α / ((m : ℝ) + 1)) (β / ((m : ℝ) + 1))) atTop
         (𝓝 (NormedSpace.exp ((k : ℝ) • pottsMatrix (M := M) γ α β)).trace) := by
-  have h := tendsto_trace (fun e : (Fin d → ZMod M) × Fin d ↦ e.1) spaceDst (spaceTwist γ)
+  have h := tendsto_trace (fun e : (Fin d → ZMod M) × Fin d ↦ e.1) torusDst (spaceTwist γ)
     (fun _ ↦ 1) α β k
   rwa [diagonal_one, one_mul] at h
 
@@ -182,7 +182,7 @@ theorem tendsto_mean (hα : 0 < α) (hβ : 0 < β) (k : ℕ) [NeZero k] :
           (NormedSpace.exp ((k : ℝ) • pottsMatrix (M := M) (1 : Fin d → K) α β)).trace)) := by
   have h1 : (bondMatrix (M := M) (1 : Fin d → K) *
       NormedSpace.exp ((k : ℝ) • pottsMatrix (M := M) (1 : Fin d → K) α β)).trace =
-        ∑ e, (diagonal (bondInd (fun e : (Fin d → ZMod M) × Fin d ↦ e.1) spaceDst
+        ∑ e, (diagonal (bondInd (fun e : (Fin d → ZMod M) × Fin d ↦ e.1) torusDst
           (spaceTwist (1 : Fin d → K)) e) *
             NormedSpace.exp ((k : ℝ) • pottsMatrix (M := M) (1 : Fin d → K) α β)).trace := by
     rw [← trace_sum, ← sum_mul]
@@ -192,12 +192,12 @@ theorem tendsto_mean (hα : 0 < α) (hβ : 0 < β) (k : ℕ) [NeZero k] :
     split_ifs <;> simp
   rw [h1, sum_div]
   refine tendsto_finsetSum _ fun e _ ↦ ?_
-  refine ((tendsto_trace (fun e : (Fin d → ZMod M) × Fin d ↦ e.1) spaceDst
+  refine ((tendsto_trace (fun e : (Fin d → ZMod M) × Fin d ↦ e.1) torusDst
     (spaceTwist (1 : Fin d → K)) (bondInd _ _ _ e) α β k).div (tendsto_trace_one 1 α β k)
       (trace_exp_pottsMatrix_pos 1 α β k).ne').congr fun m ↦ ?_
   have hτ : (0 : ℝ) < (m : ℝ) + 1 := by positivity
   have hq : (0 : ℝ) < Fintype.card K := Nat.cast_pos.2 Fintype.card_pos
-  have h2 : 0 < pathSum (fun e : (Fin d → ZMod M) × Fin d ↦ e.1) spaceDst
+  have h2 : 0 < pathSum (fun e : (Fin d → ZMod M) × Fin d ↦ e.1) torusDst
       (spaceTwist (1 : Fin d → K)) (k * (m + 1)) (fun _ ↦ 1) (α / ((m : ℝ) + 1))
         (β / ((m : ℝ) + 1)) := by
     classical

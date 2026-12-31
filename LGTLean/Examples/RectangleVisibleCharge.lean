@@ -6,6 +6,7 @@ Authors: LGTLean contributors
 import LGTLean.Examples.RectangleWeakCouplingInformation
 import LGTLean.Gauge.Lattices.SquareTorusPoisson
 import LGTLean.Models.PureGauge.ElectricEnergies
+import LGTLean.Examples.WegnerDual.Clock
 
 /-!
 # The 't Hooft line of the `ℤ_N` theory at strong coupling on the open square lattice
@@ -68,13 +69,6 @@ theorem znCharacter_mem (J : ZMod N) (h : Multiplicative (ZMod N)) :
     AddChar.norm_apply]
   simp
 
-theorem sum_stdAddChar_mul (a : ZMod N) :
-    ∑ J : ZMod N, ZMod.stdAddChar (J * a) = if a = 0 then (N : ℂ) else 0 := by
-  have h := AddChar.sum_mulShift (R := ZMod N) (ψ := ZMod.stdAddChar (N := N)) a
-    (ZMod.isPrimitive_stdAddChar N)
-  rw [ZMod.card] at h
-  exact h.trans (by split_ifs <;> simp)
-
 theorem bijective_znCharacter :
     Function.Bijective (FiniteFourier.groupAlgebraMap (znCharacter (N := N))) := by
   have hN : (N : ℂ) ≠ 0 := by exact_mod_cast NeZero.ne N
@@ -97,7 +91,7 @@ theorem bijective_znCharacter :
       rw [← AddChar.map_add_eq_mul]
       congr 1
       ring
-    rw [h1, sum_stdAddChar_mul]
+    rw [h1, WegnerDual.sum_char_mul]
     by_cases hJ : J = K
     · simp [hJ]
     · simp [hJ, sub_eq_zero, Ne.symm hJ]
@@ -126,8 +120,8 @@ theorem znShifted_eq (lam : ℝ) : znShifted N lam =
     simp only [Fintype.card_fin, Nat.cast_one, Complex.ofReal_ofNat]
     ring
   rw [GroupElement.energyKernel, Finset.sum_congr rfl fun J _ ↦ h1 J, ← Finset.mul_sum,
-    Finset.sum_sub_distrib, Finset.sum_sub_distrib, ← Finset.mul_sum, sum_stdAddChar_mul,
-    sum_stdAddChar_mul, sum_stdAddChar_mul, znShifted, znKernel]
+    Finset.sum_sub_distrib, Finset.sum_sub_distrib, ← Finset.mul_sum, WegnerDual.sum_char_mul,
+    WegnerDual.sum_char_mul, WegnerDual.sum_char_mul, znShifted, znKernel]
   have e1 : (h = 1) ↔ h.toAdd = 0 := toAdd_eq_zero.symm
   have e2 : (h = Multiplicative.ofAdd (1 : ZMod N)) ↔ h.toAdd - 1 = 0 := by
     rw [sub_eq_zero, ← Multiplicative.toAdd.injective.eq_iff, toAdd_ofAdd]

@@ -63,7 +63,7 @@ theorem dependsOnLinks_fluxSector (hT : IsColourBasis T) {l : E → ZMod N}
   let μ : Measure G₀ := Measure.haarMeasure ⊤
   have : IsProbabilityMeasure μ := ⟨Measure.haarMeasure_self⟩
   obtain ⟨C, hC⟩ := exists_casimir_repBasis μ continuous_specialUnitaryHom
-    specialUnitaryHom_mem_unitaryGroup specialUnitaryHom_injective R₀ hT
+    specialUnitaryHom_mem specialUnitaryHom_injective R₀ hT
   obtain ⟨c, _, hc⟩ := exists_hasLinkGap_specialUnitary hT
   rw [← support_fluxCost]
   exact dependsOnLinks_of_mem_linkEigenspace bM hc
@@ -80,7 +80,7 @@ theorem iSupIndep_fluxSector (Λ : Lattice V E)
   let μ : Measure G₀ := Measure.haarMeasure ⊤
   have : IsProbabilityMeasure μ := ⟨Measure.haarMeasure_self⟩
   obtain ⟨C, hC⟩ := exists_casimir_repBasis μ continuous_specialUnitaryHom
-    specialUnitaryHom_mem_unitaryGroup specialUnitaryHom_injective R₀ hT
+    specialUnitaryHom_mem specialUnitaryHom_injective R₀ hT
   exact iSupIndep_of_linkEigenspace bM
     (ev := fun k : Σ J : Dual G₀, Fin J.out.1 × Fin J.out.1 ↦ C k.1) hC
     electricForests_cost_injective (Λ := Λ) (matter := matter) (fun _ ↦ inf_le_right)
@@ -102,9 +102,9 @@ theorem electricBand_eq_iSup_fluxSector
     let μ : Measure G₀ := Measure.haarMeasure ⊤
     have : IsProbabilityMeasure μ := ⟨Measure.haarMeasure_self⟩
     have hb := isIrrepBasis_repBasis μ continuous_specialUnitaryHom R₀
-      specialUnitaryHom_mem_unitaryGroup specialUnitaryHom_injective
+      specialUnitaryHom_mem specialUnitaryHom_injective
     obtain ⟨C, hC⟩ := exists_casimir_repBasis μ continuous_specialUnitaryHom
-      specialUnitaryHom_mem_unitaryGroup specialUnitaryHom_injective R₀ hT
+      specialUnitaryHom_mem specialUnitaryHom_injective R₀ hT
     obtain ⟨q, A, hmin, hq⟩ := exists_flux_minimum hz hb hT hC
     refine iSup_le fun t ↦ iSup_le fun ht ↦ ?_
     intro ψ hψ

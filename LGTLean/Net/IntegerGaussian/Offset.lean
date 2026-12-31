@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Net.IntegerGaussian.Fourier
+import LGTLean.Net.IntegerGaussian.Translations
 
 /-!
 # Integer Gaussian sums off the lattice
@@ -38,12 +39,6 @@ def mode (α : ι → ℝ) (k : ι → ℤ) : ℂ := mFourier k (reduce α)
 def source (A : Matrix ι ι ℝ) (f α : ι → ℝ) : ι → ℂ :=
   fun i ↦ ↑(α i) - Complex.I * ↑((A *ᵥ f) i)
 
-theorem mixed_comm (hA : A.PosDef) (u v : ι → ℝ) :
-    u ⬝ᵥ A *ᵥ v = v ⬝ᵥ A *ᵥ u := by
-  rw [dotProduct_mulVec, ← mulVec_transpose]
-  rw [show Aᵀ = A by simpa using hA.isHermitian.eq]
-  exact dotProduct_comm _ _
-
 theorem dot_source (A : Matrix ι ι ℝ) (f α : ι → ℝ) (k : ι → ℤ) :
     intVec k ⬝ᵥ source A f α =
       ↑(embed k ⬝ᵥ α) - Complex.I * ↑(embed k ⬝ᵥ A *ᵥ f) := by
@@ -61,7 +56,7 @@ theorem offset_mode (hA : A.PosDef) (f α : ι → ℝ) (k : ι → ℤ) :
   rw [offset, mode, char_reduce, wave, he, dot_source, Complex.ofReal_exp,
     Complex.ofReal_exp, ← Complex.exp_add, ← Complex.exp_add,
     Matrix.mulVec_sub, sub_dotProduct, dotProduct_sub, dotProduct_sub,
-    mixed_comm hA f (embed k)]
+    swap hA f (embed k)]
   congr 1
   push_cast
   ring_nf
@@ -100,7 +95,7 @@ theorem dual_mode (hA : A.PosDef) (f α : ι → ℝ) (k : ι → ℤ) :
   rw [dual, map_inv hA, he, Matrix.mulVec_sub, Matrix.mulVec_smul, sub_dotProduct,
       dotProduct_sub, dotProduct_sub, smul_dotProduct, smul_dotProduct,
       dotProduct_smul, dotProduct_smul]
-  simp only [mixed_complex, mixed_comm hA.inv (A *ᵥ f) (embed k + α), hi, offset,
+  simp only [mixed_complex, swap hA.inv (A *ᵥ f) (embed k + α), hi, offset,
     sub_neg_eq_add, mode, char_reduce, add_dotProduct, dotProduct_comm (A *ᵥ f) f,
     Complex.ofReal_exp, ← Complex.exp_add]
   congr 1

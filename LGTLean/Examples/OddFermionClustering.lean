@@ -6,6 +6,7 @@ Authors: LGTLean contributors
 import LGTLean.Examples.EvenFermionClustering
 import LGTLean.Reduction.GroundStateSectorOn
 import LGTLean.Reduction.NetExtension
+import LGTLean.Reduction.ProductVacuum.ParityParts
 
 /-!
 # Exponential decay of the correlations of odd operators of fermions
@@ -42,15 +43,6 @@ namespace LGT
 namespace ProductVacuum
 
 variable {X : Type*} {a : X → ZMod 2}
-
-theorem norm_signOp_le (a : X → ZMod 2) : ‖signOp a‖ ≤ 1 := by
-  have h1 : ‖signOp a‖ * ‖signOp a‖ ≤ 1 := by
-    have h2 := (isSelfAdjoint_mulOp (fun x ↦ (-1 : ℝ) ^ (a x).val) 1
-      fun _ ↦ abs_neg_one_pow_val _).star_eq
-    have h3 := CStarRing.norm_star_mul_self (x := signOp a)
-    rw [show star (signOp a) = signOp a from h2, signOp_mul_self] at h3
-    exact h3.symm.trans_le ContinuousLinearMap.norm_id_le
-  nlinarith [norm_nonneg (signOp a)]
 
 theorem inner_signOp (a : X → ZMod 2) (ψ φ : ℓ²(X, ℂ)) :
     ⟪signOp a ψ, φ⟫_ℂ = ⟪ψ, signOp a φ⟫_ℂ :=
@@ -263,17 +255,6 @@ end MatterSites
 
 open RepFunctions MatterSites MatterLattice
 
-private theorem baryon_bound {C e κ N N' u : ℝ} (hC : 0 ≤ C) (hN : 0 ≤ N) (hN' : 0 ≤ N')
-    (h : N ≤ 1) (h' : N' ≤ 1) (hκ : κ ≤ 2) (he : 0 ≤ e) (hu : u ≤ C * (κ + 1) * N * N' * e) :
-    u ≤ C * 3 * e := by
-  have h1 : C * (κ + 1) ≤ C * 3 := mul_le_mul_of_nonneg_left (by linarith) hC
-  have h2 : N * N' ≤ 1 := (mul_le_mul h h' hN' zero_le_one).trans (one_mul 1).le
-  have h3 : C * (κ + 1) * (N * N') ≤ C * 3 * 1 :=
-    mul_le_mul h1 h2 (mul_nonneg hN hN') (by positivity)
-  calc u ≤ C * (κ + 1) * (N * N') * e := by rwa [← mul_assoc]
-    _ ≤ C * 3 * 1 * e := mul_le_mul_of_nonneg_right h3 he
-    _ = _ := by ring
-
 variable {G : Type*} [Group G]
 
 /-- **The ground state has a definite parity.** If `Ω` is a ground state with a gap on the
@@ -422,7 +403,7 @@ theorem IsLinkBasis.exists_clustering_oddFermions {n : Type*} [Fintype n] [Decid
   rw [totalParity, inner_odd (IsOddIn.parity_mul hB) hz] at h1
   refine h1.trans ?_
   have h2 : ‖X * signOp (parity (X := fun _ : E ⊕ V ↦ κ × m) (vertexParity q μ₀))‖ ≤ ‖X‖ :=
-    (norm_mul_le _ _).trans (mul_le_of_le_one_right (norm_nonneg _) (norm_signOp_le _))
+    (norm_mul_le _ _).trans (mul_le_of_le_one_right (norm_nonneg _) (norm_signOp_le_one _))
   gcongr
 
 /-- **Exponential decay of the correlation of a baryon and an antibaryon**, for matrices of

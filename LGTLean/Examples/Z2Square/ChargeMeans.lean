@@ -53,7 +53,8 @@ theorem stateInner_signOp (j : 𝒞) (φ φ' : 𝓗) :
   rw [stateInner_eq_sum, stateInner_eq_sum]
   refine sum_congr rfl fun g _ ↦ ?_
   rw [linkFun_signOp, linkFun_signOp, star_mul', star_intCast]
-  linear_combination star (linkFun φ g) * linkFun φ' g * unit_mul_self_complex (linkCharacter j g)
+  linear_combination star (linkFun φ g) * linkFun φ' g * RepFunctions.sign_mul_self
+    (linkCharacter j g)
 
 /-- The state with static charges of a state of the dual model. -/
 def chargeMap (j : 𝒞) : DualSpace (ZMod L × ZMod L) →ₗ[ℂ] 𝓗 := signOp j ∘ₗ torusDualityMap 1

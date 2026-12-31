@@ -173,7 +173,7 @@ theorem exists_gap_le_torus_of_not_dvd {N : ℕ} (hN : 2 ≤ N)
     [μ.IsOpenPosMeasure] {ι : Type*} [Fintype ι] [DecidableEq ι]
     {T : ι → lieAlgebra (specialUnitaryHom (Fin N))} (hT : IsColourBasis T) :
     ∃ (κ : Type) (b : Module.Basis κ ℂ (Space (specialUnitaryHom (Fin N)))) (ev : κ → ℝ) (o : κ),
-      IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup T b ev o
+      IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem T b ev o
         (fundamentalCasimir (Fin N)) ∧
       ∀ (L d : ℕ) [NeZero L] (ν : Fin d) (r : (Fin d → ZMod L) ↪ ℕ)
         {a : (Fin d → ZMod L) × Fin d → ℝ}
@@ -196,15 +196,15 @@ theorem exists_gap_le_torus_of_not_dvd {N : ℕ} (hN : 2 ≤ N)
   have : Nontrivial (Fin N) := Fin.nontrivial_iff_two_le.2 hN
   have hgap := hasLinkGap_specialUnitary hT
   obtain ⟨κ, b, ev, o, hb⟩ := exists_isLinkBasis μ continuous_specialUnitaryHom
-    specialUnitaryHom_mem_unitaryGroup hT hgap
+    specialUnitaryHom_mem hT hgap
   have hC := hT.sum_mul_self_eq_fundamentalCasimir
   have hU := isUnitaryLink_linkU continuous_specialUnitaryHom
-    specialUnitaryHom_mem_unitaryGroup μ hT hb.haarInner_eq hgap.pos hb.casimir_eq
+    specialUnitaryHom_mem μ hT hb.haarInner_eq hgap.pos hb.casimir_eq
       fun i j ↦ ⟨coeff_mem_casimirCutoff hC i j, coeffInv_mem_casimirCutoff hC i j⟩
   refine ⟨κ, b, ev, o, hb, ?_⟩
   intro L d _ ν r a β t M t₀ ha hβ ht hM ht0 ht₀ Ω E₀ Δ hΔ hΩ
   have hF := isFermionMatter_fock_lattice (V := Fin d → ZMod L) (D := specialUnitaryHom (Fin N))
-    specialUnitaryHom_mem_unitaryGroup
+    specialUnitaryHom_mem
   have hl := fun g ↦ (hb.isAdjoint_translations g).1
   have hr := fun g ↦ (hb.isAdjoint_translations g).2
   obtain ⟨Q, hQ⟩ := exists_mem_numberSubspace hF isNumberedMatter_fock hU hl hr hT hb.casimir_eq
@@ -234,7 +234,7 @@ theorem exists_gap_le_ring_halfFilling {N : ℕ} (hN : 2 ≤ N)
     [μ.IsOpenPosMeasure] {ι : Type*} [Fintype ι] [DecidableEq ι]
     {T : ι → lieAlgebra (specialUnitaryHom (Fin N))} (hT : IsColourBasis T) :
     ∃ (κ : Type) (b : Module.Basis κ ℂ (Space (specialUnitaryHom (Fin N)))) (ev : κ → ℝ) (o : κ),
-      IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup T b ev o
+      IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem T b ev o
         (fundamentalCasimir (Fin N)) ∧
       ∀ (L : ℕ) [NeZero L] (r : (Fin 1 → ZMod L) ↪ ℕ) (a : ℝ) (t : ℂ) {Q : ℕ}
         {Ω : ConfigL2 (((Fin 1 → ZMod L) × Fin 1) ⊕ (Fin 1 → ZMod L)) (κ × Finset (Fin N))}

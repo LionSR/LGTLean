@@ -5,6 +5,7 @@ Authors: LGTLean contributors
 -/
 import LGTLean.Examples.AbelianFlow.Sparse
 import LGTLean.Net.SpectralFlow.Localization
+import QICLean.Analysis.FunctionalCalculus.ModularExpectation
 
 /-!
 # An observable on a thin strip that changes the low state
@@ -107,7 +108,8 @@ theorem HasRayGap.stripTransition [Nontrivial G] {a b J h s M : ℝ} {p : ℕ}
   · rw [inner_unitary hU.1, horth]
   · rw [← mul_conj_apply hU.1, norm_sub_rev, ← LinearMap.sub_apply, ← map_sub]
     rw [card_windingColumn, hn, mul_one] at herr
-    exact (norm_toEuclideanLin_le _ _).trans (by rw [norm_unitary hU.1, hy1, mul_one]; exact herr)
+    exact (Entropy.norm_toEuclideanLin_le _ _).trans (by rw [norm_unitary hU.1, hy1, mul_one]; exact
+      herr)
 
 end LGT.AbelianFields
 

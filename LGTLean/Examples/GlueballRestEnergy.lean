@@ -54,7 +54,7 @@ variable [MeasurableSpace (specialUnitaryGroup (Fin 2) ℂ)]
   {ι : Type*} {d : ι → Type*}
   {b : Module.Basis (Σ J, d J × d J) ℂ (Space (specialUnitaryHom (Fin 2)))} {C : ι → ℝ}
   {o : Σ J, d J × d J}
-  {hb : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup T b
+  {hb : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem T b
     (fun k ↦ C k.1) o c} {K' : ℝ} {M : (Fin D → ℂ) → Matrix (Directions D) (Directions D) ℂ}
 
 /-- **The least energy of one glueball in infinite volume is that at rest.** The least eigenvalue
@@ -118,7 +118,7 @@ theorem exists_mass_gap_at_rest [MeasurableSpace (specialUnitaryGroup (Fin 2) �
     {T : κ → lieAlgebra (specialUnitaryHom (Fin 2))} (hT : IsColourBasis T) {D : ℕ} (hD : 2 ≤ D) :
     ∃ (b : Module.Basis (Σ J, d J × d J) ℂ (Space (specialUnitaryHom (Fin 2)))) (C : ι → ℝ)
       (o : Σ J, d J × d J) (hb : IsLinkBasis μ continuous_specialUnitaryHom
-        specialUnitaryHom_mem_unitaryGroup T b (fun k ↦ C k.1) o (fundamentalCasimir (Fin 2))),
+        specialUnitaryHom_mem T b (fun k ↦ C k.1) o (fundamentalCasimir (Fin 2))),
       IsIrrepBasis R b ∧ ∃ x₀ K₀ K K' g c₁ c₂ : ℝ, 0 < x₀ ∧ 0 < K₀ ∧ 0 < c₁ ∧ 0 < c₂ ∧
       ∀ {β : ℂ} {a θ : ℝ}, 0 < a → 0 < θ → θ ≤ x₀ * a → ‖β‖ ≤ θ → θ ^ 3 ≤ x₀ * a * β.re ^ 2 →
         ∃ (hs : IsUniformStrongCoupling (Fintype.card (Fin 2)) D (fundamentalCasimir (Fin 2)) a β

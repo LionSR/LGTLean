@@ -299,33 +299,6 @@ def fermionInteraction [Nonempty κ] (Λ : Lattice V E) (plaq : P → Σ x : V, 
     (evenNet (E := E) κ par μ₀ r).Interaction (fermionSites plaq) :=
   ⟨fermionCoupling b bm Λ matter τ r plaq β t, hF.fermionCoupling_mem_evenNet r hU⟩
 
-omit [Finite m] [Fintype V] [Fintype E] [Fintype P] [DecidableEq P] [NeZero L] in
-/-- A symmetry of the lattice moves the sites of a term to those of the moved term. -/
-theorem fermionSites_symmetry (hσ : IsLatticeSymmetry Λ plaq σV σE σP) (p : P ⊕ E) :
-    fermionSites plaq (Equiv.sumCongr σP σE p) =
-      (fermionSites plaq p).map (siteEquiv σV σE).toEmbedding := by
-  have hlinks : ∀ p, ((plaq p).2.steps.map Prod.fst).toFinset = (plaq p).2.links := fun p ↦ by
-    ext e
-    rw [List.mem_toFinset]
-    refine ⟨fun h ↦ ?_, mem_map_steps_of_mem_links _⟩
-    obtain ⟨s, hs, rfl⟩ := List.mem_map.1 h
-    exact Lattice.Path.mem_links_of_mem_steps _ hs
-  rcases p with p | e
-  · change ((plaq (σP p)).2.links).map _ = ((plaq p).2.links.map _).map _
-    rw [← hlinks, ← hlinks, hσ.steps, List.map_map]
-    ext s
-    simp only [Finset.mem_map, List.mem_toFinset, List.mem_map, Function.Embedding.inl_apply,
-      Function.comp_apply, Prod.map_fst]
-    constructor
-    · rintro ⟨_, ⟨x, hx, rfl⟩, rfl⟩
-      exact ⟨_, ⟨_, ⟨x, hx, rfl⟩, rfl⟩, rfl⟩
-    · rintro ⟨_, ⟨_, ⟨x, hx, rfl⟩, rfl⟩, rfl⟩
-      exact ⟨_, ⟨x, hx, rfl⟩, rfl⟩
-  · change hopSites Λ (σE e) = (hopSites Λ e).map _
-    rw [hopSites, hopSites, hσ.src, hσ.dst, Finset.map_insert, Finset.map_insert,
-      Finset.map_singleton]
-    rfl
-
 /-- **A gauge theory with fermions on a lattice with a periodic direction is a charged ring.** The
 charge is the number of the fermions, and `e^{iφ}` is the scalar by which the central element `Z`
 acts on a fermion. -/
@@ -513,7 +486,7 @@ theorem isChargedRing [Nonempty κ] (hS : ∀ e ∈ S, c (Λ.dst e) = c (Λ.src 
             ring) }
       norm_symmetry := fun ψ ↦ (norm_reorderL2 hF _ _ _).trans (norm_relabelL2 _ ψ)
       coordinate := hcoord
-      support := fermionSites_symmetry hσ
+      support := hσ.fermionSites_sumCongr
       symmetry_defect := fun x ψ ↦ by
         rw [fermionSymmetry_twistL2 hF hl r h1]
         have h2 : stepLinks Λ c S Z⁻¹ x ∘ σE.symm = stepLinks Λ c S Z⁻¹ (x + 1) := funext fun e ↦ by

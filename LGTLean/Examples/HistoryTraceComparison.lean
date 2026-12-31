@@ -155,7 +155,7 @@ theorem eventually_trace_le_on {u v B : ℝ} (hu : 0 < u) (huv : u ≤ v) (hB : 
       (stepMatrix G ℓ (a / Fintype.card G / ((m : ℝ) + 1)) w ^
         (2 * ℓ * (m + 1))).trace ≤
         4 * (Fintype.card G : ℝ) ^ 2 *
-        PottsTrace.pathSum (fun e : (Fin 2 → ZMod (2 * ℓ)) × Fin 2 ↦ e.1) spaceDst
+        PottsTrace.pathSum (fun e : (Fin 2 → ZMod (2 * ℓ)) × Fin 2 ↦ e.1) torusDst
           (spaceTwist (1 : Fin 2 → Dual G)) (2 * ℓ * (m + 1)) (fun _ ↦ 1)
           (a / ((m : ℝ) + 1)) (b / ((m : ℝ) + 1)) := by
   let ρ := u / Fintype.card G / Real.exp (v / Fintype.card G + 2 * B)
@@ -220,7 +220,7 @@ theorem eventually_trace_le_of_le (ha : 0 < a) {B : ℝ} (hB : 0 < B) :
       (stepMatrix G ℓ (a / Fintype.card G / ((m : ℝ) + 1)) w ^
         (2 * ℓ * (m + 1))).trace ≤
         4 * (Fintype.card G : ℝ) ^ 2 *
-        PottsTrace.pathSum (fun e : (Fin 2 → ZMod (2 * ℓ)) × Fin 2 ↦ e.1) spaceDst
+        PottsTrace.pathSum (fun e : (Fin 2 → ZMod (2 * ℓ)) × Fin 2 ↦ e.1) torusDst
           (spaceTwist (1 : Fin 2 → Dual G)) (2 * ℓ * (m + 1)) (fun _ ↦ 1)
           (a / ((m : ℝ) + 1)) (b / ((m : ℝ) + 1)) := by
   filter_upwards [eventually_trace_le_on G ha le_rfl hB] with ℓ h inst
@@ -236,7 +236,7 @@ theorem eventually_trace_le (ha : 0 < a) (hb : 0 < b) :
       (stepMatrix G ℓ (a / Fintype.card G / ((m : ℝ) + 1)) w ^
         (2 * ℓ * (m + 1))).trace ≤
         4 * (Fintype.card G : ℝ) ^ 2 *
-        PottsTrace.pathSum (fun e : (Fin 2 → ZMod (2 * ℓ)) × Fin 2 ↦ e.1) spaceDst
+        PottsTrace.pathSum (fun e : (Fin 2 → ZMod (2 * ℓ)) × Fin 2 ↦ e.1) torusDst
           (spaceTwist (1 : Fin 2 → Dual G)) (2 * ℓ * (m + 1)) (fun _ ↦ 1)
           (a / ((m : ℝ) + 1)) (b / ((m : ℝ) + 1)) := by
   filter_upwards [eventually_trace_le_of_le G ha hb] with ℓ hℓ inst

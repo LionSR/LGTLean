@@ -221,7 +221,8 @@ theorem isLocalVacuum_diagonalOperator (b : Module.Basis κ ℂ M) [Fintype Λ]
   isStarProjection Z := isStarProjection_starProjection
   norm_sub_sq_le Z x := by
     classical
-    refine hasSum_le (fun k ↦ ?_) (hasSum_norm_sq _) (hasSum_sum fun l _ ↦ hasSum_norm_sq _)
+    refine hasSum_le (fun k ↦ ?_) (LGT.FluxTail.hasSum_norm_sq _)
+      (hasSum_sum fun l _ ↦ LGT.FluxTail.hasSum_norm_sq _)
     rw [sub_vacuumProj_apply]
     split_ifs with h1
     · rw [norm_zero, zero_pow two_ne_zero]
@@ -234,8 +235,9 @@ theorem isLocalVacuum_diagonalOperator (b : Module.Basis κ ℂ M) [Fintype Λ]
   le_inner_graph {x y} hxy := by
     classical
     rw [mem_graph_diagonalOperator] at hxy
-    refine hasSum_le (fun k ↦ ?_) (((hasSum_norm_sq x).mul_left (ω k₀)).add
-      ((hasSum_sum fun l (_ : l ∈ univ) ↦ hasSum_norm_sq (x - vacuumProj exc {l} x)).mul_left Δ))
+    refine hasSum_le (fun k ↦ ?_) (((LGT.FluxTail.hasSum_norm_sq x).mul_left (ω k₀)).add
+      ((hasSum_sum fun l (_ : l ∈ univ) ↦ LGT.FluxTail.hasSum_norm_sq
+        (x - vacuumProj exc {l} x)).mul_left Δ))
       (Complex.hasSum_re (lp.hasSum_inner (𝕜 := ℂ) x y))
     have h1 : ∑ l, ‖(x - vacuumProj exc {l} x) k‖ ^ 2 = #{l | exc l k} * ‖x k‖ ^ 2 := by
       rw [← nsmul_eq_mul, ← sum_const, sum_filter]

@@ -104,7 +104,7 @@ theorem exists_exp_conj [PartialOrder A] [StarOrderedRing A] {F : A} (hβ : IsSe
     set S := DirectRotation.generator p₀ p
     conv_lhs => rw [← hr]
     conv_rhs => rw [← hr₀, ← h5]
-    rw [mul_sub, sub_mul, mul_one, DirectRotation.exp_mul_exp_neg]
+    rw [mul_sub, sub_mul, mul_one, ProductFormula.exp_mul_exp_neg]
     noncomm_ring
   · have h5 : Commute X (DirectRotation.doubleReflection p₀ p) := by
       rw [DirectRotation.doubleReflection, hr, hr₀]
@@ -301,9 +301,9 @@ theorem exists_transformation (hT : IsSelfAdjoint T) (hβ : IsSelfAdjoint β) (h
   have hUP := hS5 P hβP.symm (hPF.trans hFP.symm)
   set U := NormedSpace.exp S
   have hUF : U * F = β * U := by
-    rw [← hS4, mul_assoc _ _ U, DirectRotation.exp_neg_mul_exp, mul_one]
+    rw [← hS4, mul_assoc _ _ U, ProductFormula.exp_neg_mul_exp, mul_one]
   have hUi : Function.Injective U := Function.LeftInverse.injective (g := ⇑(NormedSpace.exp (-S)))
-    fun x ↦ congrArg (fun A : E →L[ℂ] E ↦ A x) (DirectRotation.exp_neg_mul_exp S)
+    fun x ↦ congrArg (fun A : E →L[ℂ] E ↦ A x) (ProductFormula.exp_neg_mul_exp S)
   set W := (F : E →ₗ[ℂ] E).compPMap H with hW
   have hFF : ∀ x, F (F x) = x := fun x ↦ congrArg (fun A : E →L[ℂ] E ↦ A x) hF1
   have hPFa : ∀ x, P (F x) = R x := fun x ↦ congrArg (fun A : E →L[ℂ] E ↦ A x) hPF

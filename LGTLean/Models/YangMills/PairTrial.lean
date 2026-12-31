@@ -147,14 +147,6 @@ variable {G : Type*} [Group G] {n : Type*} [Fintype n] [DecidableEq n] {D : G �
   [∀ v, AddCommGroup (MM v)] [∀ v, Module ℂ (MM v)] {κM : V → Type*} {Λ : Lattice V E}
   {matter : ∀ v, Matter D (Module.End ℂ (MM v))} {x y : V}
 
-omit [DecidableEq n] in
-private theorem sum_sum_comm {M : Type*} [AddCommMonoid M] (f : n → n → n → n → M) :
-    ∑ i, ∑ j, ∑ a, ∑ b, f i j a b = ∑ a, ∑ b, ∑ i, ∑ j, f i j a b := by
-  rw [← Fintype.sum_prod_type' (f := fun i j ↦ ∑ a, ∑ b, f i j a b), Finset.sum_comm]
-  refine Finset.sum_congr rfl fun a _ ↦ ?_
-  rw [Finset.sum_comm]
-  exact Finset.sum_congr rfl fun b _ ↦ Fintype.sum_prod_type _
-
 variable (D) in
 /-- The representation of a static quark at `x` and a static antiquark at `y`. -/
 abbrev pairRep (x y v : V) : G →* Module.End ℂ ((pairColour x y v).Index n → ℂ) :=

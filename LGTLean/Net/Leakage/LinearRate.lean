@@ -208,7 +208,7 @@ theorem ofReal_norm_sq_sub_starProjection_le {κ : Type*} {s : ℝ} (hs : 0 ≤ 
     ENNReal.ofReal (‖x - (cutoffSpace P).starProjection x‖ ^ 2) ≤
       ENNReal.ofReal (Real.exp (-(2 * s * Λ))) * expWeight s F x := by
   classical
-  have h1 := hasSum_norm_sq (x - (cutoffSpace P).starProjection x)
+  have h1 := LGT.FluxTail.hasSum_norm_sq (x - (cutoffSpace P).starProjection x)
   rw [← h1.tsum_eq, ENNReal.ofReal_tsum_of_nonneg (fun _ ↦ sq_nonneg _) h1.summable, expWeight,
     ← ENNReal.tsum_mul_left]
   refine tsum_le_tsum fun k ↦ ?_
@@ -226,7 +226,7 @@ theorem ofReal_norm_sq_sub_starProjection_le {κ : Type*} {s : ℝ} (hs : 0 ≤ 
 theorem expWeight_le_of_mem_cutoffSpace {κ : Type*} {s : ℝ} (hs : 0 ≤ s) {F : κ → ℝ} {ℓ : ℝ}
     {x : ℓ²(κ, ℂ)} (hx : x ∈ cutoffSpace fun k ↦ F k ≤ ℓ) :
     expWeight s F x ≤ ENNReal.ofReal (Real.exp (2 * s * ℓ) * ‖x‖ ^ 2) := by
-  have h1 := hasSum_norm_sq x
+  have h1 := LGT.FluxTail.hasSum_norm_sq x
   rw [← h1.tsum_eq, ← tsum_mul_left, ENNReal.ofReal_tsum_of_nonneg
     (fun _ ↦ mul_nonneg (Real.exp_pos _).le (sq_nonneg _)) (h1.summable.mul_left _), expWeight]
   refine tsum_le_tsum fun k ↦ ENNReal.ofReal_le_ofReal ?_

@@ -5,6 +5,7 @@ Authors: LGTLean contributors
 -/
 import LGTLean.Net.SpectralFlow.Correctability
 import QICLean.Analysis.Isometry.PolarUnitaryCorrection
+import QICLean.Analysis.FunctionalCalculus.ModularExpectation
 
 /-!
 # Rounding a local contraction to a local unitary
@@ -31,7 +32,7 @@ private theorem polar_correction {n : Type*} [Fintype n] [DecidableEq n] (A : Ma
   rw [norm_sub_rev]
   let L := toEuclideanCLM (n := n) (𝕜 := ℂ)
   exact (L ((U : Matrix n n ℂ) - A)).opNorm_le_bound (norm_nonneg _)
-    fun x ↦ (hU x).trans (LGT.norm_toEuclideanLin_le _ x)
+    fun x ↦ (hU x).trans (Entropy.norm_toEuclideanLin_le _ x)
 
 variable {V : Type*} [Fintype V] [DecidableEq V] {X : V → Type*}
   [∀ v, Fintype (X v)] [∀ v, DecidableEq (X v)] [∀ v, Nonempty (X v)]

@@ -207,7 +207,7 @@ theorem secondQ_backgroundState (g : E → G) :
       (fun x _ y _ h ↦ commute_of_mem_evenModeAlgebra (disjoint_vertexModes Λ h) (T.A_mem x)
         (mem_evenModeAlgebra_iff.mp (T.A_mem y)).1)
     have h' := LinearMap.congr_fun h 1
-    rwa [mul_apply_eq_comp, LinearMap.smul_apply, mul_apply_eq_comp, secondQ_vacuum] at h'
+    rwa [mul_apply_eq_comp, LinearMap.smul_apply, mul_apply_eq_comp, secondQ_apply_one] at h'
   have hl : secondQ W * T.linkProduct = (∏ e, b e) • (T'.linkProduct * secondQ W) :=
     mul_noncommProd_univ_eq (σ := φ.link) hW.link
       (fun e e' h ↦ commute_of_mem_evenModeAlgebra (disjoint_linkModes h) (T'.ω_mem e)

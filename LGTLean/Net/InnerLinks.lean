@@ -5,6 +5,7 @@ Authors: LGTLean contributors
 -/
 import LGTLean.Net.BoxCells
 import LGTLean.Net.LinkRemoval
+import Mathlib.Algebra.CharP.Two
 
 /-!
 # The inner links of a box with fixed boundary
@@ -248,7 +249,7 @@ theorem links_mem_cycles {f : BoxPlaq n ⊕ BoxLink n → 𝔽} {S : BoxPlaq n �
   rw [← range_boxBoundary]
   refine ⟨f ∘ .inl + S, ?_⟩
   rw [chainBoundary_boxSet] at h
-  have h2 : ∀ x : BoxLink n → 𝔽, x + x = 0 := fun x ↦ funext fun _ ↦ zmod_two_add_self _
+  have h2 : ∀ x : BoxLink n → 𝔽, x + x = 0 := fun x ↦ funext fun _ ↦ CharTwo.add_self_eq_zero _
   rw [map_add]
   calc boxBoundary n (f ∘ .inl) + boxBoundary n S
       = (boxBoundary n (f ∘ .inl) + f ∘ .inr) + (f ∘ .inr + boxBoundary n S) := by

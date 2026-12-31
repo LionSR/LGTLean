@@ -171,11 +171,11 @@ theorem integral_coeff_mul_coeffInv (hN : 2 ≤ N) (a b c d : Fin N) :
   rw [← h, integral_apply]
   refine integral_congr_ae (.of_forall fun g ↦ congrArg (g.val a b * ·) ?_)
   exact congrFun (congrArg Subtype.val
-    (conj_coeff specialUnitaryHom_mem_unitaryGroup (D := 𝐃) d c).symm) g
+    (conj_coeff specialUnitaryHom_mem (D := 𝐃) d c).symm) g
 
 omit [μ.IsMulLeftInvariant] in
 theorem integral_star (f : Space 𝐃) :
-    𝐄 (conj specialUnitaryHom_mem_unitaryGroup f) = star (𝐄 f) :=
+    𝐄 (conj specialUnitaryHom_mem f) = star (𝐄 f) :=
   integral_conj
 
 /-- **The projection onto the state without flux for `SU(N)`, `N ≥ 3`.** -/
@@ -183,8 +183,8 @@ theorem isFluxFree_constProj (hN : 3 ≤ N) :
     (gaugeLink 𝐃).IsFluxFree (constProj μ (continuous_specialUnitaryHom (n := Fin N))) := by
   have hU : ∀ a b, linkU 𝐃 a b = Algebra.lmul ℂ (Space 𝐃) (coeff 𝐃 a b) := fun _ _ ↦ rfl
   have hV : ∀ a b, linkUrev 𝐃 a b = Algebra.lmul ℂ (Space 𝐃) (coeffInv 𝐃 a b) := fun _ _ ↦ rfl
-  have hc : ∀ a b, coeffInv 𝐃 a b = conj specialUnitaryHom_mem_unitaryGroup (coeff 𝐃 b a) :=
-    fun a b ↦ (conj_coeff specialUnitaryHom_mem_unitaryGroup b a).symm
+  have hc : ∀ a b, coeffInv 𝐃 a b = conj specialUnitaryHom_mem (coeff 𝐃 b a) :=
+    fun a b ↦ (conj_coeff specialUnitaryHom_mem b a).symm
   have h1 : ∀ a b, 𝐄 (coeff 𝐃 a b) = 0 := fun a b ↦
     (hasLevel_coeff a b).integral_eq_zero μ one_pos (by omega)
   have h2 : ∀ a b c d, 𝐄 (coeff 𝐃 a b * coeff 𝐃 c d) = 0 := fun a b c d ↦

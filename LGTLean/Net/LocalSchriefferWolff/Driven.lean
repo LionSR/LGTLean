@@ -92,10 +92,6 @@ variable {V : Type*} {A : Type*} [CStarAlgebra A] {𝔄 : LocalNet ℂ V A} {T :
 
 namespace PeriodicDrive
 
-private theorem freq_pos {T : ℝ} (hT : 0 < T) : 0 < 2 * Real.pi / T := by
-  have := Real.pi_pos
-  positivity
-
 section Splitting
 
 variable (𝔄) (hT : 0 < T) (hcl : ∀ Z, IsClosed (𝔄.region Z : Set A))
@@ -293,7 +289,8 @@ theorem isEvolution_dressing {U : ℝ → A} (hU : IsEvolution (fun t ↦ ∑ Z 
     IsEvolution (fun t ↦ totalOn Λ (effectivePot hT hcl H n) +
         ∑ Z ∈ Λ.powerset, remainderPot hT hcl H n Z t)
       (fun t ↦ dressing hT hcl H Λ n t * U t) := by
-  have h1 := (isTimePrimitive_splitting hT hcl).isEvolution_rotationOn Λ n (freq_pos hT).ne'
+  have h1 := (isTimePrimitive_splitting hT hcl).isEvolution_rotationOn Λ n
+    (div_pos Real.two_pi_pos hT).ne'
     (fun X ↦ X.aestronglyMeasurable) (fun Z ↦ LocalNet.isClosed_periodic (hcl Z)) hH (U := U)
     (by simpa only [eval_apply, totalOn_apply] using hU)
   have h2 : eval 0 ((splitting 𝔄 hT hcl).rotationInvOn (2 * Real.pi / T) H Λ n) = 1 := by
@@ -376,7 +373,8 @@ include hκ' h hn hν hHf
 /-- The norms of `D̂` and `V̂(t)` are finite. -/
 theorem hasFiniteNorm_pots : HasFiniteNorm κ' (effectivePot hT hcl H n) ∧
     HasFiniteNorm κ' (remainderPot hT hcl H n) := by
-  obtain ⟨h1, h2⟩ := (splitting 𝔄 hT hcl).hasFiniteNorm_pairPot (freq_pos hT) hκ' h hn
+  obtain ⟨h1, h2⟩ := (splitting 𝔄 hT hcl).hasFiniteNorm_pairPot (div_pos Real.two_pi_pos hT) hκ' h
+    hn
     (by rwa [splitting_scale]) .one hHf
   have h3 : HasFiniteNorm κ' fun Z ↦
       (const (effectivePot hT hcl H n Z) : PeriodicFunction T A) := by
@@ -387,14 +385,14 @@ theorem hasFiniteNorm_pots : HasFiniteNorm κ' (effectivePot hT hcl H n) ∧
 `eq: diff d hatd`, line 701. -/
 theorem localNorm_remainderPot_le :
     localNorm κ' (remainderPot hT hcl H n) ≤ (1 / 2) ^ n * localNorm κ₀ (oscillatingPot H) :=
-  (splitting 𝔄 hT hcl).localNorm_offDiagPot_le_half_pow (freq_pos hT) hκ' h hn
+  (splitting 𝔄 hT hcl).localNorm_offDiagPot_le_half_pow (div_pos Real.two_pi_pos hT) hκ' h hn
     (by rwa [splitting_scale])
 
 /-- **The effective Hamiltonian**: `‖D̂ - D‖_{κ'} ≤ ν₀ / (2 ν) ‖V‖_{κ₀}` for `ν ≥ n ν₀`, with the
 bound on every sum over the terms at one site. -/
 theorem normLE_effectivePot_sub : NormLE κ' (effectivePot hT hcl H n - meanPot H)
     (scale H κ₀ κ' / (2 * (2 * Real.pi / T)) * localNorm κ₀ (oscillatingPot H)) := by
-  have h1 := (splitting 𝔄 hT hcl).normLE_diagPot_sub_scale (freq_pos hT) hκ' h hn
+  have h1 := (splitting 𝔄 hT hcl).normLE_diagPot_sub_scale (div_pos Real.two_pi_pos hT) hκ' h hn
     (by rwa [splitting_scale]) .one hHf
   have h4 : (fun Z ↦ H Z - (splitting 𝔄 hT hcl).diag Z (H Z)) = oscillatingPot H := rfl
   rw [splitting_scale, h4] at h1
@@ -413,7 +411,7 @@ theorem localNorm_effectivePot_sub_le : localNorm κ' (effectivePot hT hcl H n -
   refine (normLE_effectivePot_sub hT hcl hκ' h hn hν hHf).localNorm_le ?_
   have h1 := (splitting 𝔄 hT hcl).scale_nonneg (H := H) h
   rw [splitting_scale] at h1
-  have h2 := freq_pos hT
+  have h2 := div_pos Real.two_pi_pos hT
   exact mul_nonneg (div_nonneg h1 (by positivity)) (localNorm_nonneg _ _)
 
 /-- `‖D̂‖_{κ'} ≤ ‖D‖_{κ₀} + ‖V‖_{κ₀}`. -/
@@ -421,7 +419,7 @@ theorem localNorm_effectivePot_le :
     localNorm κ' (effectivePot hT hcl H n) ≤
       localNorm κ₀ (meanPot H) + localNorm κ₀ (oscillatingPot H) := by
   have h1 := (splitting 𝔄 hT hcl).localNorm_diagPot_le_add (H := H)
-    (freq_pos hT) hκ' h hn (by rwa [splitting_scale])
+    (div_pos Real.two_pi_pos hT) hκ' h hn (by rwa [splitting_scale])
   rw [← localNorm_const (T := T), ← localNorm_const (T := T) κ₀]
   simp only [const_effectivePot]
   exact h1
@@ -443,7 +441,8 @@ theorem norm_conj_dressing_totalOn_sub_le {F : Finset V → A} (hF : IsLocal �
     ‖dressing hT hcl H Λ n t * totalOn Λ F * star (dressing hT hcl H Λ n t) - totalOn Λ F‖ ≤
       #Λ * (scale H κ₀ κ' / (2 * Real.pi / T) * localNorm κ₀ F) := by
   have h1 := LocalSplitting.norm_conj_rotation_totalOn_sub_le (isStar_splitting hT hcl)
-    (fun Z ↦ LocalNet.isClosed_periodic (hcl Z)) hH (star_eq_self_of_apply hHs) (freq_pos hT) hκ' h
+    (fun Z ↦ LocalNet.isClosed_periodic (hcl Z)) hH (star_eq_self_of_apply hHs)
+      (div_pos Real.two_pi_pos hT) hκ' h
     hn (by rwa [splitting_scale]) hHf (Λ := Λ)
     (F := fun Z ↦ (const (F Z) : PeriodicFunction T A)) (fun Z ↦ LocalNet.const_mem (hF Z))
     (hasFiniteNorm_const.mpr hFf)
@@ -461,7 +460,8 @@ theorem norm_conj_dressing_sub_le {S₀ : Finset V} (hS : S₀.Nonempty) (hSΛ :
     ‖dressing hT hcl H Λ n t * K * star (dressing hT hcl H Λ n t) - K‖ ≤
       scale H κ₀ κ' / (2 * Real.pi / T) * (Real.exp ((κ₀ - κ') * #S₀) * ‖K‖) := by
   have h1 := LocalSplitting.norm_conj_rotation_sub_le (isStar_splitting hT hcl)
-    (fun Z ↦ LocalNet.isClosed_periodic (hcl Z)) hH (star_eq_self_of_apply hHs) (freq_pos hT) hκ' h
+    (fun Z ↦ LocalNet.isClosed_periodic (hcl Z)) hH (star_eq_self_of_apply hHs)
+      (div_pos Real.two_pi_pos hT) hκ' h
     hn (by rwa [splitting_scale]) hHf hS hSΛ (K := (const K : PeriodicFunction T A))
     (LocalNet.const_mem hK)
   rw [splitting_scale, norm_const] at h1
@@ -512,7 +512,8 @@ theorem exists_dressing : ∃ (Y : Finset V → PeriodicFunction T A) (D' : Fins
     rw [← (isStar_splitting hT hcl).star_rotationOn (star_eq_self_of_apply hHs)] at h1
     rw [← totalOn_apply, ← totalOn_apply, h1]
     rfl
-  · have h1 := (splitting 𝔄 hT hcl).localNorm_conjRotation_sub_le_scale (H := H) (freq_pos hT) hκ' h
+  · have h1 := (splitting 𝔄 hT hcl).localNorm_conjRotation_sub_le_scale (H := H)
+    (div_pos Real.two_pi_pos hT) hκ' h
       hn (by rwa [splitting_scale]) Φ
     rwa [splitting_scale] at h1
 

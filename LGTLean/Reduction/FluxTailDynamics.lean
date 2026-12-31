@@ -276,6 +276,34 @@ theorem norm_cut_sq (B : Set X) (ψ : ℓ²(X, ℂ)) :
   · rw [cut_apply_of_notMem hx, Set.indicator_of_notMem hx]
     simp
 
+/-- The cutoff is symmetric. -/
+theorem inner_cut_left (B : Set X) (u v : ℓ²(X, ℂ)) : ⟪cut B u, v⟫_ℂ = ⟪u, cut B v⟫_ℂ := by
+  rw [lp.inner_eq_tsum, lp.inner_eq_tsum]
+  refine tsum_congr fun x ↦ ?_
+  by_cases hx : x ∈ B
+  · rw [cut_apply_of_mem hx, cut_apply_of_mem hx]
+  · rw [cut_apply_of_notMem hx, cut_apply_of_notMem hx]
+    simp
+
+/-- The cutoffs to a set and to its complement add up to the identity. -/
+theorem cut_add_cut_compl (R : Set X) (y : ℓ²(X, ℂ)) : cut R y + cut Rᶜ y = y := by
+  rw [← sub_cut_apply, add_sub_cancel]
+
+/-- The cutoffs to a set and to its complement are orthogonal. -/
+theorem inner_cut_cut_compl (R : Set X) (y z : ℓ²(X, ℂ)) :
+    inner ℂ (cut R y) (cut Rᶜ z) = (0 : ℂ) := by
+  rw [lp.inner_eq_tsum]
+  refine (tsum_congr fun x ↦ ?_).trans tsum_zero
+  by_cases hx : x ∈ R
+  · rw [cut_apply_of_notMem (Set.notMem_compl_iff.2 hx), inner_zero_right]
+  · rw [cut_apply_of_notMem hx, inner_zero_left]
+
+/-- The weights inside and outside a set add up to the total weight. -/
+theorem norm_cut_sq_add_norm_cut_compl_sq (R : Set X) (y : ℓ²(X, ℂ)) :
+    ‖cut R y‖ ^ 2 + ‖cut Rᶜ y‖ ^ 2 = ‖y‖ ^ 2 := by
+  conv_rhs => rw [← cut_add_cut_compl R y]
+  rw [@norm_add_sq ℂ, inner_cut_cut_compl, map_zero, mul_zero, add_zero]
+
 /-- **The weight of a union** is at most the sum of the weights. -/
 theorem norm_sq_cut_le_sum {L : Type*} [Fintype L] {B : Set X} {S : L → Set X}
     (hB : ∀ x ∈ B, ∃ e, x ∈ S e) (ψ : ℓ²(X, ℂ)) : ‖cut B ψ‖ ^ 2 ≤ ∑ e, ‖cut (S e) ψ‖ ^ 2 := by

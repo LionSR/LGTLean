@@ -122,11 +122,6 @@ theorem sum_gaugeMatrix_mul_sectorKernel :
     exact sectorKernel_gaugeAct k g q
   rw [sum_congr rfl fun k _ ↦ h1 k, sum_const, card_univ, nsmul_eq_mul, smul_eq_mul]
 
-theorem sgnR_mul' (a b : ℤˣ) : sgnR (a * b) = sgnR a * sgnR b := by
-  rw [sgnR, sgnR, sgnR]
-  push_cast
-  rfl
-
 /-- A configuration is determined up to a gauge transformation by its fluxes and windings. -/
 theorem exists_gaugeAct_iff (g g' : 𝒞) :
     (∃ k, g' = gaugeAct (Λ := squareTorus L) k g) ↔ winding g = winding g' ∧ Φ g = Φ g' := by
@@ -180,7 +175,7 @@ theorem sectorKernel_mul_transpose : sectorKernel (L := L) * (sectorKernel (L :=
   have h1 : ∀ s U, sectorKernel g (U, s) * sectorKernelᵀ (U, s) g' =
       (sgnR (sectorSign s (winding g)) * sgnR (sectorSign s (winding g'))) *
         sgnR (spinCharacter U (Φ g * Φ g')) := fun s U ↦ by
-    rw [transpose_apply, sectorKernel_apply, sectorKernel_apply, spinCharacter_mul, sgnR_mul']
+    rw [transpose_apply, sectorKernel_apply, sectorKernel_apply, spinCharacter_mul, sgnR_mul]
     ring
   simp only [h1, ← mul_sum, ← sum_mul]
   have h2 : ∑ s, sgnR (sectorSign s (winding g)) * sgnR (sectorSign s (winding g')) =
@@ -221,13 +216,13 @@ theorem sectorKernel_flip (g : 𝒞) (e : (ZMod L × ZMod L) × Bool) (U : (Fin 
     rw [sgnR]
     exact_mod_cast h
   rw [sectorKernel_apply, sectorKernel_apply, winding_mul, sectorSign_mul_right,
-    fluxMap_mul_mulSingle, spinCharacter_mul, sgnR_mul', sgnR_mul', h1, ← twistSign_eq, twistSign]
+    fluxMap_mul_mulSingle, spinCharacter_mul, sgnR_mul, sgnR_mul, h1, ← twistSign_eq, twistSign]
   ring
 
 theorem sectorKernel_flipSpin (g : 𝒞) (p : ZMod L × ZMod L) (U : (Fin 2 → ZMod L) → ℤ₂)
     (s : ℤˣ × ℤˣ) : sectorKernel g (flipSpin (vertexEquiv L p) U, s) =
       ((plaquetteSign g p : ℤ) : ℝ) * sectorKernel g (U, s) := by
-  rw [sectorKernel_apply, sectorKernel_apply, spinCharacter_flipSpin, sgnR_mul', fluxMap_torus,
+  rw [sectorKernel_apply, sectorKernel_apply, spinCharacter_flipSpin, sgnR_mul, fluxMap_torus,
     sgnR, sgnR]
   ring
 

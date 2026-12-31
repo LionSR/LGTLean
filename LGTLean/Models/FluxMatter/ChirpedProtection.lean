@@ -91,24 +91,18 @@ variable {c Λ s} {P J : Type*} [Fintype P] [Fintype J]
   {plaq : P → Σ x : V, Λ.Path x x} {β : P → ℂ} {f : E → ℤ → ℝ} {m : V → ℝ} {t : E → ℂ}
   {T : J → Finset V} {W : J → Module.End ℂ (StateSpace ℂ ℤ V E)} {δ : J → ℝ} {r : ℕ}
 
-variable (Λ plaq T) in
-/-- The vertices of the terms: the ends of a link for a hopping term, the vertices of a plaquette,
-and the sets `T_j`. -/
-abbrev termVertices : (E ⊕ P) ⊕ J → Finset V :=
-  Sum.elim (Sum.elim Λ.linkEnds fun p ↦ (plaq p).2.vertices) T
-
 omit [Fintype P] [Fintype J] in
 theorem perturbedTerms_mem (hW : IsPerturbation c Λ s T W δ r) (i : (E ⊕ P) ⊕ J) :
     Sum.elim (hopLoopTerms c Λ s plaq β t) W i ∈
-      (gaussNet c Λ s).region (termVertices Λ plaq T i) := by
+      (gaussNet c Λ s).region (termSupport Λ plaq T i) := by
   rcases i with i | j
   exacts [hopLoopTerms_mem c Λ s i, hW.mem j]
 
 /-- The terms change the fluxes, the occupations and the Gauss laws of their vertices only. -/
 theorem isLocalChange_perturbedTerms (hW : IsPerturbation c Λ s T W δ r) :
     IsLocalChange (configBasis ℤ V E) (Sum.elim (hopLoopTerms c Λ s plaq β t) W) (charge V E)
-      (gaussValue Λ s) (Λ.innerSites ∘ termVertices Λ plaq T) (termVertices Λ plaq T)
-      (meetingTerms (termVertices Λ plaq T)) :=
+      (gaussValue Λ s) (Λ.innerSites ∘ termSupport Λ plaq T) (termSupport Λ plaq T)
+      (meetingTerms (termSupport Λ plaq T)) :=
   isLocalChange_of_mem (perturbedTerms_mem hW) Λ.disjoint_innerSites
     (fun hX i hi q j hj ↦ by
       rcases i with e | v
@@ -198,9 +192,9 @@ theorem exists_chirped_protection (hloop : ∀ e, Λ.src e ≠ Λ.dst e) (Γ : S
             diagonalL2 fun q ↦ h (gaussValue Λ s x q)‖ ≤
           ∑ j with x ∈ T j, (4 * g * r + 3 : ℝ) ^ (#(Λ.innerSites (T j)) + #(T j)) * (2 * δ j *
             (√(|n * τ| * |τ| * (1 + 2 * (2 * g * r + 2 : ℝ) ^ N * (1 + Real.log n))) *
-              (1 + 2 * (∑ i ∈ meetingTerms (termVertices Λ plaq T) (.inr j),
+              (1 + 2 * (∑ i ∈ meetingTerms (termSupport Λ plaq T) (.inr j),
                 Sum.elim (termBound β t) δ i) * |n * τ|) +
-              2 * (∑ i ∈ meetingTerms (termVertices Λ plaq T) (.inr j),
+              2 * (∑ i ∈ meetingTerms (termSupport Λ plaq T) (.inr j),
                 Sum.elim (termBound β t) δ i) * |n * τ| * |τ| / 2)) := by
   have hρ : (((2 * g * r + 1 : ℕ) : ℤ) + 1) = 2 * g * r + 2 := by push_cast; ring
   have hρ1 : (((2 * g * r + 1 : ℕ) : ℝ) + 1) = 2 * g * r + 2 := by push_cast; ring
@@ -212,7 +206,7 @@ theorem exists_chirped_protection (hloop : ∀ e, Λ.src e ≠ Λ.dst e) (Γ : S
   refine ⟨a, ha, ?_⟩
   intro P J _ _ plaq β f m t T W δ U hW hconn hz hU
   have hloc := isLocalChange_perturbedTerms (plaq := plaq) (β := β) (t := t) hW
-  rw [termVertices, Sum.comp_elim] at hloc
+  rw [termSupport, Sum.comp_elim] at hloc
   exact key (isDiagonalAddTerms_perturbed hloop hW) hloc
     (hopLoopTerms_preserve c Λ s hloop) (fun j ↦ hW.abs_charge_sub_le hg j)
     (fun j ↦ hW.abs_gaussValue_sub_le hloop hg j) hconn hz hU
@@ -236,7 +230,7 @@ theorem exists_chirped_protection_le (hloop : ∀ e, Λ.src e ≠ Λ.dst e) (Γ 
         {U : UnitaryFlow ℓ²(Config ℤ V E, ℂ)} {p : ℕ} {δ₀ ν₀ : ℝ}, IsPerturbation c Λ s T W δ r →
         (∀ j, IsConnectedIn Γ (T j)) → (∀ j, #(T j) ≤ z) →
         (∀ j, #(Λ.innerSites (T j)) + #(T j) ≤ p) → (∀ v, ∑ j with v ∈ T j, δ j ≤ δ₀) →
-        (∀ j, 2 * ∑ i ∈ meetingTerms (termVertices Λ plaq T) (.inr j),
+        (∀ j, 2 * ∑ i ∈ meetingTerms (termSupport Λ plaq T) (.inr j),
           Sum.elim (termBound β t) δ i ≤ ν₀) →
         0 ≤ ν₀ → IsGeneratedBy (configBasis ℤ V E) U
           (hermitianFermionicHamiltonian (integerPairing c) 1 (integerPairing_one c) Λ s
@@ -268,7 +262,7 @@ theorem exists_chirped_protection_le (hloop : ∀ e, Λ.src e ≠ Λ.dst e) (Γ 
   refine ⟨a, ha, ?_⟩
   intro P J _ _ plaq β f m t T W δ U p δ₀ ν₀ hW hconn hz hp hδ hν hν0 hU
   have hloc := isLocalChange_perturbedTerms (plaq := plaq) (β := β) (t := t) hW
-  rw [termVertices, Sum.comp_elim] at hloc
+  rw [termSupport, Sum.comp_elim] at hloc
   exact key (isDiagonalAddTerms_perturbed hloop hW) hloc
     (hopLoopTerms_preserve c Λ s hloop) (fun j ↦ hW.abs_charge_sub_le hg j)
     (fun j ↦ hW.abs_gaussValue_sub_le hloop hg j) hconn hz hp hδ hν hν0 hU

@@ -10,6 +10,7 @@ import Mathlib.Algebra.CharP.Two
 import Mathlib.Analysis.Complex.Basic
 import Mathlib.Data.ZMod.Basic
 import QICLean.Algebra.Combinatorics.BinaryCharacterSum
+import Mathlib.Algebra.Module.ZMod
 
 /-!
 # Example: the `ℤ₂` gauge–Higgs model and the toric code
@@ -93,16 +94,12 @@ namespace Z2GaugeHiggs
 
 variable {V E : Type*} (Λ : Lattice V E)
 
-theorem add_self (x : E → ZMod 2) : x + x = 0 := by
-  ext e
-  exact CharTwo.add_self_eq_zero (x e)
-
 theorem eq_add_iff (a b c : E → ZMod 2) : a = b + c ↔ a + c = b := by
   constructor
   · rintro rfl
-    rw [add_assoc, add_self, add_zero]
+    rw [add_assoc, ZModModule.add_self, add_zero]
   · rintro rfl
-    rw [add_assoc, add_self, add_zero]
+    rw [add_assoc, ZModModule.add_self, add_zero]
 
 theorem add_eq_zero_iff (a b : E → ZMod 2) : a + b = 0 ↔ b = a := by
   have hneg : -a = a := by
@@ -129,7 +126,7 @@ theorem grad_apply (s : V → ZMod 2) (e : E) : grad Λ s e = s (Λ.src e) - s (
 theorem add_grad_add_grad (t : E → ZMod 2) (s r : V → ZMod 2) :
     t + grad Λ r + (grad Λ s + grad Λ r) = t + grad Λ s := by
   rw [show t + grad Λ r + (grad Λ s + grad Λ r) = t + grad Λ s + (grad Λ r + grad Λ r) by abel,
-    add_self, add_zero]
+    ZModModule.add_self, add_zero]
 
 section Circuit
 
@@ -172,14 +169,14 @@ theorem cnot_apply (ψ : State V E) (x : Config V E) :
 /-- The CNOT circuit is an involution. -/
 theorem cnot_mul_cnot : cnot Λ * cnot Λ = (1 : Module.End ℂ (State V E)) := by
   refine LinearMap.ext fun ψ ↦ funext fun x ↦ ?_
-  simp [add_assoc, add_self]
+  simp [add_assoc, ZModModule.add_self]
 
 /-- **`C` turns `σ^z_{e⁻} σ^z_{e⁺} τ^z_e` into `τ^z_e`**: `C` intertwines multiplication by a
 function `F` of `t + ∂s` with multiplication by the same function of `t`. -/
 theorem cnot_mul_diag (F : (E → ZMod 2) → ℂ) :
     cnot Λ * diag (fun x ↦ F (x.2 + grad Λ x.1)) = diag (fun x ↦ F x.2) * cnot Λ := by
   refine LinearMap.ext fun ψ ↦ funext fun x ↦ ?_
-  simp [add_assoc, add_self]
+  simp [add_assoc, ZModModule.add_self]
 
 end Circuit
 
@@ -239,8 +236,8 @@ theorem gauge_apply (r : V → ZMod 2) (ψ : State V E) (x : Config V E) :
   let σ : Config V E ≃ Config V E :=
     { toFun p := (p.1 + r, p.2 + grad Λ r)
       invFun p := (p.1 + r, p.2 + grad Λ r)
-      left_inv p := by simp [add_assoc, add_self]
-      right_inv p := by simp [add_assoc, add_self] }
+      left_inv p := by simp [add_assoc, ZModModule.add_self]
+      right_inv p := by simp [add_assoc, ZModModule.add_self] }
   have hb : ∀ p, ((GroupElement.system (𝕜 := ℂ) Λ fun _ ↦
       GroupElement.higgsMatter signRep ()).gauge (fun v ↦ Multiplicative.ofAdd (r v)) :
         Module.End ℂ _) (b p) = b (σ p) := fun p ↦ by
@@ -257,7 +254,7 @@ theorem gauge_apply (r : V → ZMod 2) (ψ : State V E) (x : Config V E) :
     LinearMap.comp_apply, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
     LinearEquiv.coe_toLinearMap]
   have hx : x = σ (x.1 + r, x.2 + grad Λ r) := by
-    simp [σ, add_assoc, add_self]
+    simp [σ, add_assoc, ZModModule.add_self]
   rw [Module.Basis.equivFun_apply, hx, Module.Basis.repr_apply_eq_of_apply_eq_basis _ _ σ hb,
     ← Module.Basis.equivFun_apply, LinearEquiv.apply_symm_apply, ← hx]
 

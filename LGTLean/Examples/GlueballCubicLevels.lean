@@ -96,7 +96,7 @@ variable [MeasurableSpace (specialUnitaryGroup (Fin 2) ℂ)]
   [IsProbabilityMeasure μ] [μ.IsMulLeftInvariant] {ι' : Type*} [Fintype ι']
   {T : ι' → lieAlgebra (specialUnitaryHom (Fin 2))} {κ : Type*}
   {b : Module.Basis κ ℂ (Space (specialUnitaryHom (Fin 2)))} {ev : κ → ℝ} {o : κ} {c : ℝ}
-  {hb : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup T b ev o c}
+  {hb : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem T b ev o c}
   {β : ℂ} {a θ K g : ℝ} {L : ℕ} [NeZero L] {m : ℕ}
   {Ψ : Fin (m + 1) → ConfigL2 ((Fin 3 → ZMod L) × Fin 3) κ} {E : Fin (m + 1) → ℝ}
   {Φ : PlaquetteIndex L 3 → ConfigL2 ((Fin 3 → ZMod L) × Fin 3) κ}
@@ -272,7 +272,7 @@ variable [MeasurableSpace (specialUnitaryGroup (Fin 2) ℂ)]
   {ι : Type*} {d : ι → Type*} [∀ J, Fintype (d J)] [∀ J, DecidableEq (d J)]
   {b : Module.Basis (Σ J, d J × d J) ℂ (Space (specialUnitaryHom (Fin 2)))} {C : ι → ℝ}
   {o : Σ J, d J × d J}
-  {hb : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup T b
+  {hb : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem T b
     (fun k ↦ C k.1) o c}
 
 omit [DecidableEq ι'] [∀ J, Fintype (d J)] [∀ J, DecidableEq (d J)] in
@@ -375,7 +375,7 @@ theorem exists_glueball_levels_cubic [MeasurableSpace (specialUnitaryGroup (Fin 
     {T : κ → lieAlgebra (specialUnitaryHom (Fin 2))} (hT : IsColourBasis T) :
     ∃ (b : Module.Basis (Σ J, d J × d J) ℂ (Space (specialUnitaryHom (Fin 2)))) (C : ι → ℝ)
       (o : Σ J, d J × d J) (hb : IsLinkBasis μ continuous_specialUnitaryHom
-        specialUnitaryHom_mem_unitaryGroup T b (fun k ↦ C k.1) o (fundamentalCasimir (Fin 2))),
+        specialUnitaryHom_mem T b (fun k ↦ C k.1) o (fundamentalCasimir (Fin 2))),
       IsIrrepBasis R b ∧ ∃ x₀ K K' K'' g : ℝ, 0 < x₀ ∧ 0 < K ∧ 0 < K' ∧ 0 < K'' ∧ 0 < g ∧
       ∀ {β : ℂ} {a θ : ℝ}, 0 < a → 0 < θ → θ ≤ x₀ * a → ‖β‖ ≤ θ →
         (∀ (L : ℕ) [NeZero L], 5 ≤ L →

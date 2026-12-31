@@ -197,7 +197,7 @@ theorem memℓp_spinState_iff :
     Memℓp (fun q : (V → SpinBasis sP) × (E → Σ K : ℕ, Fin (K + 1) × Fin (K + 1)) ↦
       spinState o sP α β q.1 q.2) 2 ↔ Summable (spinWeight o sP α β) := by
   classical
-  rw [memℓp_two_iff, ← (spinConfigEquiv sP).summable_iff,
+  rw [LGT.FluxTail.memℓp_two_iff, ← (spinConfigEquiv sP).summable_iff,
     summable_sigma_of_nonneg fun _ ↦ by simp only [Function.comp_apply]; positivity]
   simp only [Function.comp_apply, tsum_fintype, sum_norm_sq_spinConfig]
   exact ⟨fun h ↦ h.2, fun h ↦ ⟨fun _ ↦ (hasSum_fintype _).summable, h⟩⟩
@@ -217,8 +217,8 @@ theorem norm_sq_spinL2
       spinState o sP α β q.1 q.2) 2) :
     ‖spinL2 o sP α β h‖ ^ 2 = ∑' x, spinWeight o sP α β x := by
   classical
-  have hs := (spinConfigEquiv sP).summable_iff.mpr (memℓp_two_iff.mp h)
-  rw [norm_sq_eq_tsum, ← (spinConfigEquiv sP).tsum_eq]
+  have hs := (spinConfigEquiv sP).summable_iff.mpr (LGT.FluxTail.memℓp_two_iff.mp h)
+  rw [← LGT.FluxTail.tsum_norm_sq, ← (spinConfigEquiv sP).tsum_eq]
   refine (Summable.tsum_sigma hs).trans ?_
   refine tsum_congr fun x ↦ ?_
   rw [tsum_fintype]

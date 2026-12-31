@@ -240,7 +240,7 @@ theorem exists_fermionEntropy_le_torus_flavours (hT : IsColourBasis T)
     (hΔ : 0 < Δ) (ℓ : ℕ) :
     ∃ (κ : Type) (b : Module.Basis κ ℂ (Space (flavourHom F (specialUnitaryHom n)))) (ev : κ → ℝ)
       (o : κ) (_ : IsLinkBasis μ (continuous_flavourHom continuous_specialUnitaryHom)
-        (flavourHom_mem_unitaryGroup specialUnitaryHom_mem_unitaryGroup) (flavourColour F T) b ev o
+        (flavourHom_mem_unitaryGroup specialUnitaryHom_mem) (flavourColour F T) b ev o
         (fundamentalCasimir n / Fintype.card F)) (C : ℝ), 0 ≤ C ∧
       ∀ {L : ℕ} [NeZero L], 2 ≤ L → ℓ ∣ L →
         ∀ {t : (ZMod L × ZMod L) × Bool → ℂ} {m : ZMod L × ZMod L → F → ℝ},
@@ -265,7 +265,7 @@ theorem exists_fermionEntropy_le_torus_flavours (hT : IsColourBasis T)
         ∀ (v : ZMod L × ZMod L) (a' b' : ℕ), 1 ≤ a' → a' ≤ L → 1 ≤ b' → b' ≤ L →
           fermionEntropy (squareTorus L) (fun _ (s : Finset (n ×ₗ F)) ↦ (-1) ^ s.card) r Ψ
             (torusRectangle v a' b') ≤ ENNReal.ofReal (C * (a' + b')) := by
-  have hU := flavourHom_mem_unitaryGroup (F := F) (specialUnitaryHom_mem_unitaryGroup (n := n))
+  have hU := flavourHom_mem_unitaryGroup (F := F) (specialUnitaryHom_mem (n := n))
   have hg2 : 0 < Fintype.card F * (g ^ 2 / 2) :=
     mul_pos (Nat.cast_pos.2 Fintype.card_pos) (by positivity)
   have hB : 0 ≤ max (1 / (2 * g ^ 2)) t₀ := le_max_of_le_left (by positivity)
@@ -278,7 +278,7 @@ theorem exists_fermionEntropy_le_torus_flavours (hT : IsColourBasis T)
     (M₁ := m₁ * Fintype.card (n ×ₗ F) + |0|) hg2 le_rfl hB hΔ ℓ
   refine ⟨κ, b, ev, o, hb, C, hC, fun {L _} hL hℓ {t m} ht hm htp hmp r Ψ E₀ hΨ v a' b' ↦ ?_⟩
   have hbd := isBoundedLatticeMatter_flavours (F := F) (V := ZMod L × ZMod L)
-    (D := specialUnitaryHom n) specialUnitaryHom_mem_unitaryGroup
+    (D := specialUnitaryHom n) specialUnitaryHom_mem
     (a := fun _ : (ZMod L × ZMod L) × Bool ↦ Fintype.card F * (g ^ 2 / 2))
     (β := fun _ : ZMod L × ZMod L ↦ -(1 / (2 * (g : ℂ) ^ 2 * Fintype.card F))) (fun _ ↦ le_rfl)
     (fun _ ↦ le_rfl) (fun _ ↦ (norm_magnetic_coupling_flavours F g).trans (le_max_left _ t₀))
@@ -289,7 +289,7 @@ theorem exists_fermionEntropy_le_torus_flavours (hT : IsColourBasis T)
     (isFermionMatter_fock_lattice hU) (fun _ _ ↦ rfl)
     (fun _ ↦ (FermionFock.basis _).ne_zero _) (fun _ g ↦ by
       rw [FermionFock.basis_empty]
-      exact FermionFock.secondQ_vacuum _) r hΨ v a' b'
+      exact FermionFock.secondQ_apply_one _) r hΨ v a' b'
 
 /-- **The area law for `SU(N)` with staggered quarks and a chemical potential, from the gap alone.**
 The Hamiltonian is
@@ -309,7 +309,7 @@ theorem exists_fermionEntropy_le_torus_staggered (hT : IsColourBasis T)
     (hg : g ≠ 0) (hΔ : 0 < Δ) :
     ∃ (κ : Type) (b : Module.Basis κ ℂ (Space (flavourHom F (specialUnitaryHom n)))) (ev : κ → ℝ)
       (o : κ) (_ : IsLinkBasis μ (continuous_flavourHom continuous_specialUnitaryHom)
-        (flavourHom_mem_unitaryGroup specialUnitaryHom_mem_unitaryGroup) (flavourColour F T) b ev o
+        (flavourHom_mem_unitaryGroup specialUnitaryHom_mem) (flavourColour F T) b ev o
         (fundamentalCasimir n / Fintype.card F)) (C : ℝ), 0 ≤ C ∧
       ∀ {L : ℕ} [NeZero L] (hL : 2 ∣ L) {t : (ZMod L × ZMod L) × Bool → ℂ} {M ν : F → ℝ},
         (∀ e, ‖t e‖ ≤ t₀) → (∀ f, |M f| ≤ m₀) → (∀ f, |ν f| ≤ μ₁) →
@@ -358,7 +358,7 @@ those of this Hamiltonian, see the head of this file. -/
 theorem exists_physicalThermalState_flavours (hT : IsColourBasis T) :
     ∃ (κ : Type) (b : Module.Basis κ ℂ (Space (flavourHom F (specialUnitaryHom n)))) (ev : κ → ℝ)
       (o : κ) (_ : IsLinkBasis μ (continuous_flavourHom continuous_specialUnitaryHom)
-        (flavourHom_mem_unitaryGroup specialUnitaryHom_mem_unitaryGroup) (flavourColour F T) b ev o
+        (flavourHom_mem_unitaryGroup specialUnitaryHom_mem) (flavourColour F T) b ev o
         (fundamentalCasimir n / Fintype.card F)),
       ∀ {g β₀ m₁ t₀ : ℝ}, g ≠ 0 → 0 < β₀ → 0 ≤ m₁ → ∀ d ℓ : ℕ, ∃ C : ℝ, 0 ≤ C ∧
         ∀ {L : ℕ} [NeZero L] {m : (Fin d → ZMod L) → F → ℝ} {t : (Fin d → ZMod L) × Fin d → ℂ},
@@ -371,7 +371,7 @@ theorem exists_physicalThermalState_flavours (hT : IsColourBasis T) :
               (fun _ ↦ FermionFock.parity) r (hypercubicPlaquettes L d)
               (fun _ ↦ Fintype.card F * (g ^ 2 / 2)) (fun v s ↦ FermionFock.flavourMass (m v) s)
               (fun _ ↦ -(1 / (2 * (g : ℂ) ^ 2 * Fintype.card F))) t β₀ C ψ lam p z := by
-  have hU := flavourHom_mem_unitaryGroup (F := F) (specialUnitaryHom_mem_unitaryGroup (n := n))
+  have hU := flavourHom_mem_unitaryGroup (F := F) (specialUnitaryHom_mem (n := n))
   have hT' := hT.flavourColour (F := F)
   have hgap := (hasLinkGap_specialUnitary hT).flavourColour (F := F)
   obtain ⟨κ, b, ev, o, f, hb, hf⟩ := exists_isLinkBasis_degree μ
@@ -389,7 +389,7 @@ theorem exists_physicalThermalState_flavours (hT : IsColourBasis T) :
   have hms : ∀ (w : Fin d → Fin (L / ℓ)) v, m (Equiv.addRight (hypercubicCellVector ℓ w) v) = m v :=
     fun w v ↦ hmp _ v
   have hbd := isBoundedLatticeMatter_flavours (F := F) (V := Fin d → ZMod L)
-    (D := specialUnitaryHom n) specialUnitaryHom_mem_unitaryGroup
+    (D := specialUnitaryHom n) specialUnitaryHom_mem
     (a := fun _ : (Fin d → ZMod L) × Fin d ↦ Fintype.card F * (g ^ 2 / 2))
     (β := fun _ : (Fin d → ZMod L) × LatticePlane d ↦
       -(1 / (2 * (g : ℂ) ^ 2 * Fintype.card F))) (fun _ ↦ le_rfl)
@@ -403,7 +403,7 @@ theorem exists_physicalThermalState_flavours (hT : IsColourBasis T) :
     (fun _ ↦ (FermionFock.basis _).ne_zero ∅)
     (fun v g ↦ by
       rw [FermionFock.basis_empty]
-      exact FermionFock.secondQ_vacuum _)
+      exact FermionFock.secondQ_apply_one _)
     (fun w ↦ isLatticeSymmetry_hypercubicTorus (hypercubicCellVector ℓ w))
     (fun _ _ ↦ rfl) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl)
     (fun w e ↦ htp _ e.1 e.2) (fun w v ↦ by rw [hms])
@@ -422,7 +422,7 @@ no hypothesis on the state.** -/
 theorem exists_physicalThermalState_staggered (hT : IsColourBasis T) :
     ∃ (κ : Type) (b : Module.Basis κ ℂ (Space (flavourHom F (specialUnitaryHom n)))) (ev : κ → ℝ)
       (o : κ) (_ : IsLinkBasis μ (continuous_flavourHom continuous_specialUnitaryHom)
-        (flavourHom_mem_unitaryGroup specialUnitaryHom_mem_unitaryGroup) (flavourColour F T) b ev o
+        (flavourHom_mem_unitaryGroup specialUnitaryHom_mem) (flavourColour F T) b ev o
         (fundamentalCasimir n / Fintype.card F)),
       ∀ {g β₀ m₀ μ₁ t₀ : ℝ}, g ≠ 0 → 0 < β₀ → 0 ≤ m₀ → 0 ≤ μ₁ → ∀ d : ℕ, ∃ C : ℝ, 0 ≤ C ∧
         ∀ {L : ℕ} [NeZero L] (hL : 2 ∣ L) {M ν : F → ℝ} {t : (Fin d → ZMod L) × Fin d → ℂ},

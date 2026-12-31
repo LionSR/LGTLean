@@ -307,7 +307,7 @@ def HasTorusAreaLaw {n : Type*} [Fintype n] [LinearOrder n] [Nontrivial n]
     (μ : Measure (specialUnitaryGroup n ℂ)) [IsProbabilityMeasure μ] {ι : Type*} [Fintype ι]
     (T : ι → lieAlgebra (specialUnitaryHom n)) (g t₀ M₀ m₁ : ℝ) (ℓ : ℕ) : Prop :=
   ∃ (κ : Type) (b : Module.Basis κ ℂ (Space (specialUnitaryHom n))) (ev : κ → ℝ) (o : κ)
-    (_ : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup T b ev o
+    (_ : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem T b ev o
       (fundamentalCasimir n)) (C : ℝ), 0 ≤ C ∧
     ∀ {L : ℕ} [NeZero L], 2 ≤ L → ℓ ∣ L →
       ∀ {t : (ZMod L × ZMod L) × Bool → ℂ} {m : ZMod L × ZMod L → ℝ},
@@ -369,7 +369,7 @@ theorem exists_fermionEntropy_le_torus_lightQuarks {n : Type*} [Fintype n] [Line
   have hB : 0 < B := lt_max_of_lt_left (by positivity)
   have hN : (0 : ℝ) < Fintype.card n := by exact_mod_cast Fintype.card_pos
   obtain ⟨κ, b, ev, o, hb⟩ := exists_isLinkBasis μ continuous_specialUnitaryHom
-    specialUnitaryHom_mem_unitaryGroup hT (hasLinkGap_specialUnitary hT)
+    specialUnitaryHom_mem hT (hasLinkGap_specialUnitary hT)
   obtain ⟨C, hC0, H⟩ := hb.exists_fermionEntropy_le_torus_of_isFermionMatter hT hTh
     (FermionFock.basis n) ∅ (M₁ := m₁ * Fintype.card n) hg2 le_rfl hB.le
     (show 0 < 3 / 4 * M₀ by positivity) ℓ
@@ -389,7 +389,7 @@ theorem exists_fermionEntropy_le_torus_lightQuarks {n : Type*} [Fintype n] [Line
     exact (List.toFinset_card_of_nodup h1).trans rfl
   have hF : IsFermionMatter (FermionFock.basis n) matter parity
       fun v (s : Finset n) ↦ (-1) ^ ((holePerm (m v)).symm s).card :=
-    isFermionMatter_hole specialUnitaryHom_mem_unitaryGroup m
+    isFermionMatter_hole specialUnitaryHom_mem m
   have hmat : ∀ w v, matter (v + ℓ • w) = matter v := fun w v ↦ by simp only [matter, hmp]
   have hpar : ∀ w v, parity (v + ℓ • w) = parity v := fun w v ↦ by simp only [parity, hmp]
   have hmass : ∀ v, ∀ s ≠ (∅ : Finset n), M₀ ≤ |m v| * s.card := fun v s hs ↦ by

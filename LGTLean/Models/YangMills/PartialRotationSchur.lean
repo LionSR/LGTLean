@@ -285,7 +285,8 @@ theorem partialL2_ketL2_pair (hb : IsIrrepBasis R b) (hef : e ≠ f) (heY : .inl
 
 omit [TopologicalSpace G] [∀ J, Fintype (d J)] [∀ J, DecidableEq (d J)] [IsTopologicalGroup G]
   [CompactSpace G] [MeasurableSpace G] [BorelSpace G] in
-private theorem star_partialL2_vertex (h : G) :
+/-- The adjoint of a partial rotation at one vertex is the rotation by the inverse. -/
+theorem star_partialL2_single (h : G) :
     star (partialL2 b bm Λ matter Y (Pi.mulSingle v h)) =
       partialL2 b bm Λ matter Y (Pi.mulSingle v h⁻¹) := by
   rw [star_partialL2 hl hr hM, Pi.mulSingle_inv]
@@ -309,7 +310,7 @@ theorem apply_out (hb : IsIrrepBasis R b) (hfY : .inl f ∈ Y) (hf : Λ.src f = 
     mul_matrix_eq (A := R.rep K) (B := R.rep J)
       (y := fun a ↦ Function.update y (.inl f) ((⟨K, a, q⟩, ν) : (Σ J, d J × d J) × m))
       (x := fun a ↦ Function.update x (.inl f) ((⟨J, a, q'⟩, ν') : (Σ J, d J × d J) × m))
-      (star_partialL2_vertex hl hr hM (Y := Y)) (R.unitary J) hT
+      (star_partialL2_single hl hr hM (Y := Y)) (R.unitary J) hT
       (fun h a ↦ partialL2_ketL2_out hl hr hM hb hfY hf hf' hy h a q ν)
       (fun h a ↦ partialL2_ketL2_out hl hr hM hb hfY hf hf' hx h a q' ν')
   constructor
@@ -342,7 +343,7 @@ theorem apply_in (hb : IsIrrepBasis R b) (heY : .inl e ∈ Y) (he : Λ.dst e = v
     (mul_matrix_eq_star (A := R.rep K) (B := R.rep K)
       (y := fun a ↦ Function.update y (.inl e) ((⟨K, p, a⟩, ν) : (Σ J, d J × d J) × m))
       (x := fun a ↦ Function.update x (.inl e) ((⟨K, p', a⟩, ν') : (Σ J, d J × d J) × m))
-      (star_partialL2_vertex hl hr hM (Y := Y)) (R.unitary K) hT
+      (star_partialL2_single hl hr hM (Y := Y)) (R.unitary K) hT
       (fun h a ↦ partialL2_ketL2_in hl hr hM hb heY he he' hy h p a ν)
       (fun h a ↦ partialL2_ketL2_in hl hr hM hb heY he he' hx h p' a ν'))
   refine ⟨star z, fun a a' ↦ ?_⟩
@@ -367,7 +368,7 @@ theorem apply_pair (hb : IsIrrepBasis R b) (hef : e ≠ f) (heY : .inl e ∈ Y)
     matrix_mul_eq_of_fixed (A := R.rep J) (B := R.rep K) (ψ := ψ)
       (y := fun a c ↦ Function.update (Function.update x (.inl f)
         ((⟨K, a, q⟩, ν) : (Σ J, d J × d J) × m)) (.inl e) (⟨J, p, c⟩, μ))
-      (star_partialL2_vertex hl hr hM (Y := Y)) (R.unitary J) (R.unitary K) hψ
+      (star_partialL2_single hl hr hM (Y := Y)) (R.unitary J) (R.unitary K) hψ
       (fun h a c ↦ partialL2_ketL2_pair hl hr hM hb hef heY hfY he he' hf hf' hn h a q ν p c μ)
   constructor
   · intro hJK a q p c ν μ

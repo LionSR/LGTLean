@@ -35,7 +35,7 @@ variable {N : ℕ} [MeasurableSpace (specialUnitaryGroup (Fin N) ℂ)]
     {ι' : Type*} [Fintype ι'] [DecidableEq ι']
     {T : ι' → lieAlgebra (specialUnitaryHom (Fin N))} {κ : Type*}
     {b : Module.Basis κ ℂ (Space (specialUnitaryHom (Fin N)))} {ev : κ → ℝ} {o : κ}
-    {hb : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup
+    {hb : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem
       T b ev o (fundamentalCasimir (Fin N))}
     {a x θ K g : ℝ} {m : ℕ}
     {Ψ : Fin (m + 1) → ConfigL2 ((Fin D → ZMod L) × Fin D) κ} {E : Fin (m + 1) → ℝ}

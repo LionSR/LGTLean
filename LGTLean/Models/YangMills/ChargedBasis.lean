@@ -159,11 +159,11 @@ theorem exists_isLinkBasis_charged_unitary [Nonempty n] [MeasurableSpace (unitar
     (hT : IsColourBasis T) :
     ∃ (Q : lieAlgebra (unitaryHom n)) (κ : Type) (b : Module.Basis κ ℂ (Space (unitaryHom n)))
       (ev : κ → ℝ) (o : κ) (q : κ → ℝ),
-      IsLinkBasis μ continuous_unitaryHom unitaryHom_mem_unitaryGroup T b ev o
+      IsLinkBasis μ continuous_unitaryHom unitaryHom_mem T b ev o
         ((Fintype.card n : ℝ) / 2) ∧ IsChargedBasis b Q (unitaryPhase n) q := by
   exact ⟨⟨1, mem_lieAlgebra_unitary 1⟩, exists_isLinkBasis_charged rfl (fun θ ↦ rfl)
     Subtype.val_injective μ
-    continuous_unitaryHom unitaryHom_mem_unitaryGroup hT (hasLinkGap_unitary hT)⟩
+    continuous_unitaryHom unitaryHom_mem hT (hasLinkGap_unitary hT)⟩
 
 end YangMills
 

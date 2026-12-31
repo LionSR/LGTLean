@@ -224,7 +224,7 @@ variable [NeZero L] [MeasurableSpace (specialUnitaryGroup (Fin 2) ℂ)]
   [IsProbabilityMeasure μ] [μ.IsMulLeftInvariant] {ι' : Type*} [Fintype ι'] [DecidableEq ι']
   {T : ι' → lieAlgebra (specialUnitaryHom (Fin 2))} {κ : Type*}
   {b : Module.Basis κ ℂ (Space (specialUnitaryHom (Fin 2)))} {ev : κ → ℝ} {o : κ} {c : ℝ}
-  (hb : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup T b ev o c)
+  (hb : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem T b ev o c)
 
 /-- **The reflections of the axes on the states of the torus for `SU(2)`**: operators `S_i` with
 `S_i² = 1` that preserve scalar products and the gauge-invariant states, fix the state without flux,
@@ -250,7 +250,7 @@ structure IsLinkBasis.IsAxisReflection (S : Fin D → ConfigL2 ((Fin D → ZMod 
 omit [μ.IsMulLeftInvariant] [DecidableEq ι'] in
 /-- The reflections of the axes are symmetries of the Hamiltonian. -/
 theorem IsLinkBasis.IsAxisReflection.isEnergySymmetry {hb : IsLinkBasis μ
-      continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup T b ev o c}
+      continuous_specialUnitaryHom specialUnitaryHom_mem T b ev o c}
     {S : Fin D → ConfigL2 ((Fin D → ZMod L) × Fin D) κ →L[ℂ]
       ConfigL2 ((Fin D → ZMod L) × Fin D) κ} (hS : hb.IsAxisReflection S) (β : ℂ) (a : ℝ)
     (i : Fin D) : IsEnergySymmetry (fun x ↦ ∑ e, a * ev (x e)) (∑ p : PlaquetteIndex L D,

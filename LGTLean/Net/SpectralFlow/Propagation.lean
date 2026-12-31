@@ -41,7 +41,7 @@ theorem hasTail_of_mem (hω : ∀ x, 0 ≤ ω x) {S : Finset V} (hS : ∀ x ∈ 
     exact mul_nonneg (by positivity) (sum_nonneg fun x _ ↦ hω x)
   obtain ⟨x, hx, hx'⟩ := not_disjoint_iff.1 h
   have h1 : 1 ≤ ∑ y ∈ Z, ω y := (hS x hx').trans (single_le_sum (fun y _ ↦ hω y) hx)
-  exact (norm_lie_le_two_mul X O).trans ((le_of_eq (by ring : 2 * ‖X‖ * ‖O‖ =
+  exact (norm_lie_le X O).trans ((le_of_eq (by ring : 2 * ‖X‖ * ‖O‖ =
     2 * ‖O‖ * ‖X‖)).trans (le_mul_of_one_le_right (by positivity) h1))
 
 variable [Fintype ι]

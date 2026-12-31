@@ -132,7 +132,7 @@ variable {N : ℕ} [MeasurableSpace (specialUnitaryGroup (Fin N) ℂ)]
   [IsProbabilityMeasure μ] [μ.IsMulLeftInvariant] {ι' : Type*} [Fintype ι'] [DecidableEq ι']
   {T : ι' → lieAlgebra (specialUnitaryHom (Fin N))} {κ : Type*}
   {b : Module.Basis κ ℂ (Space (specialUnitaryHom (Fin N)))} {ev : κ → ℝ} {o : κ} {c₀ : ℝ}
-  (hb : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup
+  (hb : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem
     T b ev o c₀)
   (hT : IsColourBasis T) {L D : ℕ} [NeZero L]
 
@@ -265,7 +265,7 @@ omit hb hT in
 theorem no_vector_fixed_specialUnitary {N : ℕ} (hN : 2 ≤ N) :
     ∀ v : Fin N → ℂ, (∀ g, specialUnitaryHom (Fin N) g *ᵥ v = v) → v = 0 := by
   have : NeZero N := ⟨by omega⟩
-  apply eq_zero_of_forall_mulVec_eq specialUnitaryHom_mem_unitaryGroup
+  apply eq_zero_of_forall_mulVec_eq specialUnitaryHom_mem
     (fun X hX ↦ mem_range_scalar_of_commute_specialUnitary hX)
   obtain ⟨z, hz, -⟩ := exists_centre_rootN (N := N)
   refine ⟨z, fun h ↦ (isPrimitiveRoot_rootN (N := N)).ne_one (by omega) ?_⟩

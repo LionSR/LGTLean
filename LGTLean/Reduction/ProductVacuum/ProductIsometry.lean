@@ -20,8 +20,6 @@ otherwise (`ManyBody.productIsometry_ketL2_apply`). It is an isometry and an ope
 of `B` (`ManyBody.productIsometry_mem`). Gauge transformations of a lattice gauge theory that differ
 from the identity at finitely many vertices are of this form.
 
-The adjoint of an operator on the sites of `B` is one as well (`ManyBody.star_mem_configNet`).
-
 This file mentions no gauge theory and belongs in QICLean.
 -/
 
@@ -171,18 +169,6 @@ theorem productIsometry_mem :
   · rw [LinearIsometry.coe_toContinuousLinearMap, productIsometry_ketL2, productIsometry_ketL2,
       productVector_apply hxy, productVector_apply hxy']
     exact Finset.prod_congr rfl fun t ht ↦ by rw [hx t ht, hy t ht]
-
-/-- **The adjoint of an operator on the sites of `A`** is an operator on the sites of `A`. -/
-theorem star_mem_configNet {A : Finset 𝔼} {O : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ}
-    (hO : O ∈ (configNet 𝔼 κ).region A) : star O ∈ (configNet 𝔼 κ).region A := by
-  have key : ∀ x y : 𝔼 → κ, star O (ketL2 y) x = star (O (ketL2 x) y) := fun x y ↦ by
-    rw [← inner_ketL2, ← inner_ketL2, ContinuousLinearMap.star_eq_adjoint,
-      ContinuousLinearMap.adjoint_inner_right]
-    exact (inner_conj_symm _ _).symm
-  rw [mem_configNet_region_iff] at hO ⊢
-  refine ⟨fun x y ⟨t, ht, hxy⟩ ↦ ?_, fun x y x' y' hx hy hxy hxy' ↦ ?_⟩
-  · rw [key, hO.1 y x ⟨t, ht, hxy.symm⟩, star_zero]
-  · rw [key, key, hO.2 y x y' x' hy hx (fun t ht ↦ (hxy t ht).symm) fun t ht ↦ (hxy' t ht).symm]
 
 end ManyBody
 

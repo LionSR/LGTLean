@@ -54,10 +54,6 @@ section PairStep
 
 variable [DecidableEq J]
 
-/-- Replacing the variable `b` by the variable `a`. -/
-private def join (a b : J) (k : J) : J :=
-  if k = b then a else k
-
 /-- A polynomial that vanishes for `X_a = X_b` is divisible by `X_a - X_b`. -/
 theorem dvd_of_rename_eq_zero {a b : J} {q : MvPolynomial J ℂ}
     (h : rename (fun k ↦ if k = b then a else k) q = 0) : X a - X b ∣ q := by

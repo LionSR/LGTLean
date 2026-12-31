@@ -290,7 +290,7 @@ theorem curvature_le (a b J h x y : ℝ) {Ω : 𝓗} (hΩ : ‖Ω‖ = 1) {E v :
     exacts [hm0, mul_nonneg zero_le_four hm0, mul_nonneg zero_le_four hm0]
   · refine le_of_eq ?_
     simp only [Fintype.sum_sum_type, Sum.elim_inl, Sum.elim_inr, sum_const, card_univ,
-      nsmul_eq_mul, card_links, card_plaquettes]
+      nsmul_eq_mul, card_squareTorus_links _, card_plaquettes]
     ring
 
 variable (G L) in
@@ -338,7 +338,7 @@ theorem exists_slopes (a b J h x y : ℝ) {g A : ℝ} (hg : 0 < g) {I : Set ℝ}
   have hVs : V.IsSymmetric := isSymmetric_fieldSum x y univ
   have hVn : ∀ f : 𝓗, ‖V f‖ ≤ B * ‖f‖ := fun f ↦ by
     have := norm_fieldSum_le (G := G) x y univ f
-    rwa [card_univ, card_links] at this
+    rwa [card_univ, card_squareTorus_links _] at this
   set v : ℝ → ℝ := fun t ↦ RCLike.re ⟪Ω t, V (Ω t)⟫_ℂ with hv
   have hvB : ∀ f : 𝓗, |RCLike.re ⟪f, V f⟫_ℂ| ≤ B * ‖f‖ ^ 2 := fun f ↦
     calc _ ≤ ‖f‖ * ‖V f‖ := (RCLike.abs_re_le_norm _).trans (norm_inner_le_norm _ _)

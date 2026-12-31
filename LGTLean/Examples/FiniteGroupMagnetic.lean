@@ -406,7 +406,8 @@ theorem exists_magnetic_deconfinement_of_isIrreducible {w : G → ℝ}
           0 < ∑ i, Real.exp (-(β₀ * ω₀ i)) ∧
           (Fintype.card n : ℝ) ^ 2 * (1 - ε) * ∑ i, Real.exp (-(β₀ * ω₀ i)) ≤
             ∑ j, Real.exp (-(β₀ * ω j)) :=
-  exists_magnetic_deconfinement_finite hw hU (exists_eq_smul_of_isIrreducible (D := D)) hd hε
+  exists_magnetic_deconfinement_finite hw hU (fun _ hz ↦ RepBasis.exists_eq_smul_one_of_mem_center D
+    hz) hd hε
 
 end GroupElement
 

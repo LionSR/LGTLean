@@ -440,7 +440,7 @@ matrix within `ε` of it in trace norm that is a tensor network with bond dimens
 plaquettes. -/
 theorem exists_thermal_network_specialUnitary (hT : IsColourBasis T) :
     ∃ (κ : Type) (b : Module.Basis κ ℂ (Space (specialUnitaryHom n))) (ev : κ → ℝ) (o : κ)
-      (_ : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup T b ev o
+      (_ : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem T b ev o
         (fundamentalCasimir n)),
       ∀ {g : ℝ}, g ≠ 0 → ∀ d : ℕ, ∃ C : ℝ, 0 ≤ C ∧
         ∀ {L : ℕ} [NeZero L], 2 ≤ L → ∀ {β₀ : ℝ}, 0 < β₀ →
@@ -459,7 +459,7 @@ theorem exists_thermal_network_specialUnitary (hT : IsColourBasis T) :
                   Fintype.card ((Fin d → ZMod L) × LatticePlane d)) *
                     (1 + β₀ + 1 / β₀) / ε) ^ 2)) := by
   obtain ⟨κ, b, ev, o, f, hb, hf⟩ := exists_isLinkBasis_degree μ
-    continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup hT
+    continuous_specialUnitaryHom specialUnitaryHom_mem hT
     (hasLinkGap_specialUnitary hT)
   refine ⟨κ, b, ev, o, hb, fun {g} hg d ↦ ?_⟩
   have hg2 : 0 < g ^ 2 / 2 := by positivity

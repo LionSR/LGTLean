@@ -68,7 +68,7 @@ theorem sum_mul_mean_le (hφ : ∀ h, 0 < φ h) (e : E) (f : (E → G) → ℝ) 
     exact sum_congr rfl fun g _ ↦ by ring
   rw [h2, h2 (fun h ↦ f h ^ 2 / φ h) φ]
   have h3 : ∑ h, ∑ g : G, F (update h e g) h = ∑ h, ∑ g : G, F h (update h e g) :=
-    (sum_update e F).symm
+    (VariableRates.sum_update e F).symm
   calc _ ≤ ∑ h, ∑ g : G, (F h (update h e g) + F (update h e g) h) / 2 :=
         sum_le_sum fun h _ ↦ sum_le_sum fun g _ ↦ h1 _ _
     _ = ∑ h, ∑ g : G, F h (update h e g) := by
@@ -179,7 +179,7 @@ theorem torusOp_eq (a b : ℝ) (f : ((ZMod L × ZMod L) × Bool → G) → ℂ)
     push_cast
     rfl
   have h4 : (Fintype.card ((ZMod L × ZMod L) × Bool) : ℂ) = ((2 * L ^ 2 : ℝ) : ℂ) := by
-    exact_mod_cast congrArg (fun x : ℝ ↦ (x : ℂ)) (card_links (L := L))
+    exact_mod_cast congrArg (fun x : ℝ ↦ (x : ℂ)) (card_squareTorus_links L)
   rw [torusOp, h1, sum_sub_distrib, sum_const, card_univ, nsmul_eq_mul, h4]
   refine Complex.ext ?_ ?_
   · simp only [op, VariableRates.op, ← mul_sum, mean, Complex.add_re, Complex.sub_re,

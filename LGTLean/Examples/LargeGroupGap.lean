@@ -119,7 +119,7 @@ theorem exists_lowExcitation_of_secants {E₀ : ℝ → ℝ} (ha : 0 < a) (hL : 
       exact hφ.isTop ha
   obtain ⟨b, hb, z, hz, hz', f, hf, he, hs⟩ := exists_level_of_secants (c := c) ha hp
     (flatNumber_update hL) hw (Real.sqrt_pos.mpr hr) (by
-      rw [Real.sq_sqrt hr.le, card_links]
+      rw [Real.sq_sqrt hr.le, card_squareTorus_links _]
       dsimp [p]
       linarith only [h])
   obtain ⟨φ, hφ⟩ := hE b

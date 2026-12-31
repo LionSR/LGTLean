@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Reduction.FermionElimination.Core
+import LGTLean.Net.FermionModes
 
 /-!
 # Elimination of fermionic matter: the transformation of a link variable
@@ -78,13 +79,6 @@ structure VertexRel (c : R) (Ls : List (R × R)) : Prop where
   P_c : ∀ p ∈ Ls, Commute p.2 c
   P_ζ : ∀ p ∈ Ls, ∀ q ∈ Ls, Commute p.2 q.1
   P_P : ∀ p ∈ Ls, ∀ q ∈ Ls, Commute p.2 q.2
-
-omit [Algebra ℂ R] in
-/-- An element anticommuting with two elements commutes with their product. -/
-theorem commute_mul_of_anticomm {a b d : R} (hb : a * b = -(b * a)) (hd : a * d = -(d * a)) :
-    Commute a (b * d) := by
-  change a * (b * d) = b * d * a
-  rw [← mul_assoc, hb, neg_mul, mul_assoc, hd, mul_neg, neg_neg, mul_assoc]
 
 theorem commute_cOp_of_anticomm {a c ζ : R} (hc : a * c = -(c * a)) (hζ : a * ζ = -(ζ * a)) :
     Commute a (cOp c ζ) :=

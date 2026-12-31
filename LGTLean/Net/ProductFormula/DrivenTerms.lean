@@ -8,6 +8,7 @@ import LGTLean.Net.CommutantPropagation
 import LGTLean.Net.ProductFormula.InterlacedSteps
 import LGTLean.Net.ProductFormula.OnSiteObservable
 import LGTLean.Net.ProductFormula.StepObservable
+import Mathlib.Algebra.Lie.OfAssociative
 
 /-!
 # Product formulas for time-dependent Hamiltonians
@@ -558,11 +559,6 @@ variable {𝔸 T κ : Type*} [CStarAlgebra 𝔸] [Fintype T] [Finite κ] [Decida
   {r : T → T → Prop} [DecidableRel r] {n : T → ℝ} {η M : ℝ} {S : T → Set 𝔸} {rel : T → Finset T}
   {w : T → ℝ} {J : ℝ} {l : List (ℝ × κ)} {γ : ℝ} {p : ℕ}
 
-private theorem sum_lie_eq {ι : Type*} (s : Finset ι) (f : ι → 𝔸) (z : 𝔸) :
-    ⁅∑ i ∈ s, f i, z⁆ = ∑ i ∈ s, ⁅f i, z⁆ := by
-  simp only [Ring.lie_def, sum_sub_distrib]
-  rw [sum_mul, mul_sum]
-
 omit [Finite κ] [DecidableEq κ] in
 /-- The double commutators of the averaging error, for terms of any size. -/
 private theorem norm_lie_lie_related_le
@@ -594,7 +590,7 @@ private theorem norm_lie_lie_related_le
         (norm_lie_le_of_le (hGn b) h2)).trans_eq (by ring))
   rw [lie_sum_sum_eq hcomm hK hG]
   have h1 : ⁅∑ a, ∑ b with r a b, ⁅K a, G b⁆, z⁆ = ∑ a, ∑ b with r a b, ⁅⁅K a, G b⁆, z⁆ := by
-    simp only [sum_lie_eq]
+    simp only [sum_lie]
   have h2 := sum_related_mul_add_le (x := c) (y := fun a ↦ c a * m a) (g := fun a ↦ n a * M) hr
     (fun a ↦ mul_nonneg (hc0 a) (hm a)) hg
   calc _ ≤ ∑ a, ∑ b with r a b, 4 * x * (c b * (c a * m a) + (c b * m b) * c a) := by
@@ -769,7 +765,7 @@ theorem norm_conj_drivenFormula_sub_le {t : ℝ} {N : ℕ} (hY : SampledTerms c 
         rw [abs_of_pos hs.1] at h3
         set z' := exp ((-s) • (Complex.I • ∑ a, Y i a)) * z *
           star (exp ((-s) • (Complex.I • ∑ a, Y i a)))
-        rw [← sum_sub_distrib, sum_lie_eq, hQ, mul_sum]
+        rw [← sum_sub_distrib, sum_lie, hQ, mul_sum]
         refine norm_sum_le_of_le _ fun a _ ↦ (hcone s hs.2 z' h3 a _
           (sub_mem (hYW i a) (hd.mem_mean a))).trans ?_
         have h5 := hY.norm_sub_mean_le i hi a

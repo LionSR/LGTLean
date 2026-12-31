@@ -8,6 +8,7 @@ import Mathlib.Analysis.Calculus.Deriv.Polynomial
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.SpecialFunctions.Sqrt
 import Mathlib.Topology.ContinuousMap.Weierstrass
+import LGTLean.Net.SqrtPolynomial
 
 /-!
 # The modulus of a wave function as a trial state
@@ -34,20 +35,6 @@ theory and move to QICLean with the variational principle of `LGTLean/Net/MinMax
 open Polynomial
 
 namespace ManyBody
-
-/-- Every real polynomial is a derivative. -/
-theorem exists_polynomial_derivative_eq (r : ℝ[X]) : ∃ q : ℝ[X], derivative q = r := by
-  induction r using Polynomial.induction_on' with
-  | add p q hp hq =>
-    obtain ⟨p', rfl⟩ := hp
-    obtain ⟨q', rfl⟩ := hq
-    exact ⟨p' + q', derivative_add⟩
-  | monomial k c =>
-    refine ⟨monomial (k + 1) (c / (k + 1)), ?_⟩
-    rw [derivative_monomial, Nat.add_sub_cancel]
-    congr 1
-    push_cast
-    field_simp
 
 /-- **A polynomial close to the square root**: on `[0, M]` its square is close to `t`, and its
 derivative is at most that of the square root up to a factor close to one. -/
@@ -79,7 +66,7 @@ theorem exists_polynomial_sq_near {M δ : ℝ} (hM : 0 ≤ M) (hδ : 0 < δ) :
     (continuousOn_const.div (continuousOn_const.mul
       (ContinuousOn.sqrt (continuousOn_id.add continuousOn_const))) fun t ht ↦
         (mul_pos two_pos (Real.sqrt_pos.2 (hpos t ht))).ne') η hη
-  obtain ⟨q₀, hq₀⟩ := exists_polynomial_derivative_eq r
+  obtain ⟨q₀, hq₀⟩ := exists_derivative_eq r
   let q : ℝ[X] := q₀ + C (ε - q₀.eval 0)
   have hqd : derivative q = r := by simp [q, hq₀]
   refine ⟨q, fun t ht ↦ ?_⟩

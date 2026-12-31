@@ -6,6 +6,7 @@ Authors: LGTLean contributors
 import LGTLean.Net.PeriodicAverage
 import LGTLean.Net.TrotterLocal
 import Mathlib.Analysis.Real.Pi.Bounds
+import LGTLean.Net.SchriefferWolff.DirectRotation
 
 /-!
 # The second-order effective Hamiltonian of a sum of local terms, with an extensive error
@@ -252,10 +253,6 @@ theorem rotation_mem_unitary (hN : IsSelfAdjoint N) (hV : IsSelfAdjoint V) :
   rw [one_smul] at h1 h2
   exact mul_mem h2 h1
 
-private theorem star_exp_of_skew {S : A} (hS : star S = -S) : star (exp S) = exp (-S) := by
-  let _ : NormedAlgebra ℚ A := NormedAlgebra.restrictScalars ℚ ℂ A
-  rw [star_exp, hS]
-
 /-- **The remainder of the two rotations** as nested commutators: with `S`, `S₂` the generators,
 `D = 𝒟(V)`, `B = ½ [S, V + D]` and `T₂ = 𝒟(B)`,
 `‖U (λ N + V) U* - (λ N + D + T₂)‖ ≤ ⅙ ‖[S, [S, D - V]]‖ + ½ ‖[S, [S, V]]‖ + ½ ‖[S₂, T₂ - B]‖
@@ -277,7 +274,7 @@ theorem norm_rotation_sub_le_nested (hN : IsSelfAdjoint N) (hV : IsSelfAdjoint V
   have hU₂ := exp_mem_unitary_of_skew hS₂ 1
   rw [one_smul] at hU₂
   have hB : pairTerm N V V lam = (1 / 2 : ℝ) • ⁅generator N V lam, V + average N V⁆ := rfl
-  rw [rotation, star_mul, star_exp_of_skew hS, star_exp_of_skew hS₂]
+  rw [rotation, star_mul, DirectRotation.star_exp hS, DirectRotation.star_exp hS₂]
   set S := generator N V lam
   set S₂ := secondGenerator N V lam
   set D := average N V
@@ -312,7 +309,7 @@ theorem norm_rotation_sub_le_nested (hN : IsSelfAdjoint N) (hV : IsSelfAdjoint V
           rw [h1, hR3, hR4, hR5]
           noncomm_ring
   have h3 : ‖exp S₂ * (R1 + R2) * exp (-S₂)‖ ≤ ‖R1‖ + ‖R2‖ := by
-    rw [← star_exp_of_skew hS₂, CStarRing.norm_mul_mem_unitary _ (Unitary.star_mem hU₂),
+    rw [← DirectRotation.star_exp hS₂, CStarRing.norm_mul_mem_unitary _ (Unitary.star_mem hU₂),
       CStarRing.norm_mem_unitary_mul _ hU₂]
     exact norm_add_le _ _
   rw [h2]

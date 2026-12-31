@@ -8,6 +8,7 @@ import LGTLean.Net.SiteProducts
 import LGTLean.Realization.MultilinearIntegral
 import LGTLean.Reduction.ProductVacuum.ThermalDecay
 import QICLean.Analysis.Exponential.KroneckerExponential
+import QICLean.Analysis.Norm.ContractionChain
 
 /-!
 # Traces with two charges at high temperature
@@ -354,20 +355,15 @@ theorem continuous_linkFactor (w : V) (e : E) : Continuous (linkFactor src dst L
   · exact continuous_if_const _ (fun _ ↦ H.continuous_left) fun _ ↦ continuous_const
   · exact continuous_if_const _ (fun _ ↦ H.continuous_right) fun _ ↦ continuous_const
 
-omit H in
-theorem norm_one_le {n : Type*} [Fintype n] [DecidableEq n] : ‖(1 : Matrix n n ℂ)‖ ≤ 1 := by
-  rw [← diagonal_one, l2_opNorm_diagonal]
-  exact (pi_norm_le_iff_of_nonneg zero_le_one).2 fun _ ↦ by simp
-
 omit [Fintype V] [DecidableEq K] [CompactSpace G] [OpensMeasurableSpace G]
   [IsProbabilityMeasure μ] in
 theorem norm_linkFactor_le (w : V) (e : E) (g : G) : ‖linkFactor src dst L R w e g‖ ≤ 1 := by
   have h1 : ‖if w = src e then L g else 1‖ ≤ 1 := by
     split_ifs
-    exacts [H.norm_left g, norm_one_le]
+    exacts [H.norm_left g, Matrix.l2_opNorm_one_le]
   have h2 : ‖if w = dst e then R g else 1‖ ≤ 1 := by
     split_ifs
-    exacts [H.norm_right g, norm_one_le]
+    exacts [H.norm_right g, Matrix.l2_opNorm_one_le]
   exact (norm_mul_le _ _).trans ((mul_le_mul h1 h2 (norm_nonneg _) zero_le_one).trans_eq
     (one_mul 1))
 
@@ -399,10 +395,10 @@ theorem norm_chargeFactor_le (w : V) (S : Finset (E ⊕ V)) (g : G) (s : E ⊕ V
   rcases s with e | v
   · change ‖if .inl e ∈ S then linkFactor src dst L R w e g else 1‖ ≤ 1
     split_ifs
-    exacts [H.norm_linkFactor_le w e g, norm_one_le]
+    exacts [H.norm_linkFactor_le w e g, Matrix.l2_opNorm_one_le]
   · change ‖if w = v then M w g else 1‖ ≤ 1
     split_ifs
-    exacts [H.norm_matter w g, norm_one_le]
+    exacts [H.norm_matter w g, Matrix.l2_opNorm_one_le]
 
 theorem continuous_piKronecker (w : V) (S : Finset (E ⊕ V)) :
     Continuous fun g ↦ piKronecker (chargeFactor src dst L R M w S g) := by
@@ -769,13 +765,13 @@ theorem norm_linkMatter_update_le (x : V) {B : Matrix m m ℂ} (hB : ‖B‖ ≤
   rw [linkMatter_one_eq]
   refine norm_piKronecker_le_one ?_
   rintro (e | v)
-  · exact norm_one_le (n := F)
+  · exact Matrix.l2_opNorm_one_le (n := F)
   · change ‖Function.update (1 : V → Matrix m m ℂ) x B v‖ ≤ 1
     by_cases hv : v = x
     · rw [hv, Function.update_self]
       exact hB
     · rw [Function.update_of_ne hv]
-      exact norm_one_le
+      exact Matrix.l2_opNorm_one_le
 
 /-- **Decay of the traces with two charges.** Let the terms act on at most four links, with norms at
 most `J`, let at most `n₁` of them and at most `n₂` links meet a vertex, and let

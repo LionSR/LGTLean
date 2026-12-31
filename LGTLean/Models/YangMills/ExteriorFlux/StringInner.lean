@@ -80,7 +80,7 @@ theorem latticeInner_exteriorString_eq_zero {a : ZMod N} (ha : a ≠ 0)
       (exteriorString a p hp) (exteriorString a q hq) = 0 := by
   obtain ⟨_, _, _, hT⟩ := exists_isColourBasis_specialUnitary (n := Fin N)
   exact latticeInner_eq_zero_of_links_ne _ μ continuous_specialUnitaryHom
-    specialUnitaryHom_mem_unitaryGroup specialUnitaryHom_injective hT (fluxCost_pos ha).ne'
+    specialUnitaryHom_mem specialUnitaryHom_injective hT (fluxCost_pos ha).ne'
     (exteriorString_mem_linkEigenspace a hT p hp)
     (exteriorString_mem_linkEigenspace a hT q hq) hne
 

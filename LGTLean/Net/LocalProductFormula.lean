@@ -6,6 +6,7 @@ Authors: LGTLean contributors
 import LGTLean.Net.LocalNetPropagation
 import LGTLean.Net.SchriefferWolff.AdjointSeries
 import Mathlib.Topology.Algebra.Order.Floor
+import Mathlib.Algebra.Lie.OfAssociative
 
 /-!
 # Product formulas for local observables
@@ -85,14 +86,6 @@ theorem star_exp_neg {H : 𝒜} (hH : IsSelfAdjoint H) (t : ℝ) :
         (NormedSpace.exp ((-t : ℂ) • (Complex.I • H)) *
           NormedSpace.exp ((t : ℂ) • (Complex.I • H))) := by rw [exp_neg_mul_exp, mul_one]
     _ = _ := by rw [← mul_assoc, h1, one_mul]
-
-theorem lie_sum_left {ι : Type*} (F : Finset ι) (a : ι → 𝒜) (B : 𝒜) :
-    ⁅∑ i ∈ F, a i, B⁆ = ∑ i ∈ F, ⁅a i, B⁆ := by
-  simp only [Ring.lie_def, sum_mul, mul_sum, sum_sub_distrib]
-
-theorem lie_sum_right {ι : Type*} (F : Finset ι) (A : 𝒜) (b : ι → 𝒜) :
-    ⁅A, ∑ i ∈ F, b i⁆ = ∑ i ∈ F, ⁅A, b i⁆ := by
-  simp only [Ring.lie_def, sum_mul, mul_sum, sum_sub_distrib]
 
 /-- **The error of one splitting.** If `‖[[A, B], e^{is'A} e^{isB} Z e^{-isB} e^{-is'A}]‖ ≤ C` for
 `0 ≤ s' ≤ s ≤ τ`, then the evolution of `Z` under `A + B` for the time `τ` differs from the
@@ -395,7 +388,7 @@ theorem IsSpread.flow [IsLocallyFinite S] {Z : 𝒜} (h : 𝔄.IsSpread S ρ c x
     have h1 := norm_lie_flow_le_add (A := A) (B := Z) (R := R)
       (hDa.add (isSelfAdjoint_sum _ fun k _ ↦ hgs k)) hcomm hφ ht fun s hs ↦ by
       rw [← hsum]
-      rw [hR, lie_sum_left]
+      rw [hR, sum_lie]
       have h4 : 0 ≤ (x + 2 * v * s) ^ n / n.factorial := by
         have := hs.1
         positivity
@@ -468,11 +461,11 @@ private theorem norm_gate_sub_le [Finite V] [IsLocallyFinite S] {Z : 𝒜}
     linarith)
   set W := LGT.PeriodicAverage.flow (g k) s' (LGT.PeriodicAverage.flow (∑ k ∈ F, g k) s Z) with hW
   have h4 : ⁅g k, ∑ k ∈ F, g k⁆ = ∑ k' ∈ F.filter (· ∈ near S k), ⁅g k, g k'⁆ := by
-    rw [lie_sum_right, sum_filter_of_ne fun k' _ hne ↦ ?_]
+    rw [lie_sum, sum_filter_of_ne fun k' _ hne ↦ ?_]
     by_contra h6
     rw [mem_near, not_not] at h6
     exact hne (by rw [Ring.lie_def, (𝔄.commute_of_disjoint h6 (hg k) (hg k')).eq, sub_self])
-  rw [h4, lie_sum_left, mul_sum]
+  rw [h4, sum_lie, mul_sum]
   refine (norm_sum_le _ _).trans ((sum_le_sum fun k' _ ↦ ?_).trans
     (sum_le_sum_of_subset_of_nonneg (fun k' hk' ↦ (mem_filter.1 hk').2) fun k' _ _ ↦ ?_))
   · have h6 := h3.norm_lie_le k _ le_rfl _ (region_le_dualRegion _ (hg k))
@@ -548,7 +541,7 @@ theorem IsSpread.norm_productStep_sub_le {Z : 𝒜} (h : 𝔄.IsSpread S ρ c x 
       have h5 : 2 * v * s' ≤ 2 * v * τ := by have := hs'.2.trans hs.2; gcongr
       linarith)
     set W := LGT.PeriodicAverage.flow (∑ v, D v) s' (LGT.PeriodicAverage.flow (∑ k, g k) s Z)
-    rw [lie_sum_right, lie_sum_left]
+    rw [lie_sum, sum_lie]
     refine (norm_sum_le _ _).trans (sum_le_sum fun k _ ↦ ?_)
     have h6 : ⁅∑ v, D v, g k⁆ ∈ 𝔄.region (S k) := by
       have h7 : ∑ v ∈ S k, D v ∈ 𝔄.region (S k) :=

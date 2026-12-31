@@ -201,7 +201,7 @@ theorem IsQuarkLinkBasis.exists_onset {N : ℕ}
   have : Nontrivial (Fin N) := Fin.nontrivial_iff_two_le.2 (by omega)
   obtain ⟨w, hw⟩ := hq.exists_linkEnergy hN
   obtain ⟨u₀, hb, ⟨f, hUl⟩, -, -, -⟩ := hq
-  have hU := specialUnitaryHom_mem_unitaryGroup (n := Fin N)
+  have hU := specialUnitaryHom_mem (n := Fin N)
   obtain ⟨z₀, ζ, hζ, hz₀⟩ := exists_isPrimitiveRoot_specialUnitaryGroup (Fin N)
   have hζ1 : ζ ≠ 1 := hζ.ne_one (by rw [Fintype.card_fin]; omega)
   have hζN : ζ ^ Fintype.card (Fin N) = 1 := hζ.pow_eq_one

@@ -360,7 +360,7 @@ open scoped Classical in
 /-- The sums over the spins as probabilities. -/
 theorem slitSum_one_div (γ : Fin d → K) (k : K) {α β τ : ℝ} (hβ : 0 < β)
     (hτ : 0 < τ) : slitSum T γ (fun _ ↦ 1) (fun _ : Fin d → ZMod M ↦ k) α β τ /
-      pathSum (fun e : (Fin d → ZMod M) × Fin d ↦ e.1) spaceDst (spaceTwist (1 : Fin d → K)) T
+      pathSum (fun e : (Fin d → ZMod M) × Fin d ↦ e.1) torusDst (spaceTwist (1 : Fin d → K)) T
         (fun _ ↦ 1) (α / τ) (β / τ) = prob (M := M) (T := T) K (Fintype.card K) α β τ
           fun O ↦ (slitSpins γ (fun _ ↦ k) O).Nonempty := by
   have hq : (0 : ℝ) < Fintype.card K := Nat.cast_pos.2 Fintype.card_pos
@@ -381,7 +381,7 @@ theorem prob_noSpins_le (γ : Fin d → K) {α β τ : ℝ} (hα : 0 < α) (hβ 
         (fun O ↦ ∀ k : K, slitSpins γ (fun _ ↦ k) O = ∅) ≤
       (∑ k : K, slitSum T (1 : Fin d → K) (fun _ ↦ 1) (fun _ : Fin d → ZMod M ↦ k) α β τ -
         ∑ k : K, slitSum T γ (fun _ ↦ 1) (fun _ : Fin d → ZMod M ↦ k) α β τ) /
-          pathSum (fun e : (Fin d → ZMod M) × Fin d ↦ e.1) spaceDst (spaceTwist (1 : Fin d → K)) T
+          pathSum (fun e : (Fin d → ZMod M) × Fin d ↦ e.1) torusDst (spaceTwist (1 : Fin d → K)) T
             (fun _ ↦ 1) (α / τ) (β / τ) := by
   classical
   have hq : (0 : ℝ) < Fintype.card K := Nat.cast_pos.2 Fintype.card_pos
@@ -406,7 +406,7 @@ theorem tendsto_slitSum (γ : Fin d → K) (α β : ℝ) (t : (Fin d → ZMod M)
       (𝓝 (shiftOperator (fun _ ↦ 1) t *
         NormedSpace.exp ((k : ℝ) • pottsMatrix (M := M) γ α β)).trace) := by
   have h1 := tendsto_pow_exp (F := fun t ↦ stepMatrix
-    (fun e : (Fin d → ZMod M) × Fin d ↦ e.1) spaceDst (spaceTwist γ) (t * α) (t * β))
+    (fun e : (Fin d → ZMod M) × Fin d ↦ e.1) torusDst (spaceTwist γ) (t * α) (t * β))
       (by simp only [zero_mul, stepMatrix_zero]) (hasDerivAt_stepMatrix _ _ _ α β) k
   have h2 : Continuous fun A : Matrix ((Fin d → ZMod M) → K) ((Fin d → ZMod M) → K) ℝ ↦
       (shiftOperator (fun _ ↦ 1) t * A).trace :=

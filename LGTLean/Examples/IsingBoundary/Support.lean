@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Examples.IsingBoundary.Intertwine
+import QICLean.Algebra.Combinatorics.HypercubePhasePotential
 
 /-!
 # All even sources occur
@@ -103,7 +104,7 @@ theorem odd_if_zero (hh : IsMoment h) (hp : ∀ x y, 0 < h (pairCharge x y))
   have hu : u = Pi.single x 1 := by
     ext z
     by_cases hzx : z = x
-    · rw [hzx,Pi.single_eq_same,(zmod_two _).resolve_left hx]
+    · rw [hzx,Pi.single_eq_same,(Hypercube.zmod_two_eq_zero_or_one _).resolve_left hx]
     rw [Pi.single_eq_of_ne hzx]
     exact not_not.mp fun h ↦ hy ⟨z,h,Ne.symm hzx⟩
   rw [hu,chi_single,chi_single]

@@ -277,15 +277,6 @@ theorem apply_congr_of_support {X : Type*} {A B : ℓ²(X, ℂ) →L[ℂ] ℓ²(
   · rw [hξ, zero_mul, zero_mul]
   · rw [h ξ hξ]
 
-/-- A configuration of `A φ` comes from one of `φ`. -/
-theorem exists_of_apply_ne_zero {X : Type*} {A : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)} {φ : ℓ²(X, ℂ)} {x : X}
-    (h : A φ x ≠ 0) : ∃ ξ, φ ξ ≠ 0 ∧ A (ketL2 ξ) x ≠ 0 := by
-  by_contra! h0
-  refine h ((hasSum_apply_ketL2 A φ x).unique (hasSum_zero.congr_fun fun ξ ↦ ?_))
-  by_cases hξ : φ ξ = 0
-  · rw [hξ, zero_mul]
-  · rw [h0 ξ hξ, mul_zero]
-
 variable (b Λ s) in
 /-- **The hop `h_e` of a quark from the full to the empty sublattice** along the link `e`. -/
 def upHop (r : V ↪ ℕ) (e : E) :

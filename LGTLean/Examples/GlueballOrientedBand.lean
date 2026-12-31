@@ -100,7 +100,7 @@ variable {N : ℕ} [MeasurableSpace (specialUnitaryGroup (Fin N) ℂ)]
   [IsProbabilityMeasure μ] [μ.IsMulLeftInvariant] {ι' : Type*} [Fintype ι']
   {T : ι' → lieAlgebra (specialUnitaryHom (Fin N))} {κ : Type*}
   {b : Module.Basis κ ℂ (Space (specialUnitaryHom (Fin N)))} {ev : κ → ℝ} {o : κ} {c : ℝ}
-  {hb : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup T b ev o c}
+  {hb : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem T b ev o c}
   {L D : ℕ} [NeZero L]
 
 variable (hb) in
@@ -198,7 +198,7 @@ At four it enters at second order. -/
 theorem IsLinkBasis.secondForm_eq_orientedCorrection {κ' : Type*}
     {b : Module.Basis κ' ℂ (Space (specialUnitaryHom (Fin N)))}
     {ev : κ' → ℝ} {o : κ'} {c : ℝ}
-    (hb : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup T b ev o c)
+    (hb : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem T b ev o c)
     (hT : IsColourBasis T) (hc : 0 < c) (hN : 3 ≤ N) {L D : ℕ} [NeZero L] (hL : 3 ≤ L)
     (β : PlaquetteIndex L D → ℂ) (i j : PlaquetteIndex L D × Bool) {a : ℝ} (ha : 0 < a) :
     secondForm (fun x ↦ ∑ e, a * ev (x e)) (a * (4 * fundamentalCasimir (Fin N)))
@@ -215,7 +215,7 @@ the volume and the magnetic couplings. -/
 theorem exists_isOrientedBand (hN : 3 ≤ N) (hT : IsColourBasis T)
     {b : Module.Basis (Σ J, d J × d J) ℂ (Space (specialUnitaryHom (Fin N)))}
     {C l : ι → ℝ} {o : Σ J, d J × d J} {M : ℕ} (hR : IsIrrepBasis R b)
-    (hb : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup
+    (hb : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem
       T b (fun k ↦ C k.1) o (fundamentalCasimir (Fin N)))
     (hl : IsIrrepLabel b C l o.1 (fundamentalCasimir (Fin N)) M) (D : ℕ) :
     ∃ x₀ K g : ℝ, 0 < x₀ ∧ 0 < K ∧ 0 < g ∧ g ≤ fundamentalCasimir (Fin N) / 2 ∧
@@ -304,7 +304,7 @@ theorem exists_oriented_energies {N : ℕ} (hN : 3 ≤ N)
     {T : κ → lieAlgebra (specialUnitaryHom (Fin N))} (hT : IsColourBasis T) (D : ℕ) :
     ∃ (b : Module.Basis (Σ J, d J × d J) ℂ (Space (specialUnitaryHom (Fin N)))) (C : ι → ℝ)
       (o : Σ J, d J × d J) (hb : IsLinkBasis μ continuous_specialUnitaryHom
-        specialUnitaryHom_mem_unitaryGroup T b (fun k ↦ C k.1) o (fundamentalCasimir (Fin N))),
+        specialUnitaryHom_mem T b (fun k ↦ C k.1) o (fundamentalCasimir (Fin N))),
       IsIrrepBasis R b ∧ ∃ x₀ K K' g : ℝ, 0 < x₀ ∧ 0 < K ∧ 0 < K' ∧ 0 < g ∧
         g ≤ fundamentalCasimir (Fin N) / 2 ∧
       ∀ {L : ℕ} [NeZero L] {β : PlaquetteIndex L D → ℂ} {a θ : ℝ} {m : ℕ},
@@ -330,7 +330,7 @@ theorem exists_oriented_energies {N : ℕ} (hN : 3 ≤ N)
   have : NeZero N := ⟨by omega⟩
   have : Nontrivial (Fin N) := Fin.nontrivial_iff_two_le.2 (by omega)
   obtain ⟨b, C, l, o, hR, hb, hl⟩ := exists_isLinkBasis_irrep μ continuous_specialUnitaryHom
-    specialUnitaryHom_mem_unitaryGroup specialUnitaryHom_injective R hT
+    specialUnitaryHom_mem specialUnitaryHom_injective R hT
       (hasLinkGap_specialUnitary hT)
   obtain ⟨x₀, K, g, hx, hK, hg, hg', H⟩ := exists_isOrientedBand hN hT hR hb hl D
   have hsum := one_le_plaquetteSum D (Fintype.card (Directions D × Bool))

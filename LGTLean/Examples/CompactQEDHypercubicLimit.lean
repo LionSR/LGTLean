@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Examples.CompactQEDUniqueLimit
+import LGTLean.Net.PoissonSummation
 
 /-!
 # Compact QED on `ℤ^d` at strong coupling: the limit of infinite volume
@@ -66,15 +67,6 @@ def coordNorm (x : Fin d → ZMod 0) : ℕ :=
 theorem val_le_coordNorm (x : Fin d → ZMod 0) (κ : Fin d) : (x κ).val ≤ coordNorm x :=
   le_sup (f := fun κ ↦ (x κ).val) (mem_univ κ)
 
-private theorem summable_prod_int {f : ℤ → ℝ} (hf0 : ∀ z, 0 ≤ f z) (hf : Summable f) :
-    ∀ d, Summable fun x : Fin d → ℤ ↦ ∏ κ, f (x κ)
-  | 0 => Summable.of_finite
-  | d + 1 => by
-    rw [← (Fin.consEquiv fun _ : Fin (d + 1) ↦ ℤ).summable_iff]
-    refine (hf.mul_of_nonneg (summable_prod_int hf0 hf d) hf0
-      fun x ↦ prod_nonneg fun κ _ ↦ hf0 _).congr fun x ↦ ?_
-    simp [Fin.consEquiv, Fin.prod_univ_succ]
-
 private theorem summable_exp_natAbs {c : ℝ} (hc : 0 < c) :
     Summable fun z : ℤ ↦ Real.exp (-(c * z.natAbs)) := by
   have h1 : Summable fun n : ℕ ↦ Real.exp (-(c * n)) := by
@@ -90,7 +82,8 @@ theorem summable_exp_coordNorm {c : ℝ} (hc : 0 < c) :
   · exact Summable.of_finite
   have hd' : (0 : ℝ) < d := by exact_mod_cast hd
   have h1 : Summable fun x : Fin d → ZMod 0 ↦ ∏ κ, Real.exp (-(c / d * (x κ).val)) :=
-    summable_prod_int (fun _ ↦ (Real.exp_nonneg _)) (summable_exp_natAbs (div_pos hc hd')) d
+    ManyBody.GaussianSum.summable_prod _ (fun _ _ ↦ Real.exp_nonneg _)
+      fun _ : Fin d ↦ summable_exp_natAbs (div_pos hc hd')
   refine h1.of_nonneg_of_le (fun _ ↦ Real.exp_nonneg _) fun x ↦ ?_
   rw [← Real.exp_sum, sum_neg_distrib]
   refine Real.exp_le_exp.2 (neg_le_neg ?_)
@@ -134,7 +127,8 @@ theorem notMem_ball_hypercubicSquare {Y : Finset ((Fin d → ZMod 0) × Fin d)} 
     omega
   omega
 
-private theorem summable_exp_plaq {c : ℝ} (hc : 0 < c) :
+/-- The exponential of minus a multiple of the distance is summable over the plaquettes. -/
+theorem summable_exp_plaq {c : ℝ} (hc : 0 < c) :
     Summable fun p : (Fin d → ZMod 0) × {μν : Fin d × Fin d // μν.1 < μν.2} ↦
       Real.exp (-(c * coordNorm p.1)) :=
   ((summable_exp_coordNorm hc).mul_of_nonneg

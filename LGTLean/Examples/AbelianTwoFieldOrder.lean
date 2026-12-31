@@ -324,7 +324,7 @@ theorem exists_matrixLevels {a' b J κ : ℝ}
       refine abs_le_of_sq_le_sq ?_ (by positivity)
       have h3 := hnear i hi
       nlinarith [sq_nonneg q]
-    have h3 := abs_le_of_abs_exp_sub_one_le (by linarith) h2
+    have h3 := SpaceTime.abs_le_of_abs_one_sub_exp (by linarith) h2
     have h4 : x i - Λ' / L = (L * x i - Λ') / L := by field_simp
     rw [h4, abs_div, abs_of_pos hLpos, div_le_iff₀ hLpos]
     nlinarith

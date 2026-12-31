@@ -209,7 +209,7 @@ theorem tendsto_phaseIsometry {ν : Type*} {l : Filter ν} {c : κ → ℂ} (hc 
   rw [tendsto_iff_norm_sub_tendsto_zero]
   have h1 : Tendsto (fun n ↦ ∑' k, ‖(cn n k - c k) * x k‖ ^ 2) l (𝓝 (∑' _ : κ, 0)) := by
     refine tendsto_tsum_of_dominated_convergence (bound := fun k ↦ 4 * ‖x k‖ ^ 2)
-      ((hasSum_norm_sq x).summable.mul_left 4) (fun k ↦ ?_) (.of_forall fun n k ↦ ?_)
+      ((LGT.FluxTail.hasSum_norm_sq x).summable.mul_left 4) (fun k ↦ ?_) (.of_forall fun n k ↦ ?_)
     · simpa using (((h k).sub_const (c k)).mul_const (x k)).norm.pow 2
     · have h2 : ‖cn n k - c k‖ ≤ 2 := (norm_sub_le _ _).trans_eq (by rw [hcn, hc]; norm_num)
       rw [Real.norm_of_nonneg (by positivity), norm_mul, mul_pow]
@@ -217,7 +217,7 @@ theorem tendsto_phaseIsometry {ν : Type*} {l : Filter ν} {c : κ → ℂ} (hc 
       nlinarith [norm_nonneg (cn n k - c k)]
   have h2 : ∀ n, ‖phaseIsometry (cn n) (hcn n) x - phaseIsometry c hc x‖ =
       √(∑' k, ‖(cn n k - c k) * x k‖ ^ 2) := fun n ↦ by
-    rw [← Real.sqrt_sq (norm_nonneg (_ - _)), ← (hasSum_norm_sq _).tsum_eq]
+    rw [← Real.sqrt_sq (norm_nonneg (_ - _)), ← (LGT.FluxTail.hasSum_norm_sq _).tsum_eq]
     refine congrArg _ (tsum_congr fun k ↦ ?_)
     rw [lp.coeFn_sub, Pi.sub_apply, phaseIsometry_apply, phaseIsometry_apply, sub_mul]
   have h3 := (Real.continuous_sqrt.tendsto _).comp h1

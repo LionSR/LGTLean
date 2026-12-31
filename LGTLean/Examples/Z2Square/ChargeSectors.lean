@@ -92,13 +92,10 @@ theorem signOp_configBasis (j : 𝒞) (q : (ZMod L × ZMod L → Unit) × 𝒞) 
     signOp j (configBasis _ _ q) = ((linkCharacter j q.2 : ℤ) : ℂ) • configBasis _ _ q :=
   (configBasis _ _).constr_basis ℂ _ q
 
-theorem unit_mul_self_complex (u : ℤˣ) : ((u : ℤ) : ℂ) * ((u : ℤ) : ℂ) = 1 := by
-  rcases Int.units_eq_one_or u with h | h <;> rw [h] <;> norm_num
-
 theorem signOp_signOp (j : 𝒞) (φ : 𝓗) : signOp j (signOp j φ) = φ := by
   have h1 : signOp j ∘ₗ signOp j = LinearMap.id := (configBasis _ _).ext fun q ↦ by
     rw [LinearMap.comp_apply, signOp_configBasis, map_smul, signOp_configBasis, smul_smul,
-      unit_mul_self_complex, one_smul, LinearMap.id_apply]
+      RepFunctions.sign_mul_self, one_smul, LinearMap.id_apply]
   exact LinearMap.congr_fun h1 φ
 
 /-- `S_j` and a flip operator commute up to a sign. -/
@@ -113,7 +110,8 @@ theorem flipOp_signOp (j c : 𝒞) (φ : 𝓗) :
       congr 1
       rw [map_mul]
       push_cast
-      rw [mul_comm ((linkCharacter j q.2 : ℤ) : ℂ), ← mul_assoc, unit_mul_self_complex, one_mul]
+      rw [mul_comm ((linkCharacter j q.2 : ℤ) : ℂ), ← mul_assoc, RepFunctions.sign_mul_self,
+        one_mul]
   exact LinearMap.congr_fun h1 φ
 
 theorem linkEmb_flip_signOp (j : 𝒞) (e : (ZMod L × ZMod L) × Bool) (φ : 𝓗) :

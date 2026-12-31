@@ -38,14 +38,6 @@ variable {G : Type*} [Group G] {n : Type*} [Fintype n] [DecidableEq n] {D : G �
   (matter : ∀ v, Matter D (Module.End ℂ (MM v))) (hD : Continuous D)
   (hU : ∀ g, D g ∈ unitaryGroup n ℂ)
 
-include hU in
-omit [DecidableEq E] in
-/-- The embedding of the algebraic states in `L²` is injective. -/
-theorem injective_stateL2 : Function.Injective (stateL2 (E := E) bM μ hD) := by
-  refine (injective_iff_map_eq_zero _).2 fun x hx ↦ ?_
-  refine (latticeInner_self_eq_zero bM μ hD hU).1 ?_
-  rw [← inner_stateL2 bM μ hD, hx, inner_zero_left]
-
 include hD hU in
 /-- **Every algebraic state has a nearest gauge-invariant one**, which is algebraic. -/
 theorem exists_nearest_physical (x : (⨂[ℂ] v, MM v) ⊗[ℂ] (⨂[ℂ] _ : E, Space D)) :
@@ -65,7 +57,7 @@ theorem exists_nearest_physical (x : (⨂[ℂ] v, MM v) ⊗[ℂ] (⨂[ℂ] _ : E
   -- The projection of an invariant state onto the cutoff is invariant.
   obtain ⟨z, hz, hzl⟩ := K.starProjection_apply_mem (J l')
   have hz' : z ∈ (system Λ matter).physical := by
-    refine (GaugeSystem.mem_physical_iff _ _).2 fun h ↦ injective_stateL2 bM μ hD hU ?_
+    refine (GaugeSystem.mem_physical_iff _ _).2 fun h ↦ stateL2_injective bM μ hD hU ?_
     change J _ = J _
     rw [← gaugeStateL2_stateL2 bM μ matter, hzl]
     refine apply_starProjection_eq_of_adjoint K (gaugeStateL2 bM μ Λ matter h) ?_ ?_ ?_

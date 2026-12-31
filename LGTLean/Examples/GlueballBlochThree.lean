@@ -31,7 +31,7 @@ variable {L D : ℕ} {p q r w : PlaquetteIndex L D} {s t : Bool}
 variable [NeZero L] {μ : Measure G₃} [IsProbabilityMeasure μ] [μ.IsMulLeftInvariant]
   {ι : Type*} [Fintype ι] [DecidableEq ι] {T : ι → lieAlgebra D₃} {κ : Type*}
   {b : Module.Basis κ ℂ (Space D₃)} {ev : κ → ℝ} {o : κ}
-  {hb : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup
+  {hb : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem
     T b ev o (fundamentalCasimir (Fin 3))}
 
 variable {a θ K g : ℝ} {m : ℕ}

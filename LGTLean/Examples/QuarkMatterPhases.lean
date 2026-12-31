@@ -76,13 +76,13 @@ theorem quarkEnergy_eq_sInf [Nontrivial (Fin N)] {κ : Type}
     (plaq := hypercubicSquares L d) (β := β) (t := t) (a₀ := a₀) (m := m) hT
     (fun g ↦ (Matrix.mem_specialUnitaryGroup_iff.1 g.property).2)
     (fun g ↦ (hb.isAdjoint_translations g).1) (fun g ↦ (hb.isAdjoint_translations g).2)
-    specialUnitaryHom_mem_unitaryGroup hUl hb.casimir_eq (fun k ↦ by
+    specialUnitaryHom_mem hUl hb.casimir_eq (fun k ↦ by
       by_cases hk : k = o
       · rw [hk, hb.ev_vacuum]
       · exact hC.le.trans (hb.le_ev k hk)) hb.finite r N₁
   refine ⟨Eq.trans ?_ h.1, h.2⟩
   rw [quarkEnergy, minMaxValue, rayleighBounds_eq _ μ continuous_specialUnitaryHom
-    specialUnitaryHom_mem_unitaryGroup hb.haarInner_eq]
+    specialUnitaryHom_mem hb.haarInner_eq]
   rfl
 
 attribute [local instance high] LinearOrder.toDecidableEq

@@ -50,7 +50,7 @@ variable [MeasurableSpace (specialUnitaryGroup (Fin 2) ℂ)]
   [∀ J, DecidableEq (d J)] {R : IrrepFamily (specialUnitaryGroup (Fin 2) ℂ) d}
   {b : Module.Basis (Σ J, d J × d J) ℂ (Space (specialUnitaryHom (Fin 2)))} {C : ι → ℝ}
   {o : Σ J, d J × d J}
-  {hb : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup T b
+  {hb : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem T b
     (fun k ↦ C k.1) o c}
 
 variable (hb β a θ K g) in

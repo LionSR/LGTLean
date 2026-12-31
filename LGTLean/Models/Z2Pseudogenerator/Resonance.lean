@@ -231,9 +231,6 @@ theorem gaussVal_congr {j : Fin L} {b c : Config L} (h1 : c.2 j = b.2 j)
     (h2 : prevLink j c = prevLink j b) (h3 : c.1 j = b.1 j) : gaussVal j c = gaussVal j b := by
   rw [gaussVal_eq, gaussVal_eq, h1, h2, h3]
 
-omit [NeZero L] in
-private theorem sgn_not (x : Bool) : sgn (!x) = -sgn x := by cases x <;> rfl
-
 /-- A bond changes the generators of its two sites only. -/
 theorem gaussVal_bond {l : Fin L} (hl : (l : ℕ) + 1 < L) (b : Config L) :
     (∀ j, gaussVal j (hopBack l b) = gaussVal j b) ∧

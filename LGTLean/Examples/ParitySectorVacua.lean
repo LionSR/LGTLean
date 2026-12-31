@@ -185,7 +185,7 @@ theorem exists_fermionEntropy_le_openSquare_of_parities {n : Type*} [Fintype n]
     [DecidableEq ι] {T : ι → lieAlgebra (specialUnitaryHom n)} (hT : IsColourBasis T)
     (hTh : ∀ c, (T c).val.IsHermitian) {g δ Δ : ℝ} (t₀ m₁ ε : ℝ) (hg : g ≠ 0) (hδ : δ < Δ) :
     ∃ (κ : Type) (b : Module.Basis κ ℂ (Space (specialUnitaryHom n))) (ev : κ → ℝ) (o : κ)
-      (_ : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup T b ev o
+      (_ : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem T b ev o
         (fundamentalCasimir n)) (C : ℝ), 0 ≤ C ∧
       ∀ {L : ℕ}, 2 ≤ L → ∀ {t : HypercubicOpenLink L 2 → ℂ} {m : (Fin 2 → Fin L) → ℝ},
         (∀ e, ‖t e‖ ≤ t₀) → (∀ v, |m v| ≤ m₁) →

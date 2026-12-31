@@ -100,24 +100,6 @@ theorem apply_eq_zero_of_mem_stringRegion {S : Finset 𝔼}
   rw [signOp_mul_mul_apply] at h1
   exact (mul_eq_zero.1 h1).resolve_left (sign_ne_zero' _)
 
-omit [DecidableEq 𝔼] in
-/-- Conjugation with a sign that does not depend on the other sites. -/
-theorem signOp_conj_mem_configNet {S : Finset 𝔼} {a : (𝔼 → κ) → ZMod 2}
-    (ha : ∀ x x' : 𝔼 → κ, (∀ e ∈ S, x e = x' e) → a x = a x')
-    {O : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ} (hO : O ∈ (configNet 𝔼 κ).region S) :
-    signOp a * O * signOp a ∈ (configNet 𝔼 κ).region S := by
-  rw [mem_configNet_region_iff] at hO ⊢
-  refine ⟨fun x y h ↦ by rw [signOp_mul_mul_apply, hO.1 x y h, mul_zero],
-    fun x y x' y' h1 h2 h3 h4 ↦ ?_⟩
-  rw [signOp_mul_mul_apply, signOp_mul_mul_apply, hO.2 x y x' y' h1 h2 h3 h4, ha x x' h1,
-    ha y y' h2]
-
-omit [DecidableEq 𝔼] in
-/-- Conjugation with a sign that the operator preserves. -/
-theorem signOp_conj_eq {a : (𝔼 → κ) → ZMod 2} {O : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ}
-    (h : ∀ x y, O (ketL2 y) x ≠ 0 → a x = a y) : signOp a * O * signOp a = O := by
-  rw [← (commute_signOp_iff.2 h).eq, mul_assoc, signOp_mul_self, mul_one]
-
 /-- Conjugation with a sign of sites that the operator does not change. -/
 theorem signOp_conj_pairExponent {S T T' : Finset 𝔼} (hT : Disjoint T S) (hT' : Disjoint T' S)
     {O : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ}

@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Net.SchriefferWolff.Splitting
+import LGTLean.Net.ProductFormula.Basic
 
 /-!
 # Uniqueness of the generator of a Schrieffer–Wolff transformation
@@ -260,11 +261,6 @@ end Scalar
 
 variable [CompleteSpace A] {δ : A →ₗ.[ℂ] A} {P : BlockSplitting δ}
 
-private theorem exp_neg_mul_exp (S : A) : NormedSpace.exp S * NormedSpace.exp (-S) = 1 := by
-  let _ : NormedAlgebra ℚ A := NormedAlgebra.restrictScalars ℚ ℂ A
-  rw [← NormedSpace.exp_add_of_commute (Commute.neg_right (Commute.refl _)), add_neg_cancel,
-    NormedSpace.exp_zero]
-
 omit [CompleteSpace A] in
 /-- For a reduced splitting, `L (δ S) = S` is equivalent to `𝒟 S = 0`. -/
 theorem IsReduced.prim_eq_self_iff (hP : P.IsReduced) {S Y : A} (hS : (S, Y) ∈ δ.graph) :
@@ -293,7 +289,8 @@ private theorem solution_eq (hP : ∀ X, P.prim (P.diag X) = 0) (hδ : IsClosedD
   · rw [map_add, hP, zero_add, hS0]
   · have h1 := LinearPMap.mem_graph_snd_inj δ h (hδ.exp_mem hn hS) rfl
     have h2 := congrArg (· * NormedSpace.exp (-S)) h1
-    simp only [sub_mul, mul_assoc _ (NormedSpace.exp S), exp_neg_mul_exp, mul_one] at h2
+    simp only [sub_mul, mul_assoc _ (NormedSpace.exp S), ProductFormula.exp_mul_exp_neg, mul_one] at
+      h2
     rw [expDivSeries_eq, evalSeries_add (norm_adMap_pow_le hn) isAbsSummable_expTail
       isAbsSummable_one, evalSeries_one, add_apply, one_apply_eq_self] at h2
     rw [evalSeries_exp, exp_adMap_apply, eq_sub_iff_add_eq, add_assoc, add_comm Y, ← h2]

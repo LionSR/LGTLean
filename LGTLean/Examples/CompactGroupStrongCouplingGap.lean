@@ -302,7 +302,7 @@ theorem exists_isGappedGroundState_specialUnitary {n : Type*} [Fintype n] [Decid
     (hg : 20 * Fintype.card n ≤ g ^ 4 * fundamentalCasimir n) {δ : ℝ}
     (hδ : δ = g ^ 2 / 2 * fundamentalCasimir n - 18 / 5 * (Fintype.card n / g ^ 2)) :
     ∃ (κ : Type) (b : Module.Basis κ ℂ (Space (specialUnitaryHom n))) (ev : κ → ℝ) (o : κ)
-      (hb : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup T b ev o
+      (hb : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem T b ev o
         (fundamentalCasimir n)) (s : Finset (specialUnitaryGroup n ℂ)),
       8 / 25 * (g ^ 2 * fundamentalCasimir n) ≤ δ ∧
       ∀ L : ℕ, ∃ (Ω : ConfigL2 (Link L) κ) (E₀ : ℝ),
@@ -326,7 +326,7 @@ theorem exists_isGappedGroundState_specialUnitary {n : Type*} [Fintype n] [Decid
     rw [hδ]
     linarith
   obtain ⟨κ, b, ev, o, hb⟩ := exists_isLinkBasis μ continuous_specialUnitaryHom
-    specialUnitaryHom_mem_unitaryGroup hT (hasLinkGap_specialUnitary hT)
+    specialUnitaryHom_mem hT (hasLinkGap_specialUnitary hT)
   obtain ⟨s, hs⟩ := hb.exists_isGappedGroundState_of_groundVector hT hTh (a₀ := g ^ 2 / 2)
     (B := 1 / (2 * g ^ 2)) (δ := δ) (by positivity) (le_trans (by positivity) hδ0) fun ha hβ ↦ by
       rw [hδ]

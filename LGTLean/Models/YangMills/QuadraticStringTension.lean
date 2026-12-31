@@ -151,7 +151,7 @@ theorem openStaticPotential_specialUnitary_quadratic (i : Fin d) {R L : ℕ}
   obtain ⟨hs', herr⟩ := rank_square_packing_parameters hc.pos hg hs
   obtain ⟨z, hz, ζ, hζ, _, hzζ⟩ := exists_mem_center_specialUnitaryGroup n
   have h := openStaticPotential_axis_quadratic continuous_specialUnitaryHom
-    specialUnitaryHom_mem_unitaryGroup μ hT hc hT.sum_mul_self_eq_fundamentalCasimir
+    specialUnitaryHom_mem μ hT hc hT.sum_mul_self_eq_fundamentalCasimir
     hz hζ hzζ hg hs' i hR hL
   refine ⟨le_trans ?_ h.1, h.2⟩
   apply mul_le_mul_of_nonneg_right _ (Nat.cast_nonneg _)

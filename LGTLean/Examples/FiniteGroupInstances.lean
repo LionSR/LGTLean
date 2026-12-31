@@ -96,6 +96,24 @@ theorem cyclicCharge_center (hN : 2 ≤ N) :
 
 end Cyclic
 
+/-- The Laplacian of the weight of the nontrivial element of `ℤ₂`. -/
+theorem laplace_cyclicWeight_two (g : Multiplicative (ZMod 2)) :
+    ClassHeat.laplace (cyclicWeight 2) g = if g = 1 then 1 else -1 := by
+  have huniv : (univ : Finset (Multiplicative (ZMod 2))) = {1, Multiplicative.ofAdd 1} := by decide
+  have hne : (1 : Multiplicative (ZMod 2)) ≠ Multiplicative.ofAdd 1 := by decide
+  have w0 : cyclicWeight 2 1 = 0 := by
+    unfold cyclicWeight
+    exact ite_eq_right (by decide)
+  have w1 : cyclicWeight 2 (Multiplicative.ofAdd 1) = 1 := by
+    unfold cyclicWeight
+    exact ite_eq_left (by decide)
+  have hg : g = 1 ∨ g = Multiplicative.ofAdd 1 := by revert g; decide
+  rw [ClassHeat.laplace, huniv, sum_pair hne, w0, w1]
+  rcases hg with rfl | rfl
+  · simp [w0]
+  · rw [ite_eq_right hne.symm, ite_eq_right hne.symm, w1]
+    norm_num
+
 /-! ### The quaternion group -/
 
 section Quaternion

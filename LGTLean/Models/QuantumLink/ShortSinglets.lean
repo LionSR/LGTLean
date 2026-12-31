@@ -55,10 +55,6 @@ section Strips
 
 variable [hM : Fact (2 ∣ M)] [hN : Fact (2 ∣ N)]
 
-/-- The parity of the next residue. -/
-theorem cast_add_one (x : ZMod M) : (ZMod.cast (x + 1) : ZMod 2) = ZMod.cast x + 1 := by
-  rw [ZMod.cast_add hM.out, ZMod.cast_one hM.out]
-
 /-- The parity of the previous residue. -/
 theorem cast_sub_one (x : ZMod M) : (ZMod.cast (x - 1) : ZMod 2) = ZMod.cast x + 1 := by
   have h := cast_add_one (x - 1)

@@ -401,11 +401,6 @@ variable (M N c) in
 private def tree : Finset (Active M N c) :=
   univ.filter fun a ↦ InTree M N (a.val.1 - firstColumn M c).val a.val.2.val
 
-omit hM hN [NeZero M] [NeZero N] in
-private theorem natCast_add_one (n : ℕ) : ((n + 1 : ℕ) : ZMod M) = n + 1 := by
-  push_cast
-  rfl
-
 omit [NeZero M] [NeZero N] in
 private theorem color_pt (r y : ℕ) (h : (r + y) % 2 = 1) : color (pt M N c r y) = c := by
   have h1 : ((r + y : ℕ) : ZMod 2) = 1 := by

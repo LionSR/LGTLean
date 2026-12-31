@@ -7,6 +7,7 @@ import LGTLean.Realization.RepresentativeFunctionsExp
 import Mathlib.Analysis.CStarAlgebra.Matrix
 import Mathlib.Topology.Algebra.OpenSubgroup
 import QICLean.Analysis.Exponential.ProductFormula
+import QICLean.Analysis.TraceNorm.RectangularTraceNorm
 
 /-!
 # How far a compact group moves a vector
@@ -60,13 +61,6 @@ section Limit
 
 open scoped Matrix.Norms.L2Operator
 
-theorem norm_le_one_of_mem_unitaryGroup {U : Matrix n n ℂ} (hU : U ∈ unitaryGroup n ℂ) :
-    ‖U‖ ≤ 1 := by
-  rcases isEmpty_or_nonempty n with hn | hn
-  · rw [Subsingleton.elim U 0, norm_zero]
-    exact zero_le_one
-  · exact (CStarRing.norm_of_mem_unitary hU).le
-
 /-- The difference quotients of `exp(sY)` at `s = 0`. -/
 theorem tendsto_inv_smul_exp_sub_one (Y : Matrix n n ℂ) {δ : ℕ → ℝ} (hδ : ∀ k, 0 < δ k)
     (hδ0 : Tendsto δ atTop (𝓝 0)) :
@@ -109,7 +103,7 @@ theorem exists_isOneParameter_of_tendsto (hD : Continuous D) (hU : ∀ g, D g �
           (t * Real.exp (t * ‖Y‖))
       refine squeeze_zero_norm (fun k ↦ ?_) h3
       have h4 : ‖D (u k)‖ ≤ Real.exp (δ k * ‖Y‖) :=
-        (norm_le_one_of_mem_unitaryGroup (hU _)).trans
+        (Matrix.l2_opNorm_unitary_le_one (hU _)).trans
           (Real.one_le_exp (mul_nonneg (hδ k).le (norm_nonneg _)))
       have h5 : ‖exp (δ k • Y)‖ ≤ Real.exp (δ k * ‖Y‖) := by
         refine (norm_exp_le_real_exp_norm _).trans_eq ?_
@@ -260,7 +254,7 @@ theorem exists_forall_mem_ball_of_isOneParameter (hD : Continuous D)
       rw [mul_sub, ← map_mul, ← map_mul, inv_mul_cancel, map_one, _root_.mul_inv_rev, mul_assoc]
     rw [h6]
     refine (norm_mul_le _ _).trans ((mul_le_of_le_one_left (norm_nonneg _)
-      (norm_le_one_of_mem_unitaryGroup (hU _))).trans ?_)
+      (Matrix.l2_opNorm_unitary_le_one (hU _))).trans ?_)
     have h7 : ‖D (u j) - exp (a j • Y)‖ =
         a j * ‖(a j)⁻¹ • (D (u j) - 1) - (a j)⁻¹ • (exp (a j • Y) - 1)‖ := by
       rw [← smul_sub, sub_sub_sub_cancel_right, norm_smul, norm_inv,

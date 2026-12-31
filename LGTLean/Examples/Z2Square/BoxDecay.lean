@@ -6,6 +6,7 @@ Authors: LGTLean contributors
 import LGTLean.Examples.SpaceTimeOrder
 import LGTLean.Examples.Z2Square.ClassicalModel
 import LGTLean.Net.ShellScales
+import LGTLean.Net.OneScale
 
 /-!
 # The estimate in one box from one scale
@@ -168,11 +169,6 @@ def cellWeight (n : Fin 3 → ℕ) (tp tl : Fin 3 → ℝ) (i : BoxPlaq n ⊕ Bo
   if IsBoundaryCell i then 1 else freeCoupling n tp tl i * (1 - freeCoupling n tp tl i)
 
 variable (hp : ∀ k, 0 ≤ tp k) (hp1 : ∀ k, tp k ≤ 1) (hl : ∀ i, 0 ≤ tl i) (hl1 : ∀ i, tl i ≤ 1)
-
-include hp hl in
-theorem freeCoupling_nonneg (i : BoxPlaq n ⊕ BoxLink n) : 0 ≤ freeCoupling n tp tl i := by
-  rcases i with p | l
-  exacts [hp _, hl _]
 
 include hp1 hl1 in
 theorem fixedCoupling_le_one (i : BoxPlaq n ⊕ BoxLink n) : fixedCoupling n tp tl i ≤ 1 := by

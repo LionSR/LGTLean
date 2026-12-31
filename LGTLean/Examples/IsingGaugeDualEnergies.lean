@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Examples.IsingGaugeDuality
+import QICLean.Algebra.Combinatorics.HypercubePhasePotential
 
 /-!
 # The energies of the `ℤ₂` gauge theory from the dual spins
@@ -212,7 +213,7 @@ theorem isPositive_chi {W : Type*} [Fintype W] [DecidableEq W] (α : W → ZMod 
   have h1 : α = indicatorTwo (univ.filter fun w ↦ α w = 1) := by
     funext w
     simp only [indicatorTwo, mem_filter, mem_univ, true_and]
-    rcases zmod_two (α w) with h | h <;> simp [h]
+    rcases Hypercube.zmod_two_eq_zero_or_one (α w) with h | h <;> simp [h]
   have h2 : chi α = spin (univ.filter fun w ↦ α w = 1) := funext fun σ ↦ by
     conv_lhs => rw [h1]
     exact chi_indicatorTwo _ σ

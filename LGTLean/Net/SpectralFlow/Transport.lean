@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Net.SpectralFlow.Bands
+import QICLean.Analysis.FunctionalCalculus.ModularExpectation
 
 /-!
 # Spectral transport by products of unitaries
@@ -65,7 +66,7 @@ theorem exists_transport (p : ℕ) (s : ℝ) (hH : ∀ t, (H t).IsHermitian) (hB
 
 theorem norm_apply_unitary_le (hU : U ∈ unitary (Matrix n n ℂ)) (x : EuclideanSpace ℂ n) :
     ‖toEuclideanLin U x‖ ≤ ‖x‖ :=
-  (norm_toEuclideanLin_le U x).trans (mul_le_of_le_one_left (norm_nonneg _)
+  (Entropy.norm_toEuclideanLin_le U x).trans (mul_le_of_le_one_left (norm_nonneg _)
     (CStarRing.norm_le_one_of_mem_unitary hU))
 
 /-- A unitary within `ε` of a map from `W` to `W'` increases the distance by at most `ε ‖x‖`. -/
@@ -86,7 +87,7 @@ theorem projection_error_le {F : Matrix n n ℂ} {ε : ℝ}
     abel
   rw [h1]
   refine (norm_add_le _ _).trans (add_le_add (norm_apply_unitary_le hU _) ?_)
-  exact (norm_toEuclideanLin_le _ _).trans (mul_le_mul hε (W.norm_starProjection_apply_le x)
+  exact (Entropy.norm_toEuclideanLin_le _ _).trans (mul_le_mul hε (W.norm_starProjection_apply_le x)
     (norm_nonneg _) ((norm_nonneg _).trans hε))
 
 variable {J : Type*} [Nonempty J] {E : ℝ → ℝ}

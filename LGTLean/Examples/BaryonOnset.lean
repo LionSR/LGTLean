@@ -156,11 +156,11 @@ theorem add_mul_abs_le_quarkEnergy {N₀ : ℕ}
     (mem_specialUnitaryGroup_iff.1 g.property).2
   have hK := isWeaklyCoupled_torus hT hd hθ hβ ht hσ fun x ↦ (hm.abs_eq x).symm ▸ hM.le
   obtain ⟨κ, b, ev, o, h1, h2, h3, h4, h5⟩ := exists_vacuum_eigenbasis.{u} μ
-    continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup (hasLinkGap_specialUnitary hT)
+    continuous_specialUnitaryHom specialUnitaryHom_mem (hasLinkGap_specialUnitary hT)
     hT
-  have hb : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup T b ev o
+  have hb : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem T b ev o
       (fundamentalCasimir n) := ⟨h1, h2, h4, h3, h5,
-    finite_setOf_casimir_le continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup hT h2⟩
+    finite_setOf_casimir_le continuous_specialUnitaryHom specialUnitaryHom_mem hT h2⟩
   have hhalf : (vacuumNumber n m : ℝ) = Fintype.card n * Fintype.card (Fin d → ZMod L) / 2 := by
     have h6 : (2 * vacuumNumber n m : ℝ) = Fintype.card n * Fintype.card (Fin d → ZMod L) := by
       exact_mod_cast hm.two_mul_vacuumNumber (n := n) (hδ0.trans hM) hd
@@ -180,9 +180,9 @@ theorem add_mul_abs_le_quarkEnergy {N₀ : ℕ}
     exact add_mul_le_re_of_mem_numberSector (N₀ := N₀) hdet hb hK hK' hb (by
       simp only [vacuumNumber, massiveVacuum, hsign]) hΨ
   rw [quarkEnergy, (hK.minMaxValue_gap μ continuous_specialUnitaryHom
-    specialUnitaryHom_mem_unitaryGroup hT).1, minMaxValue, minMaxValue,
-    rayleighBounds_eq _ μ continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup h1,
-    rayleighBounds_eq _ μ continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup h1]
+    specialUnitaryHom_mem hT).1, minMaxValue, minMaxValue,
+    rayleighBounds_eq _ μ continuous_specialUnitaryHom specialUnitaryHom_mem h1,
+    rayleighBounds_eq _ μ continuous_specialUnitaryHom specialUnitaryHom_mem h1]
   obtain ⟨Φ₀, hΦ₀, hΦ₀0⟩ := (Submodule.ne_bot_iff _).1 hne
   refine le_csInf (minMaxBoundsOn_nonempty ((Submodule.span_singleton_le_iff_mem _ _).2 hΦ₀)
     (finrank_span_singleton hΦ₀0)) fun e he ↦ le_of_mem_minMaxBoundsOn (fun Φ hΦ ↦ ?_) he
@@ -220,11 +220,11 @@ theorem quarkEnergy_filled_le :
     have := neg_le_abs (m x - (M + δ))
     linarith [hle x]
   obtain ⟨κ, b, ev, o, h1, h2, h3, h4, h5⟩ := exists_vacuum_eigenbasis.{u} μ
-    continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup (hasLinkGap_specialUnitary hT)
+    continuous_specialUnitaryHom specialUnitaryHom_mem (hasLinkGap_specialUnitary hT)
     hT
-  have hb : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup T b ev o
+  have hb : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem T b ev o
       (fundamentalCasimir n) := ⟨h1, h2, h4, h3, h5,
-    finite_setOf_casimir_le continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup hT h2⟩
+    finite_setOf_casimir_le continuous_specialUnitaryHom specialUnitaryHom_mem hT h2⟩
   have hhalf : (2 * vacuumNumber n m : ℝ) = Fintype.card n * Fintype.card (Fin d → ZMod L) := by
     exact_mod_cast hm.two_mul_vacuumNumber (n := n) (hδ0.trans hM) hd
   have hfull : (vacuumNumber n fun x ↦ m x - (M + δ)) =
@@ -235,9 +235,9 @@ theorem quarkEnergy_filled_le :
   rw [hfull] at h6 h7
   refine ⟨h6, ?_⟩
   rw [quarkEnergy, (hK.minMaxValue_gap μ continuous_specialUnitaryHom
-    specialUnitaryHom_mem_unitaryGroup hT).1, minMaxValue, minMaxValue,
-    rayleighBounds_eq _ μ continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup h1,
-    rayleighBounds_eq _ μ continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup h1]
+    specialUnitaryHom_mem hT).1, minMaxValue, minMaxValue,
+    rayleighBounds_eq _ μ continuous_specialUnitaryHom specialUnitaryHom_mem h1,
+    rayleighBounds_eq _ μ continuous_specialUnitaryHom specialUnitaryHom_mem h1]
   refine h7.trans (le_of_eq (congrArg₂ (· + ·) rfl ?_))
   push_cast
   rw [← hhalf, mul_div_cancel_left₀ _ two_ne_zero]
@@ -255,7 +255,7 @@ theorem hasGappedVacuum_sub {Δ : ℝ} (hΔσ : Δ ≤ a₀ * fundamentalCasimir
   have hd' : (0 : ℝ) < d := by exact_mod_cast hd
   have hδ0 : 0 < 160 * Real.exp 1 * Fintype.card n * d * θ := by positivity
   have h := massGap_massiveFermions (Λ := hypercubicTorus L d) (q := 2 * (d - 1)) (z := 2 * d) hT β
-    (hypercubicSquares L d) t μ continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup
+    (hypercubicSquares L d) t μ continuous_specialUnitaryHom specialUnitaryHom_mem
     (hasLinkGap_specialUnitary hT) (hδ0.trans_le hΔ) (a := fun _ ↦ a₀) (fun _ ↦ hΔσ)
     (m := fun x ↦ m x - s) hs (by positivity : 0 ≤ Fintype.card n * θ)
     (fun p ↦ mul_le_mul_of_nonneg_left (hβ p) hN.le)

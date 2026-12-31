@@ -278,13 +278,6 @@ theorem partialL2_ketL2_legs (hb : IsIrrepBasis R b) (hu : u ∈ Y) (hw : w ∈ 
   refine Finset.sum_congr rfl fun a' _ ↦ ?_
   rw [smul_smul, mul_comm, Function.update_comm huw, Function.update_idem]
 
-omit [∀ J, Fintype (d J)] [∀ J, DecidableEq (d J)] [TopologicalSpace G] [IsTopologicalGroup G]
-  [CompactSpace G] [MeasurableSpace G] [BorelSpace G] in
-private theorem star_partialL2_single (h : G) :
-    star (partialL2 b bm Λ matter Y (Pi.mulSingle v h)) =
-      partialL2 b bm Λ matter Y (Pi.mulSingle v h⁻¹) := by
-  rw [star_partialL2 hl hr hM, Pi.mulSingle_inv]
-
 section Fixed
 
 variable {ψ φ : ConfigL2 (E ⊕ V) ((Σ J, d J × d J) × m)}

@@ -101,6 +101,10 @@ section Even
 
 variable [hM : Fact (2 ∣ M)] [hN : Fact (2 ∣ N)]
 
+/-- The parity of the next residue of an even modulus. -/
+theorem cast_add_one (x : ZMod M) : (ZMod.cast (x + 1) : ZMod 2) = ZMod.cast x + 1 := by
+  rw [ZMod.cast_add hM.out, ZMod.cast_one hM.out]
+
 omit hN in
 theorem color_add_one_left (x : ZMod M) (y : ZMod N) : color (x + 1, y) = color (x, y) + 1 := by
   simp only [color, ZMod.cast_add hM.out, ZMod.cast_one hM.out]

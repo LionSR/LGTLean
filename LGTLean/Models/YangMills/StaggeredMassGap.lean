@@ -466,7 +466,7 @@ theorem massGap_staggered_specialUnitary [Nontrivial n]
         (min (g2 / 2 * fundamentalCasimir n) m₀ -
           32 * Real.exp 1 * Fintype.card n * d * max (1 / (2 * g2)) t) :=
   massGap_staggered_hypercubicTorus μ continuous_specialUnitaryHom
-    specialUnitaryHom_mem_unitaryGroup hT (hasLinkGap_specialUnitary hT) hd hg hm₀ hm hε hstrong
+    specialUnitaryHom_mem hT (hasLinkGap_specialUnitary hT) hd hg hm₀ hm hε hstrong
 
 end Hypercubic
 

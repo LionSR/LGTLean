@@ -184,7 +184,7 @@ theorem mem_graph_exp_rotated_iff {T : E →ₗ.[ℂ] E} (hT : IsSelfAdjoint T) 
   set U' := exp (-S)
   set B := rotated S R W
   have hU : ∀ x, U' (U x) = x := fun x ↦ congrArg (fun A : E →L[ℂ] E ↦ A x)
-    (DirectRotation.exp_neg_mul_exp S)
+    (ProductFormula.exp_neg_mul_exp S)
   rw [LinearPMap.mem_graph_vadd_iff, LinearPMap.mem_graph_vadd_iff]
   constructor
   · intro h
@@ -205,7 +205,7 @@ theorem inner_exp_exp {S : E →L[ℂ] E} (hS : star S = -S) (x y : E) :
     ⟪exp S x, exp S y⟫_ℂ = ⟪x, y⟫_ℂ := by
   rw [← ContinuousLinearMap.adjoint_inner_right, ← ContinuousLinearMap.star_eq_adjoint,
     DirectRotation.star_exp hS]
-  exact congrArg _ (congrArg (fun A : E →L[ℂ] E ↦ A y) (DirectRotation.exp_neg_mul_exp S))
+  exact congrArg _ (congrArg (fun A : E →L[ℂ] E ↦ A y) (ProductFormula.exp_neg_mul_exp S))
 
 theorem norm_exp_apply {S : E →L[ℂ] E} (hS : star S = -S) (x : E) : ‖exp S x‖ = ‖x‖ := by
   have h1 := re_inner_self (exp S x)
@@ -524,7 +524,7 @@ theorem exists_trial (hT : IsSelfAdjoint T) :
   have hVV : IsSelfAdjoint (∑ a, V a) := isSelfAdjoint_sum _ fun a _ ↦ hVs a
   have hDD : IsSelfAdjoint (∑ a, D a) := isSelfAdjoint_sum _ fun a _ ↦ hDs a
   have hU : ∀ x, exp (∑ a, S a) (exp (-∑ a, S a) x) = x := fun x ↦
-    congrArg (fun A : E →L[ℂ] E ↦ A x) (DirectRotation.exp_mul_exp_neg _)
+    congrArg (fun A : E →L[ℂ] E ↦ A x) (ProductFormula.exp_mul_exp_neg _)
   set W := rotated (∑ a, S a) (∑ a, V a - ∑ a, D a) (∑ a, V a) with hW
   have h1 : (exp (∑ a, S a) (exp (-∑ a, S a) Ω),
       exp (∑ a, S a) (exp (-∑ a, S a) ((e₀ : ℂ) • Ω + W Ω))) ∈
@@ -576,7 +576,7 @@ theorem le_inner_of_inner_eq_zero (hT : IsSelfAdjoint T) (hJΔ : 8 * J ≤ Δ)
   have h2 : ⟪Ω, z⟫_ℂ = 0 := by
     have h3 := inner_exp_exp hS (exp (-∑ a, S a) Ω) x
     rwa [hx, show exp (∑ a, S a) (exp (-∑ a, S a) Ω) = Ω from
-      congrArg (fun A : E →L[ℂ] E ↦ A Ω) (DirectRotation.exp_mul_exp_neg _)] at h3
+      congrArg (fun A : E →L[ℂ] E ↦ A Ω) (ProductFormula.exp_mul_exp_neg _)] at h3
   have h3 := hv.norm_sub_sq_le univ z
   rw [hP, h2, zero_smul, sub_zero, hz, norm_exp_apply hS, ← hz] at h3
   have h4 := mul_le_mul_of_nonneg_left h3 (sub_nonneg.mpr hJΔ)

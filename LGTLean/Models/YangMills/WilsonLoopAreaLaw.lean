@@ -280,7 +280,7 @@ variable [MeasurableSpace (Matrix.specialUnitaryGroup n ℂ)]
   [BorelSpace (Matrix.specialUnitaryGroup n ℂ)] {μH : Measure (Matrix.specialUnitaryGroup n ℂ)}
   [IsProbabilityMeasure μH] [μH.IsMulLeftInvariant] [μH.IsMulRightInvariant] [Nontrivial n]
   {T : ι → lieAlgebra (specialUnitaryHom n)} {b : Module.Basis κ ℂ (Space (specialUnitaryHom n))}
-  {hb : IsLinkBasis μH continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup T b ev o
+  {hb : IsLinkBasis μH continuous_specialUnitaryHom specialUnitaryHom_mem T b ev o
     (fundamentalCasimir n)}
 
 /-- **The Wilson loops of `SU(N)`** in the vacuum at strong coupling, `N ≥ 2`, `d ≥ 2`,
@@ -336,7 +336,7 @@ variable [MeasurableSpace (Matrix.unitaryGroup n ℂ)] [BorelSpace (Matrix.unita
   {μH : Measure (Matrix.unitaryGroup n ℂ)} [IsProbabilityMeasure μH] [μH.IsMulLeftInvariant]
   [μH.IsMulRightInvariant] [Nonempty n] {T : ι → lieAlgebra (unitaryHom n)}
   {b : Module.Basis κ ℂ (Space (unitaryHom n))}
-  {hb : IsLinkBasis μH continuous_unitaryHom unitaryHom_mem_unitaryGroup T b ev o
+  {hb : IsLinkBasis μH continuous_unitaryHom unitaryHom_mem T b ev o
     ((Fintype.card n : ℝ) / 2)}
 
 /-- The scalar `e^{i}` has infinite order. -/

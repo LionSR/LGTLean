@@ -128,15 +128,6 @@ theorem finite_fluxBox_inter (Y : Finset E) (β : E → Finset F) :
   · rw [hx.2 e he, hy.2 e he]
 
 omit [AddCommGroup X] in
-/-- The matrix elements of a compression between configurations of the set. -/
-theorem kernel_compress_of_mem [DecidableEq X] {B : Set X} {A : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)}
-    {x z : X} (hx : x ∈ B) (hz : z ∈ B) : kernel (cut B * A * cut B) x z = kernel A x z := by
-  have h1 : cut B (lp.single 2 z 1) = lp.single 2 z (1 : ℂ) := by
-    rw [cut, mulOp_single, Set.indicator_of_mem hz, Pi.one_apply, Complex.ofReal_one, one_smul]
-  change cut B (A (cut B (lp.single 2 z 1))) x = A (lp.single 2 z 1) x
-  rw [cut_apply_of_mem hx, h1]
-
-omit [AddCommGroup X] in
 /-- A compression maps the configurations outside the set to zero. -/
 theorem kernel_compress_of_notMem_right [DecidableEq X] {B : Set X}
     {A : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)} {x z : X} (hz : z ∉ B) : kernel (cut B * A * cut B) x z = 0 := by
@@ -250,7 +241,7 @@ theorem continuous_compress [DecidableEq X] {𝓣 : Type*} [TopologicalSpace �
     simp only [Function.comp_def, hΘk]
     by_cases hx : (p.1 : X) ∈ fluxBox c Y β
     · by_cases hz : (p.2 : X) ∈ fluxBox c Y β
-      · exact (hc p.1 p.2).congr fun t ↦ (kernel_compress_of_mem hx hz).symm
+      · exact (hc p.1 p.2).congr fun t ↦ (kernel_conj_cut hx hz).symm
       · exact continuous_const.congr fun t ↦ (kernel_compress_of_notMem_right hz).symm
     · exact continuous_const.congr fun t ↦ (cut_apply_of_notMem hx _).symm
   exact continuous_subtypeVal.comp h1

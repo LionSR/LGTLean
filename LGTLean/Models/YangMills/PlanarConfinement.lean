@@ -163,7 +163,7 @@ theorem groundEnergy_add_log_le_squareTorus_unitary {L : ℕ} [NeZero L]
       (staticHamiltonian (hypercubicTorus L 2) (quarkPair (unitaryHom n) x y) T g2 plaq) := by
   obtain ⟨γ, hγ⟩ := exists_isOneParameter_unitary (n := n) Matrix.isHermitian_one
   refine le_trans (add_le_add_right ?_ _) (groundEnergy_add_sum_le_hypercubicTorus
-    continuous_unitaryHom unitaryHom_mem_unitaryGroup μ hT hγ hg two_pos plaq hxy p)
+    continuous_unitaryHom unitaryHom_mem μ hT hγ hg two_pos plaq hxy p)
   refine le_trans (le_of_eq ?_) (mul_le_mul_of_nonneg_left (log_le_sum_inv_cut _)
     (by positivity))
   ring
@@ -179,7 +179,7 @@ theorem groundEnergy_add_log_le_squareOpen_unitary {L : ℕ}
       (staticHamiltonian (hypercubicOpen L 2) (quarkPair (unitaryHom n) x y) T g2 plaq) := by
   obtain ⟨γ, hγ⟩ := exists_isOneParameter_unitary (n := n) Matrix.isHermitian_one
   refine le_trans (add_le_add_right ?_ _) (groundEnergy_add_sum_le_hypercubicOpen
-    continuous_unitaryHom unitaryHom_mem_unitaryGroup μ hT hγ hg two_pos plaq hxy p)
+    continuous_unitaryHom unitaryHom_mem μ hT hγ hg two_pos plaq hxy p)
   refine le_trans (le_of_eq ?_) (mul_le_mul_of_nonneg_left (log_le_sum_inv_cut _)
     (by positivity))
   ring

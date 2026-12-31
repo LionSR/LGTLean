@@ -5,6 +5,8 @@ Authors: LGTLean contributors
 -/
 import LGTLean.Net.IsingRandomCluster
 import LGTLean.Net.SpinClusters
+import Mathlib.Algebra.CharP.Two
+import QICLean.Algebra.Combinatorics.HypercubePhasePotential
 
 /-!
 # The dual clusters of a set of plaquettes
@@ -86,7 +88,7 @@ def signEquivTwo (W : Type*) : (W → ℤˣ) ≃ (W → ZMod 2) where
     rcases Int.units_eq_one_or (s w) with h | h <;> simp [h, signTwo]
   right_inv g := by
     funext w
-    rcases zmod_two (g w) with h | h <;> simp [h, signTwo]
+    rcases Hypercube.zmod_two_eq_zero_or_one (g w) with h | h <;> simp [h, signTwo]
 
 /-- The spins without a change along any bond. -/
 def constantCount (src dst : P → W) : ℕ :=
@@ -111,7 +113,7 @@ theorem card_comp_eq (h : IsExact S src dst) (O : Finset P) :
       have h2 := (RandomCluster.mem_comp.1 (mem_filter.1 hs).2).2 q (mem_compl.2 hq)
       have h3 : s (src q) = s (dst q) := h2
       simp only [signEquivTwo, Equiv.coe_fn_mk, h3]
-      exact zmod_two_add_self _
+      exact CharTwo.add_self_eq_zero _
     · refine mem_filter.2 ⟨mem_univ _, RandomCluster.mem_comp.2 ⟨Subgroup.mem_top _,
         fun q hq ↦ ?_⟩⟩
       have h2 := (mem_filter.1 hg).2 q (mem_compl.1 hq)
@@ -122,7 +124,7 @@ theorem card_comp_eq (h : IsExact S src dst) (O : Finset P) :
   have hadd : ∀ g g', d (g + g') = d g + d g' := fun g g' ↦ funext fun q ↦ by
     simp only [hd, Pi.add_apply]
     ring
-  have hself : ∀ g : W → ZMod 2, g + g = 0 := fun g ↦ funext fun _ ↦ zmod_two_add_self _
+  have hself : ∀ g : W → ZMod 2, g + g = 0 := fun g ↦ funext fun _ ↦ CharTwo.add_self_eq_zero _
   have hmaps : ∀ g ∈ A, d g ∈ univ.filter fun f : P → ZMod 2 ↦
       chainBoundary S f = 0 ∧ ∀ q ∉ O, f q = 0 := fun g hg ↦
     mem_filter.2 ⟨mem_univ _, (h _).2 ⟨g, fun _ ↦ rfl⟩, (mem_filter.1 hg).2⟩
@@ -138,7 +140,7 @@ theorem card_comp_eq (h : IsExact S src dst) (O : Finset P) :
     refine mem_filter.2 ⟨mem_univ _, fun q ↦ ?_⟩
     have h3 : d (g + g₀) = 0 := by
       rw [hadd, h2, hdg]
-      exact funext fun _ ↦ zmod_two_add_self _
+      exact funext fun _ ↦ CharTwo.add_self_eq_zero _
     exact congrFun h3 q
   · have h2 : d g = 0 := funext (mem_filter.1 hg).2
     have h3 : d (g + g₀) = f := by rw [hadd, h2, hdg, zero_add]

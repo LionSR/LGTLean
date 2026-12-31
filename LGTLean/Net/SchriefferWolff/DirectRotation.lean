@@ -6,6 +6,7 @@ Authors: LGTLean contributors
 import LGTLean.Net.SchriefferWolff.Blocks
 import Mathlib.Analysis.CStarAlgebra.Unitary.Connected
 import Mathlib.Analysis.SpecialFunctions.Pow.Continuity
+import LGTLean.Net.ProductFormula.Basic
 
 /-!
 # The direct rotation between two projections
@@ -87,14 +88,6 @@ theorem exp_mem_unitary (hS : star S = -S) : exp S ∈ unitary A :=
 
 theorem star_exp (hS : star S = -S) : star (exp S) = exp (-S) := by
   rw [NormedSpace.star_exp, hS]
-
-/-- `e^S e^{-S} = 1` in a Banach algebra. -/
-theorem exp_mul_exp_neg (S : A) : exp S * exp (-S) = 1 := by
-  let _ : NormedAlgebra ℚ A := NormedAlgebra.restrictScalars ℚ ℂ A
-  rw [← exp_add_of_commute (Commute.refl S).neg_right, add_neg_cancel, exp_zero]
-
-theorem exp_neg_mul_exp (S : A) : exp (-S) * exp S = 1 := by
-  simpa using exp_mul_exp_neg (-S)
 
 /-- `e^S e^S = e^{2 S}`. -/
 theorem exp_mul_self (S : A) : exp S * exp S = exp ((2 : ℂ) • S) := by
@@ -289,7 +282,7 @@ private theorem conj_reflection (S p : A) :
     exp S * (2 * p - 1) * exp (-S) = 2 * (exp S * p * exp (-S)) - 1 := by
   have h : exp S * (2 * p - 1) * exp (-S) =
       2 * (exp S * p * exp (-S)) - exp S * exp (-S) := by noncomm_ring
-  rw [h, exp_mul_exp_neg]
+  rw [h, ProductFormula.exp_mul_exp_neg]
 
 /-- **The direct rotation maps `p` to `p₀`**, `u p u* = p₀`. Source: arXiv:1105.0675,
 `lemma:d>1`, line 537. -/
@@ -312,8 +305,8 @@ theorem doubleReflection_eq_exp (hp₀ : IsStarProjection p₀) (hS : IsOffDiag 
   have h1 := conj_reflection S p
   rw [hc] at h1
   have h2 : 2 * p - 1 = exp (-S) * (2 * p₀ - 1) * exp S := by
-    rw [← h1, mul_assoc, mul_assoc, mul_assoc, exp_neg_mul_exp, mul_one, ← mul_assoc,
-      exp_neg_mul_exp, one_mul]
+    rw [← h1, mul_assoc, mul_assoc, mul_assoc, ProductFormula.exp_neg_mul_exp, mul_one, ← mul_assoc,
+      ProductFormula.exp_neg_mul_exp, one_mul]
   have h3 := exp_mul_reflection hp₀ hS.neg
   rw [neg_neg] at h3
   rw [doubleReflection, h2, h3, mul_assoc, exp_mul_self, ← mul_assoc, reflection_mul_self hp₀,

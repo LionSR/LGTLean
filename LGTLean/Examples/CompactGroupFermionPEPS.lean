@@ -7,6 +7,7 @@ import LGTLean.Examples.CompactGroupFermions
 import LGTLean.Examples.SquareFermionNetwork
 import LGTLean.Models.YangMills.FermionGauss
 import LGTLean.States.PEPS.Fermionic.OccupiedState
+import QICLean.Algebra.Combinatorics.HypercubePhasePotential
 
 /-!
 # Projected entangled pair states for fermions coupled to a compact gauge group
@@ -246,7 +247,8 @@ theorem HasGaussPEPS.labelledFermionic {n₁ : Type*} [Fintype n₁] [LinearOrde
       ← paritySign_add] at h8
     generalize (((x v (S v)).card : ℕ) : ZMod 2) = m₁ at h8 ⊢
     generalize ∑ e ∈ (squareLinks L).crossing {v}, p (l e) = m₂ at h8 ⊢
-    rcases eq_zero_or_one m₁ with rfl | rfl <;> rcases eq_zero_or_one m₂ with rfl | rfl
+    rcases Hypercube.zmod_two_eq_zero_or_one m₁ with rfl | rfl <;> rcases
+      Hypercube.zmod_two_eq_zero_or_one m₂ with rfl | rfl
     · rfl
     · norm_num at h8
     · norm_num at h8

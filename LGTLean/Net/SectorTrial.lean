@@ -256,8 +256,8 @@ theorem potentialEnergy_pairVector {v : Fin d → ℓ²(Y, ℂ)} (hv : Orthonorm
       congr 1
       exact Finset.sum_congr rfl fun α _ ↦ Complex.conj_mul' _
     simp only [h2]
-    rw [← ENNReal.ofReal_tsum_of_nonneg (fun _ ↦ sq_nonneg _) (summable_norm_sq f),
-      (hasSum_norm_sq f).tsum_eq, h3, ENNReal.ofReal_mul (by positivity),
+    rw [← ENNReal.ofReal_tsum_of_nonneg (fun _ ↦ sq_nonneg _) (LGT.FluxTail.summable_norm_sq f),
+      (LGT.FluxTail.hasSum_norm_sq f).tsum_eq, h3, ENNReal.ofReal_mul (by positivity),
       ENNReal.ofReal_sum_of_nonneg fun _ _ ↦ sq_nonneg _]
   rw [potentialEnergy, ← e.symm.tsum_eq, tsum_prod', tsum_comm]
   simp only [e.apply_symm_apply, ENNReal.ofReal_mul (hw _), ENNReal.tsum_mul_left, h1,

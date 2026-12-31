@@ -144,7 +144,7 @@ theorem isAdjoint_staticMatter (v : V) (g : specialUnitaryGroup (Fin 2) ℂ) :
     IsAdjoint ((FermionFock.basis (Fin 2)).tensorProduct (bW v))
       ((staticMatter s₁ s₂ v).charge g : Module.End ℂ (SiteSpace W v))
       ((staticMatter s₁ s₂ v).charge g⁻¹ : Module.End ℂ (SiteSpace W v)) :=
-  (FermionFock.isAdjoint_charge specialUnitaryHom_mem_unitaryGroup g).tensorMap
+  (FermionFock.isAdjoint_charge specialUnitaryHom_mem g).tensorMap
     (isAdjoint_staticRep bW h₁ h₂ v g)
 
 variable (hv : v₁ ≠ v₂)

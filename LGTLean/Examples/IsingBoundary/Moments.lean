@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Examples.IsingBoundary.Ratios
+import QICLean.Algebra.Combinatorics.HypercubePhasePotential
 
 /-!
 # Finite Ising moment vectors and their limits
@@ -36,7 +37,7 @@ private theorem chi_push_on (s : Finset J) (e : J → V) (u : 𝕁) (σ : V → 
   | empty => simp
   | insert j s hj ih =>
     rw [sum_insert hj,prod_insert hj,chi_add,ih]
-    rcases zmod_two (u j) with h | h <;> simp [h,chi_single]
+    rcases Hypercube.zmod_two_eq_zero_or_one (u j) with h | h <;> simp [h,chi_single]
 
 omit [DecidableEq J] in
 theorem chi_push (e : J → V) (u : 𝕁) (σ : V → ℤˣ) :

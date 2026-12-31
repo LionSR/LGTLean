@@ -563,10 +563,6 @@ theorem exists_reach_singleton {O : Finset (Bond d M T)} {b : Finset (Vertex d M
     obtain ⟨v, hv, h4⟩ := ih
     exact ⟨v, hv, h4.step he hu hw⟩
 
-theorem natAbs_valMinAbs_le_natAbs {N : ℕ} [NeZero N] (a : ℤ) :
-    ((a : ZMod N)).valMinAbs.natAbs ≤ a.natAbs :=
-  ZMod.natAbs_min_of_le_div_two N _ _ (by simp) (ZMod.natAbs_valMinAbs_le _)
-
 /-- The cluster of `0` in the box of height `h` reaches the times `±h`. -/
 def Reaches (n h : ℕ) (O : Finset (Bond d M T)) : Prop :=
   ∃ z : Cover d, z.2.natAbs = h ∧ Joined O (box d n h) 0 z
@@ -872,13 +868,14 @@ theorem prob_far_le {n W J : ℕ} (hn : 1 ≤ n) (hJ : J ≤ n) (hW : W ≤ n) (
       push_cast at hv
       rcases le_max_iff.1 hv with h6 | h6
       · have h7 : (univ.sup fun i ↦ ((proj z : Vertex d M T).1 i).valMinAbs.natAbs) ≤ n :=
-          Finset.sup_le fun i _ ↦ (natAbs_valMinAbs_le_natAbs _).trans (h5.1 i)
+          Finset.sup_le fun i _ ↦ (ZMod.natAbs_min_of_le_div_two _ _ _ (by simp)
+            (ZMod.natAbs_valMinAbs_le _)).trans (h5.1 i)
         have h8 : ((univ.sup fun i ↦ ((proj z : Vertex d M T).1 i).valMinAbs.natAbs : ℕ) : ℝ) ≤
           n := Nat.cast_le.2 h7
         linarith
       · rw [le_div_iff₀ hτ0] at h6
         have h7 : ((proj z : Vertex d M T).2.valMinAbs.natAbs) ≤ J * τ :=
-          (natAbs_valMinAbs_le_natAbs _).trans h5.2
+          (ZMod.natAbs_min_of_le_div_two _ _ _ (by simp) (ZMod.natAbs_valMinAbs_le _)).trans h5.2
         have h8 : (((proj z : Vertex d M T).2.valMinAbs.natAbs : ℕ) : ℝ) ≤ J * τ := by
           exact_mod_cast h7
         have h9 : (J : ℝ) ≤ n := Nat.cast_le.2 hJ

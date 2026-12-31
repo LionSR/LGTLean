@@ -36,12 +36,6 @@ variable {G : Type*} [Group G] {V E : Type*} {Λ : Lattice V E} {D : G →* Matr
   {AL : E → Type*} {AM : V → Type*} {𝒜 : Type*} [∀ e, Ring (AL e)] [∀ e, Algebra ℂ (AL e)]
   [∀ v, Ring (AM v)] [∀ v, Algebra ℂ (AM v)] [CStarAlgebra 𝒜] {S : GaugeSystem Λ D AL AM 𝒜}
 
-theorem norm_one_le_one {A : Type*} [CStarAlgebra A] : ‖(1 : A)‖ ≤ 1 := by
-  rcases subsingleton_or_nontrivial A with h | h
-  · rw [Subsingleton.elim (1 : A) 0, norm_zero]
-    exact zero_le_one
-  · exact CStarRing.norm_one.le
-
 private theorem norm_mul_le_one {A : Type*} [CStarAlgebra A] {a b : A} (ha : ‖a‖ ≤ 1)
     (hb : ‖b‖ ≤ 1) : ‖a * b‖ ≤ 1 :=
   (norm_mul_le _ _).trans ((mul_le_mul ha hb (norm_nonneg _) zero_le_one).trans_eq (one_mul 1))
@@ -54,7 +48,7 @@ theorem norm_wilsonLine_apply_le_one : ∀ {x y : V} (p : Λ.Path x y),
     ‖S.wilsonLine p () ()‖ ≤ 1
   | _, _, .nil _ => by
     rw [wilsonLine_nil, Matrix.one_apply_eq]
-    exact norm_one_le_one
+    exact IsStarProjection.norm_le 1 .one
   | _, _, .forward e p => by
     rw [wilsonLine_forward, Matrix.mul_apply, Finset.univ_unique, Finset.sum_singleton]
     exact norm_mul_le_one (hU e) (norm_wilsonLine_apply_le_one p)
@@ -80,7 +74,7 @@ theorem norm_fermionHopping_le_one {x y : V} (p : Λ.Path x y) : ‖S.fermionHop
   have hs : ∀ x, ‖S.jwString τ x‖ ≤ 1 := fun x ↦ by
     have h1 : ‖S.jwString τ x‖ * ‖S.jwString τ x‖ ≤ 1 := by
       rw [← CStarRing.norm_star_mul_self, star_jwString hτs, S.jwString_mul_self τ hτ]
-      exact norm_one_le_one
+      exact IsStarProjection.norm_le 1 .one
     nlinarith [norm_nonneg (S.jwString τ x)]
   rw [fermionHopping, dotProduct, Finset.univ_unique, Finset.sum_singleton, mulVec, dotProduct,
     Finset.univ_unique, Finset.sum_singleton]

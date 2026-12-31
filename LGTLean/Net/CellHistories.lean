@@ -180,31 +180,10 @@ section Reasons
 variable {r : ℕ} {C : Finset (Y × ℕ)}
   (hdisj : ∀ x ∈ C, ∀ y ∈ C, x.2 = y.2 → ∀ e ∈ var x.1, e ∈ var y.1 → x = y)
 
-open scoped Classical in
-/-- The cells with a marked cut as reason. -/
-def markedSet (χ : C → Reason E) : Finset C := univ.filter fun x ↦ χ x = .inl ()
-
-open scoped Classical in
-/-- The cells that cost energy. -/
-def costlySet (χ : C → Reason E) : Finset C := univ.filter fun x ↦ χ x = .inr (.inl ())
-
-open scoped Classical in
-/-- The cells with a variable without a cut as reason. -/
-def uncutSet (χ : C → Reason E) : Finset C := univ.filter fun x ↦ ∃ e, χ x = .inr (.inr (.inl e))
-
-open scoped Classical in
-/-- The cells with a special cut as reason. -/
-def specialSet (χ : C → Reason E) : Finset C := univ.filter fun x ↦ ∃ e, χ x = .inr (.inr (.inr e))
-
-open scoped Classical in
-/-- The slots without a cut that are the reasons of cells. -/
-def uncutTimes (χ : C → Reason E) (R r : ℕ) : Finset (E × ℕ) :=
-  (slots E R).filter fun y ↦ ∃ x : C, χ x = .inr (.inr (.inl y.1)) ∧ y.2 / r = x.val.2
-
 include hdisj in
 theorem card_markedSet_le (H : LinkHistory E X R) {χ : C → Reason E}
     (h : ∀ x, CellHolds bd flat ord var con kinds H r x.val (χ x)) :
-    #(markedSet χ) ≤ #(H.marked bd flat) := by
+    #(markedCells χ) ≤ #(H.marked bd flat) := by
   classical
   refine card_le_card_of_forall_subsingleton
     (fun x y ↦ y.1 ∈ var x.val.1 ∧ y.2 / r = x.val.2) (fun x hx ↦ ?_) fun y _ x hx x' hx' ↦ ?_
@@ -218,7 +197,7 @@ theorem card_markedSet_le (H : LinkHistory E X R) {χ : C → Reason E}
 include hdisj in
 theorem card_specialSet_le (H : LinkHistory E X R) {χ : C → Reason E}
     (h : ∀ x, CellHolds bd flat ord var con kinds H r x.val (χ x)) :
-    #(specialSet χ) ≤ #(specialCuts bd flat ord H r) := by
+    #(specialCells χ) ≤ #(specialCuts bd flat ord H r) := by
   classical
   refine card_le_card_of_forall_subsingleton
     (fun x y ↦ y.1 ∈ var x.val.1 ∧ y.2 / r = x.val.2) (fun x hx ↦ ?_) fun y _ x hx x' hx' ↦ ?_
@@ -238,10 +217,10 @@ def costlyCells (S : Finset E) (g : E → X) : Finset Y :=
 theorem card_costlySet_le (hr : 0 < r) (hCR : ∀ x ∈ C, r * (x.2 + 1) ≤ R)
     (H : LinkHistory E X R) {χ : C → Reason E}
     (h : ∀ x, CellHolds bd flat ord var con kinds H r x.val (χ x)) :
-    r * #(costlySet χ) ≤ ∑ t ∈ range R,
+    r * #(energyCells χ) ≤ ∑ t ∈ range R,
       #(costlyCells bd flat var con kinds (orderedSet bd flat H (t + 1)) (H.config (t + 1))) := by
   classical
-  calc r * #(costlySet χ) = #(costlySet χ ×ˢ range r) := by
+  calc r * #(energyCells χ) = #(energyCells χ ×ˢ range r) := by
         rw [card_product, card_range, mul_comm]
     _ ≤ #((range R).sigma fun t ↦ costlyCells bd flat var con kinds
           (orderedSet bd flat H (t + 1)) (H.config (t + 1))) := by
@@ -268,9 +247,9 @@ theorem card_costlySet_le (hr : 0 < r) (hCR : ∀ x ∈ C, r * (x.2 + 1) ≤ R)
 include hdisj in
 theorem card_uncutSet_le (hr : 0 < r) (hCR : ∀ x ∈ C, r * (x.2 + 1) ≤ R) {χ : C → Reason E}
     (h : ∀ x e, χ x = .inr (.inr (.inl e)) → e ∈ var x.val.1) :
-    r * #(uncutSet χ) ≤ #(uncutTimes χ R r) := by
+    r * #(uncutCells χ) ≤ #(uncutSlots χ R r) := by
   classical
-  calc r * #(uncutSet χ) = #(uncutSet χ ×ˢ range r) := by
+  calc r * #(uncutCells χ) = #(uncutCells χ ×ˢ range r) := by
         rw [card_product, card_range, mul_comm]
     _ ≤ _ := by
         refine card_le_card_of_forall_subsingleton
@@ -349,15 +328,15 @@ theorem keepRate_nonneg (hD : ∀ e, 1 ≤ D e) (U : Finset (E × ℕ)) (y : E �
 /-- The costs of all cells. -/
 theorem prod_cellCost_eq {ℓ : ℕ} {χ : C → Reason E}
     (h : ∀ x e, χ x = .inr (.inr (.inl e)) ∨ χ x = .inr (.inr (.inr e)) → e ∈ var x.val.1) :
-    ∏ x : C, cellCost var s w r ℓ x.val (χ x) = s⁻¹ ^ #(markedSet χ) *
-      (w ^ r)⁻¹ ^ #(costlySet χ) * (s ^ ℓ)⁻¹ ^ #(specialSet χ) := by
+    ∏ x : C, cellCost var s w r ℓ x.val (χ x) = s⁻¹ ^ #(markedCells χ) *
+      (w ^ r)⁻¹ ^ #(energyCells χ) * (s ^ ℓ)⁻¹ ^ #(specialCells χ) := by
   classical
-  rw [← prod_mem_eq_pow (subset_univ (markedSet χ)), ← prod_mem_eq_pow
-    (subset_univ (costlySet χ)), ← prod_mem_eq_pow (subset_univ (specialSet χ)),
+  rw [← prod_mem_eq_pow (subset_univ (markedCells χ)), ← prod_mem_eq_pow
+    (subset_univ (energyCells χ)), ← prod_mem_eq_pow (subset_univ (specialCells χ)),
     ← prod_mul_distrib, ← prod_mul_distrib]
   refine prod_congr rfl fun x _ ↦ ?_
   have h1 := h x
-  simp only [markedSet, costlySet, specialSet, mem_filter, mem_univ, true_and]
+  simp only [markedCells, energyCells, specialCells, mem_filter, mem_univ, true_and]
   rcases hx : χ x with u | u | e | e
   · simp [cellCost]
   · simp [cellCost]
@@ -369,9 +348,9 @@ open scoped Classical in
 theorem prod_slots_eq (H : LinkHistory E X R) {χ : C → Reason E}
     (h : ∀ x, CellHolds bd flat ord var con kinds H r x.val (χ x)) :
     (∏ y ∈ slots E R,
-      if y ∈ H.cuts then cutRate s D (uncutTimes χ R r) y (typeOf bd flat H y.1 y.2)
+      if y ∈ H.cuts then cutRate s D (uncutSlots χ R r) y (typeOf bd flat H y.1 y.2)
         (typeOf bd flat H y.1 (y.2 + 1))
-      else keepRate D (uncutTimes χ R r) y (typeOf bd flat H y.1 y.2)
+      else keepRate D (uncutSlots χ R r) y (typeOf bd flat H y.1 y.2)
         (typeOf bd flat H y.1 (y.2 + 1))) = s⁻¹ ^ #(H.marked bd flat) *
           ∏ t ∈ range R, ∏ e, if e ∈ orderedSet bd flat H (t + 1) then 1 else (D e)⁻¹ := by
   have hm : H.marked bd flat ⊆ slots E R := fun y hy ↦
@@ -383,7 +362,7 @@ theorem prod_slots_eq (H : LinkHistory E X R) {χ : C → Reason E}
     simp [rateWeight, typeOf, mem_orderedSet]
   rw [h3, ← prod_mem_eq_pow hm, ← prod_mul_distrib]
   refine prod_congr rfl fun y _ ↦ ?_
-  by_cases hU : y ∈ uncutTimes χ R r
+  by_cases hU : y ∈ uncutSlots χ R r
   · obtain ⟨-, x, hx, hyx⟩ := mem_filter.1 hU
     have h4 := h x
     rw [hx] at h4
@@ -421,9 +400,9 @@ theorem cellWeight_le (hs : 1 ≤ s) (hw : 1 ≤ w) (hD : ∀ e, 1 ≤ D e) (hr 
     ∏ t ∈ range R, W (H.config (t + 1)) ≤
       s ^ (2 * Fintype.card E) * Λ ^ R * (∏ x : C, cellCost var s w r (2 * K) x.val (χ x)) *
         ((s ^ (6 * K)) ^ #(specialCuts bd flat ord H r) * ∏ y ∈ slots E R,
-          if y ∈ H.cuts then cutRate s D (uncutTimes χ R r) y (typeOf bd flat H y.1 y.2)
+          if y ∈ H.cuts then cutRate s D (uncutSlots χ R r) y (typeOf bd flat H y.1 y.2)
             (typeOf bd flat H y.1 (y.2 + 1))
-          else keepRate D (uncutTimes χ R r) y (typeOf bd flat H y.1 y.2)
+          else keepRate D (uncutSlots χ R r) y (typeOf bd flat H y.1 y.2)
             (typeOf bd flat H y.1 (y.2 + 1))) := by
   have hs0 : 0 < s := one_pos.trans_le hs
   have hw0 : 0 < w := one_pos.trans_le hw
@@ -457,36 +436,36 @@ theorem cellWeight_le (hs : 1 ≤ s) (hw : 1 ≤ w) (hD : ∀ e, 1 ≤ D e) (hr 
     refine (prod_le_prod₀ (fun t _ ↦ hW0 _) h2).trans (le_of_eq ?_)
     rw [prod_mul_distrib, prod_mul_distrib, prod_const, card_range, prod_pow_eq_pow_sum]
   -- the inequalities of the numbers
-  have n1 : #(markedSet χ) ≤ J := card_markedSet_le bd flat ord var con kinds hdisj H h
-  have n2 : #(specialSet χ) ≤ #N := card_specialSet_le bd flat ord var con kinds hdisj H h
-  have n3 : r * #(costlySet χ) ≤ B := card_costlySet_le bd flat ord var con kinds hr hCR H h
+  have n1 : #(markedCells χ) ≤ J := card_markedSet_le bd flat ord var con kinds hdisj H h
+  have n2 : #(specialCells χ) ≤ #N := card_specialSet_le bd flat ord var con kinds hdisj H h
+  have n3 : r * #(energyCells χ) ≤ B := card_costlySet_le bd flat ord var con kinds hr hCR H h
   have n4 : J ≤ 2 * K * #N + Fintype.card E := (H.card_marked_le bd flat ord hflat hK).trans
     (Nat.add_le_add_right (Nat.mul_le_mul_left _ (card_le_card fun y hy ↦ by
       obtain ⟨h5, h6⟩ := (H.mem_closing bd flat ord).1 hy
       exact mem_filter.2 ⟨h5, .inl h6⟩)) _)
-  have n5 : 2 * K * #(specialSet χ) ≤ 2 * K * #N := Nat.mul_le_mul_left _ n2
-  have h4 : w⁻¹ ^ B ≤ (w ^ r)⁻¹ ^ #(costlySet χ) := by
+  have n5 : 2 * K * #(specialCells χ) ≤ 2 * K * #N := Nat.mul_le_mul_left _ n2
+  have h4 : w⁻¹ ^ B ≤ (w ^ r)⁻¹ ^ #(energyCells χ) := by
     rw [← inv_pow, ← pow_mul]
     exact pow_le_pow_of_le_one (inv_nonneg.2 hw0.le) (inv_le_one_of_one_le₀ hw) n3
-  have h5 : s ^ #(markedSet χ) * s ^ (2 * K * #(specialSet χ)) * s ^ J ≤
+  have h5 : s ^ #(markedCells χ) * s ^ (2 * K * #(specialCells χ)) * s ^ J ≤
       s ^ (2 * Fintype.card E) * s ^ (6 * K * #N) := by
     rw [← pow_add, ← pow_add, ← pow_add]
     refine pow_le_pow_right₀ hs ?_
     have : 6 * K * #N = 3 * (2 * K * #N) := by ring
     omega
-  have h6 : 1 ≤ s ^ (2 * Fintype.card E) * s⁻¹ ^ #(markedSet χ) *
-      (s ^ (2 * K))⁻¹ ^ #(specialSet χ) * (s ^ (6 * K)) ^ #N * s⁻¹ ^ J := by
-    have h7 : 0 < s ^ #(markedSet χ) * s ^ (2 * K * #(specialSet χ)) * s ^ J := by positivity
+  have h6 : 1 ≤ s ^ (2 * Fintype.card E) * s⁻¹ ^ #(markedCells χ) *
+      (s ^ (2 * K))⁻¹ ^ #(specialCells χ) * (s ^ (6 * K)) ^ #N * s⁻¹ ^ J := by
+    have h7 : 0 < s ^ #(markedCells χ) * s ^ (2 * K * #(specialCells χ)) * s ^ J := by positivity
     rw [← pow_mul, inv_pow, inv_pow, inv_pow, ← pow_mul]
     calc (1 : ℝ) = _ := (div_self h7.ne').symm
       _ ≤ _ := div_le_div_of_nonneg_right h5 h7.le
       _ = _ := by field_simp
   have hΛR : 0 ≤ Λ ^ R := pow_nonneg hΛ R
   calc _ ≤ Λ ^ R * w⁻¹ ^ B * F := h1
-    _ ≤ Λ ^ R * (w ^ r)⁻¹ ^ #(costlySet χ) * F :=
+    _ ≤ Λ ^ R * (w ^ r)⁻¹ ^ #(energyCells χ) * F :=
         mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left h4 hΛR) hF0
-    _ ≤ Λ ^ R * (w ^ r)⁻¹ ^ #(costlySet χ) * F * (s ^ (2 * Fintype.card E) *
-          s⁻¹ ^ #(markedSet χ) * (s ^ (2 * K))⁻¹ ^ #(specialSet χ) * (s ^ (6 * K)) ^ #N *
+    _ ≤ Λ ^ R * (w ^ r)⁻¹ ^ #(energyCells χ) * F * (s ^ (2 * Fintype.card E) *
+          s⁻¹ ^ #(markedCells χ) * (s ^ (2 * K))⁻¹ ^ #(specialCells χ) * (s ^ (6 * K)) ^ #N *
             s⁻¹ ^ J) := le_mul_of_one_le_right (by positivity) h6
     _ = _ := by ring
 

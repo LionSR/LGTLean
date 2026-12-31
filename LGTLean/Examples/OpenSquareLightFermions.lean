@@ -73,7 +73,7 @@ theorem exists_lightFermions_areaLaw_openSquare {n : Type*} [Fintype n] [LinearO
     [DecidableEq ι] {T : ι → lieAlgebra (specialUnitaryHom n)} (hT : IsColourBasis T)
     (hTh : ∀ c, (T c).val.IsHermitian) {g Δ : ℝ} (t₀ m₁ ε : ℝ) (hg : g ≠ 0) (hΔ : 0 < Δ) :
     ∃ (κ : Type) (b : Module.Basis κ ℂ (Space (specialUnitaryHom n))) (ev : κ → ℝ) (o : κ)
-      (_ : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup T b ev o
+      (_ : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem T b ev o
         (fundamentalCasimir n)) (C : ℝ), 0 ≤ C ∧
       ∀ {L : ℕ}, 2 ≤ L → ∀ {t : HypercubicOpenLink L 2 → ℂ} {m : (Fin 2 → Fin L) → ℝ},
         (∀ e, ‖t e‖ ≤ t₀) → (∀ v, |m v| ≤ m₁) →
@@ -100,17 +100,17 @@ theorem exists_lightFermions_areaLaw_openSquare {n : Type*} [Fintype n] [LinearO
   have hg2 : 0 < g ^ 2 / 2 := by positivity
   have hB : 0 ≤ max (1 / (2 * g ^ 2)) t₀ := le_max_of_le_left (by positivity)
   obtain ⟨κ, b, ev, o, hb⟩ := exists_isLinkBasis μ continuous_specialUnitaryHom
-    specialUnitaryHom_mem_unitaryGroup hT (hasLinkGap_specialUnitary hT)
+    specialUnitaryHom_mem hT (hasLinkGap_specialUnitary hT)
   obtain ⟨C, hC, H⟩ := hb.exists_fermionEntropy_le_of_isPlaneGraph hT hTh (FermionFock.basis n) ∅
     3 4 2 (M₁ := m₁ * Fintype.card n) hg2 le_rfl hB hΔ ε
   refine ⟨κ, b, ev, o, hb, C, hC, fun {L} hL {t m} ht hm r Ψ E₀ hΨ hε A ↦ ?_⟩
   have _ : NeZero L := ⟨by omega⟩
   exact H (preconnected_rectangularDomain L) isPlacedLattice_hypercubicOpen
     (isPlaneGraph_hypercubicOpen hL)
-    (isBoundedLatticeMatter_fock specialUnitaryHom_mem_unitaryGroup (fun _ ↦ le_rfl)
+    (isBoundedLatticeMatter_fock specialUnitaryHom_mem (fun _ ↦ le_rfl)
       (fun _ ↦ le_rfl) (fun _ ↦ (norm_magnetic_coupling g).trans_le (le_max_left _ _))
       (fun e ↦ (ht e).trans (le_max_right _ _)) hm)
-    (isFermionMatter_fock_lattice specialUnitaryHom_mem_unitaryGroup) r hΨ hε A
+    (isFermionMatter_fock_lattice specialUnitaryHom_mem) r hΨ hε A
 
 /-- **The area law on the open square from a gap on the states with one parity of the number of the
 fermions**, for `SU(N)` with every `N ≥ 2`. This is
@@ -127,7 +127,7 @@ theorem exists_lightFermions_areaLaw_openSquare_of_parity {n : Type*} [Fintype n
     [DecidableEq ι] {T : ι → lieAlgebra (specialUnitaryHom n)} (hT : IsColourBasis T)
     (hTh : ∀ c, (T c).val.IsHermitian) {g Δ : ℝ} (t₀ m₁ ε : ℝ) (hg : g ≠ 0) (hΔ : 0 < Δ) :
     ∃ (κ : Type) (b : Module.Basis κ ℂ (Space (specialUnitaryHom n))) (ev : κ → ℝ) (o : κ)
-      (_ : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup T b ev o
+      (_ : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem T b ev o
         (fundamentalCasimir n)) (C : ℝ), 0 ≤ C ∧
       ∀ {L : ℕ}, 2 ≤ L → ∀ {t : HypercubicOpenLink L 2 → ℂ} {m : (Fin 2 → Fin L) → ℝ},
         (∀ e, ‖t e‖ ≤ t₀) → (∀ v, |m v| ≤ m₁) →
@@ -155,17 +155,17 @@ theorem exists_lightFermions_areaLaw_openSquare_of_parity {n : Type*} [Fintype n
   have hg2 : 0 < g ^ 2 / 2 := by positivity
   have hB : 0 ≤ max (1 / (2 * g ^ 2)) t₀ := le_max_of_le_left (by positivity)
   obtain ⟨κ, b, ev, o, hb⟩ := exists_isLinkBasis μ continuous_specialUnitaryHom
-    specialUnitaryHom_mem_unitaryGroup hT (hasLinkGap_specialUnitary hT)
+    specialUnitaryHom_mem hT (hasLinkGap_specialUnitary hT)
   obtain ⟨C, hC, H⟩ := hb.exists_fermionEntropy_le_of_isPlaneGraph_of_parity hT hTh
     (FermionFock.basis n) ∅ 3 4 2 (M₁ := m₁ * Fintype.card n) hg2 le_rfl hB hΔ ε
   refine ⟨κ, b, ev, o, hb, C, hC, fun {L} hL {t m} ht hm s hs r Ψ E₀ hΨ hε A ↦ ?_⟩
   have _ : NeZero L := ⟨by omega⟩
   exact H (preconnected_rectangularDomain L) isPlacedLattice_hypercubicOpen
     (isPlaneGraph_hypercubicOpen hL)
-    (isBoundedLatticeMatter_fock specialUnitaryHom_mem_unitaryGroup (fun _ ↦ le_rfl)
+    (isBoundedLatticeMatter_fock specialUnitaryHom_mem (fun _ ↦ le_rfl)
       (fun _ ↦ le_rfl) (fun _ ↦ (norm_magnetic_coupling g).trans_le (le_max_left _ _))
       (fun e ↦ (ht e).trans (le_max_right _ _)) hm)
-    (isFermionMatter_fock_lattice specialUnitaryHom_mem_unitaryGroup) hs r hΨ hε A
+    (isFermionMatter_fock_lattice specialUnitaryHom_mem) hs r hΨ hε A
 
 end YangMills
 

@@ -132,7 +132,8 @@ theorem z₀_eq (N M : ℕ) (h : ℝ) :
   simp only [z₀, det_pow_eq_sum]
   have h2 := integral_finsetSum (μ := haar N) univ (f := fun (A : Occupation N M) (W : SU N) ↦
     (h : ℂ) ^ number A * fermionMatrix M (W : Matrix (Fin N) (Fin N) ℂ) A A)
-    fun A _ ↦ integrable_su (continuous_const.mul (continuous_fermionMatrix A A))
+    fun A _ ↦ DualWeights.integrable_of_continuous (continuous_const.mul
+      (continuous_fermionMatrix A A))
   rw [h2]
   push_cast
   refine sum_congr rfl fun A _ ↦ ?_
@@ -146,7 +147,8 @@ theorem mul_z₁₁_eq (N M : ℕ) {h : ℝ} (h1 : h ^ 2 ≠ 1) :
   simp only [det_pow_mul_trace _ (det_ne_zero h1 _)]
   have h2 := integral_finsetSum (μ := haar N) univ (f := fun (A : Occupation N M) (W : SU N) ↦
     (number A : ℂ) * (h : ℂ) ^ number A * fermionMatrix M (W : Matrix (Fin N) (Fin N) ℂ) A A)
-    fun A _ ↦ integrable_su (continuous_const.mul (continuous_fermionMatrix A A))
+    fun A _ ↦ DualWeights.integrable_of_continuous (continuous_const.mul
+      (continuous_fermionMatrix A A))
   rw [h2]
   push_cast
   refine sum_congr rfl fun A _ ↦ ?_
@@ -302,8 +304,9 @@ theorem z₁₁_inv (N M : ℕ) :
     ((continuous_const.add ((continuous_subtype_val.comp continuous_inv).const_smul
       ((h⁻¹ : ℝ) : ℂ))).matrix_det).pow M
   have c2 := (continuous_z₁₁_integrand N M (inv_sq_ne_one hh)).comp (continuous_inv (G := SU N))
-  have h3 := integral_sub (integrable_su ((continuous_const (y := (N : ℂ))).mul c1))
-    (integrable_su c2)
+  have h3 := integral_sub (DualWeights.integrable_of_continuous
+    ((continuous_const (y := (N : ℂ))).mul c1))
+    (DualWeights.integrable_of_continuous c2)
   simp only [Pi.mul_apply, Function.comp_apply] at h3
   rw [z₁₁, z₀, z₁₁, ← h1, ← h2, ← integral_const_mul, ← h3, ← integral_const_mul]
   refine integral_congr_ae (Eventually.of_forall fun W ↦ ?_)

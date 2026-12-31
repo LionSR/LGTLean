@@ -447,7 +447,7 @@ theorem exists_frozen_meson_specialUnitary {N : ℕ} (hN : 2 ≤ N)
     {T : κ → lieAlgebra (specialUnitaryHom (Fin N))} (hT : IsColourBasis T) :
     ∃ (b : Module.Basis (Σ J, d J × d J) ℂ (Space (specialUnitaryHom (Fin N)))) (C : ι → ℝ)
       (o : Σ J, d J × d J) (A : Bool → ι), IsIrrepBasis R b ∧
-      IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup T b
+      IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem T b
         (fun k ↦ C k.1) o (fundamentalCasimir (Fin N)) ∧
       (∀ s, Nonempty ((mulVecRepresentation (quarkRep (specialUnitaryHom (Fin N)) s)).Equiv
         (mulVecRepresentation (R.rep (A s))))) ∧ (∀ s, C (A s) = fundamentalCasimir (Fin N)) ∧
@@ -462,10 +462,10 @@ theorem exists_frozen_meson_specialUnitary {N : ℕ} (hN : 2 ≤ N)
   classical
   have hgap := hasLinkGap_specialUnitary hT
   have hC := hT.sum_mul_self_eq_fundamentalCasimir
-  have hU := specialUnitaryHom_mem_unitaryGroup (n := Fin N)
+  have hU := specialUnitaryHom_mem (n := Fin N)
   have hD := isIrreducible_specialUnitaryHom (N := N)
   obtain ⟨b, C, l, o, hb, hlb, hl⟩ := exists_isLinkBasis_irrep μ continuous_specialUnitaryHom
-    specialUnitaryHom_mem_unitaryGroup specialUnitaryHom_injective R hT hgap
+    specialUnitaryHom_mem specialUnitaryHom_injective R hT hgap
   -- the representations of a quark and of a hole
   have hrep : ∀ s, ∃ J, Nonempty ((mulVecRepresentation (quarkRep (specialUnitaryHom (Fin N))
       s)).Equiv (mulVecRepresentation (R.rep J))) := fun s ↦
@@ -502,7 +502,7 @@ theorem exists_frozen_meson_specialUnitary {N : ℕ} (hN : 2 ≤ N)
   have h1 := exists_isFrozenMeson (C := C) (A := A (f v₂)) (o := o) (y₁ := v₁) (y₂ := v₂) (f := f)
     (fun g ↦ (hlb.isAdjoint_translations g).1) (fun g ↦ (hlb.isAdjoint_translations g).2) hU
     (fun g ↦ (mem_specialUnitaryGroup_iff.1 g.property).2) hD
-    (isUnitaryLink_linkU continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup μ hT
+    (isUnitaryLink_linkU continuous_specialUnitaryHom specialUnitaryHom_mem μ hT
       hlb.haarInner_eq hgap.pos hlb.casimir_eq
       fun i j ↦ ⟨coeff_mem_casimirCutoff hC i j, coeffInv_mem_casimirCutoff hC i j⟩)
     hb (isTrivialIrrep_of_eq_algebraMap hb hlb.vacuum) hv (Nat.lt_succ_iff.1 v₂.isLt)

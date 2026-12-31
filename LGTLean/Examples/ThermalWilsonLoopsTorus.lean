@@ -150,7 +150,8 @@ theorem exists_deconfinement_and_areaLaw (hw : ClassHeat.IsLaplaceWeight w)
             Fintype.card n * 2 ^ (2 * (R + S)) * q ^ (R * S) *
               ∑ i, Real.exp (-(β₀ * ω₀ i)) := by
   obtain ⟨s₁, hs₁, L₁, h1⟩ := exists_magnetic_deconfinement_of_isIrreducible hw hU hd hε
-  obtain ⟨s₂, hs₂, h2⟩ := hasSpatialAreaLaw hw hU (exists_eq_smul_of_isIrreducible (D := D)) hz d q
+  obtain ⟨s₂, hs₂, h2⟩ := hasSpatialAreaLaw hw hU (fun _ hz ↦
+    RepBasis.exists_eq_smul_one_of_mem_center D hz) hz d q
     hq0 hq1
   refine ⟨min s₁ s₂, lt_min hs₁ hs₂, max L₁ 2, fun L _ hL h4 a β β₀ hs hs' hb hb' J₀ _ φ₀ ω₀ h₀ ↦
     ⟨fun hxy J _ φ ω hφ ↦ ?_, ?_⟩⟩

@@ -189,9 +189,6 @@ theorem continuous_fermionMatrix (A B : Occupation N M) :
 noncomputable def projector (N M : ℕ) (A B : Occupation N M) : ℂ :=
   ∫ W : SU N, fermionMatrix M (W : Matrix (Fin N) (Fin N) ℂ) A B ∂haar N
 
-theorem integrable_su {f : SU N → ℂ} (hf : Continuous f) : Integrable f (haar N) :=
-  hf.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace f)
-
 theorem sum_mul_projector (V : SU N) (A B : Occupation N M) :
     ∑ C, fermionMatrix M (V : Matrix (Fin N) (Fin N) ℂ) A C * projector N M C B =
       projector N M A B := by
@@ -202,7 +199,8 @@ theorem sum_mul_projector (V : SU N) (A B : Occupation N M) :
   have h2 := integral_finsetSum (μ := haar N) univ (f := fun (C : Occupation N M) (W : SU N) ↦
     fermionMatrix M (V : Matrix (Fin N) (Fin N) ℂ) A C *
       fermionMatrix M (W : Matrix (Fin N) (Fin N) ℂ) C B)
-    fun C _ ↦ integrable_su (continuous_const.mul (continuous_fermionMatrix C B))
+    fun C _ ↦ DualWeights.integrable_of_continuous (continuous_const.mul
+      (continuous_fermionMatrix C B))
   rw [← h2]
   refine integral_congr_ae (Filter.Eventually.of_forall fun W ↦ ?_)
   change _ = fermionMatrix M ((V : Matrix (Fin N) (Fin N) ℂ) * (W : Matrix (Fin N) (Fin N) ℂ)) A B
@@ -215,7 +213,8 @@ theorem projector_mul (A B : Occupation N M) :
     simp only [sum_mul_projector, integral_const, probReal_univ, one_smul]
   have h2 := integral_finsetSum (μ := haar N) univ (f := fun (C : Occupation N M) (V : SU N) ↦
     fermionMatrix M (V : Matrix (Fin N) (Fin N) ℂ) A C * projector N M C B)
-    fun C _ ↦ integrable_su ((continuous_fermionMatrix A C).mul continuous_const)
+    fun C _ ↦ DualWeights.integrable_of_continuous ((continuous_fermionMatrix A C).mul
+      continuous_const)
   rw [← h, h2]
   exact sum_congr rfl fun C _ ↦ (integral_mul_const _ _).symm
 

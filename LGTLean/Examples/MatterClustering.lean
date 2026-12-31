@@ -486,7 +486,7 @@ theorem IsLinkBasis.exists_meson_correlation_le (hb : IsLinkBasis μ hD hU T b e
   intro V E Pq _ _ _ _ _ Λ pl matter a β t M a₀ a₁ M₁ Ω E₀ hΛ h hq hΩ d hd x y x' y' p p' hp r hr1
     hp'
   have h1 := H hΛ h hq hΩ hd hp hr1 hp' (B := star (meson b bm Λ matter p))
-    (star_mem_configNet (meson_mem hf h.unitary p))
+    (star_mem_configNet_region (meson_mem hf h.unitary p))
     ((isPhysicalOperator_meson hf h.unitary hl hr p).star hl hr h.unitary)
     (meson_mem hf h.unitary p')
   rw [mul_apply_eq_comp, ContinuousLinearMap.star_eq_adjoint,

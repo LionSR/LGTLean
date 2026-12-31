@@ -36,7 +36,7 @@ variable {N : ℕ} [m : MeasurableSpace (specialUnitaryGroup (Fin N) ℂ)]
   [IsProbabilityMeasure μ] [μ.IsMulLeftInvariant] {ι' : Type*} [Fintype ι']
   {T : ι' → lieAlgebra (specialUnitaryHom (Fin N))} {κ : Type*}
   {b : Module.Basis κ ℂ (Space (specialUnitaryHom (Fin N)))} {ev : κ → ℝ} {o : κ} {c : ℝ}
-  (hb : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup T b ev o c)
+  (hb : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem T b ev o c)
 
 private theorem double_moments (μ : Measure (specialUnitaryGroup (Fin N) ℂ))
     [IsProbabilityMeasure μ] [μ.IsMulLeftInvariant] (hN : 2 ≤ N) (s : Bool)
@@ -91,8 +91,8 @@ theorem IsLinkBasis.inner_loop_twice (hN : 2 ≤ N) {V E : Type*} [Finite V] [Fi
     cases s
     · simpa only [Bool.false_eq_true, ↓reduceIte, Lattice.Path.holonomy_reverse,
         orientedTrace, Bool.not_true, F] using
-        star_orientedTrace specialUnitaryHom_mem_unitaryGroup true (p.holonomy u)
-    · exact star_orientedTrace specialUnitaryHom_mem_unitaryGroup false (p.holonomy u)
+        star_orientedTrace specialUnitaryHom_mem true (p.holonomy u)
+    · exact star_orientedTrace specialUnitaryHom_mem false (p.holonomy u)
   have h2 : ω * star ω = 1 := by rw [Complex.star_def, Complex.mul_conj', hω]; norm_num
   have hψ := hb.coeFn_loopOperator hJ q (hb.loopOperator q.steps (ketL2 fun _ ↦ o))
   obtain ⟨ha, hb'⟩ := double_moments μ hN s h4

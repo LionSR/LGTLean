@@ -342,7 +342,7 @@ theorem twistedHamiltonian_eq (lam β : ℝ) (m : Fin 3 → ZMod N) :
     congr 2
     exact Finset.sum_congr rfl fun e _ ↦ by push_cast; ring
   · refine Finset.sum_congr rfl fun p _ ↦ ?_
-    simp only [PureFlux.withReverse, Sum.elim_inl, Sum.elim_inr, h, h', PureFlux.raise_neg,
+    simp only [PureFlux.withReverse, Sum.elim_inl, Sum.elim_inr, h, h', AbelianFlux.raise_neg,
       smul_add, smul_smul, neg_add, ← neg_smul]
     push_cast
     simp only [neg_mul]
@@ -363,7 +363,7 @@ theorem twistedHamiltonian_zero (lam β : ℝ) :
           lower (reduce (Link L) N (hypercubicPlaquette x ν μ).flow) =
         raise (reduce (Link L) N (hypercubicPlaquette x μ ν).flow) +
           lower (reduce (Link L) N (hypercubicPlaquette x μ ν).flow) := fun x μ ν ↦ by
-    rw [hr x μ ν, PureFlux.raise_neg, ← PureFlux.raise_neg (-reduce _ _ _), neg_neg, add_comm]
+    rw [hr x μ ν, AbelianFlux.raise_neg, ← AbelianFlux.raise_neg (-reduce _ _ _), neg_neg, add_comm]
   have hs : ∀ f : {μν : Fin 3 × Fin 3 // μν.1 < μν.2} → Module.End ℂ ((Link L → ZMod N) →₀ ℂ),
       ∑ q, f q = f ⟨(0, 1), by decide⟩ + (f ⟨(0, 2), by decide⟩ + f ⟨(1, 2), by decide⟩) :=
     fun f ↦ by

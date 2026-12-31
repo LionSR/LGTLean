@@ -6,6 +6,7 @@ Authors: LGTLean contributors
 import LGTLean.Net.InvariantFilter.Optimum
 import QICLean.ManyBody.Entropy.Filter.BufferDiscount
 import QICLean.Entropy.VonNeumann.EntropySubadditivity
+import QICLean.Analysis.FunctionalCalculus.ModularExpectation
 
 /-!
 # The entropy of a region from the norms of nested invariant filters
@@ -145,7 +146,7 @@ theorem norm_toEuclideanLin_chainPow_le_rpow_invariant (σ₀ : ∀ v, Fin (n v)
     refine ⟨∏ i ∈ Finset.range k, Real.exp ‖fun x ↦ Real.log (l i x)‖, ?_⟩
     rintro _ ⟨z, hz, rfl⟩
     simp only [HadamardThreeLines.verticalClosedStrip, Set.mem_preimage, Set.mem_Icc] at hz
-    refine (norm_toEuclideanLin_le _ _).trans ?_
+    refine (Entropy.norm_toEuclideanLin_le _ _).trans ?_
     rw [hξ, mul_one]
     exact norm_chainPow_le hW k hz.1 hz.2
   have h0 : ∀ z ∈ re ⁻¹' {0}, ‖f z‖ ≤ 1 := by

@@ -343,7 +343,8 @@ theorem virtualMomentum_translationForm (ηp t y z : ℂ) (χ : AddChar (ZMod L 
 private theorem sqrt_two_sq : (((√2 : ℝ) : ℂ)) ^ 2 = 2 := by
   rw [← Complex.ofReal_pow, Real.sq_sqrt zero_le_two, Complex.ofReal_ofNat]
 
-private theorem exp_quarter_sq : Complex.exp (Real.pi / 4 * Complex.I) ^ 2 = Complex.I := by
+/-- The square of `exp(iπ/4)` is `i`. -/
+theorem exp_quarter_sq : Complex.exp (Real.pi / 4 * Complex.I) ^ 2 = Complex.I := by
   rw [← Complex.exp_natCast_mul]
   conv_rhs => rw [← Complex.exp_pi_div_two_mul_I]
   congr 1

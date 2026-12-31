@@ -5,6 +5,7 @@ Authors: LGTLean contributors
 -/
 import LGTLean.Net.Leakage.Configurations
 import LGTLean.Net.SchriefferWolff.UnboundedOperator
+import LGTLean.Net.ProductFormula.Basic
 
 /-!
 # The expansion about an unbounded diagonal operator
@@ -411,7 +412,7 @@ theorem exists_effective (hΔ : 0 < Δ) (h : ∀ k, ω k ≠ c → Δ ≤ |ω k 
     SchriefferWolff.isSelfAdjoint_transformedPerturbation hp hL hκ hε hδ hV,
     hBn.trans (by gcongr), hBc, fun x y ↦ hgraph, fun z hz x ↦ ?_, ?_⟩
   · rw [Unitary.mem_iff, DirectRotation.star_exp hS]
-    exact ⟨DirectRotation.exp_neg_mul_exp _, DirectRotation.exp_mul_exp_neg _⟩
+    exact ⟨ProductFormula.exp_neg_mul_exp _, ProductFormula.exp_mul_exp_neg _⟩
   · rw [heig (hz.trans_le (by gcongr)), Submodule.starProjection_eq_self_iff]
     refine and_congr_right fun hx ↦ ?_
     set φ := NormedSpace.exp (SchriefferWolff.generatorSum P L V 1) x

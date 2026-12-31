@@ -38,9 +38,6 @@ namespace LGT.Ising.TwoCopies
 
 variable {G : Type*} [CommGroup G]
 
-private theorem sign_mul (x y : ℤˣ) : sgnR (x * y) = sgnR x * sgnR y := by
-  simp [sgnR]
-
 private theorem sign_neq {x y : ℤˣ} (h : x ≠ y) : sgnR x * sgnR y = -1 := by
   rcases Int.units_eq_one_or x with rfl | rfl <;>
     rcases Int.units_eq_one_or y with rfl | rfl <;> simp_all [sgnR]
@@ -57,7 +54,7 @@ private theorem sign_orthogonal {X : Type*} [CommGroup X] [Fintype X]
     let a (x : X) := sgnR (f x) * sgnR (g x)
     have hm : ∀ x, a (y * x) = -a x := by
       intro x
-      simp only [a, map_mul, sign_mul]
+      simp only [a, map_mul, sgnR_mul]
       rw [mul_mul_mul_comm, sign_neq hy]
       ring
     have hs := Equiv.sum_comp (Equiv.mulLeft y) a
@@ -134,7 +131,7 @@ private theorem flip_coeff {d : G} (hd : d * d = 1) (F : G → G → ℝ)
   congr 1
   · rw [← Equiv.sum_comp (Equiv.mulRight d) (fun x ↦ sgnR (χ x) * (b * F (x*d) (x*z))), mul_sum]
     refine sum_congr rfl fun x _ ↦ ?_
-    simp only [Equiv.coe_mulRight, map_mul, sign_mul, mul_assoc x d d, hd, mul_one]
+    simp only [Equiv.coe_mulRight, map_mul, sgnR_mul, mul_assoc x d d, hd, mul_one]
     rw [mul_right_comm x d z, mul_assoc x z d]
     ring
   · rw [mul_sum]
@@ -145,7 +142,7 @@ private theorem bond_coeff (F : G → G → ℝ) (χ ψ : G →* ℤˣ) (z : G) 
       (a + sgnR (ψ z) * b) * coeff F (χ * ψ) z := by
   rw [coeff, mul_sum]
   refine sum_congr rfl fun x _ ↦ ?_
-  simp only [map_mul, sign_mul, MonoidHom.mul_apply]
+  simp only [map_mul, sgnR_mul, MonoidHom.mul_apply]
   ring
 
 variable {I J : Type*} [Fintype I] [Fintype J]
@@ -327,7 +324,7 @@ private theorem coeff_symmetry {f g : G → ℝ} {w : G} {ε η : ℝ}
     conv_lhs => rw [coeff, ← Equiv.sum_comp (Equiv.mulRight w)]
     rw [coeff, mul_sum]
     refine sum_congr rfl fun x _ ↦ ?_
-    simp only [Equiv.coe_mulRight, F, map_mul, sign_mul, mul_right_comm x w z, hf, hg]
+    simp only [Equiv.coe_mulRight, F, map_mul, sgnR_mul, mul_right_comm x w z, hf, hg]
     ring
   by_cases hz : coeff F χ z = 0
   · change sgnR (χ w) * |coeff F χ z| = ε * η * |coeff F χ z|
@@ -356,7 +353,7 @@ private theorem modulus_symmetry {f g : G → ℝ} {w : G} {ε η : ℝ}
   rw [modulus, modulus, ← mul_div_assoc, mul_sum]
   congr 1
   refine sum_congr rfl fun χ _ ↦ ?_
-  rw [map_mul, sign_mul, hm, mul_assoc, coeff_symmetry hf hg]
+  rw [map_mul, sgnR_mul, hm, mul_assoc, coeff_symmetry hf hg]
   ring
 
 /-- **Transfer of symmetry sectors.** If the coefficients in the transformed

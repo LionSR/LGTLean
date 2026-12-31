@@ -50,7 +50,7 @@ theorem exists_finset_weight_le (h : IsThermalFamily u T β ψ lam p z) {t : ℝ
     have := min_le_left t 1
     linarith
   have h1 : ∀ k, HasSum (fun x ↦ ‖ψ k x‖ ^ 2) 1 := fun k ↦ by
-    have h2 := hasSum_norm_sq (ψ k)
+    have h2 := LGT.FluxTail.hasSum_norm_sq (ψ k)
     rwa [h.orthonormal.1 k, one_pow] at h2
   have h2 : ∀ k, ∃ F : Finset Z, 1 - s ≤ ∑ x ∈ F, ‖ψ k x‖ ^ 2 := fun k ↦
     ((h1 k).eventually (eventually_ge_nhds (by linarith : 1 - s < 1))).exists

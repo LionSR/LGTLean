@@ -5,6 +5,7 @@ Authors: LGTLean contributors
 -/
 import LGTLean.Examples.ClusterDuality.TwistedAlgebra
 import Mathlib.Algebra.BigOperators.Finsupp.Basic
+import QICLean.Algebra.Combinatorics.HypercubePhasePotential
 
 /-!
 # The self-dual stabilizers for the cluster `Z_j Z_{j+1} Z_{j+4}`: labels
@@ -61,7 +62,7 @@ lemma lin_pts (f : ℤ → List ℤ) (l : List ℤ) : lin f (pts l) = pts (l.fla
 lemma hom_ext_single {M : Type*} [AddCommMonoid M] {f g : Lat →+ M}
     (h : ∀ j, f (single j 1) = g (single j 1)) : f = g := by
   refine Finsupp.addHom_ext fun j x ↦ ?_
-  rcases LGT.StaggeredOnsager.eq_zero_or_one x with rfl | rfl
+  rcases Hypercube.zmod_two_eq_zero_or_one x with rfl | rfl
   · simp
   · exact h j
 
@@ -261,7 +262,7 @@ lemma quad_ext {f g : Lat → ZMod 4} {B : Lat → Lat → ZMod 4} (hB : B 0 0 =
   have hg0 : g 0 = 0 := by have := hg 0 0; rw [add_zero, hB] at this; simpa using this
   refine Finsupp.induction_linear (motive := fun a ↦ f a = g a) a (by rw [hf0, hg0])
     (fun a b ha hb ↦ by rw [hf, hg, ha, hb]) fun j x ↦ ?_
-  rcases LGT.StaggeredOnsager.eq_zero_or_one x with rfl | rfl
+  rcases Hypercube.zmod_two_eq_zero_or_one x with rfl | rfl
   · rw [single_zero, hf0, hg0]
   · exact h j
 
@@ -322,8 +323,8 @@ lemma unitExp_add (j : ℤ) (x y : ZMod 2) :
   have h := diag_aux _ (mod_six j)
   rw [unitExp_mod] at h
   change _ + dbl (diagCount j) = 0 at h
-  rcases LGT.StaggeredOnsager.eq_zero_or_one x with rfl | rfl <;>
-    rcases LGT.StaggeredOnsager.eq_zero_or_one y with rfl | rfl <;>
+  rcases Hypercube.zmod_two_eq_zero_or_one x with rfl | rfl <;>
+    rcases Hypercube.zmod_two_eq_zero_or_one y with rfl | rfl <;>
       simp [CharTwo.add_self_eq_zero, h]
 
 /-- **The phases** are a quadratic function with the pairing of the stabilizers. -/

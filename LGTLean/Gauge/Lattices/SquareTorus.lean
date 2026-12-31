@@ -54,4 +54,11 @@ theorem holonomy_squarePlaquette {L : ℕ} {G : Type*} [Group G]
         (g (v, true))⁻¹ := by
   simp [squarePlaquette, rectangularPlaquette, Lattice.Path.holonomy, mul_assoc]
 
+/-- The square torus has `2 L²` links. -/
+theorem card_squareTorus_links (L : ℕ) [NeZero L] :
+    (Fintype.card ((ZMod L × ZMod L) × Bool) : ℝ) = 2 * L ^ 2 := by
+  simp only [Fintype.card_prod, ZMod.card, Fintype.card_bool]
+  push_cast
+  ring
+
 end LGT

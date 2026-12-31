@@ -317,7 +317,7 @@ theorem norm_sq_restrictVector (Ω : ℓ²(E → ℤ, ℂ)) (M : ℕ) : ‖WithL
     exact ⟨fun e ↦ ⟨l e, Finset.mem_Icc.2 (abs_le.1 (hl e))⟩, Finset.mem_univ _, rfl⟩
 
 omit [Fintype E] [DecidableEq E] in
-theorem hasSum_norm_sq (Ω : ℓ²(E → ℤ, ℂ)) : HasSum (fun l ↦ ‖Ω l‖ ^ 2) (‖Ω‖ ^ 2) := by
+theorem LGT.FluxTail.hasSum_norm_sq (Ω : ℓ²(E → ℤ, ℂ)) : HasSum (fun l ↦ ‖Ω l‖ ^ 2) (‖Ω‖ ^ 2) := by
   have h := lp.hasSum_norm (p := 2) (by norm_num) Ω
   simpa using h
 
@@ -333,7 +333,7 @@ theorem tendsto_norm_restrictVector (Ω : ℓ²(E → ℤ, ℂ)) :
     refine ⟨Finset.univ.sup fun e ↦ (l e).natAbs, mem_window.2 fun e ↦ ?_⟩
     rw [Int.abs_eq_natAbs]
     exact_mod_cast Finset.le_sup (f := fun e ↦ (l e).natAbs) (Finset.mem_univ e)
-  have h4 := (Real.continuous_sqrt.tendsto _).comp ((hasSum_norm_sq Ω).comp h2)
+  have h4 := (Real.continuous_sqrt.tendsto _).comp ((LGT.FluxTail.hasSum_norm_sq Ω).comp h2)
   rw [Real.sqrt_sq (norm_nonneg _)] at h4
   refine h4.congr fun M ↦ ?_
   rw [Function.comp_apply, Function.comp_apply, ← norm_sq_restrictVector,
@@ -362,7 +362,7 @@ theorem eventually_regionEntropy_hamiltonianKS_le (hg : g ≠ 0) {k d : ℕ} (hk
   filter_upwards [h2.eventually_lt_const hε, h1.eventually_const_lt zero_lt_one] with M hM hpos
   have hn1 : ‖WithLp.toLp 2 (WithLp.ofLp (restrictVector
       (Finset.Icc (-(M : ℤ)) M) Ω))‖ ≤ 1 := by
-    have h := sum_le_hasSum (window E M) (fun _ _ ↦ sq_nonneg _) (hasSum_norm_sq Ω)
+    have h := sum_le_hasSum (window E M) (fun _ _ ↦ sq_nonneg _) (LGT.FluxTail.hasSum_norm_sq Ω)
     rw [hΩ.norm_eq_one, one_pow] at h
     rw [← sq_le_one_iff₀ hpos.le, norm_sq_restrictVector]
     exact h

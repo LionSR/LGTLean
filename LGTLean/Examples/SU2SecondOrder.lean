@@ -5,6 +5,7 @@ Authors: LGTLean contributors
 -/
 import LGTLean.Models.YangMills.SpecialUnitarySecondOrder
 import LGTLean.Gauge.Baryon
+import LGTLean.Realization.SpinRepresentative
 
 /-!
 # The second order of the hopping term for `SU(2)`: baryons hop
@@ -151,24 +152,6 @@ local notation "𝐃" => specialUnitaryHom (Fin 2)
 
 local notation "𝐄" => RepFunctions.integral μ (continuous_specialUnitaryHom (n := Fin 2))
 
-/-- The matrix `U†` of `SU(2)` in terms of `U`: `(U†)_{ab} = ± U_{b' a'}` with the other colours
-`a'`, `b'`. -/
-theorem coeffInv_two (a b : Fin 2) : coeffInv 𝐃 a b =
-    (if a = b then 1 else -1 : ℂ) • coeff 𝐃 (1 - b) (1 - a) := by
-  refine RepFunctions.ext fun g ↦ ?_
-  change (g⁻¹ : specialUnitaryGroup (Fin 2) ℂ).val a b = (if a = b then 1 else -1 : ℂ) *
-    g.val (1 - b) (1 - a)
-  have h1 : (g⁻¹ : specialUnitaryGroup (Fin 2) ℂ).val = g.val.adjugate := by
-    have h2 : g.val * g.val.adjugate = 1 := by
-      rw [mul_adjugate, (mem_specialUnitaryGroup_iff.1 g.property).2, one_smul]
-    have h3 : (g⁻¹ : specialUnitaryGroup (Fin 2) ℂ).val * g.val = 1 :=
-      congrArg Subtype.val (inv_mul_cancel g)
-    calc _ = (g⁻¹ : specialUnitaryGroup (Fin 2) ℂ).val * (g.val * g.val.adjugate) := by
-          rw [h2, mul_one]
-      _ = _ := by rw [← mul_assoc, h3, one_mul]
-  rw [h1, adjugate_fin_two]
-  fin_cases a <;> fin_cases b <;> simp
-
 /-- **The projection onto the state without flux for `SU(2)`.** -/
 theorem isFluxFreeTwo_constProj :
     (gaugeLink 𝐃).IsFluxFreeTwo (constProj μ (continuous_specialUnitaryHom (n := Fin 2))) := by
@@ -179,7 +162,7 @@ theorem isFluxFreeTwo_constProj :
     simpa using integral_coeff_mul_coeffInv μ le_rfl a b c d
   have h1 : ∀ a b, coeff 𝐃 a b = (if a = b then 1 else -1 : ℂ) • coeffInv 𝐃 (1 - b) (1 - a) :=
     fun a b ↦ by
-      rw [coeffInv_two, smul_smul]
+      rw [coeffInv_eq_adjugate, smul_smul]
       fin_cases a <;> fin_cases b <;> simp
   refine ⟨constProj_mul_self μ _, fun a b c d ↦ ?_, fun a b c d ↦ ?_, fun a b c d ↦ ?_,
     fun a b c d ↦ ?_⟩ <;>
@@ -187,7 +170,7 @@ theorem isFluxFreeTwo_constProj :
     rw [constProj_mul_lmul_mul_constProj]
   · rw [h1 c d, mul_smul_comm, map_smul, h0]
     fin_cases a <;> fin_cases b <;> fin_cases c <;> fin_cases d <;> simp [epsilonHalf]
-  · rw [coeffInv_two a b, smul_mul_assoc, map_smul, h0]
+  · rw [coeffInv_eq_adjugate a b, smul_mul_assoc, map_smul, h0]
     fin_cases a <;> fin_cases b <;> fin_cases c <;> fin_cases d <;> simp [epsilonHalf]
   · rw [h0, ite_smul, zero_smul]
   · rw [mul_comm, h0, ite_smul, zero_smul]

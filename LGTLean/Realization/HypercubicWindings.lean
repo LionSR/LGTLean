@@ -6,6 +6,7 @@ Authors: LGTLean contributors
 import LGTLean.Gauge.Lattices.HypercubicTorus
 import LGTLean.Realization.GroupElementGauge
 import Mathlib.GroupTheory.NoncommPiCoprod
+import LGTLean.Gauge.Lattices.HypercubicTorusConnected
 
 /-!
 # Flat configurations and windings on the hypercubic torus
@@ -398,29 +399,6 @@ theorem holonomy_linePath (g : (Fin d → ZMod L) × Fin d → G) (μ : Fin d) (
 theorem holonomy_coordinateLoop (g : (Fin d → ZMod L) × Fin d → G) (μ : Fin d) :
     (coordinateLoop μ).holonomy g = hypercubicWinding g μ := by
   simp [coordinateLoop, holonomy_linePath, hypercubicWinding]
-
-/-- **The hypercubic torus is connected.** -/
-theorem hypercubicTorus_connected [NeZero L] (x y : Fin d → ZMod L) :
-    Nonempty ((hypercubicTorus L d).Path x y) := by
-  have h₁ (x : Fin d → ZMod L) (μ : Fin d) (n : ℕ) :
-      Nonempty ((hypercubicTorus L d).Path x (x + Pi.single μ (n : ZMod L))) := by
-    induction n with
-    | zero => exact ⟨(Lattice.Path.nil x).cast rfl (by simp)⟩
-    | succ n ih =>
-      obtain ⟨p⟩ := ih
-      exact ⟨(p.append (.forward (Λ := hypercubicTorus L d) (x + Pi.single μ (n : ZMod L), μ)
-        (.nil _))).cast rfl (by rw [single_natCast_succ, ← add_assoc])⟩
-  have h₂ (z : Fin d → ZMod L) (s : Finset (Fin d)) :
-      Nonempty ((hypercubicTorus L d).Path x (x + ∑ μ ∈ s, Pi.single μ (z μ))) := by
-    induction s using Finset.cons_induction with
-    | empty => exact ⟨(Lattice.Path.nil x).cast rfl (by simp)⟩
-    | cons μ s hμ ih =>
-      obtain ⟨p⟩ := ih
-      obtain ⟨q⟩ := h₁ (x + ∑ μ ∈ s, Pi.single μ (z μ)) μ (z μ).val
-      exact ⟨(p.append q).cast rfl (by
-        rw [Finset.sum_cons, ZMod.natCast_zmod_val, add_assoc, add_comm (Finset.sum _ _)])⟩
-  obtain ⟨p⟩ := h₂ (y - x) Finset.univ
-  exact ⟨p.cast rfl (by rw [Finset.univ_sum_single, add_sub_cancel])⟩
 
 /-- **The plaquettes and the `d` coordinate cycles determine the holonomies** of a configuration
 of an abelian group around all closed paths: two flat configurations with the same windings have

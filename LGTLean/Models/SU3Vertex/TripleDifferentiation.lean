@@ -72,17 +72,10 @@ end TriplePower
 def cofactorTrace (s : Bool) (I : Fin 3) (p : Fock) : Fock :=
   ∑ c, pderiv (s, I, c) (triple s) * pderiv (!s, I, c) p
 
-theorem trace_species (s : Bool) (I : Fin 3) (p : Fock) :
-    trace I p = ∑ c, pderiv (s, I, c) (pderiv (!s, I, c) p) := by
-  cases s
-  · exact trace_apply _ _
-  · rw [trace_apply]
-    exact Finset.sum_congr rfl fun _ _ ↦ pderiv_comm _ _ _
-
 theorem TriplePower.trace {s : Bool} {j d : ℕ} {x : ℕ → Fock} {a : Fock}
     (hx : TriplePower s j d x a) (I : Fin 3) :
     TriplePower s (j + 1) (d + 1) (fun t ↦ SU3Vertex.trace I (x t)) (cofactorTrace s I a) := by
-  simp only [trace_species s, cofactorTrace]
+  simp only [trace_eq_sum s, cofactorTrace]
   exact TriplePower.sum _ fun c ↦ (hx.other I c).active I c
 
 end LGT.SU3Vertex

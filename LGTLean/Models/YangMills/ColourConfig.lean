@@ -49,20 +49,6 @@ theorem commute_cut_of_apply_ne_zero {Z : Type*} {U : ℓ²(Z, ℂ) →L[ℂ] �
         map_zero]
       rfl
 
-/-- A value of `T ψ` that is not zero comes from a configuration in `ψ`. -/
-theorem exists_ne_zero_of_apply_ne_zero {Z : Type*} {T : ℓ²(Z, ℂ) →L[ℂ] ℓ²(Z, ℂ)} {ψ : ℓ²(Z, ℂ)}
-    {x : Z} (h : T ψ x ≠ 0) : ∃ y, ψ y ≠ 0 ∧ T (ketL2 y) x ≠ 0 := by
-  by_contra! h0
-  have h1 := ((hasSum_smul_ketL2 ψ).mapL T).mapL (lp.evalCLM ℂ (fun _ : Z ↦ ℂ) 2 x)
-  have h2 : HasSum (fun y ↦ (lp.evalCLM ℂ (fun _ : Z ↦ ℂ) 2 x) (T (ψ y • ketL2 y))) (0 : ℂ) := by
-    refine hasSum_zero.congr_fun fun y ↦ ?_
-    rw [map_smul, map_smul]
-    change ψ y * T (ketL2 y) x = 0
-    by_cases hy : ψ y = 0
-    · rw [hy, zero_mul]
-    · rw [h0 y hy, mul_zero]
-  exact h (h1.unique h2)
-
 namespace YangMills
 
 namespace MatterSites

@@ -5,6 +5,7 @@ Authors: LGTLean contributors
 -/
 import LGTLean.Gauge.SignForm
 import LGTLean.Models.FluxMatter.GroundState
+import LGTLean.Gauge.LocalParitySign
 
 /-!
 # Local signs for `U(1)` gauge theory with fermions
@@ -95,10 +96,6 @@ def touching (k : P ⊕ E) : Finset E :=
 
 variable {Λ plaq}
 
-/-- Powers of `-1` depend on the parity of the exponent. -/
-private theorem neg_one_zpow_congr {a b : ℤ} (h : Even (a - b)) : (-1 : ℂ) ^ a = (-1) ^ b := by
-  rw [← sub_add_cancel a b, zpow_add₀ (by norm_num), h.neg_one_zpow, one_mul]
-
 private theorem norm_neg_one_zpow (a : ℤ) : ‖(-1 : ℂ) ^ a‖ = 1 := by
   rw [norm_zpow, norm_neg, norm_one, one_zpow]
 
@@ -135,7 +132,7 @@ theorem hopSign_eq_zpow {x y : V} (hxy : x ≠ y) {occ : V → Bool} (hy : occ y
     simp only [h1, sum_sub_distrib, sum_add_distrib, sum_ite_eq', mem_filter, mem_univ, true_and,
       lt_self_iff_false, ite_false, add_zero]
   rw [hopSign, paritySign_eq_zpow, paritySign_eq_zpow, h2, ← zpow_add₀ (by norm_num)]
-  refine neg_one_zpow_congr ⟨-if y < x then 1 else 0, ?_⟩
+  refine Lattice.neg_one_zpow_congr ⟨-if y < x then 1 else 0, ?_⟩
   ring
 
 omit [DecidableEq E] [Fintype E] in
@@ -161,7 +158,7 @@ theorem chargeSign_swapOcc (q : V → ℤ) {x y : V} (hxy : x ≠ y) {occ : V �
     simp only [h1, sub_mul, add_mul, ite_mul, one_mul, zero_mul, sum_sub_distrib, sum_add_distrib,
       sum_ite_eq', mem_univ, ite_true]
   rw [chargeSign, chargeSign, h2, ← zpow_add₀ (by norm_num)]
-  refine neg_one_zpow_congr ⟨-∑ w with w < x, q w, ?_⟩
+  refine Lattice.neg_one_zpow_congr ⟨-∑ w with w < x, q w, ?_⟩
   ring
 
 /-- **The signs of the fermions become local**: for every order of the links the signs
@@ -184,7 +181,7 @@ theorem isFluxSign (hΛ : ∀ e, Λ.src e ≠ Λ.dst e) (s q : V → ℤ) {r : E
         fluxSign Λ r (c.2 + (plaq p).2.flow) := by
       rw [fluxSign, fluxSign, localSign, ← zpow_add₀ (by norm_num)]
       simp only [fluxChange, Sum.elim_inl]
-      refine neg_one_zpow_congr ⟨-(a + Λ.signForm r (plaq p).2.flow +
+      refine Lattice.neg_one_zpow_congr ⟨-(a + Λ.signForm r (plaq p).2.flow +
         Λ.signShift r (plaq p).2.flow c.2), ?_⟩
       linear_combination -ha
     dsimp only
@@ -203,7 +200,7 @@ theorem isFluxSign (hΛ : ∀ e, Λ.src e ≠ Λ.dst e) (s q : V → ℤ) {r : E
       rw [hopSign_eq_zpow (hΛ e).symm h1 h2, fluxSign, fluxSign, localSign,
         ← zpow_add₀ (by norm_num), ← zpow_add₀ (by norm_num), ← zpow_add₀ (by norm_num), h3, h3]
       simp only [fluxChange, Sum.elim_inr]
-      refine neg_one_zpow_congr ⟨(∑ w with w < Λ.src e, Λ.divergence c.2 w) -
+      refine Lattice.neg_one_zpow_congr ⟨(∑ w with w < Λ.src e, Λ.divergence c.2 w) -
         (a + Λ.signForm r (Pi.single e (-1)) + Λ.signShift r (Pi.single e (-1)) c.2), ?_⟩
       linear_combination -ha
     dsimp only

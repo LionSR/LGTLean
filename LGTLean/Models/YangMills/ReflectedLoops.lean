@@ -68,7 +68,7 @@ theorem prod_fockMatrix_filledRight [Fintype VT] (hdet : ∀ g, (D g).det = 1) (
   rw [fockMatrix_apply, filledRight]
   rcases R.vert.symm v with w | w
   · simp only [Sum.elim_inl]
-    rw [show basis n ∅ = 1 from basis_empty, secondQ_vacuum, ← basis_empty,
+    rw [show basis n ∅ = 1 from basis_empty, secondQ_apply_one, ← basis_empty,
       Module.Basis.repr_self, Finsupp.single_eq_same]
   · simp only [Sum.elim_inr]
     rw [secondQ_basis_univ, hdet, one_smul, Module.Basis.repr_self, Finsupp.single_eq_same]
@@ -80,11 +80,6 @@ end Occupation
 section Kernel
 
 set_option synthInstance.maxSize 1024
-
-private theorem kron_sum' {ι X Y : Type*} (s : Finset ι) (f : ι → Matrix X X ℂ)
-    (B : Matrix Y Y ℂ) : B ⊗ₖ (∑ i ∈ s, f i) = ∑ i ∈ s, B ⊗ₖ f i := by
-  ext x y
-  simp only [kroneckerMap_apply, Matrix.sum_apply, Finset.mul_sum]
 
 private theorem kron_neg {X Y : Type*} (B : Matrix Y Y ℂ) (A : Matrix X X ℂ) :
     -(B ⊗ₖ A) = B ⊗ₖ (-A) := by
@@ -99,7 +94,8 @@ private theorem kronecker_conjMatrix_sum {m X : Type*} [Fintype m] (c : m → �
     star_sum, star_mul', Finset.sum_mul_sum]
   exact Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ by ring
 
-private theorem exp_one_kronecker {X Y : Type*} [Fintype X] [DecidableEq X] [Fintype Y]
+/-- The exponential of `1 ⊗ A` is `1 ⊗ exp A`. -/
+theorem exp_one_kronecker {X Y : Type*} [Fintype X] [DecidableEq X] [Fintype Y]
     [DecidableEq Y] (A : Matrix Y Y ℂ) :
     NormedSpace.exp ((1 : Matrix X X ℂ) ⊗ₖ A) = 1 ⊗ₖ NormedSpace.exp A := by
   have h := Matrix.exp_kronecker_sum (0 : Matrix X X ℂ) A
@@ -264,7 +260,7 @@ theorem sum_trace_loopGauge_nonneg {rk : VT → ℕ} (hrk : R.IsAdapted rk)
   have hexp : ∑ e, linkEnergy b ev r T VT n e (a e) + ∑ e, linkHop b ev r rk (Λ.src e) (Λ.dst e) e
       ((0 : ET → ℂ) e) + (β : ℂ) • ((1 : Matrix (VT → Finset n) (VT → Finset n) ℂ) ⊗ₖ W) =
       (1 : Matrix (VT → Finset n) (VT → Finset n) ℂ) ⊗ₖ (loopEnergy b ev r T a + (β : ℂ) • W) := by
-    rw [kronecker_add, kronecker_smul, loopEnergy, kron_sum']
+    rw [kronecker_add, kronecker_smul, loopEnergy, kronecker_sum]
     simp only [linkHop, Pi.zero_apply, star_zero, zero_smul, add_zero, Finset.sum_const_zero,
       kronecker_smul]
     rfl

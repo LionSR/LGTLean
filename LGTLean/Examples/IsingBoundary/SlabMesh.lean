@@ -59,7 +59,7 @@ private theorem mesh_constants (ha : 0 < a) (hb : 0 < b) :
   have hp' : τ < 1 := Real.tanh_lt_one _
   have hx : a / n ≤ 1 := (div_le_one hn).mpr (by linarith)
   have hy : a / n ≤ 2 * τ := by
-    have hu := (div_le_iff₀ (by positivity)).mp (div_one_add_le_tanh
+    have hu := (div_le_iff₀ (by positivity)).mp (CubicCells.div_le_tanh
       (by positivity : 0 ≤ a / n))
     change a / n ≤ τ * (1 + a / n) at hu
     linarith only [hu,mul_le_mul_of_nonneg_left hx hp.le]

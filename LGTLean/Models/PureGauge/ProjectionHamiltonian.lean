@@ -218,7 +218,7 @@ theorem waveEquiv_projectionHamiltonian (a b : ℝ) (ψ : PureState ℂ G V E) :
 theorem isSymmetric_linkAverage (e : E) : (linkAverage (G := G) e).IsSymmetric := fun f f' ↦ by
   simp only [PiLp.inner_apply, linkAverage_apply, RCLike.inner_apply, map_mul, map_inv₀,
     map_natCast, map_sum, mul_sum, sum_mul]
-  rw [LinkPotential.sum_update e fun g g' ↦ f' g *
+  rw [VariableRates.sum_update e fun g g' ↦ f' g *
     ((Fintype.card G : ℂ)⁻¹ * (starRingEnd ℂ) (f g'))]
   refine sum_congr rfl fun g _ ↦ sum_congr rfl fun h _ ↦ ?_
   ring
@@ -268,7 +268,7 @@ theorem norm_sq_linkAverage_flatPart_le {x : V} (ℓ : Λ.Path x x) (e : E)
       simpa using sum_nonneg fun (h : G) _ ↦ sq_nonneg ‖f (Function.update g e h)‖
   rw [EuclideanSpace.norm_sq_eq (𝕜 := ℂ), EuclideanSpace.norm_sq_eq (𝕜 := ℂ)]
   refine (sum_le_sum fun g _ ↦ h1 g).trans (le_of_eq ?_)
-  rw [← mul_sum, LinkPotential.sum_update e fun _ g' ↦ ‖f g'‖ ^ 2]
+  rw [← mul_sum, VariableRates.sum_update e fun _ g' ↦ ‖f g'‖ ^ 2]
   simp only [sum_const, card_univ, nsmul_eq_mul, ← mul_sum]
   field_simp
   rfl

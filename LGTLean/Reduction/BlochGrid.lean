@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Reduction.BlochLimit
+import Mathlib.Algebra.CharP.Basic
 
 /-!
 # Sampling a dispersive energy on the torus
@@ -52,11 +53,6 @@ theorem gridCharacter_phase (L : ℕ) [NeZero L] (n : Fin D → ℕ) (μ : Fin D
   push_cast
   ring
 
-omit [NeZero L] in
-private theorem eq_of_natCast_eq {m n : ℕ} (hm : m < L) (hn : n < L)
-    (h : (m : ZMod L) = n) : m = n := by
-  simpa only [ZMod.val_natCast_of_lt hm, ZMod.val_natCast_of_lt hn] using congrArg ZMod.val h
-
 private def faceIndex {R : ℕ} (p : Fin D → Fin R) : Fin (D + 1) → ℕ :=
   Fin.cons 0 (fun i ↦ (p i).val)
 
@@ -78,11 +74,12 @@ private theorem gridCharacter_injective {R S : ℕ}
     have hi := he i.succ
     rw [hh] at hi
     apply Fin.ext
-    apply eq_of_natCast_eq ((p i).isLt.trans_le hR) ((p' i).isLt.trans_le hR)
+    apply CharP.natCast_injOn_Iio (ZMod _) _ ((p i).isLt.trans_le hR) ((p' i).isLt.trans_le hR)
     simpa [faceIndex] using add_right_cancel hi
   subst p'
   have heq : q p + b.val = q p + b'.val :=
-    eq_of_natCast_eq (by have := hq p; omega) (by have := hq p; omega) hh
+    CharP.natCast_injOn_Iio (ZMod _) _ (Set.mem_Iio.2 (by have := hq p; omega))
+          (Set.mem_Iio.2 (by have := hq p; omega)) hh
   exact Prod.ext rfl (Fin.ext (Nat.add_left_cancel heq))
 
 section Diagonal

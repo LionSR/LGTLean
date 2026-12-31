@@ -41,7 +41,7 @@ variable {N : ℕ} [MeasurableSpace (specialUnitaryGroup (Fin N) ℂ)]
     {ι' : Type*} [Fintype ι']
     {T : ι' → lieAlgebra (specialUnitaryHom (Fin N))} {κ : Type*}
     {b : Module.Basis κ ℂ (Space (specialUnitaryHom (Fin N)))} {ev : κ → ℝ} {o : κ}
-    {hb : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup
+    {hb : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem
       T b ev o (fundamentalCasimir (Fin N))}
     {a x K g : ℝ} {m : ℕ}
     {Ψ : Fin (m + 1) → ConfigL2 ((Fin D → ZMod L) × Fin D) κ} {E : Fin (m + 1) → ℝ}
@@ -103,7 +103,7 @@ theorem exists_glueball_windows {N : ℕ} (hN : 3 ≤ N)
     {D : ℕ} (hD : 2 ≤ D) :
     ∃ (b : Module.Basis (Σ J, d J × d J) ℂ (Space (specialUnitaryHom (Fin N)))) (C : ι → ℝ)
       (o : Σ J, d J × d J) (hb : IsLinkBasis μ continuous_specialUnitaryHom
-        specialUnitaryHom_mem_unitaryGroup T b (fun k ↦ C k.1) o (fundamentalCasimir (Fin N))),
+        specialUnitaryHom_mem T b (fun k ↦ C k.1) o (fundamentalCasimir (Fin N))),
       IsIrrepBasis R b ∧ ∃ x₀ K g V : ℝ, 0 < x₀ ∧ 0 < K ∧ 0 < g ∧ 0 < V ∧
         ∀ {a x : ℝ}, 0 < a → x ≠ 0 → |x| ≤ x₀ * a →
           ∀ (L : ℕ) [NeZero L], 5 ≤ L → ∃ (m : ℕ)

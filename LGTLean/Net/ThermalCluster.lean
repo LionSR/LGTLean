@@ -6,6 +6,7 @@ Authors: LGTLean contributors
 import QICLean.Algebra.Combinatorics.ConnectedSetCount
 import QICLean.Analysis.ClusterExpansion.Temperature
 import QICLean.Entropy.Relative.LiebTraceExponential
+import QICLean.Algebra.Word.OrderedProduct
 
 /-!
 # The cluster expansion of a Gibbs state with energies of the sites that are not bounded
@@ -53,17 +54,6 @@ open scoped Matrix.Norms.L2Operator ComplexOrder
 noncomputable section
 
 namespace ClusterExpansion
-
-private theorem prod_ofFn_smul {𝕜 R : Type*} [CommSemiring 𝕜] [Semiring R] [Algebra 𝕜 R]
-    {N : ℕ} (c : Fin N → 𝕜) (A : Fin N → R) :
-    (List.ofFn fun n : Fin N ↦ c n • A n).prod =
-      (∏ n : Fin N, c n) • (List.ofFn A).prod := by
-  induction N with
-  | zero => simp
-  | succ N ih =>
-      rw [List.ofFn_succ, List.prod_cons, ih (fun n ↦ c n.succ) (fun n ↦ A n.succ),
-        smul_mul_smul_comm, Fin.prod_univ_succ, List.ofFn_succ, List.prod_cons]
-
 
 variable {ι κ : Type*} [Fintype ι] [DecidableEq ι] [Fintype κ] [DecidableEq κ]
   (G : SimpleGraph κ) [DecidableRel G.Adj] (large : Finset κ → Prop)
@@ -154,7 +144,7 @@ theorem norm_trace_mul_exp_sub_truncatedGibbs_pow_le {H : Matrix ι ι ℂ} (hHe
     intro w hw
     have hwA : ∀ j, w j ∈ 𝒜 := Fintype.mem_piFinset.1 hw
     simp only [hterm_def]
-    rw [prod_ofFn_smul, Matrix.mul_smul, trace_smul, norm_smul, norm_prod]
+    rw [List.prod_ofFn_smul, Matrix.mul_smul, trace_smul, norm_smul, norm_prod]
     simp only [norm_pow, norm_neg, norm_one, one_pow, prod_const_one, one_mul]
     refine (norm_trace_mul_list_prod_clusterPart_le_pow hHerm hn
       (B := fun j ↦ (w j).biUnion (boundary G)) (C := fun j ↦ (w j).biUnion id)

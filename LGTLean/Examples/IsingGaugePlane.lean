@@ -5,6 +5,7 @@ Authors: LGTLean contributors
 -/
 import LGTLean.Examples.IsingGaugeDualEnergies
 import LGTLean.Examples.SeamBox
+import Mathlib.Algebra.CharP.Two
 
 /-!
 # The `ℤ₂` gauge theory in two dimensions as an Ising model in space and time
@@ -292,7 +293,7 @@ theorem linkBoundary_straight (x : Fin 2 → ZMod L) (μ : Fin 2) {r : ℕ} (hr 
       simp [straight]
     rw [h1, Nat.cast_zero, Pi.single_zero, add_zero, pairCharge]
     funext v
-    rw [Pi.add_apply, zmod_two_add_self]
+    rw [Pi.add_apply, CharTwo.add_self_eq_zero]
     simp [linkBoundary]
   | succ r ih =>
     rw [straight_succ x μ hr, linkBoundary_add, ih (by omega), linkBoundary_single]

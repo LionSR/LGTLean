@@ -345,24 +345,6 @@ theorem expectation_fockSymmetry (T : OpFamily (E ⊕ V) (κ × Finset n))
 omit hU hb hUl htr [Fintype V] [Fintype E] [Fintype n] [LinearOrder n] [Nonempty n]
   [TopologicalSpace G] [CompactSpace G] [MeasurableSpace G]
   [BorelSpace G] [IsTopologicalGroup G] in
-/-- The sites of a transformed coupling. -/
-theorem fermionSites_symm (h : MatterLattice.IsLatticeSymmetry Λ plaq σV σE σP) (i : P ⊕ E) :
-    fermionSites (Λ := Λ) plaq (Equiv.sumCongr σP σE i) =
-      (fermionSites plaq i).map (MatterLattice.siteEquiv σV σE).toEmbedding := by
-  rcases i with p | e
-  · ext c
-    change c ∈ (plaq (σP p)).2.links.map _ ↔ c ∈ ((plaq p).2.links.map _).map _
-    simp only [Finset.mem_map, Lattice.Path.links_eq_toFinset_linkList, List.mem_toFinset,
-      Lattice.Path.linkList, h.steps, List.mem_map]
-    constructor
-    · rintro ⟨e, ⟨_, ⟨s₀, hs₀, rfl⟩, rfl⟩, rfl⟩
-      exact ⟨.inl s₀.1, ⟨s₀.1, ⟨s₀, hs₀, rfl⟩, rfl⟩, rfl⟩
-    · rintro ⟨_, ⟨e, ⟨s₀, hs₀, rfl⟩, rfl⟩, rfl⟩
-      exact ⟨σE s₀.1, ⟨_, ⟨s₀, hs₀, rfl⟩, rfl⟩, rfl⟩
-  · change hopSites Λ (σE e) = (hopSites Λ e).map _
-    rw [hopSites, hopSites, h.src, h.dst, Finset.map_insert, Finset.map_insert,
-      Finset.map_singleton]
-    rfl
 
 omit [Nonempty n] [TopologicalSpace G] [CompactSpace G] [MeasurableSpace G] [BorelSpace G]
   [IsTopologicalGroup G] hb htr in
@@ -394,7 +376,7 @@ theorem conjFamily_couplingFamily [Fintype P]
   refine Finset.sum_congr rfl fun i _ ↦ ?_
   have h1 : fermionSites (Λ := Λ) plaq (Equiv.sumCongr σP σE i) = X ↔
       fermionSites plaq i = X.map (MatterLattice.siteEquiv σV σE).symm.toEmbedding := by
-    rw [fermionSites_symm h]
+    rw [h.fermionSites_sumCongr]
     constructor
     · rintro rfl; rw [map_symm_perm]
     · intro h2; rw [h2, map_perm_symm]

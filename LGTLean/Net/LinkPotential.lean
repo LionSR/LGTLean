@@ -26,10 +26,6 @@ variable {G E : Type*} [Fintype G] [Fintype E] [DecidableEq E]
 
 export VariableRates (swapLink mean)
 
-theorem sum_update {M : Type*} [AddCommMonoid M] (e : E) (F : (E → G) → (E → G) → M) :
-    ∑ g, ∑ h : G, F g (update g e h) = ∑ g, ∑ h : G, F (update g e h) g :=
-  VariableRates.sum_update e F
-
 /-- The operator `a Σ_e P_e + U`, specialized from `LGT.VariableRates.op`. -/
 abbrev op (a : ℝ) (U : (E → G) → ℝ) (f : (E → G) → ℝ) (h : E → G) : ℝ :=
   VariableRates.op (fun _ ↦ a) U f h

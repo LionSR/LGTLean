@@ -408,7 +408,7 @@ the holes.
 The condition is sufficient and not sharp. -/
 theorem exists_groundVector_fermionicNetwork_specialUnitary (hT : IsColourBasis T) :
     ∃ (κ : Type) (b : Module.Basis κ ℂ (Space (specialUnitaryHom n))) (ev : κ → ℝ) (o : κ)
-      (_ : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup T b ev o
+      (_ : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem T b ev o
         (fundamentalCasimir n)),
       ∀ {V E P : Type*} [Fintype V] [DecidableEq V] [Nonempty V] [Fintype E] [DecidableEq E]
         [Fintype P] {Λ : Lattice V E} {plaq : P → Σ x : V, Λ.Path x x} {d : ℕ} {g t₀ M₀ lam : ℝ}
@@ -429,7 +429,7 @@ theorem exists_groundVector_fermionicNetwork_specialUnitary (hT : IsColourBasis 
   classical
   have hF : 0 < fundamentalCasimir n := fundamentalCasimir_pos
   obtain ⟨κ, b, ev, o, f, hb, hf⟩ := exists_isLinkBasis_degree μ
-    continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup hT
+    continuous_specialUnitaryHom specialUnitaryHom_mem hT
     (hasLinkGap_specialUnitary hT)
   have hz : (0 : ℝ) < 1 / ((2 * Fintype.card n ^ 2 : ℕ) + 2) := by positivity
   have hz1 : (1 : ℝ) / ((2 * Fintype.card n ^ 2 : ℕ) + 2) ≤ 1 := by
@@ -471,7 +471,7 @@ theorem exists_groundVector_fermionicNetwork_specialUnitary (hT : IsColourBasis 
     ring
   simp only [fermionNetworkExponent, hbase]
   refine hb.exists_groundVector_fermionicNetwork (μ₀ := ∅) hT hF
-    (isFermionMatter_hole specialUnitaryHom_mem_unitaryGroup m) hf.unitary hf.vacuum
+    (isFermionMatter_hole specialUnitaryHom_mem m) hf.unitary hf.vacuum
     hp h4 hd1 hd (lt_min hM₀ (mul_pos hg2 hF)) (fun _ ↦ min_le_right _ _) (min_le_right _ _)
     (fun v ↦ by rw [Finset.card_empty, Nat.cast_zero, mul_zero]) (fun v s hs ↦ ?_)
     (fun v g ↦ hmass v g) (fun v g ↦ ?_)
@@ -537,7 +537,7 @@ most `4 (1 + 2 ((D + 1) L^D / ε)^w)`, `w = log (256 e⁹ D² 256^N (N² + 1)⁴
 the volume over the accuracy, with an exponent that does not depend on `L`. -/
 theorem exists_groundVector_fermionicNetwork_hypercubic (hT : IsColourBasis T) :
     ∃ (κ : Type) (b : Module.Basis κ ℂ (Space (specialUnitaryHom n))) (ev : κ → ℝ) (o : κ)
-      (_ : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup T b ev o
+      (_ : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem T b ev o
         (fundamentalCasimir n)),
       ∀ {D : ℕ} {g t₀ M₀ lam : ℝ}, 2 ≤ D → g ≠ 0 → 0 < M₀ → 1 < lam →
         92160 * Real.exp 1 * (D : ℝ) ^ 4 * (Fintype.card n : ℝ) ^ 2 * max (1 / (2 * g ^ 2)) t₀ *

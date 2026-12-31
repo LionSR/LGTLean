@@ -48,11 +48,6 @@ theorem hasDerivAt_step (a : ℝ) (U f : (E → G) → ℝ) (h : E → G) :
     HasDerivAt (fun s ↦ step a U s f h) (op a U f h) 0 :=
   VariableRates.hasDerivAt_step (fun _ ↦ a) U f h
 
-/-- A function with a positive derivative at a zero is positive after it. -/
-theorem eventually_pos {f : ℝ → ℝ} {d : ℝ} (hf : HasDerivAt f d 0) (h0 : f 0 = 0) (hd : 0 < d) :
-    ∀ᶠ s in 𝓝[>] 0, 0 < f s :=
-  VariableRates.eventually_pos hf h0 hd
-
 /-- **Short steps act on the positive eigenvector nearly as exponentials.** -/
 theorem eventually_step {a l ε : ℝ} {U φ : (E → G) → ℝ} (hφ : IsTop a U l φ) (hε : 0 < ε) :
     ∀ᶠ s in 𝓝[>] (0 : ℝ), ∀ h, Real.exp (s * (l - ε)) * φ h ≤ step a U s φ h ∧

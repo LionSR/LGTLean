@@ -257,7 +257,7 @@ theorem exists_algebraEntropy_le_specialUnitary {n : Type*} [Fintype n] [Decidab
     (hTh : ∀ c, (T c).val.IsHermitian) {g : ℝ}
     (hg : 20 * Fintype.card n ≤ g ^ 4 * fundamentalCasimir n) :
     ∃ (κ : Type) (b : Module.Basis κ ℂ (Space (specialUnitaryHom n))) (ev : κ → ℝ) (o : κ)
-      (hb : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup T b ev o
+      (hb : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem T b ev o
         (fundamentalCasimir n)) (C : ℝ), 0 ≤ C ∧
       ∀ L : ℕ, ∃ (Ω : ConfigL2 (Link L) κ) (E₀ : ℝ), ‖Ω‖ = 1 ∧
         (∀ v h, vertexGaugeL2 b (squareLinks L) v h Ω = Ω) ∧

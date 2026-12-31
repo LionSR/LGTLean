@@ -587,7 +587,7 @@ theorem exp_generatorSum_conj :
   have h := mem_graph_innerDerivation.mp
     (exp_generatorSum_mem_graph hp hL hκ' hε (isClosedDerivation_inner H₀))
   rw [Ring.lie_def, sub_eq_sub_iff_add_eq_add] at h
-  rw [mul_add, add_comm (_ * H₀), ← h, ← add_mul, mul_assoc, DirectRotation.exp_mul_exp_neg,
+  rw [mul_add, add_comm (_ * H₀), ← h, ← add_mul, mul_assoc, ProductFormula.exp_mul_exp_neg,
     mul_one]
 
 include hH hV
@@ -621,8 +621,8 @@ theorem exp_generatorSum_conj_perturbedProj :
   have hg2 : HasSpectralGap T (nearSpectrum H₀ s (Δ / 2)) (Δ / 4) :=
     (hs.of_norm_sub_le hH (by linarith) (by linarith)).mono (by linarith)
   rw [perturbedProj, ← h6]
-  refine spectralProj_conj hb hT (DirectRotation.exp_mul_exp_neg S) ?_ hg1 hg2 (by linarith)
-  rw [← hconj, mul_assoc _ (NormedSpace.exp (-S)), DirectRotation.exp_neg_mul_exp, mul_one]
+  refine spectralProj_conj hb hT (ProductFormula.exp_mul_exp_neg S) ?_ hg1 hg2 (by linarith)
+  rw [← hconj, mul_assoc _ (NormedSpace.exp (-S)), ProductFormula.exp_neg_mul_exp, mul_one]
 
 omit hV hL in
 theorem isStarProjection_perturbedProj : IsStarProjection (perturbedProj H₀ V s Δ ε) := by

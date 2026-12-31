@@ -323,10 +323,6 @@ theorem rotLeg_mul_legBlock {η : ℂ} (hη : η ^ 4 = -1) (t x z : ℂ) (p q : 
     simp [rotLeg, rotLabel, legBlock, ε, Matrix.mul_apply, Fin.sum_univ_two, h1, h1', h2, h3,
       h4, hη0]
 
-private theorem ε_mul_conjTranspose_self : εᴴ * ε = 1 := by
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [ε, Matrix.mul_apply, Fin.sum_univ_two]
-
 private theorem ε_mul_ε_mul_transpose : ε * ε * εᵀ = ε := by
   ext i j
   fin_cases i <;> fin_cases j <;> simp [ε, Matrix.mul_apply, Fin.sum_univ_two]
@@ -375,9 +371,9 @@ theorem isSymmetry_sourceState_rotation {φ : Λ.Iso Λ'} (hrev : ∀ e, φ.rev 
     · change (η • (1 : Matrix (Fin 2) (Fin 2) ℂ))ᴴ * (η • 1) = 1
       rw [conjTranspose_smul, conjTranspose_one, smul_mul_smul_comm, Matrix.one_mul,
         star_mul_self_of_pow_four hη, one_smul]
-    · exact ε_mul_conjTranspose_self
+    · exact SU2Half.ε_conjTranspose_mul
     · simp [rotLeg]
-    · exact ε_mul_conjTranspose_self
+    · exact SU2Half.ε_conjTranspose_mul
     · simp [rotLeg]
   · rintro (i | i | i)
     · rfl

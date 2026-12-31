@@ -52,7 +52,7 @@ variable [MeasurableSpace (specialUnitaryGroup (Fin 2) ℂ)]
   [IsProbabilityMeasure μ] {ι' : Type*} [Fintype ι'] [DecidableEq ι']
   {T : ι' → lieAlgebra (specialUnitaryHom (Fin 2))} {κ 𝔼 : Type*}
   {b : Module.Basis κ ℂ (Space (specialUnitaryHom (Fin 2)))} {ev : κ → ℝ} {o : κ} {c : ℝ}
-  (hb : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup T b ev o c)
+  (hb : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem T b ev o c)
 
 theorem stepMatrix_not_two (s : Bool) (i j : Fin 2) :
     stepMatrix (specialUnitaryHom (Fin 2)) (!s) i j =

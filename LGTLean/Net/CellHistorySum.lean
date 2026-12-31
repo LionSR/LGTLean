@@ -99,16 +99,16 @@ theorem sum_cellCuts_le (hs : 1 ≤ s) (hx : ∀ e, 0 ≤ x₁ e) (hD : ∀ e, D
     (hdisj : ∀ x ∈ C, ∀ y ∈ C, x.2 = y.2 → ∀ e ∈ var x.1, e ∈ var y.1 → x = y) (χ : C → Reason E)
     (hχ : ∀ x e, χ x = .inr (.inr (.inl e)) → e ∈ var x.val.1) :
     ∑ c ∈ (slots E R).powerset, ∑ σ : E → Fin (R + 1) → Bool, (∏ y ∈ c, x₁ y.1) *
-      ∏ y ∈ slots E R, (if y ∈ c then cutRate s D (uncutTimes χ R r) y (stopped (σ y.1) y.2)
+      ∏ y ∈ slots E R, (if y ∈ c then cutRate s D (uncutSlots χ R r) y (stopped (σ y.1) y.2)
           (stopped (σ y.1) (y.2 + 1))
-        else keepRate D (uncutTimes χ R r) y (stopped (σ y.1) y.2)
+        else keepRate D (uncutSlots χ R r) y (stopped (σ y.1) y.2)
           (stopped (σ y.1) (y.2 + 1))) ≤
-      (2 * μ ^ R) ^ Fintype.card E * (κ ^ r)⁻¹ ^ #(uncutSet χ) := by
+      (2 * μ ^ R) ^ Fintype.card E * (κ ^ r)⁻¹ ^ #(uncutCells χ) := by
   classical
   have hκ0 : 0 < κ := one_pos.trans_le hκ1
   have hμ0 : 0 < μ := one_pos.trans_le hμ1
   have hD1 : ∀ e, 1 ≤ D e := fun e ↦ by rw [hD]; linarith [hx e]
-  set U := uncutTimes χ R r with hU
+  set U := uncutSlots χ R r with hU
   have h1 : ∀ c ∈ (slots E R).powerset, ∀ σ : E → Fin (R + 1) → Bool,
       (∏ y ∈ c, x₁ y.1) * ∏ y ∈ slots E R, (if y ∈ c then cutRate s D U y (stopped (σ y.1) y.2)
         (stopped (σ y.1) (y.2 + 1)) else keepRate D U y (stopped (σ y.1) y.2)
@@ -203,13 +203,13 @@ theorem path_le (ord : E ↪ ℕ) {K : ℕ} {W : (E → X) → ℝ} {Λ : ℝ} {
         s ^ (2 * Fintype.card E) * Λ ^ R *
           (∏ y : C, cellCost var s w r (2 * K) y.val (χ y)) * ((∏ y ∈ c, x y.1) *
           (∏ t ∈ range R, stepWeight bd flat ord r (s ^ (6 * K)) c t (stopped g)) *
-          ∏ y ∈ slots E R, (if y ∈ c then cutRate s D (uncutTimes χ R r) y (stopped (σ y.1) y.2)
-            (stopped (σ y.1) (y.2 + 1)) else keepRate D (uncutTimes χ R r) y
+          ∏ y ∈ slots E R, (if y ∈ c then cutRate s D (uncutSlots χ R r) y (stopped (σ y.1) y.2)
+            (stopped (σ y.1) (y.2 + 1)) else keepRate D (uncutSlots χ R r) y
               (stopped (σ y.1) y.2) (stopped (σ y.1) (y.2 + 1)))) := by
   have hs0 : 0 < s := one_pos.trans_le hs
   set Φ : (C → Reason E) → Finset (E × ℕ) → (E → Fin (R + 1) → Bool) → ℝ := fun χ c σ ↦
-    ∏ y ∈ slots E R, (if y ∈ c then cutRate s D (uncutTimes χ R r) y (stopped (σ y.1) y.2)
-      (stopped (σ y.1) (y.2 + 1)) else keepRate D (uncutTimes χ R r) y (stopped (σ y.1) y.2)
+    ∏ y ∈ slots E R, (if y ∈ c then cutRate s D (uncutSlots χ R r) y (stopped (σ y.1) y.2)
+      (stopped (σ y.1) (y.2 + 1)) else keepRate D (uncutSlots χ R r) y (stopped (σ y.1) y.2)
         (stopped (σ y.1) (y.2 + 1))) with hΦ
   have hxc : ∀ c : Finset (E × ℕ), 0 ≤ ∏ y ∈ c, x y.1 := fun c ↦ prod_nonneg fun y _ ↦ hx _
   have hT : ∀ c χ σ, 0 ≤ s ^ (2 * Fintype.card E) * Λ ^ R *
@@ -256,9 +256,9 @@ theorem path_le (ord : E ↪ ℕ) {K : ℕ} {W : (E → X) → ℝ} {Λ : ℝ} {
   have h3 : ∀ e t, t ≤ R → stopped (σ e) t = typeOf bd flat H e t := fun e t ht ↦ by
     rw [stopped_of_le _ ht]
   have h4 : (∏ y ∈ slots E R,
-      if y ∈ H.cuts then cutRate s D (uncutTimes χ R r) y (typeOf bd flat H y.1 y.2)
+      if y ∈ H.cuts then cutRate s D (uncutSlots χ R r) y (typeOf bd flat H y.1 y.2)
         (typeOf bd flat H y.1 (y.2 + 1))
-      else keepRate D (uncutTimes χ R r) y (typeOf bd flat H y.1 y.2)
+      else keepRate D (uncutSlots χ R r) y (typeOf bd flat H y.1 y.2)
         (typeOf bd flat H y.1 (y.2 + 1))) = Φ χ c σ := prod_congr rfl fun y hy ↦ by
     have h5 := mem_slots.1 hy
     rw [h3 _ _ h5.le, h3 _ _ h5]
@@ -328,8 +328,8 @@ theorem sum_badCells_le {m K v : ℕ} {W : (E → X) → ℝ} {Λ : ℝ} {x : E 
   have hD1 : ∀ e, 1 ≤ D e := fun e ↦ by rw [hD]; exact le_add_of_nonneg_right (hx₁0 e)
   -- the factor of the types and cuts
   set Φ : (C → Reason E) → Finset (E × ℕ) → (E → Fin (R + 1) → Bool) → ℝ := fun χ c σ ↦
-    ∏ y ∈ slots E R, (if y ∈ c then cutRate s D (uncutTimes χ R r) y (stopped (σ y.1) y.2)
-      (stopped (σ y.1) (y.2 + 1)) else keepRate D (uncutTimes χ R r) y (stopped (σ y.1) y.2)
+    ∏ y ∈ slots E R, (if y ∈ c then cutRate s D (uncutSlots χ R r) y (stopped (σ y.1) y.2)
+      (stopped (σ y.1) (y.2 + 1)) else keepRate D (uncutSlots χ R r) y (stopped (σ y.1) y.2)
         (stopped (σ y.1) (y.2 + 1))) with hΦ
   have hΦ0 : ∀ χ c σ, 0 ≤ Φ χ c σ := fun χ c σ ↦ prod_nonneg fun y _ ↦ by
     split_ifs
@@ -350,9 +350,9 @@ theorem sum_badCells_le {m K v : ℕ} {W : (E → X) → ℝ} {Λ : ℝ} {x : E 
         ring) hμ1 hκ1 hκ hr hCR hdisj χ hχ
       rw [prod_mul_distrib]
       have h3 : ∏ y : C, (if ∃ e, χ y = .inr (.inr (.inl e)) then k else 1) =
-          k ^ #(uncutSet χ) := by
+          k ^ #(uncutCells χ) := by
         rw [← prod_mem_eq_pow (subset_univ _)]
-        exact prod_congr rfl fun y _ ↦ by simp [uncutSet]
+        exact prod_congr rfl fun y _ ↦ by simp [uncutCells]
       rw [h3, mul_left_comm]
       exact mul_le_mul_of_nonneg_left h1 (hcost χ)
     · push Not at hχ

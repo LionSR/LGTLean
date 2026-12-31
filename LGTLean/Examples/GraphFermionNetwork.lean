@@ -69,9 +69,6 @@ section Geometry
 variable {V E Pq : Type*} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E]
   {Λ : Lattice V E} {pl : Pq → Σ x : V, Λ.Path x x}
 
-/-- A link is at the vertex where it begins. -/
-def srcPos (Λ : Lattice V E) : E ⊕ V → V := Sum.elim Λ.src id
-
 /-- The vertices of a term: the corners of a plaquette, the ends of a link, a vertex. -/
 def termVertices (Λ : Lattice V E) (pl : Pq → Σ x : V, Λ.Path x x) : (Pq ⊕ E) ⊕ V → Finset V :=
   Sum.elim (Sum.elim (fun p ↦ (pl p).2.links.biUnion (PEPS.linkEnds Λ))
@@ -80,7 +77,8 @@ def termVertices (Λ : Lattice V E) (pl : Pq → Σ x : V, Λ.Path x x) : (Pq �
 /-- The vertex of a condition. -/
 def conditionVertex (Λ : Lattice V E) :
     (V ⊕ (E ⊕ V)) ⊕ (((E ⊕ V) ⊕ E) ⊕ (V ⊕ Empty)) → V :=
-  Sum.elim (Sum.elim id (srcPos Λ)) (Sum.elim (Sum.elim (srcPos Λ) Λ.src) (Sum.elim id Empty.elim))
+  Sum.elim (Sum.elim id (siteVertex Λ)) (Sum.elim (Sum.elim (siteVertex Λ) Λ.src)
+    (Sum.elim id Empty.elim))
 
 /-- The flips of the terms: the link of a hopping term. -/
 abbrev linkFlips (Λ : Lattice V E) (_ : Pq → Σ x : V, Λ.Path x x) : (Pq ⊕ E) ⊕ V → Finset E :=
@@ -109,7 +107,7 @@ theorem card_termVertices_le (hpl : ∀ p, #(pl p).2.links ≤ 4) (k : (Pq ⊕ E
 /-- The sites of the dressed terms. -/
 theorem dressedSites_subset_starSites (r : V ↪ ℕ) (k : (Pq ⊕ E) ⊕ V) :
     letI := rankOrder r
-    (dressedVertexSites Λ pl (srcPos Λ) k).map Function.Embedding.inl ∪
+    (dressedVertexSites Λ pl (siteVertex Λ) k).map Function.Embedding.inl ∪
       (linkFlips Λ pl k ∪ (linkFlips Λ pl k).biUnion Λ.dressing).map Function.Embedding.inr ⊆
       starSites Λ (termVertices Λ pl k) := by
   letI := rankOrder r
@@ -127,7 +125,7 @@ theorem dressedSites_subset_starSites (r : V ↪ ℕ) (k : (Pq ⊕ E) ⊕ V) :
         · exact mem_starSites.2 ⟨Λ.dst e, by simp [termVertices], rfl⟩
       · obtain ⟨l, hl, rfl⟩ := mem_map.1 hs
         have h1 : l = Λ.src e ∨ l = Λ.dst e :=
-          pos_eq_of_mem_hopString (pos := srcPos Λ) (fun _ _ h ↦ h) hl
+          pos_eq_of_mem_hopString (pos := siteVertex Λ) (fun _ _ h ↦ h) hl
         exact mem_starSites.2 ⟨l, by simpa [termVertices] using h1, rfl⟩
     · obtain rfl := mem_singleton.1 hs
       exact mem_starSites.2 ⟨v, mem_singleton_self v, rfl⟩
@@ -148,10 +146,10 @@ theorem dressedSites_subset_starSites (r : V ↪ ℕ) (k : (Pq ⊕ E) ⊕ V) :
 theorem enlargedSites_subset_starSites (r : V ↪ ℕ)
     (v : (V ⊕ (E ⊕ V)) ⊕ (((E ⊕ V) ⊕ E) ⊕ (V ⊕ Empty))) :
     letI := rankOrder r
-    enlargedSites Λ (srcPos Λ) (Empty.elim : Empty → Σ x : V, Λ.Path x x) (symmetrySites Λ) v ⊆
+    enlargedSites Λ (siteVertex Λ) (Empty.elim : Empty → Σ x : V, Λ.Path x x) (symmetrySites Λ) v ⊆
       starSites Λ {conditionVertex Λ v} := by
   letI := rankOrder r
-  have hs : ∀ s : E ⊕ V, IsEndOf Λ (.inl s) (srcPos Λ s) := by
+  have hs : ∀ s : E ⊕ V, IsEndOf Λ (.inl s) (siteVertex Λ s) := by
     rintro (e | v)
     exacts [.inl rfl, rfl]
   intro y hy
@@ -169,7 +167,7 @@ theorem enlargedSites_subset_starSites (r : V ↪ ℕ)
     rcases y' with s | e
     exacts [hs s, .inl rfl]
   · rcases y with s | e
-    · have h1 : srcPos Λ s = x := (mem_filter.1 (inl_mem_disjSum.1 hy)).2
+    · have h1 : siteVertex Λ s = x := (mem_filter.1 (inl_mem_disjSum.1 hy)).2
       exact h1 ▸ hs s
     · exact (mem_filter.1 (inr_mem_disjSum.1 hy)).2
   · exact p.elim
@@ -197,15 +195,16 @@ theorem card_filter_conditionVertex_le {d : ℕ}
     #{k | v = conditionVertex Λ k} ≤ 3 * d + 4 := by
   have hE : #{e : E | Λ.src e = v} ≤ d := (card_le_card fun e he ↦
     mem_filter.2 ⟨mem_univ _, .inl (mem_filter.1 he).2⟩).trans (hd v)
-  have hS : #{s : E ⊕ V | srcPos Λ s = v} ≤ d + 1 := by
+  have hS : #{s : E ⊕ V | siteVertex Λ s = v} ≤ d + 1 := by
     refine (card_le_card (t := (univ.filter fun e ↦ Λ.src e = v).disjSum {v}) fun s hs ↦ ?_).trans
       (by rw [card_disjSum, card_singleton]; omega)
     have h1 := (mem_filter.1 hs).2
     rcases s with e | w
     exacts [inl_mem_disjSum.2 (mem_filter.2 ⟨mem_univ _, h1⟩),
       inr_mem_disjSum.2 (mem_singleton.2 h1)]
-  refine (card_le_card (t := (({v} : Finset V).disjSum (univ.filter fun s ↦ srcPos Λ s = v)).disjSum
-    (((univ.filter fun s ↦ srcPos Λ s = v).disjSum (univ.filter fun e ↦ Λ.src e = v)).disjSum
+  refine (card_le_card (t := (({v} : Finset V).disjSum (univ.filter fun s ↦
+    siteVertex Λ s = v)).disjSum
+    (((univ.filter fun s ↦ siteVertex Λ s = v).disjSum (univ.filter fun e ↦ Λ.src e = v)).disjSum
       (({v} : Finset V).disjSum (∅ : Finset Empty)))) fun k hk ↦ ?_).trans ?_
   · have h1 := (mem_filter.1 hk).2
     rcases k with (w | s) | (s | e) | w | p
@@ -317,9 +316,9 @@ theorem sum_rectMatrix_encode (l : ∀ e, s₀ e)
 
 /-- The parity at a vertex. -/
 theorem positionParity_srcPos (q : V → m → ℂ) (v : V) (k : E ⊕ V → κ × m) :
-    positionParity κ (fun _ ↦ 1) (srcPos Λ) q v k = q v (k (.inr v)).2 := by
+    positionParity κ (fun _ ↦ 1) (siteVertex Λ) q v k = q v (k (.inr v)).2 := by
   rw [positionParity, PositionParity.siteParity, one_mul, Fintype.prod_eq_single (.inr v)]
-  · simp [siteSign, srcPos]
+  · simp [siteSign, siteVertex]
   · rintro (e | w) h
     · simp [siteSign]
     · exact ite_eq_right fun h1 ↦ h (congrArg _ h1)
@@ -328,7 +327,7 @@ include h₀ h₁ in
 /-- **The decoded matrix of a network is a fermionic network**, if the matrix obeys the Gauss laws
 of the auxiliary field at the vertices except `x₀`. -/
 theorem hasFermionicNetwork_decode {q : V → m → ℂ} {x₀ : V}
-    (hw : w = freeParity x₀ (positionParity κ (fun _ ↦ 1) (srcPos Λ) q))
+    (hw : w = freeParity x₀ (positionParity κ (fun _ ↦ 1) (siteVertex Λ) q))
     {d : (E × Bool) × Bool → ℕ} {σ : Matrix (∀ y, s y) (∀ y, s y) ℂ} (hσ : σ.IsHermitian)
     (hG : ∀ K K', σ K K' ≠ 0 → ∀ v, v ≠ x₀ →
       gaussSign Λ w v (boxConfig s K) = 1) [Nonempty V]
@@ -393,7 +392,7 @@ of `LGT.exists_network_thermal_bound_of_loc` for the encoded system, with commut
 The matrix for the state itself is invariant under every `U` that corresponds to a `U'` with
 `U' σ = σ`. -/
 theorem exists_fermionicNetwork_of_encoded [Nonempty V] {q : V → m → ℂ} {x₀ : V}
-    (hw : w = freeParity x₀ (positionParity κ (fun _ ↦ 1) (srcPos Λ) q))
+    (hw : w = freeParity x₀ (positionParity κ (fun _ ↦ 1) (siteVertex Λ) q))
     (hsec : ∀ y : ConfigL2 (E ⊕ V) (κ × m), y ∈ PositionParity.sector Λ w)
     {u : (E ⊕ V) ⊕ E → (κ × m) × Bool → ℝ} (hu : ∀ y l b', u y (l.1, b') = u y l)
     (hu₀ : ∀ f l, u (.inr f) (o, false) ≤ u (.inr f) l) {ν : Type*}
@@ -648,12 +647,12 @@ theorem IsLinkBasis.exists_isEncodedSystem (hb : IsLinkBasis μ hD hU T b ev o c
     letI := rankOrder r
     ∃ T' PF, IsEncodedSystem b bm ev o μ₀ Λ pl matter a a₀
       (2 * (max (Fintype.card n) 1 : ℕ) * max B M₁)
-      (freeParity x₀ (positionParity κ (fun _ ↦ (1 : ℂ)) (srcPos Λ) q)) x₀
+      (freeParity x₀ (positionParity κ (fun _ ↦ (1 : ℂ)) (siteVertex Λ) q)) x₀
       (fermionFullTerm b bm Λ matter τ r pl M β t M₁) T' PF := by
   classical
   letI : LinearOrder V := rankOrder r
   have _ : Nonempty m := ⟨μ₀⟩
-  set pos : E ⊕ V → V := srcPos Λ with hpos
+  set pos : E ⊕ V → V := siteVertex Λ with hpos
   have hl := fun g ↦ (hb.isAdjoint_translations g).1
   have hr := fun g ↦ (hb.isAdjoint_translations g).2
   have hevt := eq_of_translate_ne_zero hT hb.casimir_eq
@@ -969,10 +968,10 @@ theorem IsLinkBasis.exists_fermionic_thermal_network [Finite m]
     rintro (e | v) x
     exacts [one_mul 1, hq2 v _]
   obtain ⟨T', PF, hS⟩ := hb.exists_isEncodedSystem hT hC₁ hf (μ₀ := μ₀) r hconn hedge hΛ h hF hx₀
-  set w := freeParity x₀ (positionParity κ (fun _ ↦ (1 : ℂ)) (srcPos Λ) q) with hw
+  set w := freeParity x₀ (positionParity κ (fun _ ↦ (1 : ℂ)) (siteVertex Λ) q) with hw
   have hsec : ∀ y : ConfigL2 (E ⊕ V) (κ × m), y ∈ PositionParity.sector Λ w :=
     sector_freeParity hconn (siteParity_mul_self (S := E ⊕ V) (α := κ × m)
-      (σ := fun _ : V ↦ (1 : ℂ)) (fun _ ↦ one_mul 1) hqs (srcPos Λ))
+      (σ := fun _ : V ↦ (1 : ℂ)) (fun _ ↦ one_mul 1) hqs (siteVertex Λ))
   obtain ⟨hPPs, hPPc, hPPT, hPPu, hPPJ⟩ := hS.projections hsec
   obtain ⟨hG, hcomp, y, hyP, hy1, hyE⟩ := hS.thermal hb hc hsec ha₀ h.le_electric h.unitary hχ0 hχ
     (hψ.isThermalFamily (a₀ := a₀) h.mass_le hb.ev_vacuum) hψ.complete

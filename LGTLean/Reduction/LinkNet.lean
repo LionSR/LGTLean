@@ -120,6 +120,20 @@ theorem commute_mulOp_of_kernel {A : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)} {G :
 
 end Kernel
 
+section Compression
+
+variable {X : Type*}
+
+/-- The matrix elements of a compression between configurations of the set. -/
+theorem kernel_conj_cut [DecidableEq X] {C : Set X} (A : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)) {x z : X}
+  (hx : x ∈ C)
+    (hz : z ∈ C) : kernel (cut C * A * cut C) x z = kernel A x z := by
+  change cut C (A (cut C (lp.single 2 z 1))) x = _
+  rw [cut_apply_of_mem hx, cut_single_of_mem hz]
+  rfl
+
+end Compression
+
 /-! ### The fluxes of the links -/
 
 /-- **The fluxes on the links**: a group `X` of functions `E → F` that contains with every function

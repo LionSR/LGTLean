@@ -6,6 +6,7 @@ Authors: LGTLean contributors
 import LGTLean.Net.AveragedEvolution
 import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Tactic.NoncommRing
+import Mathlib.Algebra.Lie.OfAssociative
 
 /-!
 # The dynamics of local observables under a strong local penalty
@@ -190,7 +191,7 @@ theorem lie_onSite_mem (k : K) :
   classical
   have h1 : ⁅∑ v, D v, primitive (∑ x, M x) (Ψ.term k)⁆ =
       ⁅∑ v ∈ S k, D v, primitive (∑ x, M x) (Ψ.term k)⁆ := by
-    rw [lie_sum_left, lie_sum_left]
+    rw [sum_lie, sum_lie]
     refine (sum_subset (subset_univ _) fun v _ hv ↦ ?_).symm
     rw [Ring.lie_def, sub_eq_zero]
     exact 𝔄.commute_of_disjoint (disjoint_singleton_left.2 hv) (h.onSite_mem v) (h.potential_mem k)
@@ -217,7 +218,7 @@ omit [Fintype V] in
 /-- The commutator with a sum of local terms. -/
 theorem norm_lie_sum_le (hg0 : ∀ k, 0 ≤ g k) (hg1 : ∀ k, g k ≤ 1) (hσ : ∑ k, g k ≤ σ)
     (hβ : 0 ≤ β) (hA : ∀ k, ‖⁅A k, B⁆‖ ≤ β * g k ^ 2) : ‖⁅∑ k, A k, B⁆‖ ≤ β * σ := by
-  rw [lie_sum_left]
+  rw [sum_lie]
   calc ‖∑ k, ⁅A k, B⁆‖ ≤ ∑ k, β * g k := norm_sum_le_of_le _ fun k _ ↦ (hA k).trans
         (mul_le_mul_of_nonneg_left (by nlinarith [hg0 k, hg1 k]) hβ)
     _ ≤ β * σ := by
@@ -272,8 +273,8 @@ theorem norm_lie_lie_sum_le (hX : ∀ k, X k ∈ 𝔄.region (S k)) (hA : ∀ k,
         exact h2 i j (by simpa [mem_near] using hij)
   have hσ0 : 0 ≤ ∑ k, g k := sum_nonneg fun k _ ↦ hg0 k
   calc ‖⁅∑ k, X k, ⁅∑ k, A k, B⁆⁆‖ = ‖∑ j, ∑ i, ⁅X i, ⁅A j, B⁆⁆‖ := by
-        rw [lie_sum_left (univ : Finset K) A B, lie_sum_right]
-        simp only [lie_sum_left]
+        rw [sum_lie (univ : Finset K) A B, lie_sum]
+        simp only [sum_lie]
     _ ≤ ∑ j, ∑ i, c * ((if i ∈ near S j then g j else 0) + g j * g i) :=
         norm_sum_le_of_le _ fun j _ ↦ norm_sum_le_of_le _ fun i _ ↦ h3 i j
     _ = c * (∑ j, (near S j).card * g j + (∑ j, g j) * ∑ i, g i) := by
@@ -337,7 +338,7 @@ theorem norm_lie_sum_lie_le (hX : ∀ k, X k ∈ 𝔄.region (S k)) (hA : ∀ k,
     simp only [h5, ← mul_sum, sum_add_distrib, h3, h4]
     ring
   calc ‖⁅⁅∑ k, X k, ∑ k, A k⁆, B⁆‖ = ‖∑ j, ∑ i, ⁅⁅X i, A j⁆, B⁆‖ := by
-        simp only [lie_sum_left, lie_sum_right]
+        simp only [sum_lie, lie_sum]
     _ ≤ ∑ j, ∑ i, (if i ∈ near S j then c * (g i + g j) else 0) :=
         norm_sum_le_of_le _ fun j _ ↦ norm_sum_le_of_le _ fun i _ ↦ h1 i j
     _ = 2 * c * ∑ j, (near S j).card * g j := h2
@@ -612,7 +613,7 @@ theorem norm_flow_sub_le [DecidableEq K] {Γ t σ : ℝ} (hΓ : 0 < Γ) (ht : 0 
       (h.isSelfAdjoint_error k).sub (isSelfAdjoint_average hNs (h.isSelfAdjoint_error k)))
   have hlie : ⁅H₀, ∑ k, A k⁆ = (Γ : ℂ) • ∑ k, W k + ⁅H₁, ∑ k, A k⁆ := by
     have h1 : ⁅N, ∑ k, A k⁆ = ∑ k, W k := by
-      rw [lie_sum_right]
+      rw [lie_sum]
       exact sum_congr rfl fun k _ ↦ lie_primitive_eq h.exp_penalty _
     rw [← h1, hH₀]
     simp only [Ring.lie_def, add_mul, mul_add, smul_mul_assoc, mul_smul_comm, smul_sub]
@@ -666,7 +667,7 @@ theorem norm_flow_sub_le [DecidableEq K] {Γ t σ : ℝ} (hΓ : 0 < Γ) (ht : 0 
     have h2 := norm_lie_sum_lie_le (𝔄 := 𝔄) h.effective.mem h.potential_mem h.norm_effective_le
       hAn (by positivity) hJε (norm_nonneg B) hg0 hg1 hσ (hKB u hu) (hAB u hu) h.card_near_le
     have h3 : ‖⁅⁅∑ v, D v, ∑ k, A k⁆, flow H₀ u B⁆‖ ≤ 2 * (π * δ) * ‖B‖ * σ := by
-      rw [lie_sum_right]
+      rw [lie_sum]
       refine norm_lie_sum_le hg0 hg1 hσ (by positivity) fun k ↦
         (hLR u hu k _ (h.lie_onSite_mem k)).trans ?_
       gcongr

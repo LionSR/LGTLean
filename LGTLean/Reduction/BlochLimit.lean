@@ -5,6 +5,7 @@ Authors: LGTLean contributors
 -/
 import LGTLean.Reduction.BlochNearest
 import Mathlib.Analysis.Calculus.SmoothSeries
+import LGTLean.Net.PoissonSummation
 
 /-!
 # Fourier sums on larger and larger tori
@@ -37,17 +38,6 @@ theorem abs_le_intNorm (z : Fin D → ℤ) (μ : Fin D) : |(z μ : ℝ)| ≤ int
   rw [← Int.norm_eq_abs]
   exact norm_le_pi_norm z μ
 
-/-- A product of summable functions of the components is summable. -/
-private theorem summable_prod_components {f : ℤ → ℝ} (h0 : ∀ n, 0 ≤ f n) (hf : Summable f) :
-    ∀ D : ℕ, Summable fun z : Fin D → ℤ ↦ ∏ μ, f (z μ)
-  | 0 => (hasSum_fintype _).summable
-  | D + 1 => by
-    refine ((Fin.consEquiv fun _ : Fin (D + 1) ↦ ℤ).summable_iff).1 ?_
-    refine (hf.mul_of_nonneg (summable_prod_components h0 hf D) h0
-      fun z ↦ Finset.prod_nonneg fun μ _ ↦ h0 _).congr fun z ↦ ?_
-    rw [Function.comp_apply, Fin.prod_univ_succ]
-    rfl
-
 /-- The exponential of the norm is summable. -/
 theorem summable_exp_neg_intNorm {c : ℝ} (hc : 0 < c) :
     Summable fun z : Fin D → ℤ ↦ Real.exp (-(c * intNorm z)) := by
@@ -58,8 +48,8 @@ theorem summable_exp_neg_intNorm {c : ℝ} (hc : 0 < c) :
     refine Summable.of_nat_of_neg ?_ ?_
     · exact h2.congr fun n ↦ by simp
     · exact h2.congr fun n ↦ by simp
-  have h2 := summable_prod_components (fun n ↦ (Real.exp_pos _).le)
-    (h1 (div_pos hc (Nat.cast_add_one_pos D))) D
+  have h2 := ManyBody.GaussianSum.summable_prod _ (fun _ n ↦ (Real.exp_pos _).le)
+    fun _ : Fin D ↦ h1 (div_pos hc (Nat.cast_add_one_pos D))
   refine Summable.of_nonneg_of_le (fun _ ↦ (Real.exp_pos _).le) (fun z ↦ ?_) h2
   rw [← Real.exp_sum]
   refine Real.exp_le_exp.2 ?_

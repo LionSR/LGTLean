@@ -82,23 +82,6 @@ local notation "ℤ₂" => Multiplicative (ZMod 2)
 
 /-! ### The matrix elements on the group elements -/
 
-theorem laplace_cyclicWeight_two (g : ℤ₂) :
-    ClassHeat.laplace (cyclicWeight 2) g = if g = 1 then 1 else -1 := by
-  have huniv : (univ : Finset ℤ₂) = {1, Multiplicative.ofAdd 1} := by decide
-  have hne : (1 : ℤ₂) ≠ Multiplicative.ofAdd 1 := by decide
-  have w0 : cyclicWeight 2 1 = 0 := by
-    unfold cyclicWeight
-    exact ite_eq_right (by decide)
-  have w1 : cyclicWeight 2 (Multiplicative.ofAdd 1) = 1 := by
-    unfold cyclicWeight
-    exact ite_eq_left (by decide)
-  have hg : g = 1 ∨ g = Multiplicative.ofAdd 1 := by revert g; decide
-  rw [ClassHeat.laplace, huniv, sum_pair hne, w0, w1]
-  rcases hg with rfl | rfl
-  · simp [w0]
-  · rw [ite_eq_right hne.symm, ite_eq_right hne.symm, w1]
-    norm_num
-
 /-- The electric energy of a link: `1 - X_e`. -/
 theorem oneSite_laplace_apply {E : Type*} [Fintype E] [DecidableEq E] (e : E) (U U' : E → ℤ₂) :
     oneSite e (convolutionMatrix fun g ↦ (ClassHeat.laplace (cyclicWeight 2) g : ℂ)) U U' =

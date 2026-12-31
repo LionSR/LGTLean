@@ -84,7 +84,7 @@ theorem hasInfiniteVolumeVacuum_specialUnitary [MeasurableSpace (specialUnitaryG
     (hstrong : 320 * Real.exp 1 * (Fintype.card n : ℝ) ^ 2 * (d - 1 : ℕ) <
       ((Fintype.card n : ℝ) ^ 2 - 1) * g2 ^ 2) :
     let N : ℝ := Fintype.card n
-    HasInfiniteVolumeVacuum continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup μ T d
+    HasInfiniteVolumeVacuum continuous_specialUnitaryHom specialUnitaryHom_mem μ T d
       ((N ^ 2 - 1) / (2 * N)) g2 (320 * Real.exp 1 * N ^ 2 * (d - 1 : ℕ) / ((N ^ 2 - 1) * g2 ^ 2))
       (g2 * (N ^ 2 - 1) / (5 * N))
       (4 * (g2 * (N ^ 2 - 1) / (4 * N) - 16 * Real.exp 1 * N * (d - 1 : ℕ) / g2)) := by
@@ -92,7 +92,7 @@ theorem hasInfiniteVolumeVacuum_specialUnitary [MeasurableSpace (specialUnitaryG
   have hN : (1 : ℝ) < N := Nat.one_lt_cast.2 Fintype.one_lt_card
   have hN2 : 0 < N ^ 2 - 1 := by nlinarith
   have h := hasInfiniteVolumeVacuum_of_hasLinkGap continuous_specialUnitaryHom
-    specialUnitaryHom_mem_unitaryGroup μ hT (hasLinkGap_specialUnitary hT) hd hg (by
+    specialUnitaryHom_mem μ hT (hasLinkGap_specialUnitary hT) hd hg (by
       rw [fundamentalCasimir, div_mul_eq_mul_div, lt_div_iff₀ (by positivity)]
       change 160 * Real.exp 1 * N * (d - 1 : ℕ) * (2 * N) < (N ^ 2 - 1) * g2 ^ 2
       linarith)
@@ -113,13 +113,13 @@ theorem hasInfiniteVolumeVacuum_unitary [MeasurableSpace (unitaryGroup n ℂ)]
     (hT : IsColourBasis T) (hd : 2 ≤ d) (hg : 0 < g2)
     (hstrong : 320 * Real.exp 1 * (d - 1 : ℕ) < g2 ^ 2) :
     let N : ℝ := Fintype.card n
-    HasInfiniteVolumeVacuum continuous_unitaryHom unitaryHom_mem_unitaryGroup μ T d (N / 2) g2
+    HasInfiniteVolumeVacuum continuous_unitaryHom unitaryHom_mem μ T d (N / 2) g2
       (320 * Real.exp 1 * (d - 1 : ℕ) / g2 ^ 2) (g2 * N / 5)
       (4 * (N * (g2 / 4 - 16 * Real.exp 1 * (d - 1 : ℕ) / g2))) := by
   intro N
   have hN : (0 : ℝ) < N := Nat.cast_pos.2 Fintype.card_pos
   have h := hasInfiniteVolumeVacuum_of_hasLinkGap continuous_unitaryHom
-    unitaryHom_mem_unitaryGroup μ hT (hasLinkGap_unitary hT) hd hg (by
+    unitaryHom_mem μ hT (hasLinkGap_unitary hT) hd hg (by
       change 160 * Real.exp 1 * N * (d - 1 : ℕ) < N / 2 * g2 ^ 2
       nlinarith)
   rw [decayRate, excitedLinkEnergy] at h

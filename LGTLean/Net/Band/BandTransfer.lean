@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Net.Band.TransportStep
+import QICLean.Analysis.FunctionalCalculus.ModularExpectation
 
 /-!
 # Transport of an entire band
@@ -44,7 +45,7 @@ theorem Transfers.mono (h : Transfers U W W' ε) (he : ε ≤ ε') : Transfers U
 
 theorem norm_toEuclideanLin_le_of_contraction (hU : ‖U‖ ≤ 1) (x : EuclideanSpace ℂ n) :
     ‖toEuclideanLin U x‖ ≤ ‖x‖ :=
-  (norm_toEuclideanLin_le _ _).trans (mul_le_of_le_one_left (norm_nonneg _) hU)
+  (Entropy.norm_toEuclideanLin_le _ _).trans (mul_le_of_le_one_left (norm_nonneg _) hU)
 
 theorem Transfers.comp (h : Transfers U W W' ε) (h' : Transfers V W' W'' ε')
     (hV : ‖V‖ ≤ 1) (he : 0 ≤ ε') : Transfers (V * U) W W'' (ε + ε') := by
@@ -70,7 +71,7 @@ theorem transfers_of_mapsTo {K : Matrix n n ℂ}
   rw [Submodule.starProjection_minimal]
   refine le_trans (ciInf_le ?_ (⟨toEuclideanLin K x, hK _ hx⟩ : W')) ?_
   · exact ⟨0, by rintro _ ⟨_, rfl⟩; exact norm_nonneg _⟩
-  have h := (norm_toEuclideanLin_le (K - U) x).trans
+  have h := (Entropy.norm_toEuclideanLin_le (K - U) x).trans
     (mul_le_mul_of_nonneg_right he (norm_nonneg x))
   rw [map_sub, LinearMap.sub_apply, norm_sub_rev] at h
   exact h
@@ -94,7 +95,7 @@ theorem lowerEdge_le_add_norm (h : IsGappedVacua H v E δ Δ)
   have hb := h'.le_inner hΔ' (v j)
   have hc := (Complex.re_le_norm ⟪v j, toEuclideanLin (G - H) (v j)⟫_ℂ).trans
     ((norm_inner_le_norm _ _).trans
-      (mul_le_mul_of_nonneg_left (norm_toEuclideanLin_le _ _) (norm_nonneg _)))
+      (mul_le_mul_of_nonneg_left (Entropy.norm_toEuclideanLin_le _ _) (norm_nonneg _)))
   rw [map_sub, LinearMap.sub_apply, inner_sub_right, Complex.sub_re, norm_sub_rev G H] at hc
   rw [hn] at ha hb hc
   linarith

@@ -41,22 +41,6 @@ section Split
 
 variable {X : Type*} {d : X → ℝ} {T : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)}
 
-theorem cut_add_cut_compl (R : Set X) (y : ℓ²(X, ℂ)) : cut R y + cut Rᶜ y = y := by
-  rw [← sub_cut_apply, add_sub_cancel]
-
-theorem inner_cut_cut_compl (R : Set X) (y z : ℓ²(X, ℂ)) :
-    inner ℂ (cut R y) (cut Rᶜ z) = (0 : ℂ) := by
-  rw [lp.inner_eq_tsum]
-  refine (tsum_congr fun x ↦ ?_).trans tsum_zero
-  by_cases hx : x ∈ R
-  · rw [cut_apply_of_notMem (Set.notMem_compl_iff.2 hx), inner_zero_right]
-  · rw [cut_apply_of_notMem hx, inner_zero_left]
-
-theorem norm_cut_sq_add_norm_cut_compl_sq (R : Set X) (y : ℓ²(X, ℂ)) :
-    ‖cut R y‖ ^ 2 + ‖cut Rᶜ y‖ ^ 2 = ‖y‖ ^ 2 := by
-  conv_rhs => rw [← cut_add_cut_compl R y]
-  rw [@norm_add_sq ℂ, inner_cut_cut_compl, map_zero, mul_zero, add_zero]
-
 /-- The energy of a state of finite support is the sum over two sets of configurations that the
 bounded operator does not connect. -/
 theorem energy_cut_add_energy_cut_compl {R : Set X} (hT : ∀ y, T (cut R y) = cut R (T y))

@@ -135,23 +135,6 @@ theorem norm_pairMatrix_le (u v : V) : ‖pairMatrix u v‖ ≤ 1 := by
 /-- The sign of a real coupling. -/
 def couplingSign (x : E → ℝ) (e : E) : ℤˣ := if 0 ≤ x e then 1 else -1
 
-theorem laplace_two (g : ℤ₂) :
-    ClassHeat.laplace (cyclicWeight 2) g = if g = 1 then 1 else -1 := by
-  have huniv : (univ : Finset ℤ₂) = {1, Multiplicative.ofAdd 1} := by decide
-  have hne : (1 : ℤ₂) ≠ Multiplicative.ofAdd 1 := by decide
-  have w0 : cyclicWeight 2 1 = 0 := by
-    unfold cyclicWeight
-    exact ite_eq_right (by decide)
-  have w1 : cyclicWeight 2 (Multiplicative.ofAdd 1) = 1 := by
-    unfold cyclicWeight
-    exact ite_eq_left (by decide)
-  have hg : g = 1 ∨ g = Multiplicative.ofAdd 1 := by revert g; decide
-  rw [ClassHeat.laplace, huniv, sum_pair hne, w0, w1]
-  rcases hg with rfl | rfl
-  · simp [w0]
-  · rw [ite_eq_right hne.symm, ite_eq_right hne.symm, w1]
-    norm_num
-
 /-- The two forms of the Hamiltonian. -/
 theorem isingEnergy_eq (x : E → ℝ) (b : ℝ) : isingEnergy src dst x b =
     -(graphMatrix src dst (couplingSign x) (fun e ↦ |x e|) b).map ((↑) : ℝ → ℂ) -
@@ -184,7 +167,7 @@ theorem isingEnergy_eq (x : E → ℝ) (b : ℝ) : isingEnergy src dst x b =
         by_cases hq : q = p
         · rw [hq, h3]
         · exact h2 q hq
-    rw [Matrix.sub_apply, Matrix.one_apply, flipVertexMatrix, of_apply, laplace_two,
+    rw [Matrix.sub_apply, Matrix.one_apply, flipVertexMatrix, of_apply, laplace_cyclicWeight_two,
       (if_congr heq rfl rfl : (if U = U' then (1 : ℂ) else 0) = _),
       (if_congr hflip rfl rfl : (if U' = flipVertex p U then (1 : ℂ) else 0) = _),
       if_congr (h0 (U p) (U' p)).1 rfl rfl]

@@ -7,6 +7,7 @@ import LGTLean.Examples.Z2Square.Duality
 import LGTLean.Gauge.WilsonAdjoint
 import LGTLean.Models.PureGauge.StrongCouplingGap
 import LGTLean.Reduction.ProductVacuum.FlipModel
+import LGTLean.Realization.SignExtension
 
 /-!
 # Wilson loops of the `ℤ₂` gauge theory: a gap with an area law and a gap with a perimeter law
@@ -107,9 +108,6 @@ theorem fourier_smul (c : ℂ) (φ : (E → ℤˣ) → ℂ) : fourier (c • φ)
   rw [fourier, Pi.smul_apply, fourier, smul_eq_mul, mul_sum]
   exact sum_congr rfl fun s _ ↦ by rw [Pi.smul_apply, smul_eq_mul]; ring
 
-private theorem unit_mul_self (u : ℤˣ) : (((u : ℤˣ) : ℤ) : ℂ) * ((u : ℤ) : ℂ) = 1 := by
-  rcases Int.units_eq_one_or u with rfl | rfl <;> simp
-
 private theorem orthogonality (s s' : E → ℤˣ) :
     ∑ g, (((character s g : ℤˣ) : ℤ) : ℂ) * (((character s' g : ℤˣ) : ℤ) : ℂ) =
       if s = s' then (2 : ℂ) ^ Fintype.card E else 0 := by
@@ -162,7 +160,7 @@ theorem signs_mul_fourier (D : Finset E) (φ : (E → ℤˣ) → ℂ) (g : E →
   rw [character_mul_left, character_flipSign]
   push_cast
   linear_combination (((character s g : ℤˣ) : ℤ) : ℂ) * φ (s * flipSign D) *
-    unit_mul_self (signs D g)
+    RepFunctions.sign_mul_self (signs D g)
 
 /-- A flip is a multiplication by a sign in the Fourier picture. -/
 theorem fourier_mul_flipSign (φ : (E → ℤˣ) → ℂ) (g : E → ℤˣ) (e : E) :
