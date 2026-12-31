@@ -19,6 +19,7 @@ agree in a large region, can be compared: switch off the couplings outside of th
 This file mentions no gauge theory; it belongs in QICLean.
 -/
 
+open LGT.GroupElement (sgn)
 open Finset Matrix ManyBody
 open scoped Matrix.Norms.L2Operator InnerProductSpace ComplexOrder
 
@@ -87,7 +88,7 @@ theorem isingEnergy_mulVec_groundVector (x : E → ℝ) (b : ℝ) :
 
 theorem isingEnergy_mulVec (x : E → ℝ) (b : ℝ) (f : (V → ℤ₂) → ℂ) (U : V → ℤ₂) :
     (isingEnergy src dst x b *ᵥ f) U = ∑ p, (b : ℂ) * (f U - f (flipVertex p U)) +
-      ∑ e, ((-x e : ℝ) : ℂ) * ((signR (U (src e)) * signR (U (dst e)) : ℝ) : ℂ) * f U := by
+      ∑ e, ((-x e : ℝ) : ℂ) * ((sgn (U (src e)) * sgn (U (dst e)) : ℝ) : ℂ) * f U := by
   have h1 : ∀ p, (flipVertexMatrix p *ᵥ f) U = f (flipVertex p U) := fun p ↦ by
     simp [mulVec, dotProduct, flipVertexMatrix]
   rw [isingEnergy, add_mulVec, sum_mulVec, sum_mulVec, Pi.add_apply, Finset.sum_apply,

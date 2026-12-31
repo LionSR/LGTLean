@@ -38,30 +38,7 @@ section Geometry
 
 variable [DecidableEq E]
 
-/-- Path connectedness using only the indicated links. -/
-def Linked (Λ : Lattice V E) (T : Finset E) (x y : V) : Prop :=
-  ∃ p : Λ.Path x y, p.links ⊆ T
-
 namespace Linked
-
-theorem refl (Λ : Lattice V E) (T : Finset E) (x : V) : Λ.Linked T x x :=
-  ⟨.nil _, empty_subset _⟩
-
-theorem symm (h : Λ.Linked T x y) : Λ.Linked T y x := by
-  obtain ⟨p, hp⟩ := h
-  exact ⟨p.reverse, by rwa [Path.links_reverse]⟩
-
-theorem trans (h : Λ.Linked T x y) (g : Λ.Linked T y z) : Λ.Linked T x z := by
-  obtain ⟨p, hp⟩ := h
-  obtain ⟨q, hq⟩ := g
-  exact ⟨p.append q, by rw [Path.links_append]; exact union_subset hp hq⟩
-
-theorem mono (h : Λ.Linked T x y) (ht : T ⊆ U) : Λ.Linked U x y :=
-  let ⟨p, hp⟩ := h
-  ⟨p, hp.trans ht⟩
-
-theorem single (Λ : Lattice V E) {e : E} (he : e ∈ T) : Λ.Linked T (Λ.src e) (Λ.dst e) :=
-  ⟨.forward e (.nil _), singleton_subset_iff.mpr he⟩
 
 theorem along (p : Λ.Path x y) (hp : p.links ⊆ T) {e : E} (he : e ∈ p.links) :
     Λ.Linked T x (Λ.src e) ∧ Λ.Linked T x (Λ.dst e) := by

@@ -178,7 +178,8 @@ theorem hasSum_potential_map (hC : ∀ φ χ, ⟪C φ, C χ⟫_ℂ = ⟪φ, χ�
     (hχ : ∀ x, χ x = v x * φ x) {e : ℝ} (he : HasSum (fun x ↦ v x * ‖φ x‖ ^ 2) e) :
     HasSum (fun x ↦ v' x * ‖C φ x‖ ^ 2) e := by
   have h1 : ∀ x, C χ x = v' x * C φ x := fun x ↦ by
-    refine (hasSum_apply C χ x).unique (((hasSum_apply C φ x).mul_left (v' x : ℂ)).congr_fun
+    refine (hasSum_apply_ketL2 C χ x).unique (((hasSum_apply_ketL2 C φ x).mul_left
+      (v' x : ℂ)).congr_fun
       fun y ↦ ?_)
     rw [hχ]
     by_cases h4 : C (ketL2 y) x = 0
@@ -216,8 +217,9 @@ theorem mulOp_cos_add_mulOp_sin {A : ℓ²(Z, ℂ) →L[ℂ] ℓ²(Z, ℂ)} {θ 
   refine lp.ext (funext fun x ↦ ?_)
   rw [lp.coeFn_add, Pi.add_apply, mulOp_apply, mulOp_apply, lp.coeFn_smul, Pi.smul_apply,
     smul_eq_mul]
-  refine (((hasSum_apply A _ x).mul_left _).add ((hasSum_apply A _ x).mul_left _)).unique
-    (((hasSum_apply A φ x).mul_left (Real.cos δ : ℂ)).congr_fun fun y ↦ ?_)
+  refine (((hasSum_apply_ketL2 A _ x).mul_left _).add ((hasSum_apply_ketL2 A _ x).mul_left
+    _)).unique
+    (((hasSum_apply_ketL2 A φ x).mul_left (Real.cos δ : ℂ)).congr_fun fun y ↦ ?_)
   rw [mulOp_apply, mulOp_apply]
   by_cases h : A (ketL2 y) x = 0
   · simp [h]

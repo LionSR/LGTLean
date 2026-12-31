@@ -5,6 +5,8 @@ Authors: LGTLean contributors
 -/
 import LGTLean.Realization.CasimirProper
 import LGTLean.Realization.CompactUnitaryLink
+import QICLean.Analysis.TraceNorm.RectangularTraceNorm
+import QICLean.Probability.Haar.UnitaryHaar
 
 /-!
 # The number of the states of a link below an energy, and its partition function
@@ -63,10 +65,6 @@ theorem exists_norm_le_of_entries : ∃ A : ℝ, 1 ≤ A ∧ ∀ (M : Matrix n n
   exact (F.le_opNorm fun i j ↦ M i j).trans
     (mul_le_mul (le_max_left _ _) h1 (norm_nonneg _) (by positivity))
 
-theorem norm_entry_le_one {U : Matrix n n ℂ} (hU : U ∈ unitaryGroup n ℂ) (i j : n) :
-    ‖U i j‖ ≤ 1 :=
-  entry_norm_bound_of_unitary hU i j
-
 variable [TopologicalSpace G] [IsTopologicalGroup G] [MeasurableSpace G] [BorelSpace G]
 
 /-- **The volume of small balls**: the elements with `‖D(g) - 1‖ ≤ ρ` have the measure at least
@@ -99,9 +97,9 @@ theorem exists_le_measureReal_ball (hU : ∀ g, D g ∈ unitaryGroup n ℂ) : �
       exact_mod_cast h2
   let cell : G → n × n → I × I := fun g p ↦
     (⟨⌊m * (D g p.1 p.2).re⌋, hfloor _ ((Complex.abs_re_le_norm _).trans
-      (norm_entry_le_one (hU g) _ _))⟩,
+      (Matrix.norm_apply_le_one_of_mem_unitaryGroup (hU g) _ _))⟩,
      ⟨⌊m * (D g p.1 p.2).im⌋, hfloor _ ((Complex.abs_im_le_norm _).trans
-      (norm_entry_le_one (hU g) _ _))⟩)
+      (Matrix.norm_apply_le_one_of_mem_unitaryGroup (hU g) _ _))⟩)
   have hcard : (Fintype.card (n × n → I × I) : ℝ) ≤ (C / ρ) ^ (2 * Fintype.card n ^ 2) := by
     have h1 : Fintype.card I = 2 * m + 1 := by
       rw [Fintype.card_coe, Int.card_Icc]
@@ -138,7 +136,7 @@ theorem exists_le_measureReal_ball (hU : ∀ g, D g ∈ unitaryGroup n ℂ) : �
         rw [mul_sub, ← map_mul, ← map_mul, inv_mul_cancel, map_one]
       rw [h1]
       exact (norm_mul_le _ _).trans ((mul_le_of_le_one_left (norm_nonneg _)
-        (norm_le_one_of_mem_unitaryGroup (hU _))).trans (hclose g h hg))
+        (Matrix.l2_opNorm_unitary_le_one (hU _))).trans (hclose g h hg))
     · push Not at hz
       rw [show {g | cell g = z} = ∅ from Set.eq_empty_of_forall_notMem hz, measure_empty]
       exact zero_le
@@ -207,7 +205,7 @@ theorem exists_card_casimir_le (hT : IsColourBasis T) :
       rw [mul_sub, mul_one, ← map_mul, inv_mul_cancel, map_one]
     rw [h1, norm_sub_rev (D g)]
     exact (norm_mul_le _ _).trans (mul_le_of_le_one_left (norm_nonneg _)
-      (norm_le_one_of_mem_unitaryGroup (hU _)))
+      (Matrix.l2_opNorm_unitary_le_one (hU _)))
   have hint : c * (ρ / 2) ^ d / 2 ≤ ∫ g, φ g ∂μ := by
     have hmeas : MeasurableSet {g | ‖D g - 1‖ ≤ ρ / 2} :=
       (isClosed_le (hD.sub continuous_const).norm continuous_const).measurableSet

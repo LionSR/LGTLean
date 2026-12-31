@@ -32,6 +32,7 @@ couplings only (`LGT.Ising.localMean_sub_le`).
 This file mentions no gauge theory; it belongs in QICLean.
 -/
 
+open LGT.GroupElement (sgn)
 open Finset Matrix Filter LGT.FieldResponse
 open scoped Topology Matrix.Norms.Operator
 
@@ -146,7 +147,7 @@ def cutCoupling (N : ℕ) [NeZero N] (w y : ℝ) (B : Finset (Fin 2 → ZMod l))
 /-- The factor of a link with a sign. -/
 def seamLink (J : (Fin 2 → ZMod l) × Fin 2 → ℤˣ) (t : Box (sides l N) × Option (Fin 2) → ℝ)
     (e : Box (sides l N) × Option (Fin 2)) (σ : Box (sides l N) → ℤˣ) : ℝ :=
-  1 + val (spaceSign N J e) * t e * (val (σ (bsrc _ e)) * val (σ (bdst _ e)))
+  1 + sgnR (spaceSign N J e) * t e * (sgnR (σ (bsrc _ e)) * sgnR (σ (bdst _ e)))
 
 /-- The weight with signs. -/
 def seamWeight (J : (Fin 2 → ZMod l) × Fin 2 → ℤˣ) (t : Box (sides l N) × Option (Fin 2) → ℝ)
@@ -169,14 +170,14 @@ theorem seamLink_pos {t : Box (sides l N) × Option (Fin 2) → ℝ} (ht : ∀ e
   have h1 := ht e
   have h2 := ht1 e
   rw [seamLink]
-  rcases val_eq (spaceSign N J e) with h | h <;> rcases val_eq (σ (bsrc _ e)) with h' | h' <;>
-    rcases val_eq (σ (bdst _ e)) with h'' | h'' <;> rw [h, h', h''] <;> linarith
+  rcases sgnR_eq (spaceSign N J e) with h | h <;> rcases sgnR_eq (σ (bsrc _ e)) with h' | h' <;>
+    rcases sgnR_eq (σ (bdst _ e)) with h'' | h'' <;> rw [h, h', h''] <;> linarith
 
 theorem seamWeight_pos {t : Box (sides l N) × Option (Fin 2) → ℝ} (ht : ∀ e, 0 ≤ t e)
     (ht1 : ∀ e, t e < 1) (J : (Fin 2 → ZMod l) × Fin 2 → ℤˣ) (σ : Box (sides l N) → ℤˣ) :
     0 < seamWeight J t σ := prod_pos fun e _ ↦ seamLink_pos ht ht1 J e σ
 
-theorem val_mul (a b : ℤˣ) : val (a * b) = val a * val b := by simp [val]
+theorem val_mul (a b : ℤˣ) : sgnR (a * b) = sgnR a * sgnR b := by simp [sgnR]
 
 /-- **The comparison of the two boundary conditions**, for a function `f` of spins in the box and
 its image `f'` under the flip of the spins that removes the signs. -/
@@ -198,14 +199,14 @@ theorem abs_signedMean_sub_le {ρ : ℕ} (hρ : 2 * ρ + 3 ≤ l) (s : Fin 2 →
   set G : ((Fin 2 → ZMod l) × Fin 2 → ℤˣ) → (Box (sides l N) → ℤˣ) → (Box (sides l N) → ℤˣ) → ℝ :=
     fun J ξ σ ↦ ∏ e ∈ Iᶜ, seamLink J t e fun v ↦ ξ v * σ v with hG
   have hsplit : ∀ (J : (Fin 2 → ZMod l) × Fin 2 → ℤˣ) (ξ : Box (sides l N) → ℤˣ),
-      (∀ e ∈ I, val (spaceSign N J e) * (val (ξ (bsrc _ e)) * val (ξ (bdst _ e))) = 1) → ∀ σ,
+      (∀ e ∈ I, sgnR (spaceSign N J e) * (sgnR (ξ (bsrc _ e)) * sgnR (ξ (bdst _ e))) = 1) → ∀ σ,
         seamWeight J t (fun v ↦ ξ v * σ v) =
           Ising.weight (bsrc _) (bdst _) tin σ * G J ξ σ := fun J ξ h σ ↦ by
     rw [seamWeight, ← prod_mul_prod_compl I, hG]
     dsimp only
     congr 1
     rw [weight_eq_prod_val, ← prod_mul_prod_compl I fun e ↦ 1 + tin e * _]
-    have h1 : ∏ e ∈ Iᶜ, (1 + tin e * (val (σ (bsrc _ e)) * val (σ (bdst _ e)))) = 1 :=
+    have h1 : ∏ e ∈ Iᶜ, (1 + tin e * (sgnR (σ (bsrc _ e)) * sgnR (σ (bdst _ e)))) = 1 :=
       prod_eq_one fun e he ↦ by
         rw [htin]
         dsimp only
@@ -215,7 +216,7 @@ theorem abs_signedMean_sub_le {ρ : ℕ} (hρ : 2 * ρ + 3 ≤ l) (s : Fin 2 →
     rw [seamLink, htin]
     dsimp only
     rw [ite_eq_left he, val_mul, val_mul]
-    linear_combination t e * (val (σ (bsrc _ e)) * val (σ (bdst _ e))) * h e he
+    linear_combination t e * (sgnR (σ (bsrc _ e)) * sgnR (σ (bdst _ e))) * h e he
   have hGpos : ∀ J ξ σ, 0 < G J ξ σ := fun J ξ σ ↦
     prod_pos fun e _ ↦ seamLink_pos ht ht1 J e _
   have hGP : ∀ J ξ (σ τ : Box (sides l N) → ℤˣ), (∀ b ∈ P, σ b = τ b) → G J ξ σ = G J ξ τ :=
@@ -225,8 +226,8 @@ theorem abs_signedMean_sub_le {ρ : ℕ} (hρ : 2 * ρ + 3 ≤ l) (s : Fin 2 →
       push Not at h1
       rw [seamLink, seamLink, h _ h1.1, h _ h1.2]
   -- the signs in the box
-  have hsigns : ∀ e ∈ I, val (spaceSign N (torusSign s) e) *
-      (val (η (bsrc _ e)) * val (η (bdst _ e))) = 1 := by
+  have hsigns : ∀ e ∈ I, sgnR (spaceSign N (torusSign s) e) *
+      (sgnR (η (bsrc _ e)) * sgnR (η (bdst _ e))) = 1 := by
     rintro ⟨v, i⟩ he
     have hin : ∀ u : Box (sides l N), u ∉ P → ∀ μ : Fin 2, torusDist (u (some μ)) (c μ) ≤ ρ :=
       fun u hu μ ↦ by
@@ -241,7 +242,7 @@ theorem abs_signedMean_sub_le {ρ : ℕ} (hρ : 2 * ρ + 3 ≤ l) (s : Fin 2 →
       rw [hη]
       dsimp only
       rw [h1]
-      change val (1 * (unwind s ρ c (spacePart v) * unwind s ρ c (spacePart v))) = 1
+      change sgnR (1 * (unwind s ρ c (spacePart v) * unwind s ρ c (spacePart v))) = 1
       rw [Int.units_mul_self, one_mul, val_one]
     · have h1 : spacePart (bdst (sides l N) (v, some ν)) = spacePart v + Pi.single ν 1 :=
         funext fun μ ↦ by
@@ -265,7 +266,7 @@ theorem abs_signedMean_sub_le {ρ : ℕ} (hρ : 2 * ρ + 3 ≤ l) (s : Fin 2 →
       rw [hη]
       dsimp only
       rw [h1]
-      change val (torusSign s (spacePart v, ν) *
+      change sgnR (torusSign s (spacePart v, ν) *
         (unwind s ρ c (spacePart v) * unwind s ρ c (spacePart v + Pi.single ν 1))) = 1
       rw [unwind_link hρ s h2, val_one]
   -- the flip of the spins
@@ -307,20 +308,20 @@ theorem abs_signedMean_sub_le {ρ : ℕ} (hρ : 2 * ρ + 3 ≤ l) (s : Fin 2 →
         Ising.weight (bsrc _) (bdst _) tin σ := fun σ hσ ↦ by
     rw [weight_eq_prod_val, weight_eq_prod_val, ← prod_mul_prod_compl I,
       ← prod_mul_prod_compl I fun e ↦ 1 + tin e * _]
-    have h4 : ∏ e ∈ Iᶜ, (1 + tin e * (val (σ (bsrc _ e)) * val (σ (bdst _ e)))) = 1 :=
+    have h4 : ∏ e ∈ Iᶜ, (1 + tin e * (sgnR (σ (bsrc _ e)) * sgnR (σ (bdst _ e)))) = 1 :=
       prod_eq_one fun e he ↦ by
         rw [htin]
         dsimp only
         rw [ite_eq_right (mem_compl.1 he), zero_mul, add_zero]
-    have h5 : ∏ e ∈ Iᶜ, (1 + t e * (val (σ (bsrc _ e)) * val (σ (bdst _ e)))) =
+    have h5 : ∏ e ∈ Iᶜ, (1 + t e * (sgnR (σ (bsrc _ e)) * sgnR (σ (bdst _ e)))) =
         ∏ e ∈ Iᶜ, (1 + t e) := prod_congr rfl fun e he ↦ by
       have h6 : ¬ (bsrc _ e ∉ P ∨ bdst _ e ∉ P) := fun h2 ↦
         mem_compl.1 he (mem_filter.2 ⟨mem_univ _, h2⟩)
       push Not at h6
       have h7 := (mem_filter.1 hσ).2
       rw [h7 _ h6.1, h7 _ h6.2, val_one, mul_one, mul_one]
-    have h6 : ∏ e ∈ I, (1 + tin e * (val (σ (bsrc _ e)) * val (σ (bdst _ e)))) =
-        ∏ e ∈ I, (1 + t e * (val (σ (bsrc _ e)) * val (σ (bdst _ e)))) :=
+    have h6 : ∏ e ∈ I, (1 + tin e * (sgnR (σ (bsrc _ e)) * sgnR (σ (bdst _ e)))) =
+        ∏ e ∈ I, (1 + t e * (sgnR (σ (bsrc _ e)) * sgnR (σ (bdst _ e)))) :=
       prod_congr rfl fun e he ↦ by
         rw [htin]
         dsimp only
@@ -339,7 +340,7 @@ theorem abs_signedMean_sub_le {ρ : ℕ} (hρ : 2 * ρ + 3 ≤ l) (s : Fin 2 →
 theorem seamWeight_full (J : (Fin 2 → ZMod l) × Fin 2 → ℤˣ) (w y : ℝ)
     (B : Finset (Fin 2 → ZMod l)) (σ : Box (sides l N) → ℤˣ) :
     seamWeight J (cutCoupling N w y ∅) σ = (∏ p ∈ B, (1 + w *
-      (val (σ (columnEquiv l N (p, -1))) * val (σ (columnEquiv l N (p, 0)))))) *
+      (sgnR (σ (columnEquiv l N (p, -1))) * sgnR (σ (columnEquiv l N (p, 0)))))) *
         seamWeight J (cutCoupling N w y B) σ := by
   classical
   set K : Finset (Box (sides l N) × Option (Fin 2)) :=
@@ -360,7 +361,7 @@ theorem seamWeight_full (J : (Fin 2 → ZMod l) × Fin 2 → ℤˣ) (w y : ℝ)
       rw [← hstep] at h3
       exact add_right_cancel h3
   have h1 : ∏ p ∈ B, (1 + w *
-      (val (σ (columnEquiv l N (p, -1))) * val (σ (columnEquiv l N (p, 0))))) =
+      (sgnR (σ (columnEquiv l N (p, -1))) * sgnR (σ (columnEquiv l N (p, 0))))) =
       ∏ e ∈ K, seamLink J (cutCoupling N w y ∅) e σ := by
     rw [hK, prod_image fun p _ q _ h ↦ by
       have h2 := (columnEquiv l N).injective (Prod.mk.inj h).1
@@ -368,7 +369,7 @@ theorem seamWeight_full (J : (Fin 2 → ZMod l) × Fin 2 → ℤˣ) (w y : ℝ)
     refine prod_congr rfl fun p _ ↦ ?_
     have h2 : bdst (sides l N) (columnEquiv l N (p, -1), none) = columnEquiv l N (p, 0) := hstep p
     rw [seamLink, h2, cutCoupling, image_empty, ite_eq_right fun h ↦ notMem_empty _ h.2]
-    change _ = 1 + val 1 * w * _
+    change _ = 1 + Ising.sgnR 1 * w * _
     rw [val_one, one_mul]
     rfl
   rw [h1, seamWeight, seamWeight, ← prod_mul_prod_compl K, ← prod_mul_prod_compl K
@@ -406,7 +407,7 @@ theorem signedStep_mul_average (J : (Fin 2 → ZMod l) × Fin 2 → ℤˣ) (a b 
     (B : Finset (Fin 2 → ZMod l)) (U U' : (Fin 2 → ZMod l) → ℤ₂) :
     (signedStep J a b m * averageMatrix B) U U' =
       Real.exp (((m + 1 : ℕ) : ℝ)⁻¹ * isingPotential J a U) *
-        ∏ p, (1 + (if p ∈ B then 0 else stepTime b m) * (signR (U p) * signR (U' p))) *
+        ∏ p, (1 + (if p ∈ B then 0 else stepTime b m) * (sgn (U p) * sgn (U' p))) *
           (1 / 2) := by
   have ht : ((m + 1 : ℕ) : ℝ)⁻¹ * b = b / (m + 1) := by
     push_cast
@@ -414,7 +415,7 @@ theorem signedStep_mul_average (J : (Fin 2 → ZMod l) × Fin 2 → ℤˣ) (a b 
   have h1 : ∀ p, ∑ x : ℤ₂, ClassHeat.weight (ClassHeat.laplace (cyclicWeight 2))
       (((m + 1 : ℕ) : ℝ)⁻¹ * b) (U p * x⁻¹) *
         (if p ∈ B then 1 / 2 else if x = U' p then 1 else 0) =
-      (1 + (if p ∈ B then 0 else stepTime b m) * (signR (U p) * signR (U' p))) * (1 / 2) := by
+      (1 + (if p ∈ B then 0 else stepTime b m) * (sgn (U p) * sgn (U' p))) * (1 / 2) := by
     intro p
     simp only [weight_two, ht]
     by_cases hp : p ∈ B
@@ -422,13 +423,13 @@ theorem signedStep_mul_average (J : (Fin 2 → ZMod l) × Fin 2 → ℤˣ) (a b 
       have h2 : ∀ f : ℤ₂ → ℝ, ∑ x, f x = f 1 + f (Multiplicative.ofAdd 1) := fun f ↦ by
         rw [show (univ : Finset ℤ₂) = {1, Multiplicative.ofAdd 1} by decide,
           sum_pair (by decide)]
-      have h3 : signR 1 = 1 := by
+      have h3 : sgn 1 = 1 := by
         have : signEquiv (1 : ℤ₂) = 1 := by decide
-        rw [signR, this]
+        rw [sgn, this]
         norm_num
-      have h4 : signR (Multiplicative.ofAdd 1) = -1 := by
+      have h4 : sgn (Multiplicative.ofAdd 1) = -1 := by
         have : signEquiv (Multiplicative.ofAdd 1 : ℤ₂) = -1 := by decide
-        rw [signR, this]
+        rw [sgn, this]
         norm_num
       rw [h2, h3, h4]
       ring
@@ -453,8 +454,8 @@ theorem seamWeight_pathSpins (J : (Fin 2 → ZMod l) × Fin 2 → ℤˣ) (w y : 
         pairValue n ω (p, z) (p, z + 1))) * ∏ e : (Fin 2 → ZMod l) × Fin 2,
           (1 + sgnR (J e) * Real.tanh y * pairValue n ω (e.1, z) (e.1 + Pi.single e.2 1, z))) := by
   have hval : ∀ q q' : (Fin 2 → ZMod l) × ZMod (n + 1),
-      val (pathSpins n ω (columnEquiv l (n + 1) q)) *
-        val (pathSpins n ω (columnEquiv l (n + 1) q')) =
+      sgnR (pathSpins n ω (columnEquiv l (n + 1) q)) *
+        sgnR (pathSpins n ω (columnEquiv l (n + 1) q')) =
         pairValue n ω q q' := fun q q' ↦ rfl
   rw [seamWeight, Fintype.prod_prod_type_right, Fintype.prod_option, prod_mul_distrib]
   congr 1
@@ -472,7 +473,7 @@ theorem seamWeight_pathSpins (J : (Fin 2 → ZMod l) × Fin 2 → ℤˣ) (w y : 
       · rintro ⟨h7, h8⟩
         exact ⟨p, h8, by rw [h7]⟩
     rw [seamLink, h5, bsrc, hval, cutCoupling]
-    have h7 : val (spaceSign (n + 1) J (columnEquiv l (n + 1) (p, z), none)) = 1 := val_one
+    have h7 : sgnR (spaceSign (n + 1) J (columnEquiv l (n + 1) (p, z), none)) = 1 := val_one
     simp only [h7, one_mul, h6, true_and]
     rfl
   · have h1 : ∀ μ : Fin 2, ∏ v, seamLink J (cutCoupling (n + 1) w y B) (v, some μ)
@@ -598,7 +599,7 @@ theorem trace_cut_eq (J : (Fin 2 → ZMod l) × Fin 2 → ℤˣ) (a b : ℝ) (m 
 /-- The product of the couplings of the links in `A`, with the signs `J`. -/
 def linkProd (J : (Fin 2 → ZMod l) × Fin 2 → ℤˣ) (A : Finset ((Fin 2 → ZMod l) × Fin 2))
     (U : (Fin 2 → ZMod l) → ℤ₂) : ℝ :=
-  ∏ e ∈ A, sgnR (J e) * (signR (U e.1) * signR (U (e.1 + Pi.single e.2 1)))
+  ∏ e ∈ A, sgnR (J e) * (sgn (U e.1) * sgn (U (e.1 + Pi.single e.2 1)))
 
 /-- The expectation of `χ Π_{p ∈ B} (1 + F_p)/2` in the ground state. -/
 def localMean (J : (Fin 2 → ZMod l) × Fin 2 → ℤˣ) (a b : ℝ) (i₀ : (Fin 2 → ZMod l) → ℤ₂)
@@ -715,15 +716,15 @@ theorem abs_ratio_sub_le {e e' f f' k δ : ℝ} (hk : 0 < k) (hf : 0 < f) (hf' :
 /-- The product of couplings as a function of the spins in space-time. -/
 def slabProd (N : ℕ) [NeZero N] (J : (Fin 2 → ZMod l) × Fin 2 → ℤˣ)
     (A : Finset ((Fin 2 → ZMod l) × Fin 2)) (σ : Box (sides l N) → ℤˣ) : ℝ :=
-  ∏ e ∈ A, val (J e) * (val (σ (columnEquiv l N (e.1, 0))) *
-    val (σ (columnEquiv l N (e.1 + Pi.single e.2 1, 0))))
+  ∏ e ∈ A, sgnR (J e) * (sgnR (σ (columnEquiv l N (e.1, 0))) *
+    sgnR (σ (columnEquiv l N (e.1 + Pi.single e.2 1, 0))))
 
 /-- The links in time that are taken out, as a function with values in `[0, 1]`. -/
 def cutProd (N : ℕ) [NeZero N] (w : ℝ) (B : Finset (Fin 2 → ZMod l))
     (σ : Box (sides l N) → ℤˣ) : ℝ :=
-  ∏ p ∈ B, (1 + w * (val (σ (columnEquiv l N (p, -1))) * val (σ (columnEquiv l N (p, 0))))) / 2
+  ∏ p ∈ B, (1 + w * (sgnR (σ (columnEquiv l N (p, -1))) * sgnR (σ (columnEquiv l N (p, 0))))) / 2
 
-theorem abs_val (u : ℤˣ) : |val u| = 1 := by rcases val_eq u with h | h <;> rw [h] <;> simp
+theorem abs_val (u : ℤˣ) : |sgnR u| = 1 := by rcases sgnR_eq u with h | h <;> rw [h] <;> simp
 
 theorem abs_slabProd {N : ℕ} [NeZero N] (J : (Fin 2 → ZMod l) × Fin 2 → ℤˣ)
     (A : Finset ((Fin 2 → ZMod l) × Fin 2)) (σ : Box (sides l N) → ℤˣ) :
@@ -734,11 +735,11 @@ theorem abs_slabProd {N : ℕ} [NeZero N] (J : (Fin 2 → ZMod l) × Fin 2 → �
 theorem cutProd_mem {N : ℕ} [NeZero N] {w : ℝ} (hw : 0 ≤ w) (hw1 : w < 1)
     (B : Finset (Fin 2 → ZMod l)) (σ : Box (sides l N) → ℤˣ) :
     0 < cutProd N w B σ ∧ cutProd N w B σ ≤ 1 := by
-  have h1 : ∀ p : Fin 2 → ZMod l, 0 < (1 + w * (val (σ (columnEquiv l N (p, -1))) *
-      val (σ (columnEquiv l N (p, 0))))) / 2 ∧ (1 + w * (val (σ (columnEquiv l N (p, -1))) *
-        val (σ (columnEquiv l N (p, 0))))) / 2 ≤ 1 := fun p ↦ by
-    rcases val_eq (σ (columnEquiv l N (p, -1))) with h | h <;>
-      rcases val_eq (σ (columnEquiv l N (p, 0))) with h' | h' <;> rw [h, h'] <;>
+  have h1 : ∀ p : Fin 2 → ZMod l, 0 < (1 + w * (sgnR (σ (columnEquiv l N (p, -1))) *
+      sgnR (σ (columnEquiv l N (p, 0))))) / 2 ∧ (1 + w * (sgnR (σ (columnEquiv l N (p, -1))) *
+        sgnR (σ (columnEquiv l N (p, 0))))) / 2 ≤ 1 := fun p ↦ by
+    rcases sgnR_eq (σ (columnEquiv l N (p, -1))) with h | h <;>
+      rcases sgnR_eq (σ (columnEquiv l N (p, 0))) with h' | h' <;> rw [h, h'] <;>
         constructor <;> linarith
   exact ⟨prod_pos fun p _ ↦ (h1 p).1, prod_le_one₀ (fun p _ ↦ (h1 p).1.le) fun p _ ↦ (h1 p).2⟩
 
@@ -886,8 +887,8 @@ theorem abs_stepMean_sub_le {a β : ℝ} (ha : 0 ≤ a) (hβ : β < 0) {M R m : 
   -- spins in the box
   have hdist : ∀ p ∈ Q, ∀ μ, torusDist (p μ) (c μ) ≤ ρ := fun p hp μ ↦
     (hQ p hp μ).trans (Nat.le_add_right _ _)
-  have hsq : ∀ x : Fin 2 → ZMod l, val (unwind s ρ c x) * val (unwind s ρ c x) = 1 := fun x ↦ by
-    rcases val_eq (unwind s ρ c x) with h | h <;> rw [h] <;> norm_num
+  have hsq : ∀ x : Fin 2 → ZMod l, sgnR (unwind s ρ c x) * sgnR (unwind s ρ c x) = 1 := fun x ↦ by
+    rcases sgnR_eq (unwind s ρ c x) with h | h <;> rw [h] <;> norm_num
   have hspace : ∀ (p : Fin 2 → ZMod l) (z : ZMod N), spacePart (columnEquiv l N (p, z)) = p :=
     fun _ _ ↦ rfl
   -- the two functions
@@ -901,11 +902,11 @@ theorem abs_stepMean_sub_le {a β : ℝ} (ha : 0 ≤ a) (hβ : β < 0) {M R m : 
     · refine prod_congr rfl fun e he ↦ ?_
       have h2 := unwind_link (l := l) hrk s (c := c) (x := e.1) (ν := e.2)
         (.inl (hdist _ (hA e he).1 _))
-      have h3 := congrArg val h2
+      have h3 := congrArg sgnR h2
       rw [val_mul, val_mul, val_one] at h3
       rw [val_mul, val_mul, hspace, hspace, val_one, one_mul]
-      linear_combination (val (σ (columnEquiv l N (e.1, 0))) *
-        val (σ (columnEquiv l N (e.1 + Pi.single e.2 1, 0)))) * h3
+      linear_combination (sgnR (σ (columnEquiv l N (e.1, 0))) *
+        sgnR (σ (columnEquiv l N (e.1 + Pi.single e.2 1, 0)))) * h3
   have h2 : |weightedMean (seamWeight (torusSign s) t) (cutProd N (stepTime b m) B) -
       weightedMean (seamWeight (fun _ ↦ 1) t) (cutProd N (stepTime b m) B)| ≤
         8 * Q.card * (1 / 2) ^ k := by
@@ -917,8 +918,8 @@ theorem abs_stepMean_sub_le {a β : ℝ} (ha : 0 ≤ a) (hβ : β < 0) {M R m : 
     · exact prod_congr rfl fun p hp ↦ by rw [h _ (hA0 _ (hB hp)), h _ (hA1 _ (hB hp))]
     · refine prod_congr rfl fun p hp ↦ ?_
       rw [val_mul, val_mul, hspace, hspace]
-      linear_combination (stepTime b m * (val (σ (columnEquiv l N (p, -1))) *
-        val (σ (columnEquiv l N (p, 0)))) / 2) * hsq p
+      linear_combination (stepTime b m * (sgnR (σ (columnEquiv l N (p, -1))) *
+        sgnR (σ (columnEquiv l N (p, 0)))) / 2) * hsq p
   -- positivity
   have hW : ∀ J : (Fin 2 → ZMod l) × Fin 2 → ℤˣ, 0 < ∑ σ, seamWeight J t σ := fun J ↦
     sum_pos (fun σ _ ↦ seamWeight_pos ht0 ht1 J σ) univ_nonempty

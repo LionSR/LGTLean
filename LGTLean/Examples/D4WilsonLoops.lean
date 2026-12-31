@@ -35,7 +35,7 @@ The matrices are integral, so the representation is defined over every commutati
 
 * `LGT.D4.rep` — the two-dimensional representation of `D₄`.
 * `LGT.D4.outerAut` — the automorphism exchanging the two classes of reflections.
-* `LGT.D4.loopLattice` — one vertex and one link from it to itself.
+* `LGT.Lattice.loop` — one vertex and one link from it to itself.
 
 ## Main results
 
@@ -160,11 +160,8 @@ theorem exists_commute_gauge_diagonal_notMem_adjoin [Nontrivial 𝕜] (Λ : Latt
   GroupElement.exists_commute_gauge_diagonal_notMem_adjoin (rep 𝕜) Λ outerAut
     trace_rep_outerAut p g₀ (by rw [hg₀]; exact not_isConj_outerAut)
 
-/-- One vertex and one link from it to itself. -/
-def loopLattice : Lattice Unit Unit := ⟨fun _ ↦ (), fun _ ↦ ()⟩
-
-/-- The closed path following the link of `LGT.D4.loopLattice` once. -/
-def loop : loopLattice.Path () () := .forward () (.nil ())
+/-- The closed path following the link of `LGT.Lattice.loop` once. -/
+def loop : Lattice.loop.Path () () := .forward () (.nil ())
 
 /-- **The smallest instance**: on the one-loop lattice, gauge transformations act on the link by
 conjugation, and the projection onto the configurations whose link carries a reflection through
@@ -173,11 +170,11 @@ two-dimensional representation. -/
 theorem loop_commute_gauge_diagonal_notMem_adjoin [Nontrivial 𝕜] :
     ∃ f : (Unit → DihedralGroup 4) × (Unit → Unit) → 𝕜,
       (∀ k : Unit → DihedralGroup 4,
-        Commute ((GroupElement.pureMatrixSystem (rep 𝕜) loopLattice).gauge k).val
+        Commute ((GroupElement.pureMatrixSystem (rep 𝕜) Lattice.loop).gauge k).val
           (diagonal f)) ∧
-        diagonal f ∉ Algebra.adjoin 𝕜 (Set.range fun xp : Σ x : Unit, loopLattice.Path x x ↦
-          (GroupElement.pureMatrixSystem (rep 𝕜) loopLattice).wilsonLoop xp.2) :=
-  exists_commute_gauge_diagonal_notMem_adjoin loopLattice loop (fun _ ↦ sr 0)
+        diagonal f ∉ Algebra.adjoin 𝕜 (Set.range fun xp : Σ x : Unit, Lattice.loop.Path x x ↦
+          (GroupElement.pureMatrixSystem (rep 𝕜) Lattice.loop).wilsonLoop xp.2) :=
+  exists_commute_gauge_diagonal_notMem_adjoin Lattice.loop loop (fun _ ↦ sr 0)
     (by simp [loop, Lattice.Path.holonomy])
 
 end D4

@@ -37,8 +37,8 @@ variable {G : Type*} [Group G] {n : Type*} [Fintype n] [DecidableEq n] {D₀ : G
   {b : Module.Basis κ ℂ (Space D₀)} {ev : κ → ℝ} {o : κ} {c : ℝ}
   {hb : IsLinkBasis μ hD hU T b ev o c}
   {L D : ℕ} [NeZero L] {Q : Type*} [Fintype Q]
-  {dir : Q → Directions D} {ori : Q → Bool}
-  {β : Directions D → ℂ} {a θ K g : ℝ} {m : ℕ}
+  {dir : Q → Plane D} {ori : Q → Bool}
+  {β : Plane D → ℂ} {a θ K g : ℝ} {m : ℕ}
   {Ψ : Fin (m + 1) → ConfigL2 ((Fin D → ZMod L) × Fin D) κ} {E : Fin (m + 1) → ℝ}
   {Φ : (Fin D → ZMod L) × Q → ConfigL2 ((Fin D → ZMod L) × Fin D) κ}
   {t : Matrix ((Fin D → ZMod L) × Q) ((Fin D → ZMod L) × Q) ℂ} {lam : (Fin D → ZMod L) → ℂ}

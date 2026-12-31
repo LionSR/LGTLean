@@ -47,23 +47,19 @@ open RepFunctions
 variable {G : Type*} [Group G] {n : Type*} [Fintype n] [DecidableEq n] {D : G →* Matrix n n ℂ}
   {κ : Type*} {b : Module.Basis κ ℂ (Space D)}
 
-/-- The links at a vertex. -/
-def linksAt {V E : Type*} [Fintype E] [DecidableEq V] (Λ : Lattice V E) (v : V) : Finset E :=
-  Finset.univ.filter fun e ↦ Λ.src e = v ∨ Λ.dst e = v
-
 theorem mem_linksAt {V E : Type*} [Fintype E] [DecidableEq V] {Λ : Lattice V E} {v : V} {e : E} :
-    e ∈ linksAt Λ v ↔ Λ.src e = v ∨ Λ.dst e = v := by simp [linksAt]
+    e ∈ Lattice.linksAt Λ v ↔ Λ.src e = v ∨ Λ.dst e = v := by simp [Lattice.linksAt]
 
 theorem card_linksAt_le {V E : Type*} [Fintype E] [DecidableEq V] (Λ : Lattice V E) (v : V) :
-    (linksAt Λ v).card ≤ Λ.linkDegree Finset.univ v := by
+    (Lattice.linksAt Λ v).card ≤ Λ.linkDegree Finset.univ v := by
   classical
-  rw [linksAt, Finset.filter_or, Lattice.linkDegree]
+  rw [Lattice.linksAt, Finset.filter_or, Lattice.linkDegree]
   exact Finset.card_union_le _ _
 
 /-- The links of the terms of the Hamiltonian with the penalty: the plaquettes and the vertices. -/
 def termLinks {V E P : Type*} [Fintype E] [DecidableEq V] [DecidableEq E] (Λ : Lattice V E)
     (plaq : P → Σ x : V, Λ.Path x x) : P ⊕ V → Finset E :=
-  Sum.elim (fun p ↦ ((plaq p).2.steps.map Prod.fst).toFinset) (linksAt Λ)
+  Sum.elim (fun p ↦ ((plaq p).2.steps.map Prod.fst).toFinset) (Lattice.linksAt Λ)
 
 variable [TopologicalSpace G] [CompactSpace G] [MeasurableSpace G] [BorelSpace G]
   [IsTopologicalGroup G] {ι : Type*} [Fintype ι] [DecidableEq ι] {μ : Measure G}

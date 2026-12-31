@@ -213,3 +213,10 @@ end ChargedScalar
 end LGT
 
 end
+
+namespace LGT.Boson
+
+/-- The number of particles in both modes. -/
+def level (n : Bool → ℕ) : ℝ := n true + n false
+
+end LGT.Boson

@@ -184,7 +184,7 @@ end LinkOrder
 
 /-! ### The directions of a link -/
 
-section Directions
+section Plane
 
 variable {d : ℕ}
 
@@ -256,7 +256,7 @@ theorem finRange_eq_dirs_dirs {μ ν : Fin d} (h : μ < ν) :
   rw [← dirsAfter_eq h]
   exact finRange_eq_dirs μ
 
-end Directions
+end Plane
 
 /-! ### The order on the hypercubic torus -/
 

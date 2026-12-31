@@ -5,6 +5,7 @@ Authors: LGTLean contributors
 -/
 
 import LGTLean.Examples.IsingBoundary.Terminals
+import QICLean.Algebra.Combinatorics.HypercubePhasePotential
 
 /-!
 # Covariance of two spin products
@@ -55,7 +56,7 @@ private theorem switch_left [Finite V] {a b : 𝕊} (ha : Supported P a) (hb : S
       intro z hz
       refine mem_erase.mpr ⟨?_, ha.add (supported_pair hxp hyp) z hz⟩
       rintro rfl
-      have hx1 := (zmod_two (a z)).resolve_left hx
+      have hx1 := (Hypercube.zmod_two_eq_zero_or_one (a z)).resolve_left hx
       exact hz (by rw [Pi.add_apply, hx1, pair_left hxy]; decide)
     have H := ih (P.erase x) (erase_ssubset hxp) hnew
       (by rw [add_right_comm]; exact h.add he)

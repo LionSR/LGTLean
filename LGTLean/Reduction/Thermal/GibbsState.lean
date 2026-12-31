@@ -7,6 +7,7 @@ import Mathlib.Analysis.Normed.Algebra.MatrixExponential
 import QICLean.Entropy.VonNeumann.EntropyDecomposition
 import QICLean.Entropy.Relative.KleinInequality
 import QICLean.Analysis.TraceInequality.TraceMulBound
+import QICLean.Entropy.Relative.LiebTraceExponential
 
 /-!
 # Gibbs states and the variational principle
@@ -45,18 +46,13 @@ variable {n : Type*} [Fintype n] [DecidableEq n] {H : Matrix n n ℂ}
 def gibbs (H : Matrix n n ℂ) : Matrix n n ℂ :=
   (NormedSpace.exp (-H)).trace⁻¹ • NormedSpace.exp (-H)
 
-theorem posDef_exp (hH : H.IsHermitian) : (NormedSpace.exp H).PosDef := by
-  have h : IsStrictlyPositive (NormedSpace.exp H) :=
-    (Matrix.isUnit_exp H).isStrictlyPositive hH.isSelfAdjoint.exp_nonneg
-  exact Matrix.isStrictlyPositive_iff_posDef.mp h
-
 variable [Nonempty n]
 
 /-- The partition function `Tr e^{-H}` is a positive number. -/
 theorem trace_exp_eq (hH : H.IsHermitian) :
     (NormedSpace.exp (-H)).trace = ((NormedSpace.exp (-H)).trace.re : ℂ) ∧
       0 < (NormedSpace.exp (-H)).trace.re := by
-  have h := (posDef_exp hH.neg).trace_pos
+  have h := hH.neg.posDef_exp.trace_pos
   rw [Complex.lt_def] at h
   exact ⟨Complex.ext rfl h.2.symm, h.1⟩
 
@@ -80,7 +76,7 @@ theorem gibbs_eq_exp (hH : H.IsHermitian) :
 
 theorem posDef_gibbs (hH : H.IsHermitian) : (gibbs H).PosDef := by
   rw [gibbs_eq_exp hH]
-  exact posDef_exp (hH.neg.add (isHermitian_one.smul (by simp [isSelfAdjoint_iff])))
+  exact (hH.neg.add (isHermitian_one.smul (by simp [isSelfAdjoint_iff]))).posDef_exp
 
 theorem log_gibbs (hH : H.IsHermitian) :
     CFC.log (gibbs H) =

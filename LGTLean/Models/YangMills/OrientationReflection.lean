@@ -26,11 +26,11 @@ open scoped InnerProductSpace lp
 variable {L D : ℕ}
 
 /-- The induced permutation of the two orientations in a fixed plane. -/
-def plaquetteReversalAt (i : Fin D) (q : Directions D) : Equiv.Perm Bool :=
+def plaquetteReversalAt (i : Fin D) (q : Plane D) : Equiv.Perm Bool :=
   if i = q.val.1 ∨ i = q.val.2 then Equiv.boolNot else Equiv.refl _
 
 /-- Internal action, forgetting the translation of the corners. -/
-def reflectionPair (i : Fin D) : Equiv.Perm (Directions D × Bool) :=
+def reflectionPair (i : Fin D) : Equiv.Perm (Plane D × Bool) :=
   Equiv.prodCongrRight (plaquetteReversalAt i)
 
 /-- The full action on oriented plaquettes. -/

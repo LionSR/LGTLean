@@ -13,6 +13,7 @@ import LGTLean.Net.ProductFormula.FreeStep
 import LGTLean.Net.ProductFormula.GeneratorGraph
 import LGTLean.Net.ProductFormula.LocalUnbounded
 import LGTLean.Net.QuasiLocalPropagator
+import LGTLean.Net.Leakage.WindowNet
 
 /-!
 # The dynamics of an infinite system with unbounded on-site energies
@@ -180,21 +181,8 @@ theorem clippedEnergy_mem (R : ℕ) (x : 𝔼) :
         · exact hxy e he
     simp only [h1, h2, hx x (Finset.mem_singleton_self x)]
 
-theorem isSelfAdjoint_diagonalL2_ofReal {I : Type*} {g : I → ℝ} {C : ℝ} (hg : ∀ k, |g k| ≤ C) :
-    IsSelfAdjoint (diagonalL2 fun k ↦ (g k : ℂ)) := by
-  have hg' : ∀ k, ‖(g k : ℂ)‖ ≤ C := fun k ↦ by simpa using hg k
-  rw [ContinuousLinearMap.isSelfAdjoint_iff_isSymmetric]
-  intro x y
-  change ⟪diagonalL2 _ x, y⟫_ℂ = ⟪x, diagonalL2 _ y⟫_ℂ
-  rw [lp.inner_eq_tsum, lp.inner_eq_tsum]
-  refine tsum_congr fun k ↦ ?_
-  rw [diagonalL2_apply hg', diagonalL2_apply hg']
-  simp only [RCLike.inner_apply, map_mul]
-  rw [show (starRingEnd ℂ) (g k : ℂ) = g k from Complex.conj_ofReal _]
-  ring
-
 theorem isSelfAdjoint_clippedEnergy (R : ℕ) (x : 𝔼) : IsSelfAdjoint (clippedEnergy E R x) :=
-  isSelfAdjoint_diagonalL2_ofReal fun k ↦ abs_clip_le R (E x (k x))
+  isSelfAdjoint_diagonalL2 fun k ↦ abs_clip_le R (E x (k x))
 
 /-- The bounded Hamiltonian with the clipped energies. -/
 theorem isSelfAdjoint_clipped (hΦs : star Φ = Φ) (R : ℕ) (Λ : Finset 𝔼) :

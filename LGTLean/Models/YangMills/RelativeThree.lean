@@ -36,7 +36,7 @@ theorem weightThree_pos (ha : 0 < a) (hβ : β ≠ 0) : 0 < weightThree a β := 
   unfold weightThree scaleThree
   positivity
 
-theorem evenThree_deficit (hD : 2 ≤ D) (a β : ℝ) (k : Fin D → ℝ) (v : Directions D → ℂ) :
+theorem evenThree_deficit (hD : 2 ≤ D) (a β : ℝ) (k : Fin D → ℝ) (v : Plane D → ℂ) :
     formRe (evenThree a β fun μ ↦ k μ) v - evenThreshold D a β * normSqSum v =
       weightThree a β * waveDeficit k v := by
   rw [evenThree_factor, formRe_affineGram, evenThreshold_eq (by omega),
@@ -65,11 +65,11 @@ theorem blochThree_constant (hD : 2 ≤ D) (a β : ℝ) :
   parityLift_constant _ (evenThree_zero_mulVec (by omega) a β)
 
 /-- Energy of the second-order symbol above its rest threshold. -/
-def modelExcessThree (a β : ℝ) (k : Fin D → ℝ) (v : Directions D × Bool → ℂ) :=
+def modelExcessThree (a β : ℝ) (k : Fin D → ℝ) (v : Plane D × Bool → ℂ) :=
   formRe (blochThree a β fun μ ↦ k μ) v - evenThreshold D a β * normSqSum v
 
 theorem modelExcessThree_parity (hD : 2 ≤ D) (ha : 0 < a) (hβ : β ≤ 0)
-    (hsm : |β| * D ≤ a) (k : Fin D → ℝ) (v : Directions D × Bool → ℂ) :
+    (hsm : |β| * D ≤ a) (k : Fin D → ℝ) (v : Plane D × Bool → ℂ) :
     weightThree a β * (waveDeficit k (paritySum v) + 8 * D * normSqSum (parityDiff v)) ≤
       2 * modelExcessThree a β k v := by
   have hgap := even_odd_separation hD ha hβ hsm
@@ -82,7 +82,7 @@ theorem modelExcessThree_parity (hD : 2 ≤ D) (ha : 0 < a) (hβ : β ≤ 0)
 
 /-- The sharp lower coefficient holds also when the odd modes are included. -/
 theorem modelExcessThree_lower (hD : 2 ≤ D) (ha : 0 < a) (hβ : β ≤ 0)
-    (hsm : |β| * D ≤ a) (k : Fin D → ℝ) (v : Directions D × Bool → ℂ) :
+    (hsm : |β| * D ≤ a) (k : Fin D → ℝ) (v : Plane D × Bool → ℂ) :
     weightThree a β * (waveSlope D * laplaceWave k) * normSqSum v ≤ modelExcessThree a β k v := by
   have h1 := laplace_le_waveDeficit hD k (paritySum v)
   have h2 : waveSlope D * laplaceWave k ≤ 8 * D := by
@@ -96,10 +96,10 @@ theorem modelExcessThree_lower (hD : 2 ≤ D) (ha : 0 < a) (hβ : β ≤ 0)
 /-- **Poincaré bound with linear cost in D**. The odd separation
 absorbs the variation between the two orientations. -/
 theorem modelExcessThree_spread (hD : 2 ≤ D) (ha : 0 < a) (hβ : β ≤ 0)
-    (hsm : |β| * D ≤ a) (k : Fin D → ℝ) (v : Directions D × Bool → ℂ) :
+    (hsm : |β| * D ≤ a) (k : Fin D → ℝ) (v : Plane D × Bool → ℂ) :
     weightThree a β * spreadSq v ≤ (D - 1 : ℝ) * modelExcessThree a β k v := by
   have hd : 2 ≤ (D : ℝ) := by exact_mod_cast hD
-  have hn : 2 * (Fintype.card (Directions D) : ℝ) = D * (D - 1 : ℝ) :=
+  have hn : 2 * (Fintype.card (Plane D) : ℝ) = D * (D - 1 : ℝ) :=
     two_mul_card_pairIndex_real (by omega)
   have h1 := spread_le_waveDeficit hD k (paritySum v)
   have h2 : 2 * spreadSq v ≤ (D - 1 : ℝ) *

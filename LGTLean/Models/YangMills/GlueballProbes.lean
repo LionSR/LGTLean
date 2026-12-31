@@ -77,7 +77,7 @@ variable {G : Type*} [Group G] {n : Type*} [Fintype n] [DecidableEq n] {D₀ : G
   {ι : Type*} [Fintype ι] {μ : Measure G} [IsProbabilityMeasure μ] {hD : Continuous D₀}
   {hU : ∀ g, D₀ g ∈ Matrix.unitaryGroup n ℂ} {T : ι → lieAlgebra D₀} {κ : Type*}
   {b : Module.Basis κ ℂ (Space D₀)} {ev : κ → ℝ} {o : κ} {c a : ℝ} {β : ℂ}
-  (hb : IsLinkBasis μ hD hU T b ev o c) (dir : Q → Directions D) (ori : Q → Bool)
+  (hb : IsLinkBasis μ hD hU T b ev o c) (dir : Q → Plane D) (ori : Q → Bool)
 
 variable [NeZero L]
 

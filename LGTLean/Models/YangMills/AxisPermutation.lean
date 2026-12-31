@@ -113,7 +113,7 @@ theorem steps_axisPlaquettes (σ : Equiv.Perm (Fin D)) (p : PlaquetteIndex L D) 
   split <;> simp
 
 /-- The permutations of the axes act transitively on the pairs of directions. -/
-theorem exists_axisPair_eq {D : ℕ} (q q' : Directions D) :
+theorem exists_axisPair_eq {D : ℕ} (q q' : Plane D) :
     ∃ σ : Equiv.Perm (Fin D), axisPair σ q = q' := by
   obtain ⟨⟨μ, ν⟩, h⟩ := q
   obtain ⟨⟨μ', ν'⟩, h'⟩ := q'
@@ -180,7 +180,7 @@ variable [MeasurableSpace (specialUnitaryGroup (Fin 2) ℂ)]
   [IsProbabilityMeasure μ] {ι' : Type*} [Fintype ι']
   {T : ι' → lieAlgebra (specialUnitaryHom (Fin 2))} {κ : Type*}
   {b : Module.Basis κ ℂ (Space (specialUnitaryHom (Fin 2)))} {ev : κ → ℝ} {o : κ} {c : ℝ}
-  (hb : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup T b ev o c)
+  (hb : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem T b ev o c)
 
 /-- **The permutations of the axes map `tr U_p` to `tr U_{σ p}`** for `SU(2)`. -/
 theorem IsLinkBasis.relabelL2_axisLinks_loopOperator (σ : Equiv.Perm (Fin D))

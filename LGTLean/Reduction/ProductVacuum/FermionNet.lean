@@ -204,7 +204,7 @@ theorem mem_fermionRegion_iff {S : Finset 𝔼} {O : ConfigL2 𝔼 κ →L[ℂ] 
 omit [Fintype 𝔼] [DecidableEq 𝔼] in
 /-- Conjugation with a sign that does not depend on the sites of `S`, up to a function of the sites
 of `S`. -/
-private theorem sign_conj_mem {S : Finset 𝔼} {a : (𝔼 → κ) → ZMod 2}
+theorem signOp_conj_mem_configNet {S : Finset 𝔼} {a : (𝔼 → κ) → ZMod 2}
     (ha : ∀ x x' : 𝔼 → κ, (∀ e ∈ S, x e = x' e) → a x = a x')
     {O : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ} (hO : O ∈ (configNet 𝔼 κ).region S) :
     signOp a * O * signOp a ∈ (configNet 𝔼 κ).region S := by
@@ -216,7 +216,7 @@ private theorem sign_conj_mem {S : Finset 𝔼} {a : (𝔼 → κ) → ZMod 2}
 
 omit [Fintype 𝔼] [DecidableEq 𝔼] in
 /-- Conjugation with a sign that the operator preserves. -/
-private theorem sign_conj_eq {a : (𝔼 → κ) → ZMod 2} {O : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ}
+theorem signOp_conj_eq {a : (𝔼 → κ) → ZMod 2} {O : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ}
     (h : ∀ x y, O (ketL2 y) x ≠ 0 → a x = a y) : signOp a * O * signOp a = O := by
   rw [← (commute_signOp_iff.2 h).eq, mul_assoc, signOp_mul_self, mul_one]
 
@@ -249,9 +249,9 @@ theorem fermionRegion_mono : Monotone (fermionRegion p r) := fun S S' h O hO ↦
     rw [pairExponent_union_right p r _ hST x]
     linear_combination -(CharTwo.add_self_eq_zero (pairExponent p r T S x))
   rw [h1, sign_conj_add, sign_conj_add]
-  refine sign_conj_mem (fun x x' hx ↦ pairExponent_congr
+  refine signOp_conj_mem_configNet (fun x x' hx ↦ pairExponent_congr
     (fun e he ↦ hx e (hS' ▸ Finset.mem_union_right _ he)) fun e he ↦ hx e (h he)) ?_
-  rw [sign_conj_eq]
+  rw [signOp_conj_eq]
   · exact (configNet 𝔼 κ).mono h hO.1
   · intro x y hxy
     have h2 : ∀ e ∉ S, x e = y e := fun e he ↦ by_contra fun hne ↦
@@ -293,7 +293,7 @@ private theorem exists_common_sign (hr : IsOddOrder (X := fun _ : 𝔼 ↦ κ) p
   have key {A T T' : Finset 𝔼} (hT : Disjoint T A) (hT' : Disjoint T' A)
       {O : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ} (hO : O ∈ (configNet 𝔼 κ).region A) :
       signOp (pairExponent p r T T') * O * signOp (pairExponent p r T T') = O :=
-    sign_conj_eq fun x y hxy ↦ by
+    signOp_conj_eq fun x y hxy ↦ by
       have h2 : ∀ e ∉ A, x e = y e := fun e he ↦ by_contra fun hne ↦
         hxy ((mem_configNet_region_iff.1 hO).1 x y ⟨e, he, hne⟩)
       exact pairExponent_congr (fun e he ↦ h2 e (Finset.disjoint_left.1 hT he))
@@ -344,7 +344,7 @@ theorem commute_of_sign_conj_mem (hr : IsOddOrder (X := fun _ : 𝔼 ↦ κ) p r
   obtain ⟨O₁, h1, h2⟩ := ha' O' (mem_fermionRegion.1 hO').1
   have h3 : signOp (fun x ↦ (∑ e ∈ S', p e (x e)) * ∑ e ∈ S, p e (x e)) * O₁ *
       signOp (fun x ↦ (∑ e ∈ S', p e (x e)) * ∑ e ∈ S, p e (x e)) = O₁ :=
-    sign_conj_eq fun x y hxy ↦ by
+    signOp_conj_eq fun x y hxy ↦ by
       have h4 : O' (ketL2 y) x ≠ 0 := fun h0 ↦ hxy (by
         have h5 := congrArg (fun A : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ ↦ A (ketL2 y) x) h2
         simp only [signOp_mul_mul_apply, h0, mul_zero] at h5
@@ -376,13 +376,6 @@ theorem apply_eq_zero_of_mem_fermionRegion {S : Finset 𝔼}
     {O : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ} (hO : O ∈ fermionRegion p r S) {x y : 𝔼 → κ}
     (h : ∃ e ∉ S, x e ≠ y e) : O (ketL2 y) x = 0 :=
   (mem_fermionRegion_iff.1 hO).1.1 x y h
-
-/-- The matrix elements of the adjoint. -/
-theorem star_ketL2_apply {X : Type*} (O : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)) (x y : X) :
-    star O (ketL2 y) x = star (O (ketL2 x) y) := by
-  rw [← inner_ketL2, ContinuousLinearMap.star_eq_adjoint, ContinuousLinearMap.adjoint_inner_right,
-    ← inner_conj_symm, inner_ketL2]
-  rfl
 
 /-- **The regions are closed under the adjoint.** -/
 theorem star_mem_fermionRegion {S : Finset 𝔼} {O : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ}
@@ -424,7 +417,7 @@ theorem mulOp_mem_fermionRegion {S : Finset 𝔼} {g : (𝔼 → κ) → ℝ} {C
     exact by_contra fun hne ↦ hxy (by rw [ite_eq_right hne, mul_zero])
   rw [mem_fermionRegion]
   refine ⟨?_, commute_signOp_iff.2 fun x y hxy ↦ by rw [h1 x y hxy]⟩
-  rw [sign_conj_eq fun x y hxy ↦ by rw [h1 x y hxy]]
+  rw [signOp_conj_eq fun x y hxy ↦ by rw [h1 x y hxy]]
   exact mulOp_mem_configNet hg h
 
 /-! ### Odd operators -/

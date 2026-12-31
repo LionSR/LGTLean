@@ -38,14 +38,14 @@ variable [MeasurableSpace (specialUnitaryGroup (Fin 3) ℂ)]
   [IsProbabilityMeasure μ] [μ.IsMulLeftInvariant] {ι' : Type*} [Fintype ι']
   {T : ι' → lieAlgebra (specialUnitaryHom (Fin 3))} {κ : Type*}
   {b : Module.Basis κ ℂ (Space (specialUnitaryHom (Fin 3)))} {ev : κ → ℝ} {o : κ}
-  {hb : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup
+  {hb : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem
     T b ev o (fundamentalCasimir (Fin 3))}
   {L D : ℕ} [NeZero L]
   {a x K g K' g' : ℝ} {m n : ℕ}
   {Ψ : Fin (m + 1) → ConfigL2 ((Fin D → ZMod L) × Fin D) κ} {E : Fin (m + 1) → ℝ}
-  {Φ : (Fin D → ZMod L) × Directions D × Bool → ConfigL2 ((Fin D → ZMod L) × Fin D) κ}
-  {t : Matrix ((Fin D → ZMod L) × Directions D × Bool)
-    ((Fin D → ZMod L) × Directions D × Bool) ℂ} {lam : (Fin D → ZMod L) → ℂ}
+  {Φ : (Fin D → ZMod L) × Plane D × Bool → ConfigL2 ((Fin D → ZMod L) × Fin D) κ}
+  {t : Matrix ((Fin D → ZMod L) × Plane D × Bool)
+    ((Fin D → ZMod L) × Plane D × Bool) ℂ} {lam : (Fin D → ZMod L) → ℂ}
   {Ψ' : Fin (n + 1) → ConfigL2 ((Fin D → ZMod L) × Fin D) κ} {E' : Fin (n + 1) → ℝ}
   {Φ' : PlaquetteIndex L D × Bool → ConfigL2 ((Fin D → ZMod L) × Fin D) κ}
   {t' : Matrix (PlaquetteIndex L D × Bool) (PlaquetteIndex L D × Bool) ℂ}
@@ -63,7 +63,7 @@ theorem IsLinkBasis.IsCovariantBand.mass_three
     (hsmall : 4 * (K * x) ≤ bandGap a (fundamentalCasimir (Fin 3)) g)
     {k : Fin (m + 1)} (hk : k ≠ 0) (hle : ∀ j, j ≠ 0 → E k ≤ E j) :
     |E k - E 0 - massThree D a x| ≤
-      K' * (x ^ 3 / a ^ 2) * plaquetteSum D (Fintype.card (Directions D × Bool)) := by
+      K' * (x ^ 3 / a ^ 2) * plaquetteSum D (Fintype.card (Plane D × Bool)) := by
   have hc : 4 * fundamentalCasimir (Fin 3) = 16 / 3 := by norm_num [fundamentalCasimir]
   refine h.mass_oriented (Ψ' := Ψ') (E' := E') (Φ' := Φ') (t' := t') (g' := g') ?_
     le_rfl hD hL ha (fun _ ↦ hx) (by rwa [abs_of_pos hx]) hx hK' (by linarith) hg hsm hsmall hk hle
@@ -90,21 +90,21 @@ theorem exists_glueball_mass_at_rest_three [MeasurableSpace (specialUnitaryGroup
     {T : κ → lieAlgebra (specialUnitaryHom (Fin 3))} (hT : IsColourBasis T) {D : ℕ} (hD : 2 ≤ D) :
     ∃ (b : Module.Basis (Σ J, d J × d J) ℂ (Space (specialUnitaryHom (Fin 3)))) (C : ι → ℝ)
       (o : Σ J, d J × d J) (hb : IsLinkBasis μ continuous_specialUnitaryHom
-        specialUnitaryHom_mem_unitaryGroup T b (fun k ↦ C k.1) o (fundamentalCasimir (Fin 3))),
+        specialUnitaryHom_mem T b (fun k ↦ C k.1) o (fundamentalCasimir (Fin 3))),
       IsIrrepBasis R b ∧ ∃ x₀ B K g : ℝ, 0 < x₀ ∧ 0 < B ∧ 0 < K ∧ 0 < g ∧
       ∀ {a x : ℝ}, 0 < a → 0 < x → x ≤ x₀ * a →
         ∃ (hs : IsUniformStrongCoupling (Fintype.card (Fin 3)) D
           (fundamentalCasimir (Fin 3)) a (-(x : ℂ)) (1 / 2)) (r : ℝ) (u : ℕ → ℝ)
-          (M : (Fin D → ℂ) → Matrix (Directions D × Bool) (Directions D × Bool) ℂ)
+          (M : (Fin D → ℂ) → Matrix (Plane D × Bool) (Plane D × Bool) ℂ)
           (F : (Fin D → ℝ) → ℝ),
           hb.IsInfiniteBlochMatrix Prod.fst Prod.snd (-(x : ℂ)) a x K g (blochConstant K D) M ∧
           (∀ (L : ℕ) [NeZero L], 5 ≤ L → ∃ (m : ℕ)
             (Ψ : Fin (m + 1) → ConfigL2 ((Fin D → ZMod L) × Fin D) (Σ J, d J × d J))
             (E : Fin (m + 1) → ℝ)
-            (Φ : (Fin D → ZMod L) × Directions D × Bool →
+            (Φ : (Fin D → ZMod L) × Plane D × Bool →
               ConfigL2 ((Fin D → ZMod L) × Fin D) (Σ J, d J × d J))
-            (t : Matrix ((Fin D → ZMod L) × Directions D × Bool)
-              ((Fin D → ZMod L) × Directions D × Bool) ℂ),
+            (t : Matrix ((Fin D → ZMod L) × Plane D × Bool)
+              ((Fin D → ZMod L) × Plane D × Bool) ℂ),
             hb.IsCovariantBand Prod.fst Prod.snd (fun _ ↦ -(x : ℂ)) a x K g Ψ E Φ t (fun _ ↦ 1)) ∧
           HasQuadraticMinimum M F (x ^ 2 / a / (576 * neighbourConstantThree D))
             (x ^ 2 / a * (2 * tailConstant D)) ∧ F 0 = r ∧
@@ -145,7 +145,7 @@ theorem exists_glueball_mass_three [MeasurableSpace (specialUnitaryGroup (Fin 3)
     {T : κ → lieAlgebra (specialUnitaryHom (Fin 3))} (hT : IsColourBasis T) {D : ℕ} (hD : 2 ≤ D) :
     ∃ (b : Module.Basis (Σ J, d J × d J) ℂ (Space (specialUnitaryHom (Fin 3)))) (C : ι → ℝ)
       (o : Σ J, d J × d J) (hb : IsLinkBasis μ continuous_specialUnitaryHom
-        specialUnitaryHom_mem_unitaryGroup T b (fun k ↦ C k.1) o (fundamentalCasimir (Fin 3))),
+        specialUnitaryHom_mem T b (fun k ↦ C k.1) o (fundamentalCasimir (Fin 3))),
       IsIrrepBasis R b ∧ ∃ x₀ B : ℝ, 0 < x₀ ∧ 0 < B ∧
       ∀ {a x : ℝ}, 0 < a → 0 < x → x ≤ x₀ * a →
         ∃ (hs : IsUniformStrongCoupling (Fintype.card (Fin 3)) D

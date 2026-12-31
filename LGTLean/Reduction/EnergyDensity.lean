@@ -208,21 +208,13 @@ theorem sum_cut_level {n : X → ℕ} {y : ℓ²(X, ℂ)} {N : ℕ} (hN : ∀ x,
       rw [cut_apply_of_notMem (B := {x | n x = i}) fun h ↦ hi (Eq.symm h), mul_zero])
       fun h ↦ absurd (mem_range.2 (hN x hx)) h, cut_apply_of_mem (B := {x' | n x' = n x}) rfl]
 
-theorem norm_sq_cut (B : Set X) (y : ℓ²(X, ℂ)) :
-    ‖cut B y‖ ^ 2 = ∑' x, B.indicator (fun x ↦ ‖y x‖ ^ 2) x := by
-  rw [← tsum_norm_sq]
-  refine tsum_congr fun x ↦ ?_
-  by_cases hx : x ∈ B
-  · rw [cut_apply_of_mem hx, Set.indicator_of_mem hx]
-  · rw [cut_apply_of_notMem hx, Set.indicator_of_notMem hx, norm_zero, zero_pow two_ne_zero]
-
 theorem sum_norm_sq_cut_level {n : X → ℕ} {y : ℓ²(X, ℂ)} (hy : (Function.support y).Finite) {N : ℕ}
     (hN : ∀ x, y x ≠ 0 → n x < N) (g : ℕ → ℝ) :
     ∑ i ∈ range N, g i * ‖cut {x | n x = i} y‖ ^ 2 = ∑' x, g (n x) * ‖y x‖ ^ 2 := by
   have h2 : ∀ i ∈ range N, Summable fun x ↦ g i * {x | n x = i}.indicator (fun x ↦ ‖y x‖ ^ 2) x :=
     fun i _ ↦ summable_of_hasFiniteSupport
       (hy.subset fun x hx h ↦ hx (by simp [Set.indicator_apply, h]))
-  rw [sum_congr rfl fun i _ ↦ by rw [norm_sq_cut, ← tsum_mul_left], ← Summable.tsum_finsetSum h2]
+  rw [sum_congr rfl fun i _ ↦ by rw [norm_cut_sq, ← tsum_mul_left], ← Summable.tsum_finsetSum h2]
   refine tsum_congr fun x ↦ ?_
   by_cases hx : y x = 0
   · simp [Set.indicator_apply, hx]

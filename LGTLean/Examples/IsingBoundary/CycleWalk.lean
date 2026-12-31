@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Examples.IsingBoundary.EndpointWalk
+import QICLean.Algebra.Combinatorics.HypercubePhasePotential
 
 /-!
 # Comparing simultaneous switches to local charges
@@ -37,7 +38,8 @@ private theorem live_complement {a c : 𝕊} (hc : live P c ⊆ live P a) :
     · simp [hx,hz]
     have hn := (mem_live.mp (hc (mem_live.mpr ⟨hx,hz⟩))).2
     have he : a x + c x = 0 := by
-      rw [(zmod_two _).resolve_left hn,(zmod_two _).resolve_left hz]
+      rw [(Hypercube.zmod_two_eq_zero_or_one _).resolve_left
+        hn,(Hypercube.zmod_two_eq_zero_or_one _).resolve_left hz]
       decide
     simp [hx,hz,he]
   simp [hx]

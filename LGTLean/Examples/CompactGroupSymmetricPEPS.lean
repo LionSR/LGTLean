@@ -247,7 +247,7 @@ theorem exists_hasSymmetricPEPS_specialUnitary {n : Type*} [Fintype n] [Decidabl
     (hg : 20 * Fintype.card n ≤ g ^ 4 * fundamentalCasimir n) :
     ∃ (κ : Type) (_ : DecidableEq κ) (b : Module.Basis κ ℂ (Space (specialUnitaryHom n)))
       (ev : κ → ℝ) (o : κ)
-      (hb : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup T b ev o
+      (hb : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem T b ev o
         (fundamentalCasimir n)) (C : ℝ) (h₀ : ℕ) (A w : ℝ), 0 < C ∧ 0 < A ∧ 0 < w ∧
       ∀ L : ℕ, 2 ≤ L → ∃ (Ω : ConfigL2 (Link L) κ) (E₀ : ℝ), ‖Ω‖ = 1 ∧
         (∀ v h, vertexGaugeL2 b (squareLinks L) v h Ω = Ω) ∧

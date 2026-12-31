@@ -28,7 +28,7 @@ open MatterSites
 
 variable {L D : ℕ}
 
-private theorem eq_of_shared_step {x y : Fin D → ZMod L} {q : Directions D} {s r : Bool}
+private theorem eq_of_shared_step {x y : Fin D → ZMod L} {q : Plane D} {s r : Bool}
     {e : (Fin D → ZMod L) × Fin D}
     (hx : (e, r) ∈ orientedSteps (x, q) s) (hy : (e, r) ∈ orientedSteps (y, q) s) :
     x = y := by
@@ -51,7 +51,7 @@ private theorem eq_of_shared_step {x y : Fin D → ZMod L} {q : Directions D} {s
 
 /-- At fixed plane and orientation, only the opposite exchange occurs. -/
 theorem squareExchange_translate (hL : 3 ≤ L) (N : ℕ) {x y : Fin D → ZMod L} (hxy : x ≠ y)
-    (q : Directions D) (s : Bool) :
+    (q : Plane D) (s : Bool) :
     squareExchange N ((x, q), s) ((y, q), s) =
       if ∃ μ, (μ = q.val.1 ∨ μ = q.val.2) ∧
         (x = y + Pi.single μ 1 ∨ y = x + Pi.single μ 1)
@@ -92,7 +92,7 @@ private theorem axis_eq_of_step [Fact (1 < L)] {x y : Fin D → ZMod L} {μ ν :
 other than a unit step has zero coefficient. -/
 theorem sum_squareExchange_translate (hL : 3 ≤ L) (N : ℕ) {x y : Fin D → ZMod L}
     (hxy : x ≠ y) :
-    (∑ q : Directions D × Bool, squareExchange N ((x, q.1), q.2) ((y, q.1), q.2)) =
+    (∑ q : Plane D × Bool, squareExchange N ((x, q.1), q.2) ((y, q.1), q.2)) =
       if ∃ μ : Fin D, x = y + Pi.single μ 1 ∨ y = x + Pi.single μ 1
       then 2 * ((D - 1 : ℕ) : ℝ) * oppositeExchange N else 0 := by
   have : NeZero L := ⟨by omega⟩
@@ -101,7 +101,7 @@ theorem sum_squareExchange_translate (hL : 3 ≤ L) (N : ℕ) {x y : Fin D → Z
   simp only [Fintype.sum_bool, squareExchange_translate hL N hxy, Finset.sum_add_distrib]
   split_ifs with h
   · obtain ⟨μ, hμ⟩ := h
-    have eq (q : Directions D) :
+    have eq (q : Plane D) :
         (∃ ν, (ν = q.val.1 ∨ ν = q.val.2) ∧
           (x = y + Pi.single ν 1 ∨ y = x + Pi.single ν 1)) ↔
           (μ = q.val.1 ∨ μ = q.val.2) := by
@@ -109,7 +109,7 @@ theorem sum_squareExchange_translate (hL : 3 ≤ L) (N : ℕ) {x y : Fin D → Z
     simp_rw [eq]
     rw [← Finset.sum_filter, Finset.sum_const, nsmul_eq_mul, card_directions_containing]
     ring
-  have eq (q : Directions D) :
+  have eq (q : Plane D) :
       ¬ ∃ ν, (ν = q.val.1 ∨ ν = q.val.2) ∧
           (x = y + Pi.single ν 1 ∨ y = x + Pi.single ν 1) :=
     fun ⟨ν, _, hv⟩ ↦ h ⟨ν, hv⟩

@@ -15,6 +15,7 @@ the circumference equals the global flip. This holds for odd and even
 circumferences and with either choice of the transverse boundary sign.
 -/
 
+open LGT.GroupElement (sgn)
 open Matrix Finset
 
 noncomputable section
@@ -105,8 +106,8 @@ theorem signedTranslation_flip (x : 𝒮) (p : 𝕍) (n : ℕ) :
 variable {s : Fin 2 → ℤˣ}
 
 private theorem sign_translate (hs : s μ = -1) (x : 𝒮) (p : 𝕍) :
-    signR (signedTranslation L μ x p) =
-      sgnR (torusSign s (p, μ)) * signR (x (p + Pi.single μ 1)) := by
+    sgn (signedTranslation L μ x p) =
+      sgnR (torusSign s (p, μ)) * sgn (x (p + Pi.single μ 1)) := by
   rw [translation_apply]
   by_cases h : p μ + 1 = 0
   · rw [gate, ite_eq_left h, signR_ofAdd_mul]
@@ -114,10 +115,10 @@ private theorem sign_translate (hs : s μ = -1) (x : 𝒮) (p : 𝕍) :
   simp [gate, h, torusSign, sgnR]
 
 private theorem shifted_bond (hs : s μ = -1) (x : 𝒮) (p : 𝕍) (ν : Fin 2) :
-    sgnR (torusSign s (p, ν)) * (signR (signedTranslation L μ x p) *
-      signR (signedTranslation L μ x (p + Pi.single ν 1))) =
-    sgnR (torusSign s (p + Pi.single μ 1, ν)) * (signR (x (p + Pi.single μ 1)) *
-      signR (x (p + Pi.single μ 1 + Pi.single ν 1))) := by
+    sgnR (torusSign s (p, ν)) * (sgn (signedTranslation L μ x p) *
+      sgn (signedTranslation L μ x (p + Pi.single ν 1))) =
+    sgnR (torusSign s (p + Pi.single μ 1, ν)) * (sgn (x (p + Pi.single μ 1)) *
+      sgn (x (p + Pi.single μ 1 + Pi.single ν 1))) := by
   rw [sign_translate μ hs, sign_translate μ hs, add_right_comm p (Pi.single ν 1)]
   by_cases h : ν = μ
   · subst ν

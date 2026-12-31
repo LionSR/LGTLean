@@ -37,6 +37,7 @@ the charges of `LGT.GroupElement.HasLinearEnergyLimit` is that of
 `LGTLean/Examples/Z2Square/TopologicalOrder.lean`.
 -/
 
+open LGT.GroupElement (sgn)
 open Finset Filter LGT.Ising LGT.FieldResponse
 
 set_option linter.unusedDecidableInType false
@@ -256,19 +257,19 @@ theorem HasFluxTension.not_hasTopologicalOrder {κ b : ℝ} (h : HasFluxTension 
 turns the Hamiltonian into that without the reversed sign. -/
 theorem dualFourier_frustrated (s : ℤˣ × ℤˣ) (κ b : ℝ) (p : ZMod L × ZMod L)
     (x : DualSpace (ZMod L × ZMod L)) (U : (Fin 2 → ZMod L) → ℤ₂) :
-    (signR (U (vertexEquiv L p)) : ℂ) *
+    (sgn (U (vertexEquiv L p)) : ℂ) *
       dualFourier (twistedDualHamiltonian s κ b x + (2 * (b : ℂ)) • dualZ p x) U =
       -((twistedMatrix (torusSign (l := L) ![s.2, s.1]) κ b).map ((↑) : ℝ → ℂ)).mulVec
-        (fun U ↦ (signR (U (vertexEquiv L p)) : ℂ) * dualFourier x U) U -
-          ((b * L ^ 2 : ℝ) : ℂ) * ((signR (U (vertexEquiv L p)) : ℂ) * dualFourier x U) := by
+        (fun U ↦ (sgn (U (vertexEquiv L p)) : ℂ) * dualFourier x U) U -
+          ((b * L ^ 2 : ℝ) : ℂ) * ((sgn (U (vertexEquiv L p)) : ℂ) * dualFourier x U) := by
   set P := vertexEquiv L p with hP
   rw [map_add, map_smul, Pi.add_apply, Pi.smul_apply, dualFourier_dualZ,
     dualFourier_twistedDualHamiltonian, Pi.sub_apply, Pi.neg_apply, Pi.smul_apply,
     twistedMatrix_mulVec, twistedMatrix_mulVec, smul_eq_mul, smul_eq_mul, ← hP]
-  have h1 : ∑ q, ((signR (U P) : ℂ) * dualFourier x U -
-      (signR (flipSpin q U P) : ℂ) * dualFourier x (flipSpin q U)) =
-        (signR (U P) : ℂ) * ∑ q, (dualFourier x U - dualFourier x (flipSpin q U)) +
-          2 * (signR (U P) : ℂ) * dualFourier x (flipSpin P U) := by
+  have h1 : ∑ q, ((sgn (U P) : ℂ) * dualFourier x U -
+      (sgn (flipSpin q U P) : ℂ) * dualFourier x (flipSpin q U)) =
+        (sgn (U P) : ℂ) * ∑ q, (dualFourier x U - dualFourier x (flipSpin q U)) +
+          2 * (sgn (U P) : ℂ) * dualFourier x (flipSpin P U) := by
     rw [mul_sum, ← sub_eq_iff_eq_add', ← sum_sub_distrib, sum_eq_single P]
     · rw [flipSpin, Function.update_self, signR_ofAdd_mul]
       push_cast
@@ -291,7 +292,7 @@ theorem frustratedHamiltonian_torusDualityMap (s : ℤˣ × ℤˣ) (κ b : ℂ) 
   simp only [LinearMap.comp_apply] at h1 h2
   rw [frustratedHamiltonian, LinearMap.add_apply, LinearMap.smul_apply, h1, h2, map_add, map_smul]
 
-theorem signR_mul_self (g : ℤ₂) : (signR g : ℂ) * signR g = 1 := by
+theorem signR_mul_self (g : ℤ₂) : (sgn g : ℂ) * sgn g = 1 := by
   rcases signR_eq g with h | h <;> rw [h] <;> norm_num
 
 theorem dualFourier_even {x : DualSpace (ZMod L × ZMod L)} (hx : x ∈ dualConstraint L)
@@ -330,16 +331,16 @@ theorem exists_frustrated_odd {a b : ℝ} {p : ZMod L × ZMod L}
     sub_eq_zero.1 (congrFun hzero s)
   -- an odd eigenvector of the Ising model
   set P := vertexEquiv L p with hP
-  set f : ((Fin 2 → ZMod L) → ℤ₂) → ℂ := fun U ↦ (signR (U P) : ℂ) * dualFourier (x s) U with hf
+  set f : ((Fin 2 → ZMod L) → ℤ₂) → ℂ := fun U ↦ (sgn (U P) : ℂ) * dualFourier (x s) U with hf
   have hodd : ∀ U, f (flipAll U) = -f U := fun U ↦ by
-    have h1 : signR (flipAll U P) = -signR (U P) := signR_ofAdd_mul _
+    have h1 : sgn (flipAll U P) = -sgn (U P) := signR_ofAdd_mul _
     rw [hf]
     dsimp only
     rw [dualFourier_even (hx s), h1]
     push_cast
     ring
   have hf0 : f ≠ 0 := fun h0 ↦ hs (dualFourier_injective (funext fun U ↦ by
-    have h1 := congrArg ((signR (U P) : ℂ) * ·) (congrFun h0 U)
+    have h1 := congrArg ((sgn (U P) : ℂ) * ·) (congrFun h0 U)
     simp only [hf, ← mul_assoc, signR_mul_self, one_mul, Pi.zero_apply, mul_zero] at h1
     rw [h1, map_zero, Pi.zero_apply]))
   have hMf : ((twistedMatrix (torusSign (l := L) ![s.2, s.1]) a b).map
@@ -348,7 +349,7 @@ theorem exists_frustrated_odd {a b : ℝ} {p : ZMod L × ZMod L}
     rw [hev, map_smul, Pi.smul_apply, smul_eq_mul, ← hP] at h1
     change _ = -_ - _ * f U at h1
     rw [Pi.smul_apply, smul_eq_mul]
-    have h2 : (signR (U P) : ℂ) * (μ * dualFourier (x s) U) = μ * f U := by rw [hf]; ring
+    have h2 : (sgn (U P) : ℂ) * (μ * dualFourier (x s) U) = μ * f U := by rw [hf]; ring
     rw [h2] at h1
     linear_combination h1
   exact ⟨s, f, hf0, hodd, hMf⟩
@@ -440,11 +441,11 @@ theorem exists_frustrated_lt {κ b E₀ m : ℝ} (hκ : 0 ≤ κ) (hb : 0 < b)
   -- the state of the gauge theory
   set P := vertexEquiv L p with hP
   set y : DualSpace (ZMod L × ZMod L) :=
-    dualFourierEquiv.symm fun U ↦ (signR (U P) : ℂ) * (o U : ℂ) with hy
-  have hyf : dualFourier y = fun U ↦ (signR (U P) : ℂ) * (o U : ℂ) :=
+    dualFourierEquiv.symm fun U ↦ (sgn (U P) : ℂ) * (o U : ℂ) with hy
+  have hyf : dualFourier y = fun U ↦ (sgn (U P) : ℂ) * (o U : ℂ) :=
     dualFourierEquiv.apply_symm_apply _
   have hyc : y ∈ dualConstraint L := mem_dualConstraint_of_even fun U ↦ by
-    have h1 : signR (flipAll U P) = -signR (U P) := signR_ofAdd_mul _
+    have h1 : sgn (flipAll U P) = -sgn (U P) := signR_ofAdd_mul _
     rw [hyf]
     dsimp only
     rw [h1, hoodd]
@@ -453,7 +454,7 @@ theorem exists_frustrated_lt {κ b E₀ m : ℝ} (hκ : 0 ≤ κ) (hb : 0 < b)
   have hy0 : y ≠ 0 := fun h0 ↦ hU₀ (by
     have h1 := congrFun hyf U₀
     rw [h0, map_zero, Pi.zero_apply] at h1
-    have h2 := congrArg ((signR (U₀ P) : ℂ) * ·) h1
+    have h2 := congrArg ((sgn (U₀ P) : ℂ) * ·) h1
     simp only [mul_zero, ← mul_assoc, signR_mul_self, one_mul] at h2
     exact Complex.ofReal_eq_zero.1 h2.symm)
   refine ⟨torusDualityMap 1 y, torusDualityMap_mem_physical 1 y,
@@ -466,7 +467,7 @@ theorem exists_frustrated_lt {κ b E₀ m : ℝ} (hκ : 0 ≤ κ) (hb : 0 < b)
   have hone : (![(1 : ℤˣ × ℤˣ).2, (1 : ℤˣ × ℤˣ).1] : Fin 2 → ℤˣ) = 1 := by
     funext i
     fin_cases i <;> rfl
-  have h2 : (fun U ↦ (signR (U P) : ℂ) * dualFourier y U) = fun U ↦ (o U : ℂ) := funext fun U ↦ by
+  have h2 : (fun U ↦ (sgn (U P) : ℂ) * dualFourier y U) = fun U ↦ (o U : ℂ) := funext fun U ↦ by
     rw [hyf]
     dsimp only
     rw [← mul_assoc, signR_mul_self, one_mul]
@@ -478,7 +479,7 @@ theorem exists_frustrated_lt {κ b E₀ m : ℝ} (hκ : 0 ≤ κ) (hb : 0 < b)
     push_cast
     rfl
   rw [← hP, hone, torusSign_one, h2, h3, congrFun h2 U] at h1
-  have h4 := congrArg ((signR (U P) : ℂ) * ·) h1
+  have h4 := congrArg ((sgn (U P) : ℂ) * ·) h1
   simp only [← mul_assoc, signR_mul_self, one_mul] at h4
   rw [h4, map_smul, Pi.smul_apply, smul_eq_mul, hyf]
   push_cast

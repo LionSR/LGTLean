@@ -492,7 +492,7 @@ theorem staticEnergy_specialUnitary_pair_le [Nonempty n]
             0 +
         2 * (Fintype.card n * (m₀ + 8 * d * t)) := by
   refine (staticEnergy_hypercubicTorus_le μ continuous_specialUnitaryHom
-    specialUnitaryHom_mem_unitaryGroup (fun g ↦ (mem_specialUnitaryGroup_iff.1 g.property).2) hT hg
+    specialUnitaryHom_mem (fun g ↦ (mem_specialUnitaryGroup_iff.1 g.property).2) hT hg
     hm hε (pairColour x y) (X := {x, y}) fun v hv ↦ ?_).trans (add_le_add_right ?_ _)
   · simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hv
     exact pairColour_of_ne hv.1 hv.2

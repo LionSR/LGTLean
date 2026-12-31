@@ -5,6 +5,7 @@ Authors: LGTLean contributors
 -/
 import LGTLean.Examples.IsingBoundary.Alternating
 import Mathlib.Topology.MetricSpace.Pseudo.Defs
+import QICLean.Algebra.Combinatorics.HypercubePhasePotential
 
 /-!
 # Updating after each matching edge
@@ -46,11 +47,12 @@ theorem live_removed {P : Finset V} {a : 𝕊} {x y : V}
   have hzx : z ≠ x := by
     rintro rfl
     apply hv
-    rw [Pi.add_apply,pair_left hne,(zmod_two _).resolve_left hx,h₀]
+    rw [Pi.add_apply,pair_left hne,(Hypercube.zmod_two_eq_zero_or_one _).resolve_left hx,h₀]
   have hzy : z ≠ y := by
     rintro rfl
     apply hv
-    rw [Pi.add_apply,pair_comm,pair_left hne.symm,(zmod_two _).resolve_left hy,h₀]
+    rw [Pi.add_apply,pair_comm,pair_left hne.symm,(Hypercube.zmod_two_eq_zero_or_one _).resolve_left
+      hy,h₀]
   exact mem_erase.mpr ⟨hzx,mem_live.mpr ⟨hz,by
     rwa [Pi.add_apply,pair_other hzx hzy,add_zero] at hv⟩⟩
 

@@ -58,10 +58,8 @@ theorem isPositive_pairSpin (u v : V) : IsPositive (pairSpin (V := V) u v) := by
   rw [h1]
   exact isPositive_spin _
 
-/-- A sign as a real number. -/
-def sgnR (j : ℤˣ) : ℝ := ((j : ℤ) : ℝ)
-
-theorem sgnR_eq (j : ℤˣ) : sgnR j = 1 ∨ sgnR j = -1 := unit_eq j
+theorem sgnR_mul (a b : ℤˣ) : sgnR (a * b) = sgnR a * sgnR b := by
+  simp [sgnR]
 
 variable {S : E → Finset V} {t : E → ℝ} (J : E → ℤˣ)
 

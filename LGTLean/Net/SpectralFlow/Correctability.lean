@@ -6,6 +6,7 @@ Authors: LGTLean contributors
 import LGTLean.Net.SpectralFlow.Locality
 import LGTLean.Net.MatrixNet
 import QICLean.ManyBody.Sites.Twirl
+import QICLean.Analysis.FunctionalCalculus.ModularExpectation
 
 /-!
 # Transport of correctable regions
@@ -79,7 +80,7 @@ theorem ScalarCompression.of_norm_sub_le (h : ScalarCompression W Y 0)
   rw [← he, ← inner_sub_right, ← hsub]
   refine (norm_inner_le_norm _ _).trans ?_
   rw [mul_comm ε, mul_assoc]
-  exact mul_le_mul_of_nonneg_left ((norm_toEuclideanLin_le (O - Y) y).trans
+  exact mul_le_mul_of_nonneg_left ((Entropy.norm_toEuclideanLin_le (O - Y) y).trans
     (mul_le_mul_of_nonneg_right hle (norm_nonneg _))) (norm_nonneg _)
 
 /-- Pull a test back by a unitary and replace it by a nearby operator with scalar compression. -/

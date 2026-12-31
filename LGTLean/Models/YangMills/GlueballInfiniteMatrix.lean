@@ -57,7 +57,7 @@ variable {G : Type*} [Group G] {n : Type*} [Fintype n] [DecidableEq n] {D₀ : G
   {o : Σ J, d J × d J}
   {hb : IsLinkBasis μ hD hU T b
     (fun k ↦ C k.1) o c}
-  {Q : Type*} [Fintype Q] [DecidableEq Q] {dir : Q → Directions D} {ori : Q → Bool}
+  {Q : Type*} [Fintype Q] [DecidableEq Q] {dir : Q → Plane D} {ori : Q → Bool}
   {β : ℂ} {a θ K g ρ : ℝ}
 
 /-- **The matrices of the tori converge** up to similarity, uniformly on the momenta of the tori,

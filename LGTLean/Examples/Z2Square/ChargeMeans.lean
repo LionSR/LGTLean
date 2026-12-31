@@ -20,6 +20,7 @@ the dual lattice, `Q` the dual links of `F`, with couplings `κ j_e` whose signs
 (`LGT.Z2.IsLowestChargeEnergy.exists_weights`).
 -/
 
+open LGT.GroupElement (sgn)
 open Finset ManyBody Matrix
 
 open scoped InnerProductSpace
@@ -53,7 +54,8 @@ theorem stateInner_signOp (j : 𝒞) (φ φ' : 𝓗) :
   rw [stateInner_eq_sum, stateInner_eq_sum]
   refine sum_congr rfl fun g _ ↦ ?_
   rw [linkFun_signOp, linkFun_signOp, star_mul', star_intCast]
-  linear_combination star (linkFun φ g) * linkFun φ' g * unit_mul_self_complex (linkCharacter j g)
+  linear_combination star (linkFun φ g) * linkFun φ' g * RepFunctions.sign_mul_self
+    (linkCharacter j g)
 
 /-- The state with static charges of a state of the dual model. -/
 def chargeMap (j : 𝒞) : DualSpace (ZMod L × ZMod L) →ₗ[ℂ] 𝓗 := signOp j ∘ₗ torusDualityMap 1
@@ -117,8 +119,8 @@ theorem dualFourier_signedBond_list (j : 𝒞) (l : List ((ZMod L × ZMod L) × 
     rw [List.map_cons, List.prod_cons, mul_apply_eq_comp, LinearMap.smul_apply, map_smul,
       Pi.smul_apply, dualFourier_dualBond, ih hl, h1, prod_insert h2, pairProduct, pairProduct,
       prod_insert h2, dualSigns, Equiv.symm_apply_apply]
-    change _ • (((signR (U (torusSrc (dualLinkEquiv e))) *
-      signR (U (torusDst (dualLinkEquiv e))) : ℝ) : ℂ) * _) = _
+    change _ • (((sgn (U (torusSrc (dualLinkEquiv e))) *
+      sgn (U (torusDst (dualLinkEquiv e))) : ℝ) : ℂ) * _) = _
     rw [smul_eq_mul, sgnR]
     push_cast
     ring
@@ -162,18 +164,18 @@ theorem dualFourier_signedDualHamiltonian_eq (j : 𝒞) (κ b : ℝ) (x : DualSp
   rw [Pi.sub_apply, Pi.neg_apply, Pi.smul_apply, twistedMatrix_mulVec, Pi.add_apply,
     isingEnergy_mulVec, isingPotential, Pi.smul_apply, dualConstant, ← sum_mul]
   have h1 : ∑ e : (Fin 2 → ZMod L) × Fin 2, ((-(κ * sgnR (dualSigns j e)) : ℝ) : ℂ) *
-      ((signR (U (torusSrc e)) * signR (U (torusDst e)) : ℝ) : ℂ) =
+      ((sgn (U (torusSrc e)) * sgn (U (torusDst e)) : ℝ) : ℂ) =
         ((-(κ * ∑ e : (Fin 2 → ZMod L) × Fin 2, sgnR (dualSigns j e) *
-          (signR (U e.1) * signR (U (e.1 + Pi.single e.2 1)))) : ℝ) : ℂ) := by
+          (sgn (U e.1) * sgn (U (e.1 + Pi.single e.2 1)))) : ℝ) : ℂ) := by
     rw [mul_sum, ← sum_neg_distrib]
     push_cast
     exact sum_congr rfl fun e _ ↦ by ring
   have h2 : ∑ p : Fin 2 → ZMod L, (b : ℂ) * (dualFourier x U - dualFourier x (flipVertex p U)) =
       b * ∑ p, (dualFourier x U - dualFourier x (flipSpin p U)) := by rw [mul_sum]; rfl
   have h3 : ∑ e : (Fin 2 → ZMod L) × Fin 2, (1 - sgnR (dualSigns j e) *
-      (signR (U e.1) * signR (U (e.1 + Pi.single e.2 1)))) =
+      (sgn (U e.1) * sgn (U (e.1 + Pi.single e.2 1)))) =
         Fintype.card ((Fin 2 → ZMod L) × Fin 2) - ∑ e : (Fin 2 → ZMod L) × Fin 2,
-          sgnR (dualSigns j e) * (signR (U e.1) * signR (U (e.1 + Pi.single e.2 1))) := by
+          sgnR (dualSigns j e) * (sgn (U e.1) * sgn (U (e.1 + Pi.single e.2 1))) := by
     rw [sum_sub_distrib, sum_const, card_univ, nsmul_eq_mul, mul_one]
   rw [h1, h2, h3]
   push_cast
@@ -260,10 +262,10 @@ theorem exists_dual_eq_groundVector {κ b J E : ℝ} (hb : 0 < b) {j : 𝒞}
       by_cases h : v = p
       · subst h; simp [flipVertex, flipAll]
       · simp [flipVertex, flipAll, h]
-    have h7 : ∀ v, signR (flipAll U v) = -signR (U v) := fun v ↦ by
+    have h7 : ∀ v, sgn (flipAll U v) = -sgn (U v) := fun v ↦ by
       have : ∀ g : ℤ₂, signEquiv (Multiplicative.ofAdd 1 * g) = -signEquiv g := by decide
-      change signR ((Multiplicative.ofAdd 1 : ℤ₂) * U v) = _
-      rw [signR, signR, this]
+      change sgn ((Multiplicative.ofAdd 1 : ℤ₂) * U v) = _
+      rw [sgn, sgn, this]
       push_cast
       rfl
     simp only [h6, h7, neg_mul_neg] at h5

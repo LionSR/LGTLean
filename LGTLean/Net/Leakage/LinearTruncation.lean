@@ -200,7 +200,8 @@ theorem norm_sub_starProjection_le_sum (hp : ∀ k, (∀ i, P i k) → p k) (y :
   classical
   refine le_of_sq_le_sq ?_ (Finset.sum_nonneg fun i _ ↦ norm_nonneg _)
   refine le_trans ?_ (Finset.sum_sq_le_sq_sum_of_nonneg fun i _ ↦ norm_nonneg _)
-  refine hasSum_le (fun k ↦ ?_) (hasSum_norm_sq _) (hasSum_sum fun i _ ↦ hasSum_norm_sq _)
+  refine hasSum_le (fun k ↦ ?_) (LGT.FluxTail.hasSum_norm_sq _)
+    (hasSum_sum fun i _ ↦ LGT.FluxTail.hasSum_norm_sq _)
   simp only [lp.coeFn_sub, Pi.sub_apply, starProjection_cutoffSpace_apply]
   by_cases hk : ∀ i, P i k
   · rw [ite_eq_left (hp k hk), sub_self, norm_zero, zero_pow two_ne_zero]

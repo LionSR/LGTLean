@@ -63,7 +63,7 @@ theorem closedOdds_eq (ha : 0 < a)
 /-- Exact normalization of the *unrestricted* cycle sum. -/
 theorem pathSum_eq_sum_cycles (ha : 0 < a) (hb : 0 < b)
     (hx : x = a / Fintype.card G / r) (hw : w ^ 4 = 1 + b / r) :
-    PottsTrace.pathSum (fun e : (Fin 2 → ZMod (2 * ℓ)) × Fin 2 ↦ e.1) spaceDst
+    PottsTrace.pathSum (fun e : (Fin 2 → ZMod (2 * ℓ)) × Fin 2 ↦ e.1) torusDst
         (spaceTwist (1 : Fin 2 → Dual G)) (2 * ℓ * r) (fun _ ↦ 1) (a / r) (b / r) =
       x ^ (2 * Fintype.card V) * ∑ η, weight (vanish G) (closedOdds x w) (cycles G ℓ r) η := by
   let q : ℝ := Fintype.card G
@@ -115,7 +115,7 @@ theorem trace_eq_sum_range (hx : 0 < x) (hw : 0 < w) :
 theorem mean_le_of_trace_le {C : ℝ} (ha : 0 < a) (hb : 0 < b)
     (hx : x = a / Fintype.card G / r) (hw : w ^ 4 = 1 + b / r) (hw0 : 0 < w)
     (htr : (stepMatrix G ℓ x w ^ (2 * ℓ * r)).trace ≤ C *
-      PottsTrace.pathSum (fun e : (Fin 2 → ZMod (2 * ℓ)) × Fin 2 ↦ e.1) spaceDst
+      PottsTrace.pathSum (fun e : (Fin 2 → ZMod (2 * ℓ)) × Fin 2 ↦ e.1) torusDst
         (spaceTwist (1 : Fin 2 → Dual G)) (2 * ℓ * r) (fun _ ↦ 1) (a / r) (b / r))
     {f : Finset (TBond ℓ r) → ℝ} (hf : ∀ O, 0 ≤ f O) :
     mean (clusterWeight (Dual G) ends (odds (Fintype.card G) a b r) ∅) f ≤

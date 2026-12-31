@@ -134,7 +134,7 @@ theorem norm_sq_cut_flux_le (hg : g ≠ 0) (hψ : ‖ψ‖ = 1)
     ‖cut {l : E → ℤ | (M : ℤ) ≤ |l e|} ψ‖ ^ 2 ≤
       2 * (Real.exp 1 * √n / (g ^ 2 * M)) ^ (4 * M) := by
   have h := tsum_groundState_flux_tail_le hg hE (fun p ↦ hflow p e) (hn e) hn0 hM
-  rwa [hψ, one_pow, mul_one, ← norm_sq_cut] at h
+  rwa [hψ, one_pow, mul_one, ← norm_cut_sq] at h
 
 /-- **The ground state on the register**: the restriction to the fluxes `|l_e| ≤ M` changes a
 normalized ground state by at most `√(|E| δ)`, `δ = 2 (e√n/(g² M))^{4M}`. -/
@@ -212,7 +212,7 @@ theorem groundEnergy_physicalRegister_le (hg : g ≠ 0) (hflow : ∀ p e, |(plaq
         {l : E → ℤ | (plaq p).2.flow e ≠ 0 ∧ (M : ℤ) ≤ |l e|}) (fun l hl ↦ hl) ψ).trans
           (sum_le_sum fun e _ ↦ ?_)
       by_cases he : (plaq p).2.flow e = 0
-      · rw [ite_eq_right (not_not.2 he), norm_sq_cut]
+      · rw [ite_eq_right (not_not.2 he), norm_cut_sq]
         refine le_of_eq ((tsum_congr fun l ↦ ?_).trans tsum_zero)
         exact Set.indicator_of_notMem (s := {l : E → ℤ | (plaq p).2.flow e ≠ 0 ∧ (M : ℤ) ≤ |l e|})
           (fun h ↦ h.1 he) _
@@ -234,7 +234,7 @@ theorem groundEnergy_physicalRegister_le (hg : g ≠ 0) (hflow : ∀ p e, |(plaq
   have h3 : 1 / 2 ≤ ‖cut B ψ‖ ^ 2 := by
     have h4 := norm_sq_sub_cut_le hg hψ hE hflow hn0 hn hM
     have h5 : ‖cut B ψ‖ ^ 2 + ‖ψ - cut B ψ‖ ^ 2 = 1 := by
-      rw [sub_cut_apply, norm_sq_cut, norm_sq_cut, ← ((summable_norm_sq ψ).indicator _).tsum_add
+      rw [sub_cut_apply, norm_cut_sq, norm_cut_sq, ← ((summable_norm_sq ψ).indicator _).tsum_add
         ((summable_norm_sq ψ).indicator _)]
       refine Eq.trans (tsum_congr fun l ↦ ?_) ((tsum_norm_sq ψ).trans (by rw [hψ, one_pow]))
       have h6 := congrFun (Set.indicator_self_add_compl B fun l ↦ ‖ψ l‖ ^ 2) l

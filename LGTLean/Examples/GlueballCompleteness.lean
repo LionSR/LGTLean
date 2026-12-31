@@ -49,7 +49,7 @@ theorem exists_complete_glueball_band_specialUnitary {N : ℕ} (hN : 2 ≤ N)
     {T : κ → lieAlgebra (specialUnitaryHom (Fin N))} (hT : IsColourBasis T) (D : ℕ) :
     ∃ (b : Module.Basis (Σ J, d J × d J) ℂ (Space (specialUnitaryHom (Fin N)))) (C : ι → ℝ)
       (o : Σ J, d J × d J) (hb : IsLinkBasis μ continuous_specialUnitaryHom
-        specialUnitaryHom_mem_unitaryGroup T b (fun k ↦ C k.1) o (fundamentalCasimir (Fin N))),
+        specialUnitaryHom_mem T b (fun k ↦ C k.1) o (fundamentalCasimir (Fin N))),
       IsIrrepBasis R b ∧ ∃ x₀ K g : ℝ, 0 < x₀ ∧ 0 < K ∧ 0 < g ∧
       ∀ {β : ℂ} {a θ : ℝ}, 0 < a → 0 < θ → θ ≤ x₀ * a → ‖β‖ ≤ θ →
         ∃ M : (Fin D → ℂ) → Matrix (GlueballIndex N D) (GlueballIndex N D) ℂ,
@@ -64,7 +64,7 @@ theorem exists_complete_glueball_band_specialUnitary {N : ℕ} (hN : 2 ≤ N)
   have : NeZero N := ⟨by omega⟩
   have : Nontrivial (Fin N) := Fin.nontrivial_iff_two_le.2 hN
   obtain ⟨b, C, l, o, hR, hb, hl⟩ := exists_isLinkBasis_irrep μ continuous_specialUnitaryHom
-    specialUnitaryHom_mem_unitaryGroup specialUnitaryHom_injective R hT
+    specialUnitaryHom_mem specialUnitaryHom_injective R hT
       (hasLinkGap_specialUnitary hT)
   obtain ⟨x₀, K, g, hx₀, hK, hg, H⟩ := exists_isCovariantBand hN hT hR hb hl D
   obtain ⟨x₁, hx₁, -, Hx⟩ := exists_complete_glueball_band (hb := hb) (Q := GlueballIndex N D)
@@ -83,10 +83,10 @@ theorem exists_scalar_glueball_band
     {T : κ → lieAlgebra (specialUnitaryHom (Fin 2))} (hT : IsColourBasis T) :
     ∃ (b : Module.Basis (Σ J, d J × d J) ℂ (Space (specialUnitaryHom (Fin 2)))) (C : ι → ℝ)
       (o : Σ J, d J × d J) (hb : IsLinkBasis μ continuous_specialUnitaryHom
-        specialUnitaryHom_mem_unitaryGroup T b (fun k ↦ C k.1) o (fundamentalCasimir (Fin 2))),
+        specialUnitaryHom_mem T b (fun k ↦ C k.1) o (fundamentalCasimir (Fin 2))),
       IsIrrepBasis R b ∧ ∃ x₀ K g : ℝ, 0 < x₀ ∧ 0 < K ∧ 0 < g ∧
       ∀ {β : ℂ} {a θ : ℝ}, 0 < a → 0 < θ → θ ≤ x₀ * a → ‖β‖ ≤ θ →
-        ∃ M : (Fin 2 → ℂ) → Matrix (Directions 2) (Directions 2) ℂ,
+        ∃ M : (Fin 2 → ℂ) → Matrix (Plane 2) (Plane 2) ℂ,
           hb.IsInfiniteDispersion β a θ K g (dispersionConstant K)
             (fun k ↦ M k squareDirections squareDirections) ∧
           ∃ hs : IsUniformStrongCoupling (Fintype.card (Fin 2)) 2 (fundamentalCasimir (Fin 2))
@@ -99,7 +99,7 @@ theorem exists_scalar_glueball_band
               M (fun j ↦ physicalMomentum t j) squareDirections squareDirections *
                 B.scalarFourier x t := by
   obtain ⟨b, C, o, hb, hR, x₀, K, g, hx₀, hK, hg, H⟩ := exists_glueball_hopping μ R hT 2
-  obtain ⟨x₁, hx₁, hx₁₀, Hx⟩ := exists_complete_glueball_band (hb := hb) (Q := Directions 2)
+  obtain ⟨x₁, hx₁, hx₁₀, Hx⟩ := exists_complete_glueball_band (hb := hb) (Q := Plane 2)
     (dir := id) (ori := fun _ ↦ false) hR hT (by rw [fundamentalCasimir_two]; norm_num)
       hx₀ hK hg fun {β a θ} ha hθ hθx hβ L _ hL ↦ by
         obtain ⟨Ψ, E, Φ, t, lam, h⟩ := H (β := fun _ ↦ β) hL ha hθ hθx (fun _ ↦ hβ) rfl

@@ -14,6 +14,7 @@ Translating the square by one replaces a row of n spins. Expressing the
 translation on the configurations keeps track of the signs at the seam.
 -/
 
+open LGT.GroupElement (sgn)
 open Matrix Finset
 
 noncomputable section
@@ -29,7 +30,7 @@ local notation "𝕍" => Fin 2 → ZMod L
 local notation "𝒮" => (Fin 2 → ZMod L) → ℤ₂
 
 /-- The block observable from LGTLean as a complex diagonal. -/
-def squareSpinMean (n : ℕ) (x : 𝒮) : ℂ := Block.average n 0 (signR ∘ x)
+def squareSpinMean (n : ℕ) (x : 𝒮) : ℂ := Block.average n 0 (sgn ∘ x)
 
 /-- The order parameter followed round the double cover. -/
 def translatedMean (μ : Fin 2) (n : ℕ) (j : ZMod (2 * L)) (x : 𝒮) : ℂ :=
@@ -44,13 +45,13 @@ variable (μ : Fin 2)
 
 theorem transverse_ne : μ ≠ μ + 1 := by revert μ; decide
 
-theorem norm_signR_complex (g : ℤ₂) : ‖(signR g : ℂ)‖ = 1 := by
+theorem norm_signR_complex (g : ℤ₂) : ‖(sgn g : ℂ)‖ = 1 := by
   rcases signR_eq g with h | h <;> simp [h]
 
 omit [NeZero L] in
 theorem squareSpinMean_apply (n : ℕ) (x : 𝒮) :
     squareSpinMean n x =
-      (∑ t ∈ range n, ∑ k ∈ range n, (signR (x (Pi.single (μ + 1) (t : ZMod L) +
+      (∑ t ∈ range n, ∑ k ∈ range n, (sgn (x (Pi.single (μ + 1) (t : ZMod L) +
         Pi.single μ (k : ZMod L))) : ℂ)) / (n : ℂ) ^ 2 := by
   have he (k t : ℕ) : Block.shift (0 : 𝕍) k t =
       Pi.single 1 (t : ZMod L) + Pi.single 0 (k : ZMod L) := by
@@ -78,7 +79,7 @@ theorem translatedMean_translate (n : ℕ) (j : ZMod (2 * L)) (x : 𝒮) :
 
 theorem translatedMean_odd (n : ℕ) (j : ZMod (2 * L)) (x : 𝒮) :
     translatedMean μ n j (flipAll x) = - translatedMean μ n j x := by
-  have hf (x : 𝒮) (p : 𝕍) : signR (flipAll x p) = -signR (x p) := signR_ofAdd_mul _
+  have hf (x : 𝒮) (p : 𝕍) : sgn (flipAll x p) = -sgn (x p) := signR_ofAdd_mul _
   simp only [translatedMean, signedTranslation_even, squareSpinMean_apply 0, hf, Complex.ofReal_neg,
     sum_neg_distrib, neg_div]
 
@@ -100,17 +101,17 @@ theorem squareSpinMean_step {T : Equiv.Perm 𝒮} (hn : 0 < n) (hL : n ≤ L)
     ‖squareSpinMean n (T y) - squareSpinMean n y‖ ≤ 2 / n := by
   rw [squareSpinMean_apply μ, squareSpinMean_apply μ, ← sub_div, ← sum_sub_distrib,
     norm_div, norm_pow, Complex.norm_natCast, div_le_div_iff₀ (by positivity) (by positivity)]
-  let F (z : 𝒮) (p : 𝕍) (k : ℕ) := (signR (T^[k] z p) : ℂ)
+  let F (z : 𝒮) (p : 𝕍) (k : ℕ) := (sgn (T^[k] z p) : ℂ)
   have he (z : 𝒮) (t k : ℕ) (hk : k ∈ range n) :
-      (signR (z (Pi.single (μ + 1) (t : ZMod L) + Pi.single μ (k : ZMod L))) : ℂ) =
+      (sgn (z (Pi.single (μ + 1) (t : ZMod L) + Pi.single μ (k : ZMod L))) : ℂ) =
         F z (Pi.single (μ + 1) (t : ZMod L)) k := by
     unfold F
     rw [haxis z _ (Pi.single_eq_of_ne (transverse_ne μ) _)
       ((mem_range.mp hk).trans_le hL)]
   have hs (t : ℕ) :
-      ‖(∑ k ∈ range n, (signR (T y (Pi.single (μ + 1) (t : ZMod L) +
+      ‖(∑ k ∈ range n, (sgn (T y (Pi.single (μ + 1) (t : ZMod L) +
           Pi.single μ (k : ZMod L))) : ℂ)) -
-        ∑ k ∈ range n, (signR (y (Pi.single (μ + 1) (t : ZMod L) +
+        ∑ k ∈ range n, (sgn (y (Pi.single (μ + 1) (t : ZMod L) +
           Pi.single μ (k : ZMod L))) : ℂ)‖ ≤ 2 := by
     let p : 𝕍 := Pi.single (μ + 1) (t : ZMod L)
     rw [← sum_sub_distrib, sum_congr rfl (g := fun k ↦ F y p (k + 1) - F y p k)
@@ -141,7 +142,7 @@ open Block
 /-- Second moment of the mean of a square at the origin. A real wave
 function ψ is used for both periodic and signed boundary conditions. -/
 def blockSecondMoment (ψ : 𝒮 → ℝ) (n : ℕ) :=
-  ∑ x, ψ x ^ 2 * average n 0 (signR ∘ x) ^ 2
+  ∑ x, ψ x ^ 2 * average n 0 (sgn ∘ x) ^ 2
 
 theorem blockSecondMoment_le_one (ψ : 𝒮 → ℝ) (hψ : ∑ x, ψ x ^ 2 = 1) (hn : 0 < n) :
     blockSecondMoment ψ n ≤ 1 := by

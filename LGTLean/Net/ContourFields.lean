@@ -8,6 +8,7 @@ import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
 import Mathlib.Data.ZMod.ValMinAbs
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Ring
+import Mathlib.Algebra.CharP.Two
 
 /-!
 # The contours of a set of cells on a torus
@@ -65,22 +66,19 @@ def FluxFree (f : Face L → ZMod 2) : Prop :=
 /-- The gradient of a function of the cells. -/
 def grad (ψ : Cell L → ZMod 2) (e : Face L) : ZMod 2 := ψ e.1 + ψ (e.1 + dir e.2)
 
-theorem two_add (a : ZMod 2) : a + a = 0 := by revert a; decide
-
-theorem eq_of_add {a b : ZMod 2} (h : a + b = 0) : a = b := by revert a b; decide
-
 omit [NeZero L] in
 theorem fluxFree_grad (ψ : Cell L → ZMod 2) : FluxFree (grad ψ) := by
   intro x i j
   simp only [grad]
   rw [add_right_comm x (dir i) (dir j)]
-  linear_combination two_add (ψ x) + two_add (ψ (x + dir i)) + two_add (ψ (x + dir j)) +
-    two_add (ψ (x + dir j + dir i))
+  linear_combination CharTwo.add_self_eq_zero (ψ x) + CharTwo.add_self_eq_zero (ψ (x + dir i)) +
+    CharTwo.add_self_eq_zero (ψ (x + dir j)) +
+    CharTwo.add_self_eq_zero (ψ (x + dir j + dir i))
 
 /-- A function without gradient is constant. -/
 theorem eq_of_grad_eq_zero {ψ : Cell L → ZMod 2} (h : ∀ e, grad ψ e = 0) (x y : Cell L) :
     ψ x = ψ y := by
-  have h1 : ∀ x i, ψ (x + dir i) = ψ x := fun x i ↦ (eq_of_add (h (x, i))).symm
+  have h1 : ∀ x i, ψ (x + dir i) = ψ x := fun x i ↦ (CharTwo.add_eq_zero.1 (h (x, i))).symm
   have h2 : ∀ x i (n : ℕ), ψ (x + n • dir i) = ψ x := fun x i n ↦ by
     induction n with
     | zero => simp
@@ -111,7 +109,7 @@ omit [NeZero L] in
 theorem lineSum_add {f : Face L → ZMod 2} (hf : FluxFree f) (x : Cell L) (i : Fin 3) (m : ℕ) :
     lineSum f x m + lineSum f (x + dir i) m = f (x, i) + f (x + m • dir 0, i) := by
   induction m with
-  | zero => simp [lineSum, two_add]
+  | zero => simp [lineSum, CharTwo.add_self_eq_zero]
   | succ m ih =>
     have h1 := hf (x + m • dir 0 : Cell L) 0 i
     have h2 : x + dir i + m • dir 0 = x + m • dir 0 + dir i := add_right_comm _ _ _
@@ -119,7 +117,7 @@ theorem lineSum_add {f : Face L → ZMod 2} (hf : FluxFree f) (x : Cell L) (i : 
     have h4 : ∀ x, lineSum f x (m + 1) = lineSum f x m + f (x + m • dir 0, 0) := fun x ↦
       sum_range_succ _ _
     rw [h4, h4, h2, h3]
-    linear_combination ih + h1 - two_add (f (x + m • dir 0 + dir 0, i))
+    linear_combination ih + h1 - CharTwo.add_self_eq_zero (f (x + m • dir 0 + dir 0, i))
 
 omit [NeZero L] in
 theorem line_zero (x : Cell L) (m : ℕ) : (x + m • dir 0 : Cell L) 0 = x 0 + m := by simp [dir]
@@ -146,8 +144,8 @@ theorem exists_potential {f : Face L → ZMod 2} (hf : FluxFree f) {h₀ h₁ : 
   have hcirc : ∀ x, lineSum f x L = 0 := fun x ↦ by
     have h1 : ∀ x, lineSum f (x + dir 1) L = lineSum f x L := fun x ↦ by
       have h2 := lineSum_add hf x 1 L
-      rw [line_period, two_add] at h2
-      exact (eq_of_add h2).symm
+      rw [line_period, CharTwo.add_self_eq_zero] at h2
+      exact (CharTwo.add_eq_zero.1 h2).symm
     have h2 : ∀ (n : ℕ) x, lineSum f (x + n • dir 1) L = lineSum f x L := fun n x ↦ by
       induction n with
       | zero => simp
@@ -186,7 +184,7 @@ theorem exists_potential {f : Face L → ZMod 2} (hf : FluxFree f) {h₀ h₁ : 
           linear_combination h3
         rw [h2, ZMod.val_cast_of_lt (by omega)]
       rw [h1, hm, Nat.succ_eq_add_one, lineSum_succ]
-      linear_combination two_add (lineSum f (x + dir 0) m)
+      linear_combination CharTwo.add_self_eq_zero (lineSum f (x + dir 0) m)
   · rw [add_dir_ne x (Ne.symm hi), lineSum_add hf]
     rw [H₀ (x + (h₀ - x 0).val • dir 0) i (by rw [line_zero, ZMod.natCast_zmod_val]; ring),
       add_zero]
@@ -330,7 +328,7 @@ theorem exists_potential_of_connected {γ : Finset (Face L)}
           rw [h4] at h3
           simp only [grad] at h3
           rw [succ_nsmul, ← add_assoc]
-          exact (eq_of_add h3).symm.trans h2
+          exact (CharTwo.add_eq_zero.1 h3).symm.trans h2
       have h2 := h1 m le_rfl
       rwa [hyx] at h2
     · obtain ⟨j, -, hj⟩ := exists_ne_zero_of_sum_ne_zero hx
@@ -439,7 +437,8 @@ theorem connected_of_mem_contours {γ : Finset (Face L)} (hγ : γ ∈ contours 
 theorem grad_indicator (e : Face L) : grad (indicator X) e = fieldOf (boundary X) e := by
   classical
   simp only [grad, indicator, fieldOf, mem_boundary]
-  by_cases h1 : e.1 ∈ X <;> by_cases h2 : e.1 + dir e.2 ∈ X <;> simp [h1, h2, two_add]
+  by_cases h1 : e.1 ∈ X <;> by_cases h2 : e.1 + dir e.2 ∈ X <;> simp
+    [h1, h2, CharTwo.add_self_eq_zero]
 
 /-- Contours have no flux. -/
 theorem fluxFree_of_mem_contours {γ : Finset (Face L)} (hγ : γ ∈ contours X) :
@@ -504,11 +503,11 @@ theorem exists_decomposition (h : ∀ γ ∈ contours X, 2 * #γ ≤ L) :
       simp only [grad, hg, sum_add_distrib]
       ring
     rw [h3, grad_indicator, sum_congr rfl fun γ hγ ↦ congrFun (potential_spec hγ (h γ hγ)).1 e,
-      sum_fieldOf_contours, two_add]
+      sum_fieldOf_contours, CharTwo.add_self_eq_zero]
   refine ⟨g 0, fun x ↦ ?_⟩
   have h3 : g x = g 0 := eq_of_grad_eq_zero h2 x 0
   rw [← h3, hg]
-  linear_combination -two_add (∑ γ ∈ contours X, potential γ x)
+  linear_combination -CharTwo.add_self_eq_zero (∑ γ ∈ contours X, potential γ x)
 
 end Contours
 

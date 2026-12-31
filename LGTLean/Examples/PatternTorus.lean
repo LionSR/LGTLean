@@ -273,7 +273,7 @@ theorem exists_isQuarkModel_torus {N : ℕ} (hN : 3 ≤ N)
     (hT : IsColourBasis T) :
     ∃ (κ : Type) (b : Module.Basis κ ℂ (Space (specialUnitaryHom (Fin N)))) (ev : κ → ℝ) (o : κ)
       (u₀ : κ → ℝ),
-      IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup T b ev o
+      IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem T b ev o
         (fundamentalCasimir (Fin N)) ∧
       (∃ f : κ → ℕ, IsUnitaryLink b f (linkU (specialUnitaryHom (Fin N)))
         (linkUrev (specialUnitaryHom (Fin N)))) ∧
@@ -293,12 +293,12 @@ theorem exists_isQuarkModel_torus {N : ℕ} (hN : 3 ≤ N)
   have : Nontrivial (Fin N) := Fin.nontrivial_iff_two_le.2 (by omega)
   have hgap := hasLinkGap_specialUnitary hT
   obtain ⟨κ, b, ev, o, u₀, hb, hu, hdual, htr⟩ := exists_isLinkBasis_isFluxLabel μ
-    continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup specialUnitaryHom_injective hT
+    continuous_specialUnitaryHom specialUnitaryHom_mem specialUnitaryHom_injective hT
     hgap isDualHom_specialUnitaryConj continuous_specialUnitaryConj surjective_specialUnitaryConj
   rw [Fintype.card_fin] at hu
   have hC := hT.sum_mul_self_eq_fundamentalCasimir
   refine ⟨κ, b, ev, o, u₀, hb, ⟨_, isUnitaryLink_linkU continuous_specialUnitaryHom
-    specialUnitaryHom_mem_unitaryGroup μ hT hb.haarInner_eq hgap.pos hb.casimir_eq
+    specialUnitaryHom_mem μ hT hb.haarInner_eq hgap.pos hb.casimir_eq
       fun i j ↦ ⟨coeff_mem_casimirCutoff hC i j, coeffInv_mem_casimirCutoff hC i j⟩⟩, hu,
     hdual, isFluxFree_constProj μ hN,
     fun L D _ _ a₀ ha ↦ ⟨isQuarkModel_splitEnergy hb hgap.pos hu hC hgap.pos ha

@@ -30,10 +30,6 @@ variable {A : Type*} [CStarAlgebra A] {p : ℕ} {s : ℝ} {H B : A}
 def moment (p : ℕ) (s : ℝ) (j : ℕ) : ℝ :=
   ∫ t : ℝ, |balancedKernel p s t| * |t| ^ j
 
-theorem integrable_moment (hp : 1 ≤ p) (hs : 0 < s) (j : ℕ) :
-    Integrable fun t : ℝ ↦ |balancedKernel p s t| * |t| ^ j := by
-  exact integrable_abs_balancedKernel_mul_pow hp hs j
-
 theorem moment_nonneg (p : ℕ) (s : ℝ) (j : ℕ) : 0 ≤ moment p s j :=
   integral_nonneg fun _ ↦ by positivity
 
@@ -54,7 +50,7 @@ theorem integrable_generator (hp : 1 ≤ p) (hs : 0 < s) (hH : IsSelfAdjoint H) 
     Integrable fun t ↦ balancedKernel p s t • primitive H B t := by
   have h : Continuous (primitive H B) :=
     intervalIntegral.continuous_primitive (continuous_flow H B).intervalIntegrable 0
-  refine ((integrable_moment hp hs 1).mul_const ‖B‖).mono'
+  refine ((integrable_abs_balancedKernel_mul_pow hp hs 1).mul_const ‖B‖).mono'
     ((continuous_balancedKernel hp s).smul h).aestronglyMeasurable (.of_forall fun t ↦ ?_)
   rw [norm_smul, Real.norm_eq_abs, pow_one, mul_assoc, mul_comm |t|]
   exact mul_le_mul_of_nonneg_left (primitive_norm_le hH B t) (abs_nonneg _)
@@ -62,7 +58,7 @@ theorem integrable_generator (hp : 1 ≤ p) (hs : 0 < s) (hH : IsSelfAdjoint H) 
 theorem generator_norm_le (hp : 1 ≤ p) (hs : 0 < s) (hH : IsSelfAdjoint H) (B : A) :
     ‖generator p s H B‖ ≤ moment p s 1 * ‖B‖ := by
   rw [moment, ← integral_mul_const]
-  refine norm_integral_le_of_norm_le ((integrable_moment hp hs 1).mul_const ‖B‖)
+  refine norm_integral_le_of_norm_le ((integrable_abs_balancedKernel_mul_pow hp hs 1).mul_const ‖B‖)
     (.of_forall fun t ↦ ?_)
   rw [norm_smul, Real.norm_eq_abs, pow_one, mul_assoc, mul_comm |t|]
   exact mul_le_mul_of_nonneg_left (primitive_norm_le hH B t) (abs_nonneg _)

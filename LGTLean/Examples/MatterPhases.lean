@@ -23,6 +23,7 @@ and vertices, `β` that of the flat plaquettes and `η` that of the aligned link
   size of the torus, the number of the steps, and the couplings.
 -/
 
+open LGT.SquareTorus (plaquetteLinks)
 open Finset Function
 
 set_option linter.unusedDecidableInType false
@@ -361,13 +362,13 @@ theorem flat_iff_phase {τ : Phase} {g : Hist G ℓ r} {c : Fin 3 → ZMod (2 * 
   cases τ
   · simp [fixedVars]
   · simp only [fixedVars, subset_empty, ne_eq, not_true_eq_false, iff_false]
-    exact ne_empty_of_mem (inl_mem_links.2 (by simp [sideSet]) :
+    exact ne_empty_of_mem (inl_mem_links.2 (by simp [plaquetteLinks]) :
       (.inl ((c 0, c 1), false) : Var (2 * ℓ)) ∈ _)
   · simp [fixedVars, var]
 
 theorem aligned_iff_phase {τ : Phase} {g : Hist G ℓ r} {c : Fin 3 → ZMod (2 * ℓ)}
     (h : InPhase τ g c) {j : ℕ} (hj : j ≤ r) {e : (ZMod (2 * ℓ) × ZMod (2 * ℓ)) × Bool}
-    (he : e ∈ sideSet (c 0, c 1)) : Aligned e (slab g (c 2) j) ↔ τ = .higgs := by
+    (he : e ∈ plaquetteLinks (c 0, c 1)) : Aligned e (slab g (c 2) j) ↔ τ = .higgs := by
   have h2 : (.inr e : Con (2 * ℓ)) ∈ con (c 0, c 1) := by simp [con, he]
   have h1 := (h.1 j (Nat.zero_le j) hj).2 _ h2
   refine h1.trans ?_
@@ -388,7 +389,7 @@ theorem phase_eq {τ τ' : Phase} {g : Hist G ℓ r} {c : Fin 3 → ZMod (2 * �
     (h : InPhase τ g c) (h' : InPhase τ' g (c + Pi.single k 1)) : τ = τ' := by
   -- a common link with its first vertex
   have space : ∀ {c c' : Fin 3 → ZMod (2 * ℓ)}, InPhase τ g c → InPhase τ' g c' → c 2 = c' 2 →
-      ∀ e, e ∈ sideSet (c 0, c 1) → e ∈ sideSet (c' 0, c' 1) → τ = τ' :=
+      ∀ e, e ∈ plaquetteLinks (c 0, c 1) → e ∈ plaquetteLinks (c' 0, c' 1) → τ = τ' :=
     fun {c c'} h h' h2 e he he' ↦ by
       have k1 := eq_iff_phase h (inl_mem_var.2 he)
       have k2 := eq_iff_phase h' (inl_mem_var.2 he')
@@ -416,7 +417,7 @@ theorem phase_eq {τ τ' : Phase} {g : Hist G ℓ r} {c : Fin 3 → ZMod (2 * �
     have e2 : c' 2 = c 2 + 1 := by simp [hc']
     have k1 := flat_iff_phase h (le_refl r)
     have k2 := flat_iff_phase h' (Nat.zero_le r)
-    have he : ((c 0, c 1), false) ∈ sideSet (c 0, c 1) := by simp [mem_sideSet]
+    have he : ((c 0, c 1), false) ∈ plaquetteLinks (c 0, c 1) := by simp [mem_sideSet]
     have k3 := aligned_iff_phase h (le_refl r) he
     have k4 := aligned_iff_phase h' (Nat.zero_le r) (e := ((c 0, c 1), false))
       (by rw [e0, e1]; exact he)
@@ -500,7 +501,8 @@ theorem slab_zero (g : Hist G ℓ r) (n : ZMod (2 * ℓ)) :
   funext e
   simp [slab, CircleLaw.conf]
 
-theorem mem_sideSet_self (e : (ZMod (2 * ℓ) × ZMod (2 * ℓ)) × Bool) : e ∈ sideSet e.1 := by
+omit [NeZero ℓ] in
+theorem mem_sideSet_self (e : (ZMod (2 * ℓ) × ZMod (2 * ℓ)) × Bool) : e ∈ plaquetteLinks e.1 := by
   obtain ⟨p, _ | _⟩ := e <;> simp [mem_sideSet]
 
 /-- The hypotheses on the couplings of a slab. See `LGT.MatterCells.total_true_le_pow`. -/

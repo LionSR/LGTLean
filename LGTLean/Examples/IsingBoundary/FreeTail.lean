@@ -15,6 +15,7 @@ Griffiths' inequality therefore bounds the free-face pair by the
 same pair in the presence of that wave function at the far end.
 -/
 
+open LGT.GroupElement (sgn)
 open Matrix Finset
 
 noncomputable section
@@ -32,7 +33,7 @@ local notation "𝕌" => J → Multiplicative (ZMod 2)
 /-- The vertical bonds joining an observed spin configuration to a
 configuration in the basis used by the quantum matrix. -/
 def terminalKernel (w : ℝ) (σ : J → ℤˣ) (U : 𝕌) :=
-  ∏ j, (1 + w * (((σ j : ℤ) : ℝ) * signR (U j)))
+  ∏ j, (1 + w * (((σ j : ℤ) : ℝ) * sgn (U j)))
 
 /-- The factor left on the last slice by the wave function. -/
 def tailWeight (w : ℝ) (f : 𝕌 → ℝ) (σ : J → ℤˣ) :=
@@ -42,8 +43,8 @@ private theorem terminal_expansion (σ : J → ℤˣ) (U : 𝕌) :
     terminalKernel w σ U =
     ∑ u : 𝕁, (∏ j, if u j = 0 then 1 else w) * chi u σ * chi u (signEquiv ∘ U) := by
   let p (j : J) (z : ZMod 2) := (if z = 0 then 1 else w) *
-    (if z = 0 then 1 else ((σ j : ℤ) : ℝ)) * (if z = 0 then 1 else signR (U j))
-  have hk (j) : ∑ z, p j z = 1 + w * (((σ j : ℤ) : ℝ) * signR (U j)) := by
+    (if z = 0 then 1 else ((σ j : ℤ) : ℝ)) * (if z = 0 then 1 else sgn (U j))
+  have hk (j) : ∑ z, p j z = 1 + w * (((σ j : ℤ) : ℝ) * sgn (U j)) := by
     have hu : (univ : Finset (ZMod 2)) = {0,1} := by decide
     rw [hu,sum_pair zero_ne_one]
     simp [p,mul_assoc]

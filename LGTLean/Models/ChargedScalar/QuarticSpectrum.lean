@@ -75,7 +75,7 @@ omit [DecidableEq E] [Fintype V] [AddCommGroup F] in
 theorem IsConfining.isSemibounded (h : IsConfining Λ f W r t lam) :
     IsSemibounded Λ f W r t lam where
   electric e := by
-    obtain ⟨m, hm⟩ := exists_le_of_finite_le (h.electric e)
+    obtain ⟨m, hm⟩ := exists_le_of_finite (h.electric e)
     exact ⟨m, Set.forall_mem_range.mpr hm⟩
   quartic_nonneg := h.quartic_nonneg
   onsite v := by

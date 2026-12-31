@@ -63,11 +63,11 @@ theorem linearIndependent_stringVector (ha : a ≠ 0) (hxy : x ≠ y) :
   have : IsProbabilityMeasure μ := ⟨Measure.haarMeasure_self⟩
   let bM := pairBasis (CompoundIndex N a.val) x y
   let b := repBasis μ continuous_specialUnitaryHom (dualFamily G₀)
-    specialUnitaryHom_mem_unitaryGroup specialUnitaryHom_injective
+    specialUnitaryHom_mem specialUnitaryHom_injective
   let B := productBasis bM fun _ : E ↦ b
   have hI := latticeInner_eq_basisInner (E := E) bM μ continuous_specialUnitaryHom
-    specialUnitaryHom_mem_unitaryGroup (haarInner_eq_repBasis μ continuous_specialUnitaryHom
-      (dualFamily G₀) specialUnitaryHom_mem_unitaryGroup specialUnitaryHom_injective)
+    specialUnitaryHom_mem (haarInner_eq_repBasis μ continuous_specialUnitaryHom
+      (dualFamily G₀) specialUnitaryHom_mem specialUnitaryHom_injective)
   rw [linearIndependent_iff']
   intro S c h s hs
   have he (t : stringSupports Λ a x y w I) :

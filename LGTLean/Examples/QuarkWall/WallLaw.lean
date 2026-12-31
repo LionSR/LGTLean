@@ -117,7 +117,7 @@ theorem exists_resolved_wall (hN : 3 ≤ N) {ε η : ℝ}
     exact MatterLattice.cut_energyBox_mem_physicalSubspace
       (fun g ↦ (hb.isAdjoint_translations g).1) (fun g ↦ (hb.isAdjoint_translations g).2)
       (MatterLattice.isFermionMatter_fock_lattice (V := Fin 1 → ZMod L)
-        (specialUnitaryHom_mem_unitaryGroup (n := Fin N))).unitary hT hb.casimir_eq j hψ
+        (specialUnitaryHom_mem (n := Fin N))).unitary hT hb.casimir_eq j hψ
   · intro u y
     simp only [Function.comp_apply, d, latticeEnergy_sub, wallPotential]
     ring

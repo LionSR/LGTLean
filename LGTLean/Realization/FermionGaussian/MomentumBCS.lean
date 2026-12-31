@@ -119,13 +119,6 @@ variable [Fintype n] [DecidableEq n]
 def momentumModes (e : K × p ≃ n) : Matrix (AddChar K ℂ) n ℂ :=
   of fun χ a ↦ ((√(Fintype.card K : ℝ))⁻¹ : ℝ) * χ (-(e.symm a).1)
 
-omit [Fintype n] [DecidableEq n] [AddCommGroup K] in
-private theorem inv_sqrt_mul_self :
-    (((√(Fintype.card K : ℝ))⁻¹ : ℝ) : ℂ) * ((√(Fintype.card K : ℝ))⁻¹ : ℝ) =
-      (Fintype.card K : ℂ)⁻¹ := by
-  rw [← Complex.ofReal_mul, ← mul_inv, Real.mul_self_sqrt (Nat.cast_nonneg _), Complex.ofReal_inv,
-    Complex.ofReal_natCast]
-
 omit [DecidableEq n] in
 /-- The modes of definite momentum are orthonormal. -/
 theorem momentumModes_mul_conjTranspose [Unique p] (e : K × p ≃ n) :
@@ -138,7 +131,7 @@ theorem momentumModes_mul_conjTranspose [Unique p] (e : K × p ≃ n) :
     Fintype.sum_unique, AddChar.star_apply_eq, neg_neg, Complex.star_def, Complex.conj_ofReal]
   have h2 : ∀ x : K, (((√(Fintype.card K : ℝ))⁻¹ : ℝ) : ℂ) * χ (-x) *
       (((√(Fintype.card K : ℝ))⁻¹ : ℝ) * χ' x) = (Fintype.card K : ℂ)⁻¹ * (χ' x * χ (-x)) :=
-    fun x ↦ by rw [← inv_sqrt_mul_self]; ring
+    fun x ↦ by rw [← LGT.sq_inv_sqrt_card K]; ring
   rw [Finset.sum_congr rfl fun x _ ↦ h2 x, ← Finset.mul_sum, h1, Matrix.one_apply]
   by_cases h : χ = χ'
   · rw [ite_eq_left h, ite_eq_left h.symm,
@@ -182,7 +175,7 @@ private theorem vecMulVec_momentumModes [Unique p] [DecidableEq p] (e : K × p �
     Complex.star_def, Complex.conj_ofReal, smul_eq_mul]
   have h5 : (((√(Fintype.card K : ℝ))⁻¹ : ℝ) : ℂ) * χ (-x) *
       (((√(Fintype.card K : ℝ))⁻¹ : ℝ) * χ y) = (Fintype.card K : ℂ)⁻¹ * χ (y - x) := by
-    rw [← inv_sqrt_mul_self, ← h4]; ring
+    rw [← LGT.sq_inv_sqrt_card K, ← h4]; ring
   rw [h5, mul_sub, Matrix.one_apply]
   by_cases h : x = y
   · subst h

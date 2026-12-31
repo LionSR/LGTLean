@@ -184,7 +184,7 @@ theorem slitSpins_mulSingle_nonempty (v : Fin d → ZMod M) (g : K) (O : Finset 
 theorem sum_slitSum_mulSingle (v : Fin d → ZMod M) {α β τ : ℝ} (hα : 0 < α) (hβ : 0 < β)
     (hτ : 0 < τ) : (Fintype.card K : ℝ)⁻¹ *
       ∑ g : K, slitSum T (1 : Fin d → K) (fun _ ↦ 1) (Pi.mulSingle v g) α β τ /
-        pathSum (fun e : (Fin d → ZMod M) × Fin d ↦ e.1) spaceDst (spaceTwist (1 : Fin d → K)) T
+        pathSum (fun e : (Fin d → ZMod M) × Fin d ↦ e.1) torusDst (spaceTwist (1 : Fin d → K)) T
           (fun _ ↦ 1) (α / τ) (β / τ) =
       (Fintype.card K : ℝ)⁻¹ + (1 - (Fintype.card K : ℝ)⁻¹) *
         (1 - odds (Fintype.card K) α β τ (seamBond (T := T) v) /
@@ -197,10 +197,10 @@ theorem sum_slitSum_mulSingle (v : Fin d → ZMod M) {α β τ : ℝ} (hα : 0 <
   set μ := clusterWeight K ends (odds (d := d) (M := M) (T := T) (Fintype.card K) α β τ) ∅ with hμ
   set P := mean μ fun O ↦ if ¬(seamBond v ∈ O ∧ IsRejoined (seamBond v) O) then 1 else 0 with hP
   have h1 : ∀ g : K, slitSum T (1 : Fin d → K) (fun _ ↦ 1) (Pi.mulSingle v g) α β τ /
-      pathSum (fun e : (Fin d → ZMod M) × Fin d ↦ e.1) spaceDst (spaceTwist (1 : Fin d → K)) T
+      pathSum (fun e : (Fin d → ZMod M) × Fin d ↦ e.1) torusDst (spaceTwist (1 : Fin d → K)) T
         (fun _ ↦ 1) (α / τ) (β / τ) = if g = 1 then 1 else P := fun g ↦ by
     have h2 : slitSum T (1 : Fin d → K) (fun _ ↦ 1) (Pi.mulSingle v g) α β τ /
-        pathSum (fun e : (Fin d → ZMod M) × Fin d ↦ e.1) spaceDst (spaceTwist (1 : Fin d → K)) T
+        pathSum (fun e : (Fin d → ZMod M) × Fin d ↦ e.1) torusDst (spaceTwist (1 : Fin d → K)) T
           (fun _ ↦ 1) (α / τ) (β / τ) =
         mean μ fun O ↦ if g = 1 ∨ ¬(seamBond v ∈ O ∧ IsRejoined (seamBond v) O) then 1 else 0 := by
       rw [slitSum_eq _ _ _ hβ hτ, pathSum_twist 1 hβ hτ, mul_div_mul_left _ _ (by positivity), mean]

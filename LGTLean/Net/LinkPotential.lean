@@ -26,10 +26,6 @@ variable {G E : Type*} [Fintype G] [Fintype E] [DecidableEq E]
 
 export VariableRates (swapLink mean)
 
-theorem sum_update {M : Type*} [AddCommMonoid M] (e : E) (F : (E → G) → (E → G) → M) :
-    ∑ g, ∑ h : G, F g (update g e h) = ∑ g, ∑ h : G, F (update g e h) g :=
-  VariableRates.sum_update e F
-
 /-- The operator `a Σ_e P_e + U`, specialized from `LGT.VariableRates.op`. -/
 abbrev op (a : ℝ) (U : (E → G) → ℝ) (f : (E → G) → ℝ) (h : E → G) : ℝ :=
   VariableRates.op (fun _ ↦ a) U f h
@@ -42,10 +38,6 @@ theorem op_eq (a : ℝ) (U f : (E → G) → ℝ) (h : E → G) :
 /-- `φ` is a positive eigenvector with the eigenvalue `l`. -/
 abbrev IsTop (a : ℝ) (U : (E → G) → ℝ) (l : ℝ) (φ : (E → G) → ℝ) : Prop :=
   VariableRates.IsTop (fun _ ↦ a) U l φ
-
-theorem sum_mul_mean (e : E) (f f' : (E → G) → ℝ) :
-    ∑ h, f h * mean e f' h = ∑ h, f' h * mean e f h :=
-  VariableRates.sum_mul_mean e f f'
 
 /-- **The operator is symmetric.** -/
 theorem sum_mul_op (a : ℝ) (U f f' : (E → G) → ℝ) :

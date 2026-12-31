@@ -15,6 +15,7 @@ Only 6L sites in the two sums together can therefore contribute to
 their difference. The argument includes the case of equal widths.
 -/
 
+open LGT.GroupElement (sgn)
 open Filter Matrix Finset
 
 noncomputable section
@@ -59,7 +60,7 @@ theorem squareInclusion_step (h : L ≤ N) {p : 𝕍} (hp : p ∈ D) (i : Fin 2)
 
 /-- The diagonal contribution of one site and its two forward bonds. -/
 def siteValue (a u : ℝ) (U : (𝕍) → ℤ₂) (p : 𝕍) :=
-  u * signR (U p) - a * ∑ i : Fin 2, (1 - signR (U p) * signR (U (p + Pi.single i 1)))
+  u * sgn (U p) - a * ∑ i : Fin 2, (1 - sgn (U p) * sgn (U (p + Pi.single i 1)))
 
 theorem sum_siteValue (a u : ℝ) (U : (𝕍) → ℤ₂) :
     ∑ p, siteValue a u U p = isingPotential (fun _ ↦ 1) a U + u * spinTotal U := by

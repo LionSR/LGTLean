@@ -53,9 +53,6 @@ def bond (i : Site M) : Finset (Site M) := {i, i + 1}
 /-- The energies. -/
 def bondEnergy (J : ℝ) (i : Site M) (x : Site M → Bool) : ℝ := if x i = x (i + 1) then J else 0
 
-/-- The value `± 1`. -/
-def spin (a : Bool) : ℝ := if a then 1 else -1
-
 /-- The connected sets of the ring. -/
 def connected (M : ℕ) : Set (Finset (Site M)) := {X | IsConnectedIn (supportGraph bond) X}
 
@@ -65,10 +62,10 @@ abbrev shift (M : ℕ) : Equiv.Perm (Site M) := Equiv.addRight 1
 /-- The functions that distinguish the patterns. -/
 def data (M : ℕ) : BalanceData (Site M) Bool (Site M) (Site M) where
   cell i := {i}
-  d i x := spin (x i)
-  sign i := spin (patternZero i)
+  d i x := boolSign (x i)
+  sign i := boolSign (patternZero i)
   star := bond
-  g i x := (spin (x i) + spin (x (i + 1))) / 2
+  g i x := (boolSign (x i) + boolSign (x (i + 1))) / 2
 
 /-- The local operators on the connected sets. -/
 def space (M : ℕ) [NeZero M] (J : ℝ) : Finset (Site M) →
@@ -83,10 +80,10 @@ theorem patternZero_add_one (i : Site M) : patternZero (i + 1) = !patternZero i 
   decide
 
 omit [NeZero M] in
-theorem spin_not (a : Bool) : spin (!a) = -spin a := by cases a <;> simp [spin]
+theorem spin_not (a : Bool) : boolSign (!a) = -boolSign a := by cases a <;> simp [boolSign]
 
 omit [NeZero M] in
-theorem abs_spin (a : Bool) : |spin a| = 1 := by cases a <;> simp [spin]
+theorem abs_spin (a : Bool) : |boolSign a| = 1 := by cases a <;> simp [boolSign]
 
 omit [NeZero M] in
 theorem bondEnergy_eq_zero {J : ℝ} (hJ : J ≠ 0) {i : Site M} {x : Site M → Bool} :
@@ -312,19 +309,19 @@ theorem isBalancedPair {J : ℝ} (hJ : J ≠ 0) :
     (fun ψ x ↦ (one_mul _).symm) (fun _ _ _ ↦ rfl)
     fun _ h ↦ absurd h (Set.notMem_empty _)
   cell_mem X hX i hi := unitDiagonal_mem (mem_connected hX) (fun x ↦ (abs_spin _).le)
-    fun x y h ↦ congrArg spin (h i (Finset.singleton_subset_iff.1 hi))
+    fun x y h ↦ congrArg boolSign (h i (Finset.singleton_subset_iff.1 hi))
   cell_nonempty i := Finset.singleton_nonempty i
   abs_d_le i x := (abs_spin _).le
-  d_local i x y h := congrArg spin (h i (Finset.mem_singleton_self i))
+  d_local i x y h := congrArg boolSign (h i (Finset.mem_singleton_self i))
   d_zero i := rfl
   d_one i := spin_not _
   sign_mul_self i := by
-    change spin _ * spin _ = 1
-    cases patternZero i <;> simp [spin]
+    change boolSign _ * boolSign _ = 1
+    cases patternZero i <;> simp [boolSign]
   cell_map i := by simp [data]
-  d_map i x y h := congrArg spin (relabel_ne_zero h i)
+  d_map i x y h := congrArg boolSign (relabel_ne_zero h i)
   sign_map i := by
-    change spin (patternZero (i + 1)) = -spin (patternZero i)
+    change boolSign (patternZero (i + 1)) = -boolSign (patternZero i)
     rw [patternZero_add_one, spin_not]
   transitive i j := ⟨(j - i).val, by
     have h1 : ∀ n : ℕ, (shift M)^[n] i = i + n := fun n ↦ by
@@ -333,32 +330,34 @@ theorem isBalancedPair {J : ℝ} (hJ : J ≠ 0) :
       | succ n ih => rw [Function.iterate_succ_apply', ih]; simp [add_assoc]
     rw [h1, ZMod.natCast_zmod_val, add_sub_cancel]⟩
   sum_eq x := by
-    change ∑ i, spin (x i) = ∑ i, (spin (x i) + spin (x (i + 1))) / 2
-    have h1 : ∑ i, spin (x (i + 1)) = ∑ i, spin (x i) :=
-      Equiv.sum_comp (shift M) fun i ↦ spin (x i)
+    change ∑ i, boolSign (x i) = ∑ i, (boolSign (x i) + boolSign (x (i + 1))) / 2
+    have h1 : ∑ i, boolSign (x (i + 1)) = ∑ i, boolSign (x i) :=
+      Equiv.sum_comp (shift M) fun i ↦ boolSign (x i)
     rw [← Finset.sum_div, Finset.sum_add_distrib, h1]
     ring
   abs_g_le i x := by
-    change |(spin (x i) + spin (x (i + 1))) / 2| ≤ 1
+    change |(boolSign (x i) + boolSign (x (i + 1))) / 2| ≤ 1
     have h1 := abs_le.1 (abs_spin (x i)).le
     have h2 := abs_le.1 (abs_spin (x (i + 1))).le
     exact abs_le.2 ⟨by linarith [h1.1, h2.1], by linarith [h1.2, h2.2]⟩
   star_mem i := by
     refine unitDiagonal_mem (bond_connected i) (fun x ↦ ?_) fun x y h ↦ ?_
-    · change |(spin (x i) + spin (x (i + 1))) / 2| ≤ 1
+    · change |(boolSign (x i) + boolSign (x (i + 1))) / 2| ≤ 1
       have h1 := abs_le.1 (abs_spin (x i)).le
       have h2 := abs_le.1 (abs_spin (x (i + 1))).le
       exact abs_le.2 ⟨by linarith [h1.1, h2.1], by linarith [h1.2, h2.2]⟩
-    · change (spin (x i) + spin (x (i + 1))) / 2 = (spin (y i) + spin (y (i + 1))) / 2
+    · change (boolSign (x i) + boolSign (x (i + 1))) / 2 =
+        (boolSign (y i) + boolSign (y (i + 1))) / 2
       rw [h i (by simp [bond]), h (i + 1) (by simp [bond])]
   g_eq_zero i x h := by
     have h1 := (bondEnergy_eq_zero hJ).1 (h i subset_rfl)
-    change (spin (x i) + spin (x (i + 1))) / 2 = 0
+    change (boolSign (x i) + boolSign (x (i + 1))) / 2 = 0
     revert h1
-    cases x i <;> cases x (i + 1) <;> simp [spin]
+    cases x i <;> cases x (i + 1) <;> simp [boolSign]
   star_map i := bond_map i
   g_map i x y h := by
-    change (spin (x (i + 1)) + spin (x (i + 1 + 1))) / 2 = (spin (y i) + spin (y (i + 1))) / 2
+    change (boolSign (x (i + 1)) + boolSign (x (i + 1 + 1))) / 2 =
+        (boolSign (y i) + boolSign (y (i + 1))) / 2
     rw [relabel_ne_zero h, relabel_ne_zero h]
   star_card i := Finset.card_le_two
   star_count e := by

@@ -33,7 +33,7 @@ variable [MeasurableSpace (specialUnitaryGroup (Fin 3) ℂ)]
   [IsProbabilityMeasure μ] [μ.IsMulLeftInvariant] {ι' : Type*} [Fintype ι']
   {T : ι' → lieAlgebra (specialUnitaryHom (Fin 3))} {κ : Type*}
   {b : Module.Basis κ ℂ (Space (specialUnitaryHom (Fin 3)))} {ev : κ → ℝ} {o : κ} {c : ℝ}
-  {hb : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup T b ev o c}
+  {hb : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem T b ev o c}
   {L D : ℕ} [NeZero L]
 
 variable {a x θ K g : ℝ} {m : ℕ}
@@ -51,7 +51,7 @@ theorem IsLinkBasis.IsGlueballBandThree.minimum_three
     (hK : 0 < K) (hθ : 0 < θ) :
     ∃ k, k ≠ 0 ∧ (∀ j, j ≠ 0 → E k ≤ E j) ∧
       |E k - E 0 - massThree D a x| ≤
-        K * (θ ^ 3 / a ^ 2) * plaquetteSum D (Fintype.card (Directions D × Bool)) := by
+        K * (θ ^ 3 / a ^ 2) * plaquetteSum D (Fintype.card (Plane D × Bool)) := by
   exact IsLinkBasis.IsOrientedBand.minimum_of_isLeast h hL hK hθ
     (isLeast_glueballShiftsThree (L := L) hD (by omega) ha hx hxa)
 
@@ -79,7 +79,7 @@ theorem exists_glueball_gap_torus_three [MeasurableSpace (specialUnitaryGroup (F
     {T : κ → lieAlgebra (specialUnitaryHom (Fin 3))} (hT : IsColourBasis T) {D : ℕ} (hD : 2 ≤ D) :
     ∃ (b : Module.Basis (Σ J, d J × d J) ℂ (Space (specialUnitaryHom (Fin 3)))) (C : ι → ℝ)
       (o : Σ J, d J × d J) (hb : IsLinkBasis μ continuous_specialUnitaryHom
-        specialUnitaryHom_mem_unitaryGroup T b (fun k ↦ C k.1) o (fundamentalCasimir (Fin 3))),
+        specialUnitaryHom_mem T b (fun k ↦ C k.1) o (fundamentalCasimir (Fin 3))),
       IsIrrepBasis R b ∧ ∃ x₀ K K' g : ℝ, 0 < x₀ ∧ 0 < K ∧ 0 < K' ∧ 0 < g ∧ g ≤ 2 / 3 ∧
       ∀ {L : ℕ} [NeZero L] {a x : ℝ} {m : ℕ},
         5 ≤ L → 0 < a → 0 < x → x ≤ x₀ * a →
@@ -98,11 +98,11 @@ theorem exists_glueball_gap_torus_three [MeasurableSpace (specialUnitaryGroup (F
             |E k - E 0 - massThree D a x| ≤ K' * (x ^ 3 / a ^ 2) := by
   classical
   obtain ⟨b, C, l, o, hR, hb, hl⟩ := exists_isLinkBasis_irrep μ continuous_specialUnitaryHom
-    specialUnitaryHom_mem_unitaryGroup specialUnitaryHom_injective R hT
+    specialUnitaryHom_mem specialUnitaryHom_injective R hT
       (hasLinkGap_specialUnitary hT)
   obtain ⟨x₀, K, g, hx, hK, hg, hg', H⟩ := exists_isGlueballBandThree hT hR hb hl D
-  have hN := one_le_plaquetteSum D (Fintype.card (Directions D × Bool))
-  refine ⟨b, C, o, hb, hR, min x₀ 1, K, K * plaquetteSum D (Fintype.card (Directions D × Bool)),
+  have hN := one_le_plaquetteSum D (Fintype.card (Plane D × Bool))
+  refine ⟨b, C, o, hb, hR, min x₀ 1, K, K * plaquetteSum D (Fintype.card (Plane D × Bool)),
     g, by positivity, hK, by positivity, hg, hg', ?_⟩
   intro L _ a x m hL ha hx' hxa hm
   rw [min_mul_of_nonneg _ _ ha.le, one_mul, le_min_iff] at hxa

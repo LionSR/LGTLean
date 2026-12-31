@@ -135,7 +135,8 @@ private theorem tendsto_ratio (hh : 0 < h) : Tendsto (fun x ↦ x / (1 - paramK 
   simp only [Pi.div_apply, Function.comp_apply]
   linarith
 
-private theorem tendsto_mul_log_zero : Tendsto (fun x : ℝ ↦ x * Real.log x) (𝓝[>] 0) (𝓝 0) := by
+/-- `x log x` tends to `0` from the right. -/
+theorem tendsto_mul_log_zero : Tendsto (fun x : ℝ ↦ x * Real.log x) (𝓝[>] 0) (𝓝 0) := by
   have := (Real.continuous_mul_log.tendsto 0).mono_left (nhdsWithin_le_nhds (s := Ioi (0 : ℝ)))
   simpa using this
 

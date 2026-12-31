@@ -74,9 +74,6 @@ theorem belongs (hr : 0 < r) (ha : r * i.val ≤ x.val) (hb : x.val < stop i) :
   rw [Nat.mul_succ] at ht
   omega
 
-theorem val_step (hx : x + 1 ≠ 0) : (x + 1).val = x.val + 1 :=
-  (SquareSurface.val_add_one_eq x).resolve_right (fun h ↦ hx h.1)
-
 theorem step_ne_zero (hx : x.val + 1 < L) : x + 1 ≠ 0 := by
   intro h
   rcases SquareSurface.val_add_one_eq x with he | he

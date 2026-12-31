@@ -299,7 +299,7 @@ theorem sum_exp_link_le [Fintype m] [DecidableEq κ] [DecidableEq m] (ha₀ : 0 
         mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right (hae e) (hev _)) hβ₀.le
       have h3 : siteWeight (V := V) ev a a₀ Δ₀ μ₀ M (.inl e) x =
           a e * ev x.1 + if x.2 = μ₀ then 0 else Δ₀ := by
-        simp only [siteWeight, electricWeight, matterWeight, Sum.elim_inl]
+        simp only [MatterSites.siteWeight, electricWeight, matterWeight, Sum.elim_inl]
         congr
       rw [h3, hg]
       dsimp only
@@ -409,7 +409,7 @@ theorem IsLinkBasis.gaussLattice [Fintype m] [DecidableEq κ] [DecidableEq m]
     energy_eq := fun v x y h s ↦ cellProjection_conserve hl hr hF.unitary o μ₀
       (u := siteWeight ev a a₀ Δ₀ μ₀ M) (fun g s x y h ↦ by
         obtain ⟨h1, h2, h3⟩ := hgm g s x y h
-        rw [siteWeight, siteWeight, h1]
+        rw [MatterSites.siteWeight, MatterSites.siteWeight, h1]
         congr 1
         rcases s with e | w
         · simp only [matterWeight, Sum.elim_inl, h2 e rfl]
@@ -443,7 +443,7 @@ theorem IsLinkBasis.gaussLattice [Fintype m] [DecidableEq κ] [DecidableEq m]
     matter_injective := Sum.inr_injective
     vacuum_energy := fun s hs ↦ by
       obtain ⟨e, -, rfl⟩ := mem_map.1 hs
-      simp [siteWeight, matterWeight, hb.ev_vacuum]
+      simp [MatterSites.siteWeight, matterWeight, hb.ev_vacuum]
     excited_le := fun s hs F ↦ by
       obtain ⟨e, -, rfl⟩ := mem_map.1 hs
       exact sum_exp_link_le ha₀ hae hev hβ₀ hε hex hΔ e F
@@ -475,7 +475,7 @@ theorem IsLinkBasis.gaussLattice [Fintype m] [DecidableEq κ] [DecidableEq m]
         simp
       · rw [Finsupp.support_single _ one_ne_zero, mem_singleton] at hx
         rw [hx]
-        simp [siteWeight, matterWeight, hb.ev_vacuum, hMμ]
+        simp [MatterSites.siteWeight, matterWeight, hb.ev_vacuum, hMμ]
       · rw [Finsupp.support_single _ one_ne_zero, sum_singleton, Function.update_eq_self,
           Finsupp.single_eq_same, one_smul]
         exact (mem_physicalSubspace_iff_cellProjection hl hr hF.unitary o μ₀).1

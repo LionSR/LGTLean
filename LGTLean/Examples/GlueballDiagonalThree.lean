@@ -26,13 +26,13 @@ noncomputable section
 namespace LGT.YangMills
 
 variable {D : ℕ} {a β g δ η : ℝ} {σ : Set ℂ}
-  {M : (Fin D → ℂ) → Matrix (Directions D × Bool) (Directions D × Bool) ℂ}
+  {M : (Fin D → ℂ) → Matrix (Plane D × Bool) (Plane D × Bool) ℂ}
   {E : (Fin D → ℝ) → ℝ} {F : PairMode → ℝ → ℝ}
 
 /-- Complete diagonal dispersion, including the two special momenta.
 Only labels of positive multiplicity have physical content. -/
 structure IsDiagonalThree (a β m δ η : ℝ)
-    (M : (Fin D → ℂ) → Matrix (Directions D × Bool) (Directions D × Bool) ℂ)
+    (M : (Fin D → ℂ) → Matrix (Plane D × Bool) (Plane D × Bool) ℂ)
     (F : PairMode → ℝ → ℝ) : Prop where
   dim : 2 ≤ D
   weak : 0 < a ∧ β < 0 ∧ |β| * D ≤ a

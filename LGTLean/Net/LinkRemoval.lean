@@ -5,6 +5,8 @@ Authors: LGTLean contributors
 -/
 import LGTLean.Net.SpinChains
 import Mathlib.Algebra.Module.Pi
+import Mathlib.Algebra.CharP.Two
+import QICLean.Algebra.Combinatorics.HypercubePhasePotential
 
 /-!
 # Couplings that can be taken away at a small price
@@ -45,7 +47,7 @@ theorem chainSum_nonneg (ht : ∀ e, 0 ≤ t e) (α : V → ZMod 2) : 0 ≤ chai
 
 theorem abs_chi (α : V → ZMod 2) (σ : V → ℤˣ) : |chi α σ| = 1 := by
   have h1 : α = indicatorTwo (univ.filter fun v ↦ α v ≠ 0) := funext fun v ↦ by
-    rcases zmod_two (α v) with h | h <;> simp [indicatorTwo, h]
+    rcases Hypercube.zmod_two_eq_zero_or_one (α v) with h | h <;> simp [indicatorTwo, h]
   rw [h1, chi_indicatorTwo, abs_spin]
 
 /-- The chains without boundary have the largest weight. -/
@@ -116,7 +118,7 @@ theorem sum_chains_containing_le (ht : ∀ e, 0 ≤ t e) (ht1 : ∀ e, t e ≤ 1
   -- the chain `L`
   set ℓ : E → ZMod 2 := indicatorTwo L with hℓ
   have hℓ2 : ∀ f : E → ZMod 2, f + ℓ + ℓ = f := fun f ↦ by
-    rw [add_assoc, show ℓ + ℓ = 0 from funext fun _ ↦ zmod_two_add_self _, add_zero]
+    rw [add_assoc, show ℓ + ℓ = 0 from funext fun _ ↦ CharTwo.add_self_eq_zero _, add_zero]
   have hadd : ∀ f, chainBoundary S (f + ℓ) = chainBoundary S f + chainBoundary S ℓ := fun f ↦ by
     rw [chainBoundary, chainBoundary, chainBoundary, ← sum_add_distrib]
     exact sum_congr rfl fun e _ ↦ add_smul (f e) (ℓ e) (indicatorTwo (S e))
@@ -130,7 +132,7 @@ theorem sum_chains_containing_le (ht : ∀ e, 0 ≤ t e) (ht1 : ∀ e, t e ≤ 1
       (fun f hf ↦ mem_filter.2 ⟨mem_univ _, by
         rw [hadd, (mem_filter.1 hf).2, add_assoc,
           show chainBoundary S ℓ + chainBoundary S ℓ = 0 from
-            funext fun _ ↦ zmod_two_add_self _, add_zero]⟩)
+            funext fun _ ↦ CharTwo.add_self_eq_zero _, add_zero]⟩)
       (fun f _ ↦ hℓ2 f) (fun f _ ↦ hℓ2 f) fun f _ ↦ ?_
     have h2 : (∀ e ∈ L, (f + ℓ) e = 0) ↔ ∀ e ∈ L, f e ≠ 0 := by
       refine forall₂_congr fun e he ↦ ?_
@@ -223,7 +225,7 @@ of `D`. -/
 theorem coupledMean_fixed_eq (S : P → Finset V) (D : Finset V) (t : P → ℝ) (A : Finset V) :
     coupledMean (Sum.elim S fun v ↦ {v}) (Sum.elim t fun v ↦ if v ∈ D then 1 else 0) (spin A) =
       coupledMean (fun p ↦ S p \ D) t (spin (A \ D)) := by
-  have hself : ∀ x : V → ZMod 2, x + x = 0 := fun x ↦ funext fun _ ↦ zmod_two_add_self _
+  have hself : ∀ x : V → ZMod 2, x + x = 0 := fun x ↦ funext fun _ ↦ CharTwo.add_self_eq_zero _
   have hsd : ∀ (B : Finset V) (v : V), indicatorTwo (B \ D) v =
       if v ∈ D then 0 else indicatorTwo B v := fun B v ↦ by
     simp only [indicatorTwo, mem_sdiff]

@@ -78,11 +78,6 @@ theorem tendsto_flow {A : Type*} [CStarAlgebra A] {H' : I → A} {H : A} (hH : T
   Tendsto.comp (g := fun p : A × ℝ ↦ flow p.1 p.2 X) (f := fun i ↦ (H' i, t)) (y := 𝓝 (H, t))
     ((continuous_flow X).tendsto (H, t)) (hH.prodMk_nhds tendsto_const_nhds)
 
-theorem continuous_flow_right {A : Type*} [CStarAlgebra A] (H X : A) :
-    Continuous fun t : ℝ ↦ flow H t X :=
-  Continuous.comp (g := fun p : A × ℝ ↦ flow p.1 p.2 X) (f := fun t : ℝ ↦ (H, t))
-    (continuous_flow X) (Continuous.prodMk continuous_const continuous_id)
-
 theorem tendsto_totalOn {Φ' : I → Finset 𝔼 → ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ}
     (h : ∀ Z, Tendsto (fun i ↦ Φ' i Z) l (𝓝 (Φ Z))) (B : Finset 𝔼) :
     Tendsto (fun i ↦ Potential.totalOn B (Φ' i)) l (𝓝 (Potential.totalOn B Φ)) := by
@@ -180,7 +175,7 @@ theorem IsFiniteRange.continuous_starDynamics (h : IsFiniteRange Φ ρ s q χ K)
       rw [conj_onSiteFlow_zero] at h1
       exact h1.trans ((mul_le_mul_of_nonneg_right (tailError_le_abs hχK r R ht)
         (norm_nonneg _)).trans hRε.le)
-  have hc := continuous_flow_right (Potential.totalOn B Φ) Y.val
+  have hc := LGT.PeriodicAverage.continuous_flow (Potential.totalOn B Φ) Y.val
   filter_upwards [Metric.tendsto_nhds.1 (hc.tendsto t₀) (ε / 8) (by positivity),
     Metric.ball_mem_nhds t₀ one_pos] with t ht1 ht2
   have ht : |t| ≤ T := by

@@ -114,13 +114,6 @@ theorem linkDist_cubeLink_le_one {p : HypercubicOpenSquare L d} {e e' : Hypercub
 def plaquetteSum (d : ℕ) (κ : ℝ) : ℝ :=
   ∑' q : (Fin d → ZMod 0) × {μν : Fin d × Fin d // μν.1 < μν.2}, Real.exp (-(κ * coordNorm q.1))
 
-private theorem summable_plaquetteSum {κ : ℝ} (hκ : 0 < κ) :
-    Summable fun q : (Fin d → ZMod 0) × {μν : Fin d × Fin d // μν.1 < μν.2} ↦
-      Real.exp (-(κ * coordNorm q.1)) :=
-  ((summable_exp_coordNorm hκ).mul_of_nonneg
-    (Summable.of_finite (f := fun _ : {μν : Fin d × Fin d // μν.1 < μν.2} ↦ (1 : ℝ)))
-      (fun _ ↦ Real.exp_nonneg _) fun _ ↦ zero_le_one).congr fun _ ↦ mul_one _
-
 /-- The sum is not negative. -/
 theorem plaquetteSum_nonneg (d : ℕ) (κ : ℝ) : 0 ≤ plaquetteSum d κ :=
   tsum_nonneg fun _ ↦ Real.exp_nonneg _
@@ -136,7 +129,7 @@ theorem sum_exp_linkDist_le {κ : ℝ} (hκ : 0 < κ) (y : (Fin d → ZMod 0) ×
   calc _ = ∑ q ∈ univ.map f, Real.exp (-(κ * coordNorm q.1)) := by
         rw [sum_map]
         rfl
-    _ ≤ _ := (summable_plaquetteSum hκ).sum_le_tsum _ fun _ _ ↦ Real.exp_nonneg _
+    _ ≤ _ := (summable_exp_plaq hκ).sum_le_tsum _ fun _ _ ↦ Real.exp_nonneg _
 
 /-- **The squares of a cube around a set of links.** Let `S_p` be a set of links of the square `p`.
 There are numbers `r(p)` such that `p` is not reached from the nonempty set `Y` of links in fewer

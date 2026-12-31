@@ -261,11 +261,6 @@ omit [Fintype 𝔼] [Fintype B] in
 theorem energyLabel_eq_zero_of_forall (X : Finset 𝔼) : energyLabel h I X y = 0 :=
   funext fun b ↦ by rw [energyLabel, hy, ite_self]; rfl
 
-omit [Fintype 𝔼] [Fintype B] in
-theorem patternCut_ketL2_of_forall (X : Finset 𝔼) : patternCut h I X (ketL2 y) = ketL2 y := by
-  classical
-  rw [patternCut_ketL2, ite_eq_left (energyLabel_eq_zero_of_forall hy X)]
-
 omit [Fintype B] in
 /-- What a local operator creates from a state without energy has its energy inside the support. -/
 theorem energyLabel_eq_univ {X : Finset 𝔼} {O : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ}

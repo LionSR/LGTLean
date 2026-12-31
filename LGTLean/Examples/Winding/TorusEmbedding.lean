@@ -15,6 +15,7 @@ so Gaussian domination on the larger torus bounds arbitrary shifts of
 the original bonds with the required surface error.
 -/
 
+open LGT.GroupElement (sgn)
 open Matrix Finset
 
 noncomputable section
@@ -79,12 +80,12 @@ private theorem torus_inner_bonds (hL : L ≤ M) :
 
 private theorem extended_score_bound (hL : L ≤ M) (hM : M ≤ L + 1) (hm : Even M)
     {a b B : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b)
-    (hB : ∀ ψ : 𝒮 → ℝ, score torusSrc torusDst signR τ a b ψ 0 ≤ B * ∑ x, ψ x ^ 2)
+    (hB : ∀ ψ : 𝒮 → ℝ, score torusSrc torusDst sgn τ a b ψ 0 ≤ B * ∑ x, ψ x ^ 2)
     (ψ : 𝒮 → ℝ) (f : (ℰ) → ℝ) :
-    score torusSrc torusDst signR τ a b ψ f ≤ (B + 20 * a * L) * ∑ x, ψ x ^ 2 := by
+    score torusSrc torusDst sgn τ a b ψ f ≤ (B + 20 * a * L) * ∑ x, ψ x ^ 2 := by
   obtain ⟨J,K,A,hs,hd,hc⟩ := torus_inner_bonds hL
   have ht := score_bound_of_extension J K A hs hd ha hb
-    (show ∀ g, |signR g| ≤ 1 by intro g; rcases signR_eq g with h | h <;> simp [h])
+    (show ∀ g, |sgn g| ≤ 1 by intro g; rcases signR_eq g with h | h <;> simp [h])
     (show Function.Involutive τ from by unfold Function.Involutive; decide)
     (torus_reflection_cut hm) hB ψ f
   refine ht.trans (mul_le_mul_of_nonneg_right ?_ (sum_nonneg fun _ _ ↦ sq_nonneg _))
@@ -107,8 +108,8 @@ theorem signed_shifted_score_deficit (s : Fin 2 → ℤˣ) {a b : ℝ}
     (ha : 0 ≤ a) (hb : 0 ≤ b) {i : 𝒮}
     (hi : ∀ j, (isHermitian_twistedMatrix (l := L) (torusSign s) a b).eigenvalues j ≤
       (isHermitian_twistedMatrix (torusSign s) a b).eigenvalues i) :
-    ∃ B, (∀ (φ : 𝒮 → ℝ) f, score torusSrc torusDst signR τ a b φ f ≤ B * ∑ x, φ x ^ 2) ∧
-      B - score torusSrc torusDst signR τ a b
+    ∃ B, (∀ (φ : 𝒮 → ℝ) f, score torusSrc torusDst sgn τ a b φ f ≤ B * ∑ x, φ x ^ 2) ∧
+      B - score torusSrc torusDst sgn τ a b
         ((isHermitian_twistedMatrix (torusSign s) a b).eigenfunction i) 0 ≤ 28 * a * L := by
   obtain ⟨B,hB,h⟩ := signed_score_deficit s ha hi
   refine ⟨B + 20 * a * L,?_,by linarith only [h]⟩

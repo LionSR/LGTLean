@@ -62,6 +62,15 @@ theorem patternCut_ketL2 (X : Finset 𝔼) (y : 𝔼 → κ) [Decidable (energyL
     split_ifs <;> simp [h1]
 
 omit [Fintype 𝔼] [Fintype B] in
+/-- A configuration on which every term vanishes is kept by every cut. -/
+theorem patternCut_ketL2_of_forall {p : 𝔼 → κ} (hp : ∀ b, h b p = 0) (X : Finset 𝔼) :
+    patternCut h I X (ketL2 p) = ketL2 p := by
+  classical
+  rw [patternCut_ketL2, ite_eq_left]
+  funext b
+  simp [energyLabel, hp b]
+
+omit [Fintype 𝔼] [Fintype B] in
 /-- **A local operator between the states without energy inside `X`** commutes with the projections
 onto the states without energy inside the larger sets. -/
 theorem commute_patternPart_patternCut {X Z : Finset 𝔼} (hXZ : X ⊆ Z)

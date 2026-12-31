@@ -323,10 +323,6 @@ theorem rotLeg_mul_legBlock {η : ℂ} (hη : η ^ 4 = -1) (t x z : ℂ) (p q : 
     simp [rotLeg, rotLabel, legBlock, ε, Matrix.mul_apply, Fin.sum_univ_two, h1, h1', h2, h3,
       h4, hη0]
 
-private theorem ε_mul_conjTranspose_self : εᴴ * ε = 1 := by
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [ε, Matrix.mul_apply, Fin.sum_univ_two]
-
 private theorem ε_mul_ε_mul_transpose : ε * ε * εᵀ = ε := by
   ext i j
   fin_cases i <;> fin_cases j <;> simp [ε, Matrix.mul_apply, Fin.sum_univ_two]
@@ -353,13 +349,6 @@ theorem ε_mul_stagger (p : Prop) [Decidable p] (g : SU2) :
     rw [← Matrix.mul_assoc, h4, Matrix.neg_mul, Matrix.one_mul, neg_inj] at h5
     exact h5.symm
 
-private theorem star_mul_self_of_pow_four {η : ℂ} (hη : η ^ 4 = -1) : star η * η = 1 := by
-  have h : ‖η‖ = 1 := by
-    have h1 : ‖η‖ ^ 4 = 1 := by rw [← norm_pow, hη, norm_neg, norm_one]
-    exact (pow_eq_one_iff_of_nonneg (norm_nonneg _) (by norm_num)).mp h1
-  rw [mul_comm, RCLike.star_def, Complex.mul_conj, Complex.normSq_eq_norm_sq, h]
-  norm_num
-
 /-- **The rotation is a symmetry of the state with the matrix `T(t, x, z)`**, for
 all complex `t, x, z`. The matter gets the phase `η` with `η⁴ = -1`, and `ε` acts on both ends of
 the links whose orientation is reversed. Source: arXiv:1607.08115, lines 490–560. -/
@@ -375,9 +364,9 @@ theorem isSymmetry_sourceState_rotation {φ : Λ.Iso Λ'} (hrev : ∀ e, φ.rev 
     · change (η • (1 : Matrix (Fin 2) (Fin 2) ℂ))ᴴ * (η • 1) = 1
       rw [conjTranspose_smul, conjTranspose_one, smul_mul_smul_comm, Matrix.one_mul,
         star_mul_self_of_pow_four hη, one_smul]
-    · exact ε_mul_conjTranspose_self
+    · exact SU2Half.ε_conjTranspose_mul
     · simp [rotLeg]
-    · exact ε_mul_conjTranspose_self
+    · exact SU2Half.ε_conjTranspose_mul
     · simp [rotLeg]
   · rintro (i | i | i)
     · rfl

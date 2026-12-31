@@ -49,20 +49,20 @@ theorem reflectLinear_single (i j : Fin D) : (reflectLinear L i).symm (Pi.single
   by_cases hj : j = i <;> by_cases hk : k = i <;> simp [reflectSites, hj, hk, Ne.symm]
 
 /-- The phase for shifting the corner. -/
-def blochReflectionPhase (i : Fin D) (x : Fin D → ℝ) (q : Directions D) : ℂ :=
+def blochReflectionPhase (i : Fin D) (x : Fin D → ℝ) (q : Plane D) : ℂ :=
   if i = q.val.1 ∨ i = q.val.2 then Complex.exp (Complex.I * (-(x i : ℂ))) else 1
 
-theorem blochReflectionPhase_ne (i : Fin D) (x : Fin D → ℝ) (q : Directions D) :
+theorem blochReflectionPhase_ne (i : Fin D) (x : Fin D → ℝ) (q : Plane D) :
     blochReflectionPhase i x q ≠ 0 := by
   unfold blochReflectionPhase
   split <;> simp
 
-theorem continuous_blochReflectionPhase (i : Fin D) (q : Directions D) :
+theorem continuous_blochReflectionPhase (i : Fin D) (q : Plane D) :
     Continuous fun x ↦ blochReflectionPhase i x q := by
   unfold blochReflectionPhase
   split <;> fun_prop
 
-@[simp] theorem blochReflectionPhase_zero (i : Fin D) (q : Directions D) :
+@[simp] theorem blochReflectionPhase_zero (i : Fin D) (q : Plane D) :
     blochReflectionPhase i 0 q = 1 := by simp [blochReflectionPhase]
 
 section Torus
@@ -93,7 +93,7 @@ theorem blochMatrix_axis (σ : Equiv.Perm (Fin D))
     change χ (τ.symm (τ z)) = χ z
     rw [τ.symm_apply_apply]
 
-theorem blochMatrix_reflect (dir : Q → Directions D) (i : Fin D)
+theorem blochMatrix_reflect (dir : Q → Plane D) (i : Fin D)
     (h : ∀ x p y q, t (reflectCorner L i (dir p) x, ρ p) (reflectCorner L i (dir q) y, ρ q) =
       t (x, p) (y, q)) (x : Fin D → ℝ) (hx : IsTorusMomentum L (fun μ ↦ x μ)) :
     IsTorusMomentum L (fun μ ↦ reflectMomentum i x μ) ∧

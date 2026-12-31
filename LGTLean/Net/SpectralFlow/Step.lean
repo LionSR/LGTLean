@@ -118,7 +118,7 @@ theorem norm_intertwiner_sub_le (hp : 1 ≤ p) (hs : 0 < s) (hH : H.IsHermitian)
       integral_sub hU h1, integral_smul, integral_smul, h2, h5]
     rfl
   rw [h4, moment, ← integral_mul_const]
-  refine norm_integral_le_of_norm_le ((integrable_moment hp hs 2).mul_const _)
+  refine norm_integral_le_of_norm_le ((integrable_abs_balancedKernel_mul_pow hp hs 2).mul_const _)
     (.of_forall fun t ↦ ?_)
   rw [norm_smul, Real.norm_eq_abs, mul_assoc]
   apply mul_le_mul_of_nonneg_left _ (abs_nonneg _)

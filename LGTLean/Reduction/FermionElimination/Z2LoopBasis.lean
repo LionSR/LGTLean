@@ -257,7 +257,7 @@ theorem eq_of_coboundary_eq (hconn : ∀ x y : V, Nonempty (Λ.Path x y)) (o : V
     (fun e ↦ key _ _ _ _ (h e)) (hconn o x).some
   funext x
   have hx := hs x
-  simp only [Pi.mul_apply, ho, units_int_mul_self] at hx
+  simp only [Pi.mul_apply, ho, Int.units_mul_self] at hx
   rw [eq_comm, mul_eq_one_iff_eq_inv, Int.units_inv_eq_self] at hx
   exact hx
 
@@ -267,7 +267,7 @@ theorem vertexFlip_configBasis_mem_auxSpace (c : E → ℤˣ) (t : V → ℤˣ) 
     vertexFlip Λ t (configBasis E c) ∈ auxSpace Λ c := by
   refine mem_auxSpace.2 fun x p ↦ ?_
   rw [vertexFlip_configBasis, zString_qubitSite_configBasis, Lattice.Path.holonomy_mul,
-    Lattice.Path.holonomy_coboundary, units_int_mul_self, one_mul]
+    Lattice.Path.holonomy_coboundary, Int.units_mul_self, one_mul]
 
 omit [DecidableEq E] in
 /-- **The states `A_t |c⟩` with `t_o = 1` are linearly independent** on a connected lattice
@@ -297,7 +297,7 @@ theorem span_vertexFlip_configBasis (hconn : ∀ x y : V, Nonempty (Λ.Path x y)
   · simp [hz]
   have hzc := mem_auxSpace_iff.1 hψ z hz
   have hg : ∀ p : Λ.Path o o, p.holonomy (z * c) = 1 := fun p ↦ by
-    rw [Lattice.Path.holonomy_mul, hzc o p, units_int_mul_self]
+    rw [Lattice.Path.holonomy_mul, hzc o p, Int.units_mul_self]
   let π := fun v ↦ (hconn o v).some
   refine Submodule.smul_mem _ _ (Submodule.subset_span ⟨⟨fun v ↦ (π v).holonomy (z * c),
     hg _⟩, ?_⟩)
@@ -307,7 +307,7 @@ theorem span_vertexFlip_configBasis (hconn : ∀ x y : V, Nonempty (Λ.Path x y)
   funext e
   have h := Lattice.Path.holonomy_mul_eq_of_forall_holonomy_eq_one π (z * c) hg e
   simp only [Pi.mul_apply] at h ⊢
-  rw [← h, ← mul_assoc, units_int_mul_self, one_mul, mul_assoc, units_int_mul_self, mul_one]
+  rw [← h, ← mul_assoc, Int.units_mul_self, one_mul, mul_assoc, Int.units_mul_self, mul_one]
 
 /-- **The loop basis of the sector `c`**: on a connected lattice the states `A_t |c⟩`, for the
 functions `t : V → ℤˣ` with `t_o = 1`, form a basis of the states obeying the dual Gauss law of

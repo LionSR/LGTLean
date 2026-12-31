@@ -46,13 +46,13 @@ variable {μ : Measure (specialUnitaryGroup (Fin 2) ℂ)}
   [∀ J, DecidableEq (d J)]
   {b : Module.Basis (Σ J, d J × d J) ℂ (Space (specialUnitaryHom (Fin 2)))} {C : ι → ℝ}
   {o : Σ J, d J × d J}
-  {hb : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup T b
+  {hb : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem T b
     (fun k ↦ C k.1) o c}
 
 omit [μ.IsMulLeftInvariant] [DecidableEq ι'] [∀ J, Fintype (d J)] [∀ J, DecidableEq (d J)] in
 /-- The finite-volume estimates imply a uniform velocity bound in infinite volume. -/
 theorem IsLinkBasis.IsInfiniteBlochMatrix.dispersion_and_velocity
-    {M : (Fin 2 → ℂ) → Matrix (Directions 2) (Directions 2) ℂ}
+    {M : (Fin 2 → ℂ) → Matrix (Plane 2) (Plane 2) ℂ}
     (hM : hb.IsInfiniteBlochMatrix id (fun _ ↦ false) β a θ K g (blochConstant K 2) M)
     (ha : 0 < a) (hK : 0 ≤ K) (hθ : 0 ≤ θ)
     (hband : ∀ (L : ℕ) [NeZero L], 5 ≤ L → ∃ (m : ℕ)

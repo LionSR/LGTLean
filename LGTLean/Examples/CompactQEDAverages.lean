@@ -34,6 +34,8 @@ open scoped Real ComplexConjugate Topology
 
 noncomputable section
 
+open ManyBody.GaussianSum (ZeroSum)
+
 namespace LGT
 
 namespace CompactQED
@@ -44,19 +46,19 @@ variable {L : ℕ} [NeZero L]
 
 /-- The squared modes of an integer vector, for the momenta other than zero. -/
 def modeWeight (k : Momentum L) (N : ZeroSum (ZMod L × ZMod L)) : ℝ :=
-  ‖mode (fun p ↦ ((N : ZMod L × ZMod L → ℤ) p : ℂ)) k‖ ^ 2
+  ‖SquareTorus.fourier (fun p ↦ ((N : ZMod L × ZMod L → ℤ) p : ℂ)) k‖ ^ 2
 
 /-- The linear forms `Re(N_k β_k)`, `β_k = L⁻¹ Σ_{p ∈ C} e^{-ik·p}`. Source: arXiv:2006.10038v2,
 line 878, for one plaquette. -/
 def loopForm (C : Finset (ZMod L × ZMod L)) (k : ZMod L × ZMod L) (N : ZMod L × ZMod L → ℤ) : ℝ :=
-  (mode (fun p ↦ (N p : ℂ)) k * loopCoeff 1 C k).re
+  (SquareTorus.fourier (fun p ↦ (N p : ℂ)) k * loopCoeff 1 C k).re
 
 theorem modeWeight_nonneg (k : Momentum L) (N : ZeroSum (ZMod L × ZMod L)) : 0 ≤ modeWeight k N :=
   sq_nonneg _
 
 theorem sum_modeWeight (γ : ZMod L × ZMod L → ℝ) (N : ZeroSum (ZMod L × ZMod L)) :
     ∑ k : Momentum L, γ k * modeWeight k N = ∑ k ∈ univ.erase 0,
-      ‖mode (fun p ↦ ((N : ZMod L × ZMod L → ℤ) p : ℂ)) k‖ ^ 2 * γ k := by
+      ‖SquareTorus.fourier (fun p ↦ ((N : ZMod L × ZMod L → ℤ) p : ℂ)) k‖ ^ 2 * γ k := by
   rw [← sum_modes]
   exact sum_congr rfl fun k _ ↦ mul_comm _ _
 
@@ -100,7 +102,7 @@ theorem hasPolyGrowth_one : HasPolyGrowth fun _ : ZMod L × ZMod L → ℤ ↦ 1
   isPolyBounded_of_norm_le (C := 1) fun _ ↦ by simp
 
 theorem hasPolyGrowth_norm_mode_sq {k : ZMod L × ZMod L} (hk : k ≠ 0) :
-    HasPolyGrowth fun N ↦ ((‖mode (fun p ↦ (N p : ℂ)) k‖ ^ 2 : ℝ) : ℂ) :=
+    HasPolyGrowth fun N ↦ ((‖SquareTorus.fourier (fun p ↦ (N p : ℂ)) k‖ ^ 2 : ℝ) : ℂ) :=
   modeWeight_isPolyBounded ⟨k, hk⟩
 
 /-- The phase of the static charges. -/
@@ -154,7 +156,8 @@ theorem hasDerivAt_tsum_weight {γ : ℝ → ZMod L × ZMod L → ℝ} {γ' : ZM
     (ε : ZMod L × ZMod L → ℝ) {f : (ZMod L × ZMod L → ℤ) → ℂ} (hf : HasPolyGrowth f) :
     HasDerivAt (fun s ↦ ∑' N : ZeroSum (ZMod L × ZMod L), weight (γ s) ε N * f N)
       (-π * ∑ k ∈ univ.erase 0, γ' k * ∑' N : ZeroSum (ZMod L × ZMod L), weight (γ t) ε N *
-        (f N * ((‖mode (fun p ↦ ((N : ZMod L × ZMod L → ℤ) p : ℂ)) k‖ ^ 2 : ℝ) : ℂ))) t := by
+        (f N * ((‖SquareTorus.fourier (fun p ↦ ((N : ZMod L × ZMod L → ℤ) p : ℂ)) k‖ ^ 2 : ℝ) : ℂ)))
+            t := by
   have h := hasDerivAt_tsum (fun N ↦ sum_nonneg fun k _ ↦ modeWeight_nonneg k N)
     (fun _ ↦ summable_exp_modeWeight) modeWeight_isPolyBounded (chargePhase_mul_isPolyBounded ε hf)
     (y := fun s (k : Momentum L) ↦ ((π * γ s k : ℝ) : ℂ)) (a := fun k ↦ ((π * γ' k : ℝ) : ℂ))
@@ -184,9 +187,11 @@ theorem hasDerivAt_electricMean {γ : ℝ → ZMod L × ZMod L → ℝ} {γ' : Z
     {f : (ZMod L × ZMod L → ℤ) → ℂ} (hf : HasPolyGrowth f) :
     HasDerivAt (fun s ↦ electricMean (γ s) ε f)
       (-π * ∑ k ∈ univ.erase 0, γ' k *
-        (electricMean (γ t) ε (fun N ↦ f N * ((‖mode (fun p ↦ (N p : ℂ)) k‖ ^ 2 : ℝ) : ℂ)) -
+        (electricMean (γ t) ε (fun N ↦ f N * ((‖SquareTorus.fourier (fun p ↦ (N p : ℂ)) k‖ ^ 2 : ℝ)
+            : ℂ)) -
           electricMean (γ t) ε f *
-            electricMean (γ t) ε fun N ↦ ((‖mode (fun p ↦ (N p : ℂ)) k‖ ^ 2 : ℝ) : ℂ))) t := by
+            electricMean (γ t) ε fun N ↦ ((‖SquareTorus.fourier (fun p ↦ (N p : ℂ)) k‖ ^ 2 : ℝ) :
+                ℂ))) t := by
   have h1 := hasDerivAt_tsum_weight h0 hd ε hf
   have h2 := hasDerivAt_tsum_weight h0 hd ε hasPolyGrowth_one
   simp only [mul_one, one_mul] at h2
@@ -204,7 +209,7 @@ arXiv:2006.10038v2, line 878. -/
 def signSinh (C : Finset (ZMod L × ZMod L)) (b : ZMod L × ZMod L → ℂ)
     (N : ZMod L × ZMod L → ℤ) : ℂ :=
   (∏ p ∈ C, (-1 : ℂ) ^ N p) *
-    Real.sinh (π * ∑ k ∈ univ.erase 0, (mode (fun p ↦ (N p : ℂ)) k * b k).re)
+    Real.sinh (π * ∑ k ∈ univ.erase 0, (SquareTorus.fourier (fun p ↦ (N p : ℂ)) k * b k).re)
 
 theorem loopCoeff_eq (r : ZMod L × ZMod L → ℝ) (C : Finset (ZMod L × ZMod L))
     (k : ZMod L × ZMod L) : loopCoeff r C k = r k * loopCoeff 1 C k := by
@@ -213,7 +218,7 @@ theorem loopCoeff_eq (r : ZMod L × ZMod L → ℝ) (C : Finset (ZMod L × ZMod 
 
 theorem re_mode_mul_loopCoeff (r : ZMod L × ZMod L → ℝ) (C : Finset (ZMod L × ZMod L))
     (k : ZMod L × ZMod L) (N : ZMod L × ZMod L → ℤ) :
-    (mode (fun p ↦ (N p : ℂ)) k * loopCoeff r C k).re = r k * loopForm C k N := by
+    (SquareTorus.fourier (fun p ↦ (N p : ℂ)) k * loopCoeff r C k).re = r k * loopForm C k N := by
   rw [loopCoeff_eq, mul_left_comm, re_ofReal_mul, loopForm]
 
 /-- The linear forms are bounded by the quadratic form. -/
@@ -254,7 +259,8 @@ theorem amp_formWeight (C : Finset (ZMod L × ZMod L)) (γ r : ZMod L × ZMod L 
     (N : ZeroSum (ZMod L × ZMod L)) : amp (formWeight C) (formParam γ r σ) N =
       amp modeWeight (fun k : Momentum L ↦ ((π * γ k : ℝ) : ℂ)) N *
         Real.exp (σ * (π * ∑ k ∈ univ.erase 0,
-          (mode (fun p ↦ ((N : ZMod L × ZMod L → ℤ) p : ℂ)) k * loopCoeff r C k).re)) := by
+          (SquareTorus.fourier (fun p ↦ ((N : ZMod L × ZMod L → ℤ) p : ℂ)) k * loopCoeff r C k).re))
+              := by
   simp only [re_mode_mul_loopCoeff]
   rw [← sum_modes fun k ↦ r k * loopForm C k N, amp, amp, ofReal_exp, ← Complex.exp_add,
     Fintype.sum_sum_type, neg_add]
@@ -286,7 +292,8 @@ theorem summable_weight_mul_exp {γ : ZMod L × ZMod L → ℝ} (h0 : ∀ k ≠ 
     {f : (ZMod L × ZMod L → ℤ) → ℂ} (hf : HasPolyGrowth f) :
     Summable fun N : ZeroSum (ZMod L × ZMod L) ↦ weight γ ε N * (f N *
       Real.exp (σ * (π * ∑ k ∈ univ.erase 0,
-        (mode (fun p ↦ ((N : ZMod L × ZMod L → ℤ) p : ℂ)) k * loopCoeff r C k).re))) := by
+        (SquareTorus.fourier (fun p ↦ ((N : ZMod L × ZMod L → ℤ) p : ℂ)) k * loopCoeff r C k).re)))
+            := by
   have h := (summable_norm_coeff (fun N ↦ sum_nonneg fun k _ ↦ modeWeight_nonneg k N)
     (fun _ ↦ summable_exp_modeWeight) (chargePhase_mul_isPolyBounded ε hf)
       (isAdmissible_formWeight C h0 r σ)).of_norm
@@ -303,14 +310,17 @@ theorem hasDerivAt_tsum_weight_exp {γ r : ℝ → ZMod L × ZMod L → ℝ}
     (hf : HasPolyGrowth f) :
     HasDerivAt (fun s ↦ ∑' N : ZeroSum (ZMod L × ZMod L), weight (γ s) ε N * (f N *
         Real.exp (σ * (π * ∑ k ∈ univ.erase 0,
-          (mode (fun p ↦ ((N : ZMod L × ZMod L → ℤ) p : ℂ)) k * loopCoeff (r s) C k).re))))
+          (SquareTorus.fourier (fun p ↦ ((N : ZMod L × ZMod L → ℤ) p : ℂ)) k * loopCoeff (r s) C
+              k).re))))
       (-π * ∑ k ∈ univ.erase 0, γ' k * ∑' N : ZeroSum (ZMod L × ZMod L), weight (γ t) ε N *
-          (f N * ((‖mode (fun p ↦ ((N : ZMod L × ZMod L → ℤ) p : ℂ)) k‖ ^ 2 : ℝ) : ℂ) *
+          (f N * ((‖SquareTorus.fourier (fun p ↦ ((N : ZMod L × ZMod L → ℤ) p : ℂ)) k‖ ^ 2 : ℝ) : ℂ)
+              *
             Real.exp (σ * (π * ∑ k ∈ univ.erase 0,
-              (mode (fun p ↦ ((N : ZMod L × ZMod L → ℤ) p : ℂ)) k * loopCoeff (r t) C k).re))) +
+              (SquareTorus.fourier (fun p ↦ ((N : ZMod L × ZMod L → ℤ) p : ℂ)) k * loopCoeff (r t) C
+                  k).re))) +
         π * ∑ k ∈ univ.erase 0, r' k * ∑' N : ZeroSum (ZMod L × ZMod L), weight (γ t) ε N *
           (f N * loopForm C k N * (σ * Real.exp (σ * (π * ∑ k ∈ univ.erase 0,
-            (mode (fun p ↦ ((N : ZMod L × ZMod L → ℤ) p : ℂ)) k *
+            (SquareTorus.fourier (fun p ↦ ((N : ZMod L × ZMod L → ℤ) p : ℂ)) k *
               loopCoeff (r t) C k).re))))) t := by
   have h := hasDerivAt_tsum (fun N ↦ sum_nonneg fun k _ ↦ modeWeight_nonneg k N)
     (fun _ ↦ summable_exp_modeWeight) (w := formWeight C) (by
@@ -361,7 +371,8 @@ theorem tsum_weight_mul_signCosh {γ : ZMod L × ZMod L → ℝ} (h0 : ∀ k ≠
       ∑ σ ∈ ({1, -1} : Finset ℝ), 1 / 2 * ∑' N : ZeroSum (ZMod L × ZMod L), weight γ ε N *
         ((∏ p ∈ C, (-1 : ℂ) ^ (N : ZMod L × ZMod L → ℤ) p) * f N *
           Real.exp (σ * (π * ∑ k ∈ univ.erase 0,
-            (mode (fun p ↦ ((N : ZMod L × ZMod L → ℤ) p : ℂ)) k * loopCoeff r C k).re))) := by
+            (SquareTorus.fourier (fun p ↦ ((N : ZMod L × ZMod L → ℤ) p : ℂ)) k * loopCoeff r C
+                k).re))) := by
   have h := fun σ ↦ summable_weight_mul_exp h0 ε r C σ (hasPolyGrowth_sign_mul C hf)
   rw [sum_pair (by norm_num), ← mul_add, ← (h 1).tsum_add (h (-1)), ← tsum_mul_left]
   refine tsum_congr fun N ↦ ?_
@@ -376,13 +387,14 @@ theorem tsum_weight_mul_signSinh {γ : ZMod L × ZMod L → ℝ} (h0 : ∀ k ≠
       ∑ σ ∈ ({1, -1} : Finset ℝ), 1 / 2 * ∑' N : ZeroSum (ZMod L × ZMod L), weight γ ε N *
         ((∏ p ∈ C, (-1 : ℂ) ^ (N : ZMod L × ZMod L → ℤ) p) * f N *
           (σ * Real.exp (σ * (π * ∑ k ∈ univ.erase 0,
-            (mode (fun p ↦ ((N : ZMod L × ZMod L → ℤ) p : ℂ)) k * loopCoeff r C k).re)))) := by
+            (SquareTorus.fourier (fun p ↦ ((N : ZMod L × ZMod L → ℤ) p : ℂ)) k * loopCoeff r C
+                k).re)))) := by
   have h := fun σ : ℝ ↦ ((summable_weight_mul_exp h0 ε r C σ
     (hasPolyGrowth_sign_mul C hf)).mul_left (σ : ℂ)).congr
       (g := fun N : ZeroSum (ZMod L × ZMod L) ↦ weight γ ε N *
         ((∏ p ∈ C, (-1 : ℂ) ^ (N : ZMod L × ZMod L → ℤ) p) * f N *
           (σ * Real.exp (σ * (π * ∑ k ∈ univ.erase 0,
-            (mode (fun p ↦ ((N : ZMod L × ZMod L → ℤ) p : ℂ)) k *
+            (SquareTorus.fourier (fun p ↦ ((N : ZMod L × ZMod L → ℤ) p : ℂ)) k *
               loopCoeff r C k).re))))) fun N ↦ by
       ring
   rw [sum_pair (by norm_num), ← mul_add, ← (h 1).tsum_add (h (-1)), ← tsum_mul_left]
@@ -410,7 +422,7 @@ theorem hasDerivAt_tsum_weight_signCosh {γ r : ℝ → ZMod L × ZMod L → ℝ
         weight (γ s) ε N * signCosh C (loopCoeff (r s) C) N)
       (-π * ∑ k ∈ univ.erase 0, γ' k * ∑' N : ZeroSum (ZMod L × ZMod L), weight (γ t) ε N *
           (signCosh C (loopCoeff (r t) C) N *
-            ((‖mode (fun p ↦ ((N : ZMod L × ZMod L → ℤ) p : ℂ)) k‖ ^ 2 : ℝ) : ℂ)) +
+            ((‖SquareTorus.fourier (fun p ↦ ((N : ZMod L × ZMod L → ℤ) p : ℂ)) k‖ ^ 2 : ℝ) : ℂ)) +
         π * ∑ k ∈ univ.erase 0, r' k * ∑' N : ZeroSum (ZMod L × ZMod L), weight (γ t) ε N *
           (signSinh C (loopCoeff (r t) C) N * loopForm C k N)) t := by
   have h1 := HasDerivAt.fun_sum (u := ({1, -1} : Finset ℝ)) fun σ _ ↦
@@ -456,9 +468,10 @@ theorem hasDerivAt_electricMean_signCosh {γ r : ℝ → ZMod L × ZMod L → �
     HasDerivAt (fun s ↦ electricMean (γ s) ε (signCosh C (loopCoeff (r s) C)))
       (-π * ∑ k ∈ univ.erase 0, γ' k *
           (electricMean (γ t) ε (fun N ↦ signCosh C (loopCoeff (r t) C) N *
-              ((‖mode (fun p ↦ (N p : ℂ)) k‖ ^ 2 : ℝ) : ℂ)) -
+              ((‖SquareTorus.fourier (fun p ↦ (N p : ℂ)) k‖ ^ 2 : ℝ) : ℂ)) -
             electricMean (γ t) ε (signCosh C (loopCoeff (r t) C)) *
-              electricMean (γ t) ε fun N ↦ ((‖mode (fun p ↦ (N p : ℂ)) k‖ ^ 2 : ℝ) : ℂ)) +
+              electricMean (γ t) ε fun N ↦ ((‖SquareTorus.fourier (fun p ↦ (N p : ℂ)) k‖ ^ 2 : ℝ) :
+                  ℂ)) +
         π * ∑ k ∈ univ.erase 0, r' k * electricMean (γ t) ε fun N ↦
           signSinh C (loopCoeff (r t) C) N * loopForm C k N) t := by
   have h1 := hasDerivAt_tsum_weight_signCosh h0 hd hr ε C
@@ -474,7 +487,7 @@ theorem hasDerivAt_electricMean_signCosh {γ r : ℝ → ZMod L × ZMod L → �
 /-- The squared modes of `M - ε`. -/
 def dualModeWeight (ε : ZMod L × ZMod L → ℝ) (k : Momentum L) (M : Based (0 : ZMod L × ZMod L)) :
     ℝ :=
-  ‖mode (fun p ↦ ((M : ZMod L × ZMod L → ℤ) p : ℂ) - ε p) k‖ ^ 2
+  ‖SquareTorus.fourier (fun p ↦ ((M : ZMod L × ZMod L → ℤ) p : ℂ) - ε p) k‖ ^ 2
 
 theorem dualModeWeight_nonneg (ε : ZMod L × ZMod L → ℝ) (k : Momentum L)
     (M : Based (0 : ZMod L × ZMod L)) : 0 ≤ dualModeWeight ε k M :=
@@ -483,7 +496,8 @@ theorem dualModeWeight_nonneg (ε : ZMod L × ZMod L → ℝ) (k : Momentum L)
 theorem dualWeight_eq_exp (γ ε : ZMod L × ZMod L → ℝ) (M : Based (0 : ZMod L × ZMod L)) :
     dualWeight γ ε M = Real.exp (-∑ k : Momentum L, π / γ k * dualModeWeight ε k M) := by
   rw [dualWeight, ← sum_modes (fun k ↦
-    ‖mode (fun p ↦ ((M : ZMod L × ZMod L → ℤ) p : ℂ) - ε p) k‖ ^ 2 / γ k), neg_mul, mul_sum]
+    ‖SquareTorus.fourier (fun p ↦ ((M : ZMod L × ZMod L → ℤ) p : ℂ) - ε p) k‖ ^ 2 / γ k), neg_mul,
+        mul_sum]
   congr 2
   exact sum_congr rfl fun k _ ↦ by rw [dualModeWeight]; ring
 
@@ -529,7 +543,8 @@ theorem hasDerivAt_tsum_dualWeight {γ : ℝ → ZMod L × ZMod L → ℝ} {γ' 
     HasDerivAt (fun s ↦ ∑' M : Based (0 : ZMod L × ZMod L), dualWeight (γ s) ε M * f M)
       (π * ∑ k ∈ univ.erase 0, γ' k / γ t k ^ 2 *
         ∑' M : Based (0 : ZMod L × ZMod L), dualWeight (γ t) ε M *
-          (f M * ‖mode (fun p ↦ ((M : ZMod L × ZMod L → ℤ) p : ℂ) - ε p) k‖ ^ 2)) t := by
+          (f M * ‖SquareTorus.fourier (fun p ↦ ((M : ZMod L × ZMod L → ℤ) p : ℂ) - ε p) k‖ ^ 2)) t
+              := by
   have h := hasDerivAt_tsum (fun M ↦ sum_nonneg fun k _ ↦ dualModeWeight_nonneg ε k M)
     (fun _ ↦ summable_exp_dualModeWeight ε) (dualModeWeight_isPolyBounded ε) hf
     (y := fun s (k : Momentum L) ↦ ((π / γ s k : ℝ) : ℂ))
@@ -542,13 +557,15 @@ theorem hasDerivAt_tsum_dualWeight {γ : ℝ → ZMod L × ZMod L → ℝ} {γ' 
     congr 1
     rw [← sum_modes (fun k ↦ γ' k / γ t k ^ 2 * ∑' M : Based (0 : ZMod L × ZMod L),
       dualWeight (γ t) ε M *
-        (f M * ‖mode (fun p ↦ ((M : ZMod L × ZMod L → ℤ) p : ℂ) - ε p) k‖ ^ 2)), mul_sum,
+        (f M * ‖SquareTorus.fourier (fun p ↦ ((M : ZMod L × ZMod L → ℤ) p : ℂ) - ε p) k‖ ^ 2)),
+            mul_sum,
       ofReal_sum, ← sum_neg_distrib]
     refine sum_congr rfl fun k _ ↦ ?_
     have h1 : ∑' M : Based (0 : ZMod L × ZMod L), (f M : ℂ) * dualModeWeight ε k M *
         amp (dualModeWeight ε) (fun k : Momentum L ↦ ((π / γ t k : ℝ) : ℂ)) M =
         ((∑' M : Based (0 : ZMod L × ZMod L), dualWeight (γ t) ε M *
-          (f M * ‖mode (fun p ↦ ((M : ZMod L × ZMod L → ℤ) p : ℂ) - ε p) k‖ ^ 2) : ℝ) : ℂ) := by
+          (f M * ‖SquareTorus.fourier (fun p ↦ ((M : ZMod L × ZMod L → ℤ) p : ℂ) - ε p) k‖ ^ 2) : ℝ)
+              : ℂ) := by
       rw [ofReal_tsum]
       refine tsum_congr fun M ↦ ?_
       rw [← dualWeight_eq_amp, dualModeWeight]
@@ -573,9 +590,9 @@ theorem hasDerivAt_dualMean {γ : ℝ → ZMod L × ZMod L → ℝ} {γ' : ZMod 
       fun M : Based (0 : ZMod L × ZMod L) ↦ (f M : ℂ)) :
     HasDerivAt (fun s ↦ dualMean (γ s) ε f)
       (π * ∑ k ∈ univ.erase 0, γ' k / γ t k ^ 2 *
-        (dualMean (γ t) ε (fun M ↦ f M * ‖mode (fun p ↦ (M p : ℂ) - ε p) k‖ ^ 2) -
+        (dualMean (γ t) ε (fun M ↦ f M * ‖SquareTorus.fourier (fun p ↦ (M p : ℂ) - ε p) k‖ ^ 2) -
           dualMean (γ t) ε f *
-            dualMean (γ t) ε fun M ↦ ‖mode (fun p ↦ (M p : ℂ) - ε p) k‖ ^ 2)) t := by
+            dualMean (γ t) ε fun M ↦ ‖SquareTorus.fourier (fun p ↦ (M p : ℂ) - ε p) k‖ ^ 2)) t := by
   have h1 := hasDerivAt_tsum_dualWeight h0 hd ε hf
   have h2 := hasDerivAt_tsum_dualWeight h0 hd ε (f := fun _ ↦ 1)
     (isPolyBounded_of_norm_le (C := 1) fun _ ↦ by simp)

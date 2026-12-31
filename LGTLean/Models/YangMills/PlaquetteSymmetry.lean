@@ -26,11 +26,11 @@ variable {L D : ℕ}
 
 open Filter
 
-variable {Q : Type*} {dir : Q → Directions D} {ρ : Equiv.Perm (Fin D) → Equiv.Perm Q}
+variable {Q : Type*} {dir : Q → Plane D} {ρ : Equiv.Perm (Fin D) → Equiv.Perm Q}
   {τ : Fin D → Equiv.Perm Q} {rev : Equiv.Perm Q}
 
 /-- Action of the point group on a hopping matrix. -/
-structure IsSymmetricHopping (dir : Q → Directions D) (ρ : Equiv.Perm (Fin D) → Equiv.Perm Q)
+structure IsSymmetricHopping (dir : Q → Plane D) (ρ : Equiv.Perm (Fin D) → Equiv.Perm Q)
     (τ : Fin D → Equiv.Perm Q) (rev : Equiv.Perm Q)
     (t : Matrix ((Fin D → ZMod L) × Q) ((Fin D → ZMod L) × Q) ℂ) : Prop where
   axes : ∀ σ x p y q, t (axisSites L σ x, ρ σ p) (axisSites L σ y, ρ σ q) = t (x, p) (y, q)
@@ -39,7 +39,7 @@ structure IsSymmetricHopping (dir : Q → Directions D) (ρ : Equiv.Perm (Fin D)
   reverse : ∀ x p y q, t (x, rev p) (y, rev q) = t (x, p) (y, q)
 
 /-- Reversal of an oriented internal state. -/
-def reversePair (D : ℕ) : Equiv.Perm (Directions D × Bool) :=
+def reversePair (D : ℕ) : Equiv.Perm (Plane D × Bool) :=
   (Equiv.refl _).prodCongr Equiv.boolNot
 
 section Oriented
@@ -71,7 +71,7 @@ theorem IsLinkBasis.IsCovariantBand.oriented_symmetric {β : ℂ}
 end Oriented
 
 /-- Explicit changes of basis for the generators of the point group. -/
-structure IsSymmetricSymbol (dir : Q → Directions D) (ρ : Equiv.Perm (Fin D) → Equiv.Perm Q)
+structure IsSymmetricSymbol (dir : Q → Plane D) (ρ : Equiv.Perm (Fin D) → Equiv.Perm Q)
     (τ : Fin D → Equiv.Perm Q) (rev : Equiv.Perm Q)
     (N : (Fin D → ℂ) → Matrix Q Q ℂ) : Prop where
   axes : ∀ σ (x : Fin D → ℝ), IsBlochIntertwiner (N fun μ ↦ x μ)

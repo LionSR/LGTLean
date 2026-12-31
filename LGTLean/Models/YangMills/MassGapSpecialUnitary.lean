@@ -82,7 +82,7 @@ theorem minMaxValue_physical_zero_eq_specialUnitary [Nontrivial n] (hT : IsColou
         (system Λ (noMatter V (specialUnitaryHom n))).physical 0 =
       vacuumEnergy Λ T μ a plaq β :=
   minMaxValue_physical_zero_eq_of_hasLinkGap continuous_specialUnitaryHom
-    specialUnitaryHom_mem_unitaryGroup Λ μ hT (hasLinkGap_specialUnitary hT) hs
+    specialUnitaryHom_mem Λ μ hT (hasLinkGap_specialUnitary hT) hs
 
 /-- **The mass gap of `SU(N)` at strong coupling** on a finite lattice that has a closed path
 without a repeated link: the second min–max value on the gauge-invariant states is at least
@@ -96,7 +96,7 @@ theorem add_girth_le_minMaxValue_specialUnitary [Nontrivial n] (hT : IsColourBas
         (system Λ (noMatter V (specialUnitaryHom n))).physical 1 := by
   obtain ⟨z, -, ζ, hζ, -, hzζ⟩ := exists_mem_center_specialUnitaryGroup n
   exact add_girth_le_minMaxValue_of_hasLinkGap continuous_specialUnitaryHom
-    specialUnitaryHom_mem_unitaryGroup Λ μ hT (hasLinkGap_specialUnitary hT)
+    specialUnitaryHom_mem Λ μ hT (hasLinkGap_specialUnitary hT)
     hT.sum_mul_self_eq_fundamentalCasimir ⟨z, ne_one_of_eq_smul hζ hzζ⟩ hs p hp h0
 
 /-- **The energy of static charges of `SU(N)` at strong coupling**, for matter in arbitrary
@@ -112,7 +112,7 @@ theorem add_mul_le_groundEnergy_static_specialUnitary [Nontrivial n] (hT : IsCol
     vacuumEnergy Λ T μ a plaq β + linkGap Δ v k d * R ≤
       groundEnergy Λ matter bM μ (couplingHamiltonian Λ matter T a β plaq) :=
   add_mul_le_groundEnergy_static_of_hasLinkGap continuous_specialUnitaryHom
-    specialUnitaryHom_mem_unitaryGroup Λ μ hT (hasLinkGap_specialUnitary hT) hs
+    specialUnitaryHom_mem Λ μ hT (hasLinkGap_specialUnitary hT) hs
     matter bM hR hne
 
 /-- **Confinement of a quark and an antiquark at strong coupling**: if every path from `x` to
@@ -126,7 +126,7 @@ theorem add_dist_le_groundEnergy_quarkPair [Nontrivial n] (hT : IsColourBasis T)
         (couplingHamiltonian Λ (quarkPair (specialUnitaryHom n) x y) T a β plaq) := by
   obtain ⟨z, hz, ζ, hζ, -, hzζ⟩ := exists_mem_center_specialUnitaryGroup n
   exact add_dist_le_groundEnergy_quarkPair_of_hasLinkGap continuous_specialUnitaryHom
-    specialUnitaryHom_mem_unitaryGroup Λ μ hT (hasLinkGap_specialUnitary hT) hz hζ hzζ hs hxy p hR
+    specialUnitaryHom_mem Λ μ hT (hasLinkGap_specialUnitary hT) hz hζ hzζ hs hxy p hR
 
 end Coupling
 

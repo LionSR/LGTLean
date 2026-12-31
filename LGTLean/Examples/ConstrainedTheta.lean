@@ -10,6 +10,7 @@ import Mathlib.Analysis.SpecialFunctions.Gaussian.PoissonSummation
 import Mathlib.MeasureTheory.Integral.Bochner.SumMeasure
 import Mathlib.MeasureTheory.Integral.Pi
 import Mathlib.NumberTheory.ModularForms.JacobiTheta.TwoVariable
+import LGTLean.Net.ZeroSumLattice
 
 /-!
 # Poisson summation on the integer vectors of sum zero
@@ -55,6 +56,8 @@ open Complex MeasureTheory Finset
 open scoped Real
 
 noncomputable section
+
+open ManyBody.GaussianSum (ZeroSum)
 
 namespace LGT
 
@@ -145,10 +148,6 @@ def high (v : J → P → ℝ) (γ : J → ℝ) (ε : P → ℂ) (N : P → ℤ)
 ones. Source: arXiv:2006.10038v2, lines 275–278. -/
 def low (v : J → P → ℝ) (γ : J → ℝ) (ε : P → ℂ) (M : P → ℤ) : ℂ :=
   cexp (-π * ∑ j, dot (v j) (fun p ↦ (M p : ℂ) - ε p) ^ 2 / γ j)
-
-/-- The integer vectors of sum zero. -/
-abbrev ZeroSum (P : Type*) [Fintype P] : Type _ :=
-  {N : P → ℤ // ∑ p, N p = 0}
 
 /-- The representatives of the integer vectors modulo the constant ones: the vectors that vanish at
 the point `p₀`. -/

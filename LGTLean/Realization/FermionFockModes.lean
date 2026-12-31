@@ -156,11 +156,6 @@ def secondQHom : Matrix n n ℂ →* Module.End ℂ (Fock n) where
 theorem secondQHom_apply (M : Matrix n n ℂ) : secondQHom M = secondQ M :=
   rfl
 
-/-- The second quantization fixes the vacuum. -/
-@[simp]
-theorem secondQ_vacuum (M : Matrix n n ℂ) : secondQ M (1 : Fock n) = 1 := by
-  rw [secondQ_apply, map_one]
-
 /-- The matrix `M` is the identity on the modes `S`: its rows and columns in `S` are those of the
 identity. -/
 def IsOneOn (M : Matrix n n ℂ) (S : Set n) : Prop :=
@@ -302,7 +297,7 @@ theorem emptyProj_mem_evenModeAlgebra (S : Set n) : emptyProj S ∈ evenModeAlge
 /-- The vacuum has all modes empty. -/
 @[simp]
 theorem emptyProj_vacuum (S : Set n) : emptyProj S (1 : Fock n) = 1 :=
-  secondQ_vacuum _
+  secondQ_apply_one _
 
 /-- The projectors of two sets of modes multiply to that of the union. -/
 theorem emptyProj_mul_emptyProj (S T : Set n) :

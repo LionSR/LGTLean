@@ -5,6 +5,7 @@ Authors: LGTLean contributors
 -/
 import LGTLean.Net.SpectralFlow.Amplification
 import LGTLean.Net.SpectralFlow.Localization
+import QICLean.Analysis.FunctionalCalculus.ModularExpectation
 
 /-!
 # Correlation bounds under inverse transport
@@ -32,7 +33,7 @@ variable {n : Type*} [Fintype n] [DecidableEq n] {x : EuclideanSpace ℂ n}
 theorem norm_expect_le (hx : ‖x‖ = 1) (A : Matrix n n ℂ) : ‖expect x A‖ ≤ ‖A‖ := by
   refine (norm_inner_le_norm ..).trans ?_
   rw [hx, one_mul]
-  simpa only [hx, mul_one] using LGT.norm_toEuclideanLin_le A x
+  simpa only [hx, mul_one] using Entropy.norm_toEuclideanLin_le A x
 
 theorem norm_expect_sub_le (hx : ‖x‖ = 1) (A B : Matrix n n ℂ) :
     ‖expect x A - expect x B‖ ≤ ‖A - B‖ := by

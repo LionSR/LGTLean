@@ -67,9 +67,6 @@ theorem latticeRelabel_of_expansion [NeZero L] [Fintype Q] (o : κ) (z : ℂ)
   simp only [hf, map_sum, map_smul, hΦ, Finset.smul_sum, add_assoc]
   exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦ smul_comm _ _ _
 
-/-- A displacement has no corner offset, in contrast to the position `torusPoint`. -/
-def torusDisplacement (L : ℕ) (z : Fin D → ℤ) : Fin D → ZMod L := fun j ↦ z j
-
 theorem torusPoint_add (L : ℕ) (x z : Fin D → ℤ) :
     torusPoint L (x + z) = torusPoint L x + torusDisplacement L z := by
   ext j

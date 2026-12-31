@@ -158,7 +158,7 @@ theorem exists_dist1_sq : ∃ f : Space (specialUnitaryHom n),
   set h : n → n → Space (specialUnitaryHom n) := fun i j ↦
     coeff _ i j - algebraMap ℂ _ ((1 : Matrix n n ℂ) i j) with hh
   have hv : ∀ i j u, (h i j).val u = ((u : Matrix n n ℂ) - 1) i j := fun i j u ↦ rfl
-  refine ⟨∑ q : n × n, (1 : ℂ) • (conj specialUnitaryHom_mem_unitaryGroup (h q.1 q.2) * h q.1 q.2),
+  refine ⟨∑ q : n × n, (1 : ℂ) • (conj specialUnitaryHom_mem (h q.1 q.2) * h q.1 q.2),
     fun u ↦ ?_⟩
   rw [sum_smul_apply]
   have h1 : dist1 u ^ 2 = ∑ q : n × n, ‖((u : Matrix n n ℂ) - 1) q.1 q.2‖ ^ 2 := by
@@ -180,11 +180,11 @@ variable (ν) in
 /-- **The heat kernel of the electric energy of a link is a heat family**, for `SU(N)`, a Hermitian
 colour basis `T`, and an orthonormal basis `b` of eigenfunctions of `E²`, with eigenvalues `ev`. -/
 theorem isHeatFamily_heatDensity (hT : IsColourBasis T) (hTh : ∀ i, (T i).val.IsHermitian)
-    (hb : ∀ f f', haarInner ν continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup f f' =
+    (hb : ∀ f f', haarInner ν continuous_specialUnitaryHom specialUnitaryHom_mem f f' =
       basisInner b f f') (hev : ∀ k, casimir T (b k) = (ev k : ℂ) • b k) (hev0 : ∀ k, 0 ≤ ev k)
     (hfin : ∀ r, {k | ev k ≤ r}.Finite) : IsHeatFamily ν (heatDensity b hfin) := by
   obtain ⟨Z, hZ, hsumle⟩ := exists_sum_exp_casimir_le_pow ν continuous_specialUnitaryHom
-    specialUnitaryHom_mem_unitaryGroup hT
+    specialUnitaryHom_mem hT
   have hsum : ∀ s, 0 < s → Summable fun k ↦ Real.exp (-(s * ev k)) := fun s hs ↦
     summable_of_sum_le (fun _ ↦ (Real.exp_pos _).le) (hsumle hb hev hev0 hs)
   have hinj : Function.Injective (specialUnitaryHom n) := Subtype.val_injective

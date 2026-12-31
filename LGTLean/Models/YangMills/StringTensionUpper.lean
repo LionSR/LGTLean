@@ -511,7 +511,7 @@ theorem groundEnergy_quarkPair_le [Nonempty n] (hT : IsColourBasis T) {g2 : ℝ}
       groundEnergy Λ (noMatter V (specialUnitaryHom n)) (noMatterBasis V) μ
         (hamiltonian Λ hT g2 plaq) + g2 / 2 * fundamentalCasimir n * p.length :=
   groundEnergy_quarkPair_le_of_sum_mul_self Λ continuous_specialUnitaryHom
-    specialUnitaryHom_mem_unitaryGroup μ hT hT.sum_mul_self_eq_fundamentalCasimir hg plaq hxy p hp
+    specialUnitaryHom_mem μ hT hT.sum_mul_self_eq_fundamentalCasimir hg plaq hxy p hp
 
 end SpecialUnitary
 

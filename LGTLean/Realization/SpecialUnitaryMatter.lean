@@ -126,10 +126,13 @@ variable {N : ℕ} {V E M : Type*} (Λ : Lattice V E) [Fintype M] [DecidableEq M
 /-- **The operators of `SU(N)` lattice gauge theory with fermion multiplets** at the vertices
 `loc f`, on the tensor product of the wave functions of the links and the Fock space. -/
 def specialUnitaryFermionFields :
-    GaugeMatterFields (suRep (Fin N)) Λ (E × Bool) M
-      (Module.End ℂ (polynomialAlgebra (suRep (Fin N)) E ⊗[ℂ] FermionFock.Fock (Fin N × M))) :=
-  (specialUnitaryFields (n := Fin N) Λ).withMatter (fockFields (suRep (Fin N)) loc) (gaugeUnit Λ)
-    (FermionFock.matter (modeRep (suRep (Fin N)) loc)).charge (fun _ _ ↦ rfl) fun _ _ ↦ rfl
+    GaugeMatterFields (RepFunctions.specialUnitaryHom (Fin N)) Λ (E × Bool) M
+      (Module.End ℂ (polynomialAlgebra (RepFunctions.specialUnitaryHom (Fin N)) E ⊗[ℂ]
+          FermionFock.Fock (Fin N × M))) :=
+  (specialUnitaryFields (n := Fin N) Λ).withMatter (fockFields (RepFunctions.specialUnitaryHom (Fin
+      N)) loc) (gaugeUnit Λ)
+    (FermionFock.matter (modeRep (RepFunctions.specialUnitaryHom (Fin N)) loc)).charge (fun _ _ ↦
+        rfl) fun _ _ ↦ rfl
 
 /-- **The gauge-invariant operators of `SU(N)` lattice gauge theory with fermions**: on any
 lattice, finite or infinite, an operator that is a polynomial in the links, the electric fields
@@ -138,10 +141,12 @@ polynomial in the Wilson loops, the strings `ψ† K ψ` and the junctions of `N
 insertions of electric fields. -/
 theorem commute_gaugeUnit_fock_iff
     {X : Module.End ℂ
-      (polynomialAlgebra (suRep (Fin N)) E ⊗[ℂ] FermionFock.Fock (Fin N × M))}
+      (polynomialAlgebra (RepFunctions.specialUnitaryHom (Fin N)) E ⊗[ℂ] FermionFock.Fock (Fin N ×
+          M))}
     (hX : X ∈ (specialUnitaryFermionFields (N := N) Λ loc).fieldAlgebra) :
     (∀ k : V → specialUnitaryGroup (Fin N) ℂ, Commute (tensorUnit (gaugeUnit Λ k)
-        ((FermionFock.matter (modeRep (suRep (Fin N)) loc)).charge k) : Module.End ℂ _) X) ↔
+        ((FermionFock.matter (modeRep (RepFunctions.specialUnitaryHom (Fin N)) loc)).charge k) :
+            Module.End ℂ _) X) ↔
       X ∈ (specialUnitaryFermionFields (N := N) Λ loc).stringAlgebra := by
   rw [GaugeMatterFields.mem_stringAlgebra_iff _ continuous_subtypeVal
     (fun g ↦ (mem_specialUnitaryGroup_iff.mp g.property).2) (fun U hU ↦ ⟨⟨U, hU⟩, rfl⟩),

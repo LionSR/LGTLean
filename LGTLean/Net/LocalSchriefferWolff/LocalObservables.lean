@@ -89,7 +89,7 @@ theorem sum_norm_lie_le_card {𝔄 : LocalNet ℂ V A} {Ψ : Finset V → A} (h�
           exact hZ (mem_filter.mpr ⟨hZΛ, hd⟩)
         rw [Ring.lie_def, (𝔄.commute_of_disjoint hd (hΨ Z) hB).eq, sub_self, norm_zero]
     _ ≤ ∑ Z ∈ Λ.powerset with ¬Disjoint Z S₀, 2 * ‖B‖ * ‖Ψ Z‖ :=
-        sum_le_sum fun Z _ ↦ (norm_lie_le_two_mul _ _).trans_eq (by ring)
+        sum_le_sum fun Z _ ↦ (norm_lie_le _ _).trans_eq (by ring)
     _ ≤ ∑ x ∈ S₀, ∑ Z ∈ Λ.powerset with x ∈ Z, 2 * ‖B‖ * ‖Ψ Z‖ :=
         sum_not_disjoint_le_sum (fun Z ↦ by positivity) S₀
     _ ≤ ∑ x ∈ S₀, 2 * ‖B‖ * K := by

@@ -6,6 +6,7 @@ Authors: LGTLean contributors
 import LGTLean.Models.YangMills.GlueballGrid
 import LGTLean.Models.YangMills.GlueballInfiniteMatrix
 import LGTLean.Reduction.BlochSpeed
+import QICLean.Analysis.Order.WeylMonotonicity
 
 /-!
 # Ordered energy limits along torus momenta
@@ -37,27 +38,8 @@ variable {G : Type*} [Group G] {n : Type*} [Fintype n] [DecidableEq n] {D₀ : G
   {b : Module.Basis (Σ J, d J × d J) ℂ (Space D₀)} {C : ι → ℝ}
   {o : Σ J, d J × d J}
   {hb : IsLinkBasis μ hD hU T b (fun k ↦ C k.1) o c}
-  {Q : Type*} [Fintype Q] [DecidableEq Q] {dir : Q → Directions D} {ori : Q → Bool}
+  {Q : Type*} [Fintype Q] [DecidableEq Q] {dir : Q → Plane D} {ori : Q → Bool}
   {β : ℂ} {a θ K g K' : ℝ} {M : (Fin D → ℂ) → Matrix Q Q ℂ}
-
-private theorem tendsto_ordered_eigenvalues {I : Type*} {l : Filter I}
-    {A : I → Matrix Q Q ℂ} {B : Matrix Q Q ℂ} (hA : ∀ i, (A i).IsHermitian)
-    (hB : B.IsHermitian) (ht : Tendsto A l (𝓝 B)) (j : Fin (Fintype.card Q)) :
-    Tendsto (fun i ↦ (hA i).eigenvalues₀ j) l (𝓝 (hB.eigenvalues₀ j)) := by
-  let d (i : I) (x y : Q) := ‖A i x y - B x y‖
-  have hd (x y) : Tendsto (fun i ↦ d i x y) l (𝓝 0) :=
-    tendsto_iff_norm_sub_tendsto_zero.1 (tendsto_pi_nhds.1 (tendsto_pi_nhds.1 ht x) y)
-  have he : Tendsto (fun i ↦ Fintype.card Q * ∑ x, ∑ y, d i x y) l (𝓝 0) := by
-    simpa using (tendsto_finsetSum Finset.univ fun x _ ↦
-      tendsto_finsetSum Finset.univ fun y _ ↦ hd x y).const_mul (Fintype.card Q : ℝ)
-  refine tendsto_iff_norm_sub_tendsto_zero.2
-    (squeeze_zero (fun _ ↦ norm_nonneg _) (fun i ↦ ?_) he)
-  rw [Real.norm_eq_abs]
-  have hn (x) : 0 ≤ ∑ y, d i x y := Finset.sum_nonneg fun _ _ ↦ norm_nonneg _
-  refine abs_eigenvalues₀_sub_le (hA i) hB (Finset.sum_nonneg fun x _ ↦ hn x)
-    (fun x y ↦ ?_) j
-  exact (Finset.single_le_sum (f := d i x) (fun _ _ ↦ norm_nonneg _) (Finset.mem_univ y)).trans
-    (Finset.single_le_sum (f := fun x ↦ ∑ y, d i x y) (fun x _ ↦ hn x) (Finset.mem_univ x))
 
 /-- The levels above the vacuum converge, in order and with
 multiplicity, whenever the real torus momenta converge. -/
@@ -88,6 +70,7 @@ theorem IsLinkBasis.IsInfiniteBlochMatrix.tendsto_orderedLevels
   have he := Ultrafilter.eq_of_le hV
   subst V
   rw [hF.eq_eigenvalues₀ hA ha]
-  exact tendsto_ordered_eigenvalues (fun i ↦ (h i).isHermitian_excitation (k' i)) hA htA j
+  exact Matrix.IsHermitian.eigenvalues₀_tendsto (fun i ↦ (h i).isHermitian_excitation (k' i)) hA htA
+    j
 
 end LGT.YangMills

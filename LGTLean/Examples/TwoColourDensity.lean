@@ -399,7 +399,7 @@ theorem exists_abs_staggered_correlation_le_specialUnitary_two
     [μ.IsOpenPosMeasure] {ι : Type*} [Fintype ι] [DecidableEq ι]
     {T : ι → lieAlgebra (specialUnitaryHom (Fin 2))} (hT : IsColourBasis T) :
     ∃ (κ : Type) (b : Module.Basis κ ℂ (Space (specialUnitaryHom (Fin 2)))) (ev : κ → ℝ) (o : κ),
-      IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup T b ev o
+      IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem T b ev o
         (fundamentalCasimir (Fin 2)) ∧
       ∀ (L : ℕ) [NeZero L], Even L → ∀ {a β₀ t₀ : ℝ}, 0 < a → 0 < β₀ → 0 ≤ t₀ →
         (∀ {t : (Fin 1 → ZMod L) × Fin 1 → ℂ}
@@ -427,7 +427,7 @@ theorem exists_abs_staggered_correlation_le_specialUnitary_two
   have : Nontrivial (Fin 2) := Fin.nontrivial_iff_two_le.2 le_rfl
   have hC : 0 < fundamentalCasimir (Fin 2) := fundamentalCasimir_pos
   obtain ⟨κ, b, ev, o, f, hb, hf⟩ := exists_isLinkBasis_degree μ
-    continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup hT
+    continuous_specialUnitaryHom specialUnitaryHom_mem hT
     (hasLinkGap_specialUnitary hT)
   have hdet : ∀ g, (specialUnitaryHom (Fin 2) g).det = 1 := fun g ↦ g.property.2
   refine ⟨κ, b, ev, o, hb, fun L _ hL a β₀ t₀ ha hβ₀ ht₀ ↦ ⟨?_, ?_⟩⟩

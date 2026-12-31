@@ -90,20 +90,20 @@ theorem exists_glueball_parity [MeasurableSpace (specialUnitaryGroup (Fin 3) ℂ
     {T : κ → lieAlgebra (specialUnitaryHom (Fin 3))} (hT : IsColourBasis T) (D : ℕ) :
     ∃ (b : Module.Basis (Σ J, d J × d J) ℂ (Space (specialUnitaryHom (Fin 3)))) (C : ι → ℝ)
       (o : Σ J, d J × d J) (hb : IsLinkBasis μ continuous_specialUnitaryHom
-        specialUnitaryHom_mem_unitaryGroup T b (fun k ↦ C k.1) o (fundamentalCasimir (Fin 3))),
+        specialUnitaryHom_mem T b (fun k ↦ C k.1) o (fundamentalCasimir (Fin 3))),
       IsIrrepBasis R b ∧ ∃ x₀ K K' g : ℝ, 0 < x₀ ∧ 0 < K ∧ 0 < K' ∧ 0 < g ∧
-      ∀ {L : ℕ} [NeZero L] {β : Directions D → ℝ} {a θ : ℝ} {m : ℕ},
+      ∀ {L : ℕ} [NeZero L] {β : Plane D → ℝ} {a θ : ℝ} {m : ℕ},
         5 ≤ L → 0 < a → 0 < θ → θ ≤ x₀ * a → (∀ q, |β q| ≤ θ) →
-        m = Fintype.card ((Fin D → ZMod L) × Directions D × Bool) →
+        m = Fintype.card ((Fin D → ZMod L) × Plane D × Bool) →
         ∃ Cj : ConfigL2 ((Fin D → ZMod L) × Fin D) (Σ J, d J × d J) →L[ℂ]
             ConfigL2 ((Fin D → ZMod L) × Fin D) (Σ J, d J × d J),
           hb.IsFieldConjugation (Fin D → ZMod L) (specialUnitaryConj (Fin 3)) Cj ∧
         ∃ (Ψ : Fin (m + 1) → ConfigL2 ((Fin D → ZMod L) × Fin D) (Σ J, d J × d J))
           (E : Fin (m + 1) → ℝ)
-          (Φ : (Fin D → ZMod L) × Directions D × Bool →
+          (Φ : (Fin D → ZMod L) × Plane D × Bool →
             ConfigL2 ((Fin D → ZMod L) × Fin D) (Σ J, d J × d J))
-          (t : Matrix ((Fin D → ZMod L) × Directions D × Bool)
-            ((Fin D → ZMod L) × Directions D × Bool) ℂ) (lam : (Fin D → ZMod L) → ℂ)
+          (t : Matrix ((Fin D → ZMod L) × Plane D × Bool)
+            ((Fin D → ZMod L) × Plane D × Bool) ℂ) (lam : (Fin D → ZMod L) → ℂ)
           (Ψ' : PlaquetteIndex L D × Bool → ConfigL2 ((Fin D → ZMod L) × Fin D) (Σ J, d J × d J))
           (E' : PlaquetteIndex L D × Bool → ℝ),
           hb.IsCovariantBand Prod.fst Prod.snd (fun q ↦ (β q : ℂ)) a θ K g Ψ E Φ t lam ∧
@@ -123,11 +123,11 @@ theorem exists_glueball_parity [MeasurableSpace (specialUnitaryGroup (Fin 3) ℂ
   classical
   have := isOpenPosMeasure_of_mulLeftInvariant_of_compact (μ := μ)
   obtain ⟨b, C, l, o, hR, hb, hl⟩ := exists_isLinkBasis_irrep μ continuous_specialUnitaryHom
-    specialUnitaryHom_mem_unitaryGroup specialUnitaryHom_injective R hT
+    specialUnitaryHom_mem specialUnitaryHom_injective R hT
       (hasLinkGap_specialUnitary hT)
   obtain ⟨x₀, K, g, hx₀, hK, hg, H⟩ := exists_isCovariantBand_bool le_rfl hT hR hb hl D
-  have hN1 := one_le_plaquetteSum D (Fintype.card (Directions D))
-  set N := plaquetteSum D (Fintype.card (Directions D)) with hN
+  have hN1 := one_le_plaquetteSum D (Fintype.card (Plane D))
+  set N := plaquetteSum D (Fintype.card (Plane D)) with hN
   refine ⟨b, C, o, hb, hR, min x₀ (1 / (2 * K)), K, 2 * (K * N), g,
     by positivity, hK, by positivity,
     hg, ?_⟩
@@ -146,17 +146,17 @@ theorem exists_glueball_parity [MeasurableSpace (specialUnitaryGroup (Fin 3) ℂ
     surjective_specialUnitaryConj
   obtain ⟨Ψ, E, Φ, t, lam, h⟩ := H (β := fun q ↦ (β q : ℂ)) hL ha hθ hθx
     (fun q ↦ by rw [Complex.norm_real]; exact hβ q) hm
-  let f : PlaquetteIndex L D × Bool ≃ (Fin D → ZMod L) × Directions D × Bool :=
+  let f : PlaquetteIndex L D × Bool ≃ (Fin D → ZMod L) × Plane D × Bool :=
     Equiv.prodAssoc _ _ _
   -- the charge conjugation on the band
   have hsym : ∀ s : ℝ, _ := fun s ↦ hCj.isEnergySymmetry continuous_specialUnitaryConj
     surjective_specialUnitaryConj isDualHom_specialUnitaryConj hT a
       (β := fun p : PlaquetteIndex L D ↦ (s : ℂ) * β p.2)
       fun p ↦ by rw [star_mul', Complex.star_def, Complex.conj_ofReal, Complex.conj_ofReal]
-  have hloop := fun (i : (Fin D → ZMod L) × Directions D × Bool) w ↦
+  have hloop := fun (i : (Fin D → ZMod L) × Plane D × Bool) w ↦
     hCj.loopOperator continuous_specialUnitaryConj surjective_specialUnitaryConj
       isDualHom_specialUnitaryConj (i.1, i.2.1) i.2.2 w
-  let π : Equiv.Perm ((Fin D → ZMod L) × Directions D × Bool) :=
+  let π : Equiv.Perm ((Fin D → ZMod L) × Plane D × Bool) :=
     Equiv.prodCongr (Equiv.refl _) (Equiv.prodCongr (Equiv.refl _) Equiv.boolNot)
   obtain ⟨z, hz, hz0, hzΦ, hzt⟩ := h.symmetry Cj π
     (by simpa only [Complex.ofReal_one, one_mul] using hsym 1) hloop
@@ -202,7 +202,7 @@ theorem exists_glueball_parity [MeasurableSpace (specialUnitaryGroup (Fin 3) ℂ
     linarith [k1, k2]
   have h2 : ∀ x : Fin D → ZMod L, ∑ q : PlaquetteIndex L D, Real.exp (-(1 / 2 / 2 *
       ((hypercubicNeighbours L D).dist x q.1 : ℝ))) ≤ N := fun x ↦
-    sum_exp_dist_plaquette_le (Q := Directions D) x
+    sum_exp_dist_plaquette_le (Q := Plane D) x
   obtain ⟨Ψ', E', h3, h4, h5, h6, h7⟩ := exists_parity_eigenstates (Φ := Φ ∘ f)
     (t := t.submatrix f f) (d := fun x : (Fin D → ZMod L) × Fin D → Σ J, d J × d J ↦
       ∑ e, a * C (x e).1) (B := ∑ p : PlaquetteIndex L D,

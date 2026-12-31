@@ -18,6 +18,7 @@ The two-copy inequality gives a lower bound independent of the electric
 data, namely the cost in the neutral, untwisted model.
 -/
 
+open LGT.GroupElement (sgn)
 open Matrix Finset ManyBody
 
 noncomputable section
@@ -72,10 +73,10 @@ theorem exists_isParityMaximum (J : 𝕁) (a b : ℝ) (ε : ℤˣ) :
   obtain ⟨f, hf, hn⟩ : ∃ f, P f ∧ f ≠ 0 := by
     rcases Int.units_eq_one_or ε with rfl | rfl
     · exact ⟨fun _ ↦ 1, fun _ ↦ by simp, fun h ↦ one_ne_zero (congrFun h 1)⟩
-    · refine ⟨fun U ↦ signR (U 0), fun U ↦ ?_, fun h ↦ ?_⟩
-      · have ht : signR (flipAll U 0) = -signR (U 0) := signR_ofAdd_mul _
+    · refine ⟨fun U ↦ sgn (U 0), fun U ↦ ?_, fun h ↦ ?_⟩
+      · have ht : sgn (flipAll U 0) = -sgn (U 0) := signR_ofAdd_mul _
         simpa using ht
-      · have he : signR ((1 : 𝕌) 0) = 0 := congrFun h 1
+      · have he : sgn ((1 : 𝕌) 0) = 0 := congrFun h 1
         rcases signR_eq ((1 : 𝕌) 0) with h | h <;> linarith
   obtain ⟨v, g, hg, hg0, he, hu⟩ := exists_max_on (isHermitian_twistedMatrix J a b) hp hf hn
   exact ⟨v, ⟨g, hg0, hg, he⟩, hu⟩
@@ -167,7 +168,7 @@ theorem IsParityMaximum.sub_le_two_mul {J : 𝕁} {u v : ℝ} (hb : 0 ≤ b)
     (hu : IsParityMaximum J a b 1 u) (hv : IsParityMaximum J a b (-1) v) :
     u - v ≤ 2 * b := by
   obtain ⟨f, hn, hp, he⟩ := hu.1
-  let S (U : 𝕌) := signR (U 0)
+  let S (U : 𝕌) := sgn (U 0)
   let g (U : 𝕌) := S U * f U
   have ho : ∀ U, g (flipAll U) = (((-1 : ℤˣ) : ℤ) : ℝ) * g U := by
     intro U

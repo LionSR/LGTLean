@@ -108,7 +108,7 @@ private theorem ChargeTerms.exists_violation (h : ChargeTerms b D T c ω r f s r
   have hAm := isMultiplication_extendL2 hAd hAb
   refine ⟨extendL2 b A, fun a ha ↦ h.isAwayFrom_of_diagonal hAd hAb fun k j hj ↦ by
     simp only [hw, hq a ha k j hj], norm_extendL2_le zero_le_one hAb, fun y ↦ ?_⟩
-  rw [hAm.inner_eq_tsum, ← (hasSum_norm_sq _).tsum_eq]
+  rw [hAm.inner_eq_tsum, ← (LGT.FluxTail.hasSum_norm_sq _).tsum_eq]
   congr 1
   refine tsum_congr fun j ↦ ?_
   rw [lp.coeFn_sub, Pi.sub_apply, starProjection_cutoffSpace_apply]

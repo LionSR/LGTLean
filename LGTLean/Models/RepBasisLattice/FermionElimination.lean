@@ -32,9 +32,7 @@ the representation on the link (`LGT.RepBasisLattice.exists_eliminationSetup_P_e
 * `LGT.RepBasisLattice.system` — the gauge system with links in the representation basis and the
   matter `m` at every vertex.
 * `LGT.RepBasisLattice.eliminationSetup` — its fermion elimination.
-* `LGT.RepBasisLattice.unitaryRep`, `LGT.RepBasisLattice.specialUnitaryRep`,
-  `LGT.RepBasisLattice.specialUnitaryNegOne` — the fundamental representations of `U(N)` and of
-  `SU(2N)`, and the central element `-1` of `SU(2N)`.
+* `LGT.RepBasisLattice.specialUnitaryNegOne` — the central element `-1` of `SU(2N)`.
 
 ## Main results
 
@@ -200,21 +198,11 @@ theorem eliminationSetup_vacuum_ne_zero [Module.Free ℂ MM] [Nontrivial MM]
 
 section Unitary
 
-variable (n) in
-/-- The fundamental representation of `U(N)`, for `N` the cardinality of `n`. -/
-abbrev unitaryRep : Matrix.unitaryGroup n ℂ →* Matrix n n ℂ :=
-  (Matrix.unitaryGroup n ℂ).subtype
-
-theorem unitaryRep_neg_one : unitaryRep n (-1) = -1 :=
+theorem unitaryRep_neg_one : RepFunctions.unitaryHom n (-1) = -1 :=
   rfl
 
 theorem neg_one_mul_neg_one_unitaryGroup : (-1 : Matrix.unitaryGroup n ℂ) * -1 = 1 := by
   rw [neg_one_mul, neg_neg]
-
-variable (n) in
-/-- The fundamental representation of `SU(N)`, for `N` the cardinality of `n`. -/
-abbrev specialUnitaryRep : Matrix.specialUnitaryGroup n ℂ →* Matrix n n ℂ :=
-  (Matrix.specialUnitaryGroup n ℂ).subtype
 
 /-- **The central element `-1` of `SU(2N)`**: `det(-1) = (-1)^{2N} = 1`. Source:
 arXiv:1805.05347, lines 477–499. -/
@@ -223,7 +211,7 @@ def specialUnitaryNegOne (h : Even (Fintype.card n)) : Matrix.specialUnitaryGrou
     ⟨Matrix.mem_unitaryGroup_iff.2 (by simp), by rw [Matrix.det_neg, h.neg_one_pow]; simp⟩⟩
 
 theorem specialUnitaryRep_specialUnitaryNegOne (h : Even (Fintype.card n)) :
-    specialUnitaryRep n (specialUnitaryNegOne h) = -1 :=
+    RepFunctions.specialUnitaryHom n (specialUnitaryNegOne h) = -1 :=
   rfl
 
 theorem specialUnitaryNegOne_mem_center (h : Even (Fintype.card n)) :
@@ -248,8 +236,9 @@ With `LGT.RepBasisLattice.unitaryRep_neg_one`, `LGT.RepBasisLattice.globalConj_f
 applies. Source: arXiv:1805.05347, lines 471–476. -/
 theorem exists_eliminationSetup_P_eq_electric_unitary
     {DJ : ∀ J, Matrix.unitaryGroup n ℂ →* Matrix (d J) (d J) ℂ}
-    [∀ J, (mulVecRepresentation (DJ J)).IsIrreducible] (C : Coupling DJ (unitaryRep n))
-    (m : Matter (unitaryRep n) (Module.End ℂ MM)) (hτ : m.IsJWString τ) (O : LinkOrder Λ) :
+    [∀ J, (mulVecRepresentation (DJ J)).IsIrreducible] (C : Coupling DJ (RepFunctions.unitaryHom n))
+    (m : Matter (RepFunctions.unitaryHom n) (Module.End ℂ MM)) (hτ : m.IsJWString τ) (O : LinkOrder
+        Λ) :
     ∃ ε : ι → ℂ, (∀ J, DJ J (-1) = ε J • 1) ∧
       ∀ ℓ, (eliminationSetup C m hτ Λ O neg_one_mul_neg_one_unitaryGroup).P ℓ =
         physEmb _ V E ((system C m Λ).linkEmb ℓ (electric ε)) :=
@@ -263,8 +252,9 @@ link. With `LGT.RepBasisLattice.specialUnitaryRep_specialUnitaryNegOne`,
 lines 477–499. -/
 theorem exists_eliminationSetup_P_eq_electric_specialUnitary (h : Even (Fintype.card n))
     {DJ : ∀ J, Matrix.specialUnitaryGroup n ℂ →* Matrix (d J) (d J) ℂ}
-    [∀ J, (mulVecRepresentation (DJ J)).IsIrreducible] (C : Coupling DJ (specialUnitaryRep n))
-    (m : Matter (specialUnitaryRep n) (Module.End ℂ MM)) (hτ : m.IsJWString τ)
+    [∀ J, (mulVecRepresentation (DJ J)).IsIrreducible] (C : Coupling DJ
+        (RepFunctions.specialUnitaryHom n))
+    (m : Matter (RepFunctions.specialUnitaryHom n) (Module.End ℂ MM)) (hτ : m.IsJWString τ)
     (O : LinkOrder Λ) :
     ∃ ε : ι → ℂ, (∀ J, DJ J (specialUnitaryNegOne h) = ε J • 1) ∧
       ∀ ℓ, (eliminationSetup C m hτ Λ O (specialUnitaryNegOne_mul_self h)).P ℓ =

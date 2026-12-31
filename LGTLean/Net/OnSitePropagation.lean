@@ -5,6 +5,7 @@ Authors: LGTLean contributors
 -/
 import LGTLean.Net.ProductFormula.Order
 import QICLean.Analysis.Calculus.Volterra
+import LGTLean.Net.SchriefferWolff.AdjointSeries
 
 /-!
 # Propagation of a local observable, with on-site terms of any size
@@ -66,11 +67,6 @@ section CommutatorSup
 
 variable {S : Set 𝔸} {c : ℝ}
 
-theorem norm_lie_le_two_mul (B z : 𝔸) : ‖⁅B, z⁆‖ ≤ 2 * ‖B‖ * ‖z‖ := by
-  rw [Ring.lie_def]
-  refine (norm_sub_le _ _).trans ((add_le_add (norm_mul_le _ _) (norm_mul_le _ _)).trans_eq ?_)
-  ring
-
 private theorem sum_lie_right {ι : Type*} (t : Finset ι) (f : ι → 𝔸) (z : 𝔸) :
     ⁅∑ i ∈ t, f i, z⁆ = ∑ i ∈ t, ⁅f i, z⁆ := by
   simp only [Ring.lie_def, Finset.sum_mul, Finset.mul_sum, Finset.sum_sub_distrib]
@@ -82,14 +78,14 @@ theorem norm_lie_le_commutatorSup (hS : ∀ B ∈ S, ‖B‖ ≤ c) {B : 𝔸} (
     ‖⁅B, z⁆‖ ≤ commutatorSup S z :=
   le_ciSup (f := fun B : S ↦ ‖⁅(B : 𝔸), z⁆‖) ⟨2 * c * ‖z‖, by
     rintro _ ⟨B, rfl⟩
-    exact (norm_lie_le_two_mul _ _).trans (by have := hS B B.property; gcongr)⟩ ⟨B, hB⟩
+    exact (norm_lie_le _ _).trans (by have := hS B B.property; gcongr)⟩ ⟨B, hB⟩
 
 theorem commutatorSup_le {z : 𝔸} {C : ℝ} (hC : 0 ≤ C) (h : ∀ B ∈ S, ‖⁅B, z⁆‖ ≤ C) :
     commutatorSup S z ≤ C := Real.iSup_le (fun B ↦ h B B.property) hC
 
 theorem commutatorSup_le_two_mul (hc : 0 ≤ c) (hS : ∀ B ∈ S, ‖B‖ ≤ c) (z : 𝔸) :
     commutatorSup S z ≤ 2 * c * ‖z‖ :=
-  commutatorSup_le (by positivity) fun B hB ↦ (norm_lie_le_two_mul _ _).trans (by
+  commutatorSup_le (by positivity) fun B hB ↦ (norm_lie_le _ _).trans (by
     have := hS B hB; gcongr)
 
 theorem continuous_commutatorSup (hc : 0 ≤ c) (hS : ∀ B ∈ S, ‖B‖ ≤ c) :
@@ -99,7 +95,7 @@ theorem continuous_commutatorSup (hc : 0 ≤ c) (hS : ∀ B ∈ S, ‖B‖ ≤ c
   refine commutatorSup_le (add_nonneg (commutatorSup_nonneg _ _) (by positivity)) fun B hB ↦ ?_
   calc ‖⁅B, x⁆‖ = ‖⁅B, y⁆ + ⁅B, x - y⁆‖ := by simp only [Ring.lie_def]; congr 1; noncomm_ring
     _ ≤ _ := (norm_add_le _ _).trans (add_le_add (norm_lie_le_commutatorSup hS hB y)
-      ((norm_lie_le_two_mul _ _).trans (by have := hS B hB; gcongr)))
+      ((norm_lie_le _ _).trans (by have := hS B hB; gcongr)))
 
 end CommutatorSup
 
@@ -222,7 +218,7 @@ private theorem norm_lie_evolution_le_nonneg {R T O : 𝔸} (hR : ExpGrowth R 0)
       ⁅B', -(exp (u • R) * ⁅T, z u⁆ * exp ((-u) • R))⁆ u := fun u ↦
     ((hdy u).const_mul B').sub ((hdy u).mul_const B')
   have hbound : ∀ u, ‖⁅B', -(exp (u • R) * ⁅T, z u⁆ * exp ((-u) • R))⁆‖ ≤ g u := fun u ↦ by
-    refine (norm_lie_le_two_mul _ _).trans ?_
+    refine (norm_lie_le _ _).trans ?_
     rw [norm_neg]
     have := norm_exp_conj_le hR ⁅T, z u⁆ u
     change _ ≤ 2 * ‖B‖ * ‖⁅T, z u⁆‖
@@ -473,7 +469,7 @@ theorem commutatorSup_conj_le_integral {P : τ → Set 𝔸} [DecidableRel rel] 
     have h2 := norm_lie_le_commutatorSup (hPc b) (hT b) (z u)
     calc _ ≤ ‖⁅T b, ⁅β u, z u⁆⁆‖ + ‖⁅β u, ⁅T b, z u⁆⁆‖ := norm_sub_le _ _
       _ ≤ 2 * ‖T b‖ * ‖⁅β u, z u⁆‖ + 2 * ‖β u‖ * ‖⁅T b, z u⁆‖ :=
-        add_le_add (norm_lie_le_two_mul _ _) (norm_lie_le_two_mul _ _)
+        add_le_add (norm_lie_le _ _) (norm_lie_le _ _)
       _ ≤ 2 * c b * commutatorSup (P a) (z u) + 2 * c a * commutatorSup (P b) (z u) := by
         have := hPc b _ (hT b); have := hPc a _ (hβP u); have := hc a; have := hc b
         gcongr

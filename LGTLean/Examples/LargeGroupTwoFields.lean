@@ -54,6 +54,7 @@ are independent and the lowest energy is `2 a L² (1 - 1/√q)`, so the constant
 the best one (this remark is not proved here).
 -/
 
+open LGT.SquareTorus (plaquetteLinks)
 open Finset
 open scoped InnerProductSpace
 
@@ -114,7 +115,7 @@ def fluxDensity (f : 𝓗) : ℝ := fluxForm f / (2 * L ^ 2 * ‖f‖ ^ 2)
 
 /-- The mean density of the plaquettes with nontrivial holonomy, `Σ_p ⟨1 - Q_p⟩ / L²`. -/
 def vortexDensity (f : 𝓗) : ℝ :=
-  vortexForm (squareTorus L) (torusPlaquettes L) f / (L ^ 2 * ‖f‖ ^ 2)
+  vortexForm (squareTorus L) (squareTorusPlaquettes L) f / (L ^ 2 * ‖f‖ ^ 2)
 
 /-- The mean density of the charges, `Σ_v ⟨1 - R_v⟩ / L²`. -/
 def chargeDensity (f : 𝓗) : ℝ := chargeForm (squareTorus L) f / (L ^ 2 * ‖f‖ ^ 2)
@@ -130,10 +131,10 @@ theorem density_mem {f : 𝓗} (hf : f ≠ 0) :
   have hn : 0 < ‖f‖ ^ 2 := by positivity
   have hL := sq_L_pos (L := L)
   have h1 := fluxForm_mem f
-  have h2 := vortexForm_mem (squareTorus L) (torusPlaquettes L) f
+  have h2 := vortexForm_mem (squareTorus L) (squareTorusPlaquettes L) f
   have h3 := chargeForm_mem (squareTorus L) f
   have h4 := fieldForm_mem f
-  rw [card_links] at h1 h4
+  rw [card_squareTorus_links _] at h1 h4
   rw [card_plaquettes] at h2 h3
   exact ⟨⟨div_nonneg h1.1 (by positivity), div_le_one_of_le₀ h1.2 (by positivity)⟩,
     ⟨div_nonneg h2.1 (by positivity), div_le_one_of_le₀ h2.2 (by positivity)⟩,
@@ -143,7 +144,7 @@ theorem density_mem {f : 𝓗} (hf : f ≠ 0) :
 variable (G L) in
 /-- **The Hamiltonian in two fields on the `L × L` torus.** -/
 abbrev torusTwoFieldHamiltonian (a b J h : ℝ) : 𝓗 →ₗ[ℂ] 𝓗 :=
-  twoFieldHamiltonian (squareTorus L) (torusPlaquettes L) a b J h
+  twoFieldHamiltonian (squareTorus L) (squareTorusPlaquettes L) a b J h
 
 /-- The energy as a function of the densities. -/
 theorem re_inner_eq (a b J h : ℝ) {f : 𝓗} (hf : f ≠ 0) :
@@ -160,7 +161,8 @@ theorem fluxDensity_eq {f : 𝓗} (hf : f ≠ 0) :
     fluxDensity f = 1 - (∑ e, ‖linkAverage e f‖ ^ 2) / (2 * (L ^ 2 * ‖f‖ ^ 2)) := by
   have hn : 0 < ‖f‖ ^ 2 := by positivity
   have hL := sq_L_pos (L := L)
-  rw [fluxDensity, fluxForm, sum_sub_distrib, sum_const, card_univ, nsmul_eq_mul, card_links,
+  rw [fluxDensity, fluxForm, sum_sub_distrib, sum_const, card_univ, nsmul_eq_mul,
+    card_squareTorus_links _,
     sub_div, div_self (by positivity), mul_assoc 2]
 
 theorem vortexDensity_eq {f : 𝓗} (hf : f ≠ 0) : vortexDensity f =
@@ -181,7 +183,8 @@ theorem fieldDensity_eq {f : 𝓗} (hf : f ≠ 0) :
     fieldDensity f = 1 - (∑ e, ‖unitPart e f‖ ^ 2) / (2 * (L ^ 2 * ‖f‖ ^ 2)) := by
   have hn : 0 < ‖f‖ ^ 2 := by positivity
   have hL := sq_L_pos (L := L)
-  rw [fieldDensity, fieldForm, sum_sub_distrib, sum_const, card_univ, nsmul_eq_mul, card_links,
+  rw [fieldDensity, fieldForm, sum_sub_distrib, sum_const, card_univ, nsmul_eq_mul,
+    card_squareTorus_links _,
     sub_div, div_self (by positivity), mul_assoc 2]
 
 /-- Trivial holonomy and zero flux of a link that determines the holonomy. -/
@@ -197,7 +200,7 @@ theorem flatPart_add_linkAverage_le {V E : Type*} [DecidableEq V] [Fintype V] [F
 
 /-- A bound for each plaquette and each of its links, summed over the torus. -/
 theorem sum_sum_sideSet_le (hL : 2 ≤ L) {A : ZMod L × ZMod L → ℝ}
-    {B : (ZMod L × ZMod L) × Bool → ℝ} {c : ℝ} (h : ∀ v, ∀ e ∈ sideSet v, A v + B e ≤ c) :
+    {B : (ZMod L × ZMod L) × Bool → ℝ} {c : ℝ} (h : ∀ v, ∀ e ∈ plaquetteLinks v, A v + B e ≤ c) :
     2 * ∑ v, A v + ∑ e, B e ≤ 2 * (L ^ 2 * c) := by
   have h1 := sum_le_sum fun v (_ : v ∈ (univ : Finset (ZMod L × ZMod L))) ↦ sum_le_sum (h v)
   simp only [sum_add_distrib, sum_const, nsmul_eq_mul, card_sideSet hL, sum_sum_sideSet hL,
@@ -208,7 +211,7 @@ theorem sum_sum_sideSet_le (hL : 2 ≤ L) {A : ZMod L × ZMod L → ℝ}
 theorem flux_add_vortex (hL : 2 ≤ L) {f : 𝓗} (hf : f ≠ 0) :
     1 - 1 / √(Fintype.card G) ≤ fluxDensity f + vortexDensity f := by
   have hN : 0 < L ^ 2 * ‖f‖ ^ 2 := mul_pos sq_L_pos (by positivity)
-  have h0 : ∀ v : ZMod L × ZMod L, ∀ e ∈ sideSet v,
+  have h0 : ∀ v : ZMod L × ZMod L, ∀ e ∈ plaquetteLinks v,
       ‖flatPart (squareTorus L) (squarePlaquette v) f‖ ^ 2 + ‖linkAverage e f‖ ^ 2 ≤
         (1 + 1 / √(Fintype.card G)) * ‖f‖ ^ 2 := fun v e he ↦
     flatPart_add_linkAverage_le (squareTorus L) (squarePlaquette v) e
@@ -236,7 +239,7 @@ theorem flux_add_field {f : 𝓗} (hf : f ≠ 0) :
     norm_sq_add_norm_sq_le (isSymmetric_unitPart (G := G) e) (unitPart_unitPart e)
       (isSymmetric_linkAverage e) (linkAverage_linkAverage e) hq
       (norm_sq_linkAverage_unitPart_le e) f
-  rw [sum_add_distrib, sum_const, card_univ, nsmul_eq_mul, card_links] at h1
+  rw [sum_add_distrib, sum_const, card_univ, nsmul_eq_mul, card_squareTorus_links _] at h1
   rw [fluxDensity_eq hf, fieldDensity_eq hf]
   have h2 : (∑ e, ‖linkAverage e f‖ ^ 2) / (2 * (L ^ 2 * ‖f‖ ^ 2)) +
       (∑ e, ‖unitPart e f‖ ^ 2) / (2 * (L ^ 2 * ‖f‖ ^ 2)) ≤ 1 + 1 / √(Fintype.card G) := by
@@ -254,7 +257,7 @@ theorem charge_add_field (hL : 2 ≤ L) {f : 𝓗} (hf : f ≠ 0) :
     norm_sq_add_norm_sq_le (isSymmetric_unitPart (G := G) e) (unitPart_unitPart e)
       (isSymmetric_vertexAverage (squareTorus L) e.1) (vertexAverage_vertexAverage _ e.1) hq
       (norm_sq_vertexAverage_unitPart_le (squareTorus L) (rect_src_ne_dst e) (Or.inl rfl)) f
-  rw [sum_add_distrib, sum_const, card_univ, nsmul_eq_mul, card_links] at h1
+  rw [sum_add_distrib, sum_const, card_univ, nsmul_eq_mul, card_squareTorus_links _] at h1
   have h2 : ∑ e : (ZMod L × ZMod L) × Bool, ‖vertexAverage (squareTorus L) e.1 f‖ ^ 2 =
       2 * ∑ v, ‖vertexAverage (squareTorus L) v f‖ ^ 2 := by
     rw [Fintype.sum_prod_type]
@@ -320,14 +323,14 @@ theorem IsLowest.le_threeMin (ha : 0 ≤ a) (hb : 0 ≤ b) (hJ : 0 ≤ J) (hh : 
   have hne : ∀ f' : 𝓗, f' 1 = 1 → f' ≠ 0 := fun f' h1 h ↦ by simp [h] at h1
   -- no charges and trivial holonomy
   set f₁ : 𝓗 := WithLp.toLp 2 fun g ↦ open scoped Classical in
-    if IsFlat (torusPlaquettes L) g then 1 else 0 with hf₁
+    if IsFlat (squareTorusPlaquettes L) g then 1 else 0 with hf₁
   have u₁ : f₁ 1 = 1 := ite_eq_left fun v ↦ by
     rw [holonomy_squarePlaquette]
     simp
   have v₁ : vortexDensity f₁ = 0 := by
     rw [vortexDensity, vortexForm, sum_eq_zero, zero_div]
     intro v _
-    have h1 : flatPart (squareTorus L) (torusPlaquettes L v).2 f₁ = f₁ := by
+    have h1 : flatPart (squareTorus L) (squareTorusPlaquettes L v).2 f₁ = f₁ := by
       ext g
       rw [flatPart_apply]
       split_ifs with h2
@@ -342,8 +345,9 @@ theorem IsLowest.le_threeMin (ha : 0 ≤ a) (hb : 0 ≤ b) (hJ : 0 ≤ J) (hh : 
       have hq : (Fintype.card G : ℂ) ≠ 0 := Nat.cast_ne_zero.2 Fintype.card_ne_zero
       have h2 : ∀ x : G,
           f₁ (gaugeAct (Λ := squareTorus L) (Pi.mulSingle v x) g) = f₁ g := fun x ↦ by
-        have h3 := isFlat_gaugeAct_iff (Λ := squareTorus L) (torusPlaquettes L) (Pi.mulSingle v x) g
-        by_cases h4 : IsFlat (torusPlaquettes L) g
+        have h3 := isFlat_gaugeAct_iff (Λ := squareTorus L) (squareTorusPlaquettes L) (Pi.mulSingle
+            v x) g
+        by_cases h4 : IsFlat (squareTorusPlaquettes L) g
         · exact (ite_eq_left (h3.2 h4)).trans (ite_eq_left h4).symm
         · exact (ite_eq_right fun h5 ↦ h4 (h3.1 h5)).trans (ite_eq_right h4).symm
       rw [vertexAverage_apply]
@@ -373,7 +377,7 @@ theorem IsLowest.le_threeMin (ha : 0 ≤ a) (hb : 0 ≤ b) (hJ : 0 ≤ J) (hh : 
   have v₃ : vortexDensity f₃ = 0 := by
     rw [vortexDensity, vortexForm, sum_eq_zero, zero_div]
     intro v _
-    have h1 : flatPart (squareTorus L) (torusPlaquettes L v).2 f₃ = f₃ := by
+    have h1 : flatPart (squareTorus L) (squareTorusPlaquettes L v).2 f₃ = f₃ := by
       ext g
       rw [flatPart_apply]
       split_ifs with h2
@@ -413,7 +417,7 @@ theorem exists_groundEnergy_two_fields (hL : 2 ≤ L) {a b J h : ℝ} (ha : 0 �
       (1 - 1 / √(Fintype.card G)) * threeMin a b J h * L ^ 2 ≤ E₀ ∧
         E₀ ≤ threeMin a b J h * L ^ 2 := by
   obtain ⟨E₀, f, -, hf0, hf, hmin⟩ := exists_lowest
-    (isSymmetric_twoFieldHamiltonian (G := G) (squareTorus L) (torusPlaquettes L) a b J h)
+    (isSymmetric_twoFieldHamiltonian (G := G) (squareTorus L) (squareTorusPlaquettes L) a b J h)
     (W := ⊤) (fun _ _ ↦ Submodule.mem_top) top_ne_bot
   have h1 : IsLowest a b J h E₀ f := ⟨hf0, hf, fun x ↦ hmin x Submodule.mem_top⟩
   refine ⟨E₀, f, h1, ?_, ?_⟩

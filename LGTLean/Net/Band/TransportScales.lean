@@ -28,10 +28,6 @@ theorem tendsto_nat_pow_mul_exp_neg (k : ℕ) {b : ℝ} (hb : 0 < b) :
     (tendsto_rpow_mul_exp_neg_mul_atTop_nhds_zero (k : ℝ) b hb).comp
       (tendsto_natCast_atTop_atTop (R := ℝ))
 
-theorem tendsto_nat_const_div_pow (a : ℝ) {k : ℕ} (hk : k ≠ 0) :
-    Tendsto (fun n : ℕ ↦ a / (n : ℝ) ^ k) atTop (𝓝 0) :=
-  tendsto_const_nhds.div_atTop ((tendsto_pow_atTop hk).comp tendsto_natCast_atTop_atTop)
-
 variable {s C B v A K : ℝ}
 
 private theorem tendsto_spatial_remainder (hA : 2 * Real.exp 1 * v + 1 ≤ A) :
@@ -60,7 +56,7 @@ theorem tendsto_total_stepError (hs : 0 < s) (hA : 2 * Real.exp 1 * v + 1 ≤ A)
   let g := filterLocalityConst 1 s 2 1
   let c := filterLocalityRate 1 s 1 1
   have hc : 0 < c := filterLocalityRate_pos le_rfl hs zero_lt_one zero_lt_one
-  have h₁ := tendsto_nat_const_div_pow ((f + f ^ 2) * C ^ 2 * B ^ 2) (k := 8) (by decide)
+  have h₁ := tendsto_const_div_pow ((f + f ^ 2) * C ^ 2 * B ^ 2) (k := 8) (by decide)
   have h₂ := (tendsto_spatial_remainder hA).const_mul (2 * f * C ^ 3 * B ^ 2)
   have h₃ := (tendsto_nat_pow_mul_exp_neg 60 hc).const_mul (2 * g)
   have h := (h₁.add h₂).add h₃
@@ -118,9 +114,9 @@ theorem eventually_transport_scales (hs : 0 < s) (hA : 2 * Real.exp 1 * v + 1 �
       (n : ℝ) ^ 60 * stepError 1 s Q B m v (A * n ^ 2) (n ^ 2) < 1 ∧
       pathError 1 s Q B m v (A * n ^ 2) (n ^ 2) (K * n ^ 4) (n ^ 60) (n ^ 8) ≤ 1 / 2 := by
   filter_upwards [eventually_gt_atTop 0,
-    (tendsto_nat_const_div_pow (C * B) (k := 36) (by decide)).eventually
+    (tendsto_const_div_pow (C * B) (k := 36) (by decide)).eventually
       (gt_mem_nhds hs),
-    (tendsto_nat_const_div_pow (C * B) (k := 34) (by decide)).eventually
+    (tendsto_const_div_pow (C * B) (k := 34) (by decide)).eventually
       (gt_mem_nhds zero_lt_one),
     (tendsto_total_stepError hs hA C B).eventually (gt_mem_nhds zero_lt_one),
     (tendsto_total_pathError hs hA C B K).eventually

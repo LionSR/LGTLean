@@ -146,19 +146,14 @@ section Amplify
 
 variable {κ R N : Type*} (e : κ ≃ R × N)
 
-theorem summable_norm_sq (x : ℓ²(κ, ℂ)) : Summable fun p ↦ ‖x p‖ ^ 2 := by
-  simpa using (memℓp_gen_iff (p := 2) (by simp)).mp (lp.memℓp x)
-
-theorem norm_sq_eq_tsum (x : ℓ²(κ, ℂ)) : ‖x‖ ^ 2 = ∑' p, ‖x p‖ ^ 2 := by
-  simpa using lp.norm_rpow_eq_tsum (p := 2) (by simp) x
-
 theorem memℓp_two_of_summable {f : κ → ℂ} (h : Summable fun p ↦ ‖f p‖ ^ 2) : Memℓp f 2 :=
   memℓp_gen (by simpa using h)
 
 /-- The part of a square-summable function on `R × N` with the first variable equal to `r`. -/
 def sliceL2 (r : R) : ℓ²(κ, ℂ) →ₗ[ℂ] ℓ²(N, ℂ) where
   toFun x := ⟨fun n ↦ x (e.symm (r, n)), memℓp_two_of_summable
-    ((summable_norm_sq x).comp_injective (e.symm.injective.comp (Prod.mk_right_injective r)))⟩
+    ((LGT.FluxTail.summable_norm_sq x).comp_injective (e.symm.injective.comp
+      (Prod.mk_right_injective r)))⟩
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
 
@@ -167,10 +162,10 @@ theorem sliceL2_apply (r : R) (x : ℓ²(κ, ℂ)) (n : N) : sliceL2 e r x n = x
 theorem hasSum_norm_sliceL2_sq (x : ℓ²(κ, ℂ)) :
     HasSum (fun r ↦ ‖sliceL2 e r x‖ ^ 2) (‖x‖ ^ 2) := by
   have h1 : Summable fun p : R × N ↦ ‖x (e.symm p)‖ ^ 2 :=
-    (summable_norm_sq x).comp_injective e.symm.injective
-  have h2 := h1.hasSum.prod_fiberwise fun r ↦ (summable_norm_sq (sliceL2 e r x)).hasSum
-  simp only [← norm_sq_eq_tsum] at h2
-  rwa [e.symm.tsum_eq fun p ↦ ‖x p‖ ^ 2, ← norm_sq_eq_tsum] at h2
+    (LGT.FluxTail.summable_norm_sq x).comp_injective e.symm.injective
+  have h2 := h1.hasSum.prod_fiberwise fun r ↦ (LGT.FluxTail.summable_norm_sq (sliceL2 e r x)).hasSum
+  simp only [LGT.FluxTail.tsum_norm_sq] at h2
+  rwa [e.symm.tsum_eq fun p ↦ ‖x p‖ ^ 2, LGT.FluxTail.tsum_norm_sq] at h2
 
 variable (U : ℓ²(N, ℂ) →ₗᵢ[ℂ] ℓ²(N, ℂ))
 
@@ -178,9 +173,9 @@ theorem summable_amplify (x : ℓ²(κ, ℂ)) :
     Summable fun p ↦ ‖U (sliceL2 e (e p).1 x) (e p).2‖ ^ 2 := by
   have h1 : Summable fun p : R × N ↦ ‖U (sliceL2 e p.1 x) p.2‖ ^ 2 := by
     rw [summable_prod_of_nonneg fun p ↦ sq_nonneg _]
-    refine ⟨fun r ↦ summable_norm_sq (U (sliceL2 e r x)), ?_⟩
+    refine ⟨fun r ↦ LGT.FluxTail.summable_norm_sq (U (sliceL2 e r x)), ?_⟩
     have h2 : ∀ r, ∑' n, ‖U (sliceL2 e r x) n‖ ^ 2 = ‖sliceL2 e r x‖ ^ 2 := fun r ↦ by
-      rw [← norm_sq_eq_tsum, U.norm_map]
+      rw [LGT.FluxTail.tsum_norm_sq, U.norm_map]
     simp only [h2]
     exact (hasSum_norm_sliceL2_sq e x).summable
   exact h1.comp_injective e.injective

@@ -57,21 +57,21 @@ theorem exists_oriented_mass_at_rest {N : ℕ} (hN : 3 ≤ N)
     {T : κ → lieAlgebra (specialUnitaryHom (Fin N))} (hT : IsColourBasis T) {D : ℕ} (hD : 2 ≤ D) :
     ∃ (b : Module.Basis (Σ J, d J × d J) ℂ (Space (specialUnitaryHom (Fin N)))) (C : ι → ℝ)
       (o : Σ J, d J × d J) (hb : IsLinkBasis μ continuous_specialUnitaryHom
-        specialUnitaryHom_mem_unitaryGroup T b (fun k ↦ C k.1) o (fundamentalCasimir (Fin N))),
+        specialUnitaryHom_mem T b (fun k ↦ C k.1) o (fundamentalCasimir (Fin N))),
       IsIrrepBasis R b ∧ ∃ x₀ B K g : ℝ, 0 < x₀ ∧ 0 < B ∧ 0 < K ∧ 0 < g ∧
       ∀ {a x : ℝ}, 0 < a → x ≠ 0 → (N = 3 → 0 < x) → |x| ≤ x₀ * a →
         ∃ (hs : IsUniformStrongCoupling (Fintype.card (Fin N)) D
           (fundamentalCasimir (Fin N)) a (-(x : ℂ)) (1 / 2)) (r : ℝ) (u : ℕ → ℝ)
-          (M : (Fin D → ℂ) → Matrix (Directions D × Bool) (Directions D × Bool) ℂ)
+          (M : (Fin D → ℂ) → Matrix (Plane D × Bool) (Plane D × Bool) ℂ)
           (F : (Fin D → ℝ) → ℝ),
           hb.IsInfiniteBlochMatrix Prod.fst Prod.snd (-(x : ℂ)) a |x| K g (blochConstant K D) M ∧
           (∀ (L : ℕ) [NeZero L], 5 ≤ L → ∃ (m : ℕ)
             (Ψ : Fin (m + 1) → ConfigL2 ((Fin D → ZMod L) × Fin D) (Σ J, d J × d J))
             (E : Fin (m + 1) → ℝ)
-            (Φ : (Fin D → ZMod L) × Directions D × Bool →
+            (Φ : (Fin D → ZMod L) × Plane D × Bool →
               ConfigL2 ((Fin D → ZMod L) × Fin D) (Σ J, d J × d J))
-            (t : Matrix ((Fin D → ZMod L) × Directions D × Bool)
-              ((Fin D → ZMod L) × Directions D × Bool) ℂ),
+            (t : Matrix ((Fin D → ZMod L) × Plane D × Bool)
+              ((Fin D → ZMod L) × Plane D × Bool) ℂ),
             hb.IsCovariantBand Prod.fst Prod.snd (fun _ ↦ -(x : ℂ)) a |x| K g Ψ E Φ t (fun _ ↦ 1)) ∧
           HasQuadraticMinimum M F (orientedLower N D a x)
             (x ^ 2 / a * (2 * tailConstant D)) ∧ F 0 = r ∧
@@ -91,10 +91,10 @@ theorem exists_oriented_mass_at_rest {N : ℕ} (hN : 3 ≤ N)
   classical
   have : Nontrivial (Fin N) := Fin.nontrivial_iff_two_le.2 (by omega)
   obtain ⟨b, C, l, o, hR, hb, hl⟩ := exists_isLinkBasis_irrep μ continuous_specialUnitaryHom
-    specialUnitaryHom_mem_unitaryGroup specialUnitaryHom_injective R hT
+    specialUnitaryHom_mem specialUnitaryHom_injective R hT
       (hasLinkGap_specialUnitary hT)
   obtain ⟨y, K', g', hy, hK', -, hg', H'⟩ := exists_isOrientedBand hN hT hR hb hl D
-  have hpl := one_le_plaquetteSum D (Fintype.card (Directions D × Bool))
+  have hpl := one_le_plaquetteSum D (Fintype.card (Plane D × Bool))
   obtain ⟨x₀, K, g, hx₀, hK, hg, H⟩ := exists_isCovariantBand_bool hN hT hR hb hl D
   have hc : 0 < fundamentalCasimir (Fin N) := fundamentalCasimir_pos
   have hbl : 0 < blochConstant K D := by
@@ -103,12 +103,12 @@ theorem exists_oriented_mass_at_rest {N : ℕ} (hN : 3 ≤ N)
     rw [blochConstant]
     positivity
   obtain ⟨y', hy', Hy'⟩ := exists_coupling_bound (Fintype.card (Fin N)) D
-    (Fintype.card (Directions D × Bool)) hc hK hbl hg le_rfl
-  obtain ⟨x₁, hx₁, hx₁₀, Hx⟩ := exists_infinite_spectrum (hb := hb) (Q := Directions D × Bool)
+    (Fintype.card (Plane D × Bool)) hc hK hbl hg le_rfl
+  obtain ⟨x₁, hx₁, hx₁₀, Hx⟩ := exists_infinite_spectrum (hb := hb) (Q := Plane D × Bool)
     (dir := Prod.fst) (ori := Prod.snd) hR hT hc hx₀ hK hg
       fun {β a θ} ha hθ hθx hβ L _ hL ↦
         ⟨_, H (β := fun _ ↦ β) hL ha hθ hθx (fun _ ↦ hβ) rfl⟩
-  let B := K' * plaquetteSum D (Fintype.card (Directions D × Bool))
+  let B := K' * plaquetteSum D (Fintype.card (Plane D × Bool))
   have hA := orientedRestScale_pos hN hD hK
   refine ⟨b, C, o, hb, hR, min (min (min x₁ y) (min y' 1)) (orientedRestScale N D K), B, K, g,
     by positivity, by unfold B; positivity, hK, hg, ?_⟩
@@ -124,8 +124,8 @@ theorem exists_oriented_mass_at_rest {N : ℕ} (hN : 3 ≤ N)
     have h1 : bandGap a (fundamentalCasimir (Fin N)) g ≤ a * (4 * fundamentalCasimir (Fin N)) :=
       mul_le_mul_of_nonneg_left (min_le_left _ _) ha.le
     linarith [mul_pos hK hx]
-  let q : Directions D := ⟨(⟨0, by omega⟩, ⟨1, by omega⟩), Fin.mk_lt_mk.2 zero_lt_one⟩
-  have : Nonempty (Directions D × Bool) := ⟨(q, false)⟩
+  let q : Plane D := ⟨(⟨0, by omega⟩, ⟨1, by omega⟩), Fin.mk_lt_mk.2 zero_lt_one⟩
+  have : Nonempty (Plane D × Bool) := ⟨(q, false)⟩
   have hax : |x| ≤ x₀ * a := hxa.1.1.trans (mul_le_mul_of_nonneg_right hx₁₀ ha.le)
   have hK₁ : K * (|x| / a) ≤ 1 / 2 := by
     apply le_of_mul_le_mul_right _ (by positivity : 0 < 4 * fundamentalCasimir (Fin N) + g)
@@ -137,10 +137,10 @@ theorem exists_oriented_mass_at_rest {N : ℕ} (hN : 3 ≤ N)
   have hband : ∀ (L : ℕ) [NeZero L], 5 ≤ L → ∃ (m : ℕ)
     (Ψ : Fin (m + 1) → ConfigL2 ((Fin D → ZMod L) × Fin D) (Σ J, d J × d J))
     (E : Fin (m + 1) → ℝ)
-    (Φ : (Fin D → ZMod L) × Directions D × Bool →
+    (Φ : (Fin D → ZMod L) × Plane D × Bool →
       ConfigL2 ((Fin D → ZMod L) × Fin D) (Σ J, d J × d J))
-    (t : Matrix ((Fin D → ZMod L) × Directions D × Bool)
-      ((Fin D → ZMod L) × Directions D × Bool) ℂ),
+    (t : Matrix ((Fin D → ZMod L) × Plane D × Bool)
+      ((Fin D → ZMod L) × Plane D × Bool) ℂ),
     hb.IsCovariantBand Prod.fst Prod.snd (fun _ ↦ -(x : ℂ)) a |x| K g Ψ E Φ t (fun _ ↦ 1) := by
     intro L _ hL
     obtain ⟨Ψ₁, E₁, Φ₁, t₁, lam₁, h₁⟩ := H (β := fun _ ↦ -(x : ℂ)) hL ha hx hax
@@ -210,7 +210,7 @@ theorem exists_glueball_mass {N : ℕ} (hN : 4 ≤ N)
     {T : κ → lieAlgebra (specialUnitaryHom (Fin N))} (hT : IsColourBasis T) {D : ℕ} (hD : 2 ≤ D) :
     ∃ (b : Module.Basis (Σ J, d J × d J) ℂ (Space (specialUnitaryHom (Fin N)))) (C : ι → ℝ)
       (o : Σ J, d J × d J) (hb : IsLinkBasis μ continuous_specialUnitaryHom
-        specialUnitaryHom_mem_unitaryGroup T b (fun k ↦ C k.1) o (fundamentalCasimir (Fin N))),
+        specialUnitaryHom_mem T b (fun k ↦ C k.1) o (fundamentalCasimir (Fin N))),
       IsIrrepBasis R b ∧ ∃ x₀ B : ℝ, 0 < x₀ ∧ 0 < B ∧
       ∀ {a x : ℝ}, 0 < a → x ≠ 0 → |x| ≤ x₀ * a →
         ∃ (hs : IsUniformStrongCoupling (Fintype.card (Fin N)) D

@@ -9,6 +9,7 @@ import Mathlib.Algebra.Ring.Parity
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Ring
+import LGTLean.Gauge.Interlacing
 
 /-!
 # The sign of a configuration of fluxes
@@ -186,21 +187,16 @@ theorem divergence_single_eq_zero [DecidableEq V] {e : E} {v : V} (h1 : Λ.src e
     (h2 : Λ.dst e ≠ v) (a : ℤ) : Λ.divergence (Pi.single e a) v = 0 := by
   rw [divergence_single, ite_eq_right h1, ite_eq_right h2, sub_zero]
 
-variable (Λ) in
-/-- Two links have a vertex in common. -/
-def Touch (e f : E) : Prop :=
-  Λ.src e = Λ.src f ∨ Λ.src e = Λ.dst f ∨ Λ.dst e = Λ.src f ∨ Λ.dst e = Λ.dst f
-
 omit [LinearOrder V] [Fintype V] [Fintype E] [DecidableEq E] in
-instance [DecidableEq V] (e f : E) : Decidable (Λ.Touch e f) :=
+instance [DecidableEq V] (e f : E) : Decidable (Λ.Touches e f) :=
   inferInstanceAs (Decidable (_ ∨ _ ∨ _ ∨ _))
 
 omit [LinearOrder V] [Fintype V] [Fintype E] [DecidableEq E] in
-theorem touch_self (e : E) : Λ.Touch e e := Or.inl rfl
+theorem touch_self (e : E) : Λ.Touches e e := Or.inl rfl
 
 /-- The coefficients of the correction vanish off the links that meet a link of `δ`. -/
 theorem signCoeff_eq_zero {r : E → ℕ} {δ : E → ℤ} {f : E}
-    (h : ∀ e, δ e ≠ 0 → ¬Λ.Touch e f) : Λ.signCoeff r δ f = 0 := by
+    (h : ∀ e, δ e ≠ 0 → ¬Λ.Touches e f) : Λ.signCoeff r δ f = 0 := by
   have h1 : δ f = 0 := by_contra fun h2 ↦ h f h2 (touch_self f)
   rw [signCoeff, h1, zero_mul, neg_zero, zero_add]
   refine sum_eq_zero fun e _ ↦ ?_
@@ -208,7 +204,7 @@ theorem signCoeff_eq_zero {r : E → ℕ} {δ : E → ℤ} {f : E}
   · by_cases h2 : δ e = 0
     · rw [h2, zero_mul]
     · have h3 := h e h2
-      simp only [Touch, not_or] at h3
+      simp only [Touches, not_or] at h3
       refine mul_eq_zero_of_right _ (sum_eq_zero fun v _ ↦ ?_)
       by_cases h4 : Λ.src e = v ∨ Λ.dst e = v
       · refine mul_eq_zero_of_right _ (divergence_single_eq_zero ?_ ?_ _) <;>
@@ -220,10 +216,10 @@ theorem signCoeff_eq_zero {r : E → ℕ} {δ : E → ℤ} {f : E}
 /-- **The correction is local**: it depends on the fluxes of the links that have a vertex in common
 with a link of `δ`. -/
 theorem signShift_congr {r : E → ℕ} {δ x y : E → ℤ}
-    (h : ∀ f, (∃ e, δ e ≠ 0 ∧ Λ.Touch e f) → x f = y f) :
+    (h : ∀ f, (∃ e, δ e ≠ 0 ∧ Λ.Touches e f) → x f = y f) :
     Λ.signShift r δ x = Λ.signShift r δ y := by
   refine sum_congr rfl fun f _ ↦ ?_
-  by_cases h1 : ∃ e, δ e ≠ 0 ∧ Λ.Touch e f
+  by_cases h1 : ∃ e, δ e ≠ 0 ∧ Λ.Touches e f
   · rw [h f h1]
   · push Not at h1
     rw [signCoeff_eq_zero h1, mul_zero, mul_zero]

@@ -55,23 +55,19 @@ open FluxMatter
 
 variable {L : ℕ}
 
-/-- The value of `σᶻ`: `1` at an occupied and `-1` at an empty site. -/
-def signValue (b : Bool) : ℝ :=
-  if b then 1 else -1
-
 /-- **The free staggered chain** on `N = L + 1` sites. Source: arXiv:1310.4118, `eq:H`, without the
 electric energy. -/
 def freeChain (L : ℕ) (x μ : ℝ) : Module.End ℂ ((Fin (L + 1) → Bool) →₀ ℂ) :=
   ∑ e : Fin L, (x : ℂ) • (hopEff ℂ (Fin.castSucc e) (Fin.succ e) +
       hopEff ℂ (Fin.succ e) (Fin.castSucc e)) +
     diagEnd fun occ ↦
-      ((μ / 2 * ∑ n : Fin (L + 1), (1 + (-1) ^ (n : ℕ) * signValue (occ n)) : ℝ) : ℂ)
+      ((μ / 2 * ∑ n : Fin (L + 1), (1 + (-1) ^ (n : ℕ) * boolSign (occ n)) : ℝ) : ℂ)
 
 /-- **The operator of the chiral condensate**, `(√x / N) Σ_n (-1)^n (1 + σᶻ_n)/2`. Source:
 arXiv:1310.4118, lines 143–145. -/
 def condensateOp (L : ℕ) (x : ℝ) : Module.End ℂ ((Fin (L + 1) → Bool) →₀ ℂ) :=
   diagEnd fun occ ↦
-    ((√x / (L + 1) * ∑ n : Fin (L + 1), (-1) ^ (n : ℕ) * ((1 + signValue (occ n)) / 2) : ℝ) : ℂ)
+    ((√x / (L + 1) * ∑ n : Fin (L + 1), (-1) ^ (n : ℕ) * ((1 + boolSign (occ n)) / 2) : ℝ) : ℂ)
 
 /-- The free chain is the effective Hamiltonian of the Schwinger model without electric energy, up
 to the constant of the mass term. -/
@@ -80,7 +76,7 @@ theorem freeChain_eq_effectiveHamiltonian (x μ : ℝ) :
       effectiveHamiltonian (1 : ℤ) (bccjBackground 0) (x : ℂ) (fun _ ↦ 0) (bccjMass (μ : ℂ)) +
         diagEnd fun _ ↦ ((μ / 2 * ∑ n : Fin (L + 1), (1 - (-1) ^ (n : ℕ)) : ℝ) : ℂ) := by
   have h : (diagEnd fun occ : Fin (L + 1) → Bool ↦
-      ((μ / 2 * ∑ n : Fin (L + 1), (1 + (-1) ^ (n : ℕ) * signValue (occ n)) : ℝ) : ℂ)) =
+      ((μ / 2 * ∑ n : Fin (L + 1), (1 + (-1) ^ (n : ℕ) * boolSign (occ n)) : ℝ) : ℂ)) =
       (diagEnd fun occ ↦ ∑ v, bccjMass (μ : ℂ) v * if occ v then 1 else 0) +
         diagEnd fun _ ↦ ((μ / 2 * ∑ n : Fin (L + 1), (1 - (-1) ^ (n : ℕ)) : ℝ) : ℂ) := by
     refine Finsupp.lhom_ext fun occ z ↦ ?_
@@ -91,7 +87,7 @@ theorem freeChain_eq_effectiveHamiltonian (x μ : ℝ) :
     rw [mul_sum, mul_sum, ← sum_add_distrib]
     refine sum_congr rfl fun n _ ↦ ?_
     cases h : occ n <;>
-      simp only [signValue, bccjMass, ite_true, Bool.false_eq_true, ite_false] <;>
+      simp only [boolSign, bccjMass, ite_true, Bool.false_eq_true, ite_false] <;>
       push_cast <;> ring
   have h0 : (diagEnd fun occ : Fin (L + 1) → Bool ↦
       ∑ e, (fun _ : ℤ ↦ (0 : ℂ)) (fluxIn (1 : ℤ) (bccjBackground 0) occ e)) = 0 :=
@@ -168,7 +164,7 @@ theorem spinFlip_mul_hopEff {x y : Fin (L + 1)} (hxy : x ≠ y) :
 /-- The staggered occupation `Σ_n (-1)^n (1 + σᶻ_n)/2` as an operator. -/
 def staggeredNumber (L : ℕ) : Module.End ℂ ((Fin (L + 1) → Bool) →₀ ℂ) :=
   diagEnd fun occ ↦
-    ((∑ n : Fin (L + 1), (-1) ^ (n : ℕ) * ((1 + signValue (occ n)) / 2) : ℝ) : ℂ)
+    ((∑ n : Fin (L + 1), (-1) ^ (n : ℕ) * ((1 + boolSign (occ n)) / 2) : ℝ) : ℂ)
 
 theorem condensateOp_eq (x : ℝ) :
     condensateOp L x = ((√x / (L + 1) : ℝ) : ℂ) • staggeredNumber L := by
@@ -198,9 +194,9 @@ theorem freeChain_eq (hL : Even (L + 1)) (x μ : ℝ) :
   congr 2
   rw [← Complex.ofReal_add, ← Complex.ofReal_mul]
   congr 1
-  have h : ∑ n : Fin (L + 1), (-1 : ℝ) ^ (n : ℕ) * ((1 + signValue (occ n)) / 2) =
+  have h : ∑ n : Fin (L + 1), (-1 : ℝ) ^ (n : ℕ) * ((1 + boolSign (occ n)) / 2) =
       (∑ n : Fin (L + 1), (-1 : ℝ) ^ (n : ℕ) +
-        ∑ n : Fin (L + 1), (-1 : ℝ) ^ (n : ℕ) * signValue (occ n)) / 2 := by
+        ∑ n : Fin (L + 1), (-1 : ℝ) ^ (n : ℕ) * boolSign (occ n)) / 2 := by
     rw [← sum_add_distrib, div_eq_mul_inv, sum_mul]
     exact sum_congr rfl fun n _ ↦ by ring
   rw [h, sum_staggering_eq_zero hL, sum_add_distrib]
@@ -217,7 +213,7 @@ theorem staggeredNumber_mul_spinFlip (hL : Even (L + 1)) :
   congr 3
   rw [eq_neg_iff_add_eq_zero, ← sum_add_distrib, ← sum_staggering_eq_zero hL]
   refine sum_congr rfl fun n _ ↦ ?_
-  cases h : occ n <;> simp [signValue, h]
+  cases h : occ n <;> simp [boolSign, h]
 
 theorem expectation_spinFlip_staggeredNumber (hL : Even (L + 1))
     (ψ : (Fin (L + 1) → Bool) →₀ ℂ) :

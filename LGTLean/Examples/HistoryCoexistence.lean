@@ -21,6 +21,7 @@ order, abelian or not, `t ^ 224 = |G|`, on the `L × L` torus with `L = 2 ℓ �
   (`LGT.HistoryCells.isBadBox_or`), and Peierls' argument applies (`LGT.BadCells.separated_le`).
 -/
 
+open LGT.SquareTorus (plaquetteLinks)
 open Finset Function
 
 noncomputable section
@@ -203,7 +204,8 @@ theorem isBadBox_or (g : Site ℓ r → G) (b : Fin 3 → ZMod (2 * ℓ)) (k : F
   obtain ⟨hb1, hb2⟩ := hb
   -- an ordered and a disordered cell with a common link or time
   have key : ∀ b b' : Fin 3 → ZMod (2 * ℓ), IsOrderedBox g b → ¬ IsBadBox g b' →
-      ¬ IsOrderedBox g b' → ((∃ e, e ∈ sideSet (b 0, b 1) ∧ e ∈ sideSet (b' 0, b' 1)) ∧
+      ¬ IsOrderedBox g b' → ((∃ e, e ∈ plaquetteLinks (b 0, b 1) ∧ e ∈ plaquetteLinks (b' 0, b' 1))
+          ∧
         b 2 = b' 2) ∨ ((b 0, b 1) = (b' 0, b' 1) ∧ (b' 2 = b 2 + 1 ∨ b 2 = b' 2 + 1)) → False :=
     fun b b' h1 h2 h3 h4 ↦ by
       obtain ⟨h5, h6⟩ := disordered_of_not h2 h3
@@ -215,7 +217,7 @@ theorem isBadBox_or (g : Site ℓ r → G) (b : Fin 3 → ZMod (2 * ℓ)) (k : F
       · have h10 := (h1 0 (Nat.zero_le r)).2
         rw [h9, slice_succ, h8] at h10
         exact h6 r le_rfl h10
-  have hcommon : (∃ e, e ∈ sideSet (b 0, b 1) ∧ e ∈ sideSet (c 0, c 1)) ∧ b 2 = c 2 ∨
+  have hcommon : (∃ e, e ∈ plaquetteLinks (b 0, b 1) ∧ e ∈ plaquetteLinks (c 0, c 1)) ∧ b 2 = c 2 ∨
       (b 0, b 1) = (c 0, c 1) ∧ c 2 = b 2 + 1 := by
     fin_cases k
     · exact .inl ⟨⟨((b 0 + 1, b 1), true), by simp [mem_sideSet], by simp [hc, mem_sideSet]⟩,

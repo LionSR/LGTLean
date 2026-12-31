@@ -97,7 +97,7 @@ variable [MeasurableSpace (specialUnitaryGroup (Fin 3) ℂ)]
   [IsProbabilityMeasure μ] [μ.IsMulLeftInvariant] {ι' : Type*} [Fintype ι']
   {T : ι' → lieAlgebra (specialUnitaryHom (Fin 3))} {κ : Type*}
   {b : Module.Basis κ ℂ (Space (specialUnitaryHom (Fin 3)))} {ev : κ → ℝ} {o : κ} {c : ℝ}
-  (hb : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup T b ev o c)
+  (hb : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem T b ev o c)
   {L D : ℕ} [NeZero L]
 
 include hb
@@ -182,7 +182,7 @@ theorem IsLinkBasis.inner_pair_self_three [Fact (1 < L)] (p : PlaquetteIndex L D
   have h2 : ω * star ω = 1 := by rw [Complex.star_def, Complex.mul_conj', hω]; norm_num
   have h3 : plaquetteTrace (specialUnitaryHom (Fin 3)) p true u =
       star (plaquetteTrace (specialUnitaryHom (Fin 3)) p false u) :=
-    (star_orientedTrace specialUnitaryHom_mem_unitaryGroup false _).symm
+    (star_orientedTrace specialUnitaryHom_mem false _).symm
   cases s <;> cases t <;>
     simp only [h3, ← Complex.star_def, star_mul, star_star, star_pow] <;>
     linear_combination (plaquetteTrace (specialUnitaryHom (Fin 3)) p false u) ^ 2 *

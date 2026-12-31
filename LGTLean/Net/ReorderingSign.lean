@@ -8,6 +8,7 @@ import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Algebra.Module.BigOperators
 import Mathlib.Basic.Complex.Basic
 import Mathlib.Data.ZMod.Basic
+import QICLean.Algebra.Combinatorics.HypercubePhasePotential
 
 /-!
 # The sign of a reordering of homogeneous elements
@@ -35,16 +36,13 @@ theorem paritySign_zero : paritySign 0 = 1 := ite_eq_left rfl
 @[simp]
 theorem paritySign_one : paritySign 1 = -1 := ite_eq_right (by decide)
 
-theorem eq_zero_or_one (a : ZMod 2) : a = 0 ∨ a = 1 := by
-  revert a
-  decide
-
 theorem paritySign_add (a b : ZMod 2) : paritySign (a + b) = paritySign a * paritySign b := by
-  rcases eq_zero_or_one a with rfl | rfl <;> rcases eq_zero_or_one b with rfl | rfl <;>
+  rcases Hypercube.zmod_two_eq_zero_or_one a with rfl | rfl <;> rcases
+    Hypercube.zmod_two_eq_zero_or_one b with rfl | rfl <;>
     simp [show (1 + 1 : ZMod 2) = 0 by decide]
 
 theorem paritySign_mul_self (a : ZMod 2) : paritySign a * paritySign a = 1 := by
-  rcases eq_zero_or_one a with rfl | rfl <;> simp
+  rcases Hypercube.zmod_two_eq_zero_or_one a with rfl | rfl <;> simp
 
 theorem paritySign_sum {ι : Type*} (s : Finset ι) (f : ι → ZMod 2) :
     paritySign (∑ i ∈ s, f i) = ∏ i ∈ s, paritySign (f i) := by

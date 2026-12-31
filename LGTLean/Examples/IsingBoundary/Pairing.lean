@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Examples.IsingGaugeDualEnergies
+import QICLean.Algebra.Combinatorics.HypercubePhasePotential
 
 /-!
 # Pairing terminals in two independent expansions
@@ -35,7 +36,8 @@ local notation "𝕊" => V → ZMod 2
 omit [DecidableEq V] in
 @[simp] theorem twice (a : 𝕊) : a + a = 0 := by
   ext v
-  rcases zmod_two (a v) with h | h <;> simp [h, show (1 : ZMod 2) + 1 = 0 by decide]
+  rcases Hypercube.zmod_two_eq_zero_or_one (a v) with h | h <;> simp
+    [h, show (1 : ZMod 2) + 1 = 0 by decide]
 
 omit [DecidableEq V] in
 @[simp] theorem cancel_pair (a b : 𝕊) : a + b + b = a := by rw [add_assoc,twice,add_zero]

@@ -163,9 +163,6 @@ theorem cutSeminorm_apply (f : L1 (Config X)) : cutSeminorm X A f = cutNorm A f 
 
 /-! ### Creation operators are products of contractions -/
 
-/-- The configuration `z` with the excitations of `x` removed. -/
-def removeExc (o x z : Config X) : Config X := fun e ↦ if x e = o e then z e else o e
-
 omit [Fintype E] [DecidableEq E] [∀ e, Fintype (X e)] in
 theorem apart_and_join_eq_iff {x y z : Config X} : (Apart o x y ∧ join o x y = z) ↔
     (∀ e, x e = o e ∨ z e = x e) ∧ y = removeExc o x z := by

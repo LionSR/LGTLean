@@ -58,7 +58,7 @@ theorem exists_spectrum_specialUnitary {N : ℕ} (hN : 2 ≤ N)
     {T : κ → lieAlgebra (specialUnitaryHom (Fin N))} (hT : IsColourBasis T) (q : ℕ) :
     ∃ (b : Module.Basis (Σ J, d J × d J) ℂ (Space (specialUnitaryHom (Fin N)))) (C : ι → ℝ)
       (o : Σ J, d J × d J) (hb : IsLinkBasis μ continuous_specialUnitaryHom
-        specialUnitaryHom_mem_unitaryGroup T b (fun k ↦ C k.1) o (fundamentalCasimir (Fin N))),
+        specialUnitaryHom_mem T b (fun k ↦ C k.1) o (fundamentalCasimir (Fin N))),
       IsIrrepBasis R b ∧ ∃ x₀ K : ℝ, 0 < x₀ ∧ 0 ≤ K ∧ K * x₀ ≤ 1 / 4 ∧
       ∀ {V E P : Type*} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E] [Fintype P]
         {Λ : Lattice V E} {plaq : P → Σ x : V, Λ.Path x x} {β : P → ℂ} {a θ : ℝ},
@@ -89,7 +89,7 @@ theorem exists_spectrum_specialUnitary {N : ℕ} (hN : 2 ≤ N)
   have hgap := hasLinkGap_specialUnitary hT
   classical
   obtain ⟨b, C, l, o, hb, hlb, hl⟩ := exists_isLinkBasis_irrep μ continuous_specialUnitaryHom
-    specialUnitaryHom_mem_unitaryGroup specialUnitaryHom_injective R hT hgap
+    specialUnitaryHom_mem specialUnitaryHom_injective R hT hgap
   have ho := isTrivialIrrep_of_eq_algebraMap hb hlb.vacuum
   obtain ⟨x₀, K, hx₀, hK, hKx, H⟩ := exists_levels_pureGauge hgap.pos hb hlb hl
     ho.subsingleton q

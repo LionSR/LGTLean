@@ -393,6 +393,10 @@ theorem totalOn_gaugePotential (a b : ℝ) (f : ((ZMod L × ZMod L) × Bool → 
     simp only [onPlane, finiteL2_apply_of_notMem _ _ hx, sub_zero, mul_zero, sum_const_zero,
       add_zero]
 
+/-- The four links at the vertex `v`. -/
+def vertexLinks (s : Equiv.Perm ℤ) (v : ℤ × ℤ) : Finset 𝔼 :=
+  {(v, false), (v, true), ((s.symm v.1, v.2), false), ((v.1, s.symm v.2), true)}
+
 end LGT.GroupPlane
 
 end

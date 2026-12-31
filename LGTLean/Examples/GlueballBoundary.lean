@@ -106,7 +106,7 @@ theorem isLeast_parityMatrix (hN : 3 ≤ N) (hD : 2 ≤ D) (hL : 3 ≤ L)
     let ht := isHermitian_parityMatrix (t := B) (isHermitian_glueballMatrix _ _ _)
       (glueballMatrix_flip hL N a x) r
     IsLeast (Set.range ht.eigenvalues) (parityMinimum N D r * (x ^ 2 / a)) := by
-  let dir : Directions D := ⟨(⟨0, by omega⟩, ⟨1, by omega⟩), Fin.mk_lt_mk.2 zero_lt_one⟩
+  let dir : Plane D := ⟨(⟨0, by omega⟩, ⟨1, by omega⟩), Fin.mk_lt_mk.2 zero_lt_one⟩
   have : Nonempty (PlaquetteIndex L D) := ⟨(0, dir)⟩
   intro B ht
   constructor

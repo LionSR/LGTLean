@@ -35,11 +35,11 @@ theorem exists_blochThree_upper (hD : 2 ≤ D) (ha : 0 < a) (β : ℝ) (k : Fin 
   exact ⟨y, mem_spectrum_blochThree.mpr (.inl hy), by linarith⟩
 
 theorem modelExcessThree_gap (hD : 2 ≤ D) (ha : 0 < a) (hβ : β ≤ 0)
-    (hsm : |β| * D ≤ a) (k : Fin D → ℝ) (v : Directions D × Bool → ℂ)
+    (hsm : |β| * D ≤ a) (k : Fin D → ℝ) (v : Plane D × Bool → ℂ)
     (hv : ∑ i, v i = 0) :
     2 * D * weightThree a β * normSqSum v ≤ modelExcessThree a β k v := by
   have hd : 2 ≤ (D : ℝ) := by exact_mod_cast hD
-  have hn : (Fintype.card (Directions D × Bool) : ℝ) = D * (D - 1 : ℝ) := by
+  have hn : (Fintype.card (Plane D × Bool) : ℝ) = D * (D - 1 : ℝ) := by
     rw [Fintype.card_prod, Fintype.card_bool, mul_comm, Nat.cast_mul, Nat.cast_ofNat]
     exact two_mul_card_pairIndex_real (by omega)
   have h := modelExcessThree_spread hD ha hβ hsm k v
@@ -48,7 +48,7 @@ theorem modelExcessThree_gap (hD : 2 ≤ D) (ha : 0 < a) (hβ : β ≤ 0)
 
 theorem exists_quadratic_band_three (hD : 2 ≤ D) (ha : 0 < a) (hβ : β < 0)
     (hsm : |β| * D ≤ a) {m δ η : ℝ} (hη : 0 ≤ η) (hη' : η < 1)
-    {M : (Fin D → ℂ) → Matrix (Directions D × Bool) (Directions D × Bool) ℂ}
+    {M : (Fin D → ℂ) → Matrix (Plane D × Bool) (Plane D × Bool) ℂ}
     (h : ∀ k : Fin D → ℝ, MatchesRelative (M fun μ ↦ k μ) (blochThree a β fun μ ↦ k μ)
       m (evenThreshold D a β) δ η) :
     ∃ E : (Fin D → ℝ) → ℝ, E 0 = m ∧ IsQuadraticBand M E (weightThree a β) η :=

@@ -25,6 +25,7 @@ The two critical points are found by different methods, here from the exploratio
 and there from the inequalities for Ising spins.
 -/
 
+open Matrix (signOn)
 open Finset Filter
 open scoped Topology
 
@@ -186,17 +187,17 @@ theorem linkFun_couplings (κ b : ℝ) (φ : 𝓗) :
     gaugeHamiltonian, h2]
   have h3 : ∀ e : (ZMod L × ZMod L) × Bool, linkFun φ g - (2 : ℂ)⁻¹ *
       ∑ h, linkFun φ (Function.update g e h) =
-        2⁻¹ * (linkFun φ g - linkFun φ (g * flipSign {e})) := fun e ↦ by
+        2⁻¹ * (linkFun φ g - linkFun φ (g * signOn {e})) := fun e ↦ by
     have h4 : ∑ h, linkFun φ (Function.update g e h) =
         linkFun φ (Function.update g e (g e)) + linkFun φ (Function.update g e (-g e)) := by
       rw [show (univ : Finset ℤˣ) = {g e, -g e} by
         rcases Int.units_eq_one_or (g e) with h | h <;> rw [h] <;> decide,
         sum_pair (by rcases Int.units_eq_one_or (g e) with h | h <;> rw [h] <;> decide)]
-    have h5 : g * flipSign {e} = Function.update g e (-g e) := funext fun e' ↦ by
+    have h5 : g * signOn {e} = Function.update g e (-g e) := funext fun e' ↦ by
       by_cases he : e' = e
       · subst he
-        simp [flipSign]
-      · simp [flipSign, he]
+        simp [signOn]
+      · simp [signOn, he]
     rw [h4, Function.update_eq_self, h5]
     ring
   have h6 : ∀ p : ZMod L × ZMod L, (linkFun φ g -

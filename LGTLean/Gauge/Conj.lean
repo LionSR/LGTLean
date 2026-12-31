@@ -8,6 +8,8 @@ import Mathlib.Algebra.Algebra.Subalgebra.Basic
 import Mathlib.Data.Matrix.Basic
 import Mathlib.GroupTheory.NoncommPiCoprod
 import Mathlib.LinearAlgebra.Matrix.Trace
+import Mathlib.Analysis.Complex.Basic
+import Mathlib.LinearAlgebra.UnitaryGroup
 
 /-!
 # Conjugation by units and matrices of operators
@@ -166,3 +168,25 @@ theorem commute_noncommPiCoprod_apply (y : ∀ i, N i) (z : M) (h : ∀ i, Commu
   · exact fun x _ ↦ h x
 
 end MonoidHom
+
+namespace LGT
+
+namespace RepFunctions
+
+variable (n : Type*) [Fintype n] [DecidableEq n]
+
+/-- The defining representation of `U(N)`, for `N` the cardinality of `n`. -/
+def unitaryHom : Matrix.unitaryGroup n ℂ →* Matrix n n ℂ :=
+  (Matrix.unitaryGroup n ℂ).subtype
+
+/-- The defining representation of `SU(N)`, for `N` the cardinality of `n`. -/
+def specialUnitaryHom : Matrix.specialUnitaryGroup n ℂ →* Matrix n n ℂ :=
+  (Matrix.specialUnitaryGroup n ℂ).subtype
+
+end RepFunctions
+
+/-- The defining representation of `SU(2)` on `ℂ²`. -/
+def doublet : Matrix.specialUnitaryGroup (Fin 2) ℂ →* Matrix (Fin 2) (Fin 2) ℂ :=
+  (Matrix.specialUnitaryGroup (Fin 2) ℂ).subtype
+
+end LGT

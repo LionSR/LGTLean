@@ -70,7 +70,7 @@ theorem sgn_mul (u v : ℤˣ) : sgn (u * v) = sgn u * sgn v := by
   simp [sgn]
 
 theorem sgn_mul_self (u : ℤˣ) : sgn u * sgn u = 1 := by
-  rw [← sgn_mul, units_int_mul_self]
+  rw [← sgn_mul, Int.units_mul_self]
   simp
 
 /-- `(1 + sgn(ab) sgn(c) sgn(d))/2` is `1` when `ac = bd` and `0` otherwise. -/
@@ -81,7 +81,7 @@ theorem half_one_add_sgn (a b c d : ℤˣ) :
     ring
   rw [h]
   split_ifs with hac
-  · rw [hac, units_int_mul_self]
+  · rw [hac, Int.units_mul_self]
     norm_num [sgn]
   · rw [units_int_mul_eq_neg_one hac]
     norm_num [sgn]
@@ -337,13 +337,13 @@ theorem card_filter_mul_eq [Nonempty V] (hconn : ∀ x y : V, Nonempty (Λ.Path 
     have hc : ∀ v, t v * y v = t v₀ * y v₀ := fun v ↦
       Lattice.Path.eq_of_forall_src_eq_dst (s := fun v ↦ t v * y v) h (hconn v v₀).some
     have ht : ∀ v, t v = t v₀ * y v₀ * y v := fun v ↦ by
-      rw [← hc v, mul_assoc, units_int_mul_self, mul_one]
+      rw [← hc v, mul_assoc, Int.units_mul_self, mul_one]
     rcases Int.units_eq_one_or (t v₀ * y v₀) with h0 | h0
     · exact Or.inl (funext fun v ↦ by rw [ht v, h0, one_mul])
     · exact Or.inr (funext fun v ↦ by rw [ht v, h0, neg_one_mul])
   · rintro (rfl | rfl) e
-    · rw [units_int_mul_self, units_int_mul_self]
-    · simp only [neg_mul, units_int_mul_self]
+    · rw [Int.units_mul_self, Int.units_mul_self]
+    · simp only [neg_mul, Int.units_mul_self]
 
 /-- With an outside vertex `o`, the only transformation `t` with `t_o = 1` and `t y` constant
 along every link is `v ↦ y_o y_v`. -/
@@ -358,11 +358,11 @@ theorem card_filter_mul_eq_singleton (hconn : ∀ x y : V, Nonempty (Λ.Path x y
   · rintro ⟨hto, h⟩
     have hc : ∀ v, t v * y v = t o * y o := fun v ↦
       Lattice.Path.eq_of_forall_src_eq_dst (s := fun v ↦ t v * y v) h (hconn v o).some
-    exact funext fun v ↦ by rw [← mul_one (t v), ← units_int_mul_self (y v), ← mul_assoc, hc v,
+    exact funext fun v ↦ by rw [← mul_one (t v), ← Int.units_mul_self (y v), ← mul_assoc, hc v,
       hto, one_mul]
   · rintro rfl
-    refine ⟨units_int_mul_self _, fun e ↦ ?_⟩
-    rw [mul_assoc, units_int_mul_self, mul_assoc, units_int_mul_self]
+    refine ⟨Int.units_mul_self _, fun e ↦ ?_⟩
+    rw [mul_assoc, Int.units_mul_self, mul_assoc, Int.units_mul_self]
 
 /-! ### The range of `W` -/
 

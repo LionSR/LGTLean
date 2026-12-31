@@ -62,10 +62,10 @@ theorem card_hypercubicTorus_eq_mul_card_cells {L d ℓ : ℕ} [NeZero L] (hℓ 
 
 /-- There are at most `d²` plaquettes and links for every vertex of the torus. -/
 theorem card_hypercubicTorus_loops_le {L d : ℕ} [NeZero L] :
-    (Fintype.card ((Fin d → ZMod L) × LatticePlane d ⊕ (Fin d → ZMod L) × Fin d) : ℝ) ≤
+    (Fintype.card ((Fin d → ZMod L) × Plane d ⊕ (Fin d → ZMod L) × Fin d) : ℝ) ≤
       (d : ℝ) ^ 2 * Fintype.card (Fin d → ZMod L) := by
   have h1 := Nat.mul_le_mul_left (Fintype.card (Fin d → ZMod L)) (card_latticePlane_add_le d)
-  rw [Fintype.card_sum, Fintype.card_prod (Fin d → ZMod L) (LatticePlane d),
+  rw [Fintype.card_sum, Fintype.card_prod (Fin d → ZMod L) (Plane d),
     Fintype.card_prod (Fin d → ZMod L) (Fin d), Fintype.card_fin, ← mul_add, mul_comm ((d : ℝ) ^ 2)]
   exact_mod_cast h1
 
@@ -88,7 +88,7 @@ satisfies `S(ρ_A) + S(ρ_{Aᶜ}) - S(ρ) ≤ C (|∂A| + |F_A|)` for every set 
 across the cut. -/
 theorem exists_physicalThermalState_specialUnitary (hT : IsColourBasis T) :
     ∃ (κ : Type) (b : Module.Basis κ ℂ (Space (specialUnitaryHom n))) (ev : κ → ℝ) (o : κ)
-      (_ : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup T b ev o
+      (_ : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem T b ev o
         (fundamentalCasimir n)),
       ∀ {g β₀ m₀ t₀ : ℝ}, g ≠ 0 → 0 < β₀ → 0 ≤ m₀ → ∀ d ℓ : ℕ, ∃ C : ℝ, 0 ≤ C ∧
         ∀ {L : ℕ} [NeZero L] {m : (Fin d → ZMod L) → ℝ} {t : (Fin d → ZMod L) × Fin d → ℂ},
@@ -101,7 +101,7 @@ theorem exists_physicalThermalState_specialUnitary (hT : IsColourBasis T) :
               (hypercubicPlaquettes L d) (fun _ ↦ g ^ 2 / 2) (fun v s ↦ |m v| * s.card)
               (fun _ ↦ -(1 / (2 * (g : ℂ) ^ 2))) t β₀ C ψ lam p z := by
   obtain ⟨κ, b, ev, o, f, hb, hf⟩ := exists_isLinkBasis_degree μ
-    continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup hT
+    continuous_specialUnitaryHom specialUnitaryHom_mem hT
     (hasLinkGap_specialUnitary hT)
   refine ⟨κ, b, ev, o, hb, fun {g β₀ m₀ t₀} hg hβ₀ hm₀ d ℓ ↦ ?_⟩
   have hg2 : 0 < g ^ 2 / 2 := by positivity
@@ -113,7 +113,7 @@ theorem exists_physicalThermalState_specialUnitary (hT : IsColourBasis T) :
   have hms : ∀ (w : Fin d → Fin (L / ℓ)) v, m (Equiv.addRight (hypercubicCellVector ℓ w) v) = m v :=
     fun w v ↦ hmp _ v
   exact H (W := Fin d → Fin (L / ℓ)) (a₁ := g ^ 2 / 2) (χ := fun _ ↦ FermionFock.basis n ∅)
-    (isFermionMatter_hole specialUnitaryHom_mem_unitaryGroup m)
+    (isFermionMatter_hole specialUnitaryHom_mem m)
     { le_electric := fun _ ↦ le_rfl
       electric_le := fun _ ↦ le_rfl
       plaquette_le := fun _ ↦ (norm_magnetic_coupling g).trans_le (le_max_left _ _)
@@ -121,7 +121,7 @@ theorem exists_physicalThermalState_specialUnitary (hT : IsColourBasis T) :
       mass_le := fun v s ↦ by
         rw [abs_mul, abs_abs, Nat.abs_cast]
         exact mul_le_mul (hm v) (by exact_mod_cast Finset.card_le_univ s) (Nat.cast_nonneg _) hm₀
-      unitary := fun v ↦ isUnitaryMatter_hole specialUnitaryHom_mem_unitaryGroup (m v)
+      unitary := fun v ↦ isUnitaryMatter_hole specialUnitaryHom_mem (m v)
       mass_invariant := fun v g ↦ commute_mass_hole (m v) g }
     (fun v s ↦ by positivity) (fun _ ↦ (FermionFock.basis n).ne_zero ∅)
     (fun v g ↦ charge_vacuum_hole (m v) g)

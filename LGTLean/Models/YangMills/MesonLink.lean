@@ -58,9 +58,6 @@ theorem secondQMatrix_singleton (M : Matrix n n ℂ) (i k : n) : secondQMatrix M
     Finset.sum_apply, Finsupp.smul_apply, smul_eq_mul, Finsupp.single_apply,
     Finset.singleton_inj, mul_ite, mul_one, mul_zero, Finset.sum_ite_eq', Finset.mem_univ, ite_true]
 
-/-- The sign of the hole of the colour `a`. -/
-def holeSign (a : n) : ℂ := insertSign a (Finset.univ.erase a)
-
 theorem holeSign_mul_self (a : n) : holeSign a * holeSign a = 1 :=
   insertSign_mul_self (Finset.notMem_erase a _)
 

@@ -42,8 +42,8 @@ private theorem two_le_momentumWeight {D : ℕ} [NeZero D] {v : Fin D → ℝ} (
 directional derivative on a set of uniformly positive length. The
 direction uses the maximum norm, so `π v` reaches the zone boundary. -/
 theorem HasGlueballMotion.exists_speeds {N D : ℕ} {a x K V : ℝ}
-    {M : (Fin D → ℂ) → Matrix (Directions D × Bool) (Directions D × Bool) ℂ}
-    {F : (Fin D → ℝ) → Fin (Fintype.card (Directions D × Bool)) → ℝ}
+    {M : (Fin D → ℂ) → Matrix (Plane D × Bool) (Plane D × Bool) ℂ}
+    {F : (Fin D → ℝ) → Fin (Fintype.card (Plane D × Bool)) → ℝ}
     (h : HasGlueballMotion N a x K M) (hN : 3 ≤ N) (hD : 2 ≤ D)
     (ha : 0 < a) (hx : x ≠ 0) (hV : 0 < V)
     (hF : IsOrderedBlochSpectrum (fun k : Fin D → ℝ ↦ M fun i ↦ k i) F)
@@ -54,7 +54,7 @@ theorem HasGlueballMotion.exists_speeds {N D : ℕ} {a x K V : ℝ}
         volume.real ({s | oppositeExchange N / D * (x ^ 2 / a) / Real.pi <
           deriv (fun u : ℝ ↦ F (k + u • v) i) s} ∩ Set.Ioc 0 Real.pi) := by
   have : NeZero D := ⟨by omega⟩
-  have hq : Nonempty (Directions D × Bool) := Fintype.card_pos_iff.1 (by
+  have hq : Nonempty (Plane D × Bool) := Fintype.card_pos_iff.1 (by
     rw [card_oriented_directions]
     exact Nat.mul_pos (by omega) (by omega))
   have hd : (0 : ℝ) < D := Nat.cast_pos.2 (by omega)
@@ -86,13 +86,13 @@ theorem exists_glueball_speeds {N : ℕ} (hN : 3 ≤ N)
     {D : ℕ} (hD : 2 ≤ D) :
     ∃ (b : Module.Basis (Σ J, d J × d J) ℂ (Space (specialUnitaryHom (Fin N)))) (C : ι → ℝ)
       (o : Σ J, d J × d J) (hb : IsLinkBasis μ continuous_specialUnitaryHom
-        specialUnitaryHom_mem_unitaryGroup T b (fun k ↦ C k.1) o (fundamentalCasimir (Fin N))),
+        specialUnitaryHom_mem T b (fun k ↦ C k.1) o (fundamentalCasimir (Fin N))),
       IsIrrepBasis R b ∧ ∃ x₀ K V g : ℝ, 0 < x₀ ∧ 0 < K ∧ 0 < V ∧ 0 < g ∧
         ∀ {a x : ℝ}, 0 < a → x ≠ 0 → |x| ≤ x₀ * a →
           ∃ (hs : IsUniformStrongCoupling (Fintype.card (Fin N)) D
                (fundamentalCasimir (Fin N)) a (x : ℂ) (1 / 2))
-            (M : (Fin D → ℂ) → Matrix (Directions D × Bool) (Directions D × Bool) ℂ)
-            (F : (Fin D → ℝ) → Fin (Fintype.card (Directions D × Bool)) → ℝ),
+            (M : (Fin D → ℂ) → Matrix (Plane D × Bool) (Plane D × Bool) ℂ)
+            (F : (Fin D → ℝ) → Fin (Fintype.card (Plane D × Bool)) → ℝ),
             hb.HasGlueballMotionOnTori D a x K g ∧
             hb.IsInfiniteBlochMatrix Prod.fst Prod.snd (x : ℂ) a |x| K g (blochConstant K D) M ∧
             HasGlueballMotion N a x K M ∧

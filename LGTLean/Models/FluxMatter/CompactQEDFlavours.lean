@@ -68,7 +68,7 @@ namespace LGT
 namespace CompactQED
 
 open AbelianFlux FermionFock
-open Schwinger (flavourSite flavourParity flavourCharge flavourBilinear isCharge_flavourSite
+open Schwinger (flavourSite flavourCharge flavourBilinear isCharge_flavourSite
   flavourParity_mem_invariants flavourBilinear_mem_invariants transports_flavourBilinear
   isGenerator_flavourBilinear commute_flavourBilinear_parity commute_flavourBilinear
   flavourBilinear_diagonal)
@@ -278,7 +278,7 @@ def fermionHamiltonian (g gmag t : ℝ) (m : V → ℝ) (μ : Φ → ℝ) :
     Module.End ℂ (StateSpace ℂ ℤ (fun _ : V ↦ Finset Φ) E) :=
   (gmag * Fintype.card P : ℂ) • 1 +
     SpeciesMatter.hamiltonian (integerPairing c) 1 (integerPairing_one c) Λ
-      (fun v ↦ flavourSite c (bg v)) (fun _ ↦ flavourParity Φ) (bothDirections Λ plaq)
+      (fun v ↦ flavourSite c (bg v)) (fun _ ↦ parityOp Φ) (bothDirections Λ plaq)
       (fun _ ↦ -gmag / (2 * Fintype.card Φ)) (fun _ l ↦ g ^ 2 / 2 * (l : ℂ) ^ 2)
       (fun v ↦ flavourBilinear (diagonal fun α ↦ ((m v + μ α : ℝ) : ℂ)))
       (fun _ ↦ -(t : ℂ) • 1) (fun _ ↦ -(t : ℂ) • 1)
@@ -292,9 +292,9 @@ theorem fermionHamiltonian_eq :
         ∑ v, (fermionSystem c Λ bg).matterEmb v
           (flavourBilinear (diagonal fun α ↦ ((m v + μ α : ℝ) : ℂ))) +
         fermionMagneticEnergy c Λ bg plaq gmag +
-        (∑ e, (fermionSystem c Λ bg).diracHopping (fun _ ↦ flavourParity Φ) (-(t : ℂ) • 1)
+        (∑ e, (fermionSystem c Λ bg).diracHopping (fun _ ↦ parityOp Φ) (-(t : ℂ) • 1)
             (.forward e (.nil (Λ.dst e)) : Λ.Path (Λ.src e) (Λ.dst e)) +
-          ∑ e, (fermionSystem c Λ bg).diracHopping (fun _ ↦ flavourParity Φ) (-(t : ℂ) • 1)
+          ∑ e, (fermionSystem c Λ bg).diracHopping (fun _ ↦ parityOp Φ) (-(t : ℂ) • 1)
             (.backward e (.nil (Λ.src e)) : Λ.Path (Λ.dst e) (Λ.src e))) := by
   rw [fermionHamiltonian, SpeciesMatter.hamiltonian, fermionMagneticEnergy, Fintype.sum_prod_type]
   simp only [Fintype.sum_bool, bothDirections, smul_add, add_comm
@@ -320,7 +320,7 @@ def fermionClosedHamiltonian :
     Module.End ℂ ((V → Finset Φ) × SpeciesMatter.ClosedFlux Λ ℤ →₀ ℂ) :=
   (gmag * Fintype.card P : ℂ) •
       (1 : Module.End ℂ ((V → Finset Φ) × SpeciesMatter.ClosedFlux Λ ℤ →₀ ℂ)) +
-    closedHamiltonian (1 : ℤ) Λ (fun v ↦ flavourSite c (bg v)) (fun _ ↦ flavourParity Φ)
+    closedHamiltonian (1 : ℤ) Λ (fun v ↦ flavourSite c (bg v)) (fun _ ↦ parityOp Φ)
       (fun v ↦ flavourCharge (bg v)) hT (bothDirections Λ plaq)
       (fun _ ↦ -gmag / (2 * Fintype.card Φ)) (fun _ l ↦ g ^ 2 / 2 * (l : ℂ) ^ 2)
       (fun v ↦ flavourBilinear (diagonal fun α ↦ ((m v + μ α : ℝ) : ℂ)))

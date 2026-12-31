@@ -85,11 +85,11 @@ theorem mem_fundamentalSpace {w : Space 𝐃} (hw : w ∈ entries N) : w ∈ fun
   Submodule.subset_span (Set.mem_insert_of_mem _ hw)
 
 theorem conj_mem_fundamentalSpace {f : Space 𝐃} (hf : f ∈ fundamentalSpace N) :
-    conj specialUnitaryHom_mem_unitaryGroup f ∈ fundamentalSpace N := by
+    conj specialUnitaryHom_mem f ∈ fundamentalSpace N := by
   induction hf using Submodule.span_induction with
   | mem f hf =>
     rcases hf with rfl | ⟨p, rfl⟩ | ⟨p, rfl⟩
-    · rw [show conj specialUnitaryHom_mem_unitaryGroup (1 : Space 𝐃) = 1 from
+    · rw [show conj specialUnitaryHom_mem (1 : Space 𝐃) = 1 from
         RepFunctions.ext fun g ↦ by simp]
       exact one_mem_fundamentalSpace
     · rw [conj_coeff]
@@ -97,7 +97,7 @@ theorem conj_mem_fundamentalSpace {f : Space 𝐃} (hf : f ∈ fundamentalSpace 
     · rw [conj_coeffInv]
       exact mem_fundamentalSpace (.inl ⟨(_, _), rfl⟩)
   | zero =>
-    rw [show conj specialUnitaryHom_mem_unitaryGroup (0 : Space 𝐃) = 0
+    rw [show conj specialUnitaryHom_mem (0 : Space 𝐃) = 0
       from RepFunctions.ext fun g ↦ by simp]
     exact Submodule.zero_mem _
   | add f h _ _ hf hh =>
@@ -394,14 +394,14 @@ theorem meanForm_nondegenerate (f : fundamentalSpace N) (h : ∀ h, meanForm μ 
   have h1 := h ⟨_, conj_mem_fundamentalSpace f.property⟩
   rw [meanForm_apply, h0, zero_mul, mul_zero, zero_sub, neg_eq_zero, mul_comm] at h1
   exact Subtype.ext ((haarInner_self_eq_zero μ continuous_specialUnitaryHom
-    specialUnitaryHom_mem_unitaryGroup).1 h1)
+    specialUnitaryHom_mem).1 h1)
 
 /-- The constant function as an element of `H_Q`. -/
 def one : fundamentalSpace N :=
   ⟨1, one_mem_fundamentalSpace⟩
 
 /-- The projected operator `A_Q` on `H_Q`. -/
-local notation "𝐏" => compress μ continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup
+local notation "𝐏" => compress μ continuous_specialUnitaryHom specialUnitaryHom_mem
   (fundamentalSpace N)
 
 /-- **The projected link variables have rank two**: `P_Q w P_Q = w ∧ 1` for an entry `w` of `U` or
@@ -438,12 +438,12 @@ theorem compress_mem_skewAdjoint_meanForm {A : Module.End ℂ (Space 𝐃)} (h0 
     (hA : ∀ f h, 𝐄 (A f * h) = -𝐄 (f * A h)) :
     𝐏 A ∈ skewAdjointLieSubalgebra (meanForm μ) := by
   have key : ∀ f, ∀ h ∈ fundamentalSpace N, 𝐄 ((proj μ continuous_specialUnitaryHom
-      specialUnitaryHom_mem_unitaryGroup (fundamentalSpace N) f : Space 𝐃) * h) = 𝐄 (f * h) :=
+      specialUnitaryHom_mem (fundamentalSpace N) f : Space 𝐃) * h) = 𝐄 (f * h) :=
     fun f h hh ↦ by
-      rw [mul_comm, ← haarInner_conj μ _ specialUnitaryHom_mem_unitaryGroup,
+      rw [mul_comm, ← haarInner_conj μ _ specialUnitaryHom_mem,
         haarInner_proj μ _ _ _ (conj_mem_fundamentalSpace hh), haarInner_conj, mul_comm]
   have key1 : ∀ f, 𝐄 (proj μ continuous_specialUnitaryHom
-      specialUnitaryHom_mem_unitaryGroup (fundamentalSpace N) f : Space 𝐃) = 𝐄 f := fun f ↦ by
+      specialUnitaryHom_mem (fundamentalSpace N) f : Space 𝐃) = 𝐄 f := fun f ↦ by
     simpa using key f 1 one_mem_fundamentalSpace
   refine mem_skewAdjointLieSubalgebra.2 fun f h ↦ ?_
   rw [meanForm_symm μ f, meanForm_apply, meanForm_apply, compress_apply, compress_apply, key1,
@@ -454,7 +454,7 @@ theorem compress_mem_skewAdjoint_meanForm {A : Module.End ℂ (Space 𝐃)} (h0 
 
 /-- The embedding algebra of `Q = {1, N, N̄}`. -/
 local notation "𝐐" => embeddingAlgebra μ continuous_specialUnitaryHom
-  specialUnitaryHom_mem_unitaryGroup (fundamentalSpace N)
+  specialUnitaryHom_mem (fundamentalSpace N)
 
 theorem embeddingAlgebra_le_meanForm [μ.IsMulRightInvariant] (hN : 4 ≤ N) :
     𝐐 ≤ skewAdjointLieSubalgebra (meanForm μ) := by

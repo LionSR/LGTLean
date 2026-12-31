@@ -26,7 +26,7 @@ variable {D : ℕ} {a β : ℝ}
 
 open Polynomial
 
-theorem card_directions (D : ℕ) : Fintype.card (Directions D) = D.choose 2 :=
+theorem card_directions (D : ℕ) : Fintype.card (Plane D) = D.choose 2 :=
   card_pairIndex_fin D
 
 theorem evenThree_factor (a β : ℝ) (k : Fin D → ℝ) :

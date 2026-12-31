@@ -29,6 +29,7 @@ Neither paper was read for this file.
 This file mentions no gauge theory; it belongs in QICLean.
 -/
 
+open LGT.GroupElement (sgn)
 open Finset Matrix Filter LGT.FieldResponse
 open scoped Topology Matrix.Norms.Operator
 
@@ -50,65 +51,65 @@ section Column
 
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 
-theorem sum_two (f : ℤ₂ → ℝ) (g : ℝ → ℝ) (h : ∀ u, f u = g (signR u)) :
+theorem sum_two (f : ℤ₂ → ℝ) (g : ℝ → ℝ) (h : ∀ u, f u = g (sgn u)) :
     ∑ u, f u = g 1 + g (-1) := by
   have h1 : (univ : Finset ℤ₂) = {1, Multiplicative.ofAdd 1} := by decide
-  have h2 : signR 1 = 1 := by simp [signR, signEquiv]
-  have h3 : signR (Multiplicative.ofAdd 1) = -1 := by simp [signR, signEquiv]
+  have h2 : sgn 1 = 1 := by simp [sgn, signEquiv]
+  have h3 : sgn (Multiplicative.ofAdd 1) = -1 := by simp [sgn, signEquiv]
   rw [h1, sum_pair (by decide), h, h, h2, h3]
 
 /-- The coupling of two columns is linear for the sum of the spins. -/
 theorem isLinearKernel_column {τ : ℝ} (hτ : 0 < τ) (hτ1 : τ < 1) :
-    IsLinearKernel (fun x y : ι → ℤ₂ ↦ ∏ t, (1 + τ * (signR (x t) * signR (y t))))
-      (fun x u : ι → ℤ₂ ↦ ∏ t, ((1 + Real.sqrt τ * (signR (x t) * signR (u t))) / Real.sqrt 2))
-      (fun x ↦ ∑ t, signR (x t)) (fun u ↦ ∑ t, 1 * ((1 + τ) / Real.sqrt τ * signR (u t)))
+    IsLinearKernel (fun x y : ι → ℤ₂ ↦ ∏ t, (1 + τ * (sgn (x t) * sgn (y t))))
+      (fun x u : ι → ℤ₂ ↦ ∏ t, ((1 + Real.sqrt τ * (sgn (x t) * sgn (u t))) / Real.sqrt 2))
+      (fun x ↦ ∑ t, sgn (x t)) (fun u ↦ ∑ t, 1 * ((1 + τ) / Real.sqrt τ * sgn (u t)))
       (Fintype.card ι * ((1 + τ) ^ 2 / τ)) := by
   have hr : Real.sqrt τ * Real.sqrt τ = τ := Real.mul_self_sqrt hτ.le
   have hr0 : 0 < Real.sqrt τ := Real.sqrt_pos.2 hτ
   have h2 : Real.sqrt 2 * Real.sqrt 2 = 2 := Real.mul_self_sqrt two_pos.le
   have h20 : 0 < Real.sqrt 2 := Real.sqrt_pos.2 two_pos
-  have hsq : ∀ g, signR g * signR g = 1 := fun g ↦ by
+  have hsq : ∀ g, sgn g * sgn g = 1 := fun g ↦ by
     rcases signR_eq g with h | h <;> rw [h] <;> norm_num
   -- one time
   set p : ∀ (x y : ι → ℤ₂), ι → ℤ₂ → ℝ := fun x y t u ↦
-    (1 + Real.sqrt τ * (signR (x t) * signR u)) / Real.sqrt 2 *
-      ((1 + Real.sqrt τ * (signR (y t) * signR u)) / Real.sqrt 2) with hp
-  have hpe : ∀ x y t u, p x y t u = (1 + τ * (signR (x t) * signR (y t)) +
-      Real.sqrt τ * (signR (x t) + signR (y t)) * signR u) / 2 := fun x y t u ↦ by
+    (1 + Real.sqrt τ * (sgn (x t) * sgn u)) / Real.sqrt 2 *
+      ((1 + Real.sqrt τ * (sgn (y t) * sgn u)) / Real.sqrt 2) with hp
+  have hpe : ∀ x y t u, p x y t u = (1 + τ * (sgn (x t) * sgn (y t)) +
+      Real.sqrt τ * (sgn (x t) + sgn (y t)) * sgn u) / 2 := fun x y t u ↦ by
     simp only [hp]
     rw [div_mul_div_comm, h2]
     congr 1
-    linear_combination (signR (x t) * signR (y t) * (signR u * signR u)) * hr +
-      τ * signR (x t) * signR (y t) * hsq u
-  have hk : ∀ x y t, ∑ u, p x y t u = 1 + τ * (signR (x t) * signR (y t)) := fun x y t ↦ by
-    rw [sum_two _ (fun s ↦ (1 + τ * (signR (x t) * signR (y t)) +
-      Real.sqrt τ * (signR (x t) + signR (y t)) * s) / 2) fun u ↦ hpe x y t u]
+    linear_combination (sgn (x t) * sgn (y t) * (sgn u * sgn u)) * hr +
+      τ * sgn (x t) * sgn (y t) * hsq u
+  have hk : ∀ x y t, ∑ u, p x y t u = 1 + τ * (sgn (x t) * sgn (y t)) := fun x y t ↦ by
+    rw [sum_two _ (fun s ↦ (1 + τ * (sgn (x t) * sgn (y t)) +
+      Real.sqrt τ * (sgn (x t) + sgn (y t)) * s) / 2) fun u ↦ hpe x y t u]
     ring
   have hdiv : (1 + τ) / Real.sqrt τ * Real.sqrt τ = 1 + τ := div_mul_cancel₀ _ hr0.ne'
-  have hm : ∀ x y t, ∑ u, p x y t u * ((1 + τ) / Real.sqrt τ * signR u) =
-      (signR (x t) + signR (y t)) * (1 + τ * (signR (x t) * signR (y t))) := fun x y t ↦ by
-    rw [sum_two _ (fun s ↦ (1 + τ * (signR (x t) * signR (y t)) +
-      Real.sqrt τ * (signR (x t) + signR (y t)) * s) / 2 * ((1 + τ) / Real.sqrt τ * s))
+  have hm : ∀ x y t, ∑ u, p x y t u * ((1 + τ) / Real.sqrt τ * sgn u) =
+      (sgn (x t) + sgn (y t)) * (1 + τ * (sgn (x t) * sgn (y t))) := fun x y t ↦ by
+    rw [sum_two _ (fun s ↦ (1 + τ * (sgn (x t) * sgn (y t)) +
+      Real.sqrt τ * (sgn (x t) + sgn (y t)) * s) / 2 * ((1 + τ) / Real.sqrt τ * s))
         fun u ↦ by rw [hpe x y t u]]
-    have h3 : (signR (x t) + signR (y t)) * ((1 + τ) / Real.sqrt τ * Real.sqrt τ) =
-        (signR (x t) + signR (y t)) * (1 + τ * (signR (x t) * signR (y t))) := by
+    have h3 : (sgn (x t) + sgn (y t)) * ((1 + τ) / Real.sqrt τ * Real.sqrt τ) =
+        (sgn (x t) + sgn (y t)) * (1 + τ * (sgn (x t) * sgn (y t))) := by
       rw [hdiv]
-      linear_combination (-τ * signR (y t)) * hsq (x t) - τ * signR (x t) * hsq (y t)
+      linear_combination (-τ * sgn (y t)) * hsq (x t) - τ * sgn (x t) * hsq (y t)
     rw [← h3]
     ring
-  have hv : ∀ x y t, ∑ u, p x y t u * ((1 + τ) / Real.sqrt τ * signR u) ^ 2 =
-      ((signR (x t) + signR (y t)) ^ 2 + ((1 + τ) ^ 2 / τ - (signR (x t) + signR (y t)) ^ 2)) *
-        (1 + τ * (signR (x t) * signR (y t))) := fun x y t ↦ by
-    rw [sum_two _ (fun s ↦ (1 + τ * (signR (x t) * signR (y t)) +
-      Real.sqrt τ * (signR (x t) + signR (y t)) * s) / 2 * ((1 + τ) / Real.sqrt τ * s) ^ 2)
+  have hv : ∀ x y t, ∑ u, p x y t u * ((1 + τ) / Real.sqrt τ * sgn u) ^ 2 =
+      ((sgn (x t) + sgn (y t)) ^ 2 + ((1 + τ) ^ 2 / τ - (sgn (x t) + sgn (y t)) ^ 2)) *
+        (1 + τ * (sgn (x t) * sgn (y t))) := fun x y t ↦ by
+    rw [sum_two _ (fun s ↦ (1 + τ * (sgn (x t) * sgn (y t)) +
+      Real.sqrt τ * (sgn (x t) + sgn (y t)) * s) / 2 * ((1 + τ) / Real.sqrt τ * s) ^ 2)
         fun u ↦ by rw [hpe x y t u]]
     have h3 : ((1 + τ) / Real.sqrt τ) ^ 2 = (1 + τ) ^ 2 / τ := by
       rw [div_pow, sq (Real.sqrt τ), hr]
     rw [add_sub_cancel, ← h3]
     ring
   have hprod : ∀ x y u : ι → ℤ₂,
-      (∏ t, ((1 + Real.sqrt τ * (signR (x t) * signR (u t))) / Real.sqrt 2)) *
-        ∏ t, ((1 + Real.sqrt τ * (signR (y t) * signR (u t))) / Real.sqrt 2) =
+      (∏ t, ((1 + Real.sqrt τ * (sgn (x t) * sgn (u t))) / Real.sqrt 2)) *
+        ∏ t, ((1 + Real.sqrt τ * (sgn (y t) * sgn (u t))) / Real.sqrt 2) =
           ∏ t, p x y t (u t) := fun x y u ↦ prod_mul_distrib.symm
   refine ⟨fun x y ↦ prod_nonneg fun t _ ↦ ?_, fun x y ↦ ?_, fun x y ↦ ?_, fun x y ↦ ?_⟩
   · rcases signR_eq (x t) with h | h <;> rcases signR_eq (y t) with h' | h' <;> rw [h, h'] <;>
@@ -116,16 +117,16 @@ theorem isLinearKernel_column {τ : ℝ} (hτ : 0 < τ) (hτ1 : τ < 1) :
   · simp only [hprod]
     exact sum_prod_eq (hk x y)
   · simp only [hprod]
-    rw [sum_prod_mul_linear (hk x y) (ζ := fun _ u ↦ (1 + τ) / Real.sqrt τ * signR u) (hm x y)]
+    rw [sum_prod_mul_linear (hk x y) (ζ := fun _ u ↦ (1 + τ) / Real.sqrt τ * sgn u) (hm x y)]
     simp only [one_mul, sum_add_distrib]
-  · refine ⟨∑ t, 1 ^ 2 * ((1 + τ) ^ 2 / τ - (signR (x t) + signR (y t)) ^ 2), ?_, ?_⟩
+  · refine ⟨∑ t, 1 ^ 2 * ((1 + τ) ^ 2 / τ - (sgn (x t) + sgn (y t)) ^ 2), ?_, ?_⟩
     · have h3 : ∀ t ∈ (univ : Finset ι), 1 ^ 2 * ((1 + τ) ^ 2 / τ -
-          (signR (x t) + signR (y t)) ^ 2) ≤ (1 + τ) ^ 2 / τ := fun t _ ↦ by
-        nlinarith [sq_nonneg (signR (x t) + signR (y t))]
+          (sgn (x t) + sgn (y t)) ^ 2) ≤ (1 + τ) ^ 2 / τ := fun t _ ↦ by
+        nlinarith [sq_nonneg (sgn (x t) + sgn (y t))]
       refine (sum_le_sum h3).trans_eq ?_
       rw [sum_const, card_univ, nsmul_eq_mul]
     · simp only [hprod]
-      rw [sum_prod_mul_sq (hk x y) (ζ := fun _ u ↦ (1 + τ) / Real.sqrt τ * signR u) (hm x y)
+      rw [sum_prod_mul_sq (hk x y) (ζ := fun _ u ↦ (1 + τ) / Real.sqrt τ * sgn u) (hm x y)
         (hv x y)]
       simp only [one_mul, sum_add_distrib]
 
@@ -163,7 +164,7 @@ theorem pathWeight_eq_prod (n : ℕ) (w y : ℝ) (ω : (Fin 2 → ZMod l) → Fi
 
 /-- The function `A = Σ_e f_e (σ_e - σ_e')`. -/
 def gradSpin (f : (Fin 2 → ZMod l) × Fin 2 → ℝ) (U : (Fin 2 → ZMod l) → ℤ₂) : ℝ :=
-  ∑ e, f e * (signR (U e.1) - signR (U (e.1 + Pi.single e.2 1)))
+  ∑ e, f e * (sgn (U e.1) - sgn (U (e.1 + Pi.single e.2 1)))
 
 /-- **The infrared bound for the paths.** -/
 theorem sum_pathWeight_sq_le (hl : Even l) (n : ℕ) {w y : ℝ} (hw : 0 ≤ w) (hw1 : w < 1)
@@ -177,7 +178,7 @@ theorem sum_pathWeight_sq_le (hl : Even l) (n : ℕ) {w y : ℝ} (hw : 0 ≤ w) 
     exact div_pos (Real.sinh_pos_iff.2 hy) (Real.cosh_pos y)
   have hK := isLinearKernel_column (ι := ZMod (n + 1)) hτ (Real.tanh_lt_one y)
   have h1 := hK.infrared_bound (w := fun x : ZMod (n + 1) → ℤ₂ ↦
-      ∏ z, (1 + w * (signR (x z) * signR (x (z + 1)))))
+      ∏ z, (1 + w * (sgn (x z) * sgn (x (z + 1)))))
     (src := torusSrc (D := 2) (L := l)) (dst := torusDst)
     (fun x ↦ prod_nonneg fun z _ ↦ by
       rcases signR_eq (x z) with h | h <;> rcases signR_eq (x (z + 1)) with h' | h' <;>
@@ -200,8 +201,8 @@ theorem sum_pathWeight_sq_le (hl : Even l) (n : ℕ) {w y : ℝ} (hw : 0 ≤ w) 
       omega⟩) f
   have h2 : ∀ ω : (Fin 2 → ZMod l) → ZMod (n + 1) → ℤ₂,
       IsLinearKernel.weight (fun x y' : ZMod (n + 1) → ℤ₂ ↦
-        ∏ t, (1 + Real.tanh y * (signR (x t) * signR (y' t))))
-        (fun x ↦ ∏ z, (1 + w * (signR (x z) * signR (x (z + 1))))) torusSrc torusDst ω =
+        ∏ t, (1 + Real.tanh y * (sgn (x t) * sgn (y' t))))
+        (fun x ↦ ∏ z, (1 + w * (sgn (x z) * sgn (x (z + 1))))) torusSrc torusDst ω =
           pathWeight l n w y ω := fun ω ↦ by
     refine Eq.trans ?_ (pathWeight_eq_prod n w y ω).symm
     rw [IsLinearKernel.weight]
@@ -209,7 +210,7 @@ theorem sum_pathWeight_sq_le (hl : Even l) (n : ℕ) {w y : ℝ} (hw : 0 ≤ w) 
     rw [Finset.prod_comm]
     rfl
   have h3 : ∀ ω : (Fin 2 → ZMod l) → ZMod (n + 1) → ℤ₂,
-      ∑ e, f e * ((∑ t, signR (ω (torusSrc e) t)) - ∑ t, signR (ω (torusDst e) t)) =
+      ∑ e, f e * ((∑ t, sgn (ω (torusSrc e) t)) - ∑ t, sgn (ω (torusDst e) t)) =
         ∑ z : ZMod (n + 1), gradSpin f fun p ↦ ω p z := fun ω ↦ by
     simp only [gradSpin]
     rw [sum_comm]
@@ -334,7 +335,7 @@ theorem gradSpin_flipAll (f : (Fin 2 → ZMod l) × Fin 2 → ℝ) (U : (Fin 2 �
     gradSpin f (flipAll U) = -gradSpin f U := by
   rw [gradSpin, gradSpin, ← sum_neg_distrib]
   refine sum_congr rfl fun e _ ↦ ?_
-  have h : ∀ p, signR (flipAll U p) = -signR (U p) := fun p ↦ signR_ofAdd_mul _
+  have h : ∀ p, sgn (flipAll U p) = -sgn (U p) := fun p ↦ signR_ofAdd_mul _
   rw [h, h]
   ring
 
@@ -398,7 +399,7 @@ theorem pathSum_field_le (hl : Even l) (n : ℕ) {w y : ℝ} (hw : 0 ≤ w) (hw1
     exact sum_congr rfl fun z _ ↦ gradSpin_flipAll f fun p ↦ ω p z
   have hWπ : ∀ ω, W (π ω) = W ω := fun ω ↦ by
     have h1 : ∀ q q', pairValue n (π ω) q q' = pairValue n ω q q' := fun q q' ↦ by
-      have h2 : ∀ p z, signR (π ω p z) = -signR (ω p z) := fun p z ↦ signR_ofAdd_mul _
+      have h2 : ∀ p z, sgn (π ω p z) = -sgn (ω p z) := fun p z ↦ signR_ofAdd_mul _
       exact (congrArg₂ (· * ·) (h2 q.1 q.2) (h2 q'.1 q'.2)).trans (neg_mul_neg _ _)
     rw [hW, pathWeight_eq_prod, pathWeight_eq_prod]
     simp only [h1]
@@ -519,7 +520,7 @@ theorem infrared_ground (hl : Even l) {a b : ℝ} (ha : 0 < a) (hb : 0 < b)
     (hi₀ : ∀ i, (isHermitian_twistedMatrix (l := l) (fun _ ↦ 1) a b).eigenvalues i ≤
       (isHermitian_twistedMatrix (l := l) (fun _ ↦ 1) a b).eigenvalues i₀)
     (f : (Fin 2 → ZMod l) × Fin 2 → ℝ) (μ : (Fin 2 → ZMod l) → ℝ)
-    (hμ : ∀ U, gradSpin f U = ∑ p, μ p * signR (U p)) :
+    (hμ : ∀ U, gradSpin f U = ∑ p, μ p * sgn (U p)) :
     (∑ U, (gradSpin f U * (isHermitian_twistedMatrix (l := l) (fun _ ↦ 1) a
       b).eigenfunction i₀ U) ^ 2) ^ 2 ≤ 8 * b / a * (∑ e, f e ^ 2) * ∑ p, μ p ^ 2 := by
   classical
@@ -539,7 +540,7 @@ theorem infrared_ground (hl : Even l) {a b : ℝ} (ha : 0 < a) (hb : 0 < b)
     rw [← h1]
     exact sum_congr rfl fun U _ ↦ sq _
   have hstep : ∀ p U, (gradSpin f U - gradSpin f (flipSpin p U)) ^ 2 ≤ 4 * μ p ^ 2 := fun p U ↦ by
-    have h1 : gradSpin f U - gradSpin f (flipSpin p U) = 2 * μ p * signR (U p) := by
+    have h1 : gradSpin f U - gradSpin f (flipSpin p U) = 2 * μ p * sgn (U p) := by
       rw [hμ, hμ, ← sum_sub_distrib, sum_eq_single p]
       · rw [flipSpin, Function.update_self, signR_ofAdd_mul]
         ring

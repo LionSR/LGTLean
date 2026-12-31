@@ -54,7 +54,7 @@ theorem IsGappedGroundStateOn.add_const {X : Type*} {d d' : X → ℝ} {T : ℓ�
     have h1 := h.gap y hy hfin h0
     have h2 : ∑' x, d' x * ‖y x‖ ^ 2 = ∑' x, d x * ‖y x‖ ^ 2 + c * ‖y‖ ^ 2 := by
       simp only [hd, add_mul]
-      rw [(summable_mul_of_finite hfin d).tsum_add ((summable_norm_sq y).mul_left c),
+      rw [(summable_diag hfin d).tsum_add ((summable_norm_sq y).mul_left c),
         tsum_mul_left, tsum_norm_sq]
     rw [h2]
     linarith
@@ -299,7 +299,7 @@ theorem exists_staggeredDensity_torus {N : ℕ} (hN : 3 ≤ N)
     [μ.IsOpenPosMeasure] {ι : Type*} [Fintype ι] [DecidableEq ι]
     {T : ι → lieAlgebra (specialUnitaryHom (Fin N))} (hT : IsColourBasis T) :
     ∃ (κ : Type) (b : Module.Basis κ ℂ (Space (specialUnitaryHom (Fin N)))) (ev : κ → ℝ) (o : κ),
-      IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup T b ev o
+      IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem T b ev o
         (fundamentalCasimir (Fin N)) ∧
       ∀ (D : ℕ), 1 ≤ D → ∀ (K ε : ℝ), 1 ≤ K → 0 < ε → ε < 1 →
       ∃ (x₀ : ℝ) (L₀ : ℕ), 0 < x₀ ∧ ∀ (L : ℕ) [NeZero L], Even L → L₀ ≤ L →
@@ -346,12 +346,12 @@ theorem exists_staggeredDensity_torus {N : ℕ} (hN : 3 ≤ N)
     · rw [hk, hb.ev_vacuum]
     · exact hC.le.trans (hb.le_ev k hk)
   -- the interaction is self-adjoint
-  have hUl := isUnitaryLink_linkU continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup μ
+  have hUl := isUnitaryLink_linkU continuous_specialUnitaryHom specialUnitaryHom_mem μ
     hT hb.haarInner_eq hC hb.casimir_eq fun i j ↦
       ⟨coeff_mem_casimirCutoff hT.sum_mul_self_eq_fundamentalCasimir i j,
         coeffInv_mem_casimirCutoff hT.sum_mul_self_eq_fundamentalCasimir i j⟩
   have hM := MatterLattice.isFermionMatter_fock_lattice (V := Fin D → ZMod L)
-    (specialUnitaryHom_mem_unitaryGroup (n := Fin N))
+    (specialUnitaryHom_mem (n := Fin N))
   have hHs : IsSelfAdjoint Hint := by
     rw [hHint]
     exact isSelfAdjoint_sum _ fun i _ ↦ hM.isSelfAdjoint hUl r i
@@ -367,7 +367,7 @@ theorem exists_staggeredDensity_torus {N : ℕ} (hN : 3 ≤ N)
   have hne : ∀ d, (energiesOn F d Hint).Nonempty := fun d ↦
     ⟨_, ketL2 (pattern o s), by
       rw [hF]
-      exact ketL2_pattern_mem_physicalSubspace hl hr specialUnitaryHom_mem_unitaryGroup
+      exact ketL2_pattern_mem_physicalSubspace hl hr specialUnitaryHom_mem
         (fun g ↦ g.2.2) hb.vacuum _,
       (Set.finite_singleton (pattern o s)).subset fun x hx ↦ by
         by_contra h0
@@ -473,7 +473,7 @@ theorem exists_firstOrderTransition_torus {N : ℕ} (hN : 3 ≤ N)
     [μ.IsOpenPosMeasure] {ι : Type*} [Fintype ι] [DecidableEq ι]
     {T : ι → lieAlgebra (specialUnitaryHom (Fin N))} (hT : IsColourBasis T) :
     ∃ (κ : Type) (b : Module.Basis κ ℂ (Space (specialUnitaryHom (Fin N)))) (ev : κ → ℝ) (o : κ),
-      IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup T b ev o
+      IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem T b ev o
         (fundamentalCasimir (Fin N)) ∧
       ∀ (D : ℕ), 1 ≤ D → ∀ (K ε : ℝ), 1 ≤ K → 0 < ε → ε < 1 →
       ∃ x₀ : ℝ, 0 < x₀ ∧ ∀ {a θ m δ : ℝ}, 0 < a → 0 < θ → θ ≤ x₀ * a → m ≠ 0 → |m| ≤ x₀ * θ →

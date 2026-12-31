@@ -65,13 +65,13 @@ theorem centralMinimum_mul_latticeInner_le_electric
       (latticeInner bM μ ψ
         ((system Λ matter).electric (fun e ↦ (w e : ℂ) • casimir T) ψ)).re := by
   have hb := isIrrepBasis_repBasis μ continuous_specialUnitaryHom R₀
-    specialUnitaryHom_mem_unitaryGroup specialUnitaryHom_injective
+    specialUnitaryHom_mem specialUnitaryHom_injective
   obtain ⟨C, hC⟩ := exists_casimir_repBasis μ continuous_specialUnitaryHom
-    specialUnitaryHom_mem_unitaryGroup specialUnitaryHom_injective R₀ hT
+    specialUnitaryHom_mem specialUnitaryHom_injective R₀ hT
   obtain ⟨q, A, ha, hq⟩ := exists_flux_minimum hz hb hT hC
   have hI := latticeInner_eq_basisInner (E := E) bM μ continuous_specialUnitaryHom
-    specialUnitaryHom_mem_unitaryGroup (haarInner_eq_repBasis μ continuous_specialUnitaryHom
-      R₀ specialUnitaryHom_mem_unitaryGroup specialUnitaryHom_injective)
+    specialUnitaryHom_mem (haarInner_eq_repBasis μ continuous_specialUnitaryHom
+      R₀ specialUnitaryHom_mem specialUnitaryHom_injective)
   rw [hI, hI]
   have h := labelExpectation_le_electric (bM := bM) (Q := Q) (w := w)
     (t := centralMinimum Λ w Q) (f := fun _ ↦ 0) hb hC (mem_center_of_eq_rootN hz)
@@ -100,9 +100,9 @@ theorem electric_pair_dichotomy (bM : ∀ v, Module.Basis (κM v) ℂ (MM v))
   let μ : Measure G₀ := Measure.haarMeasure ⊤
   have : IsProbabilityMeasure μ := ⟨Measure.haarMeasure_self⟩
   have hb := isIrrepBasis_repBasis μ continuous_specialUnitaryHom R₀
-    specialUnitaryHom_mem_unitaryGroup specialUnitaryHom_injective
+    specialUnitaryHom_mem specialUnitaryHom_injective
   obtain ⟨C, hC⟩ := exists_casimir_repBasis μ continuous_specialUnitaryHom
-    specialUnitaryHom_mem_unitaryGroup specialUnitaryHom_injective R₀ hT
+    specialUnitaryHom_mem specialUnitaryHom_injective R₀ hT
   obtain ⟨q, A, ha, hq⟩ := exists_flux_minimum hz hb hT hC
   obtain ⟨p, hp, he⟩ := exists_eigenvalue_eq Λ matter bM
     (ev := fun i : Σ J : Dual G₀, Fin J.out.1 × Fin J.out.1 ↦ C i.1) hC hne hE

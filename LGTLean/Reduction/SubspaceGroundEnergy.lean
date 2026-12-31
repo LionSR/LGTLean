@@ -56,11 +56,6 @@ theorem subspaceGroundEnergy_top :
   · rintro ⟨y, ⟨⟨h1, -⟩, h2⟩, rfl⟩
     exact ⟨y, Submodule.mem_top, h1, h2, rfl⟩
 
-/-- Sums over finitely supported vectors converge. -/
-theorem summable_mul_of_finite {y : ℓ²(X, ℂ)} (hy : (Function.support y).Finite) (f : X → ℝ) :
-    Summable fun x ↦ f x * ‖y x‖ ^ 2 :=
-  summable_of_hasFiniteSupport (hy.subset fun x hx h0 ↦ hx (by simp [h0]))
-
 /-- The mean of a bounded function. -/
 theorem summable_mul_of_bounded {G : ℝ} (hg : ∀ x, |g x| ≤ G) (y : ℓ²(X, ℂ)) :
     Summable fun x ↦ g x * ‖y x‖ ^ 2 :=
@@ -90,7 +85,7 @@ theorem bddBelow_energiesOn {c : ℝ} (hd : ∀ x, -c ≤ d x) : BddBelow (energ
   rintro _ ⟨y, -, hfin, hy, rfl⟩
   have h1 : -c ≤ ∑' x, d x * ‖y x‖ ^ 2 := by
     have h2 := ((summable_norm_sq y).mul_left (-c)).tsum_le_tsum
-      (fun x ↦ mul_le_mul_of_nonneg_right (hd x) (sq_nonneg _)) (summable_mul_of_finite hfin d)
+      (fun x ↦ mul_le_mul_of_nonneg_right (hd x) (sq_nonneg _)) (summable_diag hfin d)
     rwa [tsum_mul_left, tsum_norm_sq, hy, one_pow, mul_one] at h2
   have h3 : |(⟪y, T y⟫_ℂ).re| ≤ ‖T‖ := by
     refine (Complex.abs_re_le_norm _).trans ((norm_inner_le_norm _ _).trans ?_)
@@ -110,7 +105,7 @@ theorem subspaceGroundEnergy_add_le {G c : ℝ} (hg : ∀ x, |g x| ≤ G) (hd : 
   have h1 := (abs_le.1 (abs_tsum_mul_le hg y)).2
   rw [hy, one_pow, mul_one] at h1
   simp only [add_mul]
-  rw [(summable_mul_of_finite hfin d).tsum_add (summable_mul_of_finite hfin g)]
+  rw [(summable_diag hfin d).tsum_add (summable_diag hfin g)]
   linarith
 
 section Eigen

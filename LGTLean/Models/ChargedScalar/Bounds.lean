@@ -64,10 +64,7 @@ def groundConfig : Config Bool F V E := (0, 0)
 
 section Link
 
-/-- The number of particles and antiparticles. -/
-def occ (n : Bool → ℕ) : ℝ := n true + n false
-
-theorem occ_nonneg (n : Bool → ℕ) : 0 ≤ occ n := by unfold occ; positivity
+theorem occ_nonneg (n : Bool → ℕ) : 0 ≤ Boson.level n := by unfold Boson.level; positivity
 
 /-- The square of the coefficient of `create σ`. -/
 def upSq : Bool → (Bool → ℕ) → ℝ
@@ -99,32 +96,34 @@ def sgn : Bool → ℝ
   | true => 1
   | false => -1
 
-theorem occ_up {σ : Bool} {n : Bool → ℕ} (h : upAmp σ n ≠ 0) : occ (up σ n) = occ n + sgn σ := by
+theorem occ_up {σ : Bool} {n : Bool → ℕ} (h : upAmp σ n ≠ 0) : Boson.level (up σ n) = Boson.level n
+    + sgn σ := by
   cases σ
   · have h1 : n false ≠ 0 := fun h1 ↦ h (by simp [upAmp, h1])
     have h2 : 1 ≤ n false := Nat.one_le_iff_ne_zero.mpr h1
-    simp [occ, up, sgn, Nat.cast_sub h2]
+    simp [Boson.level, up, sgn, Nat.cast_sub h2]
     ring
-  · simp [occ, up, sgn]
+  · simp [Boson.level, up, sgn]
     ring
 
 theorem occ_down {σ : Bool} {n : Bool → ℕ} (h : downAmp σ n ≠ 0) :
-    occ (down σ n) = occ n - sgn σ := by
+    Boson.level (down σ n) = Boson.level n - sgn σ := by
   cases σ
-  · simp [occ, down, sgn]
+  · simp [Boson.level, down, sgn]
     ring
   · have h1 : n true ≠ 0 := fun h1 ↦ h (by simp [downAmp, h1])
     have h2 : 1 ≤ n true := Nat.one_le_iff_ne_zero.mpr h1
-    simp [occ, down, sgn, Nat.cast_sub h2]
+    simp [Boson.level, down, sgn, Nat.cast_sub h2]
     ring
 
 /-- The number of particles and antiparticles at the two ends of a link. -/
 def linkOcc (e : E) (q : Config Bool F V E) : ℝ :=
-  occ (q.1 (Λ.src e)) + occ (q.1 (Λ.dst e))
+  Boson.level (q.1 (Λ.src e)) + Boson.level (q.1 (Λ.dst e))
 
 omit [AddCommGroup F] [Fintype V] [Fintype E] [DecidableEq V] [DecidableEq E] in
 theorem linkOcc_eq (e : E) (d : Bool) (q : Config Bool F V E) :
-    linkOcc Λ e q = occ (q.1 (headVertex Λ e d)) + occ (q.1 (headVertex Λ e !d)) := by
+    linkOcc Λ e q = Boson.level (q.1 (headVertex Λ e d)) + Boson.level (q.1 (headVertex Λ e !d)) :=
+        by
   cases d
   · exact add_comm _ _
   · rfl
@@ -160,7 +159,7 @@ theorem sum_norm_hopAmp_le (e : E) (q : Config Bool F V E) :
     ∑ j, ‖hopAmp Λ e j q‖ ≤ 2 * linkOcc Λ e q + 4 := by
   refine (Finset.sum_le_sum fun j _ ↦ norm_hopAmp_le Λ e j q).trans_eq ?_
   simp only [Fintype.sum_prod_type, Fintype.sum_bool, headVertex, Bool.not_true, Bool.not_false,
-    upSq, downSq, linkOcc, occ]
+    upSq, downSq, linkOcc, Boson.level]
   ring
 
 omit [Fintype V] [Fintype E] in
@@ -190,7 +189,7 @@ theorem sum_norm_hopAmp_mul_le {e : E} (he : Λ.src e ≠ Λ.dst e) (q : Config 
         (2 * (linkOcc Λ e q + (sgn j.2.1 - sgn j.2.2)) + 4) =
       4 * (linkOcc Λ e q + 2) ^ 2 + 8 := by
     simp only [Fintype.sum_prod_type, Fintype.sum_bool, headVertex, Bool.not_true, Bool.not_false,
-      upSq, downSq, linkOcc, occ, sgn]
+      upSq, downSq, linkOcc, Boson.level, sgn]
     ring
   rw [h2]
   nlinarith
@@ -207,9 +206,9 @@ omit [DecidableEq V] [DecidableEq E]
 plus `μ` times the number of particles and antiparticles. -/
 theorem le_diagEnergy_sub (hW : ∀ v (m n : ℕ), W v 0 0 + μ * (m + n) ≤ W v m n)
     (q : Config Bool F V E) :
-    ∑ e, (f e (q.2 e) - f e 0) + μ * ∑ v, occ (q.1 v) ≤
+    ∑ e, (f e (q.2 e) - f e 0) + μ * ∑ v, Boson.level (q.1 v) ≤
       diagEnergy f W q - diagEnergy f W groundConfig := by
-  have h1 : ∑ v, (W v 0 0 + μ * occ (q.1 v)) ≤ ∑ v, W v (q.1 v true) (q.1 v false) :=
+  have h1 : ∑ v, (W v 0 0 + μ * Boson.level (q.1 v)) ≤ ∑ v, W v (q.1 v true) (q.1 v false) :=
     Finset.sum_le_sum fun v _ ↦ hW v _ _
   rw [Finset.sum_add_distrib, ← Finset.mul_sum] at h1
   change _ ≤ (∑ e, f e (q.2 e) + ∑ v, W v (q.1 v true) (q.1 v false)) -
@@ -223,11 +222,11 @@ include hf hμ hW
 
 /-- The occupation of a set of vertices is bounded by the energy. -/
 theorem sum_occ_le_energy (S : Finset V) (q : Config Bool F V E) :
-    ∑ v ∈ S, occ (q.1 v) ≤ μ⁻¹ * |diagEnergy f W q - diagEnergy f W groundConfig| := by
+    ∑ v ∈ S, Boson.level (q.1 v) ≤ μ⁻¹ * |diagEnergy f W q - diagEnergy f W groundConfig| := by
   have h1 := le_diagEnergy_sub (E := E) (f := f) hW q
   have h2 : 0 ≤ ∑ e, (f e (q.2 e) - f e 0) :=
     Finset.sum_nonneg fun e _ ↦ sub_nonneg.mpr (hf e _)
-  have h3 : ∑ v ∈ S, occ (q.1 v) ≤ ∑ v, occ (q.1 v) :=
+  have h3 : ∑ v ∈ S, Boson.level (q.1 v) ≤ ∑ v, Boson.level (q.1 v) :=
     Finset.sum_le_univ_sum_of_nonneg fun v ↦ occ_nonneg _
   rw [inv_mul_eq_div, le_div_iff₀ hμ, mul_comm]
   linarith [mul_le_mul_of_nonneg_left h3 hμ.le,
@@ -301,7 +300,7 @@ theorem isRelL2Bounded_pair (v : V) (z : ℂ) :
         star z • (system χ u hc Λ s).matterEmb v (Boson.an false * Boson.an true)) ‖z‖
       (‖z‖ / μ) := by
   have h := isAdjointPair_matterEmb_pair χ u hc Λ s v z
-  have h0 : ∀ q : Config Bool F V E, occ (q.1 v) ≤
+  have h0 : ∀ q : Config Bool F V E, Boson.level (q.1 v) ≤
       μ⁻¹ * |diagEnergy f W q - diagEnergy f W groundConfig| := fun q ↦ by
     simpa using sum_occ_le_energy hf hμ hW {v} q
   have h1 := IsRelL2Bounded.of_basis (ω := diagEnergy f W) (c := diagEnergy f W groundConfig)
@@ -312,7 +311,7 @@ theorem isRelL2Bounded_pair (v : V) (z : ℂ) :
       rw [norm_mul, norm_mul, h2, h3, mul_assoc, ← mul_one_add]
       refine mul_le_mul_of_nonneg_left ?_ (norm_nonneg _)
       have h4 := h0 q
-      rw [occ] at h4
+      rw [Boson.level] at h4
       have h5 := Real.sq_sqrt (x := (q.1 v false : ℝ) + 1) (by positivity)
       have h6 := Real.sq_sqrt (x := (q.1 v true : ℝ) + 1) (by positivity)
       rw [mul_inv, mul_assoc]
@@ -325,7 +324,7 @@ theorem isRelL2Bounded_pair (v : V) (z : ℂ) :
       rw [norm_mul, norm_mul, h2, h3, mul_assoc, zero_add, norm_star]
       refine mul_le_mul_of_nonneg_left ?_ (norm_nonneg _)
       have h4 := h0 q
-      rw [occ] at h4
+      rw [Boson.level] at h4
       have h5 := Real.sq_sqrt (x := (q.1 v false : ℝ)) (by positivity)
       have h6 := Real.sq_sqrt (x := (q.1 v true : ℝ)) (by positivity)
       rw [mul_inv, mul_assoc]

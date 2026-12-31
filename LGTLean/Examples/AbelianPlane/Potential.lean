@@ -57,10 +57,6 @@ variable {G : Type*} [CommGroup G] [Fintype G] [DecidableEq G]
 
 /-! ### The terms for a successor map -/
 
-/-- The links with an end at `v`. -/
-def starLinks (s : Equiv.Perm ℤ) (v : ℤ × ℤ) : Finset 𝔼 :=
-  {(v, false), (v, true), ((s.symm v.1, v.2), false), ((v.1, s.symm v.2), true)}
-
 /-- The gauge transformation `k` at `v`, as a configuration. -/
 def starShift (s : Equiv.Perm ℤ) (v : ℤ × ℤ) (k : G) : 𝔼 → G :=
   Pi.mulSingle (v, false) k * Pi.mulSingle (v, true) k *
@@ -71,7 +67,7 @@ variable (G) in
 def shiftPotential (s : Equiv.Perm ℤ) (a b J : ℝ) :
     Finset 𝔼 → ConfigL2 𝔼 G →L[ℂ] ConfigL2 𝔼 G :=
   gaugePotential G s a b +
-    Potential.ofTerms Prod.fst (starLinks s) fun v ↦ (J : ℂ) • (1 - shiftMean (starShift s v))
+    Potential.ofTerms Prod.fst (vertexLinks s) fun v ↦ (J : ℂ) • (1 - shiftMean (starShift s v))
 
 variable (G) in
 /-- **The gauge theory on the plane**, `a Σ_e (1 - P_e) + b Σ_p (1 - Q_p) + J Σ_v (1 - R_v)`. -/
@@ -85,8 +81,8 @@ theorem starShift_inv (s : Equiv.Perm ℤ) (v : ℤ × ℤ) (k : G) :
   simp only [starShift, Pi.mulSingle_inv, mul_inv]
 
 theorem starShift_of_notMem (s : Equiv.Perm ℤ) (v : ℤ × ℤ) (k : G) {e : 𝔼}
-    (he : e ∉ starLinks s v) : starShift s v k e = 1 := by
-  simp only [starLinks, mem_insert, mem_singleton, not_or] at he
+    (he : e ∉ vertexLinks s v) : starShift s v k e = 1 := by
+  simp only [vertexLinks, mem_insert, mem_singleton, not_or] at he
   obtain ⟨h1, h2, h3, h4⟩ := he
   simp [starShift, h1, h2, h3, h4]
 
@@ -106,11 +102,11 @@ theorem isFiniteRange_shiftPotential {s : Equiv.Perm ℤ} (hs : IsNearShift s) (
         (fun v ↦ (hJ v).1) (fun v ↦ (hJ v).2.1) (by positivity) (fun v ↦ (hJ v).2.2)
         (fun e ↦ card_le_three) (fun v x hx ↦ ?_) (fun v ↦ card_le_four)
         (fun v x hx y hy ↦ ?_) hK)
-  · simp only [starLinks, mem_insert, mem_singleton] at hx
+  · simp only [vertexLinks, mem_insert, mem_singleton] at hx
     rcases hx with rfl | rfl | rfl | rfl <;> simp
   · have h1 := hs.symm v.1
     have h2 := hs.symm v.2
-    simp only [starLinks, mem_insert, mem_singleton] at hx hy
+    simp only [vertexLinks, mem_insert, mem_singleton] at hx hy
     rcases hx with rfl | rfl | rfl | rfl <;> rcases hy with rfl | rfl | rfl | rfl <;>
       simp only [Z2.linkDistance] <;> omega
 
@@ -121,13 +117,13 @@ theorem shiftPotential_congr {s s' : Equiv.Perm ℤ} (a b J : ℝ) {Z : Finset �
     shiftPotential G s a b J Z = shiftPotential G s' a b J Z := by
   simp only [shiftPotential, Pi.add_apply]
   rw [gaugePotential_congr a b fun e he ↦ ⟨(hZ e he).1, (hZ e he).2.1⟩,
-    Potential.ofTerms_congr (T := starLinks s) (T' := starLinks s')
+    Potential.ofTerms_congr (T := vertexLinks s) (T' := vertexLinks s')
       (f' := fun v ↦ (J : ℂ) • (1 - shiftMean (starShift s' v))) fun e he ↦ ?_]
   obtain ⟨-, -, h1, h2⟩ := hZ e he
   have h3 : (starShift s e.1 : G → 𝔼 → G) = starShift s' e.1 := by
     funext k
     rw [starShift, starShift, h1, h2]
-  exact ⟨by simp only [starLinks, h1, h2], by rw [h3]⟩
+  exact ⟨by simp only [vertexLinks, h1, h2], by rw [h3]⟩
 
 /-! ### The torus on the plane -/
 
@@ -189,15 +185,15 @@ theorem totalOn_torusPotential (a b J : ℝ) (f : (TorusLink L L → G) → ℂ)
     simp only [← planeLink_apply, mem_insert, mem_singleton] at he
     rcases he with rfl | rfl | rfl | rfl <;> exact planeLink_mem_torusWindow _
   have hs : ∀ v : ZMod L × ZMod L,
-      starLinks (torusShift L) (planeVertex L v) ⊆ torusWindow L := fun v e he ↦ by
-    rw [starLinks, torusShift_symm_planeVertex_fst, torusShift_symm_planeVertex_snd] at he
+      vertexLinks (torusShift L) (planeVertex L v) ⊆ torusWindow L := fun v e he ↦ by
+    rw [vertexLinks, torusShift_symm_planeVertex_fst, torusShift_symm_planeVertex_snd] at he
     simp only [← planeLink_apply, mem_insert, mem_singleton] at he
     rcases he with rfl | rfl | rfl | rfl <;> exact planeLink_mem_torusWindow _
   rw [torusPotential, shiftPotential, gaugePotential, Potential.totalOn_add,
     Potential.totalOn_add,
     Potential.totalOn_ofTerms _ hw,
     Potential.totalOn_ofTerms _ (mem_vertices_iff hp fun v ↦ by simp [plaquetteLinks]),
-    Potential.totalOn_ofTerms _ (mem_vertices_iff hs fun v ↦ by simp [starLinks]),
+    Potential.totalOn_ofTerms _ (mem_vertices_iff hs fun v ↦ by simp [vertexLinks]),
     ← univ_map_planeLink, sum_map, sum_map, sum_map]
   simp only [_root_.add_apply, _root_.sum_apply, _root_.sub_apply, _root_.smul_apply,
     one_apply_eq_self, flatPlane_onPlane, shiftMean_onPlane (mulSingle_eq_placeValues _ _),

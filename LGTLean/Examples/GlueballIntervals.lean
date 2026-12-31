@@ -29,8 +29,8 @@ open MatterSites
 
 /-- There are `D(D-1)` choices of a plane and an orientation. -/
 theorem card_oriented_directions (D : ℕ) :
-    Fintype.card (Directions D × Bool) = D * (D - 1) := by
-  have hc (q : Directions D) :
+    Fintype.card (Plane D × Bool) = D * (D - 1) := by
+  have hc (q : Plane D) :
       ∑ μ : Fin D, (if μ = q.val.1 ∨ μ = q.val.2 then 1 else 0 : ℕ) = 2 := by
     have he : Finset.univ.filter (fun μ ↦ μ = q.val.1 ∨ μ = q.val.2) =
         ({q.val.1, q.val.2} : Finset (Fin D)) := by
@@ -39,7 +39,7 @@ theorem card_oriented_directions (D : ℕ) :
     rw [← Finset.sum_filter, he, Finset.sum_const, Finset.card_pair q.property.ne]
     rfl
   calc
-    _ = ∑ q : Directions D, ∑ μ : Fin D,
+    _ = ∑ q : Plane D, ∑ μ : Fin D,
         (if μ = q.val.1 ∨ μ = q.val.2 then 1 else 0 : ℕ) := by
       simp [hc]
     _ = _ := by
@@ -50,8 +50,8 @@ theorem card_oriented_directions (D : ℕ) :
 section Width
 
 variable {N D : ℕ} {a x K : ℝ}
-    {M : (Fin D → ℂ) → Matrix (Directions D × Bool) (Directions D × Bool) ℂ}
-    {E : (Fin D → ℝ) → Fin (Fintype.card (Directions D × Bool)) → ℝ}
+    {M : (Fin D → ℂ) → Matrix (Plane D × Bool) (Plane D × Bool) ℂ}
+    {E : (Fin D → ℝ) → Fin (Fintype.card (Plane D × Bool)) → ℝ}
 
 /-- The rise of some ordered level from rest to the zone corner is
 at least `4 o_N x²/a`, where `o_N` is the opposite exchange. The factor
@@ -61,8 +61,8 @@ theorem HasGlueballMotion.exists_rise (h : HasGlueballMotion N a x K M)
     ∃ i, 4 * oppositeExchange N * (x ^ 2 / a) ≤ E (fun _ ↦ Real.pi) i - E 0 i := by
   let k : Fin D → ℝ := fun _ ↦ Real.pi
   have hd : 0 < D * (D - 1) := Nat.mul_pos (by omega) (by omega)
-  have hc : 0 < Fintype.card (Directions D × Bool) := by rwa [card_oriented_directions]
-  have : Nonempty (Directions D × Bool) := Fintype.card_pos_iff.1 hc
+  have hc : 0 < Fintype.card (Plane D × Bool) := by rwa [card_oriented_directions]
+  have : Nonempty (Plane D × Bool) := Fintype.card_pos_iff.1 hc
   obtain ⟨i, hi, -⟩ := hE.exists_interval 0 k
   have hz : (fun ν ↦ ((0 : Fin D → ℝ) ν : ℂ)) = 0 := by ext; simp
   rw [hz] at hi
@@ -84,9 +84,9 @@ variable {N D : ℕ} [MeasurableSpace (specialUnitaryGroup (Fin N) ℂ)]
     {ι : Type*} {d : ι → Type*}
     {b : Module.Basis (Σ J, d J × d J) ℂ (Space (specialUnitaryHom (Fin N)))} {C : ι → ℝ}
     {o : Σ J, d J × d J}
-    {hb : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup
+    {hb : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem
       T b (fun k ↦ C k.1) o (fundamentalCasimir (Fin N))}
-    {a x K g K' : ℝ} {M : (Fin D → ℂ) → Matrix (Directions D × Bool) (Directions D × Bool) ℂ}
+    {a x K g K' : ℝ} {M : (Fin D → ℂ) → Matrix (Plane D × Bool) (Plane D × Bool) ℂ}
 
 /-- **Continuous ordered levels in the thermodynamic limit.** The
 Hermitian representatives of the limiting matrix need only be known
@@ -119,7 +119,7 @@ theorem exists_glueball_intervals {N : ℕ} (hN : 3 ≤ N)
     {D : ℕ} (hD : 2 ≤ D) :
     ∃ (b : Module.Basis (Σ J, d J × d J) ℂ (Space (specialUnitaryHom (Fin N)))) (C : ι → ℝ)
       (o : Σ J, d J × d J) (hb : IsLinkBasis μ continuous_specialUnitaryHom
-        specialUnitaryHom_mem_unitaryGroup T b (fun k ↦ C k.1) o (fundamentalCasimir (Fin N))),
+        specialUnitaryHom_mem T b (fun k ↦ C k.1) o (fundamentalCasimir (Fin N))),
       IsIrrepBasis R b ∧ ∃ x₀ g : ℝ, 0 < x₀ ∧ 0 < g ∧
         ∀ {a x : ℝ}, 0 < a → x ≠ 0 → |x| ≤ x₀ * a →
           ∃ (hs : IsUniformStrongCoupling (Fintype.card (Fin N)) D
@@ -151,7 +151,7 @@ theorem exists_glueball_intervals {N : ℕ} (hN : 3 ≤ N)
   obtain ⟨l, u, hlu, hr, hiff⟩ := hE.exists_intervals (fun k n ↦ by
     simpa only [Complex.ofReal_add, Complex.ofReal_mul, Complex.ofReal_ofNat,
       Complex.ofReal_intCast] using hM.periodic (fun ν ↦ k ν) n)
-  have hi (i : Fin (Fintype.card (Directions D × Bool))) (e : ℝ)
+  have hi (i : Fin (Fintype.card (Plane D × Bool))) (e : ℝ)
       (hei : e ∈ Set.Icc (l i) (u i)) :
       e ∈ Set.Icc (3 * a * c) (4 * a * c + a * g / 4) := by
     obtain ⟨k, hk⟩ := (hiff e).2 ⟨i, hei⟩

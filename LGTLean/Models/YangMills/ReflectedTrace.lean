@@ -40,12 +40,14 @@ namespace YangMills
 
 namespace LatticeReflection
 
-private theorem sum_kronecker {ι X Y : Type*} (s : Finset ι) (f : ι → Matrix X X ℂ)
+/-- The Kronecker product distributes over a sum in the first factor. -/
+theorem sum_kronecker {ι X Y : Type*} (s : Finset ι) (f : ι → Matrix X X ℂ)
     (B : Matrix Y Y ℂ) : (∑ i ∈ s, f i) ⊗ₖ B = ∑ i ∈ s, f i ⊗ₖ B := by
   ext x y
   simp only [kroneckerMap_apply, Matrix.sum_apply, Finset.sum_mul]
 
-private theorem kronecker_sum {ι X Y : Type*} (s : Finset ι) (f : ι → Matrix X X ℂ)
+/-- The Kronecker product distributes over a sum in the second factor. -/
+theorem kronecker_sum {ι X Y : Type*} (s : Finset ι) (f : ι → Matrix X X ℂ)
     (B : Matrix Y Y ℂ) : B ⊗ₖ (∑ i ∈ s, f i) = ∑ i ∈ s, B ⊗ₖ f i := by
   ext x y
   simp only [kroneckerMap_apply, Matrix.sum_apply, Finset.mul_sum]

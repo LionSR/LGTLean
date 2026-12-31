@@ -7,6 +7,7 @@ import LGTLean.Net.FiniteRangeRegister
 import LGTLean.Net.ProductFormula.InterlacedEvolution
 import LGTLean.Net.RegisterMatrix
 import LGTLean.Net.Trotter
+import QICLean.Analysis.Norm.ContractionChain
 
 /-!
 # A circuit on a finite register for an infinite system
@@ -51,9 +52,6 @@ theorem norm_exp_neg_I_smul_matrix_le {B : Matrix A A ℂ} (hB : B.IsHermitian) 
     ‖NormedSpace.exp ((-Complex.I * u) • B)‖ ≤ 1 :=
   norm_exp_neg_I_smul_le_one (𝔸 := Matrix A A ℂ) hB u
 
-theorem norm_one_matrix_le : ‖(1 : Matrix A A ℂ)‖ ≤ 1 := by
-  simpa using norm_exp_neg_I_smul_matrix_le (B := (0 : Matrix A A ℂ)) Matrix.isHermitian_zero 0
-
 /-- **Two Hermitian matrices** generate evolutions that differ by at most `|t| ‖H - H'‖`. -/
 theorem norm_exp_sub_exp_matrix_le {H H' : Matrix A A ℂ} (hH : H.IsHermitian) (hH' : H'.IsHermitian)
     (t : ℝ) : ‖NormedSpace.exp (t • (-Complex.I • H)) - NormedSpace.exp (t • (-Complex.I • H'))‖ ≤
@@ -78,7 +76,7 @@ include hH
 theorem norm_familyTrotter_le (t : ℝ) (N : ℕ) : ‖familyTrotter H t N‖ ≤ 1 := by
   have h1 : ∀ l : List (Matrix A A ℂ), (∀ B ∈ l, ‖B‖ ≤ 1) → ‖l.prod‖ ≤ 1 := fun l hl ↦ by
     induction l with
-    | nil => exact norm_one_matrix_le
+    | nil => exact Matrix.l2_opNorm_one_le
     | cons B l ih =>
       rw [List.prod_cons]
       have h1 := hl B List.mem_cons_self

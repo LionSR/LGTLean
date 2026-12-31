@@ -5,6 +5,7 @@ Authors: LGTLean contributors
 -/
 import LGTLean.Reduction.ChargeIndex
 import LGTLean.Reduction.ConfigClusteringOn
+import LGTLean.Gauge.Lattices.TorusDistance
 
 /-!
 # The charge of one step of a ring in a gapped state
@@ -40,6 +41,7 @@ condition on the phase of one step.
 The file mentions no gauge theory and belongs in QICLean.
 -/
 
+open LGT.AbelianDuality (cycleDist)
 open Filter ManyBody MeasureTheory SpectralFilter Topology
 open scoped lp InnerProductSpace
 
@@ -57,40 +59,37 @@ section Ring
 
 variable {L : ℕ} [NeZero L]
 
-/-- The distance on the ring. -/
-def ringDist (x y : ZMod L) : ℕ := (x - y).valMinAbs.natAbs
-
 omit [NeZero L] in
-theorem ringDist_triangle (x y z : ZMod L) : ringDist x z ≤ ringDist x y + ringDist y z := by
+theorem ringDist_triangle (x y z : ZMod L) : cycleDist x z ≤ cycleDist x y + cycleDist y z := by
   have h1 := ZMod.natAbs_valMinAbs_add_le (x - y) (y - z)
   rw [sub_add_sub_cancel] at h1
   exact h1.trans (Int.natAbs_add_le _ _)
 
 omit [NeZero L] in
-theorem ringDist_comm (x y : ZMod L) : ringDist x y = ringDist y x := by
-  rw [ringDist, ringDist, ← ZMod.natAbs_valMinAbs_neg, neg_sub]
+theorem ringDist_comm (x y : ZMod L) : cycleDist x y = cycleDist y x := by
+  rw [cycleDist, cycleDist, ← ZMod.natAbs_valMinAbs_neg, neg_sub]
 
 omit [NeZero L] in
-theorem ringDist_self (x : ZMod L) : ringDist x x = 0 := by
-  rw [ringDist, sub_self, ZMod.valMinAbs_zero]
+theorem ringDist_self (x : ZMod L) : cycleDist x x = 0 := by
+  rw [cycleDist, sub_self, ZMod.valMinAbs_zero]
   rfl
 
-theorem ringDist_eq_min (x y : ZMod L) : ringDist x y = min (x - y).val (L - (x - y).val) :=
+theorem ringDist_eq_min (x y : ZMod L) : cycleDist x y = min (x - y).val (L - (x - y).val) :=
   ZMod.valMinAbs_natAbs_eq_min _
 
-theorem ringDist_add_one (x : ZMod L) : ringDist (x + 1) x ≤ 1 := by
+theorem ringDist_add_one (x : ZMod L) : cycleDist (x + 1) x ≤ 1 := by
   rw [ringDist_eq_min, add_sub_cancel_left]
   refine (min_le_left _ _).trans ?_
   rw [ZMod.val_one_eq_one_mod]
   exact Nat.mod_le _ _
 
 omit [NeZero L] in
-theorem ringDist_add_right (x y z : ZMod L) : ringDist (x + z) (y + z) = ringDist x y := by
-  rw [ringDist, ringDist, add_sub_add_right_eq_sub]
+theorem ringDist_add_right (x y z : ZMod L) : cycleDist (x + z) (y + z) = cycleDist x y := by
+  rw [cycleDist, cycleDist, add_sub_add_right_eq_sub]
 
 /-- The distance of the two ends of an arc of length `l ≤ L / 2`. -/
 theorem ringDist_add_natCast (a : ZMod L) {l : ℕ} (hl : 2 * l ≤ L) :
-    ringDist (a + (l : ZMod L)) a = l := by
+    cycleDist (a + (l : ZMod L)) a = l := by
   have h0 := NeZero.pos L
   rw [ringDist_eq_min, add_sub_cancel_left, ZMod.val_natCast, Nat.mod_eq_of_lt (by omega)]
   omega
@@ -105,10 +104,10 @@ theorem mem_arc {a : ZMod L} {l : ℕ} {e : 𝔼} : e ∈ arc ρ a l ↔ (ρ e -
   simp [arc]
 
 /-- The sites within the distance `r` of the coordinate `a`. -/
-def window (a : ZMod L) (r : ℕ) : Finset 𝔼 := Finset.univ.filter fun e ↦ ringDist (ρ e) a ≤ r
+def window (a : ZMod L) (r : ℕ) : Finset 𝔼 := Finset.univ.filter fun e ↦ cycleDist (ρ e) a ≤ r
 
 omit [NeZero L] [DecidableEq 𝔼] in
-theorem mem_window {a : ZMod L} {r : ℕ} {e : 𝔼} : e ∈ window ρ a r ↔ ringDist (ρ e) a ≤ r := by
+theorem mem_window {a : ZMod L} {r : ℕ} {e : 𝔼} : e ∈ window ρ a r ↔ cycleDist (ρ e) a ≤ r := by
   simp [window]
 
 /-- One more step of an arc. -/
@@ -308,7 +307,7 @@ include h
 
 /-- The coordinates of the sites of a term are at most one step from each of them. -/
 theorem ringDist_le_one (k : K) {e e' : 𝔼} (he : e ∈ S k) (he' : e' ∈ S k) :
-    ringDist (ρ e) (ρ e') ≤ 1 := by
+    cycleDist (ρ e) (ρ e') ≤ 1 := by
   obtain ⟨x, hx⟩ := h.exists_step k
   have h1 := ringDist_add_one x
   rcases hx e he with h2 | h2 <;> rcases hx e' he' with h3 | h3 <;> rw [h2, h3]
@@ -321,7 +320,7 @@ theorem ringDist_le_one (k : K) {e e' : 𝔼} (he : e ∈ S k) (he' : e' ∈ S k
 theorem ball_subset {y : ZMod L} {k : K} (hk : k ∈ crossingTerms S ρ y) (R : ℕ) :
     ball S (S k) R ⊆ nearTerms S ρ y (R + 1) := by
   obtain ⟨-, e₀, he₀, hρ⟩ := (Finset.mem_filter.1 hk).2.imp_left id
-  have hreach : ∀ r, ∀ j ∈ reach S (S k) r, ∀ e ∈ S j, ringDist (ρ e) y ≤ r + 2 := by
+  have hreach : ∀ r, ∀ j ∈ reach S (S k) r, ∀ e ∈ S j, cycleDist (ρ e) y ≤ r + 2 := by
     intro r
     induction r with
     | zero =>
@@ -618,7 +617,7 @@ theorem exists_norm_arc_le (n q : ℕ) {J Δ : ℝ} (hJ : 0 ≤ J) (hΔ : 0 < Δ
       rw [sub_self] at h1
       obtain ⟨M, hM⟩ := (h1.norm.eventually (gt_mem_nhds (by rwa [norm_zero]))).exists
       exact ⟨bx M, by rwa [← sub_cut_apply], hbK M⟩) hΩ
-    (d := fun e ↦ ringDist (ρ e) a - (R + 1)) (fun k e he e' he' ↦ by
+    (d := fun e ↦ cycleDist (ρ e) a - (R + 1)) (fun k e he e' he' ↦ by
       have h1 := h.ringDist_le_one k he he'
       have h2 := ringDist_triangle (ρ e) (ρ e') a
       omega) (Y := window ρ a (R + 1)) (Z := window ρ b (R + 1)) (fun e he ↦ by

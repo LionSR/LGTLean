@@ -40,17 +40,13 @@ theorem apply_le {n : Type*} [Fintype n] [DecidableEq n] {U : Matrix n n ℂ} {b
     (hU : ‖U‖ ≤ b) (x : EuclideanSpace ℂ n) : ‖toEuclideanLin U x‖ ≤ b * ‖x‖ :=
   (l2_opNorm_mulVec _ _).trans (mul_le_mul_of_nonneg_right hU (norm_nonneg _))
 
-theorem contract {n : Type*} [Fintype n] [DecidableEq n] {U : Matrix n n ℂ}
-    (hU : ‖U‖ ≤ 1) (x : EuclideanSpace ℂ n) : ‖toEuclideanLin U x‖ ≤ ‖x‖ :=
-  (apply_le hU x).trans_eq (one_mul _)
-
 theorem in_sector (a : 𝓧) (hb : IsStarProjection B)
     (hc : C ∈ supportedOperators X K) (hε : ‖B - C‖ ≤ ε)
     (h : ‖z‖ ≤ s) (ha : ‖z - toEuclideanLin B z‖ ≤ ε * s) :
     ‖toEuclideanLin (pin a K) z‖ ^ 2 ≤ (‖B a a‖ + 4 * ε) * s ^ 2 := by
   let P := pin a K
   let w := toEuclideanLin B z
-  have hw := (contract hb.norm_le z).trans h
+  have hw := ((apply_le hb.norm_le z).trans_eq (one_mul _)).trans h
   have hd : ‖toEuclideanLin P z‖ ≤ ‖toEuclideanLin P w‖ + ε * s := by
     refine (norm_le_norm_add_norm_sub _ _).trans (add_le_add_right ?_ _)
     rw [norm_sub_rev, ← map_sub]

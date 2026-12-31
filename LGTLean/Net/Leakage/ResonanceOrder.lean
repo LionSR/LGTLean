@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Net.Leakage.SecondOrderResonance
+import QICLean.Analysis.Norm.ContractionChain
 
 /-!
 # The order of a resonance and the time for which a charge is conserved
@@ -208,10 +209,6 @@ private theorem norm_blochSum_sub_one_le (k : ℕ) : ∃ C : ℝ, 0 ≤ C ∧ �
   rw [norm_smul, Real.norm_of_nonneg (pow_nonneg hv0 _), mul_comm]
   exact mul_le_mul_of_nonneg_left (pow_le_of_le_one hv0 hv1 (Nat.succ_ne_zero m)) (norm_nonneg _)
 
-private theorem norm_one_le : ‖(1 : Matrix ι ι ℂ)‖ ≤ 1 := by
-  rw [← diagonal_one, l2_opNorm_diagonal]
-  exact (pi_norm_le_iff_of_nonneg zero_le_one).mpr fun _ ↦ by simp
-
 /-- **A charge is conserved up to the order of the first resonance.** Let `A` be Hermitian, and let
 `G` commute with `N` and with the effective generators `D_m`, `m < k`, of `A + V N`. Then there are
 `C` and `V₀` such that `‖τ_t(G) - G‖ ≤ C (1 / V + |t| / V^k)` under `A + V N` for all `V ≥ V₀` and
@@ -255,11 +252,11 @@ theorem exists_norm_flow_sub_le_of_order {n : ι → ℝ} {A G : Matrix ι ι �
     have h4 : ‖Y'‖ ≤ 1 + 1 / 2 * ‖Y'‖ := by
       calc ‖Y'‖ = ‖1 - (Y - 1) * Y'‖ := by rw [← h3]
         _ ≤ ‖(1 : Matrix ι ι ℂ)‖ + ‖(Y - 1) * Y'‖ := norm_sub_le _ _
-        _ ≤ _ := add_le_add norm_one_le ((norm_mul_le _ _).trans (by gcongr))
+        _ ≤ _ := add_le_add Matrix.l2_opNorm_one_le ((norm_mul_le _ _).trans (by gcongr))
     linarith
   have hYn' : ‖Y‖ ≤ 3 / 2 := by
     calc ‖Y‖ = ‖1 + (Y - 1)‖ := by rw [add_sub_cancel]
-      _ ≤ 1 + 1 / 2 := (norm_add_le _ _).trans (add_le_add norm_one_le hhalf)
+      _ ≤ 1 + 1 / 2 := (norm_add_le _ _).trans (add_le_add Matrix.l2_opNorm_one_le hhalf)
       _ = _ := by norm_num
   -- the dressed charge
   set P := Y * G * Y' with hP

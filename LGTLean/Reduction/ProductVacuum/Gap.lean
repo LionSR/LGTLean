@@ -5,6 +5,7 @@ Authors: LGTLean contributors
 -/
 import LGTLean.Reduction.ProductVacuum.ClusterEquation
 import QICLean.ManyBody.Hamiltonian.GroundSpace
+import LGTLean.Net.ProductFormula.Basic
 
 /-!
 # The gap of a weakly perturbed product vacuum
@@ -398,9 +399,9 @@ theorem _root_.LGT.ProductVacuum.isDressingWith_of_sub_le (hε0 : energy ε o = 
     · rw [hx, hε0, Complex.ofReal_zero, add_zero, smul_eq_mul]
     · simp [hx]
   have hKe : NormedSpace.exp C * K = ofMatrix H * NormedSpace.exp C := by
-    rw [hKdef, conjExp, ← mul_assoc, ← mul_assoc, exp_mul_exp_neg, one_mul]
+    rw [hKdef, conjExp, ← mul_assoc, ← mul_assoc, ProductFormula.exp_mul_exp_neg, one_mul]
   have hKe' : K * NormedSpace.exp (-C) = NormedSpace.exp (-C) * ofMatrix H := by
-    rw [hKdef, conjExp, mul_assoc, exp_mul_exp_neg, mul_one]
+    rw [hKdef, conjExp, mul_assoc, ProductFormula.exp_mul_exp_neg, mul_one]
   -- The dressing does not change the component on the vacuum.
   have hcoef : ∀ f : L1 (Config X), NormedSpace.exp C f o = f o := by
     intro f
@@ -435,7 +436,7 @@ theorem _root_.LGT.ProductVacuum.isDressingWith_of_sub_le (hε0 : energy ε o = 
     rw [← mul_apply_eq_comp, hKe', mul_apply_eq_comp, h1, map_smul]
   have hredress : ∀ φ : L1 (Config X), NormedSpace.exp C (NormedSpace.exp (-C) φ) = φ := by
     intro φ
-    rw [← mul_apply_eq_comp, exp_mul_exp_neg, one_apply_eq_self]
+    rw [← mul_apply_eq_comp, ProductFormula.exp_mul_exp_neg, one_apply_eq_self]
   -- An eigenvector of `K` below the bound is a multiple of the vacuum.
   have hmain : ∀ (M : ℝ) (lam : ℂ) (f : L1 (Config X)), K f = lam • f →
       (∀ x, f x ≠ 0 → x ≠ o → M ≤ m (excited o x)) →

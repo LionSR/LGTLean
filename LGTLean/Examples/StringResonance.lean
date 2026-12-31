@@ -136,7 +136,8 @@ theorem exists_string_breaking (hD : ∀ g, D g ∈ Matrix.unitaryGroup n ℂ) (
     ∃ M τ : ℝ, |2 * M - L * a| ≤ 40 * θ ^ 2 / a ∧ 0 < τ ∧
       τ ≤ Real.pi * L / (θ₀ * (θ₀ / (5 * M)) ^ (L - 1)) ∧
       1 - 228 * (θ / a) ^ 2 ≤ ‖star (brokenString G n L) ⬝ᵥ NormedSpace.exp ((τ : ℂ) •
-        (-Complex.I • chainQuenchHamiltonian D χ evenFilling a M t)) *ᵥ bareString D L‖ := by
+        (-Complex.I • chainQuenchHamiltonian D χ (chainStaggering _) a M t)) *ᵥ bareString D L‖ :=
+            by
   have ht0 : ∀ e, t e ≠ 0 := fun e ↦ norm_pos_iff.1 (hθ₀.trans_le (ht₀ e))
   have hc := exists_colourChar_ne_one D hD1
   obtain ⟨M, τ, h1, h2, h3, h4⟩ := exists_breaking (isFluxEnergy_pairFluxEnergy D ha hc) hL hL3 ha
@@ -160,7 +161,8 @@ theorem string_survival_ge (hD : ∀ g, D g ∈ Matrix.unitaryGroup n ℂ) (hD1 
     (ht : ∀ e, ‖t e‖ ≤ θ) (hΔ : 0 < Δ) (hΔa : Δ ≤ a / 4)
     (hM : L * a + Δ ≤ 2 * M ∨ L * a - a / 4 ≤ 2 * M ∧ 2 * M ≤ L * a - Δ) (τ : ℝ) :
     1 - 72 * (θ ^ 2 / (a * Δ)) ≤ ‖star (bareString (n := n) D L) ⬝ᵥ NormedSpace.exp ((τ : ℂ) •
-        (-Complex.I • chainQuenchHamiltonian D χ evenFilling a M t)) *ᵥ bareString D L‖ := by
+        (-Complex.I • chainQuenchHamiltonian D χ (chainStaggering _) a M t)) *ᵥ bareString D L‖ :=
+            by
   have hθ : 0 < θ := (norm_pos_iff.2 (ht0 ⟨0, by omega⟩)).trans_le (ht _)
   have h1 := survival_ge (isFluxEnergy_pairFluxEnergy D ha (exists_colourChar_ne_one D hD1)) hL hL3
     ha hθ (fun e ↦ norm_nonneg (t e)) ht hΔ hΔa hM τ
@@ -179,7 +181,8 @@ theorem isSelfAdjoint_chainQuenchHamiltonian (hD : ∀ g, D g ∈ Matrix.unitary
     simpa only [(isSelfAdjoint_defectRoot σ v).star_eq] using
       IsSelfAdjoint.star_mul_self (defectRoot (E := Fin L) (G := G) (n := n) σ v))).add ?_
   rw [← Potential.total_gather (quenchModel (Λ := chain L) (D := D) χ
-    (fun _ ↦ (a : ℂ) • (1 - noFlux G)) (fun _ ↦ fluxEnergy_mem_invariants D a) (P := Empty)
+    (fun _ ↦ (a : ℂ) • (1 - GroupElement.zeroFlux G)) (fun _ ↦ fluxEnergy_mem_invariants D a) (P :=
+        Empty)
       (fun q ↦ q.elim) (fun q ↦ q.elim) t).vertexSupport]
   exact Potential.isSelfAdjoint_total (star_gather_linkHopping (ρ := id)
     (isFermionSystem_basisMatter (chain L) hD χ) (isSelfAdjoint_fluxEnergy G χ a)
@@ -196,7 +199,8 @@ theorem overlap_sq_le (hD : ∀ g, D g ∈ Matrix.unitaryGroup n ℂ) (hD1 : ∃
     {a M : ℝ} (ha : 0 < a) {t₀ : ℝ≥0} {t : Fin L → ℂ} (ht : ∀ e, ‖t e‖ ≤ t₀) {J : ℝ}
     (hJ : J = 2 * Real.exp 2 * (a + 2 * t₀)) (hM : 240 * J ≤ M) (τ : ℝ) :
     L * ‖star (brokenString G n L) ⬝ᵥ NormedSpace.exp ((τ : ℂ) •
-        (-Complex.I • chainQuenchHamiltonian D χ evenFilling a M t)) *ᵥ bareString D L‖ ^ 2 ≤
+        (-Complex.I • chainQuenchHamiltonian D χ (chainStaggering _) a M t)) *ᵥ bareString D L‖ ^ 2
+            ≤
       (L + 1) / a * ((4 * Real.pi + 192 * Real.pi ^ 2) * ((4 * Real.exp 2 * t₀) ^ 2 / M) +
         32 * J * (1 + 3 * J * |τ|) * Real.exp (-(M / (400 * J)))) := by
   have hc := exists_colourChar_ne_one D hD1
@@ -208,13 +212,13 @@ theorem overlap_sq_le (hD : ∀ g, D g ∈ Matrix.unitaryGroup n ℂ) (hD1 : ∃
     rw [← hS, star_pairState_dotProduct D hD (fun _ ↦ norm_one), ite_eq_left rfl]
   have hβ : star (brokenString G n L) ⬝ᵥ brokenString G n L = 1 := by
     rw [← hB, star_pairState_dotProduct D hD (fun _ ↦ norm_one), ite_eq_left rfl]
-  have h0 : ∀ q, (∃ v, fillingDefect evenFilling v (q.2 v) ≠ 0) →
+  have h0 : ∀ q, (∃ v, fillingDefect (chainStaggering _) v (q.2 v) ≠ 0) →
       bareString (n := n) D L q = 0 := fun q ⟨v, hv⟩ ↦ by
     rw [← hS]
     refine ite_eq_right fun h ↦ hv ?_
     rw [h, fillingDefect_occupation, path_zero]
     rfl
-  have hflux : ∀ e, (latticeColourSystem (chain L) D χ).linkEmb e (noFlux G) *ᵥ
+  have hflux : ∀ e, (latticeColourSystem (chain L) D χ).linkEmb e (GroupElement.zeroFlux G) *ᵥ
       bareString D L = 0 := fun e ↦ by
     rw [← hS, noFlux_mulVec_pairState, h1, ite_eq_right]
     obtain ⟨g, hg⟩ := hc
@@ -222,18 +226,19 @@ theorem overlap_sq_le (hD : ∀ g, D g ∈ Matrix.unitaryGroup n ℂ) (hD1 : ∃
     have h2 := h g
     rw [zero_sub, _root_.zpow_neg_one, inv_eq_one] at h2
     exact hg (Units.ext h2)
-  have hfluxB : ∀ e, (latticeColourSystem (chain L) D χ).linkEmb e (noFlux G) *ᵥ
+  have hfluxB : ∀ e, (latticeColourSystem (chain L) D χ).linkEmb e (GroupElement.zeroFlux G) *ᵥ
       brokenString G n L = brokenString G n L := fun e ↦ by
     rw [← hB, noFlux_mulVec_pairState, charge_path_last hL e, ite_eq_left]
     intro g
     rw [sub_self, zpow_zero]
-  have hmain := sum_noFlux_chain_le hD χ evenFilling ha ht (J := J)
+  have hmain := sum_noFlux_chain_le hD χ (chainStaggering _) ha ht (J := J)
     (θ := 4 * Real.exp 2 * t₀) (by rw [hJ, Fintype.card_unique, Nat.cast_one, mul_one])
     (by rw [Fintype.card_unique, Nat.cast_one, mul_one]) hM hψ h0 hflux τ
   rw [Fintype.card_unique, Nat.cast_one, mul_one] at hmain
   refine le_trans ?_ hmain
-  set H := chainQuenchHamiltonian D χ evenFilling a M t with hH
-  have hHs : IsSelfAdjoint H := isSelfAdjoint_chainQuenchHamiltonian D χ hD evenFilling a M t
+  set H := chainQuenchHamiltonian D χ (chainStaggering _) a M t with hH
+  have hHs : IsSelfAdjoint H := isSelfAdjoint_chainQuenchHamiltonian D χ hD (chainStaggering _) a M
+      t
   have hU : NormedSpace.exp ((τ : ℂ) • (-Complex.I • H)) =
       NormedSpace.exp ((-τ) • (Complex.I • H)) := by
     congr 1
@@ -248,7 +253,7 @@ theorem overlap_sq_le (hD : ∀ g, D g ∈ Matrix.unitaryGroup n ℂ) (hD1 : ∃
   refine le_trans (le_of_eq ?_) (sum_le_sum (s := (univ : Finset (Fin L)))
     (f := fun _ ↦ ‖star (brokenString G n L) ⬝ᵥ φ‖ ^ 2) fun e _ ↦ ?_)
   · rw [sum_const, card_univ, Fintype.card_fin, nsmul_eq_mul]
-  set P₀ := (latticeColourSystem (chain L) D χ).linkEmb e (noFlux G) with hP₀
+  set P₀ := (latticeColourSystem (chain L) D χ).linkEmb e (GroupElement.zeroFlux G) with hP₀
   have hp : IsStarProjection P₀ := isStarProjection_noFlux G χ e
   have hps : P₀ᴴ = P₀ := hp.isSelfAdjoint
   -- the mean of the projection is the square of a norm

@@ -33,7 +33,7 @@ variable {N : ℕ} [m : MeasurableSpace (specialUnitaryGroup (Fin N) ℂ)]
   [IsProbabilityMeasure μ] [μ.IsMulLeftInvariant] {ι' : Type*} [Fintype ι']
   {T : ι' → lieAlgebra (specialUnitaryHom (Fin N))} {κ : Type*}
   {b : Module.Basis κ ℂ (Space (specialUnitaryHom (Fin N)))} {ev : κ → ℝ} {o : κ} {c : ℝ}
-  (hb : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup T b ev o c)
+  (hb : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem T b ev o c)
   {L D : ℕ} [NeZero L]
 
 theorem integral_three_orientedTrace_eq_zero (μ : Measure (specialUnitaryGroup (Fin N) ℂ))
@@ -48,7 +48,7 @@ theorem integral_three_orientedTrace_eq_zero (μ : Measure (specialUnitaryGroup 
     simp only [star_pow] at h
     exact h
   have hs : ∀ g, orientedTrace F true g = star (F g).trace := fun g ↦
-    (star_orientedTrace specialUnitaryHom_mem_unitaryGroup false g).symm
+    (star_orientedTrace specialUnitaryHom_mem false g).symm
   have hf : ∀ g, orientedTrace F false g = (F g).trace := fun g ↦ rfl
   have key (a : ℕ) (ha : a ≤ 3) := hv a (3 - a) (by omega) (by omega) (by omega)
   cases s <;> cases t <;> cases u <;> simp only [hs, hf]

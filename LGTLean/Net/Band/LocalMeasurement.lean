@@ -5,6 +5,7 @@ Authors: LGTLean contributors
 -/
 import LGTLean.Net.Band.Amplification
 import LGTLean.Net.Band.BandCommutator
+import QICLean.Analysis.FunctionalCalculus.ModularExpectation
 
 /-!
 # An exponential test for local indistinguishability
@@ -79,7 +80,7 @@ theorem norm_filter_sub_compression_le
     exact he
   rw [← hP, ← heq]
   refine (norm_sub_le_norm_sub_add_norm_sub _ (toEuclideanLin (F M) x) _).trans ?_
-  have hact := norm_toEuclideanLin_le (F K - F M) x
+  have hact := Entropy.norm_toEuclideanLin_le (F K - F M) x
   rw [map_sub, LinearMap.sub_apply] at hact
   refine (add_le_add (hact.trans (mul_le_mul_of_nonneg_right hdiff (norm_nonneg _)))
     hres).trans_eq ?_

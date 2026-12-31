@@ -17,6 +17,7 @@ absolute values of the coefficients of a state with charges, in the basis of the
 the links, are those of a state without charges whose energy is not larger.
 -/
 
+open LGT.SquareTorus (linkTranslation)
 open Filter Finset ManyBody Topology
 
 open scoped ComplexOrder InnerProductSpace
@@ -79,7 +80,7 @@ theorem twoFieldHamiltonian_eq_sum (κ b J : ℝ) (φ : 𝓗) :
   have hinj : Function.Injective (linkFunHom (L := L)) := linkFun_injective
   refine hinj (funext fun g ↦ ?_)
   have h1 : ∀ (G F) (φ : 𝓗), linkFunHom (localProduct G F φ) g =
-      signAt G g * linkFun φ (g * ManyBody.flipAt F) := fun G F φ ↦ by
+      signAt G g * linkFun φ (g * Matrix.signOn F) := fun G F φ ↦ by
     refine (linkFun_localProduct G F φ g).trans ?_
     congr 1
     rw [signAt, signProduct]
@@ -90,7 +91,7 @@ theorem twoFieldHamiltonian_eq_sum (κ b J : ℝ) (φ : 𝓗) :
     signAt_empty, one_mul, smul_eq_mul]
   simp only [h2]
   rw [linkFun_twoFieldHamiltonian_apply]
-  have h3 : g * ManyBody.flipAt ∅ = g := mul_one g
+  have h3 : g * Matrix.signOn ∅ = g := mul_one g
   simp only [h3, Complex.ofReal_zero, zero_mul, sub_zero, ← mul_sum]
   ring
 
@@ -171,7 +172,7 @@ theorem energy_one_le (hL : 2 ≤ L) {κ b E₀ E : ℝ} (hκ : 0 ≤ κ) {s : Z
   refine h1.trans (le_trans ?_ h2.le)
   have key : ∀ θ : 𝓗, (stateInner L θ (twoFieldHamiltonian L κ b (0 : ℝ) (0 : ℝ) θ)).re =
       ∑ g : 𝒞, (∑ e, κ * (‖linkFun θ g‖ ^ 2 -
-        (star (linkFun θ g) * linkFun θ (g * ManyBody.flipAt {e})).re) +
+        (star (linkFun θ g) * linkFun θ (g * Matrix.signOn {e})).re) +
           ∑ v, -b * ((signAt (plaquetteSet L v) g).re * ‖linkFun θ g‖ ^ 2)) := fun θ ↦ by
     rw [stateInner_eq_sum, Complex.re_sum]
     refine sum_congr rfl fun g _ ↦ ?_
@@ -181,7 +182,7 @@ theorem energy_one_le (hL : 2 ≤ L) {κ b E₀ E : ℝ} (hκ : 0 ≤ κ) {s : Z
       fun v ↦ by rcases signAt_eq_one_or (plaquetteSet L v) g with h | h <;> rw [h] <;> simp
     have h5 : star (linkFun θ g) * linkFun (twoFieldHamiltonian L κ b (0 : ℝ) (0 : ℝ) θ) g =
         ∑ e, (κ : ℂ) * (((‖linkFun θ g‖ ^ 2 : ℝ) : ℂ) -
-          star (linkFun θ g) * linkFun θ (g * ManyBody.flipAt {e})) +
+          star (linkFun θ g) * linkFun θ (g * Matrix.signOn {e})) +
             ∑ v, ((-b * ((signAt (plaquetteSet L v) g).re * ‖linkFun θ g‖ ^ 2) : ℝ) : ℂ) := by
       rw [linkFun_twoFieldHamiltonian_apply]
       simp only [Complex.ofReal_zero, zero_mul, sub_zero, neg_zero, sum_const_zero, add_zero]
@@ -199,11 +200,11 @@ theorem energy_one_le (hL : 2 ≤ L) {κ b E₀ E : ℝ} (hκ : 0 ≤ κ) {s : Z
   rw [key, key]
   refine sum_le_sum fun g _ ↦ add_le_add (sum_le_sum fun e _ ↦ ?_) (sum_le_sum fun v _ ↦ ?_)
   · refine mul_le_mul_of_nonneg_left ?_ hκ
-    have h3 : (star (linkFun η g) * linkFun η (g * ManyBody.flipAt {e})).re =
-        ‖linkFun φ g‖ * ‖linkFun φ (g * ManyBody.flipAt {e})‖ := by
+    have h3 : (star (linkFun η g) * linkFun η (g * Matrix.signOn {e})).re =
+        ‖linkFun φ g‖ * ‖linkFun φ (g * Matrix.signOn {e})‖ := by
       rw [hη, ← starRingEnd_apply, Complex.conj_ofReal, ← Complex.ofReal_mul, Complex.ofReal_re]
     have h4 : ‖linkFun η g‖ = ‖linkFun φ g‖ := by rw [hη]; simp
-    have h5 := Complex.re_le_norm (star (linkFun φ g) * linkFun φ (g * ManyBody.flipAt {e}))
+    have h5 := Complex.re_le_norm (star (linkFun φ g) * linkFun φ (g * Matrix.signOn {e}))
     rw [norm_mul, norm_star] at h5
     rw [h3, h4]
     linarith

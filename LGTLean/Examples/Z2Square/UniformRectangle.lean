@@ -181,7 +181,7 @@ private theorem matrix_levels_of_moments {ι : Type*} [Fintype ι] [DecidableEq 
   · have hsmall : |1 - Real.exp (2 * T * hM.eigenvalues i - Λ)| ≤ q / 2 := by
       refine abs_le_of_sq_le_sq ?_ (by positivity)
       nlinarith [hnear i hi, sq_nonneg q]
-    have he := abs_le.mp (abs_le_of_abs_exp_sub_one_le (by linarith) hsmall)
+    have he := abs_le.mp (SpaceTime.abs_le_of_abs_one_sub_exp (by linarith) hsmall)
     change _ ∧ -hM.eigenvalues i ≤ -Λ / (2 * T) - q / 2 + q
     rw [sub_le_iff_le_add, div_le_iff₀ (by positivity : 0 < 2 * T),
       ← sub_le_iff_le_add, le_sub_iff_add_le, le_div_iff₀ (by positivity : 0 < 2 * T)]

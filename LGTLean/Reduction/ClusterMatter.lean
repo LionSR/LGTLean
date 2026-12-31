@@ -5,6 +5,7 @@ Authors: LGTLean contributors
 -/
 import LGTLean.Reduction.ClusterSector
 import LGTLean.Reduction.GappedVacuum
+import QICLean.Analysis.Isometry.UnitPhaseScalar
 
 /-!
 # Weakly coupled matter and links
@@ -87,12 +88,9 @@ theorem star_phasedElement (hA : IsAdjoint b A A) (x x' : X) :
   rw [phasedElement, phasedElement, star_mul', star_mul', star_star, isAdjoint_iff.1 hA]
   ring
 
-theorem star_mul_self_of_norm_eq_one {z : ℂ} (hz : ‖z‖ = 1) : star z * z = 1 := by
-  rw [Complex.star_def, Complex.conj_mul', hz, Complex.ofReal_one, one_pow]
-
 theorem phasedElement_mul (hθ : ∀ x, ‖θ x‖ = 1) (x x' : X) :
     phasedElement b θ A x x' * θ x' = θ x * b.repr (A (b x')) x := by
-  rw [phasedElement, mul_assoc, star_mul_self_of_norm_eq_one (hθ x'), mul_one]
+  rw [phasedElement, mul_assoc, Complex.star_mul_self_of_norm_eq_one (hθ x'), mul_one]
 
 end Phased
 
@@ -614,7 +612,8 @@ theorem exists_groundState [Nonempty B] (h : IsWeaklyCoupledMatter b A θ S S' �
     simp only [u, isProper_encode, implies_true, ite_true, hj]
   have hu0 : ∀ y l, u y l ≠ 0 → ∀ s, IsProper a₀ f₀ l s := fun y l hl ↦
     by_contra fun h1 ↦ hl (ite_eq_right h1)
-  have hθ : ∀ x, star (θ x) * θ x = 1 := fun x ↦ star_mul_self_of_norm_eq_one (h.norm_phase x)
+  have hθ : ∀ x, star (θ x) * θ x = 1 := fun x ↦ Complex.star_mul_self_of_norm_eq_one
+    (h.norm_phase x)
   have hinner : ∀ y, (∀ x, b.repr y x ≠ 0 → ∀ e, x.2 e ∈ F) → ∀ (y' : M)
       (g : (V ⊕ E → B × F) → ℂ), (∀ x, g (encode y₀ a₀ f₀ x) = θ (j x) * b.repr y' (j x)) →
         basisInner b y y' = ∑ l, star (u y l) * g l := fun y hy y' g hg ↦ by

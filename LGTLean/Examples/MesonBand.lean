@@ -233,7 +233,7 @@ variable {N : ℕ} [MeasurableSpace (specialUnitaryGroup (Fin N) ℂ)]
 structure IsMesonLink (T : ι → lieAlgebra (specialUnitaryHom (Fin N))) {κ : Type}
     (b : Module.Basis κ ℂ (Space (specialUnitaryHom (Fin N)))) (ev : κ → ℝ) (o : κ) (u₀ : κ → ℝ)
     (f : κ → ℕ) : Prop where
-  basis : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup T b ev o
+  basis : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem T b ev o
     (fundamentalCasimir (Fin N))
   label : IsFluxLabel b ev o (fundamentalCasimir (Fin N)) (4 * N ^ 2) u₀
   commute : ∀ g, Commute (leftHom (specialUnitaryHom (Fin N)) g)
@@ -251,7 +251,7 @@ theorem exists_isMesonLink (hN : 2 ≤ N) (hT : IsColourBasis T) :
   classical
   have : NeZero N := ⟨by omega⟩
   have : Nontrivial (Fin N) := Fin.nontrivial_iff_two_le.2 hN
-  have hU := specialUnitaryHom_mem_unitaryGroup (n := Fin N)
+  have hU := specialUnitaryHom_mem (n := Fin N)
   have hgap := hasLinkGap_specialUnitary hT
   obtain ⟨κ, b, ev, o, u₀, hb, hu, -, htr⟩ := exists_isLinkBasis_isFluxLabel μ
     continuous_specialUnitaryHom hU specialUnitaryHom_injective hT
@@ -356,7 +356,7 @@ theorem IsMesonLink.exists_created_hop (hN : 2 ≤ N)
   have : NeZero N := ⟨by omega⟩
   have : Fact (1 < L) := ⟨by omega⟩
   have : Nonempty κ := ⟨o⟩
-  have hU := specialUnitaryHom_mem_unitaryGroup (n := Fin N)
+  have hU := specialUnitaryHom_mem (n := Fin N)
   have hF := MatterLattice.isFermionMatter_fock_lattice (V := Fin D → ZMod L) hU
   have hN0 : (0 : ℝ) < N := by exact_mod_cast (by omega : 0 < N)
   have hJ := hm.pos
@@ -444,7 +444,7 @@ theorem IsMesonLink.exists_model (hN : 2 ≤ N) (hT : IsColourBasis T)
   have : NeZero N := ⟨by omega⟩
   have : Nontrivial (Fin N) := Fin.nontrivial_iff_two_le.2 hN
   have : Fact (1 < L) := ⟨by omega⟩
-  have hU := specialUnitaryHom_mem_unitaryGroup (n := Fin N)
+  have hU := specialUnitaryHom_mem (n := Fin N)
   have hdet : ∀ g, (specialUnitaryHom (Fin N) g).det = 1 := fun g ↦
     (Matrix.mem_specialUnitaryGroup_iff.1 g.property).2
   have hcas := hT.sum_mul_self_eq_fundamentalCasimir
@@ -538,7 +538,7 @@ theorem IsMesonLink.exists_band (hN : 2 ≤ N) (hT : IsColourBasis T)
   classical
   have : NeZero N := ⟨by omega⟩
   have : Nontrivial (Fin N) := Fin.nontrivial_iff_two_le.2 hN
-  have hU := specialUnitaryHom_mem_unitaryGroup (n := Fin N)
+  have hU := specialUnitaryHom_mem (n := Fin N)
   have hcas := hT.sum_mul_self_eq_fundamentalCasimir
   have hl' := hl
   obtain ⟨hb, hu, htr, hUl⟩ := hl
@@ -747,7 +747,7 @@ theorem exists_meson_band {N : ℕ} (hN : 2 ≤ N)
     (hT : IsColourBasis T) {D : ℕ} (hD : 1 ≤ D) {ρ : ℝ} (hρ : (N + 1 : ℝ) / (4 * N) < ρ)
     (hρ' : ρ < 3 / 2 * fundamentalCasimir (Fin N)) :
     ∃ (κ : Type) (b : Module.Basis κ ℂ (Space (specialUnitaryHom (Fin N)))) (ev : κ → ℝ) (o : κ),
-      IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup T b ev o
+      IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem T b ev o
         (fundamentalCasimir (Fin N)) ∧
       ∃ x₀ K g : ℝ, 0 < x₀ ∧ 0 < K ∧ 0 < g ∧
         2 * (K * x₀ ^ 2) ≤ min g (2 * ρ + fundamentalCasimir (Fin N)) ∧

@@ -85,7 +85,7 @@ theorem eq_label_of_highest {J K : ι} (hb : IsIrrepBasis R b) {f g : Space D₀
     (hf : f ∈ isotypic b J) (hg : g ∈ isotypic b K) (hf' : f ≠ 0) (hg' : g ≠ 0)
     {r : Fin N → ℝ} (h1 : IsHighest f r) (h2 : IsHighest g r) : J = K := by
   let μ : Measure (specialUnitaryGroup (Fin N) ℂ) := Measure.haarMeasure ⊤
-  let core := haarCore μ continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup
+  let core := haarCore μ continuous_specialUnitaryHom specialUnitaryHom_mem
   let _ : NormedAddCommGroup (Space D₀) := core.toNormedAddCommGroup
   let _ : InnerProductSpace ℂ (Space D₀) := InnerProductSpace.ofCore core.toCore
   let e := E₀
@@ -96,7 +96,7 @@ theorem eq_label_of_highest {J K : ι} (hb : IsIrrepBasis R b) {f g : Space D₀
     have hu : (tracelessUnit j i).val = (tracelessUnit i j).valᴴ := by
       by_cases h : i = j <;> simp [tracelessUnit, h, eq_comm]
     exact haarInner_leftGen_of_conjTranspose μ continuous_specialUnitaryHom
-      specialUnitaryHom_mem_unitaryGroup hu x y
+      specialUnitaryHom_mem hu x y
   have hd : ∀ i, e i i (f + g) = (r i : ℂ) • (f + g) := fun i ↦ by
     simp only [e, map_add, h1.1, h2.1, smul_add]
   have hu : ∀ i j, i < j → e i j (f + g) = 0 := fun i j h ↦ by

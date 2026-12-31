@@ -52,27 +52,27 @@ variable [MeasurableSpace (specialUnitaryGroup (Fin 3) ℂ)]
   [IsProbabilityMeasure μ] [μ.IsMulLeftInvariant] {ι' : Type*} [Fintype ι']
   {T : ι' → lieAlgebra (specialUnitaryHom (Fin 3))} {κ : Type*}
   {b : Module.Basis κ ℂ (Space (specialUnitaryHom (Fin 3)))} {ev : κ → ℝ} {o : κ} {c : ℝ}
-  {hb : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup T b ev o c}
+  {hb : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem T b ev o c}
   {L D : ℕ} [NeZero L] {β : ℂ} {a θ K g : ℝ} {m : ℕ}
   {Ψ : Fin (m + 1) → ConfigL2 ((Fin D → ZMod L) × Fin D) κ} {E : Fin (m + 1) → ℝ}
-  {Φ : (Fin D → ZMod L) × Directions D × Bool → ConfigL2 ((Fin D → ZMod L) × Fin D) κ}
-  {t : Matrix ((Fin D → ZMod L) × Directions D × Bool) ((Fin D → ZMod L) × Directions D × Bool) ℂ}
+  {Φ : (Fin D → ZMod L) × Plane D × Bool → ConfigL2 ((Fin D → ZMod L) × Fin D) κ}
+  {t : Matrix ((Fin D → ZMod L) × Plane D × Bool) ((Fin D → ZMod L) × Plane D × Bool) ℂ}
   {lam : (Fin D → ZMod L) → ℂ}
 
 /-- **The matrix of one glueball of `SU(3)` at a momentum of the torus**, up to the second order. -/
 theorem IsLinkBasis.IsCovariantBand.norm_blochMatrix_sub_splitting_le (hL : 5 ≤ L)
     (h : hb.IsCovariantBand Prod.fst Prod.snd (fun _ ↦ β) a θ K g Ψ E Φ t lam) {k : Fin D → ℝ}
-    (hk : IsTorusMomentum L fun μ ↦ (k μ : ℂ)) (q q' : Directions D × Bool) :
+    (hk : IsTorusMomentum L fun μ ↦ (k μ : ℂ)) (q q' : Plane D × Bool) :
     ‖(blochMatrix t (fun μ ↦ (k μ : ℂ)) - (E 0 : ℂ) • 1 -
-      splittingMatrix (4 * a * c) fun _ : Directions D ↦ β) q q'‖ ≤
+      splittingMatrix (4 * a * c) fun _ : Plane D ↦ β) q q'‖ ≤
         K * (θ ^ 2 / a) * distanceSum D (1 / 4 / 2) := by
   classical
   have : Fact (1 < L) := ⟨by omega⟩
   obtain ⟨χ, hχ⟩ := hk
   let e : ℝ := E 0 + 4 * a * c
-  let t₀ : Matrix ((Fin D → ZMod L) × Directions D × Bool)
-      ((Fin D → ZMod L) × Directions D × Bool) ℂ := .of fun i j ↦
-    if i.1 = j.1 then splittingMatrix e (fun _ : Directions D ↦ β) i.2 j.2 else 0
+  let t₀ : Matrix ((Fin D → ZMod L) × Plane D × Bool)
+      ((Fin D → ZMod L) × Plane D × Bool) ℂ := .of fun i j ↦
+    if i.1 = j.1 then splittingMatrix e (fun _ : Plane D ↦ β) i.2 j.2 else 0
   have h1 := norm_blochMatrix_sub_le (t := t - t₀) (M := K * (θ ^ 2 / a)) (c := 1 / 4) (e := 0)
     (by norm_num) (fun i j ↦ by
       have h2 := h.first_order i j
@@ -93,7 +93,7 @@ theorem IsLinkBasis.IsCovariantBand.norm_blochMatrix_sub_splitting_le (hL : 5 �
   simp only [Matrix.sub_apply, mul_sub, Finset.sum_sub_distrib]
   rw [← blochMatrix_eq_of_addChar t hχ]
   have h3 : ∑ z, χ (-z) * t₀ (z, q) (0, q') =
-      splittingMatrix e (fun _ : Directions D ↦ β) q q' := by
+      splittingMatrix e (fun _ : Plane D ↦ β) q q' := by
     simp only [t₀, Matrix.of_apply, mul_ite, mul_zero]
     rw [Finset.sum_ite_eq' Finset.univ (0 : Fin D → ZMod L), ite_eq_left (Finset.mem_univ _),
       neg_zero, AddChar.map_zero_eq_one, one_mul]
@@ -104,7 +104,7 @@ theorem IsLinkBasis.IsCovariantBand.norm_blochMatrix_sub_splitting_le (hL : 5 �
 end Band
 
 theorem continuous_const_splitting {D : ℕ} (e : ℝ) (β : ℂ) :
-    Continuous fun _ : Fin D → ℝ ↦ splittingMatrix e fun _ : Directions D ↦ β := continuous_const
+    Continuous fun _ : Fin D → ℝ ↦ splittingMatrix e fun _ : Plane D ↦ β := continuous_const
 
 /-- **The splitting of the glueballs of `SU(3)` in infinite volume.** There are an orthonormal basis
 `b` of the functions of a link and constants `x₀, K, K', g > 0` that depend on `D` only, with the
@@ -127,13 +127,13 @@ theorem exists_glueball_splitting_infinite [MeasurableSpace (specialUnitaryGroup
     {T : κ → lieAlgebra (specialUnitaryHom (Fin 3))} (hT : IsColourBasis T) (D : ℕ) :
     ∃ (b : Module.Basis (Σ J, d J × d J) ℂ (Space (specialUnitaryHom (Fin 3)))) (C : ι → ℝ)
       (o : Σ J, d J × d J) (hb : IsLinkBasis μ continuous_specialUnitaryHom
-        specialUnitaryHom_mem_unitaryGroup T b (fun k ↦ C k.1) o (fundamentalCasimir (Fin 3))),
+        specialUnitaryHom_mem T b (fun k ↦ C k.1) o (fundamentalCasimir (Fin 3))),
       IsIrrepBasis R b ∧ ∃ x₀ K K' g : ℝ, 0 < x₀ ∧ 0 < K ∧ 0 < K' ∧ 0 < g ∧
       ∀ {β : ℂ} {a θ : ℝ}, 0 < a → 0 < θ → θ ≤ x₀ * a → ‖β‖ ≤ θ →
         ∃ (hs : IsUniformStrongCoupling (Fintype.card (Fin 3)) D (fundamentalCasimir (Fin 3)) a β
-            (1 / 2)) (M : (Fin D → ℂ) → Matrix (Directions D × Bool) (Directions D × Bool) ℂ),
+            (1 / 2)) (M : (Fin D → ℂ) → Matrix (Plane D × Bool) (Plane D × Bool) ℂ),
           hb.IsInfiniteBlochMatrix Prod.fst Prod.snd β a θ K g (blochConstant K D) M ∧
-          (∀ k : Fin D → ℝ, ∃ e : Directions D × Bool → ℝ,
+          (∀ k : Fin D → ℝ, ∃ e : Plane D × Bool → ℝ,
             (M fun μ ↦ k μ).charpoly = ∏ i, (Polynomial.X - Polynomial.C (e i : ℂ)) ∧
             (∀ q r, |e (q, r) - (16 / 3 * a + (if r then -1 else 1) * ‖β‖)| ≤ K' * (θ ^ 2 / a)) ∧
             ∀ i, a ≤ e i ∧ (e i : ℂ) ∈ spectrumSet (hb.gaugeInvariantFlow hT hs).generator) ∧
@@ -142,7 +142,7 @@ theorem exists_glueball_splitting_infinite [MeasurableSpace (specialUnitaryGroup
               ∃ e : ℝ, z = e ∧ a * (16 / 3 + g / 2) ≤ e := by
   classical
   obtain ⟨b, C, l, o, hR, hb, hl⟩ := exists_isLinkBasis_irrep μ continuous_specialUnitaryHom
-    specialUnitaryHom_mem_unitaryGroup specialUnitaryHom_injective R hT
+    specialUnitaryHom_mem specialUnitaryHom_injective R hT
       (hasLinkGap_specialUnitary hT)
   obtain ⟨x₀, K, g, hx₀, hK, hg, H⟩ := exists_isCovariantBand_bool le_rfl hT hR hb hl D
   have hc : fundamentalCasimir (Fin 3) = 4 / 3 := by
@@ -153,11 +153,11 @@ theorem exists_glueball_splitting_infinite [MeasurableSpace (specialUnitaryGroup
     ring
   have hD : 0 < distanceSum D (1 / 4 / 2) :=
     (summable_distanceSum D (by norm_num)).tsum_pos (fun r ↦ by positivity) 0 (by simp)
-  obtain ⟨x₁, hx₁, hx₁₀, Hx⟩ := exists_infinite_spectrum (hb := hb) (Q := Directions D × Bool)
+  obtain ⟨x₁, hx₁, hx₁₀, Hx⟩ := exists_infinite_spectrum (hb := hb) (Q := Plane D × Bool)
     (dir := Prod.fst) (ori := Prod.snd) hR hT (by rw [hc]; norm_num) hx₀ hK hg
       fun {β a θ} ha hθ hθx hβ L _ hL ↦
         ⟨_, H (β := fun _ ↦ β) hL ha hθ hθx (fun _ ↦ hβ) rfl⟩
-  set n : ℝ := (Fintype.card (Directions D × Bool) : ℝ) with hn
+  set n : ℝ := (Fintype.card (Plane D × Bool) : ℝ) with hn
   have hn0 : 0 ≤ n := Nat.cast_nonneg _
   refine ⟨b, C, o, hb, hR, x₁, K, (n + 1) * (K * distanceSum D (1 / 4 / 2)), g, hx₁, hK,
     by positivity, hg, ?_⟩
@@ -220,7 +220,7 @@ theorem exists_mass_gap_three [MeasurableSpace (specialUnitaryGroup (Fin 3) ℂ)
     {T : κ → lieAlgebra (specialUnitaryHom (Fin 3))} (hT : IsColourBasis T) {D : ℕ} (hD : 2 ≤ D) :
     ∃ (b : Module.Basis (Σ J, d J × d J) ℂ (Space (specialUnitaryHom (Fin 3)))) (C : ι → ℝ)
       (o : Σ J, d J × d J) (hb : IsLinkBasis μ continuous_specialUnitaryHom
-        specialUnitaryHom_mem_unitaryGroup T b (fun k ↦ C k.1) o (fundamentalCasimir (Fin 3))),
+        specialUnitaryHom_mem T b (fun k ↦ C k.1) o (fundamentalCasimir (Fin 3))),
       IsIrrepBasis R b ∧ ∃ x₀ K g : ℝ, 0 < x₀ ∧ 0 < K ∧ 0 < g ∧
       ∀ {β : ℂ} {a θ : ℝ}, 0 < a → 0 < θ → θ ≤ x₀ * a → ‖β‖ ≤ θ →
         ∃ (hs : IsUniformStrongCoupling (Fintype.card (Fin 3)) D (fundamentalCasimir (Fin 3)) a β
@@ -257,7 +257,7 @@ theorem exists_mass_gap_three [MeasurableSpace (specialUnitaryGroup (Fin 3) ℂ)
       · exact .inl (by simpa [sub_eq_add_neg] using h4)
     · refine .inr ⟨e, rfl, ?_, .inr (.inr he)⟩
       nlinarith [mul_pos ha hg]
-  let q₀ : Directions D := ⟨(⟨0, by omega⟩, ⟨1, by omega⟩), Fin.mk_lt_mk.2 zero_lt_one⟩
+  let q₀ : Plane D := ⟨(⟨0, by omega⟩, ⟨1, by omega⟩), Fin.mk_lt_mk.2 zero_lt_one⟩
   obtain ⟨e, -, he', he''⟩ := h1 0
   have h4 := he' q₀ true
   have h5 := he' q₀ false

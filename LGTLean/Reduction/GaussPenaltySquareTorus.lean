@@ -59,13 +59,10 @@ theorem two_ne_zero_of_three_le (hL : 3 ≤ L) : (1 + 1 : ZMod L) ≠ 0 := by
   have h2 := Nat.le_of_dvd two_pos ((ZMod.natCast_eq_zero_iff 2 L).mp h1)
   omega
 
-theorem one_ne_zero_of_three_le (hL : 3 ≤ L) : (1 : ZMod L) ≠ 0 := fun h ↦
-  two_ne_zero_of_three_le hL (by rw [h, add_zero])
-
 /-- **The squares of the torus with sides at least three are a family of plaquettes.** -/
 theorem isPlaquettes_squareTorus (hL : 3 ≤ L) :
     IsPlaquettes (squareTorus L) squareLink squareVert := by
-  have h1 := one_ne_zero_of_three_le hL
+  have h1 : (1 : ZMod L) ≠ 0 := mt ZMod.one_eq_zero_iff.1 (by omega)
   have h2 := two_ne_zero_of_three_le hL
   refine ⟨fun v i ↦ ?_, fun v i j h ↦ ?_, fun a b h ↦ ?_⟩
   · fin_cases i
@@ -91,7 +88,7 @@ theorem isPlaquettes_squareTorus (hL : 3 ≤ L) :
 
 /-- **No two links of the torus with sides at least three have the same ends.** -/
 theorem ends_squareTorus_injective (hL : 3 ≤ L) : Function.Injective (ends (squareTorus L)) := by
-  have h1 := one_ne_zero_of_three_le hL
+  have h1 : (1 : ZMod L) ≠ 0 := mt ZMod.one_eq_zero_iff.1 (by omega)
   have h2 := two_ne_zero_of_three_le hL
   rw [ends_injective_iff]
   rintro ⟨⟨x, y⟩, a⟩ ⟨⟨x', y'⟩, b⟩ h
@@ -108,7 +105,7 @@ theorem ends_squareTorus_injective (hL : 3 ≤ L) : Function.Injective (ends (sq
 /-- The torus with sides at least three has no loops. -/
 theorem src_ne_dst_squareTorus (hL : 3 ≤ L) (e : (ZMod L × ZMod L) × Bool) :
     (squareTorus L).src e ≠ (squareTorus L).dst e := by
-  have h1 := one_ne_zero_of_three_le hL
+  have h1 : (1 : ZMod L) ≠ 0 := mt ZMod.one_eq_zero_iff.1 (by omega)
   obtain ⟨⟨x, y⟩, a⟩ := e
   cases a <;> simp [h1]
 

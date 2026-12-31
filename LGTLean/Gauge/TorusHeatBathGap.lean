@@ -6,6 +6,7 @@ Authors: LGTLean contributors
 import LGTLean.Gauge.Lattices.RectangularTorus
 import LGTLean.Gauge.PlanarHeatBathGap
 import LGTLean.Net.HeatBathL2
+import Mathlib.Algebra.CharP.Basic
 
 /-!
 # A volume-independent Arrhenius bound for heat baths on a two-dimensional torus
@@ -42,16 +43,12 @@ variable {G : Type*} [Group G] {L₁ L₂ : ℕ} [NeZero L₁] [NeZero L₂]
 noncomputable def torusWeight (w : G → ℝ) (ω : (ZMod L₁ × ZMod L₂) × Bool → G) : ℝ :=
   ∏ v : ZMod L₁ × ZMod L₂, w ((rectangularPlaquette v).holonomy ω)
 
-private theorem natCast_injOn {L i j : ℕ} (hi : i < L) (hj : j < L) (h : (i : ZMod L) = j) :
-    i = j := by
-  rwa [ZMod.natCast_eq_natCast_iff', Nat.mod_eq_of_lt hi, Nat.mod_eq_of_lt hj] at h
-
 private theorem natCast_injOn' {L i j : ℕ} (hi : i ≤ L) (hj₀ : 0 < j) (hj : j < L)
     (h : (i : ZMod L) = j) : i = j := by
   rcases hi.lt_or_eq with hi | rfl
-  · exact natCast_injOn hi hj h
+  · exact CharP.natCast_injOn_Iio (ZMod _) _ hi hj h
   · rw [ZMod.natCast_self, ← Nat.cast_zero] at h
-    exact absurd (natCast_injOn (hj₀.trans hj) hj h) hj₀.ne
+    exact absurd (CharP.natCast_injOn_Iio (ZMod _) _ (hj₀.trans hj) hj h) hj₀.ne
 
 /-- **The torus cut open along the row and the column through `v₀`** is a planar chart of size
 `L₁ × L₂`. The holonomies of the chart are the inverses of those of the plaquettes, up to
@@ -64,10 +61,10 @@ noncomputable def torusChart {w : G → ℝ} (hclass : ∀ g h, w (h * g * h⁻�
   rest _ := 1
   h_inj hi hj hi' hj₀ hj' h := by
     simp only [Prod.mk.injEq, add_right_inj, and_true] at h
-    exact ⟨natCast_injOn hi hi' h.1, natCast_injOn' hj hj₀ hj' h.2⟩
+    exact ⟨CharP.natCast_injOn_Iio (ZMod _) _ hi hi' h.1, natCast_injOn' hj hj₀ hj' h.2⟩
   v_inj hi hj hi₀ hi' hj' h := by
     simp only [Prod.mk.injEq, add_right_inj, and_true] at h
-    exact ⟨natCast_injOn' hi hi₀ hi' h.1, natCast_injOn hj hj' h.2⟩
+    exact ⟨natCast_injOn' hi hi₀ hi' h.1, CharP.natCast_injOn_Iio (ZMod _) _ hj hj' h.2⟩
   h_ne_v := by simp
   v_ne_h := by simp
   rest_pos _ := one_pos
@@ -79,7 +76,8 @@ noncomputable def torusChart {w : G → ℝ} (hclass : ∀ g h, w (h * g * h⁻�
     · rintro ⟨i, j⟩ hij ⟨i', j'⟩ hij' h
       simp only [coe_product, Set.mem_prod, coe_range, Set.mem_Iio] at hij hij'
       simp only [Prod.mk.injEq, add_right_inj] at h
-      exact Prod.ext (natCast_injOn hij.1 hij'.1 h.1) (natCast_injOn hij.2 hij'.2 h.2)
+      exact Prod.ext (CharP.natCast_injOn_Iio (ZMod _) _ hij.1 hij'.1 h.1)
+        (CharP.natCast_injOn_Iio (ZMod _) _ hij.2 hij'.2 h.2)
     · rintro ⟨a, b⟩ -
       refine ⟨((a - v₀.1).val, (b - v₀.2).val), ?_, ?_⟩
       · simp [ZMod.val_lt]

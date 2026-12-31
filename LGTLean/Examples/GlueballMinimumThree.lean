@@ -106,7 +106,7 @@ theorem isLeast_glueballShiftsThree (hD : 2 ≤ D) (hL : 3 ≤ L) {a x : ℝ} (h
   have hm : (m : ℂ) ∈ spectrum ℂ A := by
     rw [← Matrix.spectrum_mulVecLin, ← Module.End.hasEigenvalue_iff_mem_spectrum]
     have hn : (fun _ : PlaquetteIndex L D × Bool ↦ (1 : ℂ)) ≠ 0 := by
-      let q : Directions D := ⟨(⟨0, by omega⟩, ⟨1, by omega⟩), Fin.mk_lt_mk.2 zero_lt_one⟩
+      let q : Plane D := ⟨(⟨0, by omega⟩, ⟨1, by omega⟩), Fin.mk_lt_mk.2 zero_lt_one⟩
       intro h
       exact one_ne_zero (congrFun h ((0, q), false))
     exact Module.End.hasEigenvalue_of_hasEigenvector

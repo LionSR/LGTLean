@@ -133,7 +133,7 @@ theorem commute_splitTerm_and_star {a b : P ⊕ E ⊕ V ⊕ E}
   rcases a with p' | e | v | l
   · exact (hb.linkEntriesCommute.commute_wilsonLoop _ _).smul_left _
   · unfold wilsonLoop Matrix.trace
-    exact Commute.sum_right _ _ _ fun i _ ↦ S.commute_linkEmb_wilsonLine_apply _
+    exact Commute.sum_right _ _ _ fun i _ ↦ S.commute_linkEmb_wilsonLine _ _
       (by rw [Lattice.Path.links_reverse]; exact h) i i
   · unfold wilsonLoop Matrix.trace
     exact Commute.sum_right _ _ _ fun i _ ↦ S.commute_matterEmb_wilsonLine v _ _ i i
@@ -260,7 +260,7 @@ theorem norm_heisenberg_wilsonLoop_le_of_lattice {t : ℝ} {N : ℕ} (hN0 : 0 < 
     rcases a with p | e | v | b
     · exact (hb.linkEntriesCommute.commute_wilsonLoop _ _).smul_right _
     · unfold wilsonLoop Matrix.trace
-      exact (Commute.sum_right _ _ _ fun i _ ↦ S.commute_linkEmb_wilsonLine_apply _
+      exact (Commute.sum_right _ _ _ fun i _ ↦ S.commute_linkEmb_wilsonLine _ _
         (fun he ↦ ha (Finset.mem_map.mpr ⟨e, he, rfl⟩)) i i).symm
     · unfold wilsonLoop Matrix.trace
       exact (Commute.sum_right _ _ _ fun i _ ↦ S.commute_matterEmb_wilsonLine v _ _ i i).symm

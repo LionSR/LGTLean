@@ -42,7 +42,7 @@ theorem exteriorHom_apply (I J : CompoundIndex N k) (g : specialUnitaryGroup (Fi
 
 theorem exteriorHom_unitary (g : specialUnitaryGroup (Fin N) ℂ) :
     exteriorHom N k g ∈ unitaryGroup _ ℂ :=
-  compoundMatrix_mem_unitaryGroup k (specialUnitaryHom_mem_unitaryGroup g)
+  compoundMatrix_mem_unitaryGroup k (specialUnitaryHom_mem g)
 
 theorem card_compoundIndex (N k : ℕ) : Fintype.card (CompoundIndex N k) = N.choose k := by
   unfold CompoundIndex
@@ -90,7 +90,7 @@ theorem exteriorHom_irreducible (hk : k < N) :
     simpa using h.symm
   simpa [hk', Ne.symm hk'] using h.symm
 
-local notation "cmin" => fun I J ↦ conj specialUnitaryHom_mem_unitaryGroup (minor I J)
+local notation "cmin" => fun I J ↦ conj specialUnitaryHom_mem (minor I J)
 
 /-- The conjugate minors transform on the left in the exterior representation. -/
 theorem leftHom_conj_minor (I J : CompoundIndex N k) (g : specialUnitaryGroup (Fin N) ℂ) :
@@ -104,7 +104,7 @@ theorem leftHom_conj_minor (I J : CompoundIndex N k) (g : specialUnitaryGroup (F
 theorem conj_minor_ne_zero (I : CompoundIndex N k) : cmin I I ≠ 0 := by
   intro h
   dsimp only at h
-  have he := conj_apply specialUnitaryHom_mem_unitaryGroup (minor I I) 1
+  have he := conj_apply specialUnitaryHom_mem (minor I I) 1
   rw [h, ← exteriorHom_apply, map_one, Matrix.one_apply_eq, star_one] at he
   exact zero_ne_one he
 

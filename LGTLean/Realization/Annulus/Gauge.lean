@@ -28,7 +28,7 @@ variable [DecidableEq V] {g h : G}
 def fill (D : Finset V) (o : V) (g : G) (k : V → G) (v : V) : G :=
   if v ∈ D then k v * ((k o)⁻¹ * g * k o) * (k v)⁻¹ else 1
 
-theorem frame_eq (hr : Λ.Routed C o a) (hx : Λ.PotentialOn C x k) :
+theorem frame_eq (hr : Λ.Linked C o a) (hx : Λ.PotentialOn C x k) :
     frame Λ D C o g x a = fill D o g k a := by
   rw [frame, fill, transport_eq hr hx]
   split <;> group

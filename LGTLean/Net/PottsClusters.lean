@@ -41,9 +41,6 @@ variable {d M T : ℕ} [NeZero M] [NeZero T] {K : Type*} [CommGroup K] [Fintype 
 
 /-! ### Twists -/
 
-/-- The second end of a bond in space. -/
-def spaceDst (e : (Fin d → ZMod M) × Fin d) : Fin d → ZMod M := e.1 + Pi.single e.2 1
-
 /-- **The seam** of the twists `γ`. -/
 def spaceTwist (γ : Fin d → K) (e : (Fin d → ZMod M) × Fin d) : K :=
   if e.1 e.2 + 1 = 0 then γ e.2 else 1
@@ -139,7 +136,7 @@ open scoped Classical in
 any twists of the bonds in space. -/
 theorem pathSum_link_eq (c : (Fin d → ZMod M) × Fin d → K) (φ : ((Fin d → ZMod M) → K) → ℝ)
     {α β τ : ℝ} (hβ : 0 < β) (hτ : 0 < τ) :
-    pathSum (fun e : (Fin d → ZMod M) × Fin d ↦ e.1) spaceDst c T φ (α / τ) (β / τ) =
+    pathSum (fun e : (Fin d → ZMod M) × Fin d ↦ e.1) torusDst c T φ (α / τ) (β / τ) =
       ((β / τ / Fintype.card K) ^ Fintype.card (Fin d → ZMod M)) ^ T *
         ∑ O : Finset (Bond d M T), (∏ e ∈ O, odds (Fintype.card K) α β τ e) *
           ∑ g : Vertex d M T → K with IsLinkTwisted c O g, φ fun y ↦ g (y, 0) := by
@@ -148,7 +145,7 @@ theorem pathSum_link_eq (c : (Fin d → ZMod M) × Fin d → K) (φ : ((Fin d �
   set ind : Bond d M T → (Vertex d M T → K) → ℝ := fun e g ↦
     if g e.1 * linkTwist c e = g (e.1 + step e.2) then 1 else 0 with hind
   have h1 : ∀ g : Vertex d M T → K, (∏ i : ZMod T,
-      ((∏ e, (1 + α / τ * bondInd (fun e : (Fin d → ZMod M) × Fin d ↦ e.1) spaceDst
+      ((∏ e, (1 + α / τ * bondInd (fun e : (Fin d → ZMod M) × Fin d ↦ e.1) torusDst
         c e fun y ↦ g (y, i))) * ∏ y, ((if g (y, i) = g (y, i + 1) then 1 else 0) +
           β / τ / Fintype.card K))) =
       ((β / τ / Fintype.card K) ^ Fintype.card (Fin d → ZMod M)) ^ T *
@@ -167,13 +164,12 @@ theorem pathSum_link_eq (c : (Fin d → ZMod M) × Fin d → K) (φ : ((Fin d �
         ring
       · simp
     have h4 : ∀ (i : ZMod T) (y : Fin d → ZMod M) (j : Fin d),
-        bondInd (fun e : (Fin d → ZMod M) × Fin d ↦ e.1) spaceDst c (y, j)
+        bondInd (fun e : (Fin d → ZMod M) × Fin d ↦ e.1) torusDst c (y, j)
           (fun y ↦ g (y, i)) = ind ((y, i), some j) g := fun i y j ↦ by
       have h3 : ((y, i) : Vertex d M T) + step (some j) = (y + Pi.single j 1, i) := by
         refine Prod.ext rfl ?_
         simp [step]
-      simp only [hind, bondInd, spaceDst, linkTwist, h3]
-      congr 1
+      simp only [hind, bondInd, torusDst, linkTwist, h3]
     simp only [h2, prod_mul_distrib, prod_const, card_univ, ZMod.card]
     rw [mul_left_comm]
     congr 1
@@ -213,7 +209,7 @@ theorem pathSum_link_eq (c : (Fin d → ZMod M) × Fin d → K) (φ : ((Fin d �
 open scoped Classical in
 /-- **The sum with twists** has the clusters that fit the twists. -/
 theorem pathSum_link (c : (Fin d → ZMod M) × Fin d → K) {α β τ : ℝ} (hβ : 0 < β) (hτ : 0 < τ) :
-    pathSum (fun e : (Fin d → ZMod M) × Fin d ↦ e.1) spaceDst c T (fun _ ↦ 1) (α / τ)
+    pathSum (fun e : (Fin d → ZMod M) × Fin d ↦ e.1) torusDst c T (fun _ ↦ 1) (α / τ)
         (β / τ) = ((β / τ / Fintype.card K) ^ Fintype.card (Fin d → ZMod M)) ^ T *
       ∑ O : Finset (Bond d M T), (if FitsTwist c O then 1 else 0) *
         clusterWeight K ends (odds (Fintype.card K) α β τ) ∅ O := by
@@ -233,7 +229,7 @@ open scoped Classical in
 /-- The sum over the spins in space and time with the twists of the directions. -/
 theorem pathSum_eq (γ : Fin d → K) (φ : ((Fin d → ZMod M) → K) → ℝ) {α β τ : ℝ} (hβ : 0 < β)
     (hτ : 0 < τ) :
-    pathSum (fun e : (Fin d → ZMod M) × Fin d ↦ e.1) spaceDst (spaceTwist γ) T φ (α / τ) (β / τ) =
+    pathSum (fun e : (Fin d → ZMod M) × Fin d ↦ e.1) torusDst (spaceTwist γ) T φ (α / τ) (β / τ) =
       ((β / τ / Fintype.card K) ^ Fintype.card (Fin d → ZMod M)) ^ T *
         ∑ O : Finset (Bond d M T), (∏ e ∈ O, odds (Fintype.card K) α β τ e) *
           ∑ g : Vertex d M T → K with IsTwisted γ O g, φ fun y ↦ g (y, 0) := by
@@ -243,7 +239,7 @@ theorem pathSum_eq (γ : Fin d → K) (φ : ((Fin d → ZMod M) → K) → ℝ) 
 open scoped Classical in
 /-- **The sum with a twist** has the clusters that are compatible with the twist. -/
 theorem pathSum_twist (γ : Fin d → K) {α β τ : ℝ} (hβ : 0 < β) (hτ : 0 < τ) :
-    pathSum (fun e : (Fin d → ZMod M) × Fin d ↦ e.1) spaceDst (spaceTwist γ) T (fun _ ↦ 1) (α / τ)
+    pathSum (fun e : (Fin d → ZMod M) × Fin d ↦ e.1) torusDst (spaceTwist γ) T (fun _ ↦ 1) (α / τ)
         (β / τ) = ((β / τ / Fintype.card K) ^ Fintype.card (Fin d → ZMod M)) ^ T *
       ∑ O : Finset (Bond d M T), (if IsCompatible γ O then 1 else 0) *
         clusterWeight K ends (odds (Fintype.card K) α β τ) ∅ O := by
@@ -298,12 +294,12 @@ open scoped Classical in
 /-- **The mean of `1{s_x = s_y}`** for the ends of a bond. -/
 theorem pathSum_bond {α β τ : ℝ} (hα : 0 < α) (hβ : 0 < β) (hτ : 0 < τ) (y : Fin d → ZMod M)
     (i : Fin d) :
-    pathSum (fun e : (Fin d → ZMod M) × Fin d ↦ e.1) spaceDst (spaceTwist (1 : Fin d → K)) T
-        (bondInd (fun e : (Fin d → ZMod M) × Fin d ↦ e.1) spaceDst (spaceTwist 1) (y, i)) (α / τ)
+    pathSum (fun e : (Fin d → ZMod M) × Fin d ↦ e.1) torusDst (spaceTwist (1 : Fin d → K)) T
+        (bondInd (fun e : (Fin d → ZMod M) × Fin d ↦ e.1) torusDst (spaceTwist 1) (y, i)) (α / τ)
           (β / τ) =
       ((Fintype.card K : ℝ)⁻¹ + (1 - (Fintype.card K : ℝ)⁻¹) *
         joinedProb K d M T (Fintype.card K) α β τ (some i) (y, 0)) *
-      pathSum (fun e : (Fin d → ZMod M) × Fin d ↦ e.1) spaceDst (spaceTwist (1 : Fin d → K)) T
+      pathSum (fun e : (Fin d → ZMod M) × Fin d ↦ e.1) torusDst (spaceTwist (1 : Fin d → K)) T
         (fun _ ↦ 1) (α / τ) (β / τ) := by
   have hq : (0 : ℝ) < Fintype.card K := Nat.cast_pos.2 Fintype.card_pos
   have hZ : 0 < ∑ O : Finset (Bond d M T),
@@ -327,14 +323,14 @@ theorem pathSum_bond {α β τ : ℝ} (hα : 0 < α) (hβ : 0 < β) (hτ : 0 < �
     refine Prod.ext rfl ?_
     simp [step]
   have h4 : (∑ g : Vertex d M T → K with IsTwisted 1 O g,
-      bondInd (fun e : (Fin d → ZMod M) × Fin d ↦ e.1) spaceDst (spaceTwist 1) (y, i)
+      bondInd (fun e : (Fin d → ZMod M) × Fin d ↦ e.1) torusDst (spaceTwist 1) (y, i)
         fun y ↦ g (y, 0)) =
       (univ.filter fun g : Vertex d M T → K ↦ IsTwisted 1 O g ∧
         g (y, 0) = g ((y, 0) + step (some i))).card := by
     rw [← filter_filter, card_filter, Nat.cast_sum]
     refine sum_congr rfl fun g _ ↦ ?_
     have h5 : spaceTwist (1 : Fin d → K) (y, i) = (1 : K) := by simp [spaceTwist]
-    simp only [bondInd, h5, mul_one, spaceDst, h3]
+    simp only [bondInd, h5, mul_one, torusDst, h3]
     split_ifs <;> simp
   rw [h4, card_pair_eq, clusterWeight, weight]
   split_ifs <;> ring

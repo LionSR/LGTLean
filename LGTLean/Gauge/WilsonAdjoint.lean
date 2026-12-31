@@ -168,3 +168,38 @@ end GaugeSystem
 end LGT
 
 end
+
+namespace LGT.Lattice
+
+variable {V E : Type*} [DecidableEq E]
+
+/-- Path connectedness using only the indicated links. -/
+def Linked (Λ : Lattice V E) (T : Finset E) (x y : V) : Prop :=
+  ∃ p : Λ.Path x y, p.links ⊆ T
+
+namespace Linked
+
+variable {Λ : Lattice V E} {T U : Finset E} {x y z : V}
+
+theorem refl (Λ : Lattice V E) (T : Finset E) (x : V) : Λ.Linked T x x :=
+  ⟨.nil _, Finset.empty_subset _⟩
+
+theorem symm (h : Λ.Linked T x y) : Λ.Linked T y x := by
+  obtain ⟨p, hp⟩ := h
+  exact ⟨p.reverse, by rwa [Path.links_reverse]⟩
+
+theorem trans (h : Λ.Linked T x y) (g : Λ.Linked T y z) : Λ.Linked T x z := by
+  obtain ⟨p, hp⟩ := h
+  obtain ⟨q, hq⟩ := g
+  exact ⟨p.append q, by rw [Path.links_append]; exact Finset.union_subset hp hq⟩
+
+theorem mono (h : Λ.Linked T x y) (ht : T ⊆ U) : Λ.Linked U x y :=
+  let ⟨p, hp⟩ := h
+  ⟨p, hp.trans ht⟩
+
+theorem single (Λ : Lattice V E) {e : E} (he : e ∈ T) : Λ.Linked T (Λ.src e) (Λ.dst e) :=
+  ⟨.forward e (.nil _), Finset.singleton_subset_iff.mpr he⟩
+
+end Linked
+
+end LGT.Lattice

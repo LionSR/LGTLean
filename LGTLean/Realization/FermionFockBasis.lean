@@ -154,6 +154,9 @@ vector of `t ∪ {a}` in `c†_a |t⟩`. -/
 def insertSign (a : n) (t : Finset n) : ℂ :=
   (basis n).repr (cdag a (basis n t)) (insert a t)
 
+/-- The sign of the hole of the colour `a`. -/
+def holeSign (a : n) : ℂ := insertSign a (Finset.univ.erase a)
+
 /-- `c†_a |t⟩ = ε_{a,t} |t ∪ {a}⟩` with `ε_{a,t} = ±1`, for `a ∉ t`. -/
 theorem insertSign_spec {a : n} {t : Finset n} (ha : a ∉ t) :
     cdag a (basis n t) = insertSign a t • basis n (insert a t) ∧

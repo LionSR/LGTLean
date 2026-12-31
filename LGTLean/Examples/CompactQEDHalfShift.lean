@@ -29,6 +29,8 @@ open scoped Real ComplexConjugate
 
 noncomputable section
 
+open ManyBody.GaussianSum (ZeroSum)
+
 namespace LGT
 
 namespace ConstrainedTheta

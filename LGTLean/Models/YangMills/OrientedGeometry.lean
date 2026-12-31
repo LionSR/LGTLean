@@ -20,9 +20,6 @@ noncomputable section
 
 namespace LGT.YangMills
 
-/-- The pairs of directions of a plaquette in `D` dimensions. -/
-abbrev Directions (D : ℕ) : Type := {μν : Fin D × Fin D // μν.1 < μν.2}
-
 /-- The indices of the plaquettes of the torus. -/
 abbrev PlaquetteIndex (L D : ℕ) : Type :=
   (Fin D → ZMod L) × {μν : Fin D × Fin D // μν.1 < μν.2}
@@ -34,7 +31,7 @@ abbrev TorusEdge (L D : ℕ) := (Fin D → ZMod L) × Fin D
 abbrev faceLinks {L D : ℕ} (p : PlaquetteIndex L D) := (hypercubicSquares L D p).2.links
 
 /-- The site, direction pair and orientation in a covariant plaquette band. -/
-abbrev OrientedIndex (L D : ℕ) := (Fin D → ZMod L) × Directions D × Bool
+abbrev OrientedIndex (L D : ℕ) := (Fin D → ZMod L) × Plane D × Bool
 
 /-- The steps of a plaquette of the torus, in one of the two orientations. -/
 def orientedSteps {L D : ℕ} (p : PlaquetteIndex L D) (r : Bool) :

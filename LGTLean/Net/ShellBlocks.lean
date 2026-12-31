@@ -13,7 +13,7 @@ import LGTLean.Net.BoxLinkSteps
 The data for `LGT.Clusters.IsBad` (`LGTLean/Net/BadShell.lean`) in the box of
 `LGTLean/Net/CubicCells.lean`, with `m` steps in the direction `τ` for a unit of time.
 
-* `LGT.CubicCells.Block n` — blocks, with the distance `LGT.CubicCells.blockDist`;
+* `LGT.CubicCells.BoxVertex n` — blocks, with the distance `LGT.CubicCells.blockDist`;
   `LGT.CubicCells.vertexBlock` and `LGT.CubicCells.cubeBlock` — the block of a vertex and of a cube.
 * `LGT.CubicCells.plaqEnds`, `LGT.CubicCells.blockCubes`, `LGT.CubicCells.plaqBlocks` — the closed
   plaquettes as bonds between cubes, the cubes in a block, and the blocks of the cubes at a set of
@@ -45,30 +45,27 @@ variable {n : Fin 3 → ℕ} {τ : Fin 3} {m : ℕ}
 
 /-! ### Blocks -/
 
-/-- The blocks, with room for all of them; a block is given by its lowest corner. -/
-abbrev Block (n : Fin 3 → ℕ) := (i : Fin 3) → Fin (n i + 1)
-
 /-- The coordinates of a block. -/
-def blockPos (b : Block n) (i : Fin 3) : ℝ := ((b i : ℕ) : ℝ)
+def blockPos (b : BoxVertex n) (i : Fin 3) : ℝ := ((b i : ℕ) : ℝ)
 
 /-- The maximum distance of two blocks. -/
-def blockDist (b b' : Block n) : ℝ := dist (blockPos b) (blockPos b')
+def blockDist (b b' : BoxVertex n) : ℝ := dist (blockPos b) (blockPos b')
 
-theorem blockDist_triangle (x y z : Block n) : blockDist x z ≤ blockDist x y + blockDist y z :=
+theorem blockDist_triangle (x y z : BoxVertex n) : blockDist x z ≤ blockDist x y + blockDist y z :=
   dist_triangle _ _ _
 
-theorem blockDist_self (x : Block n) : blockDist x x = 0 := dist_self _
+theorem blockDist_self (x : BoxVertex n) : blockDist x x = 0 := dist_self _
 
-theorem blockDist_comm (x y : Block n) : blockDist x y = blockDist y x := dist_comm _ _
+theorem blockDist_comm (x y : BoxVertex n) : blockDist x y = blockDist y x := dist_comm _ _
 
 variable (τ m) in
 /-- The block of a vertex. -/
-def vertexBlock (x : BoxVertex n) : Block n := fun i ↦
+def vertexBlock (x : BoxVertex n) : BoxVertex n := fun i ↦
   ⟨(x i : ℕ) / blockSide τ m i, (Nat.div_le_self _ _).trans_lt (x i).isLt⟩
 
 variable (τ m) in
 /-- The block of a cube. -/
-def cubeBlock (c : BoxCube n) : Block n := fun i ↦
+def cubeBlock (c : BoxCube n) : BoxVertex n := fun i ↦
   ⟨(c i : ℕ) / blockSide τ m i,
     (Nat.div_le_self _ _).trans_lt ((c i).isLt.trans (Nat.lt_succ_self _))⟩
 
@@ -96,12 +93,12 @@ def plaqEnds (p : BoxPlaq n) : Finset (Option (BoxCube n)) := {plaqSrc p, plaqDs
 open scoped Classical in
 variable (τ m) in
 /-- The cubes in a block. -/
-def blockCubes (b : Block n) : Finset (Option (BoxCube n)) :=
+def blockCubes (b : BoxVertex n) : Finset (Option (BoxCube n)) :=
   univ.filter fun q ↦ ∃ c, q = some c ∧ cubeBlock τ m c = b
 
 variable (τ m) in
 /-- The blocks of the cubes at a set of plaquettes. -/
-def plaqBlocks (K : Finset (BoxPlaq n)) : Set (Block n) :=
+def plaqBlocks (K : Finset (BoxPlaq n)) : Set (BoxVertex n) :=
   {b | ∃ p ∈ K, ∃ c, some c ∈ plaqEnds p ∧ cubeBlock τ m c = b}
 
 theorem plaqBlocks_empty : plaqBlocks τ m (∅ : Finset (BoxPlaq n)) = ∅ :=
@@ -120,7 +117,7 @@ def IsEnd (K : Finset (BoxLink n)) (x : BoxVertex n) : Prop := ∃ l ∈ K, x �
 
 variable (τ m) in
 /-- The blocks in the hull of a set of links. -/
-def hullBlocks (K : Finset (BoxLink n)) : Set (Block n) :=
+def hullBlocks (K : Finset (BoxLink n)) : Set (BoxVertex n) :=
   {b | ∀ i, (∃ x, IsEnd K x ∧ vertexBlock τ m x i ≤ b i) ∧
     ∃ x, IsEnd K x ∧ b i ≤ vertexBlock τ m x i}
 
@@ -151,7 +148,7 @@ theorem reach_of_isEnd {O : Finset (BoxLink n)} {b : Finset (BoxVertex n)} {x : 
   exact .step h2 h1 hv hx
 
 /-- **A block in the hull is not farther away than a vertex**, up to the size of a block. -/
-theorem exists_far_vertex (hm : 0 < m) {K : Finset (BoxLink n)} {b : Block n}
+theorem exists_far_vertex (hm : 0 < m) {K : Finset (BoxLink n)} {b : BoxVertex n}
     (hb : b ∈ hullBlocks τ m K) (u : BoxVertex n) :
     ∃ x, IsEnd K x ∧ blockDist b (vertexBlock τ m u) - 1 ≤
       dist (vertexPos τ m u) (vertexPos τ m x) := by
@@ -185,7 +182,7 @@ theorem exists_far_vertex (hm : 0 < m) {K : Finset (BoxLink n)} {b : Block n}
 /-! ### The steps by clusters of links -/
 
 /-- The block of a link. -/
-def linkBlock (τ : Fin 3) (m : ℕ) (l : BoxLink n) : Block n := vertexBlock τ m (linkSrc l)
+def linkBlock (τ : Fin 3) (m : ℕ) (l : BoxLink n) : BoxVertex n := vertexBlock τ m (linkSrc l)
 
 /-- The weight of a link in the bound for a step. -/
 def stepWeight (τ : Fin 3) (κ q : ℝ) (l : BoxLink n) : ℝ :=
@@ -205,8 +202,8 @@ open scoped Classical in
 `LGT.Clusters.sum_isBad_le`. -/
 theorem sum_hull_step_le (hm : 0 < m) {J s κ q : ℝ} (hJ : 0 < J) (hs : 0 ≤ s) (hκ : 0 ≤ κ)
     (hκJ : κ ≤ J) (hq : 0 ≤ q) (hq1 : q < 1) (hqs : q ≤ 2 * (1 / m * s))
-    (hsmall : 24 * (Real.exp κ * s) * (1 + (J - κ)) ≤ J - κ) (y : Block n) (ℓ : BoxLink n)
-    (z : Block n) (D : Finset (BoxLink n)) :
+    (hsmall : 24 * (Real.exp κ * s) * (1 + (J - κ)) ≤ J - κ) (y : BoxVertex n) (ℓ : BoxLink n)
+    (z : BoxVertex n) (D : Finset (BoxLink n)) :
     ∑ O ∈ D.powerset with Meets linkEnds (linkEnds ℓ) (fun K ↦ ℓ ∈ K ∧ ℓ ∈ spaceLinkSet n τ ∧
         y ∈ hullBlocks τ m K ∧ z ∈ hullBlocks τ m K) (cluster linkEnds O (linkEnds ℓ)),
       oddsWeight (linkOdds τ (Real.tanh (1 / m * J)) q) O ≤
@@ -244,7 +241,7 @@ theorem sum_hull_step_le (hm : 0 < m) {J s κ q : ℝ} (hJ : 0 < J) (hs : 0 ≤ 
     ring
 
 /-- The number of the links in space in a block. -/
-theorem card_blockLinks_le (hm : 0 < m) (u : Block n) :
+theorem card_blockLinks_le (hm : 0 < m) (u : BoxVertex n) :
     ((univ : Finset (BoxLink n)).filter fun l ↦
       linkBlock τ m l = u ∧ l.val.2 ≠ τ).card ≤ 2 * m := by
   have h1 := card_le_card_of_injOn (s := (univ : Finset (BoxLink n)).filter fun l ↦
@@ -257,7 +254,7 @@ theorem card_blockLinks_le (hm : 0 < m) (u : Block n) :
       obtain ⟨h4, h5⟩ := Prod.mk.inj h
       refine Subtype.ext (Prod.ext (funext fun i ↦ Fin.ext ?_) h4)
       have h6 : (l.val.1 i : ℕ) / blockSide τ m i = (l'.val.1 i : ℕ) / blockSide τ m i := by
-        have := congrArg (fun b : Block n ↦ (b i : ℕ)) (h2.trans h3.symm)
+        have := congrArg (fun b : BoxVertex n ↦ (b i : ℕ)) (h2.trans h3.symm)
         exact this
       by_cases hi : i = τ
       · subst hi
@@ -268,7 +265,7 @@ theorem card_blockLinks_le (hm : 0 < m) (u : Block n) :
 
 /-- **The sum of the weights over the links of a block.** This is the hypothesis `hε`. -/
 theorem sum_stepWeight_le (hm : 0 < m) {s κ q : ℝ} (hq : 0 ≤ q) (hqs : q ≤ 2 * (1 / m * s))
-    (u : Block n) : ∑ l with linkBlock τ m l = u, stepWeight τ κ q l ≤
+    (u : BoxVertex n) : ∑ l with linkBlock τ m l = u, stepWeight τ κ q l ≤
       24 * s * Real.exp (2 * κ) := by
   have hm0 : (0 : ℝ) < m := Nat.cast_pos.2 hm
   have h1 : ∑ l with linkBlock τ m l = u, stepWeight τ κ q l =
@@ -326,9 +323,9 @@ theorem sum_exp_abs_le {a : ℝ} (ha : 0 < a) (N : ℕ) (x : Fin N) :
   exact add_le_add h1 h2
 
 /-- **The sum over all blocks.** This is the hypothesis `hM`. -/
-theorem sum_exp_blockDist_le {a : ℝ} (ha : 0 < a) (x : Block n) :
+theorem sum_exp_blockDist_le {a : ℝ} (ha : 0 < a) (x : BoxVertex n) :
     ∑ y, Real.exp (-(a * blockDist x y)) ≤ (2 / (1 - Real.exp (-(a / 3)))) ^ 3 := by
-  have h1 : ∀ y : Block n, Real.exp (-(a * blockDist x y)) ≤
+  have h1 : ∀ y : BoxVertex n, Real.exp (-(a * blockDist x y)) ≤
       ∏ i, Real.exp (-(a / 3 * |((x i : ℕ) : ℝ) - ((y i : ℕ) : ℝ)|)) := fun y ↦ by
     rw [← Real.exp_sum]
     refine Real.exp_le_exp.2 ?_
@@ -338,7 +335,7 @@ theorem sum_exp_blockDist_le {a : ℝ} (ha : 0 < a) (x : Block n) :
       rwa [Real.dist_eq] at this
     rw [Fin.sum_univ_three]
     linarith [h2 0, h2 1, h2 2]
-  calc _ ≤ ∑ y : Block n, ∏ i, Real.exp (-(a / 3 * |((x i : ℕ) : ℝ) - ((y i : ℕ) : ℝ)|)) :=
+  calc _ ≤ ∑ y : BoxVertex n, ∏ i, Real.exp (-(a / 3 * |((x i : ℕ) : ℝ) - ((y i : ℕ) : ℝ)|)) :=
         sum_le_sum fun y _ ↦ h1 y
     _ = ∏ i, ∑ k : Fin (n i + 1), Real.exp (-(a / 3 * |((x i : ℕ) : ℝ) - ((k : ℕ) : ℝ)|)) :=
         (Fintype.prod_sum fun i (k : Fin (n i + 1)) ↦

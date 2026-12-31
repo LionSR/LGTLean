@@ -51,6 +51,9 @@ noncomputable section
 
 namespace LGT.Ising
 
+/-- A sign as a real number. -/
+def sgnR (j : ℤˣ) : ℝ := ((j : ℤ) : ℝ)
+
 variable {V E : Type*} [Fintype V] [DecidableEq V] [Fintype E]
 
 /-- The product of the spins in `A`. -/
@@ -64,6 +67,8 @@ theorem unit_sq (u : ℤˣ) : ((u : ℤ) : ℝ) * ((u : ℤ) : ℝ) = 1 := by
 
 theorem unit_eq (u : ℤˣ) : ((u : ℤ) : ℝ) = 1 ∨ ((u : ℤ) : ℝ) = -1 := by
   rcases Int.units_eq_one_or u with rfl | rfl <;> simp
+
+theorem sgnR_eq (j : ℤˣ) : sgnR j = 1 ∨ sgnR j = -1 := unit_eq j
 
 omit [Fintype V] in
 theorem spin_mul_spin (A B : Finset V) (σ : V → ℤˣ) : spin A σ * spin B σ = spin (A ∆ B) σ := by

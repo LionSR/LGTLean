@@ -28,7 +28,7 @@ def boundaryEntry (p : PlaquetteIndex L D) (e : TorusEdge L D) : ℂ :=
   if squareDirection (p, false) e then -1 else 1
 
 /-- The signed analogue of `LGT.linkWave`. -/
-def boundaryWave (k : Fin D → ℂ) (κ : Fin D) (q : Directions D) : ℂ :=
+def boundaryWave (k : Fin D → ℂ) (κ : Fin D) (q : Plane D) : ℂ :=
   (if κ = q.val.1 then 1 - Complex.exp (Complex.I * k q.val.2) else 0) +
     if κ = q.val.2 then Complex.exp (Complex.I * k q.val.1) - 1 else 0
 
@@ -39,7 +39,7 @@ def boundaryGram (p q : PlaquetteIndex L D) :=
 variable [NeZero L] [Fact (1 < L)]
 
 omit [NeZero L] in
-private theorem directions (x : Fin D → ZMod L) (q : Directions D) :
+private theorem directions (x : Fin D → ZMod L) (q : Plane D) :
     boundaryEntry (x, q) (x, q.val.1) = 1 ∧
     boundaryEntry (x, q) (x + Pi.single q.val.2 1, q.val.1) = -1 ∧
     boundaryEntry (x, q) (x, q.val.2) = -1 ∧
@@ -56,7 +56,7 @@ variable {χ : AddChar (Fin D → ZMod L) ℂ} {k : Fin D → ℂ}
 include hk
 
 omit [Fact (1 < L)] in
-private theorem backward_wave (q : Directions D) (e : TorusEdge L D) :
+private theorem backward_wave (q : Plane D) (e : TorusEdge L D) :
     ∑ z : Fin D → ZMod L, (if (e, true) ∈ orientedSteps (z, q) false then χ (-z) else 0) =
     χ (-e.1) * ((if e.2 = q.val.1 then Complex.exp (Complex.I * k q.val.2) else 0) +
       if e.2 = q.val.2 then 1 else 0) := by
@@ -75,7 +75,7 @@ private theorem backward_wave (q : Directions D) (e : TorusEdge L D) :
     · simp [h', hn.symm]
     · simp [h, h']
 
-theorem sum_boundaryEntry (q : Directions D) (e : TorusEdge L D) :
+theorem sum_boundaryEntry (q : Plane D) (e : TorusEdge L D) :
     ∑ z, (if e ∈ faceLinks (z, q) then χ (-z) * boundaryEntry (z, q) e else 0) =
       χ (-e.1) * boundaryWave k e.2 q := by
   have h (z : Fin D → ZMod L) :
@@ -94,7 +94,7 @@ theorem sum_boundaryEntry (q : Directions D) (e : TorusEdge L D) :
   split_ifs <;> ring
 
 /-- Fourier transform of the signed common-link count. -/
-theorem sum_boundaryGram (q q' : Directions D) :
+theorem sum_boundaryGram (q q' : Plane D) :
     ∑ z, χ (-z) * boundaryGram (z, q) (0, q') =
       ∑ κ, boundaryWave k κ q * boundaryWave (-k) κ q' := by
   have h₁ (z : Fin D → ZMod L) : χ (-z) * boundaryGram (z, q) (0, q') =
@@ -123,13 +123,13 @@ theorem sum_boundaryGram (q q' : Directions D) :
   ring
 
 omit hk [NeZero L] [Fact (1 < L)] in
-theorem boundaryWave_neg_ofReal (k : Fin D → ℝ) (κ : Fin D) (q : Directions D) :
+theorem boundaryWave_neg_ofReal (k : Fin D → ℝ) (κ : Fin D) (q : Plane D) :
     boundaryWave (-fun μ ↦ (k μ : ℂ)) κ q = starRingEnd ℂ
       (boundaryWave (fun μ ↦ (k μ : ℂ)) κ q) := by
   simp [boundaryWave, apply_ite (starRingEnd ℂ), ← Complex.exp_conj]
 
 omit hk [NeZero L] [Fact (1 < L)] in
-theorem boundaryWave_zero (κ : Fin D) (q : Directions D) : boundaryWave 0 κ q = 0 := by
+theorem boundaryWave_zero (κ : Fin D) (q : Plane D) : boundaryWave 0 κ q = 0 := by
   simp [boundaryWave]
 
 end LGT.YangMills

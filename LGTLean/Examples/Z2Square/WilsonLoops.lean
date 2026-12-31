@@ -7,6 +7,7 @@ import LGTLean.Examples.Z2Square.Duality
 import LGTLean.Gauge.WilsonAdjoint
 import LGTLean.Models.PureGauge.StrongCouplingGap
 import LGTLean.Reduction.ProductVacuum.FlipModel
+import LGTLean.Realization.SignExtension
 
 /-!
 # Wilson loops of the `ℤ₂` gauge theory: a gap with an area law and a gap with a perimeter law
@@ -40,6 +41,8 @@ open scoped TensorProduct
 
 noncomputable section
 
+open Matrix (signOn)
+
 namespace LGT
 
 namespace Z2
@@ -53,8 +56,8 @@ variable {E : Type*} [Fintype E] [DecidableEq E]
 /-- The set where the sign is `-1`. -/
 def negSet (g : E → ℤˣ) : Finset E := univ.filter fun e ↦ g e = -1
 
-theorem flipSign_negSet (g : E → ℤˣ) : flipSign (negSet g) = g := funext fun e ↦ by
-  rcases Int.units_eq_one_or (g e) with h | h <;> simp [flipSign, negSet, h]
+theorem flipSign_negSet (g : E → ℤˣ) : signOn (negSet g) = g := funext fun e ↦ by
+  rcases Int.units_eq_one_or (g e) with h | h <;> simp [signOn, negSet, h]
 
 /-- The characters `∏_{e : s_e = -1} g_e` of the group of signs. -/
 def character (s g : E → ℤˣ) : ℤˣ := signs (negSet s) g
@@ -75,13 +78,13 @@ theorem character_mul_left (s s' g : E → ℤˣ) :
     character (s * s') g = character s g * character s' g := by
   rw [character_comm, character_mul_right, character_comm g s, character_comm g s']
 
-theorem character_flipSign (D : Finset E) (g : E → ℤˣ) : character (flipSign D) g = signs D g := by
-  have h : negSet (flipSign D) = D := by
+theorem character_flipSign (D : Finset E) (g : E → ℤˣ) : character (signOn D) g = signs D g := by
+  have h : negSet (signOn D) = D := by
     ext e
-    by_cases he : e ∈ D <;> simp [negSet, flipSign, he]
+    by_cases he : e ∈ D <;> simp [negSet, signOn, he]
   rw [character, h]
 
-theorem character_flipSign_right (s : E → ℤˣ) (e : E) : character s (flipSign {e}) = s e := by
+theorem character_flipSign_right (s : E → ℤˣ) (e : E) : character s (signOn {e}) = s e := by
   rw [character_comm, character_flipSign, signs, prod_singleton]
 
 /-- The sum of a character that is not trivial vanishes. -/
@@ -93,7 +96,7 @@ theorem sum_character (s : E → ℤˣ) :
     simp [h1]
   · obtain ⟨e, he⟩ := Function.ne_iff.1 h
     have he' : s e = -1 := (Int.units_eq_one_or _).resolve_left he
-    have h1 := Equiv.sum_comp (Equiv.mulRight (flipSign {e} : E → ℤˣ))
+    have h1 := Equiv.sum_comp (Equiv.mulRight (signOn {e} : E → ℤˣ))
       fun g ↦ ((character s g : ℤˣ) : ℤ)
     simp only [Equiv.coe_mulRight, character_mul_right, character_flipSign_right, he',
       mul_neg, mul_one, Units.val_neg, sum_neg_distrib] at h1
@@ -106,9 +109,6 @@ theorem fourier_smul (c : ℂ) (φ : (E → ℤˣ) → ℂ) : fourier (c • φ)
   funext g
   rw [fourier, Pi.smul_apply, fourier, smul_eq_mul, mul_sum]
   exact sum_congr rfl fun s _ ↦ by rw [Pi.smul_apply, smul_eq_mul]; ring
-
-private theorem unit_mul_self (u : ℤˣ) : (((u : ℤˣ) : ℤ) : ℂ) * ((u : ℤ) : ℂ) = 1 := by
-  rcases Int.units_eq_one_or u with rfl | rfl <;> simp
 
 private theorem orthogonality (s s' : E → ℤˣ) :
     ∑ g, (((character s g : ℤˣ) : ℤ) : ℂ) * (((character s' g : ℤˣ) : ℤ) : ℂ) =
@@ -155,18 +155,18 @@ theorem fourier_fourier (φ : (E → ℤˣ) → ℂ) :
 
 /-- Multiplication by a product of signs is a flip in the Fourier picture. -/
 theorem signs_mul_fourier (D : Finset E) (φ : (E → ℤˣ) → ℂ) (g : E → ℤˣ) :
-    (((signs D g : ℤˣ) : ℤ) : ℂ) * fourier φ g = fourier (fun s ↦ φ (s * flipSign D)) g := by
-  rw [fourier, fourier, ← Equiv.sum_comp (Equiv.mulRight (flipSign D)), mul_sum]
+    (((signs D g : ℤˣ) : ℤ) : ℂ) * fourier φ g = fourier (fun s ↦ φ (s * signOn D)) g := by
+  rw [fourier, fourier, ← Equiv.sum_comp (Equiv.mulRight (signOn D)), mul_sum]
   refine sum_congr rfl fun s _ ↦ ?_
   simp only [Equiv.coe_mulRight]
   rw [character_mul_left, character_flipSign]
   push_cast
-  linear_combination (((character s g : ℤˣ) : ℤ) : ℂ) * φ (s * flipSign D) *
-    unit_mul_self (signs D g)
+  linear_combination (((character s g : ℤˣ) : ℤ) : ℂ) * φ (s * signOn D) *
+    RepFunctions.sign_mul_self (signs D g)
 
 /-- A flip is a multiplication by a sign in the Fourier picture. -/
 theorem fourier_mul_flipSign (φ : (E → ℤˣ) → ℂ) (g : E → ℤˣ) (e : E) :
-    fourier φ (g * flipSign {e}) = fourier (fun s ↦ ((s e : ℤ) : ℂ) * φ s) g := by
+    fourier φ (g * signOn {e}) = fourier (fun s ↦ ((s e : ℤ) : ℂ) * φ s) g := by
   refine sum_congr rfl fun s _ ↦ ?_
   rw [character_mul_right, character_flipSign_right]
   push_cast
@@ -249,21 +249,21 @@ theorem linkFun_wilsonLoop {x : V} (q : Λ.Path x x) (ψ : StateSpace V E) (g : 
   rfl
 
 theorem linkFun_flip (e : E) (ψ : StateSpace V E) (g : E → ℤˣ) :
-    linkFun ((latticeSystem Λ).linkEmb e flip ψ) g = linkFun ψ (g * flipSign {e}) := by
+    linkFun ((latticeSystem Λ).linkEmb e flip ψ) g = linkFun ψ (g * signOn {e}) := by
   let σ : (V → Unit) × (E → ℤˣ) ≃ (V → Unit) × (E → ℤˣ) :=
     (Equiv.refl _).prodCongr (Equiv.mulRight (Pi.mulSingle e (-1)))
-  have h0 : (flipSign {e} : E → ℤˣ) = Pi.mulSingle e (-1) := funext fun e' ↦ by
+  have h0 : (signOn {e} : E → ℤˣ) = Pi.mulSingle e (-1) := funext fun e' ↦ by
     by_cases h : e' = e
     · subst h
-      simp [flipSign]
-    · simp [flipSign, h]
+      simp [signOn]
+    · simp [signOn, h]
   have h1 := (configBasis V E).repr_apply_eq_of_apply_eq_basis
     ((latticeSystem Λ).linkEmb e flip) σ (fun q ↦ by
       rw [tensorBasisBasis_apply, tensorBasisBasis_apply]
-      exact linkEmb_flip_tensorBasis Λ e q.2) ψ (fun _ ↦ (), g * flipSign {e})
-  have h2 : σ (fun _ ↦ (), g * flipSign {e}) = (fun _ ↦ (), g) :=
+      exact linkEmb_flip_tensorBasis Λ e q.2) ψ (fun _ ↦ (), g * signOn {e})
+  have h2 : σ (fun _ ↦ (), g * signOn {e}) = (fun _ ↦ (), g) :=
     Prod.ext rfl (by
-      change g * flipSign {e} * Pi.mulSingle e (-1) = g
+      change g * signOn {e} * Pi.mulSingle e (-1) = g
       rw [← h0, mul_assoc, flipSign_mul_self, mul_one])
   rw [h2] at h1
   exact h1
@@ -275,7 +275,7 @@ abbrev gaugeHam (κ β : ℝ) : Module.End ℂ (StateSpace V E) :=
 omit [DecidableEq P] in
 theorem linkFun_gaugeHam (κ β : ℝ) (ψ : StateSpace V E) (g : E → ℤˣ) :
     linkFun (gaugeHam Λ plaq κ β ψ) g =
-      κ * ∑ e, (linkFun ψ g - linkFun ψ (g * flipSign {e})) -
+      κ * ∑ e, (linkFun ψ g - linkFun ψ (g * signOn {e})) -
         β * ∑ p, (((signs (plaqLinks Λ plaq p) g : ℤˣ) : ℤ) : ℂ) * linkFun ψ g := by
   have h1 : ∀ p, linkFun ((latticeSystem Λ).wilsonLoop (plaq p).2 ψ) g =
       (((signs (plaqLinks Λ plaq p) g : ℤˣ) : ℤ) : ℂ) * linkFun ψ g := fun p ↦
@@ -366,22 +366,22 @@ theorem exists_bounds (hsurj : Function.Surjective (fluxMap Λ plaq))
     rw [holonomy_mul] at h1
     rw [eq_inv_of_mul_eq_one_left h1, Int.units_inv_eq_self]
   -- the plaquettes whose flux changes the holonomy
-  let A : Finset P := univ.filter fun p ↦ q.holonomy (s (flipSign {p})) = -1
-  have hA : ∀ D : Finset P, q.holonomy (s (flipSign D)) = (-1) ^ (A ∩ D).card := fun D ↦ by
+  let A : Finset P := univ.filter fun p ↦ q.holonomy (s (signOn {p})) = -1
+  have hA : ∀ D : Finset P, q.holonomy (s (signOn D)) = (-1) ^ (A ∩ D).card := fun D ↦ by
     induction D using Finset.induction_on with
     | empty =>
       rw [inter_empty, card_empty, pow_zero, ← hone]
       refine hker _ _ ((hs _).trans (funext fun p ↦ ?_))
       rw [fluxMap, holonomy_eq_signs, signs_one]
-      simp [flipSign]
+      simp [signOn]
     | insert p D hp ih =>
-      have h1 : (flipSign (insert p D) : P → ℤˣ) = flipSign {p} * flipSign D := funext fun p' ↦ by
+      have h1 : (signOn (insert p D) : P → ℤˣ) = signOn {p} * signOn D := funext fun p' ↦ by
         by_cases h2 : p' = p
         · subst h2
-          simp [flipSign, hp]
-        · simp [flipSign, h2]
-      have h2 : q.holonomy (s (flipSign (insert p D))) =
-          q.holonomy (s (flipSign {p})) * q.holonomy (s (flipSign D)) := by
+          simp [signOn, hp]
+        · simp [signOn, h2]
+      have h2 : q.holonomy (s (signOn (insert p D))) =
+          q.holonomy (s (signOn {p})) * q.holonomy (s (signOn D)) := by
         rw [← holonomy_mul]
         refine hker _ _ ?_
         rw [fluxMap_mul, hs, hs, hs, h1]
@@ -389,16 +389,16 @@ theorem exists_bounds (hsurj : Function.Surjective (fluxMap Λ plaq))
       by_cases hpA : p ∈ A
       · rw [inter_insert_of_mem hpA, card_insert_of_notMem fun h ↦ hp (mem_inter.1 h).2,
           (mem_filter.1 hpA).2, pow_succ, mul_comm]
-      · have h3 : q.holonomy (s (flipSign {p})) = 1 := (Int.units_eq_one_or _).resolve_right
+      · have h3 : q.holonomy (s (signOn {p})) = 1 := (Int.units_eq_one_or _).resolve_right
           fun h ↦ hpA (mem_filter.2 ⟨mem_univ p, h⟩)
         rw [inter_insert_of_notMem hpA, h3, one_mul]
   refine ⟨A, fun e ↦ ?_⟩
-  have h1 : fluxMap Λ plaq (flipSign {e}) = flipSign (linkPlaqs Λ plaq e) := funext fun p ↦ by
-    rw [fluxMap, holonomy_eq_signs, signs_flipSign, flipSign]
+  have h1 : fluxMap Λ plaq (signOn {e}) = signOn (linkPlaqs Λ plaq e) := funext fun p ↦ by
+    rw [fluxMap, holonomy_eq_signs, signs_flipSign, signOn]
     by_cases h2 : pathFlux Λ (plaq p).2 e <;>
       simp [linkPlaqs, pathLinks, h2, inter_singleton_of_notMem]
   have h2 := hA (linkPlaqs Λ plaq e)
-  rw [← hker (flipSign {e}) _ (h1.trans (hs _).symm), holonomy_eq_signs, signs_flipSign] at h2
+  rw [← hker (signOn {e}) _ (h1.trans (hs _).symm), holonomy_eq_signs, signs_flipSign] at h2
   by_cases h3 : e ∈ pathLinks Λ q
   · rw [inter_singleton_of_mem h3, card_singleton, pow_one] at h2
     refine ⟨fun _ ↦ ?_, fun _ ↦ h3⟩
@@ -428,9 +428,9 @@ theorem linkFun_gaugeHam_of_fourier {κ β : ℝ} {ψ : StateSpace V E} {φ : (E
     refine sum_congr rfl fun s _ ↦ ?_
     simp only [mul_sum, sum_mul]
     exact sum_congr rfl fun e _ ↦ by ring
-  have h2 : β * ∑ p, fourier (fun s ↦ φ (s * flipSign (plaqLinks Λ plaq p))) g =
+  have h2 : β * ∑ p, fourier (fun s ↦ φ (s * signOn (plaqLinks Λ plaq p))) g =
       ∑ s, (((character s g : ℤˣ) : ℤ) : ℂ) *
-        (β * ∑ p, φ (s * flipSign (plaqLinks Λ plaq p))) := by
+        (β * ∑ p, φ (s * signOn (plaqLinks Λ plaq p))) := by
     simp only [fourier]
     rw [sum_comm, mul_sum]
     refine sum_congr rfl fun s _ ↦ ?_
@@ -503,7 +503,7 @@ theorem exists_isVacuum_area (hsurj : Function.Surjective (fluxMap Λ plaq)) {κ
     · exact .inr (hψ.gap lam φ' h5 h4 h6)
   · -- the Wilson loop is a flip
     have h3 : ∑ g, star (linkFun Ω g) * linkFun ((latticeSystem Λ).wilsonLoop q Ω) g =
-        2 ^ Fintype.card E * ∑ s, star (φ s) * φ (s * flipSign (pathLinks Λ q)) := by
+        2 ^ Fintype.card E * ∑ s, star (φ s) * φ (s * signOn (pathLinks Λ q)) := by
       simp only [linkFun_wilsonLoop, hΩ, signs_mul_fourier]
       exact sum_star_fourier_mul_fourier φ _
     have h4 : ∑ g, star (linkFun Ω g) * linkFun Ω g =
@@ -526,8 +526,8 @@ theorem exists_isVacuum_area (hsurj : Function.Surjective (fluxMap Λ plaq)) {κ
       have h8 := hw.pos
       gcongr
     · -- a configuration with the flux of one plaquette
-      obtain ⟨g, hg⟩ := hsurj (flipSign {p})
-      have h7 : ∀ p', signs (plaqLinks Λ plaq p') g = flipSign {p} p' := fun p' ↦ by
+      obtain ⟨g, hg⟩ := hsurj (signOn {p})
+      have h7 : ∀ p', signs (plaqLinks Λ plaq p') g = signOn {p} p' := fun p' ↦ by
         rw [← hg, fluxMap, holonomy_eq_signs]
         rfl
       refine ⟨negSet g, ?_, fun p' hp' ↦ ?_⟩
@@ -538,7 +538,7 @@ theorem exists_isVacuum_area (hsurj : Function.Surjective (fluxMap Λ plaq)) {κ
         rw [(Nat.not_odd_iff_even.1 h9).neg_one_pow] at h8
         exact absurd h8 (by decide)
       · have h8 := h7 p'
-        rw [← flipSign_negSet g, signs_flipSign, inter_comm, flipSign,
+        rw [← flipSign_negSet g, signs_flipSign, inter_comm, signOn,
           ite_eq_right (by simpa using hp')] at h8
         by_contra h9
         rw [(Nat.not_even_iff_odd.1 h9).neg_one_pow] at h8
@@ -552,12 +552,12 @@ theorem linkFun_gaugeHam_of_flux {κ β : ℝ} {ψ : StateSpace V E} {φ : (P �
     (h : linkFun ψ = fun g ↦ φ (fluxMap Λ plaq g)) (g : E → ℤˣ) :
     linkFun (gaugeHam Λ plaq κ β ψ) g = flipHam (linkPlaqs Λ plaq) β κ φ (fluxMap Λ plaq g) +
       ((κ * Fintype.card E - β * Fintype.card P : ℝ) : ℂ) * φ (fluxMap Λ plaq g) := by
-  have h1 : ∀ e, fluxMap Λ plaq (g * flipSign {e}) =
-      fluxMap Λ plaq g * flipSign (linkPlaqs Λ plaq e) := fun e ↦ by
+  have h1 : ∀ e, fluxMap Λ plaq (g * signOn {e}) =
+      fluxMap Λ plaq g * signOn (linkPlaqs Λ plaq e) := fun e ↦ by
     rw [fluxMap_mul]
     congr 1
     funext p
-    rw [fluxMap, holonomy_eq_signs, signs_flipSign, flipSign]
+    rw [fluxMap, holonomy_eq_signs, signs_flipSign, signOn]
     by_cases h2 : pathFlux Λ (plaq p).2 e <;>
       simp [linkPlaqs, pathLinks, h2, inter_singleton_of_notMem]
   have h2 : ∀ p, signs (plaqLinks Λ plaq p) g = fluxMap Λ plaq g p := fun p ↦
@@ -689,11 +689,11 @@ omit [DecidableEq V] [Fintype V] in
 /-- A closed path bounds `A` if its Wilson loop is the product of the plaquettes in `A`. -/
 theorem bounds_of_holonomy {x : V} {q : Λ.Path x x} {A : Finset P}
     (h : ∀ g, q.holonomy g = signs A (fluxMap Λ plaq g)) : Bounds Λ plaq q A := fun e ↦ by
-  have h1 : fluxMap Λ plaq (flipSign {e}) = flipSign (linkPlaqs Λ plaq e) := funext fun p ↦ by
-    rw [fluxMap, holonomy_eq_signs, signs_flipSign, flipSign]
+  have h1 : fluxMap Λ plaq (signOn {e}) = signOn (linkPlaqs Λ plaq e) := funext fun p ↦ by
+    rw [fluxMap, holonomy_eq_signs, signs_flipSign, signOn]
     by_cases h2 : pathFlux Λ (plaq p).2 e <;>
       simp [linkPlaqs, pathLinks, h2, inter_singleton_of_notMem]
-  have h2 := h (flipSign {e})
+  have h2 := h (signOn {e})
   rw [h1, holonomy_eq_signs, signs_flipSign, signs_flipSign] at h2
   by_cases h3 : e ∈ pathLinks Λ q
   · rw [inter_singleton_of_mem h3, card_singleton, pow_one] at h2
@@ -715,14 +715,14 @@ section Rectangle
 variable {m n : ℕ}
 
 theorem mem_linkPlaqs_rectangle {e : (Fin m × Fin (n + 1)) ⊕ (Fin (m + 1) × Fin n)}
-    {p : Fin m × Fin n} : p ∈ linkPlaqs (squareRectangle m n) (rectanglePlaquettes m n) e ↔
+    {p : Fin m × Fin n} : p ∈ linkPlaqs (squareRectangle m n) (squareRectanglePlaquettes m n) e ↔
       e = Sum.inl (p.1, p.2.castSucc) ∨ e = Sum.inr (p.1.succ, p.2) ∨
         e = Sum.inl (p.1, p.2.succ) ∨ e = Sum.inr (p.1.castSucc, p.2) := by
   rw [linkPlaqs, mem_filter, pathFlux_rectanglePlaquette, decide_eq_true_eq]
   exact ⟨fun h ↦ h.2, fun h ↦ ⟨mem_univ p, h⟩⟩
 
 theorem card_linkPlaqs_rectangle_le (e : (Fin m × Fin (n + 1)) ⊕ (Fin (m + 1) × Fin n)) :
-    (linkPlaqs (squareRectangle m n) (rectanglePlaquettes m n) e).card ≤ 2 := by
+    (linkPlaqs (squareRectangle m n) (squareRectanglePlaquettes m n) e).card ≤ 2 := by
   refine le_trans (card_le_card fun p hp ↦ ?_) (card_filter_mem_links_rectanglePlaquette_le e)
   refine mem_filter.2 ⟨mem_univ p, ?_⟩
   by_contra h
@@ -730,13 +730,13 @@ theorem card_linkPlaqs_rectangle_le (e : (Fin m × Fin (n + 1)) ⊕ (Fin (m + 1)
   simp [pathFlux, Lattice.Path.flow_eq_zero_of_notMem_links _ h] at h1
 
 theorem card_plaqLinks_rectangle_le (p : Fin m × Fin n) :
-    (plaqLinks (squareRectangle m n) (rectanglePlaquettes m n) p).card ≤ 4 :=
+    (plaqLinks (squareRectangle m n) (squareRectanglePlaquettes m n) p).card ≤ 4 :=
   card_pathLinks_le _ _
 
 /-- The condition of strong coupling, `10 e |β| ≤ ρ κ`. -/
 theorem isWeakFlip_strong {κ β ρ : ℝ} (hρ0 : 0 < ρ) (hρ : ρ < 1) (hκ : 0 < κ)
     (h : 10 * Real.exp 1 * |β| ≤ ρ * κ) :
-    IsWeakFlip (plaqLinks (squareRectangle m n) (rectanglePlaquettes m n)) κ β ρ 0 4 2 where
+    IsWeakFlip (plaqLinks (squareRectangle m n) (squareRectanglePlaquettes m n)) κ β ρ 0 4 2 where
   pos := hρ0
   lt_one := hρ
   field_pos := hκ
@@ -754,7 +754,7 @@ theorem isWeakFlip_strong {κ β ρ : ℝ} (hρ0 : 0 < ρ) (hρ : ρ < 1) (hκ :
 /-- The condition of weak coupling, `12 e⁵ |κ| ≤ ρ β`. -/
 theorem isWeakFlip_weak {κ β ρ : ℝ} (hρ0 : 0 < ρ) (hρ : ρ < 1) (hβ : 0 < β)
     (h : 12 * Real.exp 5 * |κ| ≤ ρ * β) :
-    IsWeakFlip (linkPlaqs (squareRectangle m n) (rectanglePlaquettes m n)) β κ ρ 2 2 4 where
+    IsWeakFlip (linkPlaqs (squareRectangle m n) (squareRectanglePlaquettes m n)) β κ ρ 2 2 4 where
   pos := hρ0
   lt_one := hρ
   field_pos := hβ
@@ -777,7 +777,7 @@ def plaqDist (p p' : Fin m × Fin n) : ℕ :=
   ((p.1 : ℤ) - p'.1).natAbs + ((p.2 : ℤ) - p'.2).natAbs
 
 theorem isLevel_plaqDist (p : Fin m × Fin n) :
-    IsLevel (linkPlaqs (squareRectangle m n) (rectanglePlaquettes m n)) (plaqDist p) := by
+    IsLevel (linkPlaqs (squareRectangle m n) (squareRectanglePlaquettes m n)) (plaqDist p) := by
   intro e a ha b hb
   rw [mem_linkPlaqs_rectangle] at ha hb
   obtain ⟨a₁, a₂⟩ := a
@@ -831,10 +831,10 @@ state, with a gap at least `κ`, and for every closed path `γ` that bounds the 
 `|⟨W_γ⟩| ≤ 2 e^{|γ|/4} ρ^{|A|}`. -/
 theorem exists_isVacuum_area_law (m n : ℕ) {κ β ρ : ℝ} (hρ0 : 0 < ρ) (hρ : ρ < 1) (hκ : 0 < κ)
     (h : 10 * Real.exp 1 * |β| ≤ ρ * κ) :
-    ∃ E₀ Ω, IsVacuum (gaugeHam (squareRectangle m n) (rectanglePlaquettes m n) κ β)
+    ∃ E₀ Ω, IsVacuum (gaugeHam (squareRectangle m n) (squareRectanglePlaquettes m n) κ β)
         (latticeSystem (squareRectangle m n)).physical E₀ κ Ω ∧
       ∀ x (q : (squareRectangle m n).Path x x) (A : Finset (Fin m × Fin n)),
-        Bounds (squareRectangle m n) (rectanglePlaquettes m n) q A →
+        Bounds (squareRectangle m n) (squareRectanglePlaquettes m n) q A →
           ‖loopMean (squareRectangle m n) q Ω‖ ≤ 2 * Real.exp (q.length / 4) * ρ ^ A.card := by
   have h1 := exists_isVacuum_area fluxMap_rectangle_surjective
     (isWeakFlip_strong (m := m) (n := n) hρ0 hρ hκ h)
@@ -847,7 +847,7 @@ ground state, with a gap at least `β`, and for every closed path `γ`
 `|⟨W_γ⟩| ≥ exp(-(1/2) ((1 + ρ)/(1 - ρ))² |γ|)`. -/
 theorem exists_isVacuum_perimeter_law (m n : ℕ) {κ β ρ : ℝ} (hρ0 : 0 < ρ) (hρ : ρ < 1)
     (hβ : 0 < β) (h : 12 * Real.exp 5 * |κ| ≤ ρ * β) :
-    ∃ E₀ Ω, IsVacuum (gaugeHam (squareRectangle m n) (rectanglePlaquettes m n) κ β)
+    ∃ E₀ Ω, IsVacuum (gaugeHam (squareRectangle m n) (squareRectanglePlaquettes m n) κ β)
         (latticeSystem (squareRectangle m n)).physical E₀ β Ω ∧
       ∀ x (q : (squareRectangle m n).Path x x),
         Real.exp (-(((1 + ρ) / (1 - ρ)) ^ 2 / 2 * q.length)) ≤
@@ -900,11 +900,11 @@ of the links around it. -/
 private theorem prefixProd_flux (g : (Fin m × Fin (n + 1)) ⊕ (Fin (m + 1) × Fin n) → ℤˣ)
     (a : Fin (m + 1)) (b : Fin (n + 1)) :
     prefixProd (fun i ↦ prefixProd (fun j ↦
-        fluxMap (squareRectangle m n) (rectanglePlaquettes m n) g (i, j)) b) a =
+        fluxMap (squareRectangle m n) (squareRectanglePlaquettes m n) g (i, j)) b) a =
       prefixProd (fun i ↦ g (Sum.inl (i, 0))) a * prefixProd (fun j ↦ g (Sum.inr (a, j))) b *
         prefixProd (fun i ↦ g (Sum.inl (i, b))) a * prefixProd (fun j ↦ g (Sum.inr (0, j))) b := by
   have h1 : ∀ i : Fin m, prefixProd (fun j ↦
-      fluxMap (squareRectangle m n) (rectanglePlaquettes m n) g (i, j)) b =
+      fluxMap (squareRectangle m n) (squareRectanglePlaquettes m n) g (i, j)) b =
       g (Sum.inl (i, 0)) * prefixProd (fun j ↦ g (Sum.inr (i.succ, j))) b * g (Sum.inl (i, b)) *
         prefixProd (fun j ↦ g (Sum.inr (i.castSucc, j))) b := fun i ↦ by
     induction b using Fin.induction with
@@ -926,7 +926,7 @@ private theorem prefixProd_flux (g : (Fin m × Fin (n + 1)) ⊕ (Fin (m + 1) × 
 that bounds a set of `a b` plaquettes. -/
 theorem exists_rectangular_loop {a b : ℕ} (ha : a ≤ m) (hb : b ≤ n) :
     ∃ (q : (squareRectangle m n).Path (0, 0) (0, 0)) (A : Finset (Fin m × Fin n)),
-      Bounds (squareRectangle m n) (rectanglePlaquettes m n) q A ∧ q.length = 2 * (a + b) ∧
+      Bounds (squareRectangle m n) (squareRectanglePlaquettes m n) q A ∧ q.length = 2 * (a + b) ∧
         A.card = a * b := by
   obtain ⟨a, rfl⟩ : ∃ a' : Fin (m + 1), (a' : ℕ) = a := ⟨⟨a, by omega⟩, rfl⟩
   obtain ⟨b, rfl⟩ : ∃ b' : Fin (n + 1), (b' : ℕ) = b := ⟨⟨b, by omega⟩, rfl⟩
@@ -959,14 +959,14 @@ on the open `m × n` rectangle, with constants that do not depend on `m` and `n`
 For the rectangular loops of `LGT.Z2.exists_rectangular_loop`, `|γ| = 2 (a + b)` and `|A| = a b`. -/
 theorem gap_and_wilsonLoops (m n : ℕ) (κ β : ℝ) :
     (0 < κ → 3600 * |β| ≤ κ →
-      ∃ E₀ Ω, IsVacuum (gaugeHam (squareRectangle m n) (rectanglePlaquettes m n) κ β)
+      ∃ E₀ Ω, IsVacuum (gaugeHam (squareRectangle m n) (squareRectanglePlaquettes m n) κ β)
           (latticeSystem (squareRectangle m n)).physical E₀ κ Ω ∧
         ∀ x (q : (squareRectangle m n).Path x x) (A : Finset (Fin m × Fin n)),
-          Bounds (squareRectangle m n) (rectanglePlaquettes m n) q A →
+          Bounds (squareRectangle m n) (squareRectanglePlaquettes m n) q A →
             ‖loopMean (squareRectangle m n) q Ω‖ ≤
               2 * Real.exp (q.length / 4) * (1 / 2) ^ A.card) ∧
     (0 < β → 3600 * |κ| ≤ β →
-      ∃ E₀ Ω, IsVacuum (gaugeHam (squareRectangle m n) (rectanglePlaquettes m n) κ β)
+      ∃ E₀ Ω, IsVacuum (gaugeHam (squareRectangle m n) (squareRectanglePlaquettes m n) κ β)
           (latticeSystem (squareRectangle m n)).physical E₀ β Ω ∧
         ∀ x (q : (squareRectangle m n).Path x x),
           Real.exp (-(9 / 2 * q.length)) ≤ ‖loopMean (squareRectangle m n) q Ω‖) := by

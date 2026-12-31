@@ -90,7 +90,7 @@ theorem IsLinkBasis.exists_isGappedGroundStateOn_of_hole {n : Type*} [Fintype n]
     [IsProbabilityMeasure μ] [μ.IsMulLeftInvariant] [μ.IsOpenPosMeasure] {ι : Type*} [Fintype ι]
     [DecidableEq ι] {T : ι → lieAlgebra (specialUnitaryHom n)} {κ : Type*}
     {b : Module.Basis κ ℂ (Space (specialUnitaryHom n))} {ev : κ → ℝ} {o : κ} {c : ℝ}
-    (hb : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup T b ev o c)
+    (hb : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem T b ev o c)
     (hT : IsColourBasis T) {V E P : Type*} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E]
     [Fintype P] {Λ : Lattice V E} {plaq : P → Σ x : V, Λ.Path x x} (r : V ↪ ℕ) {β : P → ℂ}
     {t : E → ℂ} {a : E → ℝ} {m : ℝ} (hm : 0 < m) {s : V → Bool}
@@ -110,16 +110,16 @@ theorem IsLinkBasis.exists_isGappedGroundStateOn_of_hole {n : Type*} [Fintype n]
           (-1) ^ ((holePerm (signedMass m s v)).symm S).card) r Ψ A := by
   have hD : ∀ g : specialUnitaryGroup n ℂ, (specialUnitaryHom n g).det = 1 := fun g ↦ g.2.2
   have hF := isFermionMatter_hole (D := specialUnitaryHom n)
-    specialUnitaryHom_mem_unitaryGroup (signedMass m s)
+    specialUnitaryHom_mem (signedMass m s)
   obtain ⟨f, hUl⟩ : ∃ f : κ → ℕ, IsUnitaryLink b f (linkU (specialUnitaryHom n))
       (linkUrev (specialUnitaryHom n)) := by
     obtain ⟨C₁, hC₁, hCD⟩ := exists_coeff_mem_casimirCutoff hb.casimir_eq
-    exact ⟨_, isUnitaryLink_linkU continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup
+    exact ⟨_, isUnitaryLink_linkU continuous_specialUnitaryHom specialUnitaryHom_mem
       μ hT hb.haarInner_eq hC₁ hb.casimir_eq hCD⟩
   rw [holeMatter_eq_relabelledMatter hD, holeParity_eq_relabelledParity] at h hF
   obtain ⟨Ψ₀, rfl, h8⟩ := exists_isGappedGroundStateOn_of_relabelled
     (fun g ↦ (hb.isAdjoint_translations g).1) (fun g ↦ (hb.isAdjoint_translations g).2)
-    (isFermionMatter_fock_lattice specialUnitaryHom_mem_unitaryGroup) hF hUl r h
+    (isFermionMatter_fock_lattice specialUnitaryHom_mem) hF hUl r h
   refine ⟨Ψ₀, ?_, fun A ↦ ?_⟩
   · have h9 : (fun v S ↦ |signedMass m s v| * ((holePerm (signedMass m s v) S).card : ℝ)) =
         staggeredEnergy n m s :=
@@ -155,7 +155,7 @@ private theorem exists_groundVector_hole {n : Type*} [Fintype n] [LinearOrder n]
     [IsProbabilityMeasure μ] [μ.IsMulLeftInvariant] [μ.IsOpenPosMeasure] {ι : Type*} [Fintype ι]
     [DecidableEq ι] {T : ι → lieAlgebra (specialUnitaryHom n)} {κ : Type*}
     {b : Module.Basis κ ℂ (Space (specialUnitaryHom n))} {ev : κ → ℝ} {o : κ}
-    (hb : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup T b ev o
+    (hb : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem T b ev o
       (fundamentalCasimir n)) (hT : IsColourBasis T) {K a θ Δ m : ℝ} (hK : 1 ≤ K) (hΔ : 0 < Δ)
     (hθ : 0 < θ) (hMF : Δ ≤ a * fundamentalCasimir n)
     (h2 : (1024 * Real.exp 1 * Fintype.card n * K * θ) ^ 2 ≤ Δ * (a * fundamentalCasimir n))
@@ -188,7 +188,7 @@ private theorem exists_groundVector_hole {n : Type*} [Fintype n] [LinearOrder n]
   set parity := fun v ↦ holeParity n (M v)
   have hF : IsFermionMatter (FermionFock.basis n) matter parity
       fun v (S : Finset n) ↦ (-1) ^ ((holePerm (M v)).symm S).card :=
-    isFermionMatter_hole specialUnitaryHom_mem_unitaryGroup M
+    isFermionMatter_hole specialUnitaryHom_mem M
   have hMg : ∀ v g, Commute ((matter v).charge g).val
       (diagonalEnd (FermionFock.basis n) fun S ↦ (w v S : ℂ)) :=
     fun v ↦ commute_mass_hole (D := specialUnitaryHom n) (M v)
@@ -224,7 +224,7 @@ private theorem areaLaw_large_mass_hole {n : Type*} [Fintype n] [LinearOrder n]
     [IsProbabilityMeasure μ] [μ.IsMulLeftInvariant] [μ.IsOpenPosMeasure] {ι : Type*} [Fintype ι]
     [DecidableEq ι] {T : ι → lieAlgebra (specialUnitaryHom n)} {κ : Type*}
     {b : Module.Basis κ ℂ (Space (specialUnitaryHom n))} {ev : κ → ℝ} {o : κ}
-    (hb : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup T b ev o
+    (hb : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem T b ev o
       (fundamentalCasimir n)) (hT : IsColourBasis T) (hTh : ∀ c, (T c).val.IsHermitian)
     {K δ : ℝ} (hK : 1 ≤ K) (hδ : 0 < δ) :
     ∃ x₁ : ℝ, 0 < x₁ ∧ ∀ {a θ : ℝ}, 0 < a → 0 < θ → θ ≤ x₁ * a → ∀ (m₁ : ℝ) (ℓ : ℕ),
@@ -277,7 +277,7 @@ private theorem areaLaw_large_mass_hole {n : Type*} [Fintype n] [LinearOrder n]
   set parity := fun v ↦ holeParity n (M v)
   have hF : IsFermionMatter (FermionFock.basis n) matter parity
       fun v (S : Finset n) ↦ (-1) ^ ((holePerm (M v)).symm S).card :=
-    isFermionMatter_hole specialUnitaryHom_mem_unitaryGroup M
+    isFermionMatter_hole specialUnitaryHom_mem M
   have hMg : ∀ v g, Commute ((matter v).charge g).val
       (diagonalEnd (FermionFock.basis n) fun S ↦ ((|M v| * S.card : ℝ) : ℂ)) :=
     fun v ↦ commute_mass_hole (D := specialUnitaryHom n) (M v)
@@ -312,7 +312,7 @@ theorem IsLinkBasis.exists_areaLaw_large_mass {n : Type*} [Fintype n] [LinearOrd
     [IsProbabilityMeasure μ] [μ.IsMulLeftInvariant] [μ.IsOpenPosMeasure] {ι : Type*} [Fintype ι]
     [DecidableEq ι] {T : ι → lieAlgebra (specialUnitaryHom n)} {κ : Type*}
     {b : Module.Basis κ ℂ (Space (specialUnitaryHom n))} {ev : κ → ℝ} {o : κ}
-    (hb : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup T b ev o
+    (hb : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem T b ev o
       (fundamentalCasimir n)) (hT : IsColourBasis T) (hTh : ∀ c, (T c).val.IsHermitian)
     {K δ : ℝ} (hK : 1 ≤ K) (hδ : 0 < δ) :
     ∃ x₁ : ℝ, 0 < x₁ ∧ ∀ {a θ : ℝ}, 0 < a → 0 < θ → θ ≤ x₁ * a → ∀ (m₁ : ℝ) (ℓ : ℕ),

@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Net.Band.TransportPropagation
+import QICLean.Analysis.FunctionalCalculus.ModularExpectation
 
 /-!
 # Transporting indistinguishability
@@ -92,7 +93,7 @@ private theorem abs_sub_mean_op_le (hx : ‖x‖ = 1) (A B : Matrix n n ℂ) :
   apply (Complex.abs_re_le_norm _).trans
   refine (norm_inner_le_norm _ _).trans ?_
   rw [hx, one_mul]
-  exact (norm_toEuclideanLin_le _ x).trans (by rw [hx, mul_one])
+  exact (Entropy.norm_toEuclideanLin_le _ x).trans (by rw [hx, mul_one])
 
 /-- Pull a bound on distinguishability back through a unitary with errors
 `ε` in the band and `ε'` in the localization of observables. -/

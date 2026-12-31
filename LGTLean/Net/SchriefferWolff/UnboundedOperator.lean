@@ -612,7 +612,7 @@ theorem mem_graph_exp_iff {x y : E} :
   set U' := NormedSpace.exp (-generatorSum p₀ L V ε)
   set B := transformedPerturbation p₀ L V ε
   have hU : ∀ x, U' (U x) = x := fun x ↦ congrArg (fun A : E →L[ℂ] E ↦ A x)
-    (DirectRotation.exp_neg_mul_exp (generatorSum p₀ L V ε))
+    (ProductFormula.exp_neg_mul_exp (generatorSum p₀ L V ε))
   rw [transformed, perturbed, LinearPMap.mem_graph_vadd_iff, LinearPMap.mem_graph_vadd_iff]
   constructor
   · intro h
@@ -674,12 +674,12 @@ theorem isSpectralSeparation_perturbed {c r Δ : ℝ} (h : IsSpectralSeparation 
   have hS := star_generatorSum hp hL hκ hε (isSkewSymmetric_operatorDerivation hT) hV
   set S := generatorSum p₀ L V ε
   have hU : ∀ x, NormedSpace.exp S (NormedSpace.exp (-S) x) = x := fun x ↦
-    congrArg (fun A : E →L[ℂ] E ↦ A x) (DirectRotation.exp_mul_exp_neg S)
+    congrArg (fun A : E →L[ℂ] E ↦ A x) (ProductFormula.exp_mul_exp_neg S)
   have hU' : ∀ x, NormedSpace.exp (-S) (NormedSpace.exp S x) = x := fun x ↦
-    congrArg (fun A : E →L[ℂ] E ↦ A x) (DirectRotation.exp_neg_mul_exp S)
+    congrArg (fun A : E →L[ℂ] E ↦ A x) (ProductFormula.exp_neg_mul_exp S)
   have hiso : ∀ x, ‖NormedSpace.exp S x‖ = ‖x‖ := by
     have hu : star (NormedSpace.exp S) * NormedSpace.exp S = 1 := by
-      rw [DirectRotation.star_exp hS, DirectRotation.exp_neg_mul_exp]
+      rw [DirectRotation.star_exp hS, ProductFormula.exp_neg_mul_exp]
     exact (ContinuousLinearMap.norm_map_iff_adjoint_comp_self _).mpr hu
   have hP : ∀ x, NormedSpace.exp S ((NormedSpace.exp (-S) * p₀ * NormedSpace.exp S) x) =
       p₀ (NormedSpace.exp S x) := fun x ↦ hU _

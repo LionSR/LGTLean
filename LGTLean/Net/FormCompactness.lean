@@ -7,6 +7,7 @@ import LGTLean.Net.CompactResolvent
 import LGTLean.Net.DynamicsSymmetry
 import LGTLean.Net.MatrixSelfAdjoint
 import LGTLean.Net.QuadraticForm
+import LGTLean.Net.CutoffSpectrum
 
 /-!
 # Compact resolvents from bounds of the quadratic form
@@ -44,22 +45,11 @@ namespace ManyBody
 
 /-! ### Functions with finite level sets -/
 
-/-- A real function with finite level sets is bounded from below. -/
-theorem exists_le_of_finite_le {α : Type*} {g : α → ℝ} (hg : ∀ a, {x | g x ≤ a}.Finite) :
-    ∃ m, ∀ x, m ≤ g x := by
-  rcases isEmpty_or_nonempty α with h | ⟨⟨x₀⟩⟩
-  · exact ⟨0, fun x ↦ h.elim x⟩
-  obtain ⟨x, -, hx⟩ := Set.exists_min_image _ g (hg (g x₀)) ⟨x₀, le_refl (g x₀)⟩
-  refine ⟨g x, fun y ↦ ?_⟩
-  by_cases hy : g y ≤ g x₀
-  · exact hx y hy
-  · exact (hx x₀ (le_refl (g x₀))).trans (not_le.mp hy).le
-
 /-- A sum `g(x) + h(y)` of functions with finite level sets has finite level sets. -/
 theorem finite_add_le {α α' : Type*} {g : α → ℝ} {h : α' → ℝ} (hg : ∀ a, {x | g x ≤ a}.Finite)
     (hh : ∀ a, {y | h y ≤ a}.Finite) (a : ℝ) : {p : α × α' | g p.1 + h p.2 ≤ a}.Finite := by
-  obtain ⟨m, hm⟩ := exists_le_of_finite_le hg
-  obtain ⟨m', hm'⟩ := exists_le_of_finite_le hh
+  obtain ⟨m, hm⟩ := exists_le_of_finite hg
+  obtain ⟨m', hm'⟩ := exists_le_of_finite hh
   refine ((hg (a - m')).prod (hh (a - m))).subset fun p (hp : g p.1 + h p.2 ≤ a) ↦ ⟨?_, ?_⟩
   · change g p.1 ≤ a - m'
     linarith [hm' p.2]
@@ -71,7 +61,7 @@ theorem finite_sum_le {ι : Type*} [Fintype ι] {α : ι → Type*} {g : ∀ i, 
     (hg : ∀ i a, {x | g i x ≤ a}.Finite) (a : ℝ) :
     {x : ∀ i, α i | ∑ i, g i (x i) ≤ a}.Finite := by
   classical
-  choose m hm using fun i ↦ exists_le_of_finite_le (hg i)
+  choose m hm using fun i ↦ exists_le_of_finite (hg i)
   refine (Set.Finite.pi' fun i ↦ hg i (a - ∑ j ∈ Finset.univ.erase i, m j)).subset
     fun x (hx : ∑ i, g i (x i) ≤ a) i ↦ ?_
   have h1 := Finset.sum_le_sum fun j (_ : j ∈ Finset.univ.erase i) ↦ hm j (x j)

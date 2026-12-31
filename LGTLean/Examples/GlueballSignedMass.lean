@@ -36,7 +36,7 @@ open scoped TensorProduct
 namespace IsGlueballSpectrumThree
 
 variable {a β g δ : ℝ} {σ : Set ℂ}
-  {M : (Fin D → ℂ) → Matrix (Directions D × Bool) (Directions D × Bool) ℂ}
+  {M : (Fin D → ℂ) → Matrix (Plane D × Bool) (Plane D × Bool) ℂ}
 
 theorem at_rest (h : IsGlueballSpectrumThree a β g δ σ M) {r : ℝ}
     (hr : (r : ℂ) ∈ spectrum ℂ (blochThree a β (0 : Fin D → ℂ))) :
@@ -108,7 +108,7 @@ can take `θ = |β|` whenever `β ≠ 0`. -/
 theorem exists_mass_gap_three_second_order (hD : 2 ≤ D) :
     ∃ (b : Module.Basis (Σ J, d J × d J) ℂ (Space D₃)) (C : ι → ℝ)
       (o : Σ J, d J × d J) (hb : IsLinkBasis μ continuous_specialUnitaryHom
-        specialUnitaryHom_mem_unitaryGroup T b (fun k ↦ C k.1) o (fundamentalCasimir (Fin 3))),
+        specialUnitaryHom_mem T b (fun k ↦ C k.1) o (fundamentalCasimir (Fin 3))),
       IsIrrepBasis R b ∧ ∃ x₀ K : ℝ, 0 < x₀ ∧ 0 < K ∧
       ∀ {a β θ : ℝ}, 0 < a → 0 < θ → θ ≤ x₀ * a → |β| ≤ θ →
         ∃ (hs : IsUniformStrongCoupling (Fintype.card (Fin 3)) D (fundamentalCasimir (Fin 3))

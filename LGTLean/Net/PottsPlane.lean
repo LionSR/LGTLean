@@ -62,7 +62,7 @@ def gibbsMean (α β : ℝ) (F : ((Fin d → ZMod M) → K) → ℝ) (t : (Fin d
 /-- The sums over the spins in space and time as a mean over the clusters. -/
 theorem slitSum_div_pathSum {T : ℕ} [NeZero T] (hβ : 0 < β) {τ : ℝ} (hτ : 0 < τ)
     (F : ((Fin d → ZMod M) → K) → ℝ) (t : (Fin d → ZMod M) → K) :
-    slitSum T 1 F t α β τ / pathSum (fun e : (Fin d → ZMod M) × Fin d ↦ e.1) spaceDst
+    slitSum T 1 F t α β τ / pathSum (fun e : (Fin d → ZMod M) × Fin d ↦ e.1) torusDst
       (spaceTwist (1 : Fin d → K)) T (fun _ ↦ 1) (α / τ) (β / τ) =
       DecisionTree.mean (clusterWeight K ends (odds (Fintype.card K) α β τ) ∅)
         (slitRatio (T := T) F t) := by
@@ -84,7 +84,7 @@ theorem tendsto_gibbsMean (α : ℝ) (hβ : 0 < β) (F : ((Fin d → ZMod M) →
       (clusterWeight K ends (odds (Fintype.card K) α β ((m : ℝ) + 1)) ∅)
         (slitRatio (T := M * (m + 1)) F t)) atTop (𝓝 (gibbsMean α β F t)) := by
   have h1 := tendsto_pow_exp (F := fun t ↦ stepMatrix
-    (fun e : (Fin d → ZMod M) × Fin d ↦ e.1) spaceDst (spaceTwist (1 : Fin d → K)) (t * α) (t * β))
+    (fun e : (Fin d → ZMod M) × Fin d ↦ e.1) torusDst (spaceTwist (1 : Fin d → K)) (t * α) (t * β))
       (by simp only [zero_mul, stepMatrix_zero]) (hasDerivAt_stepMatrix _ _ _ α β) M
   have h2 : Continuous fun A : Matrix ((Fin d → ZMod M) → K) ((Fin d → ZMod M) → K) ℝ ↦
       (shiftOperator F t * A).trace :=

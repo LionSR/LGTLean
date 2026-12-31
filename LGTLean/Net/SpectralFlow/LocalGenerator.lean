@@ -27,7 +27,8 @@ variable {A : Type*} [CStarAlgebra A] {p : ℕ} {s M C v c r : ℝ} {H D B : A}
 theorem moment_one_le (hp : 1 ≤ p) (hs : 0 < s) :
     moment p s 1 ≤ timeScale s := by
   rw [moment, ← integral_timeProfile hs]
-  refine integral_mono (integrable_moment hp hs 1) (integrable_timeProfile hs) fun t ↦ ?_
+  refine integral_mono (integrable_abs_balancedKernel_mul_pow hp hs 1) (integrable_timeProfile hs)
+      fun t ↦ ?_
   rw [pow_one]
   exact (first_moment_le hp s t).trans (mul_le_of_le_one_right (timeProfile_nonneg s t)
     ((mul_le_of_le_one_right (residual_pos ..).le

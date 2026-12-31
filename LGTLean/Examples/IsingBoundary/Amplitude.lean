@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Examples.IsingBoundary.Moments
+import QICLean.Algebra.Combinatorics.HypercubePhasePotential
 
 /-!
 # Real Fourier amplitudes of Ising wave functions
@@ -55,7 +56,8 @@ private theorem chi_swap (u v : 𝕁) :
     chi u (signEquiv ∘ Multiplicative.ofAdd ∘ v) =
     chi v (signEquiv ∘ Multiplicative.ofAdd ∘ u) := by
   refine prod_congr rfl fun j _ ↦ ?_
-  rcases zmod_two (u j) with h | h <;> rcases zmod_two (v j) with g | g <;>
+  rcases Hypercube.zmod_two_eq_zero_or_one (u j) with h | h <;> rcases
+    Hypercube.zmod_two_eq_zero_or_one (v j) with g | g <;>
     simp [Function.comp_apply,h,g,signEquiv]
 
 private theorem spin_orthogonal (U V : 𝕌) :

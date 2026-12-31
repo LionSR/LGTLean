@@ -78,8 +78,6 @@ abbrev Plaquettes.On (B : Region) (S : Plaquettes) : Prop := OrientedBox.Plaquet
 /-- The chain only has cubes of the box. -/
 abbrev CubesOn (B : Region) (V : ℤ → ℤ → ℤ → 𝔽) : Prop := OrientedBox.CubesOn B V
 
-theorem two_eq_zero' (u : 𝔽) : u + u = 0 := by revert u; decide
-
 /-- The sum of the values above `l`. -/
 abbrev above (f : ℤ → 𝔽) (n l : ℤ) : 𝔽 := OrientedBox.above f n l
 

@@ -5,6 +5,7 @@ Authors: LGTLean contributors
 -/
 import LGTLean.Gauge.Lattices.Tile.Layout
 import LGTLean.Gauge.Sweep.Endpoint
+import LGTLean.Gauge.Lattices.SquareTorusLinks
 
 /-!
 # Sweep one row of each block at a time
@@ -29,17 +30,15 @@ local notation "ℓ" => tiles L r
 
 def inLink (v : 𝒱) : ℰ := ((v.1, v.2 - 1), true)
 
-def outLink (v : 𝒱) : ℰ := (v, true)
-
 def priority (e : ℰ) := 2 * e.1.2.val + if e.2 then 1 else 0
 
 variable {v : ZMod L × ZMod L} {e : (ZMod L × ZMod L) × Bool}
 
 private theorem incident (h : (ℓ).Incident e v) :
-    inLink v = e ∨ outLink v = e ∨ priority e = 2 * v.2.val := by
+    inLink v = e ∨ torusUp v = e ∨ priority e = 2 * v.2.val := by
   rcases e with ⟨⟨x, y⟩, d⟩
   rcases h with rfl | rfl <;> cases d <;>
-    simp [inLink, outLink, tiles, squareTorus, priority]
+    simp [inLink, torusUp, tiles, squareTorus, priority]
 
 theorem interior_row (h : v ∉ (ℓ).core) : ¬Side r v.2 :=
   fun hv ↦ h (core.2 (.inr hv))
@@ -54,13 +53,13 @@ theorem incoming_time (h : v ∉ (ℓ).core) :
 logical control values. -/
 def timing (L : ℕ) [NeZero L] (hr : 0 < r) : (tiles L r).Timing where
   down := inLink
-  up := outLink
+  up := torusUp
   score := priority
   enters v _ := by simp [inLink, tiles, squareTorus]
   leaves _ _ := rfl
   escape v hv := by
     intro h
-    have hn := val_step (interior_next hr (interior_row hv))
+    have hn := LGT.val_add_one_of_ne_zero (interior_next hr (interior_row hv))
     have he : v.2 + 1 = v.2 := congrArg Prod.snd h
     rw [he] at hn
     omega

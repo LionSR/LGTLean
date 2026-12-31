@@ -400,7 +400,8 @@ theorem IsDressing.exists_isSymmetricDressing_and_inv {H : Matrix (Config X) (Co
   set C := creation (.trivial o) T
   let S : (Matrix (Config X) (Config X) ℂ)ˣ :=
     ⟨toMatrix (NormedSpace.exp C), toMatrix (NormedSpace.exp (-C)),
-      toMatrix_mul_toMatrix (exp_mul_exp_neg C), toMatrix_mul_toMatrix (exp_neg_mul_exp C)⟩
+      toMatrix_mul_toMatrix (ProductFormula.exp_mul_exp_neg C),
+        toMatrix_mul_toMatrix (ProductFormula.exp_neg_mul_exp C)⟩
   have hψ : S.val *ᵥ Pi.single o 1 = WithLp.ofLp (NormedSpace.exp C (ket o)) :=
     toMatrix_mulVec _ _
   refine ⟨S, ⟨?_, ?_, ?_, ?_, fun n lam φ hφ hlam hne hx ↦
@@ -481,7 +482,7 @@ theorem conjugated_eigenvector {C : L1 (Config X) →L[ℂ] L1 (Config X)}
   have hconj : conjExp C (ofMatrix H) (WithLp.toLp 1 f) = lam • WithLp.toLp 1 f := by
     have huf : WithLp.toLp 1 f = NormedSpace.exp (-C) (WithLp.toLp 1 φ) := by
       rw [show f = U⁻¹.val *ᵥ φ from rfl, hU, toMatrix_mulVec]
-    rw [huf, ← mul_apply_eq_comp, conjExp, mul_assoc, exp_mul_exp_neg, mul_one,
+    rw [huf, ← mul_apply_eq_comp, conjExp, mul_assoc, ProductFormula.exp_mul_exp_neg, mul_one,
       mul_apply_eq_comp, hvec, map_smul]
   exact ⟨hf, hconj⟩
 

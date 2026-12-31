@@ -9,6 +9,7 @@ import Mathlib.Analysis.InnerProductSpace.StarOrder
 import Mathlib.Analysis.InnerProductSpace.l2Space
 import Mathlib.Analysis.Normed.Operator.Banach
 import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Rpow.Basic
+import LGTLean.Net.SquareSummable
 
 /-!
 # Orthonormalizing a family of translates
@@ -32,9 +33,6 @@ namespace ManyBody
 variable {J H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
   {g : J → H} {c C : ℝ}
 
-private theorem hasSum_sq (a : ℓ²(J, ℂ)) : HasSum (fun j ↦ ‖a j‖ ^ 2) (‖a‖ ^ 2) := by
-  simpa using lp.hasSum_norm (by norm_num : 0 < (2 : ENNReal).toReal) a
-
 /-- **Synthesis of a Riesz basis.** Every vector has a unique expansion in the family
 with square-summable coefficients. The series converges unconditionally. -/
 theorem exists_synthesis_equiv (hc : 0 < c) (hC : 0 ≤ C)
@@ -46,7 +44,8 @@ theorem exists_synthesis_equiv (hc : 0 < c) (hC : 0 ≤ C)
   have hs : ∀ a : ℓ²(J, ℂ), Summable (fun j ↦ a j • g j) := by
     intro a
     refine summable_iff_vanishing_norm.2 fun ε hε ↦ ?_
-    obtain ⟨s, hs⟩ := summable_iff_vanishing_norm.1 ((hasSum_sq a).summable.mul_left C)
+    obtain ⟨s, hs⟩ := summable_iff_vanishing_norm.1 ((LGT.FluxTail.hasSum_norm_sq
+      a).summable.mul_left C)
       (ε ^ 2) (by positivity)
     refine ⟨s, fun t ht ↦ ?_⟩
     have h₁ := hs t ht
@@ -63,7 +62,7 @@ theorem exists_synthesis_equiv (hc : 0 < c) (hC : 0 ≤ C)
   have ht : ∀ a : ℓ²(J, ℂ), c * ‖a‖ ^ 2 ≤ ‖T a‖ ^ 2 ∧ ‖T a‖ ^ 2 ≤ C * ‖a‖ ^ 2 := by
     intro a
     have h₁ : Tendsto (fun s : Finset J ↦ ∑ j ∈ s, ‖a j‖ ^ 2) atTop (𝓝 (‖a‖ ^ 2)) :=
-      hasSum_sq a
+      LGT.FluxTail.hasSum_norm_sq a
     have h₂ : Tendsto (fun s : Finset J ↦ ∑ j ∈ s, a j • g j) atTop (𝓝 (T a)) :=
       (hs a).hasSum
     exact ⟨le_of_tendsto_of_tendsto' (h₁.const_mul c) (h₂.norm.pow 2) (fun s ↦ (h s a).1),

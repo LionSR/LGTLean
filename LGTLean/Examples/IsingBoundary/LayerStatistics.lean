@@ -13,6 +13,7 @@ two correlation profiles. The resulting bound is independent of the number
 of spins in a layer and of all the interactions internal to a layer.
 -/
 
+open LGT.GroupElement (sgn)
 open Matrix Finset
 
 noncomputable section
@@ -27,11 +28,11 @@ private theorem spin_kernel {τ : ℝ} (hτ : 0 < τ) (hτ' : τ < 1) :
       IsLinearKernel (fun x y : ℤˣ ↦ 1 + τ * (((x : ℤ) : ℝ) * ((y : ℤ) : ℝ))) κ
         (fun x ↦ ((x : ℤ) : ℝ)) ζ ((1 + τ) ^ 2 / τ) := by
   let e (x : ℤˣ) (_ : Unit) := signEquiv.symm x
-  have he (x : ℤˣ) (i) : signR (e x i) = ((x : ℤ) : ℝ) := by simp [e,signR]
+  have he (x : ℤˣ) (i) : sgn (e x i) = ((x : ℤ) : ℝ) := by simp [e,sgn]
   have h := isLinearKernel_column (ι := Unit) hτ hτ'
   let K (x : ℤˣ) (u : Unit → Multiplicative (ZMod 2)) :=
-    ∏ i, (1 + Real.sqrt τ * (signR (e x i) * signR (u i))) / Real.sqrt 2
-  refine ⟨K,fun u ↦ ∑ i, 1 * ((1 + τ) / Real.sqrt τ * signR (u i)),?_⟩
+    ∏ i, (1 + Real.sqrt τ * (sgn (e x i) * sgn (u i))) / Real.sqrt 2
+  refine ⟨K,fun u ↦ ∑ i, 1 * ((1 + τ) / Real.sqrt τ * sgn (u i)),?_⟩
   constructor <;> intro x y
   · simpa only [he,Fintype.prod_unique] using h.nonneg (e x) (e y)
   · simpa only [K,he,Fintype.prod_unique] using h.factor (e x) (e y)

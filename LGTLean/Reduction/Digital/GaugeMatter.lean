@@ -7,6 +7,7 @@ import LGTLean.Gauge.JordanWigner
 import LGTLean.Realization.GroupElement
 import Mathlib.Analysis.Normed.Algebra.Exponential
 import Mathlib.RingTheory.Idempotents
+import Mathlib.Algebra.BigOperators.Ring.List
 
 /-!
 # The digital gauge–matter interaction
@@ -149,14 +150,6 @@ theorem commute_ctrlUnit {x : 𝒜} (hx : ∀ g, Commute (P g) x) (hθ : ∀ g, 
   Commute.sum_left _ _ _ fun g _ ↦ (hx g).mul_left (hθ g)
 
 end CtrlUnit
-
-theorem commute_list_sum {R : Type*} [NonUnitalNonAssocSemiring R] {a : R} :
-    ∀ {l : List R}, (∀ b ∈ l, Commute a b) → Commute a l.sum
-  | [], _ => Commute.zero_right a
-  | b :: l, h => by
-    rw [List.sum_cons]
-    exact (h b List.mem_cons_self).add_right
-      (commute_list_sum fun c hc ↦ h c (List.mem_cons_of_mem b hc))
 
 theorem commute_list_prod_units {M : Type*} [Monoid M] {z : M} :
     ∀ {l : List Mˣ}, (∀ u ∈ l, Commute (u : M) z) → Commute ((l.prod : Mˣ) : M) z
@@ -619,7 +612,7 @@ theorem conj_list_prod_gaugeMatterUnit {u : E → 𝒜ˣ}
       exact (hu e').commute_hoppingTerm τ hτ (fun h ↦ hne e' he' h.symm)
         (fun h ↦ hsd e' (List.mem_cons_of_mem e he') e List.mem_cons_self h.symm) _ _
     have hc' : Commute (u e : 𝒜) (l.map fun e ↦ S.gaugeMatterTerm τ (t e) (t' e) e).sum := by
-      refine Digital.commute_list_sum fun b hb ↦ ?_
+      refine Commute.list_sum_right _ _ fun b hb ↦ ?_
       obtain ⟨e', he', rfl⟩ := List.mem_map.mp hb
       exact (hu e).commute_gaugeMatterTerm τ hτ (hne e' he')
         (fun h ↦ hsd e List.mem_cons_self e' (List.mem_cons_of_mem e he') h.symm) _ _

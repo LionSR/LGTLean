@@ -458,11 +458,11 @@ theorem exists_torusEnergies_two (d L : ℕ) [NeZero L] (a β : ℝ) (x y : Fin 
   obtain ⟨J₀, φ₀, ω₀, h₀⟩ := exists_isFixedEigenbasis_kogutSusskind
     (Λ := hypercubicTorus L d) (matter := YangMills.noMatter (Fin d → ZMod L) (cyclicCharge 2))
     (bM := YangMills.noMatterBasis (Fin d → ZMod L)) hU hreal a β
-    (QuantumDouble.hypercubicPlaquettes L d) fun _ _ _ _ ↦ rfl
+    (hypercubicSquares L d) fun _ _ _ _ ↦ rfl
   obtain ⟨J, φ, ω, h⟩ := exists_isFixedEigenbasis_kogutSusskind
     (Λ := hypercubicTorus L d) (matter := YangMills.quarkPair (cyclicCharge 2) x y)
     (bM := fun v ↦ Pi.basisFun ℂ ((YangMills.pairColour x y v).Index Unit)) hU hreal a β
-    (QuantumDouble.hypercubicPlaquettes L d) fun v g ↦ YangMills.basisInner_static_charge
+    (hypercubicSquares L d) fun v g ↦ YangMills.basisInner_static_charge
       (fun g ↦ YangMills.staticColour_hom_mem_unitaryGroup hU g _) g
   exact ⟨J₀, J, inferInstance, inferInstance, φ₀, φ, ω₀, ω, h₀, h⟩
 

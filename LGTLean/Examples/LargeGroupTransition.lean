@@ -59,19 +59,19 @@ variable {G : Type*} [Group G] [Fintype G] [DecidableEq G] {L : ℕ} [NeZero L]
 
 theorem waveHamiltonian_apply (a b : ℝ)
     (x : EuclideanSpace ℂ ((ZMod L × ZMod L) × Bool → G)) (g : (ZMod L × ZMod L) × Bool → G) :
-    waveHamiltonian (squareTorus L) (torusPlaquettes L) a b x g =
+    waveHamiltonian (squareTorus L) (squareTorusPlaquettes L) a b x g =
       ((2 * a * L ^ 2 + b * L ^ 2 : ℝ) : ℂ) * x g -
         a * ∑ e, (Fintype.card G : ℂ)⁻¹ * ∑ h, x (update g e h) -
           ((b * flatNumber L g : ℝ) : ℂ) * x g := by
   classical
-  have h1 : ∀ v, flatPart (squareTorus L) (torusPlaquettes L v).2 x g =
+  have h1 : ∀ v, flatPart (squareTorus L) (squareTorusPlaquettes L v).2 x g =
       (if Flat v g then 1 else 0 : ℂ) * x g := fun v ↦ by
     rw [flatPart_apply, ite_mul, one_mul, zero_mul]
     by_cases hF : Flat v g
     · rw [ite_eq_left hF, ite_eq_left (show _ = (1 : G) from hF)]
     · rw [ite_eq_right hF, ite_eq_right (show ¬ _ = (1 : G) from hF)]
   have h2 : (Fintype.card ((ZMod L × ZMod L) × Bool) : ℂ) = 2 * L ^ 2 := by
-    exact_mod_cast card_links (L := L)
+    exact_mod_cast card_squareTorus_links L
   have h3 : (Fintype.card (ZMod L × ZMod L) : ℂ) = L ^ 2 := by
     exact_mod_cast card_plaquettes (L := L)
   have h4 : ((flatNumber L g : ℝ) : ℂ) = ∑ v, (if Flat v g then 1 else 0 : ℂ) := by
@@ -147,7 +147,7 @@ theorem IsGroundState.isTop {a b E₀ : ℝ}
       rw [LinearEquiv.map_eq_zero_iff] at h0
       have h1 : (Φ 1 : ℂ) = 0 := congrFun (congrArg WithLp.ofLp h0) 1
       exact (sum_pos (fun k _ ↦ hψ.pos _) univ_nonempty : 0 < Φ 1).ne' (by exact_mod_cast h1)
-    have hxE : waveHamiltonian (squareTorus L) (torusPlaquettes L) a b x =
+    have hxE : waveHamiltonian (squareTorus L) (squareTorusPlaquettes L) a b x =
         ((2 * a * L ^ 2 + b * L ^ 2 - l : ℝ) : ℂ) • x := by
       ext g
       rw [waveHamiltonian_apply, PiLp.smul_apply, smul_eq_mul]
@@ -166,7 +166,7 @@ theorem IsGroundState.isTop {a b E₀ : ℝ}
     linarith
   · -- the absolute value of the ground state
     set y := U φ with hy
-    have hyE : waveHamiltonian (squareTorus L) (torusPlaquettes L) a b y = (E₀ : ℂ) • y := by
+    have hyE : waveHamiltonian (squareTorus L) (squareTorusPlaquettes L) a b y = (E₀ : ℂ) • y := by
       rw [hy, hU, ← waveEquiv_projectionHamiltonian]
       have := h.energy
       rw [torusProjectionHamiltonian] at this
@@ -221,7 +221,7 @@ theorem waveEigen_re_im {a b E₀ : ℝ}
   have h2 : ∀ g, (a : ℂ) * ∑ e, ((Fintype.card G : ℝ)⁻¹ : ℝ) * ∑ h, y (update g e h) +
       ((b * flatNumber L g : ℝ) : ℂ) * y g =
         ((2 * a * L ^ 2 + b * L ^ 2 - E₀ : ℝ) : ℂ) * y g := fun g ↦ by
-    have hyE : waveHamiltonian (squareTorus L) (torusPlaquettes L) a b y = (E₀ : ℂ) • y := by
+    have hyE : waveHamiltonian (squareTorus L) (squareTorusPlaquettes L) a b y = (E₀ : ℂ) • y := by
       rw [hy, ← waveEquiv_projectionHamiltonian]
       have := h
       rw [torusProjectionHamiltonian] at this

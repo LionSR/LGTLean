@@ -87,7 +87,7 @@ theorem exists_fundamental_pair {N : ℕ} (hN : 2 ≤ N)
     {T : κ → lieAlgebra (specialUnitaryHom (Fin N))} (hT : IsColourBasis T)
     {b : Module.Basis (Σ J, d J × d J) ℂ (Space (specialUnitaryHom (Fin N)))} {C : ι → ℝ}
     {o : Σ J, d J × d J} (hb : IsLinkBasis μ continuous_specialUnitaryHom
-      specialUnitaryHom_mem_unitaryGroup T b (fun k ↦ C k.1) o (fundamentalCasimir (Fin N)))
+      specialUnitaryHom_mem T b (fun k ↦ C k.1) o (fundamentalCasimir (Fin N)))
     (hR : IsIrrepBasis R b) : ∃ (A A' : ι) (g : ℝ), IsConjugate R A A' ∧
       C A = fundamentalCasimir (Fin N) ∧ C A' = fundamentalCasimir (Fin N) ∧ 0 < g ∧
       g ≤ fundamentalCasimir (Fin N) ∧
@@ -95,7 +95,7 @@ theorem exists_fundamental_pair {N : ℕ} (hN : 2 ≤ N)
       ∀ [DecidableEq ι], ({A, A'} : Finset ι).card = if N = 2 then 1 else 2 := by
   have : NeZero N := ⟨by omega⟩
   have : Nontrivial (Fin N) := Fin.nontrivial_iff_two_le.2 hN
-  have hU := specialUnitaryHom_mem_unitaryGroup (n := Fin N)
+  have hU := specialUnitaryHom_mem (n := Fin N)
   have hD := isIrreducible_specialUnitaryHom (N := N)
   have hcF := (hasLinkGap_specialUnitary hT).pos
   -- the fundamental representation and its conjugate
@@ -177,7 +177,7 @@ theorem exists_glueball_band {N : ℕ} (hN : 2 ≤ N)
     {T : κ → lieAlgebra (specialUnitaryHom (Fin N))} (hT : IsColourBasis T) (D : ℕ) :
     ∃ (b : Module.Basis (Σ J, d J × d J) ℂ (Space (specialUnitaryHom (Fin N)))) (C : ι → ℝ)
       (o : Σ J, d J × d J) (hb : IsLinkBasis μ continuous_specialUnitaryHom
-        specialUnitaryHom_mem_unitaryGroup T b (fun k ↦ C k.1) o (fundamentalCasimir (Fin N))),
+        specialUnitaryHom_mem T b (fun k ↦ C k.1) o (fundamentalCasimir (Fin N))),
       IsIrrepBasis R b ∧ ∃ x₀ K g : ℝ, 0 < x₀ ∧ 0 ≤ K ∧ 0 < g ∧
       K * x₀ * (4 * fundamentalCasimir (Fin N) + g) ≤ g / 4 ∧
       ∀ {L : ℕ} [NeZero L] {β : PlaquetteIndex L D → ℂ} {a θ : ℝ} {m : ℕ}, 5 ≤ L → 0 < a → 0 ≤ θ →
@@ -269,7 +269,7 @@ theorem exists_glueball_particle {N : ℕ} (hN : 2 ≤ N)
     {T : κ → lieAlgebra (specialUnitaryHom (Fin N))} (hT : IsColourBasis T) (D : ℕ) :
     ∃ (b : Module.Basis (Σ J, d J × d J) ℂ (Space (specialUnitaryHom (Fin N)))) (C : ι → ℝ)
       (o : Σ J, d J × d J) (hb : IsLinkBasis μ continuous_specialUnitaryHom
-        specialUnitaryHom_mem_unitaryGroup T b (fun k ↦ C k.1) o (fundamentalCasimir (Fin N))),
+        specialUnitaryHom_mem T b (fun k ↦ C k.1) o (fundamentalCasimir (Fin N))),
       IsIrrepBasis R b ∧ ∃ x₀ K g : ℝ, 0 < x₀ ∧ 0 < K ∧ 0 < g ∧
       ∀ {L : ℕ} [NeZero L] {β : PlaquetteIndex L D → ℂ} {a θ : ℝ} {m : ℕ}, 5 ≤ L → 0 < a → 0 < θ →
         θ ≤ x₀ * a → (∀ p, ‖β p‖ ≤ θ) →
@@ -307,7 +307,7 @@ theorem exists_glueball_particle {N : ℕ} (hN : 2 ≤ N)
   have hgapT := hasLinkGap_specialUnitary hT
   classical
   obtain ⟨b, C, l, o, hR, hb, hl⟩ := exists_isLinkBasis_irrep μ continuous_specialUnitaryHom
-    specialUnitaryHom_mem_unitaryGroup specialUnitaryHom_injective R hT hgapT
+    specialUnitaryHom_mem specialUnitaryHom_injective R hT hgapT
   obtain ⟨A, A', g, hconj, hCA, hCA', hg0, hgc, hgap, hcard⟩ :=
     exists_fundamental_pair hN μ hT hb hR
   obtain ⟨x₀, K, hx₀, hK, H⟩ := exists_glueball_basis hgapT.pos hR hb hl

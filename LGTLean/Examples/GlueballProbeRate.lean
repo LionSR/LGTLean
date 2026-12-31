@@ -53,12 +53,12 @@ theorem exists_glueball_plaquette_rates {N : ℕ} (hN : 3 ≤ N)
     {D : ℕ} (hD : 2 ≤ D) :
     ∃ (b : Module.Basis (Σ J, d J × d J) ℂ (Space (specialUnitaryHom (Fin N)))) (C : ι → ℝ)
       (o : Σ J, d J × d J) (hb : IsLinkBasis μ continuous_specialUnitaryHom
-        specialUnitaryHom_mem_unitaryGroup T b (fun k ↦ C k.1) o (fundamentalCasimir (Fin N))),
+        specialUnitaryHom_mem T b (fun k ↦ C k.1) o (fundamentalCasimir (Fin N))),
       IsIrrepBasis R b ∧ ∃ x₀ ε₀ : ℝ, 0 < x₀ ∧ 0 < ε₀ ∧
         ∀ {a x : ℝ}, 0 < a → x ≠ 0 → |x| ≤ x₀ * a →
           ∃ (hs : IsUniformStrongCoupling (Fintype.card (Fin N)) D
                (fundamentalCasimir (Fin N)) a (x : ℂ) (1 / 2)),
-            ∀ (j : (Fin D → ℤ) × Directions D × Bool) (ε : ℝ), 0 < ε →
+            ∀ (j : (Fin D → ℤ) × Plane D × Bool) (ε : ℝ), 0 < ε →
               (2 - (ε / ε₀) ^ 2) * (oppositeExchange N * (x ^ 2 / a)) ≤
                 2 * Real.pi * (hb.vacuumFlow hs).orbitRate
                   (hb.plaquetteVector Prod.fst Prod.snd hs j) ε := by
@@ -66,7 +66,7 @@ theorem exists_glueball_plaquette_rates {N : ℕ} (hN : 3 ≤ N)
     exists_glueball_density hN μ R hT hD
   have : Nontrivial (Fin N) := Fin.nontrivial_iff_two_le.mpr (by omega)
   have hc : 0 < fundamentalCasimir (Fin N) := fundamentalCasimir_pos
-  obtain ⟨y, hy, Hy⟩ := exists_coupling_bound N D (Fintype.card (Directions D × Bool))
+  obtain ⟨y, hy, Hy⟩ := exists_coupling_bound N D (Fintype.card (Plane D × Bool))
     hc hK (lt_max_of_lt_left (by norm_num : (0 : ℝ) < 1)) hg
     (le_max_right 1 (blochConstant K D))
   have ho : 0 < oppositeExchange N :=
@@ -90,10 +90,10 @@ theorem exists_glueball_plaquette_rates {N : ℕ} (hN : 3 ≤ N)
   choose n' Ψ E Φ t _ h _ _ using fun i : ℕ ↦ ht (i + 5) (by omega)
   obtain ⟨B, -⟩ := hM.exists_glueballRepresentation hR hT (tendsto_add_atTop_nat 5)
     (fun i ↦ by omega) h hs hg hK.le (abs_nonneg x) hsm hgap hd
-  have hn' : 0 < Fintype.card (Directions D × Bool) := by
+  have hn' : 0 < Fintype.card (Plane D × Bool) := by
     rw [card_oriented_directions]
     exact hn
-  have : Nonempty (Directions D × Bool) := Fintype.card_pos_iff.mp hn'
+  have : Nonempty (Plane D × Bool) := Fintype.card_pos_iff.mp hn'
   have ht' : 0 < x ^ 2 / a := div_pos (sq_pos_of_ne_zero hx) ha
   let r := oppositeExchange N * (x ^ 2 / a)
   have hi' : ENNReal.ofReal p • volume.restrict (Set.Icc (F 0 i + r) (F 0 i + 3 * r)) ≤
@@ -104,7 +104,7 @@ theorem exists_glueball_plaquette_rates {N : ℕ} (hN : 3 ≤ N)
   have hw : 2 * r ≤ volume.real (Set.Icc (F 0 i + r) (F 0 i + 3 * r)) := by
     rw [Real.volume_real_Icc]
     exact le_max_of_le_left (by linarith)
-  have hh : V * (x ^ 2 / a) * Fintype.card (Directions D × Bool) * ε₀ ^ 2 =
+  have hh : V * (x ^ 2 / a) * Fintype.card (Plane D × Bool) * ε₀ ^ 2 =
       1 / 8 * ((2 * Real.pi) ^ D)⁻¹ * p * r := by
     rw [card_oriented_directions]
     calc
@@ -134,12 +134,12 @@ theorem exists_glueball_probe_rate {N : ℕ} (hN : 3 ≤ N)
     {D : ℕ} (hD : 2 ≤ D) :
     ∃ (b : Module.Basis (Σ J, d J × d J) ℂ (Space (specialUnitaryHom (Fin N)))) (C : ι → ℝ)
       (o : Σ J, d J × d J) (hb : IsLinkBasis μ continuous_specialUnitaryHom
-        specialUnitaryHom_mem_unitaryGroup T b (fun k ↦ C k.1) o (fundamentalCasimir (Fin N))),
+        specialUnitaryHom_mem T b (fun k ↦ C k.1) o (fundamentalCasimir (Fin N))),
       IsIrrepBasis R b ∧ ∃ x₀ ε₀ : ℝ, 0 < x₀ ∧ 0 < ε₀ ∧
         ∀ {a x : ℝ}, 0 < a → x ≠ 0 → |x| ≤ x₀ * a →
           ∃ (hs : IsUniformStrongCoupling (Fintype.card (Fin N)) D
                (fundamentalCasimir (Fin N)) a (x : ℂ) (1 / 2))
-            (q : Directions D × Bool), ∀ ε : ℝ, 0 < ε → ε ≤ ε₀ →
+            (q : Plane D × Bool), ∀ ε : ℝ, 0 < ε → ε ≤ ε₀ →
               oppositeExchange N * (x ^ 2 / a) ≤
                 ((D * (D - 1) : ℕ) : ℝ) * (2 * Real.pi) *
                   (hb.vacuumFlow hs).orbitRate
@@ -147,7 +147,7 @@ theorem exists_glueball_probe_rate {N : ℕ} (hN : 3 ≤ N)
   obtain ⟨b, C, o, hb, hR, x₀, ε₀, hx₀, hε₀, H⟩ :=
     exists_glueball_plaquette_rates hN μ R hT hD
   have hn : 1 ≤ D * (D - 1) := Nat.mul_pos (by omega) (by omega)
-  have hn' : 0 < Fintype.card (Directions D × Bool) := by
+  have hn' : 0 < Fintype.card (Plane D × Bool) := by
     rw [card_oriented_directions]
     exact hn
   obtain ⟨q⟩ := Fintype.card_pos_iff.mp hn'

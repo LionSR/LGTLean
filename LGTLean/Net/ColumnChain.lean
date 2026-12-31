@@ -226,9 +226,6 @@ private theorem two_ne : (2 : ZMod N) ≠ 0 := fun h ↦ by
   have := Nat.le_of_dvd two_pos h1
   omega
 
-private theorem one_ne : (1 : ZMod N) ≠ 0 := fun h ↦
-  two_ne hN (by rw [← one_add_one_eq_two, h, add_zero])
-
 include hL
 
 /-- The sum and the difference of the two conditions. -/
@@ -238,7 +235,7 @@ private theorem condition_expand (K : ZMod N → Column) (x : ZMod N) (t w w' : 
       (t - w) * (t - w') * L (Function.update (Function.update K (x - 1) sing) (x + 1) sing) = 0 ∧
     (t - w') * L (Function.update (Function.update K (x - 1) (symv t w)) (x + 1) sing) +
       (t - w) * L (Function.update (Function.update K (x - 1) sing) (x + 1) (symv t w')) = 0 := by
-  have h1 := one_ne hN
+  have h1 := mt ZMod.one_eq_zero_iff.1 (by omega : N ≠ 1)
   have h2 := two_ne hN
   have hp : x ≠ x - 1 := fun h ↦ h1 (by linear_combination h)
   have hq : x ≠ x + 1 := fun h ↦ h1 (by linear_combination -h)
@@ -572,7 +569,8 @@ private theorem degreeBound_ring (hN : 3 ≤ N) (P : Finset (ZMod N)) :
         · exact absurd h h'
         · exact h
       · exact fun h ↦ ⟨.inr h, fun h' ↦ hy (h' ▸ h)⟩
-    have hy1 : y ≠ y + 1 := fun h ↦ one_ne hN (by linear_combination -h)
+    have hy1 : y ≠ y + 1 := fun h ↦ mt ZMod.one_eq_zero_iff.1 (by omega : N ≠ 1)
+      (by linear_combination -h)
     have h2 : ({y, y - 1} ∩ {y + 1, y + 1 - 1} : Set (ZMod N)) = {y} := by
       ext x
       simp only [Set.mem_inter_iff, Set.mem_insert_iff, Set.mem_singleton_iff, add_sub_cancel_right]
@@ -709,7 +707,7 @@ private theorem exists_normal (hN : 4 ≤ N) (hL : Condition L) {F : Finset (ZMo
         c (y - 1) = 2 ∧ c (y + 2) = 2 ∧
           ∃ c', L (conf F c') ≠ 0 ∧ ∀ x, x ≠ y → x ≠ y + 1 → c' x = c x := by
   have : NeZero N := ⟨by omega⟩
-  have n1 := one_ne (by omega : 3 ≤ N)
+  have n1 := (mt ZMod.one_eq_zero_iff.1 (by omega : N ≠ 1))
   have n2 := two_ne (by omega : 3 ≤ N)
   have n3 : (3 : ZMod N) ≠ 0 := fun h ↦ by
     have := Nat.le_of_dvd (by norm_num)
@@ -857,7 +855,7 @@ private theorem weight_ring (hN : 4 ≤ N) (hL : Condition L) {d : ℕ}
       · have := add_natCast_inj (y + 2) (by omega) (by omega) (h.trans e2.symm)
         omega
     · rw [e0, a5 _ (notMem_empty _) (fun h ↦ ?_) fun h ↦ ?_, a6]
-      · exact one_ne (by omega : 3 ≤ m + 1 + 4) (by linear_combination -h)
+      · exact (mt ZMod.one_eq_zero_iff.1 (by omega : m + 1 + 4 ≠ 1)) (by linear_combination -h)
       · exact two_ne (by omega : 3 ≤ m + 1 + 4) (by linear_combination -h)
     · rw [e1, a3]
     · rw [e2, a4]
@@ -989,7 +987,7 @@ private theorem ends_of_min (hN : 4 ≤ N) (hL : Condition L) {F : Finset (ZMod 
     (hj1 : o + ((j + 1 : ℕ) : ZMod N) ∈ F) : Ends L F o j K := by
   refine ⟨0, fun K' hK' _ s _ hs hw ↦ ?_⟩
   set x := o + (j : ZMod N) with hx
-  have n1 := one_ne (by omega : 3 ≤ N)
+  have n1 := (mt ZMod.one_eq_zero_iff.1 (by omega : N ≠ 1))
   have n2 := two_ne (by omega : 3 ≤ N)
   have e1 : o + ((j + 1 : ℕ) : ZMod N) = x + 1 := by
     rw [hx]

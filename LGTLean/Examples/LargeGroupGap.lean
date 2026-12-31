@@ -21,6 +21,7 @@ The finite-size spectral bound is a separate result. It neither places the small
 the limiting coupling itself nor counts all the low levels there.
 -/
 
+open LGT.SquareTorus (plaquetteLinks)
 open Finset Function Filter Topology
 
 noncomputable section
@@ -39,14 +40,14 @@ theorem flatNumber_update (hL : 2 ≤ L) (x : Link → G) (e : Link) (y : G) :
     (flatNumber L x - flatNumber L (update x e y)) ^ 2 ≤ (2 : ℝ) ^ 2 := by
   classical
   let N := fun i : Link ↦ if i = e then (1 : ℝ) else 0
-  have he : ∑ p, ∑ i ∈ sideSet p, N i = 2 := by
+  have he : ∑ p, ∑ i ∈ plaquetteLinks p, N i = 2 := by
     rw [sum_sum_sideSet hL]
     simp [N]
   have h : |flatNumber L x - flatNumber L (update x e y)| ≤ 2 := by
     rw [flatNumber, flatNumber, ← sum_sub_distrib]
     refine (abs_sum_le_sum_abs _ _).trans (he ▸ ?_ : _ ≤ (2 : ℝ))
     refine sum_le_sum fun p _ ↦ ?_
-    by_cases h : e ∈ sideSet p
+    by_cases h : e ∈ plaquetteLinks p
     · simp [N, h]
       split_ifs <;> norm_num
     · have h1 : Flat p x ↔ Flat p (update x e y) :=
@@ -119,7 +120,7 @@ theorem exists_lowExcitation_of_secants {E₀ : ℝ → ℝ} (ha : 0 < a) (hL : 
       exact hφ.isTop ha
   obtain ⟨b, hb, z, hz, hz', f, hf, he, hs⟩ := exists_level_of_secants (c := c) ha hp
     (flatNumber_update hL) hw (Real.sqrt_pos.mpr hr) (by
-      rw [Real.sq_sqrt hr.le, card_links]
+      rw [Real.sq_sqrt hr.le, card_squareTorus_links _]
       dsimp [p]
       linarith only [h])
   obtain ⟨φ, hφ⟩ := hE b

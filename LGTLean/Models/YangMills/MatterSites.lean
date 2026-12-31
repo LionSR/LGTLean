@@ -368,6 +368,11 @@ theorem hopping_backward_nil (e : E) : (𝐒).hopping (.backward e (.nil _)) =
 def hopSites (Λ : Lattice V E) (e : E) : Finset (E ⊕ V) :=
   {.inr (Λ.src e), .inl e, .inr (Λ.dst e)}
 
+/-- The sites of a term. -/
+def fermionSites {Pq : Type*} {Λ : Lattice V E} (plaq : Pq → Σ x : V, Λ.Path x x) :
+    Pq ⊕ E → Finset (E ⊕ V) :=
+  Sum.elim (fun p ↦ (plaq p).2.links.map Function.Embedding.inl) (hopSites Λ)
+
 /-- **The hopping term of a link** `ψ†_x U_e ψ_y` is a term made of operators on single sites. -/
 theorem isSiteTerm_hopping (hM : ∀ v, IsUnitaryMatter bm (matter v)) (e : E)
     (he : Λ.src e ≠ Λ.dst e) :

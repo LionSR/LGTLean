@@ -184,7 +184,7 @@ mutual information between the region of any set `A` of vertices and its complem
 dimension of the lattice is arbitrary, and the bound does not depend on its size. -/
 theorem exists_thermalState_specialUnitary (hT : IsColourBasis T) :
     ∃ (κ : Type) (b : Module.Basis κ ℂ (Space (specialUnitaryHom n))) (ev : κ → ℝ) (o : κ)
-      (_ : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup T b ev o
+      (_ : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem T b ev o
         (fundamentalCasimir n)),
       ∀ {V : Type uV} {E : Type uE} {P : Type*} [Fintype V] [DecidableEq V] [Fintype E]
         [DecidableEq E] [Fintype P]
@@ -197,12 +197,12 @@ theorem exists_thermalState_specialUnitary (hT : IsColourBasis T) :
             (fun _ ↦ g ^ 2 / 2) (fun v s ↦ |m v| * s.card) (fun _ ↦ -(1 / (2 * (g : ℂ) ^ 2))) t
             (g ^ 2 / 2) 0 β₀ (max (1 / (2 * g ^ 2)) t₀) ψ lam p z := by
   obtain ⟨κ, b, ev, o, f, hb, hf⟩ := exists_isLinkBasis_degree μ
-    continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup hT
+    continuous_specialUnitaryHom specialUnitaryHom_mem hT
     (hasLinkGap_specialUnitary hT)
   refine ⟨κ, b, ev, o, hb, fun {V E P} _ _ _ _ _ {Λ plaq g t₀ β₀ t m} hg ht hβ₀ r ↦ ?_⟩
   have hg2 : 0 < g ^ 2 / 2 := by positivity
   exact hb.exists_thermalState hT fundamentalCasimir_pos
-    (isFermionMatter_hole specialUnitaryHom_mem_unitaryGroup m) hf.unitary (fun _ ↦ hg2) hg2 le_rfl
+    (isFermionMatter_hole specialUnitaryHom_mem m) hf.unitary (fun _ ↦ hg2) hg2 le_rfl
     (fun v s ↦ by positivity) hβ₀ (fun _ ↦ (norm_magnetic_coupling g).trans_le (le_max_left _ _))
     (fun e ↦ (ht e).trans (le_max_right _ _)) r
 

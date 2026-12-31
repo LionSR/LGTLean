@@ -21,6 +21,7 @@ respective model. Only the products of the signs along closed paths matter.
 This file mentions no gauge theory; it belongs in QICLean.
 -/
 
+open LGT.GroupElement (sgn)
 open Finset Matrix ManyBody
 open scoped Matrix.Norms.L2Operator InnerProductSpace ComplexOrder
 
@@ -148,7 +149,7 @@ theorem flipSet_flipSet (S : Finset V) (U : V → ℤ₂) : flipSet S (flipSet S
 
 /-- The product of the spins at the ends of the links in `Q`. -/
 def pairProduct (src dst : E → V) (Q : Finset E) (U : V → ℤ₂) : ℝ :=
-  ∏ e ∈ Q, (signR (U (src e)) * signR (U (dst e)))
+  ∏ e ∈ Q, (sgn (U (src e)) * sgn (U (dst e)))
 
 theorem pairProduct_eq (Q : Finset E) (U : V → ℤ₂) :
     pairProduct src dst Q U = 1 ∨ pairProduct src dst Q U = -1 := by
@@ -241,7 +242,7 @@ theorem extendMatrix_loopMatrix {W E' : Type*} [Fintype W] [DecidableEq W] [Fint
   have h3 : pairProduct src dst (Q.map ⟨φ, hφ⟩) U' = pairProduct src' dst' Q (U' ∘ ι) := by
     rw [pairProduct, prod_map]
     refine prod_congr rfl fun e _ ↦ ?_
-    change signR (U' (src (φ e))) * signR (U' (dst (φ e))) = _
+    change sgn (U' (src (φ e))) * sgn (U' (dst (φ e))) = _
     rw [hs, hd]
     rfl
   rw [extendMatrix, loopMatrix, loopMatrix, of_apply, of_apply, of_apply, h3]
@@ -263,8 +264,8 @@ def signedLoopMean (J : E → ℤˣ) (a b : ℝ) (S : Finset V) (Q : Finset E) :
 def signShift (k : V → ℤˣ) (U : V → ℤ₂) : V → ℤ₂ := fun v ↦ signEquiv.symm (k v) * U v
 
 theorem signR_signShift (k : V → ℤˣ) (U : V → ℤ₂) (v : V) :
-    signR (signShift k U v) = sgnR (k v) * signR (U v) := by
-  rw [signShift, signR, signEquiv_mul, Equiv.apply_symm_apply, signR, sgnR]
+    sgn (signShift k U v) = sgnR (k v) * sgn (U v) := by
+  rw [signShift, sgn, signEquiv_mul, Equiv.apply_symm_apply, sgn, sgnR]
   push_cast
   rfl
 

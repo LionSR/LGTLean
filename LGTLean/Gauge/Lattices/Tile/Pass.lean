@@ -31,13 +31,13 @@ def tick (e : ℰ) := 2 * (e.1.2 + 1).val + if e.2 then 1 else 0
 variable {v : ZMod L × ZMod L} {e : (ZMod L × ZMod L) × Bool}
 
 private theorem incident (h : (ℓ).Incident e v) :
-    inLink v = e ∨ outLink v = e ∨ tick e = 2 * (v.2 + 1).val := by
+    inLink v = e ∨ torusUp v = e ∨ tick e = 2 * (v.2 + 1).val := by
   rcases e with ⟨⟨x, y⟩, d⟩
   rcases h with rfl | rfl <;> cases d <;>
-    simp [inLink, outLink, loop, squareTorus, tick]
+    simp [inLink, torusUp, loop, squareTorus, tick]
 
 theorem step (h : v ∉ (ℓ).core) : (v.2 + 1).val = v.2.val + 1 :=
-  val_step fun he ↦ h (core.2 (eq_neg_of_add_eq_zero_left he))
+  LGT.val_add_one_of_ne_zero fun he ↦ h (core.2 (eq_neg_of_add_eq_zero_left he))
 
 theorem incoming (h : v ∉ (ℓ).core) :
     tick (inLink v) + 1 = 2 * (v.2 + 1).val := by
@@ -47,7 +47,7 @@ theorem incoming (h : v ∉ (ℓ).core) :
 /-- A single vertical pass, crossing the vertical seam first. -/
 def pass (L : ℕ) [NeZero L] : (loop L).Timing where
   down := inLink
-  up := outLink
+  up := torusUp
   score := tick
   enters v _ := by simp [inLink, loop, squareTorus]
   leaves _ _ := rfl

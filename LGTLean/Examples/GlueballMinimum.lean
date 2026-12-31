@@ -102,7 +102,7 @@ theorem isLeast_glueballShifts (hN : 4 ≤ N) (hD : 2 ≤ D) (hL : 3 ≤ L)
     {a : ℝ} (ha : 0 < a) (x : ℝ) :
     IsLeast (Set.range (glueballShifts (L := L) (D := D) N a (fun _ ↦ -(x : ℂ))))
       (parityLower N D (lightParity N D) * (x ^ 2 / a)) := by
-  let dir : Directions D := ⟨(⟨0, by omega⟩, ⟨1, by omega⟩), Fin.mk_lt_mk.2 zero_lt_one⟩
+  let dir : Plane D := ⟨(⟨0, by omega⟩, ⟨1, by omega⟩), Fin.mk_lt_mk.2 zero_lt_one⟩
   have : Nonempty (PlaquetteIndex L D) := ⟨(0, dir)⟩
   refine isLeast_eigenvalues_of_parityMatrix (isHermitian_glueballMatrix _ _ _)
     (glueballMatrix_flip hL N a x) (lightParity N D) (sum_parityMatrix_light hL N a x)

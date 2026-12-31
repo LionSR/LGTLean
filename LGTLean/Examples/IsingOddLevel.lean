@@ -32,6 +32,7 @@ larger `a`, since for fixed `L` the levels are continuous in `a` (`LGT.Ising.Has
 This file mentions no gauge theory; it belongs in QICLean.
 -/
 
+open LGT.GroupElement (sgn)
 open Finset Matrix Filter LGT.FieldResponse
 open scoped Topology
 
@@ -75,9 +76,9 @@ theorem flipAll_flipAll (U : (Fin 2 → ZMod l) → ℤ₂) : flipAll (flipAll U
   have h : ∀ g : ℤ₂, Multiplicative.ofAdd 1 * (Multiplicative.ofAdd 1 * g) = g := by decide
   exact funext fun p ↦ h (U p)
 
-theorem signR_ofAdd_mul (g : ℤ₂) : signR (Multiplicative.ofAdd 1 * g) = -signR g := by
+theorem signR_ofAdd_mul (g : ℤ₂) : sgn (Multiplicative.ofAdd 1 * g) = -sgn g := by
   have h4 : signEquiv (Multiplicative.ofAdd 1) = -1 := by decide
-  rw [signR, signR, signEquiv_mul, h4]
+  rw [sgn, sgn, signEquiv_mul, h4]
   push_cast
   ring
 
@@ -87,7 +88,7 @@ theorem spinTotal_flipAll (U : (Fin 2 → ZMod l) → ℤ₂) : spinTotal (flipA
 
 theorem sq_spinTotal_sub (p : Fin 2 → ZMod l) (U : (Fin 2 → ZMod l) → ℤ₂) :
     (spinTotal U - spinTotal (flipSpin p U)) ^ 2 = 4 := by
-  have h1 : spinTotal U - spinTotal (flipSpin p U) = 2 * signR (U p) := by
+  have h1 : spinTotal U - spinTotal (flipSpin p U) = 2 * sgn (U p) := by
     rw [spinTotal, spinTotal, ← sum_sub_distrib, sum_eq_single p]
     · rw [flipSpin, Function.update_self, signR_ofAdd_mul]
       ring
@@ -99,7 +100,7 @@ theorem sq_spinTotal_sub (p : Fin 2 → ZMod l) (U : (Fin 2 → ZMod l) → ℤ�
 
 theorem abs_spinTotal_le (U : (Fin 2 → ZMod l) → ℤ₂) : |spinTotal U| ≤ l ^ 2 := by
   refine (abs_sum_le_sum_abs _ _).trans ?_
-  have h : ∀ p, |signR (U p)| = 1 := fun p ↦ by
+  have h : ∀ p, |sgn (U p)| = 1 := fun p ↦ by
     rcases signR_eq (U p) with h | h <;> rw [h] <;> norm_num
   simp only [h, sum_const, card_univ, Fintype.card_fun, ZMod.card, Fintype.card_fin, nsmul_eq_mul,
     mul_one]
@@ -335,15 +336,15 @@ theorem form_periodicMatrix_mono {a a' b : ℝ} (haa : a ≤ a')
         4 * l ^ 2 * (a' - a) * ∑ U, f U ^ 2 := by
   have h1 : ∀ U : (Fin 2 → ZMod l) → ℤ₂, 0 ≤ ∑ e : (Fin 2 → ZMod l) × Fin 2,
       (1 - sgnR ((fun _ ↦ 1 : (Fin 2 → ZMod l) × Fin 2 → ℤˣ) e) *
-        (signR (U e.1) * signR (U (e.1 + Pi.single e.2 1)))) ∧
+        (sgn (U e.1) * sgn (U (e.1 + Pi.single e.2 1)))) ∧
       ∑ e : (Fin 2 → ZMod l) × Fin 2,
         (1 - sgnR ((fun _ ↦ 1 : (Fin 2 → ZMod l) × Fin 2 → ℤˣ) e) *
-          (signR (U e.1) * signR (U (e.1 + Pi.single e.2 1)))) ≤ 4 * l ^ 2 := fun U ↦ by
+          (sgn (U e.1) * sgn (U (e.1 + Pi.single e.2 1)))) ≤ 4 * l ^ 2 := fun U ↦ by
     have h2 : ∀ e : (Fin 2 → ZMod l) × Fin 2,
         0 ≤ 1 - sgnR ((fun _ ↦ 1 : (Fin 2 → ZMod l) × Fin 2 → ℤˣ) e) *
-          (signR (U e.1) * signR (U (e.1 + Pi.single e.2 1))) ∧
+          (sgn (U e.1) * sgn (U (e.1 + Pi.single e.2 1))) ∧
         1 - sgnR ((fun _ ↦ 1 : (Fin 2 → ZMod l) × Fin 2 → ℤˣ) e) *
-          (signR (U e.1) * signR (U (e.1 + Pi.single e.2 1))) ≤ 2 := fun e ↦ by
+          (sgn (U e.1) * sgn (U (e.1 + Pi.single e.2 1))) ≤ 2 := fun e ↦ by
       have h3 : sgnR ((fun _ ↦ 1 : (Fin 2 → ZMod l) × Fin 2 → ℤˣ) e) = 1 := by simp [sgnR]
       rw [h3]
       rcases signR_eq (U e.1) with h | h <;>
@@ -356,7 +357,7 @@ theorem form_periodicMatrix_mono {a a' b : ℝ} (haa : a ≤ a')
   have h2 : ∀ a, form (periodicMatrix l a b) f = ∑ U, f U * -(b * ∑ p, (f U - f (flipSpin p U))) -
       a * ∑ U, (∑ e : (Fin 2 → ZMod l) × Fin 2,
         (1 - sgnR ((fun _ ↦ 1 : (Fin 2 → ZMod l) × Fin 2 → ℤˣ) e) *
-          (signR (U e.1) * signR (U (e.1 + Pi.single e.2 1))))) * f U ^ 2 := fun a ↦ by
+          (sgn (U e.1) * sgn (U (e.1 + Pi.single e.2 1))))) * f U ^ 2 := fun a ↦ by
     rw [form, mul_sum, ← sum_sub_distrib]
     refine sum_congr rfl fun U _ ↦ ?_
     rw [twistedMatrix_mulVec_real, isingPotential]
@@ -364,7 +365,7 @@ theorem form_periodicMatrix_mono {a a' b : ℝ} (haa : a ≤ a')
   rw [h2 a, h2 a']
   set P := ∑ U, (∑ e : (Fin 2 → ZMod l) × Fin 2,
     (1 - sgnR ((fun _ ↦ 1 : (Fin 2 → ZMod l) × Fin 2 → ℤˣ) e) *
-      (signR (U e.1) * signR (U (e.1 + Pi.single e.2 1))))) * f U ^ 2 with hP
+      (sgn (U e.1) * sgn (U (e.1 + Pi.single e.2 1))))) * f U ^ 2 with hP
   have hP0 : 0 ≤ P := sum_nonneg fun U _ ↦ mul_nonneg (h1 U).1 (sq_nonneg _)
   have hP1 : P ≤ 4 * l ^ 2 * ∑ U, f U ^ 2 := by
     rw [hP, mul_sum]

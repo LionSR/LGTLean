@@ -178,7 +178,7 @@ theorem parityExchange_light (N : ℕ) {p q : PlaquetteIndex L D} (hpq : p ≠ q
   by_cases hd : D = 2
   · subst D
     refine parityExchange_eq_of_plane_eq N _ hpq ?_
-    have h : ∀ i j : Directions 2, i = j := by decide
+    have h : ∀ i j : Plane 2, i = j := by decide
     exact h _ _
   · rw [show lightParity N D = false by simp [lightParity, hd], parityExchange_even]
 

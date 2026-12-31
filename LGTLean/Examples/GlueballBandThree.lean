@@ -32,7 +32,7 @@ variable [MeasurableSpace (specialUnitaryGroup (Fin 3) ℂ)]
   [IsProbabilityMeasure μ] [μ.IsMulLeftInvariant] {ι' : Type*} [Fintype ι']
   {T : ι' → lieAlgebra (specialUnitaryHom (Fin 3))} {κ : Type*}
   {b : Module.Basis κ ℂ (Space (specialUnitaryHom (Fin 3)))} {ev : κ → ℝ} {o : κ} {c : ℝ}
-  {hb : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup T b ev o c}
+  {hb : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem T b ev o c}
   {L D : ℕ} [NeZero L]
 
 variable (hb) in
@@ -101,7 +101,7 @@ theorem IsLinkBasis.IsGlueballBandThree.matching
         (∑ p, hb.magneticOperator (β p) (hypercubicSquares L D p).2.steps) (Ψ' i) x =
           τ i * Ψ' i x) ∧
       ∀ i, |τ i - (E 0 + a * (16 / 3)) - glueballShiftsThree a β i| ≤
-        K * (θ ^ 3 / a ^ 2) * plaquetteSum D (Fintype.card (Directions D × Bool)) := by
+        K * (θ ^ 3 / a ^ 2) * plaquetteSum D (Fintype.card (Plane D × Bool)) := by
   exact IsLinkBasis.IsOrientedBand.matching h hL hK hθ
 
 end Band
@@ -121,7 +121,7 @@ the volume and the magnetic couplings. -/
 theorem exists_isGlueballBandThree (hT : IsColourBasis T)
     {b : Module.Basis (Σ J, d J × d J) ℂ (Space (specialUnitaryHom (Fin 3)))}
     {C l : ι → ℝ} {o : Σ J, d J × d J} {M : ℕ} (hR : IsIrrepBasis R b)
-    (hb : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup
+    (hb : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem
       T b (fun k ↦ C k.1) o (fundamentalCasimir (Fin 3)))
     (hl : IsIrrepLabel b C l o.1 (fundamentalCasimir (Fin 3)) M) (D : ℕ) :
     ∃ x₀ K g : ℝ, 0 < x₀ ∧ 0 < K ∧ 0 < g ∧ g ≤ 2 / 3 ∧
@@ -161,7 +161,7 @@ theorem exists_glueball_energies_three [MeasurableSpace (specialUnitaryGroup (Fi
     {T : κ → lieAlgebra (specialUnitaryHom (Fin 3))} (hT : IsColourBasis T) (D : ℕ) :
     ∃ (b : Module.Basis (Σ J, d J × d J) ℂ (Space (specialUnitaryHom (Fin 3)))) (C : ι → ℝ)
       (o : Σ J, d J × d J) (hb : IsLinkBasis μ continuous_specialUnitaryHom
-        specialUnitaryHom_mem_unitaryGroup T b (fun k ↦ C k.1) o (fundamentalCasimir (Fin 3))),
+        specialUnitaryHom_mem T b (fun k ↦ C k.1) o (fundamentalCasimir (Fin 3))),
       IsIrrepBasis R b ∧ ∃ x₀ K K' g : ℝ, 0 < x₀ ∧ 0 < K ∧ 0 < K' ∧ 0 < g ∧ g ≤ 2 / 3 ∧
       ∀ {L : ℕ} [NeZero L] {β : PlaquetteIndex L D → ℂ} {a θ : ℝ} {m : ℕ},
         5 ≤ L → 0 < a → 0 < θ → θ ≤ x₀ * a → (∀ p, ‖β p‖ ≤ θ) →

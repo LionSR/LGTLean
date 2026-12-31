@@ -35,6 +35,8 @@ open scoped Real ComplexConjugate
 
 noncomputable section
 
+open ManyBody.GaussianSum (ZeroSum)
+
 namespace LGT
 
 namespace CompactQED
@@ -63,12 +65,13 @@ def mult (k : ZMod L × ZMod L) : ℝ :=
 arXiv:2006.10038v2, lines 180–195. -/
 def gaussian (g h ε : ZMod L × ZMod L → ℝ) (x : ZMod L × ZMod L → ℝ) : ℂ :=
   cexp (-(1 / (2 * π)) * ∑ k ∈ univ.erase 0, (g k + I * h k) *
-    ((‖mode (fun p ↦ (x p : ℂ)) k‖ ^ 2 : ℝ) : ℂ) - I * ∑ p, ε p * x p)
+    ((‖SquareTorus.fourier (fun p ↦ (x p : ℂ)) k‖ ^ 2 : ℝ) : ℂ) - I * ∑ p, ε p * x p)
 
 /-- The derivative of the Gaussian state with respect to `γ_k^R`, where the parameters at `k` and
 `-k` are the same variable. Source: arXiv:2006.10038v2, line 489. -/
 def tangent (g h ε : ZMod L × ZMod L → ℝ) (k : ZMod L × ZMod L) (x : ZMod L × ZMod L → ℝ) : ℂ :=
-  -(mult k / (2 * π)) * ((‖mode (fun p ↦ (x p : ℂ)) k‖ ^ 2 : ℝ) : ℂ) * gaussian g h ε x
+  -(mult k / (2 * π)) * ((‖SquareTorus.fourier (fun p ↦ (x p : ℂ)) k‖ ^ 2 : ℝ) : ℂ) * gaussian g h ε
+      x
 
 /-- The vector of sum zero with the coordinates `t` in the basis of the real Fourier modes. -/
 def ofCoords (t : Momentum L → ℝ) (p : ZMod L × ZMod L) : ℝ :=
@@ -96,10 +99,12 @@ theorem hasDerivAt_gaussian (g h ε : ZMod L × ZMod L → ℝ) {k : ZMod L × Z
     (x : ZMod L × ZMod L → ℝ) :
     HasDerivAt (fun s : ℝ ↦ gaussian (fun l ↦ g l + if l = k ∨ l = -k then s else 0) h ε x)
       (tangent g h ε k x) 0 := by
-  have hn : ‖mode (fun p ↦ (x p : ℂ)) (-k)‖ = ‖mode (fun p ↦ (x p : ℂ)) k‖ := by
+  have hn : ‖SquareTorus.fourier (fun p ↦ (x p : ℂ)) (-k)‖ = ‖SquareTorus.fourier (fun p ↦ (x p :
+      ℂ)) k‖ := by
     rw [← conj_mode, norm_conj]
-  have h1 : ∑ l ∈ univ.erase 0, (if l = k ∨ l = -k then ‖mode (fun p ↦ (x p : ℂ)) l‖ ^ 2 else 0) =
-      mult k * ‖mode (fun p ↦ (x p : ℂ)) k‖ ^ 2 := by
+  have h1 : ∑ l ∈ univ.erase 0, (if l = k ∨ l = -k then ‖SquareTorus.fourier (fun p ↦ (x p : ℂ)) l‖
+      ^ 2 else 0) =
+      mult k * ‖SquareTorus.fourier (fun p ↦ (x p : ℂ)) k‖ ^ 2 := by
     rw [← sum_filter]
     by_cases hkk : k = -k
     · have : (univ.erase (0 : ZMod L × ZMod L)).filter (fun l ↦ l = k ∨ l = -k) = {k} := by
@@ -117,14 +122,16 @@ theorem hasDerivAt_gaussian (g h ε : ZMod L × ZMod L → ℝ) {k : ZMod L × Z
       rw [this, sum_pair hkk, hn, mult, ite_eq_right hkk]
       ring
   have h2 : ∀ s : ℝ, gaussian (fun l ↦ g l + if l = k ∨ l = -k then s else 0) h ε x =
-      cexp (s * (-(mult k / (2 * π)) * ((‖mode (fun p ↦ (x p : ℂ)) k‖ ^ 2 : ℝ) : ℂ))) *
+      cexp (s * (-(mult k / (2 * π)) * ((‖SquareTorus.fourier (fun p ↦ (x p : ℂ)) k‖ ^ 2 : ℝ) : ℂ)))
+          *
         gaussian g h ε x := fun s ↦ by
     rw [gaussian, gaussian, ← Complex.exp_add]
     congr 1
     have h3 : ∑ l ∈ univ.erase 0, (((g l + if l = k ∨ l = -k then s else 0 : ℝ) : ℂ) + I * h l) *
-        ((‖mode (fun p ↦ (x p : ℂ)) l‖ ^ 2 : ℝ) : ℂ) =
-        ∑ l ∈ univ.erase 0, (g l + I * h l) * ((‖mode (fun p ↦ (x p : ℂ)) l‖ ^ 2 : ℝ) : ℂ) +
-          s * ((mult k * ‖mode (fun p ↦ (x p : ℂ)) k‖ ^ 2 : ℝ) : ℂ) := by
+        ((‖SquareTorus.fourier (fun p ↦ (x p : ℂ)) l‖ ^ 2 : ℝ) : ℂ) =
+        ∑ l ∈ univ.erase 0, (g l + I * h l) * ((‖SquareTorus.fourier (fun p ↦ (x p : ℂ)) l‖ ^ 2 : ℝ)
+            : ℂ) +
+          s * ((mult k * ‖SquareTorus.fourier (fun p ↦ (x p : ℂ)) k‖ ^ 2 : ℝ) : ℂ) := by
       rw [← h1, ofReal_sum, mul_sum, ← sum_add_distrib]
       refine sum_congr rfl fun l _ ↦ ?_
       split_ifs <;> push_cast <;> ring
@@ -133,7 +140,7 @@ theorem hasDerivAt_gaussian (g h ε : ZMod L × ZMod L → ℝ) {k : ZMod L × Z
     ring
   simp only [h2]
   have h4 := ((ofRealCLM.hasDerivAt (x := (0 : ℝ))).mul_const (-(mult k / (2 * π) : ℂ) *
-    ((‖mode (fun p ↦ (x p : ℂ)) k‖ ^ 2 : ℝ) : ℂ))).cexp.mul_const (gaussian g h ε x)
+    ((‖SquareTorus.fourier (fun p ↦ (x p : ℂ)) k‖ ^ 2 : ℝ) : ℂ))).cexp.mul_const (gaussian g h ε x)
   refine h4.congr_deriv ?_
   simp [tangent]
 
@@ -158,7 +165,7 @@ theorem sum_hartley_mul_ofCoords (t : Momentum L → ℝ) (k : Momentum L) :
 
 /-- `|x_k|²` for a real vector in terms of the real modes. -/
 theorem norm_mode_sq (x : ZMod L × ZMod L → ℝ) (k : ZMod L × ZMod L) :
-    ‖mode (fun p ↦ (x p : ℂ)) k‖ ^ 2 =
+    ‖SquareTorus.fourier (fun p ↦ (x p : ℂ)) k‖ ^ 2 =
       ((∑ p, hartley k p * x p) ^ 2 + (∑ p, hartley (-k) p * x p) ^ 2) / 2 := by
   have h1 := mode_mul_mode_neg_ofReal x k
   rw [mode_mul_mode_neg_self] at h1
@@ -168,14 +175,14 @@ theorem norm_mode_sq (x : ZMod L × ZMod L → ℝ) (k : ZMod L × ZMod L) :
   exact_mod_cast h1.symm
 
 theorem norm_mode_sq_ofCoords (t : Momentum L → ℝ) (k : Momentum L) :
-    ‖mode (fun p ↦ (ofCoords t p : ℂ)) k‖ ^ 2 = (t k ^ 2 + t k.neg ^ 2) / 2 := by
+    ‖SquareTorus.fourier (fun p ↦ (ofCoords t p : ℂ)) k‖ ^ 2 = (t k ^ 2 + t k.neg ^ 2) / 2 := by
   rw [norm_mode_sq, sum_hartley_mul_ofCoords]
   have := sum_hartley_mul_ofCoords t k.neg
   simp only [Momentum.neg] at this ⊢
   rw [this]
 
 theorem norm_mode_sq_ofCoords_sub (t : Momentum L → ℝ) (N : ZMod L × ZMod L → ℤ) (k : Momentum L) :
-    ‖mode (fun p ↦ ((ofCoords t p - 2 * π * N p : ℝ) : ℂ)) k‖ ^ 2 =
+    ‖SquareTorus.fourier (fun p ↦ ((ofCoords t p - 2 * π * N p : ℝ) : ℂ)) k‖ ^ 2 =
       ((t k - 2 * π * coord N k) ^ 2 + (t k.neg - 2 * π * coord N k.neg) ^ 2) / 2 := by
   have h : ∀ l : Momentum L, ∑ p, hartley (l : ZMod L × ZMod L) p *
       (ofCoords t p - 2 * π * N p) = t l - 2 * π * coord N l := fun l ↦ by
@@ -188,7 +195,7 @@ theorem norm_mode_sq_ofCoords_sub (t : Momentum L → ℝ) (N : ZMod L × ZMod L
   rw [this]
 
 theorem norm_mode_sq_intCast (N : ZMod L × ZMod L → ℤ) (k : Momentum L) :
-    ‖mode (fun p ↦ (N p : ℂ)) k‖ ^ 2 = (coord N k ^ 2 + coord N k.neg ^ 2) / 2 := by
+    ‖SquareTorus.fourier (fun p ↦ (N p : ℂ)) k‖ ^ 2 = (coord N k ^ 2 + coord N k.neg ^ 2) / 2 := by
   have := norm_mode_sq (fun p ↦ (N p : ℝ)) k
   simpa [coord, Momentum.neg] using this
 
@@ -210,7 +217,7 @@ theorem gaussian_ofCoords (hg : ∀ k, g (-k) = g k) (hh : ∀ k, h (-k) = h k)
     gaussian g h ε (ofCoords t) = cexp (-(1 / (2 * π)) * ∑ k : Momentum L, (g k + I * h k) *
       (t k : ℂ) ^ 2 - I * ∑ p, ε p * ofCoords t p) := by
   rw [gaussian, ← sum_modes fun k ↦ ((g k : ℂ) + I * h k) *
-    ((‖mode (fun p ↦ (ofCoords t p : ℂ)) k‖ ^ 2 : ℝ) : ℂ),
+    ((‖SquareTorus.fourier (fun p ↦ (ofCoords t p : ℂ)) k‖ ^ 2 : ℝ) : ℂ),
     ← sum_even (c := fun k ↦ (g k : ℂ) + I * h k) (fun k ↦ by rw [hg, hh]) fun k ↦ (t k : ℂ) ^ 2]
   simp only [norm_mode_sq_ofCoords]
   push_cast
@@ -227,7 +234,7 @@ theorem conj_gaussian_mul_gaussian (hg : ∀ k, g (-k) = g k) (hh : ∀ k, h (-k
         ((t k : ℂ) - 2 * π * coord N k) ^ 2 -
           I * ((∑ p, ε p * (ofCoords t p - 2 * π * N p) : ℝ) : ℂ)) := by
     rw [gaussian, ← sum_modes fun k ↦ ((g k : ℂ) + I * h k) *
-      ((‖mode (fun p ↦ ((ofCoords t p - 2 * π * N p : ℝ) : ℂ)) k‖ ^ 2 : ℝ) : ℂ),
+      ((‖SquareTorus.fourier (fun p ↦ ((ofCoords t p - 2 * π * N p : ℝ) : ℂ)) k‖ ^ 2 : ℝ) : ℂ),
       ← sum_even (c := fun k ↦ (g k : ℂ) + I * h k) (fun k ↦ by rw [hg, hh])
         fun k ↦ ((t k : ℂ) - 2 * π * coord N k) ^ 2]
     simp only [norm_mode_sq_ofCoords_sub]
@@ -283,16 +290,18 @@ theorem prod_overlap (hg : ∀ k, g (-k) = g k) (hh : ∀ k, h (-k) = h k)
 
 /-- The expectation of `|x_k|²` in the bra variable. -/
 def braMode (g h : ZMod L × ZMod L → ℝ) (k : Momentum L) (N : ZMod L × ZMod L → ℤ) : ℂ :=
-  π / (2 * g k) + π ^ 2 * (1 + I * (h k / g k)) ^ 2 * ((‖mode (fun p ↦ (N p : ℂ)) k‖ ^ 2 : ℝ) : ℂ)
+  π / (2 * g k) + π ^ 2 * (1 + I * (h k / g k)) ^ 2 * ((‖SquareTorus.fourier (fun p ↦ (N p : ℂ)) k‖
+      ^ 2 : ℝ) : ℂ)
 
 /-- The expectation of `|x_k|²` in the ket variable. -/
 def ketMode (g h : ZMod L × ZMod L → ℝ) (k : Momentum L) (N : ZMod L × ZMod L → ℤ) : ℂ :=
-  π / (2 * g k) + π ^ 2 * (1 - I * (h k / g k)) ^ 2 * ((‖mode (fun p ↦ (N p : ℂ)) k‖ ^ 2 : ℝ) : ℂ)
+  π / (2 * g k) + π ^ 2 * (1 - I * (h k / g k)) ^ 2 * ((‖SquareTorus.fourier (fun p ↦ (N p : ℂ)) k‖
+      ^ 2 : ℝ) : ℂ)
 
 /-- The correlation of the two modes for one momentum. -/
 def corrMode (g h : ZMod L × ZMod L → ℝ) (k : Momentum L) (N : ZMod L × ZMod L → ℤ) : ℂ :=
   1 / mult (k : ZMod L × ZMod L) * (2 * (π / (2 * g k)) ^ 2 - 4 * (π / (2 * g k)) * π ^ 2 *
-    (1 + (h k / g k) ^ 2) * ((‖mode (fun p ↦ (N p : ℂ)) k‖ ^ 2 : ℝ) : ℂ))
+    (1 + (h k / g k) ^ 2) * ((‖SquareTorus.fourier (fun p ↦ (N p : ℂ)) k‖ ^ 2 : ℝ) : ℂ))
 
 /-- The normalization of the Gaussian integrals. -/
 def prefactor (g : ZMod L × ZMod L → ℝ) : ℂ :=
@@ -449,8 +458,9 @@ theorem electricMean_neg (γ ε : ZMod L × ZMod L → ℝ) {f : (ZMod L × ZMod
   let e : ZeroSum (ZMod L × ZMod L) ≃ ZeroSum (ZMod L × ZMod L) :=
     (Equiv.neg _).subtypeEquiv fun N ↦ by simp
   have hw : ∀ N : ZMod L × ZMod L → ℤ, weight γ (-ε) (-N) = weight γ ε N := fun N ↦ by
-    have h1 : ∀ k, mode (fun p ↦ (((-N) p : ℤ) : ℂ)) k = -mode (fun p ↦ (N p : ℂ)) k := fun k ↦ by
-      simp [mode]
+    have h1 : ∀ k, SquareTorus.fourier (fun p ↦ (((-N) p : ℤ) : ℂ)) k = -SquareTorus.fourier (fun p
+        ↦ (N p : ℂ)) k := fun k ↦ by
+      simp [SquareTorus.fourier]
     simp only [weight, h1, norm_neg]
     congr 4
     refine sum_congr rfl fun p _ ↦ ?_
@@ -463,13 +473,14 @@ theorem electricMean_neg (γ ε : ZMod L × ZMod L → ℝ) {f : (ZMod L × ZMod
   rw [electricMean, electricMean, ← h3, ← h4]
 
 theorem mode_neg_intCast (N : ZMod L × ZMod L → ℤ) (k : ZMod L × ZMod L) :
-    ‖mode (fun p ↦ (((-N) p : ℤ) : ℂ)) k‖ = ‖mode (fun p ↦ (N p : ℂ)) k‖ := by
+    ‖SquareTorus.fourier (fun p ↦ (((-N) p : ℤ) : ℂ)) k‖ = ‖SquareTorus.fourier (fun p ↦ (N p : ℂ))
+        k‖ := by
   rw [← norm_neg]
-  simp [mode]
+  simp [SquareTorus.fourier]
 
 /-- The modes are bounded by the square length. -/
 theorem norm_mode_sq_le (x : ZMod L × ZMod L → ℝ) (k : Momentum L) :
-    ‖mode (fun p ↦ (x p : ℂ)) k‖ ^ 2 ≤ ∑ p, x p ^ 2 := by
+    ‖SquareTorus.fourier (fun p ↦ (x p : ℂ)) k‖ ^ 2 ≤ ∑ p, x p ^ 2 := by
   have h1 : ∀ l : Momentum L, (∑ p, hartley (l : ZMod L × ZMod L) p * x p) ^ 2 ≤ ∑ p, x p ^ 2 :=
     fun l ↦ by
       refine (single_le_sum (f := fun l : Momentum L ↦
@@ -487,8 +498,8 @@ theorem norm_mode_sq_le (x : ZMod L × ZMod L → ℝ) (k : Momentum L) :
 theorem summable_weight_mul_mul {γ : ZMod L × ZMod L → ℝ} (hγ : ∀ k, γ (-k) = γ k)
     (h0 : ∀ k ≠ 0, 0 < γ k) (ε : ZMod L × ZMod L → ℝ) (k k' : Momentum L) :
     Summable fun N : ZeroSum (ZMod L × ZMod L) ↦ weight γ ε N *
-      (((‖mode (fun p ↦ ((N : ZMod L × ZMod L → ℤ) p : ℂ)) k‖ ^ 2 : ℝ) : ℂ) *
-        ((‖mode (fun p ↦ ((N : ZMod L × ZMod L → ℤ) p : ℂ)) k'‖ ^ 2 : ℝ) : ℂ)) := by
+      (((‖SquareTorus.fourier (fun p ↦ ((N : ZMod L × ZMod L → ℤ) p : ℂ)) k‖ ^ 2 : ℝ) : ℂ) *
+        ((‖SquareTorus.fourier (fun p ↦ ((N : ZMod L × ZMod L → ℤ) p : ℂ)) k'‖ ^ 2 : ℝ) : ℂ)) := by
   obtain ⟨c, hc0, hc⟩ := exists_pos_forall_le (γ := coeff γ) fun k ↦ h0 _ k.property
   have hπ := Real.pi_pos
   set R := ∑ p, ‖(ε p : ℂ)‖
@@ -500,7 +511,8 @@ theorem summable_weight_mul_mul {γ : ZMod L × ZMod L → ℝ} (hγ : ∀ k, γ
   set s : ℝ := ∑ p, ((N : ZMod L × ZMod L → ℤ) p : ℝ) ^ 2 with hs
   have hs0 : 0 ≤ s := by positivity
   have h1 := norm_high_le isFrame_hartley hc hR N.property
-  have h2 : ∀ l : Momentum L, ‖mode (fun p ↦ ((N : ZMod L × ZMod L → ℤ) p : ℂ)) l‖ ^ 2 ≤ s :=
+  have h2 : ∀ l : Momentum L, ‖SquareTorus.fourier (fun p ↦ ((N : ZMod L × ZMod L → ℤ) p : ℂ)) l‖ ^
+      2 ≤ s :=
     fun l ↦ by simpa using norm_mode_sq_le (fun p ↦ ((N : ZMod L × ZMod L → ℤ) p : ℝ)) l
   have h3 : s ^ 2 ≤ 2 / (π * c / 2) ^ 2 * Real.exp (π * c / 2 * s) := by
     have h4 := Real.pow_div_factorial_le_exp (π * c / 2 * s) (by positivity) 2
@@ -524,12 +536,12 @@ theorem summable_weight_mul_mul {γ : ZMod L × ZMod L → ℝ} (hγ : ∀ k, γ
 
 /-- The average `⟨|N_k|²⟩`. -/
 def meanSq (g h ε : ZMod L × ZMod L → ℝ) (k : ZMod L × ZMod L) : ℂ :=
-  electricMean (total g h) ε fun N ↦ ((‖mode (fun p ↦ (N p : ℂ)) k‖ ^ 2 : ℝ) : ℂ)
+  electricMean (total g h) ε fun N ↦ ((‖SquareTorus.fourier (fun p ↦ (N p : ℂ)) k‖ ^ 2 : ℝ) : ℂ)
 
 /-- The average `⟨|N_k|² |N_k'|²⟩`. -/
 def meanSqMul (g h ε : ZMod L × ZMod L → ℝ) (k k' : ZMod L × ZMod L) : ℂ :=
-  electricMean (total g h) ε fun N ↦ ((‖mode (fun p ↦ (N p : ℂ)) k‖ ^ 2 : ℝ) : ℂ) *
-    ((‖mode (fun p ↦ (N p : ℂ)) k'‖ ^ 2 : ℝ) : ℂ)
+  electricMean (total g h) ε fun N ↦ ((‖SquareTorus.fourier (fun p ↦ (N p : ℂ)) k‖ ^ 2 : ℝ) : ℂ) *
+    ((‖SquareTorus.fourier (fun p ↦ (N p : ℂ)) k'‖ ^ 2 : ℝ) : ℂ)
 
 /-- The term of the Gram matrix for `k' = ± k`,
 `m_k (1 / (8 (γ_k^R)²) - (π/2) ⟨|N_k|²⟩ (1/γ_k^R + (γ_k^I)² / (γ_k^R)³))`. Source:
@@ -575,7 +587,7 @@ theorem exists_scalarProduct_eq (hg : ∀ k, g (-k) = g k) (hh : ∀ k, h (-k) =
   let q : Momentum L := ⟨k, hk⟩
   let q' : Momentum L := ⟨k', hk'⟩
   let f : ZMod L × ZMod L → (ZMod L × ZMod L → ℤ) → ℂ := fun l N ↦
-    ((‖mode (fun p ↦ (N p : ℂ)) l‖ ^ 2 : ℝ) : ℂ)
+    ((‖SquareTorus.fourier (fun p ↦ (N p : ℂ)) l‖ ^ 2 : ℝ) : ℂ)
   let W : (ZMod L × ZMod L → ℤ) → ℂ := weight (total g h) (-ε)
   have hW : ∑' N : ZeroSum (ZMod L × ZMod L), W N ≠ 0 := by
     obtain ⟨c, hc, h1⟩ := exists_sums hγ hγ0
@@ -743,8 +755,9 @@ theorem variance_ne_zero (hg : ∀ k, g (-k) = g k) (hh : ∀ k, h (-k) = h k) (
   have hγ0 : ∀ k ≠ 0, 0 < total g h k := fun k hk ↦
     add_pos_of_pos_of_nonneg (h0 k hk) (div_nonneg (sq_nonneg _) (h0 k hk).le)
   let ρ : (ZMod L × ZMod L → ℤ) → ℝ := fun N ↦
-    Real.exp (-π * ∑ k ∈ univ.erase 0, ‖mode (fun p ↦ (N p : ℂ)) k‖ ^ 2 * total g h k)
-  let f : (ZMod L × ZMod L → ℤ) → ℝ := fun N ↦ ‖mode (fun p ↦ (N p : ℂ)) k‖ ^ 2
+    Real.exp (-π * ∑ k ∈ univ.erase 0, ‖SquareTorus.fourier (fun p ↦ (N p : ℂ)) k‖ ^ 2 * total g h
+        k)
+  let f : (ZMod L × ZMod L → ℤ) → ℝ := fun N ↦ ‖SquareTorus.fourier (fun p ↦ (N p : ℂ)) k‖ ^ 2
   have hρ : ∀ N, 0 < ρ N := fun N ↦ Real.exp_pos _
   have hw : ∀ N, weight (total g h) 0 N = ρ N := fun N ↦ by simp [weight, ρ]
   have s0 : Summable fun N : ZeroSum (ZMod L × ZMod L) ↦ ρ N := by
@@ -773,9 +786,10 @@ theorem variance_ne_zero (hg : ∀ k, g (-k) = g k) (hh : ∀ k, h (-k) = h k) (
   -- the mean is positive
   obtain ⟨p, hp⟩ := exists_wave_ne_one hk
   have hN : 0 < f (Pi.single p 1 - Pi.single 0 1) := by
-    have h1 : mode (fun q ↦ (((Pi.single p 1 - Pi.single 0 1 : ZMod L × ZMod L → ℤ) q : ℤ) : ℂ)) k =
+    have h1 : SquareTorus.fourier (fun q ↦ (((Pi.single p 1 - Pi.single 0 1 : ZMod L × ZMod L → ℤ) q
+        : ℤ) : ℂ)) k =
         (L : ℂ)⁻¹ * (wave k p - 1) := by
-      simp [mode, Pi.single_apply, mul_sub, sum_sub_distrib]
+      simp [SquareTorus.fourier, Pi.single_apply, mul_sub, sum_sub_distrib]
     simp only [f, h1]
     have : (L : ℂ)⁻¹ * (wave k p - 1) ≠ 0 :=
       mul_ne_zero (inv_ne_zero (Nat.cast_ne_zero.mpr (NeZero.ne L))) (sub_ne_zero.mpr hp)
@@ -795,7 +809,7 @@ theorem variance_ne_zero (hg : ∀ k, g (-k) = g k) (hh : ∀ k, h (-k) = h k) (
   have h3 : 0 < S2 + -2 * a * S1 + a ^ 2 * S := by
     rw [← h2.tsum_eq]
     refine h2.summable.tsum_pos (fun N ↦ mul_nonneg (hρ _).le (sq_nonneg _)) ⟨0, by simp⟩ ?_
-    have : f 0 = 0 := by simp [f, mode]
+    have : f 0 = 0 := by simp [f, SquareTorus.fourier]
     simp only [this, zero_sub, neg_sq]
     exact mul_pos (hρ _) (pow_pos ha0 2)
   rw [e1, e2, ← ofReal_mul, ← ofReal_sub, ofReal_ne_zero]

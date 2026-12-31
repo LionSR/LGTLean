@@ -374,17 +374,17 @@ theorem isUnitaryMatter_trivial (D : G →* Matrix n n ℂ) :
 
 /-- **At most `4 d²` plaquettes and links touch a vertex of the torus `(ℤ_L)^d`.** -/
 theorem card_termRegion_hypercubicTorus_le {L d : ℕ} [NeZero L] (v : Fin d → ZMod L) :
-    #{q : (Fin d → ZMod L) × LatticePlane d ⊕ (Fin d → ZMod L) × Fin d |
+    #{q : (Fin d → ZMod L) × Plane d ⊕ (Fin d → ZMod L) × Fin d |
       .inr v ∈ termRegion (hypercubicTorus L d) (hypercubicPlaquettes L d) q} ≤ 4 * d ^ 2 := by
   classical
   -- the four corners of a plaquette
-  let corner : Bool × Bool → LatticePlane d → (Fin d → ZMod L) := fun c q ↦
+  let corner : Bool × Bool → Plane d → (Fin d → ZMod L) := fun c q ↦
     (if c.1 then Pi.single q.val.1 1 else 0) + if c.2 then Pi.single q.val.2 1 else 0
-  let F : (Bool × Bool) × (LatticePlane d ⊕ Fin d) →
-      (Fin d → ZMod L) × LatticePlane d ⊕ (Fin d → ZMod L) × Fin d := fun x ↦
+  let F : (Bool × Bool) × (Plane d ⊕ Fin d) →
+      (Fin d → ZMod L) × Plane d ⊕ (Fin d → ZMod L) × Fin d := fun x ↦
     x.2.elim (fun q ↦ .inl (v - corner x.1 q, q))
       fun i ↦ .inr (v - if x.1.1 then Pi.single i 1 else 0, i)
-  have hsub : (univ.filter fun q : (Fin d → ZMod L) × LatticePlane d ⊕ (Fin d → ZMod L) × Fin d ↦
+  have hsub : (univ.filter fun q : (Fin d → ZMod L) × Plane d ⊕ (Fin d → ZMod L) × Fin d ↦
       .inr v ∈ termRegion (hypercubicTorus L d) (hypercubicPlaquettes L d) q) ⊆ univ.image F := by
     intro q hq
     have hq := (mem_filter.1 hq).2
@@ -396,7 +396,7 @@ theorem card_termRegion_hypercubicTorus_le {L d : ℕ} [NeZero L] (v : Fin d →
       rw [steps_hypercubicPlaquette] at h1
       have key : ∃ c, v = x + corner c q := by
         have hv' : v = e.1 ∨ v = e.1 + Pi.single e.2 1 := by
-          simpa [PEPS.linkEnds, Lattice.linkEnds, hypercubicTorus] using hv
+          simpa [Lattice.linkEnds, hypercubicTorus] using hv
         simp only [hypercubicPlaquettes, List.map_cons, List.map_nil, List.mem_cons,
           List.not_mem_nil, or_false] at h1
         rcases h1 with rfl | rfl | rfl | rfl <;> rcases hv' with rfl | rfl
@@ -440,7 +440,7 @@ matrix within `ε` of it in trace norm that is a tensor network with bond dimens
 plaquettes. -/
 theorem exists_thermal_network_specialUnitary (hT : IsColourBasis T) :
     ∃ (κ : Type) (b : Module.Basis κ ℂ (Space (specialUnitaryHom n))) (ev : κ → ℝ) (o : κ)
-      (_ : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup T b ev o
+      (_ : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem T b ev o
         (fundamentalCasimir n)),
       ∀ {g : ℝ}, g ≠ 0 → ∀ d : ℕ, ∃ C : ℝ, 0 ≤ C ∧
         ∀ {L : ℕ} [NeZero L], 2 ≤ L → ∀ {β₀ : ℝ}, 0 < β₀ →
@@ -456,10 +456,10 @@ theorem exists_thermal_network_specialUnitary (hT : IsColourBasis T) :
                   (fun _ ↦ Matter.trivial (specialUnitaryHom n) (Module.End ℂ ℂ)) o ()) ψ p ε
                 (Real.exp (C * (1 + β₀) * Real.log ((Fintype.card (Fin d → ZMod L) +
                   Fintype.card ((Fin d → ZMod L) × Fin d) +
-                  Fintype.card ((Fin d → ZMod L) × LatticePlane d)) *
+                  Fintype.card ((Fin d → ZMod L) × Plane d)) *
                     (1 + β₀ + 1 / β₀) / ε) ^ 2)) := by
   obtain ⟨κ, b, ev, o, f, hb, hf⟩ := exists_isLinkBasis_degree μ
-    continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup hT
+    continuous_specialUnitaryHom specialUnitaryHom_mem hT
     (hasLinkGap_specialUnitary hT)
   refine ⟨κ, b, ev, o, hb, fun {g} hg d ↦ ?_⟩
   have hg2 : 0 < g ^ 2 / 2 := by positivity

@@ -14,6 +14,7 @@ The argument is local, including for a nonabelian group. No condition
 on either torus winding is needed.
 -/
 
+open LGT.SquareTorus (pos)
 open Finset Matrix ManyBody LGT.GroupElement LGT.SquarePatch
 
 noncomputable section

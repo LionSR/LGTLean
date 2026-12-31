@@ -105,7 +105,7 @@ private theorem Near.src {u : SquareLatticeVertex L L} {r : ℕ} {e : Hypercubic
 /-- A link with an end near `u`. -/
 private theorem Near.of_touch {u : SquareLatticeVertex L L} {r : ℕ} {e f : HypercubicOpenLink L 2}
     (h : Near u r ((hypercubicOpen L 2).src e)) (h' : Near u r ((hypercubicOpen L 2).dst e))
-    (hf : (hypercubicOpen L 2).Touch e f) : Near u (r + 1) ((hypercubicOpen L 2).src f) := by
+    (hf : (hypercubicOpen L 2).Touches e f) : Near u (r + 1) ((hypercubicOpen L 2).src f) := by
   rcases hf with hf | hf | hf | hf
   · exact (hf ▸ h).mono (Nat.le_succ r)
   · exact (hf ▸ h : Near u r ((hypercubicOpen L 2).dst f)).src

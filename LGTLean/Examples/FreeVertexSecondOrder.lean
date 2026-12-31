@@ -23,6 +23,7 @@ for hopping amplitudes of the absolute value `τ` and couplings of the size `a`
 (`LGT.YangMills.MatterSites.abs_oneFilled_sub_second_le`). The fourth order is not computed.
 -/
 
+open LGT.Z2Chains (oneBit)
 open ManyBody MeasureTheory LGT.FluxTail LGT.LocalCutoff LGT.PatternGap LGT.ProductVacuum
 open scoped lp TensorProduct InnerProductSpace
 
@@ -127,7 +128,7 @@ theorem abs_oneFilled_sub_second_le [Fintype P] [DecidableEq P] (hsp : HasSimple
     (hT : IsBoundedFamily (freeEnergy o u s m₀ Ji) freeSupport J (freeSpace b Λ o u Ji m₀ s r)
       (∑ i, couplingFamily b Λ plaq β t r i) τ) (hτ : HasWeight 4 τ a) (ha0 : 0 ≤ a) {x : V} {q : ℕ}
     (hq : (Finset.univ.filter fun e ↦ freeEnd Λ s e = x).card = q) :
-    |fillingEnergy b plaq β t r hm (oneFilled x) - fillingEnergy b plaq β t r hm (fun _ ↦ false) -
+    |fillingEnergy b plaq β t r hm (oneBit x) - fillingEnergy b plaq β t r hm (fun _ ↦ false) -
         q * (Fintype.card n * θ ^ 2 / (a₀ * C + m₀))| ≤ 6 * 10 ^ 5 * a ^ 4 * J := by
   classical
   have hl := fun g ↦ (hb.isAdjoint_translations g).1
@@ -145,7 +146,7 @@ theorem abs_oneFilled_sub_second_le [Fintype P] [DecidableEq P] (hsp : HasSimple
       (fun g e x ↦ (htr g e x).1) hb.vacuum hz₀ hN₀ hω hω1
       (isFreeVacuum_fillingState (n := n) (E := E) (o := o) (s := s) ν).link hi (.inl hS)
   -- a plaquette does not see the filling
-  have hplaq : ∀ p, expectation (fillingState n E o s (oneFilled x))
+  have hplaq : ∀ p, expectation (fillingState n E o s (oneBit x))
       (lowWords freeSupport hm.pos hh (couplingFamily b Λ plaq β t r (.inl p))) =
         expectation (fillingState n E o s fun _ ↦ false)
           (lowWords freeSupport hm.pos hh (couplingFamily b Λ plaq β t r (.inl p))) := fun p ↦ by
@@ -162,7 +163,7 @@ theorem abs_oneFilled_sub_second_le [Fintype P] [DecidableEq P] (hsp : HasSimple
       obtain ⟨e, -, rfl⟩ := Finset.mem_map.1 (hX hc)
       rfl
     · rw [h2 X hX]; rfl
-  have hdiff : expectation (fillingState n E o s (oneFilled x)) (lowWords freeSupport hm.pos hh F) -
+  have hdiff : expectation (fillingState n E o s (oneBit x)) (lowWords freeSupport hm.pos hh F) -
       expectation (fillingState n E o s fun _ ↦ false) (lowWords freeSupport hm.pos hh F) =
         q * (Fintype.card n * θ ^ 2 / (a₀ * C + m₀)) := by
     rw [hlow, hlow, Fintype.sum_sum_type, Fintype.sum_sum_type,
@@ -172,10 +173,10 @@ theorem abs_oneFilled_sub_second_le [Fintype P] [DecidableEq P] (hsp : HasSimple
     rw [expectation_lowWords_hop r hm hU hUl hb htr hsp hQ hΛ,
       expectation_lowWords_hop r hm hU hUl hb htr hsp hQ hΛ, hθ]
     by_cases he : freeEnd Λ s e = x
-    · rw [ite_eq_left (show oneFilled x (freeEnd Λ s e) = true from decide_eq_true he),
+    · rw [ite_eq_left (show oneBit x (freeEnd Λ s e) = true from decide_eq_true he),
         ite_eq_right Bool.false_ne_true, ite_eq_left he]
       ring
-    · rw [ite_eq_right (show ¬oneFilled x (freeEnd Λ s e) = true from fun h ↦
+    · rw [ite_eq_right (show ¬oneBit x (freeEnd Λ s e) = true from fun h ↦
         he (of_decide_eq_true h)), ite_eq_right Bool.false_ne_true, ite_eq_right he, sub_self]
   -- the fourth order
   obtain ⟨w, hw, hwt⟩ := HasSize.wordFour (c := 4) (δ := 1) h𝒞 hm.pos hh ⟨τ, hT, hτ⟩ ha0 one_pos

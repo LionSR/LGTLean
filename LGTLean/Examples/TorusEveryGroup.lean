@@ -170,7 +170,7 @@ theorem exists_fermionEntropy_le_torus_specialUnitary {n : Type*} [Fintype n] [L
     [DecidableEq ι] {T : ι → lieAlgebra (specialUnitaryHom n)} (hT : IsColourBasis T)
     (hTh : ∀ c, (T c).val.IsHermitian) {g Δ : ℝ} (t₀ m₁ : ℝ) (hg : g ≠ 0) (hΔ : 0 < Δ) (ℓ : ℕ) :
     ∃ (κ : Type) (b : Module.Basis κ ℂ (Space (specialUnitaryHom n))) (ev : κ → ℝ) (o : κ)
-      (_ : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup T b ev o
+      (_ : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem T b ev o
         (fundamentalCasimir n)) (C : ℝ), 0 ≤ C ∧
       ∀ {L : ℕ} [NeZero L], 2 ≤ L → ℓ ∣ L →
         ∀ {t : (ZMod L × ZMod L) × Bool → ℂ} {m : ZMod L × ZMod L → ℝ},
@@ -195,19 +195,19 @@ theorem exists_fermionEntropy_le_torus_specialUnitary {n : Type*} [Fintype n] [L
   have hg2 : 0 < g ^ 2 / 2 := by positivity
   have hB : 0 ≤ max (1 / (2 * g ^ 2)) t₀ := le_max_of_le_left (by positivity)
   obtain ⟨κ, b, ev, o, hb⟩ := exists_isLinkBasis μ continuous_specialUnitaryHom
-    specialUnitaryHom_mem_unitaryGroup hT (hasLinkGap_specialUnitary hT)
+    specialUnitaryHom_mem hT (hasLinkGap_specialUnitary hT)
   obtain ⟨C, hC, H⟩ := hb.exists_fermionEntropy_le_torus_of_isFermionMatter hT hTh
     (FermionFock.basis n) ∅ (M₁ := m₁ * Fintype.card n) hg2 le_rfl hB hΔ ℓ
   refine ⟨κ, b, ev, o, hb, C, hC, fun {L _} hL hℓ {t m} ht hm htp hmp r Ψ E₀ hΨ v a' b' ↦ ?_⟩
   exact H hL hℓ (χ := fun _ ↦ FermionFock.basis n ∅)
-    (isBoundedLatticeMatter_fock specialUnitaryHom_mem_unitaryGroup (fun _ ↦ le_rfl)
+    (isBoundedLatticeMatter_fock specialUnitaryHom_mem (fun _ ↦ le_rfl)
       (fun _ ↦ le_rfl) (fun _ ↦ (norm_magnetic_coupling g).trans_le (le_max_left _ _))
       (fun e ↦ (ht e).trans (le_max_right _ _)) hm)
     ⟨fun _ _ ↦ rfl, fun _ _ _ ↦ rfl, fun _ _ ↦ rfl, htp, fun w v ↦ by simp only [hmp]⟩
-    (isFermionMatter_fock_lattice specialUnitaryHom_mem_unitaryGroup) (fun _ _ ↦ rfl)
+    (isFermionMatter_fock_lattice specialUnitaryHom_mem) (fun _ _ ↦ rfl)
     (fun _ ↦ (FermionFock.basis n).ne_zero _) (fun _ g ↦ by
       rw [FermionFock.basis_empty]
-      exact FermionFock.secondQ_vacuum _) r hΨ v a' b'
+      exact FermionFock.secondQ_apply_one _) r hΨ v a' b'
 
 end YangMills
 

@@ -21,6 +21,7 @@ per plaquette as `b/a` tends to zero. The internal gap for a fixed choice of
 the signs is a separate observable.
 -/
 
+open LGT.GroupElement (sgn)
 open Matrix Finset
 
 noncomputable section
@@ -82,7 +83,7 @@ theorem hasOddGap_iff_frustrated (ha : 0 ≤ a) (hb : 0 < b) (hE : IsLowestEnerg
 private theorem odd_le (hb : 0 < b) (h : HasOddGap L a b m) : m ≤ 2 * b := by
   obtain ⟨i, hi⟩ := Finite.exists_max (𝕄).eigenvalues
   let v := (𝕄).eigenfunction i
-  let S (U : 𝕌) := signR (U 0)
+  let S (U : 𝕌) := sgn (U 0)
   have he := (twistedMatrix_top _ a hb hi).2
   have hn := sum_eigenfunction_sq a b i
   have hu : ∑ U, (S U * v U) ^ 2 = 1 := by

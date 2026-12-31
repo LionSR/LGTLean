@@ -30,7 +30,7 @@ noncomputable section
 namespace LGT.Z2
 
 local notation "𝔼" => (ℤ × ℤ) × Bool
-local notation "σ" => ManyBody.flipAt
+local notation "σ" => Matrix.signOn
 
 /-- **A closed set of links**: an even number of links at every vertex. -/
 def IsClosedSet (G : Finset 𝔼) : Prop :=
@@ -106,13 +106,13 @@ theorem exists_plaquettes {G : Finset 𝔼} (hG : IsClosedSet G) {r : ℕ}
   set S := (boxVertices r).filter fun p ↦ k p.1 p.2 = -1 with hS
   have hkS : ∀ x y, k x y = σ S (x, y) := fun x y ↦ by
     rcases Int.units_eq_one_or (k x y) with h | h
-    · rw [h, ManyBody.flipAt, ite_eq_right]
+    · rw [h, Matrix.signOn, ite_eq_right]
       intro h'
       have h2 := (mem_filter.1 h').2
       dsimp only at h2
       rw [h] at h2
       exact absurd h2 (by decide)
-    · rw [h, ManyBody.flipAt, ite_eq_left]
+    · rw [h, Matrix.signOn, ite_eq_left]
       refine mem_filter.2 ⟨?_, h⟩
       by_contra h'
       rw [mem_boxVertices] at h'
@@ -164,9 +164,9 @@ theorem prod_eq_prod_plaquetteSign {r : ℕ} (hL : 2 * r + 6 < L)
     unfold signPairing; decide
   set k : ZMod L × ZMod L → ℤˣ := fun p ↦ if p ∈ S then -1 else 1 with hk
   have hkS : ∀ p, σ S₀ (torusVertex L p) = k p := fun p ↦ by
-    simp only [ManyBody.flipAt, hk, ← hS, mem_map' (torusVertex L)]
+    simp only [Matrix.signOn, hk, ← hS, mem_map' (torusVertex L)]
   have hG : ∀ e, σ (G.map (torusLink L)) (torusLink L e) = flipOn G e := fun e ↦ by
-    simp only [ManyBody.flipAt, flipOn, mem_map' (torusLink L)]
+    simp only [Matrix.signOn, flipOn, mem_map' (torusLink L)]
   have hzero : ∀ x y : ℤ, r < x.natAbs ∨ r < y.natAbs → σ S₀ (x, y) = 1 :=
     fun x y h' ↦ ite_eq_right fun h2 ↦ by
       have h3 := mem_boxVertices.1 (hS₀ h2)
@@ -234,7 +234,7 @@ end Torus
 
 theorem prod_flipAt_comm {ι : Type*} [DecidableEq ι] (G T : Finset ι) :
     ∏ e ∈ G, σ T e = ∏ e ∈ T, σ G e := by
-  simp only [ManyBody.flipAt]
+  simp only [Matrix.signOn]
   rw [prod_ite_mem, prod_ite_mem, inter_comm]
 
 theorem prod_shiftStar (f : 𝔼 → ℤˣ) (x y : ℤ) :

@@ -30,15 +30,6 @@ namespace IsThermalFamily
 variable {Z η : Type*} {u : Z → ℝ} {T : ℓ²(Z, ℂ) →L[ℂ] ℓ²(Z, ℂ)} {β : ℝ} {ψ : η → ℓ²(Z, ℂ)}
   {lam p : η → ℝ} {z : ℝ} {C : ℓ²(Z, ℂ) →L[ℂ] ℓ²(Z, ℂ)}
 
-/-- The components of the image of a vector, as a sum over the configurations. -/
-theorem _root_.LGT.hasSum_apply (C : ℓ²(Z, ℂ) →L[ℂ] ℓ²(Z, ℂ)) (φ : ℓ²(Z, ℂ)) (x : Z) :
-    HasSum (fun y ↦ φ y * C (ketL2 y) x) (C φ x) := by
-  classical
-  have h1 := ((hasSum_smul_ketL2 φ).mapL C).mapL (innerSL ℂ (ketL2 x))
-  rw [innerSL_apply_apply, inner_ketL2] at h1
-  refine h1.congr_fun fun y ↦ ?_
-  rw [innerSL_apply_apply, map_smul, inner_smul_right, inner_ketL2]
-
 /-- The image of a thermal family under a symmetry is a thermal family. -/
 theorem map_symmetry (h : IsThermalFamily u T β ψ lam p z) (hC : ∀ φ χ, ⟪C φ, C χ⟫_ℂ = ⟪φ, χ⟫_ℂ)
     (hCT : Commute C T) (hCu : ∀ x y, C (ketL2 y) x ≠ 0 → u x = u y) :
@@ -53,7 +44,8 @@ theorem map_symmetry (h : IsThermalFamily u T β ψ lam p z) (hC : ∀ φ χ, �
       change (lam k : ℂ) * ψ k y - T (ψ k) y = _
       linear_combination -h2
     have h3 : C χ x = u x * C (ψ k) x := by
-      refine (hasSum_apply C χ x).unique (((hasSum_apply C (ψ k) x).mul_left (u x : ℂ)).congr_fun
+      refine (hasSum_apply_ketL2 C χ x).unique (((hasSum_apply_ketL2 C (ψ k) x).mul_left
+        (u x : ℂ)).congr_fun
         fun y ↦ ?_)
       rw [h1]
       by_cases h4 : C (ketL2 y) x = 0
@@ -176,8 +168,8 @@ theorem tsum_mul_norm_sq_map (hC : ∀ φ χ, ⟪C φ, C χ⟫_ℂ = ⟪φ, χ�
     ∑' x, g x * ‖C φ x‖ ^ 2 = -∑' x, g x * ‖φ x‖ ^ 2 := by
   have h2 : mulOp g 1 hg (C φ) = -C (mulOp g 1 hg φ) := lp.ext (funext fun x ↦ by
     rw [mulOp_apply, lp.coeFn_neg, Pi.neg_apply]
-    refine ((hasSum_apply C φ x).mul_left (g x : ℂ)).unique
-      ((hasSum_apply C (mulOp g 1 hg φ) x).neg.congr_fun fun y ↦ ?_)
+    refine ((hasSum_apply_ketL2 C φ x).mul_left (g x : ℂ)).unique
+      ((hasSum_apply_ketL2 C (mulOp g 1 hg φ) x).neg.congr_fun fun y ↦ ?_)
     rw [mulOp_apply]
     by_cases h4 : C (ketL2 y) x = 0
     · rw [h4, mul_zero, mul_zero, mul_zero, neg_zero]

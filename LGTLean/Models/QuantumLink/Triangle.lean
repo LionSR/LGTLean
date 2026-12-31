@@ -126,11 +126,6 @@ private theorem prod_eq_prod_active (f : ZMod M × ZMod N → ℂ) (w : ZMod M �
       fun r ↦ ite_eq_right r.property, mul_one]
   exact Fintype.prod_congr _ _ fun a ↦ ite_eq_left a.property
 
-omit [NeZero M] [Fact (2 ∣ N)] in
-private theorem cast_add_one (x : ZMod M) :
-    (ZMod.cast (x + 1) : ZMod 2) = ZMod.cast x + 1 := by
-  rw [ZMod.cast_add (Fact.out : 2 ∣ M), ZMod.cast_one (Fact.out : 2 ∣ M)]
-
 /-- A sign that depends on the parity of the row or of the column: its product over the active
 plaquettes. -/
 private theorem prod_sign_active (g : ZMod M × ZMod N → ZMod 2) (p : ZMod 2)

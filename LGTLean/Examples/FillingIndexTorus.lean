@@ -155,7 +155,7 @@ let the other gauge-invariant states with `Q` quarks have energies of at least `
 
 with the exponent `α = 1/2` of the filter. The constants do not depend on `q`, `L`, `a` and `M`. -/
 theorem IsLinkBasis.exists_norm_exp_card_mul_filling_torus_le (hT : IsColourBasis T)
-    (hb : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup T b ev o
+    (hb : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem T b ev o
       (fundamentalCasimir n)) (d : ℕ) {β₀ s : ℝ} (hβ₀ : 0 ≤ β₀) (hs : 0 < s) :
     ∃ C c : ℝ, 0 ≤ C ∧ 0 < c ∧ ∀ (L : ℕ) [NeZero L], 2 ≤ L → ∀ (ν : Fin d)
       (r : (Fin d → ZMod L) ↪ ℕ) {a : (Fin d → ZMod L) × Fin d → ℝ}
@@ -188,7 +188,7 @@ theorem IsLinkBasis.exists_norm_exp_card_mul_filling_torus_le (hT : IsColourBasi
   have : Fact (1 < L) := ⟨hL⟩
   have hd1 : 1 ≤ d := Nat.one_le_iff_ne_zero.2 fun h0 ↦ by subst h0; exact ν.elim0
   have hF := isFermionMatter_fock_lattice (V := Fin d → ZMod L) (D := specialUnitaryHom n)
-    specialUnitaryHom_mem_unitaryGroup
+    specialUnitaryHom_mem
   have hN := isNumberedMatter_fock (D := specialUnitaryHom n) (V := Fin d → ZMod L)
   have hbd : IsBoundedLatticeMatter (FermionFock.basis n)
       (fun _ : Fin d → ZMod L ↦ FermionFock.matter (specialUnitaryHom n)) a β t
@@ -230,7 +230,7 @@ theorem IsLinkBasis.exists_norm_exp_card_mul_filling_torus_le (hT : IsColourBasi
     (isLatticeSymmetry_hypercubicTorus (Pi.single ν 1)) (fun x ↦ by
       change (x + Pi.single ν 1 : Fin d → ZMod L) ν = x ν + 1
       rw [Pi.add_apply, Pi.single_eq_same]) (fun e ↦ by
-      simp [directionLinks, hypercubicLinkTranslation]) (fun _ ↦ rfl) (fun _ ↦ rfl)
+      simp [directionLinks, torusLinkShift]) (fun _ ↦ rfl) (fun _ ↦ rfl)
     (fun e ↦ ha e.1 e.2) (fun p ↦ hβ p.1 p.2) (fun e ↦ ht e.1 e.2)
     (fun x ↦ funext fun s ↦ congrFun (hM x) s.card) hZ (by
       rw [hω, hφ]
@@ -266,7 +266,7 @@ definite number `Q` of quarks, and
 
 with the exponent `α = 1/2` of the filter. The constants do not depend on `L`, `a` and `M`. -/
 theorem IsLinkBasis.exists_norm_exp_filling_torus_le (hT : IsColourBasis T)
-    (hb : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup T b ev o
+    (hb : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem T b ev o
       (fundamentalCasimir n)) (d : ℕ) {β₀ Δ : ℝ} (hβ₀ : 0 ≤ β₀) (hΔ : 0 < Δ) :
     ∃ C c : ℝ, 0 ≤ C ∧ 0 < c ∧ ∀ (L : ℕ) [NeZero L], 2 ≤ L → ∀ (ν : Fin d)
       (r : (Fin d → ZMod L) ↪ ℕ) {a : (Fin d → ZMod L) × Fin d → ℝ}
@@ -292,11 +292,11 @@ theorem IsLinkBasis.exists_norm_exp_filling_torus_le (hT : IsColourBasis T)
   refine ⟨C, c, hC, hc, ?_⟩
   intro L _ hL ν r a β t M ha hβ ht hM hβ1 ht1 Ω E₀ hΩ
   have hF := isFermionMatter_fock_lattice (V := Fin d → ZMod L) (D := specialUnitaryHom n)
-    specialUnitaryHom_mem_unitaryGroup
+    specialUnitaryHom_mem
   have hl := fun g ↦ (hb.isAdjoint_translations g).1
   have hr := fun g ↦ (hb.isAdjoint_translations g).2
   obtain ⟨C₀, hC₀, hCD⟩ := exists_coeff_mem_casimirCutoff hb.casimir_eq
-  have hf := isUnitaryLink_linkU continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup μ
+  have hf := isUnitaryLink_linkU continuous_specialUnitaryHom specialUnitaryHom_mem μ
     hT hb.haarInner_eq hC₀ hb.casimir_eq hCD
   obtain ⟨Q, hQ⟩ := exists_mem_numberSubspace hF isNumberedMatter_fock hf hl hr hT hb.casimir_eq
     (hb.ev_nonneg hcE) hb.finite r hΔ hΩ
@@ -313,7 +313,7 @@ among the gauge-invariant states with `Q` quarks, with energies in `[E₀, E₀ 
 such states have energies of at least `E₀ + Δ`, `2 δ + 2 s < Δ`, then `q Q/(N L)` is an integer. So
 **the number of the vacua is a multiple of the denominator of the number of baryons per step.** -/
 theorem IsLinkBasis.exists_dvd_card_mul_of_gap_torus (hT : IsColourBasis T)
-    (hb : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup T b ev o
+    (hb : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem T b ev o
       (fundamentalCasimir n)) (d q : ℕ) {β₀ s : ℝ} (hβ₀ : 0 ≤ β₀) (hs : 0 < s) :
     ∃ L₀ : ℕ, ∀ (L : ℕ) [NeZero L], L₀ ≤ L → ∀ (ν : Fin d)
       (r : (Fin d → ZMod L) ↪ ℕ) {a : (Fin d → ZMod L) × Fin d → ℝ}
@@ -372,7 +372,7 @@ under the translation by one step in one direction, and with any electric coupli
 energies, has a ground state with the gap `Δ` on the gauge-invariant states, its number `Q` of
 quarks is a multiple of `N L`. -/
 theorem IsLinkBasis.exists_dvd_of_gap_torus (hT : IsColourBasis T)
-    (hb : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup T b ev o
+    (hb : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem T b ev o
       (fundamentalCasimir n)) (d : ℕ) {β₀ Δ : ℝ} (hβ₀ : 0 ≤ β₀) (hΔ : 0 < Δ) :
     ∃ L₀ : ℕ, ∀ (L : ℕ) [NeZero L], L₀ ≤ L → ∀ (ν : Fin d)
       (r : (Fin d → ZMod L) ↪ ℕ) {a : (Fin d → ZMod L) × Fin d → ℝ}

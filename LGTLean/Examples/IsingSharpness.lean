@@ -608,18 +608,15 @@ theorem linkExcess_nonneg {s : ℝ} (hs : 0 < s) : 0 ≤ linkExcess M d s :=
 theorem shiftExcess_nonneg {s : ℝ} (hs : 0 < s) (δ : Fin d → ZMod M) : 0 ≤ shiftExcess M d s δ :=
   sum_nonneg fun _ _ ↦ excess_nonneg (fun _ ↦ hs.le) le_top _
 
-/-- A vector of integers on the torus. -/
-def castVec (M : ℕ) (δ : Fin d → ℤ) : Fin d → ZMod M := fun i ↦ (δ i : ZMod M)
-
 /-- **The effect of the planes at a fixed distance** is bounded by that on the links, uniformly in
 the size of the torus. -/
 theorem exists_shiftExcess_le {s₁ : ℝ} (hs₁ : 0 < s₁) (δ : Fin d → ℤ) :
     ∃ k : ℝ, 0 ≤ k ∧ ∀ (M : ℕ) [NeZero M] (s : ℝ), s₁ ≤ s →
-      shiftExcess M d s (castVec M δ) ≤ k * linkExcess M d s := by
+      shiftExcess M d s (torusDisplacement M δ) ≤ k * linkExcess M d s := by
   set P : (Fin d → ℤ) → Prop := fun δ ↦ ∃ k : ℝ, 0 ≤ k ∧ ∀ (M : ℕ) [NeZero M] (s : ℝ), s₁ ≤ s →
-    shiftExcess M d s (castVec M δ) ≤ k * linkExcess M d s with hP
+    shiftExcess M d s (torusDisplacement M δ) ≤ k * linkExcess M d s with hP
   have h0 : P 0 := ⟨0, le_rfl, fun M _ s hs ↦ by
-    have h1 : castVec M (0 : Fin d → ℤ) = 0 := funext fun i ↦ Int.cast_zero
+    have h1 : torusDisplacement M (0 : Fin d → ℤ) = 0 := funext fun i ↦ Int.cast_zero
     rw [h1, zero_mul, shiftExcess]
     refine (sum_eq_zero fun u _ ↦ ?_).le
     have h3 : ∀ D : Subgroup ((Fin d → ZMod M) → ℤˣ),
@@ -635,23 +632,26 @@ theorem exists_shiftExcess_le {s₁ : ℝ} (hs₁ : 0 < s₁) (δ : Fin d → �
   have hc0 : 0 ≤ (2 + s₁) / s₁ := by positivity
   have hstep : ∀ δ i, P δ → P (δ + Pi.single i 1) ∧ P (δ - Pi.single i 1) := by
     rintro δ i ⟨k, hk, h⟩
-    have e1 : ∀ M : ℕ, castVec M (Pi.single i 1 : Fin d → ℤ) = Pi.single i 1 := fun M ↦
+    have e1 : ∀ M : ℕ, torusDisplacement M (Pi.single i 1 : Fin d → ℤ) = Pi.single i 1 := fun M ↦
       funext fun j ↦ by
         by_cases hj : j = i
-        · subst hj; simp [castVec]
-        · simp [castVec, Pi.single_eq_of_ne hj]
-    have hb : ∀ (M : ℕ) [NeZero M] (s : ℝ), s₁ ≤ s → (2 + s) / s * shiftExcess M d s (castVec M δ) +
+        · subst hj; simp [torusDisplacement]
+        · simp [torusDisplacement, Pi.single_eq_of_ne hj]
+    have hb : ∀ (M : ℕ) [NeZero M] (s : ℝ), s₁ ≤ s → (2 + s) / s * shiftExcess M d s
+        (torusDisplacement M δ) +
         linkExcess M d s ≤ ((2 + s₁) / s₁ * k + 1) * linkExcess M d s := fun M _ s hs ↦ by
       have h1 := mul_le_mul (hc s hs) (h M s hs) (shiftExcess_nonneg (hs₁.trans_le hs) _) hc0
       linarith
     constructor
     · refine ⟨(2 + s₁) / s₁ * k + 1, by positivity, fun M _ s hs ↦ ?_⟩
-      have h2 : castVec M (δ + Pi.single i 1) = castVec M δ + Pi.single i 1 := by
+      have h2 : torusDisplacement M (δ + Pi.single i 1) = torusDisplacement M δ + Pi.single i 1 :=
+          by
         rw [← e1]; exact funext fun j ↦ Int.cast_add _ _
       rw [h2]
       exact (shiftExcess_add_le (hs₁.trans_le hs) _ i).trans (hb M s hs)
     · refine ⟨(2 + s₁) / s₁ * k + 1, by positivity, fun M _ s hs ↦ ?_⟩
-      have h2 : castVec M (δ - Pi.single i 1) = castVec M δ - Pi.single i 1 := by
+      have h2 : torusDisplacement M (δ - Pi.single i 1) = torusDisplacement M δ - Pi.single i 1 :=
+          by
         rw [← e1]; exact funext fun j ↦ Int.cast_sub _ _
       rw [h2]
       exact (shiftExcess_sub_le (hs₁.trans_le hs) _ i).trans (hb M s hs)
@@ -751,7 +751,7 @@ tori. -/
 theorem exists_order_of_not_decays {t₀ t : ℝ} (ht₀ : 0 < t₀) (htt : t₀ < t) (ht1 : t < 1)
     (h : ¬ Decays d t₀) :
     ∃ c : ℝ, 0 < c ∧ ∀ δ : Fin d → ℤ, ∃ M₀ : ℕ, ∀ (M : ℕ) [NeZero M], M₀ ≤ M →
-      ∀ x : Fin d → ZMod M, c ≤ torusCorrelation d M t x (x + castVec M δ) := by
+      ∀ x : Fin d → ZMod M, c ≤ torusCorrelation d M t x (x + torusDisplacement M δ) := by
   -- the couplings of the random clusters
   have hinv : ∀ s : ℝ, 0 < s → ∃ t' : ℝ, 0 < t' ∧ t' < 1 ∧ clusterCoupling t' = s := fun s hs ↦
     ⟨s / (2 + s), by positivity, by rw [div_lt_one (by positivity)]; linarith, by
@@ -837,17 +837,17 @@ theorem exists_order_of_not_decays {t₀ t : ℝ} (ht₀ : 0 < t₀) (htt : t₀
       _ ≤ _ := mul_le_mul_of_nonneg_left h1 h5
       _ = _ := by rw [hA]; ring
   -- the mean over the translations
-  have hmean : (M : ℝ) ^ d * torusCorrelation d M t' x (x + castVec M δ) =
-      ∑ u : Fin d → ZMod M, torusCorrelation d M t' u (u + castVec M δ) := by
-    have h1 : ∀ u : Fin d → ZMod M, torusCorrelation d M t' u (u + castVec M δ) =
-        torusCorrelation d M t' x (x + castVec M δ) := fun u ↦ by
-      rw [← torusCorrelation_add t' x (x + castVec M δ) (u - x)]
+  have hmean : (M : ℝ) ^ d * torusCorrelation d M t' x (x + torusDisplacement M δ) =
+      ∑ u : Fin d → ZMod M, torusCorrelation d M t' u (u + torusDisplacement M δ) := by
+    have h1 : ∀ u : Fin d → ZMod M, torusCorrelation d M t' u (u + torusDisplacement M δ) =
+        torusCorrelation d M t' x (x + torusDisplacement M δ) := fun u ↦ by
+      rw [← torusCorrelation_add t' x (x + torusDisplacement M δ) (u - x)]
       congr 1 <;> abel
     simp only [h1]
     rw [sum_const, card_univ, nsmul_eq_mul]
     simp [ZMod.card]
-  have hlow : (M : ℝ) ^ d * c₁ ^ 2 - shiftExcess M d s (castVec M δ) ≤
-      ∑ u : Fin d → ZMod M, torusCorrelation d M t' u (u + castVec M δ) := by
+  have hlow : (M : ℝ) ^ d * c₁ ^ 2 - shiftExcess M d s (torusDisplacement M δ) ≤
+      ∑ u : Fin d → ZMod M, torusCorrelation d M t' u (u + torusDisplacement M δ) := by
     have h1 : (M : ℝ) ^ d * c₁ ^ 2 = ∑ _u : Fin d → ZMod M, c₁ ^ 2 := by
       rw [sum_const, card_univ, nsmul_eq_mul]
       simp [ZMod.card]
@@ -855,8 +855,8 @@ theorem exists_order_of_not_decays {t₀ t : ℝ} (ht₀ : 0 < t₀) (htt : t₀
     refine sum_le_sum fun u _ ↦ ?_
     rw [torusCorrelation_eq ht'1, ht's, excess]
     have h2 := clusterMean_mul_le (src := tsrc M d) (dst := tdst M d) (D := plus (planes M d))
-      (a := fun _ ↦ s) (fun _ ↦ hs0.le) (at' u) (at' (u + castVec M δ))
-    have h3 := mul_le_mul (hjoin M s hs u) (hjoin M s hs (u + castVec M δ)) hc₁0.le
+      (a := fun _ ↦ s) (fun _ ↦ hs0.le) (at' u) (at' (u + torusDisplacement M δ))
+    have h3 := mul_le_mul (hjoin M s hs u) (hjoin M s hs (u + torusDisplacement M δ)) hc₁0.le
       (hc₁0.le.trans (hjoin M s hs u))
     unfold joined at h3
     linarith
@@ -867,7 +867,7 @@ theorem exists_order_of_not_decays {t₀ t : ℝ} (ht₀ : 0 < t₀) (htt : t₀
     rw [div_le_iff₀ (by positivity)] at hM₀
     have h6 : (M₀ : ℝ) ≤ M := by exact_mod_cast hM
     nlinarith [sq_nonneg c₁]
-  have h6 : shiftExcess M d s (castVec M δ) * M ≤ (c₁ ^ 2 / 2 * (M : ℝ) ^ d) * M := by
+  have h6 : shiftExcess M d s (torusDisplacement M δ) * M ≤ (c₁ ^ 2 / 2 * (M : ℝ) ^ d) * M := by
     calc _ ≤ k * linkExcess M d s * M := mul_le_mul_of_nonneg_right h4 hMpos.le
       _ = k * (linkExcess M d s * M) := by ring
       _ ≤ k * (A * (M : ℝ) ^ d) := mul_le_mul_of_nonneg_left hlink hk
@@ -888,7 +888,7 @@ and all large `L`, `Z_{xy} ≥ c Z` for `y = x + δ ≠ x`, for the `ℤ₂` the
 `H = a Σ_e (1 - Θ_e) + β Σ_p (tr U_p + h.c.)` at the temperature `T`. -/
 def IsDeconfining (d : ℕ) (a β T : ℝ) : Prop :=
   ∃ c : ℝ, 0 < c ∧ ∀ δ : Fin d → ℤ, ∃ L₀ : ℕ, ∀ (L : ℕ) [NeZero L], L₀ ≤ L →
-    ∀ {x y : Fin d → ZMod L}, y = x + Ising.castVec L δ → x ≠ y →
+    ∀ {x y : Fin d → ZMod L}, y = x + torusDisplacement L δ → x ≠ y →
     ∀ {J₀ J : Type} [Fintype J₀] [Fintype J]
       {φ₀ : J₀ → (⨂[ℂ] _ : Fin d → ZMod L, ℂ) ⊗[ℂ]
         (⨂[ℂ] _ : (Fin d → ZMod L) × Fin d, (Multiplicative (ZMod 2) →₀ ℂ))}

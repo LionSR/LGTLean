@@ -51,9 +51,9 @@ theorem exists_complete_flux_spectrum (hN : 2 ≤ N) :
   have : IsProbabilityMeasure μ := ⟨Measure.haarMeasure_self⟩
   obtain ⟨m, T, hh, hT⟩ := exists_isColourBasis_specialUnitary (n := Fin N)
   have hb := isIrrepBasis_repBasis μ continuous_specialUnitaryHom R₀
-    specialUnitaryHom_mem_unitaryGroup specialUnitaryHom_injective
+    specialUnitaryHom_mem specialUnitaryHom_injective
   obtain ⟨C, hC⟩ := exists_casimir_repBasis μ continuous_specialUnitaryHom
-    specialUnitaryHom_mem_unitaryGroup specialUnitaryHom_injective R₀ hT
+    specialUnitaryHom_mem specialUnitaryHom_injective R₀ hT
   obtain ⟨z, hz, _⟩ := exists_centre_rootN (N := N)
   obtain ⟨q, A, ha, hq⟩ := exists_flux_minimum hz hb hT hC
   refine ⟨m, T, _, C, z, q, A, hh, hT, hb, hC, hz, hq, ha, fun x ↦ ?_⟩

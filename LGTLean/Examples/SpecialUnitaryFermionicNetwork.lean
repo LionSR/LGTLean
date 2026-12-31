@@ -44,40 +44,6 @@ namespace YangMills
 
 open MatterSites MatterLattice GaugeSystem
 
-/-- **The torus of any dimension is connected.** -/
-theorem nonempty_path_hypercubicTorus {L d : ℕ} [NeZero L] (x y : Fin d → ZMod L) :
-    Nonempty ((hypercubicTorus L d).Path x y) := by
-  have key : ∀ z : Fin d → ZMod L, ∀ x, Nonempty ((hypercubicTorus L d).Path x (x + z)) := by
-    have hadd : ∀ z z' : Fin d → ZMod L, (∀ x, Nonempty ((hypercubicTorus L d).Path x (x + z))) →
-        (∀ x, Nonempty ((hypercubicTorus L d).Path x (x + z'))) →
-          ∀ x, Nonempty ((hypercubicTorus L d).Path x (x + (z + z'))) := fun z z' h h' x ↦ by
-      obtain ⟨p⟩ := h x
-      obtain ⟨p'⟩ := h' (x + z)
-      rw [← add_assoc]
-      exact ⟨p.append p'⟩
-    have h0 : ∀ x, Nonempty ((hypercubicTorus L d).Path x (x + 0)) := fun x ↦ by
-      rw [add_zero]; exact ⟨.nil x⟩
-    have h1 : ∀ (i : Fin d) (k : ℕ),
-        ∀ x, Nonempty ((hypercubicTorus L d).Path x (x + k • Pi.single i 1)) := fun i k ↦ by
-      induction k with
-      | zero => simpa using h0
-      | succ k ih =>
-        rw [succ_nsmul]
-        exact hadd _ _ ih fun x ↦ ⟨.forward (x, i) (.nil _)⟩
-    intro z
-    have h2 : z = ∑ i, (z i).val • (Pi.single i 1 : Fin d → ZMod L) := by
-      funext j
-      rw [Finset.sum_apply, Finset.sum_eq_single j]
-      · simp
-      · intro i _ hi
-        simp [Pi.single_apply, Ne.symm hi]
-      · simp
-    rw [h2]
-    exact Finset.sum_induction _
-      (fun z ↦ ∀ x, Nonempty ((hypercubicTorus L d).Path x (x + z))) hadd h0 fun i _ ↦ h1 i _
-  have h3 := key (y - x) x
-  rwa [add_sub_cancel] at h3
-
 variable {n F : Type} [Fintype n] [LinearOrder n] [Nontrivial n] [Fintype F] [LinearOrder F]
   [Nonempty F] (μ : Measure (specialUnitaryGroup n ℂ)) [IsProbabilityMeasure μ]
   [μ.IsMulLeftInvariant] [μ.IsOpenPosMeasure] {ι : Type*} [Fintype ι] [DecidableEq ι]
@@ -101,7 +67,7 @@ every order `r` of the vertices in the Jordan–Wigner transformation and every 
 theorem exists_fermionic_thermal_network_flavours (hT : IsColourBasis T) :
     ∃ (κ : Type) (b : Module.Basis κ ℂ (Space (flavourHom F (specialUnitaryHom n)))) (ev : κ → ℝ)
       (o : κ) (_ : IsLinkBasis μ (continuous_flavourHom continuous_specialUnitaryHom)
-        (flavourHom_mem_unitaryGroup specialUnitaryHom_mem_unitaryGroup) (flavourColour F T) b ev o
+        (flavourHom_mem_unitaryGroup specialUnitaryHom_mem) (flavourColour F T) b ev o
         (fundamentalCasimir n / Fintype.card F)),
       ∀ {g : ℝ}, g ≠ 0 → ∀ (t₀ : ℝ) {m₁ : ℝ}, 0 ≤ m₁ → ∀ {d : ℕ}, 1 ≤ d → ∃ C : ℝ, 0 ≤ C ∧
         ∀ {L : ℕ} [NeZero L], 2 ≤ L → ∀ {t : (Fin d → ZMod L) × Fin d → ℂ}
@@ -122,9 +88,9 @@ theorem exists_fermionic_thermal_network_flavours (hT : IsColourBasis T) :
                 (fun _ ↦ FermionFock.matter (flavourHom F (specialUnitaryHom n))) o ∅) ψ p ε
               (Real.exp (C * (1 + β₀) * Real.log ((Fintype.card (Fin d → ZMod L) +
                 2 * Fintype.card ((Fin d → ZMod L) × Fin d) +
-                Fintype.card ((Fin d → ZMod L) × LatticePlane d)) *
+                Fintype.card ((Fin d → ZMod L) × Plane d)) *
                   (1 + β₀ + 1 / β₀) / ε) ^ 2)) := by
-  have hU := flavourHom_mem_unitaryGroup (F := F) (specialUnitaryHom_mem_unitaryGroup (n := n))
+  have hU := flavourHom_mem_unitaryGroup (F := F) (specialUnitaryHom_mem (n := n))
   have hT' := hT.flavourColour (F := F)
   obtain ⟨κ, b, ev, o, f, hb, hf⟩ := exists_isLinkBasis_degree μ
     (continuous_flavourHom (F := F) continuous_specialUnitaryHom) hU hT'
@@ -139,9 +105,9 @@ theorem exists_fermionic_thermal_network_flavours (hT : IsColourBasis T) :
     (le_max_of_le_left (by positivity))
   refine ⟨C, hC, fun {L _} hL {t m} ht hm r {β₀} hβ₀ ↦ ?_⟩
   have hbd := isBoundedLatticeMatter_flavours (F := F) (V := Fin d → ZMod L)
-    (D := specialUnitaryHom n) specialUnitaryHom_mem_unitaryGroup
+    (D := specialUnitaryHom n) specialUnitaryHom_mem
     (a := fun _ : (Fin d → ZMod L) × Fin d ↦ Fintype.card F * (g ^ 2 / 2))
-    (β := fun _ : (Fin d → ZMod L) × LatticePlane d ↦
+    (β := fun _ : (Fin d → ZMod L) × Plane d ↦
       -(1 / (2 * (g : ℂ) ^ 2 * Fintype.card F))) (fun _ ↦ le_rfl)
     (fun _ ↦ le_rfl) (fun _ ↦ (norm_magnetic_coupling_flavours F g).trans (le_max_left _ t₀))
     (fun e ↦ (ht e).trans (le_max_right _ _)) hm₁ hm 0
@@ -151,12 +117,12 @@ theorem exists_fermionic_thermal_network_flavours (hT : IsColourBasis T) :
       ((FermionFock.matter (flavourHom F (specialUnitaryHom n))).charge g).val
         (FermionFock.basis (n ×ₗ F) ∅) = FermionFock.basis (n ×ₗ F) ∅ := fun _ g ↦ by
     rw [FermionFock.basis_empty]
-    exact FermionFock.secondQ_vacuum _
+    exact FermionFock.secondQ_apply_one _
   obtain ⟨η, ψ, lam, p, z, hψ⟩ := hb.exists_isFermionGibbsState
     (pl := hypercubicPlaquettes L d) (Λ := hypercubicTorus L d) (μ₀ := ∅) hT' hc hf.unitary hg2 hbd
     hF (χ := fun _ ↦ FermionFock.basis (n ×ₗ F) ∅) (fun _ ↦ (FermionFock.basis _).ne_zero _) hχ r
     hβ₀
-  exact ⟨η, ψ, lam, p, z, hψ, fun x₀ hx₀ ε hε hε1 ↦ H nonempty_path_hypercubicTorus
+  exact ⟨η, ψ, lam, p, z, hψ, fun x₀ hx₀ ε hε hε1 ↦ H hypercubicTorus_connected
     (fun x ↦ ⟨(x, ⟨0, hd⟩), .inl rfl⟩) (MatterLattice.isSquareLattice_hypercubicTorus hL) hbd hF
     (χ := fun _ ↦ FermionFock.basis (n ×ₗ F) ∅) (fun _ ↦ (FermionFock.basis _).ne_zero _) hχ
     card_termRegion_hypercubicTorus_le hx₀ hβ₀ hψ ε hε hε1⟩
@@ -171,7 +137,7 @@ bond dimension does not depend on the masses and the chemical potentials within 
 theorem exists_fermionic_thermal_network_staggered (hT : IsColourBasis T) :
     ∃ (κ : Type) (b : Module.Basis κ ℂ (Space (flavourHom F (specialUnitaryHom n)))) (ev : κ → ℝ)
       (o : κ) (_ : IsLinkBasis μ (continuous_flavourHom continuous_specialUnitaryHom)
-        (flavourHom_mem_unitaryGroup specialUnitaryHom_mem_unitaryGroup) (flavourColour F T) b ev o
+        (flavourHom_mem_unitaryGroup specialUnitaryHom_mem) (flavourColour F T) b ev o
         (fundamentalCasimir n / Fintype.card F)),
       ∀ {g : ℝ}, g ≠ 0 → ∀ (t₀ : ℝ) {m₀ μ₁ : ℝ}, 0 ≤ m₀ → 0 ≤ μ₁ → ∀ {d : ℕ}, 1 ≤ d →
         ∃ C : ℝ, 0 ≤ C ∧
@@ -194,7 +160,7 @@ theorem exists_fermionic_thermal_network_staggered (hT : IsColourBasis T) :
                 (fun _ ↦ FermionFock.matter (flavourHom F (specialUnitaryHom n))) o ∅) ψ p ε
               (Real.exp (C * (1 + β₀) * Real.log ((Fintype.card (Fin d → ZMod L) +
                 2 * Fintype.card ((Fin d → ZMod L) × Fin d) +
-                Fintype.card ((Fin d → ZMod L) × LatticePlane d)) *
+                Fintype.card ((Fin d → ZMod L) × Plane d)) *
                   (1 + β₀ + 1 / β₀) / ε) ^ 2)) := by
   obtain ⟨κ, b, ev, o, hb, H⟩ := exists_fermionic_thermal_network_flavours (F := F) μ hT
   refine ⟨κ, b, ev, o, hb, fun {g} hg t₀ {m₀ μ₁} hm₀ hμ₁ {d} hd ↦ ?_⟩

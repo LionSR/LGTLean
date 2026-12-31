@@ -6,6 +6,7 @@ Authors: LGTLean contributors
 import LGTLean.Examples.StaggeredOnsager.Dimensions
 import Mathlib.Algebra.BigOperators.Intervals
 import Mathlib.LinearAlgebra.Dimension.Finite
+import QICLean.Algebra.Combinatorics.HypercubePhasePotential
 
 /-!
 # What the single shifts and the charges `Q_g` generate
@@ -299,7 +300,7 @@ lemma mon_taste {d : ℕ} (S : Parity d) :
     have h' := congrArg (sgn ℝ (twist T S) • ·) h
     simp only [smul_smul, sgn_mul_self, one_smul] at h'
     exact h'.symm
-  · rcases eq_zero_or_one (S i) with h | h <;> rw [h]
+  · rcases Hypercube.zmod_two_eq_zero_or_one (S i) with h | h <;> rw [h]
     · simp
     · exact mon_single e i
 
@@ -439,7 +440,7 @@ theorem lieSpan_chargeQ (hd : d % 4 ≠ 3) :
   · exact hQ S
   have hd' (C : Parity d) : taste ℝ C - (taste ℝ C)ᵀ = 0 ∨
       twist C C = 1 ∧ taste ℝ C - (taste ℝ C)ᵀ = (2 : ℝ) • taste ℝ C := by
-    rcases eq_zero_or_one (twist C C) with h | h
+    rcases Hypercube.zmod_two_eq_zero_or_one (twist C C) with h | h
     · left; rw [transpose_taste, h, sgn_zero, one_smul, sub_self]
     · right
       exact ⟨h, by rw [transpose_taste, h, sgn_one, neg_one_smul, sub_neg_eq_add, two_smul]⟩

@@ -8,6 +8,8 @@ import LGTLean.Net.RandomCluster
 import LGTLean.Net.SpinChains
 import Mathlib.Algebra.Field.ZMod
 import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
+import Mathlib.Algebra.CharP.Two
+import QICLean.Algebra.Combinatorics.HypercubePhasePotential
 
 /-!
 # Random clusters for products of spins
@@ -112,7 +114,7 @@ theorem rank_insert_of_notMem {e : E} {O : Finset E} (h : indicatorTwo (S e) ∉
     rw [Submodule.eq_bot_iff]
     rintro x ⟨hx1, hx2⟩
     obtain ⟨c, rfl⟩ := Submodule.mem_span_singleton.1 hx1
-    rcases zmod_two c with rfl | rfl
+    rcases Hypercube.zmod_two_eq_zero_or_one c with rfl | rfl
     · rw [zero_smul]
     · rw [one_smul] at hx2
       exact (h hx2).elim
@@ -251,7 +253,7 @@ theorem sum_chi_mul_compatible (O : Finset E) (α : V → ZMod 2) :
       refine sum_congr rfl fun σ _ ↦ ?_
       rw [compatible, prod_insert he, half_one_add_spin, chi_add, hβ, chi_indicatorTwo, compatible]
       ring
-    have hββ : β + β = 0 := funext fun v ↦ zmod_two_add_self _
+    have hββ : β + β = 0 := funext fun v ↦ CharTwo.add_self_eq_zero _
     have hback : α + β + β = α := by rw [add_assoc, hββ, add_zero]
     rw [h1, ih, ih]
     by_cases h : β ∈ openSpan S O
@@ -267,7 +269,7 @@ theorem sum_chi_mul_compatible (O : Finset E) (α : V → ZMod 2) :
         constructor
         · rintro ⟨x, hx, y, hy, rfl⟩
           obtain ⟨c, rfl⟩ := Submodule.mem_span_singleton.1 hx
-          rcases zmod_two c with rfl | rfl
+          rcases Hypercube.zmod_two_eq_zero_or_one c with rfl | rfl
           · exact .inl (by rwa [zero_smul, zero_add])
           · refine .inr ?_
             rw [one_smul, add_right_comm, hββ, zero_add]
@@ -278,7 +280,7 @@ theorem sum_chi_mul_compatible (O : Finset E) (α : V → ZMod 2) :
               rw [add_comm, hback]⟩
       have h4 : ¬ (α ∈ openSpan S O ∧ α + β ∈ openSpan S O) := fun h5 ↦ h (by
         have h6 := Submodule.add_mem _ h5.1 h5.2
-        have hαα : α + α = 0 := funext fun v ↦ zmod_two_add_self _
+        have hαα : α + α = 0 := funext fun v ↦ CharTwo.add_self_eq_zero _
         rwa [← add_assoc, hαα, zero_add] at h6)
       rw [rank_insert_of_notMem S h, pow_succ]
       simp only [h3]

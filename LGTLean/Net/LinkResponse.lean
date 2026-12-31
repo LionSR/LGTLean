@@ -106,7 +106,7 @@ private theorem mean_strength_le (hu : ∀ x, 0 < u x) (e : E)
   have hs : ∑ x, ∑ y, A x (update x e y) ≤ 0 := by
     have h : ∑ x, ∑ y, (A x (update x e y) + A (update x e y) x) ≤ 0 :=
       sum_nonpos fun x _ ↦ sum_nonpos fun y _ ↦ hpair x y
-    simp only [sum_add_distrib, ← sum_update e A] at h
+    simp only [sum_add_distrib, ← VariableRates.sum_update e A] at h
     linarith
   rw [← sub_nonpos, mul_sum, ← sum_sub_distrib]
   refine le_trans (le_of_eq ?_) (mul_nonpos_of_nonneg_of_nonpos

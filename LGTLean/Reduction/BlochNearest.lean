@@ -201,17 +201,6 @@ theorem abs_sin_int_mul_le (n : ℤ) (x : ℝ) : |Real.sin (n * x)| ≤ |(n : �
   · simpa using h1 m
   · simpa [Real.sin_neg] using h1 m
 
-theorem abs_sin_sum_le {ι : Type*} (s : Finset ι) (f : ι → ℝ) :
-    |Real.sin (∑ i ∈ s, f i)| ≤ ∑ i ∈ s, |Real.sin (f i)| := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp
-  | insert i s hi ih =>
-    rw [Finset.sum_insert hi, Finset.sum_insert hi, Real.sin_add]
-    refine (abs_add_le _ _).trans (add_le_add ?_ ?_) <;> rw [abs_mul]
-    · exact mul_le_of_le_one_right (abs_nonneg _) (Real.abs_cos_le_one _)
-    · exact (mul_le_of_le_one_left (abs_nonneg _) (Real.abs_cos_le_one _)).trans ih
-
 /-- `1 - cos (∑ n_μ k_μ) ≤ D r² ∑ (1 - cos k_μ)` for integers `|n_μ| ≤ r`. -/
 theorem one_sub_cos_sum_le (k : Fin D → ℝ) (n : Fin D → ℤ) {r : ℝ} (hn : ∀ μ, |(n μ : ℝ)| ≤ r) :
     1 - Real.cos (∑ μ, k μ * n μ) ≤ D * r ^ 2 * ∑ μ, (1 - Real.cos (k μ)) := by
@@ -226,7 +215,7 @@ theorem one_sub_cos_sum_le (k : Fin D → ℝ) (n : Fin D → ℤ) {r : ℝ} (hn
       rw [Finset.sum_div]
       exact Finset.sum_congr rfl fun μ _ ↦ by ring
     rw [h3]
-    exact (abs_sin_sum_le _ _).trans (Finset.sum_le_sum fun μ _ ↦
+    exact (Real.abs_sin_sum_le _ _).trans (Finset.sum_le_sum fun μ _ ↦
       (abs_sin_int_mul_le _ _).trans (mul_le_mul_of_nonneg_right (hn μ) (abs_nonneg _)))
   have h3 : (∑ μ, r * |Real.sin (k μ / 2)|) ^ 2 ≤ D * ∑ μ, (r * |Real.sin (k μ / 2)|) ^ 2 := by
     have h4 := sq_sum_le_card_mul_sum_sq (s := Finset.univ) (f := fun μ : Fin D ↦

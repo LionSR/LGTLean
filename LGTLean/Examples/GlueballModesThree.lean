@@ -50,7 +50,7 @@ theorem charpoly_modes (hD : 3 ≤ D) (a β : ℝ) (k : Fin D → ℝ) :
 namespace IsGlueballSpectrumThree
 
 variable {g δ : ℝ} {σ : Set ℂ}
-  {M : (Fin D → ℂ) → Matrix (Directions D × Bool) (Directions D × Bool) ℂ}
+  {M : (Fin D → ℂ) → Matrix (Plane D × Bool) (Plane D × Bool) ℂ}
 
 /-- **Mode counts with a certified error for every physical energy**.
 In particular the two flat families have D(D−3)/2 and (D−1)(D−2)/2
@@ -66,7 +66,7 @@ theorem modes (h : IsGlueballSpectrumThree a β g δ σ M) (hD : 3 ≤ D) (k : F
     ⟨(h.band k _ ((mem_spectrum_of_product_iff hE).2 ⟨i, rfl⟩)).1, h2 i⟩⟩
 
 /-- There are only two modes on the square lattice. -/
-theorem square {M : (Fin 2 → ℂ) → Matrix (Directions 2 × Bool) (Directions 2 × Bool) ℂ}
+theorem square {M : (Fin 2 → ℂ) → Matrix (Plane 2 × Bool) (Plane 2 × Bool) ℂ}
     (h : IsGlueballSpectrumThree a β g δ σ M) (k : Fin 2 → ℝ) :
     ∃ E : Bool → ℝ, (M fun μ ↦ k μ).charpoly = ∏ i, (X - C (E i : ℂ)) ∧
       (∀ i, (E i : ℂ) ∈ σ) ∧ |E false - evenSquare a β k| ≤ δ ∧

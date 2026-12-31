@@ -4,6 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Gauge.Lattices.RectangularTorus
+import Mathlib.Basic.Real.Basic
+import Mathlib.Tactic.Ring
 
 /-!
 # The square lattice on a torus
@@ -53,5 +55,30 @@ theorem holonomy_squarePlaquette {L : ℕ} {G : Type*} [Group G]
       g (v, false) * g ((v.1 + 1, v.2), true) * (g ((v.1, v.2 + 1), false))⁻¹ *
         (g (v, true))⁻¹ := by
   simp [squarePlaquette, rectangularPlaquette, Lattice.Path.holonomy, mul_assoc]
+
+/-- The square torus has `2 L²` links. -/
+theorem card_squareTorus_links (L : ℕ) [NeZero L] :
+    (Fintype.card ((ZMod L × ZMod L) × Bool) : ℝ) = 2 * L ^ 2 := by
+  simp only [Fintype.card_prod, ZMod.card, Fintype.card_bool]
+  push_cast
+  ring
+
+/-- A square of side `L - m` has at most as many sites as the torus of side `L`. -/
+theorem SquareTorus.sq_sub_le_card (L m : ℕ) [NeZero L] :
+    (L - m) ^ 2 ≤ Fintype.card (ZMod L × ZMod L) := by
+  rw [Fintype.card_prod, ZMod.card, ← sq]
+  exact Nat.pow_le_pow_left (Nat.sub_le ..) _
+
+/-- The four links of the plaquette at `v`. -/
+def SquareTorus.plaquetteLinks {L : ℕ} (v : ZMod L × ZMod L) : Finset ((ZMod L × ZMod L) × Bool) :=
+  {(v, false), ((v.1 + 1, v.2), true), ((v.1, v.2 + 1), false), (v, true)}
+
+namespace SquareTorus
+
+/-- The translation of the links of the square torus by `z`. -/
+def linkTranslation {L : ℕ} (z : ZMod L × ZMod L) : Equiv.Perm ((ZMod L × ZMod L) × Bool) :=
+  (Equiv.addRight z).prodCongr (Equiv.refl _)
+
+end SquareTorus
 
 end LGT

@@ -39,21 +39,18 @@ variable {d M T : ℕ}
 
 /-! ### The cover -/
 
-/-- The points of the cover of the torus. -/
-abbrev Cover (d : ℕ) := (Fin d → ℤ) × ℤ
-
 /-- The step in a direction. -/
-def coverStep : Option (Fin d) → Cover d
+def coverStep : Option (Fin d) → Point d
   | none => (0, 1)
   | some i => (Pi.single i 1, 0)
 
 /-- The projection on the torus. -/
-def proj (z : Cover d) : Vertex d M T := (fun i ↦ (z.1 i : ZMod M), (z.2 : ZMod T))
+def proj (z : Point d) : Vertex d M T := (fun i ↦ (z.1 i : ZMod M), (z.2 : ZMod T))
 
-theorem proj_add (y z : Cover d) : (proj (y + z) : Vertex d M T) = proj y + proj z := by
+theorem proj_add (y z : Point d) : (proj (y + z) : Vertex d M T) = proj y + proj z := by
   refine Prod.ext (funext fun i ↦ ?_) ?_ <;> simp [proj]
 
-theorem proj_neg (y : Cover d) : (proj (-y) : Vertex d M T) = -proj y := by
+theorem proj_neg (y : Point d) : (proj (-y) : Vertex d M T) = -proj y := by
   refine Prod.ext (funext fun i ↦ ?_) ?_ <;> simp [proj]
 
 theorem proj_coverStep (o : Option (Fin d)) : (proj (coverStep o) : Vertex d M T) = step o := by
@@ -67,30 +64,30 @@ theorem proj_coverStep (o : Option (Fin d)) : (proj (coverStep o) : Vertex d M T
       · simp [h]
     · simp
 
-theorem proj_zero : (proj (0 : Cover d) : Vertex d M T) = 0 := by
+theorem proj_zero : (proj (0 : Point d) : Vertex d M T) = 0 := by
   refine Prod.ext (funext fun i ↦ ?_) ?_ <;> simp [proj]
 
 /-- Two points of the cover are the ends of a lift of an open bond. -/
-def Adj (O : Finset (Bond d M T)) (y z : Cover d) : Prop :=
+def Adj (O : Finset (Bond d M T)) (y z : Point d) : Prop :=
   ∃ o, z = y + coverStep o ∧ (proj y, o) ∈ O ∨ y = z + coverStep o ∧ (proj z, o) ∈ O
 
-theorem Adj.symm {O : Finset (Bond d M T)} {y z : Cover d} (h : Adj O y z) : Adj O z y := by
+theorem Adj.symm {O : Finset (Bond d M T)} {y z : Point d} (h : Adj O y z) : Adj O z y := by
   obtain ⟨o, h⟩ := h
   exact ⟨o, h.symm⟩
 
-theorem Adj.mono {O O' : Finset (Bond d M T)} (h : O ⊆ O') {y z : Cover d} (hy : Adj O y z) :
+theorem Adj.mono {O O' : Finset (Bond d M T)} (h : O ⊆ O') {y z : Point d} (hy : Adj O y z) :
     Adj O' y z := by
   obtain ⟨o, h1 | h1⟩ := hy
   exacts [⟨o, .inl ⟨h1.1, h h1.2⟩⟩, ⟨o, .inr ⟨h1.1, h h1.2⟩⟩]
 
 /-- **An open path lifts to one in `S` from `x`.** -/
-inductive Joined (O : Finset (Bond d M T)) (S : Set (Cover d)) (x : Cover d) : Cover d → Prop
+inductive Joined (O : Finset (Bond d M T)) (S : Set (Point d)) (x : Point d) : Point d → Prop
   | start : x ∈ S → Joined O S x x
-  | step {y z : Cover d} : Joined O S x y → Adj O y z → z ∈ S → Joined O S x z
+  | step {y z : Point d} : Joined O S x y → Adj O y z → z ∈ S → Joined O S x z
 
 namespace Joined
 
-variable {O O' : Finset (Bond d M T)} {S S' : Set (Cover d)} {x y z : Cover d}
+variable {O O' : Finset (Bond d M T)} {S S' : Set (Point d)} {x y z : Point d}
 
 theorem mono (h : Joined O S x y) (hO : O ⊆ O') (hS : S ⊆ S') : Joined O' S' x y := by
   induction h with
@@ -118,7 +115,7 @@ theorem symm (h : Joined O S x y) : Joined O S y x := by
   | step h1 h2 h3 ih => exact ((Joined.start h3).step h2.symm h1.mem).trans ih
 
 /-- A function that is constant along the open bonds. -/
-theorem eq_of_forall {A : Type*} {f : Cover d → A} (hf : ∀ y z, Adj O y z → f y = f z)
+theorem eq_of_forall {A : Type*} {f : Point d → A} (hf : ∀ y z, Adj O y z → f y = f z)
     (h : Joined O S x y) : f x = f y := by
   induction h with
   | start h => rfl
@@ -135,7 +132,7 @@ section Twist
 variable {K : Type*} [CommGroup K] [Fintype K] [DecidableEq K]
 
 /-- The vector of the length `k` in the direction `i`. -/
-def axis (i : Fin d) (k : ℤ) : Cover d := (Pi.single i k, 0)
+def axis (i : Fin d) (k : ℤ) : Point d := (Pi.single i k, 0)
 
 /-- **A loop around the torus excludes the twists** that are not trivial in its direction, with any
 twist `k` in time. -/
@@ -145,9 +142,9 @@ theorem slitSpins_eq_empty {γ : Fin d → K} {i : Fin d} (hγ : γ i ≠ 1) {O 
   refine eq_empty_of_forall_notMem fun g hg ↦ hγ ?_
   have hg := (mem_filter.1 hg).2
   -- the spins on the cover
-  set f : Cover d → K := fun z ↦ g (proj z) * (∏ j, γ j ^ (z.1 j / (M : ℤ)))⁻¹ * k ^ (z.2 / (T : ℤ))
+  set f : Point d → K := fun z ↦ g (proj z) * (∏ j, γ j ^ (z.1 j / (M : ℤ)))⁻¹ * k ^ (z.2 / (T : ℤ))
     with hf
-  have hstep : ∀ (z : Cover d) (o : Option (Fin d)), ((proj z, o) : Bond d M T) ∈ O →
+  have hstep : ∀ (z : Point d) (o : Option (Fin d)), ((proj z, o) : Bond d M T) ∈ O →
       f z = f (z + coverStep o) := fun z o ho ↦ by
     have h1 := hg _ ho
     simp only [hf, proj_add, proj_coverStep]
@@ -280,7 +277,7 @@ theorem prob_map (φ : Vertex d M T ≃ Vertex d M T) (ψ : Bond d M T ≃ Bond 
 
 /-! ### Translations -/
 
-theorem adj_map_translate (w : Cover d) {O : Finset (Bond d M T)} {y z : Cover d}
+theorem adj_map_translate (w : Point d) {O : Finset (Bond d M T)} {y z : Point d}
     (h : Adj O y z) : Adj (O.map ((Equiv.addRight (proj w)).prodCongr
       (Equiv.refl (Option (Fin d)))).toEmbedding) (y + w) (z + w) := by
   obtain ⟨o, ⟨rfl, h⟩ | ⟨rfl, h⟩⟩ := h
@@ -289,7 +286,7 @@ theorem adj_map_translate (w : Cover d) {O : Finset (Bond d M T)} {y z : Cover d
   · refine ⟨o, .inr ⟨add_right_comm _ _ _, mem_map.2 ⟨_, h, ?_⟩⟩⟩
     exact Prod.ext (proj_add z w).symm rfl
 
-theorem joined_map_translate (w : Cover d) {O : Finset (Bond d M T)} {x y : Cover d}
+theorem joined_map_translate (w : Point d) {O : Finset (Bond d M T)} {x y : Point d}
     (h : Joined O Set.univ x y) : Joined (O.map ((Equiv.addRight (proj w)).prodCongr
       (Equiv.refl (Option (Fin d)))).toEmbedding) Set.univ (x + w) (y + w) := by
   induction h with
@@ -303,7 +300,7 @@ variable (hq : 0 < q) (hα : 0 < α) (hβ : 0 < β) (hτ : 0 < τ)
 include hq hα hβ hτ
 
 /-- The probability of a connection does not change under translations. -/
-theorem prob_joined_le_translate (w x y : Cover d) :
+theorem prob_joined_le_translate (w x y : Point d) :
     prob K q α β τ (fun O : Finset (Bond d M T) ↦ Joined O Set.univ x y) ≤
       prob K q α β τ fun O : Finset (Bond d M T) ↦ Joined O Set.univ (x + w) (y + w) := by
   rw [← prob_map (K := K) (q := q) (α := α) (β := β) (τ := τ) (Equiv.addRight (proj w))
@@ -325,7 +322,7 @@ theorem prob_joined_pow_le (i : Fin d) (k : ℤ) (m : ℕ) :
     rw [pow_zero]
     have h1 : axis i ((0 : ℕ) * k) = 0 := by simp [axis]
     rw [h1]
-    have h2 : (fun O : Finset (Bond d M T) ↦ Joined O Set.univ (0 : Cover d) 0) = fun _ ↦ True :=
+    have h2 : (fun O : Finset (Bond d M T) ↦ Joined O Set.univ (0 : Point d) 0) = fun _ ↦ True :=
       funext fun O ↦ eq_true (.start (Set.mem_univ _))
     rw [h2, prob]
     simp only [ite_true]
@@ -352,7 +349,7 @@ end Bounds
 /-! ### Reflections -/
 
 /-- The reflection of time and of all coordinates but `i`. -/
-def coverFlip (i : Fin d) (z : Cover d) : Cover d := (fun j ↦ if j = i then z.1 j else -z.1 j, -z.2)
+def coverFlip (i : Fin d) (z : Point d) : Point d := (fun j ↦ if j = i then z.1 j else -z.1 j, -z.2)
 
 /-- The reflection of the torus. -/
 def flip (i : Fin d) : Vertex d M T ≃ Vertex d M T where
@@ -424,13 +421,13 @@ theorem ends_bondFlip (i : Fin d) (e : Bond d M T) :
   · simp only [bondFlip, Equiv.coe_fn_mk, h, ite_false, sub_add_cancel, ← sub_eq_add_neg]
     exact pair_comm _ _
 
-theorem proj_coverFlip (i : Fin d) (z : Cover d) :
+theorem proj_coverFlip (i : Fin d) (z : Point d) :
     (proj (coverFlip i z) : Vertex d M T) = flip i (proj z) := by
   refine Prod.ext (funext fun j ↦ ?_) ?_
   · by_cases h : j = i <;> simp [proj, coverFlip, flip, h]
   · simp [proj, coverFlip, flip]
 
-theorem coverFlip_add_coverStep (i : Fin d) (z : Cover d) (o : Option (Fin d)) :
+theorem coverFlip_add_coverStep (i : Fin d) (z : Point d) (o : Option (Fin d)) :
     coverFlip i (z + coverStep o) =
       if o = some i then coverFlip i z + coverStep o else coverFlip i z - coverStep o := by
   rcases o with - | j
@@ -455,9 +452,9 @@ theorem coverFlip_add_coverStep (i : Fin d) (z : Cover d) (o : Option (Fin d)) :
           ring
       · simp [coverFlip, coverStep]
 
-theorem adj_map_flip (i : Fin d) {O : Finset (Bond d M T)} {y z : Cover d} (h : Adj O y z) :
+theorem adj_map_flip (i : Fin d) {O : Finset (Bond d M T)} {y z : Point d} (h : Adj O y z) :
     Adj (O.map (bondFlip i).toEmbedding) (coverFlip i y) (coverFlip i z) := by
-  have key : ∀ (y : Cover d) (o : Option (Fin d)), ((proj y, o) : Bond d M T) ∈ O →
+  have key : ∀ (y : Point d) (o : Option (Fin d)), ((proj y, o) : Bond d M T) ∈ O →
       Adj (O.map (bondFlip i).toEmbedding) (coverFlip i y) (coverFlip i (y + coverStep o)) :=
     fun y o ho ↦ by
       have h1 := mem_map_of_mem (bondFlip i).toEmbedding ho
@@ -474,7 +471,7 @@ theorem adj_map_flip (i : Fin d) {O : Finset (Bond d M T)} {y z : Cover d} (h : 
   obtain ⟨o, ⟨rfl, h⟩ | ⟨rfl, h⟩⟩ := h
   exacts [key y o h, (key z o h).symm]
 
-theorem joined_map_flip (i : Fin d) {O : Finset (Bond d M T)} {x y : Cover d}
+theorem joined_map_flip (i : Fin d) {O : Finset (Bond d M T)} {x y : Point d}
     (h : Joined O Set.univ x y) :
     Joined (O.map (bondFlip i).toEmbedding) Set.univ (coverFlip i x) (coverFlip i y) := by
   induction h with
@@ -489,7 +486,7 @@ include hq hα hβ hτ
 
 /-- **A connection to any point is at most as likely as the root of one along an axis**, to twice
 the coordinate. -/
-theorem prob_joined_sq_le (i : Fin d) (z : Cover d) :
+theorem prob_joined_sq_le (i : Fin d) (z : Point d) :
     prob K q α β τ (fun O : Finset (Bond d M T) ↦ Joined O Set.univ 0 z) ^ 2 ≤
       prob K q α β τ fun O : Finset (Bond d M T) ↦
         Joined O Set.univ 0 (axis i ((2 * (z.1 i).natAbs : ℕ) : ℤ)) := by
@@ -505,7 +502,7 @@ theorem prob_joined_sq_le (i : Fin d) (z : Cover d) :
         fun O : Finset (Bond d M T) ↦ Joined O Set.univ 0 (coverFlip i z)]
       refine prob_mono hq hα hβ hτ fun O h ↦ ?_
       have h3 := joined_map_flip i h
-      have h4 : coverFlip i (0 : Cover d) = 0 := by
+      have h4 : coverFlip i (0 : Point d) = 0 := by
         refine Prod.ext (funext fun j ↦ ?_) ?_ <;> simp [coverFlip]
       rwa [h4] at h3
     refine h2.trans ((prob_joined_le_translate hq hα hβ hτ z _ _).trans (le_of_eq ?_))

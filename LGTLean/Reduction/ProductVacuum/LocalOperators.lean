@@ -6,6 +6,7 @@ Authors: LGTLean contributors
 import LGTLean.Net.MinMaxValue
 import LGTLean.Reduction.ProductVacuum.ConfigAlgebra
 import QICLean.Algebra.Combinatorics.BinaryCharacterSum
+import QICLean.Algebra.Combinatorics.HypercubePhasePotential
 
 /-!
 # Local operators over a product basis with infinitely many states per site
@@ -159,17 +160,13 @@ def IsOddOrder : Prop :=
 
 variable {p r}
 
-private theorem zmod_two_cases (a : ZMod 2) : a = 0 ∨ a = 1 := by
-  revert a
-  decide
-
 omit [Fintype E] [∀ e, DecidableEq (X e)] in
 theorem IsOddOrder.ite_add_ite (hr : IsOddOrder p r) {e e' : E} (hne : e ≠ e') (a : X e)
     (a' : X e') : (if r e' e then p e a * p e' a' else 0) +
       (if r e e' then p e a * p e' a' else 0) = p e a * p e' a' := by
-  rcases zmod_two_cases (p e a) with h | h
+  rcases Hypercube.zmod_two_eq_zero_or_one (p e a) with h | h
   · simp [h]
-  rcases zmod_two_cases (p e' a') with h' | h'
+  rcases Hypercube.zmod_two_eq_zero_or_one (p e' a') with h' | h'
   · simp [h']
   have := hr e e' a a' hne h h'
   by_cases h1 : r e' e <;> simp [h1, this]
@@ -345,11 +342,11 @@ theorem IsSiteOperator.mul_createEnd (hp : ∀ e, p e (o e) = 0) (hr : IsOddOrde
   -- The string of `x`.
   have h2 : q * parity p x = q * (∑ l, if r l e then p l (x l) else 0) +
       q * ∑ l, if r e l then p l (x l) else 0 := by
-    rcases zmod_two_cases q with h | h
+    rcases Hypercube.zmod_two_eq_zero_or_one q with h | h
     · simp [h]
     subst h
     have hodd : ∃ a'', p e a'' = 1 := by
-      rcases zmod_two_cases (p e (y e)) with h0 | h0
+      rcases Hypercube.zmod_two_eq_zero_or_one (p e (y e)) with h0 | h0
       · exact ⟨a, by rw [ha', h0, zero_add]⟩
       · exact ⟨_, h0⟩
     obtain ⟨a'', h''⟩ := hodd

@@ -174,7 +174,7 @@ theorem IsMesonLink.quarkTerm_ofReal_mul (hl : IsMesonLink μ T b ev o u₀ f)
         (x : ℂ) • ∑ p,
           quarkTerm b (hypercubicTorus L D) (hypercubicSquares L D) β t r (.inl p) := by
   have hF := MatterLattice.isFermionMatter_fock_lattice (V := Fin D → ZMod L)
-    (specialUnitaryHom_mem_unitaryGroup (n := Fin N))
+    (specialUnitaryHom_mem (n := Fin N))
   rw [Fintype.sum_sum_type, add_comm, Finset.smul_sum]
   congr 1
   refine Finset.sum_congr rfl fun p _ ↦ ?_
@@ -195,7 +195,7 @@ theorem IsMesonLink.mesonSecondForm_zero (hN : 2 ≤ N) (hT : IsColourBasis T)
       if e = e' then ((mesonShift N D ρ a θ : ℝ) : ℂ) else 0 := by
   have : NeZero N := ⟨by omega⟩
   have : Fact (1 < L) := ⟨by omega⟩
-  have hU := specialUnitaryHom_mem_unitaryGroup (n := Fin N)
+  have hU := specialUnitaryHom_mem (n := Fin N)
   have hsum : ∑ i, quarkTerm b (hypercubicTorus L D) (hypercubicSquares L D)
       (fun p ↦ ((0 : ℝ) : ℂ) * β p) t r i =
         ∑ g, quarkTerm b (hypercubicTorus L D) (hypercubicSquares L D) β t r (.inr g) := by
@@ -420,7 +420,7 @@ theorem exists_meson_flat_band {N : ℕ} (hN : 2 ≤ N)
     (hT : IsColourBasis T) (D : ℕ) [NeZero D] {ρ : ℝ} (hρ : (N + 1 : ℝ) / (4 * N) < ρ)
     (hρ' : ρ < 3 / 2 * fundamentalCasimir (Fin N)) {B : ℝ} (hB : 0 < B) :
     ∃ (κ : Type) (b : Module.Basis κ ℂ (Space (specialUnitaryHom (Fin N)))) (ev : κ → ℝ) (o : κ),
-      IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup T b ev o
+      IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem T b ev o
         (fundamentalCasimir (Fin N)) ∧
       ∃ x₀ K g : ℝ, 0 < x₀ ∧ 0 < K ∧ 0 < g ∧ ∀ {L : ℕ} [NeZero L], 3 ≤ L →
         ∀ (r : (Fin D → ZMod L) ↪ ℕ) {a θ : ℝ} {m : (Fin D → ZMod L) → ℝ}

@@ -74,12 +74,12 @@ theorem column_of_reach {O : Finset (BoxLink n)} {x z : BoxVertex n}
 
 variable (τ m) in
 /-- The links in time over the block `b` during `W` units of time. -/
-def columnLinks (W : ℕ) (b : Block n) : Finset (BoxLink n) :=
+def columnLinks (W : ℕ) (b : BoxVertex n) : Finset (BoxLink n) :=
   univ.filter fun l ↦ l.val.2 = τ ∧ (∀ i, i ≠ τ → (l.val.1 i : ℕ) = b i) ∧
     m * b τ ≤ (l.val.1 τ : ℕ) ∧ (l.val.1 τ : ℕ) < m * (b τ + W)
 
 /-- The number of these links, if the segment is in the box. -/
-theorem le_card_columnLinks {W : ℕ} {b : Block n} (h : m * (b τ + W) ≤ n τ) :
+theorem le_card_columnLinks {W : ℕ} {b : BoxVertex n} (h : m * (b τ + W) ≤ n τ) :
     m * W ≤ (columnLinks (n := n) τ m W b).card := by
   have h1 : ∀ k ∈ range (m * W), m * b τ + k < n τ := fun k hk ↦ by
     have := mem_range.1 hk
@@ -197,7 +197,7 @@ theorem one_sub_tanh_le (y : ℝ) : 1 - Real.tanh y ≤ Real.exp (-y) := by
   exact div_le_self (Real.exp_pos _).le (Real.one_le_cosh _)
 
 /-- The links in time over a block during `W` units of time are rarely all open. -/
-theorem prod_columnLinks_le (hm : 0 < m) {J q : ℝ} (hJ : 0 < J) {W : ℕ} {b : Block n}
+theorem prod_columnLinks_le (hm : 0 < m) {J q : ℝ} (hJ : 0 < J) {W : ℕ} {b : BoxVertex n}
     (h : m * (b τ + W) ≤ n τ) :
     ∏ l ∈ columnLinks (n := n) τ m W b, linkProb τ (Real.tanh (1 / m * J)) q l ≤
       Real.exp (-(J * W)) := by
@@ -244,7 +244,7 @@ theorem sum_isLong_le (hm : 0 < m) {J s κ q : ℝ} (hJ : 0 < J) (hs : 0 ≤ s) 
   set B := D.image (linkBlock τ m) with hB
   set A₁ : BoxLink n → Finset (BoxLink n) → Prop := fun ℓ O ↦ ℓ ∈ O ∧ ∃ z ∈ {z | w / 2 ≤
     dist (vertexPos τ m (linkSrc ℓ)) (vertexPos τ m z)}, Reach linkEnds O (linkEnds ℓ) z with hA₁
-  set A₂ : Block n → Finset (BoxLink n) → Prop := fun b O ↦
+  set A₂ : BoxVertex n → Finset (BoxLink n) → Prop := fun b O ↦
     m * (b τ + W) ≤ n τ ∧ columnLinks τ m W b ⊆ O with hA₂
   -- the union bound
   have h1 : ∑ O ∈ D.powerset with ∃ v, IsLong τ m w (cluster linkEnds O {v}), f O ≤

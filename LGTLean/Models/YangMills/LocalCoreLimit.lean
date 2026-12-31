@@ -198,7 +198,7 @@ theorem IsLinkBasis.tendsto_inner_localVector (X Y : localOperators d κ) :
   have hX := (configNet (IntLink d) κ).mono (Finset.subset_union_left (s₂ := B')) hB
   have hY := (configNet (IntLink d) κ).mono (Finset.subset_union_right (s₁ := B)) hB'
   have h1 := hb.tendsto_vacuumState hs h hlen hcard hΩ hbox
-    (LocalNet.region_le_quasiLocal _ _ (mul_mem (star_mem_configNet hX) hY))
+    (LocalNet.region_le_quasiLocal _ _ (mul_mem (star_mem_configNet_region hX) hY))
   exact h1.congr' ((eventually_forall_mem_range h hbox (B ∪ B')).mono fun i hi ↦
     (inner_localVector hi.2 hX hY).symm)
 

@@ -33,7 +33,7 @@ variable {N : ℕ} [MeasurableSpace (specialUnitaryGroup (Fin N) ℂ)]
   [IsProbabilityMeasure μ] [μ.IsMulLeftInvariant] {ι' : Type*} [Fintype ι']
   {T : ι' → lieAlgebra (specialUnitaryHom (Fin N))} {κ : Type*}
   {b : Module.Basis κ ℂ (Space (specialUnitaryHom (Fin N)))} {ev : κ → ℝ} {o : κ} {c : ℝ}
-  {hb : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup T b ev o c}
+  {hb : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem T b ev o c}
   {L D : ℕ} [NeZero L]
 
 variable {ε a θ K g : ℝ} {m : ℕ}
@@ -50,7 +50,7 @@ theorem IsLinkBasis.IsOrientedBand.minimum_of_isLeast
     (hleast : IsLeast (Set.range (orientedShifts N a β)) (M - a * ε)) :
     ∃ k, k ≠ 0 ∧ (∀ j, j ≠ 0 → E k ≤ E j) ∧
       |E k - E 0 - M| ≤
-        K * (θ ^ 3 / a ^ 2) * plaquetteSum D (Fintype.card (Directions D × Bool)) := by
+        K * (θ ^ 3 / a ^ 2) * plaquetteSum D (Fintype.card (Plane D × Bool)) := by
   obtain ⟨Ψ', τ, hΨ', hs, he, hτ⟩ := h.matching hL hK hθ
   have hr : Set.range τ = Set.range (fun j : Fin m ↦ E j.succ) :=
     range_energy_eq_of_span_eq
@@ -95,7 +95,7 @@ theorem IsLinkBasis.IsOrientedBand.minimum {x : ℝ}
     (hK : 0 < K) (hθ : 0 < θ) :
     ∃ k, k ≠ 0 ∧ (∀ j, j ≠ 0 → E k ≤ E j) ∧
       |E k - E 0 - massSecond N D a x| ≤
-        K * (θ ^ 3 / a ^ 2) * plaquetteSum D (Fintype.card (Directions D × Bool)) := by
+        K * (θ ^ 3 / a ^ 2) * plaquetteSum D (Fintype.card (Plane D × Bool)) := by
   refine h.minimum_of_isLeast hL hK hθ ?_
   rw [orientedShifts_eq hN, massSecond, add_sub_cancel_left]
   exact isLeast_glueballShifts hN hD (by omega) ha x
@@ -117,7 +117,7 @@ theorem exists_glueball_gap_torus {N : ℕ} (hN : 4 ≤ N)
     {T : κ → lieAlgebra (specialUnitaryHom (Fin N))} (hT : IsColourBasis T) {D : ℕ} (hD : 2 ≤ D) :
     ∃ (b : Module.Basis (Σ J, d J × d J) ℂ (Space (specialUnitaryHom (Fin N)))) (C : ι → ℝ)
       (o : Σ J, d J × d J) (hb : IsLinkBasis μ continuous_specialUnitaryHom
-        specialUnitaryHom_mem_unitaryGroup T b (fun k ↦ C k.1) o (fundamentalCasimir (Fin N))),
+        specialUnitaryHom_mem T b (fun k ↦ C k.1) o (fundamentalCasimir (Fin N))),
       IsIrrepBasis R b ∧ ∃ x₀ K K' g : ℝ, 0 < x₀ ∧ 0 < K ∧ 0 < K' ∧ 0 < g ∧
         g ≤ fundamentalCasimir (Fin N) / 2 ∧
       ∀ {L : ℕ} [NeZero L] {a x : ℝ} {m : ℕ},
@@ -140,11 +140,11 @@ theorem exists_glueball_gap_torus {N : ℕ} (hN : 4 ≤ N)
   have : NeZero N := ⟨by omega⟩
   have : Nontrivial (Fin N) := Fin.nontrivial_iff_two_le.2 (by omega)
   obtain ⟨b, C, l, o, hR, hb, hl⟩ := exists_isLinkBasis_irrep μ continuous_specialUnitaryHom
-    specialUnitaryHom_mem_unitaryGroup specialUnitaryHom_injective R hT
+    specialUnitaryHom_mem specialUnitaryHom_injective R hT
       (hasLinkGap_specialUnitary hT)
   obtain ⟨x₀, K, g, hx, hK, hg, hg', H⟩ := exists_isOrientedBand (by omega) hT hR hb hl D
-  have hsum := one_le_plaquetteSum D (Fintype.card (Directions D × Bool))
-  refine ⟨b, C, o, hb, hR, x₀, K, K * plaquetteSum D (Fintype.card (Directions D × Bool)),
+  have hsum := one_le_plaquetteSum D (Fintype.card (Plane D × Bool))
+  refine ⟨b, C, o, hb, hR, x₀, K, K * plaquetteSum D (Fintype.card (Plane D × Bool)),
     g, by positivity, hK, by positivity, hg, hg', ?_⟩
   intro L _ a x m hL ha hx' hxa hm
   have hβ : ‖-(x : ℂ)‖ ≤ |x| := by simp

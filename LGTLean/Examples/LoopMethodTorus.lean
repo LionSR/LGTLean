@@ -6,6 +6,7 @@ Authors: LGTLean contributors
 import LGTLean.Examples.LoopMethodSeries
 import LGTLean.Gauge.Lattices.SquareTorus
 import Mathlib.Data.ZMod.Basic
+import LGTLean.Gauge.Lattices.SquareTorusHeight
 
 /-!
 # The loop method on the square torus
@@ -93,12 +94,6 @@ theorem move_step_eq_iff (hL : 4 < L) (v : ZMod L × ZMod L)
       step i.1 + step i.2 = step j.1 + step j.2 :=
   move_injective_of_small hL v (by revert i j; decide) (by revert i j; decide)
 
-theorem flow_squarePlaquette (v : ZMod L × ZMod L) :
-    (squarePlaquette v).flow = Pi.single (v, false) 1 + Pi.single ((v.1 + 1, v.2), true) 1 -
-      Pi.single ((v.1, v.2 + 1), false) 1 - Pi.single (v, true) 1 := by
-  simp [squarePlaquette, Lattice.Path.flow]
-  abel
-
 /-- The displacement of the lower left corner of a plaquette from one of its vertices, along one
 axis: `true` if the vertex is at the left (lower) end. -/
 def corner : Bool → ℤ
@@ -122,22 +117,22 @@ theorem sum_walks {A : Type*} [AddCommGroup A] (v : ZMod L × ZMod L)
     rcases d with ⟨_ | _, _ | _⟩ <;> simp [twoStepFlux, stepFlux, step, move]
   have hpp : twoStepFlux v ((false, true), true, true) - twoStepFlux v ((true, true), false, true) =
       (squarePlaquette (move v (0, 0))).flow := by
-    rw [flow_squarePlaquette]
+    rw [SquareTorus.flow_squarePlaquette]
     simp [twoStepFlux, stepFlux, step, move]; abel
   have hmp : twoStepFlux v ((false, false), true, true) -
       twoStepFlux v ((true, true), false, false) =
       -(squarePlaquette (move v (-1, 0))).flow := by
-    rw [flow_squarePlaquette]
+    rw [SquareTorus.flow_squarePlaquette]
     simp [twoStepFlux, stepFlux, step, move]; abel
   have hpm : twoStepFlux v ((false, true), true, false) -
       twoStepFlux v ((true, false), false, true) =
       -(squarePlaquette (move v (0, -1))).flow := by
-    rw [flow_squarePlaquette]
+    rw [SquareTorus.flow_squarePlaquette]
     simp [twoStepFlux, stepFlux, step, move]; abel
   have hmm : twoStepFlux v ((false, false), true, false) -
       twoStepFlux v ((true, false), false, false) =
       (squarePlaquette (move v (-1, -1))).flow := by
-    rw [flow_squarePlaquette]
+    rw [SquareTorus.flow_squarePlaquette]
     simp [twoStepFlux, stepFlux, step, move]; abel
   have h1 := hback (false, true)
   have h2 := hback (false, false)
@@ -422,7 +417,7 @@ omit [NeZero L] h4 in
 theorem _root_.LGT.squarePlaquette_flow_apply_self (h1 : 1 < L) (v : ZMod L × ZMod L) :
     (squarePlaquette v).flow (v, false) = 1 := by
   have : Fact (1 < L) := ⟨h1⟩
-  rw [flow_squarePlaquette]
+  rw [SquareTorus.flow_squarePlaquette]
   simp [Prod.ext_iff]
 
 variable {l ε μ : ℂ} {P K : Module.End ℂ M} {x : M}

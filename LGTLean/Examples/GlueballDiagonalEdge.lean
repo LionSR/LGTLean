@@ -21,7 +21,7 @@ noncomputable section
 namespace LGT.YangMills
 
 variable {D : ℕ} {a β g δ η : ℝ} {σ : Set ℂ}
-  {M : (Fin D → ℂ) → Matrix (Directions D × Bool) (Directions D × Bool) ℂ}
+  {M : (Fin D → ℂ) → Matrix (Plane D × Bool) (Plane D × Bool) ℂ}
   {E : (Fin D → ℝ) → ℝ} {F : PairMode → ℝ → ℝ}
 
 namespace IsDiagonalThree

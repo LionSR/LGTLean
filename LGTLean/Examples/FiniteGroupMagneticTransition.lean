@@ -61,7 +61,7 @@ def IsTorusEnergies (L d : ℕ) [NeZero L] (D : G →* Matrix n n ℂ) (w : G �
       (⨂[ℂ] _ : (Fin d → ZMod L) × Fin d, (G →₀ ℂ))) (ω : J → ℝ) : Prop :=
   IsFixedEigenbasis (groupBasis (noMatterBasis _)) (gaugeHom (hypercubicTorus L d) (noMatter _ D))
     (ksHamiltonian (hypercubicTorus L d) (noMatter _ D) (ClassHeat.laplace w) a β
-      (QuantumDouble.hypercubicPlaquettes L d)) φ ω
+      (hypercubicSquares L d)) φ ω
 
 /-- The energies `ω` of an orthonormal basis `φ` of the gauge-invariant states on `(ℤ/L)^d` with a
 static charge `D` at `x` and the conjugate one at `y`, of eigenvectors of
@@ -73,7 +73,7 @@ def IsTorusPairEnergies (L d : ℕ) [NeZero L] (D : G →* Matrix n n ℂ) (w : 
   IsFixedEigenbasis (groupBasis fun v ↦ Pi.basisFun ℂ ((pairColour x y v).Index n))
     (gaugeHom (hypercubicTorus L d) (quarkPair D x y))
     (ksHamiltonian (hypercubicTorus L d) (quarkPair D x y) (ClassHeat.laplace w) a β
-      (QuantumDouble.hypercubicPlaquettes L d)) φ ω
+      (hypercubicSquares L d)) φ ω
 
 /-- **A string tension that does not depend on the temperature.** There are positive `σ`, `x₀`, `y₀`
 and `c ≥ 0` such that for `a > 0`, `|β| ≤ x₀ a`, on `(ℤ/L)^d` for every `L ≥ 2`, and `x ≠ y`:
@@ -124,7 +124,7 @@ theorem exists_magnetic_confinement [Nonempty n] (hw : ClassHeat.IsLaplaceWeight
   refine ⟨C, ε₀ / y₀, y₀, hC, by positivity, hy₀, fun {a β} ha hβa τ m hτ0 hτ L _ hL {x y} hxy
     {J₀ J} _ _ {φ₀ φ ω₀ ω} h₀ hφ ↦ ?_⟩
   have : Fact (1 < L) := ⟨hL⟩
-  obtain ⟨l⟩ := QuantumDouble.hypercubicTorus_connected (L := L) x y
+  obtain ⟨l⟩ := hypercubicTorus_connected (L := L) x y
   obtain ⟨h1, h2⟩ := h (Λ := hypercubicTorus L d) (plaq := hypercubicSquares L d) (fun v ↦ by
       refine le_trans ?_ (Nat.le_add_left (2 * d) (12 * d ^ 2))
       convert card_filter_incident_hypercubicTorus_le v using 4 <;> exact eq_comm)

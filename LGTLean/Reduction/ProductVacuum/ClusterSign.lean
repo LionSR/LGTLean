@@ -7,6 +7,7 @@ import LGTLean.Gauge.CrossingSign
 import LGTLean.Net.PolymerSums
 import LGTLean.Reduction.ProductVacuum.CreationAlgebra
 import LGTLean.Reduction.ProductVacuum.LocalOperators
+import QICLean.Algebra.Combinatorics.HypercubePhasePotential
 
 /-!
 # Parities on the bonds of a cluster, and the sign between clusters
@@ -180,7 +181,7 @@ theorem isOddOrder_lt : IsOddOrder p (· < ·) := fun _ _ _ _ h _ _ ↦
   ⟨fun h1 ↦ h1.asymm, fun h1 ↦ lt_of_le_of_ne (not_lt.1 h1) h⟩
 
 theorem paritySign_eq_sign (a : ZMod 2) : paritySign a = sign a := by
-  rcases eq_zero_or_one a with rfl | rfl
+  rcases Hypercube.zmod_two_eq_zero_or_one a with rfl | rfl
   · simp [sign]
   · simp [sign, ZMod.val_one]
 

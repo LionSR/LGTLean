@@ -94,7 +94,7 @@ theorem energy_cut_le (𝓗 : HopData X K) {ψ : ℓ²(X, ℂ)} {E : ℝ}
         have h8 := mul_le_mul_of_nonneg_right (𝓗.norm_coeff_le k x) (norm_nonneg (ψ (𝓗.perm k x)))
         have h9 := mul_le_mul_of_nonneg_left h8 (norm_nonneg (ψ x))
         nlinarith [mul_nonneg (hb k) (sq_nonneg (‖ψ x‖ - ‖ψ (𝓗.perm k x)‖))]
-    · rw [tsum_mul_left, hs.tsum_add hs', (𝓗.perm k).tsum_eq a, norm_sq_cut]
+    · rw [tsum_mul_left, hs.tsum_add hs', (𝓗.perm k).tsum_eq a, norm_cut_sq]
       ring
   rw [h2, h3] at h1
   have h5 : -∑ k, (∑' x, (((G x - G (𝓗.perm k x)) ^ 2 : ℝ) : ℂ) *
