@@ -30,10 +30,10 @@ variable (Q : LoopChain) (s : Bool) (n t : ℕ)
 def signedKet (i : ℕ) := exchange s (alt ℂ (Q.state n t) i)
 
 private theorem parity {i j : ℕ} (hi : i ≤ n) (hj : j ≤ n) :
-    (-1 : ℂ) ^ (i + j) = (-1 : ℂ) ^ (position s n i + position s n j) := by
+    (-1 : ℂ) ^ (i + j) = (-1 : ℂ) ^ (revIndex s n i + revIndex s n j) := by
   cases s
   · rfl
-  simp only [position,ite_true]
+  simp only [revIndex,ite_true]
   apply mul_right_cancel₀ (show (-1 : ℂ) ^ (i + j) ≠ 0 by simp)
   rw [← pow_add,← pow_add,show n - i + (n - j) + (i + j) = n + n by omega,
     ← two_mul,← two_mul,pow_mul,pow_mul]
@@ -45,8 +45,8 @@ theorem signedKet_pos {i j : ℕ} (hi : i ≤ n) (hj : j ≤ n) :
     ← mul_assoc, ← pow_add,Q.exchange_state _ _ _ hi,Q.exchange_state _ _ _ hj]
   rw [Nat.add_comm j i,parity s n hi hj]
   exact chainKet_gram_sign _ _ _ _ _ (Q.orient s).zero_prod
-    (by rw [(Q.orient s).length_eq]; exact position_le _ hi)
-    (by rw [(Q.orient s).length_eq]; exact position_le _ hj)
+    (by rw [(Q.orient s).length_eq]; exact revIndex_le _ hi)
+    (by rw [(Q.orient s).length_eq]; exact revIndex_le _ hj)
 
 theorem ground_sum :
     Q.ground s n t = ∑ j : Fin (n + 1),

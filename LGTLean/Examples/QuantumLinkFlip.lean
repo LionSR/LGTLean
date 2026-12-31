@@ -34,10 +34,6 @@ open ManyBody
 
 variable {V E : Type*}
 
-/-- The electric flux of a link in units above its lower value: `0` or `1`. -/
-def flux (x : E → Bool) (e : E) : ℤ :=
-  if x e then 1 else 0
-
 /-- **The flip of a flow** `c`, such as the boundary of a plaquette: the links with `c e ≠ 0` are
 reversed. This is possible if they all point along `c` or all against it. -/
 def ringFlip [DecidableEq E] (c : E → ℤ) (hc : ∀ e, c e = 0 ∨ c e = 1 ∨ c e = -1) :
@@ -56,17 +52,20 @@ variable [DecidableEq V] [DecidableEq E] [Fintype E] (Λ : Lattice V E)
 /-- **A flip of a closed flow preserves the static charges.** -/
 theorem divergence_flux_flip {c : E → ℤ} (hc : ∀ e, c e = 0 ∨ c e = 1 ∨ c e = -1)
     (hdiv : ∀ v, Λ.divergence c v = 0) {x : E → Bool} (hx : (ringFlip c hc).Flippable x) (v : V) :
-    Λ.divergence (flux ((ringFlip c hc).flip x)) v = Λ.divergence (flux x) v := by
+    Λ.divergence (FluxMatter.occNum ((ringFlip c hc).flip x)) v
+        = Λ.divergence (FluxMatter.occNum x) v := by
   rcases hx with h | h
-  · have h1 : flux x = flux ((ringFlip c hc).flip x) + c := funext fun e ↦ by
+  · have h1 : FluxMatter.occNum x = FluxMatter.occNum ((ringFlip c hc).flip x) + c :=
+      funext fun e ↦ by
       have h2 := h e
       clear h
-      rcases hc e with h3 | h3 | h3 <;> simp_all [flux, ringFlip]
+      rcases hc e with h3 | h3 | h3 <;> simp_all [FluxMatter.occNum, ringFlip]
     rw [h1, Lattice.divergence_add, hdiv, add_zero]
-  · have h1 : flux ((ringFlip c hc).flip x) = flux x + c := funext fun e ↦ by
+  · have h1 : FluxMatter.occNum ((ringFlip c hc).flip x) = FluxMatter.occNum x + c :=
+      funext fun e ↦ by
       have h2 := h e
       clear h
-      rcases hc e with h3 | h3 | h3 <;> simp_all [flux, ringFlip]
+      rcases hc e with h3 | h3 | h3 <;> simp_all [FluxMatter.occNum, ringFlip]
     rw [h1, Lattice.divergence_add, hdiv, add_zero]
 
 /-- **At least one ground state for every distribution of static charges** at `λ = 1`, for any
@@ -74,7 +73,7 @@ family of closed flows on any finite lattice and any positive weights. -/
 theorem card_charges_le_finrank {P : Type*} [Fintype P] {c : P → E → ℤ}
     (hc : ∀ p e, c p e = 0 ∨ c p e = 1 ∨ c p e = -1) (hdiv : ∀ p v, Λ.divergence (c p) v = 0)
     {w : P → ℝ} (hw : ∀ p, 0 < w p) :
-    Nat.card (Set.range fun x : E → Bool ↦ Λ.divergence (flux x)) ≤ Module.finrank ℂ
+    Nat.card (Set.range fun x : E → Bool ↦ Λ.divergence (FluxMatter.occNum x)) ≤ Module.finrank ℂ
       (LinearMap.ker (Matrix.mulVecLin
         (PartialFlip.hamiltonian (fun p ↦ ringFlip (c p) (hc p)) w 1))) :=
   PartialFlip.card_range_le_finrank _ hw _ fun _ _ ⟨p, hx, hy⟩ ↦

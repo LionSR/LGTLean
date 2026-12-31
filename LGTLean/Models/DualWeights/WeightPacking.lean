@@ -22,47 +22,47 @@ namespace LGT.DualWeights
 variable {N d L : ℕ}
 
 /-- Translate a link. -/
-def moveLink (x : Site d L) : Equiv.Perm (Link d L) :=
+def moveLink (x : TorusSite d L) : Equiv.Perm (Link d L) :=
   (Equiv.addLeft x).prodCongr (Equiv.refl _)
 
 /-- Translate an oriented plaquette. -/
-def moveFace (x : Site d L) : Equiv.Perm (Oriented d L) :=
+def moveFace (x : TorusSite d L) : Equiv.Perm (Oriented d L) :=
   ((Equiv.addLeft x).prodCongr (Equiv.refl _)).prodCongr (Equiv.refl _)
 
 /-- Translate a set of links. -/
-def moveSet (x : Site d L) (E : Finset (Link d L)) := E.map (moveLink x).toEmbedding
+def moveSet (x : TorusSite d L) (E : Finset (Link d L)) := E.map (moveLink x).toEmbedding
 
 /-- Translate an occupation. -/
-def moveOccupation (x : Site d L) (m : Occupations d L) : Occupations d L :=
+def moveOccupation (x : TorusSite d L) (m : Occupations d L) : Occupations d L :=
   m ∘ (moveFace x).symm
 
-theorem moveOccupation_apply (x : Site d L) (m : Occupations d L) (q : Oriented d L) :
+theorem moveOccupation_apply (x : TorusSite d L) (m : Occupations d L) (q : Oriented d L) :
     moveOccupation x m (moveFace x q) = m q := by simp [moveOccupation]
 
-theorem side_moveFace (x : Site d L) (q : Oriented d L) (k : Fin 4) :
+theorem side_moveFace (x : TorusSite d L) (q : Oriented d L) (k : Fin 4) :
     side (moveFace x q).1 k = moveLink x (side q.1 k) := by
   fin_cases k <;> simp [side, moveFace, moveLink, add_assoc]
 
-theorem mem_moveSet (x : Site d L) (E : Finset (Link d L)) (e : Link d L) :
+theorem mem_moveSet (x : TorusSite d L) (E : Finset (Link d L)) (e : Link d L) :
     moveLink x e ∈ moveSet x E ↔ e ∈ E := by simp [moveSet]
 
 variable [NeZero L]
 
-theorem occupiedLinks_move (x : Site d L) (m : Occupations d L) :
+theorem occupiedLinks_move (x : TorusSite d L) (m : Occupations d L) :
     occupiedLinks (moveOccupation x m) = moveSet x (occupiedLinks m) := by
   ext e
   obtain ⟨e, rfl⟩ := (moveLink x).surjective e
   rw [mem_moveSet, mem_occupiedLinks, mem_occupiedLinks, ← (moveFace x).exists_congr_right]
   simp only [side_moveFace, moveOccupation_apply, Equiv.apply_eq_iff_eq]
 
-theorem forward_move (x : Site d L) (m : Occupations d L) (e : Link d L) :
+theorem forward_move (x : TorusSite d L) (m : Occupations d L) (e : Link d L) :
     Fintype.card (Forward (facesOf (moveOccupation x m)) (moveLink x e)) =
       Fintype.card (Forward (facesOf m) e) := by
   rw [card_forward_eq_sum, card_forward_eq_sum, ← Equiv.sum_comp (moveFace x)]
   have hb (q : Oriented d L) : (moveFace x q).2 = q.2 := rfl
   simp only [moveOccupation_apply, hb, side_moveFace, Equiv.apply_eq_iff_eq]
 
-theorem activity_move (N : ℕ) (t : ℝ) (x : Site d L) (m : Occupations d L)
+theorem activity_move (N : ℕ) (t : ℝ) (x : TorusSite d L) (m : Occupations d L)
     (R : Finset (Link d L)) :
     activity N t (moveSet x R) (moveOccupation x m) = activity N t R m := by
   have hc : taylor t (moveOccupation x m) = taylor t m := by
@@ -90,21 +90,21 @@ theorem activity_move (N : ℕ) (t : ℝ) (x : Site d L) (m : Occupations d L)
 
 /-- A maximal packing covers the sites by the difference set of the footprint. -/
 theorem exists_packing (E : Finset (Link d L)) {K : ℕ} (hK : 0 < K) (hE : #E ≤ K) :
-    ∃ s : Finset (Site d L), (s : Set (Site d L)).PairwiseDisjoint (fun x ↦ moveSet x E) ∧
+    ∃ s : Finset (TorusSite d L), (s : Set (TorusSite d L)).PairwiseDisjoint (fun x ↦ moveSet x E) ∧
       L ^ d ≤ #s * K ^ 2 := by
   classical
-  have hu : #(univ : Finset (Site d L)) = L ^ d := by
+  have hu : #(univ : Finset (TorusSite d L)) = L ^ d := by
     rw [card_univ, Fintype.card_fun, ZMod.card, Fintype.card_fin]
   by_cases he : E.Nonempty
-  · let packs := (univ : Finset (Site d L)).powerset.filter fun s : Finset (Site d L) ↦
-      (s : Set (Site d L)).PairwiseDisjoint (fun x ↦ moveSet x E)
-    have hp (s : Finset (Site d L)) : s ∈ packs ↔
-        (s : Set (Site d L)).PairwiseDisjoint (fun x ↦ moveSet x E) := by simp [packs]
+  · let packs := (univ : Finset (TorusSite d L)).powerset.filter fun s : Finset (TorusSite d L) ↦
+      (s : Set (TorusSite d L)).PairwiseDisjoint (fun x ↦ moveSet x E)
+    have hp (s : Finset (TorusSite d L)) : s ∈ packs ↔
+        (s : Set (TorusSite d L)).PairwiseDisjoint (fun x ↦ moveSet x E) := by simp [packs]
     obtain ⟨s, hs, hmax⟩ := exists_max_image packs card
       ⟨∅, (hp _).mpr (by simp)⟩
     have hd := (hp _).mp hs
-    let D (y : Site d L) := (E ×ˢ E).image fun a ↦ y + a.1.1 - a.2.1
-    have hcov : (univ : Finset (Site d L)) ⊆ s.biUnion D := by
+    let D (y : TorusSite d L) := (E ×ˢ E).image fun a ↦ y + a.1.1 - a.2.1
+    have hcov : (univ : Finset (TorusSite d L)) ⊆ s.biUnion D := by
       intro x _
       by_contra h
       have hxs : x ∉ s := by
@@ -150,9 +150,9 @@ theorem sign_test_translates {B : Occupations d L → Type*} [∀ n, Fintype (B 
     (hR : R ⊆ occupiedLinks m) (hk : #(occupiedLinks m) ≤ K)
     (hm : activity N t R m = -(a : ℂ))
     (hA : ∀ i n, A.factor (moveOccupation i m + n) = A.factor n)
-    (w : ∀ n, B n → ℂ) (P : Site d L → ∀ n, B n → Prop)
+    (w : ∀ n, B n → ℂ) (P : TorusSite d L → ∀ n, B n → Prop)
     (hs : Summable fun n ↦ ∑ r, ‖(taylor t n : ℂ) * (A.factor n * w n r)‖)
-    (hw : ∀ T : Finset (Site d L), ∀ n,
+    (hw : ∀ T : Finset (TorusSite d L), ∀ n,
       (∀ i ∈ T, Prescribed (incident (occupiedLinks (moveOccupation i m))) (moveOccupation i m) n) →
       (∑ r, if ∀ i ∈ T, P i n r then w n r else 0) =
         splitWeight N (T.biUnion fun i ↦ moveSet i R) n) :

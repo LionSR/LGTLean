@@ -46,7 +46,7 @@ variable (μ : Fin 2)
 theorem transverse_ne : μ ≠ μ + 1 := by revert μ; decide
 
 theorem norm_signR_complex (g : ℤ₂) : ‖(sgn g : ℂ)‖ = 1 := by
-  rcases signR_eq g with h | h <;> simp [h]
+  rcases GroupElement.sgn_eq g with h | h <;> simp [h]
 
 omit [NeZero L] in
 theorem squareSpinMean_apply (n : ℕ) (x : 𝒮) :
@@ -158,6 +158,6 @@ theorem blockSecondMoment_one (ψ : 𝒮 → ℝ) (hψ : ∑ x, ψ x ^ 2 = 1) :
   refine Eq.trans (sum_congr rfl fun x _ ↦ ?_) hψ
   simp only [average, Nat.cast_one,one_pow,inv_one,range_one,sum_singleton,Function.comp_apply,
     one_mul]
-  rcases signR_eq (x (shift 0 0 0)) with h | h <;> simp [h]
+  rcases GroupElement.sgn_eq (x (shift 0 0 0)) with h | h <;> simp [h]
 
 end LGT.Ising

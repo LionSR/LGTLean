@@ -46,7 +46,7 @@ theorem IsFlip.divergence_eq [Fintype ι] {u : ι → V} {e e' : Orientation V �
   have n2 : r + u i ≠ r := fun h ↦ by
     rw [h, h4] at h2
     cases t <;> simp at h2
-  have key (s : V) (k : ι) : sign (e' s k) = sign (e s k) - 2 * sign t *
+  have key (s : V) (k : ι) : intSign (e' s k) = intSign (e s k) - 2 * intSign t *
       ((if s = r ∧ k = i then 1 else 0) + (if s = r + u i ∧ k = j then 1 else 0) -
         (if s = r + u j ∧ k = i then 1 else 0) - if s = r ∧ k = j then 1 else 0) := by
     rw [h']
@@ -76,7 +76,7 @@ theorem IsFlip.divergence_eq [Fintype ι] {u : ι → V} {e e' : Orientation V �
       if s = p + u l then 1 else 0 := by
     rw [sum_eq_single l (fun k _ hk ↦ by simp [hk]) (by simp)]
     simp [sub_eq_iff_eq_add]
-  have e1 : divergence u e' s - divergence u e s = -2 * sign t *
+  have e1 : divergence u e' s - divergence u e s = -2 * intSign t *
       ((∑ k, (if s = r ∧ k = i then (1 : ℤ) else 0)) +
         (∑ k, if s = r + u i ∧ k = j then (1 : ℤ) else 0) -
         (∑ k, if s = r + u j ∧ k = i then (1 : ℤ) else 0) -
@@ -113,7 +113,7 @@ theorem parity_mul_parity [NeZero a] [NeZero b] (r : Site a b) :
     parity r.1 * parity r.2 = DimerLoop.sgn a b r.1 r.2 := by
   have h : (ZMod.cast r.1 : ZMod 2) + ZMod.cast r.2 = ((r.1.val + r.2.val : ℕ) : ZMod 2) := by
     rw [Nat.cast_add, ZMod.natCast_val, ZMod.natCast_val]
-  rw [parity, parity, ← pow_add, DimerLoop.sgn, DimerLoop.parity, h]
+  rw [parity, parity, ← pow_add, DimerLoop.sgn, checkerboard, h]
   rcases Nat.even_or_odd (r.1.val + r.2.val) with h1 | h1
   · rw [h1.neg_one_pow, ite_eq_left ((ZMod.natCast_eq_zero_iff_even).2 h1)]
   · rw [h1.neg_one_pow, ite_eq_right]
@@ -125,7 +125,7 @@ def dir (t : Bool) : Fin 2 := if t then 0 else 1
 
 /-- The dimers of an orientation: the links that point towards the positive charges. -/
 def dimers (e : Orientation (Site a b) (Fin 2)) : DimerLoop.Link a b → ℤ :=
-  fun l ↦ if sign (e (l.1, l.2.1) (dir l.2.2)) = DimerLoop.sgn a b l.1 l.2.1 then 0 else 1
+  fun l ↦ if intSign (e (l.1, l.2.1) (dir l.2.2)) = DimerLoop.sgn a b l.1 l.2.1 then 0 else 1
 
 theorem sgn_eq_or (x : ZMod a) (y : ZMod b) :
     DimerLoop.sgn a b x y = 1 ∨ DimerLoop.sgn a b x y = -1 := by
@@ -133,9 +133,9 @@ theorem sgn_eq_or (x : ZMod a) (y : ZMod b) :
   split_ifs <;> simp
 
 theorem two_mul_dimers (e : Orientation (Site a b) (Fin 2)) (x : ZMod a) (y : ZMod b) (t : Bool) :
-    2 * dimers e (x, y, t) = 1 - DimerLoop.sgn a b x y * sign (e (x, y) (dir t)) := by
+    2 * dimers e (x, y, t) = 1 - DimerLoop.sgn a b x y * intSign (e (x, y) (dir t)) := by
   unfold dimers
-  rcases sgn_eq_or x y with h | h <;> rw [h] <;> cases e (x, y) (dir t) <;> simp [sign]
+  rcases sgn_eq_or x y with h | h <;> rw [h] <;> cases e (x, y) (dir t) <;> simp [intSign]
 
 theorem dimers_injective : Function.Injective (dimers (a := a) (b := b)) := by
   intro e e' h
@@ -144,7 +144,7 @@ theorem dimers_injective : Function.Injective (dimers (a := a) (b := b)) := by
   have h1 := two_mul_dimers e x y t
   rw [h, two_mul_dimers] at h1
   rcases sgn_eq_or x y with h2 | h2 <;> rw [h2] at h1 <;>
-    cases h3 : e (x, y) (dir t) <;> cases h4 : e' (x, y) (dir t) <;> simp_all [sign]
+    cases h3 : e (x, y) (dir t) <;> cases h4 : e' (x, y) (dir t) <;> simp_all [intSign]
 
 section Even
 
@@ -157,8 +157,8 @@ theorem isConfig_dimers_iff (e : Orientation (Site a b) (Fin 2)) :
   have key (x : ZMod a) (y : ZMod b) : 2 * (dimers e (x, y, true) + dimers e (x - 1, y, true) +
       dimers e (x, y, false) + dimers e (x, y - 1, false)) =
         4 - DimerLoop.sgn a b x y * divergence (step a b) e (x, y) := by
-    have e1 : divergence (step a b) e (x, y) = sign (e (x, y) 0) - sign (e (x - 1, y) 0) +
-        (sign (e (x, y) 1) - sign (e (x, y - 1) 1)) := by
+    have e1 : divergence (step a b) e (x, y) = intSign (e (x, y) 0) - intSign (e (x - 1, y) 0) +
+        (intSign (e (x, y) 1) - intSign (e (x, y - 1) 1)) := by
       simp only [divergence, step, Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one,
         Prod.mk_sub_mk, sub_zero]
     have h1 := two_mul_dimers e x y true
@@ -200,7 +200,7 @@ theorem exists_dimers_eq {m : DimerLoop.Link a b → ℤ} (h : DimerLoop.IsConfi
   unfold dimers
   simp only [e1]
   rcases h1 (x, y, t) with h2 | h2 <;> rcases sgn_eq_or x y with h3 | h3 <;>
-    simp [h2, h3, sign]
+    simp [h2, h3, intSign]
 
 include ha hb in
 /-- A move of the dimers is a flip of a plaquette. -/
@@ -216,36 +216,36 @@ theorem isFlip_of_isMove {e e' : Orientation (Site a b) (Fin 2)}
     exact one_ne_zero
   have n01 : (1 : ZMod 2) ≠ 0 := by decide
   -- the change of the fluxes
-  have k0 (x' : ZMod a) (y' : ZMod b) : sign (e' (x', y') 0) = sign (e (x', y') 0) -
+  have k0 (x' : ZMod a) (y' : ZMod b) : intSign (e' (x', y') 0) = intSign (e (x', y') 0) -
       2 * t * ((if (x', y') = (x, y) then 1 else 0) - if (x', y') = (x, y + 1) then 1 else 0) := by
     have h1 := two_mul_dimers e x' y' true
     have h2 := two_mul_dimers e' x' y' true
     have h3 := h (x', y', true)
     have e1 : ((x', y' - 1) = (x, y)) ↔ ((x', y') = (x, y + 1)) := by
       simp [Prod.ext_iff, sub_eq_iff_eq_add]
-    rcases DimerLoop.parity_cases (x', y') with hp | hp <;>
+    rcases DimerLoop.checkerboard_cases (x', y') with hp | hp <;>
       simp only [DimerLoop.sgn, DimerLoop.lowFace, DimerLoop.highFace, hp, e1, dir, ite_true, n01,
         ite_false] at h1 h2 h3 <;>
       linarith
-  have k1 (x' : ZMod a) (y' : ZMod b) : sign (e' (x', y') 1) = sign (e (x', y') 1) +
+  have k1 (x' : ZMod a) (y' : ZMod b) : intSign (e' (x', y') 1) = intSign (e (x', y') 1) +
       2 * t * ((if (x', y') = (x, y) then 1 else 0) - if (x', y') = (x + 1, y) then 1 else 0) := by
     have h1 := two_mul_dimers e x' y' false
     have h2 := two_mul_dimers e' x' y' false
     have h3 := h (x', y', false)
     have e1 : ((x' - 1, y') = (x, y)) ↔ ((x', y') = (x + 1, y)) := by
       simp [Prod.ext_iff, sub_eq_iff_eq_add]
-    rcases DimerLoop.parity_cases (x', y') with hp | hp <;>
+    rcases DimerLoop.checkerboard_cases (x', y') with hp | hp <;>
       simp only [DimerLoop.sgn, DimerLoop.lowFace, DimerLoop.highFace, hp, e1, dir, ite_true, n01,
         ite_false, Bool.false_eq_true] at h1 h2 h3 <;>
       linarith
-  obtain ⟨T, rfl⟩ : ∃ T, sign T = t := by
+  obtain ⟨T, rfl⟩ : ∃ T, intSign T = t := by
     rcases ht with rfl | rfl
     exacts [⟨true, rfl⟩, ⟨false, rfl⟩]
-  have up {p q : Bool} (h : sign q = sign p - 2 * sign T) : p = T ∧ q = !p := by
+  have up {p q : Bool} (h : intSign q = intSign p - 2 * intSign T) : p = T ∧ q = !p := by
     revert h; cases p <;> cases q <;> cases T <;> decide
-  have down {p q : Bool} (h : sign q = sign p + 2 * sign T) : p = !T ∧ q = !p := by
+  have down {p q : Bool} (h : intSign q = intSign p + 2 * intSign T) : p = !T ∧ q = !p := by
     revert h; cases p <;> cases q <;> cases T <;> decide
-  have same {p q : Bool} (h : sign q = sign p) : q = p := by
+  have same {p q : Bool} (h : intSign q = intSign p) : q = p := by
     revert h; cases p <;> cases q <;> decide
   have a1 := up (by simpa [hy] using k0 x y)
   have a2 := down (by simpa [hy] using k0 x (y + 1))
@@ -286,26 +286,28 @@ include ha hb in
 theorem fluxes_eq_zero {e : Orientation (Site a b) (Fin 2)}
     (he : ∀ r, divergence (step a b) e r = 2 * (1 * (parity r.1 * parity r.2)))
     (h : flux e = 0) : DimerLoop.fluxX (dimers e) = 0 ∧ DimerLoop.fluxY (dimers e) = 0 := by
-  have hd (x : ZMod a) (y : ZMod b) : sign (e (x, y) 0) - sign (e (x - 1, y) 0) +
-      (sign (e (x, y) 1) - sign (e (x, y - 1) 1)) = 2 * DimerLoop.sgn a b x y := by
+  have hd (x : ZMod a) (y : ZMod b) : intSign (e (x, y) 0) - intSign (e (x - 1, y) 0) +
+      (intSign (e (x, y) 1) - intSign (e (x, y - 1) 1)) = 2 * DimerLoop.sgn a b x y := by
     rw [← parity_mul_parity (x, y), ← one_mul (parity _ * parity _), ← he]
     simp only [divergence, step, Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one,
       Prod.mk_sub_mk, sub_zero]
   -- the flux through a line does not depend on the line
-  have hX (y : ZMod b) : ∑ x, sign (e (x, y) 1) = ∑ x, sign (e (x, 0) 1) := by
+  have hX (y : ZMod b) : ∑ x, intSign (e (x, y) 1) = ∑ x, intSign (e (x, 0) 1) := by
     refine sub_eq_zero.1 (DimerLoop.eq_zero_of_periodic
-      (g := fun y ↦ ∑ x, sign (e (x, y) 1) - ∑ x, sign (e (x, 0) 1)) (fun y ↦ ?_) (sub_self _) y)
+      (g := fun y ↦ ∑ x, intSign (e (x, y) 1) - ∑ x, intSign (e (x, 0) 1)) (fun y ↦
+          ?_) (sub_self _) y)
     have h1 := sum_congr (rfl : (univ : Finset (ZMod a)) = univ) fun x _ ↦ hd x y
     rw [sum_add_distrib, sum_sub_distrib, sum_sub_distrib, ← mul_sum, DimerLoop.sum_sgn_x ha] at h1
-    have h2 := (Equiv.subRight (1 : ZMod a)).sum_comp fun x ↦ sign (e (x, y) 0)
+    have h2 := (Equiv.subRight (1 : ZMod a)).sum_comp fun x ↦ intSign (e (x, y) 0)
     simp only [Equiv.subRight_apply] at h2
     linarith
-  have hY (x : ZMod a) : ∑ y, sign (e (x, y) 0) = ∑ y, sign (e (0, y) 0) := by
+  have hY (x : ZMod a) : ∑ y, intSign (e (x, y) 0) = ∑ y, intSign (e (0, y) 0) := by
     refine sub_eq_zero.1 (DimerLoop.eq_zero_of_periodic
-      (g := fun x ↦ ∑ y, sign (e (x, y) 0) - ∑ y, sign (e (0, y) 0)) (fun x ↦ ?_) (sub_self _) x)
+      (g := fun x ↦ ∑ y, intSign (e (x, y) 0) - ∑ y, intSign (e (0, y) 0)) (fun x ↦
+          ?_) (sub_self _) x)
     have h1 := sum_congr (rfl : (univ : Finset (ZMod b)) = univ) fun y _ ↦ hd x y
     rw [sum_add_distrib, sum_sub_distrib, sum_sub_distrib, ← mul_sum, DimerLoop.sum_sgn_y hb] at h1
-    have h2 := (Equiv.subRight (1 : ZMod b)).sum_comp fun y ↦ sign (e (x, y) 1)
+    have h2 := (Equiv.subRight (1 : ZMod b)).sum_comp fun y ↦ intSign (e (x, y) 1)
     simp only [Equiv.subRight_apply] at h2
     linarith
   have h0 := congrFun h 0

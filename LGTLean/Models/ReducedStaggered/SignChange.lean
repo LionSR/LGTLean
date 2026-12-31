@@ -60,18 +60,18 @@ namespace SignChange
 def antiperiodic : Fin 4 → ℤ := ![1, 1, 1, -1]
 
 /-- The links on which the group element is a rotation about the third axis. -/
-def flipThree (x : Site 4 2) (μ : Fin 4) : Prop :=
+def flipThree (x : TorusSite 4 2) (μ : Fin 4) : Prop :=
   (x = ![0, 0, 0, 0] ∧ μ = 2) ∨ (x = ![1, 0, 0, 1] ∧ μ = 0) ∨ (x = ![1, 1, 1, 0] ∧ μ = 2)
 
 /-- The links on which the group element is a rotation about the second axis. -/
-def flipTwo (x : Site 4 2) (μ : Fin 4) : Prop :=
+def flipTwo (x : TorusSite 4 2) (μ : Fin 4) : Prop :=
   (x = ![0, 0, 0, 0] ∧ μ = 0) ∨ (x = ![0, 0, 1, 1] ∧ μ = 2)
 
-instance (x : Site 4 2) (μ : Fin 4) : Decidable (flipThree x μ) := by
+instance (x : TorusSite 4 2) (μ : Fin 4) : Decidable (flipThree x μ) := by
   unfold flipThree
   infer_instance
 
-instance (x : Site 4 2) (μ : Fin 4) : Decidable (flipTwo x μ) := by
+instance (x : TorusSite 4 2) (μ : Fin 4) : Decidable (flipTwo x μ) := by
   unfold flipTwo
   infer_instance
 
@@ -81,11 +81,11 @@ def rotation (A : Fin 4) (θ : ℝ) : Matrix (Fin 2) (Fin 2) ℂ :=
 
 /-- The link field of the first group: `1` at `θ = 0`, and `i σ₃`, `i σ₂` on the five links at
 `θ = π/2`. -/
-def linkU (θ : ℝ) (x : Site 4 2) (μ : Fin 4) : Matrix (Fin 2) (Fin 2) ℂ :=
+def linkU (θ : ℝ) (x : TorusSite 4 2) (μ : Fin 4) : Matrix (Fin 2) (Fin 2) ℂ :=
   if flipThree x μ then rotation 3 θ else if flipTwo x μ then rotation 2 θ else 1
 
 /-- The link field of the second group: `-i σ₃`, `i σ₂` on the five links at `θ = π/2`. -/
-def linkV (θ : ℝ) (x : Site 4 2) (μ : Fin 4) : Matrix (Fin 2) (Fin 2) ℂ :=
+def linkV (θ : ℝ) (x : TorusSite 4 2) (μ : Fin 4) : Matrix (Fin 2) (Fin 2) ℂ :=
   if flipThree x μ then rotation 3 (-θ) else if flipTwo x μ then rotation 2 θ else 1
 
 theorem rotation_mem {A : Fin 4} (hA : A = 3 ∨ A = 2) (θ : ℝ) :
@@ -109,7 +109,7 @@ theorem rotation_mem {A : Fin 4} (hA : A = 3 ∨ A = 2) (θ : ℝ) :
         | linear_combination h
         | linear_combination h - (s : ℂ) ^ 2 * Complex.I_sq
 
-theorem linkU_mem (θ : ℝ) (x : Site 4 2) (μ : Fin 4) :
+theorem linkU_mem (θ : ℝ) (x : TorusSite 4 2) (μ : Fin 4) :
     linkU θ x μ ∈ specialUnitaryGroup (Fin 2) ℂ := by
   rw [linkU]
   split_ifs
@@ -117,7 +117,7 @@ theorem linkU_mem (θ : ℝ) (x : Site 4 2) (μ : Fin 4) :
   · exact rotation_mem (.inr rfl) θ
   · exact one_mem _
 
-theorem linkV_mem (θ : ℝ) (x : Site 4 2) (μ : Fin 4) :
+theorem linkV_mem (θ : ℝ) (x : TorusSite 4 2) (μ : Fin 4) :
     linkV θ x μ ∈ specialUnitaryGroup (Fin 2) ℂ := by
   rw [linkV]
   split_ifs
@@ -126,13 +126,13 @@ theorem linkV_mem (θ : ℝ) (x : Site 4 2) (μ : Fin 4) :
   · exact one_mem _
 
 /-- The fermion matrix on the path. -/
-def pathMatrix (θ : ℝ) : Matrix (Site 4 2 × Fin 4) (Site 4 2 × Fin 4) ℂ :=
+def pathMatrix (θ : ℝ) : Matrix (TorusSite 4 2 × Fin 4) (TorusSite 4 2 × Fin 4) ℂ :=
   fermionMatrix antiperiodic (linkU θ) (linkV θ) 0
 
 /-! ### The entries at the ends of the path -/
 
 /-- The sign of the link in the component `A`: for the trivial field, and for the flipped field. -/
-def linkSign (flipped : Bool) (A : Fin 4) (x : Site 4 2) (μ : Fin 4) : ℤ :=
+def linkSign (flipped : Bool) (A : Fin 4) (x : TorusSite 4 2) (μ : Fin 4) : ℤ :=
   if flipped then
     if flipThree x μ then ![-1, 1, 1, -1] A else if flipTwo x μ then ![1, -1, 1, -1] A else 1
   else 1
@@ -161,7 +161,7 @@ private theorem trace_two (A B : Fin 4) :
     simp [quatBasis, Matrix.trace_fin_two, Matrix.mul_apply, Fin.sum_univ_two, vecMul,
       dotProduct] <;> norm_num
 
-theorem trace_link (flipped : Bool) (A B : Fin 4) (x : Site 4 2) (μ : Fin 4) :
+theorem trace_link (flipped : Bool) (A B : Fin 4) (x : TorusSite 4 2) (μ : Fin 4) :
     ((quatBasis A)ᴴ * linkU (endAngle flipped) x μ * quatBasis B *
       (linkV (endAngle flipped) x μ)ᴴ).trace =
         if A = B then 2 * (linkSign flipped A x μ : ℂ) else 0 := by
@@ -182,12 +182,12 @@ theorem trace_link (flipped : Bool) (A B : Fin 4) (x : Site 4 2) (μ : Fin 4) :
         simpa only [Int.cast_one, mul_one] using trace_one A B
 
 /-- The staggered matrix of the component `A`. -/
-def componentMatrix (flipped : Bool) (A : Fin 4) (x y : Site 4 2) : ℤ :=
+def componentMatrix (flipped : Bool) (A : Fin 4) (x y : TorusSite 4 2) : ℤ :=
   ∑ μ, phase μ x * ((if y = shift x μ then
       boundarySign antiperiodic x μ * linkSign flipped A x μ else 0) -
     if x = shift y μ then boundarySign antiperiodic y μ * linkSign flipped A y μ else 0)
 
-theorem pathMatrix_end (flipped : Bool) (p q : Site 4 2 × Fin 4) :
+theorem pathMatrix_end (flipped : Bool) (p q : TorusSite 4 2 × Fin 4) :
     pathMatrix (endAngle flipped) p q =
       if p.2 = q.2 then (componentMatrix flipped p.2 p.1 q.1 : ℂ) else 0 := by
   have hU := fun x μ ↦ isQuaternion_of_mem (linkU_mem (endAngle flipped) x μ)
@@ -210,23 +210,23 @@ theorem pathMatrix_end (flipped : Bool) (p q : Site 4 2 × Fin 4) :
 /-! ### Even and odd sites -/
 
 /-- The even sites. -/
-def evenSite : Fin 8 → Site 4 2 :=
+def evenSite : Fin 8 → TorusSite 4 2 :=
   ![![0, 0, 0, 0], ![0, 0, 1, 1], ![0, 1, 0, 1], ![0, 1, 1, 0],
     ![1, 0, 0, 1], ![1, 0, 1, 0], ![1, 1, 0, 0], ![1, 1, 1, 1]]
 
 /-- The odd sites. -/
-def oddSite : Fin 8 → Site 4 2 :=
+def oddSite : Fin 8 → TorusSite 4 2 :=
   ![![0, 0, 0, 1], ![0, 0, 1, 0], ![0, 1, 0, 0], ![0, 1, 1, 1],
     ![1, 0, 0, 0], ![1, 0, 1, 1], ![1, 1, 0, 1], ![1, 1, 1, 0]]
 
 /-- The decomposition of the lattice into even and odd sites. -/
-def siteEquiv : Fin 8 ⊕ Fin 8 ≃ Site 4 2 :=
+def siteEquiv : Fin 8 ⊕ Fin 8 ≃ TorusSite 4 2 :=
   Equiv.ofBijective (Sum.elim evenSite oddSite) (by
     rw [Fintype.bijective_iff_injective_and_card]
     exact ⟨by decide +kernel, by simp [ZMod.card]⟩)
 
 /-- The same with the four components. -/
-def indexEquiv : Site 4 2 × Fin 4 ≃ Fin 8 × Fin 4 ⊕ Fin 8 × Fin 4 :=
+def indexEquiv : TorusSite 4 2 × Fin 4 ≃ Fin 8 × Fin 4 ⊕ Fin 8 × Fin 4 :=
   (siteEquiv.symm.prodCongr (Equiv.refl _)).trans (Equiv.sumProdDistrib _ _ _)
 
 /-- The block of the matrix between even and odd sites. -/
@@ -377,9 +377,9 @@ private theorem continuous_trace_mul {X Y : ℝ → Matrix (Fin 2) (Fin 2) ℂ} 
   (((continuous_const.matrix_mul hX).matrix_mul continuous_const).matrix_mul hY).matrix_trace
 
 private theorem continuous_fermionMatrix (τ : Fin 4 → ℤ)
-    {U V : ℝ → Site 4 2 → Fin 4 → Matrix (Fin 2) (Fin 2) ℂ}
+    {U V : ℝ → TorusSite 4 2 → Fin 4 → Matrix (Fin 2) (Fin 2) ℂ}
     (hU : ∀ x μ, Continuous fun θ ↦ U θ x μ) (hV : ∀ x μ, Continuous fun θ ↦ V θ x μ)
-    (p q : Site 4 2 × Fin 4) : Continuous fun θ ↦ fermionMatrix τ (U θ) (V θ) 0 p q := by
+    (p q : TorusSite 4 2 × Fin 4) : Continuous fun θ ↦ fermionMatrix τ (U θ) (V θ) 0 p q := by
   simp only [fermionMatrix, of_apply, Pi.zero_apply, Matrix.mul_zero, Matrix.zero_mul, trace_zero,
     ite_self, add_zero]
   refine continuous_finsetSum _ fun μ _ ↦ continuous_const.mul (Continuous.sub ?_ ?_)
@@ -421,7 +421,7 @@ open SignChange
 `φ = 0`: the Pfaffian of the reduced staggered fermions in the link fields `U = linkU (π/2)`,
 `V = linkV (π/2)` of the two groups `SU(2)` is minus the Pfaffian in the trivial field, which is not
 zero. This holds for every order `l` of the variables. -/
-theorem pfaffian_flipped_eq_neg {l : List (Site 4 2 × Fin 4)} (hn : l.Nodup)
+theorem pfaffian_flipped_eq_neg {l : List (TorusSite 4 2 × Fin 4)} (hn : l.Nodup)
     (hall : ∀ i, i ∈ l) :
     pfaffianList (fermionMatrix antiperiodic (fun _ _ ↦ 1) (fun _ _ ↦ 1) 0) l ≠ 0 ∧
       pfaffianList (fermionMatrix antiperiodic (linkU (Real.pi / 2)) (linkV (Real.pi / 2)) 0) l =
@@ -450,7 +450,7 @@ theorem pfaffian_flipped_eq_neg {l : List (Site 4 2 × Fin 4)} (hn : l.Nodup)
 /-- **A zero of the Pfaffian**: on the path `θ ↦ (linkU θ, linkV θ)` of link fields in `SU(2) ×
 SU(2)` from the trivial field to the field of `LGT.ReducedStaggered.pfaffian_flipped_eq_neg` the
 Pfaffian vanishes somewhere. -/
-theorem exists_pfaffian_eq_zero {l : List (Site 4 2 × Fin 4)} (hn : l.Nodup)
+theorem exists_pfaffian_eq_zero {l : List (TorusSite 4 2 × Fin 4)} (hn : l.Nodup)
     (hall : ∀ i, i ∈ l) : ∃ θ ∈ Set.Ioo 0 (Real.pi / 2),
       pfaffianList (fermionMatrix antiperiodic (linkU θ) (linkV θ) 0) l = 0 := by
   obtain ⟨c, -, h⟩ := exists_pfaffianList_bipartite (R := ℂ) indexEquiv hn hall

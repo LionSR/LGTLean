@@ -3,6 +3,7 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
+import LGTLean.Net.Elementary
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Data.ZMod.Basic
 import Mathlib.GroupTheory.Perm.Fin
@@ -270,12 +271,6 @@ theorem hammingNorm_plaquetteString_le (n : Site L) (μ ν : Fin D) :
   omega
 
 /-! ### Lattice facts -/
-
-theorem two_ne_zero_of_three_le {k : ℕ} (hk : 3 ≤ k) : (2 : ZMod k) ≠ 0 := by
-  intro h
-  have := (ZMod.natCast_eq_zero_iff 2 k).1 (by simpa using h)
-  have := Nat.le_of_dvd two_pos this
-  omega
 
 omit [∀ μ, NeZero (L μ)] in
 theorem add_unit_ne (hL : ∀ μ, 2 ≤ L μ) (n : Site L) (μ : Fin D) : n + unit L μ ≠ n := by

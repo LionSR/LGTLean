@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Models.DualWeights.Gluing
+import LGTLean.Net.Elementary
 import Mathlib.Data.ZMod.Basic
 
 /-!
@@ -53,14 +54,11 @@ section Lattice
 
 variable {N d L : ℕ}
 
-/-- The sites of the periodic lattice of dimension `d` and extent `L`. -/
-abbrev Site (d L : ℕ) : Type := Fin d → ZMod L
-
 /-- The links: the link `(x, μ)` joins `x` to `x + μ`. -/
-abbrev Link (d L : ℕ) : Type := Site d L × Fin d
+abbrev Link (d L : ℕ) : Type := TorusSite d L × Fin d
 
 /-- The plaquettes: a site and two directions `μ < ν`. -/
-abbrev Plaquette (d L : ℕ) : Type := Site d L × {p : Fin d × Fin d // p.1 < p.2}
+abbrev Plaquette (d L : ℕ) : Type := TorusSite d L × {p : Fin d × Fin d // p.1 < p.2}
 
 /-- The plaquette variable `U_p = U_μ(x) U_ν(x + μ) U_μ(x + ν)† U_ν(x)†`. -/
 def plaquetteVariable (U : Link d L → SU N) (p : Plaquette d L) : SU N :=
@@ -186,7 +184,7 @@ section Embedding
 variable {N d L : ℕ}
 
 /-- The site of the lattice with a given label. The coordinates beyond the fourth vanish. -/
-def site (d L : ℕ) (v : Label) : Site d L :=
+def site (d L : ℕ) (v : Label) : TorusSite d L :=
   fun j ↦ if h : j.val < 4 then (digit v ⟨j, h⟩ : ZMod L) else 0
 
 /-- The link of the lattice with a given label. -/

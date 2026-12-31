@@ -46,14 +46,7 @@ namespace LGT
 
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 
-@[simp] lemma zsign_zero : paritySign 0 = 1 := rfl
-
-lemma zsign_add (s t : ZMod 2) : paritySign (s + t) = paritySign s * paritySign t := by
-  have h : ∀ s t : ZMod 2, (s + t = 0 ↔ (s = 0 ↔ t = 0)) := by decide
-  simp only [paritySign, h]
-  by_cases hs : s = 0 <;> by_cases ht : t = 0 <;> simp [hs, ht]
-
-lemma zsign_eq_one_iff {t : ZMod 2} : paritySign t = 1 ↔ t = 0 := by
+lemma paritySign_eq_one_iff {t : ZMod 2} : paritySign t = 1 ↔ t = 0 := by
   unfold paritySign
   split_ifs with h
   · simp [h]
@@ -94,7 +87,7 @@ private lemma IsClifford.exists_shift (hU : IsClifford U) {x u : ι → ZMod 2}
   have key (y : ι → ZMod 2) (θ : ℂ) (hy : U *ᵥ basisState y = θ • basisState y) :
       U *ᵥ basisState (y + u) = (θ * (c * paritySign (v ⬝ᵥ y))) • basisState (y + a) := by
     have h := congrArg (fun M ↦ M *ᵥ basisState y) hcomm
-    simp only [← mulVec_mulVec, pauliMatrix_mulVec_basisState, zero_dotProduct, zsign_zero,
+    simp only [← mulVec_mulVec, pauliMatrix_mulVec_basisState, zero_dotProduct, paritySign_zero,
       one_smul, hy, mulVec_smul, smul_mulVec, smul_smul] at h
     exact h
   have h0 := key x 1 (by rw [hx, one_smul])
@@ -108,7 +101,7 @@ private lemma IsClifford.exists_shift (hU : IsClifford U) {x u : ι → ZMod 2}
     · exact absurd h one_ne_zero
   obtain ⟨rfl, h2⟩ := h1
   refine ⟨v, fun y θ hy ↦ ?_⟩
-  rw [key _ θ hy, dotProduct_add, zsign_add, ← mul_assoc c, h2, one_mul]
+  rw [key _ θ hy, dotProduct_add, paritySign_add, ← mul_assoc c, h2, one_mul]
 
 /-- **A Clifford operator acts on the span of fixed basis states by a quadratic sign.** -/
 theorem IsClifford.exists_mulVec_basisState_sum (hU : IsClifford U) {m : ℕ} {x : ι → ZMod 2}
@@ -132,7 +125,7 @@ theorem IsClifford.exists_mulVec_basisState_sum (hU : IsClifford U) {m : ℕ} {x
       congr 1
       refine sum_congr rfl fun k hk ↦ ?_
       rw [filter_insert, ite_eq_right (hj k hk).not_gt]
-    rw [h, hsum, ← zsign_add, add_comm]
+    rw [h, hsum, ← paritySign_add, add_comm]
 
 /-- The subsets of `{0, …, 4}` with at least two elements that label the nine configurations of
 `IsClifford.mulVec_basisState_of_fifteen` other than `x` and `x + wᵢ`. -/
@@ -153,7 +146,7 @@ theorem IsClifford.mulVec_basisState_of_fifteen (hU : IsClifford U) {x : ι → 
   have hzero (I : Finset (Fin 5)) (h : I ∈ fifteenSets) :
       ∑ j ∈ I, ∑ i ∈ I with i < j, b i j = 0 := by
     have h1 := congrFun ((hb I).symm.trans (hI I h)) (x + ∑ i ∈ I, w i)
-    simpa [basisState, zsign_eq_one_iff] using h1
+    simpa [basisState, paritySign_eq_one_iff] using h1
   have hquad : ∑ j ∈ ({0, 3, 4} : Finset (Fin 5)), ∑ i ∈ ({0, 3, 4} : Finset (Fin 5)) with i < j,
       b i j = 0 := by
     have e (I : Finset (Fin 5)) : ∑ j ∈ I, ∑ i ∈ I with i < j, b i j =
@@ -173,6 +166,6 @@ theorem IsClifford.mulVec_basisState_of_fifteen (hU : IsClifford U) {x : ι → 
     rw [e]
     simp [Fin.sum_univ_succ] at h ⊢
     grind
-  rw [hb, hquad, zsign_zero, one_smul]
+  rw [hb, hquad, paritySign_zero, one_smul]
 
 end LGT

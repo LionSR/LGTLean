@@ -68,7 +68,7 @@ theorem HasEncoder.prepare (hE : HasEncoder W z t d n ε) (hx : x ∈ W) :
   rw [op_comp, ← mulVec_mulVec, ← hp]
   change ‖toEuclideanLin c.op (input z f)‖ = _ ∧
     ‖toEuclideanLin U (input z f) - toEuclideanLin c.op (input z f)‖ ≤ _
-  rw [norm_unitary hu, norm_unitary c.op_mem_unitaryGroup]
+  rw [norm_toEuclideanLin_of_unitary hu, norm_toEuclideanLin_of_unitary c.op_mem_unitaryGroup]
   have hs : toEuclideanLin (U - c.op) (input z f) =
       toEuclideanLin U (input z f) - toEuclideanLin c.op (input z f) := by rw [map_sub]; rfl
   rw [← hs]

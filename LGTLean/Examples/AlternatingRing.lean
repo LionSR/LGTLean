@@ -83,9 +83,6 @@ omit [NeZero M] in
 theorem spin_not (a : Bool) : boolSign (!a) = -boolSign a := by cases a <;> simp [boolSign]
 
 omit [NeZero M] in
-theorem abs_spin (a : Bool) : |boolSign a| = 1 := by cases a <;> simp [boolSign]
-
-omit [NeZero M] in
 theorem bondEnergy_eq_zero {J : ℝ} (hJ : J ≠ 0) {i : Site M} {x : Site M → Bool} :
     bondEnergy J i x = 0 ↔ x i ≠ x (i + 1) := by
   rw [bondEnergy]; split_ifs with h <;> simp [h, hJ]
@@ -308,10 +305,10 @@ theorem isBalancedPair {J : ℝ} (hJ : J ≠ 0) :
   one_mem X hX := diagonal_mem_symmetricSpace (mem_connected hX) (g := fun _ ↦ 1)
     (fun ψ x ↦ (one_mul _).symm) (fun _ _ _ ↦ rfl)
     fun _ h ↦ absurd h (Set.notMem_empty _)
-  cell_mem X hX i hi := unitDiagonal_mem (mem_connected hX) (fun x ↦ (abs_spin _).le)
+  cell_mem X hX i hi := unitDiagonal_mem (mem_connected hX) (fun x ↦ (abs_boolSign _).le)
     fun x y h ↦ congrArg boolSign (h i (Finset.singleton_subset_iff.1 hi))
   cell_nonempty i := Finset.singleton_nonempty i
-  abs_d_le i x := (abs_spin _).le
+  abs_d_le i x := (abs_boolSign _).le
   d_local i x y h := congrArg boolSign (h i (Finset.mem_singleton_self i))
   d_zero i := rfl
   d_one i := spin_not _
@@ -337,14 +334,14 @@ theorem isBalancedPair {J : ℝ} (hJ : J ≠ 0) :
     ring
   abs_g_le i x := by
     change |(boolSign (x i) + boolSign (x (i + 1))) / 2| ≤ 1
-    have h1 := abs_le.1 (abs_spin (x i)).le
-    have h2 := abs_le.1 (abs_spin (x (i + 1))).le
+    have h1 := abs_le.1 (abs_boolSign (x i)).le
+    have h2 := abs_le.1 (abs_boolSign (x (i + 1))).le
     exact abs_le.2 ⟨by linarith [h1.1, h2.1], by linarith [h1.2, h2.2]⟩
   star_mem i := by
     refine unitDiagonal_mem (bond_connected i) (fun x ↦ ?_) fun x y h ↦ ?_
     · change |(boolSign (x i) + boolSign (x (i + 1))) / 2| ≤ 1
-      have h1 := abs_le.1 (abs_spin (x i)).le
-      have h2 := abs_le.1 (abs_spin (x (i + 1))).le
+      have h1 := abs_le.1 (abs_boolSign (x i)).le
+      have h2 := abs_le.1 (abs_boolSign (x (i + 1))).le
       exact abs_le.2 ⟨by linarith [h1.1, h2.1], by linarith [h1.2, h2.2]⟩
     · change (boolSign (x i) + boolSign (x (i + 1))) / 2 =
         (boolSign (y i) + boolSign (y (i + 1))) / 2

@@ -292,7 +292,7 @@ theorem exists_inner_signFlip_eq_zero {G : Finset 𝔼} (hG : ¬IsClosedSet G) {
       ring)
   have hsq : ∀ y, signFlip ∅ T (signFlip ∅ T y) = y := fun y ↦ lp.ext (funext fun u ↦ by
     rw [signFlip_apply, signFlip_apply, signAt_empty, signAt_empty, one_mul, one_mul, mul_assoc,
-      flipAt_mul_self, mul_one])
+      Matrix.signOn_mul_self, mul_one])
   have hself : ∀ y w, ⟪signFlip ∅ T y, w⟫_ℂ = ⟪y, signFlip ∅ T w⟫_ℂ := fun y w ↦ by
     conv_lhs => rw [← star_signFlip (G := ∅) (F := T) (.inl rfl)]
     rw [ContinuousLinearMap.star_eq_adjoint, ContinuousLinearMap.adjoint_inner_left]

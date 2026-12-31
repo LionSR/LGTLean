@@ -114,7 +114,7 @@ theorem hasDecoder_of_factor (hQ : ∀ a, Commute H (labelTest q a))
   have hc (j) := commute_of_mem_supportedOperators_of_disjoint hf (ha j) disjoint_compl_left
   have hc' := commute_of_mem_supportedOperators_of_disjoint hf (hq a) disjoint_compl_left
   refine ⟨_, sectorRow q A B a, toEuclideanLin F y, hspan, fun i ↦ ?_,
-    .of_approx hv ((norm_unitary hF _).trans hy1) (sectorRow_isTP _ _ hu hB) hU he
+    .of_approx hv ((norm_toEuclideanLin_of_unitary hF _).trans hy1) (sectorRow_isTP _ _ hu hB) hU he
       (sectorRow_apply hu hshift hB hc hc' hya)⟩
   exact mul_mem (supportedOperators_mono hSK (mul_mem (star_mem (ha i)) (hq (i * a)))) (star_mem hb)
 

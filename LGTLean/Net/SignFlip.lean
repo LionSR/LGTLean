@@ -35,10 +35,7 @@ namespace ManyBody
 
 variable {𝔼 : Type*} [DecidableEq 𝔼]
 
-theorem flipAt_mul_self (F : Finset 𝔼) : signOn F * signOn F = 1 :=
-  funext fun _ ↦ Int.units_mul_self _
-
-theorem flipAt_empty : signOn (∅ : Finset 𝔼) = 1 := rfl
+theorem signOn_empty : signOn (∅ : Finset 𝔼) = 1 := rfl
 
 /-- The product of the signs in `G`, as a complex number. -/
 def signAt (G : Finset 𝔼) (x : 𝔼 → ℤˣ) : ℂ := ∏ e ∈ G, ((x e : ℤ) : ℂ)
@@ -76,7 +73,7 @@ theorem signFlip_apply (G F : Finset 𝔼) (f : ConfigL2 𝔼 ℤˣ) (x : 𝔼 �
     signFlip G F f x = signAt G x * f (x * signOn F) := by
   have h1 : x = flipEmb F (x * signOn F) := by
     change x = x * signOn F * signOn F
-    rw [mul_assoc, flipAt_mul_self, mul_one]
+    rw [mul_assoc, Matrix.signOn_mul_self, mul_one]
   rw [signFlip, ContinuousLinearMap.comp_apply, diagonalL2_apply fun k ↦ (norm_signAt G k).le]
   congr 1
   conv_lhs => rw [h1]
@@ -90,7 +87,7 @@ theorem norm_signFlip_le (G F : Finset 𝔼) : ‖signFlip G F‖ ≤ 1 := by
 
 theorem signFlip_empty : signFlip (∅ : Finset 𝔼) ∅ = 1 :=
   ContinuousLinearMap.ext fun f ↦ lp.ext (funext fun x ↦ by
-    rw [signFlip_apply, signAt_empty, one_mul, flipAt_empty, mul_one]
+    rw [signFlip_apply, signAt_empty, one_mul, signOn_empty, mul_one]
     rfl)
 
 open Classical in
@@ -143,12 +140,12 @@ theorem star_signFlip {G F : Finset 𝔼} (h : G = ∅ ∨ F = ∅) :
     rw [ContinuousLinearMap.star_eq_adjoint, ← inner_ketL2,
       ContinuousLinearMap.adjoint_inner_right, ← inner_conj_symm, inner_ketL2]
   have h2 : y * signOn F = x ↔ x * signOn F = y := by
-    constructor <;> rintro rfl <;> rw [mul_assoc, flipAt_mul_self, mul_one]
+    constructor <;> rintro rfl <;> rw [mul_assoc, Matrix.signOn_mul_self, mul_one]
   rw [h1, signFlip_ketL2, signFlip_ketL2, map_mul, star_signAt]
   simp only [h2]
   rcases h with rfl | rfl
   · split_ifs <;> simp
-  · rw [flipAt_empty, mul_one]
+  · rw [signOn_empty, mul_one]
     split_ifs with h3
     · rw [h3]; simp
     · simp
@@ -339,7 +336,7 @@ theorem signFlip_placeState (G F : Finset E) (φ : (E → ℤˣ) → ℂ) :
     rw [placeState_of_notMem w _ hx, placeState_of_notMem w, mul_zero]
     intro g hg
     refine hx (g * signOn F) ?_
-    rw [← extendConfig_mul_flipAt, hg, mul_assoc, flipAt_mul_self, mul_one]
+    rw [← extendConfig_mul_flipAt, hg, mul_assoc, Matrix.signOn_mul_self, mul_one]
 
 end Place
 

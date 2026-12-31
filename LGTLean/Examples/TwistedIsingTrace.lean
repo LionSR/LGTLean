@@ -146,9 +146,6 @@ theorem exp_neg_mul_one_sub (K : ℝ) {x : ℝ} (hx : x = 1 ∨ x = -1) :
   rw [h2, h3, ← h1]
   ring
 
-theorem signR_eq (g : ℤ₂) : sgn g = 1 ∨ sgn g = -1 := by
-  rcases Int.units_eq_one_or (signEquiv g) with h | h <;> simp [sgn, h]
-
 /-- The spins on the box of a path of configurations. -/
 def pathSpins (n : ℕ) : ((Fin 2 → ZMod l) → Fin (n + 1) → ℤ₂) ≃ (Box (sides l (n + 1)) → ℤˣ) :=
   (Equiv.curry (Fin 2 → ZMod l) (ZMod (n + 1)) ℤ₂).symm.trans
@@ -211,8 +208,9 @@ theorem exp_isingPotential (J : (Fin 2 → ZMod l) × Fin 2 → ℤˣ) (κ t : �
   rw [exp_neg_mul_one_sub]
   · ring
   · rw [pairValue]
-    rcases sgnR_eq (J e) with h | h <;> rcases signR_eq (ω e.1 z) with h' | h' <;>
-      rcases signR_eq (ω (e.1 + Pi.single e.2 1) z) with h'' | h'' <;> rw [h, h', h''] <;>
+    rcases sgnR_eq (J e) with h | h <;> rcases GroupElement.sgn_eq (ω e.1 z) with h' | h' <;>
+      rcases GroupElement.sgn_eq (ω (e.1 + Pi.single e.2 1) z) with h'' | h'' <;> rw [h, h',
+          h''] <;>
         norm_num
 
 /-- The weight of the spins on the box. -/

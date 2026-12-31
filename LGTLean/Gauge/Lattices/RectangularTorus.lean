@@ -30,6 +30,9 @@ modulo `M` and `N`, and every vertex `v` has a link `(v, false)` to `v + (1, 0)`
 
 namespace LGT
 
+/-- The links of the torus. -/
+abbrev AbelianDuality.TorusLink (M N : ℕ) : Type := (ZMod M × ZMod N) × Bool
+
 /-- **The square lattice on the `M × N` torus**: the link `(v, false)` goes from `v` to
 `v + (1, 0)` and the link `(v, true)` from `v` to `v + (0, 1)`. Source: arXiv:2206.08909,
 lines 122–123. -/

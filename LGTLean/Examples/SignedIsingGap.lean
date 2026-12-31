@@ -313,8 +313,9 @@ theorem prod_graphStep (b : ℝ) (m n : ℕ) (u : Fin (n + 1) → V → ℤ₂) 
       refine prod_congr rfl fun e _ ↦ ?_
       rw [← mul_assoc, ht, exp_neg_mul_one_sub]
       · ring
-      · rcases sgnR_eq (J e) with h | h <;> rcases signR_eq (u z (src e)) with h' | h' <;>
-          rcases signR_eq (u z (dst e)) with h'' | h'' <;> rw [h, h', h''] <;> norm_num
+      · rcases sgnR_eq (J e) with h | h <;>
+          rcases GroupElement.sgn_eq (u z (src e)) with h' | h' <;>
+          rcases GroupElement.sgn_eq (u z (dst e)) with h'' | h'' <;> rw [h, h', h''] <;> norm_num
     rw [graphStep, Matrix.of_apply, h2]
     simp only [weight_two, ht]
     simp only [prod_mul_distrib, prod_const, card_univ, graphFactor, stepTime]

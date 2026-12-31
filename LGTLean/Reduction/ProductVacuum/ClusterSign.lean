@@ -180,11 +180,6 @@ omit [Fintype 𝔹] [∀ s, Fintype (X s)] in
 theorem isOddOrder_lt : IsOddOrder p (· < ·) := fun _ _ _ _ h _ _ ↦
   ⟨fun h1 ↦ h1.asymm, fun h1 ↦ lt_of_le_of_ne (not_lt.1 h1) h⟩
 
-theorem paritySign_eq_sign (a : ZMod 2) : paritySign a = sign a := by
-  rcases Hypercube.zmod_two_eq_zero_or_one a with rfl | rfl
-  · simp [sign]
-  · simp [sign, ZMod.val_one]
-
 /-- **The sign of the interlaced bonds of disjoint clusters** is the product of the signs of the
 clusters and the factor of the product of their fermions. -/
 theorem pairSignValue_sum [DecidableEq 𝔹] {𝒥 : Finset (Finset 𝕊)}
@@ -248,8 +243,7 @@ theorem pairSignValue_sum [DecidableEq 𝔹] {𝒥 : Finset (Finset 𝕊)}
     · have h2 : (siteFactor p hp).factor (keep o (id J) x) (keep o (𝒥.biUnion id) x) =
           paritySign (∑ v, ∑ u, if u < v then Λ.linkParity (q J) v *
             Λ.linkParity (∑ J' ∈ 𝒥, q J') u else 0) := by
-        rw [paritySign_eq_sign]
-        change sign (exchangeExponent p (· < ·) _ _) = _
+        change paritySign (exchangeExponent p (· < ·) _ _) = _
         rw [exchangeExponent]
         simp only [hpar1, hpar2]
         rfl

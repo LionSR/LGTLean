@@ -149,7 +149,7 @@ theorem hasGridRange_excitationSupport [LinearOrder (Fin 2 → Fin L)]
   | inl p =>
     obtain ⟨e₀, he₀⟩ := (isAround_squareLinks p).1
     refine hasGridRange_of_near ⟨.inr e₀, inr_mem_excitationSupport_touching.2 ⟨e₀,
-      (mem_filter.1 he₀).2, Lattice.touch_self e₀⟩⟩ (u := vertexEquiv L p.1.1.1)
+      (mem_filter.1 he₀).2, Lattice.touches_self _ e₀⟩⟩ (u := vertexEquiv L p.1.1.1)
       (fun v hv ↦ ?_) fun f hf ↦ ?_
     · obtain ⟨e, he, -⟩ := inl_mem_excitationSupport_touching.1 hv
       cases he

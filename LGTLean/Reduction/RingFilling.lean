@@ -41,7 +41,8 @@ condition on the phase of one step.
 The file mentions no gauge theory and belongs in QICLean.
 -/
 
-open LGT.AbelianDuality (cycleDist)
+open LGT.AbelianDuality (cycleDist cycleDist_self cycleDist_comm cycleDist_triangle
+  cycleDist_add_one_le)
 open Filter ManyBody MeasureTheory SpectralFilter Topology
 open scoped lp InnerProductSpace
 
@@ -59,29 +60,8 @@ section Ring
 
 variable {L : ℕ} [NeZero L]
 
-omit [NeZero L] in
-theorem ringDist_triangle (x y z : ZMod L) : cycleDist x z ≤ cycleDist x y + cycleDist y z := by
-  have h1 := ZMod.natAbs_valMinAbs_add_le (x - y) (y - z)
-  rw [sub_add_sub_cancel] at h1
-  exact h1.trans (Int.natAbs_add_le _ _)
-
-omit [NeZero L] in
-theorem ringDist_comm (x y : ZMod L) : cycleDist x y = cycleDist y x := by
-  rw [cycleDist, cycleDist, ← ZMod.natAbs_valMinAbs_neg, neg_sub]
-
-omit [NeZero L] in
-theorem ringDist_self (x : ZMod L) : cycleDist x x = 0 := by
-  rw [cycleDist, sub_self, ZMod.valMinAbs_zero]
-  rfl
-
 theorem ringDist_eq_min (x y : ZMod L) : cycleDist x y = min (x - y).val (L - (x - y).val) :=
   ZMod.valMinAbs_natAbs_eq_min _
-
-theorem ringDist_add_one (x : ZMod L) : cycleDist (x + 1) x ≤ 1 := by
-  rw [ringDist_eq_min, add_sub_cancel_left]
-  refine (min_le_left _ _).trans ?_
-  rw [ZMod.val_one_eq_one_mod]
-  exact Nat.mod_le _ _
 
 omit [NeZero L] in
 theorem ringDist_add_right (x y z : ZMod L) : cycleDist (x + z) (y + z) = cycleDist x y := by
@@ -182,15 +162,15 @@ theorem arc_inter_window_upper (a : ZMod L) {l r : ℕ} (hl : 2 * (l + 1) ≤ L)
   obtain ⟨h1, h2⟩ := Finset.mem_inter.1 he
   rw [mem_arc] at h1
   have h3 : ρ e = a := sub_eq_zero.1 ((ZMod.val_eq_zero _).1 (by omega))
-  rw [mem_window, h3, ringDist_comm, ringDist_add_natCast a hl] at h2
+  rw [mem_window, h3, cycleDist_comm, ringDist_add_natCast a hl] at h2
   omega
 
 theorem disjoint_window (a : ZMod L) {l r : ℕ} (hl : 2 * l ≤ L) (hr : 2 * r < l) :
     Disjoint (window ρ a r) (window ρ (a + (l : ZMod L)) r) := by
   refine Finset.disjoint_left.2 fun e he he' ↦ ?_
   rw [mem_window] at he he'
-  have h1 := ringDist_triangle (a + (l : ZMod L)) (ρ e) a
-  rw [ringDist_add_natCast a hl, ringDist_comm (a + (l : ZMod L))] at h1
+  have h1 := cycleDist_triangle (a + (l : ZMod L)) (ρ e) a
+  rw [ringDist_add_natCast a hl, cycleDist_comm (a + (l : ZMod L))] at h1
   omega
 
 variable (ρ) in
@@ -309,12 +289,12 @@ include h
 theorem ringDist_le_one (k : K) {e e' : 𝔼} (he : e ∈ S k) (he' : e' ∈ S k) :
     cycleDist (ρ e) (ρ e') ≤ 1 := by
   obtain ⟨x, hx⟩ := h.exists_step k
-  have h1 := ringDist_add_one x
+  have h1 := cycleDist_add_one_le x
   rcases hx e he with h2 | h2 <;> rcases hx e' he' with h3 | h3 <;> rw [h2, h3]
-  · exact (ringDist_self x).le.trans zero_le_one
-  · rwa [ringDist_comm]
+  · exact (cycleDist_self x).le.trans zero_le_one
+  · rwa [cycleDist_comm]
   · exact h1
-  · exact (ringDist_self _).le.trans zero_le_one
+  · exact (cycleDist_self _).le.trans zero_le_one
 
 /-- The terms that are reached from a crossing term in fewer than `R` steps are near it. -/
 theorem ball_subset {y : ZMod L} {k : K} (hk : k ∈ crossingTerms S ρ y) (R : ℕ) :
@@ -329,7 +309,7 @@ theorem ball_subset {y : ZMod L} {k : K} (hk : k ∈ crossingTerms S ρ y) (R : 
       have h3 := h.ringDist_le_one j he h1
       have h4 := h.ringDist_le_one k h2 he₀
       rw [hρ] at h4
-      have h5 := ringDist_triangle (ρ e) (ρ e') y
+      have h5 := cycleDist_triangle (ρ e) (ρ e') y
       omega
     | succ r ih =>
       intro j hj e he
@@ -337,7 +317,7 @@ theorem ball_subset {y : ZMod L} {k : K} (hk : k ∈ crossingTerms S ρ y) (R : 
       obtain ⟨e', h2, h3⟩ := Finset.not_disjoint_iff.1 (mem_near.1 h1)
       have h4 := ih i hi e' h2
       have h5 := h.ringDist_le_one j he h3
-      have h6 := ringDist_triangle (ρ e) (ρ e') y
+      have h6 := cycleDist_triangle (ρ e) (ρ e') y
       omega
   intro j hj
   obtain ⟨r, hr, h1⟩ := mem_ball.1 hj
@@ -619,13 +599,13 @@ theorem exists_norm_arc_le (n q : ℕ) {J Δ : ℝ} (hJ : 0 ≤ J) (hΔ : 0 < Δ
       exact ⟨bx M, by rwa [← sub_cut_apply], hbK M⟩) hΩ
     (d := fun e ↦ cycleDist (ρ e) a - (R + 1)) (fun k e he e' he' ↦ by
       have h1 := h.ringDist_le_one k he he'
-      have h2 := ringDist_triangle (ρ e) (ρ e') a
+      have h2 := cycleDist_triangle (ρ e) (ρ e') a
       omega) (Y := window ρ a (R + 1)) (Z := window ρ b (R + 1)) (fun e he ↦ by
         have := (mem_window ρ).1 he
         omega) (r := l - 2 * (R + 1)) (by omega) (fun e he ↦ by
         have h1 := (mem_window ρ).1 he
-        have h2 := ringDist_triangle b (ρ e) a
-        rw [hb, ringDist_add_natCast a hl, ← hb, ringDist_comm b] at h2
+        have h2 := cycleDist_triangle b (ρ e) a
+        rw [hb, ringDist_add_natCast a hl, ← hb, cycleDist_comm b] at h2
         omega) (B := ζ a * X₁) (X := η b * X₂) (mul_mem hζm hX₁m)
     ((h.defect_commute a).1.mul_right (h.commute_endOp hU _ _ _)) (mul_mem hηm hX₂m)
   have hmain := norm_mul_sub_exp_le hw (half_pos hΔ) h𝔄 h.isCommutantNet honsite hq

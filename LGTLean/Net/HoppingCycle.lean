@@ -22,6 +22,8 @@ open Matrix
 
 namespace ManyBody.Hopping
 
+open LGT (oddSign_true)
+
 variable {V : Type*} [Fintype V] [DecidableEq V]
 
 variable {G : SimpleGraph V} {i j k : V} {A B C D : Matrix V V ℝ}
@@ -83,7 +85,7 @@ private theorem move_end (h : ∀ x, x ≠ i → x ≠ j → p.between i j x = t
   · have e : phase (p.between i j) (S.erase i) = (-1 : ℝ) ^ (S.erase i).card := by
       rw [← Finset.prod_const]
       refine Finset.prod_congr rfl fun x hx ↦ ?_
-      rw [h x (by grind) (by grind), sgn_true]
+      rw [h x (by grind) (by grind), oddSign_true]
     rw [ite_eq_left he, ite_eq_left he, e, neg_one_pow_eq_ite]
     have t : Even S.card ↔ ¬Even (S.erase i).card := by
       rw [← Nat.even_add_one, Finset.card_erase_add_one he.1]

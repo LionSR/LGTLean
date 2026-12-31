@@ -63,9 +63,9 @@ theorem exists_glueball_charge_spectrum {N : ℕ} (hN : 3 ≤ N)
         ((N = 3 → 0 < x) → ∃ v : ConfigL2 ((Fin D → ZMod L) × Fin D) (Σ J, d J × d J),
           hb.IsTorusMassPair L D a (-(x : ℂ)) (r (lightParity N D)) e Ω v ∧
           (∀ w, relabelL2 (torusLinkShift w) v = v) ∧
-          U v = (bandSign (lightParity N D) : ℂ) • v ∧
+          U v = (oddSign (lightParity N D) : ℂ) • v ∧
           hb.HasTorusExcitationBounds L D a (-(x : ℂ)) (e + r (lightParity N D)) Ω v U
-            (bandSign (lightParity N D)) (A * (x ^ 2 / a) / L ^ 2)
+            (oddSign (lightParity N D)) (A * (x ^ 2 / a) / L ^ 2)
             (A * (x ^ 2 / a)) (B * (x ^ 2 / a) / L ^ 2)) := by
   classical
   have : Nontrivial (Fin N) := Fin.nontrivial_iff_two_le.2 (by omega)
@@ -151,8 +151,8 @@ theorem exists_isolated_glueball_charge {N : ℕ} (hN : 3 ≤ N)
         0 < r ∧ hb.IsTorusMassPair L D a (-(x : ℂ)) r e Ω φ ∧
         (∀ w, relabelL2 (torusLinkShift w) Ω = Ω ∧ relabelL2 (torusLinkShift w) φ = φ) ∧
         IsLinkBasis.IsFieldConjugation (Fin D → ZMod L) hb (specialUnitaryConj (Fin N)) U ∧
-        U Ω = Ω ∧ U φ = (bandSign (lightParity N D) : ℂ) • φ ∧
-        hb.HasTorusExcitationBounds L D a (-(x : ℂ)) (e + r) Ω φ U (bandSign (lightParity N D))
+        U Ω = Ω ∧ U φ = (oddSign (lightParity N D) : ℂ) • φ ∧
+        hb.HasTorusExcitationBounds L D a (-(x : ℂ)) (e + r) Ω φ U (oddSign (lightParity N D))
           (A * (x ^ 2 / a) / L ^ 2) (A * (x ^ 2 / a)) (B * (x ^ 2 / a) / L ^ 2) := by
   obtain ⟨b, C, o, hb, hR, x₀, K', A, B, hx₀, -, hA, hB, H⟩ :=
     exists_glueball_charge_spectrum hN μ R hT hD
@@ -165,7 +165,7 @@ theorem exists_isolated_glueball_charge {N : ℕ} (hN : 3 ≤ N)
 
 /-- **A physical pair at rest on the torus.** Both states are normalized and
 translation invariant. Charge conjugation fixes the vacuum, and its eigenvalue
-on the state attaining the gap is `bandSign (lightParity N D)`. -/
+on the state attaining the gap is `oddSign (lightParity N D)`. -/
 theorem exists_glueball_charge {N : ℕ} (hN : 3 ≤ N)
     [MeasurableSpace (specialUnitaryGroup (Fin N) ℂ)]
     [BorelSpace (specialUnitaryGroup (Fin N) ℂ)] (μ : Measure (specialUnitaryGroup (Fin N) ℂ))
@@ -186,7 +186,7 @@ theorem exists_glueball_charge {N : ℕ} (hN : 3 ≤ N)
         0 < r ∧ hb.IsTorusMassPair L D a (-(x : ℂ)) r e Ω φ ∧
         (∀ w, relabelL2 (torusLinkShift w) Ω = Ω ∧ relabelL2 (torusLinkShift w) φ = φ) ∧
         IsLinkBasis.IsFieldConjugation (Fin D → ZMod L) hb (specialUnitaryConj (Fin N)) U ∧
-        U Ω = Ω ∧ U φ = (bandSign (lightParity N D) : ℂ) • φ := by
+        U Ω = Ω ∧ U φ = (oddSign (lightParity N D) : ℂ) • φ := by
   obtain ⟨b, C, o, hb, hR, x₀, A, B, hx₀, -, -, H⟩ :=
     exists_isolated_glueball_charge hN μ R hT hD
   refine ⟨b, C, o, hb, hR, x₀, hx₀, ?_⟩

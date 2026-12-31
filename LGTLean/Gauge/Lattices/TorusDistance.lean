@@ -3,6 +3,7 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
+import LGTLean.Gauge.Lattices.RectangularTorus
 import LGTLean.Net.SpectralFlow.Geometry
 import Mathlib.Data.ZMod.ValMinAbs
 
@@ -19,9 +20,6 @@ open Finset ManyBody.SpectralFlow
 noncomputable section
 
 namespace LGT.AbelianDuality
-
-/-- The links of the torus. -/
-abbrev TorusLink (M N : ℕ) : Type := (ZMod M × ZMod N) × Bool
 
 variable {M N : ℕ}
 

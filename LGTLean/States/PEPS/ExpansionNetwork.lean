@@ -39,11 +39,6 @@ section Paths
 
 variable {V E : Type*} [DecidableEq V] [DecidableEq E] {Λ : Lattice V E}
 
-/-- The links of a path are connected through vertices, and the path starts at one of them. -/
-theorem isConnectedFamily_links {x y : V} (p : Λ.Path x y) (hp : p.links.Nonempty) :
-    IsConnectedFamily (Λ.linkEnds) p.links ∧ x ∈ p.links.biUnion (Λ.linkEnds) :=
-  Lattice.isConnectedFamily_links p hp
-
 /-- The union of the supports of a connected set of terms is a connected set of links. -/
 theorem isConnectedFamily_biUnion_links {ι : Type*} [DecidableEq ι] {S : ι → Finset E}
     (hS : ∀ i, IsConnectedFamily (Λ.linkEnds) (S i)) {Q : Finset ι} (hQ : IsConnectedFamily S Q) :

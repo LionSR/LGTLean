@@ -62,7 +62,7 @@ theorem additional (p : Paths 𝓧) (hv : p.Valid z)
     (hc : Compatible X p (D i) (2 * ε)) (hr : p.Controls (Remote D a i ε))
     (hε : 0 ≤ ε) (hρ : 1 / 2 ≤ ρ) (hb : 2 / 3 + 12 * ε ≤ ρ ^ 2)
     (hi : i ∉ R) (hp : Passed D a z ρ R) :
-    ‖toEuclideanLin (pin a (D i)) (toEuclideanLin (pin a (tested D R)) z)‖ ≤
+    ‖toEuclideanLin (pin a (D i)) (toEuclideanLin (pin a (R.biUnion D)) z)‖ ≤
       ρ ^ (R.card + 1) := by
   have he (U : Matrix 𝓧 𝓧 ℂ) (hh : Remote D a i ε U) := hh.bound hε hρ hi hp
   obtain ⟨h1, h2, h3, h4⟩ := hr

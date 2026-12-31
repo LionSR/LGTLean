@@ -34,8 +34,6 @@ namespace PositiveExpansion
 
 variable (h : PositiveExpansion x v w)
 
-private theorem self_re (z : V) : (⟪z,z⟫_ℂ).re = ‖z‖ ^ 2 := inner_self_eq_norm_sq (𝕜 := ℂ) z
-
 private def balance [DecidableEq I] (v : I → V) (i j : I) :=
   (if i = j then (⟪v i,v i⟫_ℂ).re else 0) * 2 - (⟪v i,v j⟫_ℂ).re
 
@@ -52,7 +50,7 @@ private theorem lower_pair [DecidableEq I] (u : I → ℂ) (i j : I) :
       2 * (⟪u i • v i,u j • v j⟫_ℂ).re := by
   by_cases he : i = j
   · subst j
-    simp only [balance,ite_true,self_re,norm_smul,mul_pow]
+    simp only [balance,ite_true,re_inner_self,norm_smul,mul_pow]
     exact le_of_eq (by ring)
   obtain ⟨a,ha,hg⟩ := h.gram i j
   simp only [balance,ite_eq_right he,ite_eq_right (Ne.symm he)]
@@ -69,7 +67,7 @@ theorem norm_sq_ge (hd : DiagonalShare x v ρ) (u : I → ℂ) :
     sum_le_sum (s := univ) fun j _ ↦ h.lower_pair u i j
   simp only [sum_add_distrib,← mul_sum,← Complex.re_sum,← inner_sum,← sum_inner] at hi
   rw [sum_comm (f := fun i j ↦ ‖u j‖ ^ 2 * balance v j i)] at hi
-  simp only [← mul_sum,self_re] at hi
+  simp only [← mul_sum,re_inner_self] at hi
   refine le_trans ?_ (show (∑ i, ‖u i‖ ^ 2 * ∑ j, balance v i j) ≤ _ by linarith only [hi])
   rw [mul_sum]
   exact sum_le_sum fun i _ ↦ by
@@ -82,7 +80,7 @@ theorem relative_lower [Nonempty I] (hd : DiagonalShare x v ρ) (hρ : 1 ≤ 2 *
   obtain ⟨c,hc⟩ := h.row
   have he : ‖x‖ ^ 2 = c * ∑ i, w i := by
     calc
-      _ = (⟪∑ i, v i,x⟫_ℂ).re := by rw [h.sum_eq,self_re]
+      _ = (⟪∑ i, v i,x⟫_ℂ).re := by rw [h.sum_eq,re_inner_self]
       _ = _ := by rw [sum_inner,Complex.re_sum,mul_sum]; exact sum_congr rfl fun i _ ↦ hc i
   have hp : 0 ≤ c := nonneg_of_mul_nonneg_left (he ▸ sq_nonneg ‖x‖)
     (sum_pos (fun i _ ↦ h.pos i) univ_nonempty)

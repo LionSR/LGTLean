@@ -98,7 +98,7 @@ theorem apply_eq_zero_of_mem_stringRegion {S : Finset 𝔼}
     (h : ∃ e ∉ S, x e ≠ y e) : O (ketL2 y) x = 0 := by
   have h1 := (mem_configNet_region_iff.1 (mem_stringRegion.1 hO).1).1 x y h
   rw [signOp_mul_mul_apply] at h1
-  exact (mul_eq_zero.1 h1).resolve_left (sign_ne_zero' _)
+  exact (mul_eq_zero.1 h1).resolve_left (paritySign_ne_zero _)
 
 /-- Conjugation with a sign of sites that the operator does not change. -/
 theorem signOp_conj_pairExponent {S T T' : Finset 𝔼} (hT : Disjoint T S) (hT' : Disjoint T' S)
@@ -234,7 +234,7 @@ theorem stringRegion_eq_fermionRegion [Fintype 𝔼] (S : Finset 𝔼) :
   have h2 : ∀ x y : 𝔼 → κ, (∃ e ∉ S, x e ≠ y e) → O (ketL2 y) x = 0 := fun x y hxy ↦ by
     have h3 := (mem_configNet_region_iff.1 h).1 x y hxy
     rw [signOp_mul_mul_apply] at h3
-    exact (mul_eq_zero.1 h3).resolve_left (sign_ne_zero' _)
+    exact (mul_eq_zero.1 h3).resolve_left (paritySign_ne_zero _)
   exact (commute_parityOn (Finset.subset_univ S) h2).symm
 
 /-- **An even operator of `S` is an operator on the tensor factors of `S` and of the strings.** -/

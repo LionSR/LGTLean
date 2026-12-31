@@ -85,7 +85,7 @@ private theorem extended_score_bound (hL : L ≤ M) (hM : M ≤ L + 1) (hm : Eve
     score torusSrc torusDst sgn τ a b ψ f ≤ (B + 20 * a * L) * ∑ x, ψ x ^ 2 := by
   obtain ⟨J,K,A,hs,hd,hc⟩ := torus_inner_bonds hL
   have ht := score_bound_of_extension J K A hs hd ha hb
-    (show ∀ g, |sgn g| ≤ 1 by intro g; rcases signR_eq g with h | h <;> simp [h])
+    (show ∀ g, |sgn g| ≤ 1 by intro g; rcases GroupElement.sgn_eq g with h | h <;> simp [h])
     (show Function.Involutive τ from by unfold Function.Involutive; decide)
     (torus_reflection_cut hm) hB ψ f
   refine ht.trans (mul_le_mul_of_nonneg_right ?_ (sum_nonneg fun _ _ ↦ sq_nonneg _))

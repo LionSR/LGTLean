@@ -119,7 +119,7 @@ theorem IsLinkBasis.exchange_resolvent_three (hL : 3 ≤ L) (β : PlaquetteIndex
       Complex.ofReal_zero, mul_zero, Finset.sum_const_zero, add_zero, sub_zero]
     ring
   simp only [hp, ne_eq, not_false_eq_true, true_and, ite_false]
-  rw [hs, loopCoefficient_flipLoop, loopCoefficient_flipLoop, star_star]
+  rw [hs, loopCoefficient_flipDir, loopCoefficient_flipDir, star_star]
   push_cast
   ring
 
@@ -167,9 +167,9 @@ theorem IsLinkBasis.secondForm_three (hL : 3 ≤ L) (β : PlaquetteIndex L D →
     hb.exchange_resolvent_three hT hc hL β h ha, pairWeightThree]
   by_cases hp : i.1 = j.1
   · have hs : i.2 ≠ j.2 := fun hs ↦ h (Prod.ext hp hs)
-    have hj := (eq_or_flipLoop_of_fst hp.symm).resolve_left (Ne.symm h)
+    have hj := (eq_or_flipDir_of_fst hp.symm).resolve_left (Ne.symm h)
     rw [ite_eq_left (And.intro hp hs), ite_eq_left hp, ite_eq_right h, ite_eq_left hp,
-      ite_eq_left hp, hj, loopCoefficient_flipLoop, star_star]
+      ite_eq_left hp, hj, loopCoefficient_flipDir, star_star]
     push_cast
     ring
   rw [ite_eq_right (fun h' ↦ hp h'.1), ite_eq_right hp, ite_eq_right hp, ite_eq_right hp]

@@ -40,10 +40,8 @@ noncomputable def delta (c : T → Fin N) (e : Edge T) : ℂ := if c e.1 = c e.2
 /-- The simultaneous equalities. -/
 noncomputable def constraints (c : T → Fin N) (es : List (Edge T)) : ℂ := (es.map (delta c)).prod
 
-private def redirect (i j : T) (k : T) := if k = i then j else k
-
 private def identify (i j : T) (es : List (Edge T)) : List (Edge T) :=
-  es.map (Prod.map (redirect i j) (redirect i j))
+  es.map (Prod.map (Function.update id i j) (Function.update id i j))
 
 /-- Redundant equalities after eliminating the dependent colors. -/
 def nullity : List (Edge T) → ℕ
@@ -63,11 +61,11 @@ private theorem sum_identify (i j : T) (h : i ≠ j) (es : List (Edge T)) :
   conv_rhs => rw [sum_comm]
   refine sum_congr rfl fun y _ ↦ ?_
   let z := y ⟨j, h.symm⟩
-  have hE (u : Fin N) : E (u, y) ∘ redirect i j = E (z, y) := by
+  have hE (u : Fin N) : E (u, y) ∘ Function.update id i j = E (z, y) := by
     funext k
     by_cases hk : k = i
-    · subst k; simp [E, redirect, Equiv.piSplitAt_symm_apply, h.symm, z]
-    · simp [E, redirect, Equiv.piSplitAt_symm_apply, hk]
+    · subst k; simp [E, Equiv.piSplitAt_symm_apply, h.symm, z]
+    · simp [E, Equiv.piSplitAt_symm_apply, hk]
   have h₁ (u : Fin N) : constraints (E (u, y)) ((i, j) :: es) =
       if u = z then constraints (E (u, y)) es else 0 := by
     simp [constraints, delta, E, Equiv.piSplitAt_symm_apply, h.symm, z]

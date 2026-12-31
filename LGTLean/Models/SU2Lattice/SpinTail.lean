@@ -59,9 +59,6 @@ namespace Untruncated
 
 open SU2Irreps FluxTail
 
-theorem det_inclusion (g : Matrix.specialUnitaryGroup (Fin 2) ℂ) : (doublet g).det = 1 :=
-  (Matrix.mem_specialUnitaryGroup_iff.1 g.2).2
-
 theorem conjTranspose_inclusion_mul (g : Matrix.specialUnitaryGroup (Fin 2) ℂ) :
     (doublet g)ᴴ * doublet g = 1 :=
   Matrix.mem_unitaryGroup_iff'.1 (Matrix.mem_specialUnitaryGroup_iff.1 g.2).1
@@ -73,7 +70,7 @@ variable {G : Type*} [Group G] {D : G →* Matrix (Fin 2) (Fin 2) ℂ} {hD : ∀
 omit [LinearOrder V] [Fintype V] [Fintype E] in
 theorem wilsonLine_eq_inclusion [DecidableEq V] : ∀ {x y : V} (p : Λ.Path x y),
     (RepBasis.system D (normCoupling D hD) Λ).wilsonLine p =
-      (RepBasis.system doublet (normCoupling doublet det_inclusion) Λ).wilsonLine p
+      (RepBasis.system doublet (normCoupling doublet det_doublet) Λ).wilsonLine p
   | _, _, .nil _ => rfl
   | _, _, .forward _ p => congrArg _ (wilsonLine_eq_inclusion p)
   | _, _, .backward _ p => congrArg _ (wilsonLine_eq_inclusion p)
@@ -83,7 +80,7 @@ transformations. -/
 theorem hermitianHamiltonian_eq_inclusion (plaq : P → Σ x : V, Λ.Path x x) (β : P → ℂ) (g2 : ℝ)
     (m : V → ℝ) (t : E → ℂ) :
     hermitianHamiltonian D hD Λ plaq β g2 m t =
-      hermitianHamiltonian doublet det_inclusion Λ plaq β g2 m t := by
+      hermitianHamiltonian doublet det_doublet Λ plaq β g2 m t := by
   refine (configBasis V E).ext fun x ↦ ?_
   rw [hermitianHamiltonian_configBasis, hermitianHamiltonian_configBasis]
   simp only [GaugeSystem.wilsonLoop, GaugeSystem.fermionHopping, wilsonLine_eq_inclusion]
@@ -135,9 +132,9 @@ theorem tsum_spin_tail_le {plaq : P → Σ x : V, Λ.Path x x}
   rw [hsets, ← norm_cut_sq]
   refine (norm_sq_cut_le_of_symmetry (b := configBasis V E)
     (n := fun x ↦ (leftWeight (x.2 l) : ℝ)) (c := fun x ↦ casimirNumber (x.2 l))
-    (Θ := fun a ↦ ((RepBasis.system doublet (normCoupling doublet det_inclusion) Λ).gauge
+    (Θ := fun a ↦ ((RepBasis.system doublet (normCoupling doublet det_doublet) Λ).gauge
       (fun _ ↦ g a) : Module.End ℂ _))
-    (Θ' := fun a ↦ ((RepBasis.system doublet (normCoupling doublet det_inclusion) Λ).gauge
+    (Θ' := fun a ↦ ((RepBasis.system doublet (normCoupling doublet det_doublet) Λ).gauge
       (fun _ ↦ g a)⁻¹ : (Module.End ℂ _)ˣ))
     (fun a ↦ isAdjoint_gauge conjTranspose_inclusion_mul _) (fun a ↦ ?_) (fun a ↦ ?_) ?_
     (fun a ↦ ?_) (fun x ↦ leftWeight_sq_le (x.2 l)) (by positivity)
@@ -146,10 +143,10 @@ theorem tsum_spin_tail_le {plaq : P → Σ x : V, Λ.Path x x}
     (fun W' hW' χ hχ ↦ ?_) hW hψ).trans (le_of_eq (by ring))
   · rw [map_inv, Units.inv_mul]
   · rw [map_inv, Units.mul_inv]
-  · rw [← linkEmb_fluxOp_eq_diagOp (D := doublet) (hD := det_inclusion) (Λ := Λ),
-      ← linkEmb_electric_eq_diagOp (D := doublet) (hD := det_inclusion) (Λ := Λ)]
+  · rw [← linkEmb_fluxOp_eq_diagOp (D := doublet) (hD := det_doublet) (Λ := Λ),
+      ← linkEmb_electric_eq_diagOp (D := doublet) (hD := det_doublet) (Λ := Λ)]
     exact sum_rotated_fluxOp_sq hg' l
-  · rw [← linkEmb_electric_eq_diagOp (D := doublet) (hD := det_inclusion) (Λ := Λ)]
+  · rw [← linkEmb_electric_eq_diagOp (D := doublet) (hD := det_doublet) (Λ := Λ)]
     exact linkEmb_electric_mul_gauge _ _ l
   · have h := tsum_flux_tail_le hp hg hE hW' l hv hlv hΛ₀ hω hχ
     rw [norm_cut_sq]

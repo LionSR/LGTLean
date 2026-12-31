@@ -26,15 +26,6 @@ variable {n : Type*} [Fintype n] [DecidableEq n]
   {U A B : Matrix n n ℂ} {W W' : Submodule ℂ (EuclideanSpace ℂ n)}
   {ε ε' η : ℝ} {x y : EuclideanSpace ℂ n}
 
-theorem norm_toEuclideanLin_of_unitary (hU : U ∈ unitary (Matrix n n ℂ))
-    (x : EuclideanSpace ℂ n) : ‖toEuclideanLin U x‖ = ‖x‖ := by
-  have hn := CStarRing.norm_le_one_of_mem_unitary hU
-  apply le_antisymm (norm_toEuclideanLin_le_of_contraction hn _)
-  have he := norm_toEuclideanLin_le_of_contraction
-    (U := star U) (by rwa [norm_star]) (toEuclideanLin U x)
-  rw [← toEuclideanLin_mul_apply, Unitary.star_mul_self_of_mem hU] at he
-  simpa using he
-
 theorem inner_unitary_conjugate (hU : U ∈ unitary (Matrix n n ℂ))
     (A : Matrix n n ℂ) (x : EuclideanSpace ℂ n) :
     ⟪toEuclideanLin U x, toEuclideanLin (U * A * star U) (toEuclideanLin U x)⟫_ℂ =

@@ -31,19 +31,19 @@ open MatterSites
 variable {N L D : ℕ} [NeZero L]
 
 theorem parityExchange_gram [Fact (1 < L)] (N : ℕ) (r : Bool) (p q : PlaquetteIndex L D) :
-    (parityExchange N r p q : ℂ) = (bandSign r : ℂ) * parityHopping N r *
+    (parityExchange N r p q : ℂ) = (oddSign r : ℂ) * parityHopping N r *
       ((squareIncidence L D r)ᴴ * squareIncidence L D r) p q := by
   rw [parityExchange_eq_sum, Complex.ofReal_sum, squareIncidence_gram, Finset.mul_sum]
   refine Finset.sum_congr rfl fun e _ ↦ ?_
   split_ifs
   · simp
-  · cases r <;> simp [bandSign]
+  · cases r <;> simp [oddSign]
 
 /-- At odd parity use signed incidence. At even parity use its absolute value. -/
 theorem parityMatrix_eq_gram (hL : 3 ≤ L) (N : ℕ) (a x : ℝ) (r : Bool) :
     parityMatrix (glueballMatrix (L := L) (D := D) N a (fun _ ↦ -(x : ℂ))) r =
-      (((parityDiagonal N D r + 4 * bandSign r * parityHopping N r) * (x ^ 2 / a) : ℝ) : ℂ) • 1 -
-      ((bandSign r * parityHopping N r * (x ^ 2 / a) : ℝ) : ℂ) •
+      (((parityDiagonal N D r + 4 * oddSign r * parityHopping N r) * (x ^ 2 / a) : ℝ) : ℂ) • 1 -
+      ((oddSign r * parityHopping N r * (x ^ 2 / a) : ℝ) : ℂ) •
         ((squareIncidence L D r)ᴴ * squareIncidence L D r) := by
   have : Fact (1 < L) := ⟨by omega⟩
   ext p q
@@ -71,7 +71,7 @@ theorem parityMatrix_odd_mulVec (hL : 3 ≤ L) (N : ℕ) (a x : ℝ)
       ((parityMinimum N D true * (x ^ 2 / a) : ℝ) : ℂ) • v := by
   rw [parityMatrix_eq_gram hL, Matrix.sub_mulVec, Matrix.smul_mulVec, Matrix.one_mulVec,
     Matrix.smul_mulVec, ← Matrix.mulVec_mulVec, hv, Matrix.mulVec_zero, smul_zero, sub_zero]
-  simp [parityMinimum, bandSign, sub_eq_add_neg]
+  simp [parityMinimum, oddSign, sub_eq_add_neg]
 
 /-- The row sums at both parities give eigenvalues. In the odd sector it
 is essential to keep the signs when summing the row. -/
@@ -94,7 +94,7 @@ theorem parityMatrix_odd_posSemidef (hN : 3 ≤ N) (hL : 3 ≤ L)
   have hc : (0 : ℂ) ≤ ((parityHopping N true * (x ^ 2 / a) : ℝ) : ℂ) :=
     Complex.zero_le_real.2 (by positivity)
   rw [parityMatrix_eq_gram hL]
-  simpa [bandSign, parityMinimum, sub_eq_add_neg, neg_smul] using
+  simpa [oddSign, parityMinimum, sub_eq_add_neg, neg_smul] using
     (Matrix.posSemidef_conjTranspose_mul_self (squareIncidence L D true)).smul hc
 
 /-- **The least shift in each parity block.** This statement concerns the

@@ -96,7 +96,7 @@ theorem signOp_configBasis (j : 𝒞) (q : (ZMod L × ZMod L → Unit) × 𝒞) 
 theorem signOp_signOp (j : 𝒞) (φ : 𝓗) : signOp j (signOp j φ) = φ := by
   have h1 : signOp j ∘ₗ signOp j = LinearMap.id := (configBasis _ _).ext fun q ↦ by
     rw [LinearMap.comp_apply, signOp_configBasis, map_smul, signOp_configBasis, smul_smul,
-      RepFunctions.sign_mul_self, one_smul, LinearMap.id_apply]
+      unitSign_mul_self, one_smul, LinearMap.id_apply]
   exact LinearMap.congr_fun h1 φ
 
 /-- `S_j` and a flip operator commute up to a sign. -/
@@ -111,7 +111,7 @@ theorem flipOp_signOp (j c : 𝒞) (φ : 𝓗) :
       congr 1
       rw [map_mul]
       push_cast
-      rw [mul_comm ((linkCharacter j q.2 : ℤ) : ℂ), ← mul_assoc, RepFunctions.sign_mul_self,
+      rw [mul_comm ((linkCharacter j q.2 : ℤ) : ℂ), ← mul_assoc, unitSign_mul_self,
         one_mul]
   exact LinearMap.congr_fun h1 φ
 

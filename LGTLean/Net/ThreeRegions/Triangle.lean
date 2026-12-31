@@ -57,7 +57,7 @@ theorem triangle (a : 𝓧) (hd : Disjoint (M ∩ N) K)
   obtain ⟨D, he', hD⟩ := hN
   obtain ⟨P, hp, hP⟩ := hK
   let y := toEuclideanLin A z
-  have hy : ‖y‖ ≤ s := (norm_unitary hu z).trans_le hz
+  have hy : ‖y‖ ≤ s := (norm_toEuclideanLin_of_unitary hu z).trans_le hz
   have hm : Disjoint N (K ∩ M) := disjoint_left.2 fun _ hn hm ↦
     disjoint_left.1 hd (mem_inter.2 ⟨(mem_inter.1 hm).2, hn⟩) (mem_inter.1 hm).1
   have h1 := route a hu hc disjoint_sdiff (sdiff_subset (s := K)) hC

@@ -46,7 +46,7 @@ section Cells
 variable {G : Type*} [Group G] [Fintype G] [DecidableEq G] {ℓ r : ℕ} [NeZero ℓ] [NeZero r]
 
 /-- The cell in the coordinates of the contours. -/
-def toCube (y : SpaceTime.Vertex 2 (2 * ℓ) (2 * ℓ)) : Cell (2 * ℓ) := cellAt y.1 y.2
+def toCube (y : SpaceTime.Vertex 2 (2 * ℓ) (2 * ℓ)) : TorusSite 3 (2 * ℓ) := cellAt y.1 y.2
 
 theorem slabTime_eq (n : ZMod (2 * ℓ)) (j : ℕ) :
     slabTime r n j = slabStart ℓ r n + (j : ZMod (2 * ℓ * r)) := by
@@ -86,11 +86,11 @@ def cubeDir : Option (Fin 2) → Fin 3
   | some i => Fin.castSucc i
 
 theorem toCube_add_step (y : SpaceTime.Vertex 2 (2 * ℓ) (2 * ℓ)) (k : Option (Fin 2)) :
-    toCube (y + step k) = toCube y + dir (cubeDir k) := by
+    toCube (y + step k) = toCube y + torusUnit (cubeDir k) := by
   funext c
   cases k with
-  | none => fin_cases c <;> simp [toCube, cellAt, step, dir, cubeDir]
-  | some i => fin_cases i <;> fin_cases c <;> simp [toCube, cellAt, step, dir, cubeDir]
+  | none => fin_cases c <;> simp [toCube, cellAt, step, torusUnit, cubeDir]
+  | some i => fin_cases i <;> fin_cases c <;> simp [toCube, cellAt, step, torusUnit, cubeDir]
 
 theorem inSquare_toCube {z x : SpaceTime.Vertex 2 (2 * ℓ) (2 * ℓ)} {k l : Option (Fin 2)}
     (h : x = z ∨ x = z + step k ∨ x = z + step l ∨ x = z + step k + step l) :

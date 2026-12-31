@@ -29,17 +29,17 @@ variable {N D L : ℕ}
 
 /-- The sign change which makes the lighter polarization constant. -/
 def lightSign (N D : ℕ) (u : Bool) : ℝ :=
-  if u then bandSign (lightParity N D) else 1
+  if u then oddSign (lightParity N D) else 1
 
 theorem abs_lightSign (N D : ℕ) (u : Bool) : |lightSign N D u| = 1 := by
-  simp [lightSign, bandSign, apply_ite abs]
+  simp [lightSign, oddSign, apply_ite abs]
 
 theorem lightSign_mul_self (N D : ℕ) (u : Bool) : lightSign N D u * lightSign N D u = 1 := by
-  cases u <;> simp [lightSign, bandSign_mul_self]
+  cases u <;> simp [lightSign, oddSign_mul_self]
 
 /-- Comparison constant for the entire form. -/
 def glueballCoercivity (N D : ℕ) : ℝ :=
-  let s := bandSign (lightParity N D)
+  let s := oddSign (lightParity N D)
   let d : ℝ := 8 * D - 12
   min (parityHopping N (lightParity N D) / 2)
     ((d * (s * parallelExchange N) - s * orientationShift N) / (d + 1))
@@ -50,11 +50,11 @@ theorem glueballCoercivity_pos (hN : 4 ≤ N) (hD : 2 ≤ D) :
   have he := parityLower_light_lt hN hD
   have hs := parityLower_sub N D
   refine lt_min (half_pos (parityHopping_pos (by omega) _)) (div_pos ?_ (by linarith))
-  cases h : lightParity N D <;> rw [h] at he <;> simp only [bandSign, Bool.not_false,
+  cases h : lightParity N D <;> rw [h] at he <;> simp only [oddSign, Bool.not_false,
     Bool.not_true, ite_true, Bool.false_eq_true, ite_false] at he ⊢ <;> linarith
 
 private theorem reversal_le (N : ℕ) (hD : 2 ≤ D) :
-    let s := bandSign (lightParity N D)
+    let s := oddSign (lightParity N D)
     let d : ℝ := 8 * D - 12
     let c := glueballCoercivity N D
     c - d * (s * parallelExchange N - c) ≤ -s * orientationShift N := by
@@ -67,7 +67,7 @@ private theorem reversal_le (N : ℕ) (hD : 2 ≤ D) :
 
 private theorem signed_exchange_bounds (hN : 4 ≤ N) (hL : 3 ≤ L)
     {z : Fin D → ZMod L} {i j : Plane D} (h : IsNeighbour z i j) :
-    let s := bandSign (lightParity N D)
+    let s := oddSign (lightParity N D)
     let A := squareExchange N ((z, i), false) ((0, j), false)
     let B := squareExchange N ((z, i), false) ((0, j), true)
     s * parallelExchange N ≤ A ∧ s * parallelExchange N ≤ s * B ∧
@@ -87,11 +87,11 @@ private theorem signed_exchange_bounds (hN : 4 ≤ N) (hL : 3 ≤ L)
   refine ⟨?_, ?_, by linarith⟩
   · have hp := parallelExchange_pos (show 3 ≤ N by omega)
     dsimp [s]
-    cases lightParity N D <;> simp [bandSign] <;> linarith
+    cases lightParity N D <;> simp [oddSign] <;> linarith
   · simp only [parityHopping] at ht hu
     change A + s * B = oppositeExchange N + s * parallelExchange N at ht
     dsimp [s] at ht ⊢
-    cases he : lightParity N D <;> rw [he] at ht <;> simp [bandSign] at ht hu ⊢ <;> linarith
+    cases he : lightParity N D <;> rw [he] at ht <;> simp [oddSign] at ht hu ⊢ <;> linarith
 
 variable [NeZero L]
 
@@ -124,18 +124,18 @@ private theorem glueballWeight_flip (hL : 3 ≤ L) (N : ℕ) (z : Fin D → ZMod
     (i j : Plane D) (b c : Bool) :
     glueballWeight N z (i, !b) (j, !c) = glueballWeight N z (i, b) (j, c) := by
   have he : lightSign N D (!b) * lightSign N D (!c) = lightSign N D b * lightSign N D c := by
-    cases b <;> cases c <;> simp [lightSign, bandSign_mul_self]
+    cases b <;> cases c <;> simp [lightSign, oddSign_mul_self]
   simp only [glueballWeight, he, glueballMatrix_flip hL]
 
 private theorem glueballWeight_reverse (hL : 3 ≤ L) (N : ℕ) (i : Plane D) :
     glueballWeight N (0 : Fin D → ZMod L) (i, false) (i, true) =
-      -bandSign (lightParity N D) * orientationShift N := by
+      -oddSign (lightParity N D) * orientationShift N := by
   rw [glueballWeight, glueballMatrix_const_neg hL]
   simp [lightSign]
 
 private theorem weight_neighbour (hN : 4 ≤ N) (hL : 3 ≤ L) {z : Fin D → ZMod L}
     {i j : Plane D} (h : IsNeighbour z i j) (u v w y : ℂ) :
-    let s := bandSign (lightParity N D)
+    let s := oddSign (lightParity N D)
     let c := glueballCoercivity N D
     let x := ‖u - w‖ ^ 2 + ‖v - y‖ ^ 2
     let t := ‖u - y‖ ^ 2 + ‖v - w‖ ^ 2
@@ -155,7 +155,7 @@ private theorem weight_pair (hN : 4 ≤ N) (hD : 2 ≤ D) (hL : 3 ≤ L) (z : Fi
     (i j : Plane D) (v : Plane D × Bool → ℂ) (ξ : ℂ) (hξ : ‖ξ‖ = 1)
     (h0 : z = 0 → ξ = 1) :
     let c := glueballCoercivity N D
-    let k := bandSign (lightParity N D) * parallelExchange N - c
+    let k := oddSign (lightParity N D) * parallelExchange N - c
     let d : ℝ := 8 * D - 12
     let f := orientationDifference v
     let q := fun b b' ↦ ‖v (i, b) - ξ * v (j, b')‖ ^ 2
@@ -210,7 +210,7 @@ theorem glueballWeight_lower (hN : 4 ≤ N) (hD : 2 ≤ D) (hL : 3 ≤ L)
       ∑ z, ∑ i, ∑ j, glueballWeight N z i j * ‖v i - χ z * v j‖ ^ 2 := by
   classical
   let c := glueballCoercivity N D
-  let k := bandSign (lightParity N D) * parallelExchange N - c
+  let k := oddSign (lightParity N D) * parallelExchange N - c
   let d : ℝ := 8 * D - 12
   let f := orientationDifference v
   have he : k * (∑ z : Fin D → ZMod L, ∑ i, ∑ j,

@@ -3,6 +3,7 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
+import LGTLean.Net.Elementary
 import LGTLean.Net.Leakage.ExponentialWeight
 
 /-!
@@ -72,13 +73,9 @@ section Exponent
 
 variable {s₀ : ℝ}
 
-theorem tanh_nonneg_of_nonneg {x : ℝ} (hx : 0 ≤ x) : 0 ≤ Real.tanh x := by
-  rw [Real.tanh_eq_sinh_div_cosh]
-  exact div_nonneg (Real.sinh_nonneg_iff.mpr hx) (Real.cosh_pos _).le
-
 private theorem exp_mul_tanh_mem (hγ : 0 ≤ γ) (hs₀ : 0 ≤ s₀) (t : ℝ) :
     Real.exp (-(γ * |t|)) * Real.tanh (s₀ / 2) ∈ Set.Ico (0 : ℝ) 1 := by
-  have h1 := tanh_nonneg_of_nonneg (x := s₀ / 2) (by positivity)
+  have h1 := LGT.tanh_nonneg (x := s₀ / 2) (by positivity)
   refine ⟨mul_nonneg (Real.exp_pos _).le h1, ?_⟩
   refine (mul_le_of_le_one_left h1 (Real.exp_le_one_iff.mpr ?_)).trans_lt (Real.tanh_lt_one _)
   have := mul_nonneg hγ (abs_nonneg t)
@@ -137,7 +134,7 @@ theorem weightExponent_le (t : ℝ) : weightExponent γ s₀ t ≤ s₀ := by
   have h3 : Real.exp (-(γ * |t|)) * Real.tanh (s₀ / 2) ≤
       Real.exp (-(γ * |(0 : ℝ)|)) * Real.tanh (s₀ / 2) := by
     refine mul_le_mul_of_nonneg_right (Real.exp_le_exp.mpr ?_)
-      (tanh_nonneg_of_nonneg (by positivity))
+      (LGT.tanh_nonneg (by positivity))
     have := mul_nonneg hγ (abs_nonneg t)
     simpa using this
   exact sub_le_sub (Real.log_le_log (by linarith [h1.1]) (by linarith))

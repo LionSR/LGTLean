@@ -46,7 +46,8 @@ private theorem encode_onto {U : LinkMatrix G L} (hu : U ∈ unitary (LinkMatrix
   let A := (toEuclideanLin U).comp (input z)
   have hi : Function.Injective A := by
     refine (injective_iff_map_eq_zero _).2 fun f hf ↦ norm_eq_zero.1 ?_
-    rw [← input_norm z, ← norm_unitary hu, show toEuclideanLin U (input z f) = 0 from hf, norm_zero]
+    rw [← input_norm z, ← norm_toEuclideanLin_of_unitary hu,
+        show toEuclideanLin U (input z f) = 0 from hf, norm_zero]
   rw [← LinearMap.range_comp]
   refine Submodule.eq_of_le_of_finrank_le ?_ ?_
   · rintro _ ⟨f, rfl⟩

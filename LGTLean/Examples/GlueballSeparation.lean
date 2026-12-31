@@ -59,7 +59,7 @@ theorem IsLinkBasis.IsCovariantBand.glueball_separation (hT : IsColourBasis T)
     (hp : hb.IsTorusMassPair L D a (-(x : ℂ)) r (E 0) (Ψ 0) φ) :
     let b' := glueballSeparationConstant N D g * (x ^ 2 / a)
     hb.HasTorusExcitationBounds L D a (-(x : ℂ)) (E 0 + r) (Ψ 0) φ U
-      (bandSign (lightParity N D)) (b' / L ^ 2) b'
+      (oddSign (lightParity N D)) (b' / L ^ 2) b'
       (glueballSeparationUpper D * (x ^ 2 / a) / L ^ 2) := by
   classical
   have : Nontrivial (Fin N) := Fin.nontrivial_iff_two_le.2 (by omega)
@@ -71,10 +71,10 @@ theorem IsLinkBasis.IsCovariantBand.glueball_separation (hT : IsColourBasis T)
   have hρ : Function.Involutive ρ := by
     rintro ⟨i, b⟩
     cases b <;> rfl
-  have hsr : ∀ i, s i * bandSign (lightParity N D) = s (ρ i) := by
+  have hsr : ∀ i, s i * oddSign (lightParity N D) = s (ρ i) := by
     rintro ⟨i, b⟩
     change lightSign N D b * _ = lightSign N D (!b)
-    cases b <;> cases ht : lightParity N D <;> simp [lightSign, ht, bandSign]
+    cases b <;> cases ht : lightParity N D <;> simp [lightSign, ht, oddSign]
   have := isOpenPosMeasure_of_mulLeftInvariant_of_compact (μ := μ)
   have hu := hC.isEnergySymmetry continuous_specialUnitaryConj surjective_specialUnitaryConj
     isDualHom_specialUnitaryConj hT a (β := fun _ : PlaquetteIndex L D ↦ -(x : ℂ)) (by simp)
@@ -93,7 +93,7 @@ theorem IsLinkBasis.IsCovariantBand.glueball_separation (hT : IsColourBasis T)
     (Fintype.card_pos (α := Plane D × Bool))
   rw [add_sub_cancel]
   exact h.torus_excitation_bounds q.val.1 hu ρ hρ (fun y i ↦ hU (y, i)) hs
-    (bandSign_mul_self _) hsr hδ.le hform hz hφ (sub_pos.mp hr) hp h₁ h₂ h₃ h₄
+    (oddSign_mul_self _) hsr hδ.le hform hz hφ (sub_pos.mp hr) hp h₁ h₂ h₃ h₄
     ((add_le_add_right h₅ e).trans hmargin) h₆
 
 end LGT.YangMills

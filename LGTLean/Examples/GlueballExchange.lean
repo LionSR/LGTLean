@@ -102,26 +102,26 @@ theorem squareExchange_comm (N : ℕ) (i j : PlaquetteIndex L D × Bool) :
   exact Finset.sum_congr rfl fun e _ ↦ by simp only [eq_comm (a := squareDirection i e)]
 
 /-- Reversal of both orientations preserves the common-edge correction. -/
-theorem squareExchange_flipLoop [Fact (1 < L)] (N : ℕ) (i j : PlaquetteIndex L D × Bool) :
-    squareExchange N (flipLoop i) (flipLoop j) = squareExchange N i j := by
-  rw [squareExchange, squareExchange, show (flipLoop i).1 = i.1 from rfl,
-    show (flipLoop j).1 = j.1 from rfl]
+theorem squareExchange_flipDir [Fact (1 < L)] (N : ℕ) (i j : PlaquetteIndex L D × Bool) :
+    squareExchange N (flipDir i) (flipDir j) = squareExchange N i j := by
+  rw [squareExchange, squareExchange, show (flipDir i).1 = i.1 from rfl,
+    show (flipDir j).1 = j.1 from rfl]
   refine Finset.sum_congr rfl fun e he ↦ ?_
-  rw [squareDirection_flipLoop (Finset.mem_inter.1 he).1,
-    squareDirection_flipLoop (Finset.mem_inter.1 he).2]
+  rw [squareDirection_flipDir (Finset.mem_inter.1 he).1,
+    squareDirection_flipDir (Finset.mem_inter.1 he).2]
   simp
 
 /-- The sum over the two orientations is independent of the direction
 of the common link. -/
-theorem squareExchange_add_flipLoop [Fact (1 < L)] (N : ℕ)
+theorem squareExchange_add_flipDir [Fact (1 < L)] (N : ℕ)
     (i j : PlaquetteIndex L D × Bool) :
-    squareExchange N i j + squareExchange N i (flipLoop j) =
+    squareExchange N i j + squareExchange N i (flipDir j) =
       ((hypercubicSquares L D i.1).2.links ∩ (hypercubicSquares L D j.1).2.links).card *
         (parallelExchange N + oppositeExchange N) := by
-  rw [squareExchange, squareExchange, show (flipLoop j).1 = j.1 from rfl,
+  rw [squareExchange, squareExchange, show (flipDir j).1 = j.1 from rfl,
     ← Finset.sum_add_distrib, ← nsmul_eq_mul, ← Finset.sum_const]
   refine Finset.sum_congr rfl fun e he ↦ ?_
-  rw [squareDirection_flipLoop (i := j) (Finset.mem_inter.1 he).2]
+  rw [squareDirection_flipDir (i := j) (Finset.mem_inter.1 he).2]
   cases squareDirection i e <;> cases squareDirection j e <;> simp [add_comm]
 
 
@@ -306,9 +306,9 @@ theorem IsLinkBasis.inner_orientedSquare_of_ne (hN : 3 ≤ N) (hL : 3 ≤ L)
   have : Fact (1 < L) := ⟨by omega⟩
   have : Nontrivial (Fin N) := Fin.nontrivial_iff_two_le.2 (by omega)
   rw [orientedSquare, orientedSquare, ← ContinuousLinearMap.adjoint_inner_right,
-    ← ContinuousLinearMap.star_eq_adjoint, hb.star_loopOperator, ← orientedSteps_flipLoop,
+    ← ContinuousLinearMap.star_eq_adjoint, hb.star_loopOperator, ← orientedSteps_flipDir,
     inner_ketL2]
-  change hb.twoSquares (flipLoop i) j (fun _ ↦ o) = 0
+  change hb.twoSquares (flipDir i) j (fun _ ↦ o) = 0
   by_contra hn
   obtain ⟨e, hi, hj⟩ := exists_edge_outside hL hij
   have hz := hb.twoSquares_private hT.sum_mul_self_eq_fundamentalCasimir hn hi hj

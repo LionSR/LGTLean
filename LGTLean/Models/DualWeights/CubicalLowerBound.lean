@@ -53,7 +53,7 @@ theorem prod_coefficient_first (N : ℕ) (h : Region L) :
 theorem channelWeight_first (hN : 2 ≤ N) (h : Region L) :
     (N : ℂ) ^ normalPower h * channelWeight N h (fun _ ↦ false) = (N : ℂ) ^ firstPower h := by
   have hn : (N : ℂ) ≠ 0 := by exact_mod_cast (show N ≠ 0 by omega)
-  have hs (v : Site 3 L) : localLabels (fun _ ↦ false) v = fun _ ↦ false := rfl
+  have hs (v : TorusSite 3 L) : localLabels (fun _ ↦ false) v = fun _ ↦ false := rfl
   simp only [channelWeight, prod_padding, prod_coefficient_first, hs, vertex_first hN,
     prod_pow_eq_pow_sum, normalPower, firstPower, pow_add]
   field_simp

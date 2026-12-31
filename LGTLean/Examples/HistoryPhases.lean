@@ -86,10 +86,10 @@ theorem eventWeight_law_values (x w : ℝ) (S : Set (Site ℓ r → G)) :
 /-! ### The two phases -/
 
 /-- The calm cells. -/
-def calmSet (ω : Data G ℓ r) : Set (Cell (2 * ℓ)) := {b | IsCalm ω.1 ω.2.1 ω.2.2 b}
+def calmSet (ω : Data G ℓ r) : Set (TorusSite 3 (2 * ℓ)) := {b | IsCalm ω.1 ω.2.1 ω.2.2 b}
 
 /-- The disordered cells. -/
-def wildSet (ω : Data G ℓ r) : Set (Cell (2 * ℓ)) :=
+def wildSet (ω : Data G ℓ r) : Set (TorusSite 3 (2 * ℓ)) :=
   {b | IsDisordered r (b 0, b 1) (slice ω.1 (b 2))}
 
 theorem not_ordered_of_disordered {g : Site ℓ r → G} {b : Fin 3 → ZMod (2 * ℓ)}
@@ -142,7 +142,7 @@ theorem sum_slab (F : ZMod (2 * ℓ * r) → ℝ) :
 open scoped Classical in
 /-- **The density of the flat plaquettes, by the cells.** -/
 theorem flatDensity_mul (g : Site ℓ r → G) :
-    flatDensity g * (r * (2 * ℓ : ℕ) ^ 3) = ∑ b : Cell (2 * ℓ),
+    flatDensity g * (r * (2 * ℓ : ℕ) ^ 3) = ∑ b : TorusSite 3 (2 * ℓ),
       (#((range r).filter fun j ↦ Flat (b 0, b 1) (slice g (b 2) j)) : ℝ) := by
   classical
   have h1 : (0 : ℝ) < r * (2 * ℓ : ℕ) ^ 3 := by
@@ -155,11 +155,11 @@ theorem flatDensity_mul (g : Site ℓ r → G) :
     push_cast
     ring
   rw [flatDensity, h2, div_mul_cancel₀ _ h1.ne', ← sum_slab]
-  have h3 : ∀ b : Cell (2 * ℓ),
+  have h3 : ∀ b : TorusSite 3 (2 * ℓ),
       (#((range r).filter fun j ↦ Flat (b 0, b 1) (slice g (b 2) j)) : ℝ) =
         ∑ j ∈ range r, if Flat (b 0, b 1) (slice g (b 2) j) then 1 else 0 := fun b ↦ by
     rw [sum_boole]
-  have h4 : ∑ b : Cell (2 * ℓ), ∑ j ∈ range r,
+  have h4 : ∑ b : TorusSite 3 (2 * ℓ), ∑ j ∈ range r,
       (if Flat (b 0, b 1) (slice g (b 2) j) then (1 : ℝ) else 0) =
         ∑ n, ∑ p, ∑ j ∈ range r, if Flat p (slice g n j) then (1 : ℝ) else 0 := by
     let ψ : (Fin 3 → ZMod (2 * ℓ)) ≃ ZMod (2 * ℓ) × (ZMod (2 * ℓ) × ZMod (2 * ℓ)) :=
@@ -189,9 +189,9 @@ theorem flatDensity_le_of_wild {ω : Data G ℓ r}
   have h0 := two_mul_pos (ℓ := ℓ) (r := r)
   refine le_of_mul_le_mul_right ?_ h0
   rw [flatDensity_mul]
-  set W : Finset (Cell (2 * ℓ)) := (wildSet ω).toFinset with hW
+  set W : Finset (TorusSite 3 (2 * ℓ)) := (wildSet ω).toFinset with hW
   have hWc : 3 * (2 * ℓ) ^ 3 ≤ 4 * #W := by rwa [Set.ncard_eq_toFinset_card'] at h
-  have h1 : ∀ b : Cell (2 * ℓ),
+  have h1 : ∀ b : TorusSite 3 (2 * ℓ),
       (#((range r).filter fun j ↦ Flat (b 0, b 1) (slice ω.1 (b 2) j)) : ℝ) ≤
         r * if b ∈ W then 0 else 1 := fun b ↦ by
     by_cases hb : b ∈ W
@@ -203,7 +203,7 @@ theorem flatDensity_le_of_wild {ω : Data G ℓ r}
   refine (sum_le_sum fun b _ ↦ h1 b).trans ?_
   rw [← mul_sum, mul_left_comm]
   refine mul_le_mul_of_nonneg_left ?_ (Nat.cast_nonneg r)
-  have h2 : ∑ b : Cell (2 * ℓ), (if b ∈ W then (0 : ℝ) else 1) = #Wᶜ := by
+  have h2 : ∑ b : TorusSite 3 (2 * ℓ), (if b ∈ W then (0 : ℝ) else 1) = #Wᶜ := by
     simp [sum_ite, filter_not, compl_eq_univ_sdiff]
   have h3 : #W + #Wᶜ = (2 * ℓ) ^ 3 := by
     rw [card_add_card_compl, Fintype.card_fun, ZMod.card, Fintype.card_fin]
@@ -219,7 +219,7 @@ theorem le_flatDensity_of_calm {ω : Data G ℓ r}
   have h0 := two_mul_pos (ℓ := ℓ) (r := r)
   refine le_of_mul_le_mul_right ?_ h0
   rw [flatDensity_mul]
-  set W : Finset (Cell (2 * ℓ)) := (calmSet ω).toFinset with hW
+  set W : Finset (TorusSite 3 (2 * ℓ)) := (calmSet ω).toFinset with hW
   have hWc : 3 * (2 * ℓ) ^ 3 ≤ 4 * #W := by rwa [Set.ncard_eq_toFinset_card'] at h
   have h1 : ∀ b ∈ W, (r : ℝ) ≤
       #((range r).filter fun j ↦ Flat (b 0, b 1) (slice ω.1 (b 2) j)) := fun b hb ↦ by

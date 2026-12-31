@@ -120,7 +120,7 @@ theorem self_exchange [Fact (1 < L)] (p : PlaquetteIndex L D) (s t : Bool) :
   rw [ite_eq_right h, ht]
   have hs (e) (he : e ∈ faceLinks p) : squareDirection (p, s) e ≠ squareDirection (p, !s) e := by
     have hf : squareDirection (p, !s) e = !squareDirection (p, s) e :=
-      squareDirection_flipLoop (i := (p, s)) he
+      squareDirection_flipDir (i := (p, s)) he
     rw [hf]
     cases squareDirection (p, s) e <;> decide
   rw [Finset.sum_congr rfl fun e he ↦ ite_eq_right (hs e he), sum_const, hc]
@@ -153,7 +153,7 @@ private theorem local_term [Fact (1 < L)] (a : ℝ) (p : PlaquetteIndex L D) (s 
   dsimp only
   rw [hsum, hsum]
   have hf : loopCoefficient β (p, !s) = star (loopCoefficient β (p, s)) :=
-    loopCoefficient_flipLoop β (p, s)
+    loopCoefficient_flipDir β (p, s)
   simp only [glueballMatrixThree, Matrix.of_apply, glueballFormThree, Prod.mk.injEq,
     true_and, ite_true, ite_eq_right hn, self_exchange, hf, star_star]
   push_cast

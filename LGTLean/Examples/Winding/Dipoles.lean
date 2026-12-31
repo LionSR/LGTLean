@@ -69,7 +69,7 @@ theorem abs_average_sign (hn : 0 < n) (p : 𝕍) (x : 𝒮) :
   rw [average_eq, ← sum_coefficient hn p]
   exact (abs_sum_le_sum_abs _ _).trans (sum_le_sum fun q _ ↦ by
     rw [abs_mul,abs_of_nonneg (coefficient_nonneg _ _ _), Function.comp_apply]
-    rcases signR_eq (x q) with h | h <;> simp [h])
+    rcases GroupElement.sgn_eq (x q) with h | h <;> simp [h])
 
 theorem sum_dipole_flip_sq (hn : 0 < n) (hL : n ≤ L) (p q : 𝕍) (x : 𝒮) :
     ∑ v, ((average n p (sgn ∘ x) - average n q (sgn ∘ x)) -
@@ -87,7 +87,7 @@ theorem sum_dipole_flip_sq (hn : 0 < n) (hL : n ≤ L) (p q : 𝕍) (x : 𝒮) :
     _ = ∑ v, 4 * (coefficient n p v - coefficient n q v) ^ 2 := by
       refine sum_congr rfl fun v _ ↦ ?_
       rw [sub_sub_sub_comm,h,h]
-      rcases signR_eq (x v) with hh | hh <;> rw [hh] <;> ring
+      rcases GroupElement.sgn_eq (x v) with hh | hh <;> rw [hh] <;> ring
     _ ≤ _ := by
       rw [← mul_sum]
       exact (mul_le_mul_of_nonneg_left (sum_sub_sq_le hn hL p q)

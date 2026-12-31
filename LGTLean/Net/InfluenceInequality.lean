@@ -414,19 +414,16 @@ theorem condSum₂_one_mul_le (ht : ∀ e, 0 ≤ t e) (ht1 : ∀ e, t e < 1) (h�
 
 /-! ### Merging two vertices -/
 
-/-- The map that sends `v` to `ω`. -/
-def merge (v ω x : V) : V := if x = v then ω else x
-
 theorem update_apply_merge (σ : V → ℤˣ) (v ω x : V) :
-    Function.update σ v (σ ω) x = σ (merge v ω x) := by
+    Function.update σ v (σ ω) x = σ (Function.update id v ω x) := by
   by_cases h : x = v
   · subst h
-    simp [merge]
-  · simp [merge, h]
+    simp
+  · simp [h]
 
 /-- The weight on the merged graph. -/
 theorem fieldWeight_merge (φ : V → ℤˣ → ℝ) (v ω : V) (σ : V → ℤˣ) :
-    fieldWeight (merge v ω ∘ src) (merge v ω ∘ dst) t φ σ * φ v (σ ω) =
+    fieldWeight (Function.update id v ω ∘ src) (Function.update id v ω ∘ dst) t φ σ * φ v (σ ω) =
       fieldWeight src dst t φ (Function.update σ v (σ ω)) * φ v (σ v) := by
   rw [fieldWeight, fieldWeight, ← mul_prod_erase univ (fun v ↦ φ v (σ v)) (mem_univ v),
     ← mul_prod_erase univ (fun v' ↦ φ v' (Function.update σ v (σ ω) v')) (mem_univ v),
@@ -445,14 +442,15 @@ theorem sum_update_neg (v : V) (F : (V → ℤˣ) → ℝ) :
 
 /-- **The sums on the merged graph.** -/
 theorem condSum_merge {v ω : V} (hv : v ≠ ω) (hφ : ∀ v x, 0 < φ v x) (x : ℤˣ)
-    (f : (V → ℤˣ) → ℝ) : condSum (merge v ω ∘ src) (merge v ω ∘ dst) t φ ω x
+    (f : (V → ℤˣ) → ℝ) :
+    condSum (Function.update id v ω ∘ src) (Function.update id v ω ∘ dst) t φ ω x
       (fun σ ↦ f (Function.update σ v (σ ω))) =
         (φ v 1 + φ v (-1)) / φ v x * condSum₂ src dst t φ ω v x x f := by
   set W := fieldWeight src dst t φ with hW
   have h0 := (hφ v x).ne'
   -- the two values of the spin at `v`
   have h1 : ∀ σ : V → ℤˣ, (if σ ω = x then f (Function.update σ v (σ ω)) *
-      fieldWeight (merge v ω ∘ src) (merge v ω ∘ dst) t φ σ else 0) =
+      fieldWeight (Function.update id v ω ∘ src) (Function.update id v ω ∘ dst) t φ σ else 0) =
       (φ v x)⁻¹ * ((if σ ω = x ∧ σ v = x then f σ * W σ * φ v x else 0) +
         if σ ω = x ∧ σ v = -x then
           f (Function.update σ v (-σ v)) * W (Function.update σ v (-σ v)) * φ v (-x) else 0) :=
@@ -461,7 +459,7 @@ theorem condSum_merge {v ω : V} (hv : v ≠ ω) (hφ : ∀ v x, 0 < φ v x) (x 
       by_cases a : σ ω = x
       · have h2 := fieldWeight_merge (src := src) (dst := dst) (t := t) φ v ω σ
         rw [a] at h2
-        have h3 : fieldWeight (merge v ω ∘ src) (merge v ω ∘ dst) t φ σ =
+        have h3 : fieldWeight (Function.update id v ω ∘ src) (Function.update id v ω ∘ dst) t φ σ =
             (φ v x)⁻¹ * (W (Function.update σ v x) * φ v (σ v)) := by
           rw [← h2]
           field_simp
@@ -494,12 +492,13 @@ theorem condSum_merge {v ω : V} (hv : v ≠ ω) (hφ : ∀ v x, 0 < φ v x) (x 
 
 /-- The influence on the merged graph. -/
 theorem influence_merge {v ω : V} (hv : v ≠ ω) (hφ : ∀ v x, 0 < φ v x) (o : V) :
-    influence (merge v ω ∘ src) (merge v ω ∘ dst) t φ ω (merge v ω o) =
+    influence (Function.update id v ω ∘ src) (Function.update id v ω ∘ dst) t φ ω
+        (Function.update id v ω o) =
       condSum₂ src dst t φ ω v 1 1 (fun σ ↦ sgnR (σ o)) / condSum₂ src dst t φ ω v 1 1 (fun _ ↦ 1) -
       condSum₂ src dst t φ ω v (-1) (-1) (fun σ ↦ sgnR (σ o)) /
         condSum₂ src dst t φ ω v (-1) (-1) fun _ ↦ 1 := by
-  have h1 : ∀ x, condSum (merge v ω ∘ src) (merge v ω ∘ dst) t φ ω x
-      (fun σ ↦ sgnR (σ (merge v ω o))) = (φ v 1 + φ v (-1)) / φ v x *
+  have h1 : ∀ x, condSum (Function.update id v ω ∘ src) (Function.update id v ω ∘ dst) t φ ω x
+      (fun σ ↦ sgnR (σ (Function.update id v ω o))) = (φ v 1 + φ v (-1)) / φ v x *
         condSum₂ src dst t φ ω v x x fun σ ↦ sgnR (σ o) := fun x ↦ by
     rw [← condSum_merge hv hφ]
     simp only [update_apply_merge]
@@ -794,7 +793,8 @@ theorem influence_le (src dst : E → V) (ht : ∀ e, 0 ≤ t e) (ht1 : ∀ e, t
         · rw [Function.update_of_ne h1]
           exact hφ v' x
     have i1 := ih _ hcard src dst ht'0 ht'1 hφd o rfl
-    have i2 := ih _ hcard (merge v ω ∘ src) (merge v ω ∘ dst) ht'0 ht'1 hφ (merge v ω o) rfl
+    have i2 := ih _ hcard (Function.update id v ω ∘ src) (Function.update id v ω ∘ dst) ht'0 ht'1 hφ
+        (Function.update id v ω o) rfl
     rw [influence_merge hv hφ, influence_merge hv hone] at i2
     simp only [influence, hfield, hplain, s1, s2, s3, s4] at i1
     change S φ 1 1 _ / S φ 1 1 _ - S φ (-1) (-1) _ / S φ (-1) (-1) _ ≤

@@ -89,7 +89,7 @@ theorem overlap_le_of_gram [Nonempty ι] {U : ι → Matrix n n ℂ} {r : ℝ}
   let v (i : ι) := toEuclideanLin (U i) x
   have h1 (i) : ‖⟪x, y⟫_ℂ‖ ^ 2 ≤ ∑ j, ‖⟪v i, (b j : EuclideanSpace ℂ n)⟫_ℂ‖ ^ 2 := by
     let z : W := ⟨toEuclideanLin (U i) y, hw i hy⟩
-    have hz : ‖z‖ = 1 := (norm_unitary (hu i) y).trans hy'
+    have hz : ‖z‖ = 1 := (norm_toEuclideanLin_of_unitary (hu i) y).trans hy'
     have he : ⟪x, y⟫_ℂ = ⟪v i, (z : EuclideanSpace ℂ n)⟫_ℂ := (inner_unitary (hu i) x y).symm
     rw [he]
     simp only [← Submodule.inner_orthogonalProjectionOnto_eq_of_mem_right,

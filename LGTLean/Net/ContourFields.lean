@@ -3,6 +3,7 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
+import LGTLean.Net.Elementary
 import Mathlib.Algebra.BigOperators.Intervals
 import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
 import Mathlib.Data.ZMod.ValMinAbs
@@ -43,62 +44,62 @@ namespace LGT.ContourField
 
 variable {L : ℕ} [NeZero L]
 
-/-- The cells. -/
-abbrev Cell (L : ℕ) : Type := Fin 3 → ZMod L
-
 /-- The faces: `(x, i)` is between `x` and `x + e_i`. -/
-abbrev Face (L : ℕ) : Type := Cell L × Fin 3
-
-/-- The step in a direction. -/
-def dir (i : Fin 3) : Cell L := Pi.single i 1
+abbrev Face (L : ℕ) : Type := TorusSite 3 L × Fin 3
 
 omit [NeZero L] in
-theorem add_dir_self (x : Cell L) (i : Fin 3) : (x + dir i : Cell L) i = x i + 1 := by simp [dir]
+theorem add_torusUnit_self (x : TorusSite 3 L) (i : Fin 3) :
+    (x + torusUnit i : TorusSite 3 L) i = x i + 1 := by
+  simp [torusUnit]
 
 omit [NeZero L] in
-theorem add_dir_ne (x : Cell L) {i j : Fin 3} (h : j ≠ i) : (x + dir i : Cell L) j = x j := by
-  simp [dir, h]
+theorem add_torusUnit_ne (x : TorusSite 3 L) {i j : Fin 3} (h : j ≠ i) :
+    (x + torusUnit i : TorusSite 3 L) j = x j := by
+  simp [torusUnit, h]
 
 /-- The sum around every square vanishes. -/
 def FluxFree (f : Face L → ZMod 2) : Prop :=
-  ∀ x i j, f (x, i) + f (x + dir i, j) + f (x + dir j, i) + f (x, j) = 0
+  ∀ x i j, f (x, i) + f (x + torusUnit i, j) + f (x + torusUnit j, i) + f (x, j) = 0
 
 /-- The gradient of a function of the cells. -/
-def grad (ψ : Cell L → ZMod 2) (e : Face L) : ZMod 2 := ψ e.1 + ψ (e.1 + dir e.2)
+def grad (ψ : TorusSite 3 L → ZMod 2) (e : Face L) : ZMod 2 := ψ e.1 + ψ (e.1 + torusUnit e.2)
 
 omit [NeZero L] in
-theorem fluxFree_grad (ψ : Cell L → ZMod 2) : FluxFree (grad ψ) := by
+theorem fluxFree_grad (ψ : TorusSite 3 L → ZMod 2) : FluxFree (grad ψ) := by
   intro x i j
   simp only [grad]
-  rw [add_right_comm x (dir i) (dir j)]
-  linear_combination CharTwo.add_self_eq_zero (ψ x) + CharTwo.add_self_eq_zero (ψ (x + dir i)) +
-    CharTwo.add_self_eq_zero (ψ (x + dir j)) +
-    CharTwo.add_self_eq_zero (ψ (x + dir j + dir i))
+  rw [add_right_comm x (torusUnit i) (torusUnit j)]
+  linear_combination CharTwo.add_self_eq_zero (ψ x) +
+    CharTwo.add_self_eq_zero (ψ (x + torusUnit i)) +
+    CharTwo.add_self_eq_zero (ψ (x + torusUnit j)) +
+    CharTwo.add_self_eq_zero (ψ (x + torusUnit j + torusUnit i))
 
 /-- A function without gradient is constant. -/
-theorem eq_of_grad_eq_zero {ψ : Cell L → ZMod 2} (h : ∀ e, grad ψ e = 0) (x y : Cell L) :
+theorem eq_of_grad_eq_zero {ψ : TorusSite 3 L → ZMod 2} (h : ∀ e,
+    grad ψ e = 0) (x y : TorusSite 3 L) :
     ψ x = ψ y := by
-  have h1 : ∀ x i, ψ (x + dir i) = ψ x := fun x i ↦ (CharTwo.add_eq_zero.1 (h (x, i))).symm
-  have h2 : ∀ x i (n : ℕ), ψ (x + n • dir i) = ψ x := fun x i n ↦ by
+  have h1 : ∀ x i, ψ (x + torusUnit i) = ψ x := fun x i ↦ (CharTwo.add_eq_zero.1 (h (x, i))).symm
+  have h2 : ∀ x i (n : ℕ), ψ (x + n • torusUnit i) = ψ x := fun x i n ↦ by
     induction n with
     | zero => simp
     | succ n ih => rw [succ_nsmul, ← add_assoc, h1, ih]
-  have h3 : ∀ x : Cell L, ψ x = ψ 0 := fun x ↦ by
-    have h4 : x = 0 + (x 0).val • dir 0 + (x 1).val • dir 1 + (x 2).val • dir 2 := by
+  have h3 : ∀ x : TorusSite 3 L, ψ x = ψ 0 := fun x ↦ by
+    have h4 : x = 0 + (x 0).val • torusUnit 0 + (x 1).val • torusUnit 1 +
+        (x 2).val • torusUnit 2 := by
       funext k
-      fin_cases k <;> simp [dir]
+      fin_cases k <;> simp [torusUnit, -ZMod.natCast_val, ZMod.natCast_zmod_val]
     rw [h4, h2, h2, h2]
   rw [h3 x, h3 y]
 
 /-! ### Potentials -/
 
 /-- The sum of a field along the first direction. -/
-def lineSum (f : Face L → ZMod 2) (x : Cell L) (m : ℕ) : ZMod 2 :=
-  ∑ j ∈ range m, f (x + j • dir 0, 0)
+def lineSum (f : Face L → ZMod 2) (x : TorusSite 3 L) (m : ℕ) : ZMod 2 :=
+  ∑ j ∈ range m, f (x + j • torusUnit 0, 0)
 
 omit [NeZero L] in
-theorem lineSum_succ (f : Face L → ZMod 2) (x : Cell L) (m : ℕ) :
-    lineSum f x (m + 1) = f (x, 0) + lineSum f (x + dir 0) m := by
+theorem lineSum_succ (f : Face L → ZMod 2) (x : TorusSite 3 L) (m : ℕ) :
+    lineSum f x (m + 1) = f (x, 0) + lineSum f (x + torusUnit 0) m := by
   rw [lineSum, sum_range_succ', add_comm, zero_nsmul, add_zero, lineSum]
   congr 1
   refine sum_congr rfl fun j _ ↦ ?_
@@ -106,29 +107,34 @@ theorem lineSum_succ (f : Face L → ZMod 2) (x : Cell L) (m : ℕ) :
 
 omit [NeZero L] in
 /-- Two neighbouring lines. -/
-theorem lineSum_add {f : Face L → ZMod 2} (hf : FluxFree f) (x : Cell L) (i : Fin 3) (m : ℕ) :
-    lineSum f x m + lineSum f (x + dir i) m = f (x, i) + f (x + m • dir 0, i) := by
+theorem lineSum_add {f : Face L → ZMod 2} (hf : FluxFree f) (x : TorusSite 3 L) (i : Fin 3)
+    (m : ℕ) :
+    lineSum f x m + lineSum f (x + torusUnit i) m = f (x, i) + f (x + m • torusUnit 0, i) := by
   induction m with
   | zero => simp [lineSum, CharTwo.add_self_eq_zero]
   | succ m ih =>
-    have h1 := hf (x + m • dir 0 : Cell L) 0 i
-    have h2 : x + dir i + m • dir 0 = x + m • dir 0 + dir i := add_right_comm _ _ _
-    have h3 : x + (m + 1) • dir 0 = x + m • dir 0 + dir 0 := by rw [succ_nsmul, add_assoc]
-    have h4 : ∀ x, lineSum f x (m + 1) = lineSum f x m + f (x + m • dir 0, 0) := fun x ↦
+    have h1 := hf (x + m • torusUnit 0 : TorusSite 3 L) 0 i
+    have h2 : x + torusUnit i + m • torusUnit 0 = x + m • torusUnit 0 + torusUnit i :=
+      add_right_comm _ _ _
+    have h3 : x + (m + 1) • torusUnit 0 = x + m • torusUnit 0 + torusUnit 0 := by
+      rw [succ_nsmul, add_assoc]
+    have h4 : ∀ x, lineSum f x (m + 1) = lineSum f x m + f (x + m • torusUnit 0, 0) := fun x ↦
       sum_range_succ _ _
     rw [h4, h4, h2, h3]
-    linear_combination ih + h1 - CharTwo.add_self_eq_zero (f (x + m • dir 0 + dir 0, i))
+    linear_combination ih + h1 - CharTwo.add_self_eq_zero (f (x + m • torusUnit 0 + torusUnit 0, i))
 
 omit [NeZero L] in
-theorem line_zero (x : Cell L) (m : ℕ) : (x + m • dir 0 : Cell L) 0 = x 0 + m := by simp [dir]
+theorem line_zero (x : TorusSite 3 L) (m : ℕ) :
+    (x + m • torusUnit 0 : TorusSite 3 L) 0 = x 0 + m := by
+  simp [torusUnit]
 
 omit [NeZero L] in
-theorem line_ne (x : Cell L) (m : ℕ) {c : Fin 3} (hc : c ≠ 0) :
-    (x + m • dir 0 : Cell L) c = x c := by
-  simp [dir, hc]
+theorem line_ne (x : TorusSite 3 L) (m : ℕ) {c : Fin 3} (hc : c ≠ 0) :
+    (x + m • torusUnit 0 : TorusSite 3 L) c = x c := by
+  simp [torusUnit, hc]
 
 omit [NeZero L] in
-theorem line_period (x : Cell L) : x + L • dir 0 = x := by
+theorem line_period (x : TorusSite 3 L) : x + L • torusUnit 0 = x := by
   funext c
   by_cases hc : c = 0
   · subst hc; rw [line_zero, ZMod.natCast_self, add_zero]
@@ -137,28 +143,28 @@ theorem line_period (x : Cell L) : x + L • dir 0 = x := by
 /-- **A potential.** The field vanishes on the faces that begin in the plane `x 0 = h₀`, and on
 those of the direction `0` in the plane `x 1 = h₁`. -/
 theorem exists_potential {f : Face L → ZMod 2} (hf : FluxFree f) {h₀ h₁ : ZMod L}
-    (H₀ : ∀ x i, x 0 = h₀ → f (x, i) = 0) (H₁ : ∀ x : Cell L, x 1 = h₁ → f (x, 0) = 0) :
+    (H₀ : ∀ x i, x 0 = h₀ → f (x, i) = 0) (H₁ : ∀ x : TorusSite 3 L, x 1 = h₁ → f (x, 0) = 0) :
     grad (fun x ↦ lineSum f x (h₀ - x 0).val) = f := by
   have hL : 0 < L := NeZero.pos L
   -- the sum along a closed line vanishes
   have hcirc : ∀ x, lineSum f x L = 0 := fun x ↦ by
-    have h1 : ∀ x, lineSum f (x + dir 1) L = lineSum f x L := fun x ↦ by
+    have h1 : ∀ x, lineSum f (x + torusUnit 1) L = lineSum f x L := fun x ↦ by
       have h2 := lineSum_add hf x 1 L
       rw [line_period, CharTwo.add_self_eq_zero] at h2
       exact (CharTwo.add_eq_zero.1 h2).symm
-    have h2 : ∀ (n : ℕ) x, lineSum f (x + n • dir 1) L = lineSum f x L := fun n x ↦ by
+    have h2 : ∀ (n : ℕ) x, lineSum f (x + n • torusUnit 1) L = lineSum f x L := fun n x ↦ by
       induction n with
       | zero => simp
       | succ n ih => rw [succ_nsmul, ← add_assoc, h1, ih]
     rw [← h2 (h₁ - x 1).val x]
     refine sum_eq_zero fun j _ ↦ H₁ _ ?_
     rw [line_ne _ _ (by decide : (1 : Fin 3) ≠ 0)]
-    simp [dir]
+    simp [torusUnit, -ZMod.natCast_val, ZMod.natCast_zmod_val]
   funext ⟨x, i⟩
   simp only [grad]
   by_cases hi : i = 0
   · subst hi
-    rw [add_dir_self]
+    rw [add_torusUnit_self]
     by_cases hx : x 0 = h₀
     · have h1 : (h₀ - (x 0 + 1)).val = L - 1 := by
         have h2 : h₀ - (x 0 + 1) = ((L - 1 : ℕ) : ZMod L) := by
@@ -184,16 +190,16 @@ theorem exists_potential {f : Face L → ZMod 2} (hf : FluxFree f) {h₀ h₁ : 
           linear_combination h3
         rw [h2, ZMod.val_cast_of_lt (by omega)]
       rw [h1, hm, Nat.succ_eq_add_one, lineSum_succ]
-      linear_combination CharTwo.add_self_eq_zero (lineSum f (x + dir 0) m)
-  · rw [add_dir_ne x (Ne.symm hi), lineSum_add hf]
-    rw [H₀ (x + (h₀ - x 0).val • dir 0) i (by rw [line_zero, ZMod.natCast_zmod_val]; ring),
+      linear_combination CharTwo.add_self_eq_zero (lineSum f (x + torusUnit 0) m)
+  · rw [add_torusUnit_ne x (Ne.symm hi), lineSum_add hf]
+    rw [H₀ (x + (h₀ - x 0).val • torusUnit 0) i (by rw [line_zero, ZMod.natCast_zmod_val]; ring),
       add_zero]
 
 /-! ### The graph of the faces -/
 
 /-- The faces of a square. -/
-def square (x : Cell L) (i j : Fin 3) : Finset (Face L) :=
-  {(x, i), (x + dir i, j), (x + dir j, i), (x, j)}
+def square (x : TorusSite 3 L) (i j : Fin 3) : Finset (Face L) :=
+  {(x, i), (x + torusUnit i, j), (x + torusUnit j, i), (x, j)}
 
 /-- Two faces are neighbours if they belong to one square. -/
 def faceGraph (L : ℕ) [NeZero L] : SimpleGraph (Face L) where
@@ -221,10 +227,12 @@ theorem natAbs_sub_le_of_adj {a b : Face L} (h : (faceGraph L).Adj a b) (c : Fin
   obtain ⟨-, x, i, j, ha, hb⟩ := h
   -- both cells are `x`, or `x` and a step
   have h1 : ∀ a ∈ square x i j, a.1 c = x c ∨ a.1 c = x c + 1 := fun a ha ↦ by
-    have h2 : ∀ k, (x + dir k : Cell L) c = x c ∨ (x + dir k : Cell L) c = x c + 1 := fun k ↦ by
+    have h2 : ∀ k, (x + torusUnit k : TorusSite 3 L) c = x c ∨
+        (x + torusUnit k : TorusSite 3 L) c = x c + 1 :=
+        fun k ↦ by
       by_cases hk : c = k
-      · subst hk; exact .inr (add_dir_self x c)
-      · exact .inl (add_dir_ne x hk)
+      · subst hk; exact .inr (add_torusUnit_self x c)
+      · exact .inl (add_torusUnit_ne x hk)
     simp only [square, mem_insert, mem_singleton] at ha
     rcases ha with rfl | rfl | rfl | rfl
     exacts [.inl rfl, h2 i, h2 j, .inl rfl]
@@ -262,7 +270,7 @@ def fieldOf (γ : Finset (Face L)) (e : Face L) : ZMod 2 := if e ∈ γ then 1 e
 /-- **The potential of a small connected set of faces without flux.** -/
 theorem exists_potential_of_connected {γ : Finset (Face L)}
     (hγ : ((faceGraph L).induce (γ : Set (Face L))).Connected) (hf : FluxFree (fieldOf γ))
-    (hL : 2 * #γ ≤ L) : ∃ ψ : Cell L → ZMod 2, grad ψ = fieldOf γ ∧
+    (hL : 2 * #γ ≤ L) : ∃ ψ : TorusSite 3 L → ZMod 2, grad ψ = fieldOf γ ∧
       ∀ x, ψ x ≠ 0 → ∀ a ∈ γ, ∀ c, (x c - a.1 c).valMinAbs.natAbs ≤ 2 * #γ := by
   classical
   obtain ⟨⟨a, ha⟩⟩ := hγ.nonempty
@@ -274,13 +282,14 @@ theorem exists_potential_of_connected {γ : Finset (Face L)}
   have hkabs : ((k : ZMod L).valMinAbs).natAbs = k := by
     rw [ZMod.valMinAbs_natCast_of_le_half (by omega), Int.natAbs_natCast]
   -- a plane without faces
-  have hplane : ∀ c, ∀ x : Cell L, x c = a.1 c + k → ∀ i, fieldOf γ (x, i) = 0 := fun c x hx i ↦
+  have hplane : ∀ c, ∀ x : TorusSite 3 L, x c = a.1 c + k → ∀ i, fieldOf γ (x, i) = 0 :=
+      fun c x hx i ↦
     ite_eq_right fun h ↦ by
       have h1 := hdist _ h c
       simp only [hx, add_sub_cancel_left, hkabs, lt_self_iff_false] at h1
   have hgrad := exists_potential hf (h₀ := a.1 0 + k) (h₁ := a.1 1 + k)
     (fun x i hx ↦ hplane 0 x hx i) fun x hx ↦ hplane 1 x hx 0
-  set ψ : Cell L → ZMod 2 := fun x ↦ lineSum (fieldOf γ) x (a.1 0 + k - x 0).val with hψ
+  set ψ : TorusSite 3 L → ZMod 2 := fun x ↦ lineSum (fieldOf γ) x (a.1 0 + k - x 0).val with hψ
   -- near the face `a`
   have hnear : ∀ x, ψ x ≠ 0 → ∀ c, (x c - a.1 c).valMinAbs.natAbs ≤ k := fun x hx c ↦ by
     by_cases hc : c = 0
@@ -289,9 +298,9 @@ theorem exists_potential_of_connected {γ : Finset (Face L)}
       apply hx
       -- from the plane to `x` there is no face
       set m := (x 0 - (a.1 0 + k)).val with hm
-      set y : Cell L := x + (a.1 0 + k - x 0).val • dir 0 with hy
+      set y : TorusSite 3 L := x + (a.1 0 + k - x 0).val • torusUnit 0 with hy
       have hy0 : y 0 = a.1 0 + k := by rw [hy, line_zero, ZMod.natCast_zmod_val]; ring
-      have hyx : y + m • dir 0 = x := by
+      have hyx : y + m • torusUnit 0 = x := by
         funext c
         by_cases hc : c = 0
         · subst hc; rw [line_zero, hy0, hm, ZMod.natCast_zmod_val]; ring
@@ -308,7 +317,7 @@ theorem exists_potential_of_connected {γ : Finset (Face L)}
           have := ZMod.val_lt (x 0 - a.1 0)
           omega
         omega
-      have h1 : ∀ j ≤ m, ψ (y + j • dir 0) = 0 := fun j ↦ by
+      have h1 : ∀ j ≤ m, ψ (y + j • torusUnit 0) = 0 := fun j ↦ by
         induction j with
         | zero =>
           intro _
@@ -318,8 +327,8 @@ theorem exists_potential_of_connected {γ : Finset (Face L)}
         | succ j ih =>
           intro hj
           have h2 := ih (by omega)
-          have h3 := congrFun hgrad (y + j • dir 0, 0)
-          have h4 : fieldOf γ (y + j • dir 0, 0) = 0 := ite_eq_right fun h ↦ by
+          have h3 := congrFun hgrad (y + j • torusUnit 0, 0)
+          have h4 : fieldOf γ (y + j • torusUnit 0, 0) = 0 := ite_eq_right fun h ↦ by
             have h5 := hdist _ h 0
             simp only at h5
             rw [line_zero, hy0, add_assoc, add_sub_cancel_left, ← Nat.cast_add,
@@ -332,7 +341,7 @@ theorem exists_potential_of_connected {γ : Finset (Face L)}
       have h2 := h1 m le_rfl
       rwa [hyx] at h2
     · obtain ⟨j, -, hj⟩ := exists_ne_zero_of_sum_ne_zero hx
-      have h1 : (x + j • dir 0, (0 : Fin 3)) ∈ γ := by
+      have h1 : (x + j • torusUnit 0, (0 : Fin 3)) ∈ γ := by
         by_contra h
         exact hj (ite_eq_right h)
       have h2 := hdist _ h1 c
@@ -348,15 +357,15 @@ theorem exists_potential_of_connected {γ : Finset (Face L)}
 
 section Contours
 
-variable (X : Set (Cell L))
+variable (X : Set (TorusSite 3 L))
 
 open scoped Classical in
 /-- The indicator of a set of cells. -/
-def indicator (x : Cell L) : ZMod 2 := if x ∈ X then 1 else 0
+def indicator (x : TorusSite 3 L) : ZMod 2 := if x ∈ X then 1 else 0
 
 open scoped Classical in
 /-- The faces between a set and its complement. -/
-def boundary : Finset (Face L) := univ.filter fun e ↦ ¬ (e.1 ∈ X ↔ e.1 + dir e.2 ∈ X)
+def boundary : Finset (Face L) := univ.filter fun e ↦ ¬ (e.1 ∈ X ↔ e.1 + torusUnit e.2 ∈ X)
 
 open scoped Classical in
 /-- The contour through a face. -/
@@ -369,7 +378,7 @@ def contours : Finset (Finset (Face L)) := (boundary X).image (contourAt X)
 
 variable {X}
 
-theorem mem_boundary {e : Face L} : e ∈ boundary X ↔ ¬ (e.1 ∈ X ↔ e.1 + dir e.2 ∈ X) := by
+theorem mem_boundary {e : Face L} : e ∈ boundary X ↔ ¬ (e.1 ∈ X ↔ e.1 + torusUnit e.2 ∈ X) := by
   simp [boundary]
 
 theorem mem_contourAt {e e' : Face L} : e' ∈ contourAt X e ↔ e' ∈ boundary X ∧
@@ -437,7 +446,7 @@ theorem connected_of_mem_contours {γ : Finset (Face L)} (hγ : γ ∈ contours 
 theorem grad_indicator (e : Face L) : grad (indicator X) e = fieldOf (boundary X) e := by
   classical
   simp only [grad, indicator, fieldOf, mem_boundary]
-  by_cases h1 : e.1 ∈ X <;> by_cases h2 : e.1 + dir e.2 ∈ X <;> simp
+  by_cases h1 : e.1 ∈ X <;> by_cases h2 : e.1 + torusUnit e.2 ∈ X <;> simp
     [h1, h2, CharTwo.add_self_eq_zero]
 
 /-- Contours have no flux. -/
@@ -481,8 +490,8 @@ theorem sum_fieldOf_contours (e : Face L) :
 
 open scoped Classical in
 /-- **The potential of a contour**, if it has at most `L/2` faces. -/
-def potential (γ : Finset (Face L)) : Cell L → ZMod 2 :=
-  if h : ∃ ψ : Cell L → ZMod 2, grad ψ = fieldOf γ ∧
+def potential (γ : Finset (Face L)) : TorusSite 3 L → ZMod 2 :=
+  if h : ∃ ψ : TorusSite 3 L → ZMod 2, grad ψ = fieldOf γ ∧
     ∀ x, ψ x ≠ 0 → ∀ a ∈ γ, ∀ i, (x i - a.1 i).valMinAbs.natAbs ≤ 2 * #γ then h.choose else 0
 
 theorem potential_spec {γ : Finset (Face L)} (hγ : γ ∈ contours X) (hL : 2 * #γ ≤ L) :
@@ -497,7 +506,7 @@ theorem potential_spec {γ : Finset (Face L)} (hγ : γ ∈ contours X) (hL : 2 
 theorem exists_decomposition (h : ∀ γ ∈ contours X, 2 * #γ ≤ L) :
     ∃ c : ZMod 2, ∀ x, indicator X x = c + ∑ γ ∈ contours X, potential γ x := by
   classical
-  set g : Cell L → ZMod 2 := fun x ↦ indicator X x + ∑ γ ∈ contours X, potential γ x with hg
+  set g : TorusSite 3 L → ZMod 2 := fun x ↦ indicator X x + ∑ γ ∈ contours X, potential γ x with hg
   have h2 : ∀ e, grad g e = 0 := fun e ↦ by
     have h3 : grad g e = grad (indicator X) e + ∑ γ ∈ contours X, grad (potential γ) e := by
       simp only [grad, hg, sum_add_distrib]

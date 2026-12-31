@@ -105,7 +105,7 @@ theorem exists_flipOp_plaquetteHamiltonian {r t : 𝕍 → ℤˣ}
   have ht (p : 𝕍) : b p * ((r p : ℤ) : ℂ) * ((plaquetteSign c p : ℤ) : ℂ) =
       b p * ((t p : ℤ) : ℂ) := by
     rw [hc, Units.val_mul, Int.cast_mul, mul_assoc, ← mul_assoc _ _ ((t p : ℤ) : ℂ),
-      RepFunctions.sign_mul_self, one_mul]
+      unitSign_mul_self, one_mul]
   simp only [plaquetteHamiltonian_flipOp, ht]
 
 /-- An electric flip intertwining two operators induces an equivalence of

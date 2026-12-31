@@ -74,36 +74,32 @@ theorem conjAlgEquiv_flip_flip (s t : ℤˣ) :
     conjAlgEquiv ℂ (flip s) (flip t : Qubit) = flip t := by
   rw [conjAlgEquiv_apply, (commute_flip s t).eq, mul_assoc, Units.mul_inv, mul_one]
 
-/-- The sign of the inverse, the holonomy of a link followed backwards (arXiv:1805.05347,
-line 446). -/
-theorem sgn_inv (u : ℤˣ) : sgn u⁻¹ = sgn u := by
-  rw [Int.units_inv_eq_self]
-
 /-- A sign squares to `1`: the strings of `Z` of arXiv:1805.05347, `Gauss3` (lines 399–403),
 are involutions. -/
-theorem sgn_smul_sgn_smul {M : Type*} [AddCommGroup M] [Module ℂ M] (u : ℤˣ) (x : M) :
-    sgn u • sgn u • x = x := by
-  rw [smul_smul, sgn_mul_self, one_smul]
+theorem unitSign_smul_unitSign_smul {M : Type*} [AddCommGroup M] [Module ℂ M] (u : ℤˣ) (x : M) :
+    unitSign u • unitSign u • x = x := by
+  rw [smul_smul, unitSign_mul_self, one_smul]
 
-/-- Multiplying by a sign is an involution: `sgn u • x = y ↔ x = sgn u • y` (for the
-eigenvalues `±1` of `Gauss3`, arXiv:1805.05347, lines 399–403). -/
-theorem eq_sgn_smul_iff {M : Type*} [AddCommGroup M] [Module ℂ M] (u : ℤˣ) (x y : M) :
-    sgn u • x = y ↔ x = sgn u • y := by
+/-- Multiplying by a sign is an involution: `LGT.unitSign u • x = y ↔ x = LGT.unitSign u • y`
+(for the eigenvalues `±1` of `Gauss3`, arXiv:1805.05347, lines 399–403). -/
+theorem eq_unitSign_smul_iff {M : Type*} [AddCommGroup M] [Module ℂ M] (u : ℤˣ) (x y : M) :
+    unitSign u • x = y ↔ x = unitSign u • y := by
   constructor
-  · rintro rfl; rw [sgn_smul_sgn_smul]
-  · rintro rfl; rw [sgn_smul_sgn_smul]
+  · rintro rfl; rw [unitSign_smul_unitSign_smul]
+  · rintro rfl; rw [unitSign_smul_unitSign_smul]
 
 /-- A vector fixed up to two different signs vanishes: a state cannot have two eigenvalues of
 the string of `Z` of a closed path (arXiv:1805.05347, lines 399–403 and 446). -/
-theorem eq_zero_of_sgn_smul_eq {M : Type*} [AddCommGroup M] [Module ℂ M] {u v : ℤˣ} (h : u ≠ v)
-    {x : M} (hx : sgn u • x = sgn v • x) : x = 0 := by
-  have huv : sgn u = -sgn v := by
-    rw [← mul_one (sgn u), ← sgn_mul_self v, ← mul_assoc, ← sgn_mul, units_int_mul_eq_neg_one h]
-    simp [sgn]
+theorem eq_zero_of_unitSign_smul_eq {M : Type*} [AddCommGroup M] [Module ℂ M] {u v : ℤˣ} (h : u ≠ v)
+    {x : M} (hx : unitSign u • x = unitSign v • x) : x = 0 := by
+  have huv : unitSign u = -unitSign v := by
+    rw [← mul_one (unitSign u), ← unitSign_mul_self v, ← mul_assoc, ← unitSign_mul,
+        units_int_mul_eq_neg_one h]
+    simp [unitSign]
   rw [huv, neg_smul, eq_comm, ← sub_eq_zero, sub_neg_eq_add, ← two_smul ℂ, smul_smul,
     smul_eq_zero] at hx
   rcases hx with hx | hx
-  · rcases Int.units_eq_one_or v with rfl | rfl <;> norm_num [sgn] at hx
+  · rcases Int.units_eq_one_or v with rfl | rfl <;> norm_num [unitSign] at hx
   · exact hx
 
 end Z2Extension
@@ -140,7 +136,7 @@ theorem twistQubit_commute (c : E → ℤˣ) :
 /-- `q^c_ℓ(Z) = c_ℓ Z_ℓ`: the operator `A_hor` or `A_vert` of arXiv:1805.05347, line 446,
 flips `Z_ℓ` on its links. -/
 theorem twistQubit_pauliZ (c : E → ℤˣ) (e : E) :
-    twistQubit q c e pauliZ = sgn (c e) • q e pauliZ := by
+    twistQubit q c e pauliZ = unitSign (c e) • q e pauliZ := by
   rw [twistQubit_apply, conjAlgEquiv_flip_pauliZ, map_smul]
 
 /-- `q^c_ℓ(X^s) = X_ℓ^s`: the operators `X` of the Gauss law `Gauss2` (arXiv:1805.05347,
@@ -152,14 +148,14 @@ theorem twistQubit_flip (c : E → ℤˣ) (e : E) (s : ℤˣ) :
 /-- The string of `Z` for the embeddings of the sector `c` is `c(p) ∏_{ℓ ∈ p} Z_ℓ`
 (arXiv:1805.05347, lines 399–403 and 446). -/
 theorem zString_twistQubit (c : E → ℤˣ) :
-    ∀ {x y : V} (p : Λ.Path x y), zString (twistQubit q c) p = sgn (p.holonomy c) • zString q p
-  | _, _, .nil v => by simp [Lattice.Path.holonomy, sgn]
+    ∀ {x y : V} (p : Λ.Path x y), zString (twistQubit q c) p = unitSign (p.holonomy c) • zString q p
+  | _, _, .nil v => by simp [Lattice.Path.holonomy, unitSign]
   | _, _, .forward e p => by
     rw [zString_forward, zString_forward, zString_twistQubit c p, twistQubit_pauliZ,
-      smul_mul_smul_comm, Lattice.Path.holonomy, sgn_mul]
+      smul_mul_smul_comm, Lattice.Path.holonomy, unitSign_mul]
   | _, _, .backward e p => by
     rw [zString_backward, zString_backward, zString_twistQubit c p, twistQubit_pauliZ,
-      smul_mul_smul_comm, Lattice.Path.holonomy, sgn_mul, sgn_inv]
+      smul_mul_smul_comm, Lattice.Path.holonomy, unitSign_mul, unitSign_inv]
 
 /-- The enlarged link embeddings for `q` and `q^c` agree on the gauge transformations of the
 links, the translations `Θ_g ⊗ X^s` (arXiv:1805.05347, lines 389–398 and 446). -/
@@ -218,16 +214,16 @@ def zConfigProj (c : E → ℤˣ) : Q :=
 
 /-- `Z_ℓ |c⟩⟨c| = c_ℓ |c⟩⟨c|` (arXiv:1805.05347, lines 414–418 and 446). -/
 theorem pauliZ_mul_zConfigProj (c : E → ℤˣ) (e : E) :
-    q e pauliZ * zConfigProj q hq c = sgn (c e) • zConfigProj q hq c := by
+    q e pauliZ * zConfigProj q hq c = unitSign (c e) • zConfigProj q hq c := by
   have h := pauliZ_mul_zeroLoop (twistQubit q c) (twistQubit_commute q hq c) e
-  rw [twistQubit_pauliZ, smul_mul_assoc, eq_sgn_smul_iff] at h
+  rw [twistQubit_pauliZ, smul_mul_assoc, eq_unitSign_smul_iff] at h
   exact h
 
 /-- `|c⟩⟨c| Z_ℓ = c_ℓ |c⟩⟨c|` (arXiv:1805.05347, lines 414–418 and 446). -/
 theorem zConfigProj_mul_pauliZ (c : E → ℤˣ) (e : E) :
-    zConfigProj q hq c * q e pauliZ = sgn (c e) • zConfigProj q hq c := by
+    zConfigProj q hq c * q e pauliZ = unitSign (c e) • zConfigProj q hq c := by
   have h := zeroLoop_mul_pauliZ (twistQubit q c) (twistQubit_commute q hq c) e
-  rw [twistQubit_pauliZ, mul_smul_comm, eq_sgn_smul_iff] at h
+  rw [twistQubit_pauliZ, mul_smul_comm, eq_unitSign_smul_iff] at h
   exact h
 
 /-- `|c⟩⟨c|` is a projection (arXiv:1805.05347, lines 414–418 and 446). -/
@@ -247,10 +243,10 @@ theorem zConfigProj_one : zConfigProj q hq 1 = zeroLoop q hq := by
 omit [Fintype V] in
 /-- `(∏_{ℓ ∈ p} Z_ℓ) |c⟩⟨c| = c(p) |c⟩⟨c|` (arXiv:1805.05347, lines 399–403 and 446). -/
 theorem zString_mul_zConfigProj (c : E → ℤˣ) {x y : V} (p : Λ.Path x y) :
-    zString q p * zConfigProj q hq c = sgn (p.holonomy c) • zConfigProj q hq c := by
+    zString q p * zConfigProj q hq c = unitSign (p.holonomy c) • zConfigProj q hq c := by
   have h := zString_mul_of_forall (twistQubit q c)
     (pauliZ_mul_zeroLoop (twistQubit q c) (twistQubit_commute q hq c)) p
-  rw [zString_twistQubit, smul_mul_assoc, eq_sgn_smul_iff] at h
+  rw [zString_twistQubit, smul_mul_assoc, eq_unitSign_smul_iff] at h
   exact h
 
 /-! ### The isometry and the range in a sector -/
@@ -287,9 +283,9 @@ omit [Fintype V] [Fintype E] [DecidableEq V] in
 /-- The dual Gauss law of the sector `c` for `q` is the dual Gauss law of `L = 0` for `q^c`
 (arXiv:1805.05347, lines 399–403 and 446). -/
 theorem tmul_zString_twistQubit_mul (c : E → ℤˣ) {x : V} (p : Λ.Path x x) {Ψ : 𝒜 ⊗[ℂ] Q}
-    (h : (1 ⊗ₜ zString q p) * Ψ = sgn (p.holonomy c) • Ψ) :
+    (h : (1 ⊗ₜ zString q p) * Ψ = unitSign (p.holonomy c) • Ψ) :
     (1 ⊗ₜ zString (twistQubit q c) p) * Ψ = Ψ := by
-  rw [zString_twistQubit, TensorProduct.tmul_smul, smul_mul_assoc, h, sgn_smul_sgn_smul]
+  rw [zString_twistQubit, TensorProduct.tmul_smul, smul_mul_assoc, h, unitSign_smul_unitSign_smul]
 
 /-- **`W_c` maps onto the enlarged physical space of the sector `c`**: on a connected lattice,
 every `Ψ'` obeying the `ℤ₂` Gauss laws and the dual Gauss law `(∏_{ℓ ∈ p} Z_ℓ) Ψ' = c(p) Ψ'` of
@@ -297,7 +293,7 @@ the sector on every closed path satisfies `(Σ_s Θ_s)(1 ⊗ |c⟩⟨c|) Ψ' = 2
 arXiv:1805.05347, lines 414–436 and 446. -/
 theorem z2Average_mul_tmul_zConfigProj_mul [Nonempty V] (hconn : ∀ x y : V, Nonempty (Λ.Path x y))
     (c : E → ℤˣ) {Ψ : 𝒜 ⊗[ℂ] Q} (hG : ∀ s, (GS.z2Gauge hJW q hq s : 𝒜 ⊗[ℂ] Q) * Ψ = Ψ)
-    (hZ : ∀ (x : V) (p : Λ.Path x x), (1 ⊗ₜ zString q p) * Ψ = sgn (p.holonomy c) • Ψ) :
+    (hZ : ∀ (x : V) (p : Λ.Path x x), (1 ⊗ₜ zString q p) * Ψ = unitSign (p.holonomy c) • Ψ) :
     GS.z2Average hJW q hq ∅ * (1 ⊗ₜ zConfigProj q hq c) * Ψ = (2 : ℂ) • Ψ := by
   rw [← GS.z2Average_twistQubit hJW q hq c]
   exact GS.z2Average_mul_tmul_zeroLoop_mul hJW _ _ hconn
@@ -310,7 +306,7 @@ links of Fig. 3a. -/
 theorem z2Average_mul_tmul_zConfigProj_mul_singleton (hconn : ∀ x y : V, Nonempty (Λ.Path x y))
     (o : V) (c : E → ℤˣ) {Ψ : 𝒜 ⊗[ℂ] Q}
     (hG : ∀ s ∈ fixingSet {o}, (GS.z2Gauge hJW q hq s : 𝒜 ⊗[ℂ] Q) * Ψ = Ψ)
-    (hZ : ∀ (x : V) (p : Λ.Path x x), (1 ⊗ₜ zString q p) * Ψ = sgn (p.holonomy c) • Ψ) :
+    (hZ : ∀ (x : V) (p : Λ.Path x x), (1 ⊗ₜ zString q p) * Ψ = unitSign (p.holonomy c) • Ψ) :
     GS.z2Average hJW q hq {o} * (1 ⊗ₜ zConfigProj q hq c) * Ψ = Ψ := by
   rw [← GS.z2Average_twistQubit hJW q hq c]
   exact GS.z2Average_mul_tmul_zeroLoop_mul_singleton hJW _ _ hconn o
@@ -323,7 +319,7 @@ closed path `p`. Source: arXiv:1805.05347, lines 399–403 and 446. -/
 theorem tmul_zString_mul_z2Average_mul_tmul_zConfigProj [Fintype V] [DecidableEq V]
     (S : Finset V) (c : E → ℤˣ) {x : V} (p : Λ.Path x x) :
     (1 ⊗ₜ zString q p) * (GS.z2Average hJW q hq S * (1 ⊗ₜ zConfigProj q hq c)) =
-      sgn (p.holonomy c) • (GS.z2Average hJW q hq S * (1 ⊗ₜ zConfigProj q hq c)) := by
+      unitSign (p.holonomy c) • (GS.z2Average hJW q hq S * (1 ⊗ₜ zConfigProj q hq c)) := by
   rw [← mul_assoc, ← (GS.commute_z2Average_tmul_zString hJW q hq S p).eq, mul_assoc,
     Algebra.TensorProduct.tmul_mul_tmul, one_mul, zString_mul_zConfigProj,
     TensorProduct.tmul_smul, mul_smul_comm]
@@ -339,19 +335,19 @@ theorem zOf_prod_mul_jointProj (z : E → ℤˣ) :
     letI := zAlgebraCommRing q hq
     ∀ {x y : V} (p : Λ.Path x y),
       (p.linkList.map (zOf q)).prod * jointProj (zOf q) z =
-        sgn (p.holonomy z) • jointProj (zOf q) z := by
+        unitSign (p.holonomy z) • jointProj (zOf q) z := by
   let _ := zAlgebraCommRing q hq
   intro x y p
   induction p with
-  | nil v => simp [Lattice.Path.holonomy, sgn]
+  | nil v => simp [Lattice.Path.holonomy, unitSign]
   | forward e p ih =>
     rw [Lattice.Path.linkList_forward, List.map_cons, List.prod_cons, mul_assoc, ih,
-      mul_smul_comm, mul_jointProj (zOf_mul_self q), smul_smul, Lattice.Path.holonomy, sgn_mul,
+      mul_smul_comm, mul_jointProj (zOf_mul_self q), smul_smul, Lattice.Path.holonomy, unitSign_mul,
       mul_comm]
   | backward e p ih =>
     rw [Lattice.Path.linkList_backward, List.map_cons, List.prod_cons, mul_assoc, ih,
-      mul_smul_comm, mul_jointProj (zOf_mul_self q), smul_smul, Lattice.Path.holonomy, sgn_mul,
-      sgn_inv, mul_comm]
+      mul_smul_comm, mul_jointProj (zOf_mul_self q), smul_smul, Lattice.Path.holonomy, unitSign_mul,
+      unitSign_inv, mul_comm]
 
 omit [Fintype V] [Fintype E] in
 include hq in
@@ -368,9 +364,9 @@ theorem tmul_zString_mul_of_generates [Finite E] {ι : Type*} (loops : ι → Σ
     (hgen : ∀ z : E → ℤˣ, (∀ i, (loops i).2.holonomy z = (loops i).2.holonomy c) →
       ∀ (x : V) (p : Λ.Path x x), p.holonomy z = p.holonomy c)
     {Ψ : 𝒜 ⊗[ℂ] Q}
-    (hΨ : ∀ i, (1 ⊗ₜ zString q (loops i).2) * Ψ = sgn ((loops i).2.holonomy c) • Ψ)
+    (hΨ : ∀ i, (1 ⊗ₜ zString q (loops i).2) * Ψ = unitSign ((loops i).2.holonomy c) • Ψ)
     {x : V} (p : Λ.Path x x) :
-    (1 ⊗ₜ zString q p) * Ψ = sgn (p.holonomy c) • Ψ := by
+    (1 ⊗ₜ zString q p) * Ψ = unitSign (p.holonomy c) • Ψ := by
   let _ := zAlgebraCommRing q hq
   have := Fintype.ofFinite E
   classical
@@ -380,17 +376,17 @@ theorem tmul_zString_mul_of_generates [Finite E] {ι : Type*} (loops : ι → Σ
   -- The component of `Ψ` in the joint eigenspace `z`.
   have hcomp : ∀ z : E → ℤˣ, ∀ {y : V} (r : Λ.Path y y),
       (1 ⊗ₜ zString q r) * (zIncl q 𝒜 (jointProj (zOf q) z) * Ψ) =
-        sgn (r.holonomy z) • (zIncl q 𝒜 (jointProj (zOf q) z) * Ψ) := by
+        unitSign (r.holonomy z) • (zIncl q 𝒜 (jointProj (zOf q) z) * Ψ) := by
     intro z y r
     rw [hz, ← mul_assoc, ← map_mul, zOf_prod_mul_jointProj, map_smul, smul_mul_assoc]
   have hterm : ∀ z : E → ℤˣ,
-      sgn (p.holonomy z) • (zIncl q 𝒜 (jointProj (zOf q) z) * Ψ) =
-        sgn (p.holonomy c) • (zIncl q 𝒜 (jointProj (zOf q) z) * Ψ) := fun z ↦ by
+      unitSign (p.holonomy z) • (zIncl q 𝒜 (jointProj (zOf q) z) * Ψ) =
+        unitSign (p.holonomy c) • (zIncl q 𝒜 (jointProj (zOf q) z) * Ψ) := fun z ↦ by
     by_cases hc : ∀ i, (loops i).2.holonomy z = (loops i).2.holonomy c
     · rw [hgen z hc x p]
     · obtain ⟨i, hi⟩ := not_forall.1 hc
       have h0 : zIncl q 𝒜 (jointProj (zOf q) z) * Ψ = 0 := by
-        refine eq_zero_of_sgn_smul_eq hi ?_
+        refine eq_zero_of_unitSign_smul_eq hi ?_
         rw [← hcomp z (loops i).2, hz, ← mul_assoc, ← map_mul, mul_comm, map_mul, mul_assoc,
           ← hz, hΨ, mul_smul_comm]
       rw [h0, smul_zero, smul_zero]
@@ -415,9 +411,9 @@ def twist (c : E → ℤˣ) : GS.KogutSusskind P H where
   mass := K.mass
   mass_mem := K.mass_mem
   plaquette := K.plaquette
-  plaquetteCoupling p := sgn ((K.plaquette p).2.holonomy c) * K.plaquetteCoupling p
+  plaquetteCoupling p := unitSign ((K.plaquette p).2.holonomy c) * K.plaquetteCoupling p
   hop := K.hop
-  hopCoupling h := sgn ((K.hop h).2.2.holonomy c) * K.hopCoupling h
+  hopCoupling h := unitSign ((K.hop h).2.2.holonomy c) * K.hopCoupling h
 
 omit [Fintype V] [Fintype E] in
 /-- The twist by a configuration with trivial holonomy around every plaquette of the Hamiltonian
@@ -425,7 +421,7 @@ changes only the hopping terms (arXiv:1805.05347, line 446). -/
 theorem twist_plaquetteCoupling (c : E → ℤˣ) {p : P}
     (hp : (K.plaquette p).2.holonomy c = 1) :
     (K.twist c).plaquetteCoupling p = K.plaquetteCoupling p := by
-  simp [twist, hp, sgn]
+  simp [twist, hp, unitSign]
 
 variable [LinearOrder V] [Fintype P] [Fintype H] (hmass : ∀ v, Commute (τ v) (K.mass v))
 
@@ -440,7 +436,7 @@ theorem twist_z2Extension_twistQubit_fermionicHamiltonian (c : E → ℤˣ) :
     K.z2Extension_fermionicHamiltonian hJW q hq hmass]
   simp only [twist, zString_twistQubit, TensorProduct.tmul_smul, smul_smul]
   congr 3 <;> refine Finset.sum_congr rfl fun i _ ↦ ?_ <;>
-    rw [mul_right_comm, sgn_mul_self, one_mul]
+    rw [mul_right_comm, unitSign_mul_self, one_mul]
 
 include hmass in
 /-- **`H' (1 ⊗ |c⟩⟨c|) = H_c ⊗ |c⟩⟨c|`**: on the configuration `c` of the auxiliary field the

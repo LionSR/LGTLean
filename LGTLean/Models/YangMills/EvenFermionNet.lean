@@ -75,7 +75,7 @@ theorem repr_apply_of_mem_localAlgebra (hp : ∀ e, p e o = 0) {S : Finset 𝔼}
     (hA : A ∈ localAlgebra (X := fun _ : 𝔼 ↦ κ) (configBasisL2 𝔼 κ)
       (.fermionic (o := fun _ ↦ o) p r hp) S) (x y : 𝔼 → κ) :
     (configBasisL2 𝔼 κ).repr (A (configBasisL2 𝔼 κ y)) x =
-      if ∀ e ∉ S, x e = y e then sign (cutExponent p r S x + cutExponent p r S y) *
+      if ∀ e ∉ S, x e = y e then paritySign (cutExponent p r S x + cutExponent p r S y) *
         (configBasisL2 𝔼 κ).repr (A (configBasisL2 𝔼 κ (restrictTo o S y))) (restrictTo o S x)
       else 0 := by
   set B := configBasisL2 𝔼 κ with hB
@@ -101,13 +101,13 @@ theorem repr_apply_of_mem_localAlgebra (hp : ∀ e, p e o = 0) {S : Finset 𝔼}
     Finsupp.smul_apply, smul_eq_mul, ← hm] at h4
   have h5 : B.repr (createEnd (X := fun _ : 𝔼 ↦ κ) B (.fermionic (o := fun _ ↦ o) p r hp) w m) x =
       if ∀ e ∉ S, x e = y e then
-        sign (cutExponent p r S x) * B.repr m (restrictTo o S x) else 0 := by
+        paritySign (cutExponent p r S x) * B.repr m (restrictTo o S x) else 0 := by
     conv_lhs => rw [← B.linearCombination_repr m, Finsupp.linearCombination_apply, Finsupp.sum]
     rw [map_sum, map_sum, Finsupp.finsetSum_apply]
     have h6 : ∀ z ∈ (B.repr m).support, B.repr (createEnd (X := fun _ : 𝔼 ↦ κ) B
         (.fermionic (o := fun _ ↦ o) p r hp) w (B.repr m z • B z)) x =
           if z = restrictTo o S x ∧ ∀ e ∉ S, x e = y e then
-            sign (cutExponent p r S x) * B.repr m z else 0 := fun z hz ↦ by
+            paritySign (cutExponent p r S x) * B.repr m z else 0 := fun z hz ↦ by
       have hz1 := h3 z (Finsupp.mem_support_iff.1 hz)
       have hz2 : z = restrictTo o S z := funext fun e ↦ by
         by_cases he : e ∈ S <;> simp [restrictTo, he, hz1]
@@ -131,9 +131,9 @@ theorem repr_apply_of_mem_localAlgebra (hp : ∀ e, p e o = 0) {S : Finset 𝔼}
       by_cases hx : z = restrictTo o S x ∧ ∀ e ∉ S, x e = y e
       · rw [ite_eq_left (hiff.2 hx), ite_eq_left hx]
         have h9 : (ExchangeFactor.fermionic (X := fun _ : 𝔼 ↦ κ) (o := fun _ ↦ o) p r hp).factor
-            w z = sign (cutExponent p r S x) := by
+            w z = paritySign (cutExponent p r S x) := by
           rw [hx.1]
-          exact congrArg sign (exchangeExponent_restrictTo hp hx.2)
+          exact congrArg paritySign (exchangeExponent_restrictTo hp hx.2)
         rw [h9, smul_eq_mul, smul_eq_mul, mul_one, mul_comm]
       · rw [ite_eq_right (hiff.not.2 hx), ite_eq_right hx, smul_zero, smul_zero]
     rw [Finset.sum_congr rfl h6]
@@ -146,15 +146,15 @@ theorem repr_apply_of_mem_localAlgebra (hp : ∀ e, p e o = 0) {S : Finset 𝔼}
     · rw [ite_eq_right hx]
       exact Finset.sum_eq_zero fun z _ ↦ ite_eq_right fun h ↦ hx h.2
   have h6 : (ExchangeFactor.fermionic (X := fun _ : 𝔼 ↦ κ) (o := fun _ ↦ o) p r hp).factor w
-      (restrictTo o S y) = sign (cutExponent p r S y) :=
-    congrArg sign (exchangeExponent_restrictTo hp fun _ _ ↦ rfl)
+      (restrictTo o S y) = paritySign (cutExponent p r S y) :=
+    congrArg paritySign (exchangeExponent_restrictTo hp fun _ _ ↦ rfl)
   rw [h5, h6] at h4
-  have h7 := sign_mul_self (cutExponent p r S y)
+  have h7 := paritySign_mul_self (cutExponent p r S y)
   split_ifs at h4 ⊢ with hx
-  · rw [sign_add]
-    linear_combination sign (cutExponent p r S y) * h4 -
+  · rw [paritySign_add]
+    linear_combination paritySign (cutExponent p r S y) * h4 -
       B.repr (A (B y)) x * h7
-  · have h8 : sign (cutExponent p r S y) ≠ 0 := fun h0 ↦ by simp [h0] at h7
+  · have h8 : paritySign (cutExponent p r S y) ≠ 0 := fun h0 ↦ by simp [h0] at h7
     exact (mul_eq_zero.1 h4).resolve_left h8
 
 /-- **A bounded operator of the algebra of local operators that preserves the parity is in the net
@@ -171,18 +171,20 @@ theorem extendL2_mem_fermionRegion (hp : ∀ e, p e o = 0) {S : Finset 𝔼}
   refine ⟨⟨fun x y ⟨e, he, hne⟩ ↦ ?_, fun x y x' y' h1 h2 h3 h4 ↦ ?_⟩, hpar⟩
   · rw [repr_apply_of_mem_localAlgebra hp hA, ite_eq_right fun h ↦ hne (h e he)]
   · rw [repr_apply_of_mem_localAlgebra hp hA x y, repr_apply_of_mem_localAlgebra hp hA x' y',
-      ite_eq_left h3, ite_eq_left h4, ← mul_assoc, ← mul_assoc, sign_mul_self, sign_mul_self,
+      ite_eq_left h3, ite_eq_left h4, ← mul_assoc, ← mul_assoc, paritySign_mul_self,
+          paritySign_mul_self,
       restrictTo_congr h1, restrictTo_congr h2]
 
 /-! ### Odd operators -/
 
 /-- The sign of the total parity, on the functions of finite support. -/
 def parityEnd (p : 𝔼 → κ → ZMod 2) : Module.End ℂ ((𝔼 → κ) →₀ ℂ) :=
-  (configBasisL2 𝔼 κ).constr ℂ fun x ↦ sign (parity (X := fun _ : 𝔼 ↦ κ) p x) • configBasisL2 𝔼 κ x
+  (configBasisL2 𝔼 κ).constr ℂ fun x ↦ paritySign (parity (X := fun _ : 𝔼 ↦
+      κ) p x) • configBasisL2 𝔼 κ x
 
 omit [DecidableEq 𝔼] [DecidableEq κ] in
 theorem parityEnd_basis (x : 𝔼 → κ) : parityEnd p (configBasisL2 𝔼 κ x) =
-    sign (parity (X := fun _ : 𝔼 ↦ κ) p x) • configBasisL2 𝔼 κ x :=
+    paritySign (parity (X := fun _ : 𝔼 ↦ κ) p x) • configBasisL2 𝔼 κ x :=
   (configBasisL2 𝔼 κ).constr_basis ℂ _ x
 
 /-- **An odd local operator times the total parity is local.** -/
@@ -196,19 +198,19 @@ theorem IsOddLocal.mul_parityEnd_mem (hp : ∀ e, p e o = 0) {S : Finset 𝔼}
     ((configBasisL2 𝔼 κ).ext fun y ↦ ?_)⟩
   · have h1 : parityEnd p * createEnd (X := fun _ : 𝔼 ↦ κ) (configBasisL2 𝔼 κ)
         (.fermionic (o := fun _ ↦ o) p r hp) x =
-          sign (parity (X := fun _ : 𝔼 ↦ κ) p x) • (createEnd (X := fun _ : 𝔼 ↦ κ)
+          paritySign (parity (X := fun _ : 𝔼 ↦ κ) p x) • (createEnd (X := fun _ : 𝔼 ↦ κ)
             (configBasisL2 𝔼 κ) (.fermionic (o := fun _ ↦ o) p r hp) x * parityEnd p) := by
       refine (configBasisL2 𝔼 κ).ext fun y ↦ ?_
       rw [LinearMap.smul_apply, mul_apply_eq_comp, mul_apply_eq_comp, parityEnd_basis, map_smul,
         createEnd_basis]
       split_ifs with h
-      · rw [map_smul, parityEnd_basis, parity_join hp h, sign_add]
+      · rw [map_smul, parityEnd_basis, parity_join hp h, paritySign_add]
         simp only [smul_smul]
         congr 1
         ring
       · simp
     rw [Commute, SemiconjBy, mul_assoc, h1, mul_smul_comm, ← mul_assoc, hA.mul_createEnd x hx,
-      smul_mul_assoc, smul_smul, sign_mul_self, one_smul, mul_assoc]
+      smul_mul_assoc, smul_smul, paritySign_mul_self, one_smul, mul_assoc]
   · rw [mul_apply_eq_comp, mul_apply_eq_comp, parityEnd_basis, map_smul, excitedProj_basis]
     split_ifs
     · simp
@@ -235,7 +237,8 @@ theorem isOddIn_extendL2 (hp : ∀ e, p e o = 0) {S : Finset 𝔼}
     refine ⟨fun x y ⟨e, he, hne⟩ ↦ ?_, fun x y x' y' h1 h2 h3 h4 ↦ ?_⟩
     · rw [repr_apply_of_mem_localAlgebra hp hA', ite_eq_right fun h ↦ hne (h e he), mul_zero]
     · rw [repr_apply_of_mem_localAlgebra hp hA' x y, repr_apply_of_mem_localAlgebra hp hA' x' y',
-        ite_eq_left h3, ite_eq_left h4, ← mul_assoc, ← mul_assoc, sign_mul_self, sign_mul_self,
+        ite_eq_left h3, ite_eq_left h4, ← mul_assoc, ← mul_assoc, paritySign_mul_self,
+            paritySign_mul_self,
         restrictTo_congr h1, restrictTo_congr h2]
   · refine ext_ketL2_apply fun x y ↦ ?_
     have h2 : (-(extendL2 (configBasisL2 𝔼 κ) A * signOp (parity (X := fun _ : 𝔼 ↦ κ) p)))
@@ -247,7 +250,7 @@ theorem isOddIn_extendL2 (hp : ∀ e, p e o = 0) {S : Finset 𝔼}
       extendL2_ketL2_apply hC]
     by_cases h : (configBasisL2 𝔼 κ).repr (A (configBasisL2 𝔼 κ y)) x = 0
     · rw [h, mul_zero, mul_zero, neg_zero]
-    · rw [hpar x y h, sign_add, sign_one]
+    · rw [hpar x y h, paritySign_add, paritySign_one]
       ring
 
 end ProductVacuum

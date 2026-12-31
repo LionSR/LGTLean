@@ -6,6 +6,7 @@ Authors: LGTLean contributors
 import Mathlib.MeasureTheory.Constructions.Pi
 import Mathlib.MeasureTheory.Integral.Bochner.Basic
 import LGTLean.Net.KernelReflection
+import LGTLean.Net.TwistOn
 
 /-!
 # Decay of correlations for kernels close to one
@@ -39,20 +40,6 @@ namespace LGT
 
 variable {V E X : Type*} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E]
   [MeasurableSpace X] (μ : Measure X) [IsProbabilityMeasure μ]
-
-/-- The map `z` on the spins in `S`. -/
-def rotateOn (z : X → X) (S : Finset V) (g : V → X) (v : V) : X := if v ∈ S then z (g v) else g v
-
-omit [DecidableEq V] in
-theorem measurePreserving_rotateOn {z : X → X} (hz : MeasurePreserving z μ μ) (S : Finset V)
-    [DecidableEq V] : MeasurePreserving (rotateOn z S) (Measure.pi fun _ : V ↦ μ)
-      (Measure.pi fun _ : V ↦ μ) := by
-  refine measurePreserving_pi (fun _ ↦ μ) (fun _ ↦ μ)
-    (f := fun v x ↦ if v ∈ S then z x else x) fun v ↦ ?_
-  by_cases hv : v ∈ S
-  · simpa [hv] using hz
-  · simp only [hv, ite_false]
-    exact MeasurePreserving.id μ
 
 /-- The elementary inequality of the expansion. -/
 theorem expansion_factor_le {δ q : ℝ} {k m r : ℕ} (hδ : 0 ≤ δ) (hδ1 : δ < 1) (hq : 0 ≤ q)
@@ -147,7 +134,7 @@ theorem norm_integral_charged_le (hδ : 0 < δ) (hδ1 : δ < 1) (hq : 0 ≤ q) (
     ∀ (A : Finset E) (S R : Finset V) (Φ : (V → X) → ℂ) (m : ℕ), R ⊆ S →
       (y ∈ S → y ∈ R) → (∀ e ∈ A, (src e ∈ S → src e ∈ R) ∧ (dst e ∈ S → dst e ∈ R)) →
       (∀ v ∈ R, m ≤ ℓ v) → Measurable Φ → (∀ g, ‖Φ g‖ ≤ 1) →
-      (∀ g g', (∀ v ∈ S, g v = g' v) → Φ g = Φ g') → (∀ g, Φ (rotateOn z S g) = ω * Φ g) →
+      (∀ g g', (∀ v ∈ S, g v = g' v) → Φ g = Φ g') → (∀ g, Φ (twistOn z S g) = ω * Φ g) →
         ‖∫ g, Φ g * ψ (g y) * (linkWeight K src dst A g : ℂ) ∂Measure.pi fun _ : V ↦ μ‖ ≤
           4 ^ R.card * q ^ m * ∫ g, linkWeight K src dst A g ∂Measure.pi fun _ : V ↦ μ := by
   intro A
@@ -227,7 +214,7 @@ theorem norm_integral_charged_le (hδ : 0 < δ) (hδ1 : δ < 1) (hq : 0 ≤ q) (
         _ = _ := by ring
   -- the term without a factor vanishes
   have hI0 : I ∅ = 0 := by
-    have hrot := measurePreserving_rotateOn μ hz S
+    have hrot := measurePreserving_twistOn (μ := fun _ : V ↦ μ) (fun _ ↦ hz) S
     have h3 : I ∅ = ω * I ∅ := by
       have h4 : Measurable fun g ↦ Φ g * (r ∅ g : ℂ) * ψ (g y) *
           (linkWeight K src dst (A \ B) g : ℂ) :=
@@ -240,11 +227,11 @@ theorem norm_integral_charged_le (hδ : 0 < δ) (hδ1 : δ < 1) (hq : 0 ≤ q) (
       refine h5.trans ?_
       rw [hI, ← integral_const_mul]
       refine integral_congr_ae (.of_forall fun g ↦ ?_)
-      have h6 : linkWeight K src dst (A \ B) (rotateOn z S g) = linkWeight K src dst (A \ B) g :=
+      have h6 : linkWeight K src dst (A \ B) (twistOn z S g) = linkWeight K src dst (A \ B) g :=
         prod_congr rfl fun e he ↦ by
           obtain ⟨h7, h8⟩ := hAB e he
-          rw [rotateOn, rotateOn, ite_eq_right h7, ite_eq_right h8]
-      have h7 : rotateOn z S g y = g y := ite_eq_right hyS'
+          rw [twistOn, twistOn, ite_eq_right h7, ite_eq_right h8]
+      have h7 : twistOn z S g y = g y := ite_eq_right hyS'
       have h8 : ∀ g, r ∅ g = 1 := fun g ↦ prod_empty
       beta_reduce
       rw [h6, h7, hΦz, h8, h8]
@@ -305,12 +292,12 @@ theorem norm_integral_charged_le (hδ : 0 < δ) (hδ1 : δ < 1) (hq : 0 ≤ q) (
         beta_reduce
         rw [hdep g g' fun v hv ↦ h v (mem_union_left _ hv), h4])
       (fun g ↦ by
-        have h4 : r D (rotateOn z S' g) = r D g := prod_congr rfl fun e he ↦ by
-          rw [rotateOn, rotateOn,
+        have h4 : r D (twistOn z S' g) = r D g := prod_congr rfl fun e he ↦ by
+          rw [twistOn, twistOn,
             ite_eq_left (mem_union_right _ (mem_union_left _ (mem_image_of_mem _ he))),
             ite_eq_left (mem_union_right _ (mem_union_right _ (mem_image_of_mem _ he))), hKz]
-        have h5 : Φ (rotateOn z S' g) = Φ (rotateOn z S g) := hdep _ _ fun v hv ↦ by
-          rw [rotateOn, rotateOn, ite_eq_left (mem_union_left _ hv), ite_eq_left hv]
+        have h5 : Φ (twistOn z S' g) = Φ (twistOn z S g) := hdep _ _ fun v hv ↦ by
+          rw [twistOn, twistOn, ite_eq_left (mem_union_left _ hv), ite_eq_left hv]
         rw [hΦ']
         beta_reduce
         rw [h4, h5, hΦz, mul_assoc])
@@ -371,7 +358,7 @@ theorem norm_integral_mul_prod_le (hδ : 0 < δ) (hδ1 : δ < 1) (hq : 0 ≤ q) 
     {x} {x} (fun g ↦ φ (g x)) (ℓ x) subset_rfl id (fun e _ ↦ ⟨id, id⟩)
     (fun v hv ↦ (congrArg ℓ (mem_singleton.1 hv)).ge) (hφm.comp (measurable_pi_apply x))
     (fun g ↦ hφ _) (fun g g' h ↦ congrArg φ (h x (mem_singleton_self x)))
-    (fun g ↦ by rw [rotateOn, ite_eq_left (mem_singleton_self x), hφz])
+    (fun g ↦ by rw [twistOn, ite_eq_left (mem_singleton_self x), hφz])
   rwa [card_singleton, pow_one] at h
 
 end LGT

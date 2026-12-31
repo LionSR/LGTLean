@@ -105,7 +105,7 @@ theorem pair_frame (ha : 0 ≤ a) (hb : 0 < b) {i : 𝕌}
   have he (y z) : ∑ U, v y U * v z U = groundPair L a b i y z := by
     refine sum_congr rfl fun U _ ↦ ?_
     unfold v pairSign
-    rcases signR_eq (U x) with h|h <;> rw [h] <;> ring
+    rcases GroupElement.sgn_eq (U x) with h|h <;> rw [h] <;> ring
   exact sum_inner_sq_le_abs_row v f _ hf fun y ↦ by
     simp only [he,abs_of_nonneg (groundPair_nonneg ha hb hi _ _),pair_row hb hi,le_refl]
 

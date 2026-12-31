@@ -177,7 +177,7 @@ theorem IsLinkBasis.exists_cutoff_network [DecidableEq κ] [μ.IsMulLeftInvarian
   -- The network.
   obtain ⟨𝓛, K, hK, hcard, hheight⟩ :=
     exists_gpeps_eq_truncatedVacuum (o := (⟨o, ho⟩ : s)) Λ hw hc₁1
-    hρ0.le hρ hd1 (fun p ↦ (isConnectedFamily_links (plaq p).2 (by
+    hρ0.le hρ hd1 (fun p ↦ (Lattice.isConnectedFamily_links (plaq p).2 (by
       rw [← Finset.card_pos, h4 p]
       norm_num)).1) (f := fun k : s ↦ f k) (r := 4) hfo
     (fun j x hx ↦ hb.sum_height_le_of_dressingCoeff_ne_zero h hfo hp h4 hw hc₁1 hx) hz hz1

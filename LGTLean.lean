@@ -2864,6 +2864,7 @@ import LGTLean.Net.DualClusters
 import LGTLean.Net.DualSum
 import LGTLean.Net.DynamicsSymmetry
 import LGTLean.Net.ElementInfluence
+import LGTLean.Net.Elementary
 import LGTLean.Net.EmbeddedSites
 import LGTLean.Net.EnergyGrid
 import LGTLean.Net.EnergyPart
@@ -3929,6 +3930,7 @@ import LGTLean.Net.TridiagonalDeterminant
 import LGTLean.Net.Trotter
 import LGTLean.Net.TrotterLocal
 import LGTLean.Net.TruncationOrder
+import LGTLean.Net.TwistOn
 import LGTLean.Net.TwistProbability
 import LGTLean.Net.TwistRatio
 import LGTLean.Net.TwistTension

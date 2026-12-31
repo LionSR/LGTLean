@@ -580,7 +580,7 @@ theorem excitationSupport_touching (k : P ⊕ E) :
       disjSum (Sum.elim (fun _ ↦ ∅) (fun e ↦ {Λ.src e, Λ.dst e}) k : Finset V)
         (touching Λ plaq k) := by
   have h1 : (univ.filter fun e ↦ fluxChange Λ plaq k e ≠ 0) ⊆ touching Λ plaq k := fun e he ↦
-    mem_filter.2 ⟨mem_univ e, e, (mem_filter.1 he).2, Lattice.touch_self e⟩
+    mem_filter.2 ⟨mem_univ e, e, (mem_filter.1 he).2, Λ.touches_self e⟩
   rw [excitationSupport, union_eq_right.2 h1]
 
 omit [Fintype V] [Fintype P] in

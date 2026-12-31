@@ -293,7 +293,7 @@ theorem frustratedHamiltonian_torusDualityMap (s : ℤˣ × ℤˣ) (κ b : ℂ) 
   rw [frustratedHamiltonian, LinearMap.add_apply, LinearMap.smul_apply, h1, h2, map_add, map_smul]
 
 theorem signR_mul_self (g : ℤ₂) : (sgn g : ℂ) * sgn g = 1 := by
-  rcases signR_eq g with h | h <;> rw [h] <;> norm_num
+  rcases GroupElement.sgn_eq g with h | h <;> rw [h] <;> norm_num
 
 theorem dualFourier_even {x : DualSpace (ZMod L × ZMod L)} (hx : x ∈ dualConstraint L)
     (U : (Fin 2 → ZMod L) → ℤ₂) : dualFourier x (flipAll U) = dualFourier x U := by

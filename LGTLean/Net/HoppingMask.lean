@@ -3,6 +3,7 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
+import LGTLean.Net.Elementary
 import LGTLean.Net.HoppingGraph
 
 /-!
@@ -23,33 +24,24 @@ open Matrix
 
 namespace ManyBody.Hopping
 
+open LGT (oddSign oddSign_xor oddSign_false oddSign_not)
+
 variable {V : Type*}
 
-/-- The real sign of a bit. -/
-def sgn (b : Bool) : ℝ := if b then -1 else 1
-
-@[simp] theorem sgn_false : sgn false = 1 := rfl
-@[simp] theorem sgn_true : sgn true = -1 := rfl
-
-theorem sgn_xor (b c : Bool) : sgn (b ^^ c) = sgn b * sgn c := by
-  cases b <;> cases c <;> simp
-
-@[simp] theorem sgn_not (b : Bool) : sgn (!b) = -sgn b := by cases b <;> simp
-
 /-- A Walsh character evaluated on a configuration. -/
-def phase (m : V → Bool) (S : Finset V) : ℝ := ∏ x ∈ S, sgn (m x)
+def phase (m : V → Bool) (S : Finset V) : ℝ := ∏ x ∈ S, oddSign (m x)
 
 theorem phase_sq (m : V → Bool) (S : Finset V) : phase m S * phase m S = 1 := by
-  simp [phase, ← Finset.prod_mul_distrib, ← sgn_xor]
+  simp [phase, ← Finset.prod_mul_distrib, ← oddSign_xor]
 
 theorem phase_xor (m n : V → Bool) (S : Finset V) :
     phase (fun x ↦ m x ^^ n x) S = phase m S * phase n S := by
-  simp [phase, sgn_xor, Finset.prod_mul_distrib]
+  simp [phase, oddSign_xor, Finset.prod_mul_distrib]
 
 variable [DecidableEq V]
 
 theorem phase_insert (m : V → Bool) {i : V} {S : Finset V} (hi : i ∉ S) :
-    phase m (insert i S) = sgn (m i) * phase m S := Finset.prod_insert hi
+    phase m (insert i S) = oddSign (m i) * phase m S := Finset.prod_insert hi
 
 /-- Directed exchange, with a sign on the spectator configuration. -/
 def move (i j : V) (m : V → Bool) : Matrix (Finset V) (Finset V) ℝ :=
@@ -66,7 +58,7 @@ variable [Fintype V]
 theorem dressed_zero {i j : V} (h : i ≠ j) :
     dressed i j (fun _ ↦ false) = pairRot i j := by
   ext S T
-  simp only [dressed, Matrix.sub_apply, move, phase, sgn_false, Finset.prod_const_one,
+  simp only [dressed, Matrix.sub_apply, move, phase, oddSign_false, Finset.prod_const_one,
     pairRot_apply h]
   congr 1 <;> refine if_congr ?_ rfl rfl <;> constructor
   · rintro ⟨_, _, rfl⟩
@@ -136,7 +128,7 @@ private theorem move_chain (hij : i ≠ j) (hjk : j ≠ k) (hik : i ≠ k)
     have g : (insert k (S.erase j)).erase i = insert k U := by unfold U; grind
     rw [g, f, e, phase_insert _ hw, phase_insert _ hu, phase_insert _ hv, phase_join hu hv hw]
     rw [Finset.insert_comm j k]
-    simp only [join, ↓reduceIte, sgn_not, sgn_xor]
+    simp only [join, ↓reduceIte, oddSign_not, oddSign_xor]
     split <;> ring
   · rw [phase_join (i := i) (j := j) (k := k) (S := S.erase i) (by simp) (by grind) (by grind)]
 

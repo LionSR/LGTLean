@@ -5,6 +5,7 @@ Authors: LGTLean contributors
 -/
 import LGTLean.Models.SU3Vertex.LoopChain
 import LGTLean.Models.SU3Vertex.SwapSpecies
+import LGTLean.Net.Elementary
 
 /-!
 # Exchanging the two excess conventions
@@ -75,22 +76,19 @@ theorem exchange_casimir (s : Bool) {p : Fock} (hp : p ∈ harmonic) :
     simp only [exchange_true, Bool.not_true] at hc
     simp only [exchange_true, swapSpecies_tripleAnnihilate, Bool.not_true, Bool.not_false, hc]
 
-/-- Index of the ket in the original species convention. -/
-def position (s : Bool) (n j : ℕ) := if s then n - j else j
-
-theorem position_le (s : Bool) {n j : ℕ} (hj : j ≤ n) : position s n j ≤ n := by
-  cases s <;> simp [position,hj]
+theorem revIndex_le (s : Bool) {n j : ℕ} (hj : j ≤ n) : revIndex s n j ≤ n := by
+  cases s <;> simp [revIndex,hj]
 
 theorem LoopChain.exchange_state (Q : LoopChain) (s : Bool) (n t : ℕ)
     {j : ℕ} (hj : j ≤ n) : exchange s (Q.state n t j) =
       chainKet s t ((Q.orient s).x 2) ((Q.orient s).x 0) ((Q.orient s).x 1)
-        ((Q.orient s).y 2 + n) ((Q.orient s).y 0 + n) ((Q.orient s).y 1 + n) (position s n j) := by
+        ((Q.orient s).y 2 + n) ((Q.orient s).y 0 + n) ((Q.orient s).y 1 + n) (revIndex s n j) := by
   cases s
   · rw [exchange_false]
-    simp only [orient,position,Bool.false_eq_true,ite_false]
+    simp only [orient,revIndex,Bool.false_eq_true,ite_false]
     exact Q.state_eq n t hj
   · rw [exchange_true,state,triangle,swapSpecies_ket]
-    simp only [rise,chainKet, Bool.not_false,position,orient,ite_true,reverse,Nat.add_sub_assoc
+    simp only [rise,chainKet, Bool.not_false,revIndex,orient,ite_true,reverse,Nat.add_sub_assoc
       (Nat.sub_le n j),Nat.sub_sub_self hj]
 
 theorem LoopChain.exchange_mem (Q : LoopChain) (s : Bool) (n t : ℕ)
@@ -99,7 +97,7 @@ theorem LoopChain.exchange_mem (Q : LoopChain) (s : Bool) (n t : ℕ)
   rw [weight,triangle]
   apply chainKet_mem_sector
   simp only [rise, (Q.orient s).length_eq]
-  exact position_le s hj
+  exact revIndex_le s hj
 
 end LGT.SU3Vertex.LoopChart
 

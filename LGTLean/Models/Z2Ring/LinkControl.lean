@@ -67,15 +67,8 @@ theorem dot_diag {h : (Fin N → Bool) → ℂ} (hh : ∀ x, star (h x) = h x) (
   ring
 
 omit [NeZero N] in
-theorem star_sgn (b : Bool) : star (sgn b) = sgn b := by
-  cases b <;> simp [sgn]
-
-omit [NeZero N] in
-theorem flipAt_flipAt (n : Fin N) (x : Fin N → Bool) : flipAt n (flipAt n x) = x := by
-  funext m
-  by_cases h : m = n
-  · subst h; simp [flipAt_same]
-  · simp [flipAt_ne h]
+theorem star_complexSign (b : Bool) : star (complexSign b) = complexSign b := by
+  cases b <;> simp [complexSign]
 
 theorem sub_one_ne (h2 : 2 ≤ N) (n : Fin N) : n - 1 ≠ n := fun h ↦
   val_ne_add_one h2 n (by nth_rw 1 [← sub_add_cancel n 1]; rw [h])
@@ -96,8 +89,8 @@ theorem dot_term (h2 : 2 ≤ N) {T : End ℂ (LinkState N)} (hT : IsTerm T) (f g
     dot _ (T f) g = dot _ f (T g) := by
   rcases hT with ⟨A, rfl⟩ | ⟨A, rfl⟩ | rfl
   · exact dot_hop h2 A f g
-  · exact dot_diag (fun x ↦ by simp only [star_sum, star_sgn]) f g
-  · exact dot_diag (fun x ↦ by simp only [massValue, star_sum, star_mul', star_sgn]) f g
+  · exact dot_diag (fun x ↦ by simp only [star_sum, star_complexSign]) f g
+  · exact dot_diag (fun x ↦ by simp only [massValue, star_sum, star_mul', star_complexSign]) f g
 
 /-! ### Fixed and moved states -/
 
@@ -116,7 +109,7 @@ theorem amp_diag (h : (Fin N → Bool) → ℂ) (b : Bool) :
   rfl
 
 theorem massValue_const (b : Bool) : massValue (N := N) (fun _ ↦ b) = N := by
-  cases b <;> simp [massValue, sgn]
+  cases b <;> simp [massValue, complexSign]
 
 omit [NeZero N] in
 theorem amp_const [NeZero N] (b b' : Bool) :
@@ -160,7 +153,7 @@ theorem mass_hop_const (h2 : 2 ≤ N) (A : Finset (Fin N)) (b : Bool) :
     rw [massValue_const, ← hx] at h1
     rw [h1]
     congr 1
-    cases b <;> simp [sgn] <;> ring
+    cases b <;> simp [complexSign] <;> ring
   · rw [const, Pi.single_eq_of_ne h]
     simp
 
@@ -173,14 +166,14 @@ theorem amp_hop_mass (h2 : 2 ≤ N) (A : Finset (Fin N)) (b : Bool) :
   rw [massTerm, diag_apply, massValue_flipAt h2, massValue_const]
   split_ifs
   · congr 1
-    cases b <;> simp [sgn] <;> ring
+    cases b <;> simp [complexSign] <;> ring
   · simp
 
 /-! ### The criterion on the subspace of the initial state -/
 
 omit [NeZero N] in
 theorem gauge_const_smul (b : Bool) : gaugeTerm Finset.univ (const (N := N) b) =
-    (sgn b * N : ℂ) • const (N := N) b := by
+    (complexSign b * N : ℂ) • const (N := N) b := by
   rw [gaugeTerm, diag_const]
   congr 1
   simp [mul_comm]
@@ -230,14 +223,16 @@ theorem mem_circuitLie (hN : Even N) (h2 : 2 ≤ N) {Ts : List (End ℂ (LinkSta
     have h3 : gaugeTerm Finset.univ ψ = r • ((N : ℂ) • const true - (N : ℂ) • const false) := by
       rw [hψ, map_smul, map_add, gauge_const_smul, gauge_const_smul]
       congr 1
-      simp [sgn, sub_eq_add_neg]
+      simp [complexSign, sub_eq_add_neg]
     intro b
-    have h5 := W.smul_mem (r⁻¹ * (1 / 2)) (W.add_mem hψW (W.smul_mem (sgn b * (N : ℂ)⁻¹) h1))
+    have h5 := W.smul_mem (r⁻¹ * (1 / 2)) (W.add_mem hψW (W.smul_mem (complexSign b * (N : ℂ)⁻¹)
+        h1))
     convert h5 using 1
     rw [h3, hψ]
     funext x
     simp only [Pi.smul_apply, Pi.add_apply, Pi.sub_apply, smul_eq_mul]
-    cases b <;> simp only [sgn, ite_true, Bool.false_eq_true, ite_false] <;> field_simp <;> ring
+    cases b <;> simp only [complexSign, ite_true, Bool.false_eq_true,
+        ite_false] <;> field_simp <;> ring
   let e : Bool → W := fun b ↦ ⟨const b, hcW b⟩
   let α : Bool → Dual ℂ W := fun b ↦ amp b ∘ₗ W.subtype
   have hα : ∀ b b', α b (e b') = if b = b' then 1 else 0 := amp_const

@@ -235,7 +235,7 @@ theorem HasGaussPEPS.labelledFermionic {n₁ : Type*} [Fintype n₁] [LinearOrde
       simp only [p, ite_eq_right h9, paritySign_one, h8]
   set φ := boxIncl (boxConfig fun _ : Link L ⊕ Vertex L ↦ st) χ with hφ
   have hcast : ∀ S : Finset n₁, paritySign (S.card : ZMod 2) = (-1) ^ S.card := fun S ↦
-    FermionFock.paritySign_natCast _
+    paritySign_natCast _
   have hG : ∀ l S, φ (joinConfig o μ₀ l S) ≠ 0 →
       ∀ v, ((x v (S v)).card : ZMod 2) = ∑ e ∈ (squareLinks L).crossing {v}, p (l e) := by
     intro l S hk v

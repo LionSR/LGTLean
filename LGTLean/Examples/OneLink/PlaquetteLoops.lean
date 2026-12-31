@@ -52,9 +52,6 @@ theorem plaqInt_im {F : Matrix (Fin (N + 1)) (Fin (N + 1)) ℂ → ℂ} (hF : Co
   refine h.symm.trans (integral_congr_ae (Filter.Eventually.of_forall fun U ↦ ?_))
   simp only [plaqWeight_ofReal, RCLike.im_eq_complex_im, Pi.mul_apply, Complex.im_mul_ofReal]
 
-private theorem cont_tr : Continuous fun W : Matrix (Fin N) (Fin N) ℂ ↦ W.trace :=
-  continuous_id.matrix_trace
-
 theorem plaqInt_one (x : ℝ) : (plaqInt μ x fun _ ↦ 1) = plaqD (N + 1) x := by
   rw [← integral_exp_re_trace μ, plaqInt, ← integral_complex_ofReal]
   simp only [one_mul, plaqWeight_ofReal]

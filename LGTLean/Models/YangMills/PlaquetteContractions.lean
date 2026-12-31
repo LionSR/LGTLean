@@ -60,10 +60,10 @@ theorem IsLinkBasis.twoSquares_comm (i r : PlaquetteIndex L D × Bool) :
   DFunLike.congr_fun (hb.commute_loopOperator (orientedSteps i.1 i.2)
     (orientedSteps r.1 r.2)).eq (ketL2 fun _ ↦ o)
 
-theorem IsLinkBasis.twoSquares_flipLoop (i : PlaquetteIndex L D × Bool) :
-    hb.twoSquares i (flipLoop i) = hb.loopOperator (orientedSteps i.1 i.2)
+theorem IsLinkBasis.twoSquares_flipDir (i : PlaquetteIndex L D × Bool) :
+    hb.twoSquares i (flipDir i) = hb.loopOperator (orientedSteps i.1 i.2)
       (star (hb.loopOperator (orientedSteps i.1 i.2)) (ketL2 fun _ ↦ o)) := by
-  rw [twoSquares, orientedSteps_flipLoop, hb.star_loopOperator]
+  rw [twoSquares, orientedSteps_flipDir, hb.star_loopOperator]
 
 /-- Outside the two squares the state has zero flux. -/
 theorem IsLinkBasis.twoSquares_outside {i r : PlaquetteIndex L D × Bool}
@@ -229,19 +229,19 @@ omit hC hcomm in
 adjoint flux on every edge of the square. -/
 theorem IsLinkBasis.twoSquares_neutral [Fact (1 < L)] (i : PlaquetteIndex L D × Bool)
     {e : (Fin D → ZMod L) × Fin D} (he : e ∈ (hypercubicSquares L D i.1).2.links) :
-    let ψ := hb.twoSquares i (flipLoop i)
+    let ψ := hb.twoSquares i (flipDir i)
     cut {x | x e = o} ψ = ketL2 (fun _ ↦ o) ∧
     (∀ x, ψ x ≠ 0 → x = (fun _ ↦ o) ∨ ev (x e) = Fintype.card n) := by
   intro ψ
   have h : cut {x | x e = o} ψ = ketL2 (fun _ ↦ o) := by
-    rw [show ψ = _ from hb.twoSquares_flipLoop i, hb.cut_loopOperator_star hT hD0
+    rw [show ψ = _ from hb.twoSquares_flipDir i, hb.cut_loopOperator_star hT hD0
       (nodup_orientedSteps i.1 i.2) ((mem_map_fst_orientedSteps i.1 i.2 e).2 he)]
   refine ⟨h, fun x hx ↦ ?_⟩
   obtain ⟨l, hl, -, hlm⟩ := hb.exists_square_tail he
   have h1 : e ∉ l.map Prod.fst := fun hn ↦ ((hlm _).1 hn).2 rfl
   have h2 : e ∉ (reverseSteps l).map Prod.fst := by rwa [map_fst_reverseSteps, List.mem_reverse]
   have h3 : x e = o ∨ ev (x e) = Fintype.card n := by
-    rw [show ψ = _ from hb.twoSquares_flipLoop i, hl, hb.star_loopOperator_cons] at hx
+    rw [show ψ = _ from hb.twoSquares_flipDir i, hl, hb.star_loopOperator_cons] at hx
     exact hb.loopOperator_mul_support_both hT hD0 h1 h2 hx
   rcases h3 with h3 | h3
   · left
@@ -252,7 +252,7 @@ theorem IsLinkBasis.twoSquares_neutral [Fact (1 < L)] (i : PlaquetteIndex L D ×
 
 omit hC hcomm in
 theorem IsLinkBasis.twoSquares_neutral_apply [Fact (1 < L)] (i : PlaquetteIndex L D × Bool) :
-    hb.twoSquares i (flipLoop i) (fun _ ↦ o) = 1 := by
+    hb.twoSquares i (flipDir i) (fun _ ↦ o) = 1 := by
   obtain ⟨e, he⟩ : (hypercubicSquares L D i.1).2.links.Nonempty := by
     rw [← Finset.card_pos, card_links_hypercubicSquares]
     norm_num
@@ -262,7 +262,7 @@ theorem IsLinkBasis.twoSquares_neutral_apply [Fact (1 < L)] (i : PlaquetteIndex 
 
 omit hC hcomm in
 theorem IsLinkBasis.energy_twoSquares_neutral [Fact (1 < L)] {i : PlaquetteIndex L D × Bool}
-    {x : (Fin D → ZMod L) × Fin D → κ} (hx : hb.twoSquares i (flipLoop i) x ≠ 0)
+    {x : (Fin D → ZMod L) × Fin D → κ} (hx : hb.twoSquares i (flipDir i) x ≠ 0)
     (hx' : x ≠ (fun _ ↦ o)) (a : ℝ) :
     ∑ e, a * ev (x e) = 4 * a * Fintype.card n := by
   rw [← Finset.sum_subset (Finset.subset_univ (hypercubicSquares L D i.1).2.links)
@@ -279,16 +279,16 @@ configuration. Its contribution has the sign of the vacuum denominator. -/
 theorem IsLinkBasis.resolventForm_neutral_distinct [NeZero L] (hL : 3 ≤ L)
     {i j : PlaquetteIndex L D × Bool}
     (hij : i.1 ≠ j.1) (a ε : ℝ) :
-    resolventForm (fun x ↦ ∑ e, a * ev (x e)) ε (hb.twoSquares i (flipLoop i))
-      (hb.twoSquares j (flipLoop j)) = ((-ε⁻¹ : ℝ) : ℂ) := by
+    resolventForm (fun x ↦ ∑ e, a * ev (x e)) ε (hb.twoSquares i (flipDir i))
+      (hb.twoSquares j (flipDir j)) = ((-ε⁻¹ : ℝ) : ℂ) := by
   have : Fact (1 < L) := ⟨by omega⟩
   obtain ⟨e, hi, hj⟩ := exists_edge_outside hL hij
   rw [resolventForm, tsum_eq_single (fun _ ↦ o) fun x hx ↦ ?_]
   · simp [hb.twoSquares_neutral_apply hT hD0, hb.ev_vacuum]
-  by_cases hz : hb.twoSquares j (flipLoop j) x = 0
+  by_cases hz : hb.twoSquares j (flipDir j) x = 0
   · rw [hz, mul_zero, mul_zero]
   have h := hb.twoSquares_outside hz hj hj
-  have h0 : hb.twoSquares i (flipLoop i) x = 0 := by
+  have h0 : hb.twoSquares i (flipDir i) x = 0 := by
     rw [← cut_apply_of_mem (B := {x | x e = o}) h, (hb.twoSquares_neutral hT hD0 i hi).1,
       ketL2_apply, ite_eq_right hx]
   simp [h0]

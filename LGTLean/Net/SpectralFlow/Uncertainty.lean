@@ -3,6 +3,7 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
+import LGTLean.Net.GroundVectorLimit
 import LGTLean.Net.SpectralFlow.Correctability
 
 /-!
@@ -25,13 +26,6 @@ namespace ManyBody.SpectralFlow
 
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E]
 
-private theorem residual_norm_sq {x y : E} (hx : ‖x‖ = 1) (hy : ‖y‖ = 1) :
-    ‖y - ⟪x, y⟫_ℂ • x‖ ^ 2 = 1 - ‖⟪x, y⟫_ℂ‖ ^ 2 := by
-  rw [norm_sub_sq (𝕜 := ℂ), norm_smul, hx, hy, inner_smul_right,
-    ← inner_conj_symm y x, Complex.mul_conj, RCLike.re_to_complex, Complex.ofReal_re,
-    Complex.normSq_eq_norm_sq]
-  ring
-
 private theorem covariance_bound {x y z : E}
     (hx : ‖x‖ = 1) (hy : ‖y‖ = 1) (hz : ‖z‖ = 1) :
     2 * ‖⟪y, z⟫_ℂ - ⟪y, x⟫_ℂ * ⟪x, z⟫_ℂ‖ ≤ 2 - ‖⟪y, x⟫_ℂ‖ ^ 2 - ‖⟪x, z⟫_ℂ‖ ^ 2 := by
@@ -43,8 +37,8 @@ private theorem covariance_bound {x y z : E}
       inner_conj_symm, hxx]
     ring
   rw [← he, norm_inner_symm y x]
-  have hu : ‖u‖ ^ 2 = _ := residual_norm_sq hx hy
-  have hv : ‖v‖ ^ 2 = _ := residual_norm_sq hx hz
+  have hu : ‖u‖ ^ 2 = _ := norm_sub_inner_smul_sq hx hy
+  have hv : ‖v‖ ^ 2 = _ := norm_sub_inner_smul_sq hx hz
   nlinarith [sq_nonneg (‖u‖ - ‖v‖), norm_inner_le_norm (𝕜 := ℂ) u v]
 
 variable {n : Type*} [Fintype n] [DecidableEq n]
@@ -62,8 +56,8 @@ theorem expect_mul_sub_le (hx : ‖x‖ = 1)
     (hU : U ∈ unitary (Matrix n n ℂ)) (hV : V ∈ unitary (Matrix n n ℂ)) :
     2 * ‖expect x (U * V) - expect x U * expect x V‖ ≤
       2 - ‖expect x U‖ ^ 2 - ‖expect x V‖ ^ 2 := by
-  have h := covariance_bound hx ((norm_unitary (Unitary.star_mem hU) x).trans hx)
-    ((norm_unitary hV x).trans hx)
+  have h := covariance_bound hx ((norm_toEuclideanLin_of_unitary (Unitary.star_mem hU) x).trans hx)
+    ((norm_toEuclideanLin_of_unitary hV x).trans hx)
   rw [star_eq_conjTranspose, toEuclideanLin_conjTranspose_eq_adjoint,
     LinearMap.adjoint_inner_left, LinearMap.adjoint_inner_left, ← toEuclideanLin_mul_apply] at h
   exact h

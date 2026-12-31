@@ -103,13 +103,14 @@ theorem HasRayGap.stripTransition [Nontrivial G] {a b J h s M : ℝ} {p : ℕ}
     (Nat.cast_nonneg r) (windingStrip_separation z r) (windingShift_mem_column z i)
   have hn := CStarRing.norm_of_mem_unitary hv
   refine ⟨O, hO, hnorm.trans_eq hn, toEuclideanLin U y, hmap hy,
-    toEuclideanLin U (toEuclideanLin V y), hmap hyv, (norm_unitary hU.1 _).trans hy1, ?_, ?_, ?_⟩
-  · rw [norm_unitary hU.1, norm_unitary hv, hy1]
+    toEuclideanLin U (toEuclideanLin V y), hmap hyv, (norm_toEuclideanLin_of_unitary hU.1 _).trans
+        hy1, ?_, ?_, ?_⟩
+  · rw [norm_toEuclideanLin_of_unitary hU.1, norm_toEuclideanLin_of_unitary hv, hy1]
   · rw [inner_unitary hU.1, horth]
   · rw [← mul_conj_apply hU.1, norm_sub_rev, ← LinearMap.sub_apply, ← map_sub]
     rw [card_windingColumn, hn, mul_one] at herr
-    exact (Entropy.norm_toEuclideanLin_le _ _).trans (by rw [norm_unitary hU.1, hy1, mul_one]; exact
-      herr)
+    exact (Entropy.norm_toEuclideanLin_le _ _).trans
+      (by rw [norm_toEuclideanLin_of_unitary hU.1, hy1, mul_one]; exact herr)
 
 end LGT.AbelianFields
 

@@ -52,8 +52,8 @@ def numberSector (cd c : V → Fin 2 → Module.End ℂ F) (e : ℕ → V) (N K 
   chargeSector cd c e N 0 (N - 1) K 0
 
 theorem mem_numberSector {K : ℕ} {χ : F} : χ ∈ numberSector cd c e N K ↔
-    partialSum e (raise (fun v ↦ cd v 0) fun v ↦ c v 1) N χ = 0 ∧
-    partialSum e (lower (fun v ↦ cd v 1) fun v ↦ c v 0) N χ = 0 ∧
+    partialSum e (pair (fun v ↦ cd v 0) fun v ↦ c v 1) N χ = 0 ∧
+    partialSum e (pair (fun v ↦ cd v 1) fun v ↦ c v 0) N χ = 0 ∧
     partialSum e (weight (fun v ↦ cd v 0) (fun v ↦ cd v 1) (fun v ↦ c v 0) fun v ↦ c v 1) N χ = 0 ∧
     (∑ k ∈ Finset.range N, siteNumber cd c (e k)) χ = (K : ℂ) • χ := by
   rw [LinearMap.sum_apply]
@@ -309,8 +309,8 @@ omit hb in
 is an eigenvector of an operator that preserves the numbers, so are they. -/
 theorem exists_components (hV : ∀ v, ∃ k < N, e k = v) {H : Module.End ℂ F}
     (hH : ∀ K, ∀ χ ∈ numberSector cd c e N K, H χ ∈ numberSector cd c e N K) {χ : F}
-    (h1 : partialSum e (raise (fun v ↦ cd v 0) fun v ↦ c v 1) N χ = 0)
-    (h2 : partialSum e (lower (fun v ↦ cd v 1) fun v ↦ c v 0) N χ = 0)
+    (h1 : partialSum e (pair (fun v ↦ cd v 0) fun v ↦ c v 1) N χ = 0)
+    (h2 : partialSum e (pair (fun v ↦ cd v 1) fun v ↦ c v 0) N χ = 0)
     (h3 : partialSum e (weight (fun v ↦ cd v 0) (fun v ↦ cd v 1) (fun v ↦ c v 0) fun v ↦ c v 1) N
       χ = 0) {μ : ℂ} (hμ : H χ = μ • χ) :
     ∃ (S : Finset ℕ) (g : ℕ → F), (∀ K, g K ∈ numberSector cd c e N K ∧ H (g K) = μ • g K) ∧
@@ -350,8 +350,8 @@ theorem exists_unique_vacuum (hV : ∀ v, ∃ k < N, e k = v) {m : ℕ} (hm : 0 
     (hAP : ∀ v, A * pairAdd cd v = pairAdd cd v * A) :
     ∃ (E Δ : ℝ) (Φ : F), 0 < Δ ∧ Φ ∈ numberSector cd c e N N ∧ Φ ≠ 0 ∧
       (A + hopping cd c e N t) Φ = (E : ℂ) • Φ ∧
-      ∀ Ψ, partialSum e (raise (fun v ↦ cd v 0) fun v ↦ c v 1) N Ψ = 0 →
-        partialSum e (lower (fun v ↦ cd v 1) fun v ↦ c v 0) N Ψ = 0 →
+      ∀ Ψ, partialSum e (pair (fun v ↦ cd v 0) fun v ↦ c v 1) N Ψ = 0 →
+        partialSum e (pair (fun v ↦ cd v 1) fun v ↦ c v 0) N Ψ = 0 →
         partialSum e (weight (fun v ↦ cd v 0) (fun v ↦ cd v 1) (fun v ↦ c v 0) fun v ↦ c v 1) N
           Ψ = 0 →
         ∀ μ : ℂ, Ψ ≠ 0 → (A + hopping cd c e N t) Ψ = μ • Ψ →

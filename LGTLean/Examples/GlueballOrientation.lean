@@ -45,8 +45,8 @@ theorem IsLinkBasis.match_oriented_pairs (hN : 3 ≤ N) (hL : 3 ≤ L)
     {a : ℝ} (ha : 0 < a) (y : ℝ) {i r j u : PlaquetteIndex L D × Bool}
     (hn : resolventForm (fun x ↦ ∑ e, a * ev (x e)) (a * y)
       (hb.twoSquares i r) (hb.twoSquares j u) ≠ 0) :
-    (i = j ∧ r = u) ∨ (i = u ∧ r = j) ∨ (r = flipLoop i ∧ u = flipLoop j) ∨
-      (N = 4 ∧ r = i ∧ j = flipLoop i ∧ u = j) := by
+    (i = j ∧ r = u) ∨ (i = u ∧ r = j) ∨ (r = flipDir i ∧ u = flipDir j) ∨
+      (N = 4 ∧ r = i ∧ j = flipDir i ∧ u = j) := by
   have : NeZero N := ⟨by omega⟩
   by_cases h4 : N = 4
   · obtain ⟨g, w, hg, hw⟩ := exists_central_scalar (N := N) (k := 2) (by rw [h4]; decide)
@@ -62,34 +62,34 @@ theorem IsLinkBasis.match_oriented_pairs (hN : 3 ≤ N) (hL : 3 ≤ L)
   · exact .inr (.inl h)
   · exact .inr (.inr (.inl h))
 
-private theorem IsLinkBasis.resolventForm_pairs_flipLoop (hN : 3 ≤ N) (hL : 3 ≤ L)
+private theorem IsLinkBasis.resolventForm_pairs_flipDir (hN : 3 ≤ N) (hL : 3 ≤ L)
     {a : ℝ} (ha : 0 < a) (i r u : PlaquetteIndex L D × Bool) :
     resolventForm (fun x ↦ ∑ e, a * ev (x e)) (a * (4 * fundamentalCasimir (Fin N)))
-      (hb.twoSquares i r) (hb.twoSquares (flipLoop i) u) =
-      (if r = flipLoop i ∧ u = i then ((neutralReturn N * a⁻¹ : ℝ) : ℂ) else 0) +
-      (if r = i ∧ u = flipLoop i then
+      (hb.twoSquares i r) (hb.twoSquares (flipDir i) u) =
+      (if r = flipDir i ∧ u = i then ((neutralReturn N * a⁻¹ : ℝ) : ℂ) else 0) +
+      (if r = i ∧ u = flipDir i then
         (((if N = 4 then 2 / 5 else 0) * a⁻¹ : ℝ) : ℂ) else 0) := by
   have : Fact (1 < L) := ⟨by omega⟩
-  have hf := flipLoop_ne i
-  by_cases hn : r = flipLoop i ∧ u = i
+  have hf := flipDir_ne i
+  by_cases hn : r = flipDir i ∧ u = i
   · obtain ⟨hr, hu⟩ := hn
     subst r u
     rw [ite_eq_left ⟨rfl, rfl⟩, ite_eq_right (fun h ↦ hf h.1), add_zero,
-      hb.twoSquares_comm (flipLoop i) i]
+      hb.twoSquares_comm (flipDir i) i]
     exact hb.resolventForm_neutral hT (by omega) i a
   rw [ite_eq_right hn, zero_add]
-  by_cases hd : N = 4 ∧ r = i ∧ u = flipLoop i
+  by_cases hd : N = 4 ∧ r = i ∧ u = flipDir i
   · obtain ⟨h4, hr, hu⟩ := hd
     subst r u
     rw [ite_eq_left ⟨rfl, rfl⟩, ite_eq_left h4]
-    simpa only [flipLoop_flipLoop] using hb.resolventForm_reversal hT h4 (flipLoop i) a
+    simpa only [flipDir_flipDir] using hb.resolventForm_reversal hT h4 (flipDir i) a
   have hz : resolventForm (fun x ↦ ∑ e, a * ev (x e)) (a * (4 * fundamentalCasimir (Fin N)))
-      (hb.twoSquares i r) (hb.twoSquares (flipLoop i) u) = 0 := by
+      (hb.twoSquares i r) (hb.twoSquares (flipDir i) u) = 0 := by
     by_contra h
     rcases hb.match_oriented_pairs hT hc hN hL ha _ h with h | h | h | h
     · exact hf h.1.symm
     · exact hn ⟨h.2, h.1.symm⟩
-    · exact hn ⟨h.1, h.2.trans (flipLoop_flipLoop _)⟩
+    · exact hn ⟨h.1, h.2.trans (flipDir_flipDir _)⟩
     · exact hd ⟨h.1, h.2.1, h.2.2.2⟩
   rw [hz]
   split_ifs with hr h4
@@ -103,7 +103,7 @@ theorem IsLinkBasis.magnetic_reversal (hN : 3 ≤ N) (hL : 3 ≤ L)
     (β : PlaquetteIndex L D → ℂ) (i : PlaquetteIndex L D × Bool) {a : ℝ} (ha : 0 < a) :
     let B := ∑ p, hb.magneticOperator (β p) (hypercubicSquares L D p).2.steps
     resolventForm (fun x ↦ ∑ e, a * ev (x e)) (a * (4 * fundamentalCasimir (Fin N)))
-      (B (hb.orientedSquare i)) (B (hb.orientedSquare (flipLoop i))) =
+      (B (hb.orientedSquare i)) (B (hb.orientedSquare (flipDir i))) =
       loopCoefficient β i ^ 2 * ((neutralReturn N * a⁻¹ : ℝ) : ℂ) +
         star (loopCoefficient β i) ^ 2 * (((if N = 4 then 2 / 5 else 0) * a⁻¹ : ℝ) : ℂ) := by
   obtain ⟨δ, hδ, hd⟩ := hb.exists_gap_link_energy (𝔼 := (Fin D → ZMod L) × Fin D) hc ha
@@ -111,13 +111,13 @@ theorem IsLinkBasis.magnetic_reversal (hN : 3 ≤ N) (hL : 3 ≤ L)
   dsimp only
   rw [hb.magnetic_sum_orientedSquare, hb.magnetic_sum_orientedSquare,
     resolventForm_sum_complex hδ hd]
-  simp only [hb.resolventForm_pairs_flipLoop hT hc hN hL ha, mul_add, Finset.sum_add_distrib]
+  simp only [hb.resolventForm_pairs_flipDir hT hc hN hL ha, mul_add, Finset.sum_add_distrib]
   have hs (k l : PlaquetteIndex L D × Bool) (z : ℂ) :
       (∑ r, ∑ u, star (loopCoefficient β r) * loopCoefficient β u *
         (if r = k ∧ u = l then z else 0)) =
         star (loopCoefficient β k) * loopCoefficient β l * z := by
     simp [ite_and, mul_ite, Finset.sum_ite_irrel]
-  rw [hs, hs, loopCoefficient_flipLoop, star_star, sq, sq]
+  rw [hs, hs, loopCoefficient_flipDir, star_star, sq, sq]
 
 /-- Numerator of the reversal amplitude at second order. The parameter
 is the coefficient of the loop with the orientation on the left. -/
@@ -136,12 +136,12 @@ theorem IsLinkBasis.secondForm_reversal (hN : 4 ≤ N) (hL : 3 ≤ L)
     (β : PlaquetteIndex L D → ℂ) (i : PlaquetteIndex L D × Bool) {a : ℝ} (ha : 0 < a) :
     secondForm (fun x ↦ ∑ e, a * ev (x e)) (a * (4 * fundamentalCasimir (Fin N)))
       (∑ p, hb.magneticOperator (β p) (hypercubicSquares L D p).2.steps) (fun _ ↦ o)
-      (hb.orientedSquare i) (hb.orientedSquare (flipLoop i)) =
+      (hb.orientedSquare i) (hb.orientedSquare (flipDir i)) =
         orientationAmplitude N (loopCoefficient β i) * (a⁻¹ : ℝ) := by
-  have h := hb.firstForm_eq_zero hN hL β i (flipLoop i)
+  have h := hb.firstForm_eq_zero hN hL β i (flipDir i)
   rw [firstForm] at h
   rw [secondForm, h, zero_add, hb.inner_orientedSquare hT (by omega) hL,
-    ite_eq_right (Ne.symm (flipLoop_ne i)), mul_zero, add_zero,
+    ite_eq_right (Ne.symm (flipDir_ne i)), mul_zero, add_zero,
     hb.magnetic_reversal hT hc (by omega) hL β i ha, orientationAmplitude]
   split_ifs <;> push_cast <;> ring
 

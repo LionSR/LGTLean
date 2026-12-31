@@ -246,8 +246,6 @@ theorem ladder_comp_of_commutator (h : B * D = D * B + 1) (hx : x ∘ₗ D = 0) 
     rw [ladder, LinearMap.smul_comp, LinearMap.comp_assoc, h2, smul_smul, ← sq_mul_sq, ← mul_assoc,
       inv_mul_cancel₀ (sq_ne_zero k.succ_ne_zero), one_mul, Nat.add_sub_cancel]
 
-theorem level_nonneg (n : Bool → ℕ) : 0 ≤ level n := by unfold level; positivity
-
 theorem level_add_e (i : Bool) (n : Bool → ℕ) : level (n + e i) = level n + 1 := by
   cases i <;> simp [level] <;> ring
 

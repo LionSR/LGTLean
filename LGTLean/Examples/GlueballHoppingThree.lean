@@ -31,18 +31,18 @@ variable {L D : ℕ} [NeZero L]
 
 omit [NeZero L] in
 /-- Reversal of both orientations preserves the common-edge correction. -/
-theorem sharedCorrection_flipLoop [Fact (1 < L)] (i j : PlaquetteIndex L D × Bool) :
-    sharedCorrection (flipLoop i) (flipLoop j) = sharedCorrection i j := by
-  exact squareExchange_flipLoop 3 i j
+theorem sharedCorrection_flipDir [Fact (1 < L)] (i j : PlaquetteIndex L D × Bool) :
+    sharedCorrection (flipDir i) (flipDir j) = sharedCorrection i j := by
+  exact squareExchange_flipDir 3 i j
 
 /-- Symmetry of the explicit quadratic matrix at real constant coupling. -/
-theorem glueballMatrixThree_flipLoop (hL : 3 ≤ L) (a x : ℝ) (i j : PlaquetteIndex L D × Bool) :
-    glueballMatrixThree a (fun _ ↦ -(x : ℂ)) (flipLoop i) (flipLoop j) =
+theorem glueballMatrixThree_flipDir (hL : 3 ≤ L) (a x : ℝ) (i j : PlaquetteIndex L D × Bool) :
+    glueballMatrixThree a (fun _ ↦ -(x : ℂ)) (flipDir i) (flipDir j) =
       glueballMatrixThree a (fun _ ↦ -(x : ℂ)) i j := by
   have : Fact (1 < L) := ⟨by omega⟩
-  have hi : Function.Involutive (flipLoop (P := PlaquetteIndex L D)) := flipLoop_flipLoop
+  have hi : Function.Involutive (flipDir (α := PlaquetteIndex L D)) := flipDir_flipDir
   rw [glueballMatrixThree_const_neg hL, glueballMatrixThree_const_neg hL,
-    sharedCorrection_flipLoop]
+    sharedCorrection_flipDir]
   simp only [hi.injective.eq_iff]
   rfl
 
@@ -104,9 +104,9 @@ theorem IsLinkBasis.IsCovariantBand.hopping_three (hT : IsColourBasis T)
   refine norm_le_of_commutator_involution (D := D₀) (B := B₀) (A := A) (V := V)
     (c := -(x : ℂ)) (reverseOrientation_involutive (L := L) (D := D)) (fun _ _ ↦ rfl)
     (fun r s ↦ ?_) (fun _ _ ↦ rfl) (fun r s ↦ ?_) i j
-  · have hf : ∀ r, f (reverseOrientation L D r) = flipLoop (f r) := fun _ ↦ rfl
+  · have hf : ∀ r, f (reverseOrientation L D r) = flipDir (f r) := fun _ ↦ rfl
     simp only [D₀, h.reverse_matrix_oriented hT, (reverseOrientation L D).injective.eq_iff,
-      hf, glueballMatrixThree_flipLoop (by omega : 3 ≤ L)]
+      hf, glueballMatrixThree_flipDir (by omega : 3 ≤ L)]
   · have h1 := hV r s
     rw [hc'', hc] at h1
     have h2 := hb.secondForm_three hT hc' (by omega) (fun _ ↦ -(x : ℂ)) (f r) (f s) ha

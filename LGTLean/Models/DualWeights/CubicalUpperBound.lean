@@ -25,17 +25,17 @@ namespace LGT.DualWeights.Cubical
 
 variable {L N : ℕ}
 
-private def port (v : Site 3 L) (a : Arm) : Link 3 L :=
-  (if a.2 then v - step a.1 else v, a.1)
+private def port (v : TorusSite 3 L) (a : Arm) : Link 3 L :=
+  (if a.2 then v - torusUnit a.1 else v, a.1)
 
 private theorem twoEnds (hL : 2 ≤ L) : GraphCauchySchwarz.TwoEnds
     (P := fun _ ↦ Arm) (port (L := L)) := by
   have : Fact (1 < L) := ⟨hL⟩
   rintro ⟨v, a⟩
-  refine ⟨v, (a, false), v + step a, (a, true), ?_, ?_⟩
+  refine ⟨v, (a, false), v + torusUnit a, (a, true), ?_, ?_⟩
   · intro h
     have := congrFun h a
-    simp [step] at this
+    simp [torusUnit] at this
   · rintro w ⟨b, t⟩
     by_cases hb : b = a
     · subst b
@@ -56,7 +56,7 @@ private theorem prod_legs (hN : 2 ≤ N) (h : Region L) (s : Link 3 L → Bool) 
       ∏ e, legWeight N (pattern (ringColors h e)) (s e) := by
   rw [← Real.sqrt_prod _ (fun v _ ↦ prod_nonneg fun a _ ↦ legWeight_nonneg hN _ _), ← prod_ends]
   have he (e : Link 3 L) :
-      sectors (atSite h (e.1 + step e.2)) (e.2, true) = ringColors h e := by
+      sectors (atSite h (e.1 + torusUnit e.2)) (e.2, true) = ringColors h e := by
     rw [← ringColors_column, add_sub_cancel_right]
   simp only [he, show ∀ e : Link 3 L, sectors (atSite h e.1) (e.2, false) = ringColors h e
     from fun _ ↦ rfl, localLabels, ite_true, Bool.false_eq_true, ite_false,
@@ -64,17 +64,17 @@ private theorem prod_legs (hN : 2 ≤ N) (h : Region L) (s : Link 3 L → Bool) 
   exact Real.sqrt_sq (prod_nonneg fun _ _ ↦ legWeight_nonneg hN _ _)
 
 private theorem prod_scaled (hN : 2 ≤ N) (h : Region L) (s : Link 3 L → Bool) :
-    (N : ℂ) ^ (2 * area h) * ((N : ℂ) ^ 2 - 1) ^ (3 * Fintype.card (Site 3 L)) *
+    (N : ℂ) ^ (2 * area h) * ((N : ℂ) ^ 2 - 1) ^ (3 * Fintype.card (TorusSite 3 L)) *
       (∏ e, coefficient N (pattern (ringColors h e)) (s e)) =
       ∏ e, (legWeight N (pattern (ringColors h e)) (s e) : ℂ) := by
-  have he : 3 * Fintype.card (Site 3 L) = Fintype.card (Link 3 L) := by
+  have he : 3 * Fintype.card (TorusSite 3 L) = Fintype.card (Link 3 L) := by
     rw [Fintype.card_prod, Fintype.card_fin, Nat.mul_comm]
   rw [← sum_pairs, ← prod_pow_eq_pow_sum, he, ← card_univ, ← prod_const,
     ← prod_mul_distrib, ← prod_mul_distrib]
   exact prod_congr rfl fun _ _ ↦ scale_coefficient hN _ _
 
 theorem weighted_sum (hN : 2 ≤ N) (h : Region L) :
-    ((N : ℝ) ^ 2 - 1) ^ (3 * Fintype.card (Site 3 L)) *
+    ((N : ℝ) ^ 2 - 1) ^ (3 * Fintype.card (TorusSite 3 L)) *
       ((N : ℝ) ^ normalPower h * (weight N (boundary h true) (boundary h false)).re) =
       ∑ s : Link 3 L → Bool, ∏ v, weightedVertex N (atSite h v) (localLabels s v) := by
   have hr := Complex.conj_eq_iff_re.mp
@@ -99,10 +99,10 @@ private theorem product_bound (hN : 2 ≤ N) (hL : 2 ≤ L) (h : Region L) :
   rw [sq_abs, ← weighted_sum hN, mul_pow, ← prod_pow] at hs
   have hd : 0 < (N : ℝ) ^ 2 - 1 := sub_pos.mpr
     (by exact_mod_cast (show 1 < N ^ 2 by nlinarith))
-  apply (mul_le_mul_iff_right₀ (pow_pos (pow_pos hd (3 * Fintype.card (Site 3 L))) 2)).mp
+  apply (mul_le_mul_iff_right₀ (pow_pos (pow_pos hd (3 * Fintype.card (TorusSite 3 L))) 2)).mp
   refine hs.trans ?_
-  have he : (((N : ℝ) ^ 2 - 1) ^ (3 * Fintype.card (Site 3 L))) ^ 2 =
-      ∏ _v : Site 3 L, ((N : ℝ) ^ 2 - 1) ^ 6 := by
+  have he : (((N : ℝ) ^ 2 - 1) ^ (3 * Fintype.card (TorusSite 3 L))) ^ 2 =
+      ∏ _v : TorusSite 3 L, ((N : ℝ) ^ 2 - 1) ^ 6 := by
     rw [prod_const, card_univ, ← pow_mul, ← pow_mul]
     ring
   rw [he, ← prod_pow_eq_pow_sum, ← prod_pow_eq_pow_sum, ← prod_mul_distrib, ← prod_mul_distrib]

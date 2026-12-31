@@ -57,8 +57,8 @@ theorem column (hU : U ∈ unitaryGroup _ ℂ) (hW : 1 < Module.finrank ℂ W)
     (m : ℝ) ≤ Fintype.card I * (1 - ‖(toEuclideanLin Uᴴ v) a‖ ^ 2) + 2 * ∑ j, δ j := by
   obtain ⟨w, hw, nw, ha⟩ := zero_coordinate hW Uᴴ a
   rw [mul_sum]
-  refine average hc ((norm_unitary (Unitary.star_mem hU) v).trans nv)
-    ((norm_unitary (Unitary.star_mem hU) w).trans nw) ha (fun j ↦ 2 * δ j) ?_
+  refine average hc ((norm_toEuclideanLin_of_unitary (Unitary.star_mem hU) v).trans nv)
+    ((norm_toEuclideanLin_of_unitary (Unitary.star_mem hU) w).trans nw) ha (fun j ↦ 2 * δ j) ?_
   intro j
   rw [star_eq_conjTranspose, loss_pull, loss_pull]
   exact compare (he j) hv hw nv nw

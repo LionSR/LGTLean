@@ -77,7 +77,7 @@ theorem exists_isParityMaximum (J : 𝕁) (a b : ℝ) (ε : ℤˣ) :
       · have ht : sgn (flipAll U 0) = -sgn (U 0) := signR_ofAdd_mul _
         simpa using ht
       · have he : sgn ((1 : 𝕌) 0) = 0 := congrFun h 1
-        rcases signR_eq ((1 : 𝕌) 0) with h | h <;> linarith
+        rcases GroupElement.sgn_eq ((1 : 𝕌) 0) with h | h <;> linarith
   obtain ⟨v, g, hg, hg0, he, hu⟩ := exists_max_on (isHermitian_twistedMatrix J a b) hp hf hn
   exact ⟨v, ⟨g, hg0, hg, he⟩, hu⟩
 
@@ -176,7 +176,7 @@ theorem IsParityMaximum.sub_le_two_mul {J : 𝕁} {u v : ℝ} (hb : 0 ≤ b)
     simp [g, hs, hp]
   have hnorm : ∑ U, g U ^ 2 = ∑ U, f U ^ 2 :=
     sum_congr rfl fun U _ ↦ by
-      rcases signR_eq (U 0) with h | h <;> simp [g, S, h]
+      rcases GroupElement.sgn_eq (U 0) with h | h <;> simp [g, S, h]
   have hm (U : 𝕌) : (twistedMatrix J a b *ᵥ g) U =
       S U * ((twistedMatrix J a b *ᵥ f) U - 2 * b * f (flipSpin 0 U)) := by
     have hs : (∑ p, (g U - g (flipSpin p U))) =
@@ -207,7 +207,7 @@ theorem IsParityMaximum.sub_le_two_mul {J : 𝕁} {u v : ℝ} (hb : 0 ≤ b)
     refine sum_le_sum fun U _ ↦ ?_
     have h := mul_nonneg hb (sq_nonneg (f U - f (flipSpin 0 U)))
     rw [hm]
-    rcases signR_eq (U 0) with hs | hs <;> simp only [g, S, hs] <;> linarith
+    rcases GroupElement.sgn_eq (U 0) with hs | hs <;> simp only [g, S, hs] <;> linarith
   have hg := hv.2 g ho
   rw [hnorm] at hg
   have ht : u ≤ v + 2 * b :=

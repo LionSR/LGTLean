@@ -23,15 +23,15 @@ open LGT.RepFunctions
 
 variable {L D : ℕ}
 
-theorem orientedSteps_flipLoop (i : PlaquetteIndex L D × Bool) :
-    orientedSteps (flipLoop i).1 (flipLoop i).2 = reverseSteps (orientedSteps i.1 i.2) := by
-  cases h : i.2 <;> simp [flipLoop, h, orientedSteps, reverseSteps_reverseSteps]
+theorem orientedSteps_flipDir (i : PlaquetteIndex L D × Bool) :
+    orientedSteps (flipDir i).1 (flipDir i).2 = reverseSteps (orientedSteps i.1 i.2) := by
+  cases h : i.2 <;> simp [flipDir, h, orientedSteps, reverseSteps_reverseSteps]
 
-theorem squareDirection_flipLoop [Fact (1 < L)] {i : PlaquetteIndex L D × Bool}
+theorem squareDirection_flipDir [Fact (1 < L)] {i : PlaquetteIndex L D × Bool}
     {e : (Fin D → ZMod L) × Fin D} (he : e ∈ (hypercubicSquares L D i.1).2.links) :
-    squareDirection (flipLoop i) e = !squareDirection i e := by
-  refine squareDirection_of_mem (p := (flipLoop i).1) (s := (flipLoop i).2) ?_
-  rw [orientedSteps_flipLoop, reverseSteps, List.mem_reverse]
+    squareDirection (flipDir i) e = !squareDirection i e := by
+  refine squareDirection_of_mem (p := (flipDir i).1) (s := (flipDir i).2) ?_
+  rw [orientedSteps_flipDir, reverseSteps, List.mem_reverse]
   exact List.mem_map.2 ⟨(e, squareDirection i e), mem_squareDirection he, rfl⟩
 
 /-- Excess over the vacuum denominator for two parallel traversals. -/

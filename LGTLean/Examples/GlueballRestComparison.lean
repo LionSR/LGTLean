@@ -195,7 +195,7 @@ theorem IsLinkBasis.IsCovariantBand.exists_oriented_rest (hT : IsColourBasis T)
       (rest_small_three ha hx₀ hK hxb)
     have hs : (fun i : Plane D × Bool ↦ lightSign 3 D i.2) = fun _ ↦ 1 := by
       ext i
-      simp [lightSign, lightParity, bandSign]
+      simp [lightSign, lightParity, oddSign]
     dsimp only
     rw [hs]
     simp only [signedMatrix_const_one, orientedLower, ite_true]

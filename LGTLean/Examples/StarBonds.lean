@@ -66,7 +66,7 @@ theorem isLinkConnected_pair [DecidableEq V] (e : E) :
 /-- The vertices of a plaquette are connected. -/
 theorem isLinkConnected_plaquette [DecidableEq V] [DecidableEq E] {p : Σ x : V, Λ.Path x x}
     (hp : p.2.links.Nonempty) : IsLinkConnected Λ (p.2.links.biUnion (Λ.linkEnds)) := by
-  obtain ⟨hconn, -⟩ := PEPS.isConnectedFamily_links p.2 hp
+  obtain ⟨hconn, -⟩ := Lattice.isConnectedFamily_links p.2 hp
   set C := p.2.links with hC
   have hends : ∀ {e v}, v ∈ Λ.linkEnds e ↔ Λ.src e = v ∨ Λ.dst e = v := fun {e v} ↦ by
     simp [Lattice.linkEnds, eq_comm]

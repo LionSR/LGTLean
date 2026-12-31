@@ -22,7 +22,7 @@ namespace LGT.DualWeights
 
 variable {N d L : ℕ} [NeZero L]
 
-theorem Balanced.move {m : Occupations d L} (hm : Balanced m) (x : Site d L) :
+theorem Balanced.move {m : Occupations d L} (hm : Balanced m) (x : TorusSite d L) :
     Balanced (moveOccupation x m) := by
   intro z
   rw [← hm (z ∘ moveLink x), charge_prod, charge_prod, ← Equiv.prod_comp (moveFace x)]

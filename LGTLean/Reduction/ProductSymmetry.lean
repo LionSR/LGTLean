@@ -40,7 +40,7 @@ theorem ProductVacuum.ExchangeFactor.isPreservedBy_fermionic {E : Type*} [Fintyp
     (ExchangeFactor.fermionic p r hp).IsPreservedBy w := fun x x' y y' hx hy ↦ by
   have h1 : exchangeExponent p r x' y' = exchangeExponent p r x y := by
     simp only [exchangeExponent, hw _ _ _ (hx _), hw _ _ _ (hy _)]
-  exact congrArg sign h1
+  exact congrArg paritySign h1
 
 namespace LocalCutoff
 

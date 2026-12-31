@@ -92,9 +92,9 @@ every closed path `p`, with `c(p)` the holonomy of the reference configuration o
 arXiv:1805.05347, lines 399–403 and 446, for `d = 2`, and line 457. -/
 theorem tmul_zString_mul_of_hypercubicSector (w : Fin d → ℤˣ) {Ψ : 𝒜 ⊗[ℂ] Q}
     (hplaq : ∀ p, (1 ⊗ₜ zString q (hypercubicSquares L d p).2) * Ψ = Ψ)
-    (hw : ∀ μ, (1 ⊗ₜ zString q (coordinateLoop (L := L) μ)) * Ψ = sgn (w μ) • Ψ)
+    (hw : ∀ μ, (1 ⊗ₜ zString q (coordinateLoop (L := L) μ)) * Ψ = unitSign (w μ) • Ψ)
     {x : Fin d → ZMod L} (p : (hypercubicTorus L d).Path x x) :
-    (1 ⊗ₜ zString q p) * Ψ = sgn (p.holonomy (tupleConfig w)) • Ψ := by
+    (1 ⊗ₜ zString q p) * Ψ = unitSign (p.holonomy (tupleConfig w)) • Ψ := by
   refine tmul_zString_mul_of_generates q hq
     (Sum.elim (hypercubicSquares L d) fun μ ↦ ⟨0, coordinateLoop μ⟩) (tupleConfig w) ?_ ?_ p
   · intro z hz y r
@@ -104,7 +104,7 @@ theorem tmul_zString_mul_of_hypercubicSector (w : Fin d → ℤˣ) {Ψ : 𝒜 �
     rw [← holonomy_coordinateLoop, ← holonomy_coordinateLoop]
     exact hz (.inr μ)
   · rintro (p | μ)
-    · simp only [Sum.elim_inl, holonomy_hypercubicPlaquettes_tupleConfig, sgn, Units.val_one,
+    · simp only [Sum.elim_inl, holonomy_hypercubicPlaquettes_tupleConfig, unitSign, Units.val_one,
         Int.cast_one, one_smul, hplaq]
     · simp only [Sum.elim_inr, holonomy_coordinateLoop_tupleConfig, hw]
 
@@ -125,7 +125,7 @@ and line 457. -/
 theorem z2Average_mul_tmul_zConfigProj_mul_hypercubic (w : Fin d → ℤˣ) {Ψ : 𝒜 ⊗[ℂ] Q}
     (hG : ∀ s, (GS.z2Gauge hJW q hq s : 𝒜 ⊗[ℂ] Q) * Ψ = Ψ)
     (hplaq : ∀ p, (1 ⊗ₜ zString q (hypercubicSquares L d p).2) * Ψ = Ψ)
-    (hw : ∀ μ, (1 ⊗ₜ zString q (coordinateLoop (L := L) μ)) * Ψ = sgn (w μ) • Ψ) :
+    (hw : ∀ μ, (1 ⊗ₜ zString q (coordinateLoop (L := L) μ)) * Ψ = unitSign (w μ) • Ψ) :
     GS.z2Average hJW q hq ∅ * (1 ⊗ₜ zConfigProj q hq (tupleConfig w)) * Ψ = (2 : ℂ) • Ψ :=
   GS.z2Average_mul_tmul_zConfigProj_mul hJW q hq hypercubicTorus_connected _ hG
     fun _ p ↦ tmul_zString_mul_of_hypercubicSector q hq w hplaq hw p
@@ -139,11 +139,11 @@ theorem tmul_zString_mul_z2Average_mul_tmul_hypercubicSector (w : Fin d → ℤ�
       GS.z2Average hJW q hq ∅ * (1 ⊗ₜ zConfigProj q hq (tupleConfig w))) ∧
     ∀ μ, (1 ⊗ₜ zString q (coordinateLoop (L := L) μ)) *
         (GS.z2Average hJW q hq ∅ * (1 ⊗ₜ zConfigProj q hq (tupleConfig w))) =
-      sgn (w μ) • (GS.z2Average hJW q hq ∅ * (1 ⊗ₜ zConfigProj q hq (tupleConfig w))) := by
+      unitSign (w μ) • (GS.z2Average hJW q hq ∅ * (1 ⊗ₜ zConfigProj q hq (tupleConfig w))) := by
   refine ⟨fun p ↦ ?_, fun μ ↦ ?_⟩
   · rw [GS.tmul_zString_mul_z2Average_mul_tmul_zConfigProj hJW q hq,
       holonomy_hypercubicPlaquettes_tupleConfig]
-    simp [sgn]
+    simp [unitSign]
   · rw [GS.tmul_zString_mul_z2Average_mul_tmul_zConfigProj hJW q hq,
       holonomy_coordinateLoop_tupleConfig]
 
@@ -154,7 +154,7 @@ theorem tmul_zString_mul_z2Average_mul_tmul_hypercubicSector (w : Fin d → ℤ�
 (arXiv:1805.05347, line 446, for `d = 2`). -/
 def hypercubicWindingProj (w : Fin d → ℤˣ) : 𝒜 ⊗[ℂ] Q :=
   letI := zAlgebraCommRing q hq
-  zIncl q 𝒜 (∏ μ, halfProj (sgn (w μ))
+  zIncl q 𝒜 (∏ μ, halfProj (unitSign (w μ))
     (((coordinateLoop (L := L) μ).linkList.map (zOf q)).prod))
 
 omit [NeZero L] in
@@ -163,7 +163,7 @@ theorem sum_hypercubicWindingProj :
     ∑ w : Fin d → ℤˣ, hypercubicWindingProj (L := L) (𝒜 := 𝒜) q hq w = 1 := by
   let _ := zAlgebraCommRing q hq
   simp only [hypercubicWindingProj, ← map_sum]
-  rw [← Fintype.prod_sum fun (μ : Fin d) (u : ℤˣ) ↦ halfProj (sgn u)
+  rw [← Fintype.prod_sum fun (μ : Fin d) (u : ℤˣ) ↦ halfProj (unitSign u)
     (((coordinateLoop (L := L) μ).linkList.map (zOf q)).prod)]
   simp only [sum_halfProj, Finset.prod_const_one, map_one]
 
@@ -181,11 +181,11 @@ omit [NeZero L] in
 /-- The string of `Z` around the cycle in the direction `μ` is `w_μ` on the winding sector `w`. -/
 theorem tmul_zString_coordinateLoop_mul_hypercubicWindingProj (w : Fin d → ℤˣ) (μ : Fin d) :
     (1 ⊗ₜ zString q (coordinateLoop (L := L) μ)) * hypercubicWindingProj (𝒜 := 𝒜) q hq w =
-      sgn (w μ) • hypercubicWindingProj q hq w := by
+      unitSign (w μ) • hypercubicWindingProj q hq w := by
   let _ := zAlgebraCommRing q hq
   rw [hypercubicWindingProj, zString_eq_prod, ← zIncl_apply, ← map_mul,
     ← Finset.mul_prod_erase _ _ (Finset.mem_univ μ), ← mul_assoc,
-    mul_halfProj (list_prod_mul_self (zOf_mul_self q) _) (sgn_mul_self _), smul_mul_assoc,
+    mul_halfProj (list_prod_mul_self (zOf_mul_self q) _) (unitSign_mul_self _), smul_mul_assoc,
     map_smul]
 
 /-- The `ℤ₂` gauge transformations commute with the projections onto the windings. -/
@@ -248,11 +248,11 @@ theorem twist_tupleConfig_hopCoupling (w : Fin d → ℤˣ) {h : H} {x : Fin d �
     (hh : K.hop h = ⟨x, x + Pi.single μ 1,
       .forward (Λ := hypercubicTorus L d) (x, μ) (.nil _)⟩) :
     (K.twist (tupleConfig w)).hopCoupling h =
-      (if x μ + 1 = 0 then sgn (w μ) else 1) * K.hopCoupling h := by
-  change sgn ((K.hop h).2.2.holonomy (tupleConfig w)) * _ = _
+      (if x μ + 1 = 0 then unitSign (w μ) else 1) * K.hopCoupling h := by
+  change unitSign ((K.hop h).2.2.holonomy (tupleConfig w)) * _ = _
   rw [hh]
   simp only [Lattice.Path.holonomy, mul_one, tupleConfig]
-  split_ifs <;> simp [sgn]
+  split_ifs <;> simp [unitSign]
 
 variable [LinearOrder (Fin d → ZMod L)] [Fintype P] [Fintype H]
   (hmass : ∀ v, Commute (τ v) (K.mass v))

@@ -40,14 +40,14 @@ def Packing (D : I → Finset V) (a : 𝓧) (z : ℋ) (ε : ℝ) : Prop :=
 
 theorem Packing.amplify (h : Packing D a z ε) (hz : ‖z‖ ≤ 1)
     (hε : 0 ≤ ε) (hρ : 1 / 2 ≤ ρ) (hb : 2 / 3 + 12 * ε ≤ ρ ^ 2) (R : Finset I) :
-    ‖toEuclideanLin (pin a (tested D R)) z‖ ≤ ρ ^ R.card := by
+    ‖toEuclideanLin (pin a (R.biUnion D)) z‖ ≤ ρ ^ R.card := by
   classical
   induction R using Finset.strongInductionOn with
   | _ R ih =>
     rcases R.eq_empty_or_nonempty with rfl | ⟨i, hi⟩
     · have he : toEuclideanLin (1 : Matrix 𝓧 𝓧 ℂ) z = z :=
         WithLp.ofLp_injective 2 (one_mulVec _)
-      rwa [show tested D ∅ = ∅ by simp [tested], pin_empty, he, card_empty, pow_zero]
+      rwa [biUnion_empty, pin_empty, he, card_empty, pow_zero]
     obtain ⟨p, hv, hc, hr⟩ := h i
     have hp : Passed D a z ρ (R.erase i) :=
       fun _ hH ↦ ih _ (Finset.ssubset_of_subset_of_ssubset hH (erase_ssubset hi))

@@ -51,6 +51,33 @@ theorem paritySign_sum {ι : Type*} (s : Finset ι) (f : ι → ZMod 2) :
   | empty => simp
   | insert a s ha ih => rw [Finset.sum_insert ha, Finset.prod_insert ha, paritySign_add, ih]
 
+theorem norm_paritySign (a : ZMod 2) : ‖paritySign a‖ = 1 := by
+  rcases Hypercube.zmod_two_eq_zero_or_one a with rfl | rfl <;> simp
+
+theorem paritySign_ne_zero (a : ZMod 2) : paritySign a ≠ 0 := fun h ↦ by
+  simpa [h] using norm_paritySign a
+
+theorem paritySign_injective : Function.Injective paritySign := by
+  intro a b h
+  have h1 : (1 : ℂ) ≠ -1 := by norm_num
+  rcases Hypercube.zmod_two_eq_zero_or_one a with rfl | rfl <;> rcases
+    Hypercube.zmod_two_eq_zero_or_one b with rfl | rfl
+  · rfl
+  · exact absurd (by simpa using h) h1
+  · exact absurd (by simpa using h.symm) h1
+  · rfl
+
+theorem paritySign_eq_neg_one_pow (a : ZMod 2) : paritySign a = (-1) ^ a.val := by
+  rcases Hypercube.zmod_two_eq_zero_or_one a with rfl | rfl <;> simp [ZMod.val_one]
+
+theorem paritySign_natCast (n : ℕ) : paritySign n = (-1) ^ n := by
+  induction n with
+  | zero => simp
+  | succ n ih => rw [Nat.cast_succ, paritySign_add, ih, paritySign_one, pow_succ]
+
+theorem star_paritySign (a : ZMod 2) : star (paritySign a) = paritySign a := by
+  rcases Hypercube.zmod_two_eq_zero_or_one a with rfl | rfl <;> simp
+
 section Reordering
 
 variable {ι R : Type*} [DecidableEq ι] [Ring R] [Algebra ℂ R] {x : ι → R} {π : ι → ZMod 2}

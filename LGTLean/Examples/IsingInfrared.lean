@@ -69,7 +69,7 @@ theorem isLinearKernel_column {τ : ℝ} (hτ : 0 < τ) (hτ1 : τ < 1) :
   have h2 : Real.sqrt 2 * Real.sqrt 2 = 2 := Real.mul_self_sqrt two_pos.le
   have h20 : 0 < Real.sqrt 2 := Real.sqrt_pos.2 two_pos
   have hsq : ∀ g, sgn g * sgn g = 1 := fun g ↦ by
-    rcases signR_eq g with h | h <;> rw [h] <;> norm_num
+    rcases GroupElement.sgn_eq g with h | h <;> rw [h] <;> norm_num
   -- one time
   set p : ∀ (x y : ι → ℤ₂), ι → ℤ₂ → ℝ := fun x y t u ↦
     (1 + Real.sqrt τ * (sgn (x t) * sgn u)) / Real.sqrt 2 *
@@ -112,7 +112,8 @@ theorem isLinearKernel_column {τ : ℝ} (hτ : 0 < τ) (hτ1 : τ < 1) :
         ∏ t, ((1 + Real.sqrt τ * (sgn (y t) * sgn (u t))) / Real.sqrt 2) =
           ∏ t, p x y t (u t) := fun x y u ↦ prod_mul_distrib.symm
   refine ⟨fun x y ↦ prod_nonneg fun t _ ↦ ?_, fun x y ↦ ?_, fun x y ↦ ?_, fun x y ↦ ?_⟩
-  · rcases signR_eq (x t) with h | h <;> rcases signR_eq (y t) with h' | h' <;> rw [h, h'] <;>
+  · rcases GroupElement.sgn_eq (x t) with h | h <;> rcases GroupElement.sgn_eq (y t) with h' | h'
+      <;> rw [h, h'] <;>
       linarith
   · simp only [hprod]
     exact sum_prod_eq (hk x y)
@@ -181,7 +182,8 @@ theorem sum_pathWeight_sq_le (hl : Even l) (n : ℕ) {w y : ℝ} (hw : 0 ≤ w) 
       ∏ z, (1 + w * (sgn (x z) * sgn (x (z + 1)))))
     (src := torusSrc (D := 2) (L := l)) (dst := torusDst)
     (fun x ↦ prod_nonneg fun z _ ↦ by
-      rcases signR_eq (x z) with h | h <;> rcases signR_eq (x (z + 1)) with h' | h' <;>
+      rcases GroupElement.sgn_eq (x z) with h | h <;> rcases GroupElement.sgn_eq (x (z
+          + 1)) with h' | h' <;>
         rw [h, h'] <;> linarith)
     (mul_nonneg (Nat.cast_nonneg _) (by positivity)) (ι := Fin 2 × ZMod l)
     (fun p ↦ isLinkReflection_torus hl p.1 p.2) (fun e ↦ ⟨(e.2, e.1 e.2), by
@@ -344,8 +346,8 @@ theorem abs_gradSpin_le (f : (Fin 2 → ZMod l) × Fin 2 → ℝ) (U : (Fin 2 �
   refine (abs_sum_le_sum_abs _ _).trans (sum_le_sum fun e _ ↦ ?_)
   rw [abs_mul, mul_comm]
   refine mul_le_mul_of_nonneg_right ?_ (abs_nonneg _)
-  rcases signR_eq (U e.1) with h | h <;>
-    rcases signR_eq (U (e.1 + Pi.single e.2 1)) with h' | h' <;> rw [h, h'] <;> norm_num
+  rcases GroupElement.sgn_eq (U e.1) with h | h <;>
+    rcases GroupElement.sgn_eq (U (e.1 + Pi.single e.2 1)) with h' | h' <;> rw [h, h'] <;> norm_num
 
 theorem pathWeight_nonneg' (n : ℕ) {w y : ℝ} (hw : 0 ≤ w) (hw1 : w < 1) (hy : 0 ≤ y)
     (ω : (Fin 2 → ZMod l) → Fin (n + 1) → ℤ₂) : 0 ≤ pathWeight l n w y ω :=
@@ -549,7 +551,7 @@ theorem infrared_ground (hl : Even l) {a b : ℝ} (ha : 0 < a) (hb : 0 < b)
       · exact fun h ↦ (h (mem_univ _)).elim
     rw [h1]
     refine le_of_eq ?_
-    rcases signR_eq (U p) with h | h <;> rw [h] <;> ring
+    rcases GroupElement.sgn_eq (U p) with h | h <;> rw [h] <;> ring
   have hD := sum_rule_of_le a hb.le (hM.mulVec_eigenfunction i₀) hv1 (gradSpin f)
     (fun p ↦ 4 * μ p ^ 2) hstep
   rw [← mul_sum] at hD

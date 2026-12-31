@@ -81,8 +81,8 @@ theorem abs_potential_sub_le (s : Fin 2 → ℤˣ) {a : ℝ} (ha : 0 ≤ a) (x :
         if torusSign s e = -1 then (2 : ℝ) else 0 := by
     have h₁ : |f e| = 1 := by
       unfold f
-      rcases signR_eq (x (torusSrc e)) with h | h <;>
-        rcases signR_eq (x (torusDst e)) with h' | h' <;> simp [h,h']
+      rcases GroupElement.sgn_eq (x (torusSrc e)) with h | h <;>
+        rcases GroupElement.sgn_eq (x (torusDst e)) with h' | h' <;> simp [h,h']
     by_cases h : torusSign s e = -1
     · rw [ite_eq_left h,h]
       have h₂ : sgnR (-1) = -1 := by norm_num [sgnR]
@@ -110,8 +110,8 @@ private theorem score_eval (a b : ℝ) (ψ : 𝒮 → ℝ) :
     rw [isingPotential,neg_neg,mul_sum,mul_sum]
     refine sum_congr rfl fun e _ ↦ ?_
     change _ = a * (1 - sgnR 1 * (sgn (x (torusSrc e)) * sgn (x (torusDst e))))
-    rcases signR_eq (x (torusSrc e)) with h | h <;>
-      rcases signR_eq (x (torusDst e)) with h' | h' <;> norm_num [h,h',sgnR] <;> ring
+    rcases GroupElement.sgn_eq (x (torusSrc e)) with h | h <;>
+      rcases GroupElement.sgn_eq (x (torusDst e)) with h' | h' <;> norm_num [h,h',sgnR] <;> ring
   unfold score flipScore bondCost
   simp only [Pi.zero_apply, sub_zero]
   conv_lhs =>

@@ -20,13 +20,13 @@ namespace LGT.DualWeights.Cubical
 
 variable {L N : ℕ} [NeZero L]
 
-private def majority (v : Site 3 2) : Bool :=
+private def majority (v : TorusSite 3 2) : Bool :=
   decide ((v 0 = 0 ∧ v 1 = 0) ∨ (v 0 = 0 ∧ v 2 = 0) ∨ (v 1 = 0 ∧ v 2 = 0))
 
-private def parity (hL : 2 ∣ L) (v : Site 3 L) : Site 3 2 :=
+private def parity (hL : 2 ∣ L) (v : TorusSite 3 L) : TorusSite 3 2 :=
   fun a ↦ ZMod.castHom hL (ZMod 2) (v a)
 
-private def evenCube (v : Site 3 2) : Bool := decide (v = 0)
+private def evenCube (v : TorusSite 3 2) : Bool := decide (v = 0)
 
 /-- Isolated cubes, one per two-by-two-by-two cell. -/
 def isolatedCubes (hL : 2 ∣ L) : Region L := evenCube ∘ parity hL
@@ -35,16 +35,16 @@ def isolatedCubes (hL : 2 ∣ L) : Region L := evenCube ∘ parity hL
 def hexagons (hL : 2 ∣ L) : Region L := majority ∘ parity hL
 
 omit [NeZero L] in
-private theorem parity_sub (hL : 2 ∣ L) (v : Site 3 L) (a : Fin 3) :
-    parity hL (v - step a) = parity hL v - step a := by
+private theorem parity_sub (hL : 2 ∣ L) (v : TorusSite 3 L) (a : Fin 3) :
+    parity hL (v - torusUnit a) = parity hL v - torusUnit a := by
   funext i
   simp only [parity, Pi.sub_apply, map_sub]
   by_cases hi : i = a
-  · subst i; simp only [step, Pi.single_eq_same, map_one]
-  · simp only [step, Pi.single_eq_of_ne hi, map_zero]
+  · subst i; simp only [torusUnit, Pi.single_eq_same, map_one]
+  · simp only [torusUnit, Pi.single_eq_of_ne hi, map_zero]
 
 omit [NeZero L] in
-private theorem atSite_parity (hL : 2 ∣ L) (b : Region 2) (v : Site 3 L) :
+private theorem atSite_parity (hL : 2 ∣ L) (b : Region 2) (v : TorusSite 3 L) :
     atSite (b ∘ parity hL) v = atSite b (parity hL v) := by
   simp only [atSite, Function.comp_apply, parity_sub]
 
@@ -56,8 +56,8 @@ private instance (b : Region 2) (k a : ℕ) : Decidable (uniform b k a) := by
   unfold uniform
   infer_instance
 
-private theorem card_sites (L : ℕ) [NeZero L] : Fintype.card (Site 3 L) = L ^ 3 := by
-  simp [Site, ZMod.card]
+private theorem card_sites (L : ℕ) [NeZero L] : Fintype.card (TorusSite 3 L) = L ^ 3 := by
+  simp [TorusSite, ZMod.card]
 
 private theorem periodic_counts (hL : 2 ∣ L) {b : Region 2} {k a : ℕ} (hu : uniform b k a) :
     let h := b ∘ parity hL

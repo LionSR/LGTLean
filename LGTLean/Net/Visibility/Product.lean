@@ -59,7 +59,7 @@ theorem realize_unit (c : UnitaryCircuit Γ X) (p : ∀ v, X v → ℂ) (α : �
     rw [h, hz, smul_smul]
     rfl
   have hu : ‖α * z‖ = 1 := by
-    rw [he, norm_smul, norm_unitary d.op_mem_unitaryGroup] at hn
+    rw [he, norm_smul, norm_toEuclideanLin_of_unitary d.op_mem_unitaryGroup] at hn
     simpa using hn
   refine ⟨d, a, hd, fun w ↦ ?_⟩
   rw [he, inner_smul_left, ← LinearMap.adjoint_inner_right,

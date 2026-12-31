@@ -93,9 +93,9 @@ theorem qubitBasis_apply (u : ℤˣ) : qubitBasis u = Pi.single (signEquiv u) 1 
 
 /-- `Z |u⟩ = u |u⟩` (arXiv:1805.05347, line 380). -/
 theorem pauliZ_mulVec_qubitBasis (u : ℤˣ) :
-    pauliZ *ᵥ qubitBasis u = sgn u • qubitBasis u := by
+    pauliZ *ᵥ qubitBasis u = unitSign u • qubitBasis u := by
   rcases Int.units_eq_one_or u with rfl | rfl <;>
-    ext j <;> fin_cases j <;> simp [qubitBasis_apply, signEquiv, pauliZ, sgn]
+    ext j <;> fin_cases j <;> simp [qubitBasis_apply, signEquiv, pauliZ, unitSign]
 
 /-- `X^s |u⟩ = |s u⟩`: the operator `X` flips the qubit (arXiv:1805.05347, line 380). -/
 theorem flip_mulVec_qubitBasis (s u : ℤˣ) :
@@ -130,7 +130,7 @@ theorem qubitSite_tprod (e : E) (a : Qubit) (v : E → Fin 2 → ℂ) :
 
 /-- `Z_ℓ |z⟩ = z_ℓ |z⟩` (arXiv:1805.05347, line 380). -/
 theorem qubitSite_pauliZ_configBasis (e : E) (z : E → ℤˣ) :
-    qubitSite E e pauliZ (configBasis E z) = sgn (z e) • configBasis E z := by
+    qubitSite E e pauliZ (configBasis E z) = unitSign (z e) • configBasis E z := by
   rw [configBasis_apply, qubitSite_tprod, pauliZ_mulVec_qubitBasis,
     MultilinearMap.map_update_smul, RingHom.id_apply, Function.update_eq_self]
 
@@ -153,14 +153,16 @@ the operator of the dual Gauss law `Gauss3` (arXiv:1805.05347, lines 399–403).
 theorem zString_qubitSite_configBasis (z : E → ℤˣ) :
     ∀ {x y : V} (p : Λ.Path x y),
       zString (Q := Module.End ℂ (QubitSpace E)) (qubitSite E) p (configBasis E z) =
-        sgn (p.holonomy z) • configBasis E z
-  | _, _, .nil _ => by simp [sgn]
+        unitSign (p.holonomy z) • configBasis E z
+  | _, _, .nil _ => by simp [unitSign]
   | _, _, .forward e p => by
     rw [zString_forward, mul_apply_eq_comp, zString_qubitSite_configBasis z p, map_smul,
-      qubitSite_pauliZ_configBasis, smul_smul, Lattice.Path.holonomy_forward, sgn_mul, mul_comm]
+      qubitSite_pauliZ_configBasis, smul_smul, Lattice.Path.holonomy_forward, unitSign_mul,
+          mul_comm]
   | _, _, .backward e p => by
     rw [zString_backward, mul_apply_eq_comp, zString_qubitSite_configBasis z p, map_smul,
-      qubitSite_pauliZ_configBasis, smul_smul, Lattice.Path.holonomy_backward, sgn_mul, sgn_inv,
+      qubitSite_pauliZ_configBasis, smul_smul, Lattice.Path.holonomy_backward, unitSign_mul,
+          unitSign_inv,
       mul_comm]
 
 /-! ### The operators `A_L` -/
@@ -192,26 +194,27 @@ configuration `c`. For `c = 1` this is the space `ℋ_aux` of the states obeying
 def auxSpace (c : E → ℤˣ) : Submodule ℂ (QubitSpace E) :=
   ⨅ (x : V) (p : Λ.Path x x),
     Module.End.eigenspace (zString (Q := Module.End ℂ (QubitSpace E)) (qubitSite E) p)
-      (sgn (p.holonomy c))
+      (unitSign (p.holonomy c))
 
 omit [Fintype E] in
 theorem mem_auxSpace {c : E → ℤˣ} {ψ : QubitSpace E} :
     ψ ∈ auxSpace Λ c ↔ ∀ (x : V) (p : Λ.Path x x),
-      zString (Q := Module.End ℂ (QubitSpace E)) (qubitSite E) p ψ = sgn (p.holonomy c) • ψ := by
+      zString (Q := Module.End ℂ (QubitSpace E)) (qubitSite E) p ψ =
+        unitSign (p.holonomy c) • ψ := by
   simp [auxSpace, Submodule.mem_iInf]
 
 /-- The sign `±1 ∈ ℂ` determines the element of `ℤˣ`. -/
-theorem sgn_injective : Function.Injective sgn := fun _ _ h ↦
+theorem unitSign_injective : Function.Injective unitSign := fun _ _ h ↦
   Units.ext (Int.cast_injective h)
 
 /-- The coefficient of `|z⟩` in `(∏_{ℓ ∈ p} Z_ℓ) ψ` is `z(p)` times that in `ψ`
 (arXiv:1805.05347, lines 399–403). -/
 theorem configBasis_repr_zString (z : E → ℤˣ) {x y : V} (p : Λ.Path x y) (ψ : QubitSpace E) :
     (configBasis E).repr (zString (Q := Module.End ℂ (QubitSpace E)) (qubitSite E) p ψ) z =
-      sgn (p.holonomy z) * (configBasis E).repr ψ z := by
+      unitSign (p.holonomy z) * (configBasis E).repr ψ z := by
   have h : ((configBasis E).coord z).comp
       (zString (Q := Module.End ℂ (QubitSpace E)) (qubitSite E) p) =
-      sgn (p.holonomy z) • (configBasis E).coord z := (configBasis E).ext fun w ↦ by
+      unitSign (p.holonomy z) • (configBasis E).coord z := (configBasis E).ext fun w ↦ by
     rcases eq_or_ne w z with rfl | hwz
     · simp [zString_qubitSite_configBasis]
     · simp [zString_qubitSite_configBasis, hwz]
@@ -220,11 +223,11 @@ theorem configBasis_repr_zString (z : E → ℤˣ) {x y : V} (p : Λ.Path x y) (
 /-- If `(∏_{ℓ ∈ p} Z_ℓ) ψ = u ψ`, every configuration `z` in the expansion of `ψ` has holonomy
 `z(p) = u` (arXiv:1805.05347, lines 399–403 and 414–418). -/
 theorem holonomy_eq_of_configBasis_repr_ne_zero {ψ : QubitSpace E} {x : V} {p : Λ.Path x x}
-    {u : ℤˣ} (h : zString (Q := Module.End ℂ (QubitSpace E)) (qubitSite E) p ψ = sgn u • ψ)
+    {u : ℤˣ} (h : zString (Q := Module.End ℂ (QubitSpace E)) (qubitSite E) p ψ = unitSign u • ψ)
     {z : E → ℤˣ} (hz : (configBasis E).repr ψ z ≠ 0) : p.holonomy z = u := by
   have h' := congrArg (fun φ ↦ (configBasis E).repr φ z) h
   simp only [configBasis_repr_zString, map_smul, Finsupp.smul_apply, smul_eq_mul] at h'
-  exact sgn_injective (mul_right_cancel₀ hz h')
+  exact unitSign_injective (mul_right_cancel₀ hz h')
 
 /-- **The sector in the configuration basis**: a state lies in the sector `c` exactly when every
 configuration `z` of its expansion has the holonomies of `c` around all closed paths. For
@@ -342,7 +345,7 @@ theorem mem_auxSpace_openRectangle_iff {m k : ℕ} {c : OpenRectangleLink m k �
     {ψ : QubitSpace (OpenRectangleLink m k)} :
     ψ ∈ auxSpace (openRectangle m k) c ↔ ∀ i,
       zString (Q := Module.End ℂ (QubitSpace _)) (qubitSite _) (openRectanglePlaquette i).2 ψ =
-        sgn ((openRectanglePlaquette i).2.holonomy c) • ψ := by
+        unitSign ((openRectanglePlaquette i).2.holonomy c) • ψ := by
   refine ⟨fun h i ↦ mem_auxSpace.1 h _ _, fun h ↦ mem_auxSpace_iff.2 fun z hz _ p ↦ ?_⟩
   exact holonomy_eq_of_openRectanglePlaquette
     (fun i ↦ holonomy_eq_of_configBasis_repr_ne_zero (h i) hz) p

@@ -54,7 +54,7 @@ theorem starOp_apply (v : ℤ × ℤ) (f : ConfigL2 𝔼 ℤˣ) (x : 𝔼 → �
 
 theorem starOp_mul_self (v : ℤ × ℤ) : starOp v * starOp v = 1 := by
   refine ContinuousLinearMap.ext fun f ↦ lp.ext (funext fun x ↦ ?_)
-  rw [mul_apply_eq_comp, starOp_apply, starOp_apply, mul_assoc, flipAt_mul_self, mul_one,
+  rw [mul_apply_eq_comp, starOp_apply, starOp_apply, mul_assoc, Matrix.signOn_mul_self, mul_one,
     one_apply_eq_self]
 
 theorem signAt_mul_flipAt_star (G : Finset 𝔼) (v : ℤ × ℤ) (x : 𝔼 → ℤˣ) :
@@ -70,7 +70,7 @@ theorem starOp_conj_signFlip (v : ℤ × ℤ) (G F : Finset 𝔼) :
     starOp v * signFlip G F * starOp v = ((starSign G v : ℤ) : ℂ) • signFlip G F := by
   refine ContinuousLinearMap.ext fun f ↦ lp.ext (funext fun x ↦ ?_)
   rw [mul_apply_eq_comp, mul_apply_eq_comp, starOp_apply, signFlip_apply, starOp_apply,
-    signAt_mul_flipAt_star, mul_right_comm x, mul_assoc (x * σ F), flipAt_mul_self, mul_one,
+    signAt_mul_flipAt_star, mul_right_comm x, mul_assoc (x * σ F), Matrix.signOn_mul_self, mul_one,
     _root_.smul_apply, lp.coeFn_smul, Pi.smul_apply, smul_eq_mul, signFlip_apply]
   ring
 

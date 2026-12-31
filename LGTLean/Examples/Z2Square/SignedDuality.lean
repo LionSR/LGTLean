@@ -42,10 +42,10 @@ def mulSpinCharacter (r : 𝕍 → ℤˣ) : (𝕌 → ℂ) ≃ₗ[ℂ] (𝕌 →
   invFun f U := ((spinCharacter U r : ℤ) : ℂ) * f U
   left_inv f := funext fun U ↦ by
     dsimp only
-    rw [← mul_assoc, RepFunctions.sign_mul_self, one_mul]
+    rw [← mul_assoc, unitSign_mul_self, one_mul]
   right_inv f := funext fun U ↦ by
     dsimp only
-    rw [← mul_assoc, RepFunctions.sign_mul_self, one_mul]
+    rw [← mul_assoc, unitSign_mul_self, one_mul]
   map_add' f g := funext fun U ↦ mul_add _ _ _
   map_smul' z f := funext fun U ↦ mul_left_comm _ _ _
 

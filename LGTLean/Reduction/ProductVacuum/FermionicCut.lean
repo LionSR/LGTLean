@@ -70,7 +70,7 @@ theorem parity_eq_zero_or_of_isCentral (hp : ∀ e, p e (o e) = 0) (hr : IsOddOr
       rw [hz, Function.update_self]
       exact hxy e'
     · exact .inr (by rw [hz, Function.update_of_ne he])
-  have h1 : exchangeExponent p r x z = exchangeExponent p r z x := sign_injective (hx z hxz)
+  have h1 : exchangeExponent p r x z = exchangeExponent p r z x := paritySign_injective (hx z hxz)
   have h2 : exchangeExponent p r z x = exchangeExponent p (fun e e' ↦ r e' e) x z := by
     rw [exchangeExponent, exchangeExponent, Finset.sum_comm]
     exact Finset.sum_congr rfl fun e _ ↦ Finset.sum_congr rfl fun e' _ ↦ by rw [mul_comm]
@@ -95,8 +95,8 @@ theorem factorsAlong_fermionic (hp : ∀ e, p e (o e) = 0) (hr : IsOddOrder p r)
       (.fermionic (fun e : {e // e ∈ A} ↦ p e) (fun e e' ↦ r e' e) fun e ↦ hp e)
       (.fermionic (fun e : {e // e ∉ A} ↦ p e) (fun e e' ↦ r e e') fun e ↦ hp e) := by
   intro x hx y hxy
-  change sign _ = sign _ * sign _
-  rw [← sign_add]
+  change paritySign _ = paritySign _ * paritySign _
+  rw [← paritySign_add]
   congr 1
   -- the four parts of the exponent
   have hsplit : ∀ f : E → ZMod 2,

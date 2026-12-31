@@ -300,7 +300,7 @@ theorem casimir_pathState (s : ℕ → Site) {n : ℕ} (hn : n ≤ N) :
   have h2 : casimir (fun v ↦ lift (cd v 0)) (fun v ↦ lift (cd v 1)) (fun v ↦ lift (c v 0))
       (fun v ↦ lift (c v 1)) e n = lift (casimir (fun v ↦ cd v 0) (fun v ↦ cd v 1) (fun v ↦ c v 0)
         (fun v ↦ c v 1) e n) := by
-    simp only [casimir, partialSum, raise, lower, weight, map_add, map_smul, map_mul, map_sum,
+    simp only [casimir, partialSum, pair, weight, map_add, map_smul, map_mul, map_sum,
       map_sub]
   rw [h2] at h1
   exact h1
@@ -313,8 +313,8 @@ theorem number_pathState (s : ℕ → Site) {k : ℕ} (hk : k < N) :
 
 /-- The states of the paths that end at the spin zero have no total charge. -/
 theorem charge_pathState {s : ℕ → Site} (hs : spin s N = 0) :
-    partialSum e (raise (fun v ↦ cd v 0) fun v ↦ c v 1) N (pathState cd Ω e N s) = 0 ∧
-      partialSum e (lower (fun v ↦ cd v 1) fun v ↦ c v 0) N (pathState cd Ω e N s) = 0 ∧
+    partialSum e (pair (fun v ↦ cd v 0) fun v ↦ c v 1) N (pathState cd Ω e N s) = 0 ∧
+      partialSum e (pair (fun v ↦ cd v 1) fun v ↦ c v 0) N (pathState cd Ω e N s) = 0 ∧
       partialSum e (weight (fun v ↦ cd v 0) (fun v ↦ cd v 1) (fun v ↦ c v 0) fun v ↦ c v 1) N
         (pathState cd Ω e N s) = 0 := by
   have h0 := (isVacuum_series h).deriv_eq _ (degree_const (pathState cd Ω e N s))
@@ -331,16 +331,16 @@ theorem charge_pathState {s : ℕ → Site} (hs : spin s N = 0) :
       A (pathState cd Ω e N s) = 0 := fun A hA ↦ congrFun (congrFun hA 0) 0
   refine ⟨key _ ?_, key _ ?_, key _ ?_⟩
   · rw [← h1]
-    simp only [partialSum, raise, map_sum, map_mul]
+    simp only [partialSum, pair, map_sum, map_mul]
   · rw [← h2]
-    simp only [partialSum, lower, map_sum, map_mul]
+    simp only [partialSum, pair, map_sum, map_mul]
   · rw [← h3]
     simp only [partialSum, weight, map_sum, map_mul, map_sub]
 
 /-- **The states of the paths span the states without total charge.** -/
 theorem mem_span_pathState (hV : ∀ v, ∃ k < N, e k = v) {χ : F}
-    (hR : partialSum e (raise (fun v ↦ cd v 0) fun v ↦ c v 1) N χ = 0)
-    (hL : partialSum e (lower (fun v ↦ cd v 1) fun v ↦ c v 0) N χ = 0)
+    (hR : partialSum e (pair (fun v ↦ cd v 0) fun v ↦ c v 1) N χ = 0)
+    (hL : partialSum e (pair (fun v ↦ cd v 1) fun v ↦ c v 0) N χ = 0)
     (hW : partialSum e (weight (fun v ↦ cd v 0) (fun v ↦ cd v 1) (fun v ↦ c v 0) fun v ↦ c v 1) N χ
       = 0) :
     χ ∈ Submodule.span ℂ (pathState cd Ω e N '' {s | spin s N = 0}) := by
@@ -356,9 +356,9 @@ theorem mem_span_pathState (hV : ∀ v, ∃ k < N, e k = v) {χ : F}
     rw [pathSpan, Submodule.map_span, Set.image_image] at h2
     exact h2
   · rw [h0.1, map_zero, ← hz, ← hR, ← lift_const]
-    simp only [partialSum, raise, map_sum, map_mul]
+    simp only [partialSum, pair, map_sum, map_mul]
   · rw [h0.2, map_zero, ← hz, ← hL, ← lift_const]
-    simp only [partialSum, lower, map_sum, map_mul]
+    simp only [partialSum, pair, map_sum, map_mul]
   · rw [h0.1, h0.2, map_zero, map_zero, sub_zero, ← hz, ← hW, ← lift_const]
     simp only [partialSum, weight, map_sum, map_mul, map_sub]
 

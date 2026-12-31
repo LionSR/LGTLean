@@ -50,7 +50,7 @@ theorem isHermitian_glueballMatrixThree (a : ℝ) (β : PlaquetteIndex L D → �
   rw [ite_eq_right h, ite_eq_right (Ne.symm h)]
   by_cases hp : i.1 = j.1
   · rw [ite_eq_left hp, ite_eq_left hp.symm,
-      (eq_or_flipLoop_of_fst hp.symm).resolve_left (Ne.symm h), loopCoefficient_flipLoop]
+      (eq_or_flipDir_of_fst hp.symm).resolve_left (Ne.symm h), loopCoefficient_flipDir]
     simp
   rw [ite_eq_right hp, ite_eq_right (Ne.symm hp), sharedCorrection_comm j i]
   simp [mul_comm]

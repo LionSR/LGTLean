@@ -105,9 +105,9 @@ theorem siteNumber_mul_pairAdd [DecidableEq V] (v w : V) :
 
 /-- **The charges commute with the pairs.** -/
 theorem raise_mul_pairAdd (v w : V) :
-    raise (fun v ↦ cd v 0) (fun v ↦ c v 1) v * pairAdd cd w =
-      pairAdd cd w * raise (fun v ↦ cd v 0) (fun v ↦ c v 1) v := by
-  simp only [raise]
+    pair (fun v ↦ cd v 0) (fun v ↦ c v 1) v * pairAdd cd w =
+      pairAdd cd w * pair (fun v ↦ cd v 0) (fun v ↦ c v 1) v := by
+  simp only [pair]
   rw [mul_assoc]
   rcases eq_or_ne v w with rfl | hv
   · rw [c_one_mul_pairAdd h, mul_sub, cd_mul_cd_self h, sub_zero, ← mul_assoc, cd_mul_pairAdd h,
@@ -115,9 +115,9 @@ theorem raise_mul_pairAdd (v w : V) :
   · rw [c_mul_pairAdd_of_ne h hv, ← mul_assoc, cd_mul_pairAdd h, mul_assoc]
 
 theorem lower_mul_pairAdd (v w : V) :
-    lower (fun v ↦ cd v 1) (fun v ↦ c v 0) v * pairAdd cd w =
-      pairAdd cd w * lower (fun v ↦ cd v 1) (fun v ↦ c v 0) v := by
-  simp only [lower]
+    pair (fun v ↦ cd v 1) (fun v ↦ c v 0) v * pairAdd cd w =
+      pairAdd cd w * pair (fun v ↦ cd v 1) (fun v ↦ c v 0) v := by
+  simp only [pair]
   rw [mul_assoc]
   rcases eq_or_ne v w with rfl | hv
   · rw [c_zero_mul_pairAdd h, mul_add, cd_mul_cd_self h, add_zero, ← mul_assoc, cd_mul_pairAdd h,
@@ -146,9 +146,9 @@ theorem partialSum_mul_comm {r : V → Module.End ℂ F} {A : Module.End ℂ F}
 /-- **The squares of the charges commute with the pairs.** -/
 theorem chargeSquare_mul_pairAdd (n : ℕ) (w : V) :
     chargeSquare cd c e n * pairAdd cd w = pairAdd cd w * chargeSquare cd c e n := by
-  have h1 : Commute (partialSum e (raise (fun v ↦ cd v 0) fun v ↦ c v 1) n) (pairAdd cd w) :=
+  have h1 : Commute (partialSum e (pair (fun v ↦ cd v 0) fun v ↦ c v 1) n) (pairAdd cd w) :=
     partialSum_mul_comm (fun v ↦ raise_mul_pairAdd h v w) n
-  have h2 : Commute (partialSum e (lower (fun v ↦ cd v 1) fun v ↦ c v 0) n) (pairAdd cd w) :=
+  have h2 : Commute (partialSum e (pair (fun v ↦ cd v 1) fun v ↦ c v 0) n) (pairAdd cd w) :=
     partialSum_mul_comm (fun v ↦ lower_mul_pairAdd h v w) n
   have h3 : Commute (partialSum e (weight (fun v ↦ cd v 0) (fun v ↦ cd v 1) (fun v ↦ c v 0)
       fun v ↦ c v 1) n) (pairAdd cd w) :=

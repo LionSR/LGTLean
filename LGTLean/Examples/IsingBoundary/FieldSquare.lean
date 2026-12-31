@@ -73,9 +73,9 @@ omit [NeZero L] in
 theorem siteValue_bound (ha : 0 ≤ a) (hu : 0 ≤ u) (U : (𝕍) → ℤ₂) (p : 𝕍) :
     |siteValue a u U p| ≤ 4 * a + u := by
   rw [siteValue,Fin.sum_univ_two]
-  rcases signR_eq (U p) with he|he <;>
-    rcases signR_eq (U (p + Pi.single 0 1)) with h₁|h₁ <;>
-    rcases signR_eq (U (p + Pi.single 1 1)) with h₂|h₂ <;>
+  rcases GroupElement.sgn_eq (U p) with he|he <;>
+    rcases GroupElement.sgn_eq (U (p + Pi.single 0 1)) with h₁|h₁ <;>
+    rcases GroupElement.sgn_eq (U (p + Pi.single 1 1)) with h₂|h₂ <;>
     rw [he,h₁,h₂,abs_le] <;> constructor <;> linarith
 
 private theorem abs_tail {X : Type*} [Fintype X] (s : Finset X)

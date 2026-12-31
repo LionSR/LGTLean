@@ -29,7 +29,7 @@ operator. At even parity all traversals of a link have weight one. -/
 def squareIncidence (L D : ℕ) (r : Bool) :
     Matrix ((Fin D → ZMod L) × Fin D) (PlaquetteIndex L D) ℂ :=
   .of fun e p ↦ if e ∈ (hypercubicSquares L D p).2.links then
-    if squareDirection (p, false) e then 1 else (bandSign r : ℂ)
+    if squareDirection (p, false) e then 1 else (oddSign r : ℂ)
   else 0
 
 /-- Two different translates in the same coordinate plane run in
@@ -65,7 +65,7 @@ theorem squareIncidence_gram (r : Bool) (p q : PlaquetteIndex L D) :
     ((squareIncidence L D r)ᴴ * squareIncidence L D r) p q =
       ∑ e ∈ (hypercubicSquares L D p).2.links ∩ (hypercubicSquares L D q).2.links,
         if squareDirection (p, false) e = squareDirection (q, false) e then (1 : ℂ)
-        else (bandSign r : ℂ) := by
+        else (oddSign r : ℂ) := by
   have hf : (hypercubicSquares L D p).2.links ∩ (hypercubicSquares L D q).2.links =
       univ.filter (fun e ↦ e ∈ (hypercubicSquares L D p).2.links ∧
         e ∈ (hypercubicSquares L D q).2.links) := by ext; simp
@@ -75,14 +75,14 @@ theorem squareIncidence_gram (r : Bool) (p q : PlaquetteIndex L D) :
   by_cases hp : e ∈ (hypercubicSquares L D p).2.links
   · by_cases hq : e ∈ (hypercubicSquares L D q).2.links
     · cases r <;> cases squareDirection (p, false) e <;> cases squareDirection (q, false) e <;>
-        simp [hp, hq, bandSign]
+        simp [hp, hq, oddSign]
     · simp [hq]
   · simp [hp]
 
 theorem squareIncidence_gram_even (p q : PlaquetteIndex L D) :
     ((squareIncidence L D false)ᴴ * squareIncidence L D false) p q =
       ((faceLinks p ∩ faceLinks q).card : ℂ) := by
-  simp [squareIncidence_gram, faceLinks, bandSign]
+  simp [squareIncidence_gram, faceLinks, oddSign]
 
 /-- The convention in `squareIncidence` reverses the sign of `boundaryEntry`
 on the support. The product of two incidences has the same sign. -/
@@ -91,7 +91,7 @@ theorem squareIncidence_gram_odd (p q : PlaquetteIndex L D) :
   rw [squareIncidence_gram, boundaryGram]
   refine sum_congr rfl fun e _ ↦ ?_
   cases hp : squareDirection (p, false) e <;> cases hq : squareDirection (q, false) e <;>
-    simp [bandSign, boundaryEntry, hp, hq]
+    simp [oddSign, boundaryEntry, hp, hq]
 
 variable [Fact (1 < L)]
 
@@ -107,11 +107,11 @@ theorem sum_squareIncidence_character {χ : AddChar (Fin D → ZMod L) ℂ} {k :
     ∑ y, χ (-y) * squareIncidence L D r e (y, q) =
       χ (-e.1) * (if r then -boundaryWave k e.2 q else linkWave k e.2 q) := by
   cases r
-  · simpa [squareIncidence, bandSign, mul_ite] using sum_addChar_mem_links hk q e
+  · simpa [squareIncidence, oddSign, mul_ite] using sum_addChar_mem_links hk q e
   · rw [ite_eq_left rfl, mul_neg, ← sum_boundaryEntry hk q e, ← sum_neg_distrib]
     refine sum_congr rfl fun z _ ↦ ?_
     cases h : squareDirection ((z, q), false) e <;>
-      simp [squareIncidence, bandSign, boundaryEntry, h, faceLinks, mul_ite, neg_ite]
+      simp [squareIncidence, oddSign, boundaryEntry, h, faceLinks, mul_ite, neg_ite]
 
 /-- At each link the two incident translates of a fixed square have
 opposite incidence numbers. -/

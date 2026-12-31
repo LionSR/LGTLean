@@ -59,7 +59,7 @@ theorem trace_mul_vacuumFactor (r : ∀ s, X s) (Y : Finset V)
 /-- The part without terms is the identity. -/
 theorem localPart_empty (u : ∀ s, X s → ℝ) (h : K → Matrix (∀ s, X s) (∀ s, X s) ℂ)
     (T : K → Finset V) (β : ℝ) : localPart u h T β ∅ = 1 := by
-  simp [localPart, gibbsPart, termSites, siteEnergyMatrix]
+  simp [localPart, gibbsPart, siteEnergyMatrix]
 
 omit [Fintype V] in
 theorem norm_sourceOp_le [Fintype V] (r : ∀ s, X s) (A : Fin 2 → Matrix (∀ s, X s) (∀ s, X s) ℂ)
@@ -119,7 +119,7 @@ theorem cellWeight_singleton_empty (w : W) :
     cellWeight r u h T β ends Lk gp hG.gauss_commute A R {w} ∅ = z w := by
   have h0 : activeSites T R (∅ : Finset (K ⊕ (V ⊕ Fin 2))) = ∅ := by
     ext s
-    simp [activeSites, heavySites, termSites]
+    simp [activeSites, heavySites]
   have h1 : cellRegion ends Lk T R {w} (∅ : Finset (K ⊕ (V ⊕ Fin 2))) = cellSites ends Lk w := by
     ext s
     rw [cellRegion, cellSites, mem_filter, mem_filter, h0]
@@ -141,7 +141,7 @@ theorem cellWeight_singleton_empty (w : W) :
   rw [gibbsFactor]
   split_ifs with h4
   · have h5 : s ∉ Lk := (mem_filter.1 h4).2.2
-    rw [polymerFactor, ite_eq_right (by simp [termSites]), ite_eq_right (by simp),
+    rw [polymerFactor, ite_eq_right (by simp), ite_eq_right (by simp),
       ite_eq_right fun h6 ↦ h5 h6.1]
   · rfl
 
@@ -213,7 +213,7 @@ theorem cellWeight_univ_eq_trace (C : Finset (K ⊕ (V ⊕ Fin 2))) :
       rw [ite_eq_left hs, vacuumFactor, ite_eq_right h1, mul_one]
     · have h1 : s ∈ Lk \ F := by rwa [← hYc, mem_compl]
       obtain ⟨h2, h3⟩ := mem_sdiff.1 h1
-      have h4 : s ∉ termSites T C.toLeft := fun h ↦
+      have h4 : s ∉ C.toLeft.biUnion T := fun h ↦
         h3 ((subset_union_left.trans subset_union_left) h)
       have h5 : s ∉ C.toRight.toRight.biUnion R := fun h ↦
         h3 ((subset_union_right.trans subset_union_left) h)
@@ -261,14 +261,14 @@ theorem cellWeight_univ_eq_trace (C : Finset (K ⊕ (V ⊕ Fin 2))) :
 theorem sum_siteDiagonal_polymerFactor (S : Finset K) (I : Finset (Fin 2)) :
     ∑ D : Finset V, (if IsAdmissibleSet Lk T R (S.disjSum (D.disjSum I)) then
       siteDiagonal (fun s x ↦ (polymerFactor r u β Lk T R (S.disjSum (D.disjSum I)) s x : ℂ))
-        else 0) = siteDiagonal (gibbsFactor u β (termSites T S)ᶜ) := by
-  set H := termSites T S ∪ I.biUnion R with hH
+        else 0) = siteDiagonal (gibbsFactor u β (S.biUnion T)ᶜ) := by
+  set H := S.biUnion T ∪ I.biUnion R with hH
   have hadm : ∀ D : Finset V, IsAdmissibleSet Lk T R (S.disjSum (D.disjSum I)) ↔
       D ⊆ Lk ∧ Disjoint D H := fun D ↦ by
     rw [IsAdmissibleSet, heavySites, toRight_disjSum, toLeft_disjSum, toLeft_disjSum,
       toRight_disjSum]
   have hpf : ∀ (D : Finset V) s x, polymerFactor r u β Lk T R (S.disjSum (D.disjSum I)) s x =
-      if s ∈ termSites T S then 1
+      if s ∈ S.biUnion T then 1
       else if s ∈ D then (if x = r s then 0 else Real.exp (-(β * u s x)))
       else if s ∈ Lk ∧ s ∉ I.biUnion R then (if x = r s then 1 else 0)
       else Real.exp (-(β * u s x)) := fun D s x ↦ by
@@ -293,7 +293,7 @@ theorem sum_siteDiagonal_polymerFactor (S : Finset K) (I : Finset (Fin 2)) :
       siteDiagonal, diagonal_apply_eq]
     refine prod_congr rfl fun s _ ↦ ?_
     rw [hpf, gibbsFactor]
-    by_cases h1 : s ∈ termSites T S
+    by_cases h1 : s ∈ S.biUnion T
     · rw [ite_eq_left h1, ite_eq_right fun h2 ↦ mem_compl.1 h2 h1, Complex.ofReal_one]
     rw [ite_eq_right h1, ite_eq_left (mem_compl.2 h1)]
     by_cases h2 : s ∈ D₀
@@ -367,14 +367,14 @@ theorem norm_cellProduct_le (Q : Finset W) (F : Finset V) :
     exact (norm_mul_le _ _).trans ((mul_le_mul (hG.norm_gauss_le _ _) ih (norm_nonneg _)
       zero_le_one).trans_eq (one_mul 1))
 
-theorem cellFactor_eq_one {C : Finset (K ⊕ (V ⊕ Fin 2))} {s : V} (hs : s ∈ termSites T C.toLeft)
+theorem cellFactor_eq_one {C : Finset (K ⊕ (V ⊕ Fin 2))} {s : V} (hs : s ∈ C.toLeft.biUnion T)
     (x : X s) : cellFactor r u β ends Lk T R C s x = 1 := by
   rw [cellFactor, ite_eq_left (hG.heavySites_subset subset_rfl
     ((subset_union_left.trans subset_union_left) hs)), polymerFactor, ite_eq_left hs]
 
 /-- The sum over the states of one site. -/
 theorem sum_cellFactor_le {C : Finset (K ⊕ (V ⊕ Fin 2))} (hC : IsAdmissibleSet Lk T R C) (s : V) :
-    (∑ x, if s ∈ termSites T C.toLeft then Real.exp (-(β * u s x)) else
+    (∑ x, if s ∈ C.toLeft.biUnion T then Real.exp (-(β * u s x)) else
         cellFactor r u β ends Lk T R C s x) ≤
       (if s ∈ heavySites T R C then 2 else 1) * (if s ∈ C.toRight.toLeft then ε else 1) *
         if s ∈ univ.filter (fun s ↦ ends s ⊆ C.biUnion (polymerCells ends T R) ∧ s ∉ Lk) then
@@ -382,7 +382,7 @@ theorem sum_cellFactor_le {C : Finset (K ⊕ (V ⊕ Fin 2))} (hC : IsAdmissibleS
   set Q := C.biUnion (polymerCells ends T R) with hQ
   set Y := cellRegion ends Lk T R Q C with hY
   have hFY : activeSites T R C ⊆ Y := hG.heavySites_subset subset_rfl
-  have hterm : termSites T C.toLeft ⊆ activeSites T R C :=
+  have hterm : C.toLeft.biUnion T ⊆ activeSites T R C :=
     subset_union_left.trans subset_union_left
   set g := cellFactor r u β ends Lk T R C with hg
   set q : V → ℝ := fun s ↦ ∑ x, Real.exp (-(β * u s x)) with hq
@@ -402,14 +402,14 @@ theorem sum_cellFactor_le {C : Finset (K ⊕ (V ⊕ Fin 2))} (hC : IsAdmissibleS
       (mem_filter.2 ⟨mem_univ _, (mem_filter.1 h).2.1, fun h' ↦ absurd h' (mem_filter.1 h).2.2⟩)
     rw [ite_eq_right h4, ite_eq_right h5, ite_eq_right h6, mul_one, mul_one]
     refine le_of_eq ?_
-    have h7 : ∀ x, (if s ∈ termSites T C.toLeft then Real.exp (-(β * u s x)) else g s x) =
+    have h7 : ∀ x, (if s ∈ C.toLeft.biUnion T then Real.exp (-(β * u s x)) else g s x) =
         if x = r s then 1 else 0 := fun x ↦
       (ite_eq_right fun h ↦ h3 (hterm h)).trans (ite_eq_right hsY)
     rw [sum_congr rfl fun x _ ↦ h7 x, sum_ite_eq' univ (r s), ite_eq_left (mem_univ _)]
   have hgq : s ∉ C.toRight.toLeft → (s ∉ Lk ∨ s ∈ heavySites T R C) →
-      (∑ x, if s ∈ termSites T C.toLeft then Real.exp (-(β * u s x)) else g s x) = q s :=
+      (∑ x, if s ∈ C.toLeft.biUnion T then Real.exp (-(β * u s x)) else g s x) = q s :=
     fun h3 h4 ↦ sum_congr rfl fun x _ ↦ by
-      by_cases h5 : s ∈ termSites T C.toLeft
+      by_cases h5 : s ∈ C.toLeft.biUnion T
       · rw [ite_eq_left h5]
       · rw [ite_eq_right h5, hg, cellFactor]
         rw [ite_eq_left hsY, polymerFactor, ite_eq_right h5, ite_eq_right h3, ite_eq_right]
@@ -424,8 +424,8 @@ theorem sum_cellFactor_le {C : Finset (K ⊕ (V ⊕ Fin 2))} (hC : IsAdmissibleS
       rw [ite_eq_right h4, ite_eq_left hsD, one_mul]
       refine le_trans (le_of_eq ?_) (hG.excited_le s hsL)
       rw [← add_sum_erase _ _ (mem_univ (r s))]
-      have h5 : s ∉ termSites T C.toLeft := fun h ↦ h4 (subset_union_left h)
-      have h7 : ∀ x, (if s ∈ termSites T C.toLeft then Real.exp (-(β * u s x)) else g s x) =
+      have h5 : s ∉ C.toLeft.biUnion T := fun h ↦ h4 (subset_union_left h)
+      have h7 : ∀ x, (if s ∈ C.toLeft.biUnion T then Real.exp (-(β * u s x)) else g s x) =
           if x = r s then 0 else Real.exp (-(β * u s x)) := fun x ↦ by
         rw [ite_eq_right h5, hg, cellFactor]
         rw [ite_eq_left hsY, polymerFactor, ite_eq_right h5, ite_eq_left hsD]
@@ -445,7 +445,7 @@ theorem sum_cellFactor_le {C : Finset (K ⊕ (V ⊕ Fin 2))} (hC : IsAdmissibleS
 
 /-- The product of the sums over the states of the sites. -/
 theorem prod_sum_cellFactor_le {C : Finset (K ⊕ (V ⊕ Fin 2))} (hC : IsAdmissibleSet Lk T R C) :
-    ∏ s, ∑ x, (if s ∈ termSites T C.toLeft then Real.exp (-(β * u s x)) else
+    ∏ s, ∑ x, (if s ∈ C.toLeft.biUnion T then Real.exp (-(β * u s x)) else
         cellFactor r u β ends Lk T R C s x) ≤
       2 ^ #(heavySites T R C) * ε ^ #C.toRight.toLeft *
         ∏ w ∈ C.biUnion (polymerCells ends T R), (m₀ * ‖z w‖) := by
@@ -506,7 +506,7 @@ theorem cellWeight_eq_trace (C : Finset (K ⊕ (V ⊕ Fin 2))) :
     ((subset_union_right.trans subset_union_left).trans hFY) (sourceOp_mem hA _)
   have hvm : siteDiagonal (vacuumFactor r Yᶜ) ∈ 𝔅.region Yᶜ :=
     siteDiagonal_mem hG.diagonal_mem fun s hs x ↦ by rw [vacuumFactor, ite_eq_right hs]
-  have hterm : termSites T C.toLeft ⊆ activeSites T R C :=
+  have hterm : C.toLeft.biUnion T ⊆ activeSites T R C :=
     subset_union_left.trans subset_union_left
   set g := cellFactor r u β ends Lk T R C with hg
   have hD : siteDiagonal (fun s x ↦ if s ∈ Y then (polymerFactor r u β Lk T R C s x : ℂ) else 1) *

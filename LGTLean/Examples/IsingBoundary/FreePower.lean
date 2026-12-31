@@ -19,7 +19,7 @@ noncomputable section
 
 namespace LGT.Ising.Boundary
 
-open GroupElement (sides signEquiv pairCharge tanh_nonneg)
+open GroupElement (sides signEquiv pairCharge)
 
 private theorem open_power {Y : Type*} [Fintype Y] [DecidableEq Y] (A : Matrix Y Y ℝ)
     (n : ℕ) (g f : Y → ℝ) :

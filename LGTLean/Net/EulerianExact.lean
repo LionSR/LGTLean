@@ -38,13 +38,15 @@ noncomputable section
 
 namespace ManyBody.EulerianState
 
+open LGT (flipDir complexSign flipDir_flipDir flipDir_ne)
+
 open PolygonCell
 
 variable {V E : Type*} [Fintype V] [DecidableEq V] [Fintype E]
 
 /-- An affine function of the directions of the edges. -/
 def affine (α : ℂ) (β : E → ℂ) (S : E → Bool) : ℂ :=
-  α + ∑ e, β e * dir (S e)
+  α + ∑ e, β e * complexSign (S e)
 
 /-- **Flows**: at every vertex the values of the edges, counted towards the vertex, add up to
 zero. -/
@@ -59,15 +61,15 @@ variable {ends : E → Bool → V} {v : V} {x : Fin 4 → E × Bool}
 
 omit [Fintype E] in
 theorem onEnds_dir (S : E → Bool) (d : E × Bool) :
-    onEnds (fun e ↦ dir (S e)) d = if S d.1 = d.2 then 1 else -1 := by
+    onEnds (fun e ↦ complexSign (S e)) d = if S d.1 = d.2 then 1 else -1 := by
   simp only [onEnds]
-  cases S d.1 <;> cases d.2 <;> simp [dir]
+  cases S d.1 <;> cases d.2 <;> simp [complexSign]
 
 omit [Fintype E] in
 theorem onEnds_mul_onEnds (β z : E → ℂ) (d : E × Bool) :
     onEnds β d * onEnds z d = β d.1 * z d.1 := by
   simp only [onEnds]
-  cases d.2 <;> simp [dir]
+  cases d.2 <;> simp [complexSign]
 
 omit [Fintype V] in
 theorem sum_at_star [DecidableEq E] (h : Star ends v x) (f : E × Bool → ℂ) :
@@ -81,7 +83,7 @@ theorem sum_at_star [DecidableEq E] (h : Star ends v x) (f : E × Bool → ℂ) 
 
 omit [Fintype V] in
 theorem isFlow_dir (h4 : IsFourRegular ends) {S : E → Bool} (hS : IsBalanced ends S) :
-    IsFlow ends fun e ↦ dir (S e) := by
+    IsFlow ends fun e ↦ complexSign (S e) := by
   classical
   intro v
   simp only [onEnds_dir]
@@ -151,10 +153,10 @@ theorem IsBalanced.not (h4 : IsFourRegular ends) {S : E → Bool} (hS : IsBalanc
 
 omit [Fintype V] [DecidableEq V] in
 theorem affine_not (α : ℂ) (β : E → ℂ) (S : E → Bool) :
-    affine α β (fun e ↦ !S e) = α - ∑ e, β e * dir (S e) := by
+    affine α β (fun e ↦ !S e) = α - ∑ e, β e * complexSign (S e) := by
   rw [affine, sub_eq_add_neg, ← sum_neg_distrib]
   congr 1
-  exact sum_congr rfl fun e _ ↦ by cases S e <;> simp [dir]
+  exact sum_congr rfl fun e _ ↦ by cases S e <;> simp [complexSign]
 
 /-- **An affine function that vanishes on all balanced orientations**: the constant is zero, and the
 linear part vanishes on all flows. -/
@@ -175,7 +177,7 @@ theorem eq_zero_of_affine [Nonempty V] (h4 : IsFourRegular ends) (hc : IsConnect
     rw [Fintype.sum_prod_type]
     refine sum_congr rfl fun e _ ↦ ?_
     rw [Fintype.sum_bool, hφ e]
-    simp [at', onEnds, dir]
+    simp [at', onEnds, complexSign]
     ring
   rw [h5, ← sum_fiberwise univ (at' ends)]
   refine sum_eq_zero fun v _ ↦ ?_
@@ -215,10 +217,10 @@ theorem onEnds_restrictFlow {z : E → ℂ} (hz : IsPaired x z) (d : (Away x ⊕
     have h1 := hz i
     cases b
     · have h2 : onEnds (restrictFlow x z) (Sum.inr i, false) = onEnds z (x (slot i true)) := by
-        simp [onEnds, restrictFlow, dir]
+        simp [onEnds, restrictFlow, complexSign]
       rw [h2]
       linear_combination h1
-    · simp [onEnds, restrictFlow, dir]
+    · simp [onEnds, restrictFlow, complexSign]
 
 omit [Fintype V] in
 theorem isFlow_restrictFlow [Fintype (Away x ⊕ Bool)] (h : Star ends v x) {z : E → ℂ}
@@ -254,7 +256,7 @@ theorem sum_restrictLinear [Fintype (Away x ⊕ Bool)] (h : Star ends v x) (β :
 
 omit [Fintype V] [DecidableEq V] [Fintype E] in
 theorem isPaired_dir_iff {S : E → Bool} :
-    IsPaired x (fun e ↦ dir (S e)) ↔ Passes x S := by
+    IsPaired x (fun e ↦ complexSign (S e)) ↔ Passes x S := by
   refine forall_congr' fun i ↦ ?_
   rw [onEnds_dir, onEnds_dir]
   by_cases h1 : S (x (slot i true)).1 = (x (slot i true)).2 <;>
@@ -262,14 +264,14 @@ theorem isPaired_dir_iff {S : E → Bool} :
 
 omit [Fintype V] [DecidableEq V] [Fintype E] in
 theorem restrictFlow_extend (h : Star ends v x) (S : Away x ⊕ Bool → Bool) :
-    restrictFlow x (fun e ↦ dir (extend h S e)) = fun e ↦ dir (S e) := by
+    restrictFlow x (fun e ↦ complexSign (extend h S e)) = fun e ↦ complexSign (S e) := by
   funext e
   rcases e with e | i
   · simp only [restrictFlow]
     rw [show extend h S e.1 = S (Sum.inl e) from glueStar_away _ _ _ _]
   · simp only [restrictFlow]
     rw [onEnds_dir, extend_slot]
-    cases S (Sum.inr i) <;> simp [dir]
+    cases S (Sum.inr i) <;> simp [complexSign]
 
 omit [Fintype V] [DecidableEq V] in
 theorem affine_restrictLinear [Fintype (Away x ⊕ Bool)] (h : Star ends v x) (α : ℂ) (β : E → ℂ)
@@ -282,7 +284,7 @@ theorem affine_restrictLinear [Fintype (Away x ⊕ Bool)] (h : Star ends v x) (�
 /-- The linear function on the graph from one on the split graph. -/
 def extendLinear (h : Star ends v x) (β : Away x ⊕ Bool → ℂ) : E → ℂ :=
   glueStar h (fun e ↦ β (Sum.inl e)) fun k ↦
-    if sideOf k then -(dir (x k).2 * β (Sum.inr (pairOf k))) else 0
+    if sideOf k then -(complexSign (x k).2 * β (Sum.inr (pairOf k))) else 0
 
 omit [Fintype V] [DecidableEq V] in
 theorem affine_extendLinear [Fintype (Away x ⊕ Bool)] (h : Star ends v x) (α : ℂ)
@@ -369,13 +371,14 @@ theorem exists_isBalanced_ne (h4 : IsFourRegular ends) {d d' : E × Bool} (hd : 
     change p (at' ends (τ y)) (τ y) = y
     rw [hat']
     exact p1 _ y
-  obtain ⟨χ, c1, c2⟩ := exists_colouring_of_involutive (ι := flip) (τ := τ) flip_flip hττ flip_ne
+  obtain ⟨χ, c1, c2⟩ := exists_colouring_of_involutive (ι := flipDir) (τ :=
+      τ) flipDir_flipDir hττ flipDir_ne
     fun y ↦ (p2 _ y rfl).1
   refine ⟨_, isBalanced_of_colouring h4 hττ hat' c1 c2, ?_⟩
   have key (y : E × Bool) : χ (y.1, true) = y.2 ↔ χ y = true := by
     rcases y with ⟨e, b⟩
     have := c1 (e, true)
-    simp only [flip, Bool.not_true] at this
+    simp only [flipDir, Bool.not_true] at this
     cases b
     · rw [this]
       cases χ (e, true) <;> simp
@@ -391,7 +394,7 @@ constant. -/
 theorem eq_const_of_affine [Nonempty V] (h4 : IsFourRegular ends) {r : (E → Bool) → ℂ}
     (hr : ∀ S, IsBalanced ends S → r S = 1 ∨ r S = -1)
     (h0 : ∃ α β, ∀ S, IsBalanced ends S → r S = affine α β S)
-    (h1 : ∀ e, ∃ α β, ∀ S, IsBalanced ends S → r S * dir (S e) = affine α β S) :
+    (h1 : ∀ e, ∃ α β, ∀ S, IsBalanced ends S → r S * complexSign (S e) = affine α β S) :
     ∃ ρ : ℂ, (ρ = 1 ∨ ρ = -1) ∧ ∀ S, IsBalanced ends S → r S = ρ := by
   classical
   obtain ⟨α, β, h0⟩ := h0
@@ -406,14 +409,14 @@ theorem eq_const_of_affine [Nonempty V] (h4 : IsFourRegular ends) {r : (E → Bo
       have := hsum S hS
       rw [hα] at this
       linear_combination this
-    have h2 (e : E) : ∃ a : ℂ, ∀ S, IsBalanced ends S → r S * dir (S e) = a := by
+    have h2 (e : E) : ∃ a : ℂ, ∀ S, IsBalanced ends S → r S * complexSign (S e) = a := by
       obtain ⟨a, b, h3⟩ := h1 e
       refine ⟨a, fun S hS ↦ ?_⟩
       have h5 := h3 S hS
       have h6 := h3 _ (hS.not h4)
       rw [hodd S hS, affine_not] at h6
       rw [affine] at h5
-      have h7 : dir (!S e) = -dir (S e) := by cases S e <;> simp [dir]
+      have h7 : complexSign (!S e) = -complexSign (S e) := by cases S e <;> simp [complexSign]
       rw [h7] at h6
       linear_combination (h5 + h6) / 2
     choose a ha using h2
@@ -422,14 +425,14 @@ theorem eq_const_of_affine [Nonempty V] (h4 : IsFourRegular ends) {r : (E → Bo
         (hS' : IsBalanced ends S') (h5 : S d.1 = d.2 ↔ ¬ S d'.1 = d'.2) :
         S' d.1 = d.2 ↔ ¬ S' d'.1 = d'.2 := by
       have h6 (T : E → Bool) (hT : IsBalanced ends T) :
-          dir (T d.1) * dir (T d'.1) = a d.1 * a d'.1 := by
+          complexSign (T d.1) * complexSign (T d'.1) = a d.1 * a d'.1 := by
         have h7 : r T * r T = 1 := by rcases hr T hT with h | h <;> simp [h]
         rw [← ha d.1 T hT, ← ha d'.1 T hT]
-        linear_combination -(dir (T d.1) * dir (T d'.1)) * h7
+        linear_combination -(complexSign (T d.1) * complexSign (T d'.1)) * h7
       have h7 := (h6 S hS).trans (h6 S' hS').symm
       revert h5 h7
       cases S d.1 <;> cases S d'.1 <;> cases S' d.1 <;> cases S' d'.1 <;> cases d.2 <;>
-        cases d'.2 <;> simp [dir] <;> norm_num
+        cases d'.2 <;> simp [complexSign] <;> norm_num
     obtain ⟨v⟩ := ‹Nonempty V›
     have h5 : 2 < #{d : E × Bool | at' ends d = v} := by rw [h4 v]; norm_num
     obtain ⟨d₁, d₂, d₃, m1, m2, m3, n12, n13, n23⟩ := two_lt_card_iff.mp h5

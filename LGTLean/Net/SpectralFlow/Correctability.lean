@@ -65,10 +65,6 @@ theorem inner_unitary (hU : U ∈ unitary (Matrix n n ℂ)) (x y : EuclideanSpac
   simpa only [h1, mul_one, Unitary.star_mul_self_of_mem hU] using
     (inner_conjugate U 1 x y).symm
 
-theorem norm_unitary (hU : U ∈ unitary (Matrix n n ℂ)) (x : EuclideanSpace ℂ n) :
-    ‖toEuclideanLin U x‖ = ‖x‖ := by
-  rw [norm_eq_sqrt_re_inner (𝕜 := ℂ), inner_unitary hU, ← norm_eq_sqrt_re_inner]
-
 theorem ScalarCompression.of_norm_sub_le (h : ScalarCompression W Y 0)
     (hle : ‖O - Y‖ ≤ ε) : ScalarCompression W O ε := by
   obtain ⟨z, hz⟩ := h
@@ -91,7 +87,8 @@ theorem ScalarCompression.map_unitary (h : ScalarCompression W Y 0)
   refine ⟨z, fun x hx y hy ↦ ?_⟩
   obtain ⟨a, ha, rfl⟩ := Submodule.mem_map.1 hx
   obtain ⟨b, hb, rfl⟩ := Submodule.mem_map.1 hy
-  rw [← inner_conjugate U O a b, inner_unitary hU, norm_unitary hU, norm_unitary hU]
+  rw [← inner_conjugate U O a b, inner_unitary hU, norm_toEuclideanLin_of_unitary hU,
+      norm_toEuclideanLin_of_unitary hU]
   exact hz a ha b hb
 
 /-- The transported space equals the band if an orthonormal family of the correct size

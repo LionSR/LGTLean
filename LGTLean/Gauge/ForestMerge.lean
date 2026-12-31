@@ -50,7 +50,7 @@ theorem tip_mem (Λ : Lattice V E) (he : e ∈ D) (s : Bool) :
 
 theorem Fits.merge (h : Λ.Fits (insert e D) t B f) (he : e ∉ D)
     (ht : load f (Λ.tip e s) < t) :
-    Λ.Fits D t B (redirect (Λ.tip e s) (Λ.tip e (!s)) ∘ f) := by
+    Λ.Fits D t B (Function.update id (Λ.tip e s) (Λ.tip e (!s)) ∘ f) := by
   intro x
   refine (Nat.add_le_add_right (load_redirect ..) _).trans ?_
   by_cases hx : x = Λ.tip e (!s)
@@ -66,14 +66,14 @@ theorem Fits.merge (h : Λ.Fits (insert e D) t B f) (he : e ∉ D)
   exact h.drop x
 
 theorem changes_merge (g : V → V) (he : e ∉ D) (hv : Λ.tip e s ∉ Λ.endpoints D) :
-    Λ.changes (insert e D) (g ∘ redirect (Λ.tip e s) (Λ.tip e (!s))) =
+    Λ.changes (insert e D) (g ∘ Function.update id (Λ.tip e s) (Λ.tip e (!s))) =
       Λ.changes D g := by
   have hh (w : V) (hw : w ∈ Λ.endpoints D) :
-      redirect (Λ.tip e s) (Λ.tip e (!s)) w = w :=
-    ite_eq_right (show w ≠ Λ.tip e s from fun h ↦ hv (h ▸ hw))
-  have h1 : redirect (Λ.tip e s) (Λ.tip e (!s)) (Λ.src e) =
-      redirect (Λ.tip e s) (Λ.tip e (!s)) (Λ.dst e) := by
-    cases s <;> simp [tip, redirect]
+      Function.update id (Λ.tip e s) (Λ.tip e (!s)) w = w :=
+    Function.update_of_ne (show w ≠ Λ.tip e s from fun h ↦ hv (h ▸ hw)) _ _
+  have h1 : Function.update id (Λ.tip e s) (Λ.tip e (!s)) (Λ.src e) =
+      Function.update id (Λ.tip e s) (Λ.tip e (!s)) (Λ.dst e) := by
+    cases s <;> simp [tip, Function.update_apply]
   rw [changes, sum_insert he, Function.comp_apply, Function.comp_apply, h1,
     ite_eq_left rfl, zero_add]
   exact sum_congr rfl fun i hi ↦ by

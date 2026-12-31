@@ -46,7 +46,7 @@ theorem norm_eq_of_norm_apply_eq {X : Type*} {x y : ℓ²(X, ℂ)} (h : ∀ k, �
   exact tsum_congr fun k ↦ by rw [h]
 
 theorem norm_signOp_apply {X : Type*} (a : X → ZMod 2) (x : ℓ²(X, ℂ)) : ‖signOp a x‖ = ‖x‖ :=
-  norm_eq_of_norm_apply_eq fun k ↦ by rw [signOp_apply, norm_mul, norm_sign, one_mul]
+  norm_eq_of_norm_apply_eq fun k ↦ by rw [signOp_apply, norm_mul, norm_paritySign, one_mul]
 
 variable {𝔼 κ : Type*} [Fintype 𝔼] [DecidableEq 𝔼] {p : 𝔼 → κ → ZMod 2} {r : 𝔼 → 𝔼 → Prop}
   [DecidableRel r]
@@ -55,7 +55,7 @@ variable (p r) in
 /-- **The entropy of the set `B` of sites with fermions**: that of the vector multiplied by the sign
 of the exchange of `B` with the other sites. -/
 def signedEntropy (y : (𝔼 → κ) → ℂ) (B : Finset 𝔼) : ℝ≥0∞ :=
-  configEntropy (fun k ↦ sign (cutExponent p r B k) * y k) B
+  configEntropy (fun k ↦ paritySign (cutExponent p r B k) * y k) B
 
 theorem signedEntropy_eq (y : ConfigL2 𝔼 κ) (B : Finset 𝔼) :
     signedEntropy p r y B = configEntropy (signOp (cutExponent p r B) y : ConfigL2 𝔼 κ) B :=
@@ -136,22 +136,24 @@ theorem exists_common_vector (y : ConfigL2 𝔼 κ) {B Q : Finset 𝔼} (h : Dis
     rw [cutExponent, hBc, pairExponent_union_left p r hUQ]
   have hBQ : ∀ k, cutExponent p r (B ∪ Q) k = pairExponent p r U B k + pairExponent p r U Q k :=
     fun k ↦ pairExponent_union_right p r _ h k
-  have hz : ∀ t : ZMod 2, sign t * sign t = 1 := fun t ↦ by
-    rw [← sign_add, CharTwo.add_self_eq_zero, sign_zero]
-  refine ⟨signOp a y, fun k ↦ by rw [signOp_apply, norm_mul, norm_sign, one_mul], ?_, ?_⟩
-  · refine configEntropy_eq_of_phases (u := fun _ ↦ 1) (w := fun k ↦ sign (pairExponent p r U Q k))
-      (fun _ ↦ norm_one) (fun _ ↦ norm_sign _) (fun _ _ _ ↦ rfl) (fun k k' hk ↦ ?_) fun k ↦ ?_
-    · refine congrArg sign (pairExponent_congr (fun e he ↦ hk e ?_) fun e he ↦ hk e ?_)
+  have hz : ∀ t : ZMod 2, paritySign t * paritySign t = 1 := fun t ↦ by
+    rw [← paritySign_add, CharTwo.add_self_eq_zero, paritySign_zero]
+  refine ⟨signOp a y, fun k ↦ by rw [signOp_apply, norm_mul, norm_paritySign, one_mul], ?_, ?_⟩
+  · refine configEntropy_eq_of_phases (u := fun _ ↦ 1) (w := fun k ↦
+      paritySign (pairExponent p r U Q k))
+      (fun _ ↦ norm_one) (fun _ ↦ norm_paritySign _) (fun _ _ _ ↦ rfl) (fun k k' hk ↦ ?_) fun k ↦ ?_
+    · refine congrArg paritySign (pairExponent_congr (fun e he ↦ hk e ?_) fun e he ↦ hk e ?_)
       · exact Finset.mem_compl.1 (hBc ▸ Finset.mem_union_left _ he)
       · exact Finset.mem_compl.1 (hBc ▸ Finset.mem_union_right _ he)
-    · rw [signOp_apply, hB, one_mul, ← mul_assoc, ← sign_add]
+    · rw [signOp_apply, hB, one_mul, ← mul_assoc, ← paritySign_add]
       congr 2
       linear_combination -CharTwo.add_self_eq_zero (pairExponent p r U Q k)
-  · refine configEntropy_eq_of_phases (w := fun _ ↦ 1) (u := fun k ↦ sign (pairExponent p r Q B k))
-      (fun _ ↦ norm_sign _) (fun _ ↦ norm_one) (fun k k' hk ↦ ?_) (fun _ _ _ ↦ rfl) fun k ↦ ?_
-    · exact congrArg sign (pairExponent_congr (fun e he ↦ hk e (Finset.mem_union_right _ he))
+  · refine configEntropy_eq_of_phases (w := fun _ ↦ 1) (u := fun k ↦
+      paritySign (pairExponent p r Q B k))
+      (fun _ ↦ norm_paritySign _) (fun _ ↦ norm_one) (fun k k' hk ↦ ?_) (fun _ _ _ ↦ rfl) fun k ↦ ?_
+    · exact congrArg paritySign (pairExponent_congr (fun e he ↦ hk e (Finset.mem_union_right _ he))
         fun e he ↦ hk e (Finset.mem_union_left _ he))
-    · rw [signOp_apply, hBQ, mul_one, ← mul_assoc, ← sign_add]
+    · rw [signOp_apply, hBQ, mul_one, ← mul_assoc, ← paritySign_add]
       congr 2
       linear_combination -CharTwo.add_self_eq_zero (pairExponent p r Q B k)
 

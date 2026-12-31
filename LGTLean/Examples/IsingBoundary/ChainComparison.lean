@@ -397,8 +397,8 @@ private theorem potential_bounds (ha : 0 ≤ a) (U : 𝕌) :
       isingPotential (fun _ ↦ 1) a U ≤ 0 := by
   let W (e : 𝔼) := 1 - sgnR 1 * bond e U
   have he (e : 𝔼) : 0 ≤ W e ∧ W e ≤ 2 := by
-    rcases signR_eq (U e.1) with h | h <;>
-      rcases signR_eq (U (e.1 + Pi.single e.2 1)) with k | k <;>
+    rcases GroupElement.sgn_eq (U e.1) with h | h <;>
+      rcases GroupElement.sgn_eq (U (e.1 + Pi.single e.2 1)) with k | k <;>
       norm_num [W, bond, sgnR, h, k]
   have h₀ : 0 ≤ ∑ e, W e := sum_nonneg (fun e _ ↦ (he e).1)
   have h₁ : ∑ e, W e ≤ ∑ _ : (𝔼), (2 : ℝ) := sum_le_sum (fun e _ ↦ (he e).2)

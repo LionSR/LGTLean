@@ -58,8 +58,6 @@ namespace StaggeredSU2
 
 open SU2Lattice SU2Lattice.Untruncated SU2Irreps FluxTail Schwinger
 
-theorem det_su2Hom (g : SU2) : (doublet g).det = 1 := (mem_specialUnitaryGroup_iff.1 g.2).2
-
 theorem conjTranspose_mul_su2Hom (g : SU2) : (doublet g)ᴴ * doublet g = 1 :=
   mem_unitaryGroup_iff'.1 (mem_specialUnitaryGroup_iff.1 g.2).1
 
@@ -90,28 +88,28 @@ theorem exists_gapped_groundState [LinearOrder (Fin d → Fin L)] (hd : 0 < d) (
     {t : HypercubicOpenLink L d → ℂ} (ht : ∀ e, 8 * √2 * ‖t e‖ ≤ v)
     (hsmall : 16 * (d * (4 * d + 1) * (2 * d - 1)) * Real.exp 1 * v < min M (3 * g2 / 8)) :
     ∃ ψ, IsGappedGroundStateIn (configBasis _ _)
-        (hermitianHamiltonian doublet det_su2Hom (hypercubicOpen L d) hypercubicOpenSquare β g2
+        (hermitianHamiltonian doublet det_doublet (hypercubicOpen L d) hypercubicOpenSquare β g2
           (StaggeredQED.mass M) t) Set.univ
         (min M (3 * g2 / 8) - 8 * (d * (2 * d - 1)) * Real.exp 1 * v) ψ ∧
       (∀ g, extendL2 (configBasis _ _)
-        ((RepBasis.system doublet (normCoupling doublet det_su2Hom) (hypercubicOpen L d)).gauge g :
+        ((RepBasis.system doublet (normCoupling doublet det_doublet) (hypercubicOpen L d)).gauge g :
           Module.End ℂ (RepBasis.StateSpace (fun k : ℕ ↦ Fin (k + 1)) _ _)) ψ = ψ) ∧
-      ∀ Ψ, (∀ g, ((RepBasis.system doublet (normCoupling doublet det_su2Hom)
+      ∀ Ψ, (∀ g, ((RepBasis.system doublet (normCoupling doublet det_doublet)
           (hypercubicOpen L d)).gauge g :
             Module.End ℂ (RepBasis.StateSpace (fun k : ℕ ↦ Fin (k + 1)) _ _)) Ψ = Ψ) →
         ⟪ψ, toL2 (configBasis _ _) Ψ⟫_ℂ = 0 →
-        (groundEnergy doublet det_su2Hom (hypercubicOpen L d) hypercubicOpenSquare β g2
+        (groundEnergy doublet det_doublet (hypercubicOpen L d) hypercubicOpenSquare β g2
             (StaggeredQED.mass M) t Set.univ +
           2 * (min M (3 * g2 / 8) - 8 * (d * (2 * d - 1)) * Real.exp 1 * v)) *
             (basisInner (configBasis _ _) Ψ Ψ).re ≤
-          (basisInner (configBasis _ _) Ψ (hermitianHamiltonian doublet det_su2Hom
+          (basisInner (configBasis _ _) Ψ (hermitianHamiltonian doublet det_doublet
             (hypercubicOpen L d) hypercubicOpenSquare β g2 (StaggeredQED.mass M) t Ψ)).re := by
   obtain ⟨z, hz⟩ := exists_su2Hom_eq_neg_one
   have h1 : ((2 * (d - 1) : ℕ) : ℝ) + 1 = 2 * d - 1 := by
     rw [Nat.cast_mul, Nat.cast_sub hd]
     push_cast
     ring
-  have h := exists_gapped_groundState_hopping (D := doublet) (hD := det_su2Hom)
+  have h := exists_gapped_groundState_hopping (D := doublet) (hD := det_doublet)
     (Λ := hypercubicOpen L d) (plaq := hypercubicOpenSquare) (β := β) (t := t)
     (m := StaggeredQED.mass M) hg hM (fun x ↦ by rw [abs_mass]; exact le_abs_self M)
     hypercubicOpen_src_ne_dst (z := 2 * d) (q := 2 * (d - 1)) (k₀ := 4) (k := 8 * d)
@@ -147,22 +145,22 @@ theorem exists_gapped_groundState_chain (hg : 0 < g2) (hM : 0 < M) {t : Fin L �
     (ht₀ : 0 ≤ t₀) (ht : ∀ e, ‖t e‖ ≤ t₀)
     (hsmall : 160 * √2 * Real.exp 1 * t₀ < min M (3 * g2 / 8)) :
     ∃ ψ, IsGappedGroundStateIn (configBasis _ _)
-        (chainHamiltonian doublet det_su2Hom g2 (chainMass M) t) Set.univ
+        (chainHamiltonian doublet det_doublet g2 (chainMass M) t) Set.univ
         (min M (3 * g2 / 8) - 32 * √2 * Real.exp 1 * t₀) ψ ∧
       (∀ g, extendL2 (configBasis _ _)
-        ((RepBasis.system doublet (normCoupling doublet det_su2Hom) (chain L)).gauge g :
+        ((RepBasis.system doublet (normCoupling doublet det_doublet) (chain L)).gauge g :
           Module.End ℂ (RepBasis.StateSpace (fun k : ℕ ↦ Fin (k + 1)) _ _)) ψ = ψ) ∧
-      ∀ Ψ, (∀ g, ((RepBasis.system doublet (normCoupling doublet det_su2Hom) (chain L)).gauge g :
+      ∀ Ψ, (∀ g, ((RepBasis.system doublet (normCoupling doublet det_doublet) (chain L)).gauge g :
             Module.End ℂ (RepBasis.StateSpace (fun k : ℕ ↦ Fin (k + 1)) _ _)) Ψ = Ψ) →
         ⟪ψ, toL2 (configBasis _ _) Ψ⟫_ℂ = 0 →
-        (groundEnergyOn (configBasis _ _) (chainHamiltonian doublet det_su2Hom g2 (chainMass M) t)
+        (groundEnergyOn (configBasis _ _) (chainHamiltonian doublet det_doublet g2 (chainMass M) t)
             Set.univ + 2 * (min M (3 * g2 / 8) - 32 * √2 * Real.exp 1 * t₀)) *
             (basisInner (configBasis _ _) Ψ Ψ).re ≤
           (basisInner (configBasis _ _) Ψ
-            (chainHamiltonian doublet det_su2Hom g2 (chainMass M) t Ψ)).re := by
+            (chainHamiltonian doublet det_doublet g2 (chainMass M) t Ψ)).re := by
   obtain ⟨z, hz⟩ := exists_su2Hom_eq_neg_one
   obtain ⟨ψ, h4, h5, h6⟩ := SU2Lattice.Untruncated.exists_gapped_groundState_chain (D := doublet)
-    (hD := det_su2Hom) (m := chainMass M) hg hM (fun v ↦ by
+    (hD := det_doublet) (m := chainMass M) hg hM (fun v ↦ by
       rw [chainMass, abs_mul, abs_pow, abs_neg, abs_one, one_pow, one_mul]
       exact le_abs_self M) ht₀ ht hsmall conjTranspose_mul_su2Hom
   exact ⟨ψ, h4, h6, fun Ψ hΨ h0 ↦ le_energy_of_gauge hz h4 h5 hΨ h0⟩
