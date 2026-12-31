@@ -19,6 +19,9 @@ truncated link space.
 
 Notes:
 
+- `rsd15_covariance_derivative.tex` (local correction, resolved) distinguishes the
+  scaled and unscaled second moments in a derivative of a Gaussian sum.
+
 - `phase_routing.tex` (scope restriction, resolved) records the rooted
   routing consequence of the cube-of-a-tree lemma and which incidence
   counts are used to transfer conditional entropies.
