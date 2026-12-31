@@ -66,11 +66,11 @@ theorem degree_faceGraph_le (a : Face L) : (faceGraph L).degree a ≤ 81 := by
     have hadj : (faceGraph L).Adj a b := by simpa using hb
     obtain ⟨-, x, i, j, ha, hb⟩ := hadj
     have h2 : ∀ a ∈ square x i j, ∀ c, a.1 c = x c ∨ a.1 c = x c + 1 := fun a ha c ↦ by
-      have h2 : ∀ k, (x + dir k : TorusSite 3 L) c = x c ∨ (x + dir k : TorusSite 3 L) c = x c
-          + 1 := fun k ↦ by
+      have h2 : ∀ k, (x + torusUnit k : TorusSite 3 L) c = x c ∨
+          (x + torusUnit k : TorusSite 3 L) c = x c + 1 := fun k ↦ by
         by_cases hk : c = k
-        · subst hk; exact .inr (add_dir_self x c)
-        · exact .inl (add_dir_ne x hk)
+        · subst hk; exact .inr (add_torusUnit_self x c)
+        · exact .inl (add_torusUnit_ne x hk)
       simp only [square, mem_insert, mem_singleton] at ha
       rcases ha with rfl | rfl | rfl | rfl
       exacts [.inl rfl, h2 i, h2 j, .inl rfl]
@@ -154,7 +154,7 @@ each. -/
 structure IsTwoPhase (ρ : Ω → ℝ) (A B : Ω → Set (TorusSite 3 L)) (v : ℝ) : Prop where
   nonneg : ∀ ω, 0 ≤ ρ ω
   disjoint : ∀ ω x, x ∈ A ω → x ∉ B ω
-  next : ∀ ω x i, (x ∈ A ω → x + dir i ∉ B ω) ∧ (x ∈ B ω → x + dir i ∉ A ω)
+  next : ∀ ω x i, (x ∈ A ω → x + torusUnit i ∉ B ω) ∧ (x ∈ B ω → x + torusUnit i ∉ A ω)
   outside : ∀ T : Finset (TorusSite 3 L),
     eventWeight ρ {ω | ∀ x ∈ T, x ∉ A ω ∧ x ∉ B ω} ≤ v ^ (6 * #T)
 
@@ -195,7 +195,7 @@ theorem IsTwoPhase.boundary_le (U : Finset (Face L)) :
     eventWeight ρ {ω | U ⊆ boundary (A ω)} ≤ (2 * v) ^ #U := by
   classical
   set side : Finset (Face L) → Face L → TorusSite 3 L := fun C e ↦
-    if e ∈ C then e.1 else e.1 + dir e.2 with hside
+    if e ∈ C then e.1 else e.1 + torusUnit e.2 with hside
   -- the side of a face that is not in `A` is outside of both
   have h1 : {ω | U ⊆ boundary (A ω)} ⊆ {ω | ∃ C ∈ U.powerset,
       ω ∈ {ω | ∀ x ∈ U.image (side C), x ∉ A ω ∧ x ∉ B ω}} := fun ω hω ↦ by
@@ -725,7 +725,7 @@ theorem IsTwoPhase.near_le (b : TorusSite 3 L) (m : ℕ) :
 /-- **In a sea of `A` chains outside of `A` are short.** -/
 theorem IsTwoPhase.chain_in_sea_le {K : ℕ} (hKL : 2 * K ≤ L) (b : TorusSite 3 L) (m : ℕ) :
     eventWeight ρ {ω | IsSea K (A ω) ∧ b ∉ A ω ∧ ∃ b', Relation.ReflTransGen
-      (fun x y ↦ x ∉ A ω ∧ y ∉ A ω ∧ ∃ k, y = x + dir k ∨ x = y + dir k) b b' ∧
+      (fun x y ↦ x ∉ A ω ∧ y ∉ A ω ∧ ∃ k, y = x + torusUnit k ∨ x = y + torusUnit k) b b' ∧
         ∃ i, 4 * m ≤ (b' i - b i).valMinAbs.natAbs} ≤ 750 * (104976 * v) ^ m := by
   classical
   refine (eventWeight_mono H.nonneg fun ω hω ↦ ?_).trans (H.near_le hv hw b m)
@@ -739,7 +739,8 @@ theorem IsTwoPhase.chain_in_sea_le {K : ℕ} (hKL : 2 * K ≤ L) (b : TorusSite 
   obtain ⟨h5, h6⟩ := potential_spec hγ ((Nat.mul_le_mul_left 2 (h1 γ hγ)).trans hKL)
   -- the potential is constant along the chain
   have h7 : potential γ b' = potential γ b := by
-    have h8 : ∀ x k, x ∉ A ω → x + dir k ∉ A ω → potential γ (x + dir k) = potential γ x :=
+    have h8 : ∀ x k, x ∉ A ω → x + torusUnit k ∉ A ω →
+        potential γ (x + torusUnit k) = potential γ x :=
       fun x k hx hx' ↦ by
         have h9 := congrFun h5 (x, k)
         have h10 : fieldOf γ (x, k) = 0 := ite_eq_right fun h ↦
@@ -771,7 +772,7 @@ theorem IsTwoPhase.chain_in_sea_le {K : ℕ} (hKL : 2 * K ≤ L) (b : TorusSite 
 `4 m > L / 2` there is no cell `b'` as in the statement. -/
 theorem IsTwoPhase.chain_le {K : ℕ} (hK : 1 ≤ K) (hKL : 2 * K ≤ L) (b : TorusSite 3 L) (m : ℕ) :
     eventWeight ρ {ω | b ∉ A ω ∧ ∃ b', Relation.ReflTransGen
-      (fun x y ↦ x ∉ A ω ∧ y ∉ A ω ∧ ∃ k, y = x + dir k ∨ x = y + dir k) b b' ∧
+      (fun x y ↦ x ∉ A ω ∧ y ∉ A ω ∧ ∃ k, y = x + torusUnit k ∨ x = y + torusUnit k) b b' ∧
         ∃ i, 4 * m ≤ (b' i - b i).valMinAbs.natAbs} ≤
       eventWeight ρ {ω | 3 * L ^ 3 ≤ 4 * Set.ncard (B ω)} + ((1 / 4) ^ L ^ 3 +
         6 * L ^ 3 * (13122 * v) ^ (K + 1) + Real.exp (-(L ^ 3 / (4000 * K ^ 3)))) +
@@ -779,7 +780,7 @@ theorem IsTwoPhase.chain_le {K : ℕ} (hK : 1 ≤ K) (hKL : 2 * K ≤ L) (b : To
   classical
   refine le_trans (eventWeight_mono H.nonneg (T := {ω | ¬ IsSea K (A ω)} ∪ {ω | IsSea K (A ω) ∧
     b ∉ A ω ∧ ∃ b', Relation.ReflTransGen
-      (fun x y ↦ x ∉ A ω ∧ y ∉ A ω ∧ ∃ k, y = x + dir k ∨ x = y + dir k) b b' ∧
+      (fun x y ↦ x ∉ A ω ∧ y ∉ A ω ∧ ∃ k, y = x + torusUnit k ∨ x = y + torusUnit k) b b' ∧
         ∃ i, 4 * m ≤ (b' i - b i).valMinAbs.natAbs}) fun ω hω ↦ ?_)
     ((eventWeight_union_le H.nonneg _ _).trans
       (add_le_add (H.not_sea_le hv hw hK hKL) (H.chain_in_sea_le hv hw hKL b m)))
@@ -791,13 +792,13 @@ omit H hv hw in
 theorem exists_enclosing {X : Set (TorusSite 3 L)} {b : TorusSite 3 L} (hb : b ∈ X) {n : ℕ}
     (hL : 31 * (2 * n + 1) ^ 3 ≤ L)
     (h : ∀ b', Relation.ReflTransGen
-      (fun x y ↦ x ∈ X ∧ y ∈ X ∧ ∃ k, y = x + dir k ∨ x = y + dir k) b b' →
+      (fun x y ↦ x ∈ X ∧ y ∈ X ∧ ∃ k, y = x + torusUnit k ∨ x = y + torusUnit k) b b' →
         ∀ i, (b' i - b i).valMinAbs.natAbs ≤ n) :
     ∃ γ, IsConnectedSet γ ∧ γ ⊆ boundary X ∧ 1 ≤ #γ ∧
       ∃ a ∈ γ, ∀ i, (a.1 i - b i).valMinAbs.natAbs ≤ 2 * #γ := by
   classical
   set C : Set (TorusSite 3 L) := {b' | Relation.ReflTransGen
-    (fun x y ↦ x ∈ X ∧ y ∈ X ∧ ∃ k, y = x + dir k ∨ x = y + dir k) b b'} with hC
+    (fun x y ↦ x ∈ X ∧ y ∈ X ∧ ∃ k, y = x + torusUnit k ∨ x = y + torusUnit k) b b'} with hC
   set N := (2 * n + 1) ^ 3 with hN
   have hN1 : 1 ≤ N := Nat.one_le_pow _ _ (by omega)
   have hCX : C ⊆ X := fun x hx ↦ by
@@ -813,14 +814,15 @@ theorem exists_enclosing {X : Set (TorusSite 3 L)} {b : TorusSite 3 L} (hb : b �
   -- the number of the faces
   have hbN : #(boundary C) ≤ 6 * N := by
     set D : Finset (TorusSite 3 L) := C.toFinset with hD
-    have h1 : boundary C ⊆ D ×ˢ univ ∪ (D ×ˢ univ).image fun e : Face L ↦ (e.1 - dir e.2, e.2) :=
+    have h1 : boundary C ⊆ D ×ˢ univ ∪ (D ×ˢ univ).image fun e : Face L ↦
+        (e.1 - torusUnit e.2, e.2) :=
       fun e he ↦ by
         by_cases h2 : e.1 ∈ C
         · exact mem_union_left _ (mem_product.2 ⟨Set.mem_toFinset.2 h2, mem_univ _⟩)
-        · have h3 : e.1 + dir e.2 ∈ C := by
+        · have h3 : e.1 + torusUnit e.2 ∈ C := by
             by_contra h3
             exact mem_boundary.1 he (iff_of_false h2 h3)
-          exact mem_union_right _ (mem_image.2 ⟨(e.1 + dir e.2, e.2),
+          exact mem_union_right _ (mem_image.2 ⟨(e.1 + torusUnit e.2, e.2),
             mem_product.2 ⟨Set.mem_toFinset.2 h3, mem_univ _⟩, by simp⟩)
     have h2 : #D ≤ N := by rwa [Set.ncard_eq_toFinset_card'] at hCN
     have h3 : #(D ×ˢ (univ : Finset (Fin 3))) ≤ 3 * N := by
@@ -887,7 +889,7 @@ cells, up to a small probability. -/
 theorem IsTwoPhase.not_joined_le {K : ℕ} (hK : 1 ≤ K) (hKL : 2 * K ≤ L) (b : TorusSite 3 L) {n : ℕ}
     (hL : 31 * (2 * n + 1) ^ 3 ≤ L) :
     eventWeight ρ {ω | ¬ (b ∈ A ω ∧ ∃ b', Relation.ReflTransGen
-      (fun x y ↦ x ∈ A ω ∧ y ∈ A ω ∧ ∃ k, y = x + dir k ∨ x = y + dir k) b b' ∧
+      (fun x y ↦ x ∈ A ω ∧ y ∈ A ω ∧ ∃ k, y = x + torusUnit k ∨ x = y + torusUnit k) b b' ∧
         ∃ i, n < (b' i - b i).valMinAbs.natAbs)} ≤
       eventWeight ρ {ω | 3 * L ^ 3 ≤ 4 * Set.ncard (B ω)} + ((1 / 4) ^ L ^ 3 +
         6 * L ^ 3 * (13122 * v) ^ (K + 1) + Real.exp (-(L ^ 3 / (4000 * K ^ 3)))) +

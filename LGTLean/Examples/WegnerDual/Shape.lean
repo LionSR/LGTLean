@@ -21,10 +21,12 @@ open Finset
 
 namespace LGT.WegnerDual
 
+open CubicCells (TorusLink TorusVertex)
+
 variable {L : Fin 3 → ℕ} [∀ i, NeZero (L i)] {N : ℕ} [NeZero N]
 
 omit [∀ i, NeZero (L i)] in
-lemma u_eq_zero {i : Fin 3} (h : L i = 1) : (u i : CubicCells.TorusVertex L) = 0 := by
+lemma u_eq_zero {i : Fin 3} (h : L i = 1) : (u i : TorusVertex L) = 0 := by
   funext j
   by_cases hj : j = i
   · subst hj
@@ -34,17 +36,17 @@ lemma u_eq_zero {i : Fin 3} (h : L i = 1) : (u i : CubicCells.TorusVertex L) = 0
 
 omit [∀ i, NeZero (L i)] [NeZero N] in
 /-- If both extents are `1`, the boundary of the plaquette is zero. -/
-lemma bd_eq_zero {i j : Fin 3} (hi : L i = 1) (hj : L j = 1) (r : CubicCells.TorusVertex L)
+lemma bd_eq_zero {i j : Fin 3} (hi : L i = 1) (hj : L j = 1) (r : TorusVertex L)
     (a : ZMod N) :
     bd i j r a = 0 := by
   rw [bd, u_eq_zero hi, u_eq_zero hj, add_zero]; abel
 
 /-- The fluxes along the direction `k` only. -/
-def Pure (k : Fin 3) (σ : Link L → ZMod N) : Prop := ∀ v i, i ≠ k → σ (v, i) = 0
+def Pure (k : Fin 3) (σ : TorusLink L → ZMod N) : Prop := ∀ v i, i ≠ k → σ (v, i) = 0
 
 omit [∀ i, NeZero (L i)] [NeZero N] in
 /-- Moves do not change a flux in the direction `k` only, if the other extents are `1`. -/
-lemma Step.pure_iff {k : Fin 3} (hk : ∀ i, i ≠ k → L i = 1) {σ τ : Link L → ZMod N}
+lemma Step.pure_iff {k : Fin 3} (hk : ∀ i, i ≠ k → L i = 1) {σ τ : TorusLink L → ZMod N}
     (h : Step σ τ) : Pure k σ ↔ Pure k τ := by
   obtain ⟨μ, ν, r, a, l, hμν, hp, hσ, rfl⟩ := h
   have hl : bd μ ν r a l = 0 := bd_third hp.1 hp.2.1 r l.1 a
@@ -64,19 +66,19 @@ lemma le_finrank_groundSpace {i j k : Fin 3} (hij : i ≠ j) (hik : i ≠ k) (hj
   have hone (l : Fin 3) (hl : l ≠ k) : L l = 1 := by
     rcases eq_or_eq hij hik hjk l with rfl | rfl | rfl
     exacts [hi, hj, absurd rfl hl]
-  have hex (w : Fin 3 → ZMod N) : ∃ σ : Link L → ZMod N, σ ∈ cycles L (ZMod N) ∧ ¬Pure k σ ∧
+  have hex (w : Fin 3 → ZMod N) : ∃ σ : TorusLink L → ZMod N, σ ∈ cycles L (ZMod N) ∧ ¬Pure k σ ∧
       ∀ i, winding i σ = w i := by
-    by_cases hw : Pure k (axes w : Link L → ZMod N)
+    by_cases hw : Pure k (axes w : TorusLink L → ZMod N)
     · refine ⟨axes w + bd k i 0 1, add_mem (axes_mem_cycles w) (bd_mem_cycles hik.symm _ _),
         fun h ↦ ?_, fun l ↦ by rw [winding_add, winding_axes, winding_bd hik.symm, add_zero]⟩
       have h1 := h 0 i hik
       rw [Pi.add_apply, hw 0 i hik, zero_add, bd_right hik.symm, zero_add] at h1
-      have h2 : (0 : CubicCells.TorusVertex L) ≠ u k := fun h' ↦
+      have h2 : (0 : TorusVertex L) ≠ u k := fun h' ↦
           add_u_ne hk 0 (by rw [zero_add, ← h'])
       simp [h2] at h1
     · exact ⟨axes w, axes_mem_cycles w, hw, winding_axes w⟩
   choose rep hrc hrp hrw using hex
-  let axis : ZMod N → Link L → ZMod N := fun c ↦ axes (Pi.single k c)
+  let axis : ZMod N → TorusLink L → ZMod N := fun c ↦ axes (Pi.single k c)
   have haxis (c : ZMod N) : Pure k (axis c) := fun v l hl ↦ by
     simp [axis, axes, Pi.single_eq_of_ne hl]
   let T : groundSpace L N →ₗ[ℂ] ((Fin 3 → ZMod N) ⊕ ZMod N → ℂ) :=
@@ -108,7 +110,7 @@ lemma le_finrank_groundSpace {i j k : Fin 3} (hij : i ≠ j) (hik : i ≠ k) (hj
 
 lemma finrank_groundSpace_one (h : ∀ i, L i = 1) :
     Module.finrank ℂ (groundSpace L N) = N ^ 3 := by
-  have hbd (μ ν : Fin 3) (r : CubicCells.TorusVertex L) (a : ZMod N) : bd μ ν r a = 0 :=
+  have hbd (μ ν : Fin 3) (r : TorusVertex L) (a : ZMod N) : bd μ ν r a = 0 :=
       bd_eq_zero (h μ) (h ν) r a
   have htop : groundSpace L N = ⊤ := by
     refine eq_top_iff.2 fun ψ _ ↦ ⟨mem_physical.2 fun σ hσ ↦ absurd (sum_mem_cycles fun v ↦ ?_) hσ,
@@ -116,7 +118,7 @@ lemma finrank_groundSpace_one (h : ∀ i, L i = 1) :
     · exact sum_eq_zero fun i _ ↦ by rw [u_eq_zero (h i), sub_zero, sub_self]
     · rintro σ _ ⟨μ, ν, r, a, l, -, -, -, rfl⟩
       rw [hbd, add_zero]
-  have hsite : Fintype.card (CubicCells.TorusVertex L) = 1 := by
+  have hsite : Fintype.card (TorusVertex L) = 1 := by
     rw [Fintype.card_pi]; simp [h]
   rw [htop, finrank_top, Module.finrank_fintype_fun_eq_card, Fintype.card_fun, ZMod.card,
     Fintype.card_prod, hsite, Fintype.card_fin, one_mul]

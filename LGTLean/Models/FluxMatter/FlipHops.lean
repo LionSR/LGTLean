@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Models.FluxMatter.StrongCoupling
+import LGTLean.Net.Elementary
 import LGTLean.Net.SchriefferWolff.VacuumConfigurations
 
 /-!
@@ -67,31 +68,18 @@ private theorem norm_add_apply_sq {κ' M : Type*} [AddCommGroup M] [Module ℂ M
 
 /-! ### Flips of the occupations and shifts of the fluxes -/
 
-/-- The occupation with the vertex `v` flipped. -/
-def flipOcc (v : V) (occ : V → Bool) : V → Bool := Function.update occ v (!occ v)
-
-omit [Finite V] in
-theorem flipOcc_apply_of_ne {v w : V} (h : w ≠ v) (occ : V → Bool) : flipOcc v occ w = occ w :=
-  Function.update_of_ne h _ _
-
-omit [Finite V] in
-theorem flipOcc_flipOcc_comm {v w : V} (h : v ≠ w) (occ : V → Bool) :
-    flipOcc v (flipOcc w occ) = flipOcc w (flipOcc v occ) := by
-  rw [flipOcc, flipOcc_apply_of_ne h, flipOcc, flipOcc, flipOcc_apply_of_ne h.symm, flipOcc,
-    Function.update_comm h.symm]
-
 /-- **The signs of the flips** `F_v |n⟩ = η_v(n) |n + v⟩`: unimodular, with `F_v` self-adjoint,
 and `F_v F_w = κ F_w F_v` for `v ≠ w`, where `κ² = 1`. -/
 structure IsFlipSign (η : V → (V → Bool) → ℂ) (κ : ℂ) : Prop where
   /-- The signs are unimodular. -/
   norm_eq v occ : ‖η v occ‖ = 1
   /-- The flips are self-adjoint. -/
-  flip_self v occ : η v (flipOcc v occ) = star (η v occ)
+  flip_self v occ : η v (flipAt v occ) = star (η v occ)
   /-- The factor of an exchange is a sign. -/
   mul_self : κ * κ = 1
   /-- The exchange of two flips. -/
   exchange {v w} (h : v ≠ w) occ :
-    η v (flipOcc w occ) * η w occ = κ * (η w (flipOcc v occ) * η v occ)
+    η v (flipAt w occ) * η w occ = κ * (η w (flipAt v occ) * η v occ)
 
 /-- The shift of the fluxes by `w`. -/
 def fluxShift (w : E → F) : Module.End ℂ (StateSpace ℂ F V E) :=
@@ -99,7 +87,7 @@ def fluxShift (w : E → F) : Module.End ℂ (StateSpace ℂ F V E) :=
 
 /-- The flip of the occupation of a vertex with the sign `η`. -/
 def flip (η : V → (V → Bool) → ℂ) (v : V) : Module.End ℂ (StateSpace ℂ F V E) :=
-  (configBasis F V E).constr ℂ fun q ↦ η v q.1 • configBasis F V E (flipOcc v q.1, q.2)
+  (configBasis F V E).constr ℂ fun q ↦ η v q.1 • configBasis F V E (flipAt v q.1, q.2)
 
 /-- The projection onto the states with `y` occupied and `x` empty. -/
 def hopProj (x y : V) : Module.End ℂ (StateSpace ℂ F V E) :=
@@ -114,7 +102,7 @@ theorem fluxShift_basis (w : E → F) (q : Config F V E) :
 
 omit [AddCommGroup F] in
 theorem flip_basis (v : V) (q : Config F V E) :
-    flip η v (configBasis F V E q) = η v q.1 • configBasis F V E (flipOcc v q.1, q.2) :=
+    flip η v (configBasis F V E q) = η v q.1 • configBasis F V E (flipAt v q.1, q.2) :=
   (configBasis F V E).constr_basis ℂ _ q
 
 omit [AddCommGroup F] [DecidableEq V] in
@@ -149,14 +137,14 @@ theorem commute_flip_hopProj {v x y : V} (hx : x ≠ v) (hy : y ≠ v) :
     Commute (flip (F := F) (E := E) η v) (hopProj x y) :=
   (configBasis F V E).ext fun q ↦ by
     simp only [mul_apply_eq_comp, hopProj_basis, flip_basis, map_smul, smul_smul, hopAmp,
-      flipOcc_apply_of_ne hx, flipOcc_apply_of_ne hy, mul_comm]
+      flipAt_ne hx, flipAt_ne hy, mul_comm]
 
 omit [AddCommGroup F] in
 theorem flip_mul_flip (hη : IsFlipSign η κ) {v w : V} (h : v ≠ w) :
     flip (F := F) (E := E) η v * flip η w = κ • (flip η w * flip η v) :=
   (configBasis F V E).ext fun q ↦ by
     simp only [mul_apply_eq_comp, LinearMap.smul_apply, flip_basis, map_smul, smul_smul]
-    rw [mul_comm (η w q.1), hη.exchange h, flipOcc_flipOcc_comm h, mul_comm (η v q.1)]
+    rw [mul_comm (η w q.1), hη.exchange h, flipAt_comm v w, mul_comm (η v q.1)]
 
 omit [AddCommGroup F] in
 /-- A pair of flips commutes with a third one. -/
@@ -190,28 +178,28 @@ theorem commute_hop (hη : IsFlipSign η κ) {x y x' y' : V} (hxx : x ≠ x') (h
 
 theorem hop_basis (x y : V) (w : E → F) (q : Config F V E) :
     hop η x y w (configBasis F V E q) =
-      (hopAmp ℂ x y q.1 * (η x (flipOcc y q.1) * η y q.1)) •
-        configBasis F V E (flipOcc x (flipOcc y q.1), q.2 + w) := by
+      (hopAmp ℂ x y q.1 * (η x (flipAt y q.1) * η y q.1)) •
+        configBasis F V E (flipAt x (flipAt y q.1), q.2 + w) := by
   simp only [hop, mul_apply_eq_comp, fluxShift_basis, hopProj_basis, flip_basis, map_smul,
     smul_smul]
   congr 1
   ring
 
 omit [Finite V] in
-theorem flipOcc_flipOcc_eq_hopCfg {x y : V} (hxy : x ≠ y) {occ : V → Bool}
-    (h : hopAmp ℂ x y occ ≠ 0) : flipOcc x (flipOcc y occ) = hopCfg x y occ := by
+theorem flipAt_flipAt_eq_hopCfg {x y : V} (hxy : x ≠ y) {occ : V → Bool}
+    (h : hopAmp ℂ x y occ ≠ 0) : flipAt x (flipAt y occ) = hopCfg x y occ := by
   obtain ⟨hy, hx⟩ := hopAmp_ne_zero h
-  rw [flipOcc, flipOcc_apply_of_ne hxy, flipOcc, hy, hx]
+  rw [flipAt, flipAt_ne hxy, flipAt, hy, hx]
   rfl
 
 /-- A hop on the basis, with the occupation of the hop. -/
 theorem hop_basis_hopCfg {x y : V} (hxy : x ≠ y) (w : E → F) (q : Config F V E) :
-    hop η x y w (configBasis F V E q) = (η x (flipOcc y q.1) * η y q.1 * hopAmp ℂ x y q.1) •
+    hop η x y w (configBasis F V E q) = (η x (flipAt y q.1) * η y q.1 * hopAmp ℂ x y q.1) •
       configBasis F V E (hopCfg x y q.1, q.2 + w) := by
   rw [hop_basis, mul_comm (hopAmp ℂ x y q.1)]
   by_cases h : hopAmp ℂ x y q.1 = 0
   · rw [h, mul_zero, zero_smul, zero_smul]
-  · rw [flipOcc_flipOcc_eq_hopCfg hxy h]
+  · rw [flipAt_flipAt_eq_hopCfg hxy h]
 
 /-! ### The operators outside a region -/
 
@@ -235,20 +223,16 @@ theorem isL2Bounded_fluxShift (w : E → F) :
       obtain ⟨h1, h2⟩ := Prod.ext_iff.mp h
       exact Prod.ext h1 (add_right_cancel h2)) zero_le_one (by simp)
 
-omit [Finite V] in
-theorem flipOcc_flipOcc_self (v : V) (occ : V → Bool) : flipOcc v (flipOcc v occ) = occ := by
-  simp [flipOcc]
-
 omit [AddCommGroup F] in
 theorem isL2Bounded_flip (hη : IsFlipSign η κ) (v : V) :
     IsL2Bounded (configBasis F V E) (flip η v) 1 :=
   isL2Bounded_of_basis (a := fun q : Config F V E ↦ η v q.1)
-    (σ := fun q ↦ (flipOcc v q.1, q.2)) (fun q ↦ by rw [flip_basis])
+    (σ := fun q ↦ (flipAt v q.1, q.2)) (fun q ↦ by rw [flip_basis])
     (fun q _ q' _ h ↦ by
       obtain ⟨h1, h2⟩ := Prod.ext_iff.mp h
       refine Prod.ext ?_ h2
-      have h3 := congrArg (flipOcc v) h1
-      rwa [flipOcc_flipOcc_self, flipOcc_flipOcc_self] at h3)
+      have h3 := congrArg (flipAt v) h1
+      rwa [flipAt_flipAt, flipAt_flipAt] at h3)
     zero_le_one fun q ↦ (hη.norm_eq v q.1).le
 
 /-- **The shifts and flips outside a region** create from the vacuum all configurations without
@@ -274,14 +258,14 @@ theorem isOutside_outsideOps (hη : IsFlipSign η κ) (o : V → Bool) :
       · rfl
       · simp only [excited, Sum.elim_inr, Pi.add_apply, hw e hl, add_zero]
     · rw [flip_basis, map_smul, Module.Basis.repr_self] at hj
-      have h1 : j = (flipOcc v q.1, q.2) := by
+      have h1 : j = (flipAt v q.1, q.2) := by
         by_contra h
         refine hj ?_
         rw [Finsupp.smul_apply, Finsupp.single_eq_of_ne h, smul_zero]
       subst h1
       rcases l with v' | e
       · have h2 : v' ≠ v := fun h ↦ hv (h ▸ hl)
-        simp only [excited, Sum.elim_inl, flipOcc_apply_of_ne h2]
+        simp only [excited, Sum.elim_inl, flipAt_ne h2]
       · rfl
   mem_span Z q hq := by
     have := Fintype.ofFinite V
@@ -304,8 +288,8 @@ theorem isOutside_outsideOps (hη : IsFlipSign η κ) (o : V → Bool) :
         refine Prod.ext (funext fun v' ↦ ?_) rfl
         by_cases h : v' = v
         · subst h
-          simp [flipOcc, hv]
-        · simp [flipOcc, h]
+          simp [flipAt, hv]
+        · simp [flipAt, h]
     obtain ⟨A, hA, a, ha, hAa⟩ := h1 (univ.filter fun v ↦ q.1 v ≠ o v) fun v hv h ↦
       hq _ h (mem_filter.mp hv).2
     have h2 : configBasis F V E q = a⁻¹ •
@@ -437,21 +421,21 @@ private theorem add_single_eq_update (l : E → F) (e : E) (w : F) :
 /-- The two hops of a link are adjoint. -/
 theorem isAdjointPair_flipHops (hη : IsFlipSign η κ) (e : E) (he : Λ.src e ≠ Λ.dst e) :
     IsAdjointPair (configBasis F V E) ((flipHops u Λ η).1 e) ((flipHops u Λ η).2 e)
-      (fun q ↦ η (Λ.src e) (flipOcc (Λ.dst e) q.1) * η (Λ.dst e) q.1 *
+      (fun q ↦ η (Λ.src e) (flipAt (Λ.dst e) q.1) * η (Λ.dst e) q.1 *
         hopAmp ℂ (Λ.src e) (Λ.dst e) q.1)
-      (fun q ↦ η (Λ.dst e) (flipOcc (Λ.src e) q.1) * η (Λ.src e) q.1 *
+      (fun q ↦ η (Λ.dst e) (flipAt (Λ.src e) q.1) * η (Λ.src e) q.1 *
         hopAmp ℂ (Λ.dst e) (Λ.src e) q.1)
       (fun q ↦ (hopCfg (Λ.src e) (Λ.dst e) q.1, Function.update q.2 e (q.2 e + u)))
       (fun q ↦ (hopCfg (Λ.dst e) (Λ.src e) q.1, Function.update q.2 e (q.2 e - u))) := by
   have key : ∀ {x y : V}, x ≠ y → ∀ occ, hopAmp ℂ x y occ ≠ 0 →
-      η y (flipOcc x (hopCfg x y occ)) * η x (hopCfg x y occ) =
-        star (η x (flipOcc y occ) * η y occ) := fun hxy occ h ↦ by
-    rw [← flipOcc_flipOcc_eq_hopCfg hxy h, flipOcc_flipOcc_self, hη.flip_self, hη.flip_self,
+      η y (flipAt x (hopCfg x y occ)) * η x (hopCfg x y occ) =
+        star (η x (flipAt y occ) * η y occ) := fun hxy occ h ↦ by
+    rw [← flipAt_flipAt_eq_hopCfg hxy h, flipAt_flipAt, hη.flip_self, hη.flip_self,
       star_mul']
     ring
   refine isAdjointPair_hopping u Λ e he
-    (ε := fun occ ↦ η (Λ.src e) (flipOcc (Λ.dst e) occ) * η (Λ.dst e) occ)
-    (ε' := fun occ ↦ η (Λ.dst e) (flipOcc (Λ.src e) occ) * η (Λ.src e) occ)
+    (ε := fun occ ↦ η (Λ.src e) (flipAt (Λ.dst e) occ) * η (Λ.dst e) occ)
+    (ε' := fun occ ↦ η (Λ.dst e) (flipAt (Λ.src e) occ) * η (Λ.src e) occ)
     (fun occ l ↦ ?_) (fun occ l ↦ ?_) (key he) (key he.symm)
   · have h := hop_basis_hopCfg (η := η) he (Pi.single e u) ((occ, l) : Config F V E)
     rw [configBasis_apply, configBasis_apply] at h
@@ -788,8 +772,8 @@ theorem abs_lowestEnergy_flipTerms_sub_le [Fintype P] (hη : IsFlipSign η κ) (
         secondOrderEnergyOf u Λ plaq β f m t| ≤
       8 * (k * J / ε) ^ 2 * (∑ e, ‖t e‖ + 2 * ∑ p, ‖β p‖) := by
   have hD := isDiagonalAddTerms_flowTerms χ u hc Λ s plaq β f m t
-    (ε := fun e occ ↦ η (Λ.src e) (flipOcc (Λ.dst e) occ) * η (Λ.dst e) occ)
-    (ε' := fun e occ ↦ η (Λ.dst e) (flipOcc (Λ.src e) occ) * η (Λ.src e) occ)
+    (ε := fun e occ ↦ η (Λ.src e) (flipAt (Λ.dst e) occ) * η (Λ.dst e) occ)
+    (ε' := fun e occ ↦ η (Λ.dst e) (flipAt (Λ.src e) occ) * η (Λ.src e) occ)
     (fun e ↦ isAdjointPair_flipHops u Λ hη e (hloop e)) fun e occ ↦ by
       rw [norm_mul, hη.norm_eq, hη.norm_eq, mul_one]
   have hm0 : ∀ v, m v ≠ 0 := fun v h ↦ by

@@ -38,7 +38,7 @@ private def colorEquiv (L N : ℕ) : Colors L N ≃ (Plaquette 3 L → Fin 4 →
     (Equiv.curry _ _ _))
 
 private def endColors (c : Colors L N) (e : Link 3 L) (t : Bool) : Fin 4 → Fin N :=
-  c (if t then e.1 + step e.2 else e.1) ∘ cornerSlot (e.2, t)
+  c (if t then e.1 + torusUnit e.2 else e.1) ∘ cornerSlot (e.2, t)
 
 private theorem color_address (c : Colors L N) (e : Link 3 L) (i : Fin 4) (t : Bool) :
     colorEquiv L N c (address e i).1 ((if t then colCorner else rowCorner) (address e i).2) =
@@ -119,18 +119,19 @@ private theorem integrate_links (hN : 2 ≤ N) (h : Region L) :
 
 /-- The labels of the six half-links at a site. -/
 def localLabels (s : Link 3 L → Bool) (v : TorusSite 3 L) (a : Arm) : Bool :=
-  s (if a.2 then v - step a.1 else v, a.1)
+  s (if a.2 then v - torusUnit a.1 else v, a.1)
 
 /-- Reassign the column ends to their sites. -/
 @[to_additive]
 theorem prod_ends {M : Type*} [CommMonoid M] (F : TorusSite 3 L → Arm → M) :
-    (∏ e : Link 3 L, F e.1 (e.2, false) * F (e.1 + step e.2) (e.2, true)) =
+    (∏ e : Link 3 L, F e.1 (e.2, false) * F (e.1 + torusUnit e.2) (e.2, true)) =
       ∏ v, ∏ a, F v a := by
   simp only [Fintype.prod_prod_type, Fintype.prod_bool, prod_mul_distrib]
   rw [mul_comm]
   congr 1
   rw [prod_comm, prod_comm (f := fun v a ↦ F v (a, true))]
-  exact prod_congr rfl fun a _ ↦ Equiv.prod_comp (Equiv.addRight (step a)) (fun v ↦ F v (a, true))
+  exact prod_congr rfl fun a _ ↦
+    Equiv.prod_comp (Equiv.addRight (torusUnit a)) (fun v ↦ F v (a, true))
 
 private theorem sum_endTensors (h : Region L) (s : Link 3 L → Bool) :
     (∑ c : Colors L N, ∏ e, endTensor (pattern (ringColors h e)) (s e) (endColors c e false) *

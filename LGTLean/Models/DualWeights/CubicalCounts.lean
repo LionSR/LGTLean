@@ -123,7 +123,7 @@ theorem sum_patterns (h : Region L) (f : Pattern → ℕ) :
     ∑ v, ∑ a, f (pattern (sectors (atSite h v) a)) = 2 * ∑ e, f (pattern (ringColors h e)) := by
   rw [← sum_ends]
   have hcol (e : Link 3 L) :
-      sectors (atSite h (e.1 + step e.2)) (e.2, true) = ringColors h e := by
+      sectors (atSite h (e.1 + torusUnit e.2)) (e.2, true) = ringColors h e := by
     rw [← ringColors_column, add_sub_cancel_right]
   simp only [hcol, show ∀ e : Link 3 L, sectors (atSite h e.1) (e.2, false) = ringColors h e
     from fun _ ↦ rfl, sum_add_distrib, two_mul]
@@ -149,8 +149,9 @@ theorem singularLinks_le (h : Region L) : singularLinks h ≤ area h := by
 theorem sum_localCount (h : Region L) :
     ∑ v, localCount (atSite h v) = 8 * cubeCount h := by
   let offset : Fin 8 → TorusSite 3 L :=
-    ![0, step 0, step 1, step 0 + step 1, step 2, step 0 + step 2, step 1 + step 2,
-      step 0 + (step 1 + step 2)]
+    ![0, torusUnit 0, torusUnit 1, torusUnit 0 + torusUnit 1, torusUnit 2,
+      torusUnit 0 + torusUnit 2, torusUnit 1 + torusUnit 2,
+      torusUnit 0 + (torusUnit 1 + torusUnit 2)]
   have hx (v : TorusSite 3 L) (i : Fin 8) : atSite h v i = h (v - offset i) := by
     fin_cases i <;> simp [atSite, offset, sub_sub, add_assoc]
   have hs (i : Fin 8) : ∑ v, (h (v - offset i)).toNat = cubeCount h :=

@@ -30,17 +30,14 @@ def axes : Fin 3 ≃ {p : Fin 3 × Fin 3 // p.1 < p.2} where
   left_inv := by decide +kernel
   right_inv := by decide +kernel
 
-/-- Positive unit step in a coordinate direction. -/
-def step (a : Fin 3) : TorusSite 3 L := Pi.single a 1
-
 /-- The plaquettes on the interface of the two colors. -/
 def active (h : Region L) (p : Plaquette 3 L) : Bool :=
-  h p.1 != h (p.1 - step (axes.symm p.2))
+  h p.1 != h (p.1 - torusUnit (axes.symm p.2))
 
 /-- With increasing plaquette axes the positive normal points backwards only for
 the `(0,2)` plane. -/
 def outward (h : Region L) (p : Plaquette 3 L) : Bool :=
-  if axes.symm p.2 = 1 then h p.1 else h (p.1 - step (axes.symm p.2))
+  if axes.symm p.2 = 1 then h p.1 else h (p.1 - torusUnit (axes.symm p.2))
 
 /-- The occupation function of the oriented interface. -/
 def boundary (h : Region L) (b : Bool) (p : Plaquette 3 L) : ℕ :=
@@ -48,28 +45,28 @@ def boundary (h : Region L) (b : Bool) (p : Plaquette 3 L) : ℕ :=
 
 /-- The color at each of the eight incident cubes. -/
 def atSite (h : Region L) (v : TorusSite 3 L) : Star :=
-  ![h v, h (v - step 0), h (v - step 1), h (v - step 0 - step 1),
-    h (v - step 2), h (v - step 0 - step 2), h (v - step 1 - step 2),
-    h (v - step 0 - step 1 - step 2)]
+  ![h v, h (v - torusUnit 0), h (v - torusUnit 1), h (v - torusUnit 0 - torusUnit 1),
+    h (v - torusUnit 2), h (v - torusUnit 0 - torusUnit 2), h (v - torusUnit 1 - torusUnit 2),
+    h (v - torusUnit 0 - torusUnit 1 - torusUnit 2)]
 
 /-- Cube colors around a link in transverse cyclic order. -/
 def ringColors (h : Region L) (e : Link 3 L) : Fin 4 → Bool :=
   sectors (atSite h e.1) (e.2, false)
 
 theorem ringColors_column (h : Region L) (v : TorusSite 3 L) (a : Fin 3) :
-    ringColors h (v - step a, a) = sectors (atSite h v) (a, true) := by
+    ringColors h (v - torusUnit a, a) = sectors (atSite h v) (a, true) := by
   funext i
   fin_cases a <;> fin_cases i <;>
     simp [ringColors, sectors, atSite] <;> congr 1 <;> abel
 
 /-- Site of the link relative to the base of its plaquette. -/
 def sideOffset (j : Slot) : TorusSite 3 L :=
-  ![0, step (axes j.1).val.1, step (axes j.1).val.2, 0] j.2
+  ![0, torusUnit (axes j.1).val.1, torusUnit (axes j.1).val.2, 0] j.2
 
 /-- Site of the corner relative to the base of its plaquette. -/
 def cornerOffset (j : Slot) : TorusSite 3 L :=
-  let u : TorusSite 3 L := step (axes j.1).val.1
-  let v : TorusSite 3 L := step (axes j.1).val.2
+  let u : TorusSite 3 L := torusUnit (axes j.1).val.1
+  let v : TorusSite 3 L := torusUnit (axes j.1).val.2
   ![0, u, u + v, v] j.2
 
 def slotEquiv : Slot ≃ Slot where
@@ -103,7 +100,7 @@ theorem side_address (e : Link 3 L) (i : Fin 4) :
     side (address e i).1 (address e i).2 = e := by
   obtain ⟨v, a⟩ := e
   fin_cases a <;> fin_cases i <;>
-    simp [address, sideSlot, sideOffset, axes, side, step]
+    simp [address, sideSlot, sideOffset, axes, side, torusUnit]
 
 /-- The site and local slot of a plaquette corner. -/
 def corner (p : Plaquette 3 L) (k : Fin 4) : TorusSite 3 L × Slot :=
@@ -118,7 +115,7 @@ def cornerEquiv (L : ℕ) : (Plaquette 3 L × Fin 4) ≃ (TorusSite 3 L × Slot)
 
 theorem corner_address (e : Link 3 L) (i : Fin 4) (t : Bool) :
     corner (address e i).1 ((if t then colCorner else rowCorner) (address e i).2) =
-      (if t then e.1 + step e.2 else e.1, cornerSlot (e.2, t) i) := by
+      (if t then e.1 + torusUnit e.2 else e.1, cornerSlot (e.2, t) i) := by
   obtain ⟨v, a⟩ := e
   simp only [corner, address, Equiv.symm_apply_apply, cornerSlot]
   refine Prod.ext ?_ rfl
@@ -135,9 +132,9 @@ theorem address_orientation (h : Region L) (e : Link 3 L) (i : Fin 4) :
     active h p = (r i != r (i - 1)) ∧
     (active h p → isForward (outward h p) k = (r i == (e.2 == 1))) := by
   obtain ⟨v, a⟩ := e
-  have h10 : v - step 1 - step 0 = v - step 0 - step 1 := by abel
-  have h20 : v - step 2 - step 0 = v - step 0 - step 2 := by abel
-  have h21 : v - step 2 - step 1 = v - step 1 - step 2 := by abel
+  have h10 : v - torusUnit 1 - torusUnit 0 = v - torusUnit 0 - torusUnit 1 := by abel
+  have h20 : v - torusUnit 2 - torusUnit 0 = v - torusUnit 0 - torusUnit 2 := by abel
+  have h21 : v - torusUnit 2 - torusUnit 1 = v - torusUnit 1 - torusUnit 2 := by abel
   have hflip : ∀ b c : Bool, (b != c) = (c != b) := by decide
   have hneq : ∀ b c : Bool, ((¬b = c) → c = !b) ↔ True := by decide
   have hneq' : ∀ b c : Bool, ((¬b = c) → b = !c) ↔ True := by decide

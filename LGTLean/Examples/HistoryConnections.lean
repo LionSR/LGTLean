@@ -199,7 +199,7 @@ theorem historyProb_eq (x w τ : ℝ) (n : ℕ) (y : SpaceTime.Vertex 2 (2 * ℓ
 def chained (X : Data G ℓ r → Set (TorusSite 3 (2 * ℓ))) (m : ℕ) (b : TorusSite 3 (2 * ℓ)) : Set
     (Data G ℓ r) :=
   {ω | b ∉ X ω ∧ ∃ b', ReflTransGen
-    (fun x y ↦ x ∉ X ω ∧ y ∉ X ω ∧ ∃ k, y = x + dir k ∨ x = y + dir k) b b' ∧
+    (fun x y ↦ x ∉ X ω ∧ y ∉ X ω ∧ ∃ k, y = x + torusUnit k ∨ x = y + torusUnit k) b b' ∧
       ∃ i, m ≤ (b' i - b i).valMinAbs.natAbs}
 
 /-- **A long connection needs a long chain of cells that are not calm**, which begins at the cell
@@ -339,7 +339,7 @@ theorem exists_cut {b : TorusSite 3 (2 * ℓ)} (hb : IsDisordered r (b 0, b 1) (
 /-- Neighbours are joined. -/
 theorem reach_dir {b c : TorusSite 3 (2 * ℓ)} (hb : IsDisordered r (b 0,
     b 1) (slice g (b 2))) (k : Fin 3)
-    (hbc : c = b + dir k) (hc : IsDisordered r (c 0, c 1) (slice g (c 2))) :
+    (hbc : c = b + torusUnit k) (hc : IsDisordered r (c 0, c 1) (slice g (c 2))) :
     Reach ends (openBonds K M) {corner r b} (corner r c) := by
   have key : ∀ i : Fin 2, c 2 = b 2 → (![c 0, c 1] : Fin 2 → ZMod (2 * ℓ)) =
       ![b 0, b 1] + Pi.single i 1 → Reach ends (openBonds K M) {corner r b} (corner r c) :=
@@ -359,19 +359,20 @@ theorem reach_dir {b c : TorusSite 3 (2 * ℓ)} (hb : IsDisordered r (b 0,
           (mem_ends.2 (.inr rfl))).trans h5
   subst hbc
   fin_cases k
-  · refine key 0 (by simp [dir]) (funext fun c ↦ ?_)
-    fin_cases c <;> simp [dir]
-  · refine key 1 (by simp [dir]) (funext fun c ↦ ?_)
-    fin_cases c <;> simp [dir]
+  · refine key 0 (by simp [torusUnit]) (funext fun c ↦ ?_)
+    fin_cases c <;> simp [torusUnit]
+  · refine key 1 (by simp [torusUnit]) (funext fun c ↦ ?_)
+    fin_cases c <;> simp [torusUnit]
   · have h1 := reach_time h hb le_rfl
     refine Eq.mp (congrArg _ (Prod.ext (funext fun c ↦ ?_) ?_)) h1
-    · fin_cases c <;> simp [corner, dir]
-    · simp [corner, dir, slabStart_one]
+    · fin_cases c <;> simp [corner, torusUnit]
+    · simp [corner, torusUnit, slabStart_one]
 
 /-- **Chains of disordered cells are joined.** -/
 theorem reach_chain {ω : Data G ℓ r} (hω : ω = (g, K, M)) {b b' : TorusSite 3 (2 * ℓ)}
     (hch : ReflTransGen
-      (fun x y ↦ x ∈ wildSet ω ∧ y ∈ wildSet ω ∧ ∃ k, y = x + dir k ∨ x = y + dir k) b b') :
+      (fun x y ↦ x ∈ wildSet ω ∧ y ∈ wildSet ω ∧
+        ∃ k, y = x + torusUnit k ∨ x = y + torusUnit k) b b') :
     Reach ends (openBonds K M) {corner r b} (corner r b') := by
   subst hω
   induction hch with
@@ -403,7 +404,8 @@ theorem eventWeight_law_univ {x w : ℝ} (hx : 0 < x) (hw : 1 ≤ w) :
 theorem le_historyProb {x w ε : ℝ} (hx : 0 < x) (hw : 1 ≤ w) {τ : ℕ} (hτ : 0 < τ) {n D : ℕ}
     (hD : n ≤ D) (hDr : n * τ ≤ D * r)
     (h : ∀ b, eventWeight (law G ℓ r x w) {ω | ¬ (b ∈ wildSet ω ∧ ∃ b', ReflTransGen
-      (fun x y ↦ x ∈ wildSet ω ∧ y ∈ wildSet ω ∧ ∃ k, y = x + dir k ∨ x = y + dir k) b b' ∧
+      (fun x y ↦ x ∈ wildSet ω ∧ y ∈ wildSet ω ∧
+        ∃ k, y = x + torusUnit k ∨ x = y + torusUnit k) b b' ∧
         ∃ i, D < (b' i - b i).valMinAbs.natAbs)} ≤ ε)
     (y : SpaceTime.Vertex 2 (2 * ℓ) (2 * ℓ * r)) : 1 - ε ≤ historyProb G ℓ r x w τ n y := by
   classical
@@ -411,7 +413,8 @@ theorem le_historyProb {x w ε : ℝ} (hx : 0 < x) (hw : 1 ≤ w) {τ : ℕ} (h�
   set b := cellAt y.1 n₀ with hb
   have h0 := law_nonneg (G := G) (ℓ := ℓ) (r := r) hx.le hw
   set E : Set (Data G ℓ r) := {ω | ¬ (b ∈ wildSet ω ∧ ∃ b', ReflTransGen
-      (fun x y ↦ x ∈ wildSet ω ∧ y ∈ wildSet ω ∧ ∃ k, y = x + dir k ∨ x = y + dir k) b b' ∧
+      (fun x y ↦ x ∈ wildSet ω ∧ y ∈ wildSet ω ∧
+        ∃ k, y = x + torusUnit k ∨ x = y + torusUnit k) b b' ∧
         ∃ i, D < (b' i - b i).valMinAbs.natAbs)} with hE
   have h1 : eventWeight (law G ℓ r x w) Set.univ ≤
       eventWeight (law G ℓ r x w) E + eventWeight (law G ℓ r x w) (joined G ℓ r τ n y) := by

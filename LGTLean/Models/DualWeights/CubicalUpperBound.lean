@@ -26,16 +26,16 @@ namespace LGT.DualWeights.Cubical
 variable {L N : ℕ}
 
 private def port (v : TorusSite 3 L) (a : Arm) : Link 3 L :=
-  (if a.2 then v - step a.1 else v, a.1)
+  (if a.2 then v - torusUnit a.1 else v, a.1)
 
 private theorem twoEnds (hL : 2 ≤ L) : GraphCauchySchwarz.TwoEnds
     (P := fun _ ↦ Arm) (port (L := L)) := by
   have : Fact (1 < L) := ⟨hL⟩
   rintro ⟨v, a⟩
-  refine ⟨v, (a, false), v + step a, (a, true), ?_, ?_⟩
+  refine ⟨v, (a, false), v + torusUnit a, (a, true), ?_, ?_⟩
   · intro h
     have := congrFun h a
-    simp [step] at this
+    simp [torusUnit] at this
   · rintro w ⟨b, t⟩
     by_cases hb : b = a
     · subst b
@@ -56,7 +56,7 @@ private theorem prod_legs (hN : 2 ≤ N) (h : Region L) (s : Link 3 L → Bool) 
       ∏ e, legWeight N (pattern (ringColors h e)) (s e) := by
   rw [← Real.sqrt_prod _ (fun v _ ↦ prod_nonneg fun a _ ↦ legWeight_nonneg hN _ _), ← prod_ends]
   have he (e : Link 3 L) :
-      sectors (atSite h (e.1 + step e.2)) (e.2, true) = ringColors h e := by
+      sectors (atSite h (e.1 + torusUnit e.2)) (e.2, true) = ringColors h e := by
     rw [← ringColors_column, add_sub_cancel_right]
   simp only [he, show ∀ e : Link 3 L, sectors (atSite h e.1) (e.2, false) = ringColors h e
     from fun _ ↦ rfl, localLabels, ite_true, Bool.false_eq_true, ite_false,

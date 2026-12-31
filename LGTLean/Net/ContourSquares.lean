@@ -41,7 +41,7 @@ theorem mem_iff_of_square (hγ : γ ∈ contours X) {a b : Face L} (ha : a ∈ b
 
 /-- The two cells belong to the square with the corner `z` and the directions `i`, `j`. -/
 def InSquare (z : TorusSite 3 L) (i j : Fin 3) (x : TorusSite 3 L) : Prop :=
-  x = z ∨ x = z + dir i ∨ x = z + dir j ∨ x = z + dir i + dir j
+  x = z ∨ x = z + torusUnit i ∨ x = z + torusUnit j ∨ x = z + torusUnit i + torusUnit j
 
 /-- **The potential of a contour has one value in the cells of a square outside of `X`.** -/
 theorem potential_eq_of_square (hγ : γ ∈ contours X) (hL : 2 * #γ ≤ L) {z x y : TorusSite 3 L}
@@ -49,9 +49,9 @@ theorem potential_eq_of_square (hγ : γ ∈ contours X) (hL : 2 * #γ ≤ L) {z
     potential γ x = potential γ y := by
   obtain ⟨h5, -⟩ := potential_spec hγ hL
   set ψ := potential γ with hψ
-  have hgrad : ∀ u k, ψ u + ψ (u + dir k) = fieldOf γ (u, k) := fun u k ↦ congrFun h5 (u, k)
+  have hgrad : ∀ u k, ψ u + ψ (u + torusUnit k) = fieldOf γ (u, k) := fun u k ↦ congrFun h5 (u, k)
   -- a step outside of `X`
-  have hstep : ∀ u k, u ∉ X → u + dir k ∉ X → ψ u = ψ (u + dir k) := fun u k hu hu' ↦ by
+  have hstep : ∀ u k, u ∉ X → u + torusUnit k ∉ X → ψ u = ψ (u + torusUnit k) := fun u k hu hu' ↦ by
     have h1 := hgrad u k
     have h2 : fieldOf γ (u, k) = 0 := ite_eq_right fun h ↦
       (mem_boundary.1 (subset_boundary hγ h)) (iff_of_false hu hu')
@@ -61,26 +61,29 @@ theorem potential_eq_of_square (hγ : γ ∈ contours X) (hL : 2 * #γ ≤ L) {z
   have hfield : ∀ a b : Face L, a ∈ boundary X → b ∈ boundary X → a ∈ square z i j →
       b ∈ square z i j → fieldOf γ a = fieldOf γ b := fun a b ha hb ha' hb' ↦ by
     simp only [fieldOf, mem_iff_of_square hγ ha hb ha' hb']
-  have hcomm : z + dir j + dir i = z + dir i + dir j := add_right_comm _ _ _
+  have hcomm : z + torusUnit j + torusUnit i = z + torusUnit i + torusUnit j := add_right_comm _ _ _
   have s1 : (z, i) ∈ square z i j := by simp [square]
   have s2 : (z, j) ∈ square z i j := by simp [square]
-  have s3 : (z + dir i, j) ∈ square z i j := by simp [square]
-  have s4 : (z + dir j, i) ∈ square z i j := by simp [square]
-  have hdiag : z ∉ X → z + dir i + dir j ∉ X → ψ z = ψ (z + dir i + dir j) := fun h1 h2 ↦ by
-    by_cases h3 : z + dir i ∈ X
-    · have h4 := hfield (z, i) (z + dir i, j) (mem_boundary.2 fun h ↦ h1 (h.2 h3))
+  have s3 : (z + torusUnit i, j) ∈ square z i j := by simp [square]
+  have s4 : (z + torusUnit j, i) ∈ square z i j := by simp [square]
+  have hdiag : z ∉ X → z + torusUnit i + torusUnit j ∉ X →
+      ψ z = ψ (z + torusUnit i + torusUnit j) := fun h1 h2 ↦ by
+    by_cases h3 : z + torusUnit i ∈ X
+    · have h4 := hfield (z, i) (z + torusUnit i, j) (mem_boundary.2 fun h ↦ h1 (h.2 h3))
         (mem_boundary.2 fun h ↦ h2 (h.1 h3)) s1 s3
       rw [← hgrad, ← hgrad, add_comm (ψ z)] at h4
       exact add_left_cancel h4
     · exact (hstep z i h1 h3).trans (hstep _ j h3 h2)
-  have hdiag' : z + dir i ∉ X → z + dir j ∉ X → ψ (z + dir i) = ψ (z + dir j) := fun h1 h2 ↦ by
+  have hdiag' : z + torusUnit i ∉ X → z + torusUnit j ∉ X →
+      ψ (z + torusUnit i) = ψ (z + torusUnit j) := fun h1 h2 ↦ by
     by_cases h3 : z ∈ X
     · have h4 := hfield (z, i) (z, j) (mem_boundary.2 fun h ↦ h1 (h.1 h3))
         (mem_boundary.2 fun h ↦ h2 (h.1 h3)) s1 s2
       rw [← hgrad, ← hgrad] at h4
       exact add_left_cancel h4
     · exact (hstep z i h3 h1).symm.trans (hstep z j h3 h2)
-  have h24 : z + dir j ∉ X → z + dir i + dir j ∉ X → ψ (z + dir j) = ψ (z + dir i + dir j) :=
+  have h24 : z + torusUnit j ∉ X → z + torusUnit i + torusUnit j ∉ X →
+      ψ (z + torusUnit j) = ψ (z + torusUnit i + torusUnit j) :=
     fun h1 h2 ↦ by
       rw [← hcomm] at h2 ⊢
       exact hstep _ i h1 h2

@@ -15,9 +15,9 @@ import Mathlib.RingTheory.PowerSeries.Basic
 Signs of a Boolean (`LGT.intSign`, `LGT.complexSign`, `LGT.oddSign`) and of a unit of `ℤ`
 (`LGT.unitSign`), flips of one bit of a configuration or of an orientation (`LGT.flipAt`,
 `LGT.flipDir`), positions counted from either end (`LGT.revIndex`), the checkerboard colouring of
-a torus (`LGT.checkerboard`), the sites of a cubic torus (`LGT.TorusSite`), integer vectors as
-complex vectors (`ManyBody.GaussianSum.intVec`), a few facts on residues and `tanh`, and
-`2 ≠ 0` for real power series (`ManyBody.two_ne_zero_powerSeries`).
+a torus (`LGT.checkerboard`), the sites and unit steps of a cubic torus (`LGT.TorusSite`,
+`LGT.torusUnit`), integer vectors as complex vectors (`ManyBody.GaussianSum.intVec`), a few facts
+on residues and `tanh`, and `2 ≠ 0` for real power series (`ManyBody.two_ne_zero_powerSeries`).
 
 This file mentions no gauge theory and belongs in QICLean.
 -/
@@ -117,6 +117,9 @@ def revIndex (rev : Bool) (n k : ℕ) : ℕ := if rev then n - k else k
 
 /-- The sites of the periodic cubic lattice of side `L` in `d` dimensions. -/
 abbrev TorusSite (d L : ℕ) : Type := Fin d → ZMod L
+
+/-- The unit step of the torus in the direction `i`. -/
+def torusUnit {d L : ℕ} (i : Fin d) : TorusSite d L := Pi.single i 1
 
 /-- **The checkerboard colouring** of the two-dimensional torus: the parity of the sum of the
 coordinates. -/

@@ -54,11 +54,6 @@ def bitParity (b : Bool) : ZMod 2 := if b then 1 else 0
 theorem paritySign_bitParity (b : Bool) : paritySign (bitParity b) = bitSign b := by
   cases b <;> simp [bitParity, bitSign]
 
-theorem paritySign_injective : Function.Injective paritySign := fun a b h ↦ by
-  rcases Hypercube.zmod_two_eq_zero_or_one a with rfl | rfl <;> rcases
-    Hypercube.zmod_two_eq_zero_or_one b with rfl | rfl <;>
-    first | rfl | norm_num at h
-
 section Signs
 
 variable {V E : Type*} [Fintype E] {Λ : Lattice V E}

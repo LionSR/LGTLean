@@ -36,12 +36,12 @@ def hexagons (hL : 2 ∣ L) : Region L := majority ∘ parity hL
 
 omit [NeZero L] in
 private theorem parity_sub (hL : 2 ∣ L) (v : TorusSite 3 L) (a : Fin 3) :
-    parity hL (v - step a) = parity hL v - step a := by
+    parity hL (v - torusUnit a) = parity hL v - torusUnit a := by
   funext i
   simp only [parity, Pi.sub_apply, map_sub]
   by_cases hi : i = a
-  · subst i; simp only [step, Pi.single_eq_same, map_one]
-  · simp only [step, Pi.single_eq_of_ne hi, map_zero]
+  · subst i; simp only [torusUnit, Pi.single_eq_same, map_one]
+  · simp only [torusUnit, Pi.single_eq_of_ne hi, map_zero]
 
 omit [NeZero L] in
 private theorem atSite_parity (hL : 2 ∣ L) (b : Region 2) (v : TorusSite 3 L) :

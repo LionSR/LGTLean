@@ -74,7 +74,7 @@ theorem isModeSite_hole {G : Type*} [Group G] {n : Type*} [Fintype n] [LinearOrd
     IsModeSite (FermionFock.basis n) (holeMatter D m) (decide (m < 0)) (holeSign m) := by
   have hsign : ∀ {a : n} {t : Finset n}, a ∉ t →
       FermionFock.insertSign a t = paritySign (t.filter (· < a)).card := fun {a t} ha ↦ by
-    rw [FermionFock.insertSign_eq ha, FermionFock.paritySign_natCast]
+    rw [FermionFock.insertSign_eq ha, paritySign_natCast]
   have hfe : ∀ (a : n) (S : Finset n), (S.erase a).filter (· < a) = S.filter (· < a) :=
     fun a S ↦ by
       ext b
@@ -160,7 +160,7 @@ theorem modeMap_fermionHopping_hole {G : Type*} [Group G] {n : Type*} [Fintype n
           (modeMap E' M ψ) := by
   intro S c hole η
   exact modeMap_fermionHopping (c := c) (hole := hole) (η := η)
-    (fun v S ↦ by rw [FermionFock.paritySign_natCast]; exact holeParity_eq (m v) hz2 hD S)
+    (fun v S ↦ by rw [paritySign_natCast]; exact holeParity_eq (m v) hz2 hD S)
     (fun v ↦ isModeSite_hole D (m v)) p ψ
 
 /-- **A gapped ground state on the gauge-invariant states near a gauge-invariant fermionic projected
