@@ -1401,6 +1401,9 @@ import LGTLean.Gauge.VacuumEnergy
 import LGTLean.Gauge.VertexNet
 import LGTLean.Gauge.VillainComparison
 import LGTLean.Gauge.VillainFourier
+import LGTLean.Gauge.VillainPerimeter
+import LGTLean.Gauge.VillainProjection
+import LGTLean.Gauge.VillainSpinWave
 import LGTLean.Gauge.VillainWilson
 import LGTLean.Gauge.WilsonAdjoint
 import LGTLean.Gauge.WilsonColumnSum

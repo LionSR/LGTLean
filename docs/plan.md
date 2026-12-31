@@ -2426,6 +2426,11 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   exactly for integer boundaries. It increases with the precision on real face
   angles and satisfies `W(nJ) ≥ W(J)^(n²)` for natural `n`
   (`Gauge/VillainFourier.lean`, `VillainWilson.lean` and `VillainComparison.lean`).
+- [x] a finite spin-wave upper bound for the Villain Wilson integral, attained
+  precisely when the real filling of least energy is integral, with an elementary
+  perimeter estimate from incidence numbers (`Gauge/VillainSpinWave.lean`,
+  `VillainProjection.lean` and `VillainPerimeter.lean`). Compare arXiv:2107.04021v2,
+  lines 1726–1735 and 1895–1901. The sharp Green function estimate there remains open.
 - [x] one unitary for all levels of an unbounded operator: a uniform gap of the levels for a bounded
   perturbation, and of their square roots for one bounded relative to the square root
   (`Net/SchriefferWolff/FactorizedResolvent.lean`, `LevelInverse.lean`, `SeparatedLevels.lean`,
