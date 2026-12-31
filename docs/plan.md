@@ -2417,6 +2417,10 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   fourth moment inequality with twice the squared covariance, arXiv:1502.04796v3,
   Corollary 3.2 and lines 629–636 (`Net/IntegerGaussian/SecondVariation.lean`,
   `CovarianceMinimum.lean` and `FourthMoment.lean`).
+- [x] monotonicity of the displaced partition ratio in the covariance matrix,
+  arXiv:1502.04796v3, Proposition 4.2, and the scale derivative with a
+  [correction](paper-gaps/rsd15_covariance_derivative.tex) to the prefactor
+  (`Net/IntegerGaussian/QuadraticProbe.lean`, `Precision.lean` and `ScaleDerivative.lean`).
 - [x] one unitary for all levels of an unbounded operator: a uniform gap of the levels for a bounded
   perturbation, and of their square roots for one bounded relative to the square root
   (`Net/SchriefferWolff/FactorizedResolvent.lean`, `LevelInverse.lean`, `SeparatedLevels.lean`,
