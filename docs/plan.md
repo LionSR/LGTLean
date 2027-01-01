@@ -3290,6 +3290,9 @@ Stage 16, started:
 - [x] on both rectangles the squared overlap with every product input after a depth `D` circuit with gates of side `s`
   tends uniformly to zero for `Ds = o(L)`. See `LGT.Z2.exists_linear_circuit_bound` in
   `Examples/Z2Square/CircuitFidelity.lean`
+- [x] spectral transport with additional registers at every link, with the original correlation
+  bounds, and the overlap with a pure target after the registers are discarded
+  (`Net/SpectralFlow/{Naturality,Spectators}.lean`, `Net/RegisterTensor.lean`)
 - [ ] allow auxiliary qubits in this preparation bound
 - [x] the limit `L → ∞` of the local expectations, the same for the four levels, at every place and with an exponentially
   small error: `LGT.Z2.exists_limitExpectation` (`Examples/Z2Square/VolumeLimit.lean`), with exponentially
