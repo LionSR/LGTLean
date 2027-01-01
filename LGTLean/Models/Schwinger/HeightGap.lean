@@ -262,7 +262,8 @@ theorem Conf.eq_zero {b : ℕ} (L : Win k b 0 0) {j : Fin (2 * k + 3 + 1)} (hj :
 def addPair (a : ℕ) (L : Fin (2 * k + 3 + 1) → ℤ) (j : Fin (2 * k + 3 + 1)) : ℤ :=
   if (j : ℕ) = 2 * a + 1 then 1 else L j
 
-/-- **(d)** `F_{b+2}(0, 0) + ε ≤ F_b(0, 0)` for even `b = 2 a`, where `ε = √((J/2 + m)² + w²) - (J/2 + m)`. -/
+/-- **(d)** `F_{b+2}(0, 0) + ε ≤ F_b(0, 0)` for even `b = 2 a`, where
+`ε = √((J/2 + m)² + w²) - (J/2 + m)`. -/
 theorem windowEnergy_add_pairGain_le {a : ℕ} (ha : a ≤ k) (hw : 0 < w) (J m : ℝ) :
     windowEnergy k (2 * a + 2) J w m 0 0 + pairGain (J + 2 * m) w ≤
       windowEnergy k (2 * a) J w m 0 0 := by

@@ -21,8 +21,8 @@ By `LGT.Schwinger.chargeEnergy_neg_ordering_iff` it remains to show `E^{(0)} < E
 ground state of charge `-1` is mapped to states of charge `0` by one explicit map on the last three
 sites (`LGT.HeightSystem.localMap`), whose entries are `0`, `1/4` and `1/2`. By
 `LGT.WalkEnergy.add_le_energy_glued` the claim becomes one inequality between quadratic forms in
-eight variables, which does not depend on the number of sites. It is linear in the mass, and is proved at
-`m = 0` and `m = 7 w / 10` by sums of squares. The paper version, with another map, is
+eight variables, which does not depend on the number of sites. It is linear in the mass, and is
+proved at `m = 0` and `m = 7 w / 10` by sums of squares. The paper version, with another map, is
 `docs/conjectures/charge_sector_ordering.md`, section 7.
 
 **Scope restriction (the mass and the lattice spacing):** the source states the conjecture for
@@ -122,7 +122,7 @@ theorem rest_add_localMap (v u : Bits → ℝ) :
       ∑ j, (∑ i, localMap j i * v i) * (∑ i, localMap j i * u i) = ∑ i, v i * u i := by
   simp only [Fintype.sum_sum_type, Fintype.sum_prod_type, Fintype.sum_bool, Fin.sum_univ_three,
     restWeight, restRow, localMap, Prod.mk.injEq, Bool.false_eq_true, Bool.true_eq_false,
-    and_true, and_false, and_self, ite_true, ite_false, reduceCtorEq]
+    and_true, and_false, and_self, ite_true, ite_false]
   ring
 
 /-! ### The energies of the right parts -/
@@ -146,8 +146,8 @@ theorem endForm_neg_one (v : Bits → ℝ) :
         v (false, true, false) * v (true, true, false) +
         v (false, true, true) * v (true, true, true) +
         v (true, false, false) * v (true, true, true)) := by
-  simp only [endForm, Fintype.sum_prod_type, Fintype.sum_bool, bitsEnergy, bitsHop, height₁, height₂,
-    height₃, bit]
+  simp only [endForm, Fintype.sum_prod_type, Fintype.sum_bool, bitsEnergy, bitsHop, height₁,
+    height₂, height₃, bit]
   norm_num
   ring
 
@@ -170,8 +170,8 @@ theorem endForm_zero (v : Bits → ℝ) :
         v (false, true, false) * v (true, true, false) +
         v (false, true, true) * v (true, true, true) +
         v (true, false, false) * v (true, true, true)) := by
-  simp only [endForm, Fintype.sum_prod_type, Fintype.sum_bool, bitsEnergy, bitsHop, height₁, height₂,
-    height₃, bit]
+  simp only [endForm, Fintype.sum_prod_type, Fintype.sum_bool, bitsEnergy, bitsHop, height₁,
+    height₂, height₃, bit]
   norm_num
   ring
 
@@ -242,7 +242,7 @@ theorem quadratic_seven_tenths (v0 v1 v2 v3 v4 v5 v6 v7 : ℝ) :
   positivity
 
 /-- The quadratic form that is left on the last three sites is at least `w / 50`. -/
-theorem quadratic_bound (hw : 0 < w) (hm : 0 ≤ m) (hmw : m ≤ 7 / 10 * w) (v : Bits → ℝ) :
+theorem quadratic_bound (hm : 0 ≤ m) (hmw : m ≤ 7 / 10 * w) (v : Bits → ℝ) :
     w / 50 * ∑ i, v i ^ 2 ≤ endForm (bitsEnergy w m (-1)) bitsHop w v -
       endForm (bitsEnergy w m 0) bitsHop w (fun j ↦ ∑ i, localMap j i * v i) +
         ∑ l, restWeight l * (coreBound w w m (restHeight l) * (∑ i, restRow l i * v i) ^ 2) := by
@@ -256,7 +256,7 @@ theorem quadratic_bound (hw : 0 < w) (hm : 0 ≤ m) (hmw : m ≤ 7 / 10 * w) (v 
   simp only [Fintype.sum_sum_type, Fintype.sum_prod_type, Fintype.sum_bool, Fin.sum_univ_three,
     restWeight, restRow, localMap, restHeight, coreBound, height₁, height₂, height₃, bit,
     Prod.mk.injEq, Bool.false_eq_true, Bool.true_eq_false,
-    and_true, and_false, and_self, ite_true, ite_false, reduceCtorEq]
+    and_true, and_false, and_self, ite_true, ite_false]
   norm_num
   linear_combination 10 / 7 * h1 + 10 / 7 * h2
 
@@ -270,7 +270,7 @@ theorem windowEnergy_add_le_neg_one (hw : 0 < w) (hm : 0 ≤ m) (hmw : m ≤ 7 /
   rw [← gluedSystem_energy, ← gluedSystem_energy]
   refine add_le_energy_glued localMap localMap_height restHeight restWeight restWeight_nonneg
     restRow restRow_height rest_add_localMap le_rfl (fun l ↦ coreBound w w m (restHeight l))
-    (fun l hl ↦ ?_) (quadratic_bound hw hm hmw)
+    (fun l hl ↦ ?_) (quadratic_bound hm hmw)
   rw [gluedSystem_energy, coreSystem_energy]
   exact add_coreBound_le hw.le hw m _ ((coreEquiv a _).nonempty_congr.mp hl)
 
