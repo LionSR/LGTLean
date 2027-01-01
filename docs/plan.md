@@ -3487,7 +3487,15 @@ Stage 16, started:
   repeated or shared links, give a bound of `a₀ C r² + 2 w` per link in the two loops
   (`Models/YangMills/PolynomialScreening.lean` and `LoopScreening.lean`,
   `LGT.YangMills.staticPotential_mem_Icc_of_hasLoopVector`).
-- [ ] the static potential of `SO(N)` with `N` odd
+- [x] **The static potential of `SO(N)` with `N ≥ 3` odd.** For the defining representation,
+  `0 ≤ E(x,y) − E₀ ≤ g² (N − 1)³/4 + 32 (d − 1) N/g²` for all distinct sites in every open or
+  periodic box of side `L ≥ 2` in dimension `d ≥ 2`. Both energies are the lowest spectral
+  points on the physical Hilbert spaces, at every positive coupling, without a cutoff
+  (`Models/YangMills/OrthogonalScreening.lean`,
+  `LGT.YangMills.hasBoundedPotential_specialOrthogonal_hypercubicOpen` and
+  `hasBoundedPotential_specialOrthogonal_hypercubicTorus`). For a general lattice with a
+  short loop through each site see `hasBoundedPotential_of_hasLoopVector` in
+  `Models/YangMills/BoundedPotential.lean`.
 - [x] **the gap and the vacuum with dynamical fermions at strong coupling, uniform in the volume, without truncation of the
   links**: for a compact group with a continuous unitary matrix representation of dimension `N` and link gap `c`, on every
   finite lattice with plaquettes of at most four links and at most `z` links at a vertex, masses `m_x` of either sign,
