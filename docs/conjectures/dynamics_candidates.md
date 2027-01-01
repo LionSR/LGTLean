@@ -1088,17 +1088,34 @@ Line numbers refer to `main.tex`.
 `2^{L_x/2+1} + 2^{L_y/2+1} - 4` of them. For `L_y = 4`: "For a `(4,4)` lattice, 10 out of 12 such dimer coverings are linearly independent scars while the number appears to be
 `3 + 2^{L_x/2+1}` for `L_x > 4`" (lines 519–522, from `L_x = 6, 8, 10`). For general lattices the source gives `𝒪(2^{L_x/2+1} + 2^{L_y/2+1} - 4)` as a lower bound (lines 523–525).
 
-**Proposal**, for all even `L_x, L_y ≥ 4`: the rank is `2^{L_x/2+1} + 2^{L_y/2+1} - 4`, minus one if `L_y = 4` and minus one if `L_x = 4`. This contains both numbers of the source.
+**General formula**, for all even `L_x, L_y ≥ 4`: the rank is `2^{L_x/2+1} + 2^{L_y/2+1} - 4`, minus one if `L_y = 4` and minus one if `L_x = 4`. This contains both numbers of the source.
 
 - *Numerics*, `scripts/numerics/singlet_scar_rank.py`, rank of the matrix of overlaps modulo a prime. It is equal to the formula for `4×4` (10), `6×4` (19), `8×4` (35), `10×4` (67), `12×4` (131), `6×6` (28), `8×6` (44), `10×6` (76),
   `8×8` (60), `10×8` (92). The source has the cases up to `10×4` and `6×6`. Modulo a prime the rank can only be too small.
-- *The relation for `L_y = 4`, proved on paper.* The four plaquettes of a vertical strip form a ring `1, 2, 3, 4`, with `1, 3` in one column and `2, 4` in the other. By the relation between singlets on four spins, the difference of its two
-  coverings is, up to a sign, the product of the singlets `(1,3)` and `(2,4)`, which lie in the columns. The product over all strips is a product of one singlet in each column, and this does not depend on how the columns are joined to strips. So
-  the two divisions into vertical strips give the same vector up to a sign: one relation. For `L_x = 4` the rows give another one.
-- *Independence for `L_x, L_y ≥ 6`, not complete.* A covering has a nonzero amplitude exactly on the configurations with opposite spins on every dimer. For `6×6` and `8×6` each covering has a configuration on which all
-  other coverings vanish (enumeration). For coverings in vertical strips the configurations that exclude the other vertical coverings are constructed on paper for `L_y ≥ 6`; the exclusion of the horizontal ones in general is not written down.
-- *Independence up to the one relation for `L_y = 4`, `L_x ≥ 6`, numerical.* For `6×4` and `8×4`, after removing one vertical covering (the cases tried), the others can be ordered such that each has a configuration on which all later ones vanish.
-  No general argument yet.
+**The vectors.** Fix one sublattice of active plaquettes; all of them are flippable and carry a spin 1/2, clockwise or anticlockwise. A covering `c` gives the vector `ψ_c = ∏ (1/√2)(|A,C⟩ - |C,A⟩)` over its dimers
+(lines 455–459), in the space of the configurations of these `L_x L_y / 2` spins. The orientation of a singlet changes only the sign of `ψ_c`, so the rank does not depend on it. Here all singlets go from an even to an odd column. The rank counted is that of the `ψ_c` for one sublattice.
+
+**Proof on paper for `L_y = 4`: the rank is `3 + 2^{L_x/2+1}` for every even `L_x ≥ 6`, and `10` for `L_x = 4`.** Let `L_x = 2n`. Every column has two active plaquettes. The coverings are
+
+- `V_0(σ)`, `σ ∈ {±}^n`: the columns `2k, 2k+1` are joined by two dimers, in one of two ways `σ_k`; `V_1(σ)`: the same for the columns `2k+1, 2k+2`. These are `2 · 2^n` vectors. The uniform horizontal coverings are among them;
+- four more horizontal coverings `h_1, …, h_4`. Each has one dimer between any two neighbouring columns, and they form one ring around the torus.
+
+1. *Types.* Divide the two spins of each column into singlet `s` and triplet `t`. This splits the space into `2^{2n}` orthogonal parts, one for each word of types.
+2. *Vertical coverings.* For two columns joined by two dimers, the two ways give `T + S` and `T - S`, up to signs, where `T` joins the triplets of both columns to spin zero and `S` is the product of their singlets. So the span of the `V_0(σ)` has the basis of the `2^n`
+   products with `T` or `S` for each pair, of the type with `t t` or `s s` on each pair; the same for `V_1` and the shifted pairs. A word occurs for both only if it is constant. For all `s` the two vectors are equal up to a sign: **this is the one relation**. For all `t` they are two different
+   pairings of `2n ≥ 4` triplets and not proportional. So the vertical coverings have the rank `2 · 2^n - 1`.
+3. *The four others.* The exchange of the two spins of a column permutes `h_1, …, h_4`: all exchanges in even columns, and all in odd columns, generate a group of four elements that acts on them simply transitively, `h_g = g h_1`. On a part with the word `ε` the element `g`
+   is a sign `χ_g(ε)`, given by the parities of the numbers of `s` in the even and in the odd columns. Along the ring, `h_1` is a matrix product state `tr(M_1 ⋯ M_{2n})`, where `M` is a multiple of the identity for a singlet column and a Pauli matrix for a triplet column. So its part in `ε` is zero only if `ε` has exactly one `t`.
+4. *Independence.* Let `Σ e_g h_g` be in the span of the vertical coverings. Take words that do not occur for these, one for each pair of parities: `s` only in column 0; only in column 1; only in 0 and 2; only in 0 and 3. For `n ≥ 3` the last one is not a vertical word, since the columns 0 and 3 are not neighbours. The
+   part in `ε` gives `Σ_g e_g χ_g(ε) = 0` for the four different characters, so `e = 0`. Total rank `2^{n+1} - 1 + 4`.
+5. *`4 × 4`.* For `n = 2` the word with `s` in one even and one odd column is always vertical, and there the part of `h_1` and the product of `S` and `T` are both the unique state of the two triplets with spin zero. So the combination of the `h_g` with this character lies in the span of the vertical coverings, and the other three
+   are independent of it: the rank is `7 + 3 = 10`.
+
+`scripts/numerics/singlet_scar_columns.py` confirms the steps for `L_x = 4, 6, 8`: ranks 7, 15, 31 of the vertical coverings, and components of a horizontal covering that vanish exactly for one triplet column.
+
+**`L_x, L_y ≥ 6`, our extension, not a claim of the source: not proved.** For `6×6` and `8×6` each covering has a configuration on which all other coverings vanish (enumeration), which would give independence; the general construction is not written down.
+
+*For Lean.* Linear functionals instead of projections: in each column one of `ud - du`, `ud + du`, `uu`, `dd`. Estimated 450–600 lines: the coverings and their vectors on the torus, the evaluation on products of functionals, the relation, and the independence.
 
 **Earlier work.** The lower bound `2^{L_x/2}` is in Lean (`linearIndependent_stripState`). No later paper with the rank was found: one web search, one arXiv query, and the sources of arXiv:2202.03451 and arXiv:2603.03062.
 The four-spin relation is standard.
