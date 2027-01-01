@@ -3419,6 +3419,11 @@ Stage 16, started:
   the sum of their bounds (`Models/YangMills/FreeLinks.lean` and `MagneticComparison.lean`).
   On that space a multiplication operator depending only on the free links scales inner
   products by the squared Haar norm of its multiplier (`Models/YangMills/LocalMultiplier.lean`).
+- [x] On a state constant on links `S`, inserting a Wilson polynomial supported on `S` with
+  degree at most `d e` on each link costs at most `∑ e ∈ S, a e * (C * d e ^ 2)` in the
+  Rayleigh quotient, provided the magnetic terms avoid `S` and the insertion is nonzero.
+  Here `C > 0` is the Casimir of the matrix representation (`Gauge/WilsonDegree.lean` and
+  `Models/YangMills/WilsonEnergy.lean`, `LGT.YangMills.re_latticeInner_of_wilsonDegree_le`).
 - [ ] the static potential of `SO(N)` with `N` odd
 - [x] **the gap and the vacuum with dynamical fermions at strong coupling, uniform in the volume, without truncation of the
   links**: for a compact group with a continuous unitary matrix representation of dimension `N` and link gap `c`, on every

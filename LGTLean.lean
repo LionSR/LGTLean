@@ -1407,6 +1407,7 @@ import LGTLean.Gauge.VillainSpinWave
 import LGTLean.Gauge.VillainWilson
 import LGTLean.Gauge.WilsonAdjoint
 import LGTLean.Gauge.WilsonColumnSum
+import LGTLean.Gauge.WilsonDegree
 import LGTLean.Gauge.WilsonLine
 import LGTLean.Gauge.WilsonLineAdjoint
 import LGTLean.Gauge.WilsonWeights
@@ -2605,7 +2606,11 @@ import LGTLean.Models.YangMills.VertexLegs
 import LGTLean.Models.YangMills.VertexRelabelling
 import LGTLean.Models.YangMills.VertexRotation
 import LGTLean.Models.YangMills.WaveConjugation
+import LGTLean.Models.YangMills.WilsonCommutator
 import LGTLean.Models.YangMills.WilsonConjugation
+import LGTLean.Models.YangMills.WilsonElectric
+import LGTLean.Models.YangMills.WilsonEnergy
+import LGTLean.Models.YangMills.WilsonInsertion
 import LGTLean.Models.YangMills.WilsonLoopAreaLaw
 import LGTLean.Models.YangMills.WilsonLoopCells
 import LGTLean.Models.YangMills.WilsonRepresentation
