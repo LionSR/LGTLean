@@ -1475,6 +1475,8 @@ import LGTLean.Models.Digitization.TorusLevels
 import LGTLean.Models.Digitization.TorusLower
 import LGTLean.Models.Digitization.TorusWave
 import LGTLean.Models.Digitization.VertexForm
+import LGTLean.Models.DipoleChain.Classification
+import LGTLean.Models.DipoleChain.Labels
 import LGTLean.Models.DipoleChain.LargestFragment
 import LGTLean.Models.DualWeights.AbsoluteResolution
 import LGTLean.Models.DualWeights.AverageSign

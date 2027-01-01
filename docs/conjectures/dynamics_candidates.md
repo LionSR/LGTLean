@@ -985,7 +985,8 @@ determined by the set of the `i` in `{1, …, L-1}` with `e_i` odd, which has a 
 - The two sequences and the total charge distinguish all fragments for `L ≤ 10`, **but not for `L = 11`**: 27719 fragments, 27715 values. The fields
   `0 -1 -1 0 1 0 -1 -2 -1 0 0 -1` and `0 0 0 -1 -2 -1 0 1 0 -1 -1 -1` have the same sequences, but `1` comes before `-2` only in the first one.
 
-*The labels of arXiv:1910.06341 are complete: proof on paper, not in Lean.* Let two values of the field *commute* if they differ by exactly one.
+**The labels of arXiv:1910.06341 are complete, in Lean for every `L`**: `LGT.DipoleChain.mem_fragment_iff_label` in `LGTLean/Models/DipoleChain/Labels.lean`, with the
+signs of the first and last charge, the signs of the defects, and the dipole moments between them. Step (b) is `mem_fragment_iff` in `Classification.lean`. *Proof.* Let two values of the field *commute* if they differ by exactly one.
 
 (a) *Invariant.* A move exchanges two neighbouring values that commute. So the order of any two values that do not commute is fixed, equal values included. These orders and the
 total charge contain the two sequences.
@@ -1002,7 +1003,7 @@ region only is its own group. The signs of the defects give the values and the o
 site `x`, the moment is minus the number of the values `h + 1` in it if the next defect is `-`; and if it is `+`, the moment is the number of all values up to the last `h` of this region.
 The other sign is the mirror image, and the two end regions are treated in the same way with the known length `L`.
 
-Search: for `L = 8, …, 12` and `14` the numbers of fragments, of values of the orders in (a), and of values of the labels of the source are equal (390049 for `L = 14`). Part (c) is the least detailed part.
+Search: for `L = 8, …, 12` and `14` the numbers of fragments, of values of the orders in (a), and of values of the labels of the source are equal (390049 for `L = 14`).
 
 **2. Strong fragmentation of the confined PXP chain** (arXiv:2103.09773v1, `main.tex`), the strict-confinement limit of a `U(1)` gauge theory in one dimension. The fourth-order
 Hamiltonian `eq:Heff4` moves an excitation by two sites, `010001 ↔ 000101`, on a ring without neighbouring excitations. Claim: the largest fragment is an exponentially small

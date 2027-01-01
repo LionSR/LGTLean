@@ -2602,7 +2602,8 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   fails for the close packed drum for every `L ≥ 126` and for the checkerboard drum for every `L ≥ 1600`; the true
   growth rates are not in Lean, see `docs/conjectures/dynamics_candidates.md`
 - [x] the three-site dipole-conserving spin-1 chain (`Models/DipoleChain/`): the largest fragment has exactly
-  `binom(L-1, ⌊(L-1)/2⌋)` states, as observed numerically in arXiv:1910.01137
+  `binom(L-1, ⌊(L-1)/2⌋)` states, as observed numerically in arXiv:1910.01137; the conserved quantities of arXiv:1910.06341 label the
+  fragments uniquely
 - [x] the confined PXP chain of arXiv:2103.09773 (`Models/ConfinedPXP/`): strong fragmentation of the fourth-order
   Hamiltonian on rings of even length, relative to the sector `Z_π = 0` and to the largest sector
 - [x] the bilayer dimer model on a cylinder, arXiv:2011.10055 (`Models/BilayerDimer/`): conservation of
