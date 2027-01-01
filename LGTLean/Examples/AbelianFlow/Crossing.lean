@@ -97,20 +97,32 @@ theorem rowCharacter_mul_windingShift (y x : ZMod L) (χ : Dual G) (a : G) :
     ring
   · simp [windingShift, regularRep, h]
 
+/-- The crossing argument in any unital star representation. In particular
+the joint state of the links and auxiliary registers can be arbitrary. -/
+theorem parallel_loop_dichotomy_map [Nontrivial G] {n : Type*} [Fintype n] [DecidableEq n]
+    (π : LinkMatrix G L →⋆ₐ[ℂ] Matrix n n ℂ) {x : EuclideanSpace ℂ n} (hx : ‖x‖ = 1) :
+    (∃ χ : Dual G, ∀ y : ZMod L, ‖expect x (π (rowCharacter y χ))‖ ≤ 4 / 5) ∨
+    (∃ a : G, ∀ z : ZMod L, ‖expect x (π (windingShift (z, 0) (a, 1)))‖ ≤ 4 / 5) := by
+  obtain ⟨a, ha⟩ := exists_ne (1 : G)
+  obtain ⟨χ, hχ⟩ := exists_crossing_character ha
+  have hu (z : ZMod L) : windingShift (z, 0) (a, 1) ∈ unitary (LinkMatrix G L) :=
+    regularRep_mem_unitaryGroup (TorusLink L L → G) (windingLoop z 0 a 1)
+  have hn : ‖chr χ a‖ = 1 := AddChar.norm_apply χ _
+  have he (y z : ZMod L) :
+      π (rowCharacter y χ) * π (windingShift (z, 0) (a, 1)) =
+        chr χ a • (π (windingShift (z, 0) (a, 1)) * π (rowCharacter y χ)) := by
+    rw [← map_mul, rowCharacter_mul_windingShift, map_smul, map_mul]
+  exact (crossing_dichotomy hx (fun y ↦ Unitary.map_mem π (rowCharacter_unitary y χ))
+    (fun z ↦ Unitary.map_mem π (hu z)) hn he (by norm_num) hχ).imp
+    (fun h ↦ ⟨χ, h⟩) (fun h ↦ ⟨a, h⟩)
+
 /-- **One family of parallel loops has small expectation everywhere.** The constant
 is uniform over all nontrivial finite abelian groups. -/
 theorem parallel_loop_dichotomy [Nontrivial G] {x : EuclideanSpace ℂ (TorusLink L L → G)}
     (hx : ‖x‖ = 1) :
     (∃ χ : Dual G, ∀ y : ZMod L, ‖expect x (rowCharacter y χ)‖ ≤ 4 / 5) ∨
     (∃ a : G, ∀ z : ZMod L, ‖expect x (windingShift (z, 0) (a, 1))‖ ≤ 4 / 5) := by
-  obtain ⟨a, ha⟩ := exists_ne (1 : G)
-  obtain ⟨χ, hχ⟩ := exists_crossing_character ha
-  have hu (z : ZMod L) : windingShift (z, 0) (a, 1) ∈ unitary (LinkMatrix G L) :=
-    regularRep_mem_unitaryGroup (TorusLink L L → G) (windingLoop z 0 a 1)
-  have hn : ‖chr χ a‖ = 1 := AddChar.norm_apply χ _
-  exact (crossing_dichotomy hx (fun y ↦ rowCharacter_unitary y χ) hu hn
-    (fun y z ↦ rowCharacter_mul_windingShift y z χ a) (by norm_num) hχ).imp
-    (fun h ↦ ⟨χ, h⟩) (fun h ↦ ⟨a, h⟩)
+  exact parallel_loop_dichotomy_map (StarAlgHom.id ℂ (LinkMatrix G L)) hx
 
 end LGT.AbelianFields
 

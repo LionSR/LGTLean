@@ -156,6 +156,28 @@ theorem padHom_withRegisters (A : Matrix 𝓧 𝓧 ℂ) (a : EuclideanSpace ℂ 
   simp only [padOperator_eq_ite, Equiv.apply_symm_apply, withRegisters_apply, ite_mul, zero_mul,
     sum_ite_eq, mem_univ, ite_true, mul_assoc]
 
+/-- A system operator can be passed from the joint state to the test vector. -/
+theorem registerOutcome_padHom (A : Matrix 𝓧 𝓧 ℂ) (z : EuclideanSpace ℂ 𝓩)
+    (x : EuclideanSpace ℂ 𝓧) :
+    registerOutcome e (toEuclideanLin (padHom e A) z) x =
+      registerOutcome e z (toEuclideanLin (star A) x) := by
+  refine ext_inner_left ℂ fun a ↦ ?_
+  rw [← inner_registerOutcome, ← inner_registerOutcome, ← padHom_withRegisters, map_star,
+    star_eq_conjTranspose, toEuclideanLin_conjTranspose_eq_adjoint, LinearMap.adjoint_inner_left]
+
+/-- Rotating both the system and the test by the same unitary leaves the
+probability of a successful test unchanged. -/
+theorem fidelityAfterDiscard_padHom {U : Matrix 𝓧 𝓧 ℂ} (hU : U ∈ unitary _)
+    (z : EuclideanSpace ℂ 𝓩) (x : EuclideanSpace ℂ 𝓧) :
+    fidelityAfterDiscard e (toEuclideanLin (padHom e U) z) (toEuclideanLin U x) =
+      fidelityAfterDiscard e z x := by
+  have h : toEuclideanLin 1 x = x := by
+    apply WithLp.ofLp_injective 2
+    exact one_mulVec _
+  rw [fidelityAfterDiscard, registerOutcome_padHom, ← toEuclideanLin_mul_apply,
+    Unitary.star_mul_self_of_mem hU, h]
+  rfl
+
 end Operators
 
 end ManyBody

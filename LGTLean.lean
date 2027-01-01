@@ -7,6 +7,7 @@ import LGTLean.Examples.AbelianFlow.AdaptiveCost
 import LGTLean.Examples.AbelianFlow.AdaptiveMixtures
 import LGTLean.Examples.AbelianFlow.AdaptiveOrder
 import LGTLean.Examples.AbelianFlow.AdaptiveReadout
+import LGTLean.Examples.AbelianFlow.AuxiliaryFidelity
 import LGTLean.Examples.AbelianFlow.BandEncoder
 import LGTLean.Examples.AbelianFlow.BandPreparation
 import LGTLean.Examples.AbelianFlow.BranchFidelity
@@ -45,6 +46,7 @@ import LGTLean.Examples.AbelianFlow.JointSpectrum
 import LGTLean.Examples.AbelianFlow.LocalMatrices
 import LGTLean.Examples.AbelianFlow.LogicalRegisters
 import LGTLean.Examples.AbelianFlow.LoopPacking
+import LGTLean.Examples.AbelianFlow.LoopSpectators
 import LGTLean.Examples.AbelianFlow.LoopSymmetries
 import LGTLean.Examples.AbelianFlow.MatchingBounds
 import LGTLean.Examples.AbelianFlow.Multiplicity
