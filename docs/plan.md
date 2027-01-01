@@ -5038,7 +5038,9 @@ The classical cubic missing-label operator is tridiagonal on the naive kets,
 so its spectrum is nondegenerate in every sector.
 For the stronger total positivity question, `Net/CommutingPencil/Order.lean` gives a
 [matrix criterion](conjectures/seventh_casimir.md#a-stronger-statement-that-implies-the-claim)
-for positive eigenvectors of a pencil. The verification for the physical maps is open.
+for positive eigenvectors of a pencil. In `CubicPascal.lean` and `CubicBasis.lean`
+the real cubic matrices have a continuous ordered eigenbasis with signs fixed by
+the alternating sums. The verification for the physical maps is open.
 `Net/PolynomialFock.lean` is to be moved to QICLean.
 
 Dimers on a cylinder (`Models/QuantumDimer/`, record in

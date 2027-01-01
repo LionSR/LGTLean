@@ -116,6 +116,17 @@ gives the product if the intermediate dimension is at least the smaller outer
 dimension. Verifying these hypotheses for the two single determinants in
 the cubic bases remains a separate problem.
 
+**A choice of signs.** For the real three-term matrices with columns
+`B(j)(e_j + e_{j+1}) - A(j)(e_j + e_{j-1}) - ρ j e_j`, take
+`A(j) = j(j+a)(j+b)`, `B(j) = (n-j)(n-j+c)(n-j+d)` with nonnegative
+excesses and `ρ > 0`. Allow the two cubic terms to have a common multiplier
+`ζ ≥ 0`. The [signed Pascal change of basis](../../LGTLean/Models/SU3Vertex/CubicPascal.lean)
+makes the matrix diagonally similar to a real symmetric tridiagonal matrix
+for `ζ > 0`. Order the eigenvalues from largest to smallest. Require the
+alternating sum in column `j` of the eigenbasis to be `(-1)^j`.
+[This gives](../../LGTLean/Models/SU3Vertex/CubicBasis.lean) a continuous
+eigenbasis and inverse, with the identity as the basis at `ζ = 0`.
+
 *Evidence* (`numerics/seventh_casimir_total_positivity.py`): true in all 2033 sectors tested, with up to 13 kets and quanta up to about 70, by the criterion of Gasca and Peña, in floating point with 120 digits. In the sectors where all minors were computed, the matrix of the left eigenvectors of `X` in the naive basis, the inverse Gram matrix, and the Gram
 matrix after the signs `(-1)^{i+j}`, are strictly totally positive as well, after signs and, for the first, a reversal of the order.
 

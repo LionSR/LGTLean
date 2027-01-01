@@ -2005,10 +2005,12 @@ import LGTLean.Models.SU3Vertex.ContactInputs
 import LGTLean.Models.SU3Vertex.ContactMultipliers
 import LGTLean.Models.SU3Vertex.CorrectionValues
 import LGTLean.Models.SU3Vertex.CubicAction
+import LGTLean.Models.SU3Vertex.CubicBasis
 import LGTLean.Models.SU3Vertex.CubicDiagonal
 import LGTLean.Models.SU3Vertex.CubicNormalForm
 import LGTLean.Models.SU3Vertex.CubicOperator
 import LGTLean.Models.SU3Vertex.CubicOverlapEstimate
+import LGTLean.Models.SU3Vertex.CubicPascal
 import LGTLean.Models.SU3Vertex.CubicPhases
 import LGTLean.Models.SU3Vertex.CubicSpacing
 import LGTLean.Models.SU3Vertex.CubicSpectrum
@@ -3154,6 +3156,9 @@ import LGTLean.Net.Krylov.IntegerProbe
 import LGTLean.Net.Krylov.IntegerRatio
 import LGTLean.Net.Krylov.IntegerSegment
 import LGTLean.Net.Krylov.IntegerVector
+import LGTLean.Net.Krylov.Jacobi
+import LGTLean.Net.Krylov.JacobiPath
+import LGTLean.Net.Krylov.JacobiSpectrum
 import LGTLean.Net.Krylov.LocalBlocks
 import LGTLean.Net.Krylov.LocalTest
 import LGTLean.Net.Krylov.LocalVector
@@ -3183,6 +3188,7 @@ import LGTLean.Net.Krylov.SegmentCost
 import LGTLean.Net.Krylov.SegmentVector
 import LGTLean.Net.Krylov.ShiftBasis
 import LGTLean.Net.Krylov.Shooting
+import LGTLean.Net.Krylov.SignedPascal
 import LGTLean.Net.Krylov.Simplex
 import LGTLean.Net.Krylov.SimplexReconstruction
 import LGTLean.Net.Krylov.TableSize
