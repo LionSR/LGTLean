@@ -965,7 +965,7 @@ literature was not searched.
 
 ## Sizes of fragments: two candidates of 2027-01-01
 
-Found in a search for printed counts and growth rates of fragments. Nothing in this section is proved in Lean. The numbers are from
+Found in a search for printed counts and growth rates of fragments. The Lean proofs are named below. The numbers are from
 `scripts/numerics/fragment_counts.py`.
 
 **1. The largest fragment of the three-site dipole chain** (arXiv:1910.01137v2, `AmalgamatedShattering.tex`). Open spin-1 chain with all three-site
@@ -975,7 +975,7 @@ moves that conserve charge and dipole moment. Claims:
 - arXiv:1910.06341v2, `sliom_0220.tex`: "one can check numerically that the largest connected sectors all have zero defects" (line 791), and the conserved
   quantities given there were "numerically confirmed" to label all connected sectors uniquely (line 732).
 
-*Proof on paper of the first claim, for every `L ≥ 1`.* Let `e_i` be the sum of the first `i` charges, the electric field of a gauge theory with these charges. All
+**The first claim is proved in Lean for every `L`**: `LGT.DipoleChain.isGreatest_ncard_fragment` in `LGTLean/Models/DipoleChain/LargestFragment.lean`. *Proof.* Let `e_i` be the sum of the first `i` charges, the electric field of a gauge theory with these charges. All
 steps of `e` are `0` or `±1`; a move changes `e_i` and `e_{i+1}` by `∓1`, and keeps the steps allowed, so `e_{i+1} - e_i = ±1` before and `∓1` after: **a move exchanges two
 neighbouring values of `e`, one even and one odd.** So within a fragment the sequence of the even values is fixed, that of the odd values too, and a state is
 determined by the set of the `i` in `{1, …, L-1}` with `e_i` odd, which has a fixed size `k`. Hence a fragment has at most `binom(L-1, k)` states. For values in
