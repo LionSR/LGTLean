@@ -1196,6 +1196,7 @@ import LGTLean.Gauge.GlobalSymmetry
 import LGTLean.Gauge.HalfIntegralFlux
 import LGTLean.Gauge.HermitianCouplings
 import LGTLean.Gauge.HoppingCommutator
+import LGTLean.Gauge.IndependentHolonomies
 import LGTLean.Gauge.Interlacing
 import LGTLean.Gauge.InterlacingCutSign
 import LGTLean.Gauge.JordanWigner
@@ -2478,6 +2479,7 @@ import LGTLean.Models.YangMills.LinkSlice
 import LGTLean.Models.YangMills.LocalCoreLimit
 import LGTLean.Models.YangMills.LocalInteraction
 import LGTLean.Models.YangMills.LocalMultiplier
+import LGTLean.Models.YangMills.LocalPair
 import LGTLean.Models.YangMills.LoopCharacters
 import LGTLean.Models.YangMills.LoopCoefficients
 import LGTLean.Models.YangMills.LoopContractions
@@ -2511,6 +2513,7 @@ import LGTLean.Models.YangMills.OrientedBandSymmetry
 import LGTLean.Models.YangMills.OrientedGeometry
 import LGTLean.Models.YangMills.PackingBound
 import LGTLean.Models.YangMills.PairMatrix
+import LGTLean.Models.YangMills.PairPolynomial
 import LGTLean.Models.YangMills.PairSinglet
 import LGTLean.Models.YangMills.PairTrial
 import LGTLean.Models.YangMills.ParallelLoops
@@ -5094,6 +5097,7 @@ import LGTLean.Rep.GaussProjectorNet
 import LGTLean.Rep.GroupAverage
 import LGTLean.Rep.Intertwiner
 import LGTLean.Rep.KetBraSector
+import LGTLean.Rep.LoopDual
 import LGTLean.Rep.LoopPolynomial
 import LGTLean.Rep.MatrixRepresentation
 import LGTLean.Rep.MatterVertexRepresentation
