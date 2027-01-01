@@ -89,6 +89,8 @@ variable [TopologicalSpace G] [CompactSpace G] [MeasurableSpace G] [BorelSpace G
 
 namespace IsUnitaryFermionSystem
 
+open IsContractiveFermionSystem (strength_termBounds)
+
 include hel hma hρ hW hg hp hsz hb hr hε hμ hβ ht hδ hτm hWT
 
 /-- **One unitary after every step protects the gauge invariance of a compact group, abelian or not,

@@ -4438,6 +4438,7 @@ import LGTLean.Reduction.ConfigLimitState
 import LGTLean.Reduction.ConjugationBound
 import LGTLean.Reduction.ConnectedLinks
 import LGTLean.Reduction.ConstrainedGap
+import LGTLean.Reduction.ContractiveFermionSystem
 import LGTLean.Reduction.ContractiveLinkNorms
 import LGTLean.Reduction.ControlledPermutation
 import LGTLean.Reduction.CosineFront
