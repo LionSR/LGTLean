@@ -1230,6 +1230,7 @@ import LGTLean.Gauge.Lattices.PairWaveSpectrum
 import LGTLean.Gauge.Lattices.PairWaveTrial
 import LGTLean.Gauge.Lattices.PairWaves
 import LGTLean.Gauge.Lattices.PlaneWinding
+import LGTLean.Gauge.Lattices.RectangleEnergy
 import LGTLean.Gauge.Lattices.RectangleHeights
 import LGTLean.Gauge.Lattices.RectangularTorus
 import LGTLean.Gauge.Lattices.RectangularTorusCharge
