@@ -2332,6 +2332,7 @@ import LGTLean.Models.YangMills.FermionAlgebra
 import LGTLean.Models.YangMills.FermionChain
 import LGTLean.Models.YangMills.FermionCut
 import LGTLean.Models.YangMills.FermionDressing
+import LGTLean.Models.YangMills.FermionDynamics
 import LGTLean.Models.YangMills.FermionEntropy
 import LGTLean.Models.YangMills.FermionGauss
 import LGTLean.Models.YangMills.FermionLocality
