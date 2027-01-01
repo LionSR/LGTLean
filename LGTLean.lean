@@ -2006,6 +2006,7 @@ import LGTLean.Models.SU3Vertex.ContactMultipliers
 import LGTLean.Models.SU3Vertex.CorrectionValues
 import LGTLean.Models.SU3Vertex.CubicAction
 import LGTLean.Models.SU3Vertex.CubicBasis
+import LGTLean.Models.SU3Vertex.CubicCentre
 import LGTLean.Models.SU3Vertex.CubicCreation
 import LGTLean.Models.SU3Vertex.CubicDiagonal
 import LGTLean.Models.SU3Vertex.CubicExcess
@@ -2013,6 +2014,7 @@ import LGTLean.Models.SU3Vertex.CubicNormalForm
 import LGTLean.Models.SU3Vertex.CubicOperator
 import LGTLean.Models.SU3Vertex.CubicOrderedStates
 import LGTLean.Models.SU3Vertex.CubicOverlapEstimate
+import LGTLean.Models.SU3Vertex.CubicPartner
 import LGTLean.Models.SU3Vertex.CubicPascal
 import LGTLean.Models.SU3Vertex.CubicPhases
 import LGTLean.Models.SU3Vertex.CubicSigns
@@ -2787,8 +2789,11 @@ import LGTLean.Net.CommutingLayers
 import LGTLean.Net.CommutingPencil.Balance
 import LGTLean.Net.CommutingPencil.Cauchy
 import LGTLean.Net.CommutingPencil.CauchyBinet
+import LGTLean.Net.CommutingPencil.CubicPair
+import LGTLean.Net.CommutingPencil.DoubleBracket
 import LGTLean.Net.CommutingPencil.Order
 import LGTLean.Net.CommutingPencil.Reciprocals
+import LGTLean.Net.CommutingPencil.Sextic
 import LGTLean.Net.CommutingPencil.Triangles
 import LGTLean.Net.CompactResolvent
 import LGTLean.Net.CompactSelection
@@ -3153,6 +3158,7 @@ import LGTLean.Net.Krylov.DualVector
 import LGTLean.Net.Krylov.EvenBand
 import LGTLean.Net.Krylov.Forward
 import LGTLean.Net.Krylov.FourTerms
+import LGTLean.Net.Krylov.GridAction
 import LGTLean.Net.Krylov.Hessenberg
 import LGTLean.Net.Krylov.InitialRatio
 import LGTLean.Net.Krylov.IntegerPlan

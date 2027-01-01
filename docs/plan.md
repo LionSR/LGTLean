@@ -5043,7 +5043,9 @@ the real cubic matrices have a continuous ordered eigenbasis with signs fixed by
 the alternating sums. `CubicSigns.lean` and `CubicOrderedStates.lean` give its
 positive entries, the alternating signs of its inverse, and the ordered basis in
 the Fock space. `CubicCreation.lean` gives the determinant matrix in these bases.
-Strict positivity of its minors is open.
+In `CubicPartner.lean` an explicit quadratic expression in the centred cubic
+and the position satisfies the commutator identity of the criterion.
+Strict positivity of the creation minors is open.
 `Net/PolynomialFock.lean` is to be moved to QICLean.
 
 Dimers on a cylinder (`Models/QuantumDimer/`, record in
