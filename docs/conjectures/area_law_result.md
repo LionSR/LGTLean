@@ -1,8 +1,8 @@
 # A gap implies the area law for compact QED in 2+1 dimensions, without a cutoff
 
-**Status, 2026-12-25. Proved in Lean**: `LGT.CompactQED.exists_fluxEntropy_le`
+**Status, 2027-01-01.** The Lean proof is `LGT.CompactQED.exists_fluxEntropy_le`
 (`LGTLean/Examples/CompactQEDAreaLaw.lean`), with the axioms `propext`, `Classical.choice`, `Quot.sound` only. **The gap is a
-hypothesis.** Where the gap is proved, at `g⁴ ≥ 21`, there is no hypothesis left
+hypothesis.** Where the gap is proved, at `g⁴ ≥ 19`, there is no hypothesis left
 (`LGT.CompactQED.exists_fluxEntropy_le_of_le`, `LGTLean/Examples/CompactQEDClosedFluxAreaLaw.lean`). Every step below names its declaration.
 
 **Beyond compact QED, proved in Lean as well** (`LGTLean/States/PlanarAreaLaw.lean`, `LGTLean/Examples/CompactGroupAreaLaw.lean`), with
@@ -43,16 +43,16 @@ of the lattice between `A` and its complement.
 The hypothesis is `LGT.FluxTail.HopData.IsGappedGroundStateOn` for `LGT.StrongCoupling.fluxSector` at zero charge, the entropy is
 `LGT.CompactQED.fluxEntropy`. Nothing is assumed about the states with static charges. `C` does not depend on `L`, `Ω` or `A`.
 
-**Where the hypothesis is proved.** For `g⁴ ≥ 21`, that is `g ≥ 2.15`, the gap is at least `(5/4) g²`, for every `L`
-(`LGT.CompactQED.exists_isGappedGroundStateOn_square_of_le`). So the area law has no hypothesis there. For
+**Where the hypothesis is proved.** For `g⁴ ≥ 19`, the gap is at least `(3/2) g²`, for every `L`
+(`LGT.CompactQED.exists_isGappedGroundStateOn_square_of_nineteen`). So the area law has no hypothesis there. For
 `g⁴ ≥ 640 e`, `g ≥ 6.46`, an area law is proved already, by an expansion, with an explicit constant, for the Rényi
 entropy of order `1/2` and for every set of links (`LGT.StrongCoupling.cutNorm_groundVector_hamiltonianKS_le`,
-`LGT.StrongCoupling.eventually_regionEntropy_hamiltonianKS_le`). The theorem adds the interval `21 ≤ g⁴ < 640 e`, and the
+`LGT.StrongCoupling.eventually_regionEntropy_hamiltonianKS_le`). The theorem adds the interval `19 ≤ g⁴ < 640 e`, and the
 implication at every other coupling.
 
 ## What it does not say
 
-- It does not say that there is a gap. Below `g⁴ = 21` a gap uniform in `L` is not proved in Lean; on paper it is for `g⁴ ≥ 19` (`compact_qed_gap.md`).
+- The gap assumption below `g⁴ = 19` remains open. See [the gap note](compact_qed_gap.md).
 - If the gap closes as `L` grows, `C(g, Δ_L)` is not controlled. `C` is not explicit in the statement, and nothing is said about
   `g → 0`, `Δ → 0` or the continuum limit. **It is not a statement about the mass gap or about Wilson's area law for loops.**
 - It is about the entropy of von Neumann. For Rényi orders below one a gap does not imply an area law for spins in two dimensions
@@ -149,8 +149,8 @@ chains (abstract read), and the theorem in one space dimension above.
   theory at every `β`; the pages that we read do not support this. Tomar, arXiv:2611.38488v1, Section 1.2 (read), writes of the Wilson action, about the area law and
   such a mass gap, that "no proof for the Wilson action has been given", and proves the area law for Wilson loops at every coupling
   (Theorem 1.2), not a gap.
-- On paper we have a gap for `g⁴ ≥ 19` in place of `21`, and a criterion for every coupling in terms of one two-point function; see
-  `compact_qed_gap.md`, also for the estimates that are missing at weaker coupling.
+- Section 2 of [the gap note](compact_qed_gap.md) gives a criterion in terms of a height correlation
+  and section 3 describes the missing estimates at weaker coupling.
 - *Our remark, not from a source.* Such a result would not give the gap of `H` directly. `H` is the limit of actions with a Villain
   weight in time and a Wilson weight in space, with couplings that tend to infinity in time and to zero in space. One would need decay of
   correlations for these anisotropic actions, at a rate that is uniform per unit of continuous time, and uniform in `L` with the open boundary.

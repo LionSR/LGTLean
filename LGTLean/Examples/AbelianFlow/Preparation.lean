@@ -66,19 +66,19 @@ private theorem inverse_apply {n : Type*} [Fintype n] [DecidableEq n]
   apply WithLp.ofLp_injective 2
   exact one_mulVec _
 
-/-- **Many parallel strips obstruct short-range preparation throughout the gapped region.**
-The dimension factor is the number of low levels, uniform in the volume. -/
-theorem HasRayGap.preparation [CommGroup G] [Nontrivial G] {a b J h s M : ℝ} {p : ℕ}
+/-- The inverse transport takes every vector of the specified band into one
+zero-field eigenspace. The dimension is counted on the original links. -/
+theorem HasRayGap.exists_inverse_transport [CommGroup G] [Nontrivial G] {a b J h s M : ℝ} {p : ℕ}
     {w : Fin (Fintype.card G ^ 2) → EuclideanSpace ℂ (TorusLink L L → G)}
     (hgap : HasRayGap w a b J h s) (hp : 1 ≤ p) (hs : 0 < s)
     (hM : |a| + |b| + |J| + |h| ≤ M) :
-    HasPreparationBound (Submodule.span ℂ (Set.range w)) (40 * localizationCost p s 8 2 M)
-      (rate p s 8 2 M / 2) (kernelExponent p) ∧
-    HasDyadicPreparation (Submodule.span ℂ (Set.range w)) (8 * localizationCost p s 8 2 M)
-      (rate p s 8 2 M / 2) (kernelExponent p) := by
-  have hM0 : 0 ≤ M := le_trans (by positivity) hM
-  have hl : 0 < localizationCost p s 8 2 M := mul_pos (by positivity)
-    (weightMass_pos (by norm_num) _ (half_pos (rate_pos hp hs 8 2 hM0)) (kernelExponent_pos hp))
+    ∃ (H : ℝ → LinkMatrix G L) (B U : LinkMatrix G L) (e : ℝ),
+      (∀ t, (H t).IsHermitian) ∧
+      (∀ t ∈ Set.Ico (0 : ℝ) 1, HasTerms (linkNet G L) (linkGeometry L) M (H t)) ∧
+      HasTerms (linkNet G L) (linkGeometry L) M B ∧ IsTransport p s H B U ∧
+      (∀ y ∈ Submodule.span ℂ (Set.range w), toEuclideanLin (star U) y ∈
+        groundSpace (twoFieldMatrix G L 0 b J 0) e) ∧
+      Module.finrank ℂ (groundSpace (twoFieldMatrix G L 0 b J 0) e) = Fintype.card G ^ 2 := by
   obtain ⟨H, B, U, e, u, hH, hT, hB, hU, hu0, hu, hmap⟩ := hgap.exists_transport hp hs hM
   obtain ⟨e', hw⟩ := hgap.1
   obtain ⟨v, hv, hv0, -⟩ := exists_zeroField_orbit (0, 0) hu0
@@ -99,6 +99,23 @@ theorem HasRayGap.preparation [CommGroup G] [Nontrivial G] {a b J h s M : ℝ} {
     simpa only [inverse_apply hU.1] using hinv _ (hmap hz)
   have hdim : Module.finrank ℂ S = Fintype.card G ^ 2 := by
     rw [heq, finrank_span_eq_card hv.linearIndependent, Fintype.card_prod, sq]
+  exact ⟨H, B, U, e, hH, hT, hB, hU, fun y hy ↦ hS (hinv y hy), hdim⟩
+
+/-- **Many parallel strips obstruct short-range preparation throughout the gapped region.**
+The dimension factor is the number of low levels, uniform in the volume. -/
+theorem HasRayGap.preparation [CommGroup G] [Nontrivial G] {a b J h s M : ℝ} {p : ℕ}
+    {w : Fin (Fintype.card G ^ 2) → EuclideanSpace ℂ (TorusLink L L → G)}
+    (hgap : HasRayGap w a b J h s) (hp : 1 ≤ p) (hs : 0 < s)
+    (hM : |a| + |b| + |J| + |h| ≤ M) :
+    HasPreparationBound (Submodule.span ℂ (Set.range w)) (40 * localizationCost p s 8 2 M)
+      (rate p s 8 2 M / 2) (kernelExponent p) ∧
+    HasDyadicPreparation (Submodule.span ℂ (Set.range w)) (8 * localizationCost p s 8 2 M)
+      (rate p s 8 2 M / 2) (kernelExponent p) := by
+  have hM0 : 0 ≤ M := le_trans (by positivity) hM
+  have hl : 0 < localizationCost p s 8 2 M := mul_pos (by positivity)
+    (weightMass_pos (by norm_num) _ (half_pos (rate_pos hp hs 8 2 hM0)) (kernelExponent_pos hp))
+  obtain ⟨H, B, U, e, hH, hT, hB, hU, hinv, hdim⟩ :=
+    hgap.exists_inverse_transport hp hs hM
   have hcard : (Fintype.card (TorusLink L L) : ℝ) = L * L * (2 : ℝ) := by
     simp [TorusLink, Fintype.card_prod, ZMod.card]
   constructor
@@ -106,7 +123,7 @@ theorem HasRayGap.preparation [CommGroup G] [Nontrivial G] {a b J h s M : ℝ} {
     have hc := hU.clustersAt hp hs (by norm_num) hM0 hH hT hB hx hcl r
     have h1 := zeroField_overlap ((norm_toEuclideanLin_of_unitary (Unitary.star_mem hU.1) x).trans
         hx)
-      (hS (hinv y hy)) ((norm_toEuclideanLin_of_unitary (Unitary.star_mem hU.1) y).trans hy') hc
+      (hinv y hy) ((norm_toEuclideanLin_of_unitary (Unitary.star_mem hU.1) y).trans hy') hc
           (by positivity) hk
     rw [inner_unitary (Unitary.star_mem hU.1), hdim] at h1
     refine h1.trans_eq ?_
@@ -122,7 +139,7 @@ theorem HasRayGap.preparation [CommGroup G] [Nontrivial G] {a b J h s M : ℝ} {
       ring
     have h1 := zeroField_dyadic ((norm_toEuclideanLin_of_unitary (Unitary.star_mem hU.1) x).trans
         hx)
-      (hS (hinv y hy)) ((norm_toEuclideanLin_of_unitary (Unitary.star_mem hU.1) y).trans hy') hc hL
+      (hinv y hy) ((norm_toEuclideanLin_of_unitary (Unitary.star_mem hU.1) y).trans hy') hc hL
     rw [inner_unitary (Unitary.star_mem hU.1), hdim, Nat.cast_pow] at h1
     exact h1
 

@@ -413,15 +413,18 @@ theorem apply_pairState [Fintype V] {x y : V} (p : Λ.Path x y)
       (A₀ ((system Λ (noMatter V D)).wilsonLine p i j ψ)) := by
   simp only [pairState, map_sum, hA]
 
-/-- **The string state is gauge invariant** for every gauge-invariant background state. -/
-theorem pairState_mem_physical [Fintype V] [Fintype E] {x y : V} (hxy : x ≠ y) (p : Λ.Path x y)
-    {ψ : (⨂[ℂ] _ : V, ℂ) ⊗[ℂ] (⨂[ℂ] _ : E, Space D)}
-    (hψ : ψ ∈ (system Λ (noMatter V D)).physical) :
-    pairState Λ p ψ ∈ (system Λ (quarkPair D x y)).physical := by
+/-- Pair the colour indices of any covariant family with the static charges.
+This includes the string of arXiv:1503.02312v2, lines 1127–1157, as well as a
+separate polynomial in the holonomy of a loop at each endpoint. -/
+theorem sum_insertMatter_mem_physical [Fintype V] [Fintype E] {x y : V} (hxy : x ≠ y)
+    (w : n → n → (⨂[ℂ] _ : V, ℂ) ⊗[ℂ] (⨂[ℂ] _ : E, Space D))
+    (hw : ∀ (g : V → G) i j, ((system Λ (noMatter V D)).gauge g).val (w i j) =
+      ∑ a, ∑ b, (D (g x)⁻¹ i a * D (g y) b j) • w a b) :
+    (∑ i, ∑ j, insertMatter D E (pairVec x y (Pi.single i 1) (Pi.single j 1)) (w i j)) ∈
+      (system Λ (quarkPair D x y)).physical := by
   refine ((system Λ (quarkPair D x y)).mem_physical_iff _).2 fun g ↦ ?_
   set F : n → n → _ := fun a b ↦ insertMatter D E (pairVec x y (Pi.single a 1) (Pi.single b 1))
     with hF
-  set w : n → n → _ := fun a b ↦ (system Λ (noMatter V D)).wilsonLine p a b ψ with hw
   have h1 : ∀ i j u, ((system Λ (quarkPair D x y)).gauge g).val (F i j u) =
       ∑ a, ∑ b, (D (g x) a i * D (g y)⁻¹ j b) •
         F a b (((system Λ (noMatter V D)).gauge g).val u) := fun i j u ↦ by
@@ -455,7 +458,7 @@ theorem pairState_mem_physical [Fintype V] [Fintype E] {x y : V} (hxy : x ≠ y)
   have h5 : ∀ i j, ((system Λ (quarkPair D x y)).gauge g).val (F i j (w i j)) =
       ∑ a, ∑ b, ∑ c, ∑ d, ((D (g x) a i * D (g x)⁻¹ i c) * (D (g y) d j * D (g y)⁻¹ j b)) •
         F a b (w c d) := fun i j ↦ by
-    rw [h1, gauge_wilsonLine_apply Λ _ g p i j hψ]
+    rw [h1, hw g i j]
     refine Finset.sum_congr rfl fun a _ ↦ Finset.sum_congr rfl fun b _ ↦ ?_
     simp only [map_sum, map_smul, Finset.smul_sum, smul_smul]
     refine Finset.sum_congr rfl fun c _ ↦ Finset.sum_congr rfl fun d _ ↦ ?_
@@ -470,6 +473,15 @@ theorem pairState_mem_physical [Fintype V] [Fintype E] {x y : V} (hxy : x ≠ y)
         rw [sum_sum_comm]
         exact Finset.sum_congr rfl fun a _ ↦ Finset.sum_congr rfl fun b _ ↦ sum_sum_comm _
     _ = _ := by simp [h3, h4, ite_smul]
+
+/-- **The string state is gauge invariant** for every gauge-invariant background state. -/
+theorem pairState_mem_physical [Fintype V] [Fintype E] {x y : V} (hxy : x ≠ y) (p : Λ.Path x y)
+    {ψ : (⨂[ℂ] _ : V, ℂ) ⊗[ℂ] (⨂[ℂ] _ : E, Space D)}
+    (hψ : ψ ∈ (system Λ (noMatter V D)).physical) :
+    pairState Λ p ψ ∈ (system Λ (quarkPair D x y)).physical :=
+  sum_insertMatter_mem_physical Λ hxy
+    (fun i j ↦ (system Λ (noMatter V D)).wilsonLine p i j ψ)
+    (fun g i j ↦ gauge_wilsonLine_apply Λ _ g p i j hψ)
 
 end String
 
