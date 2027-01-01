@@ -2010,6 +2010,7 @@ import LGTLean.Models.SU3Vertex.CubicCentre
 import LGTLean.Models.SU3Vertex.CubicCreation
 import LGTLean.Models.SU3Vertex.CubicDiagonal
 import LGTLean.Models.SU3Vertex.CubicExcess
+import LGTLean.Models.SU3Vertex.CubicMixed
 import LGTLean.Models.SU3Vertex.CubicNormalForm
 import LGTLean.Models.SU3Vertex.CubicOperator
 import LGTLean.Models.SU3Vertex.CubicOrderedStates
@@ -2020,6 +2021,8 @@ import LGTLean.Models.SU3Vertex.CubicPhases
 import LGTLean.Models.SU3Vertex.CubicSigns
 import LGTLean.Models.SU3Vertex.CubicSpacing
 import LGTLean.Models.SU3Vertex.CubicSpectrum
+import LGTLean.Models.SU3Vertex.CubicStep
+import LGTLean.Models.SU3Vertex.CubicTransfer
 import LGTLean.Models.SU3Vertex.CutLoops
 import LGTLean.Models.SU3Vertex.Defs
 import LGTLean.Models.SU3Vertex.Doublets
@@ -2792,6 +2795,7 @@ import LGTLean.Net.CommutingPencil.CauchyBinet
 import LGTLean.Net.CommutingPencil.CubicPair
 import LGTLean.Net.CommutingPencil.DoubleBracket
 import LGTLean.Net.CommutingPencil.Order
+import LGTLean.Net.CommutingPencil.QuadraticModes
 import LGTLean.Net.CommutingPencil.Reciprocals
 import LGTLean.Net.CommutingPencil.Sextic
 import LGTLean.Net.CommutingPencil.Triangles

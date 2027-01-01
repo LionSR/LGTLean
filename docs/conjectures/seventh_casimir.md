@@ -113,8 +113,7 @@ as soon as there are at least two rows. A [Cauchy determinant](../../LGTLean/Net
 then gives the signs. The criterion may be used on each of two factors,
 or on their transposes. [Cauchy–Binet](../../LGTLean/Net/CommutingPencil/CauchyBinet.lean)
 gives the product if the intermediate dimension is at least the smaller outer
-dimension. Verifying these hypotheses for the two single determinants in
-the cubic bases remains a separate problem.
+dimension. The sign hypotheses for the two factors are discussed below.
 
 **A choice of signs.** For the real three-term matrices with columns
 `B(j)(e_j + e_{j+1}) - A(j)(e_j + e_{j-1}) - ρ j e_j`, take
@@ -156,6 +155,18 @@ write `X` for the diagonal of `H` and `Y` for the matrix of `J`. Then
 `T = 6Y + (a/2)I - 3X²` satisfies the commutator identity of the
 [matrix criterion](../../LGTLean/Net/CommutingPencil/CubicPair.lean)
 with `F = -2X³`. This proves the identity without any assumption on signs.
+
+**Reduction to single entries.** Write `V_n(t)` for the ordered basis at
+baryon magnitude `t ≥ 0` with `n+1` kets. For the map with `n+1` columns let
+
+    P = V_n(t+1)⁻¹ V_n(t),       Q = V_{n+1}(t)⁻¹ D V_n(t+1).
+
+The [two quadratic identities](../../LGTLean/Models/SU3Vertex/CubicTransfer.lean)
+give the pencil equations for the rows of `P` and the columns of `Q` with
+strictly increasing slopes. In particular `Excess.creation_pos_of_entries`
+proves that every minor of `QP` is positive if `P,Q` have positive entries
+and the two companion matrices `Y` at lengths `n+1,n+2` have positive
+off-diagonal entries. Proving these inequalities is the remaining step.
 
 *Evidence* (`numerics/seventh_casimir_total_positivity.py`): true in all 2033 sectors tested, with up to 13 kets and quanta up to about 70, by the criterion of Gasca and Peña, in floating point with 120 digits. In the sectors where all minors were computed, the matrix of the left eigenvectors of `X` in the naive basis, the inverse Gram matrix, and the Gram
 matrix after the signs `(-1)^{i+j}`, are strictly totally positive as well, after signs and, for the first, a reversal of the order.

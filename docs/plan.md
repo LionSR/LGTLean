@@ -5045,7 +5045,9 @@ positive entries, the alternating signs of its inverse, and the ordered basis in
 the Fock space. `CubicCreation.lean` gives the determinant matrix in these bases.
 In `CubicPartner.lean` an explicit quadratic expression in the centred cubic
 and the position satisfies the commutator identity of the criterion.
-Strict positivity of the creation minors is open.
+`CubicTransfer.lean` reduces strict positivity of all creation minors to
+entrywise sign conditions on the companion and the two factors. These
+inequalities are open.
 `Net/PolynomialFock.lean` is to be moved to QICLean.
 
 Dimers on a cylinder (`Models/QuantumDimer/`, record in
