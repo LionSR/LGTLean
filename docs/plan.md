@@ -3474,6 +3474,12 @@ Stage 16, started:
   `LGT.YangMills.minMaxValue_cutoff_mem_card`, `LGT.YangMills.exists_quadratic_cutoff`, `ManyBody.exists_quadratic_cutoff`)
 - [x] the least energy of the pure theory is attained on the gauge-invariant states at every coupling
   (`Models/YangMills/{Diamagnetic,InvariantVacuum}.lean`)
+- [x] on a finite lattice the ground state of `Σ_e a_e E_e² + V` on `L²(G^E)` is unique, strictly positive and gauge invariant
+  at every coupling, for a compact group with a faithful representation and a link gap, for example a connected one, and a
+  gauge-invariant real potential `V` given by an algebraic operator; the same least energy on the gauge-invariant states
+  (`Net/{PositivityPreserving,PositiveGroundState}.lean`, `Models/YangMills/UniqueVacuum.lean`,
+  `LGT.YangMills.exists_isPositiveVacuum`). The gap above it is not quantitative and not uniform in the volume: this is not
+  the mass gap. Not covered: charges, fermions, continuous potentials that are not algebraic, groups without a link gap
 - [x] the energy of a large colour charge, without a cutoff and for every compact gauge group, with constants that depend on the
   links at the vertex only (`Net/ChargeCost.lean`, `Models/YangMills/ChargeCost.lean`, `LGT.YangMills.charge_cost`; for `SU(2)`
   `spin_charge_cost_physical`)
