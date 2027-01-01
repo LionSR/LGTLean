@@ -12,6 +12,17 @@ import Mathlib.Tactic.NoncommRing
 /-!
 # The spectral projection below a gap and its derivative
 
+Let `E` be the least point of the spectrum of a self-adjoint element `H` of a C⋆-algebra, with every
+other point of the spectrum at least `E + Δ` (`ManyBody.HasGapAbove`). Then the spectral projection
+`P` of `E` is `1 - (H - E)⁻¹ (H - E)` with the reduced resolvent `(H - E)⁻¹ (1 - P)`, of norm at
+most `1/Δ`. Nothing is assumed of the rank of `P`.
+
+* `ManyBody.HasGapAbove.norm_gapProjection_sub_add_le` — first-order perturbation theory of `P`,
+  with the explicit remainder `16 ‖D‖² / Δ²`.
+* `ManyBody.HasGapAbove.hasDerivWithinAt_gapProjection` — the derivative of the projection of a
+  differentiable family with a gap. The point `E(s)` need not be assumed to be continuous.
+
+The statements mention no gauge theory; the file moves to QICLean with `ManyBody.LocalNet`.
 -/
 
 open Set Filter
@@ -37,8 +48,8 @@ structure HasGapAbove (H : 𝒜) (E Δ : ℝ) : Prop where
   /-- the other points of the spectrum are at least `E + Δ` -/
   eq_or_le : ∀ x ∈ spectrum ℝ H, x = E ∨ E + Δ ≤ x
 
-/-- **The reduced resolvent** `(H - E)⁻¹ (1 - P)`: the function `1/(x - E)` of `H`, continued by zero
-to `x = E`. -/
+/-- **The reduced resolvent** `(H - E)⁻¹ (1 - P)`: the function `1/(x - E)` of `H`, continued by
+zero to `x = E`. -/
 def reducedResolvent (H : 𝒜) (E : ℝ) : 𝒜 :=
   cfc (fun x : ℝ ↦ (x - E)⁻¹) H
 

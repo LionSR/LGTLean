@@ -27,8 +27,8 @@ strong coupling.
 `C` such that for every `L ≥ 1`, all static charges `q` that occur, every inverse temperature
 `β ≥ 0` and every `0 < ε ≤ 1` the thermal state `P e^{-βH} / Tr (P e^{-βH})` of the states with the
 static charges `q` is within `ε` in trace norm of a density matrix on the same states which is a
-tensor network on the lattice of bond dimension at most `(C (1 + β) L^d / ε) ^ (C (1 + β))`: a matrix
-product operator for `d = 1`, a projected entangled pair operator for `d = 2`.
+tensor network on the lattice of bond dimension at most `(C (1 + β) L^d / ε) ^ (C (1 + β))`: a
+matrix product operator for `d = 1`, a projected entangled pair operator for `d = 2`.
 
 The weak coupling and low temperature regimes are included, and no gap is assumed; the constant
 depends on `g`, on `d` and on `N` or `M`. The theorems are the library's own, see

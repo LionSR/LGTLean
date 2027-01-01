@@ -9,6 +9,20 @@ import LGTLean.Reduction.QuasiAdiabatic.Filter
 /-!
 # The locality of the quasi-adiabatic generator
 
+Let `H(s) = Σ_v D_v + s Σ_k h_k`, where `D_v` acts on the site `v` and **has any norm**, and `h_k`
+acts on the support `S(k)` and has a norm of at most `J`. The generator of the quasi-adiabatic flow
+is the sum of the generators `K_k(s)` of the terms `h_k`
+(`ManyBody.LocalNet.Interaction.termGenerator`).
+
+* `ManyBody.LocalNet.Interaction.norm_conjEvolution_sub_ball_le` — the evolution of a local element
+  depends only weakly on the terms far away. The on-site terms do not enter the bound.
+* `ManyBody.LocalNet.Interaction.norm_termGenerator_sub_localGenerator_le` — `K_k(s)` is close to
+  the generator with the terms that are reached from `S(k)` in fewer than `R` steps, which is
+  localized in the region of these terms (`ManyBody.LocalNet.Interaction.localGenerator_mem`).
+* `ManyBody.LocalNet.Interaction.commute_localGenerator` — what commutes with every `D_v` and `h_k`,
+  for instance a gauge transformation, commutes with the local generators.
+
+The statements mention no gauge theory; the file moves to QICLean with `ManyBody.LocalNet`.
 -/
 
 open Finset MeasureTheory ProbabilityTheory
@@ -57,8 +71,8 @@ namespace Interaction
 localized at `v` and `h_k` in `S(k)`, and let `v` be at least the sum of `‖h_k‖` over the terms that
 meet a given one. For `B` localized in `Y` the evolution under `H` differs from the evolution under
 the `h_k` reached from `Y` in fewer than `R` steps and the `D_v` of the sites of these terms and of
-`Y` by at most `2 ‖B‖ N (2 v)^R |t|^(R+1) / (R+1)!`, `N` the sum of the norms of the terms reached in
-`R` steps. The norms of the `D_v` do not enter. -/
+`Y` by at most `2 ‖B‖ N (2 v)^R |t|^(R+1) / (R+1)!`, `N` the sum of the norms of the terms reached
+in `R` steps. The norms of the `D_v` do not enter. -/
 theorem norm_conjEvolution_sub_ball_le (Φ : 𝔄.Interaction S) (hΦ : ∀ k, IsSelfAdjoint (Φ.term k))
     (hD : ∀ v, D v ∈ 𝔄.region {v}) (hDs : ∀ v, IsSelfAdjoint (D v)) {v : ℝ}
     (hv : ∀ j, ∑ k ∈ near S j, ‖Φ.term k‖ ≤ v) (hv0 : 0 ≤ v) (hB : B ∈ 𝔄.region Y) (R : ℕ) (t : ℝ) :
@@ -149,8 +163,8 @@ def termGenerator (Φ : 𝔄.Interaction S) (σ : ℝ≥0) (k : K) (s : ℝ) : �
   quasiAdiabaticGenerator σ (Φ.pathHamiltonian D s) (Φ.term k)
 
 variable (D) in
-/-- **The local generator of the term `h_k`**: the generator with the terms of `H(s)` that are reached
-from the support of `h_k` in fewer than `R` steps. -/
+/-- **The local generator of the term `h_k`**: the generator with the terms of `H(s)` that are
+reached from the support of `h_k` in fewer than `R` steps. -/
 def localGenerator (Φ : 𝔄.Interaction S) (σ : ℝ≥0) (R : ℕ) (k : K) (s : ℝ) : 𝒜 :=
   quasiAdiabaticGenerator σ (Φ.ballHamiltonian D (S k) R s) (Φ.term k)
 

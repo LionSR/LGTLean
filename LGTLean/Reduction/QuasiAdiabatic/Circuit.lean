@@ -10,6 +10,21 @@ import LGTLean.Reduction.QuasiAdiabatic.Propagator
 /-!
 # A local evolution of finite time as a circuit of local gates
 
+Let `L_k(s)`, `0 ≤ s ≤ 1`, be continuous families of self-adjoint elements of the regions `T(k)`
+with norms at most `w` (`ManyBody.LocalNet.IsLocalFamily`), and let every region meet at most `b`
+regions. The evolution `U(1)` under `Σ_k L_k(s)` is compared with a product of one gate for every
+`k`, the evolution that adds the term `k` to the terms that were applied before it and are reached
+from `T(k)` in fewer than `r` steps (`ManyBody.LocalNet.localCircuit`).
+
+* `ManyBody.LocalNet.IsLocalFamily.addGate_mem_ballRegion` — the gates are local.
+* `ManyBody.LocalNet.IsLocalFamily.commute_addGate` — they commute with everything that commutes
+  with the generators.
+* `ManyBody.LocalNet.IsLocalFamily.norm_partialFlow_sub_localCircuit_le` — for `ℓ` terms, in any
+  order, the error is at most `ℓ · 2 w b (2 b² w)^r / (r + 1)!`. The time is not divided into steps.
+
+The bounds are the library's own.
+
+The statements mention no gauge theory; the file moves to QICLean with `ManyBody.LocalNet`.
 -/
 
 open Finset
@@ -144,7 +159,8 @@ theorem norm_addGate_sub_le (hk : k ∉ F) (hk' : k ∉ F') {c : ℝ} {n : ℕ}
   set A' := partialFlow L F' with hA'
   set B := partialFlow L (insert k F) with hB
   set B' := partialFlow L (insert k F') with hB'
-  have hAs := fun u hu ↦ (h.isPropagator F).hasDerivWithinAt_star (h.isSelfAdjoint_sum F) (s := u) hu
+  have hAs := fun u hu ↦
+    (h.isPropagator F).hasDerivWithinAt_star (h.isSelfAdjoint_sum F) (s := u) hu
   have hBs := fun u hu ↦ (h.isPropagator (insert k F')).hasDerivWithinAt_star
     (h.isSelfAdjoint_sum _) (s := u) hu
   have hBd := fun u hu ↦ (h.isPropagator (insert k F)).hasDerivWithinAt u hu
@@ -247,8 +263,8 @@ variable [DecidableEq V]
 
 /-- **The gate depends on the terms far away only weakly.** The gate that adds the term `k` to the
 terms of `F` differs from the gate that adds it to those terms of `F` that are reached from `T(k)`
-in fewer than `r` steps by at most `2 w N (2 b w)^r / (r+1)!`, `N` the number of terms reached in `r`
-steps. -/
+in fewer than `r` steps by at most `2 w N (2 b w)^r / (r+1)!`, `N` the number of terms reached in
+`r` steps. -/
 theorem norm_addGate_sub_ball_le {b : ℕ} (hb : ∀ j, (near T j).card ≤ b) (hk : k ∉ F) (r : ℕ)
     (hs : s ∈ Set.Icc (0 : ℝ) 1) :
     ‖addGate L F k s - addGate L (F ∩ ball T (T k) r) k s‖ ≤

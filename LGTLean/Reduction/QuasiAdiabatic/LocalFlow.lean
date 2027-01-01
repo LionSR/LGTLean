@@ -9,6 +9,19 @@ import LGTLean.Reduction.QuasiAdiabatic.Locality
 /-!
 # The quasi-adiabatic flow along the strength of an interaction
 
+Let `H(s) = W + Σ_v D_v + s Σ_k h_k`, `0 ≤ s ≤ 1`, have a gap `Δ` above the least point of its
+spectrum, where `W` commutes with all `D_v` and `h_k`, for instance an energy for the violation of
+Gauss' law. The terms `W` and `D_v` may have any norm.
+
+* `ManyBody.LocalNet.Interaction.sum_termGenerator` — the generator of the flow is the sum of the
+  generators of the terms `h_k`, and `W` does not enter it.
+* `ManyBody.LocalNet.Interaction.exists_unitary_intertwining` — the flow carries the spectral
+  subspace of `H(0)` into the one of `H(s)`, up to an error that is linear in the number of terms
+  and decays with `e^{-Δ² σ² / 2}`.
+* `ManyBody.LocalNet.Interaction.norm_propagator_sub_local_le` — the error of the restriction of the
+  generators to balls.
+
+The statements mention no gauge theory; the file moves to QICLean with `ManyBody.LocalNet`.
 -/
 
 open Finset

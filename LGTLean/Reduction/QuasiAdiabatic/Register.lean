@@ -9,6 +9,27 @@ import LGTLean.Reduction.RegisterGap
 /-!
 # The strong-coupling vacuum and the ground state on a finite register
 
+The flow and the circuit of `LGTLean/Reduction/QuasiAdiabatic/GroundCircuit.lean` for the
+Hamiltonians `Σ_e φ(l_e) - c Σ_k (T_{w_k} + T_{-w_k})` on configurations `l : E → R` with values in
+a finite set `R`, where `T_w` adds `w` to `l` and vanishes if this leads out of `R`. For the fluxes
+on the links of a lattice and the boundaries `w_k` of the plaquettes this is abelian lattice gauge
+theory.
+
+* `LGT.FluxTail.exists_isGappedPathBetween_registerInteraction` — at strong coupling the
+  Hamiltonians with `s c` in the place of `c` have a uniform gap, from the vacuum `l = 0` for
+  `s = 0` to the unique ground state `Ω` for `s = 1`.
+* `LGT.FluxTail.exists_flow_and_gateCircuit_registerInteraction` — so `Ω` is, up to a phase and an
+  exponentially small error, the image of the product state `l = 0` under a quasi-local flow and
+  under a circuit of local gates. The range and the depth of the circuit do not depend on the number
+  of sites for a given accuracy per term.
+
+Flow and gates commute with all functions of a quantity that the shifts conserve
+(`LGT.FluxTail.sectorFunctions`). For the divergence of the flux these are the projections to given
+static charges and the gauge transformations.
+
+**Strong coupling is a hypothesis**: `4 (k₀ + 2) e n c < Δ`, where a shift acts on at most `k₀`
+sites, a site belongs to at most `n` shifts, and `φ ≥ Δ` outside zero. The statements are the
+library's own.
 -/
 
 open Finset Matrix ManyBody
@@ -148,15 +169,15 @@ theorem vacuumState_mem_groundSpace {f : (E → R) → ℝ} (h0 : f 0 = 0) :
 
 /-! ### The path -/
 
-/-- **The gapped path from the vacuum to the ground state.** Let `φ_e(0) = 0` and `|a_k| ≤ c`, let the
-shift `w_k` and its coefficient depend on at most `q` sites `p_k`, and let every site belong to at
-most `n` of the `p_k`. Let `ω(χ)` be an energy of a conserved quantity `χ`, zero at `χ(0)`, such that
-the energy without shifts is at least `Δ` for `l ≠ 0`. If
+/-- **The gapped path from the vacuum to the ground state.** Let `φ_e(0) = 0` and `|a_k| ≤ c`, let
+the shift `w_k` and its coefficient depend on at most `q` sites `p_k`, and let every site belong to
+at most `n` of the `p_k`. Let `ω(χ)` be an energy of a conserved quantity `χ`, zero at `χ(0)`, such
+that the energy without shifts is at least `Δ` for `l ≠ 0`. If
 
 `H(s) = ω(χ(l)) + Σ_e φ_e(l_e) + s Σ_k (a_k(l) T_{w_k} + h.c.)`
 
-has the gap `Δ` for `0 ≤ s ≤ 1`, this is a gapped path from the vacuum `l = 0` to the ground state `Ω`
-of `H(1)`. -/
+has the gap `Δ` for `0 ≤ s ≤ 1`, this is a gapped path from the vacuum `l = 0` to the ground state
+`Ω` of `H(1)`. -/
 theorem isGappedPathBetween_hopInteraction [DecidableEq K] {φ : E → G → ℝ} {a : K → (E → G) → ℂ}
     {w : K → E → G} {p : K → Finset E} (ha : ∀ k x y, (∀ i ∈ p k, x i = y i) → a k x = a k y)
     (hw : ∀ k i, w k i ≠ 0 → i ∈ p k) {c Δ : ℝ} {n q : ℕ} (hc : 0 ≤ c) (hac : ∀ k x, ‖a k x‖ ≤ c)
@@ -233,8 +254,8 @@ theorem isGappedPathBetween_hopInteraction [DecidableEq K] {φ : E → G → ℝ
 
 /-- **The strong-coupling vacuum and the ground state.** Under the hypotheses of the gap theorem
 `LGT.FluxTail.exists_isGapped_registerInteraction` the Hamiltonians
-`Σ_e φ(l_e) - s c Σ_k (T_{w_k} + T_{-w_k})`, `0 ≤ s ≤ 1`, are a path with the gap `Δ - 4 e n c` from the
-vacuum `l = 0` to the unique ground state for `s = 1`. -/
+`Σ_e φ(l_e) - s c Σ_k (T_{w_k} + T_{-w_k})`, `0 ≤ s ≤ 1`, are a path with the gap `Δ - 4 e n c` from
+the vacuum `l = 0` to the unique ground state for `s = 1`. -/
 theorem exists_isGappedPathBetween_registerInteraction [DecidableEq K] {φ : G → ℝ} {c Δ : ℝ}
     {w : K → E → G} {n k₀ : ℕ} (hc : 0 ≤ c) (hφ0 : φ 0 = 0) (hφ : ∀ b ≠ 0, Δ ≤ φ b) (hΔ : 0 < Δ)
     (hk₀ : 0 < k₀) (hk : ∀ k, (univ.filter fun e ↦ w k e ≠ 0).card ≤ k₀)
@@ -254,7 +275,8 @@ theorem exists_isGappedPathBetween_registerInteraction [DecidableEq K] {φ : G �
             Submodule.span ℂ {Ω} := fun s hs ↦ by
     have h1 : s * c ≤ c := mul_le_of_le_one_left hc hs.2
     have h2 : 0 ≤ s * c := mul_nonneg hs.1 hc
-    have h3 := exists_isGapped_registerInteraction (R := R) (w := w) (φ := φ) (k₀ := k₀) hc hφ0 hφ hΔ
+    have h3 := exists_isGapped_registerInteraction (R := R) (w := w) (φ := φ) (k₀ := k₀) hc hφ0 hφ
+      hΔ
       hk₀ hk hn hsmall
     obtain ⟨-, E₀, Ω, h4, -, h5, h6⟩ := exists_isGapped_registerInteraction (R := R) (w := w)
       (φ := φ) (k₀ := k₀) h2 hφ0 hφ hΔ hk₀ hk hn (lt_of_le_of_lt (by gcongr) hsmall)
@@ -308,7 +330,8 @@ private theorem shift_le_gap {c Δ : ℝ} {n k₀ : ℕ} (hc : 0 ≤ c) (hn1 : 1
   have h1 : 4 * (k₀ + 1) * (Real.exp 1 * n * c) ≤ Δ - 4 * Real.exp 1 * n * c := by
     linarith [show 4 * (k₀ + 2) * Real.exp 1 * n * c =
       4 * (k₀ + 1) * (Real.exp 1 * n * c) + 4 * Real.exp 1 * n * c by ring]
-  have h2 : c ≤ Real.exp 1 * n * c := le_mul_of_one_le_left hc (one_le_mul_of_one_le_of_one_le he hn')
+  have h2 : c ≤ Real.exp 1 * n * c :=
+    le_mul_of_one_le_left hc (one_le_mul_of_one_le_of_one_le he hn')
   have h3 : 0 ≤ Real.exp 1 * n * c := by positivity
   refine ⟨by nlinarith, ?_⟩
   have h4 : 2 * Real.exp 1 * (k₀ * n) ^ 2 * (2 * c) ≤
@@ -322,18 +345,18 @@ private theorem shift_le_gap {c Δ : ℝ} {n k₀ : ℕ} (hc : 0 ≤ c) (hn1 : 1
 
 /-- **The ground state at strong coupling from the vacuum by a symmetric quasi-local evolution, and
 by a symmetric circuit.** Let `φ(0) = 0` and `φ ≥ Δ > 0` elsewhere, let every translation act on at
-most `k₀` sites and every site belong to at most `n ≥ 1` of them, and let `4 (k₀ + 2) e n c < Δ`. Then
-`H = Σ_e φ(l_e) - c Σ_k (T_{w_k} + T_{-w_k})` has a unique ground state `Ω`, with a gap of at least
-`m = Δ - 4 e n c`. Let `|0⟩` be the vacuum `l = 0`, and let `χ` be a quantity that every translation
-conserves.
+most `k₀` sites and every site belong to at most `n ≥ 1` of them, and let `4 (k₀ + 2) e n c < Δ`.
+Then `H = Σ_e φ(l_e) - c Σ_k (T_{w_k} + T_{-w_k})` has a unique ground state `Ω`, with a gap of at
+least `m = Δ - 4 e n c`. Let `|0⟩` be the vacuum `l = 0`, and let `χ` be a quantity that every
+translation conserves.
 
 * For every `σ ≥ 0` there are generators `K_k(s)`, `0 ≤ s ≤ 1`, Hermitian, of norm at most `2 σ c`,
   quasi-local around the support of `w_k`, and commuting with all functions of `χ`, such that the
   solution of `U' = i Σ_k K_k(s) U`, `U(0) = 1`, satisfies
   `‖U(1)|0⟩ - z Ω‖ ≤ (2 |K| c / m) e^{-m² σ² / 2}` with a phase `z`.
-* Let at most `g(R)` balls of radius `R` around the supports meet a given one. For every `ℓ ≥ 1` there
-  is a circuit `C` of unitary gates on balls of radius `ρ = flowRange (k₀ n)² g ℓ`, commuting with
-  all functions of `χ`, of depth `g(ρ) + 1`, with `‖C|0⟩ - z Ω‖ ≤ 3 |K| e^{-ℓ}`.
+* Let at most `g(R)` balls of radius `R` around the supports meet a given one. For every `ℓ ≥ 1`
+  there is a circuit `C` of unitary gates on balls of radius `ρ = flowRange (k₀ n)² g ℓ`, commuting
+  with all functions of `χ`, of depth `g(ρ) + 1`, with `‖C|0⟩ - z Ω‖ ≤ 3 |K| e^{-ℓ}`.
 
 Neither `ρ` nor the depth depends on the number of sites. -/
 theorem exists_flow_and_gateCircuit_registerInteraction [DecidableEq K] {φ : G → ℝ} {c Δ : ℝ}

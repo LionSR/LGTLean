@@ -10,6 +10,27 @@ import QICLean.Analysis.Calculus.Kernel
 /-!
 # The generator of the quasi-adiabatic flow
 
+For self-adjoint elements `H` and `V` of a C⋆-algebra and the centred Gaussian measure `γ` of
+standard deviation `σ`, the generator of the quasi-adiabatic flow is
+
+`K = ∫ dγ(x) ∫_0^x dt e^{itH} V e^{-itH}` (`ManyBody.quasiAdiabaticGenerator`).
+
+* It is self-adjoint, of norm at most `σ ‖V‖`, linear in `V`, and commutes with everything that
+  commutes with `H` and `V`; a conserved term added to `H` does not change it.
+* `i [H, K] = Ṽ - V` with the Gaussian average `Ṽ` of the evolution of `V`
+  (`ManyBody.I_smul_lie_quasiAdiabaticGenerator`), so that `K` is a solution of `i [H, K] = -V` up
+  to a term whose matrix elements between energies at the distance `ω` have the factor
+  `e^{-σ² ω² / 2}`.
+* The generators for two Hamiltonians are compared through their evolutions
+  (`ManyBody.norm_quasiAdiabaticGenerator_sub_le_moment`), which gives the locality of `K` in
+  `LGTLean/Reduction/QuasiAdiabatic/Locality.lean`.
+
+The flow, with a Gaussian filter, is that of Hastings and Wen, arXiv:cond-mat/0503554 (`zl7.tex`,
+lines 820–860). The explicit bounds are the library's own. For a filter of compact support
+in the energy and the flow for Hamiltonians with terms of bounded norm see
+`LGTLean/Net/SpectralFlow/`.
+
+The statements mention no gauge theory; the file moves to QICLean with `ManyBody.LocalNet`.
 -/
 
 open MeasureTheory ProbabilityTheory Set
@@ -105,8 +126,8 @@ theorem integral_exp_mul_abs_gaussianReal_le (σ : ℝ≥0) (w : ℝ) :
   refine (h4.trans ?_).le
   rw [h1, h1, neg_mul, neg_sq, two_mul]
 
-/-- **The absolute moments of a Gaussian**: `∫ (w |x|)^m dγ(x) / m! ≤ 2 q^m e^{(w σ / q)² / 2}` for every
-`q > 0`. The bound decays exponentially in `m`, at any rate. -/
+/-- **The absolute moments of a Gaussian**: `∫ (w |x|)^m dγ(x) / m! ≤ 2 q^m e^{(w σ / q)² / 2}` for
+every `q > 0`. The bound decays exponentially in `m`, at any rate. -/
 theorem integral_pow_abs_gaussianReal_le (σ : ℝ≥0) {w q : ℝ} (hw : 0 ≤ w) (hq : 0 < q) (m : ℕ) :
     w ^ m * (∫ x, |x| ^ m ∂gaussianReal 0 (σ ^ 2)) / m.factorial ≤
       2 * q ^ m * Real.exp ((w / q * σ) ^ 2 / 2) := by
@@ -138,15 +159,15 @@ theorem integrable_evolutionIntegral (hH : IsSelfAdjoint H) (V : 𝒜) (h : ℝ�
     (continuous_evolutionIntegral H V).aestronglyMeasurable
     (.of_forall fun x ↦ norm_evolutionIntegral_le hH V x)
 
-/-- **The Gaussian average of the evolution**, `∫ e^{ixH} V e^{-ixH} dγ(x)`, with the centred Gaussian
-measure `γ` of standard deviation `σ`. Between eigenvectors of `H` with the energies `E` and `E'` it
-has the matrix elements of `V`, multiplied by `e^{-σ² (E - E')² / 2}`. -/
+/-- **The Gaussian average of the evolution**, `∫ e^{ixH} V e^{-ixH} dγ(x)`, with the centred
+Gaussian measure `γ` of standard deviation `σ`. Between eigenvectors of `H` with the energies `E`
+and `E'` it has the matrix elements of `V`, multiplied by `e^{-σ² (E - E')² / 2}`. -/
 def gaussianAverage (σ : ℝ≥0) (H V : 𝒜) : 𝒜 :=
   ∫ x, conjEvolution H x V ∂gaussianReal 0 (σ ^ 2)
 
 /-- **The generator of the quasi-adiabatic flow**, `∫ dγ(x) ∫_0^x dt e^{itH} V e^{-itH}`, with the
-centred Gaussian measure `γ` of standard deviation `σ`. Between eigenvectors of `H` with the energies
-`E` and `E'` it has the matrix elements of `V`, multiplied by `i (1 - e^{-σ² ω² / 2}) / ω`,
+centred Gaussian measure `γ` of standard deviation `σ`. Between eigenvectors of `H` with the
+energies `E` and `E'` it has the matrix elements of `V`, multiplied by `i (1 - e^{-σ² ω² / 2}) / ω`,
 `ω = E - E'`. -/
 def quasiAdiabaticGenerator (σ : ℝ≥0) (H V : 𝒜) : 𝒜 :=
   ∫ x, evolutionIntegral H V x ∂gaussianReal 0 (σ ^ 2)
@@ -192,8 +213,8 @@ theorem isSelfAdjoint_quasiAdiabaticGenerator (σ : ℝ≥0) (hH : IsSelfAdjoint
   refine h2.symm.trans (integral_congr_ae (.of_forall fun x ↦ ?_))
   exact (isSelfAdjoint_evolutionIntegral hH hV x).star_eq
 
-/-- **The symmetries of the generator**: an element that commutes with `H` and with `V` commutes with
-the generator. -/
+/-- **The symmetries of the generator**: an element that commutes with `H` and with `V` commutes
+with the generator. -/
 theorem commute_quasiAdiabaticGenerator (σ : ℝ≥0) (hH : IsSelfAdjoint H) (hBH : Commute B H)
     (hBV : Commute B V) : Commute B (quasiAdiabaticGenerator σ H V) := by
   have h1 : ∀ x, ⁅B, evolutionIntegral H V x⁆ = 0 := fun x ↦ by
@@ -204,8 +225,8 @@ theorem commute_quasiAdiabaticGenerator (σ : ℝ≥0) (hH : IsSelfAdjoint H) (h
   simp only [h1, integral_zero] at h2
   rwa [Ring.lie_def, sub_eq_zero] at h2
 
-/-- **Conserved terms do not contribute to the generator**: a self-adjoint element that commutes with
-`H` and `V` can be added to `H`. -/
+/-- **Conserved terms do not contribute to the generator**: a self-adjoint element that commutes
+with `H` and `V` can be added to `H`. -/
 theorem quasiAdiabaticGenerator_add_of_commute (σ : ℝ≥0) {W : 𝒜} (hWH : Commute W H)
     (hWV : Commute W V) :
     quasiAdiabaticGenerator σ (W + H) V = quasiAdiabaticGenerator σ H V := by
@@ -231,8 +252,8 @@ theorem quasiAdiabaticGenerator_sum {K : Type*} (F : Finset K) (hH : IsSelfAdjoi
 
 /-! ### Dependence on the Hamiltonian -/
 
-/-- **The comparison of two evolutions.** If `‖[H' - H, e^{isH'} V e^{-isH'}]‖ ≤ c |s|^n` for all `s`,
-then the evolutions of `V` under `H'` and `H` for the time `t` differ by at most
+/-- **The comparison of two evolutions.** If `‖[H' - H, e^{isH'} V e^{-isH'}]‖ ≤ c |s|^n` for all
+`s`, then the evolutions of `V` under `H'` and `H` for the time `t` differ by at most
 `c |t|^{n+1} / (n+1)`. -/
 theorem norm_conjEvolution_sub_conjEvolution_le (hH : IsSelfAdjoint H) (H' V : 𝒜) {c : ℝ} {n : ℕ}
     (h : ∀ s, ‖⁅H' - H, conjEvolution H' s V⁆‖ ≤ c * |s| ^ n) (t : ℝ) :
@@ -291,7 +312,8 @@ theorem norm_quasiAdiabaticGenerator_sub_le (hH : IsSelfAdjoint H) (hH' : IsSelf
   have h1 := norm_quasiAdiabaticGenerator_sub_le_moment (σ := σ) hH hH' V
     (c := 2 * ‖H' - H‖ * ‖V‖) (n := 1) fun t ↦ by
       have h2 := norm_conjEvolution_sub_conjEvolution_le hH H' V (c := 2 * ‖H' - H‖ * ‖V‖) (n := 0)
-        (fun s ↦ by simpa [norm_conjEvolution hH'] using norm_lie_le (H' - H) (conjEvolution H' s V))
+        (fun s ↦ by
+          simpa [norm_conjEvolution hH'] using norm_lie_le (H' - H) (conjEvolution H' s V))
         t
       simpa using h2
   have h3 : ∫ x, x ^ 2 ∂gaussianReal 0 (σ ^ 2) = (σ : ℝ) ^ 2 := by

@@ -9,6 +9,19 @@ import QICLean.ManyBody.Hamiltonian.GroundSpace
 /-!
 # The quasi-adiabatic flow of the ground vectors
 
+The flow of `LGTLean/Reduction/QuasiAdiabatic/Flow.lean` for a path of Hermitian matrices `H(s)`
+with a gap `Δ`, in terms of ground vectors. Let `U` be the propagator of the generators with a
+filter of width `σ`, and `‖H'(s)‖ ≤ v`.
+
+* `ManyBody.IsGappedPath.exists_mem_groundSpace_norm_sub_le` — a unit ground vector of `H(0)` goes
+  to within `s (v/Δ) e^{-Δ² σ² / 2}` of a unit ground vector of `H(s)`, also for degenerate ground
+  spaces.
+* `ManyBody.IsGappedPath.exists_phase_norm_sub_le` — for a unique ground vector `Ω` of `H(s)` the
+  image is close to `z Ω` with a phase `z`.
+* `ManyBody.IsGappedPath.norm_expectation_sub_le` — the expectation values in `Ω` are those of
+  `U* A U` in the ground vector of `H(0)`, up to `2 ‖A‖` times this error.
+
+The statements mention no gauge theory; the file moves to QICLean with `ManyBody.LocalNet`.
 -/
 
 open Matrix Set
@@ -106,9 +119,9 @@ theorem exists_norm_eq_one_smul_eq {𝓔 : Type*} [NormedAddCommGroup 𝓔] [Nor
   exact ⟨z, hφ, rfl⟩
 
 /-- **Ground vectors under an approximate intertwiner.** Let the unitary `Y` carry the spectral
-subspace of `H₀` at `E₀` into the one of `H₁` at `E₁`, and let `C` agree with `Y` on the first of them
-up to `ε`. Then `C` carries every unit ground vector of `H₀` to within `ε` of a unit ground vector of
-`H₁`. -/
+subspace of `H₀` at `E₀` into the one of `H₁` at `E₁`, and let `C` agree with `Y` on the first of
+them up to `ε`. Then `C` carries every unit ground vector of `H₀` to within `ε` of a unit ground
+vector of `H₁`. -/
 theorem HasGapAbove.exists_mem_groundSpace_norm_sub_le {H₀ H₁ Y C : Matrix n n ℂ} {E₀ E₁ ε : ℝ}
     (h : HasGapAbove H₁ E₁ Δ) (hY : Y ∈ unitary (Matrix n n ℂ))
     (hYP : Y * gapProjection H₀ E₀ = gapProjection H₁ E₁ * Y)
@@ -136,8 +149,8 @@ theorem HasGapAbove.exists_phase_norm_sub_le {H₀ H₁ Y C : Matrix n n ℂ} {E
   obtain ⟨z, hz, rfl⟩ := exists_norm_eq_one_smul_eq h3 hΩ h2
   exact ⟨z, hz, h4⟩
 
-/-- **Expectation values of a vector prepared by a unitary**: for `‖C Ω₀ - z Ω‖ ≤ ε`, `C` unitary and
-`z` a phase, `|⟨Ω, A Ω⟩ - ⟨Ω₀, C* A C Ω₀⟩| ≤ 2 ε ‖A‖`. -/
+/-- **Expectation values of a vector prepared by a unitary**: for `‖C Ω₀ - z Ω‖ ≤ ε`, `C` unitary
+and `z` a phase, `|⟨Ω, A Ω⟩ - ⟨Ω₀, C* A C Ω₀⟩| ≤ 2 ε ‖A‖`. -/
 theorem norm_expectation_sub_le_of_phase {C : Matrix n n ℂ} (hC : C ∈ unitary (Matrix n n ℂ))
     {Ω₀ Ω : EuclideanSpace ℂ n} (h1 : ‖Ω₀‖ = 1) (hΩ : ‖Ω‖ = 1) {z : ℂ} (hz : ‖z‖ = 1) {ε : ℝ}
     (h : ‖toEuclideanLin C Ω₀ - z • Ω‖ ≤ ε) (A : Matrix n n ℂ) :
@@ -166,8 +179,8 @@ namespace IsGappedPath
 variable {H V U : ℝ → Matrix n n ℂ} {E : ℝ → ℝ} {Δ v : ℝ} {σ : ℝ≥0}
 
 /-- **The flow of a ground vector.** The propagator `U` of the quasi-adiabatic generators carries
-every unit ground vector `Ω₀` of `H(0)` to within `s (v/Δ) e^{-Δ² σ² / 2}` of a unit ground vector of
-`H(s)`. The ground spaces may be degenerate. -/
+every unit ground vector `Ω₀` of `H(0)` to within `s (v/Δ) e^{-Δ² σ² / 2}` of a unit ground vector
+of `H(s)`. The ground spaces may be degenerate. -/
 theorem exists_mem_groundSpace_norm_sub_le (h : IsGappedPath H V E Δ)
     (hU : IsPropagator (fun s ↦ quasiAdiabaticGenerator σ (H s) (V s)) U)
     (hv : ∀ s ∈ Icc (0 : ℝ) 1, ‖V s‖ ≤ v) {Ω₀ : EuclideanSpace ℂ n}

@@ -172,7 +172,8 @@ theorem mem_unitary (h : IsPropagator K U) (hK : ContinuousOn K (Icc 0 1))
 `‖U(s) - U'(s)‖ ≤ c s`. -/
 theorem norm_sub_le (h : IsPropagator K U) (h' : IsPropagator K' U')
     (hK : ContinuousOn K (Icc 0 1)) (hK' : ContinuousOn K' (Icc 0 1))
-    (hs : ∀ s ∈ Icc (0 : ℝ) 1, IsSelfAdjoint (K s)) (hs' : ∀ s ∈ Icc (0 : ℝ) 1, IsSelfAdjoint (K' s))
+    (hs : ∀ s ∈ Icc (0 : ℝ) 1, IsSelfAdjoint (K s))
+    (hs' : ∀ s ∈ Icc (0 : ℝ) 1, IsSelfAdjoint (K' s))
     {c : ℝ} (hc : ∀ s ∈ Icc (0 : ℝ) 1, ‖K s - K' s‖ ≤ c) {s : ℝ} (hsI : s ∈ Icc (0 : ℝ) 1) :
     ‖U s - U' s‖ ≤ c * s := by
   have h1 := norm_sub_zero_le_of_norm_derivWithin_le (f := fun s ↦ star (U' s) * U s)

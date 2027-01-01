@@ -9,6 +9,20 @@ import QICLean.Algebra.Combinatorics.ConnectedSetCount
 /-!
 # Balls of overlapping supports and schedules of disjoint gates
 
+Let `S(k)` be the supports of the terms of an interaction. Two terms are neighbours if their
+supports meet. This file is about the regions of the terms that are reached from a region in fewer
+than `R` steps (`ManyBody.LocalNet.ballRegion`), on which the gates of a circuit act.
+
+* `ManyBody.LocalNet.ballRegion_ballRegion_subset` — balls with respect to balls are contained in
+  balls with respect to the original supports.
+* `ManyBody.LocalNet.exists_isSchedule` — the gates on the balls of radius `r` can be applied in
+  `m + 1` layers of gates on disjoint regions, if every ball meets at most `m` others.
+* `ManyBody.LocalNet.card_filter_not_disjoint_ballRegion_le`,
+  `ManyBody.LocalNet.card_filter_not_disjoint_ballRegion_le_of_pos` — the number of the balls that
+  meet a given one, in general and for supports with positions in `ℤ^d`, where it grows with a power
+  of `r` only.
+
+The statements mention no gauge theory; the file moves to QICLean with `ManyBody.LocalNet`.
 -/
 
 open Finset
@@ -143,9 +157,9 @@ theorem ballRegion_support_subset {x R : ℕ} {l : K} (hl : l ∈ reach S Y x) :
     obtain ⟨r, hr, har⟩ := mem_ball.1 ha
     exact support_subset_ballRegion (mem_ball.2 ⟨_, by omega, reach_trans hl har⟩) hva
 
-/-- **Balls of balls.** With the balls of radius `R` about the supports in the place of the supports,
-the balls of radius `r` are contained in the balls of radius `(2 R + 1)(r + 1)` of the original
-supports. -/
+/-- **Balls of balls.** With the balls of radius `R` about the supports in the place of the
+supports, the balls of radius `r` are contained in the balls of radius `(2 R + 1)(r + 1)` of the
+original supports. -/
 theorem ballRegion_ballRegion_subset [IsLocallyFinite fun k ↦ ballRegion S (S k) R] (k : K)
     (r : ℕ) : ballRegion (fun k ↦ ballRegion S (S k) R) (ballRegion S (S k) R) r ⊆
       ballRegion S (S k) ((2 * R + 1) * (r + 1)) := by
@@ -243,8 +257,8 @@ theorem card_filter_not_disjoint_ballRegion_le {b : ℕ} (hb : ∀ j, (near S j)
 
 /-- **The number of balls that meet a given one on a lattice.** Let the supports have positions in
 `ℤ^d`, such that the coordinates of the positions of two supports that meet differ by at most one,
-and let at most `N` supports have the same position. Then at most `N (4 r + 3)^d` balls of radius `r`
-meet a given one. -/
+and let at most `N` supports have the same position. Then at most `N (4 r + 3)^d` balls of radius
+`r` meet a given one. -/
 theorem card_filter_not_disjoint_ballRegion_le_of_pos {ι : Type*} [Fintype ι] (pos : K → ι → ℤ)
     (hpos : ∀ k l, ¬Disjoint (S k) (S l) → ∀ i, |pos k i - pos l i| ≤ 1) {N : ℕ}
     (hN : ∀ x, (univ.filter fun k ↦ pos k = x).card ≤ N) (r : ℕ) (k : K) :

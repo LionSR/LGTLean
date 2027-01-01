@@ -9,6 +9,26 @@ import LGTLean.States.GroundStatePEPS.LabelSum
 
 /-!
 # The average of a projected entangled pair state over the gauge group
+
+Let the variables `i` of a state sit at the vertices of a square grid, and let a gauge
+transformation `γ` act on `i` by a unitary matrix `θ_i(γ(x), γ(y))`, `x` the vertex of `i` and `y` a
+second end, which is `x` itself or the next vertex to the right or above
+(`LGT.GroundStatePEPS.IsNextVertex`). The links of a lattice and matter at the vertices have this
+form, for every group, abelian or not.
+
+* `LGT.GroundStatePEPS.stateCoeff_labelSum_averageKernel` — **the average of a projected entangled
+  pair state over the gauge group is a projected entangled pair state**, with `m` times the bond
+  dimension, if the average at every vertex is a sum of `m` terms. The bonds hand the group element
+  of a vertex to the links that end there.
+* `LGT.GroundStatePEPS.exists_isGridPEPS_of_isAveraging` — so an approximation of a gauge-invariant
+  vector by projected entangled pair states can be made gauge invariant. The error is doubled.
+
+By `LGT.exists_isAveraging_linkGaugeAction` the number `m` depends only on the dimension of the
+space of the variables with an end at the vertex. Gauge-invariant projected entangled pair states
+are constructed in arXiv:1511.08426, and obtained from states with a global symmetry in
+arXiv:1407.1025; here no symmetry of the single tensors is claimed, only the vector is invariant. The
+statements are the library's own. Untruncated links of a compact group are treated in
+`LGTLean/Examples/CompactGroupPEPS.lean` and `LGTLean/Examples/CompactGroupSymmetricPEPS.lean`.
 -/
 
 open Finset ManyBody TNLean.PEPS TNLean.PEPS.Approximation Matrix
@@ -167,10 +187,10 @@ theorem stateCoeff_labelSum_averageKernel (pos : I ↪ SquareLatticeVertex L L �
   ring
 
 /-- **The gauge-invariant approximation.** Let the gauge group act on variables on a grid by unitary
-matrices, let its average at every vertex be a finite sum with `m` terms, and let the gauge-invariant
-unit vector `Ω` have an approximation by a projected entangled pair state of bond dimension `C L^c`
-with the error `1/L`. Then there is a gauge-invariant unit vector within `2/L` of `Ω` that is a
-projected entangled pair state of bond dimension `m C L^c`. -/
+matrices, let its average at every vertex be a finite sum with `m` terms, and let the
+gauge-invariant unit vector `Ω` have an approximation by a projected entangled pair state of bond
+dimension `C L^c` with the error `1/L`. Then there is a gauge-invariant unit vector within `2/L` of
+`Ω` that is a projected entangled pair state of bond dimension `m C L^c`. -/
 theorem exists_isGridPEPS_of_isAveraging {pos : I ↪ SquareLatticeVertex L L × Fin k}
     {tgt : I → SquareLatticeVertex L L} (ht : IsNextVertex pos tgt) {b₀ : B}
     {θ : I → 𝒢 × 𝒢 →* Matrix B B ℂ} (hθ : ∀ i g, (θ i g)ᴴ * θ i g = 1)

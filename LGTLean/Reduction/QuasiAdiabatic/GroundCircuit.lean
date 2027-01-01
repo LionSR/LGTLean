@@ -20,20 +20,21 @@ conservation law. Let `H(s)` have a gap of at least `Δ` for all `s`, let `Ω₀
   filter of width `σ` satisfies `‖U(1) Ω₀ - z Ω‖ ≤ (|K| J / Δ) e^{-Δ² σ² / 2}` with a phase `z`
   (`ManyBody.IsGappedPathBetween.exists_flow`). Every `K_k(s)` is Hermitian, of norm at most `σ J`,
   and close to operators on balls about the support of `h_k`.
-* **The circuit.** If the number of balls of radius `R` that meet a given one is at most `g(R)`, then
-  for every `ℓ ≥ 1` there is a circuit `C` of unitary gates on balls of radius `ρ`, of depth
-  `g(ρ) + 1`, with `‖C Ω₀ - z Ω‖ ≤ 3 |K| e^{-ℓ}`; `ρ` depends on `g` and on `ℓ` only, not on the size
-  of the system (`ManyBody.IsGappedPathBetween.exists_gateCircuit`).
+* **The circuit.** If the number of balls of radius `R` that meet a given one is at most `g(R)`,
+  then for every `ℓ ≥ 1` there is a circuit `C` of unitary gates on balls of radius `ρ`, of depth
+  `g(ρ) + 1`, with `‖C Ω₀ - z Ω‖ ≤ 3 |K| e^{-ℓ}`; `ρ` depends on `g` and on `ℓ` only, not on the
+  size of the system (`ManyBody.IsGappedPathBetween.exists_gateCircuit`).
 
-A symmetry of all `D_v` and `h_k` commutes with every generator `K_k(s)`, with `U` and with every gate
-of `C`. This includes the local symmetries of a gauge theory: a gauge-invariant interaction gives a
-gauge-invariant flow and gauge-invariant gates. In both cases the expectation value of an observable
-`A` in `Ω` is the one of `U(1)* A U(1)` or `C* A C` in `Ω₀` up to `2 ‖A‖` times the error
+A symmetry of all `D_v` and `h_k` commutes with every generator `K_k(s)`, with `U` and with every
+gate of `C`. This includes the local symmetries of a gauge theory: a gauge-invariant interaction
+gives a gauge-invariant flow and gauge-invariant gates. In both cases the expectation value of an
+observable `A` in `Ω` is the one of `U(1)* A U(1)` or `C* A C` in `Ω₀` up to `2 ‖A‖` times the error
 (`ManyBody.norm_expectation_sub_le_of_phase`).
 
-The flow is that of Hastings and Wen, arXiv:cond-mat/0503554, with the filter of Osborne,
-arXiv:quant-ph/0601019; see also Bachmann, Michalakis, Nachtergaele and Sims, arXiv:1102.0842. The
-explicit bounds are the library's own. The statements mention no gauge theory; the file moves to
+The flow, with a Gaussian filter, is that of Hastings and Wen, arXiv:cond-mat/0503554; see also
+Bachmann, Michalakis, Nachtergaele and Sims, arXiv:1102.0842. The simulation of the adiabatic
+evolution of gapped spin systems by local unitaries is studied by Osborne, arXiv:quant-ph/0601019.
+The explicit bounds are the library's own. The statements mention no gauge theory; the file moves to
 QICLean with `ManyBody.LocalNet`.
 
 ## Main definitions
@@ -107,10 +108,10 @@ variable {Φ : Interaction X S} {D : V → Matrix (Config X) (Config X) ℂ}
 `K_k(s)`, `0 ≤ s ≤ 1`, with the following properties.
 
 * `K_k(s)` is Hermitian, of norm at most `σ J`, and commutes with the symmetries `𝒢`.
-* `K_k(s)` is quasi-local: for every radius `R` there is an operator with the same properties that is
-  supported on the region reached from `S(k)` in fewer than `R` steps through overlapping supports,
-  and that differs from `K_k(s)` by at most `4 a J² / y² (2 a² J / y)^R e^{y² σ² / 2}`, `a = q n`,
-  for every `y > 0`. -/
+* `K_k(s)` is quasi-local: for every radius `R` there is an operator with the same properties that
+  is supported on the region reached from `S(k)` in fewer than `R` steps through overlapping
+  supports, and that differs from `K_k(s)` by at most `4 a J² / y² (2 a² J / y)^R e^{y² σ² / 2}`,
+  `a = q n`, for every `y > 0`. -/
 structure IsQuasiLocalGenerator (S : K → Finset V) (𝒢 : Set (Matrix (Config X) (Config X) ℂ))
     (n q : ℕ) (J : ℝ) (σ : ℝ≥0) (G : K → ℝ → Matrix (Config X) (Config X) ℂ) : Prop where
   continuous : ∀ k, Continuous (G k)
@@ -144,9 +145,9 @@ theorem isQuasiLocalGenerator (h : IsGappedPathBetween Φ D W n q J Δ Ω₀ Ω)
       fun _ hy ↦ LocalNet.Interaction.norm_termGenerator_sub_localGenerator_le h.isUniform
         h.site_mem hDs σ R k hs hy⟩ }
 
-/-- **The ground states are connected by a quasi-local flow.** For every width `σ` of the filter there
-are quasi-local generators `K_k(s)` (`ManyBody.IsGappedPathBetween.IsQuasiLocalGenerator`) such that
-the solution `U` of `U' = i Σ_k K_k(s) U`, `U(0) = 1`, is unitary and satisfies
+/-- **The ground states are connected by a quasi-local flow.** For every width `σ` of the filter
+there are quasi-local generators `K_k(s)` (`ManyBody.IsGappedPathBetween.IsQuasiLocalGenerator`)
+such that the solution `U` of `U' = i Σ_k K_k(s) U`, `U(0) = 1`, is unitary and satisfies
 `‖U(1) Ω₀ - z Ω‖ ≤ (|K| J / Δ) e^{-Δ² σ² / 2}` with a phase `z`. The symmetries `𝒢` of all `D_v` and
 `h_k` commute with the `K_k(s)` and with `U`. -/
 theorem exists_flow (h : IsGappedPathBetween Φ D W n q J Δ Ω₀ Ω)
@@ -192,7 +193,8 @@ theorem exists_gateCircuit (h : IsGappedPathBetween Φ D W n q J Δ Ω₀ Ω)
   obtain ⟨C, h1, h2, Y, hY, hYP, hYC⟩ := LocalNet.Interaction.exists_gateCircuit_of_growth
     h.isUniform h.site_mem h.isHermitian_site isClosed_matrixNet_region star_mem_matrixNet_region
     (hgap 0 ⟨le_rfl, zero_le_one⟩).pos h.commute_site h.commute_term hgap hJΔ hκ1 hκ hg hℓ
-  exact ⟨C, h1, fun B hB ↦ h2 B (h𝒢D B hB) (h𝒢Φ B hB), (hgap 1 ⟨zero_le_one, le_rfl⟩).exists_phase_norm_sub_le hY hYP hYC hΩ₀
+  exact ⟨C, h1, fun B hB ↦ h2 B (h𝒢D B hB) (h𝒢Φ B hB),
+    (hgap 1 ⟨zero_le_one, le_rfl⟩).exists_phase_norm_sub_le hY hYP hYC hΩ₀
     h.norm_zero h.norm_one hspan⟩
 
 end IsGappedPathBetween

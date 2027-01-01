@@ -13,6 +13,20 @@ import Mathlib.MeasureTheory.Measure.CharacteristicFunction.Basic
 /-!
 # The quasi-adiabatic flow of a gapped family
 
+Let `H(s)`, `0 ≤ s ≤ 1`, be a path of self-adjoint elements of a C⋆-algebra with the continuous
+derivative `V(s)` and a gap `Δ` above the least point `E(s)` of the spectrum
+(`ManyBody.IsGappedPath`), with spectral projections `P(s)` of any rank. The propagator `U(s)` of
+the generators `K(s)` of `LGTLean/Reduction/QuasiAdiabatic/Filter.lean` is close to a unitary that
+carries `P(0)` into `P(s)`:
+
+* `ManyBody.IsGappedPath.exists_unitary_intertwining` — there are unitaries `Y` with
+  `Y P(0) = P(s) Y` and an error of at most `s (v/Δ) e^{-Δ² σ² / 2}` between `U(s)` and `Y` on the
+  range of `P(0)`, for `‖V(s)‖ ≤ v`.
+
+The error comes from the Gaussian filter of width `σ`, which does not vanish at the gap. For the
+sources see `LGTLean/Reduction/QuasiAdiabatic/Filter.lean`.
+
+The statements mention no gauge theory; the file moves to QICLean with `ManyBody.LocalNet`.
 -/
 
 open MeasureTheory ProbabilityTheory Set

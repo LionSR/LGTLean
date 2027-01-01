@@ -10,7 +10,34 @@ import LGTLean.Reduction.RegisterBoxMatrix
 import LGTLean.States.ThermalState.BoundedDegree
 
 /-!
-# Thermal states
+# Thermal states of `U(1)` gauge theory with fermions are gauge-invariant tensor networks
+
+Let `H` be the Hamiltonian of `U(1)` gauge theory with fermions at the vertices of a finite lattice,
+with the fluxes of the links in a finite set `R` that contains zero and one, and let `P` be the
+projection to the states that obey Gauss' law `n_v = (div l)_v + s_v` with static charges `s_v`. The
+thermal state is `P e^{-βH} / Tr (P e^{-βH})` (`LGT.FluxMatter.thermalState`).
+
+**Theorem** (`LGT.FluxMatter.exists_isMatterNetworkOperator_hypercubicOpen`). For every coupling and
+all bounds of the masses and the hopping amplitudes there is a constant `C` such that on every
+lattice `{0, …, L - 1}^d`, for every `β ≥ 0` and `0 < ε ≤ 1`, a density matrix that is supported on
+the states that obey Gauss' law is within `ε` of the thermal state in trace norm and is, up to
+signs, a tensor network on the lattice of bond dimension at most
+`(C (1 + β) L^d / ε) ^ (C (1 + β))`. **At a fixed temperature this is a power of `L^d / ε`.** No gap
+is assumed.
+
+The version for an arbitrary lattice is `LGT.FluxMatter.exists_isMatterNetworkOperator_fluxSign`.
+
+**What is not claimed.** The matrix elements of the network are those of the density matrix
+multiplied by the signs `LGT.FluxMatter.fluxSign` that eliminate the fermions; these signs are not
+local, and a fermionic tensor network is not constructed. The fluxes are bounded, and `C` depends on
+`R`. Without a bound of the fluxes and for every compact group see
+`LGTLean/Examples/FermionThermalNetwork.lean` and `LGTLean/Examples/GraphFermionNetwork.lean`, where
+the logarithm of the bond dimension is of the order `log²` in the volume. The bound grows with `β`,
+and nothing is said about ground states.
+
+The proof combines the cluster expansion of `e^{-βH}` and its tensor network, as in
+arXiv:cond-mat/0508554 and arXiv:1406.2973 for spin systems, with Gauss' law as a network; see
+`LGTLean/States/ThermalState/BoundedDegree.lean`. The statements are the library's own.
 -/
 
 open Finset Matrix ManyBody TNLean.Network

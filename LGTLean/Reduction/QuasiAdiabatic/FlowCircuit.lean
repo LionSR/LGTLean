@@ -10,6 +10,21 @@ import Mathlib.Analysis.Complex.ExponentialBounds
 /-!
 # The quasi-adiabatic flow as a circuit
 
+Let `H(s) = W + Σ_v D_v + s Σ_k h_k`, `0 ≤ s ≤ 1`, have the gap `Δ`, as in
+`LGTLean/Reduction/QuasiAdiabatic/LocalFlow.lean`.
+
+* `ManyBody.LocalNet.Interaction.exists_gateCircuit` — a circuit of unitary gates on balls that
+  carries the spectral subspace of `H(0)` into the one of `H(1)`, with an explicit error for every
+  width of the filter, radius of the generators and radius of the gates.
+* `ManyBody.LocalNet.Interaction.exists_gateCircuit_of_growth` — these parameters chosen: for every
+  `ℓ ≥ 1` the error is at most `3 |K| e^{-ℓ}`, `|K|` the number of terms, for gates of the range
+  `ManyBody.LocalNet.Interaction.flowRange`, which depends on `ℓ` and on the growth of the balls and
+  not on the size of the system.
+
+The gates commute with everything that commutes with all `D_v` and `h_k`. The constants are not
+optimized.
+
+The statements mention no gauge theory; the file moves to QICLean with `ManyBody.LocalNet`.
 -/
 
 open Finset
@@ -42,9 +57,9 @@ theorem isLocalFamily_localGenerator (hΦ : Φ.IsUniform n q J) (hD : ∀ v, D v
 
 /-- **The flow as a circuit.** Let `H(s) = W + Σ_v D_v + s Σ_k h_k` have the gap `Δ` for
 `0 ≤ s ≤ 1`, where the `h_k` are of finite range and `W`, for instance an energy for the violation
-of a conservation law, commutes with all `D_v` and `h_k`. For every width `σ` of the filter, every radius `R` of the local generators, every radius `r` of the
-gates and every `y > 0` there is a circuit `C` of range `ρ = (2 R + 1)(r + 1)` with the following
-properties.
+of a conservation law, commutes with all `D_v` and `h_k`. For every width `σ` of the filter, every
+radius `R` of the local generators, every radius `r` of the gates and every `y > 0` there is a
+circuit `C` of range `ρ = (2 R + 1)(r + 1)` with the following properties.
 
 * Its depth is `m + 1`, if every ball of radius `ρ` meets at most `m` of these balls.
 * Its gates commute with everything that commutes with all `D_v` and `h_k`.
@@ -52,7 +67,8 @@ properties.
   this subspace into the one of `H(1)`, up to an error that is linear in the number of terms:
 
 `|K| ((J/Δ) e^{-Δ² σ² / 2} + 4 a J² / y² (2 a² J / y)^R e^{y² σ² / 2}
-  + 2 σ J b (2 b² σ J)^r / (r+1)!)`, `a = q n`,
+  + 2 σ J b (2 b² σ J)^r / (r+1)!)`,
+`a = q n`,
 
 `b` a bound of the number of balls of radius `R` that meet a given one. -/
 theorem exists_gateCircuit (hΦ : Φ.IsUniform n q J) (hD : ∀ v, D v ∈ 𝔄.region {v})
@@ -110,8 +126,8 @@ theorem exists_gateCircuit (hΦ : Φ.IsUniform n q J) (hD : ∀ v, D v ∈ 𝔄.
 
 /-! ### The choice of the parameters -/
 
-/-- **The range of the gates** for the accuracy `|K| e^{-ℓ}`, if `2 e a² J ≤ √κ Δ` and at most `g(R)`
-balls of radius `R` meet a given one: `(2 R + 1)(21 g(R)² ℓ + 1)` with `R = (κ + 1) ℓ`. -/
+/-- **The range of the gates** for the accuracy `|K| e^{-ℓ}`, if `2 e a² J ≤ √κ Δ` and at most
+`g(R)` balls of radius `R` meet a given one: `(2 R + 1)(21 g(R)² ℓ + 1)` with `R = (κ + 1) ℓ`. -/
 def flowRange (κ : ℕ) (g : ℕ → ℕ) (ℓ : ℕ) : ℕ :=
   (2 * ((κ + 1) * ℓ) + 1) * (21 * g ((κ + 1) * ℓ) ^ 2 * ℓ + 1)
 
@@ -138,12 +154,12 @@ private theorem exp_two_mul_sqrt_le : Real.exp 2 * (2 * √2) ≤ 21 := by
 
 /-- **The ground states of a gapped path are connected by a circuit.** Let
 `H(s) = W + Σ_v D_v + s Σ_k h_k` have the gap `Δ` for `0 ≤ s ≤ 1`, `W` commuting with all `D_v` and
-`h_k`, with `‖h_k‖ ≤ J ≤ Δ` and `(2 e a² J)² ≤ κ Δ²`, `a = q n`, and let
-every ball of radius `R` meet at most `g(R)` of the balls of radius `R`. For every `ℓ ≥ 1` there is a
-circuit of range `ρ = flowRange κ g ℓ` and depth `g(ρ) + 1`, with gates that commute with everything
-that commutes with all `D_v` and `h_k`, that carries the ground space of `H(0)` into the ground space
-of `H(1)` up to the error `3 |K| e^{-ℓ}`. If `g` grows with a power, the range and the depth grow
-with a power of `ℓ`, the logarithm of the number of terms and of the accuracy. -/
+`h_k`, with `‖h_k‖ ≤ J ≤ Δ` and `(2 e a² J)² ≤ κ Δ²`, `a = q n`, and let every ball of radius `R`
+meet at most `g(R)` of the balls of radius `R`. For every `ℓ ≥ 1` there is a circuit of range
+`ρ = flowRange κ g ℓ` and depth `g(ρ) + 1`, with gates that commute with everything that commutes
+with all `D_v` and `h_k`, that carries the ground space of `H(0)` into the ground space of `H(1)` up
+to the error `3 |K| e^{-ℓ}`. If `g` grows with a power, the range and the depth grow with a power of
+`ℓ`, the logarithm of the number of terms and of the accuracy. -/
 theorem exists_gateCircuit_of_growth (hΦ : Φ.IsUniform n q J) (hD : ∀ v, D v ∈ 𝔄.region {v})
     (hDs : ∀ v, IsSelfAdjoint (D v)) (hcl : ∀ Y, IsClosed (𝔄.region Y : Set 𝒜))
     (hst : ∀ Y, ∀ A ∈ 𝔄.region Y, star A ∈ 𝔄.region Y) (hΔ : 0 < Δ)

@@ -4065,6 +4065,30 @@ volume; the two are not unified:
   operators on at most `n` links are those of the untruncated ground state up to `ε ‖A‖`
   (`Examples/PEPS/UntruncatedGroundState.lean`, `States/GroundStatePEPS/SmallSquares.lean`). `M`, `C`
   and `κ` depend on `ε` and `n`; no bound of `C` and `κ` in terms of them is stated
+- [x] gapped ground states that are invariant under any group, abelian or not, finite or not, that acts
+  at every vertex of the square on finitely many states of the links and the matter: an invariant
+  projected entangled pair state of bond dimension at most `C L^c` is within `2/L`
+  (`Rep/{FiniteGroupAverage,LinkGaugeAction}.lean`, `States/GroundStatePEPS/{LabelSum,GaugeAverage,
+  GroupConstraint}.lean`, `LGT.GroundStatePEPS.exists_isGridPEPS_of_isGapped_of_group`). The gap is a
+  hypothesis and is one among all states; a gap among the invariant states gives it for the
+  Hamiltonian with an energy for the other states (`Reduction/ProjectionPenalty.lean`,
+  `LGT.isGapped_add_projection_penalty`)
+- [ ] the two statements of the last item combined for the Kogut–Susskind Hamiltonian of a finite
+  nonabelian group and of truncated `SU(2)`
+- [x] thermal states with Gauss' law are tensor networks of bond dimension at most
+  `(C (1 + β) L^d / ε)^(C (1 + β))`, polynomial in the volume at a fixed temperature, for `U(1)` with the
+  fluxes `|l_e| ≤ M`, for `ℤ_N`, and with fermions up to the signs that eliminate them, on the open
+  hypercubic lattice in `d` dimensions at every coupling, without a gap (`States/ThermalState/*.lean`,
+  `Examples/PEPS/{ThermalGaugeTheory,ThermalQED}.lean`, `LGT.StaggeredQED.exists_isMatterNetworkOperator_thermalState`).
+  `C` depends on the cutoff; without a cutoff the bond dimension is quasi-polynomial
+  (`Examples/CompactGroupThermalNetwork.lean`)
+- [x] the quasi-adiabatic flow for Hamiltonians `Σ_v D_v + s Σ_k h_k` with on-site terms `D_v` of any norm
+  (`Reduction/QuasiAdiabatic/*.lean`): at strong coupling the ground state on a finite register of
+  fluxes is, up to `3 |K| e^{-ℓ}`, the image of the state without flux under a circuit of local gates
+  that commute with the gauge transformations, with a range and a depth that depend on `ℓ` and not on
+  the lattice (`LGT.FluxTail.exists_flow_and_gateCircuit_registerInteraction`). The flow of
+  `Net/SpectralFlow/` is for terms of bounded norm and has a filter of compact support in the energy.
+  The files mention no gauge theory except for the last one and go to QICLean
 - [ ] the same for the untruncated flux in the norm of the states, and at every coupling with a gap:
   the constants of the input grow with the dimension of a site and with the norm of the on-site terms;
   for nonabelian groups

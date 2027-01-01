@@ -10,6 +10,25 @@ import LGTLean.States.GroundStatePEPS.PolynomialPEPS
 
 /-!
 # Gapped ground states that are invariant under a local group action on a grid
+
+Let a local Hamiltonian act on variables at the vertices of the `L × L` square, each with the same
+finite set `B` of values, and let a group act at every vertex as in
+`LGTLean/States/GroundStatePEPS/GaugeAverage.lean`.
+
+* `LGT.GroundStatePEPS.exists_isGridPEPS_of_isGapped_of_group` — if the Hamiltonian has a gap `Δ`
+  and the unique ground state is invariant under the group, then an invariant projected entangled
+  pair state of bond dimension at most `C L^c` is within `2/L` of it. The constants depend on `B`,
+  on the range and the norms of the terms, on the number of variables at a vertex and on `Δ`. They
+  do not depend on `L` or on the group, which need not be finite or compact.
+
+**The gap is a hypothesis, and it is one among all states.** A gap among the invariant states gives
+one among all states for the Hamiltonian with the additional energy `Δ Σ_v (1 - p_v)`, `p_v` the
+projection to the vectors that are invariant at the vertex `v`
+(`LGT.isGapped_add_projection_penalty`); the two statements are not combined here.
+
+The approximation rests on the theorem of TNLean on the gapped ground states of local Hamiltonians
+on the square, used in `LGTLean/States/GroundStatePEPS/PolynomialPEPS.lean`. Its exponent is very
+large.
 -/
 
 open Finset ManyBody TNLean.PEPS TNLean.PEPS.Approximation Matrix

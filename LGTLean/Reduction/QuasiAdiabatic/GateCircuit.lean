@@ -11,7 +11,8 @@ import LGTLean.Reduction.QuasiAdiabatic.Circuit
 A circuit of range `ρ` on a system with the supports `S(k)` has one unitary gate `G_k` for every
 support, localized in the region reached from `S(k)` in fewer than `ρ` steps through overlapping
 supports, and a schedule that puts the gates into layers, such that the gates of a layer act on
-disjoint regions (`ManyBody.LocalNet.GateCircuit`). The number of layers is the depth of the circuit.
+disjoint regions (`ManyBody.LocalNet.GateCircuit`). The number of layers is the depth of the
+circuit.
 
 The evolution of time one under a sum of local generators, one for every support, is such a circuit
 up to an error that decreases faster than exponentially with the range
@@ -123,11 +124,11 @@ private theorem exists_localCircuit_eq (r : ℕ) {l : List K} (hl : l.Nodup) : �
       rintro rfl
       exact (List.nodup_cons.1 hl).1 hj
 
-/-- **The circuit of a local evolution.** Let `L_k(s)`, `0 ≤ s ≤ 1`, be self-adjoint generators in the
-regions `T(k)` with norms at most `w`, let every `T(k)` meet at most `b` of these regions, and let
-`U` be the propagator of `Σ_k L_k(s)`. Let the balls of radius `r` of the `T(k)` be contained in the
-balls of radius `ρ` of the `S(k)`, and let every one of the latter meet at most `m` of them. Then
-there is a circuit of range `ρ` and depth `m + 1` with
+/-- **The circuit of a local evolution.** Let `L_k(s)`, `0 ≤ s ≤ 1`, be self-adjoint generators in
+the regions `T(k)` with norms at most `w`, let every `T(k)` meet at most `b` of these regions, and
+let `U` be the propagator of `Σ_k L_k(s)`. Let the balls of radius `r` of the `T(k)` be contained in
+the balls of radius `ρ` of the `S(k)`, and let every one of the latter meet at most `m` of them.
+Then there is a circuit of range `ρ` and depth `m + 1` with
 
 `‖U(1) - C‖ ≤ |K| 2 w b (2 b² w)^r / (r+1)!`,
 

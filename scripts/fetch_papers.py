@@ -461,6 +461,7 @@ PAPERS: dict[str, int] = {
     "cond-mat/0104199": 2,
     "cond-mat/0403587": 2,
     "cond-mat/0503554": 1,
+    "quant-ph/0601019": 3,
     "cond-mat/0609048": 1,
     "math-ph/0411042": 1,
     "math-ph/0412040": 1,
