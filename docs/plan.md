@@ -5046,8 +5046,10 @@ the Fock space. `CubicCreation.lean` gives the determinant matrix in these bases
 In `CubicPartner.lean` an explicit quadratic expression in the centred cubic
 and the position satisfies the commutator identity of the criterion.
 `CubicTransfer.lean` reduces strict positivity of all creation minors to
-entrywise sign conditions on the companion and the two factors. These
-inequalities are open.
+entrywise sign conditions on the companion and the two factors. In
+`CubicCuts.lean` the companion has no proper invariant coordinate subspace
+other than zero, so weak signs suffice for its off-diagonal entries.
+The entrywise inequalities are open.
 `Net/PolynomialFock.lean` is to be moved to QICLean.
 
 Dimers on a cylinder (`Models/QuantumDimer/`, record in
