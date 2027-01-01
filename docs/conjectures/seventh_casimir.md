@@ -140,6 +140,23 @@ identifies the matrix of the two creators with `Excess.creation` for
 either choice of the excess species. This leaves the signs of its minors
 to be proved.
 
+**The commuting pencil.** Translate the column coordinate so that the quadratic
+coefficients of `A` and `B` agree, and subtract the constant term of the
+diagonal of the real cubic in this coordinate. Call the resulting matrix
+`H` and let `K` be the diagonal of translated coordinates. For the cubic with
+`ζ = 1`, [`CubicPartner.lean`](../../LGTLean/Models/SU3Vertex/CubicPartner.lean)
+gives an explicit quadratic expression `J` in `H,K` for which
+
+    [H,[H,J]] = 6 J² + p H² + a J + v H + f I
+
+with scalar coefficients. This is the form of arXiv:2110.03521v1,
+(51b), after translation and a sign change. For the physical `ρ` above with
+the baryon magnitude nonnegative, take the ordered cubic basis and
+write `X` for the diagonal of `H` and `Y` for the matrix of `J`. Then
+`T = 6Y + (a/2)I - 3X²` satisfies the commutator identity of the
+[matrix criterion](../../LGTLean/Net/CommutingPencil/CubicPair.lean)
+with `F = -2X³`. This proves the identity without any assumption on signs.
+
 *Evidence* (`numerics/seventh_casimir_total_positivity.py`): true in all 2033 sectors tested, with up to 13 kets and quanta up to about 70, by the criterion of Gasca and Peña, in floating point with 120 digits. In the sectors where all minors were computed, the matrix of the left eigenvectors of `X` in the naive basis, the inverse Gram matrix, and the Gram
 matrix after the signs `(-1)^{i+j}`, are strictly totally positive as well, after signs and, for the first, a reversal of the order.
 
