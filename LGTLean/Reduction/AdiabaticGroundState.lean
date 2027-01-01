@@ -20,7 +20,8 @@ about the dependence of `Ω(t)` on `t`; its phase is arbitrary. For the solution
   `b = ‖S'‖ / (a Δ²)`, `κ ≥ (‖S''‖ / Δ² + 7 ‖S'‖² / Δ³) / a + |a'| ‖S'‖ / (a² Δ²)`
 
 (`LGT.FluxTail.norm_sub_groundState_le`). If the right side is at most `ε` and `ψ(0)` is normalized,
-the fidelity is `|⟨Ω(t), ψ(t)⟩|² ≥ 1 - ε²` (`LGT.FluxTail.one_sub_sq_le_norm_inner_sq`). The solution exists for every initial vector
+the fidelity is `|⟨Ω(t), ψ(t)⟩|² ≥ 1 - ε²` (`LGT.FluxTail.one_sub_sq_le_norm_inner_sq`).
+The solution exists for every initial vector
 (`LGT.FluxTail.exists_isDrivenSolution_scaled`).
 
 *Proof.* The gap, tested on finitely supported functions, holds on the domain of `d`
@@ -145,8 +146,8 @@ theorem IsGappedGroundState.abs_energy_sub_le (h : IsGappedGroundState d T Ω E�
   rw [norm_sub_rev] at h2
   exact abs_sub_le_iff.2 ⟨by linarith, by linarith⟩
 
-/-- **The ground states of two Hamiltonians** `d + T` and `d + T'`: the part of the second orthogonal
-to the first has norm at most `2 ‖T - T'‖ / Δ`, with the gap `Δ` of the first. -/
+/-- **The ground states of two Hamiltonians** `d + T` and `d + T'`: the part of the second
+orthogonal to the first has norm at most `2 ‖T - T'‖ / Δ`, with the gap `Δ` of the first. -/
 theorem IsGappedGroundState.mul_norm_sub_le (h : IsGappedGroundState d T Ω E₀ Δ)
     (hT : IsSelfAdjoint T) (hΔ : 0 ≤ Δ) (h' : IsGappedGroundState d T' Ω' E₀' Δ')
     (hT' : IsSelfAdjoint T') (hΔ' : 0 ≤ Δ') :
@@ -196,15 +197,17 @@ theorem exists_isDrivenSolution_scaled (d : X → ℝ) (hSs : ∀ t, IsSelfAdjoi
     (hSc : Continuous S) {M : ℝ} (hSM : ∀ t, ‖S t‖ ≤ M) (hac : Continuous a) {A : ℝ}
     (haA : ∀ t, |a t| ≤ A) (x : ℓ²(X, ℂ)) :
     ∃ ψ, IsDrivenSolution (fun s k ↦ a s * d k) (fun s ↦ (a s : ℂ) • S s) x ψ := by
-  refine exists_isDrivenSolution (W := fun k ↦ A * |d k|) (β := A * M)
-    (fun k ↦ (hac.mul continuous_const).aestronglyMeasurable) (fun s k ↦ ?_)
-    (fun z ↦ ((Complex.continuous_ofReal.comp hac).smul hSc).clm_apply continuous_const)
-    (fun s ↦ ?_) (fun s ↦ ?_) x
-  · rw [abs_mul]
+  have hc : Continuous fun s ↦ (a s : ℂ) • S s := (Complex.continuous_ofReal.comp hac).smul hSc
+  have hW : ∀ s k, |a s * d k| ≤ A * |d k| := fun s k ↦ by
+    rw [abs_mul]
     exact mul_le_mul_of_nonneg_right (haA s) (abs_nonneg _)
-  · rw [norm_smul, Complex.norm_real]
+  have hβ : ∀ s, ‖(a s : ℂ) • S s‖ ≤ A * M := fun s ↦ by
+    rw [norm_smul, Complex.norm_real]
     exact mul_le_mul (haA s) (hSM s) (norm_nonneg _) ((abs_nonneg _).trans (haA 0))
-  · rw [isSelfAdjoint_iff, star_smul, (hSs s).star_eq, Complex.star_def, Complex.conj_ofReal]
+  have hs : ∀ s, IsSelfAdjoint ((a s : ℂ) • S s) := fun s ↦ by
+    rw [isSelfAdjoint_iff, star_smul, (hSs s).star_eq, Complex.star_def, Complex.conj_ofReal]
+  exact exists_isDrivenSolution (fun k ↦ (hac.mul continuous_const).aestronglyMeasurable) hW
+    (fun z ↦ hc.clm_apply continuous_const) hβ hs x
 
 /-- **The adiabatic theorem for the ground state** of `a(t) (d + S(t))` with an unbounded function
 `d`. See the header of the file. The bounds `M` and `A` of `S` and `a` do not enter the estimate;
