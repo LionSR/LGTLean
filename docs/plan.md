@@ -5034,8 +5034,11 @@ division-free determinant recurrence and a construction of each state and its du
 `CompressedState.lean` and `SupportComparison.lean` give a verified
 [integer solver](conjectures/seventh_casimir_algorithms.md) with matching upper
 and lower bounds on worst-case naive-ket support for the ground state.
-The stronger total positivity question is open. The classical cubic missing-label operator
-is tridiagonal on the naive kets, so its spectrum is nondegenerate in every sector.
+The classical cubic missing-label operator is tridiagonal on the naive kets,
+so its spectrum is nondegenerate in every sector.
+For the stronger total positivity question, `Net/CommutingPencil/Order.lean` gives a
+[matrix criterion](conjectures/seventh_casimir.md#a-stronger-statement-that-implies-the-claim)
+for positive eigenvectors of a pencil. The verification for the physical maps is open.
 `Net/PolynomialFock.lean` is to be moved to QICLean.
 
 Dimers on a cylinder (`Models/QuantumDimer/`, record in

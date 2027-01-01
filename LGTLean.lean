@@ -2778,6 +2778,12 @@ import LGTLean.Net.CommutantNet
 import LGTLean.Net.CommutantPropagation
 import LGTLean.Net.CommutingCharges
 import LGTLean.Net.CommutingLayers
+import LGTLean.Net.CommutingPencil.Balance
+import LGTLean.Net.CommutingPencil.Cauchy
+import LGTLean.Net.CommutingPencil.CauchyBinet
+import LGTLean.Net.CommutingPencil.Order
+import LGTLean.Net.CommutingPencil.Reciprocals
+import LGTLean.Net.CommutingPencil.Triangles
 import LGTLean.Net.CompactResolvent
 import LGTLean.Net.CompactSelection
 import LGTLean.Net.ConditionalProjection

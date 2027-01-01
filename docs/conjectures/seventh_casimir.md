@@ -97,6 +97,25 @@ The cubic operator `X` below has a simple spectrum in every sector. **Conjecture
 It implies the second claim in every sector: with normalized eigenvectors `M` has the matrix `D̂ᵀD̂`, which is strictly totally positive by the formula of Cauchy and Binet, and such a matrix has simple positive eigenvalues by the theorem of Gantmacher and Krein. It would also give the number of sign changes of the eigenvectors in the
 basis of eigenvectors of `X`.
 
+**A matrix criterion.** Suppose a rectangular matrix has positive columns
+`z_j`. Write `X = diag(x)` with `x` strictly decreasing. Suppose that for some
+real matrix `T` with positive off-diagonal entries and some diagonal `F`,
+```
+    [X,T²] = [F,T],        (T - a_j X) z_j = b_j z_j,
+```
+where the `a_j` increase strictly. Then every minor is positive.
+There is no symmetry assumption on `T`. The
+[theorem](../../LGTLean/Net/CommutingPencil/Order.lean) is
+`ManyBody.CommutingPencil.IsQuadratic.strictlyTotallyPos`.
+The main step is that after [diagonal symmetrization](../../LGTLean/Net/CommutingPencil/Balance.lean),
+the vectors with entries `1 / z_j(i)` lie in a [common plane](../../LGTLean/Net/CommutingPencil/Reciprocals.lean)
+as soon as there are at least two rows. A [Cauchy determinant](../../LGTLean/Net/CommutingPencil/Cauchy.lean)
+then gives the signs. The criterion may be used on each of two factors,
+or on their transposes. [Cauchy–Binet](../../LGTLean/Net/CommutingPencil/CauchyBinet.lean)
+gives the product if the intermediate dimension is at least the smaller outer
+dimension. Verifying these hypotheses for the two single determinants in
+the cubic bases remains a separate problem.
+
 *Evidence* (`numerics/seventh_casimir_total_positivity.py`): true in all 2033 sectors tested, with up to 13 kets and quanta up to about 70, by the criterion of Gasca and Peña, in floating point with 120 digits. In the sectors where all minors were computed, the matrix of the left eigenvectors of `X` in the naive basis, the inverse Gram matrix, and the Gram
 matrix after the signs `(-1)^{i+j}`, are strictly totally positive as well, after signs and, for the first, a reversal of the order.
 
