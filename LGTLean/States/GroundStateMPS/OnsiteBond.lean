@@ -50,7 +50,7 @@ open scoped Matrix.Norms.L2Operator
 
 open private regionEntropy_interval_le_of_family_budget from TNLean.MPS.AreaLaw.Entropy.AreaLaw
 
-open private surprisalTail_region_le_of_family_budget exists_isOpenMPS_norm_sub_le_of_prefix_bounds
+open private surprisalTail_region_le_of_family_budget
   from TNLean.MPS.AreaLaw.Approximation.MPSApproximation
 
 namespace LGT
@@ -91,9 +91,9 @@ private def splitSupport (L n : ℕ) :
 
 /-- At most two bonds, and no site, cross an interval. -/
 private theorem card_crossingTerms_splitSupport_le (L n a b : ℕ) :
-    (crossingTerms (fun i ↦ (splitSupport L n i).1) (interval (L + 1) a b)).card ≤ 2 := by
+    (crossingTerms (fun i ↦ (splitSupport L n i).val) (interval (L + 1) a b)).card ≤ 2 := by
   classical
-  have hsub : crossingTerms (fun i ↦ (splitSupport L n i).1) (interval (L + 1) a b) ⊆
+  have hsub : crossingTerms (fun i ↦ (splitSupport L n i).val) (interval (L + 1) a b) ⊆
       ((Finset.univ : Finset (Fin L)).filter fun l ↦ l.val + 1 = a ∨ l.val + 1 = b).image
         Sum.inr := by
     intro i hi
@@ -120,8 +120,8 @@ private theorem card_crossingTerms_splitSupport_le (L n a b : ℕ) :
 
 private theorem cutLogBudget_splitSupport_le (hq : 1 ≤ q) (L n a b : ℕ) :
     Entropy.cutLogBudget
-      (crossingTerms (fun i ↦ (splitSupport L n i).1) (interval (L + 1) a b))
-      (Entropy.supportDim (fun _ : Fin (L + 1) ↦ q) ∘ fun i ↦ (splitSupport L n i).1) ≤
+      (crossingTerms (fun i ↦ (splitSupport L n i).val) (interval (L + 1) a b))
+      (Entropy.supportDim (fun _ : Fin (L + 1) ↦ q) ∘ fun i ↦ (splitSupport L n i).val) ≤
       windowBudgetConst q 1 := by
   rw [Entropy.cutLogBudget, windowBudgetConst]
   refine add_le_add le_rfl ((Finset.sum_le_card_nsmul _ _ _ fun i _ ↦
@@ -182,7 +182,7 @@ theorem exists_isOpenMPS_of_onsite_add_bond (hq : 1 ≤ q) {J Δ E₀ : ℝ} (hJ
       push_cast
       exact mul_inv_cancel₀ (by exact_mod_cast hn0.ne')
     rw [this, one_smul]
-  have hsupp (i) : IsSupportedOn (X := fun _ ↦ Fin q) (g i) (splitSupport L n' i).1 := by
+  have hsupp (i) : IsSupportedOn (X := fun _ ↦ Fin q) (g i) (splitSupport L n' i).val := by
     obtain p | l := i
     · exact (supportedOperators (fun _ : Fin (L + 1) ↦ Fin q) {p.1}).smul_mem (ha p.1) _
     · exact hb l

@@ -192,15 +192,15 @@ theorem exists_isOpenMPS_su2 (hU : ∀ g, (D g)ᴴ * D g = 1) (hg : 0 < g2) (hκ
     ∃ C, 0 < C ∧ ∀ (L : ℕ) (m : Fin (L + 1) → ℝ) (t : Fin L → ℂ)
       (Ω : ℓ²((Fin (L + 1) → Unit ⊕ Fin 2 ⊕ Unit) ×
         (Fin L → Σ K : ℕ, Fin (K + 1) × Fin (K + 1)), ℂ)), (∀ l, ‖t l‖ ≤ κ) →
-      IsGappedGroundStateIn (orthoBasis _ _) (chainHamiltonian D hD g2 m t) Set.univ Δ Ω →
-      (∀ g, extend (orthoBasis _ _) (chainGauge D hD L g) Ω = Ω) →
+      IsGappedGroundStateIn (configBasis _ _) (chainHamiltonian D hD g2 m t) Set.univ Δ Ω →
+      (∀ g, extendL2 (configBasis _ _) (chainGauge D hD L g) Ω = Ω) →
       ∀ ε : ℝ, 0 < ε → ε ≤ 1 → ∃ (Λ₀ D' : ℕ) (Ψ : ℓ²((Fin (L + 1) → Unit ⊕ Fin 2 ⊕ Unit) ×
         (Fin L → Σ K : ℕ, Fin (K + 1) × Fin (K + 1)), ℂ)),
         (Λ₀ : ℝ) ≤ C * Real.log (24 * (L + 1) / ε) ∧
         (D' : ℝ) ≤ Real.exp
           (C * Real.log (24 * (L + 1) / ε) * Real.log (Real.log (24 * (L + 1) / ε))) ∧
         ‖Ψ‖ = 1 ∧ ‖Ψ - Ω‖ ≤ ε ∧ (∀ x l, 4 * Λ₀ ≤ (x.2 l).1 → Ψ x = 0) ∧
-        (∀ g, extend (orthoBasis _ _) (chainGauge D hD L g) Ψ = Ψ) ∧
+        (∀ g, extendL2 (configBasis _ _) (chainGauge D hD L g) Ψ = Ψ) ∧
         IsOpenMPS (L + 1) (spinDim Λ₀) D' fun c ↦ Ψ (spinConfig L Λ₀ c) := by
   obtain ⟨C, hC0, hC⟩ := exists_spinBondDim_le hg hκ0 hΔ
   refine ⟨C, hC0, fun L m t Ω hκ hΩ hinv ε hε hε1 ↦ ?_⟩
@@ -229,16 +229,16 @@ theorem exists_isOpenMPS_su2_strongCoupling {M t₀ : ℝ} (hU : ∀ g, (D g)ᴴ
       (∀ l, ‖t l‖ ≤ t₀) →
       ∃ Ω : ℓ²((Fin (L + 1) → Unit ⊕ Fin 2 ⊕ Unit) ×
         (Fin L → Σ K : ℕ, Fin (K + 1) × Fin (K + 1)), ℂ),
-        IsGappedGroundStateIn (orthoBasis _ _) (chainHamiltonian D hD g2 m t) Set.univ
+        IsGappedGroundStateIn (configBasis _ _) (chainHamiltonian D hD g2 m t) Set.univ
           (min M (3 * g2 / 8) - 32 * √2 * Real.exp 1 * t₀) Ω ∧
-        (∀ g, extend (orthoBasis _ _) (chainGauge D hD L g) Ω = Ω) ∧
+        (∀ g, extendL2 (configBasis _ _) (chainGauge D hD L g) Ω = Ω) ∧
         ∀ ε : ℝ, 0 < ε → ε ≤ 1 → ∃ (Λ₀ D' : ℕ) (Ψ : ℓ²((Fin (L + 1) → Unit ⊕ Fin 2 ⊕ Unit) ×
           (Fin L → Σ K : ℕ, Fin (K + 1) × Fin (K + 1)), ℂ)),
           (Λ₀ : ℝ) ≤ C * Real.log (24 * (L + 1) / ε) ∧
           (D' : ℝ) ≤ Real.exp
             (C * Real.log (24 * (L + 1) / ε) * Real.log (Real.log (24 * (L + 1) / ε))) ∧
           ‖Ψ‖ = 1 ∧ ‖Ψ - Ω‖ ≤ ε ∧ (∀ x l, 4 * Λ₀ ≤ (x.2 l).1 → Ψ x = 0) ∧
-          (∀ g, extend (orthoBasis _ _) (chainGauge D hD L g) Ψ = Ψ) ∧
+          (∀ g, extendL2 (configBasis _ _) (chainGauge D hD L g) Ψ = Ψ) ∧
           IsOpenMPS (L + 1) (spinDim Λ₀) D' fun c ↦ Ψ (spinConfig L Λ₀ c) := by
   have he : 0 < √2 * Real.exp 1 * t₀ := by positivity
   obtain ⟨C, hC0, hC⟩ := exists_isOpenMPS_su2 (D := D) (hD := hD) hU hg ht₀

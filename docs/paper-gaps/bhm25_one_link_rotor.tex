@@ -1,0 +1,51 @@
+\documentclass{article}
+
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\input{command}
+
+\title{The Infinite-Mass Limit of One Orbifold Link}
+\author{}
+\date{2026-12-25}
+
+\begin{document}
+\maketitle
+\gapnote{scope-restriction}{open}
+
+\section{Source}
+
+Bergner, Hanada and Mendicelli, \emph{The Kogut-Susskind Hamiltonian from the
+orbifold lattice at finite lattice spacing}, arXiv:2506.00755v4, source file
+\texttt{arXiv\_v4.tex}, state that the Kogut--Susskind Hamiltonian of $SU(N)$ is
+the limit of infinite scalar mass of the orbifold Hamiltonian
+\texttt{eq:Hamiltonian\_orbifold} on a lattice of any dimension. Section~3
+argues that the scalars are frozen to the ground state of harmonic oscillators
+of width $(2m)^{-1/2}$.
+
+\section{Deviation}
+
+The formal statement concerns one link with gauge group $U(1)$ and no plaquette,
+\begin{equation}
+  H=-\tfrac12\Delta+\tfrac{m^2}{8}(|z|^2-1)^2 \quad\text{on } L^2(\mathbb C),
+\end{equation}
+in units in which the radial frequency is $m$. For every integer $\ell$ let
+$E_\ell(m)$ be the infimum of the Rayleigh quotients of compactly supported
+$C^1$ functions $\psi$ with $\psi(wz)=w^\ell\psi(z)$ for $|w|=1$. Then
+\begin{equation}
+  E_\ell(m)-E_0(m)=\tfrac{\ell^2}{2}+O(1/m).
+\end{equation}
+No self-adjoint operator is constructed, so that $E_\ell(m)$ is an eigenvalue is
+not part of the statement. The width of order $m^{-1/2}$ in the source does not
+contradict the order $1/m$ of the error: the source does not state an error for
+the energies.
+
+\section{Formal status}
+
+The theorem is \texttt{LGT.Orbifold.OneLink.exists\_abs\_level\_sub\_le}. The
+Hamiltonian statement for $SU(N)$ and for lattices with plaquettes is open here;
+the Euclidean one is proved
+(\texttt{LGT.Orbifold.tendsto\_orbifoldMean}).
+
+\end{document}

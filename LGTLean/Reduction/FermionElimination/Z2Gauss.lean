@@ -23,7 +23,7 @@ in the bulk, with the labels of Fig. 2d, and the same law with the missing links
 at the left and upper boundary of a rectangle (lines 407–411: "and similarly at the other ones").
 
 The transformed state `|Ψ̃⟩ = 𝒰 |Ψ⟩` stays in the vacuum of the modes of type II, since
-`𝒰 f_r f_r† 𝒰† = f_r f_r†` (line 259, `LGT.FermionElimination.Setup.globalConj_ffDag`): the
+`𝒰 f_r f_r† 𝒰† = f_r f_r†` (line 260, `LGT.FermionElimination.Setup.globalConj_ffDag`): the
 Majorana mode `ζ_{x,r}` is mapped to `P_r ζ_{x,r}` by the vertex unitary at `x` and fixed by the
 others.
 
@@ -74,7 +74,7 @@ variable {R : Type*} [Ring R] [Algebra ℂ R]
 
 /-- **`𝒰_x ζ 𝒰_x† = P ζ`** for the Majorana mode `ζ` of a link at `x`: the building block of
 that link maps `ζ` to `P ζ` (`ctrans`), and the others fix `ζ` and `P`. Source:
-arXiv:1805.05347, lines 545–556. -/
+arXiv:1805.05347, lines 543–561. -/
 theorem vertexConj_zeta {c ζ P : R} {B A : List (R × R)} (h : VertexRel c (B ++ (ζ, P) :: A)) :
     vertexConj c (B ++ (ζ, P) :: A) ζ = P * ζ := by
   have hB : VertexRel c B := h.sublist (List.sublist_append_left _ _)
@@ -104,7 +104,7 @@ namespace Setup
 variable {V E : Type*} {Λ : Lattice V E} {O : LinkOrder Λ} (S : Setup O R) [Fintype V]
 
 /-- **`𝒰 ζ_{x,r} 𝒰† = P_r ζ_{x,r}`** for the Majorana mode of type II at the end `x` of the link
-`r`. Source: arXiv:1805.05347, lines 545–556. -/
+`r`. Source: arXiv:1805.05347, lines 543–561. -/
 theorem globalConj_zeta {x : V} {r : E} (hr : r ∈ O.links x) :
     S.globalConj (S.ζ x r) = S.P r * S.ζ x r := by
   classical
@@ -130,7 +130,7 @@ theorem globalConj_zeta {x : V} {r : E} (hr : r ∈ O.links x) :
     (S.parity.commute r ℓ').mul_left (S.P_ζ ℓ' x r).symm⟩
 
 /-- **`𝒰 f_r f_r† 𝒰† = f_r f_r†`**: the projection onto the vacuum of the mode of type II of a
-link is fixed by the transformation. Source: arXiv:1805.05347, line 259, and lines 556–560. -/
+link is fixed by the transformation. Source: arXiv:1805.05347, line 260, and lines 562–566. -/
 theorem globalConj_ffDag (r : E) : S.globalConj (S.ffDag r) = S.ffDag r := by
   have hζ : S.globalConj (S.ζ (Λ.src r) r * S.ζ (Λ.dst r) r) =
       S.ζ (Λ.src r) r * S.ζ (Λ.dst r) r := by
@@ -146,7 +146,7 @@ theorem globalConj_mul_globalUnit_mul (Y Ψ : R) :
   simp [mul_assoc]
 
 /-- **The transformed state stays in the vacuum of the modes of type II**: if
-`f_r f_r† Ψ = Ψ`, then `f_r f_r† 𝒰 Ψ = 𝒰 Ψ`. Source: arXiv:1805.05347, lines 258–264,
+`f_r f_r† Ψ = Ψ`, then `f_r f_r† 𝒰 Ψ = 𝒰 Ψ`. Source: arXiv:1805.05347, lines 258–262,
 consequence (i). -/
 theorem ffDag_mul_globalUnit_mul {r : E} {Ψ : R} (h : S.ffDag r * Ψ = Ψ) :
     S.ffDag r * ((S.globalUnit : R) * Ψ) = S.globalUnit * Ψ := by
@@ -170,7 +170,7 @@ on the links `e` that commute with the Majorana modes, such as the operators `Z_
 auxiliary field, on the vacuum `Ω` of the modes of type II
 `Φ(∏_{e ∈ p} w_e) Ω = c_p ξ_p (∏_{e ∈ p} w_e) Ω`, with the coefficient `c_p` and the sign factor
 `ξ_p` of the transformed Wilson loop of `p`. Source: arXiv:1805.05347, `Urtrans`
-(lines 244–255), lines 407–411, and appendix B, lines 591–615. -/
+(lines 244–255), lines 407–411, and appendix B, lines 584–615. -/
 theorem globalConj_list_prod_linkList {x : V} (p : Λ.Path x x) {w : E → R}
     (hw : ∀ e, IsLinkOp S.P e (w e) ∧ S.CommutesWithModes (w e)) {Ω : R}
     (hΩ : ∀ r, S.ffDag r * Ω = Ω) :
@@ -270,7 +270,7 @@ variable {G : Type*} [Group G] {n : Type*} [Fintype n] [DecidableEq n] {V E : Ty
 
 /-- **`Z_ℓ` is an operator on the link `ℓ`**: it anticommutes with `P'_ℓ = X_ℓ`, commutes with
 the other operators `P'`, and commutes with the auxiliary Majorana modes. Source:
-arXiv:1805.05347, lines 404–408. -/
+arXiv:1805.05347, lines 406–407. -/
 theorem z2EliminationSetup_pauliZ (O : LinkOrder Λ) (e : E) :
     IsLinkOp (GS.z2EliminationSetup hJW q hq O).P e
         (physEmb (𝒜 ⊗[ℂ] Q) V E (1 ⊗ₜ q e pauliZ)) ∧
@@ -300,7 +300,7 @@ theorem physEmb_tmul_zString {x y : V} (p : Λ.Path x y) :
 type II, `𝒰 (∏_{ℓ ∈ p} Z_ℓ) 𝒰† Ω = c_p ξ_p (∏_{ℓ ∈ p} Z_ℓ) Ω`, with the coefficient `c_p` and the
 sign factor `ξ_p` (a product of operators `X`) of the transformed Wilson loop of `p`. Source:
 arXiv:1805.05347, lines 407–411, proven "in the same way as the transformation rule of the
-magnetic Hamiltonian" (appendix B, lines 591–615). -/
+magnetic Hamiltonian" (appendix B, lines 584–615). -/
 theorem z2Extension_globalConj_zString (O : LinkOrder Λ) {x : V} (p : Λ.Path x x)
     {Ω : AuxAlgebra (𝒜 ⊗[ℂ] Q) V E}
     (hΩ : ∀ ℓ, (GS.z2EliminationSetup hJW q hq O).ffDag ℓ * Ω = Ω) :
@@ -346,7 +346,7 @@ private abbrev auxQ (𝒜 Q V E : Type*) [Ring 𝒜] [Algebra ℂ 𝒜] [Ring Q]
 
 /-- The transformed plaquette operator from the coefficient `1` and the sign factor
 `ξ_p = X_a X_b ∏_M X` of a plaquette. -/
-private theorem smul_pathXi_mul_zString {V E : Type*} [Fintype V] [Fintype E] [DecidableEq E]
+theorem smul_pathXi_mul_zString {V E : Type*} [Fintype V] [Fintype E] [DecidableEq E]
     {Λ : Lattice V E}
     {O : LinkOrder Λ} (S : Setup O (AuxAlgebra (𝒜 ⊗[ℂ] Q) V E)) (q : E → Qubit →ₐ[ℂ] Q)
     (hq : Pairwise fun e e' ↦ ∀ a b, Commute (q e a) (q e' b))

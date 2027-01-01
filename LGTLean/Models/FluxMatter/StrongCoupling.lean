@@ -3,63 +3,43 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
-import LGTLean.Models.FluxMatter.FluxSigns
-import LGTLean.Reduction.LocalShiftSystem
+import LGTLean.Models.FluxMatter.Leakage
+import LGTLean.Models.PureFlux.StrongCoupling
 
 /-!
-# The mass gap of `U(1)` gauge theory with fermions at strong coupling
+# The strong-coupling expansion of the untruncated `U(1)` theory with matter
 
-`U(1)` gauge theory with one fermionic mode at every vertex of a finite lattice, without truncation
-of the fluxes,
+The `U(1)` Kogut–Susskind Hamiltonian with matter on an arbitrary finite lattice, without
+truncation of the integer fluxes,
 
-`H = (g²/2) Σ_e l_e² + Σ_v m_v n_v - (1/(2g²)) Σ_p (U_p + U_p†) +
-  Σ_e (t_e ψ†_{src e} U_e ψ_{dst e} + h.c.)`,
+`H = (g² / 2) Σ_e E_e² + Σ_v m_v n_v + Σ_e (t_e ψ†_{src e} U_e ψ_{dst e} + h.c.)
+  + Σ_p (β_p W_p + h.c.)`,
 
-is considered on the states with the static charges of a configuration without flux: Gauss' law is
-`n_v = (div l)_v + s_v`, `s_v ∈ {0, 1}`, where the occupations `s` have the least mass energy,
-`m_v ≥ 0` if `s_v = 0` and `m_v ≤ 0` if `s_v = 1`. The masses may vanish. Let `|t_e| ≤ v` and
-`1/g² ≤ v`, the latter if there are plaquettes. If
+for staggered fermions and for hard-core bosons, with arbitrary nonzero masses `m_v`, for instance
+staggered ones. For vanishing `t` and `β` the ground state has no flux and the vertices of negative
+mass occupied. Let `Δ ≤ g² / 2` and `Δ ≤ |m_v|` for all `v`, let `v = Σ_e |t_e| + 2 Σ_p |β_p|` and
+`5 v ≤ Δ`. Then `H` has a ground state, unique up to a factor, separated by at least
+`Δ - (9 / 4) v` from every other eigenvalue, and with the energy
 
-`g² > 48 (b z + 2) z (q + 1) e v`,
+`Σ_v min(m_v, 0) - Σ_e |t_e|² / (g² / 2 + |m_{src e}| + |m_{dst e}|) - Σ_p 4 |β_p|² / (g² n_p)`
 
-`z` the number of links at a vertex, `b` the number of links of a plaquette, `q` the number of
-plaquettes at a link and `e` Euler's number, the ground state is unique, with a gap of at least
-`g²/2 - 12 z (q + 1) e v`, whatever the size of the lattice
-(`LGT.FluxMatter.exists_isGappedGroundStateOn_vacuumSector`).
+up to `(125 / 8) v³ / Δ²`, where the second sum runs over the links between vertices with masses of
+opposite sign, on which a pair can be created, and `n_p = Σ_e l_p(e)²` for the flux `l_p` of the
+loop `p` (`LGT.FluxMatter.exists_vacuum_fermionicHamiltonian`,
+`LGT.FluxMatter.exists_vacuum_hamiltonian`). To this order the statistics of the matter does not
+enter.
 
-*The argument.* The configurations are described by the vertices whose occupation differs from `s`
-and by the fluxes (`LGT.FluxMatter.excitation`). Since the masses may vanish, an excited vertex
-costs no energy by itself; but by Gauss' law flux ends there, so that the number of excited vertices
-and links is at most three times `Σ_e l_e²` (`LGT.FluxMatter.card_excitation_le`), and the energy
-at least `g²/6` times this number. The signs of the fermions are made local by signs of the basis
-states (`LGT.FluxMatter.isFluxSign`), after which the terms shift the variables by fixed amounts,
-with coefficients that depend on few variables (`LGT.FluxMatter.isLocalShiftSystem`; with
-additional static charges the variables obey another Gauss' law, but the energies, the shifts and
-the coefficients are the same, `LGT.FluxMatter.isShiftChart`), and the
-theorem on such systems applies (`LGTLean/Reduction/LocalShiftSystem.lean`). With other signs that
-do the same, such as none on the open chain, the constants may be better
-(`LGT.FluxMatter.exists_isGappedGroundStateOn_of_isFluxSign`).
+The condition and the error bound contain the sum of the couplings of all terms; the statement is
+for a fixed finite lattice.
 
-The Hamiltonian is that of arXiv:1503.02312, lines 450–530 and 1960–2010; the elimination of the
-fermions is that of Zohar and Cirac, arXiv:1805.05347, in the basis of fluxes. The statement and the
-constants are the library's own.
-
-## Main definitions
-
-* `LGT.FluxMatter.vacuumSector` — the configurations with the static charges of the state without
-  flux.
-* `LGT.FluxMatter.excitation`, `LGT.FluxMatter.IsExcitation` — the variables of the excitations.
-
-## Main results
-
-* `LGT.FluxMatter.exists_isGappedGroundStateOn_vacuumSector` — **the mass gap of `U(1)` gauge theory
-  with fermions at strong coupling**, uniform in the volume.
-* `LGT.FluxMatter.tendsto_diag_cofinite` — finitely many configurations have a diagonal energy below
-  a given value.
+*Source.* The strong-coupling limit with staggered matter: Banks, Susskind and Kogut, Phys. Rev. D
+13 (1976) 1043, for the Schwinger model; Zohar, Cirac and Reznik, arXiv:1503.02312v2, lines
+1077–1104, describe the expansion without dynamical matter. The error bounds are not in the
+sources; the method is that of Bravyi, DiVincenzo and Loss, arXiv:1105.0675.
 -/
 
-open Finset Filter
 open scoped lp
+open ManyBody
 
 noncomputable section
 
@@ -67,619 +47,418 @@ namespace LGT
 
 namespace FluxMatter
 
-open FluxTail
+open AbelianFlux HardCoreBoson PureFlux
 
-variable {V E : Type*} [DecidableEq E] [Fintype V] [LinearOrder V] [Fintype E]
-  {Λ : Lattice V E} {P : Type*} [Fintype P] {plaq : P → Σ x : V, Λ.Path x x} {g : ℝ} {m : V → ℝ}
-  {t : E → ℂ}
+section Hilbert
 
-/-! ### The variables -/
+variable {G : Type*} [Group G] {F : Type*} [AddCommGroup F]
+  (χ : Multiplicative F →* G →* ℂˣ) (u : F) {c : G →* ℂˣ} (hc : χ (Multiplicative.ofAdd u) = c)
+  {V E : Type*} [DecidableEq V] [DecidableEq E] [Fintype V] [Fintype E] (Λ : Lattice V E)
+  (s : V → ℤ) {P : Type*} [Fintype P] (plaq : P → Σ x : V, Λ.Path x x) (β : P → ℂ)
+  (f : E → F → ℝ) (m : V → ℝ) (t : E → ℂ)
 
-/-- The configurations with the static charges of the state without flux and with occupations
-`s`. -/
-def vacuumSector [DecidableEq V] (Λ : Lattice V E) (s : V → Bool) :
-    Set ((V → Bool) × (E → ℤ)) :=
-  {c | staticCharge Λ c = occNum s}
+/-- **The Hamiltonian with staggered fermions on the Hilbert space** of the square-summable
+functions of occupations and fluxes, without a truncation of the fluxes: the electric and mass
+energies with their maximal domain plus the bounded magnetic and hopping terms. -/
+def hilbertFermionicHamiltonian [LinearOrder V] : ℓ²(Config F V E, ℂ) →ₗ.[ℂ] ℓ²(Config F V E, ℂ) :=
+  (extendL2 (configBasis F V E)
+      (∑ a, flowTerms χ u hc Λ s plaq β t (fermionHops χ u hc Λ s).1 (fermionHops χ u hc Λ s).2 a) :
+    ℓ²(Config F V E, ℂ) →ₗ[ℂ] ℓ²(Config F V E, ℂ)) +ᵥ diagonalOperator (diagEnergy f m)
 
-/-- The variables of a configuration relative to the occupations `s`: one at the vertices where the
-occupation differs from `s`, and the flux on the links. -/
-def excitation (s : V → Bool) (c : (V → Bool) × (E → ℤ)) : V ⊕ E → ℤ :=
-  Sum.elim (fun v ↦ if c.1 v = s v then 0 else 1) c.2
+/-- **The Hamiltonian with hard-core bosons on the Hilbert space**, without a truncation of the
+fluxes. -/
+def hilbertHamiltonian : ℓ²(Config F V E, ℂ) →ₗ.[ℂ] ℓ²(Config F V E, ℂ) :=
+  (extendL2 (configBasis F V E)
+      (∑ a, flowTerms χ u hc Λ s plaq β t (hardCoreHops χ u hc Λ s).1
+        (hardCoreHops χ u hc Λ s).2 a) :
+    ℓ²(Config F V E, ℂ) →ₗ[ℂ] ℓ²(Config F V E, ℂ)) +ᵥ diagonalOperator (diagEnergy f m)
 
-/-- The energy of a vertex whose occupation differs from `s`. -/
-def excitationMass (s : V → Bool) (m : V → ℝ) (v : V) : ℝ := if s v then -m v else m v
+variable (hloop : ∀ e, Λ.src e ≠ Λ.dst e)
 
-/-- The configurations of the variables that occur with the static charges `q` in addition to `s`:
-zero or one on the vertices, and Gauss' law. -/
-def IsExcitation (Λ : Lattice V E) (s : V → Bool) (q : V → ℤ) (l : V ⊕ E → ℤ) : Prop :=
-  (∀ v, l (.inl v) = 0 ∨ l (.inl v) = 1) ∧
-    ∀ v, (if s v then -l (.inl v) else l (.inl v)) = Λ.divergence (fun e ↦ l (.inr e)) v + q v
+include hloop
 
-/-- The energies of the variables. -/
-def excitationEnergy (s : V → Bool) (g : ℝ) (m : V → ℝ) : V ⊕ E → ℤ → ℝ :=
-  Sum.elim (fun v z ↦ if z = 0 then 0 else excitationMass s m v) fun _ z ↦ g ^ 2 / 2 * (z : ℝ) ^ 2
+theorem isSelfAdjoint_hilbertFermionicHamiltonian [LinearOrder V] :
+    IsSelfAdjoint (hilbertFermionicHamiltonian χ u hc Λ s plaq β f m t) :=
+  (isDiagonalAddTerms_fermionicHamiltonian χ u hc Λ s plaq β f m t
+    hloop).isSelfAdjoint_vadd_diagonalOperator
 
-/-- The change of the variables by the term `k`. -/
-def excitationShift (Λ : Lattice V E) (plaq : P → Σ x : V, Λ.Path x x) (s : V → Bool)
-    (k : P ⊕ E) : V ⊕ E → ℤ :=
-  Sum.elim (Sum.elim (fun _ _ ↦ 0) (fun e v ↦
-    if v = Λ.src e then (if s v then 1 else -1) else
-      if v = Λ.dst e then (if s v then -1 else 1) else 0) k) (fluxChange Λ plaq k)
+theorem isSelfAdjoint_hilbertHamiltonian :
+    IsSelfAdjoint (hilbertHamiltonian χ u hc Λ s plaq β f m t) :=
+  (isDiagonalAddTerms_hamiltonian χ u hc Λ s plaq β f m t
+    hloop).isSelfAdjoint_vadd_diagonalOperator
 
-/-- The coefficients of the terms in the variables. -/
-def excitationCoeff (Λ : Lattice V E) (g : ℝ) (t : E → ℂ) (s : V → Bool)
-    (σ : P ⊕ E → (E → ℤ) → ℂ) : P ⊕ E → (V ⊕ E → ℤ) → ℂ
-  | .inl p, l => ((-((g ^ 2)⁻¹ / 2) : ℝ) : ℂ) * σ (.inl p) fun e ↦ l (.inr e)
-  | .inr e, l => if l (.inl (Λ.src e)) = (if s (Λ.src e) then 0 else 1) ∧
-      l (.inl (Λ.dst e)) = (if s (Λ.dst e) then 1 else 0) then
-        t e * σ (.inr e) fun e ↦ l (.inr e) else 0
+/-- It extends the Hamiltonian on the finitely supported functions. -/
+theorem toL2_mem_graph_hilbertFermionicHamiltonian [LinearOrder V] (x : StateSpace ℂ F V E) :
+    (toL2 (configBasis F V E) x,
+        toL2 (configBasis F V E) (hermitianFermionicHamiltonian χ u hc Λ s plaq β f m t x)) ∈
+      (hilbertFermionicHamiltonian χ u hc Λ s plaq β f m t).graph :=
+  (isDiagonalAddTerms_fermionicHamiltonian χ u hc Λ s plaq β f m t hloop).toL2_mem_graph x
 
-/-- The variables on which the term `k` acts. -/
-def excitationSupport (Λ : Lattice V E) (plaq : P → Σ x : V, Λ.Path x x) (N : P ⊕ E → Finset E)
-    (k : P ⊕ E) : Finset (V ⊕ E) :=
-  disjSum (Sum.elim (fun _ ↦ ∅) (fun e ↦ {Λ.src e, Λ.dst e}) k : Finset V)
-    ((univ.filter fun e ↦ fluxChange Λ plaq k e ≠ 0) ∪ N k)
+/-- It extends the Hamiltonian on the finitely supported functions. -/
+theorem toL2_mem_graph_hilbertHamiltonian (x : StateSpace ℂ F V E) :
+    (toL2 (configBasis F V E) x,
+        toL2 (configBasis F V E) (hermitianHamiltonian χ u hc Λ s plaq β f m t x)) ∈
+      (hilbertHamiltonian χ u hc Λ s plaq β f m t).graph :=
+  (isDiagonalAddTerms_hamiltonian χ u hc Λ s plaq β f m t hloop).toL2_mem_graph x
 
-omit [DecidableEq E] [Fintype V] [LinearOrder V] [Fintype E] in
-private theorem occ_src_iff (s : V → Bool) (c : (V → Bool) × (E → ℤ)) (v : V) :
-    excitation s c (.inl v) = (if s v then 0 else 1) ↔ c.1 v = true := by
-  rw [excitation, Sum.elim_inl]
-  cases c.1 v <;> cases s v <;> simp
+end Hilbert
 
-omit [DecidableEq E] [Fintype V] [LinearOrder V] [Fintype E] in
-private theorem occ_dst_iff (s : V → Bool) (c : (V → Bool) × (E → ℤ)) (v : V) :
-    excitation s c (.inl v) = (if s v then 1 else 0) ↔ c.1 v = false := by
-  rw [excitation, Sum.elim_inl]
-  cases c.1 v <;> cases s v <;> simp
+/-! ### The mass energy -/
 
-omit [DecidableEq E] [Fintype V] [LinearOrder V] [Fintype E] in
-theorem excitation_injective (s : V → Bool) :
-    Function.Injective (excitation (E := E) s) := fun c c' h ↦ by
-  refine Prod.ext (funext fun v ↦ ?_) (funext fun e ↦ congrFun h (.inr e))
-  have h1 := congrFun h (.inl v)
-  simp only [excitation, Sum.elim_inl] at h1
-  revert h1
-  cases c.1 v <;> cases c'.1 v <;> cases s v <;> simp
+section Mass
 
-omit [DecidableEq E] [Fintype V] in
-/-- **The configurations of the variables that occur** are those that obey Gauss' law. -/
-theorem isExcitation_iff {s : V → Bool} {q : V → ℤ} {l : V ⊕ E → ℤ} :
-    IsExcitation Λ s q l ↔ ∃ c, staticCharge Λ c = occNum s + q ∧ excitation s c = l := by
-  constructor
-  · rintro ⟨h1, h2⟩
-    refine ⟨(fun v ↦ if l (.inl v) = 0 then s v else !s v, fun e ↦ l (.inr e)),
-      funext fun v ↦ ?_, funext fun i ↦ ?_⟩
-    · have h3 := h2 v
-      rw [Pi.add_apply, staticCharge, ← sub_eq_iff_eq_add'.2 (h3.trans (add_comm _ _))]
-      rcases h1 v with h | h <;> cases hs : s v <;> simp [occNum, h, hs]
-      ring
-    · cases i with
-      | inl v => rcases h1 v with h | h <;> cases hs : s v <;> simp [excitation, h]
-      | inr e => rfl
-  · rintro ⟨c, hc, rfl⟩
-    refine ⟨fun v ↦ ?_, fun v ↦ ?_⟩
-    · rw [excitation, Sum.elim_inl]
-      split_ifs <;> simp
-    · have h1 : occNum c.1 v - Λ.divergence c.2 v = occNum s v + q v := congrFun hc v
-      change _ = Λ.divergence c.2 v + q v
-      rw [excitation, Sum.elim_inl]
-      revert h1
-      rw [occNum, occNum]
-      cases c.1 v <;> cases s v <;> simp <;> omega
+variable {V : Type*} [Fintype V] (m : V → ℝ)
 
-omit [LinearOrder V] [DecidableEq E] in
-/-- The sum of the divergences is at most twice the sum of the fluxes. -/
-theorem sum_abs_divergence_le [DecidableEq V] (x : E → ℤ) :
-    ∑ v, |Λ.divergence x v| ≤ 2 * ∑ e, |x e| := by
-  have h1 : ∀ v, |Λ.divergence x v| ≤ (∑ e, if Λ.src e = v then |x e| else 0) +
-      ∑ e, if Λ.dst e = v then |x e| else 0 := fun v ↦ by
-    rw [Lattice.divergence]
-    refine (abs_sub _ _).trans (add_le_add ?_ ?_) <;>
-      exact (abs_sum_le_sum_abs _ _).trans (sum_le_sum fun e _ ↦ by split_ifs <;> simp)
-  refine (sum_le_sum fun v _ ↦ h1 v).trans_eq ?_
-  rw [sum_add_distrib, sum_comm, sum_comm (f := fun v e ↦ if Λ.dst e = v then |x e| else 0)]
-  simp [two_mul]
+/-- The occupation of least mass energy: the vertices with negative mass are occupied. -/
+def vacuumOcc (v : V) : Bool := decide (m v < 0)
 
-omit [DecidableEq E] in
-/-- **The number of excited vertices and links** is at most three times the sum of the squares of
-the fluxes and the sum of the additional static charges: a vertex is excited only if flux ends there
-or if there is an additional charge. -/
-theorem card_excitation_le_add {s : V → Bool} {q : V → ℤ} {l : V ⊕ E → ℤ}
-    (hl : IsExcitation Λ s q l) :
-    ((univ.filter fun i ↦ l i ≠ 0).card : ℝ) ≤
-      3 * ∑ e, (l (.inr e) : ℝ) ^ 2 + ∑ v, |(q v : ℝ)| := by
-  have h1 : ∀ v, (if l (.inl v) ≠ 0 then 1 else 0 : ℤ) ≤
-      |Λ.divergence (fun e ↦ l (.inr e)) v| + |q v| := fun v ↦ by
-    refine le_trans (le_of_eq ?_) (abs_add_le _ _)
-    rw [← hl.2 v]
-    rcases hl.1 v with h | h <;> cases s v <;> simp [h]
-  have h2 : ∀ e, (if l (.inr e) ≠ 0 then 1 else 0 : ℤ) ≤ l (.inr e) ^ 2 := fun e ↦ by
-    split_ifs with h
-    · exact Order.one_le_iff_pos.2 (sq_pos_iff.2 h)
-    · positivity
-  have h3 : ∀ e, |l (.inr e)| ≤ l (.inr e) ^ 2 := fun e ↦ by
-    rw [← sq_abs]
-    rcases (abs_nonneg (l (.inr e))).eq_or_lt with h | h
-    · rw [← h]
-      norm_num
-    · nlinarith
-  have h4 : ((univ.filter fun i ↦ l i ≠ 0).card : ℤ) ≤
-      3 * ∑ e, l (.inr e) ^ 2 + ∑ v, |q v| := by
-    rw [card_filter, Nat.cast_sum, Fintype.sum_sum_type]
-    push_cast
-    have h7 := sum_le_sum fun v (_ : v ∈ univ) ↦ h1 v
-    rw [sum_add_distrib] at h7
-    have h5 := (sum_abs_divergence_le (Λ := Λ) fun e ↦ l (.inr e)).trans
-      (mul_le_mul_of_nonneg_left (sum_le_sum fun e _ ↦ h3 e) (by norm_num))
-    have h6 := sum_le_sum fun e (_ : e ∈ univ) ↦ h2 e
-    linarith
-  exact_mod_cast h4
+/-- The energy of the mass term above its minimum is the sum of `|m_v|` over the vertices whose
+occupation differs from that of the vacuum. -/
+theorem massEnergy_eq (occ : V → Bool) :
+    (∑ v, if occ v then m v else 0) =
+      ∑ v, min (m v) 0 + ∑ v, if occ v = vacuumOcc m v then 0 else |m v| := by
+  rw [← Finset.sum_add_distrib]
+  refine Finset.sum_congr rfl fun v _ ↦ ?_
+  rw [vacuumOcc]
+  rcases lt_or_ge (m v) 0 with h | h
+  · rw [min_eq_left h.le, abs_of_neg h, decide_eq_true h]
+    cases occ v <;> simp
+  · rw [min_eq_right h, abs_of_nonneg h, decide_eq_false (not_lt.mpr h)]
+    cases occ v <;> simp
 
-omit [DecidableEq E] in
-/-- **The number of excited vertices and links** without additional static charges. -/
-theorem card_excitation_le {s : V → Bool} {l : V ⊕ E → ℤ} (hl : IsExcitation Λ s 0 l) :
-    ((univ.filter fun i ↦ l i ≠ 0).card : ℝ) ≤ 3 * ∑ e, (l (.inr e) : ℝ) ^ 2 := by
-  simpa using card_excitation_le_add hl
+variable [DecidableEq V]
 
-/-! ### The Hamiltonian in the variables -/
+/-- The mass energy of the vacuum with one particle moved from `y` to `x`. -/
+theorem massEnergy_hopCfg {x y : V} (hxy : x ≠ y) (hy : vacuumOcc m y = true)
+    (hx : vacuumOcc m x = false) :
+    (∑ v, if hopCfg x y (vacuumOcc m) v then m v else 0) =
+      ∑ v, min (m v) 0 + (|m x| + |m y|) := by
+  have h : ∀ v, (if hopCfg x y (vacuumOcc m) v = vacuumOcc m v then 0 else |m v|) =
+      (if v = x then |m x| else 0) + if v = y then |m y| else 0 := fun v ↦ by
+    by_cases hvx : v = x
+    · subst hvx
+      simp [hopCfg, hx, hxy]
+    · by_cases hvy : v = y
+      · subst hvy
+        simp [hopCfg, hxy.symm, hy]
+      · simp [hopCfg, hvx, hvy]
+  rw [massEnergy_eq, Finset.sum_congr rfl fun v _ ↦ h v, Finset.sum_add_distrib]
+  simp
 
-omit [Fintype P] in
-/-- **The Hamiltonian in the variables of the excitations**, for the states with the static charges
-`q` in addition to `s`: the energies of the variables, the shifts and the coefficients do not depend
-on `q`. -/
-theorem isShiftChart {s : V → Bool} {q : V → ℤ}
-    {θ : (V → Bool) × (E → ℤ) → ℂ} {σ : P ⊕ E → (E → ℤ) → ℂ} {N : P ⊕ E → Finset E}
-    (hσ : IsFluxSign Λ plaq (occNum s + q) θ σ N) {v : ℝ} (hvp : P → (g ^ 2)⁻¹ ≤ v)
-    (hvt : ∀ e, ‖t e‖ ≤ v) :
-    IsShiftChart (hopData Λ plaq g m t) {c | staticCharge Λ c = occNum s + q} (excitation s) θ
-      (excitationEnergy s g m) (∑ v, m v * if s v then 1 else 0) (IsExcitation Λ s q)
-      (excitationCoeff Λ g t s σ) (excitationShift Λ plaq s) v where
-  perm_mem k c := by
-    change staticCharge Λ _ = _ ↔ staticCharge Λ c = _
-    rw [staticCharge_perm]
-  injOn := (excitation_injective s).injOn
-  mem_iff _ := isExcitation_iff
-  norm_phase := hσ.norm_phase
-  diag c _ := by
-    change g ^ 2 / 2 * ∑ e, (c.2 e : ℝ) ^ 2 + ∑ v, m v * (if c.1 v then 1 else 0) = _
-    rw [Fintype.sum_sum_type, ← add_assoc, ← sum_add_distrib, add_comm]
+end Mass
+
+/-! ### The vacuum of the `U(1)` theory -/
+
+section Vacuum
+
+variable {G : Type*} [Group G] (c : G →* ℂˣ) {V E : Type*} [DecidableEq V] [DecidableEq E]
+  [Fintype V] [Fintype E] (Λ : Lattice V E) (s : V → ℤ) {P : Type*} [Fintype P]
+  (plaq : P → Σ x : V, Λ.Path x x) (β : P → ℂ) (m : V → ℝ) (t : E → ℂ) {g2 Δ : ℝ}
+
+/-- The electric and mass energy `(g² / 2) Σ_e l_e² + Σ_v m_v n_v` of a configuration. -/
+abbrev u1Energy (g2 : ℝ) (m : V → ℝ) : Config ℤ V E → ℝ :=
+  diagEnergy (fun _ l ↦ g2 / 2 * (l : ℝ) ^ 2) m
+
+omit [DecidableEq V] [DecidableEq E] in
+/-- The vacuum has no flux and the mass energy of the vertices with negative mass. -/
+theorem u1Energy_vacuum (g2 : ℝ) :
+    u1Energy g2 m ((vacuumOcc m, 0) : Config ℤ V E) = ∑ v, min (m v) 0 := by
+  rw [u1Energy, diagEnergy, massEnergy_eq]
+  simp
+
+omit [DecidableEq V] [DecidableEq E] in
+/-- **The gap of the electric and mass energy** above the vacuum. -/
+theorem vacuum_add_le_u1Energy (hg : 0 < g2) (hΔg : Δ ≤ g2 / 2) (hΔm : ∀ v, Δ ≤ |m v|)
+    {q : Config ℤ V E} (hq : q ≠ (vacuumOcc m, 0)) :
+    u1Energy g2 m ((vacuumOcc m, 0) : Config ℤ V E) + Δ ≤ u1Energy g2 m q := by
+  classical
+  have h0 : 0 ≤ electricEnergy g2 q.2 := Finset.sum_nonneg fun e _ ↦ by positivity
+  rw [u1Energy_vacuum]
+  change _ ≤ electricEnergy g2 q.2 + ∑ v, if q.1 v then m v else 0
+  rw [massEnergy_eq]
+  have h1 : ∀ v ∈ Finset.univ, (0 : ℝ) ≤ if q.1 v = vacuumOcc m v then 0 else |m v| :=
+    fun v _ ↦ by split_ifs <;> positivity
+  by_cases h2 : q.2 = 0
+  · have h3 : q.1 ≠ vacuumOcc m := fun h ↦ hq (Prod.ext h h2)
+    obtain ⟨v, hv⟩ := Function.ne_iff.mp h3
+    have h4 := Finset.single_le_sum h1 (Finset.mem_univ v)
+    rw [ite_eq_right hv] at h4
+    linarith [hΔm v]
+  · linarith [half_le_electricEnergy hg h2, Finset.sum_nonneg h1]
+
+/-- The energy of the vacuum with one pair created on a link. -/
+theorem u1Energy_hop {x y : V} (e : E) {i : ℤ} (hi : i ^ 2 = 1) (hxy : x ≠ y)
+    (h : hopAmp ℂ x y (vacuumOcc m) ≠ 0) :
+    u1Energy g2 m ((hopCfg x y (vacuumOcc m), Pi.single e i) : Config ℤ V E) -
+      ∑ v, min (m v) 0 = g2 / 2 + (|m x| + |m y|) := by
+  obtain ⟨hy, hx⟩ := hopAmp_ne_zero h
+  have h1 : electricEnergy g2 (Pi.single e i : E → ℤ) = g2 / 2 := by
+    rw [electricEnergy_eq, Finset.sum_eq_single e]
+    · rw [Pi.single_eq_same, hi]
+      simp
+    · intro e' _ h
+      rw [Pi.single_eq_of_ne h, zero_pow two_ne_zero]
+    · simp
+  change electricEnergy g2 (Pi.single e i : E → ℤ) +
+    (∑ v, if hopCfg x y (vacuumOcc m) v then m v else 0) - _ = _
+  rw [massEnergy_hopCfg m hxy hy hx, h1]
+  ring
+
+/-- The energy of the vacuum to second order: the masses of the occupied vertices, the virtual
+pairs on the links between masses of opposite sign, and the virtual flux loops. -/
+def secondOrderEnergy (g2 : ℝ) : ℝ :=
+  ∑ v, min (m v) 0 -
+    ((∑ e, if m (Λ.src e) * m (Λ.dst e) < 0 then
+        ‖t e‖ ^ 2 / (g2 / 2 + (|m (Λ.src e)| + |m (Λ.dst e)|)) else 0) +
+      ∑ p, 4 * ‖β p‖ ^ 2 / (g2 * ((∑ e, (plaq p).2.flow e ^ 2 : ℤ) : ℝ)))
+
+private theorem exists_vacuum_flowTerms
+    {A B : E → Module.End ℂ (StateSpace ℂ ℤ V E)} {ε ε' : E → (V → Bool) → ℂ}
+    (hAB : ∀ e, IsAdjointPair (configBasis ℤ V E) (A e) (B e)
+      (fun q ↦ ε e q.1 * hopAmp ℂ (Λ.src e) (Λ.dst e) q.1)
+      (fun q ↦ ε' e q.1 * hopAmp ℂ (Λ.dst e) (Λ.src e) q.1)
+      (fun q ↦ (hopCfg (Λ.src e) (Λ.dst e) q.1, Function.update q.2 e (q.2 e + 1)))
+      (fun q ↦ (hopCfg (Λ.dst e) (Λ.src e) q.1, Function.update q.2 e (q.2 e - 1))))
+    (hε : ∀ e occ, ‖ε e occ‖ = 1) (hε' : ∀ e occ, ‖ε' e occ‖ = 1)
+    (hloop : ∀ e, Λ.src e ≠ Λ.dst e) (hΔ : 0 < Δ) (hΔg : Δ ≤ g2 / 2) (hΔm : ∀ v, Δ ≤ |m v|)
+    (hv : 5 * (∑ e, ‖t e‖ + 2 * ∑ p, ‖β p‖) ≤ Δ)
+    (hinj : Function.Injective
+      (Sum.elim (fun p ↦ (plaq p).2.flow) fun p ↦ -(plaq p).2.flow : P ⊕ P → E → ℤ))
+    (hne : ∀ p, (plaq p).2.flow ≠ 0) :
+    ∃ (ε₀ : ℝ) (x₀ : ℓ²(Config ℤ V E, ℂ)), x₀ ≠ 0 ∧
+      (x₀, (ε₀ : ℂ) • x₀) ∈ ((extendL2 (configBasis ℤ V E)
+          (∑ a, flowTerms (integerPairing c) 1 (integerPairing_one c) Λ s plaq β t A B a) :
+        ℓ²(Config ℤ V E, ℂ) →ₗ[ℂ] ℓ²(Config ℤ V E, ℂ)) +ᵥ
+          diagonalOperator (u1Energy (E := E) g2 m)).graph ∧
+      (∀ (z : ℂ) (x : ℓ²(Config ℤ V E, ℂ)), x ≠ 0 →
+        (x, z • x) ∈ ((extendL2 (configBasis ℤ V E)
+          (∑ a, flowTerms (integerPairing c) 1 (integerPairing_one c) Λ s plaq β t A B a) :
+        ℓ²(Config ℤ V E, ℂ) →ₗ[ℂ] ℓ²(Config ℤ V E, ℂ)) +ᵥ
+          diagonalOperator (u1Energy (E := E) g2 m)).graph →
+          z.im = 0 ∧ (z = ε₀ ∧ x ∈ Submodule.span ℂ {x₀} ∨
+            ε₀ + (Δ - 9 / 4 * (∑ e, ‖t e‖ + 2 * ∑ p, ‖β p‖)) ≤ z.re)) ∧
+      |ε₀ - secondOrderEnergy Λ plaq β m t g2| ≤
+        125 / 8 * (∑ e, ‖t e‖ + 2 * ∑ p, ‖β p‖) ^ 3 / Δ ^ 2 := by
+  have hg : 0 < g2 := by linarith
+  have hD : IsDiagonalAddTerms (configBasis ℤ V E) _ (u1Energy g2 m) _ _ :=
+    isDiagonalAddTerms_flowTerms (integerPairing c) 1 (integerPairing_one c) Λ s plaq β
+    (fun _ l ↦ g2 / 2 * (l : ℝ) ^ 2) m t hAB fun e occ ↦ (hε e occ).le
+  have hC : ∑ a, termBound β t a = ∑ e, ‖t e‖ + 2 * ∑ p, ‖β p‖ := by
+    rw [Fintype.sum_sum_type, Finset.mul_sum]
+    rfl
+  have hE : ∀ q : Config ℤ V E, u1Energy g2 m q =
+      electricEnergy g2 q.2 + ∑ v, if q.1 v then m v else 0 := fun _ ↦ rfl
+  have hE₀ := u1Energy_vacuum (E := E) m g2
+  have hgap := fun q ↦ vacuum_add_le_u1Energy (E := E) (q := q) m hg hΔg hΔm
+  -- the terms on the vacuum
+  set o := vacuumOcc m
+  set S : (E ⊕ E) ⊕ (P ⊕ P) → Config ℤ V E := Sum.elim
+    (Sum.elim (fun e ↦ (hopCfg (Λ.src e) (Λ.dst e) o, Pi.single e 1))
+      fun e ↦ (hopCfg (Λ.dst e) (Λ.src e) o, Pi.single e (-1)))
+    fun p ↦ (o, (Sum.elim (fun p ↦ (plaq p).2.flow) fun p ↦ -(plaq p).2.flow : P ⊕ P → E → ℤ) p)
+  set a : (E ⊕ E) ⊕ (P ⊕ P) → ℂ := Sum.elim
+    (Sum.elim (fun e ↦ t e * (ε e o * hopAmp ℂ (Λ.src e) (Λ.dst e) o))
+      fun e ↦ star (t e) * (ε' e o * hopAmp ℂ (Λ.dst e) (Λ.src e) o))
+    (Sum.elim β fun p ↦ star (β p))
+  have hvec : (∑ a, flowTerms (integerPairing c) 1 (integerPairing_one c) Λ s plaq β t A B a)
+      (configBasis ℤ V E (o, 0)) = ∑ q, a q • configBasis ℤ V E (S q) := by
+    rw [LinearMap.sum_apply, Fintype.sum_sum_type, Fintype.sum_sum_type, Fintype.sum_sum_type,
+      Fintype.sum_sum_type, ← Finset.sum_add_distrib, ← Finset.sum_add_distrib]
     congr 1
-    · refine sum_congr rfl fun v _ ↦ ?_
-      simp only [excitationEnergy, Sum.elim_inl, excitation, excitationMass]
-      cases c.1 v <;> cases s v <;> simp
-    · rw [mul_sum]
+    · refine Finset.sum_congr rfl fun e _ ↦ ?_
+      change (t e • A e + star (t e) • B e) _ = _
+      rw [LinearMap.add_apply, LinearMap.smul_apply, LinearMap.smul_apply, (hAB e).left,
+        (hAB e).right, smul_smul, smul_smul]
+      simp only [Pi.zero_apply, zero_add, zero_sub]
       rfl
-  coeff k c hc := by
-    cases k with
-    | inl p =>
-      change θ c * ((-((g ^ 2)⁻¹ / 2) : ℝ) : ℂ) =
-        ((-((g ^ 2)⁻¹ / 2) : ℝ) : ℂ) * σ (.inl p) c.2 * θ (c.1, c.2 + (plaq p).2.flow)
-      rw [hσ.plaquette p c]
-      ring
-    | inr e =>
-      change θ c * (t e * (hopAmp ℂ (Λ.dst e) (Λ.src e) c.1 *
-        hopSign (Λ.dst e) (Λ.src e) c.1)) = (if _ then t e * σ (.inr e) c.2 else 0) *
-          θ (swapOcc (Λ.src e) (Λ.dst e) c.1,
-            c.2 + Pi.single e (occNum c.1 (Λ.dst e) - occNum c.1 (Λ.src e)))
-      have h0 := and_congr (occ_src_iff s c (Λ.src e)) (occ_dst_iff s c (Λ.dst e))
-      by_cases h1 : c.1 (Λ.src e) = true
-      · by_cases h2 : c.1 (Λ.dst e) = false
-        · have h3 := hσ.hop e c hc h1 h2
-          have h4 : occNum c.1 (Λ.dst e) - occNum c.1 (Λ.src e) = -1 := by
-            simp [occNum, h1, h2]
-          rw [ite_eq_left (h0.2 ⟨h1, h2⟩), h4, hopAmp, h1, h2]
-          simp only [ite_true, Bool.false_eq_true, ite_false, mul_one, one_mul]
-          linear_combination t e * h3
-        · rw [ite_eq_right fun h ↦ h2 (h0.1 h).2, hopAmp]
-          simp [h2]
-      · rw [ite_eq_right fun h ↦ h1 (h0.1 h).1, hopAmp]
-        simp [h1]
-  perm k c _ hk := by
-    cases k with
-    | inl p =>
-      funext i
-      cases i with
-      | inl v => exact (add_zero _).symm
-      | inr e => rfl
-    | inr e =>
-      have h1 : c.1 (Λ.src e) = true ∧ c.1 (Λ.dst e) = false := by
-        by_contra h2
-        refine hk ?_
-        change t e * (hopAmp ℂ (Λ.dst e) (Λ.src e) c.1 * hopSign (Λ.dst e) (Λ.src e) c.1) = 0
-        rw [hopAmp]
-        by_cases h3 : c.1 (Λ.src e) = true
-        · have h4 : c.1 (Λ.dst e) = true := by simpa [h3] using h2
-          simp [h4]
-        · simp [h3]
-      funext i
-      cases i with
-      | inl v =>
-        change (if swapOcc (Λ.src e) (Λ.dst e) c.1 v = s v then 0 else 1 : ℤ) =
-          (if c.1 v = s v then 0 else 1) + if v = Λ.src e then (if s v then 1 else -1) else
-            if v = Λ.dst e then (if s v then -1 else 1) else 0
-        by_cases h2 : v = Λ.src e
-        · subst h2
-          have h3 : swapOcc (Λ.src e) (Λ.dst e) c.1 (Λ.src e) = false := by simp [swapOcc, h1.2]
-          rw [h3, h1.1]
-          cases s (Λ.src e) <;> simp
-        · by_cases h3 : v = Λ.dst e
-          · subst h3
-            have h4 : swapOcc (Λ.src e) (Λ.dst e) c.1 (Λ.dst e) = true := by simp [swapOcc, h1.1]
-            rw [h4, h1.2]
-            cases s (Λ.dst e) <;> simp [h2]
-          · have h4 : swapOcc (Λ.src e) (Λ.dst e) c.1 v = c.1 v := by
-              simp [swapOcc, Equiv.swap_apply_of_ne_of_ne h2 h3]
-            simp [h4, h2, h3]
-      | inr f =>
-        change (c.2 + Pi.single e (occNum c.1 (Λ.dst e) - occNum c.1 (Λ.src e)) : E → ℤ) f =
-          (c.2 + Pi.single e (-1) : E → ℤ) f
-        simp [occNum, h1.1, h1.2]
-  norm_le k l := by
-    cases k with
-    | inl p =>
-      have h1 : ∀ l, ‖excitationCoeff Λ g t s σ (.inl p) l‖ = (g ^ 2)⁻¹ / 2 := fun l ↦ by
-        rw [excitationCoeff, norm_mul, hσ.norm_sign, mul_one, Complex.norm_real, norm_neg,
-          Real.norm_of_nonneg (by positivity)]
-      rw [h1, h1, add_halves]
-      exact hvp p
-    | inr e =>
-      have h1 : ∀ l, ‖excitationCoeff Λ g t s σ (.inr e) l‖ ≤ ‖t e‖ := fun l ↦ by
-        rw [excitationCoeff]
-        by_cases h : l (.inl (Λ.src e)) = (if s (Λ.src e) then 0 else 1) ∧
-            l (.inl (Λ.dst e)) = (if s (Λ.dst e) then 1 else 0)
-        · rw [ite_eq_left h, norm_mul, hσ.norm_sign, mul_one]
-        · rw [ite_eq_right h, norm_zero]
-          exact norm_nonneg _
-      by_cases h2 : l (.inl (Λ.src e)) = if s (Λ.src e) then 0 else 1
-      · have h3 : excitationCoeff Λ g t s σ (.inr e) (l - excitationShift Λ plaq s (.inr e)) = 0 :=
-          ite_eq_right fun h ↦ by
-            have h4 := h.1
-            rw [Pi.sub_apply, h2] at h4
-            simp only [excitationShift, Sum.elim_inl, Sum.elim_inr, ite_true] at h4
-            revert h4
-            cases s (Λ.src e) <;> simp
-        rw [h3, norm_zero, zero_add]
-        exact (h1 l).trans (hvt e)
-      · have h3 : excitationCoeff Λ g t s σ (.inr e) l = 0 := ite_eq_right fun h ↦ h2 h.1
-        rw [h3, norm_zero, add_zero]
-        exact (h1 _).trans (hvt e)
-
-omit [Fintype P] in
-/-- **The Hamiltonian in the variables of the excitations** is a system of local shifts. -/
-theorem isLocalShiftSystem (hΛ : ∀ e, Λ.src e ≠ Λ.dst e) {s : V → Bool}
-    {θ : (V → Bool) × (E → ℤ) → ℂ} {σ : P ⊕ E → (E → ℤ) → ℂ} {N : P ⊕ E → Finset E}
-    (hσ : IsFluxSign Λ plaq (occNum s) θ σ N) {v : ℝ} (hvp : P → (g ^ 2)⁻¹ ≤ v)
-    (hvt : ∀ e, ‖t e‖ ≤ v) :
-    IsLocalShiftSystem (hopData Λ plaq g m t) (vacuumSector Λ s) (excitation s) θ
-      (excitationEnergy s g m) (∑ v, m v * if s v then 1 else 0) (IsExcitation Λ s 0)
-      (excitationCoeff Λ g t s σ) (excitationShift Λ plaq s) (excitationSupport Λ plaq N) v where
-  toIsShiftChart := by
-    have h1 := isShiftChart (q := 0) (m := m) (by rwa [add_zero]) hvp hvt
-    rwa [add_zero] at h1
-  zero_mem := ⟨fun _ ↦ Or.inl rfl, fun v ↦ by
-    change _ = Λ.divergence (0 : E → ℤ) v + 0
-    simp⟩
-  add_mem x y hxy hx hy := by
-    refine ⟨fun v ↦ ?_, fun v ↦ ?_⟩
-    · rcases hxy (.inl v) with h | h
-      · rw [Pi.add_apply, h, zero_add]
-        exact hy.1 v
-      · rw [Pi.add_apply, h, add_zero]
-        exact hx.1 v
-    · have h1 := hx.2 v
-      have h2 := hy.2 v
-      rw [Pi.zero_apply, add_zero] at h1 h2
-      change _ = Λ.divergence ((fun e ↦ x (.inr e)) + fun e ↦ y (.inr e)) v + 0
-      rw [Lattice.divergence_add, ← h1, ← h2, Pi.add_apply]
-      split_ifs <;> ring
-  map_zero i := by cases i <;> simp [excitationEnergy]
-  shift_mem k l hk := by
-    cases k with
-    | inl p =>
-      have h1 : ∀ v, Λ.divergence (fun e ↦ (l + excitationShift Λ plaq s (.inl p)) (.inr e)) v =
-          Λ.divergence (fun e ↦ l (.inr e)) v := fun v ↦ by
-        change Λ.divergence ((fun e ↦ l (.inr e)) + (plaq p).2.flow) v = _
-        rw [Lattice.divergence_add, Lattice.Path.divergence_flow_loop, add_zero]
-      have h2 : ∀ v, (l + excitationShift Λ plaq s (.inl p)) (.inl v) = l (.inl v) :=
-        fun v ↦ add_zero _
-      simp only [IsExcitation, h1, h2]
-    | inr e =>
-      have h0 : l (.inl (Λ.src e)) = (if s (Λ.src e) then 0 else 1) ∧
-          l (.inl (Λ.dst e)) = (if s (Λ.dst e) then 1 else 0) := by
-        by_contra h1
-        exact hk (ite_eq_right h1)
-      have h1 : ∀ v, Λ.divergence (fun f ↦ (l + excitationShift Λ plaq s (.inr e)) (.inr f)) v =
-          Λ.divergence (fun e ↦ l (.inr e)) v +
-            ((if Λ.src e = v then -1 else 0) - if Λ.dst e = v then -1 else 0) := fun v ↦ by
-        change Λ.divergence ((fun e ↦ l (.inr e)) + Pi.single e (-1)) v = _
-        rw [Lattice.divergence_add, Lattice.divergence_single]
-      have h2 : ∀ v, (l + excitationShift Λ plaq s (.inr e)) (.inl v) = l (.inl v) +
-          if v = Λ.src e then (if s v then 1 else -1) else
-            if v = Λ.dst e then (if s v then -1 else 1) else 0 := fun v ↦ rfl
-      refine and_congr (forall_congr' fun v ↦ ?_) (forall_congr' fun v ↦ ?_)
+    · refine Finset.sum_congr rfl fun p _ ↦ ?_
+      have h1 := isAdjointPair_wilsonLoop (integerPairing c) 1 (integerPairing_one c) Λ s
+        (plaq p).2
+      change (β p • (system (integerPairing c) 1 (integerPairing_one c) Λ s).wilsonLoop (plaq p).2 +
+        star (β p) • (system (integerPairing c) 1 (integerPairing_one c) Λ s).wilsonLoop
+          (plaq p).2.reverse) _ = _
+      rw [LinearMap.add_apply, LinearMap.smul_apply, LinearMap.smul_apply, h1.left, h1.right,
+        one_smul, one_smul]
+      simp only [Pi.zero_apply, zero_add, zero_sub, smul_eq_mul, mul_one]
+      rfl
+  have hhop : ∀ {x y : V}, x ≠ y → hopAmp ℂ x y o ≠ 0 → hopCfg x y o ≠ o := by
+    intro x y hxy h h1
+    have h2 := congrFun h1 x
+    rw [(hopAmp_ne_zero h).2] at h2
+    simp [hopCfg] at h2
+  have hinl : ∀ {e}, a (.inl (.inl e)) ≠ 0 → hopAmp ℂ (Λ.src e) (Λ.dst e) o ≠ 0 := fun h ↦
+    right_ne_zero_of_mul (right_ne_zero_of_mul h)
+  have hinr : ∀ {e}, a (.inl (.inr e)) ≠ 0 → hopAmp ℂ (Λ.dst e) (Λ.src e) o ≠ 0 := fun h ↦
+    right_ne_zero_of_mul (right_ne_zero_of_mul h)
+  have hS1 : ∀ q, a (.inl q) ≠ 0 → (S (.inl q)).1 ≠ o := by
+    rintro (e | e) h
+    · exact hhop (hloop e) (hinl h)
+    · exact hhop (hloop e).symm (hinr h)
+  have hsingle : ∀ {e e' : E} {i j : ℤ}, i ≠ 0 → (Pi.single e i : E → ℤ) = Pi.single e' j →
+      e = e' ∧ i = j := by
+    intro e e' i j hi h
+    have h1 := congrFun h e
+    rw [Pi.single_eq_same] at h1
+    by_cases h2 : e = e'
+    · subst h2
+      rw [Pi.single_eq_same] at h1
+      exact ⟨rfl, h1⟩
+    · rw [Pi.single_eq_of_ne h2] at h1
+      exact absurd h1 hi
+  have hS : Set.InjOn S {q | a q ≠ 0} := by
+    rintro (q | p) hq (q' | p') hq' h
+    · congr 1
+      have h1 := congrArg Prod.snd h
+      rcases q with e | e <;> rcases q' with e' | e' <;>
+        obtain ⟨h2, h3⟩ := hsingle (by decide) h1
       · rw [h2]
-        by_cases h3 : v = Λ.src e
-        · subst h3
-          rw [h0.1]
-          cases s (Λ.src e) <;> simp
-        · by_cases h4 : v = Λ.dst e
-          · subst h4
-            rw [h0.2]
-            cases s (Λ.dst e) <;> simp [h3]
-          · simp [h3, h4]
-      · rw [h1, h2, Pi.zero_apply, add_zero, add_zero]
-        by_cases h3 : v = Λ.src e
-        · subst h3
-          have h5 := (hΛ e).symm
-          cases s (Λ.src e) <;> simp [h5]; omega
-        · by_cases h4 : v = Λ.dst e
-          · subst h4
-            cases s (Λ.dst e) <;> simp [h3, hΛ e]; omega
-          · simp [h3, h4, Ne.symm h3, Ne.symm h4]
-  isLocal k l l' h := by
-    have h1 : ∀ e ∈ N k, l (.inr e) = l' (.inr e) := fun e he ↦
-      h _ (by rw [excitationSupport]; exact inr_mem_disjSum.2 (mem_union_right _ he))
-    cases k with
-    | inl p =>
-      simp only [excitationCoeff]
-      rw [hσ.isLocal (.inl p) _ _ h1]
-    | inr e =>
-      simp only [excitationCoeff]
-      rw [hσ.isLocal (.inr e) _ _ h1, h (.inl (Λ.src e)) (by simp [excitationSupport]),
-        h (.inl (Λ.dst e)) (by simp [excitationSupport])]
-  support k i hi := by
-    rw [excitationSupport]
-    cases i with
-    | inl v =>
-      refine inl_mem_disjSum.2 ?_
-      cases k with
-      | inl p => exact absurd rfl hi
-      | inr e =>
-        by_contra h
-        simp only [Sum.elim_inr, mem_insert, mem_singleton, not_or] at h
-        refine hi ?_
-        simp [excitationShift, h.1, h.2]
-    | inr f =>
-      exact inr_mem_disjSum.2 (mem_union_left _ (mem_filter.2 ⟨mem_univ f, hi⟩))
-
-omit [Fintype P] in
-/-- **The electric energy tends to infinity**: finitely many configurations of occupations and
-fluxes have a diagonal energy below any given value. -/
-theorem tendsto_diag_cofinite (hg : g ≠ 0) :
-    Tendsto (hopData Λ plaq g m t).diag cofinite atTop := by
-  have hg2 : 0 < g ^ 2 := by positivity
-  refine tendsto_atTop.2 fun C ↦ ?_
-  rw [eventually_cofinite]
-  obtain ⟨M, hM⟩ := exists_nat_ge (2 * (C + ∑ v, |m v|) / g ^ 2 + 1)
-  refine ((Set.finite_univ (α := V → Bool)).prod
-    (Set.Finite.pi' fun _ : E ↦ Set.finite_Icc (-(M : ℤ)) M)).subset fun c hc ↦
-      ⟨Set.mem_univ _, fun e ↦ ?_⟩
-  have h1 : g ^ 2 / 2 * ∑ e, (c.2 e : ℝ) ^ 2 + ∑ v, m v * (if c.1 v then 1 else 0) < C :=
-    not_le.1 hc
-  have h2 : (c.2 e : ℝ) ^ 2 ≤ ∑ e, (c.2 e : ℝ) ^ 2 :=
-    single_le_sum (f := fun e ↦ (c.2 e : ℝ) ^ 2) (fun _ _ ↦ sq_nonneg _) (mem_univ e)
-  have h3 : -∑ v, |m v| ≤ ∑ v, m v * (if c.1 v then 1 else 0) := by
-    rw [← sum_neg_distrib]
-    refine sum_le_sum fun v _ ↦ ?_
-    split_ifs
-    · rw [mul_one]
-      exact neg_abs_le _
-    · rw [mul_zero]
-      exact neg_nonpos.2 (abs_nonneg _)
-  have h4 : (c.2 e : ℝ) ^ 2 < 2 * (C + ∑ v, |m v|) / g ^ 2 := by
-    rw [lt_div_iff₀ hg2]
-    nlinarith [mul_le_mul_of_nonneg_left h2 hg2.le]
-  have h5 : (c.2 e) ^ 2 < (M : ℤ) := by exact_mod_cast (by linarith : (c.2 e : ℝ) ^ 2 < M)
-  rw [Set.mem_Icc]
-  constructor <;> nlinarith [sq_nonneg (c.2 e), sq_nonneg (c.2 e - 1), sq_nonneg (c.2 e + 1)]
-
-omit [DecidableEq E] [LinearOrder V] in
-/-- The electric energy is at most the energy of the variables if `s` has the least mass energy. -/
-theorem mul_sum_sq_le_sum_excitationEnergy {s : V → Bool} (hs : ∀ v, 0 ≤ excitationMass s m v)
-    (l : V ⊕ E → ℤ) :
-    g ^ 2 / 2 * ∑ e, (l (.inr e) : ℝ) ^ 2 ≤ ∑ i, excitationEnergy s g m i (l i) := by
-  rw [Fintype.sum_sum_type, mul_sum]
-  refine le_add_of_nonneg_left (sum_nonneg fun v _ ↦ ?_)
-  simp only [excitationEnergy, Sum.elim_inl]
-  split_ifs
-  · exact le_rfl
-  · exact hs v
-
-/-! ### The gap -/
-
-/-- **The mass gap at strong coupling, for given signs.** If signs `θ` of the basis states make the
-signs `σ` of the terms local, if every term acts on at most `k₀` of the variables and every variable
-occurs in at most `n` terms, and if `12 (k₀ + 2) e n v < g²`, the gap above the unique ground state
-with the static charges `s` is at least `g²/2 - 6 e n v`. -/
-theorem exists_isGappedGroundStateOn_of_isFluxSign (hg : g ≠ 0) (hΛ : ∀ e, Λ.src e ≠ Λ.dst e)
-    {s : V → Bool} (hs : ∀ v, 0 ≤ excitationMass s m v) {θ : (V → Bool) × (E → ℤ) → ℂ}
-    {σ : P ⊕ E → (E → ℤ) → ℂ} {N : P ⊕ E → Finset E}
-    (hσ : IsFluxSign Λ plaq (occNum s) θ σ N) {v : ℝ} (hv : 0 ≤ v) (hvp : P → (g ^ 2)⁻¹ ≤ v)
-    (hvt : ∀ e, ‖t e‖ ≤ v) {k₀ n : ℕ} (hk₀ : 0 < k₀)
-    (hk : ∀ k, (excitationSupport Λ plaq N k).card ≤ k₀)
-    (hn : ∀ i, (univ.filter fun k ↦ i ∈ excitationSupport Λ plaq N k).card ≤ n)
-    (hsmall : 12 * (k₀ + 2) * Real.exp 1 * n * v < g ^ 2) :
-    ∃ Ω, (hopData Λ plaq g m t).IsGappedGroundStateOn (vacuumSector Λ s) Ω
-      ((hopData Λ plaq g m t).groundEnergy (vacuumSector Λ s))
-      (g ^ 2 / 2 - 6 * Real.exp 1 * n * v) := by
-  have hg2 : 0 < g ^ 2 := by positivity
-  set a := Real.exp 1 * n * v with ha
-  have ha0 : 0 ≤ a := by positivity
-  have h0 : 12 * a ≤ 12 * (k₀ + 2) * Real.exp 1 * n * v := by
-    have : 0 ≤ (k₀ : ℝ) * a := by positivity
-    calc _ ≤ 12 * ((k₀ + 2) * a) := by nlinarith
-      _ = _ := by rw [ha]; ring
-  have hφ : ∀ l, IsExcitation Λ s 0 l → g ^ 2 / 2 * ∑ e, (l (.inr e) : ℝ) ^ 2 ≤
-      ∑ i, excitationEnergy s g m i (l i) := fun l _ ↦ mul_sum_sq_le_sum_excitationEnergy hs l
-  refine (isLocalShiftSystem hΛ hσ hvp hvt).exists_isGappedGroundStateOn
-    (tendsto_diag_cofinite hg) hv (Δ := g ^ 2 / 6) (by positivity) (fun l hl ↦ ?_) hk₀ hk hn
-    (by linarith) (by linarith) fun l hl0 hl ↦ ?_
-  · refine le_trans ?_ (hφ l hl)
-    have := mul_le_mul_of_nonneg_left (card_excitation_le hl) (by positivity : 0 ≤ g ^ 2 / 6)
+      · exact absurd h3 (by decide)
+      · exact absurd h3 (by decide)
+      · rw [h2]
+    · exact absurd (congrArg Prod.fst h) (hS1 q hq)
+    · exact absurd (congrArg Prod.fst h).symm (hS1 q' hq')
+    · exact congrArg _ (hinj (congrArg Prod.snd h))
+  have hS₀ : ∀ q, a q ≠ 0 → S q ≠ (o, 0) := by
+    rintro (q | p | p) hq h
+    · exact hS1 q hq (congrArg Prod.fst h)
+    · exact hne p (congrArg Prod.snd h)
+    · exact neg_ne_zero.mpr (hne p) (congrArg Prod.snd h)
+  obtain ⟨ε₀, x₀, h1, h2, -, h4, h5⟩ := hD.exists_groundState (k₀ := (o, 0)) hΔ hgap
+    (by rwa [hC]) hvec hS hS₀
+  rw [hC] at h4 h5
+  rw [hE₀] at h4 h5
+  have hv0 : 0 ≤ ∑ e, ‖t e‖ + 2 * ∑ p, ‖β p‖ := by positivity
+  -- the second-order energy
+  have hm0 : ∀ v, m v ≠ 0 := fun v h ↦ by
+    have h1 := hΔm v
+    rw [h, abs_zero] at h1
     linarith
-  · have h1 := card_excitation_le hl
-    have h2 : (1 : ℝ) ≤ ∑ e, (l (.inr e) : ℝ) ^ 2 := by
-      have h3 : 0 < (univ.filter fun i ↦ l i ≠ 0).card := by
-        obtain ⟨i, hi⟩ := Function.ne_iff.1 hl0
-        exact card_pos.2 ⟨i, mem_filter.2 ⟨mem_univ i, hi⟩⟩
-      have h4 : (0 : ℝ) < (univ.filter fun i ↦ l i ≠ 0).card := by exact_mod_cast h3
-      have h5 : (0 : ℝ) < ∑ e, (l (.inr e) : ℝ) ^ 2 := by linarith
-      have h6 : 0 < ∑ e, l (.inr e) ^ 2 := by exact_mod_cast h5
-      have h7 : 1 ≤ ∑ e, l (.inr e) ^ 2 := h6
-      exact_mod_cast h7
-    have h3 := mul_le_mul_of_nonneg_left h1 (by positivity : 0 ≤ 2 * a)
-    have h4 := hφ l hl
-    have h5 : 2 * Real.exp 1 * n * v * ((univ.filter fun i ↦ l i ≠ 0).card : ℝ) =
-        2 * a * (univ.filter fun i ↦ l i ≠ 0).card := by rw [ha]; ring
-    have h6 : 6 * Real.exp 1 * n * v = 6 * a := by rw [ha]; ring
-    rw [h5, h6]
-    nlinarith
+  have hsum : ∑ q, ‖a q‖ ^ 2 / (u1Energy g2 m (S q) -
+      ∑ v, min (m v) 0) =
+      (∑ e, if m (Λ.src e) * m (Λ.dst e) < 0 then
+          ‖t e‖ ^ 2 / (g2 / 2 + (|m (Λ.src e)| + |m (Λ.dst e)|)) else 0) +
+        ∑ p, 4 * ‖β p‖ ^ 2 / (g2 * ((∑ e, (plaq p).2.flow e ^ 2 : ℤ) : ℝ)) := by
+    rw [Fintype.sum_sum_type, Fintype.sum_sum_type, Fintype.sum_sum_type,
+      ← Finset.sum_add_distrib, ← Finset.sum_add_distrib]
+    congr 1
+    · refine Finset.sum_congr rfl fun e _ ↦ ?_
+      have ha : ‖a (.inl (.inl e))‖ = ‖t e‖ * ‖hopAmp ℂ (Λ.src e) (Λ.dst e) o‖ := by
+        change ‖t e * (ε e o * _)‖ = _
+        rw [norm_mul, norm_mul, hε, one_mul]
+      have ha' : ‖a (.inl (.inr e))‖ = ‖t e‖ * ‖hopAmp ℂ (Λ.dst e) (Λ.src e) o‖ := by
+        change ‖star (t e) * (ε' e o * _)‖ = _
+        rw [norm_mul, norm_mul, hε', one_mul, norm_star]
+      have ho : ∀ v, o v = decide (m v < 0) := fun _ ↦ rfl
+      rcases lt_or_gt_of_ne (hm0 (Λ.src e)) with hs | hs <;>
+        rcases lt_or_gt_of_ne (hm0 (Λ.dst e)) with hd | hd
+      · rw [ite_eq_right (not_lt.mpr (mul_pos_of_neg_of_neg hs hd).le), ha, ha']
+        simp [hopAmp, ho, hs, hd]
+      · have h6 : hopAmp ℂ (Λ.dst e) (Λ.src e) o = 1 := by
+          simp [hopAmp, ho, hs, not_lt.mpr hd.le]
+        have h7 : hopAmp ℂ (Λ.src e) (Λ.dst e) o = 0 := by
+          simp [hopAmp, ho, hs]
+        have h8 := u1Energy_hop (g2 := g2) m e (i := -1) (by norm_num)
+          (hloop e).symm (by rw [h6]; exact one_ne_zero)
+        change _ + ‖a (.inl (.inr e))‖ ^ 2 / (u1Energy g2 m
+          ((hopCfg (Λ.dst e) (Λ.src e) o, Pi.single e (-1)) : Config ℤ V E) - _) = _
+        rw [ite_eq_left (mul_neg_of_neg_of_pos hs hd), h8, ha, ha', h6, h7, norm_zero, norm_one,
+          mul_zero, mul_one, zero_pow two_ne_zero, zero_div, zero_add, add_comm |m _|]
+      · have h6 : hopAmp ℂ (Λ.dst e) (Λ.src e) o = 0 := by
+          simp [hopAmp, ho, hd]
+        have h7 : hopAmp ℂ (Λ.src e) (Λ.dst e) o = 1 := by
+          simp [hopAmp, ho, hd, not_lt.mpr hs.le]
+        have h8 := u1Energy_hop (g2 := g2) m e (i := 1) (by norm_num)
+          (hloop e) (by rw [h7]; exact one_ne_zero)
+        change ‖a (.inl (.inl e))‖ ^ 2 / (u1Energy g2 m
+          ((hopCfg (Λ.src e) (Λ.dst e) o, Pi.single e 1) : Config ℤ V E) - _) + _ = _
+        rw [ite_eq_left (mul_neg_of_pos_of_neg hs hd), h8, ha, ha', h6, h7, norm_zero, norm_one,
+          mul_zero, mul_one, zero_pow two_ne_zero, zero_div, add_zero]
+      · rw [ite_eq_right (not_lt.mpr (mul_pos hs hd).le), ha, ha']
+        simp [hopAmp, ho, not_lt.mpr hs.le, not_lt.mpr hd.le]
+    · refine Finset.sum_congr rfl fun p _ ↦ ?_
+      have h6 : ∀ l : E → ℤ, u1Energy g2 m
+          ((o, l) : Config ℤ V E) - ∑ v, min (m v) 0 = g2 / 2 * ((∑ e, l e ^ 2 : ℤ) : ℝ) := by
+        intro l
+        have h7 : u1Energy g2 m ((o, 0) : Config ℤ V E) = _ := hE₀
+        rw [hE] at h7 ⊢
+        rw [show electricEnergy g2 (0 : E → ℤ) = 0 by simp [electricEnergy], zero_add] at h7
+        rw [h7, add_sub_cancel_right, electricEnergy_eq]
+      have h7 : ‖a (.inr (.inr p))‖ = ‖β p‖ := norm_star _
+      have h8 : ‖a (.inr (.inl p))‖ = ‖β p‖ := rfl
+      have h9 : ∑ e, (-(plaq p).2.flow) e ^ 2 = ∑ e, (plaq p).2.flow e ^ 2 :=
+        Finset.sum_congr rfl fun e _ ↦ neg_sq _
+      change ‖a (.inr (.inl p))‖ ^ 2 / (u1Energy g2 m ((o, (plaq p).2.flow) : Config ℤ V E) - _) +
+        ‖a (.inr (.inr p))‖ ^ 2 / (u1Energy g2 m ((o, -(plaq p).2.flow) : Config ℤ V E) - _) = _
+      rw [h6, h6, h7, h8, h9, ← two_mul]
+      ring
+  rw [hsum] at h5
+  refine ⟨ε₀, x₀, h1, h2, fun z x hx0 hx ↦ ?_, h5⟩
+  obtain ⟨h6, h7⟩ := h4 z x hx0 hx
+  refine ⟨h6, h7.imp_right fun h8 ↦ ?_⟩
+  have h9 : 125 / 8 * (∑ e, ‖t e‖ + 2 * ∑ p, ‖β p‖) ^ 3 / Δ ^ 2 ≤
+      5 / 8 * (∑ e, ‖t e‖ + 2 * ∑ p, ‖β p‖) := by
+    rw [div_le_iff₀ (by positivity)]
+    set w := ∑ e, ‖t e‖ + 2 * ∑ p, ‖β p‖
+    calc 125 / 8 * w ^ 3 = 5 / 8 * w * (5 * w) ^ 2 := by ring
+      _ ≤ _ := by gcongr
+  have h10 : (0 : ℝ) ≤ (∑ e, if m (Λ.src e) * m (Λ.dst e) < 0 then
+      ‖t e‖ ^ 2 / (g2 / 2 + (|m (Λ.src e)| + |m (Λ.dst e)|)) else 0) +
+        ∑ p, 4 * ‖β p‖ ^ 2 / (g2 * ((∑ e, (plaq p).2.flow e ^ 2 : ℤ) : ℝ)) := by
+    refine add_nonneg (Finset.sum_nonneg fun e _ ↦ ?_) (Finset.sum_nonneg fun p _ ↦ ?_)
+    · split_ifs <;> positivity
+    · exact div_nonneg (by positivity) (mul_nonneg hg.le
+        (Int.cast_nonneg (Finset.sum_nonneg fun e _ ↦ sq_nonneg _)))
+  have h11 := (abs_le.mp h5).2
+  linarith
 
-/-! ### The gap for the signs of the fermions -/
+variable (hloop : ∀ e, Λ.src e ≠ Λ.dst e) (hΔ : 0 < Δ) (hΔg : Δ ≤ g2 / 2)
+  (hΔm : ∀ v, Δ ≤ |m v|) (hv : 5 * (∑ e, ‖t e‖ + 2 * ∑ p, ‖β p‖) ≤ Δ)
+  (hinj : Function.Injective
+    (Sum.elim (fun p ↦ (plaq p).2.flow) fun p ↦ -(plaq p).2.flow : P ⊕ P → E → ℤ))
+  (hne : ∀ p, (plaq p).2.flow ≠ 0)
+include hloop hΔ hΔg hΔm hv hinj hne
 
-/-- The links that have the vertex `v` as an end. -/
-def star [DecidableEq V] (Λ : Lattice V E) (v : V) : Finset E :=
-  univ.filter fun e ↦ Λ.src e = v ∨ Λ.dst e = v
+/-- **The vacuum at strong coupling and large mass, with staggered fermions**, for the untruncated
+`U(1)` theory on any finite lattice. Let `Δ ≤ g² / 2`, `Δ ≤ |m_v|` and `5 v ≤ Δ` for
+`v = Σ_e |t_e| + 2 Σ_p |β_p|`, and let the fluxes of the loops and their opposites be distinct and
+nonzero. Then the Hamiltonian has a ground state, unique up to a factor; every other eigenvalue is
+larger by at least `Δ - (9 / 4) v`; and the ground state energy is the second-order one up to
+`(125 / 8) v³ / Δ²`. -/
+theorem exists_vacuum_fermionicHamiltonian [LinearOrder V] :
+    ∃ (ε₀ : ℝ) (x₀ : ℓ²(Config ℤ V E, ℂ)), x₀ ≠ 0 ∧
+      (x₀, (ε₀ : ℂ) • x₀) ∈ (hilbertFermionicHamiltonian (integerPairing c) 1
+        (integerPairing_one c) Λ s plaq β (fun _ l ↦ g2 / 2 * (l : ℝ) ^ 2) m t).graph ∧
+      (∀ (z : ℂ) (x : ℓ²(Config ℤ V E, ℂ)), x ≠ 0 →
+        (x, z • x) ∈ (hilbertFermionicHamiltonian (integerPairing c) 1
+            (integerPairing_one c) Λ s plaq β (fun _ l ↦ g2 / 2 * (l : ℝ) ^ 2) m t).graph →
+          z.im = 0 ∧ (z = ε₀ ∧ x ∈ Submodule.span ℂ {x₀} ∨
+            ε₀ + (Δ - 9 / 4 * (∑ e, ‖t e‖ + 2 * ∑ p, ‖β p‖)) ≤ z.re)) ∧
+      |ε₀ - secondOrderEnergy Λ plaq β m t g2| ≤
+        125 / 8 * (∑ e, ‖t e‖ + 2 * ∑ p, ‖β p‖) ^ 3 / Δ ^ 2 :=
+  exists_vacuum_flowTerms c Λ s plaq β m t
+    (fun e ↦ isAdjointPair_hopping_fermion _ _ _ Λ s e (hloop e)) (fun _ _ ↦ norm_hopSign _ _ _)
+    (fun _ _ ↦ norm_hopSign _ _ _) hloop hΔ hΔg hΔm hv hinj hne
 
-omit [DecidableEq E] [Fintype V] in
-private theorem card_touch_le {z : ℕ} (hz : ∀ v, (star Λ v).card ≤ z) (e : E) :
-    (univ.filter fun f ↦ Λ.Touch e f).card ≤ 2 * z := by
-  classical
-  refine (card_le_card (t := star Λ (Λ.src e) ∪ star Λ (Λ.dst e)) fun f hf ↦ ?_).trans
-    ((card_union_le _ _).trans ((add_le_add (hz _) (hz _)).trans_eq (two_mul z).symm))
-  have h1 := (mem_filter.1 hf).2
-  simp only [star, mem_union, mem_filter, mem_univ, true_and]
-  rcases h1 with h | h | h | h
-  · exact Or.inl (Or.inl h.symm)
-  · exact Or.inl (Or.inr h.symm)
-  · exact Or.inr (Or.inl h.symm)
-  · exact Or.inr (Or.inr h.symm)
+/-- **The vacuum at strong coupling and large mass, with hard-core bosons.** -/
+theorem exists_vacuum_hamiltonian :
+    ∃ (ε₀ : ℝ) (x₀ : ℓ²(Config ℤ V E, ℂ)), x₀ ≠ 0 ∧
+      (x₀, (ε₀ : ℂ) • x₀) ∈ (hilbertHamiltonian (integerPairing c) 1
+        (integerPairing_one c) Λ s plaq β (fun _ l ↦ g2 / 2 * (l : ℝ) ^ 2) m t).graph ∧
+      (∀ (z : ℂ) (x : ℓ²(Config ℤ V E, ℂ)), x ≠ 0 →
+        (x, z • x) ∈ (hilbertHamiltonian (integerPairing c) 1
+            (integerPairing_one c) Λ s plaq β (fun _ l ↦ g2 / 2 * (l : ℝ) ^ 2) m t).graph →
+          z.im = 0 ∧ (z = ε₀ ∧ x ∈ Submodule.span ℂ {x₀} ∨
+            ε₀ + (Δ - 9 / 4 * (∑ e, ‖t e‖ + 2 * ∑ p, ‖β p‖)) ≤ z.re)) ∧
+      |ε₀ - secondOrderEnergy Λ plaq β m t g2| ≤
+        125 / 8 * (∑ e, ‖t e‖ + 2 * ∑ p, ‖β p‖) ^ 3 / Δ ^ 2 :=
+  exists_vacuum_flowTerms c Λ s plaq β m t (ε := fun _ _ ↦ 1) (ε' := fun _ _ ↦ 1)
+    (fun e ↦ isAdjointPair_hopping_hardCore _ _ _ Λ s e (hloop e)) (fun _ _ ↦ norm_one)
+    (fun _ _ ↦ norm_one) hloop hΔ hΔg hΔm hv hinj hne
 
-omit [Fintype V] [Fintype P] in
-private theorem card_touching_le {z b : ℕ} (hz : ∀ v, (star Λ v).card ≤ z) {k : P ⊕ E}
-    (hb : (univ.filter fun e ↦ fluxChange Λ plaq k e ≠ 0).card ≤ b) :
-    (touching Λ plaq k).card ≤ b * (2 * z) := by
-  refine (card_le_card (t := (univ.filter fun e ↦ fluxChange Λ plaq k e ≠ 0).biUnion fun e ↦
-    univ.filter fun f ↦ Λ.Touch e f) fun f hf ↦ ?_).trans ((card_biUnion_le_card_mul _ _ (2 * z)
-      fun e _ ↦ card_touch_le hz e).trans (Nat.mul_le_mul_right _ hb))
-  obtain ⟨e, he1, he2⟩ := (mem_filter.1 hf).2
-  exact mem_biUnion.2 ⟨e, mem_filter.2 ⟨mem_univ e, he1⟩, mem_filter.2 ⟨mem_univ f, he2⟩⟩
-
-omit [Fintype V] [LinearOrder V] [Fintype P] in
-private theorem card_filter_fluxChange_inr (e : E) :
-    (univ.filter fun f ↦ fluxChange Λ plaq (.inr e) f ≠ 0).card ≤ 1 := by
-  refine (card_le_card (t := {e}) fun f hf ↦ ?_).trans (card_singleton e).le
-  have h1 := (mem_filter.1 hf).2
-  rw [mem_singleton]
-  by_contra h2
-  exact h1 (Pi.single_eq_of_ne h2 _)
-
-omit [Fintype V] [Fintype P] in
-/-- The variables on which a term with the local signs of the fermions acts. -/
-theorem excitationSupport_touching (k : P ⊕ E) :
-    excitationSupport Λ plaq (touching Λ plaq) k =
-      disjSum (Sum.elim (fun _ ↦ ∅) (fun e ↦ {Λ.src e, Λ.dst e}) k : Finset V)
-        (touching Λ plaq k) := by
-  have h1 : (univ.filter fun e ↦ fluxChange Λ plaq k e ≠ 0) ⊆ touching Λ plaq k := fun e he ↦
-    mem_filter.2 ⟨mem_univ e, e, (mem_filter.1 he).2, Lattice.touch_self e⟩
-  rw [excitationSupport, union_eq_right.2 h1]
-
-omit [Fintype V] [Fintype P] in
-/-- **The number of variables of a term**: at most `2 (b z + 1)`, if every vertex is an end of at
-most `z` links and every plaquette has at most `b ≥ 1` links. -/
-theorem card_excitationSupport_touching_le {z b : ℕ} (hz : ∀ v, (star Λ v).card ≤ z) (hb0 : 0 < b)
-    (hb : ∀ p, (univ.filter fun e ↦ (plaq p).2.flow e ≠ 0).card ≤ b) (k : P ⊕ E) :
-    (excitationSupport Λ plaq (touching Λ plaq) k).card ≤ 2 * (b * z) + 2 := by
-  rw [excitationSupport_touching, card_disjSum]
-  cases k with
-  | inl p =>
-    have h4 := card_touching_le (plaq := plaq) hz (k := .inl p) (hb p)
-    rw [Sum.elim_inl, card_empty]
-    nlinarith
-  | inr e =>
-    have h4 := card_touching_le (plaq := plaq) hz (card_filter_fluxChange_inr e)
-    have h5 : ({Λ.src e, Λ.dst e} : Finset V).card ≤ 2 := card_le_two
-    have h6 : z ≤ b * z := Nat.le_mul_of_pos_left z hb0
-    rw [Sum.elim_inr]
-    omega
-
-omit [Fintype V] in
-/-- **The number of terms at a variable**: at most `2 z (q + 1)`, if every vertex is an end of at
-most `z` links and every link lies in at most `q` plaquettes. -/
-theorem card_filter_mem_excitationSupport_le {z q : ℕ} (hz : ∀ v, (star Λ v).card ≤ z)
-    (hq : ∀ e, (univ.filter fun p ↦ (plaq p).2.flow e ≠ 0).card ≤ q) (i : V ⊕ E) :
-    (univ.filter fun k ↦ i ∈ excitationSupport Λ plaq (touching Λ plaq) k).card ≤
-      2 * (z * (q + 1)) := by
-  classical
-  simp only [excitationSupport_touching]
-  cases i with
-  | inl v =>
-    refine (card_le_card (t := (star Λ v).map .inr) fun k hk ↦ ?_).trans ?_
-    · have h4 := inl_mem_disjSum.1 (mem_filter.1 hk).2
-      cases k with
-      | inl p => simp at h4
-      | inr e =>
-        simp only [Sum.elim_inr, mem_insert, mem_singleton] at h4
-        refine mem_map.2 ⟨e, mem_filter.2 ⟨mem_univ e, ?_⟩, rfl⟩
-        exact h4.imp Eq.symm Eq.symm
-    · rw [card_map]
-      have := hz v
-      nlinarith
-  | inr f =>
-    set A := univ.filter fun e ↦ Λ.Touch f e with hA
-    have hsymm : ∀ e, Λ.Touch e f → e ∈ A := fun e he ↦ mem_filter.2 ⟨mem_univ e, by
-      rcases he with h | h | h | h
-      · exact Or.inl h.symm
-      · exact Or.inr (Or.inr (Or.inl h.symm))
-      · exact Or.inr (Or.inl h.symm)
-      · exact Or.inr (Or.inr (Or.inr h.symm))⟩
-    refine (card_le_card (t := (A.biUnion fun e ↦ univ.filter fun p ↦
-      (plaq p).2.flow e ≠ 0).disjSum A) fun k hk ↦ ?_).trans ?_
-    · obtain ⟨e, h4, h5⟩ := (mem_filter.1 (inr_mem_disjSum.1 (mem_filter.1 hk).2)).2
-      cases k with
-      | inl p =>
-        exact inl_mem_disjSum.2 (mem_biUnion.2 ⟨e, hsymm e h5, mem_filter.2 ⟨mem_univ p, h4⟩⟩)
-      | inr e' =>
-        have h6 : e = e' := by_contra fun h ↦ h4 (Pi.single_eq_of_ne h _)
-        exact inr_mem_disjSum.2 (h6 ▸ hsymm e h5)
-    · rw [card_disjSum]
-      have h4 : A.card ≤ 2 * z := card_touch_le hz f
-      have h5 := card_biUnion_le_card_mul A
-        (fun e ↦ univ.filter fun p ↦ (plaq p).2.flow e ≠ 0) q fun e _ ↦ hq e
-      nlinarith [Nat.mul_le_mul_right q h4]
-
-/-- **The mass gap of `U(1)` gauge theory with fermions at strong coupling**, uniform in the volume
-and without truncation. Let every vertex be an end of at most `z` links, let every plaquette have at
-most `b ≥ 1` links and every link lie in at most `q` plaquettes, and let `|t_e| ≤ v`, and `1/g² ≤ v`
-if there are plaquettes. Let the occupations `s` have the least mass energy. If
-`48 (b z + 2) z (q + 1) e v < g²`, there is a unique ground state among the states with the static
-charges `s`, and the gap above it is at least `g²/2 - 12 z (q + 1) e v`. The masses do not enter,
-and may vanish. -/
-theorem exists_isGappedGroundStateOn_vacuumSector [inst : DecidableEq V] (hg : g ≠ 0)
-    (hΛ : ∀ e, Λ.src e ≠ Λ.dst e) {s : V → Bool} (hs : ∀ v, 0 ≤ excitationMass s m v) {z b q : ℕ}
-    (hz : ∀ v, (star Λ v).card ≤ z) (hb0 : 0 < b)
-    (hb : ∀ p, (univ.filter fun e ↦ (plaq p).2.flow e ≠ 0).card ≤ b)
-    (hq : ∀ e, (univ.filter fun p ↦ (plaq p).2.flow e ≠ 0).card ≤ q) {v : ℝ} (hv : 0 ≤ v)
-    (hvp : P → (g ^ 2)⁻¹ ≤ v) (hvt : ∀ e, ‖t e‖ ≤ v)
-    (hsmall : 48 * (b * z + 2) * (z * (q + 1)) * Real.exp 1 * v < g ^ 2) :
-    ∃ Ω, (hopData Λ plaq g m t).IsGappedGroundStateOn (vacuumSector Λ s) Ω
-      ((hopData Λ plaq g m t).groundEnergy (vacuumSector Λ s))
-      (g ^ 2 / 2 - 12 * (z * (q + 1)) * Real.exp 1 * v) := by
-  classical
-  obtain rfl : inst = LinearOrder.toDecidableEq := Subsingleton.elim _ _
-  have h1 := isFluxSign (plaq := plaq) hΛ (occNum s) 0 (r := fun e ↦ (Fintype.equivFin E e : ℕ))
-    (Fin.val_injective.comp (Fintype.equivFin E).injective)
-  rw [add_zero] at h1
-  have hk := card_excitationSupport_touching_le (plaq := plaq) hz hb0 hb
-  have hn := card_filter_mem_excitationSupport_le (plaq := plaq) hz hq
-  have h4 := exists_isGappedGroundStateOn_of_isFluxSign hg hΛ hs h1 hv hvp hvt
-    (by omega : 0 < 2 * (b * z) + 2) hk hn (lt_of_eq_of_lt (by push_cast; ring) hsmall)
-  have h5 : g ^ 2 / 2 - 6 * Real.exp 1 * ((2 * (z * (q + 1)) : ℕ) : ℝ) * v =
-      g ^ 2 / 2 - 12 * (z * (q + 1)) * Real.exp 1 * v := by
-    push_cast
-    ring
-  rwa [h5] at h4
+end Vacuum
 
 end FluxMatter
 
 end LGT
+
+end

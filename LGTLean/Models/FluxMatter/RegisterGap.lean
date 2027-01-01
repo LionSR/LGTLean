@@ -3,7 +3,7 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
-import LGTLean.Models.FluxMatter.StrongCoupling
+import LGTLean.Models.FluxMatter.StrongCouplingGap
 import LGTLean.Net.LocalPotential
 import LGTLean.Reduction.RegisterBox
 
@@ -75,7 +75,7 @@ omit [Fintype V] [Fintype P] in
 /-- A term acts on the links that meet a link that it changes. -/
 theorem inr_mem_excitationSupport_touching {k : P ⊕ E} {f : E} :
     .inr f ∈ excitationSupport Λ plaq (touching Λ plaq) k ↔
-      ∃ e, fluxChange Λ plaq k e ≠ 0 ∧ Λ.Touch e f := by
+      ∃ e, fluxChange Λ plaq k e ≠ 0 ∧ Λ.Touches e f := by
   rw [excitationSupport_touching, inr_mem_disjSum, touching, mem_filter]
   exact and_iff_right (mem_univ f)
 
@@ -112,7 +112,7 @@ theorem violation_add (s : V → Bool) (x y : V ⊕ E → ℤ) (h : ∀ i, x i =
 omit [DecidableEq E] [Fintype V] in
 /-- The violation at a vertex depends on the vertex and its links only. -/
 theorem violation_congr (s : V → Bool) {x y : V ⊕ E → ℤ} {v : V} (h : x (.inl v) = y (.inl v))
-    (h' : ∀ e ∈ star Λ v, x (.inr e) = y (.inr e)) : violation Λ s x v = violation Λ s y v := by
+    (h' : ∀ e ∈ Λ.linksAt v, x (.inr e) = y (.inr e)) : violation Λ s x v = violation Λ s y v := by
   have h1 : Λ.divergence (fun e ↦ x (.inr e)) v = Λ.divergence (fun e ↦ y (.inr e)) v := by
     rw [Lattice.divergence, Lattice.divergence]
     refine congrArg₂ _ (sum_congr rfl fun e _ ↦ ?_) (sum_congr rfl fun e _ ↦ ?_)
@@ -215,9 +215,6 @@ variable {s : V → Bool} {θ : (V → Bool) × (E → ℤ) → ℂ} {σ : P ⊕
 def violationEnergy (Λ : Lattice V E) (s : V → Bool) (R : Finset ℤ) (κ : ℝ) (x : V)
     (l : V ⊕ E → R) : ℝ := if violation Λ s (lift l) x = 0 then 0 else κ
 
-/-- The vertex `x` and its links. -/
-def starSupport (Λ : Lattice V E) (x : V) : Finset (V ⊕ E) := disjSum {x} (star Λ x)
-
 omit [DecidableEq E] [Fintype V] in
 theorem inl_mem_starSupport {x v : V} : .inl v ∈ starSupport Λ x ↔ v = x := by
   rw [starSupport, inl_mem_disjSum, mem_singleton]
@@ -225,7 +222,7 @@ theorem inl_mem_starSupport {x v : V} : .inl v ∈ starSupport Λ x ↔ v = x :=
 omit [DecidableEq E] [Fintype V] in
 theorem inr_mem_starSupport {x : V} {e : E} :
     .inr e ∈ starSupport Λ x ↔ Λ.src e = x ∨ Λ.dst e = x := by
-  rw [starSupport, inr_mem_disjSum, star, mem_filter]
+  rw [starSupport, inr_mem_disjSum, Lattice.linksAt, mem_filter]
   exact and_iff_right (mem_univ e)
 
 /-- A variable belongs to the regions of at most two vertices. -/

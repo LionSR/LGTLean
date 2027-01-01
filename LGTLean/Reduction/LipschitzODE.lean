@@ -99,7 +99,7 @@ theorem exists_forall_hasDerivAt_of_lipschitzWith [CompleteSpace 𝓔] {f : ℝ 
             rw [hDs]
             exact (hf t).norm_sub_le _ _
         _ ≤ K * (M * K ^ n / n.factorial * (|t - t₀| ^ (n + 1) / (n + 1))) :=
-            mul_le_mul_of_nonneg_left h1 K.2
+            mul_le_mul_of_nonneg_left h1 K.property
         _ = _ := by
             rw [Nat.factorial_succ, Nat.cast_mul, Nat.cast_succ]
             field_simp

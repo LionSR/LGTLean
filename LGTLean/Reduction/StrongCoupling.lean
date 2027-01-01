@@ -202,7 +202,7 @@ theorem isLocalTerm_shiftOp (w : E → G) :
         · simp [he, hA e he]
         · simp only [mem_compl, he, not_false_eq_true, ite_true]
           exact congrFun hl' e
-      rw [shiftOp_apply_of_eq hl', mul_apply, mul_apply,
+      rw [shiftOp_apply_of_eq hl', ClusterAlgebra.mul_apply, ClusterAlgebra.mul_apply,
         ← sum_filter_of_ne (s := (excited l').powerset) (p := fun A ↦ ∀ e ∈ A, w e = 0)
           fun A hA h ↦ key' A (mem_powerset.1 hA) (left_ne_zero_of_mul h),
         ← sum_filter_of_ne (s := (excited l).powerset) (p := fun A ↦ ∀ e ∈ A, w e = 0)
@@ -219,7 +219,7 @@ theorem isLocalTerm_shiftOp (w : E → G) :
       have hA' := (mem_filter.1 hA).2
       rw [hres A hA', shiftOp_apply_of_eq (hcompl A hA')]
     · push Not at hl
-      rw [shiftOp_apply_of_ne hl, mul_apply]
+      rw [shiftOp_apply_of_ne hl, ClusterAlgebra.mul_apply]
       refine (sum_eq_zero fun A hA ↦ ?_).symm
       by_cases h : a (restrict A l) = 0
       · rw [h, zero_mul]
@@ -588,7 +588,7 @@ theorem IsFluxSystem.add_le_groundEnergy_sector (h : IsFluxSystem 𝓗 φ c w)
     rw [ha, ClusterAlgebra.smul_apply] at hl
     exact hq (h2.symm.trans (hsys.exp_mem_neutral hs.neutral l (right_ne_zero_of_mul hl)))
   · have hlq : D (lift l) = q := by
-      rw [mul_apply] at hl
+      rw [ClusterAlgebra.mul_apply] at hl
       obtain ⟨A, _, h2⟩ := exists_ne_zero_of_sum_ne_zero hl
       have h3 := hsys.exp_mem_neutral (neg_mem hs.neutral) _ (left_ne_zero_of_mul h2)
       rw [lift_eq_add A l, map_add, h3, zero_add]

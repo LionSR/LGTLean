@@ -1,0 +1,95 @@
+\documentclass{article}
+
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\input{command}
+
+\title{The Singlet of Two Static Charges on the Dirac Sea}
+\author{}
+\date{2026-12-23}
+
+\begin{document}
+\maketitle
+\gapnote{false-source}{resolved}
+
+\section{Source}
+
+Sala, Shi, K\"uhn, Ba\~nuls, Demler and Cirac~\cite{Sala2018Variational}, file
+\texttt{LGTSU2\_U1\_prd.tex}, consider fermions with two colours on a chain and
+two static charges of spin $\frac12$ with the Pauli matrices $\sigma_1$ and
+$\sigma_2$. For $a\in\{x,y,z\}$ let
+$P_a=\exp\bigl(i\frac{\pi}{2}\sum_n\phi_n^\dagger(\sigma^a+1)\phi_n\bigr)$,
+which rotates the colour of every fermion by the matrix $-\sigma^a$. With
+\begin{align}
+    V_1 & =\tfrac{1}{\sqrt2}\bigl(1-i\sigma_1^y\sigma_2^zP_z\bigr),
+    \label{eq:sskbdc18_scs_v1}\\
+    V_2 & =\tfrac{1}{\sqrt2}\bigl(1-i\sigma_2^yP_x\bigr),
+    \label{eq:sskbdc18_scs_v2}
+\end{align}
+the variational state (\texttt{ansatz}) is, after the gauge field has been
+removed,
+\begin{align}
+    \Psi_{s_1,s_2}(\Omega)
+    =V_1^\dagger V_2^\dagger\,|s_1\rangle_x\,|s_2\rangle_z\otimes\Omega,
+    \label{eq:sskbdc18_scs_state}
+\end{align}
+where $s_1,s_2=\pm1$ and $\Omega$ is a state of the fermions. The sentence after
+the display says that the Dirac sea is a common eigenstate of all $P_a$ ``with
+the same eigenvalue (either $+1$ or $-1$)'' and that the state ``becomes the
+singlet state between static charges for $s_1=s_2=-1$''.
+
+\section{Corrected statement}
+
+In the Dirac sea $\Omega_k$ each of $k$ sites is occupied by both colours. A
+colour rotation $M$ multiplies such a site by $\det M$, and
+$\det(-\sigma^a)=-1$, so
+\begin{align}
+    P_a\Omega_k=p\,\Omega_k,\qquad p=(-1)^k .
+    \label{eq:sskbdc18_scs_eigenvalue}
+\end{align}
+For every $\Omega$ with $P_x\Omega=P_z\Omega=p\,\Omega$ and $p=\pm1$,
+\begin{align}
+    \Psi_{-p,-1}(\Omega)
+     & =\tfrac{1}{\sqrt2}\bigl(|{\uparrow\downarrow}\rangle
+    -|{\downarrow\uparrow}\rangle\bigr)\otimes\Omega,
+    \label{eq:sskbdc18_scs_singlet}\\
+    \Psi_{p,-1}(\Omega)
+     & =\tfrac{p}{\sqrt2}\bigl(|{\uparrow\uparrow}\rangle
+    +|{\downarrow\downarrow}\rangle\bigr)\otimes\Omega .
+    \label{eq:sskbdc18_scs_triplet}
+\end{align}
+The singlet has $s_1=-p$, not $s_1=-1$. For $k$ even the printed statement is
+(\ref{eq:sskbdc18_scs_singlet}). For $k$ odd, $s_1=s_2=-1$ gives
+(\ref{eq:sskbdc18_scs_triplet}), a vector of the triplet, and the state is not
+the singlet beside any state of the fermions. The hypotheses of the source hold
+for $k$ odd: the eigenvalues agree, and equal $-1$.\footnote{Formal
+declarations, in \path{LGTLean/Examples/StaticChargeSinglet.lean}:
+\leanid{LGT.StaticCharges.colourRotation_diracSea},
+\leanid{LGT.StaticCharges.ansatz_eq_singlet},
+\leanid{LGT.StaticCharges.ansatz_eq_triplet},
+\leanid{LGT.StaticCharges.ansatz_diracSea_of_even},
+\leanid{LGT.StaticCharges.ansatz_diracSea_of_odd} and
+\leanid{LGT.StaticCharges.ansatz_diracSea_ne_singlet}.}
+
+\section{Consequences}
+
+The simplified form of the state in the appendix of the source, after
+\texttt{CA}, is the one for $p=1$. The simulations of the source use a chain of
+$40$ sites, for which $k=20$ is even, and are not affected. For $k$ odd the sign
+$s_1$ of the singlet must be reversed.
+
+\section{Verdict}
+
+The printed claim is false for an odd number of occupied sites. The corrected
+statement~(\ref{eq:sskbdc18_scs_singlet}) and the counterexample are formalized.
+
+\begin{thebibliography}{1}
+\bibitem{Sala2018Variational}
+P. Sala, T. Shi, S. K\"uhn, M. C. Ba\~nuls, E. Demler and J. I. Cirac,
+\emph{Variational study of $U(1)$ and $SU(2)$ lattice gauge theories with
+Gaussian states in $1+1$ dimensions}, arXiv:1805.05190v2.
+\end{thebibliography}
+
+\end{document}

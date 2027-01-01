@@ -3,7 +3,8 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
-import LGTLean.Models.SU2Lattice.FluxTail
+import LGTLean.Models.SU2Lattice.LinkFluxTail
+import LGTLean.Models.YangMills.StaticFermionsUnitary
 import LGTLean.Realization.SU2Rotation
 import LGTLean.Reduction.FluxTailRotation
 
@@ -36,12 +37,13 @@ namespace LGT
 
 namespace SU2Lattice
 
-/-- The second quantization of the adjoint matrix is the adjoint. -/
+/-- The second quantization of the adjoint matrix is the adjoint, in the basis of the site. -/
 theorem isAdjoint_secondQ (M : Matrix (Fin 2) (Fin 2) ℂ) :
-    IsAdjoint siteBasis (SU2Fermion.secondQ M) (SU2Fermion.secondQ Mᴴ) := by
-  rw [isAdjoint_iff_repr]
-  rintro (_ | i | _) (_ | j | _) <;>
-    simp [siteBasis, Matrix.det_conjTranspose, Matrix.conjTranspose_apply]
+    IsAdjoint SU2Fermion.siteBasis (FermionFock.secondQ M) (FermionFock.secondQ Mᴴ) :=
+  isAdjoint_iff.2 fun k l ↦ by
+    have h := isAdjoint_iff.1 (FermionFock.isAdjoint_secondQ M) (SU2Fermion.sectorEquiv k)
+      (SU2Fermion.sectorEquiv l)
+    simpa [SU2Fermion.siteBasis] using h
 
 namespace Untruncated
 
@@ -54,22 +56,22 @@ omit [Fintype V] [Fintype E] in
 theorem linkEmb_mem_basisUnitary [Finite V] [Finite E] (e : E)
     {A : Module.End ℂ (LGT.RepBasis.Space fun k : ℕ ↦ Fin (k + 1))}
     (h : A ∈ basisUnitary linkBasis) :
-    (RepBasis.system D (normCoupling D hD) Λ).linkEmb e A ∈ basisUnitary (orthoBasis V E) := by
+    (RepBasis.system D (normCoupling D hD) Λ).linkEmb e A ∈ basisUnitary (configBasis V E) := by
   obtain ⟨A', hA, h1, h2⟩ := h
   exact ⟨_, isAdjoint_linkEmb hA e, by rw [← map_mul, h1, map_one],
     by rw [← map_mul, h2, map_one]⟩
 
 omit [Fintype V] [Fintype E] in
 theorem matterEmb_mem_basisUnitary [Finite V] [Finite E] (v : V) {A : Module.End ℂ SU2Fermion.Site}
-    (h : A ∈ basisUnitary siteBasis) :
-    (RepBasis.system D (normCoupling D hD) Λ).matterEmb v A ∈ basisUnitary (orthoBasis V E) := by
+    (h : A ∈ basisUnitary SU2Fermion.siteBasis) :
+    (RepBasis.system D (normCoupling D hD) Λ).matterEmb v A ∈ basisUnitary (configBasis V E) := by
   obtain ⟨A', hA, h1, h2⟩ := h
   exact ⟨_, isAdjoint_matterEmb hA v, by rw [← map_mul, h1, map_one],
     by rw [← map_mul, h2, map_one]⟩
 
 /-- **Gauge transformations are unitary**, for a group represented by unitary matrices. -/
 theorem isAdjoint_gauge (hU : ∀ g, (D g)ᴴ * D g = 1) (g : V → G) :
-    IsAdjoint (orthoBasis V E)
+    IsAdjoint (configBasis V E)
       ((RepBasis.system D (normCoupling D hD) Λ).gauge g :
         Module.End ℂ (RepBasis.StateSpace (fun k : ℕ ↦ Fin (k + 1)) V E))
       ((RepBasis.system D (normCoupling D hD) Λ).gauge g⁻¹ : (Module.End ℂ _)ˣ) := by
@@ -82,17 +84,17 @@ theorem isAdjoint_gauge (hU : ∀ g, (D g)ᴴ * D g = 1) (g : V → G) :
       ⟨_, isAdjoint_rightHom hU _, by rw [← map_mul, inv_mul_cancel, map_one],
         by rw [← map_mul, mul_inv_cancel, map_one]⟩
     exact mul_mem h1 h2
-  · refine ⟨SU2Fermion.chargeHom D (g v)⁻¹, ?_, ?_, ?_⟩
+  · refine ⟨FermionFock.chargeHom D (g v)⁻¹, ?_, ?_, ?_⟩
     · have h : D (g v)⁻¹ = (D (g v))ᴴ := by
         calc D (g v)⁻¹ = (D (g v))ᴴ * D (g v) * D (g v)⁻¹ := by rw [hU, one_mul]
           _ = _ := by rw [mul_assoc, ← map_mul, mul_inv_cancel, map_one, mul_one]
-      change IsAdjoint siteBasis (SU2Fermion.secondQ (D (g v)))
-        (SU2Fermion.secondQ (D (g v)⁻¹))
+      change IsAdjoint SU2Fermion.siteBasis (FermionFock.secondQ (D (g v)))
+        (FermionFock.secondQ (D (g v)⁻¹))
       rw [h]
       exact isAdjoint_secondQ _
-    · change SU2Fermion.chargeHom D (g v)⁻¹ * SU2Fermion.chargeHom D (g v) = 1
+    · change FermionFock.chargeHom D (g v)⁻¹ * FermionFock.chargeHom D (g v) = 1
       rw [← map_mul, inv_mul_cancel, map_one]
-    · change SU2Fermion.chargeHom D (g v) * SU2Fermion.chargeHom D (g v)⁻¹ = 1
+    · change FermionFock.chargeHom D (g v) * FermionFock.chargeHom D (g v)⁻¹ = 1
       rw [← map_mul, mul_inv_cancel, map_one]
 
 /-- A gauge transformation moves through a link operator by the translations of the link. -/
@@ -123,7 +125,7 @@ theorem linkEmb_fluxOp_mul_gauge {g : G} {a : Fin 3}
   refine linkEmb_mul_gauge _ e ?_
   have hr : Commute (leftGen ⊤ a) (LGT.RepBasis.rightHom (irrep D) g) := by
     refine LinearMap.ext fun Ψ ↦ DFinsupp.ext fun k ↦ ?_
-    simp only [Module.End.mul_apply, leftGen, LGT.RepBasis.leftGen_apply,
+    simp only [mul_apply_eq_comp, leftGen, LGT.RepBasis.leftGen_apply,
       LGT.RepBasis.rightHom_apply, Matrix.mul_assoc]
   rw [smul_mul_assoc, ← mul_assoc, leftGen_mul_leftHom h, mul_smul_comm, mul_assoc, hr.eq,
     mul_assoc]
@@ -132,12 +134,12 @@ theorem linkEmb_fluxOp_mul_gauge {g : G} {a : Fin 3}
 abbrev casimirNumber (x : Σ K : ℕ, Fin (K + 1) × Fin (K + 1)) : ℝ :=
   x.1 * (x.1 + 2)
 
-theorem fluxNumber_sq_le (x : Σ K : ℕ, Fin (K + 1) × Fin (K + 1)) :
-    (fluxNumber x : ℝ) ^ 2 ≤ casimirNumber x := by
+theorem leftWeight_sq_le (x : Σ K : ℕ, Fin (K + 1) × Fin (K + 1)) :
+    (leftWeight x : ℝ) ^ 2 ≤ casimirNumber x := by
   obtain ⟨K, i, j⟩ := x
   have hi : ((i : ℕ) : ℝ) ≤ K := by exact_mod_cast Nat.lt_succ_iff.1 i.2
   have h0 : (0 : ℝ) ≤ (i : ℕ) := by positivity
-  simp only [fluxNumber, casimirNumber]
+  simp only [leftWeight, casimirNumber]
   push_cast
   nlinarith
 
@@ -147,9 +149,9 @@ open FluxTail in
 omit [Fintype V] [Fintype E] in
 theorem linkEmb_fluxOp_eq_diagOp [Finite V] [Finite E] (e : E) :
     (RepBasis.system D (normCoupling D hD) Λ).linkEmb e fluxOp =
-      diagOp (orthoBasis V E) fun x ↦ (fluxNumber (x.2 e) : ℝ) :=
-  (orthoBasis V E).ext fun x ↦ by
-    rw [linkEmb_fluxOp_orthoBasis, diagOp_basis]
+      diagOp (configBasis V E) fun x ↦ (leftWeight (x.2 e) : ℝ) :=
+  (configBasis V E).ext fun x ↦ by
+    rw [linkEmb_fluxOp_configBasis, diagOp_basis]
     push_cast
     rfl
 
@@ -159,11 +161,11 @@ omit [Fintype V] [Fintype E] in
 theorem linkEmb_electric_eq_diagOp [Finite V] [Finite E] (e : E) :
     (RepBasis.system D (normCoupling D hD) Λ).linkEmb e
         (LGT.RepBasis.electric fun k : ℕ ↦ (k : ℂ) * (k + 2)) =
-      diagOp (orthoBasis V E) fun x ↦ casimirNumber (x.2 e) :=
-  (orthoBasis V E).ext fun x ↦ by
-    rw [diagOp_basis, orthoBasis_apply]
+      diagOp (configBasis V E) fun x ↦ casimirNumber (x.2 e) :=
+  (configBasis V E).ext fun x ↦ by
+    rw [diagOp_basis, configBasis_apply]
     refine GaugeSystem.tensor_linkEmb_tprod_of_eq_smul Λ (fun _ ↦ (normCoupling D hD).gaugeLink)
-      (fun _ ↦ SU2Fermion.matter D) e _ _ _ ?_
+      (fun _ ↦ FermionFock.matter D) e _ _ _ ?_
     obtain ⟨K, i, j⟩ := x.2 e
     rw [linkBasis_apply, LGT.RepBasis.electric_single, DFinsupp.single_smul, casimirNumber]
     push_cast
@@ -175,7 +177,7 @@ theorem linkEmb_electric_mul_gauge (f : ℕ → ℂ) (g : V → G) (e : E) :
       ((RepBasis.system D (normCoupling D hD) Λ).gauge g : Module.End ℂ _) :=
   linkEmb_mul_gauge g e (by
     refine LinearMap.ext fun Ψ ↦ DFinsupp.ext fun k ↦ ?_
-    simp only [Module.End.mul_apply, LGT.RepBasis.electric_apply, LGT.RepBasis.leftHom_apply,
+    simp only [mul_apply_eq_comp, LGT.RepBasis.electric_apply, LGT.RepBasis.leftHom_apply,
       LGT.RepBasis.rightHom_apply, Matrix.mul_smul, Matrix.smul_mul])
 
 /-- **The three rotated components add up to the Casimir**: if the global gauge transformations

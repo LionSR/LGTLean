@@ -199,7 +199,7 @@ theorem norm_cut_compl_fluxBox_le (hg : g ≠ 0) (hκ0 : 0 < κ) (hκ : ∀ l, �
     ring
   rw [hs, hr, ← range_fluxBox, Fintype.card_fin] at h
   refine (sq_le_sq₀ (norm_nonneg _) (by positivity)).1 (h.trans_eq ?_)
-  rw [mul_pow, Real.sq_sqrt (by positivity), ← Real.exp_nat_mul]
+  rw [mul_pow, Real.sq_sqrt (by positivity), ← Real.exp_natCast_mul]
   congr 2
   push_cast
   ring
@@ -317,7 +317,7 @@ theorem three_le_log (L : ℕ) {ε : ℝ} (hε : 0 < ε) (hε1 : ε ≤ 1) :
     rw [le_div_iff₀ hε]
     nlinarith [(Nat.cast_nonneg L : (0 : ℝ) ≤ L)]
   refine (Real.le_log_iff_exp_le (by positivity)).2 (le_trans ?_ h1)
-  have h2 : Real.exp 3 = Real.exp 1 ^ 3 := by rw [← Real.exp_nat_mul]; norm_num
+  have h2 : Real.exp 3 = Real.exp 1 ^ 3 := by rw [← Real.exp_natCast_mul]; norm_num
   rw [h2]
   refine (pow_le_pow_left₀ (Real.exp_pos 1).le Real.exp_one_lt_d9.le 3).trans ?_
   norm_num

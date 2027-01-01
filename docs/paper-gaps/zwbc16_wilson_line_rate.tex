@@ -1,0 +1,70 @@
+\documentclass{article}
+
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\input{command}
+
+\title{The Rate of Decay of a Wilson Line}
+\author{}
+\date{2026-12-24}
+
+\begin{document}
+\maketitle
+\gapnote{local-correction}{resolved}
+
+\section{Source}
+
+Zohar, Wahl, Burrello and Cirac~\cite{Zohar2016Projected}, file \texttt{SU2PEPS.tex}, write
+the expectation value of a vertical Wilson line between the rows $y$ and $y'$ of a cylinder as
+a quotient of products of the transfer operator $\mathcal T$ of a row and of the operator
+$\Upsilon_U$ of a row with the line (\texttt{Wline2}, lines 1389--1391). The product over two
+rows is $\Upsilon^e_U\Upsilon^o_U$. In line 1400 they obtain, ``in the gapped case, a decaying
+behavior of the Wilson line of the kind
+$(\lambda'_1/\lambda'_0)^{(y'-y-1)/2}$, where $\lambda_0'$ and $\lambda_1'$ are the two largest
+eigenvalues of'' $\Upsilon^e_U\Upsilon^o_U$. In line 1404 they add that the relation ``is not
+established rigorously''.
+
+\section{Corrected statement}
+
+Let $\Phi$ be the operator of one layer without the line and $\mathbb T$ the operator of one
+layer with it, on finite-dimensional spaces. Let $\lambda_0$ be the leading eigenvalue of
+$\Phi$, simple and dominant, and $\lambda_R$ the leading eigenvalue of $\mathbb T$, semisimple
+and dominant, with the spectral projection $Q$. For an infinite number of layers the
+expectation value of a line, or of a rectangular loop, of $t$ layers is
+\begin{align}
+    w(t)=\frac{\langle\alpha,\mathbb T^t\beta\rangle}{\lambda_0^{t+2}}
+    =\Bigl(\frac{\lambda_R}{\lambda_0}\Bigr)^{t}
+    \Bigl(\frac{\langle\alpha,Q\beta\rangle}{\lambda_0^{2}}+O(q^t)\Bigr),
+    \qquad 0<q<1,
+    \label{eq:zwbc16_wr_rate}
+\end{align}
+with vectors $\alpha$, $\beta$ given by the two ends.\footnote{Formal declarations:
+\leanid{ManyBody.isDominantExp_lineLimit} and \leanid{ManyBody.tendsto_neg_log_lineLimit} in
+\path{LGTLean/Net/LineInsertion.lean};
+\leanid{LGT.FermionicPEPS.isDominantExp_rectangleLimit} and
+\leanid{LGT.FermionicPEPS.tendsto_neg_log_rectangleLimit} in
+\path{LGTLean/States/PEPS/Fermionic/RowTransferLimit.lean}, for rectangular loops.} If
+$\langle\alpha,Q\beta\rangle\ne0$, the rate is therefore $|\lambda_R|/\lambda_0$, a ratio of
+the leading eigenvalues of two different operators. The second eigenvalue of $\mathbb T$
+enters only in $q$, that is, in the correction to the exponential. The two ratios are
+independent of each other: for $\Phi=1$ on $\mathbb C$ and
+$\mathbb T=\operatorname{diag}(a,b)$ on $\mathbb C^2$ with $0<b<a<1$ and
+$\alpha=\beta=(1,1)$, $w(t)=a^t+b^t$ decays at the rate $a$ and not at the rate $b/a$.
+
+\section{Consequence}
+
+A gap of $\Upsilon^e_U\Upsilon^o_U$ gives a pure exponential up to exponentially small
+corrections. The decay itself needs $|\lambda_R|<\lambda_0$, a comparison with the operator
+without the line. For unitary representations and nonvanishing overlap $|\lambda_R|\le\lambda_0$
+holds in general.\footnote{\leanid{LGT.FermionicPEPS.norm_lineEigenvalue_le}.}
+
+\begin{thebibliography}{1}
+\bibitem{Zohar2016Projected}
+E. Zohar, T. B. Wahl, M. Burrello and J. I. Cirac,
+\emph{Projected entangled pair states with non-Abelian gauge symmetries: an
+$SU(2)$ study}, arXiv:1607.08115.
+\end{thebibliography}
+
+\end{document}

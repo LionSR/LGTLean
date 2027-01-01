@@ -294,7 +294,8 @@ theorem norm_le_of_forall_integral_le {a b : ℝ → ℂ} {c : ℂ} {m K C : ℝ
       ((t / (η ^ 2 + t ^ 2) : ℝ) : ℂ) * Complex.I * (a t - b t) := by
     refine (hwi.const_mul (2 * π)⁻¹).mono' (Continuous.aestronglyMeasurable ?_) (ae_of_all _ h10)
     have h11 : Continuous fun t : ℝ ↦ t / (η ^ 2 + t ^ 2) :=
-      continuous_id.div (by fun_prop) fun t ↦ by positivity
+      Continuous.div continuous_id (continuous_const.add (continuous_pow 2)) fun t ↦
+        (add_pos_of_pos_of_nonneg (pow_pos hη 2) (sq_nonneg t)).ne'
     have h12 : Continuous fun t : ℝ ↦ ((t / (η ^ 2 + t ^ 2) : ℝ) : ℂ) :=
       Complex.continuous_ofReal.comp h11
     fun_prop
@@ -380,7 +381,7 @@ theorem HasGap.norm_apply_mul_sub_le_exp (h : HasGap τ ω m) (hm : 0 < m) (hω 
     have h2 : (2 * q * (u * |t|)) ^ r / r.factorial ≤ Real.exp (-r) * Real.exp (v * |t|) := by
       have h3 := Real.pow_div_factorial_le_exp (v * |t|) (by positivity) r
       rw [hv, show 2 * Real.exp 1 * q * u * |t| = Real.exp 1 * (2 * q * (u * |t|)) by ring, mul_pow,
-        ← Real.exp_nat_mul, mul_one, mul_div_assoc] at h3
+        ← Real.exp_natCast_mul, mul_one, mul_div_assoc] at h3
       rw [Real.exp_neg, hv, show 2 * Real.exp 1 * q * u * |t| = Real.exp 1 * (2 * q * (u * |t|)) by
         ring, ← div_eq_inv_mul, le_div_iff₀' (Real.exp_pos _)]
       exact h3

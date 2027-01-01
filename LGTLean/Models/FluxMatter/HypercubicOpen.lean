@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Gauge.Lattices.HypercubicOpen
-import LGTLean.Models.FluxMatter.StrongCoupling
+import LGTLean.Models.FluxMatter.StrongCouplingGap
 
 /-!
 # The links at a vertex of the open hypercubic lattice
@@ -20,8 +20,8 @@ namespace LGT
 /-- **Every vertex of the open hypercubic lattice is an end of at most `2d` links.** -/
 theorem card_star_hypercubicOpen_le {L d : ℕ} [inst : DecidableEq (Fin d → Fin L)]
     (v : Fin d → Fin L) :
-    (@FluxMatter.star _ _ _ inst (hypercubicOpen L d) v).card ≤ 2 * d := by
-  rw [FluxMatter.star, filter_or]
+    (@Lattice.linksAt _ _ _ inst (hypercubicOpen L d) v).card ≤ 2 * d := by
+  rw [Lattice.linksAt, filter_or]
   refine (card_union_le _ _).trans ((add_le_add (b := d) (d := d) ?_ ?_).trans_eq
     (two_mul d).symm)
   · refine (card_le_card_of_injOn (fun e ↦ e.1.2) (t := univ) (fun _ _ ↦ mem_coe.2 (mem_univ _))

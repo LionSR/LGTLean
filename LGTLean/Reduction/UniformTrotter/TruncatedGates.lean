@@ -80,7 +80,7 @@ theorem norm_cut_mul_cut_sub_le {T : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)} {A B
     rw [h3, ← sub_cut_apply B χ, ← sub_cut_apply B (T χ), mul_apply_eq_comp, mul_apply_eq_comp,
       map_sub, map_sub]
     abel
-  have h4 : ‖cut Bᶜ χ‖ ≤ ‖cut Aᶜ χ‖ := norm_le_of_apply_le fun x ↦ by
+  have h4 : ‖cut Bᶜ χ‖ ≤ ‖cut Aᶜ χ‖ := ManyBody.norm_le_norm_of_apply_le fun x ↦ by
     by_cases hx : x ∈ B
     · rw [cut_apply_of_notMem (by simpa using hx), norm_zero]
       exact norm_nonneg _
@@ -245,9 +245,6 @@ def truncCell (g : ℝ) (v : E → ℤ) (M : ℕ) : ℓ²(E → ℤ, ℂ) →L[�
 /-- **The gate of a plaquette with truncated links.** -/
 def truncGate (g : ℝ) (v : E → ℤ) (M : ℕ) (s : ℝ) : ℓ²(E → ℤ, ℂ) →L[ℂ] ℓ²(E → ℤ, ℂ) :=
   expI (truncCell g v M) s
-
-theorem isSelfAdjoint_cut {X : Type*} (B : Set X) : IsSelfAdjoint (cut B) :=
-  isSelfAdjoint_mulOp _ _ _
 
 theorem isSelfAdjoint_truncCell (g : ℝ) (v : E → ℤ) (M : ℕ) :
     IsSelfAdjoint (truncCell g v M) := by

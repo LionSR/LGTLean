@@ -117,7 +117,8 @@ theorem exists_basis_invariants_spinNetwork (hU : ∀ J g, D J g ∈ unitaryGrou
             (b p : (E → G) → ℂ) = spinNetwork Λ D p.1 T :=
   ⟨orthonormalSpinNetworkBasis Λ hU hD, star_orthonormalSpinNetworkBasis_dotProduct Λ hU hD,
     fun p ↦ ⟨fun v ↦ intertwinerBasis Λ D p.1 v (p.2 v),
-      fun v ↦ (intertwinerBasis Λ D p.1 v (p.2 v)).2, orthonormalSpinNetworkBasis_apply Λ hU hD p⟩⟩
+      fun v ↦ (intertwinerBasis Λ D p.1 v (p.2 v)).property,
+      orthonormalSpinNetworkBasis_apply Λ hU hD p⟩⟩
 
 end GroupElement
 

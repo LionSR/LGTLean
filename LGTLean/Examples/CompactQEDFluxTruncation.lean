@@ -5,7 +5,9 @@ Authors: LGTLean contributors
 -/
 import LGTLean.Examples.CompactQEDHypercubicLimit
 import LGTLean.Examples.CompactQEDStrongCoupling
+import LGTLean.Examples.CompactQEDStrongCouplingGap
 import LGTLean.Gauge.Lattices.HypercubicCube
+import LGTLean.Gauge.Lattices.HypercubicOpenSquareCount
 import LGTLean.Reduction.FluxTruncation
 
 /-!
@@ -53,7 +55,7 @@ known for the whole state (arXiv:2110.06942), whose outlook asks for a bound for
 the statement here, for the ground state, its proof and its constants are the library's own.
 
 The Hamiltonian is that of arXiv:1503.02312, `eq:abKS` (line 726), and that of `ℤ_N` is that of
-`LGTLean/Examples/ZNLimit.lean`.
+`LGTLean/Models/PureFlux/ZNLimit.lean`.
 
 ## Main definitions
 
@@ -112,13 +114,6 @@ theorem linkDist_cubeLink_le_one {p : HypercubicOpenSquare L d} {e e' : Hypercub
 def plaquetteSum (d : ℕ) (κ : ℝ) : ℝ :=
   ∑' q : (Fin d → ZMod 0) × {μν : Fin d × Fin d // μν.1 < μν.2}, Real.exp (-(κ * coordNorm q.1))
 
-private theorem summable_plaquetteSum {κ : ℝ} (hκ : 0 < κ) :
-    Summable fun q : (Fin d → ZMod 0) × {μν : Fin d × Fin d // μν.1 < μν.2} ↦
-      Real.exp (-(κ * coordNorm q.1)) :=
-  ((summable_exp_coordNorm hκ).mul_of_nonneg
-    (Summable.of_finite (f := fun _ : {μν : Fin d × Fin d // μν.1 < μν.2} ↦ (1 : ℝ)))
-      (fun _ ↦ Real.exp_nonneg _) fun _ ↦ zero_le_one).congr fun _ ↦ mul_one _
-
 /-- The sum is not negative. -/
 theorem plaquetteSum_nonneg (d : ℕ) (κ : ℝ) : 0 ≤ plaquetteSum d κ :=
   tsum_nonneg fun _ ↦ Real.exp_nonneg _
@@ -134,7 +129,7 @@ theorem sum_exp_linkDist_le {κ : ℝ} (hκ : 0 < κ) (y : (Fin d → ZMod 0) ×
   calc _ = ∑ q ∈ univ.map f, Real.exp (-(κ * coordNorm q.1)) := by
         rw [sum_map]
         rfl
-    _ ≤ _ := (summable_plaquetteSum hκ).sum_le_tsum _ fun _ _ ↦ Real.exp_nonneg _
+    _ ≤ _ := (summable_exp_plaq hκ).sum_le_tsum _ fun _ _ ↦ Real.exp_nonneg _
 
 /-- **The squares of a cube around a set of links.** Let `S_p` be a set of links of the square `p`.
 There are numbers `r(p)` such that `p` is not reached from the nonempty set `Y` of links in fewer
@@ -368,8 +363,16 @@ theorem gap_pos_of_strong (hd : 2 ≤ d) (hg : 48 * Real.exp 1 * (d - 1 : ℕ) <
 /-- **The untruncated ground state exists** at strong coupling, on every cube. -/
 theorem exists_isCubeGroundState (hd : 2 ≤ d) (hg : 48 * Real.exp 1 * (d - 1 : ℕ) < g ^ 4) (L : ℕ) :
     ∃ Ω, IsCubeGroundState d L g Ω := by
-  obtain ⟨Ω, h⟩ := exists_isGappedGroundState d L (ne_zero_of_strong_cube (by positivity) hd hg) hg
-  exact ⟨Ω, _, _, gap_pos_of_strong hd hg, h⟩
+  have h0 : 0 ≤ Real.exp 1 * (d - 1 : ℕ) := by positivity
+  obtain ⟨Ω, E₀, h, -⟩ := exists_isGappedGroundState (hypercubicOpen L d) hypercubicOpenSquare
+    (ne_zero_of_strong_cube (by positivity) hd hg) (k := 4) (d := 2 * (d - 1)) (by norm_num)
+    (fun p ↦ (hypercubicOpenSquare p).2.card_links_le_length.trans
+      (length_hypercubicOpenSquare p).le)
+    card_filter_mem_links_hypercubicOpenSquare_le (by push_cast; linarith)
+  refine ⟨Ω, E₀, _, gap_pos_of_strong hd hg, ?_⟩
+  convert h using 2
+  push_cast
+  ring
 
 /-- The electric term at strong coupling dominates the plaquette operators. -/
 private theorem strong_cube (hg0 : g ≠ 0) (hg : 48 * Real.exp 1 * (d - 1 : ℕ) < g ^ 4) :
@@ -455,7 +458,7 @@ theorem pow_div_factorial_le_exp {x : ℝ} (hx0 : 0 ≤ x) (hx : x ≤ Real.exp 
     x ^ M / M.factorial ≤ Real.exp (-M) := by
   refine (div_le_self (pow_nonneg hx0 M) (by exact_mod_cast M.factorial_pos)).trans ?_
   refine (pow_le_pow_left₀ hx0 hx M).trans_eq ?_
-  rw [← Real.exp_nat_mul, mul_neg_one]
+  rw [← Real.exp_natCast_mul, mul_neg_one]
 
 /-- **The truncation needed for local observables is logarithmic in the accuracy and does not depend
 on the volume.** Let `d ≥ 2` and `g⁴ > 48 e (d - 1)`. There is a number `C`, that depends on `d` and

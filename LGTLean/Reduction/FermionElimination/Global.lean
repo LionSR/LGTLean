@@ -34,7 +34,7 @@ links after `ℓ` in the order at `x` and of those after `ℓ` in the order at `
 the sign factor `ξ_h` or `ξ_v` of `sgnfactors`.
 
 Source: Zohar and Cirac, arXiv:1805.05347, lines 210–255 (`Ulocdef`, `VVdef`, `Urtrans`,
-`sgnfactors`), and the appendix, lines 545–560.
+`sgnfactors`), and the appendix, lines 543–566.
 
 ## Main definitions
 
@@ -121,7 +121,7 @@ variable {V E : Type*}
 /-- **An order of the links at every vertex** of a lattice whose links join two different
 vertices: `links x` lists the links at `x`, each once, in the order of the building blocks of
 `𝒰_x`. On the square lattice the order of the source is right, up, left, down (`h, v, h', v'`,
-Fig. 2a). Source: arXiv:1805.05347, `Ulocdef` and `VVdef`, lines 225–236. -/
+Fig. 2a). Source: arXiv:1805.05347, `Ulocdef` and `VVdef`, lines 226–236. -/
 structure LinkOrder (Λ : Lattice V E) where
   /-- The links at a vertex, in the order of the building blocks of `𝒰_x`. -/
   links : V → List E
@@ -161,7 +161,7 @@ mode `ζ x ℓ` of type II at the end at `x` of every link `ℓ` at `x`, and the
 and the operators `P` commute with each other and with the Majorana modes and square to one. The
 values `ζ x ℓ` for `ℓ` not at `x` are not used. Source: arXiv:1805.05347, lines 210–220 (the
 Majorana modes, "all the majorana operators anticommute with each other and square to the
-identity operator"), lines 143–151 (`PU`, `PE`) and line 236. -/
+identity operator"), lines 143–151 (`PU`, `PE`) and line 239. -/
 structure Setup {Λ : Lattice V E} (O : LinkOrder Λ) (R : Type*) [Ring R] where
   /-- The Majorana mode `c_x` of type I at a vertex. -/
   c : V → R
@@ -184,7 +184,7 @@ namespace Setup
 variable {Λ : Lattice V E} {O : LinkOrder Λ} {R : Type*} [Ring R] [Algebra ℂ R]
   (S : Setup O R)
 
-/-- `C_{x,ℓ} = i c_x ζ_{x,ℓ}`. Source: arXiv:1805.05347, line 522. -/
+/-- `C_{x,ℓ} = i c_x ζ_{x,ℓ}`. Source: arXiv:1805.05347, line 523. -/
 def C (x : V) (ℓ : E) : R :=
   cOp (S.c x) (S.ζ x ℓ)
 
@@ -193,7 +193,7 @@ def blocks (x : V) : List (R × R) :=
   (O.links x).map fun ℓ ↦ (S.ζ x ℓ, S.P ℓ)
 
 /-- The building blocks `V_1, …, V_k` at `x`, in order. Source: arXiv:1805.05347, `VVdef`,
-line 232, and `VVV`, line 532. -/
+lines 232–236, and `VVV`, line 532. -/
 def vFactors (x : V) : List R :=
   (S.blocks x).map fun p ↦ vOp (cOp (S.c x) p.1) p.2
 
@@ -230,14 +230,14 @@ theorem mem_vFactors {x : V} {v : R} (hv : v ∈ S.vFactors x) :
   obtain ⟨ℓ, hℓ, rfl⟩ := List.mem_map.1 hp
   exact ⟨ℓ, hℓ, rfl⟩
 
-/-- Every building block is an involution, `V_i² = 1`. Source: arXiv:1805.05347, line 236. -/
+/-- Every building block is an involution, `V_i² = 1`. Source: arXiv:1805.05347, line 239. -/
 theorem vFactor_mul_self (x : V) : ∀ v ∈ S.vFactors x, v * v = 1 := fun v hv ↦ by
   obtain ⟨p, hp, rfl⟩ := List.mem_map.1 hv
   exact vOp_mul_self ((S.vertexRel x).cOp_sq hp) ((S.vertexRel x).P_sq p hp)
     ((S.vertexRel x).commute_cOp_P hp)
 
 /-- **The vertex unitary** `𝒰_x = V_{x,k} ⋯ V_{x,1}`, with inverse `V_{x,1} ⋯ V_{x,k}`. Source:
-arXiv:1805.05347, `Ulocdef`, line 229, and line 236. -/
+arXiv:1805.05347, `Ulocdef`, line 229, and line 239. -/
 def vertexUnit (x : V) : Rˣ where
   val := (S.vFactors x).reverse.prod
   inv := (S.vFactors x).prod
@@ -307,8 +307,8 @@ theorem CommutesWithModes.commute_C {S : Setup O R} {w : R} (h : S.CommutesWithM
   ((h.1 x).mul_right (h.2 x ℓ hℓ)).smul_right _
 
 /-- `f_ℓ f_ℓ† = ½(1 + i ζ_{x,ℓ} ζ_{y,ℓ})` for the link `ℓ` from `x` to `y`, with
-`f_ℓ = ½(ζ_{x,ℓ} - i ζ_{y,ℓ})`. Source: arXiv:1805.05347, line 215 (`f_h = ½(α_h - iγ_h)`) and
-line 559. -/
+`f_ℓ = ½(ζ_{x,ℓ} - i ζ_{y,ℓ})`. Source: arXiv:1805.05347, line 212 (`f_h = ½(α_h - iγ_h)`) and
+line 564. -/
 def ffDag (ℓ : E) : R :=
   (1 / 2 : ℂ) • (1 + Complex.I • (S.ζ (Λ.src ℓ) ℓ * S.ζ (Λ.dst ℓ) ℓ))
 
@@ -356,7 +356,7 @@ theorem commute_noncommProd {s : Finset V}
 
 /-- **`Φ` fixes the operators that commute with every `C` and every `P`**, such as the physical
 fermions, which are even in the auxiliary modes, and the electric operators. Source:
-arXiv:1805.05347, line 243 ("the operators `ψ`, `L_α` and `R_α` commute with `𝒰`"). -/
+arXiv:1805.05347, line 243 ("the operators `ψ` and `L_α` and `R_α` commute with `𝒰`"). -/
 theorem globalConj_apply_of_commute {Y : R}
     (hY : ∀ x, ∀ ℓ ∈ O.links x, Commute Y (S.C x ℓ) ∧ Commute Y (S.P ℓ)) :
     S.globalConj Y = Y :=
@@ -375,7 +375,7 @@ theorem globalConj_apply_of_anticomm {w : R} (hw : S.AnticommutesWithModes w)
 Majorana modes, and let `ℓ` stand between the links `Bx` and `Ax` in the order at `x` and
 between `By` and `Ay` in the order at `y`. Then
 `Φ(w) = i ξ (1 - 2 f_ℓ f_ℓ†) c_x w c_y` with `ξ = (∏_{Ax} P)(∏_{Ay} P)`. Source:
-arXiv:1805.05347, `Urtrans`, lines 244–255, and lines 545–551. -/
+arXiv:1805.05347, `Urtrans`, lines 244–255, and lines 543–551. -/
 theorem globalConj_linkOp {ℓ : E} {w : R} (hw : IsLinkOp S.P ℓ w)
     (hwm : S.CommutesWithModes w) {Bx Ax By Ay : List E}
     (hx : O.links (Λ.src ℓ) = Bx ++ ℓ :: Ax) (hy : O.links (Λ.dst ℓ) = By ++ ℓ :: Ay) :

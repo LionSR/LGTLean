@@ -508,7 +508,7 @@ theorem mem_neutral (h : IsClusterSystem ν V S Q v Δ n k) {f : ClusterAlgebra 
 
 theorem isClosed_neutral (h : IsClusterSystem ν V S Q v Δ n k) :
     IsClosed (h.neutral : Set (ClusterAlgebra E B)) :=
-  Submodule.closed_of_finiteDimensional (Subalgebra.toSubmodule h.neutral)
+  Submodule.isClosed_of_finiteDimensional (Subalgebra.toSubmodule h.neutral)
 
 theorem exp_mem_neutral (h : IsClusterSystem ν V S Q v Δ n k) {f : ClusterAlgebra E B}
     (hf : f ∈ h.neutral) : exp f ∈ h.neutral :=

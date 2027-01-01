@@ -3,6 +3,7 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
+import LGTLean.Gauge.PathNodup
 import LGTLean.Reduction.BlockOperators
 import LGTLean.Reduction.UniformSystem
 
@@ -69,33 +70,6 @@ namespace LGT
 namespace Lattice
 
 variable {ι V E V₁ E₁ P P₁ : Type*}
-
-/-- The steps of a concatenation of paths. -/
-theorem Path.steps_append {Λ : Lattice V E} : ∀ {x y z : V} (p : Λ.Path x y) (q : Λ.Path y z),
-    (p.append q).steps = p.steps ++ q.steps
-  | _, _, _, .nil _, _ => rfl
-  | _, _, _, .forward e p, q => by simp [append, steps_append p q]
-  | _, _, _, .backward e p, q => by simp [append, steps_append p q]
-
-/-- The steps of the reversed path. -/
-theorem Path.steps_reverse {Λ : Lattice V E} : ∀ {x y : V} (p : Λ.Path x y),
-    p.reverse.steps = (p.steps.map fun s ↦ (s.1, !s.2)).reverse
-  | _, _, .nil _ => rfl
-  | _, _, .forward e p => by simp [reverse, steps_append, steps_reverse p]
-  | _, _, .backward e p => by simp [reverse, steps_append, steps_reverse p]
-
-/-- The link of a step is a link of the path. -/
-theorem Path.mem_links_of_mem_steps [DecidableEq E] {Λ : Lattice V E} : ∀ {x y : V}
-    (p : Λ.Path x y) {s : E × Bool}, s ∈ p.steps → s.1 ∈ p.links
-  | _, _, .nil _, _, h => absurd h List.not_mem_nil
-  | _, _, .forward e p, s, h => by
-    rcases List.mem_cons.1 h with rfl | h
-    · exact Finset.mem_insert_self _ _
-    · exact Finset.mem_insert_of_mem (mem_links_of_mem_steps p h)
-  | _, _, .backward e p, s, h => by
-    rcases List.mem_cons.1 h with rfl | h
-    · exact Finset.mem_insert_self _ _
-    · exact Finset.mem_insert_of_mem (mem_links_of_mem_steps p h)
 
 /-- **Copies of a lattice `Λ₁` in a lattice `Λ`**, labelled by `ι`: disjoint embeddings `fV (i, ·)`
 of the vertices and `fE (i, ·)` of the links, such that the ends of the image of a link are the
@@ -224,12 +198,12 @@ theorem intertwines_wilsonLine {w w' : V} (p : Λ.Path w w') {v v' : V₁} (p₁
   generalize p₁.steps = l
   induction l generalizing j with
   | nil =>
-    simp only [List.map_nil, List.prod_nil, one_apply]
+    simp only [List.map_nil, List.prod_nil, Matrix.one_apply]
     split_ifs
     · exact .one
     · exact .zero
   | cons s l ih =>
-    simp only [List.map_cons, List.prod_cons, mul_apply]
+    simp only [List.map_cons, List.prod_cons, Matrix.mul_apply]
     refine .sum _ fun k' _ ↦ .mul_one_left ?_ (ih k')
     by_cases hs : s.2 = true
     · simp only [Function.comp_apply, hs, ite_true]
@@ -379,7 +353,7 @@ theorem indexUnit_mul_wilsonLine_mul {e : E} : ∀ {x y : V} (p : Λ.Path x y),
     intro hp he i j
     rw [Lattice.Path.links, Lattice.Path.length] at hp
     obtain ⟨he', hp⟩ := Lattice.Path.notMem_links_of_card p e' hp
-    rw [wilsonLine_forward, mul_apply, Finset.mul_sum, Finset.sum_mul]
+    rw [wilsonLine_forward, Matrix.mul_apply, Finset.mul_sum, Finset.sum_mul]
     refine Finset.sum_eq_zero fun k _ ↦ hstep (fun hee ↦ ?_) fun hee ↦ ?_
     · subst hee
       exact ⟨hU0 e i k, S.commute_wilsonLine_indexUnit hunit p he' k j _ _⟩
@@ -388,18 +362,19 @@ theorem indexUnit_mul_wilsonLine_mul {e : E} : ∀ {x y : V} (p : Λ.Path x y),
     intro hp he i j
     rw [Lattice.Path.links, Lattice.Path.length] at hp
     obtain ⟨he', hp⟩ := Lattice.Path.notMem_links_of_card p e' hp
-    rw [wilsonLine_backward, mul_apply, Finset.mul_sum, Finset.sum_mul]
+    rw [wilsonLine_backward, Matrix.mul_apply, Finset.mul_sum, Finset.sum_mul]
     refine Finset.sum_eq_zero fun k _ ↦ hstep (fun hee ↦ ?_) fun hee ↦ ?_
     · subst hee
       exact ⟨hrev e i k, S.commute_wilsonLine_indexUnit hunit p he' k j _ _⟩
     · exact ih hp ((Finset.mem_insert.1 he).resolve_left hee) k j
 
 variable [LinearOrder V] [Fintype V] {τ : AM}
-  (hτ : ∀ v, IsAdjoint b (S.matterEmb v τ) (S.matterEmb v τ))
-  (hψ : ∀ v a, IsAdjoint b (S.creation v a) (S.annihilation v a)) {P : Type*}
+  (hu : S.IsUnitary (fun _ ↦ τ) b) {P : Type*}
   {plaq : P → Σ x : V, Λ.Path x x} {β : P → ℂ} {t : E → ℂ}
 
-include hτ hψ
+omit hadj
+
+include hu
 
 omit [DecidableEq V] in
 /-- **The expectation value of a magnetic or hopping term vanishes** in the states in which one of
@@ -420,7 +395,7 @@ theorem basisInner_interactionOp_eq_zero (hp : ∀ p, (plaq p).2.links.card = (p
     conv_lhs => rw [← hPΨ]
     rw [hP]
     have h1 := LinearMap.congr_fun h Ψ
-    rw [Module.End.mul_apply, Module.End.mul_apply] at h1
+    rw [mul_apply_eq_comp, mul_apply_eq_comp] at h1
     rw [h1, LinearMap.zero_apply, map_zero]
   have key : ∀ {A B : Module.End ℂ M}, IsAdjoint b A B →
       indexUnit b e z₀ z₀ * A * indexUnit b e z₀ z₀ = 0 → ∀ c : ℂ,
@@ -431,14 +406,15 @@ theorem basisInner_interactionOp_eq_zero (hp : ∀ p, (plaq p).2.links.card = (p
       h.unique IsAdjoint.zero, smul_zero, smul_zero, add_zero]
   cases k with
   | inl p =>
-    refine key (S.isAdjoint_wilsonLoop hadj (plaq p).2) ?_ (β p)
+    refine key (hu.isAdjoint_wilsonLoop (plaq p).2) ?_ (β p)
     rw [wilsonLoop, trace, Finset.mul_sum, Finset.sum_mul]
     exact Finset.sum_eq_zero fun i _ ↦
-      indexUnit_mul_wilsonLine_mul hadj hunit hU0 (plaq p).2 (hp p) he i i
+      indexUnit_mul_wilsonLine_mul (fun e i j ↦ (hu.link_adjoint e j i).symm) hunit hU0 (plaq p).2
+        (hp p) he i i
   | inr e' =>
     have he' : e = e' := by simpa [linkSupport] using he
     subst he'
-    refine key (S.isAdjoint_fermionHopping (τ := fun _ ↦ τ) hτ hψ hadj _) ?_ (t e)
+    refine key (hu.isAdjoint_fermionHopping _) ?_ (t e)
     obtain ⟨a, ha⟩ := hunit e z₀ z₀
     rw [fermionHopping, dotProduct, Finset.mul_sum, Finset.sum_mul]
     refine Finset.sum_eq_zero fun i _ ↦ ?_
@@ -448,7 +424,8 @@ theorem basisInner_interactionOp_eq_zero (hp : ∀ p, (plaq p).2.links.card = (p
       ha ▸ S.commute_linkEmb_jwCreation e a _ i
     have h2 : Commute (indexUnit b e z₀ z₀) (S.jwAnnihilation (fun _ ↦ τ) (Λ.dst e) j) :=
       ha ▸ S.commute_linkEmb_jwAnnihilation e a _ j
-    have h3 := indexUnit_mul_wilsonLine_mul hadj hunit hU0 (e := e)
+    have h3 := indexUnit_mul_wilsonLine_mul (fun e i j ↦ (hu.link_adjoint e j i).symm) hunit hU0
+      (e := e)
       (.forward e (.nil (Λ.dst e)) : Λ.Path (Λ.src e) (Λ.dst e))
       (by simp [Lattice.Path.links, Lattice.Path.length]) (by simp [Lattice.Path.links]) i j
     rw [mul_assoc] at h3
@@ -459,6 +436,21 @@ theorem basisInner_interactionOp_eq_zero (hp : ∀ p, (plaq p).2.links.card = (p
 end Outside
 
 /-! ### The ground state energy -/
+
+/-- The norms of the terms, `2 r |β_p|` for a plaquette and, for a link, the bound `2 r² |t_e|`. -/
+private theorem isL2Bounded_interactionOp_sq [LinearOrder V] [Fintype V] {τ : AM}
+    (hu : S.IsUnitary (fun _ ↦ τ) b) {P : Type*} {plaq : P → Σ x : V, Λ.Path x x} {β : P → ℂ}
+    {t : E → ℂ} (k : P ⊕ E) : IsL2Bounded b (S.interactionOp (fun _ ↦ τ) plaq β t k)
+      (Sum.elim (fun p ↦ 2 * Fintype.card n * ‖β p‖)
+        (fun e ↦ 2 * Fintype.card n ^ 2 * ‖t e‖) k) := by
+  refine (isL2Bounded_interactionOp hu k).mono ?_
+  cases k with
+  | inl p => exact le_rfl
+  | inr e =>
+    have h1 : (Fintype.card n : ℝ) ≤ Fintype.card n ^ 2 := by
+      exact_mod_cast Nat.le_self_pow two_ne_zero _
+    simp only [Sum.elim_inr]
+    gcongr
 
 section Energy
 
@@ -521,14 +513,11 @@ theorem intertwines_interactionOp (i : ι) (x : (V → Y) × (E → Z)) (k : P�
         (hΛ.src i e) rfl).smul _)
 
 variable [Fintype ι] [Fintype E] [Fintype P] [Fintype E₁] [Fintype P₁]
-  (hadj : ∀ e i j, IsAdjoint b (S.Urev e i j) (S.U e j i))
-  (hadjτ : ∀ v, IsAdjoint b (S.matterEmb v τ) (S.matterEmb v τ))
-  (hψ : ∀ v a, IsAdjoint b (S.creation v a) (S.annihilation v a))
-  (hinv : ℓ.IsInvertible) (hJ : μ.IsJWString τ) (hc : μ.IsCAR)
+  (hu : S.IsUnitary (fun _ ↦ τ) b)
   {d : (V → Y) × (E → Z) → ℝ} {d₁ : (V₁ → Y) × (E₁ → Z) → ℝ} {T : Set ((V → Y) × (E → Z))}
   {T₁ : Set ((V₁ → Y) × (E₁ → Z))} {d₀ : ℝ}
 
-include hadj hadjτ hψ hinv hJ hc
+include hu
 
 omit [DecidableEq ι] in
 /-- The energy of a lattice made of copies is at most the sum of the energies of the copies, for an
@@ -551,15 +540,13 @@ theorem groundEnergyOn_interactionOp_le_card_mul_of_isCopiesOrder [DecidableEq Z
         (diagOp b₁ d₁ + ∑ k, S₁.interactionOp (fun _ ↦ τ) plaq₁ β₁ t₁ k) T₁ := by
   classical
   set σ := blockEquiv Y Z hΛ.injective_vertex hΛ.injective_link with hσ
-  have hbk := isBoundedBy_interactionOp (plaq := plaq) (β := β) (t := t) hadj hadjτ hψ
-    (fun e ↦ (hS.link e).symm ▸ hinv) (fun v ↦ (hS.matter v).symm ▸ hJ)
-    (fun v ↦ (hS.matter v).symm ▸ hc)
+  have hbk := isL2Bounded_interactionOp_sq (plaq := plaq) (β := β) (t := t) hu
   refine groundEnergyOn_le_card_mul (σ := σ)
     (B := fun i ↦ diagOp b (fun x ↦ d₁ ((σ x).2 i)) +
       ∑ k, S.interactionOp (fun _ ↦ τ) plaq β t (copyTerm κ fE (i, k)))
     (fun i x ↦ .add (intertwines_diagOp σ b b₁ i x d₁ fun a ↦ by simp) (.sum _ fun k _ ↦
       intertwines_interactionOp hS hS₁ hτ hε hΛ hO hκ hβ ht i x k))
-    (sub_mul_le_of_isBoundedBy hd0 (.sum _ fun k _ ↦ hbk k)) (fun _ ↦ y₀, fun _ ↦ z₀)
+    (sub_mul_le_of_isL2Bounded hd0 (.sum _ fun k _ ↦ hbk k)) (fun _ ↦ y₀, fun _ ↦ z₀)
     (fun Ψ hΨ ↦ ?_) (fun x hx ↦ hT x (fun v hv ↦ congrFun (congrArg Prod.fst hx) ⟨v, hv⟩)
       fun e he ↦ congrFun (congrArg Prod.snd hx) ⟨e, he⟩) hT₁
   have hΨV : ∀ x, b.repr Ψ x ≠ 0 → ∀ v ∉ Set.range fV, x.1 v = y₀ := fun x hx v hv ↦
@@ -586,7 +573,7 @@ theorem groundEnergyOn_interactionOp_le_card_mul_of_isCopiesOrder [DecidableEq Z
         | inr e =>
           exact ⟨e, by rintro ⟨q, rfl⟩; exact hk ⟨(q.1, .inr q.2), rfl⟩, by simp [linkSupport]⟩
       obtain ⟨e, he, he'⟩ := h2
-      rw [basisInner_interactionOp_eq_zero hadj hunit hU0 hadjτ hψ hp he' fun x hx ↦
+      rw [basisInner_interactionOp_eq_zero hunit hU0 hu hp he' fun x hx ↦
         hΨE x hx e he, Complex.zero_re]
     rw [← Fintype.sum_prod_type'
       (f := fun i k ↦ (basisInner b Ψ (S.interactionOp (fun _ ↦ τ) plaq β t
@@ -603,9 +590,7 @@ theorem card_mul_sub_le_groundEnergyOn_interactionOp_of_isCopiesOrder {C₀ : �
     (hd0 : ∀ x, d₀ ≤ d₁ x)
     (hd : ∀ x : (V → Y) × (E → Z),
       ∑ i, d₁ (fun v ↦ x.1 (fV (i, v)), fun e ↦ x.2 (fE (i, e))) ≤ d x + C₀)
-    (hadj₁ : ∀ e i j, IsAdjoint b₁ (S₁.Urev e i j) (S₁.U e j i))
-    (hadjτ₁ : ∀ v, IsAdjoint b₁ (S₁.matterEmb v τ) (S₁.matterEmb v τ))
-    (hψ₁ : ∀ v a, IsAdjoint b₁ (S₁.creation v a) (S₁.annihilation v a))
+    (hu₁ : S₁.IsUnitary (fun _ ↦ τ) b₁)
     (hT : ∀ x ∈ T, ∀ i, (fun v ↦ x.1 (fV (i, v)), fun e ↦ x.2 (fE (i, e))) ∈ T₁)
     (hT₀ : T.Nonempty) (hT₁ : T₁.Nonempty) :
     Fintype.card ι * groundEnergyOn b₁
@@ -615,12 +600,8 @@ theorem card_mul_sub_le_groundEnergyOn_interactionOp_of_isCopiesOrder {C₀ : �
       groundEnergyOn b (diagOp b d + ∑ k, S.interactionOp (fun _ ↦ τ) plaq β t k) T := by
   classical
   set σ := blockEquiv Y Z hΛ.injective_vertex hΛ.injective_link with hσ
-  have hbk := isBoundedBy_interactionOp (plaq := plaq) (β := β) (t := t) hadj hadjτ hψ
-    (fun e ↦ (hS.link e).symm ▸ hinv) (fun v ↦ (hS.matter v).symm ▸ hJ)
-    (fun v ↦ (hS.matter v).symm ▸ hc)
-  have hbk₁ := isBoundedBy_interactionOp (plaq := plaq₁) (β := β₁) (t := t₁) hadj₁ hadjτ₁ hψ₁
-    (fun e ↦ (hS₁.link e).symm ▸ hinv) (fun v ↦ (hS₁.matter v).symm ▸ hJ)
-    (fun v ↦ (hS₁.matter v).symm ▸ hc)
+  have hbk := isL2Bounded_interactionOp_sq (plaq := plaq) (β := β) (t := t) hu
+  have hbk₁ := isL2Bounded_interactionOp_sq (plaq := plaq₁) (β := β₁) (t := t₁) hu₁
   set c : P ⊕ E → ℝ := Sum.elim (fun p ↦ 2 * Fintype.card n * ‖β p‖)
     (fun e ↦ 2 * Fintype.card n ^ 2 * ‖t e‖) with hcdef
   refine card_mul_sub_le_groundEnergyOn (σ := σ)
@@ -628,12 +609,12 @@ theorem card_mul_sub_le_groundEnergyOn_interactionOp_of_isCopiesOrder {C₀ : �
       ∑ k, S.interactionOp (fun _ ↦ τ) plaq β t (copyTerm κ fE (i, k)))
     (fun i x ↦ .add (intertwines_diagOp σ b b₁ i x d₁ fun a ↦ by simp) (.sum _ fun k _ ↦
       intertwines_interactionOp hS hS₁ hτ hε hΛ hO hκ hβ ht i x k))
-    (sub_mul_le_of_isBoundedBy hd0 (.sum _ fun k _ ↦ hbk₁ k)) (fun Ψ ↦ ?_) hT hT₀ hT₁
+    (sub_mul_le_of_isL2Bounded hd0 (.sum _ fun k _ ↦ hbk₁ k)) (fun Ψ ↦ ?_) hT hT₀ hT₁
   set N := (basisInner b Ψ Ψ).re with hN
   simp only [LinearMap.add_apply, LinearMap.sum_apply, map_add, map_sum, Complex.add_re,
     Complex.re_sum, re_basisInner_diagOp, Finset.sum_add_distrib]
   have h1 : ∑ i, weightSum b (fun x ↦ d₁ ((σ x).2 i)) Ψ ≤ weightSum b d Ψ + C₀ * N := by
-    rw [hN, re_basisInner_self]
+    rw [hN, re_basisInner_self_eq_sum]
     simp only [weightSum]
     rw [Finset.sum_comm, Finset.mul_sum, ← Finset.sum_add_distrib]
     refine Finset.sum_le_sum fun x _ ↦ ?_
@@ -653,7 +634,7 @@ theorem card_mul_sub_le_groundEnergyOn_interactionOp_of_isCopiesOrder {C₀ : �
       ← Finset.sum_add_sum_compl (Finset.univ.image (copyTerm κ fE)) c, add_sub_cancel_left,
       add_assoc, Finset.sum_mul, ← Finset.sum_add_distrib]
     refine le_add_of_nonneg_right (Finset.sum_nonneg fun k _ ↦ ?_)
-    linarith [neg_mul_le_re_of_isBoundedBy (hbk k) Ψ]
+    linarith [neg_mul_le_re_of_isL2Bounded (hbk k) Ψ]
   have h4 : ∑ k, c k - ∑ i : ι, ∑ k, c (copyTerm κ fE (i, k)) =
       2 * Fintype.card n * (∑ p, ‖β p‖ - Fintype.card ι * ∑ p, ‖β₁ p‖) +
         2 * Fintype.card n ^ 2 * (∑ e, ‖t e‖ - Fintype.card ι * ∑ e, ‖t₁ e‖) := by
@@ -670,7 +651,8 @@ omit [DecidableEq ι] in
 /-- **The energy of a lattice made of copies is at most the sum of the energies of the copies.** The
 label `z₀` of a link and the label `y₀` of a vertex cost no energy `d`, and the link variable has no
 matrix element between states in which the link has the label `z₀`. -/
-theorem groundEnergyOn_interactionOp_le_card_mul [DecidableEq Z] {z₀ : Z} (y₀ : Y)
+theorem groundEnergyOn_interactionOp_le_card_mul [DecidableEq Z] {z₀ : Z} (hJ : μ.IsJWString τ)
+    (y₀ : Y)
     (hunit : ∀ e z z', ∃ a, S.linkEmb e a = indexUnit b e z z')
     (hU0 : ∀ e i j, indexUnit b e z₀ z₀ * S.U e i j * indexUnit b e z₀ z₀ = 0)
     (hp : ∀ p, (plaq p).2.links.card = (plaq p).2.length) (hd0 : ∀ x, d₀ ≤ d x)
@@ -688,19 +670,18 @@ theorem groundEnergyOn_interactionOp_le_card_mul [DecidableEq Z] {z₀ : Z} (y�
     ‹LinearOrder V›
   obtain ⟨o, hO⟩ := Lattice.exists_isCopiesOrder hΛ.injective_vertex
   rw [h o]
-  exact groundEnergyOn_interactionOp_le_card_mul_of_isCopiesOrder hS hS₁ hτ hε hΛ hO hκ hβ ht hadj
-    hadjτ hψ hinv hJ hc y₀ hunit hU0 hp hd0 hd hT hT₁
+  exact groundEnergyOn_interactionOp_le_card_mul_of_isCopiesOrder hS hS₁ hτ hε hΛ hO hκ hβ ht hu
+    y₀ hunit hU0 hp hd0 hd hT hT₁
 
 omit [DecidableEq ι] in
 /-- **The energy of a lattice made of copies is at least the sum of the energies of the copies**
 minus the norms of the terms that belong to no copy, and minus the energy `C₀` by which `d` is below
 the sum of the energies `d₁` of the copies. -/
-theorem card_mul_sub_le_groundEnergyOn_interactionOp {C₀ : ℝ} (hd0 : ∀ x, d₀ ≤ d₁ x)
+theorem card_mul_sub_le_groundEnergyOn_interactionOp {C₀ : ℝ} (hJ : μ.IsJWString τ)
+    (hd0 : ∀ x, d₀ ≤ d₁ x)
     (hd : ∀ x : (V → Y) × (E → Z),
       ∑ i, d₁ (fun v ↦ x.1 (fV (i, v)), fun e ↦ x.2 (fE (i, e))) ≤ d x + C₀)
-    (hadj₁ : ∀ e i j, IsAdjoint b₁ (S₁.Urev e i j) (S₁.U e j i))
-    (hadjτ₁ : ∀ v, IsAdjoint b₁ (S₁.matterEmb v τ) (S₁.matterEmb v τ))
-    (hψ₁ : ∀ v a, IsAdjoint b₁ (S₁.creation v a) (S₁.annihilation v a))
+    (hu₁ : S₁.IsUnitary (fun _ ↦ τ) b₁)
     (hT : ∀ x ∈ T, ∀ i, (fun v ↦ x.1 (fV (i, v)), fun e ↦ x.2 (fE (i, e))) ∈ T₁)
     (hT₀ : T.Nonempty) (hT₁ : T₁.Nonempty) :
     Fintype.card ι * groundEnergyOn b₁
@@ -713,7 +694,7 @@ theorem card_mul_sub_le_groundEnergyOn_interactionOp {C₀ : ℝ} (hd0 : ∀ x, 
   obtain ⟨o, hO⟩ := Lattice.exists_isCopiesOrder hΛ.injective_vertex
   rw [h o]
   exact card_mul_sub_le_groundEnergyOn_interactionOp_of_isCopiesOrder hS hS₁ hτ hε hΛ hO hκ hβ ht
-    hadj hadjτ hψ hinv hJ hc hd0 hd hadj₁ hadjτ₁ hψ₁ hT hT₀ hT₁
+    hu hd0 hd hu₁ hT hT₀ hT₁
 
 end Energy
 

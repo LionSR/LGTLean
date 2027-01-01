@@ -36,7 +36,7 @@ empty basis state, of number `0`, and a unique full basis state, of the largest 
 
 Sources: Zohar, Cirac and Reznik, arXiv:1503.02312v2, lines 776–792 (the staggered mass
 `m Σ_n (-1)^{Σ_k n_k} ψ†_n ψ_n`, odd vertices as the Dirac sea, the energy measured from `-m`)
-and lines 973–977 (for `SU(2)`, the Dirac sea has empty even and doubly occupied odd vertices);
+and lines 973–978 (for `SU(2)`, the Dirac sea has empty even and doubly occupied odd vertices);
 Bañuls, Cichy, Cirac and Jansen, arXiv:1305.3765v2, `eq:Hferm`, lines 243–248 (the mass term
 `m Σ_n (-1)^n φ†_n φ_n` on a chain); Kühn, Zohar, Cirac and Bañuls, arXiv:1505.04441, lines
 74–78 (the strong-coupling vacuum, "the fermionic part of this state corresponds to the Dirac
@@ -82,7 +82,7 @@ def seaNumber (nfull : V → ℕ) : ℕ :=
   ∑ v, if σ v = 1 then 0 else nfull v
 
 /-- The Dirac sea: the vertices of positive sign empty, those of negative sign full. Source:
-arXiv:1503.02312v2, lines 784–792 and 973–977. -/
+arXiv:1503.02312v2, lines 784–792 and 973–978. -/
 def sea : ∀ v, X v :=
   fun v ↦ if σ v = 1 then empty v else full v
 
@@ -201,7 +201,8 @@ theorem sum_smul_siteEnd_tprod (c : V → 𝕜) (x : ∀ v, X v) :
     (∑ v, c v • siteEnd v (N v)) (PiTensorProduct.tprod 𝕜 fun v ↦ b v (x v)) =
       (∑ v, c v * (num v (x v) : 𝕜)) • PiTensorProduct.tprod 𝕜 fun v ↦ b v (x v) := by
   simp only [LinearMap.sum_apply, LinearMap.smul_apply, siteEnd_tprod, hN,
-    MultilinearMap.map_update_smul, Function.update_eq_self, smul_smul, Finset.sum_smul]
+    MultilinearMap.map_update_smul, RingHom.id_apply, Function.update_eq_self, smul_smul,
+    Finset.sum_smul]
 
 include hN in
 /-- **The energy of a product basis state**: the configuration `x` of the matter has energy
@@ -286,7 +287,7 @@ include hN in
 /-- **The ground space of the staggered mass term is the Dirac sea**: for `m ≠ 0`, in
 characteristic zero, a state has the energy `-m N_sea` of the Dirac sea exactly when it is
 `|sea⟩ ⊗ φ` for a state `φ` of the links. With `tensor_staggeredMass_eigenvalue_ge`, for `m > 0`
-this is the ground space. Source: arXiv:1503.02312v2, lines 784–792 and 973–977;
+this is the ground space. Source: arXiv:1503.02312v2, lines 784–792 and 973–978;
 arXiv:1505.04441, lines 74–78. -/
 theorem tensor_staggeredMass_eq_smul_iff [CharZero 𝕜]
     (hf : ∀ v, IsFilling (num v) (empty v) (full v)) {m : 𝕜} (hm : m ≠ 0)

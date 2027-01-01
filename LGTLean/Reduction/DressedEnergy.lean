@@ -6,7 +6,7 @@ Authors: LGTLean contributors
 import LGTLean.Gauge.FermionicKogutSusskind
 import LGTLean.Gauge.LinkDressing
 import LGTLean.Net.BasisAdjoint
-import LGTLean.Reduction.Digital.TrotterSharp
+import LGTLean.Reduction.Digital.LinkEntries
 
 /-!
 # The energy of a state with large electric field
@@ -78,7 +78,7 @@ theorem IsEnergyBound.dressAt (hU : U * Urev = 1) (hadj : ∀ i j, IsAdjoint b (
     {H : Module.End ℂ M} {E₀ : ℝ} (h : IsEnergyBound b H E₀) (a : n) :
     IsEnergyBound b (dressAt ℂ U Urev a H) E₀ := fun y ↦ by
   have h1 := basisInner_dressAt hadj 1 a y
-  rw [dressAt_one hU, Module.End.one_apply] at h1
+  rw [dressAt_one hU, one_apply_eq_self] at h1
   rw [h1, basisInner_dressAt hadj, Complex.re_sum, Complex.re_sum, Finset.mul_sum]
   exact Finset.sum_le_sum fun k _ ↦ h (Urev k a y)
 
@@ -112,7 +112,7 @@ theorem IsEnergyBound.le_of_dressing (hU : U * Urev = 1) (hU' : Urev * U = 1)
   rw [hH, dressAt_iterate_add_smul hU hU' hτ h₀, ← hH, hc, hν] at h
   refine h.trans (le_of_eq ?_)
   rw [LinearMap.add_apply, LinearMap.add_apply, LinearMap.smul_apply, LinearMap.smul_apply,
-    Module.End.one_apply, map_add, map_add, map_smul, map_smul, Complex.add_re, Complex.add_re,
+    one_apply_eq_self, map_add, map_add, map_smul, map_smul, Complex.add_re, Complex.add_re,
     smul_eq_mul, smul_eq_mul,
     show (2 * k * γ : ℂ) = ((2 * k * γ : ℝ) : ℂ) by push_cast; rfl,
     show (γ * (k * c + k * (k - 1) * ν) : ℂ) = ((γ * (k * c + k * (k - 1) * ν) : ℝ) : ℂ) by
@@ -188,8 +188,9 @@ theorem GaugeSystem.KogutSusskind.le_of_isEnergyBound (hS : S.LinkEntriesCommute
         γ * (k * c + k * (k - 1) * ν) * (basisInner b y y).re := by
   have h := hE.le_of_dressing (S.U_mul_Urev e he) (S.Urev_mul_U e he) hadj
     (E := fun c ↦ S.linkEmb e (F c)) (τ := T) (γ := γ) (fun c a b ↦ by
-      rw [S.U_apply_eq_linkEmb, ← map_mul, ← map_mul, ← map_sub, hT, map_neg, map_sum]
-      simp only [map_smul, S.U_apply_eq_linkEmb])
+      have h1 : ∀ i j, S.U e i j = S.linkEmb e ((S.link e).U i j) := fun _ _ ↦ rfl
+      rw [h1, ← map_mul, ← map_mul, ← map_sub, hT, map_neg, map_sum]
+      simp only [map_smul, h1])
     (K.commute_fermionicHamiltonian_sub_electric τ hS e)
     (by rw [hγ, map_smul, map_sum]; simp only [map_mul, sub_add_cancel]) a hc hν k y
   rw [map_sum]

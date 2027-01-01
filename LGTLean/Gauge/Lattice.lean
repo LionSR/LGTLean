@@ -7,6 +7,7 @@ import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 import Mathlib.Algebra.Group.Pi.Lemmas
 import Mathlib.Data.Finset.Insert
 import Mathlib.Tactic.Linarith
+import Mathlib.Data.ZMod.Basic
 
 /-!
 # Lattices of a gauge theory
@@ -37,6 +38,7 @@ the model.
 * `LGT.Lattice.Path.holonomy_cast` — transporting a path does not change its holonomy.
 * `LGT.Lattice.Path.holonomy_one` — the holonomy in the trivial configuration is trivial.
 * `LGT.Lattice.Path.holonomy_map` — holonomies commute with group homomorphisms.
+* `LGT.Lattice.Path.holonomy_mulSingle` — the holonomy of a configuration trivial off one link.
 * `LGT.Lattice.Path.div_flow_loop` — the flow of a closed path has no divergence.
 -/
 
@@ -48,6 +50,16 @@ structure Lattice (V E : Type*) where
   src : E → V
   /-- The vertex a link enters. -/
   dst : E → V
+
+theorem val_add_one_of_ne_zero {L : ℕ} [NeZero L] {x : ZMod L} (h : x + 1 ≠ 0) : (x + 1).val = x.val
+    + 1 := by
+  have hc : ((x.val + 1 : ℕ) : ZMod L) = x + 1 := by
+    push_cast
+    rw [ZMod.natCast_zmod_val]
+  have hlt : x.val + 1 < L := by
+    refine lt_of_le_of_ne (ZMod.val_lt x) fun hL ↦ h ?_
+    rw [← hc, hL, ZMod.natCast_self]
+  rw [← hc, ZMod.val_natCast, Nat.mod_eq_of_lt hlt]
 
 namespace Lattice
 
@@ -62,6 +74,13 @@ inductive Path (Λ : Lattice V E) : V → V → Type _
   | forward (e : E) {w : V} (p : Path Λ (Λ.dst e) w) : Path Λ (Λ.src e) w
   /-- Follow the link `e` from its target to its source, then the path `p`. -/
   | backward (e : E) {w : V} (p : Path Λ (Λ.src e) w) : Path Λ (Λ.dst e) w
+
+/-- The vertex of an end of a link: `false` is its source, `true` its target. -/
+def endVertex (Λ : Lattice V E) (a : E × Bool) : V :=
+  if a.2 then Λ.dst a.1 else Λ.src a.1
+
+/-- The lattice with one vertex and one link. -/
+def loop : Lattice Unit Unit := ⟨fun _ ↦ (), fun _ ↦ ()⟩
 
 namespace Path
 
@@ -218,6 +237,30 @@ def flow [DecidableEq E] : ∀ {x y : V}, Λ.Path x y → E → ℤ
   | _, _, forward e p => Pi.single e 1 + p.flow
   | _, _, backward e p => -Pi.single e 1 + p.flow
 
+/-- **The holonomy of a configuration that is trivial off one link** is the power of the element
+of this link by the flow. -/
+theorem holonomy_mulSingle [DecidableEq E] {G : Type*} [Group G] (e : E) (h : G) :
+    ∀ {x y : V} (p : Λ.Path x y), p.holonomy (Pi.mulSingle e h) = h ^ p.flow e
+  | _, _, nil _ => by simp [holonomy, flow]
+  | _, _, forward e' p => by
+    rw [holonomy, holonomy_mulSingle e h p, flow, Pi.add_apply, zpow_add]
+    by_cases he : e' = e
+    · subst he
+      simp
+    · simp [he, Ne.symm he]
+  | _, _, backward e' p => by
+    rw [holonomy, holonomy_mulSingle e h p, flow, Pi.add_apply, zpow_add]
+    by_cases he : e' = e
+    · subst he
+      simp
+    · simp [he, Ne.symm he]
+
+/-- Transporting a path along equalities of its endpoints does not change its flow. -/
+theorem flow_cast [DecidableEq E] {x x' y y' : V} (hx : x = x') (hy : y = y') (p : Λ.Path x y) :
+    (p.cast hx hy).flow = p.flow := by
+  subst hx hy
+  rfl
+
 /-- The flow of a concatenation is the sum of the flows. -/
 theorem flow_append [DecidableEq E] : ∀ {x y z : V} (p : Λ.Path x y) (q : Λ.Path y z),
     (p.append q).flow = p.flow + q.flow
@@ -276,6 +319,16 @@ theorem div_flow_loop [DecidableEq V] [DecidableEq E] [Fintype E] {x : V} (p : �
   rw [div_flow, sub_self]
 
 end Path
+
+end Lattice
+
+namespace Lattice
+
+variable {V E : Type*}
+
+/-- The links that have the vertex `v` as an end. -/
+def linksAt [Fintype E] [DecidableEq V] (Λ : Lattice V E) (v : V) : Finset E :=
+  Finset.univ.filter fun e ↦ Λ.src e = v ∨ Λ.dst e = v
 
 end Lattice
 

@@ -121,8 +121,9 @@ finite sets of terms, all with gaps of at least `m > 0`. Under the assumptions o
 theorem norm_mul_sub_le_of_tendsto [Countable X] (h𝔄 : 𝔄.IsCommutantNet) (hm : 0 < m)
     {ι : Type*} {l : Filter ι} [l.NeBot] {F : ι → Finset K} {ψ : ι → ℓ²(X, ℂ)}
     (hψ : ∀ i, ∃ E, IsGappedGroundState d (Φ.hamiltonianOn (F i)) (ψ i) E m)
-    {ω : quasiLocal h𝔄 →L[ℂ] ℂ} (hlim : ∀ A, Tendsto (fun i ↦ vectorState _ (ψ i) A) l (𝓝 (ω A)))
-    (hΦ : Φ.IsUniform n q J) (hq : 0 < q) (hd : IsOnSite 𝔄 d) {A B : quasiLocal h𝔄}
+    {ω : starQuasiLocal h𝔄 →L[ℂ] ℂ}
+    (hlim : ∀ A, Tendsto (fun i ↦ vectorState _ (ψ i) A) l (𝓝 (ω A)))
+    (hΦ : Φ.IsUniform n q J) (hq : 0 < q) (hd : IsOnSite 𝔄 d) {A B : starQuasiLocal h𝔄}
     (hA : (A : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)) ∈ 𝔄.region Z)
     (hB : (B : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)) ∈ 𝔄.region Y) (hZY : Disjoint Z Y) (hr0 : 0 < r)
     (hr : ∀ k ∈ ball S Y r, Disjoint (S k) Z) :
@@ -138,18 +139,19 @@ bound of `LGT.norm_mul_sub_le_of_tendsto` for every ground state `ω` of the dyn
 volume with the gap `m > 0`. That the norm of the state is at most one follows from its positivity
 in the C*-algebra; it is a hypothesis here. -/
 theorem norm_mul_sub_le_of_hasGap (h𝔄 : 𝔄.IsCommutantNet) (hm : 0 < m) (hΦ : Φ.IsUniform n q J)
-    (hq : 0 < q) (hd : IsOnSite 𝔄 d) {ω : quasiLocal h𝔄 →L[ℂ] ℂ} (hω1 : ‖ω‖ ≤ 1)
+    (hq : 0 < q) (hd : IsOnSite 𝔄 d) {ω : starQuasiLocal h𝔄 →L[ℂ] ℂ} (hω1 : ‖ω‖ ≤ 1)
     (hω : IsGroundState (fun t A ↦ limitDynamics h𝔄 hΦ hd t A) ω)
     (hgap : HasGap (fun t A ↦ limitDynamics h𝔄 hΦ hd t A) ω m)
     (hA : A ∈ 𝔄.region Z) (hB : B ∈ 𝔄.region Y) (hZY : Disjoint Z Y) (hr0 : 0 < r)
     (hr : ∀ k ∈ ball S Y r, Disjoint (S k) Z) :
-    ‖ω (⟨A, mem_quasiLocal_of_mem_region h𝔄 hA⟩ * ⟨B, mem_quasiLocal_of_mem_region h𝔄 hB⟩) -
-        ω ⟨A, mem_quasiLocal_of_mem_region h𝔄 hA⟩ * ω ⟨B, mem_quasiLocal_of_mem_region h𝔄 hB⟩‖ ≤
+    ‖ω (⟨A, mem_starQuasiLocal_of_mem_region h𝔄 hA⟩ * ⟨B, mem_starQuasiLocal_of_mem_region h𝔄 hB⟩) -
+        ω ⟨A, mem_starQuasiLocal_of_mem_region h𝔄 hA⟩ *
+          ω ⟨B, mem_starQuasiLocal_of_mem_region h𝔄 hB⟩‖ ≤
       ‖A‖ * ‖B‖ * (1 + Z.card * √r) *
         Real.exp (-(r * (m ^ 2 / (m ^ 2 + 2 * (2 * Real.exp 1 * q * (n * J)) ^ 2)))) := by
   have hJ := hΦ.bound_nonneg
-  set A' : quasiLocal h𝔄 := ⟨A, mem_quasiLocal_of_mem_region h𝔄 hA⟩ with hA'
-  set B' : quasiLocal h𝔄 := ⟨B, mem_quasiLocal_of_mem_region h𝔄 hB⟩ with hB'
+  set A' : starQuasiLocal h𝔄 := ⟨A, mem_starQuasiLocal_of_mem_region h𝔄 hA⟩ with hA'
+  set B' : starQuasiLocal h𝔄 := ⟨B, mem_starQuasiLocal_of_mem_region h𝔄 hB⟩ with hB'
   refine hgap.norm_apply_mul_sub_le_exp (A := A') (B := B') hm hω1 (limitDynamics_zero h𝔄 hΦ hd B')
     (fun t ↦ (norm_limitDynamics h𝔄 hΦ hd t B').le) (fun t ↦ ?_)
     (hω.continuous A' B') (hω.continuous B' A')

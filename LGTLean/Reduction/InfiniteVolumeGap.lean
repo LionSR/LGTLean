@@ -55,7 +55,7 @@ theorem FluxTail.IsGappedGroundState.isVolumeGroundState {F : Finset K} {ψ : �
 variable (h𝔄 : 𝔄.IsCommutantNet) (hm : 0 ≤ m) {ι : Type*} {l : Filter ι} [l.NeBot]
   {F : ι → Finset K} (hF : Tendsto F l atTop) {ψ : ι → ℓ²(X, ℂ)}
   (hψ : ∀ i, ∃ E, IsGappedGroundState d (Φ.hamiltonianOn (F i)) (ψ i) E m)
-  {ω : quasiLocal h𝔄 →L[ℂ] ℂ} (hlim : ∀ A, Tendsto (fun i ↦ vectorState _ (ψ i) A) l (𝓝 (ω A)))
+  {ω : starQuasiLocal h𝔄 →L[ℂ] ℂ} (hlim : ∀ A, Tendsto (fun i ↦ vectorState _ (ψ i) A) l (𝓝 (ω A)))
 
 include hm hF hψ hlim
 
@@ -103,13 +103,13 @@ commutator `D = [d, A]`, and let the finite set `T` contain all terms whose supp
 `ω(A* [H, A]) ≥ m (ω(A* A) - |ω(A)|²)` for the commutator `[H, A] = D + Σ_{k ∈ T} [h_k, A]` with the
 formal Hamiltonian of the infinite system. -/
 theorem mul_variance_le_of_tendsto [DecidableEq X] (hsa : ∀ k, IsSelfAdjoint (Φ.term k))
-    {A D : quasiLocal h𝔄} {Y : Finset V} (hA : (A : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)) ∈ 𝔄.region Y)
+    {A D : starQuasiLocal h𝔄} {Y : Finset V} (hA : (A : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)) ∈ 𝔄.region Y)
     (hD : IsDiagCommutator d (A : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)) D) {T : Finset K}
     (hT : ∀ k ∉ T, Disjoint (S k) Y) :
     m * (ω (star A * A) - ‖ω A‖ ^ 2) ≤
       ω (star A * (D + (termsOn Φ h𝔄 T * A - A * termsOn Φ h𝔄 T))) := by
   have h1 : Tendsto (fun i ↦ (m : ℂ) * (vectorState _ (ψ i) (star A * A) -
-      (‖vectorState (quasiLocal h𝔄) (ψ i) A‖ : ℂ) ^ 2)) l
+      (‖vectorState (starQuasiLocal h𝔄) (ψ i) A‖ : ℂ) ^ 2)) l
         (𝓝 (m * (ω (star A * A) - (‖ω A‖ : ℂ) ^ 2))) :=
     ((hlim (star A * A)).sub
       (((Complex.continuous_ofReal.tendsto _).comp (hlim A).norm).pow 2)).const_mul _
@@ -123,7 +123,7 @@ omit hm in
 /-- `LGT.mul_variance_le_of_tendsto` for a commutator `[d, A]` that is the commutator `[B, A]` with
 a local observable `B`: `ω(A* [h, A]) ≥ m (ω(A* A) - |ω(A)|²)` for `h = B + Σ_{k ∈ T} h_k`. -/
 theorem mul_variance_le_of_tendsto_of_local [DecidableEq X] (hsa : ∀ k, IsSelfAdjoint (Φ.term k))
-    {A B : quasiLocal h𝔄} {Y : Finset V} (hA : (A : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)) ∈ 𝔄.region Y)
+    {A B : starQuasiLocal h𝔄} {Y : Finset V} (hA : (A : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)) ∈ 𝔄.region Y)
     (hB : IsDiagCommutator d (A : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ))
       ((B : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)) * A - A * B)) {T : Finset K}
     (hT : ∀ k ∉ T, Disjoint (S k) Y) :

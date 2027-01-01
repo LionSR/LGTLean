@@ -70,7 +70,7 @@ variable {𝒜 : Type*} [Ring 𝒜] [Algebra 𝕜 𝒜] (S : GaugeSystem Λ D AL
 
 /-- **The local projector at a vertex**, `P_v = |G|⁻¹ Σ_g Θ_{g at v}`: the average over `G` of
 the gauge transformations equal to `g` at `v` and to the identity elsewhere.
-Source: arXiv:1407.1025v2, lines 105–107. -/
+Source: arXiv:1407.1025v2, lines 105–108. -/
 noncomputable def gaussProjector (v : V) : 𝒜 :=
   ⅟(Fintype.card G : 𝕜) • ∑ g : G, (S.gauge (Pi.mulSingle v g) : 𝒜)
 
@@ -78,12 +78,6 @@ noncomputable def gaussProjector (v : V) : 𝒜 :=
 theorem gaussProjector_mul_of_forall {v : V} {x : 𝒜}
     (hx : ∀ g, (S.gauge (Pi.mulSingle v g) : 𝒜) * x = x) : S.gaussProjector v * x = x := by
   rw [gaussProjector, smul_mul_assoc, Finset.sum_mul, Finset.sum_congr rfl fun g _ ↦ hx g,
-    Finset.sum_const, Finset.card_univ, ← Nat.cast_smul_eq_nsmul 𝕜, smul_smul, invOf_mul_self,
-    one_smul]
-
-theorem mul_gaussProjector_of_forall {v : V} {x : 𝒜}
-    (hx : ∀ g, x * (S.gauge (Pi.mulSingle v g) : 𝒜) = x) : x * S.gaussProjector v = x := by
-  rw [gaussProjector, mul_smul_comm, Finset.mul_sum, Finset.sum_congr rfl fun g _ ↦ hx g,
     Finset.sum_const, Finset.card_univ, ← Nat.cast_smul_eq_nsmul 𝕜, smul_smul, invOf_mul_self,
     one_smul]
 
@@ -105,7 +99,7 @@ theorem gaussProjector_mul_gauge_mulSingle (v : V) (h : G) :
   rw [← Units.val_mul, ← map_mul, ← Pi.mulSingle_mul]
   rfl
 
-/-- **The local projector is idempotent.** Source: arXiv:1407.1025v2, lines 105–107. -/
+/-- **The local projector is idempotent.** Source: arXiv:1407.1025v2, lines 105–108. -/
 theorem isIdempotentElem_gaussProjector (v : V) : IsIdempotentElem (S.gaussProjector v) :=
   S.gaussProjector_mul_of_forall (S.gauge_mulSingle_mul_gaussProjector v)
 
@@ -232,12 +226,12 @@ variable {M : Type*} [AddCommGroup M] [Module 𝕜 M]
   (S : GaugeSystem Λ D AL AM (Module.End 𝕜 M))
 
 /-- **The Gauss law at a vertex**: `P_v ψ = ψ` exactly when `ψ` is invariant under the
-transformations at `v`. Source: arXiv:1407.1025v2, lines 105–107. -/
+transformations at `v`. Source: arXiv:1407.1025v2, lines 105–108. -/
 theorem gaussProjector_apply_eq_self_iff (v : V) (ψ : M) :
     S.gaussProjector v ψ = ψ ↔ ∀ g, (S.gauge (Pi.mulSingle v g) : Module.End 𝕜 M) ψ = ψ := by
   constructor
   · intro h g
-    rw [← h, ← Module.End.mul_apply, gauge_mulSingle_mul_gaussProjector]
+    rw [← h, ← mul_apply_eq_comp, gauge_mulSingle_mul_gaussProjector]
   · intro h
     rw [gaussProjector, LinearMap.smul_apply, LinearMap.sum_apply,
       Finset.sum_congr rfl fun g _ ↦ h g, Finset.sum_const, Finset.card_univ,
@@ -246,7 +240,7 @@ theorem gaussProjector_apply_eq_self_iff (v : V) (ψ : M) :
 /-- The image of `P` is gauge invariant. -/
 theorem gaugeProjector_apply_mem_physical (ψ : M) : S.gaugeProjector ψ ∈ S.physical :=
   (S.mem_physical_iff _).mpr fun k ↦ by
-    rw [← Module.End.mul_apply, gauge_mul_gaugeProjector]
+    rw [← mul_apply_eq_comp, gauge_mul_gaugeProjector]
 
 /-- `P` fixes every gauge-invariant state. -/
 theorem gaugeProjector_apply_of_mem_physical {ψ : M} (hψ : ψ ∈ S.physical) :
@@ -279,7 +273,7 @@ theorem mem_physical_iff_forall_gaussProjector (ψ : M) :
     induction s using Finset.induction_on with
     | empty => simp
     | insert a s ha ih =>
-      rw [Finset.noncommProd_insert_of_notMem _ _ _ _ ha, Module.End.mul_apply, ih, h]
+      rw [Finset.noncommProd_insert_of_notMem _ _ _ _ ha, mul_apply_eq_comp, ih, h]
 
 end Module
 

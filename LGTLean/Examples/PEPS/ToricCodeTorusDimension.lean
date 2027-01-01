@@ -43,7 +43,7 @@ trivial configuration); arXiv:1409.3085v2, lines 603–605. The four-fold degene
 neither source; the classical reference is A. Yu. Kitaev, Ann. Phys. 303 (2003) 2, Section 3.
 Here it is proved, not cited.
 
-**Scope restriction (`ℤ₂`, checkerboard torus):** the degeneracy is proved for the group `ℤ₂` on
+The degeneracy is proved for the group `ℤ₂` on
 the square lattice of the checkerboard torus `ℤ² / ⟨(w, -w), (h, h)⟩`. See
 `docs/paper-gaps/z2_square_scope.tex`.
 

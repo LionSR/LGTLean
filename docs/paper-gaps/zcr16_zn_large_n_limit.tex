@@ -12,7 +12,7 @@
 
 \begin{document}
 \maketitle
-\gapnote{scope-restriction}{open}
+\gapnote{scope-restriction}{resolved}
 
 \section{Source}
 
@@ -51,7 +51,7 @@ correspond to cQED's conjugate electric field and vector potential''
   to $H_{KS}$. Since $g^2H_N(\lambda/g^2,1/g^2)=H_N(\lambda,1)$, this is the
   source's $H_N$ at $\lambda=g^4/\delta^2=g^4N^2/(4\pi^2)$, measured in units
   of $g^2$ and shifted by the constant $\lambda|E|$.
-\item \emph{The limit is proved on a flux window only.} Let
+\item \emph{The limit on a flux window, with an explicit error.} Let
   $W_M=\{l:|l_e|\le M\ \forall e\}$ and let the flows of the plaquettes,
   closed paths of the lattice, satisfy $|w_{p,e}|\le K$. For $2M+K<N$, reduction modulo $N$ is injective on $W_M$,
   and a plaquette shift moves a state of $W_M$ onto a state of $W_M$ modulo
@@ -148,11 +148,37 @@ correspond to cQED's conjugate electric field and vector potential''
   $\mathbb{Z}_N$ is a sum of flows of closed paths weighted by elements of
   $\mathbb{Z}_N$, hence zero, and $S^N_q$ has at most one element.
 
-  What remains open is narrower. That $\mu_k(H_{KS})$ is the $k$-th eigenvalue
+  \emph{The dynamics converges as well.} Let $J_N$ restrict a state of the
+  $U(1)$ theory to the fluxes in $(-N/2,N/2]$, and let every link lie in at most
+  $\nu$ plaquettes. For a state $x$ of flux at most $k$ on every link and
+  $2(k+n)+1<N$, $\|J_Ne^{-iTH_{KS}}x-e^{-iT(H_N+\lambda|E|)}J_Nx\|$ is at most
+  \begin{equation}
+    \Bigl(2\sqrt{|E|}\,\frac{(\nu|T|/g^2)^{n+1}}{(n+1)!}
+      +2|E|\,\frac{(\nu|T|/g^2)^{n+2}}{(n+2)!}
+      +\frac{|E|\,g^2\delta^2(k+n)^4|T|}{24}\Bigr)\|x\|,
+  \end{equation}
+  because the flux of a link grows only by the plaquettes that contain it. Hence
+  $J_Ne^{-iTH_{KS}}x-e^{-iT(H_N+\lambda|E|)}J_Nx\to0$ for every state $x$ of
+  $\ell^2(\mathbb{Z}^E)$ and every $T$.
+
+  That $\mu_k(H_{KS})$ is the $k$-th eigenvalue
   of the self-adjoint closure of $H_{KS}$ from the finitely supported wave
   functions (which has compact resolvent) belongs to the analytic theory of
   the untruncated Hamiltonian and is outside the library's scope. The
-  convergence of eigenvectors and of resolvents is not formalized.
+  convergence of eigenvectors and of resolvents, which
+  the source does not claim, is not formalized; that of the resolvents would follow from the
+  convergence of the evolutions.
+\item \emph{The limit of the operators, without a window.} Let
+  $R_N|l\rangle=|l\bmod N\rangle$. For every finitely supported wave function
+  $x$ of the integer fluxes,
+  \begin{equation}
+    \bigl\|(H_N+\lambda|E|)R_Nx-R_NH_{KS}x\bigr\|\longrightarrow0
+    \qquad(N\to\infty)
+  \end{equation}
+  in $\ell^2(\mathbb{Z}_N^E)$, and $R_N$ is isometric on $x$ for large $N$. The
+  plaquette terms agree exactly for every $N$; the electric terms contribute
+  $\sum_l|x_l|\,|E|g^2\delta^2M_l^4/24$ with $M_l=\max_e|l_e|$. This is the
+  statement that $H_N$ tends to $H_{KS}$ on the domain of $H_{KS}$.
 \end{enumerate}
 
 \section{Formal status}
@@ -165,7 +191,7 @@ theory in the flux basis on $\ell^2(F^E)$, with gauge group $\mathbb{Z}_N$
 shifts along the flows of the plaquette loops, each loop listed with its
 reverse (\texttt{LGT.PureFlux.hamiltonian\_withReverse}).
 
-\texttt{LGTLean/Examples/ZNLimit.lean}:
+\texttt{LGTLean/Models/PureFlux/ZNLimit.lean}:
 \texttt{LGT.ZNLimit.hamiltonianZN\_eq} and
 \texttt{LGT.ZNLimit.hamiltonianKS\_eq} (the two Hamiltonians as sums),
 \texttt{LGT.ZNLimit.abs\_electric\_link\_le} (the electric term of one link),
@@ -180,7 +206,7 @@ the gauge-invariant window). The lattice is finite and arbitrary, the
 plaquettes are closed paths of it; the error grows with the number of links
 and with $M^4$.
 
-\texttt{LGTLean/Examples/ZNLimitConfinement.lean}:
+\texttt{LGTLean/Models/PureFlux/ZNLimitConfinement.lean}:
 \texttt{LGT.ZNLimit.le\_coupling\_mul\_one\_sub\_cos} (the lower bound on the
 electric term), \texttt{LGT.ZNLimit.norm\_sub\_starProjection\_zmodWindow\_le}
 and
@@ -212,6 +238,12 @@ sector has no more states than a finite $U(1)$ sector),
 \texttt{LGT.ZNLimit.eventually\_abs\_eigenvalues\_gauss\_sub\_minMaxValue\_lt}
 (the convergence of the low spectrum on every Gauss law sector, for every $k$).
 
+\texttt{LGTLean/Examples/ZNLimitEvolution.lean}:
+\texttt{LGT.ZNLimit.norm\_evolution\_hamiltonianZN\_sub\_le} (the error of the
+$\mathbb{Z}_N$ evolution) and
+\texttt{LGT.ZNLimit.tendsto\_evolution\_hamiltonianZN} (the strong convergence
+of the evolution on the whole flux space, for all states and times).
+
 \texttt{LGTLean/Gauge/PrescribedDivergence.lean}:
 \texttt{LGT.Lattice.sum\_divergence\_reachable} (the divergences sum to zero
 over a component),
@@ -223,10 +255,12 @@ is) and
 \texttt{LGT.Lattice.IsDivergenceFree.eq\_zero\_of\_flow\_eq\_zero} (without
 closed paths of nonzero flow, divergence-free fluxes vanish).
 
-Elimination: the scaling of item~1 is a permanent reading of the source. For
-item~3, the spectral statement is proved on the whole flux space and on every
-Gauss law sector, for every $k$; what remains, beyond the library's scope, is
-the identification of $\mu_k(H_{KS})$ with the spectrum of the self-adjoint
-closure.
+\texttt{LGTLean/Examples/ZNLimitOperator.lean}:
+\texttt{LGT.ZNLimit.hamiltonianZN\_mapDomain} (the two Hamiltonians for a fixed
+$N$) and \texttt{LGT.ZNLimit.tendsto\_hamiltonianZN} (item~4).
+
+The scaling of item~1 is a permanent reading of the source. With it, the
+convergence of the operators (item~4) and of the low spectrum (item~3) is
+proved with no flux cutoff, on every finite lattice.
 
 \end{document}

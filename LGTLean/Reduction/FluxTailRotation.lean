@@ -71,7 +71,7 @@ theorem commute_diagOp_comp {Θ : Module.End ℂ M} {c : X → ℝ} (h : Commute
     (f : ℝ → ℝ) : Commute (diagOp b fun x ↦ f (c x)) Θ := by
   refine b.ext fun x ↦ b.repr.injective (Finsupp.ext fun x' ↦ ?_)
   have h1 := congrArg (fun T : Module.End ℂ M ↦ b.repr (T (b x)) x') h.eq
-  simp only [Module.End.mul_apply, repr_diagOp, diagOp_basis, map_smul, Finsupp.smul_apply,
+  simp only [mul_apply_eq_comp, repr_diagOp, diagOp_basis, map_smul, Finsupp.smul_apply,
     smul_eq_mul] at h1 ⊢
   by_cases h0 : b.repr (Θ (b x)) x' = 0
   · rw [h0, mul_zero, mul_zero]
@@ -124,30 +124,30 @@ variable {Θ Θ' : Module.End ℂ M}
 theorem norm_toL2_of_isAdjoint (h : IsAdjoint b Θ Θ') (h1 : Θ' * Θ = 1) (y : M) :
     ‖toL2 b (Θ y)‖ = ‖toL2 b y‖ := by
   rw [← sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _), norm_sq_toL2, norm_sq_toL2, h,
-    ← Module.End.mul_apply, h1, Module.End.one_apply]
+    ← mul_apply_eq_comp, h1, one_apply_eq_self]
 
-theorem isBoundedBy_of_isAdjoint (h : IsAdjoint b Θ Θ') (h1 : Θ' * Θ = 1) :
-    IsBoundedBy b Θ 1 := fun y ↦ by
+theorem isL2Bounded_of_isAdjoint (h : IsAdjoint b Θ Θ') (h1 : Θ' * Θ = 1) :
+    IsL2Bounded b Θ 1 := fun y ↦ by
   rw [norm_toL2_of_isAdjoint h h1, one_mul]
 
 theorem norm_extend_of_isAdjoint (h : IsAdjoint b Θ Θ') (h1 : Θ' * Θ = 1) (ψ : ℓ²(X, ℂ)) :
-    ‖extend b Θ ψ‖ = ‖ψ‖ := by
-  refine (denseRange_toL2 b).induction_on (p := fun ψ ↦ ‖extend b Θ ψ‖ = ‖ψ‖) ψ
+    ‖extendL2 b Θ ψ‖ = ‖ψ‖ := by
+  refine (denseRange_toL2 b).induction_on (p := fun ψ ↦ ‖extendL2 b Θ ψ‖ = ‖ψ‖) ψ
     (isClosed_eq (by fun_prop) (by fun_prop)) fun y ↦ ?_
-  rw [extend_toL2 (isBoundedBy_of_isAdjoint h h1), norm_toL2_of_isAdjoint h h1]
+  rw [extendL2_toL2 (isL2Bounded_of_isAdjoint h h1), norm_toL2_of_isAdjoint h h1]
 
 /-- **Symmetries preserve low-energy windows**: if `Θ` is unitary and commutes with `H`, the image
 under `Θ` of a low-energy window of `H` is a low-energy window. -/
 theorem IsWindow.map {H : Module.End ℂ M} {W : Submodule ℂ ℓ²(X, ℂ)} {E₀ ω : ℝ}
     (hW : IsWindow (actL2 b H) W E₀ ω) (h : IsAdjoint b Θ Θ') (h1 : Θ' * Θ = 1)
     (h1' : Θ * Θ' = 1) (hH : Commute Θ H) :
-    IsWindow (actL2 b H) (W.map (extend b Θ).toLinearMap) E₀ ω := by
+    IsWindow (actL2 b H) (W.map (extendL2 b Θ).toLinearMap) E₀ ω := by
   rintro _ ⟨ψ, hψ, rfl⟩
   obtain ⟨φ, hφ, hle, heq⟩ := hW ψ hψ
-  refine ⟨extend b Θ φ, ⟨φ, hφ, rfl⟩, ?_, fun x ↦ ?_⟩
+  refine ⟨extendL2 b Θ φ, ⟨φ, hφ, rfl⟩, ?_, fun x ↦ ?_⟩
   · simpa only [ContinuousLinearMap.coe_coe, norm_extend_of_isAdjoint h h1] using hle
-  have hb := isBoundedBy_of_isAdjoint h h1
-  have hb' := isBoundedBy_of_isAdjoint h.symm h1'
+  have hb := isL2Bounded_of_isAdjoint h h1
+  have hb' := isL2Bounded_of_isAdjoint h.symm h1'
   -- the equation for `H ψ` in the weak form, on all states of finite support
   have hweak : ∀ y : M, inner ℂ (toL2 b (H y)) ψ =
       inner ℂ (toL2 b y) (φ + (E₀ : ℂ) • ψ) := fun y ↦ by
@@ -164,21 +164,21 @@ theorem IsWindow.map {H : Module.End ℂ M} {W : Submodule ℂ ℓ²(X, ℂ)} {E
     · simp
     · rw [map_add, map_add, map_add, inner_add_left, inner_add_left, hy, hz]
     · rw [map_smul, map_smul, map_smul, inner_smul_left, inner_smul_left, hy]
-  have hmove : ∀ (y : M) (χ : ℓ²(X, ℂ)), inner ℂ (toL2 b y) (extend b Θ χ) =
+  have hmove : ∀ (y : M) (χ : ℓ²(X, ℂ)), inner ℂ (toL2 b y) (extendL2 b Θ χ) =
       inner ℂ (toL2 b (Θ' y)) χ := fun y χ ↦ by
-    rw [← extend_toL2 hb', ← adjoint_extend zero_le_one hb h,
+    rw [← extendL2_toL2 hb', ← adjoint_extendL2 zero_le_one hb h,
       ContinuousLinearMap.adjoint_inner_left]
   have hH' : Θ' * H = H * Θ' := by
     calc Θ' * H = Θ' * H * (Θ * Θ') := by rw [h1', mul_one]
       _ = Θ' * (H * Θ) * Θ' := by simp only [mul_assoc]
       _ = Θ' * Θ * H * Θ' := by rw [← hH.eq]; simp only [mul_assoc]
       _ = H * Θ' := by rw [h1, one_mul]
-  have key : actL2 b H (extend b Θ ψ) x =
-      extend b Θ φ x + E₀ * extend b Θ ψ x := by
-    rw [actL2, hmove, ← Module.End.mul_apply, hH', Module.End.mul_apply, hweak, ← hmove, map_add,
+  have key : actL2 b H (extendL2 b Θ ψ) x =
+      extendL2 b Θ φ x + E₀ * extendL2 b Θ ψ x := by
+    rw [actL2, hmove, ← mul_apply_eq_comp, hH', mul_apply_eq_comp, hweak, ← hmove, map_add,
       map_smul, inner_toL2_basis, lp.coeFn_add, Pi.add_apply, lp.coeFn_smul, Pi.smul_apply,
       smul_eq_mul]
-  change _ = actL2 b H (extend b Θ ψ) x - E₀ * extend b Θ ψ x
+  change _ = actL2 b H (extendL2 b Θ ψ) x - E₀ * extendL2 b Θ ψ x
   rw [key, add_sub_cancel_right]
 
 end Isometry
@@ -224,11 +224,11 @@ theorem weightSum_le_rotation (hadj : ∀ a, IsAdjoint b (Θ a) (Θ' a)) (h1 : �
     refine Finset.sum_congr rfl fun a _ ↦ ?_
     have hnn : diagOp b n * diagOp b n = diagOp b fun x ↦ n x ^ 2 := by
       refine b.ext fun x ↦ ?_
-      rw [Module.End.mul_apply, diagOp_basis, map_smul, diagOp_basis, diagOp_basis, smul_smul]
+      rw [mul_apply_eq_comp, diagOp_basis, map_smul, diagOp_basis, diagOp_basis, smul_smul]
       push_cast
       rw [sq]
-    rw [hnn, Module.End.mul_apply, Module.End.mul_apply, ← hadj a, re_basisInner_diagOp,
-      ← Module.End.mul_apply, ← (commute_diagOp_comp (hcomm a) f).eq, Module.End.mul_apply,
+    rw [hnn, mul_apply_eq_comp, mul_apply_eq_comp, ← hadj a, re_basisInner_diagOp,
+      ← mul_apply_eq_comp, ← (commute_diagOp_comp (hcomm a) f).eq, mul_apply_eq_comp,
       weightSum_diagOp]
   -- the rotations preserve the weight of `c ≥ R`
   have hinv : ∀ a, weightSum b (fun x ↦ q (c x)) (Θ a y) = weightSum b (fun x ↦ q (c x)) y := by
@@ -236,15 +236,15 @@ theorem weightSum_le_rotation (hadj : ∀ a, IsAdjoint b (Θ a) (Θ' a)) (h1 : �
         ‖toL2 b (diagOp b (fun x ↦ q (c x)) z)‖ ^ 2 := fun z ↦ by
       have hone : diagOp b (fun _ : X ↦ (1 : ℝ)) = 1 := b.ext fun x ↦ by simp
       have h := re_basisInner_diagOp (b := b) (fun _ ↦ 1) (diagOp b (fun x ↦ q (c x)) z)
-      rw [hone, Module.End.one_apply, weightSum_diagOp] at h
+      rw [hone, one_apply_eq_self, weightSum_diagOp] at h
       rw [norm_sq_toL2, h]
       congr 1
       funext x
       rw [hq]
       by_cases hx : R ≤ c x <;> simp [hx]
     intro a
-    rw [hqq, hqq, ← Module.End.mul_apply, (commute_diagOp_comp (hcomm a) q).eq,
-      Module.End.mul_apply, norm_toL2_of_isAdjoint (hadj a) (h1 a)]
+    rw [hqq, hqq, ← mul_apply_eq_comp, (commute_diagOp_comp (hcomm a) q).eq,
+      mul_apply_eq_comp, norm_toL2_of_isAdjoint (hadj a) (h1 a)]
   rw [hq']
   have hpt : ∀ x, f (c x) ^ 2 * n x ^ 2 ≤
       1 / 4 * q (c x) + ({x | R ≤ 4 * n x ^ 2}.indicator 1 : X → ℝ) x := fun x ↦ by
@@ -291,12 +291,12 @@ theorem norm_sq_cut_le_rotation (hadj : ∀ a, IsAdjoint b (Θ a) (Θ' a)) (h1 :
     (hcomm : ∀ a, Commute (diagOp b c) (Θ a)) (hc : ∀ x, n x ^ 2 ≤ c x) {R : ℝ} (hR : 0 < R)
     (ψ : ℓ²(X, ℂ)) :
     ‖cut {x | R ≤ c x} ψ‖ ^ 2 ≤
-      4 * ∑ a, ‖cut {x | R ≤ 4 * n x ^ 2} (extend b (Θ a) ψ)‖ ^ 2 := by
+      4 * ∑ a, ‖cut {x | R ≤ 4 * n x ^ 2} (extendL2 b (Θ a) ψ)‖ ^ 2 := by
   refine (denseRange_toL2 b).induction_on
     (p := fun ψ ↦ ‖cut {x | R ≤ c x} ψ‖ ^ 2 ≤
-      4 * ∑ a, ‖cut {x | R ≤ 4 * n x ^ 2} (extend b (Θ a) ψ)‖ ^ 2) ψ
+      4 * ∑ a, ‖cut {x | R ≤ 4 * n x ^ 2} (extendL2 b (Θ a) ψ)‖ ^ 2) ψ
     (isClosed_le (by fun_prop) (by fun_prop)) fun y ↦ ?_
-  simp only [extend_toL2 (isBoundedBy_of_isAdjoint (hadj _) (h1 _)), norm_cut_toL2_sq]
+  simp only [extendL2_toL2 (isL2Bounded_of_isAdjoint (hadj _) (h1 _)), norm_cut_toL2_sq]
   exact weightSum_le_rotation hadj h1 hsum hcomm hc hR y
 
 /-- **The tail of the length from the tail of one component.** Let the `Θ_a` be symmetries of `H`.
@@ -312,7 +312,7 @@ theorem norm_sq_cut_le_of_symmetry (hadj : ∀ a, IsAdjoint b (Θ a) (Θ' a))
     {W : Submodule ℂ ℓ²(X, ℂ)} (hW : IsWindow (actL2 b H) W E₀ ω) {ψ : ℓ²(X, ℂ)} (hψ : ψ ∈ W) :
     ‖cut {x | R ≤ c x} ψ‖ ^ 2 ≤ 12 * τ * ‖ψ‖ ^ 2 := by
   refine (norm_sq_cut_le_rotation hadj h1 hsum hcomm hc hR ψ).trans ?_
-  have h : ∀ a ∈ Finset.univ, ‖cut {x | R ≤ 4 * n x ^ 2} (extend b (Θ a) ψ)‖ ^ 2 ≤
+  have h : ∀ a ∈ Finset.univ, ‖cut {x | R ≤ 4 * n x ^ 2} (extendL2 b (Θ a) ψ)‖ ^ 2 ≤
       τ * ‖ψ‖ ^ 2 := fun a _ ↦ by
     have := htail _ (hW.map (hadj a) (h1 a) (h1' a) (hH a)) _ ⟨ψ, hψ, rfl⟩
     rwa [ContinuousLinearMap.coe_coe, norm_extend_of_isAdjoint (hadj a) (h1 a)] at this

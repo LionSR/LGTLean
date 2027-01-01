@@ -29,6 +29,8 @@ links is not spelled out there.
 ## Main results
 
 * `LGT.card_links_squarePlaquette` — the four links of a plaquette are distinct for `L ≥ 2`.
+* `LGT.injective_links_squarePlaquette` — different plaquettes have different links for `L ≥ 2`.
+* `LGT.card_filter_mem_links_squarePlaquette_le` — every link lies on at most two plaquettes.
 * `LGT.four_le_card_of_isBridgeless` — a nonempty bridgeless set of links of the torus has at
   least four links for `L ≥ 4`.
 * `LGT.four_le_sum_sq_of_isDivergenceFree` — a nonzero divergence-free integer flux on the torus
@@ -50,6 +52,38 @@ theorem card_links_squarePlaquette (hL : 2 ≤ L) (v : ZMod L × ZMod L) :
 
 theorem length_squarePlaquette (v : ZMod L × ZMod L) : (squarePlaquette v).length = 4 :=
   rfl
+
+/-- Different plaquettes have different sets of links, for every side `L ≥ 2`. -/
+theorem injective_links_squarePlaquette (hL : 2 ≤ L) :
+    Function.Injective fun v : ZMod L × ZMod L ↦ (squarePlaquette v).links := by
+  have : Fact (1 < L) := ⟨hL⟩
+  intro v w h
+  have h1 : (v, false) ∈ (squarePlaquette w).links := (Finset.ext_iff.mp h _).mp (by
+    simp [squarePlaquette, Lattice.Path.links])
+  have h2 : (v, true) ∈ (squarePlaquette w).links := (Finset.ext_iff.mp h _).mp (by
+    simp [squarePlaquette, Lattice.Path.links])
+  obtain ⟨v₁, v₂⟩ := v
+  obtain ⟨w₁, w₂⟩ := w
+  simp only [squarePlaquette, Lattice.Path.links, mem_insert, Prod.mk.injEq] at h1 h2
+  simp only [and_true, and_false, or_false, false_or, Bool.false_eq_true, Bool.true_eq_false,
+    notMem_empty] at h1 h2
+  rcases h1 with h1 | h1
+  · exact Prod.ext h1.1 h1.2
+  · rcases h2 with h2 | h2
+    · exact absurd (h1.1.symm.trans h2.1) (by simp)
+    · exact Prod.ext h2.1 h2.2
+
+/-- Every link of the torus lies on at most two plaquettes. -/
+theorem card_filter_mem_links_squarePlaquette_le [NeZero L] (e : (ZMod L × ZMod L) × Bool) :
+    #{v : ZMod L × ZMod L | e ∈ (squarePlaquette v).links} ≤ 2 := by
+  obtain ⟨⟨x, y⟩, b⟩ := e
+  refine (card_le_card (t := {(x, y), if b then (x - 1, y) else (x, y - 1)})
+    fun v hv ↦ ?_).trans card_le_two
+  have h := (mem_filter.mp hv).2
+  simp only [squarePlaquette, Lattice.Path.links, mem_insert, Prod.mk.injEq] at h
+  obtain ⟨v₁, v₂⟩ := v
+  cases b <;> simp_all [eq_sub_iff_add_eq]
+  all_goals tauto
 
 variable {c : (ZMod L × ZMod L) × Bool → Prop}
 
@@ -110,8 +144,8 @@ theorem vertical_succ (hL : 2 ≤ L) (hc : (squareTorus L).IsBridgeless c)
 theorem natCast_injOn_four (hL : 4 ≤ L) (x : ZMod L) :
     Set.InjOn (fun k : Fin 4 ↦ x + ((k : ℕ) : ZMod L)) Set.univ := by
   intro k _ k' _ h
-  simp only [add_right_inj, ZMod.natCast_eq_natCast_iff', Nat.mod_eq_of_lt (k.2.trans_le hL),
-    Nat.mod_eq_of_lt (k'.2.trans_le hL)] at h
+  simp only [add_right_inj, ZMod.natCast_eq_natCast_iff', Nat.mod_eq_of_lt (k.isLt.trans_le hL),
+    Nat.mod_eq_of_lt (k'.isLt.trans_le hL)] at h
   exact Fin.ext h
 
 /-- **A nonempty bridgeless set of links of the torus has at least four links** for `L ≥ 4`: if

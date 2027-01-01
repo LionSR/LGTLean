@@ -45,7 +45,7 @@ The statements mention no gauge theory; the file moves to QICLean with `ManyBody
 
 * `ManyBody.IsState.of_tendsto` — a pointwise limit of states is a state.
 * `ManyBody.exists_strictMono_forall_exists_tendsto` — **the diagonal sequence**.
-* `ManyBody.norm_vectorState_sub_compress_le` — a vector state and its compression.
+* `ManyBody.norm_vectorFunctional_sub_compress_le` — a vector state and its compression.
 -/
 
 open Filter Topology MeasureTheory

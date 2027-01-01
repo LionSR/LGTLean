@@ -90,7 +90,7 @@ theorem jwStringOn_tensorBasis (S : Finset V) (occ : V → Bool) (l : E → F) :
   | empty => simp [GaugeSystem.jwStringOn_empty, paritySign]
   | insert a S ha ih =>
     rw [Finset.insert_eq, GaugeSystem.jwStringOn_union _ _ (Finset.disjoint_singleton_left.mpr ha),
-      Module.End.mul_apply, ih, map_smul, GaugeSystem.jwStringOn_singleton,
+      mul_apply_eq_comp, ih, map_smul, GaugeSystem.jwStringOn_singleton,
       matterEmb_tensorBasis χ u hc Λ s a _ occ l (occ a) _ (parity_single _ _),
       Function.update_eq_self, smul_smul, paritySign, paritySign,
       Finset.prod_union (Finset.disjoint_singleton_left.mpr ha), Finset.prod_singleton, mul_comm]
@@ -121,7 +121,7 @@ theorem fermionHopping_tensorBasis {x y : V} (hxy : x ≠ y) (p : Λ.Path x y) (
       (paritySign 𝕜 (Finset.univ.filter (· < x)) (hopCfg x y occ) *
         paritySign 𝕜 (Finset.univ.filter (· < y)) occ) •
         (system χ u hc Λ s).hopping p (tensorBasis 𝕜 occ l) := by
-  rw [fermionHopping_eq, Module.End.mul_apply, Module.End.mul_apply]
+  rw [fermionHopping_eq, mul_apply_eq_comp, mul_apply_eq_comp]
   simp only [GaugeSystem.jwString]
   rw [jwStringOn_tensorBasis, map_smul, hopping_tensorBasis _ _ _ _ _ hxy, map_smul, map_smul,
     jwStringOn_tensorBasis, smul_smul, smul_smul, smul_smul]
@@ -172,7 +172,7 @@ theorem exists_mem_closure_apply_tensorBasis_of_signed [Finite V]
       rw [← ha v, Lattice.divergence_zero] at hv
       revert hv
       cases occ v <;> cases occ' v <;> simp
-    rw [this, add_zero, Module.End.one_apply, Pi.one_apply, one_smul]
+    rw [this, add_zero, one_apply_eq_self, Pi.one_apply, one_smul]
   · intro u x p hp hF ih a ha
     obtain ⟨W, hW, ε, hWs⟩ := ih a fun v ↦ by
       rw [Lattice.divergence_sub, p.divergence_flow, ha v]
@@ -180,7 +180,7 @@ theorem exists_mem_closure_apply_tensorBasis_of_signed [Finite V]
     obtain ⟨L, hLS, hL⟩ := hloop x p
     refine ⟨W * L, Submonoid.mul_mem _ hW (Submonoid.subset_closure hLS), ε,
       fun occ occ' l h ↦ ⟨(hWs occ occ' (l + p.flow) h).1, ?_⟩⟩
-    rw [Module.End.mul_apply, hL, (hWs occ occ' _ h).2]
+    rw [mul_apply_eq_comp, hL, (hWs occ occ' _ h).2]
     congr 2
     abel
   · intro u x y p hp hF hx hy ih a ha
@@ -219,7 +219,7 @@ theorem exists_mem_closure_apply_tensorBasis_of_signed [Finite V]
       simp [hopAmp, hox.1, hoy.1]
     refine ⟨?_, ?_⟩
     · rw [mul_mul_mul_comm, (hL occ l).1, hε, one_mul]
-    · rw [Module.End.mul_apply, (hL occ l).2, hamp, mul_one, map_smul, hWo, smul_smul]
+    · rw [mul_apply_eq_comp, (hL occ l).2, hamp, mul_one, map_smul, hWo, smul_smul]
       congr 2
       abel
 

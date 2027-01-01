@@ -1,0 +1,157 @@
+/-
+Copyright (c) 2026 LGTLean contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: LGTLean contributors
+-/
+import LGTLean.Net.Winding.Counting
+import Mathlib.Analysis.InnerProductSpace.Spectrum
+
+/-!
+# Counting actual even excitations of a finite Hamiltonian
+
+Restrict the Hamiltonian to vectors invariant under the global flip.
+The spectral theorem gives the window estimate used for the twisted
+orbit. Only one vector in the window can be the ground state. All
+remaining vectors are counted with multiplicity, including accidental
+degeneracies.
+-/
+
+open Finset
+open scoped InnerProductSpace ComplexConjugate
+
+noncomputable section
+
+namespace LGT.Winding
+
+variable {Ω ι : Type*} [Fintype Ω] [Fintype ι]
+  {ψ : EuclideanSpace ℂ Ω} {U : Ω → Ω} {τ : ι → Ω → Ω}
+  {H : Module.End ℂ (EuclideanSpace ℂ Ω)} {b E u : ℝ}
+
+/-- The symmetric Hamiltonian, its simple ground energy, and the upper
+bound on the energy form after division by the ground state. The coefficient
+b includes the factor one half from summing over both directions of a flip. -/
+structure IsFlipHamiltonian (H : Module.End ℂ (EuclideanSpace ℂ Ω))
+    (ψ : EuclideanSpace ℂ Ω) (U : Ω → Ω) (τ : ι → Ω → Ω) (b E : ℝ) : Prop where
+  symmetric : H.IsSymmetric
+  invariant : ∀ y : EuclideanSpace ℂ Ω, (∀ x, y (U x) = y x) → ∀ x, H y (U x) = H y x
+  even : ∀ x, ψ (U x) = ψ x
+  ground : H ψ = (E : ℂ) • ψ
+  minimum : ∀ (y : EuclideanSpace ℂ Ω) (e : ℝ), y ≠ 0 → H y = (e : ℂ) • y → E ≤ e
+  simple : ∀ y, H y = (E : ℂ) • y → ∃ c : ℂ, y = c • ψ
+  form : ∀ f, (⟪trial ψ f, H (trial ψ f)⟫_ℂ).re - E * ‖trial ψ f‖ ^ 2 ≤ b * flipForm ψ τ f
+
+theorem spectral_expectation {V J : Type*} [NormedAddCommGroup V] [InnerProductSpace ℂ V]
+    [Fintype J] {A : Module.End ℂ V} (hA : A.IsSymmetric) (v : OrthonormalBasis J ℂ V)
+    (e : J → ℝ) (hv : ∀ i, A (v i) = (e i : ℂ) • v i) (x : V) :
+    (⟪x, A x⟫_ℂ).re = ∑ i, e i * ‖⟪v i, x⟫_ℂ‖ ^ 2 := by
+  rw [← v.sum_inner_mul_inner x (A x), Complex.re_sum]
+  refine sum_congr rfl fun i _ ↦ ?_
+  rw [← hA, hv, inner_smul_left, ← inner_conj_symm x (v i)]
+  change (conj ⟪v i, x⟫_ℂ * (conj (e i : ℂ) * ⟪v i, x⟫_ℂ)).re = _
+  rw [Complex.conj_ofReal, mul_left_comm, mul_comm (conj _), Complex.mul_conj,
+    ← Complex.ofReal_mul, Complex.ofReal_re, Complex.normSq_eq_norm_sq]
+
+private theorem spectral_estimate {V J : Type*} [NormedAddCommGroup V] [InnerProductSpace ℂ V]
+    [Fintype J] {A : Module.End ℂ V} (hA : A.IsSymmetric) (v : OrthonormalBasis J ℂ V)
+    (e : J → ℝ) (hv : ∀ i, A (v i) = (e i : ℂ) • v i) (hmin : ∀ i, E ≤ e i)
+    (x : V) (u : ℝ) :
+    u * (‖x‖ ^ 2 - ∑ i ∈ univ.filter (fun i ↦ e i ≤ E + u), ‖⟪v i, x⟫_ℂ‖ ^ 2)
+      ≤ (⟪x, A x⟫_ℂ).re - E * ‖x‖ ^ 2 := by
+  have he := spectral_expectation hA v e hv x
+  rw [he, ← v.sum_sq_norm_inner_right x, sum_filter, ← sum_sub_distrib, mul_sum, mul_sum,
+    ← sum_sub_distrib]
+  refine sum_le_sum fun i _ ↦ ?_
+  split_ifs with h
+  · rw [sub_self, mul_zero]
+    exact sub_nonneg.mpr (mul_le_mul_of_nonneg_right (hmin i) (sq_nonneg _))
+  rw [sub_zero, ← sub_mul]
+  exact mul_le_mul_of_nonneg_right (by linarith) (sq_nonneg _)
+
+namespace IsFlipHamiltonian
+
+variable (A : IsFlipHamiltonian H ψ U τ b E)
+
+include A in
+/-- The window, including the ground level. -/
+theorem exists_window (u : ℝ) :
+    ∃ (m : ℕ) (v : Fin m → EuclideanSpace ℂ Ω) (e : Fin m → ℝ),
+      WindowTest ψ U τ b u v ∧ Orthonormal ℂ v ∧
+      ∀ i, (∀ x, v i (U x) = v i x) ∧ E ≤ e i ∧ e i ≤ E + u ∧
+        H (v i) = (e i : ℂ) • v i := by
+  let V : Submodule ℂ (EuclideanSpace ℂ Ω) :=
+    { carrier := {y | ∀ x, y (U x) = y x}
+      add_mem' := fun {y z} hy hz x ↦ by
+        change ∀ x, y (U x) = y x at hy
+        change ∀ x, z (U x) = z x at hz
+        simp [hy, hz]
+      zero_mem' := by simp
+      smul_mem' := fun c y hy x ↦ by
+        change ∀ x, y (U x) = y x at hy
+        simp [hy] }
+  have hV : ∀ y ∈ V, H y ∈ V := A.invariant
+  have hR := A.symmetric.restrict_invariant hV
+  let n := Module.finrank ℂ V
+  let w : OrthonormalBasis (Fin n) ℂ V := hR.eigenvectorBasis rfl
+  let e : Fin n → ℝ := hR.eigenvalues rfl
+  have he (i) : H (w i) = (e i : ℂ) • (w i : EuclideanSpace ℂ Ω) :=
+    congrArg (fun y : V ↦ (y : EuclideanSpace ℂ Ω)) (hR.apply_eigenvectorBasis rfl i)
+  have ho : Orthonormal ℂ (fun i ↦ (w i : EuclideanSpace ℂ Ω)) := by
+    exact ⟨fun i ↦ w.norm_eq_one i, fun _ _ h ↦ w.orthonormal.2 h⟩
+  have hmin (i) : E ≤ e i := A.minimum _ _ (ho.ne_zero i) (he i)
+  let S := univ.filter fun i ↦ e i ≤ E + u
+  let j : Fin S.card → Fin n := fun i ↦ S.equivFin.symm i
+  have hj : Function.Injective j :=
+    Subtype.val_injective.comp S.equivFin.symm.injective
+  let v (i) := (w (j i) : EuclideanSpace ℂ Ω)
+  refine ⟨S.card, v, e ∘ j, ⟨ho.comp j hj, ?_⟩, ho.comp j hj, fun i ↦
+    ⟨(w (j i)).property, hmin _, (mem_filter.mp (S.equivFin.symm i).property).2, he _⟩⟩
+  intro f hf
+  let x : V := ⟨trial ψ f, fun y ↦ by simp [hf, A.even]⟩
+  refine le_trans ?_ (A.form f)
+  have hs : ∑ i, ‖⟪v i, trial ψ f⟫_ℂ‖ ^ 2 = ∑ i ∈ S, ‖⟪w i, x⟫_ℂ‖ ^ 2 := by
+    rw [← sum_coe_sort S]
+    exact Fintype.sum_equiv S.equivFin.symm
+      (fun i ↦ ‖⟪v i, trial ψ f⟫_ℂ‖ ^ 2) (fun i : S ↦ ‖⟪w i, x⟫_ℂ‖ ^ 2) fun i ↦ rfl
+  rw [hs]
+  exact spectral_estimate hR w e (hR.apply_eigenvectorBasis rfl) hmin x u
+
+
+include A in
+/-- Removing the ground state costs at most one dimension. Every lower
+bound on the size of a test family therefore gives a count in the half-open
+interval of excited energies. -/
+theorem exists_excitations {C : ℝ} (hn : ‖ψ‖ = 1)
+    (hc : ∀ (m : ℕ) (v : Fin m → EuclideanSpace ℂ Ω), WindowTest ψ U τ b u v → C ≤ m) :
+    ∃ (m : ℕ) (v : Fin m → EuclideanSpace ℂ Ω) (e : Fin m → ℝ),
+      C ≤ m + 1 ∧ Orthonormal ℂ v ∧
+      ∀ i, (∀ x, v i (U x) = v i x) ∧ E < e i ∧ e i ≤ E + u ∧
+        H (v i) = (e i : ℂ) • v i := by
+  obtain ⟨m, v, e, W, ho, he⟩ := A.exists_window u
+  let S := univ.filter fun i ↦ E < e i
+  have hcard : (univ.filter fun i ↦ ¬ E < e i).card ≤ 1 := by
+    have hg (i) (hi : ¬ E < e i) : ∃ c : ℂ, c ≠ 0 ∧ v i = c • ψ := by
+      have h := (he i).2.2.2
+      rw [le_antisymm (not_lt.mp hi) (he i).2.1] at h
+      obtain ⟨c, hc⟩ := A.simple _ h
+      exact ⟨c, fun h' ↦ ho.ne_zero i (by simp [hc, h']), hc⟩
+    refine card_le_one.mpr fun i hi j hj ↦ ?_
+    by_contra hij
+    obtain ⟨a, ha, ha'⟩ := hg i (mem_filter.mp hi).2
+    obtain ⟨c, hc', hc''⟩ := hg j (mem_filter.mp hj).2
+    have h : ⟪v i, v j⟫_ℂ = 0 := ho.2 hij
+    rw [ha', hc'', inner_smul_left, inner_smul_right, inner_self_eq_norm_sq_to_K, hn] at h
+    simp [ha, hc'] at h
+  have hs : C ≤ (S.card : ℝ) + 1 := by
+    apply (hc _ _ W).trans
+    have h := card_filter_add_card_filter_not (s := univ) (fun i ↦ E < e i)
+    rw [card_univ, Fintype.card_fin] at h
+    exact_mod_cast show m ≤ S.card + 1 by unfold S; omega
+  let j : Fin S.card → Fin m := fun i ↦ S.equivFin.symm i
+  have hj : Function.Injective j :=
+    Subtype.val_injective.comp S.equivFin.symm.injective
+  exact ⟨S.card, v ∘ j, e ∘ j, hs, ho.comp j hj, fun i ↦
+    ⟨(he (j i)).1, (mem_filter.mp (S.equivFin.symm i).property).2, (he (j i)).2.2⟩⟩
+
+end IsFlipHamiltonian
+
+end LGT.Winding

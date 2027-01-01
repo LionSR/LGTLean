@@ -240,7 +240,7 @@ theorem norm_weight_le {f : X → ℝ} {C : ℝ} (hf : ∀ x, f x ≤ C) {w : K 
     exact mul_le_mul_of_nonneg_left (abs_im_inner_weight_le 𝓗 hf hw _) zero_le_two
   have h := le_exp_mul_of_abs_deriv_le hderiv hbound t
   refine (sq_le_sq₀ (norm_nonneg _) (by positivity)).1 (h.trans_eq ?_)
-  rw [mul_pow, ← Real.exp_nat_mul]
+  rw [mul_pow, ← Real.exp_natCast_mul]
   congr 2
   push_cast
   ring

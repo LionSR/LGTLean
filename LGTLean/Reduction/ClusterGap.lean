@@ -156,8 +156,8 @@ theorem exists_gapped_groundState [Finite Y] (h : IsWeaklyCoupled b A S φ σ z�
   set c : ℝ := ∑ _i : ι, v with hc
   have hc0 : 0 ≤ c := sum_nonneg fun _ _ ↦ h.zero_le
   have hadj : IsAdjoint b (∑ i, A i) (∑ i, A i) := IsAdjoint.sum _ fun i _ ↦ h.isAdjoint i
-  have hB : IsBoundedBy b (∑ i, A i) c :=
-    (IsColumnBounded.sum _ fun i _ ↦ h.isColumnBounded i).isBoundedBy hc0 hadj
+  have hB : IsL2Bounded b (∑ i, A i) c :=
+    (IsColumnBounded.sum _ fun i _ ↦ h.isColumnBounded i).isL2Bounded hc0 hadj
   -- the energy tends to infinity
   have hdlim : Tendsto d cofinite atTop := by
     refine tendsto_atTop.2 fun C ↦ ?_

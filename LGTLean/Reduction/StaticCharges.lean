@@ -6,6 +6,7 @@ Authors: LGTLean contributors
 import LGTLean.Gauge.FluxCut
 import LGTLean.Gauge.FluxTube
 import LGTLean.Gauge.Divergence
+import LGTLean.Gauge.WilsonAdjoint
 import LGTLean.Reduction.ClusterSector
 import LGTLean.Reduction.EnergyDensityGauge
 import LGTLean.Reduction.WilsonColumns
@@ -74,17 +75,6 @@ namespace LGT
 /-! ### Fluxes with two charges -/
 
 namespace Lattice
-
-/-- The reversed path has as many links. -/
-theorem Path.length_reverse {V E : Type*} {Λ : Lattice V E} : ∀ {x y : V} (p : Λ.Path x y),
-    p.reverse.length = p.length
-  | _, _, .nil _ => rfl
-  | _, _, .forward e p => by
-    rw [reverse, length_append, length_reverse p]
-    rfl
-  | _, _, .backward e p => by
-    rw [reverse, length_append, length_reverse p]
-    rfl
 
 variable {V E X : Type*} [Fintype E] [DecidableEq V] [AddCommGroup X] {Λ : Lattice V E}
 
@@ -187,7 +177,7 @@ theorem add_mul_sub_le {V X : Type*} [Finite V] [DecidableEq V] [AddCommGroup X]
   classical
   refine le_trans ?_ (h.add_mul_card_le hd hR hE₀ (q := q) (fun h1 ↦ hx (congrFun h1 x))
     (N := (ϕ y - ϕ x).toNat) (fun l _ hl ↦ ?_) hu)
-  · refine mul_le_mul_of_nonneg_right ?_ (re_basisInner_self_nonneg b u)
+  · refine mul_le_mul_of_nonneg_right ?_ (re_basisInner_self_nonneg (b := b) u)
     gcongr
     · exact h.sub_pos.le
     · exact_mod_cast Int.self_le_toNat _
@@ -256,7 +246,7 @@ theorem elementsIn_wilsonLine [Fintype E]
   · rw [h1.2, h2.2]
     abel
   · have h1 := hU e j i s' s fun h2 ↦ hs (by
-      rw [← isAdjoint_iff_repr.1 (hadj e i j).symm, h2, star_zero])
+      rw [← isAdjoint_iff.1 (hadj e i j).symm, h2, star_zero])
     refine ⟨h1.1.symm, fun v ↦ ?_⟩
     rw [h1.2 v]
     abel
@@ -281,7 +271,7 @@ omit [DecidableEq V] [DecidableEq E] in
 /-- The magnetic terms are symmetric. -/
 theorem isAdjoint_magneticOp (hadj : ∀ e i j, IsAdjoint b (S.Urev e i j) (S.U e j i)) (p : P) :
     IsAdjoint b (S.magneticOp plaq β p) (S.magneticOp plaq β p) := by
-  have h1 := S.isAdjoint_wilsonLoop hadj (plaq p).2
+  have h1 := isAdjoint_wilsonLoop_of_forall_link hadj (plaq p).2
   have h2 := (h1.smul (β p)).add (h1.symm.smul (star (β p)))
   rw [star_star, add_comm (star (β p) • _)] at h2
   exact h2
@@ -326,7 +316,8 @@ theorem commute_magneticOp_indexUnit [DecidableEq Z]
     Commute.sum_left _ _ _ fun i _ ↦
       S.commute_wilsonLine_indexUnit hunit (plaq p).2 he i i z z'
   exact ((h1 z z').smul_left _).add_left
-    ((commute_indexUnit_of_isAdjoint (S.isAdjoint_wilsonLoop hadj (plaq p).2) h1 z z').smul_left _)
+    ((commute_indexUnit_of_isAdjoint (isAdjoint_wilsonLoop_of_forall_link hadj (plaq p).2) h1
+      z z').smul_left _)
 
 omit [DecidableEq V] [DecidableEq E] in
 /-- **The columns of a magnetic term** have sums of absolute values at most `2 |β_p| (r c)^k`. -/
@@ -342,7 +333,8 @@ theorem isColumnBounded_magneticOp {c : ℝ} (hc : 1 ≤ Fintype.card n * c)
     linarith
   have key : ∀ {x : V} (q : Λ.Path x x), 0 < q.length → q.length ≤ k → ∀ z : ℂ, ‖z‖ ≤ β₀ →
       IsColumnBounded b (z • S.wilsonLoop q) ((Fintype.card n * c) ^ k * β₀) :=
-    fun q h0 hk z hz ↦ ((isColumnBounded_wilsonLoop hc0 hU hUrev q h0).smul z).mono (by
+    fun q h0 hk z hz ↦
+      ((isColumnBounded_wilsonLoop_of_forall_link hc0 hU hUrev q h0).smul z).mono (by
       rw [mul_comm]
       exact mul_le_mul (pow_le_pow_right₀ hc hk) hz (norm_nonneg _) (by positivity))
   refine ((key _ hp hpk _ hβ).add (key _ (by rwa [Lattice.Path.length_reverse])

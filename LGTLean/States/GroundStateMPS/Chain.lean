@@ -176,7 +176,7 @@ theorem norm_linkTerm_le (l : Fin L) (K : Matrix (A × B × A) (A × B × A) ℂ
       · exact h1.2 l' hl
   have hK : linkTerm l K = (K ⊗ₖ (1 : Matrix _ _ ℂ)).submatrix φ φ := by
     ext i j
-    rw [submatrix_apply, kronecker_apply, one_apply, linkTerm, of_apply]
+    rw [submatrix_apply, kronecker_apply, Matrix.one_apply, linkTerm, of_apply]
     by_cases h : AgreeOff l i j
     · rw [ite_eq_left h, ite_eq_left ((hagree i j).2 h), mul_one]
     · rw [ite_eq_right h, ite_eq_right fun h' ↦ h ((hagree i j).1 h'), mul_zero]
@@ -244,8 +244,8 @@ theorem bondTerm_apply (l : Fin L) (K : Matrix (A × B × A) (A × B × A) ℂ)
     bondTerm σ l K c c' = if (∀ w, w ≠ l.castSucc → w ≠ l.succ → c w = c' w) ∧
         (σ (c l.succ)).2 = (σ (c' l.succ)).2 then
       K (linkVars l (chainCode σ L c).1) (linkVars l (chainCode σ L c').1) else 0 := by
-  rw [bondTerm, submatrix_apply, kronecker_apply, one_apply, linkTerm, of_apply, mul_ite, mul_one,
-    mul_zero, ← ite_and]
+  rw [bondTerm, submatrix_apply, kronecker_apply, Matrix.one_apply, linkTerm, of_apply, mul_ite,
+    mul_one, mul_zero, ← ite_and]
   exact if_congr (and_comm.trans (agreeOff_iff σ l c c')) rfl rfl
 
 omit [Fintype A] [Fintype B] in

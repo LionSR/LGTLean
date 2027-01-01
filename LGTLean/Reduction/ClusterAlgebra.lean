@@ -364,7 +364,7 @@ instance : NormedAlgebra ℂ (ClusterAlgebra E B) :=
       rw [norm_def, norm_def, mul_sum]
       exact (sum_congr rfl fun l _ ↦ norm_mul _ _).le }
 
-instance : CompleteSpace (ClusterAlgebra E B) := FiniteDimensional.complete ℂ _
+instance : CompleteSpace (ClusterAlgebra E B) := FiniteDimensional.completeSpace ℂ _
 
 theorem continuous_apply' (l : E → B) : Continuous fun f : ClusterAlgebra E B ↦ f l :=
   LinearMap.continuous_of_finiteDimensional (𝕜 := ℂ) (F' := ℂ) (E := ClusterAlgebra E B)

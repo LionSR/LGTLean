@@ -53,12 +53,12 @@ variable {X K M : Type*} [AddCommGroup M] [Module ℂ M] {b : Module.Basis X ℂ
 
 /-- **An operator of charge `l` shifts the coordinate by `l`.** -/
 theorem isShift_extend {N A : Module.End ℂ M} {m : X → ℤ} (hN : ∀ x, N (b x) = (m x : ℂ) • b x)
-    {l : ℤ} (hA : HasCharge N (l : ℂ) A) {β : ℝ} (hβ : IsBoundedBy b A β) :
-    IsShift m l (extend b A) := by
+    {l : ℤ} (hA : HasCharge N (l : ℂ) A) {β : ℝ} (hβ : IsL2Bounded b A β) :
+    IsShift m l (extendL2 b A) := by
   classical
   intro g C hg ψ
-  have h : ∀ x, extend b A (mulOp (fun x ↦ g (m x)) C (fun _ ↦ hg _) (toL2 b (b x))) =
-      mulOp (fun x ↦ g (m x - l)) C (fun _ ↦ hg _) (extend b A (toL2 b (b x))) := fun x ↦ by
+  have h : ∀ x, extendL2 b A (mulOp (fun x ↦ g (m x)) C (fun _ ↦ hg _) (toL2 b (b x))) =
+      mulOp (fun x ↦ g (m x - l)) C (fun _ ↦ hg _) (extendL2 b A (toL2 b (b x))) := fun x ↦ by
     have h1 : mulOp (fun x ↦ g (m x)) C (fun _ ↦ hg _) (toL2 b (b x)) =
         (g (m x) : ℂ) • toL2 b (b x) := by
       refine lp.ext <| funext fun x' ↦ ?_
@@ -67,7 +67,7 @@ theorem isShift_extend {N A : Module.End ℂ M} {m : X → ℤ} (hN : ∀ x, N (
       split_ifs with hx
       · rw [hx]
       · simp
-    rw [h1, map_smul, extend_toL2 hβ]
+    rw [h1, map_smul, extendL2_toL2 hβ]
     refine lp.ext <| funext fun x' ↦ ?_
     rw [mulOp_apply, lp.coeFn_smul, Pi.smul_apply, toL2_apply, smul_eq_mul]
     by_cases h0 : b.repr (A (b x)) x' = 0
@@ -77,60 +77,60 @@ theorem isShift_extend {N A : Module.End ℂ M} {m : X → ℤ} (hN : ∀ x, N (
       have h3 : m x' = m x + l := by exact_mod_cast mul_right_cancel₀ h0 h2
       rw [h3, add_sub_cancel_right]
   refine (denseRange_toL2 b).induction_on
-    (p := fun ψ ↦ extend b A (mulOp (fun x ↦ g (m x)) C (fun _ ↦ hg _) ψ) =
-      mulOp (fun x ↦ g (m x - l)) C (fun _ ↦ hg _) (extend b A ψ)) ψ
+    (p := fun ψ ↦ extendL2 b A (mulOp (fun x ↦ g (m x)) C (fun _ ↦ hg _) ψ) =
+      mulOp (fun x ↦ g (m x - l)) C (fun _ ↦ hg _) (extendL2 b A ψ)) ψ
     (isClosed_eq (by fun_prop) (by fun_prop)) fun y ↦ ?_
-  have := b.ext (f₁ := ((extend b A).toLinearMap ∘ₗ
+  have := b.ext (f₁ := ((extendL2 b A).toLinearMap ∘ₗ
       (mulOp (fun x ↦ g (m x)) C fun _ ↦ hg _).toLinearMap) ∘ₗ toL2 b)
     (f₂ := ((mulOp (fun x ↦ g (m x - l)) C fun _ ↦ hg _).toLinearMap ∘ₗ
-      (extend b A).toLinearMap) ∘ₗ toL2 b) h
+      (extendL2 b A).toLinearMap) ∘ₗ toL2 b) h
   exact LinearMap.congr_fun this y
 
 /-- **The action of a diagonal operator plus a bounded symmetric operator** on square-summable
 functions. -/
 theorem actL2_eq_of_isAdjoint {H T : Module.End ℂ M} {d : X → ℝ} {v : ℝ} (hv : 0 ≤ v)
-    (hT : IsBoundedBy b T v) (hadj : IsAdjoint b T T)
+    (hT : IsL2Bounded b T v) (hadj : IsAdjoint b T T)
     (hH : ∀ x, H (b x) = (d x : ℂ) • b x + T (b x)) (ψ : ℓ²(X, ℂ)) (x : X) :
-    actL2 b H ψ x = d x * ψ x + extend b T ψ x := by
+    actL2 b H ψ x = d x * ψ x + extendL2 b T ψ x := by
   rw [actL2, hH, map_add, map_smul, inner_add_left, inner_smul_left, inner_toL2_basis,
-    Complex.conj_ofReal, ← extend_toL2 hT, ← adjoint_extend hv hT hadj,
-    ContinuousLinearMap.adjoint_inner_left, inner_toL2_basis, adjoint_extend hv hT hadj]
+    Complex.conj_ofReal, ← extendL2_toL2 hT, ← adjoint_extendL2 hv hT hadj,
+    ContinuousLinearMap.adjoint_inner_left, inner_toL2_basis, adjoint_extendL2 hv hT hadj]
 
-theorem isSelfAdjoint_extend {T : Module.End ℂ M} {v : ℝ} (hv : 0 ≤ v) (hT : IsBoundedBy b T v)
-    (hadj : IsAdjoint b T T) : IsSelfAdjoint (extend b T) :=
-  adjoint_extend hv hT hadj
+theorem isSelfAdjoint_extend {T : Module.End ℂ M} {v : ℝ} (hv : 0 ≤ v) (hT : IsL2Bounded b T v)
+    (hadj : IsAdjoint b T T) : IsSelfAdjoint (extendL2 b T) :=
+  adjoint_extendL2 hv hT hadj
 
 variable [Fintype K]
 
 variable (b) in
 /-- **The bounded part** `Σ_k (A_k + A_k†)` of the Hamiltonian, on `ℓ²(X)`. -/
 def boundedPart (A : K → Module.End ℂ M) : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ) :=
-  ∑ k, (extend b (A k) + ContinuousLinearMap.adjoint (extend b (A k)))
+  ∑ k, (extendL2 b (A k) + ContinuousLinearMap.adjoint (extendL2 b (A k)))
 
 theorem isSelfAdjoint_boundedPart (A : K → Module.End ℂ M) : IsSelfAdjoint (boundedPart b A) :=
   isSelfAdjoint_sum_add_adjoint _
 
 theorem norm_boundedPart_le {A : K → Module.End ℂ M} {β : K → ℝ} (h0 : ∀ k, 0 ≤ β k)
-    (hβ : ∀ k, IsBoundedBy b (A k) (β k)) : ‖boundedPart b A‖ ≤ 2 * ∑ k, β k := by
+    (hβ : ∀ k, IsL2Bounded b (A k) (β k)) : ‖boundedPart b A‖ ≤ 2 * ∑ k, β k := by
   rw [boundedPart, Finset.mul_sum]
   refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun k _ ↦ (norm_add_le _ _).trans ?_)
   rw [LinearIsometryEquiv.norm_map]
-  linarith [norm_extend_le (h0 k) (hβ k)]
+  linarith [norm_extendL2_le (h0 k) (hβ k)]
 
 variable {H : Module.End ℂ M} {d : X → ℝ} {A A' : K → Module.End ℂ M} {β : K → ℝ}
 
 /-- The bounded part on states of finite support. -/
-theorem boundedPart_toL2 (h0 : ∀ k, 0 ≤ β k) (hβ : ∀ k, IsBoundedBy b (A k) (β k))
+theorem boundedPart_toL2 (h0 : ∀ k, 0 ≤ β k) (hβ : ∀ k, IsL2Bounded b (A k) (β k))
     (hadj : ∀ k, IsAdjoint b (A k) (A' k)) (y : M) :
     boundedPart b A (toL2 b y) = toL2 b (∑ k, (A k y + A' k y)) := by
   rw [boundedPart, sum_apply, map_sum]
   refine Finset.sum_congr rfl fun k _ ↦ ?_
-  rw [add_apply, adjoint_extend (h0 k) (hβ k) (hadj k), extend_toL2 (hβ k),
-    extend_toL2 ((hβ k).adjoint (h0 k) (hadj k)), map_add]
+  rw [add_apply, adjoint_extendL2 (h0 k) (hβ k) (hadj k), extendL2_toL2 (hβ k),
+    extendL2_toL2 ((hβ k).adjoint (h0 k) (hadj k)), map_add]
 
 /-- **The action of the Hamiltonian on square-summable functions** is the diagonal term plus the
 bounded part. -/
-theorem actL2_eq (h0 : ∀ k, 0 ≤ β k) (hβ : ∀ k, IsBoundedBy b (A k) (β k))
+theorem actL2_eq (h0 : ∀ k, 0 ≤ β k) (hβ : ∀ k, IsL2Bounded b (A k) (β k))
     (hadj : ∀ k, IsAdjoint b (A k) (A' k))
     (hH : ∀ x, H (b x) = (d x : ℂ) • b x + ∑ k, (A k (b x) + A' k (b x))) (ψ : ℓ²(X, ℂ)) (x : X) :
     actL2 b H ψ x = d x * ψ x + boundedPart b A ψ x := by
@@ -142,7 +142,7 @@ theorem actL2_eq (h0 : ∀ k, 0 ≤ β k) (hβ : ∀ k, IsBoundedBy b (A k) (β 
   exact (h (toL2 b (b x)) ψ).trans (inner_toL2_basis b x _)
 
 /-- The energy of a state of finite support. -/
-theorem re_basisInner_eq (h0 : ∀ k, 0 ≤ β k) (hβ : ∀ k, IsBoundedBy b (A k) (β k))
+theorem re_basisInner_eq (h0 : ∀ k, 0 ≤ β k) (hβ : ∀ k, IsL2Bounded b (A k) (β k))
     (hadj : ∀ k, IsAdjoint b (A k) (A' k))
     (hH : ∀ x, H (b x) = (d x : ℂ) • b x + ∑ k, (A k (b x) + A' k (b x)))
     {S : Finset X} {y : M} (hy : ∀ x ∉ S, b.repr y x = 0) :
@@ -180,7 +180,7 @@ let `v` bound the sum of the `β_k` with `l_k ≠ 0`. If a state of finite suppo
 `σ = ±1`, has energy at least `E₀ + (a/2) Λ₀²`, then for every low-energy window of width
 `ω ≤ a Λ₀² / 4` above `E₀` and every `ψ` in it,
 `Σ_{|m| ≥ 2Λ₀} |ψ|² ≤ 8 exp(-4 Λ₀ arsinh(√(a/v) Λ₀ / 8)) ‖ψ‖²`. -/
-theorem tsum_abs_tail_le_of_hasCharge (h0 : ∀ k, 0 ≤ β k) (hβ : ∀ k, IsBoundedBy b (A k) (β k))
+theorem tsum_abs_tail_le_of_hasCharge (h0 : ∀ k, 0 ≤ β k) (hβ : ∀ k, IsL2Bounded b (A k) (β k))
     (hadj : ∀ k, IsAdjoint b (A k) (A' k))
     (hH : ∀ x, H (b x) = (d x : ℂ) • b x + ∑ k, (A k (b x) + A' k (b x)))
     {N : Module.End ℂ M} {m : X → ℤ} (hN : ∀ x, N (b x) = (m x : ℂ) • b x) {l : K → ℤ}
@@ -201,12 +201,13 @@ theorem tsum_abs_tail_le_of_hasCharge (h0 : ∀ k, 0 ≤ β k) (hβ : ∀ k, IsB
     rfl
   have hAσ : ∀ k, HasCharge ((σ : ℂ) • N) ((σ * l k : ℤ) : ℂ) (A k) := fun k ↦ by
     have := hA k
-    rw [HasCharge] at this ⊢
+    rw [HasCharge.iff_mul_eq] at this ⊢
     rw [smul_mul_assoc, this, mul_smul_comm, smul_add, smul_smul]
     push_cast
     rfl
   have hcosh := Real.one_le_cosh (tailRate a v Λ₀)
-  refine tsum_tail_le_of_shift (δ := a * Λ₀ ^ 2 / 2) (d := d) (fun k ↦ norm_extend_le (h0 k) (hβ k))
+  refine tsum_tail_le_of_shift (δ := a * Λ₀ ^ 2 / 2) (d := d)
+    (fun k ↦ norm_extendL2_le (h0 k) (hβ k))
     (m := fun x ↦ σ * m x) (l := fun k ↦ σ * l k)
     (fun k ↦ isShift_extend hNσ (hAσ k) (hβ k)) (E₀ := E₀) (ω := ω) ?_ ?_
     (tailRate_nonneg a v Λ₀) ?_ ?_ Λ₀ hψ

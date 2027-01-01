@@ -3,6 +3,7 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
+import LGTLean.Models.FluxMatter.Leakage
 import LGTLean.Models.FluxMatter.FermionicInvariantOperators
 import LGTLean.Models.PureFlux.Defs
 import LGTLean.Reduction.FluxTailDynamics
@@ -64,10 +65,6 @@ variable {V E : Type*} [DecidableEq V] [DecidableEq E]
 
 /-! ### The hopping permutation -/
 
-/-- The occupation number of a vertex as an integer. -/
-def occNum (occ : V → Bool) (v : V) : ℤ :=
-  if occ v then 1 else 0
-
 /-- The occupations with the two vertices `x`, `y` exchanged. -/
 def swapOcc (x y : V) (occ : V → Bool) : V → Bool :=
   occ ∘ Equiv.swap x y
@@ -121,23 +118,10 @@ theorem hopCfg_eq_swapOcc {x y : V} (hxy : x ≠ y) {occ : V → Bool} (hy : occ
 variable [Fintype V] [LinearOrder V] [Fintype E] (Λ : Lattice V E) {P : Type*} [Fintype P]
   (plaq : P → Σ x : V, Λ.Path x x) (g : ℝ) (m : V → ℝ) (t : E → ℂ)
 
-/-- The sign of a hop from `y` to `x`: the Jordan–Wigner strings of the two ends. -/
-def hopSign (x y : V) (occ : V → Bool) : ℂ :=
-  paritySign ℂ (Finset.univ.filter (· < x)) (hopCfg x y occ) *
-    paritySign ℂ (Finset.univ.filter (· < y)) occ
-
-omit [DecidableEq V] [DecidableEq E] [Fintype V] [LinearOrder V] [Fintype E] in
-theorem norm_paritySign (S : Finset V) (occ : V → Bool) : ‖paritySign ℂ S occ‖ = 1 := by
-  rw [paritySign, norm_prod]
-  refine Finset.prod_eq_one fun v _ ↦ ?_
-  split_ifs <;> simp
-
 omit [DecidableEq V] [DecidableEq E] [Fintype V] [LinearOrder V] [Fintype E] in
 theorem conj_paritySign (S : Finset V) (occ : V → Bool) :
-    conj (paritySign ℂ S occ) = paritySign ℂ S occ := by
-  rw [paritySign, map_prod]
-  refine Finset.prod_congr rfl fun v _ ↦ ?_
-  split_ifs <;> simp
+    conj (paritySign ℂ S occ) = paritySign ℂ S occ :=
+  star_paritySign S occ
 
 /-- **`U(1)` gauge theory with fermions in the basis of occupations and fluxes.** -/
 def hopData : HopData ((V → Bool) × (E → ℤ)) (P ⊕ E) where
@@ -189,7 +173,7 @@ theorem repr_apply_of_monomial {X M : Type*} [AddCommGroup M] [Module ℂ M]
   have hL : (Finsupp.lapply x ∘ₗ b.repr.toLinearMap) ∘ₗ A =
       a (ρ.symm x) • (Finsupp.lapply (ρ.symm x) ∘ₗ b.repr.toLinearMap) := by
     refine b.ext fun c ↦ ?_
-    simp only [LinearMap.comp_apply, LinearMap.smul_apply, LinearEquiv.coe_coe, h, map_smul,
+    simp only [LinearMap.comp_apply, LinearMap.smul_apply, LinearEquiv.coe_toLinearMap, h, map_smul,
       b.repr_self, Finsupp.lapply_apply, Finsupp.single_apply, smul_eq_mul]
     by_cases hx : ρ c = x
     · simp [← hx]

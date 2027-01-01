@@ -7,6 +7,7 @@ import LGTLean.Gauge.Contraction
 import LGTLean.Net.MatrixElements
 import LGTLean.Reduction.ClusterInvariance
 import LGTLean.Reduction.BlockOperators
+import LGTLean.Reduction.Digital.DressedHop
 import LGTLean.Reduction.DressedEnergy
 import LGTLean.Reduction.FermionAverage
 
@@ -69,7 +70,7 @@ multiplies the eigenvalue by `c`. -/
 theorem elementsIn_of_diagonal {q : X → ℂ} (hQ : ∀ x, Q (b x) = q x • b x) {c : ℂ}
     (h : Q * A = c • (A * Q)) : ElementsIn b (fun x x' ↦ q x = c * q x') A := fun x x' hx ↦ by
   have h1 := congrArg (fun y ↦ b.repr y x) (LinearMap.congr_fun h (b x'))
-  simp only [Module.End.mul_apply, LinearMap.smul_apply, hQ, map_smul, Finsupp.smul_apply,
+  simp only [mul_apply_eq_comp, LinearMap.smul_apply, hQ, map_smul, Finsupp.smul_apply,
     smul_eq_mul, repr_of_diagonal hQ] at h1
   rw [← mul_assoc] at h1
   exact mul_right_cancel₀ hx h1
@@ -78,7 +79,7 @@ theorem elementsIn_of_diagonal {q : X → ℂ} (hQ : ∀ x, Q (b x) = q x • b 
 theorem _root_.ManyBody.ElementsIn.mem_of_repr_ne_zero {r : X → X → Prop} (hA : ElementsIn b r A)
     {T T' : Set X} (hT : ∀ x x', r x x' → x' ∈ T → x ∈ T') {Ψ : M}
     (hΨ : ∀ x, b.repr Ψ x ≠ 0 → x ∈ T) {x : X} (hx : b.repr (A Ψ) x ≠ 0) : x ∈ T' := by
-  rw [repr_apply_eq_sum] at hx
+  rw [repr_apply_eq_sum, Finsupp.sum] at hx
   obtain ⟨x', -, h⟩ := exists_ne_zero_of_sum_ne_zero hx
   exact hT x x' (hA x x' (right_ne_zero_of_mul h)) (hΨ x' (left_ne_zero_of_mul h))
 
@@ -244,6 +245,54 @@ theorem carSum_hopTerm_of_notMem (t : E → ℂ) {e : E} {x : V} (h1 : Λ.src e 
     fun a ↦ ((S.commute_fermionHopping_jwCreation hJ hc h2 _ a).smul_left _).add_left
       ((S.commute_fermionHopping_jwCreation hJ hc h1 _ a).smul_left _)
 
+/-- `[N_v, ψ†_{x a}] = δ_{vx} ψ†_{x a}`. -/
+private theorem number_mul_jwCreation_sub (v x : V) (a : n) :
+    S.matterEmb v (S.matter v).number * S.jwCreation τ x a -
+        S.jwCreation τ x a * S.matterEmb v (S.matter v).number =
+      if v = x then S.jwCreation τ x a else 0 := by
+  have h1 : ∀ b, S.jwCreation τ v b * S.jwAnnihilation τ v b * S.jwCreation τ x a -
+      S.jwCreation τ x a * (S.jwCreation τ v b * S.jwAnnihilation τ v b) =
+        if v = x ∧ b = a then S.jwCreation τ v b else 0 := fun b ↦ by
+    calc _ = S.jwCreation τ v b * (S.jwAnnihilation τ v b * S.jwCreation τ x a +
+            S.jwCreation τ x a * S.jwAnnihilation τ v b) -
+          (S.jwCreation τ x a * S.jwCreation τ v b + S.jwCreation τ v b * S.jwCreation τ x a) *
+            S.jwAnnihilation τ v b := by noncomm_ring
+      _ = _ := by
+          rw [S.jwAnnihilation_jwCreation hJ hc, S.jwCreation_anticomm hJ hc, zero_mul, sub_zero,
+            mul_ite, mul_one, mul_zero]
+  rw [matterEmb_number_eq_dressedHop hJ, dressedHop, one_mulVec, dotProduct, sum_mul, mul_sum,
+    ← sum_sub_distrib]
+  simp only [h1]
+  by_cases h : v = x
+  · subst h
+    simp
+  · simp [h]
+
+/-- `[N_v, ψ_{x a}] = -δ_{vx} ψ_{x a}`. -/
+private theorem number_mul_jwAnnihilation_sub (v x : V) (a : n) :
+    S.matterEmb v (S.matter v).number * S.jwAnnihilation τ x a -
+        S.jwAnnihilation τ x a * S.matterEmb v (S.matter v).number =
+      if v = x then -S.jwAnnihilation τ x a else 0 := by
+  have h1 : ∀ b, S.jwCreation τ v b * S.jwAnnihilation τ v b * S.jwAnnihilation τ x a -
+      S.jwAnnihilation τ x a * (S.jwCreation τ v b * S.jwAnnihilation τ v b) =
+        if x = v ∧ a = b then -S.jwAnnihilation τ v b else 0 := fun b ↦ by
+    calc _ = S.jwCreation τ v b * (S.jwAnnihilation τ v b * S.jwAnnihilation τ x a +
+            S.jwAnnihilation τ x a * S.jwAnnihilation τ v b) -
+          (S.jwAnnihilation τ x a * S.jwCreation τ v b +
+            S.jwCreation τ v b * S.jwAnnihilation τ x a) * S.jwAnnihilation τ v b := by
+          noncomm_ring
+      _ = _ := by
+          rw [S.jwAnnihilation_jwCreation hJ hc, S.jwAnnihilation_anticomm hJ hc, mul_zero,
+            zero_sub, ite_mul, one_mul, zero_mul]
+          split_ifs <;> simp
+  rw [matterEmb_number_eq_dressedHop hJ, dressedHop, one_mulVec, dotProduct, sum_mul, mul_sum,
+    ← sum_sub_distrib]
+  simp only [h1]
+  by_cases h : v = x
+  · subst h
+    simp
+  · simp [h, Ne.symm h]
+
 /-- The sum over the modes at a vertex for the number of fermions at a vertex. -/
 theorem carSum_matterNumber (v x : V) :
     carSum (S.jwAnnihilation τ x) (S.jwCreation τ x) (S.matterEmb v (S.matter v).number) =
@@ -254,12 +303,12 @@ theorem carSum_matterNumber (v x : V) :
   · subst h
     rw [ite_eq_left rfl]
     exact carSum_number (S.isCARFamily hJ hc v)
-      (fun a ↦ by simpa using S.number_mul_jwCreation_sub τ hJ hc v v a)
-      fun a ↦ by simpa using S.number_mul_jwAnnihilation_sub τ hJ hc v v a
+      (fun a ↦ by simpa using S.number_mul_jwCreation_sub hJ hc v v a)
+      fun a ↦ by simpa using S.number_mul_jwAnnihilation_sub hJ hc v v a
   · rw [ite_eq_right h, add_zero]
     exact carSum_of_commute (S.isCARFamily hJ hc x)
-      (fun a ↦ sub_eq_zero.1 (by simpa [h] using S.number_mul_jwAnnihilation_sub τ hJ hc v x a))
-      fun a ↦ sub_eq_zero.1 (by simpa [h] using S.number_mul_jwCreation_sub τ hJ hc v x a)
+      (fun a ↦ sub_eq_zero.1 (by simpa [h] using S.number_mul_jwAnnihilation_sub hJ hc v x a))
+      fun a ↦ sub_eq_zero.1 (by simpa [h] using S.number_mul_jwCreation_sub hJ hc v x a)
 
 variable [Fintype E]
 
@@ -296,22 +345,23 @@ omit [Fintype E]
 
 /-! ### The energies -/
 
-variable (hτ : ∀ v, IsAdjoint b (S.matterEmb v (τ v)) (S.matterEmb v (τ v)))
-  (hψ : ∀ v a, IsAdjoint b (S.creation v a) (S.annihilation v a))
+omit hJ hc
 
-include hτ hψ
+variable {S} (hu : S.IsUnitary τ b)
+
+include hu
 
 /-- The norms of the `2 N` states `ψ†_{x,a} Ψ`, `ψ_{x,a} Ψ` add up to `N ‖Ψ‖²`. -/
 theorem sum_norm_sq_eq (x : V) (Ψ : M) :
     ∑ a, ((basisInner b (S.jwCreation τ x a Ψ) (S.jwCreation τ x a Ψ)).re +
         (basisInner b (S.jwAnnihilation τ x a Ψ) (S.jwAnnihilation τ x a Ψ)).re) =
       Fintype.card n * (basisInner b Ψ Ψ).re :=
-  sum_re_basisInner_self (S.isAdjoint_jwCreation hτ hψ x) (S.isCARFamily hJ hc x).sum_mul_add_mul Ψ
+  sum_re_basisInner_self (fun a ↦ (hu.isAdjoint_jwAnnihilation x a).symm)
+    (S.isCARFamily hu.string hu.car x).sum_mul_add_mul Ψ
 
-variable (hadj : ∀ e i j, IsAdjoint b (S.Urev e i j) (S.U e j i))
-  (hinv : ∀ e, (S.link e).IsInvertible) (hS : S.LinkEntriesCommute)
+variable (hS : S.LinkEntriesCommute)
 
-include hadj hinv hS
+include hS
 
 /-- **A hopping term is bounded by `N |t|`**, in the form of its mean values: `N` is the number of
 colours, the link variables are unitary and their entries commute. -/
@@ -319,17 +369,17 @@ theorem two_mul_norm_basisInner_fermionHopping_le {x y : V} (hxy : x ≠ y) (p :
     2 * ‖basisInner b Ψ (S.fermionHopping τ p Ψ)‖ ≤ Fintype.card n * (basisInner b Ψ Ψ).re := by
   have hW : ∀ i j a b, Commute (S.wilsonLine p i j) (S.wilsonLine p.reverse a b) := fun i j a b ↦
     hS.commute_wilsonLine p p.reverse i j a b
-  refine two_mul_norm_basisInner_hop_le (S.isAdjoint_jwCreation hτ hψ x)
-    (S.isCARFamily hJ hc x).sum_mul_add_mul (A := S.wilsonLine p *ᵥ S.jwAnnihilation τ y)
+  refine two_mul_norm_basisInner_hop_le (fun a ↦ (hu.isAdjoint_jwAnnihilation x a).symm)
+    (S.isCARFamily hu.string hu.car x).sum_mul_add_mul (A := S.wilsonLine p *ᵥ S.jwAnnihilation τ y)
     (A' := S.jwCreation τ y ᵥ* S.wilsonLine p.reverse) (fun a ↦ ?_) ?_ (fun a ↦ ?_) Ψ
-  · exact IsAdjoint.sum _ fun c _ ↦ (S.isAdjoint_jwCreation hτ hψ y c).mul
-      (by simpa using (S.isAdjoint_wilsonLine hadj p a c).symm)
+  · exact IsAdjoint.sum _ fun c _ ↦ (hu.isAdjoint_jwAnnihilation y c).symm.mul
+      (by simpa using (hu.isAdjoint_wilsonLine p a c).symm)
   · have h1 : ∑ a, (S.jwCreation τ y ᵥ* S.wilsonLine p.reverse) a *
         (S.wilsonLine p *ᵥ S.jwAnnihilation τ y) a =
           ∑ a, S.jwCreation τ y a * S.jwAnnihilation τ y a := by
       change (S.jwCreation τ y ᵥ* S.wilsonLine p.reverse) ⬝ᵥ
         (S.wilsonLine p *ᵥ S.jwAnnihilation τ y) = _
-      rw [dotProduct_mulVec, vecMul_vecMul, S.wilsonLine_reverse_mul hinv, vecMul_one]
+      rw [dotProduct_mulVec, vecMul_vecMul, S.wilsonLine_reverse_mul hu.link_invertible, vecMul_one]
       rfl
     have h2 : ∑ a, (S.wilsonLine p *ᵥ S.jwAnnihilation τ y) a *
         (S.jwCreation τ y ᵥ* S.wilsonLine p.reverse) a =
@@ -346,20 +396,20 @@ theorem two_mul_norm_basisInner_fermionHopping_le {x y : V} (hxy : x ≠ y) (p :
       rw [sum_comm]
       refine sum_congr rfl fun i _ ↦ ?_
       rw [sum_comm]
-      simp only [← sum_mul, ← mul_apply, S.wilsonLine_reverse_mul hinv, one_apply, ite_mul, one_mul,
-        zero_mul, sum_ite_eq', mem_univ, ite_true]
+      simp only [← sum_mul, ← Matrix.mul_apply, S.wilsonLine_reverse_mul hu.link_invertible,
+        Matrix.one_apply, ite_mul, one_mul, zero_mul, sum_ite_eq', mem_univ, ite_true]
     rw [sum_add_distrib, h1, h2, ← sum_add_distrib]
-    exact (S.isCARFamily hJ hc y).sum_mul_add_mul
+    exact (S.isCARFamily hu.string hu.car y).sum_mul_add_mul
   · rw [mulVec_mul (fun i j ↦ S.commute_wilsonLine_jwCreation τ p i j x a)
-      (fun c ↦ S.jwAnnihilation_mul_jwCreation_of_ne hJ hc hxy.symm c a) a, neg_neg]
+      (fun c ↦ S.jwAnnihilation_mul_jwCreation_of_ne hu.string hu.car hxy.symm c a) a, neg_neg]
 
 /-- **The bound of the hopping term of a link.** -/
 theorem abs_re_basisInner_hopTerm_le (t : E → ℂ) {e : E} (he : Λ.src e ≠ Λ.dst e) (Ψ : M) :
     |(basisInner b Ψ (S.hopTerm τ t e Ψ)).re| ≤
       Fintype.card n * ‖t e‖ * (basisInner b Ψ Ψ).re := by
-  have h1 := S.isAdjoint_fermionHopping hτ hψ hadj
+  have h1 := hu.isAdjoint_fermionHopping
     (.forward e (.nil (Λ.dst e)) : Λ.Path (Λ.src e) (Λ.dst e))
-  have h2 := S.two_mul_norm_basisInner_fermionHopping_le hJ hc hτ hψ hadj hinv hS he
+  have h2 := two_mul_norm_basisInner_fermionHopping_le hu hS he
     (.forward e (.nil (Λ.dst e)) : Λ.Path (Λ.src e) (Λ.dst e)) Ψ
   set z := basisInner b Ψ (S.fermionHopping τ
     (.forward e (.nil (Λ.dst e)) : Λ.Path (Λ.src e) (Λ.dst e)) Ψ) with hz
@@ -387,18 +437,19 @@ theorem sum_energy_le [Fintype E] {H₀ : Module.End ℂ M} (m : V → ℝ) (t :
           (S.fermionHamiltonian τ H₀ m t (S.jwAnnihilation τ x a Ψ))).re) ≤
       Fintype.card n * ((basisInner b Ψ (S.fermionHamiltonian τ H₀ m t Ψ)).re +
         screeningCost Λ m t x * (basisInner b Ψ Ψ).re) := by
-  rw [screeningCost, ← re_basisInner_carSum (S.isAdjoint_jwCreation hτ hψ x),
-    S.carSum_fermionHamiltonian hJ hc m t h1 h2 hloop, LinearMap.sub_apply, LinearMap.add_apply,
-    map_sub, map_add, Complex.sub_re, Complex.add_re, LinearMap.smul_apply, map_nsmul,
-    Complex.re_nsmul, nsmul_eq_mul, LinearMap.smul_apply, map_smul, smul_eq_mul,
+  rw [screeningCost, ← re_basisInner_carSum (fun a ↦ (hu.isAdjoint_jwAnnihilation x a).symm),
+    S.carSum_fermionHamiltonian hu.string hu.car m t h1 h2 hloop, LinearMap.sub_apply,
+    LinearMap.add_apply, map_sub, map_add, Complex.sub_re, Complex.add_re, LinearMap.smul_apply,
+    map_nsmul, Complex.re_nsmul, nsmul_eq_mul, LinearMap.smul_apply, map_smul, smul_eq_mul,
     Complex.re_ofReal_mul, LinearMap.sum_apply _ (S.hopTerm τ t), map_sum, Complex.re_sum]
-  have h3 := abs_re_basisInner_sum_sub_le (S.isAdjoint_jwCreation hτ hψ x) (S.isCARFamily hJ hc x) Ψ
+  have h3 := abs_re_basisInner_sum_sub_le (fun a ↦ (hu.isAdjoint_jwAnnihilation x a).symm)
+    (S.isCARFamily hu.string hu.car x) Ψ
   have h4 := (abs_mul (m x) _).trans_le (mul_le_mul_of_nonneg_left h3 (abs_nonneg (m x)))
   have h5 : -∑ e with Λ.src e = x ∨ Λ.dst e = x, (basisInner b Ψ (S.hopTerm τ t e Ψ)).re ≤
       ∑ e with Λ.src e = x ∨ Λ.dst e = x, Fintype.card n * ‖t e‖ * (basisInner b Ψ Ψ).re := by
     rw [← sum_neg_distrib]
     refine sum_le_sum fun e he ↦ (neg_le_abs _).trans
-      (S.abs_re_basisInner_hopTerm_le hJ hc hτ hψ hadj hinv hS t (fun h ↦ ?_) Ψ)
+      (abs_re_basisInner_hopTerm_le hu hS t (fun h ↦ ?_) Ψ)
     rcases (mem_filter.1 he).2 with he | he
     · exact hloop e he (h ▸ he)
     · exact hloop e (h.trans he) he
@@ -424,12 +475,12 @@ theorem groundEnergyOn_le_add [Fintype E] [Nonempty n] {H₀ : Module.End ℂ M}
         screeningCost Λ m t x := by
   rw [← sub_le_iff_le_add]
   refine le_groundEnergyOn hT fun Ψ hΨ ↦ ?_
-  have h3 := S.sum_energy_le hJ hc hτ hψ hadj hinv hS m t h1 h2 hloop Ψ
+  have h3 := sum_energy_le hu hS m t h1 h2 hloop Ψ
   have h4 := sum_le_sum fun a (_ : a ∈ univ) ↦ add_le_add
     (groundEnergyOn_mul_le hb fun s hs ↦ by_contra fun h ↦ hs (hcre a Ψ hΨ s h))
     (groundEnergyOn_mul_le hb fun s hs ↦ by_contra fun h ↦ hs (hann a Ψ hΨ s h))
   simp only [← mul_add] at h4
-  rw [← mul_sum, S.sum_norm_sq_eq hJ hc hτ hψ x Ψ] at h4
+  rw [← mul_sum, sum_norm_sq_eq hu x Ψ] at h4
   have hn : (0 : ℝ) < Fintype.card n := Nat.cast_pos.2 Fintype.card_pos
   have h5 := h4.trans h3
   rw [mul_left_comm] at h5

@@ -18,7 +18,7 @@ product basis, `𝒲 |occ⟩ ⊗ |l⟩ = |occ⟩ ⊗ |l - flux(occ)⟩`, a permu
 matter unchanged, and the transformed Hamiltonian on the states with zero flux is the
 Hamiltonian `H_eff` of the matter alone of `LGTLean.Models.Schwinger.GaugeElimination`.
 
-Source: Zohar and Cirac, arXiv:1905.00652v2, `Wtrans` and lines 179–190:
+Source: Zohar and Cirac, arXiv:1905.00652v2, `Wtrans` and lines 176–190:
 `𝒲 = exp(i Σ_x φ(x) Σ_{y<x} Q(y))`, `𝒲 E(x) 𝒲† = E(x) - Σ_{y<x} Q(y)`, which vanishes on the
 physical Hilbert space (open boundary conditions).
 
@@ -69,7 +69,7 @@ variable {𝕜 : Type*} [CommRing 𝕜] {G : Type*} [Group G] {Λ : Type*} [AddC
 variable (𝕜) in
 /-- **The unitary removing the gauge field**: the flux on every link is lowered by the flux
 `flux(occ)` that the Gauss law determines from the matter, `|occ⟩ ⊗ |l⟩ ↦ |occ⟩ ⊗ |l - flux(occ)⟩`.
-This is `𝒲†` for the `𝒲` printed in the source. Source: arXiv:1905.00652v2, lines 185–190. -/
+This is `𝒲†` for the `𝒲` printed in the source. Source: arXiv:1905.00652v2, lines 184–190. -/
 def gaugeRemoval : StateSpace 𝕜 Λ L ≃ₗ[𝕜] StateSpace 𝕜 Λ L :=
   tensorPerm 𝕜 (controlledLinkPerm (fun _ : Fin (L + 1) ↦ Bool) fun e occ ↦ fluxIn u bg occ e)
 
@@ -94,17 +94,17 @@ theorem embedZeroFlux_single (occ : Fin (L + 1) → Bool) (a : 𝕜) :
   simp only [embedZeroFlux, Finsupp.linearCombination_single]
 
 /-- **The gauge field is removed from the Gauss-law states** (`Wtrans`): `𝒲` sends the state
-`|occ⟩ ⊗ |flux(occ)⟩` to `|occ⟩ ⊗ |0⟩`. Source: arXiv:1905.00652v2, `Wtrans`, line 180. -/
+`|occ⟩ ⊗ |flux(occ)⟩` to `|occ⟩ ⊗ |0⟩`. Source: arXiv:1905.00652v2, `Wtrans`, lines 176–180. -/
 theorem gaugeRemoval_comp_embed :
     (gaugeRemoval 𝕜 u bg).toLinearMap ∘ₗ embed 𝕜 u bg = embedZeroFlux 𝕜 Λ L := by
   refine Finsupp.lhom_ext fun occ a ↦ ?_
-  simp only [LinearMap.comp_apply, embed_single, LinearEquiv.coe_coe, map_smul,
+  simp only [LinearMap.comp_apply, embed_single, LinearEquiv.coe_toLinearMap, map_smul,
     gaugeRemoval_tensorBasis, sub_self, embedZeroFlux_single]
   rfl
 
 /-- **Every state satisfying the Gauss law goes to a state with zero flux**: for integer flux
 over a field of characteristic zero, a state satisfying the Gauss law at every site is sent by
-`𝒲` into the states `|·⟩ ⊗ |0⟩`. Source: arXiv:1905.00652v2, `Wtrans`, lines 177–190. -/
+`𝒲` into the states `|·⟩ ⊗ |0⟩`. Source: arXiv:1905.00652v2, `Wtrans`, lines 176–190. -/
 theorem gaugeRemoval_mem_range_of_gaussLaw [IsDomain 𝕜] [CharZero 𝕜] (c : G →* 𝕜ˣ)
     (ψ : StateSpace 𝕜 ℤ L)
     (hfirst : ∀ e : Fin L, (e : ℕ) = 0 →
@@ -131,7 +131,8 @@ theorem sum_chargeOp_eq_tensorDiag (c : G →* 𝕜ˣ) (e : Fin L) :
     ∑ k ∈ Finset.Iic (Fin.castSucc e), chargeOp c bg k =
       tensorDiag 𝕜 fun p : (Fin (L + 1) → Bool) × (Fin L → ℤ) ↦ (flux bg p.1 e : 𝕜) :=
   eq_tensorDiag_of_tensorBasis _ _ fun occ l ↦ by
-    simp only [LinearMap.sum_apply, chargeOp_tensorBasis, flux, Int.cast_sum, Finset.sum_smul]
+    simp only [LinearMap.sum_apply, chargeOp_tensorBasis, flux, gaussFlux,
+      Int.cast_sum, Finset.sum_smul]
 
 /-- **The transformation of the electric field, as printed** (lines 187–190): conjugating by
 the inverse of `𝒲`, that is by the printed `𝒲`, gives `E_e - Σ_{k ≤ e} Q_k`, which vanishes on
@@ -170,7 +171,7 @@ theorem fluxOp_comp_gaugeRemoval_comp_embed (c : G →* 𝕜ˣ) (e : Fin L) :
 
 /-- **The transformed Hamiltonian on the states with zero flux is the Hamiltonian of the matter
 alone**: `𝒲 H 𝒲† W₀ = W₀ H_eff`, with the electric term the long-range interaction of the
-charges. Source: arXiv:1905.00652v2, lines 177–190, and arXiv:1305.3765v2, `eq:H`. -/
+charges. Source: arXiv:1905.00652v2, lines 176–190, and arXiv:1305.3765v2, `eq:H`. -/
 theorem conj_gaugeRemoval_hamiltonian_comp_embedZeroFlux (x : 𝕜) (f : Λ → 𝕜)
     (m : Fin (L + 1) → 𝕜) :
     (gaugeRemoval 𝕜 u bg).conj (hamiltonian χ u hc bg x f m) ∘ₗ embedZeroFlux 𝕜 Λ L =
@@ -178,7 +179,7 @@ theorem conj_gaugeRemoval_hamiltonian_comp_embedZeroFlux (x : 𝕜) (f : Λ → 
   rw [← gaugeRemoval_comp_embed u bg]
   refine LinearMap.ext fun φ ↦ ?_
   have h := LinearMap.congr_fun (hamiltonian_comp_embed χ u hc bg x f m) φ
-  simp only [LinearMap.comp_apply, LinearEquiv.conj_apply, LinearEquiv.coe_coe,
+  simp only [LinearMap.comp_apply, LinearEquiv.conj_apply, LinearEquiv.coe_toLinearMap,
     LinearEquiv.symm_apply_apply] at h ⊢
   rw [h]
 

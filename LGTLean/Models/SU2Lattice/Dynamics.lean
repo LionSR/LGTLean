@@ -51,34 +51,34 @@ namespace Untruncated
 open SU2Irreps FluxTail UniformTrotter
 
 variable {G : Type*} [Group G] {D : G →* Matrix (Fin 2) (Fin 2) ℂ} {hD : ∀ g, (D g).det = 1}
-  {V E : Type*} [DecidableEq V] [DecidableEq E] {Λ : Lattice V E} [LinearOrder V] [Fintype V]
+  {V E : Type*} [DecidableEq E] {Λ : Lattice V E} [LinearOrder V] [Fintype V]
   [Fintype E] {P : Type*} [Fintype P] {plaq : P → Σ x : V, Λ.Path x x} {β : P → ℂ} {g2 : ℝ}
   {m : V → ℝ} {t : E → ℂ}
 
 variable (D hD Λ plaq β t) in
 /-- The bounded operator of the magnetic and hopping terms on `ℓ²` is self-adjoint. -/
 theorem isSelfAdjoint_extend_interactionTerm :
-    IsSelfAdjoint (extend (orthoBasis V E) (interactionTerm D hD Λ plaq β t)) :=
-  isSelfAdjoint_extend (interactionBound_nonneg β t) (isBoundedBy_interactionTerm plaq β t)
+    IsSelfAdjoint (extendL2 (configBasis V E) (interactionTerm D hD Λ plaq β t)) :=
+  isSelfAdjoint_extend (interactionBound_nonneg β t) (isL2Bounded_interactionTerm plaq β t)
     (isAdjoint_interactionTerm plaq β t)
 
 /-- The action of the Hamiltonian on `ℓ²`: the diagonal energies plus a bounded operator. -/
 theorem actL2_hermitianHamiltonian
-    (ψ : ℓ²((V → Unit ⊕ Fin 2 ⊕ Unit) × (E → Σ K : ℕ, Fin (K + 1) × Fin (K + 1)), ℂ))
-    (x : (V → Unit ⊕ Fin 2 ⊕ Unit) × (E → Σ K : ℕ, Fin (K + 1) × Fin (K + 1))) :
-    actL2 (orthoBasis V E) (hermitianHamiltonian D hD Λ plaq β g2 m t) ψ x =
+    (ψ : ℓ²((V → SiteLabel) × (E → LinkLabel), ℂ))
+    (x : (V → SiteLabel) × (E → LinkLabel)) :
+    actL2 (configBasis V E) (hermitianHamiltonian D hD Λ plaq β g2 m t) ψ x =
       diagEnergy g2 m x * ψ x +
-        extend (orthoBasis V E) (interactionTerm D hD Λ plaq β t) ψ x :=
-  actL2_eq_of_isAdjoint (interactionBound_nonneg β t) (isBoundedBy_interactionTerm plaq β t)
-    (isAdjoint_interactionTerm plaq β t) hermitianHamiltonian_orthoBasis ψ x
+        extendL2 (configBasis V E) (interactionTerm D hD Λ plaq β t) ψ x :=
+  actL2_eq_of_isAdjoint (interactionBound_nonneg β t) (isL2Bounded_interactionTerm plaq β t)
+    (isAdjoint_interactionTerm plaq β t) hermitianHamiltonian_configBasis ψ x
 
 variable (D hD Λ plaq β g2 m t) in
 /-- **The dynamics of `SU(2)` lattice gauge theory with fermions**, `U(s) = e^{-i s H}` on `ℓ²`,
 with no cutoff of the representations. It is a strongly continuous unitary group:
 `LGT.propagator_add`, `LGT.continuous_propagator`. -/
 abbrev propagator (s : ℝ) :
-    ℓ²((V → Unit ⊕ Fin 2 ⊕ Unit) × (E → Σ K : ℕ, Fin (K + 1) × Fin (K + 1)), ℂ) ≃ₗᵢ[ℂ]
-      ℓ²((V → Unit ⊕ Fin 2 ⊕ Unit) × (E → Σ K : ℕ, Fin (K + 1) × Fin (K + 1)), ℂ) :=
+    ℓ²((V → SiteLabel) × (E → LinkLabel), ℂ) ≃ₗᵢ[ℂ]
+      ℓ²((V → SiteLabel) × (E → LinkLabel), ℂ) :=
   LGT.propagator (diagEnergy g2 m) (isSelfAdjoint_extend_interactionTerm D hD Λ plaq β t) s
 
 variable (D hD Λ plaq β t) in
@@ -87,18 +87,18 @@ variable (D hD Λ plaq β t) in
 on `e`, there is exactly one `u : ℝ → ℓ²` with `u(0) = ψ` and `u'(s) = -i H u(s)` for all `s`; it is
 `U(s) ψ`, by `LGT.eq_propagator`. -/
 theorem existsUnique_solution (g2 : ℝ) (m : V → ℝ)
-    {ψ : ℓ²((V → Unit ⊕ Fin 2 ⊕ Unit) × (E → Σ K : ℕ, Fin (K + 1) × Fin (K + 1)), ℂ)}
-    (hψ : Summable fun x : (V → Unit ⊕ Fin 2 ⊕ Unit) × (E → Σ K : ℕ, Fin (K + 1) × Fin (K + 1)) ↦
+    {ψ : ℓ²((V → SiteLabel) × (E → LinkLabel), ℂ)}
+    (hψ : Summable fun x : (V → SiteLabel) × (E → LinkLabel) ↦
       ((∑ e, ((x.2 e).1 : ℝ) / 2 * (((x.2 e).1 : ℝ) / 2 + 1)) * ‖ψ x‖) ^ 2) :
-    ∃! u : ℝ → ℓ²((V → Unit ⊕ Fin 2 ⊕ Unit) × (E → Σ K : ℕ, Fin (K + 1) × Fin (K + 1)), ℂ),
+    ∃! u : ℝ → ℓ²((V → SiteLabel) × (E → LinkLabel), ℂ),
       u 0 = ψ ∧
-        ∃ h : ℝ → ℓ²((V → Unit ⊕ Fin 2 ⊕ Unit) × (E → Σ K : ℕ, Fin (K + 1) × Fin (K + 1)), ℂ),
+        ∃ h : ℝ → ℓ²((V → SiteLabel) × (E → LinkLabel), ℂ),
           (∀ s, HasDerivAt u (-Complex.I • h s) s) ∧ ∀ s x, h s x =
-            actL2 (orthoBasis V E) (hermitianHamiltonian D hD Λ plaq β g2 m t) (u s) x := by
+            actL2 (configBasis V E) (hermitianHamiltonian D hD Λ plaq β g2 m t) (u s) x := by
   obtain ⟨φ, hφ⟩ := IsMul.exists_iff.2 hψ
   obtain ⟨χ, hχ⟩ := hφ.exists_of_le (h := diagEnergy g2 m) (C := 2 * ∑ v, |m v|) (C' := |g2| / 2)
     fun x ↦ by
-      rw [diagEnergy, ← Finset.mul_sum]
+      rw [diagEnergy_eq, ← Finset.mul_sum]
       refine (abs_add_le _ _).trans ((add_comm _ _).trans_le (add_le_add (abs_massTerm_le m _) ?_))
       rw [abs_mul, abs_div, abs_two]
   simpa only [actL2_hermitianHamiltonian] using
@@ -108,19 +108,19 @@ theorem existsUnique_solution (g2 : ℝ) (m : V → ℝ)
 representation basis, `d/ds U(s) y = -i U(s) H y`. -/
 theorem hasDerivAt_propagator_toL2 (y : RepBasis.StateSpace (fun k : ℕ ↦ Fin (k + 1)) V E)
     (s : ℝ) :
-    HasDerivAt (fun s ↦ propagator D hD Λ plaq β g2 m t s (toL2 (orthoBasis V E) y))
+    HasDerivAt (fun s ↦ propagator D hD Λ plaq β g2 m t s (toL2 (configBasis V E) y))
       (-Complex.I • propagator D hD Λ plaq β g2 m t s
-        (toL2 (orthoBasis V E) (hermitianHamiltonian D hD Λ plaq β g2 m t y))) s := by
+        (toL2 (configBasis V E) (hermitianHamiltonian D hD Λ plaq β g2 m t y))) s := by
   refine hasDerivAt_propagator _ (fun x ↦ ?_) s
   rw [hermitianHamiltonian_eq_add, LinearMap.add_apply (diagOp _ _), map_add, lp.coeFn_add,
-    Pi.add_apply, toL2_apply, repr_diagOp, extend_toL2 (isBoundedBy_interactionTerm plaq β t)]
+    Pi.add_apply, toL2_apply, repr_diagOp, extendL2_toL2 (isL2Bounded_interactionTerm plaq β t)]
   rfl
 
 /-- **The evolution of a combination of eigenvectors** of the untruncated Hamiltonian is its
 dynamics `U(s)`. -/
 theorem propagator_evolution {ι : Type*} [Fintype ι]
-    {ψ : ι → ℓ²((V → Unit ⊕ Fin 2 ⊕ Unit) × (E → Σ K : ℕ, Fin (K + 1) × Fin (K + 1)), ℂ)}
-    {ε : ι → ℝ} (hε : ∀ i x, actL2 (orthoBasis V E) (hermitianHamiltonian D hD Λ plaq β g2 m t)
+    {ψ : ι → ℓ²((V → SiteLabel) × (E → LinkLabel), ℂ)}
+    {ε : ι → ℝ} (hε : ∀ i x, actL2 (configBasis V E) (hermitianHamiltonian D hD Λ plaq β g2 m t)
       (ψ i) x = ε i * ψ i x) (c : ι → ℂ) (s : ℝ) :
     propagator D hD Λ plaq β g2 m t s (evolution ψ ε c 0) = evolution ψ ε c s :=
   (eq_propagator _ (hasDerivAt_evolution ψ ε c) (fun s x ↦

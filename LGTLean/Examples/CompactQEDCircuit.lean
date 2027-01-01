@@ -114,7 +114,7 @@ theorem norm_circuit_sub_le (hg : g ≠ 0) {E₀ ω : ℝ}
       push_cast
       refine h.trans (le_of_eq ?_)
       rw [norm_evolution ho, hη, mul_pow, mul_pow, mul_pow, Real.sq_sqrt zero_le_two,
-        ← Real.exp_nat_mul]
+        ← Real.exp_natCast_mul]
       congr 2
       · norm_num
       · congr 1
@@ -181,7 +181,7 @@ private theorem half_le_arsinh {y : ℝ} (hy : 3 / (4 * √2) ≤ y) : 1 / 2 ≤
     linarith
   have he : Real.exp (1 / 2) ≤ 1.6488 := by
     have h3 : Real.exp (1 / 2) ^ 2 = Real.exp 1 := by
-      rw [← Real.exp_nat_mul]
+      rw [← Real.exp_natCast_mul]
       norm_num
     have h4 := Real.exp_one_lt_d9
     refine le_of_sq_le_sq ?_ (by norm_num)

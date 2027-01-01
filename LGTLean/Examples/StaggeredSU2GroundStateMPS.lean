@@ -51,19 +51,19 @@ theorem exists_isOpenMPS_groundState {g2 M t₀ : ℝ} (hg : 0 < g2) (hM : 0 < M
     ∃ C, 0 < C ∧ ∀ (L : ℕ) (t : Fin L → ℂ), (∀ l, ‖t l‖ ≤ t₀) →
       ∃ Ω : ℓ²((Fin (L + 1) → Unit ⊕ Fin 2 ⊕ Unit) ×
         (Fin L → Σ K : ℕ, Fin (K + 1) × Fin (K + 1)), ℂ),
-        IsGappedGroundStateIn (orthoBasis _ _)
-          (chainHamiltonian su2Hom det_su2Hom g2 (chainMass M) t) Set.univ
+        IsGappedGroundStateIn (configBasis _ _)
+          (chainHamiltonian doublet det_doublet g2 (chainMass M) t) Set.univ
           (min M (3 * g2 / 8) - 32 * √2 * Real.exp 1 * t₀) Ω ∧
-        (∀ g, extend (orthoBasis _ _) (chainGauge su2Hom det_su2Hom L g) Ω = Ω) ∧
+        (∀ g, extendL2 (configBasis _ _) (chainGauge doublet det_doublet L g) Ω = Ω) ∧
         ∀ ε : ℝ, 0 < ε → ε ≤ 1 → ∃ (Λ₀ D : ℕ) (Ψ : ℓ²((Fin (L + 1) → Unit ⊕ Fin 2 ⊕ Unit) ×
           (Fin L → Σ K : ℕ, Fin (K + 1) × Fin (K + 1)), ℂ)),
           (Λ₀ : ℝ) ≤ C * Real.log (24 * (L + 1) / ε) ∧
           (D : ℝ) ≤ Real.exp
             (C * Real.log (24 * (L + 1) / ε) * Real.log (Real.log (24 * (L + 1) / ε))) ∧
           ‖Ψ‖ = 1 ∧ ‖Ψ - Ω‖ ≤ ε ∧ (∀ x l, 4 * Λ₀ ≤ (x.2 l).1 → Ψ x = 0) ∧
-          (∀ g, extend (orthoBasis _ _) (chainGauge su2Hom det_su2Hom L g) Ψ = Ψ) ∧
+          (∀ g, extendL2 (configBasis _ _) (chainGauge doublet det_doublet L g) Ψ = Ψ) ∧
           IsOpenMPS (L + 1) (spinDim Λ₀) D fun c ↦ Ψ (spinConfig L Λ₀ c) := by
-  obtain ⟨C, hC0, hC⟩ := exists_isOpenMPS_su2_strongCoupling (D := su2Hom) (hD := det_su2Hom)
+  obtain ⟨C, hC0, hC⟩ := exists_isOpenMPS_su2_strongCoupling (D := doublet) (hD := det_doublet)
     conjTranspose_mul_su2Hom hg hM ht₀ hsmall
   refine ⟨C, hC0, fun L t ht ↦ hC L (chainMass M) t (fun v ↦ ?_) ht⟩
   rw [chainMass, abs_mul, abs_pow, abs_neg, abs_one, one_pow, one_mul]

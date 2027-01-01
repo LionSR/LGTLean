@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Realization.AbelianFlux
-import LGTLean.Realization.FermionFockBasis
+import LGTLean.Realization.FermionMatter
 
 /-!
 # Naive fermions: two species of one abelian charge
@@ -31,7 +31,7 @@ This file provides:
 Source: Zohar, Cirac and Reznik, arXiv:1503.02312v2, `progrep.tex`, lines 1937–1966 (naive
 fermions in `2 + 1` dimensions: the spinor `ψ = (c, d)` at line 1945, the charge
 `Q = ψ†ψ - 1 = N^C + N^D - 1` at line 1952, the exchange `d ↔ d†` giving `N^C - N^D` at
-lines 1953–1957, and `H_naive` at line 1962).
+lines 1954–1957, and `H_naive` at line 1962).
 
 ## Main definitions
 
@@ -131,11 +131,6 @@ theorem diagonalLink_Urev (ℓ : GaugeLink (charRep c) A) :
     (diagonalLink s ℓ).Urev = diagonal fun _ ↦ ℓ.Urev () () :=
   rfl
 
-/-- The electric terms of the link of `s` species are those of the abelian link. -/
-theorem diagonalLink_invariants (ℓ : GaugeLink (charRep c) A) :
-    (diagonalLink s ℓ).invariants = ℓ.invariants :=
-  rfl
-
 end AbelianFlux
 
 namespace NaiveFermion
@@ -209,7 +204,7 @@ theorem parity_mem_invariants :
 /-! ### The exchange of creation and annihilation operators of the second species -/
 
 /-- **The exchange `d ↔ d†`** of the second species, `P = (1 - 2N^C)(d + d†)`: a unitary
-involution with `P c P = c` and `P d P = d†`. Source: arXiv:1503.02312v2, lines 1953–1957. -/
+involution with `P c P = c` and `P d P = d†`. Source: arXiv:1503.02312v2, lines 1954–1957. -/
 def particleHole : Module.End ℂ (Fock (Fin 2)) :=
   colourParity 0 * majorana 1
 
@@ -270,7 +265,7 @@ theorem commute_colourParity_cdag_one : Commute (colourParity 0) (cdag (n := Fin
   (Commute.one_left _).sub_left ((commute_number_cdag (by decide)).smul_left _)
 
 /-- **`P d P = d†`**: the exchange of the annihilation and creation operators of the second
-species. Source: arXiv:1503.02312v2, lines 1953–1956. -/
+species. Source: arXiv:1503.02312v2, lines 1954–1957. -/
 theorem particleHole_mul_c_one : particleHole * c 1 * particleHole = cdag 1 := by
   rw [particleHole_mul_mul_of_commute commute_colourParity_c_one, majorana_mul_c_mul_majorana]
 

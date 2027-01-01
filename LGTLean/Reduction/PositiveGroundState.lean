@@ -66,15 +66,16 @@ private theorem exists_gap_eigenvalues [Finite n] [Nonempty n] (f : n → ℝ) :
     exact ⟨f k₀, 1, one_pos, ⟨k₀, rfl⟩, hk₀, fun k ↦ Or.inl (h k)⟩
 
 /-- **The ground state of a Hermitian matrix with nonpositive elements outside the diagonal is
-unique, and vanishes nowhere** (Perron–Frobenius), up to phases: let `φ_i M_{ij} φ_j^* = -|M_{ij}|`
+unique, and positive** (Perron–Frobenius), up to phases: let `φ_i M_{ij} φ_j^* = -|M_{ij}|`
 for `i ≠ j` with numbers `φ_i` of modulus one, and let every nonempty set of indices that contains
-with `i` all `j` with `M_{ij} ≠ 0` be the set of all indices. -/
+with `i` all `j` with `M_{ij} ≠ 0` be the set of all indices. Then the ground state is unique, and
+can be chosen with `φ_i Φ_i > 0` for all `i`; in particular it vanishes nowhere. -/
 theorem exists_isGapped_of_connected [Nonempty n] {M : Matrix n n ℂ} (hM : M.IsHermitian)
     {φ : n → ℂ} (hφ : ∀ i, ‖φ i‖ = 1)
     (hneg : ∀ i j, i ≠ j → φ i * M i j * conj (φ j) = -(‖M i j‖ : ℂ))
     (hconn : ∀ Z : Set n, Z.Nonempty → (∀ i ∈ Z, ∀ j, M i j ≠ 0 → j ∈ Z) → Z = Set.univ) :
     ∃ (E Δ : ℝ) (Φ : EuclideanSpace ℂ n), 0 < Δ ∧ ‖Φ‖ = 1 ∧ IsGapped M E Δ ∧
-      groundSpace M E = Submodule.span ℂ {Φ} ∧ ∀ i, Φ i ≠ 0 := by
+      groundSpace M E = Submodule.span ℂ {Φ} ∧ ∀ i, 0 < φ i * Φ i := by
   obtain ⟨E, Δ, hΔ, ⟨k₀, hk₀⟩, hE, hgap⟩ := exists_gap_eigenvalues hM.eigenvalues
   have hpos := hM.posSemidef_sub_smul_one_of_le_eigenvalues hE
   have hφ' (i) : conj (φ i) * φ i = 1 := by
@@ -102,47 +103,52 @@ theorem exists_isGapped_of_connected [Nonempty n] {M : Matrix n n ℂ} (hM : M.I
       exact Finset.sum_congr rfl fun i _ ↦ mul_comm _ _
     rw [toLpLin_apply, hpos.dotProduct_mulVec_zero_iff.1 h4]
     rfl
-  -- a nonzero ground state vanishes nowhere
-  have hne (v : EuclideanSpace ℂ n) (hv : v ∈ groundSpace M E) (i : n) (hi : v i = 0) : v = 0 := by
+  -- the vector of the absolute values with the opposite phases is a ground state as well
+  have habs (v : EuclideanSpace ℂ n) (hv : v ∈ groundSpace M E) :
+      ‖(WithLp.toLp 2 fun i ↦ conj (φ i) * ‖v i‖ : EuclideanSpace ℂ n)‖ = ‖v‖ ∧
+        (WithLp.toLp 2 fun i ↦ conj (φ i) * ‖v i‖ : EuclideanSpace ℂ n) ∈ groundSpace M E := by
     set w : EuclideanSpace ℂ n := WithLp.toLp 2 fun i ↦ conj (φ i) * ‖v i‖ with hw
     have hwn : ‖w‖ ^ 2 = ‖v‖ ^ 2 := by
       rw [EuclideanSpace.norm_sq_eq, EuclideanSpace.norm_sq_eq]
       refine Finset.sum_congr rfl fun i _ ↦ ?_
       change ‖conj (φ i) * (‖v i‖ : ℂ)‖ ^ 2 = _
       rw [norm_mul, RCLike.norm_conj, hφ, one_mul, Complex.norm_real, norm_norm]
-    have hw1 : w ∈ groundSpace M E := by
-      refine hground w ?_
-      have h1 : form M v = E * ‖v‖ ^ 2 := by
-        have h2 := hform v
-        rw [hsub, mem_groundSpace_iff.1 hv, sub_self, inner_zero_right, Complex.zero_re] at h2
-        linarith
-      rw [hwn, ← h1, form, form, Complex.re_sum, Complex.re_sum]
-      refine Finset.sum_le_sum fun i _ ↦ ?_
-      rw [Complex.re_sum, Complex.re_sum]
-      refine Finset.sum_le_sum fun j _ ↦ ?_
-      change (conj (conj (φ i) * (‖v i‖ : ℂ)) * M i j * (conj (φ j) * (‖v j‖ : ℂ))).re ≤ _
-      by_cases hij : i = j
-      · subst hij
-        refine le_of_eq (congrArg Complex.re ?_)
-        have h2 : conj (v i) * v i = (‖v i‖ : ℂ) * ‖v i‖ := by
-          rw [mul_comm, Complex.mul_conj, Complex.normSq_eq_norm_sq, sq, Complex.ofReal_mul]
-        calc _ = (conj (φ i) * φ i) * M i i * ((‖v i‖ : ℂ) * ‖v i‖) := by
+    refine ⟨(sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _)).1 hwn, hground w ?_⟩
+    have h1 : form M v = E * ‖v‖ ^ 2 := by
+      have h2 := hform v
+      rw [hsub, mem_groundSpace_iff.1 hv, sub_self, inner_zero_right, Complex.zero_re] at h2
+      linarith
+    rw [hwn, ← h1, form, form, Complex.re_sum, Complex.re_sum]
+    refine Finset.sum_le_sum fun i _ ↦ ?_
+    rw [Complex.re_sum, Complex.re_sum]
+    refine Finset.sum_le_sum fun j _ ↦ ?_
+    change (conj (conj (φ i) * (‖v i‖ : ℂ)) * M i j * (conj (φ j) * (‖v j‖ : ℂ))).re ≤ _
+    by_cases hij : i = j
+    · subst hij
+      refine le_of_eq (congrArg Complex.re ?_)
+      have h2 : conj (v i) * v i = (‖v i‖ : ℂ) * ‖v i‖ := by
+        rw [mul_comm, Complex.mul_conj, Complex.normSq_eq_norm_sq, sq, Complex.ofReal_mul]
+      calc _ = (conj (φ i) * φ i) * M i i * ((‖v i‖ : ℂ) * ‖v i‖) := by
+            rw [map_mul, Complex.conj_conj, Complex.conj_ofReal]
+            ring
+        _ = conj (v i) * M i i * v i := by rw [hφ', ← h2]; ring
+    · have h2 : conj (conj (φ i) * (‖v i‖ : ℂ)) * M i j * (conj (φ j) * (‖v j‖ : ℂ)) =
+          ((-(‖v i‖ * ‖M i j‖ * ‖v j‖) : ℝ) : ℂ) := by
+        calc _ = (φ i * M i j * conj (φ j)) * (‖v i‖ * ‖v j‖) := by
               rw [map_mul, Complex.conj_conj, Complex.conj_ofReal]
               ring
-          _ = conj (v i) * M i i * v i := by rw [hφ', ← h2]; ring
-      · have h2 : conj (conj (φ i) * (‖v i‖ : ℂ)) * M i j * (conj (φ j) * (‖v j‖ : ℂ)) =
-            ((-(‖v i‖ * ‖M i j‖ * ‖v j‖) : ℝ) : ℂ) := by
-          calc _ = (φ i * M i j * conj (φ j)) * (‖v i‖ * ‖v j‖) := by
-                rw [map_mul, Complex.conj_conj, Complex.conj_ofReal]
-                ring
-            _ = _ := by
-                rw [hneg i j hij]
-                push_cast
-                ring
-        rw [h2, Complex.ofReal_re]
-        have h3 := (Complex.abs_re_le_norm (conj (v i) * M i j * v j))
-        rw [norm_mul, norm_mul, RCLike.norm_conj] at h3
-        exact (abs_le.1 h3).1
+          _ = _ := by
+              rw [hneg i j hij]
+              push_cast
+              ring
+      rw [h2, Complex.ofReal_re]
+      have h3 := (Complex.abs_re_le_norm (conj (v i) * M i j * v j))
+      rw [norm_mul, norm_mul, RCLike.norm_conj] at h3
+      exact (abs_le.1 h3).1
+  -- a nonzero ground state vanishes nowhere
+  have hne (v : EuclideanSpace ℂ n) (hv : v ∈ groundSpace M E) (i : n) (hi : v i = 0) : v = 0 := by
+    obtain ⟨-, hw1⟩ := habs v hv
+    set w : EuclideanSpace ℂ n := WithLp.toLp 2 fun i ↦ conj (φ i) * ‖v i‖ with hw
     have hZ : {i | v i = 0} = Set.univ := by
       refine hconn _ ⟨i, hi⟩ fun i hi j hij ↦ ?_
       have h1 := congrArg (fun u : EuclideanSpace ℂ n ↦ φ i * u i) (mem_groundSpace_iff.1 hw1)
@@ -168,12 +174,17 @@ theorem exists_isGapped_of_connected [Nonempty n] {M : Matrix n n ℂ} (hM : M.I
       · exact norm_eq_zero.1 h4
     ext j
     exact (hZ.ge (Set.mem_univ j) : v j = 0)
-  have hmem : hM.eigenvectorBasis k₀ ∈ groundSpace M E := eigenvectorBasis_mem_groundSpace hM hk₀
-  set Φ := hM.eigenvectorBasis k₀ with hΦ
-  have hΦ1 : ‖Φ‖ = 1 := hM.eigenvectorBasis.norm_eq_one k₀
+  have hmem' : hM.eigenvectorBasis k₀ ∈ groundSpace M E := eigenvectorBasis_mem_groundSpace hM hk₀
+  obtain ⟨hnorm, hmem⟩ := habs _ hmem'
+  have hΦpos (i) : 0 < φ i * (conj (φ i) * ‖hM.eigenvectorBasis k₀ i‖ : ℂ) := by
+    rw [← mul_assoc, mul_comm (φ i), hφ', one_mul, Complex.zero_lt_real, norm_pos_iff]
+    refine fun hi ↦ hM.eigenvectorBasis.orthonormal.ne_zero k₀ (hne _ hmem' i hi)
+  set Φ : EuclideanSpace ℂ n := WithLp.toLp 2 fun i ↦ conj (φ i) * ‖hM.eigenvectorBasis k₀ i‖
+    with hΦ
+  have hΦ1 : ‖Φ‖ = 1 := hnorm.trans (hM.eigenvectorBasis.norm_eq_one k₀)
   have hΦ0 : Φ ≠ 0 := fun h ↦ by simp [h] at hΦ1
-  have hΦne (i) : Φ i ≠ 0 := fun hi ↦ hΦ0 (hne Φ hmem i hi)
-  refine ⟨E, Δ, Φ, hΔ, hΦ1, (isGapped_iff_eigenvalues hM).2 ⟨fun h ↦ ?_, hgap⟩, ?_, hΦne⟩
+  have hΦne (i) : Φ i ≠ 0 := right_ne_zero_of_mul (hΦpos i).ne'
+  refine ⟨E, Δ, Φ, hΔ, hΦ1, (isGapped_iff_eigenvalues hM).2 ⟨fun h ↦ ?_, hgap⟩, ?_, hΦpos⟩
   · rw [h] at hmem
     exact hΦ0 ((Submodule.mem_bot ℂ).1 hmem)
   · refine le_antisymm (fun v hv ↦ ?_) ((Submodule.span_singleton_le_iff_mem _ _).2 hmem)
@@ -314,7 +325,7 @@ theorem HopData.exists_isGappedGroundStateOn (𝓗 : HopData X K) {A : Set X} (h
     rw [h2, norm_zero, ← re_inner_toEuclideanLin, re_inner_boxMatrix, ← form_eq, ← hyu] at h1
     rw [hyu, tsum_norm_sq, LinearIsometry.norm_map, ← hyu]
     linarith
-  · exact (boxIncl_apply_self e Φ ⟨x, hx⟩).trans_ne (hΦ0 ⟨x, hx⟩)
+  · exact (boxIncl_apply_self e Φ ⟨x, hx⟩).trans_ne (right_ne_zero_of_mul (hΦ0 ⟨x, hx⟩).ne')
 
 end FluxTail
 

@@ -111,10 +111,10 @@ theorem staticEnergy_mul_le (hb : IsEnergyBound b H e₀) (h : S.IsCovariant R �
     S.staticEnergy b H T R * ∑ i, (basisInner b (Φ i) (Φ i)).re ≤
       ∑ i, (basisInner b (Φ i) (H (Φ i))).re := by
   set N := ∑ i, (basisInner b (Φ i) (Φ i)).re with hN
-  have hN0 : 0 ≤ N := sum_nonneg fun i _ ↦ re_basisInner_self_nonneg b (Φ i)
+  have hN0 : 0 ≤ N := sum_nonneg fun i _ ↦ re_basisInner_self_nonneg (b := b) (Φ i)
   rcases hN0.eq_or_lt with h0 | h0
   · have h1 : ∀ i, Φ i = 0 := fun i ↦ by
-      have h2 := (sum_eq_zero_iff_of_nonneg fun i _ ↦ re_basisInner_self_nonneg b (Φ i)).1
+      have h2 := (sum_eq_zero_iff_of_nonneg fun i _ ↦ re_basisInner_self_nonneg (b := b) (Φ i)).1
         (hN ▸ h0.symm) i (mem_univ i)
       rw [← basisInner_self_eq_zero_iff b, ← ofReal_re_basisInner_self, h2, Complex.ofReal_zero]
     simp [← h0, h1]
@@ -133,7 +133,7 @@ theorem staticEnergy_mul_le (hb : IsEnergyBound b H e₀) (h : S.IsCovariant R �
       rwa [← mul_sum, h3, mul_one] at h4
     · rw [Pi.smul_apply, map_smul, Finsupp.smul_apply, h3, smul_zero]
     · have h3 := h1 1
-      simp only [Module.End.one_apply] at h3
+      simp only [one_apply_eq_self] at h3
       rw [h3, inv_mul_cancel₀ h0.ne']
   calc S.staticEnergy b H T R * N ≤ N⁻¹ * (∑ i, (basisInner b (Φ i) (H (Φ i))).re) * N :=
         mul_le_mul_of_nonneg_right h2 hN0
@@ -146,10 +146,10 @@ def HasStates : Prop :=
 
 omit [Fintype V] [Fintype E] in
 theorem sum_re_basisInner_pos (h : Φ ≠ 0) : 0 < ∑ i, (basisInner b (Φ i) (Φ i)).re := by
-  refine lt_of_le_of_ne (sum_nonneg fun i _ ↦ re_basisInner_self_nonneg b (Φ i)) fun h0 ↦ h ?_
+  have h1 := fun i ↦ re_basisInner_self_nonneg (b := b) (Φ i)
+  refine lt_of_le_of_ne (sum_nonneg fun i _ ↦ h1 i) fun h0 ↦ h ?_
   funext i
-  have h2 := (sum_eq_zero_iff_of_nonneg fun i _ ↦ re_basisInner_self_nonneg b (Φ i)).1 h0.symm i
-    (mem_univ i)
+  have h2 := (sum_eq_zero_iff_of_nonneg fun i _ ↦ h1 i).1 h0.symm i (mem_univ i)
   rw [Pi.zero_apply, ← basisInner_self_eq_zero_iff b, ← ofReal_re_basisInner_self, h2,
     Complex.ofReal_zero]
 
@@ -170,7 +170,7 @@ theorem le_staticEnergy (hR : S.HasStates b R T) {e : ℝ}
   · have h4 : ∀ i, (basisInner b ((((√N)⁻¹ : ℂ) • Φ) i) ((((√N)⁻¹ : ℂ) • Φ) i)).re =
         N⁻¹ * (basisInner b (Φ i) (Φ i)).re := fun i ↦ by
       have h5 := basisInner_smul_smul (b := b) 1 ((√N)⁻¹ : ℂ) (Φ i)
-      rwa [Module.End.one_apply, Module.End.one_apply, hs] at h5
+      rwa [one_apply_eq_self, one_apply_eq_self, hs] at h5
     rw [sum_congr rfl fun i _ ↦ h4 i, ← mul_sum, inv_mul_cancel₀ h0.ne']
   · rintro _ ⟨Φ', ⟨h4, h5, h6⟩, rfl⟩
     have h7 := h Φ' h4 h5
@@ -184,7 +184,7 @@ theorem IsCovariant.intertwine (h : S.IsCovariant R Φ) {C : Matrix I I' ℂ}
     (hC : ∀ g, R g * C = C * R' g) : S.IsCovariant R' fun i' ↦ ∑ i, C i i' • Φ i := fun g i' ↦ by
   have h1 : ∀ j, ∑ i, C i i' * R g j i = ∑ k, R' g k i' * C j k := fun j ↦ by
     have h2 := congrFun (congrFun (hC g) j) i'
-    rw [mul_apply, mul_apply] at h2
+    rw [Matrix.mul_apply, Matrix.mul_apply] at h2
     simpa only [mul_comm] using h2
   simp only [map_sum, map_smul, h g, smul_sum, smul_smul]
   rw [sum_comm]
@@ -200,7 +200,7 @@ theorem sum_basisInner_intertwine [DecidableEq I] (A : Module.End ℂ M) {C : Ma
       ∑ i, basisInner b (Φ i) (A (Φ i)) := by
   have h1 : ∀ i j, ∑ i', star (C i i') * C j i' = if i = j then 1 else 0 := fun i j ↦ by
     have h2 := congrFun (congrFun hC j) i
-    rw [mul_apply, one_apply] at h2
+    rw [Matrix.mul_apply, Matrix.one_apply] at h2
     simp only [conjTranspose_apply, mul_comm (C j _)] at h2
     rw [h2]
     simp only [eq_comm]
@@ -232,7 +232,7 @@ private theorem energies_subset [DecidableEq I] {C : Matrix I I' ℂ} (hC : C * 
     refine sum_eq_zero fun i _ ↦ ?_
     rw [map_smul, Finsupp.smul_apply, not_imp_comm.1 (h2 i x) h4, smul_zero]
   · have h4 := congrArg Complex.re (sum_basisInner_intertwine (b := b) 1 hC Φ)
-    simp only [Module.End.one_apply, Complex.re_sum] at h4
+    simp only [one_apply_eq_self, Complex.re_sum] at h4
     rw [h4, h3]
   · have h4 := congrArg Complex.re (sum_basisInner_intertwine (b := b) H hC Φ)
     simp only [Complex.re_sum] at h4
@@ -247,7 +247,7 @@ theorem HasStates.intertwine [DecidableEq I] (h : S.HasStates b R T) {C : Matrix
     refine sum_eq_zero fun i _ ↦ ?_
     rw [map_smul, Finsupp.smul_apply, not_imp_comm.1 (h2 i s) h4, smul_zero]
   · have h5 := congrArg Complex.re (sum_basisInner_intertwine (b := b) 1 hC Φ)
-    simp only [Module.End.one_apply, Complex.re_sum] at h5
+    simp only [one_apply_eq_self, Complex.re_sum] at h5
     have h6 := sum_re_basisInner_pos (b := b) h3
     rw [← h5, sum_eq_zero fun i _ ↦ by rw [congrFun h4 i]; simp] at h6
     exact lt_irrefl _ h6
@@ -277,10 +277,10 @@ private theorem mul_submatrix_one [DecidableEq I] (σ : I' ≃ I) (A : Matrix I 
       (1 : Matrix I I ℂ).submatrix id σ * A.submatrix σ σ := by
   ext i j
   have h := σ.sum_comp fun k ↦ (1 : Matrix I I ℂ) i k * A k (σ j)
-  rw [← mul_apply, Matrix.one_mul] at h
-  rw [mul_apply, mul_apply]
+  rw [← Matrix.mul_apply, Matrix.one_mul] at h
+  rw [Matrix.mul_apply, Matrix.mul_apply]
   refine Eq.trans ?_ h.symm
-  simp [one_apply]
+  simp [Matrix.one_apply]
 
 /-- The names of the components do not matter. -/
 theorem staticEnergy_submatrix (σ : I' ≃ I) :
@@ -313,14 +313,14 @@ theorem IsCovariant.wilsonLine {Ω : M}
         ((S.gauge g)⁻¹ : (Module.End ℂ M)ˣ)) Ω := by
     have h3 : (((S.gauge g)⁻¹ : (Module.End ℂ M)ˣ) : Module.End ℂ M) Ω = Ω := by
       conv_lhs => rw [← hΩ g]
-      rw [← Module.End.mul_apply, Units.inv_mul, Module.End.one_apply]
-    rw [Module.End.mul_apply, h3, Module.End.mul_apply]
+      rw [← mul_apply_eq_comp, Units.inv_mul, one_apply_eq_self]
+    rw [mul_apply_eq_comp, h3, mul_apply_eq_comp]
   dsimp only
-  rw [h2, h1, mul_apply, LinearMap.sum_apply, Fintype.sum_prod_type, sum_comm]
+  rw [h2, h1, Matrix.mul_apply, LinearMap.sum_apply, Fintype.sum_prod_type, sum_comm]
   refine sum_congr rfl fun c' _ ↦ ?_
-  rw [mul_apply, sum_mul, LinearMap.sum_apply]
+  rw [Matrix.mul_apply, sum_mul, LinearMap.sum_apply]
   refine sum_congr rfl fun c _ ↦ ?_
-  rw [liftMatrix_apply, liftMatrix_apply, Module.End.mul_apply, Module.End.mul_apply,
+  rw [liftMatrix_apply, liftMatrix_apply, mul_apply_eq_comp, mul_apply_eq_comp,
     Module.algebraMap_end_apply, Module.algebraMap_end_apply, map_smul, smul_smul,
     kroneckerMap_apply, transpose_apply]
 
@@ -333,10 +333,10 @@ theorem hasStates_wilsonLine [Nonempty n] (hinv : ∀ e, (S.link e).IsInvertible
   refine ⟨_, IsCovariant.wilsonLine hΩ p, fun q s hs ↦ hT _ _ s hs, fun h ↦ hΩ0 ?_⟩
   obtain ⟨a⟩ := ‹Nonempty n›
   have h1 := congrFun (congrFun (S.wilsonLine_reverse_mul hinv p) a) a
-  rw [mul_apply, one_apply_eq] at h1
-  rw [← Module.End.one_apply (R := ℂ) Ω, ← h1, LinearMap.sum_apply]
+  rw [Matrix.mul_apply, Matrix.one_apply_eq] at h1
+  rw [← one_apply_eq_self (F := Module.End ℂ M) Ω, ← h1, LinearMap.sum_apply]
   exact sum_eq_zero fun c _ ↦ by
-    rw [Module.End.mul_apply, show S.wilsonLine p c a Ω = 0 from congrFun h (c, a), map_zero]
+    rw [mul_apply_eq_comp, show S.wilsonLine p c a Ω = 0 from congrFun h (c, a), map_zero]
 
 /-! ### The charge of a fermion -/
 
@@ -358,7 +358,7 @@ theorem IsCovariant.jwCreation (h : S.IsCovariant R Φ) (x : V) :
     rw [← Units.mul_inv_eq_iff_eq_mul, h1, vecMul, dotProduct]
     exact sum_congr rfl fun c _ ↦ by rw [liftMatrix_apply, ← Algebra.commutes, Algebra.smul_def]
   dsimp only
-  rw [← Module.End.mul_apply, h2, Module.End.mul_apply, h g i, LinearMap.sum_apply,
+  rw [← mul_apply_eq_comp, h2, mul_apply_eq_comp, h g i, LinearMap.sum_apply,
     Fintype.sum_prod_type, sum_comm]
   refine sum_congr rfl fun c _ ↦ ?_
   rw [LinearMap.smul_apply, map_sum, smul_sum]
@@ -378,7 +378,7 @@ theorem IsCovariant.jwAnnihilation (h : S.IsCovariant R Φ) (x : V) :
     rw [← Units.mul_inv_eq_iff_eq_mul, h1, mulVec, dotProduct]
     exact sum_congr rfl fun c _ ↦ by rw [liftMatrix_apply, Algebra.smul_def]
   dsimp only
-  rw [← Module.End.mul_apply, h2, Module.End.mul_apply, h g i, LinearMap.sum_apply,
+  rw [← mul_apply_eq_comp, h2, mul_apply_eq_comp, h g i, LinearMap.sum_apply,
     Fintype.sum_prod_type, sum_comm]
   refine sum_congr rfl fun c _ ↦ ?_
   rw [LinearMap.smul_apply, map_sum, smul_sum]
@@ -387,11 +387,9 @@ theorem IsCovariant.jwAnnihilation (h : S.IsCovariant R Φ) (x : V) :
 
 /-! ### Screening -/
 
-variable [Nonempty n] (hJ : ∀ v, (S.matter v).IsJWString (τ v)) (hc : ∀ v, (S.matter v).IsCAR)
-  (hτ : ∀ v, IsAdjoint b (S.matterEmb v (τ v)) (S.matterEmb v (τ v)))
-  (hψ : ∀ v a, IsAdjoint b (S.creation v a) (S.annihilation v a))
+variable [Nonempty n] (hu : S.IsUnitary τ b)
 
-include hJ hc hτ hψ
+include hu
 
 /-- One of the two states with a fermion more or less at `x` is not zero. -/
 theorem HasStates.or_kronecker {x : V}
@@ -409,7 +407,7 @@ theorem HasStates.or_kronecker {x : V}
   have h6 : (fun p : I × n ↦ S.jwAnnihilation τ x p.2 (Φ p.1)) = 0 := by_contra fun h5 ↦
     h4.2 ⟨_, h1.jwAnnihilation hinvt x, fun p ↦ hann p.2 _ (h2 p.1), h5⟩
   refine h3 (funext fun i ↦ ?_)
-  have h7 := S.sum_norm_sq_eq hJ hc hτ hψ x (Φ i)
+  have h7 := sum_norm_sq_eq hu x (Φ i)
   rw [sum_eq_zero fun a _ ↦ by
     rw [show S.jwCreation τ x a (Φ i) = 0 from congrFun h5 (i, a),
       show S.jwAnnihilation τ x a (Φ i) = 0 from congrFun h6 (i, a)]; simp, eq_comm,
@@ -417,8 +415,7 @@ theorem HasStates.or_kronecker {x : V}
   rw [Pi.zero_apply, ← basisInner_self_eq_zero_iff b, ← ofReal_re_basisInner_self, h7,
     Complex.ofReal_zero]
 
-variable (hadj : ∀ e i j, IsAdjoint b (S.Urev e i j) (S.U e j i))
-  (hinv : ∀ e, (S.link e).IsInvertible) (hS : S.LinkEntriesCommute)
+variable (hS : S.LinkEntriesCommute)
   {H₀ : Module.End ℂ M} {m : V → ℝ} {t : E → ℂ} {x : V}
   (h1 : ∀ x a, Commute H₀ (S.jwAnnihilation τ x a)) (h2 : ∀ x a, Commute H₀ (S.jwCreation τ x a))
   (hloop : ∀ e, Λ.src e ≠ Λ.dst e)
@@ -428,7 +425,7 @@ variable (hadj : ∀ e i j, IsAdjoint b (S.Urev e i j) (S.U e j i))
   (hann : ∀ x a Ψ, (∀ s, b.repr Ψ s ≠ 0 → s ∈ T) →
     ∀ s, b.repr (S.jwAnnihilation τ x a Ψ) s ≠ 0 → s ∈ T)
 
-include hadj hinv hS h1 h2 hloop hb hcre hann
+include hS h1 h2 hloop hb hcre hann
 
 /-- **The screening of an external charge by dynamical fermions**, for every gauge group and at
 every coupling: one further charge at the vertex `x`, either in the representation `D` of the
@@ -451,12 +448,12 @@ theorem min_staticEnergy_le (hR : S.HasStates b R T) :
         Fintype.card n * ∑ i, (basisInner b (Φ i) (Φ i)).re := by
     rw [mul_sum]
     exact sum_congr rfl fun i _ ↦ by
-      rw [← sum_add_distrib, S.sum_norm_sq_eq hJ hc hτ hψ x (Φ i)]
-  have h8 := sum_le_sum fun i (_ : i ∈ univ) ↦ S.sum_energy_le hJ hc hτ hψ hadj hinv hS m t (h1 x)
+      rw [← sum_add_distrib, sum_norm_sq_eq hu x (Φ i)]
+  have h8 := sum_le_sum fun i (_ : i ∈ univ) ↦ sum_energy_le hu hS m t (h1 x)
     (h2 x) (fun e he h ↦ hloop e (he.trans h.symm)) (Φ i)
   simp only [sum_add_distrib, mul_add, ← mul_sum] at h7 h8
   have h9 : ∀ {Θ : I → n → M}, 0 ≤ ∑ i, ∑ a, (basisInner b (Θ i a) (Θ i a)).re := fun {Θ} ↦
-    sum_nonneg fun i _ ↦ sum_nonneg fun a _ ↦ re_basisInner_self_nonneg b _
+    sum_nonneg fun i _ ↦ sum_nonneg fun a _ ↦ re_basisInner_self_nonneg (b := b) _
   have h10 := mul_le_mul_of_nonneg_right (min_le_left A B)
     (h9 (Θ := fun i a ↦ S.jwCreation τ x a (Φ i)))
   have h11 := mul_le_mul_of_nonneg_right (min_le_right A B)
@@ -490,8 +487,8 @@ theorem staticEnergy_kronecker_le {C : Matrix n n ℂ} (hC : C * Cᴴ = 1)
       ((1 : Matrix I I ℂ) ⊗ₖ C) * (R g ⊗ₖ D (g x)) := fun g ↦ by
     rw [← mul_kronecker_mul, ← mul_kronecker_mul, hD, Matrix.mul_one, Matrix.one_mul]
   constructor
-  · exact (hR.or_kronecker hinvt hJ hc hτ hψ (hcre x) (hann x)).elim id fun h ↦ h.intertwine h3 h5
-  · have h6 := min_staticEnergy_le (x := x) hinvt hJ hc hτ hψ hadj hinv hS h1 h2 hloop hb hcre hann
+  · exact (hR.or_kronecker hinvt hu (hcre x) (hann x)).elim id fun h ↦ h.intertwine h3 h5
+  · have h6 := min_staticEnergy_le (x := x) hinvt hu hS h1 h2 hloop hb hcre hann
       hR
     rwa [staticEnergy_congr h3 h4 h5, min_self] at h6
 
@@ -506,9 +503,9 @@ theorem staticEnergy_pair_le {C : Matrix n n ℂ} (hC : C * Cᴴ = 1) (hC' : C�
       S.staticEnergy b (S.fermionHamiltonian τ H₀ m t) T (pairCharge D x y) ≤
         S.staticEnergy b (S.fermionHamiltonian τ H₀ m t) T (fun _ ↦ (1 : Matrix Unit Unit ℂ)) +
           (screeningCost Λ m t x + screeningCost Λ m t y) := by
-  obtain ⟨h3, h4⟩ := staticEnergy_kronecker_le (x := x) hinvt hJ hc hτ hψ hadj hinv hS h1 h2 hloop
+  obtain ⟨h3, h4⟩ := staticEnergy_kronecker_le (x := x) hinvt hu hS h1 h2 hloop
     hb hcre hann hC hC' hD hR
-  obtain ⟨h5, h6⟩ := staticEnergy_kronecker_le (x := y) hinvt hJ hc hτ hψ hadj hinv hS h1 h2 hloop
+  obtain ⟨h5, h6⟩ := staticEnergy_kronecker_le (x := y) hinvt hu hS h1 h2 hloop
     hb hcre hann hC hC' hD h3
   have h7 : (fun g : V → G ↦ ((1 : Matrix Unit Unit ℂ) ⊗ₖ D (g x)) ⊗ₖ D (g y)) = fun g ↦
       (pairCharge D x y g).submatrix ((Equiv.punitProd n).prodCongr (Equiv.refl n))

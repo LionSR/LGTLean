@@ -153,12 +153,12 @@ variable (T : Λ.SpanningTree)
 /-- The tree links of the subdivided lattice: the tree links of `Λ` other than `e₀`, the link
 `e₂`, and the link `e₁` when `e₀` is a tree link. -/
 def subdivideLinks : Set ({e // e ≠ e₀} ⊕ Bool) :=
-  {l | Sum.elim (fun e : {e // e ≠ e₀} ↦ e.1 ∈ T.links) (fun b ↦ b = true ∨ e₀ ∈ T.links) l}
+  {l | Sum.elim (fun e : {e // e ≠ e₀} ↦ e.val ∈ T.links) (fun b ↦ b = true ∨ e₀ ∈ T.links) l}
 
 omit [DecidableEq E] in
 @[simp]
 theorem inl_mem_subdivideLinks (e : {e // e ≠ e₀}) :
-    Sum.inl e ∈ subdivideLinks e₀ T ↔ e.1 ∈ T.links :=
+    Sum.inl e ∈ subdivideLinks e₀ T ↔ e.val ∈ T.links :=
   Iff.rfl
 
 omit [DecidableEq E] in

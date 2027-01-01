@@ -210,7 +210,7 @@ theorem norm_vectorFunctional_sub_le_sqrt [Countable X] {F G : Finset K} (hFG : 
           rw [sq]
           exact mul_le_mul h3 h6 (norm_nonneg _) (by positivity)
       _ = _ := by
-          rw [mul_pow, mul_pow, Real.sq_sqrt (by positivity), ← Real.exp_nat_mul]
+          rw [mul_pow, mul_pow, Real.sq_sqrt (by positivity), ← Real.exp_natCast_mul]
           rw [show ((2 : ℕ) : ℝ) * -(r j * μ / 2) = -(r j * μ) by push_cast; ring]
           ring
   -- the terms one by one

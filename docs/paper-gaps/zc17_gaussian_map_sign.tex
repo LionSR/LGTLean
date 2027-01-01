@@ -1,0 +1,130 @@
+\documentclass{article}
+
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\input{command}
+
+\title{The Sign of the Input Covariance Matrix in the Fermionic Gaussian Map}
+\author{}
+\date{2026-12-23}
+
+\begin{document}
+\maketitle
+\gapnote{local-correction}{resolved}
+
+\section{Source}
+
+Zohar and Cirac, \emph{Combining Tensor Networks with Monte Carlo
+Methods for Lattice Gauge Theories}, arXiv:1710.11013, source file \texttt{MC.tex},
+appendix \texttt{appd}, lines 418--523.
+
+The covariance matrix of a Gaussian state is
+$\Gamma_{ab}=\frac{i}{2}\langle[\gamma_a,\gamma_b]\rangle$ (lines 428--432).
+For the state $\lvert A\rangle$ of physical and virtual fermions it has the
+block form (lines 456--464)
+\begin{equation}
+  M=\begin{pmatrix}M_A&M_B\\-M_B^T&M_D\end{pmatrix},
+\end{equation}
+and $\Gamma_{\mathrm{in}}$ is the covariance matrix of the pure state $\rho_B$
+of the virtual fermions. The state of the physical fermions is
+$\rho_0=\operatorname{Tr}_V(\rho_B\rho_A)$ (lines 450--453). Its covariance
+matrix is printed, for pure $\rho_B$, as (lines 465--471)
+\begin{equation}\label{eq:printed}
+  \Gamma_{\mathrm{out}}
+  =M_A+M_B\,(M_D-\Gamma_{\mathrm{in}})^{-1}M_B^T ,
+\end{equation}
+and the same sign is used for the gauged state (lines 494--500). Without
+physical fermions the norm is printed as (label \texttt{overlap}, lines
+518--522)
+\begin{equation}\label{eq:overlap}
+  \operatorname{Tr}(\rho_B\rho_A)
+  =\sqrt{\det\Bigl(\frac{1-\Gamma_{\mathrm{in}}M_D}{2}\Bigr)} .
+\end{equation}
+
+\section{The deviation}
+
+With all covariance matrices defined by the same formula and
+$\rho_0=\operatorname{Tr}_V(\rho_B\rho_A)$, the output covariance matrix is
+\begin{equation}\label{eq:corrected}
+  \Gamma_{\mathrm{out}}
+  =M_A+M_B\,(M_D+\Gamma_{\mathrm{in}})^{-1}M_B^T .
+\end{equation}
+Equation~\eqref{eq:printed} is~\eqref{eq:corrected} for the covariance matrix
+$-\Gamma_{\mathrm{in}}$, that is, for a different convention on the input
+state of the map.
+
+The two printed formulas are not consistent with one another. Since
+$\Gamma_{\mathrm{in}}^2=-1$,
+\begin{equation}
+  1-\Gamma_{\mathrm{in}}M_D=-\Gamma_{\mathrm{in}}(M_D+\Gamma_{\mathrm{in}}) ,
+\end{equation}
+so by~\eqref{eq:overlap} the output state vanishes exactly when
+$M_D+\Gamma_{\mathrm{in}}$ is singular. In the simplest case, when $\rho_A$ is
+the product of a physical state and the state $\rho_B$ itself, one has
+$M_D=\Gamma_{\mathrm{in}}$ and $\operatorname{Tr}_V(\rho_B\rho_A)$ is the
+physical state, while the matrix $M_D-\Gamma_{\mathrm{in}}=0$
+in~\eqref{eq:printed} has no inverse.
+
+The same sign is printed in the momentum-space form of the map in Zohar,
+Burrello, Wahl and Cirac, arXiv:1507.08837, source file \texttt{U1PEPS.tex},
+label \texttt{eq:Gaussian\_map} (lines 2277--2279),
+$G_{\mathrm{out}}=A+B(D-G_{\mathrm{in}})^{-1}B^T$. There the bond states are
+$\tfrac12\exp(l_+^\dagger r_+^\dagger)\exp(l_-^\dagger r_-^\dagger)
+\lvert\Omega\rangle$ (lines 156--166), and the printed $\Gamma_0$, with the
+block $\sigma_x$ between $l$ and $r$, is their covariance matrix. Its negative
+is the covariance matrix of the bond states with $-l^\dagger r^\dagger$ in the
+exponents. The printed map is therefore that of the states with these bonds,
+which are the states of the source with the signs of the modes $l$ and $u$ of
+the vertex tensor reversed.
+
+\emph{Proof of~\eqref{eq:corrected}.} Let $\lvert\omega\rangle$ span the range
+of $\rho_B$. If $\sum_a p_a\gamma_a+\sum_b q_b\gamma_b$, with $a$ over the
+physical and $b$ over the virtual modes, annihilates $\lvert A\rangle$, and
+$\sum_b\bar q_b\gamma_b$ annihilates $\lvert\omega\rangle$, then
+$\sum_a p_a\gamma_a$ annihilates $\langle\omega\vert A\rangle$. The first
+condition is $(1-iM)(p,q)=0$. The second is
+$(1-i\Gamma_{\mathrm{in}})\bar q=0$, that is, $(1+i\Gamma_{\mathrm{in}})q=0$
+because $\Gamma_{\mathrm{in}}$ is real: the complex conjugation, which comes
+from moving the operators from the bra to the ket, changes the sign. The
+difference of the second row of the first condition and the second condition
+is $(M_D+\Gamma_{\mathrm{in}})q=M_B^Tp$, and the first row then gives
+$(1-i\Gamma_{\mathrm{out}})p=0$ with~\eqref{eq:corrected}.
+
+\section{What is formalized}
+
+Formula~\eqref{eq:corrected}, for every Gaussian vector $\Psi$ of the physical
+and virtual modes and every Gaussian vector $\omega$ of the virtual modes
+whose contraction $\langle\omega\vert\Psi\rangle$ is not zero; that the
+contraction is then Gaussian; that it is not zero if and only if
+$M_D+\Gamma_{\mathrm{in}}$ is invertible; and the norm
+\begin{equation}
+  \frac{\lVert\langle\omega\vert\Psi\rangle\rVert^2}
+    {\lVert\Psi\rVert^2\lVert\omega\rVert^2}
+  =\sqrt{\det\Bigl(\frac{1-\Gamma_{\mathrm{in}}M_D}{2}\Bigr)} ,
+\end{equation}
+which holds with physical fermions as well and is~\eqref{eq:overlap} without
+them. For translation-invariant $\Psi$ and $\omega$ on a finite abelian group of
+translations, with any number of modes at a site, the momentum-space form is
+\begin{equation}
+  G_{\mathrm{out}}(k)=A(k)+B(k)\,\bigl(D(k)+G_{\mathrm{in}}(k)\bigr)^{-1}
+  B(k)^\dagger ,
+\end{equation}
+where $A,B,D$ are the blocks of the covariance matrix of $\Psi$ at the momentum
+$k$, and the norm is the square root of a product of determinants over the
+momenta.
+
+\section{Lean declarations}
+
+\texttt{LGT.FermionFock.contract},
+\texttt{LGT.FermionFock.IsGaussian.contract},
+\texttt{LGT.FermionFock.IsGaussian.covMajorana\_contract},
+\texttt{LGT.FermionFock.IsGaussian.contract\_ne\_zero\_iff},
+\texttt{LGT.FermionFock.IsGaussian.contract\_norm},
+\texttt{LGT.FermionFock.IsGaussian.overlap},
+\texttt{LGT.FermionFock.IsGaussian.covMomentum\_contract},
+\texttt{LGT.FermionFock.IsGaussian.contract\_ne\_zero\_iff\_momentum},
+\texttt{LGT.FermionFock.IsGaussian.contract\_norm\_sq\_momentum}.
+
+\end{document}

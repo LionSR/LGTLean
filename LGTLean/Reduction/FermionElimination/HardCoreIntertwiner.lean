@@ -72,7 +72,7 @@ variable {R : Type*} [Ring R] {ι : Type*}
 /-- **A family of hard-core bosons**: the operators `a_i`, `a†_i` of different indices commute,
 `a_i² = a†_i² = 0` and `a_i a†_i + a†_i a_i = 1`. The spin operators `σ^-_x`, `σ^+_x` of a chain
 of spins are such a family, and so are the operators `η_x = c_x ψ_x` of the fermion
-elimination. Source: arXiv:1805.05347, lines 186–187 and 205. -/
+elimination. Source: arXiv:1805.05347, lines 186–187. -/
 structure IsHardCore (a ad : ι → R) : Prop where
   commute_a : ∀ i j, Commute (a i) (a j)
   commute_ad : ∀ i j, Commute (ad i) (ad j)
@@ -318,7 +318,7 @@ theorem intertwiner_mul_self (hp : ∀ i, a i * p = 0) (hpp : p * p = p) :
   rw [intertwiner, Finset.sum_mul, Finset.sum_eq_single ∅]
   · simp [hpp]
   · intro S _ hS
-    rw [mul_assoc, ha.annProd_mul_eq_zero hp (Finset.nonempty_iff_ne_empty.2 hS), mul_zero]
+    rw [mul_assoc, ha.annProd_mul_eq_zero hp ((Finset.ne_empty_iff_nonempty.1 hS)), mul_zero]
   · exact fun h ↦ (h (Finset.empty_mem_powerset _)).elim
 
 /-- **The representation is faithful**: for a family `(a, a†)` with empty state
@@ -364,7 +364,7 @@ end Intertwiner
 /-- **The operators `η_i = c_i ψ_i` and `η†_i = ψ†_i c_i` are hard-core bosons** for Majorana
 modes `c_i` (`c_i² = 1`, anticommuting with each other and with the fermions) and fermions
 `ψ_i`, `ψ†_i` with the canonical anticommutation relations. Source: arXiv:1805.05347,
-lines 186–187, 205 and 267 (`etadef`). -/
+lines 186–187 and 267 (`etadef`). -/
 theorem isHardCore_eta {c ψ ψd : ι → R} (hc : ∀ i, c i * c i = 1)
     (hcc : ∀ i j, i ≠ j → c i * c j = -(c j * c i)) (hcψ : ∀ i j, c i * ψ j = -(ψ j * c i))
     (hcψd : ∀ i j, c i * ψd j = -(ψd j * c i)) (hψψ : ∀ i j, ψ i * ψ j = -(ψ j * ψ i))
@@ -402,20 +402,13 @@ theorem isHardCore_eta {c ψ ψd : ι → R} (hc : ∀ i, c i * c i = 1)
 `(1 + i c)(c ψ) = i ψ (1 + i c)`. With `(1 + i c)(1 - i c) = 2` this is `W̃ η W̃† = i ψ` for
 `W̃ = (1 + i c)/√2 = e^{iπ c/4}`, the rotation `W̃ = e^{iπ σ^x_2 σ^z_1/4}` of the source for one
 mode per vertex, whose auxiliary spin `σ^x_2 σ^z_1` is the Jordan–Wigner image of `c`. Source:
-arXiv:1805.05347, lines 624–640. -/
+arXiv:1805.05347, lines 622–642. -/
 theorem wTilde_mul_eta [Algebra ℂ R] {c ψ : R} (hc : c * c = 1) (hcψ : c * ψ = -(ψ * c)) :
     (1 + Complex.I • c) * (c * ψ) = Complex.I • ψ * (1 + Complex.I • c) := by
   calc (1 + Complex.I • c) * (c * ψ) = c * ψ + Complex.I • ψ := by
         rw [add_mul, one_mul, smul_mul_assoc, ← mul_assoc, hc, one_mul]
     _ = Complex.I • ψ * (1 + Complex.I • c) := by
         rw [mul_add, mul_one, smul_mul_smul_comm, Complex.I_mul_I, neg_one_smul, ← hcψ, add_comm]
-
-/-- `(1 + i c)(1 - i c) = 2` for `c² = 1`: `W̃ = (1 + i c)/√2` is unitary for a self-adjoint `c`. -/
-theorem wTilde_mul_wTilde_neg [Algebra ℂ R] {c : R} (hc : c * c = 1) :
-    (1 + Complex.I • c) * (1 - Complex.I • c) = 2 := by
-  rw [add_mul, one_mul, mul_sub, mul_one, smul_mul_smul_comm, Complex.I_mul_I, hc, neg_one_smul]
-  abel_nf
-  norm_num
 
 end FermionElimination
 

@@ -1,0 +1,76 @@
+\documentclass{article}
+
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\input{command}
+
+\title{The Sign of the Pairing Function of the $SU(2)$ State at $x=z=0$}
+\author{}
+\date{2026-12-24}
+
+\begin{document}
+\maketitle
+\gapnote{local-correction}{resolved}
+
+\section{Source}
+
+Zohar, Wahl, Burrello and Cirac~\cite{Zohar2016Projected}, file \texttt{SU2PEPS.tex}. For
+$x=z=0$ and without gauge field the state consists of two copies of
+\begin{equation}
+  \prod_k\bigl(1+g(k)\,\psi^\dagger(k)\psi^\dagger(-k)\bigr)|\Omega\rangle,\qquad
+  g(k)=2t^2(\sin k_1-i\sin k_2)
+\end{equation}
+(lines 626--633 and 2168--2174). The Fourier transform of the fermions is
+$\psi^\dagger(x)=L^{-1}\sum_ke^{ik\cdot x}\psi^\dagger(k)$ (lines 2143--2147). The parent
+Hamiltonian \texttt{parham} (lines 645--658) has
+$\mathcal H(k)=R_0\sigma_z+I_0\sigma_y+P_0\sigma_x$ with $P_0-iI_0=4t^2(\sin k_1-i\sin k_2)$.
+
+\section{Deviation}
+
+The Fourier transform gives $\psi^\dagger(k)=L^{-1}\sum_xe^{-ik\cdot x}\psi^\dagger(x)$. Contracting
+the bonds \texttt{Hdef}, \texttt{Vdef} with the fiducial state for \texttt{T0matrix} and
+$\eta_p=e^{i\pi/4}$ gives in real space
+\begin{equation}
+  \exp\Bigl(-\sum_x\sum_m\bigl(it^2\psi^\dagger_m(x)\psi^\dagger_m(x+\hat e_1)
+  +t^2\psi^\dagger_m(x)\psi^\dagger_m(x+\hat e_2)\bigr)\Bigr)|\Omega\rangle .
+\end{equation}
+Since $\sum_x\psi^\dagger(x)\psi^\dagger(x+\hat e)=\sum_ke^{-ik\cdot\hat e}
+\psi^\dagger(k)\psi^\dagger(-k)=-i\sum_k\sin(k\cdot\hat e)\,\psi^\dagger(k)\psi^\dagger(-k)$, the
+exponent is $\tfrac12\sum_kg(k)\psi^\dagger(k)\psi^\dagger(-k)$ with
+\begin{equation}
+  g(k)=-2t^2(\sin k_1-i\sin k_2).
+\end{equation}
+The printed sign is that for the modes $L^{-1}\sum_xe^{ik\cdot x}\psi^\dagger(x)$, because $g$ is
+odd.
+
+The reduction to a single copy has a separate sign error. The canonical transformation
+$l_1^\dagger\to-l_1^\dagger$, $d_1^\dagger\to-d_1^\dagger$ of lines 606--610 takes the bonds of the
+two colours to $\exp(-l^\dagger(x+\hat e_1)r^\dagger(x))$ and
+$\exp(u^\dagger(x)d^\dagger(x+\hat e_2))$. The source prints $\exp(l^\dagger r^\dagger)$ for the
+first (line 618). With that sign the pairing function would be $2t^2(\sin k_1+i\sin k_2)$, which
+does not have the transformation $g(\Lambda k)=-ig(k)$ of lines 2161--2164.
+
+The state $\prod_k(1+g(k)\psi^\dagger(k)\psi^\dagger(-k))|\Omega\rangle$ is annihilated by
+$\psi(k)-g(k)\psi^\dagger(-k)$, and its parent Hamiltonian contains
+$-2g(k)\psi^\dagger(k)\psi^\dagger(-k)$. The printed one contains
+$(P_0-iI_0)\psi^\dagger(k)\psi^\dagger(-k)$. It is therefore the parent Hamiltonian of the state with
+the corrected $g$, and not of the state with the printed $g$. The norm, the energies
+$E(k)=1+4t^4(\sin^2k_1+\sin^2k_2)$ and $R(k)$ depend only on $|g(k)|^2$.
+
+\section{Formal status}
+
+In \texttt{LGT.FermionicPEPS.SU2}: \texttt{legState\_projectedState\_eq\_prod} (real space, for every
+gauge field), \texttt{legState\_projectedState\_one}, \texttt{pairingFun\_sourceMatrix},
+\texttt{two\_smul\_matterHamiltonian\_sub}, \texttt{matterHamiltonian\_sourceState},
+\texttt{bcsEnergy\_sourceMatrix} and \texttt{one\_le\_of\_hasEigenvalue\_matterHamiltonian}.
+
+\begin{thebibliography}{1}
+\bibitem{Zohar2016Projected}
+E. Zohar, T. B. Wahl, M. Burrello and J. I. Cirac,
+\emph{Projected entangled pair states with non-Abelian gauge symmetries: an
+$SU(2)$ study}, arXiv:1607.08115.
+\end{thebibliography}
+
+\end{document}

@@ -16,7 +16,7 @@ anticommutation relations, and the parity anticommutes with both and commutes wi
 transformations. With the Jordan–Wigner construction of `LGT.GaugeSystem.jwCreation` on any
 ordering of the vertices, the global operators are fermions on the whole lattice.
 
-Source: Zohar, Cirac and Reznik, arXiv:1503.02312v2, lines 450–530 (fermionic matter of
+Source: Zohar, Cirac and Reznik, arXiv:1503.02312v2, lines 407–413 and 769–801 (fermionic matter of
 compact QED, staggered on one component); Bañuls, Cichy, Cirac and Jansen, arXiv:1305.3765v2,
 lines 243–261 (the lattice Schwinger model with staggered fermions).
 

@@ -3,6 +3,8 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
+import LGTLean.Net.Leakage.Window
+import LGTLean.Net.MinMaxProjection
 import LGTLean.Reduction.BlockOperators
 import LGTLean.Reduction.GroundStatePairs
 import LGTLean.Reduction.UniformSystem
@@ -63,19 +65,12 @@ variable {X M : Type*} [AddCommGroup M] [Module ℂ M] {b : Module.Basis X ℂ M
 
 /-! ### Coordinates of the images of vectors -/
 
-/-- The coordinates of the image of a vector. -/
-theorem repr_apply_eq_sum (b : Module.Basis X ℂ M) (U : Module.End ℂ M) (y : M) (x : X) :
-    b.repr (U y) x = ∑ x' ∈ (b.repr y).support, b.repr y x' * b.repr (U (b x')) x := by
-  conv_lhs => rw [← b.linearCombination_repr y, Finsupp.linearCombination_apply, Finsupp.sum,
-    map_sum, map_sum, Finsupp.finsetSum_apply]
-  exact sum_congr rfl fun x' _ ↦ by rw [map_smul, map_smul, Finsupp.smul_apply, smul_eq_mul]
-
 /-- An operator that does not map basis vectors outside `T` into `T` preserves the vectors without
 components in `T`. -/
 theorem repr_apply_eq_zero {U : Module.End ℂ M} {T : Set X}
     (hU : ∀ x x', b.repr (U (b x')) x ≠ 0 → x ∈ T → x' ∈ T) {y : M} (hy : ∀ x ∈ T, b.repr y x = 0)
     {x : X} (hx : x ∈ T) : b.repr (U y) x = 0 := by
-  rw [repr_apply_eq_sum]
+  rw [repr_apply_eq_sum, Finsupp.sum]
   refine sum_eq_zero fun x' _ ↦ ?_
   by_cases h : b.repr (U (b x')) x = 0
   · rw [h, mul_zero]
@@ -119,7 +114,7 @@ theorem basisInner_self_ne_zero (h : IsGappedVacuum b H T x₀ κ Ω E₁) : bas
 
 theorem re_basisInner_self_pos (h : IsGappedVacuum b H T x₀ κ Ω E₁) :
     0 < (basisInner b Ω Ω).re := by
-  refine lt_of_le_of_ne (re_basisInner_self_nonneg b Ω) fun h1 ↦ h.basisInner_self_ne_zero ?_
+  refine lt_of_le_of_ne (re_basisInner_self_nonneg (b := b) Ω) fun h1 ↦ h.basisInner_self_ne_zero ?_
   rw [← ofReal_re_basisInner_self, ← h1, Complex.ofReal_zero]
 
 /-- The energy of the vacuum. -/
@@ -170,7 +165,7 @@ theorem mul_le (h : IsGappedVacuum b H T x₀ κ Ω E₁) (hH : IsAdjoint b H H)
       ← Complex.star_def, smul_eq_mul, smul_eq_mul]
     ring
   rw [h5, h6, Complex.add_re, Complex.add_re, Complex.re_ofReal_mul, Complex.re_ofReal_mul]
-  nlinarith [mul_nonneg hκ (re_basisInner_self_nonneg b y')]
+  nlinarith [mul_nonneg hκ (re_basisInner_self_nonneg (b := b) y')]
 
 /-- **The eigenvalue of a gapped vacuum is the least energy** on the set. -/
 theorem groundEnergyOn_eq (h : IsGappedVacuum b H T x₀ κ Ω E₁) (hH : IsAdjoint b H H)
@@ -190,7 +185,7 @@ theorem apply_eq (h : IsGappedVacuum b H T x₀ κ Ω E₁) (hκ : 0 < κ) {U : 
   classical
   -- the image of `Ω` has the same energy
   have hUΩ : ∀ x, b.repr (U Ω) x ≠ 0 → x ∈ T := fun x hx ↦ by
-    rw [repr_apply_eq_sum] at hx
+    rw [repr_apply_eq_sum, Finsupp.sum] at hx
     obtain ⟨x', hx', h1⟩ := exists_ne_zero_of_sum_ne_zero hx
     exact (hUT x x' (right_ne_zero_of_mul h1)).2 (h.mem x' (Finsupp.mem_support_iff.1 hx'))
   have hΩx : ∀ x ∈ T, b.repr (H Ω) x = E₁ * b.repr Ω x := fun x hx ↦ by
@@ -230,7 +225,7 @@ theorem apply_eq (h : IsGappedVacuum b H T x₀ κ Ω E₁) (hκ : 0 < κ) {U : 
     have h2 := h.gap δ' hδT' (h.basisInner_sub δ)
     rw [h1, Complex.re_ofReal_mul] at h2
     have h3 : (basisInner b δ' δ').re = 0 := by
-      nlinarith [re_basisInner_self_nonneg b δ']
+      nlinarith [re_basisInner_self_nonneg (b := b) δ']
     rw [← basisInner_self_eq_zero_iff b, ← ofReal_re_basisInner_self, h3, Complex.ofReal_zero]
   have h1 : b.repr δ x₀ = 0 := by rw [hδ, map_sub, Finsupp.sub_apply, hU0, sub_self]
   have h2 : δ = c • Ω := sub_eq_zero.1 hδ0
@@ -257,13 +252,13 @@ theorem extend_eq_of_commute {U U' H : Module.End ℂ M}
     (hψS : ∀ x ∉ S, ψ x = 0) (hψ : ∀ x, actL2 b H ψ x = E₀ * ψ x)
     (huniq : ∀ u : ℓ²(X, ℂ), (∀ x ∉ S, u x = 0) → (∀ x, actL2 b H u x = E₀ * u x) →
       u = ⟪ψ, u⟫_ℂ • ψ) {Ω : M} (hΩ : U Ω = Ω) (h0 : ⟪ψ, toL2 b Ω⟫_ℂ ≠ 0) :
-    extend b U ψ = ψ := by
-  have hB : IsBoundedBy b U 1 := isBoundedBy_one_of_sum (ι := Unit) (A := fun _ ↦ U)
+    extendL2 b U ψ = ψ := by
+  have hB : IsL2Bounded b U 1 := isL2Bounded_one_of_sum (ι := Unit) (A := fun _ ↦ U)
     (A' := fun _ ↦ U') (fun _ ↦ hU) (by simpa using h1) ()
   have hB' := hB.adjoint zero_le_one hU
-  have key : ∀ y, ⟪toL2 b y, extend b U ψ⟫_ℂ = ⟪toL2 b (U' y), ψ⟫_ℂ := fun y ↦ by
-    rw [← ContinuousLinearMap.adjoint_inner_left, adjoint_extend zero_le_one hB hU,
-      extend_toL2 hB']
+  have key : ∀ y, ⟪toL2 b y, extendL2 b U ψ⟫_ℂ = ⟪toL2 b (U' y), ψ⟫_ℂ := fun y ↦ by
+    rw [← ContinuousLinearMap.adjoint_inner_left, adjoint_extendL2 zero_le_one hB hU,
+      extendL2_toL2 hB']
   have hH : ∀ y, ⟪toL2 b (H y), ψ⟫_ℂ = E₀ * ⟪toL2 b y, ψ⟫_ℂ := fun y ↦ by
     have h2 : (innerSL ℂ ψ).toLinearMap ∘ₗ toL2 b ∘ₗ H =
         (E₀ : ℂ) • ((innerSL ℂ ψ).toLinearMap ∘ₗ toL2 b) := b.ext fun x ↦ by
@@ -272,12 +267,12 @@ theorem extend_eq_of_commute {U U' H : Module.End ℂ M}
         ← inner_conj_symm ψ, inner_toL2_basis, map_mul, Complex.conj_ofReal]
     have h3 : ⟪ψ, toL2 b (H y)⟫_ℂ = E₀ * ⟪ψ, toL2 b y⟫_ℂ := LinearMap.congr_fun h2 y
     rw [← inner_conj_symm, h3, map_mul, Complex.conj_ofReal, inner_conj_symm]
-  have h2 := huniq (extend b U ψ) (fun x hx ↦ ?_) fun x ↦ ?_
-  · set c := ⟪ψ, extend b U ψ⟫_ℂ with hc
+  have h2 := huniq (extendL2 b U ψ) (fun x hx ↦ ?_) fun x ↦ ?_
+  · set c := ⟪ψ, extendL2 b U ψ⟫_ℂ with hc
     have h3 : c * ⟪toL2 b Ω, ψ⟫_ℂ = ⟪toL2 b Ω, ψ⟫_ℂ := by
       rw [← inner_smul_right, ← h2, key]
       congr 2
-      conv_lhs => rw [← hΩ, ← Module.End.mul_apply, h1, Module.End.one_apply]
+      conv_lhs => rw [← hΩ, ← mul_apply_eq_comp, h1, one_apply_eq_self]
     have h4 : ⟪toL2 b Ω, ψ⟫_ℂ ≠ 0 := fun h4 ↦ h0 (by rw [← inner_conj_symm, h4, map_zero])
     rw [h2, mul_eq_right₀ h4 |>.1 h3, one_smul]
   · rw [← inner_toL2_basis b x, key, lp.inner_eq_tsum]
@@ -343,7 +338,7 @@ theorem mono (h : IsGappedGroundStateIn b H T κ ψ) {κ' : ℝ} (hκ : κ' ≤ 
     IsGappedGroundStateIn b H T κ' ψ :=
   { h with
     gap := fun y hy h0 ↦ (mul_le_mul_of_nonneg_right (add_le_add_right hκ _)
-      (re_basisInner_self_nonneg b y)).trans (h.gap y hy h0) }
+      (re_basisInner_self_nonneg (b := b) y)).trans (h.gap y hy h0) }
 
 end IsGappedGroundStateIn
 
@@ -383,23 +378,23 @@ theorem exists_add_mul_le_of_exhaustion {H : Module.End ℂ M}
       (E₀ + κ) * (basisInner b (a₁ • y₁ + a₂ • y₂) (a₁ • y₁ + a₂ • y₂)).re ≤
         (basisInner b (a₁ • y₁ + a₂ • y₂) (H (a₁ • y₁ + a₂ • y₂))).re := fun a₁ a₂ h1 ↦
     (mul_le_mul_of_nonneg_right (add_le_add_left (h.le_of_lower_bound hT'T hE₀) _)
-      (re_basisInner_self_nonneg b _)).trans (h.gap _ (hyT a₁ a₂) (by
+      (re_basisInner_self_nonneg (b := b) _)).trans (h.gap _ (hyT a₁ a₂) (by
         rw [map_add, map_smul, map_smul, smul_eq_mul, smul_eq_mul, h1]))
   by_cases h1 : basisInner b Ω y₁ = 0
   · exact ⟨1, 0, Or.inl one_ne_zero, key 1 0 (by rw [h1]; simp)⟩
   · exact ⟨basisInner b Ω y₂, -basisInner b Ω y₁, Or.inr (neg_ne_zero.2 h1), key _ _ (by ring)⟩
 
 /-- The energy of a Hamiltonian `d + W` with `d → ∞` and `W` bounded is bounded below. -/
-theorem exists_lower_bound [Nonempty X] (hB : IsBoundedBy b W c)
+theorem exists_lower_bound [Nonempty X] (hB : IsL2Bounded b W c)
     (hdlim : Tendsto d cofinite atTop) :
     ∃ e₀ : ℝ, ∀ y, e₀ * (basisInner b y y).re ≤ (basisInner b y ((diagOp b d + W) y)).re := by
   obtain ⟨x₀, hx₀⟩ := hdlim.exists_forall_le
-  refine ⟨d x₀ - ‖extend b W‖, fun y ↦ ?_⟩
+  refine ⟨d x₀ - ‖extendL2 b W‖, fun y ↦ ?_⟩
   rw [← energy_toL2 hB, ← norm_sq_toL2]
   exact sub_norm_mul_le_energy hx₀ _ (S := Set.univ)
     (mem_trialStates_iff.2 ⟨y, fun x hx ↦ absurd (Set.mem_univ x) hx, rfl⟩)
 
-variable (hc0 : 0 ≤ c) (hB : IsBoundedBy b W c) (hadj : IsAdjoint b W W)
+variable (hc0 : 0 ≤ c) (hB : IsL2Bounded b W c) (hadj : IsAdjoint b W W)
   (hdlim : Tendsto d cofinite atTop) (hκ : 0 < κ)
   (hex : ∀ P : Finset X, (P : Set X) ⊆ T →
     ∃ T' ⊆ T, (P : Set X) ⊆ T' ∧ ∃ Ω E₁, IsGappedVacuum b (diagOp b d + W) T' x₀ κ Ω E₁)
@@ -424,11 +419,12 @@ theorem exists_gapped_groundState_of_exhaustion
         (∀ x, actL2 b (diagOp b d + W) u x = groundEnergyOn b (diagOp b d + W) T * u x) →
           u = ⟪ψ, u⟫_ℂ • ψ := by
   have hself := isSelfAdjoint_extend hc0 hB hadj
-  have hact : ∀ (u : ℓ²(X, ℂ)) x, actL2 b (diagOp b d + W) u x = d x * u x + extend b W u x :=
+  have hact : ∀ (u : ℓ²(X, ℂ)) x, actL2 b (diagOp b d + W) u x = d x * u x + extendL2 b W u x :=
     fun u x ↦ actL2_eq_of_isAdjoint hc0 hB hadj
       (fun x ↦ by rw [LinearMap.add_apply, diagOp_basis]) u x
   -- the bounded part does not mix the configurations
-  have hTS : ∀ u : ℓ²(X, ℂ), (∀ x ∉ T, u x = 0) → ∀ x ∉ T, extend b W u x = 0 := fun u hu x hx ↦ by
+  have hTS : ∀ u : ℓ²(X, ℂ), (∀ x ∉ T, u x = 0) → ∀ x ∉ T, extendL2 b W u x = 0 := by
+    intro u hu x hx
     have h1 := actL2_eq_of_isAdjoint (d := 0) hc0 hB hadj (H := W) (fun x ↦ by simp) u x
     rw [Pi.zero_apply, Complex.ofReal_zero, zero_mul, zero_add] at h1
     rw [← h1, actL2, lp.inner_eq_tsum]
@@ -479,7 +475,7 @@ theorem extend_eq_of_exhaustion (U : (Module.End ℂ M)ˣ)
     (huniq : ∀ u : ℓ²(X, ℂ), (∀ x ∉ T, u x = 0) →
       (∀ x, actL2 b (diagOp b d + W) u x = groundEnergyOn b (diagOp b d + W) T * u x) →
         u = ⟪ψ, u⟫_ℂ • ψ) :
-    extend b (U : Module.End ℂ M) ψ = ψ := by
+    extendL2 b (U : Module.End ℂ M) ψ = ψ := by
   classical
   obtain ⟨T₀, hT₀, -, -, Ω₀, E₂, h₀⟩ := hex ∅ (by simp)
   have hx₀ : x₀ ∈ T := hT₀ h₀.vacuum_mem
@@ -506,7 +502,7 @@ theorem extend_eq_of_exhaustion (U : (Module.End ℂ M)ˣ)
   refine extend_eq_of_commute hU (Units.inv_mul U) hcomm.units_inv_left (fun x x' hx hx' ↦ ?_) hψT
     hψ huniq (h.apply_eq hκ hcomm hUT' hU0) h0
   refine (hUT x x' fun h1 ↦ hx ?_).2 hx'
-  rw [← isAdjoint_iff_repr.1 hU x' x, h1, star_zero]
+  rw [← isAdjoint_iff.1 hU x' x, h1, star_zero]
 
 end Exhaustion
 

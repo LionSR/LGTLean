@@ -343,7 +343,7 @@ theorem exists_split {R κ ε : ℝ} (hR : 0 ≤ R) (hκ : 0 ≤ κ) (hε : 0 < 
     have := (Real.log_le_iff_le_exp (by positivity)).1 h1
     linarith
   have h3 : x ^ w * Real.exp w ≤ 1 := by
-    rw [show (w : ℝ) = (w : ℝ) * 1 by ring, Real.exp_nat_mul, ← mul_pow]
+    rw [show (w : ℝ) = (w : ℝ) * 1 by ring, Real.exp_natCast_mul, ← mul_pow]
     exact pow_le_one₀ (by positivity) hx
   rw [div_le_iff₀ hε] at h2
   calc κ * x ^ w ≤ Real.exp w * ε * x ^ w := by gcongr

@@ -5,8 +5,9 @@ Authors: LGTLean contributors
 -/
 import LGTLean.Net.LocalNetPropagation
 import LGTLean.Net.LocalProductFormula
-import LGTLean.Net.QuasiLocal
+import LGTLean.Net.CommutantNet
 import LGTLean.Reduction.HeisenbergPicture
+import Mathlib.Algebra.Lie.OfAssociative
 
 /-!
 # Propagation with unbounded on-site terms
@@ -29,7 +30,7 @@ the `‖h_k‖` over the terms that meet a given one.
   away do not act on `B`.
 
 Neither bound contains `d` or the set `F`. For bounded on-site terms the first one is
-`ManyBody.LocalNet.Interaction.norm_lie_conjEvolution_le`, with the same constants. A
+`ManyBody.LocalNet.Interaction.norm_lie_flow_le`, with the same constants. A
 Lieb–Robinson bound for arbitrary self-adjoint on-site terms and bounded interactions is Theorem 2.1
 of Nachtergaele, Raz, Schlein and Sims, arXiv:0712.3820. The form of the bounds here, for a net of
 local algebras on `ℓ²(X)`, and the proofs are the library's own.
@@ -56,6 +57,8 @@ open Finset ManyBody
 open scoped lp
 
 noncomputable section
+
+attribute [local instance 100] LieRing.ofAssociativeRing
 
 namespace LGT
 
@@ -174,7 +177,7 @@ private theorem step (hd : IsOnSite 𝔄 d) (hA : A ∈ 𝔄.region Z) (hB : B �
           ∑ k ∈ F with ¬Disjoint (S k) Z, Φ.term k := by
         rw [sub_eq_iff_eq_add, add_comm]
         exact (sum_filter_add_sum_filter_not F _ _).symm
-      rw [h2, lie_sum_left]
+      rw [h2, sum_lie]
       exact (norm_sum_le _ _).trans (h s)) t
   have h2 : Commute A (localDynamics d hΦ F' t B) := commute_localDynamics hΦ hd
     (fun k hk C hC ↦ 𝔄.commute_of_disjoint (mem_filter.1 hk).2.symm hA hC)
@@ -298,7 +301,7 @@ theorem norm_localDynamics_sub_ball_le (hd : IsOnSite 𝔄 d) {v : ℝ}
           ∑ k ∈ F with depth S Y (R + 1) k = R, Φ.term k := by
         rw [sub_eq_iff_eq_add]
         exact (sum_filter_add_sum_filter_not F _ _).symm
-      rw [h2, lie_sum_left]
+      rw [h2, sum_lie]
       calc _ ≤ ∑ k ∈ F with depth S Y (R + 1) k = R,
             ‖Φ.term k‖ * (2 * ‖B‖ * ((2 * v * |s|) ^ R / R.factorial)) := by
             refine (norm_sum_le _ _).trans (sum_le_sum fun k hk ↦

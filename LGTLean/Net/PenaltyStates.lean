@@ -34,7 +34,7 @@ The statements mention no gauge theory; the file moves to QICLean with `ManyBody
 * `ManyBody.LocalNet.IsPenaltySystem.norm_inner_violation_le` — **the violations stay small**.
 -/
 
-open Finset
+open Finset LGT.PeriodicAverage
 open scoped Real InnerProductSpace
 
 noncomputable section
@@ -52,14 +52,15 @@ def stateEvolution (H : 𝓗 →L[ℂ] 𝓗) (t : ℝ) (ψ : 𝓗) : 𝓗 :=
 /-- The Schrödinger and the Heisenberg picture. -/
 theorem inner_stateEvolution {H : 𝓗 →L[ℂ] 𝓗} (hH : IsSelfAdjoint H) (t : ℝ)
     (B : 𝓗 →L[ℂ] 𝓗) (ψ : 𝓗) :
-    ⟪stateEvolution H t ψ, B (stateEvolution H t ψ)⟫_ℂ = ⟪ψ, conjEvolution H t B ψ⟫_ℂ := by
-  rw [stateEvolution, conjEvolution, ← star_exp_neg hH t, ← ContinuousLinearMap.adjoint_inner_right]
+    ⟪stateEvolution H t ψ, B (stateEvolution H t ψ)⟫_ℂ = ⟪ψ, flow H t B ψ⟫_ℂ := by
+  rw [stateEvolution, flow_eq_exp_mul_mul_exp, ← star_exp_neg hH t,
+    ← ContinuousLinearMap.adjoint_inner_right]
   rfl
 
 theorem norm_stateEvolution {H : 𝓗 →L[ℂ] 𝓗} (hH : IsSelfAdjoint H) (t : ℝ) (ψ : 𝓗) :
     ‖stateEvolution H t ψ‖ = ‖ψ‖ := by
   have h := inner_stateEvolution hH t 1 ψ
-  have h1 : conjEvolution H t 1 = 1 := by rw [conjEvolution, mul_one, exp_mul_exp_neg]
+  have h1 : flow H t 1 = 1 := by rw [flow_eq_exp_mul_mul_exp, mul_one, exp_mul_exp_neg]
   rw [h1] at h
   have h2 : ‖stateEvolution H t ψ‖ ^ 2 = ‖ψ‖ ^ 2 := by
     rw [← inner_self_eq_norm_sq (𝕜 := ℂ), ← inner_self_eq_norm_sq (𝕜 := ℂ)]
@@ -102,8 +103,8 @@ variable {V K I : Type*} [Fintype V] [Fintype K] [Fintype I] {𝔄 : LocalNet �
 include h
 
 /-- In a state without violations the penalty does not contribute to the evolution. -/
-theorem inner_conjEvolution_effective (Γ t : ℝ) (B : 𝓗 →L[ℂ] 𝓗) {ψ : 𝓗} (hψ : ∀ x, M x ψ = 0) :
-    ⟪ψ, conjEvolution (∑ v, D v + h.effective.hamiltonian + (Γ : ℂ) • ∑ x, M x) t B ψ⟫_ℂ =
+theorem inner_flow_effective (Γ t : ℝ) (B : 𝓗 →L[ℂ] 𝓗) {ψ : 𝓗} (hψ : ∀ x, M x ψ = 0) :
+    ⟪ψ, flow (∑ v, D v + h.effective.hamiltonian + (Γ : ℂ) • ∑ x, M x) t B ψ⟫_ℂ =
       ⟪stateEvolution (∑ v, D v + h.effective.hamiltonian) t ψ,
         B (stateEvolution (∑ v, D v + h.effective.hamiltonian) t ψ)⟫_ℂ := by
   have hN : (∑ x, M x) ψ = 0 := by
@@ -151,27 +152,27 @@ theorem norm_inner_sub_effective_le [DecidableEq K] {Γ t c : ℝ} (hΓ : 0 < Γ
     (((isSelfAdjoint_sum _ fun v _ ↦ h.isSelfAdjoint_onSite v).add
       (isSelfAdjoint_sum _ fun k _ ↦ h.isSelfAdjoint_term k)).add
         (isSelfAdjoint_sum _ fun k _ ↦ h.isSelfAdjoint_error k)).add hΓN
-  rw [inner_stateEvolution hs, ← h.inner_conjEvolution_effective Γ t B hψ, ← inner_sub_right,
+  rw [inner_stateEvolution hs, ← h.inner_flow_effective Γ t B hψ, ← inner_sub_right,
     ← sub_apply]
   refine (norm_inner_le_norm _ _).trans ?_
-  have h1 := h.norm_conjEvolution_sub_le_of_growth hΓ ht hJ hε hδ hc hB hYZ hZ hgrow
+  have h1 := h.norm_flow_sub_le_of_growth hΓ ht hJ hε hδ hc hB hYZ hZ hgrow
   have h2 := (ContinuousLinearMap.le_of_opNorm_le _ h1 ψ)
   calc _ ≤ ‖ψ‖ * _ := mul_le_mul_of_nonneg_left h2 (norm_nonneg ψ)
     _ = _ := by ring
 
 /-- If the errors have no matrix elements between the states without violations, their averages
 vanish on these states. -/
-theorem orbitAverage_apply_eq_zero {k : K}
+theorem average_apply_eq_zero {k : K}
     (hΨ : ∀ φ φ', (∑ x, M x) φ = 0 → (∑ x, M x) φ' = 0 → ⟪φ', Ψ.term k φ⟫_ℂ = 0) {φ : 𝓗}
-    (hφ : (∑ x, M x) φ = 0) : orbitAverage (∑ x, M x) (Ψ.term k) φ = 0 := by
+    (hφ : (∑ x, M x) φ = 0) : average (∑ x, M x) (Ψ.term k) φ = 0 := by
   set N := ∑ x, M x with hN
-  set φ' := orbitAverage N (Ψ.term k) φ with hφ'
+  set φ' := average N (Ψ.term k) φ with hφ'
   have h1 : N φ' = 0 := by
-    have h2 := congrArg (fun A : 𝓗 →L[ℂ] 𝓗 ↦ A φ) (commute_orbitAverage h.exp_penalty (Ψ.term k)).eq
+    have h2 := congrArg (fun A : 𝓗 →L[ℂ] 𝓗 ↦ A φ) (commute_average_self (Ψ.term k) h.exp_penalty).eq
     exact h2.trans (by rw [mul_apply_eq_comp, hφ, map_zero])
   -- `⟨φ', (h - average) φ⟩ = ⟨φ', [N, A] φ⟩ = 0`
-  have h2 : ⟪φ', (Ψ.term k - orbitAverage N (Ψ.term k)) φ⟫_ℂ = 0 := by
-    rw [← lie_orbitPotential h.exp_penalty, Ring.lie_def, sub_apply,
+  have h2 : ⟪φ', (Ψ.term k - average N (Ψ.term k)) φ⟫_ℂ = 0 := by
+    rw [← lie_primitive_eq h.exp_penalty, Ring.lie_def, sub_apply,
       mul_apply_eq_comp, mul_apply_eq_comp, hφ, map_zero, sub_zero]
     have h3 := h.isSelfAdjoint_sum_penalty.star_eq
     rw [← hN, ContinuousLinearMap.star_eq_adjoint] at h3
@@ -189,10 +190,10 @@ theorem stateEvolution_effective
       stateEvolution (∑ v, D v + Φ.hamiltonian) t ψ := by
   refine stateEvolution_congr (P := (∑ x, M x : 𝓗 →L[ℂ] 𝓗).ker) (fun φ hφ ↦ ?_) (fun φ hφ ↦ ?_) t ?_
   · have h1 : h.effective.hamiltonian =
-        Φ.hamiltonian + ∑ k, orbitAverage (∑ x, M x) (Ψ.term k) := sum_add_distrib
-    have h2 : (∑ k, orbitAverage (∑ x, M x) (Ψ.term k)) φ = 0 := by
+        Φ.hamiltonian + ∑ k, average (∑ x, M x) (Ψ.term k) := sum_add_distrib
+    have h2 : (∑ k, average (∑ x, M x) (Ψ.term k)) φ = 0 := by
       rw [_root_.sum_apply]
-      exact sum_eq_zero fun k _ ↦ h.orbitAverage_apply_eq_zero (hΨ k) hφ
+      exact sum_eq_zero fun k _ ↦ h.average_apply_eq_zero (hΨ k) hφ
     rw [h1, ← add_assoc, add_apply _ (∑ k, _), h2, add_zero]
   · have h3 := congrArg (fun A : 𝓗 →L[ℂ] 𝓗 ↦ A φ) h.commute_effective_hamiltonian.eq
     exact h3.trans (by rw [mul_apply_eq_comp,

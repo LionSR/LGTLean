@@ -131,7 +131,7 @@ theorem repr_matterEmb_mul_linkEmb_mul {v w : V} (hvw : v ≠ w) (e : E) (a c : 
     b.repr ((S.matterEmb v a * (S.linkEmb e u * S.matterEmb w c)) (b x')) x =
       if (∀ s, s ≠ v → s ≠ w → x.1 s = x'.1 s) ∧ ∀ f ≠ e, x.2 f = x'.2 f then
         η a (x'.1 v) (x.1 v) * (ρ u (x'.2 e) (x.2 e) * η c (x'.1 w) (x.1 w)) else 0 := by
-  simp only [Module.End.mul_apply, h.matterEmb w, h.linkEmb, map_smul, Finsupp.sum,
+  simp only [mul_apply_eq_comp, h.matterEmb w, h.linkEmb, map_smul, Finsupp.sum,
     Finsupp.finsetSum_apply, map_sum, Finsupp.smul_apply, smul_eq_mul, h.repr_matterEmb,
     Function.update_of_ne hvw]
   split_ifs with h1
@@ -224,7 +224,7 @@ theorem repr_fermionHopping (e : E) (x x' : (V → Y) × (E → Z)) :
     induction univ.filter (· < v) using Finset.induction_on with
     | empty => simp
     | insert u s hu ih => rw [prod_insert hu, sum_insert hu, ih, hocc, zpow_add₀ (by norm_num)]
-  rw [S.fermionHopping_eq_jwString_mul, Module.End.mul_apply, Module.End.mul_apply, h1, map_smul,
+  rw [S.fermionHopping_eq_jwString_mul, mul_apply_eq_comp, mul_apply_eq_comp, h1, map_smul,
     map_smul, map_smul, Finsupp.smul_apply, repr_of_diagonal (h1 _), Lattice.stringSign,
     zpow_add₀ (by norm_num), smul_eq_mul]
   ring
@@ -367,10 +367,10 @@ omit [LinearOrder V] [Fintype V] in
 /-- The columns of an operator of a vertex are those of the operator on the one vertex. -/
 theorem isColumnBounded_matterEmb {a : AM} {c : ℝ}
     (ha : ∀ y, ∑ y' ∈ (η a y).support, ‖η a y y'‖ ≤ c) (v : V) :
-    IsColumnBounded b (S.matterEmb v a) c := fun x ↦ by
+    IsColumnBounded b (S.matterEmb v a) c := .of_basis fun x ↦ by
   rw [h.matterEmb, Finsupp.sum]
-  refine (normOne_sum_le _ _).trans ((sum_le_sum fun y _ ↦ ?_).trans (ha (x.1 v)))
-  rw [normOne_smul, normOne_basis, mul_one]
+  refine (coeffNorm_sum_le _ _ _).trans ((sum_le_sum fun y _ ↦ ?_).trans (ha (x.1 v)))
+  rw [coeffNorm_smul, coeffNorm_self, mul_one]
 
 include hτ hε
 
@@ -382,19 +382,19 @@ theorem isColumnBounded_fermionHopping
     (hψ' : ∀ i y, ∑ y' ∈ (η (μ.ψdag i) y).support, ‖η (μ.ψdag i) y y'‖ ≤ 1) {x y : V}
     (p : Λ.Path x y) {c : ℝ} (hc : 0 ≤ c) (hp : ∀ i j, IsColumnBounded b (S.wilsonLine p i j) c) :
     IsColumnBounded b (S.fermionHopping (fun _ ↦ τ) p) (Fintype.card n ^ 2 * c) := by
-  have h1 : ∀ v, IsColumnBounded b (S.jwString (fun _ ↦ τ) v) 1 := fun v x ↦ by
-    rw [jwString, h.jwStringOn_basis hτ, normOne_smul, normOne_basis, mul_one, norm_prod]
+  have h1 : ∀ v, IsColumnBounded b (S.jwString (fun _ ↦ τ) v) 1 := fun v ↦ .of_basis fun x ↦ by
+    rw [jwString, h.jwStringOn_basis hτ, coeffNorm_smul, coeffNorm_self, mul_one, norm_prod]
     exact (prod_eq_one fun u _ ↦ hε _).le
   have h2 : ∀ v i, IsColumnBounded b (S.jwCreation (fun _ ↦ τ) v i) 1 := fun v i ↦ by
-    have h3 := (h1 v).mul zero_le_one (h.isColumnBounded_matterEmb (hψ' i) v)
+    have h3 := (h1 v).mul (h.isColumnBounded_matterEmb (hψ' i) v) zero_le_one
     rw [one_mul, ← h.creation_apply] at h3
     exact h3
   have h2' : ∀ v i, IsColumnBounded b (S.jwAnnihilation (fun _ ↦ τ) v i) 1 := fun v i ↦ by
-    have h3 := (h1 v).mul zero_le_one (h.isColumnBounded_matterEmb (hψ i) v)
+    have h3 := (h1 v).mul (h.isColumnBounded_matterEmb (hψ i) v) zero_le_one
     rw [one_mul, ← h.annihilation_apply] at h3
     exact h3
-  have h4 := IsColumnBounded.sum univ fun i _ ↦ (h2 x i).mul zero_le_one
-    (IsColumnBounded.sum univ fun j _ ↦ (hp i j).mul hc (h2' y j))
+  have h4 := IsColumnBounded.sum univ fun i _ ↦ (h2 x i).mul
+    (IsColumnBounded.sum univ fun j _ ↦ (hp i j).mul (h2' y j) hc) zero_le_one
   refine h4.mono (le_of_eq ?_)
   simp only [sum_const, card_univ, nsmul_eq_mul]
   ring
@@ -413,7 +413,7 @@ include h
 theorem commute_magneticOp_setLabel (p : P) (y₁ : V → Y) :
     Commute (S.magneticOp plaq β p) (setLabel b y₁) := by
   have h1 : ∀ e a, Commute (S.linkEmb e a) (setLabel b y₁) := fun e a ↦ b.ext fun x ↦ by
-    rw [Module.End.mul_apply, Module.End.mul_apply, setLabel_basis, h.linkEmb, h.linkEmb,
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, setLabel_basis, h.linkEmb, h.linkEmb,
       Finsupp.sum, Finsupp.sum, map_sum]
     exact sum_congr rfl fun z _ ↦ by rw [map_smul, setLabel_basis]
   exact commute_magneticOp_of_commute (fun e i j ↦ h1 e _) (fun e i j ↦ h1 e _) p
@@ -425,7 +425,7 @@ theorem repr_magneticOp_of_eq {p : P} {x x' : (V → Y) × (E → Z)} (hx : x.1 
       b.repr (S.magneticOp plaq β p (b x')) x := by
   have h1 := LinearMap.congr_fun
     (h.commute_magneticOp_setLabel (plaq := plaq) (β := β) p y₁).eq (b x')
-  rw [Module.End.mul_apply, Module.End.mul_apply, setLabel_basis] at h1
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, setLabel_basis] at h1
   rw [h1, repr_setLabel (y₀ := x'.1) (fun s hs ↦ hy s x' hs), ← hx]
 
 variable [LinearOrder V] [Fintype V] [Fintype E] {occ : Y → ℤ} {par : Z → ℤ}
@@ -569,7 +569,7 @@ theorem phasedElement_interactionOp_inr
         (.forward e (.nil (Λ.dst e)) : Λ.Path (Λ.src e) (Λ.dst e))) x' x) := by
   simp only [phasedElement, interactionOp, Sum.elim_inr, LinearMap.add_apply, LinearMap.smul_apply,
     map_add, map_smul, Finsupp.add_apply, Finsupp.smul_apply, smul_eq_mul, star_mul', star_star]
-  rw [isAdjoint_iff_repr.1 (hadj e) x x']
+  rw [isAdjoint_iff.1 (hadj e) x x']
   ring
 
 /-- **A lattice gauge theory with fermions at strong coupling and large mass is weakly coupled**
@@ -607,11 +607,11 @@ theorem IsUniformTheory.isWeaklyCoupledMatter (h : S.IsUniformTheory b ℓ μ ρ
   have hu := h.toIsUniform
   have hτ := h.string_basis
   have hJ := h.isJWString
-  have hadjU := h.isAdjoint_Urev
+  have hadjU := fun e i j ↦ (h.isUnitary.link_adjoint e j i).symm
   have hadj : ∀ e, IsAdjoint b (S.fermionHopping (fun _ ↦ τ)
       (.forward e (.nil (Λ.dst e)) : Λ.Path (Λ.src e) (Λ.dst e))) (S.fermionHopping (fun _ ↦ τ)
         (.backward e (.nil (Λ.src e)) : Λ.Path (Λ.dst e) (Λ.src e))) := fun e ↦
-    S.isAdjoint_fermionHopping (τ := fun _ ↦ τ) h.isAdjoint_string h.isAdjoint_creation hadjU _
+    h.isUnitary.isAdjoint_fermionHopping _
   have hε : ∀ y, ‖ε y‖ = 1 := fun y ↦ by rw [hocc, norm_zpow, norm_neg, norm_one, _root_.one_zpow]
   have hc0 : 0 ≤ c := by
     by_contra h1
@@ -627,7 +627,7 @@ theorem IsUniformTheory.isWeaklyCoupledMatter (h : S.IsUniformTheory b ℓ μ ρ
       refine hx ?_
       simp only [interactionOp, Sum.elim_inr, LinearMap.add_apply, LinearMap.smul_apply, map_add,
         map_smul, Finsupp.add_apply, Finsupp.smul_apply]
-      rw [← isAdjoint_iff_repr.1 (hadj e) x x', hu.repr_fermionHopping hτ hocc,
+      rw [← isAdjoint_iff.1 (hadj e) x x', hu.repr_fermionHopping hτ hocc,
         hu.repr_fermionHopping hτ hocc, h1.1, h1.2]
       simp
   have hoff : ∀ e x x', b.repr (S.localHopping e (b x')) x ≠ 0 →

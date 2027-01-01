@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Models.FluxMatter.LocalNet
-import LGTLean.Models.FluxMatter.StrongCoupling
+import LGTLean.Models.FluxMatter.StrongCouplingGap
 import LGTLean.Reduction.LocalTransfer
 
 /-!
@@ -135,7 +135,7 @@ theorem staticCharge_flipAddPerm {F : Finset V} {b : V → Bool} (f : E → ℤ)
   linear_combination h1
 
 omit [Fintype V] in
-private theorem swapOcc_flipSet {F : Finset V} {x y : V} (hx : x ∉ F) (hy : y ∉ F)
+private theorem swapOcc_flipSet_of_notMem {F : Finset V} {x y : V} (hx : x ∉ F) (hy : y ∉ F)
     (occ : V → Bool) : swapOcc x y (flipSet F occ) = flipSet F (swapOcc x y occ) := by
   funext v
   by_cases h1 : v = x
@@ -145,9 +145,6 @@ private theorem swapOcc_flipSet {F : Finset V} {x y : V} (hx : x ∉ F) (hy : y 
     · subst h2
       simp [swapOcc, flipSet, hx, hy]
     · simp [swapOcc, flipSet, Equiv.swap_apply_of_ne_of_ne h1 h2]
-
-private theorem neg_one_zpow_congr {a b : ℤ} (h : Even (a - b)) : (-1 : ℂ) ^ a = (-1) ^ b := by
-  rw [← sub_add_cancel a b, zpow_add₀ (by norm_num), h.neg_one_zpow, one_mul]
 
 omit [Fintype V] in
 /-- The vertices of `F` above and below a vertex that is not in `F`. -/
@@ -201,7 +198,7 @@ private theorem hopSign_flipSet {F : Finset V} {x y : V} (hxy : x ≠ y) (hx : x
   obtain ⟨a', ha'⟩ := h4 y
   rw [hopSign_eq_zpow hxy h7 h8, hopSign_eq_zpow hxy h1 h2, flipSign, flipSign,
     ← zpow_add₀ (by norm_num), ← zpow_add₀ (by norm_num), h3, h3, h6, ha, ha']
-  refine neg_one_zpow_congr ⟨F.card - (F.filter (y < ·)).card - a - a', ?_⟩
+  refine Lattice.neg_one_zpow_congr ⟨F.card - (F.filter (y < ·)).card - a - a', ?_⟩
   linear_combination card_filter_lt_add hx + card_filter_lt_add hy
 
 variable [Fintype P]
@@ -265,7 +262,7 @@ theorem isLocalTransfer (hΛ : ∀ e, Λ.src e ≠ Λ.dst e) (F : Finset V) (b :
     | inl p => exact Prod.ext rfl (add_right_comm c.2 f _)
     | inr e =>
       rw [inr_mem_hopsAt, not_or] at hk
-      refine Prod.ext (swapOcc_flipSet hk.1 hk.2 c.1) ?_
+      refine Prod.ext (swapOcc_flipSet_of_notMem hk.1 hk.2 c.1) ?_
       change c.2 + f + Pi.single e (occNum (flipSet F c.1) (Λ.dst e) -
         occNum (flipSet F c.1) (Λ.src e)) = c.2 + Pi.single e _ + f
       rw [add_right_comm]

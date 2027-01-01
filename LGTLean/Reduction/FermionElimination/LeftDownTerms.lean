@@ -4,7 +4,6 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Reduction.FermionElimination.GlobalTerms
-import LGTLean.Reduction.FermionElimination.PathTerms
 
 /-!
 # Elimination of fermionic matter: strings to the left and down in the bulk
@@ -27,7 +26,7 @@ factor of the string up from `y` to `x`: the left and lower links at every verte
 uppermost one `x`. The coefficient is `i^L` instead of `-i^L`: the `L` links are followed
 backwards, and at every inner vertex the incoming link comes before the outgoing one in the
 order, so no sign changes arise from collecting the sign factors
-(`LGT.FermionElimination.Setup.globalConj_reversedString_of_reverse_order`).
+(`LGT.FermionElimination.Setup.globalConj_reversedString_of_order`).
 
 With `W = U†` the string to the left from `z_L` to `z_0` is the Hermitian conjugate
 `ψ_{z_L}† U_L† ⋯ U_1† ψ_{z_0}` of the horizontal meson `ψ_{z_0}† U_1 ⋯ U_L ψ_{z_L}` (`mes0`).
@@ -41,8 +40,6 @@ Source: Zohar and Cirac, arXiv:1805.05347, `Urtrans` and `sgnfactors` (lines 244
 
 ## Main results
 
-* `LGT.FermionElimination.map_range_sub` — `(f (L - j))_{j < L}` is the reversed list of
-  `(f (j + 1))_{j < L}`.
 * `LGT.FermionElimination.Setup.globalConj_leftMeson` — the transformed string to the left, with
   the sign factor `ξ_𝓜` and the coefficient `i^L`.
 * `LGT.FermionElimination.Setup.globalConj_downMeson` — the transformed string down, with the
@@ -55,37 +52,12 @@ namespace LGT
 
 namespace FermionElimination
 
-/-- Reading `f (L), f (L - 1), …, f (1)` along `List.range L`: the list `(f (L - j))_{j < L}` is
-`(f (j + 1))_{j < L}` reversed. -/
-theorem map_range_sub {α : Type*} (f : ℕ → α) (L : ℕ) :
-    (List.range L).map (fun j ↦ f (L - j)) = (List.range L).reverse.map fun j ↦ f (j + 1) := by
-  induction L with
-  | zero => simp
-  | succ L ih =>
-    have h1 : (List.range (L + 1)).reverse = L :: (List.range L).reverse := by
-      simp [List.range_succ]
-    rw [h1, List.range_succ_eq_map, List.map_cons, List.map_cons, List.map_map, ← ih,
-      Nat.sub_zero]
-    congr 1
-    exact List.map_congr_left fun j _ ↦ by simp
-
 namespace Setup
 
 open Matrix
 
 variable {V E : Type*} {Λ : Lattice V E} {O : LinkOrder Λ} {R : Type*} [Ring R] [Algebra ℂ R]
   (S : Setup O R) {n : Type*} [Fintype n] [DecidableEq n]
-
-omit [Algebra ℂ R] in
-/-- The sign factor of a string read backwards: the product of the operators `P` over the lists
-`xiLinks (ℓ (L - j))` is the product over the lists `xiLinks (ℓ (j + 1))`. -/
-theorem prod_xiLinks_sub [DecidableEq E] (ℓ : ℕ → E) (L : ℕ) :
-    (((List.range L).flatMap fun j ↦ O.xiLinks (ℓ (L - j))).map S.P).prod =
-      (((List.range L).flatMap fun j ↦ O.xiLinks (ℓ (j + 1))).map S.P).prod := by
-  refine S.parity.prod_map_eq_of_perm (D := []) ?_
-  rw [List.append_nil, List.append_nil, List.flatMap_def, List.flatMap_def,
-    map_range_sub (fun k ↦ O.xiLinks (ℓ k)), ← List.flatMap_def, ← List.flatMap_def]
-  exact (List.reverse_perm _).flatMap_right _
 
 /-- **The transformed string to the left under `𝒰` in the bulk.** For the order `h, v, h', v'`,
 number the vertices of a horizontal string of `L ≥ 1` links from the left as in
@@ -103,10 +75,8 @@ The source treats the horizontal meson to the right only (`mestr`, lines 303–3
 the left is an extension of the source (line 304). Source: arXiv:1805.05347, `Urtrans` and
 `sgnfactors` (lines 244–255), `etadef` (line 267), `mes0` and `mestr` (lines 303–316). -/
 theorem globalConj_leftMeson [Fintype V] {hor up down : ℕ → E} {z : ℕ → V} {L : ℕ} (hL : L ≠ 0)
-    (hdist : ∀ i ≤ L, ∀ j ≤ L, hor i = hor j → i = j)
-    (hz : ∀ j < L, Λ.src (hor (j + 1)) = z j ∧ Λ.dst (hor (j + 1)) = z (j + 1))
-    (hlinks : ∀ j < L, O.links (z j) = [hor (j + 1), up j, hor j, down j]) {B : List E}
-    (hlast : O.links (z L) = B ++ [hor L, down L]) {W : E → Matrix n n R}
+    (h : O.IsHorString hor up down z L) (hdist : ∀ i ≤ L, ∀ j ≤ L, hor i = hor j → i = j)
+    {W : E → Matrix n n R}
     (hW : ∀ ℓ i j, IsLinkOp S.P ℓ (W ℓ i j) ∧ S.CommutesWithModes (W ℓ i j)) {ψd ψ : n → R}
     (hψ : ∀ m, S.AnticommutesWithModes (ψd m) ∧ S.AnticommutesWithModes (ψ m) ∧
       ∀ ℓ, Commute (ψd m) (S.P ℓ) ∧ Commute (ψ m) (S.P ℓ))
@@ -117,19 +87,9 @@ theorem globalConj_leftMeson [Fintype V] {hor up down : ℕ → E} {z : ℕ → 
           (((List.range L).reverse.map fun j ↦ W (hor (j + 1))).prod *ᵥ
             fun m ↦ S.c (z 0) * ψ m))) * Ω := by
   classical
-  have hinj := O.horString_injective hdist hlinks hlast
-  have h := S.globalConj_reversedString_of_reverse_order (N := L) (v := fun j ↦ z (L - j))
-    (ℓ := fun j ↦ hor (L - j)) (W := fun j ↦ W (hor (L - j)))
-    (fun j hj ↦ by
-      have h := hz (L - (j + 1)) (by omega)
-      rwa [show L - (j + 1) + 1 = L - j by omega] at h)
-    (fun i hi j hj hij ↦ by have := hinj _ (Nat.sub_le L i) _ (Nat.sub_le L j) hij; omega)
-    (fun j hj ↦ ⟨[], [up (L - (j + 1))], [down (L - (j + 1))], by
-      rw [hlinks _ (by omega), show L - j = L - (j + 1) + 1 by omega]; rfl⟩)
-    (fun j _ a b ↦ hW _ a b) hψ hΩ
-  rw [S.prod_xiLinks_sub hor L, O.prod_xiLinks_horString S.parity hL hz hlinks hlast,
-    map_range_sub (fun k ↦ W (hor k)), Nat.sub_zero, Nat.sub_self] at h
-  rw [h, smul_mul_assoc]
+  rw [S.globalConj_reversedString_of_order h.ends (h.injective hdist) h.order
+    (W := fun j ↦ W (hor (j + 1))) (fun j _ ↦ hW _) hψ hΩ, h.prod_xiLinks S.parity hL,
+    smul_mul_assoc]
 
 /-- **The transformed string down under `𝒰` in the bulk.** For the order `h, v, h', v'`, number
 the vertices of a vertical string of `L ≥ 1` links from below as in
@@ -147,10 +107,8 @@ The source treats the horizontal meson to the right only (`mestr`, lines 303–3
 down is an extension of the source (line 304). Source: arXiv:1805.05347, `Urtrans` and
 `sgnfactors` (lines 244–255), `etadef` (line 267), `mes0` and `mestr` (lines 303–316). -/
 theorem globalConj_downMeson [Fintype V] {ver right left : ℕ → E} {z : ℕ → V} {L : ℕ}
-    (hdist : ∀ i ≤ L, ∀ j ≤ L, ver i = ver j → i = j)
-    (hz : ∀ j < L, Λ.src (ver (j + 1)) = z j ∧ Λ.dst (ver (j + 1)) = z (j + 1))
-    (hlinks : ∀ j < L, O.links (z j) = [right j, ver (j + 1), left j, ver j]) {B : List E}
-    (hlast : O.links (z L) = B ++ [ver L]) {W : E → Matrix n n R}
+    (h : O.IsVertString ver right left z L) (hdist : ∀ i ≤ L, ∀ j ≤ L, ver i = ver j → i = j)
+    {W : E → Matrix n n R}
     (hW : ∀ ℓ i j, IsLinkOp S.P ℓ (W ℓ i j) ∧ S.CommutesWithModes (W ℓ i j)) {ψd ψ : n → R}
     (hψ : ∀ m, S.AnticommutesWithModes (ψd m) ∧ S.AnticommutesWithModes (ψ m) ∧
       ∀ ℓ, Commute (ψd m) (S.P ℓ) ∧ Commute (ψ m) (S.P ℓ))
@@ -161,19 +119,8 @@ theorem globalConj_downMeson [Fintype V] {ver right left : ℕ → E} {z : ℕ �
           (((List.range L).reverse.map fun j ↦ W (ver (j + 1))).prod *ᵥ
             fun m ↦ S.c (z 0) * ψ m))) * Ω := by
   classical
-  have hinj := O.vertString_injective hdist hlinks hlast
-  have h := S.globalConj_reversedString_of_reverse_order (N := L) (v := fun j ↦ z (L - j))
-    (ℓ := fun j ↦ ver (L - j)) (W := fun j ↦ W (ver (L - j)))
-    (fun j hj ↦ by
-      have h := hz (L - (j + 1)) (by omega)
-      rwa [show L - (j + 1) + 1 = L - j by omega] at h)
-    (fun i hi j hj hij ↦ by have := hinj _ (Nat.sub_le L i) _ (Nat.sub_le L j) hij; omega)
-    (fun j hj ↦ ⟨[right (L - (j + 1))], [left (L - (j + 1))], [], by
-      rw [hlinks _ (by omega), show L - j = L - (j + 1) + 1 by omega]; rfl⟩)
-    (fun j _ a b ↦ hW _ a b) hψ hΩ
-  rw [S.prod_xiLinks_sub ver L, O.prod_xiLinks_vertString hz hlinks hlast,
-    map_range_sub (fun k ↦ W (ver k)), Nat.sub_zero, Nat.sub_self] at h
-  rw [h, smul_mul_assoc]
+  rw [S.globalConj_reversedString_of_order h.ends (h.injective hdist) h.order
+    (W := fun j ↦ W (ver (j + 1))) (fun j _ ↦ hW _) hψ hΩ, h.prod_xiLinks, smul_mul_assoc]
 
 end Setup
 

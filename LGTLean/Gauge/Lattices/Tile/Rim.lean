@@ -1,0 +1,98 @@
+/-
+Copyright (c) 2026 LGTLean contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: LGTLean contributors
+-/
+import LGTLean.Gauge.Lattices.Tile.Layout
+import LGTLean.Gauge.Sweep.Root
+
+/-!
+# The last horizontal cycle as the fixed row
+
+Sweep the marked vertical links first, releasing their winding
+value before advancing to the next row. Only the horizontal winding
+value has to survive until closure.
+-/
+
+open Finset LGT.GaugeSweep ManyBody.Routing
+
+noncomputable section
+
+namespace LGT.SquareTorus.Tile.Rim
+
+variable {L : ℕ} [NeZero L]
+
+local notation "𝒱" => ZMod L × ZMod L
+local notation "ℰ" => (ZMod L × ZMod L) × Bool
+
+
+/-- Use a single pivot on the fixed horizontal cycle. -/
+def loop (L : ℕ) [NeZero L] :
+    Layout (ZMod L × ZMod L) ((ZMod L × ZMod L) × Bool) Unit Bool where
+  graph := squareTorus L
+  root := (0, -1)
+  mark := marker
+  owner _ := ()
+  core := univ.filter fun v ↦ v.2 = -1
+  pivot _ := ((0, -1), false)
+
+local notation "ℓ" => loop L
+
+variable {v : ZMod L × ZMod L}
+
+@[simp] theorem core : v ∈ (ℓ).core ↔ v.2 = -1 := by simp [loop]
+
+theorem line (x : ZMod L) : (ℓ).OnCore ((x, -1), false) :=
+  ⟨core.2 rfl, core.2 rfl⟩
+
+theorem root : (ℓ).root ∈ (ℓ).core := core.2 rfl
+
+theorem marks : ∀ m, ∃ e, (ℓ).mark e = some m := by
+  rintro (_ | _)
+  · exact ⟨((-1, -1), false), by simp [loop, marker]⟩
+  exact ⟨((0, -1), true), by simp [loop, marker]⟩
+
+theorem valid : (ℓ).Valid := by
+  refine ⟨fun _ ↦ rfl, fun _ ↦ line 0, fun e _ ↦ ⟨rfl, fun m hm ↦ ⟨rfl, ?_⟩⟩⟩
+  rcases e with ⟨⟨x, y⟩, d⟩
+  cases d
+  · exact .inr ⟨((x, -1), false), line x, hm⟩
+  left
+  apply core.2
+  by_cases h : y + 1 = 0
+  · exact eq_neg_of_add_eq_zero_left h
+  simp [loop, marker, h] at hm
+
+theorem connected : (ℓ).Connected := by
+  rintro ⟨⟩ P h0 h
+  have hL := NeZero.pos L
+  let i : Axis L L := ⟨0, Nat.succ_pos _⟩
+  have all (x : ZMod L) : index L x = i :=
+    Fin.ext (Nat.div_eq_of_lt x.val_lt)
+  have edge (x : ZMod L) : P (x, -1) ↔ P (low i, -1) := by
+    refine along hL (fun z ↦ P (z, -1)) (fun z _ _ hz ↦ ?_) (all x)
+    exact h ((z, -1), false) ((ℓ).mem_outgoing.2 ⟨line _, rfl⟩) rfl (by simp [loop, marker, hz])
+  have row (v : 𝒱) (hv : v ∈ (ℓ).bank ()) : P v ↔ P (low i, -1) := by
+    have he := core.1 ((ℓ).mem_bank.1 hv).1
+    rcases v with ⟨x,y⟩
+    change y = -1 at he
+    rw [he]
+    exact edge _
+  obtain ⟨v, hv, hp⟩ := h0
+  exact fun w hw ↦ (row w hw).2 ((row v hv).1 hp)
+
+theorem size : (ℓ).core.card ≤ L := by
+  have hh : (ℓ).core ⊆ univ.image (fun x : ZMod L ↦ (x, -1)) :=
+    fun v hv ↦ mem_image.2 ⟨v.1, mem_univ _, by rw [← core.1 hv]⟩
+  exact (card_le_card hh).trans (card_image_le.trans_eq (by rw [card_univ, ZMod.card]))
+
+theorem outgoing (i : Unit) : ((ℓ).outgoing i).card ≤ 2 * L := by
+  have hh : (ℓ).outgoing i ⊆ (ℓ).core ×ˢ (univ : Finset Bool) :=
+    fun _ he ↦ mem_product.2 ⟨((ℓ).mem_outgoing.1 he).1.1, mem_univ _⟩
+  refine (card_le_card hh).trans ?_
+  rw [card_product, card_univ, Fintype.card_bool, mul_comm]
+  exact Nat.mul_le_mul_left _ size
+
+end LGT.SquareTorus.Tile.Rim
+
+end

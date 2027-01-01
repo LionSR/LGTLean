@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Examples.CompactQEDPhysicalFluxTail
+import LGTLean.Gauge.Forest
 import LGTLean.Gauge.Lattices.HypercubicOpenDistance
 
 /-!
@@ -68,18 +69,16 @@ namespace CompactQED
 variable {V E : Type*} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E] {Λ : Lattice V E}
   {P : Type*} [Fintype P] {plaq : P → Σ x : V, Λ.Path x x} {g : ℝ}
 
-/-- **The energy of static charges is at least their electrostatic energy**, in the form with a
-potential. For charges `q` for which Gauss' law `div l = q` has a solution and every real function
-`u` of the vertices, the least energy with the charges `q` is at least
-`E₀ + g² (Σ_v u_v q_v - ½ Σ_e (u_{src e} - u_{dst e})²)`, `E₀` the ground state energy. -/
-theorem add_le_groundEnergy_charges (hg : g ≠ 0) {q : V → ℤ}
-    (hq : ∃ l : E → ℤ, ∀ v, Λ.divergence l v = q v) (u : V → ℝ) :
-    (hopData Λ plaq g).groundEnergy Set.univ +
-        g ^ 2 * (∑ v, u v * q v - (∑ e, (u (Λ.src e) - u (Λ.dst e)) ^ 2) / 2) ≤
-      (hopData Λ plaq g).groundEnergy {l | ∀ v, Λ.divergence l v = q v} := by
-  obtain ⟨l₀, hl₀⟩ := hq
-  refine le_groundEnergy ⟨l₀, hl₀⟩ fun y hy ↦ ?_
-  set a : E → ℝ := fun e ↦ u (Λ.src e) - u (Λ.dst e) with ha
+omit [Fintype V] [DecidableEq V] in
+/-- Diamagnetic lower bound with a linear constraint on the flux.
+The constraint can fix a winding, a charge, or any linear combination. -/
+theorem add_le_groundEnergy_linear [Finite V] (hg : g ≠ 0) {S : Set (E → ℤ)}
+    (hS : S.Nonempty) (a : E → ℝ) {c : ℝ} (hc : ∀ l ∈ S, ∑ e, a e * l e = c) :
+    (hopData Λ plaq g).groundEnergy Set.univ + g ^ 2 * (c - (∑ e, a e ^ 2) / 2) ≤
+      (hopData Λ plaq g).groundEnergy S := by
+  classical
+  let := Fintype.ofFinite V
+  refine le_groundEnergy hS fun y hy ↦ ?_
   have hsum : Summable fun l : E → ℤ ↦ (∑ e, (l e : ℝ) ^ 2) * ‖y l‖ ^ 2 := by
     refine summable_of_hasFiniteSupport (hy.1.subset fun l hl ↦ ?_)
     rw [Function.mem_support] at hl ⊢
@@ -89,16 +88,30 @@ theorem add_le_groundEnergy_charges (hg : g ≠ 0) {q : V → ℤ}
     (sq_nonneg ‖y‖)).trans (groundEnergy_mul_le (diag_backgroundData_nonneg a) _
       ⟨hy.1, fun _ _ ↦ Set.mem_univ _⟩)
   rw [energy_backgroundData a hsum] at h1
-  have h2 : ∑ e, a e * meanFlux y e = (∑ v, u v * q v) * ‖y‖ ^ 2 := by
+  have h2 : ∑ e, a e * meanFlux y e = c * ‖y‖ ^ 2 := by
     rw [← (hasSum_linear_mul_norm_sq a hsum).tsum_eq, ← tsum_norm_sq, ← tsum_mul_left]
     refine tsum_congr fun l ↦ ?_
     by_cases hl : y l = 0
     · simp [hl]
-    · rw [← Lattice.sum_mul_divergence (Λ := Λ) l u]
-      congr 1
-      exact sum_congr rfl fun v _ ↦ by rw [hy.2 hl v]
+    · rw [hc l (hy.2 hl)]
   rw [h2] at h1
   linarith
+
+/-- **The energy of static charges is at least their electrostatic energy**, in the form with a
+potential. For charges `q` for which Gauss' law `div l = q` has a solution and every real function
+`u` of the vertices, the least energy with the charges `q` is at least
+`E₀ + g² (Σ_v u_v q_v - ½ Σ_e (u_{src e} - u_{dst e})²)`, `E₀` the ground state energy. -/
+theorem add_le_groundEnergy_charges (hg : g ≠ 0) {q : V → ℤ}
+    (hq : ∃ l : E → ℤ, ∀ v, Λ.divergence l v = q v) (u : V → ℝ) :
+    (hopData Λ plaq g).groundEnergy Set.univ +
+        g ^ 2 * (∑ v, u v * q v - (∑ e, (u (Λ.src e) - u (Λ.dst e)) ^ 2) / 2) ≤
+      (hopData Λ plaq g).groundEnergy {l | ∀ v, Λ.divergence l v = q v} := by
+  refine add_le_groundEnergy_linear (S := {l | ∀ v, Λ.divergence l v = q v}) hg hq
+    (fun e ↦ u (Λ.src e) - u (Λ.dst e)) fun l hl ↦ ?_
+  have h := Λ.sum_divergence_zsmul l u
+  simp only [zsmul_eq_mul'] at h
+  rw [← h]
+  exact sum_congr rfl fun v _ ↦ by rw [hl v]
 
 /-- **The static potential of compact QED is at least the lattice Coulomb potential.** If `u` solves
 Poisson's equation on the lattice with the charges `q`, `div (du) = q` for

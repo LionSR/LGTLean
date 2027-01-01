@@ -10,7 +10,7 @@ import LGTLean.Models.SU2Lattice.FluxTubeMinimal
 /-!
 # Example: screening of adjoint charges of `SU(2)` by loops of flux
 
-`LGT.RepBasis.exists_eigenvalue_eq_and_le` (`LGTLean/Models/SU2Lattice/FluxTubeMinimal.lean`)
+`LGT.RepBasis.exists_eigenvalue_eq_and_le` (`LGTLean/Models/RepBasisLattice/FluxTubeMinimal.lean`)
 proves the assertion of arXiv:1503.02312v2, line 1136, that the flux tube minimizes the electric
 energy between two static charges, under the hypothesis that a central element acts on the charge
 at `x` by a scalar `ω ≠ 1`. `LGTLean/Examples/S3Screening.lean` shows for `S₃` that the hypothesis
@@ -58,14 +58,13 @@ representation `r`, fails for the adjoint representation of `SU(2)`; the permane
 statement assumes a central element acting nontrivially on the charge. See
 `docs/paper-gaps/zcr16_flux_tube_minimality.tex`.
 
-**Scope restriction (normalization and basis):** the link variable is that of
-`LGT.SU2Irreps.normCoupling`, as in `LGTLean/Models/SU2Lattice/FluxTube.lean`; the statements
-use its covariance and that it sends the singlet block into the block of spin `½`. See
-`docs/paper-gaps/su2_monomial_coupling.tex`.
+The link variable is that of `LGT.SU2Irreps.normCoupling`, as in
+`LGTLean/Models/SU2Lattice/FluxTube.lean`; the statements use its covariance and that it sends the
+singlet block into the block of spin `½`.
 
 Source: Zohar, Cirac and Reznik, arXiv:1503.02312v2, lines 1095–1157, in particular line 1136
 and lines 1150–1157 (`E₀ = (g²/2) C₂(r) R`). The Clebsch–Gordan maps of `SU(2)` in the monomial
-bases: Zohar and Burrello, arXiv:1409.3085v2, Proposition 3 and lines 460–493. The screening
+bases: Zohar and Burrello, arXiv:1409.3085v2, Proposition 3, lines 458–483. The screening
 example is ours.
 
 The file sets `maxSynthPendingDepth` to `5`: the ring structure on the operators of the tensor
@@ -210,8 +209,8 @@ theorem units_apply_sum_eq {M κ : Type*} [AddCommMonoid M] [Module ℂ M] [Fint
     (u : Module.End ℂ M) (∑ β, T β (Φ β)) = ∑ β, T β (Φ' β) := by
   have hstep : ∀ β, (u : Module.End ℂ M) (T β (Φ β)) =
       ((u : Module.End ℂ M) * T β * ↑u⁻¹) ((u : Module.End ℂ M) (Φ β)) := fun β ↦ by
-    rw [Module.End.mul_apply, ← Module.End.mul_apply (↑u⁻¹ : Module.End ℂ M), Units.inv_mul,
-      Module.End.one_apply, Module.End.mul_apply]
+    rw [mul_apply_eq_comp, ← mul_apply_eq_comp (↑u⁻¹ : Module.End ℂ M), Units.inv_mul,
+      one_apply_eq_self, mul_apply_eq_comp]
   simp only [map_sum, hstep, hΦ, map_smul]
   rw [Finset.sum_comm]
   refine Finset.sum_congr rfl fun β' _ ↦ ?_
@@ -272,9 +271,7 @@ theorem col_eq_sum (Q : Matrix (Fin 3) (Fin 3) ℂ) (β : Fin 3) :
 theorem leftRight_linkVacuum (g h : G) :
     ((normCoupling D hD).gaugeLink.leftRight (g, h) :
       Module.End ℂ (RepBasis.Space fun k : ℕ ↦ Fin (k + 1))) linkVacuum = linkVacuum := by
-  simp only [GaugeLink.leftRight_apply, Units.val_mul]
-  change RepBasis.leftHom _ _ (RepBasis.rightHom _ _ linkVacuum) = linkVacuum
-  rw [linkVacuum, RepBasis.rightHom_single, RepBasis.leftHom_single]
+  rw [linkVacuum, RepBasis.linkVacuum, RepBasis.Coupling.gaugeLink_leftRight_single]
   simp [irrep_apply, rep_zero]
 
 /-- **A gauge transformation on the product state** acts by `D¹(k x)` on the charge at `x` and
@@ -303,9 +300,9 @@ theorem gauge_productState (hxy : x ≠ y) (k : V → G) (β γ : Fin 3) :
   simp only [hl]
   rw [show (fun v ↦ (((matter D x y) v).charge (k v) : Module.End ℂ (Fin 3 → ℂ))
       (matterState x y β γ v)) = _ from hm]
-  simp only [MultilinearMap.map_update_sum, MultilinearMap.map_update_smul,
+  simp only [MultilinearMap.map_update_sum, MultilinearMap.map_update_smul, RingHom.id_apply,
     Function.update_comm (Ne.symm hxy)]
-  simp only [MultilinearMap.map_update_sum, MultilinearMap.map_update_smul,
+  simp only [MultilinearMap.map_update_sum, MultilinearMap.map_update_smul, RingHom.id_apply,
     Function.update_comm hxy, productState, matterState, Finset.smul_sum, TensorProduct.sum_tmul,
     TensorProduct.smul_tmul', smul_smul]
 
@@ -347,7 +344,7 @@ theorem fluxFree_productState (β γ : Fin 3) (s : Finset E) :
   congr 2
   funext e
   split_ifs
-  · exact blockProj_linkVacuum
+  · exact RepBasis.blockProj_linkVacuum
   · rfl
 
 omit [Fintype V] in
@@ -358,7 +355,7 @@ theorem electric_productState (g2 : ℂ) (β γ : Fin 3) :
   have he : ∀ e, (system D hD Λ x y).linkEmb e (RepBasis.electric (casimir g2))
       (productState x y β γ) = (0 : ℂ) • productState x y β γ := fun e ↦
     GaugeSystem.tensor_linkEmb_tprod_of_eq_smul _ _ _ e _ _ _
-      (by simp [electric_linkVacuum])
+      (by simp [RepBasis.electric_linkVacuum (casimir_zero g2)])
   simp only [GaugeSystem.electric, LinearMap.sum_apply, he, zero_smul, Finset.sum_const_zero]
 
 omit [Fintype V] in
@@ -394,7 +391,7 @@ theorem electric_screenedState (g2 : ℂ) (px : Λ.Path x x) (py : Λ.Path y y)
         (fun _ ↦ RepBasis.blockProj (fun k : ℕ ↦ Fin (k + 1)) 0) px.links
         ((system D hD Λ x y).wilsonLine py c d (productState x y β γ)) =
         (system D hD Λ x y).wilsonLine py c d (productState x y β γ) := by
-      rw [← Module.End.mul_apply, hcomm.eq, Module.End.mul_apply, fluxFree_productState]
+      rw [← mul_apply_eq_comp, hcomm.eq, mul_apply_eq_comp, fluxFree_productState]
     have h2 := GaugeSystem.electric_wilsonLine_of_card (system D hD Λ x y)
       (fun _ ↦ RepBasis.electric (casimir g2))
       (fun _ ↦ RepBasis.blockProj (fun k : ℕ ↦ Fin (k + 1)) 0) (g2 / 2 * (3 / 4))
@@ -562,7 +559,7 @@ theorem eq_one_of_matterEmb_charge {z : G} {χ : ℕ → ℂ} (hz : ∀ k, irrep
   have hq : (matter D x y x).charge z = 1 := Units.ext <| LinearMap.ext fun w ↦ by
     rw [Matter.static_charge_apply, chargeRep, ite_eq_left (Or.inl rfl), h2, Matrix.one_mulVec]
     rfl
-  rw [hq, Units.val_one, map_one, Module.End.one_apply] at hx
+  rw [hq, Units.val_one, map_one, one_apply_eq_self] at hx
   have h : (ω - 1) • Ψ = 0 := by rw [sub_smul, one_smul, ← hx, sub_self]
   exact sub_eq_zero.mp ((smul_eq_zero.mp h).resolve_right hΨ)
 

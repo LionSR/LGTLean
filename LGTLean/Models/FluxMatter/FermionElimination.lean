@@ -33,8 +33,9 @@ The source treats `U(N)` and `SU(2N)`; this is the abelian case, `U(1)` and its 
 two-colour fermions, is `LGT.SU2Lattice.RepBasis.globalConj_hamiltonian` in
 `LGTLean.Models.SU2Lattice.FermionElimination` (`docs/paper-gaps/zc18_bulk_sign_factors.tex`).
 
-Source: Zohar and Cirac, arXiv:1805.05347, lines 196–220, `Urtrans` (lines 244–255), `etadef`
-(line 267) and the transformed Hamiltonian (lines 275–302); appendix A, lines 466–514.
+Source: Zohar and Cirac, arXiv:1805.05347, lines 201–220, `Urtrans` (lines 244–255), `etadef`
+(line 267) and the transformed Hamiltonian (lines 278–302); appendix A, lines 466–514 (the
+operator `P` for `U(1)` and `ℤ_{2N}`).
 
 ## Main definitions
 
@@ -63,7 +64,7 @@ variable {G : Type*} [Group G] {F : Type*} [AddCommGroup F] (χ : Multiplicative
 
 /-- **The fermion elimination of abelian lattice gauge theory with fermions**: the auxiliary
 modes with the total parity of the sites as Klein factor, and `P_ℓ` the left translation by an
-element `z` with `z² = 1`. Source: arXiv:1805.05347, lines 196–220 and line 144. -/
+element `z` with `z² = 1`. Source: arXiv:1805.05347, lines 201–220 and line 144. -/
 abbrev eliminationSetup (O : LinkOrder Λ) {z : G} (hz : z * z = 1) :
     Setup O (AuxAlgebra (Module.End ℂ (StateSpace ℂ F V E)) V E) :=
   (system χ u hc Λ s).eliminationSetup τ z O (fun _ ↦ parity_mul_self) hz
@@ -73,7 +74,7 @@ element `z` of order two with `c(z) = -1`, any order of the links and the vacuum
 of the modes of type II, `𝒰 H 𝒰† Ω = H̃ Ω` with
 `H̃ = Σ_e f_e(E_e) + Σ_v m_v n_v + Σ_p β_p c_p ξ_p Tr W(p)
   + Σ_e (-i t_e) ξ_e η†_{src e} U_e η_{dst e} + Σ_e (i t'_e) ξ_e η†_{dst e} U_e† η_{src e}`.
-Source: arXiv:1805.05347, lines 275–302 (`H̃_M`, `H̃_E`, `H̃_hor`, `H̃_vert`, `HBtr`). -/
+Source: arXiv:1805.05347, lines 278–302 (`H̃_M`, `H̃_E`, `H̃_hor`, `H̃_vert`, `HBtr`). -/
 theorem globalConj_fermionicHamiltonian (O : LinkOrder Λ) {z : G} (hcz : c z = -1)
     (hz : z * z = 1) {P : Type*} [Fintype P] (plaq : P → Σ x : V, Λ.Path x x) (β : P → ℂ)
     (f : E → F → ℂ) (m : V → ℂ) (t t' : E → ℂ) :
@@ -116,7 +117,7 @@ theorem nontrivial_stateSpace [Finite V] [Finite E] : Nontrivial (StateSpace ℂ
 omit [LinearOrder V] in
 /-- **The vacuum projection of the modes of type II is nonzero** for the abelian model, so the
 transformed Hamiltonian of `LGT.FluxMatter.globalConj_fermionicHamiltonian` acts on a nonzero
-operator. Source: arXiv:1805.05347, lines 205–220 and 257–265. -/
+operator. Source: arXiv:1805.05347, lines 210–220 and 258–262. -/
 theorem eliminationSetup_vacuum_ne_zero (O : LinkOrder Λ) {z : G} (hz : z * z = 1) :
     (eliminationSetup χ u hc Λ s O hz).vacuum ≠ 0 := by
   have := nontrivial_stateSpace (F := F) (V := V) (E := E)

@@ -80,9 +80,6 @@ theorem propagator_apply_of_eigen (hV : IsSelfAdjoint V) {ψ : ℓ²(X, ℂ)} {E
 
 /-! ### The truncated dynamics -/
 
-theorem isSelfAdjoint_cut (B : Set X) : IsSelfAdjoint (cut B) :=
-  isSelfAdjoint_mulOp _ _ _
-
 theorem isSelfAdjoint_cut_mul_mul_cut (hV : IsSelfAdjoint V) (B : Set X) :
     IsSelfAdjoint (cut B * V * cut B) := by
   have h := hV.conjugate (cut B)

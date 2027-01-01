@@ -76,7 +76,7 @@ def dress (U Urev : Matrix n n A) (X : A) : Matrix n n A :=
 omit [DecidableEq n] in
 theorem dress_apply [DecidableEq n] (U Urev : Matrix n n A) (X : A) (a b : n) :
     dress U Urev X a b = ∑ k, U a k * X * Urev k b := by
-  simp [dress, mul_apply, diagonal_apply]
+  simp [dress, Matrix.mul_apply, diagonal_apply]
 
 theorem dress_add (U Urev : Matrix n n A) (X Y : A) :
     dress U Urev (X + Y) = dress U Urev X + dress U Urev Y := by
@@ -104,7 +104,7 @@ theorem dress_of_commute (hU : U * Urev = 1) {X : A} (h : ∀ a b, Commute X (U 
     dress U Urev X = scalar n X := by
   have : U * scalar n X = scalar n X * U := by
     ext a b
-    simp [mul_apply, scalar_apply, diagonal_apply, (h a b).eq]
+    simp [Matrix.mul_apply, scalar_apply, diagonal_apply, (h a b).eq]
   rw [dress, this, Matrix.mul_assoc, hU, Matrix.mul_one]
 
 /-- **Dressing adds the charge to the electric field**: if
@@ -116,8 +116,8 @@ theorem dress_gen (hU : U * Urev = 1) {E : A} {τ : Matrix n n 𝕜}
     ext a b
     have := h a b
     rw [sub_eq_iff_eq_add] at this
-    rw [Matrix.add_mul, add_apply]
-    simp only [mul_apply, scalar_apply, diagonal_apply, mul_ite, mul_zero, ite_mul, zero_mul,
+    rw [Matrix.add_mul, Matrix.add_apply]
+    simp only [Matrix.mul_apply, scalar_apply, diagonal_apply, mul_ite, mul_zero, ite_mul, zero_mul,
       Finset.sum_ite_eq, Finset.sum_ite_eq', Finset.mem_univ, ite_true, map_apply,
       ← Algebra.smul_def]
     rw [this]
@@ -131,7 +131,7 @@ variable (𝕜 U Urev) in
 `X ↦ Σ_k U_{ak} X U'_{ka}` of `LGT.dress`, a linear map on the observables. -/
 def dressAt (a : n) : A →ₗ[𝕜] A where
   toFun X := dress U Urev X a a
-  map_add' X Y := by rw [dress_add, add_apply]
+  map_add' X Y := by rw [dress_add, Matrix.add_apply]
   map_smul' z X := by simp [dress_apply, Finset.smul_sum]
 
 theorem dressAt_apply (a : n) (X : A) : dressAt 𝕜 U Urev a X = ∑ k, U a k * X * Urev k a :=
@@ -150,8 +150,8 @@ theorem dressAt_gen (hU : U * Urev = 1) {E : A} {τ : Matrix n n 𝕜}
     (h : ∀ a b, E * U a b - U a b * E = -∑ k, τ a k • U k b) (a : n) :
     dressAt 𝕜 U Urev a E = E + τ a a • 1 := by
   change dress U Urev E a a = _
-  rw [dress_gen hU h, add_apply, scalar_apply, diagonal_apply_eq, map_apply, Algebra.smul_def,
-    mul_one]
+  rw [dress_gen hU h, Matrix.add_apply, scalar_apply, diagonal_apply_eq, map_apply,
+    Algebra.smul_def, mul_one]
 
 /-- The square of a generator: `E² ↦ E² + 2 τ_{aa} E + (τ²)_{aa}`. -/
 theorem dressAt_gen_mul_self (hU : U * Urev = 1) (hU' : Urev * U = 1) {E : A} {τ : Matrix n n 𝕜}
@@ -162,8 +162,8 @@ theorem dressAt_gen_mul_self (hU : U * Urev = 1) (hU' : Urev * U = 1) {E : A} {�
     (Matrix.map_mul ..).symm
   rw [dress_mul hU', dress_gen hU h, Matrix.add_mul, Matrix.mul_add, Matrix.mul_add, h1,
     ← map_mul]
-  simp only [add_apply, scalar_apply, diagonal_apply_eq, diagonal_mul, mul_diagonal, map_apply,
-    ← Algebra.commutes, Algebra.smul_def, mul_one, map_ofNat]
+  simp only [Matrix.add_apply, scalar_apply, diagonal_apply_eq, diagonal_mul, mul_diagonal,
+    map_apply, ← Algebra.commutes, Algebra.smul_def, mul_one, map_ofNat]
   noncomm_ring
 
 /-- **The electric energy after one charge**: `C ↦ C + 2 V + c` for `C = Σ_c E_c²`, with

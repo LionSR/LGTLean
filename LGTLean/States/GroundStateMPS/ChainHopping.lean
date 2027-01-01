@@ -50,8 +50,8 @@ configurations, in terms of the extension of `T` to `ℓ²`. -/
 theorem IsGappedGroundStateIn.isGappedGroundState {X M : Type*} [AddCommGroup M] [Module ℂ M]
     {b : Module.Basis X ℂ M} {d : X → ℝ} {T : Module.End ℂ M} {κ : ℝ} {ψ : ℓ²(X, ℂ)}
     (h : IsGappedGroundStateIn b (diagOp b d + T) Set.univ κ ψ) {c : ℝ} (hc : 0 ≤ c)
-    (hT : IsBoundedBy b T c) (hadj : IsAdjoint b T T) :
-    IsGappedGroundState d (extend b T) ψ (groundEnergyOn b (diagOp b d + T) Set.univ) κ where
+    (hT : IsL2Bounded b T c) (hadj : IsAdjoint b T T) :
+    IsGappedGroundState d (extendL2 b T) ψ (groundEnergyOn b (diagOp b d + T) Set.univ) κ where
   norm_eq_one := h.norm_eq_one
   eigen x := by
     rw [← h.eigen x, actL2_eq_of_isAdjoint hc hT hadj fun x ↦ by
@@ -89,10 +89,10 @@ theorem boxIncl_single (i : I) :
     exact hx ⟨i, rfl⟩
 
 /-- The matrix elements of a diagonal operator plus a bounded operator on a box. -/
-theorem boxMatrix_extend_apply {T : Module.End ℂ M} {c : ℝ} (hT : IsBoundedBy b T c) (d : X → ℝ)
-    (i j : I) : boxMatrix e d (extend b T) i j =
+theorem boxMatrix_extend_apply {T : Module.End ℂ M} {c : ℝ} (hT : IsL2Bounded b T c) (d : X → ℝ)
+    (i j : I) : boxMatrix e d (extendL2 b T) i j =
       diagonal (fun i ↦ (d (e i) : ℂ)) i j + b.repr (T (b (e j))) (e i) := by
-  rw [boxMatrix, Matrix.add_apply, of_apply, boxIncl_single (b := b), extend_toL2 hT, toL2_apply]
+  rw [boxMatrix, Matrix.add_apply, of_apply, boxIncl_single (b := b), extendL2_toL2 hT, toL2_apply]
 
 end Box
 
@@ -129,24 +129,23 @@ theorem exists_boxMatrix_interactionOp_eq_linkTerm (h : S.IsUniformTheory b ℓ 
     (hocc : ∀ y, ε y = (-1) ^ occ y) {par : Z → ℤ}
     (hpar : ∀ i j z z', ρ (ℓ.U i j) z z' ≠ 0 → Odd (par z' - par z)) (ι : B ↪ Z)
     (i₀ : (Fin (L + 1) → Y) × (Fin L → B)) (l : Fin L) {J : ℝ} (hJ0 : 0 ≤ J)
-    (hJ : IsBoundedBy b (S.interactionOp (fun _ ↦ τ) plaq β t (.inr l)) J) :
+    (hJ : IsL2Bounded b (S.interactionOp (fun _ ↦ τ) plaq β t (.inr l)) J) :
     ∃ K : Matrix (Y × B × Y) (Y × B × Y) ℂ,
-      boxMatrix (linkBox L Y ι) 0 (extend b (S.interactionOp (fun _ ↦ τ) plaq β t (.inr l))) =
+      boxMatrix (linkBox L Y ι) 0 (extendL2 b (S.interactionOp (fun _ ↦ τ) plaq β t (.inr l))) =
         linkTerm l K ∧ K.IsHermitian ∧ ‖K‖ ≤ J := by
   have hu := h.toIsUniform
   have hadj : ∀ e, IsAdjoint b (S.fermionHopping (fun _ ↦ τ)
       (.forward e (.nil ((chain L).dst e)) : (chain L).Path ((chain L).src e) ((chain L).dst e)))
         (S.fermionHopping (fun _ ↦ τ) (.backward e (.nil ((chain L).src e)) :
           (chain L).Path ((chain L).dst e) ((chain L).src e))) := fun e ↦
-    S.isAdjoint_fermionHopping (τ := fun _ ↦ τ) h.isAdjoint_string h.isAdjoint_creation
-      h.isAdjoint_Urev _
+    h.isUnitary.isAdjoint_fermionHopping _
   set F : (Fin (L + 1) → Y) × (Fin L → Z) → (Fin (L + 1) → Y) × (Fin L → Z) → ℂ := fun x x' ↦
     phasedElement b (fun _ ↦ 1) (S.fermionHopping (fun _ ↦ τ)
       (.forward l (.nil ((chain L).dst l)) :
         (chain L).Path ((chain L).src l) ((chain L).dst l))) x x' with hF
   -- the matrix elements in terms of those of the hop in one direction
   have hT : ∀ i j, boxMatrix (linkBox L Y ι) 0
-      (extend b (S.interactionOp (fun _ ↦ τ) plaq β t (.inr l))) i j =
+      (extendL2 b (S.interactionOp (fun _ ↦ τ) plaq β t (.inr l))) i j =
         t l * F (linkBox L Y ι i) (linkBox L Y ι j) +
           star (t l * F (linkBox L Y ι j) (linkBox L Y ι i)) := fun i j ↦ by
     have h1 := phasedElement_interactionOp_inr (plaq := plaq) (β := β) (t := t) hadj (fun _ ↦ 1) l
@@ -182,12 +181,12 @@ theorem exists_boxMatrix_interactionOp_eq_linkTerm (h : S.IsUniformTheory b ℓ 
         (ρ (ℓ.U a c) (ι (j'.2 l)) (ι (i'.2 l)) * η (μ.ψ c) (j'.1 l.succ) (i'.1 l.succ))
       rw [hi.1, hi.2.1, hi.2.2, hj.1, hj.2.1, hj.2.2]
   obtain ⟨K, hK, hKn, hKH⟩ := exists_eq_linkTerm l i₀ (M := boxMatrix (linkBox L Y ι) 0
-    (extend b (S.interactionOp (fun _ ↦ τ) plaq β t (.inr l)))) (fun i j hij ↦ by
+    (extendL2 b (S.interactionOp (fun _ ↦ τ) plaq β t (.inr l)))) (fun i j hij ↦ by
       rw [hT, h0 i j hij, h0 j i fun h ↦ hij h.symm]
       simp) fun i j i' j' hij hij' hi hj ↦ by
       rw [hT, hT, h1 i j i' j' hij hij' hi hj, h1 j i j' i' hij.symm hij'.symm hj hi]
   refine ⟨K, hK, hKH (IsHermitian.ext fun i j ↦ ?_),
-    hKn.trans ((norm_boxMatrix_zero_le _).trans (norm_extend_le hJ0 hJ))⟩
+    hKn.trans ((norm_boxMatrix_zero_le _).trans (norm_extendL2_le hJ0 hJ))⟩
   rw [hT, hT, star_add, star_star, add_comm]
 
 end GroundStateMPS

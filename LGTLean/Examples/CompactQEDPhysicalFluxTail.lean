@@ -329,7 +329,7 @@ theorem tsum_groundState_flux_tail_le (hg : g ≠ 0) {ψ : ℓ²(E → ℤ, ℂ)
     have h8 : Real.exp 1 * √n / (g ^ 2 * m) = Real.exp (1 - Real.log R) := by
       rw [Real.exp_sub, Real.exp_log hR0, hR]
       field_simp
-    rw [h8, ← Real.exp_nat_mul, ← Real.exp_add]
+    rw [h8, ← Real.exp_natCast_mul, ← Real.exp_add]
     refine Real.exp_le_exp.2 ?_
     push_cast
     rw [hs]

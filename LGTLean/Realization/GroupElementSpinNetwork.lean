@@ -59,9 +59,10 @@ contragredient is the complex conjugate representation.
 
 ## Sources
 
-The spin-network basis is not stated as a theorem in the local sources. Haegeman et al.,
+The spin-network basis is stated by Baez, arXiv:gr-qc/9411007, `main.tex`, lines 305–320 (Lemma
+`lem2.5` and the paragraph after it), for a compact Lie group. Haegeman et al.,
 arXiv:1407.1025v2, line 171, relate the tensor-network form of the projector onto the
-gauge-invariant subspace to spin networks (citing Baez, arXiv:gr-qc/9411007); the representation
+gauge-invariant subspace to spin networks (citing Baez); the representation
 basis and the gauge transformation are those of Zohar and Burrello, arXiv:1409.3085v2,
 `Fourier` (lines 93–101) and `gaugetr` (lines 356–370); Zohar, Cirac and Reznik,
 arXiv:1503.02312v2, lines 490–512, describe the decomposition of the Hilbert space into sectors of
@@ -69,8 +70,10 @@ the Gauss law, of which the gauge-invariant subspace is the sector of trivial ch
 
 **Scope restriction (finite groups):** spin networks are defined for compact groups, with a sum
 over infinitely many labellings; this file treats finite groups in the group-element basis, as
-`LGT.FiniteFourier`. Recorded in `docs/paper-gaps/zb14_finite_fourier_scope.tex`. Spin networks
-in the representation basis, for any group and in particular `SU(2)` with all spins, are in
+`LGT.FiniteFourier`. Recorded in `docs/paper-gaps/zb14_finite_fourier_scope.tex`; for every compact
+group they form a Hilbert basis of the gauge-invariant functions in `L²(G^E)`
+(`LGTLean/Realization/CompactSpinNetwork.lean`). Spin networks in the representation basis, for
+any group and in particular `SU(2)` with all spins, are in
 `LGTLean/Realization/RepresentationBasisSpinNetwork.lean`.
 
 ## Main definitions
@@ -216,12 +219,12 @@ def invariantsEquiv (hU : ∀ J g, D J g ∈ unitaryGroup (d J) ℂ)
     (gaugeRep (G := G) Λ).invariants ≃ₗ[ℂ]
       ∀ j : E → ι, (mulVecRepresentation (sectorGauge D Λ j)).invariants where
   toFun f j := ⟨(linkFourierEquiv hU hD).symm f j, by
-    have h := f.2
-    rw [← (linkFourierEquiv hU hD).apply_symm_apply f.1, linkFourierEquiv_apply,
+    have h := f.property
+    rw [← (linkFourierEquiv hU hD).apply_symm_apply f.val, linkFourierEquiv_apply,
       linkFourier_mem_invariants_iff Λ hU hD.2] at h
     exact h j⟩
   invFun x := ⟨linkFourier D fun j ↦ x j,
-    (linkFourier_mem_invariants_iff Λ hU hD.2 _).mpr fun j ↦ (x j).2⟩
+    (linkFourier_mem_invariants_iff Λ hU hD.2 _).mpr fun j ↦ (x j).property⟩
   map_add' f f' := by
     funext j
     ext1
@@ -232,7 +235,7 @@ def invariantsEquiv (hU : ∀ J g, D J g ∈ unitaryGroup (d J) ℂ)
     simp
   left_inv f := by
     ext1
-    exact (linkFourierEquiv hU hD).apply_symm_apply f.1
+    exact (linkFourierEquiv hU hD).apply_symm_apply f.val
   right_inv x := by
     funext j
     ext1
@@ -310,7 +313,7 @@ def spinNetworkBasis (hU : ∀ J g, D J g ∈ unitaryGroup (d J) ℂ)
     Module.Basis (Σ j : E → ι, ∀ v, κ j v) ℂ (gaugeRep (G := G) Λ).invariants :=
   basisOfLinearIndependentOfCardEqFinrank'
     (fun p ↦ ⟨spinNetwork Λ D p.1 fun v ↦ b p.1 v (p.2 v),
-      spinNetwork_mem_invariants Λ D p.1 fun v ↦ (b p.1 v (p.2 v)).2⟩)
+      spinNetwork_mem_invariants Λ D p.1 fun v ↦ (b p.1 v (p.2 v)).property⟩)
     (LinearIndependent.of_comp (Submodule.subtype _)
       (linearIndependent_of_star_dotProduct
         (star_spinNetwork_dotProduct_eq_ite Λ hU hD.2 (fun j v i ↦ (b j v i : _)) hb)))

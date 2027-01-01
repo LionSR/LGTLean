@@ -125,7 +125,7 @@ theorem gridOp_mem {S : Finset I} {A : Matrix (I → B) (I → B) ℂ}
   have h0 (c c' : Config (Qudits (SquareLatticeVertex L L) q)) : gridOp pos σ A c c' =
       A (gridEquiv pos σ c).1 (gridEquiv pos σ c').1 *
         if (gridEquiv pos σ c).2 = (gridEquiv pos σ c').2 then 1 else 0 := by
-    rw [gridOp, submatrix_apply, kroneckerMap_apply, one_apply]
+    rw [gridOp, submatrix_apply, kroneckerMap_apply, Matrix.one_apply]
   have h1 {i : I} {v : SquareLatticeVertex L L} (h : (pos i).1 = v)
       (hv : v ∉ S.image fun i ↦ (pos i).1) : i ∉ S := fun h2 ↦ hv (mem_image.2 ⟨i, h2, h⟩)
   refine ⟨fun c c' ⟨v, hv, hne⟩ ↦ ?_, fun c c' c₁ c₁' hc hc' hr hr' ↦ ?_⟩
@@ -207,7 +207,8 @@ theorem sum_dummyTerm (b₀ : B) (Δ : ℝ) : ∑ s, dummyTerm pos σ b₀ Δ s 
     ((1 : Matrix (I → B) (I → B) ℂ) ⊗ₖ dummyEnergy pos b₀ Δ).submatrix (gridEquiv pos σ)
       (gridEquiv pos σ) := by
   ext c c'
-  rw [Matrix.sum_apply, submatrix_apply, kroneckerMap_apply, one_apply, dummyEnergy, diagonal_apply]
+  rw [Matrix.sum_apply, submatrix_apply, kroneckerMap_apply, Matrix.one_apply, dummyEnergy,
+    diagonal_apply]
   simp only [dummyTerm, diagonal_apply]
   by_cases h : c = c'
   · subst h

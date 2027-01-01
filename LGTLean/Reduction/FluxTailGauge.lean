@@ -48,18 +48,18 @@ variable {G : Type*} [Group G] {n : Type*} [Fintype n] [DecidableEq n] {V E : Ty
 /-- **Every Wilson loop is a sum of `r²` contractions of definite charge on a given link**, for a
 path that follows no link twice. -/
 theorem exists_wilsonLoop_eq_sum [DecidableEq E]
-    (hadj : ∀ e i j, IsAdjoint b (S.Urev e i j) (S.U e j i)) (hinv : ∀ e, (S.link e).IsInvertible)
+    {τ : ∀ v, AM v} (h : S.IsUnitary τ b)
     {l : E} {N : AL l} {w : n → ℤ} (hU : ∀ a a', HasCharge (S.linkEmb l N) (w a : ℂ) (S.U l a a'))
     (hUrev : ∀ a a', HasCharge (S.linkEmb l N) (-w a' : ℂ) (S.Urev l a a'))
     (hw : ∀ a, |w a| ≤ 1) {x : V} (p : Λ.Path x x) (hp : p.links.card = p.length) :
     ∃ (A A' : n × n → Module.End ℂ M) (κ : n × n → ℤ), ∑ k, A k = S.wilsonLoop p ∧
       ∑ k, A' k = S.wilsonLoop p.reverse ∧ (∀ k, IsAdjoint b (A k) (A' k)) ∧
-        (∀ k, IsBoundedBy b (A k) 1) ∧ (∀ k, HasCharge (S.linkEmb l N) (κ k : ℂ) (A k)) ∧
+        (∀ k, IsL2Bounded b (A k) 1) ∧ (∀ k, HasCharge (S.linkEmb l N) (κ k : ℂ) (A k)) ∧
           (∀ k, |κ k| ≤ 1) ∧ (l ∉ p.links → ∀ k, κ k = 0) := by
   obtain ⟨z, q, r, κ, hqr, h1, h2, h3⟩ := S.exists_append_hasCharge hU hUrev hw p hp
   have hadj' : ∀ k : n × n, IsAdjoint b (S.wilsonLine q k.1 k.2 * S.wilsonLine r k.2 k.1)
       (S.wilsonLine r.reverse k.1 k.2 * S.wilsonLine q.reverse k.2 k.1) := fun k ↦
-    (S.isAdjoint_wilsonLine hadj q _ _).mul (S.isAdjoint_wilsonLine hadj r _ _)
+    (h.isAdjoint_wilsonLine q _ _).mul (h.isAdjoint_wilsonLine r _ _)
   have hsum : ∑ k : n × n, S.wilsonLine q k.1 k.2 * S.wilsonLine r k.2 k.1 = S.wilsonLoop p := by
     rw [hqr, wilsonLoop, wilsonLine_append, Fintype.sum_prod_type]
     rfl
@@ -67,25 +67,22 @@ theorem exists_wilsonLoop_eq_sum [DecidableEq E]
     fun hl k ↦ h2 hl _⟩
   · have := IsAdjoint.sum Finset.univ fun k _ ↦ hadj' k
     rw [hsum] at this
-    exact this.unique (S.isAdjoint_wilsonLoop hadj p)
-  · simpa using (S.isBoundedBy_wilsonLine hadj hinv q k.1 k.2).mul zero_le_one
-      (S.isBoundedBy_wilsonLine hadj hinv r k.2 k.1)
+    exact this.unique (h.isAdjoint_wilsonLoop p)
+  · simpa using (h.isL2Bounded_wilsonLine q k.1 k.2).mul zero_le_one
+      (h.isL2Bounded_wilsonLine r k.2 k.1)
 
 variable [LinearOrder V] [Fintype V] {τ : ∀ v, AM v}
 
 /-- **Every hopping term is a sum of `r²` contractions of definite charge on a given link**: the
 charge of the row of the link variable on the link itself, zero on every other link. -/
 theorem exists_fermionHopping_eq_sum
-    (hadj : ∀ e i j, IsAdjoint b (S.Urev e i j) (S.U e j i)) (hinv : ∀ e, (S.link e).IsInvertible)
-    (hτ : ∀ v, IsAdjoint b (S.matterEmb v (τ v)) (S.matterEmb v (τ v)))
-    (hψ : ∀ v a, IsAdjoint b (S.creation v a) (S.annihilation v a))
-    (hJ : ∀ v, (S.matter v).IsJWString (τ v)) (hc : ∀ v, (S.matter v).IsCAR)
+    (h : S.IsUnitary τ b)
     {l : E} {N : AL l} {w : n → ℤ} (hU : ∀ a a', HasCharge (S.linkEmb l N) (w a : ℂ) (S.U l a a'))
     (hw : ∀ a, |w a| ≤ 1) (e : E) :
     ∃ (A A' : n × n → Module.End ℂ M) (κ : n × n → ℤ),
       ∑ k, A k = S.fermionHopping τ (.forward e (.nil (Λ.dst e)) : Λ.Path (Λ.src e) (Λ.dst e)) ∧
       ∑ k, A' k = S.fermionHopping τ (.backward e (.nil (Λ.src e)) : Λ.Path (Λ.dst e) (Λ.src e)) ∧
-      (∀ k, IsAdjoint b (A k) (A' k)) ∧ (∀ k, IsBoundedBy b (A k) 1) ∧
+      (∀ k, IsAdjoint b (A k) (A' k)) ∧ (∀ k, IsL2Bounded b (A k) 1) ∧
       (∀ k, HasCharge (S.linkEmb l N) (κ k : ℂ) (A k)) ∧ (∀ k, |κ k| ≤ 1) ∧
       (e ≠ l → ∀ k, κ k = 0) := by
   classical
@@ -97,17 +94,17 @@ theorem exists_fermionHopping_eq_sum
   have hCadj : ∀ k : n × n, IsAdjoint b (S.jwCreation τ (Λ.src e) k.1 *
       (S.U e k.1 k.2 * S.jwAnnihilation τ (Λ.dst e) k.2)) (S.jwCreation τ (Λ.dst e) k.2 *
         S.Urev e k.2 k.1 * S.jwAnnihilation τ (Λ.src e) k.1) := fun k ↦
-    (S.isAdjoint_jwCreation hτ hψ _ _).mul
-      ((hadj _ _ _).symm.mul (S.isAdjoint_jwCreation hτ hψ _ _).symm)
+    (h.isAdjoint_jwAnnihilation _ _).symm.mul
+      ((h.link_adjoint _ _ _).mul (h.isAdjoint_jwAnnihilation _ _))
   refine ⟨_, _, fun k ↦ if e = l then w k.1 else 0, hsum, ?_, hCadj, fun k ↦ ?_, fun k ↦ ?_,
     fun k ↦ ?_, fun he k ↦ by simp [he]⟩
   · have := IsAdjoint.sum Finset.univ fun k _ ↦ hCadj k
     rw [hsum] at this
-    exact this.unique (S.isAdjoint_fermionHopping hτ hψ hadj _)
-  · have hUb : IsBoundedBy b (S.U e k.1 k.2) 1 := by
-      simpa using S.isBoundedBy_wilsonLine hadj hinv (.forward e (.nil (Λ.dst e))) k.1 k.2
-    simpa using (S.isBoundedBy_jwCreation hτ hψ hJ hc _ _).mul zero_le_one
-      (hUb.mul zero_le_one (S.isBoundedBy_jwAnnihilation hτ hψ hJ hc _ _))
+    exact this.unique (h.isAdjoint_fermionHopping _)
+  · have hUb : IsL2Bounded b (S.U e k.1 k.2) 1 := by
+      simpa using h.isL2Bounded_wilsonLine (.forward e (.nil (Λ.dst e))) k.1 k.2
+    simpa using (h.isL2Bounded_jwCreation _ _).mul zero_le_one
+      (hUb.mul zero_le_one (h.isL2Bounded_jwAnnihilation _ _))
   · have h1 : HasCharge (S.linkEmb l N) ((if e = l then w k.1 else 0 : ℤ) : ℂ)
         (S.U e k.1 k.2) := by
       by_cases he : e = l
@@ -133,10 +130,7 @@ let no plaquette follow a link twice. Then
 indices for every plaquette and every link, with `‖A_k‖ ≤ |β_p|` or `|t_e|`; `A_k` carries a charge
 of `N` in `{0, 1, -1}`, equal to zero if `p` does not contain `l` or `e ≠ l`. -/
 theorem exists_hasCharge_decomposition
-    (hadj : ∀ e i j, IsAdjoint b (S.Urev e i j) (S.U e j i)) (hinv : ∀ e, (S.link e).IsInvertible)
-    (hτ : ∀ v, IsAdjoint b (S.matterEmb v (τ v)) (S.matterEmb v (τ v)))
-    (hψ : ∀ v a, IsAdjoint b (S.creation v a) (S.annihilation v a))
-    (hJ : ∀ v, (S.matter v).IsJWString (τ v)) (hc : ∀ v, (S.matter v).IsCAR)
+    (h : S.IsUnitary τ b)
     {l : E} {N : AL l} {w : n → ℤ} (hU : ∀ a a', HasCharge (S.linkEmb l N) (w a : ℂ) (S.U l a a'))
     (hUrev : ∀ a a', HasCharge (S.linkEmb l N) (-w a' : ℂ) (S.Urev l a a'))
     (hw : ∀ a, |w a| ≤ 1) (plaq : P → Σ x : V, Λ.Path x x)
@@ -149,14 +143,14 @@ theorem exists_hasCharge_decomposition
             ∑ e, star (t e) • S.fermionHopping τ
               (.backward e (.nil (Λ.src e)) : Λ.Path (Λ.dst e) (Λ.src e)))) ∧
       (∀ k, IsAdjoint b (A k) (A' k)) ∧
-      (∀ k, IsBoundedBy b (A k) (Sum.elim (fun k ↦ ‖β k.1‖) (fun k ↦ ‖t k.1‖) k)) ∧
+      (∀ k, IsL2Bounded b (A k) (Sum.elim (fun k ↦ ‖β k.1‖) (fun k ↦ ‖t k.1‖) k)) ∧
       (∀ k, HasCharge (S.linkEmb l N) (κ k : ℂ) (A k)) ∧ (∀ k, |κ k| ≤ 1) ∧
       (∀ p k, l ∉ (plaq p).2.links → κ (.inl (p, k)) = 0) ∧
       ∀ e k, e ≠ l → κ (.inr (e, k)) = 0 := by
   choose B B' κ hB hB' hBadj hBb hBc hκ hκ0 using fun p ↦
-    S.exists_wilsonLoop_eq_sum hadj hinv hU hUrev hw (plaq p).2 (hp p)
+    S.exists_wilsonLoop_eq_sum h hU hUrev hw (plaq p).2 (hp p)
   choose C C' μ hC hC' hCadj hCb hCc hμ hμ0 using
-    S.exists_fermionHopping_eq_sum hadj hinv hτ hψ hJ hc hU hw
+    S.exists_fermionHopping_eq_sum h hU hw
   refine ⟨Sum.elim (fun k ↦ β k.1 • B k.1 k.2) (fun k ↦ t k.1 • C k.1 k.2),
     Sum.elim (fun k ↦ star (β k.1) • B' k.1 k.2) (fun k ↦ star (t k.1) • C' k.1 k.2),
     Sum.elim (fun k ↦ κ k.1 k.2) (fun k ↦ μ k.1 k.2), ?_, ?_, ?_, ?_, ?_,

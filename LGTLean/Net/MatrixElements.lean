@@ -46,7 +46,7 @@ theorem mono (hA : ElementsIn b r A) (h : ∀ x x', r x x' → r' x x') : Elemen
 theorem zero : ElementsIn b r (0 : Module.End ℂ M) := fun x x' hx ↦ by simp at hx
 
 theorem one (h : ∀ x, r x x) : ElementsIn b r (1 : Module.End ℂ M) := fun x x' hx ↦ by
-  rw [Module.End.one_apply, b.repr_self] at hx
+  rw [one_apply_eq_self, b.repr_self] at hx
   by_cases h1 : x = x'
   · rw [h1]
     exact h x'
@@ -54,7 +54,7 @@ theorem one (h : ∀ x, r x x) : ElementsIn b r (1 : Module.End ℂ M) := fun x 
 
 theorem mul (h : ∀ x y z, r x y → r' y z → r'' x z) (hA : ElementsIn b r A)
     (hB : ElementsIn b r' B) : ElementsIn b r'' (A * B) := fun x x' hx ↦ by
-  rw [Module.End.mul_apply, ← b.linearCombination_repr (B (b x')), Finsupp.linearCombination_apply,
+  rw [mul_apply_eq_comp, ← b.linearCombination_repr (B (b x')), Finsupp.linearCombination_apply,
     Finsupp.sum, map_sum, map_sum, Finsupp.finsetSum_apply] at hx
   obtain ⟨y, _, hy⟩ := Finset.exists_ne_zero_of_sum_ne_zero hx
   rw [map_smul, map_smul, Finsupp.smul_apply] at hy

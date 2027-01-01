@@ -88,11 +88,11 @@ def Lm : Module.End ℂ (ℤ × ℤ →₀ ℂ) :=
 theorem sq_zero : sq 0 = 0 := by
   simp [sq]
 
-/-- **`L₊ = a† b`.** Source: arXiv:1503.02312v2, line 2067. -/
+/-- **`L₊ = a† b`.** Source: arXiv:1503.02312v2, line 2063. -/
 theorem Lp_eq : Lp = adag * b :=
   Finsupp.lhom_ext fun x z ↦ by
     obtain ⟨p, q⟩ := x
-    simp only [Lp, adag, b, Module.End.mul_apply, raiseW_single, lowerW_single, wPlus]
+    simp only [Lp, adag, b, mul_apply_eq_comp, raiseW_single, lowerW_single, wPlus]
     have hx : ((p, q) : ℤ × ℤ) + (1, -1) = (p, q) - (0, 1) + (1, 0) := by
       ext <;> simp; ring
     rw [hx]
@@ -122,12 +122,6 @@ arXiv:1503.02312v2, lines 2069–2079. -/
 def link {G : Type*} [Group G] (c : G →* ℂˣ) : GaugeLink (charRep c) (Module.End ℂ (ℤ × ℤ →₀ ℂ)) :=
   weightedLink (pairing c) (1, -1) (pairing_u c) wPlus wMinus
 
-theorem link_U {G : Type*} [Group G] (c : G →* ℂˣ) : (link c).U = Matrix.of fun _ _ ↦ Lp :=
-  rfl
-
-theorem link_Urev {G : Type*} [Group G] (c : G →* ℂˣ) : (link c).Urev = Matrix.of fun _ _ ↦ Lm :=
-  rfl
-
 /-- `L_z = (n_a - n_b)/2`. -/
 def Lz : Module.End ℂ (ℤ × ℤ →₀ ℂ) :=
   fluxOperator fun x ↦ ((x.1 - x.2 : ℤ) : ℂ) / 2
@@ -139,17 +133,17 @@ def number : Module.End ℂ (ℤ × ℤ →₀ ℂ) :=
 /-- **`[L_z, L₊] = L₊`.** -/
 theorem Lz_mul_Lp_sub : Lz * Lp - Lp * Lz = Lp :=
   Finsupp.lhom_ext fun x z ↦ by
-    simp only [Lz, Lp, fluxOperator, LinearMap.sub_apply, Module.End.mul_apply, raiseW_single,
+    simp only [Lz, Lp, fluxOperator, LinearMap.sub_apply, mul_apply_eq_comp, raiseW_single,
       diagEnd_single, ← Finsupp.single_sub, Prod.fst_add, Prod.snd_add]
     congr 1
     push_cast
     ring
 
 /-- **The number of bosons is conserved**: `N̂ L₊ = L₊ N̂`, so `ℓ` is fixed on every link. Source:
-arXiv:1503.02312v2, lines 2071–2073. -/
+arXiv:1503.02312v2, lines 2067–2069. -/
 theorem number_mul_Lp : number * Lp = Lp * number :=
   Finsupp.lhom_ext fun x z ↦ by
-    simp only [number, Lp, fluxOperator, Module.End.mul_apply, raiseW_single, diagEnd_single,
+    simp only [number, Lp, fluxOperator, mul_apply_eq_comp, raiseW_single, diagEnd_single,
       Prod.fst_add, Prod.snd_add]
     congr 1
     push_cast
@@ -163,7 +157,7 @@ theorem sq_mul_sq {n : ℤ} (hn : 0 ≤ n) : sq n * sq n = n := by
 /-- `L₊ L₋ |n_a, n_b⟩ = n_a (n_b + 1) |n_a, n_b⟩` on the Fock states. -/
 theorem Lp_mul_Lm_single {x : ℤ × ℤ} (h1 : 0 ≤ x.1) (h2 : 0 ≤ x.2) (z : ℂ) :
     (Lp * Lm) (Finsupp.single x z) = Finsupp.single x ((x.1 * (x.2 + 1) : ℤ) * z) := by
-  simp only [Lp, Lm, Module.End.mul_apply, raiseW_single, lowerW_single, wPlus, wMinus,
+  simp only [Lp, Lm, mul_apply_eq_comp, raiseW_single, lowerW_single, wPlus, wMinus,
     sub_add_cancel, h1, h2, and_self, ite_true]
   by_cases h0 : x.1 = 0
   · simp [h0, sq_zero]
@@ -184,7 +178,7 @@ theorem Lp_mul_Lm_single {x : ℤ × ℤ} (h1 : 0 ≤ x.1) (h2 : 0 ≤ x.2) (z :
 /-- `L₋ L₊ |n_a, n_b⟩ = (n_a + 1) n_b |n_a, n_b⟩` on the Fock states. -/
 theorem Lm_mul_Lp_single {x : ℤ × ℤ} (h1 : 0 ≤ x.1) (h2 : 0 ≤ x.2) (z : ℂ) :
     (Lm * Lp) (Finsupp.single x z) = Finsupp.single x (((x.1 + 1) * x.2 : ℤ) * z) := by
-  simp only [Lp, Lm, Module.End.mul_apply, raiseW_single, lowerW_single, wPlus, wMinus,
+  simp only [Lp, Lm, mul_apply_eq_comp, raiseW_single, lowerW_single, wPlus, wMinus,
     add_sub_cancel_right, h1, h2, and_self, ite_true]
   by_cases h0 : x.2 = 0
   · simp [h0, sq_zero]
@@ -213,7 +207,7 @@ theorem commutator_Lp_Lm_single {x : ℤ × ℤ} (h1 : 0 ≤ x.1) (h2 : 0 ≤ x.
 
 /-- **The spin-`ℓ` matrix elements**: on `N = 2ℓ` bosons, with `n_a = ℓ + m` and `n_b = ℓ - m`,
 `L₊` has the matrix element `√(ℓ(ℓ+1) - m(m+1))`; this covers half-integer `ℓ`. Source:
-arXiv:1503.02312v2, lines 2063–2073. -/
+arXiv:1503.02312v2, lines 2059–2064 and, for integer `ℓ`, 1890–1892. -/
 theorem Lp_single_spin {x : ℤ × ℤ} (h1 : 0 ≤ x.1) (h2 : 0 ≤ x.2) (z : ℂ) :
     Lp (Finsupp.single x z) = Finsupp.single (x + (1, -1))
       ((Real.sqrt (((x.1 + x.2 : ℤ) / 2 : ℝ) * ((x.1 + x.2 : ℤ) / 2 + 1) -
@@ -233,12 +227,12 @@ def casimir : Module.End ℂ (ℤ × ℤ →₀ ℂ) :=
 /-- **`L² = (N/2)(N/2 + 1)`** on the Fock states: the Casimir is fixed by the number of bosons,
 `ℓ = N/2`. With two pairs of oscillators of equal numbers, as in the prepotential formulation of
 `SU(2)`, the left and right Casimirs agree. Source: arXiv:1503.02312v2, `eq:schinw` and
-lines 2127–2133. -/
+lines 2124–2131. -/
 theorem casimir_single {x : ℤ × ℤ} (h1 : 0 ≤ x.1) (h2 : 0 ≤ x.2) (z : ℂ) :
     casimir (Finsupp.single x z) =
       Finsupp.single x (((x.1 + x.2 : ℤ) / 2 : ℂ) * ((x.1 + x.2 : ℤ) / 2 + 1) * z) := by
-  simp only [casimir, LinearMap.add_apply, LinearMap.smul_apply, Module.End.mul_apply]
-  rw [← Module.End.mul_apply Lp, ← Module.End.mul_apply Lm, Lp_mul_Lm_single h1 h2,
+  simp only [casimir, LinearMap.add_apply, LinearMap.smul_apply, mul_apply_eq_comp]
+  rw [← mul_apply_eq_comp Lp, ← mul_apply_eq_comp Lm, Lp_mul_Lm_single h1 h2,
     Lm_mul_Lp_single h1 h2]
   simp only [Lz, fluxOperator, diagEnd_single, ← Finsupp.single_add, Finsupp.smul_single,
     smul_eq_mul]

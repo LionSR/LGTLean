@@ -120,7 +120,7 @@ theorem isLocalTerm_mulFun [Fact ((0 : G) ∈ R)] {a : (I → G) → ℂ} {p : F
     exact mul_le_mul_of_nonneg_right (hC _) (norm_nonneg _)
   mul b f hb := by
     ext l
-    rw [mulFun_apply, mul_apply, mul_apply, mul_sum]
+    rw [mulFun_apply, ClusterAlgebra.mul_apply, ClusterAlgebra.mul_apply, mul_sum]
     refine sum_congr rfl fun A hA ↦ ?_
     by_cases h : b (restrict A l) = 0
     · rw [h, zero_mul, zero_mul, mul_zero]

@@ -58,7 +58,7 @@ open Filter Set Topology
 theorem countable_not_differentiableAt_of_convexOn {f : ℝ → ℝ} {S : Set ℝ} (hf : ConvexOn ℝ S f) :
     {x | x ∈ interior S ∧ ¬DifferentiableAt ℝ f x}.Countable := by
   have h1 : ∀ x : {x | x ∈ interior S ∧ ¬DifferentiableAt ℝ f x},
-      ∃ q : ℚ, derivWithin f (Iio x.1) x.1 < q ∧ (q : ℝ) < derivWithin f (Ioi x.1) x.1 := by
+      ∃ q : ℚ, derivWithin f (Iio x.val) x.val < q ∧ (q : ℝ) < derivWithin f (Ioi x.val) x.val := by
     rintro ⟨x, hx, hd⟩
     refine exists_rat_btwn (lt_of_le_of_ne (hf.leftDeriv_le_rightDeriv_of_mem_interior hx)
       fun h ↦ hd ?_)
@@ -70,12 +70,14 @@ theorem countable_not_differentiableAt_of_convexOn {f : ℝ → ℝ} {S : Set �
     exact h4.differentiableAt
   choose q hq using h1
   have hinj : Function.Injective q := by
-    have h2 : ∀ x y, x.1 < y.1 → q x < q y := fun x y hxy ↦ by
-      have h3 := hf.rightDeriv_le_slope_of_mem_interior x.2.1 (interior_subset y.2.1) hxy
-      have h4 := hf.slope_le_leftDeriv_of_mem_interior (interior_subset x.2.1) y.2.1 hxy
+    have h2 : ∀ x y, x.val < y.val → q x < q y := fun x y hxy ↦ by
+      have h3 := hf.rightDeriv_le_slope_of_mem_interior x.property.1
+        (interior_subset y.property.1) hxy
+      have h4 := hf.slope_le_leftDeriv_of_mem_interior (interior_subset x.property.1)
+        y.property.1 hxy
       exact_mod_cast (hq x).2.trans_le ((h3.trans h4).trans (hq y).1.le)
     intro x y h
-    rcases lt_trichotomy x.1 y.1 with h3 | h3 | h3
+    rcases lt_trichotomy x.val y.val with h3 | h3 | h3
     · exact absurd h (h2 x y h3).ne
     · exact Subtype.ext h3
     · exact absurd h (h2 y x h3).ne'

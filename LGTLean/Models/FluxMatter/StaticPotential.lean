@@ -3,6 +3,8 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
+import LGTLean.Gauge.ChargeDistance
+import LGTLean.Gauge.Forest
 import LGTLean.Models.FluxMatter.Screening
 import LGTLean.Reduction.LocalExcitation
 
@@ -43,7 +45,7 @@ size of the lattice. For a pair of charges `1` at `x` and `-1` at `y` the energy
 `LGTLean/Examples/StaggeredQEDStringBreaking.lean`.
 
 *The argument.* In the variables of the excitations
-(`LGTLean/Models/FluxMatter/StrongCoupling.lean`) the Hamiltonian has the same local coefficients
+(`LGTLean/Models/FluxMatter/StrongCouplingGap.lean`) the Hamiltonian has the same local coefficients
 for all static charges, since the signs of the fermions that the charges change are absorbed into
 the basis states (`LGT.FluxMatter.isFluxSign`). For the lower bound the cluster of excited vertices
 and links at the charges is removed from the state, which leaves a state without additional charges
@@ -63,7 +65,6 @@ own.
 
 * `LGT.FluxMatter.Adjacent` — neighbouring vertices and links.
 * `LGT.FluxMatter.excessMass` — the mass energy relative to `s`.
-* `LGT.FluxMatter.pairCharge` — two opposite static charges.
 
 ## Main results
 
@@ -85,6 +86,7 @@ namespace LGT
 namespace FluxMatter
 
 open FluxTail ClusterAlgebra
+open Lattice (pairCharge pairCharge_apply)
 
 variable {V E : Type*} [DecidableEq E] [Fintype V] [LinearOrder V] [Fintype E]
   {Λ : Lattice V E} {P : Type*} [Fintype P] {plaq : P → Σ x : V, Λ.Path x x} {g : ℝ} {m : V → ℝ}
@@ -92,37 +94,35 @@ variable {V E : Type*} [DecidableEq E] [Fintype V] [LinearOrder V] [Fintype E]
 
 /-! ### Neighbouring vertices and links -/
 
-/-- The vertex `x` and the links at `x`. -/
-def siteStar (Λ : Lattice V E) (x : V) : Finset (V ⊕ E) := ({x} : Finset V).disjSum (star Λ x)
-
 /-- Two vertices or links are neighbours if they are equal, or a link and its end, or two links with
 a common end. -/
-def Adjacent (Λ : Lattice V E) (i j : V ⊕ E) : Prop := ∃ x, i ∈ siteStar Λ x ∧ j ∈ siteStar Λ x
+def Adjacent (Λ : Lattice V E) (i j : V ⊕ E) : Prop := ∃ x, i ∈ starSupport Λ x ∧ j ∈ starSupport Λ
+    x
 
 omit [DecidableEq E] [Fintype V] in
-theorem inl_mem_siteStar {w x : V} : (.inl w : V ⊕ E) ∈ siteStar Λ x ↔ w = x := by
-  rw [siteStar, inl_mem_disjSum, mem_singleton]
+theorem inl_mem_siteStar {w x : V} : (.inl w : V ⊕ E) ∈ starSupport Λ x ↔ w = x := by
+  rw [starSupport, inl_mem_disjSum, mem_singleton]
 
 omit [DecidableEq E] [Fintype V] in
 theorem inr_mem_siteStar {e : E} {x : V} :
-    (.inr e : V ⊕ E) ∈ siteStar Λ x ↔ Λ.src e = x ∨ Λ.dst e = x := by
-  rw [siteStar, inr_mem_disjSum, star, mem_filter, and_iff_right (mem_univ e)]
+    (.inr e : V ⊕ E) ∈ starSupport Λ x ↔ Λ.src e = x ∨ Λ.dst e = x := by
+  rw [starSupport, inr_mem_disjSum, Lattice.linksAt, mem_filter, and_iff_right (mem_univ e)]
 
 omit [DecidableEq E] [Fintype V] in
 /-- **The number of neighbours.** -/
-theorem exists_card_le_of_adjacent (hz : ∀ x, (star Λ x).card ≤ z) (i : V ⊕ E) :
+theorem exists_card_le_of_adjacent (hz : ∀ x, (Λ.linksAt x).card ≤ z) (i : V ⊕ E) :
     ∃ N : Finset (V ⊕ E), N.card ≤ 2 * (z + 1) ∧ i ∈ N ∧ ∀ j, Adjacent Λ i j → j ∈ N := by
   classical
-  have h1 : ∀ x, (siteStar Λ x).card ≤ z + 1 := fun x ↦ by
-    rw [siteStar, card_disjSum, card_singleton, add_comm]
+  have h1 : ∀ x, (starSupport Λ x).card ≤ z + 1 := fun x ↦ by
+    rw [starSupport, card_disjSum, card_singleton, add_comm]
     exact Nat.add_le_add_right (hz x) 1
   cases i with
   | inl w =>
-    refine ⟨siteStar Λ w, (h1 w).trans (by omega), inl_mem_siteStar.2 rfl, ?_⟩
+    refine ⟨starSupport Λ w, (h1 w).trans (by omega), inl_mem_siteStar.2 rfl, ?_⟩
     rintro j ⟨x, h2, h3⟩
     rwa [inl_mem_siteStar.1 h2]
   | inr e =>
-    refine ⟨siteStar Λ (Λ.src e) ∪ siteStar Λ (Λ.dst e), (card_union_le _ _).trans ?_,
+    refine ⟨starSupport Λ (Λ.src e) ∪ starSupport Λ (Λ.dst e), (card_union_le _ _).trans ?_,
       mem_union_left _ (inr_mem_siteStar.2 (Or.inl rfl)), ?_⟩
     · have h2 := h1 (Λ.src e)
       have h3 := h1 (Λ.dst e)
@@ -135,7 +135,7 @@ theorem exists_card_le_of_adjacent (hz : ∀ x, (star Λ x).card ≤ z) (i : V �
 omit [DecidableEq E] [Fintype V] in
 /-- The divergence at a vertex depends on the links at the vertex. -/
 theorem divergence_congr_star {x y : E → ℤ} {w : V}
-    (h : ∀ e, (.inr e : V ⊕ E) ∈ siteStar Λ w → x e = y e) :
+    (h : ∀ e, (.inr e : V ⊕ E) ∈ starSupport Λ w → x e = y e) :
     Λ.divergence x w = Λ.divergence y w := by
   rw [Lattice.divergence, Lattice.divergence]
   congr 1 <;> refine sum_congr rfl fun e _ ↦ ?_
@@ -152,16 +152,16 @@ omit [Fintype V] in
 with the charges of the vertices at which `B` contains something excited. -/
 theorem IsExcitation.restrict_of_adjacent (hl : IsExcitation Λ s q l) {B : Finset (V ⊕ E)}
     (hB : ∀ i ∈ B, ∀ j ∉ B, Adjacent Λ i j → l i = 0 ∨ l j = 0)
-    (h1 : ∀ x, (∃ i ∈ B, i ∈ siteStar Λ x ∧ l i ≠ 0) → q' x = q x)
-    (h2 : ∀ x, (∀ i ∈ B, i ∈ siteStar Λ x → l i = 0) → q' x = 0) :
+    (h1 : ∀ x, (∃ i ∈ B, i ∈ starSupport Λ x ∧ l i ≠ 0) → q' x = q x)
+    (h2 : ∀ x, (∀ i ∈ B, i ∈ starSupport Λ x → l i = 0) → q' x = 0) :
     IsExcitation Λ s q' (restrict B l) := by
   refine ⟨fun x ↦ ?_, fun x ↦ ?_⟩
   · rw [restrict_apply]
     split_ifs
     · exact hl.1 x
     · exact Or.inl rfl
-  · by_cases h : ∃ i ∈ B, i ∈ siteStar Λ x ∧ l i ≠ 0
-    · have h3 : ∀ j ∈ siteStar Λ x, restrict B l j = l j := fun j hj ↦ by
+  · by_cases h : ∃ i ∈ B, i ∈ starSupport Λ x ∧ l i ≠ 0
+    · have h3 : ∀ j ∈ starSupport Λ x, restrict B l j = l j := fun j hj ↦ by
         rw [restrict_apply]
         by_cases h4 : j ∈ B
         · rw [ite_eq_left h4]
@@ -170,7 +170,7 @@ theorem IsExcitation.restrict_of_adjacent (hl : IsExcitation Λ s q l) {B : Fins
       rw [h3 _ (inl_mem_siteStar.2 rfl), hl.2 x, h1 x h,
         divergence_congr_star (x := fun e ↦ restrict B l (.inr e)) fun e he ↦ h3 _ he]
     · push Not at h
-      have h3 : ∀ j ∈ siteStar Λ x, restrict B l j = 0 := fun j hj ↦ by
+      have h3 : ∀ j ∈ starSupport Λ x, restrict B l j = 0 := fun j hj ↦ by
         rw [restrict_apply]
         by_cases h4 : j ∈ B
         · rw [ite_eq_left h4, h j h4 hj]
@@ -226,7 +226,8 @@ of all occupations `n` and fluxes `l` that obey Gauss' law with the static charg
 least energy with these static charges is at least `m₀ - λ Σ_x |q_x|` above the least energy with
 the static charges `s`. -/
 theorem add_le_groundEnergy_charges (hΛ : ∀ e, Λ.src e ≠ Λ.dst e)
-    (hz : ∀ x, (star Λ x).card ≤ z) (hb : ∀ e, (univ.filter fun p ↦ (plaq p).2.flow e ≠ 0).card ≤ b)
+    (hz : ∀ x, (Λ.linksAt x).card ≤ z) (hb : ∀ e, (univ.filter fun p ↦ (plaq p).2.flow e ≠ 0).card ≤
+        b)
     (hv : 0 ≤ v) (hvp : P → (g ^ 2)⁻¹ ≤ v) (hvt : ∀ e, ‖t e‖ ≤ v)
     (hq : ∃ c, staticCharge Λ c = occNum s + q) {m₀ : ℝ}
     (hm₀ : ∀ c, staticCharge Λ c = occNum s + q → m₀ ≤ excessMass s m c.1 +
@@ -248,11 +249,11 @@ theorem add_le_groundEnergy_charges (hΛ : ∀ e, Λ.src e ≠ Λ.dst e)
   rw [add_zero] at h0
   have h1 := isLocalShiftSystem (m := m) hΛ h0 hvp hvt
   have h2 := isShiftChart (m := m) (isFluxSign (plaq := plaq) hΛ (occNum s) q hr) hvp hvt
-  set F : Finset (V ⊕ E) := univ.filter fun i ↦ ∃ x, q x ≠ 0 ∧ i ∈ siteStar Λ x with hF
-  have hFmem : ∀ {i x}, q x ≠ 0 → i ∈ siteStar Λ x → i ∈ F := fun h3 h4 ↦
+  set F : Finset (V ⊕ E) := univ.filter fun i ↦ ∃ x, q x ≠ 0 ∧ i ∈ starSupport Λ x with hF
+  have hFmem : ∀ {i x}, q x ≠ 0 → i ∈ starSupport Λ x → i ∈ F := fun h3 h4 ↦
     mem_filter.2 ⟨mem_univ _, _, h3, h4⟩
   -- at a charged vertex something is excited
-  have hex : ∀ l, IsExcitation Λ s q l → ∀ x, q x ≠ 0 → ∃ i ∈ siteStar Λ x, l i ≠ 0 :=
+  have hex : ∀ l, IsExcitation Λ s q l → ∀ x, q x ≠ 0 → ∃ i ∈ starSupport Λ x, l i ≠ 0 :=
     fun l hl x hx ↦ by
       by_contra h3
       push Not at h3
@@ -331,7 +332,7 @@ probability that the occupation of a vertex differs from `s` is at most `ε²`, 
 the square of the flux of a link is at most `ε²/3`, whatever the size of the lattice. The gap and
 the uniqueness of the ground state are not used. -/
 theorem vacuum_fluctuations_le (hg : g ≠ 0) (hΛ : ∀ e, Λ.src e ≠ Λ.dst e)
-    (hs : ∀ x, 0 ≤ excitationMass s m x) (hz : ∀ x, (star Λ x).card ≤ z)
+    (hs : ∀ x, 0 ≤ excitationMass s m x) (hz : ∀ x, (Λ.linksAt x).card ≤ z)
     (hb : ∀ e, (univ.filter fun p ↦ (plaq p).2.flow e ≠ 0).card ≤ b)
     (hv : 0 ≤ v) (hvp : P → (g ^ 2)⁻¹ ≤ v) (hvt : ∀ e, ‖t e‖ ≤ v)
     (hsmall : 96 * (z * (z + 1) * (b + 1)) * v ≤ g ^ 2)
@@ -414,7 +415,7 @@ of the vertices with `n_x ≠ s_x`, with `|F| ε² ≤ 1/2`. Then the least ener
 
 above the least energy with the static charges `s`. -/
 theorem groundEnergy_charges_le (hg : g ≠ 0) (hΛ : ∀ e, Λ.src e ≠ Λ.dst e)
-    (hs : ∀ x, 0 ≤ excitationMass s m x) (hz : ∀ x, (star Λ x).card ≤ z)
+    (hs : ∀ x, 0 ≤ excitationMass s m x) (hz : ∀ x, (Λ.linksAt x).card ≤ z)
     (hb : ∀ e, (univ.filter fun p ↦ (plaq p).2.flow e ≠ 0).card ≤ b)
     (hv : 0 ≤ v) (hvp : P → (g ^ 2)⁻¹ ≤ v) (hvt : ∀ e, ‖t e‖ ≤ v)
     (hsmall : 96 * (z * (z + 1) * (b + 1)) * v ≤ g ^ 2) {ε : ℝ}
@@ -486,31 +487,23 @@ theorem groundEnergy_charges_le (hg : g ≠ 0) (hΛ : ∀ e, Λ.src e ≠ Λ.dst
 
 /-! ### Pairs of static charges -/
 
-/-- The static charges `1` at `x` and `-1` at `y`. -/
-def pairCharge {V : Type*} [DecidableEq V] (x y : V) : V → ℤ := Pi.single x 1 - Pi.single y 1
-
-theorem pairCharge_apply {V : Type*} [DecidableEq V] (x y w : V) :
-    pairCharge x y w = (if x = w then 1 else 0) - if y = w then 1 else 0 := by
-  rw [pairCharge, Pi.sub_apply, Pi.single_apply, Pi.single_apply]
-  simp only [eq_comm]
-
 /-- **The lower bound of the static potential at strong coupling**: under the conditions of
 `LGT.FluxMatter.add_le_groundEnergy_charges` let `f` be a function on the vertices that changes by
 at most one along every link, for example the distance from `y`, and let the creation of a pair of
 fermions cost at least the mass energy `M`. Then the energy of the static charges `1` at `x` and
 `-1` at `y` is at least `min((g²/2 - 3 λ) (f(x) - f(y)), M) - 2 λ`, `λ = 8 z (z + 1) (b + 1) v`. -/
 theorem min_le_groundEnergy_pair [inst : DecidableEq V] (hΛ : ∀ e, Λ.src e ≠ Λ.dst e)
-    (hs : ∀ x, 0 ≤ excitationMass s m x) (hz : ∀ x, (star Λ x).card ≤ z)
+    (hs : ∀ x, 0 ≤ excitationMass s m x) (hz : ∀ x, (Λ.linksAt x).card ≤ z)
     (hb : ∀ e, (univ.filter fun p ↦ (plaq p).2.flow e ≠ 0).card ≤ b)
     (hv : 0 ≤ v) (hvp : P → (g ^ 2)⁻¹ ≤ v) (hvt : ∀ e, ‖t e‖ ≤ v)
     (hsmall : 96 * (z * (z + 1) * (b + 1)) * v ≤ g ^ 2) {x y : V}
-    (hq : ∃ c, staticCharge Λ c = occNum s + pairCharge x y) {f : V → ℤ}
+    (hq : ∃ c, staticCharge Λ c = occNum s + pairCharge x y 1) {f : V → ℤ}
     (hf : ∀ e, |f (Λ.src e) - f (Λ.dst e)| ≤ 1) {M : ℝ}
     (hM : ∀ x y, s x = false → s y = true → M ≤ m x - m y) :
     (hopData Λ plaq g m t).groundEnergy (vacuumSector Λ s) +
         (min ((g ^ 2 / 2 - 24 * (z * (z + 1) * (b + 1)) * v) * ((f x - f y : ℤ) : ℝ)) M -
           16 * (z * (z + 1) * (b + 1)) * v) ≤
-      (hopData Λ plaq g m t).groundEnergy {c | staticCharge Λ c = occNum s + pairCharge x y} := by
+      (hopData Λ plaq g m t).groundEnergy {c | staticCharge Λ c = occNum s + pairCharge x y 1} := by
   obtain rfl : inst = LinearOrder.toDecidableEq := Subsingleton.elim _ _
   classical
   have hκ : 0 ≤ g ^ 2 / 2 - 24 * (z * (z + 1) * (b + 1)) * v := by nlinarith [sq_nonneg g]
@@ -518,7 +511,7 @@ theorem min_le_groundEnergy_pair [inst : DecidableEq V] (hΛ : ∀ e, Λ.src e �
     (m₀ := min ((g ^ 2 / 2 - 24 * (z * (z + 1) * (b + 1)) * v) * ((f x - f y : ℤ) : ℝ)) M)
     fun c hc ↦ ?_
   · refine le_trans (add_le_add le_rfl (sub_le_sub_left ?_ _)) h1
-    have h2 : ∑ w, |((pairCharge x y w : ℤ) : ℝ)| ≤ 2 := by
+    have h2 : ∑ w, |((pairCharge x y (1 : ℤ) w : ℤ) : ℝ)| ≤ 2 := by
       refine (sum_le_sum (g := fun w ↦ (if x = w then 1 else 0) + if y = w then (1 : ℝ) else 0)
         fun w _ ↦ ?_).trans_eq ?_
       · rw [pairCharge_apply]
@@ -535,21 +528,22 @@ theorem min_le_groundEnergy_pair [inst : DecidableEq V] (hΛ : ∀ e, Λ.src e �
     split_ifs
     · exact le_rfl
     · exact hs w
-  have hgauss : ∀ w, occNum c.1 w - occNum s w = Λ.divergence c.2 w + pairCharge x y w := fun w ↦ by
-    have h2 : occNum c.1 w - Λ.divergence c.2 w = occNum s w + pairCharge x y w := congrFun hc w
+  have hgauss : ∀ w, occNum c.1 w - occNum s w = Λ.divergence c.2 w + pairCharge x y 1 w := by
+    intro w
+    have h2 : occNum c.1 w - Λ.divergence c.2 w = occNum s w + pairCharge x y 1 w := congrFun hc w
     linarith
   by_cases h2 : c.1 = s
   · refine (min_le_left _ _).trans ?_
     have h3 : excessMass s m c.1 = 0 := by simp [excessMass, h2]
     rw [h3, zero_add]
     refine mul_le_mul_of_nonneg_left ?_ hκ
-    have h4 : ∀ w, Λ.divergence c.2 w = -pairCharge x y w := fun w ↦ by
+    have h4 : ∀ w, Λ.divergence c.2 w = -pairCharge x y 1 w := fun w ↦ by
       have := hgauss w
       rw [h2] at this
       linarith
-    have h5 := Lattice.sum_mul_divergence (Λ := Λ) (R := ℤ) c.2 f
-    simp only [h4, Int.cast_id, pairCharge_apply, neg_sub, mul_sub, mul_ite, mul_one, mul_zero,
-      sum_sub_distrib, sum_ite_eq, mem_univ, ite_true] at h5
+    have h5 := Λ.sum_divergence_zsmul c.2 f
+    simp only [zsmul_eq_mul', h4, Int.cast_id, pairCharge_apply, neg_sub, mul_sub, mul_ite,
+      mul_one, mul_zero, sum_sub_distrib, sum_ite_eq, mem_univ, ite_true] at h5
     have h6 : f x - f y ≤ ∑ e, c.2 e ^ 2 := by
       rw [← neg_sub, h5, ← sum_neg_distrib]
       refine sum_le_sum fun e _ ↦ ?_
@@ -611,18 +605,18 @@ theorem min_le_groundEnergy_pair [inst : DecidableEq V] (hΛ : ∀ e, Λ.src e �
 is at most `(g²/2) (1 + 4 ε²/3) Σ_e f_e²` for every flux `f` from `x` to `y`. -/
 theorem groundEnergy_pair_le_string [inst : DecidableEq V] (hg : g ≠ 0)
     (hΛ : ∀ e, Λ.src e ≠ Λ.dst e)
-    (hs : ∀ x, 0 ≤ excitationMass s m x) (hz : ∀ x, (star Λ x).card ≤ z)
+    (hs : ∀ x, 0 ≤ excitationMass s m x) (hz : ∀ x, (Λ.linksAt x).card ≤ z)
     (hb : ∀ e, (univ.filter fun p ↦ (plaq p).2.flow e ≠ 0).card ≤ b)
     (hv : 0 ≤ v) (hvp : P → (g ^ 2)⁻¹ ≤ v) (hvt : ∀ e, ‖t e‖ ≤ v)
     (hsmall : 96 * (z * (z + 1) * (b + 1)) * v ≤ g ^ 2) {ε : ℝ}
     (hε : ε = 48 * (z * (b + 1)) * v / g ^ 2) {x y : V} {f : E → ℤ}
-    (hf : ∀ w, Λ.divergence f w = pairCharge x y w) :
-    (hopData Λ plaq g m t).groundEnergy {c | staticCharge Λ c = occNum s + pairCharge x y} ≤
+    (hf : ∀ w, Λ.divergence f w = pairCharge x y 1 w) :
+    (hopData Λ plaq g m t).groundEnergy {c | staticCharge Λ c = occNum s + pairCharge x y 1} ≤
       (hopData Λ plaq g m t).groundEnergy (vacuumSector Λ s) +
         g ^ 2 / 2 * (1 + 4 / 3 * ε ^ 2) * ∑ e, (f e : ℝ) ^ 2 := by
   obtain rfl : inst = LinearOrder.toDecidableEq := Subsingleton.elim _ _
-  have h1 := groundEnergy_charges_le (q := pairCharge x y) (c := (s, -f)) hg hΛ hs hz hb hv hvp hvt
-    hsmall hε (funext fun w ↦ by
+  have h1 := groundEnergy_charges_le (q := pairCharge x y 1) (c := (s, -f)) hg hΛ hs hz hb hv hvp
+    hvt hsmall hε (funext fun w ↦ by
       rw [staticCharge, Lattice.divergence_neg, hf, sub_neg_eq_add, Pi.add_apply]) (by
       simp)
   simpa [excessMass, hopSum] using h1
@@ -635,14 +629,14 @@ at `x` and `-1` at `y` is at most
 `m_{x'} - m_{y'} + (g²/2) (1 + 4 ε²/3) Σ_e f_e² + 2 ε Σ_{e at x' or y'} |t_e|`. -/
 theorem groundEnergy_pair_le_broken [inst : DecidableEq V] (hg : g ≠ 0)
     (hΛ : ∀ e, Λ.src e ≠ Λ.dst e)
-    (hs : ∀ x, 0 ≤ excitationMass s m x) (hz : ∀ x, (star Λ x).card ≤ z)
+    (hs : ∀ x, 0 ≤ excitationMass s m x) (hz : ∀ x, (Λ.linksAt x).card ≤ z)
     (hb : ∀ e, (univ.filter fun p ↦ (plaq p).2.flow e ≠ 0).card ≤ b)
     (hv : 0 ≤ v) (hvp : P → (g ^ 2)⁻¹ ≤ v) (hvt : ∀ e, ‖t e‖ ≤ v)
     (hsmall : 96 * (z * (z + 1) * (b + 1)) * v ≤ g ^ 2) {ε : ℝ}
     (hε : ε = 48 * (z * (b + 1)) * v / g ^ 2) {x y x' y' : V} (hx' : s x' = false)
     (hy' : s y' = true) {f : E → ℤ}
-    (hf : ∀ w, Λ.divergence f w = pairCharge x y w - pairCharge x' y' w) :
-    (hopData Λ plaq g m t).groundEnergy {c | staticCharge Λ c = occNum s + pairCharge x y} ≤
+    (hf : ∀ w, Λ.divergence f w = pairCharge x y 1 w - pairCharge x' y' 1 w) :
+    (hopData Λ plaq g m t).groundEnergy {c | staticCharge Λ c = occNum s + pairCharge x y 1} ≤
       (hopData Λ plaq g m t).groundEnergy (vacuumSector Λ s) + (m x' - m y' +
         g ^ 2 / 2 * (1 + 4 / 3 * ε ^ 2) * ∑ e, (f e : ℝ) ^ 2 +
           2 * ε * hopSum Λ t {x', y'}) := by
@@ -663,8 +657,8 @@ theorem groundEnergy_pair_le_broken [inst : DecidableEq V] (hg : g ≠ 0)
     have h1 : 0 ≤ (z : ℝ) * (z * (b + 1)) * v := by positivity
     nlinarith
   have hε0 : 0 ≤ ε := by rw [hε]; positivity
-  have h1 := groundEnergy_charges_le (q := pairCharge x y) (c := (flipSet {x', y'} s, -f)) hg hΛ hs
-    hz hb hv hvp hvt hsmall hε (funext fun w ↦ by
+  have h1 := groundEnergy_charges_le (q := pairCharge x y 1) (c := (flipSet {x', y'} s, -f)) hg hΛ
+    hs hz hb hv hvp hvt hsmall hε (funext fun w ↦ by
       rw [staticCharge, Lattice.divergence_neg, hf, Pi.add_apply,
         occNum_flipSet (b := s) fun _ _ ↦ rfl, flipCharge, pairCharge_apply x' y']
       by_cases h2 : w = x'

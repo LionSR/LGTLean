@@ -129,6 +129,19 @@ theorem gauge_tensorBasis (k : V → G) (m : V → Unit) (g : E → G) :
   funext e
   simp [gaugeAct]
 
+/-- The wave function of a gauge transform: its value at `k · g` is that of the state at `g`. -/
+theorem repr_gauge_gaugeAct (k : V → G)
+    (ψ : (⨂[𝕜] _ : V, (Unit →₀ 𝕜)) ⊗[𝕜] (⨂[𝕜] _ : E, (G →₀ 𝕜))) (p : (V → Unit) × (E → G)) :
+    (tensorBasisBasis 𝕜 (fun _ : V ↦ Unit) (fun _ : E ↦ G)).repr
+        (((pureSystem (𝕜 := 𝕜) D Λ).gauge k : Module.End 𝕜 _) ψ)
+        (p.1, gaugeAct (Λ := Λ) k p.2) =
+      (tensorBasisBasis 𝕜 (fun _ : V ↦ Unit) (fun _ : E ↦ G)).repr ψ p :=
+  Module.Basis.repr_apply_eq_of_apply_eq_basis _ _ (gaugePerm k)
+    (fun q ↦ by
+      rw [tensorBasisBasis_apply, tensorBasisBasis_apply]
+      exact gauge_tensorBasis D k _ _)
+    ψ p
+
 /-- **A state of the pure gauge theory is gauge invariant exactly when its wave function is
 constant on gauge orbits.** Source: arXiv:1409.3085v2, lines 367–370. -/
 theorem gauge_invariant_iff (ψ : (⨂[𝕜] _ : V, (Unit →₀ 𝕜)) ⊗[𝕜] (⨂[𝕜] _ : E, (G →₀ 𝕜))) :
@@ -140,12 +153,7 @@ theorem gauge_invariant_iff (ψ : (⨂[𝕜] _ : V, (Unit →₀ 𝕜)) ⊗[𝕜
   set b := tensorBasisBasis 𝕜 (fun _ : V ↦ Unit) (fun _ : E ↦ G)
   have hperm : ∀ (k : V → G) (x) (p : (V → Unit) × (E → G)),
       b.repr (((pureSystem (𝕜 := 𝕜) D Λ).gauge k : Module.End 𝕜 _) x) (gaugePerm k p) =
-        b.repr x p := fun k x p ↦
-    b.repr_apply_eq_of_apply_eq_basis _ (gaugePerm k)
-      (fun q ↦ by
-        rw [tensorBasisBasis_apply, tensorBasisBasis_apply]
-        exact gauge_tensorBasis D k _ _)
-      x p
+        b.repr x p := repr_gauge_gaugeAct D
   constructor
   · intro h k p
     have := hperm k ψ p
@@ -187,7 +195,7 @@ theorem gauge_tensorBasis_higgsMatter (a₀ : n) (k m : V → G) (g : E → G) :
   rw [tensorBasis, basisVec, basisVec, GaugeSystem.tensor_gauge_tprod]
   congr 2 <;> funext
   · exact leftHom_single _ _ _
-  · rw [GaugeLink.leftRight_apply, Units.val_mul, Module.End.mul_apply]
+  · rw [GaugeLink.leftRight_apply, Units.val_mul, mul_apply_eq_comp]
     change leftHom 𝕜 G _ (rightHom 𝕜 G _ _) = _
     simp [gaugeAct, mul_assoc]
 

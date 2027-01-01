@@ -88,6 +88,7 @@ namespace SU2Lattice
 namespace Untruncated
 
 open SU2Irreps FluxTail
+open SU2Fermion (siteBasis siteOccupation)
 
 variable {G : Type*} [Group G] {D : G →* Matrix (Fin 2) (Fin 2) ℂ} {hD : ∀ g, (D g).det = 1}
 
@@ -96,10 +97,6 @@ variable {G : Type*} [Group G] {D : G →* Matrix (Fin 2) (Fin 2) ℂ} {hD : ∀
 /-- The parity `(-1)^n` of a basis state of a vertex. -/
 def siteSign : Unit ⊕ Fin 2 ⊕ Unit → ℂ :=
   Sum.elim (fun _ ↦ 1) (Sum.elim (fun _ ↦ -1) fun _ ↦ 1)
-
-theorem parity_siteBasis (y : Unit ⊕ Fin 2 ⊕ Unit) :
-    SU2Fermion.parity (siteBasis y) = siteSign y • siteBasis y := by
-  rcases y with _ | i | _ <;> simp [siteBasis, siteSign]
 
 /-- The link variable has no matrix element from the trivial representation to itself. -/
 theorem repr_U_zero (i j : Fin 2) :
@@ -111,25 +108,31 @@ theorem repr_U_zero (i j : Fin 2) :
 /-- **`SU(2)` lattice gauge theory with fermions is uniform**, on every finite lattice. -/
 theorem isUniformTheory {V E : Type*} [DecidableEq V] [DecidableEq E] [Finite V] [Finite E]
     (Λ : Lattice V E) :
-    (RepBasis.system D (normCoupling D hD) Λ).IsUniformTheory (orthoBasis V E)
-      (normCoupling D hD).gaugeLink (SU2Fermion.matter D)
+    (RepBasis.system D (normCoupling D hD) Λ).IsUniformTheory (configBasis V E)
+      (normCoupling D hD).gaugeLink (FermionFock.matter D)
       (fun a z ↦ linkBasis.repr (a (linkBasis z))) (fun a y ↦ siteBasis.repr (a (siteBasis y)))
-      SU2Fermion.parity siteSign ⟨0, 0, 0⟩ where
+      FermionFock.parity siteSign ⟨0, 0, 0⟩ where
   toIsUniform := GaugeSystem.isUniform_tensor Λ _ _ siteBasis linkBasis
-  string_basis y := by rw [parity_siteBasis, map_smul, siteBasis.repr_self, Finsupp.smul_single,
-    smul_eq_mul, mul_one]
+  string_basis y := by rw [SU2Fermion.parity_siteBasis, map_smul, siteBasis.repr_self,
+    Finsupp.smul_single, smul_eq_mul, mul_one, siteSign]
   sign_mul_self y := by rcases y with _ | i | _ <;> simp [siteSign]
-  isAdjoint_Urev := isAdjoint_Urev (hD := hD) (Λ := Λ)
-  isAdjoint_string := isAdjoint_matterEmb isAdjoint_parity
-  isAdjoint_creation v a := isAdjoint_matterEmb (isAdjoint_cdag a) v
-  isInvertible := normCoupling_isInvertible hD
-  isJWString := SU2Fermion.isJWString_parity D
-  isCAR := SU2Fermion.isCAR D
+  isUnitary := isUnitary D hD Λ
+  isJWString := FermionFock.isJWString_parity D
   exists_linkEmb := exists_linkEmb_eq_indexUnit
   indexUnit_mul_U e i j :=
-    (GaugeSystem.isUniform_tensor Λ (normCoupling D hD).gaugeLink (SU2Fermion.matter D) siteBasis
+    (GaugeSystem.isUniform_tensor Λ (normCoupling D hD).gaugeLink (FermionFock.matter D) siteBasis
       linkBasis).indexUnit_mul_linkEmb_mul
       (repr_U_zero (hD := hD) i j) e
+
+/-- The Hamiltonian, with the sum over the magnetic and hopping terms. -/
+theorem hermitianHamiltonian_eq_add_sum {V E P : Type*} [DecidableEq V] [DecidableEq E]
+    [LinearOrder V] [Fintype V] [Fintype E] [Fintype P] {Λ : Lattice V E}
+    {plaq : P → Σ x : V, Λ.Path x x} {β : P → ℂ} {g2 : ℝ} {m : V → ℝ} {t : E → ℂ} :
+    hermitianHamiltonian D hD Λ plaq β g2 m t = diagOp (configBasis V E) (diagEnergy g2 m) +
+      ∑ k, (RepBasis.system D (normCoupling D hD) Λ).interactionOp (fun _ ↦ FermionFock.parity)
+        plaq β t k := by
+  obtain rfl : ‹DecidableEq V› = LinearOrder.toDecidableEq := Subsingleton.elim _ _
+  rw [hermitianHamiltonian_eq_add, interactionTerm, GaugeSystem.sum_interactionOp]
 
 /-- The ground state energy, with the sum over the magnetic and hopping terms. -/
 theorem groundEnergy_eq_groundEnergyOn {V E P : Type*} [DecidableEq V] [DecidableEq E]
@@ -137,10 +140,10 @@ theorem groundEnergy_eq_groundEnergyOn {V E P : Type*} [DecidableEq V] [Decidabl
     {plaq : P → Σ x : V, Λ.Path x x} {β : P → ℂ} {g2 : ℝ} {m : V → ℝ} {t : E → ℂ}
     (T : Set ((V → Unit ⊕ Fin 2 ⊕ Unit) × (E → Σ K : ℕ, Fin (K + 1) × Fin (K + 1)))) :
     groundEnergy D hD Λ plaq β g2 m t T =
-      groundEnergyOn (orthoBasis V E) (diagOp (orthoBasis V E) (diagEnergy g2 m) +
-        ∑ k, (RepBasis.system D (normCoupling D hD) Λ).interactionOp (fun _ ↦ SU2Fermion.parity)
+      groundEnergyOn (configBasis V E) (diagOp (configBasis V E) (diagEnergy g2 m) +
+        ∑ k, (RepBasis.system D (normCoupling D hD) Λ).interactionOp (fun _ ↦ FermionFock.parity)
           plaq β t k) T := by
-  rw [groundEnergy, hermitianHamiltonian_eq_add, interactionTerm, GaugeSystem.sum_interactionOp]
+  rw [groundEnergy, hermitianHamiltonian_eq_add_sum]
 
 /-! ### The energies on the hypercubic lattices -/
 
@@ -174,8 +177,8 @@ theorem groundEnergy_eq_of_order {V E P : Type*} [DecidableEq V] [DecidableEq E]
     [Fintype E] [Fintype P] {Λ : Lattice V E} {plaq : P → Σ x : V, Λ.Path x x} {β : P → ℂ} {g2 : ℝ}
     {m : V → ℝ} {t : E → ℂ} (o o' : LinearOrder V)
     (T : Set ((V → Unit ⊕ Fin 2 ⊕ Unit) × (E → Σ K : ℕ, Fin (K + 1) × Fin (K + 1)))) :
-    @groundEnergy _ _ D hD V E _ _ Λ o _ _ P _ plaq β g2 m t T =
-      @groundEnergy _ _ D hD V E _ _ Λ o' _ _ P _ plaq β g2 m t T := by
+    @groundEnergy _ _ D hD V E _ Λ o _ _ P _ plaq β g2 m t T =
+      @groundEnergy _ _ D hD V E _ Λ o' _ _ P _ plaq β g2 m t T := by
   have h := isUniformTheory (D := D) (hD := hD) Λ
   have h1 := fun o : LinearOrder V ↦ groundEnergy_eq_groundEnergyOn (D := D) (hD := hD) (Λ := Λ)
     (plaq := plaq) (β := β) (g2 := g2) (m := m) (t := t) T
@@ -211,16 +214,22 @@ theorem exists_energyDensity (hg : 0 ≤ g2) (m : ℝ) (β t : ℂ) (M : ℕ∞)
     nlinarith [neg_abs_le m, abs_nonneg m]
   have h := GaugeSystem.exists_tendsto_cubeEnergy (d := d) (β := β) (t := t)
     (S := fun L ↦ RepBasis.system D (normCoupling D hD) (hypercubicOpen L d))
-    (b := fun L ↦ orthoBasis (Fin d → Fin L) (HypercubicOpenLink L d))
+    (b := fun L ↦ configBasis (Fin d → Fin L) (HypercubicOpenLink L d))
     (fun L ↦ isUniformTheory (hypercubicOpen L d))
     (φ := fun z ↦ g2 / 2 * ((z.1 : ℝ) / 2 * ((z.1 : ℝ) / 2 + 1)))
     (w := fun y ↦ m * siteOccupation y) (fun z ↦ by positivity) hw (y₀ := siteEmpty)
     (Z₀ := {z | (z.1 : ℕ∞) ≤ M}) (by simp) (by simp) (by simp [siteEmpty, siteOccupation])
   have h1 : ∀ L, cubeEnergy D hD d g2 m β t L M = GaugeSystem.cubeEnergy
       (fun L ↦ RepBasis.system D (normCoupling D hD) (hypercubicOpen L d))
-      (fun L ↦ orthoBasis (Fin d → Fin L) (HypercubicOpenLink L d)) SU2Fermion.parity
+      (fun L ↦ configBasis (Fin d → Fin L) (HypercubicOpenLink L d)) FermionFock.parity
       (fun z ↦ g2 / 2 * ((z.1 : ℝ) / 2 * ((z.1 : ℝ) / 2 + 1))) (fun y ↦ m * siteOccupation y) β t
-      {z | (z.1 : ℕ∞) ≤ M} L := fun L ↦ groundEnergy_eq_groundEnergyOn _
+      {z | (z.1 : ℕ∞) ≤ M} L := fun L ↦ by
+    have h2 : diagEnergy g2 (fun _ ↦ m) = GaugeSystem.uniformDiag
+        (V := Fin d → Fin L) (E := HypercubicOpenLink L d)
+        (fun z : LinkLabel ↦ g2 / 2 * ((z.1 : ℝ) / 2 * ((z.1 : ℝ) / 2 + 1)))
+        fun y ↦ m * siteOccupation y := funext fun x ↦ diagEnergy_eq g2 _ x
+    rw [cubeEnergy, groundEnergy_eq_groundEnergyOn, h2]
+    rfl
   simp only [h1]
   convert h using 8
   norm_num
@@ -260,7 +269,7 @@ omit [∀ L, LinearOrder (Fin d → Fin L)] in
 /-- A larger register lowers the energy. -/
 theorem cubeEnergy_anti [LinearOrder (Fin d → Fin L)] (hg : 0 ≤ g2) {M M' : ℕ∞} (hM : M ≤ M') :
     cubeEnergy D hD d g2 m β t L M' ≤ cubeEnergy D hD d g2 m β t L M := by
-  have hb := isBoundedBy_interactionTerm (D := D) (hD := hD) (Λ := hypercubicOpen L d)
+  have hb := isL2Bounded_interactionTerm (D := D) (hD := hD) (Λ := hypercubicOpen L d)
     (hypercubicOpenSquare (L := L) (d := d)) (fun _ ↦ β) fun _ ↦ t
   rw [cubeEnergy, cubeEnergy, groundEnergy, groundEnergy, hermitianHamiltonian_eq_add,
     groundEnergyOn_eq hb, groundEnergyOn_eq hb]
@@ -313,7 +322,7 @@ theorem register_le_energyDensity (hg : 0 < g2) {L : ℕ} (hL : 0 < L) {v : ℝ}
       rw [← h4]
       exact_mod_cast h2
     rw [Finset.sum_const, nsmul_eq_mul]
-    nlinarith [mul_le_mul_of_nonneg_right h3 (norm_nonneg β)]
+    nlinarith [mul_le_mul_of_nonneg_right h3 (norm_nonneg β), norm_nonneg t]
 
 omit [∀ L, LinearOrder (Fin d → Fin L)] in
 /-- **The energy density of the truncated theory** in infinite volume exceeds that of the theory

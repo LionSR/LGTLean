@@ -104,7 +104,7 @@ theorem conjAlgEquiv_reindex_siteEnd {S' : Type*} [DecidableEq S'] {N : Type*} [
       siteEnd (σ s) K := by
   refine PiTensorProduct.ext (MultilinearMap.ext fun x ↦ ?_)
   simp only [LinearMap.compMultilinearMap_apply, LinearEquiv.conjAlgEquiv_apply,
-    LinearMap.comp_apply, LinearEquiv.coe_coe, PiTensorProduct.reindex_symm,
+    LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, PiTensorProduct.reindex_symm,
     PiTensorProduct.reindex_tprod, siteEnd_tprod]
   congr 1
   funext j

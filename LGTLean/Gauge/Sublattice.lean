@@ -3,7 +3,7 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
-import LGTLean.Gauge.Divergence
+import LGTLean.Gauge.Forest
 
 /-!
 # The lattice of finitely many links
@@ -94,9 +94,9 @@ the whole lattice. -/
 theorem sum_sub_mul_eq_zero_of_divergence_sublattice {R : Type*} [Ring R] {l : Y → ℤ}
     (h : ∀ v, (Λ.sublattice Y (Λ.keepVertices Y)).divergence l v = 0) (α : V → R) :
     ∑ e : Y, (α (Λ.src e) - α (Λ.dst e)) * (l e : R) = 0 := by
-  have h1 := sum_mul_divergence (Λ := Λ.sublattice Y (Λ.keepVertices Y)) l
+  have h1 := (Λ.sublattice Y (Λ.keepVertices Y)).sum_divergence_zsmul l
     fun v ↦ v.elim (0 : R) fun v ↦ α v
-  simp only [h, Int.cast_zero, mul_zero, Finset.sum_const_zero] at h1
+  simp only [h, zero_smul, Finset.sum_const_zero, zsmul_eq_mul'] at h1
   rw [h1]
   refine Finset.sum_congr rfl fun e _ ↦ ?_
   have h2 : (Λ.sublattice Y (Λ.keepVertices Y)).src e =

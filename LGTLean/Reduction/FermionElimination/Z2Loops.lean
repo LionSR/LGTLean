@@ -3,6 +3,7 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
+import LGTLean.Net.Elementary
 import LGTLean.Reduction.FermionElimination.Z2Equivalence
 import Mathlib.Algebra.BigOperators.GroupWithZero.Finset
 import Mathlib.Algebra.BigOperators.Ring.Finset
@@ -16,7 +17,7 @@ projection `ω = ∏_ℓ (1 + Z_ℓ)/2` onto the configuration `|L = 0⟩` witho
 enlarged physical space: every `Ψ'` obeying the `ℤ₂` Gauss laws `Θ_s Ψ' = Ψ'` and the dual Gauss
 law `(∏_{ℓ ∈ p} Z_ℓ) Ψ' = Ψ'` on every closed path is `W` applied to `(1 ⊗ ω) Ψ'`, up to the
 factor `2` on a closed lattice and exactly with an outside vertex. This is the decomposition
-`|Ψ'⟩ = 2^{-N_v/2} Σ_L e^{iπ n_L} |Ψ⟩ ⊗ |L⟩` of arXiv:1805.05347, lines 414–431, whose loop
+`|Ψ'⟩ = 2^{-N_v/2} Σ_L e^{iπ n_L} |Ψ⟩ ⊗ |L⟩` of arXiv:1805.05347, lines 414–436, whose loop
 patterns `L` are created from `|L = 0⟩` by the operators `A_x`.
 
 The proof does not use the loop patterns. With a path `π_v` from a base vertex to every vertex
@@ -35,7 +36,7 @@ such `t` for every `y`, and exactly one with `t_o = 1` for a given vertex `o`.
 
 * `LGT.GaugeSystem.zeroLoop_mul_pauliZ`, `LGT.GaugeSystem.pauliZ_mul_zeroLoop`,
   `LGT.GaugeSystem.zeroLoop_mul_self` — the hypotheses on `ω` of
-  `LGT.Reduction.FermionElimination.Z2Equivalence`.
+  `LGTLean.Reduction.FermionElimination.Z2Equivalence`.
 * `LGT.GaugeSystem.z2Average_mul_tmul_zeroLoop_mul` — on a closed lattice, `W (1 ⊗ ω) Ψ' = 2 Ψ'`
   for `Ψ'` in the enlarged physical space.
 * `LGT.GaugeSystem.z2Average_mul_tmul_zeroLoop_mul_singleton` — with an outside vertex,
@@ -58,57 +59,23 @@ namespace LGT
 open Z2Extension
 open scoped Finset
 
-namespace Lattice.Path
-
-variable {V E : Type*} {Λ : Lattice V E}
-
-theorem linkList_append : ∀ {x y z : V} (p : Λ.Path x y) (r : Λ.Path y z),
-    (p.append r).linkList = p.linkList ++ r.linkList
-  | _, _, _, .nil _, _ => rfl
-  | _, _, _, .forward e p, r => by
-    simp only [Lattice.Path.append, linkList_forward, linkList_append p r, List.cons_append]
-  | _, _, _, .backward e p, r => by
-    simp only [Lattice.Path.append, linkList_backward, linkList_append p r, List.cons_append]
-
-theorem linkList_reverse : ∀ {x y : V} (p : Λ.Path x y),
-    p.reverse.linkList = p.linkList.reverse
-  | _, _, .nil _ => rfl
-  | _, _, .forward e p => by
-    rw [Lattice.Path.reverse, linkList_append, linkList_reverse p, linkList_backward,
-      linkList_nil, linkList_forward, List.reverse_cons]
-  | _, _, .backward e p => by
-    rw [Lattice.Path.reverse, linkList_append, linkList_reverse p, linkList_forward,
-      linkList_nil, linkList_backward, List.reverse_cons]
-
-end Lattice.Path
-
 /-! ### Commuting involutions -/
 
 namespace Z2Extension
 
-/-- The sign `±1 ∈ ℂ` of an element of `ℤˣ`. -/
-abbrev sgn (u : ℤˣ) : ℂ :=
-  ((u : ℤ) : ℂ)
-
-theorem sgn_mul (u v : ℤˣ) : sgn (u * v) = sgn u * sgn v := by
-  simp [sgn]
-
-theorem sgn_mul_self (u : ℤˣ) : sgn u * sgn u = 1 := by
-  rw [← sgn_mul, units_int_mul_self]
-  simp
-
-/-- `(1 + sgn(ab) sgn(c) sgn(d))/2` is `1` when `ac = bd` and `0` otherwise. -/
-theorem half_one_add_sgn (a b c d : ℤˣ) :
-    (2⁻¹ : ℂ) * (1 + 1 * sgn (a * b) * sgn c * sgn d) = if a * c = b * d then 1 else 0 := by
-  have h : 1 * sgn (a * b) * sgn c * sgn d = sgn (a * c * (b * d)) := by
-    simp only [sgn_mul]
+/-- `(1 + unitSign(ab) unitSign(c) unitSign(d))/2` is `1` when `ac = bd` and `0` otherwise. -/
+theorem half_one_add_unitSign (a b c d : ℤˣ) :
+    (2⁻¹ : ℂ) * (1 + 1 * unitSign (a * b) * unitSign c * unitSign d) =
+      if a * c = b * d then 1 else 0 := by
+  have h : 1 * unitSign (a * b) * unitSign c * unitSign d = unitSign (a * c * (b * d)) := by
+    simp only [unitSign_mul]
     ring
   rw [h]
   split_ifs with hac
-  · rw [hac, units_int_mul_self]
-    norm_num [sgn]
+  · rw [hac, Int.units_mul_self]
+    norm_num [unitSign]
   · rw [units_int_mul_eq_neg_one hac]
-    norm_num [sgn]
+    norm_num [unitSign]
 
 variable {R : Type*} [CommRing R] [Algebra ℂ R]
 
@@ -135,10 +102,10 @@ theorem list_prod_mul_self {ι : Type*} {ζ : ι → R} (hζ : ∀ i, ζ i * ζ 
   | i :: l => by
     rw [List.map_cons, List.prod_cons, mul_mul_mul_comm, hζ, list_prod_mul_self hζ l, one_mul]
 
-theorem sum_halfProj (x : R) : ∑ u : ℤˣ, halfProj (sgn u) x = 1 := by
+theorem sum_halfProj (x : R) : ∑ u : ℤˣ, halfProj (unitSign u) x = 1 := by
   rw [Fintype.sum_eq_add 1 (-1) (by decide) fun u ⟨h1, h2⟩ ↦
     absurd (Int.units_eq_one_or u) (by tauto)]
-  simp only [halfProj, sgn, Units.val_one, Int.cast_one, one_smul, Units.val_neg, Int.cast_neg,
+  simp only [halfProj, unitSign, Units.val_one, Int.cast_one, one_smul, Units.val_neg, Int.cast_neg,
     neg_smul, ← smul_add]
   rw [add_add_add_comm, add_neg_cancel, add_zero, ← two_smul ℂ (1 : R), smul_smul,
     inv_mul_cancel₀ two_ne_zero, one_smul]
@@ -147,12 +114,12 @@ variable {V : Type*} [Fintype V] (Y : V → R)
 
 /-- The joint spectral projection `E_y = ∏_v (1 + y_v Y_v)/2` of commuting involutions. -/
 def jointProj (y : V → ℤˣ) : R :=
-  ∏ v, halfProj (sgn (y v)) (Y v)
+  ∏ v, halfProj (unitSign (y v)) (Y v)
 
 /-- The joint spectral projections sum to `1`. -/
 theorem sum_jointProj [DecidableEq V] : ∑ y, jointProj Y y = 1 := by
   have h := Finset.prod_univ_sum (fun _ : V ↦ (Finset.univ : Finset ℤˣ))
-    fun v u ↦ halfProj (sgn u) (Y v)
+    fun v u ↦ halfProj (unitSign u) (Y v)
   rw [Fintype.piFinset_univ] at h
   simp only [jointProj]
   rw [← h]
@@ -161,14 +128,14 @@ theorem sum_jointProj [DecidableEq V] : ∑ y, jointProj Y y = 1 := by
 variable {Y}
 
 theorem mul_jointProj (hY : ∀ v, Y v * Y v = 1) (y : V → ℤˣ) (v : V) :
-    Y v * jointProj Y y = sgn (y v) • jointProj Y y := by
+    Y v * jointProj Y y = unitSign (y v) • jointProj Y y := by
   classical
   rw [jointProj, ← Finset.mul_prod_erase _ _ (Finset.mem_univ v), ← mul_assoc,
-    mul_halfProj (hY v) (sgn_mul_self _), smul_mul_assoc]
+    mul_halfProj (hY v) (unitSign_mul_self _), smul_mul_assoc]
 
 theorem halfProj_mul_jointProj (hY : ∀ v, Y v * Y v = 1) (y : V → ℤˣ) (c : ℂ) (v w : V) :
     halfProj c (Y v * Y w) * jointProj Y y =
-      ((2⁻¹ : ℂ) * (1 + c * sgn (y v) * sgn (y w))) • jointProj Y y := by
+      ((2⁻¹ : ℂ) * (1 + c * unitSign (y v) * unitSign (y w))) • jointProj Y y := by
   simp only [halfProj, smul_mul_assoc, add_mul, one_mul, mul_assoc, mul_jointProj hY,
     mul_smul_comm, smul_smul, smul_add]
   module
@@ -176,7 +143,8 @@ theorem halfProj_mul_jointProj (hY : ∀ v, Y v * Y v = 1) (y : V → ℤˣ) (c 
 theorem prod_halfProj_mul_jointProj {E : Type*} (hY : ∀ v, Y v * Y v = 1) (y : V → ℤˣ)
     (c : E → ℂ) (a b : E → V) (s : Finset E) :
     (∏ e ∈ s, halfProj (c e) (Y (a e) * Y (b e))) * jointProj Y y =
-      (∏ e ∈ s, (2⁻¹ : ℂ) * (1 + c e * sgn (y (a e)) * sgn (y (b e)))) • jointProj Y y := by
+      (∏ e ∈ s, (2⁻¹ : ℂ) * (1 + c e * unitSign (y (a e)) * unitSign (y (b e)))) •
+        jointProj Y y := by
   classical
   induction s using Finset.induction_on with
   | empty => simp
@@ -189,7 +157,7 @@ projections. -/
 theorem prod_halfProj_eq_sum [DecidableEq V] {E : Type*} (hY : ∀ v, Y v * Y v = 1)
     (c : E → ℂ) (a b : E → V) (s : Finset E) :
     ∏ e ∈ s, halfProj (c e) (Y (a e) * Y (b e)) =
-      ∑ y, (∏ e ∈ s, (2⁻¹ : ℂ) * (1 + c e * sgn (y (a e)) * sgn (y (b e)))) •
+      ∑ y, (∏ e ∈ s, (2⁻¹ : ℂ) * (1 + c e * unitSign (y (a e)) * unitSign (y (b e)))) •
         jointProj Y y := by
   rw [← mul_one (∏ e ∈ s, _), ← sum_jointProj Y, Finset.mul_sum]
   exact Finset.sum_congr rfl fun y _ ↦ prod_halfProj_mul_jointProj hY y c a b s
@@ -268,7 +236,7 @@ theorem zString_eq_prod {x y : V} (p : Λ.Path x y) :
   rfl
 
 /-- **The projection onto the configuration without loops**,
-`ω = |L = 0⟩⟨L = 0| = ∏_ℓ (1 + Z_ℓ)/2` (arXiv:1805.05347, line 417). -/
+`ω = |L = 0⟩⟨L = 0| = ∏_ℓ (1 + Z_ℓ)/2` (arXiv:1805.05347, line 418). -/
 def zeroLoop [Fintype E] : Q :=
   letI := zAlgebraCommRing q hq
   ((∏ e, halfProj 1 (zOf q e) : zAlgebra q) : Q)
@@ -315,18 +283,18 @@ variable [Fintype V]
 theorem z2Gauge_mul_zIncl_halfProj (t : V → ℤˣ) (c : ℂ) (e : E) :
     letI := zAlgebraCommRing q hq
     (GS.z2Gauge hJW q hq t : 𝒜 ⊗[ℂ] Q) * zIncl q 𝒜 (halfProj c (zOf q e)) =
-      zIncl q 𝒜 (halfProj (c * sgn (t (Λ.src e) * t (Λ.dst e))) (zOf q e)) *
+      zIncl q 𝒜 (halfProj (c * unitSign (t (Λ.src e) * t (Λ.dst e))) (zOf q e)) *
         (GS.z2Gauge hJW q hq t : 𝒜 ⊗[ℂ] Q) := by
   let _ := zAlgebraCommRing q hq
   have hz : zIncl q 𝒜 (zOf q e) = 1 ⊗ₜ q e pauliZ := rfl
   simp only [halfProj, map_smul, map_add, map_one, hz, mul_smul_comm, mul_add, mul_one,
-    GS.z2Gauge_mul_tmul_pauliZ hJW q hq, smul_smul, smul_mul_assoc, add_mul, one_mul, sgn]
+    GS.z2Gauge_mul_tmul_pauliZ hJW q hq, smul_smul, smul_mul_assoc, add_mul, one_mul, unitSign]
 
 /-- `Θ_t (∏_ℓ (1 + c_ℓ Z_ℓ)/2) = (∏_ℓ (1 + c_ℓ t_{src ℓ} t_{dst ℓ} Z_ℓ)/2) Θ_t`. -/
 theorem z2Gauge_mul_zIncl_prod_halfProj (t : V → ℤˣ) (c : E → ℂ) (s : Finset E) :
     letI := zAlgebraCommRing q hq
     (GS.z2Gauge hJW q hq t : 𝒜 ⊗[ℂ] Q) * zIncl q 𝒜 (∏ e ∈ s, halfProj (c e) (zOf q e)) =
-      zIncl q 𝒜 (∏ e ∈ s, halfProj (c e * sgn (t (Λ.src e) * t (Λ.dst e))) (zOf q e)) *
+      zIncl q 𝒜 (∏ e ∈ s, halfProj (c e * unitSign (t (Λ.src e) * t (Λ.dst e))) (zOf q e)) *
         (GS.z2Gauge hJW q hq t : 𝒜 ⊗[ℂ] Q) := by
   let _ := zAlgebraCommRing q hq
   classical
@@ -361,13 +329,13 @@ theorem card_filter_mul_eq [Nonempty V] (hconn : ∀ x y : V, Nonempty (Λ.Path 
     have hc : ∀ v, t v * y v = t v₀ * y v₀ := fun v ↦
       Lattice.Path.eq_of_forall_src_eq_dst (s := fun v ↦ t v * y v) h (hconn v v₀).some
     have ht : ∀ v, t v = t v₀ * y v₀ * y v := fun v ↦ by
-      rw [← hc v, mul_assoc, units_int_mul_self, mul_one]
+      rw [← hc v, mul_assoc, Int.units_mul_self, mul_one]
     rcases Int.units_eq_one_or (t v₀ * y v₀) with h0 | h0
     · exact Or.inl (funext fun v ↦ by rw [ht v, h0, one_mul])
     · exact Or.inr (funext fun v ↦ by rw [ht v, h0, neg_one_mul])
   · rintro (rfl | rfl) e
-    · rw [units_int_mul_self, units_int_mul_self]
-    · simp only [neg_mul, units_int_mul_self]
+    · rw [Int.units_mul_self, Int.units_mul_self]
+    · simp only [neg_mul, Int.units_mul_self]
 
 /-- With an outside vertex `o`, the only transformation `t` with `t_o = 1` and `t y` constant
 along every link is `v ↦ y_o y_v`. -/
@@ -382,11 +350,11 @@ theorem card_filter_mul_eq_singleton (hconn : ∀ x y : V, Nonempty (Λ.Path x y
   · rintro ⟨hto, h⟩
     have hc : ∀ v, t v * y v = t o * y o := fun v ↦
       Lattice.Path.eq_of_forall_src_eq_dst (s := fun v ↦ t v * y v) h (hconn v o).some
-    exact funext fun v ↦ by rw [← mul_one (t v), ← units_int_mul_self (y v), ← mul_assoc, hc v,
+    exact funext fun v ↦ by rw [← mul_one (t v), ← Int.units_mul_self (y v), ← mul_assoc, hc v,
       hto, one_mul]
   · rintro rfl
-    refine ⟨units_int_mul_self _, fun e ↦ ?_⟩
-    rw [mul_assoc, units_int_mul_self, mul_assoc, units_int_mul_self]
+    refine ⟨Int.units_mul_self _, fun e ↦ ?_⟩
+    rw [mul_assoc, Int.units_mul_self, mul_assoc, Int.units_mul_self]
 
 /-! ### The range of `W` -/
 
@@ -431,7 +399,7 @@ theorem z2Average_mul_tmul_zeroLoop_mul_eq (S : Finset V) {b : V} (π : ∀ v, �
     funext y
     congr 1
     rw [← Fintype.prod_boole]
-    exact Finset.prod_congr rfl fun e _ ↦ half_one_add_sgn _ _ _ _
+    exact Finset.prod_congr rfl fun e _ ↦ half_one_add_unitSign _ _ _ _
   rw [Finset.sum_congr rfl hterm, ← Finset.sum_mul, ← map_sum, Finset.sum_comm]
   congr 2
   refine Finset.sum_congr rfl fun y _ ↦ ?_
@@ -440,7 +408,7 @@ theorem z2Average_mul_tmul_zeroLoop_mul_eq (S : Finset V) {b : V} (π : ∀ v, �
 /-- **`W` maps onto the enlarged physical space of a closed lattice**: on a connected lattice,
 every `Ψ'` obeying the `ℤ₂` Gauss laws and the dual Gauss law on every closed path satisfies
 `(Σ_s Θ_s)(1 ⊗ ω) Ψ' = 2 Ψ'`, so `Ψ' = W(½ (1 ⊗ ω) Ψ')` is the image under `W` of a state of
-the original system tensored with `|L = 0⟩`. Source: arXiv:1805.05347, lines 414–431. -/
+the original system tensored with `|L = 0⟩`. Source: arXiv:1805.05347, lines 414–436. -/
 theorem z2Average_mul_tmul_zeroLoop_mul [Nonempty V] (hconn : ∀ x y : V, Nonempty (Λ.Path x y))
     {Ψ : 𝒜 ⊗[ℂ] Q} (hG : ∀ s, (GS.z2Gauge hJW q hq s : 𝒜 ⊗[ℂ] Q) * Ψ = Ψ)
     (hZ : ∀ (x : V) (p : Λ.Path x x), (1 ⊗ₜ zString q p) * Ψ = Ψ) :
@@ -455,7 +423,7 @@ theorem z2Average_mul_tmul_zeroLoop_mul [Nonempty V] (hconn : ∀ x y : V, Nonem
 /-- **`W` maps onto the enlarged physical space with an outside vertex**: when the Gauss laws are
 not imposed at the vertex `o`, every `Ψ'` obeying the `ℤ₂` Gauss laws at the other vertices and the
 dual Gauss law on every closed path satisfies `(Σ_s Θ_s)(1 ⊗ ω) Ψ' = Ψ'`: `Ψ' = W((1 ⊗ ω) Ψ')`.
-Source: arXiv:1805.05347, lines 414–431, with the dangling links of Fig. 3a. -/
+Source: arXiv:1805.05347, lines 414–436, with the dangling links of Fig. 3a. -/
 theorem z2Average_mul_tmul_zeroLoop_mul_singleton (hconn : ∀ x y : V, Nonempty (Λ.Path x y))
     (o : V) {Ψ : 𝒜 ⊗[ℂ] Q}
     (hG : ∀ s ∈ fixingSet {o}, (GS.z2Gauge hJW q hq s : 𝒜 ⊗[ℂ] Q) * Ψ = Ψ)

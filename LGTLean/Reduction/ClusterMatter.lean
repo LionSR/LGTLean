@@ -5,6 +5,7 @@ Authors: LGTLean contributors
 -/
 import LGTLean.Reduction.ClusterSector
 import LGTLean.Reduction.GappedVacuum
+import QICLean.Analysis.Isometry.UnitPhaseScalar
 
 /-!
 # Weakly coupled matter and links
@@ -84,15 +85,12 @@ theorem norm_phasedElement (hθ : ∀ x, ‖θ x‖ = 1) (x x' : X) :
 
 theorem star_phasedElement (hA : IsAdjoint b A A) (x x' : X) :
     star (phasedElement b θ A x x') = phasedElement b θ A x' x := by
-  rw [phasedElement, phasedElement, star_mul', star_mul', star_star, isAdjoint_iff_repr.1 hA]
+  rw [phasedElement, phasedElement, star_mul', star_mul', star_star, isAdjoint_iff.1 hA]
   ring
-
-theorem star_mul_self_of_norm_eq_one {z : ℂ} (hz : ‖z‖ = 1) : star z * z = 1 := by
-  rw [Complex.star_def, Complex.conj_mul', hz, Complex.ofReal_one, one_pow]
 
 theorem phasedElement_mul (hθ : ∀ x, ‖θ x‖ = 1) (x x' : X) :
     phasedElement b θ A x x' * θ x' = θ x * b.repr (A (b x')) x := by
-  rw [phasedElement, mul_assoc, star_mul_self_of_norm_eq_one (hθ x'), mul_one]
+  rw [phasedElement, mul_assoc, Complex.star_mul_self_of_norm_eq_one (hθ x'), mul_one]
 
 end Phased
 
@@ -536,7 +534,7 @@ theorem isClusterSystem (h : IsWeaklyCoupledMatter b A θ S S' μ φ σ y₀ z�
       by_cases he : e ∈ T.toRight <;> simp [he, h.energy_zero]
   isLocalTerm i := (isLocalKernel_codeKernel hc (h.update_fst i) (h.update_snd i) fun P x' ↦ by
     refine le_trans (le_of_eq (sum_congr rfl fun x _ ↦ norm_phasedElement h.norm_phase x x'))
-      ((sum_le_normOne (b := b) (A i (b x')) P).trans (h.isColumnBounded i x'))).isLocalTerm
+      ((h.isColumnBounded i).sum_norm_repr_le x' P)).isLocalTerm
   card_le i := by
     rw [card_disjSum]
     exact h.card_le i
@@ -614,7 +612,8 @@ theorem exists_groundState [Nonempty B] (h : IsWeaklyCoupledMatter b A θ S S' �
     simp only [u, isProper_encode, implies_true, ite_true, hj]
   have hu0 : ∀ y l, u y l ≠ 0 → ∀ s, IsProper a₀ f₀ l s := fun y l hl ↦
     by_contra fun h1 ↦ hl (ite_eq_right h1)
-  have hθ : ∀ x, star (θ x) * θ x = 1 := fun x ↦ star_mul_self_of_norm_eq_one (h.norm_phase x)
+  have hθ : ∀ x, star (θ x) * θ x = 1 := fun x ↦ Complex.star_mul_self_of_norm_eq_one
+    (h.norm_phase x)
   have hinner : ∀ y, (∀ x, b.repr y x ≠ 0 → ∀ e, x.2 e ∈ F) → ∀ (y' : M)
       (g : (V ⊕ E → B × F) → ℂ), (∀ x, g (encode y₀ a₀ f₀ x) = θ (j x) * b.repr y' (j x)) →
         basisInner b y y' = ∑ l, star (u y l) * g l := fun y hy y' g hg ↦ by
@@ -806,9 +805,9 @@ theorem exists_isGappedVacuum_of_finset [Nonempty B]
 
 omit [Fintype V] [Fintype E] [Fintype B] [DecidableEq B] [DecidableEq Z] in
 /-- The sum of the terms is bounded. -/
-theorem isBoundedBy_sum (h : IsWeaklyCoupledMatter b A θ S S' μ φ σ y₀ z₀ v Δ n k) :
-    IsBoundedBy b (∑ i, A i) (∑ _i : ι, v) :=
-  (IsColumnBounded.sum _ fun i _ ↦ h.isColumnBounded i).isBoundedBy
+theorem isL2Bounded_sum (h : IsWeaklyCoupledMatter b A θ S S' μ φ σ y₀ z₀ v Δ n k) :
+    IsL2Bounded b (∑ i, A i) (∑ _i : ι, v) :=
+  (IsColumnBounded.sum _ fun i _ ↦ h.isColumnBounded i).isL2Bounded
     (sum_nonneg fun _ _ ↦ h.zero_le) (IsAdjoint.sum _ fun i _ ↦ h.isAdjoint i)
 
 omit [DecidableEq V] [DecidableEq E] [DecidableEq B] [DecidableEq Z] in
@@ -866,7 +865,7 @@ theorem exists_gapped_groundState [Nonempty B]
   have hc0 : (0 : ℝ) ≤ ∑ _i : ι, v := sum_nonneg fun _ _ ↦ h.zero_le
   have hadj : IsAdjoint b (∑ i, A i) (∑ i, A i) := IsAdjoint.sum _ fun i _ ↦ h.isAdjoint i
   refine exists_gapped_groundState_of_exhaustion (T := {x : (V → B) × (E → Z) | σ x = 0})
-    (x₀ := (y₀, fun _ ↦ z₀)) hc0 h.isBoundedBy_sum hadj (h.tendsto_energy hd hφ) hκ0
+    (x₀ := (y₀, fun _ ↦ z₀)) hc0 h.isL2Bounded_sum hadj (h.tendsto_energy hd hφ) hκ0
     (fun P hP ↦ ?_) fun x x' hx hx' ↦ ?_
   · obtain ⟨F, -, h1, h2⟩ := h.exists_isGappedVacuum_of_finset hd hκ (G := fun _ ↦ True)
       (fun F ↦ ⟨F, subset_rfl, trivial⟩) P hP
@@ -900,7 +899,7 @@ theorem extend_eq [Nonempty B]
     (huniq : ∀ u : ℓ²((V → B) × (E → Z), ℂ), (∀ x, σ x ≠ 0 → u x = 0) →
       (∀ x, actL2 b (diagOp b d + ∑ i, A i) u x =
         groundEnergyOn b (diagOp b d + ∑ i, A i) {x | σ x = 0} * u x) → u = ⟪ψ, u⟫_ℂ • ψ) :
-    extend b (U : Module.End ℂ M) ψ = ψ := by
+    extendL2 b (U : Module.End ℂ M) ψ = ψ := by
   refine extend_eq_of_exhaustion (T := {x : (V → B) × (E → Z) | σ x = 0})
     (x₀ := (y₀, fun _ ↦ z₀)) (IsAdjoint.sum _ fun i _ ↦ h.isAdjoint i) hκ0 U hU hcomm hU0
     (fun x x' hx ↦ by rw [Set.mem_ofPred_eq, Set.mem_ofPred_eq, hUσ x x' hx]) (fun P hP ↦ ?_)

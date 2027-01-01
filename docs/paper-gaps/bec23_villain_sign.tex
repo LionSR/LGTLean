@@ -1,0 +1,65 @@
+\documentclass{article}
+
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\input{command}
+
+\title{The Sign in the Villain Approximation}
+\author{}
+\date{2026-12-25}
+
+\begin{document}
+\maketitle
+\gapnote{local-correction}{resolved}
+
+\section{Source}
+
+Bender, Emonts and Cirac~\cite{Bender2023Variational}, file \texttt{main.tex},
+motivate an ansatz for the ground state of compact QED by the Villain
+approximation, printed (line 212) as
+\begin{align}
+    e^{\gamma(1-\cos\theta)}\to\sum_{N}e^{-\frac12\gamma(\theta-2\pi N)^2}
+    \qquad(\gamma\to\infty).
+    \label{eq:bec23_vs_printed}
+\end{align}
+
+\section{Corrected statement}
+
+The exponent on the left has the opposite sign:
+\begin{align}
+    \sup_{\theta\in\mathbb R}\Bigl|e^{-\gamma(1-\cos\theta)}
+    -\sum_{N\in\mathbb Z}e^{-\frac12\gamma(\theta-2\pi N)^2}\Bigr|\to0
+    \qquad(\gamma\to\infty).
+    \label{eq:bec23_vs_corrected}
+\end{align}
+In one period the term $N=0$ differs from the left side by at most
+$\pi^4/(4\gamma)$, because $0\le\theta^2/2-(1-\cos\theta)\le\theta^4/2$ and
+$1-\cos\theta\ge2\theta^2/\pi^2$; the other terms are exponentially small. With
+the printed sign the left side tends to infinity at every
+$\theta\notin2\pi\mathbb Z$, and the right side to zero.\footnote{Formal
+declarations, in \path{LGTLean/Examples/VillainApproximation.lean}:
+\path{LGT.tendstoUniformly_exp_cos_sub_villainWeight},
+\path{LGT.tendsto_exp_cos_printed} and \path{LGT.tendsto_villainWeight_zero}.}
+
+\section{Consequences}
+
+The ansatz that follows in the source, the exponential of a quadratic form in
+the cosines and sines of the plaquette variables with free real coefficients,
+contains both signs and is not affected.
+
+\section{Verdict}
+
+A sign is missing in the exponent of the left side
+of~(\ref{eq:bec23_vs_printed}).
+
+\begin{thebibliography}{1}
+\bibitem{Bender2023Variational}
+J. Bender, P. Emonts and J. I. Cirac,
+\emph{A variational Monte Carlo algorithm for lattice gauge theories with
+continuous gauge groups: a study of (2+1)-dimensional compact QED with dynamical
+fermions at finite density}, arXiv:2304.05916v1.
+\end{thebibliography}
+
+\end{document}

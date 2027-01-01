@@ -76,7 +76,7 @@ theorem leftGen_mul_leftHom {g : G} {a c : Fin 3}
   refine LinearMap.ext fun Ψ ↦ DFinsupp.ext fun k ↦ ?_
   have hk := congrArg Matrix.transpose (rep_mul_drep k h')
   rw [Matrix.transpose_mul, Matrix.transpose_mul] at hk
-  simp only [Module.End.mul_apply, leftGen, cutGen_top, RepBasis.leftGen_apply,
+  simp only [mul_apply_eq_comp, leftGen, cutGen_top, RepBasis.leftGen_apply,
     RepBasis.leftHom_apply, irrep_apply, spinGen, ← Matrix.mul_assoc, Matrix.neg_mul,
     Matrix.mul_neg, hk]
 
@@ -127,16 +127,16 @@ theorem isAdjoint_leftHom (hU : ∀ g, (D g)ᴴ * D g = 1) (g : G) :
     ManyBody.IsAdjoint linkBasis (RepBasis.leftHom (irrep D) g)
       (RepBasis.leftHom (irrep D) g⁻¹) := fun u v ↦ by
   rw [← linkInnerHom_eq_basisInner, ← linkInnerHom_eq_basisInner,
-    ← linkInnerHom_leftHom hU g u (RepBasis.leftHom (irrep D) g⁻¹ v), ← Module.End.mul_apply,
-    ← map_mul, mul_inv_cancel, map_one, Module.End.one_apply]
+    ← linkInnerHom_leftHom hU g u (RepBasis.leftHom (irrep D) g⁻¹ v), ← mul_apply_eq_comp,
+    ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self]
 
 /-- **The right translations are unitary** in the orthonormal basis of the link. -/
 theorem isAdjoint_rightHom (hU : ∀ g, (D g)ᴴ * D g = 1) (g : G) :
     ManyBody.IsAdjoint linkBasis (RepBasis.rightHom (irrep D) g)
       (RepBasis.rightHom (irrep D) g⁻¹) := fun u v ↦ by
   rw [← linkInnerHom_eq_basisInner, ← linkInnerHom_eq_basisInner,
-    ← linkInnerHom_rightHom hU g u (RepBasis.rightHom (irrep D) g⁻¹ v), ← Module.End.mul_apply,
-    ← map_mul, mul_inv_cancel, map_one, Module.End.one_apply]
+    ← linkInnerHom_rightHom hU g u (RepBasis.rightHom (irrep D) g⁻¹ v), ← mul_apply_eq_comp,
+    ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self]
 
 end SU2Irreps
 

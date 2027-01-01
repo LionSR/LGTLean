@@ -82,15 +82,15 @@ def IsInfiniteVolumeLimit (ω : observables E →L[ℂ] ℂ) : Prop :=
     ∀ A, Tendsto (fun F ↦ vectorState (observables E) (ψ F) A) atTop (𝓝 (ω A))
 
 /-- At strong coupling the plaquette terms are small compared with the gap. -/
-theorem four_mul_le_strongGap (hn0 : 0 < n) (hg : 4 * (q + 2) * Real.exp 1 * n < g ^ 4) :
-    4 * (1 / g ^ 2) ≤ strongGap g n := by
+theorem four_mul_le_volumeGap (hn0 : 0 < n) (hg : 4 * (q + 2) * Real.exp 1 * n < g ^ 4) :
+    4 * (1 / g ^ 2) ≤ volumeGap g n := by
   have hg0 := ne_zero_of_strong hg
   have h0 : 0 < g ^ 2 := by positivity
   have h1 : 0 ≤ (q : ℝ) * Real.exp 1 * n := by positivity
   have h2 : (1 : ℝ) ≤ n := by exact_mod_cast hn0
   have h3 : 2 ≤ Real.exp 1 := by linarith [Real.add_one_le_exp (1 : ℝ)]
   have h4 : 2 ≤ Real.exp 1 * n := by nlinarith
-  rw [strongGap, le_sub_iff_add_le, mul_one_div, ← add_div, div_le_div_iff₀ h0 two_pos]
+  rw [volumeGap, le_sub_iff_add_le, mul_one_div, ← add_div, div_le_div_iff₀ h0 two_pos]
   nlinarith
 
 section Strong
@@ -149,8 +149,8 @@ theorem exists_isInfiniteVolumeLimit [Countable E] [DecidableEq P]
   choose ψ₀ hψ₀ _ using fun F ↦ exists_isVolumeGroundState (Λ := Λ) (plaq := plaq)
     (ne_zero_of_strong hg) F
   obtain ⟨ω, hω⟩ := exists_tendsto_vectorState (isCommutantNet (FluxConfig.finsupp E ℤ))
-    (fun F ↦ (hψ₀ F).exists_isGappedGroundState hn hq hq0 hg) (strongGap_pos hg)
-      (isUniform_plaquetteInteraction hn hq) (four_mul_le_strongGap hn0 hg) hn0 hq0
+    (fun F ↦ (hψ₀ F).exists_isGappedGroundState hn hq hq0 hg) (volumeGap_pos hg)
+      (isUniform_plaquetteInteraction hn hq) (four_mul_le_volumeGap hn0 hg) hn0 hq0
         (isOnSite_hopDataFinsupp Λ plaq g) hsum
   exact ⟨ω, fun ψ hψ A ↦ (hω A).congr fun F ↦
     ((hψ₀ F).vectorState_eq hn hq hq0 hg (hψ F) A).symm⟩
@@ -175,8 +175,8 @@ theorem IsInfiniteVolumeLimit.norm_sub_vectorState_le_tsum [Countable E] [Decida
     (ne_zero_of_strong hg) F
   rw [(hψ₀ F).vectorState_eq hn hq hq0 hg hψ A]
   exact LGT.norm_sub_vectorState_le_tsum (isCommutantNet (FluxConfig.finsupp E ℤ))
-    (fun F ↦ (hψ₀ F).exists_isGappedGroundState hn hq hq0 hg) (strongGap_pos hg)
-      (isUniform_plaquetteInteraction hn hq) (four_mul_le_strongGap hn0 hg) hn0 hq0
+    (fun F ↦ (hψ₀ F).exists_isGappedGroundState hn hq hq0 hg) (volumeGap_pos hg)
+      (isUniform_plaquetteInteraction hn hq) (four_mul_le_volumeGap hn0 hg) hn0 hq0
         (isOnSite_hopDataFinsupp Λ plaq g) (hω ψ₀ hψ₀) hr hs hA F
 
 /-! ### Symmetries -/
@@ -266,8 +266,8 @@ theorem IsInfiniteVolumeLimit.isGroundState [Countable E] [Countable P]
     (hflow : ∀ p e, |(plaq p).2.finsuppFlow e| ≤ 1)
     (hg : 4 * (q + 2) * Real.exp 1 * n < g ^ 4) :
     IsGroundState (fun t A ↦ dynamics g hn hq t A) ω ∧
-      HasGap (fun t A ↦ dynamics g hn hq t A) ω (strongGap g n) ∧
-        IsLocallyGapped Λ plaq g (strongGap g n) ω ∧ ObeysGaussLaw Λ ω ∧ HasSmallFluxes g n ω := by
+      HasGap (fun t A ↦ dynamics g hn hq t A) ω (volumeGap g n) ∧
+        IsLocallyGapped Λ plaq g (volumeGap g n) ω ∧ ObeysGaussLaw Λ ω ∧ HasSmallFluxes g n ω := by
   have hg0 := ne_zero_of_strong hg
   obtain ⟨F, ψ, ω', hF, hψ, hG, hlim, hω'⟩ :=
     exists_seq_tendsto_isGroundState (Λ := Λ) (plaq := plaq) hn hq hg0 hflow hn0

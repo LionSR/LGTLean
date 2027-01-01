@@ -57,12 +57,6 @@ def hypercubicOpenSquare (p : HypercubicOpenSquare L d) :
     Σ x : Fin d → Fin L, (hypercubicOpen L d).Path x x :=
   ⟨p.1.1.1, hypercubicOpenPlaquette p.1⟩
 
-/-- Transporting a path does not change its flow. -/
-theorem Lattice.Path.flow_cast {V E : Type*} [DecidableEq E] {Λ : Lattice V E} {x x' y y' : V}
-    (hx : x = x') (hy : y = y') (p : Λ.Path x y) : (p.cast hx hy).flow = p.flow := by
-  subst hx hy
-  rfl
-
 /-- **The flow of a plaquette**: one on the first two links, minus one on the other two. -/
 theorem flow_hypercubicOpenPlaquette (p : HypercubicOpenPlaquetteIndex L d) :
     (hypercubicOpenPlaquette p).flow = Pi.single p.link₁ 1 + Pi.single p.link₂ 1 -

@@ -52,7 +52,7 @@ theorem network_copy (a : (v : V) → X → P v → ℂ) (B : E → Matrix X X �
       exact h _ ⟨p, rfl⟩
     · rintro rfl v p
       simp only [endpointSiteEquiv_apply]
-      rw [p.2]
+      rw [p.property]
   simp_rw [key, Finset.sum_ite_eq', Finset.mem_univ, ite_true]
   congr 1
 

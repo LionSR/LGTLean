@@ -92,7 +92,7 @@ the inverses of the right translations (arXiv:1409.3085v2, line 375). -/
 def leftHom : G →* Module.End 𝕜 (Λ →₀ 𝕜) where
   toFun g := diagEnd (fluxChar χ g⁻¹)
   map_one' := by rw [inv_one, fluxChar_one, diagEnd_one]
-  map_mul' g h := by rw [mul_inv_rev, fluxChar_mul, mul_comm, diagEnd_mul]
+  map_mul' g h := by rw [_root_.mul_inv_rev, fluxChar_mul, mul_comm, diagEnd_mul]
 
 /-- The right translations as units. -/
 def rightUnits : G →* (Module.End 𝕜 (Λ →₀ 𝕜))ˣ :=
@@ -137,15 +137,21 @@ theorem lower_single (l : Λ) (c : 𝕜) :
     lower (𝕜 := 𝕜) u (Finsupp.single l c) = Finsupp.single (l - u) c :=
   shiftEnd_single _ _ _
 
+/-- Raising by `-u` is lowering by `u`. -/
+theorem raise_neg {X : Type*} [AddCommGroup X] (u : X) : raise (𝕜 := 𝕜) (-u) = lower u :=
+  Finsupp.lhom_ext fun l c ↦ by
+    simp only [raise_single, lower_single, sub_eq_add_neg]
+
+
 theorem raise_mul_lower : raise (𝕜 := 𝕜) u * lower u = 1 :=
   Finsupp.lhom_ext fun l c ↦ by
-    simp only [Module.End.mul_apply, lower_single, raise_single, sub_add_cancel,
-      Module.End.one_apply]
+    simp only [mul_apply_eq_comp, lower_single, raise_single, sub_add_cancel,
+      one_apply_eq_self]
 
 theorem lower_mul_raise : lower (𝕜 := 𝕜) u * raise u = 1 :=
   Finsupp.lhom_ext fun l c ↦ by
-    simp only [Module.End.mul_apply, lower_single, raise_single, add_sub_cancel_right,
-      Module.End.one_apply]
+    simp only [mul_apply_eq_comp, lower_single, raise_single, add_sub_cancel_right,
+      one_apply_eq_self]
 
 /-- A diagonal operator of a character and the raising operator: moving the character through
 the raising operator multiplies it by its value on the raised flux. -/
@@ -153,7 +159,7 @@ theorem diagEnd_fluxChar_mul_raise (g : G) :
     diagEnd (fluxChar χ g) * raise u =
       algebraMap 𝕜 _ (fluxChar χ g u) * raise u * diagEnd (fluxChar χ g) :=
   Finsupp.lhom_ext fun l c ↦ by
-    simp only [Module.End.mul_apply, raise_single, diagEnd_single, Module.algebraMap_end_apply,
+    simp only [mul_apply_eq_comp, raise_single, diagEnd_single, Module.algebraMap_end_apply,
       Finsupp.smul_single, smul_eq_mul, fluxChar_add]
     congr 1
     ring

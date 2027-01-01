@@ -116,10 +116,10 @@ def centralizerPermEquiv :
     Subalgebra.centralizer 𝕜 (Set.range fun k : K ↦
         ((MulAction.toPerm k : Equiv.Perm X).symm.toPEquiv.toMatrix : Matrix X X 𝕜)) ≃ₗ[𝕜]
       (Quotient (MulAction.orbitRel K (X × X)) → 𝕜) where
-  toFun O := Quotient.lift (fun x ↦ O.1 x.1 x.2) (by
+  toFun O := Quotient.lift (fun x ↦ O.val x.1 x.2) (by
     rintro x y ⟨k, rfl⟩
-    exact (commute_toPerm_symm_iff k O.1).mp
-      ((Subalgebra.mem_centralizer_iff 𝕜).mp O.2 _ ⟨k, rfl⟩) y.1 y.2)
+    exact (commute_toPerm_symm_iff k O.val).mp
+      ((Subalgebra.mem_centralizer_iff 𝕜).mp O.property _ ⟨k, rfl⟩) y.1 y.2)
   invFun f := ⟨of fun i j ↦ f ⟦(i, j)⟧, by
     rw [Subalgebra.mem_centralizer_iff]
     rintro _ ⟨k, rfl⟩
@@ -189,9 +189,9 @@ theorem finrank_centralizer_mul_card [Invertible (Fintype.card K : 𝕜)]
   let r : Representation 𝕜 K (X → 𝕜) :=
     (Matrix.toLinAlgEquiv' : Matrix X X 𝕜 ≃ₐ[𝕜] Module.End 𝕜 (X → 𝕜)).toMonoidHom.comp
       ((Units.coeHom _).comp ρ)
-  have hr : ∀ k, r k = Matrix.toLin' (ρ k : Matrix X X 𝕜) := fun _ ↦ rfl
+  have hr : ∀ k, r k = Matrix.mulVecLin (ρ k : Matrix X X 𝕜) := fun _ ↦ rfl
   have hchar : ∀ k, r.character k = trace (ρ k : Matrix X X 𝕜) := fun k ↦ by
-    rw [Representation.character, hr, Matrix.trace_toLin'_eq]
+    rw [Representation.character, hr, Matrix.trace_mulVecLin_eq]
   have : Invertible (Nat.card K : 𝕜) := by rwa [Nat.card_eq_fintype_card]
   have key := Representation.card_inv_mul_sum_char_eq_finrank (Representation.linHom r r)
   simp only [Representation.char_linHom, hchar] at key
@@ -199,8 +199,9 @@ theorem finrank_centralizer_mul_card [Invertible (Fintype.card K : 𝕜)]
       M ∈ Subalgebra.centralizer 𝕜 (Set.range fun k ↦ (ρ k : Matrix X X 𝕜)) := fun M ↦ by
     rw [Representation.mem_invariants, Subalgebra.mem_centralizer_iff, Set.forall_mem_range]
     refine forall_congr' fun k ↦ ?_
-    rw [Representation.linHom_apply, hr, hr, ← Matrix.toLin'_mul, ← Matrix.toLin'_mul,
-      Matrix.toLin'.injective.eq_iff, map_inv, ← mul_assoc, Units.mul_inv_eq_iff_eq_mul]
+    rw [Representation.linHom_apply, hr, hr, Matrix.toLin'_apply', ← Matrix.mulVecLin_mul,
+      ← Matrix.mulVecLin_mul, Matrix.mulVecLin_inj, map_inv, ← mul_assoc,
+      Units.mul_inv_eq_iff_eq_mul]
   have hmap : (Representation.linHom r r).invariants.map
       ((LinearMap.toMatrix' : Module.End 𝕜 (X → 𝕜) ≃ₗ[𝕜] Matrix X X 𝕜) :
         Module.End 𝕜 (X → 𝕜) →ₗ[𝕜] Matrix X X 𝕜) =

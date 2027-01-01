@@ -91,30 +91,31 @@ namespace SU2Lattice
 namespace Untruncated
 
 open SU2Irreps FluxTail GaugeSystem
+open SU2Fermion (siteBasis siteOccupation)
 
 /-! ### The columns of the fermion operators -/
 
 section Matter
 
 theorem sum_norm_repr_c_le (i : Fin 2) (y : Unit ⊕ Fin 2 ⊕ Unit) :
-    ∑ y' ∈ (siteBasis.repr (SU2Fermion.c i (siteBasis y))).support,
-      ‖siteBasis.repr (SU2Fermion.c i (siteBasis y)) y'‖ ≤ 1 := by
+    ∑ y' ∈ (siteBasis.repr (FermionFock.c i (siteBasis y))).support,
+      ‖siteBasis.repr (FermionFock.c i (siteBasis y)) y'‖ ≤ 1 := by
   refine (Finset.sum_le_univ_sum_of_nonneg fun _ ↦ norm_nonneg _).trans ?_
   rw [Fintype.sum_sum_type, Fintype.sum_sum_type]
   rcases y with _ | j | _
-  · simp [siteBasis]
-  · fin_cases i <;> fin_cases j <;> simp [siteBasis]
-  · fin_cases i <;> simp [siteBasis, SU2Half.ε]
+  · simp [Finsupp.single_apply]
+  · fin_cases i <;> fin_cases j <;> simp [Finsupp.single_apply]
+  · fin_cases i <;> simp [Fin.sum_univ_two, SU2Half.ε, Finsupp.single_apply]
 
 theorem sum_norm_repr_cdag_le (i : Fin 2) (y : Unit ⊕ Fin 2 ⊕ Unit) :
-    ∑ y' ∈ (siteBasis.repr (SU2Fermion.cdag i (siteBasis y))).support,
-      ‖siteBasis.repr (SU2Fermion.cdag i (siteBasis y)) y'‖ ≤ 1 := by
+    ∑ y' ∈ (siteBasis.repr (FermionFock.cdag i (siteBasis y))).support,
+      ‖siteBasis.repr (FermionFock.cdag i (siteBasis y)) y'‖ ≤ 1 := by
   refine (Finset.sum_le_univ_sum_of_nonneg fun _ ↦ norm_nonneg _).trans ?_
   rw [Fintype.sum_sum_type, Fintype.sum_sum_type]
   rcases y with _ | j | _
-  · fin_cases i <;> simp [siteBasis]
-  · fin_cases i <;> fin_cases j <;> simp [siteBasis, SU2Half.ε]
-  · fin_cases i <;> simp [siteBasis]
+  · fin_cases i <;> simp [Finsupp.single_apply]
+  · fin_cases i <;> fin_cases j <;> simp [Fin.sum_univ_two, SU2Half.ε, Finsupp.single_apply]
+  · fin_cases i <;> simp [Finsupp.single_apply]
 
 variable {V : Type*}
 
@@ -201,6 +202,15 @@ theorem exists_subset_spin_le (F : Finset (Σ K : ℕ, Fin (K + 1) × Fin (K + 1
     exact ⟨Finset.le_sup (f := fun z : Σ K : ℕ, Fin (K + 1) × Fin (K + 1) ↦ z.1) hz,
       Finset.mem_univ _⟩
   · rw [Finset.mem_sigma, Finset.mem_range, Nat.lt_succ_iff, and_iff_left (Finset.mem_univ _)]
+
+/-- The link variable changes the parity of `2 j`. -/
+theorem odd_sub_of_repr_U_ne_zero {G : Type*} [Group G] {D : G →* Matrix (Fin 2) (Fin 2) ℂ}
+    {hD : ∀ g, (D g).det = 1} {i i' : Fin 2} {z z' : Σ K : ℕ, Fin (K + 1) × Fin (K + 1)}
+    (h : linkBasis.repr ((normCoupling D hD).U i i' (linkBasis z)) z' ≠ 0) :
+    Odd ((z'.1 : ℤ) - z.1) := by
+  rw [← ZMod.intCast_eq_one_iff_odd]
+  push_cast
+  rw [cast_eq_of_repr_U_ne_zero h, add_sub_cancel_left]
 
 /-! ### The static charge -/
 
@@ -316,7 +326,7 @@ theorem mem_staticSector_of_gauge {z : G} (hz : D z = -1)
     (hΨ : ∀ g, ((RepBasis.system D (normCoupling D hD) Λ).gauge g :
       Module.End ℂ (RepBasis.StateSpace (fun k : ℕ ↦ Fin (k + 1)) V E)) Ψ = Ψ)
     {s : (V → Unit ⊕ Fin 2 ⊕ Unit) × (E → Σ K : ℕ, Fin (K + 1) × Fin (K + 1))}
-    (hs : (orthoBasis V E).repr Ψ s ≠ 0) : s ∈ staticSector Λ 0 ⊤ := by
+    (hs : (configBasis V E).repr Ψ s ≠ 0) : s ∈ staticSector Λ 0 ⊤ := by
   have h2 : ∀ a : ZMod 2, a + a = 0 := by decide
   exact ⟨by rw [spinCutoff_top]; exact Set.mem_univ s, fun v ↦ by
     rw [centreCharge_eq_siteOccupation hz hΨ hs v, h2, Pi.zero_apply]⟩
@@ -325,16 +335,16 @@ theorem mem_staticSector_of_gauge {z : G} (hz : D z = -1)
 charge of the centre, relative to the least energy over all static charges. -/
 theorem le_energy_of_gauge {z : G} (hz : D z = -1) {κ κ' : ℝ}
     {ψ : ℓ²((V → Unit ⊕ Fin 2 ⊕ Unit) × (E → Σ K : ℕ, Fin (K + 1) × Fin (K + 1)), ℂ)}
-    (h : IsGappedGroundStateIn (orthoBasis V E) (hermitianHamiltonian D hD Λ plaq β g2 m t)
+    (h : IsGappedGroundStateIn (configBasis V E) (hermitianHamiltonian D hD Λ plaq β g2 m t)
       Set.univ κ ψ)
-    (h' : IsGappedGroundStateIn (orthoBasis V E) (hermitianHamiltonian D hD Λ plaq β g2 m t)
+    (h' : IsGappedGroundStateIn (configBasis V E) (hermitianHamiltonian D hD Λ plaq β g2 m t)
       (staticSector Λ 0 ⊤) κ' ψ)
     {Ψ : RepBasis.StateSpace (fun k : ℕ ↦ Fin (k + 1)) V E}
     (hΨ : ∀ g, ((RepBasis.system D (normCoupling D hD) Λ).gauge g :
       Module.End ℂ (RepBasis.StateSpace (fun k : ℕ ↦ Fin (k + 1)) V E)) Ψ = Ψ)
-    (h0 : ⟪ψ, toL2 (orthoBasis V E) Ψ⟫_ℂ = 0) :
-    (groundEnergy D hD Λ plaq β g2 m t Set.univ + κ') * (basisInner (orthoBasis V E) Ψ Ψ).re ≤
-      (basisInner (orthoBasis V E) Ψ (hermitianHamiltonian D hD Λ plaq β g2 m t Ψ)).re := by
+    (h0 : ⟪ψ, toL2 (configBasis V E) Ψ⟫_ℂ = 0) :
+    (groundEnergy D hD Λ plaq β g2 m t Set.univ + κ') * (basisInner (configBasis V E) Ψ Ψ).re ≤
+      (basisInner (configBasis V E) Ψ (hermitianHamiltonian D hD Λ plaq β g2 m t Ψ)).re := by
   rw [groundEnergy, h.groundEnergyOn_eq h']
   exact h'.gap Ψ (fun x hx ↦ mem_staticSector_of_gauge hz hΨ hx) h0
 
@@ -355,8 +365,8 @@ theorem isWeaklyCoupledMatter (hg : 0 < g2) (hM : 0 < M) (hm : ∀ v, M ≤ |m v
     (hn : ∀ w, (Finset.univ.filter fun e ↦ Λ.src e = w ∨ Λ.dst e = w).card ≤ n)
     (hn' : ∀ f, (Finset.univ.filter fun i ↦ f ∈ linkSupport plaq i ∪ N i).card ≤ n)
     (hsmall : 2 * (k + 2) * Real.exp 1 * n * v < min M (3 * g2 / 8)) :
-    IsWeaklyCoupledMatter (orthoBasis V E)
-      ((RepBasis.system D (normCoupling D hD) Λ).interactionOp (fun _ ↦ SU2Fermion.parity)
+    IsWeaklyCoupledMatter (configBasis V E)
+      ((RepBasis.system D (normCoupling D hD) Λ).interactionOp (fun _ ↦ FermionFock.parity)
         plaq β t)
       (fun x ↦ θ (fun w ↦ (siteOccupation (x.1 w) : ℤ)) fun e ↦ ((x.2 e).1 : ℤ))
       (Sum.elim (fun _ ↦ ∅) fun e ↦ {Λ.src e, Λ.dst e}) (fun i ↦ linkSupport plaq i ∪ N i)
@@ -367,17 +377,14 @@ theorem isWeaklyCoupledMatter (hg : 0 < g2) (hM : 0 < M) (hm : ∀ v, M ≤ |m v
     (occ := fun y ↦ (siteOccupation y : ℤ)) (par := fun z ↦ (z.1 : ℤ)) (c := √2)
     (fun y ↦ by rw [siteSign_eq, zpow_natCast]) (fun i j z z' hz ↦ ?_) (by simp) hθ hloop
     (by rw [two_mul_sqrt_two]; exact Real.one_le_sqrt.2 (by norm_num))
-    (fun i j ↦ isColumnBounded_U i j) (fun i j ↦ isColumnBounded_Urev i j)
+    (fun i j ↦
+      ((isColumnBounded_normCoupling_U hD i j).mono five_div_four_le_sqrt_two).coeffNorm_le)
+    (fun i j ↦
+      ((isColumnBounded_normCoupling_Urev hD i j).mono five_div_four_le_sqrt_two).coeffNorm_le)
     sum_norm_repr_c_le sum_norm_repr_cdag_le (lt_min hM (by positivity))
     (fun w ↦ sub_self _) (fun w y hy ↦ ?_) (by simp) (fun z hz ↦ ?_) hp hpk hβ₀ hβ ht
     (by rwa [two_mul_sqrt_two]) (le_of_eq_of_le ?_ hv') hk hk' hk₀ hn hn' hsmall
-  · rcases eq_of_repr_U_ne_zero hz with h | h
-    · refine ⟨0, ?_⟩
-      have := h.1
-      omega
-    · refine ⟨-1, ?_⟩
-      have := h.1
-      omega
+  · exact odd_sub_of_repr_U_ne_zero hz
   · exact (min_le_left _ _).trans ((hm w).trans (abs_le_excessMass m hy))
   · exact (min_le_right _ _).trans (le_electric hg (one_le_fst_of_ne hz))
   · rw [Fintype.card_fin]
@@ -398,18 +405,18 @@ theorem exists_gapped_groundState_of_isLocalSign (hg : 0 < g2) (hM : 0 < M) (hm 
     (hn' : ∀ f, (Finset.univ.filter fun i ↦ f ∈ linkSupport plaq i ∪ N i).card ≤ n)
     (hsmall : 2 * (k + 2) * Real.exp 1 * n * v < min M (3 * g2 / 8))
     (hU : ∀ g, (D g)ᴴ * D g = 1) :
-    ∃ ψ, IsGappedGroundStateIn (orthoBasis V E) (hermitianHamiltonian D hD Λ plaq β g2 m t) Set.univ
-        (min M (3 * g2 / 8) - 2 * Real.exp 1 * n * v) ψ ∧
-      IsGappedGroundStateIn (orthoBasis V E) (hermitianHamiltonian D hD Λ plaq β g2 m t)
+    ∃ ψ, IsGappedGroundStateIn (configBasis V E) (hermitianHamiltonian D hD Λ plaq β g2 m t)
+        Set.univ (min M (3 * g2 / 8) - 2 * Real.exp 1 * n * v) ψ ∧
+      IsGappedGroundStateIn (configBasis V E) (hermitianHamiltonian D hD Λ plaq β g2 m t)
         (staticSector Λ 0 ⊤) (2 * (min M (3 * g2 / 8) - 2 * Real.exp 1 * n * v)) ψ ∧
-      ∀ g, extend (orthoBasis V E) ((RepBasis.system D (normCoupling D hD) Λ).gauge g :
+      ∀ g, extendL2 (configBasis V E) ((RepBasis.system D (normCoupling D hD) Λ).gauge g :
         Module.End ℂ (RepBasis.StateSpace (fun k : ℕ ↦ Fin (k + 1)) V E)) ψ = ψ := by
+  obtain rfl : ‹DecidableEq V› = LinearOrder.toDecidableEq := Subsingleton.elim _ _
   have h := isWeaklyCoupledMatter (D := D) (hD := hD) hg hM hm hθ hloop hp hpk hβ₀ hβ ht hv hv' hk
     hk' hk₀ hn hn' hsmall
-  have hH : hermitianHamiltonian D hD Λ plaq β g2 m t = diagOp (orthoBasis V E) (diagEnergy g2 m) +
-      ∑ i, (RepBasis.system D (normCoupling D hD) Λ).interactionOp (fun _ ↦ SU2Fermion.parity)
-        plaq β t i := by
-    rw [hermitianHamiltonian_eq_add, interactionTerm, GaugeSystem.sum_interactionOp]
+  have hH : hermitianHamiltonian D hD Λ plaq β g2 m t = diagOp (configBasis V E) (diagEnergy g2 m) +
+      ∑ i, (RepBasis.system D (normCoupling D hD) Λ).interactionOp (fun _ ↦ FermionFock.parity)
+        plaq β t i := hermitianHamiltonian_eq_add_sum
   have hd : ∀ x : (V → Unit ⊕ Fin 2 ⊕ Unit) × (E → Σ K : ℕ, Fin (K + 1) × Fin (K + 1)),
       diagEnergy g2 m x = ∑ v, m v * siteOccupation (seaState m v) +
         (∑ v, excessMass m v (x.1 v) +
@@ -464,20 +471,17 @@ theorem exists_gapped_groundState_hopping (hg : 0 < g2) (hM : 0 < M) (hm : ∀ v
     (ht : ∀ e, 8 * √2 * ‖t e‖ ≤ v)
     (hsmall : 4 * (k + 2) * (z * (q + 1)) * Real.exp 1 * v < min M (3 * g2 / 8))
     (hU : ∀ g, (D g)ᴴ * D g = 1) :
-    ∃ ψ, IsGappedGroundStateIn (orthoBasis V E) (hermitianHamiltonian D hD Λ plaq β g2 m t) Set.univ
-        (min M (3 * g2 / 8) - 4 * (z * (q + 1)) * Real.exp 1 * v) ψ ∧
-      IsGappedGroundStateIn (orthoBasis V E) (hermitianHamiltonian D hD Λ plaq β g2 m t)
+    ∃ ψ, IsGappedGroundStateIn (configBasis V E) (hermitianHamiltonian D hD Λ plaq β g2 m t)
+        Set.univ (min M (3 * g2 / 8) - 4 * (z * (q + 1)) * Real.exp 1 * v) ψ ∧
+      IsGappedGroundStateIn (configBasis V E) (hermitianHamiltonian D hD Λ plaq β g2 m t)
         (staticSector Λ 0 ⊤)
         (2 * (min M (3 * g2 / 8) - 4 * (z * (q + 1)) * Real.exp 1 * v)) ψ ∧
-      ∀ g, extend (orthoBasis V E) ((RepBasis.system D (normCoupling D hD) Λ).gauge g :
+      ∀ g, extendL2 (configBasis V E) ((RepBasis.system D (normCoupling D hD) Λ).gauge g :
         Module.End ℂ (RepBasis.StateSpace (fun k : ℕ ↦ Fin (k + 1)) V E)) ψ = ψ := by
-  have hz' : ∀ v, (@Finset.filter E (fun e ↦ Λ.src e = v ∨ Λ.dst e = v)
-      (fun _ ↦ @instDecidableOr _ _ (LinearOrder.toDecidableEq _ _) (LinearOrder.toDecidableEq _ _))
-        Finset.univ).card ≤ z := fun v ↦ by
-    convert hz v
-  have hsupp : ∀ i : P ⊕ E, linkSupport plaq i ∪ Λ.touching (fun p ↦ (plaq p).2.links) i =
-      Λ.touching (fun p ↦ (plaq p).2.links) i := fun i ↦
-    Finset.union_eq_right.2 (Lattice.subset_touching (fun p ↦ (plaq p).2.links) i)
+  obtain rfl : ‹DecidableEq V› = LinearOrder.toDecidableEq := Subsingleton.elim _ _
+  have hsupp : ∀ i : P ⊕ E, linkSupport plaq i ∪ Λ.touching (linkSupport plaq i) =
+      Λ.touching (linkSupport plaq i) := fun i ↦
+    Finset.union_eq_right.2 (Lattice.subset_touching _)
   have h8 : 0 < 2 * √8 ^ k₀ := by positivity
   have h2 : 0 < 8 * √2 := by positivity
   have h := exists_gapped_groundState_of_isLocalSign (D := D) (hD := hD) (Λ := Λ) (plaq := plaq)
@@ -495,15 +499,17 @@ theorem exists_gapped_groundState_hopping (hg : 0 < g2) (hM : 0 < M) (hm : ∀ v
     rw [h1] at h
     exact h
   · refine le_of_eq_of_le (congrArg Finset.card (hsupp (.inl p))) ?_
-    exact (Lattice.card_touching_inl_le hz' (hp p)).trans
+    exact (Lattice.card_touching_links_le hz (plaq p).2 (hp p)).trans
       ((Nat.mul_le_mul_right z (hpk p)).trans hk)
-  · have h3 := Lattice.card_touching_inr_le hz' (fun p ↦ (plaq p).2.links) e
-    have h4 := congrArg Finset.card (hsupp (.inr e))
-    change ({e} ∪ Λ.touching (fun p ↦ (plaq p).2.links) (.inr e)).card = _ at h4
+  · have h3 := Lattice.card_touching_singleton_le hz e
+    have h4 : ({e} ∪ Λ.touching {e}).card = (Λ.touching {e}).card :=
+      congrArg Finset.card (hsupp (.inr e))
+    change 2 + ({e} ∪ Λ.touching {e}).card ≤ k
     omega
   · nlinarith
-  · simp only [hsupp]
-    exact Lattice.card_filter_mem_touching_le hz' hq f
+  · refine le_of_eq_of_le (congrArg Finset.card (Finset.filter_congr fun i _ ↦ ?_))
+      (Lattice.card_filter_mem_touching_le hz hq f)
+    exact iff_of_eq (congrArg (f ∈ ·) (hsupp i))
 
 /-! ### The open chain -/
 
@@ -541,11 +547,11 @@ gauge-invariant states have no static charge
 theorem exists_gapped_groundState_chain (hg : 0 < g2) (hM : 0 < M) (hm : ∀ v, M ≤ |m v|)
     (ht₀ : 0 ≤ t₀) (ht : ∀ e, ‖t e‖ ≤ t₀)
     (hsmall : 160 * √2 * Real.exp 1 * t₀ < min M (3 * g2 / 8)) (hU : ∀ g, (D g)ᴴ * D g = 1) :
-    ∃ ψ, IsGappedGroundStateIn (orthoBasis _ _) (chainHamiltonian D hD g2 m t) Set.univ
+    ∃ ψ, IsGappedGroundStateIn (configBasis _ _) (chainHamiltonian D hD g2 m t) Set.univ
         (min M (3 * g2 / 8) - 32 * √2 * Real.exp 1 * t₀) ψ ∧
-      IsGappedGroundStateIn (orthoBasis _ _) (chainHamiltonian D hD g2 m t)
+      IsGappedGroundStateIn (configBasis _ _) (chainHamiltonian D hD g2 m t)
         (staticSector (chain L) 0 ⊤) (2 * (min M (3 * g2 / 8) - 32 * √2 * Real.exp 1 * t₀)) ψ ∧
-      ∀ g, extend (orthoBasis _ _) ((RepBasis.system D (normCoupling D hD) (chain L)).gauge g :
+      ∀ g, extendL2 (configBasis _ _) ((RepBasis.system D (normCoupling D hD) (chain L)).gauge g :
         Module.End ℂ (RepBasis.StateSpace (fun k : ℕ ↦ Fin (k + 1)) _ _)) ψ = ψ := by
   have h := exists_gapped_groundState_of_isLocalSign (D := D) (hD := hD) (Λ := chain L)
     (P := Empty) (plaq := Empty.elim) (β := Empty.elim) (t := t) (k₀ := 0) (k := 3) (n := 2)

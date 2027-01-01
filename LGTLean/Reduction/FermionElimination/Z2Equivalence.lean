@@ -19,10 +19,10 @@ a `*`-realization the transformations are self-adjoint unitaries, and the adjoin
 
 * `W' W = 2^{N_v} (1 + Γ) ⊗ ω` on a connected lattice, `Γ = ∏_v τ_v` the total parity: `W`,
   divided by `2^{(N_v + 1)/2}`, is an isometry on the states of even total parity tensored with
-  `|L = 0⟩`, and annihilates those of odd parity (the lines 431–436 of the source, with the
+  `|L = 0⟩`, and annihilates those of odd parity (the lines 433–443 of the source, with the
   restriction to even parity recorded below).
 * `W' H' W = 2^{N_v} ((1 + Γ) H) ⊗ ω`: the source's `⟨Ψ'_1|H'|Ψ'_2⟩ = ⟨Ψ_1|H|Ψ_2⟩` (lines
-  437–440).
+  437–443).
 * `W` maps into the enlarged physical space: its range is fixed by every `ℤ₂` gauge
   transformation (`Gauss2`, lines 389–398) and by the string `∏_{ℓ ∈ p} Z_ℓ` of every closed path
   (`Gauss3`, lines 399–403).
@@ -105,16 +105,13 @@ theorem Lattice.exists_src_ne_dst {V E : Type*} {Λ : Lattice V E} {α : Type*}
   exact hxy (Lattice.Path.eq_of_forall_src_eq_dst (fun e ↦ not_not.1 fun he ↦ h ⟨e, he⟩)
     (hconn x y).some)
 
-theorem units_int_mul_self (u : ℤˣ) : u * u = 1 := by
-  rcases Int.units_eq_one_or u with rfl | rfl <;> decide
-
 theorem units_int_mul_eq_neg_one {u v : ℤˣ} (h : u ≠ v) : u * v = -1 := by
   rcases Int.units_eq_one_or u with rfl | rfl <;> rcases Int.units_eq_one_or v with rfl | rfl <;>
     first | exact absurd rfl h | decide
 
 theorem cast_units_int_mul_mul (a b c : ℤˣ) :
     (((a * b : ℤˣ) : ℤ) : ℂ) * (((b * c : ℤˣ) : ℤ) : ℂ) = (((a * c : ℤˣ) : ℤ) : ℂ) := by
-  rw [← Int.cast_mul, ← Units.val_mul, mul_assoc, ← mul_assoc b, units_int_mul_self, one_mul]
+  rw [← Int.cast_mul, ← Units.val_mul, mul_assoc, ← mul_assoc b, Int.units_mul_self, one_mul]
 
 /-- Conjugation by a unit, written as a commutation rule. -/
 theorem mul_eq_conjAlgEquiv_mul {A : Type*} [Ring A] [Algebra ℂ A] (u : Aˣ) (a : A) :
@@ -190,7 +187,7 @@ theorem z2Gauge_mul_tmul_zString (s : V → ℤˣ) {x y : V} (p : Λ.Path x y) :
 theorem commute_z2Gauge_tmul_zString (s : V → ℤˣ) {x : V} (p : Λ.Path x x) :
     Commute (GS.z2Gauge hJW q hq s : 𝒜 ⊗[ℂ] Q) (1 ⊗ₜ zString q p) := by
   change _ * _ = _ * _
-  rw [z2Gauge_mul_tmul_zString, units_int_mul_self]
+  rw [z2Gauge_mul_tmul_zString, Int.units_mul_self]
   simp
 
 /-- **A transformation that flips a link vanishes between configurations fixed by `Z`**: if
@@ -250,14 +247,6 @@ theorem z2Gauge_mul_z2Average {S : Finset V} {s : V → ℤˣ} (hs : s ∈ fixin
   rw [z2Average, Finset.mul_sum]
   refine Finset.sum_equiv (Equiv.mulLeft s) (fun t ↦ (mul_mem_fixingSet hs).symm) fun t _ ↦ ?_
   rw [Equiv.coe_mulLeft, map_mul, Units.val_mul]
-
-theorem z2Average_mul_z2Gauge {S : Finset V} {s : V → ℤˣ} (hs : s ∈ fixingSet S) :
-    GS.z2Average hJW q hq S * (GS.z2Gauge hJW q hq s : 𝒜 ⊗[ℂ] Q) = GS.z2Average hJW q hq S := by
-  rw [z2Average, Finset.sum_mul]
-  refine Finset.sum_equiv (Equiv.mulRight s) (fun t ↦ ?_) fun t _ ↦ ?_
-  · change t ∈ fixingSet S ↔ t * s ∈ fixingSet S
-    rw [mul_comm, mul_mem_fixingSet hs]
-  · rw [Equiv.coe_mulRight, map_mul, Units.val_mul]
 
 /-- `(Σ_s Θ_s)² = |fixingSet S| Σ_s Θ_s`. -/
 theorem z2Average_mul_self (S : Finset V) :
@@ -336,7 +325,7 @@ include hωZ hZω hωω in
 `W' W = 2^{N_v} (1 + Γ) ⊗ ω` for `W = (Σ_s Θ_s)(1 ⊗ ω)` and `W' = (1 ⊗ ω) Σ_s Θ_s`. Since
 `(1 + Γ)/2` is the projection onto the states of even total parity, `2^{-(N_v + 1)/2} W` is an
 isometry on the even states tensored with `ω` and vanishes on the odd ones. Source:
-arXiv:1805.05347, lines 431–436; the restriction to even parity is the scope restriction of
+arXiv:1805.05347, lines 433–443; the restriction to even parity is the scope restriction of
 `docs/paper-gaps/zc18_bulk_sign_factors.tex`. -/
 theorem isometry_z2Average [Nonempty V] (hconn : ∀ x y : V, Nonempty (Λ.Path x y)) :
     (1 ⊗ₜ ω) * GS.z2Average hJW q hq ∅ * GS.z2Average hJW q hq ∅ * (1 ⊗ₜ ω) =
@@ -350,7 +339,7 @@ include hωZ hZω hωω in
 /-- **`W` is an isometry with an outside vertex**: when the Gauss laws are not imposed at `o`,
 `W' W = |fixingSet {o}| (1 ⊗ ω)`, so `W` divided by the square root of the number
 `2^{N_v - 1}` of transformations is an isometry on all states tensored with `ω`, of either total
-parity. Source: arXiv:1805.05347, lines 431–436, with the dangling links of Fig. 3a. -/
+parity. Source: arXiv:1805.05347, lines 433–443, with the dangling links of Fig. 3a. -/
 theorem isometry_z2Average_singleton (hconn : ∀ x y : V, Nonempty (Λ.Path x y)) (o : V) :
     (1 ⊗ₜ ω) * GS.z2Average hJW q hq {o} * GS.z2Average hJW q hq {o} * (1 ⊗ₜ ω) =
       ((fixingSet {o}).card : ℂ) • ((1 : 𝒜) ⊗ₜ ω) := by

@@ -1,0 +1,69 @@
+\documentclass{article}
+
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\input{command}
+
+\title{The Inner Quantum Hamming Code of the Distance-Three Gauss's Law Code}
+\author{}
+\date{2026-12-26}
+
+\begin{document}
+\maketitle
+\gapnote{local-correction}{resolved}
+
+\section{Source}
+
+Spagnoli, Roggero and Wiebe, \emph{Fault-tolerant simulation of Lattice Gauge
+Theories with gauge covariant codes}, arXiv:2405.19293v3, file
+\texttt{main.tex}. Lemma \texttt{lemma:asymptotic\_optimality} (lines
+256--262): concatenating the classical Gauss's law code $[N+dN,dN,3]$ gives a
+CSS code $[[N+dN+O(\log(N+dN)),dN,3]]$ for all $N\ge3^d$. The proof (lines
+574--613) takes a quantum Hamming code $[[2^r-1,2^r-1-2r,3]]$ with
+$2^r-1-2r\ge M=N+dN$ and chooses (eq.~\texttt{rlog}, lines 584--587)
+\[
+  r=\log_2(M+1)+\log_2\Bigl(1+\alpha\,\frac{\log_2(M+1)}{M+1}\Bigr),\qquad
+  \alpha=6 .
+\]
+
+\section{Deviation}
+
+\begin{enumerate}
+\item The $r$ of eq.~\texttt{rlog} is not an integer in general. For $M=64$ it
+  lies strictly between $6$ and $7$, and the smallest integer $r$ with
+  $2^r-1-2r\ge64$ is $7$: the Hamming code has $127$ qubits, against
+  $M+6\log_2(M+1)\approx100$. In general an integer $r$ can make $2^r-1$
+  almost $2M$, which is not $M+O(\log M)$.
+\item Eq.~\texttt{num\_qub} (line 596) prints $2^r-1=M+1+\alpha\log_2(M+1)$;
+  the choice of $r$ gives $2^r=M+1+\alpha\log_2(M+1)$.
+\item The final parameters (line 609) print $N+dN$ logical qubits; the
+  concatenated code has $dN$ (line 605).
+\end{enumerate}
+
+The lemma itself is true with another inner code. Let $H$ be an $r\times n$ matrix over $\mathbb F_2$ with distinct
+nonzero columns and $HH^{\mathsf T}=0$. The CSS code with $Z$ checks the rows of
+$H$ and $X$ checks any space between the row space of $H$ and its orthogonal
+complement has distance at least three, since a nonzero vector of weight one
+or two in $\ker H$ would make a column zero or two columns equal, and it has any
+prescribed number $k\le n-2r$ of logical qubits. Such an $H$ with $n=8t$
+columns and $r=m+3$ rows exists for $t<2^m$: the columns $(s,b_j)$,
+$s\in\mathbb F_2^3$, $b_j\in\mathbb F_2^m$ distinct and nonzero, form $t$
+disjoint affine $3$-flats, and $\sum_c cc^{\mathsf T}$ over an affine $3$-flat
+vanishes. With $m=\lfloor\log_2M\rfloor+2$ and $8t\ge M+2r$ this gives
+$[[n,dN,\ge3]]$ with $n\le M+2\lfloor\log_2M\rfloor+17$, for every $N$ and $d$.
+
+\section{Formal status}
+
+\texttt{LGTLean/Examples/GaussLawCSS.lean}:
+\texttt{LGT.GaussLawCSS.exists\_cssCode\_gauss} (the corrected lemma, with the
+explicit constant), \texttt{exists\_cssCode\_of\_matrix},
+\texttt{exists\_cssCode\_flats}, \texttt{not\_exists\_int\_eq\_rlog} (item~1,
+$M=64$) and \texttt{hamming\_length\_ge\_of\_admissible} ($127$ qubits). The CSS
+code is not tied to the Gauss law: the concatenation with the classical code
+and the direct version (Gauss operators as $Z$ checks, $r$ gauge-invariant $X$
+checks, distance three iff their columns are distinct and nonzero) are not
+formalized.
+
+\end{document}

@@ -90,6 +90,7 @@ namespace SU2Lattice
 namespace Untruncated
 
 open SU2Irreps FluxTail
+open SU2Fermion (siteOccupation)
 
 variable {G : Type*} [Group G] {D : G →* Matrix (Fin 2) (Fin 2) ℂ} {hD : ∀ g, (D g).det = 1}
   {d L : ℕ} {g2 m : ℝ} {β t : ℂ} {M : ℕ∞}
@@ -104,24 +105,24 @@ abbrev CubeState : Type :=
 
 /-- **The mean electric energy per vertex** `L^{-d} ⟨Σ_e j_e(j_e + 1)/2⟩`, in units of `g²`. -/
 def electricDensity (y : CubeState d L) : ℝ :=
-  weightSum (orthoBasis _ _)
+  weightSum (configBasis _ _)
     (fun x ↦ ∑ e, ((x.2 e).1 : ℝ) / 2 * (((x.2 e).1 : ℝ) / 2 + 1) / 2) y / (L : ℝ) ^ d
 
 /-- **The mean number of fermions per vertex** `L^{-d} ⟨Σ_v n_v⟩`. -/
 def numberDensity (y : CubeState d L) : ℝ :=
-  weightSum (orthoBasis _ _) (fun x ↦ ∑ v, (siteOccupation (x.1 v) : ℝ)) y / (L : ℝ) ^ d
+  weightSum (configBasis _ _) (fun x ↦ ∑ v, (siteOccupation (x.1 v) : ℝ)) y / (L : ℝ) ^ d
 
 variable (D hD) in
 /-- **The mean plaquette per vertex** `L^{-d} Σ_p ⟨tr W_p⟩/2`, the sum over the squares. -/
 def plaquetteDensity (y : CubeState d L) : ℂ :=
-  (∑ p, basisInner (orthoBasis _ _) y ((RepBasis.system D (normCoupling D hD)
+  (∑ p, basisInner (configBasis _ _) y ((RepBasis.system D (normCoupling D hD)
     (hypercubicOpen L d)).wilsonLoop (hypercubicOpenSquare p).2 y)) / 2 / (L : ℂ) ^ d
 
 variable (D hD) in
 /-- **The mean hopping per vertex** `L^{-d} Σ_e ⟨ψ†_{src e} U_e ψ_{dst e}⟩`. -/
 def hoppingDensity [LinearOrder (Fin d → Fin L)] (y : CubeState d L) : ℂ :=
-  (∑ e, basisInner (orthoBasis _ _) y ((RepBasis.system D (normCoupling D hD)
-    (hypercubicOpen L d)).fermionHopping (fun _ ↦ SU2Fermion.parity)
+  (∑ e, basisInner (configBasis _ _) y ((RepBasis.system D (normCoupling D hD)
+    (hypercubicOpen L d)).fermionHopping (fun _ ↦ FermionFock.parity)
       (.forward e (.nil ((hypercubicOpen L d).dst e)) :
         (hypercubicOpen L d).Path ((hypercubicOpen L d).src e) ((hypercubicOpen L d).dst e)) y)) /
     (L : ℂ) ^ d
@@ -154,42 +155,41 @@ theorem re_basisInner_smul_add {X M : Type*} [AddCommGroup M] [Module ℂ M] {b 
 
 /-- **The energy per vertex of a state** `y` of finite support, for all couplings. -/
 theorem re_basisInner_hamiltonian_div [LinearOrder (Fin d → Fin L)] (y : CubeState d L) :
-    (basisInner (orthoBasis _ _) y (hermitianHamiltonian D hD (hypercubicOpen L d)
+    (basisInner (configBasis _ _) y (hermitianHamiltonian D hD (hypercubicOpen L d)
       hypercubicOpenSquare (fun _ ↦ β) g2 (fun _ ↦ m) (fun _ ↦ t) y)).re / (L : ℝ) ^ d =
         energyFunctional D hD y (g2, m, β, t) := by
   have h := isUniformTheory (D := D) (hD := hD) (hypercubicOpen L d)
-  have h1 : (basisInner (orthoBasis _ _) y (diagOp (orthoBasis _ _) (diagEnergy (V := Fin d → Fin L)
-      (E := HypercubicOpenLink L d) g2 fun _ ↦ m) y)).re =
-        g2 * weightSum (orthoBasis _ _)
+  have h1 : (basisInner (configBasis _ _) y (diagOp (configBasis _ _)
+      (diagEnergy (V := Fin d → Fin L) (E := HypercubicOpenLink L d) g2 fun _ ↦ m) y)).re =
+        g2 * weightSum (configBasis _ _)
           (fun x ↦ ∑ e, ((x.2 e).1 : ℝ) / 2 * (((x.2 e).1 : ℝ) / 2 + 1) / 2) y +
-        m * weightSum (orthoBasis _ _) (fun x ↦ ∑ v, (siteOccupation (x.1 v) : ℝ)) y := by
+        m * weightSum (configBasis _ _) (fun x ↦ ∑ v, (siteOccupation (x.1 v) : ℝ)) y := by
     rw [re_basisInner_diagOp, weightSum, weightSum, weightSum, Finset.mul_sum, Finset.mul_sum,
       ← Finset.sum_add_distrib]
     refine Finset.sum_congr rfl fun x _ ↦ ?_
-    rw [diagEnergy, ← mul_assoc, ← mul_assoc, ← add_mul, Finset.mul_sum, Finset.mul_sum]
+    rw [diagEnergy_eq, ← mul_assoc, ← mul_assoc, ← add_mul, Finset.mul_sum, Finset.mul_sum]
     congr 2
     exact Finset.sum_congr rfl fun e _ ↦ by ring
   have h2 : hermitianHamiltonian D hD (hypercubicOpen L d) hypercubicOpenSquare (fun _ ↦ β) g2
-      (fun _ ↦ m) (fun _ ↦ t) = diagOp (orthoBasis _ _) (diagEnergy g2 fun _ ↦ m) +
+      (fun _ ↦ m) (fun _ ↦ t) = diagOp (configBasis _ _) (diagEnergy g2 fun _ ↦ m) +
         ∑ k, (RepBasis.system D (normCoupling D hD) (hypercubicOpen L d)).interactionOp
-          (fun _ ↦ SU2Fermion.parity) hypercubicOpenSquare (fun _ ↦ β) (fun _ ↦ t) k := by
-    rw [hermitianHamiltonian_eq_add, interactionTerm, GaugeSystem.sum_interactionOp]
-  have h3 : ∀ p : HypercubicOpenSquare L d, (basisInner (orthoBasis _ _) y
+          (fun _ ↦ FermionFock.parity) hypercubicOpenSquare (fun _ ↦ β) (fun _ ↦ t) k :=
+    hermitianHamiltonian_eq_add_sum
+  have h3 : ∀ p : HypercubicOpenSquare L d, (basisInner (configBasis _ _) y
       ((RepBasis.system D (normCoupling D hD) (hypercubicOpen L d)).interactionOp
-        (fun _ ↦ SU2Fermion.parity) hypercubicOpenSquare (fun _ ↦ β) (fun _ ↦ t) (.inl p) y)).re =
-      2 * (β * basisInner (orthoBasis _ _) y ((RepBasis.system D (normCoupling D hD)
+        (fun _ ↦ FermionFock.parity) hypercubicOpenSquare (fun _ ↦ β) (fun _ ↦ t) (.inl p) y)).re =
+      2 * (β * basisInner (configBasis _ _) y ((RepBasis.system D (normCoupling D hD)
         (hypercubicOpen L d)).wilsonLoop (hypercubicOpenSquare p).2 y)).re := fun p ↦
-    re_basisInner_smul_add (GaugeSystem.isAdjoint_wilsonLoop _ h.isAdjoint_Urev _) β y
-  have h4 : ∀ e : HypercubicOpenLink L d, (basisInner (orthoBasis _ _) y
+    re_basisInner_smul_add (h.isUnitary.isAdjoint_wilsonLoop _) β y
+  have h4 : ∀ e : HypercubicOpenLink L d, (basisInner (configBasis _ _) y
       ((RepBasis.system D (normCoupling D hD) (hypercubicOpen L d)).interactionOp
-        (fun _ ↦ SU2Fermion.parity) hypercubicOpenSquare (fun _ ↦ β) (fun _ ↦ t) (.inr e) y)).re =
-      2 * (t * basisInner (orthoBasis _ _) y ((RepBasis.system D (normCoupling D hD)
-        (hypercubicOpen L d)).fermionHopping (fun _ ↦ SU2Fermion.parity)
+        (fun _ ↦ FermionFock.parity) hypercubicOpenSquare (fun _ ↦ β) (fun _ ↦ t) (.inr e) y)).re =
+      2 * (t * basisInner (configBasis _ _) y ((RepBasis.system D (normCoupling D hD)
+        (hypercubicOpen L d)).fermionHopping (fun _ ↦ FermionFock.parity)
           (.forward e (.nil ((hypercubicOpen L d).dst e)) :
             (hypercubicOpen L d).Path ((hypercubicOpen L d).src e)
               ((hypercubicOpen L d).dst e)) y)).re := fun e ↦
-    re_basisInner_smul_add (GaugeSystem.isAdjoint_fermionHopping _ h.isAdjoint_string
-      h.isAdjoint_creation h.isAdjoint_Urev _) t y
+    re_basisInner_smul_add (h.isUnitary.isAdjoint_fermionHopping _) t y
   rw [h2, LinearMap.add_apply, map_add, Complex.add_re, h1, LinearMap.sum_apply, map_sum,
     Complex.re_sum, Fintype.sum_sum_type, Finset.sum_congr rfl fun p _ ↦ h3 p,
     Finset.sum_congr rfl fun e _ ↦ h4 e, ← Finset.mul_sum, ← Finset.mul_sum, ← Complex.re_sum,
@@ -197,7 +197,7 @@ theorem re_basisInner_hamiltonian_div [LinearOrder (Fin d → Fin L)] (y : CubeS
   change _ = g2 * _ + m * _ + 4 * (β * _).re + 2 * (t * _).re
   have h5 : ∀ (c z : ℂ) (r : ℝ), (c * (z / r)).re = (c * z).re / r := fun c z r ↦ by
     rw [← mul_div_assoc, Complex.div_ofReal_re]
-  have h6 := h5 β (∑ p, basisInner (orthoBasis _ _) y ((RepBasis.system D (normCoupling D hD)
+  have h6 := h5 β (∑ p, basisInner (configBasis _ _) y ((RepBasis.system D (normCoupling D hD)
     (hypercubicOpen L d)).wilsonLoop (hypercubicOpenSquare p).2 y)) (2 * (L : ℝ) ^ d)
   rw [electricDensity, numberDensity, plaquetteDensity, hoppingDensity, div_div,
     show (2 : ℂ) * (L : ℂ) ^ d = ((2 * (L : ℝ) ^ d : ℝ) : ℂ) by push_cast; rfl, h6,
@@ -211,17 +211,17 @@ support with the spins `2 j_e ≤ M`, whose energy exceeds the ground state ener
 these spins by at most `δ L^d`. For `δ = 0` and finite `M` these are the ground states. -/
 structure IsApproxGroundState [LinearOrder (Fin d → Fin L)] (M : ℕ∞) (δ : ℝ) (y : CubeState d L) :
     Prop where
-  repr_eq_zero : ∀ x ∉ spinCutoff _ _ M, (orthoBasis _ _).repr y x = 0
-  basisInner_self : basisInner (orthoBasis _ _) y y = 1
-  energy_le : (basisInner (orthoBasis _ _) y (hermitianHamiltonian D hD (hypercubicOpen L d)
+  repr_eq_zero : ∀ x ∉ spinCutoff _ _ M, (configBasis _ _).repr y x = 0
+  basisInner_self : basisInner (configBasis _ _) y y = 1
+  energy_le : (basisInner (configBasis _ _) y (hermitianHamiltonian D hD (hypercubicOpen L d)
     hypercubicOpenSquare (fun _ ↦ β) g2 (fun _ ↦ m) (fun _ ↦ t) y)).re ≤
       cubeEnergy D hD d g2 m β t L M + δ * (L : ℝ) ^ d
 
 /-- **The ground state energy bounds the energy of a state for all couplings**: for a normalized
 state `y` of finite support with the spins `2 j_e ≤ M`. -/
 theorem cubeEnergy_div_le_energyFunctional [LinearOrder (Fin d → Fin L)] (hg : 0 ≤ g2)
-    {y : CubeState d L} (hy : ∀ x ∉ spinCutoff _ _ M, (orthoBasis _ _).repr y x = 0)
-    (hy1 : basisInner (orthoBasis _ _) y y = 1) :
+    {y : CubeState d L} (hy : ∀ x ∉ spinCutoff _ _ M, (configBasis _ _).repr y x = 0)
+    (hy1 : basisInner (configBasis _ _) y y = 1) :
     cubeEnergy D hD d g2 m β t L M / (L : ℝ) ^ d ≤ energyFunctional D hD y (g2, m, β, t) := by
   have h1 := groundEnergyOn_mul_le (T := spinCutoff _ _ M) (isEnergyBound_neg (D := D) (hD := hD)
     (Λ := hypercubicOpen L d) hg hypercubicOpenSquare (fun _ ↦ β) (fun _ ↦ m) fun _ ↦ t) hy
@@ -242,7 +242,7 @@ theorem exists_isApproxGroundState [LinearOrder (Fin d → Fin L)] (hL : 0 < L) 
     ∃ y : CubeState d L, IsApproxGroundState D hD g2 m β t M η y := by
   have hL' : (0 : ℝ) < (L : ℝ) ^ d := pow_pos (Nat.cast_pos.2 hL) d
   obtain ⟨_, ⟨y, ⟨hy, hy1⟩, rfl⟩, h⟩ := exists_lt_of_csInf_lt
-    (nonempty_groundEnergyOn (b := orthoBasis (Fin d → Fin L) (HypercubicOpenLink L d))
+    (nonempty_groundEnergyOn (b := configBasis (Fin d → Fin L) (HypercubicOpenLink L d))
       (H := hermitianHamiltonian D hD (hypercubicOpen L d) hypercubicOpenSquare (fun _ ↦ β) g2
         (fun _ ↦ m) (fun _ ↦ t)) (T := spinCutoff _ _ M)
       ⟨(fun _ ↦ siteEmpty, fun _ ↦ ⟨0, 0, 0⟩), fun _ ↦ by simp⟩)

@@ -1,0 +1,93 @@
+\documentclass{article}
+
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\input{command}
+
+\title{The Phases of Staggered Fermions Are Not a Transformation of the Fermions}
+\author{}
+\date{2026-12-23}
+
+\begin{document}
+\maketitle
+\gapnote{false-source}{resolved}
+
+\section{Source}
+
+Zohar, Cirac and Reznik, arXiv:1303.5040, source file \texttt{Gauge.tex}. The
+hopping terms (\texttt{abhint}, lines 284--287) are
+\begin{equation}
+  H_{int}=\epsilon\sum_{\mathbf n,k}\bigl(\psi^\dagger_{\mathbf n}
+  e^{i\phi_{\mathbf n,k}}\psi_{\mathbf n+\hat k}+\mathrm{h.c.}\bigr),
+\end{equation}
+without phases, on a lattice of two or three dimensions; the review
+arXiv:1503.02312v2, \texttt{progrep.tex}, lines 775--777, writes the same terms.
+Lines 1614--1616 of \texttt{Gauge.tex} state that ``in order to get the Dirac
+equation in the continuum limit, some phases should [be] introduced to this
+Hamiltonian, and they can be achieved using canonical transformations (which are
+not required to be implemented experimentally) on the fermions. For example, in a
+$1+1$ dimensional system, one can use the transformation in [5]'', which is
+$\psi_n\to(-i)^n\psi_n$ (line 700), and that ``the phase prescription for $3+1$
+dimensions, yielding four-component spinors, is given in'' Susskind, Phys.\ Rev.\
+D 16 (1977) 3031.
+
+\section{Error}
+
+Take the periodic lattice $(\mathbb{Z}_L)^d$ with $L$ even and the phases
+$\eta_\mu(x)=(-1)^{\sum_{\nu<\mu}x_\nu}$. A transformation
+$\psi_x\to e^{i\alpha_x}\psi_x$ multiplies the hopping amplitudes by phases whose
+product around every plaquette is $1$; the product of the $\eta$ around every
+plaquette is $-1$. More generally, let
+\begin{equation}
+  K_0=\sum_\mu S_\mu,\qquad K_\eta=\sum_\mu\eta_\mu S_\mu,\qquad
+  (S_\mu f)(x)=f(x+\hat\mu)+f(x-\hat\mu),
+\end{equation}
+be the hopping operators of one particle. The constant function is an
+eigenvector of $K_0$ with eigenvalue $2d$. The terms of $K_\eta$ in different
+directions anticommute, so $K_\eta^2=\sum_\mu S_\mu^2$, and every eigenvalue of
+$K_\eta$ satisfies $|\lambda|^2\le4d$. Since $4d<4d^2$ for $d\ge2$, no invertible
+linear map $T$ of the one-particle space satisfies $TK_0=K_\eta T$. So the
+statement is false for $d\ge2$. For $d=1$ it is true.
+
+The difference is physical. On the plane wave of momentum $k$ the squares of the
+one-particle Hamiltonians with staggered mass $m$ are
+\begin{equation}
+  m^2+4\epsilon^2\sum_\mu\cos^2k_\mu\quad\text{with the phases},\qquad
+  m^2+4\epsilon^2\Bigl(\sum_\mu\cos k_\mu\Bigr)^2\quad\text{without},
+\end{equation}
+and for $m=0$ the first vanishes at isolated points and the second on a surface in
+momentum space.
+
+\section{Correction}
+
+With a dynamical gauge field whose group contains $-1$ the phases can be absorbed
+into the link variables, $U_{x,\mu}\to\eta_\mu(x)U_{x,\mu}$. This is implemented by
+translations of the links, which commute with the electric and mass terms, and it
+changes the sign of every plaquette term. Hence
+\begin{equation}
+  H(\text{amplitudes }\eta t,\ \text{plaquette coupling }\beta)\;\cong\;
+  H(\text{amplitudes }t,\ \text{plaquette coupling }-\beta).
+\end{equation}
+The phases need not be implemented in an experiment if the plaquette terms are
+implemented with the opposite sign. The equivalence holds on every lattice and for
+every gauge group: phases $\zeta_e$ that are values of the representation at
+elements of the group are equivalent to the factor $\prod_{e\in p}\zeta_e$ in the
+coupling of every plaquette $p$.
+
+\section{Formalization}
+
+\begin{itemize}
+\item \texttt{LGTLean/Examples/StaggeredPhases.lean}:
+  \texttt{LGT.StaggeredPhases.holonomy\_phase},
+  \texttt{staggeredHopping\_sq}, \texttt{not\_exists\_conj\_plainHopping} (the
+  counterexample), \texttt{staggeredHamiltonian\_sq\_planeWave},
+  \texttt{plainHamiltonian\_sq\_planeWave}, and the correction
+  \texttt{conj\_fermionicHamiltonian}, \texttt{conj\_compactQED}.
+\item \texttt{LGTLean/Gauge/LinkPhase.lean}: the correction for an arbitrary
+  lattice and gauge group,
+  \texttt{LGT.GaugeSystem.KogutSusskind.conj\_linkTranslation\_fermionicHamiltonian}.
+\end{itemize}
+
+\end{document}

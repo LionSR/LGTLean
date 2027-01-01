@@ -16,7 +16,7 @@ identity when `j = j'` (`LGT.SU2Irreps.eq_smul_one_of_forall_wigner_mul_eq`) and
 `j ≠ j'` (`LGT.SU2Irreps.eq_zero_of_forall_wigner_mul_eq`). This is the form of Schur's lemma that
 the orthogonality of the matrix coefficients needs (`LGTLean/Realization/SU2Haar.lean`), and the
 algebraic input of the identification of the link space with `L²(SU(2))` (arXiv:1409.3085v2,
-equation `Fourier`, lines 92–98 and 694–697; arXiv:1511.08426, equation `FTrans`, lines 188–193
+equation `Fourier`, lines 92–98 and 690–697; arXiv:1511.08426, equation `FTrans`, lines 188–193
 and 232).
 
 ## Proof
@@ -51,7 +51,7 @@ no gauge theory and moves to QICLean with it (`docs/paper-gaps/su2_monomial_coup
 
 ## References
 
-* E. Zohar, M. Burrello, arXiv:1409.3085v2, lines 92–98 and 694–697.
+* E. Zohar, M. Burrello, arXiv:1409.3085v2, lines 92–98 and 690–697.
 * E. Zohar, J. I. Cirac, arXiv:1511.08426, lines 188–193 and 232.
 -/
 
@@ -91,7 +91,7 @@ theorem pow_mul_eq_of_wigner_diagonal_mul_eq {J K : ℕ} {A : Matrix (Fin (J + 1
     (h : wigner J (diagonal v) * A = A * wigner K (diagonal v)) (a : Fin (J + 1))
     (b : Fin (K + 1)) : v 0 ^ (J - a + b : ℕ) * A a b = v 0 ^ (K - b + a : ℕ) * A a b := by
   have hab := congrFun (congrFun h a) b
-  simp only [mul_apply, wigner_diagonal, ite_mul, zero_mul, mul_ite, mul_zero,
+  simp only [Matrix.mul_apply, wigner_diagonal, ite_mul, zero_mul, mul_ite, mul_zero,
     Finset.sum_ite_eq, Finset.sum_ite_eq', Finset.mem_univ, ite_true] at hab
   have ha : v 1 ^ (a : ℕ) * v 0 ^ (a : ℕ) = 1 := by rw [← mul_pow, hv, one_pow]
   have hb : v 1 ^ (b : ℕ) * v 0 ^ (b : ℕ) = 1 := by rw [← mul_pow, hv, one_pow]
@@ -146,14 +146,14 @@ def rot : Matrix (Fin 2) (Fin 2) ℂ := !![3 / 5, -4 / 5; 4 / 5, 3 / 5]
 matrix. -/
 theorem rot_eq : rot = (upper (4 / 3))ᵀ * diagonal ![3 / 5, 5 / 3] * upper (-4 / 3) := by
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [rot, upper, mul_apply, Fin.sum_univ_two] <;> norm_num
+  fin_cases i <;> fin_cases j <;> simp [rot, upper, Matrix.mul_apply, Fin.sum_univ_two] <;> norm_num
 
 /-- The rotation `[[3/5, -4/5], [4/5, 3/5]]` lies in `SU(2)`. -/
 theorem rot_mem_specialUnitaryGroup : rot ∈ Matrix.specialUnitaryGroup (Fin 2) ℂ := by
   refine ⟨Matrix.mem_unitaryGroup_iff'.2 ?_, ?_⟩
   · ext i j
     fin_cases i <;> fin_cases j <;>
-      simp [rot, Matrix.star_eq_conjTranspose, mul_apply, Fin.sum_univ_two, one_apply,
+      simp [rot, Matrix.star_eq_conjTranspose, Matrix.mul_apply, Fin.sum_univ_two,
         map_ofNat] <;> norm_num
   · simp [rot, det_fin_two]
     norm_num
@@ -185,10 +185,11 @@ theorem transpose_mul_mul_apply_zero_left {n : ℕ} (L D U : Matrix (Fin (n + 1)
     (hL0 : L 0 0 = 1) (hL : ∀ e, e ≠ 0 → L e 0 = 0) (hD : ∀ c, c ≠ 0 → D 0 c = 0)
     (b : Fin (n + 1)) : (Lᵀ * D * U) 0 b = D 0 0 * U 0 b := by
   have hLD : ∀ c, (Lᵀ * D) 0 c = D 0 c := fun c ↦ by
-    rw [mul_apply, Finset.sum_eq_single 0 (fun e _ he ↦ by rw [transpose_apply, hL e he, zero_mul])
+    rw [Matrix.mul_apply, Finset.sum_eq_single 0 (fun e _ he ↦ by
+      rw [transpose_apply, hL e he, zero_mul])
       (by simp), transpose_apply, hL0, one_mul]
-  rw [mul_apply, Finset.sum_eq_single 0 (fun c _ hc ↦ by rw [hLD, hD c hc, zero_mul]) (by simp),
-    hLD]
+  rw [Matrix.mul_apply, Finset.sum_eq_single 0 (fun c _ hc ↦ by
+    rw [hLD, hD c hc, zero_mul]) (by simp), hLD]
 
 /-- The first column of a product `Lᵀ D U` in which the first column of `U` is `(1, 0, …, 0)` and
 the first column of `D` vanishes off the diagonal. -/
@@ -196,9 +197,9 @@ theorem transpose_mul_mul_apply_zero_right {n : ℕ}
     (L D U : Matrix (Fin (n + 1)) (Fin (n + 1)) ℂ) (hU0 : U 0 0 = 1)
     (hU : ∀ c, c ≠ 0 → U c 0 = 0) (hD : ∀ e, e ≠ 0 → D e 0 = 0) (a : Fin (n + 1)) :
     (Lᵀ * D * U) a 0 = L 0 a * D 0 0 := by
-  rw [mul_apply, Finset.sum_eq_single 0 (fun c _ hc ↦ by rw [hU c hc, mul_zero]) (by simp), hU0,
-    mul_one, mul_apply, Finset.sum_eq_single 0 (fun e _ he ↦ by rw [hD e he, mul_zero]) (by simp),
-    transpose_apply]
+  rw [Matrix.mul_apply, Finset.sum_eq_single 0 (fun c _ hc ↦ by rw [hU c hc, mul_zero]) (by simp),
+    hU0, mul_one, Matrix.mul_apply,
+    Finset.sum_eq_single 0 (fun e _ he ↦ by rw [hD e he, mul_zero]) (by simp), transpose_apply]
 
 /-- The first row of `D^j(diag(v₀, v₁))` vanishes off the diagonal. -/
 theorem wigner_diagonal_zero_left (k : ℕ) (v : Fin 2 → ℂ) {c : Fin (k + 1)} (hc : c ≠ 0) :
@@ -260,7 +261,7 @@ theorem eq_smul_one_of_forall_wigner_mul_eq {J : ℕ} {A : Matrix (Fin (J + 1)) 
   ext a b
   rcases eq_or_ne a b with rfl | hab
   · have h1 := congrFun (congrFun hcol a) 0
-    simp only [mul_apply] at h1
+    simp only [Matrix.mul_apply] at h1
     rw [Finset.sum_eq_single 0 (fun c _ hc ↦ by rw [hdiag c 0 hc, mul_zero]) (by simp),
       Finset.sum_eq_single a (fun c _ hc ↦ by rw [hdiag a c (Ne.symm hc), zero_mul]) (by simp)]
       at h1
@@ -282,7 +283,7 @@ theorem eq_zero_of_forall_wigner_mul_eq_of_lt {J K : ℕ} (hKJ : K < J)
   ext b c
   by_contra hA
   have h1 := congrFun (congrFun (h ⟨rot, rot_mem_specialUnitaryGroup⟩) 0) c
-  simp only [mul_apply, hrow, zero_mul, Finset.sum_const_zero] at h1
+  simp only [Matrix.mul_apply, hrow, zero_mul, Finset.sum_const_zero] at h1
   rw [Finset.sum_eq_single b (fun b' _ hb' ↦ by
     by_cases hA' : A b' c = 0
     · rw [hA', mul_zero]
@@ -313,7 +314,7 @@ theorem eq_zero_of_forall_wigner_mul_eq {J K : ℕ} (hJK : J ≠ K)
     A = 0 := by
   rcases lt_or_gt_of_ne hJK with hlt | hlt
   · have hT : ∀ g : SU2, wigner K g * Aᵀ = Aᵀ * wigner J g := fun g ↦ by
-      have := h ⟨(g : Matrix (Fin 2) (Fin 2) ℂ)ᵀ, transpose_mem_specialUnitaryGroup g.2⟩
+      have := h ⟨(g : Matrix (Fin 2) (Fin 2) ℂ)ᵀ, transpose_mem_specialUnitaryGroup g.property⟩
       change wigner J (g : Matrix (Fin 2) (Fin 2) ℂ)ᵀ * A =
         A * wigner K (g : Matrix (Fin 2) (Fin 2) ℂ)ᵀ at this
       simp only [wigner_transpose] at this

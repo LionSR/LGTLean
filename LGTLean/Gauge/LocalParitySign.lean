@@ -3,6 +3,7 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
+import LGTLean.Gauge.Interlacing
 import LGTLean.Gauge.SignForm
 import Mathlib.Analysis.Complex.Basic
 import Mathlib.Order.Cover
@@ -90,7 +91,7 @@ structure IsLocalSign [Fintype E] [DecidableEq E] (C : P → Finset E)
 variable {Λ}
 
 /-- Powers of `-1` depend on the parity of the exponent. -/
-private theorem neg_one_zpow_congr {a b : ℤ} (h : Even (a - b)) : (-1 : ℂ) ^ a = (-1) ^ b := by
+theorem neg_one_zpow_congr {a b : ℤ} (h : Even (a - b)) : (-1 : ℂ) ^ a = (-1) ^ b := by
   rw [← sub_add_cancel a b, zpow_add₀ (by norm_num), h.neg_one_zpow, one_mul]
 
 private theorem star_neg_one_zpow (a : ℤ) : star ((-1 : ℂ) ^ a) = (-1) ^ a := by
@@ -170,16 +171,6 @@ variable (Λ) in
 /-- **The signs for an arbitrary graph**, `(-1)^{q(a) + Σ_u n_u Σ_{w < u} (n_w - (div a)_w)}`. -/
 def paritySign [Fintype E] [DecidableEq E] (r : E → ℕ) (n : V → ℤ) (a : E → ℤ) : ℂ :=
   (-1) ^ (Λ.signForm r a + ∑ u, n u * ∑ w with w < u, (n w - Λ.divergence a w))
-
-variable (Λ) in
-/-- The links that have a vertex in common with a link of the term. -/
-def touching [Fintype E] (C : P → Finset E) (k : P ⊕ E) : Finset E :=
-  univ.filter fun f ↦ ∃ e ∈ Sum.elim C (fun e ↦ {e}) k, Λ.Touch e f
-
-omit [Fintype V] in
-theorem subset_touching [Fintype E] (C : P → Finset E) (k : P ⊕ E) :
-    Sum.elim C (fun e ↦ {e}) k ⊆ Λ.touching C k := fun f hf ↦
-  mem_filter.2 ⟨mem_univ f, f, hf, touch_self f⟩
 
 section General
 
@@ -265,21 +256,22 @@ theorem IsLoopChange.paritySign_mul (hr : Function.Injective r) {C : Finset E} {
   linear_combination hx + hy + hz
 
 /-- **The signs of the hops and of the plaquettes are local on an arbitrary graph**,
-with the signs `LGT.Lattice.paritySign` of the configurations. -/
+with the signs `LGT.Lattice.paritySign` of the configurations: they depend on the links that touch
+the link of the hop, or the plaquette. -/
 theorem isLocalSign_paritySign (hr : Function.Injective r) (C : P → Finset E) :
-    Λ.IsLocalSign C (Λ.paritySign r) (Λ.touching C) where
+    Λ.IsLocalSign C (Λ.paritySign r) (fun k ↦ Λ.touching (Sum.elim C (fun e ↦ {e}) k)) where
   norm_eq_one n a := by rw [paritySign, norm_zpow, norm_neg, norm_one, one_zpow]
   hop e n n' a a' m m' c c' h1 h2 _ _ _ _ hN := by
-    have he := hN e (subset_touching C _ (mem_singleton_self e))
+    have he := hN e (subset_touching _ (mem_singleton_self e))
     rw [h1.paritySign_mul hr, h2.paritySign_mul hr, he.1, he.2,
       signShift_congr fun f hf ↦ (hN f ?_).2]
     obtain ⟨e', h3, h4⟩ := hf
     obtain rfl : e' = e := by
       by_contra h5
       exact h3 (Pi.single_eq_of_ne h5 _)
-    exact mem_filter.2 ⟨mem_univ f, e', mem_singleton_self e', h4⟩
+    exact mem_touching.2 ⟨e', mem_singleton_self e', h4⟩
   loop p n m a a' c c' h1 h2 hN := by
-    have hs : ∀ f ∈ C p, f ∈ Λ.touching C (.inl p) := fun f hf ↦ subset_touching C (.inl p) hf
+    have hs : ∀ f ∈ C p, f ∈ Λ.touching (C p) := fun f hf ↦ subset_touching _ hf
     have hδ : a - a' = c - c' := funext fun f ↦ by
       rw [Pi.sub_apply, Pi.sub_apply]
       by_cases hf : f ∈ C p
@@ -287,7 +279,7 @@ theorem isLocalSign_paritySign (hr : Function.Injective r) (C : P → Finset E) 
       · rw [h1.eq_of_notMem f hf, h2.eq_of_notMem f hf, sub_self, sub_self]
     rw [h1.paritySign_mul hr, h2.paritySign_mul hr, ← hδ, signShift_congr fun f hf ↦ (hN f ?_).2]
     obtain ⟨e, h3, h4⟩ := hf
-    refine mem_filter.2 ⟨mem_univ f, e, by_contra fun h5 ↦ h3 ?_, h4⟩
+    refine mem_touching.2 ⟨e, by_contra fun h5 ↦ h3 ?_, h4⟩
     rw [Pi.sub_apply, h1.eq_of_notMem e h5, sub_self]
 
 end General

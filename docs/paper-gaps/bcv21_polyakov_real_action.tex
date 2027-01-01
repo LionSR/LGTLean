@@ -1,0 +1,60 @@
+\documentclass{article}
+
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\input{command}
+
+\title{The Large-$N$ Limit of the Lattice Polyakov-Loop Model at $\mu=0$}
+\author{}
+\date{2026-12-25}
+
+\begin{document}
+\maketitle
+\gapnote{scope-restriction}{open}
+
+\section{Source}
+
+Borisenko, Chelnokov and Voloshyn, \emph{The Polyakov loop models in the large N
+limit: Phase diagram at finite density}, arXiv:2111.00474v1, source file
+\texttt{pl\_largeN.tex}. The action \texttt{PL\_action} couples the traces of
+matrices of $U(N)$ or $SU(N)$ on the sites of a lattice, with a source of strength
+$N\alpha$ and a chemical potential $\mu$. The partition function
+\texttt{PF\_largeN} at large $N$ is evaluated at a translation invariant saddle
+point of the effective action \texttt{Seff\_2}, for every $\mu$.
+
+\section{Deviation}
+
+The formal statement is the limit of $N^{-2}\log Z$ on every finite set $\Lambda$ of
+sites, for the Haar measures of $U(N)$ and $SU(N)$ and the action
+\[
+\sum_{x,y}J_{xy}\operatorname{Re}\bigl(\operatorname{Tr}U_x\,
+\overline{\operatorname{Tr}U_y}\bigr)
++N\alpha\sum_x\operatorname{Re}\operatorname{Tr}U_x ,
+\]
+with $J\ge0$, all row and column sums of $J$ equal to $b$, and $\alpha>0$. The limit is
+$|\Lambda|\sup_{0\le v\le1}\bigl(F(\alpha+2bv)-bv^2\bigr)$, where $F$ is the free
+energy of the one-link integral. It restricts the claim of the source as follows.
+\begin{itemize}
+\item The chemical potential is $\mu=0$. For $\mu\ne0$ the integrand is complex. The
+lower bound, by Jensen's inequality, and the upper bound, by an estimate of the
+integrand, both use that it is positive.
+\item Only the term $n=1$ of the pure gauge action in \texttt{PL\_action} is present,
+which on constant configurations is $S_g(\rho)=b\rho^2$, and its couplings are
+nonnegative.
+\item The number of sites is fixed while $N\to\infty$. No uniformity in $|\Lambda|$ is
+stated.
+\end{itemize}
+
+For $b>0$ and $\mu\ne0$ the formalized results concern the value of the effective
+action at its saddle point (\texttt{LGT.OneLink.saddleEnergy}); that this value is the
+limit of $N^{-2}\log Z$ per site is not proved.
+
+\section{Formal status}
+
+The theorems are \texttt{LGT.OneLink.tendsto\_log\_polyakov\_SU},
+\texttt{LGT.OneLink.tendsto\_log\_polyakov\_U} and, for nearest-neighbour couplings on a
+regular graph, \texttt{LGT.OneLink.tendsto\_log\_polyakov\_SU\_graph}.
+
+\end{document}

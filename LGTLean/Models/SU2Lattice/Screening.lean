@@ -3,8 +3,8 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
-import LGTLean.Examples.StaggeredQEDStrongCoupling
-import LGTLean.Models.SU2Lattice.StrongCouplingGap
+import LGTLean.Models.FluxMatter.HypercubicOpen
+import LGTLean.Models.SU2Lattice.StrongCouplingGroundState
 import LGTLean.Reduction.ExternalCharge
 
 /-!
@@ -54,7 +54,7 @@ states is at least that of the gauge-invariant states plus
 `(3 g²/8 - 512 e (d - 1) |β|) Σ_i |x_i - y_i|` for `8192 e (d - 1) |β| < g²`
 
 (`LGT.SU2Lattice.Untruncated.externalEnergy_add_mul_sumDist_le`), by
-`LGTLean/Models/SU2Lattice/Confinement.lean`.
+`LGTLean/Models/SU2Lattice/CentreConfinement.lean`.
 
 *The proof.* For every state `Ψ` with charge `q` the four states `ψ†_{x,a} Ψ`, `ψ_{x,a} Ψ`, `a = 1,
 2`, have the charge `q + δ_x`. The electric and magnetic terms and the terms of the fermions away
@@ -66,11 +66,11 @@ that one of them has an energy within the bound.
 One uses the creation and the annihilation operators together since nothing is known about the
 occupation of `x` in the state `Ψ`.
 
-**Consistency with confinement.** In `LGTLean/Models/SU2Lattice/Confinement.lean` the fermions do
-not hop, `t = 0`, and the charge that is fixed there is that of the links alone, `Σ_e 2 j_e mod 2`:
-the occupations are conserved and the fermions are static charges themselves. Two unpaired fermions
-at `x` and `y` in a gauge-invariant state have a string between them and an energy that grows with
-the distance. Here `q` is the only static datum, and for `t = 0` the bound
+**Consistency with confinement.** In `LGTLean/Models/SU2Lattice/CentreConfinement.lean` the fermions
+do not hop, `t = 0`, and the charge that is fixed there is that of the links alone,
+`Σ_e 2 j_e mod 2`: the occupations are conserved and the fermions are static charges themselves. Two
+unpaired fermions at `x` and `y` in a gauge-invariant state have a string between them and an energy
+that grows with the distance. Here `q` is the only static datum, and for `t = 0` the bound
 `E(q + δ_x + δ_y) ≤ E(q) + |m_x| + |m_y|` is the energy of a state with one more or one less fermion
 at each of the vertices `x` and `y`, which binds to the static charge there without a string. For
 the states without unpaired fermions both charges agree
@@ -121,6 +121,7 @@ namespace SU2Lattice
 namespace Untruncated
 
 open SU2Irreps FluxTail GaugeSystem
+open SU2Fermion (siteOccupation)
 
 variable {G : Type*} [Group G] {D : G →* Matrix (Fin 2) (Fin 2) ℂ} {hD : ∀ g, (D g).det = 1}
   {V E : Type*} [DecidableEq V] [DecidableEq E] [Fintype V] [Fintype E] {Λ : Lattice V E}
@@ -169,12 +170,12 @@ theorem siteSign_eq (y : Unit ⊕ Fin 2 ⊕ Unit) : siteSign y = (-1 : ℂ) ^ si
 
 omit [Fintype V] [Fintype E] in
 /-- The parity of a vertex on a basis state. -/
-theorem matterEmb_parity_orthoBasis [Finite V] [Finite E] (v : V)
+theorem matterEmb_parity_configBasis [Finite V] [Finite E] (v : V)
     (s : (V → Unit ⊕ Fin 2 ⊕ Unit) × (E → Σ K : ℕ, Fin (K + 1) × Fin (K + 1))) :
-    (RepBasis.system D (normCoupling D hD) Λ).matterEmb v SU2Fermion.parity (orthoBasis V E s) =
-      siteSign (s.1 v) • orthoBasis V E s := by
-  rw [orthoBasis_apply]
-  exact GaugeSystem.tensor_matterEmb_tprod_of_eq_smul Λ _ _ v _ _ _ (parity_siteBasis _)
+    (RepBasis.system D (normCoupling D hD) Λ).matterEmb v FermionFock.parity (configBasis V E s) =
+      siteSign (s.1 v) • configBasis V E s := by
+  rw [configBasis_apply]
+  exact GaugeSystem.tensor_matterEmb_tprod_of_eq_smul Λ _ _ v _ _ _ (SU2Fermion.parity_siteBasis _)
 
 variable [LinearOrder V]
 
@@ -208,18 +209,18 @@ theorem elementsIn_fermionStep [Finite V] [Finite E] {x : V}
     {A : Module.End ℂ (RepBasis.StateSpace (fun k : ℕ ↦ Fin (k + 1)) V E)}
     (h1 : ∀ e a, Commute ((RepBasis.system D (normCoupling D hD) Λ).linkEmb e a) A)
     (h2 : ∀ v, v ≠ x →
-      Commute ((RepBasis.system D (normCoupling D hD) Λ).matterEmb v SU2Fermion.parity) A)
-    (h3 : (RepBasis.system D (normCoupling D hD) Λ).matterEmb x SU2Fermion.parity * A =
-      -(A * (RepBasis.system D (normCoupling D hD) Λ).matterEmb x SU2Fermion.parity)) :
-    ElementsIn (orthoBasis V E) (FermionStep x) A := fun s s' hs ↦ by
+      Commute ((RepBasis.system D (normCoupling D hD) Λ).matterEmb v FermionFock.parity) A)
+    (h3 : (RepBasis.system D (normCoupling D hD) Λ).matterEmb x FermionFock.parity * A =
+      -(A * (RepBasis.system D (normCoupling D hD) Λ).matterEmb x FermionFock.parity)) :
+    ElementsIn (configBasis V E) (FermionStep x) A := fun s s' hs ↦ by
   refine ⟨fun e ↦ ?_, fun v ↦ ?_⟩
   · have h4 : ∀ s : (V → Unit ⊕ Fin 2 ⊕ Unit) × (E → Σ K : ℕ, Fin (K + 1) × Fin (K + 1)),
         (RepBasis.system D (normCoupling D hD) Λ).linkEmb e
-          (LGT.RepBasis.electric fun k : ℕ ↦ (k : ℂ)) (orthoBasis V E s) =
-            ((s.2 e).1 : ℂ) • orthoBasis V E s := fun s ↦ by
-      rw [orthoBasis_apply]
+          (LGT.RepBasis.electric fun k : ℕ ↦ (k : ℂ)) (configBasis V E s) =
+            ((s.2 e).1 : ℂ) • configBasis V E s := fun s ↦ by
+      rw [configBasis_apply]
       refine GaugeSystem.tensor_linkEmb_tprod_of_eq_smul Λ (fun _ ↦ (normCoupling D hD).gaugeLink)
-        (fun _ ↦ SU2Fermion.matter D) e _ _ _ ?_
+        (fun _ ↦ FermionFock.matter D) e _ _ _ ?_
       obtain ⟨K, i, j⟩ := s.2 e
       rw [linkBasis_apply, LGT.RepBasis.electric_single, DFinsupp.single_smul]
     have h5 : ((s.2 e).1 : ℂ) = 1 * (s'.2 e).1 :=
@@ -239,13 +240,13 @@ theorem elementsIn_fermionStep [Finite V] [Finite E] {x : V}
     by_cases hv : v = x
     · subst hv
       have h5 : siteSign (s.1 v) = -1 * siteSign (s'.1 v) :=
-        elementsIn_of_diagonal (matterEmb_parity_orthoBasis (D := D) (hD := hD) (Λ := Λ) v)
-          (h3.trans (neg_one_smul ℂ _).symm) s s' hs
+        elementsIn_of_diagonal (matterEmb_parity_configBasis (D := D) (hD := hD) (Λ := Λ) v)
+          (h3.trans (LinearMap.ext fun _ ↦ (neg_one_smul ℂ _).symm)) s s' hs
       rw [siteSign_eq, siteSign_eq] at h5
       rw [ite_eq_left rfl]
       exact_mod_cast h4 (i := 1) (by simp) h5
     · have h5 : siteSign (s.1 v) = 1 * siteSign (s'.1 v) :=
-        elementsIn_of_diagonal (matterEmb_parity_orthoBasis (D := D) (hD := hD) (Λ := Λ) v)
+        elementsIn_of_diagonal (matterEmb_parity_configBasis (D := D) (hD := hD) (Λ := Λ) v)
           (by rw [one_smul]; exact h2 v hv) s s' hs
       rw [siteSign_eq, siteSign_eq] at h5
       rw [ite_eq_right hv]
@@ -253,41 +254,41 @@ theorem elementsIn_fermionStep [Finite V] [Finite E] {x : V}
 
 omit [Fintype E] in
 private theorem parity_mul_jw [Finite E] {x : V} {X : Module.End ℂ SU2Fermion.Site}
-    (hX : SU2Fermion.parity * X = -(X * SU2Fermion.parity)) :
-    (RepBasis.system D (normCoupling D hD) Λ).matterEmb x SU2Fermion.parity *
-        ((RepBasis.system D (normCoupling D hD) Λ).jwString (fun _ ↦ SU2Fermion.parity) x *
+    (hX : FermionFock.parity * X = -(X * FermionFock.parity)) :
+    (RepBasis.system D (normCoupling D hD) Λ).matterEmb x FermionFock.parity *
+        ((RepBasis.system D (normCoupling D hD) Λ).jwString (fun _ ↦ FermionFock.parity) x *
           (RepBasis.system D (normCoupling D hD) Λ).matterEmb x X) =
-      -((RepBasis.system D (normCoupling D hD) Λ).jwString (fun _ ↦ SU2Fermion.parity) x *
+      -((RepBasis.system D (normCoupling D hD) Λ).jwString (fun _ ↦ FermionFock.parity) x *
           (RepBasis.system D (normCoupling D hD) Λ).matterEmb x X *
-        (RepBasis.system D (normCoupling D hD) Λ).matterEmb x SU2Fermion.parity) := by
-  have h1 : Commute ((RepBasis.system D (normCoupling D hD) Λ).matterEmb x SU2Fermion.parity)
-      ((RepBasis.system D (normCoupling D hD) Λ).jwString (fun _ ↦ SU2Fermion.parity) x) :=
+        (RepBasis.system D (normCoupling D hD) Λ).matterEmb x FermionFock.parity) := by
+  have h1 : Commute ((RepBasis.system D (normCoupling D hD) Λ).matterEmb x FermionFock.parity)
+      ((RepBasis.system D (normCoupling D hD) Λ).jwString (fun _ ↦ FermionFock.parity) x) :=
     (RepBasis.system D (normCoupling D hD) Λ).commute_matterEmb_jwStringOn
-      (fun _ ↦ SU2Fermion.parity) (fun _ ↦ SU2Fermion.parity) (fun _ ↦ Commute.refl _) x _
+      (fun _ ↦ FermionFock.parity) (fun _ ↦ FermionFock.parity) (fun _ ↦ Commute.refl _) x _
   rw [← mul_assoc, h1.eq, mul_assoc, mul_assoc, ← map_mul, ← map_mul, hX, map_neg]
-  exact _root_.mul_neg ((RepBasis.system D (normCoupling D hD) Λ).jwString _ x) _
+  exact LinearMap.comp_neg _ _
 
 omit [Fintype E] in
 /-- `ψ†_{x,a}` changes the parity of the number of fermions at `x` and no spin. -/
 theorem elementsIn_jwCreation [Finite E] (x : V) (a : Fin 2) :
-    ElementsIn (orthoBasis V E) (FermionStep x)
-      ((RepBasis.system D (normCoupling D hD) Λ).jwCreation (fun _ ↦ SU2Fermion.parity) x a) :=
+    ElementsIn (configBasis V E) (FermionStep x)
+      ((RepBasis.system D (normCoupling D hD) Λ).jwCreation (fun _ ↦ FermionFock.parity) x a) :=
   elementsIn_fermionStep
     (fun e b ↦ (RepBasis.system D (normCoupling D hD) Λ).commute_linkEmb_jwCreation e b x a)
-    (fun _ hv ↦ GaugeSystem.commute_matterEmb_jwCreation _ (fun _ ↦ SU2Fermion.parity)
-      (N := fun _ ↦ SU2Fermion.parity) (fun _ ↦ Commute.refl _) hv a)
-    (parity_mul_jw ((SU2Fermion.isJWString_parity D).anticomm_ψdag a))
+    (fun _ hv ↦ GaugeSystem.commute_matterEmb_jwCreation _ (fun _ ↦ FermionFock.parity)
+      (N := fun _ ↦ FermionFock.parity) (fun _ ↦ Commute.refl _) hv a)
+    (parity_mul_jw ((FermionFock.isJWString_parity D).anticomm_ψdag a))
 
 omit [Fintype E] in
 /-- `ψ_{x,a}` changes the parity of the number of fermions at `x` and no spin. -/
 theorem elementsIn_jwAnnihilation [Finite E] (x : V) (a : Fin 2) :
-    ElementsIn (orthoBasis V E) (FermionStep x)
-      ((RepBasis.system D (normCoupling D hD) Λ).jwAnnihilation (fun _ ↦ SU2Fermion.parity) x a) :=
+    ElementsIn (configBasis V E) (FermionStep x)
+      ((RepBasis.system D (normCoupling D hD) Λ).jwAnnihilation (fun _ ↦ FermionFock.parity) x a) :=
   elementsIn_fermionStep
     (fun e b ↦ (RepBasis.system D (normCoupling D hD) Λ).commute_linkEmb_jwAnnihilation e b x a)
-    (fun _ hv ↦ GaugeSystem.commute_matterEmb_jwAnnihilation _ (fun _ ↦ SU2Fermion.parity)
-      (N := fun _ ↦ SU2Fermion.parity) (fun _ ↦ Commute.refl _) hv a)
-    (parity_mul_jw ((SU2Fermion.isJWString_parity D).anticomm_ψ a))
+    (fun _ hv ↦ GaugeSystem.commute_matterEmb_jwAnnihilation _ (fun _ ↦ FermionFock.parity)
+      (N := fun _ ↦ FermionFock.parity) (fun _ ↦ Commute.refl _) hv a)
+    (parity_mul_jw ((FermionFock.isJWString_parity D).anticomm_ψ a))
 
 /-! ### The Hamiltonian -/
 
@@ -304,12 +305,13 @@ def pureGaugeTerm (plaq : P → Σ x : V, Λ.Path x x) (β : P → ℂ) (g2 : �
 
 theorem hermitianHamiltonian_eq_fermionHamiltonian :
     hermitianHamiltonian D hD Λ plaq β g2 m t =
-      (RepBasis.system D (normCoupling D hD) Λ).fermionHamiltonian (fun _ ↦ SU2Fermion.parity)
+      (RepBasis.system D (normCoupling D hD) Λ).fermionHamiltonian (fun _ ↦ FermionFock.parity)
         (pureGaugeTerm D hD Λ plaq β g2) m t := by
+  obtain rfl : ‹DecidableEq V› = LinearOrder.toDecidableEq := Subsingleton.elim _ _
   have h1 : ∀ v, (RepBasis.system D (normCoupling D hD) Λ).matterEmb v ((m v : ℂ) • siteNumber) =
       (m v : ℂ) • (RepBasis.system D (normCoupling D hD) Λ).matterEmb v
         ((RepBasis.system D (normCoupling D hD) Λ).matter v).number := fun v ↦ by
-    rw [map_smul, siteNumber_eq]
+    rw [map_smul]
     rfl
   rw [hermitianHamiltonian, hamiltonian, RepBasis.hamiltonian_eq, sum_congr rfl fun v _ ↦ h1 v,
     GaugeSystem.fermionHamiltonian, pureGaugeTerm, ← sum_add_distrib (f := fun e ↦ t e • _)]
@@ -332,7 +334,7 @@ theorem commute_pureGaugeTerm [Finite V]
 /-- The electric and magnetic terms commute with the fermions. -/
 theorem commute_pureGaugeTerm_jwCreation (x : V) (a : Fin 2) :
     Commute (pureGaugeTerm D hD Λ plaq β g2)
-      ((RepBasis.system D (normCoupling D hD) Λ).jwCreation (fun _ ↦ SU2Fermion.parity) x a) :=
+      ((RepBasis.system D (normCoupling D hD) Λ).jwCreation (fun _ ↦ FermionFock.parity) x a) :=
   commute_pureGaugeTerm
     (fun e b ↦ (RepBasis.system D (normCoupling D hD) Λ).commute_linkEmb_jwCreation e b x a)
     fun p i j ↦
@@ -341,7 +343,7 @@ theorem commute_pureGaugeTerm_jwCreation (x : V) (a : Fin 2) :
 /-- The electric and magnetic terms commute with the fermions. -/
 theorem commute_pureGaugeTerm_jwAnnihilation (x : V) (a : Fin 2) :
     Commute (pureGaugeTerm D hD Λ plaq β g2)
-      ((RepBasis.system D (normCoupling D hD) Λ).jwAnnihilation (fun _ ↦ SU2Fermion.parity) x a) :=
+      ((RepBasis.system D (normCoupling D hD) Λ).jwAnnihilation (fun _ ↦ FermionFock.parity) x a) :=
   commute_pureGaugeTerm
     (fun e b ↦ (RepBasis.system D (normCoupling D hD) Λ).commute_linkEmb_jwAnnihilation e b x a)
     fun p i j ↦
@@ -359,10 +361,7 @@ theorem groundEnergy_staticSector_add_single_le (hg : 0 ≤ g2) {x : V}
   have hb := isEnergyBound_neg (D := D) (hD := hD) hg plaq β m t
   rw [groundEnergy, groundEnergy, hermitianHamiltonian_eq_fermionHamiltonian]
   rw [hermitianHamiltonian_eq_fermionHamiltonian] at hb
-  convert GaugeSystem.groundEnergyOn_le_add _ (fun _ ↦ SU2Fermion.isJWString_parity D)
-    (fun _ ↦ SU2Fermion.isCAR D) (fun v ↦ isAdjoint_matterEmb isAdjoint_parity v)
-    (fun v a ↦ isAdjoint_matterEmb (isAdjoint_cdag a) v) isAdjoint_Urev
-    (fun _ ↦ normCoupling_isInvertible hD) linkEntriesCommute m t
+  convert GaugeSystem.groundEnergyOn_le_add (isUnitary D hD Λ) linkEntriesCommute m t
     (commute_pureGaugeTerm_jwAnnihilation x) (commute_pureGaugeTerm_jwCreation x) hloop hb
     (staticSector_nonempty q M)
     (fun a _ h _ ↦ (elementsIn_jwCreation x a).mem_of_repr_ne_zero
@@ -441,42 +440,38 @@ transformations: the infimum of `Σ_i ⟨Φ_i, H Φ_i⟩` over the families of s
 `T` with `Θ(g) Φ_i = Σ_j R(g)_{ji} Φ_j` and `Σ_i ‖Φ_i‖² = 1`. -/
 def externalEnergy (T : Set ((V → Unit ⊕ Fin 2 ⊕ Unit) × (E → Σ K : ℕ, Fin (K + 1) × Fin (K + 1))))
     (R : (V → G) → Matrix I I ℂ) : ℝ :=
-  (RepBasis.system D (normCoupling D hD) Λ).staticEnergy (orthoBasis V E)
+  (RepBasis.system D (normCoupling D hD) Λ).staticEnergy (configBasis V E)
     (hermitianHamiltonian D hD Λ plaq β g2 m t) T R
 
 private theorem ε_mul_conjTranspose : SU2Half.ε * SU2Half.εᴴ = 1 := by
   ext i j
   fin_cases i <;> fin_cases j <;> simp [SU2Half.ε, Matrix.mul_apply, Fin.sum_univ_two]
 
-private theorem ε_conjTranspose_mul : SU2Half.εᴴ * SU2Half.ε = 1 := by
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [SU2Half.ε, Matrix.mul_apply, Fin.sum_univ_two]
-
 omit [LinearOrder V] in
 /-- **The state with spin zero on all links** and with empty and doubly occupied vertices is gauge
 invariant. -/
-theorem gauge_orthoBasis_vacuum (g : V → G) {y₀ : V → Unit ⊕ Fin 2 ⊕ Unit}
+theorem gauge_configBasis_vacuum (g : V → G) {y₀ : V → Unit ⊕ Fin 2 ⊕ Unit}
     (hy₀ : ∀ v, IsSinglet (y₀ v)) :
     ((RepBasis.system D (normCoupling D hD) Λ).gauge g :
       Module.End ℂ (RepBasis.StateSpace (fun k : ℕ ↦ Fin (k + 1)) V E))
-        (orthoBasis V E (y₀, fun _ ↦ ⟨0, 0, 0⟩)) = orthoBasis V E (y₀, fun _ ↦ ⟨0, 0, 0⟩) := by
-  rw [orthoBasis_apply, RepBasis.system, GaugeSystem.tensor_gauge_tprod]
+        (configBasis V E (y₀, fun _ ↦ ⟨0, 0, 0⟩)) = configBasis V E (y₀, fun _ ↦ ⟨0, 0, 0⟩) := by
+  rw [configBasis_apply, RepBasis.system, GaugeSystem.tensor_gauge_tprod]
   congr 2
   · exact funext fun v ↦ secondQ_siteBasis (hD _) (hy₀ v)
-  · exact funext fun e ↦ leftRight_linkBasis_zero _ _
+  · exact funext fun e ↦ leftRight_linkBasis_zero D _ _ _ _
 
 omit [LinearOrder V] in
 /-- There are gauge-invariant states. -/
 theorem hasStates_one
     {T : Set ((V → Unit ⊕ Fin 2 ⊕ Unit) × (E → Σ K : ℕ, Fin (K + 1) × Fin (K + 1)))}
     (hT : (fun _ ↦ .inl (), fun _ ↦ ⟨0, 0, 0⟩) ∈ T) :
-    (RepBasis.system D (normCoupling D hD) Λ).HasStates (orthoBasis V E)
+    (RepBasis.system D (normCoupling D hD) Λ).HasStates (configBasis V E)
       (fun _ ↦ (1 : Matrix Unit Unit ℂ)) T := by
-  refine ⟨fun _ ↦ orthoBasis V E (fun _ ↦ .inl (), fun _ ↦ ⟨0, 0, 0⟩), fun g i ↦ ?_,
-    fun i s hs ↦ ?_, fun h ↦ (orthoBasis V E).ne_zero _ (congrFun h ())⟩
-  · rw [gauge_orthoBasis_vacuum g fun _ _ ↦ Sum.inl_ne_inr]
+  refine ⟨fun _ ↦ configBasis V E (fun _ ↦ .inl (), fun _ ↦ ⟨0, 0, 0⟩), fun g i ↦ ?_,
+    fun i s hs ↦ ?_, fun h ↦ (configBasis V E).ne_zero _ (congrFun h ())⟩
+  · rw [gauge_configBasis_vacuum g fun _ _ ↦ Sum.inl_ne_inr]
     simp
-  · rw [(orthoBasis V E).repr_self, Finsupp.single_apply_ne_zero] at hs
+  · rw [(configBasis V E).repr_self, Finsupp.single_apply_ne_zero] at hs
     exact hs.1 ▸ hT
 
 /-- **External charges of spin one half are screened** by the fermions, at every coupling and at
@@ -486,7 +481,7 @@ half at `x` and one at `y`, `R(g) = D(g_x) ⊗ D(g_y)`, it is at most
 `|m_x| + Σ_{e at x} |t_e| + |m_y| + Σ_{e at y} |t_e|` larger than without external charges. -/
 theorem externalEnergy_pair_le (hg : 0 ≤ g2) (hloop : ∀ e, Λ.src e ≠ Λ.dst e) (x y : V)
     (M : ℕ∞) :
-    (RepBasis.system D (normCoupling D hD) Λ).HasStates (orthoBasis V E) (pairCharge D x y)
+    (RepBasis.system D (normCoupling D hD) Λ).HasStates (configBasis V E) (pairCharge D x y)
         (spinCutoff V E M) ∧
       externalEnergy D hD Λ plaq β g2 m t (spinCutoff V E M) (pairCharge D x y) ≤
         externalEnergy D hD Λ plaq β g2 m t (spinCutoff V E M)
@@ -495,17 +490,14 @@ theorem externalEnergy_pair_le (hg : 0 ≤ g2) (hloop : ∀ e, Λ.src e ≠ Λ.d
   rw [externalEnergy, externalEnergy, hermitianHamiltonian_eq_fermionHamiltonian]
   rw [hermitianHamiltonian_eq_fermionHamiltonian] at hb
   convert GaugeSystem.staticEnergy_pair_le (S := RepBasis.system D (normCoupling D hD) Λ)
-    (τ := fun _ ↦ SU2Fermion.parity) (fun _ ↦ SU2Fermion.parity_mem_invariants D)
-    (fun _ ↦ SU2Fermion.isJWString_parity D)
-    (fun _ ↦ SU2Fermion.isCAR D) (fun v ↦ isAdjoint_matterEmb isAdjoint_parity v)
-    (fun v a ↦ isAdjoint_matterEmb (isAdjoint_cdag a) v) isAdjoint_Urev
-    (fun _ ↦ normCoupling_isInvertible hD) linkEntriesCommute
+    (τ := fun _ ↦ FermionFock.parity) (fun _ ↦ FermionFock.parity_mem_invariants D)
+    (isUnitary D hD Λ) linkEntriesCommute
     commute_pureGaugeTerm_jwAnnihilation commute_pureGaugeTerm_jwCreation hloop hb
     (fun x a _ h _ ↦ (elementsIn_jwCreation x a).mem_of_repr_ne_zero
       (fun _ _ h1 ↦ h1.mem_spinCutoff) h)
     (fun x a _ h _ ↦ (elementsIn_jwAnnihilation x a).mem_of_repr_ne_zero
       (fun _ _ h1 ↦ h1.mem_spinCutoff) h)
-    ε_mul_conjTranspose ε_conjTranspose_mul (SU2Half.inv_transpose_mul_ε D hD)
+    ε_mul_conjTranspose SU2Half.ε_conjTranspose_mul (SU2Half.inv_transpose_mul_ε D hD)
     (hasStates_one (D := D) (hD := hD) (Λ := Λ) (fun e ↦ by simp)) x y
 
 /-! ### The charge of the centre of a state with external charges -/
@@ -521,10 +513,10 @@ theorem mem_staticSector_of_isCovariant {z : G} (hz : D z = -1) [DecidableEq I]
     {Φ : I → RepBasis.StateSpace (fun k : ℕ ↦ Fin (k + 1)) V E}
     (hΦ : (RepBasis.system D (normCoupling D hD) Λ).IsCovariant R Φ) {i : I}
     {s : (V → Unit ⊕ Fin 2 ⊕ Unit) × (E → Σ K : ℕ, Fin (K + 1) × Fin (K + 1))}
-    (hs : (orthoBasis V E).repr (Φ i) s ≠ 0) {M : ℕ∞} (hM : s ∈ spinCutoff V E M) :
+    (hs : (configBasis V E).repr (Φ i) s ≠ 0) {M : ℕ∞} (hM : s ∈ spinCutoff V E M) :
     s ∈ staticSector Λ q M := by
   refine ⟨hM, fun v ↦ ?_⟩
-  have h := repr_of_diagonal (gauge_orthoBasis (hD := hD) (Λ := Λ) hz v) (Φ i) s
+  have h := repr_of_diagonal (gauge_configBasis (hD := hD) (Λ := Λ) hz v) (Φ i) s
   have h1 : ∑ j, R (Function.update 1 v z) j i • Φ j = (-1 : ℂ) ^ (q v).val • Φ i := by
     simp [hR, Matrix.one_apply]
   rw [hΦ, h1, map_smul, Finsupp.smul_apply, smul_eq_mul] at h
@@ -551,7 +543,7 @@ external charges** on which the centre acts by this charge. -/
 theorem groundEnergy_staticSector_le_externalEnergy (hg : 0 ≤ g2) {z : G} (hz : D z = -1)
     [DecidableEq I] {R : (V → G) → Matrix I I ℂ} {q : V → ZMod 2}
     (hR : ∀ v, R (Function.update 1 v z) = ((-1 : ℂ) ^ (q v).val) • (1 : Matrix I I ℂ)) {M : ℕ∞}
-    (hΦ : (RepBasis.system D (normCoupling D hD) Λ).HasStates (orthoBasis V E) R
+    (hΦ : (RepBasis.system D (normCoupling D hD) Λ).HasStates (configBasis V E) R
       (spinCutoff V E M)) :
     groundEnergy D hD Λ plaq β g2 m t (staticSector Λ q M) ≤
       externalEnergy D hD Λ plaq β g2 m t (spinCutoff V E M) R := by
@@ -669,11 +661,11 @@ theorem add_mul_sumDist_le_energy_of_isCovariant {z : G} (hz : D z = -1) (hg : 0
       RepBasis.StateSpace (fun k : ℕ ↦ Fin (k + 1)) (Fin d → Fin L) (HypercubicOpenLink L d)}
     (hΦ : (RepBasis.system D (normCoupling D hD) (hypercubicOpen L d)).IsCovariant
       (pairCharge D x y) Φ)
-    (hT : ∀ i s, (orthoBasis _ _).repr (Φ i) s ≠ 0 → s ∈ inertSector _ _ M) :
+    (hT : ∀ i s, (configBasis _ _).repr (Φ i) s ≠ 0 → s ∈ inertSector _ _ M) :
     (cubeEnergy D hD d g2 μ β 0 L M +
         (3 * g2 / 8 - 512 * Real.exp 1 * (d - 1 : ℕ) * ‖β‖) * sumDist x y) *
-          ∑ i, (basisInner (orthoBasis _ _) (Φ i) (Φ i)).re ≤
-      ∑ i, (basisInner (orthoBasis _ _) (Φ i) (hermitianHamiltonian D hD (hypercubicOpen L d)
+          ∑ i, (basisInner (configBasis _ _) (Φ i) (Φ i)).re ≤
+      ∑ i, (basisInner (configBasis _ _) (Φ i) (hermitianHamiltonian D hD (hypercubicOpen L d)
         hypercubicOpenSquare (fun _ ↦ β) g2 (fun _ ↦ μ) (fun _ ↦ 0) (Φ i))).re := by
   rw [mul_sum]
   refine sum_le_sum fun i _ ↦ ?_
@@ -718,8 +710,8 @@ theorem externalEnergy_add_mul_sumDist_le {z : G} (hz : D z = -1) (hg : 0 < g2)
       (fun g i ↦ by rw [hΩ g]; simp)
       fun i s hs ↦ ⟨by rw [spinCutoff_top]; exact Set.mem_univ s, hΩT s hs⟩
     rw [Fintype.sum_unique, Fintype.sum_unique] at h2
-    have h3 : 0 < (basisInner (orthoBasis _ _) Ω Ω).re := by
-      have h4 := sum_re_basisInner_pos (b := orthoBasis (Fin d → Fin L) (HypercubicOpenLink L d))
+    have h3 : 0 < (basisInner (configBasis _ _) Ω Ω).re := by
+      have h4 := sum_re_basisInner_pos (b := configBasis (Fin d → Fin L) (HypercubicOpenLink L d))
         (Φ := fun _ : Unit ↦ Ω) fun h ↦ hΩ0 (congrFun h ())
       rwa [Fintype.sum_unique] at h4
     rw [cubeEnergy, spinCutoff_top]
@@ -738,11 +730,11 @@ theorem externalEnergy_add_mul_sumDist_le {z : G} (hz : D z = -1) (hg : 0 < g2)
       exact iff_of_false (fun h ↦ h i rfl) (by norm_num)
     · simp [IsSinglet, siteSign]
   have h3 := hasStates_wilsonLine
-    (S := RepBasis.system D (normCoupling D hD) (hypercubicOpen L d)) (b := orthoBasis _ _)
+    (S := RepBasis.system D (normCoupling D hD) (hypercubicOpen L d)) (b := configBasis _ _)
     (T := inertSector _ _ ⊤) (fun _ ↦ normCoupling_isInvertible hD)
-    (Module.Basis.ne_zero (orthoBasis (Fin d → Fin L) (HypercubicOpenLink L d))
+    (Module.Basis.ne_zero (configBasis (Fin d → Fin L) (HypercubicOpenLink L d))
       (fun _ ↦ .inl (), fun _ ↦ ⟨0, 0, 0⟩))
-    (fun g ↦ gauge_orthoBasis_vacuum g fun _ _ ↦ Sum.inl_ne_inr) p fun i j s hs ↦
+    (fun g ↦ gauge_configBasis_vacuum g fun _ _ ↦ Sum.inl_ne_inr) p fun i j s hs ↦
       ⟨by rw [spinCutoff_top]; exact Set.mem_univ s, fun v ↦ (h2 v s).2 ?_⟩
   · refine h3.intertwine (C := SU2Half.ε ⊗ₖ 1) ?_ fun g ↦ ?_
     · rw [conjTranspose_kronecker, ← mul_kronecker_mul, ε_mul_conjTranspose, conjTranspose_one,
@@ -750,7 +742,7 @@ theorem externalEnergy_add_mul_sumDist_le {z : G} (hz : D z = -1) (hg : 0 < g2)
     · rw [pairCharge, ← mul_kronecker_mul, ← mul_kronecker_mul, SU2Half.inv_transpose_mul_ε D hD,
         Matrix.one_mul, Matrix.mul_one]
   · have h4 : siteSign (s.1 v) = 1 * siteSign (Sum.inl ()) := elementsIn_of_diagonal
-      (matterEmb_parity_orthoBasis (D := D) (hD := hD) (Λ := hypercubicOpen L d) v)
+      (matterEmb_parity_configBasis (D := D) (hD := hD) (Λ := hypercubicOpen L d) v)
       (by rw [one_smul]; exact ((RepBasis.system D (normCoupling D hD)
         (hypercubicOpen L d)).commute_matterEmb_wilsonLine v _ p i j)) s _ hs
     rw [h4]

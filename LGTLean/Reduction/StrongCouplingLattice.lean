@@ -3,6 +3,7 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
+import LGTLean.Gauge.ChargeDistance
 import LGTLean.Gauge.Lattices.HypercubicOpenPathDistance
 import LGTLean.Reduction.StrongCouplingGap
 
@@ -33,7 +34,7 @@ With `σ = Δ - 4 e n c > 0`, and with no truncation of the fluxes:
   `σ |q₀| |x - y| ≤ E(x, y) - E₀ ≤ φ(q₀) |x - y|`,   `|x - y| = Σ_i |x_i - y_i|`
 
   (`LGT.FluxTail.IsFluxSystem.add_mul_sumDist_le_groundEnergy`); the upper bound holds at every
-  coupling (`LGT.FluxTail.IsFluxSystem.groundEnergy_chargePair_le`);
+  coupling (`LGT.FluxTail.IsFluxSystem.groundEnergy_pairCharge_le`);
 * **the mass gap**: the ground state without charges is unique, and the gap above it is at least
   `σ` times the least value of `Σ_e |l_e|` over the fluxes `l ≠ 0` without divergence
   (`LGT.FluxTail.IsFluxSystem.exists_isGappedGroundStateOn_gauss`), which is four on the open
@@ -50,14 +51,13 @@ confine and have a mass gap at strong coupling is known from the expansions of t
 
 * `LGT.Lattice.divergenceHom` — the divergence as a homomorphism.
 * `LGT.FluxTail.IsFluxEnergy` — an energy that grows with the flux.
-* `LGT.FluxTail.chargePair` — two opposite static charges.
 
 ## Main results
 
 * `LGT.FluxTail.IsFluxSystem.add_mul_le_groundEnergy_charges`,
   `LGT.FluxTail.IsFluxSystem.add_surfaces_le_groundEnergy_charges` — the energy of static charges.
 * `LGT.FluxTail.IsFluxSystem.add_mul_sumDist_le_groundEnergy`,
-  `LGT.FluxTail.IsFluxSystem.groundEnergy_chargePair_le` — **linear confinement**.
+  `LGT.FluxTail.IsFluxSystem.groundEnergy_pairCharge_le` — **linear confinement**.
 * `LGT.FluxTail.IsFluxSystem.exists_isGappedGroundStateOn_gauss`,
   `LGT.FluxTail.IsFluxSystem.exists_isGappedGroundState` — **the mass gap**.
 -/
@@ -251,19 +251,15 @@ section Hypercubic
 
 variable {L d : ℕ}
 
-/-- The static charge `q₀` at `x` and `-q₀` at `y`. -/
-def chargePair (x y : Fin d → Fin L) (q₀ : G) (v : Fin d → Fin L) : G :=
-  (if x = v then q₀ else 0) - if y = v then q₀ else 0
-
 omit [DecidableEq G] in
 /-- A flux from `x` to `y` along a shortest path. -/
-theorem exists_flux_chargePair (x y : Fin d → Fin L) (q₀ : G) :
+theorem exists_flux_pairCharge (x y : Fin d → Fin L) (q₀ : G) :
     ∃ l : HypercubicOpenLink L d → G,
-      (∀ v, (hypercubicOpen L d).divergence l v = chargePair x y q₀ v) ∧
+      (∀ v, (hypercubicOpen L d).divergence l v = Lattice.pairCharge x y q₀ v) ∧
       ∀ f : G → ℝ, f 0 = 0 → f (-q₀) = f q₀ → ∑ e, f (l e) = sumDist x y * f q₀ := by
   obtain ⟨l, h1, h2, h3, -⟩ := exists_flux_sumDist x y
   refine ⟨fun e ↦ l e • q₀, fun v ↦ ?_, fun f hf hf' ↦ ?_⟩
-  · rw [Lattice.divergence_zsmul_right, h1, chargePair, sub_smul]
+  · rw [Lattice.divergence_zsmul_right, h1, Lattice.pairCharge_apply, sub_smul]
     simp only [ite_smul, one_smul, zero_smul]
   · rw [← h3, card_filter, Nat.cast_sum, sum_mul]
     refine sum_congr rfl fun e _ ↦ ?_
@@ -282,8 +278,9 @@ theorem IsFluxSystem.add_mul_sumDist_le_groundEnergy (h : IsFluxSystem 𝓗 φ c
     (hw : ∀ p v, (hypercubicOpen L d).divergence (w p) v = 0) (x y : Fin d → Fin L) (q₀ : G) :
     𝓗.groundEnergy {l | ∀ v, (hypercubicOpen L d).divergence l v = 0} +
         (Δ - 4 * Real.exp 1 * n * c) * (N q₀ * sumDist x y) ≤
-      𝓗.groundEnergy {l | ∀ v, (hypercubicOpen L d).divergence l v = chargePair x y q₀ v} := by
-  obtain ⟨l₀, hl₀, -⟩ := exists_flux_chargePair x y q₀
+      𝓗.groundEnergy
+        {l | ∀ v, (hypercubicOpen L d).divergence l v = Lattice.pairCharge x y q₀ v} := by
+  obtain ⟨l₀, hl₀, -⟩ := exists_flux_pairCharge x y q₀
   have h1 := h.add_surfaces_le_groundEnergy_charges (Λ := hypercubicOpen L d) hN hd hc hΔ hk₀ hk hn
     hsmall hw ⟨l₀, hl₀⟩ (δ := fun v ↦ sumDist v x) (sumDist_step x) (sumDist x y)
   refine le_of_eq_of_le ?_ h1
@@ -293,18 +290,18 @@ theorem IsFluxSystem.add_mul_sumDist_le_groundEnergy (h : IsFluxSystem 𝓗 φ c
   have h2 : ¬sumDist y x ≤ r := by
     rw [sumDist_comm y x, not_le]
     exact mem_range.1 hr
-  simp only [chargePair]
+  simp only [Lattice.pairCharge_apply]
   rw [sum_sub_distrib, sum_ite_eq, sum_ite_eq, ite_eq_left (by simp [sumDist_self]),
     ite_eq_right (by simpa using h2), sub_zero]
 
 omit [DecidableEq G] in
 /-- **The potential between two opposite charges grows at most linearly**, at every coupling. -/
-theorem IsFluxSystem.groundEnergy_chargePair_le (h : IsFluxSystem 𝓗 φ c w) (hφ0 : φ 0 = 0)
+theorem IsFluxSystem.groundEnergy_pairCharge_le (h : IsFluxSystem 𝓗 φ c w) (hφ0 : φ 0 = 0)
     (hφ : ∀ b, 0 ≤ φ b) (hφ2 : ∀ a b, φ (a + b) + φ (a - b) ≤ 2 * φ a + 2 * φ b)
     (x y : Fin d → Fin L) (q₀ : G) :
-    𝓗.groundEnergy {l | ∀ v, (hypercubicOpen L d).divergence l v = chargePair x y q₀ v} ≤
+    𝓗.groundEnergy {l | ∀ v, (hypercubicOpen L d).divergence l v = Lattice.pairCharge x y q₀ v} ≤
       𝓗.groundEnergy {l | ∀ v, (hypercubicOpen L d).divergence l v = 0} + φ q₀ * sumDist x y := by
-  obtain ⟨l₀, hl₀, h1⟩ := exists_flux_chargePair x y q₀
+  obtain ⟨l₀, hl₀, h1⟩ := exists_flux_pairCharge x y q₀
   have heven : φ (-q₀) = φ q₀ := by
     have h1 := hφ2 0 q₀
     have h2 := hφ2 0 (-q₀)

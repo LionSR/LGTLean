@@ -57,7 +57,7 @@ theorem sum_mulOp_apply {ι : Type*} (s : Finset ι) (G : ι → X → ℝ) {C :
 /-- **A sum of diagonal operators with integer values has integer spectrum**: `e^{2 π i N} = 1`. -/
 theorem exp_two_pi_sum_mulOp {ι : Type*} (s : Finset ι) (w : ι → X → ℤ) {C : ι → ℝ}
     (hw : ∀ i x, |(w i x : ℝ)| ≤ C i) :
-    NormedSpace.exp (((2 * π : ℝ) : ℂ) •
+    NormedSpace.exp ((2 * π) •
       (Complex.I • ∑ i ∈ s, mulOp (fun x ↦ (w i x : ℝ)) (C i) (hw i))) = 1 := by
   classical
   set N := ∑ i ∈ s, mulOp (fun x ↦ (w i x : ℝ)) (C i) (hw i) with hN
@@ -70,7 +70,7 @@ theorem exp_two_pi_sum_mulOp {ι : Type*} (s : Finset ι) (w : ι → X → ℤ)
       push_cast
       rfl
     · rw [lp.single_apply_ne _ _ _ hy, mul_zero, mul_zero]
-  have h2 : NormedSpace.exp (((2 * π : ℝ) : ℂ) • (Complex.I • N)) (lp.single 2 z 1) =
+  have h2 : NormedSpace.exp ((2 * π) • (Complex.I • N)) (lp.single 2 z 1) =
       lp.single 2 z (1 : ℂ) := by
     have h3 := stateEvolution_congr (H := N) (H' := ((∑ i ∈ s, w i z : ℤ) : ℂ) • 1)
       (P := Submodule.span ℂ {lp.single 2 z (1 : ℂ)}) (fun φ hφ ↦ ?_) (fun φ hφ ↦ ?_) (-(2 * π))
@@ -78,7 +78,10 @@ theorem exp_two_pi_sum_mulOp {ι : Type*} (s : Finset ι) (w : ι → X → ℤ)
     · rw [stateEvolution, stateEvolution] at h3
       have h4 : (-((-(2 * π) : ℝ) : ℂ)) = ((2 * π : ℝ) : ℂ) := by push_cast; ring
       rw [h4] at h3
-      rw [h3, smul_smul, smul_smul, ← Algebra.algebraMap_eq_smul_one,
+      have h6 : (2 * π) • (Complex.I • N) = ((2 * π : ℝ) : ℂ) • (Complex.I • N) :=
+        (Complex.coe_smul _ _).symm
+      rw [h6, h3, smul_smul, smul_smul,
+        ← Algebra.algebraMap_eq_smul_one,
         ← NormedSpace.algebraMap_exp_comm, Algebra.algebraMap_eq_smul_one, smul_apply,
         ← Complex.exp_eq_exp_ℂ]
       have h5 : ((2 * π : ℝ) : ℂ) * Complex.I * ((∑ i ∈ s, w i z : ℤ) : ℂ) =

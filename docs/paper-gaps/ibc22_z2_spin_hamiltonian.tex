@@ -1,0 +1,93 @@
+\documentclass{article}
+
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\input{command}
+
+\title{The $\mathbb Z_2$ Gauge Theory with Fermions as a Spin System: Sign of the Magnetic Term}
+\author{}
+\date{2026-12-23}
+
+\begin{document}
+\maketitle
+\gapnote{local-correction}{resolved}
+
+\section{Source}
+
+Irmejs, Ba\~nuls and Cirac, arXiv:2206.08909, file \texttt{main.tex}, lines
+118--256. The $\mathbb Z_2$ lattice gauge theory with staggered fermions on the
+$M\times N$ torus, $M$ and $N$ even, has the Hamiltonian $H_{KS}+H_f$ of lines
+134--138 and 170--176. After the elimination of the fermions by the phases
+\begin{gather*}
+  \xi_h(x,y)=(-1)^{E_u+E_l+E_d(x,y)+E_d(x+1,y)},\qquad
+  \xi_v(x,y)=(-1)^{E_l+E_d(x,y)},\\
+  \xi_p=(-1)^{E_{p_1}+E_{p_2}+E_{p_5}+E_{p_6}}
+\end{gather*}
+(lines 200--204) and of the matter by the Gauss law (lines 205--212), the
+magnetic term is $-2\lambda_B\sum_p\xi_pX_{p_1}X_{p_2}X_{p_3}X_{p_4}$ (line 196
+with $U_l=X_l$). Lines 248--251 print it as
+\[
+  -2\lambda_B\sum_pY_{p_1}Y_{p_2}X_{p_3}X_{p_4}Z_{p_5}Z_{p_6}.
+\]
+
+\section{The sign of the magnetic term}
+
+The phase is $\xi_p=Z_{p_1}Z_{p_2}Z_{p_5}Z_{p_6}$, and $ZX=iY$ on each of the
+links $p_1$ and $p_2$. Hence
+\[
+  \xi_pX_{p_1}X_{p_2}X_{p_3}X_{p_4}
+  =(iY_{p_1})(iY_{p_2})X_{p_3}X_{p_4}Z_{p_5}Z_{p_6}
+  =-Y_{p_1}Y_{p_2}X_{p_3}X_{p_4}Z_{p_5}Z_{p_6},
+\]
+and the magnetic term is
+$+2\lambda_B\sum_pY_{p_1}Y_{p_2}X_{p_3}X_{p_4}Z_{p_5}Z_{p_6}$. The convention
+for $Y$ does not matter, since $Y$ occurs twice.
+
+The sign cannot be absorbed in the other terms. On the $2\times2$ torus with
+$\lambda_E=0.37$, $\lambda_B=0.61$, $M=0.83$ and $\epsilon=1.1$, the $256$
+eigenvalues of the fermionic Hamiltonian on the gauge-invariant subspace agree
+with those of the corrected spin Hamiltonian to $4\cdot10^{-14}$, up to the
+constant below; with the printed sign the ordered eigenvalues differ by up to
+$1.72$.
+
+The hopping terms of lines 231--246 and the mass term of lines 223--226 are
+correct as printed, for the background in which an occupied odd site is neutral
+(lines 179--187). The signs $(-1)^{s(\boldsymbol x)}$ of the hopping terms come
+from this background.
+
+\section{Smaller points}
+
+\begin{itemize}
+  \item The projectors $\Pi_0$ in the next to last line of the display of $H_H$
+    (line 237) are $\Pi_{-1}$, as defined in line 207.
+  \item The source drops additive constants without comment. With the constants
+    of $H_{KS}$ in line 137 included, the fermionic Hamiltonian is the spin
+    Hamiltonian plus
+    \[
+      \kappa=4\lambda_EMN+2\lambda_BMN-\tfrac12\,mMN,
+    \]
+    where $m$ is the mass. The last term is the mass of the $MN/2$ odd sites:
+    $(-1)^{s}m\,a^\dagger a$ is $m\,\Pi_{-1}$ on an even site and
+    $m\,\Pi_{-1}-m$ on an odd one.
+  \item The product of the Gauss operators over all sites is the identity, so
+    every state of the links satisfies the global constraint, and the
+    equivalence holds on the whole gauge-invariant subspace, of dimension
+    $2^{2MN}$.
+\end{itemize}
+
+\section{Formalization}
+
+\begin{itemize}
+  \item \path{LGT.Z2Fermion.xi_mul_plaquette}: the identity for $\xi_p$.
+  \item \path{LGT.Z2Fermion.spinHamiltonian}: the spin Hamiltonian with
+    $+2\lambda_B$.
+  \item \path{LGT.Z2Fermion.exists_spin_equivalence}: for all even $M,N$, all
+    couplings and all orders of the fermions, a linear map from the qubits onto
+    the gauge-invariant states that preserves inner products and carries the
+    spin Hamiltonian plus $\kappa$ to the fermionic Hamiltonian.
+\end{itemize}
+The comparison of the spectra is numerical and is not formalized.
+
+\end{document}

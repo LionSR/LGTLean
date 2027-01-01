@@ -45,7 +45,7 @@ coupling and the proof are the library's own. Nothing is said about weaker coupl
 
 ## Main definitions
 
-* `LGT.CompactQED.strongGap` — the lower bound `g²/2 - 2 e n/g²` of the gap.
+* `LGT.CompactQED.volumeGap` — the lower bound `g²/2 - 2 e n/g²` of the gap.
 * `LGT.CompactQED.IsLocallyGapped` — the gap in terms of commutators.
 
 ## Main results
@@ -72,7 +72,7 @@ variable {V E P : Type*} {Λ : Lattice V E} {plaq : P → Σ x : V, Λ.Path x x}
 
 /-- **The lower bound of the gap** at strong coupling, `g²/2 - 2 e n/g²`, for a lattice with every
 link in at most `n` plaquettes. -/
-def strongGap (g : ℝ) (n : ℕ) : ℝ := g ^ 2 / 2 - 2 * Real.exp 1 * n / g ^ 2
+def volumeGap (g : ℝ) (n : ℕ) : ℝ := g ^ 2 / 2 - 2 * Real.exp 1 * n / g ^ 2
 
 theorem ne_zero_of_strong (hg : 4 * (q + 2) * Real.exp 1 * n < g ^ 4) : g ≠ 0 := by
   rintro rfl
@@ -80,12 +80,12 @@ theorem ne_zero_of_strong (hg : 4 * (q + 2) * Real.exp 1 * n < g ^ 4) : g ≠ 0 
   norm_num at hg
   linarith
 
-theorem strongGap_pos (hg : 4 * (q + 2) * Real.exp 1 * n < g ^ 4) : 0 < strongGap g n := by
+theorem volumeGap_pos (hg : 4 * (q + 2) * Real.exp 1 * n < g ^ 4) : 0 < volumeGap g n := by
   have hg0 := ne_zero_of_strong hg
   have h0 : 0 < g ^ 2 := by positivity
   have h1 : 0 ≤ (q : ℝ) * Real.exp 1 * n := by positivity
   have h2 : 0 ≤ Real.exp 1 * n := by positivity
-  rw [strongGap, sub_pos, div_lt_div_iff₀ h0 two_pos]
+  rw [volumeGap, sub_pos, div_lt_div_iff₀ h0 two_pos]
   nlinarith
 
 /-! ### The gap of finite volumes -/
@@ -109,10 +109,10 @@ theorem isGappedGroundState [DecidableEq V] [DecidableEq E] :
     IsGappedGroundState (hopDataFinsupp Λ plaq g).diag
       ((plaquetteInteraction Λ plaq g).hamiltonianOn F) ψ
         ((hopData (volumeLattice Λ plaq F) (volumePlaq plaq F) g).groundEnergy Set.univ)
-          (strongGap g n) := by
+          (volumeGap g n) := by
   have hg0 := ne_zero_of_strong hg
   have hg2 : 0 < g ^ 2 := by positivity
-  have hpos := strongGap_pos hg
+  have hpos := volumeGap_pos hg
   have hk : ∀ p, (univ.filter fun e ↦ ((plaq (p : F)).2.finsuppFlow e : ℤ) ≠ 0 :
       Finset (volumeLinks plaq F)).card ≤ q := fun p ↦ by
     refine le_trans ?_ ((plaq p).2.card_support_finsuppFlow_le.trans (hq p))
@@ -125,8 +125,8 @@ theorem isGappedGroundState [DecidableEq V] [DecidableEq E] :
       (by positivity) (by positivity) hq0 hk (fun e ↦ by
         simpa only [flow_volumePlaq] using card_filter_volumePlaq_le hn F e)
       (strong_of_lt hg2 (hg.trans_eq (by ring)))
-  rw [show g ^ 2 / 2 - 4 * Real.exp 1 * n * ((g ^ 2)⁻¹ / 2) = strongGap g n by
-    rw [strongGap]; field_simp; ring] at hΩ
+  rw [show g ^ 2 / 2 - 4 * Real.exp 1 * n * ((g ^ 2)⁻¹ / 2) = volumeGap g n by
+    rw [volumeGap]; field_simp; ring] at hΩ
   obtain ⟨ψ₀, rfl, h1, h2⟩ := hψ.exists_eq_extendZero hg0
   have h3 := hΩ.isGappedGroundState.eq_smul hpos (u := ψ₀) fun x ↦ by rw [← act_eq, h2]
   have h4 : ‖inner ℂ Ω ψ₀‖ = 1 := by
@@ -135,7 +135,7 @@ theorem isGappedGroundState [DecidableEq V] [DecidableEq E] :
     exact h5.symm
   have h5 : (hopData (volumeLattice Λ plaq F) (volumePlaq plaq F) g).IsGappedGroundState ψ₀
       ((hopData (volumeLattice Λ plaq F) (volumePlaq plaq F) g).groundEnergy Set.univ)
-        (strongGap g n) :=
+        (volumeGap g n) :=
     ⟨h1, h2, fun y hy ↦ hΩ.gap y (by
       have h6 : conj (inner ℂ Ω ψ₀) ≠ 0 :=
         (map_ne_zero _).2 (norm_ne_zero_iff.1 (h4 ▸ one_ne_zero))
@@ -149,7 +149,7 @@ theorem isGappedGroundState [DecidableEq V] [DecidableEq E] :
   have h6 : (1 : ℝ) ≤ (z : ℝ) ^ 2 := by
     exact_mod_cast Int.one_le_abs (pow_ne_zero 2 hz) |>.trans_eq (abs_of_nonneg (sq_nonneg z))
   have h7 : 0 ≤ 2 * Real.exp 1 * n / g ^ 2 := by positivity
-  rw [strongGap]
+  rw [volumeGap]
   nlinarith
 
 /-- **The ground state of a finite volume is unique** up to a phase at strong coupling, among all
@@ -157,7 +157,7 @@ states on the infinite lattice. -/
 theorem eq_smul {φ : ℓ²(E →₀ ℤ, ℂ)} (hφ : IsVolumeGroundState plaq g F φ) :
     φ = inner ℂ ψ φ • ψ := by
   classical
-  exact (hψ.isGappedGroundState hn hq hq0 hg).eq_smul (strongGap_pos hg)
+  exact (hψ.isGappedGroundState hn hq hq0 hg).eq_smul (volumeGap_pos hg)
     (hφ.isGappedGroundState hn hq hq0 hg).eigen
 
 /-- At strong coupling the ground state of a finite volume obeys Gauss' law without static
@@ -172,7 +172,7 @@ theorem isNeutral : IsNeutral Λ ψ := by
 /-- The gap of a finite volume, with some value of the energy. -/
 theorem exists_isGappedGroundState : ∃ E₀ : ℝ,
     IsGappedGroundState (hopDataFinsupp Λ plaq g).diag
-      ((plaquetteInteraction Λ plaq g).hamiltonianOn F) ψ E₀ (strongGap g n) := by
+      ((plaquetteInteraction Λ plaq g).hamiltonianOn F) ψ E₀ (volumeGap g n) := by
   classical
   exact ⟨_, hψ.isGappedGroundState hn hq hq0 hg⟩
 
@@ -199,7 +199,7 @@ variable (g) in
 /-- The electric energy of the links in `Y` between the fluxes `|l_e| ≤ M`, the first part of
 `LGT.CompactQED.localHamiltonian`, as a local observable. -/
 def localElectricEnergy (Y : Finset E) (M : ℕ) : observables E :=
-  ⟨mulOp (boxEnergy g Y M) _ (abs_boxEnergy_le g Y M), mem_quasiLocal_of_mem_region (Y := Y) _
+  ⟨mulOp (boxEnergy g Y M) _ (abs_boxEnergy_le g Y M), mem_starQuasiLocal_of_mem_region (Y := Y) _
     (mulOp_mem_linkRegion _ fun _ _ h ↦ boxEnergy_congr g M h)⟩
 
 section Limit
@@ -218,8 +218,8 @@ include hF hlim hψ hq0 hg
 lattice has the gap `g²/2 - 2 e n/g²` for the dynamics of the local observables in infinite volume,
 in the sense of `ManyBody.HasGap`. The fluxes are not truncated and static charges are allowed. -/
 theorem hasGap_of_tendsto [Countable E] [l.IsCountablyGenerated] :
-    HasGap (fun t A ↦ dynamics g hn hq t A) ω (strongGap g n) :=
-  LGT.hasGap_of_tendsto _ (strongGap_pos hg).le hF
+    HasGap (fun t A ↦ dynamics g hn hq t A) ω (volumeGap g n) :=
+  LGT.hasGap_of_tendsto _ (volumeGap_pos hg).le hF
     (fun i ↦ (hψ i).exists_isGappedGroundState hn hq hq0 hg) hlim _ _
 
 include hn hq in
@@ -227,7 +227,7 @@ include hn hq in
 `g⁴ > 4 (q + 2) e n`. Every limit `ω` of ground states of finite sets of plaquettes that exhaust the
 lattice satisfies `ω(A* [h, A]) ≥ (g²/2 - 2 e n/g²) (ω(A* A) - |ω(A)|²)` for the local operators `A`
 that act, up to a multiple of the identity, between bounded fluxes. -/
-theorem isLocallyGapped_of_tendsto : IsLocallyGapped Λ plaq g (strongGap g n) ω := by
+theorem isLocallyGapped_of_tendsto : IsLocallyGapped Λ plaq g (volumeGap g n) ω := by
   classical
   intro Y M T hT A z hA hP
   exact mul_variance_le_of_tendsto_of_local (B := localElectricEnergy g Y M)
@@ -267,8 +267,8 @@ theorem exists_hasGap [Countable E] [Countable P]
     (hflow : ∀ p e, |(plaq p).2.finsuppFlow e| ≤ 1) (hn0 : 0 < n) (hq0 : 0 < q)
     (hg : 4 * (q + 2) * Real.exp 1 * n < g ^ 4) :
     ∃ ω : observables E →L[ℂ] ℂ, IsGroundState (fun t A ↦ dynamics g hn hq t A) ω ∧
-      HasGap (fun t A ↦ dynamics g hn hq t A) ω (strongGap g n) ∧
-        IsLocallyGapped Λ plaq g (strongGap g n) ω ∧ ObeysGaussLaw Λ ω ∧ HasSmallFluxes g n ω := by
+      HasGap (fun t A ↦ dynamics g hn hq t A) ω (volumeGap g n) ∧
+        IsLocallyGapped Λ plaq g (volumeGap g n) ω ∧ ObeysGaussLaw Λ ω ∧ HasSmallFluxes g n ω := by
   have hg0 := ne_zero_of_strong hg
   obtain ⟨F, ψ, ω, hF, hψ, hG, hlim, hω⟩ :=
     exists_seq_tendsto_isGroundState (Λ := Λ) (plaq := plaq) hn hq hg0 hflow hn0
@@ -278,12 +278,12 @@ theorem exists_hasGap [Countable E] [Countable P]
 
 /-- **Compact QED on `ℤ^d` at strong coupling has a ground state with a gap in infinite volume**,
 for `d ≥ 2` and `g⁴ > 48 e (d - 1)`: the gap is at least `g²/2 - 4 e (d - 1)/g²`, the value of
-`LGT.CompactQED.strongGap` for `n = 2 (d - 1)`. -/
+`LGT.CompactQED.volumeGap` for `n = 2 (d - 1)`. -/
 theorem exists_hasGap_hypercubic {d : ℕ} (hd : 2 ≤ d) (hg : 48 * Real.exp 1 * (d - 1) < g ^ 4) :
     ∃ ω : observables ((Fin d → ZMod 0) × Fin d) →L[ℂ] ℂ,
       IsGroundState (fun t A ↦ hypercubicDynamics g d t A) ω ∧
-        HasGap (fun t A ↦ hypercubicDynamics g d t A) ω (strongGap g (2 * (d - 1))) ∧
-          IsLocallyGapped (hypercubicTorus 0 d) hypercubicSquare g (strongGap g (2 * (d - 1))) ω ∧
+        HasGap (fun t A ↦ hypercubicDynamics g d t A) ω (volumeGap g (2 * (d - 1))) ∧
+          IsLocallyGapped (hypercubicTorus 0 d) hypercubicSquare g (volumeGap g (2 * (d - 1))) ω ∧
             ObeysGaussLaw (hypercubicTorus 0 d) ω ∧ HasSmallFluxes g (2 * (d - 1)) ω := by
   have : Countable (ZMod 0) := inferInstanceAs (Countable ℤ)
   refine exists_hasGap _ _ abs_finsuppFlow_hypercubicSquare_le (by omega) (by norm_num)

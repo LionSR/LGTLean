@@ -102,7 +102,7 @@ theorem hopping_tensorBasis {x y : V} (hxy : x ≠ y) (p : Λ.Path x y) (occ : V
     (l : E → F) :
     (system χ u hc Λ s).hopping p (tensorBasis 𝕜 occ l) =
       hopAmp 𝕜 x y occ • tensorBasis 𝕜 (hopCfg x y occ) (fun e ↦ l e + p.flow e • u) := by
-  rw [hopping_eq, Module.End.mul_apply, Module.End.mul_apply, annihilate_tensorBasis, map_smul,
+  rw [hopping_eq, mul_apply_eq_comp, mul_apply_eq_comp, annihilate_tensorBasis, map_smul,
     wilsonLine_tensorBasis, map_smul, create_tensorBasis, smul_smul, Function.update_of_ne hxy,
     hopAmp, mul_comm]
   rfl
@@ -184,7 +184,7 @@ theorem mem_span_closureDiagSet_of_transfer [AddCommGroup F] [Finite V] [Finite 
   have hTeq : T = ∑ t ∈ I ×ˢ U, W t * D t := by
     refine b.ext fun p ↦ ?_
     rw [LinearMap.sum_apply]
-    simp only [Module.End.mul_apply, hD, d, Finset.sum_smul, map_sum, map_smul]
+    simp only [mul_apply_eq_comp, hD, d, Finset.sum_smul, map_sum, map_smul]
     have hfib : ∀ t ∈ I ×ˢ U, (∑ q ∈ (b.repr (T (b p))).support with τ p q = t,
         (ε t p.1 q.1 p.2 * b.repr (T (b p)) q) • W t (b p)) =
           ∑ q ∈ (b.repr (T (b p))).support with τ p q = t, b.repr (T (b p)) q • b q := by
@@ -270,7 +270,7 @@ theorem exists_mem_closure_apply_tensorBasis [Finite V] (u : E → ℤ) (a : V �
       rw [← ha v, Lattice.divergence_zero] at hv
       revert hv
       cases occ v <;> cases occ' v <;> simp
-    rw [this, add_zero, Module.End.one_apply]
+    rw [this, add_zero, one_apply_eq_self]
   · intro u x p hp hF ih a ha
     obtain ⟨W, hW, hWs⟩ := ih a fun v ↦ by
       rw [Lattice.divergence_sub, p.divergence_flow, ha v]
@@ -278,7 +278,7 @@ theorem exists_mem_closure_apply_tensorBasis [Finite V] (u : E → ℤ) (a : V �
     refine ⟨W * (system (integerPairing c) 1 (integerPairing_one c) Λ s).wilsonLoop p,
       Submonoid.mul_mem _ hW (Submonoid.subset_closure (Or.inl ⟨x, p, rfl⟩)),
       fun occ occ' l h ↦ ?_⟩
-    rw [Module.End.mul_apply, wilsonLoop_tensorBasis]
+    rw [mul_apply_eq_comp, wilsonLoop_tensorBasis]
     have hl : (fun e ↦ l e + p.flow e • (1 : ℤ)) = l + p.flow := by
       funext e
       simp
@@ -304,7 +304,7 @@ theorem exists_mem_closure_apply_tensorBasis [Finite V] (u : E → ℤ) (a : V �
     have hoy : occ y = true ∧ occ' y = false ∧ a y = -1 := by
       revert hy'
       cases occ y <;> cases occ' y <;> simp <;> omega
-    rw [Module.End.mul_apply, hopping_tensorBasis _ _ _ _ _ hxy]
+    rw [mul_apply_eq_comp, hopping_tensorBasis _ _ _ _ _ hxy]
     have hamp : hopAmp 𝕜 x y occ = 1 := by
       simp [hopAmp, hox.1, hoy.1]
     have hl : (fun e ↦ l e + p.flow e • (1 : ℤ)) = l + p.flow := by
@@ -334,7 +334,7 @@ theorem commute_gaussOp_of_apply_tensorBasis [Finite V] {H : Module.End 𝕜 (St
       gaussCharge Λ s p.2 v - if p.1 v then 1 else 0) :
     Commute H (gaussOp c Λ s v) := by
   refine (tensorBasisBasis 𝕜 (fun _ : V ↦ Bool) (fun _ : E ↦ ℤ)).ext fun p ↦ ?_
-  simp only [tensorBasisBasis_apply, Module.End.mul_apply, gaussOp_tensorBasis, map_smul, hH,
+  simp only [tensorBasisBasis_apply, mul_apply_eq_comp, gaussOp_tensorBasis, map_smul, hH,
     smul_smul]
   by_cases h : κ p = 0
   · simp [h]
@@ -399,7 +399,7 @@ theorem divergence_sub_of_commute [Finite V] [IsDomain 𝕜] [CharZero 𝕜]
   have h1 := b.repr_apply_eq_mul_of_apply_eq_smul _ ev hG (T (tensorBasis 𝕜 p.1 p.2)) q
   have h2 : gaussOp c Λ s v (T (tensorBasis 𝕜 p.1 p.2)) =
       ev p • T (tensorBasis 𝕜 p.1 p.2) := by
-    rw [← Module.End.mul_apply, ← (hT v).eq, Module.End.mul_apply, ← tensorBasisBasis_apply, hG,
+    rw [← mul_apply_eq_comp, ← (hT v).eq, mul_apply_eq_comp, ← tensorBasisBasis_apply, hG,
       map_smul]
   rw [h2, map_smul, Finsupp.smul_apply, smul_eq_mul] at h1
   have h3 : (ev p - ev q) * b.repr (T (tensorBasis 𝕜 p.1 p.2)) q = 0 := by

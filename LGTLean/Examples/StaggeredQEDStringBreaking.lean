@@ -66,6 +66,7 @@ namespace LGT
 namespace StaggeredQED
 
 open FluxMatter FluxTail
+open Lattice (pairCharge pairCharge_apply)
 
 variable {L d : ℕ} [LinearOrder (Fin d → Fin L)] {g M v ε : ℝ} {t : HypercubicOpenLink L d → ℂ}
 
@@ -74,7 +75,7 @@ variable (g M t) in
 addition to the staggered ones, minus the least energy without them. -/
 def staticPotential (x y : Fin d → Fin L) : ℝ :=
   (hopData (hypercubicOpen L d) hypercubicOpenSquare g (mass M) t).groundEnergy
-      {c | staticCharge (hypercubicOpen L d) c = occNum vacuum + pairCharge x y} -
+      {c | staticCharge (hypercubicOpen L d) c = occNum vacuum + pairCharge x y 1} -
     (hopData (hypercubicOpen L d) hypercubicOpenSquare g (mass M) t).groundEnergy
       (vacuumSector (hypercubicOpen L d) vacuum)
 
@@ -94,7 +95,7 @@ omit [LinearOrder (Fin d → Fin L)] in
 /-- A flux along a shortest path. -/
 private theorem exists_flux (x y : Fin d → Fin L) :
     ∃ l : HypercubicOpenLink L d → ℤ,
-      (∀ w, (hypercubicOpen L d).divergence l w = pairCharge x y w) ∧
+      (∀ w, (hypercubicOpen L d).divergence l w = pairCharge x y 1 w) ∧
         ∑ e, (l e : ℝ) ^ 2 = sumDist x y := by
   obtain ⟨l, h1, h2, h3, -⟩ := exists_flux_sumDist x y
   refine ⟨l, fun w ↦ ?_, ?_⟩
@@ -108,10 +109,10 @@ omit [LinearOrder (Fin d → Fin L)] in
 /-- A vertex with given occupation in the vacuum next to a vertex. -/
 private theorem exists_flux_le_one (hd : 0 < d) (hL : 2 ≤ L) (x : Fin d → Fin L) (a : Bool) :
     ∃ x' : Fin d → Fin L, vacuum x' = a ∧ ∃ l : HypercubicOpenLink L d → ℤ,
-      (∀ w, (hypercubicOpen L d).divergence l w = pairCharge x x' w) ∧
+      (∀ w, (hypercubicOpen L d).divergence l w = pairCharge x x' 1 w) ∧
         ∑ e, (l e : ℝ) ^ 2 ≤ 1 := by
   by_cases ha : vacuum x = a
-  · exact ⟨x, ha, 0, fun w ↦ by simp [pairCharge], by simp⟩
+  · exact ⟨x, ha, 0, fun w ↦ by simp [Lattice.pairCharge], by simp⟩
   obtain ⟨y, hy⟩ : ∃ y, x ≠ y := by
     have h1 : ∃ b : Fin L, x ⟨0, hd⟩ ≠ b := by
       by_cases h2 : (x ⟨0, hd⟩ : ℕ) = 0
@@ -204,7 +205,7 @@ theorem staticPotential_le_broken (hd : 0 < d) (hg : g ≠ 0) (hM : 0 ≤ M) (hv
     (hsmall : 192 * (d * (4 * d ^ 2 - 1)) * v ≤ g ^ 2)
     (hε : ε = 96 * (d * (2 * d - 1)) * v / g ^ 2) {x y x' y' : Fin d → Fin L}
     (hx' : vacuum x' = false) (hy' : vacuum y' = true) {l : HypercubicOpenLink L d → ℤ}
-    (hl : ∀ w, (hypercubicOpen L d).divergence l w = pairCharge x y w - pairCharge x' y' w) :
+    (hl : ∀ w, (hypercubicOpen L d).divergence l w = pairCharge x y 1 w - pairCharge x' y' 1 w) :
     staticPotential g M t x y ≤
       2 * M + g ^ 2 / 2 * (1 + 4 / 3 * ε ^ 2) * ∑ e, (l e : ℝ) ^ 2 + 8 * d * ε * v := by
   have hd1 : (1 : ℝ) ≤ d := by exact_mod_cast hd

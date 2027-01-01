@@ -122,7 +122,7 @@ theorem isGapped_kronecker_add_penalty {M : Matrix n n ℂ} (hM : M.IsHermitian)
         (Complex.zero_le_real.2 hΔ.le)))
     ext ⟨i, b⟩ ⟨j, b'⟩
     simp only [Matrix.sub_apply, Matrix.add_apply, Matrix.smul_apply, kronecker_apply,
-      vecMulVec_apply, Pi.star_apply, withSpectator_apply, diagonal_apply, one_apply,
+      vecMulVec_apply, Pi.star_apply, withSpectator_apply, diagonal_apply, Matrix.one_apply,
       Prod.mk.injEq, smul_eq_mul]
     by_cases hb : b = b'
     · subst hb

@@ -3,7 +3,8 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
-import LGTLean.Reduction.Digital.Sequence
+import LGTLean.Gauge.Lattices.OpenRectanglePlaquettes
+import LGTLean.Reduction.Digital.SquareSplittings
 
 /-!
 # The unphysical phases of the gauge–matter steps
@@ -23,15 +24,19 @@ the phases `V_{W'}(θ) = e^{-iθ N_k}`, `N_k` the number of fermions at the vert
   (`LGT.Digital.phase_product`).
 * **The middle phase is global.** On a state of `N` fermions, when the hopping conserves `N`, the
   phase in the middle is the global phase `e^{-i(2θ+2θ') N}` (`LGT.Digital.phase_product_mul`).
-* **The twists are a flat `U(1)` potential.** On the `L × L` torus the twists of the links have
-  trivial lattice curl (`LGT.Digital.phaseFactor_curl`). When a gauge transformation `V` of the
-  fermions removes them (`LGT.Digital.IsPhaseGauge`), the four steps are the four untwisted steps
-  conjugated by `V` (`LGT.Digital.phase_product_mul_eq_conj`), so the circuit is equivalent to
-  `W_{oh} W_{ov} W_{eh} W_{ev}` up to a global phase and a fixed change of basis. For
-  `V = Π_x u_x^{n_x}` the condition is `ζ_k = u_x / u_y` on every link from `x` to `y` of the set
-  `k`; on the torus nonzero numbers `u_x` with this property exist exactly when the holonomies
-  `e^{iLθ}` and `e^{iLθ'}` of the potential around the two cycles are trivial
-  (`LGT.Digital.exists_phaseGauge_iff`).
+* **The twists are a flat `U(1)` potential.** The twists of the links have trivial lattice curl
+  around every square plaquette (`LGT.Digital.LinkSplitting.phaseFactor_curl`). When a gauge
+  transformation `V` of the fermions removes them (`LGT.Digital.IsPhaseGauge`), the four steps are
+  the four untwisted steps conjugated by `V` (`LGT.Digital.phase_product_mul_eq_conj`), so the
+  circuit is equivalent to `W_{oh} W_{ov} W_{eh} W_{ev}` up to a global phase and a fixed change of
+  basis. For `V = Π_x u_x^{n_x}` the condition is `ζ_k = u_x / u_y` on every link from `x` to `y`
+  of the set `k` (`LGT.Digital.LinkSplitting.IsPhasePotential`).
+* **When they can be gauged away.** On any lattice such numbers `u_x` exist exactly when the twists
+  multiply to `1` around every closed path
+  (`LGT.Digital.LinkSplitting.exists_isPhasePotential_iff`). On the open lattice this holds for
+  all angles (`LGT.Digital.isPhasePotential_rectangle`), which is the statement of the source; on
+  the `L × L` torus it holds exactly when the holonomies `e^{iLθ}` and `e^{iLθ'}` around the two
+  cycles are trivial (`LGT.Digital.exists_isPhasePotential_torus_iff`).
 
 The abstract statements are about elements of a complete normed algebra; the hops `F_k`, `B_k` and
 the numbers `N_e`, `N_o` of fermions at the even and odd vertices enter only through the ladder
@@ -45,10 +50,8 @@ appendix B, `App:B` (lines 1758–1819).
 **Local fix (twisted phases):** the source gives the twists `e^{i(2θ+2θ')}` on `eh`, `e^{-iθ}` on
 `oh` and `e^{-i(2θ+2θ')}` on `ov`; moving the phases through the steps gives `e^{i(2θ+θ')}`,
 `e^{-iθ'}` and `e^{-i(θ+2θ')}`. The two agree only for `θ = θ' = 0`, and both have trivial lattice
-curl. **Scope restriction (torus):** on the `L × L` torus a flat potential is a gauge
-transformation only when its holonomies around the two cycles are trivial, here
-`e^{iLθ} = e^{iLθ'} = 1`; the source does not specify the boundary, and on an open lattice a flat
-potential is always a gauge transformation. Documented in
+curl. The source does not name the boundary at this place; the lattice it counts (line 1490) is
+open, and there its conclusion holds without a condition. Documented in
 `docs/paper-gaps/zfrc16_stator_plaquette.tex`.
 
 ## Main definitions
@@ -57,17 +60,21 @@ potential is always a gauge transformation. Documented in
 * `LGT.Digital.phaseFactor` — the twists of the four link sets.
 * `LGT.Digital.IsChargedHopping` — the relations `N F = F (N + 1)`, `N B = B (N - 1)`.
 * `LGT.Digital.IsPhaseGauge` — a gauge transformation removing the twists.
-* `LGT.Digital.phaseGauge` — the numbers `u_x` removing the twists on the torus.
+* `LGT.Digital.LinkSplitting.IsPhasePotential` — numbers `u_x` removing the twists of the links.
+* `LGT.Digital.LinkSplitting.phaseGauge` — `u_x = ζ^{-x₁} ζ'^{x₂} c_x`, `c_x` depending on the
+  parity.
 
 ## Main results
 
 * `LGT.Digital.phase_product` — `W'_{oh} W'_{ov} W'_{eh} W'_{ev}`, appendix B.
 * `LGT.Digital.phase_product_mul` — the phase in the middle is global.
 * `LGT.Digital.phase_product_mul_eq_conj` — the phases have no physical effect.
-* `LGT.Digital.phaseFactor_curl` — the lattice curl `β` of the twists vanishes.
-* `LGT.Digital.phaseFactor_linkPart_eq_div` — `u_x` removes the twists when `ζ^L = ζ'^L = 1`.
-* `LGT.Digital.exists_phaseGauge_iff` — on the torus the twists are a gauge transformation exactly
-  when `ζ^L = ζ'^L = 1`.
+* `LGT.Digital.LinkSplitting.phaseFactor_curl` — the lattice curl `β` of the twists vanishes.
+* `LGT.Digital.LinkSplitting.exists_isPhasePotential_iff` — the twists are a gauge transformation
+  exactly when they multiply to `1` around every closed path.
+* `LGT.Digital.isPhasePotential_rectangle` — on the open lattice they always are.
+* `LGT.Digital.isPhasePotential_torus`, `LGT.Digital.exists_isPhasePotential_torus_iff` — on the
+  torus they are exactly when `ζ^L = ζ'^L = 1`.
 -/
 
 open NormedSpace
@@ -352,68 +359,133 @@ theorem phase_product_mul_eq_conj (h : IsChargedHopping Ne No F B)
 
 end Abstract
 
+/-! ### The twists on a lattice -/
+
+section Lattice
+
+open DigitalPart
+
+variable {ζ ζ' : ℂ}
+
+/-- The twists are nonzero. -/
+theorem phaseFactor_ne_zero (hζ : ζ ≠ 0) (hζ' : ζ' ≠ 0) (k : DigitalPart) :
+    phaseFactor ζ ζ' k ≠ 0 := by
+  cases k <;> simp [phaseFactor, hζ, hζ']
+
+namespace LinkSplitting
+
+variable {V E : Type*} {Λ : Lattice V E} (Γ : LinkSplitting Λ)
+
+theorem phaseFactor_linkPart_horizontal {e : E} (he : Γ.vertical e = false) :
+    phaseFactor ζ ζ' (Γ.linkPart e) =
+      if Γ.parity (Λ.src e) = 0 then ζ ^ 2 * ζ' else ζ'⁻¹ := by
+  simp only [linkPart, he, Bool.false_eq_true, ↓reduceIte]
+  split_ifs <;> rfl
+
+theorem phaseFactor_linkPart_vertical {e : E} (he : Γ.vertical e = true) :
+    phaseFactor ζ ζ' (Γ.linkPart e) =
+      if Γ.parity (Λ.src e) = 0 then ζ else (ζ * ζ' ^ 2)⁻¹ := by
+  simp only [linkPart, he, ↓reduceIte]
+  split_ifs <;> rfl
+
+/-- **The twists have no curl**: around every square plaquette, with the lower and upper links
+`e₁`, `e₃` horizontal and the right and left links `e₂`, `e₄` vertical, the product of the twists
+of the links traversed forward equals that of the links traversed backward, so that the twists
+are a flat `U(1)` potential: the lattice curl `β` of the source vanishes. Source:
+arXiv:1607.08121, lines 1812–1819, and the caption of `figphase`, line 1756. -/
+theorem phaseFactor_curl (hζ : ζ ≠ 0) (hζ' : ζ' ≠ 0) {e₁ e₂ e₃ e₄ : E}
+    (h₁ : Γ.vertical e₁ = false) (h₂ : Γ.vertical e₂ = true) (h₃ : Γ.vertical e₃ = false)
+    (h₄ : Γ.vertical e₄ = true) (h12 : Λ.src e₂ = Λ.dst e₁) (h14 : Λ.src e₄ = Λ.src e₁)
+    (h43 : Λ.src e₃ = Λ.dst e₄) :
+    phaseFactor ζ ζ' (Γ.linkPart e₁) * phaseFactor ζ ζ' (Γ.linkPart e₂) =
+      phaseFactor ζ ζ' (Γ.linkPart e₃) * phaseFactor ζ ζ' (Γ.linkPart e₄) := by
+  rw [Γ.phaseFactor_linkPart_horizontal h₁, Γ.phaseFactor_linkPart_vertical h₂,
+    Γ.phaseFactor_linkPart_horizontal h₃, Γ.phaseFactor_linkPart_vertical h₄, h12, h43,
+    Γ.parity_dst, Γ.parity_dst, h14]
+  rcases Γ.parity_eq_zero_or_eq_one (Λ.src e₁) with h | h <;>
+  · simp only [h, show (1 : ZMod 2) + 1 = 0 by decide, show (1 : ZMod 2) ≠ 0 by decide,
+      zero_add, ite_true, ite_false]
+    field_simp
+
+/-- **Numbers `u_x` that remove the twists**: they are nonzero, and the twist of every link from
+`x` to `y` is `u_x / u_y`, so that the gauge transformation `Π_x u_x^{n_x}` of the fermions gauges
+the twists away. Source: arXiv:1607.08121, lines 1812–1819. -/
+structure IsPhasePotential (ζ ζ' : ℂ) (u : V → ℂ) : Prop where
+  /-- The numbers are nonzero. -/
+  ne_zero : ∀ x, u x ≠ 0
+  /-- The twist of a link is the quotient of the numbers at its ends. -/
+  phaseFactor_eq : ∀ e, phaseFactor ζ ζ' (Γ.linkPart e) = u (Λ.src e) / u (Λ.dst e)
+
+/-- **The twists can be gauged away exactly when their holonomy around every closed path is
+trivial**, on every lattice. A plaquette imposes no condition
+(`LGT.Digital.LinkSplitting.phaseFactor_curl`): on a lattice whose closed paths are generated by the
+plaquettes the phases of the source "can be gauged away" as stated. Source: arXiv:1607.08121,
+lines 1812–1819. -/
+theorem exists_isPhasePotential_iff (hζ : ζ ≠ 0) (hζ' : ζ' ≠ 0) :
+    (∃ u, Γ.IsPhasePotential ζ ζ' u) ↔ ∀ (x : V) (p : Λ.Path x x), p.holonomy
+      (fun e ↦ Units.mk0 (phaseFactor ζ ζ' (Γ.linkPart e)) (phaseFactor_ne_zero hζ hζ' _)) = 1 := by
+  rw [← Lattice.Path.exists_potential_iff_forall_holonomy_eq_one]
+  constructor
+  · rintro ⟨u, hu, he⟩
+    refine ⟨fun x ↦ (Units.mk0 (u x) (hu x))⁻¹, fun e ↦ ?_⟩
+    ext
+    simp only [Units.val_mul, Units.val_inv_eq_inv_val, Units.val_mk0, he e]
+    field_simp [hu (Λ.src e), hu (Λ.dst e)]
+  · rintro ⟨K, hK⟩
+    refine ⟨fun x ↦ ((K x)⁻¹ : ℂˣ), fun x ↦ Units.ne_zero _, fun e ↦ ?_⟩
+    have h := congrArg Units.val (hK e)
+    simp only [Units.val_mul, Units.val_mk0] at h
+    simp only [Units.val_inv_eq_inv_val, ← h]
+    field_simp
+
+/-- **The numbers `u_x = ζ^{-x₁} ζ'^{x₂} c_x`** for coordinates `x₁`, `x₂` of the vertices, with
+`c_x = 1` on even and `(ζ ζ')⁻¹` on odd vertices. -/
+def phaseGauge (x₁ x₂ : V → ℕ) (ζ ζ' : ℂ) (x : V) : ℂ :=
+  (ζ ^ x₁ x)⁻¹ * ζ' ^ x₂ x * if Γ.parity x = 0 then 1 else (ζ * ζ')⁻¹
+
+/-- **`u_x` removes the twists** when `ζ^{x₁}` is multiplied by `ζ` along every horizontal link and
+is constant along the vertical ones, and `ζ'^{x₂}` is multiplied by `ζ'` along every vertical link
+and is constant along the horizontal ones. Source: arXiv:1607.08121, lines 1812–1819. -/
+theorem isPhasePotential_phaseGauge {x₁ x₂ : V → ℕ} (hζ : ζ ≠ 0) (hζ' : ζ' ≠ 0)
+    (h₁ : ∀ e, ζ ^ x₁ (Λ.dst e) = ζ ^ x₁ (Λ.src e) * if Γ.vertical e then 1 else ζ)
+    (h₂ : ∀ e, ζ' ^ x₂ (Λ.dst e) = ζ' ^ x₂ (Λ.src e) * if Γ.vertical e then ζ' else 1) :
+    Γ.IsPhasePotential ζ ζ' (Γ.phaseGauge x₁ x₂ ζ ζ') where
+  ne_zero x := by
+    unfold phaseGauge
+    split_ifs <;> simp [hζ, hζ']
+  phaseFactor_eq e := by
+    simp only [phaseGauge, h₁, h₂, Γ.parity_dst]
+    cases he : Γ.vertical e
+    · rw [Γ.phaseFactor_linkPart_horizontal he]
+      rcases Γ.parity_eq_zero_or_eq_one (Λ.src e) with hp | hp <;>
+      · simp only [hp, show (1 : ZMod 2) + 1 = 0 by decide, show (1 : ZMod 2) ≠ 0 by decide,
+          zero_add, ite_true, ite_false, Bool.false_eq_true, mul_one]
+        field_simp
+    · rw [Γ.phaseFactor_linkPart_vertical he]
+      rcases Γ.parity_eq_zero_or_eq_one (Λ.src e) with hp | hp <;>
+      · simp only [hp, show (1 : ZMod 2) + 1 = 0 by decide, show (1 : ZMod 2) ≠ 0 by decide,
+          zero_add, ite_true, ite_false, mul_one]
+        field_simp
+
+end LinkSplitting
+
+/-- **On the open lattice the phases can always be gauged away**, for all angles, as the source
+states: `u_x = ζ^{-x₁} ζ'^{x₂} c_x` removes the twists. Source: arXiv:1607.08121, lines 1812–1819,
+with the open lattice of line 1490. -/
+theorem isPhasePotential_rectangle (m n : ℕ) (hζ : ζ ≠ 0) (hζ' : ζ' ≠ 0) :
+    (rectangleLinks m n).IsPhasePotential ζ ζ'
+      ((rectangleLinks m n).phaseGauge (fun x ↦ x.1) (fun x ↦ x.2) ζ ζ') :=
+  (rectangleLinks m n).isPhasePotential_phaseGauge hζ hζ'
+    (fun e ↦ by rcases e with e | e <;> simp [rectangleLinks, pow_succ])
+    (fun e ↦ by rcases e with e | e <;> simp [rectangleLinks, pow_succ])
+
+end Lattice
+
 /-! ### The twists on the torus -/
 
 section Torus
 
-open DigitalPart
-
 variable {L : ℕ} (hL : 2 ∣ L) {ζ ζ' : ℂ}
-
-theorem plaquetteParity_add_one_fst (a b : ZMod L) :
-    plaquetteParity hL (a + 1, b) = plaquetteParity hL (a, b) + 1 :=
-  plaquetteParity_dst hL ((a, b), false)
-
-theorem plaquetteParity_add_one_snd (a b : ZMod L) :
-    plaquetteParity hL (a, b + 1) = plaquetteParity hL (a, b) + 1 :=
-  plaquetteParity_dst hL ((a, b), true)
-
-/-- The links of the even sets start at even vertices. Source: arXiv:1607.08121, line 663. -/
-theorem plaquetteParity_eq_zero_of_linkPart {k : DigitalPart} (hk : k ∈ [evenHorizontal,
-    evenVertical]) {e : (ZMod L × ZMod L) × Bool} (h : linkPart hL e = k) :
-    plaquetteParity hL e.1 = 0 := by
-  by_contra hne
-  simp only [List.mem_cons, List.not_mem_nil, or_false] at hk
-  simp only [linkPart, hne, ↓reduceIte] at h
-  rcases hk with rfl | rfl <;> split_ifs at h
-
-/-- The links of the odd sets start at odd vertices. Source: arXiv:1607.08121, line 663. -/
-theorem plaquetteParity_eq_one_of_linkPart {k : DigitalPart} (hk : k ∈ [oddHorizontal,
-    oddVertical]) {e : (ZMod L × ZMod L) × Bool} (h : linkPart hL e = k) :
-    plaquetteParity hL e.1 = 1 := by
-  by_contra hne
-  have h0 := (plaquetteParity_eq_zero_or_eq_one hL e.1).resolve_right hne
-  simp only [List.mem_cons, List.not_mem_nil, or_false] at hk
-  simp only [linkPart, h0, ↓reduceIte] at h
-  rcases hk with rfl | rfl <;> split_ifs at h
-
-theorem phaseFactor_linkPart_horizontal (x : ZMod L × ZMod L) :
-    phaseFactor ζ ζ' (linkPart hL (x, false)) =
-      if plaquetteParity hL x = 0 then ζ ^ 2 * ζ' else ζ'⁻¹ := by
-  simp only [linkPart, Bool.false_eq_true, ↓reduceIte]
-  split_ifs <;> rfl
-
-theorem phaseFactor_linkPart_vertical (x : ZMod L × ZMod L) :
-    phaseFactor ζ ζ' (linkPart hL (x, true)) =
-      if plaquetteParity hL x = 0 then ζ else (ζ * ζ' ^ 2)⁻¹ := by
-  simp only [linkPart, ↓reduceIte]
-  split_ifs <;> rfl
-
-/-- **The twists have no curl**: around every plaquette of the torus the product of the twists of
-the links traversed forward equals that of the links traversed backward, so that the twists are a
-flat `U(1)` potential: the lattice curl `β` of the source vanishes. Source: arXiv:1607.08121,
-lines 1812–1819, and the caption of `figphase`, line 1756. -/
-theorem phaseFactor_curl (hζ : ζ ≠ 0) (hζ' : ζ' ≠ 0) (v : ZMod L × ZMod L) :
-    phaseFactor ζ ζ' (linkPart hL (v, false)) *
-        phaseFactor ζ ζ' (linkPart hL ((v.1 + 1, v.2), true)) =
-      phaseFactor ζ ζ' (linkPart hL ((v.1, v.2 + 1), false)) *
-        phaseFactor ζ ζ' (linkPart hL (v, true)) := by
-  simp only [phaseFactor_linkPart_horizontal, phaseFactor_linkPart_vertical,
-    plaquetteParity_add_one_fst, plaquetteParity_add_one_snd]
-  rcases plaquetteParity_eq_zero_or_eq_one hL v with h | h <;>
-  · simp only [h, show (1 : ZMod 2) + 1 = 0 by decide, show (1 : ZMod 2) ≠ 0 by decide,
-      zero_add, ite_true, ite_false]
-    field_simp
 
 include hL in
 private theorem pow_half_eq_one {f : ZMod L → ℂ} (hf : ∀ a, f a ≠ 0) {c : ℂ}
@@ -440,48 +512,22 @@ private theorem pow_val_add_one (hζ : ζ ^ L = 1) (a : ZMod L) :
   rw [ZMod.val_add, ← pow_eq_pow_mod _ hζ, pow_add, ZMod.val_one_eq_one_mod,
     ← pow_eq_pow_mod _ hζ, pow_one]
 
-/-- **The gauge transformation removing the twists** `u_x = ζ^{-x₁} ζ'^{x₂} c_x`, with
-`c_x = 1` on even and `(ζ ζ')⁻¹` on odd vertices; it is well defined on the torus when
-`ζ^L = ζ'^L = 1`. -/
-def phaseGauge (ζ ζ' : ℂ) (x : ZMod L × ZMod L) : ℂ :=
-  (ζ ^ x.1.val)⁻¹ * ζ' ^ x.2.val * if plaquetteParity hL x = 0 then 1 else (ζ * ζ')⁻¹
-
-omit [NeZero L] in
-/-- The numbers `u_x` are nonzero. Source: arXiv:1607.08121, lines 1812–1819. -/
-theorem phaseGauge_ne_zero (hζ : ζ ≠ 0) (hζ' : ζ' ≠ 0) (x : ZMod L × ZMod L) :
-    phaseGauge hL ζ ζ' x ≠ 0 := by
-  unfold phaseGauge
-  split_ifs <;> simp [hζ, hζ']
-
-/-- **`u_x` removes the twists**: when `ζ^L = ζ'^L = 1`, the twist of every link from `x` to `y`
-is `u_x / u_y`. Source: arXiv:1607.08121, lines 1812–1819. -/
-theorem phaseFactor_linkPart_eq_div (hζ : ζ ≠ 0) (hζ' : ζ' ≠ 0) (h : ζ ^ L = 1)
-    (h' : ζ' ^ L = 1) (e : (ZMod L × ZMod L) × Bool) :
-    phaseFactor ζ ζ' (linkPart hL e) =
-      phaseGauge hL ζ ζ' e.1 / phaseGauge hL ζ ζ' ((squareTorus L).dst e) := by
-  rcases e with ⟨⟨a, b⟩, _ | _⟩
-  · simp only [phaseFactor_linkPart_horizontal, phaseGauge,
-      plaquetteParity_add_one_fst, pow_val_add_one h]
-    rcases plaquetteParity_eq_zero_or_eq_one hL (a, b) with hp | hp <;>
-    · simp only [hp, show (1 : ZMod 2) + 1 = 0 by decide, show (1 : ZMod 2) ≠ 0 by decide,
-        zero_add, ite_true, ite_false]
-      field_simp
-  · simp only [phaseFactor_linkPart_vertical, phaseGauge,
-      plaquetteParity_add_one_snd, pow_val_add_one h']
-    rcases plaquetteParity_eq_zero_or_eq_one hL (a, b) with hp | hp <;>
-    · simp only [hp, show (1 : ZMod 2) + 1 = 0 by decide, show (1 : ZMod 2) ≠ 0 by decide,
-        zero_add, ite_true, ite_false]
-      field_simp
+/-- **On the torus `u_x` removes the twists when `ζ^L = ζ'^L = 1`**, the coordinates being the
+representatives in `0, …, L - 1`. Source: arXiv:1607.08121, lines 1812–1819. -/
+theorem isPhasePotential_torus (hζ : ζ ≠ 0) (hζ' : ζ' ≠ 0) (h : ζ ^ L = 1) (h' : ζ' ^ L = 1) :
+    (torusLinks hL).IsPhasePotential ζ ζ'
+      ((torusLinks hL).phaseGauge (fun x ↦ x.1.val) (fun x ↦ x.2.val) ζ ζ') :=
+  (torusLinks hL).isPhasePotential_phaseGauge hζ hζ'
+    (fun e ↦ by rcases e with ⟨e, _ | _⟩ <;> simp [torusLinks, pow_val_add_one h])
+    (fun e ↦ by rcases e with ⟨e, _ | _⟩ <;> simp [torusLinks, pow_val_add_one h'])
 
 /-- **On the torus the twists are a gauge transformation exactly when their holonomies are
 trivial**: there are nonzero numbers `u_x` with `ζ_k = u_x / u_y` for every link from `x` to `y`
 of the set `k` exactly when `ζ^L = ζ'^L = 1`. For `ζ = e^{iθ}`, `ζ' = e^{iθ'}` this is
 `e^{iLθ} = e^{iLθ'} = 1`. The source states that the potential "can be gauged away"
 (arXiv:1607.08121, lines 1812–1819); on the torus this holds only under this condition. -/
-theorem exists_phaseGauge_iff (hζ : ζ ≠ 0) (hζ' : ζ' ≠ 0) :
-    (∃ u : ZMod L × ZMod L → ℂ, (∀ x, u x ≠ 0) ∧
-      ∀ e, phaseFactor ζ ζ' (linkPart hL e) = u e.1 / u ((squareTorus L).dst e)) ↔
-      ζ ^ L = 1 ∧ ζ' ^ L = 1 := by
+theorem exists_isPhasePotential_torus_iff (hζ : ζ ≠ 0) (hζ' : ζ' ≠ 0) :
+    (∃ u, (torusLinks hL).IsPhasePotential ζ ζ' u) ↔ ζ ^ L = 1 ∧ ζ' ^ L = 1 := by
   have h2 : ∀ c : ℂ, c ^ L = (c ^ 2) ^ (L / 2) := fun c ↦ by
     rw [← pow_mul, Nat.mul_div_cancel' hL]
   constructor
@@ -489,8 +535,8 @@ theorem exists_phaseGauge_iff (hζ : ζ ≠ 0) (hζ' : ζ' ≠ 0) :
     have hh : ∀ x : ZMod L × ZMod L, u x = ζ ^ 2 * u (x.1 + 2, x.2) := fun x ↦ by
       have h1 := he (x, false)
       have h3 := he ((x.1 + 1, x.2), false)
-      simp only [phaseFactor_linkPart_horizontal, plaquetteParity_add_one_fst]
-        at h1 h3
+      rw [(torusLinks hL).phaseFactor_linkPart_horizontal rfl] at h1 h3
+      simp only [torusLinks, plaquetteParity_add_one_fst] at h1 h3
       rw [show x.1 + 2 = x.1 + 1 + 1 by ring]
       have hx := hu (x.1 + 1, x.2)
       have hy := hu (x.1 + 1 + 1, x.2)
@@ -504,8 +550,8 @@ theorem exists_phaseGauge_iff (hζ : ζ ≠ 0) (hζ' : ζ' ≠ 0) :
     have hv : ∀ x : ZMod L × ZMod L, u x = (ζ' ^ 2)⁻¹ * u (x.1, x.2 + 2) := fun x ↦ by
       have h1 := he (x, true)
       have h3 := he ((x.1, x.2 + 1), true)
-      simp only [phaseFactor_linkPart_vertical, plaquetteParity_add_one_snd]
-        at h1 h3
+      rw [(torusLinks hL).phaseFactor_linkPart_vertical rfl] at h1 h3
+      simp only [torusLinks, plaquetteParity_add_one_snd] at h1 h3
       rw [show x.2 + 2 = x.2 + 1 + 1 by ring]
       have hx := hu (x.1, x.2 + 1)
       have hy := hu (x.1, x.2 + 1 + 1)
@@ -523,8 +569,7 @@ theorem exists_phaseGauge_iff (hζ : ζ ≠ 0) (hζ' : ζ' ≠ 0) :
       rw [inv_pow, inv_eq_one, ← h2] at this
       exact this
   · rintro ⟨h, h'⟩
-    exact ⟨phaseGauge hL ζ ζ', phaseGauge_ne_zero hL hζ hζ',
-      phaseFactor_linkPart_eq_div hL hζ hζ' h h'⟩
+    exact ⟨_, isPhasePotential_torus hL hζ hζ' h h'⟩
 
 end Torus
 

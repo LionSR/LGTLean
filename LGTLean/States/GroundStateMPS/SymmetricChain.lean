@@ -5,6 +5,7 @@ Authors: LGTLean contributors
 -/
 import LGTLean.States.GroundStateMPS.Chain
 import LGTLean.States.GroundStateMPS.InvariantProjection
+import QICLean.Analysis.Norm.MatrixToEuclidean
 
 /-!
 # Gauge-invariant matrix product states for chains of sites and links
@@ -71,7 +72,7 @@ theorem boxMatrix_mul (hS : ∀ χ : ℓ²(X, ℂ), (∀ x ∉ Set.range e, χ x
     ∀ x ∉ Set.range e, S χ x = 0) :
     boxMatrix e 0 T * boxMatrix e 0 S = boxMatrix e 0 (T * S) := by
   refine toEuclideanLin.injective (LinearMap.ext fun φ ↦ ?_)
-  rw [toEuclideanLin_mul_apply, toEuclideanLin_boxMatrix_zero, toEuclideanLin_boxMatrix_zero,
+  rw [Matrix.toEuclideanLin_mul_apply, toEuclideanLin_boxMatrix_zero, toEuclideanLin_boxMatrix_zero,
     toEuclideanLin_boxMatrix_zero, boxIncl_boxRestr_of_eq_zero (hS _ fun x hx ↦
       boxIncl_apply_of_notMem e φ hx)]
   rfl
@@ -86,20 +87,6 @@ theorem conjTranspose_boxMatrix_zero :
       simp [diagonal_apply]
   rw [conjTranspose_apply, h, h, Complex.star_def, inner_conj_symm,
     ContinuousLinearMap.adjoint_inner_right]
-
-/-- The parts of a function on a box and off it are orthogonal. -/
-theorem norm_sq_cut_add_norm_sq_cut_compl (B : Set X) (χ : ℓ²(X, ℂ)) :
-    ‖cut B χ‖ ^ 2 + ‖cut Bᶜ χ‖ ^ 2 = ‖χ‖ ^ 2 := by
-  have h1 : ⟪cut B χ, cut Bᶜ χ⟫_ℂ = 0 := by
-    rw [lp.inner_eq_tsum]
-    refine (tsum_congr fun x ↦ ?_).trans tsum_zero
-    by_cases hx : x ∈ B
-    · rw [cut_apply_of_notMem (B := Bᶜ) (by simpa using hx), inner_zero_right]
-    · rw [cut_apply_of_notMem hx, inner_zero_left]
-  have h2 := norm_add_sq (𝕜 := ℂ) (cut B χ) (cut Bᶜ χ)
-  rw [h1, ← sub_cut_apply, add_sub_cancel] at h2
-  rw [h2, ← sub_cut_apply]
-  simp
 
 /-- **The projection onto the vectors fixed by operators that preserve a box does not increase the
 distance to a fixed vector.** Let a self-adjoint family of operators preserve the functions on the
@@ -157,8 +144,8 @@ theorem norm_boxIncl_starProjection_sub_le {ι : Type*} {T : ι → ℓ²(X, ℂ
       · rw [cut_apply_of_mem hx, cut_apply_of_mem hx, lp.coeFn_sub, lp.coeFn_sub, Pi.sub_apply,
           Pi.sub_apply, boxIncl_apply_of_notMem e _ hx, hΨ x hx]
     refine le_of_sq_le_sq ?_ (norm_nonneg _)
-    rw [← norm_sq_cut_add_norm_sq_cut_compl (Set.range e),
-      ← norm_sq_cut_add_norm_sq_cut_compl (Set.range e) (Ψ - Ω), h3, h4,
+    rw [← norm_cut_sq_add_norm_cut_compl_sq (Set.range e),
+      ← norm_cut_sq_add_norm_cut_compl_sq (Set.range e) (Ψ - Ω), h3, h4,
       ← boxIncl_boxRestr (e := e) (Ψ - Ω), LinearIsometry.norm_map, LinearIsometry.norm_map]
     gcongr
   · intro k
@@ -198,7 +185,7 @@ omit [Fintype A] [DecidableEq A] [Fintype B] in
 theorem chainLift_apply (c c' : Fin (L + 1) → Fin q) : chainLift σ L M c c' =
     M (chainCode σ L c).1 (chainCode σ L c').1 *
       if (chainCode σ L c).2 = (chainCode σ L c').2 then 1 else 0 := by
-  rw [chainLift, submatrix_apply, kroneckerMap_apply, one_apply]
+  rw [chainLift, submatrix_apply, kroneckerMap_apply, Matrix.one_apply]
 
 omit [DecidableEq A] in
 theorem chainLift_mul : chainLift σ L M * chainLift σ L N = chainLift σ L (M * N) := by

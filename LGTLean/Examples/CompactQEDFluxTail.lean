@@ -3,7 +3,7 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
-import LGTLean.Examples.ZNLimit
+import LGTLean.Models.PureFlux.ZNLimit
 import LGTLean.Reduction.FluxTailDynamics
 
 /-!
@@ -84,7 +84,7 @@ theorem raise_apply {X : Type*} [AddCommGroup X] (w : X) (y : X →₀ ℂ) (l :
 
 theorem lower_apply {X : Type*} [AddCommGroup X] (w : X) (y : X →₀ ℂ) (l : X) :
     lower w y l = y (l + w) := by
-  rw [← PureFlux.raise_neg, raise_apply, sub_neg_eq_add]
+  rw [← AbelianFlux.raise_neg, raise_apply, sub_neg_eq_add]
 
 /-- **The Hamiltonian on functions of the flux.** On the finitely supported functions, the
 Kogut–Susskind Hamiltonian of the library is the operator of `LGT.CompactQED.hopData`. -/

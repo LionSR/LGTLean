@@ -61,7 +61,7 @@ theorem repr_setLabel {b : Module.Basis (Y × (E → Z)) ℂ M} {y₀ y₁ : Y} 
     (hy : ∀ x, b.repr y x ≠ 0 → x.1 = y₀) (l : E → Z) :
     b.repr (setLabel b y₁ y) (y₁, l) = b.repr y (y₀, l) := by
   classical
-  rw [repr_apply_eq_sum, sum_eq_single (y₀, l)]
+  rw [repr_apply_eq_sum, Finsupp.sum, sum_eq_single (y₀, l)]
   · rw [setLabel_basis, b.repr_self, Finsupp.single_eq_same, mul_one]
   · intro x hx hne
     rw [setLabel_basis, b.repr_self, Finsupp.single_eq_of_ne, mul_zero]
@@ -76,7 +76,7 @@ theorem repr_setLabel_ne_zero {b : Module.Basis (Y × (E → Z)) ℂ M} {y₀ y�
     (hx : b.repr (setLabel b y₁ y) x ≠ 0) : x.1 = y₁ ∧ b.repr y (y₀, x.2) ≠ 0 := by
   classical
   have h1 : x.1 = y₁ := by
-    rw [repr_apply_eq_sum] at hx
+    rw [repr_apply_eq_sum, Finsupp.sum] at hx
     obtain ⟨x', _, h⟩ := exists_ne_zero_of_sum_ne_zero hx
     rw [setLabel_basis] at h
     by_contra h1
@@ -137,7 +137,7 @@ theorem groundEnergyOn_fiber_eq (h : IsWeaklyCoupled b A S φ σ z₀ v Δ n k)
     have h3 : (∑ i, A i) (setLabel b y₀ y) = setLabel b y₀ ((∑ i, A i) y) :=
       LinearMap.congr_fun (Commute.sum_left _ _ _ fun i _ ↦ hA i y₀).eq y
     rw [h3, basisInner_setLabel hy1 fun x hx ↦ ?_]
-    rw [repr_apply_eq_sum] at hx
+    rw [repr_apply_eq_sum, Finsupp.sum] at hx
     obtain ⟨x', hx', h4⟩ := exists_ne_zero_of_sum_ne_zero hx
     have h5 := right_ne_zero_of_mul h4
     rw [LinearMap.sum_apply, map_sum, Finsupp.finsetSum_apply] at h5

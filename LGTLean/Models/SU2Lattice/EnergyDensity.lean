@@ -14,7 +14,7 @@ lattice (`LGT.SU2Lattice.Untruncated.hermitianHamiltonian`),
 
 `H = (g²/2) Σ_e j_e(j_e + 1) + Σ_v m_v n_v + Σ_p (β_p tr W_p + h.c.) + Σ_e (t_e ψ† U_e ψ + h.c.)`,
 
-let no plaquette follow a link twice and let `4 Σ_{p ∋ e} |β_p| + 8 |t_e| ≤ v` for every link `e`.
+let no plaquette follow a link twice and let `4 Σ_{p ∋ e} |β_p| + 4 |t_e| ≤ v` for every link `e`.
 Let `E₀` be the ground state energy and `E₀(M)` that of the theory with the spins `2 j_e ≤ M` on
 every link, which is finite-dimensional. For `32 v ≤ g² (L + 1)(L + 3)`
 
@@ -71,47 +71,49 @@ namespace Untruncated
 open SU2Irreps FluxTail
 
 variable {G : Type*} [Group G] {D : G →* Matrix (Fin 2) (Fin 2) ℂ} {hD : ∀ g, (D g).det = 1}
-  {V E : Type*} [DecidableEq V] [DecidableEq E] {Λ : Lattice V E}
+  {V E : Type*} [DecidableEq E] {Λ : Lattice V E}
 
 /-! ### The operators of one link in the representation basis -/
 
 section Link
 
-variable [Finite V] [Finite E]
+variable [DecidableEq V] [Finite V] [Finite E]
 
 /-- **The matrix units** `|j m m'⟩⟨j₁ m₁ m₁'|` of a link are operators of the link. -/
 theorem exists_linkEmb_eq_indexUnit (e : E) (z z' : Σ K : ℕ, Fin (K + 1) × Fin (K + 1)) :
     ∃ a, (RepBasis.system D (normCoupling D hD) Λ).linkEmb e a =
-      indexUnit (orthoBasis V E) e z z' := by
-  refine ⟨(linkBasis.coord z').smulRight (linkBasis z), (orthoBasis V E).ext fun x ↦ ?_⟩
+      indexUnit (configBasis V E) e z z' := by
+  refine ⟨(linkBasis.coord z').smulRight (linkBasis z), (configBasis V E).ext fun x ↦ ?_⟩
   have h := GaugeSystem.tensor_linkEmb_tprod Λ (fun _ ↦ (normCoupling D hD).gaugeLink)
-    (fun _ ↦ SU2Fermion.matter D) e ((linkBasis.coord z').smulRight (linkBasis z))
-    (fun v ↦ siteBasis (x.1 v)) fun e ↦ linkBasis (x.2 e)
-  rw [indexUnit_basis, orthoBasis_apply]
+    (fun _ ↦ FermionFock.matter D) e ((linkBasis.coord z').smulRight (linkBasis z))
+    (fun v ↦ SU2Fermion.siteBasis (x.1 v)) fun e ↦ linkBasis (x.2 e)
+  rw [indexUnit_basis, configBasis_apply]
   refine h.trans ?_
   rw [LinearMap.smulRight_apply, Module.Basis.coord_apply, linkBasis.repr_self,
     Finsupp.single_apply]
   split_ifs with h1
-  · rw [one_smul, orthoBasis_apply]
+  · rw [one_smul, configBasis_apply]
     congr 2
     exact (Function.comp_update (fun s ↦ linkBasis s) x.2 e z).symm
   · rw [zero_smul, MultilinearMap.map_update_zero, TensorProduct.tmul_zero]
 
 /-- The matrix elements of an operator of a link vanish if those of the operator on the link do. -/
-theorem repr_linkEmb_orthoBasis_ne_zero (e : E)
+theorem repr_linkEmb_configBasis_ne_zero (e : E)
     {A : Module.End ℂ (LGT.RepBasis.Space fun k : ℕ ↦ Fin (k + 1))}
-    {x x' : (V → Unit ⊕ Fin 2 ⊕ Unit) × (E → Σ K : ℕ, Fin (K + 1) × Fin (K + 1))}
-    (h : (orthoBasis V E).repr ((RepBasis.system D (normCoupling D hD) Λ).linkEmb e A
-      (orthoBasis V E x')) x ≠ 0) :
+    {x x' : (V → SiteLabel) × (E → LinkLabel)}
+    (h : (configBasis V E).repr ((RepBasis.system D (normCoupling D hD) Λ).linkEmb e A
+      (configBasis V E x')) x ≠ 0) :
     linkBasis.repr (A (linkBasis (x'.2 e))) (x.2 e) ≠ 0 := by
   classical
   have := Fintype.ofFinite V
   have := Fintype.ofFinite E
   have h1 := GaugeSystem.tensor_linkEmb_tprod Λ (fun _ ↦ (normCoupling D hD).gaugeLink)
-    (fun _ ↦ SU2Fermion.matter D) e A (fun v ↦ siteBasis (x'.1 v)) fun e ↦ linkBasis (x'.2 e)
-  rw [orthoBasis_apply] at h
-  have h2 := left_ne_zero_of_smul (((congrArg (fun y ↦ (orthoBasis V E).repr y x) h1).trans
-    (Module.Basis.tensorProduct_repr_tmul_apply (Basis.piTensorProduct fun _ : V ↦ siteBasis)
+    (fun _ ↦ FermionFock.matter D) e A (fun v ↦ SU2Fermion.siteBasis (x'.1 v))
+    fun e ↦ linkBasis (x'.2 e)
+  rw [configBasis_apply] at h
+  have h2 := left_ne_zero_of_smul (((congrArg (fun y ↦ (configBasis V E).repr y x) h1).trans
+    (Module.Basis.tensorProduct_repr_tmul_apply
+      (Basis.piTensorProduct fun _ : V ↦ SU2Fermion.siteBasis)
       (Basis.piTensorProduct fun _ : E ↦ linkBasis) _ _ _ _)).symm.trans_ne h)
   rw [Basis.piTensorProduct_repr_tprod_apply] at h2
   simpa using Finset.prod_ne_zero_iff.1 h2 e (Finset.mem_univ e)
@@ -119,10 +121,10 @@ theorem repr_linkEmb_orthoBasis_ne_zero (e : E)
 /-- **The link variable changes `2 j` by at most one**, by the selection rule of the Clebsch–Gordan
 coefficients. -/
 theorem isBanded_U (e : E) (i j : Fin 2) :
-    IsBanded (orthoBasis V E) (fun x ↦ (x.2 e).1) 1
+    IsBanded (configBasis V E) (fun x ↦ (x.2 e).1) 1
       ((RepBasis.system D (normCoupling D hD) Λ).U e i j) := fun x x' hx ↦ by
   have h : linkBasis.repr ((normCoupling D hD).U i j (linkBasis (x'.2 e))) (x.2 e) ≠ 0 :=
-    repr_linkEmb_orthoBasis_ne_zero (D := D) (hD := hD) (Λ := Λ) e hx
+    repr_linkEmb_configBasis_ne_zero (D := D) (hD := hD) (Λ := Λ) e hx
   have h1 : (normCoupling D hD).U i j (linkBasis (x'.2 e)) (x.2 e).1 ≠ 0 := fun h1 ↦ h (by
     change (blockBasis (x.2 e).1).repr ((normCoupling D hD).U i j (linkBasis (x'.2 e)) (x.2 e).1)
       (x.2 e).2 = 0
@@ -148,41 +150,41 @@ fermions on the states with the labels `(j, m, m')` of the links and the occupat
 in a set `T`: the infimum of `Re ⟨y, H y⟩` over the normalized states `y` of finite support in `T`,
 over all static charges. -/
 def groundEnergy
-    (T : Set ((V → Unit ⊕ Fin 2 ⊕ Unit) × (E → Σ K : ℕ, Fin (K + 1) × Fin (K + 1)))) : ℝ :=
-  groundEnergyOn (orthoBasis V E) (hermitianHamiltonian D hD Λ plaq β g2 m t) T
+    (T : Set ((V → SiteLabel) × (E → LinkLabel))) : ℝ :=
+  groundEnergyOn (configBasis V E) (hermitianHamiltonian D hD Λ plaq β g2 m t) T
 
-omit [DecidableEq V] [DecidableEq E] [LinearOrder V] in
+omit [DecidableEq E] [LinearOrder V] in
 /-- The electric and mass energies are bounded below. -/
 theorem neg_le_diagEnergy (hg : 0 ≤ g2)
-    (x : (V → Unit ⊕ Fin 2 ⊕ Unit) × (E → Σ K : ℕ, Fin (K + 1) × Fin (K + 1))) :
+    (x : (V → SiteLabel) × (E → LinkLabel)) :
     -(2 * ∑ v, |m v|) ≤ diagEnergy g2 m x := by
   have h1 := (abs_le.1 (abs_massTerm_le m x.1)).1
   have h2 : 0 ≤ ∑ e, g2 / 2 * (((x.2 e).1 : ℝ) / 2 * (((x.2 e).1 : ℝ) / 2 + 1)) :=
     Finset.sum_nonneg fun e _ ↦ by positivity
-  rw [diagEnergy]
+  rw [diagEnergy_eq]
   linarith
 
 /-- **The ground state energy without truncation is a lower bound of the energy**, so that the
 exponential tail of the spin `LGT.SU2Lattice.Untruncated.tsum_spin_tail_le` holds with it. -/
 theorem isEnergyBound_groundEnergy (hg : 0 ≤ g2) :
-    IsEnergyBound (orthoBasis V E) (hermitianHamiltonian D hD Λ plaq β g2 m t)
+    IsEnergyBound (configBasis V E) (hermitianHamiltonian D hD Λ plaq β g2 m t)
       (groundEnergy D hD Λ plaq β g2 m t Set.univ) := fun y ↦ by
-  have hb := isBoundedBy_interactionTerm (D := D) (hD := hD) plaq β t
+  have hb := isL2Bounded_interactionTerm (D := D) (hD := hD) plaq β t
   rw [groundEnergy, hermitianHamiltonian_eq_add, groundEnergyOn_eq hb, ← norm_sq_toL2,
     ← energy_toL2 hb]
   exact groundEnergy_mul_le (neg_le_diagEnergy hg) _
     (mem_trialStates_iff.2 ⟨y, fun x hx ↦ (hx (Set.mem_univ x)).elim, rfl⟩)
 
-omit [DecidableEq V] [LinearOrder V] in
+omit [LinearOrder V] in
 /-- Resetting a link of spin `2 j > L` to `j = 0` lowers the electric energy by at least
 `(g²/8) (L + 1)(L + 3)`. -/
 theorem diagEnergy_reset_add_le (hg : 0 ≤ g2) {e : E} {L : ℕ}
-    {x : (V → Unit ⊕ Fin 2 ⊕ Unit) × (E → Σ K : ℕ, Fin (K + 1) × Fin (K + 1))}
+    {x : (V → SiteLabel) × (E → LinkLabel)}
     (hx : L < (x.2 e).1) :
     diagEnergy g2 m (x.1, Function.update x.2 e ⟨0, 0, 0⟩) + g2 / 8 * ((L + 1) * (L + 3)) ≤
       diagEnergy g2 m x := by
   have hL : (L : ℝ) + 1 ≤ (x.2 e).1 := by exact_mod_cast hx
-  rw [diagEnergy, diagEnergy, ← Finset.add_sum_erase _ _ (Finset.mem_univ e),
+  rw [diagEnergy_eq, diagEnergy_eq, ← Finset.add_sum_erase _ _ (Finset.mem_univ e),
     ← Finset.add_sum_erase _ (fun e ↦ g2 / 2 * (((x.2 e).1 : ℝ) / 2 * (((x.2 e).1 : ℝ) / 2 + 1)))
       (Finset.mem_univ e)]
   have h0 : ∑ e' ∈ Finset.univ.erase e, g2 / 2 * (((Function.update x.2 e ⟨0, 0, 0⟩ e').1 : ℝ) / 2 *
@@ -196,25 +198,21 @@ theorem diagEnergy_reset_add_le (hg : 0 ≤ g2) {e : E} {L : ℕ}
 
 /-- **The truncation error of the energy density of `SU(2)` lattice gauge theory with fermions does
 not depend on the volume.** Let no plaquette follow a link twice, let
-`4 Σ_{p ∋ e} |β_p| + 8 |t_e| ≤ v` for every link and `32 v ≤ g² (L + 1)(L + 3)`. The ground state
+`4 Σ_{p ∋ e} |β_p| + 4 |t_e| ≤ v` for every link and `32 v ≤ g² (L + 1)(L + 3)`. The ground state
 energy with the spins `2 j_e ≤ L + w` exceeds that without truncation by at most
 `|E| 4 v (32 v / (g² (L + 1)(L + 3)))^w`. -/
 theorem groundEnergy_sub_le (hp : ∀ p, (plaq p).2.links.card = (plaq p).2.length) (hg : 0 < g2)
     {v : ℝ} (hv0 : 0 < v)
-    (hv : ∀ e, 4 * ∑ p with e ∈ (plaq p).2.links, ‖β p‖ + 8 * ‖t e‖ ≤ v) {L w : ℕ}
+    (hv : ∀ e, 4 * ∑ p with e ∈ (plaq p).2.links, ‖β p‖ + 4 * ‖t e‖ ≤ v) {L w : ℕ}
     (hL : 32 * v ≤ g2 * ((L + 1) * (L + 3))) :
     groundEnergy D hD Λ plaq β g2 m t Set.univ ≤
         groundEnergy D hD Λ plaq β g2 m t {x | ∀ e, (x.2 e).1 ≤ L + w} ∧
       groundEnergy D hD Λ plaq β g2 m t {x | ∀ e, (x.2 e).1 ≤ L + w} ≤
         groundEnergy D hD Λ plaq β g2 m t Set.univ +
           Fintype.card E * (4 * v * (32 * v / (g2 * ((L + 1) * (L + 3)))) ^ w) := by
-  have h := GaugeSystem.groundEnergy_interactionOp_sub_le (b := orthoBasis V E)
-    (S := RepBasis.system D (normCoupling D hD) Λ) (τ := fun _ ↦ SU2Fermion.parity)
-    (plaq := plaq) (β := β) (t := t) (isAdjoint_Urev (hD := hD) (Λ := Λ))
-    (fun v ↦ isAdjoint_matterEmb isAdjoint_parity v)
-    (fun v a ↦ isAdjoint_matterEmb (isAdjoint_cdag a) v)
-    (fun _ ↦ normCoupling_isInvertible hD) (fun _ ↦ SU2Fermion.isJWString_parity D)
-    (fun _ ↦ SU2Fermion.isCAR D) (lev := fun s ↦ s.1) (z₀ := ⟨0, 0, 0⟩)
+  have h := GaugeSystem.groundEnergy_interactionOp_sub_le (b := configBasis V E)
+    (S := RepBasis.system D (normCoupling D hD) Λ) (τ := fun _ ↦ FermionFock.parity)
+    (plaq := plaq) (β := β) (t := t) (isUnitary D hD Λ) (lev := fun s ↦ s.1) (z₀ := ⟨0, 0, 0⟩)
     exists_linkEmb_eq_indexUnit isBanded_U rfl hp (d := diagEnergy g2 m)
     (neg_le_diagEnergy hg.le) (L := L) (w := w)
     (γ := g2 / 8 * ((L + 1) * (L + 3))) hv0 (fun e x hx ↦ diagEnergy_reset_add_le hg.le hx)
@@ -231,7 +229,7 @@ the volume nor on the masses**: `E₀(M) ≤ E₀ + |E| ε`, `E₀(M)` with the 
 `M ≥ √(32 e v / g²) + log(1 + 4 v / ε)`. -/
 theorem groundEnergy_le_of_register (hp : ∀ p, (plaq p).2.links.card = (plaq p).2.length)
     (hg : 0 < g2) {v : ℝ} (hv0 : 0 < v)
-    (hv : ∀ e, 4 * ∑ p with e ∈ (plaq p).2.links, ‖β p‖ + 8 * ‖t e‖ ≤ v) {ε : ℝ} (hε : 0 < ε)
+    (hv : ∀ e, 4 * ∑ p with e ∈ (plaq p).2.links, ‖β p‖ + 4 * ‖t e‖ ≤ v) {ε : ℝ} (hε : 0 < ε)
     {M : ℕ} (hM : √(32 * Real.exp 1 * v / g2) + Real.log (1 + 4 * v / ε) ≤ M) :
     groundEnergy D hD Λ plaq β g2 m t {x | ∀ e, (x.2 e).1 ≤ M} ≤
       groundEnergy D hD Λ plaq β g2 m t Set.univ + Fintype.card E * ε := by

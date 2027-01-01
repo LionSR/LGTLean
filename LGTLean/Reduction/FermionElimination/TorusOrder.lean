@@ -22,15 +22,16 @@ factors are those of the bulk of the source everywhere:
 * **Plaquettes** (`HBtr`): at every plaquette `ξ_p = P_a P_b P_e P_f`, with `e`, `f` the upper and
   left links at the upper left corner (Fig. 2d), and the coefficient is `1`.
 
-The source draws the square lattice in the bulk and does not discuss periodic boundary
-conditions; on the torus every vertex is a bulk vertex, and the order and the sign factors are
-the displayed ones of the source. The torus is an extension of the source. For `L = 2` the
+The source draws the square lattice in the bulk and discusses periodic boundary conditions only
+for the auxiliary `ℤ₂` field (line 446); on the torus every vertex is a bulk
+vertex, and the order and the sign factors are the displayed ones of the source. The torus is an
+extension of the source. For `L = 2` the
 lattice has two links between neighbouring vertices in each direction; the order remains a
 valid order, and the statements hold for every `L ≥ 2`.
 
 Source: Zohar and Cirac, arXiv:1805.05347, Fig. 1e and 2a, `Ulocdef` and `VVdef`
 (lines 222–236), `Urtrans` and `sgnfactors` (lines 244–255), `HBtr` (lines 294–301), and
-appendix B, lines 591–615.
+appendix B, lines 584–615.
 
 ## Main definitions
 
@@ -78,12 +79,12 @@ theorem torusOrder_links (v : ZMod L × ZMod L) :
 
 /-- The links of the sign factor `ξ_h` of the horizontal link from `x = v` to `y = v + (1, 0)`:
 the upper, left and lower links at `x` and the lower link at `y`. Source: arXiv:1805.05347,
-`sgnfactors`, line 251, and Fig. 2c. -/
+`sgnfactors`, line 252, and Fig. 2c. -/
 def torusXiHor (v : ZMod L × ZMod L) : List ((ZMod L × ZMod L) × Bool) :=
   [torusUp v, torusLeft v, torusDown v, torusDown (v.1 + 1, v.2)]
 
 /-- The links of the sign factor `ξ_v` of the vertical link from `x = v` to `v + (0, 1)`: the
-left and lower links at `x`. Source: arXiv:1805.05347, `sgnfactors`, line 252, and Fig. 2c. -/
+left and lower links at `x`. Source: arXiv:1805.05347, `sgnfactors`, line 253, and Fig. 2c. -/
 def torusXiVert (v : ZMod L × ZMod L) : List ((ZMod L × ZMod L) × Bool) :=
   [torusLeft v, torusDown v]
 
@@ -197,7 +198,7 @@ theorem pathXi_squarePlaquette (v : ZMod L × ZMod L) :
 to `v + (1, 0)`, `b` from `v + (1, 0)` to `v + (1, 1)`, `c` from `v + (0, 1)` to `v + (1, 1)` and
 `d` from `v` to `v + (0, 1)`, and on the vacuum `Ω` of the modes of type II,
 `Φ(Tr(U_a U_b W_c W_d)) Ω = ξ_p Tr(U_a U_b W_c W_d) Ω` with `ξ_p = P_a P_b P_e P_f`. Source:
-arXiv:1805.05347, `HB` (line 107), `HBtr` (lines 294–301), Fig. 1b, 2d, and lines 591–615. -/
+arXiv:1805.05347, `HB` (line 107), `HBtr` (lines 294–301), Fig. 1b, 2d, and lines 584–615. -/
 theorem globalConj_torusPlaquette (v : ZMod L × ZMod L) {U W : _ → Matrix k k R}
     (hU : ∀ ℓ i j, IsLinkOp S.P ℓ (U ℓ i j) ∧ S.CommutesWithModes (U ℓ i j))
     (hW : ∀ ℓ i j, IsLinkOp S.P ℓ (W ℓ i j) ∧ S.CommutesWithModes (W ℓ i j)) {Ω : R}
@@ -217,7 +218,7 @@ theorem globalConj_torusPlaquette (v : ZMod L × ZMod L) {U W : _ → Matrix k k
 /-- **The `h.c.` part of `HBtr` at every plaquette of the torus**: in the notation of
 `LGT.FermionElimination.Setup.globalConj_torusPlaquette`,
 `Φ(Tr(U_d U_c W_b W_a)) Ω = ξ_p Tr(U_d U_c W_b W_a) Ω`. Source: arXiv:1805.05347, `HBtr`
-(lines 294–301) and lines 591–615. -/
+(lines 294–301) and lines 584–615. -/
 theorem globalConj_torusPlaquette_adjoint (v : ZMod L × ZMod L) {U W : _ → Matrix k k R}
     (hU : ∀ ℓ i j, IsLinkOp S.P ℓ (U ℓ i j) ∧ S.CommutesWithModes (U ℓ i j))
     (hW : ∀ ℓ i j, IsLinkOp S.P ℓ (W ℓ i j) ∧ S.CommutesWithModes (W ℓ i j)) {Ω : R}

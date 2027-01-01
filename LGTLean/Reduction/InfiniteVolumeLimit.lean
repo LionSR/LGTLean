@@ -67,15 +67,15 @@ finite sets `F` of terms. -/
 theorem exists_tendsto_vectorState
     (hsum : ∀ Y : Finset V, ∃ r : K → ℕ, (∀ j, j ∉ ball S Y (r j)) ∧ Summable fun j ↦
       Real.exp (-(r j * (m ^ 2 / (m ^ 2 + 2 * (2 * Real.exp 1 * q * (n * J)) ^ 2))))) :
-    ∃ ω : quasiLocal h𝔄 →L[ℂ] ℂ,
-      ∀ A, Tendsto (fun F ↦ vectorState (quasiLocal h𝔄) (ψ F) A) atTop (𝓝 (ω A)) := by
+    ∃ ω : starQuasiLocal h𝔄 →L[ℂ] ℂ,
+      ∀ A, Tendsto (fun F ↦ vectorState (starQuasiLocal h𝔄) (ψ F) A) atTop (𝓝 (ω A)) := by
   have h1 : ∀ F, ‖ψ F‖ = 1 := fun F ↦ (hψ F).elim fun _ h ↦ h.norm_eq_one
   have h2 : ∀ F C, ‖vectorFunctional (ψ F) C‖ ≤ ‖C‖ := fun F C ↦
     ((vectorFunctional (ψ F)).le_opNorm C).trans (mul_le_of_le_one_left (norm_nonneg _)
       ((norm_vectorFunctional_le _).trans_eq (by rw [h1, one_pow])))
   -- the mean values converge
-  have h3 : ∀ A : quasiLocal h𝔄, ∃ z,
-      Tendsto (fun F ↦ vectorState (quasiLocal h𝔄) (ψ F) A) atTop (𝓝 z) := fun A ↦ by
+  have h3 : ∀ A : starQuasiLocal h𝔄, ∃ z,
+      Tendsto (fun F ↦ vectorState (starQuasiLocal h𝔄) (ψ F) A) atTop (𝓝 z) := fun A ↦ by
     refine cauchySeq_tendsto_of_complete (Metric.cauchySeq_iff'.2 fun ε hε ↦ ?_)
     obtain ⟨Y, B, hB, hAB⟩ := exists_norm_sub_lt h𝔄 A.2 (by positivity : 0 < ε / 4)
     obtain ⟨r, hr, hs⟩ := hsum Y
@@ -101,8 +101,9 @@ theorem exists_tendsto_vectorState
       _ ≤ _ := (norm_sub_le _ _).trans (add_le_add_left (norm_add_le _ _) _)
       _ < ε := by linarith
   choose f hf using h3
-  have h4 : Tendsto (fun F A ↦ (vectorState (quasiLocal h𝔄) (ψ F) : quasiLocal h𝔄 →ₗ[ℂ] ℂ) A) atTop
-      (𝓝 f) := tendsto_pi_nhds.2 hf
+  have h4 : Tendsto (fun F A ↦
+      (vectorState (starQuasiLocal h𝔄) (ψ F) : starQuasiLocal h𝔄 →ₗ[ℂ] ℂ) A) atTop (𝓝 f) :=
+    tendsto_pi_nhds.2 hf
   exact ⟨(linearMapOfTendsto f _ h4).mkContinuous 1 fun A ↦ by
     rw [one_mul]
     exact le_of_tendsto' (hf A).norm fun F ↦ h2 F A, hf⟩
@@ -111,12 +112,12 @@ theorem exists_tendsto_vectorState
 sets of terms, under the assumptions of `LGT.exists_tendsto_vectorState`. For every finite set `F`
 of terms and every operator `A` localized in `Y`,
 `|ω(A) - ⟨ψ_F, A ψ_F⟩| ≤ 8 ‖A‖ Σ_{j ∉ F} e^{-μ r(j)}`. -/
-theorem norm_sub_vectorState_le_tsum {ω : quasiLocal h𝔄 →L[ℂ] ℂ}
-    (hω : ∀ A, Tendsto (fun F ↦ vectorState (quasiLocal h𝔄) (ψ F) A) atTop (𝓝 (ω A)))
+theorem norm_sub_vectorState_le_tsum {ω : starQuasiLocal h𝔄 →L[ℂ] ℂ}
+    (hω : ∀ A, Tendsto (fun F ↦ vectorState (starQuasiLocal h𝔄) (ψ F) A) atTop (𝓝 (ω A)))
     {Y : Finset V} {r : K → ℕ} (hr : ∀ j, j ∉ ball S Y (r j)) (hs : Summable fun j ↦
       Real.exp (-(r j * (m ^ 2 / (m ^ 2 + 2 * (2 * Real.exp 1 * q * (n * J)) ^ 2)))))
-    {A : quasiLocal h𝔄} (hA : (A : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)) ∈ 𝔄.region Y) (F : Finset K) :
-    ‖ω A - vectorState (quasiLocal h𝔄) (ψ F) A‖ ≤ 8 * ‖A‖ * ∑' j : ((F : Set K)ᶜ : Set K),
+    {A : starQuasiLocal h𝔄} (hA : (A : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)) ∈ 𝔄.region Y) (F : Finset K) :
+    ‖ω A - vectorState (starQuasiLocal h𝔄) (ψ F) A‖ ≤ 8 * ‖A‖ * ∑' j : ((F : Set K)ᶜ : Set K),
       Real.exp (-(r j * (m ^ 2 / (m ^ 2 + 2 * (2 * Real.exp 1 * q * (n * J)) ^ 2)))) := by
   refine le_of_tendsto ((hω A).sub_const _).norm ?_
   filter_upwards [eventually_ge_atTop F] with G hG

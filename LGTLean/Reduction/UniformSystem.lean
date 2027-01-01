@@ -45,7 +45,7 @@ namespace FluxTail
 
 /-- A diagonal operator with real entries is symmetric. -/
 theorem isAdjoint_diagOp {X M : Type*} [AddCommGroup M] [Module ℂ M] {b : Module.Basis X ℂ M}
-    (s : X → ℝ) : IsAdjoint b (diagOp b s) (diagOp b s) := isAdjoint_iff_repr.2 fun x x' ↦ by
+    (s : X → ℝ) : IsAdjoint b (diagOp b s) (diagOp b s) := isAdjoint_iff.2 fun x x' ↦ by
   classical
   rw [repr_diagOp, repr_diagOp, b.repr_self, b.repr_self]
   by_cases h : x = x'
@@ -60,8 +60,8 @@ theorem groundEnergyOn_diagOp_conj {X M : Type*} [AddCommGroup M] [Module ℂ M]
     (T : Set X) :
     groundEnergyOn b (diagOp b s * H * diagOp b s) T = groundEnergyOn b H T := by
   have hK : diagOp b s * diagOp b s = 1 := b.ext fun x ↦ by
-    rw [Module.End.mul_apply, diagOp_basis, map_smul, diagOp_basis, smul_smul, ← Complex.ofReal_mul,
-      hs, Complex.ofReal_one, one_smul, Module.End.one_apply]
+    rw [mul_apply_eq_comp, diagOp_basis, map_smul, diagOp_basis, smul_smul, ← Complex.ofReal_mul,
+      hs, Complex.ofReal_one, one_smul, one_apply_eq_self]
   have hK' : ∀ y, diagOp b s (diagOp b s y) = y := fun y ↦ LinearMap.congr_fun hK y
   have hadj : ∀ u v, basisInner b (diagOp b s u) v = basisInner b u (diagOp b s v) :=
     isAdjoint_diagOp s
@@ -79,7 +79,7 @@ theorem groundEnergyOn_diagOp_conj {X M : Type*} [AddCommGroup M] [Module ℂ M]
     refine ⟨diagOp b s y, ⟨fun x hx ↦ by rw [repr_diagOp, h1 x hx, mul_zero], ?_⟩, ?_⟩
     · rw [hadj, hK', h2]
     · dsimp only
-      rw [hadj, Module.End.mul_apply, Module.End.mul_apply, hK', hK']
+      rw [hadj, mul_apply_eq_comp, mul_apply_eq_comp, hK', hK']
 
 end FluxTail
 
@@ -157,7 +157,7 @@ theorem annihilation_apply (v : V) (j : n) : S.annihilation v j = S.matterEmb v 
 /-- An operator of a link without matrix element between two states with the label `z₀`. -/
 theorem indexUnit_mul_linkEmb_mul [DecidableEq Z] {a : AL} {z₀ : Z} (ha : ρ a z₀ z₀ = 0) (e : E) :
     indexUnit b e z₀ z₀ * S.linkEmb e a * indexUnit b e z₀ z₀ = 0 := b.ext fun x ↦ by
-  rw [Module.End.mul_apply, Module.End.mul_apply, indexUnit_basis, LinearMap.zero_apply]
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, indexUnit_basis, LinearMap.zero_apply]
   split_ifs with hx
   · rw [← hx, Function.update_eq_self, hS.linkEmb, map_finsuppSum]
     refine Finset.sum_eq_zero fun z hz ↦ ?_
@@ -181,7 +181,7 @@ theorem jwStringOn_basis (s : Finset V)
   | empty => simp [jwStringOn_empty]
   | insert v s hv ih =>
     rw [Finset.insert_eq, S.jwStringOn_union _ (Finset.disjoint_singleton_left.2 hv),
-      jwStringOn_singleton, Module.End.mul_apply, ih, map_smul, hS.matterEmb, hτ,
+      jwStringOn_singleton, mul_apply_eq_comp, ih, map_smul, hS.matterEmb, hτ,
       Finsupp.sum_single_index (by simp), Function.update_eq_self, smul_smul, ← Finset.insert_eq,
       Finset.prod_insert hv, mul_comm]
 
@@ -206,7 +206,7 @@ theorem sign_eq_neg {v : V} {a : AM} (ha : τ * a = -(a * τ)) {x : (V → Y) ×
     simpa [jwStringOn_singleton] using hS.jwStringOn_basis hτ {v} x
   have h := congrArg (fun A : Module.End ℂ M ↦ b.repr (A (b x)) (Function.update x.1 v y, x.2))
     (congrArg (S.matterEmb v) ha)
-  simp only [map_mul, map_neg, Module.End.mul_apply, LinearMap.neg_apply, hd, map_smul,
+  simp only [map_mul, map_neg, mul_apply_eq_comp, LinearMap.neg_apply, hd, map_smul,
     Finsupp.neg_apply, Finsupp.smul_apply, smul_eq_mul, hS.repr_matterEmb_basis] at h
   rw [← neg_mul, repr_of_diagonal (a := fun x ↦ ε (x.1 v)) hd, hS.repr_matterEmb_basis,
     show (Function.update x.1 v y, x.2).1 v = y from Function.update_self ..] at h
@@ -321,15 +321,15 @@ def orderOp (o o' : LinearOrder V) : Module.End ℂ M :=
 omit [DecidableEq V] [DecidableEq E] in
 theorem orderOp_mul_self (o o' : LinearOrder V) : orderOp b ε o o' * orderOp b ε o o' = 1 :=
   b.ext fun x ↦ by
-    rw [orderOp, Module.End.mul_apply, diagOp_basis, map_smul, diagOp_basis, smul_smul,
-      ← Complex.ofReal_mul, orderSign_mul_self, Complex.ofReal_one, one_smul, Module.End.one_apply]
+    rw [orderOp, mul_apply_eq_comp, diagOp_basis, map_smul, diagOp_basis, smul_smul,
+      ← Complex.ofReal_mul, orderSign_mul_self, Complex.ofReal_one, one_smul, one_apply_eq_self]
 
 include hS
 
 /-- The signs that relate two orders commute with the operators of the links. -/
 theorem commute_orderOp_linkEmb (o o' : LinearOrder V) (e : E) (a : AL) :
     Commute (orderOp b ε o o') (S.linkEmb e a) := b.ext fun x ↦ by
-  rw [orderOp, Module.End.mul_apply, Module.End.mul_apply, diagOp_basis, map_smul, hS.linkEmb,
+  rw [orderOp, mul_apply_eq_comp, mul_apply_eq_comp, diagOp_basis, map_smul, hS.linkEmb,
     map_finsuppSum, Finsupp.smul_sum]
   refine Finsupp.sum_congr fun z _ ↦ ?_
   rw [map_smul, diagOp_basis, smul_comm]
@@ -340,12 +340,12 @@ theorem commute_orderOp_wilsonLine (o o' : LinearOrder V) {x y : V} (p : Λ.Path
   generalize p.steps = l
   induction l generalizing j with
   | nil =>
-    simp only [List.map_nil, List.prod_nil, one_apply]
+    simp only [List.map_nil, List.prod_nil, Matrix.one_apply]
     split_ifs
     · exact Commute.one_right _
     · exact Commute.zero_right _
   | cons s l ih =>
-    simp only [List.map_cons, List.prod_cons, mul_apply]
+    simp only [List.map_cons, List.prod_cons, Matrix.mul_apply]
     refine Commute.sum_right _ _ _ fun k' _ ↦ (Commute.mul_right ?_ (ih k'))
     split_ifs
     · rw [hS.Urev_apply]
@@ -378,7 +378,7 @@ theorem orderOp_mul_jwString_mul (o o' : LinearOrder V) (v : V) {a : AM}
         (∏ w with o.lt w v, ε (x.1 w)) • b (Function.update x.1 v y, x.2) := fun o y ↦ by
     rw [← hs o y]
     exact hS.jwStringOn_basis hτ _ _
-  simp only [Module.End.mul_apply, orderOp, diagOp_basis, map_smul, hS.matterEmb, map_finsuppSum,
+  simp only [mul_apply_eq_comp, orderOp, diagOp_basis, map_smul, hS.matterEmb, map_finsuppSum,
     h1, Finsupp.smul_sum]
   refine Finset.sum_congr rfl fun y hy ↦ ?_
   simp only [smul_smul]
@@ -457,7 +457,7 @@ theorem groundEnergyOn_interactionOp_eq_of_order [Fintype E] [Fintype P] (hJ : �
   rw [mul_add, add_mul, Finset.mul_sum, Finset.sum_mul]
   congr 1
   · refine b.ext fun x ↦ ?_
-    rw [orderOp, Module.End.mul_apply, Module.End.mul_apply, diagOp_basis, map_smul, diagOp_basis,
+    rw [orderOp, mul_apply_eq_comp, mul_apply_eq_comp, diagOp_basis, map_smul, diagOp_basis,
       map_smul, map_smul, diagOp_basis, smul_smul, smul_smul, mul_right_comm, ← Complex.ofReal_mul,
       orderSign_mul_self, Complex.ofReal_one, one_mul]
   · exact Finset.sum_congr rfl fun k _ ↦ orderOp_mul_interactionOp_mul hS hτ hε hJ o o' k

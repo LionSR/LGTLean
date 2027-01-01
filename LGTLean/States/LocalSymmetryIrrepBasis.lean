@@ -5,7 +5,7 @@ Authors: LGTLean contributors
 -/
 import LGTLean.States.GaugeTensorBlockStructure
 import LGTLean.States.LocalSinglets
-import LGTLean.States.LocalSymmetryCF
+import LGTLean.States.LocalSymmetry
 
 /-!
 # A matter tensor with a local symmetry has only trivial components
@@ -31,8 +31,8 @@ The hypotheses are weaker than the source's: `G` is any monoid, `Θ` any homomor
 matrices, and `U` any matrix with `U Θ(g) = (⊕_j D^j(g)) U` and every `D^j` irreducible; it need
 be neither unitary nor invertible (the source's basis is orthonormal, `G` finite or compact Lie
 with unitary representations, lines 446 and 463). The existence of such a `U`, invertible, is
-`Matrix.exists_mul_eq_fromBlocks_mul` and its variants in `LGTLean.States.CompleteReducibility`.
-The canonical form is that of `LGTLean.States.LocalSymmetryCF`, with nonzero weights and at least
+`Matrix.exists_isotypicDecomposition` in `LGTLean.States.CompleteReducibility`.
+The canonical form is that of `LGTLean.States.BNTExpansion`, with nonzero weights and at least
 one basis tensor (the library's conventions; `docs/paper-gaps/kmzc17_local_symmetry_normal.tex`).
 
 Source: arXiv:1708.00362v2, Corollary `cor:decomposeTheta` (line 774, proof at lines 1656–1660),
@@ -111,11 +111,11 @@ theorem sum_smul_basisChange_eq {κ : Type*} [Fintype κ] {Θ : Matrix α α ℂ
     (hT : ∀ i, ∑ j, Θ i j • T j = T i) (p : κ) :
     ∑ q, M p q • ∑ i, U q i • T i = ∑ i, U p i • T i := by
   calc ∑ q, M p q • ∑ i, U q i • T i = ∑ i, (M * U) p i • T i := by
-        simp only [Finset.smul_sum, smul_smul, mul_apply, Finset.sum_smul]
+        simp only [Finset.smul_sum, smul_smul, Matrix.mul_apply, Finset.sum_smul]
         exact Finset.sum_comm
     _ = ∑ i', U p i' • ∑ i, Θ i' i • T i := by
         rw [← hU]
-        simp only [mul_apply, Finset.sum_smul, Finset.smul_sum, smul_smul]
+        simp only [Matrix.mul_apply, Finset.sum_smul, Finset.smul_sum, smul_smul]
         exact Finset.sum_comm
     _ = _ := by simp only [hT]
 

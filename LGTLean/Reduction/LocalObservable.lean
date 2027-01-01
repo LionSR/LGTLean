@@ -3,7 +3,7 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
-import LGTLean.Net.LiebRobinson
+import LGTLean.Net.GraphLiebRobinson
 import LGTLean.Reduction.FluxTailDynamics
 import Mathlib.Analysis.InnerProductSpace.Calculus
 
@@ -15,7 +15,7 @@ bounded observable. Let `X_s = e^{i(t-s)T} O e^{-i(t-s)T}` be the observable evo
 
 `⟨u(t), O u(t)⟩ - ⟨u(0), e^{itT} O e^{-itT} u(0)⟩ = i ∫₀ᵗ (⟨d(s), X_s u(s)⟩ - ⟨u(s), X_s d(s)⟩) ds`,
 
-`d(s) = k(s) - T u(s)` the defect of the state (`LGT.FluxTail.norm_inner_sub_conjEvolution_le`, as
+`d(s) = k(s) - T u(s)` the defect of the state (`LGT.FluxTail.norm_inner_sub_flow_le`, as
 a bound). The operator `H` with `k(s) = H u(s)` may be unbounded and need not be given as an
 operator.
 
@@ -26,7 +26,7 @@ smaller one of
 * `2 ‖O‖ ‖V_j u(s)‖ ‖u(s)‖`, small if the state does not see `V_j`, and
 * `‖[V_j, X_s]‖ ‖u(s)‖²`, small if `V_j` is far from the support of `O`
 
-(`LGT.FluxTail.norm_inner_sub_conjEvolution_le_sum`). With a Lieb–Robinson bound for `X_s` the sum
+(`LGT.FluxTail.norm_inner_sub_flow_le_sum`). With a Lieb–Robinson bound for `X_s` the sum
 over `j` is bounded independently of the volume, whereas the error of the state itself grows with
 the volume.
 
@@ -34,12 +34,13 @@ The statements mention no gauge theory; the file moves to QICLean with `LGT.Flux
 
 ## Main results
 
-* `LGT.FluxTail.norm_inner_sub_conjEvolution_le` — the first-order formula, as a bound.
-* `LGT.FluxTail.norm_inner_sub_conjEvolution_le_sum` — **the error of a local observable** as a
+* `LGT.FluxTail.norm_inner_sub_flow_le` — the first-order formula, as a bound.
+* `LGT.FluxTail.norm_inner_sub_flow_le_sum` — **the error of a local observable** as a
   sum over the terms of the defect.
 -/
 
 open ManyBody
+open LGT.PeriodicAverage (flow flow_zero)
 
 noncomputable section
 
@@ -62,15 +63,15 @@ theorem hasDerivAt_clm_apply {A : ℝ → 𝓔 →L[ℂ] 𝓔} {A' : 𝓔 →L[�
 bounded and self-adjoint, and let `X_s = e^{i(t-s)T} O e^{-i(t-s)T}`. If
 `|⟨d(s), X_s u(s)⟩ - ⟨u(s), X_s d(s)⟩| ≤ c` between the times `0` and `t`, `d = k - T u`, then
 `|⟨u(t), O u(t)⟩ - ⟨u(0), e^{itT} O e^{-itT} u(0)⟩| ≤ c |t|`. -/
-theorem norm_inner_sub_conjEvolution_le (T O : 𝓔 →L[ℂ] 𝓔) (hT : IsSelfAdjoint T) {u k : ℝ → 𝓔}
+theorem norm_inner_sub_flow_le (T O : 𝓔 →L[ℂ] 𝓔) (hT : IsSelfAdjoint T) {u k : ℝ → 𝓔}
     (hu : ∀ t, HasDerivAt u (-Complex.I • k t) t) {c t : ℝ}
     (hc : ∀ s ∈ Set.uIcc 0 t,
-      ‖inner ℂ (k s - T (u s)) (conjEvolution T (t - s) O (u s)) -
-        inner ℂ (u s) (conjEvolution T (t - s) O (k s - T (u s)))‖ ≤ c) :
-    ‖inner ℂ (u t) (O (u t)) - inner ℂ (u 0) (conjEvolution T t O (u 0))‖ ≤ c * |t| := by
-  set X : ℝ → 𝓔 →L[ℂ] 𝓔 := fun s ↦ conjEvolution T (t - s) O with hX
+      ‖inner ℂ (k s - T (u s)) (flow T (t - s) O (u s)) -
+        inner ℂ (u s) (flow T (t - s) O (k s - T (u s)))‖ ≤ c) :
+    ‖inner ℂ (u t) (O (u t)) - inner ℂ (u 0) (flow T t O (u 0))‖ ≤ c * |t| := by
+  set X : ℝ → 𝓔 →L[ℂ] 𝓔 := fun s ↦ flow T (t - s) O with hX
   have hXd : ∀ s, HasDerivAt X (-(Complex.I • ⁅T, X s⁆)) s := fun s ↦ by
-    have h1 := (hasDerivAt_conjEvolution_const T O (t - s)).scomp s
+    have h1 := (hasDerivAt_flow_const T O (t - s)).scomp s
       ((hasDerivAt_id s).const_sub t)
     simpa [Function.comp_def, hX] using h1
   have hderiv : ∀ s, HasDerivAt (fun s ↦ inner ℂ (u s) (X s (u s)))
@@ -91,27 +92,27 @@ theorem norm_inner_sub_conjEvolution_le (T O : 𝓔 →L[ℂ] 𝓔) (hT : IsSelf
     (fun s _ ↦ (hderiv s).hasDerivWithinAt)
     (fun s hs ↦ by rw [norm_mul, Complex.norm_I, one_mul]; exact hc s hs)
     Set.left_mem_uIcc Set.right_mem_uIcc
-  simpa [hX, conjEvolution_zero] using hmv
+  simpa [hX, flow_zero] using hmv
 
 /-- **The error of an observable as a sum over the terms of the defect.** Let `u' = -i k` with
 `‖u(s)‖ ≤ N`, let `k(s) - T u(s) = Σ_j V_j u(s) + w(s)` with self-adjoint `V_j`, and let
 `⟨w(s), X_s u(s)⟩ = ⟨u(s), X_s w(s)⟩` for `X_s = e^{i(t-s)T} O e^{-i(t-s)T}`. If for every `j`
 either `‖[V_j, X_s]‖ N² ≤ c_j` for all `s` between `0` and `t`, or `2 ‖O‖ ‖V_j u(s)‖ N ≤ c_j` for
 all these `s`, then `|⟨u(t), O u(t)⟩ - ⟨u(0), e^{itT} O e^{-itT} u(0)⟩| ≤ |t| Σ_j c_j`. -/
-theorem norm_inner_sub_conjEvolution_le_sum {J : Type*} [Fintype J] {T : 𝓔 →L[ℂ] 𝓔}
+theorem norm_inner_sub_flow_le_sum {J : Type*} [Fintype J] {T : 𝓔 →L[ℂ] 𝓔}
     (O : 𝓔 →L[ℂ] 𝓔) (hT : IsSelfAdjoint T) {u k w : ℝ → 𝓔}
     (hu : ∀ t, HasDerivAt u (-Complex.I • k t) t) {N : ℝ} (hN : ∀ s, ‖u s‖ ≤ N)
     {V : J → 𝓔 →L[ℂ] 𝓔} (hV : ∀ j, IsSelfAdjoint (V j))
     (hk : ∀ s, k s = T (u s) + (∑ j, V j (u s) + w s)) {t : ℝ}
-    (hw : ∀ s, inner ℂ (w s) (conjEvolution T (t - s) O (u s)) =
-      inner ℂ (u s) (conjEvolution T (t - s) O (w s))) {c : J → ℝ}
-    (hc : ∀ j, (∀ s ∈ Set.uIcc 0 t, ‖⁅V j, conjEvolution T (t - s) O⁆‖ * N ^ 2 ≤ c j) ∨
+    (hw : ∀ s, inner ℂ (w s) (flow T (t - s) O (u s)) =
+      inner ℂ (u s) (flow T (t - s) O (w s))) {c : J → ℝ}
+    (hc : ∀ j, (∀ s ∈ Set.uIcc 0 t, ‖⁅V j, flow T (t - s) O⁆‖ * N ^ 2 ≤ c j) ∨
       ∀ s ∈ Set.uIcc 0 t, 2 * ‖O‖ * ‖V j (u s)‖ * N ≤ c j) :
-    ‖inner ℂ (u t) (O (u t)) - inner ℂ (u 0) (conjEvolution T t O (u 0))‖ ≤ |t| * ∑ j, c j := by
+    ‖inner ℂ (u t) (O (u t)) - inner ℂ (u 0) (flow T t O (u 0))‖ ≤ |t| * ∑ j, c j := by
   have hN0 : 0 ≤ N := (norm_nonneg _).trans (hN 0)
   rw [mul_comm]
-  refine norm_inner_sub_conjEvolution_le T O hT hu fun s hs ↦ ?_
-  set X := conjEvolution T (t - s) O with hX
+  refine norm_inner_sub_flow_le T O hT hu fun s hs ↦ ?_
+  set X := flow T (t - s) O with hX
   have hsplit : inner ℂ (k s - T (u s)) (X (u s)) - inner ℂ (u s) (X (k s - T (u s))) =
       ∑ j, (inner ℂ (V j (u s)) (X (u s)) - inner ℂ (u s) (X (V j (u s)))) := by
     rw [hk, add_sub_cancel_left, inner_add_left, map_add, inner_add_right, ← hw s, sum_inner,
@@ -136,7 +137,7 @@ theorem norm_inner_sub_conjEvolution_le_sum {J : Type*} [Fintype J] {T : 𝓔 �
           gcongr
       _ = _ := by ring
   · refine le_trans ?_ (h s hs)
-    have hXn : ‖X‖ = ‖O‖ := norm_conjEvolution hT _ _
+    have hXn : ‖X‖ = ‖O‖ := norm_flow_eq hT _ _
     have h1 : ‖inner ℂ (V j (u s)) (X (u s))‖ ≤ ‖V j (u s)‖ * (‖O‖ * N) := by
       refine (norm_inner_le_norm _ _).trans (mul_le_mul_of_nonneg_left ?_ (norm_nonneg _))
       rw [← hXn]

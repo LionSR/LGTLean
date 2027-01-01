@@ -1,0 +1,120 @@
+\documentclass{article}
+
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\input{command}
+
+\title{The Mass Term of a Gauged Gaussian State Depends on the Gauge Field}
+\author{}
+\date{2026-12-23}
+
+\begin{document}
+\maketitle
+\gapnote{false-source}{resolved}
+
+\section{Source}
+
+Zohar and Cirac~\cite{Zohar2017Combining}, file \texttt{MC.tex}, write a
+gauge-invariant state of gauge field and fermions as (\texttt{psibig}, for a
+finite group with a sum)
+\begin{align}
+    \Psi=\sum_{\mathcal G}|\mathcal G\rangle\otimes\psi(\mathcal G),
+    \label{eq:zc17_mta_state}
+\end{align}
+where $\mathcal G$ runs over the configurations of group elements on the links
+and $\psi(\mathcal G)$ is an unnormalized Gaussian state of the fermions.
+Observables that are functions of the gauge field are averaged with the weight
+\begin{align}
+    p(\mathcal G)=\frac{\|\psi(\mathcal G)\|^2}
+    {\sum_{\mathcal G'}\|\psi(\mathcal G')\|^2}.
+    \label{eq:zc17_mta_weight}
+\end{align}
+At the end of the appendix on further observables (line~607) the source says of
+the mass terms, the local fermionic terms, that ``the calculation of the
+expectation value does not even require Monte-Carlo integration, as it does not
+involve the gauge field''.
+
+\section{Corrected statement}
+
+Let $n$ be the mass operator $\sum_x\psi^\dagger(x)\psi(x)$, or any operator on
+the fermions. The states $|\mathcal G\rangle$ are orthonormal, so
+\begin{align}
+    \langle n\rangle_\Psi
+    =\sum_{\mathcal G}p(\mathcal G)\,\langle n\rangle_{\psi(\mathcal G)} .
+    \label{eq:zc17_mta_average}
+\end{align}
+The operator $n$ does not involve the gauge field, but $\psi(\mathcal G)$ does,
+and (\ref{eq:zc17_mta_average}) is an average over the configurations with the
+weight (\ref{eq:zc17_mta_weight}), as for every other
+observable.\footnote{Formal declarations, in
+\path{LGTLean/Realization/GroupElementMatter.lean}:
+\leanid{LGT.Configuration.inner_onMatter} and
+\leanid{LGT.Configuration.expectation_onMatter}.}
+
+\section{Counterexample}
+
+Take the group $\mathbb Z_2=\{\pm1\}$ and a ring of two vertices $x\in\{0,1\}$,
+with the link $x$ leading from $x$ to $x+1$. Each vertex has a fermion
+$\psi^\dagger(x)$ and the virtual fermions $r^\dagger(x)$ on the outgoing and
+$l^\dagger(x)$ on the incoming link, all in the sign representation. In the
+construction of the source take
+\begin{align}
+    A(x) & =\exp\bigl(t\,\psi^\dagger(x)r^\dagger(x)
+    +t\,\psi^\dagger(x)l^\dagger(x)+u\,r^\dagger(x)l^\dagger(x)\bigr),
+    \label{eq:zc17_mta_fiducial}\\
+    V(x) & =\exp\bigl(r^\dagger(x)l^\dagger(x+1)\bigr),
+    \qquad \omega(x)=V(x)\,\Omega(x)\,V(x)^\dagger,
+    \label{eq:zc17_mta_bond}
+\end{align}
+with $\Omega(x)$ the projection onto the empty state of the link $x$. These
+operators satisfy the symmetry conditions \texttt{transver} and
+\texttt{translink} of the source. The configuration $g=(g_0,g_1)$ replaces
+$r^\dagger(x)$ by $g_xr^\dagger(x)$, and the state \texttt{psiG} of the source is
+\begin{align}
+    \psi(g)=V(0)V(1)\bigl((1-u^2g_0g_1)
+    +t^2(g_1-g_0)\,\psi^\dagger(0)\psi^\dagger(1)\bigr)|\Omega\rangle .
+    \label{eq:zc17_mta_closed_form}
+\end{align}
+The state (\ref{eq:zc17_mta_state}) built from (\ref{eq:zc17_mta_closed_form}) is
+gauge invariant for all $t$ and $u$. For $t=1$ and $u=0$,
+\begin{align}
+    \langle n\rangle_{\psi(g)} & =
+    \begin{cases}
+        0           & g_0g_1=1,  \\
+        \frac85     & g_0g_1=-1,
+    \end{cases}
+    \label{eq:zc17_mta_configurations}\\
+    \langle n\rangle_\Psi & =\tfrac43 .
+    \label{eq:zc17_mta_value}
+\end{align}
+No single configuration gives the expectation value (\ref{eq:zc17_mta_value}); in
+particular the state $\psi(1,1)$ without gauge field gives $0$. Pairs of
+fermions are created along both links with amplitudes $\pm g_0$ and $\pm g_1$, and
+their interference depends on the holonomy $g_0g_1$.\footnote{Formal
+declarations, in \path{LGTLean/Examples/PEPS/MassTermAverage.lean}:
+\leanid{LGT.MassTermAverage.commute_fiducial},
+\leanid{LGT.MassTermAverage.commute_bond},
+\leanid{LGT.MassTermAverage.matterState_eq},
+\leanid{LGT.MassTermAverage.gauge_state},
+\leanid{LGT.MassTermAverage.expectation_number},
+\leanid{LGT.MassTermAverage.expectation_number_state} and
+\leanid{LGT.MassTermAverage.expectation_number_ne}.}
+
+\section{Verdict}
+
+The printed claim is false. The mass terms need the average
+(\ref{eq:zc17_mta_average}), with the estimator
+$\langle n\rangle_{\psi(\mathcal G)}$, which the covariance matrix of
+$\psi(\mathcal G)$ gives as for the mesons. The method of the source applies to them
+without change.
+
+\begin{thebibliography}{1}
+\bibitem{Zohar2017Combining}
+E. Zohar and J. I. Cirac,
+\emph{Combining tensor networks with Monte Carlo methods for lattice gauge
+theories}, arXiv:1710.11013.
+\end{thebibliography}
+
+\end{document}

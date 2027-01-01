@@ -96,7 +96,7 @@ def truncatedSquare (e : E) (K : ℕ) : observables E :=
   ⟨mulOp (fun l : E →₀ ℤ ↦ min ((l e : ℝ) ^ 2) K) K fun _ ↦ by
       rw [abs_of_nonneg (by positivity)]
       exact min_le_right _ _,
-    mem_quasiLocal_of_mem_region (Y := {e}) _ (mulOp_mem_linkRegion _ fun x y h ↦ by
+    mem_starQuasiLocal_of_mem_region (Y := {e}) _ (mulOp_mem_linkRegion _ fun x y h ↦ by
       have h1 : x e = y e := h e (mem_singleton_self e)
       rw [h1])⟩
 
@@ -120,7 +120,7 @@ that differ at the ends of finitely many links only, for example nonzero at fini
 of a lattice with finitely many links at every vertex. -/
 def gaugeTransform (α : V → ℝ) (hα : {e | α (Λ.src e) ≠ α (Λ.dst e)}.Finite) (s : ℝ) :
     observables E :=
-  ⟨phase (gaugePhase Λ α) s, mem_quasiLocal_of_mem_region _
+  ⟨phase (gaugePhase Λ α) s, mem_starQuasiLocal_of_mem_region _
     (phase_gaugePhase_mem (Y := hα.toFinset) (fun e he ↦ by simpa using he) s)⟩
 
 /-- **The gauge transformations fix the states without static charges.** -/
@@ -209,7 +209,7 @@ finite set `Y` of links and a finite set `T` of plaquettes, with the projection 
 `e ∈ Y`, in the electric energy: a bounded local observable. -/
 def localHamiltonian (Y : Finset E) (M : ℕ) (T : Finset P) : observables E :=
   ⟨mulOp (boxEnergy g Y M) _ (abs_boxEnergy_le g Y M),
-    mem_quasiLocal_of_mem_region (Y := Y) _
+    mem_starQuasiLocal_of_mem_region (Y := Y) _
       (mulOp_mem_linkRegion _ fun _ _ h ↦ boxEnergy_congr g M h)⟩ +
     termsOn (plaquetteInteraction Λ plaq g) (isCommutantNet (FluxConfig.finsupp E ℤ)) T
 
@@ -347,7 +347,7 @@ theorem isLocallyStable_of_tendsto (hF : Tendsto F l atTop)
   intro Y M T hT A z hA hP
   have h1 := isDiagCommutator_boxEnergy Λ plaq g hA (congrArg Subtype.val hP)
   set K : observables E := ⟨mulOp (boxEnergy g Y M) _ (abs_boxEnergy_le g Y M),
-    mem_quasiLocal_of_mem_region (Y := Y) _
+    mem_starQuasiLocal_of_mem_region (Y := Y) _
       (mulOp_mem_linkRegion _ fun _ _ h ↦ boxEnergy_congr g M h)⟩ with hK
   have h2 := nonneg_commutator_of_tendsto (isCommutantNet (FluxConfig.finsupp E ℤ))
     (isSelfAdjoint_plaquetteInteraction Λ plaq g) hF hψ hlim (D := K * A - A * K) hA h1 hT

@@ -3,20 +3,18 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
+import LGTLean.Gauge.FluxTruncation
 import LGTLean.Gauge.FluxTube
 import LGTLean.Gauge.StringEnergy
 import LGTLean.Net.BasisL2
 import LGTLean.Net.Charge
 
 /-!
-# Wilson lines and fermions as contractions, and the charge they carry on a link
+# The charge of a Wilson line on a link
 
-Let a gauge system act on a space `M` with a basis `b`, and let `U⁻¹ = U†` in the inner product of
-`b`, entry by entry: `(U⁻¹)_{ij}` is the adjoint of `U_{ji}`. For untruncated links the Wilson line
-`W(p)` of a path is a unitary matrix of operators, so that every entry is a contraction
-(`LGT.GaugeSystem.isBoundedBy_wilsonLine`), with the adjoint `W(p)_{ij}† = W(p⁻¹)_{ji}`
-(`LGT.GaugeSystem.isAdjoint_wilsonLine`). The global fermion operators are contractions by the
-canonical anticommutation relations.
+Let a gauge system with untruncated links act on a space `M` with a basis `b` in which `U⁻¹ = U†`
+(`LGT.GaugeSystem.IsUnitary`). The Wilson line `W(p)` of a path is a unitary matrix of operators, so
+that every entry is a contraction (`LGT.GaugeSystem.IsUnitary.isL2Bounded_wilsonLine`).
 
 Let `N` be an operator of the link `l`, such as `2 L_z` for `SU(2)` or a weight of a Cartan
 generator, for which the row `a` of `U_l` carries the charge `λ_a`: `[N, U_{ab}] = λ_a U_{ab}`. A
@@ -31,13 +29,8 @@ lines 123–129.
 
 ## Main results
 
-* `LGT.GaugeSystem.isAdjoint_wilsonLine`, `LGT.GaugeSystem.isBoundedBy_wilsonLine`.
+* `LGT.GaugeSystem.IsUnitary.isL2Bounded_wilsonLine`.
 * `LGT.GaugeSystem.exists_append_hasCharge` — the cut of a path at a link.
-* `LGT.GaugeSystem.isAdjoint_wilsonLoop`, `LGT.GaugeSystem.isAdjoint_fermionHopping` — reversing the
-  path is the adjoint.
-* `LGT.GaugeSystem.isAdjoint_jwCreation`, `LGT.GaugeSystem.isBoundedBy_jwCreation`,
-  `LGT.GaugeSystem.isBoundedBy_jwAnnihilation` — the global fermions.
-* `LGT.GaugeSystem.isBoundedBy_wilsonLoop`, `LGT.GaugeSystem.isBoundedBy_fermionHopping`.
 * `LGT.GaugeSystem.isAdjoint_gauge` — gauge transformations are unitary.
 -/
 
@@ -74,50 +67,11 @@ theorem isAdjoint_gauge [Fintype V] [Fintype E]
 
 /-! ### Wilson lines -/
 
-section WilsonLine
-
-variable (hadj : ∀ e i j, IsAdjoint b (S.Urev e i j) (S.U e j i))
-
-include hadj
-
-/-- **The adjoint of a Wilson line is the Wilson line of the reversed path**, entry by entry:
-`W(p)_{ij}† = W(p⁻¹)_{ji}`. -/
-theorem isAdjoint_wilsonLine : ∀ {x y : V} (p : Λ.Path x y) (i j : n),
-    IsAdjoint b (S.wilsonLine p i j) (S.wilsonLine p.reverse j i)
-  | _, _, .nil _, i, j => by
-    rw [Lattice.Path.reverse_nil, wilsonLine_nil, one_apply, one_apply]
-    by_cases h : i = j
-    · simpa [h] using IsAdjoint.one
-    · simpa [h, Ne.symm h] using IsAdjoint.zero
-  | _, _, .forward e p, i, j => by
-    rw [wilsonLine_reverse_forward, wilsonLine_forward, mul_apply, mul_apply]
-    exact IsAdjoint.sum _ fun k _ ↦ (hadj e k i).symm.mul (isAdjoint_wilsonLine p k j)
-  | _, _, .backward e p, i, j => by
-    rw [wilsonLine_reverse_backward, wilsonLine_backward, mul_apply, mul_apply]
-    exact IsAdjoint.sum _ fun k _ ↦ (hadj e i k).mul (isAdjoint_wilsonLine p k j)
-
+variable {S} in
 /-- **Every entry of a Wilson line is a contraction**, when the links are untruncated. -/
-theorem isBoundedBy_wilsonLine (hinv : ∀ e, (S.link e).IsInvertible) {x y : V} (p : Λ.Path x y)
-    (i j : n) : IsBoundedBy b (S.wilsonLine p i j) 1 := by
-  refine isBoundedBy_one_of_sum (A := fun k ↦ S.wilsonLine p k j)
-    (A' := fun k ↦ S.wilsonLine p.reverse j k) (fun k ↦ S.isAdjoint_wilsonLine hadj p k j) ?_ i
-  rw [← mul_apply, S.wilsonLine_reverse_mul hinv, one_apply_eq]
-
-/-- **The adjoint of a Wilson loop is the Wilson loop of the reversed path.** -/
-theorem isAdjoint_wilsonLoop {x : V} (p : Λ.Path x x) :
-    IsAdjoint b (S.wilsonLoop p) (S.wilsonLoop p.reverse) :=
-  IsAdjoint.sum _ fun i _ ↦ S.isAdjoint_wilsonLine hadj p i i
-
-/-- A Wilson loop is bounded by the dimension of the representation, when the links are
-untruncated. -/
-theorem isBoundedBy_wilsonLoop (hinv : ∀ e, (S.link e).IsInvertible) {x : V} (p : Λ.Path x x) :
-    IsBoundedBy b (S.wilsonLoop p) (Fintype.card n) := by
-  have h := IsBoundedBy.sum Finset.univ (A := fun i ↦ S.wilsonLine p i i) (c := fun _ : n ↦ (1 : ℝ))
-    fun i _ ↦ S.isBoundedBy_wilsonLine hadj hinv p i i
-  rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul, mul_one] at h
-  exact h
-
-end WilsonLine
+theorem IsUnitary.isL2Bounded_wilsonLine {τ : ∀ v, AM v} (h : S.IsUnitary τ b) {x y : V}
+    (p : Λ.Path x y) (i j : n) : IsL2Bounded b (S.wilsonLine p i j) 1 :=
+  isL2Bounded_entry (h.isAdjoint_wilsonLine p) (S.wilsonLine_reverse_mul h.link_invertible p) i j
 
 /-! ### The charge of a Wilson line on a link -/
 
@@ -150,9 +104,9 @@ theorem exists_append_hasCharge
     · subst hel
       refine ⟨_, .nil _, .forward e p, w, rfl, hw, fun h ↦ (h (by
         simp [Lattice.Path.links])).elim, fun i a j ↦ ?_⟩
-      rw [wilsonLine_nil, one_apply]
+      rw [wilsonLine_nil, Matrix.one_apply]
       split_ifs
-      · rw [one_mul, wilsonLine_forward, mul_apply]
+      · rw [one_mul, wilsonLine_forward, Matrix.mul_apply]
         refine HasCharge.sum _ fun k _ ↦ ?_
         have := (hU a k).mul (HasCharge.of_commute (S.commute_linkEmb_wilsonLine N p he k j))
         rwa [add_zero] at this
@@ -161,7 +115,7 @@ theorem exists_append_hasCharge
     · obtain ⟨z, q, r, κ, rfl, h1, h2, h3⟩ := ih hp
       refine ⟨z, .forward e q, r, κ, rfl, h1, fun h ↦ h2 fun h' ↦ h (by
         rw [Lattice.Path.links]; exact Finset.mem_insert_of_mem h'), fun i a j ↦ ?_⟩
-      rw [wilsonLine_forward, mul_apply, Finset.sum_mul]
+      rw [wilsonLine_forward, Matrix.mul_apply, Finset.sum_mul]
       refine HasCharge.sum _ fun k _ ↦ ?_
       rw [mul_assoc]
       have := (HasCharge.of_commute (𝕜 := ℂ) (S.link_commute (Ne.symm hel) N
@@ -182,7 +136,7 @@ theorem exists_append_hasCharge
     · obtain ⟨z, q, r, κ, rfl, h1, h2, h3⟩ := ih hp
       refine ⟨z, .backward e q, r, κ, rfl, h1, fun h ↦ h2 fun h' ↦ h (by
         rw [Lattice.Path.links]; exact Finset.mem_insert_of_mem h'), fun i a j ↦ ?_⟩
-      rw [wilsonLine_backward, mul_apply, Finset.sum_mul]
+      rw [wilsonLine_backward, Matrix.mul_apply, Finset.sum_mul]
       refine HasCharge.sum _ fun k _ ↦ ?_
       rw [mul_assoc]
       have := (HasCharge.of_commute (𝕜 := ℂ) (S.link_commute (Ne.symm hel) N
@@ -190,86 +144,6 @@ theorem exists_append_hasCharge
       rwa [zero_add] at this
 
 end Charge
-
-/-! ### Fermions -/
-
-section Fermions
-
-variable [LinearOrder V] [Fintype V] {τ : ∀ v, AM v}
-
-omit [Fintype V] [LinearOrder V] in
-/-- A product of self-adjoint on-site operators is self-adjoint. -/
-theorem isAdjoint_jwStringOn (hτ : ∀ v, IsAdjoint b (S.matterEmb v (τ v)) (S.matterEmb v (τ v)))
-    (s : Finset V) : IsAdjoint b (S.jwStringOn τ s) (S.jwStringOn τ s) := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simpa [jwStringOn_empty] using IsAdjoint.one
-  | insert a s ha ih =>
-    rw [Finset.insert_eq, S.jwStringOn_union τ (Finset.disjoint_singleton_left.mpr ha),
-      jwStringOn_singleton]
-    have := (hτ a).mul ih
-    rwa [(S.commute_jwStringOn_matterEmb τ ha (τ a)).eq] at this
-
-variable (hτ : ∀ v, IsAdjoint b (S.matterEmb v (τ v)) (S.matterEmb v (τ v)))
-  (hψ : ∀ v a, IsAdjoint b (S.creation v a) (S.annihilation v a))
-
-include hτ hψ
-
-/-- **The global creation and annihilation operators are adjoint to each other.** -/
-theorem isAdjoint_jwCreation (x : V) (a : n) :
-    IsAdjoint b (S.jwCreation τ x a) (S.jwAnnihilation τ x a) := by
-  have := (S.isAdjoint_jwStringOn hτ (Finset.univ.filter (· < x))).mul (hψ x a)
-  have hx : S.jwAnnihilation τ x a = S.annihilation x a * S.jwString τ x :=
-    (S.commute_jwString_matterEmb τ le_rfl ((S.matter x).ψ a)).eq
-  rw [hx]
-  exact this
-
-variable (hJ : ∀ v, (S.matter v).IsJWString (τ v)) (hc : ∀ v, (S.matter v).IsCAR)
-
-include hJ hc
-
-theorem isBoundedBy_jwCreation (x : V) (a : n) : IsBoundedBy b (S.jwCreation τ x a) 1 := by
-  refine isBoundedBy_one_of_add (S.isAdjoint_jwCreation hτ hψ x a)
-    (S.isAdjoint_jwCreation hτ hψ x a).symm ?_
-  rw [S.jwAnnihilation_jwCreation hJ hc]
-  simp
-
-theorem isBoundedBy_jwAnnihilation (x : V) (a : n) :
-    IsBoundedBy b (S.jwAnnihilation τ x a) 1 :=
-  (S.isBoundedBy_jwCreation hτ hψ hJ hc x a).adjoint zero_le_one (S.isAdjoint_jwCreation hτ hψ x a)
-
-/-- A hopping term is bounded by the square of the dimension of the representation, when the links
-are untruncated. -/
-theorem isBoundedBy_fermionHopping (hadj : ∀ e i j, IsAdjoint b (S.Urev e i j) (S.U e j i))
-    (hinv : ∀ e, (S.link e).IsInvertible) {x y : V} (p : Λ.Path x y) :
-    IsBoundedBy b (S.fermionHopping τ p) (Fintype.card n * Fintype.card n) := by
-  have h' : S.fermionHopping τ p = ∑ a, ∑ c, S.jwCreation τ x a *
-      (S.wilsonLine p a c * S.jwAnnihilation τ y c) := by
-    simp only [fermionHopping, dotProduct, mulVec, Finset.mul_sum]
-  have h := IsBoundedBy.sum (b := b) Finset.univ fun a _ ↦ IsBoundedBy.sum Finset.univ fun c _ ↦
-    (S.isBoundedBy_jwCreation hτ hψ hJ hc x a).mul zero_le_one
-      ((S.isBoundedBy_wilsonLine hadj hinv p a c).mul zero_le_one
-        (S.isBoundedBy_jwAnnihilation hτ hψ hJ hc y c))
-  rw [← h'] at h
-  simpa only [mul_one, Finset.sum_const, Finset.card_univ, nsmul_eq_mul] using h
-
-omit hJ hc in
-/-- **The adjoint of a hopping term is the hopping term of the reversed path.** -/
-theorem isAdjoint_fermionHopping (hadj : ∀ e i j, IsAdjoint b (S.Urev e i j) (S.U e j i)) {x y : V}
-    (p : Λ.Path x y) : IsAdjoint b (S.fermionHopping τ p) (S.fermionHopping τ p.reverse) := by
-  have h : S.fermionHopping τ p.reverse = ∑ a, ∑ c, S.jwCreation τ y c *
-      S.wilsonLine p.reverse c a * S.jwAnnihilation τ x a := by
-    rw [Finset.sum_comm]
-    simp only [fermionHopping, dotProduct, mulVec, Finset.mul_sum, mul_assoc]
-  have h' : S.fermionHopping τ p = ∑ a, ∑ c, S.jwCreation τ x a *
-      (S.wilsonLine p a c * S.jwAnnihilation τ y c) := by
-    simp only [fermionHopping, dotProduct, mulVec, Finset.mul_sum]
-  rw [h, h']
-  exact IsAdjoint.sum _ fun a _ ↦ IsAdjoint.sum _ fun c _ ↦
-    (S.isAdjoint_jwCreation hτ hψ x a).mul
-      ((S.isAdjoint_wilsonLine hadj p a c).mul (S.isAdjoint_jwCreation hτ hψ y c).symm)
-
-end Fermions
 
 end GaugeSystem
 

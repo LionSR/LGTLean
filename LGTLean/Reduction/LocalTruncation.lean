@@ -69,6 +69,7 @@ The statements mention no gauge theory; the file moves to QICLean with `LGT.Flux
 -/
 
 open Filter Finset ManyBody
+open LGT.PeriodicAverage (flow)
 open scoped ComplexConjugate lp Topology
 
 noncomputable section
@@ -150,12 +151,14 @@ theorem inner_diag_comm {W : X → ℝ} {Z : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, �
           cut_apply_of_notMem hxS, finVal, ite_eq_right hx, Complex.ofReal_zero, zero_mul]
     rw [h1]
     exact norm_cut_apply_le _ _
-  have h1 : ∀ S, inner ℂ (wS S) (Z u) = inner ℂ u (Z (wS S)) := fun S ↦ by
-    have h2 : inner ℂ (wS S) (Z u) =
-        inner ℂ u (mulOp _ _ (abs_finVal_le W (S.image W)) (Z u)) :=
-      (ContinuousLinearMap.isSelfAdjoint_iff_isSymmetric.1 (isSelfAdjoint_mulOp _ _ _)) u (Z u)
-    rw [h2]
-    exact congrArg (fun A : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ) ↦ inner ℂ u (A u)) (hZ (S.image W)).eq
+  have key : ∀ T : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ), IsSelfAdjoint T → Commute T Z →
+      inner ℂ (T u) (Z u) = inner ℂ u (Z (T u)) := fun T hT hTZ ↦ by
+    have h1 : inner ℂ (T u) (Z u) = inner ℂ u (T (Z u)) :=
+      ContinuousLinearMap.isSelfAdjoint_iff_isSymmetric.1 hT u (Z u)
+    have h2 : T (Z u) = Z (T u) := DFunLike.congr_fun hTZ.eq u
+    rw [h1, h2]
+  have h1 : ∀ S, inner ℂ (wS S) (Z u) = inner ℂ u (Z (wS S)) := fun S ↦
+    key _ (isSelfAdjoint_mulOp _ _ _) (hZ (S.image W))
   have h2 : Tendsto (fun S ↦ inner ℂ (wS S) (Z u)) atTop (𝓝 (inner ℂ w (Z u))) :=
     hlim.inner tendsto_const_nhds
   have h3 : Tendsto (fun S ↦ inner ℂ (wS S) (Z u)) atTop (𝓝 (inner ℂ u (Z w))) := by
@@ -483,7 +486,7 @@ private theorem error_aux (h : IsLocalHop 𝔄 𝓗 m φ S) (hN : ∀ k, N k ∈
     (hηθ : √q * η ≤ θ ^ 2 * U)
     {Y : Finset E} {O : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)} (hO : O ∈ 𝔄.region Y) (R : ℕ) :
     ‖inner ℂ (u t) ((cut (localBox m Y M) * O * cut (localBox m Y M)) (u t)) -
-        inner ℂ (u 0) (conjEvolution (simulator h hN M) t
+        inner ℂ (u 0) (flow (simulator h hN M) t
           (cut (localBox m Y M) * O * cut (localBox m Y M)) (u 0))‖ ≤
       |t| * (4 * J * ‖O‖ * U ^ 2 * θ *
           ((reach S Y 0).card * (√2 * Real.exp (b ^ 2 * (2 * (b * (J + δ)) * |t|))) +
@@ -511,8 +514,8 @@ private theorem error_aux (h : IsLocalHop 𝔄 𝓗 m φ S) (hN : ∀ k, N k ∈
       _ = (near S j).card * (J + δ) := by rw [sum_const, nsmul_eq_mul]
       _ ≤ _ := mul_le_mul_of_nonneg_right (by exact_mod_cast hb j) (by positivity)
   have hLR : ∀ k (A : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)), A ∈ 𝔄.region (S k) → ∀ s ∈ Set.uIcc 0 t,
-      ‖⁅A, conjEvolution T (t - s) O'⁆‖ ≤ 2 * ‖A‖ * ‖O‖ * y k := fun k A hA s hs ↦ by
-    have h1 := (simTerms h hN M).norm_lie_conjEvolution_le (isSelfAdjoint_simTerms h hN hNs M)
+      ‖⁅A, flow T (t - s) O'⁆‖ ≤ 2 * ‖A‖ * ‖O‖ * y k := fun k A hA s hs ↦ by
+    have h1 := (simTerms h hN M).norm_lie_flow_le (isSelfAdjoint_simTerms h hN hNs M)
       (h.siteOp_mem (ψ := φ) M) (fun e ↦ isSelfAdjoint_mulOp _ _ _) hspeed hA hO'm R (t - s)
     refine h1.trans (mul_le_mul (mul_le_mul_of_nonneg_left hO'n (by positivity)) ?_
       (by positivity) (by positivity))
@@ -529,9 +532,9 @@ private theorem error_aux (h : IsLocalHop 𝔄 𝓗 m φ S) (hN : ∀ k, N k ∈
       rw [← h1, add_apply, _root_.sum_apply]
     rw [← add_assoc, h2, add_sub_cancel]
   have hw : ∀ s, inner ℂ (g s - (∑ e, siteOp m φ M e + hoppingPart 𝓗) (u s))
-      (conjEvolution T (t - s) O' (u s)) = inner ℂ (u s) (conjEvolution T (t - s) O'
+      (flow T (t - s) O' (u s)) = inner ℂ (u s) (flow T (t - s) O'
         (g s - (∑ e, siteOp m φ M e + hoppingPart 𝓗) (u s))) := fun s ↦
-    inner_diag_comm (W := frozenEnergy m φ M) (fun F ↦ commute_conjEvolution_of_commute
+    inner_diag_comm (W := frozenEnergy m φ M) (fun F ↦ commute_flow_of_commute
       (commute_frozenEnergy_simulator h hN F M) (h.commute_frozenEnergy F M hO) _)
       (act_sub_eq_frozenEnergy h M (hg s))
   have hVs : ∀ j, IsSelfAdjoint (V j) := by
@@ -544,7 +547,7 @@ private theorem error_aux (h : IsLocalHop 𝔄 𝓗 m φ S) (hN : ∀ k, N k ∈
     · exact (isSelfAdjoint_hop 𝓗 k).sub (h1 k _ (isSelfAdjoint_hop 𝓗 k))
     · exact (h1 k _ (hNs k)).neg
   have hPm : ∀ k, P k ∈ 𝔄.region (S k) := fun k ↦ h.cut_mem _ _
-  refine (norm_inner_sub_conjEvolution_le_sum O' hTs hu hU hVs hk hw
+  refine (norm_inner_sub_flow_le_sum O' hTs hu hU hVs hk hw
     (c := Sum.elim (fun k ↦ 4 * J * ‖O‖ * U ^ 2 * θ * √(y k))
       (fun k ↦ 2 * δ * ‖O‖ * U ^ 2 * y k)) ?_).trans ?_
   · rintro (k | k)
@@ -557,7 +560,7 @@ private theorem error_aux (h : IsLocalHop 𝔄 𝓗 m φ S) (hN : ∀ k, N k ∈
           linarith [hJ k]
         have h1 := hLR k (V (Sum.inl k))
           (sub_mem (h.hop_mem k) (mul_mem (mul_mem (hPm k) (h.hop_mem k)) (hPm k))) s hs
-        calc ‖⁅V (Sum.inl k), conjEvolution T (t - s) O'⁆‖ * U ^ 2
+        calc ‖⁅V (Sum.inl k), flow T (t - s) O'⁆‖ * U ^ 2
             ≤ 2 * (2 * J) * ‖O‖ * y k * U ^ 2 := by
               refine mul_le_mul_of_nonneg_right (h1.trans ?_) (by positivity)
               have := hy0 k
@@ -579,7 +582,7 @@ private theorem error_aux (h : IsLocalHop 𝔄 𝓗 m φ S) (hN : ∀ k, N k ∈
         rw [hV, Sum.elim_inr, norm_neg]
         exact (norm_conj_cut_le _ _).trans (hδ k)
       have h1 := hLR k (V (Sum.inr k)) (neg_mem (mul_mem (mul_mem (hPm k) (hN k)) (hPm k))) s hs
-      calc ‖⁅V (Sum.inr k), conjEvolution T (t - s) O'⁆‖ * U ^ 2
+      calc ‖⁅V (Sum.inr k), flow T (t - s) O'⁆‖ * U ^ 2
           ≤ 2 * δ * ‖O‖ * y k * U ^ 2 := by
             refine mul_le_mul_of_nonneg_right (h1.trans ?_) (by positivity)
             have := hy0 k
@@ -611,7 +614,7 @@ theorem norm_local_observable_sub_le_of_tail (h : IsLocalHop 𝔄 𝓗 m φ S)
     (hη : ∀ s ∈ Set.uIcc 0 t, ∀ e, ‖cut {x | (M : ℤ) - 1 ≤ |m e x|} (u s)‖ ≤ η)
     (hηθ : √q * η ≤ θ ^ 2 * U)
     {Y : Finset E} {O : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)} (hO : O ∈ 𝔄.region Y) :
-    ‖inner ℂ (u t) (O (u t)) - inner ℂ (u 0) (conjEvolution (simulator h hN M) t
+    ‖inner ℂ (u t) (O (u t)) - inner ℂ (u 0) (flow (simulator h hN M) t
         (cut (localBox m Y M) * O * cut (localBox m Y M)) (u 0))‖ ≤
       ‖O‖ * (2 * (√Y.card * η) * U + |t| * (reach S Y 0).card * U ^ 2 *
         (4 * √2 * J * θ * Real.exp (2 * b ^ 3 * (J + δ) * |t|) +
@@ -677,7 +680,7 @@ theorem norm_local_observable_sub_le (h : IsLocalHop 𝔄 𝓗 m φ S)
     (hu : ∀ t, HasDerivAt u (-Complex.I • g t) t) (hg : ∀ t x, g t x = 𝓗.act (u t) x) {a : ℕ}
     (h0 : ∀ e x, (a : ℤ) ≤ |m e x| → u 0 x = 0) (D : ℕ)
     {Y : Finset E} {O : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)} (hO : O ∈ 𝔄.region Y) (t : ℝ) :
-    ‖inner ℂ (u t) (O (u t)) - inner ℂ (u 0) (conjEvolution (simulator h hN (a + D + 1)) t
+    ‖inner ℂ (u t) (O (u t)) - inner ℂ (u 0) (flow (simulator h hN (a + D + 1)) t
         (cut (localBox m Y (a + D + 1)) * O * cut (localBox m Y (a + D + 1))) (u 0))‖ ≤
       ‖O‖ * ‖u 0‖ ^ 2 * (2 * √(2 * Y.card) * Real.exp (Real.sinh 1 * b * J * |t| - D) +
         |t| * (reach S Y 0).card *
@@ -749,7 +752,7 @@ theorem norm_local_observable_sub_le (h : IsLocalHop 𝔄 𝓗 m φ S)
     linarith
   have hθ : √q * (√2 * Real.exp (w - D) * ‖u 0‖) ≤
       (√(2 * q) * Real.exp ((w - D) / 2)) ^ 2 * ‖u 0‖ := by
-    rw [mul_pow, Real.sq_sqrt (by positivity), ← Real.exp_nat_mul,
+    rw [mul_pow, Real.sq_sqrt (by positivity), ← Real.exp_natCast_mul,
       show ((2 : ℕ) : ℝ) * ((w - D) / 2) = w - D by push_cast; ring]
     have h1 : √q * √2 ≤ 2 * q := by
       have h2 : √(q : ℝ) ≤ q := by
@@ -784,7 +787,7 @@ theorem norm_local_observable_sub_le_of_sparse (h : IsLocalHop 𝔄 𝓗 m φ S)
     (hu : ∀ t, HasDerivAt u (-Complex.I • g t) t) (hg : ∀ t x, g t x = 𝓗.act (u t) x) {a : ℕ}
     (h0 : ∀ e x, (a : ℤ) ≤ |m e x| → u 0 x = 0) (D : ℕ)
     {Y : Finset E} {O : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)} (hO : O ∈ 𝔄.region Y) (t : ℝ) :
-    ‖inner ℂ (u t) (O (u t)) - inner ℂ (u 0) (conjEvolution (simulator h hN (a + D + 1)) t
+    ‖inner ℂ (u t) (O (u t)) - inner ℂ (u 0) (flow (simulator h hN (a + D + 1)) t
         (cut (localBox m Y (a + D + 1)) * O * cut (localBox m Y (a + D + 1))) (u 0))‖ ≤
       ‖O‖ * ‖u 0‖ ^ 2 * (2 * √(2 * Y.card) * Real.exp (Real.sinh 1 * (q * n) * J * |t| - D) +
         |t| * (Y.card * n) *
@@ -792,8 +795,8 @@ theorem norm_local_observable_sub_le_of_sparse (h : IsLocalHop 𝔄 𝓗 m φ S)
               (Real.sinh 1 * (q * n) * J * |t| - D) / 2) +
             2 * δ * Real.exp (2 * (q * n) ^ 2 * (J + δ) * |t|))) := by
   classical
-  have h1 := norm_local_observable_sub_le h hN hNs hJ hδ0 hJ0 hδ hq (card_near_le hn hq) hu hg h0 D
-    hO t
+  have h1 := norm_local_observable_sub_le h hN hNs hJ hδ0 hJ0 hδ hq
+    (card_near_support_le hn hq) hu hg h0 D hO t
   push_cast at h1
   have h2 : ((reach S Y 0).card : ℝ) ≤ Y.card * n := by exact_mod_cast card_reach_zero_le hn Y
   refine h1.trans (mul_le_mul_of_nonneg_left (add_le_add le_rfl
@@ -849,7 +852,7 @@ theorem norm_local_observable_sub_le_of_register (h : IsLocalHop 𝔄 𝓗 m φ 
     {Y : Finset E} {O : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)} (hO : O ∈ 𝔄.region Y) (t : ℝ) {ε : ℝ}
     (hε : 0 < ε) {D : ℕ} (hD : (4 * (q * n) ^ 3 + 2 * (q * n)) * (J * |t|) + 2 * Real.log
       (1 + (2 * √(2 * Y.card) + 8 * (Y.card * n) * √q * (J * |t|)) / ε) ≤ D) :
-    ‖inner ℂ (u t) (O (u t)) - inner ℂ (u 0) (conjEvolution
+    ‖inner ℂ (u t) (O (u t)) - inner ℂ (u 0) (flow
         (simulator h (N := fun _ ↦ 0) (fun _ ↦ zero_mem _) (a + D + 1)) t
         (cut (localBox m Y (a + D + 1)) * O * cut (localBox m Y (a + D + 1))) (u 0))‖ ≤
       ε * (‖O‖ * ‖u 0‖ ^ 2) := by

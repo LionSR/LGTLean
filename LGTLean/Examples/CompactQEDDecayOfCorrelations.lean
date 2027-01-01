@@ -69,10 +69,10 @@ variable {V E P : Type*} {Λ : Lattice V E} {plaq : P → Σ x : V, Λ.Path x x}
 `m = g²/2 - 2 e n/g²` and `v = 2 e q n/g²`, for a lattice with every link in at most `n` plaquettes
 and at most `q` links in every plaquette. -/
 def decayRate (g : ℝ) (n q : ℕ) : ℝ :=
-  strongGap g n ^ 2 / (strongGap g n ^ 2 + 2 * (2 * Real.exp 1 * q * (n * (1 / g ^ 2))) ^ 2)
+  volumeGap g n ^ 2 / (volumeGap g n ^ 2 + 2 * (2 * Real.exp 1 * q * (n * (1 / g ^ 2))) ^ 2)
 
 theorem decayRate_pos (hg : 4 * (q + 2) * Real.exp 1 * n < g ^ 4) : 0 < decayRate g n q := by
-  have h := strongGap_pos hg
+  have h := volumeGap_pos hg
   rw [decayRate]
   positivity
 
@@ -103,7 +103,7 @@ theorem IsVolumeGroundState.norm_mul_sub_le {F : Finset P} {ψ : ℓ²(E →₀ 
     ‖vectorFunctional ψ (A * B) - vectorFunctional ψ A * vectorFunctional ψ B‖ ≤
       ‖A‖ * ‖B‖ * (1 + Z.card * √r) * Real.exp (-(r * decayRate g n q)) := by
   obtain ⟨E₀, h⟩ := hψ.exists_isGappedGroundState hn hq hq0 hg
-  exact h.norm_vectorFunctional_mul_sub_le (strongGap_pos hg)
+  exact h.norm_vectorFunctional_mul_sub_le (volumeGap_pos hg)
     (isUniform_plaquetteInteraction hn hq) hq0 (isOnSite_hopDataFinsupp Λ plaq g) hA hB hZY hr0 hr
 
 /-- **Exponential decay of correlations in infinite volume at strong coupling.** Let
@@ -132,8 +132,8 @@ the same state for all finite sets of links and all bounded operators on them. -
 theorem exists_decay [Countable E] [Countable P] (hflow : ∀ p e, |(plaq p).2.finsuppFlow e| ≤ 1)
     (hn0 : 0 < n) :
     ∃ ω : observables E →L[ℂ] ℂ, IsGroundState (fun t A ↦ dynamics g hn hq t A) ω ∧
-      HasGap (fun t A ↦ dynamics g hn hq t A) ω (strongGap g n) ∧
-      IsLocallyGapped Λ plaq g (strongGap g n) ω ∧ ObeysGaussLaw Λ ω ∧ HasSmallFluxes g n ω ∧
+      HasGap (fun t A ↦ dynamics g hn hq t A) ω (volumeGap g n) ∧
+      IsLocallyGapped Λ plaq g (volumeGap g n) ω ∧ ObeysGaussLaw Λ ω ∧ HasSmallFluxes g n ω ∧
         ∀ (Y Z : Finset E) (r : ℕ), Disjoint Z Y → 0 < r →
           (∀ p ∈ ball (fun p ↦ (plaq p).2.finsuppFlow.support) Y r,
             Disjoint (plaq p).2.finsuppFlow.support Z) →
@@ -268,8 +268,8 @@ than `r ≥ 1`, with the rate `μ = m²/(m² + 2 v²) > 0`, `v = 16 e (d - 1)/g�
 theorem exists_decay_hypercubic (hd : 2 ≤ d) (hg : 48 * Real.exp 1 * (d - 1) < g ^ 4) :
     ∃ ω : observables ((Fin d → ZMod 0) × Fin d) →L[ℂ] ℂ,
       IsGroundState (fun t A ↦ hypercubicDynamics g d t A) ω ∧
-        HasGap (fun t A ↦ hypercubicDynamics g d t A) ω (strongGap g (2 * (d - 1))) ∧
-        IsLocallyGapped (hypercubicTorus 0 d) hypercubicSquare g (strongGap g (2 * (d - 1))) ω ∧
+        HasGap (fun t A ↦ hypercubicDynamics g d t A) ω (volumeGap g (2 * (d - 1))) ∧
+        IsLocallyGapped (hypercubicTorus 0 d) hypercubicSquare g (volumeGap g (2 * (d - 1))) ω ∧
           ObeysGaussLaw (hypercubicTorus 0 d) ω ∧ HasSmallFluxes g (2 * (d - 1)) ω ∧
             ∀ (Y Z : Finset ((Fin d → ZMod 0) × Fin d)) (r : ℕ), 0 < r →
               (∀ e ∈ Z, ∀ e' ∈ Y, r < linkDist e e') →

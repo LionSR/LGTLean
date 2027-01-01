@@ -3,7 +3,8 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
-import LGTLean.Net.ColumnNorm
+import LGTLean.Net.ColumnSchurTest
+import LGTLean.Net.MinMaxProjection
 import LGTLean.Reduction.ClusterGroundState
 import LGTLean.Reduction.EnergyDensityProduct
 
@@ -151,10 +152,10 @@ theorem mul_le_of_fiber (c : X → C) {H : Module.End ℂ M}
   classical
   have h1 := basisInner_eq_sum_fiberPart (b := b) c (H := 1) (fun x x' hx ↦ by
     by_contra h2
-    rw [Module.End.one_apply, b.repr_self, Finsupp.single_eq_of_ne] at hx
+    rw [one_apply_eq_self, b.repr_self, Finsupp.single_eq_of_ne] at hx
     · exact hx rfl
     · exact fun h3 ↦ h2 (congrArg c h3)) y
-  simp only [Module.End.one_apply] at h1
+  simp only [one_apply_eq_self] at h1
   rw [h1, basisInner_eq_sum_fiberPart c hH y, Complex.re_sum, Complex.re_sum, mul_sum]
   refine sum_le_sum fun c₀ _ ↦ h c₀ _ fun x hx ↦ ?_
   rw [repr_fiberPart] at hx
@@ -264,8 +265,7 @@ theorem exists_groundState (h : IsWeaklyCoupled b A S φ σ z₀ v Δ n k) {d : 
         exact repr_update_of_commute_indexUnit (h.commute i e he)
           (x := j l) (x' := j l') (congrArg Subtype.val hl) z
       sum_le := fun l' ↦ by
-        refine le_trans (le_of_eq ?_) ((sum_le_normOne (b := b) (A i (b (j l'))) (univ.map j)).trans
-          (h.isColumnBounded i _))
+        refine le_trans (le_of_eq ?_) ((h.isColumnBounded i).sum_norm_repr_le (j l') (univ.map j))
         rw [sum_map] }
   have hKσ : ∀ i l l', K i l l' ≠ 0 → σ (j l).2 = σ (j l').2 := fun i l l' hl ↦
     h.charge_eq i _ _ hl
@@ -303,7 +303,7 @@ theorem exists_groundState (h : IsWeaklyCoupled b A S φ σ z₀ v Δ n k) {d : 
       zero_le := h.zero_le
       small := h.small }
   obtain ⟨Ω, E₁, hΩ0, hΩσ, hΩe, hgap⟩ := hcs.exists_groundState (σ := fun l ↦ σ (j l).2)
-    (fun i l l' ↦ (isAdjoint_iff_repr.1 (h.isAdjoint i) _ _).symm) (fun l C _ ↦ by
+    (fun i l l' ↦ (isAdjoint_iff.1 (h.isAdjoint i) _ _).symm) (fun l C _ ↦ by
       rw [hj, hj, hj]
       dsimp only
       rw [hpw, hpw']
@@ -419,7 +419,7 @@ theorem add_mul_le (h : IsWeaklyCoupled b A S φ σ z₀ v Δ n k) {d : Y × (E 
     · rw [h1, mul_zero]
     · exact absurd ((hy x h1).1.2.symm.trans (hΩ x (Finsupp.mem_support_iff.1 hx)).2.2) hq
   have hN : 0 < (basisInner b Ω Ω).re := by
-    refine lt_of_le_of_ne (re_basisInner_self_nonneg b Ω) fun h1 ↦ ?_
+    refine lt_of_le_of_ne (re_basisInner_self_nonneg (b := b) Ω) fun h1 ↦ ?_
     have h2 : basisInner b Ω Ω = 0 := by rw [← ofReal_re_basisInner_self, ← h1, Complex.ofReal_zero]
     rw [basisInner_self_eq_zero_iff] at h2
     rw [h2] at hΩ0
@@ -428,7 +428,8 @@ theorem add_mul_le (h : IsWeaklyCoupled b A S φ σ z₀ v Δ n k) {d : Y × (E 
     have h1 := hE₀ Ω fun x hx ↦ ⟨fun e ↦ hFR _ ((hΩ x hx).2.1 e), (hΩ x hx).2.2⟩
     rw [hΩe Ω fun x hx ↦ ⟨(hΩ x hx).1, (hΩ x hx).2.1⟩, Complex.re_ofReal_mul] at h1
     exact le_of_mul_le_mul_right h1 hN
-  refine (mul_le_mul_of_nonneg_right (add_le_add_left hE κ) (re_basisInner_self_nonneg b y)).trans
+  refine (mul_le_mul_of_nonneg_right (add_le_add_left hE κ)
+    (re_basisInner_self_nonneg (b := b) y)).trans
     (hgap q κ (fun l hl _ hσ ↦ hκ l (fun e ↦ hFR _ (hl e)) hσ) y
       (fun x hx ↦ ⟨(hy x hx).2, hyF x hx, (hy x hx).1.2⟩) hΩy)
 

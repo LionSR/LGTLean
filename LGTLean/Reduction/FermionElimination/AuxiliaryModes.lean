@@ -15,7 +15,7 @@ import Mathlib.RingTheory.TensorProduct.Basic
 The transformation `𝒰` of Zohar and Cirac acts on the physical Hilbert space of a lattice gauge
 theory with fermionic matter together with auxiliary Majorana modes: a mode `c_x` of type I at
 every vertex and a mode `ζ_{x,ℓ}` of type II at every end of every link, all of them fermions
-that anticommute with each other and with the physical fermions (lines 205–220 of the source).
+that anticommute with each other and with the physical fermions (lines 210–220 of the source).
 `LGT.FermionElimination.Setup` axiomatizes these modes in an abstract algebra. This file
 constructs them for any gauge system with fermionic matter and puts the gauge system and the
 transformation in one algebra, so that the statements of
@@ -39,7 +39,7 @@ invariant under every left translation. With these data
 **The vacuum of the modes of type II.** For every `Setup` the operators `f_ℓ f_ℓ†` are commuting
 projections, and their product `LGT.FermionElimination.Setup.vacuum` satisfies
 `f_ℓ f_ℓ† Ω = Ω` for every link: right multiplication by it projects onto the vacuum of the modes
-of type II, `f_ℓ Ω_{II} = 0` (lines 257–265 of the source).
+of type II, `f_ℓ Ω_{II} = 0` (lines 258–262 of the source).
 
 **The transformed Hamiltonian.** For the fermionic Kogut–Susskind Hamiltonian
 `H = Σ_e E_e + Σ_v M_v + Σ_p β_p Tr W(p) + Σ_h t_h ψ†_{x_h} W(p_h) ψ_{y_h}` of a gauge system,
@@ -48,7 +48,7 @@ of the modes of type II: the electric and mass terms are fixed (the mass terms m
 `τ`), every Wilson loop is multiplied by its sign factor `ξ` and the coefficient
 `(-1)^k (-i)^N (-1)^r` of `LGT.FermionElimination.Setup.globalConj_trace_path`, and every
 hopping term becomes `(-1)^k (-i)^N (-1)^r ξ η†_x W(p) η_y` with `η = c ψ` (`etadef`). This is
-`H̃ = H̃_M + H̃_E + H̃_B + H̃_I` of the source (lines 275–302) for the gauge system; the source
+`H̃ = H̃_M + H̃_E + H̃_B + H̃_I` of the source (lines 278–302) for the gauge system; the source
 states it for the square lattice with the order `h, v, h', v'`, which is one choice of the link
 order here.
 
@@ -58,10 +58,10 @@ The vacuum projection is nonzero for a nontrivial algebra of observables
 lattice of the source is `LGT.FermionElimination.squareOrder`
 (`LGTLean.Reduction.FermionElimination.SquareOrder`).
 
-Source: Zohar and Cirac, arXiv:1805.05347, lines 196–220 (the auxiliary modes, "all the majorana
+Source: Zohar and Cirac, arXiv:1805.05347, lines 201–220 (the auxiliary modes, "all the majorana
 operators anticommute with each other and square to the identity operator"), `Ulocdef` (lines
-222–239), `Urtrans` (lines 244–255), lines 257–265 (the vacuum of the modes of type II), `etadef`
-(line 267), the transformed Hamiltonian (lines 275–302), and appendix A, lines 466–514 (the
+222–239), `Urtrans` (lines 244–255), lines 258–262 (the vacuum of the modes of type II), `etadef`
+(line 267), the transformed Hamiltonian (lines 278–302), and appendix A, lines 466–514 (the
 operator `P` from a central element).
 
 ## Main definitions
@@ -212,7 +212,7 @@ theorem commute_ffDag (ℓ ℓ' : E) : Commute (S.ffDag ℓ) (S.ffDag ℓ') := b
 variable [Fintype E]
 
 /-- **The projection onto the vacuum of the modes of type II**, `Ω = ∏_ℓ f_ℓ f_ℓ†`, the product
-of the commuting projections of the links. Source: arXiv:1805.05347, lines 257–265
+of the commuting projections of the links. Source: arXiv:1805.05347, lines 258–262
 (`f_r 𝒰(ℋ_phys ⊗ |Ω_I⟩ ⊗ |Ω_II⟩) = 0`). -/
 def vacuum : R :=
   Finset.univ.noncommProd S.ffDag fun ℓ _ ℓ' _ _ ↦ S.commute_ffDag ℓ ℓ'
@@ -297,7 +297,7 @@ variable {G : Type*} [Group G] {n : Type*} [Fintype n] [DecidableEq n] {V E : Ty
 
 /-- **The auxiliary Majorana mode** `Γ ⊗ γ_k`, with the Klein factor `Γ = ∏_v τ_v`, the total
 parity of the matter, so that it anticommutes with the physical fermions. Source:
-arXiv:1805.05347, lines 205–220. -/
+arXiv:1805.05347, lines 210–220. -/
 def auxMode (k : V ⊕ V × E) : AuxAlgebra 𝒜 V E :=
   GS.jwStringOn τ Finset.univ ⊗ₜ majorana k
 
@@ -331,7 +331,7 @@ abbrev linkParity (ℓ : E) : AuxAlgebra 𝒜 V E :=
 
 /-- **The fermion elimination for a gauge system**: the auxiliary modes `c_x = Γ ⊗ γ_x` and
 `ζ_{x,ℓ} = Γ ⊗ γ_{x,ℓ}` and the operators `P_ℓ = Θᴸ_z ⊗ 1`, for string elements `τ_v` with
-`τ_v² = 1` and an element `z` with `z² = 1`. Source: arXiv:1805.05347, lines 196–220 and
+`τ_v² = 1` and an element `z` with `z² = 1`. Source: arXiv:1805.05347, lines 201–220 and
 line 144. -/
 def eliminationSetup (O : LinkOrder Λ) (hτ : ∀ v, τ v * τ v = 1) (hz : z * z = 1) :
     Setup O (AuxAlgebra 𝒜 V E) where
@@ -397,7 +397,7 @@ theorem globalConj_physEmb_of_commute {a : 𝒜} (hΓ : Commute a (GS.jwStringOn
     ⟨hm.commute_C hℓ, (hP ℓ).map (physEmb 𝒜 V E)⟩
 
 /-- **The electric terms are fixed by `Φ`**: an invariant link operator commutes with the
-total parity and with `P`. Source: arXiv:1805.05347, line 243 and `PE` (line 151). -/
+total parity and with `P`. Source: arXiv:1805.05347, line 243 and `PE` (line 150). -/
 theorem globalConj_electric {e : E} {a : AL e} (ha : a ∈ (GS.link e).invariants) :
     (GS.eliminationSetup τ z O hτ hz).globalConj (physEmb 𝒜 V E (GS.linkEmb e a)) =
       physEmb 𝒜 V E (GS.linkEmb e a) := by
@@ -432,7 +432,7 @@ theorem mapMatrix_physEmb_wilsonLine {x y : V} (p : Λ.Path x y) :
 and every `Ω` in the vacuum of the modes of type II,
 `Φ(Tr W(p)) Ω = (-1)^k (-i)^N (-1)^r ξ Tr W(p) Ω`. For the plaquettes of the square lattice
 this is `HBtr`. Source: arXiv:1805.05347, `HBtr` (lines 294–302), line 304, and appendix B,
-lines 591–615; an extension of the source beyond the plaquette. -/
+lines 584–615; an extension of the source beyond the plaquette. -/
 theorem globalConj_wilsonLoop (hD : D z = -1) {x : V} (p : Λ.Path x x) {Ω : AuxAlgebra 𝒜 V E}
     (hΩ : ∀ ℓ, (GS.eliminationSetup τ z O hτ hz).ffDag ℓ * Ω = Ω) :
     (GS.eliminationSetup τ z O hτ hz).globalConj (physEmb 𝒜 V E (GS.wilsonLoop p)) * Ω =
@@ -481,7 +481,7 @@ theorem eliminationSetup_fermion (hJW : ∀ v, (GS.matter v).IsJWString (τ v)) 
 `p` from `x` to `y` and every `Ω` in the vacuum of the modes of type II,
 `Φ(ψ†_x W(p) ψ_y) Ω = (-1)^k (-i)^N (-1)^r ξ η†_x W(p) η_y Ω`. For a single link this is the
 transformed `H_hor`, `H_vert` of the source, and for the horizontal string `mestr`. Source:
-arXiv:1805.05347, `Urtrans` (lines 244–255), `etadef` (line 267), lines 280–290 and `mestr`
+arXiv:1805.05347, `Urtrans` (lines 244–255), `etadef` (line 267), lines 280–291 and `mestr`
 (lines 303–316). -/
 theorem globalConj_fermionHopping (hD : D z = -1) (hJW : ∀ v, (GS.matter v).IsJWString (τ v))
     {x y : V} (p : Λ.Path x y) {Ω : AuxAlgebra 𝒜 V E}
@@ -518,7 +518,7 @@ The source states this for the square lattice in the order `h, v, h', v'`, with 
 and the hopping terms along single links: `H̃_E = H_E`, `H̃_M` with `η` in place of `ψ`,
 `H̃_hor = -iε Σ_h ξ_h η†_x U_h η_y + h.c.` and likewise for `H̃_vert`, and `H̃_B` (`HBtr`).
 Here the lattice, the link order and the paths are arbitrary. Source: arXiv:1805.05347,
-lines 275–302. -/
+lines 278–302. -/
 theorem globalConj_fermionicHamiltonian (hD : D z = -1)
     (hJW : ∀ v, (GS.matter v).IsJWString (τ v)) (K : GS.KogutSusskind P H)
     (hmass : ∀ v, Commute (τ v) (K.mass v)) {Ω : AuxAlgebra 𝒜 V E}

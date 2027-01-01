@@ -25,3 +25,4 @@
 
 # Paper sources are fetched locally and not redistributed (see Papers/NOTICE.md)
 /Papers/*/
+__pycache__/

@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Net.BasisL2
+import LGTLean.Net.MinMaxProjection
 
 /-!
 # The energy of a state after the creation or annihilation of a fermion
@@ -178,8 +179,8 @@ theorem basisInner_carSum (hadj : ∀ a, IsAdjoint b (d a) (c a)) (T : Module.En
       ∑ a, (basisInner b (d a Ψ) (T (d a Ψ)) + basisInner b (c a Ψ) (T (c a Ψ))) := by
   rw [carSum, LinearMap.sum_apply, map_sum]
   refine sum_congr rfl fun a _ ↦ ?_
-  rw [LinearMap.add_apply, map_add, mul_assoc, mul_assoc, Module.End.mul_apply,
-    Module.End.mul_apply, Module.End.mul_apply, Module.End.mul_apply, hadj, (hadj a).symm]
+  rw [LinearMap.add_apply, map_add, mul_assoc, mul_assoc, mul_apply_eq_comp,
+    mul_apply_eq_comp, mul_apply_eq_comp, mul_apply_eq_comp, hadj, (hadj a).symm]
 
 omit [DecidableEq n] in
 theorem re_basisInner_carSum (hadj : ∀ a, IsAdjoint b (d a) (c a)) (T : Module.End ℂ M) (Ψ : M) :
@@ -195,10 +196,10 @@ theorem sum_re_basisInner_self (hadj : ∀ a, IsAdjoint b (d a) (c a))
     ∑ a, ((basisInner b (d a Ψ) (d a Ψ)).re + (basisInner b (c a Ψ) (c a Ψ)).re) =
       Fintype.card n * (basisInner b Ψ Ψ).re := by
   have h := re_basisInner_carSum hadj 1 Ψ
-  simp only [Module.End.one_apply] at h
+  simp only [one_apply_eq_self] at h
   rw [← h, carSum]
   simp only [mul_one]
-  rw [h1, LinearMap.smul_apply, Module.End.one_apply, map_nsmul, Complex.re_nsmul, nsmul_eq_mul]
+  rw [h1, LinearMap.smul_apply, one_apply_eq_self, map_nsmul, Complex.re_nsmul, nsmul_eq_mul]
 
 theorem IsCARFamily.sum_mul_add_mul (h : IsCARFamily c d) :
     ∑ a, (c a * d a + d a * c a) = Fintype.card n • (1 : Module.End ℂ M) := by
@@ -214,12 +215,12 @@ theorem abs_re_basisInner_sum_sub_le (hadj : ∀ a, IsAdjoint b (d a) (c a)) (h 
       ∑ a, ((basisInner b (d a Ψ) (d a Ψ)).re - (basisInner b (c a Ψ) (c a Ψ)).re) := by
     rw [LinearMap.sum_apply, map_sum, Complex.re_sum]
     refine sum_congr rfl fun a _ ↦ ?_
-    rw [LinearMap.sub_apply, map_sub, Module.End.mul_apply, Module.End.mul_apply,
+    rw [LinearMap.sub_apply, map_sub, mul_apply_eq_comp, mul_apply_eq_comp,
       ← hadj a Ψ (d a Ψ), ← (hadj a).symm Ψ (c a Ψ), Complex.sub_re]
   rw [h1, ← sum_re_basisInner_self hadj h.sum_mul_add_mul]
   refine (abs_sum_le_sum_abs _ _).trans (sum_le_sum fun a _ ↦ ?_)
-  have h2 := re_basisInner_self_nonneg b (d a Ψ)
-  have h3 := re_basisInner_self_nonneg b (c a Ψ)
+  have h2 := re_basisInner_self_nonneg (b := b) (d a Ψ)
+  have h3 := re_basisInner_self_nonneg (b := b) (c a Ψ)
   rw [abs_le]
   constructor <;> linarith
 
@@ -235,11 +236,11 @@ theorem two_mul_norm_basisInner_hop_le (hadj : ∀ a, IsAdjoint b (d a) (c a))
     2 * ‖basisInner b Ψ ((d ⬝ᵥ A) Ψ)‖ ≤ Fintype.card n * (basisInner b Ψ Ψ).re := by
   have h3 : basisInner b Ψ ((d ⬝ᵥ A) Ψ) = ∑ a, basisInner b (c a Ψ) (A a Ψ) := by
     rw [dotProduct, LinearMap.sum_apply, map_sum]
-    exact sum_congr rfl fun a _ ↦ by rw [Module.End.mul_apply, (hadj a).symm]
+    exact sum_congr rfl fun a _ ↦ by rw [mul_apply_eq_comp, (hadj a).symm]
   have h4 : basisInner b Ψ ((d ⬝ᵥ A) Ψ) = -∑ a, basisInner b (A' a Ψ) (d a Ψ) := by
     rw [dotProduct, LinearMap.sum_apply, map_sum, ← sum_neg_distrib]
     refine sum_congr rfl fun a _ ↦ ?_
-    rw [hanti, LinearMap.neg_apply, map_neg, Module.End.mul_apply, hA]
+    rw [hanti, LinearMap.neg_apply, map_neg, mul_apply_eq_comp, hA]
   have h5 : 2 * ‖basisInner b Ψ ((d ⬝ᵥ A) Ψ)‖ ≤
       ∑ a, ((basisInner b (c a Ψ) (c a Ψ)).re + (basisInner b (A a Ψ) (A a Ψ)).re) := by
     rw [h3]

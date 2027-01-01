@@ -138,36 +138,58 @@ the Wilson line of the path. For a single link this is `ψ†_x U ψ_y`
 def hopping {x y : V} (p : Λ.Path x y) : 𝒜 :=
   S.creation x ⬝ᵥ (S.wilsonLine p *ᵥ S.annihilation y)
 
+section Unit
+
+variable {w : 𝒜ˣ} {g : V → G}
+
+/-- **Covariance of Wilson lines** under a unit acting on the links as the gauge transformation `g`:
+the Wilson line of a path from `x` to `y` becomes `D(g(x))⁻¹ W D(g(y))`. -/
+theorem conj_wilsonLine
+    (hw : ∀ e a, conjAlgEquiv 𝕜 w (S.linkEmb e a) =
+      S.linkEmb e (conjAlgEquiv 𝕜 (S.linkAct e g) a)) : ∀ {x y : V} (p : Λ.Path x y),
+    (conjAlgEquiv 𝕜 w).mapMatrix (S.wilsonLine p) =
+      liftMatrix 𝒜 (D (g x)⁻¹) * S.wilsonLine p * liftMatrix 𝒜 (D (g y))
+  | _, _, .nil v => by
+    rw [wilsonLine_nil, map_one, Matrix.mul_one, GaugeLink.liftMatrix_inv_mul_liftMatrix]
+  | _, _, .forward e p => by
+    rw [wilsonLine_forward, map_mul, S.conj_U hw, conj_wilsonLine hw p]
+    simp only [Matrix.mul_assoc]
+    rw [← Matrix.mul_assoc (liftMatrix 𝒜 (D (g (Λ.dst e)))),
+      GaugeLink.liftMatrix_mul_liftMatrix_inv, Matrix.one_mul]
+  | _, _, .backward e p => by
+    rw [wilsonLine_backward, map_mul, S.conj_Urev hw, conj_wilsonLine hw p]
+    simp only [Matrix.mul_assoc]
+    rw [← Matrix.mul_assoc (liftMatrix 𝒜 (D (g (Λ.src e)))),
+      GaugeLink.liftMatrix_mul_liftMatrix_inv, Matrix.one_mul]
+
+/-- **Wilson loops are invariant** under a unit acting on the links as a gauge transformation. -/
+theorem conj_wilsonLoop
+    (hw : ∀ e a, conjAlgEquiv 𝕜 w (S.linkEmb e a) =
+      S.linkEmb e (conjAlgEquiv 𝕜 (S.linkAct e g) a)) {x : V} (p : Λ.Path x x) :
+    conjAlgEquiv 𝕜 w (S.wilsonLoop p) = S.wilsonLoop p := by
+  have h : conjAlgEquiv 𝕜 w (S.wilsonLoop p) =
+      ((conjAlgEquiv 𝕜 w).mapMatrix (S.wilsonLine p)).trace := by
+    simp [wilsonLoop, Matrix.trace, map_sum]
+  rw [h, S.conj_wilsonLine hw, wilsonLoop,
+    trace_liftMatrix_mul_mul (by rw [← map_mul, mul_inv_cancel, map_one])]
+
+end Unit
+
 section Gauge
 
 variable [Fintype V] [Fintype E]
 
 /-- **Covariance of Wilson lines.** Under the gauge transformation `g`, the Wilson line of a path
 from `x` to `y` becomes `D(g(x))⁻¹ W D(g(y))`. -/
-theorem conj_gauge_wilsonLine (g : V → G) : ∀ {x y : V} (p : Λ.Path x y),
+theorem conj_gauge_wilsonLine (g : V → G) {x y : V} (p : Λ.Path x y) :
     (conjAlgEquiv 𝕜 (S.gauge g)).mapMatrix (S.wilsonLine p) =
-      liftMatrix 𝒜 (D (g x)⁻¹) * S.wilsonLine p * liftMatrix 𝒜 (D (g y))
-  | _, _, .nil v => by
-    rw [wilsonLine_nil, map_one, Matrix.mul_one, GaugeLink.liftMatrix_inv_mul_liftMatrix]
-  | _, _, .forward e p => by
-    rw [wilsonLine_forward, map_mul, conj_gauge_U, conj_gauge_wilsonLine g p]
-    simp only [Matrix.mul_assoc]
-    rw [← Matrix.mul_assoc (liftMatrix 𝒜 (D (g (Λ.dst e)))),
-      GaugeLink.liftMatrix_mul_liftMatrix_inv, Matrix.one_mul]
-  | _, _, .backward e p => by
-    rw [wilsonLine_backward, map_mul, conj_gauge_Urev, conj_gauge_wilsonLine g p]
-    simp only [Matrix.mul_assoc]
-    rw [← Matrix.mul_assoc (liftMatrix 𝒜 (D (g (Λ.src e)))),
-      GaugeLink.liftMatrix_mul_liftMatrix_inv, Matrix.one_mul]
+      liftMatrix 𝒜 (D (g x)⁻¹) * S.wilsonLine p * liftMatrix 𝒜 (D (g y)) :=
+  S.conj_wilsonLine (S.conj_gauge_linkEmb g) p
 
 /-- **Wilson loops are gauge invariant.** Source: arXiv:1409.3085v2, line 397. -/
 theorem conj_gauge_wilsonLoop (g : V → G) {x : V} (p : Λ.Path x x) :
-    conjAlgEquiv 𝕜 (S.gauge g) (S.wilsonLoop p) = S.wilsonLoop p := by
-  have h : conjAlgEquiv 𝕜 (S.gauge g) (S.wilsonLoop p) =
-      ((conjAlgEquiv 𝕜 (S.gauge g)).mapMatrix (S.wilsonLine p)).trace := by
-    simp [wilsonLoop, Matrix.trace, map_sum]
-  rw [h, conj_gauge_wilsonLine, wilsonLoop,
-    trace_liftMatrix_mul_mul (by rw [← map_mul, mul_inv_cancel, map_one])]
+    conjAlgEquiv 𝕜 (S.gauge g) (S.wilsonLoop p) = S.wilsonLoop p :=
+  S.conj_wilsonLoop (S.conj_gauge_linkEmb g) p
 
 theorem conj_gauge_creation (g : V → G) (x : V) :
     conjAlgEquiv 𝕜 (S.gauge g) ∘ S.creation x = S.creation x ᵥ* liftMatrix 𝒜 (D (g x)) := by

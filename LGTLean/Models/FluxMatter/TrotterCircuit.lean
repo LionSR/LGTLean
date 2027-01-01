@@ -3,14 +3,14 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
-import LGTLean.Models.FluxMatter.Trotter
+import LGTLean.Models.FluxMatter.UniformTrotter
 import LGTLean.Reduction.UniformTrotter.HoppingCircuit
 
 /-!
 # `U(1)` gauge theory with fermions as a circuit of local gates
 
 One step of length `τ` of the digital simulation of the Kogut–Susskind Hamiltonian of `U(1)` gauge
-theory with fermionic matter (`LGTLean/Models/FluxMatter/Trotter.lean`) is the circuit of
+theory with fermionic matter (`LGTLean/Models/FluxMatter/UniformTrotter.lean`) is the circuit of
 
 * the electric gates `e^{-i τ g² l_e² / 4}` of the links and the mass gates `e^{-i τ m_v n_v / 2}`
   of the vertices, all of them phases;

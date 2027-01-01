@@ -41,7 +41,7 @@ The statements mention no gauge theory; the file moves to QICLean with `LGT.Flux
 
 * `LGT.FluxTail.norm_local_observable_sub_le_of_siteEnergy` — the error of a local observable if the
   simulator has other on-site energies.
-* `LGT.FluxTail.pull_comp_conjEvolution` — the evolution in two theories that agree on a register.
+* `LGT.FluxTail.pull_comp_flow` — the evolution in two theories that agree on a register.
 * `LGT.FluxTail.norm_local_observable_sub_local_observable_le` — **the difference of two theories
   that agree at low levels does not depend on the volume**.
 * `LGT.FluxTail.norm_local_observable_sub_local_observable_le_of_register` — the number of levels on
@@ -49,6 +49,7 @@ The statements mention no gauge theory; the file moves to QICLean with `LGT.Flux
 -/
 
 open Finset ManyBody
+open LGT.PeriodicAverage (flow)
 open scoped ComplexConjugate lp
 
 noncomputable section
@@ -205,7 +206,7 @@ theorem norm_local_observable_sub_le_of_siteEnergy (h : IsLocalHop 𝔄 𝓗 m �
     (hψ : ∀ e z, |z| < ((a + D + 1 : ℕ) : ℤ) → |ψ e z - φ e z| ≤ δ)
     {Y : Finset E} {O : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)} (hO : O ∈ 𝔄.region Y) (t : ℝ) :
     ‖inner ℂ (u t) (O (u t)) -
-        inner ℂ (u 0) (conjEvolution (registerHamiltonian 𝓗 m ψ S (a + D + 1)) t
+        inner ℂ (u 0) (flow (registerHamiltonian 𝓗 m ψ S (a + D + 1)) t
           (cut (localBox m Y (a + D + 1)) * O * cut (localBox m Y (a + D + 1))) (u 0))‖ ≤
       ‖O‖ * ‖u 0‖ ^ 2 *
         (2 * √(2 * Y.card) * Real.exp (Real.sinh 1 * (q * (n + 1 : ℕ)) * J * |t| - D) +
@@ -364,34 +365,19 @@ theorem comp_exp_of_comp {W : ℓ²(X', ℂ) →L[ℂ] ℓ²(X, ℂ)} {A' : ℓ�
 
 omit [DecidableEq X] [DecidableEq X'] in
 /-- **The evolution in two theories that agree on a register.** -/
-theorem pull_comp_conjEvolution {W : ℓ²(X', ℂ) →L[ℂ] ℓ²(X, ℂ)} {T' Z' : ℓ²(X', ℂ) →L[ℂ] ℓ²(X', ℂ)}
+theorem pull_comp_flow {W : ℓ²(X', ℂ) →L[ℂ] ℓ²(X, ℂ)} {T' Z' : ℓ²(X', ℂ) →L[ℂ] ℓ²(X', ℂ)}
     {T Z : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)} (hT : W ∘L T' = T ∘L W) (hZ : W ∘L Z' = Z ∘L W) (t : ℝ) :
-    W ∘L conjEvolution T' t Z' = conjEvolution T t Z ∘L W := by
+    W ∘L flow T' t Z' = flow T t Z ∘L W := by
   have h1 : ∀ z : ℂ, W ∘L NormedSpace.exp (z • (Complex.I • T')) =
       NormedSpace.exp (z • (Complex.I • T)) ∘L W := fun z ↦ comp_exp_of_comp (by
     rw [ContinuousLinearMap.comp_smul, ContinuousLinearMap.comp_smul, hT,
       ContinuousLinearMap.smul_comp, ContinuousLinearMap.smul_comp])
-  rw [conjEvolution, conjEvolution]
+  rw [flow_eq_exp_mul_mul_exp, flow_eq_exp_mul_mul_exp]
   change W ∘L ((NormedSpace.exp ((t : ℂ) • (Complex.I • T')) ∘L Z') ∘L
     NormedSpace.exp ((-t : ℂ) • (Complex.I • T'))) = _
   rw [← ContinuousLinearMap.comp_assoc, ← ContinuousLinearMap.comp_assoc, h1,
     ContinuousLinearMap.comp_assoc (NormedSpace.exp _), hZ, ← ContinuousLinearMap.comp_assoc,
     ContinuousLinearMap.comp_assoc _ W, h1, ← ContinuousLinearMap.comp_assoc]
-  rfl
-
-omit [DecidableEq X'] in
-theorem cut_single_of_mem {C : Set X} {z : X} (hz : z ∈ C) :
-    cut C (lp.single 2 z (1 : ℂ)) = lp.single 2 z 1 := by
-  refine lp.ext <| funext fun x ↦ ?_
-  by_cases hx : x ∈ C
-  · rw [cut_apply_of_mem hx]
-  · rw [cut_apply_of_notMem hx, lp.single_apply_ne _ _ _ fun h ↦ hx (by rwa [h])]
-
-omit [DecidableEq X'] in
-theorem kernel_conj_cut {C : Set X} (A : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)) {x z : X} (hx : x ∈ C)
-    (hz : z ∈ C) : kernel (cut C * A * cut C) x z = kernel A x z := by
-  change cut C (A (cut C (lp.single 2 z 1))) x = _
-  rw [cut_apply_of_mem hx, cut_single_of_mem hz]
   rfl
 
 end Pull
@@ -537,7 +523,7 @@ theorem norm_local_observable_sub_local_observable_le (h : IsLocalHop 𝔄 𝓗 
     (fun _ ↦ IsSelfAdjoint.zero _) hJ' le_rfl hJ0 (fun _ ↦ norm_zero.le)
     (fun e ↦ (hn e).trans n.le_succ) hq hv hg' h0' D hO' t
   rw [simulator_zero_eq] at h2
-  have h3 := inner_eq_of_pull_comp hr (pull_comp_conjEvolution
+  have h3 := inner_eq_of_pull_comp hr (pull_comp_flow
     (pull_comp_registerHamiltonian h h' hr hB hψ hh) (pull_comp_conj_cut h h' hr hB hO hO' hOO') t)
     hv0 huv hu0
   have h4 : ‖u 0‖ = ‖v 0‖ := by

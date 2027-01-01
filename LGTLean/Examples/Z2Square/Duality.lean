@@ -26,13 +26,14 @@ square lattice of a rectangle, whose dual is the `m × n` Ising model with field
 plaquettes: an inner link is the coupling `σ^x σ^x` of the two plaquettes it separates.
 
 Wegner's duality is not stated in the sources of this library. ArXiv:1503.02312v2, lines
-1043–1054, mentions the self-duality of the `ℤ_N` theory in `3 + 1` dimensions only. The
-classical references are F. J. Wegner, *Duality in generalized Ising models and phase
-transitions without local order parameters*, J. Math. Phys. 12 (1971) 2259, and J. B. Kogut,
-*An introduction to lattice gauge theory and spin systems*, Rev. Mod. Phys. 51 (1979) 659.
+1043–1054, mentions the self-duality of the `ℤ_N` theory in `3 + 1` dimensions only, which is
+proved in `LGTLean/Examples/CubicSelfDuality.lean`. The classical references are F. J. Wegner,
+*Duality in generalized Ising models and phase transitions without local order parameters*,
+J. Math. Phys. 12 (1971) 2259, and J. B. Kogut, *An introduction to lattice gauge theory and spin
+systems*, Rev. Mod. Phys. 51 (1979) 659.
 Here the duality is proved, not cited.
 
-**Scope restriction (open rectangle):** the isomorphism is proved under the two hypotheses on
+The isomorphism is proved under the two hypotheses on
 the plaquettes, verified for the open square lattice of a rectangle. On the torus the flux map
 is not onto (the product of all plaquette fluxes is `1`) and not every flat configuration is a
 pure gauge (the two holonomies around the torus), so the duality holds sector by sector; that is
@@ -172,7 +173,7 @@ theorem configBasis_repr_dualityMap (x : DualSpace P) (q : (V → Unit) × (E �
   have h : Finsupp.lapply q ∘ₗ (configBasis V E).repr.toLinearMap ∘ₗ dualityMap Λ plaq =
       Finsupp.lapply (fluxMap Λ plaq q.2) ∘ₗ (dualBasis P).repr.toLinearMap :=
     (dualBasis P).ext fun μ ↦ by
-      simp only [LinearMap.coe_comp, Function.comp_apply, LinearEquiv.coe_coe, dualityMap,
+      simp only [LinearMap.coe_comp, Function.comp_apply, LinearEquiv.coe_toLinearMap, dualityMap,
         Module.Basis.constr_basis, map_sum, Finsupp.lapply_apply, Module.Basis.repr_self]
       have hr : ∀ g, (configBasis V E).repr (tensorBasis ℂ (fun _ ↦ ()) g) q =
           if q.2 = g then 1 else 0 := fun g ↦ by
@@ -300,7 +301,7 @@ theorem hamiltonian_comp_dualityMap [Finite V] (κ β : ℂ) :
   simp only [LinearMap.comp_apply] at h1 h2
   simp only [electricHamiltonian, magneticHamiltonian, dualHamiltonian, electric_eq, map_sub,
     map_one, LinearMap.comp_apply, LinearMap.sub_apply, LinearMap.smul_apply,
-    LinearMap.sum_apply, Module.End.one_apply, map_sum, map_smul, h1, h2]
+    LinearMap.sum_apply, one_apply_eq_self, map_sum, map_smul, h1, h2]
 
 omit [DecidableEq V] [DecidableEq E] [DecidableEq P] [Fintype V] [Fintype E] [Fintype P] in
 theorem gaugeAct_eq_mul (k : V → ℤˣ) (g : E → ℤˣ) :
@@ -415,14 +416,9 @@ section Rectangle
 
 variable {m n : ℕ}
 
-/-- The plaquettes of the rectangle, as closed paths at their lower left corners. -/
-abbrev rectanglePlaquettes (m n : ℕ) :
-    Fin m × Fin n → Σ x : Fin (m + 1) × Fin (n + 1), (squareRectangle m n).Path x x :=
-  fun p ↦ ⟨_, rectanglePlaquette p⟩
-
 theorem fluxMap_rectangle (g : (Fin m × Fin (n + 1)) ⊕ (Fin (m + 1) × Fin n) → ℤˣ)
     (p : Fin m × Fin n) :
-    fluxMap (squareRectangle m n) (rectanglePlaquettes m n) g p =
+    fluxMap (squareRectangle m n) (squareRectanglePlaquettes m n) g p =
       g (Sum.inl (p.1, p.2.castSucc)) * g (Sum.inr (p.1.succ, p.2)) *
         g (Sum.inl (p.1, p.2.succ)) * g (Sum.inr (p.1.castSucc, p.2)) := by
   simp only [fluxMap, holonomy_rectanglePlaquette, Int.units_inv_eq_self]
@@ -430,7 +426,7 @@ theorem fluxMap_rectangle (g : (Fin m × Fin (n + 1)) ⊕ (Fin (m + 1) × Fin n)
 /-- **Every configuration of plaquette fluxes occurs on the rectangle**: flip the vertical links
 below the frustrated plaquettes of each column. -/
 theorem fluxMap_rectangle_surjective :
-    Function.Surjective (fluxMap (squareRectangle m n) (rectanglePlaquettes m n)) := by
+    Function.Surjective (fluxMap (squareRectangle m n) (squareRectanglePlaquettes m n)) := by
   intro μ
   refine ⟨Sum.elim 1 fun e ↦ prefixProd (fun i ↦ μ (i, e.2)) e.1, funext fun p ↦ ?_⟩
   simp only [fluxMap, holonomy_rectanglePlaquette, Sum.elim_inl, Sum.elim_inr, Pi.one_apply,
@@ -443,7 +439,7 @@ the product of the signs along a path from the corner `(0, 0)`, up the first col
 along a row. -/
 theorem exists_gaugeAct_of_fluxMap_rectangle_eq_one
     (g : (Fin m × Fin (n + 1)) ⊕ (Fin (m + 1) × Fin n) → ℤˣ)
-    (hg : fluxMap (squareRectangle m n) (rectanglePlaquettes m n) g = 1) :
+    (hg : fluxMap (squareRectangle m n) (squareRectanglePlaquettes m n) g = 1) :
     ∃ k, g = GroupElement.gaugeAct (Λ := squareRectangle m n) k 1 := by
   let row : Fin (n + 1) → Fin m → ℤˣ := fun b i ↦ g (Sum.inl (i, b))
   let col : Fin n → ℤˣ := fun j ↦ g (Sum.inr (0, j))
@@ -506,7 +502,7 @@ theorem pathFlux_rectanglePlaquette (p : Fin m × Fin n)
 dual bond operator of the link between the plaquettes `(i, j₁)` below and `(i, j₂)` above is
 `σ^x σ^x` on them. -/
 theorem dualBond_rectangle_inl (i : Fin m) (j₁ j₂ : Fin n) (h : j₁.succ = j₂.castSucc) :
-    dualBond (squareRectangle m n) (rectanglePlaquettes m n) (Sum.inl (i, j₂.castSucc)) =
+    dualBond (squareRectangle m n) (squareRectanglePlaquettes m n) (Sum.inl (i, j₂.castSucc)) =
       siteEnd (i, j₁) flip * siteEnd (i, j₂) flip := by
   rw [siteEnd_apply, siteEnd_apply, ← PiTensorProduct.map_mul, dualBond]
   congr 1
@@ -533,7 +529,7 @@ theorem dualBond_rectangle_inl (i : Fin m) (j₁ j₂ : Fin n) (h : j₁.succ = 
 bond operator of the link between the plaquettes `(i₁, j)` on the left and `(i₂, j)` on the right
 is `σ^x σ^x` on them. -/
 theorem dualBond_rectangle_inr (i₁ i₂ : Fin m) (j : Fin n) (h : i₁.succ = i₂.castSucc) :
-    dualBond (squareRectangle m n) (rectanglePlaquettes m n) (Sum.inr (i₂.castSucc, j)) =
+    dualBond (squareRectangle m n) (squareRectanglePlaquettes m n) (Sum.inr (i₂.castSucc, j)) =
       siteEnd (i₁, j) flip * siteEnd (i₂, j) flip := by
   rw [siteEnd_apply, siteEnd_apply, ← PiTensorProduct.map_mul, dualBond]
   congr 1
@@ -569,8 +565,9 @@ transverse-field Ising Hamiltonian `κ Σ_e (1 - Π_{p ∋ e} σ^x_p) - β Σ_p 
 theorem rectangle_exists_physical_eigenvector_iff (κ β μ : ℂ) :
     (∃ ψ ∈ (latticeSystem (squareRectangle m n)).physical, ψ ≠ 0 ∧
         (κ • electricHamiltonian (squareRectangle m n) -
-          β • magneticHamiltonian (squareRectangle m n) (rectanglePlaquettes m n)) ψ = μ • ψ) ↔
-      ∃ x, x ≠ 0 ∧ dualHamiltonian (squareRectangle m n) (rectanglePlaquettes m n) κ β x =
+          β • magneticHamiltonian (squareRectangle m n) (squareRectanglePlaquettes m n)) ψ = μ • ψ)
+              ↔
+      ∃ x, x ≠ 0 ∧ dualHamiltonian (squareRectangle m n) (squareRectanglePlaquettes m n) κ β x =
         μ • x :=
   exists_physical_eigenvector_iff_dual _ _ fluxMap_rectangle_surjective
     exists_gaugeAct_of_fluxMap_rectangle_eq_one κ β μ

@@ -1,0 +1,44 @@
+\documentclass{article}
+
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\input{command}
+
+\title{The Limit $k\to\infty$ of $SU(2)_k$ Gauge Theories: Scope}
+\author{}
+\date{2026-12-25}
+
+\begin{document}
+\maketitle
+\gapnote{scope-restriction}{open}
+
+\section{Source}
+
+Zache, Gonz\'alez-Cuadra and Zoller, \emph{Quantum and classical spin network
+algorithms for $q$-deformed Kogut--Susskind gauge theories}, arXiv:2304.02527,
+state that $SU(2)_k$ gauge theories ``converge to the standard SU(2)
+Kogut-Susskind model as $k\rightarrow\infty$''. Both Hamiltonians are given by
+\texttt{eq:KS} with the matrix elements \texttt{eq:plaquette}.
+
+\section{Deviation}
+
+\begin{enumerate}
+\item \emph{Mode of convergence.} The source names none. The formalization
+  proves, on every finite trivalent lattice, that the $n$-th eigenvalue for
+  $SU(2)_k$ tends to the $n$-th min--max value of the $SU(2)$ Hamiltonian on
+  the finitely supported wave functions, for every $n$, and that the ground
+  states converge up to phases if the two lowest min--max values of the limit
+  differ. That the min--max values are the eigenvalues of the self-adjoint
+  closure is not formalized.
+\item \emph{Spin network basis.} The $SU(2)$ Hamiltonian is defined by its
+  matrix elements \texttt{eq:plaquette}. Their derivation from the
+  Kogut--Susskind Hamiltonian on the gauge-invariant states, which the source
+  quotes, is not formalized.
+\item \emph{Misprint.} The last factor of the denominator of \texttt{eq:Racah}
+  is printed as $[j-j_3-j_4-j_6]!$; the formalization uses
+  $[j-j_3-j_4-j_5]!$, as in the definition of the summation range.
+\end{enumerate}
+
+\end{document}

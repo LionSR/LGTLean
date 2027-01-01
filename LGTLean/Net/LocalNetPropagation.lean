@@ -3,7 +3,7 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
-import LGTLean.Net.LiebRobinson
+import LGTLean.Net.GraphLiebRobinson
 import LGTLean.Net.LocalNet
 import Mathlib.Algebra.Order.BigOperators.Ring.Finset
 import Mathlib.Analysis.Complex.Exponential
@@ -14,12 +14,13 @@ import Mathlib.Analysis.Complex.Exponential
 Let `𝔄` be a net of local algebras in a C*-algebra (`ManyBody.LocalNet`) over a set `V`, finite for
 the bound of this file, and let `H = Σ_v D_v + Σ_k h_k`, with `D_v` localized at `v` and `h_k`
 localized in the region `S(k)`. Two terms are neighbours if their supports meet. For `A` localized
-in `S(j)` and `B` localized in `Y`, the Lieb–Robinson bound of `LGTLean/Net/LiebRobinson.lean` reads
+in `S(j)` and `B` localized in `Y`, the Lieb–Robinson bound of
+`LGTLean/Net/GraphLiebRobinson.lean` reads
 
 `‖[A, e^{itH} B e^{-itH}]‖ ≤ 2 ‖A‖ ‖B‖ (2 v |t|)^r / r!`, `v ≥ Σ_{k ~ j} ‖h_k‖`,
 
 `r` the number of steps from `Y` to `S(j)` through overlapping supports
-(`ManyBody.LocalNet.Interaction.norm_lie_conjEvolution_le`). The norms of the on-site terms `D_v` do
+(`ManyBody.LocalNet.Interaction.norm_lie_flow_le`). The norms of the on-site terms `D_v` do
 not enter.
 
 The number of terms at distance `r` is at most `N₀ b^r` if each term has at most `b` neighbours
@@ -47,13 +48,14 @@ The statements mention no gauge theory; the file moves to QICLean with `ManyBody
 
 ## Main results
 
-* `ManyBody.LocalNet.commute_conjEvolution` — on-site terms do not spread an operator.
-* `ManyBody.LocalNet.Interaction.norm_lie_conjEvolution_le` — **the Lieb–Robinson bound in a net**.
+* `ManyBody.LocalNet.commute_flow` — on-site terms do not spread an operator.
+* `ManyBody.LocalNet.Interaction.norm_lie_flow_le` — **the Lieb–Robinson bound in a net**.
 * `ManyBody.card_reach_le` — the growth of the number of terms.
 * `ManyBody.exists_le_of_mem_ball` — the distance of the terms reached in a number of steps.
 -/
 
 open Finset
+open LGT.PeriodicAverage (flow)
 
 noncomputable section
 
@@ -164,7 +166,7 @@ theorem card_reach_zero_le_of_ncard {n : ℕ} (hn : ∀ v, {k | v ∈ S k}.ncard
 omit [DecidableEq K] in
 /-- If every site belongs to at most `n` supports, and the supports have at most `q` sites, a
 support meets at most `q n` supports. -/
-theorem card_near_le_of_ncard {n q : ℕ} (hn : ∀ v, {k | v ∈ S k}.ncard ≤ n)
+theorem card_near_support_le_of_ncard {n q : ℕ} (hn : ∀ v, {k | v ∈ S k}.ncard ≤ n)
     (hq : ∀ k, (S k).card ≤ q) (k : K) : (near S k).card ≤ q * n := by
   classical
   exact (card_reach_zero_le_of_ncard hn (S k)).trans (Nat.mul_le_mul_right n (hq k))
@@ -235,10 +237,10 @@ theorem card_reach_zero_le [DecidableEq V] {n : ℕ}
 omit [DecidableEq K] in
 /-- If every site belongs to at most `n` supports, and the supports have at most `q` sites, a
 support meets at most `q n` supports. -/
-theorem card_near_le [DecidableEq V] {n q : ℕ}
+theorem card_near_support_le [DecidableEq V] {n q : ℕ}
     (hn : ∀ v, (univ.filter fun k ↦ v ∈ S k).card ≤ n) (hq : ∀ k, (S k).card ≤ q) (k : K) :
     (near S k).card ≤ q * n :=
-  card_near_le_of_ncard (ncard_setOf_mem hn) hq k
+  card_near_support_le_of_ncard (ncard_setOf_mem hn) hq k
 
 /-- A sum over all terms of a function of the distance. -/
 theorem sum_depth_le {F : ℕ → ℝ} (hF : ∀ r, 0 ≤ F r) (R : ℕ) :
@@ -327,8 +329,8 @@ variable {𝒜 : Type*} [CStarAlgebra 𝒜]
 
 /-- An element that commutes with the Hamiltonian and with `A` commutes with the evolution of
 `A`. -/
-theorem commute_conjEvolution_of_commute {H A B : 𝒜} (hH : Commute B H) (hA : Commute B A)
-    (t : ℝ) : Commute B (conjEvolution H t A) := by
+theorem commute_flow_of_commute {H A B : 𝒜} (hH : Commute B H) (hA : Commute B A)
+    (t : ℝ) : Commute B (flow H t A) := by
   have h : ∀ z : ℂ, Commute B (NormedSpace.exp (z • (Complex.I • H))) := fun z ↦
     ((hH.smul_right Complex.I).smul_right z).exp_right
   exact ((h _).mul_right hA).mul_right (h _)
@@ -343,18 +345,18 @@ omit [DecidableEq V] in
 /-- **On-site terms do not spread an operator**: if `D_v` is localized at `v` for every site, `A` in
 `Y` and `B` in a region disjoint from `Y`, then `B` commutes with the evolution of `A` under
 `Σ_v D_v`. -/
-theorem commute_conjEvolution (hD : ∀ v, D v ∈ 𝔄.region {v}) {Y Z : Finset V} (h : Disjoint Z Y)
+theorem commute_flow (hD : ∀ v, D v ∈ 𝔄.region {v}) {Y Z : Finset V} (h : Disjoint Z Y)
     {A B : 𝒜} (hA : A ∈ 𝔄.region Y) (hB : B ∈ 𝔄.region Z) (t : ℝ) :
-    Commute B (conjEvolution (∑ v, D v) t A) := by
+    Commute B (flow (∑ v, D v) t A) := by
   classical
   have h1 : ∑ v ∈ Y, D v ∈ 𝔄.region Y :=
     sum_mem fun v hv ↦ 𝔄.mem_region_of_subset (singleton_subset_iff.2 hv) (hD v)
   have h2 : ∑ v ∈ Yᶜ, D v ∈ 𝔄.region Yᶜ :=
     sum_mem fun v hv ↦ 𝔄.mem_region_of_subset (singleton_subset_iff.2 hv) (hD v)
   have hc : Disjoint Yᶜ Y := disjoint_compl_left
-  rw [← sum_add_sum_compl Y, conjEvolution_add_eq fun s ↦ commute_conjEvolution_of_commute
+  rw [← sum_add_sum_compl Y, flow_add_eq_of_commute fun s ↦ commute_flow_of_commute
     (𝔄.commute_of_disjoint hc h2 h1) (𝔄.commute_of_disjoint hc h2 hA) s]
-  exact commute_conjEvolution_of_commute (𝔄.commute_of_disjoint h hB h1)
+  exact commute_flow_of_commute (𝔄.commute_of_disjoint h hB h1)
     (𝔄.commute_of_disjoint h hB hA) t
 
 variable {K : Type*} [Fintype K] [DecidableEq K] {S : K → Finset V}
@@ -365,25 +367,25 @@ localized at `v` and `h_k` in `S(k)`, and let `v` be at least the sum of `‖h_k
 whose supports meet `S(j)`, for every `j`. If `A` is localized in `S(j)` and `B` in `Y`, then
 `‖[A, e^{itH} B e^{-itH}]‖ ≤ 2 ‖A‖ ‖B‖ (2 v |t|)^r / r!`, `r` the number of steps from `Y` to `S(j)`
 through overlapping supports, cut off at an arbitrary `R`. The norms of the `D_v` do not enter. -/
-theorem Interaction.norm_lie_conjEvolution_le (Φ : 𝔄.Interaction S)
+theorem Interaction.norm_lie_flow_le (Φ : 𝔄.Interaction S)
     (hΦ : ∀ k, IsSelfAdjoint (Φ.term k)) (hD : ∀ v, D v ∈ 𝔄.region {v})
     (hDs : ∀ v, IsSelfAdjoint (D v)) {v : ℝ} (hv : ∀ j, ∑ k ∈ near S j, ‖Φ.term k‖ ≤ v)
     {j : K} {A : 𝒜} (hA : A ∈ 𝔄.region (S j)) {Y : Finset V} {B : 𝒜} (hB : B ∈ 𝔄.region Y)
     (R : ℕ) (t : ℝ) :
-    ‖⁅A, conjEvolution (∑ v, D v + Φ.hamiltonian) t B⁆‖ ≤
+    ‖⁅A, flow (∑ v, D v + Φ.hamiltonian) t B⁆‖ ≤
       2 * ‖A‖ * ‖B‖ * ((2 * v * |t|) ^ depth S Y R j / (depth S Y R j).factorial) := by
   have hnear : ∀ j k, k ∉ near S j → Disjoint (S k) (S j) := fun j k hk ↦ by
     rw [mem_near, not_not] at hk
     exact hk.symm
-  exact norm_lie_conjEvolution_le_of_near (h := Φ.term) (N := near S) (ρ := depth S Y R)
+  exact norm_lie_flow_le_of_near (h := Φ.term) (N := near S) (ρ := depth S Y R)
     (isSelfAdjoint_sum _ fun v _ ↦ hDs v) hΦ
-    (fun j k hk s ↦ 𝔄.commute_conjEvolution hD (hnear j k hk) (Φ.mem j) (Φ.mem k) s)
+    (fun j k hk s ↦ 𝔄.commute_flow hD (hnear j k hk) (Φ.mem j) (Φ.mem k) s)
     (fun j k hk ↦ depth_le_succ hk)
-    (fun j hj s ↦ (𝔄.commute_conjEvolution hD (disjoint_of_one_le_depth hj).symm (Φ.mem j) hB
+    (fun j hj s ↦ (𝔄.commute_flow hD (disjoint_of_one_le_depth hj).symm (Φ.mem j) hB
       s).symm) hv
-    (fun k hk s ↦ 𝔄.commute_conjEvolution hD (hnear j k hk) hA (Φ.mem k) s)
+    (fun k hk s ↦ 𝔄.commute_flow hD (hnear j k hk) hA (Φ.mem k) s)
     (fun k hk ↦ depth_le_succ hk)
-    (fun hj s ↦ (𝔄.commute_conjEvolution hD (disjoint_of_one_le_depth hj).symm hA hB s).symm)
+    (fun hj s ↦ (𝔄.commute_flow hD (disjoint_of_one_le_depth hj).symm hA hB s).symm)
     (hv j) t
 
 end LocalNet
@@ -432,7 +434,7 @@ variable [IsLocallyFinite S]
 /-- The sum of the norms of the terms that meet a given one. -/
 theorem sum_near_le (h : Φ.IsUniform n q J) (j : K) : ∑ k ∈ near S j, ‖Φ.term k‖ ≤ q * n * J := by
   have h1 : ((near S j).card : ℝ) ≤ q * n := by
-    exact_mod_cast card_near_le_of_ncard h.ncard_le h.card_le j
+    exact_mod_cast card_near_support_le_of_ncard h.ncard_le h.card_le j
   calc _ ≤ ∑ _k ∈ near S j, J := sum_le_sum fun k _ ↦ h.norm_term_le k
     _ = (near S j).card * J := by rw [sum_const, nsmul_eq_mul]
     _ ≤ _ := mul_le_mul_of_nonneg_right h1 h.bound_nonneg
@@ -442,7 +444,7 @@ theorem sum_reach_le [DecidableEq K] (h : Φ.IsUniform n q J) (Y : Finset V) (r 
     ∑ k ∈ reach S Y r, ‖Φ.term k‖ ≤ Y.card * n * (q * n) ^ r * J := by
   have h1 : ((reach S Y r).card : ℝ) ≤ Y.card * n * (q * n) ^ r := by
     exact_mod_cast (card_reach_le (S := S) (Y := Y)
-      (card_near_le_of_ncard h.ncard_le h.card_le) r).trans
+      (card_near_support_le_of_ncard h.ncard_le h.card_le) r).trans
         (Nat.mul_le_mul_right _ (card_reach_zero_le_of_ncard h.ncard_le Y))
   calc _ ≤ ∑ _k ∈ reach S Y r, J := sum_le_sum fun k _ ↦ h.norm_term_le k
     _ = (reach S Y r).card * J := by rw [sum_const, nsmul_eq_mul]

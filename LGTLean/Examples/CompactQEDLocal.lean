@@ -70,6 +70,7 @@ namespace LGT
 namespace CompactQED
 
 open Finset FluxTail ManyBody UniformTrotter
+open LGT.PeriodicAverage (flow)
 
 variable {V E : Type*} [Fintype E] [DecidableEq E] {Λ : Lattice V E}
   {P : Type*} [Fintype P] {plaq : P → Σ x : V, Λ.Path x x} {g : ℝ} {n q : ℕ}
@@ -152,7 +153,7 @@ theorem norm_local_observable_sub_le (hflow : ∀ p e, |(plaq p).2.flow e| ≤ 1
     (h0 : ∀ e l, (a : ℤ) ≤ |l e| → u 0 l = 0) (D : ℕ) {Y : Finset E}
     {O : ℓ²(E → ℤ, ℂ) →L[ℂ] ℓ²(E → ℤ, ℂ)} (hO : O ∈ (linkNet E ℤ).region Y) (t : ℝ) :
     ‖inner ℂ (u t) (O (u t)) - inner ℂ (u 0)
-        (conjEvolution (simulator (isLocalHop (g := g) hflow) hN (a + D + 1)) t
+        (flow (simulator (isLocalHop (g := g) hflow) hN (a + D + 1)) t
           (cut (localBox (fun e l ↦ l e) Y (a + D + 1)) * O *
             cut (localBox (fun e l ↦ l e) Y (a + D + 1))) (u 0))‖ ≤
       ‖O‖ * ‖u 0‖ ^ 2 *
@@ -183,7 +184,7 @@ theorem norm_local_observable_sub_le_of_register (hflow : ∀ p e, |(plaq p).2.f
     (hε : 0 < ε) {D : ℕ} (hD : (4 * (n * q) ^ 3 + 2 * (n * q)) * (|t| / g ^ 2) + 2 * Real.log
       (1 + (2 * √(2 * Y.card) + 8 * (n * Y.card) * √q * (|t| / g ^ 2)) / ε) ≤ D) :
     ‖inner ℂ (u t) (O (u t)) - inner ℂ (u 0)
-        (conjEvolution (simulator (isLocalHop (g := g) hflow)
+        (flow (simulator (isLocalHop (g := g) hflow)
             (N := fun _ ↦ 0) (fun _ ↦ zero_mem _) (a + D + 1)) t
           (cut (localBox (fun e l ↦ l e) Y (a + D + 1)) * O *
             cut (localBox (fun e l ↦ l e) Y (a + D + 1))) (u 0))‖ ≤

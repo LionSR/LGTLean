@@ -62,36 +62,14 @@ section Extend
 variable {X M : Type*} [AddCommGroup M] [Module ℂ M] {b : Module.Basis X ℂ M}
 
 /-- The matrix elements of the extension of a bounded operator. -/
-theorem kernel_extend [DecidableEq X] {A : Module.End ℂ M} {c : ℝ} (hA : IsBoundedBy b A c)
-    (x x' : X) : kernel (extend b A) x x' = b.repr (A (b x')) x := by
-  rw [kernel, ← toL2_basis b, extend_toL2 hA, toL2_apply]
-
-/-- The extension is additive on bounded operators. -/
-theorem extend_sum {K : Type*} (s : Finset K) {A : K → Module.End ℂ M} {c : K → ℝ}
-    (hA : ∀ k ∈ s, IsBoundedBy b (A k) (c k)) :
-    extend b (∑ k ∈ s, A k) = ∑ k ∈ s, extend b (A k) := by
-  refine ContinuousLinearMap.coeFn_injective ((denseRange_toL2 b).equalizer
-    (ContinuousLinearMap.continuous _) (ContinuousLinearMap.continuous _) (funext fun y ↦ ?_))
-  simp only [Function.comp_apply]
-  rw [extend_toL2 (IsBoundedBy.sum s hA), LinearMap.sum_apply, map_sum, _root_.sum_apply]
-  exact sum_congr rfl fun k hk ↦ (extend_toL2 (hA k hk) y).symm
-
-/-- The extension to `ℓ²` is multiplicative on bounded operators. -/
-theorem extend_mul {A A' : Module.End ℂ M} {c c' : ℝ} (hc : 0 ≤ c) (hA : IsBoundedBy b A c)
-    (hA' : IsBoundedBy b A' c') : extend b (A * A') = extend b A * extend b A' := by
-  have h : IsBoundedBy b (A * A') (c * c') := fun y ↦ by
-    rw [Module.End.mul_apply, mul_assoc]
-    exact (hA _).trans (mul_le_mul_of_nonneg_left (hA' y) hc)
-  refine ContinuousLinearMap.coeFn_injective ((denseRange_toL2 b).equalizer
-    (ContinuousLinearMap.continuous _) (ContinuousLinearMap.continuous _) (funext fun y ↦ ?_))
-  change extend b (A * A') (toL2 b y) = extend b A (extend b A' (toL2 b y))
-  rw [extend_toL2 h, extend_toL2 hA', extend_toL2 hA]
-  rfl
+theorem kernel_extend [DecidableEq X] {A : Module.End ℂ M} {c : ℝ} (hA : IsL2Bounded b A c)
+    (x x' : X) : kernel (extendL2 b A) x x' = b.repr (A (b x')) x := by
+  rw [kernel, ← toL2_basis b, extendL2_toL2 hA, toL2_apply]
 
 /-- **The energy is the expectation value of the Hamiltonian** on the states of finite support. -/
-theorem energy_toL2 {A : Module.End ℂ M} {c : ℝ} (hA : IsBoundedBy b A c) (d : X → ℝ) (y : M) :
-    energy d (extend b A) (toL2 b y) = (basisInner b y ((diagOp b d + A) y)).re := by
-  rw [energy, extend_toL2 hA, inner_toL2, LinearMap.add_apply, map_add, Complex.add_re,
+theorem energy_toL2 {A : Module.End ℂ M} {c : ℝ} (hA : IsL2Bounded b A c) (d : X → ℝ) (y : M) :
+    energy d (extendL2 b A) (toL2 b y) = (basisInner b y ((diagOp b d + A) y)).re := by
+  rw [energy, extendL2_toL2 hA, inner_toL2, LinearMap.add_apply, map_add, Complex.add_re,
     re_basisInner_diagOp, weightSum, tsum_eq_sum (s := (b.repr y).support)]
   · rfl
   · intro x hx
@@ -127,8 +105,8 @@ def groundEnergyOn (H : Module.End ℂ M) (T : Set X) : ℝ :=
 
 /-- The ground state energy of `d + A`, `d` diagonal and `A` bounded, on the states of finite
 support is that of the extension to `ℓ²`. -/
-theorem groundEnergyOn_eq {A : Module.End ℂ M} {c : ℝ} (hA : IsBoundedBy b A c) (d : X → ℝ)
-    (T : Set X) : groundEnergyOn b (diagOp b d + A) T = groundEnergy d (extend b A) T := by
+theorem groundEnergyOn_eq {A : Module.End ℂ M} {c : ℝ} (hA : IsL2Bounded b A c) (d : X → ℝ)
+    (T : Set X) : groundEnergyOn b (diagOp b d + A) T = groundEnergy d (extendL2 b A) T := by
   have hn : ∀ y, ‖toL2 b y‖ = 1 ↔ basisInner b y y = 1 := fun y ↦ by
     rw [← ofReal_re_basisInner_self, ← norm_sq_toL2]
     norm_cast
@@ -183,7 +161,7 @@ theorem sum {K : Type*} (s : Finset K) {A : K → Module.End ℂ M}
 /-- The changes of the level add up in a product. -/
 theorem mul (hA : IsBanded b n c A) (hB : IsBanded b n c' B) : IsBanded b n (c + c') (A * B) :=
   fun x x' hx ↦ by
-    rw [Module.End.mul_apply, ← b.linearCombination_repr (B (b x')),
+    rw [mul_apply_eq_comp, ← b.linearCombination_repr (B (b x')),
       Finsupp.linearCombination_apply, Finsupp.sum, map_sum, map_sum, Finsupp.finsetSum_apply] at hx
     obtain ⟨x₁, h1, h2⟩ := Finset.exists_ne_zero_of_sum_ne_zero hx
     rw [map_smul, map_smul, Finsupp.smul_apply] at h2
@@ -193,7 +171,7 @@ theorem mul (hA : IsBanded b n c A) (hB : IsBanded b n c' B) : IsBanded b n (c +
 
 /-- The adjoint changes the level by as much. -/
 theorem of_isAdjoint (hA : IsBanded b n c A) (h : IsAdjoint b A B) : IsBanded b n c B :=
-  fun x x' hx ↦ (hA x' x fun h' ↦ hx (by rw [← isAdjoint_iff_repr.1 h, h', star_zero])).symm
+  fun x x' hx ↦ (hA x' x fun h' ↦ hx (by rw [← isAdjoint_iff.1 h, h', star_zero])).symm
 
 end IsBanded
 
@@ -259,7 +237,7 @@ theorem eq_of_commute_indexUnit (h : ∀ z z', Commute A (indexUnit b e z z')) {
   by_contra h1
   refine hx ?_
   have h2 := congrArg (fun T : Module.End ℂ M ↦ b.repr (T (b x')) x) (h (x'.2 e) (x'.2 e)).eq
-  simp only [Module.End.mul_apply, indexUnit_basis, repr_indexUnit, ite_eq_right h1, ite_true,
+  simp only [mul_apply_eq_comp, indexUnit_basis, repr_indexUnit, ite_eq_right h1, ite_true,
     Function.update_eq_self] at h2
   exact h2
 
@@ -271,7 +249,7 @@ theorem repr_update_of_commute_indexUnit (h : ∀ z z', Commute A (indexUnit b e
       b.repr (A (b x')) x := by
   have h2 := congrArg (fun T : Module.End ℂ M ↦ b.repr (T (b x')) (x.1, Function.update x.2 e z))
     (h z (x'.2 e)).eq
-  simp only [Module.End.mul_apply, indexUnit_basis, repr_indexUnit, ite_true,
+  simp only [mul_apply_eq_comp, indexUnit_basis, repr_indexUnit, ite_true,
     Function.update_self, Function.update_idem] at h2
   rwa [← hx, Function.update_eq_self] at h2
 
@@ -282,7 +260,7 @@ theorem IsBanded.of_commute_indexUnit (h : ∀ z z', Commute A (indexUnit b e z 
 
 /-- The adjoint of `|z⟩⟨z'|` is `|z'⟩⟨z|`. -/
 theorem isAdjoint_indexUnit (z z' : Z) : IsAdjoint b (indexUnit b e z z') (indexUnit b e z' z) := by
-  refine isAdjoint_iff_repr.2 fun x x' ↦ ?_
+  refine isAdjoint_iff.2 fun x x' ↦ ?_
   rw [repr_indexUnit, indexUnit_basis]
   classical
   split_ifs
@@ -409,10 +387,10 @@ theorem isLocal_ofProd {h : K → ℓ²(Y × (E → Z), ℂ) →L[ℂ] ℓ²(Y �
 units of the indices outside `S k` and changes the level of every index by at most one. -/
 theorem isLocal_extend {M : Type*} [AddCommGroup M] [Module ℂ M]
     {b : Module.Basis (Y × (E → Z)) ℂ M} {A : K → Module.End ℂ M} {c : K → ℝ}
-    (hA : ∀ k, IsBoundedBy b (A k) (c k)) (hn : n z₀ = 0)
+    (hA : ∀ k, IsL2Bounded b (A k) (c k)) (hn : n z₀ = 0)
     (hstep : ∀ k e, IsBanded b (fun x ↦ n (x.2 e)) 1 (A k))
     (hcomm : ∀ k e, e ∉ S k → ∀ z z', Commute (A k) (indexUnit b e z z')) :
-    (Resets.ofProd z₀).IsLocal (fun k ↦ extend b (A k)) S fun e x ↦ n (x.2 e) :=
+    (Resets.ofProd z₀).IsLocal (fun k ↦ extendL2 b (A k)) S fun e x ↦ n (x.2 e) :=
   isLocal_ofProd hn (fun k e x x' hx ↦ hstep k e x x' (by rwa [kernel_extend (hA k)] at hx))
     (fun k e he x x' hx ↦ eq_of_commute_indexUnit (hcomm k e he)
       (by rwa [kernel_extend (hA k)] at hx))

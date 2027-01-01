@@ -182,7 +182,7 @@ theorem exists_trivialSector (Z : AddSubgroup (AddChar A ℂ)) [Fintype Z] (ψ :
         η (-w) * (‖dft ψ η‖ : ℂ) ^ 2]
       refine sum_congr rfl fun η _ ↦ ?_
       rw [Equiv.coe_addRight, AddChar.add_apply, AddChar.map_neg_eq_conj (ζ : AddChar A ℂ),
-        hw ζ ζ.2, map_one, mul_one]
+        hw ζ ζ.property, map_one, mul_one]
     calc _ = ∑ η : AddChar A ℂ, ∑ ζ : Z, η (-w) * (‖dft ψ (η + ζ)‖ : ℂ) ^ 2 :=
           sum_congr rfl fun η _ ↦ by
             rw [hφd, Complex.norm_real, Real.norm_of_nonneg (hH0 η), ← mul_sum]

@@ -3,7 +3,8 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
-import LGTLean.Net.LiebRobinson
+import LGTLean.Net.GraphLiebRobinson
+import LGTLean.Net.ProductFormula.Unbounded
 import LGTLean.Reduction.Propagator
 import Mathlib.Analysis.CStarAlgebra.Spectrum
 
@@ -32,7 +33,7 @@ operators:
   `e^{i t d} A e^{-i t d}` commutes with `τ_t(A)` (`LGT.commute_heisenberg`). With the commutant of
   an algebra in place of the operator this gives the locality of `τ_t(A)`.
 
-For bounded `H` the evolution is `ManyBody.conjEvolution`.
+For bounded `H` the evolution is `LGT.PeriodicAverage.flow`.
 
 The statements mention no gauge theory; the file moves to QICLean with `LGT.FluxTail`.
 
@@ -60,34 +61,7 @@ open FluxTail UniformTrotter Propagator
 
 variable {X : Type*}
 
-/-! ### Two estimates -/
-
-/-- A function with a derivative bounded by `c |s|^n` changes by at most `c |t|^(n+1) / (n+1)`. -/
-theorem norm_sub_le_of_norm_deriv_le_pow {𝓕 : Type*} [NormedAddCommGroup 𝓕] [NormedSpace ℝ 𝓕]
-    {f f' : ℝ → 𝓕} (hf : ∀ s, HasDerivAt f (f' s) s) {c : ℝ} {n : ℕ}
-    (h : ∀ s, ‖f' s‖ ≤ c * |s| ^ n) (t : ℝ) : ‖f t - f 0‖ ≤ c * (|t| ^ (n + 1) / (n + 1)) := by
-  have key : ∀ {f f' : ℝ → 𝓕}, (∀ s, HasDerivAt f (f' s) s) → (∀ s, ‖f' s‖ ≤ c * |s| ^ n) →
-      ∀ t, 0 ≤ t → ‖f t - f 0‖ ≤ c * (t ^ (n + 1) / (n + 1)) := by
-    intro f f' hf h t ht
-    have hB : ∀ s : ℝ, HasDerivAt (fun s : ℝ ↦ c * (s ^ (n + 1) / (n + 1))) (c * s ^ n) s :=
-      fun s ↦ by
-        refine (((hasDerivAt_pow (n + 1) s).div_const ((n : ℝ) + 1)).const_mul c).congr_deriv ?_
-        have : (n : ℝ) + 1 ≠ 0 := by positivity
-        push_cast
-        field_simp
-    exact image_norm_le_of_norm_deriv_right_le_deriv_boundary (a := 0) (b := t)
-      (f := fun s ↦ f s - f 0) (B := fun s ↦ c * (s ^ (n + 1) / (n + 1))) (B' := fun s ↦ c * s ^ n)
-      (fun s _ ↦ ((hf s).sub_const _).continuousAt.continuousWithinAt)
-      (fun s _ ↦ ((hf s).sub_const _).hasDerivWithinAt) (by simp) hB
-      (fun s hs ↦ (h s).trans_eq (by rw [abs_of_nonneg hs.1])) ⟨ht, le_rfl⟩
-  rcases le_total 0 t with ht | ht
-  · rw [abs_of_nonneg ht]
-    exact key hf h t ht
-  · have h1 := key (f := fun s ↦ f (-s)) (f' := fun s ↦ -f' (-s))
-      (fun s ↦ by simpa [Function.comp_def] using (hf (-s)).scomp s (hasDerivAt_neg s))
-      (fun s ↦ by simpa using h (-s)) (-t) (by linarith)
-    rw [abs_of_nonpos ht]
-    simpa using h1
+/-! ### An estimate of the norm -/
 
 /-- A bound of the matrix elements between the vectors of a dense set bounds the operator norm. -/
 theorem opNorm_le_of_dense {𝓔 : Type*} [NormedAddCommGroup 𝓔] [InnerProductSpace ℂ 𝓔]
@@ -258,7 +232,8 @@ theorem norm_heisenberg_sub_le (A : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)) {c : 
     rw [map_smul, inner_smul_right, inner_smul_left, ← inner_heisenberg, ← inner_heisenberg, h3,
       h4, inner_sub_right, map_neg, Complex.conj_I]
     ring
-  have h1 := norm_sub_le_of_norm_deriv_le_pow hderiv (c := c * (‖φ‖ * ‖ψ‖)) (n := n) (fun s ↦ by
+  have h1 := norm_sub_le_of_norm_deriv_le_pow (K := c * (‖φ‖ * ‖ψ‖)) (n := n) (t := t) hderiv
+      (fun s _ ↦ by
     rw [norm_mul, Complex.norm_I, one_mul]
     have ha : ‖a s‖ = ‖φ‖ := LinearIsometryEquiv.norm_map _ _
     have hb : ‖b s‖ = ‖ψ‖ := LinearIsometryEquiv.norm_map _ _
@@ -268,7 +243,7 @@ theorem norm_heisenberg_sub_le (A : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)) {c : 
           rw [ha, hb]
           have := h s
           gcongr
-      _ = _ := by ring) t
+      _ = _ := by ring)
   have h2 : inner ℂ φ ((heisenberg d hG (-t) (heisenberg d hV t A) - A) ψ) =
       inner ℂ (propagator d hV t (a t)) (A (propagator d hV t (b t))) -
         inner ℂ (propagator d hV 0 (a 0)) (A (propagator d hV 0 (b 0))) := by

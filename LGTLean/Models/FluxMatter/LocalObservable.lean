@@ -44,7 +44,7 @@ own; see `LGTLean/Reduction/LocalTruncation.lean` for its relation to the litera
 ## Main definitions
 
 * `LGT.FluxMatter.coord` — the occupations and fluxes as integer-valued coordinates.
-* `LGT.FluxMatter.termSupport` — the vertices and links of a term.
+* `LGT.FluxMatter.matterTermSupport` — the vertices and links of a term.
 
 ## Main results
 
@@ -67,6 +67,7 @@ namespace LGT
 namespace FluxMatter
 
 open Finset FluxTail HardCoreBoson ManyBody UniformTrotter
+open LGT.PeriodicAverage (flow)
 
 variable {V E : Type*} [DecidableEq V] [Fintype V] [LinearOrder V] [DecidableEq E]
 
@@ -144,15 +145,16 @@ def coordEnergy (g : ℝ) (m : V → ℝ) : V ⊕ E → ℤ → ℝ :=
 
 /-- **The vertices and links of a term**: the links of a plaquette; the link of a hop and its
 ends. -/
-def termSupport (plaq : P → Σ x : V, Λ.Path x x) : P ⊕ E → Finset (V ⊕ E) :=
+def matterTermSupport (plaq : P → Σ x : V, Λ.Path x x) : P ⊕ E → Finset (V ⊕ E) :=
   Sum.elim (fun p ↦ (univ.filter fun e ↦ (plaq p).2.flow e ≠ 0).map .inr)
     fun e ↦ {.inl (Λ.src e), .inl (Λ.dst e), .inr e}
 
 omit [Fintype P] in
 theorem plaquette_mem (p : P) :
-    hop (hopData Λ plaq g m t) (.inl p) ∈ matterRegion (termSupport plaq (.inl p)) := by
-  have hflow : ∀ e, Sum.inr e ∉ termSupport plaq (.inl p) → (plaq p).2.flow e = 0 := fun e he ↦ by
-    simpa [termSupport] using he
+    hop (hopData Λ plaq g m t) (.inl p) ∈ matterRegion (matterTermSupport plaq (.inl p)) := by
+  have hflow : ∀ e,
+    Sum.inr e ∉ matterTermSupport plaq (.inl p) → (plaq p).2.flow e = 0 := fun e he ↦ by
+    simpa [matterTermSupport] using he
   have happ : ∀ (ψ : ℓ²((V → Bool) × (E → ℤ), ℂ)) x,
       hop (hopData Λ plaq g m t) (.inl p) ψ x = ((-((g ^ 2)⁻¹ / 2) : ℝ) : ℂ) *
         (ψ (x.1, x.2 + (plaq p).2.flow) + ψ (x.1, x.2 + -(plaq p).2.flow)) := fun ψ x ↦ by
@@ -182,10 +184,10 @@ theorem plaquette_mem (p : P) :
 
 omit [Fintype P] in
 theorem hopping_mem (hΛ : ∀ e, Λ.src e ≠ Λ.dst e) (e : E) :
-    hop (hopData Λ plaq g m t) (.inr e) ∈ matterRegion (termSupport plaq (.inr e)) := by
+    hop (hopData Λ plaq g m t) (.inr e) ∈ matterRegion (matterTermSupport plaq (.inr e)) := by
   set A := hopOp ((hopData Λ plaq g m t).coeff (.inr e))
     ((hopData Λ plaq g m t).norm_coeff_le (.inr e)) ((hopData Λ plaq g m t).perm (.inr e)) with hA
-  suffices h : A ∈ matterRegion (termSupport plaq (.inr e)) from
+  suffices h : A ∈ matterRegion (matterTermSupport plaq (.inr e)) from
     add_mem h (star_mem_matterRegion h)
   have happ : ∀ (ψ : ℓ²((V → Bool) × (E → ℤ), ℂ)) x, A ψ x =
       t e * (hopAmp ℂ (Λ.dst e) (Λ.src e) x.1 * hopSign (Λ.dst e) (Λ.src e) x.1) *
@@ -194,11 +196,11 @@ theorem hopping_mem (hΛ : ∀ e, Λ.src e ≠ Λ.dst e) (e : E) :
     refine ContinuousLinearMap.ext fun ψ ↦ lp.ext <| funext fun x ↦ ?_
   · change mulOp G C hG (A ψ) x = A (mulOp G C hG ψ) x
     have h1 : G (hopPerm (Λ.src e) (Λ.dst e) e x) = G x := h _ _ ⟨fun v hv ↦ by
-        simp only [termSupport, Sum.elim_inr, mem_insert, mem_singleton, Sum.inl.injEq,
+        simp only [matterTermSupport, Sum.elim_inr, mem_insert, mem_singleton, Sum.inl.injEq,
           reduceCtorEq, or_false, not_or] at hv
         rw [hopPerm_apply]
         simp [swapOcc, Equiv.swap_apply_of_ne_of_ne hv.1 hv.2], fun e' he' ↦ by
-        simp only [termSupport, Sum.elim_inr, mem_insert, mem_singleton, Sum.inr.injEq,
+        simp only [matterTermSupport, Sum.elim_inr, mem_insert, mem_singleton, Sum.inr.injEq,
           reduceCtorEq, false_or] at he'
         rw [hopPerm_apply]
         simp [he']⟩
@@ -212,7 +214,7 @@ theorem hopping_mem (hΛ : ∀ e, Λ.src e ≠ Λ.dst e) (e : E) :
     rw [h1]
     rfl
   · change majorana v (A ψ) x = A (majorana v ψ) x
-    simp only [termSupport, Sum.elim_inr, mem_insert, mem_singleton, Sum.inl.injEq,
+    simp only [matterTermSupport, Sum.elim_inr, mem_insert, mem_singleton, Sum.inl.injEq,
       reduceCtorEq, or_false, not_or] at hv
     have h1 : hopPerm (Λ.src e) (Λ.dst e) e (flipPerm {v} x) =
         flipPerm {v} (hopPerm (Λ.src e) (Λ.dst e) e x) := by
@@ -240,7 +242,7 @@ omit [Fintype P] in
 operators on the vertices and links, on every finite lattice without self-loops. -/
 theorem isLocalHop (hΛ : ∀ e, Λ.src e ≠ Λ.dst e) (hflow : ∀ p e, |(plaq p).2.flow e| ≤ 1) :
     IsLocalHop (matterNet V E) (hopData Λ plaq g m t) coord (coordEnergy g m)
-      (termSupport plaq) where
+      (matterTermSupport plaq) where
   diag_eq x := by
     change g ^ 2 / 2 * ∑ e, (x.2 e : ℝ) ^ 2 + ∑ v, m v * (if x.1 v then 1 else 0) = _
     rw [Fintype.sum_sum_type, add_comm, mul_sum]
@@ -273,13 +275,13 @@ theorem isLocalHop (hΛ : ∀ e, Λ.src e ≠ Λ.dst e) (hflow : ∀ p e, |(plaq
     rcases k with p | e <;> rcases a with v | e'
     · rfl
     · change x.2 e' + (plaq p).2.flow e' = x.2 e'
-      have : (plaq p).2.flow e' = 0 := by simpa [termSupport] using ha
+      have : (plaq p).2.flow e' = 0 := by simpa [matterTermSupport] using ha
       rw [this, add_zero]
-    · simp only [termSupport, Sum.elim_inr, mem_insert, mem_singleton, Sum.inl.injEq,
+    · simp only [matterTermSupport, Sum.elim_inr, mem_insert, mem_singleton, Sum.inl.injEq,
         reduceCtorEq, or_false, not_or] at ha
       change occNum x.1 (Equiv.swap (Λ.src e) (Λ.dst e) v) = occNum x.1 v
       rw [Equiv.swap_apply_of_ne_of_ne ha.1 ha.2]
-    · simp only [termSupport, Sum.elim_inr, mem_insert, mem_singleton, Sum.inr.injEq,
+    · simp only [matterTermSupport, Sum.elim_inr, mem_insert, mem_singleton, Sum.inr.injEq,
         reduceCtorEq, false_or] at ha
       change x.2 e' + (Pi.single e _ : E → ℤ) e' = x.2 e'
       rw [Pi.single_eq_of_ne ha, add_zero]
@@ -309,8 +311,9 @@ theorem isLocalHop (hΛ : ∀ e, Λ.src e ≠ Λ.dst e) (hflow : ∀ p e, |(plaq
 /-! ### Local observables -/
 
 omit [Fintype P] [Fintype V] [LinearOrder V] in
-theorem card_termSupport_le {q : ℕ} (hq3 : 3 ≤ q) (hq : ∀ p, (plaq p).2.length ≤ q) (k : P ⊕ E) :
-    (termSupport plaq k).card ≤ q := by
+theorem card_matterTermSupport_le {q : ℕ} (hq3 : 3 ≤ q) (hq : ∀ p,
+(plaq p).2.length ≤ q) (k : P ⊕ E) :
+    (matterTermSupport plaq k).card ≤ q := by
   rcases k with p | e
   · change (map _ _).card ≤ q
     rw [card_map]
@@ -369,10 +372,10 @@ links of `Y`, with `J = 1/g² + 2κ` and `w = sinh(1) q n J |t|`,
 Neither the size of the lattice nor the masses enter. -/
 theorem norm_local_observable_sub_le (hΛ : ∀ e, Λ.src e ≠ Λ.dst e)
     (hflow : ∀ p e, |(plaq p).2.flow e| ≤ 1) {n q : ℕ}
-    (hn : ∀ b, (univ.filter fun k ↦ b ∈ termSupport plaq k).card ≤ n) (hq3 : 3 ≤ q)
+    (hn : ∀ b, (univ.filter fun k ↦ b ∈ matterTermSupport plaq k).card ≤ n) (hq3 : 3 ≤ q)
     (hq : ∀ p, (plaq p).2.length ≤ q) {κ : ℝ} (hκ0 : 0 ≤ κ) (hκ : ∀ e, ‖t e‖ ≤ κ)
     {N : P ⊕ E → ℓ²((V → Bool) × (E → ℤ), ℂ) →L[ℂ] ℓ²((V → Bool) × (E → ℤ), ℂ)}
-    (hN : ∀ k, N k ∈ (matterNet V E).region (termSupport plaq k))
+    (hN : ∀ k, N k ∈ (matterNet V E).region (matterTermSupport plaq k))
     (hNs : ∀ k, IsSelfAdjoint (N k)) {δ : ℝ} (hδ0 : 0 ≤ δ) (hδ : ∀ k, ‖N k‖ ≤ δ)
     {u h : ℝ → ℓ²((V → Bool) × (E → ℤ), ℂ)}
     (hu : ∀ s, HasDerivAt u (-Complex.I • h s) s)
@@ -381,7 +384,7 @@ theorem norm_local_observable_sub_le (hΛ : ∀ e, Λ.src e ≠ Λ.dst e)
     {O : ℓ²((V → Bool) × (E → ℤ), ℂ) →L[ℂ] ℓ²((V → Bool) × (E → ℤ), ℂ)}
     (hO : O ∈ (matterNet V E).region Y) (s : ℝ) :
     ‖inner ℂ (u s) (O (u s)) - inner ℂ (u 0)
-        (conjEvolution (simulator (isLocalHop (g := g) (m := m) (t := t) hΛ hflow) hN
+        (flow (simulator (isLocalHop (g := g) (m := m) (t := t) hΛ hflow) hN
             (a + D + 1)) s
           (cut (localBox coord Y (a + D + 1)) * O * cut (localBox coord Y (a + D + 1))) (u 0))‖ ≤
       ‖O‖ * ‖u 0‖ ^ 2 *
@@ -392,7 +395,7 @@ theorem norm_local_observable_sub_le (hΛ : ∀ e, Λ.src e ≠ Λ.dst e)
                   (Real.sinh 1 * (q * n) * (1 / g ^ 2 + 2 * κ) * |s| - D) / 2) +
               2 * δ * Real.exp (2 * (q * n) ^ 2 * (1 / g ^ 2 + 2 * κ + δ) * |s|))) :=
   norm_local_observable_sub_le_of_sparse (isLocalHop hΛ hflow) hN hNs
-    (two_mul_bound_le hκ0 hκ) hδ0 (by positivity) hδ hn (card_termSupport_le hq3 hq) hu hh
+    (two_mul_bound_le hκ0 hκ) hδ0 (by positivity) hδ hn (card_matterTermSupport_le hq3 hq) hu hh
     (eq_zero_of_le_abs_coord ha h0) D hO s
 
 /-- **The number of levels for a given accuracy does not depend on the volume.** In the situation of
@@ -404,7 +407,7 @@ Then the simulator with the levels `|l_e| < a + D + 1` for every link reproduces
 value of `O` up to `ε ‖O‖ ‖u(0)‖²`. -/
 theorem norm_local_observable_sub_le_of_register (hΛ : ∀ e, Λ.src e ≠ Λ.dst e)
     (hflow : ∀ p e, |(plaq p).2.flow e| ≤ 1) {n q : ℕ}
-    (hn : ∀ b, (univ.filter fun k ↦ b ∈ termSupport plaq k).card ≤ n) (hq3 : 3 ≤ q)
+    (hn : ∀ b, (univ.filter fun k ↦ b ∈ matterTermSupport plaq k).card ≤ n) (hq3 : 3 ≤ q)
     (hq : ∀ p, (plaq p).2.length ≤ q) {κ : ℝ} (hκ0 : 0 ≤ κ) (hκ : ∀ e, ‖t e‖ ≤ κ)
     {u h : ℝ → ℓ²((V → Bool) × (E → ℤ), ℂ)}
     (hu : ∀ s, HasDerivAt u (-Complex.I • h s) s)
@@ -415,12 +418,12 @@ theorem norm_local_observable_sub_le_of_register (hΛ : ∀ e, Λ.src e ≠ Λ.d
     (hD : (4 * (q * n) ^ 3 + 2 * (q * n)) * ((1 / g ^ 2 + 2 * κ) * |s|) + 2 * Real.log
       (1 + (2 * √(2 * Y.card) + 8 * (Y.card * n) * √q * ((1 / g ^ 2 + 2 * κ) * |s|)) / ε) ≤ D) :
     ‖inner ℂ (u s) (O (u s)) - inner ℂ (u 0)
-        (conjEvolution (simulator (isLocalHop (g := g) (m := m) (t := t) hΛ hflow)
+        (flow (simulator (isLocalHop (g := g) (m := m) (t := t) hΛ hflow)
             (N := fun _ ↦ 0) (fun _ ↦ zero_mem _) (a + D + 1)) s
           (cut (localBox coord Y (a + D + 1)) * O * cut (localBox coord Y (a + D + 1))) (u 0))‖ ≤
       ε * (‖O‖ * ‖u 0‖ ^ 2) :=
   FluxTail.norm_local_observable_sub_le_of_register (isLocalHop hΛ hflow)
-    (two_mul_bound_le hκ0 hκ) (by positivity) hn (card_termSupport_le hq3 hq) hu hh
+    (two_mul_bound_le hκ0 hκ) (by positivity) hn (card_matterTermSupport_le hq3 hq) hu hh
     (eq_zero_of_le_abs_coord ha h0) hO s hε hD
 
 /-! ### Digital simulation -/
@@ -431,7 +434,7 @@ the electric phase of every link and the mass phase of every vertex, and one gat
 def localCircuit (Λ : Lattice V E) (plaq : P → Σ x : V, Λ.Path x x) (g : ℝ) (m : V → ℝ) (t : E → ℂ)
     (M : ℕ) (l : List (P ⊕ E)) (τ : ℝ) :
     ℓ²((V → Bool) × (E → ℤ), ℂ) →L[ℂ] ℓ²((V → Bool) × (E → ℤ), ℂ) :=
-  circuit (hopData Λ plaq g m t) coord (coordEnergy g m) (termSupport plaq) M l τ
+  circuit (hopData Λ plaq g m t) coord (coordEnergy g m) (matterTermSupport plaq) M l τ
 
 /-- **The digital simulation of a local observable of `U(1)` gauge theory with fermions: the number
 of levels of a link and the number of steps do not depend on the volume.** In the situation of
@@ -447,7 +450,7 @@ of `Y` at the time `s` up to `2 ε ‖O‖ ‖u(0)‖²`. The gates are local in
 Jordan–Wigner representation a hopping gate carries the string between the two ends of the link. -/
 theorem norm_local_observable_sub_circuit_le_of_register (hΛ : ∀ e, Λ.src e ≠ Λ.dst e)
     (hflow : ∀ p e, |(plaq p).2.flow e| ≤ 1) {n q : ℕ}
-    (hn : ∀ b, (univ.filter fun k ↦ b ∈ termSupport plaq k).card ≤ n) (hq3 : 3 ≤ q)
+    (hn : ∀ b, (univ.filter fun k ↦ b ∈ matterTermSupport plaq k).card ≤ n) (hq3 : 3 ≤ q)
     (hq : ∀ p, (plaq p).2.length ≤ q) {κ : ℝ} (hκ0 : 0 ≤ κ) (hκ : ∀ e, ‖t e‖ ≤ κ)
     {μ : ℝ} (hμ0 : 0 ≤ μ) (hμ : ∀ v, |m v| ≤ μ) {u h : ℝ → ℓ²((V → Bool) × (E → ℤ), ℂ)}
     (hu : ∀ s, HasDerivAt u (-Complex.I • h s) s)
@@ -467,7 +470,7 @@ theorem norm_local_observable_sub_circuit_le_of_register (hΛ : ∀ e, Λ.src e 
             ((localCircuit Λ plaq g m t (a + D + 1) l (s / r) ^ r) (u 0)))‖ ≤
       2 * ε * (‖O‖ * ‖u 0‖ ^ 2) :=
   FluxTail.norm_local_observable_sub_circuit_le_of_register (isLocalHop hΛ hflow)
-    (two_mul_bound_le hκ0 hκ) (by positivity) hn (card_termSupport_le hq3 hq) hu hh
+    (two_mul_bound_le hκ0 hκ) (by positivity) hn (card_matterTermSupport_le hq3 hq) hu hh
     (eq_zero_of_le_abs_coord ha h0) (by positivity) (fun b z z' hz hz' hzz ↦ by
       rcases b with v | e
       · change |m v * (z : ℝ) - m v * z'| ≤ _

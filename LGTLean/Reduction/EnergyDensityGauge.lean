@@ -27,7 +27,7 @@ Hence the truncation error of the ground state energy per link does not depend o
 every diagonal term `d` that decreases by at least `G ≥ 4 v` when a label of level larger than `L`
 is replaced by the reference label (`LGT.GaugeSystem.groundEnergy_interactionOp_sub_le`), with
 
-`v ≥ 2 r Σ_{p ∋ e} |β_p| + 2 r² |t_e|`
+`v ≥ 2 r Σ_{p ∋ e} |β_p| + 2 r |t_e|`
 
 at every link, `r` the dimension of the representation of the link variable.
 
@@ -78,22 +78,22 @@ theorem commute_wilsonLine_indexUnit {e : E} {x y : V} (p : Λ.Path x y) (he : e
   obtain ⟨a, ha⟩ := hunit e z z'
   exact ha ▸ (S.commute_linkEmb_wilsonLine a p he i j).symm
 
-variable (hadj : ∀ e i j, IsAdjoint b (S.Urev e i j) (S.U e j i))
+variable {τ : ∀ v, AM v} (h : S.IsUnitary τ b)
   (hU : ∀ e i j, IsBanded b (fun x ↦ lev (x.2 e)) 1 (S.U e i j))
 
-include hadj hU
+include h hU
 
 /-- **A path that follows no link twice changes the level of a link by at most one.** -/
 theorem isBanded_wilsonLine (e : E) : ∀ {x y : V} (p : Λ.Path x y), p.links.card = p.length →
     ∀ i j, IsBanded b (fun x ↦ lev (x.2 e)) 1 (S.wilsonLine p i j)
   | _, _, .nil v, _, i, j => by
-    have h : e ∉ (.nil v : Λ.Path v v).links := by simp [Lattice.Path.links]
-    exact (IsBanded.of_commute_indexUnit (S.commute_wilsonLine_indexUnit hunit _ h i j) lev).mono
+    have h1 : e ∉ (.nil v : Λ.Path v v).links := by simp [Lattice.Path.links]
+    exact (IsBanded.of_commute_indexUnit (S.commute_wilsonLine_indexUnit hunit _ h1 i j) lev).mono
       zero_le_one
   | _, _, .forward e' p, hp, i, j => by
     rw [Lattice.Path.links, Lattice.Path.length] at hp
     obtain ⟨he, hp⟩ := Lattice.Path.notMem_links_of_card p e' hp
-    rw [wilsonLine_forward, mul_apply]
+    rw [wilsonLine_forward, Matrix.mul_apply]
     refine IsBanded.sum _ fun k _ ↦ ?_
     by_cases hee : e = e'
     · subst hee
@@ -106,11 +106,11 @@ theorem isBanded_wilsonLine (e : E) : ∀ {x y : V} (p : Λ.Path x y), p.links.c
   | _, _, .backward e' p, hp, i, j => by
     rw [Lattice.Path.links, Lattice.Path.length] at hp
     obtain ⟨he, hp⟩ := Lattice.Path.notMem_links_of_card p e' hp
-    rw [wilsonLine_backward, mul_apply]
+    rw [wilsonLine_backward, Matrix.mul_apply]
     refine IsBanded.sum _ fun k _ ↦ ?_
     by_cases hee : e = e'
     · subst hee
-      exact ((hU e k i).of_isAdjoint (hadj e i k).symm).mul
+      exact ((hU e k i).of_isAdjoint (h.link_adjoint e k i)).mul
         (IsBanded.of_commute_indexUnit (S.commute_wilsonLine_indexUnit hunit p he k j) lev)
     · refine IsBanded.mul (c := 0) (IsBanded.of_commute_indexUnit (fun z z' ↦ ?_) lev)
         (isBanded_wilsonLine e p hp k j)
@@ -150,11 +150,9 @@ variable (plaq) in
 def linkSupport : P ⊕ E → Finset E :=
   Sum.elim (fun p ↦ (plaq p).2.links) fun e ↦ {e}
 
-variable {S τ} (hadj : ∀ e i j, IsAdjoint b (S.Urev e i j) (S.U e j i))
-  (hτ : ∀ v, IsAdjoint b (S.matterEmb v (τ v)) (S.matterEmb v (τ v)))
-  (hψ : ∀ v a, IsAdjoint b (S.creation v a) (S.annihilation v a))
+variable {S τ} (h : S.IsUnitary τ b)
 
-include hadj hτ hψ
+include h
 
 /-- The hopping term of a link commutes with the matrix units of the other links. -/
 theorem commute_interactionOp_indexUnit
@@ -167,10 +165,10 @@ theorem commute_interactionOp_indexUnit
     ((hA z z').smul_left c).add_left ((commute_indexUnit_of_isAdjoint hAB hA z z').smul_left _)
   cases k with
   | inl p =>
-    exact key (S.isAdjoint_wilsonLoop hadj (plaq p).2) (fun z z' ↦ Commute.sum_left _ _ _ fun i _ ↦
+    exact key (h.isAdjoint_wilsonLoop (plaq p).2) (fun z z' ↦ Commute.sum_left _ _ _ fun i _ ↦
       S.commute_wilsonLine_indexUnit hunit (plaq p).2 he i i z z') (β p)
   | inr e' =>
-    refine key (S.isAdjoint_fermionHopping hτ hψ hadj _) (fun z z' ↦ ?_) (t e')
+    refine key (h.isAdjoint_fermionHopping _) (fun z z' ↦ ?_) (t e')
     obtain ⟨a, ha⟩ := hunit e z z'
     rw [← ha]
     refine Commute.symm (Commute.sum_right _ _ _ fun i _ ↦
@@ -190,10 +188,10 @@ theorem isBanded_interactionOp (hunit : ∀ e z z', ∃ a, S.linkEmb e a = index
     (hA.smul c).add ((hA.of_isAdjoint hAB).smul _)
   cases k with
   | inl p =>
-    exact key (S.isAdjoint_wilsonLoop hadj (plaq p).2)
-      (IsBanded.sum _ fun i _ ↦ S.isBanded_wilsonLine hunit hadj hU e (plaq p).2 (hp p) i i) (β p)
+    exact key (h.isAdjoint_wilsonLoop (plaq p).2)
+      (IsBanded.sum _ fun i _ ↦ S.isBanded_wilsonLine hunit h hU e (plaq p).2 (hp p) i i) (β p)
   | inr e' =>
-    refine key (S.isAdjoint_fermionHopping hτ hψ hadj _) ?_ (t e')
+    refine key (h.isAdjoint_fermionHopping _) ?_ (t e')
     have h1 : ∀ i, IsBanded b (fun x ↦ lev (x.2 e)) 0 (S.jwCreation τ (Λ.src e') i) := fun i ↦
       IsBanded.of_commute_indexUnit (fun z z' ↦ by
         obtain ⟨a, ha⟩ := hunit e z z'
@@ -203,33 +201,28 @@ theorem isBanded_interactionOp (hunit : ∀ e z z', ∃ a, S.linkEmb e a = index
         obtain ⟨a, ha⟩ := hunit e z z'
         exact ha ▸ (S.commute_linkEmb_jwAnnihilation e a _ i).symm) lev
     exact IsBanded.sum _ fun i _ ↦ (h1 i).mul (c' := 1) (IsBanded.sum _ fun j _ ↦
-      (S.isBanded_wilsonLine hunit hadj hU e _
+      (S.isBanded_wilsonLine hunit h hU e _
         (by simp [Lattice.Path.links, Lattice.Path.length]) i j).mul (h2 j))
 
-variable (hinv : ∀ e, (S.link e).IsInvertible) (hJ : ∀ v, (S.matter v).IsJWString (τ v))
-  (hc : ∀ v, (S.matter v).IsCAR)
-
-include hinv hJ hc
-
 omit [DecidableEq E] [DecidableEq Z] in
-/-- The norms of the terms: `2 r |β_p|` for a plaquette and `2 r² |t_e|` for a link, `r` the
+/-- The norms of the terms: `2 r |β_p|` for a plaquette and `2 r |t_e|` for a link, `r` the
 dimension of the representation of the link variable. -/
-theorem isBoundedBy_interactionOp (k : P ⊕ E) : IsBoundedBy b (S.interactionOp τ plaq β t k)
-    (Sum.elim (fun p ↦ 2 * Fintype.card n * ‖β p‖) (fun e ↦ 2 * Fintype.card n ^ 2 * ‖t e‖) k) := by
+theorem isL2Bounded_interactionOp (k : P ⊕ E) : IsL2Bounded b (S.interactionOp τ plaq β t k)
+    (Sum.elim (fun p ↦ 2 * Fintype.card n * ‖β p‖) (fun e ↦ 2 * Fintype.card n * ‖t e‖) k) := by
   cases k with
   | inl p =>
-    have h := ((S.isBoundedBy_wilsonLoop hadj hinv (plaq p).2).smul (β p)).add
-      ((S.isBoundedBy_wilsonLoop hadj hinv (plaq p).2.reverse).smul (star (β p)))
-    convert h using 1
+    have h1 := ((h.isL2Bounded_wilsonLoop (plaq p).2).smul (β p)).add
+      ((h.isL2Bounded_wilsonLoop (plaq p).2.reverse).smul (star (β p)))
+    convert h1 using 1
     · rfl
     · rw [norm_star, Sum.elim_inl]
       ring
   | inr e =>
-    have h := ((S.isBoundedBy_fermionHopping hτ hψ hJ hc hadj hinv
+    have h1 := ((h.isL2Bounded_fermionHopping
       (.forward e (.nil (Λ.dst e)) : Λ.Path (Λ.src e) (Λ.dst e))).smul (t e)).add
-      ((S.isBoundedBy_fermionHopping hτ hψ hJ hc hadj hinv
+      ((h.isL2Bounded_fermionHopping
         (.backward e (.nil (Λ.src e)) : Λ.Path (Λ.dst e) (Λ.src e))).smul (star (t e)))
-    convert h using 1
+    convert h1 using 1
     · rfl
     · rw [norm_star, Sum.elim_inr]
       ring
@@ -241,17 +234,17 @@ the links. -/
 theorem isLocal_interactionOp (hunit : ∀ e z z', ∃ a, S.linkEmb e a = indexUnit b e z z')
     (hU : ∀ e i j, IsBanded b (fun x ↦ lev (x.2 e)) 1 (S.U e i j)) (h0 : lev z₀ = 0)
     (hp : ∀ p, (plaq p).2.links.card = (plaq p).2.length) :
-    (Resets.ofProd (Y := Y) z₀).IsLocal (fun k ↦ extend b (S.interactionOp τ plaq β t k))
+    (Resets.ofProd (Y := Y) z₀).IsLocal (fun k ↦ extendL2 b (S.interactionOp τ plaq β t k))
       (linkSupport plaq) fun e x ↦ lev (x.2 e) :=
-  isLocal_extend (isBoundedBy_interactionOp hadj hτ hψ hinv hJ hc) h0
-    (isBanded_interactionOp hadj hτ hψ hunit hU hp)
-    fun _ _ he ↦ commute_interactionOp_indexUnit hadj hτ hψ hunit he
+  isLocal_extend (isL2Bounded_interactionOp h) h0
+    (isBanded_interactionOp h hunit hU hp)
+    fun _ _ he ↦ commute_interactionOp_indexUnit h hunit he
 
 omit [DecidableEq (Y × (E → Z))] in
 /-- **The truncation error of the ground state energy per link does not depend on the volume**, for
 a gauge theory with fermions in a representation basis. Let `d` decrease by at least `γ` when a
 label of level larger than `L` is replaced by the reference label, let no plaquette follow a link
-twice, and let `2 r Σ_{p ∋ e} |β_p| + 2 r² |t_e| ≤ v` for every link, `4 v ≤ γ`. The ground state
+twice, and let `2 r Σ_{p ∋ e} |β_p| + 2 r |t_e| ≤ v` for every link, `4 v ≤ γ`. The ground state
 energy with the levels `≤ L + w` exceeds that without truncation by at most
 `|E| 4 v (4 v / γ)^w`. -/
 theorem groundEnergy_interactionOp_sub_le [Fintype E] [Fintype P]
@@ -261,7 +254,7 @@ theorem groundEnergy_interactionOp_sub_le [Fintype E] [Fintype P]
     (hd0 : ∀ x, d₀ ≤ d x) {L w : ℕ} {γ v : ℝ} (hv0 : 0 < v)
     (hd : ∀ e x, L < lev (x.2 e) → d (x.1, Function.update x.2 e z₀) + γ ≤ d x)
     (hv : ∀ e, 2 * Fintype.card n * ∑ p with e ∈ (plaq p).2.links, ‖β p‖ +
-      2 * Fintype.card n ^ 2 * ‖t e‖ ≤ v) (hG : 4 * v ≤ γ) [Nonempty Y] :
+      2 * Fintype.card n * ‖t e‖ ≤ v) (hG : 4 * v ≤ γ) [Nonempty Y] :
     groundEnergyOn b (diagOp b d + ∑ k, S.interactionOp τ plaq β t k) Set.univ ≤
         groundEnergyOn b (diagOp b d + ∑ k, S.interactionOp τ plaq β t k)
           {x | ∀ e, lev (x.2 e) ≤ L + w} ∧
@@ -270,11 +263,11 @@ theorem groundEnergy_interactionOp_sub_le [Fintype E] [Fintype P]
         groundEnergyOn b (diagOp b d + ∑ k, S.interactionOp τ plaq β t k) Set.univ +
           Fintype.card E * (4 * v * (4 * v / γ) ^ w) := by
   classical
-  have hb := isBoundedBy_interactionOp (plaq := plaq) (β := β) (t := t) hadj hτ hψ hinv hJ hc
-  simp only [groundEnergyOn_eq (IsBoundedBy.sum Finset.univ fun k _ ↦ hb k)]
-  rw [extend_sum _ fun k _ ↦ hb k]
-  refine (isLocal_interactionOp hadj hτ hψ hinv hJ hc hunit hU h0 hp).groundEnergy_sub_le hd0 hv0 hd
-    (fun e ↦ (Finset.sum_le_sum fun k _ ↦ norm_extend_le ?_ (hb k)).trans ?_) hG
+  have hb := isL2Bounded_interactionOp (plaq := plaq) (β := β) (t := t) h
+  simp only [groundEnergyOn_eq (IsL2Bounded.sum Finset.univ fun k _ ↦ hb k)]
+  rw [ManyBody.extendL2_sum _ fun k _ ↦ hb k]
+  refine (isLocal_interactionOp h hunit hU h0 hp).groundEnergy_sub_le hd0 hv0 hd
+    (fun e ↦ (Finset.sum_le_sum fun k _ ↦ norm_extendL2_le ?_ (hb k)).trans ?_) hG
     ⟨(Classical.arbitrary Y, fun _ ↦ z₀), fun e ↦ by simp [h0]⟩
   · cases k <;> simp only [Sum.elim_inl, Sum.elim_inr] <;> positivity
   · have h1 : (Finset.univ.filter fun k ↦ e ∈ linkSupport plaq k) =

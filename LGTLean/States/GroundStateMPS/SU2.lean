@@ -54,6 +54,7 @@ namespace GroundStateMPS
 
 open FluxTail GaugeSystem Schwinger SU2Lattice SU2Lattice.Untruncated SU2Irreps
   TNLean.MPS.AreaLaw
+open SU2Fermion (siteOccupation)
 
 /-! ### The configurations with bounded spins as those of a chain -/
 
@@ -129,14 +130,15 @@ variable {G : Type*} [Group G] {D : G →* Matrix (Fin 2) (Fin 2) ℂ} {hD : ∀
 theorem interactionBound_chain_le (hκ : ∀ l, ‖t l‖ ≤ κ) :
     interactionBound (P := Empty) Empty.elim t ≤ 8 * (L * κ) := by
   rw [interactionBound, Finset.univ_eq_empty, Finset.sum_empty, mul_zero, zero_add]
-  refine mul_le_mul_of_nonneg_left ?_ (by norm_num)
-  exact (Finset.sum_le_card_nsmul Finset.univ _ κ fun l _ ↦ hκ l).trans_eq (by simp)
+  have h : ∑ l, ‖t l‖ ≤ L * κ :=
+    (Finset.sum_le_card_nsmul Finset.univ _ κ fun l _ ↦ hκ l).trans_eq (by simp)
+  linarith [Finset.sum_nonneg fun l (_ : l ∈ Finset.univ) ↦ norm_nonneg (t l)]
 
 variable (D hD t) in
 /-- The hopping term `t_l ψ†_l U_l ψ_{l+1} + h.c.` of a link of the open chain. -/
 abbrev chainHop (l : Fin L) :
     Module.End ℂ (RepBasis.StateSpace (fun k : ℕ ↦ Fin (k + 1)) (Fin (L + 1)) (Fin L)) :=
-  (RepBasis.system D (normCoupling D hD) (chain L)).interactionOp (fun _ ↦ SU2Fermion.parity)
+  (RepBasis.system D (normCoupling D hD) (chain L)).interactionOp (fun _ ↦ FermionFock.parity)
     (P := Empty) Empty.elim Empty.elim t (.inr l)
 
 theorem interactionTerm_chain :
@@ -145,14 +147,14 @@ theorem interactionTerm_chain :
   rw [interactionTerm, ← GaugeSystem.sum_interactionOp, Fintype.sum_sum_type,
     Finset.univ_eq_empty, Finset.sum_empty, zero_add]
 
-theorem isBoundedBy_chainHop (hκ : ∀ l, ‖t l‖ ≤ κ) (l : Fin L) :
-    IsBoundedBy (orthoBasis _ _) (chainHop D hD t l) (8 * κ) := by
-  have h := ((isBoundedBy_fermionHopping (D := D) (hD := hD) (Λ := chain L)
-    (.forward l (.nil _))).smul (t l)).add ((isBoundedBy_fermionHopping (D := D) (hD := hD)
-      (Λ := chain L) (.backward l (.nil _))).smul (star (t l)))
-  refine fun y ↦ (h y).trans (mul_le_mul_of_nonneg_right ?_ (norm_nonneg _))
-  rw [norm_star]
-  linarith [hκ l]
+theorem isL2Bounded_chainHop (hκ : ∀ l, ‖t l‖ ≤ κ) (l : Fin L) :
+    IsL2Bounded (configBasis _ _) (chainHop D hD t l) (8 * κ) := by
+  have hS := isUnitary D hD (chain L)
+  refine (((hS.isL2Bounded_fermionHopping (.forward l (.nil _))).smul (t l)).add
+    ((hS.isL2Bounded_fermionHopping (.backward l (.nil _))).smul (star (t l)))).mono ?_
+  rw [norm_star, Fintype.card_fin]
+  push_cast
+  linarith [hκ l, norm_nonneg (t l)]
 
 /-- **The matrix of the truncated Hamiltonian on the open chain** is a sum of functions of one
 variable and of terms on the links. -/
@@ -161,7 +163,7 @@ theorem exists_boxMatrix_chain (hκ0 : 0 ≤ κ) (hκ : ∀ l, ‖t l‖ ≤ κ)
         ((Unit ⊕ Fin 2 ⊕ Unit) × SpinLabel Λ₀ × (Unit ⊕ Fin 2 ⊕ Unit)) ℂ,
       (∀ l, (K l).IsHermitian) ∧ (∀ l, ‖K l‖ ≤ 8 * κ) ∧
       boxMatrix (linkBox L _ (spinLabel Λ₀)) (diagEnergy g2 m)
-        (extend (orthoBasis _ _)
+        (extendL2 (configBasis _ _)
           (interactionTerm D hD (chain L) (P := Empty) Empty.elim Empty.elim t)) =
         diagonal (fun k : (Fin (L + 1) → Unit ⊕ Fin 2 ⊕ Unit) × (Fin L → SpinLabel Λ₀) ↦
           ((∑ v, m v * siteOccupation (k.1 v) +
@@ -170,32 +172,26 @@ theorem exists_boxMatrix_chain (hκ0 : 0 ≤ κ) (hκ : ∀ l, ‖t l‖ ≤ κ)
   choose K hK hKH hKn using fun l ↦ exists_boxMatrix_interactionOp_eq_linkTerm
     (isUniformTheory (D := D) (hD := hD) (chain L)) (P := Empty) (plaq := Empty.elim)
     (β := Empty.elim) (t := t) (occ := fun y ↦ (siteOccupation y : ℤ)) (par := fun z ↦ (z.1 : ℤ))
-    (fun y ↦ by rw [siteSign_eq, zpow_natCast]) (fun i j z z' hz ↦ by
-      rcases eq_of_repr_U_ne_zero hz with h | h
-      · refine ⟨0, ?_⟩
-        have := h.1
-        omega
-      · refine ⟨-1, ?_⟩
-        have := h.1
-        omega) (spinLabel Λ₀) (fun _ ↦ .inl (), fun _ ↦ ⟨⟨0, by omega⟩, 0, 0⟩) l
-    (by positivity : (0 : ℝ) ≤ 8 * κ) (isBoundedBy_chainHop hκ l)
+    (fun y ↦ by rw [siteSign_eq, zpow_natCast]) (fun i j z z' ↦ odd_sub_of_repr_U_ne_zero)
+    (spinLabel Λ₀) (fun _ ↦ .inl (), fun _ ↦ ⟨⟨0, by omega⟩, 0, 0⟩) l
+    (by positivity : (0 : ℝ) ≤ 8 * κ) (isL2Bounded_chainHop hκ l)
   refine ⟨K, hKH, hKn, ?_⟩
   ext i j
-  rw [boxMatrix_extend_apply (isBoundedBy_interactionTerm _ _ _), Matrix.add_apply,
+  rw [boxMatrix_extend_apply (isL2Bounded_interactionTerm _ _ _), Matrix.add_apply,
     Matrix.sum_apply]
   congr 1
-  · rw [diagonal_apply, diagonal_apply, diagEnergy_eq]
+  · rw [diagonal_apply, diagonal_apply, diagEnergy_eq, add_comm (∑ _, _)]
     rfl
   · rw [interactionTerm_chain, LinearMap.sum_apply, map_sum, Finsupp.finsetSum_apply]
     refine Finset.sum_congr rfl fun l _ ↦ ?_
-    rw [← hK l, boxMatrix_extend_apply (isBoundedBy_chainHop hκ l)]
+    rw [← hK l, boxMatrix_extend_apply (isL2Bounded_chainHop hκ l)]
     simp [diagonal_apply]
 
 /-- **The ground state of `SU(2)` lattice gauge theory in one space dimension is approximated by
 matrix product states**, for every cutoff that satisfies an explicit condition. -/
 theorem exists_isOpenMPS_su2_of_cutoff (hg : 0 < g2) (hκ0 : 0 < κ) (hκ : ∀ l, ‖t l‖ ≤ κ)
     (hΔ : 0 < Δ)
-    (hΩ : IsGappedGroundStateIn (orthoBasis _ _) (chainHamiltonian D hD g2 m t) Set.univ Δ Ω)
+    (hΩ : IsGappedGroundStateIn (configBasis _ _) (chainHamiltonian D hD g2 m t) Set.univ Δ Ω)
     {ε : ℝ} (hε : 0 < ε) (hε1 : ε ≤ 1) (hΛ₀ : 0 < Λ₀)
     (hsmall : 8 * √(96 * L) * (1 + 16 * L * κ / Δ) *
       Real.exp (-(2 * Λ₀ * Real.arsinh (√(g2 / (16 * κ)) * Λ₀ / 8))) ≤ ε) :
@@ -203,19 +199,19 @@ theorem exists_isOpenMPS_su2_of_cutoff (hg : 0 < g2) (hκ0 : 0 < κ) (hκ : ∀ 
       IsOpenMPS (L + 1) (spinDim Λ₀)
         (areaLawBondDim (L + 1) (spinDim Λ₀) (16 * κ / Δ) (ε / 4))
         (fun c ↦ Ψ (spinConfig L Λ₀ c)) := by
-  have hb := isBoundedBy_interactionTerm (D := D) (hD := hD) (Λ := chain L) (P := Empty) Empty.elim
+  have hb := isL2Bounded_interactionTerm (D := D) (hD := hD) (Λ := chain L) (P := Empty) Empty.elim
     Empty.elim t
   have hs := isAdjoint_interactionTerm (D := D) (hD := hD) (Λ := chain L) (P := Empty) Empty.elim
     Empty.elim t
   have hn := interactionBound_nonneg (P := Empty) Empty.elim t
-  have hH : chainHamiltonian D hD g2 m t = diagOp (orthoBasis _ _) (diagEnergy g2 m) +
+  have hH : chainHamiltonian D hD g2 m t = diagOp (configBasis _ _) (diagEnergy g2 m) +
       interactionTerm D hD (chain L) (P := Empty) Empty.elim Empty.elim t :=
     hermitianHamiltonian_eq_add
   -- the weight beyond the cutoff
-  have hE : IsEnergyBound (orthoBasis _ _) (chainHamiltonian D hD g2 m t)
-      (groundEnergyOn (orthoBasis _ _) (chainHamiltonian D hD g2 m t) Set.univ) := fun y ↦
+  have hE : IsEnergyBound (configBasis _ _) (chainHamiltonian D hD g2 m t)
+      (groundEnergyOn (configBasis _ _) (chainHamiltonian D hD g2 m t) Set.univ) := fun y ↦
     groundEnergyOn_mul_le (isEnergyBound_neg hg.le _ _ m t) fun x hx ↦ absurd (Set.mem_univ x) hx
-  have hW := isWindow_span_of_linear (A := actL2 (orthoBasis _ _) (chainHamiltonian D hD g2 m t))
+  have hW := isWindow_span_of_linear (A := actL2 (configBasis _ _) (chainHamiltonian D hD g2 m t))
     (ψ := fun _ : Unit ↦ Ω) (fun c x ↦ actL2_sum _ _ c _ x)
     ⟨fun _ ↦ hΩ.norm_eq_one, fun i j h ↦ absurd (Subsingleton.elim i j) h⟩ (fun _ ↦ hΩ.eigen)
     (fun _ ↦ le_rfl) (fun _ ↦ (add_zero _).ge) le_rfl
@@ -229,7 +225,7 @@ theorem exists_isOpenMPS_su2_of_cutoff (hg : 0 < g2) (hκ0 : 0 < κ) (hκ : ∀ 
   obtain ⟨K, hKH, hKn, hbox⟩ := exists_boxMatrix_chain (D := D) (hD := hD) (g2 := g2) (m := m)
     hκ0.le hκ hΛ₀
   obtain ⟨Ψ, h1, h2, h3, h4⟩ := exists_isOpenMPS_of_linkTerm_of_gap (spinBasis Λ₀)
-    (isSelfAdjoint_extend hn hb hs) ((norm_extend_le hn hb).trans (interactionBound_chain_le hκ))
+    (isSelfAdjoint_extend hn hb hs) ((norm_extendL2_le hn hb).trans (interactionBound_chain_le hκ))
     hΔ (hΩ.isGappedGroundState hn hb hs) hη hε hε1 (le_of_eq_of_le (by ring) hsmall)
     (spinDim_pos hΛ₀) (⟨⟨0, by omega⟩, 0, 0⟩ : SpinLabel Λ₀)
     (f := fun v y ↦ m v * siteOccupation y)

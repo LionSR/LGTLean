@@ -3,7 +3,8 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
-import LGTLean.Reduction.Digital.TrotterNested
+import LGTLean.Net.ProductFormula.NestedOverlap
+import LGTLean.Reduction.Digital.TermNorms
 import LGTLean.Reduction.UniformTrotter.ProductFormula
 
 /-!
@@ -75,10 +76,23 @@ theorem nestedSum_le_of_degree {R κ : Type*} [NormedRing R] [Fintype κ] (A : �
   conv_lhs => rw [← List.ofFn_get l]
   rw [nestedSum_ofFn, nestedOverlapSum]
   refine Finset.sum_le_sum fun k _ ↦ ?_
-  have h1 := norm_lie_lie_sum_le (fun i ↦ A (l.get i)) (fun i j ↦ r (l.get i) (l.get j))
-    (fun _ _ ↦ hc _ _) (fun _ ↦ hω _) (Finset.univ.filter (id · = k)) (Finset.univ.filter (k < ·))
-  have h2 := h1 (Finset.univ.filter (k < ·))
-  have h3 := h1 (Finset.univ.filter (id · = k))
+  have h0 : ∀ a b c : κ, ‖⁅⁅A a, A b⁆, A c⁆‖ ≤ 4 * ω * ω * ω := fun a b c ↦ by
+    have h1 : ∀ x y : R, ‖⁅x, y⁆‖ ≤ 2 * ‖x‖ * ‖y‖ := norm_mul_sub_mul_le
+    calc _ ≤ 2 * (2 * ‖A a‖ * ‖A b‖) * ‖A c‖ := (h1 _ _).trans (by gcongr; exact h1 _ _)
+      _ ≤ 2 * (2 * ω * ω) * ω := by gcongr <;> exact hω _
+      _ = _ := by ring
+  have h1 : ∀ s₁ s₂ s₃ : Finset (Fin l.length),
+      ‖⁅⁅∑ a ∈ s₁, A (l.get a), ∑ b ∈ s₂, A (l.get b)⁆, ∑ c ∈ s₃, A (l.get c)⁆‖ ≤
+        ∑ a ∈ s₁, ∑ b ∈ s₂ with r (l.get a) (l.get b),
+          ∑ c ∈ s₃ with r (l.get a) (l.get c) ∨ r (l.get b) (l.get c), 4 * ω * ω * ω :=
+    fun s₁ s₂ s₃ ↦ (norm_lie_lie_sum_le (fun i ↦ A (l.get i))
+      (fun i j ↦ r (l.get i) (l.get j)) (fun _ _ ↦ hc _ _) s₁ s₂ s₃).trans
+        (Finset.sum_le_sum fun _ _ ↦ Finset.sum_le_sum fun _ _ ↦ Finset.sum_le_sum fun _ _ ↦
+          h0 _ _ _)
+  have h2 := h1 (Finset.univ.filter (id · = k)) (Finset.univ.filter (k < ·))
+    (Finset.univ.filter (k < ·))
+  have h3 := h1 (Finset.univ.filter (id · = k)) (Finset.univ.filter (k < ·))
+    (Finset.univ.filter (id · = k))
   have h4 : ∑ a with id a = k, A (l.get a) = A (l.get k) := by
     rw [Finset.sum_filter]
     exact (Finset.sum_ite_eq' _ _ _).trans (ite_eq_left (Finset.mem_univ k))

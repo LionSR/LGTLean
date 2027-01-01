@@ -77,7 +77,7 @@ theorem zero : Intertwines J c 0 0 := fun φ ↦ by simp
 
 theorem mul (hA : Intertwines J c A A₁) (hB : Intertwines J c' B B₁) :
     Intertwines J (c * c') (A * B) (A₁ * B₁) := fun φ ↦ by
-  rw [Module.End.mul_apply, hB φ, map_smul, hA, smul_smul, mul_comm c', Module.End.mul_apply]
+  rw [mul_apply_eq_comp, hB φ, map_smul, hA, smul_smul, mul_comm c', mul_apply_eq_comp]
 
 theorem mul_one_left (hA : Intertwines J 1 A A₁) (hB : Intertwines J c B B₁) :
     Intertwines J c (A * B) (A₁ * B₁) := by
@@ -425,10 +425,10 @@ theorem exists_productState [Finite ι] {φ : M₁} (hφ : basisInner b₁ φ φ
       rw [h2, basisInner_smul_smul]
     have h4 : basisInner b Φ Φ = ∑ r ∈ F, star (g r) * g r := by
       have h5 := h1 (B := 1) (B₁ := 1) fun x ↦ Intertwines.one
-      rw [Module.End.one_apply] at h5
+      rw [one_apply_eq_self] at h5
       rw [h5]
       refine sum_congr rfl fun r _ ↦ ?_
-      rw [h3, Module.End.one_apply, hφ, mul_one]
+      rw [h3, one_apply_eq_self, hφ, mul_one]
     rw [h1 hB, h4, sum_mul]
     exact sum_congr rfl fun r _ ↦ h3 B₁ r
   set N : ℝ := (basisInner b Φ Φ).re with hN
@@ -479,7 +479,7 @@ theorem groundEnergyOn_mul_le {e : ℝ}
         simpa [hy] using hb y⟩
         ⟨_, ⟨fun a ha ↦ by rw [map_smul, Finsupp.smul_apply, hΨ a ha, smul_zero],
           (hsm 1).trans (by
-            rw [Module.End.one_apply, ← hN', ← Complex.ofReal_mul, inv_mul_cancel₀ h0.ne',
+            rw [one_apply_eq_self, ← hN', ← Complex.ofReal_mul, inv_mul_cancel₀ h0.ne',
               Complex.ofReal_one])⟩, rfl⟩
     rwa [hsm, Complex.re_ofReal_mul, inv_mul_eq_div, le_div_iff₀ h0] at h1
 
@@ -501,7 +501,7 @@ theorem le_groundEnergyOn {c : ℝ} (hT : T.Nonempty) (h : ∀ Ψ, (∀ x, b.rep
 
 omit [DecidableEq ι] in
 /-- The expectation value of an operator bounded by `c` is at least `-c`. -/
-theorem neg_mul_le_re_of_isBoundedBy {A : Module.End ℂ M} {c : ℝ} (hA : IsBoundedBy b A c) (Ψ : M) :
+theorem neg_mul_le_re_of_isL2Bounded {A : Module.End ℂ M} {c : ℝ} (hA : IsL2Bounded b A c) (Ψ : M) :
     -(c * (basisInner b Ψ Ψ).re) ≤ (basisInner b Ψ (A Ψ)).re := by
   rw [← norm_sq_toL2, ← inner_toL2]
   refine (neg_le_neg ?_).trans (neg_le_of_abs_le (Complex.abs_re_le_norm _))
@@ -511,13 +511,13 @@ theorem neg_mul_le_re_of_isBoundedBy {A : Module.End ℂ M} {c : ℝ} (hA : IsBo
 
 omit [DecidableEq ι] in
 /-- The energy `d + A` with `d ≥ d₀` and `A` bounded by `c` is at least `d₀ - c`. -/
-theorem sub_mul_le_of_isBoundedBy {d : X → ℝ} {d₀ : ℝ} (hd : ∀ x, d₀ ≤ d x) {A : Module.End ℂ M}
-    {c : ℝ} (hA : IsBoundedBy b A c) (Ψ : M) :
+theorem sub_mul_le_of_isL2Bounded {d : X → ℝ} {d₀ : ℝ} (hd : ∀ x, d₀ ≤ d x) {A : Module.End ℂ M}
+    {c : ℝ} (hA : IsL2Bounded b A c) (Ψ : M) :
     (d₀ - c) * (basisInner b Ψ Ψ).re ≤ (basisInner b Ψ ((diagOp b d + A) Ψ)).re := by
   have h1 := weightSum_mono (b := b) hd Ψ
   have h2 : weightSum b (fun _ ↦ d₀) Ψ = d₀ * (basisInner b Ψ Ψ).re := by
-    rw [weightSum, re_basisInner_self, ← Finset.mul_sum]
-  have h3 := neg_mul_le_re_of_isBoundedBy hA Ψ
+    rw [weightSum, re_basisInner_self_eq_sum, ← Finset.mul_sum]
+  have h3 := neg_mul_le_re_of_isL2Bounded hA Ψ
   rw [LinearMap.add_apply, map_add, Complex.add_re, re_basisInner_diagOp, sub_mul]
   linarith
 
@@ -583,7 +583,7 @@ theorem card_mul_sub_le_groundEnergyOn
   have h1 : ∀ i, groundEnergyOn b₁ H₁ T₁ ≤ (basisInner b Ψ (B i Ψ)).re := fun i ↦ by
     obtain ⟨F, χ, hχ, h2⟩ := exists_blockDecomposition σ (b := b) (b₁ := b₁) i Ψ
     have h3 := h2 (B := 1) (B₁ := 1) fun x ↦ Intertwines.one
-    rw [Module.End.one_apply, hΨ1] at h3
+    rw [one_apply_eq_self, hΨ1] at h3
     have h4 := congrArg Complex.re h3
     rw [Complex.re_sum, Complex.one_re] at h4
     rw [h2 (hB i), Complex.re_sum, ← mul_one (groundEnergyOn b₁ H₁ T₁), h4, mul_sum]

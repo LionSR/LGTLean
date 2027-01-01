@@ -71,7 +71,7 @@ omit [Fintype V] [Fintype E] [Fintype B] [DecidableEq B] [DecidableEq Z] in
 theorem commute_diagOp_charge (h : IsWeaklyCoupledMatter b A θ S S' μ φ σ y₀ z₀ v Δ n k)
     (f : 𝒬 → ℝ) : Commute (diagOp b fun x ↦ f (σ x)) (diagOp b d + ∑ i, A i) := by
   refine b.ext fun x' ↦ b.repr.injective (Finsupp.ext fun x ↦ ?_)
-  rw [Module.End.mul_apply, Module.End.mul_apply, repr_diagOp, diagOp_basis, map_smul, map_smul,
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, repr_diagOp, diagOp_basis, map_smul, map_smul,
     Finsupp.smul_apply, smul_eq_mul, LinearMap.add_apply, map_add, Finsupp.add_apply, repr_diagOp,
     LinearMap.sum_apply, map_sum, Finsupp.finsetSum_apply, mul_add, mul_add, mul_sum, mul_sum]
   congr 1
@@ -93,7 +93,7 @@ theorem groundEnergyOn_charge_eq [Nonempty B]
       groundEnergyOn b (diagOp b d + ∑ i, A i) Set.univ := by
   classical
   have : Nonempty ((V → B) × (E → Z)) := ⟨(y₀, fun _ ↦ z₀)⟩
-  obtain ⟨e₀, he₀⟩ := exists_lower_bound h.isBoundedBy_sum (h.tendsto_energy hd hφ)
+  obtain ⟨e₀, he₀⟩ := exists_lower_bound h.isL2Bounded_sum (h.tendsto_energy hd hφ)
   have hH : IsAdjoint b (diagOp b d + ∑ i, A i) (diagOp b d + ∑ i, A i) :=
     (isAdjoint_diagOp d).add (IsAdjoint.sum _ fun i _ ↦ h.isAdjoint i)
   refine le_antisymm (le_groundEnergyOn ⟨(y₀, fun _ ↦ z₀), Set.mem_univ _⟩ fun y _ ↦ ?_)
@@ -123,7 +123,7 @@ theorem groundEnergyOn_charge_eq [Nonempty B]
   have h4 := groundEnergyOn_mul_le he₀ h3
   rw [hΩ.energy_eq] at h4
   exact (mul_le_mul_of_nonneg_right (le_of_mul_le_mul_right h4 hΩ.re_basisInner_self_pos)
-    (re_basisInner_self_nonneg b y)).trans h1
+    (re_basisInner_self_nonneg (b := b) y)).trans h1
 
 /-- **The ground state of weakly coupled matter and links has charge zero, is unique and has a gap,
 uniformly in the volume.** There is one function `ψ` that is the ground state on all configurations,
@@ -165,7 +165,7 @@ theorem extend_eq_of_isGappedGroundStateIn [Nonempty B]
       ∀ e, x.2 e ∈ F ↔ x'.2 e ∈ F) {ψ : ℓ²((V → B) × (E → Z), ℂ)}
     (hψ : IsGappedGroundStateIn b (diagOp b d + ∑ i, A i) Set.univ
       (Δ - 2 * Real.exp 1 * n * v) ψ) :
-    extend b (U : Module.End ℂ M) ψ = ψ := by
+    extendL2 b (U : Module.End ℂ M) ψ = ψ := by
   have hu : {x : (V → B) × (E → Z) | (0 : ℤ) = 0} = Set.univ := Set.eq_univ_of_forall fun _ ↦ rfl
   obtain ⟨h1, h2, h3, h4, h5⟩ := hψ
   rw [← hu] at h3 h4 h5

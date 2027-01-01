@@ -3,9 +3,8 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
-import LGTLean.Gauge.SystemMap
+import LGTLean.Realization.ConfigurationMatrix
 import LGTLean.Realization.GroupElementWilson
-import Mathlib.LinearAlgebra.Matrix.ToLin
 
 /-!
 # The gauge system of a finite group on configuration matrices
@@ -55,13 +54,13 @@ variable (𝕜 G E XM) in
 `(g, m)`, with `g e` the group element on the link `e` and `m v` the state at the vertex `v`. -/
 def configBasis :
     Module.Basis ((E → G) × (∀ v, XM v)) 𝕜 ((⨂[𝕜] v, (XM v →₀ 𝕜)) ⊗[𝕜] (⨂[𝕜] _ : E, (G →₀ 𝕜))) :=
-  (tensorBasisBasis 𝕜 XM fun _ : E ↦ G).reindex (Equiv.prodComm _ _)
+  configurationBasis 𝕜 (fun _ : E ↦ G) XM
 
 omit [Group G] [Fintype G] [DecidableEq G] [DecidableEq V] [DecidableEq E] [∀ v, Fintype (XM v)]
   [∀ v, DecidableEq (XM v)] in
 theorem configBasis_apply (q : (E → G) × (∀ v, XM v)) :
-    configBasis 𝕜 G E XM q = tensorBasis 𝕜 q.2 q.1 := by
-  simp [configBasis, Module.Basis.reindex_apply]
+    configBasis 𝕜 G E XM q = tensorBasis 𝕜 q.2 q.1 :=
+  configurationBasis_apply (XL := fun _ : E ↦ G) q
 
 variable (Λ : Lattice V E) (matter : ∀ v, Matter D (Module.End 𝕜 (XM v →₀ 𝕜)))
 
@@ -71,24 +70,13 @@ matrices in the product basis of the configurations. -/
 def matrixSystem :
     GaugeSystem Λ D (fun _ : E ↦ Module.End 𝕜 (G →₀ 𝕜)) (fun v ↦ Module.End 𝕜 (XM v →₀ 𝕜))
       (Matrix ((E → G) × (∀ v, XM v)) ((E → G) × (∀ v, XM v)) 𝕜) :=
-  (system Λ matter).map (LinearMap.toMatrixAlgEquiv (configBasis 𝕜 G E XM)).toAlgHom
+  configurationSystem (XL := fun _ : E ↦ G) Λ (fun _ ↦ gaugeLink D) matter
 
 /-- **An operator diagonal in the group-element basis of a link is a diagonal matrix**: the
 operator `diagEnd f` of the link `e` is the diagonal matrix of `(g, m) ↦ f (g e)`. -/
 theorem matrixSystem_linkEmb_diagEnd (e : E) (f : G → 𝕜) :
-    (matrixSystem Λ matter).linkEmb e (diagEnd f) = Matrix.diagonal fun q ↦ f (q.1 e) := by
-  ext q q'
-  have h : (system Λ matter).linkEmb e (diagEnd f) (configBasis 𝕜 G E XM q') =
-      f (q'.1 e) • configBasis 𝕜 G E XM q' := by
-    rw [configBasis_apply, diagLink_tensorBasis]
-  change LinearMap.toMatrixAlgEquiv (configBasis 𝕜 G E XM)
-    ((system Λ matter).linkEmb e (diagEnd f)) q q' = _
-  rw [LinearMap.toMatrixAlgEquiv_apply, h, map_smul, Module.Basis.repr_self, Finsupp.smul_apply,
-    Finsupp.single_apply, Matrix.diagonal_apply]
-  by_cases hq : q = q'
-  · subst hq
-    simp
-  · simp [hq, Ne.symm hq]
+    (matrixSystem Λ matter).linkEmb e (diagEnd f) = Matrix.diagonal fun q ↦ f (q.1 e) :=
+  configurationSystem_linkEmb_diagEnd (XL := fun _ : E ↦ G) Λ _ matter e f
 
 end GroupElement
 

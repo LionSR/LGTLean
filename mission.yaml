@@ -1,0 +1,208 @@
+# The LGTLean mission. Once the repository is submitted, Delphi reads this file every day and shows it at
+# https://delphi.science/missions/lgtlean.
+# Format: https://github.com/LionSR/physics-missions/blob/main/PROTOCOL.md
+id: lgtlean
+title: Hamiltonian lattice gauge theory in Lean
+kind: formalization
+summary: >-
+  Prove the theorems of Hamiltonian lattice gauge theory in Lean 4, one paper at a time: Kogut-Susskind models, Gauss
+  laws, elimination of gauge and matter fields, quantum simulation proposals, and gauge-invariant tensor networks.
+  Each proof adds lemmas that the next ones use. This is a draft list. No expert outside the project has reviewed it.
+skill: AGENTS.md
+queue_url: https://github.com/LionSR/LGTLean/blob/main/docs/plan.md
+protocol_url: https://github.com/LionSR/physics-missions/blob/main/PROTOCOL.md
+
+reading:
+  - paper: arxiv/1503.02312
+    title: "Zohar, Cirac and Reznik: Quantum simulations of lattice gauge theories using ultracold atoms in optical lattices"
+    covers: A review of Kogut-Susskind Hamiltonians, strong coupling, and proposals with cold atoms. Read this first.
+  - paper: arxiv/1409.3085
+    title: "Zohar and Burrello: A formulation of lattice gauge theories for quantum simulations"
+    covers: Links and gauge transformations for finite and compact groups, and truncations. The library follows it closely.
+  - paper: arxiv/1407.1025
+    title: "Haegeman, Van Acoleyen, Schuch, Cirac and Verstraete: Gauging quantum states"
+    covers: The map from states with a global symmetry to states with a local one.
+  - paper: arxiv/1708.00362
+    title: "Kull, Molnár, Zohar and Cirac: Classification of matrix product states with a local (gauge) symmetry"
+    covers: How a local symmetry acts on the virtual level of a tensor network.
+
+tasks:
+  # Formalization targets and their current status.
+  - id: lgt-z2-second-field
+    title: Quantitative phase boundary and large-region topological order of the 2D toric code in two fields
+    kind: formal
+    url: https://github.com/LionSR/LGTLean/blob/main/docs/conjectures/z2_two_fields.md
+    summary: >-
+      The large-region alternative is proved in LGT.Z2.exists_macroscopicLocalOrder_axes. For both field signs
+      around both axes, squares of any fixed fraction of the period below one have exponentially small error.
+      A numerical lower bound on h_0 and the interior phase boundary, including the self-dual line, remain open.
+    why: Completes the quantitative phase diagram and large-region topological order for 2D Z2 gauge theory with dynamical charges.
+    adds: Uniform-in-region-size local indistinguishability or quantitative bounds on the two-field phase boundary.
+  - id: lgt-quark-crystal-wall
+    title: Local structure of a wall between the two crystals of strong-coupling SU(N) quark matter
+    kind: formal
+    url: https://github.com/LionSR/LGTLean/blob/main/docs/conjectures/quark_matter_onset.md
+    summary: >-
+      At strong coupling for N >= 3 and L = 2 mod 4, LGT.YangMills.exists_resolved_wall gives
+      one basis of the L/2 low states for all local quark number tests. The cell excess is half a
+      baryon of either sign up to uniform error. Two endpoint counts detect a wall in any arc.
+      Its dispersion remains open.
+    why: Shows an excitation of dense quark matter with a fraction of the baryon number.
+    adds: Local observables in a low-energy space whose dimension grows with the size of the system.
+  - id: lgt-su3-seventh-casimir
+    title: Nondegeneracy of the seventh Casimir operator at a trivalent SU(3) vertex
+    kind: formal
+    paper: arxiv/2407.19181
+    url: https://github.com/LionSR/LGTLean/blob/main/docs/conjectures/seventh_casimir.md
+    summary: >-
+      Both claims before Eq. (76) of arXiv:2407.19181v2 hold in every nonempty sector.
+      One endpoint coordinate is injective on each positive eigenspace. See
+      LGT.SU3Vertex.finrank_sector_inf_seventh_eigenspace_le_one and the sparse ground-state
+      algorithm in seventh_casimir_algorithms.md. Strict total positivity remains open.
+    why: Resolves the missing-label problem for the loop-string-hadron formulation of SU(3) lattice gauge theory.
+    adds: A simplicity criterion for products of five-diagonal matrices and verified sparse state construction.
+
+  # Open problem.
+  - id: lgt-z2-gap-range
+    title: Uniform gap in the confined phase and dispersion of SU(N) glueballs
+    kind: open problem
+    url: https://github.com/LionSR/LGTLean/blob/main/docs/conjectures/z2_phase_diagram.md
+    summary: >-
+      For 2D Z2, prove a uniform zero-flux gap throughout a > l |beta| or sharpen the bounds
+      1/2 <= l <= 2. For SU(N), find the order lifting the flat meson bands or exclude all
+      flat glueball energies above the continuous edge for N >= 3. Both signs of
+      the SU(3) mass formula, full N >= 3 band-edge scaling limits, and infinite-volume
+      one-glueball packet spectral laws with a purely continuous lower edge are proved at strong coupling.
+    x-status: >-
+      For the 2D Z2 gauge theory, the library proves topological order iff a < l |beta|, linear confinement for
+      a > l |beta| (LGT.Z2.exists_topologicalOrder_iff, LGT.Z2.exists_sharp_phases), rigorous two-sided bounds
+      1/2 <= l <= 2 (LGT.Z2.half_le_criticalRatio, LGT.Z2.criticalRatio_le_two, LGT.Z2.not_hasTopologicalOrder_of_le),
+      and exact two-sided exponential area bounds for one reversed plaquette at 0 < b <= a (LGT.Z2.frustrationCost_area,
+      LGT.Z2.tendsto_log_frustrationCost), leaving open the spectral gap within the zero-flux sector for all a > l |beta|
+      and sharper bounds on l inside [1/2, 2]. For pure SU(N), it proves an isolated
+      one-particle glueball band with a Bloch matrix that is entire in the momentum and bounded uniformly in the volume
+      (LGT.YangMills.exists_glueball_dispersion), and for SU(2) on the square lattice at strong coupling that the energy
+      depends on the momentum (LGT.YangMills.exists_glueball_dispersion_square) and that it converges in infinite volume
+      to an analytic dispersion relation with its minimum at zero momentum
+      and with values that are an isolated part of the spectrum of the infinite system in the gauge-invariant sector
+      (LGT.YangMills.exists_glueball_dispersion_infinite). In infinite volume the entire SU(N) band has one component
+      per direction pair at almost every momentum for N = 2 and two for N ≥ 3
+      (LGT.YangMills.exists_complete_glueball_band_specialUnitary). For square-lattice SU(2) at small nonzero real
+      coupling the energy distribution of every packet is absolutely continuous and the position divided by time
+      converges in law to the group velocity (LGT.YangMills.exists_propagating_glueball_band).
+      On the cubic lattice the energies of the three SU(2) states at zero momentum are known to second
+      order (LGT.YangMills.exists_glueball_rest_cubic). In every dimension the matrix of one SU(2) glueball at a momentum
+      converges in infinite volume (LGT.YangMills.exists_glueball_matrix_infinite), and the mass gap of the infinite
+      lattice is known to second order (LGT.YangMills.exists_mass_gap_second_order) and is the energy of a glueball at rest
+      (LGT.YangMills.exists_mass_gap_at_rest). On the torus the SU(3) band splits at first order into two parts
+      (LGT.YangMills.exists_glueball_splitting), and to second order its full spectrum matches an explicit Hermitian
+      matrix uniformly in the volume (LGT.YangMills.exists_glueball_energies_three); for uniform magnetic coefficient
+      -x the torus mass gap equals (16/3) a - x + (13/40 - 2(8D - 12)(11/612)) x^2/a + O(x^3/a^2) uniformly in L >= 5
+      (LGT.YangMills.exists_glueball_gap_torus_three), and the finite-torus masses converge to the infinite-volume
+      gauge-invariant mass gap with the same second-order formula and cubic remainder
+      (LGT.YangMills.exists_glueball_mass_three), attained precisely at rest k = 0 with a simple lowest Bloch root near 0,
+      two-sided quadratic dispersion bounds, holomorphic continuation near 0, real analyticity along every momentum ray,
+      and strictly positive directional curvature (LGT.YangMills.exists_glueball_mass_at_rest_three,
+      LGT.HasQuadraticMinimum.exists_holomorphic, LGT.HasQuadraticMinimum.analyticAt_line,
+      LGT.HasQuadraticMinimum.curvature_pos), with a purely absolutely continuous band-edge interval and exact
+      r^D integrated density-of-states power law at the physical mass recovered directly from weighted finite-torus
+      excitation counts sequentially and in simultaneously shrinking windows r_L -> 0+, L r_L -> infinity, discrete
+      (2pi/L)^2-scale mass-shell resolution with heat-trace convergence and exact off-shell counts, plus
+      finite-torus curvature recovery down to the first nonzero momentum (LGT.YangMills.exists_glueball_edge_three,
+      LGT.YangMills.exists_glueball_edge_count_three, LGT.YangMills.exists_glueball_curvature_three,
+      LGT.YangMills.exists_glueball_window_limit_three, LGT.YangMills.exists_glueball_scaling_limits_three).
+      For SU(3), both signs of the uniform real coupling now have second-order mass formulas
+      (LGT.YangMills.exists_mass_gap_three_second_order). At negative coupling the relative energy
+      bounds give the isotropic quadratic coefficient with cubic error in the coupling
+      (LGT.YangMills.exists_glueball_quadratic_three). The exact Bloch spectrum reduces to a matrix
+      of order at most 9 m^2 with m distinct coordinate cosines (LGT.YangMills.IsGlueballEdgeThree.tables).
+      To leading order the infinite-volume mass gap is known for all
+      SU(N), N >= 2 (LGT.YangMills.exists_mass_gap_specialUnitary), and for every SU(N) with N >= 3 and D >= 2
+      at uniform nonzero real magnetic coupling x the Bloch trace has quadratic dispersion on every torus and in
+      infinite volume (LGT.YangMills.exists_glueball_motion, LGT.YangMills.exists_glueball_motion_infinite,
+      LGT.YangMills.IsLinkBasis.IsCovariantBand.exists_glueball_pair), exhausting the infinite-volume first physical
+      band as a union of D(D - 1) compact intervals at least one of which has length at least x^2 / (a C_F (2N^2 - 1))
+      (LGT.YangMills.exists_glueball_intervals), with global O(x^2/a) Lipschitz speeds and positive directional
+      derivatives on positive-measure sets in every direction (LGT.YangMills.exists_glueball_speeds),
+      Omega(L^D w/(x^2/a)) distinct-momentum physical eigenstates in every small energy window on every torus L >= 5
+      (LGT.YangMills.exists_glueball_windows), recovery of the Bloch density of states from finite-torus counts
+      (LGT.YangMills.IsLinkBasis.IsInfiniteBlochMatrix.isEnergyMeasureLimit) with its exact measure class (equivalent to
+      Lebesgue measure on the first physical band plus exact multiplicity atoms at the finitely many flat energies, with
+      zero singular continuous part and a uniform Lebesgue lower bound on one level: LGT.YangMills.exists_glueball_density,
+      LGT.YangMills.exists_glueball_measure_class), and incomplete late-time Bloch trace return versus full finite-torus
+      recurrence (LGT.YangMills.exists_glueball_return, LGT.YangMills.exists_glueball_recurrence).
+      With heavy staggered quarks at half filling the first excited states on the torus are the mesons on the links,
+      with the energy of a quark, a hole and one flux quantum up to the second order in the couplings, for all N >= 2
+      (LGT.YangMills.exists_meson_band); in the second order of the hopping D - 1 of their D bands are flat
+      (LGT.YangMills.exists_meson_flat_band), and the order that lifts this degeneracy is open. For every SU(N) with
+      N >= 4 on tori L >= 3 and arbitrary complex square-by-square couplings, the linear term vanishes and every entry
+      of the vacuum-subtracted second-order reduced glueball matrix in the oriented square basis is evaluated explicitly,
+      including the SU(4) determinant reversal channel (LGT.YangMills.IsLinkBasis.firstForm_eq_zero,
+      LGT.YangMills.IsLinkBasis.secondForm_reversal, LGT.YangMills.IsLinkBasis.secondForm_eq_glueballForm); for every
+      N >= 3, D >= 2, and torus L >= 5 with |beta_p| <= theta <= x_0 a, all 2|P| physical band eigenvalues above
+      E_0 + 4 a C_F match the eigenvalues of orientedCorrection with multiplicity up to K' theta^3/a^2, uniformly
+      in L and beta (LGT.YangMills.exists_oriented_energies). At uniform nonzero real coupling -x (N >= 4, D >= 2),
+      the lighter second-order parity block is odd for N >= 5 in D = 2 and even for N = 4 and all D >= 3
+      (LGT.YangMills.isLeast_glueballShifts, LGT.YangMills.parity_gap_glueballMatrix), giving the exact second-order
+      physical torus mass gap massSecond N D a x up to K' |x|^3/a^2 for both signs of x uniformly in L >= 5
+      (LGT.YangMills.exists_glueball_gap_torus), a coercive lower bound on the signed second-order form by
+      plaquette differences (LGT.YangMills.glueballWeight_lower), signed-polarization torus Rayleigh dispersion
+      bounds above rest (LGT.YangMills.IsLinkBasis.IsCovariantBand.exists_form_bounds_oriented,
+      LGT.YangMills.IsLinkBasis.IsCovariantBand.exists_oriented_rest), signed-Bloch infinite-volume transfer
+      (LGT.YangMills.IsLinkBasis.IsInfiniteBlochMatrix.exists_rest_bounds_of_sign), and lifting of a signed rest
+      eigenvector to a physical torus eigenstate realizing the variational mass gap (LGT.restVector,
+      LGT.YangMills.IsLinkBasis.IsCovariantBand.isLeast_of_signed_rest) with exact absolute charge-conjugation
+      eigenvalue and uniform spectral isolation on every torus L >= 5 (-1 for D = 2, N >= 5 and +1 for N = 3,
+      N = 4, and all D >= 3, fixing the vacuum; the first physical excitation spans a unique line, with excess
+      energy on {Omega, phi}^perp having infimum between A x^2/(a L^2) and B x^2/(a L^2) and every opposite-parity
+      physical state orthogonal to Omega having excess energy at least A x^2/a uniformly in L >= 5:
+      LGT.YangMills.exists_isolated_glueball_charge, LGT.YangMills.exists_glueball_charge,
+      LGT.YangMills.IsLinkBasis.HasTorusExcitationBounds, LGT.YangMills.IsLinkBasis.IsTorusMassPair,
+      LGT.YangMills.IsLinkBasis.IsCovariantBand.charge_eq_reverse; without asserting infinite-volume normalizability
+      or a matching upper bound in the opposite parity; signed/unsigned square incidence matrices and cycle identity
+      for constant odd modes in LGT.YangMills.squareIncidence, LGT.YangMills.squareIncidence_mulVec_const),
+      assembling the unified
+      infinite-volume glueball mass formula and quadratic rest minimum for every SU(N) with N >= 3 and D >= 2
+      (LGT.YangMills.exists_oriented_mass_at_rest, LGT.YangMills.exists_glueball_mass,
+      LGT.YangMills.IsLinkBasis.IsCovariantBand.mass_oriented): at uniform real coupling -x (x > 0 for N = 3,
+      both signs x != 0 for N >= 4), the lowest Bloch energy attains its unique minimum at k = 0 as a simple root
+      near 0 with two-sided (x^2/a) sum_mu (1 - cos k_mu) dispersion bounds, equals the infinite-volume physical
+      mass gap and the limit of finite-torus masses, and satisfies the same uniform O(|x|^3/a^2) remainder bound
+      in both finite and infinite volume. Simultaneous O(|x|^3/a^2) physical thresholds are attained by
+      normalized eigenstates in both C = +-1 sectors on every torus L >= 5 for all N >= 3, D >= 2, and either sign
+      of -x (LGT.YangMills.exists_glueball_charge_spectrum, LGT.YangMills.IsLinkBasis.HasTorusChargeMinima,
+      LGT.YangMills.parityMatrix_eq_gram, LGT.YangMills.isLeast_chargeShifts), with the uniform SU(3) parity switch
+      r_odd - r_even = 2x + ((880D - 1879)/6120)(x^2/a) + O(|x|^3/a^2) selecting even for x > 0 and odd for x < 0
+      (LGT.YangMills.exists_glueball_parity_switch, LGT.YangMills.chargeDifferenceThree). The r^D band-edge
+      integrated density of states, sequential and shrinking-window Van Hove counts, finite-torus curvature
+      recovery, and discrete (2pi/L)^2 curvature-shell scaling limits now hold for every SU(N) with N >= 3 and
+      D >= 2 (LGT.YangMills.exists_glueball_edge, LGT.YangMills.exists_glueball_edge_count,
+      LGT.YangMills.exists_glueball_curvature, LGT.YangMills.exists_glueball_scaling_limits). Moreover, in the
+      complete infinite-volume one-glueball representation for every SU(N) (N >= 3, D >= 2), unit packet energy
+      laws are exactly all probability measures << blochEnergyMeasure, the point spectrum of the full
+      infinite-volume gauge-invariant generator in (0, a(4 C_F + g/2)) is exactly flatEnergies, every packet's
+      limsup survival amplitude equals its flat weight, and the cell return sum equals the integer
+      flatCount < D(D - 1) (LGT.YangMills.exists_glueball_packet_laws, LGT.OneParticleBand.HasPacketLaws);
+      on [m, E(pi,...,pi)) starting at the physical mass gap m = E 0 there is no normalizable infinite-volume
+      eigenstate in the gauge-invariant sector, every probability density on [m, E(pi,...,pi)) is realized by a
+      single normalized band packet, and every packet confined to it has decaying survival amplitude
+      (LGT.YangMills.exists_glueball_continuous_edge, LGT.OneParticleBand.HasContinuousEdge); every subinterval
+      [a, a + w] in [m, E(pi,...,pi)) (width >= 2 D orientedLower N D a x = Theta(x^2/a)) supports a normalized
+      physical packet with uniform energy law, orthonormal time translates at step 2pi/w, and exact linear
+      orbit-approximation dimension rate (1 - eps^2) w / (2pi) for all 0 < eps < 1 (LGT.YangMills.exists_glueball_sampling,
+      LGT.OneParticleBand.HasIntervalSamples, ManyBody.UnitaryFlow.IsIntervalPacket.tendsto_orbitDimension), matching
+      the general unitary-flow converse and sharp speed limit tau * volume(s) >= 2pi for orthonormal time translates
+      (ManyBody.UnitaryFlow.orthonormal_samples_iff, ManyBody.UnitaryFlow.time_mul_volume_of_orthonormal_samples).
+      More generally, for every vector of a strongly continuous unitary flow the orbit-dimension rate exists by
+      subadditivity (ManyBody.UnitaryFlow.tendsto_orbitRate) and equals energyWidth mu (eps^2) / (2pi) for any
+      finite spectral law mu (ManyBody.UnitaryFlow.tendsto_orbitDimension_of_energyLaw), giving a sharp dichotomy
+      between a fixed finite-dimensional span for all real times and linear growth (LGT.OneParticleBand.tendsto_orbitDimension_zero_iff,
+      LGT.YangMills.exists_glueball_cell_rates) plus a uniform quantitative lower bound
+      (2 - (eps / eps_0)^2) * oppositeExchange N * (x^2/a) <= 2pi * orbitRate for every original local oriented
+      plaquette vector at any site and orientation in the full infinite-volume vacuum Hilbert space at a
+      coupling-independent error scale eps_0 > 0 (LGT.YangMills.exists_glueball_plaquette_rates,
+      LGT.YangMills.exists_glueball_probe_rate, LGT.YangMills.IsLinkBasis.plaquette_orbit_inner,
+      LGT.TendstoLocally.unitaryFlow, LGT.OneParticleBand.probe_rate_of_common_inner).
+      Done when: Lean proves a uniform zero-flux gap across all a > l |beta|, sharper bounds on l inside [1/2, 2],
+      the order lifting the meson flat bands, or exclusion of all flat glueball energies above E(pi,...,pi) for N >= 3.
+    why: Closes the remaining spectral questions on the confined side of 2D Z2 and in the one-particle sector of SU(N).

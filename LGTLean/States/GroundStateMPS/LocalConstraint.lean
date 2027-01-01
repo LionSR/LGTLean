@@ -129,7 +129,7 @@ theorem isOpenMPS_of_cut_label {W : (Fin N → Fin q) → ℂ}
         (Matrix.of fun α (f : Fin F) ↦ if σ (xl α) = f then a (xl α) else 0) *
           Matrix.of fun f β ↦ b f (xr β) := by
       ext α β
-      rw [ManyBody.cutMatrix_apply, mul_apply]
+      rw [ManyBody.cutMatrix_apply, Matrix.mul_apply]
       simp only [of_apply, ite_mul, zero_mul, Finset.sum_ite_eq, Finset.mem_univ, ite_true]
       change W (E.symm (α, β)) = _
       obtain ⟨h1, h2⟩ := hleft _ _ (hagl α β)

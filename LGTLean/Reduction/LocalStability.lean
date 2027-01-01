@@ -177,8 +177,8 @@ variable {X V K : Type*} {𝔄 : LocalNet ℂ V (ℓ²(X, ℂ) →L[ℂ] ℓ²(X
 variable (Φ) in
 /-- The Hamiltonian of finitely many terms, without the diagonal term, as an element of the
 C*-algebra of the local operators. -/
-def termsOn (T : Finset K) : quasiLocal h𝔄 :=
-  ⟨Φ.hamiltonianOn T, sum_mem fun k _ ↦ mem_quasiLocal_of_mem_region h𝔄 (Φ.mem k)⟩
+def termsOn (T : Finset K) : starQuasiLocal h𝔄 :=
+  ⟨Φ.hamiltonianOn T, sum_mem fun k _ ↦ mem_starQuasiLocal_of_mem_region h𝔄 (Φ.mem k)⟩
 
 /-- The terms that do not meet the region of `A` do not contribute to the commutator. -/
 theorem hamiltonianOn_mul_sub_mul {A : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)} {Y : Finset V}
@@ -198,8 +198,9 @@ contain all terms whose supports meet `Y`. Then `ω(A* [H, A]) ≥ 0` for the co
 theorem nonneg_commutator_of_tendsto [DecidableEq X] (hsa : ∀ k, IsSelfAdjoint (Φ.term k))
     {ι : Type*} {l : Filter ι} [l.NeBot] {F : ι → Finset K} (hF : Tendsto F l atTop)
     {ψ : ι → ℓ²(X, ℂ)} (hψ : ∀ i, IsVolumeGroundState Φ d (F i) (ψ i))
-    {ω : quasiLocal h𝔄 →L[ℂ] ℂ} (hlim : ∀ A, Tendsto (fun i ↦ vectorState _ (ψ i) A) l (𝓝 (ω A)))
-    {A D : quasiLocal h𝔄} {Y : Finset V} (hA : (A : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)) ∈ 𝔄.region Y)
+    {ω : starQuasiLocal h𝔄 →L[ℂ] ℂ}
+    (hlim : ∀ A, Tendsto (fun i ↦ vectorState _ (ψ i) A) l (𝓝 (ω A)))
+    {A D : starQuasiLocal h𝔄} {Y : Finset V} (hA : (A : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)) ∈ 𝔄.region Y)
     (hD : IsDiagCommutator d (A : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)) D) {T : Finset K}
     (hT : ∀ k ∉ T, Disjoint (S k) Y) :
     0 ≤ ω (star A * (D + (termsOn Φ h𝔄 T * A - A * termsOn Φ h𝔄 T))) := by

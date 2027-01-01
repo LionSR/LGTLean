@@ -65,12 +65,6 @@ variable {L M k d : ℕ}
 
 namespace Lattice
 
-/-- Transporting a path does not change its steps. -/
-theorem Path.steps_cast {V E : Type*} {Λ : Lattice V E} {x x' y y' : V} (hx : x = x')
-    (hy : y = y') (p : Λ.Path x y) : (p.cast hx hy).steps = p.steps := by
-  subst hx hy
-  rfl
-
 /-- The blocks of the open hypercubic lattice are copies of the lattice of smaller side. -/
 theorem isCopies_hypercubicOpen (h : k * L ≤ M) :
     IsCopies (hypercubicOpen M d) (hypercubicOpen L d) (fun p ↦ hypercubicOpenBlock h p.1 p.2)
@@ -174,12 +168,8 @@ structure IsUniformTheory [DecidableEq Z]
     extends S.IsUniform b ℓ μ ρ η where
   string_basis : ∀ y, η τ y = Finsupp.single y (ε y)
   sign_mul_self : ∀ y, ε y * ε y = 1
-  isAdjoint_Urev : ∀ e i j, IsAdjoint b (S.Urev e i j) (S.U e j i)
-  isAdjoint_string : ∀ v, IsAdjoint b (S.matterEmb v τ) (S.matterEmb v τ)
-  isAdjoint_creation : ∀ v a, IsAdjoint b (S.creation v a) (S.annihilation v a)
-  isInvertible : ℓ.IsInvertible
+  isUnitary : S.IsUnitary (fun _ ↦ τ) b
   isJWString : μ.IsJWString τ
-  isCAR : μ.IsCAR
   exists_linkEmb : ∀ e z z', ∃ a, S.linkEmb e a = indexUnit b e z z'
   indexUnit_mul_U : ∀ e i j, indexUnit b e z₀ z₀ * S.U e i j * indexUnit b e z₀ z₀ = 0
 
@@ -251,8 +241,7 @@ theorem cubeEnergy_le_mul (hφ0 : φ z₀ = 0) (hw0 : w y₀ = 0) {k L N : ℕ} 
     (T := {x | ∀ e, x.2 e ∈ Z₀}) (T₁ := {x | ∀ e, x.2 e ∈ Z₀}) (h N).toIsUniform (h L).toIsUniform
     (h N).string_basis
     (h N).sign_mul_self hΛ (Lattice.isCopiesOfPlaquettes_hypercubicOpen hk) (fun _ _ ↦ rfl)
-    (fun _ _ ↦ rfl) (h N).isAdjoint_Urev (h N).isAdjoint_string (h N).isAdjoint_creation
-    (h N).isInvertible (h N).isJWString (h N).isCAR y₀ (h N).exists_linkEmb (h N).indexUnit_mul_U
+    (fun _ _ ↦ rfl) (h N).isUnitary (h N).isJWString y₀ (h N).exists_linkEmb (h N).indexUnit_mul_U
     Lattice.card_links_hypercubicOpenSquare (d₀ := -(w₀ * (N : ℝ) ^ d))
     (neg_le_uniformDiag hw hφ)
     (fun x hx hx' ↦ (uniformDiag_eq_sum_blocks hφ0 hw0 hk hx hx').le) (fun x _ hx' hx1 e ↦ ?_)
@@ -282,9 +271,8 @@ theorem mul_sub_le_cubeEnergy [Nonempty Y] {k N : ℕ} (hN : 0 < N) (hk : 0 < k)
     (T := {x | ∀ e, x.2 e ∈ Z₀}) (T₁ := {x | ∀ e, x.2 e ∈ Z₀}) (h (k * N)).toIsUniform
     (h N).toIsUniform (h N).string_basis
     (h N).sign_mul_self hΛ (Lattice.isCopiesOfPlaquettes_hypercubicOpen le_rfl) (fun _ _ ↦ rfl)
-    (fun _ _ ↦ rfl) (h _).isAdjoint_Urev (h _).isAdjoint_string (h _).isAdjoint_creation
-    (h N).isInvertible (h N).isJWString (h N).isCAR (C₀ := 0) (neg_le_uniformDiag hw hφ)
-    (fun x ↦ ?_) (h N).isAdjoint_Urev (h N).isAdjoint_string (h N).isAdjoint_creation
+    (fun _ _ ↦ rfl) (h _).isUnitary (h N).isJWString (C₀ := 0) (neg_le_uniformDiag hw hφ)
+    (fun x ↦ ?_) (h N).isUnitary
     (fun x hx i e ↦ hx _) ⟨(fun _ ↦ y₀, fun _ ↦ z₀), fun _ ↦ hz₀⟩
     ⟨(fun _ ↦ y₀, fun _ ↦ z₀), fun _ ↦ hz₀⟩
   · rw [Fintype.card_fun, Fintype.card_fin, Fintype.card_fin, Nat.cast_pow] at h1
@@ -311,19 +299,21 @@ theorem neg_mul_le_cubeEnergy [Nonempty Y] (L : ℕ) :
   obtain ⟨y₀⟩ := ‹Nonempty Y›
   refine le_csInf (nonempty_groundEnergyOn ⟨(fun _ ↦ y₀, fun _ ↦ z₀), fun _ ↦ hz₀⟩) ?_
   rintro _ ⟨Ψ, ⟨-, hΨ⟩, rfl⟩
-  have h1 := sub_mul_le_of_isBoundedBy (neg_le_uniformDiag hw hφ) (.sum univ fun k _ ↦
-    isBoundedBy_interactionOp (plaq := hypercubicOpenSquare) (β := fun _ ↦ β) (t := fun _ ↦ t)
-      (h L).isAdjoint_Urev (h L).isAdjoint_string (h L).isAdjoint_creation
-      (fun e ↦ ((h L).link e).symm ▸ (h L).isInvertible)
-      (fun v ↦ ((h L).matter v).symm ▸ (h L).isJWString)
-      (fun v ↦ ((h L).matter v).symm ▸ (h L).isCAR) k) Ψ
+  have h1 := sub_mul_le_of_isL2Bounded (neg_le_uniformDiag hw hφ) (.sum univ fun k _ ↦
+    isL2Bounded_interactionOp (plaq := hypercubicOpenSquare) (β := fun _ ↦ β) (t := fun _ ↦ t)
+      (h L).isUnitary k) Ψ
   rw [hΨ, Complex.one_re, mul_one] at h1
   refine le_trans ?_ h1
   simp only [Fintype.sum_sum_type, Sum.elim_inl, Sum.elim_inr, sum_const, card_univ, nsmul_eq_mul]
   have h2 := mul_le_mul_of_nonneg_left (card_hypercubicOpenSquare_le L d)
     (show 0 ≤ 2 * Fintype.card n * ‖β‖ by positivity)
   have h3 := mul_le_mul_of_nonneg_left (card_hypercubicOpenLink_le L d)
-    (show 0 ≤ 2 * (Fintype.card n : ℝ) ^ 2 * ‖t‖ by positivity)
+    (show 0 ≤ 2 * (Fintype.card n : ℝ) * ‖t‖ by positivity)
+  have h4 : 2 * (Fintype.card n : ℝ) * ‖t‖ * (d * (L : ℝ) ^ d) ≤
+      2 * Fintype.card n ^ 2 * ‖t‖ * (d * (L : ℝ) ^ d) := by
+    have h5 : (Fintype.card n : ℝ) ≤ Fintype.card n ^ 2 := by
+      exact_mod_cast Nat.le_self_pow two_ne_zero _
+    gcongr
   linarith
 
 /-- **The energy density of a gauge theory with fermions in infinite volume.** The ground state

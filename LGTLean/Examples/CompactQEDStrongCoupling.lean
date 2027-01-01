@@ -19,17 +19,18 @@ do not depend on the size of the lattice:
 
   `σ |q₀| |x - y| ≤ E(x, y) - E₀ ≤ (g²/2) q₀² |x - y|`,   `|x - y| = Σ_i |x_i - y_i|`
 
-  (`LGT.CompactQED.groundEnergy_chargePair_mem_Icc`), so that the string tension of a unit charge
+  (`LGT.CompactQED.groundEnergy_pairCharge_mem_Icc`), so that the string tension of a unit charge
   lies between `σ` and its value `g²/2` in the limit of strong coupling; the upper bound holds at
   every coupling (`LGT.CompactQED.groundEnergy_charges_le`);
 * **the mass gap**: the ground state without static charges is unique, and the gap above it is at
   least `4 σ = 2 g² - 16 e (d - 1)/g²` (`LGT.CompactQED.exists_isGappedGroundStateOn_gauss`); the
   value `2 g²` is the energy of one plaquette of flux. Among all states, with any static charges,
-  the gap is at least `σ` (`LGT.CompactQED.exists_isGappedGroundState`).
+  the gap is at least `σ`; this is `LGT.CompactQED.exists_isGappedGroundState` of
+  `LGTLean/Examples/CompactQEDStrongCouplingGap.lean`, on an arbitrary finite lattice.
 
 For the `ℤ_N` theory with the electric energy `λ (1 - cos(2π l/N))`, `λ = g² N²/(4π²)`, the same
 holds for `g⁴ > 12 π² e (d - 1)` with `σ = 2g²/π² - 4 e (d - 1)/g²` and `|q₀|` the distance from
-zero in `ℤ_N`, uniformly in `N ≥ 1` (`LGT.ZNLimit.groundEnergy_chargePair_mem_Icc`,
+zero in `ℤ_N`, uniformly in `N ≥ 1` (`LGT.ZNLimit.groundEnergy_pairCharge_mem_Icc`,
 `LGT.ZNLimit.exists_isGappedGroundStateOn_gauss`).
 
 On other lattices, and for other static charges, the bounds are stated with the number `n` of
@@ -50,7 +51,7 @@ dimensions compact QED does not confine there.
 
 ## Main results
 
-* `LGT.CompactQED.groundEnergy_chargePair_mem_Icc`, `LGT.ZNLimit.groundEnergy_chargePair_mem_Icc` —
+* `LGT.CompactQED.groundEnergy_pairCharge_mem_Icc`, `LGT.ZNLimit.groundEnergy_pairCharge_mem_Icc` —
   **linear confinement**.
 * `LGT.CompactQED.exists_isGappedGroundStateOn_gauss`,
   `LGT.ZNLimit.exists_isGappedGroundStateOn_gauss` — **the mass gap**.
@@ -169,10 +170,10 @@ with the static charge `q₀` at `x` and `-q₀` at `y` and `|x - y| = Σ_i |x_i
 `(g²/2 - 4 e (d - 1)/g²) |q₀| |x - y| ≤ E(x, y) - E₀ ≤ (g²/2) q₀² |x - y|`
 
 with constants that do not depend on the size of the lattice. The fluxes are not truncated. -/
-theorem groundEnergy_chargePair_mem_Icc (hg0 : g ≠ 0) (hg : 48 * exp 1 * (d - 1 : ℕ) < g ^ 4)
+theorem groundEnergy_pairCharge_mem_Icc (hg0 : g ≠ 0) (hg : 48 * exp 1 * (d - 1 : ℕ) < g ^ 4)
     (x y : Fin d → Fin L) (q₀ : ℤ) :
     (hopData (hypercubicOpen L d) hypercubicOpenSquare g).groundEnergy
-        {l | ∀ v, (hypercubicOpen L d).divergence l v = chargePair x y q₀ v} -
+        {l | ∀ v, (hypercubicOpen L d).divergence l v = Lattice.pairCharge x y q₀ v} -
       (hopData (hypercubicOpen L d) hypercubicOpenSquare g).groundEnergy Set.univ ∈
     Set.Icc ((g ^ 2 / 2 - 4 * exp 1 * (d - 1 : ℕ) / g ^ 2) * (q₀.natAbs * sumDist x y))
       (g ^ 2 / 2 * (q₀ : ℝ) ^ 2 * sumDist x y) := by
@@ -183,7 +184,7 @@ theorem groundEnergy_chargePair_mem_Icc (hg0 : g ≠ 0) (hg : 48 * exp 1 * (d - 
     card_filter_flow_square_le card_filter_flow_hypercubicOpenSquare_le
     (strong_of_lt hg2 (lt_of_eq_of_lt (by push_cast; ring) (hg.trans_eq (by ring))))
     (fun p v ↦ (hypercubicOpenSquare p).2.divergence_flow_loop v) x y q₀
-  have h2 := h0.groundEnergy_chargePair_le (by simp) (fun b ↦ by positivity)
+  have h2 := h0.groundEnergy_pairCharge_le (by simp) (fun b ↦ by positivity)
     (sq_add_sq_sub_le g) x y q₀
   rw [groundEnergy_gauss hg0] at h1 h2
   refine ⟨le_sub_iff_add_le'.2 (le_of_eq_of_le ?_ h1), sub_le_iff_le_add'.2 h2⟩
@@ -215,24 +216,6 @@ theorem exists_isGappedGroundStateOn_gauss (hg0 : g ≠ 0)
   push_cast
   field_simp
   ring
-
-variable (d L) in
-/-- **The gap of compact QED at strong coupling among all states**, with any static charges: the
-ground state is unique, with a gap of at least `g²/2 - 4 e (d - 1)/g²`. -/
-theorem exists_isGappedGroundState (hg0 : g ≠ 0) (hg : 48 * exp 1 * (d - 1 : ℕ) < g ^ 4) :
-    ∃ Ω, (hopData (hypercubicOpen L d) hypercubicOpenSquare g).IsGappedGroundState Ω
-      ((hopData (hypercubicOpen L d) hypercubicOpenSquare g).groundEnergy Set.univ)
-      (g ^ 2 / 2 - 4 * exp 1 * (d - 1 : ℕ) / g ^ 2) := by
-  have hg2 : 0 < g ^ 2 := by positivity
-  have h0 := isFluxSystem (Λ := hypercubicOpen L d) (plaq := hypercubicOpenSquare) (g := g)
-  obtain ⟨Ω, h1⟩ := h0.exists_isGappedGroundState (k₀ := 4) (n := 2 * (d - 1))
-    (isFluxEnergy g) (tendsto_diag_cofinite hg0) (by positivity) (by positivity) (by norm_num)
-    card_filter_flow_square_le card_filter_flow_hypercubicOpenSquare_le
-    (strong_of_lt hg2 (lt_of_eq_of_lt (by push_cast; ring) (hg.trans_eq (by ring))))
-  refine ⟨Ω, ?_⟩
-  convert h1 using 1
-  push_cast
-  field_simp
 
 end Hypercubic
 
@@ -345,10 +328,10 @@ size of the lattice: for `g⁴ > 12 π² e (d - 1)`, a static charge `q₀` at `
 
 with `|q₀|` the distance from zero in `ℤ_N`, `|x - y| = Σ_i |x_i - y_i|` and
 `λ = g² N²/(4 π²)`. -/
-theorem groundEnergy_chargePair_mem_Icc (hg0 : g ≠ 0)
+theorem groundEnergy_pairCharge_mem_Icc (hg0 : g ≠ 0)
     (hg : 12 * π ^ 2 * exp 1 * (d - 1 : ℕ) < g ^ 4) (x y : Fin d → Fin L) (q₀ : ZMod N) :
     (hopDataZN (hypercubicOpen L d) hypercubicOpenSquare N g).groundEnergy
-        {l | ∀ v, (hypercubicOpen L d).divergence l v = chargePair x y q₀ v} -
+        {l | ∀ v, (hypercubicOpen L d).divergence l v = Lattice.pairCharge x y q₀ v} -
       (hopDataZN (hypercubicOpen L d) hypercubicOpenSquare N g).groundEnergy Set.univ ∈
     Set.Icc ((2 * g ^ 2 / π ^ 2 - 4 * exp 1 * (d - 1 : ℕ) / g ^ 2) *
         (q₀.valMinAbs.natAbs * sumDist x y))
@@ -372,7 +355,7 @@ theorem groundEnergy_chargePair_mem_Icc (hg0 : g ≠ 0)
       nlinarith)) (fun p v ↦ by
         rw [divergence_reduce, (hypercubicOpenSquare p).2.divergence_flow_loop, Int.cast_zero])
     x y q₀
-  have h2 := h0.groundEnergy_chargePair_le (by simp) (link_electric_nonneg N g)
+  have h2 := h0.groundEnergy_pairCharge_le (by simp) (link_electric_nonneg N g)
     (electric_add_sub_le g) x y q₀
   rw [groundEnergy_gauss] at h1 h2
   refine ⟨le_sub_iff_add_le'.2 (le_of_eq_of_le ?_ h1), sub_le_iff_le_add'.2 h2⟩

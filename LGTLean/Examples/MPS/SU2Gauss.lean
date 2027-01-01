@@ -68,7 +68,7 @@ def leftGen : Matrix (l × r) (l × r) ℂ :=
   (-τl)ᵀ ⊗ₖ (1 : Matrix r r ℂ)
 
 /-- **The virtual Gauss law of the matter tensor**:
-`Σ_β Q_{αβ} A^β = -τ^r A^α + A^α τ^l`. Source: arXiv:1708.00362, lines 2638–2645. -/
+`Σ_β Q_{αβ} A^β = -τ^r A^α + A^α τ^l`. Source: arXiv:1708.00362, lines 2636–2641. -/
 theorem virtualGaussLaw_A (hC : Cinv * C = 1) (α : ι) :
     ∑ β, chargeGen τr τl C Cinv α β • tensor C β = -(τr * tensor C α) + tensor C α * τl := by
   rw [sum_smul_tensor, chargeGen, Matrix.mul_assoc, Matrix.mul_assoc, hC, Matrix.mul_one,
@@ -93,7 +93,7 @@ theorem virtualGaussLaw_B_left (p : l × r) :
 
 /-- **The lattice Gauss law**, `eq:GaussLaw2`: for every coefficient `tr(P B^p A^α B^q Q)` of the
 state, `(R^{[2K]} + Q^{[2K+1]} + L^{[2K+2]}) ψ_{AB} = 0`. Source: arXiv:1708.00362,
-lines 2671–2677. -/
+lines 2677–2681. -/
 theorem gaussLaw {e : Type*} [Fintype e] (hC : Cinv * C = 1) (P : Matrix e l ℂ)
     (Q : Matrix r e ℂ) (p : l × r) (α : ι) (q : l × r) :
     (∑ p', rightGen τr p p' * (P * B p' * tensor C α * B q * Q).trace) +

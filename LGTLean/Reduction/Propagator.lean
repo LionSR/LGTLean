@@ -3,6 +3,7 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
+import LGTLean.Net.Leakage.Generator
 import LGTLean.Reduction.LipschitzODE
 import LGTLean.Reduction.UniformTrotter.DiagonalPhase
 import Mathlib.Analysis.InnerProductSpace.Calculus
@@ -77,15 +78,17 @@ variable {X : Type*}
 
 namespace UniformTrotter
 
+/-- The phases are the unitary group `ManyBody.diagonalFlow`. -/
+theorem phase_eq_diagonalFlow (f : X → ℝ) (s : ℝ) (ψ : ℓ²(X, ℂ)) :
+    phase f s ψ = ManyBody.diagonalFlow f s ψ :=
+  lp.ext (funext fun x ↦ by rw [phase_apply, ManyBody.diagonalFlow_apply])
+
 /-- The phases act jointly continuously. -/
 theorem continuous_phase_apply (f : X → ℝ) {𝓕 : Type*} [TopologicalSpace 𝓕] {g : 𝓕 → ℝ}
     (hg : Continuous g) {y : 𝓕 → ℓ²(X, ℂ)} (hy : Continuous y) :
-    Continuous fun p ↦ phase f (g p) (y p) :=
-  (continuous_prod_of_continuous_lipschitzWith'
-    (fun p : ℝ × ℓ²(X, ℂ) ↦ phase f p.1 p.2) 1
-    (fun s ↦ LipschitzWith.of_dist_le_mul fun ψ χ ↦ by
-      rw [dist_eq_norm, dist_eq_norm, ← map_sub, norm_phase_apply, NNReal.coe_one, one_mul])
-    fun ψ ↦ continuous_iff_continuousAt.2 (tendsto_phase_apply f ψ)).comp (hg.prodMk hy)
+    Continuous fun p ↦ phase f (g p) (y p) := by
+  simp only [phase_eq_diagonalFlow]
+  exact (ManyBody.diagonalFlow f).continuous_comp hg hy
 
 /-- `⟨e^{-i s f} ψ, χ⟩ = ⟨ψ, e^{i s f} χ⟩`. -/
 theorem inner_phase_left (f : X → ℝ) (s : ℝ) (ψ χ : ℓ²(X, ℂ)) :
@@ -115,8 +118,8 @@ theorem field_apply (t : ℝ) (ψ : ℓ²(X, ℂ)) :
   rfl
 
 theorem lipschitzWith_field (t : ℝ) : LipschitzWith ‖V‖₊ (field d V t) :=
-  AddMonoidHomClass.lipschitz_of_bound_nnnorm (field d V t) ‖V‖₊ fun ψ ↦ by
-    rw [← NNReal.coe_le_coe, NNReal.coe_mul, coe_nnnorm, coe_nnnorm, coe_nnnorm, field_apply,
+  AddMonoidHomClass.lipschitz_of_bound_nnNorm (field d V t) ‖V‖₊ fun ψ ↦ by
+    rw [← NNReal.coe_le_coe, NNReal.coe_mul, coe_nnNorm, coe_nnNorm, coe_nnNorm, field_apply,
       norm_smul, norm_neg, Complex.norm_I, one_mul, norm_phase_apply]
     simpa using V.le_opNorm (phase d t ψ)
 
@@ -221,6 +224,18 @@ def propagator (t : ℝ) : ℓ²(X, ℂ) ≃ₗᵢ[ℂ] ℓ²(X, ℂ) where
 theorem propagator_apply (t : ℝ) (ψ : ℓ²(X, ℂ)) :
     propagator d hV t ψ = phase d t (solution d V ψ t) :=
   rfl
+
+/-- **The dynamics is the unitary group of `LGTLean.Net.Leakage.Existence`**, the group of phases
+`e^{-i t d}` perturbed by the bounded operator `V`. -/
+theorem propagator_eq_perturb (hV' : (V : ℓ²(X, ℂ) →ₗ[ℂ] ℓ²(X, ℂ)).IsSymmetric) (t : ℝ)
+    (ψ : ℓ²(X, ℂ)) : propagator d hV t ψ = (ManyBody.diagonalFlow d).perturb V hV' t ψ := by
+  have h := congrFun (eq_solution (d := d) (V := V)
+    (w := fun t ↦ ManyBody.diagonalFlow d (-t) ((ManyBody.diagonalFlow d).perturb V hV' t ψ))
+    fun t ↦ ((ManyBody.diagonalFlow d).hasDerivAt_perturb hV' ψ t).congr_deriv (by
+      rw [field_apply, phase_eq_diagonalFlow, phase_eq_diagonalFlow]
+      rfl)) t
+  simp only [neg_zero, ManyBody.UnitaryFlow.map_zero] at h
+  rw [propagator_apply, ← h, phase_eq_diagonalFlow, ManyBody.UnitaryFlow.apply_neg_apply]
 
 @[simp]
 theorem propagator_zero (ψ : ℓ²(X, ℂ)) : propagator d hV 0 ψ = ψ := by

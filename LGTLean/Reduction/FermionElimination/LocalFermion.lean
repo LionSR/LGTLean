@@ -87,18 +87,13 @@ theorem commute_mul_mul_of_anticomm {X Y u v : R} (hXY : Commute X Y) (hYu : Com
     _ = Y * (v * X) * u := by rw [hvX, hXY.eq]; noncomm_ring
     _ = Y * v * (X * u) := by noncomm_ring
 
-/-- `X u (X v) = u v` when `X` commutes with `u` and `X² = 1`. -/
-theorem mul_mul_mul_of_mul_self {X u v : R} (hX : X * X = 1) (hXu : Commute X u) :
-    X * u * (X * v) = u * v := by
-  rw [mul_assoc, ← mul_assoc u, ← hXu.eq, ← mul_assoc, ← mul_assoc, hX, one_mul]
-
 variable {ι κ : Type*}
 
 /-- **A family of local fermions**: operators `a_{x,m}`, `a†_{x,m}` of different sites `x`
 commute, and the modes `m` of one site satisfy the canonical anticommutation relations. The local
 matter operators `ψ^{loc}_{x,m}` of a gauge system with fermionic matter, and the operators
 `η_{x,m} = c_x ψ_{x,m}` of the fermion elimination, are such families. Source: arXiv:1805.05347,
-lines 205 and 617–622 (`η` commute across vertices; the modes of one vertex). -/
+lines 187 and 617–621 (`η` commute across vertices; the modes of one vertex). -/
 structure IsLocalFermion (a ad : ι → κ → R) : Prop where
   commute_a : ∀ ⦃x y⦄, x ≠ y → ∀ m m', Commute (a x m) (a y m')
   commute_ad : ∀ ⦃x y⦄, x ≠ y → ∀ m m', Commute (ad x m) (ad y m')
@@ -262,7 +257,7 @@ def str (x : ι) (m : κ) : R :=
   h.string x (Finset.univ.filter (m < ·))
 
 /-- **The spin lowering operator** `σ^-_{x,m} = Σ_{x,m+1} a_{x,m}`. Source: arXiv:1805.05347,
-lines 624–636. -/
+lines 622–634. -/
 def jwAnn (i : ι × κ) : R :=
   h.str i.1 i.2 * a i.1 i.2
 
@@ -283,7 +278,7 @@ theorem commute_ad_str (x : ι) (m : κ) : Commute (ad x m) (h.str x m) :=
   h.commute_ad_string (Or.inr (notMem_filter_lt_self m))
 
 /-- **`a_{x,m} = Σ_{x,m+1} σ^-_{x,m}`**: the annihilation operator of a mode is the spin lowering
-operator dressed by the on-site string. Source: arXiv:1805.05347, lines 624–640
+operator dressed by the on-site string. Source: arXiv:1805.05347, lines 622–642
 (`η_m ↔ Σ_{m+1} σ^-_m`). -/
 theorem str_mul_jwAnn (x : ι) (m : κ) : h.str x m * h.jwAnn (x, m) = a x m := by
   rw [jwAnn, ← mul_assoc, h.str_mul_self, one_mul]
@@ -329,7 +324,7 @@ theorem commute_jw_of_ne {u v : κ → R} (x : ι)
 
 /-- **The spins are hard-core bosons**: the on-site Jordan–Wigner transform `σ^∓_{x,m}` of a local
 fermion family is a family of hard-core bosons indexed by the pairs `(x, m)`. Source:
-arXiv:1805.05347, lines 617–640. -/
+arXiv:1805.05347, lines 617–642. -/
 theorem isHardCore_jw : IsHardCore h.jwAnn h.jwCre := by
   have hau : ∀ x m T, m ∉ T → Commute (a x m) (h.string x T) :=
     fun _ _ _ hm ↦ h.commute_a_string (Or.inr hm)
@@ -453,7 +448,7 @@ theorem intertwiner_mul_str (hbp : ∀ x m, b x m * p = 0) (hpa : ∀ x m, p * a
 
 /-- **`K a_{x,m} = b_{x,m} K`**: the intertwiner of the spins of two local fermion families
 intertwines the families themselves, when `b p = 0` and `p a† = 0`. Source: arXiv:1805.05347,
-lines 617–640. -/
+lines 617–642. -/
 theorem intertwiner_mul_a (hbp : ∀ x m, b x m * p = 0) (hpa : ∀ x m, p * ad x m = 0)
     (x : ι) (m : κ) :
     intertwiner ha.isHardCore_jw hb.isHardCore_jw p * a x m =
@@ -464,7 +459,7 @@ theorem intertwiner_mul_a (hbp : ∀ x m, b x m * p = 0) (hpa : ∀ x m, p * ad 
     ← mul_assoc, hb.str_mul_jwAnn]
 
 /-- **`K a†_{x,m} = b†_{x,m} K`**, when `b p = 0` and `p a† = 0`. Source: arXiv:1805.05347,
-lines 617–640. -/
+lines 617–642. -/
 theorem intertwiner_mul_ad (hbp : ∀ x m, b x m * p = 0) (hpa : ∀ x m, p * ad x m = 0)
     (x : ι) (m : κ) :
     intertwiner ha.isHardCore_jw hb.isHardCore_jw p * ad x m =
@@ -522,8 +517,8 @@ theorem mul_mul_mul_of_anticomm {c u v : R} (hc : c * c = 1) (hcu : c * u = -(u 
 /-- **The operators `η_{x,m} = c_x ψ_{x,m}` are local fermions** for Majorana modes `c_x`
 (`c_x² = 1`, anticommuting with each other and with the fermions) and fermions `ψ_{x,m}`,
 `ψ†_{x,m}` with the canonical anticommutation relations: they commute across vertices and
-anticommute at one vertex. Source: arXiv:1805.05347, lines 205 and 267 (`etadef`), and
-lines 617–622 (`N` such operators per vertex). -/
+anticommute at one vertex. Source: arXiv:1805.05347, lines 187 and 267 (`etadef`), and
+lines 617–621 (`N` such operators per vertex). -/
 theorem isLocalFermion_eta {c : ι → R} {ψ ψd : ι → κ → R} (hc : ∀ x, c x * c x = 1)
     (hcc : ∀ x y, x ≠ y → c x * c y = -(c y * c x))
     (hcψ : ∀ x y m, c x * ψ y m = -(ψ y m * c x))
@@ -568,7 +563,7 @@ theorem isLocalFermion_eta {c : ι → R} {ψ ψd : ι → κ → R} (hc : ∀ x
 Jordan–Wigner preimage of `σ^x_{N+1} σ^z_m`, and `W̃ = ∏_m (1 + i c Q_m)/√2 =
 e^{iπ σ^x_{N+1} Σ_m σ^z_m/4}`; this is the factor of `W̃` that acts on `η_m`, which becomes
 `i Q_m ψ_m`, free of `c`. For one mode, `Q = 1` and this is
-`LGT.FermionElimination.wTilde_mul_eta`. Source: arXiv:1805.05347, lines 624–640. -/
+`LGT.FermionElimination.wTilde_mul_eta`. Source: arXiv:1805.05347, lines 622–642. -/
 theorem wTilde_mul_eta_of_string [Algebra ℂ R] {c ψ Q : R} (hc : c * c = 1)
     (hcψ : c * ψ = -(ψ * c)) (hQ : Q * Q = 1) (hcQ : Commute c Q) (hQψ : Commute Q ψ) :
     (1 + Complex.I • (c * Q)) * (c * ψ) = Complex.I • (Q * ψ) * (1 + Complex.I • (c * Q)) := by
@@ -584,7 +579,7 @@ theorem wTilde_mul_eta_of_string [Algebra ℂ R] {c ψ Q : R} (hc : c * c = 1)
 
 /-- **The other factors of `W̃` commute with `η_m`**: `c Q'` commutes with `c ψ` when `Q'`
 anticommutes with `ψ`, as `Q_k` does with `ψ_m` for `k ≠ m`, and commutes with `c`. Source:
-arXiv:1805.05347, lines 636–640. -/
+arXiv:1805.05347, lines 635–642. -/
 theorem commute_wTilde_eta_of_anticomm {c ψ Q : R} (hc : c * c = 1) (hcψ : c * ψ = -(ψ * c))
     (hcQ : Commute c Q) (hQψ : Q * ψ = -(ψ * Q)) : Commute (c * Q) (c * ψ) := by
   change c * Q * (c * ψ) = c * ψ * (c * Q)

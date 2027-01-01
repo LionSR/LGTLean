@@ -97,13 +97,13 @@ private theorem tendsto_vectorFunctional_mul {ι : Type*} {l : Filter ι} {ψ : 
 variable (h𝔄 : 𝔄.IsCommutantNet) (hΦ : Φ.IsUniform n q J) (hd : IsOnSite 𝔄 d)
   {ι : Type*} {l : Filter ι} {F : ι → Finset K} (hF : Tendsto F l atTop)
   {ψ : ι → ℓ²(X, ℂ)} (hψ : ∀ i, IsVolumeGroundState Φ d (F i) (ψ i))
-  {ω : quasiLocal h𝔄 →L[ℂ] ℂ} (hlim : ∀ A, Tendsto (fun i ↦ vectorState _ (ψ i) A) l (𝓝 (ω A)))
+  {ω : starQuasiLocal h𝔄 →L[ℂ] ℂ} (hlim : ∀ A, Tendsto (fun i ↦ vectorState _ (ψ i) A) l (𝓝 (ω A)))
 
 include hF hψ hlim
 
 /-- **The correlation functions of the finite volumes converge**: `⟨ψ_F, A τ^F_t(B) ψ_F⟩` goes to
 `ω(A τ_t(B))`. -/
-theorem tendsto_vectorFunctional_mul_localDynamics (t : ℝ) (A B : quasiLocal h𝔄) :
+theorem tendsto_vectorFunctional_mul_localDynamics (t : ℝ) (A B : starQuasiLocal h𝔄) :
     Tendsto (fun i ↦ vectorFunctional (ψ i) ((A : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)) *
       localDynamics d hΦ.isSelfAdjoint_term (F i) t (B : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)))) l
       (𝓝 (ω (A * limitDynamics h𝔄 hΦ hd t B))) :=
@@ -111,7 +111,7 @@ theorem tendsto_vectorFunctional_mul_localDynamics (t : ℝ) (A B : quasiLocal h
     ((tendsto_limitDynamics h𝔄 hΦ hd t B).comp hF) (hlim (A * limitDynamics h𝔄 hΦ hd t B))
 
 /-- **The limit is invariant** under the dynamics in infinite volume, `ω ∘ τ_t = ω`. -/
-theorem limitDynamics_invariant_of_tendsto [l.NeBot] (t : ℝ) (A : quasiLocal h𝔄) :
+theorem limitDynamics_invariant_of_tendsto [l.NeBot] (t : ℝ) (A : starQuasiLocal h𝔄) :
     ω (limitDynamics h𝔄 hΦ hd t A) = ω A := by
   have h1 := tendsto_vectorFunctional_mul_localDynamics h𝔄 hΦ hd hF hψ hlim t 1 A
   rw [one_mul] at h1
@@ -129,7 +129,7 @@ all `a ≥ 0`, then `∫ f(t) ω(A* τ_t(A)) dt ≥ 0`. -/
 theorem integral_nonneg_of_tendsto [Countable X] [l.NeBot] [l.IsCountablyGenerated] {f : ℝ → ℂ}
     (hf : Integrable f)
     (hf0 : ∀ a : ℝ, 0 ≤ a → 0 ≤ ∫ t, f t * Complex.exp (((t * a : ℝ) : ℂ) * Complex.I))
-    (A : quasiLocal h𝔄) : 0 ≤ ∫ t, f t * ω (star A * limitDynamics h𝔄 hΦ hd t A) := by
+    (A : starQuasiLocal h𝔄) : 0 ≤ ∫ t, f t * ω (star A * limitDynamics h𝔄 hΦ hd t A) := by
   refine ge_of_tendsto (x := l) (f := fun i ↦ ∫ t, f t * vectorFunctional (ψ i)
     (star (A : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)) *
       localDynamics d hΦ.isSelfAdjoint_term (F i) t (A : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)))) ?_
@@ -158,7 +158,7 @@ theorem integral_nonneg_of_tendsto [Countable X] [l.NeBot] [l.IsCountablyGenerat
 theorem integral_eq_zero_of_tendsto [Countable X] [l.NeBot] [l.IsCountablyGenerated] {f : ℝ → ℂ}
     (hf : Integrable f)
     (hf0 : ∀ a : ℝ, 0 ≤ a → ∫ t, f t * Complex.exp (((t * a : ℝ) : ℂ) * Complex.I) = 0)
-    (A : quasiLocal h𝔄) : ∫ t, f t * ω (star A * limitDynamics h𝔄 hΦ hd t A) = 0 := by
+    (A : starQuasiLocal h𝔄) : ∫ t, f t * ω (star A * limitDynamics h𝔄 hΦ hd t A) = 0 := by
   have h1 := integral_nonneg_of_tendsto h𝔄 hΦ hd hF hψ hlim hf (fun a ha ↦ (hf0 a ha).ge) A
   have h2 := integral_nonneg_of_tendsto h𝔄 hΦ hd hF hψ hlim (f := fun t ↦ -f t) hf.neg
     (fun a ha ↦ by simp only [neg_mul, integral_neg, hf0 a ha, neg_zero, le_refl]) A
@@ -177,8 +177,8 @@ variable {X E 𝓕 K : Type*} [AddCommGroup X] [AddCommGroup 𝓕] {c : FluxConf
 
 /-- With finitely many terms the correlation functions of local operators are continuous. -/
 private theorem IsLocallyNormal.continuous_mul_localDynamics
-    {ω : quasiLocal (isCommutantNet c) →L[ℂ] ℂ} (hω : IsLocallyNormal ω)
-    {A B : quasiLocal (isCommutantNet c)} {Y Z : Finset E}
+    {ω : starQuasiLocal (isCommutantNet c) →L[ℂ] ℂ} (hω : IsLocallyNormal ω)
+    {A B : starQuasiLocal (isCommutantNet c)} {Y Z : Finset E}
     (hA : (A : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)) ∈ (fluxNet c).region Y)
     (hB : (B : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)) ∈ (fluxNet c).region Z) (F : Finset K) :
     Continuous fun t ↦ ω (A * ⟨localDynamics d hΦ.isSelfAdjoint_term F t B,
@@ -249,8 +249,8 @@ private theorem continuous_mul_of_approx {𝓡 : Type*} [NormedRing 𝓡] [Norme
 /-- **The correlation functions of a locally normal functional are continuous in the time**,
 `t ↦ ω(A τ_t(B))`, although `t ↦ τ_t(B)` is not continuous in the norm. -/
 theorem IsLocallyNormal.continuous_mul_limitDynamics
-    {ω : quasiLocal (isCommutantNet c) →L[ℂ] ℂ} (hω : IsLocallyNormal ω)
-    (A B : quasiLocal (isCommutantNet c)) :
+    {ω : starQuasiLocal (isCommutantNet c) →L[ℂ] ℂ} (hω : IsLocallyNormal ω)
+    (A B : starQuasiLocal (isCommutantNet c)) :
     Continuous fun t ↦ ω (A * limitDynamics (isCommutantNet c) hΦ hd t B) := by
   refine continuous_mul_of_approx ω (τ := fun t B ↦ limitDynamics (isCommutantNet c) hΦ hd t B)
     (fun t B ↦ StarAlgEquiv.norm_map (limitDynamics (isCommutantNet c) hΦ hd t) B)
@@ -258,7 +258,7 @@ theorem IsLocallyNormal.continuous_mul_limitDynamics
     (M := {A | ∃ Y, (A : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)) ∈ (fluxNet c).region Y})
     (fun A δ hδ ↦ ?_) ?_ A B
   · obtain ⟨Y, a, ha, h⟩ := exists_norm_sub_lt _ A.2 hδ
-    exact ⟨⟨a, mem_quasiLocal_of_mem_region _ ha⟩, ⟨Y, ha⟩, h⟩
+    exact ⟨⟨a, mem_starQuasiLocal_of_mem_region _ ha⟩, ⟨Y, ha⟩, h⟩
   · rintro a ⟨Y, ha⟩ b ⟨Z, hb⟩ t δ hδ
     obtain ⟨F, hF⟩ := (Metric.tendstoUniformlyOn_iff.1
       (tendstoUniformlyOn_limitDynamics (isCommutantNet c) hΦ hd b (|t| + 1)) δ hδ).exists
@@ -275,7 +275,7 @@ to `ω(A)` along a subsequence for every element `A` of the C*-algebra of the lo
 `ω` is a ground state for `τ_t`. -/
 theorem IsTight.isGroundState [Countable X] {ψ : ℕ → ℓ²(X, ℂ)} (h : IsTight c ψ)
     {F : ℕ → Finset K} (hF : Tendsto F atTop atTop) (hψ : ∀ n, IsVolumeGroundState Φ d (F n) (ψ n))
-    {φ : ℕ → ℕ} (hφ : StrictMono φ) {ω : quasiLocal (isCommutantNet c) →L[ℂ] ℂ}
+    {φ : ℕ → ℕ} (hφ : StrictMono φ) {ω : starQuasiLocal (isCommutantNet c) →L[ℂ] ℂ}
     (hlim : ∀ A, Tendsto (fun n ↦ vectorState _ (ψ (φ n)) A) atTop (𝓝 (ω A))) :
     IsGroundState (fun t A ↦ limitDynamics (isCommutantNet c) hΦ hd t A) ω where
   toIsState := isState_of_tendsto_vectorState hlim fun n ↦ (hψ (φ n)).norm_eq_one
@@ -294,7 +294,7 @@ dynamics `τ_t` in infinite volume. -/
 theorem IsTight.exists_isGroundState [Countable E] [Countable X] {ψ : ℕ → ℓ²(X, ℂ)}
     (h : IsTight c ψ) {F : ℕ → Finset K} (hF : Tendsto F atTop atTop)
     (hψ : ∀ n, IsVolumeGroundState Φ d (F n) (ψ n)) : ∃ φ : ℕ → ℕ, StrictMono φ ∧
-      ∃ ω : quasiLocal (isCommutantNet c) →L[ℂ] ℂ,
+      ∃ ω : starQuasiLocal (isCommutantNet c) →L[ℂ] ℂ,
         (∀ A, Tendsto (fun n ↦ vectorState _ (ψ (φ n)) A) atTop (𝓝 (ω A))) ∧
           IsGroundState (fun t A ↦ limitDynamics (isCommutantNet c) hΦ hd t A) ω := by
   obtain ⟨φ, hφ, ω, hlim⟩ := h.exists_tendsto_vectorState fun n ↦ (hψ n).norm_eq_one

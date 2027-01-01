@@ -72,7 +72,7 @@ variable (Λ plaq g) in
 /-- **The term `h_p = -(1/(2g²)) (U_p + U_p†)` of a plaquette**, as a local observable. -/
 def plaquetteTerm (p : P) : observables E :=
   ⟨(plaquetteInteraction Λ plaq g).term p,
-    mem_quasiLocal_of_mem_region _ ((plaquetteInteraction Λ plaq g).mem p)⟩
+    mem_starQuasiLocal_of_mem_region _ ((plaquetteInteraction Λ plaq g).mem p)⟩
 
 variable (Λ plaq g) in
 /-- **The energy of a finite region** in a state `ω` of the local observables: the electric energy

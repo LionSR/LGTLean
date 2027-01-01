@@ -59,25 +59,18 @@ namespace Untruncated
 
 open SU2Irreps FluxTail
 
-/-- The inclusion of `SU(2)`, the gauge group in its defining representation. -/
-abbrev inclusion : Matrix.specialUnitaryGroup (Fin 2) ℂ →* Matrix (Fin 2) (Fin 2) ℂ :=
-  (Matrix.specialUnitaryGroup (Fin 2) ℂ).subtype
-
-theorem det_inclusion (g : Matrix.specialUnitaryGroup (Fin 2) ℂ) : (inclusion g).det = 1 :=
-  (Matrix.mem_specialUnitaryGroup_iff.1 g.2).2
-
 theorem conjTranspose_inclusion_mul (g : Matrix.specialUnitaryGroup (Fin 2) ℂ) :
-    (inclusion g)ᴴ * inclusion g = 1 :=
+    (doublet g)ᴴ * doublet g = 1 :=
   Matrix.mem_unitaryGroup_iff'.1 (Matrix.mem_specialUnitaryGroup_iff.1 g.2).1
 
 variable {G : Type*} [Group G] {D : G →* Matrix (Fin 2) (Fin 2) ℂ} {hD : ∀ g, (D g).det = 1}
-  {V E : Type*} [DecidableEq V] [DecidableEq E] {Λ : Lattice V E} [LinearOrder V] [Fintype V]
+  {V E : Type*} [DecidableEq E] {Λ : Lattice V E} [LinearOrder V] [Fintype V]
   [Fintype E] {P : Type*} [Fintype P]
 
 omit [LinearOrder V] [Fintype V] [Fintype E] in
-theorem wilsonLine_eq_inclusion : ∀ {x y : V} (p : Λ.Path x y),
+theorem wilsonLine_eq_inclusion [DecidableEq V] : ∀ {x y : V} (p : Λ.Path x y),
     (RepBasis.system D (normCoupling D hD) Λ).wilsonLine p =
-      (RepBasis.system inclusion (normCoupling inclusion det_inclusion) Λ).wilsonLine p
+      (RepBasis.system doublet (normCoupling doublet det_doublet) Λ).wilsonLine p
   | _, _, .nil _ => rfl
   | _, _, .forward _ p => congrArg _ (wilsonLine_eq_inclusion p)
   | _, _, .backward _ p => congrArg _ (wilsonLine_eq_inclusion p)
@@ -87,9 +80,9 @@ transformations. -/
 theorem hermitianHamiltonian_eq_inclusion (plaq : P → Σ x : V, Λ.Path x x) (β : P → ℂ) (g2 : ℝ)
     (m : V → ℝ) (t : E → ℂ) :
     hermitianHamiltonian D hD Λ plaq β g2 m t =
-      hermitianHamiltonian inclusion det_inclusion Λ plaq β g2 m t := by
-  refine (orthoBasis V E).ext fun x ↦ ?_
-  rw [hermitianHamiltonian_orthoBasis, hermitianHamiltonian_orthoBasis]
+      hermitianHamiltonian doublet det_doublet Λ plaq β g2 m t := by
+  refine (configBasis V E).ext fun x ↦ ?_
+  rw [hermitianHamiltonian_configBasis, hermitianHamiltonian_configBasis]
   simp only [GaugeSystem.wilsonLoop, GaugeSystem.fermionHopping, wilsonLine_eq_inclusion]
   rfl
 
@@ -104,13 +97,13 @@ an arbitrary finite lattice on which no plaquette follows a link twice. For ever
 theorem tsum_spin_tail_le {plaq : P → Σ x : V, Λ.Path x x}
     (hp : ∀ p, (plaq p).2.links.card = (plaq p).2.length) {β : P → ℂ} {g2 : ℝ} (hg : 0 < g2)
     {m : V → ℝ} {t : E → ℂ} {E₀ ω : ℝ}
-    (hE : IsEnergyBound (orthoBasis V E) (hermitianHamiltonian D hD Λ plaq β g2 m t) E₀)
-    {W : Submodule ℂ ℓ²((V → Unit ⊕ Fin 2 ⊕ Unit) × (E → Σ K : ℕ, Fin (K + 1) × Fin (K + 1)), ℂ)}
-    (hW : IsWindow (actL2 (orthoBasis V E) (hermitianHamiltonian D hD Λ plaq β g2 m t)) W E₀ ω)
+    (hE : IsEnergyBound (configBasis V E) (hermitianHamiltonian D hD Λ plaq β g2 m t) E₀)
+    {W : Submodule ℂ ℓ²((V → SiteLabel) × (E → LinkLabel), ℂ)}
+    (hW : IsWindow (actL2 (configBasis V E) (hermitianHamiltonian D hD Λ plaq β g2 m t)) W E₀ ω)
     (l : E) {v : ℝ} (hv : 0 < v)
     (hlv : 4 * (∑ p, (if l ∈ (plaq p).2.links then ‖β p‖ else 0) + ‖t l‖) ≤ v) {Λ₀ : ℕ}
     (hΛ₀ : 0 < Λ₀) (hω : ω ≤ g2 * Λ₀ ^ 2 / 16)
-    {ψ : ℓ²((V → Unit ⊕ Fin 2 ⊕ Unit) × (E → Σ K : ℕ, Fin (K + 1) × Fin (K + 1)), ℂ)}
+    {ψ : ℓ²((V → SiteLabel) × (E → LinkLabel), ℂ)}
     (hψ : ψ ∈ W) :
     ∑' x, {x | 4 * Λ₀ ≤ (x.2 l).1}.indicator (fun x ↦ ‖ψ x‖ ^ 2) x ≤
       96 * Real.exp (-(4 * Λ₀ * Real.arsinh (√(g2 / 4 / v) * Λ₀ / 8))) * ‖ψ‖ ^ 2 := by
@@ -118,13 +111,13 @@ theorem tsum_spin_tail_le {plaq : P → Σ x : V, Λ.Path x x}
   choose M hM hM' using exists_rotation
   -- the global gauge transformations that rotate the axes
   let g : Fin 3 → Matrix.specialUnitaryGroup (Fin 2) ℂ := fun a ↦ ⟨M a, hM a⟩⁻¹
-  have hg' : ∀ a, inclusion (g a)⁻¹ * SpinCover.pauli 2 =
-      SpinCover.pauli a * inclusion (g a)⁻¹ := fun a ↦ by
+  have hg' : ∀ a, doublet (g a)⁻¹ * SpinCover.pauli 2 =
+      SpinCover.pauli a * doublet (g a)⁻¹ := fun a ↦ by
     rw [inv_inv]
     exact hM' a
   have hΛr : (0 : ℝ) < Λ₀ := by exact_mod_cast hΛ₀
   have hsets : ({x | 4 * Λ₀ ≤ (x.2 l).1} :
-      Set ((V → Unit ⊕ Fin 2 ⊕ Unit) × (E → Σ K : ℕ, Fin (K + 1) × Fin (K + 1)))) =
+      Set ((V → SiteLabel) × (E → LinkLabel))) =
         {x | (16 * Λ₀ ^ 2 : ℝ) ≤ casimirNumber (x.2 l)} := by
     ext x
     simp only [Set.mem_ofPred_eq, casimirNumber]
@@ -137,23 +130,23 @@ theorem tsum_spin_tail_le {plaq : P → Σ x : V, Λ.Path x x}
       have : ((x.2 l).1 : ℝ) + 1 ≤ 4 * Λ₀ := by exact_mod_cast (not_le.1 h')
       nlinarith [(Nat.cast_nonneg (x.2 l).1 : (0 : ℝ) ≤ ((x.2 l).1 : ℝ))]
   rw [hsets, ← norm_cut_sq]
-  refine (norm_sq_cut_le_of_symmetry (b := orthoBasis V E)
-    (n := fun x ↦ (fluxNumber (x.2 l) : ℝ)) (c := fun x ↦ casimirNumber (x.2 l))
-    (Θ := fun a ↦ ((RepBasis.system inclusion (normCoupling inclusion det_inclusion) Λ).gauge
+  refine (norm_sq_cut_le_of_symmetry (b := configBasis V E)
+    (n := fun x ↦ (leftWeight (x.2 l) : ℝ)) (c := fun x ↦ casimirNumber (x.2 l))
+    (Θ := fun a ↦ ((RepBasis.system doublet (normCoupling doublet det_doublet) Λ).gauge
       (fun _ ↦ g a) : Module.End ℂ _))
-    (Θ' := fun a ↦ ((RepBasis.system inclusion (normCoupling inclusion det_inclusion) Λ).gauge
+    (Θ' := fun a ↦ ((RepBasis.system doublet (normCoupling doublet det_doublet) Λ).gauge
       (fun _ ↦ g a)⁻¹ : (Module.End ℂ _)ˣ))
     (fun a ↦ isAdjoint_gauge conjTranspose_inclusion_mul _) (fun a ↦ ?_) (fun a ↦ ?_) ?_
-    (fun a ↦ ?_) (fun x ↦ fluxNumber_sq_le (x.2 l)) (by positivity)
+    (fun a ↦ ?_) (fun x ↦ leftWeight_sq_le (x.2 l)) (by positivity)
     (fun a ↦ commute_gauge_hamiltonian _ _ _ _ _ _ _ _ _ _)
     (τ := 8 * Real.exp (-(4 * Λ₀ * Real.arsinh (√(g2 / 4 / v) * Λ₀ / 8))))
     (fun W' hW' χ hχ ↦ ?_) hW hψ).trans (le_of_eq (by ring))
   · rw [map_inv, Units.inv_mul]
   · rw [map_inv, Units.mul_inv]
-  · rw [← linkEmb_fluxOp_eq_diagOp (D := inclusion) (hD := det_inclusion) (Λ := Λ),
-      ← linkEmb_electric_eq_diagOp (D := inclusion) (hD := det_inclusion) (Λ := Λ)]
+  · rw [← linkEmb_fluxOp_eq_diagOp (D := doublet) (hD := det_doublet) (Λ := Λ),
+      ← linkEmb_electric_eq_diagOp (D := doublet) (hD := det_doublet) (Λ := Λ)]
     exact sum_rotated_fluxOp_sq hg' l
-  · rw [← linkEmb_electric_eq_diagOp (D := inclusion) (hD := det_inclusion) (Λ := Λ)]
+  · rw [← linkEmb_electric_eq_diagOp (D := doublet) (hD := det_doublet) (Λ := Λ)]
     exact linkEmb_electric_mul_gauge _ _ l
   · have h := tsum_flux_tail_le hp hg hE hW' l hv hlv hΛ₀ hω hχ
     rw [norm_cut_sq]
@@ -163,13 +156,13 @@ theorem tsum_spin_tail_le {plaq : P → Σ x : V, Λ.Path x x}
     congr 1
     ext x
     simp only [Set.mem_ofPred_eq]
-    have h2 : (2 * (Λ₀ : ℤ) ≤ |fluxNumber (x.2 l)|) ↔
-        (2 * Λ₀ : ℝ) ≤ |(fluxNumber (x.2 l) : ℝ)| := by
+    have h2 : (2 * (Λ₀ : ℤ) ≤ |leftWeight (x.2 l)|) ↔
+        (2 * Λ₀ : ℝ) ≤ |(leftWeight (x.2 l) : ℝ)| := by
       rw [← Int.cast_abs]
       exact_mod_cast Iff.rfl
-    have h3 : (2 * Λ₀ : ℝ) ≤ |(fluxNumber (x.2 l) : ℝ)| ↔
-        (2 * Λ₀ : ℝ) ^ 2 ≤ (fluxNumber (x.2 l) : ℝ) ^ 2 := by
-      rw [← sq_abs (fluxNumber (x.2 l) : ℝ), sq_le_sq₀ (by positivity) (abs_nonneg _)]
+    have h3 : (2 * Λ₀ : ℝ) ≤ |(leftWeight (x.2 l) : ℝ)| ↔
+        (2 * Λ₀ : ℝ) ^ 2 ≤ (leftWeight (x.2 l) : ℝ) ^ 2 := by
+      rw [← sq_abs (leftWeight (x.2 l) : ℝ), sq_le_sq₀ (by positivity) (abs_nonneg _)]
     rw [h2, h3]
     constructor <;> intro h4 <;> linarith
 
@@ -183,15 +176,15 @@ def interactionTerm (plaq : P → Σ x : V, Λ.Path x x) (β : P → ℂ) (t : E
   ∑ p, (β p • (RepBasis.system D (normCoupling D hD) Λ).wilsonLoop (plaq p).2 +
       star (β p) • (RepBasis.system D (normCoupling D hD) Λ).wilsonLoop (plaq p).2.reverse) +
     (∑ e, t e • (RepBasis.system D (normCoupling D hD) Λ).fermionHopping
-        (fun _ ↦ SU2Fermion.parity)
+        (fun _ ↦ FermionFock.parity)
         (.forward e (.nil (Λ.dst e)) : Λ.Path (Λ.src e) (Λ.dst e)) +
       ∑ e, star (t e) • (RepBasis.system D (normCoupling D hD) Λ).fermionHopping
-        (fun _ ↦ SU2Fermion.parity)
+        (fun _ ↦ FermionFock.parity)
         (.backward e (.nil (Λ.src e)) : Λ.Path (Λ.dst e) (Λ.src e)))
 
-/-- The bound `4 Σ_p |β_p| + 8 Σ_e |t_e|` of the magnetic and hopping terms. -/
+/-- The bound `4 Σ_p |β_p| + 4 Σ_e |t_e|` of the magnetic and hopping terms. -/
 def interactionBound (β : P → ℂ) (t : E → ℂ) : ℝ :=
-  4 * ∑ p, ‖β p‖ + 8 * ∑ e, ‖t e‖
+  4 * ∑ p, ‖β p‖ + 4 * ∑ e, ‖t e‖
 
 omit [DecidableEq E] in
 theorem interactionBound_nonneg (β : P → ℂ) (t : E → ℂ) : 0 ≤ interactionBound β t := by
@@ -200,20 +193,17 @@ theorem interactionBound_nonneg (β : P → ℂ) (t : E → ℂ) : 0 ≤ interac
 
 /-- **The magnetic and hopping terms are symmetric.** -/
 theorem isAdjoint_interactionTerm (plaq : P → Σ x : V, Λ.Path x x) (β : P → ℂ) (t : E → ℂ) :
-    IsAdjoint (orthoBasis V E) (interactionTerm D hD Λ plaq β t)
+    IsAdjoint (configBasis V E) (interactionTerm D hD Λ plaq β t)
       (interactionTerm D hD Λ plaq β t) := by
-  have hU : ∀ e i j, IsAdjoint (orthoBasis V E)
-      ((RepBasis.system D (normCoupling D hD) Λ).Urev e i j)
-      ((RepBasis.system D (normCoupling D hD) Λ).U e j i) := isAdjoint_Urev
-  have h1 : ∀ e, IsAdjoint (orthoBasis V E)
-      ((RepBasis.system D (normCoupling D hD) Λ).fermionHopping (fun _ ↦ SU2Fermion.parity)
+  have h := isUnitary (V := V) (E := E) D hD Λ
+  have h1 : ∀ e, IsAdjoint (configBasis V E)
+      ((RepBasis.system D (normCoupling D hD) Λ).fermionHopping (fun _ ↦ FermionFock.parity)
         (.forward e (.nil (Λ.dst e)) : Λ.Path (Λ.src e) (Λ.dst e)))
-      ((RepBasis.system D (normCoupling D hD) Λ).fermionHopping (fun _ ↦ SU2Fermion.parity)
+      ((RepBasis.system D (normCoupling D hD) Λ).fermionHopping (fun _ ↦ FermionFock.parity)
         (.backward e (.nil (Λ.src e)) : Λ.Path (Λ.dst e) (Λ.src e))) := fun e ↦
-    GaugeSystem.isAdjoint_fermionHopping _ (fun v ↦ isAdjoint_matterEmb isAdjoint_parity v)
-      (fun v a ↦ isAdjoint_matterEmb (isAdjoint_cdag a) v) hU _
+    h.isAdjoint_fermionHopping _
   refine IsAdjoint.add (IsAdjoint.sum _ fun p _ ↦ ?_) ?_
-  · have h := GaugeSystem.isAdjoint_wilsonLoop _ hU (plaq p).2
+  · have h := h.isAdjoint_wilsonLoop (plaq p).2
     have h2 := (h.smul (β p)).add (h.symm.smul (star (β p)))
     rw [star_star] at h2
     rwa [add_comm (star (β p) • _)] at h2
@@ -222,37 +212,25 @@ theorem isAdjoint_interactionTerm (plaq : P → Σ x : V, Λ.Path x x) (β : P �
     simp only [star_star] at h2
     rwa [add_comm (∑ e, star (t e) • _)] at h2
 
-/-- **A hopping term is bounded by four**, along any path. -/
-theorem isBoundedBy_fermionHopping {x y : V} (p : Λ.Path x y) : IsBoundedBy (orthoBasis V E)
-    ((RepBasis.system D (normCoupling D hD) Λ).fermionHopping (fun _ ↦ SU2Fermion.parity) p) 4 := by
-  have h := GaugeSystem.isBoundedBy_fermionHopping _
-    (τ := fun _ ↦ SU2Fermion.parity) (fun v ↦ isAdjoint_matterEmb isAdjoint_parity v)
-    (fun v a ↦ isAdjoint_matterEmb (isAdjoint_cdag a) v)
-    (fun _ ↦ SU2Fermion.isJWString_parity D) (fun _ ↦ SU2Fermion.isCAR D)
-    (isAdjoint_Urev (hD := hD) (Λ := Λ)) (fun _ ↦ normCoupling_isInvertible hD) p
-  rw [Fintype.card_fin] at h
-  convert h using 1
-  norm_num
-
-/-- **The magnetic and hopping terms are bounded**, by `4 Σ_p |β_p| + 8 Σ_e |t_e|`. -/
-theorem isBoundedBy_interactionTerm (plaq : P → Σ x : V, Λ.Path x x) (β : P → ℂ) (t : E → ℂ) :
-    IsBoundedBy (orthoBasis V E) (interactionTerm D hD Λ plaq β t) (interactionBound β t) := by
-  have hU : ∀ e i j, IsAdjoint (orthoBasis V E)
-      ((RepBasis.system D (normCoupling D hD) Λ).Urev e i j)
-      ((RepBasis.system D (normCoupling D hD) Λ).U e j i) := isAdjoint_Urev
-  have hl : ∀ {x : V} (p : Λ.Path x x), IsBoundedBy (orthoBasis V E)
+/-- **The magnetic and hopping terms are bounded**, by `4 Σ_p |β_p| + 4 Σ_e |t_e|`. -/
+theorem isL2Bounded_interactionTerm (plaq : P → Σ x : V, Λ.Path x x) (β : P → ℂ) (t : E → ℂ) :
+    IsL2Bounded (configBasis V E) (interactionTerm D hD Λ plaq β t) (interactionBound β t) := by
+  have h := isUnitary (V := V) (E := E) D hD Λ
+  have hl : ∀ {x : V} (p : Λ.Path x x), IsL2Bounded (configBasis V E)
       ((RepBasis.system D (normCoupling D hD) Λ).wilsonLoop p) 2 := fun p ↦ by
-    simpa using GaugeSystem.isBoundedBy_wilsonLoop _ hU (fun _ ↦ normCoupling_isInvertible hD) p
-  have h := ((IsBoundedBy.sum Finset.univ fun p _ ↦ ((hl (plaq p).2).smul (β p)).add
+    simpa using h.isL2Bounded_wilsonLoop p
+  have hh : ∀ {x y : V} (p : Λ.Path x y), IsL2Bounded (configBasis V E)
+      ((RepBasis.system D (normCoupling D hD) Λ).fermionHopping (fun _ ↦ FermionFock.parity) p)
+      2 := fun p ↦ by
+    simpa using h.isL2Bounded_fermionHopping p
+  have h := ((IsL2Bounded.sum Finset.univ fun p _ ↦ ((hl (plaq p).2).smul (β p)).add
       ((hl (plaq p).2.reverse).smul (star (β p)))).add
-    ((IsBoundedBy.sum Finset.univ fun e _ ↦
-        (isBoundedBy_fermionHopping (D := D) (hD := hD)
-          (.forward e (.nil (Λ.dst e)) : Λ.Path (Λ.src e) (Λ.dst e))).smul (t e)).add
-      (IsBoundedBy.sum Finset.univ fun e _ ↦
-        (isBoundedBy_fermionHopping (D := D) (hD := hD)
-          (.backward e (.nil (Λ.src e)) : Λ.Path (Λ.dst e) (Λ.src e))).smul (star (t e)))))
+    ((IsL2Bounded.sum Finset.univ fun e _ ↦
+        (hh (.forward e (.nil (Λ.dst e)) : Λ.Path (Λ.src e) (Λ.dst e))).smul (t e)).add
+      (IsL2Bounded.sum Finset.univ fun e _ ↦
+        (hh (.backward e (.nil (Λ.src e)) : Λ.Path (Λ.dst e) (Λ.src e))).smul (star (t e)))))
   have hc : interactionBound β t = ∑ p, (‖β p‖ * 2 + ‖star (β p)‖ * 2) +
-      (∑ e, ‖t e‖ * 4 + ∑ e, ‖star (t e)‖ * 4) := by
+      (∑ e, ‖t e‖ * 2 + ∑ e, ‖star (t e)‖ * 2) := by
     simp only [interactionBound, norm_star, Finset.sum_add_distrib, ← Finset.sum_mul]
     ring
   rw [hc]
@@ -262,39 +240,39 @@ theorem isBoundedBy_interactionTerm (plaq : P → Σ x : V, Λ.Path x x) (β : P
 hopping terms. -/
 theorem hermitianHamiltonian_eq_add {plaq : P → Σ x : V, Λ.Path x x} {β : P → ℂ} {g2 : ℝ}
     {m : V → ℝ} {t : E → ℂ} : hermitianHamiltonian D hD Λ plaq β g2 m t =
-      diagOp (orthoBasis V E) (diagEnergy g2 m) + interactionTerm D hD Λ plaq β t :=
-  (orthoBasis V E).ext fun x ↦ by
-    rw [hermitianHamiltonian_orthoBasis, LinearMap.add_apply (diagOp _ _), diagOp_basis]
+      diagOp (configBasis V E) (diagEnergy g2 m) + interactionTerm D hD Λ plaq β t :=
+  (configBasis V E).ext fun x ↦ by
+    rw [hermitianHamiltonian_configBasis, LinearMap.add_apply (diagOp _ _), diagOp_basis]
     rfl
 
-/-- **The energy is bounded below**, by `-(2 Σ_v |m_v| + 4 Σ_p |β_p| + 8 Σ_e |t_e|)`. -/
+/-- **The energy is bounded below**, by `-(2 Σ_v |m_v| + 4 Σ_p |β_p| + 4 Σ_e |t_e|)`. -/
 theorem isEnergyBound_neg {g2 : ℝ} (hg : 0 ≤ g2) (plaq : P → Σ x : V, Λ.Path x x) (β : P → ℂ)
     (m : V → ℝ) (t : E → ℂ) :
-    IsEnergyBound (orthoBasis V E) (hermitianHamiltonian D hD Λ plaq β g2 m t)
+    IsEnergyBound (configBasis V E) (hermitianHamiltonian D hD Λ plaq β g2 m t)
       (-(2 * ∑ v, |m v| + interactionBound β t)) := by
   intro y
   have hd : ∀ x, -(2 * ∑ v, |m v|) ≤ diagEnergy (E := E) g2 m x := fun x ↦ by
-    have h1 : -(2 * ∑ v, |m v|) ≤ ∑ v, m v * siteOccupation (x.1 v) := by
+    have h1 : -(2 * ∑ v, |m v|) ≤ ∑ v, m v * SU2Fermion.siteOccupation (x.1 v) := by
       rw [Finset.mul_sum, ← Finset.sum_neg_distrib]
       refine Finset.sum_le_sum fun v _ ↦ ?_
-      have h : ((siteOccupation (x.1 v) : ℕ) : ℝ) ≤ 2 := by
-        rcases x.1 v with _ | _ | _ <;> simp [siteOccupation]
-      have h' : (0 : ℝ) ≤ (siteOccupation (x.1 v) : ℕ) := Nat.cast_nonneg _
+      have h : ((SU2Fermion.siteOccupation (x.1 v) : ℕ) : ℝ) ≤ 2 := by
+        rcases x.1 v with _ | _ | _ <;> simp [SU2Fermion.siteOccupation]
+      have h' : (0 : ℝ) ≤ (SU2Fermion.siteOccupation (x.1 v) : ℕ) := Nat.cast_nonneg _
       nlinarith [neg_abs_le (m v), abs_nonneg (m v)]
     have h2 : 0 ≤ ∑ e, g2 / 2 * (((x.2 e).1 : ℝ) / 2 * (((x.2 e).1 : ℝ) / 2 + 1)) :=
       Finset.sum_nonneg fun e _ ↦ by positivity
-    rw [diagEnergy]
+    rw [diagEnergy_eq]
     linarith
-  have h1 := weightSum_mono (b := orthoBasis V E) hd y
-  have hone : weightSum (orthoBasis V E) (fun _ ↦ -(2 * ∑ v, |m v|)) y =
-      -(2 * ∑ v, |m v|) * (basisInner (orthoBasis V E) y y).re := by
-    rw [weightSum, re_basisInner_self, ← Finset.mul_sum]
-  have h2 : -(interactionBound β t * (basisInner (orthoBasis V E) y y).re) ≤
-      (basisInner (orthoBasis V E) y (interactionTerm D hD Λ plaq β t y)).re := by
+  have h1 := weightSum_mono (b := configBasis V E) hd y
+  have hone : weightSum (configBasis V E) (fun _ ↦ -(2 * ∑ v, |m v|)) y =
+      -(2 * ∑ v, |m v|) * (basisInner (configBasis V E) y y).re := by
+    rw [weightSum, re_basisInner_self_eq_sum, ← Finset.mul_sum]
+  have h2 : -(interactionBound β t * (basisInner (configBasis V E) y y).re) ≤
+      (basisInner (configBasis V E) y (interactionTerm D hD Λ plaq β t y)).re := by
     rw [← norm_sq_toL2, ← inner_toL2]
     refine (neg_le_neg ?_).trans (neg_le_of_abs_le (Complex.abs_re_le_norm _))
     refine (norm_inner_le_norm _ _).trans ?_
-    refine (mul_le_mul_of_nonneg_left (isBoundedBy_interactionTerm plaq β t y)
+    refine (mul_le_mul_of_nonneg_left (isL2Bounded_interactionTerm plaq β t y)
       (norm_nonneg _)).trans_eq ?_
     ring
   rw [hermitianHamiltonian_eq_add, LinearMap.add_apply, map_add, Complex.add_re,
@@ -304,10 +282,10 @@ theorem isEnergyBound_neg {g2 : ℝ} (hg : 0 ≤ g2) (plaq : P → Σ x : V, Λ.
 variable (V E) in
 /-- **The basis states below the cutoff**: `j_e < 2Λ₀` on every link. -/
 def spinBox (Λ₀ : ℕ) :
-    Set ((V → Unit ⊕ Fin 2 ⊕ Unit) × (E → Σ K : ℕ, Fin (K + 1) × Fin (K + 1))) :=
+    Set ((V → SiteLabel) × (E → LinkLabel)) :=
   {x | ∀ e, (x.2 e).1 < 4 * Λ₀}
 
-omit [DecidableEq V] [DecidableEq E] [LinearOrder V] [Fintype V] [Fintype E] in
+omit [DecidableEq E] [LinearOrder V] [Fintype V] [Fintype E] in
 /-- **The truncated theory is finite-dimensional**: finitely many basis states are below the
 cutoff. -/
 theorem finite_spinBox [Finite V] [Finite E] (Λ₀ : ℕ) : (spinBox V E Λ₀).Finite := by
@@ -324,27 +302,28 @@ cutoff. -/
 def boxEnergy (g2 : ℝ) (m : V → ℝ) (Λ₀ : ℕ) : ℝ :=
   Fintype.card E * (|g2| / 2 * (2 * Λ₀ * (2 * Λ₀ + 1))) + 2 * ∑ v, |m v|
 
-omit [DecidableEq V] [DecidableEq E] [LinearOrder V] in
+omit [DecidableEq E] [LinearOrder V] in
 theorem boxEnergy_nonneg (g2 : ℝ) (m : V → ℝ) (Λ₀ : ℕ) : 0 ≤ boxEnergy (E := E) g2 m Λ₀ := by
   rw [boxEnergy]
   positivity
 
-omit [DecidableEq V] [LinearOrder V] in
+omit [LinearOrder V] in
 /-- The mass term is bounded. -/
 theorem abs_massTerm_le (m : V → ℝ) (y : V → Unit ⊕ Fin 2 ⊕ Unit) :
-    |∑ v, m v * siteOccupation (y v)| ≤ 2 * ∑ v, |m v| := by
+    |∑ v, m v * SU2Fermion.siteOccupation (y v)| ≤ 2 * ∑ v, |m v| := by
   refine (Finset.abs_sum_le_sum_abs _ _).trans ?_
   rw [Finset.mul_sum]
   refine Finset.sum_le_sum fun v _ ↦ ?_
-  have h : ((siteOccupation (y v) : ℕ) : ℝ) ≤ 2 := by
-    rcases y v with _ | _ | _ <;> simp [siteOccupation]
-  rw [abs_mul, abs_of_nonneg (Nat.cast_nonneg _ : (0 : ℝ) ≤ (siteOccupation (y v) : ℝ)),
+  have h : ((SU2Fermion.siteOccupation (y v) : ℕ) : ℝ) ≤ 2 := by
+    rcases y v with _ | _ | _ <;> simp [SU2Fermion.siteOccupation]
+  rw [abs_mul, abs_of_nonneg (Nat.cast_nonneg _ : (0 : ℝ) ≤ (SU2Fermion.siteOccupation (y v) : ℝ)),
     mul_comm]
   exact mul_le_mul_of_nonneg_right h (abs_nonneg _)
 
-omit [DecidableEq V] [DecidableEq E] [LinearOrder V] in
+omit [DecidableEq E] [LinearOrder V] in
 theorem abs_diagEnergy_le (g2 : ℝ) (m : V → ℝ) {Λ₀ : ℕ} :
     ∀ x ∈ spinBox V E Λ₀, |diagEnergy g2 m x| ≤ boxEnergy (E := E) g2 m Λ₀ := fun x hx ↦ by
+  rw [diagEnergy_eq]
   refine (abs_add_le _ _).trans (add_le_add ?_ (abs_massTerm_le m _))
   refine (Finset.abs_sum_le_sum_abs _ _).trans
     ((Finset.sum_le_card_nsmul _ _ _ fun e _ ↦ ?_).trans_eq
@@ -363,13 +342,13 @@ most `√(96 |E|) exp(-2Λ₀ arsinh(√(g²/(4v)) Λ₀ / 8)) ‖ψ‖`. -/
 theorem norm_cut_compl_spinBox_le {plaq : P → Σ x : V, Λ.Path x x}
     (hp : ∀ p, (plaq p).2.links.card = (plaq p).2.length) {β : P → ℂ} {g2 : ℝ} (hg : 0 < g2)
     {m : V → ℝ} {t : E → ℂ} {E₀ ω : ℝ}
-    (hE : IsEnergyBound (orthoBasis V E) (hermitianHamiltonian D hD Λ plaq β g2 m t) E₀)
-    {W : Submodule ℂ ℓ²((V → Unit ⊕ Fin 2 ⊕ Unit) × (E → Σ K : ℕ, Fin (K + 1) × Fin (K + 1)), ℂ)}
-    (hW : IsWindow (actL2 (orthoBasis V E) (hermitianHamiltonian D hD Λ plaq β g2 m t)) W E₀ ω)
+    (hE : IsEnergyBound (configBasis V E) (hermitianHamiltonian D hD Λ plaq β g2 m t) E₀)
+    {W : Submodule ℂ ℓ²((V → SiteLabel) × (E → LinkLabel), ℂ)}
+    (hW : IsWindow (actL2 (configBasis V E) (hermitianHamiltonian D hD Λ plaq β g2 m t)) W E₀ ω)
     {v : ℝ} (hv : 0 < v)
     (hlv : ∀ l, 4 * (∑ p, (if l ∈ (plaq p).2.links then ‖β p‖ else 0) + ‖t l‖) ≤ v) {Λ₀ : ℕ}
     (hΛ₀ : 0 < Λ₀) (hω : ω ≤ g2 * Λ₀ ^ 2 / 16)
-    {ψ : ℓ²((V → Unit ⊕ Fin 2 ⊕ Unit) × (E → Σ K : ℕ, Fin (K + 1) × Fin (K + 1)), ℂ)}
+    {ψ : ℓ²((V → SiteLabel) × (E → LinkLabel), ℂ)}
     (hψ : ψ ∈ W) :
     ‖cut (spinBox V E Λ₀)ᶜ ψ‖ ≤ √(96 * Fintype.card E) *
       Real.exp (-(2 * Λ₀ * Real.arsinh (√(g2 / 4 / v) * Λ₀ / 8))) * ‖ψ‖ := by
@@ -382,7 +361,7 @@ theorem norm_cut_compl_spinBox_le {plaq : P → Σ x : V, Λ.Path x x}
     · rw [norm_cut_sq]
       exact tsum_spin_tail_le hp hg hE hW e hv (hlv e) hΛ₀ hω hψ
     · rw [Finset.card_univ, nsmul_eq_mul, mul_pow, mul_pow, Real.sq_sqrt (by positivity),
-        ← Real.exp_nat_mul]
+        ← Real.exp_natCast_mul]
       push_cast
       rw [show (2 : ℝ) * -(2 * Λ₀ * Real.arsinh (√(g2 / 4 / v) * Λ₀ / 8)) =
         -(4 * Λ₀ * Real.arsinh (√(g2 / 4 / v) * Λ₀ / 8)) by ring]
@@ -393,9 +372,9 @@ variable (D hD Λ) in
 fermions, truncated to the finitely many basis states with `j_e < 2Λ₀` on every link. -/
 def cutoffHamiltonian (plaq : P → Σ x : V, Λ.Path x x) (β : P → ℂ) (g2 : ℝ) (m : V → ℝ)
     (t : E → ℂ) (Λ₀ : ℕ) :
-    ℓ²((V → Unit ⊕ Fin 2 ⊕ Unit) × (E → Σ K : ℕ, Fin (K + 1) × Fin (K + 1)), ℂ) →L[ℂ]
-      ℓ²((V → Unit ⊕ Fin 2 ⊕ Unit) × (E → Σ K : ℕ, Fin (K + 1) × Fin (K + 1)), ℂ) :=
-  truncatedOp (diagEnergy g2 m) (extend (orthoBasis V E) (interactionTerm D hD Λ plaq β t))
+    ℓ²((V → SiteLabel) × (E → LinkLabel), ℂ) →L[ℂ]
+      ℓ²((V → SiteLabel) × (E → LinkLabel), ℂ) :=
+  truncatedOp (diagEnergy g2 m) (extendL2 (configBasis V E) (interactionTerm D hD Λ plaq β t))
     (spinBox V E Λ₀) (boxEnergy_nonneg (E := E) g2 m Λ₀) (abs_diagEnergy_le g2 m)
 
 /-- **The error of the representation cutoff in the dynamics.** Let `ψ_j` be orthonormal
@@ -405,31 +384,31 @@ bound of the energy and `ω ≤ g² Λ₀² / 16`; let `u(s) = Σ_j c_j e^{-i ε
 `v ≥ 4 (Σ_{p ∋ l} |β_p| + |t_l|)` for every link `l`. With `H_Λ` the Hamiltonian truncated to
 `j_e < 2Λ₀` on every link, for all times
 
-`‖u(s) - e^{-i s H_Λ} 1_Λ u(0)‖ ≤ (1 + (4 Σ_p |β_p| + 8 Σ_e |t_e|) |s|) ·
+`‖u(s) - e^{-i s H_Λ} 1_Λ u(0)‖ ≤ (1 + (4 Σ_p |β_p| + 4 Σ_e |t_e|) |s|) ·
   √(96 |E|) exp(-2Λ₀ arsinh(√(g²/(4v)) Λ₀ / 8)) ‖u(0)‖`. -/
 theorem norm_evolution_sub_cutoff_le {plaq : P → Σ x : V, Λ.Path x x}
     (hp : ∀ p, (plaq p).2.links.card = (plaq p).2.length) {β : P → ℂ} {g2 : ℝ} (hg : 0 < g2)
     {m : V → ℝ} {t : E → ℂ} {E₀ ω : ℝ}
-    (hE : IsEnergyBound (orthoBasis V E) (hermitianHamiltonian D hD Λ plaq β g2 m t) E₀)
+    (hE : IsEnergyBound (configBasis V E) (hermitianHamiltonian D hD Λ plaq β g2 m t) E₀)
     {v : ℝ} (hv : 0 < v)
     (hlv : ∀ l, 4 * (∑ p, (if l ∈ (plaq p).2.links then ‖β p‖ else 0) + ‖t l‖) ≤ v) {Λ₀ : ℕ}
     (hΛ₀ : 0 < Λ₀) (hω0 : 0 ≤ ω) (hω : ω ≤ g2 * Λ₀ ^ 2 / 16) {ι : Type*} [Fintype ι]
-    {ψ : ι → ℓ²((V → Unit ⊕ Fin 2 ⊕ Unit) × (E → Σ K : ℕ, Fin (K + 1) × Fin (K + 1)), ℂ)}
+    {ψ : ι → ℓ²((V → SiteLabel) × (E → LinkLabel), ℂ)}
     (ho : Orthonormal ℂ ψ) {ε : ι → ℝ}
-    (hε : ∀ i x, actL2 (orthoBasis V E) (hermitianHamiltonian D hD Λ plaq β g2 m t) (ψ i) x =
+    (hε : ∀ i x, actL2 (configBasis V E) (hermitianHamiltonian D hD Λ plaq β g2 m t) (ψ i) x =
       ε i * ψ i x) (h0 : ∀ i, E₀ ≤ ε i) (h1 : ∀ i, ε i ≤ E₀ + ω) (c : ι → ℂ) (s : ℝ) :
     ‖evolution ψ ε c s -
         NormedSpace.exp ((-s : ℂ) • (Complex.I • cutoffHamiltonian D hD Λ plaq β g2 m t Λ₀))
           (cut (spinBox V E Λ₀) (evolution ψ ε c 0))‖ ≤
       (1 + interactionBound β t * |s|) * (√(96 * Fintype.card E) *
         Real.exp (-(2 * Λ₀ * Real.arsinh (√(g2 / 4 / v) * Λ₀ / 8))) * ‖evolution ψ ε c 0‖) := by
-  have hb := isBoundedBy_interactionTerm (D := D) (hD := hD) plaq β t
+  have hb := isL2Bounded_interactionTerm (D := D) (hD := hD) plaq β t
   have hs := isAdjoint_interactionTerm (D := D) (hD := hD) plaq β t
   have hn := interactionBound_nonneg β t
-  have hW := isWindow_span_of_linear (A := actL2 (orthoBasis V E)
+  have hW := isWindow_span_of_linear (A := actL2 (configBasis V E)
     (hermitianHamiltonian D hD Λ plaq β g2 m t)) (fun c x ↦ actL2_sum _ _ c ψ x) ho hε h0 h1 hω0
-  refine norm_evolution_sub_truncatedOp_le (isSelfAdjoint_extend hn hb hs) (norm_extend_le hn hb)
-    (actL2_eq_of_isAdjoint hn hb hs hermitianHamiltonian_orthoBasis) _ _ ho hε (fun χ hχ ↦ ?_) c s
+  refine norm_evolution_sub_truncatedOp_le (isSelfAdjoint_extend hn hb hs) (norm_extendL2_le hn hb)
+    (actL2_eq_of_isAdjoint hn hb hs hermitianHamiltonian_configBasis) _ _ ho hε (fun χ hχ ↦ ?_) c s
   exact norm_cut_compl_spinBox_le hp hg hE hW hv hlv hΛ₀ hω hχ
 
 end Untruncated

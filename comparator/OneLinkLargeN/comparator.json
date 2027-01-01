@@ -1,0 +1,14 @@
+{
+  "challenge_module": "OneLinkLargeN.Challenge",
+  "solution_module": "OneLinkLargeN.Solution",
+  "theorem_names": [
+    "LGTComparator.OneLinkLargeN.summable_termP",
+    "LGTComparator.OneLinkLargeN.tendsto_coeff_log_H"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

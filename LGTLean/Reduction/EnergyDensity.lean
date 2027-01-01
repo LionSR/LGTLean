@@ -122,7 +122,8 @@ theorem tsum_unit {β : Type*} [AddCommMonoid β] [TopologicalSpace β] (z : Z) 
     (hg : ∀ x₀, (∀ x, 𝓡.label e x = z → 𝓡.reset e x ≠ x₀) → g x₀ = 0) :
     ∑' x₀, g x₀ = ∑' x : {x | 𝓡.label e x = z}, g (𝓡.reset e x) := by
   refine (Function.Injective.tsum_eq (g := fun x : {x | 𝓡.label e x = z} ↦ 𝓡.reset e x)
-    (fun x x' h ↦ Subtype.ext (𝓡.eq_of_reset_eq e x x' h (x.2.trans x'.2.symm))) ?_).symm
+    (fun x x' h ↦ Subtype.ext
+      (𝓡.eq_of_reset_eq e x x' h (x.property.trans x'.property.symm))) ?_).symm
   intro x₀ hx₀
   by_contra h
   exact hx₀ (hg x₀ fun x hx h1 ↦ h ⟨⟨x, hx⟩, h1⟩)
@@ -154,7 +155,7 @@ theorem sum_inner_unit [DecidableEq Z] (C : Finset Z) {u : ℓ²(X, ℂ)}
   rw [lp.inner_eq_tsum, 𝓡.tsum_unit e z _ fun x₀ h ↦ by
     rw [𝓡.unit_apply_eq_zero e z u h, inner_zero_left]]
   refine tsum_congr fun x ↦ ?_
-  rw [𝓡.unit_apply_reset e x.2, 𝓡.unit_apply_reset e x.2]
+  rw [𝓡.unit_apply_reset e x.property, 𝓡.unit_apply_reset e x.property]
 
 theorem sum_norm_sq_unit [DecidableEq Z] (C : Finset Z) {u : ℓ²(X, ℂ)}
     (hu : (Function.support u).Finite) (hC : ∀ x, u x ≠ 0 → 𝓡.label e x ∈ C) :
@@ -172,7 +173,7 @@ theorem sum_diag_unit [DecidableEq Z] (C : Finset Z) {u : ℓ²(X, ℂ)}
   refine sum_congr rfl fun z _ ↦ ?_
   rw [𝓡.tsum_unit e z _ fun x₀ h ↦ by simp [𝓡.unit_apply_eq_zero e z u h]]
   refine tsum_congr fun x ↦ ?_
-  rw [𝓡.unit_apply_reset e x.2]
+  rw [𝓡.unit_apply_reset e x.property]
 
 theorem support_unit_subset (z : Z) (u : ℓ²(X, ℂ)) :
     Function.support (𝓡.unit e z u) ⊆ 𝓡.reset e '' Function.support u := fun x₀ hx₀ ↦ by
@@ -207,21 +208,13 @@ theorem sum_cut_level {n : X → ℕ} {y : ℓ²(X, ℂ)} {N : ℕ} (hN : ∀ x,
       rw [cut_apply_of_notMem (B := {x | n x = i}) fun h ↦ hi (Eq.symm h), mul_zero])
       fun h ↦ absurd (mem_range.2 (hN x hx)) h, cut_apply_of_mem (B := {x' | n x' = n x}) rfl]
 
-theorem norm_sq_cut (B : Set X) (y : ℓ²(X, ℂ)) :
-    ‖cut B y‖ ^ 2 = ∑' x, B.indicator (fun x ↦ ‖y x‖ ^ 2) x := by
-  rw [← tsum_norm_sq]
-  refine tsum_congr fun x ↦ ?_
-  by_cases hx : x ∈ B
-  · rw [cut_apply_of_mem hx, Set.indicator_of_mem hx]
-  · rw [cut_apply_of_notMem hx, Set.indicator_of_notMem hx, norm_zero, zero_pow two_ne_zero]
-
 theorem sum_norm_sq_cut_level {n : X → ℕ} {y : ℓ²(X, ℂ)} (hy : (Function.support y).Finite) {N : ℕ}
     (hN : ∀ x, y x ≠ 0 → n x < N) (g : ℕ → ℝ) :
     ∑ i ∈ range N, g i * ‖cut {x | n x = i} y‖ ^ 2 = ∑' x, g (n x) * ‖y x‖ ^ 2 := by
   have h2 : ∀ i ∈ range N, Summable fun x ↦ g i * {x | n x = i}.indicator (fun x ↦ ‖y x‖ ^ 2) x :=
     fun i _ ↦ summable_of_hasFiniteSupport
       (hy.subset fun x hx h ↦ hx (by simp [Set.indicator_apply, h]))
-  rw [sum_congr rfl fun i _ ↦ by rw [norm_sq_cut, ← tsum_mul_left], ← Summable.tsum_finsetSum h2]
+  rw [sum_congr rfl fun i _ ↦ by rw [norm_cut_sq, ← tsum_mul_left], ← Summable.tsum_finsetSum h2]
   refine tsum_congr fun x ↦ ?_
   by_cases hx : y x = 0
   · simp [Set.indicator_apply, hx]

@@ -233,7 +233,7 @@ theorem norm_strangStep_add_const_pow_sub (f : X → ℝ) {B : ℓ²(X, ℂ) →
       ‖(strangStep f B τ ^ r) ψ - propagator f hB (r * τ) ψ‖ := by
   have hp : Complex.exp (-Complex.I * b * τ) ^ r =
       Complex.exp (((-(b * (r * τ)) : ℝ) : ℂ) * Complex.I) := by
-    rw [← Complex.exp_nat_mul]
+    rw [← Complex.exp_natCast_mul]
     congr 1
     push_cast
     ring
@@ -241,13 +241,6 @@ theorem norm_strangStep_add_const_pow_sub (f : X → ℝ) {B : ℓ²(X, ℂ) →
     norm_smul, Complex.norm_exp_ofReal_mul_I, one_mul]
 
 /-! ### Sums of weighted translations -/
-
-/-- The comparison of norms from a comparison at every configuration. -/
-theorem norm_le_of_apply_le {ψ φ : ℓ²(X, ℂ)} (h : ∀ x, ‖ψ x‖ ≤ ‖φ x‖) : ‖ψ‖ ≤ ‖φ‖ := by
-  refine (sq_le_sq₀ (norm_nonneg _) (norm_nonneg _)).1 ?_
-  rw [← tsum_norm_sq, ← tsum_norm_sq]
-  exact Summable.tsum_le_tsum (fun x ↦ pow_le_pow_left₀ (norm_nonneg _) (h x) 2)
-    (summable_norm_sq _) (summable_norm_sq _)
 
 /-- `|e^{i y} - 1 - i y| ≤ y² / 2`. -/
 theorem norm_exp_mul_I_sub_one_sub_le (y : ℝ) :
@@ -311,7 +304,7 @@ theorem IsShiftSum.norm_bracket_le (hB : IsShiftSum B b c σ) {u v D η : ℓ²(
   have hc : ‖((h ^ 2 / 2 : ℝ) : ℂ) • D‖ = h ^ 2 / 2 * ‖D‖ := by
     rw [norm_smul, Complex.norm_real, Real.norm_of_nonneg (by positivity)]
   rw [← hc]
-  refine norm_le_of_apply_le fun x ↦ ?_
+  refine ManyBody.norm_le_norm_of_apply_le fun x ↦ ?_
   have hR : ‖(((h ^ 2 / 2 : ℝ) : ℂ) • D) x‖ = h ^ 2 / 2 * ‖D x‖ := by
     rw [lp.coeFn_smul, Pi.smul_apply, norm_smul, Complex.norm_real,
       Real.norm_of_nonneg (by positivity)]
@@ -361,7 +354,7 @@ theorem IsShiftSum.norm_apply_phase_le (hB : IsShiftSum B b c σ) {u v D η : �
     rw [norm_smul, Complex.norm_real, Real.norm_of_nonneg (by positivity)]
   have key : ‖phase f (-h) (B (phase f h u)) - B u - (Complex.I * h) • η‖ ≤ h ^ 2 / 2 * ‖D‖ := by
     rw [← hc]
-    refine norm_le_of_apply_le fun x ↦ ?_
+    refine ManyBody.norm_le_norm_of_apply_le fun x ↦ ?_
     have hR : ‖(((h ^ 2 / 2 : ℝ) : ℂ) • D) x‖ = h ^ 2 / 2 * ‖D x‖ := by
       rw [lp.coeFn_smul, Pi.smul_apply, norm_smul, Complex.norm_real,
         Real.norm_of_nonneg (by positivity)]

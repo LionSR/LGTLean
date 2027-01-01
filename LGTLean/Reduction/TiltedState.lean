@@ -197,7 +197,7 @@ theorem tsum_exp_mul_le {ψ : ℓ²(X, ℂ)} {E E₀ : ℝ} (hE : ∀ x, 𝓗.ac
     set y := mulOp (fun x ↦ Real.exp (t * m M x)) _ (hbd M hM t ht) ψ with hy
     have hyx : ∀ x, ‖y x‖ ^ 2 = Real.exp (2 * t * m M x) * ‖ψ x‖ ^ 2 := fun x ↦ by
       rw [hy, mulOp_apply, norm_mul, mul_pow, Complex.norm_real, Real.norm_eq_abs, sq_abs,
-        ← Real.exp_nat_mul]
+        ← Real.exp_natCast_mul]
       congr 2
       push_cast
       ring
