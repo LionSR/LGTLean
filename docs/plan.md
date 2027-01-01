@@ -3460,6 +3460,13 @@ Stage 16, started:
   carrying the vector representation at its base point is `m`. The determinant tensor gives
   the polynomial and the diagonal rotations give the lower bound
   (`Realization/OrthogonalLoop.lean`, `LGT.RepFunctions.hasLoopVector_specialOrthogonal_iff`).
+- [x] In the pure theory with a continuous unitary matrix representation of a compact group
+  and positive electric couplings, remove the magnetic terms meeting a set of links.
+  The energy infimum on the algebraic state space stays the same on imposing both Gauss' law
+  and the constant state on those links. Removing the terms changes the infimum by at most
+  the sum of their bounds (`Models/YangMills/FreeLinks.lean` and `MagneticComparison.lean`).
+  On that space a multiplication operator depending only on the free links scales inner
+  products by the squared Haar norm of its multiplier (`Models/YangMills/LocalMultiplier.lean`).
 - [ ] the static potential of `SO(N)` with `N` odd
 - [x] **the gap and the vacuum with dynamical fermions at strong coupling, uniform in the volume, without truncation of the
   links**: for a compact group with a continuous unitary matrix representation of dimension `N` and link gap `c`, on every

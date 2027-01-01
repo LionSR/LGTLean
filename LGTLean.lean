@@ -2390,6 +2390,7 @@ import LGTLean.Models.YangMills.FluxTail
 import LGTLean.Models.YangMills.FluxWindow
 import LGTLean.Models.YangMills.ForestState
 import LGTLean.Models.YangMills.FourierThree
+import LGTLean.Models.YangMills.FreeLinks
 import LGTLean.Models.YangMills.FreeParity
 import LGTLean.Models.YangMills.FreeSublattice
 import LGTLean.Models.YangMills.FundamentalLabel
@@ -2475,6 +2476,7 @@ import LGTLean.Models.YangMills.LinkSectors
 import LGTLean.Models.YangMills.LinkSlice
 import LGTLean.Models.YangMills.LocalCoreLimit
 import LGTLean.Models.YangMills.LocalInteraction
+import LGTLean.Models.YangMills.LocalMultiplier
 import LGTLean.Models.YangMills.LoopCharacters
 import LGTLean.Models.YangMills.LoopCoefficients
 import LGTLean.Models.YangMills.LoopContractions
@@ -2485,6 +2487,7 @@ import LGTLean.Models.YangMills.LoopPairs
 import LGTLean.Models.YangMills.LoopPairsSU2
 import LGTLean.Models.YangMills.LoopPhases
 import LGTLean.Models.YangMills.LoopStates
+import LGTLean.Models.YangMills.MagneticComparison
 import LGTLean.Models.YangMills.MassCoefficientThree
 import LGTLean.Models.YangMills.MassGap
 import LGTLean.Models.YangMills.MassGapSpecialUnitary
