@@ -58,7 +58,8 @@ tasks:
       Both claims before Eq. (76) of arXiv:2407.19181v2 hold in every nonempty sector.
       One endpoint coordinate is injective on each positive eigenspace. See
       LGT.SU3Vertex.finrank_sector_inf_seventh_eigenspace_le_one and the sparse ground-state
-      algorithm in seventh_casimir_algorithms.md. Strict total positivity remains open.
+      algorithm in seventh_casimir_algorithms.md. LGT.SU3Vertex.exists_strictlyTotallyPos_creation
+      proves the stronger statement on all creation minors in ordered orthonormal cubic bases.
     why: Resolves the missing-label problem for the loop-string-hadron formulation of SU(3) lattice gauge theory.
     adds: A simplicity criterion for products of five-diagonal matrices and verified sparse state construction.
 
