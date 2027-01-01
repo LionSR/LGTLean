@@ -3477,6 +3477,7 @@ import LGTLean.Net.PolynomialFock
 import LGTLean.Net.PositiveEigenvector
 import LGTLean.Net.PositiveExpansion
 import LGTLean.Net.PositiveLower
+import LGTLean.Net.PositivityPreserving
 import LGTLean.Net.PottsCharges
 import LGTLean.Net.PottsClusters
 import LGTLean.Net.PottsCounting
