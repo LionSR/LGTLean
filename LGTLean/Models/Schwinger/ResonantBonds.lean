@@ -13,7 +13,8 @@ import Mathlib.LinearAlgebra.Matrix.Trace
 The lattice Schwinger model of arXiv:2409.08320v2 (`main_v3.tex`) on `N = 2 m` sites with background
 charges `q`, after the elimination of the gauge field, at `θ = π`, `m = 0` and total spin zero. Its
 diagonal part `H_ZZ + H_q` (`spin_ham_ZZ`, `spin_ham_charge_background`, `spin_ham_local_fields`)
-has degenerate levels. In the limit `J / w → ∞` only the projection `H^[1]` of the hopping term to these
+has degenerate levels. In the limit `J / w → ∞` only the projection `H^[1]` of the hopping term
+to these
 levels remains (lines 593-598); its eigenvalues are the sums over "active regions" of line 342. A
 bond is **resonant** if the exchange of its two opposite spins conserves the diagonal energy, which
 is the condition `resonant_hop_condition` of the source (`diagonalEnergy_exchange_iff`).
