@@ -1,0 +1,88 @@
+\documentclass{article}
+
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\input{command}
+
+\title{Gauging and the Gap: Twisted Hamiltonians and Flat Connections}
+\author{}
+\date{2027-01-01}
+
+\begin{document}
+\maketitle
+\gapnote{local-correction}{resolved}
+
+\section{Source}
+
+Williamson, Bultinck, Mari\"en, \c{S}ahino\u{g}lu, Haegeman and Verstraete,
+arXiv:1412.5604v3, file \texttt{SPT.tex}. A symmetric local Hamiltonian
+$H_{\mathsf m}=\sum_vh_v$ with lowest eigenvalue $0$ and gap $\Delta_{\mathsf m}$ is
+gauged to $H_{\mathrm{full}}=H_{\mathsf m}^{\mathscr G}
++\Delta_{\mathcal B}\sum_p(1-\mathcal B_p)+\Delta_P\sum_v(1-P_v)$
+(lines 377--385). If $H_{\mathsf m}$ has a unique ground state, the source states
+\begin{equation}
+  \Delta_{\mathrm{full}}\ge\min(\Delta_{\mathsf m},\Delta_{\mathcal B},\Delta_P)
+  \label{eq:bound}
+\end{equation}
+on simply connected surfaces, ``since $H^{\mathscr G}_{\mathsf m}\ge0$ for
+$H_{\mathsf m}\ge0$'' (line 431), and on every oriented surface (line 1585). The
+classes of flat connections on a surface of genus $n$ are said to be labelled by
+the conjugacy classes of $n$ pairs with $x_iy_i=y_ix_i$ and
+$y_ix_{i+1}=x_{i+1}y_i$ (lines 1427--1429).
+
+\section{Deviation}
+
+\paragraph{Surfaces with noncontractible loops.} Below $\Delta_{\mathcal B}$ and
+$\Delta_P$ the spectrum of $H_{\mathrm{full}}$ is that of the Hamiltonians
+$H_{\mathsf m}^{\phi}$ twisted by the flat connections $\phi$, on the states
+invariant under the gauge transformations that fix $\phi$. Their gaps are not
+bounded by $\Delta_{\mathsf m}$. On the torus with three vertices in a row and the
+group $\mathbb Z_2$ there is a sum of nonnegative terms with a unique ground state
+of energy $0$, annihilated by each term, and $\Delta_{\mathsf m}=6/5$, for which
+$H_{\mathrm{full}}$ has the eigenvalue $4/5$ whenever
+$\Delta_{\mathcal B},\Delta_P>4/5$. The bound holds with the minimum of the twisted
+gaps in place of $\Delta_{\mathsf m}$. This refutes the inequality. It does not
+refute the statement that a gapped family is gauged to a gapped family, which
+needs a uniform bound on the twisted gaps.
+
+In this cell structure three links join a vertex to itself. They are not in the
+regions of the terms here; they carry the label $1$ in the twisted state, so
+including them does not change the example. Numerically the bound also fails on a
+$3\times3$ torus (\texttt{docs/conjectures/gauging\_preserves\_gap.md}).
+
+\paragraph{Sign of the terms.} $H_{\mathsf m}\ge0$ does not imply
+$H_{\mathsf m}^{\mathscr G}\ge0$: flux can remove the frustration of
+$H_{\mathsf m}$ and lower its energy (computed for a triangle, not formalized). The
+formalization assumes $h_v\ge0$ for every $v$; then \eqref{eq:bound} holds when
+every flat connection is a gauge transform of the trivial one. The source assumes
+earlier that $\Delta_{\mathcal B}$ is sufficiently large (lines 389--391).
+
+\paragraph{Flat connections.} The condition on the labels is
+$\prod_i[x_i,y_i]=1$. For genus $2$ and $S_3$ there are $116$ classes, and the
+printed labels have $73$. The step that fails is on line 1431, ``the group elements
+along any loop must be the same'': a middle loop of the chain meets two others and
+consists of two segments, and flatness at a crossing is one relation among four
+segments. The torus and abelian groups are not affected. The count of the ground
+states for genus at least $2$ with these labels (line 1555 onwards) inherits the
+error.
+
+\paragraph{Scope.} Finite groups only. The gauged term is normalized so that it is
+the twisted term at flat labels; the source leaves the normalization open.
+
+\section{Formal status}
+
+\texttt{LGTLean/Reduction/GaugedGap.lean}:
+\texttt{LGT.GaugedGap.hasEigenvalue\_full\_iff} (the spectrum below the penalties),
+\texttt{LGT.GaugedGap.gap\_full} (the bound with the twisted gaps) and
+\texttt{LGT.GaugedGap.gap\_full\_of\_simplyConnected}.
+\texttt{LGTLean/Examples/GaugedGapTorus.lean}:
+\texttt{LGT.GaugedGapTorus.matter\_eigenvalue\_lt} and
+\texttt{LGT.GaugedGapTorus.exists\_eigenvalue\_lt\_bound}.
+\texttt{LGTLean/Examples/GenusTwoConnections.lean}:
+\texttt{LGT.GenusTwo.natCard\_flat\_classes},
+\texttt{LGT.GenusTwo.natCard\_printed\_classes} and
+\texttt{LGT.GenusTwo.isEmpty\_equiv\_printed}.
+
+\end{document}

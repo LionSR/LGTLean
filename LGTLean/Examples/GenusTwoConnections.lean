@@ -110,17 +110,20 @@ def gaugeAction (hP : ∀ (g : G) (φ : Fin 4 → G), P φ → P fun e ↦ g * �
 def Classes (hP : ∀ (g : G) (φ : Fin 4 → G), P φ → P fun e ↦ g * φ e * g⁻¹) : Type _ :=
   Quotient (@MulAction.orbitRel G {φ : Fin 4 → G // P φ} _ (gaugeAction hP))
 
+/-- The number of pairs of a group element and a connection with the property `P` fixed by it. -/
+def fixedPairs (P : (Fin 4 → G) → Prop) [Fintype G] [DecidableEq G] [DecidablePred P] : ℕ :=
+  ∑ g : G, (Finset.univ.filter fun x : G × G × G × G ↦
+    g * x.1 = x.1 * g ∧ g * x.2.1 = x.2.1 * g ∧ g * x.2.2.1 = x.2.2.1 * g ∧
+      g * x.2.2.2 = x.2.2.2 * g ∧ P ![x.1, x.2.1, x.2.2.1, x.2.2.2]).card
+
 /-- Burnside's count of the classes. -/
 theorem natCard_classes_mul [Fintype G] [DecidableEq G] [DecidablePred P]
     (hP : ∀ (g : G) (φ : Fin 4 → G), P φ → P fun e ↦ g * φ e * g⁻¹) :
-    Nat.card (Classes hP) * Fintype.card G =
-      ∑ g : G, (Finset.univ.filter fun x : G × G × G × G ↦
-        g * x.1 = x.1 * g ∧ g * x.2.1 = x.2.1 * g ∧ g * x.2.2.1 = x.2.2.1 * g ∧
-          g * x.2.2.2 = x.2.2.2 * g ∧ P ![x.1, x.2.1, x.2.2.1, x.2.2.2]).card := by
+    Nat.card (Classes hP) * Fintype.card G = fixedPairs P := by
   classical
   let := gaugeAction hP
   let : Fintype (Quotient (MulAction.orbitRel G {φ : Fin 4 → G // P φ})) := Fintype.ofFinite _
-  rw [Classes, Nat.card_eq_fintype_card,
+  rw [fixedPairs, Classes, Nat.card_eq_fintype_card,
     ← MulAction.sum_card_fixedBy_eq_card_orbits_mul_card_group]
   refine Finset.sum_congr rfl fun g _ ↦ ?_
   rw [← Fintype.card_subtype]
@@ -157,19 +160,25 @@ theorem printed_conj (g : G) (φ : Fin 4 → G) (h : Printed φ) :
       _ = _ := by group
   exact ⟨key _ _ h.1, key _ _ h.2.1, key _ _ h.2.2⟩
 
-set_option maxRecDepth 100000 in
-/-- **There are `116` classes of flat `S₃`-connections on the surface of genus two.** -/
-theorem natCard_flat_classes : Nat.card (Classes (flat_conj (G := S3))) = 116 := by
-  have h : Nat.card (Classes (flat_conj (G := S3))) * Fintype.card S3 = 116 * Fintype.card S3 :=
-    (natCard_classes_mul (flat_conj (G := S3))).trans (by decide +kernel)
-  exact Nat.eq_of_mul_eq_mul_right Fintype.card_pos h
+theorem card_S3 : Fintype.card S3 = 6 := by decide
 
 set_option maxRecDepth 100000 in
+theorem fixedPairs_flat : fixedPairs (Flat (G := S3)) = 696 := by decide +kernel
+
+set_option maxRecDepth 100000 in
+theorem fixedPairs_printed : fixedPairs (Printed (G := S3)) = 438 := by decide +kernel
+
+/-- **There are `116` classes of flat `S₃`-connections on the surface of genus two.** -/
+theorem natCard_flat_classes : Nat.card (Classes (flat_conj (G := S3))) = 116 := by
+  have h := natCard_classes_mul (flat_conj (G := S3))
+  rw [fixedPairs_flat, card_S3] at h
+  omega
+
 /-- **The printed labels have only `73` classes.** -/
 theorem natCard_printed_classes : Nat.card (Classes (printed_conj (G := S3))) = 73 := by
-  have h : Nat.card (Classes (printed_conj (G := S3))) * Fintype.card S3 = 73 * Fintype.card S3 :=
-    (natCard_classes_mul (printed_conj (G := S3))).trans (by decide +kernel)
-  exact Nat.eq_of_mul_eq_mul_right Fintype.card_pos h
+  have h := natCard_classes_mul (printed_conj (G := S3))
+  rw [fixedPairs_printed, card_S3] at h
+  omega
 
 /-- **The printed classification fails**: no bijection exists between the classes of flat
 `S₃`-connections on the surface of genus two and the printed labels up to conjugation. This

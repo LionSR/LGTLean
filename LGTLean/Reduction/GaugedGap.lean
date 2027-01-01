@@ -25,8 +25,8 @@ every term `h_i` conjugated by the gauge transformation that trivializes `φ` on
   the gap `Δ_m` of `H_m` can be taken for `Δ` (`LGT.GaugedGap.gap_full_of_simplyConnected`).
 
 The source states the bound with `Δ_m` on every oriented surface. This is false on the torus:
-`LGTLean/Examples/GaugedGapTorus.lean`. It also uses `H_m^𝒢 ≥ 0` for `H_m ≥ 0`; here nonnegativity is
-assumed of every term. See `docs/paper-gaps/wbmshv14_gauged_gap.tex`.
+`LGTLean/Examples/GaugedGapTorus.lean`. It also uses `H_m^𝒢 ≥ 0` for `H_m ≥ 0`; here nonnegativity
+is assumed of every term. See `docs/paper-gaps/wbmshv14_gauged_gap.tex`.
 
 The plaquettes are any finite family of closed paths in a finite lattice; no surface is needed. A
 region is a set of vertices connected by some of its links, on which the flatness is not assumed:
@@ -40,6 +40,7 @@ the unspecified normalization of the source, so that it is the twisted term wher
 flat; the measure and basis of the source would give a factor depending on the region.
 
 **Scope restriction (finite gauge group):** the source allows compact groups in the definitions.
+Recorded in `docs/paper-gaps/wbmshv14_gauged_gap.tex`.
 
 Source: arXiv:1412.5604v3, lines 377–385 (`H_full`), 387–431 (simply connected surfaces),
 1441–1446 (the twisted terms), 1505–1550 (the gauged Hamiltonian does not depend on the twist),
@@ -342,7 +343,8 @@ theorem gaugeOp_gaugedMatter (k : V → G) (Ψ : States E G M) :
   simp only [gaugeOp_apply, gaugedMatter_apply]
   rw [← twisted_gaugeAct, GroupElement.gaugeAct_gaugeAct, mul_inv_cancel, gaugeAct_one]
 
-omit [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E] [Fintype G] [DecidableEq G] [Fintype Pl] in
+omit [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E] [Fintype G] [DecidableEq G]
+  [Fintype Pl] in
 theorem holonomy_gaugeAct_eq_one_iff (p : Pl) (k : V → G) (φ : E → G) :
     (bd p).holonomy (GroupElement.gaugeAct (Λ := Λ) k φ) = 1 ↔ (bd p).holonomy φ = 1 := by
   rw [GroupElement.holonomy_gaugeAct, mul_inv_eq_one, mul_eq_left]
