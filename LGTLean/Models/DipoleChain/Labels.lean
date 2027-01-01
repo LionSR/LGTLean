@@ -23,6 +23,10 @@ the dipole moment of the last region. The other quantities of the list are funct
 dipole moment is `∑ j s_j` with the sites counted from one; another origin changes the moment of a
 region by a multiple of its charge, which the signs determine.
 
+That every fragment has one canonical configuration, fixed by the charges and the dipole moments of
+the regions, was argued before in arXiv:2108.10324v2 (`draft_fragmentation.tex`, lines 2670-2747),
+which also counts the fragments. The proof here is a different one.
+
 **Proof.** A move does not change the label, since it only acts on three successive sites
 (`Move.label_eq`). For the other direction, the field takes two values in each region. Collect the
 equal values of the field that are not separated by a value with which they do not commute into
@@ -180,8 +184,8 @@ theorem sameOrders_replicate {c d : ℤ} (hcd : |c - d| = 1) (n : ℕ) : ∀ k :
     refine (sameOrders_front hcd (List.replicate k c) n).trans ?_
     exact (sameOrders_refl [c]).append (sameOrders_replicate hcd n k)
 
-/-- The values of the field in the word `l`, with `n + 1` values and the last value `e`, have the same
-orders as the complete groups of the label `S` followed by two open groups, whose sizes `a` and `b`
+/-- The values of the field in the word `l`, with `n + 1` values and the last value `e`, have the
+same orders as the complete groups of the label `S` followed by two open groups, whose sizes `a` and `b`
 are determined by `S` and `n`. -/
 def OpenGroups (S : Label) (n : ℕ) (e : ℤ) (l : List ℤ) (a b : ℕ) : Prop :=
   ((groups S).sign = 1 ∨ (groups S).sign = -1) ∧ (groups S).total + a + b = n + 1 ∧

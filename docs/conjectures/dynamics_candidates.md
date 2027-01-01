@@ -1005,6 +1005,15 @@ The other sign is the mirror image, and the two end regions are treated in the s
 
 Search: for `L = 8, …, 12` and `14` the numbers of fragments, of values of the orders in (a), and of values of the labels of the source are equal (390049 for `L = 14`).
 
+*Earlier work on these two claims* (searched on 2027-01-01: arXiv listings by keyword, two web searches, the sources below).
+
+- **The classification was known.** arXiv:2108.10324v2, `draft_fragmentation.tex`, appendix "Canonical Configurations in the Spin-1 Dipole-Conserving Model" (from line 2670): every state is brought by moves to a
+  canonical configuration, which is fixed by the charge and the dipole moment of each "cluster", a region between defects (lines 2716–2747). "Each of these canonical configurations generates a different Krylov subspace" (line 2747).
+  This is an argument for the completeness, with steps such as "It is easy to see that this is always possible". It also gives the number of fragments, `2 P_{L+1} - 1` with the Pell numbers `P` (`eq:commutantdimdipole`), which
+  agrees with all the counts here for `L = 3, …, 15`. So `mem_fragment_iff_label` is a formal proof of a known result, by another route. The number of fragments is not in Lean.
+- **The size of the largest fragment**: no proof was found. arXiv:2308.16241v2, `main2.tex`, line 959, still calls the fragment without defects "numerically observed to be the largest Krylov subspace". Its size follows from
+  the map to bond spins in arXiv:1910.06341; the part for which no source was found is that no other fragment is larger. A short argument of this kind may still be known.
+
 **2. Strong fragmentation of the confined PXP chain** (arXiv:2103.09773v1, `main.tex`), the strict-confinement limit of a `U(1)` gauge theory in one dimension. The fourth-order
 Hamiltonian `eq:Heff4` moves an excitation by two sites, `010001 ↔ 000101`, on a ring without neighbouring excitations. Claim: the largest fragment is an exponentially small
 part of the largest symmetry sector (`eq:Strong HSF`). Evidence: a plot over `L`, "suggesting that both [Hamiltonians] exhibit strong HSF" (line 416), "indicating" (line 422).

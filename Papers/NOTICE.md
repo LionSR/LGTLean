@@ -374,6 +374,7 @@ their publishers. The top-level `LICENSE` does not apply to them.
 | [arXiv:1910.01137v2](https://arxiv.org/abs/1910.01137v2) | Localization from Hilbert space shattering: from theory to physical realizations | V. Khemani, M. Hermele, R. M. Nandkishore | `AmalgamatedShattering.tex` | non-exclusive-distrib 1.0 |
 | [arXiv:2103.09773v1](https://arxiv.org/abs/2103.09773v1) | Emergent symmetries and slow quantum dynamics in a Rydberg-atom chain with confinement | I-C. Chen, T. Iadecola | `main.tex` | non-exclusive-distrib 1.0 |
 | [arXiv:2304.02669v1](https://arxiv.org/abs/2304.02669v1) | Minimal Hubbard models of maximal Hilbert space fragmentation | Y. H. Kwan, P. H. Wilhelm, S. Biswas, S. A. Parameswaran | `draft_arxiv_2023_04_05.tex` | non-exclusive-distrib 1.0 |
+| [arXiv:2308.16241v2](https://arxiv.org/abs/2308.16241v2) | Filling constraints on translation invariant dipole conserving systems | F. J. Burnell, S. Moudgalya, A. Prem | `main2.tex` | CC BY 4.0 |
 | [arXiv:2405.08273v2](https://arxiv.org/abs/2405.08273v2) | From the Quantum Breakdown Model to the Lattice Gauge Theory | Y.-M. Hu, B. Lian | `revised_manuscript.tex` | non-exclusive-distrib 1.0 |
 | [arXiv:2604.12907v1](https://arxiv.org/abs/2604.12907v1) | Hilbert Space Fragmentation from Generalized Symmetries | T. Budde, M. Kristć Marinković, J. C. Pinto Barros | `main.tex` | CC BY 4.0 |
 | [arXiv:1211.6947v3](https://arxiv.org/abs/1211.6947v3) | On the decoupling of mirror fermions | Chen Chen, Joel Giedt, Erich Poppitz | `gw345_rev2.tex` | arXiv nonexclusive |
