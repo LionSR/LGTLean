@@ -36,8 +36,9 @@ In Lean the sector is the span of its naive kets inside the full Fock space.
   one linear system of order at most four at a specified level, and a verified Lean algorithm
   with worst-case optimal support scaling for the ground state.
 
-The stronger total positivity question below remains open. The numerical and
-low-dimensional approaches are retained for comparison.
+The [stronger assertion on all minors](#a-stronger-statement-that-implies-the-claim)
+is also proved in Lean. The arguments in low dimension and the numerical tests
+are retained for comparison.
 
 ## Proof of the first claim
 
@@ -92,10 +93,26 @@ The entries for `|j| = 3` are negative, so this argument does not extend to dime
 
 ## A stronger statement that implies the claim
 
-The cubic operator `X` below has a simple spectrum in every sector. **Conjecture.** *Let the eigenvectors of `X` in `V_{n-1}` and in `V_n` be ordered by the eigenvalue. With suitable signs of the eigenvectors, the `(n+1) × n` matrix `D̂` of `D` between them is strictly totally positive: all its minors are positive.*
+**Theorem.** In any nonzero sector and in the sector obtained by adding
+one to all six labels, choose orthonormal eigenvectors of the cubic
+operator in decreasing order of eigenvalue. With suitable phases the
+matrix `D̂` of determinant-pair creation between these bases is real and
+strictly totally positive. Thus every square minor, with rows and columns
+in their original order, is positive.
 
-It implies the second claim in every sector: with normalized eigenvectors `M` has the matrix `D̂ᵀD̂`, which is strictly totally positive by the formula of Cauchy and Binet, and such a matrix has simple positive eigenvalues by the theorem of Gantmacher and Krein. It would also give the number of sign changes of the eigenvectors in the
-basis of eigenvectors of `X`.
+The Lean theorem is
+[`LGT.SU3Vertex.exists_strictlyTotallyPos_creation`](../../LGTLean/Models/SU3Vertex/CubicOrthonormal.lean).
+The proof takes the phases for which all coefficients in the naive kets
+are positive. The dimensions are `n+1` and `n+2` in the indexing below.
+Lean applies `tripleCreate false` first, then `tripleCreate true`. The
+[two orders agree](../../LGTLean/Models/SU3Vertex/ChainExchange.lean)
+on the harmonic subspace containing every sector.
+
+On the smaller space `D†D` has matrix `D̂ᵀD̂`. By Cauchy–Binet this matrix too is strictly
+totally positive. Thus the usual oscillation theorem of Gantmacher and
+Krein gives simple positive eigenvalues and determines the numbers of
+sign changes in the corresponding eigenvectors. The Lean proof of
+simplicity above is independent of this last argument.
 
 **A matrix criterion.** Suppose a rectangular matrix has positive columns
 `z_j`. Write `X = diag(x)` with `x` strictly decreasing. Suppose that for some
@@ -136,8 +153,7 @@ the coefficients of each state on all the naive kets are
 The inverse change of coordinates has sign `(-1)^{i+j}`. The theorem
 [`IsChain.create_state`](../../LGTLean/Models/SU3Vertex/CubicCreation.lean)
 identifies the matrix of the two creators with `Excess.creation` for
-either choice of the excess species. This leaves the signs of its minors
-to be proved.
+either choice of the excess species.
 
 **The commuting pencil.** Translate the column coordinate so that the quadratic
 coefficients of `A` and `B` agree, and subtract the constant term of the
@@ -194,12 +210,30 @@ minimum among the off-diagonal entries, the equation would imply
 `dᵢⱼ(z) ≤ 6 z³ Σₖ (|Mᵢₖ| + |Mₖⱼ|)`. This is impossible near zero. The
 [continuation argument](../../LGTLean/Net/CommutingPencil/Continuation.lean)
 now applies, since at every positive `z` weak signs imply strict ones.
-The signs of `P,Q` remain open.
+**Continuation for the two factors.** Apply the column version of the
+same argument to `Pᵀ` and `Q`. At zero they are the identity and the sum
+of two inclusions. The rescaled equations have limiting coefficients
 
-*Evidence* (`numerics/seventh_casimir_total_positivity.py`): true in all 2033 sectors tested, with up to 13 kets and quanta up to about 70, by the criterion of Gasca and Peña, in floating point with 120 digits. In the sectors where all minors were computed, the matrix of the left eigenvectors of `X` in the naive basis, the inverse Gram matrix, and the Gram
+    2(i − j)²       for Pᵀ,        (i − j)(i − j − 1)       for Q.
+
+These are positive precisely at the initial zeros. For positive `z`, a
+zero in a nonnegative column would force the whole column to vanish by
+strict positivity of the companion off the diagonal. This is impossible.
+The first factor is invertible. Multiplying the second on the left by
+the longer eigenbasis gives the sum of inclusions applied to a positive
+matrix. Hence the [first](../../LGTLean/Models/SU3Vertex/CubicFirst.lean)
+and [second](../../LGTLean/Models/SU3Vertex/CubicSecond.lean) factors are
+positive entrywise, completing the [proof for all minors](../../LGTLean/Models/SU3Vertex/CubicTotalPositivity.lean).
+The proof allows nonnegative real excesses and baryon magnitude. For
+integer powers the Fock inner product makes the eigenvectors orthogonal.
+Normalising them multiplies rows and columns by positive factors.
+
+**Earlier computations.**
+
+The test in `numerics/seventh_casimir_total_positivity.py` succeeded in all 2033 sectors tested, with up to 13 kets and quanta up to about 70, by the criterion of Gasca and Peña, in floating point with 120 digits. In the sectors where all minors were computed, the matrix of the left eigenvectors of `X` in the naive basis, the inverse Gram matrix, and the Gram
 matrix after the signs `(-1)^{i+j}`, are strictly totally positive as well, after signs and, for the first, a reversal of the order.
 
-*What does not work so far.* The factorizations `D̂ = V⁻¹ D G'⁻¹ W⁻ᵀ N'` and `D̂ = N⁻¹ Vᵀ G D W`, with the Gram matrices `G, G'` and the matrices `V, W` of eigenvectors, have totally positive factors only up to signs that do not match, so Cauchy–Binet cannot be applied to them. The eigenvalues of `X` at the two levels do not interlace in general.
+*Two difficulties with direct approaches.* The factorizations `D̂ = V⁻¹ D G'⁻¹ W⁻ᵀ N'` and `D̂ = N⁻¹ Vᵀ G D W`, with the Gram matrices `G, G'` and the matrices `V, W` of eigenvectors, have totally positive factors only up to signs that do not match, so Cauchy–Binet cannot be applied to them. The eigenvalues of `X` at the two levels do not interlace in general.
 There is the exact relation `X D - D X = D (α - β k) - γ S`, with `k` the index of the ket, `S e_k = f_{k+1}` and constants `α`, `β`, `γ` of the sector, `β = 4 (2Σa + 2Σb + 6n + 3t + 3)` and `γ = 4 (t + 1)(Σa + Σb + 3n + t + 2)` for the smallest quanta `a, b`; its consequences for a degenerate eigenspace are
 tautological. The Krylov determinants of `C_T` for the obvious starting vectors contain large primes. This observation alone cannot exclude product formulas.
 

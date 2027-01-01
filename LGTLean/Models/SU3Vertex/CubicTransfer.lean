@@ -128,19 +128,27 @@ theorem second_order (ht : 0 ≤ t) :
     (s.spectrum_strictAnti n (show 0 ≤ t + 1 by linarith) hij)
     (mul_pos (by norm_num) (add_pos (s.scale_pos (n + 1) t ht) one_pos))) _
 
-/-- The outstanding inequalities involve single entries. -/
+theorem first_pos_of_entries (ht : 0 ≤ t)
+    (hY : ∀ i j, i ≠ j → 0 < s.partner n t i j)
+    (hP : ∀ i j, 0 < s.first n t i j) : (s.first n t).IsStrictlyTotallyPos := by
+  have hp := (s.first_modes n ht).strictlyTotallyPos (s.diagonal_pair n ht).transpose
+    (s.spectrum_strictAnti n ht) (fun i j h ↦ hY j i (Ne.symm h)) (fun i j ↦ hP j i)
+    (add_pos (s.ratioGap_pos n ht) one_pos) (s.first_order n ht)
+  simpa only [transpose_transpose] using hp.transpose
+
+theorem second_pos_of_entries (ht : 0 ≤ t)
+    (hY' : ∀ i j, i ≠ j → 0 < s.partner (n + 1) t i j)
+    (hQ : ∀ i j, 0 < s.second n t i j) : (s.second n t).IsStrictlyTotallyPos :=
+  (s.second_modes n ht).strictlyTotallyPos (s.diagonal_pair (n + 1) ht)
+    (s.spectrum_strictAnti (n + 1) ht) hY' hQ (s.scale_pos (n + 1) t ht) (s.second_order n ht)
+
+/-- The inequalities to be checked involve single entries. -/
 theorem creation_pos_of_entries (ht : 0 ≤ t)
     (hY : ∀ i j, i ≠ j → 0 < s.partner n t i j)
     (hY' : ∀ i j, i ≠ j → 0 < s.partner (n + 1) t i j)
     (hP : ∀ i j, 0 < s.first n t i j) (hQ : ∀ i j, 0 < s.second n t i j) :
     (s.creation n t).IsStrictlyTotallyPos := by
-  have hp := (s.first_modes n ht).strictlyTotallyPos (s.diagonal_pair n ht).transpose
-    (s.spectrum_strictAnti n ht) (fun i j h ↦ hY j i (Ne.symm h)) (fun i j ↦ hP j i)
-    (add_pos (s.ratioGap_pos n ht) one_pos) (s.first_order n ht)
-  have hq := (s.second_modes n ht).strictlyTotallyPos (s.diagonal_pair (n + 1) ht)
-    (s.spectrum_strictAnti (n + 1) ht) hY' hQ (s.scale_pos (n + 1) t ht)
-    (s.second_order n ht)
   rw [s.creation_factor n t ht]
-  simpa only [transpose_transpose] using hq.mul hp.transpose (by omega)
+  exact (s.second_pos_of_entries n ht hY' hQ).mul (s.first_pos_of_entries n ht hY hP) (by omega)
 
 end LGT.SU3Vertex.Excess

@@ -5050,8 +5050,10 @@ entrywise sign conditions on the companion and the two factors. In
 `CubicCuts.lean` the companion has no proper invariant coordinate subspace
 other than zero, so weak signs suffice for its off-diagonal entries.
 `CubicPartnerSigns.lean` proves strict off-diagonal positivity of the
-companion by continuation from infinite baryon magnitude. The signs of
-the two factors remain open.
+companion by continuation from infinite baryon magnitude. `CubicFirst.lean`
+and `CubicSecond.lean` give the signs of both factors. In `CubicOrthonormal.lean`,
+`exists_strictlyTotallyPos_creation` proves the stronger statement for every
+nonempty initial sector, with orthonormal eigenbases in decreasing order.
 `Net/PolynomialFock.lean` is to be moved to QICLean.
 
 Dimers on a cylinder (`Models/QuantumDimer/`, record in
