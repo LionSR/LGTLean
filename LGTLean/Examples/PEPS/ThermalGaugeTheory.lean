@@ -45,6 +45,38 @@ namespace LGT
 
 open FluxTail ThermalState
 
+namespace ThermalState
+
+variable {G : Type*} [AddCommGroup G] [DecidableEq G] {R : Finset G}
+
+/-- **The general form.** The Hamiltonians `𝓗 L` on the open hypercubic lattices have the energies `φ`
+of the fluxes and the plaquette terms with the coefficient `c` and the flux `u`; the thermal states are
+those of their matrices between the configurations with fluxes in `R`. -/
+theorem exists_isNetworkOperator_of_isFluxSystem (d : ℕ) [Fact ((0 : G) ∈ R)] {φ : G → ℝ} {c : ℝ}
+    (hc : 0 ≤ c) (u : G)
+    {𝓗 : ∀ L, HopData (HypercubicOpenLink L d → G) (HypercubicOpenSquare L d)}
+    (h𝓗 : ∀ L, IsFluxSystem (𝓗 L) φ c fun p e ↦ (hypercubicOpenSquare p).2.flow e • u) :
+    ∃ C : ℝ, 0 < C ∧ ∀ L : ℕ, 0 < L → ∀ q : (Fin d → Fin L) → G,
+      (∃ l : HypercubicOpenLink L d → R, HasStaticCharge (hypercubicOpen L d) q l) →
+      ∀ β : ℝ, 0 ≤ β → ∀ ε : ℝ, 0 < ε → ε ≤ 1 →
+      ∃ ρ : Matrix (HypercubicOpenLink L d → R) (HypercubicOpenLink L d → R) ℂ,
+        ρ.PosSemidef ∧ ρ.trace = 1 ∧
+        staticChargeProjection (hypercubicOpen L d) q R * ρ = ρ ∧
+        ρ * staticChargeProjection (hypercubicOpen L d) q R = ρ ∧
+        rectangularTraceNorm (ρ - projectedGibbsState
+          (staticChargeProjection (hypercubicOpen L d) q R)
+          (boxMatrix ⟨lift, lift_injective⟩ (𝓗 L).diag (hoppingPart (𝓗 L))) β) ≤ ε ∧
+        IsNetworkOperator (X := fun _ : HypercubicOpenLink L d ↦ R) (hypercubicOpen L d).src
+          (hypercubicOpen L d).dst (hypercubicOpen L d).src
+          ((C * (1 + β) * (L : ℝ) ^ d / ε) ^ (C * (1 + β))) ρ := by
+  obtain ⟨C, hC, h⟩ :=
+    exists_isNetworkOperator_registerInteraction_hypercubicOpen d ⟨0, Fact.out⟩ φ (R := R) hc u
+  refine ⟨C, hC, fun L hL q hq ↦ ?_⟩
+  rw [(h𝓗 L).boxMatrix_eq]
+  exact h L hL q hq
+
+end ThermalState
+
 namespace CompactQED
 
 /-- **The thermal states of truncated compact QED in `d` dimensions are gauge-invariant tensor
@@ -62,21 +94,17 @@ theorem exists_isNetworkOperator_thermalState (d M : ℕ) (g : ℝ) :
         ρ * staticChargeProjection (hypercubicOpen L d) q (Icc (-(M : ℤ)) M) = ρ ∧
         rectangularTraceNorm (ρ - projectedGibbsState
           (staticChargeProjection (hypercubicOpen L d) q (Icc (-(M : ℤ)) M))
-          (boxMatrix ⟨lift, lift_injective⟩ (hopData (hypercubicOpen L d) hypercubicOpenSquare g).diag
+          (boxMatrix ⟨lift, lift_injective⟩
+            (hopData (hypercubicOpen L d) hypercubicOpenSquare g).diag
             (hoppingPart (hopData (hypercubicOpen L d) hypercubicOpenSquare g))) β) ≤ ε ∧
         IsNetworkOperator (X := fun _ : HypercubicOpenLink L d ↦ Icc (-(M : ℤ)) M)
           (hypercubicOpen L d).src (hypercubicOpen L d).dst (hypercubicOpen L d).src
           ((C * (1 + β) * (L : ℝ) ^ d / ε) ^ (C * (1 + β))) ρ := by
-  have h0 : (0 : ℤ) ∈ Icc (-(M : ℤ)) M := mem_Icc.2 ⟨by omega, by omega⟩
-  have : Fact ((0 : ℤ) ∈ Icc (-(M : ℤ)) M) := ⟨h0⟩
-  obtain ⟨C, hC, h⟩ := exists_isNetworkOperator_registerInteraction_hypercubicOpen d ⟨0, h0⟩
-    (fun z : ℤ ↦ g ^ 2 / 2 * (z : ℝ) ^ 2) (c := (g ^ 2)⁻¹ / 2) (by positivity) (1 : ℤ)
-  refine ⟨C, hC, fun L hL q hq ↦ ?_⟩
-  rw [IsFluxSystem.boxMatrix_eq (isFluxSystem (Λ := hypercubicOpen L d)
-    (plaq := hypercubicOpenSquare) (g := g))]
-  have h1 := h L hL q hq
-  simp only [smul_eq_mul, mul_one] at h1
-  exact h1
+  have : Fact ((0 : ℤ) ∈ Icc (-(M : ℤ)) M) := ⟨mem_Icc.2 ⟨by omega, by omega⟩⟩
+  refine exists_isNetworkOperator_of_isFluxSystem d (by positivity) 1 fun L ↦ ?_
+  have h := isFluxSystem (Λ := hypercubicOpen L d) (plaq := hypercubicOpenSquare) (g := g)
+  exact ⟨h.diag, fun p l ↦ (h.perm p l).trans
+    (congrArg (l + ·) (funext fun _ ↦ (mul_one _).symm)), h.coeff⟩
 
 end CompactQED
 
@@ -104,21 +132,10 @@ theorem exists_isNetworkOperator_thermalState (d N : ℕ) [NeZero N] (g : ℝ) :
           (hypercubicOpen L d).src (hypercubicOpen L d).dst (hypercubicOpen L d).src
           ((C * (1 + β) * (L : ℝ) ^ d / ε) ^ (C * (1 + β))) ρ := by
   have : Fact ((0 : ZMod N) ∈ (univ : Finset (ZMod N))) := ⟨mem_univ 0⟩
-  obtain ⟨C, hC, h⟩ := exists_isNetworkOperator_registerInteraction_hypercubicOpen d
-    (R := (univ : Finset (ZMod N))) ⟨0, mem_univ 0⟩
-    (fun z : ZMod N ↦ coupling N g * (1 - cos (2 * π / N * z.val))) (c := (g ^ 2)⁻¹ / 2)
-    (by positivity) (1 : ZMod N)
-  refine ⟨C, hC, fun L hL q hq ↦ ?_⟩
-  have h2 : (fun (p : HypercubicOpenSquare L d) (e : HypercubicOpenLink L d) ↦
-      (hypercubicOpenSquare p).2.flow e • (1 : ZMod N)) = fun p ↦
-        reduce _ N (hypercubicOpenSquare p).2.flow := by
-    funext p e
-    exact zsmul_one _
-  have h1 := h L hL q hq
-  rw [h2] at h1
-  rw [IsFluxSystem.boxMatrix_eq (isFluxSystem (Λ := hypercubicOpen L d)
-    (plaq := hypercubicOpenSquare) (g := g) N)]
-  exact h1
+  refine exists_isNetworkOperator_of_isFluxSystem d (by positivity) 1 fun L ↦ ?_
+  have h := isFluxSystem (Λ := hypercubicOpen L d) (plaq := hypercubicOpenSquare) (g := g) N
+  exact ⟨h.diag, fun p l ↦ (h.perm p l).trans
+    (congrArg (l + ·) (funext fun _ ↦ (zsmul_one _).symm)), h.coeff⟩
 
 end ZNLimit
 

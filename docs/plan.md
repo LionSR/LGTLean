@@ -4082,6 +4082,10 @@ volume; the two are not unified:
   `Examples/PEPS/{ThermalGaugeTheory,ThermalQED}.lean`, `LGT.StaggeredQED.exists_isMatterNetworkOperator_thermalState`).
   `C` depends on the cutoff; without a cutoff the bond dimension is quasi-polynomial
   (`Examples/CompactGroupThermalNetwork.lean`)
+- [ ] one definition of an operator given by a network and of a thermal state with a constraint:
+  `TNLean.Network.IsNetworkOperator` is to be expressed by `ManyBody.HasOperatorNetwork`, and
+  `LGT.Thermal.constrainedGibbs` is the case of `projectedGibbsState` for a projection
+  that is diagonal in the basis
 - [x] the quasi-adiabatic flow for Hamiltonians `Σ_v D_v + s Σ_k h_k` with on-site terms `D_v` of any norm
   (`Reduction/QuasiAdiabatic/*.lean`): at strong coupling the ground state on a finite register of
   fluxes is, up to `3 |K| e^{-ℓ}`, the image of the state without flux under a circuit of local gates
