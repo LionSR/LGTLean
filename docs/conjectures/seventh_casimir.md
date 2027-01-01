@@ -166,7 +166,20 @@ give the pencil equations for the rows of `P` and the columns of `Q` with
 strictly increasing slopes. In particular `Excess.creation_pos_of_entries`
 proves that every minor of `QP` is positive if `P,Q` have positive entries
 and the two companion matrices `Y` at lengths `n+1,n+2` have positive
-off-diagonal entries. Proving these inequalities is the remaining step.
+off-diagonal entries.
+
+**Strictness for the companion.** In the naive basis one can subtract
+[a quadratic polynomial in `H`](../../LGTLean/Models/SU3Vertex/CubicBands.lean)
+from a positive multiple of `J` to obtain a matrix with alternating left
+null vector. After conjugation by alternating signs its column sums vanish,
+the first two off-diagonals on either side are negative, and all further
+ones vanish. The signs in the inverse eigenbasis then imply that no proper
+nonempty subset of the cubic modes is invariant under `Y`.
+[Consequently](../../LGTLean/Models/SU3Vertex/CubicCuts.lean), if all
+off-diagonal entries of `Y` are nonnegative then they are positive. Indeed,
+by the double commutator a zero entry rules out every two-step path
+between the same two indices. It remains to prove the weak signs for
+`Y` and the signs of `P,Q`.
 
 *Evidence* (`numerics/seventh_casimir_total_positivity.py`): true in all 2033 sectors tested, with up to 13 kets and quanta up to about 70, by the criterion of Gasca and Peña, in floating point with 120 digits. In the sectors where all minors were computed, the matrix of the left eigenvectors of `X` in the naive basis, the inverse Gram matrix, and the Gram
 matrix after the signs `(-1)^{i+j}`, are strictly totally positive as well, after signs and, for the first, a reversal of the order.

@@ -2018,9 +2018,11 @@ import LGTLean.Models.SU3Vertex.ContactInputs
 import LGTLean.Models.SU3Vertex.ContactMultipliers
 import LGTLean.Models.SU3Vertex.CorrectionValues
 import LGTLean.Models.SU3Vertex.CubicAction
+import LGTLean.Models.SU3Vertex.CubicBands
 import LGTLean.Models.SU3Vertex.CubicBasis
 import LGTLean.Models.SU3Vertex.CubicCentre
 import LGTLean.Models.SU3Vertex.CubicCreation
+import LGTLean.Models.SU3Vertex.CubicCuts
 import LGTLean.Models.SU3Vertex.CubicDiagonal
 import LGTLean.Models.SU3Vertex.CubicExcess
 import LGTLean.Models.SU3Vertex.CubicMixed
@@ -2808,6 +2810,7 @@ import LGTLean.Net.CommutingPencil.Cauchy
 import LGTLean.Net.CommutingPencil.CauchyBinet
 import LGTLean.Net.CommutingPencil.CubicPair
 import LGTLean.Net.CommutingPencil.DoubleBracket
+import LGTLean.Net.CommutingPencil.InvariantSets
 import LGTLean.Net.CommutingPencil.Order
 import LGTLean.Net.CommutingPencil.QuadraticModes
 import LGTLean.Net.CommutingPencil.Reciprocals
