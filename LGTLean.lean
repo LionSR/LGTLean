@@ -3611,6 +3611,7 @@ import LGTLean.Net.RegisterCorrelationCircuit
 import LGTLean.Net.RegisterInitialization
 import LGTLean.Net.RegisterMatrix
 import LGTLean.Net.RegisterStates
+import LGTLean.Net.RegisterTensor
 import LGTLean.Net.RejoinedDecay
 import LGTLean.Net.RelativeApproximation
 import LGTLean.Net.RelativeFlow
@@ -3798,6 +3799,7 @@ import LGTLean.Net.SpectralFlow.Localization
 import LGTLean.Net.SpectralFlow.LogScale
 import LGTLean.Net.SpectralFlow.MatrixElements
 import LGTLean.Net.SpectralFlow.MixedWeight
+import LGTLean.Net.SpectralFlow.Naturality
 import LGTLean.Net.SpectralFlow.OrbitPair
 import LGTLean.Net.SpectralFlow.Overlap
 import LGTLean.Net.SpectralFlow.PairBound
@@ -3811,6 +3813,7 @@ import LGTLean.Net.SpectralFlow.SectorOrbit
 import LGTLean.Net.SpectralFlow.Shells
 import LGTLean.Net.SpectralFlow.ShiftedCover
 import LGTLean.Net.SpectralFlow.SparseSymmetries
+import LGTLean.Net.SpectralFlow.Spectators
 import LGTLean.Net.SpectralFlow.Step
 import LGTLean.Net.SpectralFlow.TailTransport
 import LGTLean.Net.SpectralFlow.Terms
