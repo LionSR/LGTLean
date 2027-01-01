@@ -3424,6 +3424,12 @@ Stage 16, started:
   Rayleigh quotient, provided the magnetic terms avoid `S` and the insertion is nonzero.
   Here `C > 0` is the Casimir of the matrix representation (`Gauge/WilsonDegree.lean` and
   `Models/YangMills/WilsonEnergy.lean`, `LGT.YangMills.re_latticeInner_of_wilsonDegree_le`).
+- [x] For a continuous unitary representation of a compact group admitting a vector polynomial
+  of degree `r`, two nonempty based loops with disjoint links and no repeated link give a
+  nonzero polynomial with the charges of an open Wilson line, of degree at most `r` per link
+  (`Models/YangMills/LocalPair.lean`, `LGT.YangMills.hasPairPolynomial_of_hasLoopVector`).
+  At distinct vertices, contraction with the static charges gives a physical state
+  (`Models/YangMills/StaticQuarks.lean`, `LGT.YangMills.sum_insertMatter_mem_physical`).
 - [ ] the static potential of `SO(N)` with `N` odd
 - [x] **the gap and the vacuum with dynamical fermions at strong coupling, uniform in the volume, without truncation of the
   links**: for a compact group with a continuous unitary matrix representation of dimension `N` and link gap `c`, on every
