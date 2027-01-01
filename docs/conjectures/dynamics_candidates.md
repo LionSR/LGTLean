@@ -989,11 +989,13 @@ determined by the set of the `i` in `{1, …, L-1}` with `e_i` odd, which has a 
 Hamiltonian `eq:Heff4` moves an excitation by two sites, `010001 ↔ 000101`, on a ring without neighbouring excitations. Claim: the largest fragment is an exponentially small
 part of the largest symmetry sector (`eq:Strong HSF`). Evidence: a plot over `L`, "suggesting that both [Hamiltonians] exhibit strong HSF" (line 416), "indicating" (line 422).
 
-*Proof on paper.* A move keeps the excitation on its sublattice and does not pass another one. So the sequence of sublattices, read around the ring, is fixed up to a
+**Proved in Lean for the fourth-order Hamiltonian and even `L = 2m ≥ 4`**, `LGTLean/Models/ConfinedPXP/StrongFragmentation.lean`: every fragment has at most the part
+`14 m (m+1) (2/φ²)^m` of the sector `Z_π = 0` (`ncard_fragment_le_sector`), hence also of the largest sector (`ncard_fragment_le_maxSector`). The bound for `Z_π = 0` comes from two halves of
+the ring with opposite imbalance and the Cauchy-Schwarz inequality. *Proof for the largest sector on paper.* A move keeps the excitation on its sublattice and does not pass another one. So the sequence of sublattices, read around the ring, is fixed up to a
 rotation, at most `L` possibilities. Each pair of sites `{2y, 2y+1}` has at most one excitation, and the set of occupied pairs together with the sequence determines the state. So a
 fragment has at most `L 2^{L/2}` states. There are at least `φ^L` states in total and at most `L + 1` values of `Z_π`, so the largest sector has at least `φ^L / (L+1)`, and the ratio is at most
-`L (L+1) (√2/φ)^L`, with `√2/φ = 0.874`. The nested Hamiltonian `G^(4)` has fewer moves and one more conserved quantity with `O(L)` values, so the same holds with one more factor `O(L)`.
-The source takes the sector `Z_π = 0`, the largest one in its words; the bound above is for the largest sector, as in its definition.
+`L (L+1) (√2/φ)^L`, with `√2/φ = 0.874`. On paper only: the nested Hamiltonian `G^(4)` has fewer moves and one more conserved quantity with `O(L)` values, so the same holds with one more factor `O(L)`.
+The source takes the sector `Z_π = 0`, the largest one in its words.
 
 | `L` | 14 | 16 | 18 | 20 |
 |---|---|---|---|---|

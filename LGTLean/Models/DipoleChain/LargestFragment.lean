@@ -185,8 +185,8 @@ theorem conserved {s t : Fin L → SignType} (h : t ∈ fragment s) :
 
 /-- A list is determined by its two parts and the places of the elements of the first part. -/
 theorem list_eq_of_filter {α : Type*} (p : α → Bool) : ∀ l m : List α,
-    l.map p = m.map p → l.filter p = m.filter p → (l.filter fun a ↦ !p a) = m.filter (fun a ↦ !p a) →
-      l = m
+    l.map p = m.map p → l.filter p = m.filter p →
+      (l.filter fun a ↦ !p a) = m.filter (fun a ↦ !p a) → l = m
   | [], [], _, _, _ => rfl
   | [], _ :: _, h, _, _ => by simp at h
   | _ :: _, [], h, _, _ => by simp at h

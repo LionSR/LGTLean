@@ -1459,6 +1459,7 @@ import LGTLean.Models.ChiralSchwinger.InversePropagator
 import LGTLean.Models.CompactGroupFermion.Hypercubic
 import LGTLean.Models.CompactGroupFermion.LoopMethod
 import LGTLean.Models.CompactGroupFermion.Rotation
+import LGTLean.Models.ConfinedPXP.StrongFragmentation
 import LGTLean.Models.CubicDimer.Connected
 import LGTLean.Models.CubicDimer.Count
 import LGTLean.Models.CubicDimer.DecayRate
