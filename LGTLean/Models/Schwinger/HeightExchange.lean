@@ -284,15 +284,15 @@ theorem IsWalk.exch_injective {z' : Fin (k + 1) × Fin n → ℤ × ℤ} (h : Is
     (heq : HeightExchange.exch B s z = HeightExchange.exch B s z') : z = z' :=
   HeightExchange.injective h.abs_excess_sub_le h'.abs_excess_sub_le hB hB' heq
 
-/-- The sum of the squares of the two heights does not increase, for `s = 0` and `s = 1`. -/
-theorem sq_add_sq_exch_le (hs : s = 0 ∨ s = 1) (x : Fin (k + 1) × Fin n) :
+/-- The sum of the squares of the two heights does not increase, for `s ≥ 0`. -/
+theorem sq_add_sq_exch_le (hs : 0 ≤ s) (x : Fin (k + 1) × Fin n) :
     (exch B s z x).1 ^ 2 + (exch B s z x).2 ^ 2 ≤ (z x).1 ^ 2 + (z x).2 ^ 2 := by
   unfold exch
   by_cases hx : x ∈ cluster Edge B (excess s z)
   · have h1 := pos_of_mem_cluster hx
     rw [exchange_of_mem hx]
     simp only [excess] at h1 ⊢
-    rcases hs with rfl | rfl <;> nlinarith
+    nlinarith [mul_nonneg hs h1.le]
   · rw [exchange_of_notMem hx]
     exact (add_comm _ _).le
 

@@ -2157,6 +2157,7 @@ import LGTLean.Models.Schwinger.ChargeSectorOrdering
 import LGTLean.Models.Schwinger.ChargeSectors
 import LGTLean.Models.Schwinger.ChargeSectorsPositiveMass
 import LGTLean.Models.Schwinger.ChargeSectorsTenSites
+import LGTLean.Models.Schwinger.ChargeSectorsUnitSpacing
 import LGTLean.Models.Schwinger.ChargeTransport
 import LGTLean.Models.Schwinger.Cutoff
 import LGTLean.Models.Schwinger.Defs
@@ -2176,6 +2177,7 @@ import LGTLean.Models.Schwinger.GaugeFixed
 import LGTLean.Models.Schwinger.GaugeRemoval
 import LGTLean.Models.Schwinger.GaussLaw
 import LGTLean.Models.Schwinger.GaussSector
+import LGTLean.Models.Schwinger.HeightCut
 import LGTLean.Models.Schwinger.HeightExchange
 import LGTLean.Models.Schwinger.HeightGap
 import LGTLean.Models.Schwinger.HeightOrdering
@@ -2183,6 +2185,7 @@ import LGTLean.Models.Schwinger.HeightSystem
 import LGTLean.Models.Schwinger.HeightWindows
 import LGTLean.Models.Schwinger.LinearPotential
 import LGTLean.Models.Schwinger.LinkNoise
+import LGTLean.Models.Schwinger.LocalMap
 import LGTLean.Models.Schwinger.Source
 import LGTLean.Models.Schwinger.Species
 import LGTLean.Models.Schwinger.StrongCoupling

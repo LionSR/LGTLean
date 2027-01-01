@@ -378,12 +378,12 @@ theorem chainEnergy_comm (J w m : ℝ) (x y : ℤ) :
 /-! ### The three exchanges -/
 
 theorem Slice.sq_add_sq_le {M : ℕ} {b c : Fin (M + 1) → Prop} {s : ℤ}
-    {P Q P' Q' : Fin (M + 1) → ℤ} (h : Slice b s P Q P' Q' c) (hs : s = 0 ∨ s = 1)
+    {P Q P' Q' : Fin (M + 1) → ℤ} (h : Slice b s P Q P' Q' c) (hs : 0 ≤ s)
     (j : Fin (M + 1)) : P' j ^ 2 + Q' j ^ 2 ≤ P j ^ 2 + Q j ^ 2 := by
   by_cases hj : c j
   · have h1 := h.pos j hj
     rw [(h.on j hj).1, (h.on j hj).2]
-    rcases hs with rfl | rfl <;> nlinarith
+    nlinarith [mul_nonneg hs h1.le]
   · rw [(h.off j hj).1, (h.off j hj).2, add_comm]
 
 theorem weight_mul_le {a b c d u : ℤ} (hu : 0 ≤ u) (h : a + b ≤ c + d) :
@@ -433,7 +433,7 @@ theorem two_mul_chainEnergy_le {q : ℤ} (h1 : -(k : ℤ) ≤ q) (h2 : q ≤ k) 
         split_ifs at h3 h4 ⊢ <;> omega
     refine ⟨fun j hj ↦ (hend j hj).1, fun j hj ↦ (hend j hj).2, ?_⟩
     rw [add_zero, ← sum_add_distrib, ← sum_add_distrib]
-    exact sum_le_sum fun j _ ↦ weight_mul_le (weight_nonneg j) (hs.sq_add_sq_le (.inr rfl) j)
+    exact sum_le_sum fun j _ ↦ weight_mul_le (weight_nonneg j) (hs.sq_add_sq_le zero_le_one j)
 
 include hJ hw in
 /-- `e(1, 1) + e(0, 0) ≤ 2 e(0, 1)`. -/
@@ -471,7 +471,7 @@ theorem chainEnergy_add_le :
         omega
     refine ⟨fun j hj ↦ (hend j hj).1, fun j hj ↦ (hend j hj).2, ?_⟩
     rw [add_zero, ← sum_add_distrib, ← sum_add_distrib]
-    exact sum_le_sum fun j _ ↦ weight_mul_le (weight_nonneg j) (hs.sq_add_sq_le (.inl rfl) j)
+    exact sum_le_sum fun j _ ↦ weight_mul_le (weight_nonneg j) (hs.sq_add_sq_le le_rfl j)
 
 include hJ hw in
 /-- `e(0, 0) + J ≤ e(1, 1)`. -/
@@ -560,7 +560,7 @@ theorem chainEnergy_zero_add_le :
               simp only [weight, windowWeight, weight', windowWeight', Fin.ext_iff] at h1 h2 ⊢
               split_ifs <;> omega
             rw [← e1]
-            exact weight_mul_le (weight_nonneg j) (hs.sq_add_sq_le (.inr rfl) j)
+            exact weight_mul_le (weight_nonneg j) (hs.sq_add_sq_le zero_le_one j)
       have h2 := sum_le_sum fun j (_ : j ∈ (univ : Finset (Fin (2 * k + 3 + 1)))) ↦ h1 j
       simp only [sum_add_distrib, sum_ite_eq', mem_univ, ite_true] at h2
       linarith

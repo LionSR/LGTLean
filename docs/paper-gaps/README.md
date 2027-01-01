@@ -814,7 +814,8 @@ Notes:
   stated; the formalized statements are the correct bounds.
 - `schwinger_charge_sectors.tex` (scope restriction, open): arXiv:2409.13510 conjectures that the
   lowest energies of the charge sectors of the lattice Schwinger model increase with `|q|`, for every
-  mass. False for some `m < 0`. Proved for even `N` and `3 m g² a³ > 1`; open for small `m > 0`.
+  mass. False for some `m < 0`. Proved for even `N` if `3 m g² a³ > 1`, and
+  if `a = 1/g` and `m ≥ 0`; open for small `m > 0` at other spacings.
 - `mnhyb26_gauss_code_dimensions.tex` (clarification, resolved): the length
   bound of the classical Gauss's law code of arXiv:2608.00165 in `D ≥ 2`
   dimensions, left unwritten at line 340: `8 n_out ≥ ((2D+3)d + d mod 2) N`,
