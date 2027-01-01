@@ -3157,6 +3157,9 @@ Stage 16, started:
   Reversing any one plaquette then costs at most `6000b/L²`. Thus `344/625 ≤ l ≤ 4/5`,
   with linear confinement for `4|β|/5 < a`. See `LGT.Z2.frustrationCost_mul_sq_le`
   and `LGT.Z2.exists_topologicalOrder_iff_infrared` (`Examples/Z2Square/InfraredUpperBound.lean`).
+- [x] On the full space of toric-code states the four-level criterion with star and winding labels
+  has the same critical ratio for `J > -J_*`, including `J = 0`. See the [charge bound](conjectures/toric_code_critical_point.md#1-setting-and-claim)
+  and `LGT.Z2.exists_toricCodeOrder_iff` (`Examples/Z2Square/{ToricChargeEnergy,ToricCriticalPoint}.lean`).
 - [x] local indistinguishability of the four lowest states for all `a < l |β|`, for products of `X_e` and `W_p` with at
   most `n` factors: `LGT.Z2.exists_localIndistinguishability` (`Examples/Z2Square/LocalIndistinguishability.lean`,
   `Examples/{IsingLocalStates,BoxDecay}.lean`, `Net/BoundaryInfluence.lean`); open: a constant that is uniform for all
