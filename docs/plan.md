@@ -3378,6 +3378,13 @@ Stage 16, started:
   the `O(1/L)` low neutral excitation (`LGT.GroupElement.exists_lowExcitation_large_group`), and `Θ(1/L³)` thermal twist
   rounding (`LGT.AbelianPotts.exists_critical_crossover`). Next: one ground state with
   a gap for a small second field on the confined side; odd torus sides and non-abelian critical level counts
+- [x] For every finite group on the square torus with `L ≥ 2`, `a > 0`, `b ≥ 0` and `h = 0`, the excess
+  energy per charged vertex is at least `ρ + J`, where `ρ = a/8 · (a/(a + 2|G|b))³`. If `J > -ρ`, the
+  eigenvectors less than `ρ + J` above the physical ground level satisfy the Gauss law. The interval
+  doubles for centre-valued gauges
+  (`LGT.GroupElement.IsGroundState.chargeForm_le` and `center_fixed_of_lt_two_chargeRate` in
+  `Examples/GroupChargeEnergy.lean`, using `Net/LinkComparison.lean`, `Realization/VertexComparison.lean`
+  and `Models/PureGauge/ChargeComparison.lean`).
 - [x] **with a second field and charges, for every finite group of large order**: three regimes,
   `LGT.GroupElement.exists_groundEnergy_two_fields` (`Examples/LargeGroupTwoFields.lean`), one corner of the energy
   between confinement and the Higgs regime, `LGT.GroupElement.exists_confinement_higgs`

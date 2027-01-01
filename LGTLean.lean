@@ -397,6 +397,7 @@ import LGTLean.Examples.GlueballWindowLimit
 import LGTLean.Examples.GlueballWindowLimitThree
 import LGTLean.Examples.GlueballWindows
 import LGTLean.Examples.GraphFermionNetwork
+import LGTLean.Examples.GroupChargeEnergy
 import LGTLean.Examples.GroupChargeGap
 import LGTLean.Examples.GroupPlane.Potential
 import LGTLean.Examples.GroupPlane.TorusStates
@@ -1694,6 +1695,7 @@ import LGTLean.Models.PureFlux.ZNClock
 import LGTLean.Models.PureFlux.ZNLimit
 import LGTLean.Models.PureFlux.ZNLimitConfinement
 import LGTLean.Models.PureGauge.AbelianDuality
+import LGTLean.Models.PureGauge.ChargeComparison
 import LGTLean.Models.PureGauge.ConfigurationCausality
 import LGTLean.Models.PureGauge.ConfigurationMatrices
 import LGTLean.Models.PureGauge.ConfigurationSupport
@@ -3255,6 +3257,7 @@ import LGTLean.Net.LightConeSteps
 import LGTLean.Net.LimitGroundState
 import LGTLean.Net.LineInsertion
 import LGTLean.Net.LinePercolation
+import LGTLean.Net.LinkComparison
 import LGTLean.Net.LinkHarnack
 import LGTLean.Net.LinkHistories
 import LGTLean.Net.LinkHistorySum
@@ -4333,6 +4336,7 @@ import LGTLean.Realization.UnitaryGap
 import LGTLean.Realization.UnitaryLink
 import LGTLean.Realization.UnitaryLinkHaar
 import LGTLean.Realization.VectorIntegral
+import LGTLean.Realization.VertexComparison
 import LGTLean.Realization.WeightGap
 import LGTLean.Realization.WilsonLoopAlgebra
 import LGTLean.Reduction.AddedTerms
