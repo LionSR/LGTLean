@@ -125,17 +125,17 @@ theorem sum_spinCharacter (μ : ZMod L × ZMod L → ℤˣ) :
 /-- **The transform to the basis of the couplings.** -/
 def dualFourier : DualSpace (ZMod L × ZMod L) →ₗ[ℂ] (((Fin 2 → ZMod L) → ℤ₂) → ℂ) :=
   LinearMap.pi fun U ↦ ∑ μ, ((spinCharacter U μ : ℤ) : ℂ) •
-    (Finsupp.lapply μ ∘ₗ (dualBasis (ZMod L × ZMod L)).repr.toLinearMap)
+    (FunLike.evalLinearMap ℂ (_ →₀ ℂ) μ ∘ₗ (dualBasis (ZMod L × ZMod L)).repr.toLinearMap)
 
 theorem dualFourier_apply (x : DualSpace (ZMod L × ZMod L)) (U : (Fin 2 → ZMod L) → ℤ₂) :
     dualFourier x U = ∑ μ, ((spinCharacter U μ : ℤ) : ℂ) * (dualBasis _).repr x μ := by
-  simp [dualFourier]
+  simp [dualFourier, FunLike.evalLinearMap_apply]
 
 theorem dualFourier_injective : Function.Injective (dualFourier (L := L)) := by
   rw [← LinearMap.ker_eq_bot, LinearMap.ker_eq_bot']
   intro x hx
   refine (dualBasis _).ext_elem fun μ ↦ ?_
-  rw [map_zero, Finsupp.zero_apply]
+  rw [map_zero, _root_.zero_apply]
   have h1 : ∑ U, ((spinCharacter U μ : ℤ) : ℂ) * dualFourier x U =
       2 ^ Fintype.card (ZMod L × ZMod L) * (dualBasis _).repr x μ := by
     simp only [dualFourier_apply, mul_sum]

@@ -121,7 +121,6 @@ theorem isVertexOperator_chainGauge (hU : ∀ g, (D g)ᴴ * D g = 1) (v : Fin (L
     fun w hw y y' ↦ by
       rw [Pi.mulSingle_eq_of_ne hw, map_one, FermionFock.secondQ_one, one_apply_eq_self,
         SU2Fermion.siteBasis.repr_self, Finsupp.single_apply]
-      simp only [eq_comm]
   have hlink : ∀ l : Fin L, l.castSucc ≠ v → l.succ ≠ v → ∀ z z' : SpinLabel Λ₀,
       linkBasis.repr (((normCoupling D hD).gaugeLink.leftRight
         ((Pi.mulSingle v g : Fin (L + 1) → G) l.castSucc,

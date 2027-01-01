@@ -246,13 +246,15 @@ variable {L : ℕ}
 /-- The path along the row at height `y` that starts at `x` and follows `n` horizontal links. -/
 def rowWalk (y : ZMod L) : (n : ℕ) → (x : ZMod L) → (squareTorus L).Path (x, y) ((· + 1)^[n] x, y)
   | 0, x => .nil (x, y)
-  | n + 1, x => .forward ((x, y), false) (rowWalk y n (x + 1))
+  | n + 1, x => (Lattice.Path.forward ((x, y), false) (rowWalk y n (x + 1))).cast rfl
+      (congrArg (fun z ↦ (z, y)) (Function.iterate_succ_apply (· + 1) n x).symm)
 
 /-- The path along the column `x` that starts at height `y` and follows `n` vertical links. -/
 def columnWalk (x : ZMod L) : (n : ℕ) → (y : ZMod L) →
     (squareTorus L).Path (x, y) (x, (· + 1)^[n] y)
   | 0, y => .nil (x, y)
-  | n + 1, y => .forward ((x, y), true) (columnWalk x n (y + 1))
+  | n + 1, y => (Lattice.Path.forward ((x, y), true) (columnWalk x n (y + 1))).cast rfl
+      (congrArg (fun z ↦ (x, z)) (Function.iterate_succ_apply (· + 1) n y).symm)
 
 /-- The holonomy of a horizontal walk is the product over its links. -/
 theorem holonomy_rowWalk {A : Type*} [CommGroup A]
@@ -260,7 +262,7 @@ theorem holonomy_rowWalk {A : Type*} [CommGroup A]
     ∀ (n : ℕ) (x : ZMod L), (rowWalk y n x).holonomy g = ∏ i ∈ range n, g ((x + i, y), false)
   | 0, x => by simp [rowWalk, Lattice.Path.holonomy]
   | n + 1, x => by
-    change g _ * (rowWalk _ n _).holonomy g = _
+    rw [rowWalk, Lattice.Path.holonomy_cast, Lattice.Path.holonomy]
     rw [holonomy_rowWalk g y n (x + 1), prod_range_succ', mul_comm]
     simp only [Nat.cast_add, Nat.cast_one, Nat.cast_zero, add_zero, add_assoc,
       add_comm (1 : ZMod L)]
@@ -271,7 +273,7 @@ theorem holonomy_columnWalk {A : Type*} [CommGroup A]
     ∀ (n : ℕ) (y : ZMod L), (columnWalk x n y).holonomy g = ∏ i ∈ range n, g ((x, y + i), true)
   | 0, y => by simp [columnWalk, Lattice.Path.holonomy]
   | n + 1, y => by
-    change g _ * (columnWalk _ n _).holonomy g = _
+    rw [columnWalk, Lattice.Path.holonomy_cast, Lattice.Path.holonomy]
     rw [holonomy_columnWalk g x n (y + 1), prod_range_succ', mul_comm]
     simp only [Nat.cast_add, Nat.cast_one, Nat.cast_zero, add_zero, add_assoc,
       add_comm (1 : ZMod L)]

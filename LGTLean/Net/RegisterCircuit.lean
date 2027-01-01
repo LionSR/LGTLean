@@ -76,7 +76,7 @@ include hH
 theorem norm_familyTrotter_le (t : ℝ) (N : ℕ) : ‖familyTrotter H t N‖ ≤ 1 := by
   have h1 : ∀ l : List (Matrix A A ℂ), (∀ B ∈ l, ‖B‖ ≤ 1) → ‖l.prod‖ ≤ 1 := fun l hl ↦ by
     induction l with
-    | nil => exact Matrix.l2_opNorm_one_le
+    | nil => exact (IsStarProjection.one _).norm_le
     | cons B l ih =>
       rw [List.prod_cons]
       have h1 := hl B List.mem_cons_self

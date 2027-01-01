@@ -219,9 +219,9 @@ theorem tsum_abs_tail_le_of_hasCharge (h0 : ∀ k, 0 ≤ β k) (hβ : ∀ k, IsL
     set y' : M := ∑ x ∈ S, y x • b x with hy'
     have hyy : toL2 b y' = y := by
       refine lp.ext <| funext fun x ↦ ?_
-      rw [toL2_apply, hy', map_sum, Finsupp.finsetSum_apply]
-      simp only [map_smul, b.repr_self, Finsupp.smul_apply, Finsupp.single_apply, smul_eq_mul,
-        mul_ite, mul_one, mul_zero, Finset.sum_ite_eq']
+      rw [toL2_apply, hy', map_sum, _root_.sum_apply]
+      simp only [map_smul, b.repr_self, _root_.smul_apply, Finsupp.single_apply, smul_eq_mul,
+        mul_ite, mul_one, mul_zero, Finset.sum_ite_eq]
       split_ifs with hx
       · rfl
       · exact (hyS x hx).symm

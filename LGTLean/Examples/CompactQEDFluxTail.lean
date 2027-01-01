@@ -80,7 +80,7 @@ theorem raise_apply {X : Type*} [AddCommGroup X] (w : X) (y : X →₀ ℂ) (l :
   | add y z hy hz => simp [hy, hz]
   | single x a =>
     rw [raise_single, Finsupp.single_apply, Finsupp.single_apply]
-    simp only [eq_sub_iff_add_eq]
+    simp only [sub_eq_iff_eq_add]
 
 theorem lower_apply {X : Type*} [AddCommGroup X] (w : X) (y : X →₀ ℂ) (l : X) :
     lower w y l = y (l + w) := by

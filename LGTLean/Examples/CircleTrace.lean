@@ -200,18 +200,18 @@ theorem card_le_circleSum {w K : ℝ} (hw : 0 ≤ w) (hK : 0 ≤ K) :
   have ht0 : ∀ e, 0 ≤ dirCoupling (sides l N) (spaceTime (Real.tanh K) w) e := by
     rintro ⟨v, - | i⟩
     exacts [hw, tanh_nonneg hK]
-  have h1 : circleSum l N w K = Fintype.card (Box (sides l N) → ℤˣ) * chainSum
-      (fun e ↦ symmDiff {bsrc _ e} {bdst _ e})
-        (dirCoupling (sides l N) (spaceTime (Real.tanh K) w)) 0 :=
-    sum_coupledWeight_eq_chainSum _ _
-  rw [h1]
+  rw [circleSum, Ising.weight, sum_coupledWeight_eq_chainSum, chainSum]
   refine le_mul_of_one_le_right (Nat.cast_nonneg _) ?_
-  refine le_trans (le_of_eq ?_) (single_le_sum (f := fun f ↦ ∏ e, chainWeight
-    (dirCoupling (sides l N) (spaceTime (Real.tanh K) w) e) (f e))
-      (fun f _ ↦ prod_nonneg fun e _ ↦ chainWeight_nonneg (ht0 e) _)
-        (mem_filter.2 ⟨mem_univ (0 : Box (sides l N) × Option (Fin 2) → ZMod 2), ?_⟩))
-  · simp [chainWeight]
-  · simp [chainBoundary]
+  let t := dirCoupling (sides l N) (spaceTime (Real.tanh K) w)
+  let S := fun e ↦ symmDiff ({bsrc (sides l N) e} : Finset _) {bdst (sides l N) e}
+  have h0 : (0 : Box (sides l N) × Option (Fin 2) → ZMod 2) ∈
+      univ.filter (fun f ↦ chainBoundary S f = 0) := by
+    refine mem_filter.2 ⟨mem_univ _, ?_⟩
+    simp [chainBoundary]
+  have h := Finset.single_le_sum (f := fun f : Box (sides l N) × Option (Fin 2) → ZMod 2 ↦
+    ∏ e, chainWeight (t e) (f e)) (fun f _ ↦ prod_nonneg fun e _ ↦
+      chainWeight_nonneg (ht0 e) _) h0
+  simpa only [Pi.zero_apply, chainWeight, ite_true, prod_const_one] using h
 
 /-! ### The derivative in the coupling -/
 

@@ -219,7 +219,7 @@ theorem pion₃_single_apply {U : Finset ℕ} {β : Bool} {p : Fin 6 × Fin 6} (
     · simp at hc
     · have h3 : toggle (toggle s (mode₃ p.2 c)) (mode₃ p.1 c) = t := by
         by_contra h
-        rw [Finsupp.single_apply, ite_eq_right h] at hc
+        rw [Finsupp.single_apply, ite_eq_right (Ne.symm h)] at hc
         exact hc rfl
       have hc' := hp c
       rw [← h3]
@@ -263,7 +263,7 @@ theorem colorCount₃_eq {k : ℕ} {v : Fock} (hv : v ∈ siteStates₃ k) {s : 
     simp only [h1, Finsupp.smul_apply, Finsupp.single_apply, smul_eq_mul]
     rw [Finset.sum_eq_single s]
     · simp
-    · intro b _ hb; simp [hb]
+    · intro b _ hb; simp [Ne.symm hb]
     · intro hns; exact absurd (Finsupp.notMem_support_iff.mp hns) hs
   rw [hv.2 c c, ite_eq_left rfl, Finsupp.smul_apply, smul_eq_mul] at h2
   exact_mod_cast (mul_right_cancel₀ hs h2).symm

@@ -230,8 +230,8 @@ theorem groundEnergy_mul_le (h : 𝓗.IsLocalTransfer W τ η a J) {d₀ : ℝ} 
   have h1 : ∀ x ∈ W, 𝓗.diag (τ x) * y (τ x) + hoppingPart 𝓗 y (τ x) =
       h.op φ (τ x) + a x * y (τ x) := fun x hx ↦ by
       have h2 : hoppingPart 𝓗 y (τ x) = η x * (hoppingPart 𝓗 ψ x - ∑ k ∈ J, term 𝓗 k ψ x) := by
-        rw [hoppingPart_eq, _root_.sum_apply, _root_.sum_apply, lp.coeFn_sum, lp.coeFn_sum,
-          Finset.sum_apply, Finset.sum_apply, ← sum_sdiff (subset_univ J),
+        simp only [hoppingPart_eq, _root_.sum_apply]
+        rw [← sum_sdiff (subset_univ J),
           ← sum_sdiff (subset_univ J), add_sub_cancel_right,
           sum_eq_zero fun k hk ↦ h.term_op_eq_zero hk ψ hx, add_zero, mul_sum]
         exact sum_congr rfl fun k hk ↦ h.term_op (mem_sdiff.1 hk).2 ψ hx

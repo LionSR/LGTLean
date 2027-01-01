@@ -39,7 +39,7 @@ theorem UniformMarginal.attains (h : UniformMarginal X D x.ofLp) (hx : ‖x‖ =
     rw [dotProduct_comm, ← EuclideanSpace.inner_eq_star_dotProduct,
       inner_self_eq_norm_sq_to_K, U.norm_map, hx]
     simp
-  obtain ⟨z, hz, hr, he⟩ := (maximalSchmidtOverlap_eq_kyFanNorm _ hu h1 hk).1
+  obtain ⟨z, hz, hr, he⟩ := (maximalSchmidtOverlap_eq_kyFanNorm _ hu h1).1
   let y := U.symm (WithLp.toLp 2 z)
   have hy : U y = WithLp.toLp 2 z := U.apply_symm_apply _
   refine ⟨y, ?_, ?_, ?_⟩

@@ -270,15 +270,15 @@ theorem leftRight_linkBasis (N : ℕ) (g : V → G) (e : E) (a : TruncatedLabel 
         Module.End ℂ (RepBasis.Space fun k : ℕ ↦ Fin (k + 1))) (linkBasis a.toLabel) =
       ∑ b, gaugeMatrix D hD Λ N g e b a • linkBasis b.toLabel := by
   refine linkBasis.ext_elem fun r ↦ ?_
-  simp only [map_sum, map_smul, Module.Basis.repr_self, Finsupp.finsetSum_apply,
-    Finsupp.smul_apply, Finsupp.single_apply, smul_eq_mul, mul_ite, mul_one, mul_zero]
+  simp only [map_sum, map_smul, Module.Basis.repr_self, _root_.sum_apply,
+    _root_.smul_apply, Finsupp.single_apply, smul_eq_mul, mul_ite, mul_one, mul_zero]
   by_cases hr : r.1 ≤ N
   · obtain ⟨b, rfl⟩ := TruncatedLabel.exists_toLabel_eq_iff.mpr hr
-    simp only [TruncatedLabel.toLabel_injective.eq_iff, Finset.sum_ite_eq', Finset.mem_univ,
+    simp only [TruncatedLabel.toLabel_injective.eq_iff, Finset.sum_ite_eq, Finset.mem_univ,
       ite_true]
     rfl
   · rw [Finset.sum_eq_zero fun b _ ↦ ite_eq_right fun h ↦
-      hr (TruncatedLabel.exists_toLabel_eq_iff.mp ⟨b, h⟩)]
+      hr (TruncatedLabel.exists_toLabel_eq_iff.mp ⟨b, h.symm⟩)]
     refine repr_leftRight_linkBasis_of_ne D _ _ _ fun h ↦ hr ?_
     rw [h]
     exact TruncatedLabel.exists_toLabel_eq_iff.mp ⟨a, rfl⟩
@@ -316,7 +316,7 @@ theorem fixesVacuum_gaugeMatrix (N : ℕ) (g : V → G) :
       congrArg (fun Ψ ↦ linkBasis.repr Ψ a.toLabel) (leftRight_linkBasis_zero D _ _ _ (0, 0))
     refine h.trans ?_
     rw [Module.Basis.repr_self, Finsupp.single_apply]
-    exact if_congr ((TruncatedLabel.toLabel_injective.eq_iff).trans eq_comm) rfl rfl
+    exact if_congr TruncatedLabel.toLabel_injective.eq_iff rfl rfl
   apply_left e a := by
     split_ifs with h
     · subst h
@@ -337,13 +337,19 @@ variable [Fintype V] [Fintype E] [DecidableEq V] [DecidableEq E]
 theorem commute_gaugeMatrix_loopMatrix
     (C : RepBasis.Coupling (d := fun k : ℕ ↦ Fin (k + 1)) (irrep D) D) (N : ℕ) (g : V → G) {x : V}
     (p : Λ.Path x x) :
-    Commute (Matrix.piKronecker (gaugeMatrix D hD Λ N g)) (loopMatrix D Λ C N p) :=
-  commute_piKronecker_of_configCoord (fun _ ↦ C.gaugeLink) (fun _ ↦ linkBasis)
-    (fun _ ↦ TruncatedLabel.toLabel_injective) g (leftRight_linkBasis D hD Λ N g)
+    Commute (Matrix.piKronecker (gaugeMatrix D hD Λ N g)) (loopMatrix D Λ C N p) := by
+  have hact (gh : G × G) : C.gaugeLink.leftRight gh =
+      (truncatedCoupling D hD N).gaugeLink.leftRight gh := rfl
+  refine commute_piKronecker_of_configCoord (X := fun _ : E ↦ TruncatedLabel N)
+    (t := fun _ ↦ TruncatedLabel.toLabel) (w := gaugeMatrix D hD Λ N g)
+    (A := loopMatrix D Λ C N p) (fun _ ↦ C.gaugeLink) (fun _ ↦ linkBasis)
+    (fun _ ↦ TruncatedLabel.toLabel_injective) g (fun e a ↦ ?_)
     (fun _ _ hk b ↦ repr_leftRight_linkBasis_of_ne D C _ _ fun h ↦
       hk (TruncatedLabel.exists_toLabel_eq_iff.mpr
         (h ▸ TruncatedLabel.exists_toLabel_eq_iff.mp ⟨b, rfl⟩)))
     p (configCoord_trace_linkLine D Λ C N p)
+  rw [hact]
+  exact leftRight_linkBasis D hD Λ N g e a
 
 /-! ### Hermiticity -/
 

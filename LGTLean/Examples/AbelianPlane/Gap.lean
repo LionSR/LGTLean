@@ -95,7 +95,7 @@ theorem chargedHamiltonian_vertexMean (a b J : ℝ) (v : ZMod L × ZMod L)
       vertexMean v (chargedHamiltonian a b J f) := by
   change chargedLinear G L a b J _ = _
   rw [vertexMean_eq, vertexMean_eq, map_smul, map_sum]
-  congr 1
+  apply congrArg (fun u : (TorusLink L L → G) → ℂ ↦ (Fintype.card G : ℂ)⁻¹ • u)
   refine sum_congr rfl fun k _ ↦ funext fun g ↦ ?_
   exact chargedHamiltonian_gaugeAct (a : ℂ) b J f _ g
 

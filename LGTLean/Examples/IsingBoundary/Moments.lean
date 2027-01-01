@@ -37,7 +37,7 @@ private theorem chi_push_on (s : Finset J) (e : J → V) (u : 𝕁) (σ : V → 
   | empty => simp
   | insert j s hj ih =>
     rw [sum_insert hj,prod_insert hj,chi_add,ih]
-    rcases Hypercube.zmod_two_eq_zero_or_one (u j) with h | h <;> simp [h,chi_single]
+    rcases ZMod.eq_zero_or_one (u j) with h | h <;> simp [h,chi_single]
 
 omit [DecidableEq J] in
 theorem chi_push (e : J → V) (u : 𝕁) (σ : V → ℤˣ) :

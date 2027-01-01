@@ -70,7 +70,7 @@ theorem norm_heisenbergEvolution_sub_le (hq : 1 ≤ q) (hJ : 0 ≤ J) (h : Plane
     (fun Y x hx z hz ↦ (Y.property.edist_le x hx z hz).trans (by exact_mod_cast le_max_left R ℓ))
     (fun Y ↦ Y.property.card_le)
     (PlaneInteraction.sum_norm_term_containing_le (ProductTerms.offsite h)
-      (ProductTerms.norm_offsite_term_le h hJ fun X _ ↦ hhJ X) hJ)
+      (ProductTerms.norm_offsite_term_le h hJ fun X _ ↦ hhJ X))
     (fun x d ↦ card_planeDomainGraph_sphere_le Λ x d) (K := ProductTerms.onsite h)
     (fun x ↦ h.mem _) (fun x ↦ hh _) (S := S)
     (fun x hx ↦ (hS x hx).trans (by exact_mod_cast le_max_right R ℓ)) hB l t

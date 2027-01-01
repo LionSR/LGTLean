@@ -129,13 +129,13 @@ theorem repr_apply_of_mem_localAlgebra (hp : ∀ e, p e o = 0) {S : Finset 𝔼}
           funext e
           by_cases he : e ∈ S <;> simp [he, h7, restrictTo, h8]
       by_cases hx : z = restrictTo o S x ∧ ∀ e ∉ S, x e = y e
-      · rw [ite_eq_left (hiff.2 hx), ite_eq_left hx]
+      · rw [ite_eq_left (hiff.2 hx).symm, ite_eq_left hx]
         have h9 : (ExchangeFactor.fermionic (X := fun _ : 𝔼 ↦ κ) (o := fun _ ↦ o) p r hp).factor
             w z = paritySign (cutExponent p r S x) := by
           rw [hx.1]
           exact congrArg paritySign (exchangeExponent_restrictTo hp hx.2)
         rw [h9, smul_eq_mul, smul_eq_mul, mul_one, mul_comm]
-      · rw [ite_eq_right (hiff.not.2 hx), ite_eq_right hx, smul_zero, smul_zero]
+      · rw [ite_eq_right (Ne.symm (hiff.not.2 hx)), ite_eq_right hx, smul_zero, smul_zero]
     rw [Finset.sum_congr rfl h6]
     by_cases hx : ∀ e ∉ S, x e = y e
     · simp only [and_iff_left hx]

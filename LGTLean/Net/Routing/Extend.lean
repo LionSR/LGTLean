@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import QICLean.ManyBody.Sites.Config
+import Mathlib.Data.Fintype.Pi
 import Mathlib.Logic.Equiv.Fintype
 
 /-!
@@ -48,6 +49,7 @@ theorem local_perm (D : Finset S) (h : ∀ x y,
       (∀ i ∉ D, ∀ x, e x i = x i) ∧
       ∀ i ∈ D, ∀ x y, (∀ v ∈ D, x v = y v) → e x i = e y i := by
   classical
+  let := Fintype.ofFinite R
   let W := fun _ : S ↦ R
   let u := cutEquiv W D
   obtain ⟨p, hp⟩ := realize (fun x ↦ (u (X x)).1) (fun x ↦ (u (Y x)).1)

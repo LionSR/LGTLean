@@ -131,7 +131,8 @@ theorem gauge_pairState (hxy : x ≠ y) (g : V → G) (u w : Fin 2 → ℂ) :
       exact irrep_zero_mulVec D _ _
   · funext e
     simp only [GaugeLink.leftRight_apply, Units.val_mul]
-    change RepBasis.leftHom _ _ (RepBasis.rightHom _ _ linkVacuum) = linkVacuum
+    change RepBasis.leftHom (irrep D) (g (Λ.src e))
+      (RepBasis.rightHom (irrep D) (g (Λ.dst e)) linkVacuum) = linkVacuum
     rw [linkVacuum, RepBasis.linkVacuum, RepBasis.rightHom_single, RepBasis.leftHom_single]
     simp [irrep_apply, rep_zero]
 

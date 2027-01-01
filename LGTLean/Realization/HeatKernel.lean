@@ -128,13 +128,13 @@ theorem levelKernel_map {F : Finset κ} (hF : ∀ k ∈ F, ∀ l, ev l = ev k �
     fun l hl m ↦ by
       have h3 : b.repr (A (A' (b l))) m = if l = m then 1 else 0 := by
         rw [← mul_apply_eq_comp, h2, one_apply_eq_self, Module.Basis.repr_self,
-          Finsupp.single_apply]
+          Finsupp.single_apply, eq_comm (a := m) (b := l)]
       rw [← h3]
       have h4 : ∀ k, b.repr (A' (b l)) k ≠ 0 → k ∈ F := fun k hk ↦
         hMF' l hl k fun h5 ↦ hk (by rw [← hadj, h5, star_zero])
-      rw [eq_sum_repr_of_mem h4, map_sum, map_sum, Finsupp.finsetSum_apply]
+      rw [eq_sum_repr_of_mem h4, map_sum, map_sum, _root_.sum_apply]
       exact Finset.sum_congr rfl fun k _ ↦ by
-        rw [map_smul, map_smul, Finsupp.smul_apply, smul_eq_mul, hadj]
+        rw [map_smul, map_smul, _root_.smul_apply, smul_eq_mul, hadj]
   calc levelKernel b ev w F (φ u) (φ v)
       = ∑ k ∈ F, ∑ l ∈ F, ∑ m ∈ F, (w (ev l) : ℂ) * (star ((b l).val u) * (b m).val v) *
           (star (M l k) * M m k) := by

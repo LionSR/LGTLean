@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.States.NormalComponents
+import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
 import LGTLean.States.PureGaugeSymmetry
 
 /-!
@@ -197,10 +198,13 @@ theorem basis_twist_mul_twist_eq_of_pair_invariant (hE : IsBNTExpansion P A)
 /-- The words of one positive length of every basis tensor span all matrices. -/
 theorem exists_basis_isNBlkInjective (hE : IsBNTExpansion P A) (b : Fin P.basisCount) :
     ∃ N, Kraus.IsNBlkInjective (P.basis b) (N + 1) := by
-  obtain ⟨B', hG, hE'⟩ := hE.exists_leftCanonical
-  obtain ⟨p, hp, hInj⟩ := hE'.isLeftCanonicalBNTPresentation.exists_common_basis_isNBlkInjective
-  obtain ⟨N, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hp.ne'
-  exact ⟨N, MPTensor.isNBlkInjective_of_gaugeEquiv (hInj b) (hG b).symm⟩
+  have hn := hE.isBNT.basis_normal b
+  letI : NeZero (P.basisDim b) := ⟨hn.bondDim_ne_zero⟩
+  have hp : P.basisDim b ^ 4 ≠ 0 := pow_ne_zero _ hn.bondDim_ne_zero
+  obtain ⟨N, hN⟩ := Nat.exists_eq_succ_of_ne_zero hp
+  refine ⟨N, ?_⟩
+  rw [← Nat.succ_eq_add_one, ← hN]
+  exact isNBlkInjective_pow_four_of_isNormal _ hn.isNormal
 
 /-- **Lemma `thm:InvFieldTensor` for a canonical form.** If `𝓡 ⊗ 𝓛` on two neighbouring sites
 fixes the matrix product vectors of `A = ⊕_j ⊕_q μ_{j,q} ζ_{j,q} V_{j,q}⁻¹ B_j V_{j,q}`, then

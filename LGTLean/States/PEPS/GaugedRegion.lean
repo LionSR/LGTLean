@@ -444,9 +444,9 @@ theorem blocked_gaugedVertex (hR : LinkClosed Λ R)
         fun e _ ↦ ite_eq_left (by simp [h2, GroupElement.gaugeAct]), mul_one, mul_assoc,
         Finset.sum_mul]
       simp only [mul_assoc]
-      congr 1
+      refine congrArg ((Fintype.card G : ℂ)⁻¹ ^ Fintype.card {v : V // Sum.inl v ∈ R} * ·) ?_
       refine Finset.sum_congr rfl fun σ' _ ↦ ?_
-      congr 2
+      refine congrArg (_ * ·) (congrArg (_ * ·) ?_)
       exact Finset.prod_congr rfl fun e _ ↦ congrArg₂ _ (hfst ι _ _) (hfst ι _ _)
     · rw [Finset.sum_ite_eq' Finset.univ, ite_eq_left (Finset.mem_univ _)]
       obtain ⟨e, he⟩ : ∃ e, τ e ≠ GroupElement.gaugeAct (Λ := regionLattice hR) k 1 e := by

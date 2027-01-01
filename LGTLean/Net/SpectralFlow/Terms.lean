@@ -65,7 +65,7 @@ theorem of_projections {ι : Type*} [Fintype ι] {f : ι → V} (hf : Function.I
     (hmem : ∀ i, P i ∈ 𝔄.region (g.ball (f i) 1)) :
     HasTerms 𝔄 g 1 (∑ i, (1 - P i)) :=
   of_injective hf zero_le_one (fun i ↦ (hp i).one_sub.isSelfAdjoint)
-    (fun i ↦ sub_mem (one_mem _) (hmem i)) (fun i ↦ (hp i).one_sub.norm_le _)
+    (fun i ↦ sub_mem (one_mem _) (hmem i)) (fun i ↦ (hp i).one_sub.norm_le)
 
 end ManyBody.SpectralFlow.HasTerms
 

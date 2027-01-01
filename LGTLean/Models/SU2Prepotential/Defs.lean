@@ -87,13 +87,13 @@ theorem commute_bos_fer (X : Module.End ℂ (Boson.Fock (Mode E)))
 variable (V) in
 /-- The fermionic component of a state at the occupation numbers `n` of the bosons. -/
 def comp (n : Mode E → ℕ) : State V E →ₗ[ℂ] FermionFock.Fock (V × Fin 2) :=
-  (TensorProduct.lid ℂ _).toLinearMap ∘ₗ LinearMap.rTensor _ (Finsupp.lapply n)
+  (TensorProduct.lid ℂ _).toLinearMap ∘ₗ LinearMap.rTensor _ (FunLike.evalLinearMap ℂ (Boson.Fock (Mode E)) n)
 
 omit [DecidableEq V] [DecidableEq E] in
 @[simp]
 theorem comp_tmul (n : Mode E → ℕ) (φ : Boson.Fock (Mode E))
     (F : FermionFock.Fock (V × Fin 2)) : comp V n (φ ⊗ₜ F) = φ n • F := by
-  simp [comp]
+  simp [comp, FunLike.evalLinearMap_apply]
 
 omit [DecidableEq V] [DecidableEq E] in
 /-- A state is determined by its components. -/

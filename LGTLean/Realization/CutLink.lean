@@ -75,7 +75,7 @@ theorem eq_sum_of_repr_eq_zero {x : M} (h : ∀ k, ¬ p k → b.repr x k = 0) :
     mul_ite, mul_one, mul_zero]
   by_cases hl : p l
   · rw [Finset.sum_eq_single (⟨l, hl⟩ : {k // p k}) (fun k _ hk ↦ ite_eq_right fun h1 ↦
-      hk (Subtype.ext h1)) (fun h1 ↦ absurd (Finset.mem_univ _) h1), ite_eq_left rfl]
+      hk (Subtype.ext h1.symm)) (fun h1 ↦ absurd (Finset.mem_univ _) h1), ite_eq_left rfl]
   · rw [h l hl]
     refine (Finset.sum_eq_zero fun k _ ↦ ite_eq_right ?_).symm
     rintro rfl
@@ -97,15 +97,15 @@ theorem tensor_eq_sum_of_repr_eq_zero {t : M ⊗[ℂ] M}
     · intro q _ hq
       by_cases h1 : (q.1 : κ) = l₁
       · have h2 : (q.2 : κ) ≠ l₂ := fun h2 ↦ hq (Prod.ext (Subtype.ext h1) (Subtype.ext h2))
-        simp [h2]
-      · simp [h1]
+        simp [Ne.symm h2]
+      · simp [Ne.symm h1]
     · exact fun h1 ↦ absurd (Finset.mem_univ _) h1
   · rw [h _ _ hl]
     refine (Finset.sum_eq_zero fun q _ ↦ ?_).symm
     by_cases h1 : (q.1 : κ) = l₁
     · have h2 : (q.2 : κ) ≠ l₂ := fun h2 ↦ hl ⟨h1 ▸ q.1.property, h2 ▸ q.2.property⟩
-      simp [h2]
-    · simp [h1]
+      simp [Ne.symm h2]
+    · simp [Ne.symm h1]
 
 /-- The entries of a product operator on such a vector. -/
 theorem repr_map_of_repr_eq_zero {t : M ⊗[ℂ] M}
@@ -342,7 +342,7 @@ theorem repr_cutLink (hT : IsColourBasis T) (hTh : ∀ a, (T a).val.IsHermitian)
     simp only [b.repr_self, Finsupp.single_apply, mul_ite, mul_one, mul_zero]
     by_cases hl : ev l ≤ r
     · rw [Finset.sum_eq_single (⟨l, hl⟩ : {k // ev k ≤ r})
-        (fun k _ hk ↦ ite_eq_right fun h1 ↦ hk (Subtype.ext h1.symm))
+        (fun k _ hk ↦ ite_eq_right fun h1 ↦ hk (Subtype.ext h1))
         (fun h1 ↦ absurd (Finset.mem_univ _) h1), ite_eq_left rfl]
       rfl
     · rw [repr_cutLink_eq_zero hT hTh hev fun h1 ↦ hl (h1.1 ▸ q.1.property)]
@@ -656,8 +656,8 @@ theorem exists_cutMatrix_mul_conjTranspose (hT : IsColourBasis T)
           simp only [one_apply_eq_self, b.repr_self, Finsupp.single_apply]
           by_cases h8 : (q₁.1 : κ) = q.1
           · have h9 : (q₁.2 : κ) ≠ q.2 := fun h9 ↦ hq (Prod.ext (Subtype.ext h8) (Subtype.ext h9))
-            simp [h9]
-          · simp [h8]
+            simp [Ne.symm h9]
+          · simp [Ne.symm h8]
         · exact fun h8 ↦ absurd (Finset.mem_univ _) h8
       have hm : ∀ A B : Module.End ℂ (Space D), (∀ k l, ev k ≠ ev l → b.repr (A (b l)) k = 0) →
           (∀ k l, ev k ≠ ev l → b.repr (B (b l)) k = 0) → ∀ k k', ¬ (ev k ≤ r ∧ ev k' ≤ r) →

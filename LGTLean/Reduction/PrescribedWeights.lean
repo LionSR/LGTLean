@@ -96,9 +96,13 @@ theorem exists_packetWeight (hE : IsOrderedBlochSpectrum A E)
   have hv : Measurable v := Measurable.of_eval fun j ↦
     Complex.continuous_ofReal.measurable.comp (hm _).sqrt
   have hf : Measurable f := by
-    have hc : Continuous (fun p : unitaryGroup Q ℂ × (Q → ℂ) ↦ p.1.val *ᵥ p.2) :=
-      (continuous_subtypeVal.comp continuous_fst).matrix_mulVec continuous_snd
-    exact (WithLp.measurable_toLp _ _).comp (hc.measurable.comp (hU.prodMk hv))
+    have hmat : Measurable fun t ↦ (U t).val :=
+      (continuous_subtypeVal (p := (· ∈ unitaryGroup Q ℂ))).measurable.comp hU
+    have hc : Continuous (fun p : Matrix Q Q ℂ × (Q → ℂ) ↦ p.1 *ᵥ p.2) :=
+      continuous_fst.matrix_mulVec continuous_snd
+    have hmul : Measurable fun t ↦ (U t).val *ᵥ v t :=
+      hc.measurable.comp (hmat.prodMk hv)
+    exact (WithLp.measurable_toLp 2 (Q → ℂ)).comp hmul
   have hp (t) (ht : R.matrix t * (U t).val =
         (U t).val * diagonal (fun i ↦ (E (physicalMomentum t) (levelIndex Q i) : ℂ))) (n : ℕ) :
       star (f t).ofLp ⬝ᵥ (R.matrix t ^ n *ᵥ (f t).ofLp) =

@@ -49,11 +49,11 @@ theorem trace_rectanglePath (a : Bool) (x : ZMod L × ZMod L) (l : ℕ)
     | succ n ih =>
       rw [openBoundary, ih, doubletAt, doubletAt, adjugate_doublet, ← map_mul, ← map_mul,
         holonomy_sidePath_succ, holonomy_sidePath_succ]
-      congr 1
+      refine congrArg doublet ?_
       group
   rw [h1, holonomy_rectanglePath, doubletAt, ← map_mul, ← mul_assoc, map_mul, trace_mul_comm,
     ← map_mul]
-  congr 2
+  refine congrArg (fun y ↦ (doublet y).trace) ?_
   group
 
 /-! ### The change of the sign of a link -/

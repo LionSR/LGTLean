@@ -157,6 +157,7 @@ theorem eventually_scan_suppliedPrevector_rough_upper
     refine add_le_add le_rfl ((log_card_regionConfig_le q B q₀ fun v hv => hdim v (hBs hv)).trans
       (mul_le_mul_of_nonneg_right ?_ (Real.log_natCast_nonneg q₀)))
     exact_mod_cast hB
+  have hgeo : S.PrefixGeometry hT L := ⟨hgraph, hdepth, hn, hr, hDpos, hD, hL, hrows⟩
   have hpref : ∀ j g, ∃ Dnear ∈ regions, ∃ Dfar ∈ regions,
       Dnear ⊆ positiveNear S.depth (σ j g) ∧
       positiveNearMiddle S.depth (σ j g) ⊆ Dfar ∧
@@ -164,16 +165,14 @@ theorem eventually_scan_suppliedPrevector_rough_upper
       (positiveNearMiddle S.depth (σ j g) ∆ Dfar).card ≤ 3 * S.n * S.D := fun
     | Sum.inl ⟨r, h⟩, g => by
       obtain ⟨hnear, hfar, _, _, hnearCard, hfarCard⟩ :=
-        S.state_prefix_approximation_planeDomainGraph hT hgraph hdepth h g hn
-          (Nat.le_of_lt_succ r.isLt) hr hDpos hD hL hrows
+        (S.isBandStatus_state h g).prefix_approximation hgeo (Nat.le_of_lt_succ r.isLt)
       have hmem := S.front_positiveDepthPrefix_mem_fixed_family hn hL g (h.fst g) r.val
         (Nat.le_of_lt_succ r.isLt)
       exact ⟨_, (List.mem_ofFn' _ _).mpr hmem.left, _, (List.mem_ofFn' _ _).mpr hmem.right,
         hnear, hfar, hnearCard, hfarCard⟩
     | Sum.inr ⟨r, h⟩, g => by
       obtain ⟨hnear, hfar, _, _, hnearCard, hfarCard⟩ :=
-        S.oldChargeState_prefix_approximation_planeDomainGraph hT hgraph hdepth h g hn
-          (Nat.succ_le_of_lt r.isLt) hr hDpos hD hL hrows
+        (S.isBandStatus_oldChargeState h g).prefix_approximation hgeo (Nat.succ_le_of_lt r.isLt)
       have hmem := S.front_positiveDepthPrefix_mem_fixed_family hn hL g (h.fst g) (r.val + 1)
         (Nat.succ_le_of_lt r.isLt)
       exact ⟨_, (List.mem_ofFn' _ _).mpr hmem.left, _, (List.mem_ofFn' _ _).mpr hmem.right,

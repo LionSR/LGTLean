@@ -169,7 +169,7 @@ theorem adaptivePatchSupply_of_invariantGap {q R N : ℕ} {J Δ C_A : ℝ}
     (heig : toEuclideanLin H.hamiltonian (rectangleAreaLawState Ω) =
       (E₀ : ℂ) • rectangleAreaLawState Ω)
     (hgap : Entropy.HasInvariantGap G H.hamiltonian (rectangleAreaLawState Ω) E₀ Δ) :
-    AdaptivePatchSupply (latticePos L) Ω B₀ (adaptivePatchPrefactor q B₀)
+    AdaptivePatchSupply (sitePosition L) Ω B₀ (adaptivePatchPrefactor q B₀)
       (patchExponent R N J Δ B₀ p C_A) p L := by
   classical
   have hN := hh.one_le
@@ -244,7 +244,7 @@ theorem adaptivePatchSupply {q R N : ℕ} {J Δ C_A : ℝ}
     (hh : HasProductTerms (n := fun _ : ↥(rectangularDomain L L) ↦ q) H.term (fun X ↦ X.val) J N)
     {E₀ : ℝ} (hΩ : ‖rectangleAreaLawState Ω‖ = 1) (hgap : IsGapped H.hamiltonian E₀ Δ)
     (hspan : groundSpace H.hamiltonian E₀ = Submodule.span ℂ {rectangleAreaLawState Ω}) :
-    AdaptivePatchSupply (latticePos L) Ω B₀ (adaptivePatchPrefactor q B₀)
+    AdaptivePatchSupply (sitePosition L) Ω B₀ (adaptivePatchPrefactor q B₀)
       (patchExponent R N J Δ B₀ p C_A) p L := by
   exact adaptivePatchSupply_of_invariantGap hA hq hR hΔ hB₀ hp hL hG H hh (.trivial _) hΩ
     OnsiteSymmetry.isInvariantVector_trivial

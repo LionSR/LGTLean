@@ -94,7 +94,7 @@ omit [DecidableEq 𝔼] in
 theorem one : IsSiteProduct (𝔼 := 𝔼) B 1 1 := fun x y ↦ by
   classical
   simp only [Pi.one_apply, one_apply_eq_self, Module.Basis.repr_self, Finsupp.single_apply]
-  by_cases h : y = x
+  by_cases h : x = y
   · simp [h]
   · rw [ite_eq_right h]
     obtain ⟨s, hs⟩ := Function.ne_iff.1 h
@@ -255,7 +255,6 @@ theorem basisMatrix_one {κ M : Type*} [DecidableEq κ] [AddCommGroup M] [Module
   ext i j
   change B.repr (B j) i = _
   rw [B.repr_self, Finsupp.single_apply, Matrix.one_apply]
-  exact if_congr eq_comm rfl rfl
 
 namespace IsUnitaryProductFamily
 

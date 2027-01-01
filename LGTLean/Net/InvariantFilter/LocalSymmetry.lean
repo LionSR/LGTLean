@@ -234,7 +234,7 @@ theorem hasInvariantPins_of_class (L : LocalSymmetry (fun v ↦ Fin (n v)) W)
   have hΩs : toEuclideanLin (fixedMatrix s) Ω = Ω :=
     fixedMatrix_apply_eq_self_iff.2 fun u ⟨w, _, hu⟩ ↦ hΩG u (Set.mem_iUnion.2 ⟨w, hu⟩)
   have hQρ : Q * regionState Ω X = regionState Ω X := by
-    refine eq_of_forall_trace_mul_eq fun A ↦ ?_
+    refine Matrix.ext_iff_trace_mul_right.mpr fun A ↦ ?_
     rw [Matrix.mul_assoc, trace_mul_comm, Matrix.mul_assoc, ← inner_place, ← inner_place,
       place_mul, ← hQ, toEuclideanLin_mul_apply, hΩs]
   set C := Finset.univ.image c

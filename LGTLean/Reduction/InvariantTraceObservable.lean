@@ -153,7 +153,8 @@ theorem hasSum_exp_inner_fixed (h : IsThermalFamily u T β ψ lam p z) (hT : IsS
     (⟪ψ q.1, φ q.2⟫_ℂ * ⟪φ q.2, O (ψ q.1)⟫_ℂ) with hF
   have hrow : ∀ k, HasSum (fun j ↦ F (k, j))
       ((Real.exp (-(β * lam k)) : ℂ) * ∫ g, ⟪ψ k, A g (O (ψ k))⟫_ℂ ∂ν) := fun k ↦
-    (hasSum_inner_mul_inner_fixed (ν := ν) hA hmul hc hφ hφc (ψ k) (O (ψ k))).mul_left _
+    (hasSum_inner_mul_inner_fixed (ν := ν) hA hmul hc hφ hφc (ψ k) (O (ψ k))).mul_left
+      (Real.exp (-(β * lam k)) : ℂ)
   have hcol : ∀ j, HasSum (fun k ↦ F (k, j))
       ((Real.exp (-(β * ω j)) : ℂ) * ⟪φ j, O (φ j)⟫_ℂ) := fun j ↦ by
     have h2 := v.hasSum_inner_mul_inner (ContinuousLinearMap.adjoint O (φ j)) (φ j)

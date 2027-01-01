@@ -125,13 +125,14 @@ theorem isGappedGroundState_extendZero (hφ : ∀ b, 0 ≤ φ b) (hφ0 : φ 0 = 
       by_cases hx : x ∈ R
       · obtain ⟨l, rfl⟩ := hx
         rw [cut_apply_of_mem (Set.mem_range_self l), extendZero_apply]
+        rfl
       · rw [cut_apply_of_notMem hx, extendZero_of_notMem hj _ hx]
     have h1 : inner ℂ Ω y₀ = (0 : ℂ) := by
       rw [← hy', lp.inner_eq_tsum, lp.inner_eq_tsum, ← hj.tsum_eq
         (f := fun x ↦ inner ℂ (extendZero hj Ω x) (y x)) fun x hx ↦ by
           by_contra hr
           exact hx (by simp [extendZero_of_notMem hj Ω hr])]
-      exact tsum_congr fun l ↦ by rw [extendZero_apply]
+      exact tsum_congr fun l ↦ by rw [extendZero_apply]; rfl
     have h2 := hΩ.isGappedGroundState.gap y₀ (hy.preimage hj.injOn) h1
     change _ ≤ energy 𝓗₁.diag (hoppingPart 𝓗₁) y₀ at h2
     rw [← h.energy_extendZero h₁ hY hφ0, ← norm_extendZero hj, ← hy₀] at h2

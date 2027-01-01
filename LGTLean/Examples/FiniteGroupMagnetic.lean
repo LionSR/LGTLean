@@ -119,14 +119,14 @@ theorem toMatrix_wilsonLoop_add (hU : ∀ g, D g ∈ Matrix.unitaryGroup n ℂ) 
     exact Finset.sum_congr rfl fun m _ ↦ wilsonLine_groupBasis p m m q
   ext q' q
   rw [LinearMap.toMatrix_apply, LinearMap.add_apply, h1, h1, ← add_smul, map_smul,
-    Finsupp.smul_apply, Module.Basis.repr_self, Finsupp.single_apply, smul_eq_mul,
+    _root_.smul_apply, Module.Basis.repr_self, Finsupp.single_apply, smul_eq_mul,
     Lattice.Path.holonomy_reverse, GroupFold.map_inv_eq_conjTranspose hU, trace_conjTranspose,
     Complex.star_def, Complex.add_conj, ← diagonal_one, diagonal_kronecker_diagonal,
     diagonal_apply]
   by_cases h : q = q'
   · subst h
     simp
-  · rw [ite_eq_right h, ite_eq_right (Ne.symm h), mul_zero]
+  · simp [Ne.symm h]
 
 /-- **The matrix of the Hamiltonian.** -/
 theorem toMatrix_ksHamiltonian (hU : ∀ g, D g ∈ Matrix.unitaryGroup n ℂ) (c : G → ℝ)
@@ -215,8 +215,6 @@ theorem basisInner_ksHamiltonian (hU : ∀ g, D g ∈ Matrix.unitaryGroup n ℂ)
       rw [hX, toMatrix_wilsonLoop_add hU, conjTranspose_kronecker, conjTranspose_one,
         diagonal_conjTranspose]
       congr 2
-      funext U
-      exact Complex.conj_ofReal _
     have h3 : ∀ x y : (⨂[ℂ] v, MM v) ⊗[ℂ] (⨂[ℂ] _ : E, (G →₀ ℂ)),
         basisInner (groupBasis bM) x y =
           star ⇑((groupBasis bM).repr x) ⬝ᵥ ⇑((groupBasis bM).repr y) := fun x y ↦ by

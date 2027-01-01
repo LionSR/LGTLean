@@ -3,7 +3,7 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
-import Mathlib.Analysis.InnerProductSpace.PiL2
+import QICLean.Analysis.Projection.CoordinateRangeProjector
 
 /-!
 # Orthonormal bases of subspaces of coordinate vectors
@@ -20,8 +20,8 @@ Spaces of tensors such as the intertwiners of a representation are written in co
 subspaces of `ℂ^X`, without an `InnerProductSpace` instance; the statement here gives them
 orthonormal bases without leaving that representation.
 
-This file mentions no gauge theory and belongs in QICLean. It is stated here while its interface
-is unsettled, and moves to QICLean with `ManyBody.basisInner` (`LGTLean/Net/BasisInner.lean`).
+The unweighted result is in `QICLean.Analysis.Projection.CoordinateRangeProjector`.
+Here we deduce the weighted version by changing coordinates.
 
 ## Main results
 
@@ -37,27 +37,6 @@ open Matrix Module
 namespace Submodule
 
 variable {X : Type*} [Fintype X]
-
-/-- **Every subspace of `ℂ^X` has an orthonormal basis** for the coordinate pairing
-`⟨u, v⟩ = Σ_x conj(u_x) v_x`, indexed by `Fin (finrank W)`: Gram–Schmidt orthonormalization in
-the Euclidean space `EuclideanSpace ℂ X`. -/
-theorem exists_basis_star_dotProduct_eq_ite (W : Submodule ℂ (X → ℂ)) :
-    ∃ b : Basis (Fin (finrank ℂ W)) ℂ W,
-      ∀ i i', star (b i : X → ℂ) ⬝ᵥ (b i' : X → ℂ) = if i = i' then 1 else 0 := by
-  classical
-  let e : (X → ℂ) ≃ₗ[ℂ] EuclideanSpace ℂ X := (WithLp.linearEquiv 2 ℂ (X → ℂ)).symm
-  let W' : Submodule ℂ (EuclideanSpace ℂ X) := W.map (e : (X → ℂ) →ₗ[ℂ] _)
-  let f : W ≃ₗ[ℂ] W' := e.submoduleMap W
-  let b' := stdOrthonormalBasis ℂ W'
-  have hW : finrank ℂ W' = finrank ℂ W := f.finrank_eq.symm
-  refine ⟨(b'.toBasis.map f.symm).reindex (finCongr hW), fun i i' ↦ ?_⟩
-  have hb : ∀ i, ((b'.toBasis.map f.symm).reindex (finCongr hW) i : X → ℂ) =
-      WithLp.ofLp (b' ((finCongr hW).symm i) : EuclideanSpace ℂ X) := fun i ↦ by
-    rw [Basis.reindex_apply, Basis.map_apply, OrthonormalBasis.coe_toBasis]
-    rfl
-  rw [hb, hb, dotProduct_comm, ← EuclideanSpace.inner_eq_star_dotProduct,
-    ← Submodule.coe_inner, orthonormal_iff_ite.mp b'.orthonormal]
-  simp
 
 /-- **Every subspace of `ℂ^X` has an orthonormal basis for a weighted pairing**
 `⟨u, v⟩_μ = Σ_x conj(μ_x u_x) μ_x v_x`, for weights `μ_x ≠ 0`: the pairing of the coordinates in

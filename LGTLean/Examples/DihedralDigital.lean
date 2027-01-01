@@ -104,7 +104,7 @@ def elem : ZMod N × ZMod 2 ≃ DihedralGroup N where
     | .sr p => (-p, 1)
   left_inv := by
     rintro ⟨p, m⟩
-    rcases Hypercube.zmod_two_eq_zero_or_one m with rfl | rfl <;> simp
+    rcases ZMod.eq_zero_or_one m with rfl | rfl <;> simp
   right_inv := by
     rintro (p | p) <;> simp
 
@@ -117,8 +117,8 @@ def elem : ZMod N × ZMod 2 ≃ DihedralGroup N where
 /-- **`(p, m)(r, n) = (p + (-1)^m r, m + n)`.** Source: arXiv:1804.02082, appendix A. -/
 theorem elem_mul (p r : ZMod N) (m n : ZMod 2) :
     elem N (p, m) * elem N (r, n) = elem N (p + flip m r, m + n) := by
-  rcases Hypercube.zmod_two_eq_zero_or_one m with rfl | rfl <;> rcases
-    Hypercube.zmod_two_eq_zero_or_one n with rfl | rfl
+  rcases ZMod.eq_zero_or_one m with rfl | rfl <;> rcases
+    ZMod.eq_zero_or_one n with rfl | rfl
   · simp [flip_zero]
   · simp [flip_zero, sub_eq_add_neg, add_comm]
   · simp [flip_one]
@@ -162,7 +162,7 @@ theorem rep_sr (k i : ZMod N) :
 theorem rep_elem (k p : ZMod N) (m : ZMod 2) :
     rep k (elem N (p, m)) =
       !![stdAddChar (k * p), 0; 0, stdAddChar (-(k * p))] * !![0, 1; 1, 0] ^ m.val := by
-  rcases Hypercube.zmod_two_eq_zero_or_one m with rfl | rfl
+  rcases ZMod.eq_zero_or_one m with rfl | rfl
   · simp [rep_r]
   · simp [rep_sr, ZMod.val_one]
 
@@ -170,7 +170,7 @@ theorem rep_elem (k p : ZMod N) (m : ZMod 2) :
 theorem trace_rep_elem (k p : ZMod N) (m : ZMod 2) :
     (rep k (elem N (p, m))).trace =
       if m = 0 then stdAddChar (k * p) + stdAddChar (-(k * p)) else 0 := by
-  rcases Hypercube.zmod_two_eq_zero_or_one m with rfl | rfl
+  rcases ZMod.eq_zero_or_one m with rfl | rfl
   · simp [rep_r, Matrix.trace_fin_two]
   · simp [rep_sr, Matrix.trace_fin_two]
 
@@ -403,7 +403,7 @@ arXiv:1804.02082, lines 852–867. -/
 theorem secondQ_rep (k p : ZMod N) (m : ZMod 2) :
     secondQ (rep k (elem N (p, m))) =
       secondQ (rep k (.r p)) * secondQ !![0, 1; 1, 0] ^ m.val := by
-  rcases Hypercube.zmod_two_eq_zero_or_one m with rfl | rfl
+  rcases ZMod.eq_zero_or_one m with rfl | rfl
   · simp
   · rw [rep_elem, secondQ_mul, ZMod.val_one, pow_one, pow_one]
     rfl
@@ -522,8 +522,8 @@ theorem trace_rep_mul_conjTranspose {N : ℕ} [NeZero N] (k p p' : ZMod N) (m m'
     rw [← AddChar.map_neg_eq_inv]
     exact conj_stdAddChar N x
   simp only [Matrix.trace_fin_two, Matrix.mul_apply, conjTranspose_apply, Fin.sum_univ_two]
-  rcases Hypercube.zmod_two_eq_zero_or_one m with rfl | rfl <;> rcases
-    Hypercube.zmod_two_eq_zero_or_one m' with rfl | rfl <;>
+  rcases ZMod.eq_zero_or_one m with rfl | rfl <;> rcases
+    ZMod.eq_zero_or_one m' with rfl | rfl <;>
     simp [rep_r, rep_sr, hs, mul_sub, AddChar.map_sub_eq_div, AddChar.map_neg_eq_inv,
       div_eq_mul_inv, mul_comm, add_comm]
 
@@ -550,8 +550,8 @@ theorem electric_eq (n : ℕ) (fₜ : ℂ) {f : ZMod (2 * n + 1) → ℂ} (hf : 
           ((1 / 2 : ℂ) • (1 + zmodShift ℂ 2))) +
         ((zmodFourier (2 * n + 1))ᴴ * diagonal f * zmodFourier (2 * n + 1)) ⊗ₖ 1 := by
   have hX : ∀ m m' : ZMod 2, (1 + zmodShift ℂ 2) m m' = 1 := fun m m' ↦ by
-    rcases Hypercube.zmod_two_eq_zero_or_one m with rfl | rfl <;> rcases
-      Hypercube.zmod_two_eq_zero_or_one m' with rfl | rfl <;>
+    rcases ZMod.eq_zero_or_one m with rfl | rfl <;> rcases
+      ZMod.eq_zero_or_one m' with rfl | rfl <;>
       simp [zmodShift, show (1 + 1 : ZMod 2) = 0 by decide]
   have h₀ : ∀ x : ZMod (2 * n + 1), ∑ l : ZMod (2 * n + 1),
       (Pi.single 0 1 : ZMod (2 * n + 1) → ℂ) l * stdAddChar (l * x) = 1 := fun x ↦ by
@@ -608,7 +608,7 @@ theorem exp_electric {N : ℕ} [NeZero N] (z : ℂ) :
     rw [zmodClock, zeroProj, ← diagonal_one, ← diagonal_smul, diagonal_sub]
     congr 1
     funext m
-    rcases Hypercube.zmod_two_eq_zero_or_one m with rfl | rfl
+    rcases ZMod.eq_zero_or_one m with rfl | rfl
     · norm_num
     · have h : (stdAddChar (1 : ZMod 2) : ℂ) = -1 := by
         rw [stdAddChar_apply, toCircle_apply, ZMod.val_one]

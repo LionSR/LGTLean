@@ -15,9 +15,8 @@ which at most the fraction `τ` of the copies differ from `Ωt`
 (`one_sub_le_chargeScanRound_lowDefect`).
 
 The gap, the symmetry under the permutations of the copies and the labels of the auxiliary sites are
-hypotheses. The normalization of the filtered vector is
-`TNLean.PEPS.AreaLaw.Scan.CollarScan.norm_filteredVector_actualChargeData`, which is stated in
-TNLean for arbitrary dimensions. The energy enters only through `∑ i, E.term i = H ⊗ 1`.
+hypotheses. The filtered vector has norm one by positive definiteness of the matrix at the
+root of the mean tree and `Matrix.Transport.star_dotProduct_filteredVector`. The energy enters only through `∑ i, E.term i = H ⊗ 1`.
 
 Together with `ScanRounds.lean` and the mean energies in `RoughLowerPrevector.lean`, this is the
 content of `TNLean/PEPS/AreaLaw/Scanner/Rounds/ActualScanMeasures.lean` for sites of different
@@ -68,11 +67,20 @@ theorem one_sub_le_chargeScanRound_lowDefect
           k ellC ellR τ *ᵥ vO)).re := by
   classical
   intro β ι₀ n v vO hsym hC hR
+  have hroot : ((S.actualChargeData hm hM s).rootPath n (a / 2) k p).PosDef :=
+    Matrix.MeanTree.posDef_eval
+      ((S.actualChargeData hm hM s).posDef_input
+        (S.actualChargeData_isAdmissible hm hM s) (div_nonneg ha (by norm_num))
+        (S.chargeTransportData_crossBandCommute _ _ n (div_nonneg ha (by norm_num)) k))
+      ((S.actualChargeData hm hM s).tree (Set.projIcc (0 : ℝ) 1 zero_le_one p))
+  have hsquare : ‖WithLp.toLp 2 v‖ ^ 2 = 1 :=
+    (Matrix.re_star_dotProduct_self_eq_norm_sq _).symm.trans
+      (congrArg Complex.re (Matrix.Transport.star_dotProduct_filteredVector hroot hpre))
   have hvO : ‖vO‖ = 1 :=
     ((LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ
       (augmentedReplicaConfigurationEquiv q d k).symm).norm_map
         (WithLp.toLp 2 v)).trans
-      (S.norm_filteredVector_actualChargeData hm hM s n a ha k (pre k) hpre p)
+      ((sq_eq_sq₀ (norm_nonneg _) zero_le_one).mp (hsquare.trans (one_pow 2).symm))
   rw [chargeScanRound_meanEnergy_eq S hm hM s E a pre H hE k p]
   exact Matrix.globalReplicaLowDefectProjection_gap_mass_ge β (Fin d) (Fin d)
     hgap hΩt hg hk ellC ellR hτ vO hvO hsym hC hR

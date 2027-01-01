@@ -150,7 +150,7 @@ theorem exists_stateBounds (D : PlanarBounds) (J : ℝ) (N : ℕ) {Δ : ℝ} (h�
       have h2 : regionEntropy Ψ A ≤ 4 * (CA * (edgeBoundary (planeDomainGraph Λ) A).card) := by
         rw [hΨ, regionEntropy_groupVector]
         exact regionEntropy_boxState_le hΩ1 hcut (by positivity) (HA hΛ h hprod hΩ A)
-      nlinarith [hS' A]
+      linarith only [hS' A, hle1, h2, hbR]
   · intro m s₀ hm T' hsep hw hTne hclear
     have hm1 := hpow1 ((le_max_right _ _).trans hm)
     have h2 := hcol m s₀ ((le_max_left _ _).trans hm) T' hsep hw hTne hclear

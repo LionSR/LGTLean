@@ -75,8 +75,8 @@ theorem IsLinkBasis.IsGlueballBandThree.second_order
     ∀ i j,
       ‖t i j - (if i = j then ((E 0 + a * (16 / 3) : ℝ) : ℂ) else 0) -
           glueballMatrixThree a β i j‖ ≤ K * (θ ^ 3 / a ^ 2) *
-            Real.exp (-((hypercubicNeighbours L D).dist i.1.1 j.1.1 / 2)) :=
-  IsLinkBasis.IsOrientedBand.second_order h
+            Real.exp (-((hypercubicNeighbours L D).dist i.1.1 j.1.1 / 2)) := by
+  simpa only [orientedCorrection, ↓reduceIte] using IsLinkBasis.IsOrientedBand.second_order h
 
 omit [μ.IsMulLeftInvariant] in
 theorem IsLinkBasis.IsGlueballBandThree.creation

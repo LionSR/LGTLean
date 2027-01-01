@@ -598,7 +598,7 @@ theorem stateBasis_equivFun_tmul_vacuum (φ : ⨂[ℂ] _ : V, (Multiplicative (Z
   · subst ht
     exact (congrArg (· • _) (ite_eq_left rfl)).trans
       ((one_smul ℂ _).trans (ite_eq_left rfl).symm)
-  · exact (congrArg (· • _) (ite_eq_right fun h ↦ ht h.symm)).trans
+  · exact (congrArg (· • _) (ite_eq_right ht)).trans
       ((zero_smul ℂ _).trans (ite_eq_right ht).symm)
 
 /-- **The gauging map of the example**: the gauging map of `ℤ₂` with Higgs matter sends a matter

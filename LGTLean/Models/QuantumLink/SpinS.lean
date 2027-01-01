@@ -269,8 +269,6 @@ theorem isSelfAdjoint_chainTerm (hL : 2 ≤ L) (J a μ g lam : ℝ) (j : Fin L) 
     have : (spinZ n).IsHermitian := by
       rw [Matrix.IsHermitian, spinZ, diagonal_conjTranspose]
       congr 1
-      funext b
-      simp
     exact this.pow 2
   have hc : ∀ A B, Commute (onSite j A : Matrix (Conf n L) (Conf n L) ℂ) (onSite (j + 1) B) :=
     fun A B ↦ (matrixNet (Basis n L)).commute_of_disjoint
@@ -400,10 +398,10 @@ theorem exists_power_protection {k q : ℕ} (hk : 1 ≤ k) (hq : 2 ≤ q) (n : �
     · rw [Matrix.IsHermitian, conjTranspose_sum]
       exact sum_congr rfl fun j _ ↦ isSelfAdjoint_chainTerm hL J a μ g lam j
     · rw [Matrix.IsHermitian, conjTranspose_smul, star_trivial, conjTranspose_sum]
-      congr 1
+      refine congrArg (V • ·) ?_
       refine sum_congr rfl fun j _ ↦ ?_
       rw [conjTranspose_smul, star_trivial, gaussOp_eq]
-      congr 1
+      refine congrArg₂ HSMul.hSMul rfl ?_
       exact isSelfAdjoint_intDiagonal _
   have h1 : ∀ j : Fin L, ‖flow H t (gaussOp j) - gaussOp j‖ ≤
       C * (n + 1) * (V ^ (1 / q : ℝ) / V + |t| / V ^ k) := fun j ↦ by

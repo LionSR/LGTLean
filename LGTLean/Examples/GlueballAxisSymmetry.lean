@@ -128,10 +128,10 @@ theorem IsLinkBasis.IsCreatedFrame.map_created
         exact Subtype.ext (inner_self_eq_zero.1 h3.symm)
       obtain ⟨u, hu⟩ := (LinearMap.injective_iff_surjective.1 hA) ⟨v, hvW⟩
       exact ⟨u, u.property, congrArg Subtype.val hu⟩
-    have h2 : ⟪v, hb.loopOperator (orientedSteps p' false) (Ψ 0) - g' p'⟫_ℂ = 0 :=
-      hc.inner_sub_eq_zero p' v hvW
-    have h3 : ⟪u, hb.loopOperator (orientedSteps p false) (Ψ 0) - g' p⟫_ℂ = 0 :=
-      hc.inner_sub_eq_zero p u hu
+    have h2 : ⟪v, hb.loopOperator (orientedSteps p' false) (Ψ 0) - g' p'⟫_ℂ = 0 := by
+      simpa only [id, Prod.mk.eta] using hc.inner_sub_eq_zero p' v hvW
+    have h3 : ⟪u, hb.loopOperator (orientedSteps p false) (Ψ 0) - g' p⟫_ℂ = 0 := by
+      simpa only [id, Prod.mk.eta] using hc.inner_sub_eq_zero p u hu
     rw [← hS.inner, huv, map_sub] at h3
     have h4 : S (hb.loopOperator (orientedSteps p false) (Ψ 0)) =
         z • hb.loopOperator (orientedSteps p' false) (Ψ 0) := by

@@ -8,6 +8,7 @@ import LGTLean.Net.MomentumShift
 import LGTLean.Reduction.BlochLevels
 import LGTLean.Reduction.OneParticleBand
 import QICLean.Analysis.FunctionalCalculus.SpectralQuadraticForm
+import Mathlib.MeasureTheory.Function.SpecialFunctions.Inner
 
 /-!
 # Resolving a wave packet into its energy levels

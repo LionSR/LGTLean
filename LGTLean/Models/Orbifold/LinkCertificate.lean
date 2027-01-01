@@ -87,6 +87,8 @@ theorem contDiff_displacement : ContDiff ℝ 1 (displacement (n := n)) :=
   (contDiff_real_smul contDiff_const contDiff_defect_mul).add
     (contDiff_real_smul (contDiff_im_det.div_const _) contDiff_I_smul)
 
+set_option maxHeartbeats 450000 in
+-- Combining the derivative estimates for the determinant and the defect exceeds the default limit.
 /-- Near `SU(N)` the potential is dominated by its derivative along
 `(Z Zᴴ - 1) Z + i (Im det Z) Z`. -/
 theorem exists_le_fderiv [Nonempty n] {κ : ℝ} (hκ : 0 < κ) :

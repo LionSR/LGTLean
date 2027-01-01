@@ -52,8 +52,7 @@ private theorem latticeInner_loopState_borel [m : MeasurableSpace (specialUnitar
         if J = K then 1 else 0 := by
   have := isOpenPosMeasure_of_mulLeftInvariant_of_compact (μ := μ) Set.univ isCompact_univ
     (by simp)
-  obtain rfl : m = Subtype.instMeasurableSpace :=
-    hm.measurable_eq.trans (@BorelSpace.measurable_eq _ _ _ (Subtype.borelSpace _)).symm
+  obtain rfl : m = borel _ := hm.measurable_eq
   exact latticeInner_loopState p μ hp hne J K
 
 /-- The inner product of a multiple of a vector with itself. -/
@@ -294,7 +293,8 @@ theorem IsLinkBasis.secondForm_self_two (hc : 0 < c) (hL : 3 ≤ L) (β : Plaque
     ring
   simp_rw [h3] at h1
   simp_rw [h4] at h2
-  refine (congrArg₂ (fun u w : ℂ ↦ -u + w) h1 h2).trans ?_
+  simp only [← IsLinkBasis.pairState.eq_def, ← IsLinkBasis.squareState.eq_def]
+  rw [h1, h2]
   rw [← Finset.sum_neg_distrib, ← Finset.sum_add_distrib]
   have h5 : ∀ r, -(((2 * (β r).re * (2 * (β r).re) : ℝ) : ℂ) *
       resolventForm (fun x ↦ ∑ e, a * ev (x e)) (3 * a) (hb.pairState r p) (hb.pairState r p)) +

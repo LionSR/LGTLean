@@ -210,9 +210,9 @@ theorem hasUnitaryFactors_dressedFlux {x : V} (p : Λ.Path x x) (hp : p.links.No
       (Lattice.Path.exists_touches_of_mem_interlaced p he))
       (isAdjoint_leftHom_neg_one h b) ?_ fun ⟨k, η⟩ ⟨l, η'⟩ h0 ↦ ?_
     · rw [← map_mul, one_neg_one_mul_self, map_one]
-    · rw [leftHom_signBasis, map_smul, Finsupp.smul_apply, Module.Basis.repr_self,
+    · rw [leftHom_signBasis, map_smul, _root_.smul_apply, Module.Basis.repr_self,
         Finsupp.single_apply] at h0
-      exact (Prod.mk.inj (ite_ne_right_iff.1 (right_ne_zero_of_smul h0)).1).1.symm
+      exact (Prod.mk.inj (ite_ne_right_iff.1 (right_ne_zero_of_smul h0)).1).1
   · obtain ⟨e, he⟩ := hp
     exact ⟨_, Finset.mem_map_of_mem _ (Lattice.subset_touching _ he)⟩
 

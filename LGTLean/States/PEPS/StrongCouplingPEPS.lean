@@ -204,7 +204,7 @@ theorem exists_isGappedGroundState (o : K) (f : K → ℝ) {Δ v : ℝ} {k d : �
     Matrix.isHermitian_diagonal_of_self_adjoint _ (funext fun x ↦ Complex.conj_ofReal _)
   have hH : Ψ.hamiltonian = Matrix.diagonal (fun x ↦
       (ProductVacuum.energy (fun _ : Link L ↦ f) x : ℂ)) + Φ.hamiltonian := by
-    rw [Interaction.hamiltonian, Fintype.sum_sum_type]
+    rw [LocalInteraction.hamiltonian, Fintype.sum_sum_type]
     congr 1
     ext x y
     rw [Matrix.sum_apply]
@@ -216,7 +216,7 @@ theorem exists_isGappedGroundState (o : K) (f : K → ℝ) {Δ v : ℝ} {k d : �
     exacts [hdiag e, hherm p]
   have hHherm : (Matrix.diagonal (fun x ↦ (ProductVacuum.energy (fun _ : Link L ↦ f) x : ℂ)) +
       Φ.hamiltonian).IsHermitian := by
-    rw [← hH, Interaction.hamiltonian, IsHermitian, conjTranspose_sum]
+    rw [← hH, LocalInteraction.hamiltonian, IsHermitian, conjTranspose_sum]
     exact Finset.sum_congr rfl fun i _ ↦ hΨ i
   obtain ⟨E₀, ψ, hψ⟩ := h.exists_isDressedVacuum (Q := ℤ) (q := fun _ ↦ 0)
     (fun _ _ _ ↦ rfl) fun _ _ _ _ ↦ rfl

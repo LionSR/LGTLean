@@ -163,7 +163,7 @@ theorem raisesBy_matterAlg {f : κ → ℕ} (v : V) (A : Module.End ℂ Mm) (s :
     · refine (hkl ?_).elim
       rw [Module.Basis.tensorProduct_apply, LinearMap.lTensor_tmul,
         Module.Basis.tensorProduct_repr_tmul_apply, b.repr_self, Finsupp.single_apply,
-        ite_eq_right hkl']
+        ite_eq_right (Ne.symm hkl')]
       simp
   · exact (isFactorAction_siteAction (b.tensorProduct bm) (Sum.inr v)).raisesBy_zero
       (f := fun k ↦ f (k s).1) (fun k a ↦ by rw [Function.update_of_ne hs]) _

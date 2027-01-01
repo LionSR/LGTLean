@@ -285,7 +285,7 @@ theorem notMem_spectrumSet_restrict {M : Submodule ℂ ω.GNS} [CompleteSpace M]
       ‖y‖ ^ 2 := by
     have hc : IsClosed {y : ω.GNS | (s ^ 2 + 1 ^ 2) *
         ‖V.laplace ((1 : ℝ) - Complex.I * lam) y‖ ^ 2 ≤ ‖y‖ ^ 2} :=
-      isClosed_le (continuous_const.mul ((UnitaryFlow.continuous_laplace hz).norm.pow 2))
+      isClosed_le (continuous_const.mul ((UnitaryFlow.continuous_laplace (V := V) hz).norm.pow 2))
         (continuous_norm.pow 2)
     refine fun y hy ↦ closure_minimal ?_ hc (hS hy)
     rintro _ ⟨X, hX, rfl⟩

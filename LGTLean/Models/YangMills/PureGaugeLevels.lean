@@ -141,7 +141,7 @@ theorem ketL2_vacuum_mem_invariantLinks :
     exact Finset.prod_eq_one fun e _ ↦ ite_eq_left (by rw [h])
   · rw [ite_eq_right h]
     obtain ⟨e, he⟩ := Function.ne_iff.1 h
-    exact Finset.prod_eq_zero (Finset.mem_univ e) (ite_eq_right fun h ↦ he h.symm)
+    exact Finset.prod_eq_zero (Finset.mem_univ e) (ite_eq_right he)
 
 /-! ### The reach of a plaquette -/
 

@@ -32,7 +32,8 @@ def weightMass (D : ℝ) (m : ℕ) (a α : ℝ) : ℝ :=
 
 theorem weightMass_pos (hD : 0 < D) (m : ℕ) (ha : 0 < a) (hα : 0 < α) :
     0 < weightMass D m a α :=
-  mul_pos hD (zero_lt_one.trans_le (Real.one_le_tsum_nat_pow_mul_exp_neg_mul_rpow m ha hα))
+  mul_pos hD ((Real.summable_nat_pow_mul_exp_neg_mul_rpow m ha hα).tsum_pos
+    (fun _ ↦ by positivity) 0 (by positivity))
 
 theorem Geometry.sum_weight_le (g : Geometry V D m) (hD : 0 ≤ D)
     (ha : 0 < a) (hα : 0 < α) (x : V) :

@@ -197,7 +197,7 @@ theorem exists_dressed_product {Ω : ∀ e, X e → ℂ} (hΩ : ∀ e, star (Ω 
       by_cases hxy : x = y
       · simp [hxy, energy]
       · simp [hxy]
-    · rw [Interaction.hamiltonian, Interaction.hamiltonian, Matrix.mul_sum, Matrix.sum_mul]
+    · rw [LocalInteraction.hamiltonian, LocalInteraction.hamiltonian, Matrix.mul_sum, Matrix.sum_mul]
   have hL2 : IsWeakPerturbationL2 o ε Ψ Δ v k d :=
     { energy_vacuum := hεo
       le_energy := hε

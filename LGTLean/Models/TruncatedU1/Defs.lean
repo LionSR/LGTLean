@@ -120,8 +120,6 @@ theorem isGaussLaw_gaussOp : (system c Λ F s).IsGaussLaw (fun _ ↦ parity ℂ)
 theorem isSelfAdjoint_gaussOp (v : V) : IsSelfAdjoint (gaussOp c Λ F s v) := by
   rw [gaussOp_eq_diagonal, IsSelfAdjoint, star_eq_conjTranspose, diagonal_conjTranspose]
   congr 1
-  funext q
-  simp
 
 /-- The spectrum of the generator consists of its values on the configurations. -/
 theorem exists_gaussValue_of_mem_spectrum {v : V} {μ : ℝ}

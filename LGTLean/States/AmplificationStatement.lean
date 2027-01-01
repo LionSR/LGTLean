@@ -227,37 +227,59 @@ private theorem isNearProduct_of_realization [NeZero q]
     ext i j
     simp only [kroneckerMap_apply, Matrix.sub_apply, sub_mul]
   let Dfull := contractionWord k u.1 u.2
-  obtain ⟨U, hUsupp, hUunit, hUerr⟩ := exists_ancilla_unitary_of_good_realization hRsupp
-    hLt (D := Dfull) (Dret := Dret) (g := (Pg ⊗ₖ I₂) *ᵥ (Rp *ᵥ φ)) (M₀ := M₀) (ε := ε)
-    (a := 3 * ε + ε) hφ1 hη1 hζn
-    (by
-      rw [mulVec_mulVec, ← mul_kronecker_mul, Matrix.one_mul,
-        contractionWord_mul_vecMulVec_self k hkle hkΩ])
-    hgr
-    (by
-      have hsub : Rp *ᵥ φ - (Pg ⊗ₖ I₂) *ᵥ (Rp *ᵥ φ) = ((1 - Pg) ⊗ₖ I₂) *ᵥ (Rp *ᵥ φ) := by
+  have hLζ : ‖WithLp.toLp 2 ((Lt ⊗ₖ I₂) *ᵥ (Rp *ᵥ φ) -
+      (Pg ⊗ₖ I₂) *ᵥ (Rp *ᵥ φ))‖ ≤ 3 * ε := by
+    refine norm_truncated_restoring_sub_le (D := Dfull ⊗ₖ I₂)
+      (Dret := Dret ⊗ₖ I₂) (M₀ := M₀) ?_ ?_ ?_ ?_ hζn
+    · rw [mulVec_mulVec, ← mul_kronecker_mul, Matrix.one_mul,
+        contractionWord_mul_vecMulVec_self k hkle hkΩ]
+    · have hsub : Rp *ᵥ φ - (Pg ⊗ₖ I₂) *ᵥ (Rp *ᵥ φ) = ((1 - Pg) ⊗ₖ I₂) *ᵥ (Rp *ᵥ φ) := by
         rw [hsubk, sub_mulVec, one_kronecker_one, one_mulVec]
       rw [hsub]
-      exact hXu)
-    (by
-      rw [hsubk, sub_mulVec, hcol]
+      exact hXu
+    · rw [sub_mulVec, hcol]
       have h1 : Dfull = ((List.ofFn u.2).reverse.map fun i ↦ CFC.sqrt (1 - k i)).prod :=
         contractionWord_eq_prod_reverse k _ _
       have h2 : Dret = (((List.ofFn u.2).filter fun i ↦ decide (P i)).reverse.map
           fun i ↦ CFC.sqrt (1 - k i)).prod := contractionWord_partitionWords_fst P k u
       rw [h1, h2]
-      exact hYu)
-    hZu
+      exact hYu
+    · rw [← hsubk]
+      exact (mul_le_mul_of_nonneg_left (l2_opNorm_kronecker_one_le _)
+        (zero_le_one.trans hM₀)).trans hZu
+  have hfix : toEuclideanCLM (𝕜 := ℂ) Dretᴴ Ω = Ω := by
+    apply WithLp.ofLp_injective 2
+    rw [ofLp_toEuclideanCLM]
+    exact conjTranspose_contractionWord_mulVec_self (fun i : {i // P i} ↦ k i)
+      (fun i ↦ hkle i) (fun i ↦ hkΩ i) _ _
+  have hLΩ : ‖WithLp.toLp 2 (Ltᴴ *ᵥ WithLp.ofLp Ω) - Ω‖ ≤ ε :=
+    norm_truncated_adjoint_sub_le (L' := Lt) hfix hΩ.le hM₀ hZu
+  let sp := ancillaSplit q X
+  have hvec (B : Matrix ((↥Λ → Fin q) × (RegionalConfiguration q X × RegionalConfiguration q X))
+      ((↥Λ → Fin q) × (RegionalConfiguration q X × RegionalConfiguration q X)) ℂ)
+      (w : (↥Λ → Fin q) × (RegionalConfiguration q X × RegionalConfiguration q X) → ℂ) :
+      B.submatrix sp sp *ᵥ (w ∘ sp) = (B *ᵥ w) ∘ sp := by
+    rw [submatrix_mulVec_equiv, Function.comp_assoc, Equiv.self_comp_symm, Function.comp_id]
+  have hnorm (w : (↥Λ → Fin q) × (RegionalConfiguration q X × RegionalConfiguration q X) → ℂ) :
+      ‖WithLp.toLp 2 (w ∘ sp)‖ = ‖WithLp.toLp 2 w‖ := EuclideanSpace.norm_toLp_comp_equiv sp w
+  have hsupp : ((Lt ⊗ₖ I₂) * Rp).submatrix sp sp ∈ supportedOperators (fun _ ↦ Fin q)
+      (N.disjSum (Finset.univ.disjSum ∅) : Finset (AncillaSites Λ X)) := by
+    rw [← submatrix_mul_equiv _ _ _ sp]
+    exact mul_mem (kronecker_one_submatrix_ancillaSplit_mem_supportedOperators hLt) hRsupp
+  obtain ⟨U, hUsupp, hUunit, hUerr⟩ := exists_supported_unitary_sub_le _ hsupp
+    (φ := φ ∘ sp) (η := η ∘ sp) (a := 4 * ε) (b := 3 * ε)
+    ((hnorm _).trans hφ1) ((hnorm _).trans hη1)
     (by
-      have hfix : toEuclideanCLM (𝕜 := ℂ) Dretᴴ Ω = Ω := by
-        apply WithLp.ofLp_injective 2
-        rw [ofLp_toEuclideanCLM]
-        exact conjTranspose_contractionWord_mulVec_self (fun i : {i // P i} ↦ k i)
-          (fun i ↦ hkle i) (fun i ↦ hkΩ i) _ _
-      have h := hadj Lt
-      have hLΩ : ‖WithLp.toLp 2 (Ltᴴ *ᵥ WithLp.ofLp Ω) - Ω‖ ≤ ε :=
-        norm_truncated_adjoint_sub_le (L' := Lt) hfix hΩ.le hM₀ hZu
-      linarith only [h, hLΩ])
+      rw [conjTranspose_submatrix, hvec, ← WithLp.toLp_sub]
+      refine (hnorm (((Lt ⊗ₖ I₂) * Rp)ᴴ *ᵥ η - φ)).trans_le ?_
+      rw [WithLp.toLp_sub]
+      linarith only [hadj Lt, hLΩ])
+    (by
+      rw [hvec, hnorm, ← mulVec_mulVec]
+      have htri := norm_add_le (WithLp.toLp 2 ((Lt ⊗ₖ I₂) *ᵥ (Rp *ᵥ φ) -
+        (Pg ⊗ₖ I₂) *ᵥ (Rp *ᵥ φ))) (WithLp.toLp 2 ((Pg ⊗ₖ I₂) *ᵥ (Rp *ᵥ φ)))
+      rw [← WithLp.toLp_add, sub_add_cancel] at htri
+      linarith only [htri, hLζ, hgr])
   have hδ : ‖WithLp.toLp 2 (U *ᵥ (φ ∘ ancillaSplit q X)) -
       WithLp.toLp 2 (η ∘ ancillaSplit q X)‖ ≤
         9 * (n : ℝ) ^ (-((4 * (M + 2) : ℕ) : ℝ) / 2) := by

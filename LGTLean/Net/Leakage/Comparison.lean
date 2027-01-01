@@ -91,7 +91,7 @@ theorem repr_basis_eq_repr_basis {ψ : κ' → κ} {l' j : κ'} {l : κ} (h : l'
     b'.repr (b' l') j = b.repr (b l) (ψ j) := by
   classical
   rw [b.repr_self, b'.repr_self, Finsupp.single_apply, Finsupp.single_apply]
-  simp only [h]
+  rw [eq_comm (a := j), eq_comm (a := ψ j), h]
 
 /-- A diagonal operator with real entries is symmetric. -/
 theorem basisInner_apply_of_diagonal {A : Module.End ℂ M} {a : κ → ℝ}

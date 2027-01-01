@@ -43,12 +43,12 @@ def sgn (𝕜 : Type*) [CommRing 𝕜] (z : ZMod 2) : 𝕜 := if z = 0 then 1 el
 @[simp] lemma sgn_one : sgn 𝕜 1 = -1 := by simp [sgn]
 
 lemma sgn_add (a b : ZMod 2) : sgn 𝕜 (a + b) = sgn 𝕜 a * sgn 𝕜 b := by
-  rcases Hypercube.zmod_two_eq_zero_or_one a with rfl | rfl <;> rcases
-    Hypercube.zmod_two_eq_zero_or_one b with rfl | rfl <;>
+  rcases ZMod.eq_zero_or_one a with rfl | rfl <;> rcases
+    ZMod.eq_zero_or_one b with rfl | rfl <;>
     simp [CharTwo.add_self_eq_zero]
 
 lemma sgn_mul_self (a : ZMod 2) : sgn 𝕜 a * sgn 𝕜 a = 1 := by
-  rcases Hypercube.zmod_two_eq_zero_or_one a with rfl | rfl <;> simp
+  rcases ZMod.eq_zero_or_one a with rfl | rfl <;> simp
 
 lemma sgn_eq_or (a : ZMod 2) : sgn 𝕜 a = 1 ∨ sgn 𝕜 a = -1 := by
   unfold sgn; split_ifs <;> simp
@@ -145,7 +145,7 @@ lemma commute_velocity {M : Matrix (Parity d) (Parity d) 𝕜}
     (by simp) fun i _ ↦ ?_
   · have h := (hS.mul_right hT).smul_right (sgn 𝕜 (twist S T))
     rwa [velocity_mul_velocity, smul_smul, sgn_mul_self, one_smul] at h
-  · rcases Hypercube.zmod_two_eq_zero_or_one (S i) with h | h <;> rw [h]
+  · rcases ZMod.eq_zero_or_one (S i) with h | h <;> rw [h]
     · simp
     · exact hM i
 

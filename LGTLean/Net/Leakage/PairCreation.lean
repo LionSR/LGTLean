@@ -264,6 +264,7 @@ theorem norm_pairVacuum_sub_starProjection (hk : Function.Injective k) {P : κ �
     congr 1
     change _ = toL2 b (b (k n)) j
     rw [toL2_apply, b.repr_self, Finsupp.single_apply]
+    exact if_congr eq_comm rfl rfl
   have hyk : ∀ n, y (k n) = c n := fun n ↦ by
     refine (hcoord (k n)).unique ?_
     convert hasSum_single n fun m hm ↦ ?_ using 1
@@ -374,18 +375,18 @@ private theorem basisInner_symm_pair (x y : M) :
     basisInner b (H x) y = basisInner b x (H y) := by
   refine basisInner_apply_of_basis (fun m n ↦ ?_) x y
   rw [basisInner_basis_left, basisInner_basis_right, hH, hH]
-  simp only [map_add, map_smul, Finsupp.add_apply, Finsupp.smul_apply, b.repr_self, smul_eq_mul,
+  simp only [map_add, map_smul, _root_.add_apply, _root_.smul_apply, b.repr_self, smul_eq_mul,
     Finsupp.single_apply]
   rcases eq_or_ne n (m + 1) with rfl | h1
-  · simp [show m + 1 + 1 ≠ m by omega]
+  · simp [show m ≠ m + 1 + 1 by omega, show m + 1 ≠ m - 1 by omega]
   rcases eq_or_ne m (n + 1) with rfl | h2
-  · simp [show n + 1 + 1 ≠ n by omega]
-  · rw [ite_eq_right h1.symm, ite_eq_right h2.symm]
+  · simp [show n ≠ n + 1 + 1 by omega, show n + 1 ≠ n - 1 by omega]
+  · rw [ite_eq_right h1, ite_eq_right h2]
     rcases m with _ | m <;> rcases n with _ | n
     · simp
-    · simp [show n ≠ 0 by omega]
-    · simp [show m ≠ 0 by omega]
-    · simp [show m ≠ n + 1 by omega, show n ≠ m + 1 by omega]
+    · simp [show 0 ≠ n by omega]
+    · simp [show 0 ≠ m by omega]
+    · simp [show n + 1 ≠ m by omega, show m + 1 ≠ n by omega]
 
 private theorem apply_basis_pair (n : ℕ) : H (b n) = (0 : ℕ → ℂ) n • b n +
     ∑ i, (![fun n : ℕ ↦ (r : ℂ) * (n + 1), fun n : ℕ ↦ (r : ℂ) * n] : Fin 2 → ℕ → ℂ) i n •

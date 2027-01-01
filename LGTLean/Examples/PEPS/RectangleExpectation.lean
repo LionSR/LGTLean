@@ -228,7 +228,7 @@ theorem integral_mul_eval_amplitude_sq
 
 theorem coeff_sum_monomial (m : ℕ → ℂ) (N k : ℕ) :
     (∑ j ∈ range N, monomial j (m j)).coeff k = if k < N then m k else 0 := by
-  simp only [finsetSum_coeff, coeff_monomial_apply, sum_ite_eq', mem_range]
+  simp only [finsetSum_coeff, coeff_monomial_apply, sum_ite_eq, mem_range]
 
 /-- **The Wilson loops around rectangles of width one at small `z`**: for `t = x = 0`, real `z`
 and `1 ≤ l < L`, `⟨W⟩ = (4/3) (3z⁴/8)^l + O(z^{4l+2})`, for the `l × 1` rectangle (`a = false`)

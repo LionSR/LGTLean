@@ -381,7 +381,7 @@ theorem electricHamiltonian_eq_zero_iff {κ : ℂ} (hκ : κ ≠ 0) (ψ : StateS
       simp [this]
     · have hne : ((fun _ ↦ (), fun _ ↦ false) : (V → Unit) × (E → Bool)) ≠ p :=
         fun h ↦ hp (congrArg Prod.snd h).symm
-      simp only [hne, ite_false, mul_zero]
+      simp only [Ne.symm hne, ite_false, mul_zero]
       refine h1.resolve_left fun h0 ↦ hp (funext fun e ↦ ?_)
       have : #{e | p.2 e} = 0 := by
         have := (mul_eq_zero.mp h0).resolve_left hκ

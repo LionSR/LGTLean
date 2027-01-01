@@ -101,8 +101,9 @@ theorem continuous_weightedEntropy :
   set T : Set (Matrix m n ℂ) := {M | (M * Mᴴ).trace.re < R}
   have hT : T ∈ 𝓝 M₀ := (isOpen_lt htr continuous_const).mem_nhds
     (show (M₀ * M₀ᴴ).trace.re < R from lt_add_one _)
-  refine ContinuousAt.sub ?_ (Real.continuous_negMulLog.comp htr).continuousAt
+  unfold weightedEntropy
   simp_rw [vonNeumannEntropy_eq_re_trace_cfc]
+  refine ContinuousAt.sub ?_ (Real.continuous_negMulLog.comp htr).continuousAt
   have hcfc : ContinuousOn (fun M : Matrix m n ℂ ↦ cfc Real.negMulLog (M * Mᴴ)) T :=
     ContinuousOn.cfc' (isCompact_Icc (a := (0 : ℝ)) (b := R)) Real.negMulLog hc.continuousOn
       (fun M hM ↦ by

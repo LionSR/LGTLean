@@ -131,7 +131,7 @@ theorem isBNTSectorPresentation_rotatePhysical {A : MPSTensor d D}
     {P : SectorDecomposition (Fin d)} (hP : IsBNTSectorPresentation A P)
     {U : Matrix (Fin d) (Fin d) ℂ} (hU : U ∈ unitaryGroup (Fin d) ℂ) :
     IsBNTSectorPresentation (rotatePhysical U A)
-      (P.withBasis fun j ↦ rotatePhysical U (P.basis j)) where
+      (P.replaceBasis fun j ↦ rotatePhysical U (P.basis j)) where
   basisCount_pos := hP.basisCount_pos
   sameMPV₂Pos N hN σ := by
     rw [mpv_rotatePhysical_eq_sum_coeff hP.sameMPV₂Pos U hN σ,

@@ -64,7 +64,7 @@ theorem exists_interaction_of_terms {P : Finset V → Prop} [Fintype {D // P D}]
     have h1 : (univ.filter fun j ↦ S j = D.1).card ≤ n :=
       (card_le_card fun j hj ↦ mem_filter.2 ⟨mem_univ j, (mem_filter.1 hj).2 ▸ hv⟩).trans (hn v)
     exact mul_le_mul_of_nonneg_right (by exact_mod_cast h1) hJ0
-  · rw [Interaction.hamiltonian]
+  · rw [LocalInteraction.hamiltonian]
     simp only [sum_filter]
     rw [sum_comm]
     refine sum_congr rfl fun j _ ↦ ?_
@@ -167,7 +167,7 @@ theorem norm_gridOp_le (A : Matrix (I → B) (I → B) ℂ) : ‖gridOp pos σ A
       (A ⊗ₖ (1 : Matrix (Dummy pos → B) (Dummy pos → B) ℂ)) := by
     rw [gridOp, reindex_apply, Equiv.symm_symm]
   rw [h1]
-  exact (l2_opNorm_reindex_le_equiv _ _).trans (l2_opNorm_kronecker_one_le A)
+  exact (l2_opNorm_reindex _ _ _).trans_le (l2_opNorm_kronecker_one_le A)
 
 /-! ### The places without a variable -/
 
@@ -304,6 +304,8 @@ theorem norm_gridState (b₀ : B) (Ω : EuclideanSpace ℂ (I → B)) :
   rw [sum_eq_single (fun _ ↦ b₀) (fun m _ hm ↦ by simp [gridState, hm]) (by simp)]
   simp [gridState]
 
+set_option maxHeartbeats 450000 in
+-- The ground space calculation composes the site and grid reindexings.
 /-- **The ground state on the grid.** Let `H = Σ_j h_j` be a Hamiltonian of the variables with the
 unique ground state `Ω` and the gap `Δ`, with terms of norm at most `J`, each vertex in the supports
 of at most `n` terms, and supports of diameter at most `R`. Then `Ω` on the grid is the unique
@@ -367,7 +369,7 @@ theorem isRangeSquareGroundState_gridState {K : Type*} [Fintype K] {S : K → Fi
     (P := IsAdmissibleSupport (rectangularDomain L L) R) (h := fun j ↦ reindex W W (h j))
     (S := fun j ↦ (T j).map (rectangleSiteEquiv L L).toEmbedding) hT' hR'
     (fun D hD ↦ hD.1) (fun j ↦ (hh' j).submatrix _) (add_nonneg hJ0 hΔ.le)
-    (fun j ↦ (l2_opNorm_reindex_le_equiv _ _).trans (hJ' j)) (n := n + k) fun v ↦ by
+    (fun j ↦ (l2_opNorm_reindex _ _ _).trans_le (hJ' j)) (n := n + k) fun v ↦ by
       refine (card_le_card fun j hj ↦ ?_).trans (hn' ((rectangleSiteEquiv L L).symm v))
       exact mem_filter.2 ⟨mem_univ j, mem_map_equiv.1 (mem_filter.1 hj).2⟩
   -- the Hamiltonian
@@ -382,7 +384,7 @@ theorem isRangeSquareGroundState_gridState {K : Type*} [Fintype K] {S : K → Fi
       congr 1
       ext c c'
       simp only [h, Sum.elim_inl, Matrix.sum_apply, gridOp, submatrix_apply, kroneckerMap_apply,
-        Interaction.hamiltonian, sum_mul]
+        LocalInteraction.hamiltonian, sum_mul]
     rw [h3, ← h5]
     exact (map_sum (reindexLinearEquiv ℂ ℂ W W) h univ).symm
   have h6 : (dummyEnergy pos b₀ Δ).IsHermitian :=

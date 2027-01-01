@@ -258,7 +258,7 @@ theorem zmodProj_mul_self {Q : Matrix b b ℂ} (hQ : Q ^ N = 1) (k : ZMod N) :
   rw [zmodProj, smul_mul_assoc, Finset.sum_mul]
   simp only [smul_mul_assoc, ← pow_val_add_one hQ]
   rw [h, smul_comm (stdAddChar (-k) : ℂ)]
-  congr 1
+  refine congrArg (fun M : Matrix b b ℂ ↦ (N : ℂ)⁻¹ • M) ?_
   rw [Finset.smul_sum]
   refine Finset.sum_congr rfl fun m _ ↦ ?_
   rw [smul_smul, ← AddChar.map_add_eq_mul]
@@ -282,7 +282,10 @@ theorem zmodProj_mul_pow_val {Q : Matrix b b ℂ} (hQ : Q ^ N = 1) (k m : ZMod N
 
 theorem commute_zmodProj {Q R : Matrix b b ℂ} (h : Commute R Q) (k : ZMod N) :
     Commute R (zmodProj N Q k) :=
-  ((Commute.sum_right _ _ _ fun m _ ↦ (h.pow_right m.val).smul_right _).smul_right _)
+  by
+    unfold zmodProj
+    apply Commute.smul_right
+    exact Commute.sum_right _ _ _ fun m _ ↦ (h.pow_right m.val).smul_right _
 
 /-- **The spectral projections are complete orthogonal idempotents.** -/
 theorem isCompl_zmodProj {Q : Matrix b b ℂ} (hQ : Q ^ N = 1) :

@@ -132,7 +132,7 @@ theorem region_localization_onsite (hq : 1 ≤ q) (hJ : 0 ≤ J) (h : PlaneInter
   have hHh : h.hamiltonian.IsHermitian := Interaction.isHermitian_hamiltonian hh
   have hτ (s : ℝ) (B : Matrix (↥Λ → Fin q) (↥Λ → Fin q) ℂ) :
       ‖heisenbergEvolution h.hamiltonian s B‖ = ‖B‖ :=
-    norm_hermitianUnitaryPath_conj hHh B s
+    norm_hermitianUnitaryPath_conj hHh hHh B s
   have hdisj (y : ↥Λ) (hy : y ∉ graphNeighborhood (planeDomainGraph Λ) S l) :
       Disjoint S (graphBall (planeDomainGraph Λ) y l) :=
     Finset.disjoint_left.mpr fun x hxS hxball ↦
@@ -155,7 +155,7 @@ theorem region_localization_onsite (hq : 1 ≤ q) (hJ : 0 ≤ J) (h : PlaneInter
     have h1 := norm_heisenberg_sub_regionExpectation_le_onsite (G := planeDomainGraph Λ) (R := R)
       (a := y) (offsite h) (isHermitian_offsite_term h hh) (fun Y ↦ Y.property.edist_le)
       (fun Y ↦ Y.property.card_le)
-      (PlaneInteraction.sum_norm_term_containing_le (offsite h) (norm_offsite_term_le h hJ hhJ) hJ)
+      (PlaneInteraction.sum_norm_term_containing_le (offsite h) (norm_offsite_term_le h hJ hhJ))
       (fun x d ↦ card_planeDomainGraph_sphere_le Λ x d) (K := onsite h) (fun x ↦ h.mem _)
       (fun x ↦ hh _) (S := {y}) (fun x hx ↦ by simp [Finset.mem_singleton.1 hx]) hU l (-t)
     rw [← hamiltonian_eq_onsite_add_offsite, CStarRing.norm_of_mem_unitary hUu, one_mul,
@@ -243,7 +243,7 @@ theorem supported_gaussian_integral_onsite (hq : 1 ≤ q) (hJ : 0 ≤ J) (g : Pl
       (2 * onsitePrefactor R * (Λ.card : ℝ) * Real.exp (v * T - 1 / 2 * l)))
     (by positivity) (by positivity)
     (fun t ht ↦ (hnear _ (supportedOperators_mono (fun _ hx ↦ Finset.mem_union_left Z hx) (hW t)) t
-      ht).trans_eq (by rw [GaussianFilter.norm_intertwinerIntegrand hN' hN W t]))
+      ht).trans_eq (by rw [norm_hermitianUnitaryPath_conj hN' hN W t]))
     (hnear (g.hamiltonian - H)
       (supportedOperators_mono (fun _ hx ↦ Finset.mem_union_right Q hx) hD))
   exact ⟨M, hMs, hMn, hMe.trans_eq (by ring)⟩

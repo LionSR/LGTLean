@@ -48,7 +48,7 @@ theorem norm_wilsonLine_apply_le_one : ∀ {x y : V} (p : Λ.Path x y),
     ‖S.wilsonLine p () ()‖ ≤ 1
   | _, _, .nil _ => by
     rw [wilsonLine_nil, Matrix.one_apply_eq]
-    exact IsStarProjection.norm_le 1 (.one _)
+    exact IsStarProjection.norm_le (.one _)
   | _, _, .forward e p => by
     rw [wilsonLine_forward, Matrix.mul_apply, Finset.univ_unique, Finset.sum_singleton]
     exact norm_mul_le_one (hU e) (norm_wilsonLine_apply_le_one p)
@@ -74,7 +74,7 @@ theorem norm_fermionHopping_le_one {x y : V} (p : Λ.Path x y) : ‖S.fermionHop
   have hs : ∀ x, ‖S.jwString τ x‖ ≤ 1 := fun x ↦ by
     have h1 : ‖S.jwString τ x‖ * ‖S.jwString τ x‖ ≤ 1 := by
       rw [← CStarRing.norm_star_mul_self, star_jwString hτs, S.jwString_mul_self τ hτ]
-      exact IsStarProjection.norm_le 1 (.one _)
+      exact IsStarProjection.norm_le (.one _)
     nlinarith [norm_nonneg (S.jwString τ x)]
   rw [fermionHopping, dotProduct, Finset.univ_unique, Finset.sum_singleton, mulVec, dotProduct,
     Finset.univ_unique, Finset.sum_singleton]

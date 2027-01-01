@@ -6,6 +6,7 @@ Authors: LGTLean contributors
 import LGTLean.Net.CompactSelection
 import LGTLean.Reduction.PacketWeights
 import QICLean.Probability.Haar.UnitaryHaar
+import Mathlib.Analysis.Matrix.MeasurableSpace
 import Mathlib.Analysis.Matrix.Normed
 
 /-!

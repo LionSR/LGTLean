@@ -150,13 +150,12 @@ theorem coupled_cutoffInteraction (s : Finset κ) {ρ : ℝ} (hρ : ρ ≠ 0) :
     coupled (cutoffInteraction Λ b s plaq fun p ↦ (ρ : ℂ)⁻¹ * β p) (fun _ ↦ (ρ : ℂ)) =
       cutoffInteraction Λ b s plaq β := by
   have hρ' : (ρ : ℂ) ≠ 0 := Complex.ofReal_ne_zero.2 hρ
-  refine Interaction.ext (funext fun p ↦ ?_)
+  refine ManyBody.LocalInteraction.ext (funext fun p ↦ ?_)
   rw [coupled_term]
   change (ρ : ℂ) • (((ρ : ℂ)⁻¹ * β p) • _ + star ((ρ : ℂ)⁻¹ * β p) • _) = β p • _ + star (β p) • _
   have h : star ((ρ : ℂ)⁻¹ * β p) = (ρ : ℂ)⁻¹ * star (β p) := by
     rw [star_mul', star_inv₀]
     congr 2
-    exact Complex.conj_ofReal ρ
   rw [h, smul_add, smul_smul, smul_smul, mul_inv_cancel_left₀ hρ', mul_inv_cancel_left₀ hρ']
 
 /-! ### The matrix elements of the Hamiltonian -/

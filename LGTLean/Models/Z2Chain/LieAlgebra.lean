@@ -82,7 +82,7 @@ theorem mem_zzLie_iff (A : ChainMatrix m) : A ∈ zzLie m ↔ Aᴴ = -A ∧ time
   rw [zzLie_toSubmodule, mem_span_pauliString_iff]
   refine and_congr_right fun hA ↦ (Iff.trans ?_ (commute_reversal_iff hA).symm)
   refine forall_congr' fun v ↦ imp_congr_left ?_
-  rcases Hypercube.zmod_two_eq_zero_or_one ((chainForm m).Q v) with h | h
+  rcases ZMod.eq_zero_or_one ((chainForm m).Q v) with h | h
   · exact ⟨fun _ ↦ h, fun _ h' ↦ absurd (h.symm.trans h') (by decide)⟩
   · exact ⟨fun h' ↦ absurd h h', fun h' ↦ absurd (h'.symm.trans h) (by decide)⟩
 
@@ -214,7 +214,7 @@ theorem mem_giLie_iff (hm : 0 < m) (A : ChainMatrix m) :
     refine (commute_pauliString_iff _ _).2 fun v hv ↦ ?_
     by_contra hne
     have h1 : ∀ s, (chainForm m).B v (gauss s) = 0 := fun s ↦ by
-      rcases Hypercube.zmod_two_eq_zero_or_one ((chainForm m).B v (gauss s)) with h2 | h2
+      rcases ZMod.eq_zero_or_one ((chainForm m).B v (gauss s)) with h2 | h2
       · exact h2
       · exact absurd ((commute_pauliString_iff _ _).1 (h s) v h2) hne
     have h2 := (commutes_gauss_iff v).1 h1 c

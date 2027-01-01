@@ -87,7 +87,7 @@ private theorem reciprocal_expansion {d r : ℝ → ℝ} {A B C : ℝ}
   have h₀ : d 0 ≠ 0 := by simpa [he] using hA
   refine ⟨fun x ↦ -q x / d x, ?_, ?_⟩
   · unfold q p
-    exact ContinuousAt.div (by fun_prop) hd h₀
+    exact ContinuousAt.div (f := fun x ↦ -q x) (by unfold q p; fun_prop) hd h₀
   filter_upwards [hd.eventually_ne h₀] with x hx
   have h : p x * d x = -8 + x ^ 3 * q x := by
     rw [he]

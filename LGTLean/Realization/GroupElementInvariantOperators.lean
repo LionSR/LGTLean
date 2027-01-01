@@ -284,7 +284,6 @@ theorem matrixSystem_gauge_of_perm (k : V → G) :
     Option.mem_def, Option.some.injEq, Equiv.symm_apply_eq, gaugeConfig_apply, Prod.ext_iff,
     funext_iff, Finset.prod_ite_zero, Finset.prod_const_one, Finset.mem_univ, true_implies,
     ite_and]
-  by_cases h1 : q.1 = gaugeAct (Λ := Λ) k q'.1 <;> simp [h1, eq_comm]
 
 /-- **An operator commutes with a gauge transformation exactly when its coefficients are invariant
 under the simultaneous action on both configurations**: `O (k · q) (k · q') = O q q'`. -/

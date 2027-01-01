@@ -196,7 +196,8 @@ theorem IsLinkBasis.relabelL2_axisLinks_loopOperator (σ : Equiv.Perm (Fin D))
     rcases steps_axisPlaquettes σ p with h | h
     · rw [h]
     · rw [h, hb.loopOperator_reverse_two]
-  rw [h2] at h1
+  rw [ContinuousLinearMap.mul_def, ContinuousLinearMap.comp_apply, ContinuousLinearMap.mul_def,
+    ContinuousLinearMap.comp_apply, h2] at h1
   exact h1
 
 /-- **The permutations of the axes commute with the Hamiltonian.** -/

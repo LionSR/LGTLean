@@ -164,8 +164,10 @@ theorem hasSum_slice {ψ : ConfigL2 (E ⊕ V) (κ × m)} (hψ : ∀ g, gaugeL2 b
         rfl
   have hδ : ∀ {k k' : κ}, b.repr (b k) k' = if k = k' then 1 else 0 := fun {k k'} ↦ by
     rw [Module.Basis.repr_self, Finsupp.single_apply]
+    exact if_congr eq_comm rfl rfl
   have hδ' : ∀ {k k' : m}, bm.repr (bm k) k' = if k = k' then 1 else 0 := fun {k k'} ↦ by
     rw [Module.Basis.repr_self, Finsupp.single_apply]
+    exact if_congr eq_comm rfl rfl
   -- the other links
   have hlink : ∀ e' ≠ e, ∀ y : κ × m,
       b.repr (leftHom D (g (Λ.src e')) (rightHom D (g (Λ.dst e')) (b y.1))) (ζ (.inl e')).1 *
@@ -325,7 +327,6 @@ theorem chargeMatrix_one [DecidableEq m] (Q : Matter D (Module.End ℂ Mm)) :
   ext S S₁
   rw [chargeMatrix, Matrix.of_apply, map_one, Units.val_one, one_apply_eq_self,
     Module.Basis.repr_self, Finsupp.single_apply, Matrix.one_apply]
-  exact if_congr eq_comm rfl rfl
 
 omit [Fintype V] [Fintype E] hl hr hM in
 /-- If an element of the matrix does not depend on `U`, there is no flux on the link. -/
@@ -348,6 +349,7 @@ theorem eq_zero_of_sliceMatrix_const {ψ : ConfigL2 (E ⊕ V) (κ × m)} {e : E}
     field_simp
   have hb : ∀ k, b.coord k₀ (b k) = if k = k₀ then 1 else 0 := fun k ↦ by
     rw [Module.Basis.coord_apply, Module.Basis.repr_self, Finsupp.single_apply]
+    exact if_congr eq_comm rfl rfl
   have h2 := congrArg (b.coord k₀) h1
   rw [map_sum, map_smul, hb, ite_eq_right (Ne.symm hk₀), smul_zero,
     Finset.sum_eq_single k₀ (fun k _ h ↦ by rw [map_smul, hb, ite_eq_right h, smul_zero])

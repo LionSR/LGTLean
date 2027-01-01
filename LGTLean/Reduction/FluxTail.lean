@@ -118,10 +118,10 @@ def mulOp (G : X → ℝ) (C : ℝ) (hG : ∀ x, |G x| ≤ C) : ℓ²(X, ℂ) �
       rw [← tsum_norm_sq, mul_pow, ← tsum_norm_sq, ← tsum_mul_left]
       refine Summable.tsum_le_tsum (fun x ↦ ?_) (summable_norm_sq _)
         ((summable_norm_sq ψ).mul_left _)
-      simp only [LinearMap.coe_mk, AddHom.coe_mk, norm_mul, mul_pow, Complex.norm_real,
-        Real.norm_eq_abs]
+      change ‖(G x : ℂ) * ψ x‖ ^ 2 ≤ _
+      rw [norm_mul, mul_pow, Complex.norm_real, Real.norm_eq_abs]
       exact mul_le_mul_of_nonneg_right
-        (pow_le_pow_left₀ (abs_nonneg _) ((hG x).trans (le_abs_self C)) 2) (by positivity)
+        (pow_le_pow_left₀ (abs_nonneg _) ((hG x).trans (le_abs_self C)) 2) (sq_nonneg ‖ψ x‖)
 
 @[simp]
 theorem mulOp_apply (G : X → ℝ) (C : ℝ) (hG : ∀ x, |G x| ≤ C) (ψ : ℓ²(X, ℂ)) (x : X) :
@@ -496,7 +496,7 @@ theorem tsum_exp_ramp_mul_le (χ : ℓ²(X, ℂ)) :
       (‖mulOp (expWeight s m Λ₀ M) _ (abs_expWeight_le hs m Λ₀ M) χ‖ + ‖χ‖) ^ 2 := by
   set T := mulOp (expWeight s m Λ₀ M) _ (abs_expWeight_le hs m Λ₀ M) with hT
   have h : ∀ x, ((Real.exp (ramp s m Λ₀ M x) : ℝ) : ℂ) * χ x = (T χ + χ) x := fun x ↦ by
-    rw [lp.coeFn_add, Pi.add_apply, hT, mulOp_apply, expWeight]
+    rw [FunLike.coe_add, Pi.add_apply, hT, mulOp_apply, expWeight]
     push_cast
     ring
   simp only [h, tsum_norm_sq]
@@ -680,7 +680,7 @@ theorem norm_sq_sum_smul {ι E : Type*} [Fintype ι] [NormedAddCommGroup E] [Inn
 /-- The coordinates of a combination of square-summable functions. -/
 theorem sum_smul_apply {ι : Type*} [Fintype ι] (ψ : ι → ℓ²(X, ℂ)) (a : ι → ℂ) (x : X) :
     (∑ i, a i • ψ i : ℓ²(X, ℂ)) x = ∑ i, a i * ψ i x := by
-  rw [lp.coeFn_sum, Finset.sum_apply]
+  rw [FunLike.coe_sum, Finset.sum_apply]
   rfl
 
 omit [Fintype K] in

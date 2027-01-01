@@ -598,7 +598,7 @@ theorem exists_corner_large_group : ∃ (C : ℝ) (q₀ : ℕ), 0 < C ∧
     have hby : 0 < y - b := by linarith
     have h2 := hS1 b y hb (by linarith) (by linarith)
     filter_upwards [(hdiff b y hb (by linarith)).eventually (lt_mem_nhds
-      (show (1 - ε - δ) * (y - b) < e y - e b by nlinarith)), eventually_ge_atTop 1]
+      (show (1 - ε - δ) * (y - b) < e y - e b by linarith only [h2, mul_pos hδ hby])), eventually_ge_atTop 1]
       with L h3 hL _ E₀ φ hφ
     have hL2 : (0 : ℝ) < (L : ℝ) ^ 2 := by positivity
     obtain ⟨φ₁, h4⟩ := hE y L
@@ -612,7 +612,7 @@ theorem exists_corner_large_group : ∃ (C : ℝ) (q₀ : ℕ), 0 < C ∧
     have hyb : 0 < b - y := by linarith
     have h2 := hS2 y b (by linarith) (by linarith)
     filter_upwards [(hdiff y b (by linarith) (by linarith)).eventually (gt_mem_nhds
-      (show e b - e y < (ε + δ) * (b - y) by nlinarith)), eventually_ge_atTop 1]
+      (show e b - e y < (ε + δ) * (b - y) by linarith only [h2, mul_pos hδ hyb])), eventually_ge_atTop 1]
       with L h3 hL _ E₀ φ hφ
     have hL2 : (0 : ℝ) < (L : ℝ) ^ 2 := by positivity
     obtain ⟨φ₁, h4⟩ := hE y L

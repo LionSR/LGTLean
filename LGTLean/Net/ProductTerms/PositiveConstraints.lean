@@ -176,7 +176,7 @@ theorem norm_heisenberg_sub_regionExpectation_le_onsite (Φ : Interaction X T)
     rw [hH, IsHermitian, conjTranspose_add, conjTranspose_sum, conjTranspose_sum]
     exact congrArg₂ _ (Finset.sum_congr rfl fun x _ ↦ hKs x)
       (Finset.sum_congr rfl fun k _ ↦ hHerm k)
-  have hτ : ‖τA‖ = ‖A‖ := norm_hermitianUnitaryPath_conj hHh A t
+  have hτ : ‖τA‖ = ‖A‖ := norm_hermitianUnitaryPath_conj hHh hHh A t
   -- the terms as a potential
   set Ψ : Finset V → Matrix (Config X) (Config X) ℂ := fun Y ↦ ∑ k with T k = Y, Φ.term k with hΨ
   have hloc : Potential.IsLocal (matrixNet X) Ψ := fun Y ↦ sum_mem fun k hk ↦ by

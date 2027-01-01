@@ -705,7 +705,8 @@ theorem le_gaugeViolation {j : Fin L} {φ : Config L → ℂ} {z : ℂ}
 omit hH in
 theorem continuous_gaugeViolation : Continuous (gaugeViolation H ψ) := by
   unfold gaugeViolation
-  refine continuous_const.mul (continuous_finsetSum _ fun j _ ↦ Complex.continuous_re.comp ?_)
+  refine continuous_const.mul (continuous_finsetSum univ (f := fun j t ↦
+    (star ψ ⬝ᵥ flow H t (gaussOp j * gaussOp j) *ᵥ ψ).re) fun j _ ↦ Complex.continuous_re.comp ?_)
   exact continuous_const.dotProduct ((continuous_flow H _).matrix_mulVec continuous_const)
 
 end Violation

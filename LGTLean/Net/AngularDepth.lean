@@ -220,8 +220,7 @@ private theorem sq_le_of_low {β c : ℝ} {W : Weight E Circle}
   let μ := fun _ : E ↦ ν
   let u := ContinuousMap.const (E → Circle) (‖f‖ ^ 2 * Real.exp (β * (c - a)))
   have hu : mean μ u = ‖f‖ ^ 2 * Real.exp (β * (c - a)) := by
-    change (∫ _ : E → Circle, ‖f‖ ^ 2 * Real.exp (β * (c - a)) ∂Measure.pi μ) = _
-    simp
+    simp [mean, u]
   refine (mean_mono μ (b := u) ?_).trans_eq hu
   intro x
   change W.val x * (f x) ^ 2 ≤ ‖f‖ ^ 2 * Real.exp (β * (c - a))

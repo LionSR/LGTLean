@@ -127,7 +127,7 @@ theorem IsEvolution.exists_mul_eq {A : Type*} [CStarAlgebra A] {K K' V : ℝ →
         ∫ s in (0 : ℝ)..r, -(Complex.I • (star (V s) * ((K' s - K s) * V' s))) := by
       rw [← h1, add_sub_cancel]
     rw [← hbM r, h2, ← intervalIntegral.integral_const_mul]
-    refine (norm_add_le _ _).trans (add_le_add (IsStarProjection.norm_le (1 : A) (.one _))
+    refine (norm_add_le _ _).trans (add_le_add (IsStarProjection.norm_le (IsStarProjection.one A))
       (intervalIntegral.norm_integral_le_of_norm_le hr.1 (.of_forall fun s _ ↦ ?_)
         (Continuous.intervalIntegrable (by fun_prop) _ _)))
     rw [norm_neg, norm_smul, Complex.norm_I, one_mul, hbM]
@@ -240,10 +240,8 @@ theorem extendL2_part_scale {K : Type*} [DecidableEq K] (grpD : I → K) (grp : 
       push_cast; rfl
     obtain ⟨B, -, hB⟩ := exists_isL2Bounded_energy (b := b) (hEb i)
     rw [Sum.elim_inr, Sum.elim_inr, h1, extendL2_smul hB, ite_smul, zero_smul, Complex.coe_smul]
-    rfl
   · rw [Sum.elim_inl, Sum.elim_inl, extendL2_smul (h.bounded a), ite_smul, zero_smul,
       Complex.coe_smul]
-    rfl
 
 theorem sum_extendL2_part_scale {K : Type*} [Fintype K] [DecidableEq K] (grpD : I → K) (grp : τ → K)
     {f : I → ℝ} {β : τ → ℝ} (hf : ∀ i, |f i| ≤ 1) (hβ : ∀ a, |β a| ≤ 1) :

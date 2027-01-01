@@ -340,7 +340,7 @@ theorem basisInner_siteMap_perm (π : V → Equiv.Perm (Finset n))
     rw [h1, h1 fun v ↦ (π v)⁻¹, Module.Basis.repr_self, Module.Basis.repr_self,
       Finsupp.single_apply, Finsupp.single_apply, apply_ite star, star_one, star_zero]
     refine if_congr ?_ rfl rfl
-    simp only [Prod.ext_iff, funext_iff, Equiv.Perm.inv_eq_iff_eq]
+    simp only [Prod.ext_iff, funext_iff, Equiv.Perm.eq_inv_iff_eq]
     exact ⟨fun h ↦ ⟨fun v ↦ (h.1 v).symm, fun e ↦ (h.2 e).symm⟩,
       fun h ↦ ⟨fun v ↦ (h.1 v).symm, fun e ↦ (h.2 e).symm⟩⟩
   rw [h2]

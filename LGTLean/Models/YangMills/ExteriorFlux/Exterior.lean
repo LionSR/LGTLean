@@ -58,13 +58,14 @@ private theorem extract_grade (hk : k < N) (I J : CompoundIndex N k) :
   have h := linearIndependent_grade hk
   let p := Submodule.span ℂ
     (Set.range fun t : CompoundIndex N k × CompoundIndex N k ↦ minor t.1 t.2)
-  let f : p →ₗ[ℂ] ℂ := Finsupp.lapply (I, J) ∘ₗ h.repr
+  let f : p →ₗ[ℂ] ℂ :=
+    FunLike.evalLinearMap ℂ ((CompoundIndex N k × CompoundIndex N k) →₀ ℂ) (I, J) ∘ₗ h.repr
   obtain ⟨ℓ, hℓ⟩ := f.exists_extend
   refine ⟨ℓ, fun U V ↦ ?_⟩
   let u : p := ⟨minor U V, Submodule.subset_span ⟨(U, V), rfl⟩⟩
   have he : ℓ (minor U V) = f u := LinearMap.congr_fun hℓ u
   rw [he]
-  simp [f, h.repr_eq_single (U, V) u rfl, Finsupp.single_apply]
+  simp [f, h.repr_eq_single (U, V) u rfl, Finsupp.single_apply, eq_comm]
 
 theorem exteriorHom_irreducible (hk : k < N) :
     (mulVecRepresentation (exteriorHom N k)).IsIrreducible := by

@@ -74,6 +74,8 @@ lemma proj_mul_of_le {G H : AddSubgroup X} (h : G ≤ H) : proj H * proj G = pro
   simp only [h1, sum_const, card_univ, nsmul_eq_mul]
   rw [inv_mul_cancel_left₀ (Nat.cast_ne_zero.2 Fintype.card_ne_zero), proj_apply]
 
+set_option maxHeartbeats 480000 in
+-- Comparing the two averaging projections unfolds the representations on functions.
 lemma proj_mul_of_ge {G H : AddSubgroup X} (h : G ≤ H) : proj G * proj H = proj H :=
   LinearMap.ext fun ψ ↦ proj_eq_self fun _ hg σ ↦ proj_sub H ψ (h hg) σ
 
@@ -85,6 +87,8 @@ lemma proj_comm (G H : AddSubgroup X) : Commute (proj G) (proj H) := by
   rw [sum_comm, mul_left_comm]
   simp only [sub_right_comm]
 
+set_option maxHeartbeats 480000 in
+-- The projections come from four different subgroups of the translation group.
 lemma proj_sup (G H : AddSubgroup X) : proj (G ⊔ H) = proj G * proj H := by
   have h1 : proj (G ⊔ H) * (proj G * proj H) = proj (G ⊔ H) := by
     rw [← mul_assoc, proj_mul_of_le le_sup_left, proj_mul_of_le le_sup_right]

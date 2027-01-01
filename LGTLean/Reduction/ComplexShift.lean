@@ -198,8 +198,6 @@ theorem norm_trace_gibbs_mul_le_of_shift {u θ : A → ℝ} {T : ι → Matrix A
   have hUh : ∀ g : A → ℝ, (diagonal fun x ↦ (g x : ℂ)).IsHermitian := fun g ↦ by
     rw [IsHermitian, diagonal_conjTranspose]
     congr 1
-    funext x
-    exact Complex.conj_ofReal _
   -- the Hermitian and the antihermitian part of the shifted Hamiltonian
   set K := ∑ k, (Real.cosh (δ k) - 1) • T k with hK
   have hKh : K.IsHermitian := (isSelfAdjoint_sum _ fun k _ ↦

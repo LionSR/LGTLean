@@ -39,8 +39,10 @@ private theorem kyFan_scalar {N : Type*} [Fintype N] [DecidableEq N]
   rw [show ((Fintype.card N : ℂ)⁻¹) =
     (((Fintype.card N : ℝ)⁻¹ : ℝ) : ℂ) by simp] at ha
   subst A
-  rw [div_eq_mul_inv]
-  exact IsHermitian.kyFanNorm_smul_one _ hk
+  obtain ⟨P, -, -, hP, hPA⟩ := hA.exists_isProj_trace_eq_kyFanNorm k
+  rw [min_eq_left (by exact_mod_cast hk.le)] at hP
+  rw [← hPA, Matrix.mul_smul, Matrix.mul_one, Matrix.trace_smul, smul_eq_mul,
+    Complex.re_ofReal_mul, hP, mul_comm, div_eq_mul_inv]
 
 theorem UniformMarginal.kyFan (h : UniformMarginal X D x.ofLp) (hx : ‖x‖ = 1)
     {k : ℕ} (hk : k < m₀) :

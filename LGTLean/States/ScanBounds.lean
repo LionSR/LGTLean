@@ -500,7 +500,8 @@ theorem exists_regionEntropy_target_le {e₀ g B₀ : ℝ} (b : ℕ)
       exact_mod_cast (Nat.div_le_self _ _).trans (scanner_L_le F hn1)
     have b9 := Real.binEntropy_le_log_two (p := τ)
     rw [div_div_eq_mul_div, div_le_iff₀ (by norm_num)]
-    nlinarith
+    have hb := mul_le_mul_of_nonneg_right (b9.trans b2) hK0.le
+    linarith only [hb, hKn, hn0]
   have hcY : 0 ≤ c * Y := by positivity
   linarith
 

@@ -53,7 +53,7 @@ noncomputable section
 
 namespace Matrix
 
-open scoped MatrixOrder in
+open scoped ComplexOrder MatrixOrder in
 /-- **The trace norm is additive over commuting projections**: if the orthogonal projections `Q_i`
 have sum `1` and commute with `M`, then `‖M‖₁ = Σ_i ‖M Q_i‖₁`, because the absolute value of
 `M Q_i` is `|M| Q_i`. -/

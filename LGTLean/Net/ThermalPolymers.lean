@@ -310,7 +310,7 @@ theorem cellWeight_union {Q₁ Q₂ : Finset W} (hQ : Disjoint Q₁ Q₂)
   have hO₁ := hG.cellOp_mem hA h₁
   have hO₂ := hG.cellOp_mem hA h₂
   rw [cellWeight, cellWeight, cellWeight, ← hG.isTraceNet.regionTrace_mul r hYd hO₁ hO₂, hY]
-  congr 1
+  refine congrArg (regionTrace r _) ?_
   -- the factors
   have t₁ : C₁.toLeft.biUnion T ⊆ activeSites T R C₁ :=
     subset_union_left.trans subset_union_left
@@ -332,7 +332,7 @@ theorem cellWeight_union {Q₁ Q₂ : Finset W} (hQ : Disjoint Q₁ Q₂)
       cellProduct gp hG.gauss_commute Q₁ (activeSites T R C₁) *
         cellProduct gp hG.gauss_commute Q₂ (activeSites T R C₂) := by
     rw [cellProduct, noncommProd_union_of_disjoint hQ]
-    congr 1
+    refine congrArg₂ (· * ·) ?_ ?_
     · refine noncommProd_congr rfl (fun w hw ↦ hG.gauss_congr w _ _ fun s _ hws ↦ ?_) _
       rw [activeSites_union, mem_union]
       exact ⟨fun h3 ↦ h3.resolve_right fun h4 ↦ disjoint_left.1 hQ hw (ha₂ h4 hws), Or.inl⟩

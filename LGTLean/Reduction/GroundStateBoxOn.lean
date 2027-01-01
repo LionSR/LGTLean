@@ -3,6 +3,7 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
+import QICLean.Analysis.Norm.MatrixToEuclidean
 import LGTLean.Reduction.GroundStateBox
 import LGTLean.Reduction.GroundStateTransform
 import QICLean.Analysis.FunctionalCalculus.ModularExpectation
@@ -121,7 +122,7 @@ theorem exists_gap_on_of_trial_state (hH : H.IsHermitian) (hP : P.IsHermitian) (
     have h3 : -(‖H‖ * ‖b‖ ^ 2) ≤ (⟪b, toEuclideanLin H b⟫_ℂ).re := by
       have h4 : ‖⟪b, toEuclideanLin H b⟫_ℂ‖ ≤ ‖b‖ * (‖H‖ * ‖b‖) :=
         (norm_inner_le_norm (𝕜 := ℂ) b (toEuclideanLin H b)).trans
-        (mul_le_mul_of_nonneg_left (Entropy.norm_toEuclideanLin_le H b) (norm_nonneg b))
+        (mul_le_mul_of_nonneg_left (Matrix.norm_toEuclideanLin_apply_le H b) (norm_nonneg b))
       have h5 := (abs_le.1 (Complex.abs_re_le_norm ⟪b, toEuclideanLin H b⟫_ℂ)).1
       nlinarith
     have h6 := mul_le_mul_of_nonneg_right (le_abs_self (E₀ + Δ)) (sq_nonneg ‖b‖)

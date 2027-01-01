@@ -55,8 +55,7 @@ theorem hamiltonianKS_eq_hermitianHamiltonian (g : ℝ) :
         plaq (fun _ ↦ ((-((g ^ 2)⁻¹ / 2) : ℝ) : ℂ)) fun _ m ↦ g ^ 2 / 2 * (m : ℝ) ^ 2 := by
   rw [hamiltonianKS, hermitianHamiltonian]
   congr 1
-  · congr 1; funext _; exact (Complex.conj_ofReal _).symm
-  · funext _ m; push_cast; rfl
+  funext _ m; push_cast; rfl
 
 /-- The `ℤ_N` Hamiltonian plus the constant `λ|E|` in the form of
 `LGTLean/Models/PureFlux/Leakage.lean`: the electric energy of a link is `λ (1 - cos(δ l))`. -/
@@ -73,7 +72,6 @@ theorem hamiltonianZN_add_eq_hermitianHamiltonian (N : ℕ) (lam β : ℝ) :
       funext fun e ↦ by simp
     rw [loopTerm, h, smul_add]
     congr 2
-    exact (Complex.conj_ofReal _).symm
 
 variable {g : ℝ} (hflow : ∀ p e, |(plaq p).2.flow e| ≤ 1) {ν : ℕ}
   (hν : ∀ e, (Finset.univ.filter fun p ↦ (plaq p).2.flow e ≠ 0).card ≤ ν)

@@ -524,7 +524,7 @@ theorem idleSign_symmetry {E V : Type*} [Fintype E] [DecidableEq E] [Fintype V] 
       Finsupp.single_apply] at h
     have h4 : k = k' := by
       by_contra h5
-      exact h (by rw [ite_eq_right h5, smul_zero])
+      exact h (by rw [ite_eq_right (Ne.symm h5), smul_zero])
     rw [h4]
   · have h4 : idleValue o μ₀ s (fun _ ↦ (o, μ₀)) = 1 := by
       rcases s with e | x <;> simp [idleValue]

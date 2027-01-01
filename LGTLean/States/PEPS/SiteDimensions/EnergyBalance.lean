@@ -72,11 +72,10 @@ theorem logDim_support_le_of_splitLeaves (S : CollarScan ↥Λ I)
     have hnc : ¬ ∃ part : Option Bool, ∀ x ∈ designatedSupport S.graph (S.truncationSet L) S.r₀
         (S.anchor i), S.oldChargeState h g x = part := fun hc ↦
       hg (augmentedPartition_contains_of_constant _ _ hc)
-    exact (logDim_map_le n _ (hball _ (S.designatedSupport_eq_ball_of_old_not_constant h g i hL hnc)
+    exact (logDim_map_le n _ (hball _ ((S.isBandStatus_oldChargeState h g).designatedSupport_eq_ball_of_not_constant hL hnc)
       fun hd ↦ hnc ⟨some true, fun _ hx ↦
         S.oldChargeState_eq_true hL h g (Finset.disjoint_left.1 hd hx)⟩)).trans
-      (S.log_designatedSupport_dimension_le_of_old_not_constant_planeDomainGraph
-        hgraph h g i hq hL hnc)
+      ((S.isBandStatus_oldChargeState h g).log_designatedSupport_dimension_le hgraph hq hL hnc)
   | some c =>
     change ¬ ((S.chargeTransportData _ _).new h c g).Contains _ at hg
     rw [chargeTransportData_new] at hg
@@ -84,11 +83,11 @@ theorem logDim_support_le_of_splitLeaves (S : CollarScan ↥Λ I)
         (S.anchor i), S.state (extendHistory h c) g x = part := fun hc ↦
       hg (augmentedPartition_contains_of_constant _ _ hc)
     exact (logDim_map_le n _ (hball _
-      (S.designatedSupport_eq_ball_of_state_not_constant _ g i hL hnc)
+      ((S.isBandStatus_state (extendHistory h c) g).designatedSupport_eq_ball_of_not_constant hL hnc)
       fun hd ↦ hnc ⟨some true, fun _ hx ↦
         S.state_eq_true hL _ g (Finset.disjoint_left.1 hd hx)⟩)).trans
-      (S.log_designatedSupport_dimension_le_of_state_not_constant_planeDomainGraph
-        hgraph _ g i hq hL hnc)
+      ((S.isBandStatus_state (extendHistory h c) g).log_designatedSupport_dimension_le
+        hgraph hq hL hnc)
 
 open Classical in
 /-- **The error of the energy at a charge** is bounded by the entropy defect of the charge and the
@@ -125,25 +124,25 @@ theorem actualCharge_energyError_le_sites (S : CollarScan ↥Λ I) (hT : T.Nonem
   let D := S.actualChargeData hm hM s
   let Rd := S.actualChargeScanRound hm hM s n E a pre
   have hD : 4 * S.D ≤ S.m := by omega
-  have hm2 : 2 ≤ S.m := by omega
   have hℓ : 0 ≤ ℓ := zero_le_one.trans (one_le_transportLogDimBound hq S.r₀)
   have hA : 0 ≤ A := by positivity
   have hp' : p ∈ Icc (0 : ℝ) 1 := ⟨hp.1.le, hp.2.le⟩
+  have hgeo : S.PrefixGeometry hT L := ⟨hgraph, hdepth, by omega, hr, hDpos, hD, hL, hrows⟩
   have hcompat : D.SupportCompatible E :=
-    S.chargeTransportData_supportCompatible_planeDomainGraph hT hgraph hdepth
+    S.chargeTransportData_supportCompatible_planeDomainGraph hgeo
       (historyMeanTree S.K S.m S.M hm hM s) (fun _ ↦ chargeChoiceTree S.K S.M hM)
-      (by omega) hs hr hDpos hD hL hrows hclear n E hE
+      hs hclear n E hE
   have hsupp : ∀ i, (D.splitLeaves E i).Nonempty → logDim n (E.support i) ≤ ℓ :=
     S.logDim_support_le_of_splitLeaves hgraph n E hq hE hdim hL hm hM s
   have hadm : D.IsAdmissible := S.actualChargeData_isAdmissible hm hM s
   have hcardOld (hist : Rd.H) :
       ((Finset.univ.filter fun i ↦ Rd.splitOld i hist).card : ℝ) ≤ A :=
     S.actualChargeScanRound_card_splitOld_le hT hm hM n E a pre hgraph hdepth hE
-      hn hm2 hs hr hDpos hmargin hL hrows hclear hmult hist
+      hn hs hr hDpos hmargin hL hrows hclear hmult hist
   have hcardNew (hist : Rd.H) (c : Rd.Ch hist) :
       ((Finset.univ.filter fun i ↦ Rd.splitNew i hist c).card : ℝ) ≤ A :=
     S.actualChargeScanRound_card_splitNew_le hT hm hM n E a pre hgraph hdepth hE
-      hn hm2 hs hr hDpos hmargin hL hrows hclear hmult hist c
+      hn hs hr hDpos hmargin hL hrows hclear hmult hist c
   have hw (hist : Rd.H) : Rd.w hist = historyWeight hist :=
     historyMeanTree_weight S.K S.m S.M hm hM s hist
   have hc (hist : Rd.H) (c : Rd.Ch hist) : Rd.q hist c = chargeWeight c :=

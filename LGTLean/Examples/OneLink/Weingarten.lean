@@ -63,7 +63,7 @@ theorem sum_dim_mul_symChar (σ : Equiv.Perm (Fin r)) :
     _ = _ := h.symm
     _ = _ := by
       rw [Fintype.card_perm, Fintype.card_fin, MonoidAlgebra.coeff_single, Finsupp.single_apply]
-      split_ifs <;> simp
+      by_cases hσ : σ = 1 <;> simp [hσ, eq_comm]
 
 /-! ### The product formula -/
 

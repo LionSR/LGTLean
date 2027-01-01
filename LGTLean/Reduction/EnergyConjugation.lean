@@ -80,7 +80,7 @@ theorem HasEnergyCommutator.exp_apply (h : HasEnergyCommutator d S G)
     | zero => exact fun p hp ↦ hp
     | succ n ih =>
       intro p hp
-      rw [pow_succ', ContinuousLinearMap.mul_apply]
+      rw [pow_succ', mul_apply_eq_comp]
       exact hTΓ _ (ih p hp)
   have hadd : ∀ (s : Finset ℕ) (f : ℕ → H × H), (∀ n ∈ s, f n ∈ Γ) → ∑ n ∈ s, f n ∈ Γ := by
     intro s f hf x
@@ -103,7 +103,7 @@ theorem HasEnergyCommutator.exp_apply (h : HasEnergyCommutator d S G)
       induction n with
       | zero => rfl
       | succ n ih =>
-        rw [pow_succ', ContinuousLinearMap.mul_apply, hTa, pow_succ', ContinuousLinearMap.mul_apply]
+        rw [pow_succ', mul_apply_eq_comp, hTa, pow_succ', mul_apply_eq_comp]
         exact congrArg S ih
     change (n.factorial : ℂ)⁻¹ • ((T ^ n) p).1 = (n.factorial : ℂ)⁻¹ • (S ^ n) p.1
     rw [h3]
@@ -118,8 +118,8 @@ theorem HasEnergyCommutator.exp_apply (h : HasEnergyCommutator d S G)
       induction n with
       | zero => rfl
       | succ n ih =>
-        rw [pow_succ', ContinuousLinearMap.mul_apply, ih, hTa, pow_succ',
-          ContinuousLinearMap.mul_apply]
+        rw [pow_succ', mul_apply_eq_comp, ih, hTa, pow_succ',
+          mul_apply_eq_comp]
         simp
     change (n.factorial : ℂ)⁻¹ • (T ^ n) ((0 : H), φ) = ((0 : H), (n.factorial : ℂ)⁻¹ • (S ^ n) φ)
     rw [h3]
@@ -136,7 +136,7 @@ theorem HasEnergyCommutator.exp_apply (h : HasEnergyCommutator d S G)
       · change S p.1 - S p.1 = -0; simp
       · change S 0 - G p.1 - 0 = -(G p.1); simp
     | succ n ih =>
-      rw [pow_succ', ContinuousLinearMap.mul_apply, ih, pow_succ', ContinuousLinearMap.mul_apply,
+      rw [pow_succ', mul_apply_eq_comp, ih, pow_succ', mul_apply_eq_comp,
         adMap_apply, adMap_apply]
       refine ContinuousLinearMap.ext fun p ↦ ?_
       set A := ((adMap S) ^ n) G

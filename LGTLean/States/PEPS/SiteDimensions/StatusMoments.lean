@@ -161,21 +161,14 @@ theorem scanBudget_status_le_of_cut {B : ℝ}
   refine ⟨(Entropy.one_le_cutLogBudget _ _).trans
     (hbound ∅ (Finset.empty_subset _) (by simp [edgeBoundary_empty])), ?_⟩
   intro k h g
-  constructor
-  · intro hk Q hQ
-    exact hboundEither Q
-      (statusMarginalRegions_containment S.depth (S.state h g)
-        (S.state_far_compl_subset_truncationSet h g hL) hQ)
-      (statusMarginalRegions_boundary S.depth (S.state h g)
-        (CollarScan.state_cut_bounds_planeDomainGraph hT S hgraph hdepth h g (by omega) hk
-          hr hDpos hD hL hrows hclear) hQ)
-  · intro hk Q hQ
-    exact hboundEither Q
-      (statusMarginalRegions_containment S.depth (S.oldChargeState h g)
-        (S.oldChargeState_far_compl_subset_truncationSet h g hL) hQ)
-      (statusMarginalRegions_boundary S.depth (S.oldChargeState h g)
-        (CollarScan.oldChargeState_cut_bounds_planeDomainGraph hT S hgraph hdepth h g (by omega) hk
-          hr hDpos hD hL hrows hclear) hQ)
+  have hgeo : S.PrefixGeometry hT L := ⟨hgraph, hdepth, hn, hr, hDpos, hD, hL, hrows⟩
+  have hstatus {t : ℕ} {σ : PhysicalPartition ↥Λ} (hσ : S.IsBandStatus g (h.1 g) t σ)
+      (ht : t ≤ S.n * S.m) (Q : Finset ↥Λ) (hQ : Q ∈ statusMarginalRegions S.depth σ) :=
+    hboundEither Q
+      (statusMarginalRegions_containment S.depth σ (fun x hx ↦ hσ.mem_truncationSet hL
+        (by simpa [receiving] using hx)) hQ)
+      (statusMarginalRegions_boundary S.depth σ (hσ.cut_bounds hgeo ht hclear) hQ)
+  exact ⟨hstatus (S.isBandStatus_state h g), hstatus (S.isBandStatus_oldChargeState h g)⟩
 
 /-- **One budget for all regions of all statuses**, before and after a charge. The hypotheses on the
 scales and on the geometry are those of TNLean. -/
@@ -373,14 +366,16 @@ theorem exists_source_status_moment_bounds {C c g Ct ell kappa mu : ℝ} (hC : 0
               ((S.n : ℝ) * S.D * Real.log (S.n : ℝ) ^ 12)) := by
   classical
   have hCtr := truncationConstant_pos hC hc hg zero_le_two (show 0 ≤ Ct + 1 by linarith)
-  have hscales := (eventually_status_scale_separation (ell := ell)
-    (show 0 ≤ 4 * truncationConstant C c g 2 (Ct + 1) by positivity) hkappa hkm).and
-    (eventually_one_le_source_bandCount (hkappa.trans hkm) hmuL)
-  obtain ⟨N, hN⟩ := eventually_atTop.mp hscales
-  refine ⟨max N 2, le_max_right _ _, ?_⟩
+  let N := statusScaleSeparationThreshold (4 * truncationConstant C c g 2 (Ct + 1)) kappa mu
+  refine ⟨max (max N (sourceBandCountThreshold ell mu)) 2, le_max_right _ _, ?_⟩
   intro Λ T I _ _ q _ S k Ω hT L q₀ μ hΩ hk hsum hsupp htail hcount hq₀ hμ hnear hgraph hdepth hn hL
     hm hD hK hradius hsize hrows hclear
-  obtain ⟨hscales, hKpos⟩ := hN S.n ((le_max_left N 2).trans hn)
+  have hn' := (le_max_left _ _).trans hn
+  have hscales := status_scale_separation_of_threshold_le (ell := ell)
+    (show 0 ≤ 4 * truncationConstant C c g 2 (Ct + 1) by positivity) hkappa hkm
+    ((le_max_left _ _).trans hn')
+  have hKpos := one_le_source_bandCount_of_threshold_le (hkappa.trans hkm) hmuL
+    ((le_max_right _ _).trans hn')
   dsimp only [roundedLogRadius] at hscales
   rw [← hL, ← hm, ← hD, ← hK, ← hradius] at hscales
   rw [← hL, ← hm, ← hK] at hKpos

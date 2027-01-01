@@ -111,6 +111,10 @@ theorem IsLinkBasis.exists_fock_thermal_network {κ : Type}
     (χ := fun _ ↦ FermionFock.basis n ∅) (fun _ ↦ (FermionFock.basis n).ne_zero _) hχ hpos hx₀ hβ₀
     hψ ε hε hε1⟩
 
+private local instance (L : ℕ) : DecidableEq (HypercubicOpenLink L 2) := by
+  unfold HypercubicOpenLink
+  infer_instance
+
 /-- **Tensor networks for the thermal states of `SU(N)` with fermions on the open square.** For
 every `N ≥ 2` there is an orthonormal basis of eigenvectors of the electric energy of a link with
 the following property. For every `g ≠ 0` and all bounds `t₀` and `m₁` there is `C` such that for

@@ -76,6 +76,8 @@ theorem two_le_card_vertex {k : ℕ} (hk : 0 < k) : 2 ≤ Fintype.card (Fin k �
   have : Nonempty (Fin k) := ⟨⟨0, hk⟩⟩
   exact Fintype.one_lt_card
 
+attribute [local irreducible] rangePEPSBondPrefactor rangePEPSBondExponent
+
 /-- **The ground state of a gapped local Hamiltonian of variables on a grid that obeys a local
 constraint** is approximated by a projected entangled pair state of polynomial bond dimension that
 obeys the constraint exactly. The variables have the values `B`, at most `k` of them sit at a
@@ -96,9 +98,11 @@ theorem exists_isGridPEPS_of_isGapped (b₀ : B) {k R m : ℕ} (hk : 0 < k) (hR 
         IsGridPEPS pos b₀ (C * (L : ℝ) ^ c) Ψ := by
   set q := Fintype.card (Fin k → B) with hq
   set J' : ℝ := ((k * n + k : ℕ) : ℝ) * (J + Δ) with hJ'
+  have hc : 0 < rangePEPSBondPrefactor q R J' Δ * (m : ℝ) :=
+    mul_pos (rangePEPSBondPrefactor_pos q R J' Δ) (Nat.cast_pos.mpr hm)
   refine ⟨rangePEPSBondPrefactor q R J' Δ * m, rangePEPSBondExponent q R J' Δ,
-    mul_pos (rangePEPSBondPrefactor_pos _ _ _ _) (by exact_mod_cast hm),
-    rangePEPSBondExponent_pos _ _ _ _, ?_⟩
+    hc,
+    rangePEPSBondExponent_pos q R J' Δ, ?_⟩
   intro L hL I _ _ pos K _ S Φ hS hn hh hJ E₀ Ω hΩ hgap hspan Q hQ hs
   have h1 := rangePolynomialPEPSApproximation_explicit (two_le_card_vertex hk) hR
     (mul_pos (by exact_mod_cast (by omega : 0 < k * n + k)) (by positivity)) hΔ L hL _

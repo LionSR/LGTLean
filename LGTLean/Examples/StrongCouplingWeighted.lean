@@ -180,9 +180,12 @@ theorem isHermitianKernel (h : IsWeakPlaquette Λ u w w' K plaq β f Δ b k d) :
       have h2 : (fun e ↦ (plaq p).2.reverse.flow e • u) = -fun e ↦ (plaq p).2.flow e • u := by
         funext e; simp [Lattice.Path.flow_reverse]
       rw [h2, ← sub_eq_add_neg, sub_eq_iff_eq_add, eq_comm]
-    simp only [h1]
+    have h' : l = l' + (fun e ↦ (plaq p).2.reverse.flow e • u) ↔
+        l' = l + (fun e ↦ (plaq p).2.flow e • u) :=
+      eq_comm.trans (h1.trans eq_comm)
+    simp only [h']
     split_ifs with h2
-    · rw [← h2, pathWeight_reverse h.adjoint, smul_eq_mul, smul_eq_mul, star_mul', star_star,
+    · rw [h2, pathWeight_reverse h.adjoint, smul_eq_mul, smul_eq_mul, star_mul', star_star,
         star_star]
     · exact (star_zero _).symm
   simp only [Sum.elim_inl, Sum.elim_inr, withReverse]

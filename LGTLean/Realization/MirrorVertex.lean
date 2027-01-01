@@ -162,8 +162,8 @@ theorem exists_eq_smul_basis_univ {x : Fock n} (h : ∀ a, cdag a x = 0) :
   refine ⟨(basis n).repr x Finset.univ, (basis n).repr.injective (Finsupp.ext fun s ↦ ?_)⟩
   rw [map_smul, Finsupp.smul_apply, Module.Basis.repr_self, Finsupp.single_apply]
   by_cases hs : Finset.univ = s
-  · rw [ite_eq_left hs, ← hs, smul_eq_mul, mul_one]
-  · rw [ite_eq_right hs, smul_zero]
+  · rw [ite_eq_left hs.symm, ← hs, smul_eq_mul, mul_one]
+  · rw [ite_eq_right (Ne.symm hs), smul_zero]
     obtain ⟨a, ha⟩ : ∃ a, a ∉ s := by
       by_contra h0
       push Not at h0

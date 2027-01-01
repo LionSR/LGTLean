@@ -217,7 +217,7 @@ lemma sum_norm_blockTerm_le [∀ i, NeZero (half L i)] (hN : 2 ≤ N)
         mul_le_mul_of_nonneg_left (sum_le_sum fun p _ ↦ h2 p) (by positivity)
     _ = (N : ℝ)⁻¹ * ∑ d' : Fin 3, ∑ d : Fin 3, ∑ t, ∑ r, f (r + off t, d) (d', r) := by
         rw [Fintype.sum_prod_type]
-        congr 1
+        refine congrArg ((N : ℝ)⁻¹ * ·) ?_
         refine sum_congr rfl fun d' _ ↦ ?_
         rw [sum_comm]
         exact sum_congr rfl fun d _ ↦ sum_comm

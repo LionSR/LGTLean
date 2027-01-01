@@ -87,7 +87,9 @@ theorem continuous_pointMatrix (b J : ℝ) :
   refine continuous_matrix fun i j ↦ ?_
   simp only [pointMatrix, fieldMatrix, chargedMatrix, groupMatrix, Matrix.map_apply,
     Matrix.sub_apply, Matrix.add_apply, Matrix.smul_apply, smul_eq_mul]
-  fun_prop
+  refine Continuous.sub (Continuous.mul (Complex.continuous_ofReal.comp ?_) continuous_const)
+    (Complex.continuous_ofReal.comp ?_)
+  all_goals fun_prop
 
 variable (G L) in
 /-- **The distance of the two lowest energies is a continuous function** of the two fields. -/

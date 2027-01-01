@@ -114,7 +114,7 @@ theorem rank_insert_of_notMem {e : E} {O : Finset E} (h : indicatorTwo (S e) ∉
     rw [Submodule.eq_bot_iff]
     rintro x ⟨hx1, hx2⟩
     obtain ⟨c, rfl⟩ := Submodule.mem_span_singleton.1 hx1
-    rcases Hypercube.zmod_two_eq_zero_or_one c with rfl | rfl
+    rcases ZMod.eq_zero_or_one c with rfl | rfl
     · rw [zero_smul]
     · rw [one_smul] at hx2
       exact (h hx2).elim
@@ -269,7 +269,7 @@ theorem sum_chi_mul_compatible (O : Finset E) (α : V → ZMod 2) :
         constructor
         · rintro ⟨x, hx, y, hy, rfl⟩
           obtain ⟨c, rfl⟩ := Submodule.mem_span_singleton.1 hx
-          rcases Hypercube.zmod_two_eq_zero_or_one c with rfl | rfl
+          rcases ZMod.eq_zero_or_one c with rfl | rfl
           · exact .inl (by rwa [zero_smul, zero_add])
           · refine .inr ?_
             rw [one_smul, add_right_comm, hββ, zero_add]

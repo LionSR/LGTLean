@@ -316,7 +316,7 @@ theorem groundEnergy_trivialSector_mul_le {J : Type*} [Fintype J] (𝓗 : HopDat
         · refine mul_le_mul_of_nonneg_left ((Complex.re_le_norm _).trans ?_) hcard.le
           rw [norm_mul]
           exact mul_le_of_le_one_left (norm_nonneg _) (hu j)
-        · exact sum_congr rfl fun a _ ↦ by rw [← Complex.ofReal_pow, Complex.re_mul_ofReal]
+        · exact sum_congr rfl fun a _ ↦ by rw [← Complex.ofReal_pow, Complex.re_mul_ofReal]; rfl
       rw [← mul_sum] at h3
       rw [h5]
       linarith

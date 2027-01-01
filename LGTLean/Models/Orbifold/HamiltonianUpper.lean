@@ -189,6 +189,8 @@ theorem exists_formOf_sq_mul_le (hχ : IsTest χ) : ∃ M : ℝ, 0 ≤ M ∧
 variable [MeasurableSpace (specialUnitaryGroup n ℂ)] [BorelSpace (specialUnitaryGroup n ℂ)]
   (ν : Measure (specialUnitaryGroup n ℂ)) [IsProbabilityMeasure ν]
 
+set_option maxHeartbeats 450000 in
+-- The radial comparison expands the quadratic forms on the two spaces.
 /-- The radial part has no larger energy for an invariant potential. -/
 theorem formOf_radialPart_le [Nonempty n] [ν.IsHaarMeasure] (hW : ∀ Y, 0 ≤ W Y)
     (hWc : Continuous W) (hinv : ∀ (u : L → specialUnitaryGroup n ℂ) Y, W (act u Y) = W Y)

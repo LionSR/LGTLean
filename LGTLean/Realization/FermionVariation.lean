@@ -3,6 +3,8 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
+import Mathlib.Analysis.Calculus.Deriv.Shift
+import Mathlib.Analysis.Complex.RealDeriv
 import LGTLean.Realization.FermionExchange
 import LGTLean.Realization.FermionFockHilbert
 import Mathlib.Analysis.Calculus.Deriv.Star
@@ -366,7 +368,7 @@ theorem expect_occupied_mul (hv : v ≠ 0)
   have hstar : ∀ x, star (if x ∈ s then 1 else 0 : ℂ) = if x ∈ s then 1 else 0 := fun x ↦ by
     split_ifs <;> simp
   rw [expect_oneBody_mul_oneBody id hstar (siteNumber_id_apply hs), Finset.sum_mul_sum]
-  congr 1
+  refine congrArg₂ (· + ·) ?_ ?_
   · refine Finset.sum_congr rfl fun x _ ↦ Finset.sum_congr rfl fun y _ ↦ ?_
     rw [oneBody_sitePart_id, oneBody_sitePart_id, ← siteNumber_id, ← siteNumber_id,
       smul_mul_smul_comm, map_smul, expect_apply, mul_apply_eq_comp, siteNumber_id_apply hs,

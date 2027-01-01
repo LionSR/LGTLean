@@ -137,7 +137,7 @@ theorem norm_registerCircuit_sub_prod_le (hΦs : star Φ = Φ) (E : 𝔼 → κ 
     (h : List.Forall₂ (fun B B' ↦ ‖B - B'‖ ≤ δ) (registerGates f Φ Λ M o E t N) G') :
     ‖G'.prod‖ ≤ 1 ∧ ‖registerCircuit f Φ Λ M o E t N - G'.prod‖ ≤
       (registerGates f Φ Λ M o E t N).length * δ := by
-  have h1 := norm_prod_sub_prod_le Matrix.l2_opNorm_one_le
+  have h1 := norm_prod_sub_prod_le (IsStarProjection.one _).norm_le
     (norm_le_one_of_mem_registerGates hΦs E t N) hG' h
   rw [prod_registerGates] at h1
   exact h1.2

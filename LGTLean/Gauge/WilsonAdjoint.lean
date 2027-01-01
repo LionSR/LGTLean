@@ -100,12 +100,12 @@ theorem repr_linkEmb_productBasis (e : E) (K : Module.End ℂ (ML e)) (m m' : �
       (productBasis bM bL (m, y))) (m', y') =
       if m = m' ∧ ∀ e' ≠ e, y e' = y' e' then (bL e).repr (K (bL e (y e))) (y' e) else 0 := by
   classical
-  rw [linkEmb_productBasis, Finsupp.sum, map_sum, Finsupp.finsetSum_apply]
-  simp only [map_smul, Finsupp.smul_apply, Module.Basis.repr_self, smul_eq_mul]
-  have hiff : ∀ k, (m, Function.update y e k) = (m', y') ↔
+  rw [linkEmb_productBasis, Finsupp.sum, map_sum, _root_.sum_apply]
+  simp only [map_smul, _root_.smul_apply, Module.Basis.repr_self, smul_eq_mul]
+  have hiff : ∀ k, (m', y') = (m, Function.update y e k) ↔
       (m = m' ∧ ∀ e' ≠ e, y e' = y' e') ∧ k = y' e := by
     intro k
-    rw [Prod.mk.injEq, Function.update_eq_iff]
+    rw [eq_comm, Prod.mk.injEq, Function.update_eq_iff]
     tauto
   simp only [Finsupp.single_apply, hiff]
   split_ifs with h

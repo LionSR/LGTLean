@@ -245,7 +245,7 @@ theorem hasProductDecomposition_reindex_groupEquiv {A : Matrix (Config X) (Confi
       ((groupEquiv X pos).symm ((cutEquiv _ B).symm (a', b'))) = _
     rw [groupEquiv_symm_cutEquiv_symm, groupEquiv_symm_cutEquiv_symm]
     rfl
-  · rw [Matrix.l2_opNorm_reindex_equiv, Matrix.l2_opNorm_reindex_equiv]
+  · rw [Matrix.l2_opNorm_reindex, Matrix.l2_opNorm_reindex]
     exact hcd i
 
 end ManyBody

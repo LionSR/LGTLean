@@ -153,19 +153,19 @@ theorem of_repr_add_ne_zero (h : IsAdjointPair b A B a a' σ σ') {k j : κ}
     (hj : b.repr ((A + B) (b k)) j ≠ 0) : (a k ≠ 0 ∧ j = σ k) ∨ (a' k ≠ 0 ∧ j = σ' k) := by
   classical
   rw [LinearMap.add_apply, h.left, h.right, map_add, map_smul, map_smul, b.repr_self, b.repr_self,
-    Finsupp.add_apply, Finsupp.smul_apply, Finsupp.smul_apply, Finsupp.single_apply,
+    _root_.add_apply, _root_.smul_apply, _root_.smul_apply, Finsupp.single_apply,
     Finsupp.single_apply] at hj
   by_contra hcon
   push Not at hcon
   refine hj ?_
-  have h1 : a k • (if σ k = j then (1 : ℂ) else 0) = 0 := by
+  have h1 : a k • (if j = σ k then (1 : ℂ) else 0) = 0 := by
     by_cases hk : a k = 0
     · rw [hk, zero_smul]
-    · rw [ite_eq_right (Ne.symm (hcon.1 hk)), smul_zero]
-  have h2 : a' k • (if σ' k = j then (1 : ℂ) else 0) = 0 := by
+    · rw [ite_eq_right (hcon.1 hk), smul_zero]
+  have h2 : a' k • (if j = σ' k then (1 : ℂ) else 0) = 0 := by
     by_cases hk : a' k = 0
     · rw [hk, zero_smul]
-    · rw [ite_eq_right (Ne.symm (hcon.2 hk)), smul_zero]
+    · rw [ite_eq_right (hcon.2 hk), smul_zero]
   rw [h1, h2, add_zero]
 
 end IsAdjointPair

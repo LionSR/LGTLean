@@ -482,13 +482,13 @@ theorem _root_.LGT.StrongCoupling.PreservesFluxes.add_flow_mem {S : Set (E → �
     have hc : 0 < (g ^ 2)⁻¹ / 2 := by positivity
     rw [hamiltonianKS_eq] at h
     simp only [LinearMap.add_apply, LinearMap.smul_apply, LinearMap.sum_apply, diagEnd_single,
-      raise_single, lower_single, Finsupp.add_apply, Finsupp.smul_apply, Finsupp.finsetSum_apply,
+      raise_single, lower_single, Finsupp.add_apply, _root_.smul_apply, _root_.sum_apply,
       Finsupp.single_apply, smul_eq_mul] at h
-    rw [ite_eq_right (Ne.symm h0), mul_zero, zero_add, ← Finset.mul_sum] at h
+    rw [ite_eq_right h0, mul_zero, zero_add, ← Finset.mul_sum] at h
     have h1 := (mul_eq_zero.1 h).resolve_left (by
       exact_mod_cast (neg_lt_zero.2 hc).ne)
-    have h2 : ∑ p, (((if l + (plaq p).2.flow = l' then 1 else 0) +
-        if l - (plaq p).2.flow = l' then 1 else 0 : ℕ) : ℂ) = 0 := by
+    have h2 : ∑ p, (((if l' = l + (plaq p).2.flow then 1 else 0) +
+        if l' = l - (plaq p).2.flow then 1 else 0 : ℕ) : ℂ) = 0 := by
       push_cast
       exact h1
     rw [← Nat.cast_sum, Nat.cast_eq_zero, Finset.sum_eq_zero_iff] at h2

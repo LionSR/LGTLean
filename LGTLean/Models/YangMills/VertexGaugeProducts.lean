@@ -94,7 +94,6 @@ theorem IsLinkBasis.vertexGaugeL2_mem (v : V) (g : G) {S : Finset E}
       have h3 := not_or.1 (mt (hS e) he)
       rw [vertexLink_eq_one Λ h3.1 h3.2, one_apply_eq_self, Module.Basis.repr_self,
         Finsupp.single_apply]
-      exact if_congr eq_comm rfl rfl
     split_ifs with h
     · refine (Finset.prod_subset (Finset.subset_univ S) fun e _ he ↦ ?_).symm
       rw [h2 e he, ite_eq_left (h e he)]

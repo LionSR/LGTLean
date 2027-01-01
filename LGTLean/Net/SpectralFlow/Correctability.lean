@@ -3,6 +3,7 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
+import QICLean.Analysis.Norm.MatrixToEuclidean
 import LGTLean.Net.SpectralFlow.Locality
 import LGTLean.Net.MatrixNet
 import QICLean.ManyBody.Sites.Twirl
@@ -76,7 +77,7 @@ theorem ScalarCompression.of_norm_sub_le (h : ScalarCompression W Y 0)
   rw [← he, ← inner_sub_right, ← hsub]
   refine (norm_inner_le_norm _ _).trans ?_
   rw [mul_comm ε, mul_assoc]
-  exact mul_le_mul_of_nonneg_left ((Entropy.norm_toEuclideanLin_le (O - Y) y).trans
+  exact mul_le_mul_of_nonneg_left ((Matrix.norm_toEuclideanLin_apply_le (O - Y) y).trans
     (mul_le_mul_of_nonneg_right hle (norm_nonneg _))) (norm_nonneg _)
 
 /-- Pull a test back by a unitary and replace it by a nearby operator with scalar compression. -/

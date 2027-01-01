@@ -75,9 +75,12 @@ theorem checks [Finite V] (G : Type*) [Group G] [Fintype G] [DecidableEq G]
   let := Fintype.ofFinite V
   constructor
   · rintro (v | p)
-    · exact ⟨LinearMap.ext (vertexAverage_vertexAverage Λ v), isSymmetric_vertexAverage _ _⟩
+    · rw [check]
+      exact ⟨LinearMap.ext (vertexAverage_vertexAverage (G := G) Λ v), isSymmetric_vertexAverage Λ v⟩
+    rw [check]
     exact ⟨LinearMap.ext (flatPart_flatPart Λ _), isSymmetric_flatPart _ _⟩
   rintro (v | p) (w | q)
+  all_goals rw [check, check]
   · exact stars v w
   · exact (face_star _ _).symm
   · exact face_star _ _

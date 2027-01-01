@@ -103,8 +103,6 @@ theorem norm_expectation_sub_trace_le (h : IsThermalFamily u T β ψ lam p z) (h
       rw [conjTranspose_mul, conjTranspose_mul, hHh.eq, diagonal_conjTranspose] at h2
       rw [h2]
       congr 2
-      funext i
-      simp
     have h2 : Yᴴ * -(β • H) = diagonal (fun i ↦ (-(β * m i) : ℂ)) * Yᴴ := by
       rw [Matrix.mul_neg, Matrix.mul_smul, h1, ← Matrix.smul_mul, ← Matrix.neg_mul]
       congr 1

@@ -108,7 +108,6 @@ theorem IsLinkBasis.exists_waveIso (hinj : Function.Injective D) (Λ : Lattice V
     rw [hv]
     dsimp only
     rw [hb.inner_waveLp, basisInner_basis_left, Module.Basis.repr_self, Finsupp.single_apply]
-    simp only [eq_comm]
   have hspan : ∀ ψ, waveLp V E μ hD ψ ∈ Submodule.span ℂ (Set.range v) := fun ψ ↦ by
     rw [← (configBasis b V E).linearCombination_repr ψ, Finsupp.linearCombination_apply,
       map_finsuppSum]

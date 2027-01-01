@@ -405,7 +405,7 @@ theorem minMaxValueOn_cutoff_forall_mem {m n : ℕ}
     ⟨E₀, fun _ ↦ le_of_mem_minMaxBoundsOn_of_forall hE₀⟩
   have hcont : ∀ n' ≤ n + 1,
       ContinuousAt (fun e : ℝ ↦ ∏ j ∈ Finset.Ico m n', χ / (Λ j - e)) μ := fun n' hn' ↦
-    tendsto_finsetProd _ fun j hj ↦ continuousAt_const.div (by fun_prop)
+    tendsto_finsetProd _ fun j hj ↦ continuousAt_const.div (continuousAt_const.sub continuousAt_id)
       (sub_pos.2 (hd j (Finset.mem_Ico.2 (by rw [Finset.mem_Ico] at hj; omega)))).ne'
   have h1 := hcont (n + 1) le_rfl
   have h2 := hcont n (Nat.le_succ n)

@@ -115,30 +115,30 @@ theorem compressAlong_eq_add (hT : T = diagEnd (fun z ↦ (W z : ℂ)) +
   have key : ∀ l l' : Z, T (Finsupp.single (σ l) 1) (σ l') = T (Finsupp.single l 1) l' +
       diagEnd (𝕜 := ℂ) (fun z ↦ ((W (σ z) - W z : ℝ) : ℂ)) (Finsupp.single l 1) l' := by
     intro l l'
-    have hinj : σ l = σ l' ↔ l = l' := by
+    have hinj : σ l' = σ l ↔ l' = l := by
       rcases hσ with h | h <;> simp [h]
-    have hpl : ∀ p, ((if σ l + u p = σ l' then (1 : ℂ) else 0) +
-        if σ l - u p = σ l' then 1 else 0) =
-        (if l + u p = l' then 1 else 0) + if l - u p = l' then 1 else 0 := by
+    have hpl : ∀ p, ((if σ l' = σ l + u p then (1 : ℂ) else 0) +
+        if σ l' = σ l - u p then 1 else 0) =
+        (if l' = l + u p then 1 else 0) + if l' = l - u p then 1 else 0 := by
       intro p
       rcases hσ with h | h
-      · have h1 : σ l + u p = σ l' ↔ l + u p = l' := by
+      · have h1 : σ l' = σ l + u p ↔ l' = l + u p := by
           rw [h, h, add_right_comm, add_left_inj]
-        have h2 : σ l - u p = σ l' ↔ l - u p = l' := by
+        have h2 : σ l' = σ l - u p ↔ l' = l - u p := by
           rw [h, h, add_sub_right_comm, add_left_inj]
         simp only [h1, h2]
-      · have h1 : σ l + u p = σ l' ↔ l - u p = l' := by
+      · have h1 : σ l' = σ l + u p ↔ l' = l - u p := by
           rw [h, h, add_right_comm, add_left_inj, ← neg_inj, neg_neg, neg_add, neg_neg,
             ← sub_eq_add_neg]
-        have h2 : σ l - u p = σ l' ↔ l + u p = l' := by
+        have h2 : σ l' = σ l - u p ↔ l' = l + u p := by
           rw [h, h, add_sub_right_comm, add_left_inj, ← neg_inj, neg_neg, neg_sub, sub_neg_eq_add,
             add_comm]
         simp only [h1, h2]
         exact add_comm _ _
     rw [hT]
     simp only [LinearMap.add_apply, LinearMap.sum_apply, LinearMap.smul_apply, diagEnd_single,
-      raise_single, lower_single, mul_one, Finsupp.add_apply, Finsupp.finsetSum_apply,
-      Finsupp.smul_apply, smul_eq_mul, Finsupp.single_apply, hinj, hpl]
+      raise_single, lower_single, mul_one, Finsupp.add_apply, _root_.sum_apply,
+      _root_.smul_apply, smul_eq_mul, Finsupp.single_apply, hinj, hpl]
     split_ifs
     · push_cast
       ring

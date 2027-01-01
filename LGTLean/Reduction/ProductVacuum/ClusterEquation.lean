@@ -737,7 +737,7 @@ theorem _root_.LGT.ProductVacuum.IsWeakCoupling.exists_cluster_solution_of_weigh
   have hmaps : Set.MapsTo (clusterStep ε σ A) K K := by
     rintro T ⟨-, h2, h3⟩
     exact ⟨by simp [clusterStep, h.energy_eq_zero], hL T h2, hball T h2 h3⟩
-  obtain ⟨T, ⟨h1, h2, h3⟩, hfix⟩ := brouwer_fixedPoint_compactConvex_of_finiteDimensional hne
+  obtain ⟨T, ⟨h1, h2, h3⟩, hfix⟩ := brouwer_fixedPoint_compactConvex hne
     (Metric.isCompact_of_isClosed_isBounded hclosed hbdd) hconv
     (continuous_clusterStep ε σ A).continuousOn hmaps
   refine ⟨T, h2, h1, h3, fun x hx ↦ ?_⟩

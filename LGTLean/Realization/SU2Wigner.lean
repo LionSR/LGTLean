@@ -266,7 +266,7 @@ theorem coeff_X_pow_mul_X_pow (m n k : ℕ) (a : Fin (k + 1)) :
     (X 0 ^ m * X 1 ^ n : Poly).coeff (expo k a) = if m = k - a ∧ n = a then 1 else 0 := by
   rw [X_pow_eq_monomial, X_pow_eq_monomial, monomial_mul_monomial, one_mul, coeff_monomial]
   refine if_congr ?_ rfl rfl
-  rw [expo_eq_iff]
+  rw [eq_comm, expo_eq_iff]
   simp
 
 /-- An entry of a representation matrix is a coefficient of the substituted monomial. -/

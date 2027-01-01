@@ -110,7 +110,8 @@ theorem IsLinkBasis.exists_areaLaw_one_mass (hT : IsColourBasis T)
   intro L _ hL t β s m r Ψ En E₀ ht hβ hm hm₁ h1 h2
   refine HA (L := L) hL (J := Unit) (isBoundedLatticeMatter_staggeredEnergy hU hβ ht hm hm₁)
     (MatterLattice.isFermionMatter_fock_lattice hU) r h1 hδ₀.le (by simp)
-    (fun e w hw ↦ mean_le_mul_norm_sq (g := fun x ↦ ev (x (.inl e)).1)
+    (fun e w hw ↦ mean_le_mul_norm_sq (W := Submodule.span ℂ (Set.range Ψ)) (w := w)
+      (g := fun x ↦ ev (x (.inl e)).1)
       (fun φ hφ hφ1 ↦ h2 φ hφ hφ1 e) hw) (Y := ∅) (A := 0) Finset.card_empty (by simp)
     (Subalgebra.zero_mem _) ⟨fun _ ↦ Commute.zero_right _, fun _ ↦ Commute.zero_right _⟩
     (IsSelfAdjoint.zero _) (by simp) (v := Ψ) (mv := fun _ ↦ 0) h1.orthonormal rfl (by simp)
@@ -181,7 +182,8 @@ theorem IsLinkBasis.exists_areaLaw_two_mass (hT : IsColourBasis T)
   have h7 := (hdens w₂ hw₂1 _ (h5 v)).2 (by cases s v <;> rfl)
   exact HA (L := L) hL (J := Bool) (isBoundedLatticeMatter_staggeredEnergy hU hβ ht hm hm₁)
     (MatterLattice.isFermionMatter_fock_lattice hU) r h1 hδ (by simp)
-    (fun e w hw ↦ mean_le_mul_norm_sq (g := fun x ↦ ev (x (.inl e)).1)
+    (fun e w hw ↦ mean_le_mul_norm_sq (W := Submodule.span ℂ (Set.range Ψ)) (w := w)
+      (g := fun x ↦ ev (x (.inl e)).1)
       (fun φ hφ hφ1 ↦ h2 φ hφ hφ1 e) hw) (Finset.card_singleton _)
     (fun s hs s' hs' ↦ by
       rw [Finset.mem_singleton.1 hs, Finset.mem_singleton.1 hs']

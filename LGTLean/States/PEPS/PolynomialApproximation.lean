@@ -6,6 +6,7 @@ Authors: LGTLean contributors
 import LGTLean.States.PEPS.CellInformation
 import LGTLean.States.PEPS.InformationReset
 import LGTLean.States.PEPS.PatchSupply
+import TNLean.PEPS.Approximation.Exact.ExactFiniteException
 import TNLean.PEPS.Approximation.PolynomialPEPSExplicitConstant
 
 /-!

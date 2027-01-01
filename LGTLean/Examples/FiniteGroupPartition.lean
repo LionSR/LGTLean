@@ -125,7 +125,6 @@ theorem toMatrix_linkEmb (e : E) (K : Module.End ℂ (G →₀ ℂ)) :
       rw [Function.update_self, ite_eq_left rfl, LinearMap.toMatrix_apply]
     · rw [Function.update_of_ne he, ite_eq_right he, Module.Basis.repr_self, Finsupp.single_apply,
         Matrix.one_apply]
-      exact if_congr eq_comm rfl rfl
 
 omit [DecidableEq G] in
 /-- The matrix of the electric operator of a link. -/
@@ -161,7 +160,6 @@ theorem toMatrix_gauge (g : V → G) :
     (Finsupp.basisSingleOne (R := ℂ) (x e)))) (x' e) = _
   rw [Finsupp.coe_basisSingleOne, rightHom_single, leftHom_single, Finsupp.single_apply,
     linkShift, of_apply, mul_assoc]
-  exact if_congr eq_comm rfl rfl
 
 section Exp
 

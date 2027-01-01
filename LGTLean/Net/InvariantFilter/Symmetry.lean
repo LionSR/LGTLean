@@ -182,7 +182,7 @@ theorem IsInvariantVector.regionState (hψ : G.IsInvariantVector ψ) (D : Finset
   obtain ⟨K', hK'⟩ := exists_eq_place_of_mem_supportedOperators
     (G.conj_mem u hu D _ (place_mem_supportedOperators ρ))
   have h1 : K' = ρ := by
-    refine eq_of_forall_trace_mul_eq fun A ↦ ?_
+    refine Matrix.ext_iff_trace_mul_right.mpr fun A ↦ ?_
     obtain ⟨A', hA'⟩ := exists_eq_place_of_mem_supportedOperators
       (G.conj_mem _ (G.conjTranspose_mem u hu) D _ (place_mem_supportedOperators A))
     rw [conjTranspose_conjTranspose] at hA'

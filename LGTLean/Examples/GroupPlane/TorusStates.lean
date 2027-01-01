@@ -491,7 +491,9 @@ theorem relabelOperator_apply (e : Equiv.Perm 𝔼) (X : ConfigL2 𝔼 G →L[�
     change y (e (e.symm i)) = y i
     rw [e.apply_symm_apply]
   conv_lhs => rw [← h]
-  exact embedL2_apply_map _ _ _
+  exact embedL2_apply_map (configRelabel G e)
+    (X (ContinuousLinearMap.adjoint (embedL2 (configRelabel G e)).toContinuousLinearMap F))
+    (y ∘ e)
 
 /-- **Local operators and their translates** have the same mean in a translation-invariant state of
 a large torus. -/

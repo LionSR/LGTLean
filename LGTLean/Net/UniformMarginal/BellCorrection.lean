@@ -38,8 +38,8 @@ theorem encode_apply (X : 𝑴 I) (a b c g : A) (i j : I) :
   simp only [Equiv.apply_eq_iff_eq]
   by_cases h : a = b
   · by_cases k : c = g
-    · rw [ite_eq_left h, ite_eq_left k, ite_eq_left ⟨h, k⟩, MaximallyEntangled.omegaCoeff_eq_inv
-        Fintype.card_pos, one_div, div_eq_mul_inv]
+    · rw [ite_eq_left h, ite_eq_left k, ite_eq_left ⟨h, k⟩, MaximallyEntangled.omegaCoeff_eq_inv,
+        one_div, div_eq_mul_inv]
     simp [k]
   simp [h]
 

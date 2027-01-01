@@ -51,7 +51,7 @@ theorem eq_of_repr_ne_zero {κ M : Type*} [AddCommGroup M] [Module ℂ M] {c : M
         Module.Basis.repr_self, Finsupp.lapply_apply, Finsupp.single_apply, smul_eq_mul]
       by_cases hj : j = k
       · rw [hj]
-      · simp [hj]
+      · simp [Ne.symm hj]
     exact LinearMap.congr_fun h1 (A (c l))
   rw [← mul_apply_eq_comp, ← h.eq, mul_apply_eq_comp, hF, map_smul, map_smul, Finsupp.smul_apply,
     smul_eq_mul] at h0
@@ -104,7 +104,7 @@ theorem eq_of_gaugeMatrices_ne_zero {ι : Type*} [Fintype ι] [DecidableEq ι] {
         (left_ne_zero_of_mul h)
     · have h1 := right_ne_zero_of_mul h
       rw [bm.repr_self, Finsupp.single_apply] at h1
-      exact (ite_ne_right_iff.1 h1).1.symm
+      exact (ite_ne_right_iff.1 h1).1
   · rw [gaugeMatrices_inr] at h
     refine ⟨?_, fun _ h0 ↦ absurd h0 Sum.inr_ne_inl, fun v' h0 f hf ↦ ?_⟩
     · have h1 := left_ne_zero_of_mul h

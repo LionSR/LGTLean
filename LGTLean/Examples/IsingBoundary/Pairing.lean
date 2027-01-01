@@ -36,7 +36,7 @@ local notation "𝕊" => V → ZMod 2
 omit [DecidableEq V] in
 @[simp] theorem twice (a : 𝕊) : a + a = 0 := by
   ext v
-  rcases Hypercube.zmod_two_eq_zero_or_one (a v) with h | h <;> simp
+  rcases ZMod.eq_zero_or_one (a v) with h | h <;> simp
     [h, show (1 : ZMod 2) + 1 = 0 by decide]
 
 omit [DecidableEq V] in

@@ -21,7 +21,7 @@ maxSynthPendingDepth = 3
 [[require]]
 name = "TNLean"
 git = "https://github.com/LionSR/TNLean.git"
-rev = "b7da9f6b8819498da191d7a52c8c09d7ff906081"
+rev = "a430d193d21df0d6b8f6f7dfe90d50c85601fe75"
 
 [[lean_lib]]
 name = "LGTLean"

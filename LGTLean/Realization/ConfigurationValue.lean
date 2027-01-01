@@ -128,10 +128,11 @@ theorem eq_zero_of_linkEval_eq_zero {l : ⨂[𝕜] _ : E, Space D} (h : ∀ u : 
   let b := Module.Basis.ofVectorSpace 𝕜 (Space D)
   refine (Basis.piTensorProduct fun _ : E ↦ b).ext_elem fun p ↦ ?_
   rw [map_zero, Finsupp.zero_apply, ← key Finset.univ (fun e ↦ b.coord (p e)) (by simp)]
-  have h1 : (Finsupp.lapply p).comp (Basis.piTensorProduct fun _ : E ↦ b).repr.toLinearMap =
+  have h1 : (FunLike.evalLinearMap 𝕜 (_ →₀ 𝕜) p).comp
+      (Basis.piTensorProduct fun _ : E ↦ b).repr.toLinearMap =
       linkFunctional fun e ↦ b.coord (p e) := by
     refine PiTensorProduct.ext (MultilinearMap.ext fun f ↦ ?_)
-    simp [Basis.piTensorProduct_repr_tprod_apply]
+    simp [FunLike.evalLinearMap_apply, Basis.piTensorProduct_repr_tprod_apply]
   exact LinearMap.congr_fun h1 l
 
 section Value

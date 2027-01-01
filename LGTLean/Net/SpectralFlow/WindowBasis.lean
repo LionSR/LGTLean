@@ -69,6 +69,8 @@ private theorem eigenvalue_of_overlap (hH : H.IsHermitian) {x : EuclideanSpace �
   rw [hx, he, inner_smul_right, inner_smul_left, Complex.conj_ofReal] at h
   exact mul_right_cancel₀ hi h
 
+set_option maxHeartbeats 450000 in
+-- The spectral subspace and its orthonormal basis have different index types.
 /-- **Recovery of a family with the original splitting and gap constants.** -/
 theorem HasLowWindow.exists_family {hH : H.IsHermitian} (h : HasLowWindow hH d δ g) :
     ∃ (e : ℝ) (ψ : Fin d → n → ℂ), IsLowFamily H ψ e δ g := by

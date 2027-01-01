@@ -147,7 +147,7 @@ theorem Core.next {T X : Set E} {g g' : E} (h : F.Core T g) (hQg : F.Q g = 1)
   · exact ⟨hgt, Or.inl hgg⟩
   · obtain ⟨hbt, hl⟩ := h b hb
     refine ⟨hbt.mono hle, Or.inr ?_⟩
-    rcases Hypercube.zmod_two_eq_zero_or_one (F.B b g) with h0 | h1
+    rcases ZMod.eq_zero_or_one (F.B b g) with h0 | h1
     · obtain ⟨w, hw, hwg, hbw⟩ := hl.resolve_left (by rw [h0]; decide)
       refine ⟨g + w, ⟨V'.add_mem hgV (hle hw.1), ?_, g, hgV, ?_⟩, ?_, ?_⟩
       · rw [F.Q_add, hQg, hw.2.1, F.B_comm, hwg]; decide
@@ -263,12 +263,12 @@ theorem Linked.exists_aux {T : Set E} {g : E} (h : F.Linked T g) {a : E}
   · push Not at hw0
     -- every element of the target that anticommutes with `g` anticommutes with `a`
     have hW : ∀ w, F.Target V w → F.B w g = 1 → F.B w a = 1 := fun w hw hwg ↦ by
-      refine (Hypercube.zmod_two_eq_zero_or_one _).resolve_left fun h0 ↦ ?_
+      refine (ZMod.eq_zero_or_one _).resolve_left fun h0 ↦ ?_
       exact hcon w hw hwg h0 (hsum w hw h0 (hw0 w hw hwg))
     have hT : ∀ b ∈ T, F.B b a = F.B b g := by
       intro b hb
       have hbt := h.target b hb
-      rcases Hypercube.zmod_two_eq_zero_or_one (F.B b g) with h0 | h1
+      rcases ZMod.eq_zero_or_one (F.B b g) with h0 | h1
       · obtain ⟨w, hw, hwg, hbw⟩ := (h.link b hb).resolve_left (by rw [h0]; decide)
         have ht : F.Target V (w + b) := by
           refine ⟨V.add_mem hw.1 hbt.1, ?_, w, hw.1, ?_⟩
@@ -314,7 +314,7 @@ theorem Linked.target_insert {T : Set E} {g : E} (h : F.Linked T g) (hQg : F.Q g
     by_cases hr : ∃ u ∈ V, F.B a u = 1
     · exact hadd _ _ (hS a ⟨ha, hQ, hr⟩) hg hag
     · push Not at hr
-      have hr0 : ∀ u ∈ V, F.B a u = 0 := fun u hu ↦ (Hypercube.zmod_two_eq_zero_or_one
+      have hr0 : ∀ u ∈ V, F.B a u = 0 := fun u hu ↦ (ZMod.eq_zero_or_one
         _).resolve_right (hr u hu)
       obtain ⟨w, hw, hwg⟩ := h.nonempty
       have h3 : S (a + w + g) := by
@@ -334,7 +334,7 @@ theorem Linked.target_insert {T : Set E} {g : E} (h : F.Linked T g) (hQg : F.Q g
   · by_cases hr : ∃ u ∈ V, F.B v u = 1
     · exact hS v ⟨hvV', hQ, hr⟩
     · push Not at hr
-      have hr0 : ∀ u ∈ V, F.B v u = 0 := fun u hu ↦ (Hypercube.zmod_two_eq_zero_or_one
+      have hr0 : ∀ u ∈ V, F.B v u = 0 := fun u hu ↦ (ZMod.eq_zero_or_one
         _).resolve_right (hr u hu)
       have hvg : F.B v g = 1 := by
         rcases hmem u hu with hu' | ⟨b, hb, rfl⟩
@@ -343,7 +343,7 @@ theorem Linked.target_insert {T : Set E} {g : E} (h : F.Linked T g) (hQg : F.Q g
       have h4 := hadd _ _ (h1 v hvV' hQ hvg) hg (by rw [F.add_B, hvg, F.B_self, add_zero])
       rwa [F.add_add_self] at h4
   · rw [F.Q_add, hQg] at hQ
-    rcases Hypercube.zmod_two_eq_zero_or_one (F.B a g) with h0 | h0
+    rcases ZMod.eq_zero_or_one (F.B a g) with h0 | h0
     · rw [h0] at hQ
       refine h2 a ha ?_ h0 ?_
       · revert hQ

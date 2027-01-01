@@ -124,7 +124,7 @@ theorem of_abs_le (h : MulNormLE g C x) (hf : ∀ k, |f k| ≤ |g k|) : MulNormL
   have h3 : ∀ k, ‖(f k : ℂ) * x k‖ ≤ ‖y k‖ := fun k ↦ by
     rw [h1, norm_mul, norm_mul, Complex.norm_real, Complex.norm_real]
     exact mul_le_mul_of_nonneg_right (hf k) (norm_nonneg _)
-  let z : ℓ²(κ, ℂ) := ⟨fun k ↦ (f k : ℂ) * x k, y.property.mono' h3⟩
+  let z : ℓ²(κ, ℂ) := ⟨fun k ↦ (f k : ℂ) * x k, y.memℓp.mono' h3⟩
   exact ⟨z, fun _ ↦ rfl, (norm_le_norm_of_apply_le h3).trans h2⟩
 
 /-- A function that is at most `C` on the configurations satisfying `p` has the moment `C ‖x‖` on

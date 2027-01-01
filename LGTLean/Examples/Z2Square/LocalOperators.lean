@@ -161,7 +161,13 @@ theorem continuous_twoTimeVariance_comp {b J u : ℝ} {κ s : ℝ → ℝ} (hκ 
     have h0 : Continuous fun t : ℝ ↦ configMatrix (L := L) (κ t) b := by
       refine continuous_matrix fun g g' ↦ ?_
       simp only [configMatrix, of_apply]
-      refine .add (continuous_finsetSum _ fun e _ ↦ ?_) ?_ <;> split_ifs <;> fun_prop
+      have hf : ∀ (p : Prop) [Decidable p] (f : ℝ → ℝ), Continuous f →
+          Continuous (fun t ↦ if p then f t else 0) := by
+        intro p _ f h
+        split_ifs <;> fun_prop
+      exact (continuous_finsetSum _ fun e _ ↦ hf (g' = g * Pi.mulSingle e (-1)) κ hκ).add
+        (hf (g' = g) (fun t ↦ b * ∑ v, ((plaquetteSign g v : ℤ) : ℝ) -
+          κ t * Fintype.card ((ZMod L × ZMod L) × Bool)) (by fun_prop))
     refine (NormedSpace.exp_continuous (𝔸 := Matrix 𝒞 𝒞 ℝ)).comp ?_
     unfold fieldMatrix chargedMatrix
     fun_prop

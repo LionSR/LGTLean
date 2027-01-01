@@ -231,13 +231,13 @@ theorem repr_update_of_commute {A : Module.End ℂ ((⨂[ℂ] v, MM v) ⊗[ℂ] 
         · rw [ite_eq_right hk, LinearMap.zero_apply, Module.Basis.coord_apply,
             Module.Basis.repr_self, Finsupp.single_apply, ite_eq_right_iff]
           intro h
-          exact absurd (by simpa using congrFun (Prod.ext_iff.mp h).2 e) hk
+          exact absurd (by simpa using (congrFun (Prod.ext_iff.mp h).2 e).symm) hk
       · rw [ite_eq_right hz, map_zero]
         split_ifs
         · rw [Module.Basis.coord_apply, Module.Basis.repr_self, Finsupp.single_apply, eq_comm,
             ite_eq_right_iff]
           intro h
-          exact absurd (by simpa using congrFun (Prod.ext_iff.mp h).2 e) hz
+          exact absurd (by simpa using (congrFun (Prod.ext_iff.mp h).2 e).symm) hz
         · rfl
     have h' := LinearMap.congr_fun h x
     split_ifs at h' ⊢ <;> exact h'

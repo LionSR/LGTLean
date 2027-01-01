@@ -256,7 +256,7 @@ theorem dressing_eq_zero_of_commute {p : ENNReal} [Fact (1 ≤ p)] {Φ : Interac
       by_cases h3 : c i = 0
       · rw [h3, zero_smul, zero_smul]
       · rw [hcomm i h3]
-    rw [Interaction.mk.injEq]
+    rw [LocalInteraction.mk.injEq]
     exact h2
   have h2 : dressing o ε (conjDiag hμ Φ) c = dressing o ε Φ c := by
     have h4 : ∀ n, clusterIterate o ε (conjDiag hμ Φ) n c = clusterIterate o ε Φ n c := fun n ↦ by

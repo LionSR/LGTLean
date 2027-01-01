@@ -84,7 +84,7 @@ theorem signTwo_sum {ι : Type*} (s : Finset ι) (f : ι → ZMod 2) :
 theorem chainWeight_eq {t : ℝ} (ht : 0 ≤ t) (a : ZMod 2) :
     chainWeight t a = (1 + t) / 2 * (1 + (1 - t) / (1 + t) * sgnR (signTwo a)) := by
   have h : 1 + t ≠ 0 := by positivity
-  rcases Hypercube.zmod_two_eq_zero_or_one a with rfl | rfl
+  rcases ZMod.eq_zero_or_one a with rfl | rfl
   · simp only [chainWeight, signTwo, sgnR, ite_true, Units.val_one, Int.cast_one]
     field_simp
     ring
@@ -113,7 +113,7 @@ theorem chi_sum_smul (s : Finset E) (f : E → ZMod 2) (σ : V → ℤˣ) :
   | insert e s he ih =>
     rw [sum_insert he, prod_insert he, chi_add, ih]
     congr 1
-    rcases Hypercube.zmod_two_eq_zero_or_one (f e) with h | h
+    rcases ZMod.eq_zero_or_one (f e) with h | h
     · simp [h, chi]
     · rw [h, one_smul, chi_indicatorTwo, ite_eq_right one_ne_zero]
 

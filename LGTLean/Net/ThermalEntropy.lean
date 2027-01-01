@@ -50,7 +50,8 @@ variable {X Y Z : Type*} (e : Z ≃ Y × X)
 def tensorL2 (v : ℓ²(Y, ℂ)) (u : ℓ²(X, ℂ)) : ℓ²(Z, ℂ) :=
   ⟨fun z ↦ v (e z).1 * u (e z).2, memℓp_two_of_summable (by
     have h1 : Summable fun q : Y × X ↦ ‖v q.1‖ ^ 2 * ‖u q.2‖ ^ 2 :=
-      (LGT.FluxTail.summable_norm_sq v).mul_of_nonneg (LGT.FluxTail.summable_norm_sq u)
+      Summable.mul_of_nonneg (f := fun y ↦ ‖v y‖ ^ 2) (g := fun x ↦ ‖u x‖ ^ 2)
+        (LGT.FluxTail.summable_norm_sq v) (LGT.FluxTail.summable_norm_sq u)
         (fun _ ↦ sq_nonneg _)
         fun _ ↦ sq_nonneg _
     exact ((e.summable_iff).2 h1).congr fun z ↦ by simp [mul_pow])⟩
@@ -271,6 +272,8 @@ theorem tensorL2_swap {X Y Z : Type*} (e : Z ≃ Y × X) (v : ℓ²(Y, ℂ)) (u 
   ext z
   exact mul_comm _ _
 
+set_option maxHeartbeats 400000 in
+-- Evaluation of the mixture compares the two orders of the tensor product sums.
 /-- The mean of an operator on one factor in a mixture of products. -/
 theorem hasSum_inner_tensorL2 {X Y Z ι ι' : Type*} (e : Z ≃ Y × X) {b : ι' → ℝ} {a : ι → ℝ}
     {w : ι' → ℓ²(Y, ℂ)} {v : ι → ℓ²(X, ℂ)} (hb1 : HasSum b 1) (hw : ∀ i, ‖w i‖ = 1)
@@ -283,7 +286,8 @@ theorem hasSum_inner_tensorL2 {X Y Z ι ι' : Type*} (e : Z ≃ Y × X) {b : ι'
     rwa [Complex.ofReal_one] at h1
   set f : ι → ℂ := fun i ↦ (a i : ℂ) * ⟪v i, O (v i)⟫_ℂ with hf
   have h1 : HasSum (fun q : ι' × ι ↦ (b q.1 : ℂ) * f q.2) (1 * t) :=
-    h0.mul ht (summable_mul_of_summable_norm h0.summable.norm ht.summable.norm)
+    h0.mul ht (summable_mul_of_summable_norm (f := fun i ↦ (b i : ℂ)) (g := f)
+      h0.summable.norm ht.summable.norm)
   rw [one_mul] at h1
   refine h1.congr_fun fun q ↦ ?_
   have h2 : ⟪w q.1, w q.1⟫_ℂ = 1 := by

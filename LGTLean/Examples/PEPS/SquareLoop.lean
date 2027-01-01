@@ -138,7 +138,7 @@ theorem trace_square : (doublet ((boxPath y 2 2).holonomy g)).trace =
   have conj : ∀ a b : SU2, (doublet (a * b * a⁻¹)).trace = (doublet b).trace := fun a b ↦ by
     rw [map_mul, trace_mul_comm, ← map_mul, inv_mul_cancel_left]
   refine Eq.trans ?_ (conj ((sndStep 3).element y g * (outStep 0).rev.element y g) _)
-  congr 2
+  refine congrArg (fun u : SU2 ↦ (doublet u).trace) ?_
   simp only [plaquette, element_rev y g (w0 _).1, holonomy_boxPath, holonomy_sidePath_succ,
     holonomy_sidePath_zero, sideLink_false_pos, sideLink_true_pos]
   have e0 : (3 + 1 : Fin 4) = 0 := rfl

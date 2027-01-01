@@ -103,7 +103,6 @@ theorem row_bound {i : ℕ} (hi : i ≤ n) :
   rw [← Q.map_row_b n t (Int.castRingHom ℝ),Int.coe_castRingHom] at hb
   rw [← Q.map_row_c n t (Int.castRingHom ℝ),Int.coe_castRingHom] at hc
   rw [← Q.map_row_d n t (Int.castRingHom ℝ),Int.coe_castRingHom] at hd
-  dsimp only at ha hb hc hd
   exact ⟨by exact_mod_cast ha,by exact_mod_cast hb,by exact_mod_cast hc,by exact_mod_cast hd⟩
 
 end LoopChain

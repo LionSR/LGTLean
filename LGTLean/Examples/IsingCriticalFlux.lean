@@ -316,6 +316,7 @@ theorem eventually_pow_mul_exp_lt (n : ℕ) {c D : ℝ} (hc : 0 < c) (hD : 0 < D
   have := Real.exp_pos (c * L)
   nlinarith
 
+set_option maxRecDepth 2000 in
 /-- **The energy of a seam is not exponentially small** if the finite criterion fails above `a` and
 the even states have a gap at `a`, for all large odd `L`. -/
 theorem eventually_lt_seam_energy {a β g c : ℝ} (C : ℝ) (ha : 0 < a) (hβ : β < 0)
@@ -361,7 +362,8 @@ theorem eventually_lt_seam_energy {a β g c : ℝ} (C : ℝ) (ha : 0 < a) (hβ :
     rw [hJ]
     push_cast
     linarith [Nat.floor_le (by positivity : 0 ≤ ε * l)]
-  have hJl : (J : ℝ) ≤ 2 * l := by nlinarith
+  have hJl : (J : ℝ) ≤ 2 * l := by
+    linarith only [hJ2, hl1, mul_le_mul_of_nonneg_right hε1 hl0.le]
   set θ := A * Real.exp (-(2 * b * ε * l)) / l ^ 4 with hθ
   have hθ0 : 0 < θ := by positivity
   have hτ : (1 / (8 * l ^ 2)) ^ 2 / 2 = 1 / 128 / l ^ 4 := by
@@ -371,7 +373,7 @@ theorem eventually_lt_seam_energy {a β g c : ℝ} (C : ℝ) (ha : 0 < a) (hβ :
   have h4 := seam_energy_ge ha hβ hno hg hK hgap (J := J) (Nat.succ_pos _) (θ := θ) (by
       rw [← hl, hτ, le_div_iff₀ hl4]
       have h5 : Real.exp (-(g / 2 * J)) ≤ Real.exp (-(g / 2 * ε * l)) :=
-        Real.exp_le_exp.2 (by nlinarith)
+        Real.exp_le_exp.2 (by linarith only [mul_le_mul_of_nonneg_left hJ1 hg.le])
       have h6 := mul_le_mul_of_nonneg_right h5 hl4.le
       rw [mul_comm (Real.exp (-(g / 2 * ε * l)))] at h6
       exact h6.trans h1.le) hθ0 (by
@@ -379,7 +381,7 @@ theorem eventually_lt_seam_energy {a β g c : ℝ} (C : ℝ) (ha : 0 < a) (hβ :
       have hJ0 : (0 : ℝ) < J := by positivity
       have h5 : Real.exp (-(2 * b)) * Real.exp (-(2 * b * ε * l)) ≤ Real.exp (-(2 * b * J)) := by
         rw [← Real.exp_add]
-        exact Real.exp_le_exp.2 (by nlinarith)
+        exact Real.exp_le_exp.2 (by linarith only [mul_le_mul_of_nonneg_left hJ2 hb.le])
       have h6 : θ = Real.exp (-(2 * b)) * Real.exp (-(2 * b * ε * l)) /
           (192 * (a + 2) * l ^ 4) := by
         rw [hθ, hA]
@@ -389,7 +391,7 @@ theorem eventually_lt_seam_energy {a β g c : ℝ} (C : ℝ) (ha : 0 < a) (hβ :
       have h7 : 96 * l ^ 2 * J * (a + 2) ≤ 96 * l ^ 2 * (2 * l) * (a + 2) := by gcongr
       refine h7.trans ?_
       have h8 : l ^ 3 ≤ l ^ 4 := pow_le_pow_right₀ hl1 (by norm_num)
-      nlinarith) (by
+      linarith only [mul_le_mul_of_nonneg_left h8 (by positivity : 0 ≤ a + 2)]) (by
       rw [← hl, hτ, hθ]
       refine div_le_div_of_nonneg_right ?_ hl4.le
       have h5 : Real.exp (-(2 * b * ε * l)) ≤ 1 := Real.exp_le_one_iff.2 (by
@@ -402,8 +404,8 @@ theorem eventually_lt_seam_energy {a β g c : ℝ} (C : ℝ) (ha : 0 < a) (hβ :
         _ ≤ _ := by linarith) (by
       rw [← hl]
       rw [div_le_iff₀ (by positivity)] at hl2
-      have h5 : l ≤ l ^ 2 := by nlinarith
-      nlinarith [mul_le_mul_of_nonneg_right h5 (by positivity : 0 ≤ 256 * min a 1)]) hΛ hs i
+      have h5 : l ≤ l ^ 2 := by nlinarith only [hl1]
+      linarith only [hl2, mul_le_mul_of_nonneg_right h5 (by positivity : 0 ≤ 256 * min a 1)]) hΛ hs i
   refine h4.trans_lt (sub_lt_sub_left ?_ Λ)
   rw [← hl]
   -- the comparison of the exponentials
@@ -413,7 +415,7 @@ theorem eventually_lt_seam_energy {a β g c : ℝ} (C : ℝ) (ha : 0 < a) (hβ :
     push_cast
     ring
   have h6 : Real.exp (-(c / 2 * l)) ≤ Real.exp (-(64 * b * ε * l)) :=
-    Real.exp_le_exp.2 (by nlinarith)
+    Real.exp_le_exp.2 (by linarith only [mul_le_mul_of_nonneg_right hεc hl0.le])
   have h7 : Real.exp (-(c * l)) = Real.exp (-(c / 2 * l)) * Real.exp (-(c / 2 * l)) := by
     rw [← Real.exp_add]
     congr 1

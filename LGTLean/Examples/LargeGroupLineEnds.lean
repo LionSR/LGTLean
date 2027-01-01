@@ -57,8 +57,9 @@ theorem isOpen_strongRegion (q M : ℝ) : IsOpen (strongRegion q M) := by
   have h1 : Continuous fun p : ℝ × ℝ ↦ linkGap q p.1 p.2 := by
     unfold AbelianFields.linkGap
     fun_prop
-  exact (isOpen_lt continuous_const continuous_fst).inter
-    ((isOpen_lt continuous_const continuous_snd).inter (isOpen_lt continuous_const h1))
+  exact (isOpen_lt (continuous_const (y := 0)) continuous_fst).inter
+    ((isOpen_lt (continuous_const (y := 0)) continuous_snd).inter
+      (isOpen_lt (continuous_const (y := M)) h1))
 
 theorem abs_sub_le_linkGap {q a h : ℝ} (hq : 0 < q) (ha : 0 ≤ a) (hh : 0 ≤ h) :
     |a - h| ≤ linkGap q a h :=

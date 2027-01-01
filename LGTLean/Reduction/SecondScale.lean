@@ -158,7 +158,7 @@ theorem IsFluxStage.exists_second_scale (hs : IsFluxStage h I J 𝒞 c a u T τ 
     fun hr0 hA ↦ hA.mono fun l ↦ mul_le_mul_of_nonneg_left (le_max_right _ _) hr0
   have hg'col : ∀ X, HasEnergyColumn h I J (N X) (g' X) (f X + ε X) := fun X ↦ by
     have hle1 : ‖(1 : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ) - patternCut h I (N X)‖ ≤ 1 :=
-      IsStarProjection.norm_le _ (IsStarProjection.one_sub ⟨hPP _, star_patternCut⟩)
+      IsStarProjection.norm_le (IsStarProjection.one_sub ⟨hPP _, star_patternCut⟩)
     have h1 : HasColumn (energyLabel h I (N X)) 1
         (patternPart h I X (F X) * patternCut h I (N X)) fun _ ↦ f X * J := by
       refine hasColumn_of_pattern ?_ ?_

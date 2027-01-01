@@ -253,15 +253,15 @@ theorem twist_ne_zero {z : E → G} {ζ : V → ℂˣ} {k k' : E ⊕ V → κ ×
     change (b.tensorProduct bm).repr ((leftHom D (z e)).rTensor Mm _) _ ≠ 0 at h2
     rw [Module.Basis.tensorProduct_apply, LinearMap.rTensor_tmul,
       Module.Basis.tensorProduct_repr_tmul_apply, bm.repr_self, Finsupp.single_apply] at h2
-    exact ⟨(ite_ne_right_iff.1 (left_ne_zero_of_smul h2)).1.symm, right_ne_zero_of_smul h2⟩
+    exact ⟨(ite_ne_right_iff.1 (left_ne_zero_of_smul h2)).1, right_ne_zero_of_smul h2⟩
   have h3 : ∀ v, (k' (.inr v)).2 = (k (.inr v)).2 ∧ (k' (.inr v)).1 = (k (.inr v)).1 := fun v ↦ by
     have h2 := h (.inr v) (Finset.mem_univ _)
     change (b.tensorProduct bm).repr ((numberUnit bm N (ζ v)).val.lTensor (Space D) _) _ ≠ 0 at h2
     rw [Module.Basis.tensorProduct_apply, LinearMap.lTensor_tmul,
       Module.Basis.tensorProduct_repr_tmul_apply, b.repr_self, Finsupp.single_apply,
-      numberUnit_basis, map_smul, Finsupp.smul_apply, bm.repr_self, Finsupp.single_apply] at h2
-    exact ⟨(ite_ne_right_iff.1 (right_ne_zero_of_smul (left_ne_zero_of_smul h2))).1.symm,
-      (ite_ne_right_iff.1 (right_ne_zero_of_smul h2)).1.symm⟩
+      numberUnit_basis, map_smul, _root_.smul_apply, bm.repr_self, Finsupp.single_apply] at h2
+    exact ⟨(ite_ne_right_iff.1 (right_ne_zero_of_smul (left_ne_zero_of_smul h2))).1,
+      (ite_ne_right_iff.1 (right_ne_zero_of_smul h2)).1⟩
   refine ⟨fun s ↦ ?_, fun v ↦ (h3 v).2, fun e ↦ (h1 e).2⟩
   rcases s with e | v
   exacts [(h1 e).1, (h3 v).1]
@@ -283,6 +283,7 @@ theorem twist_one_left_basis (ζ : V → ℂˣ) (k : E ⊕ V → κ × m) :
       rw [map_one]
       exact LinearMap.rTensor_id _ _
     rw [h2, one_apply_eq_self, Module.Basis.repr_self, Finsupp.single_apply]
+    exact if_congr eq_comm rfl rfl
   have h3 : ∀ v, (b.tensorProduct bm).repr (twistFactor (V := V) (E := E) (D := D) bm N 1 ζ (.inr v)
       (b.tensorProduct bm (k (.inr v)))) (k' (.inr v)) =
         (ζ v : ℂ) ^ N (k (.inr v)).2 * if k (.inr v) = k' (.inr v) then 1 else 0 := fun v ↦ by
@@ -291,8 +292,9 @@ theorem twist_one_left_basis (ζ : V → ℂˣ) (k : E ⊕ V → κ × m) :
         (ζ v : ℂ) ^ N (k (.inr v)).2 • b.tensorProduct bm (k (.inr v)) := by
       rw [Module.Basis.tensorProduct_apply, LinearMap.lTensor_tmul, numberUnit_basis,
         TensorProduct.tmul_smul]
-    rw [h2, map_smul, Finsupp.smul_apply, Module.Basis.repr_self, Finsupp.single_apply,
+    rw [h2, map_smul, _root_.smul_apply, Module.Basis.repr_self, Finsupp.single_apply,
       smul_eq_mul]
+    simp only [eq_comm]
   simp only [h1, h3, Finset.prod_mul_distrib, smul_eq_mul]
   rw [mul_left_comm, ← Fintype.prod_sum_type
     fun s ↦ if k s = k' s then (1 : ℂ) else 0]
@@ -300,7 +302,7 @@ theorem twist_one_left_basis (ζ : V → ℂˣ) (k : E ⊕ V → κ × m) :
   by_cases h : k = k'
   · simp [h]
   · obtain ⟨s, hs⟩ := Function.ne_iff.1 h
-    rw [ite_eq_right h]
+    rw [ite_eq_right (Ne.symm h)]
     exact Finset.prod_eq_zero (Finset.mem_univ s) (ite_eq_right hs)
 
 end Twist

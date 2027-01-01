@@ -86,13 +86,18 @@ def kernelMap (Φ : ℓ²(Z, ℂ)) : ℓ²(Y, ℂ) →L[ℂ] ℓ²(X, ℂ) :=
           rw [← mul_pow]
           refine pow_le_pow_left₀ (norm_nonneg _) ((norm_inner_le_norm _ _).trans_eq ?_) 2
           rw [norm_star])⟩
-      map_add' := fun v w ↦ by ext x; exact inner_add_right _ _ _
-      map_smul' := fun c v ↦ by ext x; exact inner_smul_right _ _ _ } ‖Φ‖ fun v ↦ by
+      map_add' := fun v w ↦ by
+        ext x
+        exact inner_add_right (𝕜 := ℂ) (star (sliceL2 (e.trans (Equiv.prodComm Y X)) x Φ)) v w
+      map_smul' := fun c v ↦ by
+        ext x
+        exact inner_smul_right (star (sliceL2 (e.trans (Equiv.prodComm Y X)) x Φ)) v c } ‖Φ‖ fun v ↦ by
     refine le_of_sq_le_sq ?_ (by positivity)
     rw [mul_pow]
     have h1 := (hasSum_norm_sliceL2_sq (e.trans (Equiv.prodComm Y X)) Φ).mul_right (‖v‖ ^ 2)
     refine hasSum_le (fun x ↦ ?_) (LGT.FluxTail.hasSum_norm_sq _) h1
     rw [← mul_pow]
+    change ‖⟪star (sliceL2 (e.trans (Equiv.prodComm Y X)) x Φ), v⟫_ℂ‖ ^ 2 ≤ _
     refine pow_le_pow_left₀ (norm_nonneg _) ((norm_inner_le_norm _ _).trans_eq ?_) 2
     rw [norm_star]
 

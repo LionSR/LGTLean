@@ -59,7 +59,7 @@ theorem eq_of_repr_diagonalEnd_ne_zero {f : κ → ℂ} {k j : κ}
   classical
   rw [repr_diagonalEnd, b.repr_self, Finsupp.single_apply] at h
   by_contra hjk
-  exact h (by rw [ite_eq_right (Ne.symm hjk), mul_zero])
+  exact h (by rw [ite_eq_right hjk, mul_zero])
 
 /-- **Bounded diagonal terms among the terms**: the part `∑_j μ_j` of the diagonal energy, with
 `|μ_j| ≤ C_j`, as terms of norms `C_j`. -/
@@ -285,13 +285,14 @@ theorem norm_strangStep_iterate_sub_le [DecidableEq τ] {L : ℕ} {s : ℝ}
       not_and] at h
     exact h
   unfold ChargeSteps.strangConstant
-  congr 2
-  · congr 1
+  refine congrArg (· * (|t| ^ 3 / N ^ 2)) ?_
+  refine congrArg₂ (· + ·) ?_ ?_
+  · refine congrArg (· / 12) ?_
     rw [Finset.mul_sum, Finset.mul_sum]
     refine Finset.sum_congr rfl fun i _ ↦ ?_
     rw [(hq.moment_eq i x).1]
     ring
-  · congr 1
+  · refine congrArg (· / 24) ?_
     refine Finset.sum_congr rfl fun i _ ↦ ?_
     rw [(hq.moment_eq i x).1, (hq.moment_eq i x).2]
     ring

@@ -184,7 +184,8 @@ to its start. -/
 def Path.iterateWalk (next : V → V) (pre : ∀ v y, Λ.Path (next v) y → Λ.Path v y) :
     (n : ℕ) → (x : V) → Λ.Path x (next^[n] x)
   | 0, x => .nil x
-  | n + 1, x => pre x _ (Path.iterateWalk next pre n (next x))
+  | n + 1, x => (pre x _ (Path.iterateWalk next pre n (next x))).cast rfl
+      (Function.iterate_succ_apply next n x).symm
 
 omit [DecidableEq V] [Fintype E] in
 theorem exists_eq_path {x z : V} (p : Λ.Path x z) (h : z = x) :
@@ -207,7 +208,7 @@ theorem IsDivergenceFree.exists_closed_path [Finite V] {l : E → ℤ} (hl : Λ.
   have hiter : ∀ k x, In x → In (next^[k] x) := fun k ↦ by
     induction k with
     | zero => exact fun _ hx ↦ hx
-    | succ k ih => exact fun x hx ↦ ih (next x) (hnext x hx)
+    | succ k ih => exact fun x hx ↦ hnext _ (ih x hx)
   -- The walk of `n` steps from a vertex whose first `n` iterates are distinct.
   have hwalk : ∀ n x, In x → (∀ i j, i < n → j < n → next^[i] x = next^[j] x → i = j) →
       (Path.iterateWalk next pre n x).length = n ∧
@@ -221,25 +222,25 @@ theorem IsDivergenceFree.exists_closed_path [Finite V] {l : E → ℤ} (hl : Λ.
       intro x hx hinj
       obtain ⟨e, he, hf⟩ := hpre x hx
       obtain ⟨h1, h2, h3⟩ := ih (next x) (hnext x hx) fun i j hi hj h ↦ by
-        have := hinj (i + 1) (j + 1) (by omega) (by omega) h
+        have := hinj (i + 1) (j + 1) (by omega) (by omega)
+          (by simpa only [Function.iterate_succ_apply] using h)
         omega
       obtain ⟨hlinks, hlen⟩ := hf _ (Path.iterateWalk next pre n (next x))
       have hmem : e ∉ (Path.iterateWalk next pre n (next x)).links := fun hm ↦ by
         obtain ⟨k, hk, w, hw⟩ := h3 e hm
-        have := hinj 0 (k + 1) (by omega) (by omega) (he.eq_of_isFluxStep hw)
+        have := hinj 0 (k + 1) (by omega) (by omega)
+          (by rw [Function.iterate_succ_apply]; exact he.eq_of_isFluxStep hw)
         omega
+      rw [Path.iterateWalk, Path.length_cast, Path.links_cast]
       refine ⟨?_, ?_, ?_⟩
-      · change (pre x _ (Path.iterateWalk next pre n (next x))).length = n + 1
-        rw [hlen, h1]
-      · change (pre x _ (Path.iterateWalk next pre n (next x))).links.card = n + 1
-        rw [hlinks, Finset.card_insert_of_notMem hmem, h2]
-      · change ∀ e' ∈ (pre x _ (Path.iterateWalk next pre n (next x))).links, _
-        rw [hlinks]
+      · rw [hlen, h1]
+      · rw [hlinks, Finset.card_insert_of_notMem hmem, h2]
+      · rw [hlinks]
         intro e' he'
         rcases Finset.mem_insert.mp he' with rfl | he'
         · exact ⟨0, by omega, _, he⟩
         · obtain ⟨k, hk, w, hw⟩ := h3 e' he'
-          exact ⟨k + 1, by omega, w, hw⟩
+          exact ⟨k + 1, by omega, w, by rw [Function.iterate_succ_apply]; exact hw⟩
   -- A vertex reached by a flux step, and a periodic point among its iterates.
   obtain ⟨e₀, he₀⟩ := hne
   obtain ⟨x₀, hx₀⟩ : ∃ x₀, In x₀ := by

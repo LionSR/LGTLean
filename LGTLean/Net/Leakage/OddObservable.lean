@@ -70,14 +70,16 @@ theorem eq_zero_of_common_eigenvectors (hH : H.IsHermitian) (hU : U ∈ unitary 
     have c2 : Commute (X 0) (X 2) := (hUH.symm.sub_right hsH.symm).smul_right _
     have c3 : Commute (X 1) (X 2) := (h1.smul_left _).smul_right _
     intro i j hij
-    fin_cases i <;> fin_cases j <;> first
-      | exact absurd rfl hij
-      | exact c1
-      | exact c2
-      | exact c3
-      | exact c1.symm
-      | exact c2.symm
-      | exact c3.symm
+    fin_cases i <;> fin_cases j
+    · exact absurd rfl hij
+    · exact c1
+    · exact c2
+    · exact c1.symm
+    · exact absurd rfl hij
+    · exact c3
+    · exact c2.symm
+    · exact c3.symm
+    · exact absurd rfl hij
   have htop := LinearMap.IsSymmetric.iSup_iInf_eq_top_of_commute
     (T := fun i ↦ Matrix.toEuclideanLin (X i))
     (fun i ↦ Matrix.isSymmetric_toEuclideanLin_iff.mpr (hX i)) fun i j hij ↦ by

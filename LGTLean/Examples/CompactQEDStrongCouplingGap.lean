@@ -181,9 +181,14 @@ theorem act_eq_of_isGroundVector {Ω : ℓ²(E → ℤ, ℂ)} {E₀ : ℝ}
       (continuous_finsetSum _ fun p _ ↦ ?_)
     exact (((hev _).comp continuous_fst).const_mul _).add
       (((hev _).comp continuous_fst).const_mul _)
-  exact closure_minimal (by
+  have h := closure_minimal (s := Set.range fun x ↦
+      (toL2 (fluxBasis ℤ E) x, toL2 (fluxBasis ℤ E) (hamiltonianKS Λ plaq g x))) (by
     rintro _ ⟨x, rfl⟩
-    exact (hamiltonianKS_apply Λ plaq g x l).symm) hcl hΩ.mem_closure
+    change (hopData Λ plaq g).act x l = hamiltonianKS Λ plaq g x l
+    exact (hamiltonianKS_apply Λ plaq g x l).symm) hcl
+  have h₁ := h hΩ.mem_closure
+  change (hopData Λ plaq g).act Ω l = ((E₀ : ℂ) • Ω) l at h₁
+  simpa only [_root_.smul_apply, smul_eq_mul] using h₁
 
 omit [DecidableEq E] in
 /-- The configurations below the cutoffs exhaust all configurations. -/

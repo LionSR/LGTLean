@@ -40,6 +40,7 @@ theorem exp_half_le {y : ℝ} (h0 : 0 ≤ y) (h1 : y ≤ 1) : Real.exp (y / 2) �
   rw [div_le_iff₀ (by linarith)]
   nlinarith
 
+set_option maxRecDepth 3000 in
 /-- **Bad cells everywhere are improbable** for a group of large order: `t ^ 224 = |G|`, the
 electric coupling is `4 p log |G|` for a slab, and the magnetic one `4 β` with `β ≥ log |G|`. -/
 theorem closedSum_true_le_pow_of_slab {t β p : ℝ} (hp : 1 ≤ p)

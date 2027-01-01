@@ -122,6 +122,7 @@ def MeshControl (G : Type*) [CommGroup G] [Fintype G] [DecidableEq G]
       mean (clusterWeight (Dual G) ends (odds (Fintype.card G) a b r) ∅) f ≤
         4 * (Fintype.card G : ℝ) ^ 3 * historyMean G ℓ r x w f
 
+set_option maxRecDepth 3000 in
 theorem IsLargeOrderFor.positive {p a : ℝ} {q : ℕ} (hG : IsLargeOrderFor q p)
     (hp : 1 ≤ p) (ha : a = p * (4 * Real.log q)) : 0 < a := by
   obtain ⟨t, ht, hq, -⟩ := hG

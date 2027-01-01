@@ -297,12 +297,12 @@ theorem chargeChar_const (q : V → ℤ) (θ : Circle) :
   rw [chargeChar]
   induction (Finset.univ : Finset V) using Finset.induction_on with
   | empty => simp
-  | insert v s hv ih => rw [Finset.prod_insert hv, Finset.sum_insert hv, ih, zpow_add]
+  | insert v s hv ih => rw [Finset.prod_insert hv, Finset.sum_insert hv, ih, _root_.zpow_add]
 
 omit [DecidableEq V] in
 theorem chargeChar_add (q r : V → ℤ) (a : V → Circle) :
     chargeChar (q + r) a = chargeChar q a * chargeChar r a := by
-  simp only [chargeChar, Pi.add_apply, zpow_add, Finset.prod_mul_distrib]
+  simp only [chargeChar, Pi.add_apply, _root_.zpow_add, Finset.prod_mul_distrib]
 
 omit [DecidableEq V] in
 @[simp]
@@ -348,7 +348,7 @@ theorem chargeChar_injective : Function.Injective (chargeChar (V := V)) := by
   obtain ⟨θ, hθ⟩ := exists_zpow_ne_one (sub_ne_zero.2 hv)
   have h' := congrFun h (Pi.mulSingle v θ)
   rw [chargeChar_mulSingle, chargeChar_mulSingle] at h'
-  exact hθ (by rw [zpow_sub, h', mul_inv_cancel])
+  exact hθ (by rw [_root_.zpow_sub, h', mul_inv_cancel])
 
 /-- The translations `μᴸ(x) μᴿ(y)` of the auxiliary link multiply the flux state `|l⟩` by
 `(y / x)^l`. -/
@@ -382,7 +382,7 @@ theorem auxFlux_basisVec (a : V → Circle) (k : E → ℤ) :
   have key : ∏ e, (a (Λ.dst e) / a (Λ.src e)) ^ k e = (chargeChar (Λ.divergence k) a)⁻¹ := by
     rw [chargeChar, h, ← Finset.prod_inv_distrib]
     refine Finset.prod_congr rfl fun e _ ↦ ?_
-    rw [← inv_zpow, inv_div]
+    rw [← _root_.inv_zpow, inv_div]
   rw [← key]
   exact congrArg (· • ManyBody.basisVec ℂ k)
     (map_prod Circle.coeHom (fun e ↦ (a (Λ.dst e) / a (Λ.src e)) ^ k e) Finset.univ).symm

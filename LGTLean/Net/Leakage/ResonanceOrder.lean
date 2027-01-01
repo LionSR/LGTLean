@@ -252,11 +252,11 @@ theorem exists_norm_flow_sub_le_of_order {n : ι → ℝ} {A G : Matrix ι ι �
     have h4 : ‖Y'‖ ≤ 1 + 1 / 2 * ‖Y'‖ := by
       calc ‖Y'‖ = ‖1 - (Y - 1) * Y'‖ := by rw [← h3]
         _ ≤ ‖(1 : Matrix ι ι ℂ)‖ + ‖(Y - 1) * Y'‖ := norm_sub_le _ _
-        _ ≤ _ := add_le_add Matrix.l2_opNorm_one_le ((norm_mul_le _ _).trans (by gcongr))
+        _ ≤ _ := add_le_add (IsStarProjection.one _).norm_le ((norm_mul_le _ _).trans (by gcongr))
     linarith
   have hYn' : ‖Y‖ ≤ 3 / 2 := by
     calc ‖Y‖ = ‖1 + (Y - 1)‖ := by rw [add_sub_cancel]
-      _ ≤ 1 + 1 / 2 := (norm_add_le _ _).trans (add_le_add Matrix.l2_opNorm_one_le hhalf)
+      _ ≤ 1 + 1 / 2 := (norm_add_le _ _).trans (add_le_add (IsStarProjection.one _).norm_le hhalf)
       _ = _ := by norm_num
   -- the dressed charge
   set P := Y * G * Y' with hP

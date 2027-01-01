@@ -104,8 +104,8 @@ private theorem polyLog_transportLogCoefficient' {q : σ → ℕ} {C A B : σ �
 private theorem polyLog_energyCoefficient {q m : σ → ℕ} {C : σ → ℝ}
     (hq : PolyLog l N fun x ↦ Real.log (q x)) (hm : PolyLog l N fun x ↦ (m x : ℝ))
     (hC : PolyLog l N C) (Cen een : ℝ) :
-    PolyLog l N fun x ↦ actualChargeEnergyCoefficient (q x) (C x) (m x) Cen een := by
-  unfold actualChargeEnergyCoefficient
+    PolyLog l N fun x ↦ chargeEnergyCoefficientAt (q x) (C x) (m x) Cen een := by
+  unfold chargeEnergyCoefficientAt
   exact (PolyLog.const hN 32).mul (polyLog_transportLogCoefficient' hN hq hC
     (((PolyLog.const hN 10).mul (((PolyLog.const hN 10).mul hm).rpow hN (by norm_num))).mul
       (.const hN _))
@@ -164,7 +164,7 @@ theorem exists_scanThresholds (F : ScannerExponents) (C_T P Cent eent Cen een B 
       (r₀ : ℝ) ≤ B * Real.log n ^ b → (μ₀ : ℝ) ≤ B * Real.log n ^ b →
       Real.log q₀ ≤ B * Real.log n ^ b →
       ScanThresholds F C_T P n r₀ μ₀ ∧
-        actualChargeEnergyCoefficient q₀ (radiusConstant r₀ n) μ₀ Cen een *
+        chargeEnergyCoefficientAt q₀ (radiusConstant r₀ n) μ₀ Cen een *
           Real.log n ^ transportLogExponent een (een + 1 / 8) ≤ C * Real.log n ^ k ∧
         |Cent| * transportLogDimBound q₀ r₀ ^ eent ≤ C * Real.log n ^ k := by
   set l : Filter (ℕ × ℕ × ℕ × ℕ) := comap Prod.fst atTop ⊓
@@ -195,7 +195,7 @@ theorem exists_scanThresholds (F : ScannerExponents) (C_T P Cent eent Cen een B 
   have h3 := eventually_scanThresholds hN F C_T P hr (hS.mono fun x hx ↦ hx.1.1)
     (hS.mono fun x hx ↦ hx.1.2.1)
   have h4 : ∀ᶠ x in l, ScanThresholds F C_T P x.1 x.2.1 x.2.2.1 ∧
-      actualChargeEnergyCoefficient x.2.2.2 (radiusConstant x.2.1 x.1) x.2.2.1 Cen een *
+      chargeEnergyCoefficientAt x.2.2.2 (radiusConstant x.2.1 x.1) x.2.2.1 Cen een *
         Real.log x.1 ^ transportLogExponent een (een + 1 / 8) ≤
           (C₁ + C₂) * Real.log x.1 ^ max k₁ k₂ ∧
       |Cent| * transportLogDimBound x.2.2.2 x.2.1 ^ eent ≤

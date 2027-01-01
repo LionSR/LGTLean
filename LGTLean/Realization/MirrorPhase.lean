@@ -46,7 +46,7 @@ theorem fockMatrix_c_mul_cardPhase (a : n) (z : ℂ) :
   by_cases ha : a ∈ t
   · rw [c_basis_of_mem ha, map_smul, Finsupp.smul_apply, (basis n).repr_self, Finsupp.single_apply]
     split_ifs with hs
-    · rw [← hs, ← Finset.card_erase_add_one ha]
+    · rw [hs, ← Finset.card_erase_add_one ha]
       simp only [smul_eq_mul]
       ring
     · simp
@@ -63,7 +63,7 @@ theorem fockMatrix_cdag_mul_cardPhase (a : n) {z : ℂ} (hz : star z * z = 1) :
   · rw [cdag_basis_of_notMem ha, map_smul, Finsupp.smul_apply, (basis n).repr_self,
       Finsupp.single_apply]
     split_ifs with hs
-    · rw [← hs, Finset.card_insert_of_notMem ha]
+    · rw [hs, Finset.card_insert_of_notMem ha]
       simp only [smul_eq_mul, mul_one]
       linear_combination (-(insertSign a t : ℂ) * z ^ t.card) * hz
     · simp

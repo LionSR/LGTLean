@@ -38,18 +38,18 @@ theorem finrank_eigenspace_of_basis {ι K M : Type*} [Field K] [AddCommGroup M] 
     (b : Basis ι K M) {f : End K M} {a : ι → K} (h : ∀ i, f (b i) = a i • b i) (z : K) :
     finrank K (f.eigenspace z) = Nat.card {i // a i = z} := by
   have h1 : ∀ v i, b.repr (f v) i = a i * b.repr v i := fun v i ↦ by
-    have h2 : (Finsupp.lapply i ∘ₗ b.repr.toLinearMap) ∘ₗ f =
-        a i • (Finsupp.lapply i ∘ₗ b.repr.toLinearMap) := b.ext fun j ↦ by
+    have h2 : (FunLike.evalLinearMap K (ι →₀ K) i ∘ₗ b.repr.toLinearMap) ∘ₗ f =
+        a i • (FunLike.evalLinearMap K (ι →₀ K) i ∘ₗ b.repr.toLinearMap) := b.ext fun j ↦ by
       by_cases hj : j = i
-      · subst hj; simp [h]
-      · simp [h, hj]
+      · subst hj; simp [h, FunLike.evalLinearMap_apply]
+      · simp [h, Ne.symm hj, FunLike.evalLinearMap_apply]
     exact LinearMap.congr_fun h2 v
   have h2 : f.eigenspace z = Submodule.span K (Set.range fun i : {i // a i = z} ↦ b i) := by
     rw [show Set.range (fun i : {i // a i = z} ↦ b i) = b '' {i | a i = z} by ext; simp]
     ext v
     rw [End.mem_eigenspace_iff, b.mem_span_image, ← b.repr.injective.eq_iff, Finsupp.ext_iff]
     refine forall_congr' fun i ↦ ?_
-    rw [h1, map_smul, Finsupp.smul_apply, smul_eq_mul, Finset.mem_coe, Finsupp.mem_support_iff,
+    rw [h1, map_smul, _root_.smul_apply, smul_eq_mul, Finset.mem_coe, Finsupp.mem_support_iff,
       ← sub_eq_zero, ← sub_mul, mul_eq_zero, sub_eq_zero, or_iff_not_imp_right]
     rfl
   rw [h2]
@@ -264,12 +264,14 @@ theorem eq_sum_of_repr_ne_zero {ι : Type*} {b : Basis (Σ _ : Finset κ, ι) �
     (hb : ∀ p, b p ∈ occupationSpace cd c p.1) {E : κ → ℂ} {z : ℂ} {v : M}
     (hv : (∑ k, E k • (cd k * c k)) v = z • v) {p : Σ _ : Finset κ, ι} (hp : b.repr v p ≠ 0) :
     z = ∑ k ∈ p.1, E k := by
-  have h1 : (Finsupp.lapply p ∘ₗ b.repr.toLinearMap) ∘ₗ (∑ k, E k • (cd k * c k)) =
-      (∑ k ∈ p.1, E k) • (Finsupp.lapply p ∘ₗ b.repr.toLinearMap) := b.ext fun q ↦ by
+  have h1 : (FunLike.evalLinearMap ℂ ((Σ _ : Finset κ, ι) →₀ ℂ) p ∘ₗ b.repr.toLinearMap) ∘ₗ
+      (∑ k, E k • (cd k * c k)) = (∑ k ∈ p.1, E k) •
+        (FunLike.evalLinearMap ℂ ((Σ _ : Finset κ, ι) →₀ ℂ) p ∘ₗ b.repr.toLinearMap) :=
+      b.ext fun q ↦ by
     rw [LinearMap.comp_apply, sum_number_apply (hb q)]
     by_cases hq : q = p
-    · subst hq; simp
-    · simp [hq]
+    · subst hq; simp [FunLike.evalLinearMap_apply]
+    · simp [Ne.symm hq, FunLike.evalLinearMap_apply]
   have h2 := LinearMap.congr_fun h1 v
   rw [LinearMap.comp_apply, hv] at h2
   simp only [LinearMap.comp_apply, map_smul, LinearMap.smul_apply, smul_eq_mul] at h2

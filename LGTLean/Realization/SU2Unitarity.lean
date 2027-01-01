@@ -87,12 +87,12 @@ theorem fischerWeight_mul_coeff_pderiv (i : Fin 2) (α β : Fin 2 →₀ ℕ) :
   · subst h
     simp only [add_tsub_cancel_left, ite_true]
     fin_cases i <;> simp [fischerWeight, add_comm 1, Nat.factorial_succ] <;> ring
-  · simp only [Ne.symm h, ite_false]
+  · simp only [h, ite_false]
     split_ifs with h'
     · have hi : α i = 0 := by
         by_contra hi
         refine h (Finsupp.ext fun j ↦ ?_)
-        have := DFunLike.congr_fun h' j
+        have := DFunLike.congr_fun h'.symm j
         rcases eq_or_ne j i with rfl | hj
         · simp only [Finsupp.coe_tsub, Pi.sub_apply, Finsupp.single_eq_same] at this
           simp only [Finsupp.add_apply, Finsupp.single_eq_same]

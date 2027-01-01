@@ -147,12 +147,12 @@ theorem exists_planeInteraction {ι : Type*} [Fintype ι] {S : ι → Finset (Li
     exact Finset.sum_congr rfl fun i _ ↦ (hherm i).reindex _
   · refine (norm_sum_le _ _).trans ?_
     calc _ ≤ ∑ i with vertices (S i) = T.val, J := Finset.sum_le_sum fun i _ ↦ by
-          rw [Matrix.l2_opNorm_reindex_equiv]
+          rw [Matrix.l2_opNorm_reindex]
           exact hJ i
       _ ≤ m * J := by
           rw [Finset.sum_const, nsmul_eq_mul]
           exact mul_le_mul_of_nonneg_right (by exact_mod_cast hm T.val) hJ0
-  · rw [Interaction.hamiltonian, Interaction.hamiltonian]
+  · rw [LocalInteraction.hamiltonian, LocalInteraction.hamiltonian]
     have h1 : reindex (planeEquiv L K) (planeEquiv L K) (∑ i, Φ.term i) =
         ∑ i, reindex (planeEquiv L K) (planeEquiv L K) (Φ.term i) := by
       ext x y

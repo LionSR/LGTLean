@@ -240,7 +240,7 @@ omit [Fintype P] in
 theorem norm_siteInteraction_le (hT : ∀ p, T p ∈ (configNet 𝔼 κ).region (S p)) {τ : ℝ}
     (hτ : ∀ p, ‖T p‖ ≤ τ) (s : 𝔼 → Finset κ) (p : P) :
     ‖(siteInteraction hT pos s).term p‖ ≤ τ :=
-  (Matrix.l2_opNorm_reindex_equiv _ _).trans_le ((norm_compressMatrix_le _ _).trans (hτ p))
+  (Matrix.l2_opNorm_reindex _ _ _).trans_le ((norm_compressMatrix_le _ _).trans (hτ p))
 
 end Terms
 
@@ -303,7 +303,7 @@ theorem norm_siteTerm_le {s : 𝔼 → Finset κ} {v : ↥Λ} {m : ℕ}
     (hs : ∀ e, pos e = v → ∀ l ∈ s e, f l ≤ m) :
     ‖siteTerm pos s u v‖ ≤ D.b * D.c * (1 + m) ^ D.a := by
   have hc := D.c_nonneg
-  refine (Matrix.l2_opNorm_reindex_equiv _ _).trans_le ?_
+  refine (Matrix.l2_opNorm_reindex _ _ _).trans_le ?_
   rw [l2_opNorm_diagonal]
   refine (pi_norm_le_iff_of_nonneg (by positivity)).2 fun x ↦ ?_
   have h0 : 0 ≤ ∑ e with pos e = v, u e (x e) := Finset.sum_nonneg fun e _ ↦ h.energy_nonneg e _

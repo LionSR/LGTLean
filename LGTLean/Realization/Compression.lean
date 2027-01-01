@@ -52,7 +52,7 @@ noncomputable def embed : EuclideanSpace ℂ s →ₗ[ℂ] (X →₀ ℂ) :=
 /-- The value of the embedding at a configuration. -/
 theorem embed_apply (x : EuclideanSpace ℂ s) (m : X) :
     embed s x m = ∑ c : s, if (c : X) = m then x c else 0 := by
-  simp [embed, Finsupp.single_apply]
+  simp [embed, Finsupp.single_apply, eq_comm]
 
 omit [DecidableEq X] in
 /-- On `s`, the embedding returns the coordinates. -/
@@ -111,13 +111,13 @@ theorem apply_embed (Y : Module.End ℂ (X →₀ ℂ)) (x : EuclideanSpace ℂ 
 theorem embed_compress {Y : Module.End ℂ (X →₀ ℂ)} (hY : Preserves s Y)
     (x : EuclideanSpace ℂ s) : embed s (compress s Y x) = Y (embed s x) := by
   ext m
-  rw [apply_embed, Finsupp.finsetSum_apply]
+  rw [apply_embed, _root_.sum_apply]
   by_cases hm : m ∈ s
   · rw [show m = ((⟨m, hm⟩ : s) : X) from rfl, embed_apply_coe, compress_apply]
     simp [mul_comm]
   · rw [embed_apply_of_notMem s _ hm]
     refine (Finset.sum_eq_zero fun c _ ↦ ?_).symm
-    rw [Finsupp.smul_apply, hY c c.property m hm, smul_zero]
+    rw [_root_.smul_apply, hY c c.property m hm, smul_zero]
 
 omit [DecidableEq X] in
 /-- The product of two operators preserving `s` preserves `s`. -/
@@ -198,9 +198,9 @@ theorem compress_mul_of_forall {Y Z : Module.End ℂ (X →₀ ℂ)}
   refine Finset.sum_congr rfl fun c _ ↦ ?_
   have hlin : ∀ f : X →₀ ℂ, Y f c' = f.sum fun m z ↦ z * Y (Finsupp.single m 1) c' := fun f ↦ by
     conv_lhs => rw [← Finsupp.sum_single f]
-    rw [Finsupp.sum, map_sum, Finsupp.finsetSum_apply, Finsupp.sum]
+    rw [Finsupp.sum, map_sum, _root_.sum_apply, Finsupp.sum]
     refine Finset.sum_congr rfl fun m _ ↦ ?_
-    rw [← Finsupp.smul_single_one, map_smul, Finsupp.smul_apply, smul_eq_mul]
+    rw [← Finsupp.smul_single_one, map_smul, _root_.smul_apply, smul_eq_mul]
   rw [mul_apply_eq_comp, hlin, Finsupp.sum, Finset.sum_mul]
   set f := Z (Finsupp.single (c : X) 1)
   have h1 : ∑ m ∈ f.support, f m * Y (Finsupp.single m 1) c' * x c =
@@ -239,7 +239,7 @@ theorem compress_apply_of_single
   rw [compress_apply]
   refine Finset.sum_congr rfl fun c _ ↦ ?_
   rw [hY c c.property, Finsupp.single_apply]
-  split_ifs <;> simp
+  split_ifs <;> simp_all [eq_comm]
 
 /-- **A weighted shift moves the support of a vector along `σ`**: if `P (σ c)` holds whenever
 `x c ≠ 0` and `w c ≠ 0`, the compression of `Y` applied to `x` vanishes off `P`. -/
@@ -312,18 +312,18 @@ theorem inner_compress_of_single {Z : Module.End ℂ (X →₀ ℂ)} {τ : X →
     · simp [hz, hw]
     · have hne : σ c' ≠ c := fun h ↦ hw <| by
         simpa [h, hz] using (hσ c' hw).2.symm
-      simp [hz, hne]
+      simp [hz, hne.symm]
   · obtain ⟨h1, h2⟩ := hτ c hz
     by_cases h : τ c = c'
-    · rw [ite_eq_left h, ← h, h1, h2]
+    · rw [ite_eq_left h.symm, ← h, h1, h2]
       simp
-    · rw [ite_eq_right h]
+    · rw [ite_eq_right (Ne.symm h)]
       by_cases h' : σ c' = c
-      · rw [ite_eq_left h']
+      · rw [ite_eq_left h'.symm]
         by_cases hw : w c' = 0
         · simp [hw]
         · exact absurd (h' ▸ (hσ c' hw).1) h
-      · simp [h']
+      · simp [Ne.symm h']
 
 /-- **A diagonal operator with entries bounded by `η` on `s`** has norm at most `η` on `ℓ²(s)`. -/
 theorem norm_compress_diagEnd_le {f : X → ℂ} {η : ℝ} (hη : 0 ≤ η) (hf : ∀ c ∈ s, ‖f c‖ ≤ η)

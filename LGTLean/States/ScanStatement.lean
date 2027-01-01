@@ -4,7 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import QICLean.ManyBody.Hamiltonian.Constraint.LatticeConstraints
-import TNLean.PEPS.AreaLaw.CollarEntropy.ChargePoints.SourceSelectedSharpComparison
+import TNLean.PEPS.AreaLaw.CollarEntropy.ChargePoints.SourceRoughSelection
+import TNLean.PEPS.AreaLaw.CollarEntropy.ChargePoints.SourceSelectedSharpEnergy
 
 /-!
 # The scan of a collar for a state and a family of local terms
@@ -24,7 +25,7 @@ the statement (Scan*) of `docs/conjectures/area_law_scan.md`.
 ## How the statement is related to TNLean
 
 The theorems are `sourceTarget_selected_actualCharge_rough_comparison_explicit` and
-`sourceTarget_selected_actualCharge_sharp_comparison_explicit`.
+`sourceTarget_selected_actualCharge_sharp_energy_explicit`.
 
 * *The terms.* `Ψ` is an eigenvector of `∑ t_i + ∑ t'_j`, with a gap `g`. The terms `t_i` have an
   anchor within distance `r₀` of the compact set `S₀` and act on the ball of radius `r₀` about it;

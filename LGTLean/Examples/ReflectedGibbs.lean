@@ -77,11 +77,11 @@ theorem diagonal_latticeEnergy (hev : ∀ k, casimir T (b k) = (ev k : ℂ) • 
   have h1 : boxMatrix b (ev · ≤ r) (casimir T) =
       diagonal fun k : {k // ev k ≤ r} ↦ ((ev k : ℝ) : ℂ) := by
     ext k l
-    rw [boxMatrix_apply, hev, map_smul, Finsupp.smul_apply, b.repr_self, Finsupp.single_apply,
+    rw [boxMatrix_apply, hev, map_smul, _root_.smul_apply, b.repr_self, Finsupp.single_apply,
       diagonal_apply]
     by_cases hkl : k = l
     · simp [hkl]
-    · have h2 : (l : κ) ≠ k := fun h ↦ hkl (Subtype.ext h.symm)
+    · have h2 : (k : κ) ≠ l := fun h ↦ hkl (Subtype.ext h)
       simp [hkl, h2]
   have h2 : ∀ e : E, oneSite e (boxMatrix b (ev · ≤ r) (casimir T)) =
       diagonal fun x : E → {k // ev k ≤ r} ↦ ((ev (x e) : ℝ) : ℂ) := fun e ↦ by
@@ -125,7 +125,7 @@ theorem compressMatrix_sum_quarkTerm [Fintype P] {f : κ → ℕ}
       ConfigL2 (E ⊕ V) (κ × Finset n)), compressMatrix (boxSites V E n o ev r) (∑ i ∈ s, X i) =
         ∑ i ∈ s, compressMatrix (boxSites V E n o ev r) (X i) := fun s X ↦ by
     ext x y
-    simp only [compressMatrix_apply, Matrix.sum_apply, _root_.sum_apply, lp.coeFn_sum,
+    simp only [compressMatrix_apply, Matrix.sum_apply, _root_.sum_apply, FunLike.coe_sum,
       Finset.sum_apply]
   have hterm : ∀ i, compressMatrix (boxSites V E n o ev r)
       (quarkTerm b Λ plaq (fun _ ↦ (β : ℂ)) t rk i) =

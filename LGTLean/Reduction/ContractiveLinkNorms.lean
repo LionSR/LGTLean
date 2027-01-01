@@ -70,7 +70,7 @@ theorem norm_fermionHopping_le_card [LinearOrder V] [Fintype V] {τ : ∀ v, AM 
   have hs : ∀ x, ‖S.jwString τ x‖ ≤ 1 := fun x ↦ by
     have h1 : ‖S.jwString τ x‖ * ‖S.jwString τ x‖ ≤ 1 := by
       rw [← CStarRing.norm_star_mul_self, star_jwString hτs, S.jwString_mul_self τ hτ]
-      exact IsStarProjection.norm_le 1 (.one _)
+      exact IsStarProjection.norm_le (.one _)
     nlinarith [norm_nonneg (S.jwString τ x)]
   have ha : ∀ y a, ‖S.jwAnnihilation τ y a‖ ≤ 1 := fun y a ↦
     (norm_mul_le _ _).trans ((mul_le_mul (hs y) (hψ y a) (norm_nonneg _) zero_le_one).trans_eq

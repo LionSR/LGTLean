@@ -49,6 +49,7 @@ threshold with the number `m` is the second statement of `exists_bootstrapThresh
   number is that recorded in TNLean.
 -/
 
+open TensorPower.ReplicaTransport
 open Filter TNLean.PEPS.AreaLaw TNLean.PEPS.AreaLaw.Scan TNLean.PEPS.AreaLaw.Scan.CollarScan
 open scoped Topology
 
@@ -228,10 +229,10 @@ theorem truncationEntropyThreshold_le (g Cvol : ℝ) {q : σ → ℕ}
 
 /-- **The threshold of one round**, for `log q` and `m` bounded by a power of the logarithm. -/
 theorem eventually_bootstrapThreshold_le (R : ℕ) {e₀ : ℝ} (he₀ : 0 < e₀) (he₀₁ : e₀ < 1)
-    (Ctr ct Cent eent Cen een g C_T Ce : ℝ) {q m : σ → ℕ}
+    (Ctr g C_T Ce : ℝ) {q m : σ → ℕ}
     (hq : PolyLog l N fun x ↦ Real.log (q x)) (hm : PolyLog l N fun x ↦ (m x : ℝ))
     (hm1 : ∀ᶠ x in l, 1 ≤ m x) :
-    ∀ᶠ x in l, CollarScan.sourceBootstrapEntropyThreshold (q x) R he₀ he₀₁ Ctr ct Cent eent Cen een
+    ∀ᶠ x in l, CollarScan.sourceBootstrapEntropyThreshold (q x) R he₀ he₀₁ Ctr
       g (3 * m x) C_T Ce (m x) ≤ N x := by
   set F := BootstrapParameters.scannerExponents e₀ he₀ he₀₁ with hF
   have hc (c : ℕ) : ∀ᶠ x in l, c ≤ N x := hN.eventually_ge_atTop c
@@ -245,14 +246,14 @@ theorem eventually_bootstrapThreshold_le (R : ℕ) {e₀ : ℝ} (he₀ : 0 < e�
     unfold transportLogCoefficient
     exact (PolyLog.const hN 1).add hN ((hA.abs.add hN hB.abs).mul
       (((PolyLog.const hN 1).add hN ((PolyLog.const hN _).mul hq)).rpow hN (le_max_left _ _)))
-  have hcharge : PolyLog l N fun x ↦ actualChargeEnergyCoefficient (q x) Ctr (m x) Cen een := by
+  have hcharge : PolyLog l N fun x ↦ actualChargeEnergyCoefficient (q x) Ctr (m x) := by
     unfold actualChargeEnergyCoefficient
     exact (PolyLog.const hN 32).mul (hlogcoef
       (((PolyLog.const hN 10).mul (((PolyLog.const hN 10).mul hm).rpow hN (by norm_num))).mul
         (.const hN _))
       ((((PolyLog.const hN 50).mul hm).mul (.const hN _)).mul (.const hN _)) _ _)
   have hdensity : PolyLog l N fun x ↦ roughSelectedDensityCoefficient (q x) Ce (3 * m x)
-      (transportLogCoefficient (q x) Ctr Cent eent Cen een) := by
+      (transportCapCoefficient (q x) Ctr) := by
     unfold roughSelectedDensityCoefficient
     exact (PolyLog.const hN 4).mul (((PolyLog.const hN 2).mul
       (((PolyLog.const hN 3).mul hm).add hN (.const hN 1))).mul
@@ -277,30 +278,30 @@ theorem eventually_bootstrapThreshold_le (R : ℕ) {e₀ : ℝ} (he₀ : 0 < e�
     exact max_le (max_le h4 h5) h6
   -- the energy
   have h3 : ∀ᶠ x in l, bootstrapPrincipalEnergyThreshold he₀ he₀₁
-      (2 * actualChargeEnergyCoefficient (q x) Ctr (m x) Cen een / (g / 2))
+      (2 * actualChargeEnergyCoefficient (q x) Ctr (m x) / (g / 2))
       (roughSelectedDensityCoefficient (q x) Ce (3 * m x)
-        (transportLogCoefficient (q x) Ctr Cent eent Cen een))
-      (transportLogExponent een (een + 1 / 8)) (transportLogExponent eent een) ≤ N x := by
+        (transportCapCoefficient (q x) Ctr))
+      actualChargeEnergyExponent transportCapExponent ≤ N x := by
     filter_upwards [hc F.scaleFactsThreshold,
       natRpowThreshold_le hN ((PolyLog.const hN (4 * 32)).max hN
         ((PolyLog.const hN 2).mul hdensity)) hν',
-      hc ⌈Real.logRpowThreshold 1 1 0 (BootstrapParameters.nu e₀) (transportLogExponent eent een)⌉₊,
+      hc ⌈Real.logRpowThreshold 1 1 0 (BootstrapParameters.nu e₀) transportCapExponent⌉₊,
       logRpowThreshold_le hN ((PolyLog.const hN 192).mul (((PolyLog.const hN 2).mul hcharge).mul
         (.const hN (g / 2)⁻¹))) 1 (by linarith : 0 < BootstrapParameters.nu e₀ / 4)
-        (transportLogExponent een (een + 1 / 8))] with x h4 h5 h6 h7
+        actualChargeEnergyExponent] with x h4 h5 h6 h7
     exact max_le h4 (max_le h5 (max_le h6 (Nat.ceil_le.2 h7)))
-  have h4 : ∀ᶠ x in l, F.fixedWeightTransportThreshold (q x) Ctr ct ≤ N x := by
+  have h4 : ∀ᶠ x in l, F.fixedWeightTransportThreshold (q x) Ctr transportThreshold ≤ N x := by
     filter_upwards [hc F.scaleFactsThreshold, hc 3, hc (F.bandCountThreshold 8),
       logPowThreshold_le hN ((PolyLog.const hN (4 * 32)).mul ((PolyLog.const hN 1).add hN
-        ((PolyLog.const hN _).mul hq))) ct hgap 4] with x h5 h6 h7 h8
+        ((PolyLog.const hN _).mul hq))) transportThreshold hgap 4] with x h5 h6 h7 h8
     exact max_le h5 (max_le h6 (max_le h7 (Nat.ceil_le.2 h8)))
   filter_upwards [h1, h2, h3, h4, truncationEntropyThreshold_le hN g (C_T + 1) hq,
-    hc (max F.scaleFactsThreshold 3), hc (F.bandCountThreshold 8), hc F.scaleFactsThreshold,
+    hc (max F.scaleFactsThreshold 3), hc F.scaleFactsThreshold,
     hc (F.roundedAdmissibilityThreshold Ctr),
     hc (max (bootstrapComparisonLossThreshold 6 (1 + (g / 2)⁻¹) e₀)
       (max (bootstrapComparisonBudgetThreshold e₀) (max (Real.natRpowThreshold F.nu 4) 3)))]
-    with x k1 k2 k3 k4 k5 k6 k7 k8 k9 k10
-  exact max_le (max_le k1 (max_le (max_le k2 k6) (max_le k5 k7)))
+    with x k1 k2 k3 k4 k5 k6 k8 k9 k10
+  exact max_le (max_le k1 (max_le (max_le k2 k6) k5))
     (max_le k8 (max_le k3 (max_le k5 (max_le k9 (max_le k4 k10)))))
 
 end Thresholds
@@ -325,10 +326,10 @@ constraints that grow with a power of `log n`.** For all constants there is `n�
 `q` states that anchor at most `m` terms is at most `n`. The second statement is for the tail of the
 surprisal with a cut budget that contains the factor `m`. -/
 theorem exists_bootstrapThreshold_le (R : ℕ) {e₀ : ℝ} (he₀ : 0 < e₀) (he₀₁ : e₀ < 1)
-    (Ctr ct Cent eent Cen een g C_T Ce B B' : ℝ) (k : ℕ) :
+    (Ctr g C_T Ce B B' : ℝ) (k : ℕ) :
     ∃ n₀ : ℕ, ∀ n, n₀ ≤ n → ∀ q m : ℕ, 1 ≤ q → 1 ≤ m → Real.log q ≤ B * Real.log n ^ k →
       (m : ℝ) ≤ B * Real.log n ^ k →
-      CollarScan.sourceBootstrapEntropyThreshold q R he₀ he₀₁ Ctr ct Cent eent Cen een g (3 * m) C_T
+      CollarScan.sourceBootstrapEntropyThreshold q R he₀ he₀₁ Ctr g (3 * m) C_T
         Ce m ≤ n ∧ typicalTailThreshold (2 / g) (B' * m * (1 + Real.log q) ^ 2) ≤ n := by
   have hN : Tendsto (fun x : ℕ × ℕ × ℕ ↦ x.1) (scales B k) atTop :=
     tendsto_comap.mono_left inf_le_left
@@ -345,8 +346,8 @@ theorem exists_bootstrapThreshold_le (R : ℕ) {e₀ : ℝ} (he₀ : 0 < e₀) (
     filter_upwards [hS] with x hx using ⟨Real.log_natCast_nonneg _, hx.2.2.1⟩)
   have hm := hB (fun x ↦ x.2.2) (by
     filter_upwards [hS] with x hx using ⟨Nat.cast_nonneg _, hx.2.2.2⟩)
-  exact exists_of_eventually_scales ((eventually_bootstrapThreshold_le hN R he₀ he₀₁ Ctr ct Cent
-    eent Cen een g C_T Ce hq hm (by filter_upwards [hS] with x hx using hx.2.1)).and
+  exact exists_of_eventually_scales ((eventually_bootstrapThreshold_le hN R he₀ he₀₁ Ctr
+    g C_T Ce hq hm (by filter_upwards [hS] with x hx using hx.2.1)).and
       (typicalTailThreshold_le hN _ (((PolyLog.const hN B').mul hm).mul
         (((PolyLog.const hN 1).add hN hq).pow hN 2))))
 

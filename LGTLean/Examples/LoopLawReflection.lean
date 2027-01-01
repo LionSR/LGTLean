@@ -201,11 +201,11 @@ theorem diagonal_linkBox_energy (a : E → ℝ) :
   have h1 : boxMatrix b (ev · ≤ r) (casimir T) =
       diagonal fun k : {k // ev k ≤ r} ↦ ((ev k : ℝ) : ℂ) := by
     ext k l
-    rw [boxMatrix_apply, hb.casimir_eq, map_smul, Finsupp.smul_apply, b.repr_self,
+    rw [boxMatrix_apply, hb.casimir_eq, map_smul, _root_.smul_apply, b.repr_self,
       Finsupp.single_apply, diagonal_apply]
     by_cases hkl : k = l
     · simp [hkl]
-    · have h2 : (l : κ) ≠ k := fun h ↦ hkl (Subtype.ext h.symm)
+    · have h2 : (k : κ) ≠ l := fun h ↦ hkl (Subtype.ext h)
       simp [hkl, h2]
   have h2 : ∀ e : E, oneSite e (boxMatrix b (ev · ≤ r) (casimir T)) =
       diagonal fun x : E → {k // ev k ≤ r} ↦ ((ev (x e) : ℝ) : ℂ) := fun e ↦ by

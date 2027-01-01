@@ -61,6 +61,22 @@ theorem paired_chain [Nonempty V] (f : V → Bool) (hst : S ≠ T) (htu : T ≠ 
     plane_disjoint (flip_ne hst') (flip_ne hsu') (ne_holes T).symm (flip_ne htu'),
     smul_zero, zero_add, add_zero, smul_smul, co]
 
+omit [Fintype V] in
+private theorem replace_sdiff_card_lt {i j : V} (hiS : i ∈ S) (hiT : i ∉ T) (hjT : j ∈ T) :
+    ((insert j (S.erase i)) \ T).card < (S \ T).card := by
+  apply Finset.card_lt_card
+  constructor
+  · intro x hx
+    obtain ⟨hm, hn⟩ := Finset.mem_sdiff.mp hx
+    rcases Finset.mem_insert.mp hm with rfl | he
+    · exact (hn hjT).elim
+    · exact Finset.mem_sdiff.mpr ⟨(Finset.mem_erase.mp he).2, hn⟩
+  · intro h
+    have hm := Finset.mem_sdiff.mp (h (Finset.mem_sdiff.mpr ⟨hiS, hiT⟩))
+    rcases Finset.mem_insert.mp hm.1 with h | he
+    · exact hiT (h.symm ▸ hjT)
+    · exact Finset.notMem_erase i S he
+
 /-- Every pair in a sector except possibly a complementary pair. -/
 theorem paired_mem {S T : Finset V} (hG : G.Connected) (hB : Branching G) (hn : 3 ≤ Fintype.card V)
     (hf : ∀ ⦃i j⦄, G.Adj i j → f i ≠ f j)
@@ -73,9 +89,11 @@ theorem paired_mem {S T : Finset V} (hG : G.Connected) (hB : Branching G) (hn : 
     (show ¬ S ⊆ T from fun e ↦ hst (Finset.eq_of_subset_of_card_le e hc.ge))
   obtain ⟨j, hjT, hjS⟩ := Finset.not_subset.mp
     (show ¬ T ⊆ S from fun e ↦ hst (Finset.eq_of_subset_of_card_le e hc.le).symm)
+  have hij : i ≠ j := fun e ↦ hiT (e.symm ▸ hjT)
   let U := insert j (S.erase i)
   have hu : U.card = T.card := by
-    rw [show U = insert j (S.erase i) from rfl, Finset.card_insert_of_notMem (by grind),
+    rw [show U = insert j (S.erase i) from rfl, Finset.card_insert_of_notMem
+      (fun hj ↦ hjS (Finset.mem_of_mem_erase hj)),
       Finset.card_erase_add_one hiS, hc]
   have first : paired f S U ∈ algebra G := paired_edge hG hB hn hf hiS hjS rfl
   by_cases he : U = T
@@ -86,19 +104,15 @@ theorem paired_mem {S T : Finset V} (hG : G.Connected) (hB : Branching G) (hn : 
     simp [U, hjT] at this
   have hsu : S ≠ Uᶜ := by
     intro e
-    have p := pair_compl_zero hn (show i ≠ j by grind) S
+    have p := pair_compl_zero hn hij S
     have eq : Sᶜ = U := by rw [e, compl_compl]
-    rw [eq, ← dressed_zero (show i ≠ j by grind)] at p
+    rw [eq, ← dressed_zero hij] at p
     simp [dressed, move, U, hiS, hjS, phase] at p
-  rw [← paired_chain f (show S ≠ U by unfold U; grind) he hsu hut h]
+  have hne : S ≠ U := fun e ↦ hjS (e.symm ▸ (show j ∈ U from Finset.mem_insert_self _ _))
+  rw [← paired_chain f hne he hsu hut h]
   exact (algebra G).lie_mem first (paired_mem hG hB hn hf hu hut)
 termination_by (S \ T).card
-decreasing_by
-  apply Finset.card_lt_card
-  refine ⟨by grind, ?_⟩
-  intro e
-  have := e (show i ∈ S \ T by grind)
-  grind
+decreasing_by exact replace_sdiff_card_lt hiS hiT hjT
 
 /-- The normalized rotation within a complement pair, symmetrized. -/
 def axis (f : V → Bool) (S : Finset V) := phase f S • paired f S Sᶜ

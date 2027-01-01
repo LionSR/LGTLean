@@ -343,8 +343,9 @@ theorem effectiveTerms (hT : IsExtension φ y T T') :
   have hd := hs.diagonalMap hT
   have step := fun {V : OpFamily 𝔼 κ} {V' : OpFamily 𝔼' κ} (hV : IsExtension φ y V V') ↦
     hs.stepMap hJ hh hh' hT hV
-  have h2 : IsExtension φ y (secondMap I hJ hh T T) (secondMap I' hJ hh' T' T') :=
-    step (hd.add (hc.smul _))
+  have h2 : IsExtension φ y (secondMap I hJ hh T T) (secondMap I' hJ hh' T' T') := by
+    rw [secondMap_apply, secondMap_apply]
+    exact step (hd.add (hc.smul (2⁻¹ : ℝ)))
   rw [effectiveTerms_eq_words, effectiveTerms_eq_words]
   exact ((step (hc.smul _)).add (step (step ((hd.smul _).add (hc.smul _))))).add
     ((step (step (step ((hd.smul _).add (hc.smul _))))).add

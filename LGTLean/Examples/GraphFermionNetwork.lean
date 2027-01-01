@@ -492,7 +492,9 @@ theorem exists_fermionicNetwork_of_encoded [Nonempty V] {q : V → m → ℂ} {x
   refine ⟨s₀, _, hρ, hρ1, hasFermionicNetwork_decode h₀ h₁ hw hσ.isHermitian hG hnet,
     fun U U' hUJ hUc hUσ hU₀ ↦ ?_, fun O x hx ↦ ?_⟩
   · rw [hPJ] at hUc
-    refine decode_symmetry hJ hJ₁ (ContinuousLinearMap.ext hUJ) hUc (fun k z hz ↦ ?_) hUσ
+    have hcomp : U' ∘L J = J ∘L U := ContinuousLinearMap.ext hUJ
+    refine decode_symmetry (j := boxConfig s) (j₀ := boxConfig s₀) (σ := σ)
+      (U := U) (U' := U') hJ hJ₁ hcomp hUc (fun k z hz ↦ ?_) hUσ
     by_contra h2
     refine hz (fun e ↦ ⟨z e, (hs₀m e _ false).1 (hlevel _ _ (h₀ e _ (k e).property) _ ?_)⟩) rfl
     by_contra h3

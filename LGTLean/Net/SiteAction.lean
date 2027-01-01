@@ -48,8 +48,7 @@ theorem toL2_configBasisL2 (k : 𝔼 → κ) :
     toL2 (configBasisL2 𝔼 κ) (configBasisL2 𝔼 κ k) = ketL2 k :=
   lp.ext (funext fun k' ↦ by
     classical
-    rw [toL2_apply, Module.Basis.repr_self, ketL2_apply, Finsupp.single_apply]
-    exact if_congr eq_comm rfl rfl)
+    rw [toL2_apply, Module.Basis.repr_self, ketL2_apply, Finsupp.single_apply])
 
 variable [DecidableEq 𝔼] [AddCommGroup M] [Module ℂ M] (b : Module.Basis κ ℂ M)
 

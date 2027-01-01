@@ -139,7 +139,7 @@ theorem norm_exp_conj_sub_sum_le {x : A} (hx : ∀ u : ℝ, ‖exp (u • x)‖ 
       refine h.congr_deriv ?_
       have h1 : ((n + 1 : ℕ) : ℝ) ≠ 0 := by positivity
       rw [Nat.factorial_succ, Nat.cast_mul, Nat.add_sub_cancel, mul_div_mul_left _ _ h1]
-      rfl
+      rw [Function.iterate_succ_apply]
     refine image_norm_le_of_norm_deriv_right_le_deriv_boundary (a := 0) (b := s)
       (fun u _ ↦ ((hd1 u).sub (hd2 u)).continuousAt.continuousWithinAt)
       (fun u _ ↦ ((hd1 u).sub (hd2 u)).hasDerivWithinAt) ?_ hB

@@ -5,6 +5,7 @@ Authors: LGTLean contributors
 -/
 import LGTLean.Reduction.BlochMatrix
 import LGTLean.Reduction.EigenstateCount
+import Mathlib.Analysis.SpecialFunctions.Complex.CircleAddChar
 
 /-!
 # Hopping between nearest neighbours, and the energies of plane waves

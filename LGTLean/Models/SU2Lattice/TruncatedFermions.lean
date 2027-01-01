@@ -243,8 +243,6 @@ theorem isSelfAdjoint_truncatedElectric (N : ℕ) (f : ℕ → ℝ) (e : E) :
   rw [truncatedSystem, configurationSystem_linkEmb_diagEnd, IsSelfAdjoint, star_eq_conjTranspose,
     diagonal_conjTranspose]
   congr 1
-  funext q
-  simp
 
 /-- The norm of a function of the spin of a link is at most its largest value for `j ≤ N/2`. -/
 theorem norm_truncatedElectric_le (N : ℕ) {f : ℕ → ℝ} {C : ℝ} (hC : 0 ≤ C)
@@ -262,8 +260,6 @@ theorem isSelfAdjoint_truncatedMass (N : ℕ) (m : ℝ) (v : V) :
     star_eq_conjTranspose, conjTranspose_smul, diagonal_conjTranspose, Complex.star_def,
     Complex.conj_ofReal]
   congr 2
-  funext q
-  simp
 
 /-- The mass term of a doublet has norm at most `2 |m|`. -/
 theorem norm_truncatedMass_le (N : ℕ) (m : ℝ) (v : V) :

@@ -169,19 +169,19 @@ theorem isSiteProduct_edgeEnd :
   rw [edgeEnd_basis, map_smul, Finsupp.smul_apply, Module.Basis.repr_self, Finsupp.single_apply,
     Fintype.prod_sum_type]
   simp only [edgeFactors, Sum.elim_inl, Sum.elim_inr, one_apply_eq_self, Module.Basis.repr_self,
-    qubitOp_basis, map_smul, Finsupp.smul_apply, Finsupp.single_apply, smul_eq_mul]
+    qubitOp_basis, map_smul, _root_.smul_apply, Finsupp.single_apply, smul_eq_mul]
   have h1 : (∏ f, if bitsOf Z f then bitSign (K (.inr f)).2 else 1) =
       ∏ g ∈ Z, bitSign (edgeBits K g) := by
     simp only [bitsOf, decide_eq_true_eq]
     rw [Finset.prod_ite_mem, Finset.univ_inter]
     rfl
   rw [Finset.prod_mul_distrib, h1]
-  by_cases h : flipEdges R K = J
+  by_cases h : J = flipEdges R K
   · subst h
-    have h2 : (∏ s, if K (.inl s) = flipEdges R K (.inl s) then (1 : ℂ) else 0) = 1 :=
+    have h2 : (∏ s, if flipEdges R K (.inl s) = K (.inl s) then (1 : ℂ) else 0) = 1 :=
       Finset.prod_eq_one fun s _ ↦ ite_eq_left rfl
-    have h3 : (∏ f, if ((K (.inr f)).1, xor (K (.inr f)).2 (bitsOf R f)) =
-        flipEdges R K (.inr f) then (1 : ℂ) else 0) = 1 :=
+    have h3 : (∏ f, if flipEdges R K (.inr f) =
+        ((K (.inr f)).1, xor (K (.inr f)).2 (bitsOf R f)) then (1 : ℂ) else 0) = 1 :=
       Finset.prod_eq_one fun f _ ↦ ite_eq_left rfl
     rw [ite_eq_left rfl, h2, h3, one_mul]
   · rw [ite_eq_right h, mul_zero]
@@ -254,10 +254,10 @@ theorem raisesBy_edgeEnd (f : α → ℕ) (y : S ⊕ F) :
     RaisesBy 𝐂 (fun K ↦ f (K y).1) 0 (edgeEnd S α R Z) := by
   classical
   intro K J hJ
-  rw [edgeEnd_basis, map_smul, Finsupp.smul_apply, Module.Basis.repr_self, Finsupp.single_apply,
+  rw [edgeEnd_basis, map_smul, _root_.smul_apply, Module.Basis.repr_self, Finsupp.single_apply,
     smul_eq_mul] at hJ
   have h1 := (ite_ne_right_iff.1 (right_ne_zero_of_mul hJ)).1
-  rw [← h1]
+  rw [h1]
   rcases y with s | g <;> exact le_rfl
 
 /-- **A dressed term** is made of operators on single sites and edges. -/
@@ -353,7 +353,7 @@ private theorem dressedEnd_dress_embedL2 {Y : Module.End ℂ ((S → α) →₀ 
   rw [dress_embedL2, dress_embedL2, h, map_smul, map_smul,
     extendL2_mul hC hY' isL2Bounded_edgeEnd, mul_apply_eq_comp, extendL2_edgeEnd_embedL2,
     map_smul, h1, smul_smul, smul_smul]
-  congr 1
+  refine congrArg₂ HSMul.hSMul ?_ rfl
   linear_combination -(edgeSign Γ ε * ∏ g ∈ Z, bitSign (ε g)) *
     edgeSign_mul_self (Γ := Γ) (addBits ε (bitsOf R))
 

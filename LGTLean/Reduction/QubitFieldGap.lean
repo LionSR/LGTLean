@@ -135,8 +135,8 @@ theorem rot_transpose_mul {c s : ℝ} (h : c ^ 2 + s ^ 2 = 1) : (rot c s)ᵀ * r
   have h11 : (-1 : ℤˣ) ≠ 1 := by decide
   ext k k'
   rw [Matrix.mul_apply, sum_units]
-  rcases Hypercube.zmod_two_eq_zero_or_one k with rfl | rfl <;> rcases
-    Hypercube.zmod_two_eq_zero_or_one k' with rfl | rfl <;>
+  rcases ZMod.eq_zero_or_one k with rfl | rfl <;> rcases
+    ZMod.eq_zero_or_one k' with rfl | rfl <;>
     simp [rot, h01, h01.symm, h11] <;> nlinarith
 
 theorem rot_mul_transpose {c s : ℝ} (h : c ^ 2 + s ^ 2 = 1) : rot c s * (rot c s)ᵀ = 1 := by
@@ -154,8 +154,8 @@ theorem rot_signZ (c s : ℝ) :
   ext k k'
   rw [Matrix.mul_apply, sum_units]
   simp only [signZ, Matrix.mul_diagonal]
-  rcases Hypercube.zmod_two_eq_zero_or_one k with rfl | rfl <;> rcases
-    Hypercube.zmod_two_eq_zero_or_one k' with rfl | rfl <;>
+  rcases ZMod.eq_zero_or_one k with rfl | rfl <;> rcases
+    ZMod.eq_zero_or_one k' with rfl | rfl <;>
     simp [rot, refl, h01, h01.symm, h11] <;> ring
 
 theorem rot_flipX (c s : ℝ) :
@@ -164,8 +164,8 @@ theorem rot_flipX (c s : ℝ) :
   have h11 : (-1 : ℤˣ) ≠ 1 := by decide
   ext k k'
   rw [Matrix.mul_apply, sum_units, Matrix.mul_apply, Matrix.mul_apply, sum_units, sum_units]
-  rcases Hypercube.zmod_two_eq_zero_or_one k with rfl | rfl <;> rcases
-    Hypercube.zmod_two_eq_zero_or_one k' with rfl | rfl <;>
+  rcases ZMod.eq_zero_or_one k with rfl | rfl <;> rcases
+    ZMod.eq_zero_or_one k' with rfl | rfl <;>
     simp [rot, refl, flipX, h01, h01.symm, h11, h11.symm] <;> ring
 
 theorem sum_refl_le {p q : ℝ} (h : p ^ 2 + q ^ 2 = 1) (k' : ZMod 2) :
@@ -175,7 +175,7 @@ theorem sum_refl_le {p q : ℝ} (h : p ^ 2 + q ^ 2 = 1) (k' : ZMod 2) :
     refine Real.le_sqrt_of_sq_le ?_
     nlinarith [sq_abs p, sq_abs q, sq_nonneg (|p| - |q|)]
   rw [sum_two]
-  rcases Hypercube.zmod_two_eq_zero_or_one k' with rfl | rfl <;> simp [refl, h01, h01.symm] <;>
+  rcases ZMod.eq_zero_or_one k' with rfl | rfl <;> simp [refl, h01, h01.symm] <;>
     linarith
 
 /-! ### The Hamiltonian -/
@@ -233,7 +233,7 @@ theorem sum_tens_refl (ρ : ℝ) (l l' : E → ZMod 2) :
         rw [tens_apply, prod_eq_single e (fun e' _ he ↦ by
           rw [onSites_apply_diag, ite_eq_right he]) fun h ↦ absurd (mem_univ e) h,
           onSites_apply_diag, ite_eq_left rfl]
-        rcases Hypercube.zmod_two_eq_zero_or_one (l e) with h2 | h2 <;> rw [h2] <;> simp [refl, h01]
+        rcases ZMod.eq_zero_or_one (l e) with h2 | h2 <;> rw [h2] <;> simp [refl, h01]
         norm_num
     simp only [h1]
     rw [sum_sub_distrib, ← mul_sum, sum_boole, ClusterAlgebra.size, excited, sum_const,

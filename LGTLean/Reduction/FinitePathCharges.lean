@@ -128,6 +128,8 @@ theorem mul_sum_pull_act_apply [Fintype V] [DecidableEq V] (src dst : E → V)
 
 variable [Fintype V] [DecidableEq V] {src dst : E → V} {P : Type*} [Fintype P]
 
+set_option maxHeartbeats 370000 in
+-- The exponential product is expanded in both matrix and path coordinates.
 /-- **Two charges after a short time**, for every number of time steps. -/
 theorem norm_sum_trotterPow_le {c : G → ℝ} (h : ∀ g, g ≠ 1 → c g ≤ 0) {s : ℝ} (hs : 0 ≤ s)
     {δ θ B : ℝ} (hδ : ∀ g, |Fintype.card G * ClassHeat.weight c s g - 1| ≤ δ) (hδ1 : δ ≤ 1)

@@ -756,7 +756,7 @@ theorem exists_band_frame (hJ : 0 < J) (hd0 : ∀ x, 0 ≤ d x) (hε : 0 ≤ ε�
       refine (norm_mul_le _ _).trans ((mul_le_mul ((norm_mul_le _ _).trans (mul_le_mul
         ((norm_mul_le _ _).trans (mul_le_mul hαv hαg1 (norm_nonneg _) (by norm_num))) h4
           (norm_nonneg _) (by norm_num))) hαv (norm_nonneg _) (by positivity)).trans ?_)
-      nlinarith
+      linarith only [h6]
     · -- the second order
       rw [hhk]
       exact norm_expConj_root_conj_le hF hc0.le hs0 (by positivity) hΛ hσ1 hαg2 hαu2 h4 h5

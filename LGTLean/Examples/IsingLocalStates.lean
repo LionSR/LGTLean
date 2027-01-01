@@ -627,9 +627,10 @@ theorem tendsto_stepMean (J : (Fin 2 → ZMod l) × Fin 2 → ℤˣ) (a b : ℝ)
     Tendsto (fun m ↦ stepMean J a b T m χ B) atTop (𝓝 (thermalMean J a b T χ B)) := by
   have h1 := tendsto_signedStep (l := l) J a b
   have hc : Continuous fun M : Matrix ((Fin 2 → ZMod l) → ℤ₂) ((Fin 2 → ZMod l) → ℤ₂) ℝ ↦
-      (diagonal χ * M ^ T * averageMatrix B).trace := by fun_prop
+      (diagonal χ * M ^ T * averageMatrix B).trace := by
+        exact ((continuous_const.mul (continuous_id.pow T)).mul continuous_const).matrix_trace
   have hc' : Continuous fun M : Matrix ((Fin 2 → ZMod l) → ℤ₂) ((Fin 2 → ZMod l) → ℤ₂) ℝ ↦
-      (M ^ T).trace := by fun_prop
+      (M ^ T).trace := (continuous_id.pow T).matrix_trace
   have hpos : (NormedSpace.exp (twistedMatrix (l := l) J a b) ^ T).trace ≠ 0 := by
     rw [exp_pow_eq, (isHermitian_twistedMatrix (l := l) J a b).trace_exp_smul]
     exact (sum_pos (fun _ _ ↦ Real.exp_pos _) univ_nonempty).ne'

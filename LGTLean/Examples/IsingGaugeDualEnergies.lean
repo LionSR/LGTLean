@@ -211,7 +211,7 @@ theorem isPositive_chi {W : Type*} [Fintype W] [DecidableEq W] (α : W → ZMod 
   have h1 : α = indicatorTwo (univ.filter fun w ↦ α w = 1) := by
     funext w
     simp only [indicatorTwo, mem_filter, mem_univ, true_and]
-    rcases Hypercube.zmod_two_eq_zero_or_one (α w) with h | h <;> simp [h]
+    rcases ZMod.eq_zero_or_one (α w) with h | h <;> simp [h]
   have h2 : chi α = spin (univ.filter fun w ↦ α w = 1) := funext fun σ ↦ by
     conv_lhs => rw [h1]
     exact chi_indicatorTwo _ σ

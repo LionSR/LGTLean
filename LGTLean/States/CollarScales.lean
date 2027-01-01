@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.States.BootstrapScales
+import LGTLean.States.PEPS.SiteDimensions.TransportConstants
 import TNLean.PEPS.AreaLaw.AmplificationProof
 import TNLean.PEPS.AreaLaw.CollarEntropy.CollarInformation.PhysicalCollarInformation
 
@@ -18,9 +19,9 @@ this does not happen for the bootstrap of the entropy. Here the same is shown fo
 parts of the proof, for the definitions of TNLean as they are.
 
 * **The collar bound** (`LGT.CollarScales.exists_collarThreshold_le`). The threshold
-  `sourceRoundedInformationThreshold` is a maximum that contains all the others of this part:
-  `sourceFinalInformationThreshold`, `sourceSelectedSharpEnergyThreshold`,
-  `sourceSelectedSharpThreshold`, `targetSharpMomentThreshold`, `finalSelectedDensityThreshold`,
+  `sourceFinalInformationThreshold` is a maximum that includes
+  `sourceSelectedSharpEnergyThreshold`, `sourceRoughSelectionThreshold`,
+  `momentRadiusThreshold`, `finalSelectedDensityThreshold`,
   `finalSharpTransportThreshold`, `targetTypicalWindowThreshold` and `truncationEntropyThreshold`.
   It is at most `n` for `n ≥ n₀`, and `n₀` does not depend on `q`, `m` or the constant `C_e` of the
   entropy bound, as long as these are bounded by a power of `log n`.
@@ -64,7 +65,7 @@ computed.
 -/
 
 open Filter TNLean.PEPS.AreaLaw TNLean.PEPS.AreaLaw.Scan TNLean.PEPS.AreaLaw.Scan.CollarScan
-open LGT.BootstrapScales
+open LGT.BootstrapScales TensorPower.ReplicaTransport
 open scoped Topology
 
 noncomputable section
@@ -90,11 +91,11 @@ theorem polyLog_transportLogCoefficient {q : σ → ℕ} {A B : σ → ℝ}
   exact (PolyLog.const hN 1).add hN ((hA.abs.add hN hB.abs).mul
     (((PolyLog.const hN 1).add hN ((PolyLog.const hN _).mul hq)).rpow hN (le_max_left _ _)))
 
-theorem polyLog_actualChargeEnergyCoefficient {q m : σ → ℕ}
+theorem polyLog_chargeEnergyCoefficientAt {q m : σ → ℕ}
     (hq : PolyLog l N fun x ↦ Real.log (q x)) (hm : PolyLog l N fun x ↦ (m x : ℝ))
     (Ctr Cen een : ℝ) :
-    PolyLog l N fun x ↦ actualChargeEnergyCoefficient (q x) Ctr (m x) Cen een := by
-  unfold actualChargeEnergyCoefficient
+    PolyLog l N fun x ↦ chargeEnergyCoefficientAt (q x) Ctr (m x) Cen een := by
+  unfold chargeEnergyCoefficientAt
   exact (PolyLog.const hN 32).mul (polyLog_transportLogCoefficient hN hq
     (((PolyLog.const hN 10).mul (((PolyLog.const hN 10).mul hm).rpow hN (by norm_num))).mul
       (.const hN _))
@@ -126,8 +127,8 @@ theorem momentRadiusThreshold_le {CB : σ → ℝ} (h : PolyLog l N CB) (A c : �
       ((Exponents.scannerOmega : ℝ) + (1 + finalSharpScannerExponents.kappa) / 2) := by
     change (0 : ℝ) < 1 - (Exponents.scannerEll : ℝ) - (Exponents.scannerMu : ℝ) -
       ((Exponents.scannerOmega : ℝ) + (1 + (Exponents.scannerKappa : ℝ)) / 2)
-    rw [final_scanner_moment_margin]
-    norm_num
+    norm_num [Exponents.scannerEll, Exponents.scannerMu, Exponents.scannerOmega,
+      Exponents.scannerKappa]
   filter_upwards [hN.eventually_ge_atTop finalSharpScannerExponents.scaleFactsThreshold,
     logPowThreshold_le hN ((PolyLog.const hN (A * 32)).mul
       (((PolyLog.const hN 2).mul h).sqrt hN)) c ha 6] with x h1 h2
@@ -201,11 +202,11 @@ theorem actualChargeEnergyThreshold_le (F : ScannerExponents) {m : σ → ℕ} (
 
 /-- **The threshold of the collar bound**, for `log q`, `m` and `C_e` bounded by a power of the
 logarithm. -/
-theorem eventually_collarThreshold_le (R : ℕ) (g C_T P Ctr ct Cent eent Cen een : ℝ) {q m : σ → ℕ}
+theorem eventually_collarThreshold_le (R : ℕ) (g C_T Ctr : ℝ) {q m : σ → ℕ}
     {Ce : σ → ℝ} (hq : PolyLog l N fun x ↦ Real.log (q x)) (hm : PolyLog l N fun x ↦ (m x : ℝ))
     (hm1 : ∀ᶠ x in l, 1 ≤ m x) (hCe : PolyLog l N Ce) :
-    ∀ᶠ x in l, CollarScan.sourceRoundedInformationThreshold (q x) R g C_T (3 * m x) (m x) P (Ce x)
-      Ctr ct Cent eent Cen een ≤ N x := by
+    ∀ᶠ x in l, max (CollarScan.sourceFinalInformationThreshold (q x) R g C_T (3 * m x) (m x)
+      (Ce x) Ctr) (finalScannerAdmissibilityThreshold Ctr) ≤ N x := by
   have hc (c : ℕ) : ∀ᶠ x in l, c ≤ N x := hN.eventually_ge_atTop c
   have hCB : PolyLog l N fun x ↦ statusMarginalBudgetConstant (q x) R Ctr :=
     (polyLog_latticeCutBudgetConstant hN hq R Ctr 40).add hN (.const hN 1)
@@ -213,22 +214,20 @@ theorem eventually_collarThreshold_le (R : ℕ) (g C_T P Ctr ct Cent eent Cen ee
     typicalTailThreshold_le hN (2 / g)
       ((PolyLog.const hN 1).max hN (polyLog_latticeCutBudgetConstant hN hq R Ctr 4)),
     momentRadiusThreshold_le hN hCB 10 (min (1 / (32 * Real.sqrt (1 + 2 / g))) 1),
-    hc (statusScaleSeparationThreshold Ctr finalSharpScannerExponents.kappa
-      finalSharpScannerExponents.mu),
-    actualChargeEnergyThreshold_le hN finalSharpScannerExponents hm1 Ctr C_T P,
+    actualChargeEnergyThreshold_le hN finalSharpScannerExponents hm1 Ctr C_T 1,
     truncationEntropyThreshold_le hN g (C_T + 1) hq,
     finalSelectedDensityThreshold_le hN hq hCe ((PolyLog.const hN 3).mul hm)
-      (polyLog_transportLogCoefficient hN hq (.const hN Cent) (.const hN Cen) Ctr eent een)
-      (transportLogExponent eent een),
-    finalSelectedEnergyThreshold_le hN (polyLog_actualChargeEnergyCoefficient hN hq hm Ctr Cen een)
-      (transportLogExponent een (een + 1 / 8)) g,
+      (polyLog_transportLogCoefficient hN hq (.const hN transportEntropyConst)
+        (.const hN transportEnergyConst) Ctr transportEntropyExponent transportEnergyExponent)
+      transportCapExponent,
+    finalSelectedEnergyThreshold_le hN (polyLog_chargeEnergyCoefficientAt hN hq hm Ctr
+      transportEnergyConst transportEnergyExponent) actualChargeEnergyExponent g,
     hc (max (Real.natRpowThreshold (Exponents.scannerNu : ℝ) 4) 3),
     finalSharpErrorThreshold_le hN hCB (512 * Real.exp 1 * (2 / g)),
-    finalSharpTransportThreshold_le hN hq Ctr ct, hc (finalScannerAdmissibilityThreshold Ctr)]
-    with x h1 h2 h3 h4 h5 h6 h7 h8 h9 h10 h11
-  have h12 : 2 ≤ N x := (by omega : 2 ≤ 3).trans ((le_max_right _ _).trans h8)
-  exact max_le (max_le (max_le (max_le (max_le h1 (max_le h2 h3)) (max_le h4 (max_le h5 h12)))
-    (max_le h6 (max_le h7 (max_le h5 h8)))) (max_le h9 h10)) h11
+    finalSharpTransportThreshold_le hN hq Ctr transportThreshold,
+    hc (finalScannerAdmissibilityThreshold Ctr)] with x h1 h2 h3 h4 h5 h6 h7 h8 h9 h10
+  exact max_le (max_le (max_le (max_le h1 (max_le h3 h4))
+    (max_le h2 (max_le h5 (max_le h6 h7)))) (max_le h8 h9)) h10
 
 /-- The constant of the collar bound is bounded by a power of the logarithm. -/
 theorem polyLog_sourceFinalInformationConstant {q : σ → ℕ} {Ce : σ → ℝ}
@@ -341,20 +340,20 @@ private theorem exists_of_polyLog {ι β : Type*} (S : Set β) (f : ι → β �
 /-- **The thresholds of the collar bound at the scale `n`, for dimensions and numbers of constraints
 that grow with a power of `log n`.** For all constants there is `n₀` such that for all `n ≥ n₀`, all
 `q, m ≥ 1` and all `C_e` with `log q`, `m`, `|C_e| ≤ B (log n)^k` the threshold of
-`TNLean.PEPS.AreaLaw.Scan.sourceTarget_finalScale_mutualInformation_of_rounded_scales_explicit`, for
+`TNLean.PEPS.AreaLaw.Scan.CollarScan.sourceTarget_finalScale_mutualInformation_explicit`, for
 sites with `q` states that anchor at most `m` terms, is at most `n`. It is a maximum of the other
 thresholds of this part of the proof, which are therefore at most `n` as well. -/
-theorem exists_collarThreshold_le (R : ℕ) (g C_T P Ctr ct Cent eent Cen een B : ℝ) (k : ℕ) :
+theorem exists_collarThreshold_le (R : ℕ) (g C_T Ctr B : ℝ) (k : ℕ) :
     ∃ n₀ : ℕ, ∀ n, n₀ ≤ n → ∀ q m : ℕ, ∀ Ce : ℝ, 1 ≤ q → 1 ≤ m →
       Real.log q ≤ B * Real.log n ^ k → (m : ℝ) ≤ B * Real.log n ^ k →
       |Ce| ≤ B * Real.log n ^ k →
-      CollarScan.sourceRoundedInformationThreshold q R g C_T (3 * m) m P Ce Ctr ct Cent eent Cen
-        een ≤ n := by
+      max (CollarScan.sourceFinalInformationThreshold q R g C_T (3 * m) m Ce Ctr)
+        (finalScannerAdmissibilityThreshold Ctr) ≤ n := by
   obtain ⟨n₀, h⟩ := exists_of_polyLog (β := ℕ × ℕ × ℝ) {b | 1 ≤ b.2.1}
     ![fun b ↦ Real.log b.1, fun b ↦ b.2.1, fun b ↦ b.2.2] B k
-    (p := fun n b ↦ CollarScan.sourceRoundedInformationThreshold b.1 R g C_T (3 * b.2.1) b.2.1 P
-      b.2.2 Ctr ct Cent eent Cen een ≤ n) fun l hN hS hf ↦
-    eventually_collarThreshold_le hN R g C_T P Ctr ct Cent eent Cen een
+    (p := fun n b ↦ max (CollarScan.sourceFinalInformationThreshold b.1 R g C_T (3 * b.2.1)
+      b.2.1 b.2.2 Ctr) (finalScannerAdmissibilityThreshold Ctr) ≤ n) fun l hN hS hf ↦
+    eventually_collarThreshold_le hN R g C_T Ctr
       (q := fun x ↦ x.2.1) (m := fun x ↦ x.2.2.1) (Ce := fun x ↦ x.2.2.2) (hf 0) (hf 1) hS (hf 2)
   refine ⟨n₀, fun n hn q m Ce _ hm h1 h2 h3 ↦ h n hn (q, m, Ce) hm fun i ↦ ?_⟩
   fin_cases i

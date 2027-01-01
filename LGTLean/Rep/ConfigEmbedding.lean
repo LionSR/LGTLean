@@ -460,7 +460,7 @@ theorem commute_piKronecker_of_configCoord [Finite V] {X : E → Type*} [∀ e, 
   rw [hw]
   simp only [map_sum, map_smul, Module.Basis.repr_self, Finsupp.finsetSum_apply,
     Finsupp.smul_apply, Finsupp.single_apply, (ht e).eq_iff, smul_eq_mul, mul_ite, mul_one,
-    mul_zero, Finset.sum_ite_eq', Finset.mem_univ, ite_true]
+    mul_zero, Finset.sum_ite_eq, Finset.mem_univ, ite_true]
 
 
 end LinkLine

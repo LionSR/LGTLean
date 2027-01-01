@@ -218,7 +218,7 @@ theorem exists_cutOperator_hamiltonian_eq {ι : Type*} [Fintype ι] {S : ι → 
     · exact ⟨0, 0, by rw [zero_kronecker, kronecker_zero, add_zero]; rfl⟩
   obtain ⟨A, B, h1⟩ := h1
   refine ⟨A, B, ?_⟩
-  rw [← h1, ManyBody.Interaction.hamiltonian, ← Finset.sum_compl_add_sum (crossingTerms S D)]
+  rw [← h1, ManyBody.LocalInteraction.hamiltonian, ← Finset.sum_compl_add_sum (crossingTerms S D)]
   rfl
 
 /-- **The mutual information of a region and its complement** in the thermal state is at most the

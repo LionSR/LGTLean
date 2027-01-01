@@ -200,6 +200,9 @@ theorem expo_eq_iff {K : ℕ} (b : Fin (K + 1)) (s : Fin 2 →₀ ℕ) :
     s = expo K b ↔ s 0 = K - b ∧ s 1 = b := by
   rw [Finsupp.ext_iff, Fin.forall_fin_two, expo_apply_zero, expo_apply_one]
 
+private theorem expo_eq_iff_rev {K : ℕ} (b : Fin (K + 1)) (s : Fin 2 →₀ ℕ) :
+    s 0 = K - b ∧ s 1 = b ↔ expo K b = s := (expo_eq_iff b s).symm.trans eq_comm
+
 /-- The matrix of `Ψ₀ = x₀ + ∂₁` in the monomial bases: `x₀^{J-a} x₁^a` goes to
 `x₀^{J+1-a} x₁^a + a x₀^{J-a} x₁^{a-1}`. -/
 theorem mat_psiMap_zero_apply (J K : ℕ) (a : Fin (J + 1)) (b : Fin (K + 1)) :
@@ -214,7 +217,7 @@ theorem mat_psiMap_zero_apply (J K : ℕ) (a : Fin (J + 1)) (b : Fin (K + 1)) :
     expo_apply_one]
   push_cast
   split_ifs with h₁ h₂ h₃ h₄ h₄ h₃ h₄ h₄ <;>
-    simp only [expo_eq_iff, Finsupp.coe_add, Pi.add_apply, Finsupp.coe_tsub, Pi.sub_apply,
+    simp only [← expo_eq_iff_rev, Finsupp.coe_add, Pi.add_apply, Finsupp.coe_tsub, Pi.sub_apply,
       Finsupp.single_apply, expo_apply_zero, expo_apply_one, ite_true, Fin.isValue,
       zero_ne_one, one_ne_zero, ite_false] at * <;>
     first
@@ -237,7 +240,7 @@ theorem mat_psiMap_one_apply (J K : ℕ) (a : Fin (J + 1)) (b : Fin (K + 1)) :
     coeff_monomial, expo_apply_zero]
   push_cast
   split_ifs with h₁ h₂ h₃ h₄ h₄ h₃ h₄ h₄ <;>
-    simp only [expo_eq_iff, Finsupp.coe_add, Pi.add_apply, Finsupp.coe_tsub, Pi.sub_apply,
+    simp only [← expo_eq_iff_rev, Finsupp.coe_add, Pi.add_apply, Finsupp.coe_tsub, Pi.sub_apply,
       Finsupp.single_apply, expo_apply_zero, expo_apply_one, ite_true, Fin.isValue,
       zero_ne_one, one_ne_zero, ite_false] at * <;>
     first

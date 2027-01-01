@@ -67,11 +67,11 @@ theorem apply_eq_zero {k : ℕ} {v : Fock} (hv : v ∈ hadronStates k) {s : ℕ}
     have h1 := congrArg (fun w : Fock ↦ w s) (hv.2 c c)
     simp only [ite_true] at h1
     have h2 : (color c c v) s = colorCount s c * v s := by
-      conv_lhs => rw [← Finsupp.sum_single v, Finsupp.sum, map_sum, Finsupp.finsetSum_apply]
-      simp only [color_self_single, Finsupp.smul_apply, Finsupp.single_apply, smul_eq_mul]
+      conv_lhs => rw [← Finsupp.sum_single v, Finsupp.sum, map_sum, _root_.sum_apply]
+      simp only [color_self_single, _root_.smul_apply, Finsupp.single_apply, smul_eq_mul]
       rw [Finset.sum_eq_single s]
       · simp
-      · intro b _ hb; simp [hb]
+      · intro b _ hb; simp [Ne.symm hb]
       · intro hns; simp [Finsupp.notMem_support_iff.mp hns]
     rw [h2] at h1
     rw [sub_mul, h1]; simp
@@ -98,7 +98,7 @@ theorem toFock_apply (v : List (ℕ × ℤ)) (s : ℕ) : toFock v s = coeff s v 
     rw [toFock_cons, Finsupp.add_apply, ih, h1, Finsupp.single_apply]
     cases h : Nat.beq p.1 s
     · have : p.1 ≠ s := fun h' ↦ by rw [h', Nat.beq_refl] at h; exact Bool.noConfusion h
-      simp [this]
+      simp [Ne.symm this]
     · simp [Nat.eq_of_beq_eq_true h]
 
 theorem toFock_eq_zero {v : List (ℕ × ℤ)} (h : vanishes v = true) : toFock v = 0 := by
@@ -167,9 +167,9 @@ theorem sum_smul_singletVector {k : ℕ} {v : Fock} (hv : v ∈ hadronStates k) 
     simp [toFock]
   have h2 : ∑ s ∈ (neutralStates k).toFinset, v s • Finsupp.single s (1 : ℂ) = v := by
     ext t
-    rw [Finsupp.finsetSum_apply]
-    simp only [Finsupp.smul_apply, Finsupp.single_apply, smul_eq_mul, mul_ite, mul_one, mul_zero]
-    rw [sum_ite_eq']
+    rw [_root_.sum_apply]
+    simp only [_root_.smul_apply, Finsupp.single_apply, smul_eq_mul, mul_ite, mul_one, mul_zero]
+    rw [sum_ite_eq]
     split_ifs with h
     · rfl
     · refine (apply_eq_zero hv ?_).symm

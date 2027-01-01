@@ -164,21 +164,21 @@ theorem plaquette_mem (p : P) :
     rw [Complex.conj_ofReal, mul_add]
   refine mem_matterRegion.2 ⟨fun G C hG h ↦ ?_, fun v _ ↦ ?_, fun v _ ↦ ?_, ?_⟩ <;>
     refine ContinuousLinearMap.ext fun ψ ↦ lp.ext <| funext fun x ↦ ?_
-  · change mulOp G C hG (hop _ _ ψ) x = hop _ _ (mulOp G C hG ψ) x
+  · change mulOp G C hG (hop (hopData Λ plaq g m t) (.inl p) ψ) x = hop (hopData Λ plaq g m t) (.inl p) (mulOp G C hG ψ) x
     rw [mulOp_apply, happ, happ, mulOp_apply, mulOp_apply,
       h (x.1, x.2 + (plaq p).2.flow) x ⟨fun _ _ ↦ rfl, fun e he ↦ by simp [hflow e he]⟩,
       h (x.1, x.2 + -(plaq p).2.flow) x ⟨fun _ _ ↦ rfl, fun e he ↦ by simp [hflow e he]⟩]
     ring
-  · change shift v (hop _ _ ψ) x = hop _ _ (shift v ψ) x
+  · change shift v (hop (hopData Λ plaq g m t) (.inl p) ψ) x = hop (hopData Λ plaq g m t) (.inl p) (shift v ψ) x
     rw [shift_apply, happ, happ, shift_apply, shift_apply]
     change _ * (ψ (x.1, x.2 + v + _) + ψ (x.1, x.2 + v + _)) =
       _ * (ψ (x.1, x.2 + _ + v) + ψ (x.1, x.2 + _ + v))
     rw [add_right_comm, add_right_comm x.2 v]
-  · change majorana v (hop _ _ ψ) x = hop _ _ (majorana v ψ) x
+  · change majorana v (hop (hopData Λ plaq g m t) (.inl p) ψ) x = hop (hopData Λ plaq g m t) (.inl p) (majorana v ψ) x
     rw [majorana_apply, happ, happ, majorana_apply, majorana_apply]
     simp only [flipPerm_apply]
     ring
-  · change parityOp (hop _ _ ψ) x = hop _ _ (parityOp ψ) x
+  · change parityOp (hop (hopData Λ plaq g m t) (.inl p) ψ) x = hop (hopData Λ plaq g m t) (.inl p) (parityOp ψ) x
     rw [parityOp, mulOp_apply, happ, happ, mulOp_apply, mulOp_apply]
     ring
 

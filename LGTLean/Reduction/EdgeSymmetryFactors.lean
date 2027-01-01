@@ -227,9 +227,9 @@ theorem exists_fluxFactors {x : P} (p : Γ.Path x x) {f₀ : F} (hf₀ : pathBit
       _ = _ := by rw [← mul_assoc, h3, one_mul]
   have hfst : ∀ (r t : Bool) (l l' : α × Bool), (qubitBasis B).repr
       (qubitOp B r t (qubitBasis B l')) l ≠ 0 → l.1 = l'.1 := fun r t l l' h ↦ by
-    rw [qubitOp_basis, map_smul, Finsupp.smul_apply, Module.Basis.repr_self,
+    rw [qubitOp_basis, map_smul, _root_.smul_apply, Module.Basis.repr_self,
       Finsupp.single_apply, smul_eq_mul] at h
-    rw [← (ite_ne_right_iff.1 (right_ne_zero_of_mul h)).1]
+    rw [(ite_ne_right_iff.1 (right_ne_zero_of_mul h)).1]
   have hone : ∀ y ∉ (touchingEdges Γ p.links).map (Function.Embedding.inr (α := S)),
       z y = 1 ∧ edgeFactors S B R p.interlaced y = 1 := fun y hy ↦ by
     refine ⟨ite_eq_right ?_, edgeFactors_eq_one fun h1 ↦ ?_⟩

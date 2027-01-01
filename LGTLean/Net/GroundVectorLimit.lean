@@ -193,12 +193,12 @@ theorem basisInner_apply_eq_dotProduct (j : A ↪ κ) (H : Module.End ℂ M) {x 
   classical
   have h1 : x = ∑ a, b.repr x (j a) • b (j a) := by
     refine b.ext_elem fun k ↦ ?_
-    simp only [map_sum, map_smul, Module.Basis.repr_self, Finsupp.finsetSum_apply,
-      Finsupp.smul_apply, Finsupp.single_apply, smul_eq_mul, mul_ite, mul_one, mul_zero]
+    simp only [map_sum, map_smul, Module.Basis.repr_self, _root_.sum_apply,
+      _root_.smul_apply, Finsupp.single_apply, smul_eq_mul, mul_ite, mul_one, mul_zero]
     by_cases hk : k ∈ Set.range j
     · obtain ⟨a, rfl⟩ := hk
       simp [j.injective.eq_iff]
-    · rw [Finset.sum_eq_zero fun a _ ↦ ite_eq_right fun h ↦ hk ⟨a, h⟩]
+    · rw [Finset.sum_eq_zero fun a _ ↦ ite_eq_right fun h ↦ hk ⟨a, h.symm⟩]
       by_contra h
       exact hk (hx k h)
   rw [← inner_toL2, toL2_eq_finiteL2 j hx, inner_finiteL2_left]
@@ -206,7 +206,7 @@ theorem basisInner_apply_eq_dotProduct (j : A ↪ κ) (H : Module.End ℂ M) {x 
   funext a
   rw [toL2_apply]
   conv_lhs => rw [h1]
-  simp only [map_sum, map_smul, Finsupp.finsetSum_apply, Finsupp.smul_apply, smul_eq_mul,
+  simp only [map_sum, map_smul, _root_.sum_apply, _root_.smul_apply, smul_eq_mul,
     Matrix.mulVec, dotProduct, Matrix.of_apply]
   exact Finset.sum_congr rfl fun _ _ ↦ mul_comm _ _
 
@@ -216,14 +216,14 @@ theorem IsGroundVector.le_truncated_energy {H : Module.End ℂ M} {E₀ : ℝ} {
     (hE : (Matrix.of fun a a' ↦ b.repr (H (b (j a'))) (j a)) *ᵥ χ = (E : ℂ) • χ) : E₀ ≤ E := by
   classical
   set x : M := ∑ a, χ a • b (j a) with hx
-  have h1 : ∀ k, b.repr x k = ∑ a, χ a * if j a = k then 1 else 0 := fun k ↦ by
-    simp only [hx, map_sum, map_smul, Module.Basis.repr_self, Finsupp.finsetSum_apply,
-      Finsupp.smul_apply, Finsupp.single_apply, smul_eq_mul]
+  have h1 : ∀ k, b.repr x k = ∑ a, χ a * if k = j a then 1 else 0 := fun k ↦ by
+    simp only [hx, map_sum, map_smul, Module.Basis.repr_self, _root_.sum_apply,
+      _root_.smul_apply, Finsupp.single_apply, smul_eq_mul]
   have h2 : ∀ k, b.repr x k ≠ 0 → k ∈ Set.range j := fun k hk ↦ by
     rw [h1] at hk
     obtain ⟨a, -, ha⟩ := Finset.exists_ne_zero_of_sum_ne_zero hk
     by_contra hk'
-    exact ha (by rw [ite_eq_right fun h ↦ hk' ⟨a, h⟩, mul_zero])
+    exact ha (by rw [ite_eq_right fun h ↦ hk' ⟨a, h.symm⟩, mul_zero])
   have h3 : (fun a ↦ b.repr x (j a)) = χ := funext fun a ↦ by
     rw [h1]
     simp [j.injective.eq_iff]

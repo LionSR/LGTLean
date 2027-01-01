@@ -253,7 +253,7 @@ theorem even_rest {κ μ : ℝ} {w : Config 4 → ℂ} (hw : ∀ c, ¬IsRest c �
         simp
     · simp
   rw [h1, mulVec_smul, smul_comm]
-  congr 1
+  refine congrArg (_ • ·) ?_
   ext c
   rw [reduced_mulVec, Pi.add_apply, Pi.smul_apply, Pi.smul_apply, h2, occupationMatrix_mulVec, h3,
     Pi.smul_apply]
@@ -328,6 +328,7 @@ theorem hamiltonian_sub_mulVec (J a μ g x : ℝ) (v : Config 4 → ℂ) :
   push_cast
   module
 
+set_option maxRecDepth 4096 in
 /-- **The protection of one symmetry sector.** Let `Π_l (H₀ - c_l)` vanish on the part of the
 symmetry sector `k` that violates Gauss's law. If `ψ = Π_l (H₀ - c_l) χ` with `χ` in the sector `k`
 and in the kernel of the protection, then the evolution of `ψ` violates Gauss's law by `C / V` at
@@ -523,7 +524,7 @@ private theorem exists_even_bound (hκ : hopCoupling J a ≠ 0) (hμ : μ ≠ 0)
       have h3 := reduced_comb true κ μ α β γ (.inl rfl)
       simp only [ite_true] at h3
       rw [h3]
-      congr 1
+      refine congrArg (comb 1 _ _) ?_
       push_cast
       ring
     have h3 : ∀ x α β γ α' β' γ' : ℂ, comb 1 α β γ - x • comb 1 α' β' γ' =
@@ -532,7 +533,11 @@ private theorem exists_even_bound (hκ : hopCoupling J a ≠ 0) (hμ : μ ≠ 0)
       module
     have h4 : quadratic κ μ (comb 1 α β γ) = comb 1 (-1 / μ) (-1 / (2 * κ)) (1 / μ) := by
       rw [quadratic, h2, h2, h3, h3, hα, hβ, hγ]
-      congr 1 <;> field_simp <;> ring
+      have hc : ∀ {α β γ α' β' γ' : ℂ}, α = α' → β = β' → γ = γ' →
+          comb 1 α β γ = comb 1 α' β' γ' := by
+        rintro _ _ _ _ _ _ rfl rfl rfl
+        rfl
+      refine hc ?_ ?_ ?_ <;> field_simp <;> ring
     rw [hprod, h4, h2, h3]
     have e1 : 2 * (κ : ℂ) * (-1 / (2 * κ)) - 2 * μ * (-1 / μ) = 1 := by field_simp; ring
     have e2 : (κ : ℂ) * (-1 / μ) + 2 * μ * (-1 / (2 * κ)) + κ * (1 / μ) - 2 * μ * (-1 / (2 * κ)) =

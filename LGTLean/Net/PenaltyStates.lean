@@ -113,7 +113,6 @@ theorem inner_flow_effective (Γ t : ℝ) (B : 𝓗 →L[ℂ] 𝓗) {ψ : 𝓗} 
   have hΓN : IsSelfAdjoint ((Γ : ℂ) • ∑ x, M x) := by
     rw [IsSelfAdjoint, star_smul, h.isSelfAdjoint_sum_penalty.star_eq]
     congr 1
-    exact Complex.conj_ofReal Γ
   have hs := h.isSelfAdjoint_effective_hamiltonian
   rw [← inner_stateEvolution (hs.add hΓN)]
   have h1 : stateEvolution (∑ v, D v + h.effective.hamiltonian + (Γ : ℂ) • ∑ x, M x) t ψ =
@@ -147,7 +146,6 @@ theorem norm_inner_sub_effective_le [DecidableEq K] {Γ t c : ℝ} (hΓ : 0 < Γ
   have hΓN : IsSelfAdjoint ((Γ : ℂ) • ∑ x, M x) := by
     rw [IsSelfAdjoint, star_smul, h.isSelfAdjoint_sum_penalty.star_eq]
     congr 1
-    exact Complex.conj_ofReal Γ
   have hs : IsSelfAdjoint (∑ v, D v + Φ.hamiltonian + Ψ.hamiltonian + (Γ : ℂ) • ∑ x, M x) :=
     (((isSelfAdjoint_sum _ fun v _ ↦ h.isSelfAdjoint_onSite v).add
       (isSelfAdjoint_sum _ fun k _ ↦ h.isSelfAdjoint_term k)).add

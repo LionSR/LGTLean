@@ -190,7 +190,7 @@ theorem testBit_of_pion₃ {a : Fin 6} {p : Bool} {v : Fock}
     simp only [h1, Finsupp.smul_apply, Finsupp.single_apply, smul_eq_mul]
     rw [Finset.sum_eq_single s]
     · simp
-    · intro b _ hb; simp [hb]
+    · intro b _ hb; simp [Ne.symm hb]
     · intro hns; exact absurd (Finsupp.notMem_support_iff.mp hns) hs
   rw [h, Finsupp.smul_apply, smul_eq_mul] at h2
   have h3 : N s = cond p 3 0 := by exact_mod_cast (mul_right_cancel₀ hs h2).symm

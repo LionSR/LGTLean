@@ -132,17 +132,17 @@ theorem integral_loop_mul {t : ℝ} (hs : 0 < s) (ht : 0 < t) (x y u v : special
         p t (u * w * u⁻¹ * (u * v⁻¹) * y⁻¹ * (u * v⁻¹)⁻¹) ∂ν := by
         refine integral_congr_ae (.of_forall fun w ↦ ?_)
         dsimp only
-        congr 1
-        · congr 1
+        refine congrArg₂ (· * ·) ?_ ?_
+        · apply congrArg (p s)
           group
         · rw [← hp.inv t ht (y * v * w⁻¹ * v⁻¹), ← hp.conj t ht (u * v⁻¹)]
-          congr 1
+          apply congrArg (p t)
           group
     _ = _ := by
         rw [e1, ← e2, ← e3]
         refine integral_congr_ae (.of_forall fun w ↦ ?_)
         dsimp only
-        congr 2 <;> group
+        refine congrArg₂ (· * ·) (congrArg (p s) ?_) (congrArg (p t) ?_) <;> group
 /-- The mean over two loops is the mean over one. -/
 theorem integral_integral_loop (hs : 0 < s) (x y : specialUnitaryGroup n ℂ) :
     ∫ u, ∫ v, p s (x * (u * v⁻¹) * y⁻¹ * (u * v⁻¹)⁻¹) ∂ν ∂ν = loopKernel ν p s x y := by

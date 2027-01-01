@@ -77,7 +77,8 @@ theorem isShiftSum_magneticEnergy (w : P → E → ℤ) (g : ℝ) :
     lp.coeFn_sum, Finset.sum_apply, ← Finset.sum_add_distrib, smul_eq_mul]
   have h : ∀ p, ((2 - shift (w p) - star (shift (w p)) : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)) ψ) x =
       2 * ψ x - (ψ (translate (w p) x) + ψ (translate (-w p) x)) := fun p ↦ by
-    rw [sub_apply, sub_apply, two_apply, star_shift, lp.coeFn_sub, lp.coeFn_sub, lp.coeFn_smul,
+    simp only [sub_apply, two_apply, star_shift,
+      lp.coeFn_sub, lp.coeFn_sub, lp.coeFn_smul,
       Pi.sub_apply, Pi.sub_apply, Pi.smul_apply, shift_apply, shift_apply, smul_eq_mul]
     ring
   simp only [h, Finset.sum_sub_distrib, Finset.sum_const, Finset.card_univ, nsmul_eq_mul,

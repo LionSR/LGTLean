@@ -83,9 +83,6 @@ theorem hoppingPart_add_eq (Λ : Lattice V E) (plaq : P → Σ x : V, Λ.Path x 
     Fintype.sum_sum_type, ← Finset.sum_add_distrib, smul_apply, one_apply_eq_self, lp.coeFn_smul,
     Pi.smul_apply, smul_eq_mul, add_comm]
   congr 1
-  refine Finset.sum_congr rfl fun p _ ↦ ?_
-  simp only [hopData, Equiv.coe_addRight, Equiv.addRight_symm, Complex.conj_ofReal, signedShift,
-    Sum.elim_inl, Sum.elim_inr, translate_eq_add]
 
 omit [Fintype V] [DecidableEq V] in
 /-- **The energy of the ground state is bounded uniformly in the coupling**: a lower bound `E₀` of
@@ -224,7 +221,7 @@ theorem sum_plaquetteEnergy :
   refine Finset.sum_congr rfl fun p _ ↦ ContinuousLinearMap.ext fun ψ ↦ lp.ext <|
     funext fun x ↦ ?_
   rw [plaquetteEnergy, star_shift, adjoint_hopOp, smul_apply, lp.coeFn_smul, Pi.smul_apply,
-    add_apply, add_apply, lp.coeFn_add, lp.coeFn_add, Pi.add_apply, Pi.add_apply, shift_apply,
+    _root_.add_apply, _root_.add_apply, _root_.add_apply, _root_.add_apply, shift_apply,
     shift_apply, hopOp_apply, hopOp_apply]
   simp only [hopData, Equiv.coe_addRight, Equiv.addRight_symm, Complex.conj_ofReal, smul_eq_mul,
     mul_add, translate_eq_add]

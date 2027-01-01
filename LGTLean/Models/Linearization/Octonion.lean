@@ -172,8 +172,8 @@ theorem octUnit_mul (a b : OctLabel) :
     octUnit a * octUnit b = (octMulSign a b : ℝ) • octUnit (a + b) := by
   obtain ⟨a, s⟩ := a
   obtain ⟨b, t⟩ := b
-  rcases Hypercube.zmod_two_eq_zero_or_one s with rfl | rfl <;> rcases
-    Hypercube.zmod_two_eq_zero_or_one t with rfl | rfl <;>
+  rcases ZMod.eq_zero_or_one s with rfl | rfl <;> rcases
+    ZMod.eq_zero_or_one t with rfl | rfl <;>
     refine Octonion.ext ?_ ?_ <;>
     simp [octUnit, octMulSign, quatUnit_mul, star_quatUnit, one_add_one_zmod_two, smul_smul,
       add_comm b a]
@@ -185,7 +185,7 @@ def octCoeffInt (a b c : OctLabel) : ℤ :=
 theorem re_octUnit (a : OctLabel) : Octonion.re (octUnit a) = if a = 0 then 1 else 0 := by
   obtain ⟨a, s⟩ := a
   rcases quatLabel_cases a with rfl | rfl | rfl | rfl <;>
-    rcases Hypercube.zmod_two_eq_zero_or_one s with rfl | rfl <;>
+    rcases ZMod.eq_zero_or_one s with rfl | rfl <;>
     simp [Octonion.re_apply, octUnit, quatUnit_00, quatUnit_10, quatUnit_01, quatUnit_11,
       Prod.ext_iff]
 
@@ -200,7 +200,7 @@ theorem octUnit_zero : octUnit 0 = 1 := by
 theorem star_octUnit (a : OctLabel) :
     star (octUnit a) = octUnit a ∨ star (octUnit a) = -octUnit a := by
   obtain ⟨a, s⟩ := a
-  rcases Hypercube.zmod_two_eq_zero_or_one s with rfl | rfl
+  rcases ZMod.eq_zero_or_one s with rfl | rfl
   · by_cases h : a = 0
     · subst h
       exact .inl (Octonion.ext (by simp [octUnit, star_quatUnit, quatStarSign]) (by simp [octUnit]))
@@ -249,7 +249,7 @@ theorem sum_octCoord (x : Octonion) : ∑ a, octCoord x a • octUnit a = x := b
 theorem octCoord_sum (x : OctLabel → ℝ) : octCoord (∑ a, x a • octUnit a) = x := by
   rw [sum_smul_octUnit]
   funext ⟨a, s⟩
-  rcases Hypercube.zmod_two_eq_zero_or_one s with rfl | rfl
+  rcases ZMod.eq_zero_or_one s with rfl | rfl
   · exact congrFun (quatCoord_sum fun a => x (a, 0)) a
   · exact congrFun (quatCoord_sum fun a => x (a, 1)) a
 

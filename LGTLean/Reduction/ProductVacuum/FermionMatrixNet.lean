@@ -70,8 +70,7 @@ theorem matrixHom_surjective : Function.Surjective (matrixHom Z) := fun M ↦ by
   rw [matrixHom_apply]
   simp only [_root_.sum_apply, _root_.smul_apply, ContinuousLinearMap.smulRight_apply,
     innerSL_apply_apply, inner_ketL2]
-  rw [lp.coeFn_sum, Finset.sum_apply]
-  simp only [lp.coeFn_sum, Finset.sum_apply, lp.coeFn_smul, Pi.smul_apply, smul_eq_mul, ketL2_apply]
+  simp only [smul_eq_mul, ketL2_apply]
   simp
 
 end Hom

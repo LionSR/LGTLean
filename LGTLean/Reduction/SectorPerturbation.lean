@@ -233,7 +233,7 @@ theorem heisenberg_addPenalty (hV : IsSelfAdjoint V) (hPV : Commute P V) (C : �
   refine ContinuousLinearMap.ext fun φ ↦ ?_
   have h5 : φ = P φ + (1 - P) φ := (add_sub_cancel (P φ) φ).symm
   rw [h5, map_add, map_add]
-  congr 1
+  refine congrArg₂ (· + ·) ?_ ?_
   · rw [heisenberg_apply_apply, heisenberg_apply_apply, h1, ← hP.propagator_apply hV hPV, h3, h1]
   · rw [heisenberg_apply_apply, heisenberg_apply_apply, h2, map_smul, map_smul,
       ← hP.compl.propagator_apply hV hc, h4, h2, smul_smul, ← Complex.exp_add]

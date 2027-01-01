@@ -75,7 +75,7 @@ def basisInner (b : Module.Basis κ ℂ M) : M →ₗ⋆[ℂ] M →ₗ[ℂ] ℂ 
     (fun c u v ↦ by
       rw [smul_eq_mul, Finsupp.mul_sum]
       refine Finsupp.sum_congr fun k _ ↦ ?_
-      simp only [map_smul, Finsupp.smul_apply, smul_eq_mul, RingHom.id_apply]
+      simp only [map_smul, _root_.smul_apply, smul_eq_mul, RingHom.id_apply]
       ring)
 
 theorem basisInner_apply (b : Module.Basis κ ℂ M) (u v : M) :
@@ -95,7 +95,7 @@ theorem basisInner_basis [DecidableEq κ] (b : Module.Basis κ ℂ M) (i j : κ)
     basisInner b (b i) (b j) = if i = j then 1 else 0 := by
   rw [basisInner_apply, b.repr_self, Finsupp.sum_single_index (by simp), b.repr_self,
     Finsupp.single_apply]
-  simp [eq_comm]
+  simp
 
 /-- The inner product does not depend on the indexing of the basis. -/
 theorem basisInner_reindex {κ' : Type*} (b : Module.Basis κ ℂ M) (e : κ ≃ κ') :
@@ -139,16 +139,16 @@ theorem repr_map_apply_of_basis (b : Module.Basis κ ℂ M) {p : κ → Prop} [D
     {P : M →ₗ[ℂ] M} (hP : ∀ k, P (b k) = if p k then b k else 0) (u : M) (k : κ) :
     b.repr (P u) k = if p k then b.repr u k else 0 := by
   classical
-  have h : (Finsupp.lapply k ∘ₗ b.repr.toLinearMap ∘ₗ P : M →ₗ[ℂ] ℂ) =
-      if p k then Finsupp.lapply k ∘ₗ b.repr.toLinearMap else 0 := by
+  have h : (FunLike.evalLinearMap ℂ (κ →₀ ℂ) k ∘ₗ b.repr.toLinearMap ∘ₗ P : M →ₗ[ℂ] ℂ) =
+      if p k then FunLike.evalLinearMap ℂ (κ →₀ ℂ) k ∘ₗ b.repr.toLinearMap else 0 := by
     refine b.ext fun j ↦ ?_
     simp only [LinearMap.coe_comp, Function.comp_apply, hP, LinearEquiv.coe_toLinearMap]
     by_cases hj : p j <;> by_cases hk : p k <;> by_cases hjk : j = k <;>
-      simp_all
+      simp_all [FunLike.evalLinearMap_apply]
   have := LinearMap.congr_fun h u
   by_cases hk : p k
-  · simpa [hk] using this
-  · simpa [hk] using this
+  · simpa [hk, FunLike.evalLinearMap_apply] using this
+  · simpa [hk, FunLike.evalLinearMap_apply] using this
 
 /-- **A linear map sending the basis `b` injectively to vectors of the basis `b'`, up to phases,
 preserves inner products.** -/

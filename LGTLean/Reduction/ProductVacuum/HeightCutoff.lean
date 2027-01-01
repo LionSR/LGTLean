@@ -381,12 +381,12 @@ theorem dotProduct_eq (A : Matrix (Config X) (Config X) ℂ) {f : L1 (Config X)}
 theorem hamiltonian_coupled (c : ι → ℂ) : (coupled Φ' c).hamiltonian =
     (coupled Φ c).hamiltonian.submatrix (includeConfig j) (includeConfig j) := by
   ext x y
-  simp only [Interaction.hamiltonian, coupled_term, hc.term, Matrix.sum_apply, Matrix.smul_apply,
+  simp only [LocalInteraction.hamiltonian, coupled_term, hc.term, Matrix.sum_apply, Matrix.smul_apply,
     Matrix.submatrix_apply]
 
 theorem raises_hamiltonian (c : ι → ℂ) (x y : Config X) (hxy : (coupled Φ c).hamiltonian x y ≠ 0)
     (e : E) : h e (x e) ≤ h e (y e) + 1 := by
-  rw [Interaction.hamiltonian, Matrix.sum_apply] at hxy
+  rw [LocalInteraction.hamiltonian, Matrix.sum_apply] at hxy
   obtain ⟨i, -, hi⟩ := Finset.exists_ne_zero_of_sum_ne_zero hxy
   exact hc.raises i x y (fun h0 ↦ hi (by rw [coupled_term, Matrix.smul_apply, h0, smul_zero])) e
 
@@ -403,7 +403,7 @@ theorem clusterIterate_mem_heightSpace (c : ι → ℂ) (n : ℕ) :
   | succ n ih =>
     intro x hx
     change clusterIterate o ε Φ (n + 1) c x = 0
-    rw [clusterIterate_succ, clusterStep, ← Interaction.hamiltonian]
+    rw [clusterIterate_succ, clusterStep, ← LocalInteraction.hamiltonian]
     have h1 := exp_neg_creation_mem_heightSpace (o := o)
       (fun x hx ↦ ih x (let ⟨e, he⟩ := hx; ⟨e, by omega⟩))
       (ofMatrix_mem_heightSpace (hc.raises_hamiltonian c)
@@ -436,7 +436,7 @@ theorem restrictL1_clusterIterate (c : ι → ℂ) {n : ℕ} (hn : n ≤ N) (y :
     have ih' : (fun y ↦ clusterIterate o ε Φ n c (includeConfig j y)) =
         clusterIterate o' ε' Φ' n c := funext fun y ↦ ih (by omega) y
     rw [clusterIterate_succ, clusterIterate_succ, clusterStep, clusterStep,
-      ← Interaction.hamiltonian, ← Interaction.hamiltonian, hc.energy_includeConfig]
+      ← LocalInteraction.hamiltonian, ← LocalInteraction.hamiltonian, hc.energy_includeConfig]
     congr 2
     set T := clusterIterate o ε Φ n c
     set f := NormedSpace.exp (creation (.trivial o) T) (ket o) with hf
@@ -581,7 +581,7 @@ private theorem dotProduct_dressedVector
   refine (h.isClusterSolution_dressing hc).expectation_eq_of_isHermitian
     (h.withCouplings hc.le) ?_ O
   have h1 : (coupled Φ fun _ ↦ (t : ℂ)).hamiltonian = (t : ℂ) • Φ.hamiltonian := by
-    simp only [Interaction.hamiltonian, coupled_term, Finset.smul_sum]
+    simp only [LocalInteraction.hamiltonian, coupled_term, Finset.smul_sum]
   rw [h1]
   refine (Matrix.isHermitian_diagonal_of_self_adjoint _
     (funext fun x ↦ Complex.conj_ofReal _)).add ?_
@@ -618,10 +618,10 @@ theorem isBigO_vacuumExpectation_sub (hc : IsHeightCutoff j h N o o' ε ε' Φ �
     have h1 := hc.hamiltonian_coupled fun _ ↦ 1
     have h2 : ∀ {X : E → Type _} [∀ e, Fintype (X e)] [∀ e, DecidableEq (X e)]
         (Ψ : Interaction X S), (coupled Ψ fun _ ↦ 1).hamiltonian = Ψ.hamiltonian := fun Ψ ↦ by
-      simp only [Interaction.hamiltonian, coupled_term, one_smul]
+      simp only [LocalInteraction.hamiltonian, coupled_term, one_smul]
     rw [h2] at h1
     have h3 : (coupled Φ fun _ ↦ 1).hamiltonian = Φ.hamiltonian := by
-      simp only [Interaction.hamiltonian, coupled_term, one_smul]
+      simp only [LocalInteraction.hamiltonian, coupled_term, one_smul]
     rw [h1, h3]
     exact hH.submatrix _
   have hab := isBigO_dressedVector_sub hw N

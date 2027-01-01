@@ -53,10 +53,10 @@ theorem secondQMatrix_singleton (M : Matrix n n ℂ) (i k : n) : secondQMatrix M
   have h2 := DFunLike.congr_fun (secondQ_mul_cdag M k) (1 : Fock n)
   rw [mul_apply_eq_comp, h1] at h2
   rw [secondQMatrix_apply, h2]
-  simp only [LinearMap.sum_apply, LinearMap.smul_apply, smul_mul_assoc, mul_apply_eq_comp,
-    secondQ_apply_one, h1, map_sum, map_smul, Module.Basis.repr_self, Finsupp.coe_finsetSum,
-    Finset.sum_apply, Finsupp.smul_apply, smul_eq_mul, Finsupp.single_apply,
-    Finset.singleton_inj, mul_ite, mul_one, mul_zero, Finset.sum_ite_eq', Finset.mem_univ, ite_true]
+  simp only [LinearMap.sum_apply, LinearMap.smul_apply, mul_apply_eq_comp,
+    secondQ_apply_one, h1, map_sum, map_smul, Module.Basis.repr_self, FunLike.coe_sum,
+    Finset.sum_apply, _root_.smul_apply, smul_eq_mul, Finsupp.single_apply,
+    Finset.singleton_inj, mul_ite, mul_one, mul_zero, Fintype.sum_ite_eq]
 
 theorem secondQMatrix_hole {M N : Matrix n n ℂ} (h : N * M = 1) (hM : M.det = 1) (j l : n) :
     secondQMatrix M (Finset.univ.erase j) (Finset.univ.erase l) = holeSign j * holeSign l * N l j := by
@@ -65,13 +65,13 @@ theorem secondQMatrix_hole {M N : Matrix n n ℂ} (h : N * M = 1) (hM : M.det = 
   have h2 := DFunLike.congr_fun (secondQ_mul_c h l) (basis n Finset.univ)
   rw [mul_apply_eq_comp, h1, map_smul] at h2
   have h3 := congrArg (fun x ↦ (basis n).repr x (Finset.univ.erase j)) h2
-  simp only [LinearMap.sum_apply, LinearMap.smul_apply, smul_mul_assoc, mul_apply_eq_comp,
+  simp only [LinearMap.sum_apply, LinearMap.smul_apply, mul_apply_eq_comp,
     secondQ_basis_univ, hM, one_smul, h1, map_sum, map_smul, Module.Basis.repr_self,
-    Finsupp.coe_finsetSum, Finset.sum_apply, Finsupp.smul_apply, smul_eq_mul,
+    FunLike.coe_sum, Finset.sum_apply, _root_.smul_apply, smul_eq_mul,
     Finsupp.single_apply] at h3
-  have h4 : ∀ a, Finset.univ.erase a = Finset.univ.erase j ↔ a = j := fun a ↦
-    Finset.erase_inj Finset.univ (Finset.mem_univ a)
-  simp only [h4, mul_ite, mul_one, mul_zero, Finset.sum_ite_eq', Finset.mem_univ, ite_true] at h3
+  have h4 : ∀ a, Finset.univ.erase j = Finset.univ.erase a ↔ j = a := fun _ ↦
+    Finset.erase_inj Finset.univ (Finset.mem_univ j)
+  simp only [h4, mul_ite, mul_one, mul_zero, Fintype.sum_ite_eq] at h3
   rw [secondQMatrix_apply]
   have h5 := holeSign_mul_self l
   linear_combination holeSign l * h3 - (basis n).repr (secondQ M (basis n (Finset.univ.erase l)))

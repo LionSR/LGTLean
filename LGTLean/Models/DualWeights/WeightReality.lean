@@ -62,7 +62,8 @@ theorem resolvedWeight_real (N : ℕ) (n nbar : Plaquette d L → ℕ) (r : Labe
     rw [hF.map_eq]
     exact (integrable_resolvedIntegrand n nbar r).aestronglyMeasurable
   apply Complex.conj_eq_iff_im.mp
-  rw [resolvedWeight, ← integral_conj]
+  change starRingEnd ℂ (∫ U, f U ∂linkMeasure N _) = ∫ U, f U ∂linkMeasure N _
+  rw [← integral_conj]
   refine Eq.trans ?_ ((integral_map hF.measurable.aemeasurable hi).symm.trans ?_)
   · exact integral_congr_ae (Filter.Eventually.of_forall (conjugate_resolvedIntegrand n nbar r))
   · rw [hF.map_eq]

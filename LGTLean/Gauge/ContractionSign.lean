@@ -200,8 +200,8 @@ theorem meetParity_congr [Fintype E] {p p' : E → ZMod 2} {v : V}
 theorem controlledValue_paritySign (a b : ZMod 2) :
     (⅟2 : ℂ) * (1 + paritySign a + paritySign b - paritySign a * paritySign b) =
       paritySign (a * b) := by
-  rcases Hypercube.zmod_two_eq_zero_or_one a with rfl | rfl <;> rcases
-    Hypercube.zmod_two_eq_zero_or_one b with rfl | rfl <;>
+  rcases ZMod.eq_zero_or_one a with rfl | rfl <;> rcases
+    ZMod.eq_zero_or_one b with rfl | rfl <;>
     norm_num
 
 /-- **The sign of a fermionic contraction** is the sign of the interlaced pairs of links times a

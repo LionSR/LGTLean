@@ -152,9 +152,9 @@ variable {κ : Type*} [Fintype κ] [DecidableEq κ] {T : κ → lieAlgebra (zpow
 `tr(T_a T_b) = δ_{ab} / 2`. -/
 theorem casimir_mul_leftAverage_chargeFamily (μ : Measure Circle) [IsProbabilityMeasure μ]
     [μ.IsMulLeftInvariant] (hT : IsColourBasis T) (m : ℤ) :
-    casimir T * leftAverage μ (continuous_chargeRep fun _ ↦ 1) (isotypicCoeff chargeFamily m) =
+    casimir T * leftAverage μ (continuous_chargeRep fun _ : Unit ↦ 1) (isotypicCoeff chargeFamily m) =
       ((m ^ 2 / 2 : ℝ) : ℂ) •
-        leftAverage μ (continuous_chargeRep fun _ ↦ 1) (isotypicCoeff chargeFamily m) := by
+        leftAverage μ (continuous_chargeRep fun _ : Unit ↦ 1) (isotypicCoeff chargeFamily m) := by
   have h0 : ∑ a, (T a).val () () ^ 2 = (1 / 2 : ℂ) := by
     have h := congrFun (congrFun (hT.sum_mul_self_of_top mem_lieAlgebra_zpowHom) ()) ()
     simpa [Matrix.sum_apply, Matrix.mul_apply, pow_two] using h

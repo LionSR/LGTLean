@@ -66,7 +66,7 @@ theorem evalConfig_productBasis (bM : ∀ v, Module.Basis (κM v) ℂ (MM v))
   congr 1
   simp only [Module.Basis.coord_apply, Module.Basis.repr_self, Finsupp.single_apply]
   rw [Finset.prod_ite_zero]
-  simp [funext_iff]
+  simp [funext_iff, eq_comm]
 
 variable (bM : ∀ v, Module.Basis (κM v) ℂ (MM v)) {κ : Type*} {b : Module.Basis κ ℂ (Space D)}
 

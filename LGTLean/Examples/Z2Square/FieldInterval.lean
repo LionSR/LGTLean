@@ -91,7 +91,7 @@ theorem twoFieldHamiltonian_flipLinks (κ b J h : ℝ) (φ : 𝓗) :
   refine linkFun_injective (funext fun g ↦ ?_)
   rw [linkFun_flipLinks, linkFun_twoFieldHamiltonian, linkFun_twoFieldHamiltonian, Pi.neg_apply,
     Pi.neg_apply]
-  congr 1
+  apply congrArg (fun z : ℂ ↦ -z)
   simp only [mulVec, dotProduct, Matrix.map_apply]
   rw [← Equiv.sum_comp (Equiv.neg 𝒞)]
   refine sum_congr rfl fun g' _ ↦ ?_

@@ -158,7 +158,7 @@ section Coordinate
 variable {D : Finset V}
   {x : Matrix (RegionConfig (fun v ↦ Fin (n v)) D) (RegionConfig (fun v ↦ Fin (n v)) D) ℂ}
   (hx : x.PosSemidef) (hxt : x.trace = 1) (hxG : G.IsInvariant D x) {a b : ℝ} (ha : 0 < a)
-  (hb : 0 < b) {outer : List (RegionFilter n)} (C : Matrix (∀ v, Fin (n v)) (∀ v, Fin (n v)) ℂ)
+  (hb : 0 < b) {outer : List (RegionFilter fun v ↦ Fin (n v))} (C : Matrix (∀ v, Fin (n v)) (∀ v, Fin (n v)) ℂ)
   (w : EuclideanSpace ℂ (∀ v, Fin (n v))) (σ₀ : (∀ v, Fin (n v)))
   (hmin : ∀ y : Matrix (RegionConfig (fun v ↦ Fin (n v)) D) (RegionConfig (fun v ↦ Fin (n v)) D) ℂ,
     y.PosSemidef → y.trace = 1 → G.IsInvariant D y →

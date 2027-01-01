@@ -115,14 +115,14 @@ theorem energy_nonneg (y : Config X) : 0 ≤ energy ε y :=
 /-- The energies of the sites are not negative. -/
 theorem re_basisInner_energyEnd_nonneg (x : M) : 0 ≤ (basisInner b x (energyEnd b ε x)).re := by
   have h1 : ∀ y, b.repr (energyEnd b ε x) y = (energy ε y : ℂ) * b.repr x y := fun y ↦ by
-    have h2 : Finsupp.lapply y ∘ₗ b.repr.toLinearMap ∘ₗ energyEnd b ε =
-        (energy ε y : ℂ) • Finsupp.lapply y ∘ₗ b.repr.toLinearMap := by
+    have h2 : FunLike.evalLinearMap ℂ (Config X →₀ ℂ) y ∘ₗ b.repr.toLinearMap ∘ₗ energyEnd b ε =
+        (energy ε y : ℂ) • FunLike.evalLinearMap ℂ (Config X →₀ ℂ) y ∘ₗ b.repr.toLinearMap := by
       refine b.ext fun z ↦ ?_
       simp only [LinearMap.comp_apply, LinearMap.smul_apply, energyEnd_basis]
       by_cases hzy : z = y
       · subst hzy
         simp
-      · simp [hzy]
+      · simp [Ne.symm hzy]
     exact LinearMap.congr_fun h2 x
   rw [basisInner_eq_sum b Finset.Subset.rfl, Complex.re_sum]
   refine Finset.sum_nonneg fun y _ ↦ ?_

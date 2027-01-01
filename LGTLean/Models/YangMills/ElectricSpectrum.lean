@@ -241,6 +241,8 @@ theorem closure_electric_circle
       (CircleIrreps.casimir_mul_leftAverage_chargeFamily CircleIrreps.haarCircle hT)
       (CircleIrreps.chargeRep_mem_unitaryGroup _) CircleIrreps.injective_zpowHom_one
 
+attribute [local instance high] Subtype.instMeasurableSpace
+
 /-- **The electric term of `SU(2)` Yang–Mills theory is `Σ_e a_e Σ_j j (j + 1) Π_j(e)`**, with the
 projections `Π_j(e)` onto the representations `D^j`, `j = J / 2`, of the links, for all real `a_e`.
 Source: arXiv:1710.11013, appendix `appe`, lines 552–564, where the operator is defined by the

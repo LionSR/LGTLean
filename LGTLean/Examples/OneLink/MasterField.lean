@@ -159,7 +159,7 @@ theorem integral_norm_sq_pos {v : Fin N → ℂ} (hv : v ≠ 0) :
     have h1 := congrArg (fun Q : Polynomial ℂ ↦ Q.coeff (j : ℕ)) hP
     simp only [P, Polynomial.finsetSum_coeff, Polynomial.coeff_monomial, Finsupp.single_apply,
       Polynomial.coeff_zero] at h1
-    rw [sum_eq_single j (fun b _ hb ↦ ite_eq_right fun h ↦ hb (Fin.ext h)) (by simp)] at h1
+    rw [sum_eq_single j (fun b _ hb ↦ ite_eq_right fun h ↦ hb (Fin.ext h.symm)) (by simp)] at h1
     simpa using h1
   exact hc.integral_pos_of_hasCompactSupport_nonneg_nonzero (HasCompactSupport.of_compactSpace _)
     (fun _ ↦ by positivity) (x := z) (by positivity)

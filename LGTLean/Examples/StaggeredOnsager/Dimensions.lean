@@ -88,11 +88,11 @@ lemma flavorRow_bijective (d : ℕ) : Function.Bijective (flavorRow d) := by
     have hR : R = 0 := eq_zero_of_row (fun i ↦ (hc' i).1.2) fun S ↦
       congrFun (congrArg Prod.fst h0) S
     have hP : P = 0 := eq_zero_of_row (fun i ↦ (hc' i).1.1) fun S ↦ by
-      rcases Hypercube.zmod_two_eq_zero_or_one (twist S S) with h | h
+      rcases ZMod.eq_zero_or_one (twist S S) with h | h
       · exact apply_eq_zero_of_antisymm (fun i ↦ (hc' i).1.1) h1 h
       · exact congrFun (congrArg (fun x ↦ x.2.1) h0) ⟨S, h⟩
     have hP' : P' = 0 := eq_zero_of_row (fun i ↦ (hc' i).2.2) fun S ↦ by
-      rcases Hypercube.zmod_two_eq_zero_or_one (twist S S) with h | h
+      rcases ZMod.eq_zero_or_one (twist S S) with h | h
       · exact apply_eq_zero_of_antisymm (fun i ↦ (hc' i).2.2) h4 h
       · exact congrFun (congrArg (fun x ↦ x.2.2) h0) ⟨S, h⟩
     have hR' : R' = 0 := by rw [← neg_eq_zero, ← h3, hR, transpose_zero]
@@ -149,7 +149,7 @@ lemma numberRow_bijective (d : ℕ) : Function.Bijective (numberRow d) := by
     obtain ⟨⟨h1, h2⟩, ⟨h3, h4⟩, hc⟩ := mem_numberFlavor.1 hX
     have h5 (S : Parity d) : P 0 S + R 0 S = 0 := congrFun h0 S
     have h6 (S : Parity d) : P 0 S = 0 ∧ R 0 S = 0 := by
-      rcases Hypercube.zmod_two_eq_zero_or_one (twist S S) with h | h
+      rcases ZMod.eq_zero_or_one (twist S S) with h | h
       · have := apply_eq_zero_of_antisymm (fun i ↦ (hc i).1) h3 h
         exact ⟨this, by simpa [this] using h5 S⟩
       · have := apply_eq_zero_of_symm (fun i ↦ (hc i).2) h4 h
@@ -160,7 +160,7 @@ lemma numberRow_bijective (d : ℕ) : Function.Bijective (numberRow d) := by
   · rw [← LinearMap.range_eq_top, eq_top_iff, ← (Pi.basisFun ℝ (Parity d)).span_eq,
       Submodule.span_le]
     rintro _ ⟨S, rfl⟩
-    rcases Hypercube.zmod_two_eq_zero_or_one (twist S S) with h | h
+    rcases ZMod.eq_zero_or_one (twist S S) with h | h
     · refine ⟨⟨fromBlocks 0 (taste ℝ S) (-taste ℝ S) 0, mem_numberFlavor.2 ⟨⟨rfl, rfl⟩,
         ⟨by simp, by rw [transpose_taste, h, sgn_zero, one_smul]⟩,
         fun i ↦ ⟨Commute.zero_left _, taste_commute_velocity _ _⟩⟩⟩, ?_⟩

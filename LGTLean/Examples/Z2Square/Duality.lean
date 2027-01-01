@@ -170,11 +170,11 @@ omit [DecidableEq V] [DecidableEq P] in
 coefficient of `x` on the fluxes of `g`. -/
 theorem configBasis_repr_dualityMap (x : DualSpace P) (q : (V → Unit) × (E → ℤˣ)) :
     (configBasis V E).repr (dualityMap Λ plaq x) q = (dualBasis P).repr x (fluxMap Λ plaq q.2) := by
-  have h : Finsupp.lapply q ∘ₗ (configBasis V E).repr.toLinearMap ∘ₗ dualityMap Λ plaq =
-      Finsupp.lapply (fluxMap Λ plaq q.2) ∘ₗ (dualBasis P).repr.toLinearMap :=
+  have h : FunLike.evalLinearMap ℂ (_ →₀ ℂ) q ∘ₗ (configBasis V E).repr.toLinearMap ∘ₗ dualityMap Λ plaq =
+      FunLike.evalLinearMap ℂ (_ →₀ ℂ) (fluxMap Λ plaq q.2) ∘ₗ (dualBasis P).repr.toLinearMap :=
     (dualBasis P).ext fun μ ↦ by
       simp only [LinearMap.coe_comp, Function.comp_apply, LinearEquiv.coe_toLinearMap, dualityMap,
-        Module.Basis.constr_basis, map_sum, Finsupp.lapply_apply, Module.Basis.repr_self]
+        Module.Basis.constr_basis, map_sum, FunLike.evalLinearMap_apply, Module.Basis.repr_self]
       have hr : ∀ g, (configBasis V E).repr (tensorBasis ℂ (fun _ ↦ ()) g) q =
           if q.2 = g then 1 else 0 := fun g ↦ by
         rw [← tensorBasisBasis_apply (𝕜 := ℂ) (XM := fun _ : V ↦ Unit) (XL := fun _ : E ↦ ℤˣ)
@@ -182,7 +182,7 @@ theorem configBasis_repr_dualityMap (x : DualSpace P) (q : (V → Unit) × (E �
         simp [Prod.ext_iff, eq_comm]
       rw [Finset.sum_congr rfl fun g _ ↦ hr g, Finset.sum_ite_eq, Finsupp.single_apply]
       simp [eq_comm]
-  simpa using congrArg (· x) h
+  exact congrArg (· x) h
 
 /-- The dual field `τ_p`: the sign of the dual spin at the plaquette `p`. -/
 def dualZ (p : P) : Module.End ℂ (DualSpace P) :=
@@ -338,7 +338,7 @@ theorem range_dualityMap (hsurj : Function.Surjective (fluxMap Λ plaq))
     (configBasis V E).ext_elem fun q ↦ ?_⟩
   rw [configBasis_repr_dualityMap, Module.Basis.equivFun_symm_apply, map_sum]
   simp only [map_smul, Finset.sum_apply', Module.Basis.repr_self, Finsupp.smul_apply,
-    Finsupp.single_apply, smul_eq_mul, mul_ite, mul_one, mul_zero, Finset.sum_ite_eq',
+    Finsupp.single_apply, smul_eq_mul, mul_ite, mul_one, mul_zero, Finset.sum_ite_eq,
     Finset.mem_univ, ite_true]
   obtain ⟨k, hk⟩ := hexact (s (fluxMap Λ plaq q.2) * q.2⁻¹) (by
     rw [fluxMap_mul, Function.surjInv_eq hsurj, ← fluxMap_mul, mul_inv_cancel]

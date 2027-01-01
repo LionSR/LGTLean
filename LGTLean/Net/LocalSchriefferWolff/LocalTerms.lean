@@ -336,8 +336,6 @@ theorem resonantPart_apply (K : Matrix C C ℂ) (x y : C) :
 theorem isSelfAdjoint_intDiagonal : IsSelfAdjoint (intDiagonal f) := by
   rw [IsSelfAdjoint, star_eq_conjTranspose, intDiagonal, diagonal_conjTranspose]
   congr 1
-  funext x
-  simp
 
 variable [Fintype C]
 

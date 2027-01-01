@@ -109,7 +109,6 @@ theorem ketL2_pattern_mem_physicalSubspace
           b.tensorProduct (FermionFock.basis n) (pattern o c s) := by
         rcases s with e | v <;> rw [Module.Basis.tensorProduct_apply] <;> rfl
       rw [h3, Module.Basis.repr_self, Finsupp.single_apply]
-      exact if_congr eq_comm rfl rfl
     simp only [h2]
     split_ifs with hx
     · exact Finset.prod_eq_one fun s _ ↦ ite_eq_left (congrFun hx s)

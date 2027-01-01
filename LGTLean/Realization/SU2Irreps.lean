@@ -95,7 +95,7 @@ theorem isHomogeneous_mono (k : ℕ) (i : Fin (k + 1)) : (mono k i).IsHomogeneou
 
 theorem coeff_mono (k l : ℕ) (i : Fin (k + 1)) (i' : Fin (l + 1)) :
     (mono k i).coeff (expo l i') = if expo k i = expo l i' then 1 else 0 := by
-  simp [mono, coeff_monomial]
+  simp [mono, coeff_monomial, eq_comm]
 
 /-- **A homogeneous polynomial in the monomial basis.** -/
 theorem eq_sum_mono {k : ℕ} {p : Poly} (hp : p.IsHomogeneous k) :
@@ -109,7 +109,7 @@ theorem eq_sum_mono {k : ℕ} {p : Poly} (hp : p.IsHomogeneous k) :
     · intro i _ hi
       refine ite_eq_right_iff.mpr fun h ↦ absurd ?_ hi
       rw [← expo_of_degree ht] at h
-      exact expo_injective k h
+      exact expo_injective k h.symm
     · simp
   · rw [hp.coeff_eq_zero ht]
     refine (Finset.sum_eq_zero fun i _ ↦ ite_eq_right_iff.mpr fun h ↦ ?_).symm

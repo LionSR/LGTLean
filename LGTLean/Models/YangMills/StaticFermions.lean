@@ -309,33 +309,39 @@ section Parity
 
 variable (hv : v₁ ≠ v₂)
 
+omit [Fintype V] in
+include hv in
+private theorem staticRep_map (g : specialUnitaryGroup (Fin 2) ℂ) :
+    (PiTensorProduct.map fun v ↦
+      siteMap (FermionFock.secondQ (g : Mat2)) (staticRep s₁ s₂ v g)) =
+      siteEnd (M := SiteSpace W) v₁ (siteMap 1 (s₁ g)) *
+        siteEnd (M := SiteSpace W) v₂ (siteMap 1 (s₂ g)) *
+          PiTensorProduct.map fun v ↦ siteMap (FermionFock.secondQ (g : Mat2))
+            (1 : Module.End ℂ (W v)) := by
+  rw [siteEnd_apply, siteEnd_apply, ← PiTensorProduct.map_mul, ← PiTensorProduct.map_mul]
+  refine congrArg _ (funext fun v ↦ ?_)
+  have h : ∀ (v) (A : Module.End ℂ (FermionFock.Fock (Fin 2))) (B : Module.End ℂ (W v)),
+      (siteMap A B : Module.End ℂ (SiteSpace W v)) = siteMap 1 B * siteMap A 1 := fun v A B ↦ by
+    rw [siteMap_mul_siteMap, one_mul, mul_one]
+  by_cases h₂ : v = v₂
+  · subst h₂
+    rw [Pi.mulSingle_eq_of_ne hv.symm, Pi.mulSingle_eq_same, one_mul, staticRep_right, h]
+    rfl
+  · by_cases h₁ : v = v₁
+    · subst h₁
+      rw [Pi.mulSingle_eq_same, Pi.mulSingle_eq_of_ne hv, mul_one, staticRep_left _ _ hv, h]
+      rfl
+    · rw [Pi.mulSingle_eq_of_ne h₁, Pi.mulSingle_eq_of_ne h₂, one_mul, one_mul, staticRep,
+        Function.update_of_ne h₂, Function.update_of_ne h₁]
+      rfl
+
 theorem rest_staticSpins (g : specialUnitaryGroup (Fin 2) ℂ) :
     (staticSpins s₁ s₂ hv).rest g = PiTensorProduct.map fun v ↦
       siteMap (FermionFock.secondQ (g : Mat2)) (1 : Module.End ℂ (W v)) := by
   have key : (staticSpins s₁ s₂ hv).U g = (staticSpins s₁ s₂ hv).σ₁ g *
       (staticSpins s₁ s₂ hv).σ₂ g * PiTensorProduct.map fun v ↦
         siteMap (FermionFock.secondQ (g : Mat2)) (1 : Module.End ℂ (W v)) := by
-    refine (constantGauge_static s₁ s₂ g).trans ?_
-    refine PiTensorProduct.ext (MultilinearMap.ext fun m ↦ ?_)
-    change PiTensorProduct.map _ (PiTensorProduct.tprod ℂ m) =
-      siteEnd v₁ (siteMap 1 (s₁ g)) (siteEnd v₂ (siteMap 1 (s₂ g))
-        (PiTensorProduct.map _ (PiTensorProduct.tprod ℂ m)))
-    rw [PiTensorProduct.map_tprod, PiTensorProduct.map_tprod, siteEnd_tprod, siteEnd_tprod]
-    refine congrArg _ (funext fun v ↦ ?_)
-    have h : ∀ (v) (A : Module.End ℂ (FermionFock.Fock (Fin 2))) (B : Module.End ℂ (W v)),
-        (siteMap A B : Module.End ℂ (SiteSpace W v)) = siteMap 1 B * siteMap A 1 := fun v A B ↦ by
-      rw [siteMap_mul_siteMap, one_mul, mul_one]
-    by_cases h₂ : v = v₂
-    · subst h₂
-      rw [Function.update_of_ne hv.symm, Function.update_self, staticRep_right, h]
-      rfl
-    · by_cases h₁ : v = v₁
-      · subst h₁
-        rw [Function.update_self, Function.update_of_ne hv, staticRep_left _ _ hv, h]
-        rfl
-      · rw [Function.update_of_ne h₁, Function.update_of_ne h₂, staticRep,
-          Function.update_of_ne h₂, Function.update_of_ne h₁]
-        rfl
+    exact (constantGauge_static s₁ s₂ g).trans (staticRep_map s₁ s₂ hv g)
   have h1 : ((g⁻¹ : specialUnitaryGroup (Fin 2) ℂ) : Mat2) * g = 1 :=
     congrArg Subtype.val (inv_mul_cancel g)
   rw [TwoSpins.rest, key, ← mul_assoc, ((staticSpins s₁ s₂ hv).commute_σ _ _).symm.mul_mul_mul_comm,

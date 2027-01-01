@@ -311,7 +311,7 @@ private theorem repr_sum_commutantFamily (z : Fin (Fintype.card n + 1) ⊕ Fin 2
   rw [LinearMap.sum_apply, map_sum, Finsupp.finsetSum_apply, Fintype.sum_sum_type, Fin.sum_univ_two]
   congr 1
   · rw [Finset.sum_eq_single ⟨S.card, Nat.lt_succ_of_le S.card_le_univ⟩]
-    · simp [commutantFamily_inl_basis, Finsupp.single_apply]
+    · simp [commutantFamily_inl_basis, Finsupp.single_apply, eq_comm]
     · intro k _ hk
       have h : S.card ≠ k := fun h ↦ hk (Fin.ext h.symm)
       simp [commutantFamily_inl_basis, h]

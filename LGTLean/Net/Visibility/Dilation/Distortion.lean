@@ -3,6 +3,7 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
+import QICLean.Analysis.Norm.MatrixToEuclidean
 import LGTLean.Net.SpectralFlow.Decoder
 import QICLean.Analysis.FunctionalCalculus.ModularExpectation
 
@@ -30,7 +31,7 @@ theorem test_sum (hO : ‖O‖ ≤ 1) (x y : I → EuclideanSpace ℂ Z) :
       Real.sqrt (∑ i, ‖x i‖ ^ 2) * Real.sqrt (∑ i, ‖y i‖ ^ 2) := by
   refine (norm_sum_le _ _).trans (le_trans ?_ (Real.sum_mul_le_sqrt_mul_sqrt _ _ _))
   refine sum_le_sum fun i _ ↦ (norm_inner_le_norm _ _).trans ?_
-  exact mul_le_mul_of_nonneg_left ((Entropy.norm_toEuclideanLin_le O (y i)).trans
+  exact mul_le_mul_of_nonneg_left ((Matrix.norm_toEuclideanLin_apply_le O (y i)).trans
     ((mul_le_mul_of_nonneg_right hO (norm_nonneg _)).trans_eq (one_mul _))) (norm_nonneg _)
 
 theorem distortion (hO : ‖O‖ ≤ 1) (hx : ∑ i, ‖x i‖ ^ 2 = 1)

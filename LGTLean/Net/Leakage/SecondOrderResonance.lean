@@ -200,8 +200,6 @@ omit [Fintype ι] in
 theorem isHermitian_diagonalReal (n : ι → ℝ) : (diagonalReal n).IsHermitian := by
   rw [Matrix.IsHermitian, diagonalReal, diagonal_conjTranspose]
   congr 1
-  funext a
-  simp
 
 /-- `[N, 𝒮(M)] = 𝒟(M) - M`. -/
 theorem diagonalReal_mul_levelPrimitive (n : ι → ℝ) (M : Matrix ι ι ℂ) :

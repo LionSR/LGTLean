@@ -687,6 +687,8 @@ theorem electricFiniteFlux_wilsonLoop_vacuum (hf : f J₀ = 0)
   exact Finset.sum_congr rfl fun i _ ↦
     electricFiniteFlux_wilsonLine_vacuum C Λ matter hf hU hU' hK φ p hp i i
 
+set_option maxHeartbeats 480000 in
+-- The proof expands the gauge action on the tensor product of link and matter vacua.
 omit [DecidableEq V] [DecidableEq E] in
 /-- **The state without flux is gauge invariant on every lattice** when the matter state of every
 vertex is. -/

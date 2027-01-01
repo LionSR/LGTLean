@@ -116,7 +116,7 @@ theorem repr_configProj [Finite V] (r : E → ι) (Ψ : (⨂[ℂ] v, MM v) ⊗[�
       split_ifs <;> simp
     · have h0 : B.coord (m, y) (B (m', y')) = 0 := by
         rw [Module.Basis.coord_apply, Module.Basis.repr_self, Finsupp.single_apply,
-          ite_eq_right h']
+          ite_eq_right (Ne.symm h')]
       split_ifs <;> simp [h0]
   have h' := LinearMap.congr_fun h Ψ
   split_ifs at h' ⊢ <;> exact h'

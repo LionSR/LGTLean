@@ -38,8 +38,8 @@ private theorem live_complement {a c : 𝕊} (hc : live P c ⊆ live P a) :
     · simp [hx,hz]
     have hn := (mem_live.mp (hc (mem_live.mpr ⟨hx,hz⟩))).2
     have he : a x + c x = 0 := by
-      rw [(Hypercube.zmod_two_eq_zero_or_one _).resolve_left
-        hn,(Hypercube.zmod_two_eq_zero_or_one _).resolve_left hz]
+      rw [(ZMod.eq_zero_or_one _).resolve_left
+        hn,(ZMod.eq_zero_or_one _).resolve_left hz]
       decide
     simp [hx,hz,he]
   simp [hx]
