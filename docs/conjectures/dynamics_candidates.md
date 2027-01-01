@@ -493,7 +493,8 @@ by keyword, nor by two web searches. The searches do not exclude it.
 **Open:**
 
 - that `W` contains exactly one triplet on every such lattice other than `4 × 4`;
-- that the rank of the coverings on `(L_x, 4)` is `3 + 2^{L_x/2 + 1}` for `L_x > 4` (line 522).
+- that the rank of the coverings on `(L_x, 4)` is `3 + 2^{L_x/2 + 1}` for `L_x > 4` (line 522); see "Rank of the short singlet
+  scars" at the end of this file.
 
 **Numerics.** The dimensions of the spaces of scars with `O_kin = 0, 2, 4` are:
 
@@ -1077,3 +1078,27 @@ The local limit theorem gives `√(24/(11π)) = 0.8334` for the first line. The 
 | `tr (H^[1])² ≤ 4√2 w² √N · tr 1` | `trace_resonantHopping_sq_le` |
 
 **No second candidate** was found in this search. The other sources had no precise claim within reach, for example towers of states and revival periods read from numerical values.
+
+## Rank of the short singlet scars (arXiv:2311.06773v1, lines 511–532), candidate
+
+Found again on 2027-01-01 in a search for counts of zero modes and exact scars; it was already listed above as open. Nothing here is in Lean.
+Line numbers refer to `main.tex`.
+
+**Claim.** A short singlet scar of one sublattice is a covering of the active plaquettes by parallel dimers in strips of width two, vertical or horizontal. There are
+`2^{L_x/2+1} + 2^{L_y/2+1} - 4` of them. For `L_y = 4`: "For a `(4,4)` lattice, 10 out of 12 such dimer coverings are linearly independent scars while the number appears to be
+`3 + 2^{L_x/2+1}` for `L_x > 4`" (lines 519–522, from `L_x = 6, 8, 10`). For general lattices the source gives `𝒪(2^{L_x/2+1} + 2^{L_y/2+1} - 4)` as a lower bound (lines 523–525).
+
+**Proposal**, for all even `L_x, L_y ≥ 4`: the rank is `2^{L_x/2+1} + 2^{L_y/2+1} - 4`, minus one if `L_y = 4` and minus one if `L_x = 4`. This contains both numbers of the source.
+
+- *Numerics*, `scripts/numerics/singlet_scar_rank.py`, rank of the matrix of overlaps modulo a prime. It is equal to the formula for `4×4` (10), `6×4` (19), `8×4` (35), `10×4` (67), `12×4` (131), `6×6` (28), `8×6` (44), `10×6` (76),
+  `8×8` (60), `10×8` (92). The source has the cases up to `10×4` and `6×6`. Modulo a prime the rank can only be too small.
+- *The relation for `L_y = 4`, proved on paper.* The four plaquettes of a vertical strip form a ring `1, 2, 3, 4`, with `1, 3` in one column and `2, 4` in the other. By the relation between singlets on four spins, the difference of its two
+  coverings is, up to a sign, the product of the singlets `(1,3)` and `(2,4)`, which lie in the columns. The product over all strips is a product of one singlet in each column, and this does not depend on how the columns are joined to strips. So
+  the two divisions into vertical strips give the same vector up to a sign: one relation. For `L_x = 4` the rows give another one.
+- *Independence for `L_x, L_y ≥ 6`, not complete.* A covering has a nonzero amplitude exactly on the configurations with opposite spins on every dimer. For `6×6` and `8×6` each covering has a configuration on which all
+  other coverings vanish (enumeration). For coverings in vertical strips the configurations that exclude the other vertical coverings are constructed on paper for `L_y ≥ 6`; the exclusion of the horizontal ones in general is not written down.
+- *Independence up to the one relation for `L_y = 4`, `L_x ≥ 6`, numerical.* For `6×4` and `8×4`, after removing one vertical covering (the cases tried), the others can be ordered such that each has a configuration on which all later ones vanish.
+  No general argument yet.
+
+**Earlier work.** The lower bound `2^{L_x/2}` is in Lean (`linearIndependent_stripState`). No later paper with the rank was found: one web search, one arXiv query, and the sources of arXiv:2202.03451 and arXiv:2603.03062.
+The four-spin relation is standard.
