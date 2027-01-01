@@ -1036,6 +1036,7 @@ import LGTLean.Examples.XYChain
 import LGTLean.Examples.Z2GaugeHiggs
 import LGTLean.Examples.Z2Square
 import LGTLean.Examples.Z2Square.AbelianComparison
+import LGTLean.Examples.Z2Square.AuxiliaryFidelity
 import LGTLean.Examples.Z2Square.BoxDecay
 import LGTLean.Examples.Z2Square.CellCorrelation
 import LGTLean.Examples.Z2Square.ChargeEnergy
@@ -3791,6 +3792,7 @@ import LGTLean.Net.SpectralFlow.BlockScale
 import LGTLean.Net.SpectralFlow.Causality
 import LGTLean.Net.SpectralFlow.Circuit
 import LGTLean.Net.SpectralFlow.CoherentFlow
+import LGTLean.Net.SpectralFlow.CommutingCircuits
 import LGTLean.Net.SpectralFlow.Cones
 import LGTLean.Net.SpectralFlow.Coordinates
 import LGTLean.Net.SpectralFlow.Correctability
