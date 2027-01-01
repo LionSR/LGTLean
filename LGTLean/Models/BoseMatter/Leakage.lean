@@ -53,6 +53,13 @@ namespace BoseMatter
 
 open AbelianFlux PureFlux
 
+/-- The change of the sum of two functions, the second one with a factor `η ≥ 0`. -/
+theorem abs_add_mul_sub_le {η x x' y y' : ℝ} (hη : 0 ≤ η) :
+    |x' + η * y' - (x + η * y)| ≤ |x' - x| + η * |y' - y| := by
+  have h1 := abs_add_le (x' - x) (η * (y' - y))
+  rw [abs_mul, abs_of_nonneg hη] at h1
+  exact (le_of_eq (congrArg _ (by ring))).trans h1
+
 /-! ### Weighted occupations -/
 
 section Weighted
@@ -497,17 +504,9 @@ theorem truncation [Nonempty V] {k : V → V → ℝ}
       refine le_trans ?_ ((add_le_add h1 h2).trans ?_)
       · rw [Finset.mul_sum, ← Finset.sum_add_distrib]
         refine Finset.sum_le_sum fun j _ ↦ ?_
-        have h7 : ∀ q' : Config Unit F V E, |Fn (.inr e) q' - Fn (.inr e) q| ≤
-            |weightedOcc (k (Λ.src e)) q'.1 - weightedOcc (k (Λ.src e)) q.1| +
-              η * |h (q'.2 e) - h (q.2 e)| := fun q' ↦ by
-          have h8 := abs_add_le (weightedOcc (k (Λ.src e)) q'.1 - weightedOcc (k (Λ.src e)) q.1)
-            (η * (h (q'.2 e) - h (q.2 e)))
-          rw [abs_mul, abs_of_nonneg hη] at h8
-          refine le_trans (le_of_eq (congrArg _ ?_)) h8
-          simp only [Fn, Sum.elim_inr]
-          ring
-        refine (add_le_add (mul_le_mul_of_nonneg_left (h7 _) (norm_nonneg _))
-          (mul_le_mul_of_nonneg_left (h7 _) (norm_nonneg _))).trans_eq ?_
+        simp only [Fn, Sum.elim_inr]
+        refine (add_le_add (mul_le_mul_of_nonneg_left (abs_add_mul_sub_le hη) (norm_nonneg _))
+          (mul_le_mul_of_nonneg_left (abs_add_mul_sub_le hη) (norm_nonneg _))).trans_eq ?_
         ring
       · simp only [Fn, Sum.elim_inr]
         linarith

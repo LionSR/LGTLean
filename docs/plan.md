@@ -2230,8 +2230,11 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   energies: the cutoffs grow like `|τ|^D` for the bosons and `|τ|^{D+1}` for the fluxes on a
   `D`-dimensional lattice, and like the logarithm of the volume
   (`Models/BoseMatter/Leakage.lean`); no lower bound that shows that the power `D` is needed
-- [ ] the same for a charged scalar field at every vertex, and couplings linear in the fields
-  (`r = 1/2`)
+- [x] the same for a charged scalar field at every vertex, where pairs are created, with the mass term
+  and for all electric and on-site energies: the leakage at one vertex without the volume, and
+  cutoffs that grow exponentially with the time and like the logarithm of the volume
+  (`Models/ChargedScalar/Leakage.lean`)
+- [ ] a model with couplings linear in the fields (`r = 1/2`)
 - [ ] a truncation error for local observables that does not depend on the volume when pairs are
   created; this needs a bound on the propagation
 - [x] the cutoff links of `Realization/CutoffFlux.lean` as an instance of the truncated link

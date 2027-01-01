@@ -60,6 +60,7 @@ variable {G : Type*} [Group G] {F : Type*} [AddCommGroup F]
 theorem sum_eq_level (n : Bool → ℕ) : ∑ i, (n i : ℝ) = Boson.level n := by
   rw [Fintype.sum_bool, Boson.level]
 
+omit [Fintype E] in
 /-- A monomial of a link changes the weighted occupation by `± k_x ± k_y`. -/
 theorem weightedOcc_hopCfg (k : V → ℝ) {e : E} (he : Λ.src e ≠ Λ.dst e) {j : Bool × Bool × Bool}
     {q : Config Bool F V E} (h : hopAmp Λ e j q ≠ 0) :
@@ -90,6 +91,7 @@ theorem weightedOcc_annihilate (k : V → ℝ) (v : V) {n : V → Bool → ℕ} 
 
 /-! ### The coefficients -/
 
+omit [Fintype V] [Fintype E] in
 /-- The coefficient of a monomial of a link that begins or ends with at most `N` particles and `N`
 antiparticles at every vertex. -/
 theorem norm_hopAmp_le_of_le {e : E} (he : Λ.src e ≠ Λ.dst e) {j : Bool × Bool × Bool}
@@ -139,6 +141,7 @@ theorem norm_pairAmp_le (m n : ℕ) : ‖Boson.sq m * Boson.sq n‖ ≤ ((m : �
 theorem norm_orient (z : ℂ) (d : Bool) : ‖orient z d‖ = ‖z‖ := by
   cases d <;> simp [orient]
 
+omit [Fintype V] [Fintype E] [Fintype P] in
 /-- The coefficients of the terms that begin or end with at most `N` particles and `N` antiparticles
 at every vertex. -/
 theorem norm_flowAmp_le_of_le {β : P → ℂ} {r : V → ℝ} {t : E → ℂ} (hloop : ∀ e, Λ.src e ≠ Λ.dst e)
@@ -171,9 +174,10 @@ section Rate
 
 variable {β : P → ℂ} {r : V → ℝ} {t : E → ℂ} {a T M R S : ℝ} {k : V → ℝ} {h : F → ℝ}
 
+omit [Fintype E] [Fintype P] in
 /-- The eight monomials of one link change the weighted occupation at most at the rate
 `2 (1 + a) |t_e| (k_x (n_x + 1) + k_y (n_y + 1))`. -/
-private theorem hop_rate_le (hk : IsLinkGradualWeight Λ.src Λ.dst a k)
+private theorem hop_rate_le (hk : IsLinkGradualWeight Λ.src Λ.dst a k) (ha : 0 ≤ a)
     (hloop : ∀ e, Λ.src e ≠ Λ.dst e) (e : E) (q : Config Bool F V E) :
     ∑ j : Bool × Bool, (‖flowAmp Λ β r t (.inl (e, j)) q‖ *
         |weightedOcc k (flowCfg u Λ plaq (.inl (e, j)) q).1 - weightedOcc k q.1| +
@@ -208,6 +212,8 @@ private theorem hop_rate_le (hk : IsLinkGradualWeight Λ.src Λ.dst a k)
           2 * (1 + a) * k (Λ.dst e) := by
       have h3 := hk.src_le e
       have h4 := hk.dst_le e
+      have h6 := mul_nonneg ha hx
+      have h7 := mul_nonneg ha hy
       rcases le_total (k (Λ.src e)) (k (Λ.dst e)) with h5 | h5
       · rw [abs_of_nonpos (by linarith)]
         constructor <;> linarith
@@ -246,6 +252,7 @@ private theorem hop_rate_le (hk : IsLinkGradualWeight Λ.src Λ.dst a k)
         ring
     _ ≤ _ := (mul_le_mul_of_nonneg_left h1 (norm_nonneg _)).trans_eq (by ring)
 
+omit [Fintype E] [Fintype P] in
 /-- The creation and annihilation of pairs at one vertex change the weighted occupation at most at
 the rate `2 |r_v| k_v (n_v + 1)`. -/
 private theorem pair_rate_le (hk : ∀ v, 0 ≤ k v) (v : V) (q : Config Bool F V E) :
@@ -303,7 +310,7 @@ theorem weightedOcc_rate_le (hk : IsLinkGradualWeight Λ.src Λ.dst a k) (ha : 0
       ‖flowAmpAdj Λ β r t (.inl (e, j)) q‖ *
         |weightedOcc k (flowCfgAdj u Λ plaq (.inl (e, j)) q).1 - weightedOcc k q.1|) ≤
       2 * (1 + a) * (T * ∑ v, g v) := by
-    refine (Finset.sum_le_sum fun e _ ↦ hop_rate_le u Λ plaq hk hloop e q).trans ?_
+    refine (Finset.sum_le_sum fun e _ ↦ hop_rate_le u Λ plaq hk ha hloop e q).trans ?_
     rw [← Finset.mul_sum]
     exact mul_le_mul_of_nonneg_left (sum_mul_ends_le hloop hT hg0) (by positivity)
   have h3 : ∑ v, (‖flowAmp Λ β r t (.inr (.inl v)) q‖ *
@@ -325,6 +332,7 @@ theorem weightedOcc_rate_le (hk : IsLinkGradualWeight Λ.src Λ.dst a k) (ha : 0
   refine (add_le_add h2 h3).trans ((le_of_eq (by ring)).trans
     (mul_le_mul_of_nonneg_left h1 (by positivity : 0 ≤ 2 * (1 + a) * T + 2 * R)))
 
+omit [Fintype E] [Fintype P] in
 /-- A term changes the weighted occupation at most by two. -/
 theorem abs_weightedOcc_flowCfg_sub_le (hk : ∀ v, 0 ≤ k v) (hk1 : ∀ v, k v ≤ 1)
     (hloop : ∀ e, Λ.src e ≠ Λ.dst e) {j : (E × Bool × Bool) ⊕ (V ⊕ P)} {q : Config Bool F V E}
@@ -342,6 +350,21 @@ theorem abs_weightedOcc_flowCfg_sub_le (hk : ∀ v, 0 ≤ k v) (hk1 : ∀ v, k v
     rw [weightedOcc_create, abs_of_nonneg (mul_nonneg two_pos.le (hk v))]
     linarith [hk1 v]
   · simp [flowCfg]
+
+omit [DecidableEq V] [DecidableEq E] [AddCommGroup F] [Fintype E] in
+/-- The occupations at the ends of a link, for weights with the value `1` at its beginning. -/
+theorem linkOcc_le_weightedOcc (hk : IsLinkGradualWeight Λ.src Λ.dst a k) (ha : 0 ≤ a) {e : E}
+    (he : Λ.src e ≠ Λ.dst e) (hk1 : k (Λ.src e) = 1) (q : Config Bool F V E) :
+    linkOcc Λ e q ≤ (1 + a) * weightedOcc k q.1 := by
+  have h4 := add_le_weightedOcc hk.nonneg q.1 he
+  have h5 := hk.src_le e
+  rw [sum_eq_level, sum_eq_level, hk1, one_mul] at h4
+  rw [hk1] at h5
+  have h6 := mul_le_mul_of_nonneg_right h5 (Boson.level_nonneg (q.1 (Λ.dst e)))
+  have h7 := mul_le_mul_of_nonneg_left h4 (by linarith : 0 ≤ 1 + a)
+  have h8 : 0 ≤ a * Boson.level (q.1 (Λ.src e)) := mul_nonneg ha (Boson.level_nonneg _)
+  rw [linkOcc]
+  linarith
 
 /-- **The rate of a function of the flux** on the link `e` is
 `|t_e| (2 (n_x + n_y) + 4) + ∑_p 2 |β_p| |flow_p(e)|`. -/
@@ -423,7 +446,7 @@ theorem leakage_vertex {a T R S : ℝ} {k : V → ℝ} (hk : IsLinkGradualWeight
     fun q ↦ by
       have h2 := weightedOcc_rate_le u Λ plaq (β := β) hk ha hloop hT hT0.le hR hR0 hS q
       simp only [← sub_div, abs_div, abs_two, mul_div_assoc', ← add_div, ← Finset.sum_div]
-      rw [div_add_div_same, div_le_div_iff_of_pos_right two_pos]
+      rw [div_le_div_iff_of_pos_right two_pos]
       linarith
   rw [← hermitianHamiltonian_eq_flowOp] at h1
   have h2 := mul_div_cancel_left₀ (S / 2) hγ.ne'
@@ -551,7 +574,7 @@ theorem truncation [Nonempty V] {k : V → V → ℝ}
   · -- every term changes the functions at most by one
     rintro (v | e) j q hj
     · simp only [Fn, Sum.elim_inl]
-      rw [← sub_div, abs_div, abs_of_pos three_pos, div_le_one three_pos]
+      rw [← sub_div, abs_div, abs_of_pos (three_pos (α := ℝ)), div_le_one three_pos]
       exact (abs_weightedOcc_flowCfg_sub_le u Λ plaq (hk v).nonneg (hk v).le_one hloop hj).trans
         (by norm_num)
     · have h1 : (weightedOcc (k (Λ.src e)) (flowCfg u Λ plaq j q).1 +
@@ -560,7 +583,7 @@ theorem truncation [Nonempty V] {k : V → V → ℝ}
           (weightedOcc (k (Λ.src e)) (flowCfg u Λ plaq j q).1 - weightedOcc (k (Λ.src e)) q.1) +
             η * (h ((flowCfg u Λ plaq j q).2 e) - h (q.2 e)) := by ring
       simp only [Fn, Sum.elim_inr]
-      rw [← sub_div, abs_div, abs_of_pos three_pos, div_le_one three_pos, h1]
+      rw [← sub_div, abs_div, abs_of_pos (three_pos (α := ℝ)), div_le_one three_pos, h1]
       have h2 := abs_weightedOcc_flowCfg_sub_le u Λ plaq (hk (Λ.src e)).nonneg
         (hk (Λ.src e)).le_one hloop hj
       rcases j with ⟨e', j⟩ | v | p'
@@ -593,37 +616,21 @@ theorem truncation [Nonempty V] {k : V → V → ℝ}
         (hS (Λ.src e)) q
       have h2 := mul_le_mul_of_nonneg_left (flux_rate_le u Λ plaq (r := r) (t := t) hh1 hM e q) hη
       -- the occupations at the ends of the link
-      have h3 : linkOcc Λ e q ≤ (1 + a) * weightedOcc (k (Λ.src e)) q.1 := by
-        have h4 := add_le_weightedOcc (hk (Λ.src e)).nonneg q.1 (hloop e)
-        have h5 := (hk (Λ.src e)).src_le e
-        rw [sum_eq_level, sum_eq_level, hk1, one_mul] at h4
-        rw [hk1] at h5
-        have h6 := mul_le_mul_of_nonneg_right h5 (Boson.level_nonneg (q.1 (Λ.dst e)))
-        have h7 := mul_le_mul_of_nonneg_left h4 (by linarith : 0 ≤ 1 + a)
-        have h8 : 0 ≤ a * Boson.level (q.1 (Λ.src e)) :=
-          mul_nonneg ha (Boson.level_nonneg _)
-        rw [linkOcc]
-        linarith
+      have h3 := linkOcc_le_weightedOcc Λ (hk (Λ.src e)) ha (hloop e) (hk1 (Λ.src e)) q
       have h4 : ‖t e‖ * (2 * linkOcc Λ e q + 4) ≤
           T * (2 * ((1 + a) * weightedOcc (k (Λ.src e)) q.1) + 4) :=
         mul_le_mul (le_of_sum_ends_le (fun _ ↦ norm_nonneg _) hT e) (by linarith)
           (by linarith [linkOcc_nonneg Λ e q]) hT0.le
       have h5 := mul_le_mul_of_nonneg_left h4 hη
       have h6 : 0 ≤ γ * (η * h (q.2 e)) := by have := hh0 (q.2 e); positivity
-      have h7 : ∀ q' : Config Bool F V E, |weightedOcc (k (Λ.src e)) q'.1 + η * h (q'.2 e) -
-          (weightedOcc (k (Λ.src e)) q.1 + η * h (q.2 e))| ≤
-            |weightedOcc (k (Λ.src e)) q'.1 - weightedOcc (k (Λ.src e)) q.1| +
-              η * |h (q'.2 e) - h (q.2 e)| := fun q' ↦ by
-        rw [← abs_of_nonneg hη, ← abs_mul, abs_of_nonneg hη]
-        exact (le_of_eq (congrArg _ (by ring))).trans (abs_add_le _ _)
       simp only [Fn, Sum.elim_inr, ← sub_div, abs_div, abs_of_pos (three_pos (α := ℝ)),
         mul_div_assoc', ← add_div, ← Finset.sum_div]
       rw [div_le_div_iff_of_pos_right three_pos]
       refine le_trans ?_ ((add_le_add h1 h2).trans ?_)
       · rw [Finset.mul_sum, ← Finset.sum_add_distrib]
         refine Finset.sum_le_sum fun j _ ↦ ?_
-        refine (add_le_add (mul_le_mul_of_nonneg_left (h7 _) (norm_nonneg _))
-          (mul_le_mul_of_nonneg_left (h7 _) (norm_nonneg _))).trans_eq ?_
+        refine (add_le_add (mul_le_mul_of_nonneg_left (abs_add_mul_sub_le hη) (norm_nonneg _))
+          (mul_le_mul_of_nonneg_left (abs_add_mul_sub_le hη) (norm_nonneg _))).trans_eq ?_
         ring
       · rw [mul_add γ]
         refine le_trans ?_ (le_of_eq (add_right_comm _ _ _))
@@ -649,8 +656,9 @@ theorem truncation [Nonempty V] {k : V → V → ℝ}
     · rw [Finset.sum_filter, Fintype.sum_sum_type, Fintype.sum_sum_type]
       simp only [Sn, Sum.elim_inl, Sum.elim_inr, Finset.mem_insert, Finset.mem_singleton,
         Sum.inl.injEq, reduceCtorEq, or_false, Finset.mem_filter, Finset.mem_univ, true_and,
-        false_and, exists_false, if_false, Finset.sum_const_zero, add_zero, Fintype.sum_prod_type,
-        Finset.sum_const, Finset.card_univ, Fintype.card_bool, Finset.sum_ite_eq, if_true,
+        false_and, exists_false, ite_false, Finset.sum_const_zero, add_zero, Fintype.sum_prod_type,
+        Finset.sum_const, Finset.card_univ, Fintype.card_prod, Fintype.card_bool,
+        Finset.sum_ite_eq, ite_true,
         nsmul_eq_mul, ← Finset.mul_sum]
       rw [← Finset.sum_filter, ← Finset.mul_sum, ← Finset.sum_mul]
       have h4 : ∑ e with v = Λ.src e ∨ v = Λ.dst e, ‖t e‖ ≤ T := by
@@ -662,8 +670,9 @@ theorem truncation [Nonempty V] {k : V → V → ℝ}
     · rw [Finset.sum_filter, Fintype.sum_sum_type, Fintype.sum_sum_type]
       simp only [Sn, Sum.elim_inl, Sum.elim_inr, Finset.mem_insert, Finset.mem_singleton,
         Sum.inr.injEq, reduceCtorEq, false_or, Finset.mem_filter, Finset.mem_univ, true_and,
-        Finset.sum_ite_eq, if_true, exists_eq_left', if_false, Finset.sum_const_zero, zero_add,
-        Fintype.sum_prod_type, Finset.sum_const, Finset.card_univ, Fintype.card_bool, nsmul_eq_mul,
+        Finset.sum_ite_eq, ite_true, exists_eq_left', ite_false, Finset.sum_const_zero, zero_add,
+        Fintype.sum_prod_type, Finset.sum_const, Finset.card_univ, Fintype.card_prod,
+        Fintype.card_bool, nsmul_eq_mul,
         ← Finset.mul_sum]
       have h4 := mul_le_mul_of_nonneg_right (le_of_sum_ends_le (fun _ ↦ norm_nonneg _) hT e)
         (by positivity : (0 : ℝ) ≤ N + 1)

@@ -1450,6 +1450,7 @@ import LGTLean.Models.ChargedScalar.Defs
 import LGTLean.Models.ChargedScalar.Dynamics
 import LGTLean.Models.ChargedScalar.GroundState
 import LGTLean.Models.ChargedScalar.HiggsPotential
+import LGTLean.Models.ChargedScalar.Leakage
 import LGTLean.Models.ChargedScalar.Quartic
 import LGTLean.Models.ChargedScalar.QuarticDynamics
 import LGTLean.Models.ChargedScalar.QuarticSpectrum
