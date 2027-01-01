@@ -60,7 +60,7 @@ lemma mon_mul_of_anticomm {e : Fin d → A} {x : A} (hx : ∀ i, e i * x = -(x *
   | zero => simp [mon]
   | succ d ih =>
     rw [mon, mul_assoc, ih fun i ↦ hx _, Fin.sum_univ_succ, sgn_add, mul_smul_comm, ← mul_assoc]
-    rcases Hypercube.zmod_two_eq_zero_or_one (S 0) with h | h
+    rcases ZMod.eq_zero_or_one (S 0) with h | h
     · simp [h]
     · simp [h, hx, mul_assoc]
 
@@ -75,12 +75,12 @@ lemma mon_mul_mon {e : Fin d → A} (h : IsClifford e) (S T : Parity d) :
     have ih' := ih h.tail (fun i ↦ S i.succ) fun i ↦ T i.succ
     have hadd : (fun i : Fin d ↦ (S + T) i.succ) = (fun i ↦ S i.succ) + fun i ↦ T i.succ := rfl
     rw [mon, mon, mon, twist_succ, sgn_add, hadd, mul_smul, ← mul_smul_comm, ← ih', Pi.add_apply]
-    rcases Hypercube.zmod_two_eq_zero_or_one (T 0) with hT | hT
+    rcases ZMod.eq_zero_or_one (T 0) with hT | hT
     · simp [hT, mul_assoc]
     · simp only [hT, one_ne_zero, ite_false, one_mul]
       rw [mul_assoc, ← mul_assoc (mon _ _) (e 0), hx, smul_mul_assoc, mul_smul_comm]
       congr 1
-      rcases Hypercube.zmod_two_eq_zero_or_one (S 0) with hS | hS
+      rcases ZMod.eq_zero_or_one (S 0) with hS | hS
       · simp [hS, mul_assoc]
       · simp only [hS, one_ne_zero, ite_false, CharTwo.add_self_eq_zero, ite_true, one_mul]
         rw [← mul_assoc, ← mul_assoc, h.mul_self, one_mul]
@@ -94,7 +94,7 @@ lemma star_mon [StarRing A] {e : Fin d → A} (h : IsClifford e) (hs : ∀ i, st
       (fun i ↦ h.anticomm _ _ (Fin.succ_ne_zero i)) fun i ↦ S i.succ
     rw [mon, star_mul, ih h.tail fun i ↦ hs _, twist_succ, sgn_add, mul_comm, mul_smul,
       smul_mul_assoc]
-    rcases Hypercube.zmod_two_eq_zero_or_one (S 0) with hS | hS
+    rcases ZMod.eq_zero_or_one (S 0) with hS | hS
     · simp [hS]
     · simp [hS, hs, hx]
 
@@ -117,7 +117,7 @@ lemma mon_neg (e : Fin d → A) (S : Parity d) :
   | zero => simp [mon]
   | succ d ih =>
     rw [mon, mon, ih, Fin.sum_univ_succ, sgn_add]
-    rcases Hypercube.zmod_two_eq_zero_or_one (S 0) with h | h <;> simp [h]
+    rcases ZMod.eq_zero_or_one (S 0) with h | h <;> simp [h]
 
 lemma map_mon {B : Type*} [Ring B] (φ : A →+* B) (e : Fin d → A) (S : Parity d) :
     φ (mon e S) = mon (fun i ↦ φ (e i)) S := by
@@ -152,8 +152,8 @@ lemma exists_anticomm {e : Fin d → A} (h : IsClifford e) {S : Parity d} (hS : 
     have h2 := mon_mul_mon (𝕜 := ℤ) h (Pi.single i 1) S
     have ht : twist (Pi.single i 1) S = twist S (Pi.single i 1) + 1 := by
       have h3 : ∑ j, S j + S i = 1 := by
-        rcases Hypercube.zmod_two_eq_zero_or_one (∑ j, S j) with a | a <;> rcases
-          Hypercube.zmod_two_eq_zero_or_one (S i) with b | b <;>
+        rcases ZMod.eq_zero_or_one (∑ j, S j) with a | a <;> rcases
+          ZMod.eq_zero_or_one (S i) with b | b <;>
           simp_all
       rw [← twist_single_add] at h3
       generalize twist S (Pi.single i 1) = a at h3 ⊢
@@ -162,7 +162,7 @@ lemma exists_anticomm {e : Fin d → A} (h : IsClifford e) {S : Parity d} (hS : 
     rw [mon_single] at h1 h2
     rw [h1, h2, ht, sgn_add, add_comm S]
     simp
-  rcases Hypercube.zmod_two_eq_zero_or_one (∑ j, S j) with a | a
+  rcases ZMod.eq_zero_or_one (∑ j, S j) with a | a
   · exact hS (funext fun i ↦ by rw [key i, a]; rfl)
   · have hS1 : S = 1 := funext fun i ↦ by rw [key i, a]; rfl
     rcases hS' with hd | hd

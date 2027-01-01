@@ -67,7 +67,7 @@ theorem IsLinkBasis.vacuum_resolvent_three (hL : 3 ≤ L) (β : PlaquetteIndex L
       ∑ i : PlaquetteIndex L D × Bool, ((‖β i.1‖ ^ 2 * (3 / 16 * a⁻¹) : ℝ) : ℂ) := by
   have h := hb.vacuum_resolvent hT hc (by decide) hL β ha
   norm_num [fundamentalCasimir, _root_.mul_inv_rev] at h ⊢
-  exact h
+  rw [h]
 
 omit hb hT hc [μ.IsMulLeftInvariant] [MeasurableSpace (specialUnitaryGroup (Fin 3) ℂ)]
     [BorelSpace (specialUnitaryGroup (Fin 3) ℂ)] [NeZero L] in

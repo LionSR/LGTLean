@@ -87,9 +87,9 @@ theorem repr_cutoffMap (ψ : ℓ²(κ, ℂ)) (k : κ) :
     b.repr (cutoffMap b χ hχ ψ) k = χ k * ψ k := by
   classical
   change b.repr (∑ j ∈ hχ.toFinset, ((χ j : ℂ) * ψ j) • b j) k = _
-  simp only [map_sum, map_smul, Finsupp.finsetSum_apply, Finsupp.smul_apply, b.repr_self,
+  simp only [map_sum, map_smul, _root_.sum_apply, _root_.smul_apply, b.repr_self,
     Finsupp.single_apply, smul_eq_mul, mul_ite, mul_one, mul_zero]
-  rw [Finset.sum_ite_eq']
+  rw [Finset.sum_ite_eq]
   refine ite_eq_left_iff.mpr fun h ↦ ?_
   have h1 : χ k = 0 := by simpa using h
   rw [h1, Complex.ofReal_zero, zero_mul]
@@ -541,7 +541,7 @@ theorem entries_of_monomials {ι : Type*} [Fintype ι] {ω : κ → ℂ} {a : ι
         Finsupp.single_eq_of_ne h, smul_zero, zero_add, Finsupp.finsetSum_apply]
       refine Finset.sum_congr rfl fun i _ ↦ ?_
       rw [map_smul, Finsupp.smul_apply, b.repr_self, Finsupp.single_apply, smul_eq_mul, mul_ite,
-        mul_one, mul_zero]
+        mul_one, mul_zero, eq_comm (a := j)]
   have h2 : ∀ k j, j ≠ k → b.repr (H (b k)) j ≠ 0 → ∃ i, a i k ≠ 0 ∧ σ i k = j :=
     fun k j h h0 ↦ by
       rw [h1 k j h] at h0

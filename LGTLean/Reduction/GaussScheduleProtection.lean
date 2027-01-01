@@ -65,7 +65,7 @@ variable {G : Type*} [Group G] [Fintype G] [Invertible (Fintype.card G : ℂ)] {
 include hU
 
 theorem IsUnitaryAction.norm_gaussProjector_le (v : V) : ‖S.gaussProjector v‖ ≤ 1 :=
-  IsStarProjection.norm_le _ ⟨S.isIdempotentElem_gaussProjector v,
+  IsStarProjection.norm_le ⟨S.isIdempotentElem_gaussProjector v,
     S.isSelfAdjoint_gaussProjector fun g ↦ by rw [hU.star_gauge, ← Pi.mulSingle_inv]⟩
 
 include hτ hτi

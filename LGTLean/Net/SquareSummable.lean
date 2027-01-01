@@ -121,7 +121,7 @@ theorem denseRange_toL2 : DenseRange (toL2 b) := by
     rw [← HilbertBasis.repr_symm_single]
     refine lp.ext (funext fun y ↦ ?_)
     rw [toL2_apply, b.repr_self, Finsupp.single_apply]
-    exact (if_congr eq_comm rfl rfl).trans (Pi.single_apply x (1 : ℂ) y).symm
+    exact (Pi.single_apply x (1 : ℂ) y).symm
   exact fun ψ ↦ h (Submodule.mem_top (x := ψ))
 
 end ToL2

@@ -56,8 +56,8 @@ private theorem chi_swap (u v : 𝕁) :
     chi u (signEquiv ∘ Multiplicative.ofAdd ∘ v) =
     chi v (signEquiv ∘ Multiplicative.ofAdd ∘ u) := by
   refine prod_congr rfl fun j _ ↦ ?_
-  rcases Hypercube.zmod_two_eq_zero_or_one (u j) with h | h <;> rcases
-    Hypercube.zmod_two_eq_zero_or_one (v j) with g | g <;>
+  rcases ZMod.eq_zero_or_one (u j) with h | h <;> rcases
+    ZMod.eq_zero_or_one (v j) with g | g <;>
     simp [Function.comp_apply,h,g,signEquiv]
 
 private theorem spin_orthogonal (U V : 𝕌) :

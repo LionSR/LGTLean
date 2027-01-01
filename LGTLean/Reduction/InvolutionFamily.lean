@@ -59,7 +59,7 @@ theorem IsUnitaryPair.of_involution {F : Module.End ℂ M} (h : IsAdjoint B F F)
 theorem repr_one_ne_zero {l l' : κ} (h : B.repr ((1 : Module.End ℂ M) (B l')) l ≠ 0) : l = l' := by
   classical
   rw [one_apply_eq_self, B.repr_self, Finsupp.single_apply] at h
-  exact ((ite_ne_right_iff.1 h).1).symm
+  exact (ite_ne_right_iff.1 h).1
 
 namespace HasUnitaryFactors
 
@@ -170,9 +170,9 @@ theorem IsUnitaryProductFamily.sum_involutions (h𝒜 : IsUnitaryProductFamily B
       refine ⟨(configBasisL2 𝔼 κ).constr ℂ fun y ↦
         ∑ x ∈ Fintype.piFinset fun s ↦ (B.repr (F' q s (B (y s)))).support,
           (∏ s, B.repr (F' q s (B (y s))) (x s)) • configBasisL2 𝔼 κ x, fun x y ↦ ?_⟩
-      rw [Module.Basis.constr_basis, map_sum, Finsupp.finsetSum_apply]
-      simp only [map_smul, Finsupp.smul_apply, Module.Basis.repr_self, smul_eq_mul,
-        Finsupp.single_apply, mul_ite, mul_one, mul_zero, Finset.sum_ite_eq']
+      rw [Module.Basis.constr_basis, map_sum, _root_.sum_apply]
+      simp only [map_smul, _root_.smul_apply, Module.Basis.repr_self, smul_eq_mul,
+        Finsupp.single_apply, mul_ite, mul_one, mul_zero, Finset.sum_ite_eq]
       split_ifs with hx
       · rfl
       · rw [Fintype.mem_piFinset, not_forall] at hx

@@ -95,7 +95,9 @@ theorem vec_apply (l : List (List Tile)) (w : List Tile) : vec l w = l.count w :
   | nil => simp
   | cons v l ih =>
     rw [vec_cons, Finsupp.add_apply, ih, single_apply, List.count_cons]
-    by_cases h : v = w <;> simp [h, add_comm]
+    by_cases h : v = w
+    · simp [h, add_comm]
+    · simp [h, Ne.symm h]
 
 /-! ### The Hamiltonian -/
 

@@ -436,8 +436,8 @@ theorem hoppingPart_eq :
   have h := act_eq (hopData Λ plaq g m t) ψ x
   rw [HopData.act, add_right_inj] at h
   rw [← h, add_apply, lp.coeFn_add, Pi.add_apply, Fintype.sum_sum_type, sum_apply, sum_apply,
-    lp.coeFn_sum, lp.coeFn_sum, Finset.sum_apply, Finset.sum_apply]
-  congr 1
+    sum_apply, sum_apply]
+  refine congrArg₂ (· + ·) ?_ ?_
   · refine Finset.sum_congr rfl fun p _ ↦ ?_
     rw [cellEnergy_apply, mul_add]
     change _ + conj ((-((g ^ 2)⁻¹ / 2) : ℝ) : ℂ) * _ = _

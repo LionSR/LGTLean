@@ -488,9 +488,16 @@ omit [NeZero L] in
 private theorem continuous_alphaUnpaired (T : Matrix (Fin 5) (Fin 4) ℂ)
     (χ : AddChar (ZMod L × ZMod L) ℂ) :
     Continuous fun a : ℂ ↦ alphaUnpaired (a ^ 2 • T) χ := by
-  simp only [alphaUnpaired, virtualMomentum_smul, pfaffianFour, Matrix.sub_apply,
-    Matrix.smul_apply, smul_eq_mul]
-  fun_prop
+  suffices h : ∀ (c : ℂ) (B C : Matrix (Fin 4) (Fin 4) ℂ),
+      Continuous fun a : ℂ ↦ c * pfaffianFour ((a ^ 2) ^ 2 • B - C) by
+    simp only [alphaUnpaired, virtualMomentum_smul]
+    exact h _ _ _
+  intro c B C
+  have he (i j : Fin 4) : Continuous fun a : ℂ ↦ ((a ^ 2) ^ 2 • B - C) i j := by
+    simp only [Matrix.sub_apply, Matrix.smul_apply, smul_eq_mul]
+    exact (((continuous_id.pow 2).pow 2).mul continuous_const).sub continuous_const
+  exact continuous_const.mul ((((he 0 1).mul (he 2 3)).sub
+    ((he 0 2).mul (he 1 3))).add ((he 0 3).mul (he 1 2)))
 
 omit [NeZero L] in
 private theorem alphaUnpaired_zero {χ : AddChar (ZMod L × ZMod L) ℂ} (hχ : -χ = χ) :

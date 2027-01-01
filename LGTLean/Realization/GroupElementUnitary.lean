@@ -77,9 +77,9 @@ theorem isUnitaryAction_matrixSystem (hm : ∀ v, HasUnitaryCharge (matter v)) :
         (matrixSystem Λ matter).linkEmb e (leftHom ℂ G g⁻¹) :=
       conjTranspose_matrixSystem_linkEmb Λ matter e fun x x' ↦ by
         rw [leftHom_single, leftHom_single, Finsupp.single_apply, Finsupp.single_apply]
-        by_cases h : g⁻¹ * x' = x
-        · rw [ite_eq_left h, ite_eq_left (by rw [← h, mul_inv_cancel_left]), star_one]
-        · rw [ite_eq_right h, ite_eq_right fun h' ↦ h (by rw [← h', inv_mul_cancel_left]),
+        by_cases h : x = g⁻¹ * x'
+        · rw [ite_eq_left h, ite_eq_left (by rw [h, mul_inv_cancel_left]), star_one]
+        · rw [ite_eq_right h, ite_eq_right fun h' ↦ h (by rw [h', inv_mul_cancel_left]),
             star_zero]
     change (matrixSystem Λ matter).linkEmb e (leftHom ℂ G g) ∈ _
     rw [Unitary.mem_iff, star_eq_conjTranspose, h1, ← map_mul, ← map_mul, ← map_mul, ← map_mul,
@@ -90,9 +90,9 @@ theorem isUnitaryAction_matrixSystem (hm : ∀ v, HasUnitaryCharge (matter v)) :
         (matrixSystem Λ matter).linkEmb e (rightHom ℂ G g⁻¹) :=
       conjTranspose_matrixSystem_linkEmb Λ matter e fun x x' ↦ by
         rw [rightHom_single, rightHom_single, Finsupp.single_apply, Finsupp.single_apply, inv_inv]
-        by_cases h : x' * g = x
-        · rw [ite_eq_left h, ite_eq_left (by rw [← h, mul_inv_cancel_right]), star_one]
-        · rw [ite_eq_right h, ite_eq_right fun h' ↦ h (by rw [← h', inv_mul_cancel_right]),
+        by_cases h : x = x' * g
+        · rw [ite_eq_left h, ite_eq_left (by rw [h, mul_inv_cancel_right]), star_one]
+        · rw [ite_eq_right h, ite_eq_right fun h' ↦ h (by rw [h', inv_mul_cancel_right]),
             star_zero]
     change (matrixSystem Λ matter).linkEmb e (rightHom ℂ G g) ∈ _
     rw [Unitary.mem_iff, star_eq_conjTranspose, h1, ← map_mul, ← map_mul, ← map_mul, ← map_mul,

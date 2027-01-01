@@ -282,6 +282,7 @@ theorem weighted_sum_le (hq : 1 ≤ q) (R : Finset V) {N : ℕ} {B : ℕ → Fin
   have htr : ∀ r, (M r * (M r)ᴴ).trace.re ≤ d r ^ 2 := fun r ↦ by
     rw [hM, trace_cutMatrix, Complex.ofReal_re]
     refine pow_le_pow_left₀ (norm_nonneg _) ((l2_opNorm_mulVec _ _).trans ?_) 2
+    change ‖D r‖ * ‖χ‖ ≤ d r
     rw [hχ, mul_one]
     exact hDd r
   have hT' : ∑ r : Fin N, ((r : ℝ) + 2) ^ 4 * d r ≤ T := by

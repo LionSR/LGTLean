@@ -3,6 +3,7 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
+import QICLean.Analysis.Norm.MatrixToEuclidean
 import LGTLean.Examples.AbelianFlow.BandEncoder
 import QICLean.Analysis.FunctionalCalculus.ModularExpectation
 
@@ -72,7 +73,7 @@ theorem HasEncoder.prepare (hE : HasEncoder W z t d n ε) (hx : x ∈ W) :
   have hs : toEuclideanLin (U - c.op) (input z f) =
       toEuclideanLin U (input z f) - toEuclideanLin c.op (input z f) := by rw [map_sub]; rfl
   rw [← hs]
-  exact ⟨rfl, (Entropy.norm_toEuclideanLin_le _ _).trans (mul_le_mul_of_nonneg_right he
+  exact ⟨rfl, (Matrix.norm_toEuclideanLin_apply_le _ _).trans (mul_le_mul_of_nonneg_right he
     (norm_nonneg _))⟩
 
 /-- **One extra gate to prepare any specified low state.** The comparison

@@ -283,9 +283,11 @@ theorem tendsto_pathTwo (a b : ℝ) {T J : ℕ} (hJ : 0 < J) (hJT : J < T)
   have hT : 0 < T := hJ.trans hJT
   have h1 := tendsto_stepMatrix (l := l) a b
   have hcont : Continuous fun M : Matrix ((Fin 2 → ZMod l) → ℤ₂) ((Fin 2 → ZMod l) → ℤ₂) ℝ ↦
-      (diagonal Φ * M ^ J * diagonal Ψ * M ^ (T - J)).trace := by fun_prop
+      (diagonal Φ * M ^ J * diagonal Ψ * M ^ (T - J)).trace := by
+        exact (((continuous_const.mul (continuous_id.pow J)).mul continuous_const).mul
+          (continuous_id.pow (T - J))).matrix_trace
   have hcont' : Continuous fun M : Matrix ((Fin 2 → ZMod l) → ℤ₂) ((Fin 2 → ZMod l) → ℤ₂) ℝ ↦
-      (M ^ T).trace := by fun_prop
+      (M ^ T).trace := (continuous_id.pow T).matrix_trace
   have h2 := (hcont.tendsto _).comp h1
   have h3 := (hcont'.tendsto _).comp h1
   refine (h2.div h3 (trace_exp_pow_pos a b T).ne').congr fun m ↦ ?_

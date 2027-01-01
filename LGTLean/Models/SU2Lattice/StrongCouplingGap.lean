@@ -199,8 +199,8 @@ theorem pure_wilsonLoop_vacuum_ne_zero [Finite V] [Finite E] {x : V} (p : Λ.Pat
     (pureTheory D hD Λ).wilsonLoop p (pureVacuum V E) ≠ 0 := by
   have := Fintype.ofFinite V
   have := Fintype.ofFinite E
-  let g : V → Module.Dual ℂ (Unit →₀ ℂ) := fun _ ↦ Finsupp.lapply ()
-  have hg : ∀ v, g v (Finsupp.single () 1) = 1 := fun v ↦ by simp [g]
+  let g : V → Module.Dual ℂ (Unit →₀ ℂ) := fun _ ↦ FunLike.evalLinearMap ℂ (Unit →₀ ℂ) ()
+  have hg : ∀ v, g v (Finsupp.single () 1) = 1 := fun v ↦ by simp [g, FunLike.evalLinearMap_apply]
   have hline : ∀ i, tensorFunctional g (fun _ : E ↦ linkFunctional 1)
       ((pureTheory D hD Λ).wilsonLine p i i (pureVacuum V E)) = pairWeight 0 ^ p.length := by
     intro i

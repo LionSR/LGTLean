@@ -416,7 +416,7 @@ theorem exists_amplification (D : PlanarBounds) {Δ : ℝ} (hΔ : 0 < Δ) (m : �
                 Exponents.amplificationEpsilon])
         _ = n := Real.rpow_one _)
     exact_mod_cast this
-  refine ⟨r, by rwa [one_mul], fun X' hX' J' hJ' ↦ ?_⟩
+  refine ⟨r, by rw [one_mul]; exact hr, fun X' hX' J' hJ' ↦ ?_⟩
   -- the number of constraints
   have hcount (x) (y : ℝ) (hy : 0 ≤ y) (hx : (supDist x.val c : ℝ) ≤ 3 * n + y) :
       (F.count x : ℝ) ≤ μ n * (y + 1) ^ 2 := by
@@ -435,7 +435,7 @@ theorem exists_amplification (D : PlanarBounds) {Δ : ℝ} (hΔ : 0 < Δ) (m : �
       field_simp
     have h4 : 0 ≤ ((n : ℝ) ^ 101)⁻¹ := by positivity
     rw [one_mul, h3]
-    nlinarith [mul_le_mul_of_nonneg_right h2 h4]
+    linarith only [h1, hmain, mul_le_mul_of_nonneg_right h2 h4]
   · -- the dimension of the target
     calc ∑ v ∈ X, Real.log (groupDim (fun e ↦ s e) pos v) ≤ X.card • d n :=
           Finset.sum_le_card_nsmul _ _ _ fun v hv ↦ hdim v ((hXc v hv).trans (by omega))
@@ -443,7 +443,7 @@ theorem exists_amplification (D : PlanarBounds) {Δ : ℝ} (hΔ : 0 < Δ) (m : �
           have h1 : (X.card : ℝ) ≤ 10 * (n : ℝ) ^ 2 := by
             exact_mod_cast (Finset.card_le_card hXS).trans hcard
           rw [nsmul_eq_mul]
-          nlinarith [mul_le_mul_of_nonneg_right h1 (hd0 n)]
+          linarith only [mul_le_mul_of_nonneg_right h1 (hd0 n)]
   · -- near the region
     intro x hx
     have h1 : supDist x.val c ≤ 3 * n := (hnear r x hx).trans (by omega)

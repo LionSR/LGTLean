@@ -131,7 +131,8 @@ theorem exists_mul_branchOp {T : Matrix (Fin (m + 1) → Fin N) (Fin (m + 1) →
         simp only [branchOp]
         rw [← map_sum, sum_branchElt]; rfl
       -- `T` lies in the bicommutant, hence commutes with the central projection
-      refine hT _ (mem_commutant φ |>.2 fun g ↦ ?_)
+      refine hT _ ?_
+      intro g
       exact (commute_labelProj_permOp φ l g).symm
     have hcomm : Commute T P := (hS _).mul_right hTl
     have hPP : P * P = P := by
@@ -209,6 +210,8 @@ theorem trace_rep_mul_twirl (A : Matrix (Fin k → Fin N) (Fin k → Fin N) ℂ)
   simp only [hconst, integral_const, probReal_univ]
   simp
 
+set_option maxHeartbeats 450000 in
+-- Elaboration compares two entrywise integrals of tensor powers.
 /-- The twirl commutes with every permutation that commutes with the operator. -/
 theorem commute_permOp_twirl {A : Matrix (Fin k → Fin N) (Fin k → Fin N) ℂ} {σ : Equiv.Perm (Fin k)}
     (hA : Commute (permOp (copyPerm (Fin N) k) σ) A) :
@@ -224,7 +227,7 @@ theorem commute_permOp_twirl {A : Matrix (Fin k → Fin N) (Fin k → Fin N) ℂ
   change (permOp (copyPerm (Fin N) k) σ * unitaryTwirl A) x y =
     (unitaryTwirl A * permOp (copyPerm (Fin N) k) σ) x y
   rw [e1, e2]
-  congr 1
+  apply congrArg (fun f : unitaryGroup (Fin N) ℂ → ℂ ↦ ∫ U, f U ∂(unitaryHaar (Fin N)))
   funext U
   rw [mul_one, one_mul]
   have h1 := commute_permOp_copyPerm_tensorPow (k := k) (U : Matrix (Fin N) (Fin N) ℂ) σ

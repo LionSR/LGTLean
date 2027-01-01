@@ -598,11 +598,15 @@ theorem minMaxValueOn_cutoff_le_prod {m n : ℕ} (hmn : m ≤ n)
   refine minMaxValueOn_le_of_forall (r := fun e ↦ e + ((∑ a ∈ s, c a) * ∏ j ∈ Finset.Ico m n,
     (∑ a ∈ s, c a) / (Λ j - ∑ a, c a - e)) ^ 2 / (Λ n - ∑ a, c a - e)) hne
     (h.bddBelow_of_finite hfin L k) (h.bddBelow_of_finite hfin _ k) ?_ ?_
-  · refine continuousAt_id.add (ContinuousAt.div (ContinuousAt.pow (continuousAt_const.mul
-      (tendsto_finsetProd _ fun j hj ↦ ?_)) 2) (hcont n)
+  · have hprod : ContinuousAt (fun e : ℝ ↦ ∏ j ∈ Finset.Ico m n,
+        (∑ a ∈ s, c a) / (Λ j - ∑ a, c a - e)) (minMaxValueOn b H L k) := by
+      refine tendsto_finsetProd (f := fun j e ↦ (∑ a ∈ s, c a) / (Λ j - ∑ a, c a - e))
+        (a := fun j ↦ (∑ a ∈ s, c a) / (Λ j - ∑ a, c a - minMaxValueOn b H L k))
+        (Finset.Ico m n) fun j hj ↦ ?_
+      exact continuousAt_const.div (hcont j)
+        (hpos j (Finset.mem_Icc.2 (by rw [Finset.mem_Ico] at hj; omega)))
+    exact continuousAt_id.add (((continuousAt_const.mul hprod).pow 2).div (hcont n)
         (hpos n (Finset.mem_Icc.2 ⟨hmn, le_rfl⟩)))
-    exact continuousAt_const.div (hcont j)
-      (hpos j (Finset.mem_Icc.2 (by rw [Finset.mem_Ico] at hj; omega)))
   · filter_upwards [(eventually_all_finset (Finset.Icc m n)).2 fun j hj ↦
       gt_mem_nhds (lt_sub_iff_add_lt'.2 (hd j hj))] with e hee he
     exact h.mem_minMaxBoundsOn_cutoff_prod hf hfin hH hT hΛ hmn hPL

@@ -247,8 +247,8 @@ theorem HasGaussPEPS.labelledFermionic {n₁ : Type*} [Fintype n₁] [LinearOrde
       ← paritySign_add] at h8
     generalize (((x v (S v)).card : ℕ) : ZMod 2) = m₁ at h8 ⊢
     generalize ∑ e ∈ (squareLinks L).crossing {v}, p (l e) = m₂ at h8 ⊢
-    rcases Hypercube.zmod_two_eq_zero_or_one m₁ with rfl | rfl <;> rcases
-      Hypercube.zmod_two_eq_zero_or_one m₂ with rfl | rfl
+    rcases ZMod.eq_zero_or_one m₁ with rfl | rfl <;> rcases
+      ZMod.eq_zero_or_one m₂ with rfl | rfl
     · rfl
     · norm_num at h8
     · norm_num at h8

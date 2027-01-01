@@ -98,10 +98,10 @@ theorem star_inv (Z : Finset V) : star (hR.inv Z) = hR.inv Z :=
 variable {Z : Finset V} {T : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)}
 
 theorem norm_proj_le (hZ : Sm Z) : ‖P Z‖ ≤ 1 :=
-  IsStarProjection.norm_le _ ⟨hR.proj_mul_self Z hZ, hR.star_proj Z hZ⟩
+  IsStarProjection.norm_le ⟨hR.proj_mul_self Z hZ, hR.star_proj Z hZ⟩
 
 theorem norm_one_sub_proj_le (hZ : Sm Z) : ‖1 - P Z‖ ≤ 1 :=
-  IsStarProjection.norm_le _ (IsStarProjection.one_sub ⟨hR.proj_mul_self Z hZ, hR.star_proj Z hZ⟩)
+  IsStarProjection.norm_le (IsStarProjection.one_sub ⟨hR.proj_mul_self Z hZ, hR.star_proj Z hZ⟩)
 
 theorem norm_up_le (hZ : Sm Z) (T : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)) :
     ‖(1 - P Z) * T * P Z‖ ≤ ‖T‖ := by

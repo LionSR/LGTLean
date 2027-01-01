@@ -154,8 +154,8 @@ theorem hop_oneParticle {x y : Fin (L + 1)} (hxy : x ≠ y) {i j : ι} (hij : i 
 theorem oneParticle_ne_zero (v : Fin (L + 1)) (m : ι) : oneParticle v m ≠ 0 := by
   intro h
   have h1 := congrArg (LinearMap.mul' ℂ ℂ ∘ₗ
-    TensorProduct.map (Finsupp.lapply fun u ↦ decide (u = v)) (Finsupp.lapply (e m))) h
-  simp [oneParticle] at h1
+    TensorProduct.map (FunLike.evalLinearMap ℂ ((Fin (L + 1) → Bool) →₀ ℂ) fun u ↦ decide (u = v)) (FunLike.evalLinearMap ℂ (Fock ι) (e m))) h
+  simp [oneParticle, FunLike.evalLinearMap_apply] at h1
 
 theorem phaseRotation_oneParticle (y v : Fin (L + 1)) (j m : ι) (z w : ℂˣ) :
     phaseRotation y j z w (oneParticle v m) =

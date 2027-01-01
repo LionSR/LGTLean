@@ -40,6 +40,8 @@ section Series
 variable {G : Type*} [TopologicalSpace G] [CompactSpace G] [MeasurableSpace G]
   [BorelSpace G] (μ : Measure G) [IsProbabilityMeasure μ]
 
+set_option maxHeartbeats 480000 in
+-- The uniform estimate compares the integral with a product of two exponential series.
 /-- Termwise integration of a double exponential series. -/
 theorem hasSum_integral_exp {f k : G → ℂ} (hf : Continuous f) (hk : Continuous k) (α β : ℂ) :
     HasSum (fun p : ℕ × ℕ ↦ α ^ p.1 * β ^ p.2 / (p.1 ! * p.2 !) *

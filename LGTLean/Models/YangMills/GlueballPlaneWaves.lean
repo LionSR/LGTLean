@@ -284,10 +284,13 @@ theorem IsLinkBasis.IsCovariantBand.exists_frame
       ∑ q, (A⁻¹ * (blochMatrix t k - ((E 0 + 4 * a * c : ℝ) : ℂ) • 1) * A) q q' •
         ∑ x, χ x • g' (x, q) := by
   obtain ⟨f, hf⟩ := h.exists_expansion hg' hgo
-  exact exists_frame_blochMatrix (d := fun x ↦ ∑ e, a * ev (x e))
+  exact exists_frame_blochMatrix (X := (Fin D → ZMod L) × Fin D → κ)
+    (D := D) (L := L) (Q := Q) (Φ := Φ) (y := y) (g := g') (c := f) (t := t)
+    (d := fun x ↦ ∑ e, a * ev (x e))
     (T := ∑ p : PlaquetteIndex L D, hb.magneticOperator β (hypercubicSquares L D p).2.steps)
     h.basis_eigen h.shift_matrix hf
-    (e := ((E 0 + 4 * a * c : ℝ) : ℂ)) (fun p x ↦ hgy p x) hk (eq_zero_of_sum_planeWave hbd χ)
+    (e := ((E 0 + 4 * a * c : ℝ) : ℂ)) hgy hk
+    (eq_zero_of_sum_planeWave (g' := g') hbd χ)
 
 omit [μ.IsMulLeftInvariant] in
 /-- **Every energy of the band is an eigenvalue at a real momentum of the torus.** -/

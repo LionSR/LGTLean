@@ -196,9 +196,9 @@ noncomputable def addAdjoint (p : P) (A : (E → ℕ) → (E → ℕ) → ℝ) :
 theorem addAdjoint_single (p : P) {A : (E → ℕ) → (E → ℕ) → ℝ}
     (hA : ∀ j j', j' ∉ Λ.neighbours p j → A j' j = 0) (j j' : E → ℕ) :
     Λ.addAdjoint p A (Finsupp.single j 1) j' = ((A j' j + A j j' : ℝ) : ℂ) := by
-  rw [addAdjoint, Finsupp.linearCombination_single, one_smul, Finsupp.finsetSum_apply]
+  rw [addAdjoint, Finsupp.linearCombination_single, one_smul, _root_.sum_apply]
   simp only [Finsupp.single_apply]
-  rw [sum_ite_eq' (Λ.neighbours p j) j']
+  rw [sum_ite_eq (Λ.neighbours p j) j']
   split_ifs with h
   · rfl
   · rw [hA j j' h, hA j' j (mt Λ.mem_neighbours_comm.mpr h)]

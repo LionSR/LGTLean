@@ -116,7 +116,7 @@ private theorem tendsto_complex_increments
       have hs (v) (hv : v ∈ ball (0 : ℂ) (1 / 16)) :
           ‖ε i (w v) - m i‖ ≤ C ∧ ‖F (w v) - b‖ ≤ K := by
         have hw := angularLine_mem k j hv
-        exact ⟨hb i _ (hw.le.trans (by norm_num)), hK _ hw⟩
+        exact ⟨hb i _ (hw.le.trans (by norm_num : (1 : ℝ) / 16 ≤ 1 / 8)), hK _ hw⟩
       have h₂ := hs x hx
       have h₃ := hs 0 (mem_ball_self (by norm_num))
       refine (norm_sub_le _ _).trans (add_le_add ?_ ?_)
@@ -201,7 +201,7 @@ theorem hasCosineShift_of_limit [l.NeBot]
   have hh (a) (ha : a ∈ ball (0 : ℂ) (1 / 32)) :
       ‖ε i (w a) - (m i - hoppingTerm h (w a))‖ ≤ C :=
     hb i _ ((angularLine_mem k j
-      (ball_subset_ball (by norm_num : (1 : ℝ) / 32 ≤ 1 / 16) ha)).le.trans (by norm_num))
+      (ball_subset_ball (by norm_num : (1 : ℝ) / 32 ≤ 1 / 16) ha)).le.trans (by norm_num : (1 : ℝ) / 16 ≤ 1 / 8))
   have h₂ := (norm_sub_le _ _).trans (add_le_add (hh _ hz)
     (hh 0 (mem_ball_self (by norm_num))))
   rw [two_mul]

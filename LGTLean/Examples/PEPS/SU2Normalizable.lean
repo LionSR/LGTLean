@@ -172,7 +172,7 @@ private theorem sum_norm_sq_spinConfig [DecidableEq V] [DecidableEq E] (x : (V �
     rintro ⟨m, b⟩
     rw [spinState_apply, norm_mul, norm_prod, norm_prod, mul_pow, ← Finset.prod_pow,
       ← Finset.prod_pow]
-    congr 1
+    refine congrArg (fun y : ℝ ↦ (∏ e, ‖β e (J e)‖ ^ 2) * y) ?_
     refine Finset.prod_congr rfl fun v _ ↦ ?_
     have hη : RepBasis.pairConfig Λ (fun e ↦ linkPair ((spinConfigEquiv sP ⟨(i, J), m, b⟩).2 e)) v =
         fun q ↦ (⟨J q.val.1, b q.val⟩ : SpinBasis allSpins) := funext fun q ↦ by
@@ -183,7 +183,7 @@ private theorem sum_norm_sq_spinConfig [DecidableEq V] [DecidableEq E] (x : (V �
   simp only [hcoef]
   rw [← Finset.mul_sum, Fintype.sum_prod_type]
   unfold spinWeight
-  congr 1
+  refine congrArg (fun y : ℝ ↦ (∏ e, ‖β e (J e)‖ ^ 2) * y) ?_
   simp only [← sum_norm_sq_cgTensor_leg o sP α _ J]
   rw [Fintype.prod_sum]
   refine Finset.sum_congr rfl fun m _ ↦ ?_
@@ -299,7 +299,7 @@ variable {G : Type*} [Group G] {ρ : G →* Matrix (Fin 2) (Fin 2) ℂ}
 include hU in
 theorem conjTranspose_spinMatrix (g : G) : (spinMatrix ρ s g)ᴴ = spinMatrix ρ s g⁻¹ := by
   rw [spinMatrix, spinMatrix, blockDiagonal'_conjTranspose]
-  congr 1
+  apply congrArg Matrix.blockDiagonal'
   funext i
   have h1 := Matrix.mem_unitaryGroup_iff'.mp (wigner_mem_unitaryGroup (s i) (hU g))
   have h2 : wigner (s i) (ρ g) * wigner (s i) (ρ g⁻¹) = 1 := by

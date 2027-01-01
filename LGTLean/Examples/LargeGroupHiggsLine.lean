@@ -294,6 +294,10 @@ end Energy
 
 /-! ### The numbers -/
 
+private theorem one_lt_of_power_eq {t q : ℝ} {n : ℕ} (ht : 1 < t) (h : t ^ n = q)
+    (hn : n ≠ 0) : 1 < q :=
+  (one_lt_pow₀ ht hn).trans_eq h
+
 /-- The numbers for a group of large order: `t ^ 1024 = q`. -/
 theorem eventually_numbers {K ε : ℝ} (hε : 0 < ε) : ∀ᶠ t : ℝ in atTop, 1 < t ∧
     100 * K ≤ t ∧ 51 * (8 * (1024 * Real.log t) * K) ≤ t ^ 8 ∧
@@ -399,7 +403,8 @@ theorem exists_corner_field (K : ℝ) {ε : ℝ} (hε : 0 < ε) (hε4 : ε ≤ 1
   have hK' : max a J ≤ max K 1 * μ :=
     hK.trans (mul_le_mul_of_nonneg_right (le_max_left _ _) hμ0.le)
   have ht0 : 0 < t := by linarith
-  have hq1 : (1 : ℝ) < Fintype.card G := by rw [← hq]; exact one_lt_pow₀ ht (by norm_num)
+  have hq1 : (1 : ℝ) < Fintype.card G :=
+    one_lt_of_power_eq ht hq (by decide)
   have hlq : 0 < Real.log (Fintype.card G) := Real.log_pos hq1
   obtain ⟨e, he, hl, hbd⟩ := exists_energy (G := G) ha hJ
   have he : IsEnergy G a J e := he
@@ -535,7 +540,8 @@ theorem exists_corner_plaquette (K : ℝ) {ε : ℝ} (hε : 0 < ε) (hε4 : ε �
     hK.trans (mul_le_mul_of_nonneg_right (le_max_left _ _) hν0.le)
   have hK' : max a J ≤ 4 * max K 1 * μ := hKν.trans (le_of_eq (by rw [hμ]; ring))
   have ht0 : 0 < t := by linarith
-  have hq1 : (1 : ℝ) < Fintype.card G := by rw [← hq]; exact one_lt_pow₀ ht (by norm_num)
+  have hq1 : (1 : ℝ) < Fintype.card G :=
+    one_lt_of_power_eq ht hq (by decide)
   have hlq : 0 < Real.log (Fintype.card G) := Real.log_pos hq1
   obtain ⟨e, he, hl, hbd⟩ := exists_energy (G := G) ha hJ
   have he : IsEnergy G a J e := he

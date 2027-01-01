@@ -250,7 +250,7 @@ theorem siteCovers_lTensor (B : Module.End ℂ Mm) :
   by_cases h1 : ε' = ε
   · subst h1
     simp
-  · rw [ite_eq_right h1, ite_eq_right (fun h2 ↦ h1 (Prod.mk.inj h2).2.symm)]
+  · rw [ite_eq_right h1, ite_eq_right (fun h2 ↦ h1 (Prod.mk.inj h2).2)]
     exact smul_zero _
 
 /-- **A product over the sites covers the product** if its factors do. -/

@@ -269,7 +269,6 @@ theorem commutantDist_evolution_le [Fintype I] (hEb : ∀ i, ∃ B, ∀ k, |E i 
       have h1 : ⁅x • X, C⁆ = (x : ℂ) • ⁅X, C⁆ := by
         rw [Ring.lie_def, Ring.lie_def, smul_mul_assoc, mul_smul_comm, ← smul_sub,
           Complex.coe_smul]
-        rfl
       rw [h1]
       exact S.smul_mem hX _
   have hnC : ∀ a s, ∀ C ∈ Subalgebra.centralizer ℂ (influenceSet b T E r a),

@@ -112,7 +112,7 @@ theorem IsNearProduct.regionMutualInformation_le {ψ : EuclideanSpace ℂ (∀ v
     vonNeumannEntropy_submatrix_equiv e _ (regionState_isHermitian _ ψ)
   rw [hS] at hcont
   have hne : Nonempty (RegionConfig β X) :=
-    Entropy.Matrix.PosSemidef.nonempty_of_trace_eq_one hα1
+    Matrix.nonempty_of_trace_eq_one α hα1
   have hlog : 0 ≤ Real.log (Real.exp 1 * Fintype.card (RegionConfig β X)) :=
     Real.log_nonneg (one_le_mul_of_one_le_of_one_le (Real.one_le_exp zero_le_one)
       (Nat.one_le_cast.mpr Fintype.card_pos))

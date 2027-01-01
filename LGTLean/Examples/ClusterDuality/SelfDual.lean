@@ -44,7 +44,7 @@ lemma i4_add (x y : ZMod 4) : i4 (x + y) = i4 x * i4 y := by
   rw [ZMod.val_add, ← pow_add, ← Complex.I_pow_eq_pow_mod]
 
 lemma i4_dbl (x : ZMod 2) : i4 (dbl x) = sgn ℂ x := by
-  rcases Hypercube.zmod_two_eq_zero_or_one x with rfl | rfl
+  rcases ZMod.eq_zero_or_one x with rfl | rfl
   · simp [i4_zero]
   · rw [show dbl 1 = 2 by decide, i4, show (2 : ZMod 4).val = 2 by decide]; simp
 
@@ -279,7 +279,7 @@ theorem eq_groundState {ψ : Pauli →ₗ[ℂ] ℂ} (hψ : IsState ψ)
     refine Finsupp.induction_linear (motive := fun a ↦ ∀ x, ψ (x * embed (bondStab a)) = ψ x) a
       (fun x ↦ by rw [bondStab_zero, map_one embed, mul_one]) (fun a b ha hb x ↦ ?_) fun j y x ↦ ?_
     · rw [← bondStab_mul, map_mul embed, ← mul_assoc, hb, ha]
-    · rcases Hypercube.zmod_two_eq_zero_or_one y with rfl | rfl
+    · rcases ZMod.eq_zero_or_one y with rfl | rfl
       · rw [single_zero, bondStab_zero, map_one embed, mul_one]
       · exact (hab j x).1
   refine hom_ext fun ⟨a, b⟩ ↦ ?_
@@ -302,8 +302,8 @@ theorem eq_groundState {ψ : Pauli →ₗ[ℂ] ℂ} (hψ : IsState ψ)
     simp only [pauliForm_apply, dot_single_right] at h1 h2
     rw [stab_symm, dot_single_right] at h2
     have hs : sgn ℂ (b j) = -sgn ℂ (stab a j) := by
-      rcases Hypercube.zmod_two_eq_zero_or_one (b j) with e | e <;> rcases
-        Hypercube.zmod_two_eq_zero_or_one (stab a j) with e' | e' <;>
+      rcases ZMod.eq_zero_or_one (b j) with e | e <;> rcases
+        ZMod.eq_zero_or_one (stab a j) with e' | e' <;>
         rw [e, e'] at hj ⊢ <;> simp at hj ⊢
     rw [hs, neg_smul, smul_neg, h2] at h1
     have : (2 : ℂ) * ψ (W _ (a, b)) = 0 := by linear_combination -h1

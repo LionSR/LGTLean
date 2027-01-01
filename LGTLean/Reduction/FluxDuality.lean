@@ -175,7 +175,7 @@ theorem hamiltonian_dualityVec (c : P → ZMod N) :
         ω (-l₀ e) • dualityVec B l₀ t (c + B e)) := by
     simp only [← diagEnd_dualityVec, ← diagEnd_neg_dualityVec]
     ext l
-    simp only [diagEnd_apply, Finsupp.finsetSum_apply, Finsupp.smul_apply, Finsupp.add_apply,
+    simp only [diagEnd_apply, _root_.sum_apply, Finsupp.smul_apply, Finsupp.add_apply,
       smul_eq_mul, Finset.sum_mul]
     exact Finset.sum_congr rfl fun e _ ↦ by ring
   have hp : ∀ p, b p • (ω (t p) • raise (fun e ↦ B e p) (dualityVec B l₀ t c) +
@@ -288,7 +288,7 @@ theorem sum_conj_dualityVec_mul [DecidableEq E] (c c' : P → ZMod N)
   obtain ⟨m, rfl⟩ := hc'
   have h₁ : ∀ c l, dualityVec B l₀ t c l =
       ∑ n : P → ZMod N, if B *ᵥ n + l₀ = l then ω (n ⬝ᵥ (t - c)) else 0 := fun c l ↦ by
-    simp only [dualityVec, Finsupp.finsetSum_apply, Finsupp.single_apply]
+    simp only [dualityVec, _root_.sum_apply, Finsupp.single_apply, @eq_comm _ l]
   have h₂ : ∀ n n' : P → ZMod N, ∀ u v : ℂ,
       ∑ l, conj (if B *ᵥ n + l₀ = l then u else 0) * (if B *ᵥ n' + l₀ = l then v else 0) =
         if B *ᵥ (n' - n) = 0 then conj u * v else 0 := fun n n' u v ↦ by
@@ -335,7 +335,7 @@ theorem sum_conj_dualityMap_mul [DecidableEq E] (ψ : (P → ZMod N) →₀ ℂ)
   have h₁ : ∀ (ψ : (P → ZMod N) →₀ ℂ) l,
       dualityMap B l₀ t ψ l = ∑ c, ψ c * dualityVec B l₀ t c l := fun ψ l ↦ by
     rw [dualityMap, Finsupp.linearCombination_apply, Finsupp.sum_fintype _ _ (by simp),
-      Finsupp.finsetSum_apply]
+      _root_.sum_apply]
     simp only [Finsupp.smul_apply, smul_eq_mul]
   simp only [h₁, map_sum, Finset.sum_mul_sum]
   rw [Finset.sum_comm, Finset.mul_sum]

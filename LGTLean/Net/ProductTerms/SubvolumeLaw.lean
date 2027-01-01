@@ -195,8 +195,9 @@ private theorem condEntropy_le_of_constants (hΔ : 0 < Δ) {Zmin : ℝ} (hZ4 : 4
         rw [Nat.cast_mul, Nat.cast_sub (by omega), Nat.cast_one] at h3
         linarith)
     have hsum : ∑ j ∈ Finset.Icc 1 m, 1 / (2 * (r : ℝ) + j * D) = Z := by
-      rw [← sum_range_succ_eq_sum_Icc (fun j : ℕ ↦ 1 / (2 * (r : ℝ) + j * D))]
-      simp only [Z, c]; push_cast; rfl
+      rw [show Finset.Icc 1 m = Finset.Ico 1 (m + 1) by ext; simp [Nat.lt_succ_iff],
+        Finset.sum_Ico_eq_sum_range, Nat.add_sub_cancel]
+      simp only [Z, c, add_comm 1]; push_cast; rfl
     rw [hsum] at hlow
     refine le_trans ?_ hlow
     have hDpos : (0 : ℝ) < D := by exact_mod_cast hD

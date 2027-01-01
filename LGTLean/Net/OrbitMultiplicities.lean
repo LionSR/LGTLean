@@ -5,6 +5,7 @@ Authors: LGTLean contributors
 -/
 import LGTLean.Net.OrbitCompression
 import Mathlib.LinearAlgebra.Lagrange
+import QICLean.Algebra.Hermitian.EigenvalueTracePower
 import QICLean.Analysis.FunctionalCalculus.TraceCFC
 
 /-!

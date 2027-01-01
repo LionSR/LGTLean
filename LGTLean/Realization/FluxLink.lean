@@ -71,7 +71,7 @@ theorem diagEnd_mul_of_forall {𝕜 X : Type*} [CommRing 𝕜] {φ : X → 𝕜}
     simp only [LinearMap.comp_apply, Finsupp.lsingle_apply, mul_apply_eq_comp, diagEnd_single,
       Module.algebraMap_end_apply, diagEnd_apply, mul_one]
     rw [show (Finsupp.single x (φ x) : X →₀ 𝕜) = φ x • Finsupp.single x 1 by simp, map_smul,
-      Finsupp.smul_apply, Finsupp.smul_apply, smul_eq_mul, smul_eq_mul]
+      _root_.smul_apply, _root_.smul_apply, smul_eq_mul, smul_eq_mul]
     by_cases h0 : K (Finsupp.single x 1) y = 0
     · rw [h0, mul_zero, mul_zero, mul_zero]
     · rw [h x y h0]
@@ -207,10 +207,10 @@ def weighted (K : Finset ℤ) (w : ℤ → ℂ) : FluxLink ℂ K where
   flux_raise x y h := by
     rw [Finsupp.lsum_single] at h
     split_ifs at h with h1
-    · rw [LinearMap.smul_apply, Finsupp.lsingle_apply, Finsupp.smul_apply,
+    · rw [LinearMap.smul_apply, Finsupp.lsingle_apply, _root_.smul_apply,
         Finsupp.single_apply] at h
       split_ifs at h with h2
-      · rw [← h2]
+      · exact congrArg Subtype.val h2
       · simp at h
     · simp at h
   lower_eq_star x y := by

@@ -178,7 +178,7 @@ theorem repr_apply_of_monomial {X M : Type*} [AddCommGroup M] [Module ℂ M]
     by_cases hx : ρ c = x
     · simp [← hx]
     · have : c ≠ ρ.symm x := fun hc ↦ hx (by simp [hc])
-      simp [hx, this]
+      simp [Ne.symm hx, Ne.symm this]
   exact LinearMap.congr_fun hL ψ
 
 variable {G : Type*} [Group G] (c : G →* ℂˣ) (s : V → ℤ)

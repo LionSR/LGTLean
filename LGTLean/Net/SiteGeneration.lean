@@ -47,7 +47,7 @@ theorem ketbraEnd_apply_basis (b : Module.Basis κ ℂ M) (a a' j : κ) :
     ketbraEnd b a a' (b j) = if j = a' then b a else 0 := by
   rw [ketbraEnd, LinearMap.smulRight_apply, Module.Basis.coord_apply, b.repr_self,
     Finsupp.single_apply]
-  split_ifs <;> simp
+  simp [eq_comm]
 
 theorem isAdjoint_ketbraEnd (b : Module.Basis κ ℂ M) (a a' : κ) :
     IsAdjoint b (ketbraEnd b a a') (ketbraEnd b a' a) := by

@@ -207,7 +207,7 @@ theorem toOrthonormal_blockBasis (J : ℕ) (i l M M' : Fin (J + 1)) :
   have h := blockBasis_repr_apply J (blockBasis J (i, l)) (M, M')
   rw [Module.Basis.repr_self, Finsupp.single_apply] at h
   rw [← h]
-  simp only [Prod.mk.injEq]
+  simp only [Prod.mk.injEq, eq_comm]
 
 /-- **The matrix of the link variable in the orthonormal representation basis**:
 `⟨K p q| U_{mm'} |J i l⟩ = √((J+1)/(K+1)) (J i; ½ m | K p) (J l; ½ m' | K q)`. Source:
@@ -653,13 +653,13 @@ theorem wilsonLoop_pureBasis_truncatedIndex (N : ℕ) {x : V} (p : Λ.Path x x)
       exact hr ((repr_truncatedCoupling_Urev D hD N a b k r).trans (ite_eq_right fun h ↦ hc h.2))
   have hsupp := (Module.Basis.mem_span_image _).mp hmem
   refine (pureBasis V E).ext_elem fun r ↦ ?_
-  simp only [map_sum, map_smul, Module.Basis.repr_self, Finsupp.finsetSum_apply,
-    Finsupp.smul_apply, Finsupp.single_apply, smul_eq_mul, mul_ite, mul_one, mul_zero]
+  simp only [map_sum, map_smul, Module.Basis.repr_self, _root_.sum_apply,
+    _root_.smul_apply, Finsupp.single_apply, smul_eq_mul, mul_ite, mul_one, mul_zero]
   by_cases hr : r ∈ Set.range (truncatedIndex V (E := E) (N := N))
   · obtain ⟨z, rfl⟩ := hr
-    simp only [truncatedIndex_injective.eq_iff, Finset.sum_ite_eq', Finset.mem_univ, ite_true]
+    simp only [truncatedIndex_injective.eq_iff, Finset.sum_ite_eq, Finset.mem_univ, ite_true]
     rfl
-  · rw [Finset.sum_eq_zero fun z _ ↦ ite_eq_right fun h ↦ hr ⟨z, h⟩]
+  · rw [Finset.sum_eq_zero fun z _ ↦ ite_eq_right fun h ↦ hr ⟨z, h.symm⟩]
     by_contra h
     exact hr (hsupp (Finsupp.mem_support_iff.mpr h))
 

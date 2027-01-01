@@ -271,7 +271,7 @@ theorem norm_phaseEnergy_le {lam : ℝ} (hlam : 0 ≤ lam) {φ : ∀ v, Fin (n v
   rw [diagonal_phaseEnergy]
   refine (norm_add_le _ _).trans ?_
   rw [norm_smul, norm_smul, norm_half_le hlam, Complex.norm_real, Real.norm_of_nonneg hlam]
-  have h4 := mul_le_mul_of_nonneg_left (Matrix.l2_opNorm_one_le (n := ∀ v, Fin (n v))) hlam
+  have h4 := mul_le_mul_of_nonneg_left ((IsStarProjection.one (Matrix (∀ v, Fin (n v)) (∀ v, Fin (n v)) ℂ)).norm_le) hlam
   have h5 := mul_le_mul_of_nonneg_left h3 (by linarith : 0 ≤ lam / 2)
   linarith
 
@@ -304,7 +304,7 @@ theorem hasProductDecomposition_phaseEnergy {lam : ℝ} (hlam : 0 ≤ lam)
     simp only [cons_val_zero, cons_val_one, cons_val, smul_kronecker, ← hP, ← hQ, smul_add]
     rw [add_assoc]
   · fin_cases a
-    · exact norm_smul_mul_le hlam hz1 Matrix.l2_opNorm_one_le Matrix.l2_opNorm_one_le
+    · exact norm_smul_mul_le hlam hz1 (IsStarProjection.one _).norm_le (IsStarProjection.one _).norm_le
     · exact norm_smul_mul_le hlam hz2 hP1 hQ1
     · exact norm_smul_mul_le (X := Pᴴ) (Y := Qᴴ) hlam hz2 (by rwa [l2_opNorm_conjTranspose])
         (by rwa [l2_opNorm_conjTranspose])

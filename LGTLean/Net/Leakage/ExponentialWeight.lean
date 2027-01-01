@@ -184,6 +184,7 @@ theorem of_monomials {ι : Type*} [Fintype ι] {ω : κ → ℂ} {c : ι → κ 
       refine Finset.sum_congr rfl fun i _ ↦ ?_
       rw [map_smul, Finsupp.smul_apply, b.repr_self, Finsupp.single_apply, smul_eq_mul, mul_ite,
         mul_one, mul_zero]
+      exact if_congr eq_comm rfl rfl
   refine of_entries hH h0 (fun k j h ↦ ?_) fun k ↦ ?_
   · rcases eq_or_ne j k with rfl | hjk
     · simp

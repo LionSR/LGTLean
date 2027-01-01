@@ -63,8 +63,8 @@ the statement here carries `|t|³` and holds for every real `t`.
   `List.ofFn` as sums over positions.
 * `ProductFormula.norm_exp_mul_exp_mul_exp_sub_exp_le_nested` — one symmetric step for two
   elements, in nested commutators.
-* `ProductFormula.norm_symmStep_sub_exp_le_nested` — one symmetric step for a family.
-* `ProductFormula.norm_strang_sub_exp_le_nested` — the second-order formula for contractive
+* `ProductFormula.norm_symmStep_sub_exp_le_nested_of_contractive` — one symmetric step for a family.
+* `ProductFormula.norm_strang_sub_exp_le_nested_of_contractive` — the second-order formula for contractive
   exponentials, in nested commutators.
 * `ProductFormula.norm_exp_sub_trotter_le` — `Firstorder`, as stated in the source.
 * `ProductFormula.norm_exp_sub_trotter_perm_le` — the same bound for every order of the factors.
@@ -336,7 +336,7 @@ variable [CompleteSpace 𝔸] {A}
 contraction for every list `l` and real `u`, then for real `r`
 `‖∏^{sym}_{k ∈ order} e^{r A_k} - e^{r ∑_k A_k}‖ ≤ |r|³/12 ∑_k (‖[[A_k, R_k], R_k]‖ +
 ½ ‖[[A_k, R_k], A_k]‖)`. -/
-theorem norm_symmStep_sub_exp_le_nested
+theorem norm_symmStep_sub_exp_le_nested_of_contractive
     (hA : ∀ (l : List κ) (u : ℝ), ‖exp ((u : ℂ) • gen A l)‖ ≤ 1) (r : ℝ) :
     ∀ order : List κ,
       ‖symmStep A order r - exp ((r : ℂ) • gen A order)‖ ≤ |r| ^ 3 / 12 * nestedSum A order
@@ -367,7 +367,7 @@ theorem norm_symmStep_sub_exp_le_nested
       have e1 := hexph 1
       rw [one_smul] at e1
       exact (norm_mul_le_of_norm_le_one_right e1).trans <|
-        (norm_mul_le_of_norm_le_one_left e1).trans (norm_symmStep_sub_exp_le_nested hA r l)
+        (norm_mul_le_of_norm_le_one_left e1).trans (norm_symmStep_sub_exp_le_nested_of_contractive hA r l)
     have hC : h * y - y * h = ((r / 2 : ℝ) * r : ℂ) • X := by
       rw [hh, hy, smul_mul_smul_sub]
     have hn : ‖exp h * exp y * exp h - exp (h + h + y)‖ ≤
@@ -419,7 +419,7 @@ theorem norm_lie_sub_exp_le_of_contractive (order : List κ) (t : ℝ) {m : ℕ}
 a contraction for every `k` and every real `u`, then
 `‖strang A order t m - e^{t ∑ A_k}‖ ≤ |t|³/(12m²) ∑_k (‖[[A_k, R_k], R_k]‖ +
 ½ ‖[[A_k, R_k], A_k]‖)`, `R_k` the sum after the position `k`. -/
-theorem norm_strang_sub_exp_le_nested (order : List κ) (t : ℝ) {m : ℕ} (hm : 0 < m) :
+theorem norm_strang_sub_exp_le_nested_of_contractive (order : List κ) (t : ℝ) {m : ℕ} (hm : 0 < m) :
     ‖strang A order t m - exp ((t : ℂ) • gen A order)‖ ≤
       |t| ^ 3 / (12 * m ^ 2) * nestedSum A order := by
   rcases order with - | ⟨a, l⟩
@@ -437,7 +437,7 @@ theorem norm_strang_sub_exp_le_nested (order : List κ) (t : ℝ) {m : ℕ} (hm 
     (norm_exp_ofReal_smul_gen_le hA h1 (a :: l) (t / m)) m
   rw [← hr, exp_smul_div_pow hm.ne', hr, one_pow, mul_one] at h
   rw [strang, hr]
-  refine h.trans ((mul_le_mul_of_nonneg_left (norm_symmStep_sub_exp_le_nested
+  refine h.trans ((mul_le_mul_of_nonneg_left (norm_symmStep_sub_exp_le_nested_of_contractive
     (norm_exp_ofReal_smul_gen_le hA h1) (t / m) (a :: l)) hm'.le).trans_eq ?_)
   rw [abs_div, Nat.abs_cast]
   field_simp
@@ -587,7 +587,7 @@ theorem norm_exp_sub_symmetricTrotter_le (t : ℝ) {N : ℕ} (hN : 0 < N) :
           (∑ j with k < j, H j) * H k)‖ +
         ‖(H k * ∑ j with k < j, H j - (∑ j with k < j, H j) * H k) * H k -
           H k * (H k * ∑ j with k < j, H j - (∑ j with k < j, H j) * H k)‖ / 2) := by
-  have h := norm_strang_sub_exp_le_nested (A := fun j ↦ (-Complex.I) • H j)
+  have h := norm_strang_sub_exp_le_nested_of_contractive (A := fun j ↦ (-Complex.I) • H j)
     (fun k u ↦ by rw [smul_neg_I_smul]; exact hH k u) (List.ofFn id) t hN
   have hprod : strang (fun j ↦ (-Complex.I) • H j) (List.ofFn id) t N =
       symmetricTrotter H t N := by

@@ -112,9 +112,9 @@ theorem coeff_amplitudePoly_eq (S : Matrix k k ℂ) (T : Matrix (m ⊕ k) (m ⊕
   simp only [coeff_monomial, Finsupp.single_apply]
   by_cases h : j < nilpotencyClass (quadratic T)
   · rw [Finset.sum_eq_single_of_mem j (Finset.mem_range.mpr h)
-      fun i _ hi ↦ ite_eq_right hi, ite_eq_left rfl]
-  · rw [Finset.sum_eq_zero fun i hi ↦ ite_eq_right fun h' : i = j ↦
-      h (h' ▸ Finset.mem_range.mp hi),
+      fun i _ hi ↦ ite_eq_right (Ne.symm hi), ite_eq_left rfl]
+  · rw [Finset.sum_eq_zero fun i hi ↦ ite_eq_right fun h' : j = i ↦
+      h (h'.symm ▸ Finset.mem_range.mp hi),
       pow_eq_zero_of_le (not_lt.mp h) (pow_nilpotencyClass (isNilpotent_pairingOf _ _ _))]
     simp
 

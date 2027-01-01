@@ -3,6 +3,7 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
+import QICLean.Analysis.Norm.MatrixToEuclidean
 import LGTLean.Net.SpectralFlow.Step
 import QICLean.Analysis.FunctionalCalculus.ModularExpectation
 
@@ -126,7 +127,7 @@ theorem mapsTo_balancedIntertwiner [Nonempty J] {H' : Matrix n n ℂ} {p : ℕ} 
   have h2 := h.energy_le (v j) (Submodule.subset_span ⟨j, rfl⟩)
   have h3 := (Complex.re_le_norm ⟪v j, toEuclideanLin (H - H') (v j)⟫_ℂ).trans
     ((norm_inner_le_norm _ _).trans (mul_le_mul_of_nonneg_left
-      (Entropy.norm_toEuclideanLin_le _ _) (norm_nonneg _)))
+      (Matrix.norm_toEuclideanLin_apply_le _ _) (norm_nonneg _)))
   rw [map_sub, LinearMap.sub_apply, inner_sub_right, Complex.sub_re] at h3
   rw [h.orthonormal.1, one_pow, mul_one] at h1 h2
   rw [h.orthonormal.1, one_mul, mul_one] at h3

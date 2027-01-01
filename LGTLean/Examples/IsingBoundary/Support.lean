@@ -80,10 +80,10 @@ theorem IsMoment.pair_pos (hh : IsMoment h) (ha : 0 < a) (hb : 0 ≤ b)
 
 private theorem pair_flip (x y : 𝕍) (U : 𝕌) :
     chi (pairCharge x y) (signEquiv ∘ flipAll U) = chi (pairCharge x y) (signEquiv ∘ U) := by
-  simp only [pairCharge,chi_add,chi_single]
-  change sgn (Multiplicative.ofAdd 1 * U x) * sgn (Multiplicative.ofAdd 1 * U y) =
-    sgn (U x) * sgn (U y)
-  rw [signR_ofAdd_mul,signR_ofAdd_mul,neg_mul_neg]
+  have hf (p : 𝕍) : flipAll U p = Multiplicative.ofAdd 1 * U p := rfl
+  simp only [pairCharge,chi_add,chi_single,Function.comp_apply,hf]
+  have he (g : Multiplicative (ZMod 2)) : ((signEquiv g : ℤ) : ℝ) = sgn g := rfl
+  simp only [he, signR_ofAdd_mul,neg_mul_neg]
 
 theorem odd_if_zero (hh : IsMoment h) (hp : ∀ x y, 0 < h (pairCharge x y))
     (u : 𝕊) (hz : h u = 0) (U : 𝕌) :
@@ -105,7 +105,7 @@ theorem odd_if_zero (hh : IsMoment h) (hp : ∀ x y, 0 < h (pairCharge x y))
   have hu : u = Pi.single x 1 := by
     ext z
     by_cases hzx : z = x
-    · rw [hzx,Pi.single_eq_same,(Hypercube.zmod_two_eq_zero_or_one _).resolve_left hx]
+    · rw [hzx,Pi.single_eq_same,(ZMod.eq_zero_or_one _).resolve_left hx]
     rw [Pi.single_eq_of_ne hzx]
     exact not_not.mp fun h ↦ hy ⟨z,h,Ne.symm hzx⟩
   rw [hu,chi_single,chi_single]

@@ -6,6 +6,7 @@ Authors: LGTLean contributors
 import LGTLean.Models.YangMills.HilbertSpace
 import LGTLean.Realization.CompactLatticeL2
 import LGTLean.Realization.RepresentativeFunctionsDense
+import Mathlib.LinearAlgebra.PiTensorProduct.Finite
 
 /-!
 # The physical Hilbert space of a lattice gauge theory with a compact gauge group

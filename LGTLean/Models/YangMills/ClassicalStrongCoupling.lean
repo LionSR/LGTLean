@@ -195,19 +195,22 @@ theorem strongCoupling_compactSymplectic :
       (2 * (Fintype.card n : ℝ) + 1) / 4 * g2 ^ 2 := by
     rw [Fintype.card_sum]
     push_cast
-    linarith
+    linarith only [hstrong]
   have hneg : compactSymplecticHom n ⟨-1, neg_one_mem_compactSymplecticGroup⟩ = (-1 : ℂ) • 1 := by
     rw [neg_one_smul]
     rfl
-  have h1 := hasMassGap_of_hasLinkGap continuous_compactSymplecticHom μ hT
+  have h1 := hasMassGap_of_hasLinkGap (n := n ⊕ n) continuous_compactSymplecticHom μ hT
     compactSymplecticHom_mem_unitaryGroup (hasLinkGap_compactSymplectic hT)
     hT.sum_mul_self_compactSymplectic hΛ hg hs
     (by positivity)
-  have h2 := hasLinearPotential_of_hasLinkGap continuous_compactSymplecticHom μ hT
+  have hcen : (⟨-1, neg_one_mem_compactSymplecticGroup⟩ : compactSymplecticGroup n) ∈
+      Subgroup.center (compactSymplecticGroup n) :=
+    Subgroup.mem_center_iff.2 fun g ↦ Subtype.ext
+      ((mul_neg_one g.val).trans (neg_one_mul g.val).symm)
+  have h2 := hasLinearPotential_of_hasLinkGap (n := n ⊕ n) continuous_compactSymplecticHom μ hT
     compactSymplecticHom_mem_unitaryGroup (hasLinkGap_compactSymplectic hT)
     hT.sum_mul_self_compactSymplectic hΛ hg hs
-    (Subgroup.mem_center_iff.2 fun g ↦ Subtype.ext
-      ((mul_neg_one g.val).trans (neg_one_mul g.val).symm)) (by norm_num) hneg
+    hcen (by norm_num) hneg
   rw [Fintype.card_sum, excitedLinkEnergy_compactSymplectic] at h1 h2
   rw [show 4 / 5 * (g2 / 2 * ((2 * (Fintype.card n : ℝ) + 1) / 4)) =
     g2 * (2 * (Fintype.card n : ℝ) + 1) / 10 by ring] at h1

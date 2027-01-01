@@ -310,7 +310,7 @@ theorem excSiteNorm_dressingCoeff_le (h : IsWeakPerturbationIn σ p ε S A Δ v 
     rwa [hψ, hφ1, Complex.norm_real, Real.norm_of_nonneg (apply_nonneg _ _)] at h2
   have h2 : Tendsto (fun r : ℝ ↦ 1 / (2 * (k : ℝ)) / r ^ n) (𝓝[<] 1) (𝓝 (1 / (2 * k))) := by
     have h3 : ContinuousAt (fun r : ℝ ↦ 1 / (2 * (k : ℝ)) / r ^ n) 1 :=
-      continuousAt_const.div (by fun_prop) (by simp)
+      continuousAt_const.div (continuousAt_id.pow n) (by change (1 : ℝ) ^ n ≠ 0; simp)
     have h4 := h3.tendsto
     simp only [one_pow, div_one] at h4
     exact h4.mono_left nhdsWithin_le_nhds

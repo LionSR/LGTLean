@@ -80,7 +80,9 @@ theorem hasColumn_withZero {w : (B → ℝ) → ℝ} (hA : HasColumn (energyLabe
       energyLabel (withZero h B') (Sum.elim I I') X = energyLabel h I X := by
     funext x b
     simp only [Function.comp, energyLabel_withZero, Sum.elim_inl]
-  refine HasColumn.refine (f := fun (l : B ⊕ B' → ℝ) b ↦ l (.inl b)) (by rwa [h1])
+  refine HasColumn.refine (g := (1 : (B → ℝ) → ℝ)) (V := A) (w := w)
+    (ℓ₂ := energyLabel (withZero h B') (Sum.elim I I') X)
+    (f := fun (l : B ⊕ B' → ℝ) b ↦ l (.inl b)) (by rwa [h1])
     (fun _ ↦ zero_le_one) ?_
   intro l k k' hk h2 h3
   obtain ⟨x, y, hx, -, -⟩ := exists_of_labelCut_ne_zero h2

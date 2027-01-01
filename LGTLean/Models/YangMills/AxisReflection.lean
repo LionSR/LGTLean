@@ -296,8 +296,9 @@ theorem IsLinkBasis.exists_axisReflection (hT : IsColourBasis T) (L D : ℕ) [Ne
       (plaq' := fun _ ↦ hypercubicSquares L D (reflectPlaquettes L i p))
       (fun u ↦ Finset.sum_congr rfl fun _ _ ↦ htr i u p 1) ψ
     simp only [Finset.univ_unique, Finset.sum_singleton, hb.magneticOperator_two,
-      _root_.smul_apply, map_smul] at h1
-    exact smul_right_injective _ (by norm_num) h1
+      _root_.smul_apply, map_smul, orientedSteps, Bool.false_eq_true, ↓reduceIte] at h1
+    have h2 := smul_right_injective (ConfigL2 ((Fin D → ZMod L) × Fin D) κ) (by norm_num) h1
+    rw [h2]
   · exact hb.latticeSymmetry_magnetic hJ (axisReflection L i) (P := PlaquetteIndex L D)
       (P' := PlaquetteIndex L D) (β := fun _ ↦ β) (β' := fun _ ↦ β)
       (plaq := hypercubicSquares L D) (plaq' := hypercubicSquares L D) (fun u ↦ by

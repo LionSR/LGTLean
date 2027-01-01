@@ -63,7 +63,7 @@ theorem exists_isLinkBasis_of_eigen (μ : Measure G) [IsProbabilityMeasure μ]
         Finsupp.single_apply, smul_eq_mul]
       by_cases hl : l = k
       · rw [hl]
-      · simp [hl]
+      · simp [Ne.symm hl]
     exact LinearMap.congr_fun h f
   have h1 : (1 : Space D) ≠ 0 := fun h ↦ one_ne_zero (α := ℂ) (congrArg (fun f ↦ f.val 1) h)
   obtain ⟨o, ho⟩ : ∃ o, b.repr 1 o ≠ 0 := by

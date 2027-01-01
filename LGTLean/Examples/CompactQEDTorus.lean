@@ -272,7 +272,7 @@ theorem sum_flow_rowWalk (y : ZMod L) : ∀ (d : ℕ) (x : ZMod L),
   | 0, x => by simp [Z2.rowWalk, Lattice.Path.flow]
   | d + 1, x => by
     obtain ⟨h1, h2⟩ := sum_flow_rowWalk y d (x + 1)
-    simp only [Z2.rowWalk, Lattice.Path.flow, Pi.add_apply, sum_add_distrib]
+    simp only [Z2.rowWalk, Lattice.Path.flow_cast, Lattice.Path.flow, Pi.add_apply, sum_add_distrib]
     constructor
     · refine (congrArg _ h1).trans ?_
       simp [Pi.single_apply, add_comm]

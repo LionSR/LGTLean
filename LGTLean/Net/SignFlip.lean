@@ -195,12 +195,13 @@ theorem region_le_span_signFlip (Y : Finset 𝔼) {O : ConfigL2 𝔼 ℤˣ →L[
           (ketL2 y) x = O (ketL2 (signOn S * signOn F)) (signOn S) *
             ((if ∀ e ∈ Y, x e = signOn S e then 1 else 0) *
               if x * signOn F = y then 1 else 0) := fun F S ↦ by
-      rw [← sum_signAt_mul, _root_.smul_apply, _root_.smul_apply, _root_.sum_apply, lp.coeFn_smul,
-        lp.coeFn_smul, lp.coeFn_sum, Pi.smul_apply, Pi.smul_apply, Finset.sum_apply, smul_eq_mul,
+      rw [← sum_signAt_mul, _root_.smul_apply, _root_.smul_apply,
+        _root_.smul_apply, _root_.smul_apply, _root_.sum_apply, _root_.sum_apply,
+        smul_eq_mul,
         smul_eq_mul, mul_assoc, sum_mul]
       congr 2
       refine sum_congr rfl fun G _ ↦ ?_
-      rw [_root_.smul_apply, lp.coeFn_smul, Pi.smul_apply, signFlip_ketL2, smul_eq_mul, mul_assoc]
+      rw [_root_.smul_apply, _root_.smul_apply, signFlip_ketL2, smul_eq_mul, mul_assoc]
     simp only [_root_.sum_apply, lp.coeFn_sum, Finset.sum_apply, h1]
     set S₀ := Y.filter fun e ↦ x e = -1 with hS₀
     have hS₀x : ∀ e ∈ Y, x e = signOn S₀ e := fun e he ↦ (flipAt_filter Y x he).symm

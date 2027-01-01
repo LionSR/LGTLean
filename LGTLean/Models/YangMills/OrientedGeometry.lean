@@ -6,6 +6,7 @@ Authors: LGTLean contributors
 import LGTLean.Gauge.Lattices.HypercubicPlaquettePairs
 import LGTLean.Gauge.PathNodup
 import LGTLean.Models.YangMills.LoopOperator
+import Mathlib.Logic.Equiv.Bool
 
 /-!
 # Indices and reversal for an oriented plaquette band

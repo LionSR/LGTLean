@@ -346,7 +346,7 @@ theorem torusDualityMap_dualBasis_eq_zero (s : ℤˣ × ℤˣ) {μ : ZMod L × Z
     rintro rfl
     exact hμ (by simpa [fluxMap_torus] using prod_plaquetteSign q.2)
   rw [configBasis_repr_torusDualityMap, Module.Basis.repr_self, Finsupp.single_apply,
-    ite_eq_right_iff.mpr fun h ↦ (hne h).elim, mul_zero, map_zero, Finsupp.coe_zero,
+    if_neg (Ne.symm hne), mul_zero, map_zero, Finsupp.coe_zero,
     Pi.zero_apply]
 
 /-- The four twisted duality maps together: `x ↦ Σ_s W_s (x s)`. -/

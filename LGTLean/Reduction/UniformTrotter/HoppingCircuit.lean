@@ -18,7 +18,7 @@ file replaces it by the gates `e^{-i s k_e}` of single links, in any order `e_1,
 
 (`LGT.UniformTrotter.FluxHopping.hopCircuit`). Let the amplitudes be at most `κ` and let every
 hopping term commute with all but `D` others. The second-order product formula in nested commutators
-(`ProductFormula.norm_symmStep_sub_exp_le_nested`) then has the error
+(`ProductFormula.norm_symmStep_sub_exp_le_nested_of_contractive`) then has the error
 
 `‖hopCircuit(τ) - e^{-i τ K}‖ ≤ (2/3) |E| D² κ³ |τ|³`
 
@@ -282,7 +282,7 @@ theorem norm_hopCircuit_sub_le {D : ℕ} (h𝓚 : 𝓚.IsLocal D) {l : List E} (
     | cons a l ih => rw [gen_cons]; exact (𝓚.isSelfAdjoint_hop a).add ih
   have hop : gen (fun e ↦ 𝓚.hop e) l = 𝓚.op := by
     rw [gen, ← sum_eq_sum_map _ hl hl', op]
-  have h1 := norm_symmStep_sub_exp_le_nested (A := fun e ↦ Complex.I • 𝓚.hop e) (fun l u ↦
+  have h1 := norm_symmStep_sub_exp_le_nested_of_contractive (A := fun e ↦ Complex.I • 𝓚.hop e) (fun l u ↦
     ContinuousLinearMap.opNorm_le_bound _ zero_le_one fun ψ ↦ by
       rw [hgen, FluxTail.norm_exp_smul_apply (hsa l), one_mul]) (-τ) l
   have h2 := nestedSum_le_of_degree (fun e ↦ Complex.I • 𝓚.hop e) (fun e e' ↦ e' ∈ S e)

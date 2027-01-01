@@ -72,6 +72,9 @@ theorem trace_wigner (J : ℕ) (g : SU2) :
       Complex.exp (θ 1 * Complex.I) ^ a]
   exact Finset.sum_congr rfl fun a _ ↦ by rw [diag_apply, wigner_diagonal]; simp
 
+-- Use the subtype measurable space in which `SU2Irreps.haarSU2` is defined.
+attribute [local instance high] Subtype.instMeasurableSpace
+
 variable {κ : Type*} [Fintype κ] [DecidableEq κ] {T : κ → lieAlgebra (specialUnitaryHom (Fin 2))}
 
 /-- **The electric energy of the representation of spin `j = J / 2` is `j (j + 1)`.** -/

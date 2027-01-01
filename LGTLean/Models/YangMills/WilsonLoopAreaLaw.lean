@@ -8,6 +8,7 @@ import LGTLean.Models.YangMills.InfiniteVolumeTheory
 import LGTLean.Models.YangMills.LoopHeights
 import LGTLean.Models.YangMills.WilsonLoopCells
 import LGTLean.Models.YangMills.UnitaryStrongCoupling
+import Mathlib.Analysis.Real.Pi.Irrational
 
 /-!
 # The area law of the Wilson loops in the vacuum at strong coupling

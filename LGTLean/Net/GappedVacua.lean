@@ -3,6 +3,7 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
+import QICLean.Analysis.Norm.MatrixToEuclidean
 import QICLean.ManyBody.Hamiltonian.GroundSpace
 import QICLean.Spectral.Filter.PositiveReplacement
 import QICLean.Analysis.FunctionalCalculus.ModularExpectation
@@ -294,7 +295,7 @@ theorem norm_inner_filterIntegral_sub_le [Fintype J] (h : IsGappedVacua H v E₀
       ring
     have h4 : ‖⟪b i, toEuclideanLin A (b l)⟫_ℂ‖ ≤ ‖A‖ := by
       refine (norm_inner_le_norm _ _).trans ?_
-      have := Entropy.norm_toEuclideanLin_le A (b l)
+      have := Matrix.norm_toEuclideanLin_apply_le A (b l)
       rw [hb1, mul_one] at this
       rwa [hb1, one_mul]
     have h5 : ‖⟪x, b i⟫_ℂ‖ ≤ ‖x‖ := by

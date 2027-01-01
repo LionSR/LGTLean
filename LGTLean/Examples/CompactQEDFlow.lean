@@ -461,6 +461,31 @@ theorem IsSolution.exists_extension (hρ : IsHalfSystem ρ) {a b : ℝ} (hab : a
   rw [ite_eq_right hk, ite_eq_right hk, h1]
   simp [zParam]
 
+private theorem hasDerivAt_varEnergy_zero (hρ : IsHalfSystem ρ) (EC : ℝ)
+    (hg : ∀ t k, g t (-k) = g t k) (hh : ∀ t k, h t (-k) = h t k)
+    (h0 : ∀ t, ∀ k ≠ 0, 0 < g t k)
+    {t : ℝ} {g' h' : ZMod L × ZMod L → ℝ}
+    (hdg : ∀ k ≠ 0, HasDerivAt (fun s ↦ g s k) (g' k) t)
+    (hdh : ∀ k ≠ 0, HasDerivAt (fun s ↦ h s k) (h' k) t)
+    (hm : EquationsOfMotion e ε ρ (g t) (h t) g' h') :
+    HasDerivAt (fun s ↦ varEnergy e EC (g s) (h s) ε) 0 t := by
+  have hg' : ∀ k ≠ 0, g' (-k) = g' k := fun k hk ↦
+    ((hdg (-k) (neg_ne_zero.mpr hk)).congr_of_eventuallyEq
+      (.of_forall fun s ↦ (hg s k).symm)).unique (hdg k hk)
+  have hh' : ∀ k ≠ 0, h' (-k) = h' k := fun k hk ↦
+    ((hdh (-k) (neg_ne_zero.mpr hk)).congr_of_eventuallyEq
+      (.of_forall fun s ↦ (hh s k).symm)).unique (hdh k hk)
+  have h1 := ((isRealTimeVelocity_iff_equationsOfMotion (hg t) (hh t)
+    (h0 t) e EC ε hρ g' h').mpr hm).hasDerivAt_energy
+      (isFormalAdjoint_hamiltonianL2 e EC ε)
+      (u := fun s ↦ gaussianElt e EC (g s) (h s) ε (h0 s))
+      (hasDerivAt_gaussianState (g := g) (h := h)
+        (hg t) (hh t) (h0 t) hg' hh' hdg hdh ε hρ)
+      (continuousAt_hamiltonianL2 (g := g) (h := h) h0 hdg hdh e EC ε)
+      (gaussianState_ne_zero (hg t) (hh t) (h0 t) ε)
+  exact (h1.ofReal_comp.congr_deriv ofReal_zero).congr_of_eventuallyEq
+    (.of_forall fun s ↦ (energy_gaussianElt (hg s) (hh s) (h0 s) e EC ε).symm)
+
 /-- **Conservation of the energy**: the variational energy is constant along a solution of the
 equations of motion on an open interval. Source: arXiv:2006.10038v2, lines 487 and 535, where
 this is checked numerically. -/
@@ -472,45 +497,27 @@ theorem IsSolution.varEnergy_eq (hρ : IsHalfSystem ρ) {a b : ℝ}
     obtain ⟨g', h', hdg, hdh, hm⟩ := H.motion t ht
     have hJ := isOpen_Ioo.mem_nhds ht
     -- Outside the interval the solution is replaced by its value at `t`.
-    let r : ℝ → ℝ := fun s ↦ open Classical in if s ∈ Set.Ioo a b then s else t
-    have hr : ∀ s, r s ∈ Set.Ioo a b := fun s ↦ by
-      simp only [r]
+    obtain ⟨r, hr, hr'⟩ : ∃ r : ℝ → ℝ, (∀ s, r s ∈ Set.Ioo a b) ∧ r =ᶠ[𝓝 t] id := by
+      classical
+      refine ⟨fun s ↦ if s ∈ Set.Ioo a b then s else t, fun s ↦ ?_,
+        eventually_of_mem hJ fun s hs ↦ ite_eq_left hs⟩
+      dsimp only
       split_ifs with h
       exacts [h, ht]
-    have hr' : r =ᶠ[𝓝 t] id := eventually_of_mem hJ fun s hs ↦ ite_eq_left hs
-    have hrt : r t = t := ite_eq_left ht
+    have hrt : r t = t := hr'.eq_of_nhds
     have hdg' : ∀ k ≠ 0, HasDerivAt (fun s ↦ g (r s) k) (g' k) t := fun k hk ↦
       (hdg k hk).congr_of_eventuallyEq (hr'.mono fun s hs ↦ congrArg (g · k) hs)
     have hdh' : ∀ k ≠ 0, HasDerivAt (fun s ↦ h (r s) k) (h' k) t := fun k hk ↦
       (hdh k hk).congr_of_eventuallyEq (hr'.mono fun s hs ↦ congrArg (h · k) hs)
-    have hg' : ∀ k ≠ 0, g' (-k) = g' k := fun k hk ↦
-      ((hdg' (-k) (neg_ne_zero.mpr hk)).congr_of_eventuallyEq
-        (.of_forall fun s ↦ (H.even_re _ (hr s) k).symm)).unique (hdg' k hk)
-    have hh' : ∀ k ≠ 0, h' (-k) = h' k := fun k hk ↦
-      ((hdh' (-k) (neg_ne_zero.mpr hk)).congr_of_eventuallyEq
-        (.of_forall fun s ↦ (H.even_im _ (hr s) k).symm)).unique (hdh' k hk)
-    have h0 := fun s ↦ H.pos _ (hr s)
-    have h1 := ((isRealTimeVelocity_iff_equationsOfMotion (H.even_re _ (hr t)) (H.even_im _ (hr t))
-      (h0 t) e EC ε hρ g' h').mpr (by rw [hrt]; exact hm)).hasDerivAt_energy
-        (isFormalAdjoint_hamiltonianL2 e EC ε)
-        (u := fun s ↦ gaussianElt e EC (g (r s)) (h (r s)) ε (h0 s))
-        (hasDerivAt_gaussianState (g := fun s ↦ g (r s)) (h := fun s ↦ h (r s))
-          (H.even_re _ (hr t)) (H.even_im _ (hr t)) (h0 t) hg' hh' hdg' hdh' ε hρ)
-        (continuousAt_hamiltonianL2 (g := fun s ↦ g (r s)) (h := fun s ↦ h (r s)) h0 hdg' hdh'
-          e EC ε)
-        (gaussianState_ne_zero (H.even_re _ (hr t)) (H.even_im _ (hr t)) (h0 t) ε)
-    refine (h1.ofReal_comp.congr_deriv ofReal_zero).congr_of_eventuallyEq
-      (hr'.mono fun s hs ↦ ?_)
-    refine Eq.trans ?_ (energy_gaussianElt (H.even_re _ (hr s)) (H.even_im _ (hr s)) (h0 s)
-      e EC ε).symm
-    exact congrArg (fun s ↦ varEnergy e EC (g s) (h s) ε) hs.symm
-  exact (convex_Ioo a b).is_const_of_fderivWithin_eq_zero (𝕜 := ℝ)
+    refine (hasDerivAt_varEnergy_zero (g := g ∘ r) (h := h ∘ r) (ε := ε)
+      (e := e) hρ EC (fun s ↦ H.even_re _ (hr s)) (fun s ↦ H.even_im _ (hr s))
+      (fun s ↦ H.pos _ (hr s)) (g' := g') (h' := h') hdg' hdh' ?_).congr_of_eventuallyEq
+        (hr'.mono fun s hs ↦ congrArg (fun s ↦ varEnergy e EC (g s) (h s) ε) hs.symm)
+    simpa only [Function.comp_apply, hrt] using hm
+  exact isOpen_Ioo.is_const_of_deriv_eq_zero isPreconnected_Ioo
+    (f := fun s ↦ varEnergy e EC (g s) (h s) ε)
     (fun t ht ↦ (key t ht).differentiableAt.differentiableWithinAt)
-    (fun t ht ↦ by
-      rw [((key t ht).hasDerivWithinAt.hasFDerivWithinAt).fderivWithin
-        (isOpen_Ioo.uniqueDiffWithinAt ht)]
-      ext
-      simp) hs ht
+    (fun {t} ht ↦ (key t ht).deriv) hs ht
 
 end Solutions
 

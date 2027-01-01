@@ -130,8 +130,7 @@ theorem finiteL2_mem_generatorGraph_diagonalFlow {A B : Type*} [Fintype A] (j : 
     have h2 := isGeneratedBy_diagonalFlow (b := e) (ω := g)
       (D := diagonalEnd e fun k ↦ (g k : ℂ)) (fun k ↦ diagonalEnd_basis _ k) (e b)
     have h3 : toL2 e (e b) = ketL2 b := lp.ext (funext fun b' ↦ by
-      rw [toL2_apply, e.repr_self, ketL2_apply, Finsupp.single_apply]
-      exact if_congr eq_comm rfl rfl)
+      rw [toL2_apply, e.repr_self, ketL2_apply, Finsupp.single_apply])
     rw [diagonalEnd_basis, map_smul, h3] at h2
     exact h2
   have h2 := Submodule.sum_mem _ fun a (_ : a ∈ Finset.univ) ↦

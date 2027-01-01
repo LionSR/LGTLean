@@ -185,8 +185,8 @@ theorem add (h : hb.IsLocalCommutator a β O C) (h' : hb.IsLocalCommutator a β 
   obtain ⟨hO, K, hK, rfl⟩ := hB (B ∪ B') Finset.subset_union_left
   obtain ⟨hO', K', hK', rfl⟩ := hB' _ (Finset.subset_union_right (s₁ := B))
   refine ⟨B ∪ B', Subalgebra.add_mem _ hO hO', K + K', fun x y ↦ ?_, ?_⟩
-  · rw [_root_.add_apply, _root_.add_apply, lp.coeFn_add, lp.coeFn_add, Pi.add_apply,
-      Pi.add_apply, hK, hK', mul_add]
+  · simp only [_root_.add_apply, mul_add]
+    rw [hK, hK']
   · rw [add_add_add_comm, ← Finset.sum_add_distrib]
     congr 1
     exact Finset.sum_congr rfl fun q _ ↦ by rw [mul_add, add_mul]; abel
@@ -195,8 +195,8 @@ theorem smul (h : hb.IsLocalCommutator a β O C) (r : ℂ) :
     hb.IsLocalCommutator a β (r • O) (r • C) := by
   obtain ⟨B, hO, K, hK, rfl⟩ := h
   refine ⟨B, Subalgebra.smul_mem _ hO r, r • K, fun x y ↦ ?_, ?_⟩
-  · rw [_root_.smul_apply, _root_.smul_apply, lp.coeFn_smul, lp.coeFn_smul,
-      Pi.smul_apply, Pi.smul_apply, hK, smul_eq_mul, smul_eq_mul, mul_left_comm]
+  · simp only [_root_.smul_apply, smul_eq_mul]
+    rw [hK, mul_left_comm]
   · rw [smul_add, Finset.smul_sum]
     congr 1
     exact Finset.sum_congr rfl fun q _ ↦ by rw [smul_sub, mul_smul_comm, smul_mul_assoc]

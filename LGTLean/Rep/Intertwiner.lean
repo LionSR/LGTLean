@@ -83,13 +83,13 @@ theorem repr_apply_eq_mul_of_apply_eq_smul (b : Module.Basis ι R M) (O : M →�
     (d : ι → R) (hO : ∀ i, O (b i) = d i • b i) (x : M) (i : ι) :
     b.repr (O x) i = d i * b.repr x i := by
   classical
-  have h : (Finsupp.lapply i ∘ₗ b.repr.toLinearMap ∘ₗ O) =
-      d i • (Finsupp.lapply i ∘ₗ b.repr.toLinearMap) := b.ext fun j ↦ by
-    by_cases hji : j = i
+  have h : (FunLike.evalLinearMap R (ι →₀ R) i ∘ₗ b.repr.toLinearMap ∘ₗ O) =
+      d i • (FunLike.evalLinearMap R (ι →₀ R) i ∘ₗ b.repr.toLinearMap) := b.ext fun j ↦ by
+    by_cases hji : i = j
     · subst hji
-      simp [hO]
-    · simp [hO, hji]
-  simpa using congrArg (· x) h
+      simp [hO, FunLike.evalLinearMap_apply]
+    · simp [hO, FunLike.evalLinearMap_apply, hji]
+  simpa [FunLike.evalLinearMap_apply] using congrArg (· x) h
 
 /-- A vector is annihilated by an operator that is diagonal in a basis exactly when each of its
 coordinates vanishes or the corresponding diagonal entry does. -/
@@ -111,12 +111,12 @@ are the coordinates of the vector, moved along `σ`. -/
 theorem repr_apply_eq_of_apply_eq_basis (b : Module.Basis ι R M) (O : M →ₗ[R] M) (σ : ι ≃ ι)
     (hO : ∀ i, O (b i) = b (σ i)) (x : M) (i : ι) : b.repr (O x) (σ i) = b.repr x i := by
   classical
-  have h : (Finsupp.lapply (σ i) ∘ₗ b.repr.toLinearMap ∘ₗ O) =
-      Finsupp.lapply i ∘ₗ b.repr.toLinearMap := b.ext fun j ↦ by
-    by_cases hji : j = i
+  have h : (FunLike.evalLinearMap R (ι →₀ R) (σ i) ∘ₗ b.repr.toLinearMap ∘ₗ O) =
+      FunLike.evalLinearMap R (ι →₀ R) i ∘ₗ b.repr.toLinearMap := b.ext fun j ↦ by
+    by_cases hji : i = j
     · subst hji
-      simp [hO]
-    · simp [hO, hji, σ.injective.ne hji]
-  simpa using congrArg (· x) h
+      simp [hO, FunLike.evalLinearMap_apply]
+    · simp [hO, FunLike.evalLinearMap_apply, hji, σ.injective.ne hji]
+  simpa [FunLike.evalLinearMap_apply] using congrArg (· x) h
 
 end Module.Basis

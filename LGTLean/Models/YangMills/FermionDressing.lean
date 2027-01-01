@@ -266,7 +266,7 @@ theorem raisesBy_zero_of_eigen {κ M : Type*} [AddCommGroup M] [Module ℂ M]
   rw [hs, map_smul, Finsupp.smul_apply, b.repr_self, Finsupp.single_apply] at hkj
   have h5 : k = j := by
     by_contra h6
-    exact hkj (by rw [ite_eq_right h6, smul_zero])
+    exact hkj (by rw [ite_eq_right (Ne.symm h6), smul_zero])
   rw [h5, add_zero]
 
 /-- The sign that absorbs the strings of the order `r`, on the square-summable functions. -/

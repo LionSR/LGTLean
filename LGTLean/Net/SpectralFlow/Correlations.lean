@@ -3,6 +3,7 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
+import QICLean.Analysis.Norm.MatrixToEuclidean
 import LGTLean.Net.SpectralFlow.Amplification
 import LGTLean.Net.SpectralFlow.Localization
 import QICLean.Analysis.FunctionalCalculus.ModularExpectation
@@ -33,7 +34,7 @@ variable {n : Type*} [Fintype n] [DecidableEq n] {x : EuclideanSpace ℂ n}
 theorem norm_expect_le (hx : ‖x‖ = 1) (A : Matrix n n ℂ) : ‖expect x A‖ ≤ ‖A‖ := by
   refine (norm_inner_le_norm ..).trans ?_
   rw [hx, one_mul]
-  simpa only [hx, mul_one] using Entropy.norm_toEuclideanLin_le A x
+  simpa only [hx, mul_one] using Matrix.norm_toEuclideanLin_apply_le A x
 
 theorem norm_expect_sub_le (hx : ‖x‖ = 1) (A B : Matrix n n ℂ) :
     ‖expect x A - expect x B‖ ≤ ‖A - B‖ := by
@@ -121,8 +122,9 @@ theorem IsTransport.clustersAt (hU : IsTransport p s H F U)
     have := g.symm v' v
     omega
   have hbU : ‖U * B * star U‖ ≤ 1 := by
-    rwa [CStarRing.norm_mul_mem_unitary _ (Unitary.star_mem hU.1),
-      CStarRing.norm_mem_unitary_mul _ hU.1]
+    rw [CStarRing.norm_mul_mem_unitary (U * B) (Unitary.star_mem hU.1),
+      CStarRing.norm_mem_unitary_mul B hU.1]
+    exact hb
   have hprod : U * (A * B) * star U = U * A * star U * (U * B * star U) := by
     simp only [mul_assoc]
     rw [← mul_assoc (star U), Unitary.star_mul_self_of_mem hU.1, one_mul]

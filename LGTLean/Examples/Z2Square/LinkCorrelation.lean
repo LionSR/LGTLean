@@ -354,10 +354,11 @@ theorem linkPair_sub_sq_le {κ b J h : ℝ} (hκ : 0 ≤ κ) (hb : 0 ≤ b) (hJ 
     rw [mul_assoc, ← Real.exp_add]
     refine mul_le_mul (le_abs_self C) (Real.exp_le_exp.2 ?_) (Real.exp_pos _).le (abs_nonneg C)
     have h6 : (L : ℝ) ≤ 2 * R + 2 := by exact_mod_cast hLR
-    nlinarith
+    linarith only [mul_le_mul_of_nonneg_left h6 hc.le]
   have hxy : x ≤ y := h1.trans h2
   have h6 : x ^ 2 ≤ stepMean κ b J (2 * L) m s e ^ 2 := pow_le_pow_left₀ hx0 h1 2
-  have h7 : y ^ 2 - x ^ 2 ≤ 2 * (y - x) := by nlinarith
+  have h7 : y ^ 2 - x ^ 2 ≤ 2 * (y - x) := by
+    nlinarith only [hxy,hy1]
   have h8 := h4
   linarith
 

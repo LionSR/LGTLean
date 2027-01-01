@@ -5,6 +5,7 @@ Authors: LGTLean contributors
 -/
 import LGTLean.Examples.GlueballHopping
 import LGTLean.Reduction.BlochCorner
+import Mathlib.Analysis.Fourier.FiniteAbelian.PontryaginDuality
 
 /-!
 # The dispersion relation of the glueball of `SU(2)` in two dimensions

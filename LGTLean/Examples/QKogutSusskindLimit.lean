@@ -264,7 +264,9 @@ theorem isHermitianKernel_of_amp (g a c : ℝ) {A : P → (E → ℕ) → (E →
       Finsupp.add_apply, Finsupp.smul_apply, Finsupp.finsetSum_apply, diagEnd_single,
       Finsupp.single_apply, Λ.addAdjoint_single _ (hA _), smul_eq_mul]
     push_cast
-    split_ifs <;> simp
+    by_cases he : j = j'
+    · simp [he]
+    · simp [he, Ne.symm he]
   rw [h1, h1, Complex.conj_ofReal]
   congr 2
   · by_cases h : j = j'

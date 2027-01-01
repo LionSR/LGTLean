@@ -101,8 +101,6 @@ theorem card_mul_sq_integral_le (μ : Measure G) [IsProbabilityMeasure μ] [μ.I
     rw [← norm_inner_symm, hin hψ (hf i)]
     refine le_of_eq ?_
     congr 2
-    refine integral_congr_ae (Filter.Eventually.of_forall fun y ↦ ?_)
-    simp
   -- the averages are close to the functions
   have hlow : ∀ i, I / 2 ≤ (∫ x, star (f i x) * c i x ∂μ).re := fun i ↦ by
     have hfi := hf i

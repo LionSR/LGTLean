@@ -137,11 +137,13 @@ section Phases
 
 variable {G : Type*} [Group G] [Fintype G] [DecidableEq G] {ℓ r : ℕ} [NeZero ℓ] [NeZero r]
 
+set_option maxRecDepth 3000 in
 theorem IsLargeOrder.log_pos (hG : IsLargeOrder (Fintype.card G)) :
     0 < Real.log (Fintype.card G) := by
   obtain ⟨t, ht, hq, -⟩ := hG
-  exact Real.log_pos (by rw [← hq]; exact one_lt_pow₀ ht (by norm_num))
+  exact Real.log_pos ((one_lt_pow₀ ht (n := 224) (by decide)).trans_eq hq)
 
+set_option maxRecDepth 3000 in
 /-- **The calm and the disordered cells are two phases**, for a group of large order. The electric
 coupling of a slab is `4 log |G|`, and the magnetic one is `b₁ ≥ 4 log |G|`. -/
 theorem isTwoPhase_of_large_for {p : ℝ} (hp : 1 ≤ p)
@@ -153,7 +155,7 @@ theorem isTwoPhase_of_large_for {p : ℝ} (hp : 1 ≤ p)
   obtain ⟨t, ht, hq, hlog, hv⟩ := hG
   have hp0 := zero_lt_one.trans_le hp
   have hlg : 0 < Real.log (Fintype.card G) :=
-    Real.log_pos (by rw [← hq]; exact one_lt_pow₀ ht (by norm_num))
+    Real.log_pos ((one_lt_pow₀ ht (n := 224) (by decide)).trans_eq hq)
   have hb' : 4 * Real.log (Fintype.card G) ≤ b₁ :=
     (le_mul_of_one_le_left (by positivity) hp).trans hb
   set q : ℝ := (Fintype.card G : ℝ) with hqd
@@ -179,7 +181,7 @@ theorem isTwoPhase_of_large_for {p : ℝ} (hp : 1 ≤ p)
   have hxe : p * (4 * Real.log q) / (r * q) = (r : ℝ)⁻¹ * (p * (4 * Real.log q) / q) := by
     field_simp
   have hwe : Real.exp (b₁ / 4 / r) = Real.exp ((r : ℝ)⁻¹ * b₁ / 4) := by
-    congr 1
+    apply congrArg Real.exp
     field_simp
   rw [hxe, hwe] at h1
   have h2 := closedSum_le_pow_mul (by positivity : 0 ≤ 24 / t) h1
@@ -205,7 +207,8 @@ theorem isTwoPhase_of_large_for {p : ℝ} (hp : 1 ≤ p)
   have h6 : (2 : ℝ) ≤ r := by exact_mod_cast hr2
   rw [h5, show 4 * ((r : ℝ) - 1) * ((r : ℝ)⁻¹ * b₁ / 4) = (r - 1) * b₁ / r by field_simp,
     le_div_iff₀ hr0]
-  nlinarith
+  nlinarith only [hb', hlg, h6, mul_nonneg (sub_nonneg.mpr h6) (sub_nonneg.mpr hb'),
+    mul_nonneg (sub_nonneg.mpr h6) hlg.le]
 
 /-- **The calm and the disordered cells are two phases**, for a group of large order. The electric
 coupling of a slab is `4 log |G|`, and the magnetic one is `b₁ ≥ 4 log |G|`. -/

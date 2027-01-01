@@ -336,7 +336,7 @@ theorem fourier_linkUnit (ψ : (TorusLink L L → G) → ℂ) (e : TorusLink L L
     exact if_congr orient_eq_one.symm rfl rfl
   rw [h1, fourier_mean']
   simp only [fourier_multiply]
-  congr 1
+  apply congrArg (fun w : ℂ ↦ (Fintype.card G : ℂ)⁻¹ * w)
   have h2 : ∀ ρ, χ * Pi.mulSingle (crossingLink L e) ρ =
       Function.update χ (crossingLink L e) (χ (crossingLink L e) * ρ) := fun ρ ↦ by
     funext e'
@@ -387,7 +387,7 @@ theorem fourier_flat (ψ : (TorusLink L L → G) → ℂ) (p : ZMod L × ZMod L)
     exact if_congr inv_eq_one.symm rfl rfl
   rw [h1, fourier_mean']
   simp only [fourier_multiply]
-  congr 1
+  apply congrArg (fun w : ℂ ↦ (Fintype.card G : ℂ)⁻¹ * w)
   refine sum_congr rfl fun ρ _ ↦ ?_
   rw [gaugeAct_eq_mul _ χ, mul_comm]
 

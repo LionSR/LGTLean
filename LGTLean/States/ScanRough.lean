@@ -154,7 +154,7 @@ theorem eventually_exists_rough (hT : T.Nonempty)
     {ct Cent eent Cen een : ℝ} (htransport : FiniteFamilyTransportBound ct Cent eent Cen een)
     {W : ℝ} (hW : 0 < W) (hhalf : W / (F.K n : ℝ) ≤ 1 / 2)
     (hsmall : W / (F.K n : ℝ) * transportLogDimBound ⌊Real.exp lam₀⌋₊ r₀ ≤ ct)
-    {c : ℝ} (hc : actualChargeEnergyCoefficient ⌊Real.exp lam₀⌋₊ (radiusConstant r₀ n) μ₀ Cen een *
+    {c : ℝ} (hc : chargeEnergyCoefficientAt ⌊Real.exp lam₀⌋₊ (radiusConstant r₀ n) μ₀ Cen een *
       Real.log n ^ transportLogExponent een (een + 1 / 8) ≤ c)
     (hc' : |Cent| * transportLogDimBound ⌊Real.exp lam₀⌋₊ r₀ ^ eent ≤ c)
     (hm : 0 < (scanOf hT A t.anchor F n r₀ μ₀).m) (hM : 0 < (scanOf hT A t.anchor F n r₀ μ₀).M)
@@ -341,9 +341,9 @@ theorem eventually_exists_rough (hT : T.Nonempty)
       have h1 := energy_bound_le hc hc0
         (by positivity : 0 ≤ W ^ 2 * (n : ℝ) ^ F.ell * D ^ 2) (Real.rpow_nonneg hQk0 (1 / 8 : ℝ))
         (Real.rpow_nonneg hnr.le (-P)) hpI.1.le hpI.2.le hp.2
-      have h2 : actualChargeEnergyCoefficient q₀ (radiusConstant r₀ n) μ₀ Cen een * W ^ 2 *
+      have h2 : chargeEnergyCoefficientAt q₀ (radiusConstant r₀ n) μ₀ Cen een * W ^ 2 *
           (n : ℝ) ^ F.ell * D ^ 2 * Real.log n ^ transportLogExponent een (een + 1 / 8) =
-          actualChargeEnergyCoefficient q₀ (radiusConstant r₀ n) μ₀ Cen een *
+          chargeEnergyCoefficientAt q₀ (radiusConstant r₀ n) μ₀ Cen een *
             Real.log n ^ transportLogExponent een (een + 1 / 8) *
               (W ^ 2 * (n : ℝ) ^ F.ell * D ^ 2) := by ring
       exact (henergy'.trans_eq (congrArg (fun x ↦ x * _) h2)).trans

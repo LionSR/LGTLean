@@ -206,7 +206,7 @@ theorem exists_conjugation {D : (𝔼 → κ) → ℝ} (h𝒞 : IsLocalSpace h I
     have h2 : ∀ n : ℕ, (Stot ^ n) ψ ∈ F := fun n ↦ by
       induction n with
       | zero => exact hψ
-      | succ n ih => rw [pow_succ', ContinuousLinearMap.mul_apply]; exact h1 _ ih
+      | succ n ih => rw [pow_succ']; exact h1 _ ih
     have h3 := (exp_series_hasSum_exp' (𝕂 := ℂ) Stot).mapL
       (ContinuousLinearMap.apply ℂ (ConfigL2 𝔼 κ) ψ)
     exact hFc.mem_of_tendsto h3 (Eventually.of_forall fun s ↦

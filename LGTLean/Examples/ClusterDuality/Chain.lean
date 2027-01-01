@@ -44,7 +44,9 @@ lemma pts_apply (l : List ℤ) (i : ℤ) : pts l i = (l.count i : ZMod 2) := by
   | nil => simp
   | cons j l ih =>
     rw [pts_cons, Finsupp.add_apply, ih, single_apply, List.count_cons]
-    by_cases h : j = i <;> simp [h, add_comm]
+    rcases eq_or_ne j i with rfl | h
+    · simp [add_comm]
+    · simp [h, Ne.symm h]
 
 /-- The additive map with the columns `f j`. -/
 noncomputable def lin (f : ℤ → List ℤ) : Lat →+ Lat :=
@@ -62,14 +64,14 @@ lemma lin_pts (f : ℤ → List ℤ) (l : List ℤ) : lin f (pts l) = pts (l.fla
 lemma hom_ext_single {M : Type*} [AddCommMonoid M] {f g : Lat →+ M}
     (h : ∀ j, f (single j 1) = g (single j 1)) : f = g := by
   refine Finsupp.addHom_ext fun j x ↦ ?_
-  rcases Hypercube.zmod_two_eq_zero_or_one x with rfl | rfl
+  rcases ZMod.eq_zero_or_one x with rfl | rfl
   · simp
   · exact h j
 
 /-- The pairing `∑_j a_j b_j`. -/
 noncomputable def dot : Lat →+ Lat →+ ZMod 2 :=
   liftAddHom fun j ↦
-    { toFun x := (AddMonoidHom.mulLeft x).comp (applyAddHom j)
+    { toFun x := (AddMonoidHom.mulLeft x).comp (FunLike.evalAddMonoidHom Lat j)
       map_zero' := by ext; simp
       map_add' x y := by ext; simp [add_mul] }
 
@@ -230,14 +232,15 @@ lemma cluster_injective : Function.Injective cluster := by
     exact absurd (a.support.min'_le i (mem_support_iff.2 h)) (not_le.2 hi)
   have key : ∀ (b : Lat) (i : ℤ), cluster b i = b i + b (i - 1) + b (i - 4) := by
     intro b i
-    have h : (applyAddHom i).comp cluster =
-        applyAddHom i + applyAddHom (i - 1) + applyAddHom (i - 4) := hom_ext_single fun j ↦ by
-      simp only [cluster, AddMonoidHom.comp_apply, lin_single, applyAddHom_apply,
+    have h : (FunLike.evalAddMonoidHom Lat i).comp cluster =
+        FunLike.evalAddMonoidHom Lat i + FunLike.evalAddMonoidHom Lat (i - 1) + FunLike.evalAddMonoidHom Lat (i - 4) := hom_ext_single fun j ↦ by
+      simp only [cluster, AddMonoidHom.comp_apply, lin_single, FunLike.evalAddMonoidHom_apply,
         AddMonoidHom.add_apply, pts_apply, clusterL, single_apply, List.count_cons,
         List.count_nil, beq_iff_eq]
       have e1 : (j + 1 = i) ↔ (j = i - 1) := by omega
       have e2 : (j + 4 = i) ↔ (j = i - 4) := by omega
-      simp only [e1, e2]
+      simp only [e1, e2, eq_comm (a := i) (b := j), eq_comm (a := i - 1) (b := j),
+        eq_comm (a := i - 4) (b := j)]
       push_cast
       split_ifs <;> simp
     exact congrArg (· b) h
@@ -262,7 +265,7 @@ lemma quad_ext {f g : Lat → ZMod 4} {B : Lat → Lat → ZMod 4} (hB : B 0 0 =
   have hg0 : g 0 = 0 := by have := hg 0 0; rw [add_zero, hB] at this; simpa using this
   refine Finsupp.induction_linear (motive := fun a ↦ f a = g a) a (by rw [hf0, hg0])
     (fun a b ha hb ↦ by rw [hf, hg, ha, hb]) fun j x ↦ ?_
-  rcases Hypercube.zmod_two_eq_zero_or_one x with rfl | rfl
+  rcases ZMod.eq_zero_or_one x with rfl | rfl
   · rw [single_zero, hf0, hg0]
   · exact h j
 
@@ -297,11 +300,11 @@ lemma stab_eq_upper (a b : Lat) :
     dot (stab a) b = dot (upper a) b + dot (upper b) a +
       a.sum fun j x ↦ x * (diagCount j * b j) := by
   let dg : Lat →+ Lat →+ ZMod 2 := liftAddHom fun j ↦
-    { toFun x := (AddMonoidHom.mulLeft (x * diagCount j)).comp (applyAddHom j)
+    { toFun x := (AddMonoidHom.mulLeft (x * diagCount j)).comp (FunLike.evalAddMonoidHom Lat j)
       map_zero' := by ext; simp
       map_add' x y := by ext; simp [add_mul] }
   have hdg (a b : Lat) : dg a b = a.sum fun j x ↦ x * (diagCount j * b j) := by
-    have : dg a = a.sum fun j x ↦ (AddMonoidHom.mulLeft (x * diagCount j)).comp (applyAddHom j) :=
+    have : dg a = a.sum fun j x ↦ (AddMonoidHom.mulLeft (x * diagCount j)).comp (FunLike.evalAddMonoidHom Lat j) :=
       rfl
     rw [this, Finsupp.sum, AddMonoidHom.finsetSum_apply]
     exact Finset.sum_congr rfl fun j _ ↦ by simp [mul_assoc]
@@ -311,9 +314,9 @@ lemma stab_eq_upper (a b : Lat) :
         dot_single_right, upper_apply, hdg]
       rw [sum_single_index (by simp), single_apply]
       rcases lt_trichotomy j l with h | rfl | h
-      · simp [h, h.not_gt, h.ne']
+      · simp [h, h.not_gt, h.ne]
       · simp [stab_apply, diagCount]
-      · simp [h, h.not_gt, h.ne, stab_single_symm j l]
+      · simp [h, h.not_gt, h.ne', stab_single_symm j l]
   rw [← hdg]
   exact congrArg (fun f : Lat →+ Lat →+ ZMod 2 ↦ f a b) h
 
@@ -323,8 +326,8 @@ lemma unitExp_add (j : ℤ) (x y : ZMod 2) :
   have h := diag_aux _ (mod_six j)
   rw [unitExp_mod] at h
   change _ + dbl (diagCount j) = 0 at h
-  rcases Hypercube.zmod_two_eq_zero_or_one x with rfl | rfl <;>
-    rcases Hypercube.zmod_two_eq_zero_or_one y with rfl | rfl <;>
+  rcases ZMod.eq_zero_or_one x with rfl | rfl <;>
+    rcases ZMod.eq_zero_or_one y with rfl | rfl <;>
       simp [CharTwo.add_self_eq_zero, h]
 
 /-- **The phases** are a quadratic function with the pairing of the stabilizers. -/

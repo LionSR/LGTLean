@@ -307,8 +307,6 @@ theorem exists_network_thermal (J : ℝ) (hJ0 : 0 ≤ J) (Δ : ℕ) :
     simp only [hU]
     rw [IsHermitian, diagonal_conjTranspose]
     congr 1
-    funext x
-    simp
   have hO'h : ∀ i, (O' i).IsHermitian := fun i ↦ hherm (hPs i)
   have hO'2 : ∀ i, O' i * O' i = O' i := fun i ↦ by
     simp only [hO']

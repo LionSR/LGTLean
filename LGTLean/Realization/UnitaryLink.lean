@@ -79,8 +79,6 @@ theorem isHermitian_ofEigen (V : Matrix n n ℂ) (θ : n → ℝ) : (ofEigen V �
   rw [IsHermitian, ofEigen, conjTranspose_mul, conjTranspose_mul, conjTranspose_conjTranspose,
     diagonal_conjTranspose, Matrix.mul_assoc]
   congr 3
-  funext i
-  simp
 
 /-- A Hermitian matrix is `V diag(θ) V†` with `V` unitary. -/
 theorem _root_.Matrix.IsHermitian.exists_eq_ofEigen {T : Matrix n n ℂ} (hT : T.IsHermitian) :

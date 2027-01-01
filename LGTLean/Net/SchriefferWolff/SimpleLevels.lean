@@ -154,8 +154,7 @@ theorem exists_hilbertBasis_of_simple_levels [CompleteSpace 𝓗] (h : IsCompact
     simp [e, lp.inner_single_left]
   have hen : ∀ k, ‖e k‖ = 1 := fun k ↦ by simp [e, lp.norm_single]
   have heb : ∀ k, toL2 b (b k) = e k := fun k ↦ lp.ext (funext fun j ↦ by
-    rw [toL2_apply, b.repr_self, Finsupp.single_apply, he]
-    exact if_congr eq_comm rfl rfl)
+    rw [toL2_apply, b.repr_self, Finsupp.single_apply, he])
   have hP : ∀ k, (cutoffSpace fun j ↦ j = k).starProjection (e k) = e k := fun k ↦
     lp.ext (funext fun j ↦ by
       rw [starProjection_cutoffSpace_apply, he]

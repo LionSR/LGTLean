@@ -418,80 +418,55 @@ theorem norm_oscillation_le (ω s : ℝ) (v z : Config 4 → ℂ) :
     (mul_le_mul_of_nonneg_right ?_ (norm_nonneg _))
   exact mul_le_of_le_one_left (norm_nonneg _) (Real.abs_sin_le_one _)
 
-/-- **The law of the violation on four sites.** Let `J_a ≠ 0` and `J_f ≠ 0`. There is a normalized
-state `ψ` with two bosons, with `G_j ψ = 0` for all `j` and with `H₀ ψ = 0`, such that for every
-gauge-breaking error `H₁` with real coefficients `c₁, …, c₄` the violation at the time `s / λ` is
-`1 - cos(ω₀ s) cos(ω_π s)` up to `C |λ| (1 + |s|)`. -/
-theorem exists_abs_violation_sub_le (hJa : Ja ≠ 0) (hJf : Jf ≠ 0) :
-    ∃ ψ : Config 4 → ℂ, ‖toLp 2 ψ‖ = 1 ∧ (∀ j, gaussOp j *ᵥ ψ = 0) ∧
-      hamiltonian 4 Ja Jf *ᵥ ψ = 0 ∧ numberProj 4 2 *ᵥ ψ = ψ ∧
-      ∀ c₁ c₂ c₃ c₄ : ℝ, ∃ C, 0 ≤ C ∧ ∀ lam s : ℝ, lam ≠ 0 →
-        |violation (faulty 4 Ja Jf c₁ c₂ c₃ c₄ lam) ψ (s / lam) -
-          (1 - Real.cos (freqZero Ja Jf c₃ c₄ * s) * Real.cos (freqPi Ja Jf c₁ c₂ c₃ c₄ * s))| ≤
-            C * (|lam| * (1 + |s|)) := by
-  obtain ⟨f, rfl⟩ : ∃ f, Jf = Ja * f := ⟨Jf / Ja, by field_simp⟩
-  have hf : f ≠ 0 := right_ne_zero_of_mul hJf
+private theorem violation_normalized_eq (H : Matrix (Config 4) (Config 4) ℂ)
+    (t N : ℝ) (x : Config 4 → ℂ) (hψ : ‖toLp 2 ((N⁻¹ : ℂ) • x)‖ = 1)
+    (U : Matrix (Config 4) (Config 4) ℂ) (hU : U = exp ((-t) • (Complex.I • H)))
+    (hUu : U ∈ unitary (Matrix (Config 4) (Config 4) ℂ)) :
+    violation H ((N⁻¹ : ℂ) • x) t =
+      1 + 1 / 4 * (N⁻¹ ^ 2 * (star (U *ᵥ x) ⬝ᵥ oddCharge 4 *ᵥ (U *ᵥ x)).re) := by
+  let O := oddCharge 4
+  have h6 : star ((N⁻¹ : ℂ) • x) ⬝ᵥ flow H t O *ᵥ ((N⁻¹ : ℂ) • x) =
+      ((N⁻¹ ^ 2 : ℝ) : ℂ) * (star (U *ᵥ x) ⬝ᵥ O *ᵥ (U *ᵥ x)) := by
+    have h7 : flow H t O = Uᴴ * O * U := by
+      have h9 := exp_smul_mul_exp_neg_smul (Complex.I • H) t
+      have h10 : exp (t • (Complex.I • H)) = Uᴴ := by
+        rw [← mul_one (exp (t • (Complex.I • H))), ← (Unitary.mem_iff.mp hUu).2,
+          ← mul_assoc, hU, h9, one_mul, star_eq_conjTranspose]
+      rw [flow, h10, ← hU]
+    rw [h7, star_smul, mulVec_smul, smul_dotProduct, dotProduct_smul, star_mulVec,
+      ← dotProduct_mulVec, mulVec_mulVec, mulVec_mulVec, mul_assoc]
+    simp only [smul_eq_mul, Complex.star_def, map_inv₀, Complex.conj_ofReal]
+    push_cast
+    ring
+  rw [violation_eq hψ, h6, Complex.re_ofReal_mul]
+  norm_num [O]
+
+private theorem exists_abs_violation_sub_le_of_oscillations
+    (f ωP ωM CP CM : ℝ) (H₀ H₁ : Matrix (Config 4) (Config 4) ℂ)
+    (hh : ∀ lam : ℝ, (H₀ + (lam : ℂ) • H₁).IsHermitian)
+    (hCP : 0 ≤ CP) (hCM : 0 ≤ CM)
+    (bP : ∀ lam t : ℝ, ‖toLp 2 (exp ((-t) • (Complex.I • (H₀ + (lam : ℂ) • H₁))) *ᵥ
+      polyVec f 1 plusY - ((Real.cos (ωP * (lam * t)) : ℂ) • polyVec f 1 plusY -
+        (Complex.I * (Real.sin (ωP * (lam * t)) / ωP : ℝ)) • partnerZero f c₃ c₄))‖ ≤
+      CP * (|lam| * (1 + |lam * t|)))
+    (bM : ∀ lam t : ℝ, ‖toLp 2 (exp ((-t) • (Complex.I • (H₀ + (lam : ℂ) • H₁))) *ᵥ
+      polyVec f (-1) minusY - ((Real.cos (ωM * (lam * t)) : ℂ) • polyVec f (-1) minusY -
+        (Complex.I * (Real.sin (ωM * (lam * t)) / ωM : ℝ)) • partnerPi f c₁ c₂ c₃ c₄))‖ ≤
+      CM * (|lam| * (1 + |lam * t|))) :
+    ∃ C, 0 ≤ C ∧ ∀ lam s : ℝ, lam ≠ 0 →
+      |violation (H₀ + (lam : ℂ) • H₁)
+        ((‖toLp 2 (initialVec f)‖⁻¹ : ℂ) • initialVec f) (s / lam) -
+          (1 - Real.cos (ωP * s) * Real.cos (ωM * s))| ≤ C * (|lam| * (1 + |s|)) := by
   set x := initialVec f with hx
   set N := ‖toLp 2 x‖ with hN
   have hN0 : 0 < N := norm_pos_iff.mpr fun h ↦ initialVec_ne_zero (congrArg ofLp h)
-  have hP0 := isZeroMode_plusY.hamiltonian_mulVec_eq_zero (f := f) Ja
-  have hM0 := isZeroMode_minusY.hamiltonian_mulVec_eq_zero (f := f) Ja
-  set H₀ := hamiltonian 4 Ja (Ja * f) with hH₀
   have hψ : ‖toLp 2 ((N⁻¹ : ℂ) • x)‖ = 1 := by
     rw [toLp_smul, norm_smul, norm_inv, Complex.norm_real, Real.norm_of_nonneg hN0.le,
       inv_mul_cancel₀ hN0.ne']
-  refine ⟨(N⁻¹ : ℂ) • x, hψ, fun j ↦ ?_, ?_, ?_, fun c₁ c₂ c₃ c₄ ↦ ?_⟩
-  · rw [mulVec_smul, hx, gaussOp_mulVec_initialVec, smul_zero]
-  · rw [mulVec_smul, hx, initialVec, mulVec_smul, mulVec_sub, hP0, hM0, sub_zero, smul_zero,
-      smul_zero]
-  · rw [mulVec_smul, hx, numberProj_mulVec_initialVec]
   set P := polyVec f 1 plusY
   set M := polyVec f (-1) minusY
   set zP := partnerZero f c₃ c₄ with hzP
   set zM := partnerPi f c₁ c₂ c₃ c₄ with hzM
-  set H₁ := errorTerm 4 c₁ c₂ c₃ c₄ with hH₁
-  set ωP := freqZero Ja (Ja * f) c₃ c₄ with hωP
-  set ωM := freqPi Ja (Ja * f) c₁ c₂ c₃ c₄ with hωM
-  have hh : ∀ lam : ℝ, (H₀ + (lam : ℂ) • H₁).IsHermitian := fun lam ↦
-    isHermitian_faulty Ja (Ja * f) c₁ c₂ c₃ c₄ lam
-  have hh₀ : H₀.IsHermitian := by simpa using hh 0
-  have hh₁ : H₁.IsHermitian := by
-    have h := (hh 1).sub hh₀
-    simpa using h
-  have hq : 0 ≤ c₃ ^ 2 - c₃ * c₄ + c₄ ^ 2 := by nlinarith [sq_nonneg (c₃ - c₄), sq_nonneg (c₃ + c₄)]
-  have eP : ωP ^ 2 = 4 * (c₃ ^ 2 - c₃ * c₄ + c₄ ^ 2) / (3 * (1 + f ^ 2)) := by
-    rw [hωP, freqZero, Real.sq_sqrt (by positivity)]
-    field_simp
-  have eM : ωM ^ 2 = 4 * ((c₁ + c₂) * f - c₃ + c₄) ^ 2 / (3 * (1 + f ^ 2)) := by
-    rw [hωM, freqPi, Real.sq_sqrt (by positivity)]
-    field_simp
-    ring
-  have wP : ωP = 0 → zP = 0 := fun h ↦ by
-    have h1 : c₃ ^ 2 - c₃ * c₄ + c₄ ^ 2 = 0 := by
-      rw [h, zero_pow two_ne_zero, eq_comm, div_eq_zero_iff] at eP
-      rcases eP with h1 | h1
-      · linarith
-      · exact absurd h1 (by positivity)
-    exact partnerZero_eq_zero f h1
-  have wM : ωM = 0 → zM = 0 := fun h ↦ by
-    rw [h, zero_pow two_ne_zero, eq_comm, div_eq_zero_iff] at eM
-    rcases eM with h1 | h1
-    · exact partnerPi_eq_zero (pow_eq_zero_iff two_ne_zero |>.mp (by linarith))
-    · exact absurd h1 (by positivity)
-  have zP0 : H₀ *ᵥ zP = 0 := by
-    rw [hzP, partnerZero, mulVec_add, mulVec_smul, mulVec_smul,
-      isZeroMode_plusZ3.hamiltonian_mulVec_eq_zero, isZeroMode_plusZ4.hamiltonian_mulVec_eq_zero]
-    simp
-  have zM0 : H₀ *ᵥ zM = 0 := by
-    rw [hzM, partnerPi, mulVec_smul, isZeroMode_minusZ.hamiltonian_mulVec_eq_zero, smul_zero]
-  obtain ⟨uP, huP⟩ := exists_errorTerm_mulVec_plusY c₁ c₂ c₃ c₄ hJa hf
-  obtain ⟨uM, huM⟩ := exists_errorTerm_mulVec_minusY c₁ c₂ c₃ c₄ hJa hf
-  obtain ⟨wP', hwP⟩ := exists_errorTerm_mulVec_partnerZero (f := f) c₁ c₂ c₃ c₄ hJa
-  obtain ⟨wM', hwM⟩ := exists_errorTerm_mulVec_partnerPi c₁ c₂ c₃ c₄ hJa hf
-  rw [← eP] at hwP
-  rw [← eM] at hwM
-  obtain ⟨CP, hCP, bP⟩ := exists_norm_exp_sub_oscillation_le hh₀ hh₁ hP0 zP0 huP hwP wP
-  obtain ⟨CM, hCM, bM⟩ := exists_norm_exp_sub_oscillation_le hh₀ hh₁ hM0 zM0 huM hwM wM
   set O := oddCharge 4 with hO
   have hOh : O.IsHermitian := isHermitian_oddCharge
   let K : ℝ := ‖toLp 2 P‖ + |ωP⁻¹| * ‖toLp 2 zP‖ + (‖toLp 2 M‖ + |ωM⁻¹| * ‖toLp 2 zM‖)
@@ -502,7 +477,6 @@ theorem exists_abs_violation_sub_le (hJa : Ja ≠ 0) (hJf : Jf ≠ 0) :
   have bM := bM lam (s / lam)
   rw [hls] at bP bM
   set H := H₀ + (lam : ℂ) • H₁ with hH
-  change |violation H _ _ - _| ≤ _
   set U := exp ((-(s / lam)) • (Complex.I • H)) with hU
   have hUu : U ∈ unitary (Matrix (Config 4) (Config 4) ℂ) :=
     exp_smul_I_smul_mem_unitary (hh lam) _
@@ -592,28 +566,12 @@ theorem exists_abs_violation_sub_le (hJa : Ja ≠ 0) (hJf : Jf ≠ 0) :
     ring
   have h4 := abs_re_star_dotProduct_mulVec_sub_le O (U *ᵥ x) φ
   rw [h3, Complex.ofReal_re, norm_toLp_mulVec_of_mem_unitary hUu, ← hN] at h4
-  have h5 : violation H ((N⁻¹ : ℂ) • x) (s / lam) =
-      1 + 1 / 4 * (N⁻¹ ^ 2 * (star (U *ᵥ x) ⬝ᵥ O *ᵥ (U *ᵥ x)).re) := by
-    have h6 : star ((N⁻¹ : ℂ) • x) ⬝ᵥ flow H (s / lam) O *ᵥ ((N⁻¹ : ℂ) • x) =
-        ((N⁻¹ ^ 2 : ℝ) : ℂ) * (star (U *ᵥ x) ⬝ᵥ O *ᵥ (U *ᵥ x)) := by
-      have h7 : flow H (s / lam) O = Uᴴ * O * U := by
-        have h9 := exp_smul_mul_exp_neg_smul (Complex.I • H) (s / lam)
-        have h10 : exp ((s / lam) • (Complex.I • H)) = Uᴴ := by
-          rw [← mul_one (exp ((s / lam) • (Complex.I • H))), ← (Unitary.mem_iff.mp hUu).2,
-            ← mul_assoc, h9, one_mul, star_eq_conjTranspose]
-        rw [flow, h10]
-      rw [h7, star_smul, mulVec_smul, smul_dotProduct, dotProduct_smul, star_mulVec,
-        ← dotProduct_mulVec, mulVec_mulVec, mulVec_mulVec, mul_assoc]
-      simp only [smul_eq_mul, Complex.star_def, map_inv₀, Complex.conj_ofReal]
-      push_cast
-      ring
-    rw [violation_eq hψ, h6, Complex.re_ofReal_mul]
-    norm_num
+  have h5 := violation_normalized_eq H (s / lam) N x hψ U hU hUu
   have h8 : violation H ((N⁻¹ : ℂ) • x) (s / lam) -
       (1 - Real.cos (ωP * s) * Real.cos (ωM * s)) =
         1 / 4 * (N⁻¹ ^ 2 * ((star (U *ᵥ x) ⬝ᵥ O *ᵥ (U *ᵥ x)).re -
           -4 * (Real.cos (ωP * s) * Real.cos (ωM * s)) * N ^ 2)) := by
-    rw [h5]
+    rw [h5, ← hO]
     field_simp
     ring
   rw [h8, abs_mul, abs_mul, abs_of_nonneg (by positivity : (0 : ℝ) ≤ 1 / 4),
@@ -624,6 +582,84 @@ theorem exists_abs_violation_sub_le (hJa : Ja ≠ 0) (hJf : Jf ≠ 0) :
         gcongr
         exact h4.trans h9
     _ = _ := by ring
+
+/-- **The law of the violation on four sites.** Let `J_a ≠ 0` and `J_f ≠ 0`. There is a normalized
+state `ψ` with two bosons, with `G_j ψ = 0` for all `j` and with `H₀ ψ = 0`, such that for every
+gauge-breaking error `H₁` with real coefficients `c₁, …, c₄` the violation at the time `s / λ` is
+`1 - cos(ω₀ s) cos(ω_π s)` up to `C |λ| (1 + |s|)`. -/
+theorem exists_abs_violation_sub_le (hJa : Ja ≠ 0) (hJf : Jf ≠ 0) :
+    ∃ ψ : Config 4 → ℂ, ‖toLp 2 ψ‖ = 1 ∧ (∀ j, gaussOp j *ᵥ ψ = 0) ∧
+      hamiltonian 4 Ja Jf *ᵥ ψ = 0 ∧ numberProj 4 2 *ᵥ ψ = ψ ∧
+      ∀ c₁ c₂ c₃ c₄ : ℝ, ∃ C, 0 ≤ C ∧ ∀ lam s : ℝ, lam ≠ 0 →
+        |violation (faulty 4 Ja Jf c₁ c₂ c₃ c₄ lam) ψ (s / lam) -
+          (1 - Real.cos (freqZero Ja Jf c₃ c₄ * s) * Real.cos (freqPi Ja Jf c₁ c₂ c₃ c₄ * s))| ≤
+            C * (|lam| * (1 + |s|)) := by
+  obtain ⟨f, rfl⟩ : ∃ f, Jf = Ja * f := ⟨Jf / Ja, by field_simp⟩
+  have hf : f ≠ 0 := right_ne_zero_of_mul hJf
+  set x := initialVec f with hx
+  set N := ‖toLp 2 x‖ with hN
+  have hN0 : 0 < N := norm_pos_iff.mpr fun h ↦ initialVec_ne_zero (congrArg ofLp h)
+  have hP0 := isZeroMode_plusY.hamiltonian_mulVec_eq_zero (f := f) Ja
+  have hM0 := isZeroMode_minusY.hamiltonian_mulVec_eq_zero (f := f) Ja
+  set H₀ := hamiltonian 4 Ja (Ja * f) with hH₀
+  have hψ : ‖toLp 2 ((N⁻¹ : ℂ) • x)‖ = 1 := by
+    rw [toLp_smul, norm_smul, norm_inv, Complex.norm_real, Real.norm_of_nonneg hN0.le,
+      inv_mul_cancel₀ hN0.ne']
+  refine ⟨(N⁻¹ : ℂ) • x, hψ, fun j ↦ ?_, ?_, ?_, fun c₁ c₂ c₃ c₄ ↦ ?_⟩
+  · rw [mulVec_smul, hx, gaussOp_mulVec_initialVec, smul_zero]
+  · rw [mulVec_smul, hx, initialVec, mulVec_smul, mulVec_sub, hP0, hM0, sub_zero, smul_zero,
+      smul_zero]
+  · rw [mulVec_smul, hx, numberProj_mulVec_initialVec]
+  set P := polyVec f 1 plusY
+  set M := polyVec f (-1) minusY
+  set zP := partnerZero f c₃ c₄ with hzP
+  set zM := partnerPi f c₁ c₂ c₃ c₄ with hzM
+  set H₁ := errorTerm 4 c₁ c₂ c₃ c₄ with hH₁
+  set ωP := freqZero Ja (Ja * f) c₃ c₄ with hωP
+  set ωM := freqPi Ja (Ja * f) c₁ c₂ c₃ c₄ with hωM
+  have hh : ∀ lam : ℝ, (H₀ + (lam : ℂ) • H₁).IsHermitian := fun lam ↦ by
+    simpa only [faulty] using isHermitian_faulty (L := 4) Ja (Ja * f) c₁ c₂ c₃ c₄ lam
+  have hh₀ : H₀.IsHermitian := by simpa using hh 0
+  have hh₁ : H₁.IsHermitian := by
+    have h := (hh 1).sub hh₀
+    simpa using h
+  have hq : 0 ≤ c₃ ^ 2 - c₃ * c₄ + c₄ ^ 2 := by nlinarith [sq_nonneg (c₃ - c₄), sq_nonneg (c₃ + c₄)]
+  have eP : ωP ^ 2 = 4 * (c₃ ^ 2 - c₃ * c₄ + c₄ ^ 2) / (3 * (1 + f ^ 2)) := by
+    rw [hωP, freqZero, Real.sq_sqrt (by positivity)]
+    field_simp
+  have eM : ωM ^ 2 = 4 * ((c₁ + c₂) * f - c₃ + c₄) ^ 2 / (3 * (1 + f ^ 2)) := by
+    rw [hωM, freqPi, Real.sq_sqrt (by positivity)]
+    field_simp
+    ring
+  have wP : ωP = 0 → zP = 0 := fun h ↦ by
+    have h1 : c₃ ^ 2 - c₃ * c₄ + c₄ ^ 2 = 0 := by
+      rw [h, zero_pow two_ne_zero, eq_comm, div_eq_zero_iff] at eP
+      rcases eP with h1 | h1
+      · linarith
+      · exact absurd h1 (by positivity)
+    exact partnerZero_eq_zero f h1
+  have wM : ωM = 0 → zM = 0 := fun h ↦ by
+    rw [h, zero_pow two_ne_zero, eq_comm, div_eq_zero_iff] at eM
+    rcases eM with h1 | h1
+    · exact partnerPi_eq_zero (pow_eq_zero_iff two_ne_zero |>.mp (by linarith))
+    · exact absurd h1 (by positivity)
+  have zP0 : H₀ *ᵥ zP = 0 := by
+    rw [hzP, partnerZero, mulVec_add, mulVec_smul, mulVec_smul,
+      isZeroMode_plusZ3.hamiltonian_mulVec_eq_zero, isZeroMode_plusZ4.hamiltonian_mulVec_eq_zero]
+    simp
+  have zM0 : H₀ *ᵥ zM = 0 := by
+    rw [hzM, partnerPi, mulVec_smul, isZeroMode_minusZ.hamiltonian_mulVec_eq_zero, smul_zero]
+  obtain ⟨uP, huP⟩ := exists_errorTerm_mulVec_plusY c₁ c₂ c₃ c₄ hJa hf
+  obtain ⟨uM, huM⟩ := exists_errorTerm_mulVec_minusY c₁ c₂ c₃ c₄ hJa hf
+  obtain ⟨wP', hwP⟩ := exists_errorTerm_mulVec_partnerZero (f := f) c₁ c₂ c₃ c₄ hJa
+  obtain ⟨wM', hwM⟩ := exists_errorTerm_mulVec_partnerPi c₁ c₂ c₃ c₄ hJa hf
+  rw [← eP] at hwP
+  rw [← eM] at hwM
+  obtain ⟨CP, hCP, bP⟩ := exists_norm_exp_sub_oscillation_le hh₀ hh₁ hP0 zP0 huP hwP wP
+  obtain ⟨CM, hCM, bM⟩ := exists_norm_exp_sub_oscillation_le hh₀ hh₁ hM0 zM0 huM hwM wM
+  unfold faulty
+  exact exists_abs_violation_sub_le_of_oscillations c₁ c₂ c₃ c₄ f ωP ωM CP CM H₀ H₁ hh
+    hCP hCM bP bM
 
 /-- **Full violation is exceeded at a time of the order `1/λ`.** If `ω₀ ≠ ω_π`, then at the time
 `t = π / ((ω₀ + ω_π) λ)` the violation of the state of `exists_abs_violation_sub_le` is larger than
@@ -686,33 +722,27 @@ theorem exists_one_add_le_violation (hJa : Ja ≠ 0) (hJf : Jf ≠ 0) :
   have h4 : C * (lam * (1 + |s|)) ≤ d / 2 := by nlinarith
   linarith
 
-/-- **The time average reaches full violation at times of the order `1/λ`.** If `ω₀ ≠ ω_π`, then the
-mean of the violation over `[0, S / λ]` is `1`, up to `B / S + C λ (1 + S)`, with constants `B`, `C`
-that do not depend on `λ` and `S`. -/
-theorem exists_abs_meanViolation_sub_one_le_four (hJa : Ja ≠ 0) (hJf : Jf ≠ 0) :
-    ∃ ψ : Config 4 → ℂ, ‖toLp 2 ψ‖ = 1 ∧ (∀ j, gaussOp j *ᵥ ψ = 0) ∧
-      ∀ c₁ c₂ c₃ c₄ : ℝ, freqZero Ja Jf c₃ c₄ ≠ freqPi Ja Jf c₁ c₂ c₃ c₄ →
-        ∃ B C : ℝ, 0 ≤ B ∧ 0 ≤ C ∧ ∀ lam S : ℝ, 0 < lam → 0 < S →
-          |meanViolation (faulty 4 Ja Jf c₁ c₂ c₃ c₄ lam) ψ (S / lam) - 1| ≤
-            B / S + C * (lam * (1 + S)) := by
-  obtain ⟨ψ, h1, h2, -, -, h⟩ := exists_abs_violation_sub_le hJa hJf
-  refine ⟨ψ, h1, h2, fun c₁ c₂ c₃ c₄ hne ↦ ?_⟩
-  obtain ⟨C, hC, hb⟩ := h c₁ c₂ c₃ c₄
-  set p := freqZero Ja Jf c₃ c₄
-  set q := freqPi Ja Jf c₁ c₂ c₃ c₄
-  have hp : 0 ≤ p := Real.sqrt_nonneg _
-  have hq : 0 ≤ q := Real.sqrt_nonneg _
-  have hpq : p + q ≠ 0 := fun h0 ↦ hne (by linarith)
-  have hpq' : p - q ≠ 0 := sub_ne_zero.mpr hne
-  refine ⟨|(p + q)⁻¹| + |(p - q)⁻¹|, C, by positivity, hC, fun lam S hl hS ↦ ?_⟩
-  set H := faulty 4 Ja Jf c₁ c₂ c₃ c₄ lam
-  have hcont : Continuous fun s : ℝ ↦ violation H ψ (s / lam) := by
-    simp only [violation]
-    refine continuous_const.mul (continuous_finsetSum _ fun j _ ↦ ?_)
-    have h3 : Continuous fun s : ℝ ↦ flow H (s / lam) (gaussOp j) :=
-      (continuous_flow H _).comp (continuous_id.div_const lam)
-    exact Complex.continuous_re.comp (continuous_const.dotProduct
-      (h3.matrix_mulVec continuous_const))
+private theorem continuous_violation_div {n : ℕ} [NeZero n] (H : Matrix (Config n) (Config n) ℂ)
+    (ψ : Config n → ℂ) (lam : ℝ) :
+    Continuous fun s : ℝ ↦ violation H ψ (s / lam) := by
+  unfold violation
+  refine continuous_const.mul (continuous_finsetSum (f := fun j s ↦
+    (star ψ ⬝ᵥ flow H (s / lam) (gaussOp j) *ᵥ ψ).re) univ fun j _ ↦ ?_)
+  have h3 : Continuous fun s : ℝ ↦ flow H (s / lam) (gaussOp j) :=
+    (continuous_flow H _).comp (continuous_id.div_const lam)
+  exact Complex.continuous_re.comp (continuous_const.dotProduct
+    (h3.matrix_mulVec continuous_const))
+
+private theorem abs_meanViolation_sub_one_le {n : ℕ} [NeZero n]
+    (H : Matrix (Config n) (Config n) ℂ) (ψ : Config n → ℂ)
+    {p q C lam S : ℝ} (hC : 0 ≤ C) (hl : 0 < lam) (hS : 0 < S)
+    (hpq : p + q ≠ 0) (hpq' : p - q ≠ 0)
+    (hb : ∀ s : ℝ, |violation H ψ (s / lam) -
+        (1 - Real.cos (p * s) * Real.cos (q * s))| ≤ C * (|lam| * (1 + |s|))) :
+    |meanViolation H ψ (S / lam) - 1| ≤
+      (|(p + q)⁻¹| + |(p - q)⁻¹|) / S + C * (lam * (1 + S)) := by
+  have hcont : Continuous fun s : ℝ ↦ violation H ψ (s / lam) :=
+    continuous_violation_div H ψ lam
   let F : ℝ → ℝ := fun s ↦ (Real.sin ((p + q) * s) / (p + q) + Real.sin ((p - q) * s) / (p - q)) / 2
   have hF : ∀ s, HasDerivAt F (Real.cos (p * s) * Real.cos (q * s)) s := fun s ↦ by
     have e : ∀ a : ℝ, a ≠ 0 → HasDerivAt (fun s ↦ Real.sin (a * s) / a) (Real.cos (a * s)) s :=
@@ -754,7 +784,7 @@ theorem exists_abs_meanViolation_sub_one_le_four (hJa : Ja ≠ 0) (hJf : Jf ≠ 
       (1 - Real.cos (p * s) * Real.cos (q * s)))‖ ≤ C * (lam * (1 + S)) * |S - 0| := by
     refine intervalIntegral.norm_integral_le_of_norm_le_const fun s hs ↦ ?_
     rw [Set.uIoc_of_le hS.le] at hs
-    refine (hb lam s hl.ne').trans ?_
+    refine (hb s).trans ?_
     rw [abs_of_pos hl, abs_of_pos hs.1]
     have := hs.2
     gcongr
@@ -770,6 +800,27 @@ theorem exists_abs_meanViolation_sub_one_le_four (hJa : Ja ≠ 0) (hJf : Jf ≠ 
     _ = _ := by
       field_simp
       ring
+
+/-- **The time average reaches full violation at times of the order `1/λ`.** If `ω₀ ≠ ω_π`, then the
+mean of the violation over `[0, S / λ]` is `1`, up to `B / S + C λ (1 + S)`, with constants `B`, `C`
+that do not depend on `λ` and `S`. -/
+theorem exists_abs_meanViolation_sub_one_le_four (hJa : Ja ≠ 0) (hJf : Jf ≠ 0) :
+    ∃ ψ : Config 4 → ℂ, ‖toLp 2 ψ‖ = 1 ∧ (∀ j, gaussOp j *ᵥ ψ = 0) ∧
+      ∀ c₁ c₂ c₃ c₄ : ℝ, freqZero Ja Jf c₃ c₄ ≠ freqPi Ja Jf c₁ c₂ c₃ c₄ →
+        ∃ B C : ℝ, 0 ≤ B ∧ 0 ≤ C ∧ ∀ lam S : ℝ, 0 < lam → 0 < S →
+          |meanViolation (faulty 4 Ja Jf c₁ c₂ c₃ c₄ lam) ψ (S / lam) - 1| ≤
+            B / S + C * (lam * (1 + S)) := by
+  obtain ⟨ψ, h1, h2, -, -, h⟩ := exists_abs_violation_sub_le hJa hJf
+  refine ⟨ψ, h1, h2, fun c₁ c₂ c₃ c₄ hne ↦ ?_⟩
+  obtain ⟨C, hC, hb⟩ := h c₁ c₂ c₃ c₄
+  set p := freqZero Ja Jf c₃ c₄
+  set q := freqPi Ja Jf c₁ c₂ c₃ c₄
+  have hp : 0 ≤ p := Real.sqrt_nonneg _
+  have hq : 0 ≤ q := Real.sqrt_nonneg _
+  have hpq : p + q ≠ 0 := fun h0 ↦ hne (by linarith)
+  have hpq' : p - q ≠ 0 := sub_ne_zero.mpr hne
+  refine ⟨|(p + q)⁻¹| + |(p - q)⁻¹|, C, by positivity, hC, fun lam S hl hS ↦ ?_⟩
+  exact abs_meanViolation_sub_one_le _ ψ hC hl hS hpq hpq' (fun s ↦ hb lam s hl.ne')
 
 end Z2Staircase
 

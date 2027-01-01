@@ -168,8 +168,8 @@ theorem norm_compress_magneticZN_le (t : Finset (E → ZMod N)) (x : EuclideanSp
         ≤ (g ^ 2)⁻¹ / 2 * (1 * ‖x‖ + 1 * ‖x‖) := by
           refine mul_le_mul_of_nonneg_left ((norm_add_le _ _).trans (add_le_add ?_ ?_))
             (by positivity)
-          · rwa [← compress_eq_compressAlong]
-          · rwa [← compress_eq_compressAlong]
+          · simpa only [compress_eq_compressAlong] using hr
+          · simpa only [compress_eq_compressAlong] using hl
       _ = (g ^ 2)⁻¹ * ‖x‖ := by ring
   refine (Finset.sum_le_sum fun p _ ↦ h p).trans (le_of_eq ?_)
   rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul, mul_assoc]

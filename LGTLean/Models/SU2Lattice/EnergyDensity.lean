@@ -91,6 +91,7 @@ theorem exists_linkEmb_eq_indexUnit (e : E) (z z' : Σ K : ℕ, Fin (K + 1) × F
   refine h.trans ?_
   rw [LinearMap.smulRight_apply, Module.Basis.coord_apply, linkBasis.repr_self,
     Finsupp.single_apply]
+  simp only [eq_comm (a := z')]
   split_ifs with h1
   · rw [one_smul, configBasis_apply]
     congr 2

@@ -103,6 +103,7 @@ theorem tendsto_total_pathError (hs : 0 < s) (hA : 2 * Real.exp 1 * v + 1 ≤ A)
   rw [he]
   ring
 
+set_option maxRecDepth 4096 in
 /-- All four smallness requirements for the discrete construction, with
 constants independent of the particular interactions. -/
 theorem eventually_transport_scales (hs : 0 < s) (hA : 2 * Real.exp 1 * v + 1 ≤ A)
@@ -124,6 +125,6 @@ theorem eventually_transport_scales (hs : 0 < s) (hA : 2 * Real.exp 1 * v + 1 �
     with n hn h₁ h₂ h₃ h₄
   have hn' : 0 < (n : ℝ) := by exact_mod_cast hn
   exact ⟨le_trans (le_of_eq (by field_simp)) (le_of_lt h₁),
-    le_trans (le_of_eq (by field_simp)) (le_of_lt h₂), h₃, le_of_lt h₄⟩
+    le_trans (le_of_eq (by field_simp)) (le_of_lt h₂), h₃, h₄.le⟩
 
 end LGT

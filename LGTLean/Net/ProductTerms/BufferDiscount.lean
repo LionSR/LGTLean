@@ -248,7 +248,7 @@ theorem norm_place_sq_le_exp (hh : HasProductTerms h S J N) (hΩ : ‖Ω‖ = 1)
     (Cr := ManyBody.crossingTerms S B) (Ψ := ManyBody.cutVector B Ω) (E₀ := E₀) (Δ := Δ)
     (fun i ↦ (hh.isHermitian i).submatrix _) hh.pos hh.one_le
     (fun i hi ↦ by
-      rw [show ‖ManyBody.cutOperator B (h i)‖ = ‖h i‖ from Matrix.l2_opNorm_reindex_equiv _ _]
+      rw [show ‖ManyBody.cutOperator B (h i)‖ = ‖h i‖ from Matrix.l2_opNorm_reindex _ _ _]
       exact hh.norm_le B i hi)
     (fun i hi ↦ by
       simp only [ManyBody.mem_crossingTerms, not_and, not_exists, not_not] at hi

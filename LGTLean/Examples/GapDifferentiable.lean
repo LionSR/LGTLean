@@ -266,16 +266,22 @@ theorem curvature_le (a b J h x y : ℝ) {Ω : 𝓗} (hΩ : ‖Ω‖ = 1) {E v :
   have hm0 : 0 ≤ m := by positivity
   have hcomm : ∀ {A B : Module.End ℂ 𝓗}, Commute A B → ∀ f, A (B f) = B (A f) := fun h f ↦
     congrArg (fun T : Module.End ℂ 𝓗 ↦ T f) h.eq
-  refine (GapCurvature.inner_sub_mean_le (h := term a b J h)
+  refine (GapCurvature.inner_sub_mean_le (H := 𝓗) (ι := Term L)
+    (T := torusTwoFieldHamiltonian G L a b J h) (V := fieldSum x y univ)
+    (Ω := Ω) (v := v) (E := E) (h := term a b J h)
     (W := fun i ↦ fieldSum x y (termLinks i)) (R := fun i ↦ fieldSum x y (termLinks i)ᶜ)
-    (hamiltonian_eq_sum a b J h) (isSymmetric_term a b J h) (isSymmetric_fieldSum x y univ)
-    (fun i ↦ isSymmetric_fieldSum x y _) (fun i ↦ (sum_add_sum_compl _ _).symm)
-    (fun i ↦ hcomm (Commute.sum_left _ _ _ fun e he ↦
-      commute_fieldTerm_term x y a b J h (mem_compl.1 he)))
-    (fun i ↦ hcomm (Commute.sum_left _ _ _ fun e he ↦ Commute.sum_right _ _ _ fun e' he' ↦
-      commute_fieldTerm_fieldTerm (fun h ↦ mem_compl.1 he (h ▸ he')) _ _ _ _))
     (η := Sum.elim (fun _ ↦ |a| + |h|) (Sum.elim (fun _ ↦ |b|) fun _ ↦ |J|))
-    (ω := Sum.elim (fun _ ↦ m) (Sum.elim (fun _ ↦ 4 * m) fun _ ↦ 4 * m)) ?_ ?_ ?_ hΩ hE).trans ?_
+    (ω := Sum.elim (fun _ ↦ m) (Sum.elim (fun _ ↦ 4 * m) fun _ ↦ 4 * m))
+    ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ hΩ hE).trans ?_
+  · exact hamiltonian_eq_sum a b J h
+  · exact isSymmetric_term a b J h
+  · exact isSymmetric_fieldSum x y univ
+  · exact fun i ↦ isSymmetric_fieldSum x y _
+  · exact fun i ↦ (sum_add_sum_compl _ _).symm
+  · exact fun i ↦ hcomm (Commute.sum_left _ _ _ fun e he ↦
+      commute_fieldTerm_term x y a b J h (mem_compl.1 he))
+  · exact fun i ↦ hcomm (Commute.sum_left _ _ _ fun e he ↦ Commute.sum_right _ _ _ fun e' he' ↦
+      commute_fieldTerm_fieldTerm (e := e) (e' := e') (fun h ↦ mem_compl.1 he (h ▸ he')) x y x y)
   · exact norm_term_le a b J h
   · intro i f
     refine (norm_fieldSum_le x y _ f).trans ?_

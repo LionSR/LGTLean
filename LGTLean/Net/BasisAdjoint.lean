@@ -84,7 +84,7 @@ theorem repr_of_diagonal {a : κ → ℂ} (h : ∀ x, A (b x) = a x • b x) (y 
     refine b.ext fun i ↦ ?_
     simp only [LinearMap.comp_apply, LinearMap.smul_apply, LinearEquiv.coe_toLinearMap, h, map_smul,
       b.repr_self, Finsupp.lapply_apply, Finsupp.single_apply, smul_eq_mul]
-    by_cases hx : i = x <;> simp [hx]
+    by_cases hx : x = i <;> simp [hx]
   exact LinearMap.congr_fun hL y
 
 /-- The square of the norm is the sum of the squares of the coordinates. -/

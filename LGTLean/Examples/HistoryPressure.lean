@@ -212,6 +212,7 @@ instance : iterated.NeBot := by
   obtain ⟨m, hm⟩ := h1.exists
   exact hm.exists.elim fun _ h ↦ h
 
+set_option maxRecDepth 4096 in
 /-- **The jump of the largest eigenvalue per plaquette.** Let `t ^ 224 = |G|` be large, `a > 0`, and
 for `b ∈ (a, 4 a)` let `g b` be the limit of `l_L / L²`, `l_L` the eigenvalue of
 `a Σ_e P_e + b Σ_p Q_p` with a positive eigenvector on the `L × L` torus. There is one point `c`
@@ -227,7 +228,7 @@ theorem exists_jump_eigenvalue {t u η : ℝ} (ht : 1 < t) (hq : t ^ 224 = Finty
     ∃ c ∈ Set.Icc a (4 * a), (∀ x y, a < x → x < y → y < c → g y - g x ≤ η * (y - x)) ∧
       ∀ x y, c < x → x < y → y < 4 * a → (1 - η) * (y - x) ≤ g y - g x := by
   set lg := Real.log (Fintype.card G) with hlg
-  have hq1 : (1 : ℝ) < Fintype.card G := by rw [← hq]; exact one_lt_pow₀ ht (by norm_num)
+  have hq1 : (1 : ℝ) < Fintype.card G := by rw [← hq]; exact one_lt_pow₀ ht (by norm_num : (224 : ℕ) ≠ 0)
   have hlg0 : 0 < lg := Real.log_pos hq1
   set τ := 4 * lg / a with hτ
   have hτ0 : 0 < τ := by positivity
@@ -250,8 +251,8 @@ theorem exists_jump_eigenvalue {t u η : ℝ} (ht : 1 < t) (hq : t ^ 224 = Finty
       ∑ g : Site (n.1 + 1) (n.2 + 1) → G,
         circleWeight (x n) (Real.exp (((n.2 + 1 : ℕ) : ℝ)⁻¹ * (τ * b) / 4)) g := fun n b ↦ by
     rw [← partition_densityLaw (hx0 n) (τ * b), partition, partition]
-    congr 1
-    funext y
+    apply MeasureTheory.integral_congr_ae
+    filter_upwards with y
     rw [hV]
     ring_nf
   have hsize : Tendsto (fun m : ℕ ↦ ((m + 1 : ℕ) : ℝ)) atTop atTop :=
@@ -315,7 +316,7 @@ theorem exists_jump_eigenvalue {t u η : ℝ} (ht : 1 < t) (hq : t ^ 224 = Finty
       exact h6
     rw [Real.dist_eq] at h7 ⊢
     calc _ = |((V (m, k))⁻¹ * Z - l b (2 * (m + 1)) / ((2 * (m + 1) : ℕ) : ℝ) ^ 2) +
-          (l b (2 * (m + 1)) / ((2 * (m + 1) : ℕ) : ℝ) ^ 2 - g b)| := by congr 1; ring
+          (l b (2 * (m + 1)) / ((2 * (m + 1) : ℕ) : ℝ) ^ 2 - g b)| := by apply congrArg abs; ring
       _ ≤ _ := abs_add_le _ _
       _ < ε := by linarith
   · -- the density is nearly zero or nearly one

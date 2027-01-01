@@ -593,7 +593,6 @@ theorem norm_flow_sub_le [DecidableEq K] {Γ t σ : ℝ} (hΓ : 0 < Γ) (ht : 0 
   have hΓN : IsSelfAdjoint ((Γ : ℂ) • N) := by
     rw [IsSelfAdjoint, star_smul, hNs.star_eq]
     congr 1
-    exact Complex.conj_ofReal Γ
   -- the errors without their averages, and their potentials
   set W : K → 𝒜 := fun k ↦ Ψ.term k - average N (Ψ.term k) with hW
   set A : K → 𝒜 := fun k ↦ primitive N (Ψ.term k) with hA

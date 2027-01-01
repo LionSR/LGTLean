@@ -102,7 +102,7 @@ theorem padOp_mem {T : Matrix (∀ v, Fin (n v)) (∀ v, Fin (n v)) ℂ} {D : Fi
 theorem norm_padOp (hm : ∀ v, 0 < m v) (T : Matrix (∀ v, Fin (n v)) (∀ v, Fin (n v)) ℂ) :
     ‖padOp hq T‖ = ‖T‖ := by
   have _ : Nonempty (∀ v, Fin (m v)) := ⟨fun v ↦ ⟨0, hm v⟩⟩
-  rw [padOp, l2_opNorm_reindex_equiv, l2_opNorm_kronecker_one]
+  rw [padOp, l2_opNorm_reindex, l2_opNorm_kronecker_one]
 
 omit [DecidableEq V] in
 theorem isHermitian_padOp {T : Matrix (∀ v, Fin (n v)) (∀ v, Fin (n v)) ℂ} (hT : T.IsHermitian) :
@@ -388,7 +388,7 @@ theorem hamiltonian_padInteraction : (padInteraction hq h Δ).hamiltonian =
   simp only [Matrix.add_apply, Matrix.sum_apply, reindex_apply, submatrix_apply, padOp_apply,
     idleOp_apply, kroneckerMap_apply, Matrix.one_apply]
   congr 1
-  · rw [Interaction.hamiltonian, Matrix.sum_apply, Finset.sum_mul]
+  · rw [LocalInteraction.hamiltonian, Matrix.sum_apply, Finset.sum_mul]
   · rw [← Finset.mul_sum, productBasisPenalty, Matrix.smul_apply, Matrix.sum_apply, Finset.smul_sum]
     rfl
 

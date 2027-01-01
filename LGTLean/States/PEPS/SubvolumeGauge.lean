@@ -423,7 +423,7 @@ theorem hamiltonian_abelianInteraction {T : Module.End ℂ ((Link L → F) →�
       ∑ x, diagonal (fun σ ↦ (pairEnergy A f (σ x) : ℂ)) +
         ∑ p, (c : ℂ) • (relMatrix (shiftRel A (w p)) + (relMatrix (shiftRel A (w p)))ᴴ) +
         ∑ x, diagonal fun σ ↦ (phaseEnergy lam (pairPhase A (φ x)) σ : ℂ) := by
-    rw [Interaction.hamiltonian]
+    rw [LocalInteraction.hamiltonian]
     simp only [abelianInteraction]
     rw [Finset.sum_add_distrib, Finset.sum_add_distrib]
     refine congrArg₂ _ (congrArg₂ _ ?_ ?_) ?_
@@ -490,10 +490,10 @@ theorem hamiltonian_abelianInteraction {T : Module.End ℂ ((Link L → F) →�
       LinearMap.smul_apply, LinearMap.add_apply, raise_single, lower_single, Finsupp.smul_apply,
       Finsupp.add_apply, Finsupp.single_apply, Finsupp.single_apply]
     congr 2
-    · exact if_congr (hrel p σ τ) rfl rfl
+    · exact if_congr ((hrel p σ τ).trans eq_comm) rfl rfl
     · rw [apply_ite star, star_one, star_zero]
       refine if_congr ((hrel p τ σ).trans ?_) rfl rfl
-      rw [sub_eq_iff_eq_add, eq_comm]
+      rw [eq_sub_iff_add_eq]
   · rw [diagEnd_apply]
     by_cases hστ : σ = τ
     · subst hστ

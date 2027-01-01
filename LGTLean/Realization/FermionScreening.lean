@@ -86,7 +86,9 @@ theorem swapOp_apply (s₀ s₁ : Finset n) (x : Fock n) :
     ((basis n).ext fun s ↦ ?_) x
   rw [swapOp_basis, LinearMap.smulRight_apply, Module.Basis.coord_apply, Module.Basis.repr_self,
     Finsupp.single_apply]
-  split_ifs <;> simp
+  by_cases hs : s = s₀
+  · simp [hs]
+  · simp [hs, Ne.symm hs]
 
 theorem repr_diagonalOp (f : Finset n → ℂ) (x : Fock n) (t : Finset n) :
     (basis n).repr (diagonalOp f x) t = f t * (basis n).repr x t := by
@@ -307,7 +309,6 @@ def transferScreening (O : n → Module.End ℂ (Fock n)) (w : Finset n → ℝ)
       simp only [Bool.cond_true, LinearMap.comp_apply, LinearMap.smul_apply]
       rw [h, h', map_smul, map_smul, ← neg_smul]
       congr 1
-      simp [signScalar]
   sum_inner x y := by
     have h2 : (diagonalOp fun s ↦ if s = s₀ then 0 else 1) y =
         y - (basis n).repr y s₀ • basis n s₀ := by

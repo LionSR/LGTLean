@@ -271,6 +271,9 @@ private theorem span_generators (e : E) :
         · rw [FermionFock.cdag_cdag_apply, FermionFock.cdag_cdag_apply i, map_neg, neg_neg]
           exact Submodule.subset_span ⟨_, h3, Or.inr (Or.inr rfl)⟩
 
+-- Use the subtype measurable space in which `SU2Irreps.haarSU2` is defined.
+attribute [local instance high] Subtype.instMeasurableSpace
+
 variable (κ σ) in
 /-- The projection onto the states of spin `J / 2` at the source of `e`. -/
 private abbrev proj (e : E) (J : ℕ) :

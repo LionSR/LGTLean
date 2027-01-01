@@ -421,12 +421,12 @@ theorem toMatrix_wilsonLoop {x : V} (C : Λ.Path x x) :
       (D (C.holonomy q.2)).trace • groupBasis (noMatterBasis V) q := by
     rw [GaugeSystem.wilsonLoop, Matrix.trace, LinearMap.sum_apply, Matrix.trace, Finset.sum_smul]
     exact Finset.sum_congr rfl fun i _ ↦ wilsonLine_groupBasis C i i q
-  rw [LinearMap.toMatrix_apply, h1, map_smul, Finsupp.smul_apply, Module.Basis.repr_self,
+  rw [LinearMap.toMatrix_apply, h1, map_smul, _root_.smul_apply, Module.Basis.repr_self,
     Finsupp.single_apply, smul_eq_mul, ← diagonal_one, diagonal_kronecker_diagonal, diagonal_apply]
   by_cases h : q = q'
   · subst h
     simp
-  · rw [ite_eq_right h, ite_eq_right (Ne.symm h), mul_zero]
+  · simp [Ne.symm h]
 
 /-- **The area law of the Wilson loops at positive temperature.** Let `0 < q ≤ 1`, and let `N`, `m`,
 `κ`, `l` be numbers. There is `ε₀ > 0` such that the following holds for every finite gauge group

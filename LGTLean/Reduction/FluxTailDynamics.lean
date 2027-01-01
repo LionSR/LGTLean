@@ -159,9 +159,10 @@ def hopOp (c : X → ℂ) {C : ℝ} (hc : ∀ x, ‖c x‖ ≤ C) (σ : Equiv.Pe
         ← tsum_mul_left]
       refine Summable.tsum_le_tsum (fun x ↦ ?_) (summable_norm_sq _)
         (((σ.summable_iff (f := fun x ↦ ‖ψ x‖ ^ 2)).2 (summable_norm_sq ψ)).mul_left _)
-      simp only [LinearMap.coe_mk, AddHom.coe_mk, norm_mul, mul_pow]
+      change ‖c x * ψ (σ x)‖ ^ 2 ≤ _
+      rw [norm_mul, mul_pow]
       exact mul_le_mul_of_nonneg_right
-        (pow_le_pow_left₀ (norm_nonneg _) ((hc x).trans (le_abs_self C)) 2) (by positivity)
+        (pow_le_pow_left₀ (norm_nonneg _) ((hc x).trans (le_abs_self C)) 2) (sq_nonneg _)
 
 @[simp]
 theorem hopOp_apply (c : X → ℂ) {C : ℝ} (hc : ∀ x, ‖c x‖ ≤ C) (σ : Equiv.Perm X) (ψ : ℓ²(X, ℂ))

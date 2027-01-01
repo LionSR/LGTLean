@@ -117,7 +117,7 @@ theorem toL2_basis_mem_cutoffSpace {p : κ → Prop} {k : κ} (hk : p k) :
   classical
   refine toL2_mem_cutoffSpace.2 fun j hj ↦ ?_
   rw [b.repr_self, Finsupp.single_apply] at hj
-  rwa [← (ite_ne_right_iff.1 hj).1]
+  rwa [(ite_ne_right_iff.1 hj).1]
 
 /-- Every state is a limit of states of bounded height. -/
 theorem topologicalClosure_iSup_cutoffSpace (f : κ → ℕ) :
@@ -176,7 +176,7 @@ theorem toL2_cutoffEnd (p : κ → Prop) [DecidablePred p] (x : M) :
         Finsupp.single_apply]
       by_cases hj : k = j
       · subst hj; rw [ite_eq_right hk]; rfl
-      · rw [ite_eq_right hj, ite_self]; rfl
+      · rw [ite_eq_right (Ne.symm hj), ite_self]; rfl
   | zero => simp
   | add y z _ _ hy hz => simp only [map_add, hy, hz]
   | smul a y _ hy => simp only [map_smul, hy]

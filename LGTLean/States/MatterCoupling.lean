@@ -5,7 +5,7 @@ Authors: LGTLean contributors
 -/
 import QICLean.Algebra.Kronecker.FiniteKroneckerProduct
 import TNLean.MPS.Tensor.Gauge.OnSiteSymmetry
-import TNLean.MPS.MPDO.Vertical.RepresentativeGroupedMarkedLemmaL
+import TNLean.MPS.CanonicalForm.BlockSeparation.FirstSiteInsertion
 import LGTLean.States.CompleteReducibility
 import LGTLean.States.GaugingGlobalSymmetry
 import LGTLean.States.PureGaugeSymmetryCF
@@ -42,7 +42,7 @@ product state `ψ_B` with the local symmetry `𝓡(g) ⊗ 𝓛(g)` of Definition
 * **`prop:InverseGaugeNES`, second part.** If in addition `A` is in canonical form with the block
   structure of `B` (`eq:BsBlockStructure`, `LGT.MPS.withBlocks`), then `Θ(g) · A = X(g)⁻¹ A X(g)`
   with the same `X(g)`. The proof is the source's (lines 2107–2143): Lemma `lem:BAAAA_CFequ`
-  (TNLean's `MPSTensor.IsLeftCanonicalBNTPresentation.markedTensor_basis_eq_of_trace_agree`)
+  (TNLean's `MPSTensor.SectorDecomposition.eq_zero_of_sum_coeff_mul_trace_eq_zero`)
   with `S = A` and `T = X (Θ · A) X⁻¹`, block by block since `X` is block diagonal along the
   blocks of `A`.
 
@@ -300,18 +300,48 @@ variable {κ : Type*} [Fintype κ] {d : ℕ} {Q : SectorDecomposition (Fin d)}
 /-- The marked tensor of a sector decomposition is the matrix `⊕_j ⊕_q μ_{j,q} M_j^s`. -/
 theorem markedTensor_eq_copyDiagonal
     (M : (j : Fin Q.basisCount) → MPTensor (Fin d) (Fin (Q.basisDim j))) (s : Fin d) :
-    Q.markedTensor M s = copyDiagonal Q fun p ↦ Q.weight p.1 p.2 • M p.1 s :=
+    copySum Q (fun p ↦ M p.1) s = copyDiagonal Q fun p ↦ Q.weight p.1 p.2 • M p.1 s :=
   rfl
 
 /-- `Σ_i Θ_{s i} A^i` for `A = ⊕_j ⊕_q μ_{j,q} A_j` is the marked tensor of the blocks
 `Σ_i Θ_{s i} A_j^i`. -/
 theorem sum_smul_toTensor_eq_markedTensor (Θ : Matrix (Fin d) (Fin d) ℂ) (s : Fin d) :
-    ∑ i, Θ s i • Q.toTensor i = Q.markedTensor (fun j s ↦ ∑ i, Θ s i • Q.basis j i) s := by
-  rw [← copySum_copyTensor, markedTensor_eq_copyDiagonal]
+    ∑ i, Θ s i • Q.toTensor i =
+      copySum Q (fun p s ↦ ∑ i, Θ s i • Q.basis p.1 i) s := by
+  rw [← copySum_copyTensor]
   simp only [copySum, sum_smul_copyDiagonal, Finset.smul_sum]
   congr 1
   funext p
   exact Finset.sum_congr rfl fun _ _ ↦ smul_comm _ _ _
+
+private theorem trace_copySum_mul (Q : SectorDecomposition (Fin d))
+    (M : (j : Fin Q.basisCount) → MPTensor (Fin d) (Fin (Q.basisDim j)))
+    (s : Fin d) {n : ℕ} (w : Fin n → Fin d) :
+    trace (copySum Q (fun p ↦ M p.1) s * Kraus.evalWord Q.toTensor (List.ofFn w)) =
+      ∑ j, Q.coeff (1 + n) j * trace (M j s * Kraus.evalWord (Q.basis j) (List.ofFn w)) := by
+  have he (l : List (Fin d)) : Kraus.evalWord Q.toTensor l =
+      copyDiagonal Q fun p ↦ Q.weight p.1 p.2 ^ l.length • Kraus.evalWord (Q.basis p.1) l := by
+    induction l with
+    | nil => simp [copyDiagonal_one]
+    | cons i l ih =>
+      rw [Kraus.evalWord_cons, ih]
+      change copyDiagonal Q (fun p ↦ Q.weight p.1 p.2 • Q.basis p.1 i) * _ = _
+      rw [copyDiagonal_mul]
+      simp only [List.length_cons, Kraus.evalWord_cons, Matrix.smul_mul, Matrix.mul_smul,
+        smul_smul, pow_succ]
+  rw [he, copySum, copyDiagonal_mul, copyDiagonal, Matrix.trace_reindex, List.length_ofFn]
+  refine (Matrix.trace_blockDiagonal' (m := fun s ↦ Fin (Q.flatDim s)) _).trans ?_
+  let f (p : Σ j, Fin (Q.copies j)) :=
+    trace ((Q.weight p.1 p.2 • M p.1 s) *
+      (Q.weight p.1 p.2 ^ n • Kraus.evalWord (Q.basis p.1) (List.ofFn w)))
+  change (∑ i, f (Q.flatIndexEquiv.symm i)) = _
+  rw [Equiv.sum_comp, Fintype.sum_sigma]
+  refine Finset.sum_congr rfl fun j _ ↦ ?_
+  change (∑ q : Fin (Q.copies j), f ⟨j, q⟩) =
+    (∑ q : Fin (Q.copies j), Q.weight j q ^ (1 + n)) * _
+  rw [Finset.sum_mul]
+  simp only [f, Matrix.smul_mul, Matrix.mul_smul, Matrix.trace_smul, smul_eq_mul, pow_add,
+    pow_one, mul_assoc, mul_left_comm]
 
 /-- **Proposition `prop:InverseGaugeNES`, the transformation law of a canonical form.** Let
 `A = ⊕_j ⊕_q ν_{j,q} A_j` be in canonical form (TNLean's left-canonical presentation), and let
@@ -319,7 +349,7 @@ theorem sum_smul_toTensor_eq_markedTensor (Θ : Matrix (Fin d) (Fin d) ℂ) (s :
 the identity lies in the span of the matrices of `B` and `𝓡 ⊗ Θ ⊗ 𝓛` fixes `ψ_{AB}` at one matter
 site of every chain of `n + 2` pairs, then every basis tensor transforms by its block:
 `Σ_i Θ_{a i} A_j^i = X_j⁻¹ A_j^a X_j`. The proof is the source's: `lem:BAAAA_CFequ` (TNLean's
-`MPSTensor.IsLeftCanonicalBNTPresentation.markedTensor_basis_eq_of_trace_agree`) with `S = A`
+`MPSTensor.SectorDecomposition.eq_zero_of_sum_coeff_mul_trace_eq_zero`) with `S = A`
 and `T = X (Θ · A) X⁻¹`. Source: arXiv:1708.00362v2, `prop:InverseGaugeNES` (line 1055), proof
 at lines 2107–2143. -/
 theorem basis_twist_eq_of_triple_invariant (hCF : IsLeftCanonicalBNTPresentation Q)
@@ -329,19 +359,28 @@ theorem basis_twist_eq_of_triple_invariant (hCF : IsLeftCanonicalBNTPresentation
     (hone : (1 : Matrix (Fin Q.totalDim) (Fin Q.totalDim) ℂ) ∈ Submodule.span ℂ (Set.range B))
     (hsym : ∀ n, TripleInvariant R L Θ Q.toTensor B n) (j : Fin Q.basisCount) (a : Fin d) :
     ∑ i, Θ a i • Q.basis j i = (↑(X j)⁻¹ : Matrix _ _ ℂ) * Q.basis j a * (X j : Matrix _ _ ℂ) := by
-  have key := hCF.markedTensor_basis_eq_of_trace_agree
-    (fun j ↦ conjTwist Θ (Q.basis j) (X j)) Q.basis (fun n hn s w ↦ ?_) j
-  · rw [← congrFun key a, conjTwist]
+  let C := fun j ↦ conjTwist Θ (Q.basis j) (X j)
+  have key : C j a = Q.basis j a := sub_eq_zero.mp
+    (Q.eq_zero_of_sum_coeff_mul_trace_eq_zero hCF.basis_isNormal
+      hCF.basis_dim_pos hCF.basis_distinct 1 (C := fun k ↦ C k a - Q.basis k a)
+      (fun n hn w ↦ ?_) j)
+  · rw [← key]
+    unfold C
+    rw [conjTwist]
     simp only [← Matrix.mul_assoc, Units.inv_mul, Matrix.one_mul]
     rw [Matrix.mul_assoc, Units.inv_mul, Matrix.mul_one]
-  · obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
-    have e : Q.markedTensor (fun j ↦ conjTwist Θ (Q.basis j) (X j)) s =
-        conjTwist Θ Q.toTensor (copyDiagonalGL Q fun p ↦ X p.1) s := by
+  · simp only [Matrix.sub_mul, Matrix.trace_sub, mul_sub, Finset.sum_sub_distrib]
+    apply sub_eq_zero.mpr
+    rw [← trace_copySum_mul Q C a w, ← trace_copySum_mul Q Q.basis a w]
+    obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
+    have e : copySum Q (fun p ↦ conjTwist Θ (Q.basis p.1) (X p.1)) a =
+        conjTwist Θ Q.toTensor (copyDiagonalGL Q fun p ↦ X p.1) a := by
       rw [conjTwist, sum_smul_toTensor_eq_markedTensor]
-      simp only [markedTensor_eq_copyDiagonal, coe_copyDiagonalGL, coe_copyDiagonalGL_inv,
+      simp only [copySum, copyTensor, coe_copyDiagonalGL, coe_copyDiagonalGL_inv,
         copyDiagonal_mul, conjTwist, Matrix.mul_smul, Matrix.smul_mul]
+    unfold C
     rw [e]
-    exact trace_conjTwist_mul_evalWord_eq h hone hsym s w
+    exact trace_conjTwist_mul_evalWord_eq h hone hsym a w
 
 /-- **Proposition `prop:InverseGaugeNES`, the transformation law of `A`.** Under the hypotheses of
 `basis_twist_eq_of_triple_invariant`, `Θ · A = X⁻¹ A X` for `A = ⊕_j ⊕_q ν_{j,q} A_j`. Source:
@@ -357,8 +396,8 @@ theorem tripleTransformsBy_toTensor_of_triple_invariant (hCF : IsLeftCanonicalBN
   refine ⟨h, fun a ↦ ?_⟩
   rw [sum_smul_toTensor_eq_markedTensor]
   simp only [basis_twist_eq_of_triple_invariant hCF h hone hsym]
-  change _ = _ * Q.markedTensor Q.basis a * _
-  simp only [markedTensor_eq_copyDiagonal, coe_copyDiagonalGL, coe_copyDiagonalGL_inv,
+  change _ = _ * copySum Q (copyTensor Q) a * _
+  simp only [copySum, copyTensor, coe_copyDiagonalGL, coe_copyDiagonalGL_inv,
     copyDiagonal_mul, Matrix.mul_smul, Matrix.smul_mul]
 
 end CanonicalForm

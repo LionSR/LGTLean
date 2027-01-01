@@ -3,7 +3,14 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
+import QICLean.Analysis.Norm.KroneckerOperatorNorm
+import QICLean.ManyBody.Dynamics.ChannelWord.ComponentOscillation
+import QICLean.ManyBody.Dynamics.ChannelWord.ExponentialShells
+import QICLean.ManyBody.Dynamics.ChannelWord.GroundVectors
 import QICLean.ManyBody.PoissonWord.LatticeOmission
+import QICLean.ManyBody.PoissonWord.SpatialGrowth
+import QICLean.ManyBody.Sites.Lattice.IntegerRectangle
+import QICLean.ManyBody.Sites.SiteOscillation
 
 /-!
 # Omitting distant channels when their number grows with the distance
@@ -42,7 +49,7 @@ Source of the uniform case: OpenAI, *A two-dimensional area law from a global sp
 `09-amplification.tex`, Lemma 10.1, as cited in QICLean.
 -/
 
-open QuantumCircuit SpectralFilter Matrix MeasureTheory
+open QuantumCircuit Matrix MeasureTheory
 open scoped BigOperators Kronecker ENNReal NNReal Matrix.Norms.L2Operator MatrixOrder
   ComplexOrder
 
@@ -209,7 +216,7 @@ theorem graph_channelWordOmissionDefect_le_of_growth
       (G : SimpleGraph ι) (a : κ → ι) (k : κ → Matrix (ι → Fin q) (ι → Fin q) ℂ),
       (∀ i, 0 ≤ k i) → (∀ i, k i ≤ 1) →
       (∀ i, k i ∈ ManyBody.supportedOperators (fun _ ↦ Fin q)
-          (Finset.univ.filter fun x ↦ G.Reachable (a i) x)) →
+          (componentFinset G (a i))) →
       (∀ x l, ((ManyBody.graphBall G x l).card : ℝ) ≤ K * ((l : ℝ) + 1) ^ 2) →
       ∀ (P : κ → Prop) [DecidablePred P],
       (∀ x, ((Finset.univ.filter fun i : {i // P i} => a i = x).card : ℝ) ≤ μ) →
@@ -232,7 +239,6 @@ theorem graph_channelWordOmissionDefect_le_of_growth
               growthOmissionPrefactor C K c α * ν * T * S.card * ‖B‖ *
                 Real.exp (channelOmissionRate C K μ c α * T -
                   growthOmissionExponent c α * r ^ α) := by
-  have hkernel := graphChannelEventKernel_bounds_of_component_support hC hK hμ hc hα hα₁
   have hv : 0 ≤ channelEventRowConstant C K μ c α := channelEventRowConstant_nonneg hμ C K c α
   have hβ : 0 < c / (4 * (2 : ℝ) ^ α) := by positivity
   have htail := sum_omitted_graphBall_exponentialDistanceProfile_le_of_growth
@@ -254,14 +260,6 @@ theorem graph_channelWordOmissionDefect_le_of_growth
   let k' (i : {i // P i}) := k i
   have hfiber' (x : ι) :
       ((Finset.univ.filter fun i : {i // P i} => a' i = x).card : ℝ) ≤ μ := hfiber x
-  obtain ⟨hrow, _⟩ := hkernel ι {i // P i} Aux q G a' k'
-    (fun i => hk₀ i) (fun i => hk₁ i) (fun i => by
-      have hi := hk i
-      change IsSupportedOn _ _ at hi ⊢
-      convert hi using 1
-      ext z
-      simp only [a', Finset.mem_filter, Finset.mem_univ, true_and])
-    hball hfiber' N (fun i => hN i) (fun i => hε i)
   let W (u : PoissonWord.Word {i // P i}) := spectatorRootChannelWord k' (List.ofFn u.2) B
   let d (u : PoissonWord.Word {i // P i}) (z : ι) := siteOscillation q z (W u)
   let F (u : PoissonWord.Word {i // P i}) (i : κ) :=
@@ -270,9 +268,16 @@ theorem graph_channelWordOmissionDefect_le_of_growth
     (c / (4 * (2 : ℝ) ^ α)) α z
   let E := Finset.univ.filter fun i => ¬ P i
   have hgrowth (t : ℝ≥0) (z : ι) :=
-    integrable_and_integral_siteOscillation_le_graphChannelEventKernel
-      G a' k' (fun i => hk₀ i) (fun i => hk₁ i) (fun i => hk i)
-      hC hc hα hα₁ hv N (fun i => hN i) (fun i => hε i) hrow S B hB t z
+    integrable_and_integral_siteOscillation_le_of_graph_kernel G k'
+      (graphChannelEventKernel G a' (2 * (2 + 8 * Real.sqrt C * Real.exp (c / 2))) (c / 2) α N)
+      (by positivity) hα hα₁ hv
+      (graphChannelEventKernel_nonneg G a' (by positivity) (c / 2) α N)
+      (sum_siteOscillation_spectatorRootChannel_sub_le_graphChannelEventKernel G a' k'
+        (fun i ↦ hk₀ i) (fun i ↦ hk₁ i) (fun i ↦ hk i) hC hc hα hα₁
+        N (fun i ↦ hN i) (fun i ↦ hε i))
+      (graphChannelEventKernel_eq_zero_of_not_reachable G a' _ _ _ _)
+      (sum_graphChannelEventKernel_mul_exp_le_channelEventRowConstant hK hμ hc hα G a'
+        hball hfiber' N) S B hB t z
   have hdint (t : ℝ≥0) (z : ι) : Integrable (fun u => d u z)
       (PoissonWord.measure {i // P i} t) := (hgrowth t z).1
   have hdbound (t : ℝ≥0) (z : ι) :
@@ -405,7 +410,8 @@ theorem domain_channelWordOmissionDefect_le_of_growth (hC : 0 ≤ C) (hμ : 0 �
       exact hμ
   exact graph_channelWordOmissionDefect_le_of_growth hC zero_le_two hμ hν hc hα hα₁ ↥Λ κ Aux q
     (planeDomainGraph Λ) a k hk₀ hk₁
-    (fun i => mem_supportedOperators_reachable_of_forall_tail _ _ hc hα (htail i))
+    (fun i => mem_supportedOperators_component_of_forall_tail (planeDomainGraph Λ) (a i)
+      hc hα (htail i))
     card_graphBall_planeDomainGraph_le P hfiber N hN (fun i l _ => htail i l) S hgrow B hB
     (r : ℝ) (Nat.cast_nonneg r) (fun i hi s hs => by
       rw [ENNReal.ofReal_natCast, SimpleGraph.edist_comm]
@@ -516,7 +522,8 @@ theorem graphConstraintWord_omission_of_growth (hC : 0 ≤ C) {K : ℝ} (hK : 0 
   intro ι κ Aux _ _ _ _ _ q _ G a k hk₀ hk₁ hball htail P _ hfiber S hgrow r hr hfar Ω hΩ hkΩ B hB ξ
     hξ t Dw F
   obtain ⟨hint, hle⟩ := graph_channelWordOmissionDefect_le_of_growth hC hK hμ hν hc hα hα₁ ι κ Aux q
-    G a k hk₀ hk₁ (fun i => mem_supportedOperators_reachable_of_forall_tail _ _ hc hα (htail i))
+    G a k hk₀ hk₁
+    (fun i => mem_supportedOperators_component_of_forall_tail G (a i) hc hα (htail i))
     hball P hfiber (Finset.univ.sup fun i => Finset.univ.sup (G.dist (a i)))
     (fun i => Finset.le_sup (f := fun i => Finset.univ.sup (G.dist (a i))) (Finset.mem_univ i))
     (fun i l _ => htail i l) S hgrow B hB r hr hfar t

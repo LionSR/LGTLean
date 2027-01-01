@@ -83,7 +83,7 @@ theorem boxIncl_single (i : I) :
   · obtain ⟨j, rfl⟩ := hx
     rw [boxIncl_apply_self, Finsupp.single_apply]
     simp only [PiLp.single_apply]
-    exact if_congr ⟨fun h ↦ by rw [h], fun h ↦ (e.injective h).symm⟩ rfl rfl
+    exact if_congr ⟨fun h ↦ by rw [h], fun h ↦ e.injective h⟩ rfl rfl
   · rw [boxIncl_apply_of_notMem e _ hx, Finsupp.single_eq_of_ne]
     rintro rfl
     exact hx ⟨i, rfl⟩

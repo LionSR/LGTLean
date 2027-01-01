@@ -311,6 +311,8 @@ def cgTensor (j : X → ι) (jP : (v : V) → P v → ι) (j₁ : (v : V) → K�
   ofSplit Λ v (cgMatrix (fun a ↦ j ∘ a) (jP v) (j₁ v) (j₂ v) (fun b ↦ j ∘ b) (α v) (C₁ v) (C₂ v)
     (C₃ v))
 
+set_option maxHeartbeats 450000 in
+-- The three intertwiners are indexed by dependent function spaces.
 /-- **Gauge invariance of the Clebsch–Gordan PEPS**: with intertwiners `C₁`, `C₂`, `C₃` and any
 weights `α`, the Clebsch–Gordan vertex tensors and the link tensors of `eqBten2` give a
 gauge-invariant state. Source: arXiv:1511.08426, `CGtensor` (lines 325–331), Appendix A and

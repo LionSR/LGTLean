@@ -56,7 +56,7 @@ theorem IsOpenMPS.mul {φ ψ : (Fin N → Fin q) → ℂ} (hφ : IsOpenMPS N q F
       (cutMatrix (interval N 0 k) φ ⊗ₖ cutMatrix (interval N 0 k) ψ).submatrix
         (fun a ↦ (a, a)) fun b ↦ (b, b) := rfl
   rw [h]
-  refine (rank_submatrix_le _ _ _).trans ?_
+  refine (rank_submatrix_le_of_finite_width _ _ _).trans ?_
   rw [rank_kronecker]
   exact Nat.mul_le_mul (hφ.rank_cutMatrix_le (ψ := WithLp.toLp 2 φ) hk0 hkN)
     (hψ.rank_cutMatrix_le (ψ := WithLp.toLp 2 ψ) hk0 hkN)
@@ -77,7 +77,7 @@ theorem IsOpenMPS.comp_site {ψ : (Fin N → Fin q') → ℂ} (hψ : IsOpenMPS N
     · rw [ManyBody.cutEquiv_symm_apply_not_mem _ _ hv,
         ManyBody.cutEquiv_symm_apply_not_mem _ _ hv]
   rw [h]
-  exact (rank_submatrix_le _ _ _).trans
+  exact (rank_submatrix_le_of_finite_width _ _ _).trans
     (hψ.rank_cutMatrix_le (ψ := WithLp.toLp 2 ψ) hk0 hkN)
 
 end TNLean.MPS.AreaLaw

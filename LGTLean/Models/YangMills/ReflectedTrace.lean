@@ -246,8 +246,10 @@ theorem isSplitBy_oneSite (dir : C → Bool) (c : C) :
       IsSplitBy (cutSplit b hU ev r dir)
         (fun i j ↦ oneSite c (boxMatrix b (ev · ≤ r) (inward D (dir c) j i)))
         fun i k ↦ oneSite c (boxMatrix b (ev · ≤ r) (linkUrev D k i)) :=
-  ⟨(isSplitBy_outward hT hTh hev (dir c)).oneSite c,
-    (isSplitBy_inward hT hTh hev (dir c)).oneSite c⟩
+  ⟨IsSplitBy.oneSite (w := fun i ↦ cutMatrixDir b hU ev r (dir i)) c
+      (isSplitBy_outward hT hTh hev (dir c)),
+    IsSplitBy.oneSite (w := fun i ↦ cutMatrixDir b hU ev r (dir i)) c
+      (isSplitBy_inward hT hTh hev (dir c))⟩
 
 end Cut
 
@@ -357,10 +359,10 @@ theorem halves_sum_linkEnergy {ι : Type*} [Fintype ι] {T : ι → lieAlgebra D
   rw [map_sum, ← Equiv.sum_comp R.link, Fintype.sum_sum_type, Fintype.sum_sum_type]
   simp only [sum_kronecker, kronecker_sum]
   rw [add_assoc, add_comm (∑ e, _ ⊗ₖ (_ ⊗ₖ _)) (∑ c, _ ⊗ₖ _)]
-  congr 1
+  refine congrArg₂ (· + ·) ?_ ?_
   · refine Finset.sum_congr rfl fun e _ ↦ ?_
     rw [linkEnergy, map_smul, halves_oneSite_left, linkEnergy, smul_kronecker]
-  · congr 1
+  · refine congrArg₂ (· + ·) ?_ ?_
     · refine Finset.sum_congr rfl fun c _ ↦ ?_
       rw [linkEnergy, map_smul, halves_oneSite_cut, smul_kronecker, kronecker_smul]
     · refine Finset.sum_congr rfl fun e _ ↦ ?_

@@ -342,7 +342,7 @@ theorem evalPhiZero_cycle_eq_zero {ψ : M} (hψ : ψ ∈ GS.physical) (hψ0 : ψ
       (ManyBody.basisVecBasis ℂ fun _ : E ↦ ℤ) y k) h
     simp only [TensorProduct.equivFinsuppOfBasisRight_apply_tmul_apply, map_zero,
       Finsupp.zero_apply, ← ManyBody.basisVecBasis_apply, map_sub, Module.Basis.repr_self,
-      Finsupp.sub_apply, Finsupp.single_apply, hne.symm, ite_true, ite_false] at h1
+      Finsupp.sub_apply, Finsupp.single_apply, hne, ite_true, ite_false] at h1
     exact hψ0 (by simpa using h1)
   · rw [TensorProduct.tmul_sub, map_sub, evalPhiZero_tmul, evalPhiZero_tmul, phiZeroAll_basisVec,
       phiZeroAll_basisVec, sub_self]

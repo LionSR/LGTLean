@@ -321,7 +321,7 @@ theorem isGaussSystem {F : Finset κ} (hv : ∀ s, v s ∈ F)
         ← compressMatrix_mul_of_conserve j (hcons w), ← compressMatrix_mul_of_conserve j (hcons w'),
         (h.commute_proj w w').eq]
     norm_gauss_le := fun w A ↦ by
-      refine IsStarProjection.norm_le _ ⟨?_, ?_⟩
+      refine IsStarProjection.norm_le ⟨?_, ?_⟩
       · rw [IsIdempotentElem, ← vacuumPart_mul vF (hkeep w A), hP2]
       · rw [IsSelfAdjoint, star_eq_conjTranspose, conjTranspose_vacuumPart, (hPh w).eq]
     weight_eq := fun w ↦ rfl

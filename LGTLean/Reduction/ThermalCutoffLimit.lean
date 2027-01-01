@@ -112,8 +112,6 @@ theorem nonneg_of_cutoffs (h : IsThermalFamily u T β ψ lam p z) (hu : ∀ x, 0
       refine IsHermitian.add ?_ ?_
       · rw [IsHermitian, diagonal_conjTranspose]
         congr 1
-        funext a
-        simp
       · rw [IsHermitian, conjTranspose_compressMatrix, hT.adjoint_eq]
     obtain ⟨h1, h2⟩ := h.norm_expectation_sub_trace_le hu hT hβ j hH hHh hP hP2 hPH hPψ hPφ ht ht1
       (hF j hj)

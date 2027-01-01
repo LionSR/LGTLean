@@ -200,13 +200,13 @@ theorem electric_eq_zero_iff [Finite V] {g2 : ℂ} (hg : g2 ≠ 0) {ψ : StateSp
     · have h1 := fluxBasis.repr_apply_eq_mul_of_apply_eq_smul (electric c Λ 0 g2) _
         (electric_fluxBasis c Λ g2) ψ p
       rw [h, map_zero, Finsupp.zero_apply, eq_comm, mul_eq_zero] at h1
-      refine h1.resolve_left fun h0 ↦ hp0 (Prod.ext hp.1.symm (funext fun e ↦ ?_))
+      refine h1.resolve_left fun h0 ↦ hp0 (Prod.ext hp.1 (funext fun e ↦ ?_))
       have hsum : (∑ e, p.2 e ^ 2 : ℤ) = 0 := by
         have := (mul_eq_zero.mp h0).resolve_left (div_ne_zero hg two_ne_zero)
         exact_mod_cast this
       have := (Finset.sum_eq_zero_iff_of_nonneg fun e _ ↦ sq_nonneg (p.2 e)).mp hsum e
         (Finset.mem_univ e)
-      exact (pow_eq_zero_iff two_ne_zero).mp this |>.symm
+      exact (pow_eq_zero_iff two_ne_zero).mp this
     · exact (mem_noChargeSector_iff c Λ ψ).mp hψ p hp
   · rintro ⟨a, rfl⟩
     rw [map_smul, electric_vacuum, smul_zero]

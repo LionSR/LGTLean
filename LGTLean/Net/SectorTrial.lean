@@ -352,7 +352,9 @@ theorem IsThermalFamily.marginalEntropy_add_le_of_pairs
     refine h1.sigma fun k ↦ ?_
     have h2 : HasSum (fun q : Fin (d k) × ι k ↦ a k q.2 / d k) (∑ _α : Fin (d k), P k / d k) := by
       have h3 : Summable fun q : Fin (d k) × ι k ↦ a k q.2 / d k :=
-        h1.summable.comp_injective (sigma_mk_injective (i := k))
+        by
+          have hs := h1.summable.comp_injective (sigma_mk_injective (i := k))
+          exact hs
       have h4 := h3.hasSum.prod_fiberwise fun α ↦ (ha k).div_const (d k : ℝ)
       rw [← (h4.unique (hasSum_fintype _))]
       exact h3.hasSum

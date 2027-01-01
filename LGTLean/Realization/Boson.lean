@@ -124,7 +124,7 @@ theorem cr_apply (i : ι) (φ : Fock ι) (n : ι → ℕ) :
     by_cases h : m + e i = n
     · subst h
       simp [add_e_sub_e]
-    · rw [ite_eq_right h]
+    · rw [ite_eq_right (Ne.symm h)]
       by_cases h0 : n i = 0
       · simp [h0]
       · rw [ite_eq_right, mul_zero]
@@ -143,7 +143,7 @@ theorem an_apply (i : ι) (φ : Fock ι) (n : ι → ℕ) :
     by_cases h : m = n + e i
     · subst h
       simp [add_e_sub_e]
-    · rw [ite_eq_right h, mul_zero]
+    · rw [ite_eq_right (Ne.symm h), mul_zero]
       by_cases h0 : m i = 0
       · simp [h0]
       · rw [ite_eq_right]

@@ -219,7 +219,7 @@ theorem norm_shiftInteraction_le {J C : ℝ} (hJ : 0 ≤ J) (hφ : ∀ e, ∀ b 
 
 theorem hamiltonian_shiftInteraction : (shiftInteraction R φ ha hw).hamiltonian =
     diagonal (fun l ↦ ((∑ e, φ e (l e) : ℝ) : ℂ)) + ∑ k, hopMatrix (a k) (w k) := by
-  rw [Interaction.hamiltonian, Fintype.sum_sum_type]
+  rw [LocalInteraction.hamiltonian, Fintype.sum_sum_type]
   congr 1
   ext l l'
   rw [Matrix.sum_apply, diagonal_apply]

@@ -158,7 +158,7 @@ theorem compressAlong_diagEnd {ι : X → Y} (hι : Set.InjOn ι s) (f : Y → �
   rw [compressAlong_apply, compress_apply]
   refine Finset.sum_congr rfl fun c _ ↦ ?_
   simp only [diagEnd_single, mul_one, Finsupp.single_apply, Function.comp_apply,
-    hι.eq_iff c.property c'.property]
+    hι.eq_iff c'.property c.property]
 
 /-- **A shift compressed along `ι`** is the compression of a shift `σ` when `σ'` moves the basis
 states of `ι(s)` as `σ` moves those of `s`: `σ' (ι c) = ι c' ↔ σ c = c'` for `c, c' ∈ s`. -/
@@ -170,7 +170,9 @@ theorem compressAlong_shiftEnd {ι : X → Y} {σ' : Y → Y} {σ : X → X}
   ext c'
   rw [compressAlong_apply, compress_apply]
   refine Finset.sum_congr rfl fun c _ ↦ ?_
-  simp only [shiftEnd_single, Finsupp.single_apply, h c c.property c' c'.property]
+  have hs : ι c' = σ' (ι c) ↔ (c' : X) = σ c :=
+    eq_comm.trans ((h c c.property c' c'.property).trans eq_comm)
+  simp only [shiftEnd_single, Finsupp.single_apply, hs]
 
 /-- An operator has a **Hermitian kernel** when its matrix elements satisfy
 `⟨y'| T |y⟩ = conj ⟨y| T |y'⟩`. -/
@@ -188,7 +190,7 @@ theorem IsHermitianKernel.smul {T : Module.End ℂ (Y →₀ ℂ)} (hT : IsHermi
 theorem IsHermitianKernel.sum {ι : Type*} (t : Finset ι) {T : ι → Module.End ℂ (Y →₀ ℂ)}
     (hT : ∀ i ∈ t, IsHermitianKernel (T i)) : IsHermitianKernel (∑ i ∈ t, T i) :=
   fun y y' ↦ by
-    simp only [LinearMap.sum_apply, Finsupp.finsetSum_apply, map_sum]
+    simp only [LinearMap.sum_apply, _root_.sum_apply, map_sum]
     exact Finset.sum_congr rfl fun i hi ↦ hT i hi y y'
 
 /-- A diagonal operator with real entries has a Hermitian kernel. -/
@@ -205,16 +207,16 @@ theorem isHermitianKernel_diagEnd {f : Y → ℂ} (hf : ∀ y, starRingEnd ℂ (
 theorem isHermitianKernel_shiftEnd_add {σ τ : Y → Y} (hστ : ∀ y y', σ y = y' ↔ τ y' = y) :
     IsHermitianKernel (shiftEnd ℂ σ + shiftEnd ℂ τ) := fun y y' ↦ by
   classical
-  simp only [LinearMap.add_apply, shiftEnd_single, Finsupp.coe_add, Pi.add_apply,
+  simp only [LinearMap.add_apply, shiftEnd_single, FunLike.coe_add, Pi.add_apply,
     Finsupp.single_apply, map_add]
   rw [add_comm]
   congr 1
   · by_cases h : τ y = y'
     · simp [h, (hστ y' y).mpr h]
-    · simp [h, mt (hστ y' y).mp h]
+    · simp [Ne.symm h, Ne.symm (mt (hστ y' y).mp h)]
   · by_cases h : σ y = y'
     · simp [h, (hστ y y').mp h]
-    · simp [h, mt (hστ y y').mpr h]
+    · simp [Ne.symm h, Ne.symm (mt (hστ y y').mpr h)]
 
 /-- **The compression along `ι` of an operator with a Hermitian kernel is symmetric.** -/
 theorem isSymmetric_compressAlong (ι : X → Y) {T : Module.End ℂ (Y →₀ ℂ)}
@@ -416,6 +418,8 @@ theorem fluxChar_zmodPairing (N : ℕ) [NeZero N] (ζ : rootsOfUnity N ℂ) (a :
     fluxChar (zmodPairing N (zmodChar N) (zmodChar_pow N)) ζ a = ((ζ : ℂˣ) : ℂ) ^ a.val := by
   simp [fluxChar, ZNClock.zmodPairing_ofAdd, MonoidHom.pow_apply, zmodChar]
 
+set_option maxHeartbeats 450000 in
+-- The two descriptions of the clock operators use different bases of the link space.
 /-- **The clock operators of `LGT.ZNClock` for `ω = e^{2πi/N}`**: on the `ℤ_N` link with the
 gauge group `μ_N`, `P + P⁻¹` is the diagonal operator of `e^{iδm} + e^{-iδm}`, `P` the right
 translation by `ω`. Source: arXiv:1503.02312, line 838. -/

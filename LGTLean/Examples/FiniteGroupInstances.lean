@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Examples.FiniteGroupMagnetic
+import Mathlib.Analysis.SpecialFunctions.Complex.CircleAddChar
 import Mathlib.GroupTheory.SpecificGroups.Quaternion
 import Mathlib.NumberTheory.LegendreSymbol.AddCharacter
 

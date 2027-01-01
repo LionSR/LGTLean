@@ -53,7 +53,7 @@ theorem exists_local_transport
   let f (i : ι) (t : ℝ) := heisenbergEvolution (K i) t (B i)
   let F (t : ℝ) := ∑ i, f i t
   let D (i : ι) := transportTerm p s T (K i) (B i)
-  have hc : ∀ i, Continuous (f i) := fun i ↦ continuous_hermitianUnitaryPath_conj _ _
+  have hc : ∀ i, Continuous (f i) := fun i ↦ continuous_hermitianUnitaryPath_conj _ _ _
   have hn : ∀ i t, ‖f i t‖ ≤ ‖B i‖ := fun i t ↦ (norm_heisenbergEvolution (hK i) t _).le
   have hcF : Continuous F := continuous_finsetSum _ fun i _ ↦ hc i
   have hsum : ∑ i, ‖B i‖ ≤ M := by

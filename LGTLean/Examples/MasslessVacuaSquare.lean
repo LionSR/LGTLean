@@ -293,7 +293,7 @@ theorem mean_le_mul_norm_sq {X : Type*} {W : Submodule ℂ ℓ²(X, ℂ)} {g : X
     rw [norm_smul, Complex.norm_real, norm_inv, norm_norm, inv_mul_cancel₀ hn])
   have h3 : ∀ x, g x * ‖w x‖ ^ 2 =
       ‖w‖ ^ 2 * (g x * ‖(((‖w‖⁻¹ : ℝ) : ℂ) • w : ℓ²(X, ℂ)) x‖ ^ 2) := fun x ↦ by
-    rw [lp.coeFn_smul, Pi.smul_apply, norm_smul, Complex.norm_real, norm_inv, norm_norm]
+    rw [FunLike.coe_smul, Pi.smul_apply, norm_smul, Complex.norm_real, norm_inv, norm_norm]
     field_simp
   simp only [h3]
   refine ⟨h1.mul_left _, ?_⟩
@@ -414,7 +414,8 @@ theorem IsLinkBasis.exists_areaLaw_of_density {G : Type*} [Group G] {n : Type*} 
         ev (x (.inl e)).1 * ‖w x‖ ^ 2) ∧
       ∑' x : (ZMod L × ZMod L) × Bool ⊕ ZMod L × ZMod L → κ × Finset n,
         ev (x (.inl e)).1 * ‖w x‖ ^ 2 ≤ εE * ‖w‖ ^ 2 := fun e w hw ↦
-    mean_le_mul_norm_sq (g := fun x ↦ ev (x (.inl e)).1) (fun φ hφ hφ1 ↦ h2 φ hφ hφ1 e) hw
+    mean_le_mul_norm_sq (W := Submodule.span ℂ (Set.range Ψ)) (w := w) (ε := εE)
+      (g := fun x ↦ ev (x (.inl e)).1) (fun φ hφ hφ1 ↦ h2 φ hφ hφ1 e) hw
   have hY : ∀ s ∈ ({.inr v} : Finset ((ZMod L × ZMod L) × Bool ⊕ ZMod L × ZMod L)),
       ∀ s' ∈ ({.inr v} : Finset ((ZMod L × ZMod L) × Bool ⊕ ZMod L × ZMod L)),
         ∃ p : (squareTorus L).Path (siteVertex (squareTorus L) s) (siteVertex (squareTorus L) s'),

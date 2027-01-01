@@ -358,7 +358,7 @@ theorem exists_jump_aligned {t u η τ : ℝ} (ht : 1 ≤ t) (hq : t ^ 1024 = Fi
   have h2 : 0 ≤ ∑ g : Hist G ℓ r, circleWeight (τ * a / (r * Fintype.card G))
       (τ * J / (r * Fintype.card G)) (Real.exp (τ * b / (2 * r))) (Real.exp (τ * c / (4 * r))) g :=
     sum_nonneg fun g _ ↦ circleWeight_nonneg (by positivity) (by positivity) _ _ g
-  nlinarith [mul_le_mul_of_nonneg_right huη h2]
+  linarith only [mul_le_mul_of_nonneg_right huη h2]
 
 /-- **The jump in `b`**: at fixed `a, J > 0` and `h ≥ 0`, for a group of large order. `g b` is the
 limit of the eigenvalue per plaquette. -/
@@ -396,7 +396,7 @@ theorem exists_jump_flat {t u η τ : ℝ} (ht : 1 ≤ t) (hq : t ^ 1024 = Finty
   have h2 : 0 ≤ ∑ g : Hist G ℓ r, circleWeight (τ * a / (r * Fintype.card G))
       (τ * J / (r * Fintype.card G)) (Real.exp (τ * c / (2 * r))) (Real.exp (τ * h / (4 * r))) g :=
     sum_nonneg fun g _ ↦ circleWeight_nonneg (by positivity) (by positivity) _ _ g
-  nlinarith [mul_le_mul_of_nonneg_right huη h2]
+  linarith only [mul_le_mul_of_nonneg_right huη h2]
 
 end LGT.MatterCells
 

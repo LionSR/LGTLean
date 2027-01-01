@@ -96,29 +96,24 @@ theorem dominates : Dominates (Q.zeroRow n t (R := ℤ)) (n + 1) where
   a i h := by
     have hh := (Q.dominates_real n t).a i h
     rw [← map_row_a _ _ _ (Int.castRingHom ℝ),Int.coe_castRingHom] at hh
-    dsimp only at hh
     exact_mod_cast hh
   b i h := by
     have hh := (Q.dominates_real n t).b i h
     rw [← map_row_b _ _ _ (Int.castRingHom ℝ),Int.coe_castRingHom] at hh
-    dsimp only at hh
     exact_mod_cast hh
   c i h := by
     have hh := (Q.dominates_real n t).c i h
     rw [← map_row_c _ _ _ (Int.castRingHom ℝ),Int.coe_castRingHom] at hh
-    dsimp only at hh
     exact_mod_cast hh
   d i h := by
     have hh := (Q.dominates_real n t).d i h
     rw [← map_row_d _ _ _ (Int.castRingHom ℝ),Int.coe_castRingHom] at hh
-    dsimp only at hh
     exact_mod_cast hh
   gap i h := by
     have hh := (Q.dominates_real n t).gap i h
     rw [← map_row_a _ _ _ (Int.castRingHom ℝ), ← map_row_b _ _ _ (Int.castRingHom ℝ),
       ← map_row_c _ _ _ (Int.castRingHom ℝ), ← map_row_d _ _ _ (Int.castRingHom ℝ),
       Int.coe_castRingHom] at hh
-    dsimp only at hh
     exact_mod_cast hh
 
 end LGT.SU3Vertex.LoopChart.LoopChain

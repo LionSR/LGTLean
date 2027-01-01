@@ -3,6 +3,7 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
+import QICLean.Analysis.Norm.MatrixToEuclidean
 import LGTLean.Net.InvariantFilter.Optimum
 import QICLean.ManyBody.Entropy.Filter.BufferDiscount
 import QICLean.Entropy.VonNeumann.EntropySubadditivity
@@ -146,7 +147,7 @@ theorem norm_toEuclideanLin_chainPow_le_rpow_invariant (σ₀ : ∀ v, Fin (n v)
     refine ⟨∏ i ∈ Finset.range k, Real.exp ‖fun x ↦ Real.log (l i x)‖, ?_⟩
     rintro _ ⟨z, hz, rfl⟩
     simp only [HadamardThreeLines.verticalClosedStrip, Set.mem_preimage, Set.mem_Icc] at hz
-    refine (Entropy.norm_toEuclideanLin_le _ _).trans ?_
+    refine (Matrix.norm_toEuclideanLin_apply_le _ _).trans ?_
     rw [hξ, mul_one]
     exact norm_chainPow_le hW k hz.1 hz.2
   have h0 : ∀ z ∈ re ⁻¹' {0}, ‖f z‖ ≤ 1 := by
@@ -564,7 +565,7 @@ theorem regionEntropy_eq (h : IsInvariantPins G Ω X p lam d) :
 /-- On a region disjoint from `X`, the state is the sum of the states of the vectors `p_i Ω`. -/
 theorem sum_regionState (h : IsInvariantPins G Ω X p lam d) {T : Finset V} (hXT : Disjoint X T) :
     ∑ i, regionState (toEuclideanLin (place X (p i)) Ω) T = regionState Ω T := by
-  refine eq_of_forall_trace_mul_eq fun A ↦ ?_
+  refine Matrix.ext_iff_trace_mul_right.mpr fun A ↦ ?_
   rw [Finset.sum_mul, trace_sum, ← inner_place]
   have hcomm : ∀ i, place X (p i) * place T A = place T A * place X (p i) := fun i ↦
     commute_of_mem_supportedOperators_of_disjoint (place_mem_supportedOperators (p i))

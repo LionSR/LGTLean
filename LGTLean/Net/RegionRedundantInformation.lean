@@ -178,7 +178,7 @@ theorem threeState_mul_eq {t : Matrix (RegionConfig β C) (RegionConfig β C) �
     congr 1
     ext i j
     simp [hf, kroneckerMap_apply]
-  refine eq_of_forall_trace_mul_eq fun N ↦ ?_
+  refine Matrix.ext_iff_trace_mul_right.mpr fun N ↦ ?_
   have h1 (M : Matrix ((RegionConfig β A × RegionConfig β B) × RegionConfig β C)
       ((RegionConfig β A × RegionConfig β B) × RegionConfig β C) ℂ) :
       ((M * (regionState Ω (A ∪ B ∪ C)).submatrix f.symm f.symm) * N).trace =

@@ -236,14 +236,15 @@ theorem diagonal_add_sum_plaquetteShift {K : Finset F} {w : P → E → F} {c : 
     Fintype.sum_prod_type]
   simp only [LinearMap.add_apply, diagEnd_single, mul_one, LinearMap.sum_apply,
     LinearMap.smul_apply, raise_single, lower_single, smul_eq_mul,
-    Finsupp.add_apply, Finsupp.finsetSum_apply, Finsupp.single_apply, Matrix.diagonal_apply,
-    Finsupp.smul_apply, sub_eq_add_neg, plaquetteShift, shiftMatrix, Matrix.smul_apply,
+    _root_.add_apply, _root_.sum_apply, Finsupp.single_apply, Matrix.diagonal_apply,
+    _root_.smul_apply, sub_eq_add_neg, plaquetteShift, shiftMatrix, Matrix.smul_apply,
     Matrix.of_apply, Fintype.sum_bool, ite_true, Bool.false_eq_true, ite_false, mul_add]
   congr 1
   by_cases h : x = y
   · subst h
     simp [ProductVacuum.energy]
-  · rw [ite_eq_right h, ite_eq_right fun h' ↦ h (hu h'.symm)]
+  · rw [ite_eq_right h, ite_eq_right fun h' ↦ h (hu h')]
+  · simp only [eq_comm]
 
 variable [DecidableEq V] (Λ : Lattice V E)
 

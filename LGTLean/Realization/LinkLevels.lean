@@ -98,7 +98,7 @@ theorem linkTerm_block (β : ℂ) (n : ℕ) :
       by_cases h : l = k
       · subst h
         split_ifs <;> simp
-      · simp [h]
+      · simp [Ne.symm h]
     rw [h1, map_smul, map_smul]
     refine smul_eq_zero_of_right _ ?_
     change P (linkTerm β (P _)) = 0

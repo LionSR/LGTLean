@@ -172,8 +172,10 @@ theorem exists_charge_selection_sites {c₀ Cent eent Cen een : ℝ}
         rw [Finset.sum_add_distrib, S.sum_actualRoundData_logNormSq_sub hm hM n ht k pre]
         simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, B, herr]
   -- the defects of the charges
+  have hgeo : S.SamplingGeometry hT L μ :=
+    ⟨hgraph, hdepth, hn, hr, hD, hDpos, hL, hC, hrows, hmult, hclear⟩
   have hcharge := S.sum_actualCharge_integral_le_sum_actualRounds_entropyGain_planeDomainGraph
-    hT hgraph hdepth hm hM n E hE hn (by omega) hr hD hDpos hL hC hrows hmult hclear ht k pre
+    hT hgeo hm hM n E hE ht k pre
     hp₀.le hp₀₁.le hp₁.le
   have hscaled := mul_le_mul_of_nonneg_left hcharge (mul_nonneg (Nat.cast_nonneg k) ha.le)
   rw [← _root_.mul_assoc] at hscaled

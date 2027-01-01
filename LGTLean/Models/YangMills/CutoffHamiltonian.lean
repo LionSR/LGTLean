@@ -263,7 +263,7 @@ theorem configCoord_couplingHamiltonian [Finite V] (hev : ∀ k, casimir T (b k)
       ∑ p, (β p • (cutoffLoop Λ b s (plaq p).2).mulVecLin +
         star (β p) • (cutoffLoop Λ b s (plaq p).2.reverse).mulVecLin) := by
     refine LinearMap.ext fun f ↦ ?_
-    simp only [cutoffHamiltonian, Interaction.hamiltonian, cutoffInteraction,
+    simp only [cutoffHamiltonian, LocalInteraction.hamiltonian, cutoffInteraction,
       Matrix.mulVecLin_apply, Matrix.add_mulVec, Matrix.sum_mulVec, Matrix.smul_mulVec,
       LinearMap.add_apply, LinearMap.smul_apply, LinearMap.sum_apply]
   rw [h, couplingHamiltonian, LinearMap.add_apply, map_add,
@@ -363,7 +363,7 @@ theorem isHermitian_cutoffHamiltonian (ev : κ → ℝ) (a : E → ℝ)
     (cutoffHamiltonian Λ b s ev a plaq β).IsHermitian := by
   refine Matrix.IsHermitian.add (Matrix.isHermitian_diagonal_of_self_adjoint _
     (funext fun _ ↦ Complex.conj_ofReal _)) ?_
-  rw [Matrix.IsHermitian, Interaction.hamiltonian, Matrix.conjTranspose_sum]
+  rw [Matrix.IsHermitian, LocalInteraction.hamiltonian, Matrix.conjTranspose_sum]
   refine Finset.sum_congr rfl fun p _ ↦ ?_
   simp only [cutoffInteraction]
   rw [Matrix.conjTranspose_add, Matrix.conjTranspose_smul, Matrix.conjTranspose_smul, star_star,
@@ -521,7 +521,7 @@ theorem fixesVacuum_cutoffGauge [DecidableEq ι] (hT : IsColourBasis T)
     have h2 : ((gaugeLink D).leftRight (g (Λ.src e), g (Λ.dst e)) : Module.End ℂ (Space D)) (b o) =
         b o := by rw [hc]; exact RepFunctions.ext fun _ ↦ rfl
     rw [cutoffGauge, Matrix.of_apply, h2, Module.Basis.repr_self, Finsupp.single_apply]
-    exact if_congr ⟨fun h ↦ Subtype.ext h.symm, fun h ↦ (congrArg _ h).symm⟩ rfl rfl
+    exact if_congr ⟨fun h ↦ Subtype.ext h, fun h ↦ congrArg _ h⟩ rfl rfl
   refine ⟨h1, fun e a ↦ ?_⟩
   split_ifs with ha
   · rw [ha, h1, ite_eq_left rfl]

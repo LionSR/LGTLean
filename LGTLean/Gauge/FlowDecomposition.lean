@@ -229,14 +229,17 @@ theorem iterateWalk_followsFlux {l : E → ℤ} (next : V → V)
   | succ n ih =>
     intro x hout hinj
     obtain ⟨e, he, hf⟩ := hpre x (hout 0 (by omega))
-    obtain ⟨h1, hF, h3⟩ := ih (next x) (fun i hi ↦ hout (i + 1) (by omega)) fun i j hi hj h ↦ by
-      have := hinj (i + 1) (j + 1) (by omega) (by omega) h
+    obtain ⟨h1, hF, h3⟩ := ih (next x) (fun i hi ↦ by
+      simpa only [Function.iterate_succ_apply] using hout (i + 1) (by omega)) fun i j hi hj h ↦ by
+      have := hinj (i + 1) (j + 1) (by omega) (by omega)
+        (by simpa only [Function.iterate_succ_apply] using h)
       omega
     set q := Path.iterateWalk next pre n (next x)
     obtain ⟨hlinks, hlen, hflow⟩ := hf _ q
     have hmem : e ∉ q.links := fun hm ↦ by
       obtain ⟨k, hk, w, hw⟩ := h3 e hm
-      have := hinj 0 (k + 1) (by omega) (by omega) (he.eq_of_isFluxStep hw)
+      have := hinj 0 (k + 1) (by omega) (by omega)
+        (by rw [Function.iterate_succ_apply]; exact he.eq_of_isFluxStep hw)
       omega
     have hF' : (pre x _ q).FollowsFlux l := by
       refine ⟨?_, ?_, fun e' ↦ ?_⟩
@@ -251,16 +254,18 @@ theorem iterateWalk_followsFlux {l : E → ℤ} (next : V → V)
         · subst h
           simp [hmem]
         · simp [Finset.mem_insert, h]
-    refine ⟨?_, hF', ?_⟩
-    · change (pre x _ q).length = n + 1
-      rw [hlen, h1]
-    · change ∀ e' ∈ (pre x _ q).links, _
-      rw [hlinks]
+    rw [Path.iterateWalk, Path.length_cast, Path.links_cast]
+    refine ⟨?_, ?_, ?_⟩
+    · rw [hlen, h1]
+    · exact ⟨by simpa only [Path.links_cast, Path.length_cast] using hF'.card_links,
+        by simpa only [Path.links_cast] using hF'.ne_zero,
+        by simpa only [Path.flow_cast, Path.links_cast] using hF'.flow_eq⟩
+    · rw [hlinks]
       intro e' he'
       rcases Finset.mem_insert.mp he' with rfl | he'
       · exact ⟨0, by omega, _, he⟩
       · obtain ⟨k, hk, w, hw⟩ := h3 e' he'
-        exact ⟨k + 1, by omega, w, hw⟩
+        exact ⟨k + 1, by omega, w, by rw [Function.iterate_succ_apply]; exact hw⟩
 
 omit [DecidableEq E] [DecidableEq V] in
 theorem exists_closed_of_eq {x z : V} (p : Λ.Path x z) (h : z = x)

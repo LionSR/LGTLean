@@ -251,9 +251,7 @@ theorem repr_rTensor (A : Module.End ℂ M) (l l' : α × Bool) :
     (A (B l.1)) (Finsupp.basisSingleOne (R := ℂ) l.2) l'.1 l'.2
   refine h1.trans ?_
   rw [Module.Basis.repr_self, Finsupp.single_apply, smul_eq_mul]
-  by_cases h : l'.2 = l.2
-  · rw [ite_eq_left h, ite_eq_left h.symm, one_mul]
-  · rw [ite_eq_right h, ite_eq_right fun h2 ↦ h h2.symm, zero_mul]
+  split <;> simp
 
 /-- The factors `A_s ⊗ 1` on the sites, and `1` on the edges. -/
 def liftFactors (F : Type*) (A : S → Module.End ℂ M) :
@@ -271,14 +269,14 @@ theorem isSiteProduct_liftEnd {A : S → Module.End ℂ M} (h : IsSiteProduct B 
     Module.Basis.repr_self, Finsupp.single_apply]
   by_cases h1 : (frameEquiv J).1 = (frameEquiv K).1
   · have h2 : ∀ s, (J (.inl s)).2 = (K (.inl s)).2 := fun s ↦ congrFun (congrArg Prod.fst h1) s
-    have h3 : ∀ f, K (.inr f) = J (.inr f) := fun f ↦ (congrFun (congrArg Prod.snd h1) f).symm
+    have h3 : ∀ f, J (.inr f) = K (.inr f) := fun f ↦ congrFun (congrArg Prod.snd h1) f
     rw [ite_eq_left h1, Finset.prod_eq_one fun f _ ↦ ite_eq_left (h3 f), mul_one]
     exact Finset.prod_congr rfl fun s _ ↦ (ite_eq_left (h2 s)).symm
   · rw [ite_eq_right h1]
     by_cases h2 : ∀ s, (J (.inl s)).2 = (K (.inl s)).2
-    · obtain ⟨f, hf⟩ : ∃ f, K (.inr f) ≠ J (.inr f) := by
+    · obtain ⟨f, hf⟩ : ∃ f, J (.inr f) ≠ K (.inr f) := by
         by_contra! h3
-        exact h1 (Prod.ext (funext h2) (funext fun f ↦ (h3 f).symm))
+        exact h1 (Prod.ext (funext h2) (funext h3))
       rw [Finset.prod_eq_zero (i := f) (Finset.mem_univ f) (ite_eq_right hf), mul_zero]
     · obtain ⟨s, hs⟩ := not_forall.1 h2
       rw [Finset.prod_eq_zero (i := s) (Finset.mem_univ s) (ite_eq_right hs), zero_mul]

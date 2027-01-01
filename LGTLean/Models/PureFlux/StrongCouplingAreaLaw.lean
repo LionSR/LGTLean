@@ -90,8 +90,8 @@ theorem configMatrix_add_smul_one (K : Finset F)
     (T : Module.End ℂ ((E → F) →₀ ℂ)) (a : ℂ) :
     configMatrix K (T + a • 1) = configMatrix K T + a • 1 := by
   ext x y
-  have h : ((fun e ↦ (y e : F)) = fun e ↦ (x e : F)) ↔ x = y :=
-    ⟨fun h ↦ funext fun e ↦ Subtype.ext (congrFun h e).symm, fun h ↦ by rw [h]⟩
+  have h : ((fun e ↦ (x e : F)) = fun e ↦ (y e : F)) ↔ x = y :=
+    ⟨fun h ↦ funext fun e ↦ Subtype.ext (congrFun h e), fun h ↦ by rw [h]⟩
   simp [configMatrix, Finsupp.single_apply, Matrix.one_apply, h]
 
 /-- **The magnetic term of a truncated abelian theory is a weak perturbation of the electric
@@ -153,8 +153,8 @@ theorem exists_isWeakPerturbation_plaquettes {K : Finset F} (h0 : 0 ∈ K) {S : 
   let Φ : Interaction X S :=
     { term p := (c : ℂ) • ((.of fun x y ↦ if u y + w p = u x then (1 : ℂ) else 0) +
         .of fun x y ↦ if u y + -w p = u x then (1 : ℂ) else 0)
-      mem p := Subalgebra.smul_mem _ (add_mem (hshift _ _ (hS p))
-        (hshift _ _ fun e he ↦ by rw [Pi.neg_apply, hS p e he, neg_zero])) _ }
+      mem p := SMulMemClass.smul_mem (c : ℂ) (add_mem (hshift (S p) (w p) (hS p))
+        (hshift (S p) (-w p) fun e he ↦ by rw [Pi.neg_apply, hS p e he, neg_zero])) }
   have hweak : ProductVacuum.IsWeakPerturbation o (fun _ a ↦ f a) Φ Δ (2 * |c|) k d :=
     { energy_vacuum _ := hf0
       le_energy e a ha := hf a a.property fun h ↦ ha (Subtype.ext h)
@@ -178,17 +178,19 @@ theorem exists_isWeakPerturbation_plaquettes {K : Finset F} (h0 : 0 ∈ K) {S : 
   have hHT : Matrix.diagonal (fun x ↦ (ProductVacuum.energy (fun _ : E ↦ fun a : K ↦ f a) x : ℂ)) +
       Φ.hamiltonian = configMatrix K T := by
     ext x y
-    rw [configMatrix, Matrix.of_apply, hT, Matrix.add_apply, Interaction.hamiltonian,
+    rw [configMatrix, Matrix.of_apply, hT, Matrix.add_apply, LocalInteraction.hamiltonian,
       Matrix.sum_apply]
     simp only [LinearMap.add_apply, diagEnd_single, mul_one, LinearMap.sum_apply,
       LinearMap.smul_apply, raise_single, lower_single, smul_eq_mul,
-      Finsupp.add_apply, Finsupp.finsetSum_apply, Finsupp.single_apply, Matrix.diagonal_apply,
-      Finsupp.smul_apply, sub_eq_add_neg]
-    congr 1
+      Finsupp.add_apply, _root_.sum_apply, Finsupp.single_apply, Matrix.diagonal_apply,
+      _root_.smul_apply, sub_eq_add_neg]
+    refine congrArg₂ (· + ·) ?_ ?_
     by_cases h : x = y
     · subst h
       simp [ProductVacuum.energy]
-    · rw [ite_eq_right h, ite_eq_right fun h' ↦ h (hu h'.symm)]
+    · rw [ite_eq_right h, ite_eq_right fun h' ↦ h (hu h')]
+    · refine Finset.sum_congr rfl fun p _ ↦ ?_
+      simp only [Φ, Matrix.smul_apply, Matrix.add_apply, Matrix.of_apply, smul_eq_mul, u, eq_comm]
   refine ⟨Φ, fun p ↦ ?_, hweak, hHT⟩
   ext x y
   change star ((c : ℂ) * ((if u x + w p = u y then (1 : ℂ) else 0) +

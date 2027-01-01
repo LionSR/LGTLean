@@ -200,7 +200,7 @@ theorem boxMatrix_mul_vacuum [DecidableEq κ] (hr : ev o ≤ r) {A : Module.End 
     · subst hk
       simp
     · have h1 : o ≠ k := fun h ↦ hk (Subtype.ext h.symm)
-      rw [ite_eq_right h1, ite_eq_right hk]
+      rw [ite_eq_right (Ne.symm h1), ite_eq_right hk]
   · rw [ite_eq_right hl, mul_zero]
     split_ifs with h1 h2
     · exact absurd (h1 ▸ h2) hl

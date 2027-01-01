@@ -59,7 +59,7 @@ theorem cfc_conj_diagonal {W : Matrix m m ℂ} (hW : Wᴴ * W = 1) (d : m → �
     cfc g (W * diagonal (fun i ↦ (d i : ℂ)) * Wᴴ) =
       W * diagonal (fun i ↦ (g (d i) : ℂ)) * Wᴴ := by
   set Uu : unitary (Matrix m m ℂ) := ⟨W, by
-    rw [Unitary.mem_iff, star_eq_conjTranspose]; exact ⟨hW, unitary_mul_conjTranspose hW⟩⟩
+    rw [Unitary.mem_iff, star_eq_conjTranspose]; exact ⟨hW, mul_eq_one_comm.mp hW⟩⟩
   have h := cfc_conj_unitary (A := diagonal (fun i ↦ (d i : ℂ)))
     (isHermitian_diagonal_of_self_adjoint _ (by ext i; simp)) g Uu
   simp only [Uu, star_eq_conjTranspose] at h
@@ -152,7 +152,7 @@ product of a descending chain for the output `ψ = A (K ⊗ 1) C w` whose region
 theorem commute_regionState_of_invariant_extr {D : Finset V}
     {K : Matrix (RegionConfig (fun v ↦ Fin (n v)) D) (RegionConfig (fun v ↦ Fin (n v)) D) ℂ}
     (hK : K.PosDef) (hKG : G.IsInvariant D K)
-    {outer : List (RegionFilter n)} (C : Matrix (∀ v, Fin (n v)) (∀ v, Fin (n v)) ℂ)
+    {outer : List (RegionFilter (fun v ↦ Fin (n v)))} (C : Matrix (∀ v, Fin (n v)) (∀ v, Fin (n v)) ℂ)
     (w : EuclideanSpace ℂ (∀ v, Fin (n v))) (σ₀ : ∀ v, Fin (n v))
     (hext :
         (∀ U : Matrix (RegionConfig (fun v ↦ Fin (n v)) D) (RegionConfig (fun v ↦ Fin (n v)) D) ℂ,
@@ -231,7 +231,7 @@ the filters `U diag((x + t v)^{a/2}) U*` have output norm at most that of `K` fo
 theorem sum_mul_div_nonpos_of_ray {D : Finset V}
     {U : Matrix (RegionConfig (fun v ↦ Fin (n v)) D) (RegionConfig (fun v ↦ Fin (n v)) D) ℂ}
     (hU : Uᴴ * U = 1) {x q v : RegionConfig (fun v ↦ Fin (n v)) D → ℝ} {a δ : ℝ} (ha : 0 < a)
-    (hδ : 0 < δ) (hxpos : ∀ i, 0 < x i) {outer : List (RegionFilter n)}
+    (hδ : 0 < δ) (hxpos : ∀ i, 0 < x i) {outer : List (RegionFilter (fun v ↦ Fin (n v)))}
     (C : Matrix (∀ v, Fin (n v)) (∀ v, Fin (n v)) ℂ) (w : EuclideanSpace ℂ (∀ v, Fin (n v)))
     (σ₀ : ∀ v, Fin (n v))
     (hmax : ∀ t ∈ Set.Ioo 0 δ, ‖toEuclideanLin (liftProd outer *
@@ -286,7 +286,7 @@ theorem exists_clipped_of_max_invariant {D : Finset V}
     {f a : ℝ} (hf : 0 < f) (ha : 0 < a)
     (hcard : Fintype.card (RegionConfig (fun v ↦ Fin (n v)) D) * f < 1)
     (hK : IsFeasibleFilter f a K) (hKG : G.IsInvariant D K)
-    {outer : List (RegionFilter n)} (C : Matrix (∀ v, Fin (n v)) (∀ v, Fin (n v)) ℂ)
+    {outer : List (RegionFilter (fun v ↦ Fin (n v)))} (C : Matrix (∀ v, Fin (n v)) (∀ v, Fin (n v)) ℂ)
     (w : EuclideanSpace ℂ (∀ v, Fin (n v))) (σ₀ : ∀ v, Fin (n v))
     (hmax : ∀ K', IsFeasibleFilter f a K' → G.IsInvariant D K' →
       ‖toEuclideanLin (liftProd outer * place D K' * C) w‖ ≤
@@ -398,7 +398,7 @@ variable {m : ℕ}
 
 /-- Nested products of invariant filters preserve invariant vectors. -/
 theorem isInvariantVector_liftProd {Ω : EuclideanSpace ℂ (∀ v, Fin (n v))}
-    (hΩ : G.IsInvariantVector Ω) : ∀ {l : List (RegionFilter n)}, (∀ p ∈ l, G.IsInvariant p.1 p.2) →
+    (hΩ : G.IsInvariantVector Ω) : ∀ {l : List (RegionFilter (fun v ↦ Fin (n v)))}, (∀ p ∈ l, G.IsInvariant p.1 p.2) →
       G.IsInvariantVector (toEuclideanLin (liftProd l) Ω)
   | [], _ => by simpa [toLpLin_one] using hΩ
   | p :: l, h => by

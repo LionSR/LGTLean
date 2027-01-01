@@ -3,6 +3,7 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
+import QICLean.Analysis.Norm.MatrixToEuclidean
 import LGTLean.Examples.AbelianFlow.Sparse
 import LGTLean.Net.SpectralFlow.Localization
 import QICLean.Analysis.FunctionalCalculus.ModularExpectation
@@ -109,7 +110,7 @@ theorem HasRayGap.stripTransition [Nontrivial G] {a b J h s M : ℝ} {p : ℕ}
   · rw [inner_unitary hU.1, horth]
   · rw [← mul_conj_apply hU.1, norm_sub_rev, ← LinearMap.sub_apply, ← map_sub]
     rw [card_windingColumn, hn, mul_one] at herr
-    exact (Entropy.norm_toEuclideanLin_le _ _).trans
+    exact (Matrix.norm_toEuclideanLin_apply_le _ _).trans
       (by rw [norm_toEuclideanLin_of_unitary hU.1, hy1, mul_one]; exact herr)
 
 end LGT.AbelianFields

@@ -305,6 +305,8 @@ theorem sqF_groupGrad_localize_le [Nonempty n] (hr : 0 < r) (hΦ : Continuous Φ
   · rw [← h]; exact hJ0
   · exact le_of_mul_le_mul_left h4 h
 
+set_option maxHeartbeats 360000 in
+-- The comparison uses both the ambient and the group gradients under the integral.
 /-- **The energy of the image** on the group is at most the energy along the group. -/
 theorem ksForm_localize_le [Nonempty n] (hr : 0 < r) (hΦ : Continuous Φ) (hψ : IsTest ψ)
     {S : (L → Matrix n n ℂ) → ℝ} (hS : ∀ Y, 0 ≤ S Y) (hSc : Continuous S) {ω : ℝ}

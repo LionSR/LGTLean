@@ -88,7 +88,7 @@ def signEquivTwo (W : Type*) : (W → ℤˣ) ≃ (W → ZMod 2) where
     rcases Int.units_eq_one_or (s w) with h | h <;> simp [h, signTwo]
   right_inv g := by
     funext w
-    rcases Hypercube.zmod_two_eq_zero_or_one (g w) with h | h <;> simp [h, signTwo]
+    rcases ZMod.eq_zero_or_one (g w) with h | h <;> simp [h, signTwo]
 
 /-- The spins without a change along any bond. -/
 def constantCount (src dst : P → W) : ℕ :=

@@ -410,9 +410,9 @@ theorem logSource_mem_invariantFunctions (hc : ∀ g k, c (k * g * k⁻¹) = c g
     {K : Set ((E → G) × (E → G))} {φ : (E → G) → ℂ} (hV : V ∈ invariantFunctions G E K)
     (hφ : φ ∈ invariantFunctions G E K) : logSource c V φ ∈ invariantFunctions G E K := by
   intro p hp x
-  simp only [logSource, Pi.sub_apply, Finset.sum_apply, Pi.smul_apply, smul_eq_mul]
+  simp only [logSource, expRemainder, Pi.sub_apply, Finset.sum_apply, Pi.smul_apply, smul_eq_mul]
   rw [hV p hp]
-  congr 1
+  refine congrArg (fun z : ℂ ↦ V x - z) ?_
   exact sum_congr rfl fun e _ ↦
     sum_siteSub_invariant hc (fun z ↦ Complex.exp z - 1 - z) e (hφ p hp) x
 
@@ -550,7 +550,7 @@ theorem exists_log_ground {K : Set ((E → G) × (E → G))} {Λ B ρ t : ℝ} (
       _ = N := by rw [← add_mul, hpq, one_mul]
   have hne' : S.Nonempty := ⟨0, Submodule.zero_mem _, map_zero _, fun a ↦ by
     simpa only [W, map_zero, fourierNorm_zero, mul_zero, sum_const_zero] using hN0⟩
-  obtain ⟨φ, hφ, hfix⟩ := brouwer_fixedPoint_compactConvex_of_finiteDimensional hne' hcomp hconv
+  obtain ⟨φ, hφ, hfix⟩ := brouwer_fixedPoint_compactConvex hne' hcomp hconv
     (R.continuous_logMap V).continuousOn hmaps
   refine ⟨φ, hφ.1, ?_, hflip φ hφ⟩
   -- the fixed point solves the equation

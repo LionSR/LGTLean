@@ -95,7 +95,7 @@ theorem pureMatrixSystem_wilsonLoop {x : V} (p : Λ.Path x x) :
     Finsupp.smul_apply, Finsupp.single_apply]
   rcases eq_or_ne q' q with rfl | hq
   · simp
-  · simp [hq, diagonal_apply_ne _ (Ne.symm hq)]
+  · simp [Ne.symm hq, diagonal_apply_ne _ (Ne.symm hq)]
 
 /-- An automorphism `α` of the group applied to the group element of every link. -/
 def linkAutConfig (α : G ≃* G) : (E → G) × (V → Unit) ≃ (E → G) × (V → Unit) where

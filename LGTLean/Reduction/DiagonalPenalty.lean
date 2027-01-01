@@ -188,7 +188,6 @@ theorem sum_penalty_apply_eq_zero_iff (h0 : ∀ i x, 0 ≤ w i x) {ψ : ℓ²(X,
     simp
   refine ⟨fun h x ⟨i, hi⟩ ↦ ?_, fun h ↦ lp.ext <| funext fun x ↦ ?_⟩
   · have h2 := congrArg (fun φ : ℓ²(X, ℂ) ↦ φ x) h
-    dsimp only at h2
     rw [sum_mulOp_apply] at h2
     refine (mul_eq_zero.1 h2).resolve_left fun h3 ↦ hi ?_
     exact (h1 x).1 (by exact_mod_cast h3) i

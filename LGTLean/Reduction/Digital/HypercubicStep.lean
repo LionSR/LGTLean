@@ -194,7 +194,8 @@ theorem list_prod_evolution_mul_attachKet {a b ι : Type*} [Fintype a] [Decidabl
     (h : ∀ k s, W k s * attachKet v = attachKet v * exp (s • H k)) (w : List (ι × ℂ)) :
     (w.map fun k ↦ W k.1 k.2).prod * attachKet v =
       attachKet v * (w.map fun k ↦ exp (k.2 • H k.1)).prod :=
-  list_prod_mul_attachKet (fun k ↦ h k.1 k.2) w
+  list_prod_mul_attachKet (𝕜 := ℂ) (ι := ι × ℂ) (W := fun k ↦ W k.1 k.2)
+    (A' := fun k ↦ exp (k.2 • H k.1)) (v := v) (fun k ↦ h k.1 k.2) w
 
 section Circuits
 

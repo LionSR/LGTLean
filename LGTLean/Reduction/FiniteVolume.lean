@@ -346,7 +346,7 @@ theorem act_extendZero (hφ0 : φ 0 = 0) {ψ : ℓ²(Y → B, ℂ)} {ε : ℝ}
     have h4 : (𝓗₁.perm k).symm l = l - fun e : Y ↦ w k e := by
       rw [Equiv.symm_apply_eq, h₁.perm, sub_add_cancel]
     rw [h₁.coeff, h₁.coeff, h₁.perm, h4, Complex.conj_ofReal, ← mul_add]
-    conv_lhs => rw [← hw k, ← map_add, ← map_sub, extendZero_apply, extendZero_apply]
+    conv_lhs => rw [← hw k, ← map_add (extendLinks (B := B) Y), ← map_sub (extendLinks (B := B) Y), extendZero_apply, extendZero_apply]
   · have h3 : ∀ x', x' ∉ Set.range (extendLinks Y : (Y → B) → E →₀ B) → Ψ x' = 0 :=
       fun x' ↦ extendZero_of_notMem _ ψ
     have h4 : ∀ k : F, Ψ (x + w k) = 0 ∧ Ψ (x - w k) = 0 := fun k ↦ by
@@ -443,7 +443,7 @@ theorem exists_eq_extendZero {𝔄 : ManyBody.LocalNet ℂ E (ℓ²(E →₀ B, 
         rw [Equiv.symm_apply_eq, h₁.perm, sub_add_cancel]
       rw [h₁.coeff, h₁.coeff, h₁.perm, h6, Complex.conj_ofReal, ← mul_add, h.hop_apply]
       change _ * (ψ (r + extendLinks Y (l + _)) + ψ (r + extendLinks Y (l - _))) = _
-      rw [map_add, map_sub, extendLinks_restrict (hY k k.2), add_assoc, add_sub_assoc]
+      rw [map_add (extendLinks (B := B) Y), map_sub (extendLinks (B := B) Y), extendLinks_restrict (hY k k.2), add_assoc, add_sub_assoc]
     rw [h5, hs]
     push_cast at h3 ⊢
     linear_combination h3

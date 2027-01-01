@@ -287,7 +287,9 @@ theorem countable_not_differentiableAt_energyDensity (d : ℕ) (p q : ℝ × ℝ
       (p.1 + s * q.1) (p.2.1 + s * q.2.1) (p.2.2.1 + s * q.2.2.1) (p.2.2.2 + s * q.2.2.2) ⊤)
         s}.Countable := by
   have h := countable_not_differentiableAt_line (concaveOn_energyDensity (D := D) (hD := hD) d) p q
-    (isOpen_lt continuous_const (continuous_const.add (continuous_id.mul continuous_const)))
+    (by
+      change IsOpen {s : ℝ | 0 < p.1 + s * q.1}
+      exact isOpen_lt continuous_const (show Continuous (fun s : ℝ ↦ p.1 + s * q.1) by fun_prop))
   simpa [Complex.real_smul] using h
 
 /-- **The mean values in infinite volume are the derivatives of the energy density.** Let the

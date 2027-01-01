@@ -55,15 +55,15 @@ theorem isNumberedMatter_fock {G : Type*} [Group G] {n : Type*} [Fintype n] [Lin
     by_cases hi : i ∈ s'
     · rw [FermionFock.cdag_basis_of_mem hi, map_zero, Finsupp.zero_apply] at h
       exact absurd rfl h
-    · rw [FermionFock.cdag_basis_of_notMem hi, map_smul, Finsupp.smul_apply,
+    · rw [FermionFock.cdag_basis_of_notMem hi, map_smul, _root_.smul_apply,
         Module.Basis.repr_self, Finsupp.single_apply] at h
-      rw [← (ite_ne_right_iff.1 (right_ne_zero_of_smul h)).1, Finset.card_insert_of_notMem hi]
+      rw [(ite_ne_right_iff.1 (right_ne_zero_of_smul h)).1, Finset.card_insert_of_notMem hi]
   annihilation _ i s s' h := by
     change (FermionFock.basis n).repr (FermionFock.c i (FermionFock.basis n s')) s ≠ 0 at h
     by_cases hi : i ∈ s'
-    · rw [FermionFock.c_basis_of_mem hi, map_smul, Finsupp.smul_apply,
+    · rw [FermionFock.c_basis_of_mem hi, map_smul, _root_.smul_apply,
         Module.Basis.repr_self, Finsupp.single_apply] at h
-      rw [← (ite_ne_right_iff.1 (right_ne_zero_of_smul h)).1, Finset.card_erase_add_one hi]
+      rw [(ite_ne_right_iff.1 (right_ne_zero_of_smul h)).1, Finset.card_erase_add_one hi]
     · rw [FermionFock.c_basis_of_notMem hi, map_zero, Finsupp.zero_apply] at h
       exact absurd rfl h
   charge _ g s s' h := by
@@ -75,7 +75,7 @@ theorem isNumberedMatter_fock {G : Type*} [Group G] {n : Type*} [Fintype n] [Lin
     have h2 := repr_apply_of_eigenbasis (FermionFock.basis n) h1
       (FermionFock.secondQ (D g) (FermionFock.basis n s')) s
     rw [← mul_apply_eq_comp, (FermionFock.commute_totalNumber_secondQ (D g)).eq,
-      mul_apply_eq_comp, h1, map_smul, map_smul, Finsupp.smul_apply, smul_eq_mul] at h2
+      mul_apply_eq_comp, h1, map_smul, map_smul, _root_.smul_apply, smul_eq_mul] at h2
     exact_mod_cast (mul_right_cancel₀ h h2).symm
 
 /-- A group element that is represented by the scalar `ω` acts on the fermions as `ω` to the power

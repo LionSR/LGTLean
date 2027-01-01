@@ -401,7 +401,9 @@ theorem exists_chargedTrace {a' b c J : ℝ} (H : SpaceTime.HasDecay (AbelianPot
       nlinarith [sq_nonneg (Real.exp η - Real.exp (-η)), Real.exp_pos η, Real.exp_pos (-η),
         sq_nonneg (Real.exp η + Real.exp (-η) - 2)]
     rw [abs_le]
-    constructor <;> nlinarith
+    constructor
+    · linarith only [hlow, mul_le_mul_of_nonneg_left h7 hq2]
+    · linarith only [hupp]
   push_cast
   refine hfin.trans (mul_le_mul_of_nonneg_left (sub_le_sub_right (Real.exp_le_exp.2 hη') _) hq2)
 

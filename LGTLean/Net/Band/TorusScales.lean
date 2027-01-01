@@ -58,6 +58,7 @@ private theorem exists_scale (L : ℕ) : ∃ n : ℕ, n ^ 12 ≤ L ∧ L < (n + 
     have hn : n < Nat.find he := by omega
     exact le_of_not_gt (Nat.find_min he hn)
 
+set_option maxRecDepth 4096 in
 /-- A consistent choice of all scales for every sufficiently large torus. -/
 theorem eventually_torusScales (K : ℕ) (B : ℝ) {Δ : ℝ} (hΔ : 0 < Δ) :
     ∀ᶠ L : ℕ in atTop, Nonempty (TorusScales L K B Δ) := by
@@ -84,18 +85,20 @@ theorem eventually_torusScales (K : ℕ) (B : ℝ) {Δ : ℝ} (hΔ : 0 < Δ) :
       exact_mod_cast hLn.le.trans (Nat.pow_le_pow_left (by omega : n + 1 ≤ 2 * n) 12)
     unfold C
     calc
-      _ ≤ 2 * ((2 * (n : ℝ)) ^ 12) ^ 2 := by gcongr
+      _ ≤ 2 * ((2 * (n : ℝ)) ^ 12) ^ 2 := mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (by positivity)
+        hnL' 2) (by norm_num)
       _ = _ := by ring
   · have hn2 : 1 ≤ n ^ 2 := Nat.one_le_iff_ne_zero.mpr (by positivity)
-    have h : 4 * (4 * (A * n ^ 2) + 2) + 1 ≤ (16 * A + 9) * n ^ 2 := by nlinarith
+    have h : 4 * (4 * (A * n ^ 2) + 2) + 1 ≤ (16 * A + 9) * n ^ 2 := by linarith only [hn2]
     unfold D
     calc
-      _ ≤ 2 * ((16 * A + 9) * n ^ 2) ^ 2 := by gcongr
+      _ ≤ 2 * ((16 * A + 9) * n ^ 2) ^ 2 := Nat.mul_le_mul_left 2 (Nat.pow_le_pow_left h 2)
       _ = _ := by ring
   · have hn2 : 1 ≤ n ^ 2 := Nat.one_le_iff_ne_zero.mpr (by positivity)
-    have h : 4 * (A * n ^ 2) + 2 ≤ (4 * A + 2) * n ^ 2 := by nlinarith
+    have h : 4 * (A * n ^ 2) + 2 ≤ (4 * A + 2) * n ^ 2 := by linarith only [hn2]
     calc
-      _ ≤ K * (2 * ((4 * A + 2) * n ^ 2) * n ^ 8) := by gcongr
+      _ ≤ K * (2 * ((4 * A + 2) * n ^ 2) * n ^ 8) := Nat.mul_le_mul_left K
+        (Nat.mul_le_mul_right _ (Nat.mul_le_mul_left 2 h))
       _ = K * 2 * (4 * A + 2) * n ^ 10 := by ring
       _ < n * n ^ 10 := Nat.mul_lt_mul_of_pos_right hK (by positivity)
       _ = n ^ 11 := by ring

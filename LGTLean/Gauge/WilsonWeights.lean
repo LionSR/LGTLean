@@ -92,7 +92,7 @@ theorem repr_wilsonLine_ne_zero : ∀ {x y : V} (p : Λ.Path x y), p.linkList.No
     rw [wilsonLine_nil, Matrix.one_apply] at h
     split_ifs at h
     · rw [one_apply_eq_self, Module.Basis.repr_self, Finsupp.single_apply] at h
-      have h1 : k = j := by_contra fun h1 ↦ h (ite_eq_right h1)
+      have h1 : k = j := by_contra fun h1 ↦ h (ite_eq_right (Ne.symm h1))
       subst h1
       exact ⟨rfl, fun _ _ ↦ rfl, fun e he ↦ by simp at he⟩
     · simp at h

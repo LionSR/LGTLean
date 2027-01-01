@@ -47,7 +47,7 @@ theorem Private.of_scalar
   intro R Z _ _ _ e v w hp _ O _ S hd hs
   rw [add_zero, block_inner e, block_inner e O v]
   apply le_of_eq
-  congr 1
+  apply congrArg Complex.re
   refine sum_congr rfl fun r _ ↦ sum_congr rfl fun s _ ↦ ?_
   obtain ⟨z, hz⟩ := h S hd _ (hs r s)
   simp only [zero_mul, norm_le_zero_iff, sub_eq_zero] at hz

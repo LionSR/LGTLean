@@ -136,7 +136,7 @@ theorem hopEff_apply {x y : Fin (L + 1)} (hxy : x ≠ y) (ψ : (Fin (L + 1) → 
     rcases hy : t y with _ | _
     · simp only [hopAmp, hy, Bool.false_eq_true, ite_false, zero_mul, ite_self]
       split_ifs with h1 h2
-      · rw [h2] at hy
+      · rw [← h2] at hy
         simp [h1.1] at hy
       · rfl
       · rfl
@@ -145,15 +145,15 @@ theorem hopEff_apply {x y : Fin (L + 1)} (hxy : x ≠ y) (ψ : (Fin (L + 1) → 
         simp only [hopAmp, hy, hx, Bool.false_eq_true, ite_false, ite_true, one_mul]
         by_cases h1 : hopCfg x y t = s
         · obtain ⟨a1, a2, a3⟩ := h.mp h1
-          rw [ite_eq_left h1, ite_eq_left ⟨a1, a2⟩, ite_eq_left a3]
-        · rw [ite_eq_right h1]
+          rw [ite_eq_left h1.symm, ite_eq_left ⟨a1, a2⟩, ite_eq_left a3.symm]
+        · rw [ite_eq_right (Ne.symm h1)]
           split_ifs with h2 h3
-          · exact absurd (h.mpr ⟨h2.1, h2.2, h3⟩) h1
+          · exact absurd (h.mpr ⟨h2.1, h2.2, h3.symm⟩) h1
           · rfl
           · rfl
       · simp only [hopAmp, hy, hx, ite_true, mul_zero, zero_mul, ite_self]
         split_ifs with h1 h2
-        · rw [h2] at hx
+        · rw [← h2] at hx
           simp [h1.2] at hx
         · rfl
         · rfl

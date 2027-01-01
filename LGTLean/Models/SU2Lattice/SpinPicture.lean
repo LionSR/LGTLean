@@ -103,6 +103,8 @@ theorem peterWeyl_gaugeHamiltonian
   exact YangMills.tensorCongr_pictureHamiltonian isEquiv_spinFunctionEquiv
     (casimir_spinFunctionEquiv hT) ψ
 
+attribute [local instance high] Subtype.instMeasurableSpace
+
 variable [∀ v, Fintype (κM v)] (μ : Measure SU2) [IsProbabilityMeasure μ] [μ.IsMulLeftInvariant]
 
 /-- **The eigenvalues of the `SU(2)` theory on the gauge-invariant states are the same in the spin

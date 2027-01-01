@@ -100,15 +100,15 @@ theorem integral_exp_source_eq_sunSeries (hN : 0 < N) {C C' : Matrix (Fin N) (Fi
     rw [det_smul, Fintype.card_fin, hC, ← hsN, Complex.ofReal_pow, ← mul_pow,
       inv_mul_cancel₀ hs0, one_pow]
   rw [← integral_exp_source_eq_sunSeries_of_det μ hN h1 h2 h (m + Real.log d / N)]
-  congr 1
-  funext g
+  apply integral_congr_ae
+  filter_upwards with g
   have e1 : Real.exp (m + Real.log d / N) = Real.exp m * s := Real.exp_add _ _
   have e2 : Real.exp (-(m + Real.log d / N)) = Real.exp (-m) * s⁻¹ := by
     rw [neg_add, Real.exp_add, hs, Real.exp_neg (Real.log d / N)]
   rw [e1, e2]
   simp only [smul_mul_assoc, mul_smul_comm, trace_smul, smul_eq_mul, Complex.ofReal_mul,
     Complex.ofReal_inv]
-  congr 2
+  refine congrArg Complex.exp (congrArg (_ * ·) ?_)
   field_simp
 
 end SU
@@ -248,9 +248,10 @@ theorem tendsto_log_integral_I_SU (hh : 0 < h) (m : ℝ)
   simp only [smul_mul_assoc, mul_smul_comm, Matrix.one_mul, Matrix.mul_one, trace_smul,
     smul_eq_mul, trace_conjTranspose] at h3
   rw [Function.comp_apply, ← Complex.ofReal_re (sunSeries (4 * n) h m), ← h3]
-  congr 5
-  funext g
-  congr 2
+  refine congrArg (fun y : ℂ ↦ Real.log y.re / ((4 * n : ℕ) : ℝ) ^ 2) ?_
+  apply integral_congr_ae
+  filter_upwards with g
+  apply congrArg Complex.exp
   ring
 
 /-- **`Re A = Re B` is not sufficient**, `U(N)` side. -/
@@ -265,9 +266,10 @@ theorem tendsto_log_integral_I_U (hh : 0 < h) (m : ℝ) (μ : ∀ N, Measure (un
   refine (tendsto_log_integral_source_U hh m hCC μ).congr fun N ↦ ?_
   simp only [smul_mul_assoc, mul_smul_comm, Matrix.one_mul, Matrix.mul_one, trace_smul,
     smul_eq_mul, trace_conjTranspose]
-  congr 5
-  funext g
-  congr 2
+  refine congrArg (fun y : ℂ ↦ Real.log y.re / (N : ℝ) ^ 2) ?_
+  apply integral_congr_ae
+  filter_upwards with g
+  apply congrArg Complex.exp
   ring
 
 end Limits

@@ -66,12 +66,13 @@ theorem IsLinkBasis.cut_twoSquares_self [Fact (1 < L)] {i : PlaquetteIndex L D �
     (nodup_orientedSteps i.1 i.2) ((mem_map_fst_orientedSteps i.1 i.2 e).2 he),
     orientedSteps_flipDir, ← hb.star_loopOperator]
   cases i.2 <;> simp only [orientedSteps, Bool.false_eq_true, ↓reduceIte]
-  · convert hb.loopOperator_twice_three (hypercubicTorus L D) (hypercubicSquares L D i.1).2
-      (ketL2 fun _ ↦ o)
+  · rw [hb.loopOperator_twice_three (hypercubicTorus L D) (hypercubicSquares L D i.1).2
+      (ketL2 fun _ ↦ o)]
   · have h' := hb.loopOperator_twice_three (hypercubicTorus L D)
       (hypercubicSquares L D i.1).2.reverse (ketL2 fun _ ↦ o)
     rw [Lattice.Path.steps_reverse] at h'
-    convert h' using 1 <;> simp only [reverseSteps]
+    unfold reverseSteps
+    rw [h']
 
 omit [μ.IsMulLeftInvariant] in
 /-- The value at any one of the four edges determines the entire

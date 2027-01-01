@@ -133,7 +133,7 @@ theorem spinGen_two (k : ℕ) :
     simp
   · have h2 : expo k j ≠ expo k i := fun h2 ↦ h (Fin.ext (by
       rw [← expo_apply_one k i, ← h2, expo_apply_one]))
-    rw [ite_eq_right h2, ite_eq_right h, mul_zero]
+    rw [ite_eq_right (Ne.symm h2), ite_eq_right h, mul_zero]
 
 /-- **`L_z` on the state `|j m n⟩`.** -/
 theorem leftGen_two_linkBasis (k : Σ K : ℕ, Fin (K + 1) × Fin (K + 1)) :

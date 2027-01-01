@@ -5,6 +5,7 @@ Authors: LGTLean contributors
 -/
 import LGTLean.Examples.AbelianTrivialPhase
 import LGTLean.Net.LocalNetPropagation
+import Mathlib.Algebra.Order.Floor.Div
 
 /-!
 # Distances for propagation on the square torus

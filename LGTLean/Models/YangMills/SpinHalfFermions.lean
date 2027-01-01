@@ -146,10 +146,10 @@ theorem isFermion_jw : IsFermion (jwCd V D) (jwC V D) (emptyState V) where
       simp only [FermionFock.basis_empty]
     rw [← h2]
     refine (occupationBasis V).ext_elem fun S ↦ ?_
-    rw [map_smul, Finsupp.smul_apply, Module.Basis.repr_self, Finsupp.single_apply]
+    rw [map_smul, _root_.smul_apply, Module.Basis.repr_self, Finsupp.single_apply]
     split_ifs with h3
     · rw [← h3, smul_eq_mul, mul_one]
-    · rw [smul_zero, h1 S (Ne.symm h3)]
+    · rw [smul_zero, h1 S h3]
 
 end Colours
 

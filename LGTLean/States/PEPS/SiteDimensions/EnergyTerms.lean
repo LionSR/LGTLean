@@ -243,13 +243,13 @@ variable {Λ : Finset (ℤ × ℤ)} {d R : ℕ} (T : CollarScan ↥Λ (Admissibl
 /-- The truncated term of TNLean is the one for the positive constraints of the interaction. -/
 theorem truncatedEnergyTerm_eq (i : AdmissibleSupport Λ R) :
     T.truncatedEnergyTerm h Ω J Δ L i =
-      truncatedEnergyTerm (q := fun _ ↦ d) T (h.positiveTerm J Δ Ω) L i :=
+      truncatedEnergyTerm (q := fun _ ↦ d) T (h.positiveTerm 1 J Δ Ω) L i :=
   rfl
 
 /-- The energy terms of TNLean are those for the positive constraints of the interaction. -/
 theorem energyTerms_eq (aux : Bool → ℕ) :
     T.actualEnergyTerms h Ω J Δ L aux =
-      energyTerms (q := fun _ ↦ d) T (h.positiveTerm J Δ Ω) L aux :=
+      energyTerms (q := fun _ ↦ d) T (h.positiveTerm 1 J Δ Ω) L aux :=
   rfl
 
 end Uniform

@@ -165,7 +165,7 @@ theorem localEnergy_symm [Fintype P] (h : MatterLattice.IsLatticeSymmetry Λ pla
   obtain ⟨z, hz, hz'⟩ := fockSymmetry_ketL2 (b := b) (Λ := Λ) (σV := σV) (σE := σE) r hU
     (fillingState n E o s (nearFilling g x))
   rw [localEnergy, localEnergy, hy]
-  congr 2
+  refine congrArg₂ (· + ·) (congrArg Complex.re ?_) (congrArg (ξ * ·) ?_)
   · rw [← hW.conj_apply_self hz hz']
     exact congrArg (fun A : ConfigL2 (E ⊕ V) (κ × Finset n) →L[ℂ] ConfigL2 (E ⊕ V) (κ × Finset n) ↦
       A (ketL2 (fillingState n E o s (nearFilling g x)))
@@ -403,11 +403,10 @@ theorem exists_scaled_terms_of {G : Type*} [Group G] {n : Type*} [Fintype n] [Li
       hψ)
   have h3 : (∑ X, O X ψ : ConfigL2 (E ⊕ V) (κ × Finset n)) x =
       ((∑ X, localEnergy b plaq β t g r hmod ξ X x : ℝ) : ℂ) * ψ x := by
-    rw [lp.coeFn_sum, Finset.sum_apply, Complex.ofReal_sum, Finset.sum_mul]
+    rw [FunLike.coe_sum, Finset.sum_apply, Complex.ofReal_sum, Finset.sum_mul]
     exact Finset.sum_congr rfl fun X _ ↦ hO X ψ x
-  rw [← sum_localEnergy, ← h3, sum_enlarge, _root_.sum_apply, _root_.sum_apply,
-    Finset.sum_congr rfl fun X _ ↦ h2 X, Finset.sum_sub_distrib, lp.coeFn_sub, Pi.sub_apply,
-    sub_add_cancel]
+  rw [← sum_localEnergy, ← h3, sum_enlarge]
+  simp only [_root_.sum_apply, h2, _root_.sub_apply, Finset.sum_sub_distrib, sub_add_cancel]
 
 end MatterSites
 

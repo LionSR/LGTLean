@@ -114,11 +114,11 @@ theorem energyForm_toL2 {H : Module.End ℂ M} {d : X → ℝ} {S : Module.End �
       (f₂ := J.constr ℂ (fun k ↦ (d k : ℂ) • J k) + S) fun k ↦ ?_) x
     rw [LinearMap.add_apply, Module.Basis.constr_basis, hH]
   have h2 : ∀ k, J.repr (J.constr ℂ (fun k ↦ (d k : ℂ) • J k) x) k = d k * J.repr x k := fun k ↦ by
-    have h3 : Finsupp.lapply k ∘ₗ J.repr.toLinearMap ∘ₗ J.constr ℂ (fun k ↦ (d k : ℂ) • J k) =
-        (d k : ℂ) • (Finsupp.lapply k ∘ₗ J.repr.toLinearMap) := by
+    have h3 : FunLike.evalLinearMap ℂ (X →₀ ℂ) k ∘ₗ J.repr.toLinearMap ∘ₗ J.constr ℂ (fun k ↦ (d k : ℂ) • J k) =
+        (d k : ℂ) • (FunLike.evalLinearMap ℂ (X →₀ ℂ) k ∘ₗ J.repr.toLinearMap) := by
       refine J.ext fun j ↦ ?_
       simp only [LinearMap.comp_apply, Module.Basis.constr_basis, LinearEquiv.coe_toLinearMap,
-        map_smul, Module.Basis.repr_self, Finsupp.lapply_apply, LinearMap.smul_apply, smul_eq_mul,
+        map_smul, Module.Basis.repr_self, FunLike.evalLinearMap_apply, LinearMap.smul_apply, smul_eq_mul,
         Finsupp.single_apply]
       split_ifs with h
       · rw [h]

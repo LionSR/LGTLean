@@ -446,9 +446,9 @@ theorem sum_loop_link_ne_printed {lam : ℂ} (hlam : lam ≠ 0) {A : Module.End 
       exact hA (LinearMap.ext h)
     intro h
     have h1 := congrArg ((TensorProduct.lid ℂ M).toLinearMap ∘ₗ
-      TensorProduct.map (Finsupp.lapply (1 : V → ℕ)) LinearMap.id)
+      TensorProduct.map (FunLike.evalLinearMap ℂ ((V → ℕ) →₀ ℂ) (1 : V → ℕ)) LinearMap.id)
       (LinearMap.congr_fun h (Finsupp.single 1 1 ⊗ₜ m))
-    exact hm (by simpa [oneEach_single] using h1)
+    exact hm (by simpa [oneEach_single, FunLike.evalLinearMap_apply] using h1)
   rw [fourthOrder_coeff]
   intro h
   have h1 := smul_left_injective ℂ hA' h

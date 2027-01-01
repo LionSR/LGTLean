@@ -95,7 +95,7 @@ theorem isMultiplication_extendL2 {D : Module.End ℂ M} {ω : κ → ℝ} {C : 
       rw [hD, map_smul, Finsupp.smul_apply, smul_eq_mul, b.repr_self, Finsupp.single_apply]
       by_cases hkj : k = j
       · rw [hkj]
-      · rw [ite_eq_right hkj, mul_zero, mul_zero]
+      · rw [ite_eq_right (Ne.symm hkj), mul_zero, mul_zero]
     | zero => simp
     | add y z _ _ hy hz => simp only [map_add, Finsupp.add_apply, hy, hz, mul_add]
     | smul a y _ hy => simp only [map_smul, Finsupp.smul_apply, smul_eq_mul, hy]; ring

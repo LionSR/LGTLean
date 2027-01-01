@@ -146,8 +146,8 @@ theorem continuous_violation (H : Matrix (Config L) (Config L) ℂ) (ψ : Config
     exact h.comp continuous_neg
   unfold violation
   refine continuous_const.sub (continuous_const.mul (continuous_finsetSum _ fun b _ ↦
-    continuous_const.mul (Continuous.pow (Continuous.norm ?_) 2)))
-  exact (continuous_apply b).comp (h1.matrix_mulVec continuous_const)
+    continuous_const.mul ?_))
+  exact ((continuous_apply b).comp (h1.matrix_mulVec (continuous_const (y := ψ)))).norm.pow 2
 
 variable {J h α₁ α₂ α₃ α₄ lam : ℝ}
 

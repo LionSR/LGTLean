@@ -142,7 +142,7 @@ theorem flipHam_eq (hρ : ρ ≠ 0) (φ : (α → ℤˣ) → ℂ) :
   funext x
   have h1 : (coupled (flipInteraction S (J / ρ)) fun _ ↦ (ρ : ℂ)).hamiltonian *ᵥ φ =
       ∑ i, (ρ : ℂ) • (-((J / ρ : ℝ) : ℂ)) • (flipMat (S i) *ᵥ φ) := by
-    rw [Interaction.hamiltonian, Matrix.sum_mulVec]
+    rw [LocalInteraction.hamiltonian, Matrix.sum_mulVec]
     refine Finset.sum_congr rfl fun i _ ↦ ?_
     rw [coupled_term, Matrix.smul_mulVec]
     congr 1
@@ -166,7 +166,7 @@ private theorem isHermitian (S : ι → Finset α) (h J ρ : ℝ) :
   refine Matrix.IsHermitian.add ?_ ?_
   · refine Matrix.isHermitian_diagonal_of_self_adjoint _ (funext fun x ↦ ?_)
     exact Complex.conj_ofReal _
-  · rw [Matrix.IsHermitian, Interaction.hamiltonian, Matrix.conjTranspose_sum]
+  · rw [Matrix.IsHermitian, LocalInteraction.hamiltonian, Matrix.conjTranspose_sum]
     refine Finset.sum_congr rfl fun i _ ↦ Matrix.ext fun x y ↦ ?_
     have h1 : y = x * signOn (S i) ↔ x = y * signOn (S i) := by
       constructor <;> rintro rfl <;> rw [mul_assoc, Matrix.signOn_mul_self, mul_one]

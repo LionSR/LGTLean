@@ -261,7 +261,7 @@ theorem one : RaisesBy b f 0 (1 : Module.End ℂ M) := fun k j hj ↦ by
   rw [one_apply_eq_self, b.repr_self, Finsupp.single_apply] at hj
   by_cases h : k = j
   · rw [h, add_zero]
-  · simp [h] at hj
+  · simp [Ne.symm h] at hj
 
 theorem zero : RaisesBy b f n (0 : Module.End ℂ M) := fun k j hj ↦ by simp at hj
 
@@ -369,15 +369,15 @@ variable {p : κ → η} {upd : κ → η → κ} {ρ : Module.End ℂ N → Mod
 theorem repr_apply [DecidableEq κ] (h : IsFactorAction b c p upd ρ) (A : Module.End ℂ N)
     (k j : κ) :
     b.repr (ρ A (b k)) j = if j = upd k (p j) then c.repr (A (c (p k))) (p j) else 0 := by
-  rw [h.apply_basis, Finsupp.sum, map_sum, Finsupp.finsetSum_apply]
-  simp only [map_smul, Finsupp.smul_apply, b.repr_self, Finsupp.single_apply, smul_eq_mul]
+  rw [h.apply_basis, Finsupp.sum, map_sum, _root_.sum_apply]
+  simp only [map_smul, _root_.smul_apply, b.repr_self, Finsupp.single_apply, smul_eq_mul]
   split_ifs with hj
   · rw [Finset.sum_eq_single (p j) (fun m _ hm ↦ ?_) fun hm ↦ ?_]
-    · rw [ite_eq_left hj.symm, mul_one]
-    · rw [ite_eq_right (fun e ↦ hm (by rw [← e, h.coord_upd])), mul_zero]
+    · rw [ite_eq_left hj, mul_one]
+    · rw [ite_eq_right (fun e ↦ hm (by rw [e, h.coord_upd])), mul_zero]
     · rw [Finsupp.notMem_support_iff.1 hm, zero_mul]
   · refine Finset.sum_eq_zero fun m _ ↦ ?_
-    rw [ite_eq_right (fun e ↦ hj (by rw [← e, h.coord_upd])), mul_zero]
+    rw [ite_eq_right (fun e ↦ hj (by rw [e, h.coord_upd])), mul_zero]
 
 /-- **Adjoints on the factor are adjoints on the product.** -/
 theorem isAdjoint (h : IsFactorAction b c p upd ρ) {A B : Module.End ℂ N}

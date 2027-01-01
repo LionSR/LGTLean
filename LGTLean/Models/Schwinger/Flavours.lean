@@ -122,7 +122,7 @@ theorem transports_cdag (a : Φ) :
   split_ifs at h with ha
   · simp at h
   · rw [Finsupp.single_apply] at h
-    rw [← (ite_ne_right_iff.mp h).1, flavourCharge, flavourCharge, Finset.card_insert_of_notMem ha]
+    rw [(ite_ne_right_iff.mp h).1, flavourCharge, flavourCharge, Finset.card_insert_of_notMem ha]
     push_cast
     ring
 
@@ -133,7 +133,7 @@ theorem transports_c (a : Φ) :
   split_ifs at h with ha
   · rw [Finsupp.single_apply] at h
     have hc := Finset.card_erase_add_one ha
-    rw [← (ite_ne_right_iff.mp h).1, flavourCharge, flavourCharge]
+    rw [(ite_ne_right_iff.mp h).1, flavourCharge, flavourCharge]
     omega
   · simp at h
 

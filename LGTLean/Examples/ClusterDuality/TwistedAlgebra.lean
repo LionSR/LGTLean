@@ -129,7 +129,9 @@ lemma coeff_add (x y : Twisted κ) (p : P) : coeff (x + y) p = coeff x p + coeff
 lemma coeff_smul (c : ℂ) (x : Twisted κ) (p : P) : coeff (c • x) p = c * coeff x p := rfl
 
 lemma coeff_W [DecidableEq P] (q p : P) : coeff (W κ q) p = if q = p then 1 else 0 :=
-  single_apply
+  by
+    change (single q (1 : ℂ)) p = _
+    simp [single_apply, eq_comm]
 
 lemma sgn_ne_zero (a : ZMod 2) : sgn ℂ a ≠ 0 := by
   rcases sgn_eq_or (𝕜 := ℂ) a with h | h <;> simp [h]

@@ -65,7 +65,7 @@ theorem trace_slotOp_conj (x y : Fin N → ℂ) (i j : Fin N) (U : Matrix (Fin N
 
 theorem commute_slotOp (y : Fin N → ℂ) (j : Fin N) (σ : Equiv.Perm (Fin m)) :
     Commute (permOp (copyPerm (Fin N) (m + 1)) (firstCopies m σ)) (slotOp m y j) := by
-  refine commute_permOp_of_apply_eq _ _ fun w v ↦ ?_
+  refine (commute_permOp_iff _ _).mpr fun w v ↦ ?_
   have hc : ∀ (z : Fin (m + 1) → Fin N) (c : Fin m),
       copyPerm (Fin N) (m + 1) (firstCopies m σ) z c.castSucc = z (σ⁻¹ c).castSucc := fun z c ↦ by
     rw [copyPerm_apply, ← map_inv, firstCopies_castSucc]

@@ -134,7 +134,7 @@ theorem gaugeHamiltonian_sectorPart (γ : Dual G × Dual G) (a b : ℂ)
   simp only [map_smul, map_sum, gaugeHamiltonianLinear_apply]
   funext g
   simp only [sectorPart, Pi.smul_apply, Finset.sum_apply, smul_eq_mul]
-  congr 1
+  refine congrArg (((Fintype.card G : ℂ) ^ 2)⁻¹ * ·) ?_
   refine sum_congr rfl fun x _ ↦ sum_congr rfl fun y _ ↦ ?_
   rw [gaugeHamiltonian_translate a b f (flux_windingLoop 0 0 x y)]
 

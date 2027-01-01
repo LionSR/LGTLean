@@ -366,8 +366,9 @@ theorem tracedState_eq_left {P : Matrix C C ℂ} {U : Matrix (A × B) (A × B) �
 private theorem traceNorm_mul_le_of_isometry {m : Type*} [Fintype m] [DecidableEq m]
     {U : Matrix m m ℂ} (hU : Uᴴ * U = 1) (M : Matrix m m ℂ) :
     traceNorm (U * M) ≤ traceNorm M := by
-  have h := traceNorm_mul_conjTranspose_le M U 1 (Entropy.norm_le_one_of_conjTranspose_mul_self hU)
-    (Entropy.norm_le_one_of_conjTranspose_mul_self (by simp))
+  have h := traceNorm_mul_conjTranspose_le M U (1 : Matrix m m ℂ)
+    (l2_opNorm_le_one_of_conjTranspose_mul_self_eq_one hU)
+    (IsStarProjection.norm_le (IsStarProjection.one _))
   rwa [conjTranspose_one, Matrix.mul_one] at h
 
 /-- **A charge that cannot be seen on `A B` and `B C` makes the unitary on `C` independent of

@@ -298,8 +298,6 @@ theorem protection_eq_intDiagonal (L : ℕ) [NeZero L] :
     protection L = intDiagonal fun b ↦ -totalCharge b := by
   rw [protection_eq, diagonalReal, intDiagonal]
   congr 1
-  funext b
-  simp
 
 /-- The protection is a sum of terms of single spins, `-Σ_j ((σᶻ_j + 1) / 2 + 2 sᶻ_{j,j+1})`. -/
 theorem isLocallyGenerated_protection : IsLocallyGenerated (spinNet L) (protection L) := by

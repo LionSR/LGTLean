@@ -119,7 +119,7 @@ theorem configBasis_repr_gaugeSum (g₀ : E → ℤˣ) (p : (V → Unit) × (E �
   · simp [h]
   · have h' : ((fun _ ↦ (), GroupElement.gaugeAct (Λ := Λ) k g₀) : (V → Unit) × (E → ℤˣ)) ≠ p :=
       fun h'' ↦ h (congrArg Prod.snd h'')
-    simp [h, h']
+    simp [h, Ne.symm h']
 
 theorem gaugeSum_tensorBasis_ne_zero (g : E → ℤˣ) :
     gaugeSum Λ (tensorBasis ℂ (fun _ : V ↦ ()) g) ≠ 0 := by

@@ -35,6 +35,8 @@ namespace LGT.MatterCells
 
 open GroupElement HistoryCells CellChessboard
 
+set_option maxRecDepth 4096
+
 variable {G : Type*} [Group G] [Fintype G] [DecidableEq G] {ℓ r : ℕ} [NeZero ℓ] [NeZero r]
 
 theorem circleWeight_eq_law (x y b n : ℝ) (g : Hist G ℓ r) :
@@ -85,7 +87,7 @@ private theorem initial_factor_le {t q : ℝ} {L : ℕ} (ht : 1 ≤ t) (hq : t ^
   have h4 : 3 * L ^ 2 ≤ L ^ 3 := (Nat.mul_le_mul_right _ (by norm_num)).trans h3
   calc _ = 2 ^ (3 * L ^ 2) * t ^ (3120 * L ^ 2) := by
         rw [← hq, ← pow_mul, ← pow_add, mul_pow, ← pow_mul, mul_comm]
-        congr 2
+        refine congrArg (fun k : ℕ ↦ (2 : ℝ) ^ (3 * L ^ 2) * t ^ k) ?_
         ring
     _ ≤ 2 ^ L ^ 3 * t ^ L ^ 3 := by gcongr; exact one_le_two
     _ = _ := (mul_pow _ _ _).symm
@@ -165,7 +167,7 @@ theorem total_true_le_pow {t α β γ η M : ℝ} (ht : 1 ≤ t) (hq : t ^ 1024 
   have hn1 : 1 ≤ n := Real.one_le_exp (by positivity)
   have hb2 : b ^ 2 = Real.exp (β / r) := by
     rw [hb, ← Real.exp_natCast_mul]
-    congr 1
+    refine congrArg Real.exp ?_
     push_cast
     field_simp
   -- the small errors
@@ -177,7 +179,8 @@ theorem total_true_le_pow {t α β γ η M : ℝ} (ht : 1 ≤ t) (hq : t ^ 1024 
     rw [h1]
     have h2 : s ^ 96 * s / q ≤ 1 := (div_le_one hq0).2 hs97
     have h3 : 0 ≤ s ^ 96 * s / q := by positivity
-    nlinarith
+    exact (mul_le_of_le_one_right (by positivity) h2).trans
+      (mul_le_mul_of_nonneg_left hc (by norm_num))
   set A := 1 + x * (q + 5 * s ^ 96) with hA
   set B := 1 + y * (q + 5 * s ^ 96) with hB
   have hA' : A ≤ (1 + q * x) * (1 + ξ) := by
@@ -226,7 +229,7 @@ theorem total_true_le_pow {t α β γ η M : ℝ} (ht : 1 ≤ t) (hq : t ^ 1024 
   have hw1 : 1 ≤ w := Real.one_le_exp (by positivity)
   have hw4 : w ^ 4 = Real.exp (4 * lq / r) := by
     rw [hw, ← Real.exp_natCast_mul]
-    congr 1
+    refine congrArg Real.exp ?_
     push_cast
     ring
   have hwb : w ^ 4 ≤ b ^ 2 := by

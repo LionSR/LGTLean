@@ -470,7 +470,7 @@ private theorem clear_of_scales {L r₀ D m K : ℕ} (h1 : 2 * r₀ ≤ D) (h2 :
 /-- The hypotheses are satisfied by the ground states of gapped spin systems: the round of the
 bootstrap in TNLean gives `LGT.AreaLawInterface.RoughScanBound`, with constants that depend on `q`,
 `R`, `J`, `Δ` and `e₀`. -/
-theorem exists_roughScanBound {q : ℕ} (hq : 1 ≤ q) (R : ℕ) {J Δ e₀ : ℝ} (hJ : 0 ≤ J) (hΔ : 0 < Δ)
+theorem exists_roughScanBound {q : ℕ} (hq : 1 ≤ q) (R : ℕ) {J Δ e₀ : ℝ} (_hJ : 0 ≤ J) (hΔ : 0 < Δ)
     (he₀ : (Exponents.boxError : ℝ) < e₀) (he₀1 : e₀ < 1) :
     ∃ (a : ℝ) (N : ℝ → ℕ), 0 ≤ a ∧ ∀ (Λ : Finset (ℤ × ℤ)) (H : PlaneInteraction Λ q R),
       (∀ Y, (H.term Y).IsHermitian) → (∀ Y, ‖H.term Y‖ ≤ J) → ∀ (E₀ : ℝ)
@@ -480,7 +480,6 @@ theorem exists_roughScanBound {q : ℕ} (hq : 1 ≤ q) (R : ℕ) {J Δ e₀ : �
           (1 - BootstrapParameters.ell e₀) a N := by
   classical
   have : NeZero q := ⟨by omega⟩
-  obtain ⟨ct, Cent, eent, Cen, een, hct, htr⟩ := exists_finiteFamilyTransportBound
   have he₀0 : 0 < e₀ := boxError_pos.trans he₀
   set F := BootstrapParameters.scannerExponents e₀ he₀0 he₀1
   set μ := collarMultiplicity R
@@ -490,8 +489,8 @@ theorem exists_roughScanBound {q : ℕ} (hq : 1 ≤ q) (R : ℕ) {J Δ e₀ : �
   have hlq : 0 ≤ Real.log q := Real.log_natCast_nonneg q
   have hl2 := Real.log_nonneg one_le_two
   refine ⟨(30 + 12 * Real.log q) * (5 + Real.log 2 / 4), fun c ↦
-    max (F.roundedAdmissibilityThreshold Ctr) (sourceBootstrapEntropyThreshold q R he₀0 he₀1 Ctr ct
-      Cent eent Cen een (Δ / positiveNormalization 1 (Δ / 2) J) (3 * μ) 9 c μ), by positivity, ?_⟩
+    max (F.roundedAdmissibilityThreshold Ctr) (sourceBootstrapEntropyThreshold q R he₀0 he₀1 Ctr
+      (Δ / positiveNormalization 1 (Δ / 2) J) (3 * μ) 9 c μ), by positivity, ?_⟩
   intro Λ H hH hHJ E₀ Ω hΩ hgap hspan A c hc η hη hηe n hn T hin
   let : LinearOrder (AdmissibleSupport Λ R) :=
     LinearOrder.lift' (Fintype.equivFin _) (Fintype.equivFin _).injective
@@ -500,8 +499,8 @@ theorem exists_roughScanBound {q : ℕ} (hq : 1 ≤ q) (R : ℕ) {J Δ e₀ : �
   have hT := nonempty_of_target hin.nonempty
   have hanchor : ∀ i : AdmissibleSupport Λ R, i.property.1.choose ∈ i.val :=
     fun i ↦ i.property.1.choose_spec
-  have key := sourceBootstrap_entropy_improvement_explicit hq R hJ hΔ (C_T := 9) (by norm_num)
-    (C₁ := 3 * μ) (by positivity) μ le_rfl he₀ he₀1 hct htr hCtr c hc η hη hηe Λ T hT H hH hHJ
+  have key := sourceBootstrap_entropy_improvement_explicit hq R (J := J) hΔ (C_T := 9) (by norm_num)
+    (C₁ := 3 * μ) (by positivity) μ le_rfl he₀ he₀1 hCtr c hc η hη hηe Λ T hT H hH hHJ
     (scanner hT A R n F Ctr (3 * μ)) E₀ Ω hΩ hgap hspan rfl hanchor ((le_max_right _ _).trans hn)
     rfl rfl rfl rfl rfl (by exact_mod_cast hin.card_le) rfl hin.layer_card_le
     (fun x ↦ card_anchor_fiber_le _ hanchor x)
@@ -522,7 +521,7 @@ theorem exists_roughScanBound {q : ℕ} (hq : 1 ≤ q) (R : ℕ) {J Δ e₀ : �
 /-- The hypotheses are satisfied by the ground states of gapped spin systems: the final information
 bound of TNLean gives `LGT.AreaLawInterface.SharpScanBound`, with constants that depend on `q`, `R`,
 `J` and `Δ`. -/
-theorem exists_sharpScanBound {q : ℕ} (hq : 1 ≤ q) (R : ℕ) {J Δ : ℝ} (hJ : 0 ≤ J) (hΔ : 0 < Δ) :
+theorem exists_sharpScanBound {q : ℕ} (hq : 1 ≤ q) (R : ℕ) {J Δ : ℝ} (_hJ : 0 ≤ J) (hΔ : 0 < Δ) :
     ∃ (K : ℝ → ℝ) (N : ℝ → ℕ), ∀ (Λ : Finset (ℤ × ℤ)) (H : PlaneInteraction Λ q R),
       (∀ Y, (H.term Y).IsHermitian) → (∀ Y, ‖H.term Y‖ ≤ J) → ∀ (E₀ : ℝ)
       (Ω : EuclideanSpace ℂ (↥Λ → Fin q)), ‖Ω‖ = 1 → IsGapped H.hamiltonian E₀ Δ →
@@ -530,18 +529,17 @@ theorem exists_sharpScanBound {q : ℕ} (hq : 1 ≤ q) (R : ℕ) {J Δ : ℝ} (h
         SharpScanBound (X := fun _ ↦ Fin q) Ω A K N := by
   classical
   have : NeZero q := ⟨by omega⟩
-  obtain ⟨ct, Cent, eent, Cen, een, hct, htr⟩ := exists_finiteFamilyTransportBound
   set μ := collarMultiplicity R
   have hμ : 0 < μ := by simp only [μ, collarMultiplicity]; positivity
   set Ctr := ManyBody.latticeTruncationRadiusConstant R J Δ (9 + 1) with hCtr
   have hCtr0 : 0 < Ctr := ManyBody.latticeTruncationRadiusConstant_pos R hΔ (by norm_num)
   refine ⟨fun c ↦ sourceFinalInformationConstant q (Δ / positiveNormalization 1 (Δ / 2) J) 9 c / 2,
-    fun c ↦ max (finalScannerAdmissibilityThreshold Ctr) (sourceRoundedInformationThreshold q R
-      (Δ / positiveNormalization 1 (Δ / 2) J) 9 (3 * μ) μ 1 c Ctr ct Cent eent Cen een), ?_⟩
+    fun c ↦ max (finalScannerAdmissibilityThreshold Ctr) (sourceFinalInformationThreshold q R
+      (Δ / positiveNormalization 1 (Δ / 2) J) 9 (3 * μ) μ c Ctr), ?_⟩
   intro Λ H hH hHJ E₀ Ω hΩ hgap hspan A c hc n hn T hin
   let : LinearOrder (AdmissibleSupport Λ R) :=
     LinearOrder.lift' (Fintype.equivFin _) (Fintype.equivFin _).injective
-  obtain ⟨h1, -, h2, h3, h4⟩ :=
+  obtain ⟨h1, hD, h2, h3, h4⟩ :=
     finalScanner_admissibility_of_threshold_le hCtr0.le ((le_max_left _ _).trans hn)
   have hT := nonempty_of_target hin.nonempty
   have hanchor : ∀ i : AdmissibleSupport Λ R, i.property.1.choose ∈ i.val :=
@@ -549,9 +547,8 @@ theorem exists_sharpScanBound {q : ℕ} (hq : 1 ≤ q) (R : ℕ) {J Δ : ℝ} (h
   have hell : (Exponents.scannerEll : ℝ) = Exponents.amplificationEpsilon := by
     norm_num [Exponents.scannerEll, Exponents.amplificationEpsilon]
   have hw : ⌊(n : ℝ) ^ (1 - (Exponents.scannerEll : ℝ))⌋₊ = width n := by rw [hell, width]
-  have key := (sourceTarget_finalScale_mutualInformation_of_rounded_scales_explicit hq R hJ hΔ
-    (C_T := 9) (by norm_num) (C₁ := 3 * μ) (by positivity) μ le_rfl 1
-    (by norm_num [Exponents.scannerNu]) hct htr hCtr c hc Λ T hT H hH hHJ
+  have key := (sourceTarget_finalScale_mutualInformation_explicit hq R (J := J) hΔ
+    (C_T := 9) (by norm_num) (C₁ := 3 * μ) (by positivity) μ le_rfl hCtr c hc Λ T hT H hH hHJ
     (finalTemplateScanner hT A R n Ctr (3 * μ)) E₀ Ω hΩ hgap hspan rfl hanchor
     ((le_max_right _ _).trans hn) rfl rfl rfl rfl rfl (by exact_mod_cast hin.card_le) rfl
     (fun r hr hrL ↦ hin.layer_card_le r hr (hrL.trans hw.le))
@@ -560,11 +557,13 @@ theorem exists_sharpScanBound {q : ℕ} (hq : 1 ≤ q) (R : ℕ) {J Δ : ℝ} (h
       have h5 := hin.clear t ht z hz
       rw [← hw] at h5
       have h6 := clear_of_scales h1 h2 h3 h4
+      change ((2 * ⌊(n : ℝ) ^ (1 - (Exponents.scannerEll : ℝ))⌋₊ +
+        10 * roundedLogRadius Ctr n : ℕ) : ℤ) < (supDist t z : ℤ)
       exact_mod_cast h6.trans_lt h5)
     hin.entropy_target_le (fun j hj ↦ by
       have h5 := hin.entropy_shell_le j (hj.trans hw.le)
       rw [← positiveDepthPrefix_ambientDepth hT, ← hw] at h5
-      exact h5)).2
+      exact h5) h1 hD h2).2
   rw [finalTemplateScanner_truncationSet] at key
   change 2 * regionMutualInformation Ω (target A T)
     (target A (ambientDilation T ⌊(n : ℝ) ^ (1 - (Exponents.scannerEll : ℝ))⌋₊))ᶜ ≤

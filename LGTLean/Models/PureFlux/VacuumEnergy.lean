@@ -202,7 +202,6 @@ theorem abs_lowestEnergy_hilbertHamiltonian_sub_le [DecidableEq F] {Δ ε J : �
   have hrepr : ∀ p (l : E → F), (fluxBasis F E).repr (loopTerm u Λ plaq β p (fluxBasis F E 0)) l =
       (if l = w p then β p else 0) + if l = -w p then star (β p) else 0 := fun p l ↦ by
     rw [loopTerm_vacuum]
-    simp only [eq_comm (a := l)]
     rw [← Finsupp.single_apply, ← Finsupp.single_apply]
     rfl
   have hzero : ∀ p, (fluxBasis F E).repr (loopTerm u Λ plaq β p (fluxBasis F E 0)) 0 = 0 :=

@@ -89,8 +89,8 @@ theorem sign_sum {ι : Type*} (S : Finset ι) (f : ι → ZMod 2) :
   classical
   have h : ∀ a b : ZMod 2, sign (a + b) = sign a * sign b := by
     intro a b
-    rcases Hypercube.zmod_two_eq_zero_or_one a with rfl | rfl <;> rcases
-      Hypercube.zmod_two_eq_zero_or_one b with rfl | rfl <;>
+    rcases ZMod.eq_zero_or_one a with rfl | rfl <;> rcases
+      ZMod.eq_zero_or_one b with rfl | rfl <;>
       simp [sign, show (1 : ZMod 2) + 1 = 0 from rfl]
   induction S using Finset.induction_on with
   | empty => simp [sign]

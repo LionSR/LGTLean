@@ -131,9 +131,9 @@ omit [Fintype E] [∀ e, DecidableEq (X e)] in
 theorem IsOddOrder.ite_add_ite (hr : IsOddOrder p r) {e e' : E} (hne : e ≠ e') (a : X e)
     (a' : X e') : (if r e' e then p e a * p e' a' else 0) +
       (if r e e' then p e a * p e' a' else 0) = p e a * p e' a' := by
-  rcases Hypercube.zmod_two_eq_zero_or_one (p e a) with h | h
+  rcases ZMod.eq_zero_or_one (p e a) with h | h
   · simp [h]
-  rcases Hypercube.zmod_two_eq_zero_or_one (p e' a') with h' | h'
+  rcases ZMod.eq_zero_or_one (p e' a') with h' | h'
   · simp [h']
   have := hr e e' a a' hne h h'
   by_cases h1 : r e' e <;> simp [h1, this]
@@ -189,16 +189,16 @@ theorem excitedProj_basis (e : E) (y : Config X) :
 omit [Fintype E] in
 theorem repr_excitedProj (e : E) (m : M) (z : Config X) :
     b.repr (excitedProj b o e m) z = if z e = o e then 0 else b.repr m z := by
-  have h : (Finsupp.lapply z ∘ₗ b.repr.toLinearMap) ∘ₗ excitedProj b o e =
-      (if z e = o e then 0 else 1 : ℂ) • Finsupp.lapply z ∘ₗ b.repr.toLinearMap := by
+  have h : (FunLike.evalLinearMap ℂ (Config X →₀ ℂ) z ∘ₗ b.repr.toLinearMap) ∘ₗ excitedProj b o e =
+      (if z e = o e then 0 else 1 : ℂ) • FunLike.evalLinearMap ℂ (Config X →₀ ℂ) z ∘ₗ b.repr.toLinearMap := by
     refine b.ext fun y ↦ ?_
     simp only [LinearMap.comp_apply, LinearMap.smul_apply, excitedProj_basis]
     by_cases hzy : y = z
     · subst hzy
       split_ifs <;> simp
-    · split_ifs <;> simp [hzy]
+    · split_ifs <;> simp [Ne.symm hzy, FunLike.evalLinearMap_apply]
   have h' := LinearMap.congr_fun h m
-  simp only [LinearMap.comp_apply, LinearMap.smul_apply, smul_eq_mul] at h'
+  simp only [LinearMap.comp_apply, LinearMap.smul_apply, FunLike.evalLinearMap_apply, smul_eq_mul] at h'
   refine h'.trans ?_
   split_ifs <;> simp
 
@@ -310,11 +310,11 @@ theorem IsSiteOperator.mul_createEnd (hp : ∀ e, p e (o e) = 0) (hr : IsOddOrde
   -- The string of `x`.
   have h2 : q * parity p x = q * (∑ l, if r l e then p l (x l) else 0) +
       q * ∑ l, if r e l then p l (x l) else 0 := by
-    rcases Hypercube.zmod_two_eq_zero_or_one q with h | h
+    rcases ZMod.eq_zero_or_one q with h | h
     · simp [h]
     subst h
     have hodd : ∃ a'', p e a'' = 1 := by
-      rcases Hypercube.zmod_two_eq_zero_or_one (p e (y e)) with h0 | h0
+      rcases ZMod.eq_zero_or_one (p e (y e)) with h0 | h0
       · exact ⟨a, by rw [ha', h0, zero_add]⟩
       · exact ⟨_, h0⟩
     obtain ⟨a'', h''⟩ := hodd
@@ -532,7 +532,7 @@ theorem siteCoord_createEnd {o' : Config fun e ↦ s e} (ho : incl s o' = o)
     · simp
   · have h0 : ∀ y : Config X, (¬ ∃ y', incl s y' = y) → siteCoord b s (b y) = 0 := fun y hy ↦ by
       funext z
-      rw [siteCoord_apply, b.repr_self, Finsupp.single_apply, ite_eq_right fun h ↦ hy ⟨z, h.symm⟩]
+      rw [siteCoord_apply, b.repr_self, Finsupp.single_apply, ite_eq_right fun h ↦ hy ⟨z, h⟩]
       rfl
     rw [h0 y hy, map_zero]
     split_ifs with h

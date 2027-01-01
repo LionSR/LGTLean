@@ -60,7 +60,6 @@ theorem norm_kicked_pow_sub_one_eq [Nontrivial A] (hX : IsSelfAdjoint X) (hX2 : 
       rw [map_mul, Complex.conj_ofReal, Complex.conj_I, mul_neg]
     rw [hUe, star_sub, star_smul, star_smul, star_one, hX.star_eq, h1, neg_smul, sub_neg_eq_add]
     congr 2
-    exact Complex.conj_ofReal _
   have hsum : U + star U = (2 * Real.cos (s / 2)) • (1 : A) := by
     rw [hUs, hUe, ← Complex.coe_smul]
     push_cast

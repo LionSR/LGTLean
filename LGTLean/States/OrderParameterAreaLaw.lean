@@ -3,6 +3,7 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
+import QICLean.Analysis.Norm.MatrixToEuclidean
 import LGTLean.Net.LocalIntertwiner
 import LGTLean.Net.LocalOperatorEntropy
 import TNLean.PEPS.AreaLaw.AreaLawExplicitConstant
@@ -265,6 +266,8 @@ def vacuumConst (q R l : ℕ) (J Δ ε : ℝ) : ℝ :=
   b * T * (TNLean.PEPS.AreaLaw.uniformAreaLawConstantClosed q (max R (2 * l))
     (J + penaltyBound Δ ε) (Δ / 2) + 4 * Real.log q) + (2 * T + (b * T) ^ 2)
 
+set_option maxRecDepth 4096
+
 /-- **Near every vacuum there is a vector of `W` with an area law.** The hypotheses on the numbers
 are: the filter is within `κ` of one up to `δ` and within `κ'` of one up to `max δ (2 θ Δ)`, and the
 filtered observable is within `θ ε / 4` of its expectation onto the ball of radius `l`. -/
@@ -334,7 +337,7 @@ theorem exists_vector_near_vacuum (hq : 1 ≤ q) {J Δ ε : ℝ} (hJ : 0 ≤ J) 
     have h2 : ‖((m j : ℝ) : ℂ)‖ ≤ 1 := by
       rw [← h1]
       refine (norm_inner_le_norm _ _).trans ?_
-      have h3 := Entropy.norm_toEuclideanLin_le A (v j)
+      have h3 := Matrix.norm_toEuclideanLin_apply_le A (v j)
       rw [hv1, mul_one] at h3
       rw [hv1, one_mul]
       exact h3.trans hA1
@@ -569,13 +572,13 @@ theorem exists_regionEntropy_le_of_orderParameter {q : ℕ} (hq : 1 ≤ q) (R �
     have h2 : κ' ^ 2 ≤ 1 / (64 * (k + 1)) := by
       rw [hκ', div_pow, one_pow]
       refine one_div_le_one_div_of_le (by positivity) ?_
-      nlinarith
+      nlinarith only [hk1, sq_nonneg ((k : ℝ) + 1 - 1)]
     have h3 : 8 * θ ≤ 1 / (64 * (k + 1)) := by
       calc 8 * θ ≤ 8 * (1 / (512 * (k + 1))) := by gcongr
         _ = _ := by field_simp; norm_num
     have h4 : (1 : ℝ) / (16 * (k + 1)) = 4 * (1 / (64 * (k + 1))) := by field_simp; norm_num
     rw [h4]
-    nlinarith [sq_nonneg (κ' - √(8 * θ))]
+    nlinarith only [h1, h2, h3, sq_nonneg (κ' - √(8 * θ))]
   have hσk : Fintype.card (Fin k) * (κ' + √(8 * θ)) ^ 2 ≤ 1 / 4 := by
     rw [Fintype.card_fin]
     calc (k : ℝ) * (κ' + √(8 * θ)) ^ 2 ≤ (k + 1) * (1 / (16 * (k + 1))) := by gcongr; linarith
@@ -606,7 +609,7 @@ theorem exists_regionEntropy_le_of_orderParameter {q : ℕ} (hq : 1 ≤ q) (R �
     fun j ↦ by
       rw [LocalOperatorEntropy.trace_cutMatrix, Complex.ofReal_re, norm_smul, Complex.norm_real]
       norm_num
-      nlinarith [hun j, norm_nonneg (u j)]
+      nlinarith only [hun j, norm_nonneg (u j)]
   have h2 : (∑ j, (z j / 2) • cutMatrix (X := fun _ : ↥Λ ↦ Fin q) D
       (WithLp.ofLp (((1 / 2 : ℝ) : ℂ) • u j))) =
       cutMatrix D (WithLp.ofLp (((1 / 4 : ℝ) : ℂ) • ∑ j, z j • u j)) := by

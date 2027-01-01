@@ -6,6 +6,7 @@ Authors: LGTLean contributors
 import LGTLean.Examples.CompactGroupSignFermionPEPS
 import LGTLean.Examples.SpecialUnitaryLightFermions
 import LGTLean.Models.YangMills.ParitySectorGauss
+import Mathlib.Data.Fintype.WithTopBot
 
 /-!
 # Fermionic projected entangled pair states for `SU(N)` with fermions of any mass

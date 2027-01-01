@@ -265,6 +265,8 @@ def gaugeGroundEnergy (μ : Measure (L → Matrix n n ℂ)) (W : (L → Matrix n
 
 variable {μ : Measure (L → Matrix n n ℂ)} [μ.IsAddHaarMeasure]
 
+set_option maxHeartbeats 550000 in
+-- The comparison integrates the ambient energy over all vertex gauge transformations.
 theorem formOf_gaugeAverage_le {W : (L → Matrix n n ℂ) → ℝ} (hW : ∀ Y, 0 ≤ W Y)
     (hWc : Continuous W)
     (hinv : ∀ (k : V → specialUnitaryGroup n ℂ) Y, W (gaugeLinks Γ k Y) = W Y)
@@ -374,6 +376,8 @@ theorem integral_groupMean_coeLinks [ν.IsHaarMeasure] {g : (L → Matrix n n �
     exact h1.symm
   simp [h]
 
+set_option maxHeartbeats 500000 in
+-- The derivative under the group average also enters the kinetic energy.
 theorem ksForm_gaugeAverage_le [Nonempty n] [ν.IsHaarMeasure] {S : (L → Matrix n n ℂ) → ℝ}
     (hS : ∀ Y, 0 ≤ S Y) (hSc : Continuous S)
     (hinv : ∀ (k : V → specialUnitaryGroup n ℂ) Y, S (gaugeLinks Γ k Y) = S Y)

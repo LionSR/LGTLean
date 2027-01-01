@@ -56,7 +56,7 @@ def potentialInteraction (f : ι → Config X → ℝ)
 theorem hamiltonian_potentialInteraction [Fintype ι] (f : ι → Config X → ℝ)
     (hf : ∀ j l l', (∀ v ∈ S j, l v = l' v) → f j l = f j l') :
     (potentialInteraction f hf).hamiltonian = diagonal fun l ↦ ((∑ j, f j l : ℝ) : ℂ) := by
-  rw [Interaction.hamiltonian]
+  rw [LocalInteraction.hamiltonian]
   ext l l'
   rw [Matrix.sum_apply, diagonal_apply]
   by_cases h : l = l'

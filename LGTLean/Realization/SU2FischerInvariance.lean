@@ -99,7 +99,7 @@ theorem fischer_monomial_right (p : Poly) (α : Fin 2 →₀ ℕ) :
     fischer p (monomial α 1) = p.coeff α * fischerWeight α := by
   classical
   rw [fischer_apply, sum_support_eq _ _ (s := p.support ∪ {α}) Finset.subset_union_left,
-    Finset.sum_eq_single α (fun β _ hβ ↦ by simp [coeff_monomial, Ne.symm hβ]) (by simp)]
+    Finset.sum_eq_single α (fun β _ hβ ↦ by simp [coeff_monomial, hβ]) (by simp)]
   simp
 
 /-- **Multiplication by `x_i` is adjoint to `∂_i`** for the Fischer pairing. -/

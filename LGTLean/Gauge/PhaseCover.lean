@@ -100,7 +100,12 @@ theorem exists_phaseCover (hk : 0 < k)
     unfold D
     rw [Set.ofPred_and, Set.ofPred_and]
     refine IsOpen.inter (isOpen_lt ?_ continuous_const)
-      (IsOpen.inter (isOpen_lt ?_ continuous_const) (isOpen_lt continuous_const ?_)) <;> fun_prop
+      (IsOpen.inter (isOpen_lt ?_ continuous_const) (isOpen_lt continuous_const ?_)) <;>
+      refine continuous_finsetSum _ fun i _ ↦ ?_
+    · exact a.continuous.comp ((continuous_apply i).mul continuous_const)
+    · exact a.continuous.comp (((continuous_apply i).mul continuous_const).mul continuous_const)
+    · exact (g.continuous.comp (((continuous_apply i).mul continuous_const).mul
+        continuous_const)).sub (g.continuous.comp ((continuous_apply i).mul continuous_const))
   have hc : Set.univ ⊆ ⋃ t, D t := by
     intro x _
     let φ := (↑(∏ i, x i) : ℂ).arg

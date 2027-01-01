@@ -368,7 +368,7 @@ transform of its `B'_j`. Source: arXiv:1708.00362v2, `def:BNT` (line 424) and
 theorem withBasis_of_gaugeEquiv (h : IsBNTExpansion P A)
     (B' : (j : Fin P.basisCount) → MPTensor α (Fin (P.basisDim j)))
     (hB' : ∀ j, IsNormalTensor (B' j)) (hG : ∀ j, GaugeEquiv (P.basis j) (B' j)) :
-    IsBNTExpansion (P.withBasis B') A := by
+    IsBNTExpansion (P.replaceBasis B') A := by
   have hU : ∀ j, UnitGaugePhaseEquiv (P.basis j) (B' j) := fun j ↦ by
     obtain ⟨X, hX⟩ := hG j
     exact ⟨X, 1, by simp, fun i ↦ by rw [hX i, one_smul]⟩
@@ -388,7 +388,7 @@ reached by the trace-preserving Perron gauge of a normal tensor
 theorem exists_leftCanonical (h : IsBNTExpansion P A) :
     ∃ (B' : (j : Fin P.basisCount) → MPTensor α (Fin (P.basisDim j))),
       (∀ j, GaugeEquiv (P.basis j) (B' j)) ∧
-        IsLeftCanonicalBNTExpansion (P.withBasis B') A := by
+        IsLeftCanonicalBNTExpansion (P.replaceBasis B') A := by
   choose σ _ _ hLC hG hPrim hIrr using fun j ↦ (h.isBNT.basis_normal j).exists_tpGauge
   have hN : ∀ j, IsNormalTensor (Kraus.tpGauge (P.basis j) (σ j)) := fun j ↦
     have : NeZero (P.basisDim j) := ⟨(h.isBNT.basis_normal j).bondDim_ne_zero⟩
@@ -453,9 +453,9 @@ theorem IsBNTExpansion.exists_presentation_mpv_eq (h : IsBNTExpansion P A) :
     ∃ (B' : (j : Fin P.basisCount) → MPTensor α (Fin (P.basisDim j)))
       (ζ : (Σ j, Fin (P.copies j)) → ℂ) (hζ : ∀ p, ζ p ≠ 0),
       (∀ j, GaugeEquiv (P.basis j) (B' j)) ∧
-      IsLeftCanonicalBNTPresentation (mulWeights (P.withBasis B') ζ hζ) ∧
+      IsLeftCanonicalBNTPresentation (mulWeights (P.replaceBasis B') ζ hζ) ∧
       ∀ (N : ℕ) (σ : Fin N → α),
-        mpv (copySum P A) σ = mpv (mulWeights (P.withBasis B') ζ hζ).toTensor σ := by
+        mpv (copySum P A) σ = mpv (mulWeights (P.replaceBasis B') ζ hζ).toTensor σ := by
   obtain ⟨B', hG, hE⟩ := h.exists_leftCanonical
   obtain ⟨ζ, hζ, hP, hmpv⟩ := hE.exists_presentation_mpv_eq
   exact ⟨B', ζ, hζ, hG, hP, hmpv⟩

@@ -49,7 +49,7 @@ omit [Fintype 𝔼] [Fintype B] in
 theorem normalPart_add (p : 𝔼 → κ) (X : Finset 𝔼) (T T' : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ) :
     normalPart h I p X (T + T') = normalPart h I p X T + normalPart h I p X T' := by
   rw [normalPart, normalPart, normalPart, creatorPart_add, star_add,
-    ContinuousLinearMap.add_apply, inner_add_right, add_smul]
+    _root_.add_apply, inner_add_right, add_smul]
   abel
 
 omit [Fintype B] in
@@ -79,8 +79,8 @@ theorem eq_normalPart {p : 𝔼 → κ} (hp : ∀ b, h b p = 0) {X : Finset 𝔼
       ← inner_conj_symm, h3, map_zero]
   have h6 : (e : ℂ) = ⟪(ketL2 p : ConfigL2 𝔼 κ), T (ketL2 p)⟫_ℂ := by
     conv_rhs => rw [hT]
-    simp only [ContinuousLinearMap.add_apply, inner_add_right, h1, h3, h5,
-      add_zero, ContinuousLinearMap.smul_apply, inner_smul_right]
+    simp only [_root_.add_apply, inner_add_right, h1, h3, h5,
+      add_zero, _root_.smul_apply, inner_smul_right]
     change _ = (e : ℂ) * ⟪(ketL2 p : ConfigL2 𝔼 κ), ketL2 p⟫_ℂ
     rw [inner_ketL2, ketL2_apply]
     simp
@@ -240,6 +240,7 @@ theorem HasCreators.series_tail (hJ : 0 < J) (hh : ∀ b x, h b x = 0 ∨ J ≤ 
     (by positivity) hδ (by linarith) hrδ hz fun X ↦ by
       have h2 := (hasSum_nat_add_iff' 1).2 (hT X)
       rw [Finset.sum_range_one] at h2
+      simp only [Function.iterate_succ_apply, Function.iterate_zero_apply] at h2 ⊢
       exact h2
   rwa [show c - δ - δ = c - 2 * δ by ring] at h1
 

@@ -123,7 +123,7 @@ theorem of_add_smul_one {T : Module.End ℂ ((E → F) →₀ ℂ)} {c : ℝ}
       rw [Finset.sum_eq_single l]
       · simp
       · intro b _ hb
-        simp [Subtype.coe_injective.ne hb]
+        simp [Subtype.coe_injective.ne (Ne.symm hb)]
       · simp
     rw [h1, add_smul, add_left_inj]
   have hE : ((E₀ - c : ℝ) : ℂ) + c = E₀ := by push_cast; ring
@@ -265,7 +265,7 @@ theorem exists_isConfiningVacuum_of_weights [DecidableEq E] {K : E → Finset F}
   -- The matrix elements of `T` between the configurations.
   have hHT : ∀ x y, H x y = T (Finsupp.single (u y : E → F) 1) (u x) := by
     intro x y
-    rw [hT, hH, Matrix.add_apply, Interaction.hamiltonian, Matrix.sum_apply]
+    rw [hT, hH, Matrix.add_apply, LocalInteraction.hamiltonian, Matrix.sum_apply]
     simp only [LinearMap.add_apply, diagEnd_single, mul_one, LinearMap.sum_apply,
       hW, Finsupp.add_apply,
       Finsupp.finsetSum_apply, Finsupp.single_apply, Matrix.diagonal_apply]
@@ -273,7 +273,9 @@ theorem exists_isConfiningVacuum_of_weights [DecidableEq E] {K : E → Finset F}
     by_cases h : x = y
     · subst h
       simp [ProductVacuum.energy, hu]
-    · rw [ite_eq_right h, ite_eq_right fun h' ↦ h (u.injective (Subtype.ext h'.symm))]
+    · rw [ite_eq_right h, ite_eq_right fun h' ↦ h (u.injective (Subtype.ext h'))]
+    · refine Finset.sum_congr rfl fun p _ ↦ ?_
+      simp only [Φ, Matrix.of_apply, eq_comm]
   have hHherm : H.IsHermitian := by
     ext x y
     rw [Matrix.conjTranspose_apply, hHT, hHT, hherm (u y : E → F) (u x)]

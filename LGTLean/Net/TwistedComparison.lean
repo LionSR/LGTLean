@@ -274,7 +274,8 @@ theorem isReflectedLaw_twisted (hc : ClassHeat.IsReal c) (h : ∀ g, g ≠ 1 →
       (splits_squareSum hU hL i k hb) F hF
     refine ⟨(Fintype.card G : ℝ)⁻¹ ^ Fintype.card (Fin d → ZMod L) * r, by positivity, ?_⟩
     rw [integral_pi_uniform, Complex.real_smul, Complex.ofReal_mul, ← h2]
-    congr 1
+    refine congrArg (fun x : ℂ ↦ (((Fintype.card G : ℝ)⁻¹ ^
+      Fintype.card (Fin d → ZMod L) : ℝ) : ℂ) * x) ?_
     refine sum_congr rfl fun g _ ↦ ?_
     obtain ⟨t, h3, -⟩ := hr g
     rw [h3, Complex.ofReal_re]

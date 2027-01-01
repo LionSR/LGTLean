@@ -87,7 +87,7 @@ theorem boxMatrix_mul_of_commute_left (hev : ∀ k, casimir T (b k) = (ev k : �
     simp only [b.repr_self, Finsupp.single_apply, mul_ite, mul_one, mul_zero]
     by_cases hl : ev l ≤ r
     · rw [Finset.sum_eq_single (⟨l, hl⟩ : {k // ev k ≤ r})
-        (fun k _ hk ↦ ite_eq_right fun h1 ↦ hk (Subtype.ext h1.symm))
+        (fun k _ hk ↦ ite_eq_right fun h1 ↦ hk (Subtype.ext h1))
         (fun h1 ↦ absurd (Finset.mem_univ _) h1), ite_eq_left rfl]
       rfl
     · rw [repr_eq_zero_of_commute hev hN fun h1 ↦ hl (h1 ▸ k.property)]

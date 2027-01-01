@@ -3,6 +3,7 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
+import QICLean.Analysis.Norm.MatrixToEuclidean
 import LGTLean.Net.SpectralFlow.Bands
 import QICLean.Analysis.FunctionalCalculus.ModularExpectation
 
@@ -66,7 +67,7 @@ theorem exists_transport (p : ℕ) (s : ℝ) (hH : ∀ t, (H t).IsHermitian) (hB
 
 theorem norm_apply_unitary_le (hU : U ∈ unitary (Matrix n n ℂ)) (x : EuclideanSpace ℂ n) :
     ‖toEuclideanLin U x‖ ≤ ‖x‖ :=
-  (Entropy.norm_toEuclideanLin_le U x).trans (mul_le_of_le_one_left (norm_nonneg _)
+  (Matrix.norm_toEuclideanLin_apply_le U x).trans (mul_le_of_le_one_left (norm_nonneg _)
     (CStarRing.norm_le_one_of_mem_unitary hU))
 
 /-- A unitary within `ε` of a map from `W` to `W'` increases the distance by at most `ε ‖x‖`. -/
@@ -87,7 +88,7 @@ theorem projection_error_le {F : Matrix n n ℂ} {ε : ℝ}
     abel
   rw [h1]
   refine (norm_add_le _ _).trans (add_le_add (norm_apply_unitary_le hU _) ?_)
-  exact (Entropy.norm_toEuclideanLin_le _ _).trans (mul_le_mul hε (W.norm_starProjection_apply_le x)
+  exact (Matrix.norm_toEuclideanLin_apply_le _ _).trans (mul_le_mul hε (W.norm_starProjection_apply_le x)
     (norm_nonneg _) ((norm_nonneg _).trans hε))
 
 variable {J : Type*} [Nonempty J] {E : ℝ → ℝ}
@@ -133,7 +134,7 @@ theorem walk_error_le (hp : 1 ≤ p) (hs : 0 < s) (hH : ∀ t, (H t).IsHermitian
     have h4 := projection_error_le (hermitianUnitaryPath_mem_unitary
       (generator_selfAdjoint p s (hH t) hB) d) h3
       (norm_step_sub_intertwiner_le hp hs (hH t) hB d) (toEuclideanLin (walk p s H B d j) x)
-    rw [walk, toEuclideanLin_mul, LinearMap.comp_apply, Nat.cast_succ, add_mul _ 1 d, one_mul]
+    rw [walk, toEuclideanLin_mul_apply, Nat.cast_succ, add_mul _ 1 d, one_mul]
     refine h4.trans ((add_le_add (ih (by linarith)) (mul_le_mul_of_nonneg_left
       (norm_apply_unitary_le (walk_mem_unitary p s hH hB d j) x) ?_)).trans (le_of_eq (by ring)))
     have := moment_nonneg p s 2

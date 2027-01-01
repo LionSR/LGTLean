@@ -254,7 +254,7 @@ theorem supported_buffer_gaussian_integral_onsite (hq : 1 ≤ q) (hJ : 0 ≤ J)
     exact place_mem_supportedOperators _
   obtain ⟨hDs, hDn⟩ := swapped_doubled_boundary_bound_onsite h hJ hhJ A
   have hVn : ‖V‖ ≤ ‖W‖ :=
-    (Matrix.l2_opNorm_reindex_equiv (g.symm.trans p) _).trans_le
+    (Matrix.l2_opNorm_reindex (g.symm.trans p) (g.symm.trans p) _).trans_le
       (Matrix.l2_opNorm_one_kronecker_le W)
   -- the commuting terms
   set Q₀ : Finset ↥Λ := (A ∪ C)ᶜ ∪ crossingSites Λ R A with hQ₀

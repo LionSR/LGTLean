@@ -56,7 +56,7 @@ private theorem norm_add_apply_sq {κ' M : Type*} [AddCommGroup M] [Module ℂ M
   have h1 : ∀ l, b.repr ((A + B) (b k)) l =
       (if σ k = l then a k else 0) + if σ' k = l then a' k else 0 := fun l ↦ by
     rw [LinearMap.add_apply, h.left, h.right]
-    simp [Finsupp.single_apply]
+    simp [Finsupp.single_apply, eq_comm (a := l)]
   have h2 : (b.repr ((A + B) (b k))).support ⊆ {σ k, σ' k} := fun l hl ↦ by
     rw [Finsupp.mem_support_iff, h1] at hl
     rw [mem_insert, mem_singleton]

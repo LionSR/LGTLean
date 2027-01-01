@@ -159,11 +159,13 @@ theorem LocalTerms.hasStatusMoments (hΨ : ‖Ψ‖ = 1) (hg : 0 < g) {B : ℝ}
   refine ⟨hB, fun s hist band ↦ ⟨fun hs Q hQ u hu ↦ ?_, fun hs Q hQ u hu ↦ ?_⟩⟩
   · exact t.log_surprisalMoment_le hΨ hg hgraph hanchor hr₀ hS₀
       (hS₀ ▸ statusMarginalRegions_containment S.depth (S.state hist band)
-        (S.state_far_compl_subset_truncationSet hist band hL) hQ)
+        (fun x hx ↦ (S.isBandStatus_state hist band).mem_truncationSet hL
+          (by simpa [receiving] using hx)) hQ)
       ((hb s hist band).1 hs Q hQ) hu
   · exact t.log_surprisalMoment_le hΨ hg hgraph hanchor hr₀ hS₀
       (hS₀ ▸ statusMarginalRegions_containment S.depth (S.oldChargeState hist band)
-        (S.oldChargeState_far_compl_subset_truncationSet hist band hL) hQ)
+        (fun x hx ↦ (S.isBandStatus_oldChargeState hist band).mem_truncationSet hL
+          (by simpa [receiving] using hx)) hQ)
       ((hb s hist band).2 hs Q hQ) hu
 
 include t in

@@ -449,7 +449,7 @@ theorem exists_at_tail (hL : ∀ μ, 2 ≤ L μ) {x : Bit (one₁ (L := L)) one�
     have e₁ := (linkBit_one_inj.1 e).1
     exact add_unit_ne hL (a - unit L κ) κ (by rw [sub_add_cancel]; exact e₁.symm)
   have := gauss_of_mem hx a
-  rw [hs, h₁, h₂, (Hypercube.zmod_two_eq_zero_or_one _).resolve_left h] at this
+  rw [hs, h₁, h₂, (ZMod.eq_zero_or_one _).resolve_left h] at this
   exact absurd this (by decide)
 
 omit [∀ μ, NeZero (L μ)] in
@@ -477,7 +477,7 @@ theorem exists_at_head (hL : ∀ μ, 2 ≤ L μ) {x : Bit (one₁ (L := L)) one�
       exact hne _ h' (fun e ↦ hκ (linkBit_one_inj.1 e).2) (Or.inr ⟨κ, Or.inr rfl⟩)
     · simp
   have := gauss_of_mem hx b
-  rw [hs, h₁, h₂, (Hypercube.zmod_two_eq_zero_or_one _).resolve_left h] at this
+  rw [hs, h₁, h₂, (ZMod.eq_zero_or_one _).resolve_left h] at this
   exact absurd this (by decide)
 
 omit [∀ μ, NeZero (L μ)] in

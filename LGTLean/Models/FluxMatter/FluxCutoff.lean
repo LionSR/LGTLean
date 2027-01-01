@@ -97,8 +97,8 @@ theorem isAdjoint_raise :
   change star (Finsupp.single (k + u) (1 : ℂ) j) = Finsupp.single (j - u) (1 : ℂ) k
   rw [Finsupp.single_apply, Finsupp.single_apply]
   by_cases h : k + u = j
-  · rw [ite_eq_left h, ite_eq_left (by rw [← h, add_sub_cancel_right]), star_one]
-  · rw [ite_eq_right h, ite_eq_right (fun h' ↦ h (by rw [← h', sub_add_cancel])), star_zero]
+  · rw [ite_eq_left h.symm, ite_eq_left (by rw [← h, add_sub_cancel_right]), star_one]
+  · rw [ite_eq_right (Ne.symm h), ite_eq_right (fun h' ↦ h (by rw [h', sub_add_cancel])), star_zero]
 
 theorem raisesBy_raise {η : F → ℕ} (hη : ∀ l, η (l + u) ≤ η l + 1) :
     RaisesBy Finsupp.basisSingleOne η 1 (raise (𝕜 := ℂ) u) := fun k j hj ↦ by

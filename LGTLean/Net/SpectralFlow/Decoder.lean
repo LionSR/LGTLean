@@ -3,6 +3,7 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
+import QICLean.Analysis.Norm.MatrixToEuclidean
 import LGTLean.Net.SpectralFlow.Correctability
 import QICLean.Channel.KrausMap.KrausAction
 import QICLean.Analysis.FunctionalCalculus.ModularExpectation
@@ -92,7 +93,7 @@ theorem Decodes.of_approx [DecidableEq ι] {U Y : Matrix n n ℂ}
     rw [← h1, map_sub, LinearMap.sub_apply, map_sub]
     simp only [v, map_sum, map_smul, Function.comp_apply]
   simp only [h2, sum_norm_sq_of_isTP hD]
-  have h3 := (Entropy.norm_toEuclideanLin_le (U - Y) v).trans
+  have h3 := (Matrix.norm_toEuclideanLin_apply_le (U - Y) v).trans
     (mul_le_mul_of_nonneg_right he (norm_nonneg _))
   refine (pow_le_pow_left₀ (norm_nonneg _) h3 2).trans_eq ?_
   rw [mul_pow, LGT.IsGappedVacua.norm_sq_sum_smul hw]

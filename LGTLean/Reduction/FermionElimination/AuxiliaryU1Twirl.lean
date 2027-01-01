@@ -328,8 +328,8 @@ omit [DecidableEq E] in
 theorem coeffs_auxTwirl (χ : M ⊗[ℂ] FluxSpace E) (k : E → ℤ) :
     coeffs (GS.auxTwirl c hW χ) k = GS.auxChargeProj c hW (Λ.divergence k) (coeffs χ k) := by
   simp only [auxTwirl, LinearMap.coe_comp, LinearEquiv.coe_toLinearMap, Function.comp_apply,
-    LinearEquiv.apply_symm_apply, Finsupp.lsum_apply, Finsupp.sum, Finsupp.finsetSum_apply,
-    Finsupp.lsingle_apply, Finsupp.single_apply, Finset.sum_ite_eq', Finsupp.mem_support_iff]
+    LinearEquiv.apply_symm_apply, Finsupp.lsum_apply, Finsupp.sum, _root_.sum_apply,
+    Finsupp.lsingle_apply, Finsupp.single_apply, Finset.sum_ite_eq, Finsupp.mem_support_iff]
   split_ifs with h
   · rfl
   · rw [Finsupp.notMem_support_iff.1 h, map_zero]

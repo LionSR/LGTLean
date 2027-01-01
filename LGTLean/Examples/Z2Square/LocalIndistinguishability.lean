@@ -507,7 +507,6 @@ theorem expectation_eq {κ b : ℝ} {s : ℤˣ × ℤˣ} {i₀ : (Fin 2 → ZMod
   have hsv : ∀ U, star (d * (v U : ℂ)) = star d * (v U : ℂ) := fun U ↦ by
     rw [star_mul']
     congr 1
-    exact Complex.conj_ofReal _
   rw [localOp_torusDualityMap, h s s _ _ hmem, h s s _ _ hmem, ite_eq_left rfl, ite_eq_left rfl]
   have h1 : ∑ U, star (dualFourier (d • sectorState κ b s i₀) U) *
       dualFourier (d • sectorState κ b s i₀) U = star d * d := by

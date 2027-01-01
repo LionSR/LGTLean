@@ -3,6 +3,7 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
+import QICLean.Analysis.Norm.MatrixToEuclidean
 import LGTLean.Net.Band.Amplification
 import LGTLean.Net.Band.BandCommutator
 import QICLean.Analysis.FunctionalCalculus.ModularExpectation
@@ -80,7 +81,7 @@ theorem norm_filter_sub_compression_le
     exact he
   rw [← hP, ← heq]
   refine (norm_sub_le_norm_sub_add_norm_sub _ (toEuclideanLin (F M) x) _).trans ?_
-  have hact := Entropy.norm_toEuclideanLin_le (F K - F M) x
+  have hact := Matrix.norm_toEuclideanLin_apply_le (F K - F M) x
   rw [map_sub, LinearMap.sub_apply] at hact
   refine (add_le_add (hact.trans (mul_le_mul_of_nonneg_right hdiff (norm_nonneg _)))
     hres).trans_eq ?_

@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import QICLean.Algebra.Hermitian.HermitianPartSum
-import QICLean.ManyBody.Entropy.Typical.PlaneMarginalTails
+import QICLean.ManyBody.Entropy.Filter.PlaneMarginalTails
 
 /-!
 # The spectrum of a marginal, with the norms of the terms that cross the cut only

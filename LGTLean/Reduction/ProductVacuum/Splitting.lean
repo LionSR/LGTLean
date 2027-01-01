@@ -358,7 +358,7 @@ theorem sub_regionHam_mem (h : ∀ i, Ψ.term i ≠ 0 → S i ⊆ A ∨ S i ⊆ 
   have h1 : Matrix.diagonal (fun x ↦ (energy ε x : ℂ)) + Ψ.hamiltonian - regionHam ε Ψ A =
       Matrix.diagonal (fun x ↦ ((∑ e ∈ Aᶜ, ε e (x e) : ℝ) : ℂ)) +
         ∑ i with ¬ S i ⊆ A, Ψ.term i := by
-    rw [regionHam, Interaction.hamiltonian,
+    rw [regionHam, LocalInteraction.hamiltonian,
       ← Finset.sum_filter_add_sum_filter_not Finset.univ (fun i ↦ S i ⊆ A) Ψ.term]
     have h2 : Matrix.diagonal (fun x ↦ (energy ε x : ℂ)) =
         Matrix.diagonal (fun x ↦ ((∑ e ∈ A, ε e (x e) : ℝ) : ℂ)) +

@@ -418,7 +418,8 @@ theorem configBasis_repr_hamiltonian_one (κ β : ℂ) (e₀ : (ZMod L × ZMod L
       (configBasis _ _ (fun _ ↦ (), 1))) (fun _ ↦ (), Pi.mulSingle e₀ (-1)) = -1 := by
     rw [hEb, ← Module.Basis.coord_apply, map_sum]
     simp only [map_sub, Module.Basis.coord_apply, Module.Basis.repr_self, Finsupp.single_apply,
-      hne, hδ, ite_false, zero_sub, Finset.sum_neg_distrib, Finset.sum_ite_eq', Finset.mem_univ,
+      fun e ↦ Ne.symm (hne e), fun e ↦ eq_comm.trans (hδ e),
+      ite_false, zero_sub, Finset.sum_neg_distrib, Finset.sum_ite_eq', Finset.mem_univ,
       ite_true]
   have hM : (configBasis _ _).repr (magneticHamiltonian (squareTorus L)
       (fun v ↦ ⟨v, squarePlaquette v⟩) (configBasis _ _ (fun _ ↦ (), 1)))

@@ -279,6 +279,8 @@ theorem orbit_lower_bound [ν.IsHaarMeasure] (hS : ∀ Y, 0 ≤ S Y) (hSc : Cont
 
 variable {μ : Measure (L → Matrix n n ℂ)} [μ.IsAddHaarMeasure]
 
+set_option maxHeartbeats 500000 in
+-- The comparison combines the localization, radial and group energy bounds.
 theorem lower_bound_approx [Nonempty n] [ν.IsHaarMeasure] {κ : ℝ} (hκ : 0 < κ)
     (hS : ∀ Y, 0 ≤ S Y) (hSc : Continuous S) {ω δ : ℝ} (hω : 0 < ω)
     (hnear : ∀ Y : L → Matrix n n ℂ, massPotential κ Y ≤ δ →

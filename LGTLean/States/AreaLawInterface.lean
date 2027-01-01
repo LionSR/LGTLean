@@ -251,7 +251,8 @@ theorem collarBound_of_sublinearCollarBoundAt {q R : ℕ} {J Δ D₀ Ctpl C : �
     {Ω : EuclideanSpace ℂ (↥Λ → Fin q)} (hΩ : ‖Ω‖ = 1) (hgap : IsGapped H.hamiltonian E₀ Δ)
     (hspan : groundSpace H.hamiltonian E₀ = Submodule.span ℂ {Ω}) (A : Finset ↥Λ) :
     CollarBound (X := fun _ ↦ Fin q) Ω A D₀ Ctpl C N :=
-  fun n s₀ hn T hsep hw _ _ ↦ (h n s₀ hn Λ H hH hJ E₀ Ω hΩ hgap hspan A T hsep hw).1
+  fun n s₀ hn T hsep hw _ _ ↦ (h n s₀ hn Λ Ω ⟨H, hH, hJ, E₀, hΩ, hgap, hspan⟩
+    A T hsep hw).information
 
 open scoped Matrix.Norms.L2Operator in
 /-- The hypotheses are satisfied by the ground states of gapped spin systems: the amplification
@@ -268,11 +269,12 @@ theorem amplification_of_amplificationBoundAt {q R : ℕ} {J Δ C₀ C : ℝ} {N
   have h8 {m : ℕ} (hm : m ≤ 8 * n) : (m : ℝ) ≤ max C₀ 10 * n := by
     have : (m : ℝ) ≤ 8 * n := by exact_mod_cast hm
     nlinarith
-  obtain ⟨r, hr, hinfo, -⟩ := h n ((le_max_left _ _).trans hn) ((le_max_right _ _).trans hn) Λ H hH
-    hJ E₀ Ω hΩ hgap hspan A T (by
-      have h1 : ((collar A T n).card : ℝ) ≤ 10 * (n : ℝ) ^ 2 := by exact_mod_cast hcard
-      exact h1.trans (mul_le_mul_of_nonneg_right h10 (by positivity))) (h8 hX) (h8 hY) (h8 hS)
-    (hI.trans (mul_le_mul_of_nonneg_right (le_max_left _ _) (by positivity)))
+  obtain ⟨r, hr, hinfo, -⟩ := h n ((le_max_left _ _).trans hn) ((le_max_right _ _).trans hn) Λ Ω
+    ⟨H, hH, hJ, E₀, hΩ, hgap, hspan⟩ A T
+    ⟨hI.trans (mul_le_mul_of_nonneg_right (le_max_left _ _) (by positivity)), h8 hX, h8 hS,
+      h8 hY, by
+        have h1 : ((collar A T n).card : ℝ) ≤ 10 * (n : ℝ) ^ 2 := by exact_mod_cast hcard
+        exact h1.trans (mul_le_mul_of_nonneg_right h10 (by positivity))⟩
   exact ⟨r, hr, hinfo⟩
 
 end AreaLawInterface

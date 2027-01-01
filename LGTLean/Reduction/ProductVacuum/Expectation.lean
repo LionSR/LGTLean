@@ -178,8 +178,7 @@ theorem blockNorm_excitationOp_sub_le (f : L1 (Config X)) :
     exact h.weak
   have hn := blockNorm_nonneg p o (WithLp.ofLp f)
   calc _ ≤ Δ / (k + 1) * (Δ⁻¹ * blockNorm p o (WithLp.ofLp f)) := by
-        gcongr
-        exact blockNorm_nonneg p o _
+        exact mul_le_mul hw h3 (blockNorm_nonneg p o _) (by positivity)
     _ = _ := by field_simp
 
 /-- `‖f‖ ≤ 2 ‖M f‖`. -/
@@ -428,7 +427,7 @@ theorem IsWeakPerturbationIn.differentiableOn_expectation
   have hT := h.differentiableOn_dressing hU hγ hγ1
   have hH : DifferentiableOn ℂ (fun z ↦ ofMatrix (coupled Φ (γ z)).hamiltonian) U := by
     have h1 : ∀ z, ofMatrix (coupled Φ (γ z)).hamiltonian = ∑ i, γ z i • ofMatrix (Φ.term i) :=
-      fun z ↦ by simp only [Interaction.hamiltonian, ofMatrix_sum, coupled_term, ofMatrix_smul]
+      fun z ↦ by simp only [LocalInteraction.hamiltonian, ofMatrix_sum, coupled_term, ofMatrix_smul]
     simp only [h1]
     exact DifferentiableOn.fun_sum fun i _ ↦
       ((differentiableOn_pi.1 hγ) i).smul (differentiableOn_const _)

@@ -239,6 +239,7 @@ theorem toOrthonormal_linkBasis (y : Σ K : ℕ, Fin (K + 1) × Fin (K + 1)) (K 
     toOrthonormal K K (linkBasis y K) a b = if y = ⟨K, a, b⟩ then 1 else 0 := by
   rw [← linkBasis_repr_apply (linkBasis y) ⟨K, a, b⟩, Module.Basis.repr_self,
     Finsupp.single_apply]
+  exact if_congr eq_comm rfl rfl
 
 theorem one_allSpins_apply (K : ℕ) (a b : Fin (K + 1)) :
     (1 : Matrix (SpinBasis allSpins) (SpinBasis allSpins) ℂ) ⟨K, a⟩ ⟨K, b⟩ =

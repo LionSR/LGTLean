@@ -131,7 +131,7 @@ theorem hopMinorSum_two_mul (g : (ZMod L × ZMod L) × Bool → SU2) (k : ℕ) :
     rw [neg_pow, pow_mul]
     ring
   have h3 := congrArg (fun p : ℂ[X] ↦ p.coeff (2 * k)) h1
-  simp only [finsetSum_coeff, coeff_monomial_apply, sum_ite_eq', mem_range] at h3
+  simp only [finsetSum_coeff, coeff_monomial_apply, sum_ite_eq, mem_range] at h3
   rw [ite_eq_left (by lia)] at h3
   rw [h3, sum_eq_single k (fun j _ hj ↦ ite_eq_right (by lia))
     (fun h ↦ absurd (mem_range.mpr (by lia)) h), ite_eq_left rfl]

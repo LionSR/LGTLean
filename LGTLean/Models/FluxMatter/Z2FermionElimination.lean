@@ -328,7 +328,7 @@ theorem fermionHopping_comp_z2Embed {x y : V} (hxy : x ≠ y) (p : Λ.Path x y) 
     have hamp : hopAmp ℂ x y (z2Occ Λ s l) = 1 := by simp [hopAmp, z2Occ, hx, hy]
     rw [← z2Occ_add_flow hxy p l hx hy, paritySign_z2Occ, paritySign_z2Occ, hamp, one_smul,
       smul_smul, h]
-    congr 1
+    refine congrArg (fun a : ℂ ↦ a • _) ?_
     have hx' := z2Charge_add_flow (s := s) p l x
     have hcum := z2CumCharge_add_flow (s := s) p l y
     rw [ite_eq_left rfl, ite_eq_right hxy.symm, hx] at hx'

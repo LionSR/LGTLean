@@ -122,13 +122,13 @@ theorem repr_of_mem_localAlgebra_of_vacuum {T : Finset E} {A : Module.End ℂ M}
       · subst hz
         rw [ite_eq_left (fun e ↦ .inr rfl), σ.factor_vacuum, one_smul, join_vacuum, b.repr_self]
         simp
-      · rw [ite_eq_right hz]
+      · rw [ite_eq_right (Ne.symm hz)]
         split_ifs with h3
         · have h4 : join o x z ≠ x := fun h5 ↦ hz (funext fun e ↦ by
             have h6 := congrFun h5 e
             have h7 := h3 e
             grind [join])
-          rw [map_smul, b.repr_self, Finsupp.smul_apply, Finsupp.single_eq_of_ne h4.symm,
+          rw [map_smul, b.repr_self, _root_.smul_apply, Finsupp.single_eq_of_ne h4.symm,
             smul_zero]
         · simp
     rw [h1, b.repr_self, Finsupp.single_eq_same, one_mul]

@@ -4,6 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import TNLean.PEPS.AreaLaw.Scanner.Rounds.ActualRoundTransport
+import TNLean.PEPS.AreaLaw.Scanner.Rounds.SupportCompatibility
+import TNLean.PEPS.AreaLaw.Scanner.Rounds.TransportDimension
 
 /-!
 # The transport bound of the scan for sites of different dimensions
@@ -34,6 +36,74 @@ noncomputable section
 namespace TNLean.PEPS.AreaLaw.Scan.CollarScan
 
 open TensorPower TensorPower.ReplicaTransport
+
+-- The scan with variable site dimensions allows the five constants to be supplied
+-- separately. This formulation is adapted from TNLean's ActualRoundTransport
+-- (copyright 2026 TNLean contributors, Apache 2.0).
+/-- The conclusion of the finite-family transport theorem
+`TensorPower.ReplicaTransport.transport_finite_family` at the constants `c₀, C_ent, e_ent, C_en,
+e_en`, with every type in the lowest universe: transport errors `C_ent k a K a^{1/4} ℓ^{e_ent}`
+and `C_en a² ℓ^{e_en}` whenever `a ℓ ≤ c₀`. `exists_finiteFamilyTransportBound` supplies such
+constants with `0 < c₀`, chosen before any physical data. Source: Proposition 7.4,
+`06-transport.tex`, lines 377–434, applied in `08-scanner.tex`, lines 83–154. -/
+def FiniteFamilyTransportBound (c₀ Cent eent Cen een : ℝ) : Prop :=
+  ∀ {V : Type} [Fintype V] [DecidableEq V] (n : V → ℕ) [∀ v, NeZero (n v)]
+    {K : ℕ} {J : Type} [Fintype J] {H : J → Type}
+    [∀ j, Fintype (H j)] [∀ j, DecidableEq (H j)] {C : (j : J) → H j → Type}
+    [∀ j h, Fintype (C j h)] [∀ j h, DecidableEq (C j h)]
+    (D : ∀ j, TransportData V K (H j) (C j))
+    {ι : Type} [Fintype ι] (E : EnergyTerms V n ι),
+    (∀ j, (D j).IsAdmissible) → (∀ i, 0 ≤ E.term i) → (∀ i, E.term i ≤ 1) →
+    (∀ i, ManyBody.IsSupportedOn (E.term i) (E.support i)) →
+    (∀ j, (D j).SupportCompatible E) →
+    ∀ {a ℓ : ℝ}, 0 < a → 1 ≤ ℓ → a * ℓ ≤ c₀ →
+    (∀ j k, (D j).CrossBandCommute n (a / 2) k) →
+    (∀ j h c g, logDim n ((D j).move h c g).subsystem ≤ ℓ) →
+    (∀ j i, ((D j).splitLeaves E i).Nonempty → logDim n (E.support i) ≤ ℓ) →
+    ∃ (β r : ℕ → ℝ) (Cβ : ℝ), 0 ≤ Cβ ∧
+      (∀ k, 0 ≤ β k) ∧ (∀ k, 0 ≤ r k) ∧
+      (∀ k, β k ≤ Cβ * Real.log (k + 2)) ∧ Tendsto r atTop (𝓝 0) ∧
+      ∀ (j : J) (k : ℕ) (pre : Config k (fun v => Fin (n v)) → ℂ),
+        pre ∈ symmetricSubspace k (fun v => Fin (n v)) → pre ≠ 0 →
+        (∀ p ∈ Ioo (0 : ℝ) 1,
+          HasDerivAt
+            (fun q => -Real.log
+              (Transport.filteredNormSq ((D j).rootPath n (a / 2) k q) pre))
+            ((D j).exactDerivative n (a / 2) k pre p) p ∧
+          (k : ℝ) * a * (D j).entropyGain n (a / 2) k pre p -
+              Cent * k * a * K * a ^ (1 / 4 : ℝ) * ℓ ^ eent - β k ≤
+            (D j).exactDerivative n (a / 2) k pre p ∧
+          ∀ E₀ : ℝ, E.replicaEnergy k *ᵥ pre = (E₀ : ℂ) • pre →
+            let v := Transport.filteredVector ((D j).rootPath n (a / 2) k p) pre
+            (star v ⬝ᵥ (E.replicaEnergy k *ᵥ v)).re ≤
+              2 * E₀ + Cen * a ^ 2 * ℓ ^ een *
+                (D j).energyError E (a / 2) k pre p + r k) ∧
+        ∀ p₀ p₁ : ℝ, 0 ≤ p₀ → p₀ ≤ p₁ → p₁ ≤ 1 →
+          ∫ p in p₀..p₁, ((k : ℝ) * a * (D j).entropyGain n (a / 2) k pre p -
+              Cent * k * a * K * a ^ (1 / 4 : ℝ) * ℓ ^ eent - β k) ≤
+            Real.log (Transport.filteredNormSq ((D j).rootPath n (a / 2) k p₀) pre) -
+              Real.log (Transport.filteredNormSq ((D j).rootPath n (a / 2) k p₁) pre)
+
+/-- The finite-family transport bound holds at the explicit transport constants: threshold
+`1/8`, entropy constant `200000` with exponent `2`, and energy constant
+`3 (18 π² + 6144 e^{π² + 1})` with exponent `4`.
+Source: Proposition 7.4, `06-transport.tex`, lines 377–434, applied in `08-scanner.tex`,
+lines 83–154. -/
+theorem finiteFamilyTransportBound_explicit :
+    FiniteFamilyTransportBound TensorPower.ReplicaTransport.transportThreshold
+      TensorPower.ReplicaTransport.transportEntropyConst
+      TensorPower.ReplicaTransport.transportEntropyExponent
+      TensorPower.ReplicaTransport.transportEnergyConst
+      TensorPower.ReplicaTransport.transportEnergyExponent :=
+  @TensorPower.ReplicaTransport.transport_finite_family_explicit
+
+/-- There are constants with `0 < c₀` satisfying `FiniteFamilyTransportBound`, namely the
+explicit ones of `finiteFamilyTransportBound_explicit`. Source: Proposition 7.4,
+`06-transport.tex`, lines 377–434, applied in `08-scanner.tex`, lines 83–154. -/
+theorem exists_finiteFamilyTransportBound :
+    ∃ c₀ Cent eent Cen een : ℝ, 0 < c₀ ∧ FiniteFamilyTransportBound c₀ Cent eent Cen een :=
+  ⟨_, _, _, _, _, TensorPower.ReplicaTransport.transportThreshold_pos,
+    finiteFamilyTransportBound_explicit⟩
 
 section Status
 set_option linter.unusedSectionVars false
@@ -201,19 +271,20 @@ theorem actualRounds_transport_sites {c₀ Cent eent Cen een : ℝ}
         (S.anchor j), S.state h g x = part) :
       logDim n ((designatedSupport S.graph (S.truncationSet L) S.r₀ (S.anchor j)).map
         ⟨Sum.inl, Sum.inl_injective⟩) ≤ transportLogDimBound q S.r₀ :=
-    (logDim_map_le n _ (hball j _ (S.designatedSupport_eq_ball_of_state_not_constant h g j hL hnc)
+    (logDim_map_le n _ (hball j _
+      ((S.isBandStatus_state h g).designatedSupport_eq_ball_of_not_constant hL hnc)
       fun hd ↦ hnc (hfar h g hd).1)).trans
-      (S.log_designatedSupport_dimension_le_of_state_not_constant_planeDomainGraph
-        hgraph h g j hq hL hnc)
+      ((S.isBandStatus_state h g).log_designatedSupport_dimension_le hgraph hq hL hnc)
   have hold {k : ℕ} (h : History S.K S.m S.M k) (g : Fin S.K) (j : I)
       (hnc : ¬ ∃ part : Option Bool, ∀ x ∈ designatedSupport S.graph (S.truncationSet L) S.r₀
         (S.anchor j), S.oldChargeState h g x = part) :
       logDim n ((designatedSupport S.graph (S.truncationSet L) S.r₀ (S.anchor j)).map
         ⟨Sum.inl, Sum.inl_injective⟩) ≤ transportLogDimBound q S.r₀ :=
-    (logDim_map_le n _ (hball j _ (S.designatedSupport_eq_ball_of_old_not_constant h g j hL hnc)
+    (logDim_map_le n _ (hball j _
+      ((S.isBandStatus_oldChargeState h g).designatedSupport_eq_ball_of_not_constant hL hnc)
       fun hd ↦ hnc (hfar h g hd).2)).trans
-      (S.log_designatedSupport_dimension_le_of_old_not_constant_planeDomainGraph
-        hgraph h g j hq hL hnc)
+      ((S.isBandStatus_oldChargeState h g).log_designatedSupport_dimension_le hgraph hq hL hnc)
+  have hgeo : S.PrefixGeometry hT L := ⟨hgraph, hdepth, hn, hr, hDpos, hD, hL, hrows⟩
   refine htransport n D E (S.actualRoundData_isAdmissible hm hM) h0 h1 hsupp ?_ ha
     (one_le_transportLogDimBound hq S.r₀) haℓ ?_ ?_ ?_
   · intro j
@@ -221,9 +292,9 @@ theorem actualRounds_transport_sites {c₀ Cent eent Cen een : ℝ}
     refine S.actualRoundData_induction hm hM j (fun _ _ _ D => D.SupportCompatible E) ?_ ?_
     · rintro - ⟨h, c⟩ i g
       rcases hE i with ⟨j', hj'⟩ | ⟨B, hB, hdis⟩
-      · have := S.chargeTransportData_supportCompatible_planeDomainGraph hT hgraph hdepth
+      · have := S.chargeTransportData_supportCompatible_planeDomainGraph hgeo
           (historyMeanTree S.K S.m S.M hm hM (j.val / 2)) (fun _ => chargeChoiceTree S.K S.M hM)
-          hn hs hr hDpos hD hL hrows hclear n ⟨fun _ ↦ 0, fun j ↦ (designatedSupport S.graph
+          hs hclear n ⟨fun _ ↦ 0, fun j ↦ (designatedSupport S.graph
             (S.truncationSet L) S.r₀ (S.anchor j)).map ⟨Sum.inl, Sum.inl_injective⟩⟩
           (fun _ => rfl) ⟨h, c⟩ j' g
         rw [hj']; exact this
@@ -237,9 +308,9 @@ theorem actualRounds_transport_sites {c₀ Cent eent Cen een : ℝ}
           exact augmentedPartition_contains_of_constant _ _ (hfar _ g hdis).1
     · rintro - ⟨h, c⟩ i g
       rcases hE i with ⟨j', hj'⟩ | ⟨B, hB, hdis⟩
-      · have := S.fillTransportData_supportCompatible_planeDomainGraph hT hgraph hdepth
+      · have := S.fillTransportData_supportCompatible_planeDomainGraph hgeo
           (historyMeanTree S.K S.m S.M hm hM (j.val / 2))
-          hn hs hr hDpos hD hL hrows hclear n ⟨fun _ ↦ 0, fun j ↦ (designatedSupport S.graph
+          hs hclear n ⟨fun _ ↦ 0, fun j ↦ (designatedSupport S.graph
             (S.truncationSet L) S.r₀ (S.anchor j)).map ⟨Sum.inl, Sum.inl_injective⟩⟩
           (fun _ => rfl) ⟨h, c⟩ j' g
         rw [hj']; exact this

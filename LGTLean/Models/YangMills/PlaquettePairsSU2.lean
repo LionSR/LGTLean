@@ -157,7 +157,7 @@ theorem IsLinkBasis.pairState_left [Fact (1 < L)] {r p : PlaquetteIndex L D}
     norm_num
   exact hb.loopOperator_support_mem hC (nodup_orientedSteps r false)
     ((mem_map_fst_orientedSteps r false e).2 h1)
-    (fun y hy ↦ (hb.squareState_half hT hy).2 e h2) hx
+    (fun y hy ↦ (hb.squareState_half hT hy).2 e h2) (by rwa [pairState] at hx)
 
 omit [μ.IsMulLeftInvariant] in
 /-- The flux of `W_r W_p 1` on a link which is not in `r` is that of `W_p 1`. -/
@@ -166,7 +166,7 @@ theorem IsLinkBasis.pairState_right [Fact (1 < L)] {r p : PlaquetteIndex L D} {P
     {e : (Fin D → ZMod L) × Fin D} (h1 : e ∉ (hypercubicSquares L D r).2.links)
     (h2 : ∀ y, hb.squareState p y ≠ 0 → P (y e)) : P (x e) :=
   hb.loopOperator_support_notMem (P := P)
-    (fun h ↦ h1 ((mem_map_fst_orientedSteps r false e).1 h)) h2 hx
+    (fun h ↦ h1 ((mem_map_fst_orientedSteps r false e).1 h)) h2 (by rwa [pairState] at hx)
 
 omit [μ.IsMulLeftInvariant] in
 /-- The flux of `W_r W_p 1` on a common link of `r` and `p`. -/
@@ -578,7 +578,8 @@ theorem IsLinkBasis.secondForm_two (hc : 0 < c) (hL : 3 ≤ L) (β : PlaquetteIn
   rw [sum_sum_eq_two hpq fun r s h h' ↦ by
     rw [hb.resolventForm_eq_zero_two hT hL hpq h h', mul_zero],
     hb.resolventForm_sq_two hT hL hpq] at h1
-  refine (congrArg Neg.neg h1).trans ?_
+  simp only [← IsLinkBasis.pairState.eq_def]
+  rw [h1]
   split_ifs with h
   · rw [hb.resolventForm_disjoint_two hT hL hpq h ha]
     push_cast

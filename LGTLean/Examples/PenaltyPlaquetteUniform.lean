@@ -108,7 +108,7 @@ theorem commute_hopBox (M : ℕ) {p q p' q' : E} (hpq : p ≠ q) (hpq' : p' ≠ 
     refine ite_eq_right_iff.mpr fun h ↦ absurd hc' ?_
     have hm' : c - Boson.e q' + Boson.e p' = m := by
       by_contra hcm
-      exact hne (ite_eq_right hcm)
+      exact hne (ite_eq_right (Ne.symm hcm))
     rw [mem_box] at hc hm ⊢
     push Not at hm
     obtain ⟨e, he⟩ := hm
@@ -120,7 +120,7 @@ theorem commute_hopBox (M : ℕ) {p q p' q' : E} (hpq : p ≠ q) (hpq' : p' ≠ 
     subst hep
     intro hall
     have h4 := hall e
-    rw [← h, add_e_apply_of_ne h2, sub_e_apply_of_ne h3] at h4
+    rw [h, add_e_apply_of_ne h2, sub_e_apply_of_ne h3] at h4
     omega
   rw [commute_iff_eq, key hpq' hpp.symm hqp.symm, key hpq hpp hpq₁]
   have h1 : Commute (cr p) (cr p') := cr_mul_cr p p'

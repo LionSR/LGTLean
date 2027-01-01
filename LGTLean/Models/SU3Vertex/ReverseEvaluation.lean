@@ -51,19 +51,22 @@ theorem reverseEval_forwardCycle : reverseEval forwardCycle = 1 := by
 
 theorem reverseEval_dvd {p : Fock} {k : ℕ} (hp : p ∈ reverseDegree k) :
     Polynomial.X ^ k ∣ reverseEval p := by
-  have h0 : traceIdeal ≤ RingHom.ker reverseEval := Ideal.span_le.mpr (by
+  have h0 : traceIdeal ≤ RingHom.ker reverseEval.toRingHom := Ideal.span_le.mpr (by
     rintro _ ⟨i, rfl⟩
-    exact RingHom.mem_ker.mpr (by rw [reverseEval_pair, ite_eq_left rfl]))
-  have h1 : Ideal.map reverseEval reverseIdeal ≤ Ideal.span {Polynomial.X} := by
+    change reverseEval (pair false i i) = 0
+    rw [reverseEval_pair, ite_eq_left rfl])
+  have h1 : Ideal.map reverseEval.toRingHom reverseIdeal ≤ Ideal.span {Polynomial.X} := by
     apply Ideal.map_le_iff_le_comap.mpr
     apply Ideal.span_le.mpr
     rintro _ ⟨i, rfl⟩
-    rw [SetLike.mem_coe, Ideal.mem_comap, reverseEval_link]
+    change reverseEval (reverseLink i) ∈ Ideal.span {Polynomial.X}
+    rw [reverseEval_link]
     exact Ideal.subset_span (Set.mem_singleton _)
   obtain ⟨x, hx, y, hy, rfl⟩ := Submodule.mem_sup.mp hp
-  rw [map_add, RingHom.mem_ker.mp (h0 hx), zero_add, ← Ideal.mem_span_singleton,
+  have hzero : reverseEval x = 0 := h0 hx
+  rw [map_add, hzero, zero_add, ← Ideal.mem_span_singleton,
     ← Ideal.span_singleton_pow]
-  have hm := Ideal.mem_map_of_mem reverseEval hy
+  have hm := Ideal.mem_map_of_mem reverseEval.toRingHom hy
   rw [Ideal.map_pow] at hm
   exact (pow_le_pow_left' h1 k) hm
 

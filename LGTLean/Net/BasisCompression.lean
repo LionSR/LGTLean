@@ -78,7 +78,7 @@ theorem repr_basisEmbedding (f : X →₀ ℂ) (x : X) :
       Finsupp.single_apply]
     by_cases h : y = x
     · simp [h]
-    · simp [h, hι.ne h]
+    · simp [Ne.symm h, hι.ne (Ne.symm h)]
 
 @[simp]
 theorem basisCompression_one : basisCompression b hι (1 : Module.End ℂ M) = 1 :=

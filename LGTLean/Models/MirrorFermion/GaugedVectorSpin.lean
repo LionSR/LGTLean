@@ -443,10 +443,10 @@ theorem wilsonKernel_isHermitian (U : Site N → Fin 2 → ℂ) (m₀ : ℝ) :
       simp [SpinCover.pauli_zero, SpinCover.pauli_one, SpinCover.pauli_two, diracGamma]
   rw [IsHermitian, wilsonKernel, conjTranspose_sub, conjTranspose_sum, conjTranspose_smul,
     conjTranspose_kronecker, h3, conjTranspose_one, RCLike.star_def, Complex.conj_ofReal]
-  congr 1
+  refine congrArg (· - (m₀ : ℂ) • ((1 : Matrix (Site N) (Site N) ℂ) ⊗ₖ SpinCover.pauli 2)) ?_
   refine Finset.sum_congr rfl fun μ _ ↦ ?_
   rw [conjTranspose_add, conjTranspose_kronecker, conjTranspose_kronecker, hg, h3]
-  congr 1
+  refine congrArg₂ (· + ·) ?_ ?_
   · ext i j
     simp [kroneckerMap_apply, -SpinCover.pauli_two]
     ring

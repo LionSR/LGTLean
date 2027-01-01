@@ -97,9 +97,9 @@ theorem exists_le_measureReal_ball (hU : ∀ g, D g ∈ unitaryGroup n ℂ) : �
       exact_mod_cast h2
   let cell : G → n × n → I × I := fun g p ↦
     (⟨⌊m * (D g p.1 p.2).re⌋, hfloor _ ((Complex.abs_re_le_norm _).trans
-      (Matrix.norm_apply_le_one_of_mem_unitaryGroup (hU g) _ _))⟩,
+      (entry_norm_bound_of_unitary (hU g) _ _))⟩,
      ⟨⌊m * (D g p.1 p.2).im⌋, hfloor _ ((Complex.abs_im_le_norm _).trans
-      (Matrix.norm_apply_le_one_of_mem_unitaryGroup (hU g) _ _))⟩)
+      (entry_norm_bound_of_unitary (hU g) _ _))⟩)
   have hcard : (Fintype.card (n × n → I × I) : ℝ) ≤ (C / ρ) ^ (2 * Fintype.card n ^ 2) := by
     have h1 : Fintype.card I = 2 * m + 1 := by
       rw [Fintype.card_coe, Int.card_Icc]

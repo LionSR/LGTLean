@@ -212,7 +212,7 @@ theorem norm_piKronecker_le_one {V : Type*} [Fintype V] [DecidableEq V] {X : V �
   | succ n ih =>
     obtain ⟨v₀⟩ : Nonempty V := Fintype.card_pos_iff.1 (by omega)
     have h1 : ‖cutOperator {v₀} (piKronecker K)‖ = ‖piKronecker K‖ :=
-      Matrix.l2_opNorm_reindex_equiv _ _
+      Matrix.l2_opNorm_reindex _ _ _
     rw [← h1, cutOperator_piKronecker]
     refine l2_opNorm_kronecker_le_one ?_ (ih (fun v ↦ hK v) ?_)
     · have h2 : piKronecker (fun v : {v // v ∈ ({v₀} : Finset V)} ↦ K v) =
@@ -223,7 +223,7 @@ theorem norm_piKronecker_le_one {V : Type*} [Fintype V] [DecidableEq V] {X : V �
         rw [piKronecker_apply, Fintype.prod_unique]
         rfl
       rw [h2]
-      exact (Matrix.l2_opNorm_reindex_equiv _ _).trans_le (hK _)
+      exact (Matrix.l2_opNorm_reindex _ _ _).trans_le (hK _)
     · rw [Fintype.card_subtype_compl, hn]
       simp
 

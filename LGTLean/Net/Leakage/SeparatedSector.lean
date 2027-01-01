@@ -248,7 +248,7 @@ private theorem exists_lipschitz (l : List ℝ) : ∃ C, 0 ≤ C ∧ ∀ X Y : M
     refine ⟨(1 + 2 * k) * C, by positivity, fun X Y hX hY ↦ ?_⟩
     obtain ⟨h1, h2⟩ := h X Y hX hY
     have h3 : ∀ {X : Matrix ι ι ℂ}, ‖X‖ ≤ 1 → ‖1 + (Complex.I - c) • X‖ ≤ 1 + k := fun hX ↦ by
-      refine (norm_add_le _ _).trans (add_le_add Matrix.l2_opNorm_one_le ?_)
+      refine (norm_add_le _ _).trans (add_le_add (IsStarProjection.one _).norm_le ?_)
       rw [norm_smul]
       exact mul_le_of_le_one_right (norm_nonneg _) hX
     constructor

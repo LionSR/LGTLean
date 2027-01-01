@@ -428,7 +428,7 @@ theorem inner_Lp (e : E) (x y : Space N K) : ⟪Lp N e x, y⟫_ℂ = ⟪x, Lm N 
       dsimp only at this
       rw [Function.update_self] at this
       omega
-    rw [ite_eq_right h2]
+    rw [ite_eq_right (Ne.symm h2)]
     simp only [h, Nat.zero_mul, Boson.sq_zero, ite_self]
   · have hiff : (Function.update n e (n e - 1), k) = (m, k') ↔
         (Function.update m e (m e + 1), k') = (n, k) := by
@@ -444,13 +444,13 @@ theorem inner_Lp (e : E) (x y : Space N K) : ⟪Lp N e x, y⟫_ℂ = ⟪x, Lm N 
         rw [Function.update_self, Function.update_idem, Nat.add_sub_cancel,
           Function.update_eq_self]
     by_cases h2 : (Function.update m e (m e + 1), k') = (n, k)
-    · rw [ite_eq_left h2, ite_eq_left (hiff.mpr h2)]
+    · rw [ite_eq_left h2.symm, ite_eq_left (hiff.mpr h2).symm]
       congr 1
       have h3 := congrFun (Prod.ext_iff.mp h2).1 e
       dsimp only at h3
       rw [Function.update_self] at h3
       rw [← h3, Nat.add_sub_add_right, mul_comm]
-    · rw [ite_eq_right h2, ite_eq_right (mt hiff.mp h2)]
+    · rw [ite_eq_right (Ne.symm h2), ite_eq_right (Ne.symm (mt hiff.mp h2))]
 
 omit [Fintype E] [DecidableEq E] [DecidableEq K] in
 theorem onMatter_single_apply (T : Matrix K K ℂ) (c d : (E → ℕ) × K) :
@@ -460,7 +460,7 @@ theorem onMatter_single_apply (T : Matrix K K ℂ) (c d : (E → ℕ) × K) :
   rw [onMatter_single, Finsupp.finsetSum_apply, Finset.sum_eq_single d.2]
   · simp only [Finsupp.single_apply, mul_one, Prod.ext_iff, and_true, mul_ite, mul_zero]
   · intro k _ hk
-    rw [Finsupp.single_apply, ite_eq_right fun h ↦ hk (Prod.ext_iff.mp h).2]
+    rw [Finsupp.single_apply, ite_eq_right fun h ↦ hk (Prod.ext_iff.mp h).2.symm]
   · exact fun h ↦ absurd (Finset.mem_univ _) h
 
 /-- **The adjoint of an operator of the matter** has the adjoint matrix. -/

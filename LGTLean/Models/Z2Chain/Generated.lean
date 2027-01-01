@@ -98,7 +98,7 @@ theorem commutes_gauss_iff (v : PauliVector (ChainQubit m)) :
   have hc : c = ∑ s, if c s = 1 then Pi.single s 1 else 0 := by
     funext i
     rw [Finset.sum_apply, Finset.sum_eq_single i]
-    · rcases Hypercube.zmod_two_eq_zero_or_one (c i) with h | h <;> simp [h]
+    · rcases ZMod.eq_zero_or_one (c i) with h | h <;> simp [h]
     · intro j _ hj
       split_ifs
       · exact Pi.single_eq_of_ne hj.symm _
@@ -384,7 +384,7 @@ theorem generated_gi_iff (hm : 0 < m) (v : PauliVector (ChainQubit m)) :
       push Not at hcon
       rw [hcl] at hcon
       obtain ⟨c, hc⟩ := mem_range_gaussHom (v := g) fun u hu ↦
-        (Hypercube.zmod_two_eq_zero_or_one _).resolve_right (hcon u (AddSubgroup.subset_closure hu))
+        (ZMod.eq_zero_or_one _).resolve_right (hcon u (AddSubgroup.subset_closure hu))
       exact notMem_range_of_mem_giGenerators hm hg ⟨c, hc⟩
   · rintro ⟨h1, h2, h3⟩
     refine gi_target (S := (chainForm m).Generated (giGenerators m)) (fun a b ↦ Generated.add)
@@ -395,6 +395,6 @@ theorem generated_gi_iff (hm : 0 < m) (v : PauliVector (ChainQubit m)) :
     by_contra hcon
     push Not at hcon
     exact h3 (mem_range_gaussHom fun u hu ↦
-      (Hypercube.zmod_two_eq_zero_or_one _).resolve_right (hcon u (AddSubgroup.subset_closure hu)))
+      (ZMod.eq_zero_or_one _).resolve_right (hcon u (AddSubgroup.subset_closure hu)))
 
 end LGT.Z2Chain

@@ -90,7 +90,7 @@ theorem exists_tendsto_inner_of_local [l.NeBot] {u v : I → ConfigL2 𝔼 κ} (
     have h1 := norm_inner_sub_le (hu i) (hv i) X Y
     rw [← dist_eq_norm] at h1
     have h2 := dist_triangle (⟪u i, X.val (v i)⟫_ℂ) (⟪u i, Y.val (v i)⟫_ℂ) z
-    change dist _ _ < _
+    change dist ⟪u i, X.val (v i)⟫_ℂ z < ε / 2
     linarith
   · have h1 := dist_triangle_right a b z
     rw [Metric.mem_ball] at ha hb

@@ -135,7 +135,7 @@ theorem tendsto_poisson {g : ℝ → ℂ} (hg : Continuous g) (hM : ∀ t, ‖g 
       (.of_forall fun x ↦ ?_)
     · refine Continuous.aestronglyMeasurable ?_
       have h4 : Continuous fun x : ℝ ↦ (1 + x ^ 2)⁻¹ :=
-        Continuous.inv₀ (by fun_prop) fun x ↦ by positivity
+        (show Continuous fun x : ℝ ↦ 1 + x ^ 2 by fun_prop).inv₀ fun x ↦ by positivity
       fun_prop
     · rw [norm_mul, Complex.norm_real, Real.norm_of_nonneg (by positivity)]
       exact mul_le_mul_of_nonneg_right (hM _) (by positivity)

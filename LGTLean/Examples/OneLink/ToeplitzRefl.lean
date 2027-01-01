@@ -55,7 +55,7 @@ theorem eq_sum_of_expo {n : ℕ} {f : K[T;T⁻¹]} (hf : f ∈ expo K 0 n) :
     · simp
     · intro j _ hj
       rw [LaurentPolynomial.T_apply, ite_eq_right, zero_smul]
-      exact fun h ↦ hj (Fin.ext (by exact_mod_cast h.symm))
+      exact fun h ↦ hj (Fin.ext (by exact_mod_cast h))
     · simp
 
 /-- The norms and the reflection coefficients as ratios of Toeplitz determinants. -/

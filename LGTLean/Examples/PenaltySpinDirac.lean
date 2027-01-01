@@ -355,7 +355,7 @@ theorem matter_number_apply (a : n) (x : DiracSpace L n N)
     rw [onMatter_single_apply, Matrix.diagonal_apply, Finsupp.single_apply]
     by_cases h2 : c.val.2 = d.val.2 <;> by_cases h3 : d.val.1 = c.val.1
     · exact absurd (Subtype.ext (Prod.ext h3 h2.symm)) hd
-    · simp [h3]
+    · simp [Ne.symm h3]
     · simp [h2]
     · simp [h2]
   · exact fun h ↦ absurd (Finset.mem_univ _) h

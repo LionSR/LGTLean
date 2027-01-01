@@ -448,7 +448,7 @@ theorem IsWeakPerturbation.exists_areaLaw (h : IsWeakPerturbation o ε Φ Δ v k
         rw [← Finset.mul_sum, inv_mul_eq_div]
         exact div_le_div_of_nonneg_right (h.column_sum_le p y) hρ0.le }
   have hΦ : coupled Φ' (fun _ ↦ (ρ : ℂ)) = Φ := by
-    refine Interaction.ext (funext fun i ↦ ?_)
+    refine ManyBody.LocalInteraction.ext (funext fun i ↦ ?_)
     rw [coupled_term, hΦ', coupled_term, smul_smul, mul_inv_cancel₀ hρc, one_smul]
   have hwi := hw.isWeakPerturbationIn
   have hc : ‖fun _ : ι ↦ (ρ : ℂ)‖ ≤ ρ := (pi_norm_le_iff_of_nonneg hρ0.le).2 fun _ ↦ by

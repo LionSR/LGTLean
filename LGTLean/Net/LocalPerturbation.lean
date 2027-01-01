@@ -192,7 +192,7 @@ theorem norm_commutator_gaussianIntertwiner_le {K K' : Matrix n n ℂ} (hK : K.I
     rfl
   have hn (t : ℝ) : ‖A * u t - u t * A‖ ≤ 2 * ‖A‖ := by
     have h1 : ‖u t‖ ≤ 1 := by
-      refine (norm_intertwinerIntegrand hK' hK 1 t).le.trans ?_
+      refine (SpectralFilter.norm_hermitianUnitaryPath_conj hK' hK 1 t).le.trans ?_
       exact l2_opNorm_le_one_of_conjTranspose_mul_self_eq_one (by simp)
     calc _ ≤ ‖A‖ * ‖u t‖ + ‖u t‖ * ‖A‖ :=
           (norm_sub_le _ _).trans (add_le_add (norm_mul_le _ _) (norm_mul_le _ _))

@@ -112,9 +112,12 @@ private theorem of_first_order (hL : 5 ≤ L)
           hb.magneticOperator (β p.2) (hypercubicSquares L D p).2.steps) (ketL2 fun _ ↦ o)⟫_ℂ = 0 →
       P) : P := by
   have : Fact (1 < L) := ⟨by omega⟩
-  refine h (fun i j ↦ ?_) (hb.inner_magnetic_vacuum hT fun p ↦ β p.2)
+  refine h (fun i j ↦ ?_) ?_
+  swap
+  · rw [hb.inner_magnetic_vacuum hT (fun p ↦ β p.2)]
   have h1 := hb.inner_magnetic_squareState hT (by omega) (fun p ↦ β p.2) i j
-  rwa [IsLinkBasis.squareState, IsLinkBasis.squareState] at h1
+  simp only [← IsLinkBasis.squareState.eq_def]
+  rw [h1]
 
 open Classical in
 /-- The value of the second order in the estimate of the hopping matrix. -/
@@ -282,7 +285,9 @@ private theorem IsLinkBasis.IsCovariantBand.axis_matrix {hb : IsLinkBasis μ
         (σ := axisSites L σ) (src_axisLinks σ) (dst_axisLinks σ) hw,
       fun w z hz ↦ hb.relabelL2_axisLinks_energy (β := β₀) (a := a) σ w z hz⟩
   obtain ⟨-, -, -, -, h2⟩ := h.symmetry (relabelL2 (axisLinks L σ)) (axisPlaquettes L σ) h1
-    fun i w ↦ hb.relabelL2_axisLinks_loopOperator σ i w
+    fun i w ↦ by
+      simp only [id, orientedSteps, Bool.false_eq_true, ↓reduceIte]
+      rw [hb.relabelL2_axisLinks_loopOperator σ i w]
   exact h2 p q
 
 /-- The band of `LGT.YangMills.exists_covariant_glueball_basis` for `SU(2)`. -/
@@ -302,22 +307,25 @@ private theorem IsLinkBasis.IsCovariantBand.isGlueballBand {hb : IsLinkBasis μ
   have h16 := h.second_order_two hT hL
   have h15' := hopping_le (β := β) (a := a) (K := K) (y := θ ^ 3 / a ^ 2) (t := t)
     (e := ((E 0 + 4 * a * fundamentalCasimir (Fin 2) : ℝ) : ℂ)) hb hT hgapT.pos hc3' hL ha
-    (fun i j ↦ by convert h16 i j)
+    h16
   have h15'' := diagonal_second_le (β := β) (a := a) (K := K) (y := θ ^ 3 / a ^ 2)
     (t := t) (E₀ := E 0) hb hT hgapT.pos hc3' hL ha
     (fun i j ↦ by
       have h17 := h16 i j
       rw [show E 0 + 4 * a * fundamentalCasimir (Fin 2) = E 0 + 3 * a by
         rw [mul_right_comm, hc3']] at h17
-      convert h17)
+      exact h17)
   obtain ⟨J, j1, j2, j3, j4, j5⟩ := exists_conjugation_two (L := L) hb hT β a
-  exact
+  refine
     { toIsCovariantBand := h
       four_mul_casimir := hc3'
-      im_eq_zero := h.im_eq_zero_of_conj J j1 j2 j3 j4 fun x q ↦ j5 (x, q)
+      im_eq_zero := h.im_eq_zero_of_conj J j1 j2 j3 j4 fun x q ↦ ?_
       axis_matrix := h.axis_matrix
       diagonal_second := h15''
       hopping := h15' }
+  intro w
+  simp only [id]
+  rw [j5 (x, q) w]
 
 end Covariant
 
@@ -355,7 +363,8 @@ private theorem exists_isGlueballBand (hT : IsColourBasis T) {M : ℕ}
     (by rw [hcard, ite_eq_left rfl, mul_one])
     (fun L _ hL x q ↦ by
       have : Fact (1 < L) := ⟨by omega⟩
-      exact norm_loopOperator_specialUnitary hb (x, q) _)
+      simp only [id]
+      rw [norm_loopOperator_specialUnitary hb (x, q) false])
     (fun L _ hL x q q' hqq hdir ↦ absurd hdir hqq)
   refine ⟨x₀, K, g, hx₀, hK, hg0, ?_⟩
   intro L _ β a θ m hL ha hθ hθx hβ hm

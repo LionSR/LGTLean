@@ -646,9 +646,9 @@ theorem hasTimeStability_of_boxDecay {κ b J h : ℝ} (hκ : 0 ≤ κ) (hb : 0 �
     rw [mul_assoc, ← Real.exp_add]
     refine mul_le_mul (le_abs_self C) (Real.exp_le_exp.2 ?_) (Real.exp_pos _).le (abs_nonneg C)
     have h6 : (L : ℝ) ≤ 2 * R + 2 := by exact_mod_cast hLR
-    nlinarith
+    linarith only [mul_le_mul_of_nonneg_left h6 hc.le]
   rw [abs_le]
-  constructor <;> linarith
+  constructor <;> linarith only [h1, h2, h3, h4, h5, hm]
 
 /-- **The second field up to the critical point, from the estimate in one box.** `l` is the
 critical value of the `ℤ₂` gauge theory. The hypothesis `LGT.Z2.HasBoxDecay` is not proved here;

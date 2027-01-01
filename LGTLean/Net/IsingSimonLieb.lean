@@ -58,8 +58,8 @@ theorem chi_add (α β : V → ZMod 2) (σ : V → ℤˣ) : chi (α + β) σ = c
   rw [chi, chi, chi, ← prod_mul_distrib]
   refine prod_congr rfl fun v _ ↦ ?_
   rw [Pi.add_apply]
-  rcases Hypercube.zmod_two_eq_zero_or_one (α v) with h | h <;> rcases
-    Hypercube.zmod_two_eq_zero_or_one (β v) with h' | h' <;> rw [h, h'] <;>
+  rcases ZMod.eq_zero_or_one (α v) with h | h <;> rcases
+    ZMod.eq_zero_or_one (β v) with h' | h' <;> rw [h, h'] <;>
     simp [show (1 : ZMod 2) + 1 = 0 by decide, unit_sq]
 
 omit [DecidableEq V] in
@@ -109,7 +109,7 @@ omit [Fintype V] [Fintype E] in
 theorem bdry_symmDiff (F F' : Finset E) :
     bdry src dst (F ∆ F') = bdry src dst F + bdry src dst F' := by
   have h0 : ∀ α : V → ZMod 2, α + α = 0 := fun α ↦ funext fun v ↦ by
-    rcases Hypercube.zmod_two_eq_zero_or_one (α v) with h | h <;> simp
+    rcases ZMod.eq_zero_or_one (α v) with h | h <;> simp
       [h, show (1 : ZMod 2) + 1 = 0 by decide]
   have h1 : bdry src dst F = bdry src dst (F \ F') + bdry src dst (F ∩ F') := by
     rw [bdry, bdry, bdry, add_comm, sum_inter_add_sum_sdiff]
@@ -152,7 +152,7 @@ theorem sum_chi_mul_weight (t : E → ℝ) (α : V → ZMod 2) :
   simp only [← mul_sum, sum_chi]
   have h2 : ∀ F, α + bdry src dst F = 0 ↔ bdry src dst F = α := fun F ↦ by
     have h0 : ∀ β : V → ZMod 2, β + β = 0 := fun β ↦ funext fun v ↦ by
-      rcases Hypercube.zmod_two_eq_zero_or_one (β v) with h | h <;> simp
+      rcases ZMod.eq_zero_or_one (β v) with h | h <;> simp
         [h, show (1 : ZMod 2) + 1 = 0 by decide]
     constructor
     · intro h
@@ -209,7 +209,7 @@ theorem exists_exit {M : Finset E} {x z : V} (hx : x ∈ S) (hz : z ∉ S)
   classical
   by_contra! hno
   have h0 : ∀ α : V → ZMod 2, α + α = 0 := fun α ↦ funext fun v ↦ by
-    rcases Hypercube.zmod_two_eq_zero_or_one (α v) with h | h <;> simp
+    rcases ZMod.eq_zero_or_one (α v) with h | h <;> simp
       [h, show (1 : ZMod 2) + 1 = 0 by decide]
   -- the vertices joined to `x` inside `S`
   set C : Finset V := univ.filter fun u ↦ u ∈ S ∧ ∃ T : Finset E, T ⊆ M ∧
@@ -323,7 +323,7 @@ theorem loopSum_mul_loopSum_le (ht : ∀ e, 0 ≤ t e) {x z : V} (hx : x ∈ S) 
           loopSum src dst t (Pi.single (outEnd src dst S e) 1 + Pi.single z 1)) := by
   classical
   have h0 : ∀ α : V → ZMod 2, α + α = 0 := fun α ↦ funext fun v ↦ by
-    rcases Hypercube.zmod_two_eq_zero_or_one (α v) with h | h <;> simp
+    rcases ZMod.eq_zero_or_one (α v) with h | h <;> simp
       [h, show (1 : ZMod 2) + 1 = 0 by decide]
   have hxz : x ≠ z := fun h ↦ hz (h ▸ hx)
   rcases isEmpty_or_nonempty E with hE | hE

@@ -134,7 +134,6 @@ theorem IsLinkBasis.fullTranslation_toL2 {γ : E → G} {S : Finset E} (hS : ∀
     have h2 : ∀ e ∉ S, b.repr (leftHom D (γ e) (b (y e))) (x e) =
         if x e = y e then 1 else 0 := fun e he ↦ by
       rw [hS e he, map_one, one_apply_eq_self, Module.Basis.repr_self, Finsupp.single_apply]
-      exact if_congr eq_comm rfl rfl
     split_ifs with h
     · exact Finset.prod_subset (Finset.subset_univ S) fun e _ he ↦ by
         rw [h2 e he, ite_eq_left (h e he)]

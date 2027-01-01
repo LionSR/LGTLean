@@ -333,7 +333,7 @@ theorem norm_trace_mul_proj_mul_exp_sub_truncatedGibbs_pow_le {Δ : ℕ}
   have hV1 : ‖V‖ ≤ 1 := by
     have h1 : ‖V‖ * ‖V‖ = ‖Vᴴ * V‖ := (l2_opNorm_conjTranspose_mul_self V).symm
     rw [hV] at h1
-    have h2 : ‖(1 : Matrix S S ℂ)‖ ≤ 1 := IsStarProjection.norm_le _ (IsStarProjection.one _)
+    have h2 : ‖(1 : Matrix S S ℂ)‖ ≤ 1 := IsStarProjection.norm_le (IsStarProjection.one _)
     nlinarith [norm_nonneg V]
   have hV1' : ‖Vᴴ‖ ≤ 1 := by rwa [l2_opNorm_conjTranspose]
   have hcomp : ∀ A : Matrix ι ι ℂ, ‖Vᴴ * A * V‖ ≤ ‖A‖ := fun A ↦ by

@@ -261,20 +261,19 @@ theorem integral_trace_mul_trace_ring (hn : Continuous n) (hψ : Continuous ψ) 
   have hκ' : ∀ e, Continuous fun v : Fin 4 × Bool → SU2 ↦ κ (v e) := fun e ↦
     hκ.comp (continuous_apply e)
   have c1 : Continuous G1 := by
-    refine Continuous.mul (Continuous.matrix_trace ?_) hp
+    unfold G1
     fun_prop
   have c2 : Continuous G2 := by
-    refine Continuous.mul (Continuous.matrix_trace ?_) (by fun_prop)
+    unfold G2
     fun_prop
   have c3 : Continuous G3 := by
-    refine Continuous.mul (Continuous.matrix_trace ?_) (by fun_prop)
+    unfold G3
     fun_prop
   have s1 : ∫ v, ringTrace (fun x ↦ doublet x) v * (ringTrace n v * cornerProd ψ v)
       ∂Measure.pi (fun _ ↦ haarSU2) = ∫ v, 1 / 2 * G1 v ∂Measure.pi (fun _ ↦ haarSU2) := by
     refine integral_eq_of_update ?_ (3, true) fun v ↦ ?_
     · unfold ringTrace
-      refine Continuous.mul (Continuous.matrix_trace ?_) (Continuous.mul
-        (Continuous.matrix_trace ?_) hp) <;> fun_prop
+      fun_prop
     · simp only [ringTrace, cornerProd, G1]
       have hu : ∀ e x, e ≠ (3, true) → Function.update v (3, true) x e = v e := fun e x h ↦
         Function.update_of_ne h _ _
@@ -291,7 +290,7 @@ theorem integral_trace_mul_trace_ring (hn : Continuous n) (hψ : Continuous ψ) 
       ring
   have s2 : ∫ v, 1 / 2 * G1 v ∂Measure.pi (fun _ ↦ haarSU2) =
       ∫ v, 1 / 4 * G2 v ∂Measure.pi (fun _ ↦ haarSU2) := by
-    refine integral_eq_of_update (continuous_const.mul c1) (0, true) fun v ↦ ?_
+    refine integral_eq_of_update (c1.const_mul (1 / 2 : ℂ)) (0, true) fun v ↦ ?_
     simp only [cornerProd, G1, G2]
     have hu : ∀ e x, e ≠ (0, true) → Function.update v (0, true) x e = v e := fun e x h ↦
       Function.update_of_ne h _ _
@@ -307,7 +306,7 @@ theorem integral_trace_mul_trace_ring (hn : Continuous n) (hψ : Continuous ψ) 
     ring
   have s3 : ∫ v, 1 / 4 * G2 v ∂Measure.pi (fun _ ↦ haarSU2) =
       ∫ v, 1 / 8 * G3 v ∂Measure.pi (fun _ ↦ haarSU2) := by
-    refine integral_eq_of_update (continuous_const.mul c2) (1, true) fun v ↦ ?_
+    refine integral_eq_of_update (c2.const_mul (1 / 4 : ℂ)) (1, true) fun v ↦ ?_
     simp only [cornerProd, G2, G3]
     have hu : ∀ e x, e ≠ (1, true) → Function.update v (1, true) x e = v e := fun e x h ↦
       Function.update_of_ne h _ _
@@ -322,7 +321,7 @@ theorem integral_trace_mul_trace_ring (hn : Continuous n) (hψ : Continuous ψ) 
     ring
   have s4 : ∫ v, 1 / 8 * G3 v ∂Measure.pi (fun _ ↦ haarSU2) =
       ∫ v, 1 / 16 * cornerProd (fun x ↦ κ x * ψ x) v ∂Measure.pi (fun _ ↦ haarSU2) := by
-    refine integral_eq_of_update (continuous_const.mul c3) (2, true) fun v ↦ ?_
+    refine integral_eq_of_update (c3.const_mul (1 / 8 : ℂ)) (2, true) fun v ↦ ?_
     simp only [cornerProd, G3]
     have hu : ∀ e x, e ≠ (2, true) → Function.update v (2, true) x e = v e := fun e x h ↦
       Function.update_of_ne h _ _

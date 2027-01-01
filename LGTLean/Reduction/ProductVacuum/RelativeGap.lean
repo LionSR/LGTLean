@@ -1032,6 +1032,8 @@ private theorem heavyWeight_low {s : Finset E} {x : Config X}
   simp only [Finset.mem_inter, mem_excited] at he
   exact ⟨e, he.1.1, he.1.2, he.2⟩
 
+set_option maxHeartbeats 450000 in
+-- The two diagonal weights and the low-energy projection are expanded in the same norm estimate.
 /-- From the configurations without a heavy excitation. -/
 private theorem norm_conjTerm_low (i : ι) :
     ‖conjTerm o heavy ω A i * lowProj o heavy (S i)‖ ≤ α i + ω * β i := by
@@ -1072,9 +1074,7 @@ private theorem norm_conjTerm_low (i : ι) :
     conv_lhs => rw [show (Matrix.diagonal fun x ↦ (heavyWeight o heavy ω (S i) x : ℂ)) = W from rfl,
       h2]
     rw [Matrix.add_mul, Matrix.add_mul]
-    congr 1
-    calc _ = W * ((1 - P) * (1 - P)) * A i * P := by rw [h3]
-      _ = _ := by simp only [Matrix.mul_assoc]
+    simp only [Matrix.mul_assoc, ← Matrix.mul_assoc (1 - P) (1 - P), h3]
   rw [h5]
   refine (norm_add_le _ _).trans (add_le_add (h.low_low i) ((Matrix.l2_opNorm_mul _ _).trans ?_))
   exact mul_le_mul h4 (h.low_high i) (norm_nonneg _) h.weight_pos.le

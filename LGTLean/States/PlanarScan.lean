@@ -279,7 +279,7 @@ theorem exists_scan_vector (D : PlanarBounds) {Δ : ℝ} (hΔ : 0 < Δ) (m : ℕ
   obtain ⟨h01, -, e, Ψ₀, hΨ₀, heig, he0, he, hpsd, -, htr⟩ := HTr
     (X := fun v ↦ Fin (groupDim (fun e ↦ s e) pos v))
     (planeDomainGraph Λ) an K Ψ hΨ1 hK hKgap
-    (fun i l ↦ by simpa only [kernelExponent_one] using hKtail i l)
+    (fun i l ↦ by simpa only [SpectralFilter.kernelExponent_one] using hKtail i l)
     (fun x d ↦ card_graphBall_planeDomainGraph_le x d) S₀
     (B * (1 + Real.log ((2 * n : ℕ) : ℝ)) ^ D.a) (by positivity)
     (fun x hx ↦ by

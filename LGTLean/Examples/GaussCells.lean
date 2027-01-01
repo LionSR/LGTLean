@@ -174,10 +174,10 @@ theorem ketL2_vacuum_mem_physicalSubspace {o : κ} {μ₀ : m}
       have h3 : b.repr (b o) (x s).1 * bm.repr (bm μ₀) (x s).2 =
           if x s = (o, μ₀) then 1 else 0 := by
         rw [b.repr_self, bm.repr_self, Finsupp.single_apply, Finsupp.single_apply]
-        have h6 : x s = (o, μ₀) ↔ o = (x s).1 ∧ μ₀ = (x s).2 :=
-          ⟨fun h ↦ by rw [h]; exact ⟨rfl, rfl⟩, fun h ↦ Prod.ext h.1.symm h.2.symm⟩
+        have h6 : x s = (o, μ₀) ↔ (x s).1 = o ∧ (x s).2 = μ₀ :=
+          ⟨fun h ↦ by rw [h]; exact ⟨rfl, rfl⟩, fun h ↦ Prod.ext h.1 h.2⟩
         rw [if_congr h6 rfl rfl]
-        by_cases h4 : o = (x s).1 <;> by_cases h5 : μ₀ = (x s).2 <;> simp only [h4, h5, and_self,
+        by_cases h4 : (x s).1 = o <;> by_cases h5 : (x s).2 = μ₀ <;> simp only [h4, h5, and_self,
           and_true, and_false, ite_true, ite_false, mul_one, mul_zero]
       rcases s with e | v
       · rw [gaugeMatrices_inl, ← h3]

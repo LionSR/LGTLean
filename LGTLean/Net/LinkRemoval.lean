@@ -47,7 +47,7 @@ theorem chainSum_nonneg (ht : ∀ e, 0 ≤ t e) (α : V → ZMod 2) : 0 ≤ chai
 
 theorem abs_chi (α : V → ZMod 2) (σ : V → ℤˣ) : |chi α σ| = 1 := by
   have h1 : α = indicatorTwo (univ.filter fun v ↦ α v ≠ 0) := funext fun v ↦ by
-    rcases Hypercube.zmod_two_eq_zero_or_one (α v) with h | h <;> simp [indicatorTwo, h]
+    rcases ZMod.eq_zero_or_one (α v) with h | h <;> simp [indicatorTwo, h]
   rw [h1, chi_indicatorTwo, abs_spin]
 
 /-- The chains without boundary have the largest weight. -/

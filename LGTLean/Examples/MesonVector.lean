@@ -500,7 +500,7 @@ theorem isMesonOn_mesonConfig (α ρ : Fin L → d A) (i j : n) :
         push_cast
         ring
       · simp
-    change quarkDefect f v (if _ then _ else if _ then _ else _) = _
+    simp only [mesonConfig]
     by_cases h2 : (v : ℕ) = y₁
     · rw [ite_eq_left h2, ite_eq_left (.inl h2), h1]
     · by_cases h3 : (v : ℕ) = y₂

@@ -238,6 +238,7 @@ theorem preGap_bounds (hT : T.Nonempty) (S : CollarScan ↥Λ κ)
   obtain ⟨hnear, hUYeq, hfar, hXU, hXY, hXV, -, hUV, -, -, -⟩ :=
     terminalPartition_collar_geometry hT S hdepth (S.n * S.m) L hL j g
   -- the prefixes
+  have hgeo : S.PrefixGeometry hT L := ⟨hgraph, hdepth, hn, hr, hDpos, hD, hL, hrows⟩
   have hpref : ∃ iN iF : Fin (L + 1),
       positiveDepthPrefix S.A S.depth (iN.val : ℤ) ⊆ positiveNear S.depth σ ∧
       positiveNearMiddle S.depth σ ⊆ positiveDepthPrefix S.A S.depth (iF.val : ℤ) ∧
@@ -249,8 +250,7 @@ theorem preGap_bounds (hT : T.Nonempty) (S : CollarScan ↥Λ κ)
     cases j with
     | inl j =>
       obtain ⟨h1, h2, _, _, h3, h4⟩ :=
-        S.state_prefix_approximation_planeDomainGraph hT hgraph hdepth j.2 g hn
-          (Nat.le_of_lt_succ j.1.isLt) hr hDpos hD hL hrows
+        (S.isBandStatus_state j.2 g).prefix_approximation hgeo (Nat.le_of_lt_succ j.1.isLt)
       obtain ⟨⟨iN, hiN⟩, ⟨iF, hiF⟩⟩ :=
         S.front_positiveDepthPrefix_mem_fixed_family hn hL g (j.2.1 g) j.1.val
           (Nat.le_of_lt_succ j.1.isLt)
@@ -258,8 +258,8 @@ theorem preGap_bounds (hT : T.Nonempty) (S : CollarScan ↥Λ κ)
         by simpa only [hiN] using h3, by simpa only [hiF] using h4⟩
     | inr j =>
       obtain ⟨h1, h2, _, _, h3, h4⟩ :=
-        S.oldChargeState_prefix_approximation_planeDomainGraph hT hgraph hdepth j.2 g hn
-          (Nat.succ_le_of_lt j.1.isLt) hr hDpos hD hL hrows
+        (S.isBandStatus_oldChargeState j.2 g).prefix_approximation hgeo
+          (Nat.succ_le_of_lt j.1.isLt)
       obtain ⟨⟨iN, hiN⟩, ⟨iF, hiF⟩⟩ :=
         S.front_positiveDepthPrefix_mem_fixed_family hn hL g (j.2.1 g) (j.1.val + 1)
           (Nat.succ_le_of_lt j.1.isLt)
@@ -267,7 +267,10 @@ theorem preGap_bounds (hT : T.Nonempty) (S : CollarScan ↥Λ κ)
         by simpa only [hiN] using h3, by simpa only [hiF] using h4⟩
   obtain ⟨iN, iF, hN, hF, hNc, hFc⟩ := hpref
   have hiF : (iF.val : ℤ) ≤ L := by exact_mod_cast Nat.le_of_lt_succ iF.isLt
-  have hFsub := positiveDepthPrefix_subset_truncationSet S hiF
+  have hFsub : positiveDepthPrefix S.A S.depth (iF.val : ℤ) ⊆ S.truncationSet L := by
+    intro x hx
+    obtain ⟨hxA, _, hxj⟩ := Finset.mem_filter.mp hx
+    exact Finset.mem_filter.mpr ⟨hxA, hxj.trans hiF⟩
   have hNF : positiveNear S.depth σ ⊆ positiveNearMiddle S.depth σ :=
     Finset.filter_subset_filter _ Finset.subset_union_left
   have h1 := (abs_entropy_sub_le hΨ hN ((Finset.card_le_card fun x hx ↦

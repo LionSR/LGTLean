@@ -83,7 +83,7 @@ private theorem cutoff_nonneg (A : C(E → G, ℝ)) (a : ℝ) : 0 ≤ cutoff A a
   fun _ ↦ le_min zero_le_one (le_max_left _ _)
 
 private theorem cutoff_pos (h : A x < a) : 0 < cutoff A a x :=
-  lt_min one_pos ((sub_pos.mpr h).trans_le (le_max_right _ _))
+  lt_min one_pos ((sub_pos.mpr h).trans_le (le_max_right (0 : ℝ) (a - A x)))
 
 private theorem cutoff_le_one (A : C(E → G, ℝ)) (a : ℝ) : cutoff A a ≤ 1 :=
   fun _ ↦ min_le_left _ _

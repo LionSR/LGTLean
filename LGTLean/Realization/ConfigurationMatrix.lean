@@ -96,6 +96,7 @@ private theorem configurationBasis_repr_apply_eq (q q' : (∀ e, XL e) × (∀ v
     (configurationBasis 𝕜 XL XM).repr (configurationBasis 𝕜 XL XM q') q =
       if q' = q then 1 else 0 := by
   rw [Module.Basis.repr_self, Finsupp.single_apply]
+  simp only [eq_comm]
 
 variable (Λ : Lattice V E) (link : ∀ e, GaugeLink D (Module.End 𝕜 (XL e →₀ 𝕜)))
   (matter : ∀ v, Matter D (Module.End 𝕜 (XM v →₀ 𝕜)))
@@ -208,7 +209,7 @@ theorem configurationSystem_matterEmb_diagEnd (v : V) (f : XM v → 𝕜) :
     · refine absurd (Prod.ext h1.1 (funext fun w ↦ ?_)) hq
       by_cases hw : w = v
       · subst hw
-        exact h2.symm
+        exact h2
       · exact h1.2 w hw
     · rfl
     · rfl
@@ -228,7 +229,7 @@ theorem configurationSystem_linkEmb_diagEnd (e : E) (f : XL e → 𝕜) :
     · refine absurd (Prod.ext (funext fun w ↦ ?_) h1.1) hq
       by_cases hw : w = e
       · subst hw
-        exact h2.symm
+        exact h2
       · exact h1.2 w hw
     · rfl
     · rfl

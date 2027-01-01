@@ -31,6 +31,8 @@ namespace Untruncated
 
 open SU2Irreps
 
+attribute [local instance high] Subtype.instMeasurableSpace
+
 variable {V E P : Type*} [DecidableEq V] [DecidableEq E] [Fintype V] [Fintype E] [Fintype P]
   (Λ : Lattice V E) (plaq : P → Σ x : V, Λ.Path x x) {g2 : ℝ} (β : ℝ)
 

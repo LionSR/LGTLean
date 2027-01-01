@@ -463,7 +463,6 @@ theorem exists_eigenvalue {k₀ : κ} (hΔ : 0 < Δ) (h : ∀ k, k ≠ k₀ → 
   have he₀ : ∀ k, e₀ k = if k = k₀ then 1 else 0 := fun k ↦ by
     change b.repr (b k₀) k = _
     rw [b.repr_self, Finsupp.single_apply]
-    exact if_congr eq_comm rfl rfl
   have hinner : ∀ x : ℓ²(κ, ℂ), ⟪e₀, x⟫_ℂ = x k₀ := fun x ↦ by
     rw [lp.inner_eq_tsum, tsum_eq_single k₀]
     · rw [he₀, ite_eq_left rfl]

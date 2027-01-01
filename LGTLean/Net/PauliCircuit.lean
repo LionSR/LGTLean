@@ -379,8 +379,8 @@ theorem rotCoef_pauliString (v q p : PauliVector J) :
       sign ((form J).B p v) • pauliString p := by
     rw [pauliString_comm p v, Matrix.smul_mul, Matrix.mul_assoc, pauliString_mul_self,
       Matrix.mul_one]
-  rcases Hypercube.zmod_two_eq_zero_or_one ((form J).B q v) with h1 | h1 <;>
-    rcases Hypercube.zmod_two_eq_zero_or_one ((form J).B p v) with h2 | h2 <;>
+  rcases ZMod.eq_zero_or_one ((form J).B q v) with h1 | h1 <;>
+    rcases ZMod.eq_zero_or_one ((form J).B p v) with h2 | h2 <;>
       simp [rotCoef, h, h1, h2, sign_zero, sign_one] <;> module
 
 theorem circuitCoef_stayPath {K : ℕ} (g : Fin K → PauliVector J) (q p : PauliVector J) :

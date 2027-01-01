@@ -53,7 +53,6 @@ theorem norm_sq_toL2 (y : M) : ‖toL2 b y‖ ^ 2 = (basisInner b y y).re := by
 theorem toL2_basis [DecidableEq X] (x : X) : toL2 b (b x) = lp.single 2 x (1 : ℂ) := by
   refine lp.ext <| funext fun x' ↦ ?_
   rw [toL2_apply, b.repr_self, lp.single_apply, Finsupp.single_apply, Pi.single_apply]
-  simp [eq_comm]
 
 /-! ### Unbounded operators -/
 

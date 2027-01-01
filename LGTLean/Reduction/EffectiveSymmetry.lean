@@ -160,7 +160,12 @@ theorem wordFour_self (T : OpFamily 𝔼 κ) (X : Finset 𝔼) : wordFour I hJ h
   rw [wordFour, secondMap_self, map_add, map_add, map_add, map_smul, map_smul, map_smul, map_smul,
     map_smul, map_smul, map_smul, Pi.add_apply, Pi.add_apply, real_smul_apply, real_smul_apply,
     real_smul_apply]
-  simp only [Complex.ofReal_inv, Complex.ofReal_ofNat]
+  have hs : ∀ F G, stepMap I hJ hh F G = commFamily (fluxGenerator I hJ hh F) G :=
+    fun _ _ ↦ rfl
+  have hc : creatorMap h I T = creatorPair h I T := rfl
+  have hd : diagonalMap h I T = diagonalPair h I T := rfl
+  simp only [Function.iterate_succ_apply', Function.iterate_zero_apply,
+    Complex.ofReal_inv, Complex.ofReal_ofNat, hs, hc, hd]
   rfl
 
 /-- **The effective terms as a sum of words.** -/

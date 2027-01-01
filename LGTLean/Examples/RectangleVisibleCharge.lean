@@ -177,7 +177,7 @@ theorem znPotential_eq_trace (a : Multiplicative (ZMod N)) :
       star (znCharacter 1 a).trace) := by
   rw [trace_znCharacter, one_mul, Complex.ofReal_one, one_mul, Complex.star_def,
     ← AddChar.map_neg_eq_conj, SquareTorus.stdAddChar_add_neg, znPotential]
-  congr 2
+  refine congrArg (fun t : ℝ ↦ ((2 * Real.cos t : ℝ) : ℂ)) ?_
   ring_nf
 
 /-- The two forms of the Hamiltonian differ by the constant `2 λ` for every link. -/

@@ -165,7 +165,7 @@ theorem insertSign_spec {a : n} {t : Finset n} (ha : a ∉ t) :
   have hu' : cdag a (basis n t) = ((u : ℤ) : ℂ) • basis n (insert a t) := by
     rw [hu, Units.smul_def, Int.cast_smul_eq_zsmul]
   have hs : insertSign a t = ((u : ℤ) : ℂ) := by
-    rw [insertSign, hu', map_smul, Module.Basis.repr_self, Finsupp.smul_apply,
+    rw [insertSign, hu', map_smul, Module.Basis.repr_self, _root_.smul_apply,
       Finsupp.single_eq_same, smul_eq_mul, mul_one]
   rw [hs]
   refine ⟨hu', ?_⟩
@@ -256,24 +256,25 @@ theorem basisConj_cdag_single_apply (a : n) (o o' : Finset n) :
   by_cases h1 : a ∈ o'
   · rw [cdag_basis_of_mem h1, map_zero, Finsupp.zero_apply]
     by_cases h2 : a ∈ o
-    · rw [c_basis_of_mem h2, map_smul, Module.Basis.repr_self, Finsupp.smul_apply,
+    · rw [c_basis_of_mem h2, map_smul, Module.Basis.repr_self, _root_.smul_apply,
         Finsupp.single_apply,
-        ite_eq_right (fun (h : o.erase a = o') ↦ Finset.notMem_erase a o (h ▸ h1)), smul_zero,
+        ite_eq_right (fun (h : o' = o.erase a) ↦ Finset.notMem_erase a o (h ▸ h1)), smul_zero,
         star_zero]
     · rw [c_basis_of_notMem h2, map_zero, Finsupp.zero_apply, star_zero]
-  · rw [cdag_basis_of_notMem h1, map_smul, Module.Basis.repr_self, Finsupp.smul_apply,
+  · rw [cdag_basis_of_notMem h1, map_smul, Module.Basis.repr_self, _root_.smul_apply,
       Finsupp.single_apply]
     by_cases h2 : a ∈ o
-    · rw [c_basis_of_mem h2, map_smul, Module.Basis.repr_self, Finsupp.smul_apply,
+    · rw [c_basis_of_mem h2, map_smul, Module.Basis.repr_self, _root_.smul_apply,
         Finsupp.single_apply]
       by_cases h3 : insert a o' = o
       · subst h3
         rw [ite_eq_left rfl, Finset.erase_insert h1, ite_eq_left rfl, smul_eq_mul, mul_one,
           star_insertSign]
-      · rw [ite_eq_right h3, ite_eq_right (fun h ↦ h3 (by rw [← h, Finset.insert_erase h2])),
+      · rw [ite_eq_right (Ne.symm h3),
+          ite_eq_right (fun h ↦ h3 (by rw [h, Finset.insert_erase h2])),
           smul_zero, smul_zero, star_zero]
     · rw [c_basis_of_notMem h2, map_zero, Finsupp.zero_apply, star_zero,
-        ite_eq_right (fun (h : insert a o' = o) ↦ h2 (h ▸ Finset.mem_insert_self a o')), smul_zero]
+        ite_eq_right (fun (h : o = insert a o') ↦ h2 (h ▸ Finset.mem_insert_self a o')), smul_zero]
 
 /-- **`c†_a` in the occupation basis**: `|t⟩ ↦ ε_{a,t} |t ∪ {a}⟩` for `a ∉ t`, and `0` for
 `a ∈ t`. -/
@@ -355,7 +356,7 @@ private theorem ιMulti_eq_det_smul (w : Fin (Finset.univ : Finset n).card → n
       univBasis)
   simp only [LinearMap.compAlternatingMap_apply, Module.Basis.coord_apply,
     _root_.smul_apply, smul_eq_mul] at h
-  rw [h, map_smul, Finsupp.smul_apply, smul_eq_mul, mul_comm]
+  rw [h, map_smul, _root_.smul_apply, smul_eq_mul, mul_comm]
 
 /-- **The second quantization acts on the full site by the determinant**:
 `Λ(M) ψ†_1 ⋯ ψ†_n |Ω⟩ = det(M) ψ†_1 ⋯ ψ†_n |Ω⟩`. Source: arXiv:1409.3085v2, lines 260–276 (the

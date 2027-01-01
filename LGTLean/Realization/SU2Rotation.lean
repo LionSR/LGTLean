@@ -61,7 +61,7 @@ theorem rep_mul_drep (k : ℕ) {M N N' : Matrix (Fin 2) (Fin 2) ℂ} (h : M * N 
   rw [drep, drep, rep_mul_mat, mat_mul_rep]
   congr 1
   refine LinearMap.ext fun p ↦ ?_
-  exact subst_dsubst (by rw [← Matrix.transpose_mul, ← Matrix.transpose_mul, h]) p
+  exact subst_dsubst (A := Mᵀ) (B := Nᵀ) (B' := N'ᵀ) (by rw [← Matrix.transpose_mul, ← Matrix.transpose_mul, h]) p
 
 variable {G : Type*} [Group G] {D : G →* Matrix (Fin 2) (Fin 2) ℂ}
 

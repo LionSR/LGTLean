@@ -126,7 +126,7 @@ theorem abs_sub_lt_two (v : V) (μ : ℝ) (hμ : μ ∈ spectrum ℝ (1 - S.gaus
     rcases (isIdempotentElem_gaussLaw v).spectrum_subset ℝ hν with rfl | rfl <;> norm_num
 
 theorem norm_gaussLaw_le (v : V) : ‖1 - S.gaussProjector v‖ ≤ 1 :=
-  IsStarProjection.norm_le _ ⟨isIdempotentElem_gaussLaw v, hS.isSelfAdjoint_gaussLaw v⟩
+  IsStarProjection.norm_le ⟨isIdempotentElem_gaussLaw v, hS.isSelfAdjoint_gaussLaw v⟩
 
 /-- A relative bound on the change of `1 - P_v` is a bound on the change of `P_v`. -/
 theorem norm_flow_gaussProjector_sub_le {H : Matrix ((E → G) × M) ((E → G) × M) ℂ} (v : V)

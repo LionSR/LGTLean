@@ -200,7 +200,7 @@ theorem trace_square : (doublet ((boxPath y 3 3).holonomy g)).trace =
   simp only [ringTrace, ← map_mul]
   refine Eq.trans ?_ (conj ((sndStep 3).element y g * ((midStep 3).element y g *
     (outStep (0, false)).rev.element y g)) _)
-  congr 2
+  refine congrArg (fun u : SU2 ↦ (doublet u).trace) ?_
   have e0 : (3 + 1 : Fin 4) = 0 := rfl
   have e1 : (0 + 1 : Fin 4) = 1 := rfl
   have e2 : (1 + 1 : Fin 4) = 2 := rfl

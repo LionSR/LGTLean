@@ -20,7 +20,7 @@ QICLean proves that an operator commuting with all unitary tensor powers commute
 commutant of the copy permutations
 (`TensorPower.commute_of_mem_commutant_of_forall_unitary`). Here it is concluded, by Maschke's
 theorem and the Jacobson density theorem, that such an operator is a combination of the copy
-permutations (`PermutationRepresentation.mem_span_permOp`), and the determinant is removed: a
+permutations (`PermutationRepresentation.mem_span_permOp_of_finite`), and the determinant is removed: a
 unitary matrix is a scalar times a special unitary one, and the scalar acts by the same power on
 both sides.
 
@@ -41,7 +41,7 @@ variable {G Y : Type*} [Group G] [Finite G] [Fintype Y] [DecidableEq Y]
 open scoped MonoidAlgebra in
 /-- **The double commutant of the permutation operators of a finite group**: a matrix commuting
 with every matrix that commutes with the permutation operators is a combination of them. -/
-theorem mem_span_permOp (φ : G →* Equiv.Perm Y) {X : Matrix Y Y ℂ}
+theorem mem_span_permOp_of_finite (φ : G →* Equiv.Perm Y) {X : Matrix Y Y ℂ}
     (hX : ∀ Z : Matrix Y Y ℂ, (∀ g, Commute (permOp φ g) Z) → Commute X Z) :
     X ∈ Submodule.span ℂ (Set.range (permOp φ)) := by
   classical
@@ -153,7 +153,7 @@ theorem mem_span_matching (hcard : Fintype.card I = Fintype.card J)
     change X.submatrix ε ε' * tensorPow W = tensorPow W * X.submatrix ε ε'
     conv_lhs => rw [hpow']
     rw [hpow, submatrix_mul_equiv, submatrix_mul_equiv, hX W hW]
-  have h := mem_span_permOp (copyPerm Ω (Fintype.card J)) (X := X.submatrix ε ε') fun Z hZ ↦
+  have h := mem_span_permOp_of_finite (copyPerm Ω (Fintype.card J)) (X := X.submatrix ε ε') fun Z hZ ↦
     commute_of_mem_commutant_of_forall_unitary hU Z hZ
   have h' := Submodule.apply_mem_span_image_of_mem_span
     ((reindexLinearEquiv ℂ ℂ ε ε').toLinearMap) h

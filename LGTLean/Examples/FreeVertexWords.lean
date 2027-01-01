@@ -326,11 +326,11 @@ theorem fockTwist_ketL2 (ho : ∃ c, b o = algebraMap ℂ (Space D) c) {z : E �
         exact RepFunctions.ext fun x ↦ rfl
       rw [hy, h5, b.repr_self, Finsupp.single_apply] at h4
       rw [hy]
-      exact ((ite_ne_right_iff.1 h4).1).symm
+      exact (ite_ne_right_iff.1 h4).1
     · exact h2 v
   have h2 : fockTwist b Λ z ζ (ketL2 y) = fockTwist b Λ z ζ (ketL2 y) y • ketL2 y := by
     refine lp.ext (funext fun x ↦ ?_)
-    rw [lp.coeFn_smul, Pi.smul_apply, smul_eq_mul, ketL2_apply]
+    rw [FunLike.coe_smul, Pi.smul_apply, smul_eq_mul, ketL2_apply]
     by_cases hx : x = y
     · rw [hx, ite_eq_left rfl, mul_one]
     · rw [h1 x hx, ite_eq_right hx, mul_zero]

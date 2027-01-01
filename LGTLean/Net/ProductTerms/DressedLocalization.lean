@@ -120,8 +120,8 @@ theorem exists_supported_gaussian_integral_dressed {V : Type*} [Fintype V] [Deci
     exists_supported_projected_relative_evolution Bgen hH' hH
   set Wt : ℝ → Matrix (Config X) (Config X) ℂ := fun t ↦
     hermitianUnitaryPath N' t * W * hermitianUnitaryPath N (-t) with hWt
-  have hWn (t : ℝ) : ‖Wt t‖ = ‖W‖ := GaussianFilter.norm_intertwinerIntegrand hN' hN W t
-  have hWc : Continuous Wt := GaussianFilter.continuous_intertwinerIntegrand N' N W
+  have hWn (t : ℝ) : ‖Wt t‖ = ‖W‖ := norm_hermitianUnitaryPath_conj hN' hN W t
+  have hWc : Continuous Wt := continuous_hermitianUnitaryPath_conj N' N W
   have hrelative (t : ℝ) (ht : |t| ≤ T) :
       ‖hermitianUnitaryPath H' t * hermitianUnitaryPath H (-t) - U t‖ ≤ εgen * |t| :=
     hcompare t _ (fun s hs ↦ hgen s ((show |s| ≤ |t| by
@@ -134,7 +134,7 @@ theorem exists_supported_gaussian_integral_dressed {V : Type*} [Fintype V] [Deci
       ← Matrix.mul_assoc (hermitianUnitaryPath H' (-t)) (hermitianUnitaryPath H' t),
       ← hermitianUnitaryPath_add, neg_add_cancel, hermitianUnitaryPath_zero, Matrix.one_mul]
   have hEv (t : ℝ) : ‖heisenbergEvolution H' t (Wt t)‖ = ‖W‖ :=
-    (norm_hermitianUnitaryPath_conj hH' (Wt t) t).trans (hWn t)
+    (norm_hermitianUnitaryPath_conj hH' hH' (Wt t) t).trans (hWn t)
   let f := fun t : ℝ ↦ regionExpectation Bobs (heisenbergEvolution H' t (Wt t)) * U t
   have hpoint (t : ℝ) (ht : |t| ≤ T) :
       ‖f t - hermitianUnitaryPath (H' + N') t * W * hermitianUnitaryPath (H + N) (-t)‖ ≤

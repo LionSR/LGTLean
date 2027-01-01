@@ -60,7 +60,7 @@ theorem exists_norm_cut_compl_boxConfig_lt (Ω : ConfigL2 𝔼 κ) {η : ℝ} (h
     ∃ s : 𝔼 → Finset κ, ‖cut (Set.range (boxConfig s))ᶜ Ω‖ < η := by
   classical
   obtain ⟨F, hF⟩ := ((tendsto_cut Ω).eventually (Metric.ball_mem_nhds Ω hη)).exists
-  refine ⟨fun e ↦ F.image fun k ↦ k e, lt_of_le_of_lt ?_ (mem_ball_iff_norm'.1 hF)⟩
+  refine ⟨fun e ↦ F.image fun k ↦ k e, lt_of_le_of_lt ?_ (show ‖Ω - cut (↑F) Ω‖ < η by rwa [← dist_eq_norm, dist_comm])⟩
   rw [sub_cut_apply]
   refine norm_cut_le_of_subset (Set.compl_subset_compl.2 fun k hk ↦ ?_) Ω
   exact ⟨fun e ↦ ⟨k e, Finset.mem_image_of_mem _ hk⟩, rfl⟩

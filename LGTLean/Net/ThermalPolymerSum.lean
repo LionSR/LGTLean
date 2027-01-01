@@ -245,7 +245,7 @@ theorem cellWeight_univ_eq_trace (C : Finset (K ⊕ (V ⊕ Fin 2))) :
         (localPart_mem hG.diagonal_mem hG.term_mem _)
     · exact siteDiagonal_mem hG.diagonal_mem fun s hs x ↦ ite_eq_right hs
   rw [cellWeight, ← trace_mul_vacuumFactor, hYc, ← hvac]
-  congr 1
+  apply congrArg Matrix.trace
   calc cellOp r u h T β ends Lk gp hG.gauss_commute A R univ C * vac
       = cellProduct gp hG.gauss_commute univ F *
           (localPart u h T β C.toLeft * D * sourceOp A C.toRight.toRight * vac) := by

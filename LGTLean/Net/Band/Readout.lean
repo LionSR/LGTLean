@@ -3,6 +3,7 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
+import QICLean.Analysis.Norm.MatrixToEuclidean
 import LGTLean.Net.GappedVacua
 import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Range
 
@@ -34,7 +35,8 @@ def readout (m d x : ℝ) : ℝ := 2 * d * (x - m) / (d ^ 2 + (x - m) ^ 2)
 theorem readout_continuous (m : ℝ) {d : ℝ} (hd : 0 < d) :
     Continuous (readout m d) := by
   unfold readout
-  exact Continuous.div (by fun_prop) (by fun_prop) fun _ ↦ by positivity
+  refine Continuous.div (f := fun x ↦ 2 * d * (x - m)) (g := fun x ↦ d ^ 2 + (x - m) ^ 2)
+    (by fun_prop) (by fun_prop) fun _ ↦ by positivity
 
 theorem abs_readout_le (m x : ℝ) {d : ℝ} (hd : 0 < d) : |readout m d x| ≤ 1 := by
   have hp : 0 < d ^ 2 + (x - m) ^ 2 := by positivity
@@ -79,7 +81,7 @@ private theorem residual_bound {F : Matrix n n ℂ} (hF : F.IsHermitian) {f : �
   have hD : (F - (a : ℂ) • 1).IsHermitian :=
     hF.sub (isHermitian_one.smul (by simp [isSelfAdjoint_iff]))
   have hq := re_inner_le hle x
-  rw [toEuclideanLin_mul, LinearMap.comp_apply, LGT.inner_toEuclideanLin_comm hD,
+  rw [toEuclideanLin_mul_apply, LGT.inner_toEuclideanLin_comm hD,
     inner_self_eq_norm_sq_to_K] at hq
   simp only [map_smul, map_sub, LinearMap.sub_apply, LinearMap.smul_apply,
     toLpLin_one, LinearMap.id_apply, inner_smul_right, inner_sub_right,

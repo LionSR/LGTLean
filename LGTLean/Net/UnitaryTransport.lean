@@ -229,10 +229,10 @@ open Classical in
 theorem sliceL2_toL2_basis (r : R) (q : κ) :
     sliceL2 e r (toL2 b (b q)) = if (e q).1 = r then toL2 c (c (e q).2) else 0 := by
   refine lp.ext (funext fun n ↦ ?_)
-  rw [sliceL2_apply, toL2_apply, b.repr_self, Finsupp.single_apply, Equiv.eq_symm_apply]
+  rw [sliceL2_apply, toL2_apply, b.repr_self, Finsupp.single_apply, Equiv.symm_apply_eq]
   by_cases h : (e q).1 = r
   · simp [h, Finsupp.single_apply, Prod.ext_iff]
-  · simp [h, Prod.ext_iff]
+  · simp [h, Ne.symm h, Prod.ext_iff]
 
 /-- The vector on the line `{r} × N` given by a vector `x`. -/
 def fiberMap (r : R) : L →ₗ[ℂ] M := c.constr ℂ fun n ↦ b (e.symm (r, n))

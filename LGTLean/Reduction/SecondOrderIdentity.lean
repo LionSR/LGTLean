@@ -227,8 +227,7 @@ theorem generator_apply (hK : ∀ X, K X ∈ 𝒞 X) (hKP : ∀ X, K X * pattern
     (hψ : ∀ x, ψ x ≠ 0 → ∑ b, h b x = ε) (x : 𝔼 → κ) :
     (∑ X, stepGenerator (fun Z ↦ invEnergy h I Z J hJ hh * K Z) X) ψ x =
       ((∑ b, h b x - ε)⁻¹ : ℝ) * (∑ X, (K X + star (K X))) ψ x := by
-  rw [_root_.sum_apply, _root_.sum_apply, lp.coeFn_sum, lp.coeFn_sum, Finset.sum_apply,
-    Finset.sum_apply, Finset.mul_sum]
+  simp only [_root_.sum_apply, Finset.mul_sum]
   exact Finset.sum_congr rfl fun X _ ↦ apply_eq_of_ketL2 (d := fun x ↦ ∑ b, h b x)
     (f := fun t ↦ t⁻¹) (fun x y ↦ generator_ketL2_apply hh hJ (h𝒞.admissible X _ (hK X)) (hKP X)
       (hPK X) x y) hψ x

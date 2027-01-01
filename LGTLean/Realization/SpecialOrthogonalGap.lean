@@ -3,6 +3,7 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
+import Mathlib.Analysis.CStarAlgebra.Matrix
 import Mathlib.Analysis.InnerProductSpace.Projection.FiniteDimensional
 import Mathlib.Analysis.Normed.Module.Connected
 import LGTLean.Realization.UnitaryLinkHaar
@@ -369,7 +370,7 @@ instance instCompactSpaceSpecialOrthogonal : CompactSpace (specialOrthogonalGrou
       continuous_const).inter (isClosed_eq continuous_id.matrix_det continuous_const)
   have h2 : Continuous fun A : Matrix n n ℂ ↦ A.map Complex.re :=
     continuous_id.matrix_map Complex.continuous_re
-  refine ((isCompact_unitaryGroup n).image h2).of_isClosed_subset h1 fun A hA ↦
+  refine (Matrix.isCompact_unitary.image h2).of_isClosed_subset h1 fun A hA ↦
     ⟨A.map Complex.ofReal, specialOrthogonalHom_mem_unitaryGroup ⟨A, hA⟩, ?_⟩
   ext i j
   simp

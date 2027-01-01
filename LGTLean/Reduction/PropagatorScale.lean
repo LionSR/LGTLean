@@ -40,7 +40,6 @@ theorem propagator_smul {r : ℝ} (hd : ∀ x, d' x = r * d x) (hVV : V' = (r : 
     refine h1.congr_deriv ?_
     rw [field_apply, field_apply, phase_const_mul, phase_const_mul, smul_apply, map_smul, mul_one,
       mul_neg, Complex.coe_smul, smul_comm]
-    rfl
   have h1 := congrFun (eq_solution h) t
   simp only [mul_zero, solution_zero] at h1
   rw [propagator_apply, propagator_apply, ← h1, phase_const_mul]

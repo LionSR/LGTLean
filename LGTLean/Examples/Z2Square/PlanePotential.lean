@@ -80,12 +80,12 @@ theorem summable_linkDistance : Summable fun e : 𝔼 ↦ (1 / 2 : ℝ) ^ linkDi
     have h2 : Summable fun n : ℕ ↦ (1 / 2 : ℝ) ^ n :=
       summable_geometric_of_lt_one (by norm_num) (by norm_num)
     exact summable_int_iff_summable_nat_and_neg.2 ⟨by simpa using h2, by simpa using h2⟩
-  have h2 : Summable fun v : ℤ × ℤ ↦ (1 / 2 : ℝ) ^ v.1.natAbs * (1 / 2 : ℝ) ^ v.2.natAbs :=
-    h1.mul_of_nonneg h1 (fun _ ↦ by positivity) fun _ ↦ by positivity
+  have hp (n : ℤ) : 0 ≤ (1 / 2 : ℝ) ^ n.natAbs := pow_nonneg (by norm_num) _
+  have h2 := h1.mul_of_nonneg h1 hp hp
   have h3 : Summable fun e : 𝔼 ↦
       ((1 / 2 : ℝ) ^ e.1.1.natAbs * (1 / 2 : ℝ) ^ e.1.2.natAbs) * (fun _ : Bool ↦ (1 : ℝ)) e.2 :=
     h2.mul_of_nonneg (g := fun _ : Bool ↦ (1 : ℝ)) (Summable.of_finite)
-      (fun _ ↦ by positivity) fun _ ↦ zero_le_one
+      (fun p ↦ mul_nonneg (hp p.1) (hp p.2)) fun _ ↦ zero_le_one
   refine h3.congr fun e ↦ ?_
   rw [linkDistance, pow_add, mul_one]
 

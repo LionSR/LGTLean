@@ -410,8 +410,9 @@ private theorem overlap {u : E → Circle} (hx : P.cost x u < a) (hy : P.cost y 
   let v : C(E → Circle, ℝ) :=
     ⟨fun w ↦ min 1 (max 0 (a - max (P.cost x w) (P.cost y w))), by fun_prop⟩
   have hv : 0 ≤ v := fun _ ↦ le_min zero_le_one (le_max_left _ _)
-  have hvu : 0 < v u :=
-    lt_min one_pos ((sub_pos.mpr (max_lt hx hy)).trans_le (le_max_right _ _))
+  have hvu : 0 < v u := by
+    change 0 < min 1 (max 0 (a - max (P.cost x u) (P.cost y u)))
+    exact lt_min one_pos ((sub_pos.mpr (max_lt hx hy)).trans_le (le_max_right _ _))
   have hm : 0 < mean μ v := v.continuous.integral_pos_of_hasCompactSupport_nonneg_ne_zero
     (HasCompactSupport.of_compactSpace _) (fun _ ↦ hv _) hvu.ne'
   refine ⟨4 * (2 * π ^ 2 * 15360) / mean μ v, by positivity, ?_⟩

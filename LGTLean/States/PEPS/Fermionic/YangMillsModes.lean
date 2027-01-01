@@ -386,7 +386,7 @@ theorem modeMap_injective [Finite n] [Finite E'] [Finite M] :
       Finsupp.single_apply]
     by_cases h : k' = k
     · subst h; simp
-    · rw [ite_eq_right h]
+    · rw [ite_eq_right (Ne.symm h)]
       by_cases h2 : emptyVertices k' = emptyVertices k
       · rw [ite_eq_right (c := (fun v ↦ (k (.inr v)).2) = _), mul_zero]
         intro h3
@@ -396,7 +396,7 @@ theorem modeMap_injective [Finite n] [Finite E'] [Finite M] :
         · have h4 : (emptyVertices k' (.inr v)).1 = (emptyVertices k (.inr v)).1 := by
             rw [h2]
           exact Prod.ext h4 (congrFun h3 v).symm
-      · rw [ite_eq_right h2, zero_mul]
+      · rw [ite_eq_right (Ne.symm h2), zero_mul]
   intro ψ ψ' h
   ext k
   have h2 := LinearMap.congr_fun (h1 k) ψ

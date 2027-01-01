@@ -64,24 +64,22 @@ theorem regionEntropy_biUnion_le_rotations (Ω : EuclideanSpace ℂ (∀ v, Fin 
   -- the chain rule for each rotation
   have hchain : ∀ k, S (Finset.univ.biUnion Xs) = ∑ i, term k i := by
     intro k
-    have h := sum_sub_filter_key_eq (κ k) (hκ k) (fun s ↦ S (s.biUnion Xs)) Finset.univ
-    simp only [Finset.biUnion_empty] at h
-    rw [show S ∅ = 0 from ManyBody.regionEntropy_empty _ Ω hΩ, sub_zero] at h
-    rw [← h]
-    refine Finset.sum_congr rfl fun i _ ↦ ?_
-    have hins : (Finset.univ.filter fun j ↦ κ k j ≤ κ k i) =
-        insert i (Finset.univ.filter fun j ↦ κ k j < κ k i) := by
-      ext j
-      simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_insert]
-      constructor
-      · intro hj
-        rcases hj.lt_or_eq with hj | hj
-        · exact Or.inr hj
-        · exact Or.inl (hκ k hj)
-      · rintro (rfl | hj)
-        exacts [le_rfl, hj.le]
-    simp only [term, pre]
-    rw [hins, Finset.biUnion_insert]
+    let U (s : Finset ι) (i : ι) := (s.filter fun j ↦ κ k j < κ k i).biUnion Xs
+    have H (s : Finset ι) : S (s.biUnion Xs) =
+        ∑ i ∈ s, (S (Xs i ∪ U s i) - S (U s i)) := by
+      induction s using Finset.induction_on_max_value (κ k) with
+      | empty => simp [S, ManyBody.regionEntropy_empty _ Ω hΩ]
+      | insert i s hi hmax ih =>
+        have hlt : ∀ j ∈ s, κ k j < κ k i := fun j hj ↦
+          lt_of_le_of_ne (hmax j hj) fun h ↦ hi (hκ k h ▸ hj)
+        have hlast : U (insert i s) i = s.biUnion Xs := by
+          unfold U
+          rw [Finset.filter_insert, ite_eq_right (lt_irrefl _), Finset.filter_true_of_mem hlt]
+        have hprev (j : ι) (hj : j ∈ s) : U (insert i s) j = U s j := by
+          simp only [U, Finset.filter_insert, ite_eq_right (not_lt.mpr (hlt j hj).le)]
+        rw [Finset.biUnion_insert, Finset.sum_insert hi, hlast,
+          Finset.sum_congr rfl fun j hj ↦ by rw [hprev j hj], ← ih, sub_add_cancel]
+    exact H Finset.univ
   -- disjointness from the predecessors
   have hpre : ∀ k i, Disjoint (Xs i) (pre k i) := fun k i ↦ by
     refine (Finset.disjoint_biUnion_right _ _ _).mpr fun j hj ↦ hdisj ?_

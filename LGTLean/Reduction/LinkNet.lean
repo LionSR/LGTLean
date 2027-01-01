@@ -170,7 +170,7 @@ def FluxConfig.finsupp (E F : Type*) [AddCommGroup F] : FluxConfig (E →₀ F) 
   injective := DFunLike.coe_injective
   exists_restrict Y x := by
     classical
-    exact ⟨x.filter (· ∈ Y), fun e he ↦ by simp [he], fun e he ↦ by simp [he]⟩
+    exact ⟨x.filter (· ∈ Y), fun e he ↦ ite_eq_left he, fun e he ↦ ite_eq_right he⟩
 
 /-! ### The net -/
 

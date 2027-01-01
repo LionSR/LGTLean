@@ -260,7 +260,7 @@ theorem coupledMean_eq_dual (h : IsExactOn A S src dst) {t : P → ℝ} (ht : �
       refine (Equiv.sum_comp (signEquivTwo W).symm fun s ↦ c / 2 * (Ising.weight src dst u s +
         ε * (spin {src i} s * spin {dst i} s * Ising.weight src dst u s))).trans ?_
       rw [← mul_sum, sum_add_distrib, ← mul_sum]
-  have hx : ∀ x : ZMod 2, x = 0 ∨ x = 1 := Hypercube.zmod_two_eq_zero_or_one
+  have hx : ∀ x : ZMod 2, x = 0 ∨ x = 1 := ZMod.eq_zero_or_one
   have e0 := hsum 0 1 fun x y ↦ by
     rcases hx x with rfl | rfl <;> rcases hx y with rfl | rfl <;> norm_num [signTwo, sgnR]
     decide

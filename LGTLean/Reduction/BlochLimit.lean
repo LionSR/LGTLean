@@ -281,7 +281,7 @@ theorem differentiableOn_latticeSum {s₀ : (Fin D → ℤ) → ℂ} {C : ℝ} (
 theorem latticeSum_add_two_pi (s : (Fin D → ℤ) → ℂ) (k : Fin D → ℂ) (n : Fin D → ℤ) :
     latticeSum s (fun μ ↦ k μ + 2 * Real.pi * n μ) = latticeSum s k := by
   refine tsum_congr fun z ↦ ?_
-  congr 1
+  refine congrArg (· * s z) ?_
   rw [Complex.exp_eq_exp_iff_exists_int]
   refine ⟨∑ μ, n μ * z μ, ?_⟩
   simp only [intPairing]

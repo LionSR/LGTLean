@@ -563,8 +563,7 @@ theorem IsGeneratedBy.isDrivenSolution {U : UnitaryFlow ℓ²(κ, ℂ)} {H A : M
   refine ⟨U.continuous x, fun k t ↦ ?_⟩
   have hsingle : ∀ v : ℓ²(κ, ℂ), ⟪toL2 b (b k), v⟫_ℂ = v k := fun v ↦ by
     have h1 : toL2 b (b k) = lp.single (E := fun _ : κ ↦ ℂ) 2 k (1 : ℂ) := lp.ext (funext fun j ↦ by
-      rw [toL2_apply, b.repr_self, lp.single_apply, Finsupp.single_apply, Pi.single_apply]
-      exact if_congr eq_comm rfl rfl)
+      rw [toL2_apply, b.repr_self, lp.single_apply, Finsupp.single_apply, Pi.single_apply])
     rw [h1, lp.inner_single_left]; simp
   -- the derivative of the component
   have hd : ∀ s, HasDerivAt (fun s ↦ U s x k)

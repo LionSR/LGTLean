@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.States.BNTExpansion
-import TNLean.MPS.CanonicalForm.BlockSeparation.PostBlockedRepresentativeSpan
+import TNLean.MPS.CanonicalForm.BlockSeparation.DirectSum
 
 /-!
 # Local symmetries of the normal components of a matrix product state
@@ -69,7 +69,8 @@ private theorem basis_sum_smul_evalWord_eq_of_presentation
     (b : Fin P.basisCount) :
     ∑ s, c s • Kraus.evalWord (P.basis b) (u s) = Kraus.evalWord (P.basis b) v := by
   classical
-  obtain ⟨L₀, hSpan⟩ := hCF.eventuallyRepresentativeWordTupleSpan
+  obtain ⟨L₀, hSpan⟩ := exists_forall_ge_wordTupleSpanTop_of_isNormal
+    hCF.basis_isNormal hCF.basis_dim_pos hCF.basis_distinct
   obtain ⟨M, hM, hcoeff⟩ : ∃ M ≥ L₀ + k, P.coeff M b ≠ 0 := by
     have := P.coeff_not_eventually_zero b
     rw [Filter.not_eventually] at this
@@ -118,7 +119,7 @@ theorem basis_sum_smul_evalWord_eq (hE : IsBNTExpansion P A) {ι : Type*} [Finty
     ∑ s, c s • Kraus.evalWord (P.basis b) (u s) = Kraus.evalWord (P.basis b) v := by
   obtain ⟨B', ζ, hζ, hG, hP, hmpv⟩ := hE.exists_presentation_mpv_eq
   have htr : ∀ l : List α, trace (Kraus.evalWord (copySum P A) l) =
-      trace (Kraus.evalWord (mulWeights (P.withBasis B') ζ hζ).toTensor l) := fun l ↦ by
+      trace (Kraus.evalWord (mulWeights (P.replaceBasis B') ζ hζ).toTensor l) := fun l ↦ by
     simpa only [mpv_eq, coeff_eq, List.ofFn_get] using hmpv l.length l.get
   simp only [htr] at h
   have hB' := basis_sum_smul_evalWord_eq_of_presentation hP c u hu v hv h b

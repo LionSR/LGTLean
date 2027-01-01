@@ -596,6 +596,9 @@ theorem norm_sq_resonantPart :
     ring
   exact_mod_cast h'
 
+set_option maxHeartbeats 365000 in
+-- The two resonant pairs enter the same quadratic expectation on the four-site space.
+set_option maxRecDepth 4096 in
 /-- **A lower bound for the violation of the product state of the source.** Let `J_a, J_f ≠ 0`,
 `c₁ + c₂ = 0` and `c₃ = c₄ = c`. At the time `s / λ` the violation is at least
 `p (1 - cos(ω s)) + q (1 - cos(ω' s)) - C |λ| (1 + |s|)`. -/
@@ -666,6 +669,10 @@ theorem exists_le_violation_sourceState (hJa : Ja ≠ 0) (hf : f ≠ 0) :
   rw [half] at bx bw
   -- the product state
   obtain ⟨r, hr⟩ := exists_sourceState_eq (f := f) hJa
+  rw [← hH₀] at hr
+  unfold faulty
+  rw [← hH₀, ← hH₁]
+  clear_value H₀ H₁
   set p := coeffX f with hp
   set q := coeffW f with hq
   set Q := (p : ℂ) • x + (q : ℂ) • w with hQ
@@ -686,7 +693,6 @@ theorem exists_le_violation_sourceState (hJa : Ja ≠ 0) (hf : f ≠ 0) :
   have bx := bx lam (s / lam)
   have bw := bw lam (s / lam)
   rw [hls] at bx bw
-  change _ ≤ violation (H₀ + (lam : ℂ) • H₁) _ _
   rw [violation_eq_expectation (hh lam) norm_sourceState, hr]
   set U := exp ((-(s / lam)) • (Complex.I • (H₀ + (lam : ℂ) • H₁))) with hU
   have hUu : U ∈ unitary (Matrix (Config 4) (Config 4) ℂ) :=
@@ -708,7 +714,10 @@ theorem exists_le_violation_sourceState (hJa : Ja ≠ 0) (hf : f ≠ 0) :
     rw [h, toLp_add]
     refine (norm_add_le _ _).trans ?_
     rw [hcn, hcn]
-    calc _ ≤ |p| * (Cx * ε) + |q| * (Cw * ε) := by gcongr
+    calc
+      _ ≤ |p| * (Cx * ε) + |q| * (Cw * ε) := add_le_add
+        (mul_le_mul_of_nonneg_left bx (abs_nonneg _))
+        (mul_le_mul_of_nonneg_left bw (abs_nonneg _))
       _ = _ := by ring
   have h2 : ‖toLp 2 φ‖ ≤ K := by
     rw [hφ, toLp_add]
@@ -748,7 +757,7 @@ theorem exists_le_violation_sourceState (hJa : Ja ≠ 0) (hf : f ≠ 0) :
     rw [hT, add_mulVec, dotProduct_add, smul_mulVec, one_mulVec, dotProduct_smul,
       star_dotProduct_self_eq, norm_toLp_mulVec_of_mem_unitary hUu, hQn, Complex.add_re,
       smul_eq_mul]
-    congr 1
+    refine congrArg (fun v : ℝ ↦ (star (U *ᵥ Q) ⬝ᵥ O *ᵥ (U *ᵥ Q)).re + v) ?_
     rw [show (4 : ℂ) = ((4 : ℝ) : ℂ) by norm_num, ← Complex.ofReal_mul, Complex.ofReal_re]
   -- the cross term
   have h6 : H₀ *ᵥ (T *ᵥ φ) = 0 := by

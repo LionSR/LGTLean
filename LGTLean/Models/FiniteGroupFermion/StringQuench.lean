@@ -356,8 +356,6 @@ theorem isSelfAdjoint_defectRoot (v : V) :
     IsSelfAdjoint (defectRoot (E := E) (G := G) (n := n) σ v) := by
   rw [defectRoot, IsSelfAdjoint, star_eq_conjTranspose, diagonal_conjTranspose]
   congr 1
-  funext q
-  simp
 
 omit [Fintype P] in
 omit [Invertible (Fintype.card G : ℂ)] in

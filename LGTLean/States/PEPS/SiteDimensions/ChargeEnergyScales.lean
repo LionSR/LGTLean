@@ -5,7 +5,7 @@ Authors: LGTLean contributors
 -/
 import Batteries.Tactic.OpenPrivate
 import LGTLean.States.PEPS.SiteDimensions.EnergyBalance
-import TNLean.PEPS.AreaLaw.CollarEntropy.ChargePoints.GenericChargeEnergy
+import LGTLean.States.PEPS.SiteDimensions.TransportConstants
 
 /-!
 # The energy of a charge round at the scales of the source
@@ -17,7 +17,7 @@ and `r₀ = ⌈C_r (log n)²⌉`: with `a = W / K` and the density `Q / (K n D)`
 `  ((1 - p) (Q / (K n D))^(1/8) + (1 - p) n^(-P) + p)`.
 
 * `charge_energy_coefficients_of_threshold_le`: this bound, with the coefficient
-  `C = actualChargeEnergyCoefficient q₀ C_r multiplicity C_en e` and the exponent
+  `C = chargeEnergyCoefficientAt q₀ C_r multiplicity C_en e` and the exponent
   `c = transportLogExponent e (e + 1/8)` of TNLean.
 * `CollarScan.charge_defect_le_of_density_energy_bound`: the excess of the mean energy, in units of
   the gap, after the bound is inserted.
@@ -155,7 +155,7 @@ theorem charge_energyError_le_of_threshold_le
   intro I _ _ Λ T hT S hSn hsm hK hD hr hC ht hgraph hdepth hclear hrows hmult
   obtain ⟨hnS, hrS, hDpos, hmargin, hL, htail⟩ :=
     F.badOldHistory_of_badOldHistoryThreshold_le.{0} hCr hC1 hCt multiplicity P hthr
-      I Λ T hT S hSn hsm hK hD hr hC ht hgraph hdepth hclear hrows hmult
+      I Λ T hT S ⟨hSn, hsm, hK, hD, hr, hC, ht, hgraph, hdepth, hclear, hrows, hmult⟩
   have hm : 0 < S.m := by omega
   have hCpos : 0 < S.C₁ := by simpa only [hC] using hC1
   have hM : 0 < S.M := chargeSlotCount_pos hCpos (by omega) hDpos
@@ -184,7 +184,7 @@ theorem charge_energyError_le_of_threshold_le
 
 open Classical in
 /-- **The energy of a charge round in the form of the source**, with the explicit coefficient
-`actualChargeEnergyCoefficient q₀ Cr multiplicity Cen een` and the explicit exponent
+`chargeEnergyCoefficientAt q₀ Cr multiplicity Cen een` and the explicit exponent
 `transportLogExponent een (een + 1 / 8)` of the logarithm, at every `n` from the explicit threshold
 `F.actualChargeEnergyThreshold Cr C1 Ct multiplicity P` on. The threshold does not depend on the
 dimensions; the coefficient depends on their bound `q₀` near the target. -/
@@ -223,7 +223,7 @@ theorem charge_energy_coefficients_of_threshold_le
           let ℓ := transportLogDimBound q₀ S.r₀
           |Cen| * a ^ 2 * ℓ ^ een *
             (S.actualChargeData hm hM s).energyError E (a / 2) k (pre k) p ≤
-              actualChargeEnergyCoefficient q₀ Cr multiplicity Cen een * W ^ 2 *
+              chargeEnergyCoefficientAt q₀ Cr multiplicity Cen een * W ^ 2 *
                 (n : ℝ) ^ F.ell * (S.D : ℝ) ^ 2 *
                 (Real.log n) ^ transportLogExponent een (een + 1 / 8) *
                 ((1 - p) * (S.actualChargeEntropyDefect hm hM s dims E
@@ -236,7 +236,7 @@ theorem charge_energy_coefficients_of_threshold_le
     (50 * (multiplicity : ℝ) * (2 : ℝ) ^ (1 / 8 : ℝ) * |Cen|) (een + 1 / 8)
   have hF := scaleFacts_of_scaleFactsThreshold_le F hsf
   have hlogn := Real.one_le_log_natCast_of_three_le hn3
-  rw [actualChargeEnergyCoefficient]
+  rw [chargeEnergyCoefficientAt]
   generalize transportLogCoefficient q₀ Cr _ een _ (een + 1 / 8) = Cd at hCd hcoeff ⊢
   generalize transportLogExponent een (een + 1 / 8) = Cl at hcoeff ⊢
   generalize (32 : ℝ) = Cs at hF ⊢

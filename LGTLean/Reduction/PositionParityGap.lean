@@ -282,7 +282,7 @@ theorem configEntropy_dress_le [DecidableEq S] {A : Finset P} (hA : ∀ x ∈ A,
       fun x y ↦ u (x' x) (β (y' y)) * (v (y' y) (γ (x' x)) * splitMatrix φ R x y) := by
     funext x y
     rw [splitMatrix, dress_apply, ← mul_assoc, ← h1]
-    congr 1
+    refine congrArg (· * splitMatrix φ R x y) ?_
     rw [edgeSign, configSign]
     congr 1
     funext f

@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import TNLean.MPS.CanonicalForm.BNTPresentation.LeftCanonical
+import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorDichotomy
 import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
 
 /-!
@@ -26,7 +27,7 @@ proves that the two agree.
   expansion, the uniqueness makes distinct basis tensors inequivalent up to a gauge and a
   nonzero scalar (a scalar relating two normal tensors has modulus one,
   `MPSTensor.norm_eq_one_of_gaugePhase_cast_of_isNormalTensor`), and TNLean's
-  `MPSTensor.exists_eventually_linearIndependent_of_normalTensor_blocks_not_gaugePhaseEquiv`
+  `MPSTensor.exists_eventually_linearIndependent_of_isNormal`
   gives the eventual linear independence.
 * `LGT.MPS.isBNT_of_eventually_linearIndependent`: conversely, eventually linearly independent
   normal basis tensors are a BNT of any family of which each member is a phase and gauge
@@ -177,8 +178,8 @@ theorem IsBNT.exists_eventually_linearIndependent (h : IsBNT A B)
     (hocc : ∀ j, ∃ k, IsPhaseGaugeOf (A k) (B j)) :
     ∃ N₀ : ℕ, ∀ N > N₀, LinearIndependent ℂ fun j ↦ mpvState (B j) N :=
   have : ∀ j, NeZero (dB j) := fun j ↦ ⟨(h.basis_normal j).bondDim_ne_zero⟩
-  exists_eventually_linearIndependent_of_normalTensor_blocks_not_gaugePhaseEquiv B
-    h.basis_normal (h.blocksNotGaugePhaseEquiv hocc)
+  exists_eventually_linearIndependent_of_isNormal B
+    (fun j ↦ (h.basis_normal j).isNormal) (h.blocksNotGaugePhaseEquiv hocc)
 
 /-- **Eventual linear independence gives the uniqueness in `def:BNT`.** Normal tensors `B` with
 eventually linearly independent vectors `|ψ^N_{B_j}⟩` are a BNT of every family `A` each member

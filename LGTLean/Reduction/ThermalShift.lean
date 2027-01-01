@@ -91,8 +91,6 @@ theorem norm_mean_le_of_shift (h : IsThermalFamily u (∑ k, T k) β ψ lam p z)
     refine IsHermitian.add ?_ (hherm hTsum)
     rw [IsHermitian, diagonal_conjTranspose]
     congr 1
-    funext x
-    exact Complex.conj_ofReal _
   have hQT : ∀ {X : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ}, IsSelfAdjoint X → Commute P X →
       Commute Q (compressMatrix j X) := fun hX hc ↦
     commute_compressMatrix_of_conserve j hcons hP.isSelfAdjoint hX hc

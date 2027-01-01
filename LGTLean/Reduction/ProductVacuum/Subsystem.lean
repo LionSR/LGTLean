@@ -273,7 +273,7 @@ theorem extendL1_hamiltonian (f : L1 (Config fun f ↦ X (σ f))) :
     extendL1 o σ (ofMatrix (coupled Φ' c').hamiltonian f) =
       ofMatrix (coupled Φ c).hamiltonian (extendL1 o σ f) := by
   classical
-  simp only [Interaction.hamiltonian, ofMatrix_sum, sum_apply, map_sum, coupled_term, ofMatrix_smul,
+  simp only [LocalInteraction.hamiltonian, ofMatrix_sum, sum_apply, map_sum, coupled_term, ofMatrix_smul,
     smul_apply, map_smul]
   rw [← Finset.sum_subset (Finset.subset_univ (Finset.univ.map τ)) (fun i _ hi ↦ by
     rw [hs.coupling_eq_zero i (by simpa using hi), zero_smul]), Finset.sum_map]
@@ -300,7 +300,7 @@ theorem clusterIterate_eq (hε : ∀ e, ε e (o e) = 0) (n : ℕ) :
     have h1 := hs.extendL1_conjExp_hamiltonian T (ket (restrictVacuum o σ))
     rw [extendL1_ket, extend_vacuum] at h1
     funext x
-    rw [clusterStep, ← Interaction.hamiltonian, ← h1]
+    rw [clusterStep, ← LocalInteraction.hamiltonian, ← h1]
     by_cases hx : ∃ z, extend o σ z = x
     · obtain ⟨z, rfl⟩ := hx
       rw [extendL1_apply_extend, extendL1_apply_extend, energy_extend o σ hε]

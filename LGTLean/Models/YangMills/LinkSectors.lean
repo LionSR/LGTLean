@@ -66,7 +66,7 @@ theorem repr_leftRight (hR : IsIrrepBasis R b) (g h : G) (J : ι) (i i' c c' : d
   have hL : ∀ i₁ c₁, L (b ⟨J, i₁, c₁⟩) = if i₁ = i ∧ c₁ = c then 1 else 0 := fun i₁ c₁ ↦ by
     change b.repr (b ⟨J, i₁, c₁⟩) ⟨J, i, c⟩ = _
     rw [Module.Basis.repr_self, Finsupp.single_apply]
-    exact if_congr (by simp) rfl rfl
+    exact if_congr (by simp [eq_comm]) rfl rfl
   change L (leftHom D g (rightHom D h (b ⟨J, i', c'⟩))) = _
   rw [hR.rightHom_apply, map_sum, map_sum, Finset.sum_eq_single c]
   · rw [map_smul, map_smul, hR.leftHom_apply, map_sum, Finset.sum_eq_single i]
@@ -108,11 +108,11 @@ omit [∀ J, DecidableEq (d J)] in
 theorem sectorVector_apply_config (j : E → ι) (f : (∀ e, d (j e) × d (j e)) → ℂ)
     (a : ∀ e, d (j e) × d (j e)) : sectorVector j f (sectorConfig j a) = f a := by
   classical
-  rw [sectorVector, Fintype.linearCombination_apply, lp.coeFn_sum, Finset.sum_apply,
+  rw [sectorVector, Fintype.linearCombination_apply, FunLike.coe_sum, Finset.sum_apply,
     Finset.sum_eq_single a]
-  · rw [lp.coeFn_smul, Pi.smul_apply, ketL2_apply, ite_eq_left rfl, smul_eq_mul, mul_one]
+  · rw [FunLike.coe_smul, Pi.smul_apply, ketL2_apply, ite_eq_left rfl, smul_eq_mul, mul_one]
   · intro a' _ ha
-    rw [lp.coeFn_smul, Pi.smul_apply, ketL2_apply, ite_eq_right, smul_zero]
+    rw [FunLike.coe_smul, Pi.smul_apply, ketL2_apply, ite_eq_right, smul_zero]
     exact fun h ↦ ha (sectorConfig_injective j h).symm
   · exact fun h ↦ (h (Finset.mem_univ _)).elim
 
@@ -120,9 +120,9 @@ omit [∀ J, DecidableEq (d J)] in
 theorem sectorVector_apply_of_ne (j : E → ι) (f : (∀ e, d (j e) × d (j e)) → ℂ)
     {x : E → Σ J, d J × d J} (hx : (fun e ↦ (x e).1) ≠ j) : sectorVector j f x = 0 := by
   classical
-  rw [sectorVector, Fintype.linearCombination_apply, lp.coeFn_sum, Finset.sum_apply]
+  rw [sectorVector, Fintype.linearCombination_apply, FunLike.coe_sum, Finset.sum_apply]
   refine Finset.sum_eq_zero fun a _ ↦ ?_
-  rw [lp.coeFn_smul, Pi.smul_apply, ketL2_apply, ite_eq_right, smul_zero]
+  rw [FunLike.coe_smul, Pi.smul_apply, ketL2_apply, ite_eq_right, smul_zero]
   rintro rfl
   exact hx rfl
 

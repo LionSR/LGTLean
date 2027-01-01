@@ -32,7 +32,7 @@ theorem exists_difference (hc : ∀ x, M.coeff x ≤ P.coeff x) :
     simp only [T,coeff_sum,coeff_monomial]
     rw [sum_eq_single x]
     · simp
-    · exact fun m _ hx ↦ by simp [hx]
+    · exact fun m _ hx ↦ by simp [Ne.symm hx]
     · intro hx
       simp [notMem_support_iff.mp hx]
   refine ⟨T,totalDegree_le_of_support_subset ?_,?_⟩

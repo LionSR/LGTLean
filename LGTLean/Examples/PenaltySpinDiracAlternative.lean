@@ -139,7 +139,7 @@ theorem chiPerturbation_eq (hL : Even L) (Ω β η : ℝ) :
           matter _ (diracRaise ι η e).conjTranspose)) k := by
   rw [sum_terms, chiPerturbation, exchange]
   simp only [Lx_mul_Lx_add_Ly_mul_Ly]
-  congr 1
+  refine congrArg₂ (· + ·) rfl ?_
   refine Finset.sum_congr rfl fun e _ ↦ ?_
   have h1 : chiHop ι η e + (chiHop ι η e).conjTranspose =
       ((linkSign e : ℤ) : ℂ) • (diracRaise ι η e + (diracRaise ι η e).conjTranspose) := by

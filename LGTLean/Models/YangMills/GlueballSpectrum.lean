@@ -155,10 +155,11 @@ theorem IsLinkBasis.IsCovariantBand.exists_expansion_energy
     ∃ f : (Fin D → ZMod L) → Matrix (Q) (Q) ℂ, ∀ x q',
       y (x, q') = ∑ z, ∑ q, f z q q' • Φ (z + x, q) := by
   obtain ⟨f, hf⟩ := h.exists_expansion hc.mem_span hc.inner_sub_eq_zero
-  exact LGT.exists_expansion_energy (d := fun x ↦ ∑ e, a * ev (x e))
+  exact LGT.exists_expansion_energy (X := (Fin D → ZMod L) × Fin D → κ)
+    (Φ := Φ) (y := y) (g := g') (c := f) (t := t) (d := fun x ↦ ∑ e, a * ev (x e))
     (T := ∑ p : PlaquetteIndex L D, hb.magneticOperator β (hypercubicSquares L D p).2.steps)
     h.basis_eigen h.shift_matrix hf
-    (e := ((E 0 + 4 * a * c : ℝ) : ℂ)) fun p x ↦ hc.energy p x
+    (e := ((E 0 + 4 * a * c : ℝ) : ℂ)) hc.energy
 
 /-- **The norms of a wave packet and of its image** under `H - E_0 - 4 a c - z`, as sums with a
 fixed number of terms, on a torus whose matrices are close to the limit. -/

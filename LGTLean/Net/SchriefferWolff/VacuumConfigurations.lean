@@ -297,7 +297,7 @@ theorem IsVacuumConfig.isLocalVacuumNet [Fintype Λ] (h : IsVacuumConfig ω exc 
     split_ifs with h1
     · rw [h1, mul_one]
     · rw [mul_zero]
-      have h2 : ¬∀ l, ¬exc l k := fun h2 ↦ h1 (h.unique k h2).symm
+      have h2 : ¬∀ l, ¬exc l k := fun h2 ↦ h1 (h.unique k h2)
       push Not at h2
       obtain ⟨l, hl⟩ := h2
       rw [← hx l, vacuumProj_apply, ite_eq_right]
