@@ -38,20 +38,34 @@ private theorem cycle_pair (v : ZMod L) {i j : ℕ} (hi : i < s) (hj : j < s) :
   rw [cycleDist, add_sub_add_left_eq_sub]
   omega
 
+/-- Gates on precisely the squares of the commuting-layer model. Each cell
+contains both links based at every site of the square. -/
+def squareCells (L s : ℕ) [NeZero L] : QuantumCircuit.Geometry (TorusLink L L) where
+  Cell := ZMod L × ZMod L
+  cell v := by
+    classical
+    exact univ.filter (InSquare v s)
+  cost _ := 1
+
+theorem mem_squareCells (v : 𝒱) (e : ℰ) :
+    e ∈ (squareCells L s).cell v ↔ InSquare v s e := by
+  classical
+  simp [squareCells]
+
+theorem squareCells_diameter (L s : ℕ) [NeZero L] :
+    CellDiameterLE (linkGeometry L) (squareCells L s) (2 * s) := by
+  intro v x hx y hy
+  obtain ⟨i, j, hi, hj, h1⟩ := (mem_squareCells _ _).1 hx
+  obtain ⟨i', j', hi', hj', h2⟩ := (mem_squareCells _ _).1 hy
+  change cycleDist x.1.1 y.1.1 + cycleDist x.1.2 y.1.2 ≤ 2 * s
+  rw [h1, h2, two_mul]
+  exact Nat.add_le_add (cycle_pair _ hi hi') (cycle_pair _ hj hj')
+
 private theorem square_block (hs : 0 < s) (v : 𝒱) :
     ∃ b, ∀ e, InSquare v s e → e ∈ (linkBlocks L (2 * s)).cell b := by
-  classical
-  let R := univ.filter (InSquare v s)
-  have hr (e : ℰ) : e ∈ R ↔ InSquare v s e := by simp [R]
-  have hR : Small (linkGeometry L) (2 * s) R := by
-    intro x hx y hy
-    obtain ⟨i, j, hi, hj, h1⟩ := (hr x).1 hx
-    obtain ⟨i', j', hi', hj', h2⟩ := (hr y).1 hy
-    change cycleDist x.1.1 y.1.1 + cycleDist x.1.2 y.1.2 ≤ 2 * s
-    rw [h1, h2, two_mul]
-    exact Nat.add_le_add (cycle_pair _ hi hi') (cycle_pair _ hj hj')
-  have hne : R.Nonempty := ⟨(v, false), (hr _).2 (inSquare_self _ hs)⟩
-  exact ⟨⟨R, hne, hR⟩, fun e ↦ (hr _).2⟩
+  let R := (squareCells L s).cell v
+  have hne : R.Nonempty := ⟨(v, false), (mem_squareCells _ _).2 (inSquare_self _ hs)⟩
+  exact ⟨⟨R, hne, squareCells_diameter L s v⟩, fun e ↦ (mem_squareCells _ _).2⟩
 
 theorem IsGate.gate_product {U : 𝓗 ≃ₗ[ℂ] 𝓗} (h : IsGate s U) (hs : 0 < s) :
     QuantumCircuit.IsGateProduct (X := fun _ ↦ ℤˣ) (linkBlocks L (2 * s)) 1

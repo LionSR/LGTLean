@@ -3269,7 +3269,11 @@ Stage 16, started:
   of the group order.
   See `LGT.AbelianFields.HasDressedCode.circuit_depth_aux` in
   `Examples/AbelianFlow/AuxiliaryFidelity.lean`.
-- [ ] allow auxiliary qubits in this preparation bound
+- [x] allow arbitrary finite auxiliary registers at each link, including in overlapping
+  commuting gates. The necessary depth times gate side at fixed positive squared fidelity
+  is linear on both rectangles, uniformly in the registers.
+  See `LGT.Z2.exists_linearDepth_aux` in `Examples/Z2Square/AuxiliaryFidelity.lean`
+  and `Net/SpectralFlow/CommutingCircuits.lean`.
 - [x] the limit `L → ∞` of the local expectations, the same for the four levels, at every place and with an exponentially
   small error: `LGT.Z2.exists_limitExpectation` (`Examples/Z2Square/VolumeLimit.lean`), with exponentially
   decaying correlations for `0 ≤ h ≤ h₀`: `LGT.Z2.exists_limitMean_clustering` (`Examples/Z2Square/LimitClustering.lean`);
