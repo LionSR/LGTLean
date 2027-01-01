@@ -230,6 +230,7 @@ theorem IsLinearRate.truncation_le_rpow {B : I → Type*} {π : ∀ i, κ → B 
 variable [DecidableEq I] {J : Type*} [Fintype J] {ω : κ → ℝ} {A A' : J → Module.End ℂ M}
   {a a' : J → κ → ℂ} {σ σ' : J → κ → κ}
 
+omit [∀ i, DecidablePred (P i)] in
 /-- **The truncation error for a Hamiltonian with monomial terms whose rates grow sublinearly.** In
 the setting of `ManyBody.IsGeneratedBy.truncation_of_adjointPairs` let the rates be at most
 `χ (F_i + 1)^r`, `0 ≤ r < 1`. If

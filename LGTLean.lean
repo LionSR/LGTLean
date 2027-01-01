@@ -3234,6 +3234,7 @@ import LGTLean.Net.Leakage.ShiftDecomposition
 import LGTLean.Net.Leakage.StepHeight
 import LGTLean.Net.Leakage.StrongLimit
 import LGTLean.Net.Leakage.Sublinear
+import LGTLean.Net.Leakage.SublinearRate
 import LGTLean.Net.Leakage.TotalError
 import LGTLean.Net.Leakage.Truncation
 import LGTLean.Net.Leakage.UnboundedObservable
