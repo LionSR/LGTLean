@@ -27,8 +27,10 @@ of the energy gives, on any finite lattice without links from a vertex to itself
 * `LGT.ChargedScalar.exists_truncation_of_energy` — without quartic terms, for on-site energies that
   dominate the hopping and the creation of pairs, there is a cutoff `n` in every interval
   `[L, L + N)` for which the truncated evolution has an error of at most `ε`, if
-  `N ≥ 4 d (c B τ)² / ε⁴`. Here `c = (2 T + R + M) / (2 δ)` contains only the couplings at one
-  vertex, and `B = ⟨x, H x⟩ + A ‖x‖²` bounds the energy.
+  `N ≥ 4 d (c B τ)² / ε⁴`, and the truncated Hamiltonian is essentially self-adjoint
+  (`LGT.ChargedScalar.isSelfAdjoint_closure_cutoff_configHeight`). Here
+  `c = (2 T + R + M) / (2 δ)` contains only the couplings at one vertex, and `B = ⟨x, H x⟩ + A ‖x‖²`
+  bounds the energy.
 
 *Comparison with* `LGT.ChargedScalar.truncation_cubic`. There the cutoff is of the order
 `e^{γ |τ|} (1 + log (|V| / ε))` for all on-site energies; here it is of the order `(B τ)² / ε⁴`, for
@@ -76,6 +78,7 @@ theorem energyWeight_nonneg (q : Config Bool F V E) : 0 ≤ energyWeight f m δ 
   add_nonneg (Finset.sum_nonneg fun e _ ↦ sub_nonneg.mpr (hf e _)) (Finset.sum_nonneg fun v _ ↦
     mul_nonneg (by linarith) (by linarith [Boson.level_nonneg (q.1 v)]))
 
+omit hδ in
 omit [AddCommGroup F] [DecidableEq V] [DecidableEq E] in
 theorem sum_level_le_energyWeight (q : Config Bool F V E) :
     2 * δ * ∑ v, (Boson.level (q.1 v) + 1) ≤ energyWeight f m δ q := by
@@ -156,17 +159,18 @@ theorem exists_leakage_quartic (h : IsSemibounded Λ f W r t lam) (hloop : ∀ e
   · rw [Finset.card_filter, Nat.cast_sum, Fintype.sum_sum_type, mul_add, add_comm, Finset.mul_sum,
       Finset.mul_sum, energyWeight]
     refine add_le_add (Finset.sum_le_sum fun e _ ↦ ?_) (Finset.sum_le_sum fun v _ ↦ ?_)
-    · by_cases h2 : f e (q.2 e) - m e < a
-      · rw [if_neg (not_not.mpr h2), Nat.cast_zero, mul_zero]
+    · by_cases h2 : Pn (.inr e) q
+      · rw [ite_eq_right (not_not.mpr h2), Nat.cast_zero, mul_zero]
         exact sub_nonneg.mpr (hf e _)
-      · rw [if_pos h2, Nat.cast_one, mul_one]
-        exact not_lt.mp h2
-    · by_cases h2 : q.1 v true + q.1 v false ≤ N
-      · rw [if_neg (not_not.mpr h2), Nat.cast_zero, mul_zero]
+      · rw [ite_eq_left h2, Nat.cast_one, mul_one]
+        exact not_lt.mp (show ¬f e (q.2 e) - m e < a from h2)
+    · by_cases h2 : Pn (.inl v) q
+      · rw [ite_eq_right (not_not.mpr h2), Nat.cast_zero, mul_zero]
         exact mul_nonneg (by linarith) (by linarith [Boson.level_nonneg (q.1 v)])
-      · rw [if_pos h2, Nat.cast_one, mul_one]
+      · rw [ite_eq_left h2, Nat.cast_one, mul_one]
         refine ha.trans (mul_le_mul_of_nonneg_left ?_ (by linarith))
-        have h3 : (N : ℝ) + 1 ≤ q.1 v true + q.1 v false := by exact_mod_cast not_le.mp h2
+        have h3 : (N : ℝ) + 1 ≤ q.1 v true + q.1 v false := by
+          exact_mod_cast not_le.mp (show ¬q.1 v true + q.1 v false ≤ N from h2)
         rw [Boson.level]
         linarith
 
@@ -236,15 +240,16 @@ theorem configHeight_flowCfg_le {h : F → ℕ} {D d : ℕ} (hD1 : 1 ≤ D)
   have h5 : ∀ e, h (q.2 e) ≤ configHeight h q + d := fun e ↦ (h2 e).trans (Nat.le_add_right _ _)
   -- an occupation number changes at most by one
   have hup : ∀ (n : Bool → ℕ) σ τ, up σ n τ ≤ n τ + 1 := fun n σ τ ↦ by
-    cases σ <;> cases τ <;> simp [up, Boson.e] <;> omega
+    cases σ <;> cases τ <;> simp [up, Boson.e]
+    omega
   have hdown : ∀ (n : Bool → ℕ) σ τ, down σ n τ ≤ n τ + 1 := fun n σ τ ↦ by
-    cases σ <;> cases τ <;> simp [down, Boson.e] <;> omega
+    cases σ <;> cases τ <;> simp [down, Boson.e]
+    omega
   have hhop : ∀ e i, configHeight h (hopCfg u Λ e i q) ≤ configHeight h q + d := fun e i ↦ by
     refine configHeight_le_iff.mpr ⟨fun w τ ↦ ?_, fun e' ↦ ?_⟩
     · refine le_trans ?_ (Nat.add_le_add (h1 w τ) hd1)
       simp only [hopCfg, Function.update_apply]
-      split_ifs with h6 h7 h7
-      · rw [h6]; exact hup _ _ _
+      split_ifs with h6 h7
       · rw [h6]; exact hup _ _ _
       · rw [h7]; exact hdown _ _ _
       · exact Nat.le_succ _
@@ -272,6 +277,7 @@ theorem configHeight_flowCfg_le {h : F → ℕ} {D d : ℕ} (hD1 : 1 ≤ D)
 
 variable {f : E → F → ℝ} {m : E → ℝ} {δ : ℝ} {W : V → ℕ → ℕ → ℝ} {r : V → ℝ} {t : E → ℂ}
 
+omit [AddCommGroup F] [DecidableEq E] in
 /-- The sum of the coefficients of all terms is at most
 `((2 T + R + M) / (2 δ)) (Σ_e (f_e - m_e) + 2 δ Σ_v (n_v + 1))`. -/
 theorem sum_norm_flowAmp_le {T R M : ℝ} (hloop : ∀ e, Λ.src e ≠ Λ.dst e)
@@ -307,7 +313,7 @@ theorem sum_norm_flowAmp_le {T R M : ℝ} (hloop : ∀ e, Λ.src e ≠ Λ.dst e)
     rw [← mul_add]
     refine mul_le_mul (hR v) ?_ (by positivity) hR0
     push_cast at h3
-    rw [hg, Boson.level]
+    simp only [hg, Boson.level]
     linarith
   have h3 : ∑ p, (‖flowAmp Λ β r t (.inr (.inr p)) q‖ +
       ‖flowAmpAdj Λ β r t (.inr (.inr p)) q‖) ≤ M * ∑ v, g v := by
@@ -320,9 +326,41 @@ theorem sum_norm_flowAmp_le {T R M : ℝ} (hloop : ∀ e, Λ.src e ≠ Λ.dst e)
   rw [Fintype.sum_sum_type, Fintype.sum_sum_type, Fintype.sum_prod_type]
   refine (add_le_add h1 (add_le_add h2 h3)).trans ?_
   rw [div_mul_eq_mul_div, le_div_iff₀ (by positivity)]
-  refine le_trans (le_of_eq ?_) (mul_le_mul_of_nonneg_left (sum_level_le_energyWeight hf hδ q)
+  refine le_trans (le_of_eq ?_) (mul_le_mul_of_nonneg_left (sum_level_le_energyWeight hf q)
     (by positivity : 0 ≤ 2 * T + R + M))
   ring
+
+omit [Fintype P] in
+/-- The coefficients of the terms that begin or end below the height `n`. -/
+private theorem norm_flowAmp_le_of_configHeight (hloop : ∀ e, Λ.src e ≠ Λ.dst e) (h : F → ℕ)
+    (n : ℕ) (j : (E × Bool × Bool) ⊕ (V ⊕ P)) (q : Config Bool F V E)
+    (hq : configHeight h q ≤ n ∨ configHeight h (flowCfg u Λ plaq j q) ≤ n) :
+    ‖flowAmp Λ β r t j q‖ ≤ Sum.elim (fun j ↦ ‖t j.1‖ * (n + 1))
+      (Sum.elim (fun v ↦ |r v| * (n + 1)) fun p ↦ ‖β p‖) j :=
+  norm_flowAmp_le_of_le u Λ plaq hloop (hq.imp (fun h1 ↦ (configHeight_le_iff.mp h1).1)
+    fun h1 ↦ (configHeight_le_iff.mp h1).1)
+
+omit [DecidableEq V] [DecidableEq E] [Fintype V] [Fintype E] [Fintype P] in
+private theorem flowBound_nonneg (n : ℕ) (j : (E × Bool × Bool) ⊕ (V ⊕ P)) :
+    0 ≤ Sum.elim (fun j ↦ ‖t j.1‖ * ((n : ℝ) + 1))
+      (Sum.elim (fun v ↦ |r v| * ((n : ℝ) + 1)) fun p ↦ ‖β p‖) j := by
+  rcases j with e | v | p
+  · exact mul_nonneg (norm_nonneg _) (by positivity)
+  · exact mul_nonneg (abs_nonneg _) (by positivity)
+  · exact norm_nonneg _
+
+/-- **The Hamiltonian truncated at the height `n` is essentially self-adjoint**, for all electric
+and on-site energies and every function `h` of the fluxes, also if infinitely many fluxes have a
+height of at most `n`. So the truncated evolution exists. -/
+theorem isSelfAdjoint_closure_cutoff_configHeight (W : V → ℕ → ℕ → ℝ)
+    (hloop : ∀ e, Λ.src e ≠ Λ.dst e) (h : F → ℕ) (n : ℕ) :
+    IsSelfAdjoint (operatorOn (toL2 (configBasis Bool F V E))
+      (cutoffEnd (configBasis Bool F V E) (fun q ↦ configHeight h q ≤ n) *
+        hermitianHamiltonian χ u hc Λ s plaq β f W r t *
+          cutoffEnd (configBasis Bool F V E) fun q ↦ configHeight h q ≤ n)).closure := by
+  rw [hermitianHamiltonian_eq_flowOp]
+  exact isSelfAdjoint_closure_cutoff_of_adjointPairs (isAdjointPair_flowOp χ u hc Λ s plaq β r t
+    hloop) (flowBound_nonneg β n) (norm_flowAmp_le_of_configHeight u Λ plaq β hloop h n)
 
 /-- **A good cutoff from the energy.** Let the electric energies be at least `m_e` and `δ > 0`, and
 at every vertex `W_v(m, n) ≥ ρ_v (m + n + 1) - C_v` with `2 δ ≤ ρ_v - r_v` and
@@ -362,23 +400,13 @@ theorem exists_truncation_of_energy (hloop : ∀ e, Λ.src e ≠ Λ.dst e) (hf :
   refine ⟨A, hA0, fun x w hx L hxL N ε τ hN0 hε hN ↦ ?_⟩
   have hgen := isGeneratedBy_evolution χ u hc Λ s plaq β f W r t hloop
   have hsa := isSelfAdjoint_closure_hermitianHamiltonian χ u hc Λ s plaq β f W r t hloop
+  have hsa' := isSelfAdjoint_closure_cutoff_configHeight χ u hc Λ s plaq β (f := f) (r := r)
+    (t := t) W hloop h
   have hp := isAdjointPair_flowOp χ u hc Λ s plaq β r t hloop
-  rw [hermitianHamiltonian_eq_flowOp] at hgen hsa hU' hA hx
-  -- the coefficients are bounded inside of every cutoff
-  have hC : ∀ (n : ℕ) j q, configHeight h q ≤ n ∨ configHeight h (flowCfg u Λ plaq j q) ≤ n →
-      ‖flowAmp Λ β r t j q‖ ≤ Sum.elim (fun j ↦ ‖t j.1‖ * (n + 1))
-        (Sum.elim (fun v ↦ |r v| * (n + 1)) fun p ↦ ‖β p‖) j := fun n j q hq ↦
-    norm_flowAmp_le_of_le u Λ plaq hloop (hq.imp (fun h1 ↦ (configHeight_le_iff.mp h1).1)
-      fun h1 ↦ (configHeight_le_iff.mp h1).1)
-  have hC0 : ∀ (n : ℕ) (j : (E × Bool × Bool) ⊕ (V ⊕ P)), 0 ≤ Sum.elim (fun j ↦ ‖t j.1‖ * (n + 1))
-      (Sum.elim (fun v ↦ |r v| * (n + 1)) fun p ↦ ‖β p‖) j := fun n ↦ by
-    rintro (e | v | p')
-    · exact mul_nonneg (norm_nonneg _) (by positivity)
-    · exact mul_nonneg (abs_nonneg _) (by positivity)
-    · exact norm_nonneg _
-  refine hgen.exists_cutoff_norm_sub_le hsa hU'
-    (fun n ↦ isSelfAdjoint_closure_cutoff_of_adjointPairs hp (hC0 n) (hC n))
-    (fun n ↦ ⟨_, isL2Bounded_cross_of_adjointPairs hp (hC0 n) (hC n)⟩)
+  rw [hermitianHamiltonian_eq_flowOp] at hgen hsa hsa' hU' hA hx
+  refine hgen.exists_cutoff_norm_sub_le hsa hU' hsa'
+    (fun n ↦ ⟨_, isL2Bounded_cross_of_adjointPairs hp (flowBound_nonneg β n)
+      (norm_flowAmp_le_of_configHeight u Λ plaq β hloop h n)⟩)
     (energyWeight_nonneg hf hδ) hA0 hA (c := (2 * T + R + M) / (2 * δ)) (by positivity)
     (fun q s hq ↦ (sum_norm_repr_le_of_adjointPairs hp hq).trans
       (sum_norm_flowAmp_le Λ β hloop hf hδ hT hT0 hR hR0 hM hM0 q)) (d := d) (fun q q' hq ↦ ?_) hx

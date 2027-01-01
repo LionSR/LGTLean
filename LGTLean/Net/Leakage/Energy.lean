@@ -223,12 +223,12 @@ theorem norm_inner_extendL2_le {T : Module.End ℂ M} {R : ℝ} (hT : IsL2Bounde
   · simp only [mul_pow, Real.sq_sqrt (norm_nonneg _)]
     rw [Finset.sum_product]
     refine (Finset.sum_le_sum fun k _ ↦ ?_).trans (hY s)
-    rw [← Finset.sum_mul]
+    refine (Finset.sum_mul s (fun j ↦ ‖b.repr (T (b j)) k‖) (‖y k‖ ^ 2)).symm.trans_le ?_
     exact mul_le_mul_of_nonneg_right (hrow k s) (sq_nonneg _)
   · simp only [mul_pow, Real.sq_sqrt (norm_nonneg _)]
     rw [Finset.sum_product_right]
     refine (Finset.sum_le_sum fun k _ ↦ ?_).trans (hZ s)
-    rw [← Finset.sum_mul]
+    refine (Finset.sum_mul s (fun i ↦ ‖b.repr (T (b k)) i‖) (‖z k‖ ^ 2)).symm.trans_le ?_
     exact mul_le_mul_of_nonneg_right (hcol k s) (sq_nonneg _)
 
 /-! ### The truncated evolution -/
@@ -281,10 +281,10 @@ theorem IsGeneratedBy.norm_sq_sub_cutoff_eq (hxp : x ∈ cutoffSpace p) (t : ℝ
   set W := extendL2 b (cutoffEnd b p * H * cutoffEnd b fun k ↦ ¬p k) with hW
   have hpr := hU'.preserves_cutoffSpace_cutoff hH' t x hxp
   have h1 := UnitaryFlow.apply_sub_apply_eq_integral (hU.cutoff_mem_generatorGraph hH hU' hR) t x
-  rw [Submodule.starProjection_eq_self_iff.mpr hxp] at h1
+  rw [Submodule.starProjection_eq_self_iff.mpr hxp, ← hW] at h1
   have hc : Continuous fun s ↦ U' (t - s) (-Complex.I • W (U s x)) :=
     U'.continuous_comp (continuous_const.sub continuous_id)
-      ((W.continuous.comp (U.continuous x)).const_smul _)
+      (Continuous.const_smul (W.continuous.comp (U.continuous x)) (-Complex.I))
   have h2 : ⟪U' t x, U t x - U' t x⟫_ℂ = -Complex.I * ∫ s in 0..t, ⟪U' s x, W (U s x)⟫_ℂ := by
     have h3 : ⟪U' t x, U t x - U' t x⟫_ℂ =
         ⟪U' t x, (cutoffSpace p).starProjection (U t x) - U' t x⟫_ℂ := by
@@ -296,10 +296,10 @@ theorem IsGeneratedBy.norm_sq_sub_cutoff_eq (hxp : x ∈ cutoffSpace p) (t : ℝ
     have h4 := (innerSL ℂ (U' t x)).intervalIntegral_comp_comm (hc.intervalIntegrable 0 t)
       (μ := volume)
     simp only [innerSL_apply_apply] at h4
-    rw [← h4, ← intervalIntegral.integral_const_mul]
+    refine h4.symm.trans ?_
+    rw [← intervalIntegral.integral_const_mul]
     refine intervalIntegral.integral_congr fun s _ ↦ ?_
     have h5 : U' t x = U' (t - s) (U' s x) := by rw [← U'.map_add, sub_add_cancel]
-    simp only
     rw [h5, (U' (t - s)).inner_map_map, inner_smul_right]
   have h3 := norm_sub_sq (𝕜 := ℂ) (U t x) (U' t x)
   have h4 : RCLike.re ⟪U t x, U' t x⟫_ℂ = ‖x‖ ^ 2 + (⟪U' t x, U t x - U' t x⟫_ℂ).re := by
@@ -332,7 +332,7 @@ theorem IsGeneratedBy.sum_mul_norm_sq_cutoff_le (hF : ∀ k, 0 ≤ F k) (hC : 0 
     rw [formValue, formValue, mul_apply_eq_comp, mul_apply_eq_comp, toL2_cutoffEnd,
       ← Submodule.inner_starProjection_left_eq_right, ← toL2_cutoffEnd]
   have h4 := hU'.sum_mul_norm_sq_le hH' h2 (F := fun k ↦ if p k then F k else 0) (C := C)
-    (fun k ↦ by dsimp only; split_ifs; exacts [hF k, le_rfl]) (fun y ↦ ?_) t s
+    (fun k ↦ by split_ifs; exacts [hF k, le_rfl]) (fun y ↦ ?_) t s
   · have h5 : ⟪x, (cutoffSpace p).starProjection w⟫_ℂ = ⟪x, w⟫_ℂ := by
       rw [← Submodule.inner_starProjection_left_eq_right,
         Submodule.starProjection_eq_self_iff.mpr hxp]
@@ -351,8 +351,9 @@ theorem IsGeneratedBy.sum_mul_norm_sq_cutoff_le (hF : ∀ k, 0 ≤ F k) (hC : 0 
       refine b.ext fun k ↦ ?_
       rw [diagonalEnd_basis, mul_apply_eq_comp, mul_apply_eq_comp, cutoffEnd_basis]
       by_cases hk : p k
-      · rw [if_pos hk, if_pos hk, diagonalEnd_basis, map_smul, cutoffEnd_basis, if_pos hk]
-      · rw [if_neg hk, if_neg hk, map_zero, map_zero, Complex.ofReal_zero, zero_smul]
+      · rw [ite_eq_left hk, ite_eq_left hk, diagonalEnd_basis, map_smul, cutoffEnd_basis,
+          ite_eq_left hk]
+      · rw [ite_eq_right hk, ite_eq_right hk, map_zero, map_zero, Complex.ofReal_zero, zero_smul]
     rw [h5]
     refine (hform _).trans (add_le_add_right (mul_le_mul_of_nonneg_left ?_ hC) _)
     rw [toL2_cutoffEnd]
@@ -440,7 +441,7 @@ theorem IsGeneratedBy.sum_norm_sq_sub_cutoff_le (N : ℕ) (t : ℝ) :
       show ‖if g k ≤ n ∧ ¬g j ≤ n then b.repr (H (b j)) k else 0‖ ≤ ‖b.repr (H (b j)) k‖ by
         split_ifs <;> simp)
     refine (Finset.sum_erase s ?_).symm
-    rw [if_neg fun h ↦ h.2 h.1, norm_zero]
+    rw [ite_eq_right fun h ↦ h.2 h.1, norm_zero]
   -- the integrand for one cutoff
   have hone : ∀ n ∈ Finset.Ico L (L + N), ∀ s,
       ‖⟪V n s x, W n (U s x)⟫_ℂ‖ ≤ √(c * B) * √(c * Z n (U s x)) := fun n hn s ↦ by
@@ -451,7 +452,7 @@ theorem IsGeneratedBy.sum_norm_sq_sub_cutoff_le (N : ℕ) (t : ℝ) :
     · refine le_trans ?_ (hsum k (s.erase k) (Finset.notMem_erase k s))
       simp only [hrepr]
       refine le_trans (le_of_eq (Finset.sum_erase s ?_).symm) (Finset.sum_le_sum fun j _ ↦ ?_)
-      · rw [if_neg fun h ↦ h.2 h.1, norm_zero]
+      · rw [ite_eq_right fun h ↦ h.2 h.1, norm_zero]
       · rw [hnorm k j]
         split_ifs <;> simp
     · simp only [hrepr]

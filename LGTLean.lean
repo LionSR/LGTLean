@@ -1448,6 +1448,7 @@ import LGTLean.Models.ChargedScalar.Bogoliubov
 import LGTLean.Models.ChargedScalar.Bounds
 import LGTLean.Models.ChargedScalar.Defs
 import LGTLean.Models.ChargedScalar.Dynamics
+import LGTLean.Models.ChargedScalar.EnergyLeakage
 import LGTLean.Models.ChargedScalar.GroundState
 import LGTLean.Models.ChargedScalar.HiggsPotential
 import LGTLean.Models.ChargedScalar.Leakage
@@ -3201,6 +3202,7 @@ import LGTLean.Net.Leakage.DrivenDiagonal
 import LGTLean.Net.Leakage.Dyson
 import LGTLean.Net.Leakage.DysonSum
 import LGTLean.Net.Leakage.Eigenstate
+import LGTLean.Net.Leakage.Energy
 import LGTLean.Net.Leakage.EnergyBound
 import LGTLean.Net.Leakage.Evolution
 import LGTLean.Net.Leakage.Existence
