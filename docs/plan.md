@@ -5085,7 +5085,9 @@ and the position satisfies the commutator identity of the criterion.
 entrywise sign conditions on the companion and the two factors. In
 `CubicCuts.lean` the companion has no proper invariant coordinate subspace
 other than zero, so weak signs suffice for its off-diagonal entries.
-The entrywise inequalities are open.
+`CubicPartnerSigns.lean` proves strict off-diagonal positivity of the
+companion by continuation from infinite baryon magnitude. The signs of
+the two factors remain open.
 `Net/PolynomialFock.lean` is to be moved to QICLean.
 
 Dimers on a cylinder (`Models/QuantumDimer/`, record in
