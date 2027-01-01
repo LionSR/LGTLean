@@ -54,7 +54,8 @@ namespace ManyBody
 variable {X A : Type*} [CStarAlgebra A] [DecidableEq X] [Fintype X]
 
 omit [DecidableEq X] in
-/-- **The coupling of the modes `χ_a = c a` to the operators `Φ_a`**, `Σ_a (χ†_a Φ_a + Φ†_a χ_a)`. -/
+/-- **The coupling of the modes `χ_a = c a` to the operators `Φ_a`**,
+`Σ_a (χ†_a Φ_a + Φ†_a χ_a)`. -/
 def heavyCoupling (c Φ : X → A) : A :=
   ∑ a, (star (c a) * Φ a + star (Φ a) * c a)
 
@@ -99,8 +100,6 @@ theorem sum_occupation_mul_star (s : Finset X) {a : X} (ha : a ∈ s) :
   rw [sum_mul, mul_add, mul_sum, mul_one]
   simp only [h1, sum_add_distrib, sum_ite_eq', ha, ite_true]
 
-include hΦ
-
 theorem commute_filledProj_of_occupation {Y : A} (hY : ∀ a, Commute (occupation c a) Y)
     (s : Finset X) : Commute (filledProj c s) Y :=
   h.commute_filledProj s (.sum_left _ _ _ fun a _ ↦ hY a) (.sum_left _ _ _ fun a _ ↦ hY a)
@@ -115,10 +114,11 @@ theorem heavyCoupling_mul_proj :
 /-- The coupling has no matrix elements between the states without `χ`. -/
 theorem proj_mul_heavyCoupling_mul_proj :
     filledProj c ∅ * heavyCoupling c Φ * filledProj c ∅ = 0 := by
-  rw [mul_assoc, h.heavyCoupling_mul_proj hΦ, mul_sum]
+  rw [mul_assoc, h.heavyCoupling_mul_proj, mul_sum]
   refine sum_eq_zero fun a _ ↦ ?_
   rw [← mul_assoc, ← mul_assoc, h.filledProj_empty_mul_star, zero_mul, zero_mul]
 
+include hΦ in
 /-- **The second order in the coupling to the heavy modes**: `P V R V P = Σ_a Φ†_a Φ_a P`, with `R`
 the inverse of the number of `χ` on the complement of the states without `χ`. -/
 theorem proj_mul_heavy_mul_inv_mul_heavy_mul_proj {R : A}
@@ -132,7 +132,7 @@ theorem proj_mul_heavy_mul_inv_mul_heavy_mul_proj {R : A}
   -- one `χ` has the energy one
   have h1 : (∑ a, occupation c a) * (heavyCoupling c Φ * P) =
       (1 : ℂ) • (heavyCoupling c Φ * P) := by
-    rw [h.heavyCoupling_mul_proj hΦ, mul_sum, one_smul]
+    rw [h.heavyCoupling_mul_proj, mul_sum, one_smul]
     refine sum_congr rfl fun a _ ↦ ?_
     have h2 : Commute (∑ b, occupation c b) (Φ a) := .sum_left _ _ _ fun b _ ↦ hΦ b a
     have h3 : (∑ b, occupation c b) * P = 0 := by rw [hR.mul_proj, zero_smul]
@@ -140,7 +140,7 @@ theorem proj_mul_heavy_mul_inv_mul_heavy_mul_proj {R : A}
       add_mul, one_mul, h2.eq, mul_assoc, add_mul, mul_assoc (Φ a), h3, mul_zero, zero_add,
       mul_assoc]
   have h4 : P * heavyCoupling c Φ = ∑ a, P * star (Φ a) * c a := by
-    have h5 := congrArg star (h.heavyCoupling_mul_proj hΦ)
+    have h5 := congrArg star (h.heavyCoupling_mul_proj (Φ := Φ))
     have h6 : star (heavyCoupling c Φ) = heavyCoupling c Φ := by
       simp only [heavyCoupling, star_sum, star_add, star_mul, star_star]
       exact sum_congr rfl fun a _ ↦ add_comm _ _
@@ -156,19 +156,19 @@ theorem proj_mul_heavy_mul_inv_mul_heavy_mul_proj {R : A}
         mul_zero, mul_zero]
     rw [mul_assoc, ← mul_assoc (c a), e1, sub_mul, mul_assoc (star _), e2, mul_zero, sub_zero]
     split_ifs <;> simp
-  have h9 : Commute P (∑ a, star (Φ a) * Φ a) := h.commute_filledProj_of_occupation hΦ (fun a ↦
+  have h9 : Commute P (∑ a, star (Φ a) * Φ a) := h.commute_filledProj_of_occupation (fun a ↦
     .sum_right _ _ _ fun b _ ↦ .mul_right (by
       simpa only [(isSelfAdjoint_occupation a).star_eq] using (hΦ a b).star_star) (hΦ a b)) ∅
   rw [mul_assoc _ _ P, mul_assoc _ R, hR.res_mul_eq one_ne_zero h1, sub_zero, inv_one, one_smul,
-    h4, h.heavyCoupling_mul_proj hΦ, sum_mul]
+    h4, h.heavyCoupling_mul_proj, sum_mul]
   have h10 : ∀ a, P * star (Φ a) * c a * ∑ b, star (c b) * Φ b * P = P * (star (Φ a) * Φ a) * P :=
     fun a ↦ by
       rw [mul_assoc, mul_sum]
       simp only [h7, sum_ite_eq, mem_univ, ite_true]
       simp only [mul_assoc]
-  simp only [h10]
-  rw [← sum_mul, ← mul_sum, h9.eq, mul_assoc, hPP]
+  rw [sum_congr rfl fun a _ ↦ h10 a, ← sum_mul, ← mul_sum, h9.eq, mul_assoc, hPP]
 
+include hΦ in
 /-- **The effective Hamiltonian of a system coupled to heavy fermions, with an error per site**, on
 any finite lattice. The modes `χ_a` are localized at the sites `loc a`, and the sum of the local
 terms `h_i` is `F + Σ_a (χ†_a Φ_a + Φ†_a χ_a)`, where `F` and the `Φ_a` commute with the occupation
@@ -198,7 +198,7 @@ theorem exists_heavy_effective {V : Type*} [Fintype V] [DecidableEq V] {𝔄 : L
   have h1 := H.norm_conj_mul_proj_sub_le (q := 0) (by rwa [Complex.ofReal_zero])
   have hNF : Commute (∑ a, occupation c a) F := .sum_left _ _ _ fun a _ ↦ hF a
   have h2 : filledProj c ∅ * (F + heavyCoupling c Φ) * filledProj c ∅ = F * filledProj c ∅ := by
-    rw [mul_add, add_mul, h.proj_mul_heavyCoupling_mul_proj hΦ, add_zero, (hR.commute_proj hNF).eq,
+    rw [mul_add, add_mul, h.proj_mul_heavyCoupling_mul_proj, add_zero, (hR.commute_proj hNF).eq,
       mul_assoc, hR.isIdempotentElem.eq]
   rw [hsum] at h1 ⊢
   rwa [mul_zero, zero_smul, zero_add, hR.second_order_of_commute hNF,

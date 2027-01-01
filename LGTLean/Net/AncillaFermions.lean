@@ -137,9 +137,11 @@ theorem exp_two_pi_sum_occupation (s : Finset X) :
 omit [Fintype X] [DecidableEq X] h in
 /-- The number of fermions in `s` is locally generated if every occupation number is localized at a
 site. -/
-theorem _root_.ManyBody.isLocallyGenerated_sum_occupation {V : Type*} [Fintype V] [DecidableEq V]
+theorem _root_.ManyBody.isLocallyGenerated_sum_occupation {V : Type*} [Finite V]
     {𝔄 : LocalNet ℂ V A} {loc : X → V} (hocc : ∀ x, occupation c x ∈ 𝔄.region {loc x})
     (s : Finset X) : IsLocallyGenerated 𝔄.closure (∑ x ∈ s, occupation c x) := by
+  classical
+  let _ := Fintype.ofFinite V
   rw [← sum_fiberwise s loc]
   refine isLocallyGenerated_sum fun v ↦ 𝔄.region_le_closure _ (sum_mem fun x hx ↦ ?_)
   rw [← (mem_filter.mp hx).2]
