@@ -1034,3 +1034,40 @@ The source takes the sector `Z_π = 0`, the largest one in its words.
 **Reserve.** arXiv:2304.02669v1 (`draft_arxiv_2023_04_05.tex`): hard-core particles on the rhombus chain and the Lieb lattice are strongly fragmented "for all fillings" (abstract). The source has an argument for
 low filling (lines 118–124); for the other fillings "a scaling collapse strongly suggests" it (line 132). Finite blockades never move, so exchanging two local patterns with and without
 a blockade at equal particle number should give a proof at every filling strictly between `0` and `2/3`. Not worked out; the count at fixed filling is the longer part.
+
+## Resonant bonds of the lattice Schwinger model (arXiv:2409.08320v2), candidate
+
+Found on 2027-01-01 in a search restricted to gauge theories: ten keyword listings of arXiv, and about 25 TeX sources read by keyword. Nothing here is in Lean. Line numbers refer to
+`main_v3.tex`. Earlier work on the two claims below was not searched.
+
+**Model.** The Schwinger model on `N` sites with background charges `q_j ∈ {-1, 0, 1}`, the gauge field eliminated, `θ = π`, `m = 0`, in the sector with total spin zero. For strong coupling `J / w → ∞` the exchange of
+opposite spins at `ℓ, ℓ+1` is resonant only if (`eq:resonant_hop_condition`, lines 294–297) `Σ_{j<ℓ} σ_j + 2 Σ_{j≤ℓ} q_j = (ℓ mod 2) - 1`. Claims:
+
+- "We find numerically that, for a random state in the half-filling sector and a random charge sector, the chance that [the] condition is satisfied for the central bond is `O(N^{-1/2})` for large `N`" (line 488). Derived from it: the mean
+  entanglement entropy `∝ N^{-1/2}` and its deviation `∝ N^{-1/4}` (line 489).
+- The eigenvalues in the degenerate levels are sums `Σ_j ε_j` over independent "active regions", which "will typically remain small, but increase in number"; "The width of this distribution would also grow as `O(√N)`" (lines 342–344).
+
+**Proposal: the first claim is true, and it makes the width smaller, of the order `N^{1/4}`.** *On paper.* For fixed charges the condition prescribes the value of `Σ_{j<ℓ} σ_j`. In the sector with total spin zero its probability is at most
+`max_k binom(ℓ-1, k) binom(N-ℓ+1, N/2-k) / binom(N, N/2) ≤ C √(N / (ℓ (N-ℓ)))`. So:
+
+- for the central bond it is at most `C / √N`, **for every choice of the charges**, not only on average;
+- the mean number of resonant bonds is at most `C Σ_ℓ √(N/(ℓ(N-ℓ))) ≤ C' √N`, also for every choice of the charges. So active regions cover only a part `O(N^{-1/2})` of the chain;
+- the hopping term `H_res` restricted to the degenerate levels has matrix elements `w` between states that differ by one resonant exchange. So `tr H_res² / tr 1 = w² ·` (mean number of resonant bonds) `≤ C' w² √N`, and the width of the
+  distribution of its eigenvalues, over all levels together, is at most of the order `w N^{1/4}`.
+
+As an upper bound `O(√N)` is correct. As a statement on the growth it is not: it would need a number of active regions proportional to `N`, while line 488 gives `√N`. Single Krylov subspaces with more resonant bonds exist; they are rare.
+The conclusion the source draws in the same sentence, that towers mix more as `N` grows, still holds with `N^{1/4}`.
+
+*Numerics*, exact sums in `scripts/numerics/schwinger_resonant_bonds.py`, checked by enumeration for `N = 4, 6, 8`:
+
+| `N` | 16 | 64 | 256 | 512 |
+|---|---|---|---|---|
+| `√N ·` probability, central bond, random charges | 0.7825 | 0.8197 | 0.8299 | 0.8316 |
+| mean number of resonant bonds `/ √N`, random charges | 0.4944 | 0.5692 | 0.6103 | 0.6229 |
+| bound for every choice of the charges, `/ √N` | 1.0230 | 1.1332 | 1.1920 | 1.2097 |
+
+The local limit theorem gives `√(24/(11π)) = 0.8334` for the first line. The matching lower bound for the mean number is numerical only.
+
+*For Lean*: the bound on the binomial coefficients, the sum over the bonds, and the trace of `H_res²`; estimated 250–350 lines for the upper bounds.
+
+**No second candidate** was found in this search. The other sources had no precise claim within reach, for example towers of states and revival periods read from numerical values.
