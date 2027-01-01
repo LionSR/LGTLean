@@ -1157,6 +1157,7 @@ import LGTLean.Gauge.DiracSea
 import LGTLean.Gauge.Divergence
 import LGTLean.Gauge.DivergenceFree
 import LGTLean.Gauge.DoubledSign
+import LGTLean.Gauge.FermionExchange
 import LGTLean.Gauge.FermionicKogutSusskind
 import LGTLean.Gauge.FiniteFlow
 import LGTLean.Gauge.FlowDecomposition
@@ -2914,6 +2915,7 @@ import LGTLean.Net.FirstGap
 import LGTLean.Net.FirstGapFamily
 import LGTLean.Net.FixedProjection
 import LGTLean.Net.FlatGradient
+import LGTLean.Net.FlavourExchange
 import LGTLean.Net.FlipCost
 import LGTLean.Net.FlowComparison
 import LGTLean.Net.FlowConvergence
