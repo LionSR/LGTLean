@@ -3136,6 +3136,10 @@ Stage 16, started:
   (`Net/IsingSelfAvoidance.lean`). For time weight `999/1000 ≤ w < 1` and four spatial steps
   of weight `u ≤ (86/625)(1-w)`, the resulting walk inequality gives a bound `2100/(1-w)`.
   See `LGT.Ising.anisotropicWalk_le` (`Net/AnisotropicWalk.lean`).
+- [x] For the square `ℤ₂` theory this gives the finite criterion for `625a < 172b` and
+  hence `344/625 ≤ l`. See `LGT.GroupElement.hasFiniteCriterion_of_walk`
+  (`Examples/IsingWalkCriterion.lean`) and `LGT.Z2.walk_le_criticalRatio`
+  (`Examples/Z2Square/WalkLowerBound.lean`).
 - [x] local indistinguishability of the four lowest states for all `a < l |β|`, for products of `X_e` and `W_p` with at
   most `n` factors: `LGT.Z2.exists_localIndistinguishability` (`Examples/Z2Square/LocalIndistinguishability.lean`,
   `Examples/{IsingLocalStates,BoxDecay}.lean`, `Net/BoundaryInfluence.lean`); open: a constant that is uniform for all
