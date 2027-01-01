@@ -147,6 +147,53 @@ theorem IsLinkBasis.exists_waveIso (hinj : Function.Injective D) (Λ : Lattice V
 
 end Isometry
 
+/-! ### The gauge transformations -/
+
+section Gauge
+
+variable {Λ : Lattice V E}
+
+omit [TopologicalSpace G] [CompactSpace G] [MeasurableSpace G] [BorelSpace G]
+  [IsTopologicalGroup G] in
+/-- **The gauge transformations translate the wave functions.** -/
+theorem wave_gauge (g : V → G) (ψ : (⨂[ℂ] _ : V, ℂ) ⊗[ℂ] (⨂[ℂ] _ : E, Space D)) (u : E → G) :
+    wave (((system Λ (noMatter V D)).gauge g : Module.End ℂ _) ψ) u =
+      wave ψ fun e ↦ (g (Λ.src e))⁻¹ * u e * g (Λ.dst e) := by
+  rw [wave_eq, wave_eq, value_gauge, coe_gauge_matterSystem]
+  congr 1
+  exact LinearMap.congr_fun (PiTensorProduct.map_id (R := ℂ) (s := fun _ : V ↦ ℂ)) _
+
+omit [μ.IsOpenPosMeasure] in
+theorem waveLp_gauge [μ.IsMulRightInvariant] (g : V → G)
+    (ψ : (⨂[ℂ] _ : V, ℂ) ⊗[ℂ] (⨂[ℂ] _ : E, Space D)) :
+    waveLp V E μ hD (((system Λ (noMatter V D)).gauge g : Module.End ℂ _) ψ) =
+      CompactGroup.gaugeL2 μ Λ g (waveLp V E μ hD ψ) := by
+  refine Lp.ext ?_
+  have h2 := (CompactGroup.measurePreserving_gaugeAct μ Λ g⁻¹).quasiMeasurePreserving.ae
+    (coeFn_waveLp (μ := μ) hD ψ)
+  filter_upwards [CompactGroup.coeFn_gaugeL2 μ Λ g (waveLp V E μ hD ψ), h2,
+    coeFn_waveLp (μ := μ) hD (((system Λ (noMatter V D)).gauge g : Module.End ℂ _) ψ)]
+    with u h1 h2 h3
+  have h4 : GroupElement.gaugeAct (Λ := Λ) g⁻¹ u =
+      fun e ↦ (g (Λ.src e))⁻¹ * u e * g (Λ.dst e) := by
+    funext e
+    rw [GroupElement.gaugeAct, Pi.inv_apply, Pi.inv_apply, inv_inv]
+  rw [h4] at h2
+  rw [h1, h2, h3, wave_gauge]
+
+omit [Fintype V] [DecidableEq V] [DecidableEq E] [CompactSpace G] [μ.IsOpenPosMeasure] in
+/-- The gauge transformations of `L²(G^E)` preserve the functions that are not negative. -/
+theorem ae_nonneg_gaugeL2 [μ.IsMulRightInvariant] (g : V → G)
+    {f : Lp ℂ 2 (Measure.pi fun _ : E ↦ μ)} (hf : ∀ᵐ u ∂Measure.pi fun _ : E ↦ μ, 0 ≤ f u) :
+    ∀ᵐ u ∂Measure.pi fun _ : E ↦ μ, 0 ≤ CompactGroup.gaugeL2 μ Λ g f u := by
+  have h2 := (CompactGroup.measurePreserving_gaugeAct μ Λ g⁻¹).quasiMeasurePreserving.ae hf
+  filter_upwards [CompactGroup.coeFn_gaugeL2 μ Λ g f, h2] with u h1 h2
+  rw [h1]
+  convert h2 using 3
+  rw [GroupElement.gaugeAct, Pi.inv_apply, Pi.inv_apply, inv_inv]
+
+end Gauge
+
 /-! ### The magnetic term and the gauge transformations -/
 
 section Operators
@@ -283,21 +330,7 @@ theorem IsLinkBasis.waveIso_gauge [μ.IsMulRightInvariant] (hb : IsLinkBasis μ 
         CompactGroup.gaugeL2 μ Λ g (J φ)) φ
       (isClosed_eq (J.continuous.comp (ContinuousLinearMap.continuous _))
         ((CompactGroup.gaugeL2 μ Λ g).continuous.comp J.continuous)) fun x ↦ ?_
-  rw [extendL2_toL2 hbd, hJ, hJ]
-  refine Lp.ext ?_
-  have h2 := (CompactGroup.measurePreserving_gaugeAct μ Λ g⁻¹).quasiMeasurePreserving.ae
-    (coeFn_waveLp (μ := μ) hD x)
-  filter_upwards [CompactGroup.coeFn_gaugeL2 μ Λ g (waveLp V E μ hD x), h2,
-    coeFn_waveLp (μ := μ) hD (((system Λ (noMatter V D)).gauge g : Module.End ℂ _) x)]
-    with u h1 h2 h3
-  have h4 : GroupElement.gaugeAct (Λ := Λ) g⁻¹ u =
-      fun e ↦ (g (Λ.src e))⁻¹ * u e * g (Λ.dst e) := by
-    funext e
-    rw [GroupElement.gaugeAct, Pi.inv_apply, Pi.inv_apply, inv_inv]
-  rw [h4] at h2
-  rw [h1, h2, h3, wave_eq, wave_eq, value_gauge, coe_gauge_matterSystem]
-  congr 1
-  exact LinearMap.congr_fun (PiTensorProduct.map_id (R := ℂ) (s := fun _ : V ↦ ℂ)) _
+  rw [extendL2_toL2 hbd, hJ, hJ, waveLp_gauge]
 
 /-- The gauge transformations preserve the functions that are not negative. -/
 theorem IsLinkBasis.gauge_mem_posCone (hb : IsLinkBasis μ hD hU T b ev o c) (g : V → G)
@@ -306,12 +339,7 @@ theorem IsLinkBasis.gauge_mem_posCone (hb : IsLinkBasis μ hD hU T b ev o c) (g 
       posCone J := by
   have : μ.IsMulRightInvariant := isMulRightInvariant_of_compactSpace μ
   rw [mem_posCone_iff, hb.waveIso_gauge hJ]
-  have h2 := (CompactGroup.measurePreserving_gaugeAct μ Λ g⁻¹).quasiMeasurePreserving.ae
-    (mem_posCone_iff.1 hφ)
-  filter_upwards [CompactGroup.coeFn_gaugeL2 μ Λ g (J φ), h2] with u h1 h2
-  rw [h1]
-  convert h2 using 3
-  rw [GroupElement.gaugeAct, Pi.inv_apply, Pi.inv_apply, inv_inv]
+  exact ae_nonneg_gaugeL2 g (mem_posCone_iff.1 hφ)
 
 omit [μ.IsMulLeftInvariant] [μ.IsOpenPosMeasure] [DecidableEq V] [DecidableEq E] in
 /-- The difference of two magnetic terms and a constant preserve the functions that are not

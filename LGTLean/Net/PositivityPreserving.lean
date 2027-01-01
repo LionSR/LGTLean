@@ -46,7 +46,8 @@ variable {X : Type*} [MeasurableSpace X] {ρ : Measure X}
 
 section Real
 
-theorem inner_nonneg_of_nonneg {f g : Lp ℝ 2 ρ} (hf : 0 ≤ f) (hg : 0 ≤ g) : 0 ≤ ⟪f, g⟫_ℝ := by
+private theorem inner_nonneg_of_nonneg {f g : Lp ℝ 2 ρ} (hf : 0 ≤ f) (hg : 0 ≤ g) :
+    0 ≤ ⟪f, g⟫_ℝ := by
   rw [L2.inner_def]
   refine integral_nonneg_of_ae ?_
   filter_upwards [(Lp.coeFn_nonneg f).2 hf, (Lp.coeFn_nonneg g).2 hg] with u h1 h2

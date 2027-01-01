@@ -2587,6 +2587,7 @@ import LGTLean.Models.YangMills.TransverseString
 import LGTLean.Models.YangMills.TwistOperator
 import LGTLean.Models.YangMills.TwoColours
 import LGTLean.Models.YangMills.TwoLegs
+import LGTLean.Models.YangMills.UniqueVacuum
 import LGTLean.Models.YangMills.UnitaryStrongCoupling
 import LGTLean.Models.YangMills.VacuumCorrelation
 import LGTLean.Models.YangMills.VacuumCorrelationCircuit
