@@ -549,6 +549,7 @@ import LGTLean.Examples.IsingEvenGap
 import LGTLean.Examples.IsingExitThreshold
 import LGTLean.Examples.IsingFieldTrace
 import LGTLean.Examples.IsingFluxTension
+import LGTLean.Examples.IsingFourierMoments
 import LGTLean.Examples.IsingGauge
 import LGTLean.Examples.IsingGaugeBounded
 import LGTLean.Examples.IsingGaugeDualEnergies
@@ -565,6 +566,7 @@ import LGTLean.Examples.IsingLowSpectrum
 import LGTLean.Examples.IsingMixing
 import LGTLean.Examples.IsingOddLevel
 import LGTLean.Examples.IsingSharpness
+import LGTLean.Examples.IsingSpinMoments
 import LGTLean.Examples.IsingSusceptibility
 import LGTLean.Examples.IsingTorusOrder
 import LGTLean.Examples.IsingTraceBounds

@@ -3146,6 +3146,11 @@ Stage 16, started:
   (`Gauge/Lattices/SquareTorusModes.lean`). The finite sums of frequencies and their
   reciprocals are estimated in `Gauge/Lattices/SquareTorusFrequency.lean` and
   `Net/InfraredQuadrature.lean`.
+- [x] For the ground state of the quantum Ising model, retain the exact transverse
+  spin in the infrared bound (`LGT.Ising.infrared_weightedSpin`, `Examples/IsingInfrared.lean`).
+  The spin and its signed flip have equal total spectral weight and satisfy
+  `LGT.Ising.transverseMean_sq_le` at each momentum. See
+  `Examples/Ising{SpinMoments,FourierMoments}.lean`.
 - [x] local indistinguishability of the four lowest states for all `a < l |β|`, for products of `X_e` and `W_p` with at
   most `n` factors: `LGT.Z2.exists_localIndistinguishability` (`Examples/Z2Square/LocalIndistinguishability.lean`,
   `Examples/{IsingLocalStates,BoxDecay}.lean`, `Net/BoundaryInfluence.lean`); open: a constant that is uniform for all
