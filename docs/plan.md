@@ -3264,6 +3264,11 @@ Stage 16, started:
 - [x] spectral transport with additional registers at every link, with the original correlation
   bounds, and the overlap with a pure target after the registers are discarded
   (`Net/SpectralFlow/{Naturality,Spectators}.lean`, `Net/RegisterTensor.lean`)
+- [x] for a nontrivial finite abelian group and an isolated narrow band along the ray, a bound on
+  the squared fidelity after discarding arbitrary local registers. The factor is still the square
+  of the group order.
+  See `LGT.AbelianFields.HasDressedCode.circuit_depth_aux` in
+  `Examples/AbelianFlow/AuxiliaryFidelity.lean`.
 - [ ] allow auxiliary qubits in this preparation bound
 - [x] the limit `L → ∞` of the local expectations, the same for the four levels, at every place and with an exponentially
   small error: `LGT.Z2.exists_limitExpectation` (`Examples/Z2Square/VolumeLimit.lean`), with exponentially
