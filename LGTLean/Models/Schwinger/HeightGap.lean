@@ -11,8 +11,8 @@ import LGTLean.Models.Schwinger.HeightWindows
 With `F_b(x, y)` the lowest energy of the height configurations on `b` sites from `x` to `y`,
 `N = 2 k + 2` and `ε = √((J/2 + m)² + w²) - (J/2 + m)`:
 
-* `windowEnergy_add_pairGain_le` — `F_N(0, 0) + ε ≤ F_{N-2}(0, 0)`, by a trial state with a pair of
-  particles on the last two sites;
+* `windowEnergy_add_pairGain_le` — `F_{b+2}(0, 0) + ε ≤ F_b(0, 0)` for even `b`, by a trial state
+  with a pair of particles on the last two sites;
 * `windowEnergy_lt` — `F_N(0, 0) < F_N(0, -1)` if `m + ε/2 > 0` and
   `w² < (m + ε/2) (3J/2 + ε/2)`, by separating the last site.
 
@@ -237,16 +237,16 @@ variable {k : ℕ} {J w m : ℝ}
 /-- The configurations of the chain on `b` sites from `x` to `y`. -/
 abbrev Win (k b : ℕ) (x y : ℤ) : Type := Conf (window k b) (endValue k x y)
 
-theorem potential_eq_add (J m : ℝ) {b b' : ℕ} {L L' : Fin (2 * k + 3 + 1) → ℤ} (c d : ℤ)
-    (i₀ : Fin (2 * k + 3)) (j₀ : Fin (2 * k + 3 + 1))
+theorem potential_eq_add (J m : ℝ) {b b' : ℕ} {L L' : Fin (2 * k + 3 + 1) → ℤ} (c : ℤ)
+    (d : Fin (2 * k + 3) → ℤ) (j₀ : Fin (2 * k + 3 + 1))
     (h : ∀ j, windowWeight k b' j * L' j ^ 2 =
       windowWeight k b j * L j ^ 2 + if j = j₀ then c else 0)
-    (h' : ∑ i : Fin (2 * k + 3), |L' i.succ - L' i.castSucc| =
-      ∑ i : Fin (2 * k + 3), (|L i.succ - L i.castSucc| + if i = i₀ then d else 0)) :
+    (h' : ∀ i : Fin (2 * k + 3), |L' i.succ - L' i.castSucc| =
+      |L i.succ - L i.castSucc| + d i) :
     potential J m (windowWeight k b') L' =
-      potential J m (windowWeight k b) L + (J * c + m * d) := by
-  rw [potential, potential, particles, particles, sum_congr rfl fun j _ ↦ h j, h', sum_add_distrib,
-    sum_add_distrib, sum_ite_eq' univ j₀, sum_ite_eq' univ i₀]
+      potential J m (windowWeight k b) L + (J * c + m * (∑ i, d i : ℤ)) := by
+  rw [potential, potential, particles, particles, sum_congr rfl fun j _ ↦ h j,
+    sum_congr rfl fun i _ ↦ h' i, sum_add_distrib, sum_add_distrib, sum_ite_eq' univ j₀]
   simp only [mem_univ, ite_true]
   push_cast
   ring
@@ -258,48 +258,48 @@ theorem Conf.eq_zero {b : ℕ} (L : Win k b 0 0) {j : Fin (2 * k + 3 + 1)} (hj :
 
 /-! ### A pair on the last two sites -/
 
-/-- The configuration with a pair of particles on the last two sites. -/
-def addPair (L : Fin (2 * k + 3 + 1) → ℤ) (j : Fin (2 * k + 3 + 1)) : ℤ :=
-  if (j : ℕ) = 2 * k + 1 then 1 else L j
+/-- The configuration with a pair of particles on the sites `2 a` and `2 a + 1`. -/
+def addPair (a : ℕ) (L : Fin (2 * k + 3 + 1) → ℤ) (j : Fin (2 * k + 3 + 1)) : ℤ :=
+  if (j : ℕ) = 2 * a + 1 then 1 else L j
 
-/-- **(d)** `F_N(0, 0) + ε ≤ F_{N-2}(0, 0)`, where `ε = √((J/2 + m)² + w²) - (J/2 + m)`. -/
-theorem windowEnergy_add_pairGain_le (hw : 0 < w) (J m : ℝ) :
-    windowEnergy k (2 * k + 2) J w m 0 0 + pairGain (J + 2 * m) w ≤
-      windowEnergy k (2 * k) J w m 0 0 := by
-  have hz : ∀ L : Win k (2 * k) 0 0, ∀ j : Fin (2 * k + 3 + 1), 2 * k ≤ (j : ℕ) → L.1 j = 0 :=
+/-- **(d)** `F_{b+2}(0, 0) + ε ≤ F_b(0, 0)` for even `b = 2 a`, where `ε = √((J/2 + m)² + w²) - (J/2 + m)`. -/
+theorem windowEnergy_add_pairGain_le {a : ℕ} (ha : a ≤ k) (hw : 0 < w) (J m : ℝ) :
+    windowEnergy k (2 * a + 2) J w m 0 0 + pairGain (J + 2 * m) w ≤
+      windowEnergy k (2 * a) J w m 0 0 := by
+  have hz : ∀ L : Win k (2 * a) 0 0, ∀ j : Fin (2 * k + 3 + 1), 2 * a ≤ (j : ℕ) → L.1 j = 0 :=
     fun L j hj ↦ L.eq_zero (.inr hj)
-  let i₀ : Win k (2 * k) 0 0 → Win k (2 * k + 2) 0 0 := fun L ↦ ⟨L.1, L.2.1, fun j hj ↦ by
+  let i₀ : Win k (2 * a) 0 0 → Win k (2 * a + 2) 0 0 := fun L ↦ ⟨L.1, L.2.1, fun j hj ↦ by
     rw [L.eq_zero (hj.imp_right fun h ↦ by omega)]
     simp [endValue]⟩
-  let i₁ : Win k (2 * k) 0 0 → Win k (2 * k + 2) 0 0 := fun L ↦ ⟨addPair L.1, by
+  let i₁ : Win k (2 * a) 0 0 → Win k (2 * a + 2) 0 0 := fun L ↦ ⟨addPair a L.1, by
     constructor
     · intro i j hij
       have h1 := L.2.1 i j hij
       simp only [addPair, lower] at h1 ⊢
-      by_cases h2 : (j : ℕ) = 2 * k + 1
+      by_cases h2 : (j : ℕ) = 2 * a + 1
       · rw [ite_eq_left h2, ite_eq_right (by omega), hz L i (by omega), ite_eq_left (by omega)]
         simp
-      · by_cases h3 : (i : ℕ) = 2 * k + 1
+      · by_cases h3 : (i : ℕ) = 2 * a + 1
         · rw [ite_eq_right h2, ite_eq_left h3, hz L j (by omega), ite_eq_right (by omega)]
           simp
         · rw [ite_eq_right h2, ite_eq_right h3]
           exact h1
     · intro j hj
-      have h1 : (j : ℕ) ≠ 2 * k + 1 := by simp only [window] at hj; omega
+      have h1 : (j : ℕ) ≠ 2 * a + 1 := by simp only [window] at hj; omega
       rw [addPair, ite_eq_right h1, L.eq_zero (hj.imp_right fun h ↦ by omega)]
       simp [endValue]⟩
-  have e₁ : ∀ L j, (i₁ L).1 j = if (j : ℕ) = 2 * k + 1 then 1 else L.1 j := fun L j ↦ rfl
-  let n : Fin (2 * k + 3 + 1) := ⟨2 * k + 1, by omega⟩
-  have hn : ∀ L : Win k (2 * k) 0 0, L.1 n = 0 := fun L ↦ hz L n (by simp only [n]; omega)
+  have e₁ : ∀ L j, (i₁ L).1 j = if (j : ℕ) = 2 * a + 1 then 1 else L.1 j := fun L j ↦ rfl
+  let n : Fin (2 * k + 3 + 1) := ⟨2 * a + 1, by omega⟩
+  have hn : ∀ L : Win k (2 * a) 0 0, L.1 n = 0 := fun L ↦ hz L n (by simp only [n]; omega)
   have hn₁ : ∀ L, (i₁ L).1 n = 1 := fun L ↦ ite_eq_left rfl
-  refine System.energy_le_of_two_copies (system J m (window k (2 * k)) (endValue k 0 0)
-    (windowWeight k (2 * k))) (system J m (window k (2 * k + 2)) (endValue k 0 0)
-      (windowWeight k (2 * k + 2))) hw i₀ i₁ ?_ (fun L L' ↦ Iff.rfl) ?_ ?_ ?_ ?_
+  refine System.energy_le_of_two_copies (system J m (window k (2 * a)) (endValue k 0 0)
+    (windowWeight k (2 * a))) (system J m (window k (2 * a + 2)) (endValue k 0 0)
+      (windowWeight k (2 * a + 2))) hw i₀ i₁ ?_ (fun L L' ↦ Iff.rfl) ?_ ?_ ?_ ?_
   · -- injectivity
     have hinj₁ : ∀ L L', i₁ L = i₁ L' → L = L' := by
       intro L L' h
       refine Subtype.ext (funext fun j ↦ ?_)
-      by_cases hj : (j : ℕ) = 2 * k + 1
+      by_cases hj : (j : ℕ) = 2 * a + 1
       · rw [hz L j (by omega), hz L' j (by omega)]
       · have h1 := congrFun (congrArg Subtype.val h) j
         rw [e₁, e₁, ite_eq_right hj, ite_eq_right hj] at h1
@@ -319,18 +319,18 @@ theorem windowEnergy_add_pairGain_le (hw : 0 < w) (J m : ℝ) :
     intro L L'
     constructor
     · rintro ⟨j, h1, h2⟩
-      have hj : (j : ℕ) ≠ 2 * k + 1 := by
+      have hj : (j : ℕ) ≠ 2 * a + 1 := by
         intro hj
         rw [e₁, e₁, ite_eq_left hj, ite_eq_left hj] at h2
         simp at h2
       refine ⟨j, fun i hi ↦ ?_, ?_⟩
-      · by_cases hi' : (i : ℕ) = 2 * k + 1
+      · by_cases hi' : (i : ℕ) = 2 * a + 1
         · rw [hz L i (by omega), hz L' i (by omega)]
         · have h3 := h1 i hi
           rwa [e₁, e₁, ite_eq_right hi', ite_eq_right hi'] at h3
       · rwa [e₁, e₁, ite_eq_right hj, ite_eq_right hj] at h2
     · rintro ⟨j, h1, h2⟩
-      have hj : (j : ℕ) ≠ 2 * k + 1 := by
+      have hj : (j : ℕ) ≠ 2 * a + 1 := by
         intro hj
         rw [hz L j (by omega), hz L' j (by omega)] at h2
         simp at h2
@@ -361,22 +361,24 @@ theorem windowEnergy_add_pairGain_le (hw : 0 < w) (J m : ℝ) :
         simp
   · -- the potential of the first copy
     intro L
-    have h1 := potential_eq_add J m (b := 2 * k) (b' := 2 * k + 2) (L := L.1) (L' := L.1) 0 0
-      0 n (fun j ↦ ?_) (by simp)
-    · simp only [Int.cast_zero, mul_zero, add_zero] at h1
+    have h1 := potential_eq_add J m (b := 2 * a) (b' := 2 * a + 2) (L := L.1) (L' := L.1) 0
+      (fun _ ↦ 0) n (fun j ↦ ?_) (fun _ ↦ (add_zero _).symm)
+    · simp only [Int.cast_zero, mul_zero, add_zero, sum_const_zero] at h1
       exact h1
     · simp only [ite_self, add_zero, windowWeight]
-      by_cases hj : 2 * k ≤ (j : ℕ)
+      by_cases hj : 2 * a ≤ (j : ℕ)
       · rw [hz L j hj]
         simp
       · split_ifs <;> first | rfl | omega
   · -- the potential of the second copy
     intro L
-    have h1 := potential_eq_add J m (b := 2 * k) (b' := 2 * k + 2) (L := L.1) (L' := (i₁ L).1) 1 2
-      ⟨2 * k, by omega⟩ n (fun j ↦ ?_) ?_
-    · have h2 : potential J m (windowWeight k (2 * k + 2)) (i₁ L).1 =
-          potential J m (windowWeight k (2 * k)) L.1 + (J + 2 * m) := by
-        rw [h1]
+    have h1 := potential_eq_add J m (b := 2 * a) (b' := 2 * a + 2) (L := L.1) (L' := (i₁ L).1) 1
+      (fun i ↦ (if i = ⟨2 * a, by omega⟩ then 1 else 0) +
+        if i = ⟨2 * a + 1, by omega⟩ then 1 else 0) n (fun j ↦ ?_) (fun i ↦ ?_)
+    · have h2 : potential J m (windowWeight k (2 * a + 2)) (i₁ L).1 =
+          potential J m (windowWeight k (2 * a)) L.1 + (J + 2 * m) := by
+        rw [h1, sum_add_distrib, sum_ite_eq' univ, sum_ite_eq' univ]
+        simp only [mem_univ, ite_true]
         push_cast
         ring
       exact h2
@@ -385,51 +387,24 @@ theorem windowEnergy_add_pairGain_le (hw : 0 < w) (J m : ℝ) :
       · rw [hj, hn₁, hn]
         simp only [n, ite_true]
         split_ifs <;> first | (exfalso; omega) | norm_num
-      · have hj' : (j : ℕ) ≠ 2 * k + 1 := fun h ↦ hj (Fin.ext h)
+      · have hj' : (j : ℕ) ≠ 2 * a + 1 := fun h ↦ hj (Fin.ext h)
         rw [e₁, ite_eq_right hj', ite_eq_right hj]
-        by_cases hj2 : 2 * k ≤ (j : ℕ)
+        by_cases hj2 : 2 * a ≤ (j : ℕ)
         · rw [hz L j hj2]
           simp
         · split_ifs <;> first | (exfalso; omega) | simp
-    · -- the two new particles are on the last two sites
-      rw [Fin.sum_univ_castSucc (n := 2 * k + 2), Fin.sum_univ_castSucc (n := 2 * k + 1),
-        Fin.sum_univ_castSucc (n := 2 * k + 2), Fin.sum_univ_castSucc (n := 2 * k + 1),
-        Fin.sum_univ_castSucc (n := 2 * k), Fin.sum_univ_castSucc (n := 2 * k)]
-      have a0 : ∀ i : Fin (2 * k), |(i₁ L).1 i.castSucc.castSucc.castSucc.succ -
-          (i₁ L).1 i.castSucc.castSucc.castSucc.castSucc| =
-          |L.1 i.castSucc.castSucc.castSucc.succ - L.1 i.castSucc.castSucc.castSucc.castSucc| +
-            if i.castSucc.castSucc.castSucc = (⟨2 * k, by omega⟩ : Fin (2 * k + 3)) then 2
-              else 0 := by
-        intro i
-        have hi := i.isLt
-        rw [e₁, e₁, ite_eq_right (by simp only [Fin.val_succ, Fin.val_castSucc]; omega),
-          ite_eq_right (by simp only [Fin.val_castSucc]; omega),
-          ite_eq_right fun h ↦ by have := congrArg Fin.val h; simp at this; omega, add_zero]
-      rw [sum_congr rfl fun i _ ↦ a0 i]
-      have c1 : ∀ j : Fin (2 * k + 3 + 1), (j : ℕ) = 2 * k + 1 → (i₁ L).1 j = 1 := fun j hj ↦
-        ite_eq_left hj
-      have c2 : ∀ j : Fin (2 * k + 3 + 1), 2 * k ≤ (j : ℕ) → (j : ℕ) ≠ 2 * k + 1 →
-          (i₁ L).1 j = 0 := fun j hj hj' ↦ (ite_eq_right hj').trans (hz L j hj)
-      rw [c1 (Fin.last (2 * k)).castSucc.castSucc.succ (by simp),
-        c2 (Fin.last (2 * k)).castSucc.castSucc.castSucc (by simp) (by simp),
-        c2 (Fin.last (2 * k + 1)).castSucc.succ (by simp; omega) (by simp),
-        c1 (Fin.last (2 * k + 1)).castSucc.castSucc (by simp),
-        c2 (Fin.last (2 * k + 2)).succ (by simp; omega) (by simp),
-        c2 (Fin.last (2 * k + 2)).castSucc (by simp) (by simp),
-        hz L (Fin.last (2 * k)).castSucc.castSucc.succ (by simp),
-        hz L (Fin.last (2 * k)).castSucc.castSucc.castSucc (by simp),
-        hz L (Fin.last (2 * k + 1)).castSucc.succ (by simp; omega),
-        hz L (Fin.last (2 * k + 1)).castSucc.castSucc (by simp),
-        hz L (Fin.last (2 * k + 2)).succ (by simp; omega),
-        hz L (Fin.last (2 * k + 2)).castSucc (by simp)]
-      have b1 : (Fin.last (2 * k)).castSucc.castSucc = (⟨2 * k, by omega⟩ : Fin (2 * k + 3)) := rfl
-      have b2 : (Fin.last (2 * k + 1)).castSucc ≠ (⟨2 * k, by omega⟩ : Fin (2 * k + 3)) :=
-        fun h ↦ by have := congrArg Fin.val h; simp at this
-      have b3 : Fin.last (2 * k + 2) ≠ (⟨2 * k, by omega⟩ : Fin (2 * k + 3)) :=
-        fun h ↦ by have := congrArg Fin.val h; simp at this
-      rw [ite_eq_left b1, ite_eq_right b2, ite_eq_right b3]
-      norm_num
-      ring
+    · -- the two new particles are on the sites `2 a` and `2 a + 1`
+      rw [e₁, e₁]
+      simp only [Fin.ext_iff, Fin.val_succ, Fin.val_castSucc]
+      by_cases h1 : (i : ℕ) = 2 * a
+      · rw [hz L i.succ (by simp only [Fin.val_succ]; omega),
+          hz L i.castSucc (by simp only [Fin.val_castSucc]; omega)]
+        simp [h1]
+      · by_cases h2 : (i : ℕ) = 2 * a + 1
+        · rw [hz L i.succ (by simp only [Fin.val_succ]; omega),
+            hz L i.castSucc (by simp only [Fin.val_castSucc]; omega)]
+          simp [h2]
+        · simp [h1, h2]
 
 /-! ### Separation of the last site -/
 
@@ -450,7 +425,7 @@ theorem windowEnergy_lt (hk : 1 ≤ k) (hJ : 0 ≤ J) (hw : 0 < w)
     (h : w ^ 2 < (m + pairGain (J + 2 * m) w / 2) * (3 * J / 2 + pairGain (J + 2 * m) w / 2)) :
     windowEnergy k (2 * k + 2) J w m 0 0 < windowEnergy k (2 * k + 2) J w m 0 (-1) := by
   have hε := pairGain_pos (J + 2 * m) hw
-  have hd := windowEnergy_add_pairGain_le (k := k) hw J m
+  have hd := windowEnergy_add_pairGain_le (le_refl k) hw J m
   have he := windowEnergy_add_le (k := k) hJ hw.le m
   have hf := windowEnergy_add_add_le hk hJ hw.le m
   have hne : Nonempty (Win k (2 * k + 2) 0 (-1)) := nonempty_window (by omega)
@@ -596,8 +571,9 @@ theorem windowEnergy_lt (hk : 1 ≤ k) (hJ : 0 ≤ J) (hw : 0 < w)
   · -- the potential of the first block
     intro L
     have h1 := potential_eq_add J m (b := 2 * k + 1) (b' := 2 * k + 2) (L := L.1) (L' := (f L).1)
-      0 1 ⟨2 * k + 1, by omega⟩ n (fun j ↦ ?_) (sum_congr rfl fun i _ ↦ ?_)
-    · simp only [Int.cast_zero, mul_zero, zero_add, Int.cast_one, mul_one] at h1
+      0 (fun i ↦ if i = ⟨2 * k + 1, by omega⟩ then 1 else 0) n (fun j ↦ ?_) (fun i ↦ ?_)
+    · simp only [Int.cast_zero, mul_zero, zero_add, sum_ite_eq', mem_univ, ite_true, Int.cast_one,
+        mul_one] at h1
       exact h1
     · simp only [ite_self, add_zero, windowWeight]
       by_cases hj : 2 * k + 1 ≤ (j : ℕ)
@@ -626,8 +602,8 @@ theorem windowEnergy_lt (hk : 1 ≤ k) (hJ : 0 ≤ J) (hw : 0 < w)
   · -- the potential of the second block
     intro L
     have h1 := potential_eq_add J m (b := 2 * k + 1) (b' := 2 * k + 2) (L := L.1) (L' := L.1)
-      1 0 0 n (fun j ↦ ?_) (by simp)
-    · simp only [Int.cast_zero, mul_zero, add_zero, Int.cast_one, mul_one] at h1
+      1 (fun _ ↦ 0) n (fun j ↦ ?_) (fun _ ↦ (add_zero _).symm)
+    · simp only [Int.cast_zero, mul_zero, add_zero, Int.cast_one, mul_one, sum_const_zero] at h1
       exact h1
     · simp only [windowWeight]
       by_cases hj : j = n
