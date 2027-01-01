@@ -5,6 +5,7 @@ Authors: LGTLean contributors
 -/
 import LGTLean.Examples.AbelianShiftGap
 import LGTLean.Examples.CompactQEDStrongCouplingGap
+import LGTLean.States.PEPS.SquareFluxSupport
 
 /-!
 # The gap of compact QED without charges for `g⁴ ≥ 21`
@@ -45,90 +46,16 @@ namespace PlanarLinks
 
 variable {L : ℕ}
 
-/-- **A nonzero closed flux on the square lattice occupies at least four links**: two in each
-direction. -/
+/-- A nonzero closed flux on the square lattice occupies at least four links. -/
 theorem four_le_card_of_isDivergenceFree {F : Type*} [AddCommGroup F] [DecidableEq F]
     {l : Link L → F} (hl : (squareLinks L).IsDivergenceFree l) (h0 : l ≠ 0) :
     4 ≤ (Finset.univ.filter fun e ↦ l e ≠ 0).card := by
-  classical
-  have hb := hl.isBridgeless
-  -- the ends of the links, by their coordinates
-  have hs : ∀ e : Link L, (((squareLinks L).src e).1 : ℕ) = e.1.1 ∧
-      (((squareLinks L).src e).2 : ℕ) = e.1.2 := fun e ↦ ⟨rfl, rfl⟩
-  have hd0 : ∀ v : SquareLatticeVertex L L, (((squareLinks L).dst (v, 0)).1 : ℕ) = v.1 + 1 ∧
-      (((squareLinks L).dst (v, 0)).2 : ℕ) = v.2 := fun v ↦ by
-    rw [squareLinks_dst_zero]
-    exact ⟨rfl, rfl⟩
-  have hd1 : ∀ v : SquareLatticeVertex L L, (((squareLinks L).dst (v, 1)).1 : ℕ) = v.1 ∧
-      (((squareLinks L).dst (v, 1)).2 : ℕ) = v.2 + 1 := fun v ↦ by
-    rw [squareLinks_dst_one]
-    exact ⟨rfl, rfl⟩
-  -- a link in one direction gives a link in the other
-  have h01 : ∀ v, l (v, 0) ≠ 0 → ∃ w, l (w, 1) ≠ 0 := by
-    intro v hv
-    obtain ⟨⟨w, j⟩, hne, hw, hA⟩ := hb
-      (fun u ↦ (u.1 : ℕ) ≤ v.1 ∧ (u.2 : ℕ) = v.2) (v, 0) hv (by
-        rw [(hs _).1, (hs _).2, (hd0 v).1, (hd0 v).2]; simp)
-    fin_cases j
-    · refine absurd ?_ hne
-      change ¬ (((squareLinks L).src (w, 0)).1.val ≤ v.1.val ∧
-        ((squareLinks L).src (w, 0)).2.val = v.2.val ↔
-        ((squareLinks L).dst (w, 0)).1.val ≤ v.1.val ∧
-        ((squareLinks L).dst (w, 0)).2.val = v.2.val) at hA
-      rw [(hs _).1, (hs _).2, (hd0 w).1, (hd0 w).2] at hA
-      refine Prod.ext (Prod.ext (Fin.ext ?_) (Fin.ext ?_)) rfl <;> simp only at hA ⊢ <;> omega
-    · exact ⟨w, hw⟩
-  have h10 : ∀ v, l (v, 1) ≠ 0 → ∃ w, l (w, 0) ≠ 0 := by
-    intro v hv
-    obtain ⟨⟨w, j⟩, hne, hw, hA⟩ := hb
-      (fun u ↦ (u.2 : ℕ) ≤ v.2 ∧ (u.1 : ℕ) = v.1) (v, 1) hv (by
-        rw [(hs _).1, (hs _).2, (hd1 v).1, (hd1 v).2]; simp)
-    fin_cases j
-    · exact ⟨w, hw⟩
-    · refine absurd ?_ hne
-      change ¬ (((squareLinks L).src (w, 1)).2.val ≤ v.2.val ∧
-        ((squareLinks L).src (w, 1)).1.val = v.1.val ↔
-        ((squareLinks L).dst (w, 1)).2.val ≤ v.2.val ∧
-        ((squareLinks L).dst (w, 1)).1.val = v.1.val) at hA
-      rw [(hs _).1, (hs _).2, (hd1 w).1, (hd1 w).2] at hA
-      refine Prod.ext (Prod.ext (Fin.ext ?_) (Fin.ext ?_)) rfl <;> simp only at hA ⊢ <;> omega
-  -- a link in one direction gives a second one in the same direction
-  have h00 : ∀ v, l (v, 0) ≠ 0 → ∃ w ≠ v, l (w, 0) ≠ 0 := by
-    intro v hv
-    obtain ⟨⟨w, j⟩, hne, hw, hA⟩ := hb (fun u ↦ (u.1 : ℕ) ≤ v.1) (v, 0) hv (by
-      rw [(hs _).1, (hd0 v).1]; simp)
-    fin_cases j
-    · exact ⟨w, fun h ↦ hne (by rw [h]; rfl), hw⟩
-    · refine absurd ?_ hA
-      change ((squareLinks L).src (w, 1)).1.val ≤ v.1.val ↔
-        ((squareLinks L).dst (w, 1)).1.val ≤ v.1.val
-      rw [(hs _).1, (hd1 w).1]
-  have h11 : ∀ v, l (v, 1) ≠ 0 → ∃ w ≠ v, l (w, 1) ≠ 0 := by
-    intro v hv
-    obtain ⟨⟨w, j⟩, hne, hw, hA⟩ := hb (fun u ↦ (u.2 : ℕ) ≤ v.2) (v, 1) hv (by
-      rw [(hs _).2, (hd1 v).2]; simp)
-    fin_cases j
-    · refine absurd ?_ hA
-      change ((squareLinks L).src (w, 0)).2.val ≤ v.2.val ↔
-        ((squareLinks L).dst (w, 0)).2.val ≤ v.2.val
-      rw [(hs _).2, (hd0 w).2]
-    · exact ⟨w, fun h ↦ hne (by rw [h]; rfl), hw⟩
-  obtain ⟨a, b, ha, hb'⟩ : ∃ a b, l (a, 0) ≠ 0 ∧ l (b, 1) ≠ 0 := by
-    obtain ⟨⟨v, j⟩, hv⟩ := Function.ne_iff.1 h0
-    fin_cases j
-    · obtain ⟨w, hw⟩ := h01 v hv
-      exact ⟨v, w, hv, hw⟩
-    · obtain ⟨w, hw⟩ := h10 v hv
-      exact ⟨w, v, hw, hv⟩
-  obtain ⟨a', haa, ha'⟩ := h00 a ha
-  obtain ⟨b', hbb, hb''⟩ := h11 b hb'
-  have hcard : ({(a, 0), (a', 0), (b, 1), (b', 1)} : Finset (Link L)).card = 4 := by
-    rw [Finset.card_insert_of_notMem, Finset.card_insert_of_notMem, Finset.card_insert_of_notMem,
-      Finset.card_singleton] <;> simp [haa.symm, hbb.symm]
-  rw [← hcard]
-  refine Finset.card_le_card fun e he ↦ ?_
-  simp only [Finset.mem_insert, Finset.mem_singleton] at he
-  rcases he with rfl | rfl | rfl | rfl <;> simpa
+  have hs : (fun e ↦ e ∈ Finset.univ.filter fun e ↦ l e ≠ 0) = (fun e ↦ l e ≠ 0) := by
+    funext e
+    simp
+  refine four_le_card_of_isBridgeless (hs.symm ▸ hl.isBridgeless) ?_
+  obtain ⟨e, he⟩ := Function.ne_iff.mp h0
+  exact ⟨e, Finset.mem_filter.mpr ⟨Finset.mem_univ e, he⟩⟩
 
 end PlanarLinks
 
