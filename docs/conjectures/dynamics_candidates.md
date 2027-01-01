@@ -1093,7 +1093,7 @@ Line numbers refer to `main.tex`.
 - *Numerics*, `scripts/numerics/singlet_scar_rank.py`, rank of the matrix of overlaps modulo a prime. It is equal to the formula for `4×4` (10), `6×4` (19), `8×4` (35), `10×4` (67), `12×4` (131), `6×6` (28), `8×6` (44), `10×6` (76),
   `8×8` (60), `10×8` (92). The source has the cases up to `10×4` and `6×6`. Modulo a prime the rank can only be too small.
 **The vectors.** Fix one sublattice of active plaquettes; all of them are flippable and carry a spin 1/2, clockwise or anticlockwise. A covering `c` gives the vector `ψ_c = ∏ (1/√2)(|A,C⟩ - |C,A⟩)` over its dimers
-(lines 455–459), in the space of the configurations of these `L_x L_y / 2` spins. The orientation of a singlet changes only the sign of `ψ_c`, so the rank does not depend on it. Here all singlets go from an even to an odd column. The rank counted is that of the `ψ_c` for one sublattice.
+(line 466), in the space of the configurations of these `L_x L_y / 2` spins. The orientation of a singlet changes only the sign of `ψ_c`, so the rank does not depend on it. Here all singlets go from an even to an odd column. The rank counted is that of the `ψ_c` for one sublattice.
 
 **Proof on paper for `L_y = 4`: the rank is `3 + 2^{L_x/2+1}` for every even `L_x ≥ 6`, and `10` for `L_x = 4`.** Let `L_x = 2n`. Every column has two active plaquettes. The coverings are
 
