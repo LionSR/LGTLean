@@ -1217,6 +1217,7 @@ import LGTLean.Gauge.Lattices.HypercubicOpenSquareCount
 import LGTLean.Gauge.Lattices.HypercubicOverlapBound
 import LGTLean.Gauge.Lattices.HypercubicParallelPlanes
 import LGTLean.Gauge.Lattices.HypercubicPlaquettePairs
+import LGTLean.Gauge.Lattices.HypercubicShortLoops
 import LGTLean.Gauge.Lattices.HypercubicTermBalls
 import LGTLean.Gauge.Lattices.HypercubicTorus
 import LGTLean.Gauge.Lattices.HypercubicTorusBridgeless
@@ -1350,6 +1351,7 @@ import LGTLean.Gauge.QuadraticFlux
 import LGTLean.Gauge.RectangleIntegration
 import LGTLean.Gauge.RegionalPaths
 import LGTLean.Gauge.Reordering
+import LGTLean.Gauge.ShortLoops
 import LGTLean.Gauge.ShortestPath
 import LGTLean.Gauge.SignDressing
 import LGTLean.Gauge.SignForm
@@ -2262,6 +2264,7 @@ import LGTLean.Models.YangMills.BandEdgeThree
 import LGTLean.Models.YangMills.BaryonOnset
 import LGTLean.Models.YangMills.BlochSymmetry
 import LGTLean.Models.YangMills.BlochVariation
+import LGTLean.Models.YangMills.BoundedPotential
 import LGTLean.Models.YangMills.BoxComparison
 import LGTLean.Models.YangMills.BoxSites
 import LGTLean.Models.YangMills.BrokenString
@@ -2475,6 +2478,7 @@ import LGTLean.Models.YangMills.OrientationFlip
 import LGTLean.Models.YangMills.OrientationReflection
 import LGTLean.Models.YangMills.OrientedBandSymmetry
 import LGTLean.Models.YangMills.OrientedGeometry
+import LGTLean.Models.YangMills.OrthogonalScreening
 import LGTLean.Models.YangMills.PackingBound
 import LGTLean.Models.YangMills.PairComponents
 import LGTLean.Models.YangMills.PairMatrix
@@ -2536,6 +2540,7 @@ import LGTLean.Models.YangMills.RepresentationLabels
 import LGTLean.Models.YangMills.Screening
 import LGTLean.Models.YangMills.SecondOrderVacuum
 import LGTLean.Models.YangMills.SecularThree
+import LGTLean.Models.YangMills.ShortLoopPair
 import LGTLean.Models.YangMills.SignCoisometry
 import LGTLean.Models.YangMills.SignCover
 import LGTLean.Models.YangMills.SignIsometry
