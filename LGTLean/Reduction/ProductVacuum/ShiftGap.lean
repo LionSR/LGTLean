@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Reduction.ProductVacuum.Gap
+import LGTLean.Reduction.ProductVacuum.InteractionPacking
 import LGTLean.Reduction.ProductVacuum.ShiftBound
 
 /-!
@@ -50,10 +51,11 @@ variable {E : Type*} [Fintype E] [DecidableEq E] {X : E → Type*} [∀ e, Finty
   [∀ e, DecidableEq (X e)] {o : Config X} {Q : Type*} [AddCommGroup Q] {ι : Type*} [Fintype ι]
 
 variable (o) in
-/-- **A perturbation of a product vacuum by shifts of closed configurations**; see the module
-docstring. -/
-structure IsShiftPerturbation (ε : ∀ e, X e → ℝ) (S : ι → Finset E)
-    (A : ι → Matrix (Config X) (Config X) ℂ) (q : Config X → Q) (Δ c τ : ℝ) (k d m : ℕ) : Prop where
+/-- **Shifts of closed configurations.** These hypotheses express locality, the
+charge selection rule and the gap of a single site. They are common to the
+estimates about zero and about the first iterate. -/
+structure IsShiftFamily (ε : ∀ e, X e → ℝ) (S : ι → Finset E)
+    (A : ι → Matrix (Config X) (Config X) ℂ) (q : Config X → Q) (Δ c : ℝ) (k d m : ℕ) : Prop where
   /-- The vacuum state of a site has energy zero. -/
   energy_vacuum : ∀ e, ε e (o e) = 0
   /-- The other states of a site have energy at least `Δ`. -/
@@ -78,6 +80,13 @@ structure IsShiftPerturbation (ε : ∀ e, X e → ℝ) (S : ι → Finset E)
   le_card_excited : ∀ x, q x = 0 → x ≠ o → m ≤ (excited o x).card
   /-- The number `m` is not zero. -/
   one_le_card : 1 ≤ m
+
+variable (o) in
+/-- **A perturbation of a product vacuum by shifts of closed configurations**; see the module
+docstring. -/
+structure IsShiftPerturbation (ε : ∀ e, X e → ℝ) (S : ι → Finset E)
+    (A : ι → Matrix (Config X) (Config X) ℂ) (q : Config X → Q) (Δ c τ : ℝ) (k d m : ℕ) : Prop
+    extends IsShiftFamily o ε S A q Δ c k d m where
   /-- The size of the solution of the cluster equation at a site. -/
   pos : 0 < τ
   /-- The perturbation is weak. -/
@@ -90,7 +99,8 @@ variable {ε : ∀ e, X e → ℝ} {S : ι → Finset E} {A : ι → Matrix (Con
   {q : Config X → Q} {Δ c τ : ℝ} {k d m : ℕ}
 
 /-- The one-site energies, without a bound on the terms. -/
-theorem isWeakCoupling (h : IsShiftPerturbation o ε S A q Δ c τ k d m) :
+theorem _root_.LGT.ProductVacuum.IsShiftFamily.isWeakCoupling
+    (h : IsShiftFamily o ε S A q Δ c k d m) :
     IsWeakCoupling o ε S Δ 0 k d where
   energy_vacuum := h.energy_vacuum
   le_energy := h.le_energy
@@ -100,6 +110,11 @@ theorem isWeakCoupling (h : IsShiftPerturbation o ε S A q Δ c τ k d m) :
   card_terms_le := h.card_terms_le
   nonneg := le_rfl
   weak := by simpa using h.gap_pos.le
+
+/-- The one-site energies, without a bound on the terms. -/
+theorem isWeakCoupling (h : IsShiftPerturbation o ε S A q Δ c τ k d m) :
+    IsWeakCoupling o ε S Δ 0 k d :=
+  h.toIsShiftFamily.isWeakCoupling
 
 /-- The loss of the gap for every excited site is less than `Δ`. -/
 theorem loss_lt (h : IsShiftPerturbation o ε S A q Δ c τ k d m) :
@@ -248,11 +263,19 @@ def _root_.LGT.ProductVacuum.neutralFunctions (q : Config X → Q) :
   zero_mem' _ _ := rfl
   smul_mem' c T h1 x hx := by simp [h1 x hx]
 
+/-- A bound at a site controls the total mass of a neutral function
+excited there. -/
+theorem _root_.LGT.ProductVacuum.IsShiftFamily.excitedSum_le
+    (h : IsShiftFamily o ε S A q Δ c k d m)
+    {T : Config X → ℂ} (hT : T ∈ neutralFunctions q) (e : E)
+    (he : siteNorm o 1 T e ≤ m * τ) : excitedSum o T e ≤ τ :=
+  excitedSum_le_of_siteNorm (fun x hx ↦ h.le_card_excited x (not_not.1 fun h0 ↦ hx (hT x h0)))
+    h.one_le_card e he
+
 theorem excitedSum_le (h : IsShiftPerturbation o ε S A q Δ c τ k d m) {T : Config X → ℂ}
     (hTq : T ∈ neutralFunctions q) (hT : ∀ e, siteNorm o 1 T e ≤ m * τ) (e : E) :
     excitedSum o T e ≤ τ :=
-  excitedSum_le_of_siteNorm (fun x hx ↦ h.le_card_excited x (not_not.1 fun h0 ↦ hx (hTq x h0)))
-    h.one_le_card e (hT e)
+  h.toIsShiftFamily.excitedSum_le hTq e (hT e)
 
 /-- **The cluster equation maps a ball of neutral functions into itself.** -/
 theorem siteNorm_clusterStep_le (h : IsShiftPerturbation o ε S A q Δ c τ k d m)
@@ -305,6 +328,78 @@ theorem siteNorm_clusterStep_le (h : IsShiftPerturbation o ε S A q Δ c τ k d 
   rw [hM]
   ring
 
+/-- The error on the block with excited set `I` is at most `c M` for each
+term meeting `I`. Keeping this count before applying the degree bound gives
+the estimate used in `docs/conjectures/compact_qed_gap.md`, §1, “The gap”. -/
+theorem _root_.LGT.ProductVacuum.IsShiftFamily.blockNorm_conjExp_sub_le_meeting
+    (h : IsShiftFamily o ε S A q Δ c k d m) (hτ : 0 ≤ τ)
+    {T : Config X → ℂ} (hex : ∀ e, excitedSum o T e ≤ τ)
+    (heq : ∀ x ≠ o, (energy ε x : ℂ) * T x =
+      -(conjExp (creation (.trivial o) T) (ofMatrix (∑ i, A i)) (ket o) x)) (f : Config X → ℂ) :
+    blockNorm 1 o (WithLp.ofLp (conjExp (creation (.trivial o) T)
+        (diag (fun y ↦ (energy ε y : ℂ)) + ofMatrix (∑ i, A i)) (WithLp.toLp 1 f)) -
+        fun x ↦ (conjExp (creation (.trivial o) T) (ofMatrix (∑ i, A i)) (ket o) o +
+          energy ε x) * f x) ≤
+      c * ((1 + 2 * τ) * (1 + τ * (1 + τ)) ^ (k - 1)) *
+        blockNorm 1 o (weigh o (fun I ↦ ((meeting S I).card : ℝ)) f) := by
+  have hw := h.isWeakCoupling
+  have hc := h.nonneg
+  rw [hw.conjExp_sub_eq_sum_commutator (ExchangeFactor.isCentralFun_trivial T) heq f]
+  set M : ℝ := (1 + 2 * τ) * (1 + τ * (1 + τ)) ^ (k - 1) with hM
+  have hM0 : 0 ≤ M := by positivity
+  calc _ ≤ ∑ i, c * M * blockNorm 1 o (near o (S i) f) := by
+        refine (blockNorm_sum_le 1 o _ _).trans (Finset.sum_le_sum fun i _ ↦ ?_)
+        rw [blockNorm_one_eq, blockNorm_one_eq]
+        exact (h.isShift i).sum_norm_commutator_le hc hτ (fun e _ ↦ hex e) (h.card_support_le i) f
+    _ = _ := by
+        rw [← Finset.mul_sum]
+        simp only [near]
+        rw [sum_blockNorm_weigh 1 o Finset.univ fun i I ↦ by split_ifs <;> norm_num]
+        simp only [Finset.sum_boole, meeting]
+
+/-- **A charge gap from the number of shifts meeting each configuration.**
+For a cluster solution, put `M = (1 + 2 τ) (1 + τ (1 + τ))^(k-1)`.
+Each excited site contributes `Δ` and each shift meeting the excited set
+costs `c M`. A bound on this difference in a charge sector gives the
+spectral bound in that sector, as in `docs/conjectures/compact_qed_gap.md`,
+§1, “The gap”. -/
+theorem _root_.LGT.ProductVacuum.IsShiftFamily.exists_gap_of_meeting
+    (h : IsShiftFamily o ε S A q Δ c k d m) (hτ : 0 ≤ τ)
+    (hloss : d * c * ((1 + 2 * τ) * (1 + τ * (1 + τ)) ^ (k - 1)) < Δ)
+    {T : Config X → ℂ} (hTq : T ∈ neutralFunctions q) (hT0 : T o = 0)
+    (hex : ∀ e, excitedSum o T e ≤ τ)
+    (heq : ∀ x ≠ o, (energy ε x : ℂ) * T x =
+      -(conjExp (creation (.trivial o) T) (ofMatrix (∑ i, A i)) (ket o) x))
+    {a : Q} {γ : ℝ} (hγ : ∀ x, q x = a → x ≠ o →
+      γ ≤ Δ * (excited o x).card -
+        c * ((1 + 2 * τ) * (1 + τ * (1 + τ)) ^ (k - 1)) * (meeting S (excited o x)).card) :
+    ∃ E₀ ψ, IsDressedVacuum o (Matrix.diagonal (fun x ↦ (energy ε x : ℂ)) + ∑ i, A i)
+      (Δ - d * c * ((1 + 2 * τ) * (1 + τ * (1 + τ)) ^ (k - 1))) q E₀ ψ ∧
+      HasGapOfCharge (Matrix.diagonal (fun x ↦ (energy ε x : ℂ)) + ∑ i, A i) q a E₀ γ := by
+  have hw := h.isWeakCoupling
+  set M := (1 + 2 * τ) * (1 + τ * (1 + τ)) ^ (k - 1)
+  have hc := h.nonneg
+  have hM : 0 ≤ c * M := by positivity
+  let μ := fun I : Finset E ↦ Δ * I.card - c * M * (meeting S I).card
+  have hμ : ∀ I : Finset E, (Δ - d * c * M) * I.card ≤ μ I := by
+    intro I
+    have hdeg : ((meeting S I).card : ℝ) ≤ d * (I.card : ℝ) := by
+      exact_mod_cast hw.card_terms_meeting_le I
+    unfold μ
+    linarith [mul_le_mul_of_nonneg_left hdeg hM]
+  have hd := isDressingWith_of_sub_le (p := 1) (σ := .trivial o) (A := A)
+    (E₀ := conjExp (creation (.trivial o) T) (ofMatrix (∑ i, A i)) (ket o) o)
+    hw.energy_eq_zero hT0 (ℓ := fun I ↦ c * M * (meeting S I).card) (m := μ)
+    (fun I ↦ by positivity) (by simp [meeting]) (sub_pos.mpr hloss)
+    (fun I hI ↦ (le_mul_of_one_le_right (sub_pos.mpr hloss).le
+      (by exact_mod_cast hI.card_pos)).trans (hμ I)) (fun x _ ↦ by
+      unfold μ
+      linarith [hw.mul_card_le_energy x]) (fun f ↦ by
+        rw [blockNorm_weigh_mul 1 o hM]
+        exact h.blockNorm_conjExp_sub_le_meeting hτ hex heq f)
+  exact ⟨_, _, (hd.isDressing (sub_pos.mpr hloss).le hμ).isDressedVacuum_of_charge
+    h.charge_join hTq, hd.hasGapOfCharge h.charge_join hTq hγ⟩
+
 /-- **The conjugated Hamiltonian is nearly diagonal**: for a neutral solution `T` of the cluster
 equation, `e^{-T} H e^T` differs from `E₀ + ε` by at most `d c (1 + 2 τ) q^{k-1} |supp x|`. -/
 theorem blockNorm_conjExp_sub_le (h : IsShiftPerturbation o ε S A q Δ c τ k d m)
@@ -317,20 +412,16 @@ theorem blockNorm_conjExp_sub_le (h : IsShiftPerturbation o ε S A q Δ c τ k d
           energy ε x) * f x) ≤
       d * c * ((1 + 2 * τ) * (1 + τ * (1 + τ)) ^ (k - 1)) *
         blockNorm 1 o (weigh o (fun I ↦ (I.card : ℝ)) f) := by
-  have hw := h.isWeakCoupling
   have hc := h.nonneg
   have hτ := h.pos.le
-  rw [hw.conjExp_sub_eq_sum_commutator (ExchangeFactor.isCentralFun_trivial T) heq f]
-  set M : ℝ := (1 + 2 * τ) * (1 + τ * (1 + τ)) ^ (k - 1) with hM
-  have hM0 : 0 ≤ M := by positivity
-  calc _ ≤ ∑ i, c * M * blockNorm 1 o (near o (S i) f) := by
-        refine (blockNorm_sum_le 1 o _ _).trans (Finset.sum_le_sum fun i _ ↦ ?_)
-        rw [blockNorm_one_eq, blockNorm_one_eq]
-        exact (h.isShift i).sum_norm_commutator_le hc hτ (fun e _ ↦ hex e) (h.card_support_le i) f
-    _ ≤ c * M * (d * blockNorm 1 o (weigh o (fun I ↦ (I.card : ℝ)) f)) := by
-        rw [← Finset.mul_sum]
-        gcongr
-        exact hw.sum_blockNorm_near_le f
+  set M := (1 + 2 * τ) * (1 + τ * (1 + τ)) ^ (k - 1)
+  have hM : 0 ≤ M := by positivity
+  refine (h.toIsShiftFamily.blockNorm_conjExp_sub_le_meeting hτ hex heq f).trans ?_
+  calc _ ≤ c * M * (d * blockNorm 1 o (weigh o (fun I ↦ (I.card : ℝ)) f)) := by
+        rw [← blockNorm_weigh_mul 1 o (Nat.cast_nonneg d)]
+        refine mul_le_mul_of_nonneg_left (blockNorm_weigh_mono 1 o
+          (fun I ↦ Nat.cast_nonneg _) (fun I ↦ ?_) f) (by positivity)
+        exact_mod_cast h.isWeakCoupling.card_terms_meeting_le I
     _ = _ := by ring
 
 /-- **The dressed vacuum of a product vacuum perturbed by shifts of closed configurations.** `H` has

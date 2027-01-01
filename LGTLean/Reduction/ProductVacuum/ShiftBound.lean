@@ -115,9 +115,10 @@ theorem wsum_creation_ket_le {W : Config X → ℝ} (hW : ∀ x, 0 ≤ W x) (T :
 
 /-! ### The exponential of excitations that share a site -/
 
-/-- Creation operators of excitations that share the site `e` have product zero. -/
-theorem creation_mul_creation_eq_zero {a b : Config X → ℂ} {e : E} (ha : ∀ x, a x ≠ 0 → x e ≠ o e)
-    (hb : ∀ x, b x ≠ 0 → x e ≠ o e) :
+/-- The two sums of creation operators annihilate one another if each pair of
+excitations, one from each sum, has a common site. -/
+theorem creation_mul_creation_eq_zero_of_overlap {a b : Config X → ℂ}
+    (hshare : ∀ z, a z ≠ 0 → ∀ y, b y ≠ 0 → ∃ e, z e ≠ o e ∧ y e ≠ o e) :
     creation (.trivial o) a * creation (.trivial o) b = 0 := by
   refine ext_ket fun x ↦ ?_
   rw [mul_apply_eq_comp, creation_ket, map_sum, zero_apply]
@@ -132,12 +133,17 @@ theorem creation_mul_creation_eq_zero {a b : Config X → ℂ} {e : E} (ha : ∀
     · rw [hz, zero_smul]
     · rw [create_trivial_ket, ite_eq_right, smul_zero]
       intro h
+      obtain ⟨e, h3, h2⟩ := hshare z hz y hy
       have h1 := h e
-      have h2 := hb y hy
-      have h3 := ha z hz
       simp only [join, ite_eq_right h2] at h1
       exact h1.elim h3 h2
   · rw [map_zero, smul_zero]
+
+/-- Creation operators of excitations that share the site `e` have product zero. -/
+theorem creation_mul_creation_eq_zero {a b : Config X → ℂ} {e : E} (ha : ∀ x, a x ≠ 0 → x e ≠ o e)
+    (hb : ∀ x, b x ≠ 0 → x e ≠ o e) :
+    creation (.trivial o) a * creation (.trivial o) b = 0 :=
+  creation_mul_creation_eq_zero_of_overlap fun z hz y hy ↦ ⟨e, ha z hz, hb y hy⟩
 
 /-- The exponential of an element with square zero. -/
 theorem exp_eq_one_add_of_mul_self {A : Type*} [NormedRing A] [NormedAlgebra ℂ A] [CompleteSpace A]
@@ -300,6 +306,34 @@ theorem near_neg (s : Finset E) (T : Config X → ℂ) : near o s (-T) = -near o
 
 variable {s : Finset E} {A : Matrix (Config X) (Config X) ℂ} {c τ : ℝ} {T : Config X → ℂ}
 
+/-- A nonzero entry in the vacuum column excites precisely the sites of the shift. -/
+theorem IsShift.excited_eq_of_vacuum (hA : IsShift s A c) {x : Config X} (hx : A x o ≠ 0) :
+    excited o x = s := by
+  ext e
+  rw [mem_excited]
+  refine ⟨fun he ↦ by_contra fun h ↦ ?_, hA.ne x o hx e⟩
+  exact he (((isLocal_of_mem_supportedOperators (o := o) hA.mem).excited_iff x o hx e h).mpr rfl)
+
+/-- On the bare shift of the vacuum, every creator meeting `s` is blocked. -/
+theorem IsShift.exp_neg_near_vacuum (hA : IsShift s A c) (T : Config X → ℂ) :
+    NormedSpace.exp (-creation (.trivial o) (near o s T)) (ofMatrix A (ket o)) =
+      ofMatrix A (ket o) := by
+  let B := creation (.trivial o) (fun x ↦ A x o)
+  have hB : B (ket o) = ofMatrix A (ket o) := by
+    ext x
+    rw [ofMatrix_ket_apply]
+    exact creation_vacuum_apply _ _ _
+  have hzero : B * -creation (.trivial o) (near o s T) = 0 := by
+    rw [mul_neg, neg_eq_zero]
+    refine creation_mul_creation_eq_zero_of_overlap fun x hx y hy ↦ ?_
+    rw [near_apply] at hy
+    obtain ⟨e, he, hye⟩ := (ite_ne_right_iff.mp hy).1
+    exact ⟨e, hA.ne x o hx e he, hye⟩
+  have hc : Commute B (NormedSpace.exp (-creation (.trivial o) (near o s T))) :=
+    (commute_creation (ExchangeFactor.isCentralFun_trivial (fun x ↦ A x o))
+      (near o s T)).neg_right.exp_right
+  rw [← hB, ← mul_apply_eq_comp, ← hc.eq, mul_exp_of_mul_eq_zero hzero]
+
 /-- **The left factor is paid for by the sites that `A` leaves in the vacuum**: these were excited
 before `A` acted, and have there the weight `1 + τ`. -/
 theorem IsShift.wsum_left_le (hA : IsShift s A c) (hτ : 0 ≤ τ)
@@ -364,6 +398,39 @@ theorem IsShift.sum_norm_conjExp_vacuum_le (hA : IsShift s A c) (hc : 0 ≤ c) (
   have h1 := hA.wsum_conjExp_le hc hτ hT (ket o)
   rw [wsum_ket, siteWeight_vacuum] at h1
   simpa only [wsum, one_mul] using h1
+
+/-- **The part beyond the bare shift.** Removing the vacuum term on the right
+of `A` subtracts exactly one from the majorant. This gives the first term in
+`docs/conjectures/compact_qed_gap.md`, §1, equation (2). -/
+theorem IsShift.sum_norm_conjExp_sub_vacuum_le (hA : IsShift s A c) (hc : 0 ≤ c)
+    (hτ : 0 ≤ τ) (hT : ∀ e ∈ s, excitedSum o T e ≤ τ) :
+    ∑ x, ‖conjExp (creation (.trivial o) T) (ofMatrix A) (ket o) x - A x o‖ ≤
+      c * ((1 + τ * (1 + τ)) ^ s.card - 1) := by
+  let C := creation (.trivial o) (near o s T)
+  let W := siteWeight o (1 + τ) 1 s
+  have h0 : NormedSpace.exp C (ket o) o = 1 := by
+    rw [exp_creation_apply_vacuum (by simp [near_apply]), ket_apply, ite_eq_left rfl]
+  have h1 : wsum W (WithLp.ofLp (NormedSpace.exp C (ket o) - ket o)) + 1 =
+      wsum W (WithLp.ofLp (NormedSpace.exp C (ket o))) := by
+    have hket : wsum W (WithLp.ofLp (ket o)) = 1 := by
+      simp only [wsum_ket, W, siteWeight_vacuum, one_pow]
+    rw [← hket, wsum, wsum, wsum, ← Finset.sum_add_distrib]
+    refine Finset.sum_congr rfl fun x _ ↦ ?_
+    by_cases hx : x = o
+    · simp [hx, h0, ket_apply]
+    · simp [ket_apply, hx]
+  have h2 : wsum W (WithLp.ofLp (NormedSpace.exp C (ket o) - ket o)) ≤
+      (1 + τ * (1 + τ)) ^ s.card - 1 := by
+    rw [le_sub_iff_add_le, h1]
+    have h3 := sum_exp_creation_le (o := o) (u := 1 + τ) hτ (by linarith) (by nlinarith)
+      s (T := T) (W := fun _ ↦ 1) (fun _ ↦ zero_le_one) hT (fun _ _ _ ↦ le_rfl) (ket o)
+    rw [wsum_ket] at h3
+    simpa only [one_mul, siteWeight_vacuum] using h3
+  have h4 := (hA.wsum_left_le hτ hT (NormedSpace.exp C (ket o) - ket o)).trans
+    (mul_le_mul_of_nonneg_left h2 hc)
+  rw [map_sub, map_sub, hA.exp_neg_near_vacuum] at h4
+  rw [conjExp_creation_trivial_eq hA.mem, conjExp, mul_apply_eq_comp, mul_apply_eq_comp]
+  simpa only [wsum, one_mul, PiLp.sub_apply, ofMatrix_ket_apply] using h4
 
 /-- The excitations at a fixed site `e` of `s` after the exponential: only the part of `T` excited
 at `e` creates them. -/

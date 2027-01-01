@@ -18,7 +18,7 @@ zero after adjoining the final ket. See [the algorithms](seventh_casimir_algorit
 This note is a guide to the proofs in [SU3Vertex][su] and [InversePositive][ip].
 The latter directory contains a criterion for nonsymmetric band matrices
 independent of gauge theory. In particular the argument does not need the
-[stronger conjecture on minors](seventh_casimir.md).
+[stronger theorem on minors](seventh_casimir.md#a-stronger-statement-that-implies-the-claim).
 
 ## 1. Factor before estimating
 

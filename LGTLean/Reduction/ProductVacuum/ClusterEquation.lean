@@ -97,6 +97,30 @@ theorem _root_.LGT.ProductVacuum.ExchangeFactor.IsCentralFun.weigh {T : Config X
     (hT : σ.IsCentralFun T) (w : Finset E → ℝ) : σ.IsCentralFun (weigh o w T) :=
   hT.mono fun _ hx ↦ right_ne_zero_of_mul hx
 
+/-- Exponentiating a creation operator with no vacuum term preserves the
+coefficient of the vacuum. -/
+theorem exp_creation_apply_vacuum {T : Config X → ℂ} (hT0 : T o = 0) (f : L1 (Config X)) :
+    NormedSpace.exp (creation σ T) f o = f o := by
+  have h1 : diag (fun x ↦ if x = o then 1 else 0) * creation σ T = 0 := by
+    refine ext_ket fun y ↦ ?_
+    rw [mul_apply_eq_comp, creation_ket, map_sum, zero_apply]
+    refine Finset.sum_eq_zero fun x _ ↦ ?_
+    by_cases hx : x = o
+    · rw [hx, hT0, zero_smul, map_zero]
+    · rw [map_smul, create_ket]
+      split_ifs with hxy
+      · rw [map_smul, diag_ket, ite_eq_right, zero_smul, smul_zero, smul_zero]
+        intro hj
+        refine hx (funext fun e ↦ ?_)
+        by_contra he
+        have := congrFun hj e
+        rw [join, ite_eq_right he] at this
+        exact he this
+      · rw [map_zero, smul_zero]
+  have h2 := congrArg (fun B : L1 (Config X) →L[ℂ] L1 (Config X) ↦ B f o)
+    (mul_exp_of_mul_eq_zero h1)
+  simpa [mul_apply_eq_comp] using h2
+
 /-- **Only the part of `T` near the support contributes** to `e^{-T} A e^T`. -/
 theorem conjExp_creation_eq {A : Matrix (Config X) (Config X) ℂ} {s : Finset E}
     (hA : IsLocal σ s A) {T : Config X → ℂ} (hTc : σ.IsCentralFun T) :
@@ -528,32 +552,25 @@ theorem sum_excNorm_weigh_near_le (h : IsWeakCoupling o ε S Δ v k d) (T : Conf
   rw [excSiteNorm, weigh_weigh]
   simp only [mul_ite, mul_one, mul_zero]
 
-/-- **The new function in the cluster equation at a site** is bounded by the excitations at this
-site of the separate terms: `ε(x) ≥ Δ |supp x|` cancels the weight `|supp x|`. -/
-theorem excSiteNorm_clusterStep_le_sum (h : IsWeakCoupling o ε S Δ v k d)
-    (hν : IsExcitationNorm σ ν) (T : Config X → ℂ) (e : E) :
-    excSiteNorm o ν (clusterStep ε σ A T) e ≤
-      Δ⁻¹ * ∑ i, excNorm ν o (weigh o (fun I ↦ if e ∈ I then 1 else 0)
-        (WithLp.ofLp (conjExp (creation σ T) (ofMatrix (A i)) (ket o)))) := by
+/-- Division by the energy compensates the weight `|supp x|` at each excited site.
+The numerators may also be differences of two terms in the cluster equation. -/
+theorem excSiteNorm_div_le_sum (h : IsWeakCoupling o ε S Δ v k d)
+    (hν : IsExcitationNorm σ ν) (F : ι → Config X → ℂ) (e : E) :
+    excSiteNorm o ν (fun x ↦ -(∑ i, F i) x / (energy ε x : ℂ)) e ≤
+      Δ⁻¹ * ∑ i, excNorm ν o (weigh o (fun I ↦ if e ∈ I then 1 else 0) (F i)) := by
   have hΔ := h.gap_pos
-  set F : ι → Config X → ℂ := fun i ↦
-    WithLp.ofLp (conjExp (creation σ T) (ofMatrix (A i)) (ket o)) with hF
   set w : Finset E → ℝ := fun I ↦ if e ∈ I then 1 else 0 with hw
-  have hsum : WithLp.ofLp (conjExp (creation σ T) (ofMatrix (∑ i, A i)) (ket o)) =
-      ∑ i, F i := by
-    rw [ofMatrix_sum, conjExp_sum]
-    simp only [sum_apply, WithLp.ofLp_sum, hF]
-  have h2 : excSiteNorm o ν (clusterStep ε σ A T) e ≤
+  have h2 : excSiteNorm o ν (fun x ↦ -(∑ i, F i) x / (energy ε x : ℂ)) e ≤
       Δ⁻¹ * excNorm ν o (weigh o w (∑ i, F i)) := by
     rw [excSiteNorm, excNorm_weigh ν o fun I ↦ by split_ifs <;> positivity,
       excNorm_weigh ν o fun I ↦ by simp only [hw]; split_ifs <;> norm_num, Finset.mul_sum]
     refine Finset.sum_le_sum fun I _ ↦ ?_
     by_cases hI : e ∈ I
     · have hc : (0 : ℝ) < I.card := by exact_mod_cast Finset.card_pos.mpr ⟨e, hI⟩
-      have h4 : part o I (clusterStep ε σ A T) = fun x ↦
+      have h4 : part o I (fun x ↦ -(∑ i, F i) x / (energy ε x : ℂ)) = fun x ↦
           part o I ((-1 : ℂ) • ∑ i, F i) x / ((∑ e, ε e (x e) : ℝ) : ℂ) := by
         funext x
-        simp only [part, clusterStep, hsum, energy]
+        simp only [part, energy]
         split_ifs <;> simp
       have h5 := hν.energy_le ε Δ hΔ h.energy_vacuum h.le_energy I
         (part o I ((-1 : ℂ) • ∑ i, F i)) ⟨e, hI⟩ fun x hx ↦ (ite_ne_right_iff.mp hx).1
@@ -570,6 +587,23 @@ theorem excSiteNorm_clusterStep_le_sum (h : IsWeakCoupling o ε S Δ v k d)
     simp only [weigh, Finset.sum_apply, Finset.mul_sum]
   rw [h3]
   exact excNorm_sum_le ν o _ _
+
+/-- **The new function in the cluster equation at a site** is bounded by the excitations at this
+site of the separate terms: `ε(x) ≥ Δ |supp x|` cancels the weight `|supp x|`. -/
+theorem excSiteNorm_clusterStep_le_sum (h : IsWeakCoupling o ε S Δ v k d)
+    (hν : IsExcitationNorm σ ν) (T : Config X → ℂ) (e : E) :
+    excSiteNorm o ν (clusterStep ε σ A T) e ≤
+      Δ⁻¹ * ∑ i, excNorm ν o (weigh o (fun I ↦ if e ∈ I then 1 else 0)
+        (WithLp.ofLp (conjExp (creation σ T) (ofMatrix (A i)) (ket o)))) := by
+  set F : ι → Config X → ℂ := fun i ↦
+    WithLp.ofLp (conjExp (creation σ T) (ofMatrix (A i)) (ket o)) with hF
+  have hsum : WithLp.ofLp (conjExp (creation σ T) (ofMatrix (∑ i, A i)) (ket o)) =
+      ∑ i, F i := by
+    rw [ofMatrix_sum, conjExp_sum]
+    simp only [sum_apply, WithLp.ofLp_sum, hF]
+  unfold clusterStep
+  rw [hsum]
+  exact h.excSiteNorm_div_le_sum hν F e
 
 /-- **The new function in the cluster equation has weight at most `1/(2k)` at every site**, if `T`
 has, for every norm with the properties `LGT.ProductVacuum.IsExcitationNorm` in which the terms are
@@ -674,18 +708,18 @@ theorem _root_.LGT.ProductVacuum.continuous_clusterStep : Continuous (clusterSte
     (PiLp.continuous_apply 1 _ x).comp (h1.clm_apply continuous_const)
   exact h2.neg.div_const _
 
-/-- **A solution of the cluster equation from an invariant ball, for any weights.** For every site
-`e` let `w e` be a weight of the sets of excited sites that is at least `c > 0` on those that
-contain `e`. Let `L` be a subspace of functions that the cluster equation preserves, and let it map
-the functions in `L` with `‖w_e T‖ ≤ r` for all `e` to such functions. Then it has a solution `T` in
-`L`, without vacuum component, with `‖w_e T‖ ≤ r`. This uses the one-site energies only. -/
-theorem _root_.LGT.ProductVacuum.IsWeakCoupling.exists_cluster_solution_of_weight
+/-- **An invariant ball about an approximate solution.** If the cluster equation
+preserves the weighted ball about `C` in `L`, it has a solution in that ball.
+The first iterate is a useful centre for the estimate in
+`docs/conjectures/compact_qed_gap.md`, §1, equation (2). -/
+theorem _root_.LGT.ProductVacuum.IsWeakCoupling.exists_cluster_solution_of_weight_sub
     (h : IsWeakCoupling o ε S Δ v k d) (L : Submodule ℂ (Config X → ℂ))
-    (hL : ∀ T ∈ L, clusterStep ε σ A T ∈ L) {w : E → Finset E → ℝ} {c : ℝ}
+    (hL : ∀ T ∈ L, clusterStep ε σ A T ∈ L) {C : Config X → ℂ} (hC : C ∈ L)
+    (hC0 : C o = 0) {w : E → Finset E → ℝ} {c : ℝ}
     (hc : 0 < c) (hw0 : ∀ e I, 0 ≤ w e I) (hw1 : ∀ e I, e ∈ I → c ≤ w e I) {r : ℝ} (hr : 0 ≤ r)
-    (hball : ∀ T ∈ L, (∀ e, blockNorm p o (weigh o (w e) T) ≤ r) →
-      ∀ e, blockNorm p o (weigh o (w e) (clusterStep ε σ A T)) ≤ r) :
-    ∃ T ∈ L, T o = 0 ∧ (∀ e, blockNorm p o (weigh o (w e) T) ≤ r) ∧
+    (hball : ∀ T ∈ L, (∀ e, blockNorm p o (weigh o (w e) (T - C)) ≤ r) →
+      ∀ e, blockNorm p o (weigh o (w e) (clusterStep ε σ A T - C)) ≤ r) :
+    ∃ T ∈ L, T o = 0 ∧ (∀ e, blockNorm p o (weigh o (w e) (T - C)) ≤ r) ∧
       ∀ x ≠ o, (energy ε x : ℂ) * T x =
         -(conjExp (creation σ T) (ofMatrix (∑ i, A i)) (ket o) x) := by
   set K : Set (Config X → ℂ) := {T | T o = 0 ∧ T ∈ L ∧
@@ -734,16 +768,40 @@ theorem _root_.LGT.ProductVacuum.IsWeakCoupling.exists_cluster_solution_of_weigh
     ⟨0, rfl, L.zero_mem, fun e ↦ by
       have h1 : weigh o (w e) (0 : Config X → ℂ) = 0 := funext fun x ↦ mul_zero _
       rwa [h1, blockNorm_zero]⟩
-  have hmaps : Set.MapsTo (clusterStep ε σ A) K K := by
+  let G := fun T ↦ clusterStep ε σ A (T + C) - C
+  have hmaps : Set.MapsTo G K K := by
     rintro T ⟨-, h2, h3⟩
-    exact ⟨by simp [clusterStep, h.energy_eq_zero], hL T h2, hball T h2 h3⟩
+    have hT := L.add_mem h2 hC
+    refine ⟨by simp [G, clusterStep, h.energy_eq_zero, hC0], L.sub_mem (hL _ hT) hC, ?_⟩
+    exact hball _ hT (by simpa only [add_sub_cancel_right] using h3)
+  have hcG : Continuous G :=
+    ((continuous_clusterStep ε σ A).comp (continuous_id.add continuous_const)).sub continuous_const
   obtain ⟨T, ⟨h1, h2, h3⟩, hfix⟩ := brouwer_fixedPoint_compactConvex_of_finiteDimensional hne
-    (Metric.isCompact_of_isClosed_isBounded hclosed hbdd) hconv
-    (continuous_clusterStep ε σ A).continuousOn hmaps
-  refine ⟨T, h2, h1, h3, fun x hx ↦ ?_⟩
+    (Metric.isCompact_of_isClosed_isBounded hclosed hbdd) hconv hcG.continuousOn hmaps
+  have hstep : clusterStep ε σ A (T + C) = T + C := sub_eq_iff_eq_add.mp hfix
+  refine ⟨T + C, L.add_mem h2 hC, by simp [h1, hC0], ?_, ?_⟩
+  · rwa [add_sub_cancel_right]
+  intro x hx
   have h5 : (energy ε x : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr (h.energy_pos hx).ne'
-  conv_lhs => rw [← hfix, clusterStep]
+  conv_lhs => rw [← hstep, clusterStep]
   field_simp
+
+/-- **A solution of the cluster equation from an invariant ball, for any weights.** For every site
+`e` let `w e` be a weight of the sets of excited sites that is at least `c > 0` on those that
+contain `e`. Let `L` be a subspace of functions that the cluster equation preserves, and let it map
+the functions in `L` with `‖w_e T‖ ≤ r` for all `e` to such functions. Then it has a solution `T` in
+`L`, without vacuum component, with `‖w_e T‖ ≤ r`. This uses the one-site energies only. -/
+theorem _root_.LGT.ProductVacuum.IsWeakCoupling.exists_cluster_solution_of_weight
+    (h : IsWeakCoupling o ε S Δ v k d) (L : Submodule ℂ (Config X → ℂ))
+    (hL : ∀ T ∈ L, clusterStep ε σ A T ∈ L) {w : E → Finset E → ℝ} {c : ℝ}
+    (hc : 0 < c) (hw0 : ∀ e I, 0 ≤ w e I) (hw1 : ∀ e I, e ∈ I → c ≤ w e I) {r : ℝ} (hr : 0 ≤ r)
+    (hball : ∀ T ∈ L, (∀ e, blockNorm p o (weigh o (w e) T) ≤ r) →
+      ∀ e, blockNorm p o (weigh o (w e) (clusterStep ε σ A T)) ≤ r) :
+    ∃ T ∈ L, T o = 0 ∧ (∀ e, blockNorm p o (weigh o (w e) T) ≤ r) ∧
+      ∀ x ≠ o, (energy ε x : ℂ) * T x =
+        -(conjExp (creation σ T) (ofMatrix (∑ i, A i)) (ket o) x) := by
+  simpa only [sub_zero] using h.exists_cluster_solution_of_weight_sub (p := p) L hL
+    L.zero_mem rfl hc hw0 hw1 hr (by simpa only [sub_zero] using hball)
 
 /-- **A solution of the cluster equation from an invariant ball.** Let `L` be a subspace of
 functions that the cluster equation preserves, and let it map the functions in `L` of weight at most

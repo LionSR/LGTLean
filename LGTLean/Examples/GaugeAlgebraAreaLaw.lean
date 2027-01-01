@@ -27,7 +27,7 @@ are the same.
   massive matter at strong coupling. The algebra contains the gauge-invariant operators of the
   matter in the region.
 * `LGT.CompactQED.exists_algebraEntropy_le` — compact QED, given a gap on the states without static
-  charges; `LGT.CompactQED.exists_algebraEntropy_le_of_le` — for `21 ≤ g⁴`, without a hypothesis on
+  charges; `LGT.CompactQED.exists_algebraEntropy_le_of_le` — for `19 ≤ g⁴`, without a hypothesis on
   the gap.
 
 **The infimum.** For compact QED `S(𝒜_B, Ω)` is the entropy of the links
@@ -171,15 +171,15 @@ theorem exists_algebraEntropy_le {g : ℝ} (hg : g ≠ 0) {Δ : ℝ} (hΔ : 0 < 
   exact ⟨C, hC, fun L Ω E₀ h A ↦
     (algebraEntropy_gaugeAlgebra_eq _ h.norm_eq_one h.eq_zero _).trans_le (H L Ω E₀ h A)⟩
 
-/-- **The area law for the gauge-invariant operators of compact QED for `g⁴ ≥ 21`, without a
+/-- **The area law for the gauge-invariant operators of compact QED for `g⁴ ≥ 19`, without a
 hypothesis on the gap.** There is `C` such that for every `L` compact QED on the `L × L` square
-lattice, on all integer fluxes, has a ground state `Ω` with a gap of at least `(5/4) g²` among the
+lattice, on all integer fluxes, has a ground state `Ω` with a gap of at least `(3/2) g²` among the
 states without static charges, and `S(𝒜_B, Ω) ≤ C |∂A|` for the algebra `𝒜_B` of the gauge-invariant
 operators on the outgoing links of every set `A` of vertices. -/
-theorem exists_algebraEntropy_le_of_le {g : ℝ} (hg : 21 ≤ g ^ 4) :
+theorem exists_algebraEntropy_le_of_le {g : ℝ} (hg : 19 ≤ g ^ 4) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ L : ℕ, ∃ (Ω : ℓ²(Link L → ℤ, ℂ)) (E₀ : ℝ),
       (hopData (squareLinks L) (plaquettes L) g).IsGappedGroundStateOn
-        (fluxSector (squareLinks L) 0) Ω E₀ (5 / 4 * g ^ 2) ∧
+        (fluxSector (squareLinks L) 0) Ω E₀ (3 / 2 * g ^ 2) ∧
       ∀ A : Finset ↥(rectangularDomain L L),
         algebraEntropy (gaugeAlgebra (squareLinks L) (linksOf A)) Ω ≤ ENNReal.ofReal
           (C * (edgeBoundary (planeDomainGraph (rectangularDomain L L)) A).card) := by
