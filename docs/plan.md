@@ -2226,8 +2226,12 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   `PairCreation.lean`, `LinearTruncation.lean`); the conditions in terms of the coefficients of the
   monomial terms, and weights with exponential decay on `ℤ^D` and on the torus
   (`LinearMonomial.lean`, `LatticeWeight.lean`)
-- [ ] the same for the models with one boson or a charged scalar field at every vertex, a polynomial
-  cutoff for hopping only, and couplings linear in the fields (`r = 1/2`)
+- [x] the same for one boson at every vertex and any abelian flux group, for all electric and on-site
+  energies: the cutoffs grow like `|τ|^D` for the bosons and `|τ|^{D+1}` for the fluxes on a
+  `D`-dimensional lattice, and like the logarithm of the volume
+  (`Models/BoseMatter/Leakage.lean`); no lower bound that shows that the power `D` is needed
+- [ ] the same for a charged scalar field at every vertex, and couplings linear in the fields
+  (`r = 1/2`)
 - [ ] a truncation error for local observables that does not depend on the volume when pairs are
   created; this needs a bound on the propagation
 - [x] the cutoff links of `Realization/CutoffFlux.lean` as an instance of the truncated link

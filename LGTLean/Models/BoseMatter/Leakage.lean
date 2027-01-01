@@ -82,10 +82,12 @@ theorem add_le_weightedOcc (hk : ∀ v, 0 ≤ k v) (n : V → ι → ℕ) {v w :
 theorem weightedOcc_update [DecidableEq V] (n : V → ι → ℕ) (v : V) (x : ι → ℕ) :
     weightedOcc k (Function.update n v x) =
       weightedOcc k n + k v * (∑ i, (x i : ℝ) - ∑ i, (n v i : ℝ)) := by
+  have h1 : ∑ w ∈ Finset.univ.erase v, k w * ∑ i, (Function.update n v x w i : ℝ) =
+      ∑ w ∈ Finset.univ.erase v, k w * ∑ i, (n w i : ℝ) := Finset.sum_congr rfl fun w hw ↦ by
+    rw [Function.update_of_ne (Finset.ne_of_mem_erase hw)]
   rw [weightedOcc, weightedOcc, ← Finset.add_sum_erase _ _ (Finset.mem_univ v),
     ← Finset.add_sum_erase _ (fun v ↦ k v * ∑ i, (n v i : ℝ)) (Finset.mem_univ v),
-    Function.update_self, Finset.sum_congr rfl fun w hw ↦ by
-      rw [Function.update_of_ne (Finset.ne_of_mem_erase hw)]]
+    Function.update_self, h1]
   ring
 
 /-- At most `m` particles at every vertex. -/
@@ -135,6 +137,7 @@ theorem weightedOcc_hopCfg (k : V → ℝ) {x y : V} (hxy : x ≠ y) {n : V → 
     Pi.add_apply, Boson.e, Pi.single_eq_same, h1, Nat.cast_add, Nat.cast_one]
   ring
 
+omit [Fintype V] in
 /-- The coefficient of a hop that begins or ends with at most `N` bosons at both vertices. -/
 theorem norm_hopAmp_le_of_le {x y : V} (hxy : x ≠ y) {n : V → Unit → ℕ} {N : ℕ}
     (h : (∀ v, n v () ≤ N) ∨ ∀ v, hopCfg x y n v () ≤ N) : ‖hopAmp x y n‖ ≤ N + 1 := by
@@ -144,7 +147,7 @@ theorem norm_hopAmp_le_of_le {x y : V} (hxy : x ≠ y) {n : V → Unit → ℕ} 
     · have h2 := h y
       have h3 := h x
       simp only [hopCfg, Function.update_self, Function.update_of_ne hxy.symm,
-        Function.update_of_ne hxy, Pi.add_apply, Pi.sub_apply, Boson.e, Pi.single_eq_same] at h2 h3
+        Pi.add_apply, Pi.sub_apply, Boson.e, Pi.single_eq_same] at h2 h3
       omega
   refine (norm_hopAmp_le x y n).trans ?_
   have h2 : (n y () : ℝ) ≤ N + 1 := by exact_mod_cast h1.1
@@ -155,6 +158,7 @@ section Rate
 
 variable {t β} {a T M S η : ℝ} {k : V → ℝ} {h : F → ℝ}
 
+omit [Fintype E] [Fintype P] in
 /-- The two hops along one link change the weighted occupation at the rate
 `|t_e| a (k_x (n_x + 1/2) + k_y (n_y + 1/2))`. -/
 private theorem hop_rate_le (hk : IsLinkGradualWeight Λ.src Λ.dst a k) (ha : 0 ≤ a)
@@ -217,6 +221,7 @@ theorem weightedOcc_rate_le (hk : IsLinkGradualWeight Λ.src Λ.dst a k) (ha : 0
     ring
   linarith
 
+omit [Fintype E] [Fintype P] in
 /-- A term changes the weighted occupation at most by one. -/
 theorem abs_weightedOcc_flowCfg_sub_le (hk : IsLinkGradualWeight Λ.src Λ.dst a k)
     (hloop : ∀ e, Λ.src e ≠ Λ.dst e) {j : E ⊕ P} {q : Config Unit F V E}
@@ -229,6 +234,7 @@ theorem abs_weightedOcc_flowCfg_sub_le (hk : IsLinkGradualWeight Λ.src Λ.dst a
     exact hk.abs_sub_le_one e
   · simp [flowCfg]
 
+omit [Fintype V] in
 /-- **The rate of a function of the flux** on the link `e` is
 `T (n_x + n_y + 1) + ∑_p 2 |β_p| |flow_p(e)|`. -/
 theorem flux_rate_le (hh : ∀ l, |h (l + u) - h l| ≤ 1)
@@ -494,8 +500,10 @@ theorem truncation [Nonempty V] {k : V → V → ℝ}
         have h7 : ∀ q' : Config Unit F V E, |Fn (.inr e) q' - Fn (.inr e) q| ≤
             |weightedOcc (k (Λ.src e)) q'.1 - weightedOcc (k (Λ.src e)) q.1| +
               η * |h (q'.2 e) - h (q.2 e)| := fun q' ↦ by
-          rw [← abs_of_nonneg hη, ← abs_mul, abs_of_nonneg hη]
-          refine le_trans (le_of_eq (congrArg _ ?_)) (abs_add_le _ _)
+          have h8 := abs_add_le (weightedOcc (k (Λ.src e)) q'.1 - weightedOcc (k (Λ.src e)) q.1)
+            (η * (h (q'.2 e) - h (q.2 e)))
+          rw [abs_mul, abs_of_nonneg hη] at h8
+          refine le_trans (le_of_eq (congrArg _ ?_)) h8
           simp only [Fn, Sum.elim_inr]
           ring
         refine (add_le_add (mul_le_mul_of_nonneg_left (h7 _) (norm_nonneg _))
@@ -517,7 +525,7 @@ theorem truncation [Nonempty V] {k : V → V → ℝ}
     · rw [Finset.sum_filter, Fintype.sum_sum_type]
       simp only [Sn, Sum.elim_inl, Sum.elim_inr, Finset.mem_insert, Finset.mem_singleton,
         Sum.inl.injEq, reduceCtorEq, or_false, Finset.mem_filter, Finset.mem_univ, true_and,
-        false_and, exists_false, if_false, Finset.sum_const_zero, add_zero]
+        false_and, exists_false, ite_false, Finset.sum_const_zero, add_zero]
       rw [← Finset.sum_filter, ← Finset.mul_sum, ← Finset.sum_mul]
       have h3 : ∑ e with v = Λ.src e ∨ v = Λ.dst e, ‖t e‖ ≤ T := by
         simpa only [eq_comm (a := v)] using hT v
@@ -526,7 +534,7 @@ theorem truncation [Nonempty V] {k : V → V → ℝ}
     · rw [Finset.sum_filter, Fintype.sum_sum_type]
       simp only [Sn, Sum.elim_inl, Sum.elim_inr, Finset.mem_insert, Finset.mem_singleton,
         Sum.inr.injEq, reduceCtorEq, false_or, Finset.mem_filter, Finset.mem_univ, true_and,
-        Finset.sum_ite_eq, if_true, exists_eq_left']
+        Finset.sum_ite_eq, ite_true, exists_eq_left']
       have h3 := mul_le_mul_of_nonneg_right (le_of_sum_ends_le (fun _ ↦ norm_nonneg _) hT e)
         (by positivity : (0 : ℝ) ≤ N + 1)
       have h4 : ∑ p', (if (plaq p').2.flow e ≠ 0 then 2 * ‖β p'‖ else 0) ≤ M :=
@@ -545,7 +553,7 @@ theorem truncation [Nonempty V] {k : V → V → ℝ}
 the vertices at different displacements `φ_v(w) ∈ ℤ^D`, `φ_v(v) = 0`, and let every link change
 `∑_i |φ_v(·)_i|` by at most one; this holds for every finite part of `ℤ^D` and for the torus
 (`LGT.BoseMatter.truncation_u1_torus`). Let every vertex have at most `k` bosons in the initial
-state `x`, and let `h(l_e) ≤ r` on every link. With `ξ > 0` and `ξ ≥ 2 T |τ|`, the evolution with at
+state `x`, and let `h(l_e) ≤ r` on every link. With `ξ ≥ 1` and `ξ ≥ 2 T |τ|`, the evolution with at
 most `N` bosons at every vertex and the fluxes of `K` has an error of at most `ε ‖x‖` if
 `N + 1 ≥ 6 ((k + 2) (1 + 2ξ)^D + r / (1 + ξ) + M / (2T) + R)`,
 `R = log (4 (|V| + |E|) (1 + (2T + M)|τ|) / (3ε))`, and `h ≥ (1 + ξ) (N + 1)` outside `K`: the
@@ -555,7 +563,7 @@ theorem truncation_cubic [Nonempty V] {D : ℕ} {φ : V → V → Fin D → ℤ}
     (hφ : ∀ v, Function.Injective (φ v)) (hφ0 : ∀ v, φ v v = 0)
     (hφ1 : ∀ v e, |((∑ i, (φ v (Λ.src e) i).natAbs : ℕ) : ℤ) -
       (∑ i, (φ v (Λ.dst e) i).natAbs : ℕ)| ≤ 1)
-    (hT : ∀ v, ∑ e with Λ.src e = v ∨ Λ.dst e = v, ‖t e‖ ≤ T) (hT0 : 0 < T) {ξ : ℝ} (hξ : 0 < ξ)
+    (hT : ∀ v, ∑ e with Λ.src e = v ∨ Λ.dst e = v, ‖t e‖ ≤ T) (hT0 : 0 < T) {ξ : ℝ} (hξ1 : 1 ≤ ξ)
     (hh0 : ∀ l, 0 ≤ h l) (hh1 : ∀ l, |h (l + u) - h l| ≤ 1)
     (hflow : ∀ p e, |((plaq p).2.flow e : ℝ)| ≤ 1 + ξ)
     (hM : ∀ e, ∑ p, 2 * ‖β p‖ * |((plaq p).2.flow e : ℝ)| ≤ M) (hM0 : 0 ≤ M)
@@ -566,6 +574,7 @@ theorem truncation_cubic [Nonempty V] {D : ℕ} {φ : V → V → Fin D → ℤ}
       Real.log (4 * (Fintype.card V + Fintype.card E) * (1 + (2 * T + M) * |τ|) / (3 * ε))) ≤
         N + 1) :
     ‖evolution χ u hc Λ s plaq β f W t hloop τ x - U' τ x‖ ≤ ε * ‖x‖ := by
+  have hξ : 0 < ξ := zero_lt_one.trans_le hξ1
   have h1ξ : 0 < 1 + ξ := by linarith
   choose w hw hw1 hwS using fun v ↦ exists_isLinkGradualWeight_cubic (hφ v) (hφ1 v) hξ
   set S := (1 + 2 * ξ) ^ D with hSdef
@@ -582,8 +591,9 @@ theorem truncation_cubic [Nonempty V] {D : ℕ} {φ : V → V → Fin D → ℤ}
   have e2 : ((1 / ξ * S / 2 + 1 / (1 + ξ)) * T + 1 / (1 + ξ) * M) / (2 * T / ξ) =
       S / 4 + ξ / (1 + ξ) * (1 / 2 + M / (2 * T)) := by field_simp; ring
   refine truncation χ u hc Λ s plaq hloop hp hU' (a := 1 / ξ) (η := 1 / (1 + ξ)) (S := S) hw
-    (by positivity) hT hT0 (fun v ↦ hw1 v v (hφ0 v)) hwS (by positivity) (le_of_eq (by
-      field_simp; ring)) hh0 hh1 (fun p e ↦ ?_) hM hM0 (fun l hl ↦ ?_) (ℓ := k * S)
+    (by positivity) hT hT0 (fun v ↦ hw1 v v (hφ0 v)) hwS (by positivity) (by
+      rw [one_div_mul_eq_div, div_le_one h1ξ]
+      linarith [(div_le_one hξ).mpr hξ1]) hh0 hh1 (fun p e ↦ ?_) hM hM0 (fun l hl ↦ ?_) (ℓ := k * S)
     (r := r / (1 + ξ)) (fun q hq ↦ hx q fun h1 ↦ hq ⟨fun v ↦ ?_, fun e ↦ ?_⟩) (by positivity)
     (by positivity) hε hε1 ?_
   · rw [one_div, inv_mul_le_iff₀ h1ξ, mul_one]
@@ -628,7 +638,7 @@ theorem sum_norm_hypercubicTorus_le {L D : ℕ} [NeZero L] (hL : 1 < L)
 
 /-- **Integer fluxes and bosons on the torus `(ℤ/L)^D`.** Let `|t_e| ≤ J`, and let every closed
 path `p` pass at most once through every link, with `∑_{p ∋ e} 2 |β_p| ≤ M`. Let the initial state
-have at most `k` bosons at every vertex and fluxes `|l_e| ≤ r`. With `ξ > 0`, `ξ ≥ 4 D J |τ|`, the
+have at most `k` bosons at every vertex and fluxes `|l_e| ≤ r`. With `ξ ≥ 1`, `ξ ≥ 4 D J |τ|`, the
 theory with at most `N` bosons at every vertex and fluxes `|l_e| ≤ m` has an error of at most
 `ε ‖x‖` at the time `τ` if `m + 1 ≥ (1 + ξ) (N + 1)` and
 `N + 1 ≥ 6 ((k + 2) (1 + 2ξ)^D + r / (1 + ξ) + M / (4DJ) + R)`,
@@ -640,7 +650,7 @@ theorem truncation_u1_torus {G : Type*} [Group G] (χ : Multiplicative ℤ →* 
     {f : (Fin D → ZMod L) × Fin D → ℤ → ℝ} {W : (Fin D → ZMod L) → ℕ → ℝ}
     {t : (Fin D → ZMod L) × Fin D → ℂ}
     (hloop : ∀ e, (hypercubicTorus L D).src e ≠ (hypercubicTorus L D).dst e)
-    (hD : 0 < D) {J M ξ : ℝ} (ht : ∀ e, ‖t e‖ ≤ J) (hJ : 0 < J) (hξ : 0 < ξ)
+    (hD : 0 < D) {J M ξ : ℝ} (ht : ∀ e, ‖t e‖ ≤ J) (hJ : 0 < J) (hξ1 : 1 ≤ ξ)
     (hflow : ∀ p e, |(plaq p).2.flow e| ≤ 1)
     (hM : ∀ e, ∑ p, 2 * ‖β p‖ * |((plaq p).2.flow e : ℝ)| ≤ M) (hM0 : 0 ≤ M) {N m : ℕ}
     (hm : (1 + ξ) * (N + 1) ≤ m + 1) {k r : ℕ} {ε : ℝ}
@@ -667,7 +677,7 @@ theorem truncation_u1_torus {G : Type*} [Group G] (χ : Multiplicative ℤ →* 
     (p := IsTruncated (Finset.Icc (-m : ℤ) m) N) (K := (Finset.Icc (-m : ℤ) m : Set ℤ)) (N := N)
     (fun q ↦ ?_) (isGeneratedBy_cutoffFlow _ _ _ _) torusShift_injective torusShift_self
     (fun v e ↦ abs_sum_torusShift_sub_le v e.1 e.2)
-    (sum_norm_hypercubicTorus_le hL ht) (by positivity) hξ (h := fun l ↦ |(l : ℝ)|)
+    (sum_norm_hypercubicTorus_le hL ht) (by positivity) hξ1 (h := fun l ↦ |(l : ℝ)|)
     (fun _ ↦ abs_nonneg _) (fun l ↦ ?_) (fun p e ↦ ?_) hM hM0 (fun l hl ↦ ?_) (r := r)
     (fun q hq ↦ hx q fun h ↦ hq ⟨h.1, fun e ↦ by exact_mod_cast h.2 e⟩) (Nat.cast_nonneg r) hε hε1
     (by rwa [e1]) (by rwa [e1, hcard])

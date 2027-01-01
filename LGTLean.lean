@@ -1432,6 +1432,7 @@ import LGTLean.Models.BilayerDimer.Windows
 import LGTLean.Models.BilayerDimer.WordCount
 import LGTLean.Models.BoseMatter.Defs
 import LGTLean.Models.BoseMatter.Dynamics
+import LGTLean.Models.BoseMatter.Leakage
 import LGTLean.Models.BoseMatter.SelfAdjoint
 import LGTLean.Models.BoseMatter.StrongCoupling
 import LGTLean.Models.BosonPauli.PauliCount
