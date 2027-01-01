@@ -108,6 +108,10 @@ import LGTLean.Examples.PenaltyPlaquetteElectric
 import LGTLean.Examples.PenaltyPlaquetteRotor
 import LGTLean.Examples.PenaltyPlaquetteRotorWindow
 import LGTLean.Examples.PenaltyPlaquetteSector
+import LGTLean.Examples.QuantumLinkDimers.Defs
+import LGTLean.Examples.QuantumLinkDimers.Dimers
+import LGTLean.Examples.QuantumLinkDimers.Fermions
+import LGTLean.Examples.QuantumLinkDimers.Sector
 import LGTLean.Examples.S3Screening
 import LGTLean.Examples.SU2AdjointScreening
 import LGTLean.Examples.SU2Half
