@@ -4798,13 +4798,13 @@ without a hypothesis at strong coupling (`States/PEPS/StrongCouplingPEPS.lean`);
 depend on the cutoff. For compact QED without a cutoff, at every coupling, a gap among the states that
 obey the Gauss law implies the weaker sub-volume law `S ≤ C r^(1 + e₀)`, `e₀ < 1`, for squares of side `r`,
 with constants independent of the lattice (`States/PlanarInitial.lean`, `Examples/CompactQEDAreaLaw.lean`); the gap holds for
-`21 ≤ g⁴`, uniformly in the lattice (`Examples/CompactQEDClosedFluxGap.lean`). The law follows from a
+`19 ≤ g⁴`, uniformly in the lattice (`Examples/CompactQEDPlaquetteGap.lean`). The law follows from a
 general statement for on-site energies that grow (`Net/ProductTerms/`, to be moved to QICLean).
 
 **The strict area law for compact QED without a cutoff, given the gap, is proved**: for every `g ≠ 0` and `Δ > 0` there is
 `C` with `S(A) ≤ C |∂A|` for every size of the square lattice, every ground state with a gap `Δ` among the states
 without static charges and every set `A` of vertices (`Examples/CompactQEDAreaLaw.lean`, `LGT.CompactQED.exists_fluxEntropy_le`).
-For `21 ≤ g⁴` the gap is not a hypothesis (`LGT.CompactQED.exists_fluxEntropy_le_of_le`). The chain of the proof, the
+For `19 ≤ g⁴` the gap is not a hypothesis (`LGT.CompactQED.exists_fluxEntropy_le_of_le`). The chain of the proof, the
 comparison with the proof for spins and the literature are in `docs/conjectures/area_law_result.md`. Its parts: positive
 constraints whose gap does not see the on-site terms (`Net/ProductTerms/PositiveConstraints.lean`); a cutoff of order
 `log n` near a region of size `n` that does not know the size of the lattice (`Examples/CompactQEDLocalCutoff.lean`), with the
@@ -4818,8 +4818,8 @@ Towards a compact gauge group (`docs/conjectures/area_law_compact_group.md`) the
 bounded below (`Models/YangMills/ChargeCost.lean`), and the cutoff of order `log n` holds given a gap on all states
 (`Models/YangMills/LocalInteraction.lean`, `States/PEPS/CompactGroupCutoff.lean`). It is the case of a statement on local terms
 that need not be permutations, of which compact QED is an instance too (`Reduction/{LocalCutoff,LocalTail}.lean`, to be
-moved to QICLean, and `States/PEPS/LogHeightCutoff.lean`). Left: the gap of compact QED for `g⁴ < 21` (on paper it is proved for
-`g⁴ ≥ 19`, `docs/conjectures/compact_qed_gap.md`; at every coupling it is open).
+moved to QICLean, and `States/PEPS/LogHeightCutoff.lean`). The gap of compact QED below
+`g⁴ = 19`, uniformly in the size of the square, remains open. See [the gap note](conjectures/compact_qed_gap.md).
 **The area law without a cutoff for every compact matrix group on the square lattice, given a gap
 on the gauge-invariant states, is proved** (`States/PlanarAreaLaw.lean`, `Examples/CompactGroupAreaLaw.lean`); for `SU(N)` with
 `20 N ≤ g⁴ C_F` no hypothesis on a gap is needed (`LGT.YangMills.exists_configEntropy_le_specialUnitary`). The entropy does not

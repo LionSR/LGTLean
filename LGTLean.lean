@@ -204,6 +204,7 @@ import LGTLean.Examples.CompactQEDPhysicalRegister
 import LGTLean.Examples.CompactQEDPhysicalRegisterDensity
 import LGTLean.Examples.CompactQEDPlanar
 import LGTLean.Examples.CompactQEDPlaquette
+import LGTLean.Examples.CompactQEDPlaquetteGap
 import LGTLean.Examples.CompactQEDSlabGap
 import LGTLean.Examples.CompactQEDSquarePenalty
 import LGTLean.Examples.CompactQEDState

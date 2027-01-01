@@ -25,8 +25,8 @@ constant depends on `M`. The ground state with a cutoff has no charges, since it
 state without flux is not zero, it is unique, and the Hamiltonian preserves the charges. The limit
 `M → ∞` is that of `ManyBody.IsGroundVector.gap_le_of_mem_closure`.
 
-*Smaller couplings.* Among the states without charges the gap is proved for `21 ≤ g⁴` in
-`LGTLean/Examples/CompactQEDClosedFluxGap.lean`, which uses the passage to the limit of this file.
+*Smaller couplings.* Among the states without charges the gap is proved for `19 ≤ g⁴` in
+`LGTLean/Examples/CompactQEDPlaquetteGap.lean`, using the cutoff argument of this file.
 
 The min–max form of the gap is `LGT.StrongCoupling.mass_gap_hamiltonianKS`; there the gap among the
 states without charges is larger by the least number of links of a closed flux.
