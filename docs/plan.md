@@ -3131,6 +3131,11 @@ Stage 16, started:
   topological order holds if and only if `a < l |β|`: `LGT.Z2.exists_topologicalOrder_iff` (`Examples/Z2Square/CriticalPoint.lean`,
   `Examples/Ising{TwoTimes,LongTime,EvenGap,CriticalFlux}.lean`); open: the gap within the sector without flux for all
   `a > l |β|`
+- [x] For the finite-graph Ising susceptibility one can forbid every vertex already visited
+  by a connecting path. See `LGT.Ising.restrictedSusceptibility_le`
+  (`Net/IsingSelfAvoidance.lean`). For time weight `999/1000 ≤ w < 1` and four spatial steps
+  of weight `u ≤ (86/625)(1-w)`, the resulting walk inequality gives a bound `2100/(1-w)`.
+  See `LGT.Ising.anisotropicWalk_le` (`Net/AnisotropicWalk.lean`).
 - [x] local indistinguishability of the four lowest states for all `a < l |β|`, for products of `X_e` and `W_p` with at
   most `n` factors: `LGT.Z2.exists_localIndistinguishability` (`Examples/Z2Square/LocalIndistinguishability.lean`,
   `Examples/{IsingLocalStates,BoxDecay}.lean`, `Net/BoundaryInfluence.lean`); open: a constant that is uniform for all

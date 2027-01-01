@@ -2665,6 +2665,7 @@ import LGTLean.Net.AngleMonotone
 import LGTLean.Net.AngularDepth
 import LGTLean.Net.AngularGradient
 import LGTLean.Net.AngularSupports
+import LGTLean.Net.AnisotropicWalk
 import LGTLean.Net.ApproximateEigenvector
 import LGTLean.Net.AssociatedSpins
 import LGTLean.Net.AtomicOrbit
@@ -3109,6 +3110,7 @@ import LGTLean.Net.IsingCorrelations
 import LGTLean.Net.IsingEdgeMode
 import LGTLean.Net.IsingExponential
 import LGTLean.Net.IsingRandomCluster
+import LGTLean.Net.IsingSelfAvoidance
 import LGTLean.Net.IsingSimonLieb
 import LGTLean.Net.IsingTwoCopies
 import LGTLean.Net.IsingWiredFree
