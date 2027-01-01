@@ -2606,6 +2606,8 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   fragments uniquely
 - [x] the confined PXP chain of arXiv:2103.09773 (`Models/ConfinedPXP/`): strong fragmentation of the fourth-order
   Hamiltonian on rings of even length, relative to the sector `Z_π = 0` and to the largest sector
+- [x] resonant bonds of the lattice Schwinger model at strong coupling, arXiv:2409.08320 (`Models/Schwinger/ResonantBonds.lean`):
+  for all background charges at most `4√2 √N` on average, so the resonant hopping has a spectrum of width at most of the order `N^{1/4}`
 - [x] the bilayer dimer model on a cylinder, arXiv:2011.10055 (`Models/BilayerDimer/`): conservation of
   the flux and the chiral subcharges, and `2^n` frozen states with the same values on the cylinder of
   length `4n`, so that these labels do not determine the fragments; conservation of the

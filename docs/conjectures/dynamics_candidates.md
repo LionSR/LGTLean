@@ -1035,10 +1035,11 @@ The source takes the sector `Z_π = 0`, the largest one in its words.
 low filling (lines 118–124); for the other fillings "a scaling collapse strongly suggests" it (line 132). Finite blockades never move, so exchanging two local patterns with and without
 a blockade at equal particle number should give a proof at every filling strictly between `0` and `2/3`. Not worked out; the count at fixed filling is the longer part.
 
-## Resonant bonds of the lattice Schwinger model (arXiv:2409.08320v2), candidate
+## Resonant bonds of the lattice Schwinger model (arXiv:2409.08320v2)
 
-Found on 2027-01-01 in a search restricted to gauge theories: ten keyword listings of arXiv, and about 25 TeX sources read by keyword. Nothing here is in Lean. Line numbers refer to
-`main_v3.tex`. Earlier work on the two claims below was not searched.
+Found on 2027-01-01 in a search restricted to gauge theories: ten keyword listings of arXiv, and about 25 TeX sources read by keyword. Line numbers refer to
+`main_v3.tex`. Earlier work: one web search and the sources of the arXiv papers listed under disorder-free localization and under localization or fragmentation in the Schwinger model,
+searched by keyword, show neither the number of resonant bonds nor the width `N^{1/4}`.
 
 **Model.** The Schwinger model on `N` sites with background charges `q_j ∈ {-1, 0, 1}`, the gauge field eliminated, `θ = π`, `m = 0`, in the sector with total spin zero. For strong coupling `J / w → ∞` the exchange of
 opposite spins at `ℓ, ℓ+1` is resonant only if (`eq:resonant_hop_condition`, lines 294–297) `Σ_{j<ℓ} σ_j + 2 Σ_{j≤ℓ} q_j = (ℓ mod 2) - 1`. Claims:
@@ -1068,6 +1069,11 @@ The conclusion the source draws in the same sentence, that towers mix more as `N
 
 The local limit theorem gives `√(24/(11π)) = 0.8334` for the first line. The matching lower bound for the mean number is numerical only.
 
-*For Lean*: the bound on the binomial coefficients, the sum over the bonds, and the trace of `H_res²`; estimated 250–350 lines for the upper bounds.
+| Proved in Lean for every choice of integer charges, `LGTLean/Models/Schwinger/ResonantBonds.lean` | Theorem |
+|---|---|
+| The exchange of opposite spins conserves `H_ZZ + H_q` exactly under the condition of the source | `diagonalEnergy_exchange_iff` |
+| Central bond: the condition holds for at most the fraction `√(8/N)` of the states | `card_condition_central_le` |
+| The mean number of resonant bonds is at most `4√2 √N` | `sum_card_resonantBonds_le` |
+| `tr (H^[1])² ≤ 4√2 w² √N · tr 1` | `trace_resonantHopping_sq_le` |
 
 **No second candidate** was found in this search. The other sources had no precise claim within reach, for example towers of states and revival periods read from numerical values.

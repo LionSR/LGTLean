@@ -2190,6 +2190,7 @@ import LGTLean.Models.Schwinger.HeightSystem
 import LGTLean.Models.Schwinger.HeightWindows
 import LGTLean.Models.Schwinger.LinearPotential
 import LGTLean.Models.Schwinger.LinkNoise
+import LGTLean.Models.Schwinger.ResonantBonds
 import LGTLean.Models.Schwinger.Source
 import LGTLean.Models.Schwinger.Species
 import LGTLean.Models.Schwinger.StrongCoupling
