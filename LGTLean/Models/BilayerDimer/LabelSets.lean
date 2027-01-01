@@ -23,8 +23,8 @@ space". The source derives it from sampled distributions of the single `Q_φ`, w
 independent (line 491). A set of states with given `Q_φ` is a union of fragments, so the statement
 contains the one on fragments in `LGTLean/Models/BilayerDimer/FiniteFlux.lean` for these fluxes.
 
-**The range of the flux.** Every fixed density `|W| / X` strictly between `0` and `1` is covered; the
-source says `W_y / L_x > 0`. Neither end can be included, so the two conditions are part of the
+**The range of the flux.** Every fixed density `|W| / X` strictly between `0` and `1` is covered;
+the source says `W_y / L_x > 0`. Neither end can be included, so the two conditions are part of the
 statement and not a restriction of it. For `W = 0` the statement is false, see
 `LGTLean/Models/BilayerDimer/LabelsWithoutFlux.lean`. At the largest flux `|W| = X` there is only
 one state for each sign of `W`, which is then the whole set, so nothing is suppressed. (This was
