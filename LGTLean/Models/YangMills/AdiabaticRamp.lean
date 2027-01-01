@@ -3,6 +3,7 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
+import LGTLean.Models.YangMills.GlueballParticle
 import LGTLean.Models.YangMills.PlaquetteVariance
 import LGTLean.Models.YangMills.PureGaugeLevels
 import LGTLean.Models.YangMills.StrongCouplingGroundVector
@@ -80,14 +81,6 @@ theorem IsStrongCoupling.of_norm_le {N : ℕ} {β' : P → ℂ} {Δ v : ℝ} {k 
   { hs with plaquette_le := fun p ↦ (mul_le_mul_of_nonneg_right
       (mul_le_mul_of_nonneg_left (h p) zero_le_two) (Nat.cast_nonneg N)).trans (hs.plaquette_le p) }
 
-omit [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E] [Fintype P] in
-/-- The magnetic energy is linear in real factors of the coupling. -/
-theorem IsLinkBasis.magneticOperator_real_mul (hb : IsLinkBasis μ hD hU T b ev o c) (r : ℝ) (z : ℂ)
-    (l : List (E × Bool)) :
-    hb.magneticOperator (r * z) l = (r : ℂ) • hb.magneticOperator z l := by
-  rw [magneticOperator, magneticOperator, smul_add, smul_smul, smul_smul, star_mul',
-    Complex.star_def, Complex.conj_ofReal]
-
 omit [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E] in
 /-- The magnetic energy is self-adjoint. -/
 theorem IsLinkBasis.isSelfAdjoint_sum_magneticOperator (hb : IsLinkBasis μ hD hU T b ev o c)
@@ -138,7 +131,7 @@ theorem IsLinkBasis.exists_groundStates_scaled (hb : IsLinkBasis μ hD hU T b ev
       have h5 : ∑ p, hb.magneticOperator ((s : ℂ) * β p) (plaq p).2.steps =
           (s : ℂ) • ∑ p, hb.magneticOperator (β p) (plaq p).2.steps := by
         rw [Finset.smul_sum]
-        exact Finset.sum_congr rfl fun p _ ↦ hb.magneticOperator_real_mul s _ _
+        exact Finset.sum_congr rfl fun p _ ↦ hb.magneticOperator_ofReal_mul s _ _
       rw [h5] at h3 h4
       refine ⟨Ω, E₀, fun _ ↦ ⟨h2, h1, h3, fun y hy hy0 ↦ ?_⟩⟩
       obtain ⟨x, rfl⟩ := exists_toL2_eq (J := configBasis b V E) hy
@@ -320,7 +313,7 @@ theorem IsLinkBasis.exists_adiabatic_couplingRamp (hb : IsLinkBasis μ hD hU T b
   have hS' : ∑ p, hb.magneticOperator (((1 / g₁ ^ 4 : ℝ) : ℂ) * β p) (plaq p).2.steps =
       ((1 / g₁ ^ 4 : ℝ) : ℂ) • ∑ p, hb.magneticOperator (β p) (plaq p).2.steps := by
     rw [Finset.smul_sum]
-    exact Finset.sum_congr rfl fun p _ ↦ hb.magneticOperator_real_mul _ _ _
+    exact Finset.sum_congr rfl fun p _ ↦ hb.magneticOperator_ofReal_mul _ _ _
   rw [hS'] at h
   clear hS'
   have hinv : ∀ {α l : ℝ → ℝ}, Continuous α → ∀ {A : ℝ}, (∀ t, |α t| ≤ A) → Continuous l →
