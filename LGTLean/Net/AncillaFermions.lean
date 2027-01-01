@@ -89,7 +89,8 @@ private theorem c_mul_self (x : X) : c x * c x = 0 := by
   exact (smul_eq_zero.mp h1).resolve_left two_ne_zero
 
 omit [Fintype X] in
-private theorem c_mul_occupation (x : X) : c x * occupation c x = c x := by
+/-- `ψ_x n_x = ψ_x`. -/
+theorem c_mul_occupation (x : X) : c x * occupation c x = c x := by
   have h1 : c x * star (c x) = 1 - star (c x) * c x := by
     simpa using eq_sub_of_add_eq (h.c_cd x x)
   rw [occupation, ← mul_assoc, h1, sub_mul, one_mul, mul_assoc, h.c_mul_self, mul_zero, sub_zero]
@@ -124,6 +125,25 @@ theorem commute_occupation (x y : X) : Commute (occupation c x) (occupation c y)
   have h2 : Commute (occupation c x) (star (c y)) := by
     simpa only [(isSelfAdjoint_occupation x).star_eq] using h1.star_star
   exact h2.mul_right h1
+
+omit [Fintype X] in
+/-- The number of fermions in `s` has integer values, so that its evolution has the period `2π`. -/
+theorem exp_two_pi_sum_occupation (s : Finset X) :
+    exp ((2 * Real.pi) • (Complex.I • ∑ x ∈ s, occupation c x)) = 1 := by
+  have h1 := exp_two_pi_sum_eq_one s (occupation c) (fun _ ↦ 1) h.commute_occupation fun x ↦
+    (h.isIdempotentElem_occupation x).hasIntegerSpectrum.exp_eq_one (isSelfAdjoint_occupation x)
+  simpa only [Int.cast_one, one_smul] using h1
+
+omit [Fintype X] [DecidableEq X] h in
+/-- The number of fermions in `s` is locally generated if every occupation number is localized at a
+site. -/
+theorem _root_.ManyBody.isLocallyGenerated_sum_occupation {V : Type*} [Fintype V] [DecidableEq V]
+    {𝔄 : LocalNet ℂ V A} {loc : X → V} (hocc : ∀ x, occupation c x ∈ 𝔄.region {loc x})
+    (s : Finset X) : IsLocallyGenerated 𝔄.closure (∑ x ∈ s, occupation c x) := by
+  rw [← sum_fiberwise s loc]
+  refine isLocallyGenerated_sum fun v ↦ 𝔄.region_le_closure _ (sum_mem fun x hx ↦ ?_)
+  rw [← (mem_filter.mp hx).2]
+  exact hocc x
 
 section Filling
 
@@ -240,17 +260,8 @@ theorem exists_ancilla_effective {V : Type*} [Fintype V] [DecidableEq V] {𝔄 :
   set N := ∑ x ∈ sᶜ, occupation c x with hNdef
   set P := filledProj c s with hPdef
   have hNs : IsSelfAdjoint N := isSelfAdjoint_sum _ fun x _ ↦ isSelfAdjoint_occupation x
-  have hper : exp ((2 * Real.pi) • (Complex.I • N)) = 1 := by
-    have h1 := exp_two_pi_sum_eq_one sᶜ (occupation c) (fun _ ↦ 1) h.commute_occupation fun x ↦
-      (h.isIdempotentElem_occupation x).hasIntegerSpectrum.exp_eq_one (isSelfAdjoint_occupation x)
-    simpa only [Int.cast_one, one_smul] using h1
-  have hlg : IsLocallyGenerated 𝔄.closure N := by
-    have h1 : N = ∑ v, ∑ x ∈ sᶜ with loc x = v, occupation c x := by
-      rw [sum_fiberwise]
-    rw [h1]
-    refine isLocallyGenerated_sum fun v ↦ 𝔄.region_le_closure _ (sum_mem fun x hx ↦ ?_)
-    rw [← (mem_filter.mp hx).2]
-    exact hocc x
+  have hper := h.exp_two_pi_sum_occupation sᶜ
+  have hlg := isLocallyGenerated_sum_occupation hocc sᶜ
   have hNf : ∀ i, Commute N (f i) := fun i ↦ Commute.sum_left _ _ _ fun x _ ↦ hfc i x
   obtain ⟨Y, D', V', K₄, hE⟩ := exists_isFourthOrderEffectiveHamiltonian hNs hs hl hper hlg hf hg
     hNf hT hT' hκ' hκ hn hJ₀ hJ₁ hfJ hgJ hlam
