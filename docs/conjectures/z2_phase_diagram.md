@@ -1,12 +1,12 @@
 # The two phases of the ℤ₂ gauge theory in two space dimensions
 
-Status: sections 1 and 2 are **proved in Lean** (`LGT.Z2.exists_sharp_phases`, `LGT.Z2.exists_topologicalOrder_iff`, `LGT.Z2.exists_localIndistinguishability`), together with the two-sided bounds `344/625 ≤ l ≤ 2` (`LGT.Z2.exists_topologicalOrder_iff_walk`) and two-sided exponential area bounds for one reversed plaquette at `0 < b ≤ a` (`LGT.Z2.frustrationCost_area`, `LGT.Z2.tendsto_log_frustrationCost`). Section 3 (a gap of the confined phase) is a paper check of a literature proof, without a proof here. Section 4 (a second field): the theorem of 4.4 is **proved in Lean** for every `J > 0`, `LGT.Z2.exists_uniformTwoFieldOrder` (`Examples/Z2Square/TwoFieldOrder.lean`), with the main estimate by the proof in 4.5 (`LGT.Z2.exists_hasBoxDecay_of_criterion`). The proof in linear order and the diagram in two fields are in [`z2_two_fields.md`](z2_two_fields.md). An earlier argument, for `J ≥ J₀`, is wrong and is recorded in section 6 only. No human expert has read the proofs.
+Status: sections 1 and 2 are **proved in Lean** (`LGT.Z2.exists_sharp_phases`, `LGT.Z2.exists_topologicalOrder_iff`, `LGT.Z2.exists_localIndistinguishability`), together with the two-sided bounds `344/625 ≤ l ≤ 4/5` (`LGT.Z2.exists_topologicalOrder_iff_infrared`) and two-sided exponential area bounds for one reversed plaquette at `0 < b ≤ a` (`LGT.Z2.frustrationCost_area`, `LGT.Z2.tendsto_log_frustrationCost`). Section 3 (a gap of the confined phase) is a paper check of a literature proof, without a proof here. Section 4 (a second field): the theorem of 4.4 is **proved in Lean** for every `J > 0`, `LGT.Z2.exists_uniformTwoFieldOrder` (`Examples/Z2Square/TwoFieldOrder.lean`), with the main estimate by the proof in 4.5 (`LGT.Z2.exists_hasBoxDecay_of_criterion`). The proof in linear order and the diagram in two fields are in [`z2_two_fields.md`](z2_two_fields.md). An earlier argument, for `J ≥ J₀`, is wrong and is recorded in section 6 only. No human expert has read the proofs.
 
 `H = a Σ_e (1 - X_e) - b Σ_p W_p`, `a, b > 0`, `b = 2|β|`, with the Gauss law on the torus `(ℤ/L)²`. `E₀` is the lowest energy and `l` the critical value of `toric_code_critical_point.md`.
 
 ## 1. Statement
 
-There is one number `l ∈ [344/625, 2]` with the following properties. The lower bound is in `Examples/Z2Square/WalkLowerBound.lean` and the upper bound in `Examples/Z2Square/CriticalUpperBound.lean`.
+There is one number `l ∈ [344/625, 4/5]` with the following properties. The lower bound is in `Examples/Z2Square/WalkLowerBound.lean` and the upper bound in `Examples/Z2Square/InfraredUpperBound.lean`.
 
 | | `a < l\|β\|` | `a = l\|β\|` | `a > l\|β\|` |
 |---|---|---|---|
@@ -31,6 +31,13 @@ Write `w = exp(-2b/(m+1))` for the time weight and `u = tanh(a/(m+1))` for the s
 1. Suppose the finite criterion fails. For any time period `T ≥ 2⌊L/2⌋`, on every sufficiently fine mesh there is a site where the susceptibility of the space-time Ising model divided by `m+1` is at least `⌊L/2⌋/(8a+4)` (`LGT.Ising.exists_le_susceptibility`).
 2. Let `S` be the sum of all dual spins, `ψ` the ground state and `m` a lower bound of the odd energies above `E₀`. The double commutator gives `‖Sψ‖² ≤ 2bL²/m`, and the response to a uniform field is at most `4‖Sψ‖²/m`.
 3. Hence `m² ⌊L/2⌋ ≤ 64 b (2a + 1)`. For `a > l|β|` the criterion fails. At `a = l|β|` the bound follows by continuity in `a` at fixed `L`.
+
+*The upper bound for the critical value.* Let `N = L²`. On an even torus write `X(k)` for the squared norm of the spin Fourier mode applied to the ground state. Define `Y(k)` in the same way, replacing each spin `Z_p` by the signed flip `Z_p F_p`. In each case add the squares for the two real components of the character, without normalizing the Fourier sum. Write `M = Σ_p ⟨F_p⟩`.
+
+1. Parseval gives `Σ X = Σ Y = N²`. The pairing of the two vectors, summed over the real components, is `M` at every momentum. Hence `M² ≤ X(k) Y(k)`. See `Examples/IsingFourierMoments.lean`.
+2. Let `ω(k)²` be the symbol of the negative Laplacian. For each nonconstant real mode take the negative forward gradient of the mode divided by `ω(k)²`. The infrared bound with the exact first moment gives `a (ω(k) X(k))² ≤ b N M`. At zero this holds trivially. See `LGT.Ising.infrared_spinIntensity`.
+3. Put `p = max ω(k) X(k)`. Multiplying the first inequality by `ω(k)` and summing gives `M² Σ ω ≤ p N²`. Consequently `a² p³ Σ ω ≤ b² N⁴`. For `L ≥ 50000` the finite sums satisfy `Σ ω ≥ 4N/√5` and `Σ_{k ≠ 0} 1/ω(k) ≤ (3293/5000) N + 2L`. If `2b ≤ 5a` then `p ≤ (607/400) N`, leaving at least `N²/3000` at momentum zero. See `LGT.SquareTorus.zero_mode_lower_bound`.
+4. The sum rule for the total spin now gives `m ≤ 6000b/L²` for the odd gap. This is the cost of one reversed plaquette, minimized over all winding sectors (`LGT.Z2.frustrationCost_mul_sq_le`). Topological order would give a uniform positive lower bound. Thus `l ≤ 4/5`, and `a > 4|β|/5` suffices for flux tension and linear confinement.
 
 *The flux sectors.*
 

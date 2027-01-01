@@ -69,17 +69,18 @@ tasks:
     url: https://github.com/LionSR/LGTLean/blob/main/docs/conjectures/z2_phase_diagram.md
     summary: >-
       For 2D Z2, prove a uniform zero-flux gap throughout a > l |beta| or sharpen the bounds
-      344/625 <= l <= 2. For SU(N), find the order lifting the flat meson bands or exclude all
+      344/625 <= l <= 4/5. For SU(N), find the order lifting the flat meson bands or exclude all
       flat glueball energies above the continuous edge for N >= 3. Both signs of
       the SU(3) mass formula, full N >= 3 band-edge scaling limits, and infinite-volume
       one-glueball packet spectral laws with a purely continuous lower edge are proved at strong coupling.
     x-status: >-
       For the 2D Z2 gauge theory, the library proves topological order iff a < l |beta|, linear confinement for
       a > l |beta| (LGT.Z2.exists_topologicalOrder_iff, LGT.Z2.exists_sharp_phases), rigorous two-sided bounds
-      344/625 <= l <= 2 (LGT.Z2.exists_topologicalOrder_iff_walk),
+      344/625 <= l <= 4/5 (LGT.Z2.exists_topologicalOrder_iff_infrared),
+      a bound of 6000 b/L^2 on the reversal cost at 2 b <= 5 a for even L >= 50000 (LGT.Z2.frustrationCost_mul_sq_le),
       and exact two-sided exponential area bounds for one reversed plaquette at 0 < b <= a (LGT.Z2.frustrationCost_area,
       LGT.Z2.tendsto_log_frustrationCost), leaving open the spectral gap within the zero-flux sector for all a > l |beta|
-      and sharper bounds on l inside [344/625, 2]. For pure SU(N), it proves an isolated
+      and sharper bounds on l inside [344/625, 4/5]. For pure SU(N), it proves an isolated
       one-particle glueball band with a Bloch matrix that is entire in the momentum and bounded uniformly in the volume
       (LGT.YangMills.exists_glueball_dispersion), and for SU(2) on the square lattice at strong coupling that the energy
       depends on the momentum (LGT.YangMills.exists_glueball_dispersion_square) and that it converges in infinite volume
