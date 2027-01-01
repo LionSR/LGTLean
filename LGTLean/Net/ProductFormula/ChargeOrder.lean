@@ -89,6 +89,25 @@ theorem one_add_inv_two_mul_pow_le {p : ℕ} (hp : 1 ≤ p) {X : ℝ} (hX : 0 �
   rw [← h4]
   exact h1.trans (h2.trans h3)
 
+/-- **The rate of growth of the weights** `|h_i| + s σ_i`, `s = 4 p (1 + γ χ t)`, along a term: with
+`ε = 2 / s` the factor `(1 + ε)^p - 1` is small enough for the time `t`. -/
+theorem exists_growth_rate {p : ℕ} (hp : 1 ≤ p) {γ χ t : ℝ} (hγ : 0 ≤ γ) (hχ : 0 ≤ χ)
+    (ht : 0 ≤ t) : 4 ≤ 4 * p * (1 + γ * χ * t) ∧ ∃ ε : ℝ, 0 ≤ ε ∧
+      ε * (4 * p * (1 + γ * χ * t)) = 2 ∧ (1 + ε) ^ p ≤ 2 ∧
+        γ * t * (((1 + ε) ^ p - 1) * χ) ≤ 1 := by
+  have hp1 : (1 : ℝ) ≤ p := by exact_mod_cast hp
+  set X : ℝ := γ * χ * t with hX
+  have hX0 : 0 ≤ X := by positivity
+  have h1 := one_add_inv_two_mul_pow_le hp hX0
+  have h2 : (1 + X)⁻¹ ≤ 1 := inv_le_one_of_one_le₀ (by linarith)
+  refine ⟨?_, (2 * (p : ℝ) * (1 + X))⁻¹, by positivity, by field_simp; norm_num, by linarith, ?_⟩
+  · have : 1 * 1 ≤ (p : ℝ) * (1 + X) := by gcongr; linarith
+    linarith
+  · calc γ * t * (((1 + (2 * (p : ℝ) * (1 + X))⁻¹) ^ p - 1) * χ)
+        ≤ γ * t * ((1 + X)⁻¹ * χ) := by gcongr; linarith
+      _ = X * (1 + X)⁻¹ := by rw [hX]; ring
+      _ ≤ 1 := by rw [← div_eq_mul_inv, div_le_one (by linarith)]; linarith
+
 namespace ChargeSteps
 
 variable {T : τ → Module.End ℂ M} {E h : I → κ → ℝ} {σ : I → ℝ} {r : I → Finset τ}
@@ -158,32 +177,17 @@ private theorem norm_sub_formula_pow_le_of_pos (hσ : ∀ i, 0 < σ i) {l : List
     ‖U t x - (UnitaryFlow.formula W l (t / N) ^ N) x‖ ≤
       γ ^ (p + 1) / (p + 1) * (|t| ^ (p + 1) / N ^ p) *
         (Real.exp 1 * (p ! * ∑ a, 2 * c a * (2 * (2 * g + 3 * δ a)) ^ p)) * ‖x‖ := by
-  have hp1 : (1 : ℝ) ≤ p := by exact_mod_cast hp
-  set X : ℝ := γ * χ * |t| with hX
-  have hX0 : 0 ≤ X := by positivity
-  set s : ℝ := 4 * p * (1 + X) with hsdef
-  have hs4 : 4 ≤ s := by
-    have : 1 * 1 ≤ (p : ℝ) * (1 + X) := by gcongr; linarith
-    rw [hsdef]; linarith
-  have h1 := one_add_inv_two_mul_pow_le hp hX0
-  have hε : (2 * (p : ℝ) * (1 + X))⁻¹ = 2 / s := by rw [hsdef]; field_simp; norm_num
-  have h2 : (1 + X)⁻¹ ≤ 1 := inv_le_one_of_one_le₀ (by linarith)
+  obtain ⟨hs4, ε, hε0, hε, hε2, hεt⟩ := exists_growth_rate hp hγ hχ0 (abs_nonneg t)
+  set s : ℝ := 4 * p * (1 + γ * χ * |t|) with hsdef
   have hs0 : 0 < s := by linarith
   refine (hs.weightedSteps hc hT hTs hcomm hdisj hσ hs4).norm_sub_formula_pow_le grpD grp hD hW hU
-    hg hχ (ε := (2 * (p : ℝ) * (1 + X))⁻¹) (μ := fun i ↦ m i + s * σ i) (by positivity)
-    (fun i k ↦ ?_) hp (h1.trans (by linarith))
-    (fun i ↦ add_pos_of_nonneg_of_pos (hm i) (mul_pos hs0 (hσ i))) (fun a a' ha ↦ ?_) hγ hl hS ?_
+    hg hχ (μ := fun i ↦ m i + s * σ i) hε0 (fun i k ↦ ?_) hp hε2
+    (fun i ↦ add_pos_of_nonneg_of_pos (hm i) (mul_pos hs0 (hσ i))) (fun a a' ha ↦ ?_) hγ hl hS hεt
     hN fun i hi ↦ (hx i hi).add_const_pow (fun k ↦ abs_nonneg _) (hm i) (mul_pos hs0 (hσ i))
-  · rw [hε, mul_add]
-    have h3 : 2 / s * (s * σ i) = 2 * σ i := by field_simp
-    rw [h3]
+  · rw [mul_add, ← mul_assoc, hε]
     exact le_add_of_nonneg_left (by positivity)
   · rw [← Finset.mul_sum]
     exact mul_le_mul_of_nonneg_left (hδ a a' ha) (by norm_num)
-  · calc γ * |t| * (((1 + (2 * (p : ℝ) * (1 + X))⁻¹) ^ p - 1) * χ)
-        ≤ γ * |t| * ((1 + X)⁻¹ * χ) := by gcongr; linarith
-      _ = X * (1 + X)⁻¹ := by rw [hX]; ring
-      _ ≤ 1 := by rw [← div_eq_mul_inv, div_le_one (by linarith)]; linarith
 
 /-- **The error of a product formula of any order with unbounded energies of charges.** Let
 `H = ∑_i E_i + ∑_a T_a` with energies `E_i`, bounded or not, that have the derivatives `h_i` and the

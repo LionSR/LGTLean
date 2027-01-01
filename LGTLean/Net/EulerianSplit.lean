@@ -33,6 +33,8 @@ noncomputable section
 
 namespace ManyBody.EulerianState
 
+open LGT (flipDir flipDir_ne)
+
 open PolygonCell
 
 /-! ### The tensor -/
@@ -140,12 +142,12 @@ theorem Star.at_eq (h : Star ends v x) (k : Fin 4) : at' ends (x k) = v :=
   (h.at_iff _).mpr ⟨k, rfl⟩
 
 omit [Fintype V] [DecidableEq V] [Fintype E] in
-theorem Star.far_ne (h : Star ends v x) (k : Fin 4) : at' ends (flip (x k)) ≠ v := by
+theorem Star.far_ne (h : Star ends v x) (k : Fin 4) : at' ends (flipDir (x k)) ≠ v := by
   intro h1
   obtain ⟨j, hj⟩ := (h.at_iff _).mp h1
   have h2 : j = k := h.edge_injective (show (x j).1 = (x k).1 by rw [← hj]; rfl)
   rw [h2] at hj
-  exact flip_ne _ hj
+  exact flipDir_ne _ hj
 
 /-- The edges that do not end at the vertex. -/
 abbrev Away (x : Fin 4 → E × Bool) : Type _ :=
@@ -158,7 +160,7 @@ def splitEnds (h : Star ends v x) : Away x ⊕ Bool → Bool → {w // w ≠ v}
   | Sum.inl e, b => ⟨ends e.1 b, fun h1 ↦ by
       obtain ⟨k, hk⟩ := (h.at_iff (e.1, b)).mp h1
       exact e.2 k (congrArg Prod.fst hk).symm⟩
-  | Sum.inr i, b => ⟨at' ends (flip (x (slot i b))), h.far_ne _⟩
+  | Sum.inr i, b => ⟨at' ends (flipDir (x (slot i b))), h.far_ne _⟩
 
 /-- The edges, divided into those away from the vertex and the four at it. -/
 def starEquiv (h : Star ends v x) : E ≃ Away x ⊕ Fin 4 :=
@@ -292,7 +294,7 @@ theorem extendPairs_spec (h : Star ends v x) {S : Away x ⊕ Bool → Bool}
       by_cases h3 : S (Sum.inr i) = b
       · -- the edge points away from the vertex
         rw [ite_eq_left h3]
-        change at' ends (flip (x (slot i b))) = w ↔ _
+        change at' ends (flipDir (x (slot i b))) = w ↔ _
         have h4 := h.far_ne (slot i b)
         by_cases hw : w = v
         · subst hw
@@ -308,7 +310,7 @@ theorem extendPairs_spec (h : Star ends v x) {S : Away x ⊕ Bool → Bool}
         · simp only [extendPairs, hw, dite_false]
           have h5 := h2 ⟨w, hw⟩ (Sum.inr i)
           rw [Subtype.ext_iff, h3] at h5
-          change at' ends (flip (x (slot i b))) = w ↔ _ at h5
+          change at' ends (flipDir (x (slot i b))) = w ↔ _ at h5
           rw [h5]
           refine exists_congr fun c ↦ ?_
           rw [← (outEdge_injective h S).eq_iff (a := Sum.inr i)]

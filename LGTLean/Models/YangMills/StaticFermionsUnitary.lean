@@ -22,7 +22,7 @@ For fermions of spin `1/2` with two static spins `1/2`, the transformations `V�
 decouple the static spins are unitary (`LGT.YangMills.basisInner_V₁_staticSpins`,
 `LGT.YangMills.basisInner_V₂_staticSpins`).
 
-Source: arXiv:1805.05190v2, lines 227–241 and 347–444.
+Source: arXiv:1805.05190v2, lines 223–243 and 347–444.
 -/
 
 open Matrix ManyBody
@@ -144,7 +144,7 @@ theorem isAdjoint_staticMatter (v : V) (g : specialUnitaryGroup (Fin 2) ℂ) :
     IsAdjoint ((FermionFock.basis (Fin 2)).tensorProduct (bW v))
       ((staticMatter s₁ s₂ v).charge g : Module.End ℂ (SiteSpace W v))
       ((staticMatter s₁ s₂ v).charge g⁻¹ : Module.End ℂ (SiteSpace W v)) :=
-  (FermionFock.isAdjoint_charge specialUnitaryHom_mem_unitaryGroup g).tensorMap
+  (FermionFock.isAdjoint_charge specialUnitaryHom_mem g).tensorMap
     (isAdjoint_staticRep bW h₁ h₂ v g)
 
 variable (hv : v₁ ≠ v₂)

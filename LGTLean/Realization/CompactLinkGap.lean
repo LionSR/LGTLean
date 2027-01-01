@@ -69,17 +69,21 @@ variable [TopologicalSpace G] [CompactSpace G] [IsTopologicalGroup G] [Measurabl
 
 -- The topology on wave functions in this proof is that of the norm of `L²(G)`.
 attribute [-instance] instTopologicalSpaceSubtype instUniformSpaceSubtype in
-/-- The bounds `exists_openSubgroup_haarInner_le` and `eventually_haarInner_le` on the motion of a
-wave function under translations. -/
+open scoped Matrix.Norms.L2Operator in
+/-- The bounds `exists_openSubgroup_haarInner_le`, `eventually_haarInner_le` and
+`exists_haarInner_le_mul` on the motion of a wave function under translations. -/
 private theorem haarInner_translate_le [DecidableEq ι] (hT : IsColourBasis T)
     (hTh : ∀ a, (T a).val.IsHermitian) :
     (∃ (H : Subgroup G) (R : ℝ), IsOpen (H : Set G) ∧ 0 < R ∧
       (∀ X γ, IsOneParameter D X γ → ∀ s, γ s ∈ H) ∧ ∀ g ∈ H, ∀ f : Space D,
         (haarInner μ hD hU (leftHom D g f - f) (leftHom D g f - f)).re ≤
           R ^ 2 * (haarInner μ hD hU f (casimir T f)).re) ∧
-    ∀ ε : ℝ, 0 < ε → ∀ᶠ g in 𝓝 (1 : G), ∀ f : Space D,
+    (∀ ε : ℝ, 0 < ε → ∀ᶠ g in 𝓝 (1 : G), ∀ f : Space D,
       (haarInner μ hD hU (leftHom D g f - f) (leftHom D g f - f)).re ≤
-        ε ^ 2 * (haarInner μ hD hU f (casimir T f)).re := by
+        ε ^ 2 * (haarInner μ hD hU f (casimir T f)).re) ∧
+    ∃ C > 0, ∃ δ > 0, ∀ g, ‖D g - 1‖ < δ → ∀ f : Space D,
+      (haarInner μ hD hU (leftHom D g f - f) (leftHom D g f - f)).re ≤
+        (C * ‖D g - 1‖) ^ 2 * (haarInner μ hD hU f (casimir T f)).re := by
   let core := haarCore μ hD hU
   let _ : NormedAddCommGroup (Space D) := core.toNormedAddCommGroup
   let _ : InnerProductSpace ℂ (Space D) := InnerProductSpace.ofCore core.toCore
@@ -144,11 +148,13 @@ private theorem haarInner_translate_le [DecidableEq ι] (hT : IsColourBasis T)
         r ^ 2 * (haarInner μ hD hU f (casimir T f)).re := fun r g f h ↦ by
     rw [← hnorm, ← hq2, ← mul_pow]
     exact pow_le_pow_left₀ (norm_nonneg _) h 2
-  refine ⟨?_, fun ε hε ↦ ?_⟩
+  refine ⟨?_, fun ε hε ↦ ?_, ?_⟩
   · obtain ⟨H, R, hH, hR, hγ, h⟩ := exists_openSubgroup_norm_sub_le hq0 hL hD hU hLc hker hK0 hflow
     exact ⟨H, R, hH, hR, hγ, fun g hg f ↦ hsq R g f (h g hg f)⟩
   · filter_upwards [eventually_norm_sub_le hq0 hL hD hU hLc hker hK0 hflow hε] with g hg f
     exact hsq ε g f (hg f)
+  · obtain ⟨C, hC, δ, hδ, h⟩ := exists_norm_sub_le_mul hq0 hL hD hU hLc hker hK0 hflow
+    exact ⟨C, hC, δ, hδ, fun g hg f ↦ hsq _ g f (h g hg f)⟩
 
 /-- **The electric energy controls the translations of an open subgroup**: `‖L_g f - f‖` is at most
 `R ⟨f, E² f⟩^{1/2}` in `L²(G)`, for all `g` in an open subgroup that contains the one-parameter
@@ -169,7 +175,18 @@ theorem eventually_haarInner_le [DecidableEq ι] (hT : IsColourBasis T)
     ∀ᶠ g in 𝓝 (1 : G), ∀ f : Space D,
       (haarInner μ hD hU (leftHom D g f - f) (leftHom D g f - f)).re ≤
         ε ^ 2 * (haarInner μ hD hU f (casimir T f)).re :=
-  (haarInner_translate_le μ hD hU hT hTh).2 ε hε
+  (haarInner_translate_le μ hD hU hT hTh).2.1 ε hε
+
+open scoped Matrix.Norms.L2Operator in
+/-- **The electric energy controls the translations near the identity, linearly in the distance**:
+`‖L_g f - f‖ ≤ C ‖D(g) - 1‖ ⟨f, E² f⟩^{1/2}` in `L²(G)` for all `f` and all `g` with
+`‖D(g) - 1‖ < δ`. -/
+theorem exists_haarInner_le_mul [DecidableEq ι] (hT : IsColourBasis T)
+    (hTh : ∀ a, (T a).val.IsHermitian) :
+    ∃ C > 0, ∃ δ > 0, ∀ g, ‖D g - 1‖ < δ → ∀ f : Space D,
+      (haarInner μ hD hU (leftHom D g f - f) (leftHom D g f - f)).re ≤
+        (C * ‖D g - 1‖) ^ 2 * (haarInner μ hD hU f (casimir T f)).re :=
+  (haarInner_translate_le μ hD hU hT hTh).2.2
 
 /-- `‖L_g f - f‖² = 2 ‖f‖² - 2 Re ⟨f, L_g f⟩`. -/
 theorem re_haarInner_leftHom_sub (g : G) (f : Space D) :

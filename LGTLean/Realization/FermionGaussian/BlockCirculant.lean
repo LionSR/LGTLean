@@ -36,7 +36,7 @@ discrete Fourier transform, and is here until its interface is settled.
 
 Source: the discrete Fourier transform that block-diagonalizes the covariance matrices of
 translation-invariant states in Zohar, Burrello, Wahl and Cirac, arXiv:1507.08837, `U1PEPS.tex`,
-lines 670–690 and 2239–2271. The statements hold for any finite abelian group.
+lines 671–690 and 2239–2271. The statements hold for any finite abelian group.
 
 ## Main definitions
 

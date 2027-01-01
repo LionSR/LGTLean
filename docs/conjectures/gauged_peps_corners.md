@@ -10,7 +10,7 @@ Setting: finite group `G`; a region `Γ` connected through its own links; `A_Γ`
 |---|---|
 | `B_Γ` is `G`-injective on the legs if and only if no vertex has two legs (`G ≠ 1`, `W ≠ 0`) | Lean, `isGInjective_blockedMap_gauged_iff` |
 | With one label for every boundary vertex, copied to its legs, `B_Γ` is `G`-injective, corners allowed | Lean, `isGInjective_blockedMap_gauged_comp_mergeLabels` |
-| Rank of `B_Γ`: `|G|^{|ΔΓ|-1} dim W`; invariant boundary vectors: `|G|^{|∂Γ|-1} dim W` | Lean, `finrank_range_blockedMap_gauged`, `finrank_invariants_boundaryRep` |
+| Rank of `B_Γ`: `\|G\|^{\|ΔΓ\|-1} dim W`; invariant boundary vectors: `\|G\|^{\|∂Γ\|-1} dim W` | Lean, `finrank_range_blockedMap_gauged`, `finrank_invariants_boundaryRep` |
 | `ℤ₂` product state: `1` against `8` for one vertex with four legs, `8` against `128` for a plaquette | Lean, `GaugedCorner.vertex`, `GaugedCorner.plaquette` |
 | The range of `B_Γ`, with corners: no flux in `Γ`, Gauss law at the vertices without legs, values in the gauged range of `A_Γ` | Lean, `mem_range_gaugedRegionMap_iff` |
 | The projector formula `1 - h = 𝒢_Γ[1 - h_Γ] ∏ P_v` | not in Lean |

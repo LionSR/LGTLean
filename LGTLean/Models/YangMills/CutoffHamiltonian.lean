@@ -428,6 +428,13 @@ structure IsStrongCoupling (N : ℕ) (a : E → ℝ) (plaq : P → Σ x : V, Λ.
 def linkGap (Δ v : ℝ) (k d : ℕ) : ℝ :=
   Δ - 2 * Real.exp 1 * (√2 ^ k * v) * d
 
+/-- The magnetic error per occupied link in the dressed spectral enclosure. -/
+def dressingError (v : ℝ) (k d : ℕ) : ℝ :=
+  2 * Real.exp 1 * (√2 ^ k * v) * d
+
+theorem linkGap_eq_sub (Δ v : ℝ) (k d : ℕ) :
+    linkGap Δ v k d = Δ - dressingError v k d := rfl
+
 section
 
 variable {Λ}
@@ -541,18 +548,20 @@ theorem commute_cutoffGauge_cutoffHamiltonian [Finite V] [μ.IsMulLeftInvariant]
 
 /-! ### The dressing of the vacuum -/
 
-/-- **The dressing of the strong-coupling vacuum on a cutoff of the links**: an invertible matrix
-`S` on the configurations that commutes with all gauge transformations, such that `S |0⟩` is the
-unique ground state, and such that the energy of every other eigenvector `φ` is above that of the
-ground state by at least `δ` times the least number of excited links in `S⁻¹ φ`. -/
-theorem exists_isSymmetricDressing_cutoff [Finite V] [μ.IsMulLeftInvariant] [μ.IsMulRightInvariant]
+/-- Choose the gauge-invariant dressing together with the underlying cluster solution.
+This permits estimates of individual transitions after undressing a physical state. -/
+theorem exists_isSymmetricDressing_cutoff_and_cluster [Finite V]
+    [μ.IsMulLeftInvariant] [μ.IsMulRightInvariant]
     [DecidableEq ι] (hT : IsColourBasis T) {c : ℝ} (hc : HasLinkGap T c) {o : s}
     (ho : ∀ k, ev k = 0 ↔ k = o) (hev0 : ∀ k, ev k = 0 ↔ ∃ r, b k = algebraMap ℂ (Space D) r)
     {a : E → ℝ} {plaq : P → Σ x : V, Λ.Path x x} {β : P → ℂ} {Δ v : ℝ} {k d : ℕ}
     (hs : IsStrongCoupling Λ (Fintype.card n) a plaq β c Δ v k d) :
     ∃ S, ∃ E₀ : ℝ, ProductVacuum.IsSymmetricDressing (fun _ : E ↦ o)
       (cutoffHamiltonian Λ b s ev a plaq β) (linkGap Δ v k d)
-      (Matrix.piKronecker '' Set.range (cutoffGauge Λ b s)) S (E₀ : ℂ) := by
+      (Matrix.piKronecker '' Set.range (cutoffGauge Λ b s)) S (E₀ : ℂ) ∧
+      ProductVacuum.HasClusterDressing (fun _ : E ↦ o) 2 (cutoffEnergy s ev a)
+        (fun p ↦ (plaq p).2.links) (cutoffInteraction Λ b s plaq β).term Δ (√2 ^ k * v) k d
+        S (E₀ : ℂ) := by
   have hweak : ProductVacuum.IsWeakPerturbationL2 (fun _ : E ↦ o) (cutoffEnergy s ev a)
       (cutoffInteraction Λ b s plaq β) Δ v k d :=
     { energy_vacuum := fun e ↦ by
@@ -570,7 +579,8 @@ theorem exists_isSymmetricDressing_cutoff [Finite V] [μ.IsMulLeftInvariant] [μ
       weak := hs.weak
       norm_le := fun p ↦ (norm_cutoffInteraction_le Λ s μ hD hU h.haarInner_eq plaq β p).trans
         (hs.plaquette_le p) }
-  obtain ⟨S, E₀, hS⟩ := hweak.exists_isSymmetricDressing (Set.range (cutoffGauge Λ b s))
+  obtain ⟨S, E₀, hS, he⟩ := hweak.isWeakPerturbationIn.exists_isSymmetricDressing_and_cluster
+    (Set.range (cutoffGauge Λ b s))
     (by rintro _ ⟨g, rfl⟩; exact fixesVacuum_cutoffGauge Λ h hT (fun k ↦ (hev0 k).1) ho g)
     (by
       rintro _ ⟨g, rfl⟩ e j j' hjj
@@ -587,7 +597,22 @@ theorem exists_isSymmetricDressing_cutoff [Finite V] [μ.IsMulLeftInvariant] [μ
     exact zero_ne_one this
   rw [ofReal_re_of_mulVec_eq (isHermitian_cutoffHamiltonian Λ s μ hD hU h.haarInner_eq ev a plaq β)
     hne hS.mulVec_eq]
-  exact hS
+  exact ⟨hS, he⟩
+
+/-- **The dressing of the strong-coupling vacuum on a cutoff of the links**: an invertible matrix
+`S` on the configurations that commutes with all gauge transformations, such that `S |0⟩` is the
+unique ground state, and such that the energy of every other eigenvector `φ` is above that of the
+ground state by at least `δ` times the least number of excited links in `S⁻¹ φ`. -/
+theorem exists_isSymmetricDressing_cutoff [Finite V] [μ.IsMulLeftInvariant] [μ.IsMulRightInvariant]
+    [DecidableEq ι] (hT : IsColourBasis T) {c : ℝ} (hc : HasLinkGap T c) {o : s}
+    (ho : ∀ k, ev k = 0 ↔ k = o) (hev0 : ∀ k, ev k = 0 ↔ ∃ r, b k = algebraMap ℂ (Space D) r)
+    {a : E → ℝ} {plaq : P → Σ x : V, Λ.Path x x} {β : P → ℂ} {Δ v : ℝ} {k d : ℕ}
+    (hs : IsStrongCoupling Λ (Fintype.card n) a plaq β c Δ v k d) :
+    ∃ S, ∃ E₀ : ℝ, ProductVacuum.IsSymmetricDressing (fun _ : E ↦ o)
+      (cutoffHamiltonian Λ b s ev a plaq β) (linkGap Δ v k d)
+      (Matrix.piKronecker '' Set.range (cutoffGauge Λ b s)) S (E₀ : ℂ) := by
+  obtain ⟨S, E₀, hS, _⟩ := exists_isSymmetricDressing_cutoff_and_cluster Λ h hF hT hc ho hev0 hs
+  exact ⟨S, E₀, hS⟩
 
 end Gauge
 

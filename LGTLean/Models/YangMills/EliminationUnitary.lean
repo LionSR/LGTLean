@@ -5,6 +5,7 @@ Authors: LGTLean contributors
 -/
 import LGTLean.Models.YangMills.GaugeReduction
 import LGTLean.Models.YangMills.HaarValue
+import LGTLean.Realization.HaarPath
 import LGTLean.Realization.RepresentativeFunctionsCutoff
 import Mathlib.Dynamics.Ergodic.MeasurePreserving
 
@@ -30,7 +31,7 @@ bases of the matter, the transformations of `LGTLean.Models.YangMills.GaugeRemov
 The statements are about the representative functions; an isometry with dense range extends to a
 unitary map of the completions.
 
-Source: arXiv:1805.05190, section "Decoupling the gauge field", lines 227–241, where
+Source: arXiv:1805.05190, section "Decoupling the gauge field", lines 223–243, where
 `Θ` is called unitary, for the open chain.
 -/
 
@@ -70,13 +71,6 @@ section Loops
 variable {G : Type*} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
   [SecondCountableTopology G] [MeasurableSpace G] [BorelSpace G] {V E : Type*} [Fintype E]
   {Λ : Lattice V E} (T : Λ.SpanningTree)
-
-omit [SecondCountableTopology G] [MeasurableSpace G] [BorelSpace G] [Fintype E] in
-theorem continuous_holonomy : ∀ {x y : V} (p : Λ.Path x y),
-    Continuous fun u : E → G ↦ p.holonomy u
-  | _, _, .nil _ => continuous_const
-  | _, _, .forward e p => (continuous_apply e).mul (continuous_holonomy p)
-  | _, _, .backward e p => (continuous_apply e).inv.mul (continuous_holonomy p)
 
 /-- **The holonomies of the loops of a spanning tree are independent and uniformly distributed**:
 the map from the configurations of the links to the holonomies of the loops sends the product of
@@ -153,7 +147,7 @@ variable [Fintype E] [TopologicalSpace G] [CompactSpace G] [IsTopologicalGroup G
 include hM hD in
 /-- **The transformation `Θ` that removes the gauge field along a spanning tree is unitary**:
 `⟨Θ ψ, Θ φ⟩ = ⟨ψ, φ⟩` in `L²(G^E)`, for unitary matter. The measure on the group is arbitrary.
-Source: arXiv:1805.05190, `thetamod`, line 227, on an open chain. -/
+Source: arXiv:1805.05190, `thetamod`, lines 224–228, on an open chain. -/
 theorem latticeInner_removal (μ : Measure G) [IsFiniteMeasure μ]
     (ψ φ : (⨂[ℂ] v, MM v) ⊗[ℂ] (⨂[ℂ] _ : E, Space D)) :
     latticeInner bM μ (removal T hρ ψ) (removal T hρ φ) = latticeInner bM μ ψ φ := by

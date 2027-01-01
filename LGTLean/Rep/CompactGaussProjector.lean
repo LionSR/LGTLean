@@ -116,7 +116,7 @@ variable [MeasurableSpace G] (μ : Measure G)
 omit [TopologicalSpace G] in
 /-- **The projection onto the states that are invariant at the vertex `v`**,
 `P_v = ∫ Θ_{g at v} dμ(g)`, for the Haar measure of a compact group.
-Source: arXiv:1407.1025v2, lines 105–107. -/
+Source: arXiv:1407.1025v2, lines 105–108. -/
 def haarGaussProjector (v : V) : 𝒜 := haarMean μ (S.gaugeAt v)
 
 variable [CompactSpace G] [BorelSpace G] [IsProbabilityMeasure μ] {S}
@@ -162,7 +162,7 @@ theorem isGaussLaw_one_sub_haarGaussProjector {τ : ∀ v, AM v}
 
 variable [ContinuousMul G] [μ.IsMulLeftInvariant]
 
-/-- **`P_v` is idempotent.** Source: arXiv:1407.1025v2, lines 105–107. -/
+/-- **`P_v` is idempotent.** Source: arXiv:1407.1025v2, lines 105–108. -/
 theorem isIdempotentElem_haarGaussProjector (v : V) :
     IsIdempotentElem (S.haarGaussProjector μ v) :=
   isIdempotentElem_haarMean μ (hS.continuous_gaugeAt v)

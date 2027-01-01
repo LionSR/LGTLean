@@ -56,7 +56,7 @@ variable {𝕜 : Type*} [Field 𝕜] [CharZero 𝕜] {G : Type*} [Group G] {n : 
 
 /-- **Generators of the matrix group in the normalization of the sources**: matrices `T_a` in its
 Lie algebra with `tr(T_a T_b) = δ_{ab}/2`, spanning it. For `SU(2)` they are half the Pauli
-matrices (arXiv:1503.02312v2, lines 1119–1122), for `SU(3)` half the Gell-Mann matrices. -/
+matrices (arXiv:1503.02312v2, lines 909–912), for `SU(3)` half the Gell-Mann matrices. -/
 structure IsColourBasis (T : ι → lieAlgebra D) : Prop where
   trace_mul : ∀ a b, ((T a).val * (T b).val).trace = if a = b then 1 / 2 else 0
   span_eq : Submodule.span 𝕜 (Set.range T) = ⊤
@@ -187,7 +187,7 @@ theorem sum_mul_self_of_top (hT : IsColourBasis T) (hD : ∀ X, X ∈ lieAlgebra
 
 /-- **The quadratic Casimir of the defining representation of `SU(N)`**:
 `Σ_a T_a T_a = C_F = (N² - 1)/(2N)`. For `N = 2` it is `3/4` (arXiv:1503.02312v2,
-lines 1119–1122). -/
+lines 1120–1124). -/
 theorem sum_mul_self_of_trace [Nonempty n] (hT : IsColourBasis T)
     (hD : ∀ X, X ∈ lieAlgebra D ↔ X.trace = 0) :
     ∑ a, (T a).val * (T a).val =
@@ -291,6 +291,22 @@ theorem casimir_algebraMap (T : ι → lieAlgebra D) (r : 𝕜) :
 omit [CharZero 𝕜] [DecidableEq ι] in
 theorem casimir_mul_vacuumProj (T : ι → lieAlgebra D) : casimir T * vacuumProj D = 0 :=
   LinearMap.ext fun _ ↦ casimir_algebraMap T _
+
+omit [CharZero 𝕜] [DecidableEq ι] in
+/-- **The electric energy of a power**: if every generator multiplies `u` by a number `c_a`, then
+`E² u^k = k² (Σ_a c_a²) u^k`. -/
+theorem casimir_pow_of_eigen {T : ι → lieAlgebra D} {u : Space D} {c : ι → 𝕜}
+    (h : ∀ a, leftGen D (T a) u = c a • u) (k : ℕ) :
+    casimir T (u ^ k) = ((k : 𝕜) ^ 2 * ∑ a, c a ^ 2) • u ^ k := by
+  have h1 : ∀ a, leftGen D (T a) (u ^ k) = ((k : 𝕜) * c a) • u ^ k := fun a ↦ by
+    refine ((leftDer D (T a)).leibniz_pow u k).trans ?_
+    rw [← leftGen_apply, h]
+    rcases k with _ | k
+    · simp
+    · rw [Nat.add_sub_cancel, smul_eq_mul, mul_smul_comm, ← pow_succ, mul_smul,
+        Nat.cast_smul_eq_nsmul]
+  simp only [casimir_apply, h1, map_smul, smul_smul, ← Finset.sum_smul, Finset.mul_sum]
+  exact congrArg (· • _) (Finset.sum_congr rfl fun a _ ↦ by ring)
 
 omit [CharZero 𝕜] [DecidableEq ι] in
 /-- `E² D_{ab} = Σ_c (Σ_e T_e T_e)_{ac} D_{cb}`. -/

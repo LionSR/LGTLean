@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Realization.FermionPairing
+import QICLean.Algebra.SpinCover.Basic
 
 /-!
 # The virtual electric field of a Gaussian state for a `ℤ_N` gauge theory
@@ -36,7 +37,6 @@ Source: arXiv:2008.00882 (`main.tex`), line 311 (the modes), lines 328–337 (`E
 * `LGT.VirtualGaussLaw.phase` — the operator `e^{iα Σ_c w_c c†c}`.
 * `LGT.VirtualGaussLaw.chargeA`, `LGT.VirtualGaussLaw.chargeB` — the charges of `G_0`.
 * `LGT.VirtualGaussLaw.fiducialMatrix` — the matrix `T`.
-* `LGT.VirtualGaussLaw.bondMatrix` — the pairing of the modes on a bond.
 
 ## Main results
 
@@ -129,25 +129,21 @@ theorem fiducial_corrected (s α : ℝ) (T : Matrix (Fin 4) (Fin 4) ℂ) :
 
 /-! ### The bond state -/
 
-/-- The bond state pairs the modes `(l_+, l_-)` at a vertex with `(r_+, r_-)` at its left neighbour
-as `l_+† r_-† + l_-† r_+†`. Source: arXiv:2008.00882, lines 382–398. -/
-def bondMatrix : Matrix (Fin 2) (Fin 2) ℂ := !![0, 1; 1, 0]
-
 /-- The printed bond identity `ω e^{iα E_0(x-e₁, r)} = ω e^{-iα E_0(x, l)}` holds for the printed
 `E_0`: the bond state is invariant under `e^{iα(E_0(x-e₁, r) + E_0(x, l))}`. The signs at the two
 vertices are `-s` and `s`. Source: arXiv:2008.00882, lines 426–432. -/
 theorem bond_printed (s α : ℝ) :
-    phase ![s, s] ![-s, -s] α (IsNilpotent.exp (pairing bondMatrix) 1) =
-      IsNilpotent.exp (pairing bondMatrix) 1 :=
+    phase ![s, s] ![-s, -s] α (IsNilpotent.exp (pairing (SpinCover.pauli 0)) 1) =
+      IsNilpotent.exp (pairing (SpinCover.pauli 0)) 1 :=
   (phase_exp_pairing_eq_self_iff _ _ _ _).mpr fun i j _ ↦ by fin_cases i <;> fin_cases j <;> simp
 
 /-- For `E_0(k) = s (k_+† k_+ - k_-† k_-)` the printed bond identity fails: the bond state is not
 invariant under `e^{iα(E_0(x-e₁, r) + E_0(x, l))}`. -/
 theorem bond_printed_sign_ne {s : ℝ} (hs : s ≠ 0) :
-    ¬ ∀ α, phase ![s, -s] ![-s, s] α (IsNilpotent.exp (pairing bondMatrix) 1) =
-      IsNilpotent.exp (pairing bondMatrix) 1 := by
+    ¬ ∀ α, phase ![s, -s] ![-s, s] α (IsNilpotent.exp (pairing (SpinCover.pauli 0)) 1) =
+      IsNilpotent.exp (pairing (SpinCover.pauli 0)) 1 := by
   intro h
-  have := (forall_phase_exp_pairing_eq_self_iff _ _ _).mp h 0 1 (by simp [bondMatrix])
+  have := (forall_phase_exp_pairing_eq_self_iff _ _ _).mp h 0 1 (by simp [SpinCover.pauli_zero])
   simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one] at this
   exact hs (by linarith)
 
@@ -155,10 +151,10 @@ theorem bond_printed_sign_ne {s : ℝ} (hs : s ≠ 0) :
 `E_0(k) = s (k_+† k_+ - k_-† k_-)`: the bond state is invariant under
 `e^{iα(E_0(x-e₁, r) - E_0(x, l))}`. Source, corrected: arXiv:2008.00882, lines 426–432. -/
 theorem bond_corrected (s α : ℝ) :
-    phase ![-s, s] ![-s, s] α (IsNilpotent.exp (pairing bondMatrix) 1) =
-      IsNilpotent.exp (pairing bondMatrix) 1 :=
+    phase ![-s, s] ![-s, s] α (IsNilpotent.exp (pairing (SpinCover.pauli 0)) 1) =
+      IsNilpotent.exp (pairing (SpinCover.pauli 0)) 1 :=
   (phase_exp_pairing_eq_self_iff _ _ _ _).mpr fun i j h ↦ by
-    fin_cases i <;> fin_cases j <;> simp [bondMatrix] at h ⊢
+    fin_cases i <;> fin_cases j <;> simp [SpinCover.pauli_zero] at h ⊢
 
 end VirtualGaussLaw
 

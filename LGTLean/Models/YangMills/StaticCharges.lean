@@ -76,7 +76,7 @@ theorem exists_eigenvalue_eq_and_le_static (hT : IsColourBasis T) {g2 : ℝ} (hg
     ∃ t : ℝ, lam = t ∧ g2 / 2 * fundamentalCasimir n * R ≤ t := by
   obtain ⟨c, hle, hc⟩ := exists_hasLinkGap_specialUnitary hT
   obtain ⟨t, ht, h'⟩ := exists_eigenvalue_eq_and_le_static_of_hasLinkGap Λ
-    continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup matter hT hc hg hz hχ hx hv hR
+    continuous_specialUnitaryHom specialUnitaryHom_mem matter hT hc hg hz hχ hx hv hR
     hΨ hne h
   refine ⟨t, ht, le_trans ?_ h'⟩
   gcongr
@@ -102,7 +102,7 @@ theorem mul_latticeInner_le_electric_static {κM : V → Type*} [∀ v, Fintype 
   obtain ⟨c, hle, hc⟩ := exists_hasLinkGap_specialUnitary hT
   refine le_trans (mul_le_mul_of_nonneg_right ?_ ?_)
     (mul_latticeInner_le_electric_static_of_hasLinkGap Λ continuous_specialUnitaryHom
-      specialUnitaryHom_mem_unitaryGroup matter bM μ hT hc hg hz hχ hx hv hR hΨ)
+      specialUnitaryHom_mem matter bM μ hT hc hg hz hχ hx hv hR hΨ)
   · gcongr
   · obtain ⟨κ, b, -, hb, -⟩ := exists_eigenbasis_specialUnitary μ hT
     rw [latticeInner_eq_basisInner bM μ _ _ hb, basisInner_self_eq_sum, Complex.ofReal_re]
@@ -158,7 +158,7 @@ theorem isLeast_electric_quarkPair [Nontrivial n] (hT : IsColourBasis T) {g2 : �
       (g2 / 2 * fundamentalCasimir n * p.length) := by
   obtain ⟨z, hz, ζ, hζ, hζ0, hzζ⟩ := exists_mem_center_specialUnitaryGroup n
   exact isLeast_electric_quarkPair_of_hasLinkGap Λ continuous_specialUnitaryHom
-    specialUnitaryHom_mem_unitaryGroup hT (hasLinkGap_specialUnitary hT)
+    specialUnitaryHom_mem hT (hasLinkGap_specialUnitary hT)
     hT.sum_mul_self_eq_fundamentalCasimir hz hζ hζ0 hzζ hg hxy p hp
 
 end YangMills

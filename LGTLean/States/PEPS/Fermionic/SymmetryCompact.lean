@@ -18,8 +18,8 @@ the states with the virtual modes projected out to each other
 (`LGT.FermionicPEPS.IsSymmetry.latticeOp_projectedState`). For unitary `W` the probability density
 of the gauge field is carried along (`LGT.FermionicPEPS.IsSymmetry.density_mapConfig`).
 
-Source: Zohar, Burrello, Wahl and Cirac, arXiv:1507.08837, `U1PEPS.tex`, lines 1312–1350 and
-1472–1505.
+Source: Zohar, Burrello, Wahl and Cirac, arXiv:1507.08837, `U1PEPS.tex`, lines 1312–1345 and
+1472–1500.
 -/
 
 open Matrix MeasureTheory ManyBody.FibreL2
@@ -45,7 +45,7 @@ variable {V E : Type*} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E]
   (φ : Λ.Iso Λ') (α : G ≃ₜ* G)
 
 /-- **The operator of a lattice symmetry** on the fermions and the gauge field:
-`(S Ψ)(φ𝒢) = Λ(W) Ψ(𝒢)`. Source: arXiv:1507.08837, lines 1312–1350. -/
+`(S Ψ)(φ𝒢) = Λ(W) Ψ(𝒢)`. Source: arXiv:1507.08837, lines 1312–1345. -/
 def latticeOp (W : Matrix (Mode n r s) (Mode n r s) ℂ) :
     Lp (Fock (Mode n r s)) 2 (Measure.pi fun _ : E ↦ μ) →L[ℂ]
       Lp (Fock (Mode n r s)) 2 (Measure.pi fun _ : E ↦ μ) :=
@@ -79,7 +79,7 @@ variable {T : FermionicPEPS Λ Dm Dout Din} {T' : FermionicPEPS Λ' Dm' Dout' Di
 namespace IsSymmetry
 
 /-- **A symmetry carries the gauged states to each other**: `S |Ψ⟩ = ∏_x a(x) ∏_e b(e) |Ψ'⟩`.
-Source: arXiv:1507.08837, lines 1472–1505. -/
+Source: arXiv:1507.08837, lines 1472–1500. -/
 theorem latticeOp_gaugedStateL2 (hW : IsSymmetry φ (α.toMulEquiv : G →* G) T T' W a b)
     (hDout : ∀ e, Continuous (Dout e)) (hDout' : ∀ e, Continuous (Dout' e)) :
     latticeOp μ φ α W (T.gaugedStateL2 μ hDout) =
@@ -87,7 +87,7 @@ theorem latticeOp_gaugedStateL2 (hW : IsSymmetry φ (α.toMulEquiv : G →* G) T
   latticeOp_eq_smul μ φ α _ _ hW.secondQ_backgroundState
 
 /-- **A symmetry carries the gauged states with the virtual modes projected out to each other**, by
-its part on the physical modes and the gauge field. Source: arXiv:1507.08837, lines 1472–1505. -/
+its part on the physical modes and the gauge field. Source: arXiv:1507.08837, lines 1472–1500. -/
 theorem latticeOp_projectedState {P : Matrix (Σ x, n x) (Σ x, n x) ℂ}
     {Q : Matrix ((Σ e, r e) ⊕ (Σ e, s e)) ((Σ e, r e) ⊕ (Σ e, s e)) ℂ}
     (hW : IsSymmetry φ (α.toMulEquiv : G →* G) T T' (fromBlocks P 0 0 Q) a b)

@@ -15,7 +15,7 @@ A static charge in a representation `Q : G →* Matrix k k ℂ` is a matter site
 `ℂ^k`, on which the gauge group acts by `Q`, with vanishing multiplets: no matter operator of the
 Hamiltonian moves the charge. Gauss's law at a vertex carrying it requires the flux at the vertex
 to combine with `Q` into an invariant. This is the external charge of the strong-coupling
-analysis of Zohar, Cirac and Reznik, arXiv:1503.02312v2, lines 1131–1157 (static charges in a
+analysis of Zohar, Cirac and Reznik, arXiv:1503.02312v2, lines 1087–1157 (static charges in a
 representation `r` at the ends of a flux tube).
 
 It is used for the charges of `S₃` (`LGTLean/Examples/S3Screening.lean`) and the adjoint charges
@@ -40,7 +40,7 @@ namespace LGT
 
 /-- **A static charge**: the matter space `ℂ^k` on which the gauge group acts by a representation
 `Q`, with vanishing multiplets, so that no matter operator moves the charge. Source:
-arXiv:1503.02312v2, lines 1131–1135 (static charges in the representation `r`). -/
+arXiv:1503.02312v2, lines 1087–1093 (two static charges). -/
 def Matter.static {G : Type*} [Group G] {n : Type*} [Fintype n] [DecidableEq n]
     (Dj : G →* Matrix n n ℂ) {k : Type*} [Fintype k] [DecidableEq k] (Q : G →* Matrix k k ℂ) :
     Matter Dj (Module.End ℂ (k → ℂ)) where
@@ -71,7 +71,7 @@ variable {𝕜 : Type*} [CommRing 𝕜] {G : Type*} [Group G] {n : Type*} [Finty
   [Module 𝕜 W]
 
 /-- **Matter with a static charge** `R`: the space `F ⊗ W` with the action `Θ_g ⊗ R(g)`, the matter
-operators acting on the first factor. Source: arXiv:1805.05190, lines 180–190 and 347–350, for
+operators acting on the first factor. Source: arXiv:1805.05190, lines 178–183 and 348–352, for
 charges of spin `1/2`. -/
 def withStatic (m : Matter D (Module.End 𝕜 F)) (R : G →* Module.End 𝕜 W) :
     Matter D (Module.End 𝕜 (F ⊗[𝕜] W)) where

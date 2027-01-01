@@ -210,7 +210,7 @@ theorem norm_heisenberg_wilsonLoop_le [DecidableEq E]
   rcases a with p | e | v | b
   · exact (S.commute_wilsonLoop_wilsonLoop ha).smul_left _
   · unfold wilsonLoop Matrix.trace
-    exact Commute.sum_right _ _ _ fun i _ ↦ S.commute_linkEmb_wilsonLine_apply _
+    exact Commute.sum_right _ _ _ fun i _ ↦ S.commute_linkEmb_wilsonLine _ _
       (Finset.disjoint_singleton_left.mp ha) i i
   · unfold wilsonLoop Matrix.trace
     exact Commute.sum_right _ _ _ fun i _ ↦ S.commute_matterEmb_wilsonLine v _ _ i i
@@ -319,7 +319,7 @@ theorem norm_heisenberg_suzuki_wilsonLoop_le_unitaryBond (hb : K.HasUnitaryBonds
   · rcases a with p | e | v | b
     · exact (hb.linkEntriesCommute.commute_wilsonLoop _ _).smul_left _
     · unfold wilsonLoop Matrix.trace
-      exact Commute.sum_right _ _ _ fun i _ ↦ S.commute_linkEmb_wilsonLine_apply _
+      exact Commute.sum_right _ _ _ fun i _ ↦ S.commute_linkEmb_wilsonLine _ _
         (fun he ↦ ha (Finset.mem_map.mpr ⟨e, he, rfl⟩)) i i
     · unfold wilsonLoop Matrix.trace
       exact Commute.sum_right _ _ _ fun i _ ↦ S.commute_matterEmb_wilsonLine v _ _ i i

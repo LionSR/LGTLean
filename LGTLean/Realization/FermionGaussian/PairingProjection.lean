@@ -37,7 +37,7 @@ continuous in `t`, and `α ≠ 0` for a dense set of multiples of `t`.
 Nothing in this file mentions gauge theory. It belongs in QICLean, next to the fermionic Gaussian
 states, and is here until its interface is settled.
 
-Source: Zohar, Burrello, Wahl and Cirac, arXiv:1507.08837, `U1PEPS.tex`, lines 2400–2445. The
+Source: Zohar, Burrello, Wahl and Cirac, arXiv:1507.08837, `U1PEPS.tex`, lines 2406–2449. The
 source obtains the identity from the norm of the output of a Gaussian map.
 -/
 
@@ -344,7 +344,7 @@ private theorem det_one_sub_pairProj_of_ne_zero (σ : Matrix q q ℂ) (a : Matri
 /-- **The determinant of the contraction at one momentum**:
 `det(1 + t t†) det(1 + σ σ†) det(1 - C(σ) - C(t)_{qq}) = (-1)^{|q|} (|α|² + |β|²)`
 with `α = det(1 + σ† d)` and `β = α a - b adj(1 + σ† d) σ† c`, for all matrices `t` and `σ`.
-Source: arXiv:1507.08837, lines 2400–2445. -/
+Source: arXiv:1507.08837, lines 2406–2449. -/
 theorem det_one_sub_pairProj (σ : Matrix q q ℂ) (t : Matrix (p ⊕ q) (p ⊕ q) ℂ) :
     (1 + t * tᴴ).det * (1 + σ * σᴴ).det *
         (1 - pairProj σ - virtualPart (pairProj t)).det =

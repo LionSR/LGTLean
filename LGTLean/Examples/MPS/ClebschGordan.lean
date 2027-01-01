@@ -3,10 +3,11 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
-import QICLean.Algebra.Matrix.MatrixSingleSpan
+import LGTLean.Rep.MatrixRepresentation
 import Mathlib.Analysis.Complex.Basic
 import Mathlib.LinearAlgebra.Matrix.Kronecker
 import Mathlib.LinearAlgebra.Matrix.Trace
+import QICLean.Algebra.Matrix.MatrixSingleSpan
 
 /-!
 # Example: the Clebsch–Gordan tensor
@@ -65,9 +66,8 @@ theorem tensor_one (p : m × n) :
 
 /-- A linear combination of the matrices of a tensor is the tensor of the product matrix. -/
 theorem sum_smul_tensor {κ : Type*} (M : Matrix κ ι ℂ) (C : Matrix ι (m × n) ℂ)
-    (α : κ) : ∑ β, M α β • tensor C β = tensor (M * C) α := by
-  simp only [tensor, Finset.smul_sum, smul_smul, Matrix.mul_apply, Finset.sum_smul]
-  exact Finset.sum_comm
+    (α : κ) : ∑ β, M α β • tensor C β = tensor (M * C) α :=
+  Matrix.sum_smul_sum_smul M C _ α
 
 /-- The uncoupled tensor `|m⟩⟨n|` carries `Xᵀ ⊗ Y` on its physical leg into `X · Y` on its
 virtual legs. -/

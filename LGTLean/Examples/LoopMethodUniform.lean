@@ -74,10 +74,12 @@ enough plaquettes, and they spread over an interval of length of order `Σᵢ ε
 many plaquettes they can overlap the eigenvalues with one excited ancilla. The separation of the
 low sector is plaquette by plaquette.
 
-**Scope restriction (abstract independent ancillas):** the ancillas are those of
-`LGT.LoopMethodLattice.Lattice`, one for each plaquette with commuting projections and hops,
-rather than the two fermion species of [AngMom] on the special vertices; the low-energy sector is
-the joint window space `L` of the plaquette Hamiltonians, not a spectral subspace of `H`. See
+The effective Hamiltonian for the fermions of the source on the whole torus is
+`LGT.LoopMethodSeries.loopMethod_torus` (`LGTLean.Examples.LoopMethodFock`); the source states no
+error bound. In the bounds of this file the ancillas are those of `LGT.LoopMethodLattice.Lattice`,
+one for each plaquette with commuting projections and hops, rather than the two fermion species of
+[AngMom] on the special vertices; the low-energy sector is the joint window space `L` of the
+plaquette Hamiltonians, not a spectral subspace of `H`. See
 `docs/paper-gaps/zcr16_penalty_second_order.tex`.
 
 The electric term is not included: it does not commute with the plaquette operators, and the

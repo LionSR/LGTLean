@@ -25,8 +25,8 @@ group.
 for the functions of the gauge field. The operator `T` does not involve the gauge field, but `ψ(G)`
 does.
 
-Source: Zohar and Cirac, arXiv:1710.11013 (`MC.tex`), the state `psibig` (lines 65–69), the weight
-`p(G)` (lines 194–205), and the gauge invariance in Appendix C (lines 387–418). The gauge
+Source: Zohar and Cirac, arXiv:1710.11013 (`MC.tex`), the state `psibig` (lines 63–69), the weight
+`p(G)` (lines 197–205), and the gauge invariance in Appendix C (lines 388–416). The gauge
 transformation of the source by `h` is the one here by `h⁻¹`.
 
 ## Main definitions
@@ -75,7 +75,7 @@ theorem gauge_apply (σ : Equiv.Perm X) (θ : Module.End 𝕜 M) (Ψ : X →₀ 
     Finsupp.mapRange.linearMap_apply, Finsupp.mapRange_apply]
 
 /-- **`Σ_x |x⟩ ⊗ ψ(x)` is invariant exactly when `ψ(σ x) = θ ψ(x)` for every `x`.** Source:
-arXiv:1710.11013, lines 390–418, where the condition is shown to suffice. -/
+arXiv:1710.11013, lines 407–416, where the condition is shown to suffice. -/
 theorem gauge_eq_self_iff (σ : Equiv.Perm X) (θ : Module.End 𝕜 M) (Ψ : X →₀ M) :
     gauge σ θ Ψ = Ψ ↔ ∀ x, Ψ (σ x) = θ (Ψ x) := by
   constructor
@@ -102,7 +102,7 @@ section Expectation
 variable {X κ M : Type*} [Fintype X] [AddCommGroup M] [Module ℂ M]
 
 /-- **The inner product of `Σ_x |x⟩ ⊗ ψ(x)` and `Σ_x |x⟩ ⊗ φ(x)` is `Σ_x ⟨ψ(x), φ(x)⟩`**: the states
-`|x⟩` are orthonormal. Source: arXiv:1710.11013, lines 194–203. -/
+`|x⟩` are orthonormal. Source: arXiv:1710.11013, lines 197–204. -/
 theorem inner_eq_sum (b : Module.Basis κ ℂ M) (Ψ Φ : X →₀ M) :
     basisInner (Finsupp.basis fun _ : X ↦ b) Ψ Φ = ∑ x, basisInner b (Ψ x) (Φ x) := by
   classical
@@ -128,7 +128,7 @@ def expectation (b : Module.Basis κ ℂ M) (T : Module.End ℂ M) (m : M) : ℂ
 
 /-- **The expectation value of a matter operator is the average over the configurations** of its
 expectation value in `ψ(x)`, with the weight `p(x) = ‖ψ(x)‖² / Σ_y ‖ψ(y)‖²`. Source: the weight of
-arXiv:1710.11013, lines 194–205; the source states the average for functions of the gauge field and
+arXiv:1710.11013, lines 197–205; the source states the average for functions of the gauge field and
 for mesons. -/
 theorem expectation_onMatter (b : Module.Basis κ ℂ M) (T : Module.End ℂ M) (Ψ : X →₀ M) :
     expectation (Finsupp.basis fun _ : X ↦ b) (onMatter X T) Ψ =
@@ -225,7 +225,7 @@ theorem gauge_tprod_basisVec (k : V → G) (m : ∀ v, MM v) (g : E → G) :
 
 /-- **A state `Σ_G ψ(G) ⊗ |G⟩` of gauge field and matter is gauge invariant exactly when
 `ψ(k · G) = θ_k ψ(G)`**, for one gauge transformation `k`, every group, every lattice and every
-matter. Source: arXiv:1710.11013, lines 387–418, where the condition is shown to suffice; without
+matter. Source: arXiv:1710.11013, lines 388–416, where the condition is shown to suffice; without
 matter this is `LGT.GroupElement.gauge_invariant_iff`. -/
 theorem gauge_eq_self_iff_matterComponent (k : V → G)
     (Ψ : (⨂[𝕜] v, MM v) ⊗[𝕜] (⨂[𝕜] _ : E, (G →₀ 𝕜))) :

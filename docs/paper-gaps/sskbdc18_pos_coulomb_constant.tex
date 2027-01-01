@@ -1,0 +1,73 @@
+\documentclass{article}
+
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\input{command}
+
+\title{The Coupling in the Linear Potential Between the Charges}
+\author{}
+\date{2026-12-24}
+
+\begin{document}
+\maketitle
+\gapnote{local-correction}{resolved}
+
+\section{Source}
+
+Sala, Shi, K\"uhn, Ba\~nuls, Demler and Cirac~\cite{Sala2018PoS}, file
+\texttt{PoS\_Lattice2018\_Kuehn.tex}, consider the Kogut--Susskind Hamiltonian on an open chain
+with the electric term $\frac{g^2}2\sum_n\mathbf L_n^2$ (equation \texttt{eq:KS\_Hamiltonian}). A
+unitary transformation removes the gauge field. In the sector of vanishing total charge the
+electric term becomes (equation \texttt{eq:H\_Theta} and line 102)
+\begin{align}
+    \sum_a\sum_{n,m}\mathcal Q_n^aV_{n,m}\mathcal Q_m^a,
+    \qquad
+    V_{n,m}=-\frac12|n-m| .
+    \label{eq:sskbdc18_coulomb_printed}
+\end{align}
+
+\section{Corrected statement}
+
+Without field at the left end the Gauss law gives $L_k=\sum_{m\le k}Q_m$. For operators
+$Q_1,\dots,Q_N$, one component of the charge at each site, let $T=\sum_nQ_n$ and
+$M=\sum_n(n-1)Q_n$. Then, without any assumption on commutators or on the total charge,
+\begin{align}
+    \sum_{k=1}^{N-1}\Bigl(\sum_{m\le k}Q_m\Bigr)^2
+    =(N-1)T^2-\tfrac12(TM+MT)-\tfrac12\sum_{n,m}|n-m|\,Q_nQ_m .
+    \label{eq:sskbdc18_coulomb_identity}
+\end{align}
+\footnote{Formal declaration: \leanid{LGT.Schwinger.sum_partialSum_sq} in
+\path{LGTLean/Models/Schwinger/LinearPotential.lean}.}
+If the charges of different sites commute and $T\psi=0$, the first two terms vanish on $\psi$, and
+\begin{align}
+    \frac{g^2}2\sum_kL_k^2\,\psi=\sum_{n,m}Q_nV_{n,m}Q_m\,\psi,
+    \qquad
+    V_{n,m}=-\frac{g^2}4|n-m| .
+    \label{eq:sskbdc18_coulomb_corrected}
+\end{align}
+\footnote{Formal declarations: \leanid{LGT.Schwinger.electricEnergy_smul},
+\leanid{LGT.Schwinger.sum_gaussFlux_sq_eq_potential} for the integer charges of the Schwinger
+model, in the same file.}
+For the group $\mathrm{SU}(2)$ this is applied to each component $a$ of the charge.
+
+\section{The printed potential}
+
+For real charges of total charge zero that do not all vanish, the electric energy
+$\frac{g^2}2\sum_kL_k^2$ equals (\ref{eq:sskbdc18_coulomb_printed}) if and only if
+$g^2=2$.\footnote{Formal declaration: \leanid{LGT.Schwinger.printed_potential_iff} in the same
+file.} The parameter $g$ is not fixed in the source.
+
+\section{Verdict}
+
+In line 102 the potential lacks the factor $\frac{g^2}2$ of the electric term.
+
+\begin{thebibliography}{1}
+\bibitem{Sala2018PoS}
+P. Sala, T. Shi, S. K\"uhn, M. C. Ba\~nuls, E. Demler, and J. I. Cirac,
+\emph{Gaussian states for the variational study of (1+1)-dimensional lattice gauge models},
+arXiv:1811.04899.
+\end{thebibliography}
+
+\end{document}

@@ -165,7 +165,8 @@ theorem blockOpNorm_compressMatrix_le [DecidableEq F] [DecidableEq κ] {A : Fins
       √2 ^ A.card * ‖O‖ := by
   refine blockOpNorm_le 2 _ (by positivity) fun f ↦ ?_
   have h1 := blockNorm_two_mulVec_le (fun _ : F ↦ o)
-    (compressMatrix_mem_supportedOperators σ s o hO) (k := A.card) ?_
+    (isLocal_of_mem_supportedOperators
+      (compressMatrix_mem_supportedOperators σ s o hO)).excited_iff (k := A.card) ?_
     (norm_compressMatrix_le (cutConfig σ s o) O) (WithLp.ofLp f)
   · refine le_trans (le_of_eq (congrArg _ (funext fun x ↦ ?_))) h1
     rw [ofMatrix_apply]

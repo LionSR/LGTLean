@@ -66,13 +66,6 @@ private theorem sum_species [Finite p] {M : Type*} [AddCommMonoid M] (e : K × p
   rw [← e.sum_comp, Fintype.sum_prod_type]
   exact Finset.sum_congr rfl fun x _ ↦ Finset.sum_eq_single i (fun j _ hj ↦ hf x j hj) (by simp)
 
-omit [AddCommGroup K] in
-private theorem inv_sqrt_mul_self [Nonempty K] :
-    (((√(Fintype.card K : ℝ))⁻¹ : ℝ) : ℂ) * ((√(Fintype.card K : ℝ))⁻¹ : ℝ) =
-      (Fintype.card K : ℂ)⁻¹ := by
-  rw [← Complex.ofReal_mul, ← mul_inv, Real.mul_self_sqrt (Nat.cast_nonneg _), Complex.ofReal_inv,
-    Complex.ofReal_natCast]
-
 /-- The modes of definite momentum and species are orthonormal. -/
 theorem speciesModes_mul_conjTranspose [Finite p] [DecidableEq (AddChar K ℂ)] (e : K × p ≃ n) :
     speciesModes e * (speciesModes e)ᴴ = 1 := by
@@ -87,7 +80,7 @@ theorem speciesModes_mul_conjTranspose [Finite p] [DecidableEq (AddChar K ℂ)] 
       Complex.conj_ofReal]
     have h2 : ∀ x : K, (((√(Fintype.card K : ℝ))⁻¹ : ℝ) : ℂ) * χ (-x) *
         (((√(Fintype.card K : ℝ))⁻¹ : ℝ) * χ' x) = (Fintype.card K : ℂ)⁻¹ * (χ' x * χ (-x)) :=
-      fun x ↦ by rw [← inv_sqrt_mul_self]; ring
+      fun x ↦ by rw [← LGT.sq_inv_sqrt_card K]; ring
     simp only [h2, ← Finset.mul_sum, h1]
     by_cases h3 : χ' = χ
     · subst h3
@@ -244,7 +237,7 @@ theorem quasiCdag_speciesModes [Finite p] (e : K × p ≃ n) (hα : ∀ k, α k 
 
 /-- **The parent Hamiltonian is a sum of local terms** `Σ_{i,x} A†_{x,i} A_{x,i}` with
 `A_{x,i} = Σ_y (a_i(y) c_{x-y,i} - b_i(y) c†_{x-y,i})`, if `a_i` and `b_i` are the Fourier
-coefficients of `α(·, i)` and `β(·, i)`. Source: arXiv:1507.08837, lines 726–748, for one
+coefficients of `α(·, i)` and `β(·, i)`. Source: arXiv:1507.08837, lines 725–743, for one
 species. -/
 theorem bcsHamiltonian_speciesModes [Fintype p] (e : K × p ≃ n)
     (hα : ∀ k, α k = ∑ y, a k.2 y * k.1 y) (hβ : ∀ k, β k = ∑ y, b k.2 y * k.1 y) :
@@ -252,7 +245,7 @@ theorem bcsHamiltonian_speciesModes [Fintype p] (e : K × p ≃ n)
       ∑ i, ∑ x, speciesSiteCdag e a b i x * speciesSiteC e a b i x := by
   have hc : (Fintype.card K : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr Fintype.card_ne_zero
   simp only [bcsHamiltonian, quasiC_speciesModes e hα hβ, quasiCdag_speciesModes e hα hβ,
-    smul_mul_assoc, mul_smul_comm, smul_smul, inv_sqrt_mul_self]
+    smul_mul_assoc, mul_smul_comm, smul_smul, LGT.sq_inv_sqrt_card K]
   rw [← Finset.smul_sum, Fintype.sum_prod_type_right]
   simp only [sum_addChar_mul, ← Finset.smul_sum]
   rw [smul_smul, inv_mul_cancel₀ hc, one_smul]

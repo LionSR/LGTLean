@@ -24,9 +24,6 @@ multiplicative, so the global transformation is the product over all vertices of
 transformations at one vertex, and a state fixed by each of these is fixed by every gauge
 transformation.
 
-**Scope restriction (finite virtual and physical alphabets):** as in `LGT.PEPS.gaugeOp_gpeps`;
-see `docs/paper-gaps/zb15_finite_alphabets.tex`.
-
 ## Main results
 
 * `LGT.PEPS.network_physicalMap_eq_self` — a product of operators on the sites fixes the state
@@ -240,7 +237,7 @@ theorem gaugeOp_eq_self_of_forall_mulSingle (Q : (v : V) → G →* Matrix (P v)
 /-- **Global invariance of the gauge-invariant state.** Under the local conditions of
 `LGT.PEPS.gaugeOp_gpeps`, the state is invariant under the global transformation, the gauge
 transformation by the same `g` at every vertex. Source: arXiv:1511.08426, lines 316–322 for the
-state before gauging, and `Lsym`, lines 414–432. -/
+state before gauging, and `Lsym` (line 344), verified in lines 414–432. -/
 theorem gaugeOp_const_gpeps [∀ e, DecidableEq (D e)]
     (A : (v : V) → LocalConfig Λ.src Λ.dst D v → P v → ℂ)
     (B : (e : E) → K e → Matrix (D e) (D e) ℂ) (Q : (v : V) → G →* Matrix (P v) (P v) ℂ)

@@ -20,7 +20,7 @@ block-off-diagonal element exchanges the two classes. Every `x` is the sum of it
 self-adjoint `p` in a C*-algebra both parts have norm at most `‖x‖`.
 
 These are the superoperators `𝒟` and `𝒪` of Bravyi, DiVincenzo and Loss, Ann. Phys. 326 (2011)
-2793, arXiv:1105.0675, `longSWpaper_v5.tex`, lines 884–899. The file states no gauge theory and
+2793, arXiv:1105.0675, `longSWpaper_v5.tex`, lines 863–875. The file states no gauge theory and
 belongs in QICLean; it is stated here with the Schrieffer–Wolff transformation of
 `LGTLean.Net.SchriefferWolff`.
 
@@ -38,7 +38,7 @@ variable {R : Type*} [Ring R] {p x y : R}
 
 /-- **Block-off-diagonal elements**: `p x + x p = x`. For an idempotent `p` this says
 `p x p = 0` and `(1 - p) x (1 - p) = 0` (`ManyBody.isOffDiag_iff`). Source: arXiv:1105.0675, line
-893. -/
+869. -/
 def IsOffDiag (p x : R) : Prop :=
   p * x + x * p = x
 
@@ -124,12 +124,12 @@ theorem IsOffDiag.eq_zero (hp : IsIdempotentElem p) (hx : IsOffDiag p x) (h : Co
   rw [h.eq, mul_assoc, hp] at h1
   rw [← hx, h.eq, h1, add_zero]
 
-/-- The block-off-diagonal part `p x (1 - p) + (1 - p) x p`. Source: arXiv:1105.0675, line 888
+/-- The block-off-diagonal part `p x (1 - p) + (1 - p) x p`. Source: arXiv:1105.0675, line 867
 (the superoperator `𝒪`). -/
 def offDiag (p x : R) : R :=
   p * x * (1 - p) + (1 - p) * x * p
 
-/-- The block-diagonal part `p x p + (1 - p) x (1 - p)`. Source: arXiv:1105.0675, line 888 (the
+/-- The block-diagonal part `p x p + (1 - p) x (1 - p)`. Source: arXiv:1105.0675, line 867 (the
 superoperator `𝒟`). -/
 def diag (p x : R) : R :=
   p * x * p + (1 - p) * x * (1 - p)

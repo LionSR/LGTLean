@@ -262,7 +262,7 @@ variable [LinearOrder V] [Fintype V]
 omit [DecidableEq E] in
 theorem paritySign_z2Occ (l : E → ZMod 2) (x : V) :
     paritySign ℂ (Finset.univ.filter (· < x)) (z2Occ Λ s l) =
-      z2Sign (z2CumCharge Λ s l x + z2Charge Λ s l x) := by
+      LGT.paritySign (z2CumCharge Λ s l x + z2Charge Λ s l x) := by
   have h1 : z2CumCharge Λ s l x + z2Charge Λ s l x =
       ∑ w ∈ Finset.univ.filter (· < x), z2Charge Λ s l w := by
     have h2 : z2CumCharge Λ s l x =
@@ -277,7 +277,7 @@ theorem paritySign_z2Occ (l : E → ZMod 2) (x : V) :
   induction S using Finset.induction_on with
   | empty => simp
   | insert a S ha ih =>
-    rw [Finset.prod_insert ha, Finset.sum_insert ha, z2Sign_add, ih]
+    rw [Finset.prod_insert ha, Finset.sum_insert ha, LGT.paritySign_add, ih]
     congr 1
     have h01 : z2Charge Λ s l a = 0 ∨ z2Charge Λ s l a = 1 := by
       generalize z2Charge Λ s l a = x
@@ -308,7 +308,7 @@ theorem wilsonLoop_comp_z2Embed {x : V} (p : Λ.Path x x) :
   refine comp_z2Embed_ext fun l ↦ ?_
   have h := z2Phase_add_flow s O p (l + fun e ↦ p.flow e • (1 : ZMod 2))
   have h1 : ∀ a : ZMod 2, 1 + a + a + 1 = 0 := by decide
-  rw [add_flow_add_flow, ite_eq_left le_rfl, h1, z2Sign_zero, mul_one] at h
+  rw [add_flow_add_flow, ite_eq_left le_rfl, h1, LGT.paritySign_zero, mul_one] at h
   rw [wilsonLoop_tensorBasis, z2Line_single, z2Embed_single, z2Occ_add_flow_loop, h, mul_one]
   rfl
 
@@ -335,9 +335,10 @@ theorem fermionHopping_comp_z2Embed {x y : V} (hxy : x ≠ y) (p : Λ.Path x y) 
     rw [ite_eq_left le_rfl] at hcum
     have hexp : ∀ a b d : ZMod 2,
         a + (0 + 1 + 0) + (b + 1) + (1 + a + (b + d + 1) + d) = 0 := by decide
-    have hs := congrArg z2Sign (hexp (z2CumCharge Λ s (l + fun e ↦ p.flow e • (1 : ZMod 2)) x)
+    have hs := congrArg LGT.paritySign (hexp (z2CumCharge Λ s (l + fun e ↦
+        p.flow e • (1 : ZMod 2)) x)
       (z2CumCharge Λ s l y) (if x ≤ y then 1 else 0))
-    rw [z2Sign_add, z2Sign_add, z2Sign_zero] at hs
+    rw [LGT.paritySign_add, LGT.paritySign_add, LGT.paritySign_zero] at hs
     rw [hx', hy, hcum]
     linear_combination (O.pathCoeff p * linkSign (p.linkList.flatMap O.xiLinks)
       (l + fun e ↦ p.flow e • (1 : ZMod 2)) *
@@ -368,7 +369,7 @@ electric energies, the masses as functions of the Gauss charges, the plaquettes 
 factors `ξ_p` and coefficients, and for every link the flip of its flux with the sign factor
 `ξ_e`, the coefficient `∓ i`, and the projectors on the configurations between which a particle
 can hop. Source: arXiv:2206.08909, lines 193–212 (the transformed Hamiltonian and the
-elimination of the matter); arXiv:1905.00652, lines 404–434. -/
+elimination of the matter); arXiv:1905.00652, lines 406–434. -/
 def z2Hamiltonian (plaq : P → Σ x : V, Λ.Path x x) (β : P → ℂ) (f : E → ZMod 2 → ℂ)
     (m : V → ℂ) (t t' : E → ℂ) : Module.End ℂ ((E → ZMod 2) →₀ ℂ) :=
   diagEnd (fun l ↦ ∑ e, f e (l e)) +
@@ -401,7 +402,7 @@ every background, `H W = W H'`: `W` maps the space of the links isometrically
 (`LGT.FluxMatter.basisInner_z2Embed`) onto the states satisfying the Gauss law
 (`LGT.FluxMatter.mem_range_z2Embed_iff`), and there the Hamiltonian with fermionic matter is
 `H'`. On the torus this holds in all sectors of the Wilson loops around it. Source:
-arXiv:2206.08909, lines 191–212; arXiv:1805.05347 and arXiv:1905.00652, lines 404–434. -/
+arXiv:2206.08909, lines 191–212; arXiv:1805.05347 and arXiv:1905.00652, lines 406–434. -/
 theorem fermionicHamiltonian_comp_z2Embed (plaq : P → Σ x : V, Λ.Path x x) (β : P → ℂ)
     (f : E → ZMod 2 → ℂ) (m : V → ℂ) (t t' : E → ℂ) :
     fermionicHamiltonian χ 1 hc Λ s plaq β f m t t' ∘ₗ z2Embed Λ s (z2Phase s O) =
@@ -423,20 +424,20 @@ theorem signOp_tensorBasis {z : G} (hz : c z = -1) (L : List E) (occ : V → Boo
     (l : E → ZMod 2) :
     (system χ 1 hc Λ s).signOp z L (tensorBasis ℂ occ l) =
       linkSign L l • tensorBasis ℂ occ l := by
-  have hP : ∀ x : ZMod 2, fluxChar χ z⁻¹ x = z2Sign x := by
+  have hP : ∀ x : ZMod 2, fluxChar χ z⁻¹ x = LGT.paritySign x := by
     have h0 : fluxChar χ z⁻¹ (0 : ZMod 2) = 1 := by simp [fluxChar]
     have h1 : fluxChar χ z⁻¹ (1 : ZMod 2) = -1 := by simp [fluxChar, hc, hz]
     intro x
     have hx : x = 0 ∨ x = 1 := by revert x; decide
     rcases hx with rfl | rfl
-    · rw [h0, z2Sign_zero]
-    · rw [h1, z2Sign_one]
+    · rw [h0, LGT.paritySign_zero]
+    · rw [h1, LGT.paritySign_one]
   induction L with
   | nil => simp [GaugeSystem.signOp, linkSign]
   | cons a L ih =>
     rw [GaugeSystem.signOp, List.map_cons, List.prod_cons, ← GaugeSystem.signOp,
       mul_apply_eq_comp, ih, map_smul, linkEmb_tensorBasis χ 1 hc Λ s a _ occ l (l a)
-        (z2Sign (l a)) (by
+        (LGT.paritySign (l a)) (by
           change diagEnd (fluxChar χ z⁻¹) _ = _
           rw [diagEnd_single, mul_one, hP]),
       Function.update_eq_self, smul_smul]

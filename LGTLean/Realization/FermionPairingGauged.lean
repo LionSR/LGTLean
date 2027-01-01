@@ -85,7 +85,7 @@ variable [Fintype n] [DecidableEq n]
 /-! ### The dressed operators -/
 
 /-- **The dressed creation operator** `Σ_k c†_k W_{ki}`, for a matrix `W` of operators on the links.
-Source: arXiv:1507.08837, `reps` (lines 1445–1458); arXiv:1607.08115, `gauging1`
+Source: arXiv:1507.08837, `reps` (lines 1447–1458); arXiv:1607.08115, `gauging1`
 (lines 886–900). -/
 def dressedCdag (W : Matrix n n ℬ) (i : n) : Module.End ℂ (Fock n) ⊗[ℂ] ℬ :=
   ∑ k, cdag k ⊗ₜ[ℂ] W k i

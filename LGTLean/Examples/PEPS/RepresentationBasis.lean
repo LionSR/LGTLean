@@ -39,7 +39,7 @@ the link.
 (`LGT.PEPS.RepBasis.twirl`) and `LGT.PEPS.RepBasis.gpeps_invariant`, `X` and the matter alphabets
 are finite; see `docs/paper-gaps/zb15_finite_alphabets.tex`.
 
-Source: Zohar and Burrello, arXiv:1511.08426, lines 306–311 (`eqsym1`), 372–384 (the
+Source: Zohar and Burrello, arXiv:1511.08426, lines 306–311 (`eqsym1`), 371–380 (the
 transformations of the link), 403–411 (`eqsym2`) and 434–437 (`eqBten2`, "straightforward").
 
 ## Main definitions

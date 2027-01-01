@@ -128,7 +128,8 @@ theorem pureBasis_repr_equivFun_symm (c : (V → Unit) × (E → G) → 𝕜)
   rw [← Module.Basis.coord_apply, Module.Basis.coord_equivFun_symm]
 
 /-- The projection `Π_{C,p}` onto the states whose holonomy around `ℓ` lies in the conjugacy
-class `C`. Source: arXiv:1409.3085v2, `discmag`, lines 598–599. -/
+class `C`. Source: arXiv:1409.3085v2, `discmag`, with the definition in
+lines 598–599. -/
 def classProjector {x : V} (ℓ : Λ.Path x x) (C : ConjClasses G) :
     Module.End 𝕜 (PureState 𝕜 G V E) :=
   holonomyOp ℓ fun h ↦ by classical exact if ConjClasses.mk h = C then 1 else 0

@@ -47,13 +47,6 @@ variable {V A : Type*} [CStarAlgebra A] {𝔄 : LocalNet ℂ V A}
 instance neBot_atTop_finset (V : Type*) : (atTop : Filter (Finset V)).NeBot := by
   classical infer_instance
 
-theorem exp_smul_mem_unitary {G : A} (hG : IsSelfAdjoint G) (t : ℝ) :
-    exp (t • (Complex.I • G)) ∈ unitary A := by
-  let _ : NormedAlgebra ℚ A := NormedAlgebra.restrictScalars ℚ ℂ A
-  refine exp_mem_unitary_of_mem_skewAdjoint ?_
-  rw [skewAdjoint.mem_iff, star_smul, star_smul, hG.star_eq, star_trivial, Complex.star_def,
-    Complex.conj_I, neg_smul, smul_neg]
-
 theorem star_exp_smul {G : A} (hG : IsSelfAdjoint G) (t : ℝ) :
     star (exp (t • (Complex.I • G))) = exp ((-t) • (Complex.I • G)) := by
   let _ : NormedAlgebra ℚ A := NormedAlgebra.restrictScalars ℚ ℂ A
@@ -84,7 +77,7 @@ variable {G : Finset V → A}
 /-- **The dynamics of an infinite system**: the automorphism `τ_t(X) = lim_Λ e^{itG_Λ} X e^{-itG_Λ}`
 of the quasi-local algebra. -/
 noncomputable def dynamics (h : HasDynamics 𝔄 G) (t : ℝ) : 𝔄.quasiLocal ≃ₐ[ℂ] 𝔄.quasiLocal :=
-  (h.conjConverges t).algEquiv (fun Λ ↦ exp_smul_mem_unitary (h.isSelfAdjoint Λ) t) <| by
+  (h.conjConverges t).algEquiv (fun Λ ↦ exp_smul_I_smul_mem_unitary (h.isSelfAdjoint Λ) t) <| by
     simpa only [star_exp_smul (h.isSelfAdjoint _)] using h.conjConverges (-t)
 
 variable (h : HasDynamics 𝔄 G)
@@ -92,7 +85,7 @@ variable (h : HasDynamics 𝔄 G)
 private theorem tendsto_exp (t : ℝ) (X : 𝔄.quasiLocal) :
     Tendsto (fun Λ ↦ exp (t • (Complex.I • G Λ)) * (X : A) * star (exp (t • (Complex.I • G Λ))))
       atTop (𝓝 (h.dynamics t X : A)) :=
-  (h.conjConverges t).tendsto_algHom (fun Λ ↦ exp_smul_mem_unitary (h.isSelfAdjoint Λ) t) X
+  (h.conjConverges t).tendsto_algHom (fun Λ ↦ exp_smul_I_smul_mem_unitary (h.isSelfAdjoint Λ) t) X
 
 /-- **The dynamics is the limit of the evolutions in the finite regions.** -/
 theorem tendsto_flow (t : ℝ) (X : 𝔄.quasiLocal) :
@@ -140,7 +133,7 @@ theorem norm_dynamics_sub_le {t : ℝ} {X : 𝔄.quasiLocal} {b : ℝ}
 theorem dynamics_add (s t : ℝ) (X : 𝔄.quasiLocal) :
     h.dynamics (s + t) X = h.dynamics s (h.dynamics t X) := by
   refine Subtype.ext (h.dynamics_eq ?_)
-  have hU := fun s Λ ↦ exp_smul_mem_unitary (h.isSelfAdjoint Λ) s
+  have hU := fun s Λ ↦ exp_smul_I_smul_mem_unitary (h.isSelfAdjoint Λ) s
   have h1 := (h.conjConverges t).tendsto_algHom (hU t) X
   have h2 := (h.conjConverges s).tendsto_algHom (hU s) (h.dynamics t X)
   refine (ConjConverges.tendsto_mul (hU s) h1 h2).congr fun Λ ↦ ?_
@@ -171,7 +164,8 @@ theorem conj : HasDynamics 𝔄 fun Λ ↦ U Λ * G Λ * star (U Λ) where
       rw [← mul_assoc, ← exp_conj_unitary (hU Λ)]
       simp only [mul_smul_comm, smul_mul_assoc]
     simp only [h1]
-    exact (hc'.mul (h.conjConverges t) fun Λ ↦ exp_smul_mem_unitary (h.isSelfAdjoint Λ) t).mul hc hU
+    exact (hc'.mul (h.conjConverges t) fun Λ ↦ exp_smul_I_smul_mem_unitary (h.isSelfAdjoint Λ)
+      t).mul hc hU
 
 /-- **The transformation intertwines the two dynamics**: `τ'_t ∘ α = α ∘ τ_t`, where `α` is the
 limit of the conjugation with `U_Λ` and `τ'` belongs to `U_Λ G_Λ U_Λ*`. -/

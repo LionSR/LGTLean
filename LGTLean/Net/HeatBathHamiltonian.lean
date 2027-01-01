@@ -4,6 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Net.HeatBath
+import LGTLean.Net.HeatBathSymmetry
+import Mathlib.MeasureTheory.Integral.Bochner.SumMeasure
 import QICLean.ManyBody.Hamiltonian.GroundSpace
 
 /-!
@@ -22,6 +24,9 @@ If the region `A` has the heat-bath gap `c > 0` of `LGTLean/Net/HeatBath.lean`, 
 gapped at the energy zero with gap `c` (`HasHeatBathGap.isGapped`), and its ground space is the
 range of the conditional expectation `P_A` (`HasHeatBathGap.mem_groundSpace_iff`). For the region of
 all sites the ground space is the line of `√W` (`HasHeatBathGap.groundSpace_univ`).
+
+On a finite alphabet with uniform reference law the real Poincaré inequality is equivalent
+to this complex matrix gap with reciprocal constant (`Weight.poincare_iff_hasHeatBathGap`).
 
 This file mentions no gauge theory and belongs in QICLean.
 -/
@@ -175,5 +180,137 @@ theorem HasHeatBathGap.groundSpace_univ (hW : ∀ ω, 0 < W ω) {c : ℝ} (hc : 
     exact mul_comm _ _
   · rintro ⟨r, rfl⟩
     rw [map_smul, heatBath_sqrtWeight hW]
+
+
+/-! ### Identification with product-space heat baths -/
+
+namespace Weight
+
+open MeasureTheory
+
+variable [TopologicalSpace S] [DiscreteTopology S] [MeasurableSpace S] [BorelSpace S]
+  (μ : E → Measure S) [∀ e, IsProbabilityMeasure (μ e)] (U : Weight E S)
+  {c : ℝ} (hc : 0 < c) (hu : ∀ x, (Measure.pi μ).real {x} = c)
+
+include hu in
+omit [DecidableEq S] [One S] in
+private theorem mean_eq_sum (f : C(E → S, ℝ)) : mean μ f = c * ∑ x, f x := by
+  change ∫ x, f x ∂Measure.pi μ = _
+  rw [integral_fintype (f.continuous.integrable_of_hasCompactSupport
+    (HasCompactSupport.of_compactSpace _)), mul_sum]
+  simp only [hu, smul_eq_mul]
+
+include hc hu in
+private theorem fiber_proj (A : Finset E) (f : C(E → S, ℝ)) (x : E → S) :
+    ∑ y with keep A y = keep A x, U.val y * f y =
+      fiberWeight U.val (keep A) (keep A x) * U.proj μ A f x := by
+  let g : C(E → S, ℝ) :=
+    ⟨fun y ↦ if keep A y = keep A x then 1 else 0, continuous_of_discreteTopology⟩
+  have hg : Off A g := by
+    intro y z h
+    simp only [g, ContinuousMap.coe_mk, keep_eq_keep_iff.mpr h]
+  have h := U.orthogonal μ f hg
+  rw [mean_eq_sum μ hu] at h
+  replace h := (mul_eq_zero.mp h).resolve_left hc.ne'
+  rw [fiberWeight, sum_mul, ← sub_eq_zero, ← sum_sub_distrib, sum_filter]
+  conv_rhs => rw [← h]
+  refine sum_congr rfl fun y _ ↦ ?_
+  by_cases he : keep A y = keep A x
+  · have hxy := U.proj_off μ A f (keep_eq_keep_iff.mp he)
+    simp [g, he, hxy, mul_sub]
+  · simp [g, he]
+
+/-- Ground-state transform of a complex observable given by two real components. -/
+noncomputable def liftPair (f g : C(E → S, ℝ)) : EuclideanSpace ℂ (E → S) :=
+  WithLp.toLp 2 fun x ↦ (√(U.val x) : ℂ) * (f x + (g x : ℂ) * Complex.I)
+
+omit [DecidableEq E] [DecidableEq S] [One S] [MeasurableSpace S] [BorelSpace S]
+    [Fintype E] [Fintype S] in
+private theorem exists_liftPair [Finite E] (v : EuclideanSpace ℂ (E → S)) :
+    ∃ f g, U.liftPair f g = v := by
+  let u (x : E → S) := v x / (√(U.val x) : ℂ)
+  refine ⟨⟨fun x ↦ (u x).re, continuous_of_discreteTopology⟩,
+    ⟨fun x ↦ (u x).im, continuous_of_discreteTopology⟩, ?_⟩
+  ext x
+  simp only [liftPair, WithLp.ofLp_toLp, ContinuousMap.coe_mk, Complex.re_add_im, u]
+  exact mul_div_cancel₀ _ (Complex.ofReal_ne_zero.mpr (Real.sqrt_pos.mpr (U.pos x)).ne')
+
+include hc hu in
+theorem heatBath_liftPair (A : Finset E) (f g : C(E → S, ℝ)) :
+    heatBath U.val A (U.liftPair f g) = U.liftPair (U.proj μ A f) (U.proj μ A g) := by
+  ext x
+  rw [heatBath_apply]
+  have h (y : E → S) : (√(U.val y) : ℂ) * U.liftPair f g y =
+      ↑(U.val y * f y) + ↑(U.val y * g y) * Complex.I := by
+    simp only [liftPair, WithLp.ofLp_toLp, ← mul_assoc, ← Complex.ofReal_mul,
+      Real.mul_self_sqrt (U.pos y).le]
+    push_cast
+    ring
+  simp only [h, sum_add_distrib, ← sum_mul, ← Complex.ofReal_sum, U.fiber_proj μ hc hu]
+  simp only [Complex.ofReal_mul]
+  rw [mul_assoc, ← mul_add, inv_mul_cancel_left₀
+    (Complex.ofReal_ne_zero.mpr (fiberWeight_pos U.pos _ x).ne')]
+  rfl
+
+include hu in
+omit [DecidableEq S] [One S] in
+private theorem sq_liftPair (f g : C(E → S, ℝ)) :
+    c * ‖U.liftPair f g‖ ^ 2 = U.sq μ f + U.sq μ g := by
+  rw [EuclideanSpace.norm_sq_eq, sq, sq, mean_eq_sum μ hu, mean_eq_sum μ hu,
+    ← mul_add, ← sum_add_distrib]
+  refine congrArg _ (sum_congr rfl fun x _ ↦ ?_)
+  simp only [liftPair, WithLp.ofLp_toLp, norm_mul, mul_pow, Complex.norm_real, Real.norm_eq_abs,
+    sq_abs, Real.sq_sqrt (U.pos x).le, Complex.sq_norm, Complex.normSq_apply, Complex.add_re,
+    Complex.add_im, Complex.ofReal_re, Complex.ofReal_im, Complex.mul_re, Complex.mul_im,
+    Complex.I_re, Complex.I_im, mul_apply, pow_apply]
+  ring
+
+include hc hu in
+/-- The two unnormalized real forms add to the matrix variance times the common mass of
+a configuration. This common scalar cancels in the gap. -/
+theorem variance_liftPair (A : Finset E) (f g : C(E → S, ℝ)) :
+    c * variance U.val A (U.liftPair f g) = U.energy μ A f + U.energy μ A g := by
+  rw [variance, U.heatBath_liftPair μ hc hu, energy, energy, ← U.sq_liftPair μ hu]
+  congr 3
+  ext x
+  simp only [liftPair, WithLp.ofLp_toLp, PiLp.sub_apply, sub_apply, Complex.ofReal_sub]
+  ring
+
+include hc hu in
+/-- **Finite and compact formulations agree.** For the uniform reference law, the real
+Poincaré inequality of constant `K` is exactly the matrix inequality of gap `1/K`. -/
+theorem poincare_iff_hasHeatBathGap {A : Finset E} {K : ℝ} (hK : 0 < K) :
+    U.Poincare μ A K ↔ HasHeatBathGap U.val A K⁻¹ := by
+  constructor
+  · intro h v
+    obtain ⟨f, g, rfl⟩ := U.exists_liftPair v
+    rw [inv_mul_le_iff₀ hK]
+    apply le_of_mul_le_mul_left _ hc
+    rw [U.variance_liftPair μ hc hu, mul_left_comm c, mul_sum]
+    simp_rw [U.variance_liftPair μ hc hu, sum_add_distrib, mul_add]
+    exact add_le_add (h f) (h g)
+  · intro h f
+    have he (B : Finset E) : U.energy μ B 0 = 0 := by simp [energy]
+    have h' := h (U.liftPair f 0)
+    rw [inv_mul_le_iff₀ hK] at h'
+    replace h' := mul_le_mul_of_nonneg_left h' hc.le
+    rw [U.variance_liftPair μ hc hu, mul_left_comm c, mul_sum] at h'
+    simpa only [U.variance_liftPair μ hc hu, he, add_zero] using h'
+
+/-- Haar probability on a finite group supplies the uniform reference law. -/
+theorem Poincare.hasHeatBathGap {G : Type*} [Group G] [Fintype G] [DecidableEq G]
+    [TopologicalSpace G] [DiscreteTopology G] [MeasurableSpace G] [BorelSpace G]
+    {ν : Measure G} [ν.IsHaarMeasure] [IsProbabilityMeasure ν]
+    {U : Weight E G} {A : Finset E} {K : ℝ}
+    (h : U.Poincare (fun _ ↦ ν) A K) (hK : 0 < K) : HasHeatBathGap U.val A K⁻¹ := by
+  let m := Measure.pi (fun _ : E ↦ ν)
+  have hp : 0 < m.real {1} := ENNReal.toReal_pos
+    ((isOpen_discrete {1}).measure_pos m (Set.singleton_nonempty 1)).ne' (measure_ne_top m _)
+  have hmu (x : E → G) : m.real {x} = m.real {1} := by
+    have hpre : (fun y ↦ x * y) ⁻¹' ({x} : Set (E → G)) = {1} := by ext; simp
+    rw [measureReal_def, measureReal_def, ← measure_preimage_mul m x {x}, hpre]
+  exact (U.poincare_iff_hasHeatBathGap _ hp hmu hK).mp h
+
+end Weight
 
 end LGT.HeatBath

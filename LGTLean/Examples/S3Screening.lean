@@ -5,12 +5,14 @@ Authors: LGTLean contributors
 -/
 import LGTLean.Examples.D3
 import LGTLean.Gauge.StaticCharge
-import LGTLean.Models.SU2Lattice.FluxTubeMinimal
+import LGTLean.Gauge.Lattices.SquareRectangle
+import LGTLean.Gauge.TensorFunctional
+import LGTLean.Models.RepBasisLattice.FluxTubeMinimal
 
 /-!
 # Example: screening of a charge of `S₃` by a loop of flux
 
-`LGT.RepBasis.exists_eigenvalue_eq_and_le` (`LGTLean/Models/SU2Lattice/FluxTubeMinimal.lean`)
+`LGT.RepBasis.exists_eigenvalue_eq_and_le` (`LGTLean/Models/RepBasisLattice/FluxTubeMinimal.lean`)
 proves that the flux tube minimizes the electric energy between two static charges, the
 assertion "the minimal energy is obtained for the direct line" of arXiv:1503.02312v2, line 1136:
 every eigenvalue of `H_E = Σ_e f(J_e)` in the sector of the two charges is at least

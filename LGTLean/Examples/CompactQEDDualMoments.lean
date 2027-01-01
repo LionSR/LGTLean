@@ -36,16 +36,17 @@ variable {L : ℕ} [NeZero L] {γ : ZMod L × ZMod L → ℝ}
 
 /-- The dual average `⟨|M_k - ε_k|²⟩'`. -/
 def dualSq (γ ε : ZMod L × ZMod L → ℝ) (k : ZMod L × ZMod L) : ℝ :=
-  dualMean γ ε fun M ↦ ‖mode (fun p ↦ (M p : ℂ) - ε p) k‖ ^ 2
+  dualMean γ ε fun M ↦ ‖SquareTorus.fourier (fun p ↦ (M p : ℂ) - ε p) k‖ ^ 2
 
 /-- The dual average `⟨|M_k - ε_k|² |M_k' - ε_k'|²⟩'`. -/
 def dualSqMul (γ ε : ZMod L × ZMod L → ℝ) (k k' : ZMod L × ZMod L) : ℝ :=
-  dualMean γ ε fun M ↦ ‖mode (fun p ↦ (M p : ℂ) - ε p) k‖ ^ 2 *
-    ‖mode (fun p ↦ (M p : ℂ) - ε p) k'‖ ^ 2
+  dualMean γ ε fun M ↦ ‖SquareTorus.fourier (fun p ↦ (M p : ℂ) - ε p) k‖ ^ 2 *
+    ‖SquareTorus.fourier (fun p ↦ (M p : ℂ) - ε p) k'‖ ^ 2
 
 theorem norm_mode_sub_neg (M : ZMod L × ZMod L → ℤ) (ε : ZMod L × ZMod L → ℝ)
     (k : ZMod L × ZMod L) :
-    ‖mode (fun p ↦ (M p : ℂ) - ε p) (-k)‖ = ‖mode (fun p ↦ (M p : ℂ) - ε p) k‖ := by
+    ‖SquareTorus.fourier (fun p ↦ (M p : ℂ) - ε p) (-k)‖ = ‖SquareTorus.fourier (fun p ↦ (M p : ℂ) -
+        ε p) k‖ := by
   have h := conj_mode (fun p ↦ (M p : ℝ) - ε p) k
   simp only [ofReal_sub, ofReal_intCast] at h
   rw [← h, norm_conj]
@@ -59,8 +60,8 @@ theorem norm_mode_sub_neg (M : ZMod L × ZMod L → ℤ) (ε : ZMod L × ZMod L 
 where `δ_{kk'}` is one for `k' = ± k`. Source: arXiv:2006.10038v2, lines 865–871. -/
 theorem electricMean_norm_mode_sq_mul (hγ : ∀ k, γ (-k) = γ k) (h0 : ∀ k ≠ 0, 0 < γ k)
     (ε : ZMod L × ZMod L → ℝ) {k k' : ZMod L × ZMod L} (hk : k ≠ 0) (hk' : k' ≠ 0) :
-    electricMean γ ε (fun N ↦ ((‖mode (fun p ↦ (N p : ℂ)) k‖ ^ 2 : ℝ) : ℂ) *
-        ((‖mode (fun p ↦ (N p : ℂ)) k'‖ ^ 2 : ℝ) : ℂ)) =
+    electricMean γ ε (fun N ↦ ((‖SquareTorus.fourier (fun p ↦ (N p : ℂ)) k‖ ^ 2 : ℝ) : ℂ) *
+        ((‖SquareTorus.fourier (fun p ↦ (N p : ℂ)) k'‖ ^ 2 : ℝ) : ℂ)) =
       ((1 / (4 * π ^ 2) * (γ k)⁻¹ * (γ k')⁻¹ +
         1 / γ k ^ 2 * (1 / γ k' ^ 2) * dualSqMul γ ε k k' -
         1 / (2 * π) * (1 / γ k' ^ 2) * (γ k)⁻¹ * dualSq γ ε k' -
@@ -86,7 +87,8 @@ theorem electricMean_norm_mode_sq_mul (hγ : ∀ k, γ (-k) = γ k) (h0 : ∀ k 
   have hγ' : ∀ l, γs 0 (-l) = γs 0 l := hev 0
   have h1 := hasDerivAt_electricMean hγ' h0' hd ε (hasPolyGrowth_norm_mode_sq hk)
   have h2 := hasDerivAt_dualMean hγ' h0' hd ε
-    (f := fun M ↦ ‖mode (fun p ↦ (M p : ℂ) - ε p) k‖ ^ 2) (dualModeWeight_isPolyBounded ε ⟨k, hk⟩)
+    (f := fun M ↦ ‖SquareTorus.fourier (fun p ↦ (M p : ℂ) - ε p) k‖ ^ 2)
+        (dualModeWeight_isPolyBounded ε ⟨k, hk⟩)
   have hk0 := (h0' k hk).ne'
   have h3 := (((hd k hk).const_mul (2 * π)).fun_inv (by positivity)).fun_sub
     ((((hd k hk).fun_pow 2).fun_inv (pow_ne_zero 2 hk0)).fun_mul h2)
@@ -99,10 +101,10 @@ theorem electricMean_norm_mode_sq_mul (hγ : ∀ k, γ (-k) = γ k) (h0 : ∀ k 
       ∑ l ∈ univ.erase 0, bump k' l * F l = mult k' * F k' := fun F hF ↦ sum_bump hk' hF
   rw [hs _ (by simp only [norm_mode_neg])] at h4
   have h5 : ∑ l ∈ univ.erase 0, bump k' l / γ l ^ 2 *
-      (dualMean γ ε (fun M ↦ ‖mode (fun p ↦ (M p : ℂ) - ε p) k‖ ^ 2 *
-          ‖mode (fun p ↦ (M p : ℂ) - ε p) l‖ ^ 2) -
-        dualMean γ ε (fun M ↦ ‖mode (fun p ↦ (M p : ℂ) - ε p) k‖ ^ 2) *
-          dualMean γ ε fun M ↦ ‖mode (fun p ↦ (M p : ℂ) - ε p) l‖ ^ 2) =
+      (dualMean γ ε (fun M ↦ ‖SquareTorus.fourier (fun p ↦ (M p : ℂ) - ε p) k‖ ^ 2 *
+          ‖SquareTorus.fourier (fun p ↦ (M p : ℂ) - ε p) l‖ ^ 2) -
+        dualMean γ ε (fun M ↦ ‖SquareTorus.fourier (fun p ↦ (M p : ℂ) - ε p) k‖ ^ 2) *
+          dualMean γ ε fun M ↦ ‖SquareTorus.fourier (fun p ↦ (M p : ℂ) - ε p) l‖ ^ 2) =
       mult k' * (1 / γ k' ^ 2 * (dualSqMul γ ε k k' - dualSq γ ε k * dualSq γ ε k')) := by
     have h6 := hs (fun l ↦ ((1 / γ l ^ 2 *
       (dualSqMul γ ε k l - dualSq γ ε k * dualSq γ ε l) : ℝ) : ℂ))
@@ -131,11 +133,13 @@ theorem electricMean_norm_mode_sq_mul (hγ : ∀ k, γ (-k) = γ k) (h0 : ∀ k 
       rw [this]
     · simp
   rw [hb]
-  have e1 : (dualMean γ ε fun M ↦ ‖mode (fun p ↦ (M p : ℂ) - ε p) k‖ ^ 2) = dualSq γ ε k := rfl
-  have e2 : (dualMean γ ε fun M ↦ ‖mode (fun p ↦ (M p : ℂ) - ε p) k'‖ ^ 2) = dualSq γ ε k' := rfl
+  have e1 : (dualMean γ ε fun M ↦ ‖SquareTorus.fourier (fun p ↦ (M p : ℂ) - ε p) k‖ ^ 2) = dualSq γ
+      ε k := rfl
+  have e2 : (dualMean γ ε fun M ↦ ‖SquareTorus.fourier (fun p ↦ (M p : ℂ) - ε p) k'‖ ^ 2) = dualSq γ
+      ε k' := rfl
   rw [e1, e2] at h4
-  generalize electricMean γ ε (fun N ↦ ((‖mode (fun p ↦ (N p : ℂ)) k‖ ^ 2 : ℝ) : ℂ) *
-    ((‖mode (fun p ↦ (N p : ℂ)) k'‖ ^ 2 : ℝ) : ℂ)) = X at h4 ⊢
+  generalize electricMean γ ε (fun N ↦ ((‖SquareTorus.fourier (fun p ↦ (N p : ℂ)) k‖ ^ 2 : ℝ) : ℂ) *
+    ((‖SquareTorus.fourier (fun p ↦ (N p : ℂ)) k'‖ ^ 2 : ℝ) : ℂ)) = X at h4 ⊢
   have h9 : X = ((1 / (2 * π * γ k) - 1 / γ k ^ 2 * dualSq γ ε k : ℝ) : ℂ) *
       ((1 / (2 * π * γ k') - 1 / γ k' ^ 2 * dualSq γ ε k' : ℝ) : ℂ) - 1 / (π * mult k') *
         (-π * (mult k' * (X - ((1 / (2 * π * γ k) - 1 / γ k ^ 2 * dualSq γ ε k : ℝ) : ℂ) *
@@ -155,23 +159,25 @@ def probe (γ : ZMod L × ZMod L → ℝ) (p k q : ZMod L × ZMod L) : ℂ :=
 
 theorem sum_mul_probe (γ : ZMod L × ZMod L → ℝ) (p k : ZMod L × ZMod L)
     (x : ZMod L × ZMod L → ℂ) : ∑ q, x q * probe γ p k q =
-      (γ k : ℂ)⁻¹ * ((mode x k * conj (wave k p) + mode x (-k) * wave k p) / 2) := by
-  simp only [probe, mode, mul_sum, sum_mul, ← sum_add_distrib, sum_div]
+      (γ k : ℂ)⁻¹ * ((SquareTorus.fourier x k * conj (wave k p) + SquareTorus.fourier x (-k) * wave
+          k p) / 2) := by
+  simp only [probe, SquareTorus.fourier, mul_sum, sum_mul, ← sum_add_distrib, sum_div]
   refine sum_congr rfl fun q _ ↦ ?_
   rw [mul_inv, mul_inv]
   ring
 
 theorem mode_probe (γ : ZMod L × ZMod L → ℝ) (p k l : ZMod L × ZMod L) :
-    mode (probe γ p k) l = (2 * γ k : ℂ)⁻¹ *
+    SquareTorus.fourier (probe γ p k) l = (2 * γ k : ℂ)⁻¹ *
       ((if l = -k then conj (wave k p) else 0) + if l = k then wave k p else 0) := by
   have hL : (L : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (NeZero.ne L)
   have h1 := sum_wave_mul_conj l (-k)
   have h2 := sum_wave_mul_conj l k
   simp only [wave_neg_left, conj_conj] at h1
-  have h3 : mode (probe γ p k) l = (L : ℂ)⁻¹ * (2 * L * γ k : ℂ)⁻¹ *
+  have h3 : SquareTorus.fourier (probe γ p k) l = (L : ℂ)⁻¹ * (2 * L * γ k : ℂ)⁻¹ *
       ((∑ q, wave l q * wave k q) * conj (wave k p) +
         (∑ q, wave l q * conj (wave k q)) * wave k p) := by
-    rw [mode, sum_mul, sum_mul, ← sum_add_distrib, mul_assoc, mul_sum _ _ (2 * L * γ k : ℂ)⁻¹]
+    rw [SquareTorus.fourier, sum_mul, sum_mul, ← sum_add_distrib, mul_assoc, mul_sum _ _
+        (2 * L * γ k : ℂ)⁻¹]
     refine congrArg _ (sum_congr rfl fun q _ ↦ ?_)
     rw [probe, wave_neg_left]
     ring
@@ -182,23 +188,24 @@ theorem sum_probe (γ : ZMod L × ZMod L → ℝ) (p : ZMod L × ZMod L) {k : ZM
     (hk : k ≠ 0) : ∑ q, probe γ p k q = 0 := by
   have h := mode_probe γ p k 0
   rw [ite_eq_right (Ne.symm (neg_ne_zero.mpr hk)), ite_eq_right (Ne.symm hk), add_zero, mul_zero,
-    mode] at h
+    SquareTorus.fourier] at h
   simpa [NeZero.ne L] using h
 
 /-- The quadratic pairing of an integer vector with the probe. -/
 theorem sum_mode_mul_mode_probe (hγ : ∀ k, γ (-k) = γ k) (p : ZMod L × ZMod L)
     {k : ZMod L × ZMod L} (hk : k ≠ 0) (hγk : γ k ≠ 0) (N : ZMod L × ZMod L → ℤ) :
     ∑ l ∈ univ.erase 0, γ l *
-      ((mode (fun p ↦ (N p : ℂ)) l * mode (probe γ p k) (-l) +
-        mode (fun p ↦ (N p : ℂ)) (-l) * mode (probe γ p k) l) / 2) =
-      ((mode (fun p ↦ (N p : ℂ)) k * conj (wave k p)).re : ℝ) := by
+      ((SquareTorus.fourier (fun p ↦ (N p : ℂ)) l * SquareTorus.fourier (probe γ p k) (-l) +
+        SquareTorus.fourier (fun p ↦ (N p : ℂ)) (-l) * SquareTorus.fourier (probe γ p k) l) / 2) =
+      ((SquareTorus.fourier (fun p ↦ (N p : ℂ)) k * conj (wave k p)).re : ℝ) := by
   have hc := conj_mode (fun p ↦ (N p : ℝ)) k
   simp only [ofReal_intCast] at hc
   have hk' : -k ∈ univ.erase (0 : ZMod L × ZMod L) := mem_erase.mpr ⟨neg_ne_zero.mpr hk, mem_univ _⟩
   have hk0 : k ∈ univ.erase (0 : ZMod L × ZMod L) := mem_erase.mpr ⟨hk, mem_univ _⟩
   have hg : (γ k : ℂ) ≠ 0 := ofReal_ne_zero.mpr hγk
-  set n := mode fun p ↦ (N p : ℂ)
-  have h1 : ∀ l, (γ l : ℂ) * ((n l * mode (probe γ p k) (-l) + n (-l) * mode (probe γ p k) l) / 2) =
+  set n := SquareTorus.fourier fun p ↦ (N p : ℂ)
+  have h1 : ∀ l, (γ l : ℂ) * ((n l * SquareTorus.fourier (probe γ p k) (-l) + n (-l) *
+      SquareTorus.fourier (probe γ p k) l) / 2) =
       (if l = k then (n k * conj (wave k p) + n (-k) * wave k p) / 4 else 0) +
         if l = -k then (n k * conj (wave k p) + n (-k) * wave k p) / 4 else 0 := fun l ↦ by
     rw [mode_probe, mode_probe]
@@ -235,7 +242,7 @@ theorem electricMean_signSinh {r : ZMod L × ZMod L → ℝ} (hγ : ∀ k, γ (-
     (h0 : ∀ k ≠ 0, 0 < γ k) (hr : ∀ k, r (-k) = r k) (ε : ZMod L × ZMod L → ℝ)
     (p : ZMod L × ZMod L) {k : ZMod L × ZMod L} (hk : k ≠ 0) :
     electricMean γ ε (fun N ↦ signSinh {p} (loopCoeff r {p}) N *
-        ((mode (fun p ↦ (N p : ℂ)) k * conj (wave k p)).re : ℝ)) =
+        ((SquareTorus.fourier (fun p ↦ (N p : ℂ)) k * conj (wave k p)).re : ℝ)) =
       ((-(γ k)⁻¹ * shiftedMean γ ε (halfMode {p}) (loopCoeff r {p}) fun A ↦
         Real.sin (angle γ (loopCoeff r {p}) A) * (A k * conj (wave k p)).re : ℝ) : ℂ) +
       1 / (2 * L) * (r k / γ k) * electricMean γ ε (signCosh {p} (loopCoeff r {p})) := by
@@ -248,26 +255,27 @@ theorem electricMean_signSinh {r : ZMod L × ZMod L → ℝ} (hγ : ∀ k, γ (-
   obtain ⟨b1, b2⟩ := (h (complexShift r ε {p} (-1))).2.2 (probe γ p k) (sum_probe γ p hk)
   simp only [sum_mode_mul_mode_probe hγ p hk hgk] at a1 b1
   have e1 : ∀ N : ZMod L × ZMod L → ℤ, weight γ ε N * (signSinh {p} (loopCoeff r {p}) N *
-      ((mode (fun p ↦ (N p : ℂ)) k * conj (wave k p)).re : ℝ)) =
+      ((SquareTorus.fourier (fun p ↦ (N p : ℂ)) k * conj (wave k p)).re : ℝ)) =
       (high (frame L) (coeff γ) (complexShift r ε {p} (-1)) N *
-        ((mode (fun p ↦ (N p : ℂ)) k * conj (wave k p)).re : ℝ) -
+        ((SquareTorus.fourier (fun p ↦ (N p : ℂ)) k * conj (wave k p)).re : ℝ) -
       high (frame L) (coeff γ) (complexShift r ε {p} 1) N *
-        ((mode (fun p ↦ (N p : ℂ)) k * conj (wave k p)).re : ℝ)) / 2 := fun N ↦ by
+        ((SquareTorus.fourier (fun p ↦ (N p : ℂ)) k * conj (wave k p)).re : ℝ)) / 2 := fun N ↦ by
     rw [high_complexShift hγ, high_complexShift hγ, signSinh, ofReal_sinh, Complex.sinh]
     ring_nf
   have e2 : ∀ (σ : ℂ) (M : ZMod L × ZMod L → ℤ),
       ∑ q, ((M q : ℂ) - complexShift r ε {p} σ q) * probe γ p k q = (γ k : ℂ)⁻¹ *
-        ((((mode (fun p ↦ (M p : ℂ) - ε p) k - halfMode {p} k) * conj (wave k p)).re : ℝ) -
+        ((((SquareTorus.fourier (fun p ↦ (M p : ℂ) - ε p) k - halfMode {p} k) * conj (wave k p)).re
+            : ℝ) -
           σ * I * (r k / (2 * L))) := fun σ M ↦ by
-    set A := mode (fun p ↦ (M p : ℂ) - ε p) k - halfMode {p} k with hA
-    have h2 : ∀ l, mode (fun q ↦ (M q : ℂ) - complexShift r ε {p} σ q) l =
-        mode (fun q ↦ (((M q : ℝ) - ε q - half {p} q : ℝ) : ℂ)) l -
-          σ * (I / 2) * mode (fun q ↦ (shift r {p} q : ℂ)) l := fun l ↦ by
-      simp only [mode, complexShift, mul_sum, ← sum_sub_distrib]
+    set A := SquareTorus.fourier (fun p ↦ (M p : ℂ) - ε p) k - halfMode {p} k with hA
+    have h2 : ∀ l, SquareTorus.fourier (fun q ↦ (M q : ℂ) - complexShift r ε {p} σ q) l =
+        SquareTorus.fourier (fun q ↦ (((M q : ℝ) - ε q - half {p} q : ℝ) : ℂ)) l -
+          σ * (I / 2) * SquareTorus.fourier (fun q ↦ (shift r {p} q : ℂ)) l := fun l ↦ by
+      simp only [SquareTorus.fourier, complexShift, mul_sum, ← sum_sub_distrib]
       refine sum_congr rfl fun q _ ↦ ?_
       push_cast
       ring
-    have h3 : mode (fun q ↦ (((M q : ℝ) - ε q - half {p} q : ℝ) : ℂ)) k = A := by
+    have h3 : SquareTorus.fourier (fun q ↦ (((M q : ℝ) - ε q - half {p} q : ℝ) : ℂ)) k = A := by
       rw [hA, ← mode_half, ← mode_sub]
       push_cast
       rfl
@@ -282,7 +290,7 @@ theorem electricMean_signSinh {r : ZMod L × ZMod L → ℝ} (hγ : ∀ k, γ (-
     linear_combination (-(γ k : ℂ)⁻¹ * σ * I / 2 * (L : ℂ)⁻¹ * r k) * h5
   simp only [e2] at a1 a2 b1 b2
   let A : (ZMod L × ZMod L → ℤ) → ZMod L × ZMod L → ℂ := fun M k ↦
-    mode (fun p ↦ (M p : ℂ) - ε p) k - halfMode {p} k
+    SquareTorus.fourier (fun p ↦ (M p : ℂ) - ε p) k - halfMode {p} k
   let E : (ZMod L × ZMod L → ℤ) → ℝ := fun M ↦ Real.exp (shiftedForm γ (loopCoeff r {p}) (A M))
   let θ : (ZMod L × ZMod L → ℤ) → ℝ := fun M ↦ angle γ (loopCoeff r {p}) (A M)
   let Fs : Based (0 : ZMod L × ZMod L) → ℂ := fun M ↦

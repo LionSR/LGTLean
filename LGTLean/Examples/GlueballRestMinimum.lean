@@ -1,0 +1,253 @@
+/-
+Copyright (c) 2026 LGTLean contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: LGTLean contributors
+-/
+import LGTLean.Examples.GlueballMass
+import LGTLean.Gauge.Lattices.HypercubicNeighbourSpectrum
+import LGTLean.Reduction.BlochTransitive
+
+/-!
+# The least energy of a glueball of `SU(2)` is that at rest
+
+In every dimension `D ≥ 2`, for one coupling `β` of all plaquettes and if `θ³ / a²` is small
+compared with `(Re β)² / a`, the state with the least energy of one glueball has exactly the
+momentum zero. On the torus the matrix `ε(k)` of the band satisfies
+
+`Re ⟨v, ε(k) v⟩ ≥ (e + c ∑_μ (1 - cos k_μ)) |v|²`, `c = c₀ (2 Re β)² / a`,
+
+where `e` is the eigenvalue of `ε(0)` for the vector with equal components
+(`LGT.YangMills.IsLinkBasis.IsGlueballBand.exists_form_bounds`). In infinite volume `m` is
+an eigenvalue of `M(0)`, and all eigenvalues of `M(k)` are at least
+`m + c ∑_μ (1 - cos k_μ)` (`LGT.YangMills.exists_mass_gap_at_rest`).
+
+*Proof.* The permutations of the axes act transitively on the pairs of directions, and the hopping
+matrix `t` is invariant under them, under the translations and under the transposition, and real. So
+all its rows have the same sum `e`, and `Re ⟨v, ε(k) v⟩ - e |v|²` is
+`- ½ ∑ t_{(z, q), (0, q')} |v_q - χ(-z) v_{q'}|²` (`LGT.re_form_eq_sub`). For plaquettes with a
+common link `- t` is `(2 Re β)² / (21 a)`, which gives a positive form
+(`LGT.sum_le_neighbourForm_character`), and the third-order errors decay exponentially
+(`LGT.sum_exp_mul_norm_sub_sq_le`).
+-/
+
+open Filter Matrix ManyBody MeasureTheory Topology LGT.CompactGroup LGT.FluxTail LGT.PatternGap
+  LGT.ProductVacuum LGT.RepFunctions
+open scoped InnerProductSpace lp TensorProduct
+
+noncomputable section
+
+namespace LGT
+
+namespace YangMills
+
+open MatterSites
+
+/-- The comparison costs D/4 for torus characters. We round up to one
+in low dimensions to use the same estimate on the error. -/
+def neighbourConstant (D : ℕ) : ℝ := max 1 (D / 4)
+
+theorem one_le_neighbourConstant (D : ℕ) : 1 ≤ neighbourConstant D :=
+  le_max_left _ _
+
+/-- In dimensions up to and including four the comparison introduces
+no additional factor in the sufficient smallness condition. -/
+theorem neighbourConstant_eq_one_iff (D : ℕ) : neighbourConstant D = 1 ↔ D ≤ 4 := by
+  rw [neighbourConstant, max_eq_left_iff, div_le_iff₀ (by norm_num : (0 : ℝ) < 4), one_mul]
+  norm_cast
+
+/-- The constant of the contribution of the third order. -/
+def tailConstant (D : ℕ) : ℝ :=
+  2 * distanceSum D (1 / 4) + 32 / (1 / 4) ^ 2 * D * Fintype.card (Plane D) *
+    distanceSum D (1 / 4 / 2)
+
+theorem tailConstant_nonneg (D : ℕ) : 0 ≤ tailConstant D := by
+  have h : ∀ c : ℝ, 0 ≤ distanceSum D c := fun c ↦ tsum_nonneg fun r ↦ by positivity
+  have h1 := h (1 / 4)
+  have h2 := h (1 / 4 / 2)
+  rw [tailConstant]
+  positivity
+
+section Band
+
+variable [MeasurableSpace (specialUnitaryGroup (Fin 2) ℂ)]
+  [BorelSpace (specialUnitaryGroup (Fin 2) ℂ)] {μ : Measure (specialUnitaryGroup (Fin 2) ℂ)}
+  [IsProbabilityMeasure μ] {ι' : Type*} [Fintype ι']
+  {T : ι' → lieAlgebra (specialUnitaryHom (Fin 2))} {κ : Type*}
+  {b : Module.Basis κ ℂ (Space (specialUnitaryHom (Fin 2)))} {ev : κ → ℝ} {o : κ} {c : ℝ}
+  {hb : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem T b ev o c}
+  {D : ℕ} {β : ℂ} {a θ K g : ℝ} {L : ℕ} [NeZero L] {m : ℕ}
+  {Ψ : Fin (m + 1) → ConfigL2 ((Fin D → ZMod L) × Fin D) κ} {E : Fin (m + 1) → ℝ}
+  {Φ : PlaquetteIndex L D → ConfigL2 ((Fin D → ZMod L) × Fin D) κ}
+  {t : Matrix (PlaquetteIndex L D) (PlaquetteIndex L D) ℂ} {lam : (Fin D → ZMod L) → ℂ}
+
+/-- **The rows and columns of the hopping matrix have the same sum.** -/
+theorem IsLinkBasis.IsGlueballBand.exists_sum_eq
+    (h : hb.IsGlueballBand (fun _ ↦ β) a θ K g Ψ E Φ t lam) :
+    ∃ e : ℝ, (∀ q, ∑ z, ∑ q', (t (z, q) (0, q')).re = e) ∧
+      ∀ q', ∑ z, ∑ q, (t (z, q) (0, q')).re = e := by
+  refine exists_bloch_sum_eq h.isHermitian h.shift_matrix fun q q' ↦ ?_
+  obtain ⟨σ, hσ⟩ := exists_axisPair_eq q q'
+  exact ⟨axisPlaquettes L σ, Prod.ext rfl hσ, h.axis_matrix (fun _ _ ↦ rfl) σ⟩
+
+/-- **The quadratic form of the band** as a sum of squares. -/
+theorem IsLinkBasis.IsGlueballBand.exists_form_eq
+    (h : hb.IsGlueballBand (fun _ ↦ β) a θ K g Ψ E Φ t lam) :
+    ∃ e : ℝ, (blochMatrix t fun _ ↦ 0) *ᵥ (fun _ ↦ 1) = (e : ℂ) • (fun _ ↦ 1) ∧
+      ∀ (χ : AddChar (Fin D → ZMod L) ℂ) (k : Fin D → ℝ),
+        (∀ μ, χ (Pi.single μ 1) = Complex.exp (Complex.I * k μ)) → ∀ v : Plane D → ℂ,
+          (∑ q, starRingEnd ℂ (v q) * (blochMatrix t (fun μ ↦ k μ) *ᵥ v) q).re =
+            e * ∑ q, ‖v q‖ ^ 2 - 1 / 2 * ∑ z, ∑ q, ∑ q',
+              (t (z, q) (0, q')).re * ‖v q - χ (-z) * v q'‖ ^ 2 := by
+  exact exists_bloch_form_eq h.im_eq_zero h.exists_sum_eq
+
+/-- The hopping between different plaquettes is that of the neighbouring plaquettes, up to the third
+order. -/
+theorem IsLinkBasis.IsGlueballBand.abs_sum_hopping_add_le
+    (h : hb.IsGlueballBand (fun _ ↦ β) a θ K g Ψ E Φ t lam) (χ : AddChar (Fin D → ZMod L) ℂ)
+    (v : Plane D → ℂ) :
+    |∑ z, ∑ q, ∑ q', (t (z, q) (0, q')).re * ‖v q - χ (-z) * v q'‖ ^ 2 +
+        (2 * β.re) ^ 2 / (21 * a) * neighbourForm (fun z ↦ χ (-z)) v| ≤
+      K * (θ ^ 3 / a ^ 2) * ∑ z, ∑ q, ∑ q',
+        Real.exp (-(1 / 4 * (hypercubicNeighbours L D).dist 0 z)) *
+          ‖v q - χ (-z) * v q'‖ ^ 2 := by
+  classical
+  set w : ℝ := (2 * β.re) ^ 2 / (21 * a) with hw
+  rw [neighbourForm]
+  simp_rw [Finset.mul_sum, ← Finset.sum_add_distrib]
+  refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun z _ ↦ ?_)
+  refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun q _ ↦ ?_)
+  refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun q' _ ↦ ?_)
+  by_cases hz : ((z, q) : PlaquetteIndex L D) = (0, q')
+  · have h2 : z = 0 := congrArg Prod.fst hz
+    have h3 : q = q' := congrArg Prod.snd hz
+    have h4 : ¬IsNeighbour z q q' := fun h ↦ h.1 hz
+    rw [ite_eq_right h4, h2, h3]
+    simp
+  have h2 := h.hopping (z, q) (0, q') hz
+  dsimp only at h2
+  rw [SimpleGraph.dist_comm, ← one_div_mul_eq_div (4 : ℝ)] at h2
+  have h3 : |(t (z, q) (0, q')).re + if IsNeighbour z q q' then w else 0| ≤
+      K * (θ ^ 3 / a ^ 2) * Real.exp (-(1 / 4 * (hypercubicNeighbours L D).dist 0 z)) := by
+    have h4 := (Complex.abs_re_le_norm _).trans h2
+    rw [Complex.sub_re] at h4
+    have h5 : (if Disjoint (hypercubicSquares L D (z, q)).2.links
+        (hypercubicSquares L D (0, q')).2.links then (0 : ℂ)
+        else ((-(2 * β.re * (2 * β.re) / (21 * a)) : ℝ) : ℂ)).re =
+          -(if IsNeighbour z q q' then w else 0) := by
+      by_cases h6 : Disjoint (hypercubicSquares L D (z, q)).2.links
+          (hypercubicSquares L D (0, q')).2.links
+      · rw [ite_eq_left h6, ite_eq_right fun h : IsNeighbour z q q' ↦ h.2 h6, neg_zero,
+          Complex.zero_re]
+      · rw [ite_eq_right h6, ite_eq_left (show IsNeighbour z q q' from ⟨hz, h6⟩),
+          Complex.ofReal_re, hw, sq]
+    rwa [h5, sub_neg_eq_add] at h4
+  have h4 := mul_le_mul_of_nonneg_right h3 (sq_nonneg ‖v q - χ (-z) * v q'‖)
+  rw [← abs_of_nonneg (sq_nonneg ‖v q - χ (-z) * v q'‖), ← abs_mul,
+    abs_of_nonneg (sq_nonneg ‖v q - χ (-z) * v q'‖)] at h4
+  refine (le_of_eq (congrArg abs ?_)).trans (h4.trans (le_of_eq (mul_assoc _ _ _)))
+  split_ifs <;> ring
+
+/-- **The energies of one glueball on the torus and that at rest.** The number `e` is the eigenvalue
+of `ε(0)` for the vector with equal components. The form of `ε(k)` is at least
+`e + c₀ x ∑_μ (1 - cos k_μ)`, and for this vector at most `e + C₀ x ∑_μ (1 - cos k_μ)`,
+`x = (2 Re β)² / (21 a)`. -/
+theorem IsLinkBasis.IsGlueballBand.exists_form_bounds (hL : 5 ≤ L) (hK : 0 ≤ K) (hθ : 0 ≤ θ)
+    (h : hb.IsGlueballBand (fun _ ↦ β) a θ K g Ψ E Φ t lam)
+    (hsm : 2 * neighbourConstant D * tailConstant D * (K * (θ ^ 3 / a ^ 2)) ≤
+      (2 * β.re) ^ 2 / (21 * a)) (ha : 0 < a) :
+    ∃ e : ℝ, (blochMatrix t fun _ ↦ 0) *ᵥ (fun _ ↦ 1) = (e : ℂ) • (fun _ ↦ 1) ∧
+      ∀ k : Fin D → ℝ, IsTorusMomentum L (fun μ ↦ k μ) →
+        (∀ v : Plane D → ℂ, (e + (2 * β.re) ^ 2 / (21 * a) / (4 * neighbourConstant D) *
+              ∑ μ, (1 - Real.cos (k μ))) * ∑ q, ‖v q‖ ^ 2 ≤
+            (∑ q, starRingEnd ℂ (v q) * (blochMatrix t (fun μ ↦ k μ) *ᵥ v) q).re) ∧
+        (∑ q, (blochMatrix t (fun μ ↦ k μ) *ᵥ fun _ ↦ 1) q).re ≤
+          (e + (2 * β.re) ^ 2 / (21 * a) * (tailConstant D + 1) * ∑ μ, (1 - Real.cos (k μ))) *
+            Fintype.card (Plane D) := by
+  classical
+  have : Fact (1 < L) := ⟨by omega⟩
+  obtain ⟨e, he, H⟩ := h.exists_form_eq
+  refine ⟨e, he, fun k ⟨χ, hk⟩ ↦ ?_⟩
+  set w : ℝ := (2 * β.re) ^ 2 / (21 * a) with hw
+  have hw0 : 0 ≤ w := by positivity
+  set M : ℝ := K * (θ ^ 3 / a ^ 2) with hM
+  have hM0 : 0 ≤ M := by positivity
+  set C := neighbourConstant D with hC
+  have hC0 : 1 ≤ C := one_le_neighbourConstant D
+  set T := tailConstant D with hT
+  have hT0 : 0 ≤ T := tailConstant_nonneg D
+  set s := ∑ μ, (1 - Real.cos (k μ)) with hs
+  have hs0 : 0 ≤ s := Finset.sum_nonneg fun μ _ ↦ sub_nonneg.2 (Real.cos_le_one _)
+  refine ⟨fun v ↦ ?_, ?_⟩
+  · have htail := sum_exp_mul_norm_sub_sq_le hk (c := 1 / 4) (by norm_num) v
+    have hhop := h.abs_sum_hopping_add_le χ v
+    rw [H χ k hk v]
+    set S := s * ∑ q, ‖v q‖ ^ 2 with hS
+    set W := ∑ q, ∑ q', ‖v q - v q'‖ ^ 2 with hW
+    set P := neighbourForm (fun z ↦ χ (-z)) v with hP
+    set R := ∑ z, ∑ q, ∑ q', Real.exp (-(1 / 4 * (hypercubicNeighbours L D).dist 0 z)) *
+      ‖v q - χ (-z) * v q'‖ ^ 2 with hR
+    change R ≤ T * (S + W) at htail
+    have hP0 : 0 ≤ P := neighbourForm_nonneg _ _
+    have hW0 : 0 ≤ W := by positivity
+    have hPS : S + W ≤ C * P := by
+      exact (sum_le_neighbourForm_character (by omega : 3 ≤ L) hk v).trans
+        (mul_le_mul_of_nonneg_right (le_max_right _ _) hP0)
+    have hsum := (abs_le.1 hhop).2
+    have h2 : M * R ≤ w / 2 * P := by
+      have h3 := mul_le_mul_of_nonneg_left (htail.trans (mul_le_mul_of_nonneg_left hPS hT0)) hM0
+      have h4 := mul_le_mul_of_nonneg_right hsm hP0
+      linarith
+    have h3 : w / (4 * C) * S ≤ w / 4 * P := by
+      have h4 : S ≤ C * P := by linarith
+      have h5 := mul_le_mul_of_nonneg_left h4 (by positivity : 0 ≤ w / (4 * C))
+      refine h5.trans (le_of_eq ?_)
+      field_simp
+    rw [add_mul, mul_assoc]
+    linarith
+  · set n : ℝ := (Fintype.card (Plane D) : ℝ) with hn
+    have hn0 : 0 ≤ n := Nat.cast_nonneg _
+    have htail := sum_exp_mul_norm_sub_sq_le hk (c := 1 / 4) (by norm_num)
+      fun _ : Plane D ↦ 1
+    have hhop := h.abs_sum_hopping_add_le χ fun _ ↦ 1
+    have h1 := H χ k hk fun _ ↦ 1
+    simp_rw [map_one, one_mul] at h1
+    rw [h1]
+    set P := neighbourForm (fun z ↦ χ (-z)) fun _ : Plane D ↦ 1 with hP
+    set R := ∑ z, ∑ q : Plane D, ∑ q' : Plane D,
+      Real.exp (-(1 / 4 * (hypercubicNeighbours L D).dist 0 z)) *
+        ‖(1 : ℂ) - χ (-z) * 1‖ ^ 2 with hR
+    have hV : ∑ _q : Plane D, ‖(1 : ℂ)‖ ^ 2 = n := by simp [hn]
+    have hW : ∑ _q : Plane D, ∑ _q' : Plane D, ‖(1 : ℂ) - 1‖ ^ 2 = 0 := by simp
+    rw [hV, hW, add_zero] at htail
+    change R ≤ T * (s * n) at htail
+    have hPR : P ≤ 2 * R := by
+      rw [hP, hR, neighbourForm]
+      simp_rw [Finset.mul_sum]
+      refine Finset.sum_le_sum fun z _ ↦ Finset.sum_le_sum fun q _ ↦ Finset.sum_le_sum
+        fun q' _ ↦ ?_
+      split_ifs with h2
+      · rw [← mul_assoc]
+        refine le_mul_of_one_le_left (sq_nonneg _) ?_
+        have h3 : ((hypercubicNeighbours L D).dist 0 z : ℝ) ≤ 2 := by exact_mod_cast h2.dist_le
+        have h4 := Real.add_one_le_exp (-(1 / 4 * ((hypercubicNeighbours L D).dist 0 z : ℝ)))
+        linarith
+      · positivity
+    have hsum := (abs_le.1 hhop).1
+    have hMT : M * T ≤ w / 2 := by
+      have h2 := mul_le_mul_of_nonneg_right hC0 (mul_nonneg hT0 hM0)
+      linarith
+    have h2 := mul_le_mul_of_nonneg_left htail hM0
+    have h3 := mul_le_mul_of_nonneg_left (hPR.trans (mul_le_mul_of_nonneg_left htail two_pos.le))
+      hw0
+    have h4 := mul_le_mul_of_nonneg_right hMT (mul_nonneg hs0 hn0)
+    have h5 := mul_nonneg hw0 (mul_nonneg hs0 hn0)
+    rw [hV, add_mul]
+    linarith
+
+end Band
+
+end YangMills
+
+end LGT
+
+end

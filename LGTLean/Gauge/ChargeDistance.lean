@@ -43,6 +43,11 @@ variable {V E : Type*} {Λ : Lattice V E}
 def pairCharge [DecidableEq V] {X : Type*} [AddCommGroup X] (x y : V) (a : X) : V → X :=
   Pi.single x a - Pi.single y a
 
+theorem pairCharge_apply [DecidableEq V] {X : Type*} [AddCommGroup X] (x y : V) (a : X) (v : V) :
+    pairCharge x y a v = (if x = v then a else 0) - if y = v then a else 0 := by
+  rw [pairCharge, Pi.sub_apply, Pi.single_apply, Pi.single_apply]
+  simp only [eq_comm]
+
 theorem pairCharge_ne_zero [DecidableEq V] {X : Type*} [AddCommGroup X] {x y : V} (hxy : x ≠ y)
     {a : X} (ha : a ≠ 0) : pairCharge x y a ≠ 0 := fun h ↦ ha (by
   simpa [pairCharge, hxy] using congrFun h x)

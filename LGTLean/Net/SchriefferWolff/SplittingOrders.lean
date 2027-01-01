@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Net.SchriefferWolff.Splitting
+import Mathlib.Algebra.Lie.OfAssociative
 
 /-!
 # The Schrieffer–Wolff transformation of a general splitting: orders one to four, and stars
@@ -50,6 +51,8 @@ The file states no gauge theory and belongs in QICLean.
 open Finset
 open scoped Nat
 
+attribute [local instance 100] LieRing.ofAssociativeRing
+
 namespace ManyBody
 
 namespace BlockSplitting
@@ -84,10 +87,6 @@ variable {R : Type*} [Ring R]
 
 private theorem ringLie_zero (x : R) : ⁅x, (0 : R)⁆ = 0 := by
   rw [Ring.lie_def, mul_zero, zero_mul, sub_zero]
-
-private theorem ringLie_add (x y z : R) : ⁅x, y + z⁆ = ⁅x, y⁆ + ⁅x, z⁆ := by
-  simp only [Ring.lie_def]
-  noncomm_ring
 
 private theorem ringLie_sub (x y z : R) : ⁅x, y - z⁆ = ⁅x, y⁆ - ⁅x, z⁆ := by
   simp only [Ring.lie_def]
@@ -131,12 +130,12 @@ private theorem nestedLie_pred (k : ℕ) :
 
 private theorem nestedLie_one_three : nestedLie S X 1 3 = ⁅S 1, X 2⁆ + ⁅S 2, X 1⁆ := by
   rw [nestedLie_succ' hS]
-  simp [sum_range_succ, nestedLie_zero, hX, ringLie_zero]
+  simp [sum_range_succ, nestedLie_zero, hX]
 
 private theorem nestedLie_one_four :
     nestedLie S X 1 4 = ⁅S 1, X 3⁆ + ⁅S 2, X 2⁆ + ⁅S 3, X 1⁆ := by
   rw [nestedLie_succ' hS]
-  simp [sum_range_succ, nestedLie_zero, hX, ringLie_zero]
+  simp [sum_range_succ, nestedLie_zero, hX]
 
 private theorem nestedLie_two_four :
     nestedLie S X 2 4 = ⁅S 1, ⁅S 1, X 2⁆ + ⁅S 2, X 1⁆⁆ + ⁅S 2, ⁅S 1, X 1⁆⁆ := by
@@ -144,14 +143,11 @@ private theorem nestedLie_two_four :
   have h0 : nestedLie S X 1 0 = 0 := nestedLie_eq_zero hS X one_pos
   have h2 : nestedLie S X 1 2 = ⁅S 1, X 1⁆ := nestedLie_pred hS hX 0
   rw [nestedLie_succ' hS]
-  simp [sum_range_succ, nestedLie_one_three hS hX, h0, h1, h2, ringLie_zero]
+  simp [sum_range_succ, nestedLie_one_three hS hX, h0, h1, h2]
 
 end Orders
 
 variable (V : A)
-
-omit [NormedAlgebra ℂ A] in
-private theorem single_zero : (Pi.single 1 V : ℕ → A) 0 = 0 := Pi.single_eq_of_ne zero_ne_one _
 
 omit [NormedAlgebra ℂ A] in
 private theorem single_two : (Pi.single 1 V : ℕ → A) 2 = 0 :=
@@ -171,13 +167,13 @@ private theorem coeff_eq_range (n : ℕ) : P.coeff (Pi.single 1 V) n =
         nestedLie (P.generatorCoeff V) (Pi.single 1 V) k n -
       ∑ k ∈ range (n + 1), (expTailCoeff k : ℂ) • nestedLie (P.generatorCoeff V)
         (P.sourceCoeff V) k n :=
-  P.coeff_eq (single_zero V) n
+  P.coeff_eq (single_one_zero V) n
 
 private theorem sourceCoeff_apply (n : ℕ) :
     P.sourceCoeff V n = P.coeff (Pi.single 1 V) n - P.effectiveCoeff V n := rfl
 
 private theorem source_zero : P.sourceCoeff V 0 = 0 := by
-  simp [sourceCoeff, effectiveCoeff, P.coeff_zero (single_zero V)]
+  simp [sourceCoeff, effectiveCoeff, P.coeff_zero (single_one_zero V)]
 
 /-- **The second order**, `Z_2 = (1 / 2) [S_1, V + K_1]`, for every splitting. -/
 theorem coeff_two : P.coeff (Pi.single 1 V) 2 =
@@ -185,9 +181,10 @@ theorem coeff_two : P.coeff (Pi.single 1 V) 2 =
   have hS := P.generatorCoeff_zero V
   have hY := P.source_zero V
   rw [coeff_eq_range]
-  simp only [sum_range_succ, sum_range_zero, nestedLie_self hS (single_zero V),
-    nestedLie_self hS hY, nestedLie_pred hS (single_zero V), nestedLie_pred hS hY, nestedLie_zero,
-    single_two, Pi.single_eq_same, P.sourceCoeff_apply, P.coeff_one, ringLie_sub, ringLie_add]
+  simp only [sum_range_succ, sum_range_zero, nestedLie_self hS (single_one_zero V),
+    nestedLie_self hS hY, nestedLie_pred hS (single_one_zero V), nestedLie_pred hS hY,
+      nestedLie_zero,
+    single_two, Pi.single_eq_same, P.sourceCoeff_apply, P.coeff_one, ringLie_sub, lie_add]
   norm_num [expTailCoeff, Nat.factorial]
   module
 
@@ -202,11 +199,12 @@ theorem coeff_three : P.coeff (Pi.single 1 V) 3 =
   have hS := P.generatorCoeff_zero V
   have hY := P.source_zero V
   rw [coeff_eq_range]
-  simp only [sum_range_succ, sum_range_zero, nestedLie_self hS (single_zero V),
-    nestedLie_self hS hY, nestedLie_pred hS (single_zero V), nestedLie_pred hS hY, nestedLie_zero,
-    nestedLie_one_three hS (single_zero V), nestedLie_one_three hS hY, single_two, single_three,
+  simp only [sum_range_succ, sum_range_zero, nestedLie_self hS (single_one_zero V),
+    nestedLie_self hS hY, nestedLie_pred hS (single_one_zero V), nestedLie_pred hS hY,
+      nestedLie_zero,
+    nestedLie_one_three hS (single_one_zero V), nestedLie_one_three hS hY, single_two, single_three,
     Pi.single_eq_same, P.sourceCoeff_apply, P.coeff_one, P.coeff_two, ringLie_sub,
-    ringLie_add, ringLie_smul, ringLie_zero]
+    lie_add, ringLie_smul, ringLie_zero]
   norm_num [expTailCoeff, Nat.factorial]
   module
 
@@ -225,12 +223,14 @@ theorem coeff_four : P.coeff (Pi.single 1 V) 4 =
   have hY := P.source_zero V
   have h4 : (Pi.single 1 V : ℕ → A) 4 = 0 := Pi.single_eq_of_ne (by norm_num) _
   rw [coeff_eq_range]
-  simp only [sum_range_succ, sum_range_zero, nestedLie_self hS (single_zero V),
-    nestedLie_self hS hY, nestedLie_pred hS (single_zero V), nestedLie_pred hS hY, nestedLie_zero,
-    nestedLie_one_four hS (single_zero V), nestedLie_one_four hS hY,
-    nestedLie_two_four hS (single_zero V), nestedLie_two_four hS hY, single_two, single_three, h4,
+  simp only [sum_range_succ, sum_range_zero, nestedLie_self hS (single_one_zero V),
+    nestedLie_self hS hY, nestedLie_pred hS (single_one_zero V), nestedLie_pred hS hY,
+      nestedLie_zero,
+    nestedLie_one_four hS (single_one_zero V), nestedLie_one_four hS hY,
+    nestedLie_two_four hS (single_one_zero V), nestedLie_two_four hS hY, single_two, single_three,
+      h4,
     Pi.single_eq_same, P.sourceCoeff_apply, P.coeff_one, P.coeff_two, P.coeff_three,
-    ringLie_sub, ringLie_add, ringLie_smul, ringLie_zero]
+    ringLie_sub, lie_add, ringLie_smul, ringLie_zero]
   norm_num [expTailCoeff, Nat.factorial]
   module
 
@@ -256,7 +256,7 @@ private theorem diag_lie_self (n : ℕ) :
 line 1003. -/
 theorem effectiveCoeff_two : P.effectiveCoeff V 2 =
     (1 / 2 : ℂ) • P.diag ⁅P.generatorCoeff V 1, V - P.diag V⁆ := by
-  rw [effectiveCoeff, coeff_two, map_smul, ringLie_add, map_add, diag_lie V h, add_zero,
+  rw [effectiveCoeff, coeff_two, map_smul, lie_add, map_add, diag_lie V h, add_zero,
     diag_lie_self V h]
 
 /-- **Third order**,
@@ -266,7 +266,7 @@ theorem effectiveCoeff_three : P.effectiveCoeff V 3 =
     (1 / 2 : ℂ) • P.diag ⁅P.generatorCoeff V 2, V - P.diag V⁆ +
       (1 / 12 : ℂ) • P.diag ⁅P.generatorCoeff V 1, ⁅P.generatorCoeff V 1, V - P.diag V⁆⁆ := by
   rw [effectiveCoeff, coeff_three, effectiveCoeff_one, map_add, map_smul, map_smul, map_add,
-    diag_lie V h, add_zero, ringLie_add, map_add, ← P.effectiveCoeff_one V, diag_lie V h, add_zero,
+    diag_lie V h, add_zero, lie_add, map_add, ← P.effectiveCoeff_one V, diag_lie V h, add_zero,
     diag_lie_self V h, P.effectiveCoeff_one V]
 
 /-- **Fourth order**, `K_4 = (1 / 2) 𝒟 [S_3, V_od]
@@ -279,7 +279,7 @@ theorem effectiveCoeff_four : P.effectiveCoeff V 4 =
         ⁅P.generatorCoeff V 2, ⁅P.generatorCoeff V 1, V - P.diag V⁆⁆ -
         ⁅P.generatorCoeff V 1, ⁅P.generatorCoeff V 1, P.effectiveCoeff V 2⁆⁆) := by
   rw [effectiveCoeff, coeff_four, map_add, map_smul, map_smul, map_add, map_add, diag_lie V h,
-    diag_lie V h, add_zero, add_zero, ringLie_add, map_add, diag_lie V h, add_zero,
+    diag_lie V h, add_zero, add_zero, lie_add, map_add, diag_lie V h, add_zero,
     diag_lie_self V h, P.effectiveCoeff_one V]
 
 end BlockSplitting

@@ -25,7 +25,7 @@ overlap of two such states is `det(1 + S† T)` (`LGT.FermionFock.fockInner_exp_
 Nothing in this file mentions gauge theory. It belongs in QICLean, next to the fermionic Gaussian
 states, and is here until its interface is settled.
 
-Source: Zohar, Burrello, Wahl and Cirac, arXiv:1507.08837, `U1PEPS.tex`, lines 2458–2572
+Source: Zohar, Burrello, Wahl and Cirac, arXiv:1507.08837, `U1PEPS.tex`, lines 2459–2570
 (Statement `lemma:expect`).
 -/
 
@@ -104,7 +104,7 @@ theorem sum_smul_c_mul_c (x : ι → n) (y : κ → n) (M : Matrix ι κ ℂ) :
 /-- **Statement `lemma:expect`**: for four families of different modes,
 the vacuum expectation value
 `⟨e^{Σ A_{ij} a_i a'_j} e^{Σ B_{kl} b_k b'_l} e^{Σ C_{il} a†_i b'†_l} e^{Σ D_{jk} a'†_j b†_k}⟩` is
-`det(A D B Cᵀ + 1)`. Source: arXiv:1507.08837, lines 2458–2572. -/
+`det(A D B Cᵀ + 1)`. Source: arXiv:1507.08837, lines 2459–2570. -/
 theorem fockInner_one_exp_four {ι' κ' : Type*} [Fintype ι'] [Fintype κ'] [DecidableEq ι]
     {a : ι → n} {a' : ι' → n} {b : κ → n} {b' : κ' → n}
     (hab : Function.Injective (Sum.elim (Sum.elim a b) (Sum.elim a' b')))

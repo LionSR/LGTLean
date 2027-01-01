@@ -291,6 +291,21 @@ theorem rightGen_mul_blockOp_sub (t : ∀ J, Matrix (d J) (d J) ℂ) (nbr : ι �
     simp only [Matrix.mul_sub, Matrix.mul_assoc]
   · simp
 
+section Invariance
+
+variable {D : ∀ J, G →* Matrix (d J) (d J) ℂ} {n : Type*} [Fintype n] [DecidableEq n]
+  {Dj : G →* Matrix n n ℂ}
+
+/-- **Electric terms are gauge invariant**: a function of the representation commutes with the
+left and right translations. -/
+theorem electric_mem_invariants (C : Coupling D Dj) (f : ι → ℂ) :
+    electric f ∈ C.gaugeLink.invariants := by
+  refine (GaugeLink.mem_invariants_iff _).mpr ⟨fun g ↦ ?_, fun g ↦ ?_⟩ <;>
+    refine LinearMap.ext fun Ψ ↦ DFinsupp.ext fun J ↦ ?_ <;>
+    simp [Coupling.gaugeLink]
+
+end Invariance
+
 namespace Coupling
 
 variable {D : ∀ J, G →* Matrix (d J) (d J) ℂ} {n : Type*} [Fintype n] [DecidableEq n]

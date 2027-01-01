@@ -30,7 +30,7 @@ At a momentum with `-k = k` the function `β` vanishes and `det(D - G_in(k)) = |
 (`LGT.FermionicPEPS.StaggeredU1.det_fiducialBlock_sub_of_neg_eq`).
 
 Source: Zohar, Burrello, Wahl and Cirac, arXiv:1507.08837 (`Papers/1507.08837/U1PEPS.tex`),
-Statement `th:dispersion`, lines 991–996, and its proof, lines 2400–2445.
+Statement `th:dispersion`, lines 991–996, and its proof, lines 2406–2449.
 -/
 
 open Matrix
@@ -56,7 +56,7 @@ def fiducialPairing (T : Matrix (Fin 5) (Fin 4) ℂ) :
   fromBlocks 0 (fromCols 0 (matterRow T)) 0 (fromBlocks 0 (virtualBlock T) 0 0)
 
 /-- **The block `D`** of the virtual modes in the Majorana covariance matrix of the state of one
-vertex. Source: arXiv:1507.08837, `gaussm`, lines 2209–2227. -/
+vertex. Source: arXiv:1507.08837, `gaussm`, lines 2209–2220. -/
 def fiducialBlock (T : Matrix (Fin 5) (Fin 4) ℂ) :
     Matrix ((Fin 4 ⊕ Fin 4) ⊕ (Fin 4 ⊕ Fin 4)) ((Fin 4 ⊕ Fin 4) ⊕ (Fin 4 ⊕ Fin 4)) ℂ :=
   (covSplit (gaussianState (fiducialPairing T))).toBlocks₂₂
@@ -110,7 +110,7 @@ theorem fockInner_fiducial (T : Matrix (Fin 5) (Fin 4) ℂ) :
     det_one_add_bipartiteSymbol]
 
 /-- **The constant `γ = (⟨F|F⟩ / 2⁸)²`** of the source, `⟨F|F⟩ = det(1 + T† T)`. Source:
-arXiv:1507.08837, lines 2412–2430, where it is not computed. -/
+arXiv:1507.08837, lines 2417–2434, where it is not computed. -/
 def gammaConst (T : Matrix (Fin 5) (Fin 4) ℂ) : ℂ :=
   ((1 + Tᴴ * T).det / 2 ^ 8) ^ 2
 
@@ -228,7 +228,7 @@ include h₁ h₂
 /-- **The determinant of the Gaussian map is the dispersion relation**,
 `det(D + G_in(k)) = E(k) / (256 γ)`, with the sign of `G_in` for which `D + G_in` is the matrix in
 the Gaussian map. Source: arXiv:1507.08837, Statement `th:dispersion`, lines 991–996 and
-2400–2445. -/
+2406–2449. -/
 theorem det_fiducialBlock_add :
     (fiducialBlock T +
         covMomentum (virtualModes s) (gaussianState (torusBondMatrix L)) χ).det =
@@ -238,7 +238,7 @@ theorem det_fiducialBlock_add :
 
 /-- **The dispersion relation as the printed determinant**: `det(D - G_in(k)) = E(k) / (256 γ)`
 with `E = |α|² + |β|²` and `γ = (det(1 + T† T) / 2⁸)²`, for every `T` and every momentum. Source:
-arXiv:1507.08837, Statement `th:dispersion`, lines 991–996 and 2400–2445. -/
+arXiv:1507.08837, Statement `th:dispersion`, lines 991–996 and 2406–2449. -/
 theorem det_fiducialBlock_sub :
     (fiducialBlock T -
         covMomentum (virtualModes s) (gaussianState (torusBondMatrix L)) χ).det =

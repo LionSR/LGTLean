@@ -3,6 +3,7 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
+import LGTLean.Net.Elementary
 import Mathlib.Analysis.Normed.Algebra.Exponential
 import Mathlib.Analysis.Real.Pi.Bounds
 import Mathlib.NumberTheory.ZetaValues
@@ -28,7 +29,7 @@ algebra by `ManyBody.evalSeries`, multiplicatively where the series converge abs
 The file states no gauge theory and belongs in QICLean.
 
 Source: Bravyi, DiVincenzo and Loss, Ann. Phys. 326 (2011) 2793, arXiv:1105.0675,
-`longSWpaper_v5.tex`, `coth` (line 959), `tanh` (line 988) and the table `fig:ab` (line 1031).
+`longSWpaper_v5.tex`, `coth` (line 961), `tanh` (line 988) and the table `fig:ab` (line 1048).
 
 ## Main definitions
 
@@ -44,7 +45,7 @@ namespace ManyBody
 /-! ### The coefficients -/
 
 /-- The Taylor coefficients of `x coth x`: `a_n = 2ⁿ B_n / n!` for even `n`, and zero for odd
-`n`. Source: arXiv:1105.0675, `coth`, line 959. -/
+`n`. Source: arXiv:1105.0675, `coth`, line 961. -/
 noncomputable def cothCoeff (n : ℕ) : ℝ :=
   if Even n then 2 ^ n * (bernoulli n : ℝ) / n ! else 0
 
@@ -87,11 +88,6 @@ theorem X_mul_sinhcSeries : X * sinhcSeries = sinhSeries := by
     rw [coeff_succ_X_mul, sinhcSeries, sinhSeries, coeff_mk, coeff_mk]
     by_cases h : Even n <;> simp [h, Nat.even_add_one]
 
-private theorem two_ne : (2 : ℝ⟦X⟧) ≠ 0 := fun h ↦ by
-  have h1 := congrArg (coeff 0) h
-  rw [show (2 : ℝ⟦X⟧) = PowerSeries.C 2 from (map_ofNat PowerSeries.C 2).symm, coeff_C] at h1
-  simp at h1
-
 private theorem exp_sq : (exp ℝ) ^ 2 = rescale (2 : ℝ) (exp ℝ) := by
   simpa using exp_pow_eq_rescale_exp (A := ℝ) 2
 
@@ -130,7 +126,7 @@ theorem sinhcSeries_mul_cothSeries : sinhcSeries * cothSeries = coshSeries := by
   have hX : (X : ℝ⟦X⟧) ≠ 0 := X_ne_zero
   have h1 : (2 * X) * (S * K) = (2 * X) * C := by
     linear_combination (C - X * S) * h - (K * (C + X * S) - X * (C + X * S)) * he
-  exact mul_left_cancel₀ (mul_ne_zero two_ne hX) h1
+  exact mul_left_cancel₀ (mul_ne_zero ManyBody.two_ne_zero_powerSeries hX) h1
 
 private theorem tanhSeries_mul_X :
     X * tanhSeries = 2 * cothSeries - 2 * rescale (1 / 2 : ℝ) cothSeries := by
@@ -177,7 +173,7 @@ theorem tanhSeries_mul_sinhSeries : tanhSeries * sinhSeries = coshSeries - 1 := 
   have h := tanhSeries_mul_exp
   rw [← coshSeries_add_sinhSeries] at h
   have he := exp_mul_neg
-  refine mul_left_cancel₀ two_ne ?_
+  refine mul_left_cancel₀ ManyBody.two_ne_zero_powerSeries ?_
   linear_combination (1 - (coshSeries - sinhSeries)) * h + (tanhSeries - 1) * he
 
 /-- `tanh (x / 2) (cosh x + 1) = sinh x`. -/
@@ -185,7 +181,7 @@ theorem tanhSeries_mul_coshSeries : tanhSeries * coshSeries = sinhSeries - tanhS
   have h := tanhSeries_mul_exp
   rw [← coshSeries_add_sinhSeries] at h
   have he := exp_mul_neg
-  refine mul_left_cancel₀ two_ne ?_
+  refine mul_left_cancel₀ ManyBody.two_ne_zero_powerSeries ?_
   linear_combination (1 + (coshSeries - sinhSeries)) * h + (1 - tanhSeries) * he
 
 /-! ### Bounds and values -/

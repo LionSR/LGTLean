@@ -21,7 +21,7 @@ and of the links with both ends in `Γ` do), then `𝒫_Γ[O]` commutes with eve
 transformation, hence with every local projector `P_v` and with `P`; and `𝒫_Γ[1] = 1`.
 
 Source: Haegeman, Van Acoleyen, Schuch, Cirac and Verstraete, arXiv:1407.1025v2, lines 118–125:
-the definition of `𝒫_Γ` on the operators of the region `Γ` (lines 119–123), "`𝒫_Γ[O] P_v =
+the definition of `𝒫_Γ` on the operators of the region `Γ` (lines 119–124), "`𝒫_Γ[O] P_v =
 P_v 𝒫_Γ[O]` for any `v ∈ Λ`" and "`𝒫_Γ[1] = 1`" (line 125). The source restricts `O` to the
 operators of the vertices of `Γ` and of the links with both ends in `Γ`; here it is any
 observable commuting with the transformations that are the identity on `Γ`, which those
@@ -101,7 +101,7 @@ variable [DecidableEq V] [Fintype G] [Invertible (Fintype.card G : 𝕜)]
 
 /-- **The twirl over the region `s`**, `𝒫_s[O] = |G|^{-|s|} Σ_{k : s → G} Θ_k O Θ_k⁻¹`, the
 average of the conjugates of `O` by the gauge transformations supported in `s`.
-Source: arXiv:1407.1025v2, lines 119–123. -/
+Source: arXiv:1407.1025v2, lines 119–124. -/
 noncomputable def gaugeTwirl (s : Finset V) : 𝒜 →ₗ[𝕜] 𝒜 :=
   ⅟(Fintype.card G : 𝕜) ^ s.card •
     ∑ k : s → G, (conjAlgEquiv 𝕜 (S.gauge (extendGauge G s k))).toLinearMap

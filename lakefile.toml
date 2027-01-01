@@ -25,3 +25,16 @@ rev = "b7da9f6b8819498da191d7a52c8c09d7ff906081"
 
 [[lean_lib]]
 name = "LGTLean"
+
+# The statements of the new results in the format of `lake comparator`, one directory each; see
+# `comparator/README.md`. A challenge and its solution declare the same names, so the library has
+# no root that imports both, and it is not a default target.
+[[lean_lib]]
+name = "LGTComparator"
+srcDir = "comparator"
+roots = []
+globs = [
+  "CompactQEDAreaLaw.+", "Linearization.+", "NoncompliantProtection.+", "OneLinkLargeN.+",
+  "OrbifoldLimit.+", "PhysicalDimension.+", "QuantumLinkScars.+", "TruncatedU1Chain.+",
+  "UniformControl.+"
+]

@@ -204,6 +204,34 @@ theorem norm_compressMatrix_le [DecidableEq A] (j : A ↪ B) (O : ℓ²(B, ℂ) 
 
 end Embed
 
+/-! ### Matrix elements of bounded operators -/
+
+/-- The value of an operator as a sum over the matrix elements. -/
+theorem _root_.LGT.hasSum_apply_ketL2 {X : Type*} (A : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)) (ψ : ℓ²(X, ℂ))
+  (x : X) :
+    HasSum (fun y ↦ ψ y * A (ketL2 y) x) (A ψ x) := by
+  classical
+  have h2 := lp.hasSum_single (p := 2) (by norm_num) ψ
+  have h3 := (h2.mapL A).mapL (lp.evalCLM ℂ (fun _ : X ↦ ℂ) 2 x)
+  refine h3.congr_fun fun z ↦ ?_
+  have h4 : lp.single 2 z (ψ z) = ψ z • ketL2 z := by
+    refine lp.ext (funext fun u ↦ ?_)
+    rw [lp.coeFn_smul, Pi.smul_apply, smul_eq_mul, ketL2_apply, lp.single_apply]
+    by_cases hu : u = z
+    · subst hu; simp
+    · simp [hu]
+  change _ = A (lp.single 2 z (ψ z)) x
+  rw [h4, map_smul]
+  rfl
+
+/-- The matrix elements of the adjoint. -/
+theorem _root_.LGT.ProductVacuum.star_ketL2_apply {X : Type*} (O : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ))
+  (x y : X) :
+    star O (ketL2 y) x = star (O (ketL2 x) y) := by
+  rw [← inner_ketL2, ContinuousLinearMap.star_eq_adjoint, ContinuousLinearMap.adjoint_inner_right,
+    ← inner_conj_symm, inner_ketL2]
+  rfl
+
 /-! ### The net of the operators on finitely many sites -/
 
 variable (E κ : Type*)

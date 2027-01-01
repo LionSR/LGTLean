@@ -100,9 +100,10 @@ theorem secondQ_zero_apply {n : Type*} [Fintype n] [DecidableEq n] (y : Fock n) 
     simp
   rw [eq_smul_one_of_forall_c h]
   congr 1
-  rw [← secondQ_vacuum (0 : Matrix n n ℂ), fockInner_secondQ_left, secondQ_vacuum,
+  rw [← secondQ_apply_one (0 : Matrix n n ℂ), fockInner_secondQ_left, secondQ_apply_one,
     conjTranspose_zero, ← mul_apply_eq_comp, ← secondQ_mul, Matrix.mul_zero]
-  conv_rhs => rw [← secondQ_vacuum (0 : Matrix n n ℂ), fockInner_secondQ_left, conjTranspose_zero]
+  conv_rhs => rw [← secondQ_apply_one (0 : Matrix n n ℂ), fockInner_secondQ_left,
+    conjTranspose_zero]
 
 /-- **The projection of the modes `k` onto their vacuum** is the contraction with the vacuum. -/
 theorem emptyProj_range_inr_apply (Ψ : Fock (m ⊕ k)) :
@@ -181,7 +182,7 @@ variable {Ψ : Fock (m ⊕ k)} {ω : Fock k}
 
 /-- **The norm of the state with the modes `k` projected onto `|ω⟩` and left in it**:
 `‖⟨ω|Ψ⟩ ⊠ ω‖² = ‖Ψ‖² ‖ω‖⁴ √det((1 - Γ_in M_D)/2)`. Source: arXiv:1710.11013, `normcalc`,
-`nrmtrace`, `overlap`, lines 506–522. -/
+`nrmtrace`, `overlap`, lines 504–522. -/
 theorem fockInner_prodVec_contract_self (hΨ : IsGaussian Ψ) (hω : IsGaussian ω) :
     fockInner (m ⊕ k) (FermionFock.prodVec (FermionFock.contract ω Ψ) ω)
         (FermionFock.prodVec (FermionFock.contract ω Ψ) ω) =

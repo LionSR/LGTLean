@@ -253,6 +253,39 @@ theorem exists_nat_of_primitive {i j : n} (hij : i ≠ j) {p : Submodule ℂ M}
     exact P.exists_nat
 
 omit [Fintype n] in
+/-- **A primitive vector of weight zero of an `sl₂` triple is invariant.** -/
+theorem apply_eq_zero_of_primitive {i j : n} (hij : i ≠ j) {p : Submodule ℂ M}
+    [FiniteDimensional ℂ p] (hinv : ∀ i j, ∀ f ∈ p, e i j f ∈ p) {f : M} (hfp : f ∈ p)
+    (hf : f ≠ 0) (hc : e i i f = e j j f) (h0 : e i j f = 0) : e j i f = 0 := by
+  let R : n → n → Module.End ℂ p := fun i j ↦ (e i j).restrict (hinv i j)
+  have hR : ∀ i j k l, R i j * R k l - R k l * R i j =
+      (if j = k then R i l else 0) - if l = i then R k j else 0 := fun i j k l ↦ by
+    refine LinearMap.ext fun x ↦ Subtype.ext ?_
+    have h := LinearMap.congr_fun (he.comm i j k l) x.val
+    split_ifs at h ⊢ <;> exact h
+  have h2 : ⁅R i i - R j j, R j i⁆ = -(2 • R j i) := by
+    rw [Ring.lie_def, sub_mul, mul_sub, sub_sub_sub_comm, hR, hR]
+    simp [hij, two_smul]
+    abel
+  by_cases hh : R i i - R j j = 0
+  · rw [hh, zero_lie, eq_comm, neg_eq_zero, two_smul, ← two_smul ℂ] at h2
+    have h3 := (smul_eq_zero.1 h2).resolve_left two_ne_zero
+    exact congrArg Subtype.val (LinearMap.congr_fun h3 ⟨f, hfp⟩)
+  · have t : IsSl2Triple (R i i - R j j) (R i j) (R j i) := by
+      refine ⟨hh, ?_, ?_, h2⟩
+      · rw [Ring.lie_def, hR]
+        simp
+      · rw [Ring.lie_def, sub_mul, mul_sub, sub_sub_sub_comm, hR, hR]
+        simp [hij.symm, two_smul]
+    have P : t.HasPrimitiveVectorWith (⟨f, hfp⟩ : p) (0 : ℂ) :=
+      ⟨fun h ↦ hf (congrArg Subtype.val h), Subtype.ext (by
+        change e i i f - e j j f = (0 : ℂ) • f
+        rw [hc, sub_self, zero_smul]), Subtype.ext h0⟩
+    have h3 := P.pow_toEnd_f_eq_zero_of_eq_nat (n := 0) (by simp)
+    rw [zero_add, pow_one] at h3
+    exact congrArg Subtype.val h3
+
+omit [Fintype n] in
 /-- **Highest weight vectors exist** in a nonzero finite-dimensional representation: for every
 linear order of the indices there is a joint eigenvector of the `e_{ii}` annihilated by the
 `e_{ij}` with `i < j`. -/
@@ -317,25 +350,28 @@ theorem exists_highest_weight [Finite n] [LinearOrder n] {p : Submodule ℂ M} [
 /-- **The Casimir of a highest weight vector.** On a nonzero finite-dimensional subrepresentation
 `p` on which `C = ½ Σ_{ij} e_{ij} e_{ji}` is the number `c` there is a joint eigenvector of the
 `e_{ii}`, with eigenvalues `m_i` that differ by integers, such that
-`c = ½ (Σ_i m_i² + ½ Σ_{ij} |m_i - m_j|)`. -/
+`c = ½ (Σ_i m_i² + ½ Σ_{ij} |m_i - m_j|)`. The `e_{ij}` with `m_i = m_j`, `i ≠ j`, annihilate it. -/
 theorem exists_weight {p : Submodule ℂ M} [FiniteDimensional ℂ p] (hp : p ≠ ⊥)
     (hinv : ∀ i j, ∀ f ∈ p, e i j f ∈ p) {c : ℂ}
     (hc : ∀ f ∈ p, (1 / 2 : ℂ) • ∑ i, ∑ j, e i j (e j i f) = c • f) :
     ∃ f ∈ p, f ≠ 0 ∧ ∃ m : n → ℂ, (∀ i, e i i f = m i • f) ∧
-      (∀ i j, ∃ k : ℤ, m i - m j = k) ∧
+      (∀ i j, ∃ k : ℤ, m i - m j = k) ∧ (∀ i j, i ≠ j → m i = m j → e i j f = 0) ∧
       c = (∑ i, m i ^ 2 + (((∑ i, ∑ j, |(m i).re - (m j).re|) / 2 : ℝ) : ℂ)) / 2 := by
   classical
   let _ : LinearOrder n := LinearOrder.lift' (Fintype.equivFin n) (Fintype.equivFin n).injective
   obtain ⟨f, hfp, hf, ⟨m, hm⟩, h0⟩ := he.exists_highest_weight hp hinv
   have hdiff : ∀ i j, i < j → ∃ k : ℕ, m i - m j = k := fun i j hij ↦
     he.exists_nat_of_primitive hij.ne hinv hfp hf (by rw [hm, hm, sub_smul]) (h0 i j hij)
-  refine ⟨f, hfp, hf, m, hm, fun i j ↦ ?_, ?_⟩
+  refine ⟨f, hfp, hf, m, hm, fun i j ↦ ?_, fun i j hij hmij ↦ ?_, ?_⟩
   · rcases lt_trichotomy i j with h | rfl | h
     · obtain ⟨k, hk⟩ := hdiff i j h
       exact ⟨k, by simpa using hk⟩
     · exact ⟨0, by simp⟩
     · obtain ⟨k, hk⟩ := hdiff j i h
       exact ⟨-k, by rw [← neg_sub, hk]; simp⟩
+  · rcases lt_or_gt_of_ne hij with h | h
+    · exact h0 i j h
+    · exact he.apply_eq_zero_of_primitive hij.symm hinv hfp hf (by rw [hm, hm, hmij]) (h0 j i h)
   -- the value of the Casimir
   have hterm : ∀ i j, e i j (e j i f) =
       ((if i = j then m i ^ 2 else 0) + if i < j then m i - m j else 0) • f := fun i j ↦ by
@@ -389,7 +425,7 @@ theorem eigenvalue_eq_zero_or_le_of_int {p : Submodule ℂ M} [FiniteDimensional
     (hint : ∀ i, ∀ f ∈ p, f ≠ 0 → ∀ z : ℂ, e i i f = z • f → ∃ k : ℤ, z = k) {c : ℂ}
     (hc : ∀ f ∈ p, (1 / 2 : ℂ) • ∑ i, ∑ j, e i j (e j i f) = c • f) :
     c = 0 ∨ ∃ t : ℝ, c = t ∧ (Fintype.card n : ℝ) / 2 ≤ t := by
-  obtain ⟨f, hfp, hf, m, hm, -, hcval⟩ := he.exists_weight hp hinv hc
+  obtain ⟨f, hfp, hf, m, hm, -, -, hcval⟩ := he.exists_weight hp hinv hc
   choose k hk using fun i ↦ hint i f hfp hf (m i) (hm i)
   by_cases hne : ∃ i, (k i : ℝ) ≠ 0
   · refine Or.inr ⟨(∑ i, (k i : ℝ) ^ 2 + (∑ i, ∑ j, |(k i : ℝ) - k j|) / 2) / 2, ?_, ?_⟩
@@ -414,7 +450,7 @@ theorem eigenvalue_eq_zero_or_le (htr : ∑ i, e i i = 0) {p : Submodule ℂ M}
     [FiniteDimensional ℂ p] (hp : p ≠ ⊥) (hinv : ∀ i j, ∀ f ∈ p, e i j f ∈ p) {c : ℂ}
     (hc : ∀ f ∈ p, (1 / 2 : ℂ) • ∑ i, ∑ j, e i j (e j i f) = c • f) :
     c = 0 ∨ ∃ t : ℝ, c = t ∧ ((Fintype.card n : ℝ) ^ 2 - 1) / (2 * Fintype.card n) ≤ t := by
-  obtain ⟨f, -, hf, m, hm, hdiff, hcval⟩ := he.exists_weight hp hinv hc
+  obtain ⟨f, -, hf, m, hm, hdiff, -, hcval⟩ := he.exists_weight hp hinv hc
   have hsum : ∑ i, m i = 0 := by
     have h := LinearMap.congr_fun htr f
     simp only [LinearMap.sum_apply, hm, ← Finset.sum_smul, LinearMap.zero_apply] at h

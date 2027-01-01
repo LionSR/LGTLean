@@ -33,7 +33,7 @@ the phases here depend on the sublattice. Nor can the phase of `z` be removed. S
 `docs/paper-gaps/zwbc16_redundant_phases.tex`.
 
 Source: Zohar, Wahl, Burrello and Cirac, arXiv:1607.08115, `SU2PEPS.tex`, lines 126–157, 490–560,
-974–1026, 1184 and 1958–2034.
+976–1026, 1184 and 1958–2034.
 
 ## Main definitions
 
@@ -134,6 +134,31 @@ theorem sum_localMatrix_legSiteMatrix_mul (k : V → Fin 5 → Matrix (Fin 2) (F
     · obtain rfl : Λ.dst e = x := hi
       exact (blockDiagonal'_apply_eq (legSiteMatrix Λ dir k).2.2 e i b).symm
 
+/-- The congruence of a matrix that depends only on the legs and the components of the modes by the
+matrices on the legs. -/
+theorem legSiteMatrix_mul_mul_transpose_apply (k : V → Fin 5 → Matrix (Fin 2) (Fin 2) ℂ) {x : V}
+    {A : Matrix (VertexMode (fun _ : V ↦ Fin 2) (fun _ : E ↦ Fin 2) (fun _ ↦ Fin 2) Λ x)
+      (VertexMode (fun _ : V ↦ Fin 2) (fun _ : E ↦ Fin 2) (fun _ ↦ Fin 2) Λ x) ℂ}
+    {C : Fin 5 → Fin 5 → Matrix (Fin 2) (Fin 2) ℂ}
+    (hA : ∀ i j, A i j =
+      C (label dir i.val) (label dir j.val) (component i.val) (component j.val))
+    (i j : VertexMode (fun _ : V ↦ Fin 2) (fun _ : E ↦ Fin 2) (fun _ ↦ Fin 2) Λ x) :
+    ((localMatrix (legSiteMatrix Λ dir k)).submatrix
+          (Subtype.val : {i // modeVertex Λ i = x} → _)
+          (Subtype.val : {i // modeVertex Λ i = x} → _) *
+        A * ((localMatrix (legSiteMatrix Λ dir k)).submatrix
+          (Subtype.val : {i // modeVertex Λ i = x} → _)
+          (Subtype.val : {i // modeVertex Λ i = x} → _))ᵀ : Matrix _ _ ℂ) i j =
+      (k x (label dir i.val) * C (label dir i.val) (label dir j.val) *
+        (k x (label dir j.val))ᵀ) (component i.val) (component j.val) := by
+  rw [Matrix.mul_apply, Matrix.mul_apply]
+  refine (Finset.sum_congr rfl fun b _ ↦ mul_comm _ _).trans
+    ((sum_localMatrix_legSiteMatrix_mul k j _).trans (Finset.sum_congr rfl fun b _ ↦ ?_))
+  rw [mul_comm, transpose_apply, Matrix.mul_apply, Matrix.mul_apply]
+  refine congrArg (· * _) ((sum_localMatrix_legSiteMatrix_mul k i _).trans
+    (Finset.sum_congr rfl fun a _ ↦ ?_))
+  rw [hA, component_setComponent, component_setComponent, label_setComponent, label_setComponent]
+
 /-! ### The general criterion -/
 
 variable {even even' : V → Prop} [DecidablePred even] [DecidablePred even']
@@ -170,17 +195,11 @@ theorem isSymmetry_legState (φ : Λ.Iso Λ') {α : SU2 →* SU2} {π : Fin 5 �
       · change component (siteModes (Fin 2) (Fin 2) φ (.inr (.inr i))) = _
         rw [isoModes_in]
         split_ifs <;> rfl
-    rw [submatrix_apply, vertexMatrix_leg_apply dir' hT', h1, h1]
+    rw [legSiteMatrix_mul_mul_transpose_apply k (vertexMatrix_leg_apply dir hT x), hTT,
+      submatrix_apply, vertexMatrix_leg_apply dir' hT', h1, h1]
     change _ = legBlock T' (label dir' (siteModes (Fin 2) (Fin 2) φ i.val))
       (label dir' (siteModes (Fin 2) (Fin 2) φ j.val)) _ _
-    rw [hπ, hπ, ← hTT x, Matrix.mul_apply, Matrix.mul_apply]
-    refine (Finset.sum_congr rfl fun b _ ↦ mul_comm _ _).trans
-      ((sum_localMatrix_legSiteMatrix_mul k j _).trans (Finset.sum_congr rfl fun b _ ↦ ?_))
-    rw [mul_comm, transpose_apply, Matrix.mul_apply, Matrix.mul_apply]
-    refine congrArg (· * _) ((sum_localMatrix_legSiteMatrix_mul k i _).trans
-      (Finset.sum_congr rfl fun a _ ↦ ?_))
-    rw [vertexMatrix_leg_apply dir hT, component_setComponent, component_setComponent,
-      label_setComponent, label_setComponent]
+    rw [hπ, hπ]
   · have h1 := hBB e
     have h2 : k (Λ.dst e) (inLabel (dir e)) * ε * (k (Λ.src e) (outLabel (dir e)))ᵀ = ε := by
       have hε : εᵀ = -ε := by
@@ -304,10 +323,6 @@ theorem rotLeg_mul_legBlock {η : ℂ} (hη : η ^ 4 = -1) (t x z : ℂ) (p q : 
     simp [rotLeg, rotLabel, legBlock, ε, Matrix.mul_apply, Fin.sum_univ_two, h1, h1', h2, h3,
       h4, hη0]
 
-private theorem ε_mul_conjTranspose_self : εᴴ * ε = 1 := by
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [ε, Matrix.mul_apply, Fin.sum_univ_two]
-
 private theorem ε_mul_ε_mul_transpose : ε * ε * εᵀ = ε := by
   ext i j
   fin_cases i <;> fin_cases j <;> simp [ε, Matrix.mul_apply, Fin.sum_univ_two]
@@ -334,13 +349,6 @@ theorem ε_mul_stagger (p : Prop) [Decidable p] (g : SU2) :
     rw [← Matrix.mul_assoc, h4, Matrix.neg_mul, Matrix.one_mul, neg_inj] at h5
     exact h5.symm
 
-private theorem star_mul_self_of_pow_four {η : ℂ} (hη : η ^ 4 = -1) : star η * η = 1 := by
-  have h : ‖η‖ = 1 := by
-    have h1 : ‖η‖ ^ 4 = 1 := by rw [← norm_pow, hη, norm_neg, norm_one]
-    exact (pow_eq_one_iff_of_nonneg (norm_nonneg _) (by norm_num)).mp h1
-  rw [mul_comm, RCLike.star_def, Complex.mul_conj, Complex.normSq_eq_norm_sq, h]
-  norm_num
-
 /-- **The rotation is a symmetry of the state with the matrix `T(t, x, z)`**, for
 all complex `t, x, z`. The matter gets the phase `η` with `η⁴ = -1`, and `ε` acts on both ends of
 the links whose orientation is reversed. Source: arXiv:1607.08115, lines 490–560. -/
@@ -356,9 +364,9 @@ theorem isSymmetry_sourceState_rotation {φ : Λ.Iso Λ'} (hrev : ∀ e, φ.rev 
     · change (η • (1 : Matrix (Fin 2) (Fin 2) ℂ))ᴴ * (η • 1) = 1
       rw [conjTranspose_smul, conjTranspose_one, smul_mul_smul_comm, Matrix.one_mul,
         star_mul_self_of_pow_four hη, one_smul]
-    · exact ε_mul_conjTranspose_self
+    · exact SU2Half.ε_conjTranspose_mul
     · simp [rotLeg]
-    · exact ε_mul_conjTranspose_self
+    · exact SU2Half.ε_conjTranspose_mul
     · simp [rotLeg]
   · rintro (i | i | i)
     · rfl
@@ -410,12 +418,7 @@ theorem projectedState_legState_eq {s : V → Fin 5 → ℂ} (hs : ∀ x p, star
       funext fun x ↦ by
         change s x 0 • (1 : Matrix (Fin 2) (Fin 2) ℂ) = 1
         rw [hs0, one_smul]
-    rw [physicalIsoMatrix, h3, blockDiagonal'_one, Matrix.mul_one]
-    have h4 : monomial (isoPhysical (Fin 2) (Lattice.Iso.refl Λ)) (fun _ ↦ (1 : ℂ)) = 1 := by
-      ext i j
-      rw [monomial_apply, Matrix.one_apply]
-      rfl
-    rw [h4, fromBlocks_one]
+    rw [h3, physicalIsoMatrix_refl_one]
   rw [h2, secondQ_one] at h1
   exact h1
 

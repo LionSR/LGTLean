@@ -36,14 +36,14 @@ proves that the two agree.
   linear independence is the uniqueness of `def:BNT` for the normal tensors `B_j` of the copies,
   and TNLean's left-canonical presentation is a left-canonical BNT in the sense of the source.
 
-Every basis tensor occurring in the expansion (`eq:BNTexpansion`, line 433, with `r_j ≥ 1`) is
+Every basis tensor occurring in the expansion (`eq:BNTexpansion`, lines 430–432, with `r_j ≥ 1`) is
 the reading of `def:BNT` in which the basis is that of the expansion; a basis tensor that occurs
 nowhere is constrained by nothing in the definition. In a sector decomposition every basis tensor
 has a positive number of copies, so the hypothesis holds there.
 
 Source: Kull, Molnár, Zohar and Cirac, arXiv:1708.00362v2, `def:CF` (line 396), `def:BNT`
 (line 424), `eq:BNTexpansion` (line 430), `prop:OrthogBNT` (line 1349); Cirac, Pérez-García,
-Schuch and Verstraete, arXiv:1606.00608, lines 271–280 and Proposition 2.7 (lines 1135–1148).
+Schuch and Verstraete, arXiv:1606.00608, lines 271–280 and Proposition 2.7 (lines 1136–1147).
 
 ## Main results
 
@@ -126,7 +126,7 @@ theorem IsPhaseGaugeOf.trans {D D₁ D₂ : ℕ} {A : MPTensor α (Fin D)} {B₁
 /-- **A gauge and scalar relating two normal tensors carry a phase.** For normal tensors,
 `GaugePhaseEquiv` (a nonzero scalar) is `UnitGaugePhaseEquiv` (a scalar of modulus one, the
 phase `e^{iφ}` of `def:BNT`): `MPSTensor.norm_eq_one_of_gaugePhase_cast_of_isNormalTensor`.
-Source: arXiv:1606.00608, lines 1080–1097. -/
+Source: arXiv:1606.00608, lines 1081–1092. -/
 theorem unitGaugePhaseEquiv_of_isNormalTensor [Fintype α] {D : ℕ} {A B : MPTensor α (Fin D)}
     (hA : IsNormalTensor A) (hB : IsNormalTensor B) (h : GaugePhaseEquiv A B) :
     UnitGaugePhaseEquiv A B := by
@@ -137,7 +137,7 @@ theorem unitGaugePhaseEquiv_of_isNormalTensor [Fintype α] {D : ℕ} {A B : MPTe
   simp
 
 /-- Eventually linearly independent matrix product vectors of a family exclude gauge-phase
-equivalent distinct members. Source: arXiv:1606.00608, Proposition 2.7 (lines 1137–1142). -/
+equivalent distinct members. Source: arXiv:1606.00608, Proposition 2.7 (lines 1138–1143). -/
 theorem blocksNotGaugePhaseEquiv_of_eventually_linearIndependent {r : ℕ} {dB : Fin r → ℕ}
     {B : (j : Fin r) → MPTensor α (Fin (dB j))}
     (hli : ∃ N₀ : ℕ, ∀ N > N₀, LinearIndependent ℂ fun j ↦ mpvState (B j) N) :
@@ -172,7 +172,7 @@ normal tensors `A` in the sense of arXiv:1708.00362v2 and every basis tensor occ
 expansion, the vectors `|ψ^N_{B_j}⟩` are linearly independent for all large `N`: TNLean's
 `MPSTensor.HasBNTSectorData`. Source: arXiv:1708.00362v2, `def:BNT` (line 424), and the
 linear independence it obtains from it by `prop:OrthogBNT` (line 1349); arXiv:1606.00608,
-lines 1121–1132. -/
+lines 1131–1134. -/
 theorem IsBNT.exists_eventually_linearIndependent (h : IsBNT A B)
     (hocc : ∀ j, ∃ k, IsPhaseGaugeOf (A k) (B j)) :
     ∃ N₀ : ℕ, ∀ N > N₀, LinearIndependent ℂ fun j ↦ mpvState (B j) N :=
@@ -183,7 +183,7 @@ theorem IsBNT.exists_eventually_linearIndependent (h : IsBNT A B)
 /-- **Eventual linear independence gives the uniqueness in `def:BNT`.** Normal tensors `B` with
 eventually linearly independent vectors `|ψ^N_{B_j}⟩` are a BNT of every family `A` each member
 of which is a phase and gauge transform of some `B_j`. Source: arXiv:1708.00362v2, `def:BNT`
-(line 424); arXiv:1606.00608, Proposition 2.7 (lines 1135–1148). -/
+(line 424); arXiv:1606.00608, Proposition 2.7 (lines 1136–1147). -/
 theorem isBNT_of_eventually_linearIndependent (hB : ∀ j, IsNormalTensor (B j))
     (hli : ∃ N₀ : ℕ, ∀ N > N₀, LinearIndependent ℂ fun j ↦ mpvState (B j) N)
     (hex : ∀ k, ∃ j, IsPhaseGaugeOf (A k) (B j)) : IsBNT A B where

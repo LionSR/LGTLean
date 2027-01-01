@@ -1,0 +1,86 @@
+\documentclass{article}
+
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\input{command}
+
+\title{The Crossing Point of Two Blocks of the Schwinger Model with Two Flavours}
+\author{}
+\date{2026-12-24}
+
+\begin{document}
+\maketitle
+\gapnote{local-correction}{resolved}
+
+\section{Source}
+
+Ba\~nuls, Cichy, Cirac, Jansen and K\"uhn~\cite{Banuls2016Density}, file
+\texttt{Schwinger\_multi\_flavor\_shortened.tex}, lines 172--201, write the
+Hamiltonian as $W=\nu_0N_0+\nu_1N_1+W_{\mathrm{aux}}$ with conserved numbers $N_0$,
+$N_1$. In the block with the numbers $(N_0,N_1)$ the ground state energy is
+\begin{align}
+    E(\nu_0,\nu_1)=\nu_0N_0+\nu_1N_1+E_{\min}(W_{\mathrm{aux}}).
+    \label{eq:bccjk_cp_block}
+\end{align}
+For a second block with the numbers $(\bar N_0,\bar N_1)$, $\bar N_0+\bar
+N_1=N_0+N_1$, and one energy in each block, $E^*$ at $(\nu_0^*,\nu_1^*)$ and $\bar
+E^*$ at $(\bar\nu_0^*,\bar\nu_1^*)$, line 195 prints the crossing point as
+\begin{align}
+    (\nu_1-\nu_0)|_{\mathrm{jump}}=\frac{\bar E^*-\bar\nu_0^*N_0-\bar\nu_1^*N_1
+    -E^*+\nu_0^*N_0+\nu_1^*N_1}{\bar N_0-N_0}.
+    \label{eq:bccjk_cp_printed}
+\end{align}
+
+\section{Corrected statement}
+
+The energy of the second block is reduced by the numbers of that block:
+\begin{align}
+    (\nu_1-\nu_0)|_{\mathrm{jump}}=\frac{\bar E^*-\bar\nu_0^*\bar N_0-\bar\nu_1^*\bar
+    N_1-E^*+\nu_0^*N_0+\nu_1^*N_1}{\bar N_0-N_0}.
+    \label{eq:bccjk_cp_corrected}
+\end{align}
+The lowest energies of the two blocks agree exactly at this value, and for
+$N_0<\bar N_0$ the first block is the lower one exactly below it. This holds for
+every number of sites and all masses, hopping amplitudes, electric couplings and
+background charges.\footnote{Formal declarations:
+\leanid{LGT.Schwinger.eq_iff_crossing_of_levels} and
+\leanid{LGT.Schwinger.lt_iff_crossing_of_levels} in
+\path{LGTLean/Models/Schwinger/FlavourCrossing.lean}.}
+
+\section{The printed formula}
+
+The value (\ref{eq:bccjk_cp_printed}) exceeds (\ref{eq:bccjk_cp_corrected}) by
+$\bar\nu_0^*-\bar\nu_1^*$.\footnote{Formal declaration:
+\leanid{ManyBody.printed_crossing_eq} in \path{LGTLean/Net/BlockLevels.lean}.} For
+$\bar\nu_0^*\ne\bar\nu_1^*$ and all numbers up to the number of sites, the lowest
+energies of the two blocks differ at the printed value.\footnote{Formal declaration:
+\leanid{LGT.Schwinger.printed_crossing_ne} in
+\path{LGTLean/Models/Schwinger/FlavourCrossing.lean}.}
+
+\section{What is not affected}
+
+The block energy (\ref{eq:bccjk_cp_block}), its slope $-(N_0-N_1)/2$ in
+$\nu_1-\nu_0$, the crossing point in terms of the two constants
+$E_{\min}(W_{\mathrm{aux}})$ (line 194) and the formula for the error (line 200) are
+as printed.\footnote{Formal declarations: \leanid{ManyBody.blockEnergy_eq},
+\leanid{ManyBody.blockEnergy_eq_iff}, \leanid{ManyBody.abs_crossing_sub_le} and
+\leanid{ManyBody.exists_abs_crossing_sub_eq} in
+\path{LGTLean/Net/BlockLevels.lean}.} Nothing in the source says whether the
+numerical results used (\ref{eq:bccjk_cp_printed}) as printed.
+
+\section{Verdict}
+
+The formula of line 195 is correct after $N_0$, $N_1$ are replaced by $\bar N_0$,
+$\bar N_1$ in the products with $\bar\nu_0^*$ and $\bar\nu_1^*$.
+
+\begin{thebibliography}{1}
+\bibitem{Banuls2016Density}
+M. C. Ba\~nuls, K. Cichy, J. I. Cirac, K. Jansen and S. K\"uhn,
+\emph{Density Induced Phase Transitions in the Schwinger Model: A Study with Matrix
+Product States},
+arXiv:1611.00705.
+\end{thebibliography}
+
+\end{document}

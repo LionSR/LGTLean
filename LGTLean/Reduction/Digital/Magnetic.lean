@@ -27,16 +27,15 @@ returns its control to `|e⟩`. Hence, without Trotter error:
   translation of every control by the holonomy of its plaquette (`Upedef`), and conjugating
   `e^{-i H̃_{B,e} τ}`, `H̃_{B,e} = Σ_j H̃_B(j)`, acts on the links as `e^{-i Σ_j H_B(pos j) τ}`
   (`WBedef`);
-* **the even–odd scheme**: on the `L × L` torus with `L` even, the controls sit in the even
-  plaquettes, then move one plaquette to the right, onto the odd ones; the two parallel steps
-  compose to `W_B = W_{Be} W_{Bo} = e^{-i H_B τ}` in either order
-  (`LGT.Digital.evenOdd_magnetic_evolution`).
+* **the even–odd scheme**: the controls sit in the even plaquettes, then move onto the odd ones;
+  the two parallel steps compose to `W_B = W_{Be} W_{Bo} = e^{-i H_B τ}` in either order
+  (`LGT.Digital.EvenOddSplitting.evenOdd_magnetic_evolution`). The scheme needs a parity of the
+  plaquettes and a move of the controls that reaches every odd plaquette exactly once, a control
+  being allowed to rest during the second step (`LGT.Digital.EvenOddSplitting`). The open `L × L`
+  lattice for every `L` and the `L × L` torus for even `L` have such splittings
+  (`LGTLean.Reduction.Digital.SquareSplittings`).
 
-The claims of the source on links are checked on the torus: a plaquette term depends on the
-four links of its plaquette only; every horizontal link `(w, 1)` is a link of the plaquettes at
-`w` and `w - 2̂` and every vertical link `(w, 2)` of those at `w` and `w - 1̂`; for `L` even,
-distinct plaquettes of the same parity share no link, and every link lies in exactly one even
-and one odd plaquette. The algebra does not need the parity split: with a register of controls,
+The algebra does not need the parity split: with a register of controls,
 `LGT.Digital.parallelMagneticStep_mul_attachKet` holds for every placement, including all
 plaquettes at once, since the interactions of a link with several controls commute. The split
 is needed by the implementation, where a link interacts with one control at a time.
@@ -47,10 +46,7 @@ product over plaquettes and the even–odd split (lines 554–556), the parallel
 `U1edef`–`WBedef` (lines 559–611), and `W_B = W_{Be} W_{Bo}`, `[W_{Be}, W_{Bo}] = 0` in `EqSeq`
 (lines 704–709).
 
-**Scope restriction (finite groups, even torus):** `G` is finite, as in
-`LGTLean.Reduction.Digital.Plaquette`; the even–odd split is stated on the `L × L` torus with
-`L` even, where the parity of a plaquette is defined; the source takes the vertices in `ℤ²`
-(lines 149–152) and counts the plaquettes and links of an open `L × L` lattice (line 1490).
+**Scope restriction (finite groups):** `G` is finite, as in `LGTLean.Reduction.Digital.Plaquette`.
 **Local fix (operator order):** `𝒰_□e` is `𝒰_{1e} 𝒰_{2e} 𝒰†_{3e} 𝒰†_{4e}`, the order of
 `S_□` at line 525, not the reversed order of `Upedef` (lines 583–585), whose second equality is a
 product of the `𝒰_□(x)`, not of the `𝒰_p(x)`. Both are documented in
@@ -61,11 +57,13 @@ product of the `𝒰_□(x)`, not of the `𝒰_p(x)`. Both are documented in
 * `LGT.Digital.magneticTerm`, `LGT.Digital.magneticHamiltonian` — `H_B(x)` and `H_B = Σ_x H_B(x)`.
 * `LGT.Digital.magneticStep` — the single-plaquette step `U_p(x)` with one control.
 * `LGT.Digital.magneticStepAt` — the single-plaquette step with a control for each plaquette.
-* `LGT.Digital.multiLinkCtrl` — `𝒰_{ke}`, every control interacting with one link.
+* `LGT.Digital.multiLinkCtrl` — `𝒰_{ke}`, every placed control interacting with one link.
 * `LGT.Digital.parallelCtrl`, `LGT.Digital.parallelPlaquetteCtrl` — `𝒰_□e`.
 * `LGT.Digital.parallelMagneticControl`, `LGT.Digital.parallelMagneticStep` — `H̃_{B,e}` and
   `𝒰_□e† e^{-i H̃_{B,e} τ} 𝒰_□e`.
-* `LGT.Digital.plaquetteLinks`, `LGT.Digital.plaquetteParity`, `LGT.Digital.EvenPlaquette`.
+* `LGT.Digital.EvenOddSplitting` — a parity of the plaquettes and the move of the controls;
+  `LGT.Digital.EvenOddSplitting.evenPos`, `LGT.Digital.EvenOddSplitting.oddPos` — the two
+  placements.
 
 ## Main results
 
@@ -77,10 +75,8 @@ product of the `𝒰_□(x)`, not of the `𝒰_p(x)`. Both are documented in
 * `LGT.Digital.multiLinkCtrl_eq_list_prod`, `LGT.Digital.parallelCtrl_eq_list_prod`,
   `LGT.Digital.parallelPlaquetteCtrl_eq` — `U1edef`–`Upedef`.
 * `LGT.Digital.parallelMagneticStep_mul_attachKet` — `W_{Be}` (`WBedef`).
-* `LGT.Digital.disjoint_plaquetteLinks`,
-  `LGT.Digital.existsUnique_plaquetteParity_mem_plaquetteLinks` — the links of the even and odd
-  plaquettes.
-* `LGT.Digital.evenOdd_magnetic_evolution`, `LGT.Digital.oddEven_magnetic_evolution` —
+* `LGT.Digital.EvenOddSplitting.evenOdd_magnetic_evolution`,
+  `LGT.Digital.EvenOddSplitting.oddEven_magnetic_evolution` —
   `W_{Be} W_{Bo} = W_{Bo} W_{Be} = e^{-i H_B τ}`, exactly.
 -/
 
@@ -183,16 +179,6 @@ theorem ctrlMul_mulSingle_digital_evolution (j : C) (c : X → G) (f : G → ℂ
       attachKet (Pi.single (1 : C → G) (1 : ℂ)) * exp (s • diagonal fun x ↦ f (c x)) := by
   rw [ctrlMul_digital_evolution]
   simp
-
-/-- **A parallel digital step**: the controls `j` are translated together by `c j`, and
-`e^{s Σ_j f_j}` acts on the controls, `f_j` acting on the control `j`; the step acts on
-`|ψ⟩ ⊗ |e, …, e⟩` as `e^{s Σ_j f(c j)}` and returns every control to `|e⟩`. -/
-theorem ctrlMul_pi_digital_evolution (c : C → X → G) (f : G → ℂ) (s : ℂ) :
-    (ctrlMul ℂ fun x j ↦ c j x)ᴴ *
-        ((1 : Matrix X X ℂ) ⊗ₖ exp (s • diagonal fun h : C → G ↦ ∑ j, f (h j))) *
-        (ctrlMul ℂ fun x j ↦ c j x) * attachKet (Pi.single (1 : C → G) (1 : ℂ)) =
-      attachKet (Pi.single (1 : C → G) (1 : ℂ)) * exp (s • diagonal fun x ↦ ∑ j, f (c j x)) :=
-  ctrlMul_digital_evolution (fun x j ↦ c j x) (fun h ↦ ∑ j, f (h j)) s
 
 /-- **Exponentials of commuting diagonal matrices multiply**: in any order,
 `∏ e^{s F_i} = e^{s Σ F_i}`. -/
@@ -384,316 +370,240 @@ variable {C : Type*} [Fintype C] [DecidableEq C]
 
 variable (𝕜) in
 /-- **The simultaneous interaction of several controls with one link each**: the control `j`
-interacts with the link `ε j`, `|g⟩|h⟩ ↦ |g⟩|(g(ε j) h j)_j⟩`. For the links below the even
-plaquettes this is `𝒰_{1e}` of `U1edef` (arXiv:1607.08121, lines 560–564). -/
-def multiLinkCtrl [CommRing 𝕜] (ε : C → E) :
+interacts with the link `ε j`, `|g⟩|h⟩ ↦ |g⟩|(g(ε j) h j)_j⟩`; a control with `ε j = none` rests.
+For the links below the even plaquettes this is `𝒰_{1e}` of `U1edef` (arXiv:1607.08121,
+lines 560–564). -/
+def multiLinkCtrl [CommRing 𝕜] (ε : C → Option E) :
     Matrix ((E → G) × (C → G)) ((E → G) × (C → G)) 𝕜 :=
-  ctrlMul 𝕜 fun g j ↦ g (ε j)
+  ctrlMul 𝕜 fun g j ↦ (ε j).elim 1 g
 
 /-- **The simultaneous interaction is the product of the single ones**, in any order:
 `𝒰_{1e} = ∏_{x even} 𝒰_1(x)`, where `𝒰_1(x)` couples the control of `x` alone to its link.
 Source: arXiv:1607.08121, `U1edef`–`U4edef`, lines 559–581. -/
-theorem multiLinkCtrl_eq_list_prod [CommRing 𝕜] (ε : C → E) {l : List C} (hl : l.Nodup)
+theorem multiLinkCtrl_eq_list_prod [CommRing 𝕜] (ε : C → Option E) {l : List C} (hl : l.Nodup)
     (hmem : ∀ j, j ∈ l) :
     multiLinkCtrl 𝕜 (G := G) ε =
-      (l.map fun j ↦ ctrlMul 𝕜 fun g : E → G ↦ Pi.mulSingle j (g (ε j))).prod :=
-  (list_prod_ctrlMul_mulSingle (𝕜 := 𝕜) hl hmem fun j (g : E → G) ↦ g (ε j)).symm
+      (l.map fun j ↦ ctrlMul 𝕜 fun g : E → G ↦ Pi.mulSingle j ((ε j).elim 1 g)).prod :=
+  (list_prod_ctrlMul_mulSingle (𝕜 := 𝕜) hl hmem fun j (g : E → G) ↦ (ε j).elim 1 g).symm
 
 variable (𝕜) in
 /-- **The parallel plaquette sequence**: every control `j` is translated by the holonomy of the
-path `p (pos j)` of the plaquette in which it is placed. On the square lattice it is the
-product of the four simultaneous link interactions
+path `p i` of the plaquette `pos j = some i` in which it is placed; a control with `pos j = none`
+rests. On the square lattice it is the product of the four simultaneous link interactions
 (`LGT.Digital.parallelPlaquetteCtrl_eq`). -/
-def parallelCtrl [CommRing 𝕜] (p : ∀ i, Λ.Path (s i) (t i)) (pos : C → P) :
+def parallelCtrl [CommRing 𝕜] (p : ∀ i, Λ.Path (s i) (t i)) (pos : C → Option P) :
     Matrix ((E → G) × (C → G)) ((E → G) × (C → G)) 𝕜 :=
-  ctrlMul 𝕜 fun g j ↦ (p (pos j)).holonomy g
+  ctrlMul 𝕜 fun g j ↦ (pos j).elim 1 fun i ↦ (p i).holonomy g
 
 /-- **The parallel plaquette sequence is the product of the single-plaquette sequences**, each
 acting on its own control, in any order: the corrected second equality of `Upedef`,
 `𝒰_□e = ∏_{x even} 𝒰_□(x)` (arXiv:1607.08121, lines 583–585). -/
-theorem parallelCtrl_eq_list_prod [CommRing 𝕜] (p : ∀ i, Λ.Path (s i) (t i)) (pos : C → P)
+theorem parallelCtrl_eq_list_prod [CommRing 𝕜] (p : ∀ i, Λ.Path (s i) (t i)) (pos : C → Option P)
     {l : List C} (hl : l.Nodup) (hmem : ∀ j, j ∈ l) :
     parallelCtrl 𝕜 (G := G) p pos =
-      (l.map fun j ↦ ctrlMul 𝕜 fun g : E → G ↦ Pi.mulSingle j ((p (pos j)).holonomy g)).prod :=
-  (list_prod_ctrlMul_mulSingle (𝕜 := 𝕜) hl hmem fun j (g : E → G) ↦ (p (pos j)).holonomy g).symm
+      (l.map fun j ↦ ctrlMul 𝕜 fun g : E → G ↦
+        Pi.mulSingle j ((pos j).elim 1 fun i ↦ (p i).holonomy g)).prod :=
+  (list_prod_ctrlMul_mulSingle (𝕜 := 𝕜) hl hmem
+    fun j (g : E → G) ↦ (pos j).elim 1 fun i ↦ (p i).holonomy g).symm
 
 variable (𝕜) in
-/-- **The magnetic operator of several controls**, `H̃_{B,e} = Σ_j Tr(Ũ_j + Ũ_j†)`, with the
-term of the control `j` acting on that control alone. Source: arXiv:1607.08121, lines
-589. -/
-def parallelMagneticControl [CommRing 𝕜] (D : G →* Matrix n n 𝕜) :
+/-- **The parallel plaquette sequence of square plaquettes**, with links `ℓ₁ i`, `ℓ₂ i`, `ℓ₃ i`,
+`ℓ₄ i`, and the controls placed in the plaquettes `pos j`: the four simultaneous link
+interactions `𝒰_{1e}`, `𝒰_{2e}`, `𝒰†_{3e}`, `𝒰†_{4e}`, multiplied as
+`𝒰_{1e} 𝒰_{2e} 𝒰†_{3e} 𝒰†_{4e}`, the order of `S_□` at line 525. Source: arXiv:1607.08121,
+`U1edef`–`Upedef`, lines 559–585. -/
+def parallelPlaquetteCtrl [CommRing 𝕜] [StarRing 𝕜] (ℓ₁ ℓ₂ ℓ₃ ℓ₄ : P → E) (pos : C → Option P) :
+    Matrix ((E → G) × (C → G)) ((E → G) × (C → G)) 𝕜 :=
+  multiLinkCtrl 𝕜 (fun j ↦ (pos j).map ℓ₁) * multiLinkCtrl 𝕜 (fun j ↦ (pos j).map ℓ₂) *
+    (multiLinkCtrl 𝕜 fun j ↦ (pos j).map ℓ₃)ᴴ * (multiLinkCtrl 𝕜 fun j ↦ (pos j).map ℓ₄)ᴴ
+
+/-- **The four simultaneous link interactions translate every control by the holonomy of its
+plaquette**: when the plaquettes have the holonomy `g₁ g₂ g₃⁻¹ g₄⁻¹`,
+`𝒰_{1e} 𝒰_{2e} 𝒰†_{3e} 𝒰†_{4e}` is the parallel plaquette sequence. Source: arXiv:1607.08121,
+`Upedef`, lines 583–586, with the order of line 525. -/
+theorem parallelPlaquetteCtrl_eq [CommRing 𝕜] [StarRing 𝕜] {p : ∀ i, Λ.Path (s i) (t i)}
+    {ℓ₁ ℓ₂ ℓ₃ ℓ₄ : P → E} (h : ∀ (g : E → G) i,
+      (p i).holonomy g = g (ℓ₁ i) * g (ℓ₂ i) * (g (ℓ₃ i))⁻¹ * (g (ℓ₄ i))⁻¹) (pos : C → Option P) :
+    parallelPlaquetteCtrl 𝕜 (G := G) ℓ₁ ℓ₂ ℓ₃ ℓ₄ pos = parallelCtrl 𝕜 p pos := by
+  simp only [parallelPlaquetteCtrl, multiLinkCtrl, conjTranspose_ctrlMul, ctrlMul_mul,
+    parallelCtrl]
+  congr 1
+  funext g j
+  cases hj : pos j <;> simp [hj, h, mul_assoc]
+
+variable (𝕜) in
+/-- **The magnetic operator of several controls**, `H̃_{B,e} = Σ_j Tr(Ũ_j + Ũ_j†)`, the sum over
+the controls placed in a plaquette, with the term of the control `j` acting on that control
+alone. Source: arXiv:1607.08121, line 589. -/
+def parallelMagneticControl [CommRing 𝕜] (D : G →* Matrix n n 𝕜) (pos : C → Option P) :
     Matrix (C → G) (C → G) 𝕜 :=
-  ∑ j, diagonal fun h : C → G ↦ (D (h j)).trace + (D (h j)⁻¹).trace
+  ∑ j, diagonal fun h : C → G ↦ (pos j).elim 0 fun _ ↦ (D (h j)).trace + (D (h j)⁻¹).trace
 
 /-- **The parallel magnetic step** `𝒰_□e† e^{-i λ H̃_{B,e} τ} 𝒰_□e` with the controls placed in
 the plaquettes `pos j`. Source: arXiv:1607.08121, lines 559–604. -/
 def parallelMagneticStep (D : G →* Matrix n n ℂ) (lam τ : ℂ) (p : ∀ i, Λ.Path (s i) (t i))
-    (pos : C → P) : Matrix ((E → G) × (C → G)) ((E → G) × (C → G)) ℂ :=
+    (pos : C → Option P) : Matrix ((E → G) × (C → G)) ((E → G) × (C → G)) ℂ :=
   (parallelCtrl ℂ p pos)ᴴ * ((1 : Matrix (E → G) (E → G) ℂ) ⊗ₖ
-    exp ((-Complex.I * τ) • (lam • parallelMagneticControl ℂ D))) * parallelCtrl ℂ p pos
+    exp ((-Complex.I * τ) • (lam • parallelMagneticControl ℂ D pos))) * parallelCtrl ℂ p pos
 
 /-- **The parallel magnetic step is exact**: with every control in `|e⟩`, it acts on the links
-as `e^{-i τ Σ_j H_B(pos j)}` and returns every control to `|e⟩`; for the even plaquettes this
-is `W_{Be}` (arXiv:1607.08121, `WBedef`, lines 597–609). -/
+as `e^{-i τ Σ_j H_B(pos j)}`, the sum over the controls placed in a plaquette, and returns every
+control to `|e⟩`; for the even plaquettes this is `W_{Be}` (arXiv:1607.08121, `WBedef`,
+lines 597–609). -/
 theorem parallelMagneticStep_mul_attachKet (D : G →* Matrix n n ℂ) (lam τ : ℂ)
-    (p : ∀ i, Λ.Path (s i) (t i)) (pos : C → P) :
+    (p : ∀ i, Λ.Path (s i) (t i)) (pos : C → Option P) :
     parallelMagneticStep D lam τ p pos * attachKet (Pi.single (1 : C → G) (1 : ℂ)) =
       attachKet (Pi.single (1 : C → G) (1 : ℂ)) *
-        exp ((-Complex.I * τ) • ∑ j, magneticTerm D lam (p (pos j))) := by
-  have hc : lam • parallelMagneticControl ℂ D =
-      diagonal fun h : C → G ↦ ∑ j, lam * ((D (h j)).trace + (D (h j)⁻¹).trace) := by
+        exp ((-Complex.I * τ) • ∑ j, (pos j).elim 0 fun i ↦ magneticTerm D lam (p i)) := by
+  have hc : lam • parallelMagneticControl ℂ D pos = diagonal fun h : C → G ↦
+      ∑ j, (pos j).elim 0 fun _ ↦ lam * ((D (h j)).trace + (D (h j)⁻¹).trace) := by
     rw [parallelMagneticControl, ← diagonal_finsetSum, ← diagonal_smul]
     congr 1
     funext h
-    simp [Finset.mul_sum]
-  rw [parallelMagneticStep, hc, sum_magneticTerm_eq_diagonal, parallelCtrl]
-  exact ctrlMul_pi_digital_evolution (fun j (g : E → G) ↦ (p (pos j)).holonomy g)
-    (fun h ↦ lam * ((D h).trace + (D h⁻¹).trace)) (-Complex.I * τ)
+    simp only [Pi.smul_apply, smul_eq_mul, Finset.mul_sum]
+    exact Finset.sum_congr rfl fun j _ ↦ by cases pos j <;> simp
+  have hs : ∑ j, ((pos j).elim 0 fun i ↦ magneticTerm D lam (p i)) =
+      diagonal fun g : E → G ↦ ∑ j, (pos j).elim 0 fun _ ↦
+        lam * ((D ((pos j).elim 1 fun i ↦ (p i).holonomy g)).trace +
+          (D ((pos j).elim 1 fun i ↦ (p i).holonomy g)⁻¹).trace) := by
+    rw [diagonal_finsetSum]
+    refine Finset.sum_congr rfl fun j _ ↦ ?_
+    cases pos j with
+    | none => exact diagonal_zero.symm
+    | some i => rfl
+  rw [parallelMagneticStep, hc, hs, parallelCtrl]
+  exact ctrlMul_digital_evolution _
+    (fun h : C → G ↦ ∑ j, (pos j).elim 0 fun _ ↦ lam * ((D (h j)).trace + (D (h j)⁻¹).trace)) _
+
+omit [Fintype G] [DecidableEq E] [DecidableEq C] in
+/-- The magnetic terms of placed controls add up to a diagonal matrix. -/
+theorem exists_sum_magneticTerm_eq_diagonal (D : G →* Matrix n n ℂ) (lam : ℂ)
+    (p : ∀ i, Λ.Path (s i) (t i)) (pos : C → Option P) :
+    ∃ F, ∑ j, ((pos j).elim 0 fun i ↦ magneticTerm D lam (p i)) = diagonal F := by
+  refine ⟨fun g ↦ ∑ j, (pos j).elim 0 fun i ↦
+    lam * ((D ((p i).holonomy g)).trace + (D ((p i).holonomy g)⁻¹).trace), ?_⟩
+  rw [diagonal_finsetSum]
+  refine Finset.sum_congr rfl fun j _ ↦ ?_
+  cases pos j with
+  | none => exact diagonal_zero.symm
+  | some i => rfl
+
+omit [DecidableEq C] in
+/-- **`W_{Be}` and `W_{Bo}` commute**: the evolutions of the links by the magnetic terms of two
+placements of the controls commute. Source: arXiv:1607.08121, line 709. -/
+theorem commute_exp_smul_sum_magneticTerm {C' : Type*} [Fintype C'] (D : G →* Matrix n n ℂ)
+    (lam c : ℂ) (p : ∀ i, Λ.Path (s i) (t i)) (pos : C → Option P) (pos' : C' → Option P) :
+    Commute (exp (c • ∑ j, (pos j).elim 0 fun i ↦ magneticTerm D lam (p i)))
+      (exp (c • ∑ j, (pos' j).elim 0 fun i ↦ magneticTerm D lam (p i))) := by
+  obtain ⟨F, hF⟩ := exists_sum_magneticTerm_eq_diagonal D lam p pos
+  obtain ⟨F', hF'⟩ := exists_sum_magneticTerm_eq_diagonal D lam p pos'
+  rw [hF, hF', exp_smul_diagonal, exp_smul_diagonal]
+  exact commute_diagonal _ _
 
 /-- **Two parallel steps with the same controls compose**: the controls, back in `|e⟩` after the
 first step, are moved to the plaquettes `pos'` for the second, and the two steps act on the
 links as `e^{-i τ (Σ_j H_B(pos j) + Σ_j H_B(pos' j))}`. Source: arXiv:1607.08121, lines
 554–556 and 611. -/
 theorem parallelMagneticStep_mul_parallelMagneticStep_mul_attachKet (D : G →* Matrix n n ℂ)
-    (lam τ : ℂ) (p : ∀ i, Λ.Path (s i) (t i)) (pos pos' : C → P) :
+    (lam τ : ℂ) (p : ∀ i, Λ.Path (s i) (t i)) (pos pos' : C → Option P) :
     parallelMagneticStep D lam τ p pos * parallelMagneticStep D lam τ p pos' *
         attachKet (Pi.single (1 : C → G) (1 : ℂ)) =
       attachKet (Pi.single (1 : C → G) (1 : ℂ)) * exp ((-Complex.I * τ) •
-        (∑ j, magneticTerm D lam (p (pos j)) + ∑ j, magneticTerm D lam (p (pos' j)))) := by
+        (∑ j, ((pos j).elim 0 fun i ↦ magneticTerm D lam (p i)) +
+          ∑ j, (pos' j).elim 0 fun i ↦ magneticTerm D lam (p i))) := by
+  obtain ⟨F, hF⟩ := exists_sum_magneticTerm_eq_diagonal D lam p pos
+  obtain ⟨F', hF'⟩ := exists_sum_magneticTerm_eq_diagonal D lam p pos'
   rw [Matrix.mul_assoc, parallelMagneticStep_mul_attachKet, ← Matrix.mul_assoc,
-    parallelMagneticStep_mul_attachKet, Matrix.mul_assoc, sum_magneticTerm_eq_diagonal,
-    sum_magneticTerm_eq_diagonal, diagonal_add,
+    parallelMagneticStep_mul_attachKet, Matrix.mul_assoc, hF, hF', diagonal_add,
     exp_smul_diagonal_add]
 
 end Magnetic
 
-/-! ### The square lattice: links of the plaquettes and their parity -/
+/-! ### The even–odd scheme -/
 
-section Torus
+/-- **An even–odd splitting of the plaquettes** for the parallel scheme with one control in each
+even plaquette: a parity of the plaquettes, and a way of moving the controls from the even
+plaquettes such that every odd plaquette is reached by exactly one control. A control `j` with
+`move j = none` rests during the odd step: an open lattice can have more even than odd plaquettes.
+Source: arXiv:1607.08121, lines 437–442, 554–556 and 611. -/
+structure EvenOddSplitting (P : Type*) where
+  /-- The parity of a plaquette. -/
+  parity : P → ZMod 2
+  /-- The odd plaquette to which the control of an even plaquette is moved. -/
+  move : {i // parity i = 0} → Option {i // ¬parity i = 0}
+  /-- Every odd plaquette is reached by exactly one control. -/
+  existsUnique_move : ∀ i, ∃! j, move j = some i
 
-variable {L : ℕ}
+namespace EvenOddSplitting
 
-/-- The links of the plaquette at `v`: `(v, 1)`, `(v + 1̂, 2)`, `(v + 2̂, 1)` and `(v, 2)`. -/
-def plaquetteLinks (v : ZMod L × ZMod L) : Finset ((ZMod L × ZMod L) × Bool) :=
-  {(v, false), ((v.1 + 1, v.2), true), ((v.1, v.2 + 1), false), (v, true)}
+variable {P : Type*} (Ω : EvenOddSplitting P)
 
-omit [DecidableEq G] [Fintype G] in
-/-- **A plaquette acts on its own links only**: its holonomy depends on the configuration of its
-four links alone. -/
-theorem holonomy_squarePlaquette_congr {v : ZMod L × ZMod L}
-    {g g' : (ZMod L × ZMod L) × Bool → G} (h : ∀ e ∈ plaquetteLinks v, g e = g' e) :
-    (squarePlaquette v).holonomy g = (squarePlaquette v).holonomy g' := by
-  simp only [holonomy_squarePlaquette]
-  rw [h _ (by simp [plaquetteLinks]), h ((v.1 + 1, v.2), true) (by simp [plaquetteLinks]),
-    h ((v.1, v.2 + 1), false) (by simp [plaquetteLinks]), h (v, true) (by simp [plaquetteLinks])]
+/-- **The even plaquettes**; they index the controls of the parallel scheme. Source:
+arXiv:1607.08121, lines 437–442 and 556. -/
+abbrev Even : Type _ :=
+  {i // Ω.parity i = 0}
 
-/-- **A horizontal link lies in two plaquettes**: `(w, 1)` is a link of the plaquettes at `w`
-and at `w - 2̂`. Source: arXiv:1607.08121, line 554. -/
-theorem mem_plaquetteLinks_false {v w : ZMod L × ZMod L} :
-    (w, false) ∈ plaquetteLinks v ↔ v = w ∨ v = (w.1, w.2 - 1) := by
-  simp only [plaquetteLinks, Finset.mem_insert, Finset.mem_singleton, Prod.ext_iff,
-    eq_sub_iff_add_eq]
-  grind
+/-- The placement of the controls in the even plaquettes. -/
+def evenPos (j : Ω.Even) : Option P :=
+  some j.val
 
-/-- **A vertical link lies in two plaquettes**: `(w, 2)` is a link of the plaquettes at `w`
-and at `w - 1̂`. Source: arXiv:1607.08121, line 554. -/
-theorem mem_plaquetteLinks_true {v w : ZMod L × ZMod L} :
-    (w, true) ∈ plaquetteLinks v ↔ v = w ∨ v = (w.1 - 1, w.2) := by
-  simp only [plaquetteLinks, Finset.mem_insert, Finset.mem_singleton, Prod.ext_iff,
-    eq_sub_iff_add_eq]
-  grind
+/-- The placement of the controls in the odd plaquettes. -/
+def oddPos (j : Ω.Even) : Option P :=
+  (Ω.move j).map Subtype.val
 
-/-- **The parity of a plaquette**, `x₁ + x₂ mod 2`, defined on the torus when `L` is even.
-Source: arXiv:1607.08121, lines 437–442 and 554. -/
-def plaquetteParity (hL : 2 ∣ L) (v : ZMod L × ZMod L) : ZMod 2 :=
-  ZMod.castHom hL (ZMod 2) (v.1 + v.2)
+/-- **The controls in the odd plaquettes visit each of them once**: a sum over the controls of a
+function of the odd plaquette they are placed in is the sum over the odd plaquettes. -/
+theorem sum_elim_oddPos [Fintype P] {M : Type*} [AddCommMonoid M] (f : P → M) :
+    ∑ j, (Ω.oddPos j).elim 0 f = ∑ i : {i // ¬Ω.parity i = 0}, f i.val := by
+  classical
+  have h1 : ∀ j, (Ω.oddPos j).elim 0 f =
+      ∑ i : {i // ¬Ω.parity i = 0}, if Ω.move j = some i then f i.val else 0 := fun j ↦ by
+    rw [oddPos]
+    cases Ω.move j with
+    | none => simp
+    | some i => simp [Finset.sum_ite_eq]
+  simp_rw [h1]
+  rw [Finset.sum_comm]
+  refine Finset.sum_congr rfl fun i _ ↦ ?_
+  obtain ⟨j, hj, hu⟩ := Ω.existsUnique_move i
+  rw [Finset.sum_eq_single j (fun j' _ hj' ↦ ite_eq_right fun h ↦ hj' (hu j' h))
+    (fun h ↦ absurd (Finset.mem_univ j) h), ite_eq_left hj]
 
-/-- Every plaquette is even or odd. -/
-theorem plaquetteParity_eq_zero_or_eq_one (hL : 2 ∣ L) (v : ZMod L × ZMod L) :
-    plaquetteParity hL v = 0 ∨ plaquetteParity hL v = 1 := by
-  generalize plaquetteParity hL v = p
-  revert p
-  decide
+/-- **The even and the odd plaquettes are all plaquettes**: `Σ_{even} f + Σ_{odd} f = Σ f`, both
+sums taken over the controls. Source: arXiv:1607.08121, lines 437–442. -/
+theorem sum_evenPos_add_sum_oddPos [Fintype P] {M : Type*} [AddCommMonoid M] (f : P → M) :
+    ∑ j, (Ω.evenPos j).elim 0 f + ∑ j, (Ω.oddPos j).elim 0 f = ∑ i, f i := by
+  rw [sum_elim_oddPos, ← Fintype.sum_subtype_add_sum_subtype (fun i ↦ Ω.parity i = 0)]
+  rfl
 
-theorem plaquetteParity_add (hL : 2 ∣ L) (v w : ZMod L × ZMod L) :
-    plaquetteParity hL (v + w) = plaquetteParity hL v + plaquetteParity hL w := by
-  simp only [plaquetteParity, Prod.fst_add, Prod.snd_add, map_add]
-  ring
+variable [Fintype P] [DecidableEq P] {V E n : Type*} [Fintype E] [DecidableEq E]
+  {Λ : Lattice V E} [Fintype n] [DecidableEq n] {s t : P → V} (p : ∀ i, Λ.Path (s i) (t i))
 
-theorem plaquetteParity_mk_sub_one (hL : 2 ∣ L) (a b : ZMod L) :
-    plaquetteParity hL (a - 1, b) = plaquetteParity hL (a, b) + 1 := by
-  simp only [plaquetteParity, map_add, map_sub, map_one]
-  generalize ZMod.castHom hL (ZMod 2) a = x
-  generalize ZMod.castHom hL (ZMod 2) b = y
-  revert x y
-  decide
-
-theorem plaquetteParity_mk_mk_sub_one (hL : 2 ∣ L) (a b : ZMod L) :
-    plaquetteParity hL (a, b - 1) = plaquetteParity hL (a, b) + 1 := by
-  simp only [plaquetteParity, map_add, map_sub, map_one]
-  generalize ZMod.castHom hL (ZMod 2) a = x
-  generalize ZMod.castHom hL (ZMod 2) b = y
-  revert x y
-  decide
-
-private theorem ne_add_one_zmod_two (x : ZMod 2) : x ≠ x + 1 := by
-  revert x
-  decide
-
-/-- **Plaquettes of the same parity share no link**: the stators of all even plaquettes, or of
-all odd ones, can be created at once, each link belonging to one stator. Source:
-arXiv:1607.08121, line 554. -/
-theorem disjoint_plaquetteLinks (hL : 2 ∣ L) {v w : ZMod L × ZMod L} (hvw : v ≠ w)
-    (hp : plaquetteParity hL v = plaquetteParity hL w) :
-    Disjoint (plaquetteLinks v) (plaquetteLinks w) := by
-  rw [Finset.disjoint_left]
-  rintro ⟨u, (_ | _)⟩ hv hw
-  · rw [mem_plaquetteLinks_false] at hv hw
-    rcases hv with rfl | rfl <;> rcases hw with rfl | rfl
-    · exact hvw rfl
-    · exact ne_add_one_zmod_two _ (hp.trans (plaquetteParity_mk_mk_sub_one hL _ _))
-    · exact ne_add_one_zmod_two _ (hp.symm.trans (plaquetteParity_mk_mk_sub_one hL _ _))
-    · exact hvw rfl
-  · rw [mem_plaquetteLinks_true] at hv hw
-    rcases hv with rfl | rfl <;> rcases hw with rfl | rfl
-    · exact hvw rfl
-    · exact ne_add_one_zmod_two _ (hp.trans (plaquetteParity_mk_sub_one hL _ _))
-    · exact ne_add_one_zmod_two _ (hp.symm.trans (plaquetteParity_mk_sub_one hL _ _))
-    · exact hvw rfl
-
-/-- **Every link lies in exactly one plaquette of each parity**, so that every link takes part
-in one stator of the even step and one of the odd step. Source: arXiv:1607.08121, line 554. -/
-theorem existsUnique_plaquetteParity_mem_plaquetteLinks (hL : 2 ∣ L)
-    (e : (ZMod L × ZMod L) × Bool) (a : ZMod 2) :
-    ∃! v, plaquetteParity hL v = a ∧ e ∈ plaquetteLinks v := by
-  obtain ⟨u, b⟩ := e
-  have key : ∀ x y : ZMod 2, y = x + 1 → (x = a ∨ y = a) ∧ ¬(x = a ∧ y = a) := by
-    revert a
-    decide
-  cases b
-  · obtain ⟨hex, huniq⟩ := key _ _ (plaquetteParity_mk_mk_sub_one hL u.1 u.2)
-    simp only [mem_plaquetteLinks_false]
-    rcases hex with h | h
-    · refine ⟨u, ⟨h, Or.inl rfl⟩, ?_⟩
-      rintro v ⟨hv, rfl | rfl⟩
-      · rfl
-      · exact absurd ⟨h, hv⟩ huniq
-    · refine ⟨(u.1, u.2 - 1), ⟨h, Or.inr rfl⟩, ?_⟩
-      rintro v ⟨hv, rfl | rfl⟩
-      · exact absurd ⟨hv, h⟩ huniq
-      · rfl
-  · obtain ⟨hex, huniq⟩ := key _ _ (plaquetteParity_mk_sub_one hL u.1 u.2)
-    simp only [mem_plaquetteLinks_true]
-    rcases hex with h | h
-    · refine ⟨u, ⟨h, Or.inl rfl⟩, ?_⟩
-      rintro v ⟨hv, rfl | rfl⟩
-      · rfl
-      · exact absurd ⟨h, hv⟩ huniq
-    · refine ⟨(u.1 - 1, u.2), ⟨h, Or.inr rfl⟩, ?_⟩
-      rintro v ⟨hv, rfl | rfl⟩
-      · exact absurd ⟨hv, h⟩ huniq
-      · rfl
-
-/-! ### The even–odd scheme on the square lattice -/
-
-variable [NeZero L] {n : Type*} [Fintype n] [DecidableEq n]
-
-variable (𝕜) in
-/-- **The parallel plaquette sequence on the square lattice**, the controls placed in the
-plaquettes `pos j`: the four simultaneous link interactions `𝒰_{1e}`, `𝒰_{2e}`, `𝒰†_{3e}`,
-`𝒰†_{4e}`, multiplied as `𝒰_{1e} 𝒰_{2e} 𝒰†_{3e} 𝒰†_{4e}`, the order of `S_□` at line 525.
-Source: arXiv:1607.08121, `U1edef`–`Upedef`, lines 559–585. -/
-def parallelPlaquetteCtrl [CommRing 𝕜] [StarRing 𝕜] (pos : C → ZMod L × ZMod L) :
-    Matrix (((ZMod L × ZMod L) × Bool → G) × (C → G))
-      (((ZMod L × ZMod L) × Bool → G) × (C → G)) 𝕜 :=
-  multiLinkCtrl 𝕜 (fun j ↦ (pos j, false)) *
-    multiLinkCtrl 𝕜 (fun j ↦ (((pos j).1 + 1, (pos j).2), true)) *
-    (multiLinkCtrl 𝕜 fun j ↦ (((pos j).1, (pos j).2 + 1), false))ᴴ *
-    (multiLinkCtrl 𝕜 fun j ↦ (pos j, true))ᴴ
-
-/-- **The four simultaneous link interactions translate every control by the holonomy of its
-plaquette**: `𝒰_{1e} 𝒰_{2e} 𝒰†_{3e} 𝒰†_{4e}` is the parallel plaquette sequence.
-Source: arXiv:1607.08121, `Upedef`, lines 583–586, with the order of line 525. -/
-theorem parallelPlaquetteCtrl_eq [CommRing 𝕜] [StarRing 𝕜] (pos : C → ZMod L × ZMod L) :
-    parallelPlaquetteCtrl 𝕜 (G := G) pos = parallelCtrl 𝕜 squarePlaquette pos := by
-  simp only [parallelPlaquetteCtrl, multiLinkCtrl, conjTranspose_ctrlMul, ctrlMul_mul,
-    parallelCtrl]
-  congr 1
-  funext g j
-  simp [holonomy_squarePlaquette, mul_assoc]
-
-/-- **The even plaquettes**, those with `x₁ + x₂` even, on the `L × L` torus with `L` even;
-they index the controls of the parallel scheme. Source: arXiv:1607.08121, lines 437–442
-and 556. -/
-abbrev EvenPlaquette (hL : 2 ∣ L) : Type :=
-  {v : ZMod L × ZMod L // plaquetteParity hL v = 0}
-
-/-- Moving the controls one plaquette to the right takes the even plaquettes to the odd ones.
-Source: arXiv:1607.08121, lines 554–556 and 611. -/
-def evenToOdd (hL : 2 ∣ L) :
-    EvenPlaquette hL ≃ {v : ZMod L × ZMod L // ¬plaquetteParity hL v = 0} :=
-  (Equiv.addRight ((1, 0) : ZMod L × ZMod L)).subtypeEquiv fun v ↦ by
-    have h10 : plaquetteParity hL ((1, 0) : ZMod L × ZMod L) = 1 := by
-      change ZMod.castHom hL (ZMod 2) (1 + 0) = 1
-      rw [add_zero, map_one]
-    rw [Equiv.coe_addRight, plaquetteParity_add, h10]
-    generalize plaquetteParity hL v = x
-    revert x
-    decide
-
-omit [Fintype G] in
-/-- **The even and the odd plaquettes make up the magnetic Hamiltonian**:
-`H_{Be} + H_{Bo} = H_B`, the odd plaquettes reached by moving the controls one plaquette to the
-right. Source: arXiv:1607.08121, lines 437–442. -/
-theorem sum_magneticTerm_even_add_odd (hL : 2 ∣ L) [CommRing 𝕜] (D : G →* Matrix n n 𝕜)
-    (lam : 𝕜) :
-    ∑ j : EvenPlaquette hL, magneticTerm D lam (squarePlaquette j.val) +
-        ∑ j : EvenPlaquette hL, magneticTerm D lam (squarePlaquette (j.val + (1, 0))) =
-      magneticHamiltonian D lam squarePlaquette := by
-  rw [magneticHamiltonian, ← Fintype.sum_subtype_add_sum_subtype
-    (fun v ↦ plaquetteParity hL v = 0)]
-  congr 1
-  exact Fintype.sum_equiv (evenToOdd hL) _ _ fun j ↦ rfl
-
-/-- **`W_{Be}` and `W_{Bo}` commute**: the evolutions of the links by two sums of magnetic terms
-commute. Source: arXiv:1607.08121, line 709. -/
-theorem commute_exp_smul_sum_magneticTerm {ι ι' : Type*} [Fintype ι] [Fintype ι']
-    (D : G →* Matrix n n ℂ) (lam c : ℂ) (q : ι → ZMod L × ZMod L)
-    (q' : ι' → ZMod L × ZMod L) :
-    Commute (exp (c • ∑ j, magneticTerm D lam (squarePlaquette (q j))))
-      (exp (c • ∑ j, magneticTerm D lam (squarePlaquette (q' j)))) := by
-  rw [sum_magneticTerm_eq_diagonal, sum_magneticTerm_eq_diagonal, exp_smul_diagonal,
-    exp_smul_diagonal]
-  exact commute_diagonal _ _
-
-/-- **The even–odd magnetic step is exact**: the parallel step on the even plaquettes and the
-parallel step on the odd ones, with the same controls moved one plaquette to the right in
-between, act on `|ψ⟩ ⊗ |e, …, e⟩` as `W_B = W_{Be} W_{Bo} = e^{-i H_B τ}` and return every
-control to `|e⟩`. Here the odd step is applied first, as in `W_B = W_{Be} W_{Bo}` of `EqSeq`.
-Source: arXiv:1607.08121, lines 554–611 and 704–709. -/
-theorem evenOdd_magnetic_evolution (hL : 2 ∣ L) (D : G →* Matrix n n ℂ) (lam τ : ℂ) :
-    parallelMagneticStep D lam τ squarePlaquette (Subtype.val : EvenPlaquette hL → _) *
-        parallelMagneticStep D lam τ squarePlaquette
-          (fun j : EvenPlaquette hL ↦ j.val + (1, 0)) *
-        attachKet (Pi.single (1 : EvenPlaquette hL → G) (1 : ℂ)) =
-      attachKet (Pi.single (1 : EvenPlaquette hL → G) (1 : ℂ)) *
-        exp ((-Complex.I * τ) • magneticHamiltonian D lam squarePlaquette) := by
+/-- **The even–odd magnetic step is exact** on every lattice, for every even–odd splitting of the
+plaquettes: the parallel step on the even plaquettes and the parallel step on the odd ones, with
+the same controls moved in between, act on `|ψ⟩ ⊗ |e, …, e⟩` as
+`W_B = W_{Be} W_{Bo} = e^{-i H_B τ}` and return every control to `|e⟩`. Here the odd step is
+applied first, as in `W_B = W_{Be} W_{Bo}` of `EqSeq`. Source: arXiv:1607.08121, lines 554–611
+and 704–709. -/
+theorem evenOdd_magnetic_evolution (D : G →* Matrix n n ℂ) (lam τ : ℂ) :
+    parallelMagneticStep D lam τ p Ω.evenPos * parallelMagneticStep D lam τ p Ω.oddPos *
+        attachKet (Pi.single (1 : Ω.Even → G) (1 : ℂ)) =
+      attachKet (Pi.single (1 : Ω.Even → G) (1 : ℂ)) *
+        exp ((-Complex.I * τ) • magneticHamiltonian D lam p) := by
   rw [parallelMagneticStep_mul_parallelMagneticStep_mul_attachKet,
-    sum_magneticTerm_even_add_odd]
+    Ω.sum_evenPos_add_sum_oddPos, magneticHamiltonian]
 
 /-- **The even–odd magnetic step in the other order**: the even step first, then the odd
 one, as in the description of the scheme. Source: arXiv:1607.08121, lines 554–611. -/
-theorem oddEven_magnetic_evolution (hL : 2 ∣ L) (D : G →* Matrix n n ℂ) (lam τ : ℂ) :
-    parallelMagneticStep D lam τ squarePlaquette
-          (fun j : EvenPlaquette hL ↦ j.val + (1, 0)) *
-        parallelMagneticStep D lam τ squarePlaquette (Subtype.val : EvenPlaquette hL → _) *
-        attachKet (Pi.single (1 : EvenPlaquette hL → G) (1 : ℂ)) =
-      attachKet (Pi.single (1 : EvenPlaquette hL → G) (1 : ℂ)) *
-        exp ((-Complex.I * τ) • magneticHamiltonian D lam squarePlaquette) := by
+theorem oddEven_magnetic_evolution (D : G →* Matrix n n ℂ) (lam τ : ℂ) :
+    parallelMagneticStep D lam τ p Ω.oddPos * parallelMagneticStep D lam τ p Ω.evenPos *
+        attachKet (Pi.single (1 : Ω.Even → G) (1 : ℂ)) =
+      attachKet (Pi.single (1 : Ω.Even → G) (1 : ℂ)) *
+        exp ((-Complex.I * τ) • magneticHamiltonian D lam p) := by
   rw [parallelMagneticStep_mul_parallelMagneticStep_mul_attachKet, add_comm,
-    sum_magneticTerm_even_add_odd]
+    Ω.sum_evenPos_add_sum_oddPos, magneticHamiltonian]
 
-end Torus
+end EvenOddSplitting
 
 end Digital
 

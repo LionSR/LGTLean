@@ -108,7 +108,7 @@ theorem leastEnergy_le {k : ℕ}
     leastEnergy Λ plaq g ≤ minMaxValue (hamiltonianKS Λ plaq g) S k := by
   rw [minMaxValue_eq_minMaxValueOn, minMaxValueOn]
   rw [minMaxBounds_eq_minMaxBoundsOn] at hne
-  exact le_csInf hne fun e he ↦ le_of_mem_minMaxBoundsOn leastEnergy_mul_le he
+  exact le_csInf hne fun e he ↦ le_of_mem_minMaxBoundsOn_of_forall leastEnergy_mul_le he
 
 /-- **The energy of the tails of the flux of a link** in compact QED: a state with `|E_e| > n` has
 energy at least `E₀ + (g²/2) (n + 1)² - 2 d / g²`, where `d` bounds the number of plaquettes that

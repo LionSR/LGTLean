@@ -3,12 +3,12 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
-import Mathlib.Algebra.MvPolynomial.PDeriv
-import Mathlib.RingTheory.MvPolynomial.Homogeneous
-import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
-import Mathlib.Analysis.Complex.Basic
-import QICLean.Algebra.Unitary.SingletMatrix
 import LGTLean.Rep.MatrixRepresentation
+import Mathlib.Algebra.MvPolynomial.PDeriv
+import Mathlib.Analysis.Complex.Basic
+import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
+import Mathlib.RingTheory.MvPolynomial.Homogeneous
+import QICLean.Algebra.Unitary.SingletMatrix
 
 /-!
 # The irreducible representations of `SU(2)` on homogeneous polynomials
@@ -168,9 +168,8 @@ theorem subst_X (A : Matrix (Fin 2) (Fin 2) ℂ) (i : Fin 2) :
 theorem subst_mul (A B : Matrix (Fin 2) (Fin 2) ℂ) :
     (subst A).comp (subst B) = subst (B * A) := by
   refine MvPolynomial.algHom_ext fun i ↦ ?_
-  simp only [AlgHom.comp_apply, subst_X, map_sum, map_smul, Matrix.mul_apply, Finset.sum_smul,
-    smul_smul, Finset.smul_sum]
-  rw [Finset.sum_comm]
+  simp only [AlgHom.comp_apply, subst_X, map_sum, map_smul]
+  exact Matrix.sum_smul_sum_smul B A X i
 
 theorem subst_one : subst 1 = AlgHom.id ℂ Poly := by
   refine MvPolynomial.algHom_ext fun i ↦ ?_
@@ -192,7 +191,7 @@ theorem rep_mul (k : ℕ) (M N : Matrix (Fin 2) (Fin 2) ℂ) :
     rep k (M * N) = rep k M * rep k N := by
   rw [rep, rep, rep, ← mat_comp (L := (subst Nᵀ).toLinearMap)
     fun p hp ↦ isHomogeneous_subst _ hp]
-  congr 1
+  refine congrArg (mat k k) ?_
   rw [← AlgHom.comp_toLinearMap, subst_mul, Matrix.transpose_mul]
 
 theorem rep_one (k : ℕ) : rep k 1 = 1 := by

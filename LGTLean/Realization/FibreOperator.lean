@@ -184,7 +184,7 @@ theorem translateOp_mul_fibreOp {T : X → X} (hT : MeasurePreserving T ν ν) {
 
 variable (ν) in
 /-- **The probability density** `p(x) = ‖ψ(x)‖² / ∫ ‖ψ(y)‖² dν(y)` of a family. Source:
-arXiv:1710.11013, lines 201–204. -/
+arXiv:1710.11013, lines 202–204. -/
 def density (ψ : X → H) (x : X) : ℝ :=
   ‖ψ x‖ ^ 2 / ∫ y, ‖ψ y‖ ^ 2 ∂ν
 
@@ -279,7 +279,7 @@ theorem expect_eq_integral_div {ψ : X → H} (hψ : MemLp ψ 2 ν) {A : Lp H 2 
     rw [div_mul_div_cancel₀ (pow_ne_zero 2 h')]
 
 /-- **The expectation value of an operator acting in every fibre** is the average over `p` of the
-expectation values in the fibres. Source: arXiv:1710.11013, appendix `appe`, lines 531–550. -/
+expectation values in the fibres. Source: arXiv:1710.11013, appendix `appe`, lines 530–550. -/
 theorem expect_of_fibre {ψ : X → H} (hψ : MemLp ψ 2 ν) {A : Lp H 2 ν →ₗ[ℂ] Lp H 2 ν}
     {K : X → H →L[ℂ] H} (hA : A (hψ.toLp ψ) =ᵐ[ν] fun x ↦ K x (ψ x)) :
     expect A (hψ.toLp ψ) =

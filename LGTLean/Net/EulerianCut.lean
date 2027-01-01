@@ -28,11 +28,13 @@ noncomputable section
 
 namespace ManyBody.EulerianState
 
+open LGT (flipDir flipDir_flipDir flipDir_ne)
+
 variable {V E : Type*} [Fintype V] [DecidableEq V] [Fintype E]
 
 /-- The edge ends in `X` whose edges leave `X`. -/
 def cut (ends : E → Bool → V) (X : Finset V) : Finset (E × Bool) :=
-  {d | at' ends d ∈ X ∧ at' ends (flip d) ∉ X}
+  {d | at' ends d ∈ X ∧ at' ends (flipDir d) ∉ X}
 
 /-- **4-edge-connected graphs**: every cut has at least four edges. -/
 def IsFourEdgeConnected (ends : E → Bool → V) : Prop :=
@@ -42,7 +44,7 @@ variable {ends : E → Bool → V}
 
 omit [Fintype V] in
 theorem mem_cut {X : Finset V} {d : E × Bool} :
-    d ∈ cut ends X ↔ at' ends d ∈ X ∧ at' ends (flip d) ∉ X := by
+    d ∈ cut ends X ↔ at' ends d ∈ X ∧ at' ends (flipDir d) ∉ X := by
   simp [cut]
 
 /-- A graph without empty cuts is connected. -/
@@ -51,7 +53,7 @@ theorem isConnected_of_cut (hc : ∀ X : Finset V, X.Nonempty → X ≠ univ →
   classical
   intro u v
   set X : Finset V := univ.filter fun w ↦
-    Relation.ReflTransGen (fun u v ↦ ∃ d, at' ends d = u ∧ at' ends (flip d) = v) u w with hX
+    Relation.ReflTransGen (fun u v ↦ ∃ d, at' ends d = u ∧ at' ends (flipDir d) = v) u w with hX
   by_contra h
   obtain ⟨d, hd⟩ := hc X ⟨u, by simpa [hX] using Relation.ReflTransGen.refl⟩ fun h2 ↦ h (by
     have := h2 ▸ mem_univ v
@@ -69,7 +71,7 @@ variable [DecidableEq E]
 
 /-- There are no loops if there is more than one vertex. -/
 theorem IsFourEdgeConnected.far_ne [Nontrivial V] (hc : IsFourEdgeConnected ends)
-    (h4 : IsFourRegular ends) (d : E × Bool) : at' ends (flip d) ≠ at' ends d := by
+    (h4 : IsFourRegular ends) (d : E × Bool) : at' ends (flipDir d) ≠ at' ends d := by
   intro h
   obtain ⟨w, hw⟩ := exists_ne (at' ends d)
   have h1 := hc {at' ends d} (singleton_nonempty _) fun h2 ↦ hw (by
@@ -89,15 +91,15 @@ theorem IsFourEdgeConnected.far_ne [Nontrivial V] (hc : IsFourEdgeConnected ends
 
 omit [Fintype V] in
 /-- The four edge ends at a vertex without loops. -/
-theorem exists_star (h4 : IsFourRegular ends) (hl : ∀ d, at' ends (flip d) ≠ at' ends d) (v : V) :
-    ∃ x, Star ends v x := by
+theorem exists_star (h4 : IsFourRegular ends) (hl : ∀ d, at' ends (flipDir d) ≠ at' ends d)
+    (v : V) : ∃ x, Star ends v x := by
   have e := (Finset.equivFinOfCardEq (h4 v)).symm
   refine ⟨fun k ↦ (e k).1, fun j k hjk ↦ ?_, fun d ↦ ⟨fun hd ↦ ?_, ?_⟩⟩
   · have hj : at' ends (e j).1 = v := (mem_filter.mp (e j).2).2
     have hk : at' ends (e k).1 = v := (mem_filter.mp (e k).2).2
     by_contra h
     have h1 : (e j).1 ≠ (e k).1 := fun h1 ↦ h (e.injective (Subtype.ext h1))
-    have h2 : (e k).1 = flip (e j).1 := by
+    have h2 : (e k).1 = flipDir (e j).1 := by
       have hjk : (e j).1.1 = (e k).1.1 := hjk
       rcases h5 : (e j).1 with ⟨a, b⟩
       rcases h6 : (e k).1 with ⟨a', b'⟩
@@ -126,20 +128,20 @@ theorem even_card_cut (h4 : IsFourRegular ends) (X : Finset V) : Even #(cut ends
     simp only [mem_filter, mem_univ, true_and]
     exact ⟨fun h ↦ h.2, fun h ↦ ⟨h ▸ hv, h⟩⟩
   have h2 : #{d : E × Bool | at' ends d ∈ X} = #(cut ends X) +
-      #{d : E × Bool | at' ends d ∈ X ∧ at' ends (flip d) ∈ X} := by
+      #{d : E × Bool | at' ends d ∈ X ∧ at' ends (flipDir d) ∈ X} := by
     rw [← card_filter_add_card_filter_not (s := {d : E × Bool | at' ends d ∈ X})
-      (fun d ↦ at' ends (flip d) ∉ X), filter_filter, filter_filter]
+      (fun d ↦ at' ends (flipDir d) ∉ X), filter_filter, filter_filter]
     simp [cut]
-  have h3 : Even #{d : E × Bool | at' ends d ∈ X ∧ at' ends (flip d) ∈ X} := by
-    have h : ∑ _d ∈ ({d : E × Bool | at' ends d ∈ X ∧ at' ends (flip d) ∈ X} :
+  have h3 : Even #{d : E × Bool | at' ends d ∈ X ∧ at' ends (flipDir d) ∈ X} := by
+    have h : ∑ _d ∈ ({d : E × Bool | at' ends d ∈ X ∧ at' ends (flipDir d) ∈ X} :
         Finset (E × Bool)), (1 : ZMod 2) = 0 := by
-      refine sum_involution (fun d _ ↦ flip d) (fun _ _ ↦ by decide) (fun d _ _ ↦ flip_ne d)
-        (fun d hd ↦ ?_) fun d _ ↦ flip_flip d
+      refine sum_involution (fun d _ ↦ flipDir d) (fun _ _ ↦ by decide) (fun d _ _ ↦ flipDir_ne d)
+        (fun d hd ↦ ?_) fun d _ ↦ flipDir_flipDir d
       have := (mem_filter.mp hd).2
-      exact mem_filter.mpr ⟨mem_univ _, this.2, by rw [flip_flip]; exact this.1⟩
+      exact mem_filter.mpr ⟨mem_univ _, this.2, by rw [flipDir_flipDir]; exact this.1⟩
     rw [sum_const, nsmul_eq_mul, mul_one] at h
     exact (ZMod.natCast_eq_zero_iff_even).mp h
-  have h5 : Even (#(cut ends X) + #{d : E × Bool | at' ends d ∈ X ∧ at' ends (flip d) ∈ X}) := by
+  have h5 : Even (#(cut ends X) + #{d : E × Bool | at' ends d ∈ X ∧ at' ends (flipDir d) ∈ X}) := by
     rw [← h2, h1]
     exact ⟨2 * #X, by ring⟩
   exact (Nat.even_add.mp h5).mpr h3
@@ -152,7 +154,7 @@ theorem card_cut_inter_add_card_cut_union_le (X Y : Finset V) :
   refine sum_le_sum fun d _ ↦ ?_
   simp only [mem_inter, mem_union]
   by_cases h1 : at' ends d ∈ X <;> by_cases h2 : at' ends d ∈ Y <;>
-    by_cases h3 : at' ends (flip d) ∈ X <;> by_cases h4 : at' ends (flip d) ∈ Y <;>
+    by_cases h3 : at' ends (flipDir d) ∈ X <;> by_cases h4 : at' ends (flipDir d) ∈ Y <;>
     simp [h1, h2, h3, h4]
 
 variable {v : V} {x : Fin 4 → E × Bool}
@@ -160,28 +162,28 @@ variable {v : V} {x : Fin 4 → E × Bool}
 omit [Fintype V] in
 /-- The cut after adding the vertex. -/
 theorem card_cut_insert (h : Star ends v x) {X : Finset V} (hv : v ∉ X) :
-    #(cut ends (insert v X)) + 2 * #{k | at' ends (flip (x k)) ∈ X} = #(cut ends X) + 4 := by
+    #(cut ends (insert v X)) + 2 * #{k | at' ends (flipDir (x k)) ∈ X} = #(cut ends X) + 4 := by
   have hx : Function.Injective x := fun j k hjk ↦ h.edge_injective (congrArg Prod.fst hjk)
-  have hflip : Function.Injective fun k ↦ flip (x k) := fun j k hjk ↦ hx (by
-    have := congrArg flip hjk
-    simpa [flip_flip] using this)
+  have hflip : Function.Injective fun k ↦ flipDir (x k) := fun j k hjk ↦ hx (by
+    have := congrArg flipDir hjk
+    simpa [flipDir_flipDir] using this)
   -- the common part of the two cuts
   set A : Finset (E × Bool) :=
-    {d | at' ends d ∈ X ∧ at' ends (flip d) ∉ X ∧ at' ends (flip d) ≠ v} with hA
-  have h1 : cut ends X = A ∪ ({k | at' ends (flip (x k)) ∈ X} : Finset (Fin 4)).image
-      fun k ↦ flip (x k) := by
+    {d | at' ends d ∈ X ∧ at' ends (flipDir d) ∉ X ∧ at' ends (flipDir d) ≠ v} with hA
+  have h1 : cut ends X = A ∪ ({k | at' ends (flipDir (x k)) ∈ X} : Finset (Fin 4)).image
+      fun k ↦ flipDir (x k) := by
     ext d
     simp only [mem_cut, hA, mem_union, mem_filter, mem_univ, true_and, mem_image]
     constructor
     · rintro ⟨h2, h3⟩
-      by_cases h4 : at' ends (flip d) = v
+      by_cases h4 : at' ends (flipDir d) = v
       · obtain ⟨k, hk⟩ := (h.at_iff _).mp h4
-        exact Or.inr ⟨k, by rwa [← hk, flip_flip], by rw [← hk, flip_flip]⟩
+        exact Or.inr ⟨k, by rwa [← hk, flipDir_flipDir], by rw [← hk, flipDir_flipDir]⟩
       · exact Or.inl ⟨h2, h3, h4⟩
     · rintro (⟨h2, h3, -⟩ | ⟨k, h2, rfl⟩)
       · exact ⟨h2, h3⟩
-      · exact ⟨h2, by rwa [flip_flip, h.at_eq]⟩
-  have h2 : cut ends (insert v X) = A ∪ ({k | at' ends (flip (x k)) ∉ X} : Finset (Fin 4)).image
+      · exact ⟨h2, by rwa [flipDir_flipDir, h.at_eq]⟩
+  have h2 : cut ends (insert v X) = A ∪ ({k | at' ends (flipDir (x k)) ∉ X} : Finset (Fin 4)).image
       x := by
     ext d
     simp only [mem_cut, hA, mem_union, mem_filter, mem_univ, true_and, mem_image, mem_insert,
@@ -194,18 +196,18 @@ theorem card_cut_insert (h : Star ends v x) {X : Finset V} (hv : v ∉ X) :
     · rintro (⟨h2, h3, h4⟩ | ⟨k, h2, rfl⟩)
       · exact ⟨Or.inr h2, h4, h3⟩
       · exact ⟨Or.inl (h.at_eq k), h.far_ne k, h2⟩
-  have d1 : Disjoint A (({k | at' ends (flip (x k)) ∈ X} : Finset (Fin 4)).image
-      fun k ↦ flip (x k)) := by
+  have d1 : Disjoint A (({k | at' ends (flipDir (x k)) ∈ X} : Finset (Fin 4)).image
+      fun k ↦ flipDir (x k)) := by
     rw [disjoint_left]
     intro d hd hd'
     obtain ⟨k, -, rfl⟩ := mem_image.mp hd'
-    exact (mem_filter.mp hd).2.2.2 (by rw [flip_flip, h.at_eq])
-  have d2 : Disjoint A (({k | at' ends (flip (x k)) ∉ X} : Finset (Fin 4)).image x) := by
+    exact (mem_filter.mp hd).2.2.2 (by rw [flipDir_flipDir, h.at_eq])
+  have d2 : Disjoint A (({k | at' ends (flipDir (x k)) ∉ X} : Finset (Fin 4)).image x) := by
     rw [disjoint_left]
     intro d hd hd'
     obtain ⟨k, -, rfl⟩ := mem_image.mp hd'
     exact hv (h.at_eq k ▸ (mem_filter.mp hd).2.1)
-  have h3 : #{k | at' ends (flip (x k)) ∈ X} + #{k | at' ends (flip (x k)) ∉ X} = 4 := by
+  have h3 : #{k | at' ends (flipDir (x k)) ∈ X} + #{k | at' ends (flipDir (x k)) ∉ X} = 4 := by
     rw [card_filter_add_card_filter_not]
     simp
   rw [h1, h2, card_union_of_disjoint d1, card_union_of_disjoint d2, card_image_of_injective _ hx,
@@ -217,7 +219,7 @@ theorem card_cut_insert (h : Star ends v x) {X : Finset V} (hv : v ∉ X) :
 /-- The edge end of the graph that belongs to one of the split graph. -/
 def oldEnd (x : Fin 4 → E × Bool) : (Away x ⊕ Bool) × Bool → E × Bool
   | (Sum.inl e, b) => (e.1, b)
-  | (Sum.inr i, b) => flip (x (slot i b))
+  | (Sum.inr i, b) => flipDir (x (slot i b))
 
 omit [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E] in
 theorem at'_oldEnd (h : Star ends v x) (d : (Away x ⊕ Bool) × Bool) :
@@ -276,16 +278,17 @@ omit [Fintype V] in
 theorem card_cut_split [Fintype (Away x ⊕ Bool)] [DecidableEq (Away x ⊕ Bool)] (h : Star ends v x)
     (X : Finset {w // w ≠ v}) :
     #(cut ends (X.map (Function.Embedding.subtype _))) = #(cut (splitEnds h) X) +
-      #{k | at' ends (flip (x k)) ∈ X.map (Function.Embedding.subtype _) ∧
-        at' ends (flip (x (slot (pairOf k) (!sideOf k)))) ∈
+      #{k | at' ends (flipDir (x k)) ∈ X.map (Function.Embedding.subtype _) ∧
+        at' ends (flipDir (x (slot (pairOf k) (!sideOf k)))) ∈
           X.map (Function.Embedding.subtype _)} := by
   set X' := X.map (Function.Embedding.subtype fun w ↦ w ≠ v) with hX'
   have hmem (w : {w // w ≠ v}) : w.1 ∈ X' ↔ w ∈ X :=
     mem_map' (Function.Embedding.subtype fun w ↦ w ≠ v)
   have hv : v ∉ X' := by simp [hX']
-  set N : Finset (Fin 4) := {k | at' ends (flip (x k)) ∈ X' ∧
-    at' ends (flip (x (slot (pairOf k) (!sideOf k)))) ∈ X'} with hN
-  have h1 : cut ends X' = (cut (splitEnds h) X).image (oldEnd x) ∪ N.image fun k ↦ flip (x k) := by
+  set N : Finset (Fin 4) := {k | at' ends (flipDir (x k)) ∈ X' ∧
+    at' ends (flipDir (x (slot (pairOf k) (!sideOf k)))) ∈ X'} with hN
+  have h1 : cut ends X' = (cut (splitEnds h) X).image (oldEnd x) ∪ N.image fun k ↦
+      flipDir (x k) := by
     ext d
     constructor
     · intro hd
@@ -294,7 +297,7 @@ theorem card_cut_split [Fintype (Away x ⊕ Bool)] [DecidableEq (Away x ⊕ Bool
       · refine mem_union_left _ (mem_image_of_mem _ (mem_cut.mpr ⟨?_, ?_⟩))
         · rwa [← hmem, ← at'_oldEnd]
         · rwa [← hmem]
-      · by_cases h4 : at' ends (flip (x (slot i (!b)))) ∈ X'
+      · by_cases h4 : at' ends (flipDir (x (slot i (!b)))) ∈ X'
         · refine mem_union_right _ (mem_image.mpr ⟨slot i b, ?_, rfl⟩)
           exact mem_filter.mpr ⟨mem_univ _, h2, by rwa [pairOf_slot, sideOf_slot]⟩
         · refine mem_union_left _ (mem_image_of_mem _ (mem_cut.mpr ⟨?_, ?_⟩))
@@ -309,11 +312,11 @@ theorem card_cut_split [Fintype (Away x ⊕ Bool)] [DecidableEq (Away x ⊕ Bool
         · obtain ⟨h2, h3⟩ := mem_cut.mp hd'
           rw [← hmem] at h2
           refine mem_cut.mpr ⟨h2, ?_⟩
-          simp only [oldEnd, flip_flip, h.at_eq]
+          simp only [oldEnd, flipDir_flipDir, h.at_eq]
           exact hv
       · obtain ⟨k, hk, rfl⟩ := mem_image.mp hd
-        exact mem_cut.mpr ⟨(mem_filter.mp hk).2.1, by rwa [flip_flip, h.at_eq]⟩
-  have h2 : Disjoint ((cut (splitEnds h) X).image (oldEnd x)) (N.image fun k ↦ flip (x k)) := by
+        exact mem_cut.mpr ⟨(mem_filter.mp hk).2.1, by rwa [flipDir_flipDir, h.at_eq]⟩
+  have h2 : Disjoint ((cut (splitEnds h) X).image (oldEnd x)) (N.image fun k ↦ flipDir (x k)) := by
     rw [disjoint_left]
     intro d hd hd'
     obtain ⟨k, hk, rfl⟩ := mem_image.mp hd'
@@ -324,14 +327,14 @@ theorem card_cut_split [Fintype (Away x ⊕ Bool)] [DecidableEq (Away x ⊕ Bool
     have h5 := (mem_cut.mp hd').2
     rw [← hmem] at h5
     exact h5 (mem_filter.mp hk).2.2
-  have h3 : Function.Injective fun k ↦ flip (x k) := fun j k hjk ↦
+  have h3 : Function.Injective fun k ↦ flipDir (x k) := fun j k hjk ↦
     h.edge_injective (congrArg Prod.fst hjk :)
   rw [h1, card_union_of_disjoint h2, card_image_of_injective _ (oldEnd_injective h),
     card_image_of_injective _ h3]
 
 /-- The two edges `x j`, `x k` can be separated from the other two at `v` by a cut of four edges. -/
 def IsTight (ends : E → Bool → V) (v : V) (x : Fin 4 → E × Bool) (j k : Fin 4) : Prop :=
-  ∃ X : Finset V, v ∉ X ∧ (∀ i, at' ends (flip (x i)) ∈ X ↔ i = j ∨ i = k) ∧ #(cut ends X) = 4
+  ∃ X : Finset V, v ∉ X ∧ (∀ i, at' ends (flipDir (x i)) ∈ X ↔ i = j ∨ i = k) ∧ #(cut ends X) = 4
 
 private theorem pair_cases (P : Fin 4 → Prop) [DecidablePred P] : (∀ i, P i ↔ i = 0 ∨ i = 1) ∨
     (∀ i, P i ↔ i = 2 ∨ i = 3) ∨ #{k | P k ∧ P (slot (pairOf k) (!sideOf k))} = 0 ∨
@@ -360,14 +363,14 @@ theorem isConnected_split [Fintype (Away x ⊕ Bool)] [DecidableEq (Away x ⊕ B
     rcases mem_insert.mp this with h8 | h8
     · exact absurd h8 w.2
     · exact (mem_map' (Function.Embedding.subtype fun w ↦ w ≠ v)).mp h8)
-  rcases pair_cases fun i ↦ at' ends (flip (x i)) ∈ X' with h8 | h8 | h8 | ⟨h8, h9⟩ | ⟨h8, h9⟩
-  · have h9 : #{k | at' ends (flip (x k)) ∈ X' ∧
-        at' ends (flip (x (slot (pairOf k) (!sideOf k)))) ∈ X'} = 2 := by
+  rcases pair_cases fun i ↦ at' ends (flipDir (x i)) ∈ X' with h8 | h8 | h8 | ⟨h8, h9⟩ | ⟨h8, h9⟩
+  · have h9 : #{k | at' ends (flipDir (x k)) ∈ X' ∧
+        at' ends (flipDir (x (slot (pairOf k) (!sideOf k)))) ∈ X'} = 2 := by
       simp only [h8]
       decide
     omega
-  · have h9 : #{k | at' ends (flip (x k)) ∈ X' ∧
-        at' ends (flip (x (slot (pairOf k) (!sideOf k)))) ∈ X'} = 2 := by
+  · have h9 : #{k | at' ends (flipDir (x k)) ∈ X' ∧
+        at' ends (flipDir (x (slot (pairOf k) (!sideOf k)))) ∈ X'} = 2 := by
       simp only [h8]
       decide
     omega
@@ -391,22 +394,22 @@ theorem isTight_of_not [Fintype (Away x ⊕ Bool)] [DecidableEq (Away x ⊕ Bool
     · exact absurd h8 w.2
     · exact (mem_map' (Function.Embedding.subtype fun w ↦ w ≠ v)).mp h8)
   obtain ⟨m, hm⟩ := even_card_cut h4 X'
-  have key : (∀ i, at' ends (flip (x i)) ∈ X' ↔ i = 0 ∨ i = 1) ∨
-      ∀ i, at' ends (flip (x i)) ∈ X' ↔ i = 2 ∨ i = 3 := by
+  have key : (∀ i, at' ends (flipDir (x i)) ∈ X' ↔ i = 0 ∨ i = 1) ∨
+      ∀ i, at' ends (flipDir (x i)) ∈ X' ↔ i = 2 ∨ i = 3 := by
     revert e1 e2
     generalize #(cut ends X') = a at *
     generalize #(cut ends (insert v X')) = b at *
     generalize #(cut (splitEnds h) X) = c at *
     intro e1 e2
-    rcases pair_cases fun i ↦ at' ends (flip (x i)) ∈ X' with h8 | h8 | h8 | ⟨h8, h9⟩ | ⟨h8, h9⟩
+    rcases pair_cases fun i ↦ at' ends (flipDir (x i)) ∈ X' with h8 | h8 | h8 | ⟨h8, h9⟩ | ⟨h8, h9⟩
     · exact Or.inl h8
     · exact Or.inr h8
     all_goals omega
   have h7 : #(cut ends X') = 4 := by
-    have h8 : #{k | at' ends (flip (x k)) ∈ X'} = 2 := by
+    have h8 : #{k | at' ends (flipDir (x k)) ∈ X'} = 2 := by
       rcases key with h8 | h8 <;> simp only [h8] <;> decide
-    have h9 : #{k | at' ends (flip (x k)) ∈ X' ∧
-        at' ends (flip (x (slot (pairOf k) (!sideOf k)))) ∈ X'} = 2 := by
+    have h9 : #{k | at' ends (flipDir (x k)) ∈ X' ∧
+        at' ends (flipDir (x (slot (pairOf k) (!sideOf k)))) ∈ X'} = 2 := by
       rcases key with h8 | h8 <;> simp only [h8] <;> decide
     omega
   rcases key with h8 | h8
@@ -427,9 +430,9 @@ theorem not_isTight_of_isTight (h : Star ends v x) (hc : IsFourEdgeConnected end
     fun h3 ↦ hvX (mem_inter.mp (h3 ▸ mem_univ v)).1
   have h3 := card_cut_insert h (X := X ∪ Y) (by simp [hvX, hvY])
   have h4 := hc (insert v (X ∪ Y)) (insert_nonempty _ _) fun h5 ↦ by
-    have := h5 ▸ mem_univ (at' ends (flip (x l)))
+    have := h5 ▸ mem_univ (at' ends (flipDir (x l)))
     simp [h.far_ne l, hX, hY, hl] at this
-  have h5 : #{m | at' ends (flip (x m)) ∈ X ∪ Y} = 3 := by
+  have h5 : #{m | at' ends (flipDir (x m)) ∈ X ∪ Y} = 3 := by
     simp only [mem_union, hX, hY]
     clear * - hij hik hjk
     revert i j k

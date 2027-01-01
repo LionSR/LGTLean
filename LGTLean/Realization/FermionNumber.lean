@@ -16,7 +16,7 @@ for every representation of every group (`LGT.FermionFock.totalNumber_mem_invari
 
 In the occupation basis `N` is diagonal, `N |s⟩ = |s| |s⟩` (`LGT.FermionFock.totalNumber_basis`).
 
-Sources: Zohar, Cirac and Reznik, arXiv:1503.02312v2, lines 973–977 (the staggered mass term);
+Sources: Zohar, Cirac and Reznik, arXiv:1503.02312v2, lines 775–777 (the staggered mass);
 Kühn, Zohar, Cirac and Bañuls, arXiv:1505.04441, `KogutSusskindHamiltonian`, lines 61–67.
 
 ## Main results

@@ -22,16 +22,16 @@ This gives a coupling (`LGT.RepBasis.Coupling`) over all spins at once, so the l
 untruncated representation basis `⊕_J V_J ⊗ V_J^*` on finitely supported wave functions. Source:
 arXiv:1409.3085v2, Propositions 3 and 4, lines 458–493; arXiv:1503.02312v2, `USum`, lines 2199–2251.
 
-**Scope restriction (normalization and basis):** the blocks of the link variable are the
+**Normalization and basis.** The blocks of the link variable are the
 Clebsch–Gordan intertwiners up to one nonzero factor for every pair of blocks `(k, k ± 1)`, in the
 monomial bases of the spaces of homogeneous polynomials, which are not orthonormal. The
 representation and the intertwiners are those of the sources up to these factors and this change
 of basis; every statement here and downstream concerns gauge covariance, which is insensitive to
 both. The factors and the change of basis are computed in
 `LGTLean/Realization/SU2ClebschGordan.lean`, where the rescaled blocks are the Clebsch–Gordan
-coefficients times `√(dim J / dim K)`; the matrix elements `D^J_{MM'}(g)` themselves, needed to
-identify `U` with the multiplication operator by the fundamental representation, are not
-computed. See `docs/paper-gaps/su2_monomial_coupling.tex`.
+coefficients times `√(dim J / dim K)`, the link variable of the sources; the matrix elements
+`D^J_{MM'}(g)` are in `LGTLean/Realization/SU2Wigner.lean`. See
+`docs/paper-gaps/su2_monomial_coupling.tex`.
 
 ## Main definitions
 
@@ -117,10 +117,6 @@ include hD
 theorem det_transpose_eq_one (g : G) : (D g)ᵀ.det = 1 := by
   rw [Matrix.det_transpose, hD]
 
-omit hD in
-theorem mul_inv_eq_one (g : G) : D g⁻¹ * D g = 1 := by
-  rw [← map_mul, inv_mul_cancel, map_one]
-
 variable (D) in
 /-- **The Clebsch–Gordan coupling of the fundamental link of `SU(2)`**, on all spins at once:
 the block `k` is coupled to the blocks `k ± 1`, the left factors are the blocks of
@@ -156,7 +152,7 @@ def coupling : RepBasis.Coupling (d := fun k ↦ Fin (k + 1)) (irrep D) D where
       Matrix.transpose_transpose]
     have h := Matrix.sum_smul_sum_smul (D g)ᵀ eps (fun l ↦ subst (D g⁻¹)ᵀ (phiMap l p)) m
     simp only [Matrix.transpose_apply] at h
-    rw [Matrix.sum_smul_sum_smul, h, eps_mul_eq (mul_inv_eq_one g) (hD _)]
+    rw [Matrix.sum_smul_sum_smul, h, eps_mul_eq (map_mul_eq_one D (inv_mul_cancel g)) (hD _)]
   ψ'_eq g J K m := by
     apply Matrix.transpose_injective
     simp only [Matrix.transpose_mul, Matrix.transpose_transpose, Matrix.transpose_sum,
@@ -164,7 +160,7 @@ def coupling : RepBasis.Coupling (d := fun k ↦ Fin (k + 1)) (irrep D) D where
     refine rep_mul_mat_eq fun p ↦ ?_
     simp only [epsMap_apply, psiMap_subst (det_transpose_eq_one hD _), map_sum, map_smul]
     rw [Matrix.sum_smul_sum_smul, Matrix.sum_smul_sum_smul (F := fun l ↦ psiMap l (subst (D g)ᵀ p)),
-      eps_mul_transpose_eq (mul_inv_eq_one g) (hD _)]
+      eps_mul_transpose_eq (map_mul_eq_one D (inv_mul_cancel g)) (hD _)]
 
 theorem coupling_φ' (m : Fin 2) (J K : ℕ) :
     (coupling D hD).φ' m J K = ∑ j, eps m j • (coupling D hD).φ j J K := by

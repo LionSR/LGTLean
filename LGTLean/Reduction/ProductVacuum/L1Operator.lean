@@ -7,6 +7,7 @@ import Mathlib.Analysis.Normed.Algebra.Exponential
 import Mathlib.Analysis.Normed.Lp.PiLp
 import Mathlib.Analysis.SpecialFunctions.Exponential
 import Mathlib.LinearAlgebra.Matrix.Diagonal
+import LGTLean.Net.ProductFormula.Basic
 
 /-!
 # Operators on a finite basis in the `ℓ¹` norm
@@ -73,16 +74,6 @@ theorem norm_exp_sub_one_le (a : A) : ‖NormedSpace.exp a - 1‖ ≤ ‖a‖ * 
   · exact Nat.le_succ n
   · exact norm_pow_le' a n.succ_pos
 
-/-- `e^{-a} e^a = 1` in a Banach algebra. -/
-theorem exp_neg_mul_exp (a : A) : NormedSpace.exp (-a) * NormedSpace.exp a = 1 := by
-  let : NormedAlgebra ℚ A := NormedAlgebra.restrictScalars ℚ ℂ A
-  rw [← NormedSpace.exp_add_of_commute (Commute.neg_left (Commute.refl a)), neg_add_cancel,
-    NormedSpace.exp_zero]
-
-/-- `e^a e^{-a} = 1` in a Banach algebra. -/
-theorem exp_mul_exp_neg (a : A) : NormedSpace.exp a * NormedSpace.exp (-a) = 1 := by
-  simpa using exp_neg_mul_exp (-a)
-
 /-- The exponential of a sum of commuting elements. -/
 theorem exp_add_of_commute {a b : A} (h : Commute a b) :
     NormedSpace.exp (a + b) = NormedSpace.exp a * NormedSpace.exp b := by
@@ -111,7 +102,8 @@ theorem conjExp_add_of_commute {a b V : A} (hab : Commute a b) (hbV : Commute b 
     exp_add_of_commute hab.symm]
   calc _ = NormedSpace.exp (-a) * (NormedSpace.exp (-b) * (V * NormedSpace.exp b)) *
         NormedSpace.exp a := by simp only [mul_assoc]
-    _ = _ := by rw [← h.eq, ← mul_assoc (NormedSpace.exp (-b)), exp_neg_mul_exp, one_mul]
+    _ = _ := by rw [← h.eq, ← mul_assoc (NormedSpace.exp (-b)), ProductFormula.exp_neg_mul_exp,
+      one_mul]
 
 /-- **The change of a conjugation**: for commuting `a`, `b`, the elements `e^{-(a+b)} V e^{a+b}`
 and `e^{-b} V e^b` differ by at most `2 ‖a‖ ‖V‖ e^{2(‖a‖+‖b‖)}`. -/
@@ -185,7 +177,8 @@ theorem conjExp_of_mul_eq {D a a' : A} (h : D * a = a * D + a') (h' : Commute a'
       push_cast
       field_simp
     · simp
-  rw [conjExp, mul_assoc, sub_eq_iff_eq_add'.mp h3, ← mul_add, ← mul_assoc, exp_neg_mul_exp,
+  rw [conjExp, mul_assoc, sub_eq_iff_eq_add'.mp h3, ← mul_add, ← mul_assoc,
+    ProductFormula.exp_neg_mul_exp,
     one_mul]
 
 /-- If `B a = 0` then `B e^a = B`. -/

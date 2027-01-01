@@ -197,13 +197,14 @@ def _root_.LGT.ProductVacuum.vacuumExpectation (o : Config X) (ε : ∀ e, X e �
   expectation o ε (coupled Φ c) (dressing o ε Φ c) O
 
 /-- The bound uniform in the volume. -/
-theorem norm_vacuumExpectation_le (h : IsWeakPerturbationIn o p ε Φ Δ v k d) {c : ι → ℂ}
+theorem norm_vacuumExpectation_le (h : IsWeakPerturbationIn (.trivial o) p ε S Φ.term Δ v k d)
+    {c : ι → ℂ}
     (hc : ‖c‖ < 1) {O : Matrix (Config X) (Config X) ℂ} {s : Finset E}
     (hO : O ∈ supportedOperators X s) {w : ℝ} (hw : blockOpNorm p o (ofMatrix O) ≤ w) :
     ‖vacuumExpectation o ε Φ c O‖ ≤ 2 * (w * Real.exp (s.card / k)) :=
   (h.isClusterSolution_dressing hc).norm_expectation_le (h.withCouplings hc.le) hO hw
 
-private theorem differentiableOn_shell (h : IsWeakPerturbationIn o p ε Φ Δ v k d)
+private theorem differentiableOn_shell (h : IsWeakPerturbationIn (.trivial o) p ε S Φ.term Δ v k d)
     (hlev : IsLevel S lev) {ρ : ℝ} (hρ0 : 0 < ρ) (hρ : ρ < 1) {c : ι → ℂ} (hc : ‖c‖ ≤ ρ)
     (O : Matrix (Config X) (Config X) ℂ) {z : Fin n → ℂ} (j : Fin n) (hz : ∀ j, ‖z j‖ < ρ⁻¹) :
     DifferentiableOn ℂ (fun w ↦
@@ -224,7 +225,8 @@ zero, and let two sets of couplings of absolute value at most `ρ < 1` agree on 
 levels less than `n`. Then the expectation values of `O` differ by at most `4 w e^{|s|/k} ρ^n`, `w`
 a bound of the norm of `O` for the block norm. The constant does not depend on the number of sites.
 -/
-theorem norm_expectation_sub_le (h : IsWeakPerturbationIn o p ε Φ Δ v k d) (hlev : IsLevel S lev)
+theorem norm_expectation_sub_le (h : IsWeakPerturbationIn (.trivial o) p ε S Φ.term Δ v k d)
+    (hlev : IsLevel S lev)
     {ρ : ℝ} (hρ0 : 0 < ρ) (hρ : ρ < 1) {c c' : ι → ℂ} (hc : ‖c‖ ≤ ρ) (hc' : ‖c'‖ ≤ ρ)
     (hcc : ∀ i, (∀ e ∈ S i, lev e < n) → c i = c' i) {O : Matrix (Config X) (Config X) ℂ}
     {s : Finset E} (hO : O ∈ supportedOperators X s) (hs : ∀ e ∈ s, lev e = 0) {w : ℝ}
@@ -256,7 +258,7 @@ theorem norm_expectation_sub_le (h : IsWeakPerturbationIn o p ε Φ Δ v k d) (h
 on a set `s₂` of sites of level at least `n`, and let the couplings be at most `ρ < 1` in absolute
 value. Then `|⟨O₁ O₂⟩ - ⟨O₁⟩ ⟨O₂⟩| ≤ 6 w₁ w₂ e^{(|s₁| + |s₂|)/k} ρ^n`, with bounds `w₁`, `w₂` of the
 norms for the block norm. The constant does not depend on the number of sites. -/
-theorem norm_expectation_mul_sub_le (h : IsWeakPerturbationIn o p ε Φ Δ v k d)
+theorem norm_expectation_mul_sub_le (h : IsWeakPerturbationIn (.trivial o) p ε S Φ.term Δ v k d)
     (hlev : IsLevel S lev) {ρ : ℝ} (hρ0 : 0 < ρ) (hρ : ρ < 1) {c : ι → ℂ} (hc : ‖c‖ ≤ ρ)
     {O₁ O₂ : Matrix (Config X) (Config X) ℂ} {s₁ s₂ : Finset E}
     (hO₁ : O₁ ∈ supportedOperators X s₁) (hO₂ : O₂ ∈ supportedOperators X s₂)

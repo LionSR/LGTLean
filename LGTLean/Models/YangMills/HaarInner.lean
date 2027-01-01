@@ -31,7 +31,7 @@ The states are the algebraic tensor product, finite combinations of products of 
 functions; the completion and the self-adjoint extension of the Hamiltonian are not treated.
 
 Source: the Hilbert space of Kogut and Susskind; Zohar, Cirac and Reznik, arXiv:1503.02312v2,
-lines 640–700.
+lines 733–744 (`U(1)`, the flux states on the circle) and 640–700 (the Hamiltonian).
 
 ## Main definitions
 

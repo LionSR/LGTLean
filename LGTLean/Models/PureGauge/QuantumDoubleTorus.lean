@@ -38,12 +38,12 @@ classical reference is A. Yu. Kitaev, *Fault-tolerant quantum computation by any
 connections up to gauge; on the torus they are the commuting pairs up to conjugation. Here the
 degeneracy is proved, not cited.
 
-**Scope restriction (torus):** the degeneracy is computed on the `L × L` square torus; surfaces of
-higher genus are treated on their one-vertex cellulation
-(`LGTLean/Models/PureGauge/QuantumDoubleSurface.lean`), while the description of the ground space
-by gauge orbits of flat configurations (`LGT.GroupElement.quantumDoubleGroundEquiv`), and their
-count `|Hom(π₁, G) / G|` (`LGTLean/Models/PureGauge/QuantumDoubleGeneral.lean`), hold on every
-connected lattice. See `docs/paper-gaps/qd_torus_scope.tex`.
+**Other lattices.** The description of the ground space by gauge orbits of flat configurations
+(`LGT.GroupElement.quantumDoubleGroundEquiv`) and their count `|Hom(π₁, G) / G|`
+(`LGTLean/Models/PureGauge/QuantumDoubleGeneral.lean`) hold on every connected lattice; surfaces
+of higher genus are in `LGTLean/Models/PureGauge/QuantumDoubleSurface.lean` and
+`LGTLean/Models/PureGauge/SquareSurfaceRefinedQuantumDouble.lean`. See
+`docs/paper-gaps/qd_torus_scope.tex`.
 
 ## Main definitions
 
@@ -236,12 +236,20 @@ along the row to `x`. -/
 def treeGauge [NeZero L] (g : (ZMod L × ZMod L) × Bool → G) (v : ZMod L × ZMod L) : G :=
   colHol g v.2.val * rowHol g v.2 v.1.val
 
-/-- **Every flat configuration is gauge equivalent to the configuration of its windings**: the
-tree gauge transformation brings it to `windingConfig (winding g).1 (winding g).2`. -/
-theorem gaugeAct_treeGauge [NeZero L] {g : (ZMod L × ZMod L) × Bool → G}
-    (hflat : IsFlat (squareTorusPlaquettes L) g) :
+/-- Flat on the punctured torus, with one unconstrained plaquette. -/
+def FlatAway (o : ZMod L × ZMod L) (x : (ZMod L × ZMod L) × Bool → G) : Prop :=
+  ∀ v, v ≠ o → (squarePlaquette v).holonomy x = 1
+
+/-- Tree gauge needs no relation at the crossing of the two seams.
+This leaves both windings completely free. -/
+theorem FlatAway.tree [NeZero L] {g : (ZMod L × ZMod L) × Bool → G}
+    (hflat : FlatAway (-1, -1) g) :
     gaugeAct (Λ := squareTorus L) (treeGauge g) g =
       windingConfig (winding g).1 (winding g).2 := by
+  have hn (x : ZMod L) {n : ℕ} (h : n < x.val) : (n : ZMod L) ≠ -1 := by
+    intro he
+    exact natCast_add_one_ne_zero (lt_of_le_of_lt h (ZMod.val_lt x))
+      (by rw [he, neg_add_cancel])
   funext ⟨⟨x, y⟩, d⟩
   cases d
   · change colHol g y.val * rowHol g y x.val * g ((x, y), false) *
@@ -250,7 +258,8 @@ theorem gaugeAct_treeGauge [NeZero L] {g : (ZMod L × ZMod L) × Bool → G}
       rw [rowHol_succ, ZMod.natCast_zmod_val]
     rw [mul_assoc (colHol g y.val), hR]
     split_ifs with h
-    · have hA := colHol_mul_rowHol y.val fun _ _ _ _ ↦ hflat _
+    · have hA := colHol_mul_rowHol y.val fun _ ht _ _ ↦
+        hflat _ (fun he ↦ hn y ht (congrArg Prod.snd he))
       rw [ZMod.natCast_zmod_val] at hA
       rw [h, ZMod.val_zero, rowHol_zero, mul_one, val_add_one_of_eq_zero h, hA]
       group
@@ -258,7 +267,8 @@ theorem gaugeAct_treeGauge [NeZero L] {g : (ZMod L × ZMod L) × Bool → G}
       group
   · change colHol g y.val * rowHol g y x.val * g ((x, y), true) *
         (colHol g (y + 1).val * rowHol g (y + 1) x.val)⁻¹ = if y + 1 = 0 then colHol g L else 1
-    have hT := rowHol_mul_vertical y x.val fun _ _ ↦ hflat _
+    have hT := rowHol_mul_vertical y x.val fun _ hs ↦
+      hflat _ (fun he ↦ hn x hs (congrArg Prod.fst he))
     rw [ZMod.natCast_zmod_val] at hT
     have hC : colHol g y.val * g ((0, y), true) = colHol g (y.val + 1) := by
       rw [colHol_succ, ZMod.natCast_zmod_val]
@@ -268,6 +278,14 @@ theorem gaugeAct_treeGauge [NeZero L] {g : (ZMod L × ZMod L) × Bool → G}
       group
     · rw [val_add_one_of_ne_zero h]
       group
+
+/-- **Every flat configuration is gauge equivalent to the configuration of its windings**: the
+tree gauge transformation brings it to `windingConfig (winding g).1 (winding g).2`. -/
+theorem gaugeAct_treeGauge [NeZero L] {g : (ZMod L × ZMod L) × Bool → G}
+    (hflat : IsFlat (squareTorusPlaquettes L) g) :
+    gaugeAct (Λ := squareTorus L) (treeGauge g) g =
+      windingConfig (winding g).1 (winding g).2 := by
+  exact FlatAway.tree fun v _ ↦ hflat v
 
 section CommutingPairs
 

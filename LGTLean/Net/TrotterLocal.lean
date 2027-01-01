@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Net.Trotter
+import Mathlib.Algebra.Lie.OfAssociative
 
 /-!
 # Trotter errors of a sum of local terms
@@ -56,10 +57,6 @@ theorem lie_finset_sum {ι : Type*} (a : R) (s : Finset ι) (f : ι → R) :
 theorem finset_sum_lie {ι : Type*} (s : Finset ι) (f : ι → R) (a : R) :
     ⁅∑ i ∈ s, f i, a⁆ = ∑ i ∈ s, ⁅f i, a⁆ := by
   simp only [Ring.lie_def, Finset.mul_sum, Finset.sum_mul, Finset.sum_sub_distrib]
-
-/-- `[a, x + y] = [a, x] + [a, y]` in a ring. -/
-theorem ring_lie_add (a x y : R) : ⁅a, x + y⁆ = ⁅a, x⁆ + ⁅a, y⁆ := by
-  simp only [Ring.lie_def]; noncomm_ring
 
 /-- `[a, a] = 0` in a ring. -/
 theorem ring_lie_self (a : R) : ⁅a, a⁆ = 0 := sub_self _

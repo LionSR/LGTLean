@@ -1,0 +1,54 @@
+\documentclass{article}
+
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\input{command}
+
+\title{The routing consequence of the cube-of-a-tree lemma}
+\author{}
+\date{2026-12-29}
+
+\begin{document}
+\maketitle
+\gapnote{scope-restriction}{resolved}
+
+\section{Sources}
+
+M.~Sekanina, \emph{On an algorithm for ordering of graphs}, Canadian
+Mathematical Bulletin 14 (1971), 221--224,
+\href{https://doi.org/10.4153/CMB-1971-037-7}{doi:10.4153/CMB-1971-037-7},
+opens with the ordering theorem for two prescribed distinct endpoints.
+Successive vertices in the order have graph distance at most three.
+
+J.~Balogh, F.~Clemen and A.~Dumitrescu, \emph{On a Traveling Salesman
+Problem for Points in the Unit Cube}, Lemma~2.2,
+\href{https://doi.org/10.1007/s00453-024-01257-w}{doi:10.1007/s00453-024-01257-w},
+give the tree version credited there to Sekanina and to Bollob\'as and
+Meir. For a tree $T$ with at least three vertices and a specified
+vertex $x$, a Hamiltonian cycle in $T^3$ uses each tree edge exactly twice
+upon expansion into tree paths. One cycle edge incident to $x$ belongs
+to $T$.
+
+\section{Statement used for phase relaxation}
+
+Let $\Lambda=(V,E)$ be a finite connected lattice with a designated
+vertex $r$. Its links have orientations and the paths may traverse
+them either way. Loops and parallel links are allowed. Put $n=\#V$.
+The declaration \leanid{LGT.Lattice.SpanningOrder.exists_of_paths}
+in \path{LGTLean/Gauge/SpanningOrder.lean} supplies a bijective list
+$v_0,\ldots,v_{n-1}$ with $v_0=r$, paths $p_i$ from $v_i$ to
+$v_{i+1}$ for $0\le i<n-1$ of length at most three, and a closing
+path $p_{n-1}$ to $r$ of length at most one. For each $e\in E$,
+\[
+  \#\{\,i:0\le i<n,\ e\in\operatorname{links}(p_i)\,\}\le 2 .
+\]
+This counts paths containing $e$. It gives no lower bound on the
+usage of any given link of the input lattice and prescribes only the
+first vertex. The statement also covers $n=1,2$. No assertion about
+prescribing both endpoints or exact oriented traversal counts is
+used. The entropy comparison charges a physical link once per virtual
+link whose route contains it, so the displayed incidence bound suffices.
+
+\end{document}

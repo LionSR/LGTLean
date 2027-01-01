@@ -75,7 +75,7 @@ theorem secondQ_exp_pairingOf {M : Matrix n n ℂ} {RA : Matrix ι ι ℂ} {RB :
   rwa [mul_apply_eq_comp, mul_apply_eq_comp, secondQ_apply_one] at h3
 
 /-- Phases `p` of the modes act on the pairing states by `T_{ij} ↦ p_{a_i} T_{ij} p_{b_j}`. Source:
-arXiv:1507.08837, lines 366–435. -/
+arXiv:1507.08837, lines 368–436. -/
 theorem secondQ_diagonal_exp_pairingOf [DecidableEq ι] [DecidableEq κ] (p : n → ℂ)
     (T : Matrix ι κ ℂ) :
     secondQ (diagonal p) (IsNilpotent.exp (pairingOf a b T) 1) =

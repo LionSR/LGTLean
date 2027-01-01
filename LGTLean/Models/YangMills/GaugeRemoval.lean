@@ -31,9 +31,10 @@ The link functions are the representative functions, without completion; this is
 untruncated theory of this library lives.
 
 Source: arXiv:1805.05190, section "Decoupling the gauge field", for the open chain: the
-transformation `thetamod` (line 227), and appendix `app:Elim`, `Cond` (line 621) and `tranf`
-(line 627). The source writes the transformed generator as `Θ† G_n Θ` where the transformed states
-satisfy the conditions for `Θ G_n Θ†`; here all operators are conjugated as `Θ A Θ⁻¹`.
+transformation `thetamod` (lines 224–228), and appendix `app:Elim`, `Cond` (lines 619–622) and
+`tranf` (lines 625–628). The source writes the transformed generator as `Θ† G_n Θ` where the
+transformed states satisfy the conditions for `Θ G_n Θ†`; here all operators are conjugated as `Θ A
+Θ⁻¹`.
 
 ## Main definitions
 
@@ -252,7 +253,7 @@ theorem value_pointwiseOp (B : (E → G) → Module.End 𝕜 (⨂[𝕜] v, MM v)
 
 /-- **The transformation `Θ` that removes the gauge field along the tree**: the matter at every
 vertex is rotated by the parallel transport from the root to the vertex. The inverse rotates by the
-inverse transport. Source: arXiv:1805.05190, `thetamod`, line 227, on an open chain. -/
+inverse transport. Source: arXiv:1805.05190, `thetamod`, lines 224–228, on an open chain. -/
 def removal : ((⨂[𝕜] v, MM v) ⊗[𝕜] (⨂[𝕜] _ : E, Space D)) ≃ₗ[𝕜]
     ((⨂[𝕜] v, MM v) ⊗[𝕜] (⨂[𝕜] _ : E, Space D)) :=
   LinearEquiv.ofLinearMap
@@ -384,7 +385,7 @@ theorem fermionHopping_eq_contract {x y : V} (p : Λ.Path x y) :
 
 /-- **On a tree the fermionic hopping terms lose their link variables**:
 `Θ (ψ†_x W(p) ψ_y) Θ⁻¹ = ψ†_x ψ_y` for every path `p` from `x` to `y`, in particular
-`ψ†_n U_n ψ_{n+1} ↦ ψ†_n ψ_{n+1}` on an open chain. Source: arXiv:1805.05190, `H`, line 236. -/
+`ψ†_n U_n ψ_{n+1} ↦ ψ†_n ψ_{n+1}` on an open chain. Source: arXiv:1805.05190, `H`, lines 231–237. -/
 theorem conj_removal_fermionHopping (hT : ∀ e, e ∈ T.links)
     (hτ : ∀ v, τ v ∈ (matter v).invariants) {x y : V} (p : Λ.Path x y) :
     (removal T hρ).conjAlgEquiv 𝕜 ((system Λ matter).fermionHopping τ p) =

@@ -157,12 +157,12 @@ theorem matterEmb_raise (v : V) (w : F) :
 
 theorem linkEmb_lower (e : E) (w : F) :
     (system χ u hc Λ).linkEmb e (lower w) = lower (0, Pi.single e w) := by
-  rw [← PureFlux.raise_neg, linkEmb_raise, ← PureFlux.raise_neg, Prod.neg_mk, neg_zero,
+  rw [← AbelianFlux.raise_neg, linkEmb_raise, ← AbelianFlux.raise_neg, Prod.neg_mk, neg_zero,
     Pi.single_neg]
 
 theorem matterEmb_lower (v : V) (w : F) :
     (system χ u hc Λ).matterEmb v (lower w) = lower (Pi.single v w, 0) := by
-  rw [← PureFlux.raise_neg, matterEmb_raise, ← PureFlux.raise_neg, Prod.neg_mk, neg_zero,
+  rw [← AbelianFlux.raise_neg, matterEmb_raise, ← AbelianFlux.raise_neg, Prod.neg_mk, neg_zero,
     Pi.single_neg]
 
 /-! ### Wilson lines and hopping terms -/
@@ -189,7 +189,7 @@ theorem hopping_eq {x y : V} (p : Λ.Path x y) :
     simp only [GaugeSystem.hopping, dotProduct, Matrix.mulVec, Finset.univ_unique,
       Finset.sum_singleton]
     rfl
-  rw [h, wilsonLine_eq, matterEmb_raise, matterEmb_lower, ← PureFlux.raise_neg,
+  rw [h, wilsonLine_eq, matterEmb_raise, matterEmb_lower, ← AbelianFlux.raise_neg,
     PureFlux.raise_mul_raise, PureFlux.raise_mul_raise]
   congr 1
   ext v
@@ -317,7 +317,7 @@ theorem hamiltonian_eq (plaq : P → Σ x : V, Λ.Path x x) (β : P → 𝕜) (f
   have h2 : ∀ e, (system χ u hc Λ).hopping
       (.backward e (.nil (Λ.src e)) : Λ.Path (Λ.dst e) (Λ.src e)) = lower (hopShift u Λ e) := by
     intro e
-    rw [hopping_eq, ← PureFlux.raise_neg, hopShift, Prod.neg_mk, neg_sub]
+    rw [hopping_eq, ← AbelianFlux.raise_neg, hopShift, Prod.neg_mk, neg_sub]
     congr 2
     funext e'
     by_cases h : e' = e
@@ -366,7 +366,7 @@ theorem hamiltonianU1_eq (plaq : P → Σ x : V, Λ.Path x x) (R g : ℝ) :
     push_cast
     rw [Finset.mul_sum, Finset.mul_sum]
   · simp only [Sum.elim_inl, Sum.elim_inr, PureFlux.withReverse, Lattice.Path.flow_reverse,
-      smul_eq_mul, mul_one, smul_add, ← PureFlux.raise_neg, Prod.neg_mk, neg_zero]
+      smul_eq_mul, mul_one, smul_add, ← AbelianFlux.raise_neg, Prod.neg_mk, neg_zero]
 
 end AbelianHiggs
 

@@ -26,7 +26,7 @@ unitary matrix group. The transformation preserves the number of fermions of eac
 terms of the fiducial operator do not enter.
 
 Source: arXiv:1607.08115 (`SU2PEPS.tex`), lines 187–199 (`Θ̃_g`), lines 866–872 (the gauge
-transformation), lines 887–896 (the gauging at odd vertices), line 935 (the transformation of
+transformation), lines 886–900 (the gauging at odd vertices), line 935 (the transformation of
 `Ū`), line 966.
 
 ## Main definitions
@@ -55,7 +55,7 @@ open FermionFock
 variable {n : Type*} [Fintype n] [DecidableEq n]
 
 /-- The state `exp(t Σ_{mn} ψ†_m Ū_{mn} r†_n) |Ω⟩` of the matter and the virtual fermions, for the
-group element `U` on the link. Source: arXiv:1607.08115, lines 887–896. -/
+group element `U` on the link. Source: arXiv:1607.08115, lines 886–900. -/
 def fiducial (t : ℂ) (U : Matrix n n ℂ) : Fock (n ⊕ n) :=
   pairingState (t • U.map star)
 

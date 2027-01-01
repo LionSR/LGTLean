@@ -41,7 +41,7 @@ square-integrable family. For a finite group the averages are the sums of
 Sources: Zohar and Cirac, arXiv:1710.11013, `MC.tex`: `gaugedstate`, `psiG` (lines 159–182), the
 expectation values (lines 184–206), appendices `appc` (lines 407–416), `appd` (lines 503–522) and
 `appe` (lines 525–587); Zohar, Burrello, Wahl and Cirac, arXiv:1507.08837, `U1PEPS.tex`,
-`lemma:local` (lines 1411–1446), for `U(1)`; Zohar, Wahl, Burrello and Cirac, arXiv:1607.08115,
+`lemma:local` (lines 1411–1445), for `U(1)`; Zohar, Wahl, Burrello and Cirac, arXiv:1607.08115,
 `SU2PEPS.tex`, lines 886–974, for `SU(2)`.
 -/
 
@@ -197,8 +197,8 @@ theorem gaugedStateL2_mem_physical :
     rw [matterPartL_apply, T.matterAct_backgroundState]
 
 /-- **The state with the virtual modes projected onto their vacuum is gauge invariant.** Source:
-arXiv:1507.08837, Statement `lemma:local`, lines 1411–1446, for `U(1)`; arXiv:1607.08115, lines
-940–974, for `SU(2)`. -/
+arXiv:1507.08837, Statement `lemma:local`, lines 1411–1445, for `U(1)`; arXiv:1607.08115, lines
+944–974, for `SU(2)`. -/
 theorem toLp_projectedState_mem_physical :
     (T.memLp_projectedState μ hDout 2).toLp T.projectedState ∈
       (compactSystem r s Λ Dm μ hD).physical :=
@@ -225,7 +225,7 @@ theorem memLp_gaugingOp (hDout : ∀ e, Continuous (Dout e)) (e : E) :
 variable (n s) in
 /-- **The entangling operator `𝒰(e) = ∫ dg 𝒰_g(e) ⊗ |g⟩⟨g|`** of the virtual modes at the source of
 `e` and the gauge field on `e`: `(𝒰(e) Ψ)(𝒢) = 𝒰_{𝒢(e)}(e) Ψ(𝒢)`. Source: arXiv:1710.11013,
-line 163 and lines 356–359. -/
+line 164 and lines 356–359. -/
 def entanglerL2 (e : E) :
     Lp (Fock (Mode n r s)) 2 (Measure.pi fun _ : E ↦ μ) →L[ℂ]
       Lp (Fock (Mode n r s)) 2 (Measure.pi fun _ : E ↦ μ) :=
@@ -299,7 +299,7 @@ theorem gaugedStateL2_eq :
 include hDout in
 /-- **The density `p` of the gauged state has integral one**, if one of the states `|ψ(𝒢)⟩` is
 nonzero; it is nonnegative by `ManyBody.FibreL2.density_nonneg`. Source: arXiv:1710.11013, lines
-201–206. -/
+202–206. -/
 theorem integral_density_backgroundState (h : ∃ g, T.backgroundState g ≠ 0) :
     ∫ g, density (Measure.pi fun _ : E ↦ μ) T.backgroundState g ∂(Measure.pi fun _ : E ↦ μ) = 1 :=
   integral_density (T.memLp_backgroundState μ hDout 2)
@@ -326,7 +326,7 @@ theorem expect_wilsonLoop {x : V} (p : Λ.Path x x) :
 /-- **Mesons**: the operator `Σ_{ac} ψ†_{α(a)}(x) W_{ac}(p) ψ_{β(c)}(y)` along a path `p` from `x`
 to `y` has the expectation value
 `∫ D𝒢 Σ_{ac} D_{ac}(hol_p 𝒢) ⟨ψ(𝒢)|ψ†_{α(a)}(x) ψ_{β(c)}(y)|ψ(𝒢)⟩ / ⟨ψ(𝒢)|ψ(𝒢)⟩ p(𝒢)`. Source:
-arXiv:1710.11013, appendix `appe`, lines 531–550. -/
+arXiv:1710.11013, appendix `appe`, lines 530–550. -/
 theorem expect_meson {x y : V} (p : Λ.Path x y) (α : m → n x) (β : m → n y) :
     expect (CompactGroup.mesonOp μ hD Λ (vertexEmb n r s) commute_vertexEmb
         (vertexMatter r s D Dm) p fun a c ↦ LinearMap.toContinuousLinearMap

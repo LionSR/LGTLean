@@ -55,7 +55,7 @@ finite-dimensional. Recorded in `docs/paper-gaps/zcr16_gauge_invariant_operators
 
 The gauge transformations in the group-element basis are those of Zohar and Burrello,
 arXiv:1409.3085v2, line 362 and lines 367–370 (`LGT.GroupElement.gauge_tensorBasis`), and on the
-matter those of lines 148–153; the twirl is that of arXiv:1407.1025v2, lines 119–123.
+matter those of lines 148–153; the twirl is that of arXiv:1407.1025v2, lines 119–124.
 
 ## Main definitions
 
@@ -171,7 +171,7 @@ operators**: an operator commutes with every gauge transformation exactly when i
 combination of the twirls `𝒫[|q⟩⟨q'|]` over all the vertices, with
 `|q⟩⟨q'| = ⊗_e |g_e⟩⟨g'_e| ⊗ ⊗_v |m_v⟩⟨m'_v|` the product of link and matter operators of two
 configurations `q = (g, m)`, `q' = (g', m')`. The twirl is that of arXiv:1407.1025v2,
-lines 119–123. -/
+lines 119–124. -/
 theorem commute_gauge_iff_mem_span [Invertible (Fintype.card G : 𝕜)]
     (O : Matrix ((E → G) × (∀ v, XM v)) ((E → G) × (∀ v, XM v)) 𝕜) :
     (∀ k : V → G, Commute ((matrixSystem Λ matter).gauge k : Matrix _ _ 𝕜) O) ↔

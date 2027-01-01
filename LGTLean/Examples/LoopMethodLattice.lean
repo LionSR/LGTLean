@@ -59,7 +59,9 @@ Source: Zohar, Cirac and Reznik, arXiv:1503.02312, lines 2367–2379 and the fig
 * `LGT.LoopMethodLattice.Lattice.gap_penalty`: `H₀ ≥ Δ` on `Kᗮ`.
 
 **Scope restriction (independent ancillas):** the ancillas are abstract and independent, one for
-each plaquette, rather than the two fermion species of [AngMom]. See
+each plaquette, rather than the two fermion species of [AngMom], for which the orders of the
+effective Hamiltonian on the whole torus, without an error bound, are
+`LGT.LoopMethodSeries.loopMethod_torus` (`LGTLean.Examples.LoopMethodFock`). See
 `docs/paper-gaps/zcr16_penalty_second_order.tex`.
 -/
 
@@ -77,7 +79,8 @@ variable {ι E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E]
 theorem comm_apply {A B : Module.End ℂ E} (h : Commute A B) (x : E) : A (B x) = B (A x) := by
   rw [← mul_apply_eq_comp, h.eq, mul_apply_eq_comp]
 
-private theorem eq_zero_of_eq_neg {x : E} (h : x = -x) : x = 0 := by
+/-- In a complex vector space only `0` is its own negative. -/
+theorem eq_zero_of_eq_neg {x : E} (h : x = -x) : x = 0 := by
   have h2 : (2 : ℂ) • x = 0 := by
     rw [two_smul]
     nth_rewrite 2 [h]

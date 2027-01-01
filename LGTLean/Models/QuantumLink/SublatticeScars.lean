@@ -5,6 +5,7 @@ Authors: LGTLean contributors
 -/
 import LGTLean.Models.QuantumLink.Defs
 import LGTLean.Net.CellLadder
+import LGTLean.Net.Elementary
 import LGTLean.Net.SpinFlipSum
 import Mathlib.LinearAlgebra.Eigenspace.Basic
 
@@ -59,18 +60,16 @@ namespace LGT
 
 namespace QuantumLink
 
+open AbelianDuality (TorusLink)
+
 variable {M N : ℕ}
 
 /-! ### The two sublattices -/
 
-/-- The parity of the sum of the coordinates of a vertex. -/
-def color (r : ZMod M × ZMod N) : ZMod 2 :=
-  ZMod.cast r.1 + ZMod.cast r.2
-
 /-- **The sublattice of plaquettes** whose lower left corner has the parity `c`. Source:
 arXiv:2311.06773v1, lines 280–282. -/
 def sublattice (M N : ℕ) (c : ZMod 2) : Set (ZMod M × ZMod N) :=
-  {r | color r = c}
+  {r | checkerboard r = c}
 
 /-- **The sublattice scars** with `O_kin = z` and active sublattice `c`: the eigenvectors of the
 kinetic operator with `O_pot,□ ψ = ψ` for the plaquettes of the sublattice `c` and
@@ -89,7 +88,7 @@ theorem mem_sublatticeScars [NeZero M] [NeZero N] {c : ZMod 2} {z : ℂ} {ψ : S
 
 /-- **The active plaquettes.** -/
 abbrev Active (M N : ℕ) (c : ZMod 2) : Type :=
-  {r : ZMod M × ZMod N // color r = c}
+  {r : ZMod M × ZMod N // checkerboard r = c}
 
 /-- **The plaquettes next to the plaquette `r`**, among the active ones. -/
 def neighbours [NeZero M] [NeZero N] (c : ZMod 2) (r : ZMod M × ZMod N) :
@@ -101,27 +100,9 @@ section Even
 
 variable [hM : Fact (2 ∣ M)] [hN : Fact (2 ∣ N)]
 
-omit hN in
-theorem color_add_one_left (x : ZMod M) (y : ZMod N) : color (x + 1, y) = color (x, y) + 1 := by
-  simp only [color, ZMod.cast_add hM.out, ZMod.cast_one hM.out]
-  ring
-
-omit hM in
-theorem color_add_one_right (x : ZMod M) (y : ZMod N) : color (x, y + 1) = color (x, y) + 1 := by
-  simp only [color, ZMod.cast_add hN.out, ZMod.cast_one hN.out]
-  ring
-
-omit hN in
-theorem color_sub_one_left (x : ZMod M) (y : ZMod N) : color (x - 1, y) = color (x, y) + 1 := by
-  have h := color_add_one_left (x - 1) y
-  rw [sub_add_cancel] at h
-  rw [h, add_assoc, CharTwo.add_self_eq_zero, add_zero]
-
-omit hM in
-theorem color_sub_one_right (x : ZMod M) (y : ZMod N) : color (x, y - 1) = color (x, y) + 1 := by
-  have h := color_add_one_right x (y - 1)
-  rw [sub_add_cancel] at h
-  rw [h, add_assoc, CharTwo.add_self_eq_zero, add_zero]
+/-- The parity of the next residue of an even modulus. -/
+theorem cast_add_one (x : ZMod M) : (ZMod.cast (x + 1) : ZMod 2) = ZMod.cast x + 1 := by
+  rw [ZMod.cast_add hM.out, ZMod.cast_one hM.out]
 
 omit hM hN in
 theorem add_one_eq_iff_ne {a c : ZMod 2} : a + 1 = c ↔ a ≠ c := by
@@ -134,7 +115,7 @@ omit hM hN in
 /-- The set of active plaquettes as a set of plaquettes: the plaquette `r` is active and lies in
 `σ`. -/
 def IsUp {c : ZMod 2} (σ : Finset (Active M N c)) (r : ZMod M × ZMod N) : Prop :=
-  ∃ h : color r = c, (⟨r, h⟩ : Active M N c) ∈ σ
+  ∃ h : checkerboard r = c, (⟨r, h⟩ : Active M N c) ∈ σ
 
 instance {c : ZMod 2} (σ : Finset (Active M N c)) (r : ZMod M × ZMod N) :
     Decidable (IsUp σ r) :=
@@ -151,37 +132,37 @@ circulates counterclockwise around the active plaquettes in `σ` and clockwise a
 active plaquettes. The link `(r, false)` is the lower side of the plaquette `r` and the upper side
 of the plaquette below it; the link `(r, true)` is the left side of the plaquette `r` and the right
 side of the plaquette to the left of it. -/
-def linkConfig {c : ZMod 2} (σ : Finset (Active M N c)) : Link M N → Bool
-  | (r, false) => if color r = c then IsUp σ r else ¬IsUp σ (r.1, r.2 - 1)
-  | (r, true) => if color r = c then ¬IsUp σ r else IsUp σ (r.1 - 1, r.2)
+def linkConfig {c : ZMod 2} (σ : Finset (Active M N c)) : TorusLink M N → Bool
+  | (r, false) => if checkerboard r = c then IsUp σ r else ¬IsUp σ (r.1, r.2 - 1)
+  | (r, true) => if checkerboard r = c then ¬IsUp σ r else IsUp σ (r.1 - 1, r.2)
 
 section Sides
 
 variable {c : ZMod 2} (σ : Finset (Active M N c)) (x : ZMod M) (y : ZMod N)
 
 omit hM hN in
-theorem linkConfig_bottom (h : color (x, y) = c) :
+theorem linkConfig_bottom (h : checkerboard (x, y) = c) :
     linkConfig σ ((x, y), false) = decide (IsUp σ (x, y)) := by
   simp [linkConfig, h]
 
 omit hM hN in
-theorem linkConfig_left (h : color (x, y) = c) :
+theorem linkConfig_left (h : checkerboard (x, y) = c) :
     linkConfig σ ((x, y), true) = !decide (IsUp σ (x, y)) := by
   simp [linkConfig, h]
 
 omit hM in
-theorem linkConfig_top (h : color (x, y) = c) :
+theorem linkConfig_top (h : checkerboard (x, y) = c) :
     linkConfig σ ((x, y + 1), false) = !decide (IsUp σ (x, y)) := by
-  have h1 : color (x, y + 1) ≠ c := by
-    rw [color_add_one_right, h]
+  have h1 : checkerboard (x, y + 1) ≠ c := by
+    rw [checkerboard_add_one_right, h]
     simp
   simp [linkConfig, h1]
 
 omit hN in
-theorem linkConfig_right (h : color (x, y) = c) :
+theorem linkConfig_right (h : checkerboard (x, y) = c) :
     linkConfig σ ((x + 1, y), true) = decide (IsUp σ (x, y)) := by
-  have h1 : color (x + 1, y) ≠ c := by
-    rw [color_add_one_left, h]
+  have h1 : checkerboard (x + 1, y) ≠ c := by
+    rw [checkerboard_add_one_left, h]
     simp
   simp [linkConfig, h1]
 
@@ -212,17 +193,17 @@ theorem isFlippable_linkConfig {c : ZMod 2} (σ : Finset (Active M N c)) (a : Ac
   exact em _
 
 theorem linkConfig_injective {c : ZMod 2} :
-    Function.Injective (linkConfig : Finset (Active M N c) → Link M N → Bool) := fun σ τ h ↦ by
+    Function.Injective (linkConfig : Finset (Active M N c) → TorusLink M N → Bool) := fun σ τ h ↦ by
   ext a
   rw [← isCounterclockwise_linkConfig σ, h, isCounterclockwise_linkConfig]
 
 /-- **Two configurations in which all active plaquettes are flippable agree if they have the same
 counterclockwise active plaquettes**, because every link is a side of an active plaquette. -/
-theorem eq_linkConfig [NeZero M] [NeZero N] {c : ZMod 2} {s : Link M N → Bool}
+theorem eq_linkConfig [NeZero M] [NeZero N] {c : ZMod 2} {s : TorusLink M N → Bool}
     (hs : ∀ a : Active M N c, IsFlippable a.val s) :
     s = linkConfig (univ.filter fun a : Active M N c ↦ IsCounterclockwise a.val s) := by
   set σ := univ.filter fun a : Active M N c ↦ IsCounterclockwise a.val s with hσ
-  have key (x : ZMod M) (y : ZMod N) (h : color (x, y) = c) :
+  have key (x : ZMod M) (y : ZMod N) (h : checkerboard (x, y) = c) :
       s ((x, y), false) = decide (IsUp σ (x, y)) ∧ s ((x + 1, y), true) = decide (IsUp σ (x, y)) ∧
         s ((x, y + 1), false) = !decide (IsUp σ (x, y)) ∧
           s ((x, y), true) = !decide (IsUp σ (x, y)) := by
@@ -235,17 +216,19 @@ theorem eq_linkConfig [NeZero M] [NeZero N] {c : ZMod 2} {s : Link M N → Bool}
     · have h3 : ¬IsUp σ (x, y) := fun h ↦ (h1.mp h).not_isClockwise h2
       simpa [h3, IsClockwise] using h2
   funext ⟨⟨x, y⟩, d⟩
-  by_cases h : color (x, y) = c
+  by_cases h : checkerboard (x, y) = c
   · cases d
     · rw [linkConfig_bottom _ _ _ h, (key x y h).1]
     · rw [linkConfig_left _ _ _ h, (key x y h).2.2.2]
   · cases d
-    · have h1 : color (x, y - 1) = c := by rw [color_sub_one_right, add_one_eq_iff_ne]; exact h
+    · have h1 : checkerboard (x, y - 1) = c := by
+        rw [checkerboard_sub_one_right, add_one_eq_iff_ne]; exact h
       have h2 := (key x (y - 1) h1).2.2.1
       have h3 := linkConfig_top σ x (y - 1) h1
       rw [sub_add_cancel] at h2 h3
       rw [h2, h3]
-    · have h1 : color (x - 1, y) = c := by rw [color_sub_one_left, add_one_eq_iff_ne]; exact h
+    · have h1 : checkerboard (x - 1, y) = c := by rw [checkerboard_sub_one_left,
+                                                    add_one_eq_iff_ne]; exact h
       have h2 := (key (x - 1) y h1).2.1
       have h3 := linkConfig_right σ (x - 1) y h1
       rw [sub_add_cancel] at h2 h3
@@ -269,13 +252,17 @@ theorem not_linkConfig [NeZero M] [NeZero N] {c : ZMod 2} (σ : Finset (Active M
 /-- **An inactive plaquette is flippable if and only if its neighbours have the same
 orientation.** -/
 theorem isFlippable_linkConfig_of_inactive [NeZero M] [NeZero N] {c : ZMod 2}
-    (σ : Finset (Active M N c)) {r : ZMod M × ZMod N} (hr : color r ≠ c) :
+    (σ : Finset (Active M N c)) {r : ZMod M × ZMod N} (hr : checkerboard r ≠ c) :
     IsFlippable r (linkConfig σ) ↔ Disjoint (neighbours c r) σ ∨ neighbours c r ⊆ σ := by
   obtain ⟨x, y⟩ := r
-  have hd : color (x, y - 1) = c := by rw [color_sub_one_right, add_one_eq_iff_ne]; exact hr
-  have hl : color (x - 1, y) = c := by rw [color_sub_one_left, add_one_eq_iff_ne]; exact hr
-  have hu : color (x, y + 1) = c := by rw [color_add_one_right, add_one_eq_iff_ne]; exact hr
-  have hri : color (x + 1, y) = c := by rw [color_add_one_left, add_one_eq_iff_ne]; exact hr
+  have hd : checkerboard (x, y - 1) = c := by rw [checkerboard_sub_one_right,
+                                                add_one_eq_iff_ne]; exact hr
+  have hl : checkerboard (x - 1, y) = c := by rw [checkerboard_sub_one_left,
+                                                add_one_eq_iff_ne]; exact hr
+  have hu : checkerboard (x, y + 1) = c := by rw [checkerboard_add_one_right,
+                                                add_one_eq_iff_ne]; exact hr
+  have hri : checkerboard (x + 1, y) = c := by rw [checkerboard_add_one_left,
+                                                 add_one_eq_iff_ne]; exact hr
   have h1 : linkConfig σ ((x, y), false) = !decide (IsUp σ (x, y - 1)) := by
     simpa using linkConfig_top σ x (y - 1) hd
   have h2 : linkConfig σ ((x, y), true) = decide (IsUp σ (x - 1, y)) := by
@@ -307,7 +294,7 @@ theorem isFlippable_linkConfig_of_inactive [NeZero M] [NeZero N] {c : ZMod 2}
 theorem flip_linkConfig {c : ZMod 2} (σ : Finset (Active M N c)) (a : Active M N c) :
     flip a.val (linkConfig σ) = linkConfig (symmDiff σ {a}) := by
   have hup (r : ZMod M × ZMod N) (h : r ≠ a.val) : IsUp (symmDiff σ {a}) r ↔ IsUp σ r := by
-    by_cases hr : color r = c
+    by_cases hr : checkerboard r = c
     · rw [isUp_iff (⟨r, hr⟩ : Active M N c), isUp_iff (⟨r, hr⟩ : Active M N c), mem_symmDiff,
         mem_singleton, Subtype.ext_iff]
       simp [h]
@@ -318,12 +305,12 @@ theorem flip_linkConfig {c : ZMod 2} (σ : Finset (Active M N c)) (a : Active M 
   obtain ⟨⟨u, v⟩, ha⟩ := a
   dsimp only at hup hup' ⊢
   funext ⟨⟨x, y⟩, d⟩
-  by_cases h : color (x, y) = c
+  by_cases h : checkerboard (x, y) = c
   · have h1 : (x, y) ≠ (u + 1, v) := fun h' ↦ by
-      rw [h', color_add_one_left, ha] at h
+      rw [h', checkerboard_add_one_left, ha] at h
       simp at h
     have h2 : (x, y) ≠ (u, v + 1) := fun h' ↦ by
-      rw [h', color_add_one_right, ha] at h
+      rw [h', checkerboard_add_one_right, ha] at h
       simp at h
     by_cases h3 : (x, y) = (u, v)
     · obtain ⟨rfl, rfl⟩ := Prod.mk.inj h3
@@ -344,9 +331,9 @@ theorem flip_linkConfig {c : ZMod 2} (σ : Finset (Active M N c)) (a : Active M 
   · have h1 : (x, y) ≠ (u, v) := fun h' ↦ h (h' ▸ ha)
     cases d
     · obtain ⟨y, rfl⟩ : ∃ z, y = z + 1 := ⟨y - 1, by ring⟩
-      have h2 : color (x, y) = c := by
+      have h2 : checkerboard (x, y) = c := by
         have h4 := add_one_eq_iff_ne.mpr h
-        rwa [color_add_one_right, add_assoc, CharTwo.add_self_eq_zero, add_zero] at h4
+        rwa [checkerboard_add_one_right, add_assoc, CharTwo.add_self_eq_zero, add_zero] at h4
       by_cases h3 : (x, y) = (u, v)
       · obtain ⟨rfl, rfl⟩ := Prod.mk.inj h3
         rw [linkConfig_top _ _ _ h2, flip, linkConfig_top _ _ _ h2]
@@ -356,9 +343,9 @@ theorem flip_linkConfig {c : ZMod 2} (σ : Finset (Active M N c)) (a : Active M 
         · simp only [Prod.mk.injEq (x, y + 1), h1]
           simpa using h3
     · obtain ⟨x, rfl⟩ : ∃ z, x = z + 1 := ⟨x - 1, by ring⟩
-      have h2 : color (x, y) = c := by
+      have h2 : checkerboard (x, y) = c := by
         have h4 := add_one_eq_iff_ne.mpr h
-        rwa [color_add_one_left, add_assoc, CharTwo.add_self_eq_zero, add_zero] at h4
+        rwa [checkerboard_add_one_left, add_assoc, CharTwo.add_self_eq_zero, add_zero] at h4
       by_cases h3 : (x, y) = (u, v)
       · obtain ⟨rfl, rfl⟩ := Prod.mk.inj h3
         rw [linkConfig_right _ _ _ h2, flip, linkConfig_right _ _ _ h2]
@@ -378,7 +365,7 @@ variable [NeZero M] [NeZero N]
 
 /-- **The cells of the spin model**: for every inactive plaquette the set of its neighbours. -/
 def cells (M N : ℕ) [NeZero M] [NeZero N] (c : ZMod 2) :
-    {r : ZMod M × ZMod N // color r ≠ c} → Finset (Active M N c) :=
+    {r : ZMod M × ZMod N // checkerboard r ≠ c} → Finset (Active M N c) :=
   fun r ↦ neighbours c r.val
 
 /-- **The sublattice scars of the spin model**: the functions `φ` of the orientations of the active
@@ -399,13 +386,14 @@ omit [NeZero N] [Fact (2 ∣ N)] in
 theorem one_lt_of_even : 1 < M :=
   lt_of_lt_of_le one_lt_two (Nat.le_of_dvd (NeZero.pos M) Fact.out)
 
-private theorem potPlaquette_apply' (r : ZMod M × ZMod N) (ψ : State M N) (s : Link M N → Bool) :
+private theorem potPlaquette_apply' (r : ZMod M × ZMod N) (ψ : State M N) (s : TorusLink M N
+    → Bool) :
     potPlaquette r ψ s = if IsFlippable r s then ψ s else 0 :=
   haveI : Fact (1 < M) := ⟨one_lt_of_even⟩
   haveI : Fact (1 < N) := ⟨one_lt_of_even⟩
   potPlaquette_apply r ψ s
 
-private theorem kinetic_apply' (ψ : State M N) (s : Link M N → Bool) :
+private theorem kinetic_apply' (ψ : State M N) (s : TorusLink M N → Bool) :
     kinetic M N ψ s = -∑ r, if IsFlippable r s then ψ (flip r s) else 0 :=
   haveI : Fact (1 < M) := ⟨one_lt_of_even⟩
   haveI : Fact (1 < N) := ⟨one_lt_of_even⟩
@@ -420,11 +408,13 @@ theorem mem_sublatticeScars_iff {c : ZMod 2} {z : ℂ} {ψ : State M N} :
       (∀ s, ψ s ≠ 0 → ∀ a : Active M N c, IsFlippable a.val s) ∧
         (fun σ ↦ ψ (linkConfig σ)) ∈ spinScars M N c z := by
   -- the kinetic operator on a state that vanishes where an inactive plaquette is flippable
-  have hkin (h0 : ∀ r, color r ≠ c → ∀ s, IsFlippable r s → ψ s = 0) (σ : Finset (Active M N c)) :
+  have hkin (h0 : ∀ r, checkerboard r ≠ c → ∀ s, IsFlippable r s → ψ s
+      = 0) (σ : Finset (Active M N c)) :
       kinetic M N ψ (linkConfig σ) = -flipSum (fun σ ↦ ψ (linkConfig σ)) σ := by
     rw [kinetic_apply', flipSum_apply,
-      ← Fintype.sum_subtype_add_sum_subtype (fun r ↦ color r = c),
-      Fintype.sum_eq_zero (α := {r : ZMod M × ZMod N // ¬color r = c}) _ fun r ↦ ?_, add_zero]
+      ← Fintype.sum_subtype_add_sum_subtype (fun r ↦ checkerboard r = c),
+      Fintype.sum_eq_zero (α := {r : ZMod M × ZMod N // ¬checkerboard r = c}) _ fun r ↦
+          ?_, add_zero]
     · refine congrArg _ (Fintype.sum_congr _ _ fun a ↦ ?_)
       rw [ite_eq_left (isFlippable_linkConfig σ a), flip_linkConfig]
     · split_ifs with h
@@ -433,7 +423,7 @@ theorem mem_sublatticeScars_iff {c : ZMod 2} {z : ℂ} {ψ : State M N} :
   rw [mem_sublatticeScars, mem_spinScars]
   constructor
   · rintro ⟨h1, h2, h3⟩
-    have h0 (r : ZMod M × ZMod N) (hr : color r ≠ c) (s : Link M N → Bool)
+    have h0 (r : ZMod M × ZMod N) (hr : checkerboard r ≠ c) (s : TorusLink M N → Bool)
         (hs : IsFlippable r s) : ψ s = 0 := by
       have h := DFunLike.congr_fun (h3 r hr) s
       rwa [potPlaquette_apply', ite_eq_left hs] at h
@@ -449,7 +439,7 @@ theorem mem_sublatticeScars_iff {c : ZMod 2} {z : ℂ} {ψ : State M N} :
       linear_combination -h
     · exact h0 b.val b.property _ ((isFlippable_linkConfig_of_inactive σ b.property).mpr hσ)
   · rintro ⟨h1, h2, h3⟩
-    have h0 (r : ZMod M × ZMod N) (hr : color r ≠ c) (s : Link M N → Bool)
+    have h0 (r : ZMod M × ZMod N) (hr : checkerboard r ≠ c) (s : TorusLink M N → Bool)
         (hs : IsFlippable r s) : ψ s = 0 := by
       by_contra h
       rw [eq_linkConfig (h1 s h)] at hs h
@@ -466,7 +456,7 @@ theorem mem_sublatticeScars_iff {c : ZMod 2} {z : ℂ} {ψ : State M N} :
         refine sum_eq_zero fun r _ ↦ ?_
         split_ifs with hr
         · by_contra h
-          have hc : color r = c := by
+          have hc : checkerboard r = c := by
             by_contra hc
             exact h (h0 r hc _ (isFlippable_flip.mpr hr))
           refine hs fun a ↦ ?_
@@ -496,7 +486,7 @@ def scarEquiv (M N : ℕ) [NeZero M] [NeZero N] [Fact (2 ∣ M)] [Fact (2 ∣ N)
     rw [mem_sublatticeScars_iff]
     constructor
     · intro s hs a
-      by_cases h : s ∈ Set.range (linkConfig : Finset (Active M N c) → Link M N → Bool)
+      by_cases h : s ∈ Set.range (linkConfig : Finset (Active M N c) → TorusLink M N → Bool)
       · obtain ⟨σ, rfl⟩ := h
         exact isFlippable_linkConfig σ a
       · exact absurd (Finsupp.mapDomain_of_notMem_range _ _ h) hs
@@ -524,15 +514,15 @@ omit [NeZero N] [Fact (2 ∣ N)] in
 theorem two_mul_card_active [NeZero N] (c : ZMod 2) :
     2 * Fintype.card (Active M N c) = M * N := by
   have h1 : Fintype.card (Active M N c) =
-      Fintype.card {r : ZMod M × ZMod N // ¬color r = c} := by
+      Fintype.card {r : ZMod M × ZMod N // ¬checkerboard r = c} := by
     refine Fintype.card_congr ((Equiv.addRight ((1, 0) : ZMod M × ZMod N)).subtypeEquiv ?_)
     rintro ⟨x, y⟩
-    have h := color_add_one_left x y
+    have h := checkerboard_add_one_left x y
     rw [Equiv.coe_addRight]
-    change _ ↔ ¬color ((x, y) + (1, 0)) = c
+    change _ ↔ ¬checkerboard ((x, y) + (1, 0)) = c
     rw [Prod.mk_add_mk, add_zero, h, add_one_eq_iff_ne, not_not]
-  have h2 := Fintype.card_subtype_compl fun r : ZMod M × ZMod N ↦ color r = c
-  have h3 := Fintype.card_subtype_le fun r : ZMod M × ZMod N ↦ color r = c
+  have h2 := Fintype.card_subtype_compl fun r : ZMod M × ZMod N ↦ checkerboard r = c
+  have h3 := Fintype.card_subtype_le fun r : ZMod M × ZMod N ↦ checkerboard r = c
   rw [Fintype.card_prod, ZMod.card, ZMod.card] at h2 h3
   change _ = _ - Fintype.card (Active M N c) at h2
   change Fintype.card (Active M N c) ≤ _ at h3
@@ -638,15 +628,17 @@ theorem gauss_eq_zero_of_mem_sublatticeScars {c : ZMod 2} {z : ℂ} {ψ : State 
     obtain ⟨x, rfl⟩ : ∃ u, x = u + 1 := ⟨x - 1, by ring⟩
     obtain ⟨y, rfl⟩ : ∃ u, y = u + 1 := ⟨y - 1, by ring⟩
     simp only [rectDown_add_one, rectLeft_add_one, ite_true, Bool.false_eq_true, ite_false]
-    by_cases hc : color (x, y) = c
-    · have h2 : color (x + 1, y + 1) = c := by
-        rw [color_add_one_left, color_add_one_right, add_assoc, CharTwo.add_self_eq_zero, add_zero,
+    by_cases hc : checkerboard (x, y) = c
+    · have h2 : checkerboard (x + 1, y + 1) = c := by
+        rw [checkerboard_add_one_left, checkerboard_add_one_right, add_assoc,
+            CharTwo.add_self_eq_zero, add_zero,
           hc]
       rw [linkConfig_bottom _ _ _ h2, linkConfig_left _ _ _ h2, linkConfig_top _ _ _ hc,
         linkConfig_right _ _ _ hc]
       by_cases p : IsUp σ (x, y) <;> by_cases q : IsUp σ (x + 1, y + 1) <;> simp [p, q]
-    · have h2 : color (x + 1, y) = c := by rwa [color_add_one_left, add_one_eq_iff_ne]
-      have h3 : color (x, y + 1) = c := by rwa [color_add_one_right, add_one_eq_iff_ne]
+    · have h2 : checkerboard (x + 1, y) = c := by rwa [checkerboard_add_one_left, add_one_eq_iff_ne]
+      have h3 : checkerboard (x, y + 1) = c := by
+        rwa [checkerboard_add_one_right, add_one_eq_iff_ne]
       rw [linkConfig_top _ _ _ h2, linkConfig_left _ _ _ h2, linkConfig_bottom _ _ _ h3,
         linkConfig_right _ _ _ h3]
       by_cases p : IsUp σ (x + 1, y) <;> by_cases q : IsUp σ (x, y + 1) <;> simp [p, q]
@@ -658,14 +650,15 @@ theorem winding_eq_zero_of_mem_sublatticeScars {c : ZMod 2} {z : ℂ} {ψ : Stat
   obtain ⟨h1, -⟩ := mem_sublatticeScars_iff.mp h
   -- a function with opposite values at the two sides of every active plaquette has sum zero
   have key (f : ZMod M × ZMod N → ℂ) (w : ZMod M × ZMod N)
-      (hw : ∀ r, color (r + w) = color r + 1) (hf : ∀ r, color r = c → f (r + w) = -f r) :
+      (hw : ∀ r, checkerboard (r + w) = checkerboard r + 1) (hf : ∀ r,
+          checkerboard r = c → f (r + w) = -f r) :
       ∑ r, f r = 0 := by
-    rw [← sum_filter_add_sum_filter_not univ (fun r ↦ color r = c), sum_filter, sum_filter,
-      ← Equiv.sum_comp (Equiv.addRight w) fun r ↦ if ¬color r = c then f r else 0,
+    rw [← sum_filter_add_sum_filter_not univ (fun r ↦ checkerboard r = c), sum_filter, sum_filter,
+      ← Equiv.sum_comp (Equiv.addRight w) fun r ↦ if ¬checkerboard r = c then f r else 0,
       ← sum_add_distrib]
     refine sum_eq_zero fun r _ ↦ ?_
-    have h2 : color (r + w) = c ↔ ¬color r = c := by rw [hw, add_one_eq_iff_ne]
-    by_cases hr : color r = c
+    have h2 : checkerboard (r + w) = c ↔ ¬checkerboard r = c := by rw [hw, add_one_eq_iff_ne]
+    by_cases hr : checkerboard r = c
     · simp [h2, hr, hf r hr]
     · simp [h2, hr]
   refine Finsupp.ext fun s ↦ ?_
@@ -677,13 +670,13 @@ theorem winding_eq_zero_of_mem_sublatticeScars {c : ZMod 2} {z : ℂ} {ψ : Stat
     generalize univ.filter (fun a : Active M N c ↦ IsCounterclockwise a.val s) = σ
     cases μ
     · rw [key _ (0, 1)
-        (by rintro ⟨x, y⟩; rw [Prod.mk_add_mk, add_zero]; exact color_add_one_right x y)]
+        (by rintro ⟨x, y⟩; rw [Prod.mk_add_mk, add_zero]; exact checkerboard_add_one_right x y)]
       · simp
       · rintro ⟨x, y⟩ hr
         rw [Prod.mk_add_mk, add_zero, linkConfig_top _ _ _ hr, linkConfig_bottom _ _ _ hr]
         by_cases p : IsUp σ (x, y) <;> simp [p] <;> ring
     · rw [key _ (1, 0)
-        (by rintro ⟨x, y⟩; rw [Prod.mk_add_mk, add_zero]; exact color_add_one_left x y)]
+        (by rintro ⟨x, y⟩; rw [Prod.mk_add_mk, add_zero]; exact checkerboard_add_one_left x y)]
       · simp
       · rintro ⟨x, y⟩ hr
         rw [Prod.mk_add_mk, add_zero, linkConfig_right _ _ _ hr, linkConfig_left _ _ _ hr]

@@ -105,17 +105,18 @@ theorem isSelfAdjoint_of_surjective (hd : Dense (T.domain : Set E))
   have h6 : y = w' := sub_left_injective hw
   rwa [← h6]
 
-/-- **`T + i μ` is onto** for a self-adjoint `T` and a real `μ ≠ 0`. -/
-theorem exists_add_smul_I_eq (hT : IsSelfAdjoint T) {μ : ℝ} (hμ : μ ≠ 0) (w : E) :
-    ∃ x y, (x, y) ∈ T.graph ∧ y + (μ * Complex.I) • x = w := by
-  have hsym : ∀ {x y : E}, (x, y) ∈ T.graph → ⟪y, x⟫_ℂ = ⟪x, y⟫_ℂ := fun h ↦
-    hT.mem_graph_iff_inner.mp h _ _ h
-  set F : T.graph →L[ℂ] E := (ContinuousLinearMap.snd ℂ E E +
-    (μ * Complex.I) • ContinuousLinearMap.fst ℂ E E) ∘L T.graph.subtypeL with hF
-  have hFz : ∀ z : T.graph, F z = z.val.2 + (μ * Complex.I) • z.val.1 := fun _ ↦ rfl
-  have : CompleteSpace T.graph := hT.isClosed.completeSpace_coe
-  have hsq : ∀ z : T.graph, ‖F z‖ ^ 2 = ‖z.val.2‖ ^ 2 + μ ^ 2 * ‖z.val.1‖ ^ 2 := fun z ↦
-    norm_add_smul_I_sq (hsym z.property) μ
+/-- **`G + i μ` is onto** for a closed symmetric relation `G`, given by its graph, and a real
+`μ ≠ 0`, if only `0` is orthogonal to its range. -/
+theorem exists_add_smul_I_eq_of_isClosed {G : Submodule ℂ (E × E)}
+    (hcl : IsClosed (G : Set (E × E))) (hs : ∀ x y, (x, y) ∈ G → ⟪y, x⟫_ℂ = ⟪x, y⟫_ℂ) {μ : ℝ}
+    (hμ : μ ≠ 0)
+    (h : ∀ ψ, (∀ x y, (x, y) ∈ G → ⟪y + (μ * Complex.I) • x, ψ⟫_ℂ = 0) → ψ = 0) (w : E) :
+    ∃ x y, (x, y) ∈ G ∧ y + (μ * Complex.I) • x = w := by
+  set F : G →L[ℂ] E := (ContinuousLinearMap.snd ℂ E E +
+    (μ * Complex.I) • ContinuousLinearMap.fst ℂ E E) ∘L G.subtypeL with hF
+  have : CompleteSpace G := hcl.completeSpace_coe
+  have hsq : ∀ z : G, ‖F z‖ ^ 2 = ‖z.val.2‖ ^ 2 + μ ^ 2 * ‖z.val.1‖ ^ 2 := fun z ↦
+    norm_add_smul_I_sq (hs _ _ z.property) μ
   have hμ0 : 0 < |μ| := abs_pos.mpr hμ
   have hanti : AntilipschitzWith (Real.toNNReal (max 1 |μ|⁻¹)) F := by
     refine AddMonoidHomClass.antilipschitz_of_bound F fun z ↦ ?_
@@ -129,28 +130,33 @@ theorem exists_add_smul_I_eq (hT : IsSelfAdjoint T) {μ : ℝ} (hμ : μ ≠ 0) 
     refine max_le ?_ (h1.trans (le_mul_of_one_le_left (norm_nonneg _) (le_max_left _ _)))
     refine le_trans ?_ (mul_le_mul_of_nonneg_right (le_max_right 1 |μ|⁻¹) (norm_nonneg _))
     rwa [← div_eq_inv_mul, le_div_iff₀ hμ0, mul_comm]
-  have hcl : IsClosed (F.range : Set E) := hanti.isClosed_range F.uniformContinuous
   have hr : F.range = ⊤ := by
-    have : CompleteSpace F.range := hcl.completeSpace_coe
+    have : CompleteSpace F.range := (hanti.isClosed_range F.uniformContinuous).completeSpace_coe
     rw [← Submodule.orthogonal_eq_bot_iff, Submodule.eq_bot_iff]
-    intro w hw
-    have h1 : (w, (μ * Complex.I) • w) ∈ T.graph := by
-      rw [hT.mem_graph_iff_inner]
-      intro a b hab
-      have h2 := (Submodule.mem_orthogonal _ _).mp hw _ ⟨⟨(a, b), hab⟩, rfl⟩
-      change ⟪b + (μ * Complex.I) • a, w⟫_ℂ = 0 at h2
-      simp only [inner_add_left, inner_smul_left, inner_smul_right, map_mul, Complex.conj_ofReal,
-        Complex.conj_I] at h2 ⊢
-      linear_combination h2
-    have h2 := hsym h1
-    simp only [inner_smul_left, inner_smul_right, map_mul, Complex.conj_ofReal,
-      Complex.conj_I] at h2
-    have h3 : (2 * (μ * Complex.I)) * ⟪w, w⟫_ℂ = 0 := by linear_combination -h2
-    have h4 : (2 * ((μ : ℂ) * Complex.I)) ≠ 0 :=
-      mul_ne_zero two_ne_zero (mul_ne_zero (Complex.ofReal_ne_zero.mpr hμ) Complex.I_ne_zero)
-    exact inner_self_eq_zero.mp ((mul_eq_zero.mp h3).resolve_left h4)
+    exact fun ψ hψ ↦ h ψ fun x y hxy ↦ (Submodule.mem_orthogonal _ _).mp hψ _ ⟨⟨(x, y), hxy⟩, rfl⟩
   obtain ⟨z, hz⟩ : w ∈ F.range := hr ▸ Submodule.mem_top
   exact ⟨z.val.1, z.val.2, z.property, hz⟩
+
+/-- **`T + i μ` is onto** for a self-adjoint `T` and a real `μ ≠ 0`. -/
+theorem exists_add_smul_I_eq (hT : IsSelfAdjoint T) {μ : ℝ} (hμ : μ ≠ 0) (w : E) :
+    ∃ x y, (x, y) ∈ T.graph ∧ y + (μ * Complex.I) • x = w := by
+  have hsym : ∀ x y : E, (x, y) ∈ T.graph → ⟪y, x⟫_ℂ = ⟪x, y⟫_ℂ := fun x y h ↦
+    hT.mem_graph_iff_inner.mp h _ _ h
+  refine exists_add_smul_I_eq_of_isClosed hT.isClosed hsym hμ (fun ψ hψ ↦ ?_) w
+  have h1 : (ψ, (μ * Complex.I) • ψ) ∈ T.graph := by
+    rw [hT.mem_graph_iff_inner]
+    intro a b hab
+    have h2 := hψ a b hab
+    simp only [inner_add_left, inner_smul_left, inner_smul_right, map_mul, Complex.conj_ofReal,
+      Complex.conj_I] at h2 ⊢
+    linear_combination h2
+  have h2 := hsym _ _ h1
+  simp only [inner_smul_left, inner_smul_right, map_mul, Complex.conj_ofReal,
+    Complex.conj_I] at h2
+  have h3 : (2 * (μ * Complex.I)) * ⟪ψ, ψ⟫_ℂ = 0 := by linear_combination -h2
+  have h4 : (2 * ((μ : ℂ) * Complex.I)) ≠ 0 :=
+    mul_ne_zero two_ne_zero (mul_ne_zero (Complex.ofReal_ne_zero.mpr hμ) Complex.I_ne_zero)
+  exact inner_self_eq_zero.mp ((mul_eq_zero.mp h3).resolve_left h4)
 
 /-- `T + V + i μ` is onto for `a / |μ| + b < 1`. -/
 private theorem exists_addOn_add_smul_I_eq (hT : IsSelfAdjoint T) {V : T.domain →ₗ[ℂ] E} {a b : ℝ}

@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Realization.FermionGaussian.GaussianState
+import LGTLean.Net.FermionModes
 
 /-!
 # States of BCS type
@@ -37,7 +38,7 @@ Two nonzero states of BCS type with the same modes are proportional if and only 
 Nothing in this file mentions gauge theory. It belongs in QICLean, next to the fermionic Gaussian
 states, and is here until its interface is settled.
 
-Source: Zohar, Burrello, Wahl and Cirac, arXiv:1507.08837, `U1PEPS.tex`, lines 905–1000 (`BCSnormd`,
+Source: Zohar, Burrello, Wahl and Cirac, arXiv:1507.08837, `U1PEPS.tex`, lines 905–987 (`BCSnormd`,
 `BCSnnormd`, `BCSfuncs0`), for the momenta of a square lattice.
 
 ## Main definitions
@@ -144,11 +145,6 @@ theorem modeCdag_modeCdag_apply (k l : κ) (y : Fock n) :
     modeCdag U k (modeCdag U l y) = -modeCdag U l (modeCdag U k y) := by
   rw [← mul_apply_eq_comp, modeCdag_mul_modeCdag, LinearMap.neg_apply, mul_apply_eq_comp]
 
-/-- An operator that anticommutes with two operators commutes with their product. -/
-private theorem commute_mul_of_neg {R : Type*} [Ring R] {x a b : R} (ha : x * a = -(a * x))
-    (hb : x * b = -(b * x)) : Commute x (a * b) := by
-  rw [Commute, SemiconjBy, ← mul_assoc, ha, neg_mul, mul_assoc, hb, mul_neg, neg_neg, mul_assoc]
-
 /-- **The reflection of a mode**: the second quantization of `1 - 2 |u⟩⟨u|` is `1 - 2 ψ†ψ` for the
 mode with the wave function `u`, the parity of this mode if `u` is normalized. -/
 theorem secondQ_reflection (k : κ) :
@@ -252,8 +248,8 @@ theorem commute_pairFactor (k l : κ) :
     Commute (pairFactor U ν α β k) (pairFactor U ν α β l) := by
   have h : ∀ j, Commute (modeCdag U j * modeCdag U (ν j)) (modeCdag U l * modeCdag U (ν l)) :=
     fun j ↦ Commute.mul_right
-      (commute_mul_of_neg (modeCdag_mul_modeCdag U l j) (modeCdag_mul_modeCdag U l (ν j))).symm
-      (commute_mul_of_neg (modeCdag_mul_modeCdag U (ν l) j)
+      (commute_mul_of_anticomm (modeCdag_mul_modeCdag U l j) (modeCdag_mul_modeCdag U l (ν j))).symm
+      (commute_mul_of_anticomm (modeCdag_mul_modeCdag U (ν l) j)
         (modeCdag_mul_modeCdag U (ν l) (ν j))).symm
   exact (((Commute.one_left _).smul_left _).add_left
     (((((Commute.one_right _).smul_right _).add_right ((h k).smul_right _))).smul_left _))
@@ -293,12 +289,12 @@ theorem apply_bcsState {X : Module.End ℂ (Fock n)} {S : Finset κ}
 /-- The annihilation operators of modes outside the pairs commute with the factors. -/
 theorem commute_modeC [DecidableEq κ] (hU : U * Uᴴ = 1) {j k : κ} (h1 : j ≠ k) (h2 : j ≠ ν k) :
     Commute (modeC U j) (modeCdag U k * modeCdag U (ν k)) :=
-  commute_mul_of_neg (by rw [modeC_mul_modeCdag hU, ite_eq_right h1, zero_sub])
+  commute_mul_of_anticomm (by rw [modeC_mul_modeCdag hU, ite_eq_right h1, zero_sub])
     (by rw [modeC_mul_modeCdag hU, ite_eq_right h2, zero_sub])
 
 theorem commute_modeCdag (j k : κ) :
     Commute (modeCdag U j) (modeCdag U k * modeCdag U (ν k)) :=
-  commute_mul_of_neg (modeCdag_mul_modeCdag U j k) (modeCdag_mul_modeCdag U j (ν k))
+  commute_mul_of_anticomm (modeCdag_mul_modeCdag U j k) (modeCdag_mul_modeCdag U j (ν k))
 
 section Properties
 

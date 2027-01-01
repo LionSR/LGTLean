@@ -5,6 +5,7 @@ Authors: LGTLean contributors
 -/
 import LGTLean.Gauge.Lattices.SurfacePolygon
 import LGTLean.Models.PureGauge.QuantumDoubleTorus
+import Mathlib.GroupTheory.GroupAction.Quotient
 import Mathlib.GroupTheory.PresentedGroup
 
 /-!
@@ -34,13 +35,12 @@ of genus `n` is not stated in the source; the classical reference is A. Yu. Kita
 ground space on a closed surface is described by flat connections up to gauge. Here it is proved
 for the one-vertex cellulation.
 
-**Scope restriction (one-vertex cellulation):** the degeneracy on a surface of genus `n` is
-computed here for the minimal cellulation by the `4n`-gon. On every connected lattice with a
-spanning tree it is `|Hom(π₁, G) / G|` for the fundamental group of the lattice with its
-plaquettes (`LGTLean/Models/PureGauge/QuantumDoubleGeneral.lean`), and this group is unchanged
-by the subdivision of a plaquette by a diagonal and, in genus one, by the refinement to the
-`L × L` square torus; its identification with the surface group for an arbitrary cellulation of
-the surface of genus `n` is not proved. See `docs/paper-gaps/qd_torus_scope.tex`.
+**Other cellulations.** On every connected lattice the degeneracy is `|Hom(π₁, G) / G|` for the
+fundamental group of the lattice with its plaquettes
+(`LGTLean/Models/PureGauge/QuantumDoubleGeneral.lean`). For the square cellulations of the
+surface of genus `n ≥ 1` this group is the surface group and the degeneracy is the one computed
+here (`LGTLean/Models/PureGauge/SquareSurfaceRefinedQuantumDouble.lean`). See
+`docs/paper-gaps/qd_torus_scope.tex`.
 
 ## Main definitions
 
@@ -101,6 +101,15 @@ theorem conjTuple_conjTuple (k k' : G) (x : Fin n → G × G) :
   funext i
   simp only [conjTuple, mul_inv_rev, mul_assoc]
 
+/-- The relator of a conjugated tuple is the conjugated relator. -/
+theorem surfaceRelator_conjTuple (k : G) (x : Fin n → G × G) :
+    surfaceRelator (conjTuple k x) = k * surfaceRelator x * k⁻¹ := by
+  have h : ∀ a b : G, ⁅k * a * k⁻¹, k * b * k⁻¹⁆ = MulAut.conj k ⁅a, b⁆ := fun a b ↦ by
+    rw [map_commutatorElement, MulAut.conj_apply, MulAut.conj_apply]
+  simp only [surfaceRelator, conjTuple, h]
+  rw [← MulAut.conj_apply k (List.ofFn _).prod, map_list_prod, List.map_ofFn]
+  rfl
+
 variable (G n) in
 /-- Simultaneous conjugation of the `2n`-tuples whose relator is trivial. -/
 def surfaceConjSetoid : Setoid {x : Fin n → G × G // surfaceRelator x = 1} where
@@ -127,6 +136,29 @@ whose cardinality can be computed. -/
 instance [Fintype G] [DecidableEq G] : Fintype (SurfaceRepClass G n) :=
   @Quotient.fintype _ _ (surfaceConjSetoid G n) fun x y ↦
     inferInstanceAs (Decidable (∃ k : G, conjTuple k x.val = y.val))
+
+variable (G n) in
+/-- **Burnside's count of the classes of `2n`-tuples**: `|G|` times the number of classes is the
+number of pairs of an element `k` and a tuple with trivial relator which commutes with `k`. -/
+theorem card_surfaceRepClass_mul_card [Fintype G] [DecidableEq G] :
+    Nat.card (SurfaceRepClass G n) * Fintype.card G =
+      ∑ k : G, Fintype.card {x : Fin n → G × G // surfaceRelator x = 1 ∧ conjTuple k x = x} := by
+  classical
+  let act : MulAction G {x : Fin n → G × G // surfaceRelator x = 1} :=
+    { smul k x := ⟨conjTuple k x.val, by rw [surfaceRelator_conjTuple, x.property, mul_one,
+        mul_inv_cancel]⟩
+      one_smul x := Subtype.ext (conjTuple_one x.val)
+      mul_smul k k' x := Subtype.ext (conjTuple_conjTuple k k' x.val).symm }
+  have e : SurfaceRepClass G n ≃
+      MulAction.orbitRel.Quotient G {x : Fin n → G × G // surfaceRelator x = 1} :=
+    Quotient.congr (Equiv.refl _) fun x y ↦
+      ⟨fun h ↦ let ⟨k, hk⟩ := (surfaceConjSetoid G n).symm h; ⟨k, Subtype.ext hk⟩,
+        fun ⟨k, hk⟩ ↦ (surfaceConjSetoid G n).symm ⟨k, congrArg Subtype.val hk⟩⟩
+  rw [Nat.card_congr e, Nat.card_eq_fintype_card,
+    ← MulAction.sum_card_fixedBy_eq_card_orbits_mul_card_group]
+  exact Fintype.sum_congr _ _ fun k ↦ Fintype.card_congr <|
+    (Equiv.subtypeEquivRight fun x ↦ Subtype.ext_iff).trans
+      (Equiv.subtypeSubtypeEquivSubtypeInter _ fun x ↦ conjTuple k x = x)
 
 end Tuples
 

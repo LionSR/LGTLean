@@ -128,8 +128,9 @@ variable {G : Type*} [Group G] {n : Type*} [Fintype n] [DecidableEq n] {V E : Ty
   [Algebra ℂ 𝒜] [StarRing 𝒜] {S : GaugeSystem Λ D AL AM 𝒜} (τ : ∀ v, AM v) {P H : Type*}
 
 /-- **The involution of the terms of hopping along every link and back**: the electric and mass
-terms are fixed, the plaquettes are moved along an involution `ρ` (for the torus, the reversal of
-the orientation), and the two directions `(e, false)`, `(e, true)` of a link are exchanged. -/
+terms are fixed, the plaquettes are moved along an involution `ρ` (for the square lattices, the
+reversal of the orientation), and the two directions `(e, false)`, `(e, true)` of a link are
+exchanged. -/
 def linkHoppingSwap (ρ : P → P) : E ⊕ V ⊕ P ⊕ (E × Bool) → E ⊕ V ⊕ P ⊕ (E × Bool)
   | .inl e => .inl e
   | .inr (.inl v) => .inr (.inl v)
@@ -286,7 +287,7 @@ theorem conjTranspose_fermionHopping_link [LinearOrder V] [Fintype V] {τ : ∀ 
 
 end Link
 
-section Torus
+section Lattice
 
 open DigitalPart ProductFormula
 open scoped Matrix.Norms.L2Operator
@@ -305,13 +306,13 @@ theorem expBound_neg_I_mul_one {N κ : Type*} [Fintype N] [DecidableEq N]
 
 variable {G : Type*} [Group G] [Fintype G] [DecidableEq G] {n : Type*} [Fintype n]
   [DecidableEq n] {D : G →* Matrix n n ℂ} {M : Type*} [Fintype M] [DecidableEq M]
-  {L : ℕ} [NeZero L] (hL : 2 ∣ L) {AL : (ZMod L × ZMod L) × Bool → Type*}
-  {AM : ZMod L × ZMod L → Type*} [∀ e, Ring (AL e)] [∀ e, Algebra ℂ (AL e)] [∀ v, Ring (AM v)]
-  [∀ v, Algebra ℂ (AM v)] [LinearOrder (ZMod L × ZMod L)]
-  {S : GaugeSystem (squareTorus L) D AL AM (Matrix (TorusConfig L G M) (TorusConfig L G M) ℂ)}
-  {sgn : ∀ v, AM v}
-  {K : S.KogutSusskind ((ZMod L × ZMod L) × Bool) (((ZMod L × ZMod L) × Bool) × Bool)}
-  {Q : ∀ e, G → AL e} {t t' : (ZMod L × ZMod L) × Bool → ℂ} (h : HasDigitalStep S sgn Q K t t')
+  {V E P : Type*} [Fintype V] [LinearOrder V] [Fintype E] [DecidableEq E] [Fintype P]
+  [DecidableEq P] {Λ : Lattice V E} (Γ : LinkSplitting Λ) (Ω : EvenOddSplitting P)
+  {AL : E → Type*} {AM : V → Type*} [∀ e, Ring (AL e)] [∀ e, Algebra ℂ (AL e)] [∀ v, Ring (AM v)]
+  [∀ v, Algebra ℂ (AM v)]
+  {S : GaugeSystem Λ D AL AM (Matrix (SystemConfig E G M) (SystemConfig E G M) ℂ)}
+  {sgn : ∀ v, AM v} {K : S.KogutSusskind (P × Bool) (E × Bool)} {Q : ∀ e, G → AL e}
+  {t t' : E → ℂ} (h : HasDigitalStep S sgn Q K t t')
 
 include h in
 /-- **The Trotter error of the digital simulation for a Hermitian Hamiltonian**: if the eight
@@ -321,25 +322,25 @@ parts `H_k` are Hermitian, then `n` digital steps of time `r/n` act on `|ψ⟩ �
 factor, which is `1` for unitary steps. Source: arXiv:1607.08121, lines 449–452, 703–709
 and 1478–1484. -/
 theorem norm_digitalStep_pow_mul_attachKet_sub_le_of_isHermitian
-    (hH : ∀ k, (K.partHamiltonian sgn (torusPart hL) k).IsHermitian) (r : ℝ) {m : ℕ}
+    (hH : ∀ k, (K.partHamiltonian sgn (Γ.termPart Ω.parity) k).IsHermitian) (r : ℝ) {m : ℕ}
     (hm : 0 < m) :
-    ‖digitalStep hL sgn K h.isGroupElementBasis t t' ((-Complex.I * r) / m) ^ m *
-          controlsKet hL G (TorusConfig L G M) -
-        controlsKet hL G (TorusConfig L G M) *
+    ‖digitalStep Γ Ω sgn K h.isGroupElementBasis t t' ((-Complex.I * r) / m) ^ m *
+          controlsKet Ω G (SystemConfig E G M) -
+        controlsKet Ω G (SystemConfig E G M) *
           NormedSpace.exp ((-Complex.I * r) • K.fermionicHamiltonian sgn)‖ ≤
-      r ^ 2 / (2 * m) * commSum (K.partHamiltonian sgn (torusPart hL)) digitalOrder := by
+      r ^ 2 / (2 * m) * commSum (K.partHamiltonian sgn (Γ.termPart Ω.parity)) digitalOrder := by
   have hz : (-Complex.I * r) / m = -Complex.I * ((r / m : ℝ) : ℂ) := by
     push_cast
     ring
   have hM := expBound_neg_I_mul_one hH digitalOrder (r / m)
   rw [← hz] at hM
-  refine (norm_digitalStep_pow_mul_attachKet_sub_le hL h hm hM
+  refine (norm_digitalStep_pow_mul_attachKet_sub_le Γ Ω h hm hM
     le_rfl).trans_eq ?_
   rw [one_pow, norm_mul, norm_neg, Complex.norm_I, Complex.norm_real, Real.norm_eq_abs, one_mul,
     sq_abs]
   ring
 
-end Torus
+end Lattice
 
 end Digital
 

@@ -219,10 +219,6 @@ end CompactSymplectic
 
 /-! ### The special unitary and the unitary groups -/
 
-/-- The defining representation of `SU(N)` is faithful. -/
-theorem specialUnitaryHom_injective : Function.Injective (specialUnitaryHom n) :=
-  Subtype.val_injective
-
 /-- The defining representation of `U(N)` is faithful. -/
 theorem unitaryHom_injective : Function.Injective (unitaryHom n) :=
   Subtype.val_injective
@@ -243,10 +239,10 @@ theorem strongCoupling_specialUnitary [MeasurableSpace (specialUnitaryGroup n �
   obtain ⟨z, hz, ζ, hζ, -, hzζ⟩ := exists_mem_center_specialUnitaryGroup n
   have hs := (strongCoupling_iff_specialUnitary n g2 m).1 hstrong
   have h := hasMassGap_of_hasLinkGap continuous_specialUnitaryHom μ hT
-    specialUnitaryHom_mem_unitaryGroup (hasLinkGap_specialUnitary hT)
+    specialUnitaryHom_mem (hasLinkGap_specialUnitary hT)
     hT.sum_mul_self_eq_fundamentalCasimir hΛ hg hs (hasLinkGap_specialUnitary hT).pos.ne'
   exact ⟨h.1, h.2, hasLinearPotential_of_hasLinkGap continuous_specialUnitaryHom μ hT
-    specialUnitaryHom_mem_unitaryGroup (hasLinkGap_specialUnitary hT)
+    specialUnitaryHom_mem (hasLinkGap_specialUnitary hT)
     hT.sum_mul_self_eq_fundamentalCasimir hΛ hg hs hz hζ hzζ⟩
 
 /-- **`U(N)` lattice gauge theory at strong coupling**, `N ≥ 1`, in the three forms, for
@@ -260,10 +256,10 @@ theorem strongCoupling_unitaryGroup [MeasurableSpace (unitaryGroup n ℂ)]
     g2 * Fintype.card n / 5 ≤ δ ∧
       HasMassGap continuous_unitaryHom μ hT g2 plaq (4 * δ) ∧
       HasLinearPotential continuous_unitaryHom μ hT g2 plaq δ (g2 * Fintype.card n / 4) := by
-  have h1 := hasMassGap_of_hasLinkGap continuous_unitaryHom μ hT unitaryHom_mem_unitaryGroup
+  have h1 := hasMassGap_of_hasLinkGap continuous_unitaryHom μ hT unitaryHom_mem
     (hasLinkGap_unitary hT) hT.sum_mul_self_eq_card_div_two hΛ hg
     (strongCoupling_unitary _ hstrong) (by positivity)
-  have h2 := hasLinearPotential_of_hasLinkGap continuous_unitaryHom μ hT unitaryHom_mem_unitaryGroup
+  have h2 := hasLinearPotential_of_hasLinkGap continuous_unitaryHom μ hT unitaryHom_mem
     (hasLinkGap_unitary hT) hT.sum_mul_self_eq_card_div_two hΛ hg
     (strongCoupling_unitary _ hstrong) neg_one_mem_center_unitaryGroup (by norm_num)
     unitaryHom_neg_one

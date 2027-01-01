@@ -14,7 +14,7 @@ transformation `k : V → G` on a product basis state `|occ, l⟩`: it multiplie
 `Π_v χ_{d_v}(k_v)`, where `d_v = q_v u - div_v l` is the *Gauss defect* of the vertex `v`, the
 charge `q_v = occ_v - s_v` of the matter times the flux `u` raised by a link variable, minus the
 divergence of the fluxes. The Gauss law says that the defect vanishes; for `ℤ_N` it is the clock
-Gauss law `G_n = Π_{l+} P†_{l+} Π_{l-} P_{l-}` of arXiv:1503.02312v2, lines 869–876, with the
+Gauss law `G_n = Π_{l+} P†_{l+} Π_{l-} P_{l-}` of arXiv:1503.02312v2, lines 871–884, with the
 static charges replaced by dynamical matter.
 
 Two consequences describe the operators commuting with every gauge transformation.
@@ -32,7 +32,7 @@ The shift predicate is stated for any function `Q` of the product basis labels, 
 records conservation of the particle number.
 
 Source: Zohar, Cirac and Reznik, arXiv:1503.02312v2, file `progrep.tex`, lines 749–760 (the
-abelian Gauss law in the flux basis) and lines 869–876 (the `ℤ_N` Gauss law); the gauge
+abelian Gauss law in the flux basis) and lines 871–884 (the `ℤ_N` Gauss law); the gauge
 transformations of the library are those of Zohar and Burrello, arXiv:1409.3085v2, `gaugetr`,
 lines 356–358.
 
@@ -166,7 +166,7 @@ variable {𝕜 : Type*} [CommRing 𝕜] {G : Type*} [Group G] {F : Type*} [AddCo
 `occ v - s v` of the matter times the flux `u` raised by a link variable, minus the divergence of
 the fluxes. The Gauss law says that it vanishes. For integer flux and `u = 1` it is minus the
 eigenvalue of `LGT.FluxMatter.gaussOp`; for `ℤ_N` it is the residue of the clock Gauss law
-of arXiv:1503.02312v2, lines 869–876, with dynamical matter in place of the static charges. -/
+of arXiv:1503.02312v2, lines 871–884, with dynamical matter in place of the static charges. -/
 def gaussDefect (occ : V → Bool) (l : E → F) (v : V) : F :=
   chargeOf (s v) (occ v) • u - Λ.divergence l v
 
@@ -337,6 +337,26 @@ theorem isMonomialShift_wilsonLoop {x : V} (p : Λ.Path x x) :
         simp
       rw [h, Lattice.divergence_zsmul_right, p.divergence_flow_loop, sub_self, zero_smul]
 
+omit [AddCommGroup F] [DecidableEq V] [DecidableEq E] [Fintype E] in
+/-- A hop with nonzero amplitude starts from an occupied `y` and an empty `x`. -/
+theorem occ_of_hopAmp_ne_zero {x y : V} {occ : V → Bool} (h : hopAmp 𝕜 x y occ ≠ 0) :
+    occ x = false ∧ occ y = true := by
+  constructor <;> by_contra h' <;> simp [hopAmp, h'] at h
+
+omit [AddCommGroup F] [DecidableEq E] [Fintype E] in
+/-- The change of the occupations by a hop from `y` to `x`. -/
+theorem hopCfg_sub {x y : V} (hxy : x ≠ y) {occ : V → Bool} (hx : occ x = false)
+    (hy : occ y = true) (v : V) :
+    ((if hopCfg x y occ v then 1 else 0 : ℤ) - if occ v then 1 else 0) =
+      (if x = v then 1 else 0) - if y = v then 1 else 0 := by
+  by_cases hvx : x = v
+  · subst hvx
+    simp [hopCfg, hxy.symm, hx]
+  · by_cases hvy : y = v
+    · subst hvy
+      simp [hopCfg, hxy, hxy.symm, hy]
+    · simp [hopCfg, hvx, hvy, Ne.symm hvx, Ne.symm hvy]
+
 /-- **A string `ψ†_x U(p) ψ_y` keeps the Gauss defects.** -/
 theorem isMonomialShift_hopping {x y : V} (hxy : x ≠ y) (p : Λ.Path x y) :
     IsMonomialShift (gaussDefects u Λ s) 0
@@ -344,27 +364,12 @@ theorem isMonomialShift_hopping {x y : V} (hxy : x ≠ y) (p : Λ.Path x y) :
   IsMonomialShift.of_apply (fun q ↦ (hopCfg x y q.1, fun e ↦ q.2 e + p.flow e • u))
     (fun q ↦ hopAmp 𝕜 x y q.1) (fun q ↦ hopping_tensorBasis χ u hc Λ s hxy p q.1 q.2)
     fun q hq ↦ funext fun v ↦ by
-      have hoy : q.1 y = true := by
-        by_contra h
-        simp [hopAmp, h] at hq
-      have hox : q.1 x = false := by
-        by_contra h
-        simp [hopAmp, h] at hq
+      obtain ⟨hx, hy⟩ := occ_of_hopAmp_ne_zero hq
+      have h : (fun e ↦ q.2 e + p.flow e • u) - q.2 = fun e ↦ p.flow e • u :=
+        funext fun e ↦ add_sub_cancel_left _ _
       rw [add_zero]
       refine (gaussDefect_eq_iff u Λ s _ _ _ _ v).mpr ?_
-      have h : (fun e ↦ q.2 e + p.flow e • u) - q.2 = fun e ↦ p.flow e • u := by
-        funext e
-        simp
-      rw [h, Lattice.divergence_zsmul_right, p.divergence_flow]
-      congr 1
-      by_cases hvx : v = x
-      · rw [hvx]
-        simp [hopCfg, Ne.symm hxy, hox]
-      · by_cases hvy : v = y
-        · rw [hvy]
-          simp [hopCfg, hxy, Ne.symm hxy, hoy]
-        · simp [hopCfg, Function.update_of_ne hvx, Function.update_of_ne hvy, Ne.symm hvx,
-            Ne.symm hvy]
+      rw [h, Lattice.divergence_zsmul_right, p.divergence_flow, hopCfg_sub hxy hx hy]
 
 end FluxMatter
 

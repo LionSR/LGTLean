@@ -33,7 +33,7 @@ function of `H₀` on the left of `Y`, computed by the Fourier transform of `G`.
 The file states no gauge theory and belongs in QICLean.
 
 Source: Bravyi, DiVincenzo and Loss, Ann. Phys. 326 (2011) 2793, arXiv:1105.0675,
-`longSWpaper_v5.tex`, `L0inv` (line 931), for the operator; Bhatia, Davis and McIntosh, Linear
+`longSWpaper_v5.tex`, `L0inv` (line 928), for the operator; Bhatia, Davis and McIntosh, Linear
 Algebra Appl. 52–53 (1983) 45, for the kernel and the constant.
 
 ## Main results
@@ -559,7 +559,7 @@ theorem exists_isGapInverse_of_solution {p H : A} {κ : ℝ} (hp : IsStarProject
 /-- **The inverse of the commutator across a gap, for parts of the spectrum in general position.**
 If the points of the spectrum of the self-adjoint element `H₀` in `s` have distance at least `Δ`
 from the others, then `[H₀, ·]` has on the block-off-diagonal elements an inverse of norm at most
-`π / (2 Δ)`. Source: arXiv:1105.0675, `L0inv`, line 931, which states no bound; the constant is
+`π / (2 Δ)`. Source: arXiv:1105.0675, `L0inv`, line 928, which states no bound; the constant is
 that of Bhatia, Davis and McIntosh. -/
 theorem exists_isGapInverse_of_hasSpectralGap {H₀ : A} (hΔ : 0 < Δ) (hH : IsSelfAdjoint H₀)
     (h : HasSpectralGap H₀ s Δ) :

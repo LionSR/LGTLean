@@ -55,6 +55,7 @@ namespace LGT
 namespace Schwinger
 
 open AbelianFlux FermionFock
+open SpeciesMatter (siteCharge)
 
 variable {G : Type*} [Group G] {Φ : Type*} [Fintype Φ] [LinearOrder Φ] {c : G →* ℂˣ} {L : ℕ}
 

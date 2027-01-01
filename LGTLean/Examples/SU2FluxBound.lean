@@ -25,7 +25,7 @@ middle link, and the two Hamiltonians differ in the fourth order. The flux is bo
 triangle inequality at the vertices instead (`LGT.PrepotentialLattice.endNumber_le`,
 `LGT.PrepotentialLattice.endNumber_le_rank`). See `docs/paper-gaps/zcr12c_flux_bound.tex`.
 
-Source: arXiv:1211.2241, lines 300–325, and the supplemental material, lines 484–498.
+Source: arXiv:1211.2241, lines 300–325, and the supplemental material, lines 484–496.
 
 ## Main results
 
@@ -316,7 +316,7 @@ theorem not_fluxLeHalf {e : Fin 3 → E} {v : Fin 4 → V} (hv : Function.Inject
 
 variable (Λ) in
 /-- The hopping of the simulation, `(1/√2) Σ (ψ† √(N_L + 1) U √(N_R + 1) ψ + h.c.)`. Source:
-arXiv:1211.2241, line 300, in units of `β`. -/
+arXiv:1211.2241, line 302, in units of `β`. -/
 def simulation : Module.End ℂ (State V E) :=
   (Boson.sq 2)⁻¹ • hopping Λ fun _ ↦ 1
 

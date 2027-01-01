@@ -113,7 +113,7 @@ variable [DecidableEq V] [Finite V] {Λ : Lattice V E} {vert : S → Fin 4 → V
 /-- **The effective Hamiltonian of second order** of the exchange at the corners and of the link
 terms, with a diagonal term `D`:
 `T = D - Ω²/(2λ) Σ_p (L₊L₋L₊L₋ + h.c.)_p - Ω²/(8λ) Σ_p Σ_i (L₊L₋ ⊗ L₋L₊ + L₋L₊ ⊗ L₊L₋)_{p,i}
-- 1/(2λ) Σ_e (A_e B_e + B_e A_e)`. Source: arXiv:1204.6574, lines 180–200; the coefficients
+- 1/(2λ) Σ_e (A_e B_e + B_e A_e)`. Source: arXiv:1204.6574, lines 181–201; the coefficients
 printed there are twice those of the exchange `Ω Σ (L_x L_x' + L_y L_y')`, see
 `LGTLean.Examples.PenaltySpinSpectrum`. -/
 theorem coe_effectiveWith_terms_apply [(gaugeInvariant G).HasOrthogonalProjection]

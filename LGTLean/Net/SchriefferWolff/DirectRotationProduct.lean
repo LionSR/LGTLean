@@ -221,7 +221,7 @@ section Polar
 variable [PartialOrder A] [StarOrderedRing A]
 
 /-- `p u p ≥ 0` for the direct rotation `u` from `p` to `p₀`. Source: arXiv:1105.0675, `pos`, line
-641. -/
+642. -/
 theorem nonneg_mul_rotation_mul (hp₀ : IsStarProjection p₀) (hp : IsStarProjection p)
     (h : ‖p - p₀‖ < 1) : 0 ≤ p * rotation p₀ p * p := by
   set S := generator p₀ p

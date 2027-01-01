@@ -29,7 +29,7 @@ hypothesis cannot be dropped: for `exp(p₁†v₁† + p₂†v₂† - v₁†
 Nothing in this file mentions gauge theory. It belongs in QICLean, next to the fermionic Gaussian
 states, and is here until its interface is settled.
 
-Source: Zohar, Burrello, Wahl and Cirac, arXiv:1507.08837, `U1PEPS.tex`, lines 2325–2620, where the
+Source: Zohar, Burrello, Wahl and Cirac, arXiv:1507.08837, `U1PEPS.tex`, lines 2325–2615, where the
 expectation value `⟨Ω| e^{Aaa} e^{Bbb} e^{Ca†b†} e^{Da†b†} |Ω⟩` is computed (`lemma:expect`) and the
 amplitudes `α`, `β` of the state are derived from it. The statements here are the matrix form for
 arbitrary numbers of modes.
@@ -187,7 +187,7 @@ theorem pairingOut_transpose [Finite m] {S : Matrix k k ℂ} {T : Matrix (m ⊕ 
 
 /-- **The contraction of two pairing states is a pairing state** if its vacuum amplitude is
 nonzero, with the pairing matrix `a + b (1 + σ† d)⁻¹ σ† bᵀ`. Source: arXiv:1507.08837,
-`th:BCScoeff` and appendix, lines 2325–2620. -/
+`th:BCScoeff` and appendix, lines 2325–2615. -/
 theorem contract_gaussianState {S : Matrix k k ℂ} {T : Matrix (m ⊕ k) (m ⊕ k) ℂ}
     (h : IsUnit (1 + (S - Sᵀ)ᴴ * (T - Tᵀ).toBlocks₂₂).det) :
     contract (gaussianState S) (gaussianState T) =

@@ -3,7 +3,7 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
-import LGTLean.Reduction.FermionElimination.GeneralTerms
+import LGTLean.Reduction.FermionElimination.PathTerms
 
 /-!
 # Elimination of fermionic matter: the transformed plaquette and mesons in the bulk
@@ -13,7 +13,8 @@ compute the transformed plaquette term (`HBtr`) and horizontal meson operator (`
 ring endomorphism that acts on the link variables by `Urtrans`. For the conjugation `Φ` by the
 transformation `𝒰 = ∏_x 𝒰_x` of `LGT.FermionElimination.Setup.globalConj`, the plaquette and
 string terms at every plaquette and string, at the boundary included, are computed in
-`LGTLean.Reduction.FermionElimination.GeneralTerms`, with the sign factor a product of the
+`LGTLean.Reduction.FermionElimination.GeneralTerms` and
+`LGTLean.Reduction.FermionElimination.PathTerms`, with the sign factor a product of the
 operators `P` over the lists of links after each link of the path. This file specializes those
 statements to the bulk of a lattice with the order right, up, left, down (`h, v, h', v'`) at every
 vertex (Fig. 2a), where the lists are given by the named neighbouring links, and recovers the sign
@@ -26,10 +27,16 @@ The vacuum `Ω` of the modes of type II enters through `f_ℓ f_ℓ† Ω = Ω` 
 Source: Zohar and Cirac, arXiv:1805.05347, `HB` (line 107), `HBtr` (lines 294–301), `mes0` and
 `mestr` (lines 303–316), Fig. 2a, 2d, 2e, and appendix B, lines 584–615.
 
+## Main definitions
+
+* `LGT.FermionElimination.LinkOrder.IsHorString`, `LGT.FermionElimination.LinkOrder.IsVertString` —
+  a horizontal or vertical string in the bulk: its links, the neighbouring links and the order at
+  its vertices.
+
 ## Main results
 
-* `LGT.FermionElimination.LinkOrder.prod_xiLinks_horString`,
-  `LGT.FermionElimination.LinkOrder.prod_xiLinks_vertString` — the sign factors of the links of
+* `LGT.FermionElimination.LinkOrder.IsHorString.prod_xiLinks`,
+  `LGT.FermionElimination.LinkOrder.IsVertString.prod_xiLinks` — the sign factors of the links of
   a horizontal and a vertical string in the bulk multiply to `ξ_𝓜` and to its vertical analogue.
 * `LGT.FermionElimination.Setup.globalConj_plaquette` — `HBtr` for the plaquette operator.
 * `LGT.FermionElimination.Setup.globalConj_plaquette_adjoint` — `HBtr` for its Hermitian
@@ -49,57 +56,65 @@ namespace LinkOrder
 
 variable {V E : Type*} {Λ : Lattice V E} (O : LinkOrder Λ)
 
-/-- **The vertices of a horizontal string in the bulk are distinct**: if the order at `z_j` is
-`hor (j + 1), up j, hor j, down j` for `j < L` and ends with `hor L, down L` at `z_L`, with the
-links `hor 0, …, hor L` distinct, then `z_0, …, z_L` are distinct. -/
-theorem horString_injective {hor up down : ℕ → E} {z : ℕ → V} {L : ℕ}
-    (hdist : ∀ i ≤ L, ∀ j ≤ L, hor i = hor j → i = j)
-    (hlinks : ∀ j < L, O.links (z j) = [hor (j + 1), up j, hor j, down j]) {B : List E}
-    (hlast : O.links (z L) = B ++ [hor L, down L]) :
-    ∀ i ≤ L, ∀ j ≤ L, z i = z j → i = j := by
-  have hne : ∀ i j, i < j → j ≤ L → z i ≠ z j := by
-    intro i j hij hj h
-    have hi := hlinks i (by omega)
-    rcases Nat.lt_or_ge j L with hjL | hjL
-    · rw [h, hlinks j hjL, List.cons.injEq] at hi
-      have := hdist (j + 1) hjL (i + 1) (by omega) hi.1
-      omega
-    · obtain rfl : j = L := by omega
-      rw [h, hlast] at hi
-      have := congrArg List.reverse hi
-      simp only [List.reverse_cons, List.reverse_nil, List.nil_append, List.cons_append,
-        List.reverse_append, List.cons.injEq] at this
-      have := hdist j le_rfl i (by omega) this.2.1
-      omega
-  intro i hi j hj h
-  rcases lt_trichotomy i j with hij | rfl | hij
-  exacts [absurd h (hne i j hij hj), rfl, absurd h.symm (hne j i hij hi)]
+/-- **A horizontal string in the bulk** of a lattice with the order `h, v, h', v'`: the links
+`hor (j + 1)` from `z_j` to `z_{j+1}` for `j < L`, with `up j`, `down j` the upper and lower link at
+`z_j` and `hor 0` the link to the left of `z_0`; at the last vertex `z_L` only the left and lower
+links are named. Source: arXiv:1805.05347, Fig. 2a and 2e. -/
+structure IsHorString (hor up down : ℕ → E) (z : ℕ → V) (L : ℕ) : Prop where
+  ends : ∀ j < L, Λ.src (hor (j + 1)) = z j ∧ Λ.dst (hor (j + 1)) = z (j + 1)
+  links : ∀ j < L, O.links (z j) = [hor (j + 1), up j, hor j, down j]
+  last : ∃ B, O.links (z L) = B ++ [hor L, down L]
 
-/-- **The vertices of a vertical string in the bulk are distinct**: if the order at `z_j` is
-`right j, ver (j + 1), left j, ver j` for `j < L` and ends with `ver L` at `z_L`, with the links
-`ver 0, …, ver L` distinct, then `z_0, …, z_L` are distinct. -/
-theorem vertString_injective {ver right left : ℕ → E} {z : ℕ → V} {L : ℕ}
-    (hdist : ∀ i ≤ L, ∀ j ≤ L, ver i = ver j → i = j)
-    (hlinks : ∀ j < L, O.links (z j) = [right j, ver (j + 1), left j, ver j]) {B : List E}
-    (hlast : O.links (z L) = B ++ [ver L]) :
+/-- **A vertical string in the bulk** of a lattice with the order `h, v, h', v'`: the links
+`ver (j + 1)` from `z_j` up to `z_{j+1}` for `j < L`, with `right j`, `left j` the right and left
+link at `z_j` and `ver 0` the link below `z_0`; at the last vertex `z_L` only the lower link is
+named. Source: arXiv:1805.05347, Fig. 2a. -/
+structure IsVertString (ver right left : ℕ → E) (z : ℕ → V) (L : ℕ) : Prop where
+  ends : ∀ j < L, Λ.src (ver (j + 1)) = z j ∧ Λ.dst (ver (j + 1)) = z (j + 1)
+  links : ∀ j < L, O.links (z j) = [right j, ver (j + 1), left j, ver j]
+  last : ∃ B, O.links (z L) = B ++ [ver L]
+
+variable {O} {hor up down ver right left : ℕ → E} {z : ℕ → V} {L : ℕ}
+
+theorem IsHorString.exists_links (h : O.IsHorString hor up down z L) {j : ℕ} (hj : j ≤ L) :
+    ∃ B, O.links (z j) = B ++ [hor j, down j] := by
+  rcases hj.eq_or_lt with rfl | hj
+  exacts [h.last, ⟨[hor (j + 1), up j], h.links j hj⟩]
+
+theorem IsVertString.exists_links (h : O.IsVertString ver right left z L) {j : ℕ} (hj : j ≤ L) :
+    ∃ B, O.links (z j) = B ++ [ver j] := by
+  rcases hj.eq_or_lt with rfl | hj
+  exacts [h.last, ⟨[right j, ver (j + 1), left j], h.links j hj⟩]
+
+/-- **The vertices of a horizontal string in the bulk are distinct** if its links are. -/
+theorem IsHorString.injective (h : O.IsHorString hor up down z L)
+    (hdist : ∀ i ≤ L, ∀ j ≤ L, hor i = hor j → i = j) :
     ∀ i ≤ L, ∀ j ≤ L, z i = z j → i = j := by
-  have hne : ∀ i j, i < j → j ≤ L → z i ≠ z j := by
-    intro i j hij hj h
-    have hi := hlinks i (by omega)
-    rcases Nat.lt_or_ge j L with hjL | hjL
-    · rw [h, hlinks j hjL, List.cons.injEq, List.cons.injEq] at hi
-      have := hdist (j + 1) hjL (i + 1) (by omega) hi.2.1
-      omega
-    · obtain rfl : j = L := by omega
-      rw [h, hlast] at hi
-      have := congrArg List.getLast? hi
-      simp only [List.getLast?_cons_cons, List.getLast?_singleton, List.getLast?_append,
-        Option.some_or, Option.some.injEq] at this
-      have := hdist j le_rfl i (by omega) this
-      omega
-  intro i hi j hj h
-  rcases lt_trichotomy i j with hij | rfl | hij
-  exacts [absurd h (hne i j hij hj), rfl, absurd h.symm (hne j i hij hi)]
+  intro i hi j hj hij
+  obtain ⟨B, hB⟩ := h.exists_links hi
+  obtain ⟨C, hC⟩ := h.exists_links hj
+  rw [hij, hC] at hB
+  exact hdist i hi j hj (List.cons.inj (List.append_inj_right' hB rfl)).1.symm
+
+/-- **The vertices of a vertical string in the bulk are distinct** if its links are. -/
+theorem IsVertString.injective (h : O.IsVertString ver right left z L)
+    (hdist : ∀ i ≤ L, ∀ j ≤ L, ver i = ver j → i = j) :
+    ∀ i ≤ L, ∀ j ≤ L, z i = z j → i = j := by
+  intro i hi j hj hij
+  obtain ⟨B, hB⟩ := h.exists_links hi
+  obtain ⟨C, hC⟩ := h.exists_links hj
+  rw [hij, hC] at hB
+  exact hdist i hi j hj (List.cons.inj (List.append_inj_right' hB rfl)).1.symm
+
+/-- The outgoing link of a horizontal string comes before the incoming one. -/
+theorem IsHorString.order (h : O.IsHorString hor up down z L) (j : ℕ) (hj : j + 1 < L) :
+    ∃ B M A, O.links (z (j + 1)) = B ++ hor (j + 1 + 1) :: (M ++ hor (j + 1) :: A) :=
+  ⟨[], [up (j + 1)], [down (j + 1)], by rw [h.links _ hj]; rfl⟩
+
+/-- The outgoing link of a vertical string comes before the incoming one. -/
+theorem IsVertString.order (h : O.IsVertString ver right left z L) (j : ℕ) (hj : j + 1 < L) :
+    ∃ B M A, O.links (z (j + 1)) = B ++ ver (j + 1 + 1) :: (M ++ ver (j + 1) :: A) :=
+  ⟨[right (j + 1)], [left (j + 1)], [], by rw [h.links _ hj]; rfl⟩
 
 variable [DecidableEq E] {S : Type*} [Ring S] {P : E → S}
 
@@ -107,44 +122,29 @@ variable [DecidableEq E] {S : Type*} [Ring S] {P : E → S}
 `h, v, h', v'` along the string of `L ≥ 1` links `hor (j + 1)` from `z_j` to `z_{j+1}`, the
 product of the operators `P` over the lists `xiLinks (hor (j + 1))` is `ξ_𝓜`. Source:
 arXiv:1805.05347, `sgnfactors` (lines 250–253), `mestr` (lines 310–315) and Fig. 2e. -/
-theorem prod_xiLinks_horString (hP : IsParityFamily P) {hor up down : ℕ → E} {z : ℕ → V}
-    {L : ℕ} (hL : L ≠ 0)
-    (hz : ∀ j < L, Λ.src (hor (j + 1)) = z j ∧ Λ.dst (hor (j + 1)) = z (j + 1))
-    (hlinks : ∀ j < L, O.links (z j) = [hor (j + 1), up j, hor j, down j]) {B : List E}
-    (hlast : O.links (z L) = B ++ [hor L, down L]) :
-    (((List.range L).flatMap fun j ↦ O.xiLinks (hor (j + 1))).map P).prod =
+theorem IsHorString.prod_xiLinks (h : O.IsHorString hor up down z L) (hP : IsParityFamily P)
+    (hL : L ≠ 0) : (((List.range L).flatMap fun j ↦ O.xiLinks (hor (j + 1))).map P).prod =
       xiMeson P hor up down L := by
   rw [prod_map_flatMap_range, ← prod_range_xiHor hP hor up down hL]
   refine congrArg List.prod (List.map_congr_left fun j hj ↦ ?_)
   have hj := List.mem_range.mp hj
-  obtain ⟨By, hy⟩ : ∃ By, O.links (z (j + 1)) = By ++ [hor (j + 1), down (j + 1)] := by
-    rcases Nat.lt_or_ge (j + 1) L with h | h
-    · exact ⟨[hor (j + 1 + 1), up (j + 1)], hlinks (j + 1) h⟩
-    · obtain rfl : j + 1 = L := by omega
-      exact ⟨B, hlast⟩
-  rw [xiLinks, (hz j hj).1, (hz j hj).2, O.after_eq (B := []) (by rw [hlinks j hj]; rfl),
-    O.after_eq hy]
+  obtain ⟨B, hB⟩ := h.exists_links hj
+  rw [xiLinks, (h.ends j hj).1, (h.ends j hj).2,
+    O.after_eq (B := []) (by rw [h.links j hj]; rfl), O.after_eq hB]
   rfl
 
 /-- **The sign factor of a vertical string in the bulk**: for the order `h, v, h', v'` along the
 string of `L` links `ver (j + 1)` from `z_j` up to `z_{j+1}`, the product of the operators `P`
 over the lists `xiLinks (ver (j + 1))` is `LGT.FermionElimination.xiVertMeson`. -/
-theorem prod_xiLinks_vertString {ver right left : ℕ → E} {z : ℕ → V} {L : ℕ}
-    (hz : ∀ j < L, Λ.src (ver (j + 1)) = z j ∧ Λ.dst (ver (j + 1)) = z (j + 1))
-    (hlinks : ∀ j < L, O.links (z j) = [right j, ver (j + 1), left j, ver j]) {B : List E}
-    (hlast : O.links (z L) = B ++ [ver L]) :
+theorem IsVertString.prod_xiLinks (h : O.IsVertString ver right left z L) :
     (((List.range L).flatMap fun j ↦ O.xiLinks (ver (j + 1))).map P).prod =
       xiVertMeson P ver left L := by
   rw [prod_map_flatMap_range, xiVertMeson]
   refine congrArg List.prod (List.map_congr_left fun j hj ↦ ?_)
   have hj := List.mem_range.mp hj
-  obtain ⟨By, hy⟩ : ∃ By, O.links (z (j + 1)) = By ++ [ver (j + 1)] := by
-    rcases Nat.lt_or_ge (j + 1) L with h | h
-    · exact ⟨[right (j + 1), ver (j + 1 + 1), left (j + 1)], by rw [hlinks (j + 1) h]; rfl⟩
-    · obtain rfl : j + 1 = L := by omega
-      exact ⟨B, hlast⟩
-  rw [xiLinks, (hz j hj).1, (hz j hj).2, O.after_eq (B := [right j]) (by rw [hlinks j hj]; rfl),
-    O.after_eq hy]
+  obtain ⟨B, hB⟩ := h.exists_links hj
+  rw [xiLinks, (h.ends j hj).1, (h.ends j hj).2,
+    O.after_eq (B := [right j]) (by rw [h.links j hj]; rfl), O.after_eq hB]
   simp
 
 end LinkOrder
@@ -231,11 +231,8 @@ operators `P`. This is `LGT.FermionElimination.Setup.globalConj_string_of_order`
 that statement also covers the strings at the boundary. Source: arXiv:1805.05347, `mes0` and
 `mestr`, lines 303–316, and line 267. -/
 theorem globalConj_meson [DecidableEq n] {hor up down : ℕ → E} {z : ℕ → V} {L : ℕ}
-    (hL : L ≠ 0)
-    (hdist : ∀ i ≤ L, ∀ j ≤ L, (hor i = hor j → i = j) ∧ up i ≠ hor j ∧ down i ≠ hor j)
-    (hz : ∀ j < L, Λ.src (hor (j + 1)) = z j ∧ Λ.dst (hor (j + 1)) = z (j + 1))
-    (hlinks : ∀ j < L, O.links (z j) = [hor (j + 1), up j, hor j, down j]) {B : List E}
-    (hlast : O.links (z L) = B ++ [hor L, down L]) {U : E → Matrix n n R}
+    (hL : L ≠ 0) (h : O.IsHorString hor up down z L)
+    (hdist : ∀ i ≤ L, ∀ j ≤ L, hor i = hor j → i = j) {U : E → Matrix n n R}
     (hU : ∀ ℓ i j, IsLinkOp S.P ℓ (U ℓ i j) ∧ S.CommutesWithModes (U ℓ i j)) {ψd ψ : n → R}
     (hψ : ∀ m, S.AnticommutesWithModes (ψd m) ∧ S.AnticommutesWithModes (ψ m) ∧
       ∀ ℓ, Commute (ψd m) (S.P ℓ) ∧ Commute (ψ m) (S.P ℓ))
@@ -245,13 +242,9 @@ theorem globalConj_meson [DecidableEq n] {hor up down : ℕ → E} {z : ℕ → 
         ((fun m ↦ ψd m * S.c (z 0)) ⬝ᵥ (((List.range L).map fun j ↦ U (hor (j + 1))).prod *ᵥ
           fun m ↦ S.c (z L) * ψ m))) * Ω := by
   classical
-  have hinj := O.horString_injective (fun i hi j hj ↦ (hdist i hi j hj).1) hlinks hlast
-  have hξ := O.prod_xiLinks_horString S.parity hL hz hlinks hlast
-  have h := S.globalConj_string_of_order (v := z) (ℓ := fun j ↦ hor (j + 1))
-    (W := fun j ↦ U (hor (j + 1))) hL hz hinj
-    (fun j h ↦ ⟨[], [up (j + 1)], [down (j + 1)], by rw [hlinks (j + 1) h]; rfl⟩)
-    (fun j _ a b ↦ hU _ a b) hψ hΩ
-  rw [h, hξ, smul_mul_assoc]
+  rw [S.globalConj_string_of_order hL h.ends (h.injective hdist) h.order
+    (W := fun j ↦ U (hor (j + 1))) (fun j _ ↦ hU _) hψ hΩ, h.prod_xiLinks S.parity hL,
+    smul_mul_assoc]
 
 /-- **The transformed vertical meson operator under `𝒰`**: for the vertical string of `L ≥ 1`
 links from `x = z_0` up to `y = z_L`, with `ver j` the link from `z_{j-1}` to `z_j`, `ver 0` the
@@ -268,10 +261,8 @@ source. The strings at the boundary are covered by
 `LGT.FermionElimination.Setup.globalConj_string_of_order`. Source: arXiv:1805.05347, `Urtrans`
 and `sgnfactors` (lines 244–255), `etadef` (line 267), `mes0` and `mestr` (lines 303–316). -/
 theorem globalConj_vertMeson [DecidableEq n] {ver right left : ℕ → E} {z : ℕ → V} {L : ℕ}
-    (hL : L ≠ 0) (hdist : ∀ i ≤ L, ∀ j ≤ L, ver i = ver j → i = j)
-    (hz : ∀ j < L, Λ.src (ver (j + 1)) = z j ∧ Λ.dst (ver (j + 1)) = z (j + 1))
-    (hlinks : ∀ j < L, O.links (z j) = [right j, ver (j + 1), left j, ver j]) {B : List E}
-    (hlast : O.links (z L) = B ++ [ver L]) {U : E → Matrix n n R}
+    (hL : L ≠ 0) (h : O.IsVertString ver right left z L)
+    (hdist : ∀ i ≤ L, ∀ j ≤ L, ver i = ver j → i = j) {U : E → Matrix n n R}
     (hU : ∀ ℓ i j, IsLinkOp S.P ℓ (U ℓ i j) ∧ S.CommutesWithModes (U ℓ i j)) {ψd ψ : n → R}
     (hψ : ∀ m, S.AnticommutesWithModes (ψd m) ∧ S.AnticommutesWithModes (ψ m) ∧
       ∀ ℓ, Commute (ψd m) (S.P ℓ) ∧ Commute (ψ m) (S.P ℓ))
@@ -281,13 +272,8 @@ theorem globalConj_vertMeson [DecidableEq n] {ver right left : ℕ → E} {z : �
         ((fun m ↦ ψd m * S.c (z 0)) ⬝ᵥ (((List.range L).map fun j ↦ U (ver (j + 1))).prod *ᵥ
           fun m ↦ S.c (z L) * ψ m))) * Ω := by
   classical
-  have hinj := O.vertString_injective hdist hlinks hlast
-  have hξ := O.prod_xiLinks_vertString (P := S.P) hz hlinks hlast
-  have h := S.globalConj_string_of_order (v := z) (ℓ := fun j ↦ ver (j + 1))
-    (W := fun j ↦ U (ver (j + 1))) hL hz hinj
-    (fun j h ↦ ⟨[right (j + 1)], [left (j + 1)], [], by rw [hlinks (j + 1) h]; rfl⟩)
-    (fun j _ a b ↦ hU _ a b) hψ hΩ
-  rw [h, hξ, smul_mul_assoc]
+  rw [S.globalConj_string_of_order hL h.ends (h.injective hdist) h.order
+    (W := fun j ↦ U (ver (j + 1))) (fun j _ ↦ hU _) hψ hΩ, h.prod_xiLinks, smul_mul_assoc]
 
 end Setup
 

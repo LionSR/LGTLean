@@ -85,7 +85,8 @@ terms must commute with the parity, as the number operators `LGT.FermionFock.num
 (`LGT.FermionFock.commute_parity_number`). Source: arXiv:1805.05347, lines 278–302 and
 appendix A, lines 471–476. -/
 theorem globalConj_fock_unitary [LinearOrder V] {P H : Type*} [Fintype P] [Fintype H]
-    {DJ : ∀ J, Matrix.unitaryGroup n ℂ →* Matrix (d J) (d J) ℂ} (C : Coupling DJ (unitaryRep n))
+    {DJ : ∀ J, Matrix.unitaryGroup n ℂ →* Matrix (d J) (d J) ℂ} (C : Coupling DJ
+        (RepFunctions.unitaryHom n))
     (O : LinkOrder Λ)
     (K : (fockSystem C Λ).KogutSusskind P H)
     (hmass : ∀ v, Commute FermionFock.parity (K.mass v)) :

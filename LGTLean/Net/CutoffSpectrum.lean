@@ -3,8 +3,8 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
-import LGTLean.Net.MinMaxEigenvalues
 import LGTLean.Net.Leakage.Adjoint
+import LGTLean.Net.MinMaxProjection
 
 /-!
 # The spectrum as the limit of the truncated spectra
@@ -103,9 +103,6 @@ theorem norm_toL2_cutoffEnd_le [DecidablePred p] (x : M) :
 theorem basisInner_sub_cutoffEnd [DecidablePred p] (x : M) {y : M} (hy : y ∈ cutoffSpan b p) :
     basisInner b (x - cutoffEnd b p x) y = 0 := by
   rw [map_sub, LinearMap.sub_apply, isAdjoint_cutoffEnd x y, cutoffEnd_eq_self hy, sub_self]
-
-theorem re_basisInner_self (x : M) : (basisInner b x x).re = ‖toL2 b x‖ ^ 2 := by
-  rw [← ofReal_norm_toL2_sq, Complex.ofReal_re]
 
 /-- Pythagoras for the parts inside and outside the cutoff. -/
 theorem norm_toL2_sq_eq_add [DecidablePred p] (x : M) :

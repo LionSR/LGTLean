@@ -3,7 +3,7 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
-import LGTLean.Net.FlowGenerator
+import LGTLean.Net.LaplaceResolvent
 import LGTLean.Net.GNSHamiltonian
 
 /-!
@@ -152,7 +152,7 @@ theorem unitaryFlow_gnsStarAlgHom_apply (hτ : ∀ t X Y, τ t (X * Y) = τ t X 
 theorem mem_generator_graph {O C : A} (hOC : ∀ Y t, ω (star Y * τ t O) - ω (star Y * O) =
     Complex.I * ∫ s in (0 : ℝ)..t, ω (star Y * τ s C)) :
     (gnsVector ω O, gnsVector ω C) ∈ h.unitaryFlow.generator.graph := by
-  rw [UnitaryFlow.mem_generator_graph, UnitaryFlow.mem_generatorGraph_iff_integral]
+  rw [UnitaryFlow.mem_graph_generator, UnitaryFlow.mem_generatorGraph_iff_integral]
   intro t
   refine (denseRange_gnsVector ω).eq_of_inner_right ℂ fun Y ↦ ?_
   have h1 := (innerSL ℂ (gnsVector ω Y)).intervalIntegral_comp_comm

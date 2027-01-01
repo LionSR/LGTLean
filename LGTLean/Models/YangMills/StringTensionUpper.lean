@@ -73,7 +73,7 @@ variable {G : Type*} [Group G] {n : Type*} [Fintype n] [DecidableEq n] {D : G �
 
 /-- **The Yang–Mills Hamiltonian with static matter**,
 `H = (g²/2) Σ_e E_e² - (1/(2g²)) Σ_p (Tr U_p + Tr U_p†)`, on the states of the links and of matter
-without dynamics. Source: arXiv:1503.02312v2, `eq:KS_Ham` (line 699) and lines 1127–1137. -/
+without dynamics. Source: arXiv:1503.02312v2, `eq:KS_Ham` (line 699) and lines 1087–1093. -/
 def staticHamiltonian (T : ι → lieAlgebra D) (g2 : ℂ) (plaq : P → Σ x : V, Λ.Path x x) :
     Module.End ℂ ((⨂[ℂ] v, MM v) ⊗[ℂ] (⨂[ℂ] _ : E, Space D)) :=
   (system Λ matter).electric (fun _ ↦ (g2 / 2) • casimir T) +
@@ -511,7 +511,7 @@ theorem groundEnergy_quarkPair_le [Nonempty n] (hT : IsColourBasis T) {g2 : ℝ}
       groundEnergy Λ (noMatter V (specialUnitaryHom n)) (noMatterBasis V) μ
         (hamiltonian Λ hT g2 plaq) + g2 / 2 * fundamentalCasimir n * p.length :=
   groundEnergy_quarkPair_le_of_sum_mul_self Λ continuous_specialUnitaryHom
-    specialUnitaryHom_mem_unitaryGroup μ hT hT.sum_mul_self_eq_fundamentalCasimir hg plaq hxy p hp
+    specialUnitaryHom_mem μ hT hT.sum_mul_self_eq_fundamentalCasimir hg plaq hxy p hp
 
 end SpecialUnitary
 

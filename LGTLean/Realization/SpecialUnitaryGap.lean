@@ -236,7 +236,7 @@ representative functions, orthonormal in `L²(SU(N))`, of eigenfunctions of `E²
 vanishes exactly for the constant functions and is otherwise at least `C_F`. -/
 theorem exists_eigenbasis_specialUnitary (hT : IsColourBasis T) :
     ∃ (κ : Type) (b : Module.Basis κ ℂ (Space (specialUnitaryHom n))) (ev : κ → ℝ),
-      (∀ f f', haarInner μ continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup f f' =
+      (∀ f f', haarInner μ continuous_specialUnitaryHom specialUnitaryHom_mem f f' =
         basisInner b f f') ∧
       (∀ k, casimir T (b k) = (ev k : ℂ) • b k) ∧
       (∀ k, ev k = 0 ↔ ∃ c, b k = algebraMap ℂ _ c) ∧
@@ -244,7 +244,7 @@ theorem exists_eigenbasis_specialUnitary (hT : IsColourBasis T) :
   obtain ⟨m, T', hTh, hT'⟩ := exists_isColourBasis_specialUnitary (n := n)
   rw [← casimir_eq_casimir hT hT']
   obtain ⟨κ, b, ev, hb, hev⟩ := exists_haar_eigenbasis μ continuous_specialUnitaryHom
-    specialUnitaryHom_mem_unitaryGroup hTh
+    specialUnitaryHom_mem hTh
   exact ⟨κ, b, ev, hb, hev, eigenvalue_eigenbasis_specialUnitary hT' hev⟩
 
 /-- **The Poincaré inequality on `SU(N)` with the sharp constant**: for the normalized Haar measure
@@ -252,7 +252,7 @@ and a representative function `f`, `⟨f, E² f⟩ ≥ C_F ‖f - ∫ f‖²`. -
 theorem fundamentalCasimir_mul_le [IsProbabilityMeasure μ] (hT : IsColourBasis T)
     (f : Space (specialUnitaryHom n)) :
     fundamentalCasimir n * ∫ g, ‖f.val g - ∫ h, f.val h ∂μ‖ ^ 2 ∂μ ≤
-      (haarInner μ continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup f
+      (haarInner μ continuous_specialUnitaryHom specialUnitaryHom_mem f
         (casimir T f)).re := by
   obtain ⟨m, T', hTh, hT'⟩ := exists_isColourBasis_specialUnitary (n := n)
   rw [← casimir_eq_casimir hT hT']

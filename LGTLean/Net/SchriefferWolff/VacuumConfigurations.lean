@@ -5,6 +5,7 @@ Authors: LGTLean contributors
 -/
 import LGTLean.Net.Leakage.Adjoint
 import LGTLean.Net.Leakage.DiagonalEnd
+import LGTLean.Net.Leakage.Isometry
 import LGTLean.Net.SchriefferWolff.DiagonalOperator
 import LGTLean.Net.SchriefferWolff.LocalBlocks
 
@@ -62,18 +63,6 @@ namespace ManyBody
 variable {κ M : Type*} [AddCommGroup M] [Module ℂ M] {b : Module.Basis κ ℂ M}
 
 /-! ### Bounded operators on the Hilbert space of a basis -/
-
-/-- Bounded operators are equal if they agree on the finite combinations of the basis. -/
-theorem ext_toL2 {X Y : ℓ²(κ, ℂ) →L[ℂ] ℓ²(κ, ℂ)} (h : ∀ x, X (toL2 b x) = Y (toL2 b x)) :
-    X = Y :=
-  ContinuousLinearMap.ext fun x ↦ (denseRange_toL2 b).induction_on x
-    (isClosed_eq X.continuous Y.continuous) h
-
-theorem commute_extendL2 {A B : Module.End ℂ M} {C C' : ℝ} (hA : IsL2Bounded b A C)
-    (hB : IsL2Bounded b B C') (h : Commute A B) : Commute (extendL2 b A) (extendL2 b B) :=
-  ext_toL2 (b := b) fun x ↦ by
-    rw [mul_apply_eq_comp, mul_apply_eq_comp, extendL2_toL2 hB, extendL2_toL2 hA,
-      extendL2_toL2 hA, extendL2_toL2 hB, ← mul_apply_eq_comp, h.eq, mul_apply_eq_comp]
 
 private theorem hasSum_congr' {f g : κ → ℂ} {a : ℂ} (h : ∀ k, f k = g k) :
     HasSum f a ↔ HasSum g a := by rw [funext h]
@@ -224,16 +213,16 @@ theorem IsOutside.exists_mem_closure (hA : IsOutside b exc k₀ 𝒜) {Z : Finse
     rw [extendL2_mul hC hC' hD']
     exact mul_mem h3 h4
 
-/-- **The vacuum configuration is a local vacuum** of the diagonal energy, with the given operators
-outside every region. -/
-theorem IsVacuumConfig.isLocalVacuumNet [Fintype Λ] (h : IsVacuumConfig ω exc k₀ Δ)
-    (hA : IsOutside b exc k₀ 𝒜) :
-    IsLocalVacuumNet (diagonalOperator ω) (vacuumProj exc) (toL2 b (b k₀)) (ω k₀) Δ
-      (outsideOperators b exc 𝒜) where
+/-- **A diagonal energy with the gap `Δ` for every excited site has a local vacuum.** There may be
+other configurations without an excited site. -/
+theorem isLocalVacuum_diagonalOperator (b : Module.Basis κ ℂ M) [Fintype Λ]
+    (hadd : ∀ k (s : Finset Λ), (∀ l ∈ s, exc l k) → ω k₀ + Δ * #s ≤ ω k) :
+    IsLocalVacuum (diagonalOperator ω) (vacuumProj exc) (toL2 b (b k₀)) (ω k₀) Δ where
   isStarProjection Z := isStarProjection_starProjection
   norm_sub_sq_le Z x := by
     classical
-    refine hasSum_le (fun k ↦ ?_) (hasSum_norm_sq _) (hasSum_sum fun l _ ↦ hasSum_norm_sq _)
+    refine hasSum_le (fun k ↦ ?_) (LGT.FluxTail.hasSum_norm_sq _)
+      (hasSum_sum fun l _ ↦ LGT.FluxTail.hasSum_norm_sq _)
     rw [sub_vacuumProj_apply]
     split_ifs with h1
     · rw [norm_zero, zero_pow two_ne_zero]
@@ -246,15 +235,16 @@ theorem IsVacuumConfig.isLocalVacuumNet [Fintype Λ] (h : IsVacuumConfig ω exc 
   le_inner_graph {x y} hxy := by
     classical
     rw [mem_graph_diagonalOperator] at hxy
-    refine hasSum_le (fun k ↦ ?_) (((hasSum_norm_sq x).mul_left (ω k₀)).add
-      ((hasSum_sum fun l (_ : l ∈ univ) ↦ hasSum_norm_sq (x - vacuumProj exc {l} x)).mul_left Δ))
+    refine hasSum_le (fun k ↦ ?_) (((LGT.FluxTail.hasSum_norm_sq x).mul_left (ω k₀)).add
+      ((hasSum_sum fun l (_ : l ∈ univ) ↦ LGT.FluxTail.hasSum_norm_sq
+        (x - vacuumProj exc {l} x)).mul_left Δ))
       (Complex.hasSum_re (lp.hasSum_inner (𝕜 := ℂ) x y))
     have h1 : ∑ l, ‖(x - vacuumProj exc {l} x) k‖ ^ 2 = #{l | exc l k} * ‖x k‖ ^ 2 := by
       rw [← nsmul_eq_mul, ← sum_const, sum_filter]
       refine sum_congr rfl fun l _ ↦ ?_
       rw [sub_vacuumProj_apply]
       by_cases h2 : exc l k <;> simp [h2]
-    have h2 := h.add_le k (univ.filter fun l ↦ exc l k) fun l hl ↦ (mem_filter.mp hl).2
+    have h2 := hadd k (univ.filter fun l ↦ exc l k) fun l hl ↦ (mem_filter.mp hl).2
     have h3 : (⟪x k, y k⟫_ℂ).re = ω k * ‖x k‖ ^ 2 := by
       rw [hxy, ← smul_eq_mul, inner_smul_right, Complex.re_ofReal_mul, re_inner_self]
     rw [h1, h3]
@@ -273,6 +263,14 @@ theorem IsVacuumConfig.isLocalVacuumNet [Fintype Λ] (h : IsVacuumConfig ω exc 
     split_ifs with h1
     · rw [h1]
     · simp
+
+/-- **The vacuum configuration is a local vacuum** of the diagonal energy, with the given operators
+outside every region. -/
+theorem IsVacuumConfig.isLocalVacuumNet [Fintype Λ] (h : IsVacuumConfig ω exc k₀ Δ)
+    (hA : IsOutside b exc k₀ 𝒜) :
+    IsLocalVacuumNet (diagonalOperator ω) (vacuumProj exc) (toL2 b (b k₀)) (ω k₀) Δ
+      (outsideOperators b exc 𝒜) where
+  toIsLocalVacuum := isLocalVacuum_diagonalOperator b h.add_le
   anti {Z Z'} hZ := by
     rintro _ (⟨A, hA', rfl⟩ | ⟨W, hW, rfl⟩)
     · exact .inl ⟨A, hA.anti hZ hA', rfl⟩

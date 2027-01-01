@@ -154,6 +154,9 @@ vector of `t ∪ {a}` in `c†_a |t⟩`. -/
 def insertSign (a : n) (t : Finset n) : ℂ :=
   (basis n).repr (cdag a (basis n t)) (insert a t)
 
+/-- The sign of the hole of the colour `a`. -/
+def holeSign (a : n) : ℂ := insertSign a (Finset.univ.erase a)
+
 /-- `c†_a |t⟩ = ε_{a,t} |t ∪ {a}⟩` with `ε_{a,t} = ±1`, for `a ∉ t`. -/
 theorem insertSign_spec {a : n} {t : Finset n} (ha : a ∉ t) :
     cdag a (basis n t) = insertSign a t • basis n (insert a t) ∧
@@ -177,6 +180,9 @@ theorem cdag_basis_of_notMem {a : n} {t : Finset n} (ha : a ∉ t) :
 theorem insertSign_mul_self {a : n} {t : Finset n} (ha : a ∉ t) :
     insertSign a t * insertSign a t = 1 := by
   rcases (insertSign_spec ha).2 with h | h <;> rw [h] <;> norm_num
+
+theorem holeSign_mul_self (a : n) : holeSign a * holeSign a = 1 :=
+  insertSign_mul_self (Finset.notMem_erase a _)
 
 /-- The sign `ε_{a,t}` is real. -/
 theorem star_insertSign (a : n) (t : Finset n) : star (insertSign a t) = insertSign a t := by

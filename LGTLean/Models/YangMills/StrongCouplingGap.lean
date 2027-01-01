@@ -69,7 +69,7 @@ theorem strongCoupling_gap_girth [Fintype V] (hT : IsColourBasis T) {g2 : ℝ} (
     ∃ t : ℝ, lam = t ∧ (t = 0 ∨ g2 / 2 * fundamentalCasimir n * Λ.girth ≤ t) := by
   obtain ⟨c, hle, hc⟩ := exists_hasLinkGap_specialUnitary hT
   obtain ⟨t, ht, h'⟩ := electricGap_girth Λ continuous_specialUnitaryHom
-    specialUnitaryHom_mem_unitaryGroup hT hc hg hΨ hne h
+    specialUnitaryHom_mem hT hc hg hΨ hne h
   refine ⟨t, ht, h'.imp_right fun h ↦ le_trans ?_ h⟩
   gcongr
 
@@ -81,7 +81,7 @@ theorem electric_eq_zero_iff_specialUnitary [Finite V] (hT : IsColourBasis T) {g
         (fun _ ↦ ((g2 : ℂ) / 2) • casimir T) Ψ = 0 ↔
       ∃ a : ℂ, Ψ = a • pureVacuum (specialUnitaryHom n) V E := by
   obtain ⟨c, -, hc⟩ := exists_hasLinkGap_specialUnitary hT
-  exact electric_eq_zero_iff Λ continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup hT hc
+  exact electric_eq_zero_iff Λ continuous_specialUnitaryHom specialUnitaryHom_mem hT hc
     hg
 
 /-- **The gap of pure `SU(N)` lattice gauge theory at strong coupling**, on any finite lattice with
@@ -96,7 +96,7 @@ theorem isLeast_strongCoupling_gap_girth [Fintype V] [Nontrivial n] (hT : IsColo
           (fun _ ↦ ((g2 : ℂ) / 2) • casimir T) Ψ = (t : ℂ) • Ψ}
       (g2 / 2 * fundamentalCasimir n * Λ.girth) :=
   isLeast_electricGap_girth Λ continuous_specialUnitaryHom
-    specialUnitaryHom_mem_unitaryGroup hT (hasLinkGap_specialUnitary hT)
+    specialUnitaryHom_mem hT (hasLinkGap_specialUnitary hT)
     hT.sum_mul_self_eq_fundamentalCasimir hg p h0 hp hgirth
 
 /-- The gap on a lattice whose shortest cycles have four links. -/
@@ -107,7 +107,7 @@ theorem isLeast_strongCoupling_gap_of_girth_eq_four [Fintype V] [Nontrivial n]
           (fun _ ↦ ((g2 : ℂ) / 2) • casimir T) Ψ = (t : ℂ) • Ψ}
       (4 * (g2 / 2 * fundamentalCasimir n)) :=
   isLeast_electricGap_of_girth_eq_four Λ continuous_specialUnitaryHom
-    specialUnitaryHom_mem_unitaryGroup hT (hasLinkGap_specialUnitary hT)
+    specialUnitaryHom_mem hT (hasLinkGap_specialUnitary hT)
     hT.sum_mul_self_eq_fundamentalCasimir hg h4
 
 /-- **The gap on the square torus** with `L ≥ 4` is the energy `4 (g²/2) (N² - 1)/(2N)` of a
@@ -120,7 +120,7 @@ theorem isLeast_strongCoupling_gap_squareTorus [Nontrivial n] (hT : IsColourBasi
             (fun _ ↦ ((g2 : ℂ) / 2) • casimir T) Ψ = (t : ℂ) • Ψ}
       (4 * (g2 / 2 * fundamentalCasimir n)) :=
   isLeast_electricGap_squareTorus continuous_specialUnitaryHom
-    specialUnitaryHom_mem_unitaryGroup hT (hasLinkGap_specialUnitary hT)
+    specialUnitaryHom_mem hT (hasLinkGap_specialUnitary hT)
     hT.sum_mul_self_eq_fundamentalCasimir hL hg
 
 /-- **The gap on the hypercubic torus** of any dimension `d ≥ 2` with `L ≥ 4` is the energy
@@ -133,7 +133,7 @@ theorem isLeast_strongCoupling_gap_hypercubicTorus [Nontrivial n] (hT : IsColour
             (fun _ ↦ ((g2 : ℂ) / 2) • casimir T) Ψ = (t : ℂ) • Ψ}
       (4 * (g2 / 2 * fundamentalCasimir n)) :=
   isLeast_electricGap_hypercubicTorus continuous_specialUnitaryHom
-    specialUnitaryHom_mem_unitaryGroup hT (hasLinkGap_specialUnitary hT)
+    specialUnitaryHom_mem hT (hasLinkGap_specialUnitary hT)
     hT.sum_mul_self_eq_fundamentalCasimir hL hd hg
 
 /-- **The gap on the open hypercubic lattice** of any dimension `d ≥ 2` with `L ≥ 2` is the energy
@@ -146,7 +146,7 @@ theorem isLeast_strongCoupling_gap_hypercubicOpen [Nontrivial n] (hT : IsColourB
             (fun _ ↦ ((g2 : ℂ) / 2) • casimir T) Ψ = (t : ℂ) • Ψ}
       (4 * (g2 / 2 * fundamentalCasimir n)) :=
   isLeast_electricGap_hypercubicOpen continuous_specialUnitaryHom
-    specialUnitaryHom_mem_unitaryGroup hT (hasLinkGap_specialUnitary hT)
+    specialUnitaryHom_mem hT (hasLinkGap_specialUnitary hT)
     hT.sum_mul_self_eq_fundamentalCasimir hL hd hg
 
 /-! ### The gap as an inequality of quadratic forms -/
@@ -168,10 +168,10 @@ theorem girth_mul_le_latticeInner_electric [Fintype V] [MeasurableSpace (special
   obtain ⟨c, hle, hc⟩ := exists_hasLinkGap_specialUnitary hT
   refine le_trans (mul_le_mul_of_nonneg_right ?_ ?_)
     (girth_mul_le_latticeInner_electric_of_hasLinkGap Λ μ continuous_specialUnitaryHom
-      specialUnitaryHom_mem_unitaryGroup hT hc hg hΨ)
+      specialUnitaryHom_mem hT hc hg hΨ)
   · gcongr
   · exact sub_nonneg.2 (norm_sq_latticeInner_pureVacuum_le μ continuous_specialUnitaryHom
-      specialUnitaryHom_mem_unitaryGroup Ψ)
+      specialUnitaryHom_mem Ψ)
 
 end YangMills
 

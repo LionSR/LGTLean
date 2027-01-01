@@ -204,7 +204,7 @@ theorem electric_wilsonLine_vacuum {C₂ : 𝕜} (hC : ∑ a, (T a).val * (T a).
 
 /-- **The energy of a flux loop**, `(g²/2) C₂ |p|` for a closed path `p` that follows no link
 twice: the excitations of the pure theory at strong coupling, `2 g² C₂` for a plaquette.
-Source: arXiv:1503.02312v2, lines 1106–1131. -/
+Source: arXiv:1503.02312v2, lines 1106–1132. -/
 theorem electric_wilsonLoop_vacuum {C₂ : 𝕜} (hC : ∑ a, (T a).val * (T a).val = C₂ • 1) (g2 : 𝕜)
     {x : V} (p : Λ.Path x x) (hp : p.links.card = p.length) (φ : ∀ v, MM v) :
     (system Λ matter).electric (fun _ ↦ (g2 / 2) • casimir T)

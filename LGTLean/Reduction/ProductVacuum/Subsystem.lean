@@ -203,22 +203,23 @@ theorem extendL1_diag {w : Config (fun f ↦ X (σ f)) → ℂ} {w' : Config X �
 /-- The extension is multiplicative in the algebra of excitations. -/
 theorem extendL1_creation (T : L1 (Config fun f ↦ X (σ f)))
     (f : L1 (Config fun f ↦ X (σ f))) :
-    extendL1 o σ (creation (restrictVacuum o σ) (WithLp.ofLp T) f) =
-      creation o (WithLp.ofLp (extendL1 o σ T)) (extendL1 o σ f) := by
+    extendL1 o σ (creation (.trivial (restrictVacuum o σ)) (WithLp.ofLp T) f) =
+      creation (.trivial o) (WithLp.ofLp (extendL1 o σ T)) (extendL1 o σ f) := by
   refine intertwine_of_ket o σ (fun y ↦ ?_) f
-  have h1 : creation o (WithLp.ofLp (extendL1 o σ T)) =
-      ∑ x, T x • create o (extend o σ x) := by
+  have h1 : creation (.trivial o) (WithLp.ofLp (extendL1 o σ T)) =
+      ∑ x, T x • create (.trivial o) (extend o σ x) := by
     rw [creation, ← Finset.sum_subset (Finset.subset_univ (Finset.univ.map
       (⟨extend o σ, extend_injective o σ⟩ : Config (fun f ↦ X (σ f)) ↪ Config X))),
       Finset.sum_map]
     · exact Finset.sum_congr rfl fun x _ ↦
-        congrArg (· • create o (extend o σ x)) (extendL1_apply_extend o σ T x)
+        congrArg (· • create (.trivial o) (extend o σ x)) (extendL1_apply_extend o σ T x)
     · intro x _ hx
       have h0 : extendL1 o σ T x = 0 := extendL1_apply_of_ne o σ T (by simpa using hx)
-      exact (congrArg (fun a : ℂ ↦ a • create o x) h0).trans (zero_smul ℂ (create o x))
+      exact (congrArg (fun a : ℂ ↦ a • create (.trivial o) x) h0).trans
+        (zero_smul ℂ (create (.trivial o) x))
   rw [h1, creation_ket, map_sum, sum_apply]
   refine Finset.sum_congr rfl fun x _ ↦ ?_
-  rw [map_smul, smul_apply, create_ket, create_ket]
+  rw [map_smul, smul_apply, create_trivial_ket, create_trivial_ket]
   by_cases hxy : Apart (restrictVacuum o σ) x y
   · rw [ite_eq_left hxy, ite_eq_left ((apart_extend_iff o σ).2 hxy), extendL1_ket, extend_join]
   · rw [ite_eq_right hxy, ite_eq_right fun h ↦ hxy ((apart_extend_iff o σ).1 h), map_zero]
@@ -280,9 +281,9 @@ theorem extendL1_hamiltonian (f : L1 (Config fun f ↦ X (σ f))) :
     rw [hs.term, hs.coupling, extendL1_ofMatrix (supportedOperators_mono (hs.subset j) (Φ.mem _))]
 
 theorem extendL1_conjExp_hamiltonian (T f : L1 (Config fun f ↦ X (σ f))) :
-    extendL1 o σ (conjExp (creation (restrictVacuum o σ) (WithLp.ofLp T))
+    extendL1 o σ (conjExp (creation (.trivial (restrictVacuum o σ)) (WithLp.ofLp T))
         (ofMatrix (coupled Φ' c').hamiltonian) f) =
-      conjExp (creation o (WithLp.ofLp (extendL1 o σ T)))
+      conjExp (creation (.trivial o) (WithLp.ofLp (extendL1 o σ T)))
         (ofMatrix (coupled Φ c).hamiltonian) (extendL1 o σ f) :=
   conjExp_intertwine (extendL1_creation o σ T) hs.extendL1_hamiltonian f
 
@@ -299,7 +300,7 @@ theorem clusterIterate_eq (hε : ∀ e, ε e (o e) = 0) (n : ℕ) :
     have h1 := hs.extendL1_conjExp_hamiltonian T (ket (restrictVacuum o σ))
     rw [extendL1_ket, extend_vacuum] at h1
     funext x
-    rw [clusterStep, ← h1]
+    rw [clusterStep, ← Interaction.hamiltonian, ← h1]
     by_cases hx : ∃ z, extend o σ z = x
     · obtain ⟨z, rfl⟩ := hx
       rw [extendL1_apply_extend, extendL1_apply_extend, energy_extend o σ hε]
@@ -307,8 +308,9 @@ theorem clusterIterate_eq (hε : ∀ e, ε e (o e) = 0) (n : ℕ) :
     · rw [extendL1_apply_of_ne o σ _ (by simpa using hx),
         extendL1_apply_of_ne o σ _ (by simpa using hx), neg_zero, zero_div]
 
-variable (h : IsWeakPerturbationIn o p ε Φ Δ v k d)
-  (h' : IsWeakPerturbationIn (restrictVacuum o σ) p' (fun f ↦ ε (σ f)) Φ' Δ' v' k' d')
+variable (h : IsWeakPerturbationIn (.trivial o) p ε S Φ.term Δ v k d)
+  (h' : IsWeakPerturbationIn (.trivial (restrictVacuum o σ)) p' (fun f ↦ ε (σ f)) S' Φ'.term Δ' v'
+    k' d')
   (hc : ‖c‖ < 1) (hc' : ‖c'‖ < 1)
 include h h' hc hc'
 
@@ -359,7 +361,7 @@ theorem vacuumExpectation_eq {O : Matrix (Config X) (Config X) ℂ}
     (l := (vacuumFunctional o ε (coupled Φ c) (dressing o ε Φ c) : L1 (Config X) →ₗ[ℂ] ℂ) ∘ₗ
       (extendL1 o σ : L1 (Config fun f ↦ X (σ f)) →ₗ[ℂ] L1 (Config X))) (a := 1)
     (fun _ _ ↦ Submodule.mem_top) (fun f _ ↦ ?_)
-    (f := conjExp (creation (restrictVacuum o σ)
+    (f := conjExp (creation (.trivial (restrictVacuum o σ))
       (dressing (restrictVacuum o σ) (fun f ↦ ε (σ f)) Φ' c'))
       (ofMatrix (O.submatrix (extend o σ) (extend o σ))) (ket (restrictVacuum o σ)))
     Submodule.mem_top
@@ -384,8 +386,9 @@ an operator `O` on a set `s` of sites of level zero, which belongs to `F`, diffe
 `4 w e^{|s|/k} ρ^n`, `w` a bound of the norm of `O` for the block norm of the large system. The
 constant does not depend on the number of sites. -/
 theorem IsWeakPerturbationIn.norm_vacuumExpectation_sub_subsystem_le {lev : E → ℕ} {n : ℕ}
-    (h : IsWeakPerturbationIn o p ε Φ Δ v k d)
-    (h' : IsWeakPerturbationIn (restrictVacuum o σ) p' (fun f ↦ ε (σ f)) Φ' Δ' v' k' d')
+    (h : IsWeakPerturbationIn (.trivial o) p ε S Φ.term Δ v k d)
+    (h' : IsWeakPerturbationIn (.trivial (restrictVacuum o σ)) p' (fun f ↦ ε (σ f)) S' Φ'.term Δ' v'
+      k' d')
     (hlev : IsLevel S lev) {ρ : ℝ} (hρ0 : 0 < ρ) (hρ : ρ < 1) (hc : ‖c‖ ≤ ρ)
     (hsub : ∀ j, S (τ j) ⊆ Finset.univ.map σ)
     (hterm : ∀ j, Φ'.term j = (Φ.term (τ j)).submatrix (extend o σ) (extend o σ))

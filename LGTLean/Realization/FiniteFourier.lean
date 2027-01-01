@@ -6,11 +6,11 @@ Authors: LGTLean contributors
 import LGTLean.Realization.GroupElement
 import LGTLean.Realization.RepresentationBasis
 import LGTLean.Rep.MatrixRepresentation
-import QICLean.Algebra.MatrixAlgebra.MatrixAlgHomCentralizer
-import QICLean.Representation.Permutation.IrrepLabels
 import Mathlib.Analysis.Complex.Polynomial.Basic
 import Mathlib.Analysis.Matrix.Order
 import Mathlib.RepresentationTheory.Irreducible
+import QICLean.Algebra.MatrixAlgebra.MatrixAlgHomCentralizer
+import QICLean.Representation.Permutation.IrrepLabels
 
 /-!
 # The non-Abelian Fourier transform of a finite group
@@ -670,8 +670,7 @@ theorem fourierAdjoint_U_fourier_single_eq_sum [DecidableEq ι]
       map_one' := by simp
       map_mul' := fun g h ↦ by simp [Matrix.mul_kronecker_mul] }
   have hE : ∀ g, E g = D J g ⊗ₖ Dj g := fun _ ↦ rfl
-  have hinvj : ∀ g, Dj g⁻¹ = (Dj g)ᴴ :=
-    map_inv_eq_conjTranspose (D := fun _ : Unit ↦ Dj) (fun _ ↦ hUj) ()
+  have hinvj : ∀ g, Dj g⁻¹ = (Dj g)ᴴ := fun g ↦ Dj.map_inv_eq_star (hUj g)
   have hEinv : ∀ g, E g⁻¹ = (E g)ᴴ := fun g ↦ by
     rw [hE, hE, map_inv_eq_conjTranspose hU, hinvj, Matrix.conjTranspose_kronecker]
   have hCE : ∀ a g, D K g * C a = C a * E g := hC

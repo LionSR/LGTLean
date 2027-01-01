@@ -3,7 +3,7 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
-import LGTLean.Examples.ZNLimit
+import LGTLean.Models.PureFlux.ZNLimit
 import LGTLean.Gauge.Lattices.RectangleHeights
 import LGTLean.Rep.Intertwiner
 import Mathlib.Analysis.InnerProductSpace.TensorProduct
@@ -38,12 +38,11 @@ conjecture for the Hamiltonian follows from the duality and the decoupling.
 
 **Scope restriction (open rectangle):** the statement is for open boundaries, as in the source. On
 a torus the correspondence of fluxes and heights fails, because of the fluxes around the torus and
-the constraint on the plaquettes. A computation on the torus with `2 × 2` plaquettes, in another
-session of this project, found that the energies of the ground states agree there and the spectra
-do not. See `docs/paper-gaps/z4_square_scope.tex`.
+the constraint on the plaquettes. A computation on the torus with `2 × 2` plaquettes found that the
+energies of the ground states agree there and the spectra do not. See
+`docs/paper-gaps/z4_square_scope.tex`.
 
-The conjecture was found, and the result checked on `1 × 2` and `2 × 2` plaquettes by exact
-diagonalization, in another session of this project.
+The result was checked on `1 × 2` and `2 × 2` plaquettes by exact diagonalization.
 
 ## Main definitions
 
@@ -76,9 +75,6 @@ variable {m n : ℕ}
 
 /-! ### The Hamiltonian -/
 
-/-- The links of the rectangle with `m × n` plaquettes. -/
-abbrev Link (m n : ℕ) : Type := (Fin m × Fin (n + 1)) ⊕ (Fin (m + 1) × Fin n)
-
 /-- The electric energy `2 - 2 cos (2 π E / N)` of the flux `E`. -/
 def electricEnergy (N : ℕ) (x : ZMod N) : ℝ := 2 - 2 * Real.cos (2 * Real.pi / N * x.val)
 
@@ -86,7 +82,7 @@ def electricEnergy (N : ℕ) (x : ZMod N) : ℝ := 2 - 2 * Real.cos (2 * Real.pi
 `-h ∑_p (U_p + U_p†) + g ∑_e (2 - 2 cos (2 π E_e / N))`, on the finitely supported functions of
 the fluxes (arXiv:2503.20566v3, `main_v2.tex`, lines 150–160, without matter): the Kogut–Susskind
 Hamiltonian `LGT.PureFlux.hamiltonian` of the library. -/
-def hamiltonian (m n N : ℕ) (h g : ℝ) : Module.End ℂ ((Link m n → ZMod N) →₀ ℂ) :=
+def hamiltonian (m n N : ℕ) (h g : ℝ) : Module.End ℂ ((RectangleLink m n → ZMod N) →₀ ℂ) :=
   PureFlux.hamiltonian (zmodPairing N (zmodChar N) (zmodChar_pow N)) 1
     (zmodPairing_one N (zmodChar N) (zmodChar_pow N)) (squareRectangle m n)
     (PureFlux.withReverse _ fun p : Fin m × Fin n ↦ ⟨_, rectanglePlaquette p⟩)
@@ -94,10 +90,10 @@ def hamiltonian (m n N : ℕ) (h g : ℝ) : Module.End ℂ ((Link m n → ZMod N
 
 /-- The flux configurations that satisfy the Gauss law without charges, equation `eq:gauss_N` of the
 source with `Q = 0`. -/
-def gaussFluxes (m n N : ℕ) [NeZero N] : Finset (Link m n → ZMod N) := by
+def gaussFluxes (m n N : ℕ) [NeZero N] : Finset (RectangleLink m n → ZMod N) := by
   classical exact {l | (squareRectangle m n).IsDivergenceFree l}
 
-theorem mem_gaussFluxes {N : ℕ} [NeZero N] (l : Link m n → ZMod N) :
+theorem mem_gaussFluxes {N : ℕ} [NeZero N] (l : RectangleLink m n → ZMod N) :
     l ∈ gaussFluxes m n N ↔ (squareRectangle m n).IsDivergenceFree l := by
   simp [gaussFluxes]
 
@@ -117,7 +113,7 @@ def heightIndex (m n N : ℕ) [NeZero N] : (Fin m × Fin n → ZMod N) ≃ gauss
   (heightEquiv (ZMod N) m n).trans (Equiv.subtypeEquivRight fun l ↦ (mem_gaussFluxes l).symm)
 
 theorem coe_heightIndex {N : ℕ} [NeZero N] (φ : Fin m × Fin n → ZMod N) :
-    (heightIndex m n N φ : Link m n → ZMod N) = heightFlux φ := rfl
+    (heightIndex m n N φ : RectangleLink m n → ZMod N) = heightFlux φ := rfl
 
 /-- The state of the gauge theory with given heights. -/
 def heightState {N : ℕ} [NeZero N] (φ : Fin m × Fin n → ZMod N) : PhysicalSpace m n N :=
@@ -141,7 +137,7 @@ theorem physicalHamiltonian_heightState {N : ℕ} [NeZero N] (h g : ℝ)
   classical
   have hs : ∀ (ψ : Fin m × Fin n → ZMod N) (c' : gaussFluxes m n N),
       (heightState ψ : PhysicalSpace m n N) c' =
-        Finsupp.single (heightFlux ψ) (1 : ℂ) (c' : Link m n → ZMod N) := by
+        Finsupp.single (heightFlux ψ) (1 : ℂ) (c' : RectangleLink m n → ZMod N) := by
     intro ψ c'
     rw [heightState, PiLp.single_apply, Finsupp.single_apply, ← coe_heightIndex]
     simp only [Subtype.coe_inj, eq_comm]
@@ -169,7 +165,8 @@ theorem preserves_hamiltonian (N : ℕ) [NeZero N] (h g : ℝ) :
   have hf : ∀ p : Fin m × Fin n, (squareRectangle m n).IsDivergenceFree
       fun e ↦ (rectanglePlaquette p).flow e • (1 : ZMod N) := fun p v ↦ by
     rw [Lattice.divergence_zsmul_right, Lattice.Path.divergence_flow_loop, zero_smul]
-  have hne : ∀ k : Link m n → ZMod N, (squareRectangle m n).IsDivergenceFree k → k ≠ l := by
+  have hne : ∀ k : RectangleLink m n → ZMod N, (squareRectangle m n).IsDivergenceFree k → k ≠ l :=
+      by
     rintro k hk rfl
     exact hl ((mem_gaussFluxes k).2 hk)
   rw [mem_gaussFluxes] at hc
@@ -384,7 +381,7 @@ theorem unitary_physicalHamiltonian (m n : ℕ) (h g : ℝ) (x : PhysicalSpace m
 couplings `2 g` and `2 h`, up to a constant. -/
 theorem hamiltonian_eq_hamiltonianZN (N : ℕ) (h g : ℝ) : hamiltonian m n N h g =
     hamiltonianZN (squareRectangle m n) (fun p : Fin m × Fin n ↦ ⟨_, rectanglePlaquette p⟩) N
-      (2 * g) (2 * h) + ((2 * g * Fintype.card (Link m n) : ℝ) : ℂ) • 1 := by
+      (2 * g) (2 * h) + ((2 * g * Fintype.card (RectangleLink m n) : ℝ) : ℂ) • 1 := by
   rw [hamiltonian, hamiltonianZN, PureFlux.hamiltonian_withReverse,
     PureFlux.hamiltonian_withReverse, add_right_comm]
   congr 1
@@ -397,7 +394,8 @@ theorem hamiltonian_eq_hamiltonianZN (N : ℕ) (h g : ℝ) : hamiltonian m n N h
     rw [← sub_eq_iff_eq_add']
     push_cast
     rw [← Finset.sum_sub_distrib]
-    have h1 : ∀ e : Link m n, (g : ℂ) * (2 - 2 * Complex.cos (2 * Real.pi / N * ((l e).val : ℂ))) -
+    have h1 : ∀ e : RectangleLink m n, (g : ℂ) * (2 - 2 * Complex.cos (2 * Real.pi / N * ((l e).val
+        : ℂ))) -
         -(2 * (g : ℂ) / 2) * (2 * Complex.cos (2 * Real.pi / N * ((l e).val : ℂ))) = 2 * g :=
       fun e ↦ by ring
     rw [Finset.sum_congr rfl fun e _ ↦ h1 e, Finset.sum_const, Finset.card_univ, nsmul_eq_mul]

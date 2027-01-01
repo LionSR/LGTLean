@@ -49,7 +49,7 @@ theorem isClosed_generator_graph [CompleteSpace E] :
     IsClosed (V.generator.graph : Set (E × E)) := by
   have h : (V.generator.graph : Set (E × E)) =
       (fun p : E × E ↦ (p.1, -Complex.I • p.2)) ⁻¹' V.generatorGraph :=
-    Set.ext fun p ↦ V.mem_generator_graph
+    Set.ext fun p ↦ V.mem_graph_generator
   rw [h]
   exact V.isClosed_generatorGraph.preimage (by fun_prop)
 
@@ -188,15 +188,20 @@ theorem isFlowCommutator_diagonalFlow_iff {O K : ℓ²(I, ℂ) →L[ℂ] ℓ²(I
     let b := Finsupp.basisSingleOne (R := ℂ) (ι := I)
     let D := diagonalEnd b fun k ↦ (g k : ℂ)
     have hD : ∀ k, D (b k) = (g k : ℂ) • b k := fun k ↦ diagonalEnd_basis _ k
-    have h3 := (isGeneratedBy_diagonalFlow (b := b) (ω := g) hD).generatorGraph_eq_closure
-      (ω := g) (A := 0) (C := 0) (fun k ↦ by simp [hD]) (fun x ↦ by simp) (fun x y ↦ by simp)
+    have h3 : (diagonalFlow g).generatorGraph ≤
+        (LinearMap.range ((toL2 b).prod (-Complex.I • toL2 b ∘ₗ D))).topologicalClosure :=
+      fun p hp ↦ by
+        rw [← SetLike.mem_coe, Submodule.topologicalClosure_coe]
+        refine map_mem_closure continuous_subtype_val
+          ((isInvariantCore_diagonalFlow hD).denseRange_toGraph ⟨p, hp⟩) ?_
+        rintro _ ⟨m, rfl⟩
+        exact ⟨m, rfl⟩
     let L : ℓ²(I, ℂ) × ℓ²(I, ℂ) →L[ℂ] ℓ²(I, ℂ) × ℓ²(I, ℂ) :=
       (O ∘L .fst ℂ _ _).prod (O ∘L .snd ℂ _ _ + (-Complex.I • K) ∘L .fst ℂ _ _)
     have h4 : (diagonalFlow g).generatorGraph ≤
         (diagonalFlow g).generatorGraph.comap L.toLinearMap := by
-      conv_lhs => rw [h3]
-      refine Submodule.topologicalClosure_minimal _ ?_
-        ((diagonalFlow g).isClosed_generatorGraph.preimage L.continuous)
+      refine h3.trans (Submodule.topologicalClosure_minimal _ ?_
+        ((diagonalFlow g).isClosed_generatorGraph.preimage L.continuous))
       rw [LinearMap.range_eq_map, ← b.span_eq, Submodule.map_span, Submodule.span_le]
       rintro _ ⟨_, ⟨y, rfl⟩, rfl⟩
       have h5 : ((toL2 b).prod (-Complex.I • toL2 b ∘ₗ D)) (b y) =

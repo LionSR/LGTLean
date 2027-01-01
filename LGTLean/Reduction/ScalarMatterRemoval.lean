@@ -28,7 +28,7 @@ charges and fluxes; the operators are the permutations of the product basis
 (`LGT.tensorPerm`).
 
 Source: Zohar and Cirac, arXiv:1905.00652v2, Section "Complex Scalar Matter", lines 264–292,
-and the general scheme `Uxdef`, `Udef`, `udef`, `Qtrans`, lines 236–257.
+and the general scheme `Uxdef`, `Udef`, `udef`, `Qtrans`, lines 235–257.
 
 **Local fix (typo in the transformation of `φ`):** line 285 prints
 `𝒰 φ(x, i) 𝒰† = φ(x, i) + θ(x + e_i) - θ(x + e_i)`. With `𝒰 = e^{i Σ E(x, i)(θ(x + e_i) - θ(x))}`
@@ -70,7 +70,7 @@ abbrev lowerCharge : Equiv.Perm ℤ :=
   Equiv.addRight (-1)
 
 /-- **The unitary gauge** `𝒰 = Π_x e^{-iθ(x) D(x)}` as a permutation of the configurations:
-`(q, l) ↦ (q - D(l), l)`. Source: arXiv:1905.00652v2, lines 273–276. -/
+`(q, l) ↦ (q - D(l), l)`. Source: arXiv:1905.00652v2, lines 274–278. -/
 def unitaryGauge : Equiv.Perm (Config V E) :=
   controlledMatterPerm (fun _ : E ↦ ℤ) (fun _ : V ↦ lowerCharge) fun v l ↦ Λ.divergence l v
 
@@ -83,7 +83,7 @@ theorem unitaryGauge_symm_apply (p : Config V E) :
   simp [unitaryGauge]
 
 /-- **The matter is removed from the Gauss-law configurations** (`Utrans`): a configuration with
-`D(l) = q` goes to zero charge. Source: arXiv:1905.00652v2, lines 202–247 and 273–276. -/
+`D(l) = q` goes to zero charge. Source: arXiv:1905.00652v2, lines 200–244 and 274–278. -/
 theorem unitaryGauge_apply_of_gaussLaw (q : V → ℤ) (l : E → ℤ)
     (hG : ∀ v, Λ.divergence l v = q v) : unitaryGauge Λ (q, l) = (0, l) := by
   rw [unitaryGauge_apply]
@@ -103,19 +103,9 @@ variable [DecidableEq E]
 
 /-- **The hopping term of the link `e`**, `Φ†(src e) U(e) Φ(dst e)` up to the factor `R₀²`: one
 unit of charge moves from the target of `e` to its source and the flux on `e` rises by one.
-Source: arXiv:1905.00652v2, lines 278–283. -/
+Source: arXiv:1905.00652v2, lines 279–282. -/
 def hop (e : E) : Equiv.Perm (Config V E) :=
   Equiv.addRight (Pi.single (Λ.src e) 1 - Pi.single (Λ.dst e) 1, Pi.single e 1)
-
-/-- The divergence of the flux of one link. -/
-theorem divergence_single (e : E) (v : V) :
-    Λ.divergence (Pi.single e (1 : ℤ)) v =
-      (Pi.single (Λ.src e) 1 - Pi.single (Λ.dst e) 1 : V → ℤ) v := by
-  simp only [Lattice.divergence, Pi.sub_apply]
-  rw [Finset.sum_eq_single e (fun b _ hb ↦ by simp [Pi.single_eq_of_ne hb]) (by simp),
-    Finset.sum_eq_single e (fun b _ hb ↦ by simp [Pi.single_eq_of_ne hb]) (by simp)]
-  by_cases h1 : Λ.src e = v <;> by_cases h2 : Λ.dst e = v <;>
-    simp [h1, h2]
 
 /-- **The unitary gauge decouples the matter from the hopping term**: `𝒰 Φ† U Φ 𝒰†` is the
 link variable `U(e)` alone, which raises the flux on `e` and leaves the charges unchanged.
@@ -125,8 +115,8 @@ theorem unitaryGauge_mul_hop_mul_inv (e : E) :
   ext p v
   · simp only [Equiv.Perm.mul_apply, Equiv.Perm.inv_def, unitaryGauge_symm_apply, hop,
       Equiv.coe_addRight, Prod.fst_add, Prod.snd_add, unitaryGauge_apply, Pi.add_apply,
-      Lattice.divergence_add, divergence_single, Pi.sub_apply]
-    simp only [Pi.zero_apply]
+      Lattice.divergence_add, Lattice.divergence_single, Pi.sub_apply, Pi.single_apply,
+      Pi.zero_apply, eq_comm (a := v)]
     ring
   · simp [hop, unitaryGauge_apply, unitaryGauge_symm_apply]
 

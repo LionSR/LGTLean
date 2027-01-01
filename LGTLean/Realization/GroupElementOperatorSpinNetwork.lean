@@ -72,7 +72,7 @@ number of gauge orbits of pairs of configurations and by Burnside's lemma in
 
 The gauge-invariant operators of a finite group are those of
 `LGTLean/Realization/GroupElementInvariantOperators.lean` (arXiv:1503.02312v2, file
-`progrep.tex`, lines 807–812; the twirl of arXiv:1407.1025v2, lines 119–123). The operator form of
+`progrep.tex`, lines 807–812; the twirl of arXiv:1407.1025v2, lines 119–124). The operator form of
 spin networks is not stated in the local sources: Haegeman et al., arXiv:1407.1025v2, line 171,
 relate the tensor-network form of the projector onto the gauge-invariant subspace to spin
 networks. The representation basis and the gauge transformation are those of Zohar and Burrello,

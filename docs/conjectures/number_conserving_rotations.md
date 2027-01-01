@@ -7,8 +7,8 @@ Lean files: `LGTLean/Net/{HoppingLie,HoppingGraph}.lean`. This is a statement ab
 | Connected graph with a triangle: the rotations on the edges generate all antisymmetric real matrices that conserve the particle number, `⊕_k so(D_k)` with `D_k = binom(N, k)` | Lean, `ManyBody.lieSpan_pairRot` |
 | In the sector with `k` particles they generate `so(D_k)`, for every `k` | Lean, `ManyBody.lieSpan_sectorRot` |
 | Ring of `N ≥ 4` sites with one bond `(i, i+2)`: the same, for every `N`, `k` and `i` | Lean, `ManyBody.lieSpan_ring` |
-| Ring or open chain without the additional bond: dimension `N(N-1)/2` in a sector | in the source; not formalized |
-| Connected graphs without a triangle | not treated; computed for six graphs with at most five sites |
+| Ring or open chain without the additional bond: dimension `N(N-1)/2` in a sector | Lean proves the faithful ordered exterior action at each nontrivial weight on the [path and cycle](../new-results/hopping_classification.md). The numerical dimension follows on paper |
+| Connected graphs without a triangle | Lean for all connected simple graphs with at least four sites, [classification](../new-results/hopping_classification.md) |
 | The Hubbard circuits of the source | not treated |
 
 ## The statement of the source
@@ -40,6 +40,10 @@ The proof does not use that the ring is closed; the open chain with one such bon
 * No proof for one additional bond was found, in a short search. The step from all pairs to a triangle is elementary, and the statement may be known to experts.
 
 ## Graphs without a triangle
+
+See the [simultaneous graph classification](../new-results/hopping_classification.md) for the proof, the precise
+comparison with the literature and 772 modular rank checks. In particular a triangle is sufficient but can be
+replaced by any odd cycle together with a vertex of degree at least three.
 
 Computed by `numerics/number_conserving_rotations.py`. On a bipartite graph the particle numbers `k` and `N - k` are not independent: for the star with three edges the dimensions in the sectors are `6, 8, 6` instead of `6, 15, 6`, and `14` in all; for the two other trees with five sites and a vertex of
 degree at least three every sector is full, but the total is `55` instead of `110`. So `lieSpan_pairRot` fails for these graphs, and `lieSpan_sectorRot` fails for the star with three edges at `k = 2`. The ring of five sites is not bipartite and has no triangle; it has dimension `10` in each sector.

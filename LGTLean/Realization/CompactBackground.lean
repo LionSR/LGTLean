@@ -325,7 +325,7 @@ theorem wilsonLoop_apply {x : V} (p : Λ.Path x x) (Ψ : Lp H 2 (Measure.pi fun 
 
 /-- **The meson operator** `Σ_{ab} K_{ab} W_{ab}(p)` of bounded matter operators `K_{ab}` contracted
 with the Wilson line of a path. With `K_{ab} = ψ†_a(x) ψ_b(y)` this is
-`ψ†_a(x) (∏_p U)_{ab} ψ_b(y)`. Source: arXiv:1710.11013, appendix `appe`, lines 531–536. -/
+`ψ†_a(x) (∏_p U)_{ab} ψ_b(y)`. Source: arXiv:1710.11013, appendix `appe`, lines 530–536. -/
 def mesonOp {x y : V} (p : Λ.Path x y) (K : n → n → H →L[ℂ] H) :
     Module.End ℂ (Lp H 2 (Measure.pi fun _ : E ↦ μ)) :=
   ∑ a, ∑ b, coeEnd _ (constOp _ (K a b)) * (matterSystem μ hD Λ emb hemb matter).wilsonLine p a b
@@ -366,7 +366,7 @@ theorem expect_wilsonLoop {x : V} (p : Λ.Path x x) {ψ : (E → G) → H}
 
 /-- **The expectation value of a meson operator** `Σ_{ab} K_{ab} W_{ab}(p)` is the average over `p`
 of `Σ_{ab} D_{ab}(hol_p 𝒢) ⟨ψ(𝒢)|K_{ab}|ψ(𝒢)⟩ / ⟨ψ(𝒢)|ψ(𝒢)⟩`. Source: arXiv:1710.11013, appendix
-`appe`, lines 531–550. -/
+`appe`, lines 530–550. -/
 theorem expect_meson {x y : V} (p : Λ.Path x y) (K : n → n → H →L[ℂ] H) {ψ : (E → G) → H}
     (hψ : MemLp ψ 2 (Measure.pi fun _ : E ↦ μ)) :
     expect (mesonOp μ hD Λ emb hemb matter p K) (hψ.toLp ψ) =

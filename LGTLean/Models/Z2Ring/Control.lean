@@ -60,7 +60,7 @@ def matterBit (x : Fin N → Bool) (n : Fin N) : Bool :=
 omit [NeZero N] in
 /-- The amplitude of the product of eigenvectors of `X` on the links. -/
 def linkFactor (x : Fin N → Bool) (s : Qubit N → Bool) : ℂ :=
-  ∏ n : Fin N, ((√2 : ℂ)⁻¹ * if s (Sum.inr n) then sgn (x n) else 1)
+  ∏ n : Fin N, ((√2 : ℂ)⁻¹ * if s (Sum.inr n) then complexSign (x n) else 1)
 
 /-- The state with the signs `x` of the links. -/
 def linkKet (x : Fin N → Bool) : State N := fun s ↦
@@ -83,22 +83,24 @@ theorem linkEmbed_single (x : Fin N → Bool) :
 /-! ### The gauge term -/
 
 theorem pauliX_linkKet (n : Fin N) (x : Fin N → Bool) :
-    pauliX (Sum.inr n) (linkKet x) = sgn (x n) • linkKet x := by
+    pauliX (Sum.inr n) (linkKet x) = complexSign (x n) • linkKet x := by
   funext s
-  change linkKet x (flip (Sum.inr n) s) = sgn (x n) * linkKet x s
+  change linkKet x (flip (Sum.inr n) s) = complexSign (x n) * linkKet x s
   have h1 : ∀ m, flip (Sum.inr n) s (Sum.inl m) = s (Sum.inl m) := fun m ↦ by simp [flip]
-  have h2 : linkFactor x (flip (Sum.inr n) s) = sgn (x n) * linkFactor x s := by
+  have h2 : linkFactor x (flip (Sum.inr n) s) = complexSign (x n) * linkFactor x s := by
     rw [linkFactor, linkFactor, ← Finset.mul_prod_erase _ _ (Finset.mem_univ n),
-      ← Finset.mul_prod_erase Finset.univ (fun m ↦ ((√2 : ℂ)⁻¹ * if s (Sum.inr m) then sgn (x m)
+      ← Finset.mul_prod_erase Finset.univ (fun m ↦
+          ((√2 : ℂ)⁻¹ * if s (Sum.inr m) then complexSign (x m)
         else 1)) (Finset.mem_univ n)]
-    have h3 : ∀ m ∈ Finset.univ.erase n, ((√2 : ℂ)⁻¹ * if flip (Sum.inr n) s (Sum.inr m) then
-        sgn (x m) else 1) = (√2 : ℂ)⁻¹ * if s (Sum.inr m) then sgn (x m) else 1 := by
+    have h3 : ∀ m ∈ Finset.univ.erase n,
+        ((√2 : ℂ)⁻¹ * if flip (Sum.inr n) s (Sum.inr m) then complexSign (x m) else 1) =
+          (√2 : ℂ)⁻¹ * if s (Sum.inr m) then complexSign (x m) else 1 := by
       intro m hm
       simp [flip, Finset.ne_of_mem_erase hm]
     rw [Finset.prod_congr rfl h3]
     have h4 : flip (Sum.inr n) s (Sum.inr n) = !s (Sum.inr n) := by simp [flip]
     rw [h4]
-    cases s (Sum.inr n) <;> cases x n <;> simp [sgn]
+    cases s (Sum.inr n) <;> cases x n <;> simp [complexSign]
   simp only [linkKet, h1, h2]
   split_ifs <;> simp
 
@@ -113,12 +115,13 @@ theorem gaugeOn_linkEmbed (A : Finset (Fin N)) (f : LinkState N) :
 /-! ### The mass term -/
 
 theorem matterBit_sign (x : Fin N → Bool) (n : Fin N) :
-    (-1 : ℂ) ^ n.val * (if matterBit x n then -1 else 1) = sgn (x (n - 1)) * sgn (x n) := by
+    (-1 : ℂ) ^ n.val * (if matterBit x n then -1 else 1) = complexSign (x (n
+        - 1)) * complexSign (x n) := by
   by_cases h : Odd n.val
   · rw [h.neg_one_pow]
-    cases h1 : x (n - 1) <;> cases h2 : x n <;> simp [matterBit, h, h1, h2, sgn]
+    cases h1 : x (n - 1) <;> cases h2 : x n <;> simp [matterBit, h, h1, h2, complexSign]
   · rw [(Nat.not_odd_iff_even.1 h).neg_one_pow]
-    cases h1 : x (n - 1) <;> cases h2 : x n <;> simp [matterBit, h, h1, h2, sgn]
+    cases h1 : x (n - 1) <;> cases h2 : x n <;> simp [matterBit, h, h1, h2, complexSign]
 
 theorem mass_linkEmbed (f : LinkState N) : linkEmbed (massTerm f) = mass N (linkEmbed f) := by
   rw [linkEmbed_apply, linkEmbed_apply, map_sum]
@@ -173,9 +176,10 @@ omit [NeZero N] in
 theorem linkFactor_flipAt (n : Fin N) (x : Fin N → Bool) (s : Qubit N → Bool) :
     linkFactor (flipAt n x) s = (if s (Sum.inr n) then -1 else 1) * linkFactor x s := by
   rw [linkFactor, linkFactor, ← Finset.mul_prod_erase _ _ (Finset.mem_univ n),
-    ← Finset.mul_prod_erase Finset.univ (fun m ↦ ((√2 : ℂ)⁻¹ * if s (Sum.inr m) then sgn (x m)
-      else 1)) (Finset.mem_univ n), flipAt_same,
-    Finset.prod_congr rfl fun m hm ↦ by rw [flipAt_ne (Finset.ne_of_mem_erase hm)], sgn_not]
+    ← Finset.mul_prod_erase Finset.univ
+      (fun m ↦ ((√2 : ℂ)⁻¹ * if s (Sum.inr m) then complexSign (x m) else 1))
+      (Finset.mem_univ n), flipAt_same,
+    Finset.prod_congr rfl fun m hm ↦ by rw [flipAt_ne (Finset.ne_of_mem_erase hm)], complexSign_not]
   split_ifs <;> ring
 
 theorem hopOn_linkKet (hN : Even N) (h2 : 2 ≤ N) (A : Finset (Fin N)) (x : Fin N → Bool) :
@@ -261,10 +265,10 @@ theorem dot_linkKet (x y : Fin N → Bool) :
           norm_num
         have h4 : (√2 : ℂ)⁻¹ * (√2 : ℂ)⁻¹ = 2⁻¹ := by rw [← mul_inv, h3]
         have h5 : star ((√2 : ℂ)⁻¹) = (√2 : ℂ)⁻¹ := by simp
-        have h6 : ∀ n, star ((√2 : ℂ)⁻¹ * if s (Sum.inr n) then sgn (x n) else 1) *
-            ((√2 : ℂ)⁻¹ * if s (Sum.inr n) then sgn (x n) else 1) = 2⁻¹ := fun n ↦ by
+        have h6 : ∀ n, star ((√2 : ℂ)⁻¹ * if s (Sum.inr n) then complexSign (x n) else 1) *
+            ((√2 : ℂ)⁻¹ * if s (Sum.inr n) then complexSign (x n) else 1) = 2⁻¹ := fun n ↦ by
           rw [star_mul', h5]
-          cases s (Sum.inr n) <;> cases x n <;> simp [sgn, h4]
+          cases s (Sum.inr n) <;> cases x n <;> simp [complexSign, h4]
         simp only [h6, Finset.prod_const, Finset.card_univ, Fintype.card_fin]
       · simp
     simp only [h1]
@@ -275,11 +279,11 @@ theorem dot_linkKet (x y : Fin N → Bool) :
     obtain ⟨n, hn⟩ := Function.ne_iff.1 h
     have h1 := dot_pauliX (Sum.inr n) (linkKet x) (linkKet y)
     rw [pauliX_linkKet, pauliX_linkKet, LinearMap.map_smulₛₗ, LinearMap.smul_apply, map_smul,
-      smul_eq_mul, smul_eq_mul, starRingEnd_apply, star_sgn] at h1
-    have h3 : (sgn (x n) - sgn (y n)) * dot _ (linkKet x) (linkKet y) = 0 := by
+      smul_eq_mul, smul_eq_mul, starRingEnd_apply, star_complexSign] at h1
+    have h3 : (complexSign (x n) - complexSign (y n)) * dot _ (linkKet x) (linkKet y) = 0 := by
       linear_combination h1
     refine (mul_eq_zero.1 h3).resolve_left ?_
-    cases h4 : x n <;> cases h5 : y n <;> simp [h4, h5, sgn] at hn ⊢; norm_num
+    cases h4 : x n <;> cases h5 : y n <;> simp [h4, h5, complexSign] at hn ⊢; norm_num
 
 theorem dot_linkEmbed (f g : LinkState N) :
     dot _ (linkEmbed f) (linkEmbed g) = dot _ f g := by
@@ -305,7 +309,7 @@ theorem linkEmbed_initial :
   simp only [linkKet, h1]
   by_cases h : ∀ n : Fin N, s (Sum.inl n) = decide (Odd n.val)
   · rw [ite_eq_left h, ite_eq_left h, Finset.prod_eq_one fun n _ ↦ ite_eq_left (h n), one_mul]
-    simp [linkFactor, sgn]
+    simp [linkFactor, complexSign]
   · obtain ⟨n, hn⟩ := not_forall.1 h
     rw [ite_eq_right h, ite_eq_right h, Finset.prod_eq_zero (Finset.mem_univ n) (ite_eq_right hn)]
     simp

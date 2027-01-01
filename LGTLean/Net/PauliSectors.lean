@@ -5,6 +5,8 @@ Authors: LGTLean contributors
 -/
 import LGTLean.Net.CornerSu
 import Mathlib.LinearAlgebra.Dimension.Constructions
+import Mathlib.Algebra.Module.ZMod
+import QICLean.Algebra.Combinatorics.HypercubePhasePotential
 
 /-!
 # Sectors of commuting Pauli strings and Lie algebras of Pauli strings
@@ -67,7 +69,7 @@ theorem sum_sign_dotProduct (χ : ι → ZMod 2) :
   have h : ∀ a : ZMod 2, ∑ x : ZMod 2, sign (a * x) = if a = 0 then 2 else 0 := by
     intro a
     rw [show (Finset.univ : Finset (ZMod 2)) = {0, 1} from rfl, Finset.sum_pair (by decide)]
-    rcases FormTwo.zmod_two a with rfl | rfl <;> norm_num [sign]
+    rcases Hypercube.zmod_two_eq_zero_or_one a with rfl | rfl <;> norm_num [sign]
   simp only [dotProduct, sign_sum]
   rw [← Fintype.prod_sum fun i x ↦ sign (χ i * x)]
   simp only [h]
@@ -77,14 +79,11 @@ theorem sum_sign_dotProduct (χ : ι → ZMod 2) :
     exact Finset.prod_eq_zero (Finset.mem_univ i) (ite_eq_right hi)
 
 omit [Fintype ι] [DecidableEq ι] in
-theorem add_self_fun (χ : ι → ZMod 2) : χ + χ = 0 := funext fun _ ↦ CharTwo.add_self_eq_zero _
-
-omit [Fintype ι] [DecidableEq ι] in
 theorem add_eq_zero_iff_eq_fun (χ ψ : ι → ZMod 2) : χ + ψ = 0 ↔ χ = ψ := by
   constructor
   · intro h
-    rw [← add_zero χ, ← add_self_fun ψ, ← add_assoc, h, zero_add]
-  · rintro rfl; exact add_self_fun χ
+    rw [← add_zero χ, ← ZModModule.add_self ψ, ← add_assoc, h, zero_add]
+  · rintro rfl; exact ZModModule.add_self χ
 
 namespace StringRep
 
@@ -105,7 +104,7 @@ omit [DecidableEq J] [Fintype ι] [DecidableEq ι] in
 theorem B_eq_zero (c d : ι → ZMod 2) : (form J).B (R.g c) (R.g d) = 0 := by
   have h := phase_comm (R.g c) (R.g d)
   rw [R.phase_eq, R.phase_eq, mul_one] at h
-  rcases FormTwo.zmod_two ((form J).B (R.g c) (R.g d)) with h1 | h1
+  rcases Hypercube.zmod_two_eq_zero_or_one ((form J).B (R.g c) (R.g d)) with h1 | h1
   · exact h1
   · rw [h1, sign_one] at h
     norm_num at h
@@ -120,7 +119,7 @@ theorem U_mul_sector (d χ : ι → ZMod 2) :
   congr 1
   rw [Finset.smul_sum, ← Equiv.sum_comp (Equiv.addLeft d) fun c ↦ R.U d * sign (χ ⬝ᵥ c) • R.U c]
   refine Finset.sum_congr rfl fun c _ ↦ ?_
-  rw [Equiv.coe_addLeft, Matrix.mul_smul, R.U_mul, ← add_assoc, add_self_fun, zero_add,
+  rw [Equiv.coe_addLeft, Matrix.mul_smul, R.U_mul, ← add_assoc, ZModModule.add_self, zero_add,
     dotProduct_add, sign_add, mul_comm, smul_smul, mul_comm]
 
 /-- The projections on different sectors are orthogonal. -/
@@ -186,7 +185,7 @@ theorem Q_g (c : ι → ZMod 2) : (form J).Q (R.g c) = R.flip ⬝ᵥ c := by
   have hc : c = ∑ i, Pi.single i (c i) := (Finset.univ_sum_single c).symm
   conv_lhs => rw [hc, map_sum]
   refine Finset.sum_congr rfl fun i _ ↦ ?_
-  rcases FormTwo.zmod_two (c i) with h | h
+  rcases Hypercube.zmod_two_eq_zero_or_one (c i) with h | h
   · rw [h, Pi.single_zero, map_zero, mul_zero]
   · rw [h, mul_one]; rfl
 
@@ -233,7 +232,7 @@ theorem mem_span_iff (A : Matrix (J → ZMod 2) (J → ZMod 2) ℂ) :
     rw [Matrix.smul_mul, Matrix.trace_smul, U, h _ fun hvS ↦ hvS.2.2 ⟨c, rfl⟩, smul_zero]
   · rintro ⟨h1, h2, h3⟩ v hv
     by_cases hv1 : ∀ c, (form J).B v (R.g c) = 0
-    · rcases FormTwo.zmod_two ((form J).Q v) with hQ | hQ
+    · rcases Hypercube.zmod_two_eq_zero_or_one ((form J).Q v) with hQ | hQ
       · exact (commute_reversal_iff hA).1 h2 v hQ
       · obtain ⟨c, rfl⟩ : v ∈ Set.range R.g := by
           by_contra h
@@ -244,7 +243,8 @@ theorem mem_span_iff (A : Matrix (J → ZMod 2) (J → ZMod 2) ℂ) :
         rw [Matrix.smul_mul, Matrix.trace_smul, h3, smul_zero]
     · push Not at hv1
       obtain ⟨c, hc⟩ := hv1
-      exact (commute_pauliString_iff _ _).1 (h1 c) v (FormTwo.one_of_ne_zero hc)
+      exact (commute_pauliString_iff _ _).1 (h1 c) v ((Hypercube.zmod_two_eq_zero_or_one
+        _).resolve_left hc)
 
 theorem sector_comm {A : Matrix (J → ZMod 2) (J → ZMod 2) ℂ} (h : ∀ c, R.U c * A = A * R.U c)
     (χ : ι → ZMod 2) : R.sector χ * A = A * R.sector χ := by
@@ -332,7 +332,7 @@ theorem restrict_bijective_of_flip
     (hi : R.flip i = 1) : Function.Bijective (R.restrict 𝔤 h𝔤 {χ | χ i = 0}) := by
   have hT : ∀ χ : ι → ZMod 2, χ i ≠ 0 → (χ + R.flip) i = 0 := by
     intro χ h
-    rw [Pi.add_apply, hi, FormTwo.one_of_ne_zero h]; decide
+    rw [Pi.add_apply, hi, (Hypercube.zmod_two_eq_zero_or_one _).resolve_left h]; decide
   constructor
   · rw [injective_iff_map_eq_zero]
     intro A hA
@@ -344,14 +344,14 @@ theorem restrict_bijective_of_flip
     by_cases hχ : χ i = 0
     · exact h2 χ hχ
     · have h3 := congrArg timeRev (h2 _ (hT χ hχ))
-      rw [timeRev_mul, timeRev_sector, h1.2.2.1, add_assoc, add_self_fun, add_zero] at h3
+      rw [timeRev_mul, timeRev_sector, h1.2.2.1, add_assoc, ZModModule.add_self, add_zero] at h3
       rw [h3, timeRev]
       simp
   · intro X
     obtain ⟨B, h1, h2, h3, h4, h5⟩ := R.family X
     have h6 : ∀ χ, R.sector χ * timeRev B = timeRev (R.sector (χ + R.flip) * B) := by
       intro χ
-      rw [timeRev_mul, timeRev_sector, add_assoc, add_self_fun, add_zero]
+      rw [timeRev_mul, timeRev_sector, add_assoc, ZModModule.add_self, add_zero]
     have hA : B + timeRev B ∈ 𝔤.toSubmodule := by
       rw [h𝔤, mem_span_iff]
       refine ⟨?_, fun c ↦ ?_, ?_, fun χ ↦ ?_⟩
@@ -400,7 +400,8 @@ theorem restrict_bijective_of_even
         rw [Matrix.smul_mul, Matrix.trace_smul, h3, smul_zero]
       · push Not at hv1
         obtain ⟨c, hc⟩ := hv1
-        exact (commute_pauliString_iff _ _).1 (h2 c) v (FormTwo.one_of_ne_zero hc)
+        exact (commute_pauliString_iff _ _).1 (h2 c) v ((Hypercube.zmod_two_eq_zero_or_one
+          _).resolve_left hc)
     exact ⟨⟨B, hA⟩, funext fun χ ↦ Subtype.ext (h4 χ)⟩
 
 /-- The Lie algebra of a sector is `su (2 ^ k)`, with `k` the number of qubits minus the number of

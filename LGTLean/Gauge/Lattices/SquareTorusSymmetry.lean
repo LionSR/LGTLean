@@ -16,7 +16,7 @@ links to horizontal ones with the same orientation and the horizontal links to v
 the reversed orientation.
 
 Source: Zohar, Burrello, Wahl and Cirac, arXiv:1507.08837, `U1PEPS.tex`, `Transop` and `latrot`,
-lines 185–208 (the counterclockwise rotation is `Λ(x₁, x₂) = (-x₂, x₁)`).
+lines 185–205 (the counterclockwise rotation is `Λ(x₁, x₂) = (-x₂, x₁)`).
 
 ## Main definitions
 
@@ -39,7 +39,7 @@ def squareTorusTranslation (v : ZMod L × ZMod L) : (squareTorus L).Iso (squareT
 
 /-- **The clockwise rotation of the square torus by `π/2`**, `(x₁, x₂) ↦ (x₂, -x₁)`. The link from
 `x` to `x + e₁` goes to the link from `Rx - e₂` to `Rx`, reversed, and the link from `x` to
-`x + e₂` to the link from `Rx` to `Rx + e₁`. Source: arXiv:1507.08837, `latrot`, lines 203–208, for
+`x + e₂` to the link from `Rx` to `Rx + e₁`. Source: arXiv:1507.08837, `latrot`, lines 201–205, for
 the inverse. -/
 def squareTorusRotation : (squareTorus L).Iso (squareTorus L) where
   vertex :=

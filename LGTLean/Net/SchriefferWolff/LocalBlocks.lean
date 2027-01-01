@@ -64,7 +64,7 @@ variable {A : Type*} [CStarAlgebra A] {ι : Type*} {δ : A →ₗ.[ℂ] A} {r : 
   {P V Y : ι → A} {v e : ι → ℝ} {c : ℝ}
 
 /-- **The splitting of local terms by local projections**, `V_a = 𝒟_a(V_a) + δ(Y_a - Y_a*)` with
-`δ(Y_a) = (1 - P_a) V_a P_a`. Source: arXiv:1105.0675, lines 1840–1880. -/
+`δ(Y_a) = (1 - P_a) V_a P_a`. Source: arXiv:1105.0675, lines 1847–1880. -/
 theorem LocalStep.ofBlocks (hδ : IsSkewSymmetric δ) (hc : 0 ≤ c)
     (hP : ∀ a, IsStarProjection (P a)) (hV : ∀ a, IsSelfAdjoint (V a)) (hv : ∀ a, ‖V a‖ ≤ v a)
     (hY : ∀ a, (Y a, (1 - P a) * V a * P a) ∈ δ.graph)

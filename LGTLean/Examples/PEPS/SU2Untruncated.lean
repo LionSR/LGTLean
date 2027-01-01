@@ -249,7 +249,7 @@ theorem one_allSpins_apply (K : ℕ) (a b : Fin (K + 1)) :
     exact one_apply_ne fun h' ↦ h (eq_of_heq (Sigma.mk.inj h').2).symm
 
 /-- **The left translations in the basis `|j m n⟩`**: `D^j(g⁻¹)ᵀ ⊗ 1`. Source: arXiv:1511.08426,
-lines 403–409. -/
+lines 371–375. -/
 theorem basisMatrix_link_left (C : LGT.RepBasis.Coupling (irrep ρ) ρ) (g : G) :
     basisMatrix linkBasis (C.gaugeLink.left g : Module.End ℂ _) =
       (RepBasis.leftMatrix (spinMatrix ρ allSpins) g).submatrix linkPair linkPair := by
@@ -270,7 +270,7 @@ theorem basisMatrix_link_left (C : LGT.RepBasis.Coupling (irrep ρ) ρ) (g : G) 
     simp [hK]
 
 /-- **The right translations in the basis `|j m n⟩`**: `1 ⊗ D^j(g)`. Source: arXiv:1511.08426,
-lines 403–409. -/
+lines 371–379. -/
 theorem basisMatrix_link_right (C : LGT.RepBasis.Coupling (irrep ρ) ρ) (g : G) :
     basisMatrix linkBasis (C.gaugeLink.right g : Module.End ℂ _) =
       (RepBasis.rightMatrix (spinMatrix ρ allSpins) g).submatrix linkPair linkPair := by
@@ -411,7 +411,7 @@ theorem basisMatrix_fermion (g : G) :
 theory**: with a site of two-colour fermions on every vertex and the untruncated link with all
 spins and the normalized Clebsch–Gordan link variable on every link, the state lies in the
 physical subspace of the gauge system of `LGT.SU2Lattice.Untruncated.hamiltonian`. For the gauge
-group `SU(2)` itself `ρ` is `LGT.fundamentalRep`. Source: arXiv:1511.08426, `Lsym` (lines 341–345)
+group `SU(2)` itself `ρ` is `LGT.doublet`. Source: arXiv:1511.08426, `Lsym` (lines 341–345)
 and `CGtensor` (lines 325–331). -/
 theorem fermionVector_mem_physical (α : V → ℕ → ℕ → ℕ → ℕ → Fin 3 → ℕ → ℕ → ℂ)
     (hβ : ∀ e, (support (β e)).Finite) :

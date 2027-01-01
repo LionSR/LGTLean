@@ -1,0 +1,9 @@
+{
+  "challenge_module": "UniformControl.Challenge",
+  "solution_module": "UniformControl.Solution",
+  "theorem_names": [
+    "LGTComparator.UniformControl.angleMatrix_isUnit"
+  ],
+  "definition_names": [],
+  "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"]
+}

@@ -23,8 +23,8 @@ Gauss law at both ends of `e` by one, `L₊` and `L₋` are adjoint, `[L₊, L�
 `{L₊, L₋} = 2 (l(l+1) - L_z²)`, `‖L_±‖ ≤ l + ½`, and the Gauss law, whose values are integers, has
 gap one. The exchange interaction is `L_x L_x' + L_y L_y' = ½ (L₊ L₋' + L₋ L₊')`.
 
-Source: Zohar, Cirac and Reznik, arXiv:1204.6574, lines 55–75 and 160–180, and arXiv:1208.4299,
-lines 85–125, where the spins of the links are integers and the matter is fermions with two
+Source: Zohar, Cirac and Reznik, arXiv:1204.6574, lines 59–76 and 163–181, and arXiv:1208.4299,
+lines 86–126, where the spins of the links are integers and the matter is fermions with two
 components at each vertex.
 
 ## Main definitions
@@ -300,7 +300,7 @@ theorem anticommutator_Lp_Lm (e : E) :
 
 /-- **The exchange interaction**: `L_x L_x' + L_y L_y' = ½ (L₊ L₋' + L₋ L₊')`, for any spins.
 With `c = L₋/√2` and `d = L₋'/√2` this is `c† d + h.c.` Source: arXiv:1204.6574, lines 168
-and 176. -/
+and 175. -/
 theorem Lx_mul_Lx_add_Ly_mul_Ly (e f : E) :
     Lx (K := K) N e * Lx N f + Ly N e * Ly N f =
       (1 / 2 : ℂ) • (Lp N e * Lm N f + Lm N e * Lp N f) := by
@@ -321,7 +321,7 @@ theorem inc_eq_ends (v : V) (e : E) : PenaltyPlaquette.inc Λ v e = ends Λ e v 
 of a static charge, is a function of the state `k` of the matter for which the generators have
 integer values: `q_v = Q_{k,v} - Σ_{e ∋ v} N_e/2` with integers `Q_{k,v}`, so that
 `G_v = Σ_{e ∋ v} n_e - Q_{k,v}`. For integer spins the charges `q_v` are the integers. Source:
-arXiv:1204.6574, line 176; arXiv:1208.4299, line 121. -/
+arXiv:1204.6574, line 178; arXiv:1208.4299, line 123. -/
 noncomputable def gaussSpin (Q : K → V → ℤ) (v : V) : Module.End ℂ (Space N K) :=
   compress (configs N K) (diagEnd fun c ↦ ∑ e, ends Λ e v * (c.1 e : ℂ) - Q c.2 v)
 

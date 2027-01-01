@@ -339,7 +339,7 @@ private theorem mem_spectrum {T : E →L[ℂ] E} {t : ℝ} {x : E} (hx0 : x ≠ 
 
 /-- **Low-energy eigenvalues and multiplicities.** For `5 ‖V‖ ≤ Δ` and `|t| < Δ / 2`, the
 multiplicity of `t` as an eigenvalue of `H₀ + V` is that of `t` as an eigenvalue of the effective
-Hamiltonian of the direct rotation on `K`. Source: arXiv:1105.0675, lines 846–850. -/
+Hamiltonian of the direct rotation on `K`. Source: arXiv:1105.0675, lines 115–121. -/
 theorem finrank_eigenspace (hV : IsSelfAdjoint V) (hv : 5 * ‖V‖ ≤ Δ) {t : ℝ}
     (ht : |t| < Δ / 2) :
     Module.finrank ℂ (Module.End.eigenspace ((H₀ + V : E →L[ℂ] E) : E →ₗ[ℂ] E) (t : ℂ)) =

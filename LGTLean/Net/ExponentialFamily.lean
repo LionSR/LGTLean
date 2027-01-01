@@ -3,6 +3,7 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
+import Mathlib.Analysis.Calculus.ContDiff.Operations
 import Mathlib.Analysis.Calculus.Deriv.Prod
 import Mathlib.Analysis.Calculus.SmoothSeries
 import Mathlib.Analysis.Complex.Convex
@@ -18,7 +19,8 @@ Let `W ≥ 0` be a function on a set `X` such that `e^{-r W}` is summable for al
 near `y`, the function `|e^{-Σ_c y_c w_c}|` is bounded by a multiple of `e^{-r W}` for some `r > 0`
 (`ManyBody.ExpFamily.IsAdmissible`), then the sum `Σ_x u(x) e^{-Σ_c y_c w_c(x)} e_x`, with bounded
 vectors `e_x` of a Banach space, may be differentiated term by term in `y`
-(`ManyBody.ExpFamily.hasDerivAt_sum`).
+(`ManyBody.ExpFamily.hasFDerivAt_sum`, and along curves `ManyBody.ExpFamily.hasDerivAt_sum`). It is
+a smooth function of `y` (`ManyBody.ExpFamily.contDiffAt_sum`).
 
 There are two cases of use. For the unit vectors `e_x` of `ℓ²(X, ℂ)` this is the derivative of the
 vector `x ↦ u(x) e^{-Σ_c y_c w_c(x)}` in the norm of `ℓ²` (`ManyBody.ExpFamily.hasDerivAt_vec`). For
@@ -204,13 +206,22 @@ theorem summable_smul {u : X → ℂ} (hu : IsPolyBounded W u) {y : ι → ℂ}
     rw [norm_smul]
     exact mul_le_of_le_one_right (norm_nonneg _) (he x)
 
-/-- **Differentiation of an exponential sum** along a curve `y(t)` of parameters, with the
-derivative in the norm of the space of values. -/
-theorem hasDerivAt_sum (hw : ∀ c, IsPolyBounded W fun x ↦ (w c x : ℂ)) {u : X → ℂ}
-    (hu : IsPolyBounded W u) {y : ℝ → ι → ℂ} {a : ι → ℂ} {t : ℝ}
-    (hy : IsAdmissible W w (y t)) (hya : ∀ c, HasDerivAt (fun s ↦ y s c) (a c) t) :
-    HasDerivAt (fun s ↦ ∑' x, (u x * amp w (y s) x) • e x)
-      (-∑ c, a c • ∑' x, (u x * w c x * amp w (y t) x) • e x) t := by
+omit [CompleteSpace E] hW hs he in
+/-- The admissible parameters form an open set. -/
+theorem IsAdmissible.eventually {y : ι → ℂ} (hy : IsAdmissible W w y) :
+    ∀ᶠ y' in 𝓝 y, IsAdmissible W w y' := by
+  obtain ⟨δ, hδ, r, hr, C, h⟩ := hy
+  refine Filter.eventually_of_mem (Metric.ball_mem_nhds y (half_pos hδ)) fun y' hy' ↦
+    ⟨δ / 2, half_pos hδ, r, hr, C, fun z hz ↦ h z ?_⟩
+  exact Metric.ball_subset (by linarith [Metric.mem_ball.mp hy']) hz
+
+/-- **Differentiation of an exponential sum** in its complex parameters, with the derivative in the
+norm of the space of values. -/
+theorem hasFDerivAt_sum (hw : ∀ c, IsPolyBounded W fun x ↦ (w c x : ℂ)) {u : X → ℂ}
+    (hu : IsPolyBounded W u) {y : ι → ℂ} (hy : IsAdmissible W w y) :
+    HasFDerivAt (fun y ↦ ∑' x, (u x * amp w y x) • e x)
+      (-∑ c, (ContinuousLinearMap.proj c : (ι → ℂ) →L[ℂ] ℂ).smulRight
+        (∑' x, (u x * w c x * amp w y x) • e x)) y := by
   obtain ⟨δ, hδ, r, hr, C, h⟩ := id hy
   let l : X → (ι → ℂ) →L[ℂ] ℂ := fun x ↦ -∑ c, (w c x : ℂ) • ContinuousLinearMap.proj c
   have hl : ∀ x b, l x b = -∑ c, b c * w c x := fun x b ↦ by
@@ -237,7 +248,7 @@ theorem hasDerivAt_sum (hw : ∀ c, IsPolyBounded W fun x ↦ (w c x : ℂ)) {u 
     refine (h1.congr fun x ↦ ?_).mul_left _
     simp only [norm_mul]
     rw [← sum_mul, ← mul_sum]
-  have hf' : ∀ x, ∀ y' ∈ Metric.ball (y t) δ, ‖f' x y'‖ ≤
+  have hf' : ∀ x, ∀ y' ∈ Metric.ball y δ, ‖f' x y'‖ ≤
       Real.exp C * (‖u x‖ * (∑ c, ‖(w c x : ℂ)‖) * Real.exp (-(r * W x))) := by
     intro x y' hy'
     have h1 : ‖amp w y' x‖ ≤ Real.exp C * Real.exp (-(r * W x)) := by
@@ -251,24 +262,55 @@ theorem hasDerivAt_sum (hw : ∀ c, IsPolyBounded W fun x ↦ (w c x : ℂ)) {u 
           gcongr
           exact hln x
       _ = _ := by ring
-  have hm := Metric.mem_ball_self (x := y t) hδ
+  have hm := Metric.mem_ball_self (x := y) hδ
   have key := hasFDerivAt_tsum_of_isPreconnected hu1 Metric.isOpen_ball
-    (convex_ball (y t) δ).isPreconnected (fun x y _ ↦ hf x y) hf' hm
+    (convex_ball y δ).isPreconnected (fun x y _ ↦ hf x y) hf' hm
     (summable_smul hW hs he hu hy) hm
-  refine ((key.restrictScalars ℝ).comp_hasDerivAt t (hasDerivAt_pi.mpr hya)).congr_deriv ?_
-  have hsf : Summable fun x ↦ f' x (y t) := .of_norm_bounded hu1 fun x ↦ hf' x (y t) hm
+  refine key.congr_fderiv (ContinuousLinearMap.ext fun a ↦ ?_)
+  have hsf : Summable fun x ↦ f' x y := .of_norm_bounded hu1 fun x ↦ hf' x y hm
   have h1 := hsf.hasSum.mapL (ContinuousLinearMap.apply ℂ E a)
   refine h1.unique ?_
   have h2 := (hasSum_sum fun c (_ : c ∈ univ) ↦
     (summable_smul hW hs he (hu.mul (hw c)) hy).hasSum.const_smul (a c)).neg
+  have h4 : (-∑ c, (ContinuousLinearMap.proj c : (ι → ℂ) →L[ℂ] ℂ).smulRight
+      (∑' x, (u x * w c x * amp w y x) • e x)) a =
+        -∑ c, a c • ∑' x, (u x * w c x * amp w y x) • e x := by
+    simp
+  rw [h4]
   refine h2.congr_fun fun x ↦ ?_
-  have h3 : f' x (y t) a = (u x * amp w (y t) x * l x a) • e x := rfl
+  have h3 : f' x y a = (u x * amp w y x * l x a) • e x := rfl
   rw [ContinuousLinearMap.apply_apply, h3, hl, ← sum_neg_distrib, mul_sum, sum_smul,
     ← sum_neg_distrib]
   refine sum_congr rfl fun c _ ↦ ?_
   rw [smul_smul, ← neg_smul]
   congr 1
   ring
+
+/-- **Differentiation of an exponential sum** along a curve `y(t)` of parameters, with the
+derivative in the norm of the space of values. -/
+theorem hasDerivAt_sum (hw : ∀ c, IsPolyBounded W fun x ↦ (w c x : ℂ)) {u : X → ℂ}
+    (hu : IsPolyBounded W u) {y : ℝ → ι → ℂ} {a : ι → ℂ} {t : ℝ}
+    (hy : IsAdmissible W w (y t)) (hya : ∀ c, HasDerivAt (fun s ↦ y s c) (a c) t) :
+    HasDerivAt (fun s ↦ ∑' x, (u x * amp w (y s) x) • e x)
+      (-∑ c, a c • ∑' x, (u x * w c x * amp w (y t) x) • e x) t :=
+  (((hasFDerivAt_sum hW hs he hw hu hy).restrictScalars ℝ).comp_hasDerivAt t
+    (hasDerivAt_pi.mpr hya)).congr_deriv (by simp)
+
+/-- **An exponential sum is a smooth function of its complex parameters.** -/
+theorem contDiffAt_sum (hw : ∀ c, IsPolyBounded W fun x ↦ (w c x : ℂ)) (n : ℕ) : ∀ {u : X → ℂ},
+    IsPolyBounded W u → ∀ {y : ι → ℂ}, IsAdmissible W w y →
+      ContDiffAt ℂ n (fun y ↦ ∑' x, (u x * amp w y x) • e x) y := by
+  induction n with
+  | zero =>
+    intro u hu y hy
+    exact contDiffAt_zero.mpr ⟨_, hy.eventually, fun y' hy' ↦
+      (hasFDerivAt_sum hW hs he hw hu hy').continuousAt.continuousWithinAt⟩
+  | succ n ih =>
+    intro u hu y hy
+    refine contDiffAt_succ_iff_hasFDerivAt.mpr ⟨_, ⟨_, hy.eventually, fun y' hy' ↦
+      hasFDerivAt_sum hW hs he hw hu hy'⟩, ?_⟩
+    exact ContDiffAt.neg
+      (ContDiffAt.sum fun c _ ↦ contDiffAt_const.smulRight (ih (hu.mul (hw c)) hy))
 
 end Banach
 
@@ -323,6 +365,13 @@ theorem hasDerivAt_vec (hw : ∀ c, IsPolyBounded W fun x ↦ (w c x : ℂ)) {u 
     HasDerivAt (fun s ↦ vec w u (y s)) (-∑ c, a c • vec w (fun x ↦ u x * w c x) (y t)) t := by
   classical
   exact hasDerivAt_sum hW hs norm_single_le hw hu hy hya
+
+/-- **The vector is a smooth function of the complex parameters**, in the norm of `ℓ²`. -/
+theorem contDiffAt_vec (hw : ∀ c, IsPolyBounded W fun x ↦ (w c x : ℂ)) {u : X → ℂ}
+    (hu : IsPolyBounded W u) {y : ι → ℂ} (hy : IsAdmissible W w y) (n : ℕ) :
+    ContDiffAt ℂ n (vec w u) y := by
+  classical
+  exact contDiffAt_sum hW hs norm_single_le hw n hu hy
 
 /-- **The derivative of a scalar sum** along a curve of parameters. -/
 theorem hasDerivAt_tsum (hw : ∀ c, IsPolyBounded W fun x ↦ (w c x : ℂ)) {u : X → ℂ}

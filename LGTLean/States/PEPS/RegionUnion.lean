@@ -544,14 +544,14 @@ theorem IsInjectiveRegion.biUnion [∀ e, Nonempty (D e)] {ι : Type*} (s : Fins
 
 /-- A link tensor is **left injective** if it is injective as a map from the virtual leg at the
 source to the virtual leg at the target and the physical leg: no nonzero vector `v` has
-`B(t) v = 0` for all `t`. Source: arXiv:2410.18947, `def:lri` (ii), lines 208–211, with the leg
+`B(t) v = 0` for all `t`. Source: arXiv:2410.18947, `def:lri` (ii), lines 210–214, with the leg
 `V_t` of an MPS tensor the leg at the source `e^o` of the link (lines 799–804). -/
 def IsLeftInjective {κ n : Type*} [Fintype n] (B : κ → Matrix n n ℂ) : Prop :=
   ∀ v : n → ℂ, (∀ t, Matrix.mulVec (B t) v = 0) → v = 0
 
 /-- A link tensor is **right injective** if it is injective as a map from the dual of the virtual
 leg at the target to the physical leg and the dual of the leg at the source: no nonzero vector
-`v` has `vᵀ B(t) = 0` for all `t`. Source: arXiv:2410.18947, `def:lri` (iii), lines 212–215. -/
+`v` has `vᵀ B(t) = 0` for all `t`. Source: arXiv:2410.18947, `def:lri` (iii), lines 215–219. -/
 def IsRightInjective {κ n : Type*} [Fintype n] (B : κ → Matrix n n ℂ) : Prop :=
   ∀ v : n → ℂ, (∀ t, Matrix.vecMul v (B t) = 0) → v = 0
 

@@ -51,7 +51,7 @@ variable {V E : Type*} [DecidableEq V] [DecidableEq E]
 /-- **The operator `Z_e`** of a link, the sign `(-1)^{l_e}` of its flux: the operator `P_e` of
 arXiv:2206.08909, lines 141–158. -/
 def linkZ (e : E) : Module.End ℂ ((E → ZMod 2) →₀ ℂ) :=
-  diagEnd fun l ↦ z2Sign (l e)
+  diagEnd fun l ↦ LGT.paritySign (l e)
 
 /-- **The operator `X_e`** of a link, the flip of its flux: the link operator `U_e` of
 arXiv:2206.08909, lines 141–158. -/
@@ -64,7 +64,7 @@ def linkY (e : E) : Module.End ℂ ((E → ZMod 2) →₀ ℂ) :=
 
 omit [DecidableEq E] in
 theorem linkZ_single (e : E) (l : E → ZMod 2) (a : ℂ) :
-    linkZ e (Finsupp.single l a) = Finsupp.single l (z2Sign (l e) * a) :=
+    linkZ e (Finsupp.single l a) = Finsupp.single l (LGT.paritySign (l e) * a) :=
   diagEnd_single _ _ _
 
 theorem linkX_single (e : E) (l : E → ZMod 2) (a : ℂ) :
@@ -73,7 +73,7 @@ theorem linkX_single (e : E) (l : E → ZMod 2) (a : ℂ) :
 
 theorem linkY_single (e : E) (l : E → ZMod 2) (a : ℂ) :
     linkY e (Finsupp.single l a) =
-      Finsupp.single (l + Pi.single e 1) (Complex.I * (z2Sign (l e) * a)) := by
+      Finsupp.single (l + Pi.single e 1) (Complex.I * (LGT.paritySign (l e) * a)) := by
   rw [linkY, LinearMap.smul_apply, mul_apply_eq_comp, linkZ_single, linkX_single,
     Finsupp.smul_single, smul_eq_mul]
 
@@ -92,9 +92,10 @@ theorem linkZ_mul_linkX_eq_neg_linkY {a b c d p q : E} (hab : a ≠ b) (hac : a 
     Pi.single_eq_of_ne hbc, Pi.single_eq_of_ne hbd, Pi.single_eq_of_ne hp.1,
     Pi.single_eq_of_ne hp.2.1, Pi.single_eq_of_ne hp.2.2.1, Pi.single_eq_of_ne hp.2.2.2,
     Pi.single_eq_of_ne hq.1, Pi.single_eq_of_ne hq.2.1, Pi.single_eq_of_ne hq.2.2.1,
-    Pi.single_eq_of_ne hq.2.2.2, add_zero, z2Sign_add, z2Sign_one]
+    Pi.single_eq_of_ne hq.2.2.2, add_zero, LGT.paritySign_add, LGT.paritySign_one]
   congr 1
-  linear_combination (z2Sign (l a) * z2Sign (l b) * z2Sign (l p) * z2Sign (l q) * z) *
+  linear_combination (LGT.paritySign (l a) * LGT.paritySign (l b) * LGT.paritySign (l p) *
+      LGT.paritySign (l q) * z) *
     Complex.I_mul_I
 
 /-! ### The Gauss operators and their projectors -/
@@ -104,7 +105,7 @@ variable [Fintype E] (Λ : Lattice V E)
 /-- **The Gauss operator** `G(v) = P_u P_r P_d† P_l† = (-1)^{div l (v)}` of a vertex, the product
 of the operators `Z_e` of the links at `v`. Source: arXiv:2206.08909, lines 148–152. -/
 def gaussSign (v : V) : Module.End ℂ ((E → ZMod 2) →₀ ℂ) :=
-  diagEnd fun l ↦ z2Sign (Λ.divergence l v)
+  diagEnd fun l ↦ LGT.paritySign (Λ.divergence l v)
 
 /-- **The projector `Π_ρ(v) = (1 + ρ G(v)) / 2`** on the configurations with `G(v) = ρ`, for
 `ρ = ± 1`. Source: arXiv:2206.08909, lines 207 and 219–222. -/
@@ -113,13 +114,13 @@ def gaussProj (ρ : ℂ) (v : V) : Module.End ℂ ((E → ZMod 2) →₀ ℂ) :=
 
 omit [DecidableEq E] in
 theorem gaussSign_single (v : V) (l : E → ZMod 2) (a : ℂ) :
-    gaussSign Λ v (Finsupp.single l a) = Finsupp.single l (z2Sign (Λ.divergence l v) * a) :=
+    gaussSign Λ v (Finsupp.single l a) = Finsupp.single l (LGT.paritySign (Λ.divergence l v) * a) :=
   diagEnd_single _ _ _
 
 omit [DecidableEq E] in
 theorem gaussProj_single (ρ : ℂ) (v : V) (l : E → ZMod 2) (a : ℂ) :
     gaussProj Λ ρ v (Finsupp.single l a) =
-      Finsupp.single l ((1 + ρ * z2Sign (Λ.divergence l v)) / 2 * a) := by
+      Finsupp.single l ((1 + ρ * LGT.paritySign (Λ.divergence l v)) / 2 * a) := by
   rw [gaussProj, LinearMap.smul_apply, LinearMap.add_apply, LinearMap.smul_apply,
     one_apply_eq_self, gaussSign_single, Finsupp.smul_single, ← Finsupp.single_add,
     Finsupp.smul_single]
@@ -131,15 +132,16 @@ theorem gaussProj_single (ρ : ℂ) (v : V) (l : E → ZMod 2) (a : ℂ) :
 
 variable {Λ} (O : LinkOrder Λ) (s : V → ℤ)
 
-theorem ite_eq_one_eq (x : ZMod 2) : (if x = 1 then 1 else 0 : ℂ) = (1 - z2Sign x) / 2 := by
+theorem ite_eq_one_eq (x : ZMod 2) : (if x = 1 then 1 else 0 : ℂ) = (1 - LGT.paritySign x) / 2 := by
   have hx : x = 0 ∨ x = 1 := by revert x; decide
   rcases hx with rfl | rfl <;> norm_num
 
 omit [DecidableEq E] in
 /-- The sign of the Gauss charge is the sign of the divergence times that of the background. -/
-theorem z2Sign_z2Charge (l : E → ZMod 2) (v : V) :
-    z2Sign (z2Charge Λ s l v) = z2Sign (s v) * z2Sign (Λ.divergence l v) := by
-  rw [z2Charge, z2Sign_add, mul_comm]
+theorem paritySign_z2Charge (l : E → ZMod 2) (v : V) :
+    LGT.paritySign (z2Charge Λ s l v) =
+      LGT.paritySign (s v) * LGT.paritySign (Λ.divergence l v) := by
+  rw [z2Charge, LGT.paritySign_add, mul_comm]
 
 omit [DecidableEq E] in
 /-- **The mass term of staggered fermions on the links alone** is `(m/2) Σ_v (1 - G(v))`, up to
@@ -147,9 +149,9 @@ the constant `(m/2) Σ_v ((-1)^{s(v)} - 1)`, minus the mass of the odd sites. So
 arXiv:2206.08909, lines 208–210 and 223–226, which drop the constant. -/
 theorem z2Mass_eq [Fintype V] (m : ℂ) :
     (diagEnd fun l : E → ZMod 2 ↦
-        ∑ v, z2Sign (s v) * m * if z2Charge Λ s l v = 1 then 1 else 0) =
+        ∑ v, LGT.paritySign (s v) * m * if z2Charge Λ s l v = 1 then 1 else 0) =
       (m / 2) • ∑ v, (1 - gaussSign Λ v) +
-        (m / 2 * ∑ v, (z2Sign (s v) - 1)) • (1 : Module.End ℂ ((E → ZMod 2) →₀ ℂ)) := by
+        (m / 2 * ∑ v, (LGT.paritySign (s v) - 1)) • (1 : Module.End ℂ ((E → ZMod 2) →₀ ℂ)) := by
   refine Finsupp.lhom_ext fun l a ↦ ?_
   simp only [LinearMap.add_apply, LinearMap.smul_apply, LinearMap.sum_apply, LinearMap.sub_apply,
     one_apply_eq_self, gaussSign_single, diagEnd_single, ← Finsupp.single_sub,
@@ -157,9 +159,9 @@ theorem z2Mass_eq [Fintype V] (m : ℂ) :
   congr 1
   rw [Finset.mul_sum, Finset.mul_sum, Finset.sum_mul, Finset.sum_mul, ← Finset.sum_add_distrib]
   refine Finset.sum_congr rfl fun v _ ↦ ?_
-  rw [ite_eq_one_eq, z2Sign_z2Charge]
-  linear_combination (-(1 / 2 : ℂ) * m * a * z2Sign (Λ.divergence l v)) *
-    z2Sign_mul_self (s v : ZMod 2)
+  rw [ite_eq_one_eq, paritySign_z2Charge]
+  linear_combination (-(1 / 2 : ℂ) * m * a * LGT.paritySign (Λ.divergence l v)) *
+    LGT.paritySign_mul_self (s v : ZMod 2)
 
 /-- **The hopping term of a link on the links alone**: `ψ†_x U_e ψ_y` for the link `e` from `x` to
 `y`, and its adjoint `ψ†_y U_e† ψ_x`. -/
@@ -176,7 +178,7 @@ theorem linkSign_xiLinks_add_single (e : E) (l : E → ZMod 2) :
 omit [DecidableEq E] in
 theorem hopAmp_sub_hopAmp (Λ : Lattice V E) (l : E → ZMod 2) (x y : V) :
     hopAmp ℂ x y (z2Occ Λ s l) - hopAmp ℂ y x (z2Occ Λ s l) =
-      (z2Sign (z2Charge Λ s l x) - z2Sign (z2Charge Λ s l y)) / 2 := by
+      (LGT.paritySign (z2Charge Λ s l x) - LGT.paritySign (z2Charge Λ s l y)) / 2 := by
   rw [hopAmp, hopAmp, z2Occ, z2Occ]
   generalize z2Charge Λ s l x = a
   generalize z2Charge Λ s l y = b
@@ -189,7 +191,8 @@ theorem hopAmp_sub_hopAmp (Λ : Lattice V E) (l : E → ZMod 2) (x y : V) :
 theorem z2Hop_single (e : E) (l : E → ZMod 2) (a : ℂ) :
     z2Hop O s e (Finsupp.single l a) = Finsupp.single (l + Pi.single e 1)
       (-(Complex.I / 2) * linkSign (O.xiLinks e) l *
-        (z2Sign (z2Charge Λ s l (Λ.src e)) - z2Sign (z2Charge Λ s l (Λ.dst e))) * a) := by
+        (LGT.paritySign (z2Charge Λ s l (Λ.src e)) - LGT.paritySign (z2Charge Λ s l (Λ.dst e))) *
+          a) := by
   have hf : (l + fun f ↦ (Lattice.Path.forward e (.nil (Λ.dst e)) :
       Λ.Path (Λ.src e) (Λ.dst e)).flow f • (1 : ZMod 2)) = l + Pi.single e 1 := by
     rw [flow_forward_smul]
@@ -216,26 +219,27 @@ theorem z2Hop_single (e : E) (l : E → ZMod 2) (a : ℂ) :
 `ψ†_x U_e ψ_y + h.c. = -i (-1)^{s(x)} (ξ_e Π_{-1}(x) U_e Π_1(y) - Π_1(y) U_e Π_{-1}(x) ξ_e)`; the
 second term is `h.c.` The sign `(-1)^{s(x)}` comes from the background of the odd sites. Source:
 arXiv:2206.08909, lines 207–212. -/
-theorem z2Hop_eq_projectors (e : E) (he : z2Sign (s (Λ.dst e)) = -z2Sign (s (Λ.src e))) :
-    z2Hop O s e = (-Complex.I * z2Sign (s (Λ.src e))) •
+theorem z2Hop_eq_projectors (e : E) (he : LGT.paritySign (s (Λ.dst e))
+    = -LGT.paritySign (s (Λ.src e))) :
+    z2Hop O s e = (-Complex.I * LGT.paritySign (s (Λ.src e))) •
       (diagEnd (linkSign (O.xiLinks e)) * gaussProj Λ (-1) (Λ.src e) * linkX e *
           gaussProj Λ 1 (Λ.dst e) -
         gaussProj Λ 1 (Λ.dst e) * linkX e * gaussProj Λ (-1) (Λ.src e) *
           diagEnd (linkSign (O.xiLinks e))) := by
   have hne := O.src_ne_dst e
   have hdiv : ∀ (l : E → ZMod 2) (v : V), v = Λ.src e ∨ v = Λ.dst e →
-      z2Sign (Λ.divergence (l + Pi.single e 1) v) = -z2Sign (Λ.divergence l v) := by
+      LGT.paritySign (Λ.divergence (l + Pi.single e 1) v) = -LGT.paritySign (Λ.divergence l v) := by
     intro l v hv
     have h := z2Charge_add_single Λ 0 l e v
     simp only [z2Charge, Pi.zero_apply, Int.cast_zero, add_zero] at h
-    rw [h, z2Sign_add, z2Sign_add]
+    rw [h, LGT.paritySign_add, LGT.paritySign_add]
     rcases hv with rfl | rfl
     · simp [hne.symm]
     · simp [hne]
   refine Finsupp.lhom_ext fun l a ↦ ?_
   simp only [z2Hop_single, LinearMap.smul_apply, LinearMap.sub_apply, mul_apply_eq_comp,
     gaussProj_single, linkX_single, diagEnd_single, ← Finsupp.single_sub, Finsupp.smul_single,
-    linkSign_xiLinks_add_single, hdiv l _ (Or.inl rfl), hdiv l _ (Or.inr rfl), z2Sign_z2Charge,
+    linkSign_xiLinks_add_single, hdiv l _ (Or.inl rfl), hdiv l _ (Or.inr rfl), paritySign_z2Charge,
     he, smul_eq_mul]
   congr 1
   ring

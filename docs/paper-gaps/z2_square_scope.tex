@@ -8,18 +8,18 @@
 
 \title{The $\mathbb{Z}_2$ Gauge Theory in Two Space Dimensions: Scope}
 \author{}
-\date{2026-12-11}
+\date{2026-12-24}
 
 \begin{document}
 \maketitle
-\gapnote{scope-restriction}{open}
+\gapnote{scope-restriction}{resolved}
 
 \section{Source}
 
 Zohar, Cirac and Reznik, arXiv:1503.02312v2, file \texttt{progrep.tex},
 lines 1075--1157: in the strong-coupling limit the vacuum carries no electric
-field (lines 1093--1097), exciting a link with $U$ raises the energy by the
-Casimir $C_2(r)$ (lines 1103--1124), and the gauge-invariant states between
+field (lines 1095--1104), exciting a link with $U$ raises the energy by the
+Casimir $C_2(r)$ (lines 1106--1124), and the gauge-invariant states between
 two charges are flux lines, of minimal energy along the direct line (lines
 1131--1157). The statements are made for a general gauge group ($cQED$,
 $SU(2)$) on the infinite lattice.
@@ -40,12 +40,44 @@ F.~J.~Wegner, J.~Math.~Phys.~12 (1971) 2259, and J.~B.~Kogut, Rev.~Mod.~Phys.~51
 
 \section{Deviation}
 
+The statements hold on the infinite lattice of the source, except that the
+string with dynamical fermions of its footnote (lines 1141--1145) is formalized
+on finite lattices only: its Jordan--Wigner string is a product over the
+vertices before a given one, defined in the library for finitely many vertices.
+Items 2--7 record results for $\mathbb{Z}_2$ that go beyond the sources, with
+their settings.
+
 \begin{enumerate}
-\item The strong-coupling statements are formalized for the group
-  $\mathbb{Z}_2$ only, on finite lattices: the gauge-invariant spectrum of
-  $\kappa\sum_e(1-X_e)$ is $\{2\kappa|c|\}$ over the closed fluxes $c$, the
-  vacuum is the unique ground state, and a Wilson loop that follows no link
-  twice creates a gauge-invariant state of energy $2\kappa$ times its length.
+\item The strong-coupling statements are formalized for every gauge group
+  with links in the representation basis $\bigoplus_J V_J\otimes V_J^*$, on
+  every lattice, finite or infinite, and with every matter. Let $f(J)$ be the electric
+  energy of the representation $J$, with $f(J_0)=0$ for the trivial
+  representation and $f(J)>0$ for the others, as for $\frac{g^2}2C_2(J)$. The
+  states with $H_E\Psi=0$ are exactly $a\otimes|0\rangle^{\otimes E}$ with
+  $a$ a state of the matter; $H_E\,U_{mm'}|0\rangle=f(r)\,U_{mm'}|0\rangle$ on
+  a link; and every entry of the Wilson line of a path $p$ that follows no
+  link twice has the energy $f(r)|p|$, as has the Wilson loop. The hypothesis
+  that $U$ sends the trivial block only into the block $r$ is Schur's lemma:
+  the component from $J_0$ to $K$ is an intertwiner from $K$ to $r$. These
+  are eigenvalue equations; that the states do not vanish depends on the
+  link variable and is proved for $SU(2)$. That the direct line has minimal
+  energy is false for a general representation; see
+  \texttt{zcr16\_flux\_tube\_minimality.tex}. When a central element acts
+  nontrivially on the charge at $x$ and on no charge other than those at $x$ and
+  $y$, every eigenvalue of $H_E$ is at least $c\,\mathrm{dist}(x,y)$, with $c$
+  the least energy of a representation on which that element acts nontrivially.
+
+  On an infinite lattice the states are the finite combinations of products of
+  a matter state with a product state of the links equal to $|0\rangle$ on all
+  but finitely many links; these are the states that link operators generate
+  from the vacuum. On them $H_E=\sum_ef(J_e)$ is a finite sum. The gauge
+  transformations act on all factors at once, and the Gauss law is invariance
+  under those of every single vertex. The statements above hold there as on a
+  finite lattice; in the bound, a cut may be replaced by a finite one, because
+  finitely many links carry flux.
+\item For $\mathbb{Z}_2$ the whole gauge-invariant spectrum of
+  $\kappa\sum_e(1-X_e)$ is determined: it is $\{2\kappa|c|\}$ over the closed
+  fluxes $c$. This is not in the source.
 \item The gap $8\kappa$ is proved on the $L\times L$ square torus for
   $L\ge4$. For $L\le3$ a flux line winding around the torus has fewer than
   four links, and the gap is smaller.
@@ -110,6 +142,25 @@ F.~J.~Wegner, J.~Math.~Phys.~12 (1971) 2259, and J.~B.~Kogut, Rev.~Mod.~Phys.~51
 
 \section{Formal status}
 
+\texttt{LGT.RepBasis.electric\_eq\_zero\_iff},
+\texttt{LGT.RepBasis.electric\_U\_linkVacuum},
+\texttt{LGT.RepBasis.electric\_wilsonLine\_vacuum},
+\texttt{LGT.RepBasis.electric\_wilsonLoop\_vacuum},
+\texttt{LGT.RepBasis.gauge\_wilsonLoop\_vacuum} and
+\texttt{LGT.RepBasis.Coupling.$\varphi$\_eq\_zero\_of\_forall\_eq\_zero} (in
+\texttt{LGTLean/Models/RepBasisLattice/StrongCoupling.lean});
+\texttt{LGT.RepBasis.exists\_eigenvalue\_eq\_and\_le} (in
+\texttt{FluxTubeMinimal.lean} there). On every lattice, finite or infinite (in
+\texttt{InfiniteLattice.lean} there):
+\texttt{LGT.RepBasis.electricFiniteFlux\_eq\_zero\_iff},
+\texttt{LGT.RepBasis.electricFiniteFlux\_wilsonLine\_vacuum},
+\texttt{LGT.RepBasis.electricFiniteFlux\_wilsonLoop\_vacuum},
+\texttt{LGT.RepBasis.tensorGauge\_wilsonLoop\_vacuum} and
+\texttt{LGT.RepBasis.exists\_eigenvalue\_eq\_and\_le\_of\_finiteFlux}; for $SU(2)$, with
+states that do not vanish,
+\texttt{hasEigenvector\_electricFiniteFlux\_wilsonLine\_vacuum} and
+\texttt{hasEigenvector\_electricFiniteFlux\_wilsonLoop\_vacuum} (in
+\texttt{LGTLean/Models/SU2Lattice/InfiniteLattice.lean}). For $\mathbb Z_2$:
 \texttt{LGT.Z2.exists\_physical\_eigenvector\_iff},
 \texttt{LGT.Z2.electricHamiltonian\_eq\_zero\_iff},
 \texttt{LGT.Z2.electricHamiltonian\_wilsonLoop\_vacuum} and
@@ -142,14 +193,12 @@ and \texttt{LGT.Z2.finrank\_toricCodeGroundSpace} (in
 \texttt{LGT.Z2.span\_checkerboardState\_toricCodeTorusState} and
 \texttt{LGT.Z2.gaugeSum\_one\_eq\_checkerboardState\_toricCodeFluxState\_one}
 (in \texttt{ToricCodeTorusDimension.lean}).
-Elimination: the strong-coupling statements for a
-general group are the subject of \texttt{LGTLean/Gauge/FluxTube.lean} and
-\texttt{LGTLean/Gauge/StringEnergy.lean}; the homology of the torus with $\mathbb{Z}_2$
+The homology of the torus with $\mathbb{Z}_2$
 coefficients is made concrete for the square torus in
 \texttt{TorusGroundSpace.lean} and for the checkerboard torus in
 \texttt{ToricCodeTorusDimension.lean}; the quantum double of a general finite group
 on the square torus is treated in
 \texttt{LGTLean/Models/PureGauge/QuantumDoubleTorus.lean} (see
-\texttt{qd\_torus\_scope.tex}); surfaces of higher genus are not treated.
+\texttt{qd\_torus\_scope.tex}).
 
 \end{document}

@@ -6,6 +6,7 @@ Authors: LGTLean contributors
 import LGTLean.Net.PeriodicAverage
 import LGTLean.Net.TrotterLocal
 import Mathlib.Analysis.Real.Pi.Bounds
+import LGTLean.Net.SchriefferWolff.DirectRotation
 
 /-!
 # The second-order effective Hamiltonian of a sum of local terms, with an extensive error
@@ -44,10 +45,10 @@ Gauss-law penalty (`LGTLean.Reduction.GaussPenaltyUniform`); the maps `𝒟`, `�
 Source: the application is the effective Hamiltonian of arXiv:1503.02312, `eq:HG`, lines
 1749–1760, which gives no error bound. The method is that of the local Schrieffer–Wolff
 transformation of Bravyi, DiVincenzo and Loss, Ann. Phys. 326 (2011) 2793, arXiv:1105.0675, lines
-1799–2145 (there attributed to Datta, Fernández and Fröhlich): a generator that is a sum of local
-terms, `DFFR-method` (line 1889), each solving the commutator equation for one term of `V`, and
-nested commutators bounded locally, `lemma:v` (line 1972). The theorem proved here is not one of
-that paper, and differs from its Theorem `thm:local` (line 1937) as follows.
+1799–2145 (there attributed to Datta, Fernández, Fröhlich and Rey-Bellet): a generator that is a
+sum of local terms, `DFFR-method` (line 1889), each solving the commutator equation for one term of
+`V`, and nested commutators bounded locally, `lemma:v` (line 1975). The theorem proved here is not
+one of that paper, and differs from its Theorem `thm:local` (line 1938) as follows.
 
 * **The unperturbed Hamiltonian.** There `H₀` is a sum of terms on single spins, and locality means
   acting on few spins. The Gauss generators are commuting terms of several links that overlap, so
@@ -252,10 +253,6 @@ theorem rotation_mem_unitary (hN : IsSelfAdjoint N) (hV : IsSelfAdjoint V) :
   rw [one_smul] at h1 h2
   exact mul_mem h2 h1
 
-private theorem star_exp_of_skew {S : A} (hS : star S = -S) : star (exp S) = exp (-S) := by
-  let _ : NormedAlgebra ℚ A := NormedAlgebra.restrictScalars ℚ ℂ A
-  rw [star_exp, hS]
-
 /-- **The remainder of the two rotations** as nested commutators: with `S`, `S₂` the generators,
 `D = 𝒟(V)`, `B = ½ [S, V + D]` and `T₂ = 𝒟(B)`,
 `‖U (λ N + V) U* - (λ N + D + T₂)‖ ≤ ⅙ ‖[S, [S, D - V]]‖ + ½ ‖[S, [S, V]]‖ + ½ ‖[S₂, T₂ - B]‖
@@ -277,7 +274,8 @@ theorem norm_rotation_sub_le_nested (hN : IsSelfAdjoint N) (hV : IsSelfAdjoint V
   have hU₂ := exp_mem_unitary_of_skew hS₂ 1
   rw [one_smul] at hU₂
   have hB : pairTerm N V V lam = (1 / 2 : ℝ) • ⁅generator N V lam, V + average N V⁆ := rfl
-  rw [rotation, star_mul, star_exp_of_skew hS, star_exp_of_skew hS₂]
+  rw [rotation, star_mul, ManyBody.DirectRotation.star_exp hS,
+    ManyBody.DirectRotation.star_exp hS₂]
   set S := generator N V lam
   set S₂ := secondGenerator N V lam
   set D := average N V
@@ -312,7 +310,8 @@ theorem norm_rotation_sub_le_nested (hN : IsSelfAdjoint N) (hV : IsSelfAdjoint V
           rw [h1, hR3, hR4, hR5]
           noncomm_ring
   have h3 : ‖exp S₂ * (R1 + R2) * exp (-S₂)‖ ≤ ‖R1‖ + ‖R2‖ := by
-    rw [← star_exp_of_skew hS₂, CStarRing.norm_mul_mem_unitary _ (Unitary.star_mem hU₂),
+    rw [← ManyBody.DirectRotation.star_exp hS₂,
+      CStarRing.norm_mul_mem_unitary _ (Unitary.star_mem hU₂),
       CStarRing.norm_mem_unitary_mul _ hU₂]
     exact norm_add_le _ _
   rw [h2]

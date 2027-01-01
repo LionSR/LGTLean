@@ -34,7 +34,7 @@ the lattice whose links are the plaquettes. In three dimensions this is again a 
 self-duality is in `LGTLean/Examples/CubicSelfDuality.lean`.
 
 The `ℤ_N` Hamiltonian is that of Zohar, Cirac and Reznik, arXiv:1503.02312v2, Section on `ℤ_N`
-(lines 815–880), which states the self-duality in `3 + 1` dimensions (lines 1046–1050) without
+(lines 815–884), which states the self-duality in `3 + 1` dimensions (lines 1046–1050) without
 proof. Sectors and twists follow G. 't Hooft, *A property of electric and magnetic flux in
 non-Abelian gauge theories*, Nucl. Phys. B 153 (1979) 141.
 
@@ -81,7 +81,7 @@ variable [Fintype E] [Fintype P]
 /-- **The pure `ℤ_N` gauge Hamiltonian in the flux basis** with electric couplings `a`, magnetic
 couplings `b` and a magnetic background `t`:
 `-Σ_e a_e (P_e + P_e†) - Σ_p b_p (ω^{t_p} W_p + ω^{-t_p} W_p†)`. Source: arXiv:1503.02312v2, the
-Hamiltonian of `ℤ_N` (line 868), with `a = λ/2`, `b = 1/2`, `t = 0`. -/
+Hamiltonian of `ℤ_N` (line 865), with `a = λ/2`, `b = 1/2`, `t = 0`. -/
 def hamiltonian (B : Matrix E P (ZMod N)) (a : E → ℂ) (b : P → ℂ) (t : P → ZMod N) :
     Module.End ℂ ((E → ZMod N) →₀ ℂ) :=
   -(diagEnd fun l ↦ ∑ e, a e * (ω (l e) + ω (-l e))) -

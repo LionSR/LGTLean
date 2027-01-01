@@ -6,6 +6,7 @@ Authors: LGTLean contributors
 import LGTLean.Net.Leakage.DiagonalEnd
 import LGTLean.Net.TrotterLocal
 import Mathlib.NumberTheory.ZetaValues
+import Mathlib.Algebra.Lie.OfAssociative
 
 /-!
 # Commutators with functions of the configurations
@@ -36,6 +37,8 @@ This file mentions no gauge theory and belongs in QICLean.
 open LGT
 
 noncomputable section
+
+attribute [local instance 100] LieRing.ofAssociativeRing
 
 namespace ManyBody
 
@@ -334,7 +337,7 @@ theorem IsEnergyStep.norm_lie_lie_diagonalEnd_le {E' h' : κ → ℝ} {σ' : ℝ
     exact hsb _
   rw [← mul_apply_eq_comp (diagonalEnd b _) (diagonalEnd b _), diagonalEnd_mul_diagonalEnd] at h3
   simp only [← Complex.ofReal_mul] at h3
-  rw [h0, ProductFormula.ring_lie_add, lie_diagonalEnd_mul, lie_diagonalEnd_mul,
+  rw [h0, lie_add, lie_diagonalEnd_mul, lie_diagonalEnd_mul,
     LinearMap.add_apply, map_add]
   have h6 := mul_le_mul_of_nonneg_left (add_le_add h5 (mul_le_mul_of_nonneg_left (hsb φ) hσ')) hc
   exact (norm_add_le _ _).trans ((add_le_add h3 (h4.trans h6)).trans_eq (by ring))

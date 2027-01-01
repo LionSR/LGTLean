@@ -50,7 +50,7 @@ Neither source writes the checkerboard lattice or the dictionary between seam fl
 windings; Kitaev's toric code, A. Yu. Kitaev, Ann. Phys. 303 (2003) 2, is not among the sources
 of this library. Here the identification is proved, not cited.
 
-**Scope restriction (`ℤ₂`, square torus):** the identification is proved for the group `ℤ₂` on
+The identification is proved for the group `ℤ₂` on
 the square lattice of the checkerboard torus. See `docs/paper-gaps/z2_square_scope.tex`.
 
 ## Main definitions

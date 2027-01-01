@@ -40,8 +40,8 @@ sectors on the torus are those of the toric code, A. Yu. Kitaev, Ann. Phys. 303 
 plaquette operator is that of arXiv:1409.3085v2, `mag` (lines 387–390) and `discmag` (lines
 593–601). Here the duality is proved, not cited.
 
-**Scope restriction (`ℤ₂`, square torus):** the sector-by-sector duality is proved for the group
-`ℤ₂` on the `L × L` square torus. See `docs/paper-gaps/z2_square_scope.tex`.
+The sector-by-sector duality is proved for the group `ℤ₂` on the `L × L` square torus. See
+`docs/paper-gaps/z2_square_scope.tex`.
 
 ## Main definitions
 
@@ -226,9 +226,8 @@ theorem wilsonLoop_comp_torusDualityMap (s : ℤˣ × ℤˣ) (p : ZMod L × ZMod
       exact wilsonLoop_tensorBasis' _ (squareTorusPlaquettes L p).2 q.2) (torusDualityMap s x) q
   have h2 := (dualBasis _).repr_apply_eq_mul_of_apply_eq_smul (dualZ p)
     (fun μ ↦ ((μ p : ℤ) : ℂ)) (dualZ_dualBasis p) x (Φ q.2)
-  rw [LinearMap.comp_apply, LinearMap.comp_apply]
-  erw [h1]
-  rw [configBasis_repr_torusDualityMap, configBasis_repr_torusDualityMap, h2]
+  refine h1.trans ?_
+  rw [LinearMap.comp_apply, configBasis_repr_torusDualityMap, configBasis_repr_torusDualityMap, h2]
   simp only [fluxMap]
   ring
 
@@ -469,42 +468,50 @@ theorem exists_torusDualitySum_eq {ψ : StateSpace (ZMod L × ZMod L) ((ZMod L �
           simp_rw [key, ite_mul, zero_mul, Finset.sum_ite_eq, Finset.mem_univ, ite_true]
           ring
 
-/-- The twisted Ising Hamiltonians preserve the dual constraint `Π_p σ^z_p = 1`: a link bounds
-two plaquettes, whose dual spins it flips together. -/
-theorem twistedDualHamiltonian_mem_dualConstraint (s : ℤˣ × ℤˣ) (κ β : ℂ)
+/-- The dual fields preserve the dual constraint. -/
+theorem dualZ_mem_dualConstraint (p : ZMod L × ZMod L) {x : DualSpace (ZMod L × ZMod L)}
+    (hx : x ∈ dualConstraint L) : dualZ p x ∈ dualConstraint L := by
+  rw [mem_dualConstraint_iff] at hx ⊢
+  intro μ hμ
+  rw [(dualBasis _).repr_apply_eq_mul_of_apply_eq_smul (dualZ p) (fun μ ↦ ((μ p : ℤ) : ℂ))
+    (dualZ_dualBasis p) x μ] at hμ
+  exact hx μ (right_ne_zero_of_mul hμ)
+
+/-- The dual bonds preserve the dual constraint: a link bounds two plaquettes, whose dual spins it
+flips together. -/
+theorem dualBond_mem_dualConstraint (e : (ZMod L × ZMod L) × Bool)
     {x : DualSpace (ZMod L × ZMod L)} (hx : x ∈ dualConstraint L) :
-    twistedDualHamiltonian s κ β x ∈ dualConstraint L := by
+    dualBond (squareTorus L) (squareTorusPlaquettes L) e x ∈ dualConstraint L := by
   have h1 : Φ 1 = 1 := funext fun v ↦ by simp [fluxMap_torus, plaquetteSign]
   have hbond : ∀ e, ∏ p, bondSign (squareTorus L) (squareTorusPlaquettes L) e p = 1 := fun e ↦ by
     have := fluxMap_mul_mulSingle (squareTorus L) (squareTorusPlaquettes L) 1 e
     rw [one_mul, h1, one_mul] at this
     rw [← this]
     simpa only [fluxMap_torus] using prod_plaquetteSign (L := L) _
-  have hZ : ∀ p, dualZ p x ∈ dualConstraint L := fun p ↦ by
-    rw [mem_dualConstraint_iff] at hx ⊢
-    intro μ hμ
-    rw [(dualBasis _).repr_apply_eq_mul_of_apply_eq_smul (dualZ p) (fun μ ↦ ((μ p : ℤ) : ℂ))
-      (dualZ_dualBasis p) x μ] at hμ
-    exact hx μ (right_ne_zero_of_mul hμ)
-  have hB : ∀ e, dualBond (squareTorus L) (squareTorusPlaquettes L) e x ∈ dualConstraint L := by
-    intro e
-    rw [mem_dualConstraint_iff] at hx ⊢
-    intro μ hμ
-    let τ : (ZMod L × ZMod L → ℤˣ) ≃ (ZMod L × ZMod L → ℤˣ) :=
-      Equiv.mulRight (bondSign (squareTorus L) (squareTorusPlaquettes L) e)
-    have h2 := (dualBasis _).repr_apply_eq_of_apply_eq_basis
-      (dualBond (squareTorus L) (squareTorusPlaquettes L) e) τ (dualBond_dualBasis _ _ e) x
-      (τ.symm μ)
-    rw [Equiv.apply_symm_apply] at h2
-    rw [h2] at hμ
-    have := hx _ hμ
-    change ∏ p, (μ * (bondSign (squareTorus L) (squareTorusPlaquettes L) e)⁻¹) p = 1 at this
-    rwa [bondSign_inv, Pi.mul_def, prod_mul_distrib, hbond, mul_one] at this
+  rw [mem_dualConstraint_iff] at hx ⊢
+  intro μ hμ
+  let τ : (ZMod L × ZMod L → ℤˣ) ≃ (ZMod L × ZMod L → ℤˣ) :=
+    Equiv.mulRight (bondSign (squareTorus L) (squareTorusPlaquettes L) e)
+  have h2 := (dualBasis _).repr_apply_eq_of_apply_eq_basis
+    (dualBond (squareTorus L) (squareTorusPlaquettes L) e) τ (dualBond_dualBasis _ _ e) x
+    (τ.symm μ)
+  rw [Equiv.apply_symm_apply] at h2
+  rw [h2] at hμ
+  have := hx _ hμ
+  change ∏ p, (μ * (bondSign (squareTorus L) (squareTorusPlaquettes L) e)⁻¹) p = 1 at this
+  rwa [bondSign_inv, Pi.mul_def, prod_mul_distrib, hbond, mul_one] at this
+
+/-- The twisted Ising Hamiltonians preserve the dual constraint `Π_p σ^z_p = 1`: a link bounds
+two plaquettes, whose dual spins it flips together. -/
+theorem twistedDualHamiltonian_mem_dualConstraint (s : ℤˣ × ℤˣ) (κ β : ℂ)
+    {x : DualSpace (ZMod L × ZMod L)} (hx : x ∈ dualConstraint L) :
+    twistedDualHamiltonian s κ β x ∈ dualConstraint L := by
   simp only [twistedDualHamiltonian, LinearMap.sub_apply, LinearMap.smul_apply,
     LinearMap.sum_apply, one_apply_eq_self]
   exact Submodule.sub_mem _ (Submodule.smul_mem _ _ (Submodule.sum_mem _ fun e _ ↦
-    Submodule.sub_mem _ hx (Submodule.smul_mem _ _ (hB e))))
-    (Submodule.smul_mem _ _ (Submodule.sum_mem _ fun p _ ↦ hZ p))
+    Submodule.sub_mem _ hx (Submodule.smul_mem _ _ (dualBond_mem_dualConstraint e hx))))
+    (Submodule.smul_mem _ _ (Submodule.sum_mem _ fun p _ ↦
+      dualZ_mem_dualConstraint p hx))
 
 /-- **Wegner duality on the torus, spectrum**: the gauge-invariant eigenvalues of
 `κ Σ_e (1 - X_e) - β Σ_p W_p` on the torus are exactly the eigenvalues of the four twisted Ising

@@ -353,7 +353,7 @@ private theorem ofInverse_eq (V : A) : ∃ r : ℝ, 0 < r ∧ ∀ ε : ℂ, ‖�
   simpa only [mul_assoc, h8, mul_one] using h9
 
 /-- **The coefficients of the generator for two blocks**: the general recursion gives those of
-arXiv:1105.0675, `Seq2`, line 966. -/
+arXiv:1105.0675, `Seq2`, line 970. -/
 theorem generatorCoeff_ofInverse (V : A) (n : ℕ) : (ofInverse hL).generatorCoeff V n =
     ManyBody.generatorCoeff L (ManyBody.diag p₀ V) (offDiag p₀ V) n := by
   obtain ⟨r, hr, h⟩ := ofInverse_eq hL hp hδ hp₀ V

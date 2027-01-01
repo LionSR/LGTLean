@@ -33,7 +33,7 @@ The reduction of `ψ†_x ψ_y` to `(ψ†τ)_x ψ_y` for neighbouring sites is
 `LGT.GaugeSystem.jwCreation_mul_jwAnnihilation_of_covBy`.
 
 Source: Kühn, Zohar, Cirac and Bañuls, arXiv:1505.04441, appendix `app:spin_formulation`
-(lines 243–285), the transformation `jordan_wigner_trafo` and the spin Hamiltonian.
+(lines 243–277), the transformation `jordan_wigner_trafo` and the spin Hamiltonian.
 
 ## Main definitions
 
@@ -56,20 +56,17 @@ def σp : Matrix (Fin 2) (Fin 2) ℂ := !![0, 1; 0, 0]
 /-- `σ^- = |↓⟩⟨↑|`. -/
 def σm : Matrix (Fin 2) (Fin 2) ℂ := !![0, 0; 1, 0]
 
-/-- `σ^z`, with `|↑⟩` occupied. -/
-def σz : Matrix (Fin 2) (Fin 2) ℂ := !![1, 0; 0, -1]
-
 /-- The on-site annihilation operator of the red fermion, `i σ^-_r`. -/
 def ψr : Matrix Idx Idx ℂ := Complex.I • (σm ⊗ₖ 1)
 
 /-- The on-site annihilation operator of the green fermion, `-σ^z_r σ^-_g`. -/
-def ψg : Matrix Idx Idx ℂ := -(σz ⊗ₖ σm)
+def ψg : Matrix Idx Idx ℂ := -(SpinCover.pauli 2 ⊗ₖ σm)
 
 /-- The two colours. -/
 def ψ : Fin 2 → Matrix Idx Idx ℂ := ![ψr, ψg]
 
 /-- The string element `(iσ^z_r)(iσ^z_g) = -σ^z_r σ^z_g`. -/
-def τ : Matrix Idx Idx ℂ := -(σz ⊗ₖ σz)
+def τ : Matrix Idx Idx ℂ := -(SpinCover.pauli 2 ⊗ₖ (SpinCover.pauli 2))
 
 /-- The charge `Q^α = ½ Σ_{ab} ψ†_a σ^α_{ab} ψ_b`. -/
 noncomputable def charge (α : Fin 3) : Matrix Idx Idx ℂ :=
@@ -79,7 +76,8 @@ noncomputable def charge (α : Fin 3) : Matrix Idx Idx ℂ :=
 macro "site_ext" : tactic =>
   `(tactic| (ext ⟨i, j⟩ ⟨k, l⟩ <;> fin_cases i <;> fin_cases j <;> fin_cases k <;>
     fin_cases l <;>
-    simp [ψr, ψg, ψ, τ, σp, σm, σz, SpinCover.pauli, charge, kroneckerMap_apply, Matrix.mul_apply,
+    simp [ψr, ψg, ψ, τ, σp, σm, SpinCover.pauli_two, SpinCover.pauli, charge, kroneckerMap_apply,
+        Matrix.mul_apply,
       Fintype.sum_prod_type, Fin.sum_univ_two, Fin.sum_univ_three, conjTranspose_apply,
       Matrix.smul_apply, Matrix.neg_apply, Matrix.one_apply] <;> (try ring_nf) <;>
     (try simp [Complex.I_sq, Complex.conj_I]) <;> (try norm_num)))
@@ -101,10 +99,10 @@ theorem τ_anticomm (a : Fin 2) : τ * ψ a = -(ψ a * τ) := by
   fin_cases a <;> site_ext
 
 /-- **The mass term**: `ψ†_r ψ_r = (σ^z_r + 1)/2` and `ψ†_g ψ_g = (σ^z_g + 1)/2`. -/
-theorem number_r : (ψ 0)ᴴ * ψ 0 = (1 / 2 : ℂ) • (σz ⊗ₖ 1 + 1) := by
+theorem number_r : (ψ 0)ᴴ * ψ 0 = (1 / 2 : ℂ) • (SpinCover.pauli 2 ⊗ₖ 1 + 1) := by
   site_ext
 
-theorem number_g : (ψ 1)ᴴ * ψ 1 = (1 / 2 : ℂ) • (1 ⊗ₖ σz + 1) := by
+theorem number_g : (ψ 1)ᴴ * ψ 1 = (1 / 2 : ℂ) • (1 ⊗ₖ (SpinCover.pauli 2) + 1) := by
   site_ext
 
 /-- **The charges in spin language**: `Q^x = ½(-iσ^+_r σ^-_g + iσ^-_r σ^+_g)`,
@@ -115,12 +113,14 @@ theorem charge_x : charge 0 = (1 / 2 : ℂ) • (-Complex.I • (σp ⊗ₖ σm)
 theorem charge_y : charge 1 = -(1 / 2 : ℂ) • (σp ⊗ₖ σm + σm ⊗ₖ σp) := by
   site_ext
 
-theorem charge_z : charge 2 = (1 / 4 : ℂ) • (σz ⊗ₖ 1 - 1 ⊗ₖ σz) := by
+theorem charge_z :
+    charge 2 = (1 / 4 : ℂ) • (SpinCover.pauli 2 ⊗ₖ 1 - 1 ⊗ₖ (SpinCover.pauli 2)) := by
   site_ext
 
 /-- **`(Q^α)² = ⅛(1 - σ^z_r σ^z_g)` for every `α`**. Source: arXiv:1505.04441, appendix
 `app:spin_formulation`. -/
-theorem charge_sq (α : Fin 3) : charge α * charge α = (1 / 8 : ℂ) • (1 - σz ⊗ₖ σz) := by
+theorem charge_sq (α : Fin 3) : charge α * charge α = (1 / 8 : ℂ) • (1
+    - SpinCover.pauli 2 ⊗ₖ (SpinCover.pauli 2)) := by
   fin_cases α
   · change charge 0 * charge 0 = _
     rw [charge_x]
@@ -133,7 +133,7 @@ theorem charge_sq (α : Fin 3) : charge α * charge α = (1 / 8 : ℂ) • (1 - 
     site_ext
 
 /-- The factor at the first site of a hop: `ψ†_r τ = -i σ^+_r σ^z_g`. -/
-theorem dag_r_mul_τ : (ψ 0)ᴴ * τ = -Complex.I • (σp ⊗ₖ σz) := by
+theorem dag_r_mul_τ : (ψ 0)ᴴ * τ = -Complex.I • (σp ⊗ₖ (SpinCover.pauli 2)) := by
   site_ext
 
 /-- The factor at the first site of a hop: `ψ†_g τ = -σ^+_g`. -/
@@ -141,7 +141,7 @@ theorem dag_g_mul_τ : (ψ 1)ᴴ * τ = (-1 : ℂ) • (1 ⊗ₖ σp) := by
   site_ext
 
 /-- The factor at the second site of a hop: `ψ_g = -σ^z_r σ^-_g`. -/
-theorem ψ_g : ψ 1 = (-1 : ℂ) • (σz ⊗ₖ σm) := by
+theorem ψ_g : ψ 1 = (-1 : ℂ) • (SpinCover.pauli 2 ⊗ₖ σm) := by
   site_ext
 
 /-- The factor at the second site of a hop: `ψ_r = i σ^-_r`. -/
@@ -150,12 +150,13 @@ theorem ψ_r : ψ 0 = Complex.I • (σm ⊗ₖ 1) := rfl
 /-- **The hopping terms in spin language**: `ψ†_{a,n} ψ_{b,n+1} = (ψ†_a τ)_n ⊗ (ψ_b)_{n+1}` is
 `σ^+_{r,n} σ^z_{g,n} σ^-_{r,n+1}` for `r → r`. Source: arXiv:1505.04441, the spin Hamiltonian
 of `app:spin_formulation`. -/
-theorem hop_rr : ((ψ 0)ᴴ * τ) ⊗ₖ ψ 0 = (σp ⊗ₖ σz) ⊗ₖ (σm ⊗ₖ 1) := by
+theorem hop_rr : ((ψ 0)ᴴ * τ) ⊗ₖ ψ 0 = (σp ⊗ₖ (SpinCover.pauli 2)) ⊗ₖ (σm ⊗ₖ 1) := by
   rw [dag_r_mul_τ, ψ_r, smul_kronecker, kronecker_smul, smul_smul]
   simp
 
 /-- `i σ^+_{r,n} σ^z_{g,n} σ^z_{r,n+1} σ^-_{g,n+1}` for `r → g`. -/
-theorem hop_rg : ((ψ 0)ᴴ * τ) ⊗ₖ ψ 1 = Complex.I • ((σp ⊗ₖ σz) ⊗ₖ (σz ⊗ₖ σm)) := by
+theorem hop_rg : ((ψ 0)ᴴ * τ) ⊗ₖ ψ 1 = Complex.I •
+    ((σp ⊗ₖ (SpinCover.pauli 2)) ⊗ₖ (SpinCover.pauli 2 ⊗ₖ σm)) := by
   rw [dag_r_mul_τ, ψ_g, smul_kronecker, kronecker_smul, smul_smul]
   simp
 
@@ -165,7 +166,7 @@ theorem hop_gr : ((ψ 1)ᴴ * τ) ⊗ₖ ψ 0 = -Complex.I • ((1 ⊗ₖ σp) �
   simp
 
 /-- `σ^+_{g,n} σ^z_{r,n+1} σ^-_{g,n+1}` for `g → g`. -/
-theorem hop_gg : ((ψ 1)ᴴ * τ) ⊗ₖ ψ 1 = (1 ⊗ₖ σp) ⊗ₖ (σz ⊗ₖ σm) := by
+theorem hop_gg : ((ψ 1)ᴴ * τ) ⊗ₖ ψ 1 = (1 ⊗ₖ σp) ⊗ₖ (SpinCover.pauli 2 ⊗ₖ σm) := by
   rw [dag_g_mul_τ, ψ_g, smul_kronecker, kronecker_smul, smul_smul]
   simp
 

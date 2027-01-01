@@ -19,7 +19,7 @@ with the inner product of the matter in which the product basis is orthonormal. 
 be second countable.
 
 Source: the Hilbert space of Kogut and Susskind; Zohar, Cirac and Reznik, arXiv:1503.02312v2,
-lines 640–700.
+lines 733–744 (`U(1)`, the flux states on the circle) and 640–700 (the Hamiltonian).
 -/
 
 open Matrix ManyBody MeasureTheory

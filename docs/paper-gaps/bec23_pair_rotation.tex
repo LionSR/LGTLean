@@ -1,0 +1,107 @@
+\documentclass{article}
+
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\input{command}
+
+\title{The Rotation between the Strong- and the Weak-Coupling State}
+\author{}
+\date{2026-12-25}
+
+\begin{document}
+\maketitle
+\gapnote{local-correction}{resolved}
+
+\section{Source}
+
+Bender, Emonts and Cirac~\cite{Bender2023Variational}, file \texttt{main.tex},
+use the fermionic state
+\begin{align}
+    |\Psi_F(\theta)\rangle=\exp\Bigl(\frac i2\,\psi^\dagger\xi(\theta)\psi\Bigr)
+    |D\rangle,\qquad \xi(\theta)=V(\theta)\tilde\xi V(\theta)^\dagger
+    \label{eq:bec23_pr_state}
+\end{align}
+(lines 268 and 286), where $h(\theta)=V\Lambda V^\dagger$ is the hopping matrix
+and $|D\rangle$ has the odd sites filled. The eigenvectors of $h$ form pairs
+$w_\pm=(w_e\pm w_o)/\sqrt2$ of eigenvalues $\pm\lambda$, with $w_e$ on the even
+and $w_o$ on the odd sites, so that $|D\rangle$ fills $(w_+-w_-)/\sqrt2$ in every
+pair. The source states that $\tilde\xi$ rotates this into the filled $w_-$, the
+ground state of the hopping term (lines 313--316 and 808--819), that the
+occupation matrix of the pair goes from $\frac12(1-\sigma_x)$ to
+$\frac12(1+\sigma_z)$ (line 821), and that this is achieved by
+\begin{align}
+    \tilde\xi=-\frac\pi4\,\xi_i\,\sigma_y,
+    \label{eq:bec23_pr_angle}
+\end{align}
+where the change of $\xi_i$ from zero to one leads ``from the weak-coupling to
+the strong-coupling ground state'' (line 822). The derivative of the state is
+computed with $e^{i\xi}$ (lines 424--430 and 750--760). The hopping term is
+$\psi^\dagger h\psi$ in line 274 and $-t\,\psi^\dagger h\psi$ in line 483.
+
+\section{Corrected statement}
+
+In the basis $(w_+,w_-)$ let $o=(1,-1)/\sqrt2$ and
+$R(\xi)=\exp(-i\frac\pi4\xi\sigma_y)$. Then
+\begin{align}
+    R(\xi)\,o=(\cos\varphi,-\sin\varphi),\qquad
+    \varphi=\tfrac\pi4(1-\xi),
+    \label{eq:bec23_pr_rotated}
+\end{align}
+and the pair has the energy $\lambda\cos(\frac\pi2(1-\xi))$ in
+$\psi^\dagger h\psi$. This gives the following.
+
+\paragraph{The factor.}
+With $e^{i\tilde\xi}$ the angle~(\ref{eq:bec23_pr_angle}) at $\xi_i=1$ leads to an
+eigenvector of the hopping matrix. With the factor $\frac12$
+of~(\ref{eq:bec23_pr_state}) both components of the rotated vector are different
+from zero. The factor is to be omitted, in agreement with the derivative in the
+source.
+
+\paragraph{The filled mode.}
+At $\xi_i=1$ the mode $w_+$ is filled, and
+$R(1)\frac12(1-\sigma_x)R(1)^\dagger=\frac12(1+\sigma_z)$ as printed. This is
+the ground state of $-t\,\psi^\dagger h\psi$ for $t>0$, the convention of line
+483. In the text $w_-$ and ``negative eigenvalue'' are then to be replaced by
+$w_+$ and ``positive eigenvalue''. With the convention $\psi^\dagger h\psi$ of
+line 274 the text is right, and~(\ref{eq:bec23_pr_angle}) and the final
+occupation matrix must be $+\frac\pi4\xi_i\sigma_y$ and $\frac12(1-\sigma_z)$:
+the opposite rotation maps $o$ to $-w_-$.
+
+\paragraph{The direction.}
+$R(0)=1$ leaves $|D\rangle$ unchanged, which is the ground state at strong
+coupling. The change of $\xi_i$ from zero to one therefore leads from the strong-
+to the weak-coupling state.\footnote{Formal declarations, in
+\path{LGTLean/Examples/CompactQEDPairRotation.lean}:
+\path{LGT.PairRotation.mulVec_sign_mulVec},
+\path{LGT.PairRotation.sum_sign_mul_norm_sq},
+\path{LGT.PairRotation.rotation_mulVec_oddMode},
+\path{LGT.PairRotation.rotation_one_mulVec_oddMode},
+\path{LGT.PairRotation.rotation_neg_one_mulVec_oddMode},
+\path{LGT.PairRotation.rotation_one_conj},
+\path{LGT.PairRotation.rotation_zero},
+\path{LGT.PairRotation.pair_energy} and
+\path{LGT.PairRotation.rotation_half_mulVec_not_eigenvector}.}
+
+\section{Consequences}
+
+The angles $\xi_i$ are variational parameters, so that the set of states is the
+same with either sign and either factor; the energy formulas of the source are
+those of $e^{i\xi}$. The sign of $t$ can be removed by a phase on one sublattice.
+
+\section{Verdict}
+
+The factor $\frac12$ in~(\ref{eq:bec23_pr_state}) is to be omitted, one of the two
+conventions for the hopping matrix is to be used throughout, and the direction in
+line 822 is to be reversed.
+
+\begin{thebibliography}{1}
+\bibitem{Bender2023Variational}
+J. Bender, P. Emonts and J. I. Cirac,
+\emph{A variational Monte Carlo algorithm for lattice gauge theories with
+continuous gauge groups: a study of (2+1)-dimensional compact QED with dynamical
+fermions at finite density}, arXiv:2304.05916v1.
+\end{thebibliography}
+
+\end{document}

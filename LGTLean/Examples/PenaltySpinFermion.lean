@@ -146,7 +146,7 @@ theorem exists_of_fermionHop_ne_zero {x : n → n → ℂ} {k k' : Finset n}
 variable {V E : Type*} [DecidableEq V]
 
 /-- **The charges of the fermions in the Gauss law**, `ε_v N_v + q_v`, with `N_v` the number of
-occupied modes at the vertex `v`. Source: arXiv:1208.4299, lines 93–97 and 119–121, where
+occupied modes at the vertex `v`. Source: arXiv:1208.4299, lines 98–100 and 121–124, where
 `ε_v = (-1)^{v₁+v₂}` and `q_v = -ε_v`, up to the shift of `LGT.PenaltySpin.gaussSpin`. -/
 def fermionCharge (pos : n → V) (ε q : V → ℤ) (k : Finset n) (v : V) : ℤ :=
   ε v * ∑ a ∈ k, (if pos a = v then 1 else 0) + q v

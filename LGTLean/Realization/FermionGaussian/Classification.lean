@@ -272,7 +272,8 @@ theorem exists_isGaussian_corr (hCH : Cᴴ = C) (hC2 : C * C = C)
 end Projection
 
 /-- **Every real antisymmetric matrix `Γ` with `Γ² = -1` is the Majorana covariance matrix of a
-Gaussian vector.** Source: arXiv:1710.11013, line 420. -/
+Gaussian vector.** The source, arXiv:1710.11013, line 420, says that a Gaussian state is
+determined by its covariance matrix; this is the converse, the existence of the state. -/
 theorem exists_isGaussian_covMajorana {Γ : Matrix (n ⊕ n) (n ⊕ n) ℂ} (hT : Γᵀ = -Γ)
     (hreal : ∀ A B, star (Γ A B) = Γ A B) (h2 : Γ * Γ = -1) :
     ∃ v : Fock n, IsGaussian v ∧ covMajorana v = Γ := by

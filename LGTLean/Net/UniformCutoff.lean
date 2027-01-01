@@ -70,7 +70,7 @@ theorem exists_card_cutoff_le {χ a B ε : ℝ} (hχ : 0 ≤ χ) (ha : 0 < a) (h
       rw [mul_pow, ← mul_assoc]
       exact mul_le_mul_of_nonneg_right h3 (sq_nonneg _)
   · have h1 : E₀ ≤ minMaxValueOn b H L k :=
-      le_csInf hne fun e he ↦ le_of_mem_minMaxBoundsOn hE₀ he
+      le_csInf hne fun e he ↦ le_of_mem_minMaxBoundsOn_of_forall hE₀ he
     obtain ⟨h3, -, h4⟩ := hN₀ _ hN n hn (minMaxValueOn b H L k - E₀) (sub_nonneg.2 h1)
       (by linarith)
     have h5 : ∀ j, E₀ + d j - minMaxValueOn b H L k = d j - (minMaxValueOn b H L k - E₀) :=

@@ -1,0 +1,46 @@
+\documentclass{article}
+
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\input{command}
+
+\title{The One-Loop Torelon Splitting: Scope}
+\author{}
+\date{2026-12-25}
+
+\begin{document}
+\maketitle
+\gapnote{scope-restriction}{open}
+
+\section{Source}
+
+\emph{Glueball bound state and mass gap at weak coupling in $SU(2)$ lattice
+gauge theory on $\mathbb R^2\times T^2$ with 't~Hooft flux}, arXiv:2612.00849,
+defines $\Delta_N^{(1)}=\lim_{g_0\to0}L(m_{\mathrm V}-m_{\mathrm S})/g_0^2$ and
+conjectures $\Delta_N^{(1)}>0$ for all $N\ge2$ (\texttt{conj:polsign}). Its
+Lemma \texttt{lem:polmatch} proves
+\[
+  \Delta_N^{(1)}=\frac{N}{2\sinh\omega_0}
+  \bigl[\Sigma_{22}(p)-\Sigma_{33}(p)\bigr],\qquad p=(i\omega_0,0,0,\pi/N),
+\]
+with the one-loop inverse-propagator coefficient $\Sigma$ of Appendix
+\texttt{app:polintegrals}.
+
+\section{Deviation}
+
+\begin{enumerate}
+\item \emph{Definition.} \texttt{LGT.Torelon.splitting} is defined by the right
+  side of the lemma. That the limit of the physical mass difference exists and
+  equals it is not formalized.
+\item \emph{Ghost and Haar terms.} They are entered as the source prints them.
+  Their derivation from the Faddeev--Popov determinant and the Haar density is
+  not formalized. The cubic and quartic gluon vertices are computed from the
+  plaquette.
+\end{enumerate}
+
+The inequality is proved for every $N\ge2$
+(\texttt{LGT.Torelon.splitting\_pos}), with no further hypothesis.
+
+\end{document}

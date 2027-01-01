@@ -62,23 +62,6 @@ namespace LGT
 
 open ManyBody ManyBody.Potential PeriodicAverage
 
-/-- In a C⋆-algebra a sum of squares of self-adjoint elements annihilates `X` from the left only if
-every one of them does. -/
-theorem mul_eq_zero_of_sum_mul_self {ι A : Type*} [Fintype ι] [CStarAlgebra A] {G : ι → A}
-    (hG : ∀ i, IsSelfAdjoint (G i)) {X : A} (h : (∑ i, G i * G i) * X = 0) (i : ι) :
-    G i * X = 0 := by
-  let _ := CStarAlgebra.spectralOrder A
-  have _ := CStarAlgebra.spectralOrderedRing A
-  have h1 : ∑ i, star (G i * X) * (G i * X) = 0 := by
-    calc _ = star X * ((∑ i, G i * G i) * X) := by
-          rw [sum_mul, mul_sum]
-          refine sum_congr rfl fun i _ ↦ ?_
-          rw [star_mul, (hG i).star_eq]
-          simp only [mul_assoc]
-      _ = 0 := by rw [h, mul_zero]
-  exact star_mul_self_eq_zero.mp
-    ((sum_eq_zero_iff_of_nonneg fun i _ ↦ star_mul_self_nonneg _).mp h1 i (mem_univ i))
-
 namespace IsGaussFamily
 
 variable {V : Type*} {A : Type*} [CStarAlgebra A] [Fintype V] [DecidableEq V] {𝔄 : LocalNet ℂ V A}

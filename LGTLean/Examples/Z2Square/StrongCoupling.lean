@@ -26,15 +26,16 @@ running in one direction winds around the torus. The plaquette excitation attain
 gap above the vacuum is `8κ`.
 
 Source: Zohar, Cirac and Reznik, arXiv:1503.02312v2, file `progrep.tex`, lines 1075–1157: the
-strong-coupling vacuum (lines 1093–1097, "no electric field at all"), exciting a link with `U`
-raises the energy by a Casimir (lines 1103–1124), the flux tube between charges (lines
+strong-coupling vacuum (lines 1095–1104, "no electric field at all"), exciting a link with `U`
+raises the energy by a Casimir (lines 1106–1124), the flux tube between charges (lines
 1131–1157); for `ℤ₂` the Casimir is the electric energy `1 - X` of a flipped link. The plaquette
 operator is that of arXiv:1409.3085v2, `mag` (lines 387–390).
 
-**Scope restriction (`ℤ₂`, finite lattices):** the source states the strong-coupling picture for
-a general gauge group (`cQED`, `SU(2)`) on the infinite lattice. It is formalized here for the
-group `ℤ₂` on finite lattices, and the gap for the `L × L` torus with `L ≥ 4` (for `L ≤ 3` a
-closed flux winding around the torus is shorter than a plaquette). See
+The source states the strong-coupling picture for a general gauge group; that statement is
+`LGTLean/Models/RepBasisLattice/StrongCoupling.lean`. This file adds, for the group `ℤ₂`, the
+whole gauge-invariant spectrum and the gap on the `L × L` torus with `L ≥ 4` (for `L ≤ 3` a
+closed flux winding around the torus is shorter than a plaquette), neither of them in the source.
+See
 `docs/paper-gaps/z2_square_scope.tex`.
 
 ## Main definitions
@@ -362,7 +363,7 @@ theorem electricHamiltonian_vacuum : electricHamiltonian Λ (vacuum V E) = 0 := 
   simp
 
 /-- **The strong-coupling vacuum is the unique ground state**: for `κ ≠ 0`, the kernel of
-`κ Σ_e (1 - X_e)` is spanned by `|+⟩^{⊗E}`. Source: arXiv:1503.02312v2, lines 1093–1097. -/
+`κ Σ_e (1 - X_e)` is spanned by `|+⟩^{⊗E}`. Source: arXiv:1503.02312v2, lines 1095–1104. -/
 theorem electricHamiltonian_eq_zero_iff {κ : ℂ} (hκ : κ ≠ 0) (ψ : StateSpace V E) :
     (κ • electricHamiltonian Λ) ψ = 0 ↔ ∃ a : ℂ, ψ = a • vacuum V E := by
   constructor
@@ -427,7 +428,7 @@ theorem linkEmb_diagEnd_fluxBasis (e : E) (p : (V → Unit) × (E → Bool)) :
 
 /-- **A Wilson line moves the electric flux along its path**: in the `ℤ₂` theory the Wilson line
 `W(q)` is the product of the link variables `Z_e` along `q`, and it changes the flux of every
-link that `q` follows an odd number of times. Source: arXiv:1503.02312v2, lines 1103–1105
+link that `q` follows an odd number of times. Source: arXiv:1503.02312v2, lines 1106–1110
 (exciting a link with `U`). -/
 theorem wilsonLine_fluxBasis : ∀ {x y : V} (q : Λ.Path x y) (p : (V → Unit) × (E → Bool)),
     (latticeSystem Λ).wilsonLine q () () (fluxBasis V E p) =
@@ -521,7 +522,7 @@ theorem card_pathFlux : ∀ {x y : V} (q : Λ.Path x y), q.links.card = q.length
 /-- **The Wilson loop of a closed path on the strong-coupling vacuum is a gauge-invariant
 eigenstate of the electric Hamiltonian**, with energy `2κ` times its length when the path follows
 no link twice: the `ℤ₂` string tension is `2κ` per link. Source: arXiv:1503.02312v2,
-lines 1117–1150. -/
+lines 1117–1152. -/
 theorem electricHamiltonian_wilsonLoop_vacuum (κ : ℂ) {x : V} (q : Λ.Path x x)
     (hq : q.links.card = q.length) :
     (latticeSystem Λ).wilsonLoop q (vacuum V E) ∈ (latticeSystem Λ).physical ∧
@@ -541,7 +542,7 @@ theorem wilsonLoop_vacuum_ne_zero {x : V} (q : Λ.Path x x) :
 
 /-- **The Wilson loop of a closed path on the strong-coupling vacuum is an eigenvector of the
 electric Hamiltonian**, with eigenvalue `2κ` times its length when the path follows no link
-twice. Source: arXiv:1503.02312v2, lines 1117–1150. -/
+twice. Source: arXiv:1503.02312v2, lines 1117–1152. -/
 theorem hasEigenvector_electricHamiltonian_wilsonLoop_vacuum (κ : ℂ) {x : V} (q : Λ.Path x x)
     (hq : q.links.card = q.length) :
     Module.End.HasEigenvector (κ • electricHamiltonian Λ) (2 * κ * q.length)
@@ -579,7 +580,7 @@ theorem hamiltonian_zero (κ : ℂ) :
 
 /-- **The spectrum of the strong-coupling limit on the torus**: `μ` is an eigenvalue of the
 Hamiltonian at `β = 0` with a gauge-invariant eigenvector exactly when `μ = 2κ n` for the number
-`n` of links of a closed electric flux. Source: arXiv:1503.02312v2, lines 1093–1124. -/
+`n` of links of a closed electric flux. Source: arXiv:1503.02312v2, lines 1095–1132. -/
 theorem strongCoupling_spectrum (κ μ : ℂ) :
     (∃ ψ ∈ (system (L := L)).physical, ψ ≠ 0 ∧
         (couplings (L := L) κ 0).interaction.hamiltonian ψ = μ • ψ) ↔
@@ -594,7 +595,7 @@ theorem four_le_card_of_isClosedFlux (hL : 4 ≤ L) {c : (ZMod L × ZMod L) × B
   four_le_card_of_isBridgeless hL (isBridgeless_of_isClosedFlux _ hc) hne
 
 /-- **The strong-coupling vacuum is the unique ground state on the torus** for `κ ≠ 0`. Source:
-arXiv:1503.02312v2, lines 1093–1097. -/
+arXiv:1503.02312v2, lines 1095–1104. -/
 theorem strongCoupling_ground_iff {κ : ℂ} (hκ : κ ≠ 0)
     (ψ : StateSpace (ZMod L × ZMod L) ((ZMod L × ZMod L) × Bool)) :
     (couplings (L := L) κ 0).interaction.hamiltonian ψ = 0 ↔ ∃ a : ℂ, ψ = a • vacuum _ _ := by
@@ -603,7 +604,7 @@ theorem strongCoupling_ground_iff {κ : ℂ} (hκ : κ ≠ 0)
 
 /-- **A plaquette excitation of the strong-coupling vacuum**: for `L ≥ 2` the Wilson loop of a
 plaquette on the vacuum is a gauge-invariant eigenstate of energy `8κ`, four links of flux.
-Source: arXiv:1503.02312v2, lines 1117–1124. -/
+Source: arXiv:1503.02312v2, lines 1117–1132. -/
 theorem strongCoupling_plaquette (hL : 2 ≤ L) (κ : ℂ) (v : ZMod L × ZMod L) :
     (system (L := L)).wilsonLoop (squarePlaquette v) (vacuum _ _) ∈ (system (L := L)).physical ∧
       (couplings (L := L) κ 0).interaction.hamiltonian
@@ -621,7 +622,7 @@ theorem strongCoupling_plaquette (hL : 2 ≤ L) (κ : ℂ) (v : ZMod L × ZMod L
 /-- **The strong-coupling gap on the torus**: for `L ≥ 4` every gauge-invariant energy of
 `κ Σ_e (1 - X_e)` other than the vacuum energy `0` is `2κ n` for some `n ≥ 4`. Together with
 `strongCoupling_plaquette`, the first excited level is `8κ`, a single plaquette of flux. Source:
-arXiv:1503.02312v2, lines 1103–1124. -/
+arXiv:1503.02312v2, lines 1106–1132. -/
 theorem strongCoupling_gap (hL : 4 ≤ L) {κ μ : ℂ}
     (h : ∃ ψ ∈ (system (L := L)).physical, ψ ≠ 0 ∧
       (couplings (L := L) κ 0).interaction.hamiltonian ψ = μ • ψ) :

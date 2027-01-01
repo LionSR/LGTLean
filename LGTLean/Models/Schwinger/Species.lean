@@ -3,8 +3,6 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
-import LGTLean.Gauge.MatterAlone
-import LGTLean.Models.FluxMatter.Species
 import LGTLean.Models.Schwinger.GaussLaw
 
 /-!
@@ -28,7 +26,6 @@ Source: Bañuls, Cichy, Cirac, Jansen and Kühn, arXiv:1611.00705, from equation
 
 ## Main definitions
 
-* `LGT.Schwinger.IsCharge` — the operators of a site change its charge by `±1`.
 * `LGT.Schwinger.speciesHamiltonian` — the Hamiltonian on the open chain.
 * `LGT.Schwinger.speciesEmbed` — the map `W`.
 * `LGT.Schwinger.speciesEffectiveHamiltonian` — `H_eff`.
@@ -52,73 +49,11 @@ namespace LGT
 namespace Schwinger
 
 open AbelianFlux
+open SpeciesMatter (Transports Lifts IsCharge siteCharge intertwine_add intertwine_sum
+  transports_siteOp_of_neutral transports_jwCreation transports_jwAnnihilation lifts_matterEmb
+  lifts_diracHopping_forward lifts_diracHopping_backward fluxOperator_tensorBasis)
 
 variable {𝕜 : Type*} [CommRing 𝕜] {G : Type*} [Group G]
-
-/-! ### Charges of the sites -/
-
-section Charge
-
-variable {Y : Type*} {n : Type*} [Fintype n] [DecidableEq n] {D : G →* Matrix n n 𝕜}
-
-/-- **`q` is the charge of the site**: the creation operators raise it by one, the annihilation
-operators lower it by one, and the string element `τ` preserves it. -/
-structure IsCharge (m : Matter D (Module.End 𝕜 (Y →₀ 𝕜))) (τ : Module.End 𝕜 (Y →₀ 𝕜))
-    (q : Y → ℤ) : Prop where
-  ψdag : ∀ a, Transports q 1 (m.ψdag a)
-  ψ : ∀ a, Transports q (-1) (m.ψ a)
-  string : Transports q 0 τ
-
-variable {L : ℕ} {X : Fin (L + 1) → Type*} (q : ∀ v, X v → ℤ)
-
-/-- The charges of the sites in a configuration. -/
-def siteCharge (s : ∀ v, X v) (v : Fin (L + 1)) : ℤ :=
-  q v (s v)
-
-variable {q}
-
-theorem transports_siteOp {v : Fin (L + 1)} {d : ℤ} {K : Module.End 𝕜 (X v →₀ 𝕜)}
-    (hK : Transports (q v) d K) : Transports (siteCharge q) (Pi.single v d) (siteOp v K) := by
-  classical
-  intro s s' h
-  rw [siteOp_single] at h
-  obtain ⟨x, hx, rfl⟩ := Finset.mem_image.mp
-    (Finsupp.mapDomain_support (Finsupp.mem_support_iff.mpr h))
-  have hq := hK (s v) x (Finsupp.mem_support_iff.mp hx)
-  funext w
-  rw [siteCharge, Pi.add_apply, siteCharge]
-  by_cases hw : w = v
-  · subst hw
-    rw [Function.update_self, Pi.single_eq_same, hq]
-  · rw [Function.update_of_ne hw, Pi.single_eq_of_ne hw, add_zero]
-
-theorem transports_siteOp_of_neutral {v : Fin (L + 1)} {K : Module.End 𝕜 (X v →₀ 𝕜)}
-    (hK : Transports (q v) 0 K) : Transports (siteCharge q) 0 (siteOp v K) := by
-  have h := transports_siteOp hK
-  rwa [Pi.single_zero] at h
-
-variable {site : ∀ v, Matter D (Module.End 𝕜 (X v →₀ 𝕜))} {τ : ∀ v, Module.End 𝕜 (X v →₀ 𝕜)}
-
-theorem transports_jwString (hq : ∀ v, IsCharge (site v) (τ v) (q v)) (x : Fin (L + 1)) :
-    Transports (siteCharge q) 0 ((matterAlone site).jwString τ x) :=
-  Transports.noncommProd _ _ fun v _ ↦ transports_siteOp_of_neutral (hq v).string
-
-/-- A creation operator of the matter alone adds a unit of charge at its site. -/
-theorem transports_jwCreation (hq : ∀ v, IsCharge (site v) (τ v) (q v)) (x : Fin (L + 1)) (a : n) :
-    Transports (siteCharge q) (Pi.single x 1) ((matterAlone site).jwCreation τ x a) := by
-  have h := (transports_jwString hq x).mul (transports_siteOp ((hq x).ψdag a))
-  rw [zero_add] at h
-  exact h
-
-/-- An annihilation operator of the matter alone removes a unit of charge at its site. -/
-theorem transports_jwAnnihilation (hq : ∀ v, IsCharge (site v) (τ v) (q v)) (x : Fin (L + 1))
-    (a : n) :
-    Transports (siteCharge q) (-Pi.single x 1) ((matterAlone site).jwAnnihilation τ x a) := by
-  have h := (transports_jwString hq x).mul (transports_siteOp ((hq x).ψ a))
-  rw [zero_add, Pi.single_neg] at h
-  exact h
-
-end Charge
 
 /-! ### The model on the open chain -/
 
@@ -155,66 +90,6 @@ def speciesEffectiveHamiltonian (f : Fin L → Λ → 𝕜) (M : ∀ v, Module.E
         ∑ e : Fin L, ∑ b, ∑ a, t' e a b • ((matterAlone site).jwCreation τ (Fin.succ e) a *
           (matterAlone site).jwAnnihilation τ (Fin.castSucc e) b)))
 
-/-! ### The operators of the gauge theory on the product basis states -/
-
-section Lifts
-
-variable {X : Fin (L + 1) → Type*} (site : ∀ v, Matter (scalarRep c n) (Module.End 𝕜 (X v →₀ 𝕜)))
-  (τ : ∀ v, Module.End 𝕜 (X v →₀ 𝕜))
-
-theorem lifts_matterEmb (v : Fin (L + 1)) (K : Module.End 𝕜 (X v →₀ 𝕜)) :
-    Lifts (tensorBasis 𝕜) id ((SpeciesMatter.system χ u hc (chain L) site).matterEmb v K)
-      (siteOp v K) := fun s l ↦
-  tensor_matterEmb_eq (chain L) _ site v K s l
-
-theorem lifts_jwStringOn (J : Finset (Fin (L + 1))) :
-    Lifts (tensorBasis 𝕜) id ((SpeciesMatter.system χ u hc (chain L) site).jwStringOn τ J)
-      ((matterAlone site).jwStringOn τ J) := by
-  classical
-  induction J using Finset.induction_on with
-  | empty =>
-    intro s l
-    simp [GaugeSystem.jwStringOn_empty]
-  | insert v J hv ih =>
-    have hd := Finset.disjoint_singleton_left.mpr hv
-    rw [Finset.insert_eq, GaugeSystem.jwStringOn_union _ _ hd, GaugeSystem.jwStringOn_union _ _ hd,
-      GaugeSystem.jwStringOn_singleton, GaugeSystem.jwStringOn_singleton]
-    exact (lifts_matterEmb χ u hc site v (τ v)).mul ih
-
-theorem lifts_jwCreation (x : Fin (L + 1)) (a : n) :
-    Lifts (tensorBasis 𝕜) id ((SpeciesMatter.system χ u hc (chain L) site).jwCreation τ x a)
-      ((matterAlone site).jwCreation τ x a) :=
-  (lifts_jwStringOn χ u hc site τ _).mul (lifts_matterEmb χ u hc site x _)
-
-theorem lifts_jwAnnihilation (x : Fin (L + 1)) (a : n) :
-    Lifts (tensorBasis 𝕜) id ((SpeciesMatter.system χ u hc (chain L) site).jwAnnihilation τ x a)
-      ((matterAlone site).jwAnnihilation τ x a) :=
-  (lifts_jwStringOn χ u hc site τ _).mul (lifts_matterEmb χ u hc site x _)
-
-theorem lifts_raise (e : Fin L) :
-    Lifts (tensorBasis 𝕜) (fun l ↦ Function.update l e (l e + u))
-      ((SpeciesMatter.system χ u hc (chain L) site).linkEmb e (raise u)) 1 := fun s l ↦ by
-  rw [one_apply_eq_self, Finsupp.linearCombination_single]
-  exact GaugeSystem.tensor_linkEmb_tensorBasis (XL := fun _ ↦ Λ) (chain L) _ site e (raise u) s l
-    (l e + u) 1 (raise_single _ _ _)
-
-theorem lifts_lower (e : Fin L) :
-    Lifts (tensorBasis 𝕜) (fun l ↦ Function.update l e (l e - u))
-      ((SpeciesMatter.system χ u hc (chain L) site).linkEmb e (lower u)) 1 := fun s l ↦ by
-  rw [one_apply_eq_self, Finsupp.linearCombination_single]
-  exact GaugeSystem.tensor_linkEmb_tensorBasis (XL := fun _ ↦ Λ) (chain L) _ site e (lower u) s l
-    (l e - u) 1 (lower_single _ _ _)
-
-theorem fluxOperator_tensorBasis (e : Fin L) (f : Λ → 𝕜) (s : ∀ v, X v) (l : Fin L → Λ) :
-    (SpeciesMatter.system χ u hc (chain L) site).linkEmb e (fluxOperator f) (tensorBasis 𝕜 s l) =
-      f (l e) • tensorBasis 𝕜 s l := by
-  have h := GaugeSystem.tensor_linkEmb_tensorBasis (XL := fun _ : Fin L ↦ Λ) (chain L)
-    (fun _ ↦ diagonalLink n (gaugeLink χ u hc)) site e (fluxOperator f) s l (l e) (f (l e))
-    (by simp only [fluxOperator, diagEnd_single, mul_one])
-  rwa [Function.update_eq_self] at h
-
-end Lifts
-
 /-! ### The elimination -/
 
 variable {site τ q}
@@ -232,10 +107,10 @@ theorem speciesHamiltonian_comp_speciesEmbed (hq : ∀ v, IsCharge (site v) (τ 
   have hE : ∀ e, S.linkEmb e (fluxOperator (f e)) ∘ₗ speciesEmbed u q =
       speciesEmbed u q ∘ₗ diagEnd fun s ↦ f e (gaussFlux (siteCharge q s) e • u) := fun e ↦
     comp_gaussEmbed_flux (f := fun l ↦ f e (l e)) fun s l ↦
-      fluxOperator_tensorBasis χ u hc site e (f e) s l
+      fluxOperator_tensorBasis χ u hc (chain L) site e (f e) s l
   have hS : ∀ v, S.matterEmb v (M v) ∘ₗ speciesEmbed u q =
       speciesEmbed u q ∘ₗ siteOp v (M v) := fun v ↦
-    comp_gaussEmbed_of_neutral (lifts_matterEmb χ u hc site v (M v))
+    comp_gaussEmbed_of_neutral (lifts_matterEmb χ u hc (chain L) site v (M v))
       (transports_siteOp_of_neutral (hM v))
   have hF : ∀ e, S.diracHopping τ (t e) (.forward e (.nil ((chain L).dst e)) :
         (chain L).Path ((chain L).src e) ((chain L).dst e)) ∘ₗ speciesEmbed u q =
@@ -243,12 +118,7 @@ theorem speciesHamiltonian_comp_speciesEmbed (hq : ∀ v, IsCharge (site v) (τ 
         (matterAlone site).jwAnnihilation τ (Fin.succ e) b) := fun e ↦ by
     refine comp_gaussEmbed_forward (e := e) ?_ (Transports.sum _ fun b _ ↦
       Transports.sum _ fun a _ ↦ Transports.smul ?_ _)
-    · rw [SpeciesMatter.diracHopping_forward]
-      refine Lifts.sum _ fun b _ ↦ Lifts.sum _ fun a _ ↦ Lifts.smul ?_ _
-      have h := (lifts_jwCreation χ u hc site τ (Fin.castSucc e) a).mul
-        ((lifts_raise χ u hc site e).mul (lifts_jwAnnihilation χ u hc site τ (Fin.succ e) b))
-      rw [one_mul] at h
-      exact h
+    · exact lifts_diracHopping_forward χ u hc (chain L) site τ (t e) e
     · rw [sub_eq_add_neg]
       exact (transports_jwCreation hq _ a).mul (transports_jwAnnihilation hq _ b)
   have hB : ∀ e, S.diracHopping τ (t' e) (.backward e (.nil ((chain L).src e)) :
@@ -257,12 +127,7 @@ theorem speciesHamiltonian_comp_speciesEmbed (hq : ∀ v, IsCharge (site v) (τ 
         (matterAlone site).jwAnnihilation τ (Fin.castSucc e) b) := fun e ↦ by
     refine comp_gaussEmbed_backward (e := e) ?_ (Transports.sum _ fun b _ ↦
       Transports.sum _ fun a _ ↦ Transports.smul ?_ _)
-    · rw [SpeciesMatter.diracHopping_backward]
-      refine Lifts.sum _ fun b _ ↦ Lifts.sum _ fun a _ ↦ Lifts.smul ?_ _
-      have h := (lifts_jwCreation χ u hc site τ (Fin.succ e) a).mul
-        ((lifts_lower χ u hc site e).mul (lifts_jwAnnihilation χ u hc site τ (Fin.castSucc e) b))
-      rw [one_mul] at h
-      exact h
+    · exact lifts_diracHopping_backward χ u hc (chain L) site τ (t' e) e
     · rw [sub_eq_add_neg]
       exact (transports_jwCreation hq _ a).mul (transports_jwAnnihilation hq _ b)
   rw [speciesHamiltonian, SpeciesMatter.hamiltonian, speciesEffectiveHamiltonian, diagEnd_sum]
@@ -315,11 +180,11 @@ theorem mem_range_speciesEmbed_iff [IsDomain 𝕜] [CharZero 𝕜] {χ : Multipl
   have hN : ∀ e s l, S.linkEmb e (fluxOperator fun l ↦ (l : 𝕜)) (B (s, l)) =
       (l e : 𝕜) • B (s, l) := fun e s l ↦ by
     simp only [B, tensorBasisBasis_apply]
-    exact fluxOperator_tensorBasis χ 1 hc site e _ s l
+    exact fluxOperator_tensorBasis χ 1 hc (chain L) site e _ s l
   have hC : ∀ v s l, S.matterEmb v (diagEnd fun x ↦ (q v x : 𝕜)) (B (s, l)) =
       (siteCharge q s v : 𝕜) • B (s, l) := fun v s l ↦ by
     simp only [B, tensorBasisBasis_apply]
-    rw [lifts_matterEmb χ 1 hc site v _ s l, siteOp_single, diagEnd_single, mul_one,
+    rw [lifts_matterEmb χ 1 hc (chain L) site v _ s l, siteOp_single, diagEnd_single, mul_one,
       Finsupp.mapDomain_single, Function.update_eq_self, Finsupp.linearCombination_single]
     rfl
   rw [hW]
@@ -354,7 +219,7 @@ theorem commute_globalGenerator_speciesEffectiveHamiltonian
   have hG : S.globalGenerator T ∘ₗ speciesEmbed u q =
       speciesEmbed u q ∘ₗ (matterAlone site).globalGenerator T :=
     comp_gaussEmbed_of_neutral
-      (Lifts.sum _ fun v _ ↦ lifts_matterEmb χ u hc site v (T v))
+      (Lifts.sum _ fun v _ ↦ lifts_matterEmb χ u hc (chain L) site v (T v))
       (Transports.sum _ fun v _ ↦ transports_siteOp_of_neutral (hTq v))
   have hc' := SpeciesMatter.commute_globalGenerator_hamiltonian χ u hc (chain L) hT hTτ
     (P := Empty) Empty.elim Empty.elim f hTM ht ht'

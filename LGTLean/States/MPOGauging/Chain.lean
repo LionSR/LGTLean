@@ -11,7 +11,7 @@ import QICLean.Algebra.Kronecker.PiKroneckerProducts
 
 Garre-Rubio and Kull place the local operators `û_g` of `eq:locsym` on a chain whose sites carry
 the matter `ℂ^d` and whose edges carry the gauge field `⊕_x ℂ^{χ_x}` (arXiv:2209.07355v2, lines
-686–708 and 844–850). This file does so on the periodic chain of `L` sites and `L` edges: the
+686–708 and 844–847). This file does so on the periodic chain of `L` sites and `L` edges: the
 edge `i` lies between the sites `i` and `i + 1` (cyclically), it is the edge `[i]_r` to the
 right of the site `i` and the edge `[i+1]_l` to the left of the site `i + 1`. A configuration of
 the chain is `Fin L → α × EdgeIndex F`, the matter at the site `j` paired with the gauge field
@@ -28,13 +28,13 @@ and placing is multiplicative (`LGT.MPOGauging.placeOp_mul`).
 The local operators `û^{[i]}_g` and `û^{[j]}_{g'}` of different sites commute: their factors on
 a shared edge commute by `eq:commUsimp` (`LGT.MPOGauging.rightEdge_mul_leftEdge`, the edge
 identity behind `eq:commU`), and all other factors act on different tensor factors. The global
-projector `𝒫 = Π_i 𝒫^{[i]}` (line 850) is therefore a projector.
+projector `𝒫 = Π_i 𝒫^{[i]}` (line 847) is therefore a projector.
 
 On a chain of one site the edges `[0]_l` and `[0]_r` coincide and `û_g` is not defined; the
 statements assume `1 < L`, the source's reading of a chain and not an added hypothesis
 (`docs/paper-gaps/gk22_onsite_scope.tex`).
 
-Source: Garre-Rubio and Kull, arXiv:2209.07355v2, lines 682–708 and 774–850.
+Source: Garre-Rubio and Kull, arXiv:2209.07355v2, lines 682–708 and 774–847.
 
 ## Main definitions
 
@@ -270,7 +270,7 @@ theorem placeOp_mul (hL : 1 < L) (i : Fin L)
 
 variable {fd : F.FusionData}
 
-/-- **The group law on the chain** (arXiv:2209.07355, lines 710–772):
+/-- **The group law on the chain** (arXiv:2209.07355, lines 709–773):
 `û^{[i]}_{g₁} û^{[i]}_{g₂} = û^{[i]}_{g₁g₂}`. -/
 theorem placeOp_localOp_mul (hL : 1 < L) (hfus : IsExactFusion fd)
     (htriv : IsTrivialAssociator fd) (hinj : ∀ g, Kraus.IsInjective (F.tensor g)) (i : Fin L)
@@ -325,7 +325,7 @@ theorem commute_placeOp_localOp (hL : 1 < L)
   exact commute_placeOp_kronecker hL hij _ _ (rightEdge_mul_leftEdge hZ htriv g g' b' d)
     (rightEdge_mul_leftEdge hZ htriv g' g d' b).symm
 
-/-- The local projectors of different sites commute (arXiv:2209.07355, lines 848–850). -/
+/-- The local projectors of different sites commute (arXiv:2209.07355, line 847). -/
 theorem commute_placeOp_localProj (hL : 1 < L)
     {Z : ∀ g : G, Matrix (Fin (F.bondDim g⁻¹)) (Fin (F.bondDim g)) ℂ} (hZ : IsZMatrix fd Z)
     (htriv : IsTrivialAssociator fd) {i j : Fin L} (hij : i ≠ j) :
@@ -336,14 +336,14 @@ theorem commute_placeOp_localProj (hL : 1 < L)
 
 /-! ### The global projector -/
 
-/-- **The projector onto the gauge-invariant subspace** (arXiv:2209.07355, line 850):
+/-- **The projector onto the gauge-invariant subspace** (arXiv:2209.07355, line 847):
 `𝒫 = Π_i 𝒫^{[i]}`, the ordered product of the placed local projectors. -/
 noncomputable def gaugeProj (fd : F.FusionData) (L : ℕ) [NeZero L] :
     Matrix (Fin L → α × EdgeIndex F) (Fin L → α × EdgeIndex F) ℂ :=
   (List.ofFn fun i : Fin L ↦ placeOp L i (localProj fd)).prod
 
 /-- **The projector is invariant under the local operators** (arXiv:2209.07355, lines
-844–857): `û^{[i]}_g 𝒫 = 𝒫`, since `û^{[i]}_g` commutes with `𝒫^{[j]}` for `j ≠ i` and is
+844–847): `û^{[i]}_g 𝒫 = 𝒫`, since `û^{[i]}_g` commutes with `𝒫^{[j]}` for `j ≠ i` and is
 absorbed by `𝒫^{[i]}`. -/
 theorem placeOp_localOp_mul_gaugeProj (hL : 1 < L) (hfus : IsExactFusion fd)
     (htriv : IsTrivialAssociator fd) (hinj : ∀ g, Kraus.IsInjective (F.tensor g))
@@ -356,7 +356,7 @@ theorem placeOp_localOp_mul_gaugeProj (hL : 1 < L) (hfus : IsExactFusion fd)
       commute_placeOp_localOp hL hZ htriv (Ne.symm hj) g g').smul_right _
   · rw [placeOp_mul hL, localOp_mul_localProj hfus htriv hinj]
 
-/-- **`𝒫` is a projector** (arXiv:2209.07355, lines 844–850): `𝒫² = 𝒫`, since the local
+/-- **`𝒫` is a projector** (arXiv:2209.07355, lines 844–847): `𝒫² = 𝒫`, since the local
 projectors are idempotent and commute. -/
 theorem gaugeProj_mul_self (hL : 1 < L) (hfus : IsExactFusion fd)
     (htriv : IsTrivialAssociator fd) (hinj : ∀ g, Kraus.IsInjective (F.tensor g))

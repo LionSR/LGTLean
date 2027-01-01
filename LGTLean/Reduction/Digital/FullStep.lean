@@ -6,16 +6,18 @@ Authors: LGTLean contributors
 import LGTLean.Reduction.Digital.Sequence
 
 /-!
-# The complete digital time step on the torus
+# The complete digital time step on a lattice
 
 The time step `W(τ) = W_M W_E W_{ov} W_{oh} W_{ev} W_{eh} W_{Be} W_{Bo}` of `EqSeq` is the
 first-order product of the exponentials of the eight parts of the Hamiltonian
 (`LGT.Digital.step_digitalOrder`). Here every factor is produced exactly by its digital circuit,
-for one model: a finite gauge group `G`, the `L × L` torus with `L` even, hopping along every link
-and back, and the observables realized as matrices on `Cfg × M`, where `Cfg` is the set of
-configurations of group elements on the links and `M` the configurations of the matter. The
-links are in the group-element basis: the projection onto `g` of the link `e` is the diagonal
-matrix of the configurations with `g` on `e` (`LGT.Digital.IsLinkDiagonal`).
+for one model: a finite gauge group `G`, a lattice with an even–odd splitting of its links and its
+plaquettes (`LGT.Digital.LinkSplitting`, `LGT.Digital.EvenOddSplitting`; the open `L × L` lattice
+for every `L` and the torus for even `L`), hopping along every link and back, and the observables
+realized as matrices on `Cfg × M`, where `Cfg` is the set of configurations of group elements on the
+links and `M` the configurations of the matter. The links are in the group-element basis: the
+projection onto `g` of the link `e` is the diagonal matrix of the configurations with `g` on `e`
+(`LGT.Digital.IsLinkDiagonal`).
 
 * **Wilson loops are diagonal**: in the group-element basis a Wilson line is the diagonal matrix
   of the representation matrices of the holonomy (`LGT.Digital.wilsonLine_eq_diagonal`), so the
@@ -25,10 +27,10 @@ matrix of the configurations with `g` on `e` (`LGT.Digital.IsLinkDiagonal`).
   sequence translates every control by the holonomy of its plaquette, the controls evolve by
   `e^{-i τ Σ_j H̃_B(h_j)}` with `H̃_B(h) = β_+ Tr D(h) + β_- Tr D(h⁻¹)`
   (`LGT.Digital.plaquetteControl`), and the sequence is undone. On the controls in `|e⟩` this is
-  `W_{Be}`, and with the controls moved one plaquette to the right, `W_{Bo}`
-  (`LGT.Digital.plaquetteStep_mul_attachKet`).
+  `W_{Be}`, and with the controls moved to the odd plaquettes, `W_{Bo}`
+  (`LGT.Digital.placedMagneticStep_mul_attachKet`).
 * **The gauge–matter steps**: `𝒰^k_W e^{-i τ Σ_e H_t(e)} 𝒰^{k†}_W` on the system for each link set
-  `k` (`LGT.Digital.torus_gaugeMatter_evolution`); the controls are idle.
+  `k` (`LGT.Digital.LinkSplitting.gaugeMatter_evolution`); the controls are idle.
 * **The electric and mass steps**: `e^{-i τ H_E}` and `e^{-i τ H_M}`, sums of commuting local
   terms, on the system.
 
@@ -38,28 +40,28 @@ the controls to `|e, …, e⟩` (`LGT.Digital.digitalStep_mul_attachKet`), so `n
 approximates `e^{-iHt}` with the error bound of `LGT.Digital.norm_lie_digitalOrder_sub_exp_le`
 (`LGT.Digital.norm_digitalStep_pow_mul_attachKet_sub_le`).
 
-The magnetic terms are indexed by a plaquette and an orientation (`LGT.Digital.torusPart`). When
-the plaquette data list both orientations, the closed path of `(x, true)` having the inverse
-holonomy of that of `(x, false)` (`LGT.Digital.HasReversedPlaquettes`), the two terms of the
-plaquette `x` are `β_{x,+} Tr U_□(x) + β_{x,-} Tr U_□(x)†`, the Hermitian form
-`λ (Tr U_□ + Tr U_□†)` of the source for `β_{x,±} = λ`, and one control realizes both. The gauge
-system and the couplings are arbitrary here: the hypotheses are the properties
-`LGT.Digital.HasDigitalStep`. The models of `LGTLean.Models.FiniteGroupFermion.Digital` and
-`LGTLean.Models.FiniteGroupFermion.Colour`, the gauge systems of the source on the configuration
-matrices, have them.
+The magnetic terms are indexed by a plaquette and an orientation
+(`LGT.Digital.LinkSplitting.termPart`). When the plaquette data list both orientations, the closed
+path of `(x, true)` having the inverse holonomy of that of `(x, false)`
+(`LGT.Digital.HasReversedPlaquettes`), the two terms of the plaquette `x` are `β_{x,+} Tr U_□(x) +
+β_{x,-} Tr U_□(x)†`, the Hermitian form `λ (Tr U_□ + Tr U_□†)` of the source for `β_{x,±} = λ`, and
+one control realizes both. The gauge system and the couplings are arbitrary here: the hypotheses are
+the properties `LGT.Digital.HasDigitalStep`. The models of
+`LGTLean.Models.FiniteGroupFermion.Digital` and `LGTLean.Models.FiniteGroupFermion.Colour`, the
+gauge systems of the source on the configuration matrices, have them.
 
 Source: Zohar, Farace, Reznik and Cirac, arXiv:1607.08121, `DigSimLong_Final.tex`: the
 Hamiltonian and its parts (lines 381–452), the parallel magnetic sequence (lines 554–611), the
 gauge–matter steps (lines 613–686), the local terms (lines 699–701) and `EqSeq` (lines 703–709).
 
-**Scope restriction (finite groups, even torus):** as in `LGTLean.Reduction.Digital.Magnetic`
-and `LGTLean.Reduction.Digital.Sequence`. Documented in
+**Scope restriction (finite groups):** as in `LGTLean.Reduction.Digital.Magnetic`. Documented in
 `docs/paper-gaps/zfrc16_stator_plaquette.tex`.
 
 ## Main definitions
 
 * `LGT.Digital.IsLinkDiagonal` — the links are in the group-element basis of the matrices.
 * `LGT.Digital.plaquetteStep` — the parallel magnetic step with general control Hamiltonians.
+* `LGT.Digital.placedMagneticStep` — that of the controls placed in plaquettes.
 * `LGT.Digital.plaquetteControl` — the control Hamiltonian of a plaquette in both orientations.
 * `LGT.Digital.HasReversedPlaquettes` — the plaquette data list both orientations.
 * `LGT.Digital.digitalStep` — the product of the eight digital circuits.
@@ -208,44 +210,38 @@ theorem plaquetteStep_mul_attachKet (hol : C → X → G) (f : C → G → ℂ) 
 
 end PlaquetteStep
 
-/-! ### The parts of the Hamiltonian on the torus -/
+/-! ### The parts of the Hamiltonian on a lattice -/
 
-section Torus
+section Lattice
 
 open DigitalPart
 
-/-- The configurations of the links of the `L × L` torus and of the matter. -/
-abbrev TorusConfig (L : ℕ) (G M : Type*) : Type _ :=
-  ((ZMod L × ZMod L) × Bool → G) × M
+/-- The configurations of the links of a lattice and of the matter. -/
+abbrev SystemConfig (E G M : Type*) : Type _ :=
+  (E → G) × M
 
-variable {L : ℕ} [NeZero L] (hL : 2 ∣ L) {G : Type*} [Group G] [Fintype G] [DecidableEq G]
-  {n : Type*} [Fintype n] [DecidableEq n] {D : G →* Matrix n n ℂ}
-  {AL : (ZMod L × ZMod L) × Bool → Type*} {AM : ZMod L × ZMod L → Type*} [∀ e, Ring (AL e)]
+variable {V E P : Type*} [Fintype V] [LinearOrder V] [Fintype E] [DecidableEq E] [Fintype P]
+  {Λ : Lattice V E} (Γ : LinkSplitting Λ) (Ω : EvenOddSplitting P) {G : Type*} [Group G]
+  [Fintype G] [DecidableEq G] {n : Type*} [Fintype n] [DecidableEq n]
+  {D : G →* Matrix n n ℂ} {AL : E → Type*} {AM : V → Type*} [∀ e, Ring (AL e)]
   [∀ e, Algebra ℂ (AL e)] [∀ v, Ring (AM v)] [∀ v, Algebra ℂ (AM v)] {M : Type*} [Fintype M]
-  [DecidableEq M] [LinearOrder (ZMod L × ZMod L)]
-  {S : GaugeSystem (squareTorus L) D AL AM (Matrix (TorusConfig L G M) (TorusConfig L G M) ℂ)}
-  (sgn : ∀ v, AM v)
-  (K : S.KogutSusskind ((ZMod L × ZMod L) × Bool) (((ZMod L × ZMod L) × Bool) × Bool))
+  [DecidableEq M]
+  {S : GaugeSystem Λ D AL AM (Matrix (SystemConfig E G M) (SystemConfig E G M) ℂ)}
+  (sgn : ∀ v, AM v) (K : S.KogutSusskind (P × Bool) (E × Bool))
 
-omit [NeZero L] [LinearOrder (ZMod L × ZMod L)] in
-theorem linkPart_ne_magnetic (e : (ZMod L × ZMod L) × Bool) {k : DigitalPart}
-    (hk : k = magneticEven ∨ k = magneticOdd) : linkPart hL e ≠ k := by
-  unfold linkPart
-  rcases hk with rfl | rfl <;> split_ifs <;> simp
-
-/-- **A magnetic part on the torus** is the sum of the magnetic terms of the plaquettes of its
+/-- **A magnetic part of the Hamiltonian** is the sum of the magnetic terms of the plaquettes of its
 parity, in both orientations. Source: arXiv:1607.08121, lines 435–447. -/
-theorem partHamiltonian_torusPart_magnetic {k : DigitalPart}
+theorem partHamiltonian_termPart_magnetic {k : DigitalPart}
     (hk : k = magneticEven ∨ k = magneticOdd) :
-    K.partHamiltonian sgn (torusPart hL) k =
-      ∑ p with (if plaquetteParity hL p.1 = 0 then magneticEven else magneticOdd) = k,
+    K.partHamiltonian sgn (Γ.termPart Ω.parity) k =
+      ∑ p with (if Ω.parity p.1 = 0 then magneticEven else magneticOdd) = k,
         K.plaquetteCoupling p • S.wilsonLoop (K.plaquette p).2 := by
-  have hel : ∀ e, torusPart hL (.inl e) ≠ k := fun e ↦ by
-    rcases hk with rfl | rfl <;> simp [torusPart]
-  have hma : ∀ v, torusPart hL (.inr (.inl v)) ≠ k := fun v ↦ by
-    rcases hk with rfl | rfl <;> simp [torusPart]
-  have hho : ∀ h, torusPart hL (.inr (.inr (.inr h))) ≠ k := fun h ↦
-    linkPart_ne_magnetic hL h.1 hk
+  have hel : ∀ e, Γ.termPart Ω.parity (.inl e) ≠ k := fun e ↦ by
+    rcases hk with rfl | rfl <;> simp [LinkSplitting.termPart]
+  have hma : ∀ v, Γ.termPart Ω.parity (.inr (.inl v)) ≠ k := fun v ↦ by
+    rcases hk with rfl | rfl <;> simp [LinkSplitting.termPart]
+  have hho : ∀ h, Γ.termPart Ω.parity (.inr (.inr (.inr h))) ≠ k := fun h ↦
+    Γ.linkPart_ne_magnetic h.1 hk
   rw [KogutSusskind.partHamiltonian, Finset.sum_filter, Finset.sum_filter, Fintype.sum_sum_type,
     Fintype.sum_sum_type, Fintype.sum_sum_type]
   simp only [hel, hma, hho, ite_false, Finset.sum_const_zero, zero_add, add_zero]
@@ -255,41 +251,37 @@ theorem partHamiltonian_torusPart_magnetic {k : DigitalPart}
 `H_{Be} = Σ_{x even} (β_{x,+} Tr U_□(x) + β_{x,-} Tr U_□̄(x))`, the plaquettes in both
 orientations. Source: arXiv:1607.08121, lines 437–442. -/
 theorem partHamiltonian_magneticEven :
-    K.partHamiltonian sgn (torusPart hL) magneticEven =
-      ∑ j : EvenPlaquette hL, ∑ b : Bool,
-        K.plaquetteCoupling (j.val, b) • S.wilsonLoop (K.plaquette (j.val, b)).2 := by
-  rw [partHamiltonian_torusPart_magnetic hL sgn K (Or.inl rfl), Finset.sum_filter,
+    K.partHamiltonian sgn (Γ.termPart Ω.parity) magneticEven =
+      ∑ i : Ω.Even, ∑ b : Bool,
+        K.plaquetteCoupling (i.val, b) • S.wilsonLoop (K.plaquette (i.val, b)).2 := by
+  rw [partHamiltonian_termPart_magnetic Γ Ω sgn K (Or.inl rfl), Finset.sum_filter,
     Fintype.sum_prod_type]
-  calc _ = ∑ v, if plaquetteParity hL v = 0 then
+  calc _ = ∑ v, if Ω.parity v = 0 then
         ∑ b : Bool, K.plaquetteCoupling (v, b) • S.wilsonLoop (K.plaquette (v, b)).2 else 0 :=
-        Finset.sum_congr rfl fun v _ ↦ by by_cases h : plaquetteParity hL v = 0 <;> simp [h]
+        Finset.sum_congr rfl fun v _ ↦ by by_cases h : Ω.parity v = 0 <;> simp [h]
     _ = _ := by
-      rw [← Finset.sum_filter, Finset.sum_subtype _ (p := fun v ↦ plaquetteParity hL v = 0)
-        (by simp)]
+      rw [← Finset.sum_filter, Finset.sum_subtype _ (p := fun v ↦ Ω.parity v = 0) (by simp)]
 
-/-- **The magnetic part of the odd plaquettes**, `H_{Bo}`, indexed by the even plaquettes moved
-one plaquette to the right, in both orientations. Source: arXiv:1607.08121, lines 437–442
-and 611. -/
+/-- **The magnetic part of the odd plaquettes**, `H_{Bo}`, in both orientations. Source:
+arXiv:1607.08121, lines 437–442 and 611. -/
 theorem partHamiltonian_magneticOdd :
-    K.partHamiltonian sgn (torusPart hL) magneticOdd =
-      ∑ j : EvenPlaquette hL, ∑ b : Bool, K.plaquetteCoupling (j.val + (1, 0), b) •
-        S.wilsonLoop (K.plaquette (j.val + (1, 0), b)).2 := by
-  rw [partHamiltonian_torusPart_magnetic hL sgn K (Or.inr rfl), Finset.sum_filter,
+    K.partHamiltonian sgn (Γ.termPart Ω.parity) magneticOdd =
+      ∑ i : {i // ¬Ω.parity i = 0}, ∑ b : Bool,
+        K.plaquetteCoupling (i.val, b) • S.wilsonLoop (K.plaquette (i.val, b)).2 := by
+  rw [partHamiltonian_termPart_magnetic Γ Ω sgn K (Or.inr rfl), Finset.sum_filter,
     Fintype.sum_prod_type]
-  calc _ = ∑ v, if ¬plaquetteParity hL v = 0 then
+  calc _ = ∑ v, if ¬Ω.parity v = 0 then
         ∑ b : Bool, K.plaquetteCoupling (v, b) • S.wilsonLoop (K.plaquette (v, b)).2 else 0 :=
-        Finset.sum_congr rfl fun v _ ↦ by by_cases h : plaquetteParity hL v = 0 <;> simp [h]
+        Finset.sum_congr rfl fun v _ ↦ by by_cases h : Ω.parity v = 0 <;> simp [h]
     _ = _ := by
-      rw [← Finset.sum_filter, Finset.sum_subtype _ (p := fun v ↦ ¬plaquetteParity hL v = 0)
-        (by simp)]
-      exact (Fintype.sum_equiv (evenToOdd hL) _ _ fun j ↦ rfl).symm
+      rw [← Finset.sum_filter, Finset.sum_subtype _ (p := fun v ↦ ¬Ω.parity v = 0) (by simp)]
 
 variable (D) in
 /-- **The control Hamiltonian of a plaquette** `v`, as a function of the group element `h` of the
 control: `β_{v,+} Tr D(h) + β_{v,-} Tr D(h⁻¹)`, with `β_{v,+}`, `β_{v,-}` the couplings of the
 plaquette in its two orientations. For `β_{v,±} = λ_B` and a unitary `D` it is
 `H̃_B = λ_B Tr(Ũ + Ũ†)`. Source: arXiv:1607.08121, lines 540–542. -/
-def plaquetteControl (v : ZMod L × ZMod L) (h : G) : ℂ :=
+def plaquetteControl (v : P) (h : G) : ℂ :=
   K.plaquetteCoupling (v, false) * (D h).trace + K.plaquetteCoupling (v, true) * (D h⁻¹).trace
 
 /-- **The plaquettes are listed in both orientations**: the closed path of `(v, true)` has the
@@ -297,87 +289,113 @@ inverse holonomy of that of `(v, false)`, as for the plaquette followed backward
 (`LGT.Lattice.Path.holonomy_reverse`). Then the two magnetic terms of `v` are
 `β_{v,+} Tr U_□ + β_{v,-} Tr U_□†`. Source: arXiv:1607.08121, lines 389–398. -/
 def HasReversedPlaquettes : Prop :=
-  ∀ v (g : (ZMod L × ZMod L) × Bool → G),
+  ∀ v (g : E → G),
     (K.plaquette (v, true)).2.holonomy g = ((K.plaquette (v, false)).2.holonomy g)⁻¹
 
 variable {Q : ∀ e, G → AL e} (hQ : ∀ e, (S.link e).IsGroupElementBasis (Q e))
   (hdiag : IsLinkDiagonal S Q) (hrev : HasReversedPlaquettes K)
 
+omit [Fintype V] [LinearOrder V] [Fintype P] in
 include hQ hdiag hrev in
-/-- In the group-element basis the even magnetic part is diagonal: on the configuration `q` it
-is the control Hamiltonian of each even plaquette at its holonomy. -/
-theorem partHamiltonian_magneticEven_eq_diagonal :
-    K.partHamiltonian sgn (torusPart hL) magneticEven =
-      diagonal fun q ↦ ∑ j : EvenPlaquette hL,
-        plaquetteControl D K j.val ((K.plaquette (j.val, false)).2.holonomy q.1) := by
-  rw [partHamiltonian_magneticEven]
+/-- In the group-element basis the two magnetic terms of a plaquette are diagonal: on the
+configuration `q` they are the control Hamiltonian of the plaquette at its holonomy. -/
+theorem sum_plaquetteCoupling_smul_wilsonLoop_eq_diagonal (i : P) :
+    ∑ b : Bool, K.plaquetteCoupling (i, b) • S.wilsonLoop (K.plaquette (i, b)).2 =
+      diagonal fun q ↦ plaquetteControl D K i ((K.plaquette (i, false)).2.holonomy q.1) := by
   simp only [Fintype.sum_bool, wilsonLoop_eq_diagonal hQ hdiag, ← diagonal_smul, diagonal_add]
-  rw [← diagonal_finsetSum]
   congr 1
   funext q
-  refine Finset.sum_congr rfl fun j _ ↦ ?_
-  simp only [Pi.smul_apply, smul_eq_mul, plaquetteControl, hrev j.val q.1]
+  simp only [Pi.smul_apply, smul_eq_mul, plaquetteControl, hrev i q.1]
   ring
 
-include hQ hdiag hrev in
-/-- In the group-element basis the odd magnetic part is diagonal. -/
-theorem partHamiltonian_magneticOdd_eq_diagonal :
-    K.partHamiltonian sgn (torusPart hL) magneticOdd =
-      diagonal fun q ↦ ∑ j : EvenPlaquette hL, plaquetteControl D K (j.val + (1, 0))
-        ((K.plaquette (j.val + (1, 0), false)).2.holonomy q.1) := by
-  rw [partHamiltonian_magneticOdd]
-  simp only [Fintype.sum_bool, wilsonLoop_eq_diagonal hQ hdiag, ← diagonal_smul, diagonal_add]
-  rw [← diagonal_finsetSum]
-  congr 1
-  funext q
+variable (D) in
+/-- **The energy of the plaquettes in which controls are placed**, on a configuration of the links
+and the matter: the sum over the placed controls of the control Hamiltonian of the plaquette at
+its holonomy. -/
+def placedEnergy {C : Type*} [Fintype C] (pos : C → Option P) (q : SystemConfig E G M) : ℂ :=
+  ∑ j, (pos j).elim 0 fun i ↦ plaquetteControl D K i ((K.plaquette (i, false)).2.holonomy q.1)
+
+omit [Fintype V] [LinearOrder V] [Fintype P] in
+theorem diagonal_placedEnergy {C : Type*} [Fintype C] (pos : C → Option P) :
+    diagonal (placedEnergy D K pos) = ∑ j, (pos j).elim 0 fun i ↦
+      (diagonal fun q ↦ plaquetteControl D K i ((K.plaquette (i, false)).2.holonomy q.1) :
+        Matrix (SystemConfig E G M) (SystemConfig E G M) ℂ) := by
+  change diagonal (fun q ↦ ∑ j, _) = _
+  rw [diagonal_finsetSum]
   refine Finset.sum_congr rfl fun j _ ↦ ?_
-  simp only [Pi.smul_apply, smul_eq_mul, plaquetteControl, hrev (j.val + (1, 0)) q.1]
-  ring
+  cases pos j with
+  | none => exact diagonal_zero
+  | some i => rfl
+
+include hQ hdiag hrev in
+/-- In the group-element basis the even magnetic part is diagonal. -/
+theorem partHamiltonian_magneticEven_eq_diagonal :
+    K.partHamiltonian sgn (Γ.termPart Ω.parity) magneticEven =
+      diagonal (placedEnergy D K Ω.evenPos) := by
+  rw [partHamiltonian_magneticEven, diagonal_placedEnergy]
+  exact Finset.sum_congr rfl fun i _ ↦
+    sum_plaquetteCoupling_smul_wilsonLoop_eq_diagonal K hQ hdiag hrev i.val
+
+include hQ hdiag hrev in
+/-- In the group-element basis the odd magnetic part is diagonal; it is a sum over the controls
+moved to the odd plaquettes. -/
+theorem partHamiltonian_magneticOdd_eq_diagonal :
+    K.partHamiltonian sgn (Γ.termPart Ω.parity) magneticOdd =
+      diagonal (placedEnergy D K Ω.oddPos) := by
+  rw [partHamiltonian_magneticOdd, diagonal_placedEnergy, Ω.sum_elim_oddPos]
+  exact Finset.sum_congr rfl fun i _ ↦
+    sum_plaquetteCoupling_smul_wilsonLoop_eq_diagonal K hQ hdiag hrev i.val
 
 /-! ### The digital circuits and the time step -/
 
 variable (D) in
-/-- **The magnetic step of the even plaquettes**, `W_{Be}`: one control in each even plaquette,
-translated by the holonomy of the plaquette, evolving by its control Hamiltonian.
-Source: arXiv:1607.08121, lines 536–608. -/
-def magneticEvenStep (s : ℂ) :
-    Matrix (TorusConfig L G M × (EvenPlaquette hL → G))
-      (TorusConfig L G M × (EvenPlaquette hL → G)) ℂ :=
-  plaquetteStep (fun j q ↦ (K.plaquette (j.val, false)).2.holonomy q.1)
-    (fun j ↦ plaquetteControl D K j.val) s
+/-- **The parallel magnetic step of controls placed in plaquettes**: the control `j` is translated
+by the holonomy of the plaquette `pos j` and evolves by its control Hamiltonian; a control with
+`pos j = none` rests. With one control in each even plaquette it is `W_{Be}`
+(`Ω.evenPos`), and with the same controls moved to the odd plaquettes `W_{Bo}` (`Ω.oddPos`).
+Source: arXiv:1607.08121, lines 536–611. -/
+def placedMagneticStep {C : Type*} [Fintype C] [DecidableEq C] (pos : C → Option P) (s : ℂ) :
+    Matrix (SystemConfig E G M × (C → G)) (SystemConfig E G M × (C → G)) ℂ :=
+  plaquetteStep (fun j q ↦ (pos j).elim 1 fun i ↦ (K.plaquette (i, false)).2.holonomy q.1)
+    (fun j h ↦ (pos j).elim 0 fun i ↦ plaquetteControl D K i h) s
 
-variable (D) in
-/-- **The magnetic step of the odd plaquettes**, `W_{Bo}`: the controls moved one plaquette to
-the right. Source: arXiv:1607.08121, lines 554–611. -/
-def magneticOddStep (s : ℂ) :
-    Matrix (TorusConfig L G M × (EvenPlaquette hL → G))
-      (TorusConfig L G M × (EvenPlaquette hL → G)) ℂ :=
-  plaquetteStep (fun j q ↦ (K.plaquette (j.val + (1, 0), false)).2.holonomy q.1)
-    (fun j ↦ plaquetteControl D K (j.val + (1, 0))) s
+omit [LinearOrder V] [Fintype V] [Fintype P] in
+/-- **The parallel magnetic step is exact**: on the controls in `|e⟩` it acts on the system as
+`e^{s Σ_j H_B(pos j)}`. Source: arXiv:1607.08121, `WBedef`, lines 597–609. -/
+theorem placedMagneticStep_mul_attachKet {C : Type*} [Fintype C] [DecidableEq C]
+    (pos : C → Option P) (s : ℂ) :
+    placedMagneticStep D K pos s * attachKet (Pi.single (1 : C → G) (1 : ℂ)) =
+      attachKet (Pi.single (1 : C → G) (1 : ℂ)) * exp (s • diagonal (placedEnergy D K pos)) := by
+  rw [placedMagneticStep, plaquetteStep_mul_attachKet]
+  congr 4
+  funext q
+  exact Finset.sum_congr rfl fun j _ ↦ by cases pos j <;> rfl
+
+variable [DecidableEq P]
 
 /-- **The gauge–matter step of a link set** `k`: `𝒰^k_W e^{s Σ_{e ∈ k} H_t(e)} 𝒰^{k†}_W`, the
 free tunnelling conjugated by the gauge–matter interactions of the links of `k`.
 Source: arXiv:1607.08121, lines 667–686. -/
-def gaugeMatterStep (t t' : (ZMod L × ZMod L) × Bool → ℂ) (s : ℂ) (k : DigitalPart) :
-    Matrix (TorusConfig L G M) (TorusConfig L G M) ℂ :=
-  (S.parallelGaugeMatterUnit hQ (partLinks hL k) : Matrix _ _ ℂ) *
-    exp (s • ((partLinks hL k).map fun e ↦ S.hoppingTerm sgn (t e) (t' e) e).sum) *
-    (↑(S.parallelGaugeMatterUnit hQ (partLinks hL k))⁻¹ :
-      Matrix (TorusConfig L G M) (TorusConfig L G M) ℂ)
+def gaugeMatterStep (t t' : E → ℂ) (s : ℂ) (k : DigitalPart) :
+    Matrix (SystemConfig E G M) (SystemConfig E G M) ℂ :=
+  (S.parallelGaugeMatterUnit hQ (Γ.partLinks k) : Matrix _ _ ℂ) *
+    exp (s • ((Γ.partLinks k).map fun e ↦ S.hoppingTerm sgn (t e) (t' e) e).sum) *
+    (↑(S.parallelGaugeMatterUnit hQ (Γ.partLinks k))⁻¹ :
+      Matrix (SystemConfig E G M) (SystemConfig E G M) ℂ)
 
 /-- **The product of the eight digital circuits**, in the order of `EqSeq`: the two magnetic
 steps with the controls, the four gauge–matter steps, and the electric and mass evolutions, the
 last six on the system alone. Source: arXiv:1607.08121, `EqSeq`, lines 703–709. -/
-def digitalStep (t t' : (ZMod L × ZMod L) × Bool → ℂ) (s : ℂ) :
-    Matrix (TorusConfig L G M × (EvenPlaquette hL → G))
-      (TorusConfig L G M × (EvenPlaquette hL → G)) ℂ :=
-  (exp (s • K.partHamiltonian sgn (torusPart hL) mass) ⊗ₖ 1) *
-    (exp (s • K.partHamiltonian sgn (torusPart hL) electric) ⊗ₖ 1) *
-    (gaugeMatterStep hL sgn hQ t t' s oddVertical ⊗ₖ 1) *
-    (gaugeMatterStep hL sgn hQ t t' s oddHorizontal ⊗ₖ 1) *
-    (gaugeMatterStep hL sgn hQ t t' s evenVertical ⊗ₖ 1) *
-    (gaugeMatterStep hL sgn hQ t t' s evenHorizontal ⊗ₖ 1) *
-    (magneticEvenStep hL D K s * magneticOddStep hL D K s)
+def digitalStep (t t' : E → ℂ) (s : ℂ) :
+    Matrix (SystemConfig E G M × (Ω.Even → G))
+      (SystemConfig E G M × (Ω.Even → G)) ℂ :=
+  (exp (s • K.partHamiltonian sgn (Γ.termPart Ω.parity) mass) ⊗ₖ 1) *
+    (exp (s • K.partHamiltonian sgn (Γ.termPart Ω.parity) electric) ⊗ₖ 1) *
+    (gaugeMatterStep Γ sgn hQ t t' s oddVertical ⊗ₖ 1) *
+    (gaugeMatterStep Γ sgn hQ t t' s oddHorizontal ⊗ₖ 1) *
+    (gaugeMatterStep Γ sgn hQ t t' s evenVertical ⊗ₖ 1) *
+    (gaugeMatterStep Γ sgn hQ t t' s evenHorizontal ⊗ₖ 1) *
+    (placedMagneticStep D K Ω.evenPos s * placedMagneticStep D K Ω.oddPos s)
 
 theorem kronecker_one_mul_attachKet_mul {a b : Type*} [Fintype a] [DecidableEq a] [Fintype b]
     [DecidableEq b] (R Y : Matrix a a ℂ) (v : b → ℂ) :
@@ -391,8 +409,7 @@ basis, `Q e g` projecting the link `e` onto `g`; the plaquettes are listed in bo
 the Jordan–Wigner string elements are gauge invariant; and the hopping is along every link and
 back, with couplings `t`, `t'`. Everything about the digital simulation is proved from these
 properties, for every gauge system; a model is an instance once they are checked. -/
-structure HasDigitalStep (K : S.KogutSusskind ((ZMod L × ZMod L) × Bool)
-    (((ZMod L × ZMod L) × Bool) × Bool)) (t t' : (ZMod L × ZMod L) × Bool → ℂ) : Prop where
+structure HasDigitalStep (K : S.KogutSusskind (P × Bool) (E × Bool)) (t t' : E → ℂ) : Prop where
   /-- The links are in the group-element basis. -/
   isGroupElementBasis : ∀ e, (S.link e).IsGroupElementBasis (Q e)
   /-- The projections onto group elements are diagonal. -/
@@ -405,12 +422,12 @@ structure HasDigitalStep (K : S.KogutSusskind ((ZMod L × ZMod L) × Bool)
   eq_linkHopping : K = KogutSusskind.linkHopping S K.electric K.electric_mem K.mass K.mass_mem
     K.plaquette K.plaquetteCoupling t t'
 
-variable {sgn K} {t t' : (ZMod L × ZMod L) × Bool → ℂ} (h : HasDigitalStep S sgn Q K t t')
+variable {sgn K} {t t' : E → ℂ} (h : HasDigitalStep S sgn Q K t t')
 
 variable (G) in
 /-- The controls of the even plaquettes in `|e, …, e⟩`, attached to a state of the system. -/
-abbrev controlsKet (X : Type*) [DecidableEq X] : Matrix (X × (EvenPlaquette hL → G)) X ℂ :=
-  attachKet (Pi.single (1 : EvenPlaquette hL → G) (1 : ℂ))
+abbrev controlsKet (X : Type*) [DecidableEq X] : Matrix (X × (Ω.Even → G)) X ℂ :=
+  attachKet (Pi.single (1 : Ω.Even → G) (1 : ℂ))
 
 include h in
 /-- **The digital time step is exact**: the eight digital circuits, applied to `|ψ⟩ ⊗ |e, …, e⟩`,
@@ -419,31 +436,31 @@ product of the exponentials of the eight parts of the Hamiltonian (`EqSeq`, with
 return the controls to `|e, …, e⟩`. The hopping is along every link and back with couplings `t`,
 `t'`. Source: arXiv:1607.08121, lines 554–709. -/
 theorem digitalStep_mul_attachKet (s : ℂ) :
-    digitalStep hL sgn K h.isGroupElementBasis t t' s * controlsKet hL G (TorusConfig L G M) =
-      controlsKet hL G (TorusConfig L G M) *
-        step (K.partHamiltonian sgn (torusPart hL)) digitalOrder s := by
+    digitalStep Γ Ω sgn K h.isGroupElementBasis t t' s * controlsKet Ω G (SystemConfig E G M) =
+      controlsKet Ω G (SystemConfig E G M) *
+        step (K.partHamiltonian sgn (Γ.termPart Ω.parity)) digitalOrder s := by
   obtain ⟨hQ, hdiag, hrev, hτ, hK⟩ := h
   have hGM : ∀ k ∈ [evenHorizontal, evenVertical, oddHorizontal, oddVertical],
-      gaugeMatterStep hL sgn hQ t t' s k = exp (s • K.partHamiltonian sgn (torusPart hL) k) :=
+      gaugeMatterStep Γ sgn hQ t t' s k = exp (s • K.partHamiltonian sgn (Γ.termPart Ω.parity) k) :=
     fun k hk ↦ by
-      have h := torus_gaugeMatter_evolution hL S sgn hτ hQ K.electric K.electric_mem K.mass
-        K.mass_mem K.plaquette K.plaquetteCoupling t t' s hk
+      have h := Γ.gaugeMatter_evolution S sgn hτ hQ K.electric K.electric_mem K.mass
+        K.mass_mem Ω.parity K.plaquette K.plaquetteCoupling t t' s hk
       rw [← hK] at h
       rw [gaugeMatterStep]
       exact h
-  have hBe : magneticEvenStep hL D K s * controlsKet hL G (TorusConfig L G M) =
-      controlsKet hL G (TorusConfig L G M) *
-        exp (s • K.partHamiltonian sgn (torusPart hL) magneticEven) := by
-    rw [magneticEvenStep, plaquetteStep_mul_attachKet,
-      partHamiltonian_magneticEven_eq_diagonal hL sgn K hQ hdiag hrev]
-  have hBo : magneticOddStep hL D K s * controlsKet hL G (TorusConfig L G M) =
-      controlsKet hL G (TorusConfig L G M) *
-        exp (s • K.partHamiltonian sgn (torusPart hL) magneticOdd) := by
-    rw [magneticOddStep, plaquetteStep_mul_attachKet,
-      partHamiltonian_magneticOdd_eq_diagonal hL sgn K hQ hdiag hrev]
+  have hBe : placedMagneticStep D K Ω.evenPos s * controlsKet Ω G (SystemConfig E G M) =
+      controlsKet Ω G (SystemConfig E G M) *
+        exp (s • K.partHamiltonian sgn (Γ.termPart Ω.parity) magneticEven) := by
+    rw [placedMagneticStep_mul_attachKet,
+      partHamiltonian_magneticEven_eq_diagonal Γ Ω sgn K hQ hdiag hrev]
+  have hBo : placedMagneticStep D K Ω.oddPos s * controlsKet Ω G (SystemConfig E G M) =
+      controlsKet Ω G (SystemConfig E G M) *
+        exp (s • K.partHamiltonian sgn (Γ.termPart Ω.parity) magneticOdd) := by
+    rw [placedMagneticStep_mul_attachKet,
+      partHamiltonian_magneticOdd_eq_diagonal Γ Ω sgn K hQ hdiag hrev]
   rw [step_digitalOrder, digitalStep]
   simp only [Matrix.mul_assoc]
-  rw [hBo, ← Matrix.mul_assoc (magneticEvenStep hL D K s), hBe, Matrix.mul_assoc]
+  rw [hBo, ← Matrix.mul_assoc (placedMagneticStep D K Ω.evenPos s), hBe, Matrix.mul_assoc]
   simp only [kronecker_one_mul_attachKet_mul]
   rw [hGM _ (by simp), hGM _ (by simp), hGM _ (by simp), hGM _ (by simp)]
 
@@ -452,36 +469,36 @@ include h in
 (`z = -it`) act on `|ψ⟩ ⊗ |e, …, e⟩` as `W(t/n)^n` on the system and return the controls to
 `|e, …, e⟩`. Source: arXiv:1607.08121, lines 449–452 and 703–709. -/
 theorem digitalStep_pow_mul_attachKet (z : ℂ) (m : ℕ) :
-    digitalStep hL sgn K h.isGroupElementBasis t t' (z / m) ^ m *
-        controlsKet hL G (TorusConfig L G M) =
-      controlsKet hL G (TorusConfig L G M) *
-        lie (K.partHamiltonian sgn (torusPart hL)) digitalOrder z m := by
+    digitalStep Γ Ω sgn K h.isGroupElementBasis t t' (z / m) ^ m *
+        controlsKet Ω G (SystemConfig E G M) =
+      controlsKet Ω G (SystemConfig E G M) *
+        lie (K.partHamiltonian sgn (Γ.termPart Ω.parity)) digitalOrder z m := by
   rw [lie]
   generalize z / m = s
   induction m with
   | zero => simp
   | succ m ih =>
-    rw [pow_succ, Matrix.mul_assoc, digitalStep_mul_attachKet hL h,
+    rw [pow_succ, Matrix.mul_assoc, digitalStep_mul_attachKet Γ Ω h,
       ← Matrix.mul_assoc, ih, Matrix.mul_assoc, ← pow_succ]
 
-omit [LinearOrder (ZMod L × ZMod L)] in
+omit [LinearOrder V] in
 theorem norm_attachKet_single_le :
-    ‖(attachKet (Pi.single (1 : EvenPlaquette hL → G) (1 : ℂ)) :
-      Matrix (TorusConfig L G M × (EvenPlaquette hL → G)) (TorusConfig L G M) ℂ)‖ ≤ 1 := by
-  have h1 : ‖(1 : Matrix (TorusConfig L G M) (TorusConfig L G M) ℂ)‖ ≤ 1 := by
-    have h := l2_opNorm_conjTranspose_mul_self (1 : Matrix (TorusConfig L G M)
-      (TorusConfig L G M) ℂ)
+    ‖(attachKet (Pi.single (1 : Ω.Even → G) (1 : ℂ)) :
+      Matrix (SystemConfig E G M × (Ω.Even → G)) (SystemConfig E G M) ℂ)‖ ≤ 1 := by
+  have h1 : ‖(1 : Matrix (SystemConfig E G M) (SystemConfig E G M) ℂ)‖ ≤ 1 := by
+    have h := l2_opNorm_conjTranspose_mul_self (1 : Matrix (SystemConfig E G M)
+      (SystemConfig E G M) ℂ)
     rw [conjTranspose_one, Matrix.one_mul] at h
-    nlinarith [norm_nonneg (1 : Matrix (TorusConfig L G M) (TorusConfig L G M) ℂ)]
-  have h := l2_opNorm_conjTranspose_mul_self (attachKet (Pi.single (1 : EvenPlaquette hL → G)
-    (1 : ℂ)) : Matrix (TorusConfig L G M × (EvenPlaquette hL → G)) (TorusConfig L G M) ℂ)
+    nlinarith [norm_nonneg (1 : Matrix (SystemConfig E G M) (SystemConfig E G M) ℂ)]
+  have h := l2_opNorm_conjTranspose_mul_self (attachKet (Pi.single (1 : Ω.Even → G)
+    (1 : ℂ)) : Matrix (SystemConfig E G M × (Ω.Even → G)) (SystemConfig E G M) ℂ)
   rw [conjTranspose_attachKet_mul_attachKet] at h
-  have hv : star (Pi.single (1 : EvenPlaquette hL → G) (1 : ℂ)) ⬝ᵥ
-      Pi.single (1 : EvenPlaquette hL → G) (1 : ℂ) = 1 := by
+  have hv : star (Pi.single (1 : Ω.Even → G) (1 : ℂ)) ⬝ᵥ
+      Pi.single (1 : Ω.Even → G) (1 : ℂ) = 1 := by
     simp [dotProduct, Pi.single_apply]
   rw [hv, one_smul] at h
-  nlinarith [norm_nonneg (attachKet (Pi.single (1 : EvenPlaquette hL → G) (1 : ℂ)) :
-    Matrix (TorusConfig L G M × (EvenPlaquette hL → G)) (TorusConfig L G M) ℂ)]
+  nlinarith [norm_nonneg (attachKet (Pi.single (1 : Ω.Even → G) (1 : ℂ)) :
+    Matrix (SystemConfig E G M × (Ω.Even → G)) (SystemConfig E G M) ℂ)]
 
 include h in
 /-- **The digital simulation approximates the evolution of the Kogut–Susskind Hamiltonian**: on
@@ -490,18 +507,18 @@ by at most the Trotter error `M^(8n+3)/(2n) |z|² Σ_{i<j} ‖[H_i, H_j]‖` of
 `LGT.Digital.norm_lie_digitalOrder_sub_exp_le`, where `H` is the Hamiltonian with fermionic
 matter and `H_k` its eight parts. Source: arXiv:1607.08121, lines 449–452 and 703–709. -/
 theorem norm_digitalStep_pow_mul_attachKet_sub_le {z : ℂ} {m : ℕ} (hm : 0 < m) {Mb : ℝ}
-    (hM : ExpBound (K.partHamiltonian sgn (torusPart hL)) digitalOrder (z / m) Mb)
+    (hM : ExpBound (K.partHamiltonian sgn (Γ.termPart Ω.parity)) digitalOrder (z / m) Mb)
     (hM1 : 1 ≤ Mb) :
-    ‖digitalStep hL sgn K h.isGroupElementBasis t t' (z / m) ^ m *
-          controlsKet hL G (TorusConfig L G M) -
-        controlsKet hL G (TorusConfig L G M) *
+    ‖digitalStep Γ Ω sgn K h.isGroupElementBasis t t' (z / m) ^ m *
+          controlsKet Ω G (SystemConfig E G M) -
+        controlsKet Ω G (SystemConfig E G M) *
           exp (z • K.fermionicHamiltonian sgn)‖ ≤
       Mb ^ (8 * m + 3) / (2 * m) * ‖z‖ ^ 2 *
-        commSum (K.partHamiltonian sgn (torusPart hL)) digitalOrder := by
-  rw [digitalStep_pow_mul_attachKet hL h, ← Matrix.mul_sub,
-    ← KogutSusskind.sum_partHamiltonian sgn K (torusPart hL)]
+        commSum (K.partHamiltonian sgn (Γ.termPart Ω.parity)) digitalOrder := by
+  rw [digitalStep_pow_mul_attachKet Γ Ω h, ← Matrix.mul_sub,
+    ← KogutSusskind.sum_partHamiltonian sgn K (Γ.termPart Ω.parity)]
   refine (l2_opNorm_mul _ _).trans ?_
-  refine (mul_le_of_le_one_left (norm_nonneg _) (norm_attachKet_single_le hL)).trans ?_
+  refine (mul_le_of_le_one_left (norm_nonneg _) (norm_attachKet_single_le Ω)).trans ?_
   exact norm_lie_digitalOrder_sub_exp_le _ hm hM hM1
 
 include h in
@@ -509,14 +526,14 @@ include h in
 of time `t/n` grows, their action on `|ψ⟩ ⊗ |e, …, e⟩` tends to `e^{-iHt} ⊗ |e, …, e⟩` (`z = -it`),
 the error being of order `1/n`. Source: arXiv:1607.08121, lines 449–452. -/
 theorem tendsto_digitalStep_pow_mul_attachKet (z : ℂ) :
-    Tendsto (fun m : ℕ ↦ ‖digitalStep hL sgn K h.isGroupElementBasis t t' (z / m) ^ m *
-          controlsKet hL G (TorusConfig L G M) -
-        controlsKet hL G (TorusConfig L G M) * exp (z • K.fermionicHamiltonian sgn)‖)
+    Tendsto (fun m : ℕ ↦ ‖digitalStep Γ Ω sgn K h.isGroupElementBasis t t' (z / m) ^ m *
+          controlsKet Ω G (SystemConfig E G M) -
+        controlsKet Ω G (SystemConfig E G M) * exp (z • K.fermionicHamiltonian sgn)‖)
       atTop (𝓝 0) := by
-  rcases isEmpty_or_nonempty (TorusConfig L G M) with hX | hX
+  rcases isEmpty_or_nonempty (SystemConfig E G M) with hX | hX
   · refine tendsto_const_nhds.congr fun m ↦ ?_
-    rw [Subsingleton.elim (_ - _ : Matrix _ (TorusConfig L G M) ℂ) 0, norm_zero]
-  set A := K.partHamiltonian sgn (torusPart hL)
+    rw [Subsingleton.elim (_ - _ : Matrix _ (SystemConfig E G M) ℂ) 0, norm_zero]
+  set A := K.partHamiltonian sgn (Γ.termPart Ω.parity)
   have hN := normSum_nonneg A digitalOrder
   have hC := commSum_nonneg A digitalOrder
   refine squeeze_zero' (Eventually.of_forall fun _ ↦ norm_nonneg _) ?_
@@ -524,7 +541,7 @@ theorem tendsto_digitalStep_pow_mul_attachKet (z : ℂ) :
       (Real.exp (11 * (‖z‖ * normSum A digitalOrder)) * ‖z‖ ^ 2 * commSum A digitalOrder / 2))
   filter_upwards [eventually_gt_atTop 0] with k hk
   have hk1 : (1 : ℝ) ≤ k := Nat.one_le_cast.mpr hk
-  refine (norm_digitalStep_pow_mul_attachKet_sub_le hL h hk (expBound_exp_normSum _ _ _)
+  refine (norm_digitalStep_pow_mul_attachKet_sub_le Γ Ω h hk (expBound_exp_normSum _ _ _)
     (Real.one_le_exp (mul_nonneg (norm_nonneg _) (normSum_nonneg _ _)))).trans ?_
   have hexp : Real.exp (‖z / k‖ * normSum A digitalOrder) ^ (8 * k + 3) ≤
       Real.exp (11 * (‖z‖ * normSum A digitalOrder)) := by
@@ -546,7 +563,7 @@ theorem tendsto_digitalStep_pow_mul_attachKet (z : ℂ) :
         k := by
       field_simp
 
-end Torus
+end Lattice
 
 end Digital
 

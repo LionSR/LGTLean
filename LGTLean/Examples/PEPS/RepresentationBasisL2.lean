@@ -96,7 +96,7 @@ variable [DecidableEq K] (hp : Function.Injective p)
 
 /-- **The transformation of a link at its source**, `D(g⁻¹)ᵀ` on `m` in the states `|m n⟩`, as a
 unitary representation. The states of the link are labelled by `K`, through the injective map `p`
-onto the pairs of labels in one sector. Source: arXiv:1511.08426, lines 372–384 and 403–411. -/
+onto the pairs of labels in one sector. Source: arXiv:1511.08426, lines 371–380 and 403–411. -/
 def leftUnitary : G →* RowFiniteUnitary K :=
   RowFiniteUnitary.ofHom (fun g ↦ (leftMatrix (fun g ↦ (D g).matrix) g).submatrix p p)
     (fun g t ↦ (rowFinite_leftMatrix (rowFinite_transpose D) g (p t)).preimage hp.injOn)
@@ -110,7 +110,7 @@ def leftUnitary : G →* RowFiniteUnitary K :=
         conjTranspose_transpose_inv, leftMatrix, inv_inv])
 
 /-- **The transformation of a link at its target**, `D(g)` on `n` in the states `|m n⟩`, as a
-unitary representation. Source: arXiv:1511.08426, lines 372–384 and 403–411. -/
+unitary representation. Source: arXiv:1511.08426, lines 371–380 and 403–411. -/
 def rightUnitary : G →* RowFiniteUnitary K :=
   RowFiniteUnitary.ofHom (fun g ↦ (rightMatrix (fun g ↦ (D g).matrix) g).submatrix p p)
     (fun g t ↦ (rowFinite_rightMatrix (fun g ↦ (D g).rowFinite) g (p t)).preimage hp.injOn)
@@ -211,7 +211,7 @@ theorem memℓp_gpeps_linkTensor (hp : ∀ t, j (p t).1 = j (p t).2)
           ∏ v, A v (pairConfig Λ (fun e ↦ p (q.2 e)) v) (q.1 v) :=
       gpeps_linkTensor_apply Λ A β q.1 (τ := fun e ↦ p (q.2 e)) fun e ↦ hp (q.2 e)
     rw [h, norm_mul, norm_prod, norm_prod, mul_pow, Finset.prod_pow, Finset.prod_pow]
-  rw [memℓp_two_iff]
+  rw [LGT.FluxTail.memℓp_two_iff]
   simp_rw [hcoef]
   refine summable_of_sum_le (c := (∏ e, ∑' t : K, ‖β e (j (p t).1)‖ ^ 2) * ∏ v, max (C v) 0)
     (fun q ↦ by positivity) fun s ↦ ?_

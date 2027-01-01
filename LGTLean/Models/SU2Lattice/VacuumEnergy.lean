@@ -252,7 +252,8 @@ theorem abs_lowestEnergy_staticFermionHamiltonian_sub_le (hΔ : 0 < Δ) (hΔg : 
       LGT.RepBasis.electric (casimir (g2 : ℂ)) (A (linkBasis singletLabel)) =
         ((3 * g2 / 8 : ℝ) : ℂ) • A (linkBasis singletLabel) := fun A hA ↦ by
     have h1 := LinearMap.congr_fun hA linkVacuum
-    simp only [mul_apply_eq_comp, LinearMap.smul_apply, blockProj_linkVacuum] at h1
+    simp only [mul_apply_eq_comp, LinearMap.smul_apply,
+      LGT.RepBasis.blockProj_linkVacuum] at h1
     rw [linkBasis_singletLabel, h1]
     congr 1
     push_cast

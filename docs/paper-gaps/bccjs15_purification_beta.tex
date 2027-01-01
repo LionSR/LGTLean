@@ -1,0 +1,64 @@
+\documentclass{article}
+
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\input{command}
+
+\title{The Imaginary Time of the Vectorized Thermal State}
+\author{}
+\date{2026-12-24}
+
+\begin{document}
+\maketitle
+\gapnote{clarification}{resolved}
+
+\section{Source}
+
+Ba\~nuls, Cichy, Cirac, Jansen and Saito~\cite{Banuls2015Thermal}, file
+\texttt{letter\_bbl.tex}, write the thermal operator as (lines 707--708)
+\begin{align}
+    \rho(\beta)\propto e^{-\beta H}=e^{-\frac\beta2H}\,1\,e^{-\frac\beta2H},
+    \label{eq:bccjs15_beta_state}
+\end{align}
+write an operator as a vector by $|i\rangle\langle j|\mapsto|i\rangle\otimes|j\rangle$, and obtain
+the thermal state ``by applying the imaginary time evolution operator corresponding to
+$\tilde H=H\otimes1+1\otimes H^T$ on the initial vectorized identity'' (lines 709--713). The
+operator then approximated by a product formula is $e^{-\beta\tilde H}$ (lines 717--722). The time
+of the evolution is not named.
+
+\section{Clarification}
+
+Let $|X\rangle$ be the vector of the operator $X$. For every complex $t$
+\begin{align}
+    e^{-t\tilde H}|X\rangle=|e^{-tH}Xe^{-tH}\rangle,
+    \qquad
+    e^{-t\tilde H}|1\rangle=|e^{-2tH}\rangle .
+    \label{eq:bccjs15_beta_evolution}
+\end{align}
+\footnote{Formal declarations: \leanid{ManyBody.exp_doubled_mulVec},
+\leanid{ManyBody.exp_doubled_mulVec_one} in \path{LGTLean/Net/VectorizedThermal.lean}.}
+The thermal operator of (\ref{eq:bccjs15_beta_state}) is therefore reached at the time
+$\beta/2$.\footnote{Formal declaration: \leanid{ManyBody.exp_doubled_mulVec_one_half} in the same
+file.}
+
+The operator $e^{-\beta\tilde H}$ applied to $|1\rangle$ gives $|e^{-2\beta H}\rangle$. This is
+proportional to $|e^{-\beta H}\rangle$ if and only if $e^{-\beta H}$ is a multiple of the
+identity.\footnote{Formal declaration: \leanid{ManyBody.exp_doubled_mulVec_one_eq_smul_iff} in the
+same file.}
+
+\section{Verdict}
+
+No printed equation is false: the product formula holds for every value of its parameter. With the
+convention of (\ref{eq:bccjs15_beta_state}) the parameter $\beta$ of the product formula is half
+the inverse temperature of the state obtained from the vectorized identity.
+
+\begin{thebibliography}{1}
+\bibitem{Banuls2015Thermal}
+M. C. Ba\~nuls, K. Cichy, J. I. Cirac, K. Jansen, and H. Saito,
+\emph{Thermal evolution of the Schwinger model with Matrix Product Operators},
+arXiv:1505.00279.
+\end{thebibliography}
+
+\end{document}

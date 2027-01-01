@@ -43,15 +43,16 @@ theorem sum_mul_laplacian (f x : ZMod L × ZMod L → ℂ) :
   linear_combination h1 + h2 + h3 - h4
 
 theorem mode_neg_laplacian (x : ZMod L × ZMod L → ℂ) (k : ZMod L × ZMod L) :
-    mode (fun v ↦ -laplacian x v) k = symbol k * mode x k := by
-  rw [mode, sum_mul_laplacian, mode, mul_left_comm, mul_sum _ _ (symbol k : ℂ)]
+    SquareTorus.fourier (fun v ↦ -laplacian x v) k = symbol k * SquareTorus.fourier x k := by
+  rw [SquareTorus.fourier, sum_mul_laplacian, SquareTorus.fourier, mul_left_comm, mul_sum _ _
+      (symbol k : ℂ)]
   refine congrArg _ (sum_congr rfl fun v _ ↦ ?_)
   rw [neg_laplacian_wave, mul_assoc]
 
 /-- The electric energy of a real height function in the Fourier modes. -/
 theorem sum_sq_curl_eq (x : ZMod L × ZMod L → ℝ) :
     ∑ e, curl x e ^ 2 =
-      ∑ k ∈ univ.erase 0, symbol k * ‖mode (fun p ↦ (x p : ℂ)) k‖ ^ 2 := by
+      ∑ k ∈ univ.erase 0, symbol k * ‖SquareTorus.fourier (fun p ↦ (x p : ℂ)) k‖ ^ 2 := by
   have h1 : ∑ e, curl x e ^ 2 = ∑ v, x v * -laplacian x v := by
     simp only [sq]
     rw [sum_curl_mul]
@@ -223,15 +224,15 @@ theorem im_stateParam (h0 : ∀ k ≠ 0, 0 < g k) (k : Momentum L) :
 theorem heightsEquiv_add_plaquetteStep (ε : ZMod L × ZMod L → ℝ) (k : Momentum L)
     (M : Based (0 : ZMod L × ZMod L)) (p : ZMod L × ZMod L) :
     heightWeight ε k (heightsEquiv M + plaquetteStep p) =
-      ‖(mode (fun q ↦ ((M : ZMod L × ZMod L → ℤ) q : ℂ) - ε q) k - halfMode {p} k) -
+      ‖(SquareTorus.fourier (fun q ↦ ((M : ZMod L × ZMod L → ℤ) q : ℂ) - ε q) k - halfMode {p} k) -
         halfMode {p} k‖ ^ 2 := by
   have h0 : heightsEquiv M + plaquetteStep p =
       Heights.mk (-(M : ZMod L × ZMod L → ℤ) + Pi.single p 1) := rfl
-  have h1 : mode (fun q ↦
+  have h1 : SquareTorus.fourier (fun q ↦
       (((-(M : ZMod L × ZMod L → ℤ) + Pi.single p 1 : ZMod L × ZMod L → ℤ) q : ℤ) : ℂ) + ε q) k =
-      -(mode (fun q ↦ ((M : ZMod L × ZMod L → ℤ) q : ℂ) - ε q) k -
-        mode (fun q ↦ ((Pi.single p 1 : ZMod L × ZMod L → ℤ) q : ℂ)) k) := by
-    simp only [mode, ← mul_sub, ← sum_sub_distrib, ← mul_neg, ← sum_neg_distrib]
+      -(SquareTorus.fourier (fun q ↦ ((M : ZMod L × ZMod L → ℤ) q : ℂ) - ε q) k -
+        SquareTorus.fourier (fun q ↦ ((Pi.single p 1 : ZMod L × ZMod L → ℤ) q : ℂ)) k) := by
+    simp only [SquareTorus.fourier, ← mul_sub, ← sum_sub_distrib, ← mul_neg, ← sum_neg_distrib]
     refine congrArg _ (sum_congr rfl fun q _ ↦ ?_)
     rw [Pi.add_apply, Pi.neg_apply]
     push_cast
@@ -297,11 +298,13 @@ theorem conj_gaussianState_mul (h0 : ∀ k ≠ 0, 0 < g k) (ε : ZMod L × ZMod 
     conj (gaussianState g h ε (heightsEquiv M)) *
         gaussianState g h ε (heightsEquiv M + plaquetteStep p) =
       ((shiftFactor g * Real.exp (shiftedForm (total g h) (loopCoeff (h / g) {p}) fun k ↦
-          mode (fun q ↦ ((M : ZMod L × ZMod L → ℤ) q : ℂ) - ε q) k - halfMode {p} k) : ℝ) : ℂ) *
+          SquareTorus.fourier (fun q ↦ ((M : ZMod L × ZMod L → ℤ) q : ℂ) - ε q) k - halfMode {p} k)
+              : ℝ) : ℂ) *
         cexp (-I * angle (total g h) (loopCoeff (h / g) {p}) fun k ↦
-          mode (fun q ↦ ((M : ZMod L × ZMod L → ℤ) q : ℂ) - ε q) k - halfMode {p} k) := by
+          SquareTorus.fourier (fun q ↦ ((M : ZMod L × ZMod L → ℤ) q : ℂ) - ε q) k - halfMode {p} k)
+              := by
   have h3 := overlap_exponents (h := h) h0 p fun k ↦
-    mode (fun q ↦ ((M : ZMod L × ZMod L → ℤ) q : ℂ) - ε q) k - halfMode {p} k
+    SquareTorus.fourier (fun q ↦ ((M : ZMod L × ZMod L → ℤ) q : ℂ) - ε q) k - halfMode {p} k
   rw [shiftFactor, ← Real.exp_add, ofReal_exp, ← Complex.exp_add, ← h3, gaussianState,
     stateVec_apply h0 ε (heightPoly_one ε), stateVec_apply h0 ε (heightPoly_one ε),
     one_mul, one_mul, amp, amp, ← Complex.exp_conj, ← Complex.exp_add, map_neg, map_sum, ← neg_add]

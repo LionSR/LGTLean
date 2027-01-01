@@ -39,7 +39,7 @@ open PlaquetteExpansion RectangleTransfer RectangleAverage RectangleMinor Fermio
   FermionFock FermionicPEPS.SU2 FermionicPEPS.GaugedSU2 SU2Half SU2Irreps SquareTorus
 open scoped FermionFock
 
-open private ε_mul_ε ε_mul_ε_mul doublet_inv_transpose
+open private ε_mul_ε_mul doublet_inv_transpose
   from LGTLean.Examples.PEPS.PlaquetteCoefficient
 
 /-! ### Quotients of two expansions -/

@@ -45,7 +45,7 @@ arXiv:1503.02312, `eq:HG`, lines 1749–1760. The role of the last statement is 
 `lemma:new` (line 1557) and Corollary `corol:overall` (line 1707) of Bravyi, DiVincenzo and Loss,
 arXiv:1105.0675: a sum of block-diagonal local terms, weak against the gap of `H₀`, has a ground
 state in the unexcited subspace. There `H₀` is a sum of terms on single spins, and excited spins are
-returned to their ground states one by one (lines 1601–1620). A violated Gauss law cannot be
+returned to their ground states one by one (lines 1601–1622). A violated Gauss law cannot be
 removed at one vertex without changing its neighbours, so that argument is not available, and
 `Repairable` is a hypothesis which that lemma does not have.
 

@@ -417,7 +417,7 @@ theorem hasGroundStateGap_pureCouplings [DecidableEq G] (hD : ∀ g, D g ∈ Mat
     (by positivity) (fun p ↦ ?_) hβ
   · simp [add_comm]
   · rw [map_mul, Matrix.trace_mul_comm, ← map_mul, ← mul_assoc, inv_mul_cancel, one_mul]
-  · simp only [star_trace_eq_trace_inv hD]
+  · simp only [← Matrix.trace_map_inv D (hD _)]
     refine (fourierNorm_smul (β : ℂ)
       ((fun g : E → G ↦ (D ((plaq p).2.holonomy g)).trace) +
         fun g : E → G ↦ (D ((plaq p).2.holonomy g)⁻¹).trace)).le.trans ?_

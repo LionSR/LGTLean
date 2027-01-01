@@ -177,6 +177,19 @@ theorem sum_wave (x : ZMod L × ZMod L) :
     h _ (ZMod.isPrimitive_stdAddChar L), ZMod.card]
   by_cases h1 : x.1 = 0 <;> by_cases h2 : x.2 = 0 <;> simp [h1, h2, Prod.ext_iff, sq]
 
+theorem wave_comm (k x : ZMod L × ZMod L) : wave k x = wave x k := by
+  rw [wave, wave, mul_comm k.1, mul_comm k.2]
+
+theorem wave_add_right (k x y : ZMod L × ZMod L) : wave k (x + y) = wave k x * wave k y := by
+  simp only [wave, ← AddChar.map_add_eq_mul]
+  congr 1
+  simp only [Prod.fst_add, Prod.snd_add]
+  ring
+
+theorem sum_wave_right (k : ZMod L × ZMod L) :
+    ∑ x, wave k x = if k = 0 then (L : ℂ) ^ 2 else 0 := by
+  simp only [wave_comm k, sum_wave]
+
 /-- **The Fourier sum of the Poisson equation**,
 `S(x) = Σ_y Q(y) Σ_{k ≠ 0} e^{2πi k·(x - y) / L} / D(k)`. Source: arXiv:2006.10038v2, lines
 632–634, without the prefactor. -/
@@ -454,6 +467,11 @@ theorem sum_sq_coulombField_le {T : (ZMod L × ZMod L) × Bool → ℝ} {φ : ZM
   rw [map_zero, add_zero] at h
   rw [h, add_right_comm]
   exact le_add_of_nonneg_left (by positivity)
+
+/-- The Fourier components `x_k = L⁻¹ Σ_p e^{ip·k} x_p` of a vector on the plaquettes. Source:
+arXiv:2006.10038v2, line 194. -/
+def fourier (x : ZMod L × ZMod L → ℂ) (k : ZMod L × ZMod L) : ℂ :=
+  (L : ℂ)⁻¹ * ∑ p, wave k p * x p
 
 end SquareTorus
 

@@ -45,7 +45,7 @@ Source: the application is the effective Hamiltonian of arXiv:1503.02312, `eq:HG
 1749–1760, which gives no construction. The commutator equation is that of the local
 Schrieffer–Wolff transformation, Bravyi, DiVincenzo and Loss, Ann. Phys. 326 (2011) 2793,
 arXiv:1105.0675, lines 1799–1895: there it is solved for `H₀` a sum of terms on single spins, by
-the superoperators `L_A` (lines 1865–1883, with the bound `‖X‖ / Δ` of `1/gap`) that remove from a
+the superoperators `L_A` (lines 1865–1876, with the bound `‖X‖ / Δ` of `1/gap`) that remove from a
 term on the spins `A` its matrix elements between the unexcited states of `A` and their complement.
 The averages over a period used here are not taken from that paper. They need the integer
 spectrum of `N` in place of the single-spin structure, and remove every matrix element between

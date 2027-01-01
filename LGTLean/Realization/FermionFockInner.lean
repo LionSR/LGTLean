@@ -87,7 +87,8 @@ private theorem basisInner_apply_basis (K : Module.End ℂ (Fock n)) (s t : Fins
   rw [ManyBody.basisInner_apply, Module.Basis.repr_self, Finsupp.sum_single_index (by simp),
     basisConj_single, one_smul, star_one, one_mul]
 
-private theorem basisInner_cdag (a : n) (u v : Fock n) :
+/-- `⟨c†_a u, v⟩ = ⟨u, c_a v⟩` for the inner product of the occupation basis. -/
+theorem inner_cdag (a : n) (u v : Fock n) :
     ManyBody.basisInner (basis n) (cdag a u) v = ManyBody.basisInner (basis n) u (c a v) := by
   have h : (ManyBody.basisInner (basis n)).comp (cdag a) =
       (ManyBody.basisInner (basis n)).compl₂ (c a) := by
@@ -147,7 +148,7 @@ variable [DecidableEq n]
 theorem fockInner_cdag_left (a : n) (u v : Fock n) :
     fockInner n (cdag a u) v = fockInner n u (c a v) := by
   let := modeOrder n
-  have h := basisInner_cdag a u v
+  have h := inner_cdag a u v
   convert h <;> rfl
 
 /-- `⟨c_a u, v⟩ = ⟨u, c†_a v⟩`. -/
@@ -205,19 +206,14 @@ end Adjoint
 product is `ManyBody.basisInner` of the occupation basis. -/
 theorem fockInner_eq_basisInner [LinearOrder n] :
     fockInner n = ManyBody.basisInner (basis n) := by
-  refine (eq_fockInner ?_ basisInner_cdag fun a u v ↦ ?_).symm
+  refine (eq_fockInner ?_ inner_cdag fun a u v ↦ ?_).symm
   · rw [← basis_empty, ManyBody.basisInner_basis, ite_eq_left rfl]
-  · rw [← ManyBody.star_basisInner, ← basisInner_cdag, ManyBody.star_basisInner]
+  · rw [← ManyBody.star_basisInner, ← inner_cdag, ManyBody.star_basisInner]
 
 /-- The occupation basis is orthonormal. -/
 theorem fockInner_basis_basis [LinearOrder n] (s t : Finset n) :
     fockInner n (basis n s) (basis n t) = if s = t then 1 else 0 := by
   rw [fockInner_eq_basisInner, ManyBody.basisInner_basis]
-
-/-- `⟨c†_a u, v⟩ = ⟨u, c_a v⟩` for the inner product of the occupation basis. -/
-theorem inner_cdag [LinearOrder n] (a : n) (u v : Fock n) :
-    ManyBody.basisInner (basis n) (cdag a u) v = ManyBody.basisInner (basis n) u (c a v) :=
-  basisInner_cdag a u v
 
 /-- `⟨c_a u, v⟩ = ⟨u, c†_a v⟩` for the inner product of the occupation basis. -/
 theorem inner_c [LinearOrder n] (a : n) (u v : Fock n) :

@@ -34,7 +34,7 @@ that is not restricted by a Gauss law leaves all states of the matter
 the charge to its right, transported to the root (`LGT.YangMills.value_electric_embed`).
 
 Source: arXiv:1805.05190, `thetamod`, `H`, `He` (lines 223–243) and appendix `app:Elim` up to `HQT`
-(line 685).
+(lines 679–685).
 -/
 
 open Matrix ManyBody
@@ -60,7 +60,7 @@ variable {𝕜 : Type*} [Field 𝕜] {G : Type*} [Group G] {n : Type*} [Fintype 
 
 /-- **The transformation `Θ` on the open chain** rotates the matter at the site `n` by the product
 `u_0 u_1 ⋯ u_{n-1}` of the link variables to its left.
-Source: arXiv:1805.05190, `thetamod`, line 227, and `tranf`, line 627. -/
+Source: arXiv:1805.05190, `thetamod`, lines 224–228, and `tranf`, lines 625–628. -/
 theorem value_removal_chainTree (hρ : ∀ v, IsRegularRep D (matter v).representation)
     (u : Fin L → G) (ψ : (⨂[𝕜] v, MM v) ⊗[𝕜] (⨂[𝕜] _ : Fin L, Space D)) :
     value u (removal (chainTree L) hρ ψ) =
@@ -129,7 +129,7 @@ theorem treeElectric_chainTree (c : Fin L → 𝕜) :
 include hQ hm in
 /-- **The Coulomb interaction on the open chain**: on the states without total charge
 `κ Σ_e E_e² ↦ -(κ/2) Σ_{n,m} |n - m| Σ_a Q_n(T_a) Q_m(T_a)`.
-Source: arXiv:1805.05190, `He`, line 241, with `V_{n,m} = -|n - m|/2`. -/
+Source: arXiv:1805.05190, `He`, lines 239–243, with `V_{n,m} = -|n - m|/2`. -/
 theorem treeElectric_chainTree_eq_coulomb (κ : 𝕜) :
     treeElectric (chainTree L) Q (fun _ ↦ κ) t m =
       -(κ / 2) • ∑ v : Fin (L + 1), ∑ w : Fin (L + 1), (((v : ℤ) - w).natAbs : 𝕜) •
@@ -176,7 +176,7 @@ def coulombHamiltonian (g2 : ℂ) (m : Fin (L + 1) → ℂ) (ε : Fin L ⊕ Fin 
 (`LGT.YangMills.physicalEquivOfTree`), the Kogut–Susskind Hamiltonian acts as the Hamiltonian of
 fermions with a Coulomb interaction linear in the distance. The group is any matrix group with
 normalized generators `T_a`, for instance `SU(N)`.
-Source: arXiv:1805.05190, `H`, `He` (lines 230–243) and `HQT` (line 685). -/
+Source: arXiv:1805.05190, `H`, `He` (lines 230–243) and `HQT` (lines 679–685). -/
 theorem fermionHamiltonian_chain (ht : IsColourBasis t) (g2 : ℂ) (m : Fin (L + 1) → ℂ)
     (ε : Fin L ⊕ Fin L → ℂ) {χ : ⨂[ℂ] _ : Fin (L + 1), FermionFock.Fock n}
     (hχ : χ ∈ matterInvariants (fermions (Fin (L + 1)) D)) :

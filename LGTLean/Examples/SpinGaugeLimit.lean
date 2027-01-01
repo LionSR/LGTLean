@@ -27,8 +27,8 @@ preserves, for example those with given static charges, with eigenvalues `μ_0 �
 
 The source, lines 1874–1893, states that the matrix elements of the link variable tend to one for
 `m ≪ ℓ`, and compares the models numerically for one plaquette. For the hypercubic lattice see
-`LGT.SpinGauge.hypercubic_gap`: at strong coupling the gap of the spin-gauge model is eventually
-bounded below.
+`LGT.SpinGauge.hypercubic_gap`. At strong coupling the gap is bounded below uniformly in the volume
+and in `ℓ ≥ 1` (`LGTLean/Examples/SpinGaugeStrongCoupling.lean`).
 
 *Proof.* The quadratic forms differ by at most `ε = 4 d / (g⁴ ℓ(ℓ+1))` times the electric energy
 (`LGT.SpinGauge.abs_re_basisInner_sub_le`), and the electric energy is at most `H + v`. So the
@@ -397,34 +397,23 @@ end Convergence
 
 /-! ### The hypercubic lattice -/
 
-/-- **The gap of the spin-gauge model on the hypercubic torus** `(ℤ/L)^D` with `L ≥ 4`, `D ≥ 1`, in
-the sector without charges:
-
-* at every coupling `g ≠ 0` it converges to the gap of compact QED, with error `O(1/ℓ²)`;
-* for `g⁴ ≥ 40 e (D - 1)` it is, for `ℓ` large enough, larger than every number below `4 δ`, where
-  `δ = g²/2 - 4 e (D - 1) / g²` is at least `(4/5) g²/2`.
-
-How large `ℓ` must be may depend on `L`. -/
-theorem hypercubic_gap {L D : ℕ} [NeZero L] (hL : 4 ≤ L) (hD : 1 ≤ D) {g : ℝ} (hg : g ≠ 0) :
+/-- **The gap of the spin-gauge model on the hypercubic torus** `(ℤ/L)^D` with `L ≥ 4`, in
+the sector without charges, converges at every coupling `g ≠ 0` to the gap of compact QED, with
+error `O(1/ℓ²)`. The constant may depend on `L`. -/
+theorem hypercubic_gap {L D : ℕ} [NeZero L] (hL : 4 ≤ L) {g : ℝ} (hg : g ≠ 0) :
     let S := fluxSector (hypercubicTorus L D) 0
     let H := hamiltonianKS (hypercubicTorus L D) (hypercubicSquares L D) g
     let gap := minMaxValue H S 1 - minMaxValue H S 0
     let gapSG := fun ℓ : ℕ ↦ eigenvalue (hypercubicTorus L D) (hypercubicSquares L D) g S ℓ 1 -
       eigenvalue (hypercubicTorus L D) (hypercubicSquares L D) g S ℓ 0
     ((fun ℓ ↦ gapSG ℓ - gap) =O[atTop] fun ℓ : ℕ ↦ ((ℓ : ℝ) ^ 2)⁻¹) ∧
-      Tendsto gapSG atTop (𝓝 gap) ∧
-      (40 * Real.exp 1 * (D - 1 : ℕ) ≤ g ^ 4 →
-        let δ := g ^ 2 / 2 - 4 * Real.exp 1 * (D - 1 : ℕ) / g ^ 2
-        4 / 5 * (g ^ 2 / 2) ≤ δ ∧ ∀ c < 4 * δ, ∀ᶠ ℓ in atTop, c < gapSG ℓ) := by
+      Tendsto gapSG atTop (𝓝 gap) := by
   intro S H gap gapSG
   have : Fact (1 < L) := ⟨by omega⟩
   have hplaq : ∀ p, (hypercubicSquares L D p).2.linkList.Nodup := fun p ↦
     Lattice.Path.nodup_linkList_of_card ((card_links_hypercubicSquares p).trans (by
       simp [hypercubicSquares, hypercubicPlaquette, Lattice.Path.length]))
-  have h1 := tendsto_gap S hplaq hg
-  refine ⟨isBigO_gap_sub S hplaq hg, h1, fun hstrong ↦ ?_⟩
-  obtain ⟨h2, h3, -⟩ := (hypercubic_gap_window hL hD hg).2.2 hstrong
-  exact ⟨h2, fun c hc ↦ h1.eventually_const_lt (hc.trans_le h3)⟩
+  exact ⟨isBigO_gap_sub S hplaq hg, tendsto_gap S hplaq hg⟩
 
 end SpinGauge
 

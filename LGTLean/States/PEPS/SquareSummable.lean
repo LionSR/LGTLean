@@ -112,17 +112,6 @@ theorem l2State_eq_zero_iff : l2State Ψ h = 0 ↔ Ψ = 0 := by
   exact ⟨fun h0 ↦ funext fun σ ↦ funext fun τ ↦ congrFun h0 (σ, τ), fun h0 ↦ funext fun q ↦
     congrFun (congrFun h0 q.1) q.2⟩
 
-/-- A function of the configurations is square summable when the squares of its values are
-summable. -/
-theorem memℓp_two_iff {X : Type*} {f : X → ℂ} : Memℓp f 2 ↔ Summable fun x ↦ ‖f x‖ ^ 2 := by
-  rw [memℓp_gen_iff (by simp)]
-  simp
-
-/-- The squared norm of a square-summable function. -/
-theorem norm_sq_eq_tsum {X : Type*} (ψ : ℓ²(X, ℂ)) : ‖ψ‖ ^ 2 = ∑' x, ‖ψ x‖ ^ 2 := by
-  have h := lp.norm_rpow_eq_tsum (p := 2) (by simp) ψ
-  simpa using h
-
 end State
 
 /-! ### The gauge transformations of the Hilbert space -/

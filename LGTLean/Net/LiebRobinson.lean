@@ -183,7 +183,7 @@ theorem sum_norm_lie_flow_le {Ψ : Finset V → A} (hΨ : IsLocal 𝔄 Ψ) {C : 
       have h3 : 1 ≤ ∑ x ∈ Z, m x := by
         have h4 : m x = 1 := min_eq_left hx1
         exact h4.symm.trans_le (single_le_sum (fun y _ ↦ hm0 y) hxZ)
-      have h5 := norm_lie_le_two_mul (Ψ Z) (flow (totalOn Λ Φ) t B)
+      have h5 := norm_lie_le (Ψ Z) (flow (totalOn Λ Φ) t B)
       rw [norm_flow_eq (isSelfAdjoint_totalOn hΦs Λ)] at h5
       nlinarith
     · push Not at hx

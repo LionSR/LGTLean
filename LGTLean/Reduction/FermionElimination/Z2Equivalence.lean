@@ -105,16 +105,13 @@ theorem Lattice.exists_src_ne_dst {V E : Type*} {Λ : Lattice V E} {α : Type*}
   exact hxy (Lattice.Path.eq_of_forall_src_eq_dst (fun e ↦ not_not.1 fun he ↦ h ⟨e, he⟩)
     (hconn x y).some)
 
-theorem units_int_mul_self (u : ℤˣ) : u * u = 1 := by
-  rcases Int.units_eq_one_or u with rfl | rfl <;> decide
-
 theorem units_int_mul_eq_neg_one {u v : ℤˣ} (h : u ≠ v) : u * v = -1 := by
   rcases Int.units_eq_one_or u with rfl | rfl <;> rcases Int.units_eq_one_or v with rfl | rfl <;>
     first | exact absurd rfl h | decide
 
 theorem cast_units_int_mul_mul (a b c : ℤˣ) :
     (((a * b : ℤˣ) : ℤ) : ℂ) * (((b * c : ℤˣ) : ℤ) : ℂ) = (((a * c : ℤˣ) : ℤ) : ℂ) := by
-  rw [← Int.cast_mul, ← Units.val_mul, mul_assoc, ← mul_assoc b, units_int_mul_self, one_mul]
+  rw [← Int.cast_mul, ← Units.val_mul, mul_assoc, ← mul_assoc b, Int.units_mul_self, one_mul]
 
 /-- Conjugation by a unit, written as a commutation rule. -/
 theorem mul_eq_conjAlgEquiv_mul {A : Type*} [Ring A] [Algebra ℂ A] (u : Aˣ) (a : A) :
@@ -190,7 +187,7 @@ theorem z2Gauge_mul_tmul_zString (s : V → ℤˣ) {x y : V} (p : Λ.Path x y) :
 theorem commute_z2Gauge_tmul_zString (s : V → ℤˣ) {x : V} (p : Λ.Path x x) :
     Commute (GS.z2Gauge hJW q hq s : 𝒜 ⊗[ℂ] Q) (1 ⊗ₜ zString q p) := by
   change _ * _ = _ * _
-  rw [z2Gauge_mul_tmul_zString, units_int_mul_self]
+  rw [z2Gauge_mul_tmul_zString, Int.units_mul_self]
   simp
 
 /-- **A transformation that flips a link vanishes between configurations fixed by `Z`**: if

@@ -396,7 +396,7 @@ theorem isRegular_siteValue_transport_inv (v : V) (x : M ⊗[𝕜] Space D) :
 
 /-- **The derivative of a representation at the transport `g_v`**:
 `E^L_{e,X} ρ(g_v) = -flow_v(e) Q(g_{src e} X g_{src e}⁻¹) ρ(g_v)`.
-Source: arXiv:1805.05190, `Ltransf`, line 641. -/
+Source: arXiv:1805.05190, `Ltransf`, lines 641–643. -/
 theorem IsCharge.hasOpDeriv {ρ : G →* Module.End 𝕜 M}
     {Q : lieAlgebra D →ₗ[𝕜] Module.End 𝕜 M} (hρ : IsCharge ρ Q) (e : E)
     (X : lieAlgebra D) (v : V) :

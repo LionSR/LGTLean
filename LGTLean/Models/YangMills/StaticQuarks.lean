@@ -358,7 +358,7 @@ variable {G : Type*} [Group G] {n : Type*} [Fintype n] [DecidableEq n] (D : G �
   {V E : Type*} [DecidableEq V] [DecidableEq E] (Λ : Lattice V E)
 
 /-- **A static quark at `x` and a static antiquark at `y`.**
-Source: arXiv:1503.02312v2, lines 1127–1137. -/
+Source: arXiv:1503.02312v2, lines 1087–1093. -/
 def quarkPair (x y : V) (v : V) :
     Matter D (Module.End ℂ ((pairColour x y v).Index n → ℂ)) :=
   Matter.static D ((pairColour x y v).hom D)
@@ -395,7 +395,8 @@ theorem gauge_wilsonLine_apply [Fintype V] [Fintype E] {MM : V → Type*}
   exact Finset.sum_congr rfl fun a _ ↦ Finset.sum_congr rfl fun b _ ↦ by rw [mul_comm]
 
 omit [DecidableEq n] in
-private theorem sum_sum_comm {M : Type*} [AddCommMonoid M] (f : n → n → n → n → M) :
+/-- Exchange of two pairs of sums. -/
+theorem sum_sum_comm {M : Type*} [AddCommMonoid M] (f : n → n → n → n → M) :
     ∑ i, ∑ j, ∑ a, ∑ b, f i j a b = ∑ a, ∑ b, ∑ i, ∑ j, f i j a b := by
   rw [← Fintype.sum_prod_type' (f := fun i j ↦ ∑ a, ∑ b, f i j a b), Finset.sum_comm]
   refine Finset.sum_congr rfl fun a _ ↦ ?_

@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import Mathlib.Algebra.Module.LinearMap.End
+import Mathlib.Basic.Complex.Basic
 import Mathlib.Data.Finsupp.Pointwise
 import Mathlib.LinearAlgebra.Finsupp.Defs
 
@@ -113,6 +114,11 @@ theorem diagEnd_mul_shiftEnd (f : X → 𝕜) (σ : X → X) :
     diagEnd f * shiftEnd 𝕜 σ = shiftEnd 𝕜 σ * diagEnd (f ∘ σ) :=
   Finsupp.lhom_ext fun x c ↦ by
     simp only [mul_apply_eq_comp, shiftEnd_single, diagEnd_single, Function.comp_apply]
+
+/-- **The parity** `(-1)^{|s|}` of a set of occupied modes, the string element of the Jordan–Wigner
+transformation. -/
+abbrev parityOp (n : Type*) : Module.End ℂ (Finset n →₀ ℂ) :=
+  diagEnd fun s ↦ (-1 : ℂ) ^ s.card
 
 end LGT
 

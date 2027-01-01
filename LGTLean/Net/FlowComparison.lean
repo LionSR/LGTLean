@@ -58,6 +58,16 @@ theorem flow_sub (N : A) (t : ℝ) (X Y : A) : flow N t (X - Y) = flow N t X - f
 theorem flow_neg_generator (N : A) (t : ℝ) (X : A) : flow (-N) t X = flow N (-t) X := by
   simp only [flow, smul_neg, neg_smul, neg_neg]
 
+theorem flow_add_time (N : A) (s t : ℝ) (X : A) : flow N (s + t) X = flow N s (flow N t X) := by
+  let _ : NormedAlgebra ℚ A := NormedAlgebra.restrictScalars ℚ ℂ A
+  have h : ∀ a b : ℝ, NormedSpace.exp ((a + b) • (Complex.I • N)) =
+      NormedSpace.exp (a • (Complex.I • N)) * NormedSpace.exp (b • (Complex.I • N)) := fun a b ↦ by
+    rw [add_smul, NormedSpace.exp_add_of_commute]
+    exact ((Commute.refl _).smul_left _).smul_right _
+  simp only [flow]
+  rw [h s t, neg_add_rev, h (-t) (-s)]
+  simp only [mul_assoc]
+
 /-- The commutator with a multiple of the generator commutes with the evolution. -/
 theorem lie_smul_flow (N : A) (c : ℂ) (t : ℝ) (X : A) :
     ⁅c • N, flow N t X⁆ = flow N t ⁅c • N, X⁆ := by

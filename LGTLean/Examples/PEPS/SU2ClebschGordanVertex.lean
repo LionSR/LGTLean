@@ -68,7 +68,7 @@ Source: Zohar and Burrello, arXiv:1511.08426, `CGtensor` (lines 325–331), `eqs
 * `LGT.PEPS.SU2CG.gpeps_cgTensor_rowInvariant` — **gauge invariance of the state** without
   truncation, for arbitrary weights.
 * `LGT.PEPS.SU2CG.gpeps_cgTensor_invariant` — the case of finitely many spins, for any group
-  mapped into `SL(2, ℂ)`, such as `SU(2)` by `LGT.PEPS.SU2CG.fundamentalRep`.
+  mapped into `SL(2, ℂ)`, such as `SU(2)` by `LGT.doublet`.
 * `LGT.PEPS.SU2CG.gpeps_cgTensor_invariant_squareTorus` — the same for `SU(2)` on the square
   lattice of the source (`LGT.PEPS.SU2CG.squareLegOrder`), with periodic boundary conditions.
 -/
@@ -296,7 +296,7 @@ theorem spinRep_kronecker_mul_cgPair (g : G) :
 
 /-- **The transposed Clebsch–Gordan matrix is an intertwiner** from the product representation
 onto the coupled one: `D(g) Cᵀ = Cᵀ (D(g) ⊗ D(g))`. Source: arXiv:1511.08426, Appendix A
-(lines 815–820). -/
+(lines 811–821). -/
 theorem spinRep_mul_transpose_cgPair (g : G) :
     spinRep ρ t g * (cgPair s₁ s₂ t)ᵀ = (cgPair s₁ s₂ t)ᵀ * (spinRep ρ s₁ g ⊗ₖ spinRep ρ s₂ g) := by
   ext ⟨k, b⟩ x
@@ -312,11 +312,11 @@ section Vertex
 
 /-- The equivalence `η ↦ (η (σ 0), η (σ 1))` of configurations on a two-element set with
 pairs, as the configurations `(l, d)` and `(r, u)` of arXiv:1511.08426, `phindef`
-(lines 248–251). -/
+(lines 249–254). -/
 def pairEquiv {S X : Type*} (σ : Fin 2 ≃ S) : (S → X) ≃ X × X :=
   (Equiv.arrowCongr σ.symm (Equiv.refl X)).trans (piFinTwoEquiv fun _ ↦ X)
 
-/-- `pairEquiv σ η = (η (σ 0), η (σ 1))`; arXiv:1511.08426, `phindef` (lines 248–251). -/
+/-- `pairEquiv σ η = (η (σ 0), η (σ 1))`; arXiv:1511.08426, `phindef` (lines 249–254). -/
 @[simp]
 theorem pairEquiv_apply {S X : Type*} (σ : Fin 2 ≃ S) (η : S → X) :
     pairEquiv σ η = (η (σ 0), η (σ 1)) :=
@@ -723,13 +723,6 @@ variable {V E : Type*} [Fintype E] [DecidableEq V] [DecidableEq E] {Λ : Lattice
   [DecidableEq ιP] (sP : ιP → ℕ) {G : Type*} [Group G] {ρ : G →* Matrix (Fin 2) (Fin 2) ℂ}
   (hρ : ∀ g, (ρ g).det = 1)
 
-/-- The defining representation of `SU(2)` on `ℂ²`, the inclusion into the `2 × 2` matrices; its
-Wigner matrices `D^j(g)` are the representations of spin `j` (`D^{1/2}(g) = g`,
-`LGT.SU2Irreps.wigner_spinHalf`). Source: arXiv:1511.08426, the Wigner matrices of
-lines 282–285. -/
-def fundamentalRep : SU2 →* Matrix (Fin 2) (Fin 2) ℂ :=
-  (Matrix.specialUnitaryGroup (Fin 2) ℂ).subtype
-
 variable [Fintype V]
 
 omit [DecidableEq V] [DecidableEq E] in
@@ -816,9 +809,9 @@ transformation. Source: arXiv:1511.08426, `CGtensor` (lines 325–331), Appendix
 theorem gpeps_cgTensor_invariant_squareTorus
     (α : ZMod L × ZMod L → ι → ι → ι → ι → ιP → ℕ → ℕ → ℂ)
     (β : (ZMod L × ZMod L) × Bool → ι → ℂ) (k : ZMod L × ZMod L → SU2) :
-    gaugeOp (squareTorus L) (fun _ ↦ spinRep fundamentalRep sP)
-        (fun _ ↦ RepBasis.leftHom (spinRep fundamentalRep s))
-        (fun _ ↦ RepBasis.rightHom (spinRep fundamentalRep s)) k
+    gaugeOp (squareTorus L) (fun _ ↦ spinRep doublet sP)
+        (fun _ ↦ RepBasis.leftHom (spinRep doublet s))
+        (fun _ ↦ RepBasis.rightHom (spinRep doublet s)) k
         (gpeps (squareTorus L) (fun _ ↦ SpinBasis s) (cgTensor (squareLegOrder L) s sP α)
           fun e ↦ RepBasis.linkTensor Sigma.fst (β e)) =
       gpeps (squareTorus L) (fun _ ↦ SpinBasis s) (cgTensor (squareLegOrder L) s sP α)

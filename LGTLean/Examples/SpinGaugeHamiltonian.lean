@@ -6,6 +6,7 @@ Authors: LGTLean contributors
 import LGTLean.Examples.CutoffSpectrumU1
 import LGTLean.Examples.SpinGauge
 import LGTLean.Models.FluxMatter.FluxCutoff
+import LGTLean.Models.PureFlux.WeightedLinks
 import LGTLean.Net.RelativeFormBound
 
 /-!
@@ -42,37 +43,6 @@ open scoped TensorProduct
 noncomputable section
 
 namespace LGT
-
-namespace PureFlux
-
-variable {𝕜 : Type*} [CommRing 𝕜] {F V E : Type*} [Finite V] [Finite E] {G : Type*} [Group G]
-  [DecidableEq V] [DecidableEq E] {c : G →* 𝕜ˣ}
-
-/-- **The gauge system of a pure abelian theory with given links** on the finitely supported
-functions of the fluxes. For the untruncated links `LGT.AbelianFlux.gaugeLink` this is
-`LGT.PureFlux.system`. -/
-def systemOf (Λ : Lattice V E) (ℓ : E → GaugeLink (charRep c) (Module.End 𝕜 (F →₀ 𝕜))) :
-    GaugeSystem Λ (charRep c) (fun _ : E ↦ Module.End 𝕜 (F →₀ 𝕜))
-      (fun _ : V ↦ Module.End 𝕜 (Unit →₀ 𝕜)) (Module.End 𝕜 ((E → F) →₀ 𝕜)) :=
-  (GaugeSystem.tensor (ML := fun _ ↦ F →₀ 𝕜) (MM := fun _ ↦ Unit →₀ 𝕜) Λ ℓ
-    (fun _ ↦ Matter.trivial (charRep c) _)).map ((fluxEquiv 𝕜 F V E).conjAlgEquiv 𝕜).toAlgHom
-
-variable (Λ : Lattice V E) (ℓ : E → GaugeLink (charRep c) (Module.End 𝕜 (F →₀ 𝕜)))
-
-/-- A link operator sending `|l e⟩` to `a |y⟩` sends `|l⟩` to `a |l'⟩`, with `l'` equal to `l`
-except for the flux `y` on `e`. -/
-theorem systemOf_linkEmb_single (e : E) (K : Module.End 𝕜 (F →₀ 𝕜)) (l : E → F) (y : F) (a : 𝕜)
-    (hK : K (Finsupp.single (l e) 1) = Finsupp.single y a) :
-    (systemOf Λ ℓ).linkEmb e K (Finsupp.single l 1) =
-      Finsupp.single (Function.update l e y) a := by
-  change fluxEquiv 𝕜 F V E (GaugeSystem.tensor (ML := fun _ ↦ F →₀ 𝕜) (MM := fun _ ↦ Unit →₀ 𝕜)
-    Λ ℓ (fun _ ↦ Matter.trivial (charRep c) _) |>.linkEmb e K
-      ((fluxEquiv 𝕜 F V E).symm (Finsupp.single l 1))) = _
-  rw [fluxEquiv_symm_single, one_smul, GaugeSystem.tensor_linkEmb_tensorBasis (XL := fun _ ↦ F)
-    (XM := fun _ ↦ Unit) _ _ _ e K _ l y a hK, map_smul, fluxEquiv_tensorBasis,
-    Finsupp.smul_single_one]
-
-end PureFlux
 
 namespace SpinGauge
 
@@ -256,77 +226,48 @@ momentum `ℓ`, there is no matter, and the states are the finitely supported fu
 fluxes. -/
 def system : GaugeSystem Λ (charRep Circle.toUnits) (fun _ : E ↦ Module.End ℂ (ℤ →₀ ℂ))
     (fun _ : V ↦ Module.End ℂ (Unit →₀ ℂ)) (Module.End ℂ ((E → ℤ) →₀ ℂ)) :=
-  systemOf Λ fun _ ↦ link Circle.toUnits ℓ
+  weightedSystem (integerPairing Circle.toUnits) 1 (integerPairing_one _) Λ (fun _ ↦ wUp ℓ)
+    fun _ ↦ wDown ℓ
 
-theorem linkEmb_single (e : E) (K : Module.End ℂ (ℤ →₀ ℂ)) (l : E → ℤ) (y : ℤ) (a : ℂ)
-    (hK : K (Finsupp.single (l e) 1) = Finsupp.single y a) :
-    (system ℓ Λ).linkEmb e K (Finsupp.single l 1) = Finsupp.single (Function.update l e y) a :=
-  systemOf_linkEmb_single Λ _ e K l y a hK
-
-/-- **The Wilson line of a path that uses no link twice** shifts the fluxes by its flow, with the
-weight `LGT.SpinGauge.loopWeight`. -/
-theorem wilsonLine_single : ∀ {x y : V} (p : Λ.Path x y), p.linkList.Nodup → ∀ l : E → ℤ,
-    (system ℓ Λ).wilsonLine p () () (Finsupp.single l 1) =
-      Finsupp.single (l + p.flow) (loopWeight ℓ p.flow l : ℂ)
-  | _, _, .nil x, _, l => by
-    rw [GaugeSystem.wilsonLine_nil, Matrix.one_apply_eq, one_apply_eq_self]
-    simp [Lattice.Path.flow, loopWeight, stepWeight]
+omit [Fintype E] [Finite V] [DecidableEq V] in
+/-- **The weight of a path that uses no link twice** is the product over its links. -/
+theorem pathWeight_eq [Fintype E] : ∀ {x y : V} (p : Λ.Path x y), p.linkList.Nodup → ∀ l : E → ℤ,
+    pathWeight 1 (fun _ ↦ wUp ℓ) (fun _ ↦ wDown ℓ) p l = (loopWeight ℓ p.flow l : ℂ)
+  | _, _, .nil x, _, l => by simp [pathWeight, Lattice.Path.flow, loopWeight, stepWeight]
   | _, _, .forward e p, hp, l => by
     rw [Lattice.Path.linkList_forward, List.nodup_cons] at hp
     have h0 : p.flow e = 0 := by
       simpa using (p.flow_ne_zero_iff_of_nodup hp.2 e).not.2 hp.1
-    rw [GaugeSystem.wilsonLine_forward, Matrix.mul_apply, Finset.univ_unique, Finset.sum_singleton,
-      mul_apply_eq_comp]
-    change (system ℓ Λ).U e () () ((system ℓ Λ).wilsonLine p () () _) = _
-    rw [wilsonLine_single p hp.2 l, ← mul_one (loopWeight ℓ p.flow l : ℂ), ← smul_eq_mul,
-      ← Finsupp.smul_single, map_smul]
-    have h1 := linkEmb_single ℓ Λ e (U ℓ) (l + p.flow) (l e + 1) (wUp ℓ (l e)) (by
-      rw [U, raiseW_single, mul_one, Pi.add_apply, h0, add_zero])
-    have h2 : (system ℓ Λ).U e () () (Finsupp.single (l + p.flow) 1) = _ := h1
-    rw [h2, Finsupp.smul_single, smul_eq_mul, wUp_eq, ← Complex.ofReal_mul]
+    rw [pathWeight, pathWeight_eq p hp.2, h0, zero_smul, add_zero, wUp_eq, ← Complex.ofReal_mul]
     congr 1
-    · funext e'
-      by_cases h : e' = e
-      · subst h; simp [Lattice.Path.flow, h0]
-      · simp [Lattice.Path.flow, h]
-    · rw [loopWeight, loopWeight, ← Finset.mul_prod_erase _ _ (Finset.mem_univ e),
-        ← Finset.mul_prod_erase _
-          (fun e' ↦ stepWeight ℓ ((Lattice.Path.forward e p).flow e') (l e'))
-          (Finset.mem_univ e), h0]
-      have h3 : ∏ e' ∈ Finset.univ.erase e, stepWeight ℓ ((Lattice.Path.forward e p).flow e')
-          (l e') = ∏ e' ∈ Finset.univ.erase e, stepWeight ℓ (p.flow e') (l e') :=
-        Finset.prod_congr rfl fun e' he' ↦ by
-          simp [Lattice.Path.flow, Finset.ne_of_mem_erase he']
-      rw [h3]
-      simp [Lattice.Path.flow, h0, stepWeight, mul_comm]
+    rw [loopWeight, loopWeight, ← Finset.mul_prod_erase _ _ (Finset.mem_univ e),
+      ← Finset.mul_prod_erase _
+        (fun e' ↦ stepWeight ℓ ((Lattice.Path.forward e p).flow e') (l e')) (Finset.mem_univ e),
+      h0, Finset.prod_congr rfl fun e' he' ↦ show
+        stepWeight ℓ ((Lattice.Path.forward e p).flow e') (l e') = stepWeight ℓ (p.flow e') (l e')
+        by simp [Lattice.Path.flow, Finset.ne_of_mem_erase he']]
+    simp [Lattice.Path.flow, h0, stepWeight]
   | _, _, .backward e p, hp, l => by
     rw [Lattice.Path.linkList_backward, List.nodup_cons] at hp
     have h0 : p.flow e = 0 := by
       simpa using (p.flow_ne_zero_iff_of_nodup hp.2 e).not.2 hp.1
-    rw [GaugeSystem.wilsonLine_backward, Matrix.mul_apply, Finset.univ_unique, Finset.sum_singleton,
-      mul_apply_eq_comp]
-    change (system ℓ Λ).Urev e () () ((system ℓ Λ).wilsonLine p () () _) = _
-    rw [wilsonLine_single p hp.2 l, ← mul_one (loopWeight ℓ p.flow l : ℂ), ← smul_eq_mul,
-      ← Finsupp.smul_single, map_smul]
-    have h1 := linkEmb_single ℓ Λ e (Urev ℓ) (l + p.flow) (l e - 1) (wDown ℓ (l e)) (by
-      rw [Urev, lowerW_single, mul_one, Pi.add_apply, h0, add_zero])
-    have h2 : (system ℓ Λ).Urev e () () (Finsupp.single (l + p.flow) 1) = _ := h1
-    rw [h2, Finsupp.smul_single, smul_eq_mul, wDown_eq, ← Complex.ofReal_mul]
+    rw [pathWeight, pathWeight_eq p hp.2, h0, zero_smul, add_zero, wDown_eq, ← Complex.ofReal_mul]
     congr 1
-    · funext e'
-      by_cases h : e' = e
-      · subst h; simp [Lattice.Path.flow, h0, sub_eq_add_neg]
-      · simp [Lattice.Path.flow, h]
-    · rw [loopWeight, loopWeight, ← Finset.mul_prod_erase _ _ (Finset.mem_univ e),
-        ← Finset.mul_prod_erase _
-          (fun e' ↦ stepWeight ℓ ((Lattice.Path.backward e p).flow e') (l e'))
-          (Finset.mem_univ e), h0]
-      have h3 : ∏ e' ∈ Finset.univ.erase e, stepWeight ℓ ((Lattice.Path.backward e p).flow e')
-          (l e') = ∏ e' ∈ Finset.univ.erase e, stepWeight ℓ (p.flow e') (l e') :=
-        Finset.prod_congr rfl fun e' he' ↦ by
-          simp [Lattice.Path.flow, Finset.ne_of_mem_erase he']
-      rw [h3]
-      simp [Lattice.Path.flow, h0, stepWeight, mul_comm]
+    rw [loopWeight, loopWeight, ← Finset.mul_prod_erase _ _ (Finset.mem_univ e),
+      ← Finset.mul_prod_erase _
+        (fun e' ↦ stepWeight ℓ ((Lattice.Path.backward e p).flow e') (l e')) (Finset.mem_univ e),
+      h0, Finset.prod_congr rfl fun e' he' ↦ show
+        stepWeight ℓ ((Lattice.Path.backward e p).flow e') (l e') = stepWeight ℓ (p.flow e') (l e')
+        by simp [Lattice.Path.flow, Finset.ne_of_mem_erase he']]
+    simp [Lattice.Path.flow, h0, stepWeight]
+
+/-- **The Wilson loop of a path that uses no link twice** shifts the fluxes by its flow, with the
+weight `LGT.SpinGauge.loopWeight`. -/
+theorem wilsonLoop_single {x : V} (p : Λ.Path x x) (hp : p.linkList.Nodup) (l : E → ℤ) :
+    (system ℓ Λ).wilsonLoop p (Finsupp.single l 1) =
+      Finsupp.single (l + p.flow) (loopWeight ℓ p.flow l : ℂ) := by
+  rw [system, weightedSystem_wilsonLoop_single, pathWeight_eq ℓ Λ p hp]
+  simp only [smul_eq_mul, mul_one]
 
 section Hamiltonian
 
@@ -334,16 +275,10 @@ variable [Fintype V] [Fintype P] (plaq : P → Σ x : V, Λ.Path x x) (g : ℝ)
 
 /-- The Kogut–Susskind couplings of `eq:HSG`: the electric energy `(g²/2) L_z²` of every link and
 the coupling `-1/(2g²)` for both orientations of every plaquette. -/
-def couplings : (system ℓ Λ).KogutSusskind (P ⊕ P) Empty where
-  electric _ := fluxOperator fun m ↦ ((g ^ 2 / 2 : ℝ) : ℂ) * (m : ℂ) ^ 2
-  electric_mem _ := fluxOperator_mem_invariants Circle.toUnits ℓ _
-  mass _ := 0
-  mass_mem _ := zero_mem _
-  plaquette := withReverse Λ plaq
-  plaquetteCoupling := Sum.elim (fun _ ↦ ((-((g ^ 2)⁻¹ / 2) : ℝ) : ℂ))
-    fun _ ↦ ((-((g ^ 2)⁻¹ / 2) : ℝ) : ℂ)
-  hop := Empty.elim
-  hopCoupling := Empty.elim
+def couplings : (system ℓ Λ).KogutSusskind (P ⊕ P) Empty :=
+  weightedCouplings _ _ _ Λ _ _ (withReverse Λ plaq)
+    (Sum.elim (fun _ ↦ ((-((g ^ 2)⁻¹ / 2) : ℝ) : ℂ)) fun _ ↦ ((-((g ^ 2)⁻¹ / 2) : ℝ) : ℂ))
+    fun _ m ↦ ((g ^ 2 / 2 : ℝ) : ℂ) * (m : ℂ) ^ 2
 
 /-- **The spin-gauge Hamiltonian** `H_SG = (g²/2) ∑_e L_z² - (1/2g²) ∑_p (U_p + U_p†)`, with
 `U = L₊ / √(ℓ(ℓ+1))` on every link. Source: arXiv:1503.02312v2, `eq:HSG` (lines 1895–1898). -/
@@ -360,27 +295,17 @@ def loopTerm (p : P) : Module.End ℂ ((E → ℤ) →₀ ℂ) :=
   ((-((g ^ 2)⁻¹ / 2) : ℝ) : ℂ) • ((system ℓ Λ).wilsonLoop (plaq p).2 +
     (system ℓ Λ).wilsonLoop (plaq p).2.reverse)
 
-omit [Fintype V] in
-theorem linkEmb_fluxOperator (e : E) (f : ℤ → ℂ) :
-    (system ℓ Λ).linkEmb e (fluxOperator f) = diagEnd fun l ↦ f (l e) :=
-  Finsupp.lhom_ext' fun l ↦ LinearMap.ext_ring <| by
-    simp only [LinearMap.comp_apply, Finsupp.lsingle_apply, diagEnd_single, mul_one]
-    rw [linkEmb_single ℓ Λ e _ l (l e) (f (l e))
-      (by simp only [fluxOperator, diagEnd_single, mul_one]), Function.update_eq_self]
-
 /-- **The spin-gauge Hamiltonian on the flux basis**: the electric energy plus the plaquettes. -/
 theorem hamiltonian_eq : hamiltonian ℓ Λ plaq g =
     diagEnd (fun l ↦ ((∑ e, g ^ 2 / 2 * (l e : ℝ) ^ 2 : ℝ) : ℂ)) + ∑ p, loopTerm ℓ Λ plaq g p := by
-  simp only [hamiltonian, LocalNet.Interaction.hamiltonian,
-    GaugeSystem.KogutSusskind.interaction, Fintype.sum_sum_type,
-    GaugeSystem.KogutSusskind.term, couplings, map_zero, Finset.univ_eq_empty,
-    Finset.sum_empty, add_zero, Finset.sum_const_zero, zero_add, linkEmb_fluxOperator,
-    loopTerm, withReverse, Sum.elim_inl, Sum.elim_inr, smul_add, Finset.sum_add_distrib]
-  congr 1
-  refine Finsupp.lhom_ext fun l a ↦ ?_
-  simp only [LinearMap.sum_apply, diagEnd_single, ← Finsupp.single_finsetSum]
+  refine (weightedHamiltonian_eq (integerPairing Circle.toUnits) 1 (integerPairing_one _) Λ
+    (fun _ ↦ wUp ℓ) (fun _ ↦ wDown ℓ) (withReverse Λ plaq) _ _).trans ?_
+  rw [Fintype.sum_sum_type]
+  simp only [loopTerm, withReverse, Sum.elim_inl, Sum.elim_inr, smul_add, Finset.sum_add_distrib]
+  congr 2
+  funext l
   push_cast
-  rw [Finset.sum_mul]
+  rfl
 
 variable {ℓ Λ plaq g}
 
@@ -392,9 +317,8 @@ theorem isAdjointPair_wilsonLoop (hℓ : 0 < ℓ) {x : V} {p : Λ.Path x x} (hp 
       (· + p.flow) (· - p.flow) := by
   have hW : ∀ q : Λ.Path x x, q.linkList.Nodup → ∀ l, (system ℓ Λ).wilsonLoop q (fluxBasis ℤ E l) =
       (loopWeight ℓ q.flow l : ℂ) • fluxBasis ℤ E (l + q.flow) := fun q hq l ↦ by
-    rw [GaugeSystem.wilsonLoop, Matrix.trace, Finset.univ_unique, Finset.sum_singleton,
-      Matrix.diag_apply, Finsupp.coe_basisSingleOne, Finsupp.smul_single_one]
-    exact wilsonLine_single ℓ Λ q hq l
+    rw [Finsupp.coe_basisSingleOne, Finsupp.smul_single_one]
+    exact wilsonLoop_single ℓ Λ q hq l
   have hf := p.abs_flow_le_one_of_nodup hp
   refine ⟨hW p hp, fun l ↦ ?_, fun l _ ↦ ⟨add_sub_cancel_right _ _, ?_⟩,
     fun l _ ↦ ⟨sub_add_cancel _ _, ?_⟩⟩

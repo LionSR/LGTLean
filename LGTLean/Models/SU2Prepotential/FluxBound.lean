@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Models.SU2Prepotential.Defs
+import QICLean.Algebra.SpinCover.Basic
 
 /-!
 # The flux of a gauge-invariant state of the prepotential formulation
@@ -292,20 +293,16 @@ theorem hopping_congr {k : ℕ} {Φ : State V E}
 
 /-! ### The triangle inequality at a vertex -/
 
-/-- The vertex at an end of a link. -/
-def endVertex (x : E × Bool) : V :=
-  if x.2 then Λ.dst x.1 else Λ.src x.1
-
 /-- The matrix by which the bosons at an end of a link transform: `M` at the right end and `-Mᵀ`
 at the left end. -/
 def endMatrix (s : Bool) (M : Matrix (Fin 2) (Fin 2) ℂ) : Matrix (Fin 2) (Fin 2) ℂ :=
   if s then M else -Mᵀ
 
 theorem gaussBos_eq (v : V) (M : Matrix (Fin 2) (Fin 2) ℂ) :
-    gaussBos Λ v M = ∑ x : E × Bool, if endVertex Λ x = v then
+    gaussBos Λ v M = ∑ x : E × Bool, if Lattice.endVertex Λ x = v then
       bilin (fun i ↦ (x.1, x.2, i)) (endMatrix x.2 M) else 0 := by
   rw [gaussBos, Fintype.sum_prod_type]
-  simp [endVertex, endMatrix]
+  simp [Lattice.endVertex, endMatrix]
 
 omit [DecidableEq V] [Fintype E] in
 theorem comp_bilin (x : Fin 2 → Mode E) (N : Matrix (Fin 2) (Fin 2) ℂ) (n : Mode E → ℕ)
@@ -319,17 +316,13 @@ variable [Fintype V]
 
 theorem comp_gauss (v : V) (M : Matrix (Fin 2) (Fin 2) ℂ) (n : Mode E → ℕ) (Φ : State V E) :
     comp V n (gauss Λ v M Φ) = oneBody (siteMat v M) (comp V n Φ) +
-      ∑ x : E × Bool, if endVertex Λ x = v then
+      ∑ x : E × Bool, if Lattice.endVertex Λ x = v then
         comp V n (bos V E (bilin (fun i ↦ (x.1, x.2, i)) (endMatrix x.2 M)) Φ) else 0 := by
   rw [gauss, LinearMap.add_apply, map_add, comp_fer, gaussBos_eq, map_sum, LinearMap.sum_apply,
     map_sum]
   congr 1
   refine Finset.sum_congr rfl fun x _ ↦ ?_
   split_ifs <;> simp
-
-/-- The matrix `diag(1, -1)`. -/
-def sigmaZ : Matrix (Fin 2) (Fin 2) ℂ :=
-  !![1, 0; 0, -1]
 
 omit [Fintype E] in
 theorem oneBody_siteMat (v : V) (M : Matrix (Fin 2) (Fin 2) ℂ) :
@@ -347,13 +340,13 @@ theorem oneBody_siteMat (v : V) (M : Matrix (Fin 2) (Fin 2) ℂ) :
 
 omit [Fintype E] in
 theorem oneBody_sigmaZ (v : V) (F : FermionFock.Fock (V × Fin 2)) :
-    oneBody (siteMat v sigmaZ) F = number (v, 0) F - number (v, 1) F := by
-  simp [oneBody_siteMat, sigmaZ, number, Fin.sum_univ_two, sub_eq_add_neg]
+    oneBody (siteMat v (SpinCover.pauli 2)) F = number (v, 0) F - number (v, 1) F := by
+  simp [oneBody_siteMat, SpinCover.pauli_two, number, Fin.sum_univ_two, sub_eq_add_neg]
 
 omit [Fintype E] in
 /-- The third component of the colour of a site has the eigenvalues `0, 1, -1`. -/
 theorem eq_zero_of_oneBody_sigmaZ {v : V} {F : FermionFock.Fock (V × Fin 2)} {t : ℤ}
-    (ht : 1 < |t|) (h : oneBody (siteMat v sigmaZ) F = (t : ℂ) • F) : F = 0 := by
+    (ht : 1 < |t|) (h : oneBody (siteMat v (SpinCover.pauli 2)) F = (t : ℂ) • F) : F = 0 := by
   have h00 (x : FermionFock.Fock (V × Fin 2)) (i : Fin 2) :
       number (v, i) (number (v, i) x) = number (v, i) x :=
     LinearMap.congr_fun (number_mul_self (v, i)) x
@@ -362,8 +355,8 @@ theorem eq_zero_of_oneBody_sigmaZ {v : V} {F : FermionFock.Fock (V × Fin 2)} {t
     have hc : Commute (number (v, (1 : Fin 2))) (number (v, 0)) :=
       (commute_number_cdag (by simp)).mul_right (commute_number_c (by simp))
     exact LinearMap.congr_fun hc.eq x
-  have h3 : oneBody (siteMat v sigmaZ) (oneBody (siteMat v sigmaZ)
-      (oneBody (siteMat v sigmaZ) F)) = oneBody (siteMat v sigmaZ) F := by
+  have h3 : oneBody (siteMat v (SpinCover.pauli 2)) (oneBody (siteMat v (SpinCover.pauli 2))
+      (oneBody (siteMat v (SpinCover.pauli 2)) F)) = oneBody (siteMat v (SpinCover.pauli 2)) F := by
     simp only [oneBody_sigmaZ, map_sub, h00, h10]
     abel
   rw [h, map_smul, h, map_smul, map_smul, h, smul_smul, smul_smul, ← sub_eq_zero, ← sub_smul] at h3
@@ -380,7 +373,7 @@ theorem eq_zero_of_oneBody_sigmaZ {v : V} {F : FermionFock.Fock (V × Fin 2)} {t
 omit [DecidableEq V] [Fintype E] [Fintype V] in
 /-- The third component of the bosons at an end of a link. -/
 theorem comp_bos_sigmaZ (n : Mode E → ℕ) (y : E × Bool) (Φ : State V E) :
-    comp V n (bos V E (bilin (fun i ↦ (y.1, y.2, i)) (endMatrix y.2 sigmaZ)) Φ) =
+    comp V n (bos V E (bilin (fun i ↦ (y.1, y.2, i)) (endMatrix y.2 (SpinCover.pauli 2))) Φ) =
       (((if y.2 then 1 else -1 : ℤ) * ((n (y.1, y.2, 0) : ℤ) - n (y.1, y.2, 1)) : ℤ) : ℂ) •
         comp V n Φ := by
   have h3 (i : Fin 2) : (Boson.sq (n (y.1, y.2, i)) *
@@ -392,18 +385,18 @@ theorem comp_bos_sigmaZ (n : Mode E → ℕ) (y : E × Bool) (Φ : State V E) :
         simp only [Pi.sub_apply, e_self]; omega, Boson.sq_mul_sq]
   rw [comp_bilin]
   simp only [Fin.sum_univ_two, h3]
-  cases y.2 <;> simp [endMatrix, sigmaZ] <;> module
+  cases y.2 <;> simp [endMatrix, SpinCover.pauli_two] <;> module
 
 /-- The ends of links at the vertex of the end `x`, without `x` itself. -/
 def otherEnds (x : E × Bool) : Finset (E × Bool) :=
-  Finset.univ.filter fun y ↦ y ≠ x ∧ endVertex Λ y = endVertex Λ x
+  Finset.univ.filter fun y ↦ y ≠ x ∧ Lattice.endVertex Λ y = Lattice.endVertex Λ x
 
 /-- The states `Φ_a` are the components of a static charge at the vertex `v`, with `2 J ≤ K`: the
 generators of the gauge transformations of `v` map them to one another, and the third component
 has integer eigenvalues of absolute value at most `K`. A gauge-invariant state is the case `K = 0`
 with one component. -/
 def IsStaticCharge {ι : Type*} (v : V) (K : ℕ) (Φ : ι → State V E) : Prop :=
-  (∀ a, ∃ w : ℤ, |w| ≤ K ∧ gauss Λ v sigmaZ (Φ a) = (w : ℂ) • Φ a) ∧
+  (∀ a, ∃ w : ℤ, |w| ≤ K ∧ gauss Λ v (SpinCover.pauli 2) (Φ a) = (w : ℂ) • Φ a) ∧
     ∀ i j, i ≠ j → ∀ a, gauss Λ v (Matrix.single i j 1) (Φ a) ∈ Submodule.span ℂ (Set.range Φ)
 
 variable {Λ}
@@ -411,8 +404,10 @@ variable {Λ}
 /-- The core of the triangle inequality, with `z = 0` when the matter of the vertex has no colour
 and `z = 1` in general. -/
 theorem comp_eq_zero_of_lt {ι : Type*} {Φ : ι → State V E} {K z : ℕ} {x : E × Bool}
-    (hΦ : IsStaticCharge Λ (endVertex Λ x) K Φ)
-    (hm : z = 0 → ∀ a n, oneBody (siteMat (endVertex Λ x) sigmaZ) (comp V n (Φ a)) = 0) (q : ℕ) :
+    (hΦ : IsStaticCharge Λ (Lattice.endVertex Λ x) K Φ)
+    (hm : z = 0 → ∀ a n, oneBody (siteMat (Lattice.endVertex Λ x) (SpinCover.pauli 2)) (comp V n (Φ
+        a)) = 0) (q :
+        ℕ) :
     ∀ a n, n (x.1, x.2, 0) = q →
       z + K + ∑ y ∈ otherEnds Λ x, endNumber y.1 y.2 n < endNumber x.1 x.2 n →
         comp V n (Φ a) = 0 := by
@@ -426,12 +421,12 @@ theorem comp_eq_zero_of_lt {ι : Type*} {Φ : ι → State V E} {K z : ℕ} {x :
     simp only [comp_bos_sigmaZ] at h4
     set t : E × Bool → ℤ := fun y ↦ (if y.2 then 1 else -1 : ℤ) *
       ((n (y.1, y.2, 0) : ℤ) - n (y.1, y.2, 1)) with ht
-    have h5 : (∑ y : E × Bool, if endVertex Λ y = endVertex Λ x then
+    have h5 : (∑ y : E × Bool, if Lattice.endVertex Λ y = Lattice.endVertex Λ x then
         ((t y : ℤ) : ℂ) • comp V n (Φ a) else 0) =
           ((t x + ∑ y ∈ otherEnds Λ x, t y : ℤ) : ℂ) • comp V n (Φ a) := by
       rw [← Finset.sum_filter, ← Finset.sum_smul]
       congr 1
-      have h6 : (Finset.univ.filter fun y ↦ endVertex Λ y = endVertex Λ x) =
+      have h6 : (Finset.univ.filter fun y ↦ Lattice.endVertex Λ y = Lattice.endVertex Λ x) =
           insert x (otherEnds Λ x) := by
         ext y
         by_cases hy : y = x <;> simp [otherEnds, hy]
@@ -439,7 +434,7 @@ theorem comp_eq_zero_of_lt {ι : Type*} {Φ : ι → State V E} {K z : ℕ} {x :
       push_cast
       rfl
     rw [h5] at h4
-    have h7 : oneBody (siteMat (endVertex Λ x) sigmaZ) (comp V n (Φ a)) =
+    have h7 : oneBody (siteMat (Lattice.endVertex Λ x) (SpinCover.pauli 2)) (comp V n (Φ a)) =
         ((w - (t x + ∑ y ∈ otherEnds Λ x, t y) : ℤ) : ℂ) • comp V n (Φ a) := by
       rw [eq_sub_of_add_eq h4]
       push_cast
@@ -486,7 +481,7 @@ theorem comp_eq_zero_of_lt {ι : Type*} {Φ : ι → State V E} {K z : ℕ} {x :
       cases x.2
       · exact ⟨0, 1, -1, by simp, by simp, by simp [endMatrix]⟩
       · exact ⟨1, 0, 1, by simp, by simp, by simp [endMatrix]⟩
-    have h1 : comp V m (gauss Λ (endVertex Λ x) (Matrix.single i j 1) (Φ a)) = 0 := by
+    have h1 : comp V m (gauss Λ (Lattice.endVertex Λ x) (Matrix.single i j 1) (Φ a)) = 0 := by
       have : Submodule.span ℂ (Set.range Φ) ≤ LinearMap.ker (comp V m) := by
         rw [Submodule.span_le]
         rintro _ ⟨b, rfl⟩
@@ -523,7 +518,8 @@ vertex.** For the components `Φ_a` of a static charge of spin at most `K / 2` a
 end `x` of a link, `2j ≤ 1 + K + Σ 2j'` with the sum over the other ends of links at the vertex, on
 every finite lattice. -/
 theorem endNumber_le {ι : Type*} {Φ : ι → State V E} {K : ℕ} {x : E × Bool}
-    (hΦ : IsStaticCharge Λ (endVertex Λ x) K Φ) {a : ι} {n : Mode E → ℕ} (hn : comp V n (Φ a) ≠ 0) :
+    (hΦ : IsStaticCharge Λ (Lattice.endVertex Λ x) K Φ) {a : ι} {n : Mode E → ℕ} (hn : comp V n (Φ
+        a) ≠ 0) :
     endNumber x.1 x.2 n ≤ 1 + K + ∑ y ∈ otherEnds Λ x, endNumber y.1 y.2 n := by
   by_contra! h
   exact hn (comp_eq_zero_of_lt (z := 1) hΦ (by simp) _ a n rfl h)
@@ -531,8 +527,8 @@ theorem endNumber_le {ι : Type*} {Φ : ι → State V E} {K : ℕ} {x : E × Bo
 /-- Where the matter has no colour, that is on a vertex that is empty or doubly occupied, the flux
 is bounded by the static charge and the other links alone. -/
 theorem endNumber_le_of_singlet {ι : Type*} {Φ : ι → State V E} {K : ℕ} {x : E × Bool}
-    (hΦ : IsStaticCharge Λ (endVertex Λ x) K Φ)
-    (hm : ∀ a n, oneBody (siteMat (endVertex Λ x) sigmaZ) (comp V n (Φ a)) = 0)
+    (hΦ : IsStaticCharge Λ (Lattice.endVertex Λ x) K Φ)
+    (hm : ∀ a n, oneBody (siteMat (Lattice.endVertex Λ x) (SpinCover.pauli 2)) (comp V n (Φ a)) = 0)
     {a : ι} {n : Mode E → ℕ} (hn : comp V n (Φ a) ≠ 0) :
     endNumber x.1 x.2 n ≤ K + ∑ y ∈ otherEnds Λ x, endNumber y.1 y.2 n := by
   by_contra! h
@@ -544,7 +540,7 @@ tree with gauge-invariant states, `r` may be the number of the vertices on one s
 a link that ends at a vertex without other links, `r = 1`. -/
 theorem endNumber_le_rank {ι : Type*} {Φ : ι → State V E} {K : V → ℕ} {r : E → ℕ}
     (hΦ : ∀ v, IsStaticCharge Λ v (K v) Φ)
-    (hr : ∀ f, ∃ s, 1 + K (endVertex Λ (f, s)) + ∑ y ∈ otherEnds Λ (f, s), r y.1 ≤ r f)
+    (hr : ∀ f, ∃ s, 1 + K (Lattice.endVertex Λ (f, s)) + ∑ y ∈ otherEnds Λ (f, s), r y.1 ≤ r f)
     {a : ι} {n : Mode E → ℕ} (hn : comp V n (Φ a) ≠ 0)
     (hLR : ∀ f, endNumber f false n = endNumber f true n) (f : E) (s : Bool) :
     endNumber f s n ≤ r f := by

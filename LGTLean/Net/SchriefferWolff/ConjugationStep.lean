@@ -29,7 +29,7 @@ times a constant, see `LGTLean.Net.SchriefferWolff.LocalTerms`.
 This file mentions no gauge theory and belongs in QICLean.
 
 Source: Bravyi, DiVincenzo and Loss, Ann. Phys. 326 (2011) 2793, arXiv:1105.0675,
-`longSWpaper_v5.tex`, `HtransfT` (line 1828), where all orders of the expansion are kept and `H₀`
+`longSWpaper_v5.tex`, `HtransfT` (line 1831), where all orders of the expansion are kept and `H₀`
 is a matrix.
 
 ## Main definitions
@@ -220,14 +220,14 @@ noncomputable def rotated (S R W : A) : A := exp S * W * exp (-S) - duhamel S R
 omit hS in
 /-- **One rotation**: if `R = δ(S)` for a closed derivation `δ = [H₀, ·]`, then
 `δ(e^S) = e^S W - W' e^S`, that is `e^S (H₀ + W) = (H₀ + W') e^S`. Source: arXiv:1105.0675,
-`HtransfT`, line 1828, for matrices. -/
+`HtransfT`, line 1831, for matrices. -/
 theorem IsClosedDerivation.exp_mem_rotated {δ : A →ₗ.[ℂ] A} (hδ : IsClosedDerivation δ) {S R : A}
     (h : (S, R) ∈ δ.graph) (W : A) :
     (exp S, exp S * W - rotated S R W * exp S) ∈ δ.graph := by
   have h1 := hδ.exp_mem_tsum h
   rw [← duhamel_eq_tsum] at h1
   convert h1 using 2
-  rw [rotated, sub_mul, mul_assoc _ (exp (-S)), DirectRotation.exp_neg_mul_exp, mul_one,
+  rw [rotated, sub_mul, mul_assoc _ (exp (-S)), ProductFormula.exp_neg_mul_exp, mul_one,
     sub_sub_cancel]
 
 /-- **The first-order bound** `‖W' - (W - R)‖ ≤ ‖[S, W]‖ + ‖[S, R]‖ / 2`. -/

@@ -185,7 +185,7 @@ variable {hbip : ∀ e, even (Λ.dst e) ↔ ¬even (Λ.src e)}
 
 /-- **The Gauss law of the staggered Gaussian state on the lattice**, for a finite gauge group: the
 gauged state is invariant under the gauge transformations of the links and of the staggered matter
-at every vertex. Source: arXiv:1607.08115, lines 940–974; arXiv:1710.11013, lines 407–416. -/
+at every vertex. Source: arXiv:1607.08115, lines 944–974; arXiv:1710.11013, lines 407–416. -/
 theorem staggeredGaussian_gaugedState_mem_physical [Fintype G] {m : Type*} [Fintype m]
     [DecidableEq m] (D' : G →* Matrix m m ℂ) :
     (staggeredGaussian hbip hcl hR T B hT hB).gaugedState ∈

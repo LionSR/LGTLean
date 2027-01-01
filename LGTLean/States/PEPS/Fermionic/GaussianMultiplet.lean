@@ -23,7 +23,7 @@ satisfies the invariance conditions of `LGT.FermionicPEPS.gaussian`
 contragredient to the legs that alternate between the two sublattices.
 
 Sources: Zohar and Cirac, arXiv:1710.11013, `MC.tex`, lines 113–140; Zohar, Wahl, Burrello and
-Cirac, arXiv:1607.08115, `SU2PEPS.tex`, lines 412–490 (`TSU2`), for `SU(2)`.
+Cirac, arXiv:1607.08115, `SU2PEPS.tex`, lines 412–488 (`TSU2`), for `SU(2)`.
 -/
 
 open Matrix
@@ -250,7 +250,7 @@ theorem linkRep_multipletBondMatrix (hD : ∀ g, D g ∈ unitaryGroup l ℂ)
 
 /-- **The Gaussian state of multiplets** of a unitary representation `D` with an invariant form
 `J`, for arbitrary matrices between the multiplets of every vertex and of every link. Source:
-arXiv:1710.11013, lines 113–140; arXiv:1607.08115, lines 412–490. -/
+arXiv:1710.11013, lines 113–140; arXiv:1607.08115, lines 412–488. -/
 def multipletGaussian (hD : ∀ g, D g ∈ unitaryGroup l ℂ) (hJ : ∀ g, D g * J * (D g)ᵀ = J)
     (τ : ∀ x, Matrix (VertexMode κ ρ σ Λ x) (VertexMode κ ρ σ Λ x) ℂ)
     (β : ∀ e, Matrix (ρ e ⊕ σ e) (ρ e ⊕ σ e) ℂ) :

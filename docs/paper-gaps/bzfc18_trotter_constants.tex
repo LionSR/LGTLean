@@ -9,11 +9,11 @@
 \title{The Trotter Error Bounds of a Digital Lattice Gauge Theory with Matter: Constants and
 Omitted Commutators}
 \author{}
-\date{2026-12-15}
+\date{2026-12-24}
 
 \begin{document}
 \maketitle
-\gapnote{local-correction}{open}
+\gapnote{local-correction}{resolved}
 
 \section{Source}
 
@@ -331,6 +331,33 @@ $\lVert[H_j,H_k]\rVert$ of the unordered pairs and holds for both orders
 (\texttt{ProductFormula.norm\_exp\_sub\_trotter\_perm\_le}). The second-order bound is proved for the order
 \texttt{Trott}.
 
-Open: the coefficient algebra of the representation basis of a compact group, whose link entries do not commute.
+\paragraph{Spinors of any dimension.} For staggered spinors in a unitary representation of $G$ of
+dimension $d_U$ the model is \texttt{LGT.FiniteGroupFermion.Colour.latticeModel}
+(\texttt{Models/FiniteGroupFermion/Colour.lean}), and
+\texttt{LGT.FiniteGroupFermion.Colour.norm\_exp\_sub\_trotter\_le\_lattice} and
+\texttt{norm\_exp\_sub\_symmetricTrotter\_le\_lattice}
+(\texttt{Models/FiniteGroupFermion/ColourTrotter.lean}) are the two bounds on every bipartite lattice
+with square plaquettes, with the brackets
+\begin{gather}
+  4(d-1)\varepsilon\beta+d_U\Bigl(\lambda\varepsilon+M\lambda+\tfrac{2d-1}{2}\lambda^2\Bigr),\\
+  \begin{aligned}
+  &(d-1)\bigl(32\beta\varepsilon^2+8\beta\varepsilon\lambda d_U+16(d-1)\beta^2\varepsilon\bigr)
+  +2(4d-1)\varepsilon\lambda^2d_U^2\\
+  &\quad+d_U\Bigl(2\varepsilon M\lambda+\varepsilon^2\lambda+4dM\lambda^2+M^2\lambda
+  +(2d-1)\bigl(\tfrac{4d-1}{3}+\tfrac12\bigr)\lambda^3\Bigr),
+  \end{aligned}
+\end{gather}
+and $\beta\le\lambda_Bd_U$ (\texttt{norm\_magnetic\_le}). On the open hypercubic lattice of line 587
+they hold for every $d$ and $L$
+(\texttt{LGT.FiniteGroupFermion.Colour.norm\_exp\_sub\_trotter\_le\_hypercubicOpen},
+\texttt{norm\_exp\_sub\_symmetricTrotter\_le\_hypercubicOpen}).
+
+\paragraph{Scope of the source.} The error bounds of the source are stated for finite groups or
+truncations of the link space (line 574), and its truncation of a compact group is by group-element
+states, a finite group (line 592). A truncation in the representation basis destroys the unitarity
+of $U$ (line 592), on which the constants of lines 1104--1122 rest, and its link entries do not
+commute. The theorems cover every finite group and every unitary representation, so no restriction
+remains on the bounds. The printed bounds are corrected in two places: the first-order constant
+$\frac{2d-1}{2}$ and the two omitted nested commutators.
 
 \end{document}

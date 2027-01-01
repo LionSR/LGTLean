@@ -41,7 +41,7 @@ namespace LGT
 namespace LayerNorm
 
 /-- For each configuration the weight of a layered state is the product of the weights of the
-layers. Source, corrected: arXiv:2008.00882, lines 726–728. -/
+layers. Source, corrected: arXiv:2008.00882, lines 726–730. -/
 theorem norm_prod_sq {ι X : Type*} [Fintype ι] (Ψ : ι → X → ℂ) (x : X) :
     ‖∏ i, Ψ i x‖ ^ 2 = ∏ i, ‖Ψ i x‖ ^ 2 := by
   rw [norm_prod, prod_pow]
@@ -69,7 +69,7 @@ open GroupElement in
 /-- **The norm of a layered state is strictly smaller than the product of the norms of its layers**,
 for two or more layers that are gauge invariant and not zero, on a lattice with a link `e` between
 distinct vertices. Gauge invariance is stated for the wave functions, as in
-`LGT.GroupElement.gauge_invariant_iff`. Source, refuted: arXiv:2008.00882, lines 726–728. -/
+`LGT.GroupElement.gauge_invariant_iff`. Source, refuted: arXiv:2008.00882, lines 726–730. -/
 theorem norm_layers_lt {ι : Type*} [Fintype ι] [Nontrivial ι] (Ψ : ι → (E → G) → ℂ)
     (hΨ : ∀ i (k : V → G) g, Ψ i (gaugeAct (Λ := Λ) k g) = Ψ i g) (h0 : ∀ i, Ψ i ≠ 0) {e : E}
     (he : Λ.src e ≠ Λ.dst e) :

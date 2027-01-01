@@ -247,7 +247,7 @@ theorem exists_card_cutoff_le {G : Type*} [Group G] {D : G →* Matrix (Fin 2) (
   obtain ⟨N₀, hN₀⟩ := eventually_atTop.1 h
   refine ⟨N₀, fun V E P _ _ _ _ _ Λ plaq MM _ _ κM _ bM matter hplaq hd hN N hn k hne h2 ↦ ?_⟩
   have h1 : leastEnergy hD plaq g2 β matter bM ≤ _ :=
-    le_csInf hne fun e he ↦ le_of_mem_minMaxBoundsOn (leastEnergy_mul_le hg.le) he
+    le_csInf hne fun e he ↦ le_of_mem_minMaxBoundsOn_of_forall (leastEnergy_mul_le hg.le) he
   obtain ⟨h3, -, h4⟩ := hN₀ _ hN N hn _ (sub_nonneg.2 h1) (sub_le_iff_le_add'.2 h2)
   refine (minMaxValueOn_truncated_le_card hg hplaq hd (m := m) hne (fun j hj ↦ ?_) h3).trans
     (add_le_add_right h4 _)

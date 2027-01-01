@@ -244,7 +244,7 @@ variable {G : Type*} [Group G] (D : G →* Matrix (Fin 2) (Fin 2) ℂ)
 /-- **The `SU(2)` theory with static charges**: at every vertex `v` a static charge of spin
 `q_v / 2`, `q_v = 0` for no charge, and on every link the coupling `C`, for instance that of all
 spins (`LGT.SU2Irreps.normCoupling`) or a truncation of it. Source: arXiv:1503.02312v2,
-lines 1131–1135. -/
+lines 1087–1093. -/
 abbrev staticSystem (q : V → ℕ) :=
   GaugeSystem.tensor Λ (fun _ : E ↦ C.gaugeLink) fun v ↦ Matter.static D (irrep D (q v))
 

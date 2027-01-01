@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Reduction.Digital.FullStep
+import LGTLean.Reduction.Digital.UnitaryBond
 
 /-!
 # The gauge–matter step mediated by a register of controls
@@ -153,23 +154,6 @@ variable {G : Type*} [Group G] [Fintype G] [DecidableEq G] {n : Type*} [Fintype 
   [DecidableEq M] {S : GaugeSystem Λ D AL AM (Matrix ((E → G) × M) ((E → G) × M) ℂ)}
   {Q : ∀ e, G → AL e} {C : Type*} [Fintype C] [DecidableEq C]
 
-omit [Group G] [Fintype C] in
-/-- An operator that commutes with the projections of every link onto its group elements commutes
-with every function of the group elements of the links: it does not change them. -/
-theorem commute_diagonal_of_forall_link {B : Matrix ((E → G) × M) ((E → G) × M) ℂ}
-    (hB : ∀ (e : E) (g : G),
-      Commute (diagonal fun q : (E → G) × M ↦ if q.1 e = g then (1 : ℂ) else 0) B)
-    (f : (E → G) → ℂ) : Commute (diagonal fun q : (E → G) × M ↦ f q.1) B := by
-  ext p q
-  rw [diagonal_mul, mul_diagonal]
-  by_cases h : p.1 = q.1
-  · rw [h, mul_comm]
-  · obtain ⟨e, he⟩ := Function.ne_iff.mp h
-    have := congrFun (congrFun (hB e (p.1 e)) p) q
-    rw [diagonal_mul, mul_diagonal] at this
-    simp only [ite_true, one_mul, Ne.symm he, ite_false, mul_zero] at this
-    rw [this, mul_zero, zero_mul]
-
 variable (G M) in
 /-- **The simultaneous interaction of the controls with one link each**, `∏_j 𝒰(ε j)`: the control
 `j` is translated by the group element of the link `ε j`,
@@ -191,7 +175,7 @@ include hdiag in
 omit [Fintype C] in
 theorem commute_diagonal_matterEmb (f : (E → G) → ℂ) (x : V) (b : AM x) :
     Commute (diagonal fun q : (E → G) × M ↦ f q.1) (S.matterEmb x b) :=
-  commute_diagonal_of_forall_link (fun e g ↦ by
+  commute_diagonal_of_forall (fun e g ↦ by
     rw [← hdiag e g]
     exact S.link_matter_commute e x _ _) f
 
@@ -299,7 +283,7 @@ theorem controlledGaugeMatterStep_mul_attachKet (hτ : ∀ v, sgn v ∈ (S.matte
     fun h ↦ by
       refine Commute.exp_left ?_
       refine Commute.smul_left (Commute.symm ?_) s
-      refine commute_diagonal_of_forall_link (fun e g ↦ ?_)
+      refine commute_diagonal_of_forall (fun e g ↦ ?_)
         fun g ↦ if (fun j ↦ g (ε j)) = h then (1 : ℂ) else 0
       rw [← hdiag e g]
       exact Commute.sum_right _ _ _ fun j _ ↦ commute_linkEmb_hoppingTerm sgn _ _ _ _ _
@@ -309,11 +293,14 @@ theorem controlledGaugeMatterStep_mul_attachKet (hτ : ∀ v, sgn v ∈ (S.matte
   have hsd' : ∀ e ∈ Finset.univ.toList.map ε, ∀ e' ∈ Finset.univ.toList.map ε,
       Λ.src e ≠ Λ.dst e' := by
     simpa using hsd
-  have key := S.parallelGaugeMatter_evolution sgn hτ hQ t t' s _ hnodup hsd'
+  have key := S.parallelGaugeMatter_evolution sgn hτ
+    (fun e ↦ S.isGaugeMatterUnit_gaugeMatterUnit (hQ e) _) t t' s _ hnodup hsd'
   simp only [List.map_map, Function.comp_def, Finset.sum_map_toList] at key
   rw [controlledGaugeMatterStep, registerCopy, controlOp_sequence_mul_attachKet
     (registerCharge_inv_mul_linkIndicator hQ hdiag ε)
-    (registerCharge_mul_linkIndicator hQ hdiag ε) hT, key]
+    (registerCharge_mul_linkIndicator hQ hdiag ε) hT]
+  simp only [GaugeSystem.parallelGaugeMatterUnit, List.map_map, Function.comp_def]
+  rw [key]
 
 end Register
 
