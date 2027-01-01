@@ -2643,6 +2643,7 @@ import LGTLean.Models.Z2Stark.ProductState
 import LGTLean.Models.Z2Stark.Resonance
 import LGTLean.Models.Z2Stark.TranslationLimit
 import LGTLean.Net.ActivationStability
+import LGTLean.Net.Adiabatic.SpectralProjection
 import LGTLean.Net.Adjoint
 import LGTLean.Net.AffineGram
 import LGTLean.Net.AffinePolynomial
