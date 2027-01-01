@@ -1835,6 +1835,7 @@ import LGTLean.Models.QuantumDimer.CylinderCut
 import LGTLean.Models.QuantumDimer.DimerLoop
 import LGTLean.Models.QuantumDimer.TriangularCut
 import LGTLean.Models.QuantumDimer.TriangularDensity
+import LGTLean.Models.QuantumDrum.ClosePacked
 import LGTLean.Models.QuantumLink.CellComplex
 import LGTLean.Models.QuantumLink.Defs
 import LGTLean.Models.QuantumLink.LargeTorus

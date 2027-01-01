@@ -23,8 +23,13 @@ space". The source derives it from sampled distributions of the single `Q_φ`, w
 independent (line 491). A set of states with given `Q_φ` is a union of fragments, so the statement
 contains the one on fragments in `LGTLean/Models/BilayerDimer/FiniteFlux.lean` for these fluxes.
 
-**Not covered:** fluxes that are not proportional to the length. For `W = 0` the statement is false,
-see `LGTLean/Models/BilayerDimer/LabelsWithoutFlux.lean`. The constants depend on the circumference,
+**The range of the flux.** Every fixed density `|W| / X` strictly between `0` and `1` is covered; the
+source says `W_y / L_x > 0`. Neither end can be included, so the two conditions are part of the
+statement and not a restriction of it. For `W = 0` the statement is false, see
+`LGTLean/Models/BilayerDimer/LabelsWithoutFlux.lean`. At the largest flux `|W| = X` there is only
+one state for each sign of `W`, which is then the whole set, so nothing is suppressed. (This was
+counted for the circumferences `4` and `6` and small `X`; it is not proved here.) Fluxes `W ≠ 0`
+that are not proportional to the length are not covered. The constants depend on the circumference,
 on `ε` and on `η`, and are not explicit.
 
 **Proof.** Take signs `z_φ = ±1`, chosen independently for a number of `φ` near levels between `0`

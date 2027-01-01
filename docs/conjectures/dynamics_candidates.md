@@ -861,10 +861,10 @@ circumference 6 from a program that is not in the repository:
   number of fragments is given as exponential or by a lower bound, so that finer components do no harm.
 - arXiv:2604.15820: the source says itself that its labels do not distinguish all fragments.
 
-## Fragments of the quantum drums (arXiv:2208.13800v3), candidate
+## Fragments of the quantum drums (arXiv:2208.13800v3)
 
-Found on 2026-12-26 in a search for counts of Hilbert-space fragments argued by numerics or heuristics. Nothing is proved
-in Lean yet. Line numbers refer to `2dmodel_v4.tex`.
+Found on 2026-12-26 in a search for counts of Hilbert-space fragments argued by numerics or heuristics. Proposal 1 is
+proved in Lean, Proposal 2 is not. Line numbers refer to `2dmodel_v4.tex`.
 
 **Model.** Particles on an `L × L` square lattice with open boundary, no two on neighbouring sites, with ring exchange on
 elementary plaquettes. A "drum" is the fragment of a reference state: particles at `x - y ≡ c (mod 4)` for the
@@ -896,7 +896,15 @@ fluctuate in different regions.
   against `4 (17.95^{n²} + 16^{n²})` for the printed bound: it fails for every `n ≥ 3`, and the growth rate is
   at least `ln 24 / 36 = 0.0883`, not `ln φ / 6 = 0.0802`. A `9 × 9` block has 2328 states and gives `0.0957`.
 
-In Lean this needs only the reachability of 24 explicit states of a small block and the product over blocks.
+| Proved in Lean, `LGTLean/Models/QuantumDrum/ClosePacked.lean` | Theorem |
+|---|---|
+| `24^{⌊L/6⌋²} ≤ N` for every `L` | `le_ncard_drum` |
+| **The printed upper bound fails for every `L ≥ 126`** | `printed_bound_lt_ncard_drum` |
+| It fails for `L = 6n`, `n ≥ 3` | `printed_bound_lt_ncard_drum_six_mul` |
+| For `L = 6n` the growth rate is at least `ln 24 / 36`, and this is larger than `ln φ / 6` | `le_log_ncard_drum`, `log_goldenRatio_div_lt` |
+
+The reference state has particles at `x ≡ y (mod 3)`. The other two positions relative to the corner, the true growth rate and the
+printed lower bound are not treated. The sizes `L = 7, 8, 9` in the table are numerical; `L = 18` is the first size covered by a theorem.
 
 **Proposal 2: the checkerboard bound is false, and the drum is a quantum dimer model.** Colour the plaquettes of the infinite
 lattice by the parity of `x + y`. In this drum all moves occur on one colour. A move changes no particle
