@@ -144,7 +144,7 @@ theorem exists_isNetworkOperator_projected_gibbs_of_edist_le (Φ : Interaction X
           (boundedDegreeConst z u t r q J b * (1 + β))) σ ∧
       σ.PosSemidef ∧ σ.trace = 1 ∧ P * σ = σ ∧ σ * P = σ ∧
       (∀ O, Commute O P → (∀ k, Commute O (Φ.term k)) → Commute O σ) ∧
-      rectangularTraceNorm (σ - projectedGibbsState P Φ.hamiltonian β) ≤ ε := by
+      traceNorm (σ - projectedGibbsState P Φ.hamiltonian β) ≤ ε := by
   classical
   have hV : (1 : ℝ) ≤ Fintype.card V := by exact_mod_cast Fintype.card_pos (α := V)
   have hN1 : (1 : ℝ) ≤ Fintype.card V * (t + 1) := by

@@ -51,9 +51,9 @@ theorem isLocalFamily_localGenerator (hΦ : Φ.IsUniform n q J) (hD : ∀ v, D v
   mem k s _ := localGenerator_mem hΦ.isSelfAdjoint_term hD hDs hcl σ R k s
   isSelfAdjoint k s _ := isSelfAdjoint_localGenerator hΦ.isSelfAdjoint_term hDs σ R k s
   continuousOn k := (continuous_localGenerator hΦ hDs σ R k).continuousOn
-  bound_nonneg := mul_nonneg σ.2 hΦ.bound_nonneg
+  bound_nonneg := mul_nonneg σ.property hΦ.bound_nonneg
   norm_le k s _ := (norm_localGenerator_le hΦ.isSelfAdjoint_term hDs σ R k s).trans
-    (mul_le_mul_of_nonneg_left (hΦ.norm_term_le k) σ.2)
+    (mul_le_mul_of_nonneg_left (hΦ.norm_term_le k) σ.property)
 
 /-- **The flow as a circuit.** Let `H(s) = W + Σ_v D_v + s Σ_k h_k` have the gap `Δ` for
 `0 ≤ s ≤ 1`, where the `h_k` are of finite range and `W`, for instance an energy for the violation
@@ -137,7 +137,7 @@ private theorem pow_div_factorial_le {A : ℝ} (hA : 0 ≤ A) {N : ℕ} (h : Rea
   have h1 := Real.pow_div_factorial_le_exp (Real.exp 2 * A) (by positivity) N
   have h2 : Real.exp (2 * N) * (A ^ N / N.factorial) ≤ Real.exp N := by
     calc _ = (Real.exp 2 * A) ^ N / N.factorial := by
-          rw [mul_pow, ← Real.exp_nat_mul, mul_comm (2 : ℝ)]
+          rw [mul_pow, ← Real.exp_natCast_mul, mul_comm (2 : ℝ)]
           ring
       _ ≤ _ := h1.trans (Real.exp_le_exp.2 h)
   rw [show (-N : ℝ) = N - 2 * N by ring, Real.exp_sub, le_div_iff₀ (Real.exp_pos _), mul_comm]
@@ -221,7 +221,7 @@ theorem exists_gateCircuit_of_growth (hΦ : Φ.IsUniform n q J) (hD : ∀ v, D v
           rw [h6]
           gcongr
       _ = Real.exp (-ℓ) := by
-          rw [one_mul, ← Real.exp_nat_mul, ← Real.exp_add, hR]
+          rw [one_mul, ← Real.exp_natCast_mul, ← Real.exp_add, hR]
           congr 1
           push_cast
           ring
@@ -240,7 +240,7 @@ theorem exists_gateCircuit_of_growth (hΦ : Φ.IsUniform n q J) (hD : ∀ v, D v
             have := (div_le_one hΔ).2 hJΔ
             gcongr
         _ = _ := mul_one _
-    have hw0 : 0 ≤ σ * J := mul_nonneg σ.2 hJ
+    have hw0 : 0 ≤ σ * J := mul_nonneg σ.property hJ
     have h6 : Real.exp 2 * (2 * (g R ^ 2 * (σ * J))) ≤ (r + 1 : ℕ) := by
       calc _ ≤ Real.exp 2 * (2 * (g R ^ 2 * (√2 * ℓ))) := by gcongr
         _ = Real.exp 2 * (2 * √2) * (g R ^ 2 * ℓ) := by ring

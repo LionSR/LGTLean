@@ -30,6 +30,7 @@ The statements mention no gauge theory; the file moves to QICLean with `ManyBody
 -/
 
 open MeasureTheory ProbabilityTheory Set
+open LGT.PeriodicAverage (flow)
 open scoped NNReal
 
 noncomputable section
@@ -133,7 +134,7 @@ theorem norm_reducedResolvent_mul_gaussianAverage_mul_le (σ : ℝ≥0) (V : �
     refine ContinuousOn.mul (hc.comp continuousOn_snd fun p hp ↦ hp.2) ?_
     fun_prop
   -- the integrand
-  have h1 : ∀ x, reducedResolvent H E * conjEvolution H x V * gapProjection H E =
+  have h1 : ∀ x, reducedResolvent H E * flow H x V * gapProjection H E =
       cfc (f x) H * (V * gapProjection H E) := fun x ↦ by
     have h2 : cfc (f x) H = Complex.exp (-x * (Complex.I * E)) •
         (reducedResolvent H E * NormedSpace.exp ((x : ℂ) • (Complex.I • H))) := by
@@ -143,13 +144,13 @@ theorem norm_reducedResolvent_mul_gaussianAverage_mul_le (σ : ℝ≥0) (V : �
       rw [mul_left_comm _ ((((z.re - E)⁻¹ : ℝ) : ℂ)), ← Complex.exp_add]
       congr 2
       ring
-    rw [conjEvolution, h2, smul_mul_assoc, mul_assoc, mul_assoc _ _ (gapProjection H E),
+    rw [flow_eq_exp_mul_mul_exp, h2, smul_mul_assoc, mul_assoc, mul_assoc _ _ (gapProjection H E),
       h.exp_neg_mul_gapProjection]
     simp only [mul_smul_comm, mul_assoc]
   have h3 : reducedResolvent H E * gaussianAverage σ H V * gapProjection H E =
       cfc (fun z ↦ ∫ x, f x z ∂μ) H * (V * gapProjection H E) := by
-    have hi := integrable_conjEvolution_gaussianReal hH V (σ ^ 2)
-    have hi' : Integrable (fun x ↦ reducedResolvent H E * conjEvolution H x V) μ :=
+    have hi := integrable_flow_gaussianReal hH V (σ ^ 2)
+    have hi' : Integrable (fun x ↦ reducedResolvent H E * flow H x V) μ :=
       hi.const_mul' _
     rw [cfc_integral f (fun _ ↦ 1 / Δ) H hfc (.of_forall hfn) (integrable_const _).2,
       ← integral_mul_const_of_integrable, gaussianAverage, ← integral_const_mul_of_integrable hi,
@@ -182,7 +183,7 @@ theorem norm_reducedResolvent_mul_gaussianAverage_mul_le (σ : ℝ≥0) (V : �
     · refine mul_le_mul ?_ (Real.exp_le_exp.2 ?_) (Real.exp_pos _).le (by positivity)
       · rw [Real.norm_of_nonneg (inv_nonneg.2 (by linarith)), one_div]
         exact inv_anti₀ hΔ (by linarith)
-      · have h7 : Δ * σ ≤ (z.re - E) * σ := mul_le_mul_of_nonneg_right (by linarith) σ.2
+      · have h7 : Δ * σ ≤ (z.re - E) * σ := mul_le_mul_of_nonneg_right (by linarith) σ.property
         have h8 := pow_le_pow_left₀ (by positivity) h7 2
         linarith
   rw [h3]

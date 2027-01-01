@@ -148,7 +148,7 @@ theorem exists_isAveraging {ρ : 𝒢 →* Matrix n n ℂ} (hρ : ∀ γ, (ρ γ
   have h1 : (vec A, (1 : ℂ)) ∈ Submodule.span ℂ S := by
     let W : Set (EuclideanSpace ℂ (n × n)) := {x | (x, (1 : ℂ)) ∈ Submodule.span ℂ S}
     have h2 : IsClosed W :=
-      (Submodule.closed_of_finiteDimensional (Submodule.span ℂ S)).preimage (by fun_prop)
+      (Submodule.isClosed_of_finiteDimensional (Submodule.span ℂ S)).preimage (by fun_prop)
     have h3 : Convex ℝ W := fun x hx y hy a b _ _ hab ↦ by
       have h4 : ((a • x + b • y, (1 : ℂ)) : EuclideanSpace ℂ (n × n) × ℂ) =
           (a : ℂ) • (x, (1 : ℂ)) + (b : ℂ) • (y, (1 : ℂ)) := by
@@ -245,7 +245,7 @@ theorem pi {U : Type*} [Fintype U] [DecidableEq U] {Θ : (U → 𝒢) →* Matri
       ∏ u, w u (e.symm (j, b) u) = w v j * ∏ u : {u // u ≠ v}, w u (b u) := by
     rw [Fintype.prod_eq_mul_prod_subtype_ne _ v]
     refine congrArg₂ _ (by simp [e]) (Finset.prod_congr rfl fun u _ ↦ ?_)
-    simp [e, u.2]
+    simp [e, u.property]
   have h5 := (h v).mul_sum (γ v)
   simp only [MonoidHom.comp_apply, MonoidHom.mulSingle_apply] at h5
   have h6 : T = ∑ b : {u // u ≠ v} → J, (∏ u : {u // u ≠ v}, w u (b u)) •

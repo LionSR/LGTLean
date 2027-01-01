@@ -86,7 +86,7 @@ theorem exists_isNetworkOperator_projected_gibbs (Φ : Interaction X T)
       IsNetworkOperator tail head pos (b * ((2 * (Δ + 2) ^ 3 * q ^ (2 * s) : ℝ) ^ l) ^ n) σ ∧
       σ.PosSemidef ∧ σ.trace = 1 ∧ P * σ = σ ∧ σ * P = σ ∧
       (∀ O, Commute O P → (∀ k, Commute O (Φ.term k)) → Commute O σ) ∧
-      rectangularTraceNorm (σ - projectedGibbsState P Φ.hamiltonian β) ≤ ε := by
+      traceNorm (σ - projectedGibbsState P Φ.hamiltonian β) ≤ ε := by
   -- the number of factors
   let n : ℕ := 2 * (⌈6 * ((Δ : ℝ) + 1) ^ 2 * J * β⌉₊ + 1)
   have hn : 0 < n := by positivity
@@ -112,7 +112,7 @@ theorem exists_isNetworkOperator_projected_gibbs (Φ : Interaction X T)
     rw [pow_succ]
     calc _ ≤ 4 * n * N / ε * 2 := by gcongr
       _ = _ := by ring
-  obtain ⟨h1, h2, h3⟩ := rectangularTraceNorm_projected_sub_le_of_le (overlapGraph reg) hΔ hΦ hJ0
+  obtain ⟨h1, h2, h3⟩ := traceNorm_projected_sub_le_of_le (overlapGraph reg) hΔ hΦ hJ0
     hJ hP hP0 hcomm hβ hn hn2 hnβ hε1 hl1
   -- the operator
   have hcomm' (O : Matrix (Config X) (Config X) ℂ) (hO : ∀ k, Commute O (Φ.term k)) :
@@ -131,7 +131,7 @@ theorem exists_isNetworkOperator_projected_gibbs (Φ : Interaction X T)
   · rw [trace_smul, smul_eq_mul, inv_mul_cancel₀ h2]
   · rw [Matrix.mul_smul, ← Matrix.mul_assoc, hP.2]
   · exact (hO.mul_right (hcomm' O hO')).smul_right _
-  · rwa [← neg_sub, ← neg_one_smul ℂ, rectangularTraceNorm_smul, norm_neg, norm_one, one_mul]
+  · rwa [← neg_sub, ← neg_one_smul ℂ, traceNorm_smul, norm_neg, norm_one, one_mul]
 
 /-- The constant of `TNLean.Network.exists_isNetworkOperator_projected_gibbs_rpow`: it depends on
 the number `Δ` of the neighbours of a term, on the number `s` of the sites over the region of a term
@@ -227,7 +227,7 @@ theorem exists_isNetworkOperator_projected_gibbs_rpow (Φ : Interaction X T)
         ((thermalConst Δ q s J b * (1 + β) * N / ε) ^ (thermalConst Δ q s J b * (1 + β))) σ ∧
       σ.PosSemidef ∧ σ.trace = 1 ∧ P * σ = σ ∧ σ * P = σ ∧
       (∀ O, Commute O P → (∀ k, Commute O (Φ.term k)) → Commute O σ) ∧
-      rectangularTraceNorm (σ - projectedGibbsState P Φ.hamiltonian β) ≤ ε :=
+      traceNorm (σ - projectedGibbsState P Φ.hamiltonian β) ≤ ε :=
   let ⟨_, _, σ, hn, hl, h1, h2⟩ := exists_isNetworkOperator_projected_gibbs Φ hΦ hJ0 hJ hT hreg hΔ
     hq0 hq hs hN1 hN hP hP0 hcomm hb hβ hε hε1
   ⟨σ, h1.mono (mul_pow_pow_le_rpow_thermalConst hJ0 b hβ hN1 hε hε1 hn hl), h2⟩

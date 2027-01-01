@@ -61,7 +61,7 @@ theorem exists_isMatterNetworkOperator_thermalState (d : ℕ) {N : ℕ} (hN : 0 
         ρ.PosSemidef ∧ ρ.trace = 1 ∧
         gaussProjection (hypercubicOpen L d) vacuum (Icc (-(N : ℤ)) N) * ρ = ρ ∧
         ρ * gaussProjection (hypercubicOpen L d) vacuum (Icc (-(N : ℤ)) N) = ρ ∧
-        rectangularTraceNorm (ρ - thermalState (hypercubicOpen L d) hypercubicOpenSquare g
+        traceNorm (ρ - thermalState (hypercubicOpen L d) hypercubicOpenSquare g
           (mass M) t vacuum (Icc (-(N : ℤ)) N) β) ≤ ε ∧
         IsMatterNetworkOperator (hypercubicOpen L d)
           ((C * (1 + β) * (L : ℝ) ^ d / ε) ^ (C * (1 + β)))
@@ -95,14 +95,14 @@ theorem exists_isMatterNetworkOperator_thermalState (R : Finset ℤ) [Fact ((0 :
       ∃ ρ : Matrix ((Fin (L + 1) → Bool) × (Fin L → R)) ((Fin (L + 1) → Bool) × (Fin L → R)) ℂ,
         ρ.PosSemidef ∧ ρ.trace = 1 ∧
         gaussProjection (chain L) s R * ρ = ρ ∧ ρ * gaussProjection (chain L) s R = ρ ∧
-        rectangularTraceNorm
+        traceNorm
           (ρ - thermalState (chain L) (fun p : Empty ↦ p.elim) g m t s R β) ≤ ε ∧
         IsMatterNetworkOperator (chain L)
           ((C * (1 + β) * (L + 1) / ε) ^ (C * (1 + β))) ρ := by
   refine ⟨thermalFluxConst R g μ κ 2 0 0, thermalFluxConst_pos _ _ hμ0 hκ0 _ _ _,
     fun L m t s hμ hκ β hβ ε hε hε1 ↦ ?_⟩
-  have hz (v : Fin (L + 1)) : #(FluxMatter.star (chain L) v) ≤ 2 := by
-    rw [FluxMatter.star, filter_or]
+  have hz (v : Fin (L + 1)) : #(Lattice.linksAt (chain L) v) ≤ 2 := by
+    rw [Lattice.linksAt, filter_or]
     refine (card_union_le _ _).trans (add_le_add (b := 1) (d := 1) ?_ ?_)
     · exact card_le_one.2 fun e he e' he' ↦ Fin.castSucc_injective L
         ((mem_filter.1 he).2.trans (mem_filter.1 he').2.symm)

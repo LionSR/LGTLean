@@ -14,7 +14,7 @@ acts on the support `S(k)` and has a norm of at most `J`. The generator of the q
 is the sum of the generators `K_k(s)` of the terms `h_k`
 (`ManyBody.LocalNet.Interaction.termGenerator`).
 
-* `ManyBody.LocalNet.Interaction.norm_conjEvolution_sub_ball_le` — the evolution of a local element
+* `ManyBody.LocalNet.Interaction.norm_flow_sub_ball_le` — the evolution of a local element
   depends only weakly on the terms far away. The on-site terms do not enter the bound.
 * `ManyBody.LocalNet.Interaction.norm_termGenerator_sub_localGenerator_le` — `K_k(s)` is close to
   the generator with the terms that are reached from `S(k)` in fewer than `R` steps, which is
@@ -26,9 +26,12 @@ The statements mention no gauge theory; the file moves to QICLean with `ManyBody
 -/
 
 open Finset MeasureTheory ProbabilityTheory
+open LGT.PeriodicAverage (flow continuous_flow flow_mem)
 open scoped NNReal
 
 noncomputable section
+
+attribute [local instance 100] LieRing.ofAssociativeRing
 
 namespace ManyBody
 
@@ -45,13 +48,13 @@ theorem quasiAdiabaticGenerator_mem {T : Subalgebra ℂ 𝒜} (hT : IsClosed (T 
     quasiAdiabaticGenerator σ H V ∈ T := by
   have hc : Convex ℝ (T : Set 𝒜) := (T.toSubmodule.restrictScalars ℝ).convex
   have h1 : ∀ x, evolutionIntegral H V x ∈ T := fun x ↦ by
-    have h2 : ∫ t in Set.Ioc (0 : ℝ) 1, conjEvolution H (x * t) V ∈ (T : Set 𝒜) := by
+    have h2 : ∫ t in Set.Ioc (0 : ℝ) 1, flow H (x * t) V ∈ (T : Set 𝒜) := by
       have : IsProbabilityMeasure (volume.restrict (Set.Ioc (0 : ℝ) 1)) := ⟨by simp⟩
-      refine hc.integral_mem hT (.of_forall fun t ↦ conjEvolution_mem hT hH hV _) ?_
-      exact ((continuous_conjEvolution H V).comp (continuous_const_mul x)).integrableOn_Ioc
+      refine hc.integral_mem hT (.of_forall fun t ↦ flow_mem _ hT hH hV) ?_
+      exact ((continuous_flow H V).comp (continuous_const_mul x)).integrableOn_Ioc
     rw [← intervalIntegral.integral_of_le zero_le_one] at h2
     have h3 := intervalIntegral.smul_integral_comp_mul_left (a := 0) (b := 1)
-      (fun t ↦ conjEvolution H t V) x
+      (fun t ↦ flow H t V) x
     rw [mul_zero, mul_one] at h3
     rw [evolutionIntegral, ← h3]
     exact (T.toSubmodule.restrictScalars ℝ).smul_mem x h2
@@ -73,11 +76,11 @@ meet a given one. For `B` localized in `Y` the evolution under `H` differs from 
 the `h_k` reached from `Y` in fewer than `R` steps and the `D_v` of the sites of these terms and of
 `Y` by at most `2 ‖B‖ N (2 v)^R |t|^(R+1) / (R+1)!`, `N` the sum of the norms of the terms reached
 in `R` steps. The norms of the `D_v` do not enter. -/
-theorem norm_conjEvolution_sub_ball_le (Φ : 𝔄.Interaction S) (hΦ : ∀ k, IsSelfAdjoint (Φ.term k))
+theorem norm_flow_sub_ball_le (Φ : 𝔄.Interaction S) (hΦ : ∀ k, IsSelfAdjoint (Φ.term k))
     (hD : ∀ v, D v ∈ 𝔄.region {v}) (hDs : ∀ v, IsSelfAdjoint (D v)) {v : ℝ}
     (hv : ∀ j, ∑ k ∈ near S j, ‖Φ.term k‖ ≤ v) (hv0 : 0 ≤ v) (hB : B ∈ 𝔄.region Y) (R : ℕ) (t : ℝ) :
-    ‖conjEvolution (∑ v, D v + Φ.hamiltonian) t B -
-        conjEvolution (∑ v ∈ ballRegion S Y R, D v + Φ.hamiltonianOn (ball S Y R)) t B‖ ≤
+    ‖flow (∑ v, D v + Φ.hamiltonian) t B -
+        flow (∑ v ∈ ballRegion S Y R, D v + Φ.hamiltonianOn (ball S Y R)) t B‖ ≤
       2 * ‖B‖ * (∑ k ∈ reach S Y R, ‖Φ.term k‖) *
         ((2 * v) ^ R * |t| ^ (R + 1) / (R + 1).factorial) := by
   set Z := ballRegion S Y R with hZ
@@ -87,7 +90,7 @@ theorem norm_conjEvolution_sub_ball_le (Φ : 𝔄.Interaction S) (hΦ : ∀ k, I
   have hball : ∀ {k}, k ∈ ball S Y R → depth S Y (R + 1) k < R := fun hk ↦
     (mem_ball.1 hk).elim fun r h ↦ (depth_le_of_mem h.2).trans_lt h.1
   -- the terms at the distance `R` are removed first
-  have h1 := norm_conjEvolution_sub_conjEvolution_le (H := ∑ v, D v + Φ.hamiltonianOn F')
+  have h1 := norm_flow_sub_flow_le_of_lie_pow (H := ∑ v, D v + Φ.hamiltonianOn F')
     ((hDa _).add (isSelfAdjoint_hamiltonianOn hΦ F')) (∑ v, D v + Φ.hamiltonian) B
     (c := (∑ k ∈ reach S Y R, ‖Φ.term k‖) * (2 * ‖B‖ * ((2 * v) ^ R / R.factorial))) (n := R)
     (fun s ↦ by
@@ -95,11 +98,11 @@ theorem norm_conjEvolution_sub_ball_le (Φ : 𝔄.Interaction S) (hΦ : ∀ k, I
           ∑ k with depth S Y (R + 1) k = R, Φ.term k := by
         rw [add_sub_add_left_eq_sub, sub_eq_iff_eq_add]
         exact (sum_filter_add_sum_filter_not univ _ _).symm
-      rw [h2, lie_sum_left]
+      rw [h2, sum_lie]
       calc _ ≤ ∑ k with depth S Y (R + 1) k = R,
             ‖Φ.term k‖ * (2 * ‖B‖ * ((2 * v * |s|) ^ R / R.factorial)) := by
             refine (norm_sum_le _ _).trans (sum_le_sum fun k hk ↦ ?_)
-            have h3 := Φ.norm_lie_conjEvolution_le hΦ hD hDs hv (Φ.mem k) hB (R + 1) s
+            have h3 := Φ.norm_lie_flow_le hΦ hD hDs hv (Φ.mem k) hB (R + 1) s
             rw [(mem_filter.1 hk).2] at h3
             exact h3.trans (le_of_eq (by ring))
         _ ≤ ∑ k ∈ reach S Y R, ‖Φ.term k‖ * (2 * ‖B‖ * ((2 * v * |s|) ^ R / R.factorial)) := by
@@ -111,8 +114,8 @@ theorem norm_conjEvolution_sub_ball_le (Φ : 𝔄.Interaction S) (hΦ : ∀ k, I
             rw [← sum_mul, mul_pow]
             ring) t
   -- the terms further away and the on-site terms outside the ball do not act
-  have h2 : conjEvolution (∑ v, D v + Φ.hamiltonianOn F') t B =
-      conjEvolution (∑ v ∈ Z, D v + Φ.hamiltonianOn (ball S Y R)) t B := by
+  have h2 : flow (∑ v, D v + Φ.hamiltonianOn F') t B =
+      flow (∑ v ∈ Z, D v + Φ.hamiltonianOn (ball S Y R)) t B := by
     have hsub : ball S Y R ⊆ F' := fun k hk ↦ mem_filter.2 ⟨mem_univ k, (hball hk).ne⟩
     have h3 : ∑ v, D v + Φ.hamiltonianOn F' = ∑ v ∈ Z, D v + Φ.hamiltonianOn (ball S Y R) +
         (∑ v ∈ Zᶜ, D v + ∑ k ∈ F' \ ball S Y R, Φ.term k) := by
@@ -131,7 +134,7 @@ theorem norm_conjEvolution_sub_ball_le (Φ : 𝔄.Interaction S) (hΦ : ∀ k, I
       have h7 := mem_reach_depth (S := S) (Y := Y) (R := R + 1) (k := k) (by omega)
       exact hk2 (mem_ball.2 ⟨_, by omega, h7⟩)
     rw [h3]
-    refine conjEvolution_add_eq (fun s ↦ commute_conjEvolution_of_commute (h4 (add_mem
+    refine flow_add_eq_of_commute (fun s ↦ commute_flow_of_commute (h4 (add_mem
       (sum_mem fun v hv ↦ 𝔄.mem_region_of_subset (singleton_subset_iff.2 hv) (hD v))
       (sum_mem fun k hk ↦ 𝔄.mem_region_of_subset (support_subset_ballRegion hk) (Φ.mem k))))
         (h4 (𝔄.mem_region_of_subset (subset_ballRegion Y R) hB)) s) t
@@ -273,7 +276,7 @@ theorem norm_termGenerator_sub_localGenerator_le (hΦ : Φ.IsUniform n q J)
     (isSelfAdjoint_ballHamiltonian hΦs hDs (S k) R s) (isSelfAdjoint_pathHamiltonian hΦs hDs s)
     (Φ.term k) (c := 2 * J * (q * n * (q * n) ^ R * J) * ((2 * v) ^ R / (R + 1).factorial))
     (n := R + 1) (fun t ↦ by
-      have h2 := (scaled Φ s).norm_conjEvolution_sub_ball_le (D := D) (Y := S k) (B := Φ.term k)
+      have h2 := (scaled Φ s).norm_flow_sub_ball_le (D := D) (Y := S k) (B := Φ.term k)
         (v := v) (fun k ↦ isSelfAdjoint_ofReal_smul (hΦs k) s) hD hDs
         (fun j ↦ (sum_le_sum fun k _ ↦ hterm k).trans (hΦ.sum_near_le j)) hv0 (Φ.mem k) R t
       have h3 : (scaled Φ s).hamiltonian = (s : ℂ) • Φ.hamiltonian := (smul_sum ..).symm

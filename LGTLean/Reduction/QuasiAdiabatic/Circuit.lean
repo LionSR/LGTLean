@@ -31,6 +31,8 @@ open Finset
 
 noncomputable section
 
+attribute [local instance 100] LieRing.ofAssociativeRing
+
 namespace ManyBody
 
 variable {𝒜 : Type*} [CStarAlgebra 𝒜]
@@ -227,7 +229,7 @@ theorem norm_lie_addGate_le {b : ℕ} (hb : ∀ j, (near T j).card ≤ b) (hk : 
         have h4 : ((F.filter fun l ↦ ¬Disjoint (T l) (T j)).card : ℝ) ≤ b := by
           exact_mod_cast (card_le_card fun l hl ↦
             mem_near_comm.1 (mem_near.2 (mem_filter.1 hl).2)).trans (hb j)
-        rw [h3, lie_sum_left]
+        rw [h3, sum_lie]
         calc _ ≤ ∑ l ∈ F with ¬Disjoint (T l) (T j),
               2 * w * ((2 * (b * w) * u) ^ n / n.factorial) := by
               refine (norm_sum_le _ _).trans (sum_le_sum fun l hl ↦ (ih l ?_ _ (h.mem l u hu) u
@@ -261,6 +263,7 @@ theorem norm_lie_addGate_le {b : ℕ} (hb : ∀ j, (near T j).card ≤ b) (hk : 
 
 variable [DecidableEq V]
 
+omit [DecidableEq V] in
 /-- **The gate depends on the terms far away only weakly.** The gate that adds the term `k` to the
 terms of `F` differs from the gate that adds it to those terms of `F` that are reached from `T(k)`
 in fewer than `r` steps by at most `2 w N (2 b w)^r / (r+1)!`, `N` the number of terms reached in
@@ -269,6 +272,7 @@ theorem norm_addGate_sub_ball_le {b : ℕ} (hb : ∀ j, (near T j).card ≤ b) (
     (hs : s ∈ Set.Icc (0 : ℝ) 1) :
     ‖addGate L F k s - addGate L (F ∩ ball T (T k) r) k s‖ ≤
       2 * w * (reach T (T k) r).card * ((2 * (b * w)) ^ r / (r + 1).factorial) := by
+  classical
   have hw := h.bound_nonneg
   set F' := F.filter fun l ↦ depth T (T k) (r + 1) l ≠ r with hF'
   have hkF' : k ∉ F' := fun h' ↦ hk (mem_filter.1 h').1
@@ -288,7 +292,7 @@ theorem norm_addGate_sub_ball_le {b : ℕ} (hb : ∀ j, (near T j).card ≤ b) (
         have h5 := (mem_filter.1 hl).2
         have h6 := mem_reach_depth (S := T) (Y := T k) (R := r + 1) (k := l) (by omega)
         rwa [h5] at h6
-      rw [h3, lie_sum_left]
+      rw [h3, sum_lie]
       calc _ ≤ ∑ l ∈ F with depth T (T k) (r + 1) l = r,
             2 * w * ((2 * (b * w) * u) ^ r / r.factorial) := by
             refine (norm_sum_le _ _).trans (sum_le_sum fun l hl ↦ (h.norm_lie_addGate_le hb hk

@@ -25,7 +25,7 @@ Everything that commutes with all `K(s)` commutes with `U(s)`
 the evolution. The propagators of two generators with `‖K(s) - K'(s)‖ ≤ c` differ by at most `c s`
 (`ManyBody.IsPropagator.norm_sub_le`).
 
-The statements mention no gauge theory; the file moves to QICLean with `ManyBody.conjEvolution`.
+The statements mention no gauge theory; the file moves to QICLean with `LGT.PeriodicAverage.flow`.
 
 ## Main definitions
 
@@ -105,7 +105,7 @@ theorem exists_isPropagator (hK : ContinuousOn K (Icc 0 1)) : ∃ U, IsPropagato
   set L : ℝ → 𝒜 := fun s ↦ K (projIcc 0 1 zero_le_one s) with hL
   have hLc : Continuous L :=
     (continuousOn_iff_continuous_domRestrict.1 hK).comp continuous_projIcc
-  have hLn : ∀ s, ‖L s‖ ≤ c := fun s ↦ hc _ (projIcc 0 1 zero_le_one s).2
+  have hLn : ∀ s, ‖L s‖ ≤ c := fun s ↦ hc _ (projIcc 0 1 zero_le_one s).property
   obtain ⟨U, h0, hU⟩ := LGT.exists_forall_hasDerivAt_of_lipschitzWith
     (f := fun s x ↦ Complex.I • (L s * x)) (K := c)
     (fun s ↦ LipschitzWith.of_dist_le_mul fun x y ↦ by

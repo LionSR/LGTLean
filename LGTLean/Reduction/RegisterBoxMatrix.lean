@@ -104,7 +104,7 @@ theorem conjTranspose_fromRegisterMatrix_mul_self [DecidablePred fun l : I → R
   simp only [conjTranspose_apply]
   by_cases hl : Q (lift l)
   · obtain ⟨x, hx, h1⟩ := (h.mem_iff _).1 hl
-    have hx' : x ∈ sectorIn S j R := ⟨hx, fun i ↦ by rw [h1]; exact (l i).2⟩
+    have hx' : x ∈ sectorIn S j R := ⟨hx, fun i ↦ by rw [h1]; exact (l i).property⟩
     obtain ⟨y, rfl⟩ := he x hx'
     have h2 : toRegister (R := R) j (e y) = l := lift_injective ((lift_toRegister hx').trans h1)
     rw [sum_eq_single y (fun y' _ hy' ↦ ?_) fun h3 ↦ absurd (mem_univ y) h3,

@@ -39,7 +39,7 @@ expansion for the compressed terms, and its distance to `P e^{-βH}` is small re
   Hamiltonians map the thermal states to each other.
 * `ClusterExpansion.truncatedExp_mul_of_mul_eq` — the truncated expansion commutes with a matrix
   that intertwines the terms.
-* `ClusterExpansion.rectangularTraceNorm_projected_sub_le` — the error of `P ρ_l(β/n)^n`, normalized
+* `ClusterExpansion.traceNorm_projected_sub_le` — the error of `P ρ_l(β/n)^n`, normalized
   to trace one, in trace norm.
 * `ClusterExpansion.sum_largeConnected_pow_card_le` — the sum over the clusters with more than `l`
   terms which bounds the error is at most `N 2^{-l}` if `β/n` is small enough.
@@ -177,7 +177,7 @@ them. If the exponential bound of Hastings, arXiv:cond-mat/0508554v3, lines 1334
 truncated expansion with `n` factors is at most `ε < 1`, then `P ρ_l(β/n)^n`, normalized to trace
 one, is within `2 ε` of the thermal state `P e^{-βH} / Tr (P e^{-βH})` of the restricted system in
 trace norm. -/
-theorem rectangularTraceNorm_projected_sub_le {h : κ → Matrix ι ι ℂ}
+theorem traceNorm_projected_sub_le {h : κ → Matrix ι ι ℂ}
     (hh : ∀ k, (h k).IsHermitian) {J : ℝ} (hJ : ∀ k, ‖h k‖ ≤ J) {P : Matrix ι ι ℂ}
     (hP : IsOrthogonalProjection P) (hP0 : P ≠ 0) (hcomm : ∀ k, Commute P (h k)) {β : ℝ}
     (hβ : 0 ≤ β) {S : ℝ}
@@ -187,7 +187,7 @@ theorem rectangularTraceNorm_projected_sub_le {h : κ → Matrix ι ι ℂ}
       ((Real.exp (β / n * J) - 1) * Real.exp (S * J * (β / n))) ^ #C) - 1 ≤ ε) :
     (P * truncatedExp G large h (β / n) ^ n).PosSemidef ∧
       (P * truncatedExp G large h (β / n) ^ n).trace ≠ 0 ∧
-      rectangularTraceNorm (projectedGibbsState P (∑ k, h k) β -
+      traceNorm (projectedGibbsState P (∑ k, h k) β -
         (P * truncatedExp G large h (β / n) ^ n).trace⁻¹ •
           (P * truncatedExp G large h (β / n) ^ n)) ≤ 2 * ε := by
   obtain ⟨r, W, hW, rfl⟩ := hP.exists_isometry_eq
@@ -266,7 +266,7 @@ theorem rectangularTraceNorm_projected_sub_le {h : κ → Matrix ι ι ℂ}
       a • (W * A * Wᴴ) - b • (W * B * Wᴴ) = W * (a • A - b • B) * Wᴴ := by
     rw [Matrix.mul_sub, Matrix.sub_mul, Matrix.mul_smul, Matrix.mul_smul, Matrix.smul_mul,
       Matrix.smul_mul]
-  rw [h3, rectangularTraceNorm_isometry_sandwich _ W W hW hW, rectangularTraceNorm_eq_re_trace_abs]
+  rw [h3, traceNorm_isometry_sandwich _ W W hW hW, traceNorm_eq_re_trace_abs]
   exact h2
 
 variable {Δ : ℕ}
@@ -321,7 +321,7 @@ others, and let the orthogonal projection `P ≠ 0` commute with all of them. If
 of factors is at least `12 (Δ + 1)² J β`, and `4 n N ≤ ε 2^l` with `ε ≤ 1`, then `P ρ_l(β/n)^n`,
 normalized to trace one, is within `ε` of the thermal state `P e^{-βH} / Tr (P e^{-βH})` in trace
 norm. The clusters retained in `ρ_l` are those with at most `l` terms. -/
-theorem rectangularTraceNorm_projected_sub_le_of_le (hΔ : ∀ k, G.degree k ≤ Δ)
+theorem traceNorm_projected_sub_le_of_le (hΔ : ∀ k, G.degree k ≤ Δ)
     {h : κ → Matrix ι ι ℂ} (hh : ∀ k, (h k).IsHermitian) {J : ℝ} (hJ0 : 0 ≤ J)
     (hJ : ∀ k, ‖h k‖ ≤ J) {P : Matrix ι ι ℂ} (hP : IsOrthogonalProjection P) (hP0 : P ≠ 0)
     (hcomm : ∀ k, Commute P (h k)) {β : ℝ} (hβ : 0 ≤ β) {n : ℕ} (hn : 0 < n) (hn2 : Even n)
@@ -329,7 +329,7 @@ theorem rectangularTraceNorm_projected_sub_le_of_le (hΔ : ∀ k, G.degree k ≤
     (hl : 4 * n * Fintype.card κ ≤ ε * 2 ^ l) :
     (P * truncatedExp G (fun C ↦ l < #C) h (β / n) ^ n).PosSemidef ∧
       (P * truncatedExp G (fun C ↦ l < #C) h (β / n) ^ n).trace ≠ 0 ∧
-      rectangularTraceNorm (projectedGibbsState P (∑ k, h k) β -
+      traceNorm (projectedGibbsState P (∑ k, h k) β -
         (P * truncatedExp G (fun C ↦ l < #C) h (β / n) ^ n).trace⁻¹ •
           (P * truncatedExp G (fun C ↦ l < #C) h (β / n) ^ n)) ≤ ε := by
   have hn0 : (0 : ℝ) < n := Nat.cast_pos.2 hn
@@ -352,7 +352,7 @@ theorem rectangularTraceNorm_projected_sub_le_of_le (hΔ : ∀ k, G.degree k ≤
       Real.exp ((Δ + 1) * J * (β / n))) ^ #C :=
     mul_nonneg hn0.le (sum_nonneg fun C _ ↦ pow_nonneg (mul_nonneg
       (sub_nonneg.2 (Real.one_le_exp ha)) (Real.exp_pos _).le) _)
-  have h6 := rectangularTraceNorm_projected_sub_le G (fun C ↦ l < #C) hh hJ hP hP0 hcomm hβ
+  have h6 := traceNorm_projected_sub_le G (fun C ↦ l < #C) hh hJ hP hP0 hcomm hβ
     (S := Δ + 1) (fun C _ ↦ by exact_mod_cast card_add_card_boundary_le G hΔ C) hn hn2
     (ε := ε / 2) (by linarith) (by
       have h7 := (abs_le.1 (Real.abs_exp_sub_one_le (abs_le.2 ⟨by linarith, by linarith⟩ :

@@ -64,7 +64,7 @@ variable {V : Type*} [Fintype V] [DecidableEq V] {X : V → Type*} [∀ v, Finty
 
 theorem isClosed_matrixNet_region (Y : Finset V) :
     IsClosed ((matrixNet X).region Y : Set (Matrix (Config X) (Config X) ℂ)) :=
-  Submodule.closed_of_finiteDimensional (Subalgebra.toSubmodule ((matrixNet X).region Y))
+  Submodule.isClosed_of_finiteDimensional (Subalgebra.toSubmodule ((matrixNet X).region Y))
 
 theorem star_mem_matrixNet_region (Y : Finset V) (A : Matrix (Config X) (Config X) ℂ)
     (hA : A ∈ (matrixNet X).region Y) : star A ∈ (matrixNet X).region Y :=
@@ -132,14 +132,14 @@ theorem isQuasiLocalGenerator (h : IsGappedPathBetween Φ D W n q J Δ Ω₀ Ω)
     continuous := LocalNet.Interaction.continuous_termGenerator hΦs hDs σ
     isHermitian := LocalNet.Interaction.isSelfAdjoint_termGenerator hΦs hDs σ
     norm_le := fun k s ↦ (LocalNet.Interaction.norm_termGenerator_le hΦs hDs σ k s).trans
-      (mul_le_mul_of_nonneg_left (h.isUniform.norm_term_le k) σ.2)
+      (mul_le_mul_of_nonneg_left (h.isUniform.norm_term_le k) σ.property)
     commute := fun B hB ↦
       LocalNet.Interaction.commute_termGenerator hΦs hDs (h𝒢D B hB) (h𝒢Φ B hB) σ
     exists_local := fun R k s hs ↦ ⟨(Interaction.netEquiv Φ).localGenerator D σ R k s,
       LocalNet.Interaction.localGenerator_mem hΦs h.site_mem hDs isClosed_matrixNet_region σ R k s,
       LocalNet.Interaction.isSelfAdjoint_localGenerator hΦs hDs σ R k s,
       (LocalNet.Interaction.norm_localGenerator_le hΦs hDs σ R k s).trans
-        (mul_le_mul_of_nonneg_left (h.isUniform.norm_term_le k) σ.2),
+        (mul_le_mul_of_nonneg_left (h.isUniform.norm_term_le k) σ.property),
       fun B hB ↦
         LocalNet.Interaction.commute_localGenerator hΦs hDs (h𝒢D B hB) (h𝒢Φ B hB) σ R k s,
       fun _ hy ↦ LocalNet.Interaction.norm_termGenerator_sub_localGenerator_le h.isUniform

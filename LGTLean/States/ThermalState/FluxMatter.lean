@@ -91,7 +91,7 @@ theorem edist_le_length_of_mem_links [DecidableEq E] : ∀ {x y : V} (p : Λ.Pat
 /-- A link that has an end in common with a link near `x` starts near `x`. -/
 theorem edist_src_le_of_touch {x : V} {e f : E} {n : ℕ}
     (h : (linkGraph Λ.src Λ.dst).edist x (Λ.src e) ≤ n)
-    (h' : (linkGraph Λ.src Λ.dst).edist x (Λ.dst e) ≤ n) (hf : Λ.Touch e f) :
+    (h' : (linkGraph Λ.src Λ.dst).edist x (Λ.dst e) ≤ n) (hf : Λ.Touches e f) :
     (linkGraph Λ.src Λ.dst).edist x (Λ.src f) ≤ (n + 1 : ℕ) := by
   have h1 : (linkGraph Λ.src Λ.dst).edist (Λ.dst f) (Λ.src f) ≤ 1 := by
     rw [SimpleGraph.edist_comm]
@@ -249,7 +249,7 @@ theorem exists_isNetworkOperator_excitation [Nonempty V] [Fact ((0 : ℤ) ∈ R)
       (excitationEnergy s g m) (∑ x, m x * if s x then 1 else 0) (IsExcitation Λ s 0)
       (excitationCoeff Λ g t s σ) (excitationShift Λ plaq s) (excitationSupport Λ plaq N) v)
     (hN : ∀ k, N k ⊆ touching Λ plaq k) (hv : 0 ≤ v) {μ : ℝ} (hμ0 : 0 ≤ μ) (hμ : ∀ x, |m x| ≤ μ)
-    {z q b : ℕ} (hz : ∀ x, #(star Λ x) ≤ z) (hq : ∀ x, #{p | (plaq p).1 = x} ≤ q)
+    {z q b : ℕ} (hz : ∀ x, #(Λ.linksAt x) ≤ z) (hq : ∀ x, #{p | (plaq p).1 = x} ≤ q)
     (hb : ∀ p, (plaq p).2.length ≤ b) {β : ℝ} (hβ : 0 ≤ β) {ε : ℝ} (hε : 0 < ε) (hε1 : ε ≤ 1) :
     ∃ ρ : Matrix (V ⊕ E → R) (V ⊕ E → R) ℂ,
       IsNetworkOperator (X := fun _ : V ⊕ E ↦ R) Λ.src Λ.dst (Sum.elim id Λ.src)
@@ -257,7 +257,7 @@ theorem exists_isNetworkOperator_excitation [Nonempty V] [Fact ((0 : ℤ) ∈ R)
           (thermalFluxConst R g μ v z q b * (1 + β))) ρ ∧
       ρ.PosSemidef ∧ ρ.trace = 1 ∧
       (diagonal fun l ↦ if IsExcitation Λ s 0 (lift l) then (1 : ℂ) else 0) * ρ = ρ ∧
-      rectangularTraceNorm (ρ - projectedGibbsState
+      traceNorm (ρ - projectedGibbsState
         (diagonal fun l ↦ if IsExcitation Λ s 0 (lift l) then (1 : ℂ) else 0)
         (shiftInteraction R (excitationEnergy s g m) h.isLocal h.support).hamiltonian β) ≤ ε := by
   have hA (b : ℤ) (hb : b ∈ R) : g ^ 2 / 2 * (b : ℝ) ^ 2 ≤ ∑ b ∈ R, g ^ 2 / 2 * (b : ℝ) ^ 2 :=
@@ -363,12 +363,12 @@ theorem exists_isMatterNetworkOperator_of_isFluxSign [inst : DecidableEq V] [Non
     {σ : P ⊕ E → (E → ℤ) → ℂ} {N : P ⊕ E → Finset E} (hσ : IsFluxSign Λ plaq (occNum s) θ σ N)
     (hN : ∀ k, N k ⊆ touching Λ plaq k) {v : ℝ} (hv : 0 ≤ v) (hgv : P → (g ^ 2)⁻¹ ≤ v)
     (ht : ∀ e, ‖t e‖ ≤ v) {μ : ℝ} (hμ0 : 0 ≤ μ) (hμ : ∀ x, |m x| ≤ μ) {z q b : ℕ}
-    (hz : ∀ x, #(star Λ x) ≤ z) (hq : ∀ x, #{p | (plaq p).1 = x} ≤ q)
+    (hz : ∀ x, #(Λ.linksAt x) ≤ z) (hq : ∀ x, #{p | (plaq p).1 = x} ≤ q)
     (hb : ∀ p, (plaq p).2.length ≤ b) {β : ℝ} (hβ : 0 ≤ β) {ε : ℝ} (hε : 0 < ε) (hε1 : ε ≤ 1) :
     ∃ ρ : Matrix ((V → Bool) × (E → R)) ((V → Bool) × (E → R)) ℂ,
       ρ.PosSemidef ∧ ρ.trace = 1 ∧
       gaussProjection Λ s R * ρ = ρ ∧ ρ * gaussProjection Λ s R = ρ ∧
-      rectangularTraceNorm (ρ - thermalState Λ plaq g m t s R β) ≤ ε ∧
+      traceNorm (ρ - thermalState Λ plaq g m t s R β) ≤ ε ∧
       IsMatterNetworkOperator Λ
         ((thermalFluxConst R g μ v z q b * (1 + β) * Fintype.card V / ε) ^
           (thermalFluxConst R g μ v z q b * (1 + β)))
@@ -417,7 +417,7 @@ theorem exists_isMatterNetworkOperator_of_isFluxSign [inst : DecidableEq V] [Non
     rw [conjTranspose_mul, hPP] at h6
     rw [Matrix.mul_assoc, h6]
   · rw [hth, ← Matrix.sub_mul, ← Matrix.mul_sub]
-    exact (rectangularTraceNorm_mul_conjTranspose_le _ W W hWn hWn).trans h5
+    exact (traceNorm_mul_conjTranspose_le _ W W hWn hWn).trans h5
   · have h6 (c c') : θ (boxEmbedding V E R c) * (W * M * Wᴴ) c c' *
         conj (θ (boxEmbedding V E R c')) =
           M (Sum.elim (fun x ↦ if c.1 x = s x then 0 else ⟨1, h1R⟩) c.2)
@@ -455,12 +455,12 @@ theorem exists_isMatterNetworkOperator_fluxSign [inst : DecidableEq V] [Nonempty
     [Fact ((0 : ℤ) ∈ R)]
     (h1R : (1 : ℤ) ∈ R) (hΛ : ∀ e, Λ.src e ≠ Λ.dst e) {r : E → ℕ} (hr : Function.Injective r)
     {v : ℝ} (ht : ∀ e, ‖t e‖ ≤ v) {μ : ℝ} (hμ0 : 0 ≤ μ) (hμ : ∀ x, |m x| ≤ μ) {z q b : ℕ}
-    (hz : ∀ x, #(star Λ x) ≤ z) (hq : ∀ x, #{p | (plaq p).1 = x} ≤ q)
+    (hz : ∀ x, #(Λ.linksAt x) ≤ z) (hq : ∀ x, #{p | (plaq p).1 = x} ≤ q)
     (hb : ∀ p, (plaq p).2.length ≤ b) {β : ℝ} (hβ : 0 ≤ β) {ε : ℝ} (hε : 0 < ε) (hε1 : ε ≤ 1) :
     ∃ ρ : Matrix ((V → Bool) × (E → R)) ((V → Bool) × (E → R)) ℂ,
       ρ.PosSemidef ∧ ρ.trace = 1 ∧
       gaussProjection Λ s R * ρ = ρ ∧ ρ * gaussProjection Λ s R = ρ ∧
-      rectangularTraceNorm (ρ - thermalState Λ plaq g m t s R β) ≤ ε ∧
+      traceNorm (ρ - thermalState Λ plaq g m t s R β) ≤ ε ∧
       IsMatterNetworkOperator Λ
         ((thermalFluxConst R g μ (max v (g ^ 2)⁻¹) z q b * (1 + β) * Fintype.card V / ε) ^
           (thermalFluxConst R g μ (max v (g ^ 2)⁻¹) z q b * (1 + β)))
@@ -486,10 +486,11 @@ theorem exists_isMatterNetworkOperator_fluxSign [inst : DecidableEq V] [Nonempty
 theorem card_filter_fst_hypercubicOpenSquare_le {L d : ℕ} [inst : DecidableEq (Fin d → Fin L)]
     (x : Fin d → Fin L) :
     #{p : HypercubicOpenSquare L d | (hypercubicOpenSquare p).1 = x} ≤ d ^ 2 := by
-  refine (card_le_card_of_injOn (fun p ↦ p.1.1.2.1) (t := univ) (fun _ _ ↦ mem_coe.2 (mem_univ _))
+  refine (card_le_card_of_injOn (fun p ↦ p.val.val.2.val) (t := univ)
+    (fun _ _ ↦ mem_coe.2 (mem_univ _))
     fun p hp p' hp' h ↦ ?_).trans_eq (by simp [sq])
-  have h1 : p.1.1.1 = x := (mem_filter.1 (mem_coe.1 hp)).2
-  have h2 : p'.1.1.1 = x := (mem_filter.1 (mem_coe.1 hp')).2
+  have h1 : p.val.val.1 = x := (mem_filter.1 (mem_coe.1 hp)).2
+  have h2 : p'.val.val.1 = x := (mem_filter.1 (mem_coe.1 hp')).2
   exact Subtype.ext (HypercubicOpenPlaquetteIndex.ext (h1.trans h2.symm) (Prod.ext_iff.1 h).1
     (Prod.ext_iff.1 h).2)
 
@@ -513,7 +514,7 @@ theorem exists_isMatterNetworkOperator_hypercubicOpen (d : ℕ) (R : Finset ℤ)
           (((Fin d → Fin L) → Bool) × (HypercubicOpenLink L d → R)) ℂ,
         ρ.PosSemidef ∧ ρ.trace = 1 ∧ gaussProjection (hypercubicOpen L d) s R * ρ = ρ ∧
         ρ * gaussProjection (hypercubicOpen L d) s R = ρ ∧
-        rectangularTraceNorm
+        traceNorm
           (ρ - thermalState (hypercubicOpen L d) hypercubicOpenSquare g m t s R β) ≤ ε ∧
         IsMatterNetworkOperator (hypercubicOpen L d)
           ((C * (1 + β) * (L : ℝ) ^ d / ε) ^ (C * (1 + β)))

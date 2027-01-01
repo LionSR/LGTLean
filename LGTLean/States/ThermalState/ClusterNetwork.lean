@@ -195,7 +195,7 @@ def clusterWeight (l : ℕ) (anchor : Finset κ → V)
   | none => if p.1 = p.2 then 1 else 0
   | some ⟨C, a, b⟩ =>
     if (#C ≤ l ∧ ((overlapGraph reg).induce (C : Set κ)).Connected ∧ v ∈ C.biUnion reg) ∧
-        ∀ (i : {i // pos i = v}) (h : i.1 ∈ sitesOver pos (C.biUnion reg)),
+        ∀ (i : {i // pos i = v}) (h : i.val ∈ sitesOver pos (C.biUnion reg)),
           a ⟨i, h⟩ = p.1 i ∧ b ⟨i, h⟩ = p.2 i then
       if v = anchor C then K C a b else 1
     else 0
@@ -217,7 +217,7 @@ theorem of_clusterWeight_ne_zero {C : Finset κ} {a b} {v : V}
     {p : SitesAt pos X v × SitesAt pos X v}
     (h : clusterWeight l anchor K v (some ⟨C, a, b⟩) p ≠ 0) :
     (#C ≤ l ∧ ((overlapGraph reg).induce (C : Set κ)).Connected ∧ v ∈ C.biUnion reg) ∧
-        ∀ (i : {i // pos i = v}) (h : i.1 ∈ sitesOver pos (C.biUnion reg)),
+        ∀ (i : {i // pos i = v}) (h : i.val ∈ sitesOver pos (C.biUnion reg)),
           a ⟨i, h⟩ = p.1 i ∧ b ⟨i, h⟩ = p.2 i :=
   by_contra fun h1 ↦ h (ite_eq_right h1)
 
@@ -298,7 +298,7 @@ theorem clusterOp_apply_eq_prod_clusterWeight [Fintype V] (Φ : Interaction X T)
       place_apply, ite_eq_left fun v hv ↦ (ite_eq_right hv).symm]
     congr 1
     funext i
-    exact ite_eq_left i.2
+    exact ite_eq_left i.property
   · have h1 : ∀ v ∈ ((clusters (overlapGraph reg) A).biUnion (·.biUnion reg))ᶜ,
         clusterWeight l anchor K v
           (familyState (reg := reg) pos (clusters (overlapGraph reg) A) x y v)
@@ -313,7 +313,7 @@ theorem clusterOp_apply_eq_prod_clusterWeight [Fintype V] (Φ : Interaction X T)
       refine ⟨fun h v hv i ↦ h i (mem_compl.2 fun hi ↦ mem_compl.1 hv ?_),
         fun h i hi ↦ h (pos i) (mem_compl.2 fun hv ↦ mem_compl.1 hi ?_) ⟨i, rfl⟩⟩
       · obtain ⟨C, hC, hi⟩ := mem_biUnion.1 hi
-        exact mem_biUnion.2 ⟨C, hC, i.2 ▸ mem_sitesOver.1 hi⟩
+        exact mem_biUnion.2 ⟨C, hC, i.property ▸ mem_sitesOver.1 hi⟩
       · obtain ⟨C, hC, hv⟩ := mem_biUnion.1 hv
         exact mem_biUnion.2 ⟨C, hC, mem_sitesOver.2 hv⟩
     rw [Finset.prod_congr rfl h1, Finset.prod_boole, Finset.prod_boole]
@@ -354,8 +354,8 @@ theorem exists_eq_familyState {l : ℕ} {anchor : Finset κ → V}
       some ⟨C, a, b⟩ = clusterLabel pos reg x y C := by
     have h3 (i : {i // i ∈ sitesOver pos (C.biUnion reg)}) : a i = x i ∧ b i = y i := by
       have h4 := hw (pos i)
-      rw [h1 v C a b h _ (mem_sitesOver.1 i.2)] at h4
-      exact (of_clusterWeight_ne_zero h4).2 ⟨i, rfl⟩ i.2
+      rw [h1 v C a b h _ (mem_sitesOver.1 i.property)] at h4
+      exact (of_clusterWeight_ne_zero h4).2 ⟨i, rfl⟩ i.property
     have ha : a = fun i : {i // i ∈ sitesOver pos (C.biUnion reg)} ↦ x i :=
       funext fun i ↦ (h3 i).1
     have hb : b = fun i : {i // i ∈ sitesOver pos (C.biUnion reg)} ↦ y i :=

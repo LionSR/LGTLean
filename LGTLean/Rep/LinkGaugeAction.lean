@@ -38,7 +38,7 @@ variable {I U 𝒢 : Type*} [Fintype I] [DecidableEq I] [Group 𝒢] {X : I → 
 `Θ(γ) = ⊗_i θ_i(γ(src i), γ(tgt i))`. -/
 def linkGaugeAction (src tgt : I → U) (θ : ∀ i, 𝒢 × 𝒢 →* Matrix (X i) (X i) ℂ) :
     (U → 𝒢) →* Matrix (Config X) (Config X) ℂ :=
-  piKroneckerMonoidHom.comp (Pi.monoidHom fun i ↦
+  piKroneckerMonoidHom.comp (MonoidHom.pi fun i ↦
     (θ i).comp ((Pi.evalMonoidHom _ (src i)).prod (Pi.evalMonoidHom _ (tgt i))))
 
 variable (src tgt : I → U) (θ : ∀ i, 𝒢 × 𝒢 →* Matrix (X i) (X i) ℂ)

@@ -26,8 +26,8 @@ form, for every group, abelian or not.
 By `LGT.exists_isAveraging_linkGaugeAction` the number `m` depends only on the dimension of the
 space of the variables with an end at the vertex. Gauge-invariant projected entangled pair states
 are constructed in arXiv:1511.08426, and obtained from states with a global symmetry in
-arXiv:1407.1025; here no symmetry of the single tensors is claimed, only the vector is invariant. The
-statements are the library's own. Untruncated links of a compact group are treated in
+arXiv:1407.1025; here no symmetry of the single tensors is claimed, only the vector is invariant.
+The statements are the library's own. Untruncated links of a compact group are treated in
 `LGTLean/Examples/CompactGroupPEPS.lean` and `LGTLean/Examples/CompactGroupSymmetricPEPS.lean`.
 -/
 
@@ -93,20 +93,21 @@ variable {L k q m : ℕ} {I B 𝒢 : Type*} [Fintype I] [DecidableEq I] [Fintype
 starts there. -/
 def IsNextVertex (pos : I ↪ SquareLatticeVertex L L × Fin k) (tgt : I → SquareLatticeVertex L L) :
     Prop :=
-  ∀ i, tgt i = (pos i).1 ∨ ∃ e : Edge (squareLatticeGraph L L), e.1.1 = (pos i).1 ∧ e.1.2 = tgt i
+  ∀ i, tgt i = (pos i).1 ∨
+    ∃ e : Edge (squareLatticeGraph L L), e.val.1 = (pos i).1 ∧ e.val.2 = tgt i
 
 open Classical in
 /-- The label at the second end of a variable, as it is known at the vertex `v` of the variable. -/
 def nextLabel (v u : SquareLatticeVertex L L) (h : Fin m)
     (μ : IncidentEdge (squareLatticeGraph L L) v → Fin m) : Fin m :=
-  if hu : ∃ ie : IncidentEdge (squareLatticeGraph L L) v, ie.1.1.1 = v ∧ ie.1.1.2 = u then
+  if hu : ∃ ie : IncidentEdge (squareLatticeGraph L L) v, ie.val.val.1 = v ∧ ie.val.val.2 = u then
     μ hu.choose else h
 
 omit [Fintype I] [DecidableEq I] in
 theorem nextLabel_eq {pos : I ↪ SquareLatticeVertex L L × Fin k}
     {tgt : I → SquareLatticeVertex L L} (ht : IsNextVertex pos tgt)
     (h : SquareLatticeVertex L L → Fin m) (i : I) :
-    nextLabel (pos i).1 (tgt i) (h (pos i).1) (fun ie ↦ h ie.1.1.2) = h (tgt i) := by
+    nextLabel (pos i).1 (tgt i) (h (pos i).1) (fun ie ↦ h ie.val.val.2) = h (tgt i) := by
   rw [nextLabel]
   split_ifs with hu
   · exact congrArg h hu.choose_spec.2
@@ -124,7 +125,7 @@ def averageKernel (pos : I ↪ SquareLatticeVertex L L × Fin k) (tgt : I → Sq
     (μ : IncidentEdge (squareLatticeGraph L L) v → Fin m) (p p' : Fin q) : ℂ :=
   w v h * ((∏ i with (pos i).1 = v,
       θ i (g v h, g (tgt i) (nextLabel v (tgt i) h μ)) (σ p (pos i).2) (σ p' (pos i).2)) *
-    ∏ s : Dummy pos with s.1.1 = v, if σ p s.1.2 = b₀ ∧ σ p' s.1.2 = b₀ then 1 else 0)
+    ∏ s : Dummy pos with s.val.1 = v, if σ p s.val.2 = b₀ ∧ σ p' s.val.2 = b₀ then 1 else 0)
 
 /-- **The average of a projected entangled pair state over the gauge group.** The sum of the gauge
 transformations of a state of the variables, with weights that are products over the vertices, is
@@ -142,7 +143,7 @@ theorem stateCoeff_labelSum_averageKernel (pos : I ↪ SquareLatticeVertex L L �
   set l := (gridEquiv pos σ c).1 with hl
   set s₀ := (gridEquiv pos σ c).2 with hs₀
   have h1 (h : SquareLatticeVertex L L → Fin m) (l' : I → B) (s' : Dummy pos → B) :
-      ∏ v, averageKernel pos tgt b₀ θ w g σ v (h v) (fun ie ↦ h ie.1.1.2) (c v)
+      ∏ v, averageKernel pos tgt b₀ θ w g σ v (h v) (fun ie ↦ h ie.val.val.2) (c v)
         ((gridEquiv pos σ).symm (l', s') v) = (∏ v, w v (h v)) *
           ((∏ i, θ i (g (pos i).1 (h (pos i).1), g (tgt i) (h (tgt i))) (l i) (l' i)) *
             if (s₀ = fun _ ↦ b₀) ∧ s' = fun _ ↦ b₀ then 1 else 0) := by
@@ -156,16 +157,18 @@ theorem stateCoeff_labelSum_averageKernel (pos : I ↪ SquareLatticeVertex L L �
       have h2 := congrFun (congrArg Prod.fst ((gridEquiv pos σ).apply_symm_apply (l', s'))) i
       exact congrArg _ h2
     · refine (prod_congr rfl fun v _ ↦ prod_congr rfl fun s hs ↦ by
-        rw [← (mem_filter.1 hs).2]).trans ((prod_fiberwise univ (fun s : Dummy pos ↦ s.1.1) fun s ↦
-          if σ (c s.1.1) s.1.2 = b₀ ∧ σ ((gridEquiv pos σ).symm (l', s') s.1.1) s.1.2 = b₀ then
+        rw [← (mem_filter.1 hs).2]).trans
+          ((prod_fiberwise univ (fun s : Dummy pos ↦ s.val.1) fun s ↦
+          if σ (c s.val.1) s.val.2 = b₀ ∧
+              σ ((gridEquiv pos σ).symm (l', s') s.val.1) s.val.2 = b₀ then
             (1 : ℂ) else 0).trans ?_)
       have h2 := congrArg Prod.snd ((gridEquiv pos σ).apply_symm_apply (l', s'))
       by_cases h3 : (s₀ = fun _ ↦ b₀) ∧ s' = fun _ ↦ b₀
       · rw [ite_eq_left h3]
         exact prod_eq_one fun s _ ↦ ite_eq_left ⟨congrFun h3.1 s, congrFun (h2.trans h3.2) s⟩
       · rw [ite_eq_right h3]
-        have h4 : ∃ s : Dummy pos, ¬(σ (c s.1.1) s.1.2 = b₀ ∧
-            σ ((gridEquiv pos σ).symm (l', s') s.1.1) s.1.2 = b₀) := by
+        have h4 : ∃ s : Dummy pos, ¬(σ (c s.val.1) s.val.2 = b₀ ∧
+            σ ((gridEquiv pos σ).symm (l', s') s.val.1) s.val.2 = b₀) := by
           by_contra! h4
           exact h3 ⟨funext fun s ↦ (h4 s).1, h2.symm.trans (funext fun s ↦ (h4 s).2)⟩
         obtain ⟨s, hs⟩ := h4

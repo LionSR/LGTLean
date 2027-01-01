@@ -178,7 +178,7 @@ that the energy without shifts is at least `Δ` for `l ≠ 0`. If
 
 has the gap `Δ` for `0 ≤ s ≤ 1`, this is a gapped path from the vacuum `l = 0` to the ground state
 `Ω` of `H(1)`. -/
-theorem isGappedPathBetween_hopInteraction [DecidableEq K] {φ : E → G → ℝ} {a : K → (E → G) → ℂ}
+theorem isGappedPathBetween_hopInteraction {φ : E → G → ℝ} {a : K → (E → G) → ℂ}
     {w : K → E → G} {p : K → Finset E} (ha : ∀ k x y, (∀ i ∈ p k, x i = y i) → a k x = a k y)
     (hw : ∀ k i, w k i ≠ 0 → i ∈ p k) {c Δ : ℝ} {n q : ℕ} (hc : 0 ≤ c) (hac : ∀ k x, ‖a k x‖ ≤ c)
     (hq : ∀ k, (p k).card ≤ q) (hn : ∀ i, (univ.filter fun k ↦ i ∈ p k).card ≤ n) {𝒬 : Type*}
@@ -197,6 +197,7 @@ theorem isGappedPathBetween_hopInteraction [DecidableEq K] {φ : E → G → ℝ
         Submodule.span ℂ {Ω}) :
     IsGappedPathBetween (hopInteraction R ha hw) (siteEnergyMatrix R φ)
       (diagonal fun l ↦ (ω (χ (lift l)) : ℂ)) n q (2 * c) Δ (vacuumState E R) Ω := by
+  classical
   have hherm : ∀ a' : K → (E → G) → ℂ, ((diagonal fun l : E → R ↦ (ω (χ (lift l)) : ℂ)) +
       (diagonal (fun l : E → R ↦ ((∑ e, φ e (l e) : ℝ) : ℂ)) +
         ∑ k, hopMatrix (a' k) (w k))).IsHermitian := fun a' ↦
@@ -256,7 +257,7 @@ theorem isGappedPathBetween_hopInteraction [DecidableEq K] {φ : E → G → ℝ
 `LGT.FluxTail.exists_isGapped_registerInteraction` the Hamiltonians
 `Σ_e φ(l_e) - s c Σ_k (T_{w_k} + T_{-w_k})`, `0 ≤ s ≤ 1`, are a path with the gap `Δ - 4 e n c` from
 the vacuum `l = 0` to the unique ground state for `s = 1`. -/
-theorem exists_isGappedPathBetween_registerInteraction [DecidableEq K] {φ : G → ℝ} {c Δ : ℝ}
+theorem exists_isGappedPathBetween_registerInteraction {φ : G → ℝ} {c Δ : ℝ}
     {w : K → E → G} {n k₀ : ℕ} (hc : 0 ≤ c) (hφ0 : φ 0 = 0) (hφ : ∀ b ≠ 0, Δ ≤ φ b) (hΔ : 0 < Δ)
     (hk₀ : 0 < k₀) (hk : ∀ k, (univ.filter fun e ↦ w k e ≠ 0).card ≤ k₀)
     (hn : ∀ e, (univ.filter fun k ↦ w k e ≠ 0).card ≤ n)
@@ -268,6 +269,7 @@ theorem exists_isGappedPathBetween_registerInteraction [DecidableEq K] {φ : G �
         (p := fun k ↦ univ.filter fun e ↦ w k e ≠ 0) (fun _ _ _ _ ↦ rfl)
           fun _ e he ↦ mem_filter.2 ⟨mem_univ e, he⟩) (siteEnergyMatrix R fun _ ↦ φ) 0 n k₀ (2 * c)
         (Δ - 4 * Real.exp 1 * n * c) (vacuumState E R) Ω := by
+  classical
   have hgap : ∀ s ∈ Set.Icc (0 : ℝ) 1, 0 < Δ - 4 * Real.exp 1 * n * c ∧
       ∃ (E₀ : ℝ) (Ω : EuclideanSpace ℂ (E → R)), ‖Ω‖ = 1 ∧
         IsGapped (registerInteraction R φ (s * c) w).hamiltonian E₀ (Δ - 4 * Real.exp 1 * n * c) ∧

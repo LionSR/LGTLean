@@ -118,7 +118,7 @@ theorem exists_isNetworkOperator_registerInteraction [Nonempty V] (hR : R.Nonemp
     (hb : ∀ p, (plaq p).2.length ≤ b) {β : ℝ} (hβ : 0 ≤ β) {ε : ℝ} (hε : 0 < ε) (hε1 : ε ≤ 1) :
     ∃ ρ : Matrix (E → R) (E → R) ℂ, ρ.PosSemidef ∧ ρ.trace = 1 ∧
       staticChargeProjection Λ q R * ρ = ρ ∧ ρ * staticChargeProjection Λ q R = ρ ∧
-      rectangularTraceNorm (ρ - projectedGibbsState (staticChargeProjection Λ q R)
+      traceNorm (ρ - projectedGibbsState (staticChargeProjection Λ q R)
         (registerInteraction R φ c fun p e ↦ (plaq p).2.flow e • u).hamiltonian β) ≤ ε ∧
       IsNetworkOperator (X := fun _ : E ↦ R) Λ.src Λ.dst Λ.src
         ((boundedDegreeConst z z (z + n) b #R J #R * (1 + β) * Fintype.card V / ε) ^
@@ -170,7 +170,7 @@ theorem exists_isNetworkOperator_registerInteraction_hypercubicOpen (d : ℕ) {R
         ρ.PosSemidef ∧ ρ.trace = 1 ∧
         staticChargeProjection (hypercubicOpen L d) q R * ρ = ρ ∧
         ρ * staticChargeProjection (hypercubicOpen L d) q R = ρ ∧
-        rectangularTraceNorm (ρ - projectedGibbsState
+        traceNorm (ρ - projectedGibbsState
           (staticChargeProjection (hypercubicOpen L d) q R)
           (registerInteraction R φ c
             fun p e ↦ (hypercubicOpenSquare p).2.flow e • u).hamiltonian β) ≤ ε ∧

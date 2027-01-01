@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Net.AveragedEvolution
+import LGTLean.Net.FlowComparison
 import LGTLean.Reduction.HeisenbergPicture
 import QICLean.Analysis.Calculus.Kernel
 
@@ -34,6 +35,7 @@ The statements mention no gauge theory; the file moves to QICLean with `ManyBody
 -/
 
 open MeasureTheory ProbabilityTheory Set
+open LGT.PeriodicAverage (flow flow_zero continuous_flow star_flow)
 open scoped NNReal
 
 noncomputable section
@@ -46,29 +48,29 @@ variable {𝒜 : Type*} [CStarAlgebra 𝒜] {H H' V V' B : 𝒜} {σ : ℝ≥0}
 
 /-- The integral `∫_0^x e^{itH} V e^{-itH} dt` of the evolution of `V`. -/
 def evolutionIntegral (H V : 𝒜) (x : ℝ) : 𝒜 :=
-  ∫ t in (0 : ℝ)..x, conjEvolution H t V
+  ∫ t in (0 : ℝ)..x, flow H t V
 
-theorem intervalIntegrable_conjEvolution (H V : 𝒜) (a b : ℝ) :
-    IntervalIntegrable (fun t ↦ conjEvolution H t V) volume a b :=
-  (continuous_conjEvolution H V).intervalIntegrable a b
+theorem intervalIntegrable_flow (H V : 𝒜) (a b : ℝ) :
+    IntervalIntegrable (fun t ↦ flow H t V) volume a b :=
+  (continuous_flow H V).intervalIntegrable a b
 
 theorem hasDerivAt_evolutionIntegral (H V : 𝒜) (x : ℝ) :
-    HasDerivAt (evolutionIntegral H V) (conjEvolution H x V) x :=
-  ((continuous_conjEvolution H V).integral_hasStrictDerivAt 0 x).hasDerivAt
+    HasDerivAt (evolutionIntegral H V) (flow H x V) x :=
+  ((continuous_flow H V).integral_hasStrictDerivAt 0 x).hasDerivAt
 
 theorem continuous_evolutionIntegral (H V : 𝒜) : Continuous (evolutionIntegral H V) :=
   continuous_iff_continuousAt.2 fun x ↦ (hasDerivAt_evolutionIntegral H V x).continuousAt
 
 theorem norm_evolutionIntegral_le (hH : IsSelfAdjoint H) (V : 𝒜) (x : ℝ) :
     ‖evolutionIntegral H V x‖ ≤ |x| * ‖V‖ := by
-  have h1 : ‖∫ t in (0 : ℝ)..x, conjEvolution H t V‖ ≤ ‖V‖ * |x - 0| :=
-    intervalIntegral.norm_integral_le_of_norm_le_const fun t _ ↦ (norm_conjEvolution hH t V).le
+  have h1 : ‖∫ t in (0 : ℝ)..x, flow H t V‖ ≤ ‖V‖ * |x - 0| :=
+    intervalIntegral.norm_integral_le_of_norm_le_const fun t _ ↦ (norm_flow_eq hH t V).le
   rwa [sub_zero, mul_comm] at h1
 
 /-- Left and right multiplication pass through the integral. -/
 theorem lie_evolutionIntegral (B H V : 𝒜) (x : ℝ) :
-    ⁅B, evolutionIntegral H V x⁆ = ∫ t in (0 : ℝ)..x, ⁅B, conjEvolution H t V⁆ := by
-  have hf := continuous_conjEvolution H V
+    ⁅B, evolutionIntegral H V x⁆ = ∫ t in (0 : ℝ)..x, ⁅B, flow H t V⁆ := by
+  have hf := continuous_flow H V
   have h3 := (ContinuousLinearMap.mul ℝ 𝒜 B).intervalIntegral_comp_comm
     (hf.intervalIntegrable (μ := volume) 0 x)
   have h4 := ((ContinuousLinearMap.mul ℝ 𝒜).flip B).intervalIntegral_comp_comm
@@ -80,14 +82,14 @@ theorem lie_evolutionIntegral (B H V : 𝒜) (x : ℝ) :
 
 /-- `i [H, ∫_0^x e^{itH} V e^{-itH} dt] = e^{ixH} V e^{-ixH} - V`. -/
 theorem I_smul_lie_evolutionIntegral (H V : 𝒜) (x : ℝ) :
-    Complex.I • ⁅H, evolutionIntegral H V x⁆ = conjEvolution H x V - V := by
-  have hc : Continuous fun t ↦ Complex.I • ⁅H, conjEvolution H t V⁆ := by
-    have := continuous_conjEvolution H V
+    Complex.I • ⁅H, evolutionIntegral H V x⁆ = flow H x V - V := by
+  have hc : Continuous fun t ↦ Complex.I • ⁅H, flow H t V⁆ := by
+    have := continuous_flow H V
     simp only [Ring.lie_def]
     fun_prop
   have h1 := intervalIntegral.integral_eq_sub_of_hasDerivAt
-    (fun t _ ↦ hasDerivAt_conjEvolution_const H V t) (hc.intervalIntegrable 0 x)
-  rw [lie_evolutionIntegral, ← intervalIntegral.integral_smul, h1, conjEvolution_zero]
+    (fun t _ ↦ hasDerivAt_flow_const H V t) (hc.intervalIntegrable 0 x)
+  rw [lie_evolutionIntegral, ← intervalIntegral.integral_smul, h1, flow_zero]
 
 /-! ### The Gaussian weight -/
 
@@ -96,7 +98,7 @@ theorem integrable_abs_gaussianReal (h : ℝ≥0) : Integrable (fun x : ℝ ↦ 
 
 theorem integral_abs_gaussianReal_sq_le (σ : ℝ≥0) : ∫ x, |x| ∂gaussianReal 0 (σ ^ 2) ≤ σ := by
   refine (GaussianFilter.integral_abs_gaussianReal_le (σ ^ 2)).trans (le_of_eq ?_)
-  exact Real.sqrt_sq σ.2
+  exact Real.sqrt_sq σ.property
 
 theorem integrable_exp_mul_abs_gaussianReal (h : ℝ≥0) (w : ℝ) :
     Integrable (fun x : ℝ ↦ Real.exp (w * |x|)) (gaussianReal 0 h) :=
@@ -148,10 +150,10 @@ theorem integral_pow_abs_gaussianReal_le (σ : ℝ≥0) {w q : ℝ} (hw : 0 ≤ 
     (by positivity : 0 ≤ q ^ m)
   linarith
 
-theorem integrable_conjEvolution_gaussianReal (hH : IsSelfAdjoint H) (V : 𝒜) (h : ℝ≥0) :
-    Integrable (fun x ↦ conjEvolution H x V) (gaussianReal 0 h) :=
-  (integrable_const ‖V‖).mono' (continuous_conjEvolution H V).aestronglyMeasurable
-    (.of_forall fun x ↦ (norm_conjEvolution hH x V).le)
+theorem integrable_flow_gaussianReal (hH : IsSelfAdjoint H) (V : 𝒜) (h : ℝ≥0) :
+    Integrable (fun x ↦ flow H x V) (gaussianReal 0 h) :=
+  (integrable_const ‖V‖).mono' (continuous_flow H V).aestronglyMeasurable
+    (.of_forall fun x ↦ (norm_flow_eq hH x V).le)
 
 theorem integrable_evolutionIntegral (hH : IsSelfAdjoint H) (V : 𝒜) (h : ℝ≥0) :
     Integrable (evolutionIntegral H V) (gaussianReal 0 h) :=
@@ -163,7 +165,7 @@ theorem integrable_evolutionIntegral (hH : IsSelfAdjoint H) (V : 𝒜) (h : ℝ�
 Gaussian measure `γ` of standard deviation `σ`. Between eigenvectors of `H` with the energies `E`
 and `E'` it has the matrix elements of `V`, multiplied by `e^{-σ² (E - E')² / 2}`. -/
 def gaussianAverage (σ : ℝ≥0) (H V : 𝒜) : 𝒜 :=
-  ∫ x, conjEvolution H x V ∂gaussianReal 0 (σ ^ 2)
+  ∫ x, flow H x V ∂gaussianReal 0 (σ ^ 2)
 
 /-- **The generator of the quasi-adiabatic flow**, `∫ dγ(x) ∫_0^x dt e^{itH} V e^{-itH}`, with the
 centred Gaussian measure `γ` of standard deviation `σ`. Between eigenvectors of `H` with the
@@ -195,15 +197,15 @@ theorem I_smul_lie_quasiAdiabaticGenerator (hH : IsSelfAdjoint H) (V : 𝒜) :
     Complex.I • ⁅H, quasiAdiabaticGenerator σ H V⁆ = gaussianAverage σ H V - V := by
   rw [lie_quasiAdiabaticGenerator H hH, ← integral_smul]
   simp only [I_smul_lie_evolutionIntegral]
-  rw [integral_sub (integrable_conjEvolution_gaussianReal hH V _) (integrable_const V),
+  rw [integral_sub (integrable_flow_gaussianReal hH V _) (integrable_const V),
     integral_const, probReal_univ, one_smul, gaussianAverage]
 
 theorem isSelfAdjoint_evolutionIntegral (hH : IsSelfAdjoint H) (hV : IsSelfAdjoint V) (x : ℝ) :
     IsSelfAdjoint (evolutionIntegral H V x) := by
   have h2 := (starL' ℝ (A := 𝒜) : 𝒜 →L[ℝ] 𝒜).intervalIntegral_comp_comm
-    (intervalIntegrable_conjEvolution H V 0 x)
+    (intervalIntegrable_flow H V 0 x)
   refine h2.symm.trans (intervalIntegral.integral_congr fun t _ ↦ ?_)
-  exact (star_conjEvolution hH t V).trans (by rw [hV.star_eq])
+  exact (star_flow V t hH).trans (by rw [hV.star_eq])
 
 /-- **The generator is self-adjoint.** -/
 theorem isSelfAdjoint_quasiAdiabaticGenerator (σ : ℝ≥0) (hH : IsSelfAdjoint H)
@@ -220,7 +222,7 @@ theorem commute_quasiAdiabaticGenerator (σ : ℝ≥0) (hH : IsSelfAdjoint H) (h
   have h1 : ∀ x, ⁅B, evolutionIntegral H V x⁆ = 0 := fun x ↦ by
     rw [lie_evolutionIntegral]
     refine intervalIntegral.integral_zero_ae (.of_forall fun t _ ↦ ?_)
-    rw [Ring.lie_def, (commute_conjEvolution_of_commute hBH hBV t).eq, sub_self]
+    rw [Ring.lie_def, (commute_flow_of_commute hBH hBV t).eq, sub_self]
   have h2 := lie_quasiAdiabaticGenerator (σ := σ) B hH V
   simp only [h1, integral_zero] at h2
   rwa [Ring.lie_def, sub_eq_zero] at h2
@@ -233,15 +235,15 @@ theorem quasiAdiabaticGenerator_add_of_commute (σ : ℝ≥0) {W : 𝒜} (hWH : 
   have h1 : evolutionIntegral (W + H) V = evolutionIntegral H V := funext fun x ↦
     intervalIntegral.integral_congr fun t _ ↦ by
       rw [add_comm]
-      exact conjEvolution_add_eq (fun s ↦ commute_conjEvolution_of_commute hWH hWV s) t
+      exact flow_add_eq_of_commute (fun s ↦ commute_flow_of_commute hWH hWV s) t
   rw [quasiAdiabaticGenerator, h1, quasiAdiabaticGenerator]
 
 theorem evolutionIntegral_sum {K : Type*} (F : Finset K) (H : 𝒜) (V : K → 𝒜) (x : ℝ) :
     evolutionIntegral H (∑ k ∈ F, V k) x = ∑ k ∈ F, evolutionIntegral H (V k) x := by
   simp only [evolutionIntegral]
-  rw [← intervalIntegral.integral_finsetSum fun k _ ↦ intervalIntegrable_conjEvolution H (V k) 0 x]
+  rw [← intervalIntegral.integral_finsetSum fun k _ ↦ intervalIntegrable_flow H (V k) 0 x]
   refine intervalIntegral.integral_congr fun t _ ↦ ?_
-  simp only [conjEvolution, Finset.mul_sum, Finset.sum_mul]
+  simp only [flow, Finset.mul_sum, Finset.sum_mul]
 
 /-- **The generator of a sum of terms** is the sum of the generators of the terms. -/
 theorem quasiAdiabaticGenerator_sum {K : Type*} (F : Finset K) (hH : IsSelfAdjoint H)
@@ -255,36 +257,39 @@ theorem quasiAdiabaticGenerator_sum {K : Type*} (F : Finset K) (hH : IsSelfAdjoi
 /-- **The comparison of two evolutions.** If `‖[H' - H, e^{isH'} V e^{-isH'}]‖ ≤ c |s|^n` for all
 `s`, then the evolutions of `V` under `H'` and `H` for the time `t` differ by at most
 `c |t|^{n+1} / (n+1)`. -/
-theorem norm_conjEvolution_sub_conjEvolution_le (hH : IsSelfAdjoint H) (H' V : 𝒜) {c : ℝ} {n : ℕ}
-    (h : ∀ s, ‖⁅H' - H, conjEvolution H' s V⁆‖ ≤ c * |s| ^ n) (t : ℝ) :
-    ‖conjEvolution H' t V - conjEvolution H t V‖ ≤ c * (|t| ^ (n + 1) / (n + 1)) := by
-  have hderiv : ∀ s, HasDerivAt (fun s ↦ conjEvolution (-H) s (conjEvolution H' s V))
-      (conjEvolution (-H) s (Complex.I • ⁅H' - H, conjEvolution H' s V⁆)) s := fun s ↦ by
-    refine (hasDerivAt_conjEvolution (-H) (hasDerivAt_conjEvolution_const H' V s)).congr_deriv ?_
+theorem norm_flow_sub_flow_le_of_lie_pow (hH : IsSelfAdjoint H) (H' V : 𝒜) {c : ℝ} {n : ℕ}
+    (h : ∀ s, ‖⁅H' - H, flow H' s V⁆‖ ≤ c * |s| ^ n) (t : ℝ) :
+    ‖flow H' t V - flow H t V‖ ≤ c * (|t| ^ (n + 1) / (n + 1)) := by
+  have hderiv : ∀ s, HasDerivAt (fun s ↦ flow (-H) s (flow H' s V))
+      (flow (-H) s (Complex.I • ⁅H' - H, flow H' s V⁆)) s := fun s ↦ by
+    refine (hasDerivAt_flow_apply (-H) (hasDerivAt_flow_const H' V s)).congr_deriv ?_
     congr 1
     rw [← smul_add]
     simp only [Ring.lie_def]
     noncomm_ring
-  have h1 := LGT.norm_sub_le_of_norm_deriv_le_pow hderiv (c := c) (n := n) (fun s ↦ by
-    rw [norm_conjEvolution hH.neg, norm_smul, Complex.norm_I, one_mul]
-    exact h s) t
-  rw [conjEvolution_zero, conjEvolution_zero] at h1
-  have h2 : conjEvolution (-H) t (conjEvolution H t V) = V := by
-    rw [← conjEvolution_neg, conjEvolution_neg_conjEvolution]
-  rwa [← congrArg norm (congrArg (_ - ·) h2), ← conjEvolution_sub, norm_conjEvolution hH.neg] at h1
+  have h1 := norm_sub_le_of_norm_deriv_le_pow hderiv (K := c) (t := t) (n := n) (fun s _ ↦ by
+    rw [norm_flow_eq hH.neg, norm_smul, Complex.norm_I, one_mul]
+    exact h s)
+  rw [flow_zero, flow_zero] at h1
+  have h2 : flow (-H) t (flow H t V) = V := by
+    rw [flow_neg_generator, flow_neg_flow]
+  rwa [← congrArg norm (congrArg (_ - ·) h2), ← flow_sub, norm_flow_eq hH.neg,
+    div_mul_eq_mul_div, mul_div_assoc] at h1
 
 /-- **The comparison of two generators** with the same `V`: if the evolutions of `V` under `H'` and
 `H` differ by at most `c |t|^n` at the time `t`, then the generators differ by at most
 `c ∫ |x|^{n+1} dγ(x) / (n+1)`. -/
 theorem norm_quasiAdiabaticGenerator_sub_le_moment (hH : IsSelfAdjoint H) (hH' : IsSelfAdjoint H')
     (V : 𝒜) {c : ℝ} {n : ℕ}
-    (h : ∀ t, ‖conjEvolution H' t V - conjEvolution H t V‖ ≤ c * |t| ^ n) :
+    (h : ∀ t, ‖flow H' t V - flow H t V‖ ≤ c * |t| ^ n) :
     ‖quasiAdiabaticGenerator σ H' V - quasiAdiabaticGenerator σ H V‖ ≤
       c * ((∫ x, |x| ^ (n + 1) ∂gaussianReal 0 (σ ^ 2)) / (n + 1)) := by
   have h1 : ∀ x, ‖evolutionIntegral H' V x - evolutionIntegral H V x‖ ≤
       c * (|x| ^ (n + 1) / (n + 1)) := fun x ↦ by
-    have h2 := LGT.norm_sub_le_of_norm_deriv_le_pow
-      (fun s ↦ (hasDerivAt_evolutionIntegral H' V s).sub (hasDerivAt_evolutionIntegral H V s)) h x
+    have h2 := norm_sub_le_of_norm_deriv_le_pow
+      (fun s ↦ (hasDerivAt_evolutionIntegral H' V s).sub (hasDerivAt_evolutionIntegral H V s))
+      (t := x) fun s _ ↦ h s
+    rw [div_mul_eq_mul_div, mul_div_assoc] at h2
     simpa [evolutionIntegral] using h2
   have h3 : Integrable (fun x : ℝ ↦ |x| ^ (n + 1)) (gaussianReal 0 (σ ^ 2)) :=
     (memLp_id_gaussianReal' ((n + 1 : ℕ) : ENNReal) (by simp)).integrable_norm_pow'
@@ -300,9 +305,9 @@ theorem quasiAdiabaticGenerator_sub (hH : IsSelfAdjoint H) (V V' : 𝒜) :
     ← integral_sub (integrable_evolutionIntegral hH V' _) (integrable_evolutionIntegral hH V _)]
   refine integral_congr_ae (.of_forall fun x ↦ ?_)
   simp only [evolutionIntegral]
-  rw [← intervalIntegral.integral_sub (intervalIntegrable_conjEvolution H V' 0 x)
-    (intervalIntegrable_conjEvolution H V 0 x)]
-  exact intervalIntegral.integral_congr fun t _ ↦ conjEvolution_sub H t V' V
+  rw [← intervalIntegral.integral_sub (intervalIntegrable_flow H V' 0 x)
+    (intervalIntegrable_flow H V 0 x)]
+  exact intervalIntegral.integral_congr fun t _ ↦ flow_sub H t V' V
 
 /-- **The generator depends continuously on the Hamiltonian and on `V`**:
 `‖K(H', V') - K(H, V)‖ ≤ σ ‖V' - V‖ + σ² ‖H' - H‖ ‖V‖`. -/
@@ -311,9 +316,9 @@ theorem norm_quasiAdiabaticGenerator_sub_le (hH : IsSelfAdjoint H) (hH' : IsSelf
       σ * ‖V' - V‖ + σ ^ 2 * (‖H' - H‖ * ‖V‖) := by
   have h1 := norm_quasiAdiabaticGenerator_sub_le_moment (σ := σ) hH hH' V
     (c := 2 * ‖H' - H‖ * ‖V‖) (n := 1) fun t ↦ by
-      have h2 := norm_conjEvolution_sub_conjEvolution_le hH H' V (c := 2 * ‖H' - H‖ * ‖V‖) (n := 0)
+      have h2 := norm_flow_sub_flow_le_of_lie_pow hH H' V (c := 2 * ‖H' - H‖ * ‖V‖) (n := 0)
         (fun s ↦ by
-          simpa [norm_conjEvolution hH'] using norm_lie_le (H' - H) (conjEvolution H' s V))
+          simpa [norm_flow_eq hH'] using norm_lie_le (H' - H) (flow H' s V))
         t
       simpa using h2
   have h3 : ∫ x, x ^ 2 ∂gaussianReal 0 (σ ^ 2) = (σ : ℝ) ^ 2 := by

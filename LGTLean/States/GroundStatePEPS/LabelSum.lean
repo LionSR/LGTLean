@@ -42,7 +42,7 @@ def Tensor.labelSum (A : Tensor G d) {F : ℕ}
     (K : (v : V) → Fin F → (IncidentEdge G v → Fin F) → Fin d → Fin d → ℂ) : Tensor G d where
   bondDim e := A.bondDim e * F
   component v η p := ∑ h : Fin F,
-    if ∀ ie : IncidentEdge G v, ie.1.1.2 = v → (finProdFinEquiv.symm (η ie)).2 = h then
+    if ∀ ie : IncidentEdge G v, ie.val.val.2 = v → (finProdFinEquiv.symm (η ie)).2 = h then
       ∑ p', K v h (fun ie ↦ (finProdFinEquiv.symm (η ie)).2) p p' *
         A.component v (fun ie ↦ (finProdFinEquiv.symm (η ie)).1) p'
     else 0
@@ -52,50 +52,55 @@ theorem stateCoeff_labelSum (A : Tensor G d) {F : ℕ}
     (K : (v : V) → Fin F → (IncidentEdge G v → Fin F) → Fin d → Fin d → ℂ) (c : V → Fin d) :
     stateCoeff (A.labelSum K) c =
       ∑ h : V → Fin F, ∑ c' : V → Fin d,
-        (∏ v, K v (h v) (fun ie ↦ h ie.1.1.2) (c v) (c' v)) * stateCoeff A c' := by
+        (∏ v, K v (h v) (fun ie ↦ h ie.val.val.2) (c v) (c' v)) * stateCoeff A c' := by
   classical
   -- the virtual indices of the network are pairs of virtual indices and labels
   let E₁ : VirtualConfig A × (Edge G → Fin F) ≃ VirtualConfig (A.labelSum K) :=
     (Equiv.arrowProdEquivProdArrow _ _ _).symm.trans (Equiv.piCongrRight fun _ ↦ finProdFinEquiv)
   have h1 (η : VirtualConfig A) (μ : Edge G → Fin F) :
-      ∏ v, (A.labelSum K).component v (fun ie ↦ E₁ (η, μ) ie.1) (c v) =
-        ∑ h : V → Fin F, if μ = fun e ↦ h e.1.2 then
-          ∑ c' : V → Fin d, (∏ v, K v (h v) (fun ie ↦ h ie.1.1.2) (c v) (c' v)) *
-            ∏ v, A.component v (fun ie ↦ η ie.1) (c' v) else 0 := by
-    have h2 (v : V) : (A.labelSum K).component v (fun ie ↦ E₁ (η, μ) ie.1) (c v) =
-        ∑ h : Fin F, if ∀ ie : IncidentEdge G v, ie.1.1.2 = v → μ ie.1 = h then
-          ∑ p', K v h (fun ie ↦ μ ie.1) (c v) p' * A.component v (fun ie ↦ η ie.1) p' else 0 := by
-      change (∑ h : Fin F, if ∀ ie : IncidentEdge G v, ie.1.1.2 = v →
-        (finProdFinEquiv.symm (finProdFinEquiv (η ie.1, μ ie.1))).2 = h then
-          ∑ p', K v h (fun ie ↦ (finProdFinEquiv.symm (finProdFinEquiv (η ie.1, μ ie.1))).2) (c v)
+      ∏ v, (A.labelSum K).component v (fun ie ↦ E₁ (η, μ) ie.val) (c v) =
+        ∑ h : V → Fin F, if μ = fun e ↦ h e.val.2 then
+          ∑ c' : V → Fin d, (∏ v, K v (h v) (fun ie ↦ h ie.val.val.2) (c v) (c' v)) *
+            ∏ v, A.component v (fun ie ↦ η ie.val) (c' v) else 0 := by
+    have h2 (v : V) : (A.labelSum K).component v (fun ie ↦ E₁ (η, μ) ie.val) (c v) =
+        ∑ h : Fin F, if ∀ ie : IncidentEdge G v, ie.val.val.2 = v → μ ie.val = h then
+          ∑ p', K v h (fun ie ↦ μ ie.val) (c v) p' * A.component v (fun ie ↦ η ie.val) p'
+        else 0 := by
+      change (∑ h : Fin F, if ∀ ie : IncidentEdge G v, ie.val.val.2 = v →
+        (finProdFinEquiv.symm (finProdFinEquiv (η ie.val, μ ie.val))).2 = h then
+          ∑ p', K v h
+            (fun ie ↦ (finProdFinEquiv.symm (finProdFinEquiv (η ie.val, μ ie.val))).2) (c v)
             p' * A.component v
-              (fun ie ↦ (finProdFinEquiv.symm (finProdFinEquiv (η ie.1, μ ie.1))).1) p' else 0) = _
+              (fun ie ↦ (finProdFinEquiv.symm (finProdFinEquiv (η ie.val, μ ie.val))).1) p'
+          else 0) = _
       simp only [Equiv.symm_apply_apply]
     have h3 := prod_univ_sum (fun _ : V ↦ (univ : Finset (Fin F)))
-      fun v h ↦ if ∀ ie : IncidentEdge G v, ie.1.1.2 = v → μ ie.1 = h then
-        ∑ p', K v h (fun ie ↦ μ ie.1) (c v) p' * A.component v (fun ie ↦ η ie.1) p' else 0
+      fun v h ↦ if ∀ ie : IncidentEdge G v, ie.val.val.2 = v → μ ie.val = h then
+        ∑ p', K v h (fun ie ↦ μ ie.val) (c v) p' * A.component v (fun ie ↦ η ie.val) p' else 0
     rw [Fintype.piFinset_univ] at h3
     rw [prod_congr rfl fun v _ ↦ h2 v, h3]
     refine sum_congr rfl fun h _ ↦ ?_
     split_ifs with hμ
     · subst hμ
-      have h4 (v : V) (ie : IncidentEdge G v) (hie : ie.1.1.2 = v) : h ie.1.1.2 = h v := by rw [hie]
+      have h4 (v : V) (ie : IncidentEdge G v) (hie : ie.val.val.2 = v) :
+          h ie.val.val.2 = h v := by rw [hie]
       have h5 := prod_univ_sum (fun _ : V ↦ (univ : Finset (Fin d)))
-        fun v p' ↦ K v (h v) (fun ie ↦ h ie.1.1.2) (c v) p' * A.component v (fun ie ↦ η ie.1) p'
+        fun v p' ↦ K v (h v) (fun ie ↦ h ie.val.val.2) (c v) p' *
+          A.component v (fun ie ↦ η ie.val) p'
       rw [Fintype.piFinset_univ] at h5
       rw [prod_congr rfl fun v _ ↦ ite_eq_left (h4 v), h5]
       exact sum_congr rfl fun c' _ ↦ prod_mul_distrib
     · obtain ⟨e, he⟩ := Function.ne_iff.1 hμ
-      exact prod_eq_zero (mem_univ e.1.2) (ite_eq_right fun h3 ↦ he (h3 ⟨e, Or.inr rfl⟩ rfl))
+      exact prod_eq_zero (mem_univ e.val.2) (ite_eq_right fun h3 ↦ he (h3 ⟨e, Or.inr rfl⟩ rfl))
   rw [stateCoeff, ← E₁.sum_comp, Fintype.sum_prod_type]
   simp only [h1]
   calc _ = ∑ η : VirtualConfig A, ∑ h : V → Fin F, ∑ c' : V → Fin d,
-        (∏ v, K v (h v) (fun ie ↦ h ie.1.1.2) (c v) (c' v)) *
-          ∏ v, A.component v (fun ie ↦ η ie.1) (c' v) := by
+        (∏ v, K v (h v) (fun ie ↦ h ie.val.val.2) (c v) (c' v)) *
+          ∏ v, A.component v (fun ie ↦ η ie.val) (c' v) := by
         refine sum_congr rfl fun η _ ↦ ?_
         rw [sum_comm]
         refine sum_congr rfl fun h _ ↦ ?_
-        rw [sum_ite_eq' univ (fun e : Edge G ↦ h e.1.2), ite_eq_left (mem_univ _)]
+        rw [sum_ite_eq' univ (fun e : Edge G ↦ h e.val.2), ite_eq_left (mem_univ _)]
     _ = _ := by
         rw [sum_comm]
         refine sum_congr rfl fun h _ ↦ ?_
