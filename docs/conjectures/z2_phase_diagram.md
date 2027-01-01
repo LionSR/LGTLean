@@ -1,12 +1,12 @@
 # The two phases of the ℤ₂ gauge theory in two space dimensions
 
-Status: sections 1 and 2 are **proved in Lean** (`LGT.Z2.exists_sharp_phases`, `LGT.Z2.exists_topologicalOrder_iff`, `LGT.Z2.exists_localIndistinguishability`), together with the two-sided bounds `1/2 ≤ l ≤ 2` (`LGT.Z2.half_le_criticalRatio`, `LGT.Z2.criticalRatio_le_two`, `LGT.Z2.not_hasTopologicalOrder_of_le`) and two-sided exponential area bounds for one reversed plaquette at `0 < b ≤ a` (`LGT.Z2.frustrationCost_area`, `LGT.Z2.tendsto_log_frustrationCost`). Section 3 (a gap of the confined phase) is a paper check of a literature proof, without a proof here. Section 4 (a second field): the theorem of 4.4 is **proved in Lean** for every `J > 0`, `LGT.Z2.exists_uniformTwoFieldOrder` (`Examples/Z2Square/TwoFieldOrder.lean`), with the main estimate by the proof in 4.5 (`LGT.Z2.exists_hasBoxDecay_of_criterion`). The proof in linear order and the diagram in two fields are in [`z2_two_fields.md`](z2_two_fields.md). An earlier argument, for `J ≥ J₀`, is wrong and is recorded in section 6 only. No human expert has read the proofs.
+Status: sections 1 and 2 are **proved in Lean** (`LGT.Z2.exists_sharp_phases`, `LGT.Z2.exists_topologicalOrder_iff`, `LGT.Z2.exists_localIndistinguishability`), together with the two-sided bounds `344/625 ≤ l ≤ 2` (`LGT.Z2.exists_topologicalOrder_iff_walk`) and two-sided exponential area bounds for one reversed plaquette at `0 < b ≤ a` (`LGT.Z2.frustrationCost_area`, `LGT.Z2.tendsto_log_frustrationCost`). Section 3 (a gap of the confined phase) is a paper check of a literature proof, without a proof here. Section 4 (a second field): the theorem of 4.4 is **proved in Lean** for every `J > 0`, `LGT.Z2.exists_uniformTwoFieldOrder` (`Examples/Z2Square/TwoFieldOrder.lean`), with the main estimate by the proof in 4.5 (`LGT.Z2.exists_hasBoxDecay_of_criterion`). The proof in linear order and the diagram in two fields are in [`z2_two_fields.md`](z2_two_fields.md). An earlier argument, for `J ≥ J₀`, is wrong and is recorded in section 6 only. No human expert has read the proofs.
 
 `H = a Σ_e (1 - X_e) - b Σ_p W_p`, `a, b > 0`, `b = 2|β|`, with the Gauss law on the torus `(ℤ/L)²`. `E₀` is the lowest energy and `l` the critical value of `toric_code_critical_point.md`.
 
 ## 1. Statement
 
-There is one number `l ∈ [1/2, 2]` with the following properties (`1/2 ≤ l` in `Examples/Z2Square/CriticalRatio.lean`, `l ≤ 2` in `Examples/Z2Square/CriticalUpperBound.lean`).
+There is one number `l ∈ [344/625, 2]` with the following properties. The lower bound is in `Examples/Z2Square/WalkLowerBound.lean` and the upper bound in `Examples/Z2Square/CriticalUpperBound.lean`.
 
 | | `a < l\|β\|` | `a = l\|β\|` | `a > l\|β\|` |
 |---|---|---|---|
@@ -22,9 +22,13 @@ The first row says that topological order holds **if and only if** `a < l|β|`. 
 
 ## 2. The proof
 
+*The lower bound for the critical value.* In the high-temperature expansion mark the vertices still available to a path joining the two sources. After deleting the first edge, forbid its initial vertex for the rest of the path. The edges outside the path are still allowed to meet this vertex, so the denominator is the original partition function. This gives the recursion `LGT.Ising.restrictedSusceptibility_le`.
+
+Write `w = exp(-2b/(m+1))` for the time weight and `u = tanh(a/(m+1))` for the spatial weight. Remembering the last segment on a time line and the nearest forbidden points gives a susceptibility at most `2100/(1-w)` for `999/1000 ≤ w < 1` and `u ≤ (86/625)(1-w)`. Since `u/(1-w) → a/(2b)`, these conditions hold on every sufficiently fine mesh if `625a < 172b`. The susceptibility divided by `m+1` is then bounded independently of the torus. This contradicts step 1 below if the finite criterion fails. See `LGT.GroupElement.hasFiniteCriterion_of_walk` in `Examples/IsingWalkCriterion.lean` and `LGT.Z2.walk_le_criticalRatio`.
+
 *The odd level* (`Examples/IsingOddLevel.lean`, `LGT.Ising.exists_sharp_oddGap`).
 
-1. If the finite criterion fails, the susceptibility of the ground state is at least a constant times `L` (`LGT.Ising.exists_le_susceptibility`).
+1. Suppose the finite criterion fails. For any time period `T ≥ 2⌊L/2⌋`, on every sufficiently fine mesh there is a site where the susceptibility of the space-time Ising model divided by `m+1` is at least `⌊L/2⌋/(8a+4)` (`LGT.Ising.exists_le_susceptibility`).
 2. Let `S` be the sum of all dual spins, `ψ` the ground state and `m` a lower bound of the odd energies above `E₀`. The double commutator gives `‖Sψ‖² ≤ 2bL²/m`, and the response to a uniform field is at most `4‖Sψ‖²/m`.
 3. Hence `m² ⌊L/2⌋ ≤ 64 b (2a + 1)`. For `a > l|β|` the criterion fails. At `a = l|β|` the bound follows by continuity in `a` at fixed `L`.
 

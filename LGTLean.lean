@@ -568,6 +568,7 @@ import LGTLean.Examples.IsingSusceptibility
 import LGTLean.Examples.IsingTorusOrder
 import LGTLean.Examples.IsingTraceBounds
 import LGTLean.Examples.IsingTwoTimes
+import LGTLean.Examples.IsingWalkCriterion
 import LGTLean.Examples.LargeAbelianBadChains
 import LGTLean.Examples.LargeAbelianCrossover
 import LGTLean.Examples.LargeAbelianGap
@@ -1119,6 +1120,7 @@ import LGTLean.Examples.Z2Square.TwoFieldOrder
 import LGTLean.Examples.Z2Square.TwoFieldPhases
 import LGTLean.Examples.Z2Square.UniformRectangle
 import LGTLean.Examples.Z2Square.VolumeLimit
+import LGTLean.Examples.Z2Square.WalkLowerBound
 import LGTLean.Examples.Z2Square.WilsonLoops
 import LGTLean.Examples.Z2Square.Winding.GaugeTower
 import LGTLean.Examples.Z2Square.Winding.LocalTest
