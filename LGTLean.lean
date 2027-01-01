@@ -2248,6 +2248,7 @@ import LGTLean.Models.TransferMatrix.TransferQuadratic
 import LGTLean.Models.TransferMatrix.TranslateMean
 import LGTLean.Models.TransferMatrix.TranslationModulus
 import LGTLean.Models.TruncatedU1.Defs
+import LGTLean.Models.TruncatedU1.FlavourExchange
 import LGTLean.Models.TruncatedU1.GaussProtection
 import LGTLean.Models.TruncatedU1.GaussProtectionHypercubic
 import LGTLean.Models.TruncatedU1.GaussRotation
