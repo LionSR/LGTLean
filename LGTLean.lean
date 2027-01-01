@@ -2643,6 +2643,7 @@ import LGTLean.Models.Z2Stark.ProductState
 import LGTLean.Models.Z2Stark.Resonance
 import LGTLean.Models.Z2Stark.TranslationLimit
 import LGTLean.Net.ActivationStability
+import LGTLean.Net.Adiabatic.DiagonalOperator
 import LGTLean.Net.Adiabatic.Evolution
 import LGTLean.Net.Adiabatic.SpectralProjection
 import LGTLean.Net.Adjoint
@@ -4326,6 +4327,7 @@ import LGTLean.Realization.VectorIntegral
 import LGTLean.Realization.WeightGap
 import LGTLean.Realization.WilsonLoopAlgebra
 import LGTLean.Reduction.AddedTerms
+import LGTLean.Reduction.AdiabaticGroundState
 import LGTLean.Reduction.AffineBands
 import LGTLean.Reduction.AffineBloch
 import LGTLean.Reduction.AnalyticBand
