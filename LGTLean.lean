@@ -1259,9 +1259,11 @@ import LGTLean.Gauge.Lattices.SquareSurfaceRefined
 import LGTLean.Gauge.Lattices.SquareTorus
 import LGTLean.Gauge.Lattices.SquareTorusBox
 import LGTLean.Gauge.Lattices.SquareTorusBridgeless
+import LGTLean.Gauge.Lattices.SquareTorusFrequency
 import LGTLean.Gauge.Lattices.SquareTorusHeight
 import LGTLean.Gauge.Lattices.SquareTorusLegs
 import LGTLean.Gauge.Lattices.SquareTorusLinks
+import LGTLean.Gauge.Lattices.SquareTorusModes
 import LGTLean.Gauge.Lattices.SquareTorusPoisson
 import LGTLean.Gauge.Lattices.SquareTorusRectangle
 import LGTLean.Gauge.Lattices.SquareTorusSeparation
@@ -3006,6 +3008,8 @@ import LGTLean.Net.ImplicitEuler
 import LGTLean.Net.IncidentPairs
 import LGTLean.Net.InfiniteVolumeRegister
 import LGTLean.Net.InfluenceInequality
+import LGTLean.Net.InfraredMoments
+import LGTLean.Net.InfraredQuadrature
 import LGTLean.Net.InnerBox
 import LGTLean.Net.InnerCells
 import LGTLean.Net.InnerLinks

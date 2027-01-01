@@ -3140,6 +3140,12 @@ Stage 16, started:
   hence `344/625 ≤ l`. See `LGT.GroupElement.hasFiniteCriterion_of_walk`
   (`Examples/IsingWalkCriterion.lean`) and `LGT.Z2.walk_le_criticalRatio`
   (`Examples/Z2Square/WalkLowerBound.lean`).
+- [x] On an even square torus, the first two energy moments can force
+  positive weight at zero momentum. See `LGT.Infrared.frequency_mul_le`
+  (`Net/InfraredMoments.lean`) and `LGT.SquareTorus.zero_mode_lower_bound`
+  (`Gauge/Lattices/SquareTorusModes.lean`). The finite sums of frequencies and their
+  reciprocals are estimated in `Gauge/Lattices/SquareTorusFrequency.lean` and
+  `Net/InfraredQuadrature.lean`.
 - [x] local indistinguishability of the four lowest states for all `a < l |β|`, for products of `X_e` and `W_p` with at
   most `n` factors: `LGT.Z2.exists_localIndistinguishability` (`Examples/Z2Square/LocalIndistinguishability.lean`,
   `Examples/{IsingLocalStates,BoxDecay}.lean`, `Net/BoundaryInfluence.lean`); open: a constant that is uniform for all
