@@ -68,27 +68,6 @@ variable {V E : Type*} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E] {
 
 /-! ### Existence of the ground state -/
 
-omit [Fintype V] [DecidableEq V] [Fintype P] in
-/-- The electric energy tends to infinity: there are finitely many fluxes below every energy. -/
-theorem tendsto_diag_cofinite (hg : g ≠ 0) :
-    Tendsto (hopData Λ plaq g).diag cofinite atTop := by
-  have hg2 : 0 < g ^ 2 := by positivity
-  refine tendsto_atTop.2 fun C ↦ ?_
-  rw [eventually_cofinite]
-  obtain ⟨m, hm⟩ := exists_nat_ge (2 * C / g ^ 2 + 1)
-  refine (Set.Finite.pi' fun _ : E ↦ Set.finite_Icc (-(m : ℤ)) m).subset fun l hl e ↦ ?_
-  have h1 : g ^ 2 / 2 * ∑ e, (l e : ℝ) ^ 2 < C := not_le.1 hl
-  have h2 : (l e : ℝ) ^ 2 ≤ ∑ e, (l e : ℝ) ^ 2 :=
-    single_le_sum (f := fun e ↦ (l e : ℝ) ^ 2) (fun _ _ ↦ sq_nonneg _) (mem_univ e)
-  have h3 : (l e : ℝ) ^ 2 < m := by
-    have h4 : (l e : ℝ) ^ 2 < 2 * C / g ^ 2 := by
-      rw [lt_div_iff₀ hg2]
-      nlinarith [mul_le_mul_of_nonneg_left h2 hg2.le]
-    linarith
-  have h5 : (l e) ^ 2 < (m : ℤ) := by exact_mod_cast h3
-  rw [Set.mem_Icc]
-  constructor <;> nlinarith [sq_nonneg (l e), sq_nonneg (l e - 1), sq_nonneg (l e + 1)]
-
 omit [Fintype V] in
 /-- **The least energy is attained** in every sector of static charges in which Gauss' law
 `div l = q` has a solution. -/
