@@ -1954,7 +1954,9 @@ import LGTLean.Models.SU2Lattice.UntruncatedOrder
 import LGTLean.Models.SU2Lattice.UntruncatedSpectrum
 import LGTLean.Models.SU2Lattice.VacuumDressing
 import LGTLean.Models.SU2Lattice.VacuumEnergy
+import LGTLean.Models.SU2Prepotential.Ancillas
 import LGTLean.Models.SU2Prepotential.Comparison
+import LGTLean.Models.SU2Prepotential.Cutoff
 import LGTLean.Models.SU2Prepotential.Defs
 import LGTLean.Models.SU2Prepotential.FluxBound
 import LGTLean.Models.SU3Vertex.AccuracyPlan

@@ -49,10 +49,10 @@ uniform in the number of sites and not in the cutoff.
 
 Source: arXiv:1211.2241, `YM1d.tex`, lines 227–303 (the Hamiltonian, the counterterm and the
 effective Hamiltonian) and 435–464 (the second order), for a chain, with `g = ε / 2^{1/4}`. The
-coefficients are `g² / λ = ε² / (√2 λ)`, which is the `γ` of line 297, and `- g² / λ = β / √2` with
+coefficients are `g² / λ = ε² / (√2 λ)`, which is the `γ` of line 299, and `- g² / λ = β / √2` with
 `β = - ε² / λ` of line 303. The term of a returning fermion is printed there with `N_R + N_L`
 instead of `N_R + N_L + 2`, with the remark that a constant proportional to the number of fermions
-is dropped (line 444). The potential at the ends of an open chain is not mentioned. The theorem with
+is dropped (line 448). The potential at the ends of an open chain is not mentioned. The theorem with
 an error is ours.
 
 ## Main results
