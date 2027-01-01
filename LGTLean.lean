@@ -299,10 +299,12 @@ import LGTLean.Examples.GaugeOrderParameter
 import LGTLean.Examples.GaugeRedundancyThreshold
 import LGTLean.Examples.GaugeTwirl.Angles
 import LGTLean.Examples.GaugeTwirl.Leakage
+import LGTLean.Examples.GaugedGapTorus
 import LGTLean.Examples.GaussCells
 import LGTLean.Examples.GaussLawCSS
 import LGTLean.Examples.GaussLawCode
 import LGTLean.Examples.GaussianOverlap
+import LGTLean.Examples.GenusTwoConnections
 import LGTLean.Examples.GlueballAxisSymmetry
 import LGTLean.Examples.GlueballBand
 import LGTLean.Examples.GlueballBandThree
@@ -4624,6 +4626,7 @@ import LGTLean.Reduction.GappedReferenceDynamics
 import LGTLean.Reduction.GappedReferenceState
 import LGTLean.Reduction.GappedVacuum
 import LGTLean.Reduction.GaugeDressing
+import LGTLean.Reduction.GaugedGap
 import LGTLean.Reduction.GaussPenalty
 import LGTLean.Reduction.GaussPenaltyBound
 import LGTLean.Reduction.GaussPenaltyColouring

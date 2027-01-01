@@ -749,6 +749,10 @@ Notes:
   conjectures `Δ_N^(1) > 0` for all `N ≥ 2`. Proved for the one-loop formula of
   its Lemma `lem:polmatch`; the lemma itself, which identifies the limit of the
   physical mass difference with the formula, is not formalized.
+- `wbmshv14_gauged_gap.tex` (local correction, resolved): the gap of a gauged Hamiltonian on a torus
+  is bounded by the gaps of the twisted Hamiltonians, not by that of the matter Hamiltonian, and the
+  flat connections at genus two are not labelled by pairs commuting with their neighbours
+  (arXiv:1412.5604v3, lines 431, 1427–1429 and 1585).
 - `winding_sums_eigenvalues.tex` (scope restriction, open): arXiv:1307.1416
   conjectures that three finite sums for the quark number density of
   one-dimensional `SU(3)` QCD are identical. Proved for every number of flavors
