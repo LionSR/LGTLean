@@ -962,3 +962,44 @@ only states of parallel wires. For `L = 7, …, 11` the close packed drum is the
 arXiv:2210.02469 (dipole-conserving chain, not a gauge theory), file `main.tex`: the fragment of the uniform state "is precisely the
 LKS at n = 1" (line 219), the largest one, "checked by explicit numerical enumeration" for `L ≤ 15` (line 220). No idea for a proof, and later
 literature was not searched.
+
+## Sizes of fragments: two candidates of 2027-01-01
+
+Found in a search for printed counts and growth rates of fragments. Nothing in this section is proved in Lean. The numbers are from
+`scripts/numerics/fragment_counts.py`.
+
+**1. The largest fragment of the three-site dipole chain** (arXiv:1910.01137v2, `AmalgamatedShattering.tex`). Open spin-1 chain with all three-site
+moves that conserve charge and dipole moment. Claims:
+
+- "The largest subsector for three-site gates is numerically observed to contain exactly `binom(L-1, ⌊(L-1)/2⌋)` states" (line 153).
+- arXiv:1910.06341v2, `sliom_0220.tex`: "one can check numerically that the largest connected sectors all have zero defects" (line 791), and the conserved
+  quantities given there were "numerically confirmed" to label all connected sectors uniquely (line 732).
+
+*Proof on paper of the first claim, for every `L ≥ 1`.* Let `e_i` be the sum of the first `i` charges, the electric field of a gauge theory with these charges. All
+steps of `e` are `0` or `±1`; a move changes `e_i` and `e_{i+1}` by `∓1`, and keeps the steps allowed, so `e_{i+1} - e_i = ±1` before and `∓1` after: **a move exchanges two
+neighbouring values of `e`, one even and one odd.** So within a fragment the sequence of the even values is fixed, that of the odd values too, and a state is
+determined by the set of the `i` in `{1, …, L-1}` with `e_i` odd, which has a fixed size `k`. Hence a fragment has at most `binom(L-1, k)` states. For values in
+`{0, 1}` every exchange is allowed, all sets are reached, and `k = ⌊(L-1)/2⌋` gives equality.
+
+- Search for `L = 3, …, 10`: the largest fragment is `2, 3, 6, 10, 20, 35, 70, 126`, as claimed. Another program gave the same up to `L = 15`.
+- The two sequences and the total charge also distinguish *all* fragments for `L ≤ 10` (23, 57, 139, … fragments). A proof that they always do would be a
+  complete classification; no proof yet.
+
+**2. Strong fragmentation of the confined PXP chain** (arXiv:2103.09773v1, `main.tex`), the strict-confinement limit of a `U(1)` gauge theory in one dimension. The fourth-order
+Hamiltonian `eq:Heff4` moves an excitation by two sites, `010001 ↔ 000101`, on a ring without neighbouring excitations. Claim: the largest fragment is an exponentially small
+part of the largest symmetry sector (`eq:Strong HSF`). Evidence: a plot over `L`, "suggesting that both [Hamiltonians] exhibit strong HSF" (line 416), "indicating" (line 422).
+
+*Proof on paper.* A move keeps the excitation on its sublattice and does not pass another one. So the sequence of sublattices, read around the ring, is fixed up to a
+rotation, at most `L` possibilities. Each pair of sites `{2y, 2y+1}` has at most one excitation, and the set of occupied pairs together with the sequence determines the state. So a
+fragment has at most `L 2^{L/2}` states. There are at least `φ^L` states in total and at most `L + 1` values of `Z_π`, so the largest sector has at least `φ^L / (L+1)`, and the ratio is at most
+`L (L+1) (√2/φ)^L`, with `√2/φ = 0.874`. The nested Hamiltonian `G^(4)` has fewer moves and one more conserved quantity with `O(L)` values, so the same holds with one more factor `O(L)`.
+The source takes the sector `Z_π = 0`, the largest one in its words; the bound above is for the largest sector, as in its definition.
+
+| `L` | 14 | 16 | 18 | 20 |
+|---|---|---|---|---|
+| largest fragment, `Z_π = 0` | 70 | 160 | 315 | 560 |
+| sector `Z_π = 0` | 127 | 313 | 778 | 1941 |
+
+**Reserve.** arXiv:2304.02669v1 (`draft_arxiv_2023_04_05.tex`): hard-core particles on the rhombus chain and the Lieb lattice are strongly fragmented "for all fillings" (abstract). The source has an argument for
+low filling (lines 118–124); for the other fillings "a scaling collapse strongly suggests" it (line 132). Finite blockades never move, so exchanging two local patterns with and without
+a blockade at equal particle number should give a proof at every filling strictly between `0` and `2/3`. Not worked out; the count at fixed filling is the longer part.
