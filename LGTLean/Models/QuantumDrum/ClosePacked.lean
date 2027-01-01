@@ -74,9 +74,12 @@ def Flip (L : ℕ) (s t : Finset (ℕ × ℕ)) : Prop :=
 /-- The reference configuration of the close packed drum: particles at `x ≡ y (mod 3)`. -/
 def reference (L : ℕ) : Finset (ℕ × ℕ) := (box L).filter fun p ↦ p.1 % 3 = p.2 % 3
 
+/-- The configurations connected to `s` by ring exchanges. -/
+def fragment (L : ℕ) (s : Finset (ℕ × ℕ)) : Set (Finset (ℕ × ℕ)) := {t | ReflTransGen (Flip L) s t}
+
 /-- **The close packed drum**: the configurations connected to the reference configuration by ring
 exchanges. -/
-def drum (L : ℕ) : Set (Finset (ℕ × ℕ)) := {t | ReflTransGen (Flip L) (reference L) t}
+def drum (L : ℕ) : Set (Finset (ℕ × ℕ)) := fragment L (reference L)
 
 theorem Flip.subset_box {L : ℕ} {s t : Finset (ℕ × ℕ)} (h : Flip L s t) (hs : s ⊆ box L) :
     t ⊆ box L := by
@@ -86,12 +89,14 @@ theorem Flip.subset_box {L : ℕ} {s t : Finset (ℕ × ℕ)} (h : Flip L s t) (
     simp only [diagonal, antidiagonal, mem_insert, mem_singleton] at hp
     rcases hp with rfl | rfl <;> simp only [box, mem_product, mem_range] <;> omega
 
-theorem finite_drum (L : ℕ) : (drum L).Finite := by
+theorem finite_fragment {L : ℕ} {s : Finset (ℕ × ℕ)} (hs : s ⊆ box L) : (fragment L s).Finite := by
   refine (box L).powerset.finite_toSet.subset fun t ht ↦ ?_
   rw [mem_coe, mem_powerset]
-  induction (show ReflTransGen (Flip L) (reference L) t from ht) with
-  | refl => exact filter_subset _ _
+  induction (show ReflTransGen (Flip L) s t from ht) with
+  | refl => exact hs
   | tail _ h ih => exact h.subset_box (ih ‹_›)
+
+theorem finite_drum (L : ℕ) : (drum L).Finite := finite_fragment (filter_subset _ _)
 
 /-! ### The configurations of one block -/
 

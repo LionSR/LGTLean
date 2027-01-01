@@ -863,8 +863,8 @@ circumference 6 from a program that is not in the repository:
 
 ## Fragments of the quantum drums (arXiv:2208.13800v3)
 
-Found on 2026-12-26 in a search for counts of Hilbert-space fragments argued by numerics or heuristics. Proposal 1 is
-proved in Lean, Proposal 2 on paper. Line numbers refer to `2dmodel_v4.tex`.
+Found on 2026-12-26 in a search for counts of Hilbert-space fragments argued by numerics or heuristics. The failure of
+both printed upper bounds is proved in Lean. Line numbers refer to `2dmodel_v4.tex`.
 
 **Model.** Particles on an `L × L` square lattice with open boundary, no two on neighbouring sites, with ring exchange on
 elementary plaquettes. A "drum" is the fragment of a reference state: particles at `x - y ≡ c (mod 4)` for the
@@ -906,8 +906,8 @@ fluctuate in different regions.
 The reference state has particles at `x ≡ y (mod 3)`. The other two positions relative to the corner, the true growth rate and the
 printed lower bound are not treated. The sizes `L = 7, 8, 9` in the table are numerical; `L = 18` is the first size covered by a theorem.
 
-**Proposal 2: the checkerboard bound is false, and the drum is a quantum dimer model.** *Proved on paper, with one finite count; not
-in Lean.* Let the reference state have its particles at `x - y ≡ c (mod 4)`. Call a plaquette with the lower corner `(x, y)` even or odd with
+**Proposal 2: the checkerboard bound is false, and the drum is a quantum dimer model.** *The bound is
+refuted in Lean by another route, see the table below; points 1 to 5 are a proof on paper with one finite count.* Let the reference state have its particles at `x - y ≡ c (mod 4)`. Call a plaquette with the lower corner `(x, y)` even or odd with
 `x - y - c`, and include the plaquettes cut by the boundary, so that every site lies in exactly two odd plaquettes.
 
 1. *Conserved numbers.* In the reference state the even plaquettes have two particles or none, and every odd plaquette has one (a cut one: one
@@ -939,10 +939,17 @@ transfer matrix), which gives the fragment by the next point.
 
 - The fragment is above the printed upper bound for every even `L` computed from `14` to `34`: `75303043200 > 6.96 · 10^{10}` at `L = 14`. At
   `L = 10` and `12` it is below.
-- *For Lean* points 1 and 2 and a finite family suffice, but the count is not small: in squares `8 × 8` there are `1625 < φ^{16} = 2207` states, `12 × 12` is the first square that is
-  sufficient. With `4 × 8` vertices (64 sites) there are `2245 > 2207` matchings, a margin of 2 %. Words of closed pieces of one, two and three columns in
-  a strip of four rows (1, 4 and 2 pieces) have a growth above `φ²` for each column, since `1/φ² + 4/φ⁴ + 2/φ⁶ = 1.077 > 1`; each piece is reached by
-  a few moves.
+| Proved in Lean, `LGTLean/Models/QuantumDrum/Checkerboard.lean`, `CheckerboardMoves.lean` | Theorem |
+|---|---|
+| `8289731^{(⌊L/16⌋ - 1) ⌊(L-10)/8⌋} ≤ N` for every `L` | `le_ncard_checkerboardDrum` |
+| **The printed upper bound fails for every `L ≥ 1600`** | `printed_bound_lt_ncard_checkerboardDrum` |
+| `ln φ / 4 < ln 8289731 / 128`, that is `0.1203 < 0.1245` | `log_goldenRatio_div_four_lt` |
+
+The Lean proof uses neither the count `N(12)` nor the flip theorem. It takes the wires in pairs and adds to the turned plaquettes of both wires those
+between two turned ones. Along a pair these are words in five letters with a growth `2.813 > φ² = 2.618` for each position. Pieces of 16
+positions with the last one kept in the reference state are independent, and each has `8289731 > φ^{32} = 4870847` words. The size `1600` comes from a rough estimate
+of the boundary. The reference state has particles at `x ≡ y (mod 4)`. Not in Lean: points 2 to 5, in particular the rate `G / (2π)`. The flip theorem in point 4
+and the entropy of dimers in point 5 are quoted from memory as known results; no source was opened for them.
 
 **Not contradicted.** Strong fragmentation itself: the source compares with the entropy constant `κ ≈ 1.503` of hard squares (lines
 1974–1983), and `1.157 < 1.503`. That the checkerboard drum is the largest fragment is unproved: the argument compares
