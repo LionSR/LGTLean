@@ -3711,6 +3711,7 @@ import LGTLean.Net.SectorMaximum
 import LGTLean.Net.SectorSeparator
 import LGTLean.Net.SectorTrial
 import LGTLean.Net.SecularFold
+import LGTLean.Net.SelfAdjointPerturbation
 import LGTLean.Net.SemiboundedSelfAdjoint
 import LGTLean.Net.SeparatedBadCells
 import LGTLean.Net.SeparatingSpins
