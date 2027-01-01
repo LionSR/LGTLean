@@ -315,6 +315,16 @@ for every unit vector `χ` in the band, every product state `Ω` and every circu
 
 For `k ≥ 2` and `4k R ≤ L`, take `r = L - ⌊L/k⌋ - 1 - 2R`. Theorem E′ applies to the enlarged square and the upper bound is at most `4/k + 128 exp(-c_k L)`. First choose `k` large, then `L` large, and take `K = 8k`. ∎
 
+**Theorem G″ (auxiliary qubits).** Attach a finite register of arbitrary dimension to each link. Start with a pure product over the enlarged links, allowing entanglement within each link. Run the commuting layers of Theorem G on these enlarged links. Denote the state on the original links after tracing out all the registers by `ρ`. In both rectangles of Theorem E′, for all sufficiently large `L` and every unit vector `χ` of the band,
+
+`⟨χ, ρ χ⟩ ≤ 4 exp(-L/(80 (4Ds + a(L))))`,
+
+where `a(L) = depthOffset (g/4) M L` grows at most quadratically in `1 + log(1+L)`. The gap `g` and the bound `M` on `2(|κ| + |b| + |J| + |h|)` in the projection convention are uniform over the two rectangles. For every `δ > 0` the probability is strictly less than `δ` once `Ds ≤ L/(16 (1 + |80 log(4/δ)|))` and `L` is sufficiently large, independently of the registers.
+
+*Proof.* A gate square has diameter at most `2s` in the link geometry. In each layer the gates missing the original support commute past the other gates and cancel. Thus the joint output has factorizing correlations at distances greater than `4Ds`.
+
+Transport the band back to zero fields, acting as the identity on the registers. The propagation estimate is unchanged. Choose parallel logical loops whose expectations in the resulting joint state are small. Such a family exists by the anticommutation of crossing loops. For an arbitrary unit register vector `a` these loops preserve the transported band tensored with `a`, a space of dimension four. Apply the dyadic overlap estimate on this space. This bounds the squared overlap with `χ ⊗ a` by the displayed expression. Taking the supremum over all `a`, including those entangled across the lattice, gives precisely `⟨χ, ρ χ⟩`. ∎
+
 **Theorem H (one gapped state on the infinite plane).** Let `0 < κ < l b/2`, `J > 0`. There is `h₀ > 0` such that for every real `|h| ≤ h₀` there is a state `ω` of the C*-algebra of the quasi-local operators on the links of `ℤ²` such that
 
 * for every product `O` of operators `Z_e`, `X_e` in a square of side `r`, all large `L`, and every place of the square on the torus, `|⟨ψ_i, O ψ_j⟩ - δ_{ij} ω(O)| ≤ C_r e^{-c_r L}`, `ψ_i` the four states; `ω(O)` does not depend on the place;
@@ -371,6 +381,7 @@ Files are relative to `LGTLean/`. Names without the prefix `LGT` are in the name
 | Theorem G′ | `square_fidelity_bound`, `exists_linear_circuit_bound` | `Examples/Z2Square/LongRangeEntanglement.lean`, `Examples/Z2Square/CircuitFidelity.lean` |
 | Theorem F | `exists_higgsLocalPhases` | `Examples/Z2Square/HiggsLocalOrder.lean` |
 | Theorem G | `exists_lowStates_not_circuit`; light cone: `IsCircuit.spreads` | `Examples/Z2Square/LongRangeEntanglement.lean` |
+| Theorem G″ | `HasToricCode.fidelity_aux`, `exists_linearDepth_aux` | `Examples/Z2Square/AuxiliaryFidelity.lean` |
 | Theorem H | `exists_planeState`; `ManyBody.ConvergesLocally.exists_gapped_limitState` | `Examples/Z2Square/PlaneState.lean`, `Net/GappedLimitState.lean` |
 | Theorem B | `exists_twoFieldOrder_rectangle`, `exists_twoFieldPhases` | `Examples/Z2Square/TwoFieldPhases.lean` |
 | Theorem C | `exists_higgsPhases` | `Examples/Z2Square/HiggsPhases.lean` |

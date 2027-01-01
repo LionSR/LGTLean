@@ -3131,6 +3131,35 @@ Stage 16, started:
   topological order holds if and only if `a < l |β|`: `LGT.Z2.exists_topologicalOrder_iff` (`Examples/Z2Square/CriticalPoint.lean`,
   `Examples/Ising{TwoTimes,LongTime,EvenGap,CriticalFlux}.lean`); open: the gap within the sector without flux for all
   `a > l |β|`
+- [x] For the finite-graph Ising susceptibility one can forbid every vertex already visited
+  by a connecting path. See `LGT.Ising.restrictedSusceptibility_le`
+  (`Net/IsingSelfAvoidance.lean`). For time weight `999/1000 ≤ w < 1` and four spatial steps
+  of weight `u ≤ (86/625)(1-w)`, the resulting walk inequality gives a bound `2100/(1-w)`.
+  See `LGT.Ising.anisotropicWalk_le` (`Net/AnisotropicWalk.lean`).
+- [x] For the square `ℤ₂` theory this gives the finite criterion for `625a < 172b` and
+  hence `344/625 ≤ l`. See `LGT.GroupElement.hasFiniteCriterion_of_walk`
+  (`Examples/IsingWalkCriterion.lean`) and `LGT.Z2.walk_le_criticalRatio`
+  (`Examples/Z2Square/WalkLowerBound.lean`).
+- [x] On an even square torus, the first two energy moments can force
+  positive weight at zero momentum. See `LGT.Infrared.frequency_mul_le`
+  (`Net/InfraredMoments.lean`) and `LGT.SquareTorus.zero_mode_lower_bound`
+  (`Gauge/Lattices/SquareTorusModes.lean`). The finite sums of frequencies and their
+  reciprocals are estimated in `Gauge/Lattices/SquareTorusFrequency.lean` and
+  `Net/InfraredQuadrature.lean`.
+- [x] For the ground state of the quantum Ising model, retain the exact transverse
+  spin in the infrared bound (`LGT.Ising.infrared_weightedSpin`, `Examples/IsingInfrared.lean`).
+  The spin and its signed flip have equal total spectral weight and satisfy
+  `LGT.Ising.transverseMean_sq_le` at each momentum. See
+  `Examples/Ising{SpinMoments,FourierMoments}.lean`.
+- [x] On even square tori of side `L ≥ 50000`, `2b ≤ 5a` implies that the
+  mean square magnetization per site in the dual Ising model is at least `1/3000`.
+  See `LGT.Ising.magnetization_sq_of_infrared` (`Examples/IsingInfraredOrder.lean`).
+  Reversing any one plaquette then costs at most `6000b/L²`. Thus `344/625 ≤ l ≤ 4/5`,
+  with linear confinement for `4|β|/5 < a`. See `LGT.Z2.frustrationCost_mul_sq_le`
+  and `LGT.Z2.exists_topologicalOrder_iff_infrared` (`Examples/Z2Square/InfraredUpperBound.lean`).
+- [x] On the full space of toric-code states the four-level criterion with star and winding labels
+  has the same critical ratio for `J > -J_*`, including `J = 0`. See the [charge bound](conjectures/toric_code_critical_point.md#1-setting-and-claim)
+  and `LGT.Z2.exists_toricCodeOrder_iff` (`Examples/Z2Square/{ToricChargeEnergy,ToricCriticalPoint}.lean`).
 - [x] local indistinguishability of the four lowest states for all `a < l |β|`, for products of `X_e` and `W_p` with at
   most `n` factors: `LGT.Z2.exists_localIndistinguishability` (`Examples/Z2Square/LocalIndistinguishability.lean`,
   `Examples/{IsingLocalStates,BoxDecay}.lean`, `Net/BoundaryInfluence.lean`); open: a constant that is uniform for all
@@ -3261,7 +3290,19 @@ Stage 16, started:
 - [x] on both rectangles the squared overlap with every product input after a depth `D` circuit with gates of side `s`
   tends uniformly to zero for `Ds = o(L)`. See `LGT.Z2.exists_linear_circuit_bound` in
   `Examples/Z2Square/CircuitFidelity.lean`
-- [ ] allow auxiliary qubits in this preparation bound
+- [x] spectral transport with additional registers at every link, with the original correlation
+  bounds, and the overlap with a pure target after the registers are discarded
+  (`Net/SpectralFlow/{Naturality,Spectators}.lean`, `Net/RegisterTensor.lean`)
+- [x] for a nontrivial finite abelian group and an isolated narrow band along the ray, a bound on
+  the squared fidelity after discarding arbitrary local registers. The factor is still the square
+  of the group order.
+  See `LGT.AbelianFields.HasDressedCode.circuit_depth_aux` in
+  `Examples/AbelianFlow/AuxiliaryFidelity.lean`.
+- [x] allow arbitrary finite auxiliary registers at each link, including in overlapping
+  commuting gates. The necessary depth times gate side at fixed positive squared fidelity
+  is linear on both rectangles, uniformly in the registers.
+  See `LGT.Z2.exists_linearDepth_aux` in `Examples/Z2Square/AuxiliaryFidelity.lean`
+  and `Net/SpectralFlow/CommutingCircuits.lean`.
 - [x] the limit `L → ∞` of the local expectations, the same for the four levels, at every place and with an exponentially
   small error: `LGT.Z2.exists_limitExpectation` (`Examples/Z2Square/VolumeLimit.lean`), with exponentially
   decaying correlations for `0 ≤ h ≤ h₀`: `LGT.Z2.exists_limitMean_clustering` (`Examples/Z2Square/LimitClustering.lean`);
@@ -3352,6 +3393,13 @@ Stage 16, started:
   the `O(1/L)` low neutral excitation (`LGT.GroupElement.exists_lowExcitation_large_group`), and `Θ(1/L³)` thermal twist
   rounding (`LGT.AbelianPotts.exists_critical_crossover`). Next: one ground state with
   a gap for a small second field on the confined side; odd torus sides and non-abelian critical level counts
+- [x] For every finite group on the square torus with `L ≥ 2`, `a > 0`, `b ≥ 0` and `h = 0`, the excess
+  energy per charged vertex is at least `ρ + J`, where `ρ = a/8 · (a/(a + 2|G|b))³`. If `J > -ρ`, the
+  eigenvectors less than `ρ + J` above the physical ground level satisfy the Gauss law. The interval
+  doubles for centre-valued gauges
+  (`LGT.GroupElement.IsGroundState.chargeForm_le` and `center_fixed_of_lt_two_chargeRate` in
+  `Examples/GroupChargeEnergy.lean`, using `Net/LinkComparison.lean`, `Realization/VertexComparison.lean`
+  and `Models/PureGauge/ChargeComparison.lean`).
 - [x] **with a second field and charges, for every finite group of large order**: three regimes,
   `LGT.GroupElement.exists_groundEnergy_two_fields` (`Examples/LargeGroupTwoFields.lean`), one corner of the energy
   between confinement and the Higgs regime, `LGT.GroupElement.exists_confinement_higgs`
@@ -4798,13 +4846,13 @@ without a hypothesis at strong coupling (`States/PEPS/StrongCouplingPEPS.lean`);
 depend on the cutoff. For compact QED without a cutoff, at every coupling, a gap among the states that
 obey the Gauss law implies the weaker sub-volume law `S ≤ C r^(1 + e₀)`, `e₀ < 1`, for squares of side `r`,
 with constants independent of the lattice (`States/PlanarInitial.lean`, `Examples/CompactQEDAreaLaw.lean`); the gap holds for
-`21 ≤ g⁴`, uniformly in the lattice (`Examples/CompactQEDClosedFluxGap.lean`). The law follows from a
+`19 ≤ g⁴`, uniformly in the lattice (`Examples/CompactQEDPlaquetteGap.lean`). The law follows from a
 general statement for on-site energies that grow (`Net/ProductTerms/`, to be moved to QICLean).
 
 **The strict area law for compact QED without a cutoff, given the gap, is proved**: for every `g ≠ 0` and `Δ > 0` there is
 `C` with `S(A) ≤ C |∂A|` for every size of the square lattice, every ground state with a gap `Δ` among the states
 without static charges and every set `A` of vertices (`Examples/CompactQEDAreaLaw.lean`, `LGT.CompactQED.exists_fluxEntropy_le`).
-For `21 ≤ g⁴` the gap is not a hypothesis (`LGT.CompactQED.exists_fluxEntropy_le_of_le`). The chain of the proof, the
+For `19 ≤ g⁴` the gap is not a hypothesis (`LGT.CompactQED.exists_fluxEntropy_le_of_le`). The chain of the proof, the
 comparison with the proof for spins and the literature are in `docs/conjectures/area_law_result.md`. Its parts: positive
 constraints whose gap does not see the on-site terms (`Net/ProductTerms/PositiveConstraints.lean`); a cutoff of order
 `log n` near a region of size `n` that does not know the size of the lattice (`Examples/CompactQEDLocalCutoff.lean`), with the
@@ -4818,8 +4866,8 @@ Towards a compact gauge group (`docs/conjectures/area_law_compact_group.md`) the
 bounded below (`Models/YangMills/ChargeCost.lean`), and the cutoff of order `log n` holds given a gap on all states
 (`Models/YangMills/LocalInteraction.lean`, `States/PEPS/CompactGroupCutoff.lean`). It is the case of a statement on local terms
 that need not be permutations, of which compact QED is an instance too (`Reduction/{LocalCutoff,LocalTail}.lean`, to be
-moved to QICLean, and `States/PEPS/LogHeightCutoff.lean`). Left: the gap of compact QED for `g⁴ < 21` (on paper it is proved for
-`g⁴ ≥ 19`, `docs/conjectures/compact_qed_gap.md`; at every coupling it is open).
+moved to QICLean, and `States/PEPS/LogHeightCutoff.lean`). The gap of compact QED below
+`g⁴ = 19`, uniformly in the size of the square, remains open. See [the gap note](conjectures/compact_qed_gap.md).
 **The area law without a cutoff for every compact matrix group on the square lattice, given a gap
 on the gauge-invariant states, is proved** (`States/PlanarAreaLaw.lean`, `Examples/CompactGroupAreaLaw.lean`); for `SU(N)` with
 `20 N ≤ g⁴ C_F` no hypothesis on a gap is needed (`LGT.YangMills.exists_configEntropy_le_specialUnitary`). The entropy does not
@@ -5022,8 +5070,26 @@ division-free determinant recurrence and a construction of each state and its du
 `CompressedState.lean` and `SupportComparison.lean` give a verified
 [integer solver](conjectures/seventh_casimir_algorithms.md) with matching upper
 and lower bounds on worst-case naive-ket support for the ground state.
-The stronger total positivity question is open. The classical cubic missing-label operator
-is tridiagonal on the naive kets, so its spectrum is nondegenerate in every sector.
+The classical cubic missing-label operator is tridiagonal on the naive kets,
+so its spectrum is nondegenerate in every sector.
+For the stronger total positivity question, `Net/CommutingPencil/Order.lean` gives a
+[matrix criterion](conjectures/seventh_casimir.md#a-stronger-statement-that-implies-the-claim)
+for positive eigenvectors of a pencil. In `CubicPascal.lean` and `CubicBasis.lean`
+the real cubic matrices have a continuous ordered eigenbasis with signs fixed by
+the alternating sums. `CubicSigns.lean` and `CubicOrderedStates.lean` give its
+positive entries, the alternating signs of its inverse, and the ordered basis in
+the Fock space. `CubicCreation.lean` gives the determinant matrix in these bases.
+In `CubicPartner.lean` an explicit quadratic expression in the centred cubic
+and the position satisfies the commutator identity of the criterion.
+`CubicTransfer.lean` reduces strict positivity of all creation minors to
+entrywise sign conditions on the companion and the two factors. In
+`CubicCuts.lean` the companion has no proper invariant coordinate subspace
+other than zero, so weak signs suffice for its off-diagonal entries.
+`CubicPartnerSigns.lean` proves strict off-diagonal positivity of the
+companion by continuation from infinite baryon magnitude. `CubicFirst.lean`
+and `CubicSecond.lean` give the signs of both factors. In `CubicOrthonormal.lean`,
+`exists_strictlyTotallyPos_creation` proves the stronger statement for every
+nonempty initial sector, with orthonormal eigenbases in decreasing order.
 `Net/PolynomialFock.lean` is to be moved to QICLean.
 
 Dimers on a cylinder (`Models/QuantumDimer/`, record in

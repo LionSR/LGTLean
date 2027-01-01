@@ -81,15 +81,18 @@ private theorem overlap_of_parallel_loops (R : ZMod L → Finset (TorusLink L L)
   refine ⟨disjoint_left.2 fun u hu hv ↦ ?_, hc _ _ h⟩
   exact (Nat.not_lt_zero d) ((h u hu u hv).trans_eq ((linkGeometry L).refl _))
 
-private theorem exists_parallel_loops [CommGroup G] [Nontrivial G] (b J E : ℝ)
-    (hx : ‖x‖ = 1) :
+/-- Physical loop operators whose expectations are small in the represented state.
+The invariant space in this statement is on the physical links. -/
+theorem exists_parallel_loops_map [CommGroup G] [Nontrivial G] {n : Type*}
+    [Fintype n] [DecidableEq n] (π : LinkMatrix G L →⋆ₐ[ℂ] Matrix n n ℂ)
+    (b J E : ℝ) {z : EuclideanSpace ℂ n} (hz : ‖z‖ = 1) :
     let S := groundSpace (twoFieldMatrix G L 0 b J 0) E
     ∃ (R : ZMod L → Finset (TorusLink L L)) (U : ZMod L → LinkMatrix G L),
       (∀ i, U i ∈ unitary (LinkMatrix G L)) ∧ (∀ i, S ≤ S.comap (toEuclideanLin (U i))) ∧
-      (∀ i, U i ∈ (linkNet G L).region (R i)) ∧ (∀ i, ‖expect x (U i)‖ ≤ 4 / 5) ∧
+      (∀ i, U i ∈ (linkNet G L).region (R i)) ∧ (∀ i, ‖expect z (π (U i))‖ ≤ 4 / 5) ∧
       ∀ i j, ∀ u ∈ R i, ∀ v ∈ R j, cycleDist i j ≤ (linkGeometry L).dist u v := by
   dsimp only
-  rcases parallel_loop_dichotomy hx with ⟨χ, hχ⟩ | ⟨a, ha⟩
+  rcases parallel_loop_dichotomy_map π hz with ⟨χ, hχ⟩ | ⟨a, ha⟩
   · refine ⟨windingRow, (fun i ↦ rowCharacter i χ),
       (fun i ↦ rowCharacter_unitary i χ), (fun i _ hi ↦
         mem_groundSpace_apply_of_commute (commute_zeroField_rowCharacter b J i χ) hi),
@@ -115,8 +118,30 @@ theorem zeroField_overlap [CommGroup G] [Nontrivial G] {b J E : ℝ}
     (hη : 0 ≤ η) (hk : k * (d + 1) ≤ L) :
     ‖⟪x, y⟫_ℂ‖ ^ 2 ≤ Module.finrank ℂ (groundSpace (twoFieldMatrix G L 0 b J 0) E) *
       ((9 / 10 : ℝ) ^ k + 5 * η) := by
-  obtain ⟨R, U, hu, hw, hs, he, hd⟩ := exists_parallel_loops b J E hx
+  obtain ⟨R, U, hu, hw, hs, he, hd⟩ :=
+    exists_parallel_loops_map (StarAlgHom.id ℂ (LinkMatrix G L)) b J E hx
   exact overlap_of_parallel_loops R U hu hw hs he hd hx hy hy' hc hη hk
+
+/-- Fit the hierarchically separated supports on a semicircle. The local
+dimension is immaterial, and the operators need only preserve the chosen space. -/
+theorem dyadic_overlap_of_parallel_loops {Z : TorusLink L L → Type*}
+    [∀ v, Fintype (Z v)] [∀ v, DecidableEq (Z v)]
+    {W : Submodule ℂ (EuclideanSpace ℂ (Config Z))}
+    {x y : EuclideanSpace ℂ (Config Z)} {l : ℕ} {D : ℕ → ℕ}
+    (R : ZMod L → Finset (TorusLink L L)) (U : ZMod L → Matrix (Config Z) (Config Z) ℂ)
+    (hu : ∀ i, U i ∈ unitary _) (hw : ∀ i, W ≤ W.comap (toEuclideanLin (U i)))
+    (hs : ∀ i, U i ∈ supportedOperators Z (R i)) (he : ∀ i, ‖expect x (U i)‖ ≤ 4 / 5)
+    (hd : ∀ i j, ∀ u ∈ R i, ∀ v ∈ R j, cycleDist i j ≤ (linkGeometry L).dist u v)
+    (hx : ‖x‖ = 1) (hy : y ∈ W) (hy' : ‖y‖ = 1)
+    (hc : ∀ n < l, ClustersAt (X := Z) (linkGeometry L) x (D n) (dyadicError n))
+    (hL : 2 * dyadicWidth D l ≤ L) :
+    ‖⟪x, y⟫_ℂ‖ ^ 2 ≤ Module.finrank ℂ W * dyadicLoss l := by
+  refine dyadic_overlap (X := Z) (fun i ↦ R i) (fun i ↦ U i) (fun i ↦ hu i)
+    (fun i ↦ hw i) (fun i ↦ hs i) (fun i ↦ he i) ?_ hx hc le_rfl hy hy'
+  intro i j hij hj u h1 v h2
+  refine le_trans (le_of_eq ?_) (hd _ _ u h1 v h2)
+  rw [cycleDist_comm, ← cycleDist_add_nat (L := L) (i : ZMod L)
+    (by omega : 2 * (j - i) ≤ L), Nat.cast_sub hij, add_sub_cancel]
 
 /-- **Dyadic amplification on a semicircle.** Only the largest split needs the full
 correlation accuracy of the conclusion. -/
@@ -126,13 +151,9 @@ theorem zeroField_dyadic [CommGroup G] [Nontrivial G] {b J E : ℝ} {l : ℕ} {D
       (linkGeometry L) x (D n) (dyadicError n)) (hL : 2 * dyadicWidth D l ≤ L) :
     ‖⟪x, y⟫_ℂ‖ ^ 2 ≤ Module.finrank ℂ (groundSpace (twoFieldMatrix G L 0 b J 0) E) *
       dyadicLoss l := by
-  obtain ⟨R, U, hu, hw, hs, he, hd⟩ := exists_parallel_loops b J E hx
-  refine dyadic_overlap (X := fun _ ↦ G) (fun i ↦ R i) (fun i ↦ U i) (fun i ↦ hu i)
-    (fun i ↦ hw i) (fun i ↦ hs i) (fun i ↦ he i) ?_ hx hc le_rfl hy hy'
-  intro i j hij hj u h1 v h2
-  refine le_trans (le_of_eq ?_) (hd _ _ u h1 v h2)
-  rw [cycleDist_comm, ← cycleDist_add_nat (L := L) (i : ZMod L)
-    (by omega : 2 * (j - i) ≤ L), Nat.cast_sub hij, add_sub_cancel]
+  obtain ⟨R, U, hu, hw, hs, he, hd⟩ :=
+    exists_parallel_loops_map (StarAlgHom.id ℂ (LinkMatrix G L)) b J E hx
+  exact dyadic_overlap_of_parallel_loops (Z := fun _ ↦ G) R U hu hw hs he hd hx hy hy' hc hL
 
 end LGT.AbelianFields
 
