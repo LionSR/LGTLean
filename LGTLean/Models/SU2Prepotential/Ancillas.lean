@@ -46,10 +46,12 @@ is their number at `v`. With the other parameters fixed the condition on `λ` ho
 `√(N_L + 1) U √(N_R + 1)` with the link variable `U` of `SU(2)`
 (`LGT.PrepotentialLattice.link_one`), up to the truncation.
 
-**The cutoff.** `J`, and with it the smallest `λ` allowed, grows with `M`, through the norm `√M` of
-the boson operators and through the counterterm. The statement is uniform in the volume and not in
-the cutoff. Nothing is said about the states with `M` bosons at some end, and the projection onto
-the states below the cutoff does not commute with `H` in general.
+**Scope restriction (truncation):** the source has no cutoff of the bosons; here there are at most
+`M` bosons at an end of a link. `J`, and with it the smallest `λ` allowed, grows with `M`, through
+the norm `√M` of the boson operators and through the counterterm. The statement is uniform in the
+volume and not in the cutoff. Nothing is said about the states with `M` bosons at some end, and the
+projection onto the states below the cutoff does not commute with `H` in general. See
+`docs/paper-gaps/zcr12c_ancilla_cutoff.tex`.
 
 **Not proved here:** the invariance of `H` under the gauge transformations at the vertices, and the
 conservation of `N_L - N_R + χ†_e σ_z χ_e` on each link, by which the constraint `N_L = N_R` of the

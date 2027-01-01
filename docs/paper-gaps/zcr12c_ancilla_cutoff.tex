@@ -1,0 +1,80 @@
+\documentclass{article}
+
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\input{command}
+
+\title{The Hopping Mediated by Heavy Fermions with a Cutoff of the Bosons}
+\author{}
+\date{2027-01-01}
+
+\begin{document}
+\maketitle
+\gapnote{scope-restriction}{open}
+
+\section{Source}
+
+Zohar, Cirac and Reznik, arXiv:1211.2241, file \texttt{YM1d.tex}, lines
+227--303 and 435--464, obtain the gauge--matter coupling of an $SU(2)$ theory
+on a chain from heavy fermions $\chi_n$ on the middles of the links. With
+$H_\chi=\lambda\sum_n\chi_n^\dagger\chi_n$ and
+\begin{equation}
+  H_f=g\sum_n\bigl(\psi_n^\dagger W_{L,n}\chi_n
+  +\chi_n^\dagger W_{R,n}\psi_{n+1}+\text{h.c.}\bigr),
+  \qquad g=\frac{\epsilon}{2^{1/4}},
+\end{equation}
+where $W_L=\sqrt{N_L+1}\,U_L$ and $W_R=U_R\sqrt{N_R+1}$, the second order on the
+states without $\chi$ is
+\begin{equation}
+  -\frac{g^2}{\lambda}\sum_n\bigl(\psi_n^\dagger W_{L,n}W_{R,n}\psi_{n+1}
+  +\text{h.c.}\bigr)
+  -\frac{g^2}{\lambda}\sum_n\bigl(\psi_n^\dagger(N_{L,n}+1)\psi_n
+  +\psi_{n+1}^\dagger(N_{R,n}+1)\psi_{n+1}\bigr),
+\end{equation}
+and the terms with $N_L$ and $N_R$ are cancelled by a counterterm with the
+coefficient $\gamma=g^2/\lambda$. The printed coefficients are correct. The
+result is stated without an estimate of the error.
+
+\section{Restriction}
+
+The operators $W_L$ and $W_R$ are unbounded, and so is the perturbation relative
+to $H_\chi$. The theorem with an error for every site
+(\texttt{LGTLean/Reduction/LinkAncillas.lean}) is for bounded operators. Its
+instance for $SU(2)$ (\texttt{LGTLean/Models/SU2Prepotential/Ancillas.lean}) has
+at most $M$ bosons at every end of a link, and the statement is about the states
+with less than $M$ bosons at every end, on which $W_LW_L^\dagger=N_L+1$ and
+$W_R^\dagger W_R=N_R+1$ still hold. It is valid on every finite lattice, and the
+bounds are uniform in the volume. They are not uniform in the cutoff: the norms of
+the couplings are of the order $|g|\sqrt M$ and those of the counterterm of the
+order $(g^2/\lambda)M$, so that $\lambda$ has to be large compared with
+$|g|\sqrt M$.
+
+\section{Open chains}
+
+The remainder $-(g^2/\lambda)\sum_nz_n\psi_n^\dagger\psi_n$, with $z_n$ the
+number of links that end at $n$, is a multiple of the number of fermions on a
+periodic chain, which the source drops (line 448). On an open chain $z_n=1$ at the two end
+vertices and $z_n=2$ elsewhere. Up to a multiple of the number of fermions a
+potential $+g^2/\lambda$ is left at the two ends, of the order of the hopping. It
+can be cancelled by a change of the two masses.
+
+\section{Removing the restriction}
+
+For a state with at most $k$ bosons at every end one can compare the evolution
+with that of the theory with the cutoff $k+m$: a transition adds at most one boson
+at an end, and the evolution leaves the window with an amplitude that is small
+if $m$ is large compared with $|g|\sqrt{k+m}\,|t|$, by the argument of
+\texttt{LGTLean/Net/Leakage}. This gives a statement about the evolution for
+bounded times, with a threshold of $\lambda$ that grows with $k$ and $|t|$. It is
+not formalized.
+
+\begin{thebibliography}{1}
+\bibitem{Zohar2012ColdAtom}
+E. Zohar, J. I. Cirac and B. Reznik,
+\emph{A cold-atom quantum simulator for $SU(2)$ Yang--Mills lattice gauge theory},
+arXiv:1211.2241.
+\end{thebibliography}
+
+\end{document}

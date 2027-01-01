@@ -551,7 +551,7 @@ or replaces that declaration, and does not put a second one beside it.
 | 28 | `Realization/`: `CompactRegularRep`, `CompactConvolution` | `Representation/` | – | `Representation/Character/Delta.lean` has the regular representation of a finite group only |
 | 29 | `Rep/`: `MatrixRepresentation`; `Realization/`: `SU2Irreps` | `Representation/` | – | `Algebra/Unitary/SingletMatrix.lean`, imported; `Representation/SchurWeyl/` has the tensor powers, not these representations |
 | 30 | `Realization/`: `FinsuppOperator`, `Boson`, `Compression` | `Algebra/Module/`, the last `Analysis/Isometry/` | – | `Analysis/Isometry/IsometricCompression.lean` for matrices |
-| 31 | `Net/`: `FermionModes`, `FermionOccupation`, `FermionOneBody`, `CovariantShift`, `AncillaFermions`, `AncillaLoops`; `Realization/`: `FermionFock`, `FermionFockBasis`, `FermionBilinear`, `FermionFockModes`, `FermionNumber`, `FermionPairing`, `FermionNeutral`, `FermionPairingGauged`, `FermionFockMinors`, `FermionFockSign` | a new directory `Algebra/Fermion/` | 19, 22, 30 | none; QICLean has no exterior algebra |
+| 31 | `Net/`: `FermionModes`, `FermionOccupation`, `FermionOneBody`, `CovariantShift`, `AncillaFermions`, `AncillaLoops`, `HeavyFermions`; `Realization/`: `FermionFock`, `FermionFockBasis`, `FermionBilinear`, `FermionFockModes`, `FermionNumber`, `FermionPairing`, `FermionNeutral`, `FermionPairingGauged`, `FermionFockMinors`, `FermionFockSign` | a new directory `Algebra/Fermion/` | 19, 22, 30 | none; QICLean has no exterior algebra |
 | 32 | `Realization/`: `FermionFockInner`, `FermionFockProduct`, `FermionFockHilbert`, `FermionExpectation`, `FermionEmbedding`, `FermionCut`, `FermionRing`, `FreeFermion`; `Realization/FermionGaussian/`, every file | a new directory `Analysis/Fermion/`, `BlockCirculant` in `Algebra/Matrix/` | 3, 26, 31 | none |
 | 33 | `Net/`: `PartialFlip` | `ManyBody/Configurations/`, the directory of row 16 | – | `Algebra/Matrix/MonomialFixedSubspace.lean`: the dimension of the common fixed subspace of monomial involutions of the whole hypercube, not of partial ones |
 | 34 | `Net/`: `GaussianForm`, `PoissonSummation`, `PoissonMoments`, `ZeroSumLattice` | a new directory `Analysis/GaussianSum/` | – | none; `Probability/PoissonWord/` concerns Poisson processes |
@@ -2663,6 +2663,14 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   gauge-invariant space for the Gauss-law penalty (`Reduction/GaussPenaltyEffective.lean`); for
   `U(1)` at strong coupling on the states without flux, explicitly
   (`Models/TruncatedU1/StrongCouplingSecondOrder.lean`)
+- [x] hopping along the links mediated at second order by heavy fermions on their middles, with an
+  error per site, for any matrices of bounded operators on the two halves of a link and any finite
+  lattice (`Net/HeavyFermions.lean`, `Reduction/LinkAncillas.lean`), with the counterterm; the
+  `SU(2)` coupling of arXiv:1211.2241 with prepotential bosons below a cutoff
+  (`Models/SU2Prepotential/Cutoff.lean`, `Models/SU2Prepotential/Ancillas.lean`,
+  `zcr12c_ancilla_cutoff.tex`)
+- [ ] the same for the untruncated bosons and states with a bounded number of them, and the gauge
+  invariance of the model with the heavy fermions
 - [x] the effective Hamiltonian on an eigenspace of `N` to fourth order with an error per site, for
   a perturbation `F + D + a + b` whose parts `a`, `b` change `N` by `±1`: the orders three and four
   of the general theorem (`Net/LocalSchriefferWolff/FourthOrder.lean`), their closed form
