@@ -3408,6 +3408,10 @@ Stage 16, started:
   `(2N + 1)/4` for `Sp(N)`, from one criterion without highest weights (`Realization/{WeightGap,SpecialOrthogonalGap,CompactSymplecticGap}.lean`);
   the mass gap at strong coupling for both, and confinement of the defining charge for `Sp(N)` and `SO(2n)`
   (`Models/YangMills/ClassicalStrongCoupling.lean`)
+- [x] For `SO(2m+1)`, the least degree of a polynomial in the entries of one loop holonomy
+  carrying the vector representation at its base point is `m`. The determinant tensor gives
+  the polynomial and the diagonal rotations give the lower bound
+  (`Realization/OrthogonalLoop.lean`, `LGT.RepFunctions.hasLoopVector_specialOrthogonal_iff`).
 - [ ] the static potential of `SO(N)` with `N` odd
 - [x] **the gap and the vacuum with dynamical fermions at strong coupling, uniform in the volume, without truncation of the
   links**: for a compact group with a continuous unitary matrix representation of dimension `N` and link gap `c`, on every
