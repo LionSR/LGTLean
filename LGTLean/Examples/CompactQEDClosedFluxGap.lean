@@ -29,7 +29,8 @@ flux by shifts of closed fluxes (`LGT.StrongCoupling.isShiftPerturbation_plaquet
 constant depends on `M`. The inequality for the quadratic form on the states without charges passes
 to the limit `M → ∞`.
 
-The constant `21` is that of the estimates; nothing is claimed about smaller couplings.
+The sharper estimate for `19 ≤ g⁴` in `LGTLean/Examples/CompactQEDPlaquetteGap.lean` uses the
+first cluster iterate and counts the plaquettes meeting each closed flux.
 -/
 
 open ManyBody Matrix LGT.FluxTail LGT.ZNLimit LGT.AbelianFlux LGT.StrongCoupling LGT.PlanarLinks

@@ -32,7 +32,7 @@ approximations by projected entangled pair states of polynomial bond dimension.*
 |---|---|---|
 | `SU(N)`, `N ≥ 2` | `20 N ≤ g⁴ C_F` | `LGT.YangMills.exists_configEntropy_le_specialUnitary`, `exists_hasInvariantPEPS_specialUnitary` |
 | compact matrix groups on any finite lattice, in any dimension of space; area law with an explicit constant | `640 e d² N² B ≤ Δ`; for `SU(N)` `2560 e (D-1)² N² ≤ g⁴ C_F` | `LGT.YangMills.IsLinkBasis.exists_groundVector_expansion`, `exists_groundVector_hypercubic_specialUnitary` |
-| compact QED | `21 ≤ g⁴` | `LGT.CompactQED.exists_fluxEntropy_le_of_le` |
+| compact QED | `19 ≤ g⁴` | `LGT.CompactQED.exists_fluxEntropy_le_of_le` |
 | compact group with heavy commuting matter | `320 e N B < Δ₀` | `LGT.YangMills.IsLinkBasis.exists_groundState_matter`, `exists_groundState_matter_hasGaussPEPS` |
 | compact group with heavy fermions whose parity is a gauge transformation, such as `SU(N)` with `N` even and `U(N)`, masses of either sign; gap on the gauge-invariant states | `43264 e N B < Δ₀` | `LGT.YangMills.IsLinkBasis.exists_groundState_fermions`, `LGT.YangMills.exists_hasFermionAreaLaw_specialUnitary`, `exists_hasFermionAreaLaw_unitary` |
 | compact matrix groups with heavy fermions on any finite lattice, in any dimension of space, `SU(3)` included, masses of either sign; gap on all states and area law with an explicit constant | `640 e d² N² B ≤ Δ`; for `SU(N)` `2560 e D² N² max(1/(2g²), t₀) ≤ min(M₀, (g²/2) C_F)` | `LGT.YangMills.IsLinkBasis.exists_groundVector_fermions`, `exists_groundVector_fermions_hypercubic_specialUnitary` |
