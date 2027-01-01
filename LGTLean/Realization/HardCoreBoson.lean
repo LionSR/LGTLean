@@ -137,11 +137,11 @@ theorem chargeChar_mul_create (g : G) :
       create 𝕜 * algebraMap 𝕜 _ (c g : 𝕜) * diagEnd (chargeChar c s g) :=
   Finsupp.lhom_ext fun o x ↦ by
     cases o
-    · simp only [Module.End.mul_apply, create_single_false, diagEnd_single,
+    · simp only [mul_apply_eq_comp, create_single_false, diagEnd_single,
         Module.algebraMap_end_apply, Finsupp.smul_single, smul_eq_mul, chargeChar_true]
       congr 1
       ring
-    · simp only [Module.End.mul_apply, create_single_true, diagEnd_single,
+    · simp only [mul_apply_eq_comp, create_single_true, diagEnd_single,
         Module.algebraMap_end_apply, Finsupp.smul_single, map_zero]
 
 /-- The annihilation operator lowers the charge by one. -/
@@ -150,8 +150,8 @@ theorem chargeChar_mul_annihilate (g : G) :
       algebraMap 𝕜 _ (c g⁻¹ : 𝕜) * annihilate 𝕜 * diagEnd (chargeChar c s g) :=
   Finsupp.lhom_ext fun o x ↦ by
     cases o
-    · simp only [Module.End.mul_apply, annihilate_single_false, diagEnd_single, map_zero]
-    · simp only [Module.End.mul_apply, annihilate_single_true, diagEnd_single,
+    · simp only [mul_apply_eq_comp, annihilate_single_false, diagEnd_single, map_zero]
+    · simp only [mul_apply_eq_comp, annihilate_single_true, diagEnd_single,
         Module.algebraMap_end_apply, Finsupp.smul_single, smul_eq_mul, chargeChar_true, map_inv]
       congr 1
       rw [← mul_assoc, ← mul_assoc, Units.inv_mul, one_mul]

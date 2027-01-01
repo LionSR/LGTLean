@@ -1,0 +1,72 @@
+\documentclass{article}
+
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\input{command}
+
+\title{The Background Charge of Staggered Fermions}
+\author{}
+\date{2026-12-25}
+
+\begin{document}
+\maketitle
+\gapnote{local-correction}{resolved}
+
+\section{Source}
+
+Bender, Emonts and Cirac~\cite{Bender2023Variational}, file \texttt{main.tex},
+study compact QED on the square torus with $N_f$ flavours of staggered fermions
+of mass term $m(-1)^{x}\psi^\dagger_{x,\alpha}\psi_{x,\alpha}$. The Gauss law is
+$G_x|\mathrm{phys}\rangle=q_x|\mathrm{phys}\rangle$ with
+$G_x=\operatorname{div}E(x)-Q_x$ and static charges $q_x$, and the charge of the
+fermions is printed (line 150) as
+\begin{align}
+    Q_x=\sum_{\alpha=1}^{N_f}\Bigl(\psi^\dagger_{x,\alpha}\psi_{x,\alpha}
+    -\tfrac12\bigl(1+(-1)^{x}\bigr)\Bigr).
+    \label{eq:bec23_sc_printed}
+\end{align}
+For one flavour the reference state in the sector without background charges
+(lines 259--264) is the state $|D\rangle$ without electric flux in which exactly
+the odd sites are occupied.
+
+\section{Corrected statement}
+
+The background charge is subtracted on the odd sites:
+\begin{align}
+    Q_x=\sum_{\alpha=1}^{N_f}\Bigl(\psi^\dagger_{x,\alpha}\psi_{x,\alpha}
+    -\tfrac12\bigl(1-(-1)^{x}\bigr)\Bigr).
+    \label{eq:bec23_sc_corrected}
+\end{align}
+Let the lattice be arbitrary, with any division of the sites into even and odd
+ones, and let $|D\rangle$ be the state without flux in which all flavours are
+present on the odd sites and none on the even sites. With
+(\ref{eq:bec23_sc_corrected}), $G_x|D\rangle=0$ for all $x$. With
+(\ref{eq:bec23_sc_printed}), $G_x|D\rangle=N_f(-1)^{x}|D\rangle$, which is
+nonzero at every site.\footnote{Formal declarations, in
+\path{LGTLean/Models/FluxMatter/CompactQEDFlavours.lean}:
+\path{LGT.CompactQED.gaussOp_oddFilling} and
+\path{LGT.CompactQED.gaussOp_oddFilling_ne_zero_of_printed}; the eigenvalue of
+the Gauss operator is \path{LGT.SpeciesMatter.gaussOp_tensorBasis}, in
+\path{LGTLean/Models/FluxMatter/ClosedFluxElimination.lean}.}
+
+\section{Consequences}
+
+The two forms differ by the static charge $N_f(-1)^{x}$, which commutes with the
+Hamiltonian. The Hamiltonian and its symmetries do not depend on the choice; only
+the values $q_x$ that describe a given sector do.
+
+\section{Verdict}
+
+The sign of $(-1)^{x}$ in~(\ref{eq:bec23_sc_printed}) is to be reversed.
+
+\begin{thebibliography}{1}
+\bibitem{Bender2023Variational}
+J. Bender, P. Emonts and J. I. Cirac,
+\emph{A variational Monte Carlo algorithm for lattice gauge theories with
+continuous gauge groups: a study of (2+1)-dimensional compact QED with dynamical
+fermions at finite density}, arXiv:2304.05916v1.
+\end{thebibliography}
+
+\end{document}

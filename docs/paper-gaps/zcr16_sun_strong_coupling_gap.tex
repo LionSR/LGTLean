@@ -1,0 +1,251 @@
+\documentclass{article}
+
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\input{command}
+
+\title{The Strong-Coupling Limit of $SU(N)$ and $U(N)$ Lattice Gauge Theory: Scope}
+\author{}
+\date{2026-12-23}
+
+\begin{document}
+\maketitle
+\gapnote{scope-restriction}{open}
+
+\section{Source}
+
+Zohar, Cirac and Reznik, arXiv:1503.02312v2, file \texttt{progrep.tex},
+lines 1075--1157. In the strong-coupling limit the Kogut--Susskind Hamiltonian
+is $H_E = \frac{g^2}{2}\sum_e \mathbf{E}_e^2$. The vacuum has no flux on any
+link. A link excited by $U^r$ has the energy $\frac{g^2}{2}C_2(r)$, the excited
+links have to respect the Gauss law, and two static charges are joined by a
+flux line whose energy grows linearly with the distance. The source does not
+state these as theorems: it does not prove that no representation has a smaller
+Casimir than the defining one, nor that no gauge-invariant state has less
+energy than the plaquette or the straight string.
+
+\section{What is proved}
+
+Let $C_F = \frac{N^2-1}{2N}$, and let the link space be that of all
+representative functions of $SU(N)$, without truncation.
+\begin{enumerate}
+\item On one link every nonzero eigenvalue of $\mathbf{E}^2$ is at least $C_F$,
+  the value on the matrix entries of $U$, and
+  $\langle f,\mathbf{E}^2f\rangle\ge C_F\|f-\int f\|^2$ in $L^2(SU(N))$.
+\item On a finite lattice with a cycle the least nonzero eigenvalue of $H_E$ on
+  the gauge-invariant states without charges is
+  $\frac{g^2}{2}C_F$ times the length of a shortest cycle, for $g^2>0$ and
+  $N\ge2$. It is $4\cdot\frac{g^2}{2}C_F$ on the square and hypercubic tori with
+  $L\ge4$ and on the open hypercubic lattices with $L\ge2$, in every dimension
+  $d\ge2$, uniformly in the volume.
+\item With static charges at $x$ and $y$ on which a central element of $SU(N)$
+  acts nontrivially, and no charge of nontrivial $N$-ality elsewhere, every
+  eigenvalue of $H_E$ on the gauge-invariant states is at least
+  $\frac{g^2}{2}C_F\operatorname{dist}(x,y)$. For a quark at $x$ and an antiquark
+  at $y$ this is the least eigenvalue.
+\item With the magnetic term, at every coupling $g^2>0$ and for every path $p$
+  from $x$ to $y$ that follows no link twice, the infima of the energy over the
+  gauge-invariant states satisfy
+  $E(x,y)\le E_0+\frac{g^2}{2}C_F|p|$. The source has no such statement.
+\item With the magnetic term at strong coupling, for $N\ge2$, on the hypercubic
+  torus with $L\ge4$ and on the open hypercubic lattice with $L\ge2$, in every
+  dimension $d\ge2$: let
+  \[
+    g^4\ge\frac{320\,e\,N^2(d-1)}{N^2-1},\qquad
+    \delta=\frac{g^2}{2}C_F-\frac{16\,e\,N(d-1)}{g^2}
+      \ge\frac45\cdot\frac{g^2}{2}C_F.
+  \]
+  The infimum $E_0$ of the energy over all states without charges is the infimum
+  over the gauge-invariant ones; the second min--max value on the gauge-invariant
+  states is at least $E_0+4\delta$; and for a quark and an antiquark at the
+  distance $R\ge1$
+  \[
+    E_0+\delta R\le E(x,y)\le E_0+\frac{g^2}{2}C_F R .
+  \]
+  The constants do not depend on $L$. The source has no such statement.
+\item More generally, let $G$ be a compact group with a continuous unitary
+  representation by $N\times N$ matrices whose electric energy $\mathbf{E}^2$ has
+  no eigenvalue in $(0,c)$ and vanishes only on the constants, and let
+  \[
+    H=\sum_e a_e\mathbf{E}_e^2+\sum_p\bigl(\beta_p\operatorname{Tr}U_p
+      +\bar\beta_p\operatorname{Tr}U_p^\dagger\bigr)
+  \]
+  on a finite lattice, with at most $k\ge1$ links in a plaquette and at most $D$
+  plaquettes at a link, $a_ec\ge\Delta>0$ and $2N|\beta_p|\le v$. If
+  $2e\,2^{k/2}vD(k+1)\le\Delta$ and
+  $\delta=\Delta-2e\,2^{k/2}vD\ge\frac{k}{k+1}\Delta$, the second min--max value on
+  the gauge-invariant states without charges is at least $E_0+\delta$ times the
+  length of a shortest cycle. For matter in any representations at the vertices
+  the energy of the gauge-invariant states is at least $E_0+\delta R$, if every
+  gauge-invariant state carries flux on at least $R$ links.
+\item For $U(N)$, $N\ge1$, with $\operatorname{tr}(T_aT_b)=\frac12\delta_{ab}$, the
+  least nonzero eigenvalue of $\mathbf{E}^2$ on one link is $\frac N2$, attained by the
+  matrix entries and by the determinant. Items~2 to~4 hold with $\frac N2$ in place
+  of $C_F$, and item~5 with
+  \[
+    g^4\ge320\,e\,(d-1),\qquad
+    \delta=N\Bigl(\frac{g^2}{4}-\frac{16\,e\,(d-1)}{g^2}\Bigr)\ge\frac{Ng^2}{5}.
+  \]
+\item For every compact connected group $G$ with a continuous unitary representation
+  $D$ there is a constant $c>0$ as in item~6. For a compact group that is not connected such
+  a constant exists if and only if $\mathbf{E}^2$ vanishes only on the constants, which
+  fails for a finite group $G$ with $D\ne1$. If $\sum_aT_aT_a=C$ and a central
+  element is represented by a number different from $1$, the statements of item~5 hold on the
+  hypercubic lattices for $c\,g^4\ge160\,e\,N(d-1)$, with
+  $\delta=\frac{g^2}{2}c-\frac{16\,e\,N(d-1)}{g^2}$ and the upper bound
+  $E_0+\frac{g^2}{2}CR$.
+\item With $\operatorname{tr}(T_aT_b)=\frac12\delta_{ab}$ in the defining representation,
+  the least nonzero eigenvalue of $\mathbf{E}^2$ on one link is $\frac{N-1}{4}$ for
+  $SO(N)$, $N\ge2$, and $\frac{2N+1}{4}$ for $Sp(N)=U(2N)\cap Sp(2N,\mathbb{C})$,
+  $N\ge1$, attained by the matrix entries
+  (\leanid{LGT.RepFunctions.isLeast_casimir_eigenvalue_specialOrthogonal},
+  \leanid{LGT.RepFunctions.isLeast_casimir_eigenvalue_compactSymplectic}). With this
+  $c=C$, and with $2N$ in place of $N$ for $Sp(N)$, all statements of item~5 hold under
+  the condition and with the $\delta$ of item~8 for $Sp(N)$ and for $SO(N)$ with $N$ even. For $N$ odd the ones without charges hold; no
+  element of $SO(N)$ but the identity is represented by a number, and no lower bound
+  on $E(x,y)$ is proved
+  (\leanid{LGT.YangMills.hasMassGap_specialOrthogonal},
+  \leanid{LGT.YangMills.hasLinearPotential_specialOrthogonal},
+  \leanid{LGT.YangMills.strongCoupling_compactSymplectic}).
+\end{enumerate}
+
+\section{Deviation}
+
+\begin{enumerate}
+\item The source works on the infinite lattice $\mathbb{Z}^d$; the statements
+  are for finite lattices, with constants that do not depend on the size. On a
+  torus with $L\le3$ a flux line winding around the torus is shorter than a
+  plaquette, and the gap is smaller.
+\item The exact values of the gap and of the static energy are those of $H_E$
+  alone, the limit $g^2\to\infty$ at a fixed lattice spacing. With the magnetic
+  term there are bounds, above a value of $g^2$ of the order $\sqrt{d}$ for all
+  $N$. They say nothing about the continuum limit $g^2\to0$.
+\item For $SU(2)$ the condition is $g^4\ge\frac{1280}{3}e(d-1)$. The theorem in the
+  basis of the states $|jmn\rangle$ of a link
+  (\texttt{docs/paper-gaps/zcr16\_su2\_mass\_gap\_confinement.tex}) needs
+  $g^4\ge\frac{6250}{3}e(d-1)$, because it bounds the column sums of the Wilson
+  loops and not their operator norms. The two theorems are about different
+  realizations of the link space, and both are kept.
+\item The states are finite linear combinations of products of representative
+  functions. The Hilbert space of the formal statements is the closure of the
+  gauge-invariant ones among them in $L^2(G^E;\mathbb{C}^m)$. The closure of $H$ in
+  this space is self-adjoint with a compact resolvent, for every compact group and
+  all couplings $a_e>0$, and its eigenvalues with multiplicity are the min--max
+  values. So items~5 to~8 are statements about its spectrum: $E_0$ is a simple
+  eigenvalue, the rest of the spectrum is at least $E_0+4\delta$, and $E(x,y)$ is the
+  least point of the spectrum with the two charges. For a faithful representation the
+  closure of all states is the whole of $L^2(G^E;\mathbb{C}^m)$, and that of the
+  gauge-invariant ones is the space of all square integrable functions fixed by the
+  gauge transformations
+  (\leanid{LGT.YangMills.topologicalClosure_map_physical_eq_physicalStateL2}).
+  So for $SU(N)$ and $U(N)$ the statements hold on that space.
+\item For compact connected groups other than $SU(N)$, $U(N)$, $SO(N)$ and $Sp(N)$ in their
+  defining representations the gap $c>0$ of one link exists, but the proof gives no value.
+\end{enumerate}
+
+\section{Proof of the lower bounds}
+
+The operator $\mathbf{E}^2$ is $\frac12\sum_{ij}e_{ij}e_{ji}$ with $e_{ij}$ the
+electric field of $E_{ij}-\frac1N\delta_{ij}$, and every representative function
+lies in a finite-dimensional invariant space. On a highest weight vector with
+weights $r_i$, $\sum_i r_i=0$, its value is
+$\frac12\bigl(\sum_i r_i^2+\sum_{i<j}(r_i-r_j)\bigr)$ with integers
+$r_i-r_j\ge0$ for $i<j$. If they do not all vanish, there are $k$ and $N-k$ indices
+between which the difference is at least one, so that
+$\sum_{i<j}(r_i-r_j)\ge k(N-k)\ge N-1$ and
+$N\sum_i r_i^2=\sum_{i<j}(r_i-r_j)^2\ge N-1$. For $U(N)$, with $e_{ij}$ the electric
+field of $E_{ij}$, the weights $r_i$ are integers, because the link functions are
+sums of products of matrix entries of $U$ and $U^{-1}$. If one of them is not zero,
+either all are equal and $\sum_i r_i^2\ge N$, or
+$\sum_i r_i^2+\sum_{i<j}(r_i-r_j)\ge1+(N-1)$. On the universal cover of $U(N)$
+the weights of the centre are arbitrary and there is no gap.
+
+For the lattice expand a gauge-invariant state in products of orthonormal
+eigenfunctions of the links, and call a link excited if its factor is not
+constant. The component with a given set of excited links is again annihilated
+by the Gauss-law generators. If a vertex without charge had exactly one end of an
+excited link, all fields $E_a$ of this end would annihilate the component, and so
+would $\mathbf{E}^2$ of the link. Hence the set has no loose end and contains a
+cycle if it is not empty. With charges, the gauge transformation by a central
+element on a region containing $x$ but not $y$ fixes every component without
+excited links on the boundary of the region and multiplies it by the charge
+$\ne1$. Hence the excited links meet every cut between $x$ and $y$, and there are
+at least $\operatorname{dist}(x,y)$ of them.
+
+\section{Proof of the lower bounds with the magnetic term}
+
+Every finite-dimensional space of states lies in $M\otimes F^{\otimes E}$ with $M$
+the space of the charges and $F\subset L^2(G)$ a finite-dimensional space that
+contains the constants and is invariant under left and right translations, hence
+under $\mathbf{E}^2$. In an orthonormal eigenbasis of $\mathbf{E}^2$ on $F$ the
+compression of $H$ is $1\otimes H_F$ with $H_F$ a finite matrix, the sum of a
+diagonal matrix and of matrices supported on the links of a plaquette. The
+compression commutes with the gauge transformations. The entries of a parallel
+transport satisfy $\sum_i\|W_{ij}\psi\|^2=\|\psi\|^2$, so that the term of a
+plaquette has operator norm at most $2N|\beta_p|$ on every $F$. The expansion of the
+dressed vacuum for a product vacuum with a perturbation of small operator norm
+gives an invertible matrix $S$ that commutes with the gauge transformations and
+such that an eigenvalue of $H_F$ with the eigenvector $\varphi$ exceeds the least one
+by at least $\delta$ times the least number of excited links in $S^{-1}\varphi$. The
+preceding section bounds this number for gauge-invariant $\varphi$. The min--max
+values of $H$ are infima of those of the compressions, and $\delta$ does not depend
+on $F$.
+
+\section{Proof of the upper bound}
+
+For a gauge-invariant state $\psi$ without charges let
+$\Phi=\sum_{ij}|i\rangle_x|j\rangle_yW(p)_{ij}\psi$. This state is gauge invariant
+and $\|\Phi\|^2=N\|\psi\|^2$. The Wilson loops commute with $W(p)$. For a link of $p$
+the Leibniz rule gives
+$\sum_{ij}\langle W_{ij}\psi,\mathbf{E}_e^2W_{ij}\psi\rangle
+=N\langle\psi,(\mathbf{E}_e^2+C_F)\psi\rangle$; the cross term contains
+$\operatorname{tr}(U^{-1}T_aU)=\operatorname{tr}T_a=0$. Hence the energy of $\Phi$
+exceeds that of $\psi$ by exactly $\frac{g^2}{2}C_F|p|$.
+
+For generators with a nonzero trace there is the additional term
+$\mp2\sum_a\operatorname{tr}(T_a)\langle\psi,E_a\psi\rangle$ on each link of $p$. The
+complex conjugate $\bar\psi$ is gauge invariant and has the energy of $\psi$, and the
+additional term of $\bar\psi$ is the negative of that of $\psi$. For one of the
+two states it is not positive, which gives the same upper bound for the infima.
+
+\section{Formal status}
+
+\texttt{LGT.RepFunctions.isLeast\_casimir\_eigenvalue\_specialUnitary} and
+\texttt{LGT.RepFunctions.fundamentalCasimir\_mul\_le} (in
+\texttt{LGTLean/Realization/SpecialUnitaryGap.lean}),
+\texttt{LGT.YangMills.isLeast\_strongCoupling\_gap\_girth} and its corollaries
+(in \texttt{LGTLean/Models/YangMills/StrongCouplingGap.lean}),
+\texttt{LGT.YangMills.exists\_eigenvalue\_eq\_and\_le\_static} and
+\texttt{LGT.YangMills.isLeast\_electric\_quarkPair} (in
+\texttt{LGTLean/Models/YangMills/StaticCharges.lean}) and
+\texttt{LGT.YangMills.groundEnergy\_quarkPair\_le} (in
+\texttt{LGTLean/Models/YangMills/StringTensionUpper.lean}). Item~5 is
+\texttt{LGT.YangMills.strongCoupling\_hypercubicTorus} and
+\texttt{LGT.YangMills.strongCoupling\_hypercubicOpen} (in
+\texttt{LGTLean/Models/YangMills/MassGapSpecialUnitary.lean}); item~6 is
+\texttt{LGT.YangMills.add\_girth\_le\_minMaxValue} and
+\texttt{LGT.YangMills.add\_mul\_le\_minMaxValue\_static} (in
+\texttt{LGTLean/Models/YangMills/MassGap.lean}). Item~7 is
+\texttt{LGT.RepFunctions.isLeast\_casimir\_eigenvalue\_unitary} (in
+\texttt{LGTLean/Realization/UnitaryGap.lean}) and
+\texttt{LGT.YangMills.strongCoupling\_hypercubicTorus\_unitary} with the other
+theorems of \texttt{LGTLean/Models/YangMills/UnitaryStrongCoupling.lean}. Item~8 is
+\texttt{LGT.RepFunctions.exists\_hasLinkGap} and
+\texttt{LGT.RepFunctions.exists\_hasLinkGap\_iff} (in
+\texttt{LGTLean/Realization/CompactLinkGap.lean}) and
+\texttt{LGT.YangMills.strongCoupling\_hypercubicTorus\_of\_hasLinkGap} and
+\texttt{LGT.YangMills.strongCoupling\_hypercubicOpen\_of\_hasLinkGap} (in
+\texttt{LGTLean/Models/YangMills/StrongCoupling.lean}). Items~2 to~4 for a compact
+group with a link gap are in \texttt{ElectricGap.lean},
+\texttt{StaticPotential.lean} and \texttt{StringTensionUpper.lean} of
+\texttt{LGTLean/Models/YangMills/}. The spectrum
+of the self-adjoint closure is in \texttt{HilbertSpace.lean},
+\texttt{MassGapSpectrum.lean} and \texttt{StrongCouplingSpectrum.lean} of
+\texttt{LGTLean/Models/YangMills/}, for example
+\texttt{LGT.YangMills.spectrumSet\_couplingHamiltonian} and
+\texttt{LGT.YangMills.strongCoupling\_spectrum\_hypercubicTorus}. Elimination: the
+infinite lattice is outside the scope of the library.
+
+\end{document}

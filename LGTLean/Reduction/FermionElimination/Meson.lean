@@ -55,7 +55,7 @@ variable {ι M : Type*} [Monoid M]
 
 /-- The sign factor `ξ_𝓜` of the horizontal meson operator of length `L`:
 `∏_{0 ≤ j < L} P_{up j} P_{hor j} · P_{down 0} P_{down L}`. Source: arXiv:1805.05347, `mestr`,
-lines 312–316, and Fig. 2e (see the module docstring for the links). -/
+lines 310–315, and Fig. 2e (see the module docstring for the links). -/
 def xiMeson (P : ι → M) (hor up down : ℕ → ι) (L : ℕ) : M :=
   ((List.range L).map fun j ↦ P (up j) * P (hor j)).prod * (P (down 0) * P (down L))
 

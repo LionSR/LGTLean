@@ -5,6 +5,7 @@ Authors: LGTLean contributors
 -/
 import LGTLean.Gauge.Lattices.SurfacePolygon
 import LGTLean.Models.PureGauge.QuantumDoubleTorus
+import Mathlib.GroupTheory.GroupAction.Quotient
 import Mathlib.GroupTheory.PresentedGroup
 
 /-!
@@ -27,20 +28,19 @@ torus have ground spaces of the same dimension. For an abelian group the dimensi
 `4ⁿ` for `ℤ₂`, the toric code on a surface of genus `n`; for the sphere it is one.
 
 Sources: Zohar and Burrello, arXiv:1409.3085v2, `mag` (lines 387–390), `discmag` (lines
-585–601), and lines 603–605: the ground state of the magnetic Hamiltonian of a finite group in
+586–601), and lines 603–605: the ground state of the magnetic Hamiltonian of a finite group in
 the gauge-invariant sector is that of Kitaev's quantum double model. The degeneracy on a surface
 of genus `n` is not stated in the source; the classical reference is A. Yu. Kitaev,
 *Fault-tolerant quantum computation by anyons*, Ann. Phys. 303 (2003) 2, Sections 4–5, where the
 ground space on a closed surface is described by flat connections up to gauge. Here it is proved
 for the one-vertex cellulation.
 
-**Scope restriction (one-vertex cellulation):** the degeneracy on a surface of genus `n` is
-computed here for the minimal cellulation by the `4n`-gon. On every connected lattice with a
-spanning tree it is `|Hom(π₁, G) / G|` for the fundamental group of the lattice with its
-plaquettes (`LGTLean/Models/PureGauge/QuantumDoubleGeneral.lean`), and this group is unchanged
-by the subdivision of a plaquette by a diagonal and, in genus one, by the refinement to the
-`L × L` square torus; its identification with the surface group for an arbitrary cellulation of
-the surface of genus `n` is not proved. See `docs/paper-gaps/qd_torus_scope.tex`.
+**Other cellulations.** On every connected lattice the degeneracy is `|Hom(π₁, G) / G|` for the
+fundamental group of the lattice with its plaquettes
+(`LGTLean/Models/PureGauge/QuantumDoubleGeneral.lean`). For the square cellulations of the
+surface of genus `n ≥ 1` this group is the surface group and the degeneracy is the one computed
+here (`LGTLean/Models/PureGauge/SquareSurfaceRefinedQuantumDouble.lean`). See
+`docs/paper-gaps/qd_torus_scope.tex`.
 
 ## Main definitions
 
@@ -113,9 +113,9 @@ theorem surfaceRelator_conjTuple (k : G) (x : Fin n → G × G) :
 variable (G n) in
 /-- Simultaneous conjugation of the `2n`-tuples whose relator is trivial. -/
 def surfaceConjSetoid : Setoid {x : Fin n → G × G // surfaceRelator x = 1} where
-  r x y := ∃ k : G, conjTuple k x.1 = y.1
+  r x y := ∃ k : G, conjTuple k x.val = y.val
   iseqv :=
-    { refl x := ⟨1, conjTuple_one x.1⟩
+    { refl x := ⟨1, conjTuple_one x.val⟩
       symm := by
         rintro x y ⟨k, hk⟩
         exact ⟨k⁻¹, by rw [← hk, conjTuple_conjTuple, inv_mul_cancel, conjTuple_one]⟩
@@ -135,7 +135,30 @@ abbrev SurfaceRepClass : Type _ :=
 whose cardinality can be computed. -/
 instance [Fintype G] [DecidableEq G] : Fintype (SurfaceRepClass G n) :=
   @Quotient.fintype _ _ (surfaceConjSetoid G n) fun x y ↦
-    inferInstanceAs (Decidable (∃ k : G, conjTuple k x.1 = y.1))
+    inferInstanceAs (Decidable (∃ k : G, conjTuple k x.val = y.val))
+
+variable (G n) in
+/-- **Burnside's count of the classes of `2n`-tuples**: `|G|` times the number of classes is the
+number of pairs of an element `k` and a tuple with trivial relator which commutes with `k`. -/
+theorem card_surfaceRepClass_mul_card [Fintype G] [DecidableEq G] :
+    Nat.card (SurfaceRepClass G n) * Fintype.card G =
+      ∑ k : G, Fintype.card {x : Fin n → G × G // surfaceRelator x = 1 ∧ conjTuple k x = x} := by
+  classical
+  let act : MulAction G {x : Fin n → G × G // surfaceRelator x = 1} :=
+    { smul k x := ⟨conjTuple k x.val, by rw [surfaceRelator_conjTuple, x.property, mul_one,
+        mul_inv_cancel]⟩
+      one_smul x := Subtype.ext (conjTuple_one x.val)
+      mul_smul k k' x := Subtype.ext (conjTuple_conjTuple k k' x.val).symm }
+  have e : SurfaceRepClass G n ≃
+      MulAction.orbitRel.Quotient G {x : Fin n → G × G // surfaceRelator x = 1} :=
+    Quotient.congr (Equiv.refl _) fun x y ↦
+      ⟨fun h ↦ let ⟨k, hk⟩ := (surfaceConjSetoid G n).symm h; ⟨k, Subtype.ext hk⟩,
+        fun ⟨k, hk⟩ ↦ (surfaceConjSetoid G n).symm ⟨k, congrArg Subtype.val hk⟩⟩
+  rw [Nat.card_congr e, Nat.card_eq_fintype_card,
+    ← MulAction.sum_card_fixedBy_eq_card_orbits_mul_card_group]
+  exact Fintype.sum_congr _ _ fun k ↦ Fintype.card_congr <|
+    (Equiv.subtypeEquivRight fun x ↦ Subtype.ext_iff).trans
+      (Equiv.subtypeSubtypeEquivSubtypeInter _ fun x ↦ conjTuple k x = x)
 
 end Tuples
 
@@ -187,20 +210,20 @@ with `∏ᵢ ⁅aᵢ, bᵢ⁆ = 1` up to simultaneous conjugation.** -/
 def surfaceFlatOrbitEquiv :
     FlatOrbit G (surfacePolygon n) (surfacePlaquettes n) ≃ SurfaceRepClass G n where
   toFun := Quotient.lift
-    (fun g ↦ ⟦⟨toTuple g.1, (isFlat_surfacePlaquettes_iff g.1).1 g.2⟩⟧) (by
+    (fun g ↦ ⟦⟨toTuple g.val, (isFlat_surfacePlaquettes_iff g.val).1 g.property⟩⟧) (by
       rintro g g' ⟨k, hk⟩
       exact Quotient.sound ⟨k (), by rw [← toTuple_gaugeAct, hk]⟩)
   invFun := Quotient.lift
-    (fun x ↦ ⟦⟨ofTuple x.1,
-      (isFlat_surfacePlaquettes_iff _).2 (by rw [toTuple_ofTuple]; exact x.2)⟩⟧)
+    (fun x ↦ ⟦⟨ofTuple x.val,
+      (isFlat_surfacePlaquettes_iff _).2 (by rw [toTuple_ofTuple]; exact x.property)⟩⟧)
     (by
       rintro x y ⟨k, hk⟩
       refine Quotient.sound ⟨fun _ ↦ k, ?_⟩
-      change gaugeAct _ (ofTuple x.1) = ofTuple y.1
+      change gaugeAct _ (ofTuple x.val) = ofTuple y.val
       rw [gaugeAct_ofTuple, hk])
   left_inv := by
     refine Quotient.ind fun g ↦ Quotient.sound ⟨1, ?_⟩
-    change gaugeAct 1 (ofTuple (toTuple g.1)) = g.1
+    change gaugeAct 1 (ofTuple (toTuple g.val)) = g.val
     rw [gaugeAct_one, ofTuple_toTuple]
   right_inv := Quotient.ind fun _ ↦ rfl
 
@@ -274,9 +297,9 @@ the surface of genus `n`**: a homomorphism is determined by the images of the ge
 satisfy the relator. -/
 def surfaceTupleEquivHom :
     {x : Fin n → G × G // surfaceRelator x = 1} ≃ (SurfaceGroup n →* G) where
-  toFun x := PresentedGroup.toGroup (f := ofTuple x.1) fun r hr ↦ by
+  toFun x := PresentedGroup.toGroup (f := ofTuple x.val) fun r hr ↦ by
     rw [Set.mem_singleton_iff.1 hr, lift_surfaceWord, toTuple_ofTuple]
-    exact x.2
+    exact x.property
   invFun φ := ⟨toTuple fun e ↦ φ (PresentedGroup.of e), surfaceRelator_toTuple_comp_of φ⟩
   left_inv x := Subtype.ext (funext fun i ↦ by simp [toTuple, ofTuple])
   right_inv φ := PresentedGroup.ext fun ⟨i, b⟩ ↦ by
@@ -383,7 +406,7 @@ variable (A n) in
 /-- For an abelian group every tuple has trivial relator and conjugation is trivial: the classes
 of tuples are the tuples. -/
 def surfaceRepClassEquivOfComm : SurfaceRepClass A n ≃ (Fin n → A × A) where
-  toFun := Quotient.lift (fun x ↦ x.1) (by
+  toFun := Quotient.lift (fun x ↦ x.val) (by
     rintro x y ⟨k, hk⟩
     rw [← hk]
     funext i

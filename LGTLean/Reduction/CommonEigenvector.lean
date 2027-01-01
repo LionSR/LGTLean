@@ -78,7 +78,7 @@ theorem exists_forall_apply_eq_smul_of_commute {ι : Type*} [Finite ι]
       intro z hz
       rw [hmem] at hz ⊢
       refine ⟨hW a z hz.1, fun i hi ↦ ?_⟩
-      rw [← Module.End.mul_apply, ← (hC a i).eq, Module.End.mul_apply, hz.2 i hi, map_smul]
+      rw [← mul_apply_eq_comp, ← (hC a i).eq, mul_apply_eq_comp, hz.2 i hi, map_smul]
     obtain ⟨z, hz, hz0, μ, hμ⟩ :=
       exists_apply_eq_smul_of_mapsTo (hT a) hW' ((hmem y).mpr ⟨hy, ht⟩) hy0
     rw [hmem] at hz

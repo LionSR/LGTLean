@@ -6,6 +6,7 @@ Authors: LGTLean contributors
 import LGTLean.Gauge.Lattice
 import Mathlib.Data.Int.Interval
 import Mathlib.Algebra.Order.Group.Abs
+import Mathlib.Order.Lattice.Nat
 
 /-!
 # Sets of links meeting every cut between two vertices
@@ -30,6 +31,8 @@ asserts the minimality; the argument by cuts is ours.
 
 * `LGT.Lattice.sub_le_card_of_forall_cut` — `φ(y) - φ(x) ≤ |T|` for a set of links meeting every
   cut separating `x` from `y`.
+* `LGT.Lattice.le_card_of_forall_cut` — such a set has at least as many links as a shortest path
+  from `x` to `y`.
 -/
 
 namespace LGT
@@ -76,6 +79,36 @@ theorem sub_le_card_of_forall_cut (T : Finset E) {x y : V} (φ : V → ℤ)
   have hcard := Finset.card_le_card_of_injOn f (fun k hk ↦ hfT k hk) hinj
   rw [Int.card_Ioc] at hcard
   have := Int.self_le_toNat (φ y - φ x)
+  omega
+
+/-- **A set of links that meets every cut separating `x` from `y` has at least as many links as a
+shortest path from `x` to `y`**: if every path from `x` to `y` has length at least `R`, the set has
+at least `R` links. If no path joins `x` to `y` there is no such set. -/
+theorem le_card_of_forall_cut (T : Finset E) {x y : V} {R : ℕ}
+    (hR : ∀ p : Λ.Path x y, R ≤ p.length)
+    (hT : ∀ A : Set V, x ∈ A → y ∉ A → ∃ e ∈ T, (Λ.src e ∈ A ↔ Λ.dst e ∉ A)) :
+    R ≤ T.card := by
+  -- the distance from `x`, cut off at `R`
+  let s : V → Set ℕ := fun v ↦ {n | n = R ∨ ∃ p : Λ.Path x v, p.length = n}
+  have hs : ∀ v, sInf (s v) ∈ s v := fun v ↦ Nat.sInf_mem ⟨R, Or.inl rfl⟩
+  have step : ∀ {v w : V} (q : Λ.Path v w), q.length = 1 → sInf (s w) ≤ sInf (s v) + 1 := by
+    intro v w q hq
+    rcases hs v with h | ⟨p, hp⟩
+    · rw [h]
+      exact (Nat.sInf_le (Or.inl rfl)).trans (Nat.le_succ R)
+    · exact Nat.sInf_le (Or.inr ⟨p.append q, by rw [Path.length_append, hp, hq]⟩)
+  have hφ : ∀ e, |((sInf (s (Λ.src e)) : ℕ) : ℤ) - (sInf (s (Λ.dst e)) : ℕ)| ≤ 1 := fun e ↦ by
+    have h1 := step (.forward e (.nil _)) rfl
+    have h2 := step (.backward e (.nil _)) rfl
+    rw [abs_le]
+    omega
+  have h := Λ.sub_le_card_of_forall_cut T (fun v ↦ ((sInf (s v) : ℕ) : ℤ)) hφ hT
+  have hx : sInf (s x) = 0 := Nat.le_zero.mp (Nat.sInf_le (Or.inr ⟨.nil x, rfl⟩))
+  have hy : R ≤ sInf (s y) := by
+    rcases hs y with h | ⟨p, hp⟩
+    · exact h.ge
+    · exact hp ▸ hR p
+  simp only [hx] at h
   omega
 
 end Lattice

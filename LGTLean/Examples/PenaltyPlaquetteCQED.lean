@@ -7,6 +7,7 @@ import LGTLean.Examples.PenaltyPlaquetteRotor
 import LGTLean.Examples.SumGaussLaw
 import LGTLean.Gauge.Lattices.SquareRectangle
 import LGTLean.Models.FluxMatter.GaussCharge
+import LGTLean.Net.Elementary
 import LGTLean.Realization.AbelianFluxStagger
 
 /-!
@@ -139,10 +140,6 @@ theorem fluxPullback_sumGaussFlux (N₀ : ℕ) (Δ : V → ℤ) (v : V) :
 
 variable {Λ} {σ : V → ℤˣ}
 
-/-- A sign `±1`, read as a complex number, squares to one. -/
-theorem units_coe_mul_coe_complex (u : ℤˣ) : ((u : ℤ) : ℂ) * ((u : ℤ) : ℂ) = 1 := by
-  rw [← Int.cast_mul, Int.units_coe_mul_self, Int.cast_one]
-
 /-- **The canonical transformation of the Gauss law**: on a lattice with a sign `σ` changing
 along every link, conjugation by the relabelling `δ ↦ σ(src e) δ` of the flux basis sends the sum
 Gauss generator at `v` to `σ(v)` times the divergence Gauss generator with charges `q = σ Δ`.
@@ -169,9 +166,9 @@ theorem divGaussFlux_stagger (hσ : ∀ e, σ (Λ.dst e) = -σ (Λ.src e)) (Δ :
       ((σ v : ℤ) : ℂ) • stagger ℂ (σ ∘ Λ.src) (sumGaussFlux Λ Δ v ψ) := by
   have h := LinearMap.congr_fun (conj_stagger_sumGaussFlux hσ Δ v) (stagger ℂ (σ ∘ Λ.src) ψ)
   rw [LinearEquiv.conjAlgEquiv_apply, LinearMap.comp_apply, LinearMap.comp_apply,
-    LinearEquiv.coe_coe, LinearEquiv.coe_coe, stagger_symm, stagger_stagger,
+    LinearEquiv.coe_toLinearMap, LinearEquiv.coe_toLinearMap, stagger_symm, stagger_stagger,
     LinearMap.smul_apply] at h
-  rw [h, smul_smul, units_coe_mul_coe_complex, one_smul]
+  rw [h, smul_smul, unitSign_mul_self, one_smul]
 
 /-- **The gauge-invariant subspaces correspond**: a state satisfies the sum Gauss law of the
 atoms with offsets `Δ` exactly when its relabelling satisfies the Gauss law `div E = q` of
@@ -194,7 +191,7 @@ theorem conj_stagger_penalty [Fintype V] (hσ : ∀ e, σ (Λ.dst e) = -σ (Λ.s
     (stagger ℂ (σ ∘ Λ.src)).conjAlgEquiv ℂ (GaussPenalty.penalty (sumGaussFlux Λ Δ) lam) =
       GaussPenalty.penalty (divGaussFlux Λ fun w ↦ (σ w : ℤ) * Δ w) lam := by
   simp only [GaussPenalty.penalty, map_smul, map_sum, map_mul, conj_stagger_sumGaussFlux hσ,
-    smul_mul_smul_comm, units_coe_mul_coe_complex, one_smul]
+    smul_mul_smul_comm, unitSign_mul_self, one_smul]
 
 /-! ### The electric energy and the link operators -/
 

@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Reduction.FermionElimination.Core
+import LGTLean.Net.FermionModes
 
 /-!
 # Elimination of fermionic matter: the transformation of a link variable
@@ -25,8 +26,8 @@ is the product of the operators `P` of the links after the link at `x` and after
 the order `h, v, h', v'` of the square lattice this is the factor `ξ_h = P_{x,2} P_{x,3} P_{x,4}
 P_{y,4}` of the source, and so for every lattice with ordered incident links.
 
-Source: Zohar and Cirac, arXiv:1805.05347, lines 225–255 (`Ulocdef`, `Urtrans`, `sgnfactors`)
-and the appendix, lines 545–560.
+Source: Zohar and Cirac, arXiv:1805.05347, lines 226–255 (`Ulocdef`, `Urtrans`, `sgnfactors`)
+and the appendix, lines 543–566.
 
 ## Main definitions
 
@@ -78,13 +79,6 @@ structure VertexRel (c : R) (Ls : List (R × R)) : Prop where
   P_c : ∀ p ∈ Ls, Commute p.2 c
   P_ζ : ∀ p ∈ Ls, ∀ q ∈ Ls, Commute p.2 q.1
   P_P : ∀ p ∈ Ls, ∀ q ∈ Ls, Commute p.2 q.2
-
-omit [Algebra ℂ R] in
-/-- An element anticommuting with two elements commutes with their product. -/
-theorem commute_mul_of_anticomm {a b d : R} (hb : a * b = -(b * a)) (hd : a * d = -(d * a)) :
-    Commute a (b * d) := by
-  change a * (b * d) = b * d * a
-  rw [← mul_assoc, hb, neg_mul, mul_assoc, hd, mul_neg, neg_neg, mul_assoc]
 
 theorem commute_cOp_of_anticomm {a c ζ : R} (hc : a * c = -(c * a)) (hζ : a * ζ = -(ζ * a)) :
     Commute a (cOp c ζ) :=
@@ -216,7 +210,7 @@ theorem VertexRel.sublist {c : R} {L L' : List (R × R)} (h : VertexRel c L)
 /-- **The transformation of a link variable at one end.** Let the link sit at position `r` of the
 ordered list of links of `x`, with Majorana mode `ζ` and operator `P`. If `U` anticommutes with
 `P` and commutes with all other blocks, then `𝒰_x U 𝒰_x† = (∏_{i > r} P_i) · i c_x ζ · U`.
-Source: arXiv:1805.05347, lines 545–551. -/
+Source: arXiv:1805.05347, lines 543–551. -/
 theorem vertexConj_link {c ζ P U : R} {B A : List (R × R)}
     (h : VertexRel c (B ++ (ζ, P) :: A))
     (hUB : ∀ p ∈ B, Commute U (cOp c p.1) ∧ Commute U p.2)

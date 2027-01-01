@@ -27,6 +27,9 @@ is unsettled, and moves to QICLean with `ManyBody.basisInner` (`LGTLean/Net/Basi
 
 * `Submodule.exists_basis_star_dotProduct_eq_ite` — a subspace of `ℂ^X` has a basis, indexed by
   `Fin (finrank W)`, orthonormal for `star u ⬝ᵥ v`.
+* `Submodule.exists_basis_star_mul_dotProduct_eq_ite` — the same for the weighted pairing
+  `star (μ * u) ⬝ᵥ (μ * v)` of nowhere-vanishing weights `μ`, as for coordinates in a rescaled
+  basis.
 -/
 
 open Matrix Module
@@ -54,6 +57,27 @@ theorem exists_basis_star_dotProduct_eq_ite (W : Submodule ℂ (X → ℂ)) :
     rfl
   rw [hb, hb, dotProduct_comm, ← EuclideanSpace.inner_eq_star_dotProduct,
     ← Submodule.coe_inner, orthonormal_iff_ite.mp b'.orthonormal]
+  simp
+
+/-- **Every subspace of `ℂ^X` has an orthonormal basis for a weighted pairing**
+`⟨u, v⟩_μ = Σ_x conj(μ_x u_x) μ_x v_x`, for weights `μ_x ≠ 0`: the pairing of the coordinates in
+the basis `e_x / μ_x`. Gram–Schmidt orthonormalization of the image of `W` under multiplication by
+`μ` (`Submodule.exists_basis_star_dotProduct_eq_ite`), pulled back. -/
+theorem exists_basis_star_mul_dotProduct_eq_ite (W : Submodule ℂ (X → ℂ)) {μ : X → ℂ}
+    (hμ : ∀ x, μ x ≠ 0) :
+    ∃ b : Basis (Fin (finrank ℂ W)) ℂ W,
+      ∀ i i', star (μ * (b i : X → ℂ)) ⬝ᵥ (μ * (b i' : X → ℂ)) = if i = i' then 1 else 0 := by
+  let m : (X → ℂ) ≃ₗ[ℂ] (X → ℂ) :=
+    LinearEquiv.piCongrRight fun x ↦ LinearEquiv.smulOfNeZero ℂ ℂ (μ x) (hμ x)
+  have hm : ∀ u : X → ℂ, m u = μ * u := fun _ ↦ rfl
+  let f : W ≃ₗ[ℂ] W.map (m : (X → ℂ) →ₗ[ℂ] (X → ℂ)) := m.submoduleMap W
+  obtain ⟨b', hb'⟩ := exists_basis_star_dotProduct_eq_ite (W.map (m : (X → ℂ) →ₗ[ℂ] (X → ℂ)))
+  refine ⟨(b'.map f.symm).reindex (finCongr f.finrank_eq.symm), fun i i' ↦ ?_⟩
+  have hb : ∀ i, μ * ((b'.map f.symm).reindex (finCongr f.finrank_eq.symm) i : X → ℂ) =
+      (b' ((finCongr f.finrank_eq.symm).symm i) : X → ℂ) := fun i ↦ by
+    rw [Basis.reindex_apply, Basis.map_apply, ← hm]
+    exact congrArg Subtype.val (f.apply_symm_apply _)
+  rw [hb, hb, hb']
   simp
 
 end Submodule

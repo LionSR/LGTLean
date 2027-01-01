@@ -75,7 +75,7 @@ Kogut and Susskind, Phys. Rev. D 11, 395 (1975), which is not among the local so
 * `LGT.StaggeredRing.IsTranslation` — a translation of a gauge system on the ring.
 * `LGT.StaggeredRing.twist` — the boundary twist `Q`.
 * `LGT.StaggeredRing.fermionShift` — the fermionic translation `β = Q α(·) Q`.
-* `LGT.StaggeredRing.staggering` — the sign `(-1)^n`.
+* `LGT.chainStaggering` — the sign `(-1)^n`.
 * `LGT.StaggeredRing.hamiltonian` — the Kogut–Susskind Hamiltonian of staggered fermions on the
   ring, with forward and backward hopping terms `LGT.StaggeredRing.forwardHop`,
   `LGT.StaggeredRing.backwardHop`.
@@ -265,23 +265,18 @@ section Staggering
 
 variable (N : ℕ)
 
-/-- **The staggering** `(-1)^n` of the sites of the ring, `+1` on the even sites (particles) and
-`-1` on the odd ones (holes): arXiv:1305.3765v2, `eq:Hferm`, lines 243–248. -/
-def staggering (v : Fin (N + 1)) : ℤˣ :=
-  (-1) ^ (v : ℕ)
-
 variable {N} in
 /-- On a ring of even length the translation by one site flips the staggering, also across the
 boundary link `N → 0`, which joins two sites of different parity exactly when `N + 1` is
 even. -/
 theorem staggering_add_one (hN : Even (N + 1)) (v : Fin (N + 1)) :
-    staggering N (v + 1) = -staggering N v := by
+    chainStaggering N (v + 1) = -chainStaggering N v := by
   by_cases hv : v = Fin.last N
   · subst hv
     have hodd : ¬Even N := fun h ↦ (Nat.not_even_iff_odd.mpr (h.add_one)) hN
-    rw [Fin.last_add_one, staggering, staggering, Fin.val_zero, Fin.val_last, pow_zero,
+    rw [Fin.last_add_one, chainStaggering, chainStaggering, Fin.val_zero, Fin.val_last, pow_zero,
       (Nat.not_even_iff_odd.mp hodd).neg_one_pow, neg_neg]
-  · rw [staggering, staggering, Fin.val_add_one_of_lt (lt_of_le_of_ne (Fin.le_last v) hv),
+  · rw [chainStaggering, chainStaggering, Fin.val_add_one_of_lt (lt_of_le_of_ne (Fin.le_last v) hv),
       pow_succ, mul_neg_one]
 
 variable {N} in
@@ -666,7 +661,7 @@ with the electric term `E` of a link (the factor `g²/2` included) and the numbe
 site given: arXiv:1305.3765v2, `eq:Hferm`, lines 243–248, on a periodic chain, where the forward
 and backward amplitudes are `ε = -i/(2a)` and `ε' = i/(2a)`. -/
 def hamiltonian (E : B) (Nloc : A) (ε ε' m : 𝕜) : 𝒜 :=
-  ∑ e, S.linkEmb e E + S.staggeredMass (staggering N) (fun _ ↦ Nloc) m +
+  ∑ e, S.linkEmb e E + S.staggeredMass (chainStaggering N) (fun _ ↦ Nloc) m +
     (ε • ∑ e, forwardHop S t e + ε' • ∑ e, backwardHop S t e)
 
 section Shift
@@ -689,8 +684,8 @@ theorem fermionShift_backwardHop (e : Fin (N + 1)) :
 for a number operator `N` commuting with the local parity `τ`. -/
 theorem fermionShift_staggeredMass {Nloc : A} (hNloc : Commute t Nloc) (hN : Even (N + 1))
     (m : 𝕜) :
-    fermionShift ht α (S.staggeredMass (staggering N) (fun _ ↦ Nloc) m) =
-      S.staggeredMass (staggering N) (fun _ ↦ Nloc) (-m) := by
+    fermionShift ht α (S.staggeredMass (chainStaggering N) (fun _ ↦ Nloc) m) =
+      S.staggeredMass (chainStaggering N) (fun _ ↦ Nloc) (-m) := by
   simp only [GaugeSystem.staggeredMass, map_sum, map_smul, fermionShift_matterEmb hα ht hNloc]
   conv_rhs => rw [← sum_add_one]
   refine sum_congr rfl fun v _ ↦ ?_

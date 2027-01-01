@@ -34,7 +34,7 @@ equivalent to the functions on `ℤ₂ × ℤ₂`, with basis the four states
 `Σ_{g flat, winding g = w} |g⟩`.
 
 Sources: Zohar and Burrello, arXiv:1409.3085v2, `mag` (lines 387–390), `discmag` (lines
-588–601), and lines 603–605: for a finite group the ground state of the magnetic Hamiltonian in
+593–601), and lines 603–605: for a finite group the ground state of the magnetic Hamiltonian in
 the gauge-invariant sector is that of Kitaev's quantum double model; Haegeman, Van Acoleyen,
 Schuch, Cirac and Verstraete, arXiv:1407.1025, file `gauge_manualbib.tex`, lines 259–270 (the
 toric-code ground state `Ψ_TC` of the `ℤ₂` theory at zero coupling) and line 1273 (the ground
@@ -44,10 +44,11 @@ the torus is not stated in these sources. The classical reference is A. Yu. Kita
 *Fault-tolerant quantum computation by anyons*, Ann. Phys. 303 (2003) 2, Section 3. Here the
 degeneracy is proved, not cited.
 
-**Scope restriction (torus, `ℤ₂`):** the degeneracy is proved for the group `ℤ₂` on the
-`L × L` square torus, the setting of the sources' toric-code example; surfaces of higher genus
-are not treated. The quantum double of a general finite group on the torus is
-`LGTLean/Models/PureGauge/QuantumDoubleTorus.lean`. See `docs/paper-gaps/z2_square_scope.tex`.
+The setting is the sources' toric-code example, the group `ℤ₂` on the `L × L` square torus. The
+quantum double of a general finite group is treated in
+`LGTLean/Models/PureGauge/QuantumDoubleTorus.lean` on the torus and in
+`LGTLean/Models/PureGauge/QuantumDoubleSurface.lean` on surfaces of every genus. See
+`docs/paper-gaps/z2_square_scope.tex`.
 
 ## Main definitions
 
@@ -191,10 +192,10 @@ theorem mem_toricCodeGroundSpace_iff'
     ψ ∈ toricCodeGroundSpace L ↔ ψ ∈ (system (L := L)).physical ∧
       ∀ v, (system (L := L)).wilsonLoop (squarePlaquette v) ψ = ψ := by
   simp only [toricCodeGroundSpace, Submodule.mem_inf, Submodule.mem_iInf, LinearMap.mem_ker,
-    LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero]
+    LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero]
 
 /-- **The ground space of the toric-code limit is the gauge-invariant eigenspace of the ground
-energy** `-β L²` of `-β Σ_p W_p`, for `β ≠ 0`. Source: arXiv:1409.3085v2, lines 600–603. -/
+energy** `-β L²` of `-β Σ_p W_p`, for `β ≠ 0`. Source: arXiv:1409.3085v2, lines 601–603. -/
 theorem toricCodeGroundSpace_eq {β : ℂ} (hβ : β ≠ 0) :
     toricCodeGroundSpace L = (system (L := L)).physical ⊓
       Module.End.eigenspace (couplings (L := L) 0 β).interaction.hamiltonian
@@ -265,7 +266,7 @@ def toricCodeGroundEquiv : toricCodeGroundSpace L ≃ₗ[ℂ] (ℤˣ × ℤˣ �
     simp
   invFun f := ⟨(configBasis _ _).equivFun.symm (groundCoeff f), equivFun_symm_groundCoeff_mem f⟩
   left_inv ψ := by
-    obtain ⟨hflat, hgauge⟩ := (mem_toricCodeGroundSpace_iff ψ.1).mp ψ.2
+    obtain ⟨hflat, hgauge⟩ := (mem_toricCodeGroundSpace_iff ψ.val).mp ψ.property
     refine Subtype.ext ((configBasis _ _).ext_elem fun p ↦ ?_)
     simp only [configBasis_repr_equivFun_symm, groundCoeff]
     split_ifs with h

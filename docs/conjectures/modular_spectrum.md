@@ -14,7 +14,7 @@ a conjecture (Conjectures 1 and 1F of arXiv:2005.05566).
 
 ## What is proved in Lean
 
-`LGTLean/SignProblem/ModularSpectrum.lean`, with the spins and central charges of Table I of arXiv:2005.05566:
+`LGTLean/Models/SignProblem/ModularSpectrum.lean`, with the spins and central charges of Table I of arXiv:2005.05566:
 
 | Family | Declaration |
 |---|---|

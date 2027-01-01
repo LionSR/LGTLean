@@ -11,7 +11,7 @@ import Mathlib.RingTheory.Flat.Basic
 # Elimination of fermionic matter: the vacuum of the modes of type II is nonzero
 
 Zohar and Cirac project the transformed Hamiltonian onto the vacuum `|Ω_II⟩` of the modes of
-type II, the state annihilated by every `f_ℓ` (lines 205–220 and 257–265 of the source); that
+type II, the state annihilated by every `f_ℓ` (lines 210–220 and 258–262 of the source); that
 such a state exists is taken for granted there. In the realization of
 `LGTLean.Reduction.FermionElimination.AuxiliaryModes` the projection onto this vacuum is the
 product `Ω = ∏_ℓ f_ℓ f_ℓ†` of the commuting projections `f_ℓ f_ℓ† = ½(1 + i ζ_{x,ℓ} ζ_{y,ℓ})`
@@ -31,8 +31,8 @@ needed.
 In `𝒜 ⊗ Cl` the projections `f_ℓ f_ℓ†` are `1 ⊗ p_ℓ`, since the Klein factors square to one, and
 `a ↦ 1 ⊗ a` is injective for a nontrivial `𝒜` over the field `ℂ`.
 
-Source: Zohar and Cirac, arXiv:1805.05347, lines 205–220 (the modes of type II and their vacuum,
-`f_h |Ω_II⟩ = f_v |Ω_II⟩ = 0`) and lines 257–265 (the projection onto `Ω_II`).
+Source: Zohar and Cirac, arXiv:1805.05347, lines 210–220 (the modes of type II and their vacuum,
+`f_h |Ω_II⟩ = f_v |Ω_II⟩ = 0`) and lines 258–262 (the projection onto `Ω_II`).
 
 ## Main definitions
 
@@ -107,7 +107,7 @@ section PairProjections
 variable {K : Type*} [Fintype K] [DecidableEq K]
 
 /-- **The projection `½(1 + i γ_a γ_b)`** of a pair of Majorana modes, `f f†` for the fermion
-`f = ½(γ_a - i γ_b)` (lines 213–216 of the source). -/
+`f = ½(γ_a - i γ_b)` (lines 211–213 of the source). -/
 def pairProj (a b : K) : MajoranaAlgebra K :=
   projPlus (Complex.I • (majorana a * majorana b))
 
@@ -174,13 +174,9 @@ def majoranaSetup (O : LinkOrder Λ) : Setup O (MajoranaAlgebra (V ⊕ V × E)) 
   P_c _ _ := Commute.one_left _
   P_ζ _ _ _ := Commute.one_left _
 
-theorem majoranaSetup_ffDag (O : LinkOrder Λ) (ℓ : E) :
-    (majoranaSetup O).ffDag ℓ = pairProj (.inr (Λ.src ℓ, ℓ)) (.inr (Λ.dst ℓ, ℓ)) :=
-  rfl
-
 /-- **The vacuum projection of the modes of type II is nonzero** in the Clifford algebra: the
-pairs `(ζ_{x,ℓ}, ζ_{y,ℓ})` of the links are disjoint. Source: arXiv:1805.05347, lines 205–220
-and 257–265. -/
+pairs `(ζ_{x,ℓ}, ζ_{y,ℓ})` of the links are disjoint. Source: arXiv:1805.05347, lines 210–220
+and 258–262. -/
 theorem majoranaSetup_vacuum_ne_zero (O : LinkOrder Λ) : (majoranaSetup O).vacuum ≠ 0 := by
   refine noncommProd_pairProj_ne_zero (a := fun ℓ : E ↦ (.inr (Λ.src ℓ, ℓ) : V ⊕ V × E))
     (b := fun ℓ ↦ .inr (Λ.dst ℓ, ℓ)) (fun ℓ ℓ' h ↦ ?_) (fun ℓ ℓ' h ↦ ?_) _ _
@@ -230,7 +226,7 @@ theorem eliminationSetup_vacuum :
 /-- **The vacuum projection of a gauge system is nonzero** when its algebra of observables is
 nontrivial, so the transformed Hamiltonian of
 `LGT.GaugeSystem.globalConj_fermionicHamiltonian` acts on a nonzero operator, as the source
-assumes. Source: arXiv:1805.05347, lines 205–220 and 257–265. -/
+assumes. Source: arXiv:1805.05347, lines 210–220 and 258–262. -/
 theorem eliminationSetup_vacuum_ne_zero [Nontrivial 𝒜] :
     (GS.eliminationSetup τ z O hτ hz).vacuum ≠ 0 := by
   rw [GS.eliminationSetup_vacuum τ z O hτ hz]

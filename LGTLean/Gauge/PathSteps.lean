@@ -100,6 +100,13 @@ theorem steps_backward (e : E) {w : V} (p : Λ.Path (Λ.src e) w) :
     (backward e p).steps = (e, true) :: p.steps :=
   rfl
 
+/-- Replacing the end points of a path by equal vertices does not change its steps. -/
+@[simp]
+theorem steps_cast {x y x' y' : V} (p : Λ.Path x y) (hx : x = x') (hy : y = y') :
+    (p.cast hx hy).steps = p.steps := by
+  subst hx hy
+  rfl
+
 @[simp]
 theorem length_steps : ∀ {x y : V} (p : Λ.Path x y), p.steps.length = p.length
   | _, _, nil _ => rfl
@@ -127,6 +134,47 @@ theorem linkList_backward (e : E) {w : V} (p : Λ.Path (Λ.src e) w) :
 @[simp]
 theorem length_linkList {x y : V} (p : Λ.Path x y) : p.linkList.length = p.length := by
   simp [linkList]
+
+/-- The links of a concatenation. -/
+theorem linkList_append : ∀ {x y z : V} (p : Λ.Path x y) (r : Λ.Path y z),
+    (p.append r).linkList = p.linkList ++ r.linkList
+  | _, _, _, .nil _, _ => rfl
+  | _, _, _, .forward e p, r => by
+    simp only [Lattice.Path.append, linkList_forward, linkList_append p r, List.cons_append]
+  | _, _, _, .backward e p, r => by
+    simp only [Lattice.Path.append, linkList_backward, linkList_append p r, List.cons_append]
+
+/-- The links of a reversed path are those of the path in the opposite order. -/
+theorem linkList_reverse : ∀ {x y : V} (p : Λ.Path x y),
+    p.reverse.linkList = p.linkList.reverse
+  | _, _, .nil _ => rfl
+  | _, _, .forward e p => by
+    rw [Lattice.Path.reverse, linkList_append, linkList_reverse p, linkList_backward,
+      linkList_nil, linkList_forward, List.reverse_cons]
+  | _, _, .backward e p => by
+    rw [Lattice.Path.reverse, linkList_append, linkList_reverse p, linkList_forward,
+      linkList_nil, linkList_backward, List.reverse_cons]
+
+theorem steps_append : ∀ {x y z : V} (p : Λ.Path x y) (r : Λ.Path y z),
+    (p.append r).steps = p.steps ++ r.steps
+  | _, _, _, .nil _, _ => rfl
+  | _, _, _, .forward e p, r => by
+    simp only [Lattice.Path.append, steps_forward, steps_append p r, List.cons_append]
+  | _, _, _, .backward e p, r => by
+    simp only [Lattice.Path.append, steps_backward, steps_append p r, List.cons_append]
+
+/-- The steps of a reversed path are the opposite steps in the opposite order. -/
+theorem steps_reverse : ∀ {x y : V} (p : Λ.Path x y),
+    p.reverse.steps = (p.steps.map (Prod.map id not)).reverse
+  | _, _, .nil _ => rfl
+  | _, _, .forward e p => by
+    rw [Lattice.Path.reverse, steps_append, steps_reverse p, steps_backward, steps_nil,
+      steps_forward, List.map_cons, List.reverse_cons]
+    rfl
+  | _, _, .backward e p => by
+    rw [Lattice.Path.reverse, steps_append, steps_reverse p, steps_forward, steps_nil,
+      steps_backward, List.map_cons, List.reverse_cons]
+    rfl
 
 /-- The number of steps of a path taken backwards. -/
 def backwardCount {x y : V} (p : Λ.Path x y) : ℕ :=

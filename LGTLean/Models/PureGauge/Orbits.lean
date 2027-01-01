@@ -17,8 +17,9 @@ forces `g'_e = k(x) g_e k(y)⁻¹`. Consequently a state of the pure gauge theor
 exactly when its wave function depends on the configuration only through the holonomies of the
 loops at `b`, up to simultaneous conjugation; on a ring this is `LGT.Ring.gauge_invariant_iff`.
 
-Source: Zohar and Burrello, arXiv:1409.3085v2, lines 367–370 (gauge-invariant states are
-constant on gauge orbits) and 593–601 (the ring); the classification of orbits by the loops at
+Source: Zohar and Burrello, arXiv:1409.3085v2, lines 367–370 (the physical states are
+those fixed by the gauge transformations) and line 593 (a gauge transformation conjugates the
+holonomy of a plaquette); the classification of orbits by the loops at
 a base vertex is the standard gauge fixing along a spanning tree and is not stated there for a
 general lattice.
 

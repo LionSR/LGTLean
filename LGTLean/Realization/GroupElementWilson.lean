@@ -71,7 +71,7 @@ theorem wilsonLine_apply_tensorBasis : ∀ {x y : V} (p : Λ.Path x y) (m m' : n
     rw [GaugeSystem.wilsonLine_forward, Matrix.mul_apply, LinearMap.sum_apply,
       Lattice.Path.holonomy, map_mul, Matrix.mul_apply, Finset.sum_smul]
     refine Finset.sum_congr rfl fun k _ ↦ ?_
-    rw [Module.End.mul_apply, wilsonLine_apply_tensorBasis p, map_smul]
+    rw [mul_apply_eq_comp, wilsonLine_apply_tensorBasis p, map_smul]
     change D (p.holonomy g) k m' • (system Λ matter).linkEmb e (diagEnd fun h ↦ D h m k)
       (tensorBasis 𝕜 occ g) = _
     rw [diagLink_tensorBasis, smul_smul, mul_comm]
@@ -79,7 +79,7 @@ theorem wilsonLine_apply_tensorBasis : ∀ {x y : V} (p : Λ.Path x y) (m m' : n
     rw [GaugeSystem.wilsonLine_backward, Matrix.mul_apply, LinearMap.sum_apply,
       Lattice.Path.holonomy, map_mul, Matrix.mul_apply, Finset.sum_smul]
     refine Finset.sum_congr rfl fun k _ ↦ ?_
-    rw [Module.End.mul_apply, wilsonLine_apply_tensorBasis p, map_smul]
+    rw [mul_apply_eq_comp, wilsonLine_apply_tensorBasis p, map_smul]
     change D (p.holonomy g) k m' • (system Λ matter).linkEmb e (diagEnd fun h ↦ D h⁻¹ m k)
       (tensorBasis 𝕜 occ g) = _
     rw [diagLink_tensorBasis, smul_smul, mul_comm]

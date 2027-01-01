@@ -20,7 +20,7 @@ closed path (`LGT.GaugeSystem.tmul_zString_mul_of_openRectanglePlaquette`), and 
 `LGTLean/Reduction/FermionElimination/Z2OpenLattice.lean`, which assume it on every closed path,
 hold with the law imposed at the plaquettes only, as in the source: `W` maps onto the states
 obeying the Gauss laws `Gauss2` at the vertices of the rectangle and `Gauss3` at its plaquettes
-(`LGT.GaugeSystem.z2Average_mul_tmul_zeroLoop_mul_openRectangle`, lines 414–431).
+(`LGT.GaugeSystem.z2Average_mul_tmul_zeroLoop_mul_openRectangle`, lines 414–436).
 
 The same holds in a sector of a configuration `c` of the auxiliary field: the law
 `(∏_{ℓ ∈ 𝔭} Z_ℓ) Ψ = c(𝔭) Ψ` at the plaquettes gives `(∏_{ℓ ∈ p} Z_ℓ) Ψ = c(p) Ψ` on every closed
@@ -66,9 +66,9 @@ closed path `p`, including those through the outside vertex. -/
 theorem tmul_zString_mul_of_openRectanglePlaquette (c : OpenRectangleLink m k → ℤˣ)
     {Ψ : 𝒜 ⊗[ℂ] Q}
     (hΨ : ∀ i, (1 ⊗ₜ zString q (openRectanglePlaquette i).2) * Ψ =
-      sgn ((openRectanglePlaquette i).2.holonomy c) • Ψ)
+      unitSign ((openRectanglePlaquette i).2.holonomy c) • Ψ)
     {x : Option (Fin (m + 1) × Fin (k + 1))} (p : (openRectangle m k).Path x x) :
-    (1 ⊗ₜ zString q p) * Ψ = sgn (p.holonomy c) • Ψ :=
+    (1 ⊗ₜ zString q p) * Ψ = unitSign (p.holonomy c) • Ψ :=
   tmul_zString_mul_of_generates q hq openRectanglePlaquette c
     (fun _ hz _ r ↦ holonomy_eq_of_openRectanglePlaquette hz r) hΨ p
 
@@ -82,14 +82,14 @@ theorem tmul_zString_mul_of_openRectanglePlaquette_eq {Ψ : 𝒜 ⊗[ℂ] Q}
     {x : Option (Fin (m + 1) × Fin (k + 1))} (p : (openRectangle m k).Path x x) :
     (1 ⊗ₜ zString q p) * Ψ = Ψ := by
   have h := tmul_zString_mul_of_openRectanglePlaquette q hq 1 (Ψ := Ψ)
-    (fun i ↦ by rw [Lattice.Path.holonomy_one, hΨ]; simp [sgn]) p
+    (fun i ↦ by rw [Lattice.Path.holonomy_one, hΨ]; simp [unitSign]) p
   rw [h, Lattice.Path.holonomy_one]
-  simp [sgn]
+  simp [unitSign]
 
 /-- **`W` maps onto the enlarged physical space of the source on the open rectangle**: every
 `Ψ'` obeying the `ℤ₂` Gauss laws `Gauss2` at the vertices of the rectangle and the dual Gauss law
 `Gauss3` at its bulk, boundary and corner plaquettes satisfies `Ψ' = W (1 ⊗ |L = 0⟩⟨L = 0|) Ψ'`.
-This is the source's statement with its hypotheses, arXiv:1805.05347, lines 399–431 and
+This is the source's statement with its hypotheses, arXiv:1805.05347, lines 399–436 and
 Fig. 3a. -/
 theorem z2Average_mul_tmul_zeroLoop_mul_openRectangle {Ψ : 𝒜 ⊗[ℂ] Q}
     (hG : ∀ s ∈ fixingSet {none}, (GS.z2Gauge hJW q hq s : 𝒜 ⊗[ℂ] Q) * Ψ = Ψ)

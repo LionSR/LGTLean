@@ -16,7 +16,7 @@ translation by `z`. This covers `U(N)` (`z = -1`), `SU(2N)` (`z = -1`, of determ
 `ℤ_{2N}` (`z` the element of order two, with character `-1`), the groups of the source, and it
 needs no invertibility of the link variable, so it holds for truncated links as well.
 
-Source: Zohar and Cirac, arXiv:1805.05347, line 144 (`PU`), line 151 (`PE`) and appendix A,
+Source: Zohar and Cirac, arXiv:1805.05347, line 144 (`PU`), line 150 (`PE`) and appendix A,
 lines 466–514.
 
 ## Main results

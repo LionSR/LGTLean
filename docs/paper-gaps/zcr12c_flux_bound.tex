@@ -1,0 +1,124 @@
+\documentclass{article}
+
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\input{command}
+
+\title{The Flux of the Links in the Simulation of the $SU(2)$ Theory}
+\author{}
+\date{2026-12-23}
+
+\begin{document}
+\maketitle
+\gapnote{false-source}{resolved}
+
+\section{Source}
+
+Zohar, Cirac and Reznik~\cite{Zohar2012ColdAtom}, file \texttt{YM1d.tex},
+simulate the $SU(2)$ theory in one dimension. On a link $f$ from the site $n$ to
+the site $n+1$ the flux is $j=\frac12N_{L,f}=\frac12N_{R,f}$, with the numbers of
+bosons at its two ends. The simulation has, in units of $\beta$, the hopping
+\begin{align}
+    H_\beta & =\tfrac{1}{\sqrt2}\sum_n\Bigl(\psi_n^\dagger\sqrt{N_{L,n}+1}\;U_n
+    \sqrt{N_{R,n}+1}\;\psi_{n+1}+\mathrm{h.c.}\Bigr)
+    \label{eq:zcr12c_fb_simulation}
+\end{align}
+in place of the hopping of Kogut and Susskind,
+\begin{align}
+    H_{\mathrm{KS}} & =\sum_n\bigl(\psi_n^\dagger U_n\psi_{n+1}+\mathrm{h.c.}\bigr),
+    \label{eq:zcr12c_fb_ks}
+\end{align}
+which becomes the printed $i\sum_n(\psi_n^\dagger U_n\psi_{n+1}-\mathrm{h.c.})$ under
+$\psi_n\to i^n\psi_n$. The initial state $|\mathrm{vac}\rangle$ has no flux, and
+every other site is doubly occupied, the remaining ones empty. Lines 316--321
+and the supplemental material, lines 490--496, state that the flux never exceeds $j=\frac12$ if
+initially $j\le\frac12$ everywhere, and conclude that the square roots may be
+dropped for all orders in $H_\beta$.
+
+\section{Corrected statement}
+
+The statements below hold on an arbitrary finite lattice, not only on the chain.
+The factor $1/\sqrt2$ and the square roots enter through the hopping
+\begin{align}
+    T_p & =\sum_f\bigl(\psi_{\mathrm{src}f}^\dagger\,p(N_{L,f})W_{L,f}W_{R,f}\,
+    p(N_{R,f})\,\psi_{\mathrm{dst}f}+\mathrm{h.c.}\bigr),
+    \label{eq:zcr12c_fb_family}
+\end{align}
+with $W_LW_R=\sqrt{N_L+1}\,U\sqrt{N_R+1}$: here $H_\beta=T_1/\sqrt2$ and
+$H_{\mathrm{KS}}=T_p$ for $p(N)=1/\sqrt{N+1}$. Every $T_p$ conserves the Gauss
+law.
+
+\paragraph{The bound on the flux.} Let a vertex carry a static charge of spin at
+most $\frac K2$, with $K=0$ for a gauge-invariant state. In every component of
+the state the flux of a link $f$ at the vertex satisfies
+\begin{align}
+    2j_f & \le 1+K+\sum_{f'}2j_{f'},
+    \label{eq:zcr12c_fb_triangle}
+\end{align}
+where the sum is over the other ends of links at the vertex. The term $1$ is the
+spin of the matter; it is absent where the matter has no colour. If $r$ assigns
+to every link a number with $1+K+\sum_{f'}r_{f'}\le r_f$ at one of its two
+vertices, then $2j_f\le r_f$ for every link.\footnote{Formal declarations, in
+\path{LGTLean/Models/SU2Prepotential/FluxBound.lean}:
+\leanid{LGT.PrepotentialLattice.endNumber_le},
+\leanid{LGT.PrepotentialLattice.endNumber_le_of_singlet} and
+\leanid{LGT.PrepotentialLattice.endNumber_le_rank}. The Gauss law is
+\leanid{LGT.PrepotentialLattice.commute_gauss_hopping} in
+\path{LGTLean/Models/SU2Prepotential/Defs.lean}.}
+
+\paragraph{Where the Hamiltonians agree.} Let the flux be at most $\frac12$ in
+$T_p^k|\mathrm{vac}\rangle$ for all $p$ and all $k\le m$. Then
+\begin{align}
+    H_\beta^k|\mathrm{vac}\rangle & =H_{\mathrm{KS}}^k|\mathrm{vac}\rangle,
+    \qquad k\le m.
+    \label{eq:zcr12c_fb_agree}
+\end{align}
+This is the case for $m=3$ on every lattice without loops and parallel links, and
+for all $m$ if every link ends at a vertex without other links, as on a chain of
+at most three sites.\footnote{Formal declarations:
+\leanid{LGT.PrepotentialLattice.fluxLeHalf_of_le_three},
+\leanid{LGT.PrepotentialLattice.fluxLeHalf_of_leaf} and
+\leanid{LGT.PrepotentialLattice.pow_hopping_congr} in
+\path{LGTLean/Models/SU2Prepotential/Comparison.lean};
+\leanid{LGT.PrepotentialLattice.simulation_pow_eq} and
+\leanid{LGT.PrepotentialLattice.simulation_pow_eq_of_leaf} in
+\path{LGTLean/Examples/SU2FluxBound.lean}.}
+
+\section{Counterexample}
+
+Let three consecutive links go through four distinct vertices $x,y,z,u$, with $x$ and
+$z$ empty and $y$ and $u$ doubly occupied in $|\mathrm{vac}\rangle$. The
+component of $T_p^4|\mathrm{vac}\rangle$ with the fluxes $\frac12,1,\frac12$ of
+the three links, in the state of highest weight, is
+\begin{align}
+    \bigl(p(0)p(1)\bigr)^3\,p(1)\,p(2)\,B,\qquad B\ne0,
+    \label{eq:zcr12c_fb_component}
+\end{align}
+with a vector $B$ of the fermions that does not depend on $p$. Hence the flux
+$j=1$ occurs in the fourth order whenever $p$ does not vanish at $0,1,2$, and
+$H_\beta^4|\mathrm{vac}\rangle\ne H_{\mathrm{KS}}^4|\mathrm{vac}\rangle$. The
+open chain with at least four sites is an instance.\footnote{Formal
+declarations, in \path{LGTLean/Examples/SU2FluxBound.lean}:
+\leanid{LGT.PrepotentialLattice.exists_comp_pow_four},
+\leanid{LGT.PrepotentialLattice.not_fluxLeHalf},
+\leanid{LGT.PrepotentialLattice.simulation_pow_four_ne} and
+\leanid{LGT.PrepotentialLattice.chain_simulation_pow_four_ne}.}
+
+\section{Verdict}
+
+The claims that the flux never exceeds $\frac12$ and that the simulation is
+accurate to all orders are false on every chain with at least four sites. The
+simulation is exact to the third order, and to every order to which the flux is
+at most $\frac12$. The electric and the mass term, which are the same in both
+Hamiltonians, are not part of the comparison.
+
+\begin{thebibliography}{1}
+\bibitem{Zohar2012ColdAtom}
+E. Zohar, J. I. Cirac and B. Reznik,
+\emph{A cold-atom quantum simulator for $SU(2)$ Yang--Mills lattice gauge theory},
+arXiv:1211.2241.
+\end{thebibliography}
+
+\end{document}

@@ -49,6 +49,9 @@ abbrev squareRectangle (m n : ℕ) :
     | .inl e => (e.1.succ, e.2)
     | .inr e => (e.1, e.2.succ)
 
+/-- The links of the rectangle with `m` by `n` plaquettes. -/
+abbrev RectangleLink (m n : ℕ) : Type := (Fin m × Fin (n + 1)) ⊕ (Fin (m + 1) × Fin n)
+
 /-- The plaquette with lower left corner `(i, j)`: the boundary of the unit square traversed
 counterclockwise, along the lower horizontal link, up the right vertical link, back along the
 upper horizontal link and down the left vertical link. -/
@@ -59,6 +62,11 @@ def rectanglePlaquette {m n : ℕ} (p : Fin m × Fin n) :
       .backward (Sum.inl (p.1, p.2.succ)) <|
         .backward (Sum.inr (p.1.castSucc, p.2)) <|
           .nil _
+
+/-- The plaquettes of the rectangle, as closed paths at their lower left corners. -/
+abbrev squareRectanglePlaquettes (m n : ℕ) :
+    Fin m × Fin n → Σ x : Fin (m + 1) × Fin (n + 1), (squareRectangle m n).Path x x :=
+  fun p ↦ ⟨_, rectanglePlaquette p⟩
 
 /-- The holonomy of a plaquette of the rectangle: `g₁ g₂ g₃⁻¹ g₄⁻¹`, with the links in the order
 of 1409.3085v2, `mag`. -/

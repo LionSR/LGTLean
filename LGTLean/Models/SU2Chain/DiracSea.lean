@@ -45,6 +45,7 @@ namespace LGT
 namespace SU2Chain
 
 open DiracSea SU2Lattice
+open SU2Fermion (siteBasis)
 
 variable {G : Type*} [Group G] (D : G →* Matrix (Fin 2) (Fin 2) ℂ) (hD : ∀ g, (D g).det = 1)
   (L : ℕ)
@@ -80,9 +81,9 @@ theorem siteBasis_sea (n : Fin (L + 1)) :
       if (n : ℕ) % 2 = 0 then full else empty := by
   by_cases h : (n : ℕ) % 2 = 1
   · have h0 : ¬ (n : ℕ) % 2 = 0 := by omega
-    simp [sea, (staggering_eq_one_iff L n).mpr h, h0, siteBasis_siteEmpty, empty]
+    simp [sea, (staggering_eq_one_iff L n).mpr h, h0, siteEmpty, empty]
   · have h0 : (n : ℕ) % 2 = 0 := by omega
-    simp [sea, mt (staggering_eq_one_iff L n).mp h, h0, siteBasis_siteFull, full]
+    simp [sea, mt (staggering_eq_one_iff L n).mp h, h0, siteFull, full]
 
 /-- **The strong-coupling vacuum is the Dirac sea with no flux.** Source: arXiv:1505.04441,
 lines 74–78. -/

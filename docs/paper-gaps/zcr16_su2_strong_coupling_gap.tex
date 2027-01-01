@@ -1,0 +1,79 @@
+\documentclass{article}
+
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\input{command}
+
+\title{The Strong-Coupling Gap of Pure $SU(2)$ Lattice Gauge Theory: Scope}
+\author{}
+\date{2026-12-23}
+
+\begin{document}
+\maketitle
+\gapnote{scope-restriction}{open}
+
+\section{Source}
+
+Zohar, Cirac and Reznik, arXiv:1503.02312v2, file \texttt{progrep.tex},
+lines 1075--1137. In the strong-coupling limit the Kogut--Susskind
+Hamiltonian is $H_0 = H_E = \frac{g^2}{2}\sum_e \mathbf{L}_e^2$
+(lines 1078--1081). The vacuum without charges has no flux on any link
+(lines 1095--1104). A state with $N$ singly excited links has the energy
+$\frac{Ng^2}{2}C_2(r)$ (lines 1127--1132), with $C_2(\frac12) = \frac34$ for
+$SU(2)$, and the excited links have to respect the Gauss law
+(lines 1131--1137). The lightest gauge-invariant excitation, the plaquette
+$\operatorname{Tr}U_p|\Omega\rangle$ of energy
+$4\cdot\frac{g^2}{2}\cdot\frac34 = \frac32 g^2$, is the strong-coupling
+glueball of Kogut and Susskind, Phys.~Rev.~D~11 (1975) 395; that paper is
+not available locally, and the statement is checked against the review only.
+The review does not state the gap as a theorem.
+
+\section{Deviation}
+
+\begin{enumerate}
+\item The source works on the infinite lattice $\mathbb{Z}^d$. The gap is
+  proved on every finite lattice $\Lambda$ with a cycle, where it is
+  $\frac{g^2}{2}\cdot\frac34\cdot\operatorname{girth}(\Lambda)$. The girth is
+  $4$ on the square torus with $L\ge4$, on the hypercubic torus with
+  $L\ge4$ and $d\ge2$, and on the open hypercubic lattice with $L\ge2$ and
+  $d\ge2$, so that there the gap is $\frac32 g^2$ uniformly in the volume.
+  On a torus with $L\le3$ a flux line winding around the torus has $L<4$
+  links, and the gap is smaller.
+\item The Hamiltonian is $H_E$ alone, the limit $g^2\to\infty$ at a fixed
+  lattice spacing, without the magnetic term. With the magnetic term and a spin
+  cutoff see \texttt{zcr16\_su2\_mass\_gap\_confinement.tex}. The gap in units of the
+  lattice spacing says nothing about the continuum limit $g^2\to0$.
+\item The gauge group is any group with a homomorphism into
+  $SL(2,\mathbb{C})$ whose image contains $SU(2)$. This is a
+  generalization, not a restriction. The spins on the links are not
+  truncated.
+\end{enumerate}
+
+\section{Proof of the lower bound}
+
+The electric energy is diagonal in the labelling $j$ of the links by spins.
+At a vertex with exactly one end of a link with $j_e\ne0$ the
+representation of the gauge group is $V_{j_e}$ or $V_{j_e}^*$ tensored with
+trivial representations. It has no invariant vector, so the sector of $j$
+contains no gauge-invariant state. Hence in every sector of a
+gauge-invariant state no vertex has degree one in the set of excited links,
+and a nonempty such set contains a cycle.
+
+\section{Formal status}
+
+\texttt{LGT.Lattice.IsLeafless.girth\_le\_card} (in
+\texttt{LGTLean/Gauge/LinkSupport.lean}),
+\texttt{LGT.isLeafless\_excitedLinks} (in
+\texttt{LGTLean/Rep/VertexSupport.lean}),
+\texttt{LGT.RepBasis.exists\_eigenvalue\_eq\_and\_girth\_le} (in
+\texttt{LGTLean/Realization/RepresentationBasisSupport.lean}),
+\texttt{LGT.SU2Lattice.Untruncated.pure\_electric\_eq\_zero\_iff},
+\texttt{LGT.SU2Lattice.Untruncated.isLeast\_strongCoupling\_gap\_girth} and
+its corollaries for the three families of lattices (in
+\texttt{LGTLean/Models/SU2Lattice/StrongCouplingGap.lean}). Elimination: the
+infinite lattice is outside the scope of the library (finite lattices); the
+restriction to $L\ge4$ on the tori is sharp.
+
+\end{document}

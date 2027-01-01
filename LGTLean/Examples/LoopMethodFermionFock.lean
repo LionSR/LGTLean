@@ -38,12 +38,10 @@ are exactly those of the species on the plaquette, the low-energy space is `|S�
 that of `-(2 ε⁴ / Δ³)(W_□ + W_□†)` shifted by `-4 ε² / Δ + 4 ε⁴ / Δ³`, to `O(ε⁶ / Δ⁵)`
 (`LGT.LoopMethodFermion.abs_eigenvalues_fockPlaquette_two_sub_le`).
 
-**Scope restriction (finite-dimensional links):** the gauge field lives on a finite-dimensional
-space `ℂ^κ` with unitary commuting link matrices, such as `ℤ_N`; [AngMom] works with compact QED,
-whose link operators are unitary only in the idealization `N₀ → ∞` (line 1043) on an
-infinite-dimensional space. The restriction to one plaquette, the unitary abelian link
-operators and the omitted electric term are those of `LGT.LoopMethodFermion`. See
-`docs/paper-gaps/zcr13_loop_fermion_fock.tex` and `docs/paper-gaps/zcr16_penalty_second_order.tex`.
+The spectral bounds, which the source does not state, are for one plaquette and a gauge field on a
+finite-dimensional space `ℂ^κ` with unitary commuting link matrices, such as `ℤ_N`. The effective
+Hamiltonian of the source, for the fermions of the whole lattice and the full `U(1)`, is
+`LGT.LoopMethodSeries.loopMethod_torus`. See `docs/paper-gaps/zcr13_loop_fermion_fock.tex`.
 
 Sources: arXiv:1303.5040v3 (`Gauge.tex`), lines 1031–1139; arXiv:1503.02312, lines 2367–2412.
 
@@ -241,7 +239,7 @@ theorem loopOn_occupiedLow (v : EuclideanSpace ℂ κ) :
 the Fock space, if `8 Σ_s |ε_s| ≤ Δ` and `ν` is an eigenvalue of `W_□ + W_□†`, then
 `H = H₀ + V` on the sector of one fermion of each species has an eigenvalue within
 `2048 (Σ_s |ε_s|)⁶ / Δ⁵` of `-2 Σ_s ε_s² / Δ + 2 Σ_s ε_s⁴ / Δ³ - (Σ_s ε_s⁴ / Δ³) ν`. Source:
-arXiv:1303.5040v3, lines 1114–1139; Bravyi–DiVincenzo–Loss, arXiv:1105.0675. -/
+arXiv:1303.5040v3, lines 1114–1139. -/
 theorem exists_eigenvalue_fockPlaquette {Δ : ℝ} (hΔ : 0 < Δ) (ε : σ → ℝ)
     (h8 : 8 * ∑ s, |ε s| ≤ Δ) {ν : ℝ} {v : EuclideanSpace ℂ κ} (hv : v ≠ 0)
     (hν : toEuclideanLin (plaquetteMatrix W + (plaquetteMatrix W)ᴴ) v = (ν : ℂ) • v) :
@@ -316,11 +314,11 @@ theorem eq_occupied_of_mem_lowSpace (he : Function.Surjective e)
   set w : EuclideanSpace ℂ (Finset n × κ) :=
     ((u : (fockPlaquette e rest hW hWW).sector) : EuclideanSpace ℂ (Finset n × κ))
   have hl : ∀ s, (hilbertCAR n κ).number (e (s, rest s)) w = w :=
-    (FermionPlaquette.mem_lowSpace _).mp u.2
+    (FermionPlaquette.mem_lowSpace _).mp u.property
   have hc : ∀ s, ∑ x, (hilbertCAR n κ).number (e (s, x)) w = w := fun s ↦
     ((CARFamily.count_apply _ _ _).symm.trans
       ((fockPlaquette e rest hW hWW).count_apply_of_mem
-        (u : (fockPlaquette e rest hW hWW).sector).2 s))
+        (u : (fockPlaquette e rest hW hWW).sector).property s))
   ext ⟨S, k⟩
   rw [occupied_apply]
   by_cases hS : S = restSet e rest
@@ -389,7 +387,7 @@ eigenvalues of `H = H₀ + V` on the sector decreasingly, `λ₀ ≥ ⋯ ≥ λ_
 plaquette `W_□ + W_□†` on `ℂ^κ` decreasingly, `ν₀ ≥ ⋯ ≥ ν_{|κ|-1}`. Then the `k`-th lowest
 eigenvalue `λ_{N-1-k}` of `H` lies within `2048 (Σ_s |ε_s|)⁶ / Δ⁵` of
 `-2 Σ_s ε_s² / Δ + 2 Σ_s ε_s⁴ / Δ³ - (Σ_s ε_s⁴ / Δ³) ν_k`. Source: arXiv:1303.5040v3,
-lines 1114–1139; Bravyi–DiVincenzo–Loss, arXiv:1105.0675. -/
+lines 1114–1139. -/
 theorem abs_eigenvalues_fockPlaquette_sub_le (he : Function.Surjective e) {Δ : ℝ} (hΔ : 0 < Δ)
     (ε : σ → ℝ) (h8 : 8 * ∑ s, |ε s| ≤ Δ) {N : ℕ}
     (hN : Module.finrank ℂ (fockPlaquette e rest hW hWW).sector = N) {i : Fin N}

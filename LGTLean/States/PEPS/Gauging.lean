@@ -52,7 +52,7 @@ virtual spaces `ℂ[G]` are infinite dimensional; only finite groups are treated
 `docs/paper-gaps/hvscv15_gauging_normalization.tex`. The normalization `|G|⁻¹` of `B_v` is the
 normalized counting measure, and with it `Ψ(B) = G ψ(A)` holds with no further factor.
 
-Source: arXiv:1407.1025v2, lines 145–188: the PEPS (`eq:tensor`, lines 146–150), the intertwining
+Source: arXiv:1407.1025v2, lines 147–188: the PEPS (`eq:tensor`, lines 147–150), the intertwining
 condition (`eq:intertwiner`, lines 152–154), the gauged tensors `B_v`, `B_e` and `Ψ(B) = G ψ(A)`
 (lines 173–181), and their virtual invariance (lines 182–188).
 
@@ -129,8 +129,8 @@ theorem network_copyProd (a : (v : V) → X → LocalConfig Λ.src Λ.dst D v �
       funext p
       exact h _ ⟨p, rfl⟩
     · rintro rfl v p
-      change r (endpointVertex Λ.src Λ.dst p.1) = r v
-      rw [p.2]
+      change r (endpointVertex Λ.src Λ.dst p.val) = r v
+      rw [p.property]
   simp_rw [key, Finset.sum_ite_eq', Finset.mem_univ, ite_true]
   refine Finset.sum_congr rfl fun β _ ↦ ?_
   simp only [bondWeight, Matrix.kroneckerMap_apply, Finset.prod_mul_distrib]
@@ -145,7 +145,7 @@ variable [∀ v, Fintype (P v)] [∀ v, DecidableEq (P v)] {G : Type*} [Group G]
 
 variable (G) in
 /-- The right regular representation `R'(g)|h⟩ = |h g⁻¹⟩` of `G` on `ℂ[G]`, as permutation
-matrices. Source: arXiv:1407.1025v2, line 186 (`R'_e(g)`, the right group action on `𝕍'_e`). -/
+matrices. Source: arXiv:1407.1025v2, line 185 (`R'_e(g)`, the right group action on `𝕍'_e`). -/
 abbrev rightRegular : G →* Matrix G G ℂ :=
   PermutationRepresentation.permOp
     ((MulAction.toPermHom Gᵐᵒᵖ G).comp (MulEquiv.inv' G).toMonoidHom)
@@ -178,7 +178,7 @@ variable [∀ e, DecidableEq (D e)]
 
 variable (G) in
 /-- **The gauged link tensor** `B_e(τ) = 1_{D_e} ⊗ C(τ)`, on the virtual alphabet `D_e × G`.
-Source: arXiv:1407.1025v2, lines 177–179, with the link reversed (module docstring). -/
+Source: arXiv:1407.1025v2, lines 177–180, with the link reversed (module docstring). -/
 noncomputable def gaugedLink (e : E) (τ : G) : Matrix (D e × G) (D e × G) ℂ :=
   (1 : Matrix (D e) (D e) ℂ) ⊗ₖ linkCopy τ
 
@@ -200,7 +200,8 @@ theorem gpeps_gaugedVertex (A : (v : V) → LocalConfig Λ.src Λ.dst D v → P 
         if ∀ e, τ e = k (Λ.src e) * (k (Λ.dst e))⁻¹ then
           ∑ σ', (∏ v, Q v (k v) (σ v) (σ' v)) * network Λ.src Λ.dst D A (fun _ ↦ 1) σ'
         else 0 := by
-  unfold gpeps gaugedVertex gaugedLink
+  rw [gpeps_eq_network]
+  unfold gaugedVertex gaugedLink
   rw [network_copyProd, Finset.mul_sum]
   refine Finset.sum_congr rfl fun k _ ↦ ?_
   simp only [linkCopy, Matrix.of_apply]
@@ -306,7 +307,7 @@ theorem gaugeAction_rightRegular (g : G) (v : V)
     simp
   rw [h]
   refine Finset.prod_congr rfl fun p _ ↦ ?_
-  by_cases hp : p.1.2 = true
+  by_cases hp : p.val.2 = true
   · simp only [hp, ite_true, rightRegular_apply]
   · simp only [hp, Bool.false_eq_true, ite_false, rightRegular_apply, inv_inv]
     congr 1
@@ -381,7 +382,7 @@ theorem gaugedVertex_invariant (A : (v : V) → LocalConfig Λ.src Λ.dst D v �
 omit [Fintype V] [Fintype E] [DecidableEq V] [DecidableEq E] [∀ e, Fintype (D e)] in
 /-- **Virtual invariance of the gauged link tensor**: if the matrices of the two ends of a bond
 are inverse, `Wh_e(g) Wt_e(g) = 1`, then `(Wh_e(g) ⊗ R'(g)) B_e(τ) (Wt_e(g) ⊗ R'(g⁻¹)) = B_e(τ)`.
-Source: arXiv:1407.1025v2, lines 185–186. -/
+Source: arXiv:1407.1025v2, lines 186–188. -/
 theorem gaugedLink_invariant [∀ e, Fintype (D e)] {Wh Wt : (e : E) → G → Matrix (D e) (D e) ℂ}
     (hW : ∀ e g, Wh e g * Wt e g = 1) (e : E) (g τ : G) :
     (Wh e g ⊗ₖ rightRegular G g) * gaugedLink D G e τ * (Wt e g ⊗ₖ rightRegular G g⁻¹) =

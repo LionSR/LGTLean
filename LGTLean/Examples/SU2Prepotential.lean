@@ -94,7 +94,7 @@ def UR : Matrix (Fin 2) (Fin 2) (Module.End ℂ Space) :=
 def URdag : Matrix (Fin 2) (Fin 2) (Module.End ℂ Space) :=
   !![fR * an 2, -(fR * cr 3); fR * an 3, fR * cr 2]
 
-/-- The link variable `U = U_L U_R`. Source: arXiv:1503.02312v2, lines 2133–2147. -/
+/-- The link variable `U = U_L U_R`. Source: arXiv:1503.02312v2, lines 2133–2149. -/
 def U : Matrix (Fin 2) (Fin 2) (Module.End ℂ Space) :=
   UL * UR
 
@@ -107,21 +107,22 @@ theorem inv_sq_mul_inv_sq (m : ℕ) : (sq (m + 1))⁻¹ * (sq (m + 1))⁻¹ = ((
   push_cast
   rfl
 
-theorem fL_mul (X : (Fin 4 → ℕ) → ℂ) :
-    fL * diagEnd X * fL = diagEnd fun n ↦ X n / ((NL n : ℂ) + 1) := by
-  rw [fL, diagEnd_mul, diagEnd_mul]
+private theorem diagEnd_inv_sq_mul (k : (Fin 4 → ℕ) → ℕ) (X : (Fin 4 → ℕ) → ℂ) :
+    diagEnd (fun n ↦ (sq (k n + 1))⁻¹) * diagEnd X * diagEnd (fun n ↦ (sq (k n + 1))⁻¹) =
+      diagEnd fun n ↦ X n / ((k n : ℂ) + 1) := by
+  rw [diagEnd_mul, diagEnd_mul]
   congr 1
   funext n
   simp only [Pi.mul_apply]
   rw [mul_comm, ← mul_assoc, inv_sq_mul_inv_sq, div_eq_mul_inv, mul_comm]
 
+theorem fL_mul (X : (Fin 4 → ℕ) → ℂ) :
+    fL * diagEnd X * fL = diagEnd fun n ↦ X n / ((NL n : ℂ) + 1) :=
+  diagEnd_inv_sq_mul NL X
+
 theorem fR_mul (X : (Fin 4 → ℕ) → ℂ) :
-    fR * diagEnd X * fR = diagEnd fun n ↦ X n / ((NR n : ℂ) + 1) := by
-  rw [fR, diagEnd_mul, diagEnd_mul]
-  congr 1
-  funext n
-  simp only [Pi.mul_apply]
-  rw [mul_comm, ← mul_assoc, inv_sq_mul_inv_sq, div_eq_mul_inv, mul_comm]
+    fR * diagEnd X * fR = diagEnd fun n ↦ X n / ((NR n : ℂ) + 1) :=
+  diagEnd_inv_sq_mul NR X
 
 theorem natCast_add_one_ne_zero (k : ℕ) : (k : ℂ) + 1 ≠ 0 := by
   exact_mod_cast Nat.succ_ne_zero k
@@ -131,11 +132,6 @@ theorem diag_eq_one {X : (Fin 4 → ℕ) → ℂ} (h : ∀ n, X n = 1) : diagEnd
   congr 1
   funext n
   exact h n
-
-theorem num_add_one_eq (i : Fin 4) :
-    (diagEnd fun n : Fin 4 → ℕ ↦ (n i : ℂ) + 1) = num i + 1 := by
-  rw [num, ← diagEnd_one, ← diagEnd_add]
-  rfl
 
 /-- **`U_L U_L† = 1`** on the whole Fock space. -/
 theorem UL_mul_ULdag : UL * ULdag = 1 := by
@@ -261,7 +257,7 @@ theorem an_mul_an_mul_diagEnd_congr (i j : Fin 4) {f f' : (Fin 4 → ℕ) → �
     (h : ∀ n, n i ≠ 0 → n j ≠ 0 → f n = f' n) :
     an i * an j * diagEnd f = an i * an j * diagEnd f' :=
   Finsupp.lhom_ext fun n z ↦ by
-    simp only [Module.End.mul_apply, diagEnd_single, an_single]
+    simp only [mul_apply_eq_comp, diagEnd_single, an_single]
     by_cases hj : n j = 0
     · simp [hj]
     by_cases hi : (n - e j) i = 0
@@ -411,7 +407,7 @@ theorem one_sub_QL_matrix :
   fin_cases i <;> fin_cases j <;> simp
 
 /-- **`U U† = 1` on the physical states** `N_L = N_R`. Source: arXiv:1503.02312v2,
-lines 2127–2147. -/
+lines 2124–2149. -/
 theorem U_mul_Udag_single (i j : Fin 2) {n : Fin 4 → ℕ} (hn : IsPhysical n) (z : ℂ) :
     (U * Udag) i j (Finsupp.single n z) = if i = j then Finsupp.single n z else 0 := by
   have h : U * Udag = 1 - UL * !![PR, 0; 0, 0] * ULdag := by
@@ -419,11 +415,11 @@ theorem U_mul_Udag_single (i j : Fin 2) {n : Fin 4 → ℕ} (hn : IsPhysical n) 
       one_sub_PR_matrix, Matrix.mul_sub, Matrix.sub_mul, Matrix.mul_one, UL_mul_ULdag]
   rw [h]
   fin_cases i <;> fin_cases j <;>
-    simp [Matrix.mul_apply, Fin.sum_univ_two, ULdag, Module.End.mul_apply, fL_single,
+    simp [Matrix.mul_apply, Fin.sum_univ_two, ULdag, mul_apply_eq_comp, fL_single,
       PR_an_left (Or.inl rfl) hn, PR_an_left (Or.inr rfl) hn, -Finsupp.single_mul]
 
 /-- **`U† U = 1` on the physical states** `N_L = N_R`. Source: arXiv:1503.02312v2,
-lines 2127–2147. -/
+lines 2124–2149. -/
 theorem Udag_mul_U_single (i j : Fin 2) {n : Fin 4 → ℕ} (hn : IsPhysical n) (z : ℂ) :
     (Udag * U) i j (Finsupp.single n z) = if i = j then Finsupp.single n z else 0 := by
   have h : Udag * U = 1 - URdag * !![0, 0; 0, QL] * UR := by
@@ -431,7 +427,7 @@ theorem Udag_mul_U_single (i j : Fin 2) {n : Fin 4 → ℕ} (hn : IsPhysical n) 
       one_sub_QL_matrix, Matrix.mul_sub, Matrix.sub_mul, Matrix.mul_one, URdag_mul_UR]
   rw [h]
   fin_cases i <;> fin_cases j <;>
-    simp [Matrix.mul_apply, Fin.sum_univ_two, UR, Module.End.mul_apply, fR_single,
+    simp [Matrix.mul_apply, Fin.sum_univ_two, UR, mul_apply_eq_comp, fR_single,
       QL_an_right (Or.inl rfl) hn, QL_an_right (Or.inr rfl) hn, -Finsupp.single_mul]
 
 /-! ### Generators -/
@@ -453,12 +449,12 @@ theorem rm_injective : Function.Injective rm := by
   fin_cases i <;> fin_cases j <;> simp_all [rm]
 
 /-- The left generator `L_T = Σ a†_i T_{ji} a_j`; for `T = σ_α/2` this is
-`L_α = ½ Σ a†_i (σ_α)_{ji} a_j`. Source: arXiv:1503.02312v2, line 2115. -/
+`L_α = ½ Σ a†_i (σ_α)_{ji} a_j`. Source: arXiv:1503.02312v2, line 2118. -/
 def leftGen (T : Matrix (Fin 2) (Fin 2) ℂ) : Module.End ℂ Space :=
   bilin lm Tᵀ
 
 /-- The right generator `R_T = Σ b†_i T_{ij} b_j`; for `T = σ_α/2` this is
-`R_α = ½ Σ b†_i (σ_α)_{ij} b_j`. Source: arXiv:1503.02312v2, line 2120. -/
+`R_α = ½ Σ b†_i (σ_α)_{ij} b_j`. Source: arXiv:1503.02312v2, line 2122. -/
 def rightGen (T : Matrix (Fin 2) (Fin 2) ℂ) : Module.End ℂ Space :=
   bilin rm T
 
@@ -553,7 +549,7 @@ theorem leftGen_comm_UL (hT : T.trace = 0) (a k : Fin 2) :
     (try rw [comm_neg]) <;>
     simp only [comm_mul, hfL, hc0, hc1, ha0, ha1, zero_mul, zero_add,
       mul_add, mul_neg, mul_smul_comm, smul_neg, h11, neg_smul, neg_neg, neg_add_rev]
-  all_goals abel
+  abel
 
 /-- **`[R_T, U_R] = U_R T`** for traceless `T`. -/
 theorem rightGen_comm_UR (hT : T.trace = 0) (k b : Fin 2) :
@@ -579,10 +575,10 @@ theorem rightGen_comm_UR (hT : T.trace = 0) (k b : Fin 2) :
     (try rw [comm_neg]) <;>
     simp only [comm_mul, hfR, hc0, hc1, ha0, ha1, mul_zero, add_zero,
       add_mul, neg_mul, smul_mul_assoc, smul_neg, h11, neg_smul, neg_neg, neg_add_rev]
-  all_goals abel
+  abel
 
 /-- **`[L_T, U] = T U`**: the link variable transforms in the defining representation at its
-left end. Source: arXiv:1503.02312v2, lines 2112–2147 (with arXiv:1409.3085v2, `generators`). -/
+left end. Source: arXiv:1503.02312v2, lines 2112–2149 (with arXiv:1409.3085v2, `generators`). -/
 theorem left_comm_U (hT : T.trace = 0) (a b : Fin 2) :
     leftGen T * U a b - U a b * leftGen T = ∑ m, T a m • U m b := by
   simp only [U, Matrix.mul_apply, Finset.mul_sum, Finset.sum_mul, ← Finset.sum_sub_distrib,
@@ -591,7 +587,7 @@ theorem left_comm_U (hT : T.trace = 0) (a b : Fin 2) :
   exact Finset.sum_comm
 
 /-- **`[R_T, U] = U T`**: the link variable transforms in the defining representation at its
-right end. Source: arXiv:1503.02312v2, lines 2112–2147. -/
+right end. Source: arXiv:1503.02312v2, lines 2112–2149. -/
 theorem right_comm_U (hT : T.trace = 0) (a b : Fin 2) :
     rightGen T * U a b - U a b * rightGen T = ∑ m, T m b • U a m := by
   simp only [U, Matrix.mul_apply, Finset.mul_sum, Finset.sum_mul, ← Finset.sum_sub_distrib,

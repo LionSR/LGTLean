@@ -3,9 +3,9 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
+import LGTLean.Models.FluxMatter.Cutoff
 import LGTLean.Models.Schwinger.GaugeElimination
 import LGTLean.Models.Schwinger.Truncation
-import LGTLean.Realization.CutoffFlux
 
 /-!
 # The lattice Schwinger model with a flux cutoff
@@ -16,7 +16,8 @@ is the truncated raising operator, `|l⟩ ↦ |l + u⟩` when `l, l + u ∈ K` a
 contains every flux that the Gauss law produces, the elimination of the gauge field gives the
 same effective Hamiltonian of the matter as for the untruncated links: `H_K ∘ W = W ∘ H_eff`.
 For integer flux every Gauss-law flux is bounded by `fluxBound` (`LGT.Schwinger.abs_flux_le`), so
-the cutoff `|l| ≤ fluxBound` suffices.
+the cutoff `|l| ≤ fluxBound` suffices. Without the Gauss law, the error of the truncated evolution
+is bounded in `LGTLean.Models.Schwinger.FluxCutoff`.
 
 Source: Zohar and Burrello, arXiv:1409.3085v2, lines 569–573 (the truncated link); Banerjee,
 Cirac et al., arXiv:1305.3765v2, `eq:H` (the effective Hamiltonian).
@@ -49,39 +50,26 @@ variable {𝕜 : Type*} [CommRing 𝕜] {G : Type*} [Group G] {Λ : Type*} [AddC
   (χ : Multiplicative Λ →* G →* 𝕜ˣ) (u : Λ) {c : G →* 𝕜ˣ} (hc : χ (Multiplicative.ofAdd u) = c)
   (K : Set Λ) [DecidablePred (· ∈ K)] {L : ℕ} (bg : Fin (L + 1) → ℤ)
 
-/-- The gauge system of the Schwinger model with the links truncated to the fluxes in `K`. -/
-def cutoffSystem :
+/-- The gauge system of the Schwinger model with the links truncated to the fluxes in `K`: the
+system `LGT.FluxMatter.cutoffSystem` on the open chain. -/
+abbrev cutoffSystem :
     GaugeSystem (chain L) (charRep c) (fun _ : Fin L ↦ Module.End 𝕜 (Λ →₀ 𝕜))
       (fun _ : Fin (L + 1) ↦ Module.End 𝕜 (Bool →₀ 𝕜)) (Module.End 𝕜 (StateSpace 𝕜 Λ L)) :=
-  GaugeSystem.tensor (ML := fun _ ↦ Λ →₀ 𝕜) (MM := fun _ ↦ Bool →₀ 𝕜) (chain L)
-    (fun _ ↦ cutoffLink χ u K hc) (fun v ↦ HardCoreBoson.matter c (bg v))
+  FluxMatter.cutoffSystem χ u hc K (chain L) bg
 
-/-- The terms of the truncated model: the electric energy `f` on every link, the mass `m` at
-every vertex and the hopping amplitude `x` along and against every link. -/
-def cutoffCouplings (x : 𝕜) (f : Λ → 𝕜) (m : Fin (L + 1) → 𝕜) :
-    (cutoffSystem χ u hc K bg).KogutSusskind Empty (Fin L ⊕ Fin L) where
-  electric _ := fluxOperator f
-  electric_mem _ := fluxOperator_mem_invariants_cutoff χ u K hc f
-  mass v := m v • HardCoreBoson.number 𝕜
-  mass_mem v := Subalgebra.smul_mem _ (HardCoreBoson.number_mem_invariants c (bg v)) _
-  plaquette := Empty.elim
-  plaquetteCoupling := Empty.elim
-  hop := Sum.elim
-    (fun e ↦ ⟨(chain L).src e, (chain L).dst e, .forward e (.nil ((chain L).dst e))⟩)
-    (fun e ↦ ⟨(chain L).dst e, (chain L).src e, .backward e (.nil ((chain L).src e))⟩)
-  hopCoupling _ := x
-
-/-- The Hamiltonian of the truncated lattice Schwinger model. -/
+/-- The Hamiltonian of the truncated lattice Schwinger model: the electric energy `f` on every
+link, the mass `m` at every vertex and the hopping amplitude `x` along and against every link. -/
 def cutoffHamiltonian (x : 𝕜) (f : Λ → 𝕜) (m : Fin (L + 1) → 𝕜) :
     Module.End 𝕜 (StateSpace 𝕜 Λ L) :=
-  (cutoffCouplings χ u hc K bg x f m).interaction.hamiltonian
+  FluxMatter.cutoffHamiltonian χ u hc K (chain L) bg (P := Empty) Empty.elim Empty.elim
+    (fun _ ↦ f) m (fun _ ↦ x) fun _ ↦ x
 
 /-- **The truncated Hamiltonian is gauge invariant.** -/
 theorem commute_gauge_cutoffHamiltonian (x : 𝕜) (f : Λ → 𝕜) (m : Fin (L + 1) → 𝕜)
     (g : Fin (L + 1) → G) :
     Commute ((cutoffSystem χ u hc K bg).gauge g : Module.End 𝕜 (StateSpace 𝕜 Λ L))
       (cutoffHamiltonian χ u hc K bg x f m) :=
-  (cutoffCouplings χ u hc K bg x f m).commute_gauge_hamiltonian g
+  FluxMatter.commute_gauge_cutoffHamiltonian χ u hc K (chain L) bg _ _ _ m _ _ g
 
 /-- The truncated Hamiltonian as a sum of its terms. -/
 theorem cutoffHamiltonian_eq (x : 𝕜) (f : Λ → 𝕜) (m : Fin (L + 1) → 𝕜) :
@@ -94,9 +82,7 @@ theorem cutoffHamiltonian_eq (x : 𝕜) (f : Λ → 𝕜) (m : Fin (L + 1) → �
             ∑ e, x • ((cutoffSystem χ u hc K bg).matterEmb (Fin.succ e) (create 𝕜) *
               ((cutoffSystem χ u hc K bg).linkEmb e (lowerIn u K) *
                 (cutoffSystem χ u hc K bg).matterEmb (Fin.castSucc e) (annihilate 𝕜))))) := by
-  simp only [cutoffHamiltonian, LocalNet.Interaction.hamiltonian,
-    GaugeSystem.KogutSusskind.interaction, Fintype.sum_sum_type,
-    GaugeSystem.KogutSusskind.term, cutoffCouplings, Sum.elim_inl, Sum.elim_inr,
+  simp only [cutoffHamiltonian, FluxMatter.cutoffHamiltonian_eq,
     Finset.univ_eq_empty, Finset.sum_empty, zero_add, GaugeSystem.hopping, dotProduct,
     Matrix.mulVec, Finset.univ_unique, Finset.sum_singleton, GaugeSystem.wilsonLine_forward,
     GaugeSystem.wilsonLine_backward, GaugeSystem.wilsonLine_nil, Matrix.mul_one]
@@ -201,7 +187,7 @@ theorem cutoffHamiltonian_comp_embed (hK : ∀ occ e, fluxIn u bg occ e ∈ K) (
   congr 1
   rw [cutoffHamiltonian_eq, hamiltonian, FluxMatter.hamiltonian_eq]
   simp only [LinearMap.add_apply, LinearMap.sum_apply, LinearMap.smul_apply,
-    Module.End.mul_apply, Finset.univ_eq_empty, Finset.sum_empty, zero_add]
+    mul_apply_eq_comp, Finset.univ_eq_empty, Finset.sum_empty, zero_add]
   change _ + (_ + (∑ e, x • (system χ u hc bg).matterEmb (Fin.castSucc e) (create 𝕜)
         ((system χ u hc bg).linkEmb e (raiseIn u K)
           ((system χ u hc bg).matterEmb (Fin.succ e) (annihilate 𝕜) _)) +
@@ -221,7 +207,7 @@ theorem cutoffHamiltonian_comp_embed (hK : ∀ occ e, fluxIn u bg occ e ∈ K) (
         ((FluxMatter.system χ u hc (chain L) bg).linkEmb e (lower u) *
           (FluxMatter.system χ u hc (chain L) bg).matterEmb e.castSucc (annihilate 𝕜)) :=
     fun e ↦ FluxMatter.hopping_backward χ u hc (chain L) bg e
-  simp only [hF, hB, Module.End.mul_apply]
+  simp only [hF, hB, mul_apply_eq_comp]
   rfl
 
 /-- **The integer flux cutoff `|l| ≤ fluxBound` suffices**: for the `U(1)` theory with links

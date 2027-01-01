@@ -13,7 +13,7 @@ import QICLean.Algebra.Word.OrderedProduct
 Garre-Rubio and Kull gauge a non-anomalous symmetry of the periodic chain by matrix product
 operators `U_g = O_{T_g}` by coupling a state to the vector `|v⟩` of `eq:vectore` on every edge
 and projecting onto the states invariant under every local operator `û^{[i]}_g`
-(arXiv:2209.07355v2, lines 852–857):
+(arXiv:2209.07355v2, lines 850–852):
 
 `𝒢 ψ = 𝒫 (ψ ⊗ |v⟩^{⊗L})`, `𝒫 = Π_i 𝒫^{[i]}`.
 
@@ -21,7 +21,7 @@ Here `𝒢` is the matrix `LGT.MPOGauging.gaugingMap fd v L` from the configurat
 to the configurations of the matter and the gauge field (`LGT.MPOGauging.coupling` is
 `ψ ↦ ψ ⊗ |v⟩^{⊗L}` and `LGT.MPOGauging.gaugeProj` is `𝒫`). This file proves:
 
-* **the explicit form `eq:gaugeop`** (lines 859–881): the factor `R_g^{b'}` of `û^{[i]}_g` takes
+* **the explicit form `eq:gaugeop`** (lines 857–881): the factor `R_g^{b'}` of `û^{[i]}_g` takes
   `|v⟩` to the basis vector `|g, b'⟩` (`LGT.MPOGauging.rightEdge_mulVec_unitEdge`, from
   `eq:vectore`), so that the edge `i` of the gauged state carries the fusion tensor
   `W⁻¹_{x, g_{i+1}}` of the block `x = g_i g_{i+1}⁻¹`, contracted with the right leg of `T_{g_i}`
@@ -46,7 +46,7 @@ operators), and `|v⟩` (`eq:vectore`, of which only the contraction with `W_{g,
 Injectivity of the tensors `T_g` and the group law `U_g U_h = U_{gh}` are not used. The chain has
 at least two sites (`LGT.MPOGauging.Chain`).
 
-Source: Garre-Rubio and Kull, arXiv:2209.07355v2, lines 852–988.
+Source: Garre-Rubio and Kull, arXiv:2209.07355v2, lines 850–988.
 
 ## Main definitions
 
@@ -75,7 +75,7 @@ variable {G : Type} [Group G] [Fintype G] [DecidableEq G] {α : Type*} [Fintype 
 
 /-! ### The vector `|v⟩` and the coupling -/
 
-/-- **The vector `|v⟩` on an edge** (arXiv:2209.07355, lines 852–857): the vector `v` of the
+/-- **The vector `|v⟩` on an edge** (arXiv:2209.07355, lines 850–852): the vector `v` of the
 unit block `ℂ^{χ_e}` of `⊕_x ℂ^{χ_x}`. -/
 def unitEdge (v : Fin (F.bondDim 1) → ℂ) : EdgeIndex F → ℂ :=
   fun p ↦ if h : p.1 = 1 then v (Fin.cast (congrArg F.bondDim h) p.2) else 0
@@ -85,11 +85,11 @@ def couplingSite (v : Fin (F.bondDim 1) → ℂ) : Matrix (α × EdgeIndex F) α
   Matrix.of fun p t ↦ (1 : Matrix α α ℂ) p.1 t * unitEdge v p.2
 
 variable (L) in
-/-- **The coupling `ψ ↦ ψ ⊗ |v⟩^{⊗L}`** to the gauge field (arXiv:2209.07355, line 855). -/
+/-- **The coupling `ψ ↦ ψ ⊗ |v⟩^{⊗L}`** to the gauge field (arXiv:2209.07355, line 851). -/
 def coupling (v : Fin (F.bondDim 1) → ℂ) : Matrix (Fin L → α × EdgeIndex F) (Fin L → α) ℂ :=
   Matrix.piKronecker fun _ ↦ couplingSite v
 
-/-- **The gauging map** (arXiv:2209.07355, lines 852–857): `𝒢 ψ = 𝒫 (ψ ⊗ |v⟩^{⊗L})`. -/
+/-- **The gauging map** (arXiv:2209.07355, lines 850–852): `𝒢 ψ = 𝒫 (ψ ⊗ |v⟩^{⊗L})`. -/
 noncomputable def gaugingMap (fd : F.FusionData) (v : Fin (F.bondDim 1) → ℂ) (L : ℕ) [NeZero L] :
     Matrix (Fin L → α × EdgeIndex F) (Fin L → α) ℂ :=
   gaugeProj fd L * coupling L v
@@ -174,7 +174,7 @@ theorem sum_localTerm : ∑ c, localTerm fd c = ∑ g, localOp fd g := by
     simp [localTerm, this]
   · simp
 
-/-- **The projector expanded** (arXiv:2209.07355, lines 848–857): `𝒫` is `|G|^{-L}` times the sum
+/-- **The projector expanded** (arXiv:2209.07355, lines 845–847): `𝒫` is `|G|^{-L}` times the sum
 over the choices `(β_i, β'_i)` at every site of the Kronecker products of `𝕋_{β_i β'_i}` at the
 site `i` and `L_{β_{i+1}} R_{β'_i}` at the edge `i`. -/
 theorem gaugeProj_eq_sum (hL : 1 < L)
@@ -212,7 +212,7 @@ theorem gaugeProj_eq_sum (hL : 1 < L)
     · simp only [add_sub_cancel_right, ite_true, hk, ite_false]
       exact (rightEdge_mul_leftEdge hZ htriv _ _ _ _).symm
 
-/-- **The explicit form of the gauging map** (arXiv:2209.07355, `eq:gaugeop`, lines 859–881):
+/-- **The explicit form of the gauging map** (arXiv:2209.07355, `eq:gaugeop`, lines 857–881):
 `⟨σ, x| 𝒢 |τ⟩ = |G|^{-L} Σ_{β, β'} Π_i 𝕋^{σ_i τ_i}_{β_i β'_i} L_{β_{i+1}}(x_i, β'_i)`, where
 `𝕋 = ⊕_g T_g` forces the blocks of `β_i` and `β'_i` to agree. For `β_i = (g_i, b_i)`, the edge
 factor is the fusion tensor `W⁻¹_{x_i, g_{i+1}}(b'_i, (x_i, b_{i+1}))`, with `x_i` in the block
@@ -415,7 +415,7 @@ theorem gaugingMap_mul_mpo (hL : 1 < L) (hfus : IsExactFusion fd)
   simp only [Matrix.mul_assoc, fusionV_mul_edgeTensor_mul_fusionW htriv]
 
 /-- **The gauged states are invariant under the local operators** (arXiv:2209.07355, lines
-852–857): `û^{[i]}_g 𝒢 = 𝒢`, since `û^{[i]}_g 𝒫 = 𝒫`. -/
+850–852): `û^{[i]}_g 𝒢 = 𝒢`, since `û^{[i]}_g 𝒫 = 𝒫`. -/
 theorem placeOp_localOp_mul_gaugingMap (hL : 1 < L) (hfus : IsExactFusion fd)
     (htriv : IsTrivialAssociator fd) (hinj : ∀ g, Kraus.IsInjective (F.tensor g))
     {Z : ∀ g : G, Matrix (Fin (F.bondDim g⁻¹)) (Fin (F.bondDim g)) ℂ} (hZ : IsZMatrix fd Z)

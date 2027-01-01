@@ -22,7 +22,7 @@ absorbed into `t`, `t'`.
 The global fermions satisfy the canonical anticommutation relations on the whole lattice, and
 the Hamiltonian is gauge invariant.
 
-Sources: Zohar, Cirac and Reznik, arXiv:1503.02312v2, lines 450–530 and 1960–2010 (compact QED
+Sources: Zohar, Cirac and Reznik, arXiv:1503.02312v2, lines 450–530 and 769–801 (compact QED
 with fermionic matter in `d + 1` dimensions); Bañuls, Cichy, Cirac and Jansen, arXiv:1305.3765v2,
 `eq:Hferm`, lines 243–248 (its one-dimensional case).
 

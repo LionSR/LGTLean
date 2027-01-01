@@ -138,25 +138,25 @@ theorem endpointVertex_endpoint (p : Endpoint E) :
 for `S` the preimage of `S'`: the virtual labels of arXiv:2410.18947, `eq:27` (lines 795–805). -/
 def labelsEquiv (D' : E' → Type*) {S : Endpoint E → Prop} {S' : Endpoint E' → Prop}
     (h : ∀ p, S p ↔ S' (Φ.endpoint p)) :
-    ((p : {p // S p}) → D' (Φ.link p.1.1)) ≃ ((q : {q // S' q}) → D' q.1.1) :=
-  Equiv.piCongrLeft (fun q : {q // S' q} ↦ D' q.1.1) (Φ.endpoint.subtypeEquiv h)
+    ((p : {p // S p}) → D' (Φ.link p.val.1)) ≃ ((q : {q // S' q}) → D' q.val.1) :=
+  Equiv.piCongrLeft (fun q : {q // S' q} ↦ D' q.val.1) (Φ.endpoint.subtypeEquiv h)
 
 /-- The pulled-back labels at the image of an end are the labels at the end (arXiv:2410.18947,
 `eq:27`, lines 795–805). -/
 theorem labelsEquiv_apply (D' : E' → Type*) {S : Endpoint E → Prop} {S' : Endpoint E' → Prop}
-    (h : ∀ p, S p ↔ S' (Φ.endpoint p)) (c : (p : {p // S p}) → D' (Φ.link p.1.1))
+    (h : ∀ p, S p ↔ S' (Φ.endpoint p)) (c : (p : {p // S p}) → D' (Φ.link p.val.1))
     (p : Endpoint E) (hp : S' (Φ.endpoint p)) :
     Φ.labelsEquiv D' h c ⟨Φ.endpoint p, hp⟩ = c (⟨p, (h p).2 hp⟩ : {p // S p}) :=
-  Equiv.piCongrLeft_apply_apply (fun q : {q // S' q} ↦ D' q.1.1) (Φ.endpoint.subtypeEquiv h) c
+  Equiv.piCongrLeft_apply_apply (fun q : {q // S' q} ↦ D' q.val.1) (Φ.endpoint.subtypeEquiv h) c
     ⟨p, (h p).2 hp⟩
 
 /-- The pulled-back labels at the image of an end are the labels at the end (arXiv:2410.18947,
 `eq:27`, lines 795–805). -/
 theorem labelsEquiv_apply_subtypeEquiv (D' : E' → Type*) {S : Endpoint E → Prop}
     {S' : Endpoint E' → Prop} (h : ∀ p, S p ↔ S' (Φ.endpoint p))
-    (c : (p : {p // S p}) → D' (Φ.link p.1.1)) (p : {p // S p}) :
+    (c : (p : {p // S p}) → D' (Φ.link p.val.1)) (p : {p // S p}) :
     Φ.labelsEquiv D' h c (Φ.endpoint.subtypeEquiv h p) = c p :=
-  Equiv.piCongrLeft_apply_apply (fun q : {q // S' q} ↦ D' q.1.1) (Φ.endpoint.subtypeEquiv h) c p
+  Equiv.piCongrLeft_apply_apply (fun q : {q // S' q} ↦ D' q.val.1) (Φ.endpoint.subtypeEquiv h) c p
 
 /-- The end `p` lies at the vertex `v` exactly when its image lies at the image of `v`
 (arXiv:2410.18947, `eq:7`, lines 1164–1168). -/
@@ -300,21 +300,22 @@ end Links
 
 section State
 
-variable [Fintype V] [Fintype E] [Fintype V'] [Fintype E'] [DecidableEq E] [DecidableEq E']
-  [∀ e', Fintype (D' e')]
+variable [Fintype V] [Fintype E] [Fintype V'] [Fintype E']
 
 /-- **The state pulls back**: the coefficients of the pulled-back state are those of the state on
-`Λ'` at the transported configurations (arXiv:2410.18947, `eq:27`, lines 755–805). -/
+`Λ'` at the transported configurations, for physical and virtual index sets of any size
+(arXiv:2410.18947, `eq:27`, lines 755–805). -/
 theorem gpeps_pull (A' : (v' : V') → LocalConfig Λ'.src Λ'.dst D' v' → P' v' → ℂ)
     (B' : (e' : E') → K' e' → Matrix (D' e') (D' e') ℂ) (σ : (v : V) → P' (Φ.vertex v))
     (τ : (e : E) → K' (Φ.link e)) :
     gpeps Λ (fun e ↦ D' (Φ.link e)) (Φ.pullVertexTensor A') (Φ.pullLinkTensor B') σ τ =
       gpeps Λ' D' A' B' (Φ.vertexConfigEquiv P' σ) (Φ.linkConfigEquiv K' τ) := by
   classical
-  unfold gpeps network
-  refine Fintype.sum_equiv (Φ.endpointConfigEquiv D') _ _ fun β ↦ ?_
+  unfold gpeps contraction
+  rw [← finsum_comp_equiv (Φ.endpointConfigEquiv D')]
+  refine finsum_congr fun β ↦ ?_
   congr 1
-  · unfold bondWeight
+  · unfold bondProd
     refine Fintype.prod_equiv Φ.link _ _ fun e ↦ ?_
     dsimp only
     rw [linkConfigEquiv, Equiv.piCongrLeft_apply_apply, endpointConfigEquiv_apply,
@@ -329,7 +330,7 @@ theorem gpeps_pull (A' : (v' : V') → LocalConfig Λ'.src Λ'.dst D' v' → P' 
     funext q
     obtain ⟨p, rfl⟩ := (Φ.endpoint.subtypeEquiv (Φ.incident_iff v)).surjective q
     exact (Equiv.piCongrLeft_apply_apply _ _ _ p).trans
-      (Equiv.piCongrLeft_apply_apply (fun q : Endpoint E' ↦ D' q.1) Φ.endpoint β p.1).symm
+      (Equiv.piCongrLeft_apply_apply (fun q : Endpoint E' ↦ D' q.1) Φ.endpoint β p.val).symm
 
 /-- The pulled-back state vanishes exactly when the state vanishes (the nonzero state of
 arXiv:2410.18947, `thm:1`, lines 853–870). -/
@@ -345,8 +346,6 @@ theorem gpeps_pull_ne_zero_iff (A' : (v' : V') → LocalConfig Λ'.src Λ'.dst D
     rw [gpeps_pull, h]
     rfl
 
-variable [DecidableEq V] [DecidableEq V'] [∀ v', Fintype (P' v')] [∀ e', Fintype (K' e')]
-
 /-- Operators on the sites and links pulled back act on the pulled-back coefficients as the
 operators act on the coefficients (arXiv:2410.18947, the operators `Û_v` of lines 812–828). -/
 theorem applyProduct_pull (U' : (v' : V') → Matrix (P' v') (P' v') ℂ)
@@ -356,15 +355,18 @@ theorem applyProduct_pull (U' : (v' : V') → Matrix (P' v') (P' v') ℂ)
         (fun σ τ ↦ Ψ' (Φ.vertexConfigEquiv P' σ) (Φ.linkConfigEquiv K' τ)) σ τ =
       applyProduct U' W' Ψ' (Φ.vertexConfigEquiv P' σ) (Φ.linkConfigEquiv K' τ) := by
   unfold applyProduct
-  refine Fintype.sum_equiv (Φ.vertexConfigEquiv P') _ _ fun σ₁ ↦
-    Fintype.sum_equiv (Φ.linkConfigEquiv K') _ _ fun τ₁ ↦ ?_
+  rw [← finsum_comp_equiv (Φ.vertexConfigEquiv P')]
+  refine finsum_congr fun σ₁ ↦ ?_
+  rw [← finsum_comp_equiv (Φ.linkConfigEquiv K')]
+  refine finsum_congr fun τ₁ ↦ ?_
   congr 2
   · exact Fintype.prod_equiv Φ.vertex _ _ fun v ↦ by
       simp only [vertexConfigEquiv, Equiv.piCongrLeft_apply_apply]
   · exact Fintype.prod_equiv Φ.link _ _ fun e ↦ by
       simp only [linkConfigEquiv, Equiv.piCongrLeft_apply_apply]
 
-variable [∀ v', DecidableEq (P' v')] [∀ e', DecidableEq (K' e')]
+variable [∀ v', Fintype (P' v')] [∀ e', Fintype (K' e')] [∀ v', DecidableEq (P' v')]
+  [∀ e', DecidableEq (K' e')]
 
 /-- **Gauge invariance pulls back.** If the state on `Λ'` is invariant under the gauge
 transformation by `k'`, the pulled-back state is invariant under the pulled-back transformation by
@@ -392,8 +394,8 @@ theorem gaugeOp_pull {G : Type*} [Group G]
     · simp [pullSrcRep, pullDstRep, hr, Φ.src_link, Φ.dst_link]
     · simp only [pullSrcRep, pullDstRep, hr, Φ.src_link, Φ.dst_link, ↓reduceIte]
       exact (hcomm e hr _ _).eq.symm
+  rw [gaugeOp_eq_applyProduct] at hinv ⊢
   funext σ τ
-  unfold gaugeOp
   simp only [hW]
   rw [hΨ]
   refine (Φ.applyProduct_pull (fun v' ↦ Q' v' (k' v'))
@@ -478,7 +480,7 @@ def regionPhysEquiv (R' : Finset (V' ⊕ E')) :
     RegionPhys (fun v ↦ P' (Φ.vertex v)) (fun e ↦ K' (Φ.link e)) (Φ.pullRegion R') ≃
       RegionPhys P' K' R' :=
   Equiv.piCongr (Φ.siteEquiv.subtypeEquiv fun _ ↦ Φ.mem_pullRegion) fun x ↦
-    Φ.sitePhysEquiv P' K' x.1
+    Φ.sitePhysEquiv P' K' x.val
 
 /-- The transported physical configuration at the image of a site (arXiv:2410.18947,
 `lem:blocking`, lines 701–728). -/
@@ -486,7 +488,7 @@ theorem regionPhysEquiv_apply (R' : Finset (V' ⊕ E'))
     (φ : RegionPhys (fun v ↦ P' (Φ.vertex v)) (fun e ↦ K' (Φ.link e)) (Φ.pullRegion R'))
     (x : {x // x ∈ Φ.pullRegion R'}) :
     Φ.regionPhysEquiv P' K' R' φ (Φ.siteEquiv.subtypeEquiv (fun _ ↦ Φ.mem_pullRegion) x) =
-      Φ.sitePhysEquiv P' K' x.1 (φ x) :=
+      Φ.sitePhysEquiv P' K' x.val (φ x) :=
   Equiv.piCongr_apply_apply _ _ _ _
 
 section Blocked
@@ -506,11 +508,11 @@ theorem labelsEquiv_glue (R' : Finset (V' ⊕ E'))
   refine (Φ.labelsEquiv_apply_subtypeEquiv D' (Φ.touches_pull_iff R') _ ⟨p, hp⟩).trans ?_
   unfold glue
   by_cases h : IsInner Λ (Φ.pullRegion R') p
-  · have h' : IsInner Λ' R' ((Φ.endpoint.subtypeEquiv (Φ.touches_pull_iff R')) ⟨p, hp⟩).1 :=
+  · have h' : IsInner Λ' R' ((Φ.endpoint.subtypeEquiv (Φ.touches_pull_iff R')) ⟨p, hp⟩).val :=
       (Φ.isInner_pull_iff R' p).1 h
     rw [dite_eq_left_of_eq_true (eq_true h), dite_eq_left_of_eq_true (eq_true h')]
     exact (Φ.labelsEquiv_apply D' (Φ.isInner_pull_iff R') ι p _).symm
-  · have h' : ¬ IsInner Λ' R' ((Φ.endpoint.subtypeEquiv (Φ.touches_pull_iff R')) ⟨p, hp⟩).1 :=
+  · have h' : ¬ IsInner Λ' R' ((Φ.endpoint.subtypeEquiv (Φ.touches_pull_iff R')) ⟨p, hp⟩).val :=
       mt (Φ.isInner_pull_iff R' p).2 h
     rw [dite_eq_right_of_eq_false (eq_false h), dite_eq_right_of_eq_false (eq_false h')]
     exact (Φ.labelsEquiv_apply D' (Φ.isBoundary_pull_iff R') γ p _).symm
@@ -541,7 +543,7 @@ theorem blocked_pull (A' : (v' : V') → LocalConfig Λ'.src Λ'.dst D' v' → P
     funext q
     obtain ⟨p, rfl⟩ := (Φ.endpoint.subtypeEquiv (Φ.incident_iff v)).surjective q
     exact (Φ.labelsEquiv_apply_subtypeEquiv D' (Φ.incident_iff v) _ p).trans
-      (Φ.labelsEquiv_apply D' (Φ.touches_pull_iff R') c p.1 _).symm
+      (Φ.labelsEquiv_apply D' (Φ.touches_pull_iff R') c p.val _).symm
   · have ht : ∀ b, Touches Λ (Φ.pullRegion R') (e, b) := fun _ ↦ Or.inl hx
     have key : ∀ b (h : Touches Λ' R' (Φ.link e, b)),
         Φ.labelsEquiv D' (Φ.touches_pull_iff R') c ⟨(Φ.link e, b), h⟩ =

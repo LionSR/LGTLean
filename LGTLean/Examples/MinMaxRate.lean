@@ -22,9 +22,9 @@ such that the `k`-th min–max values of `T_n` and `T` differ by at most `A δ_n
 *Proof.* If `x` is a combination of eigenvectors of `T_n` on `S_n` with eigenvalues between `-C` and
 `e`, then `‖T_n x‖ ≤ max C |e| ‖x‖` and therefore `‖D x‖ ≤ (max C |e| + C) ‖x‖`. On the span of
 the lowest `k + 1` eigenvectors the forms of `T_n` and `T` thus differ by `O(δ_n)`, which gives the
-upper bound for `T`. For the converse, take the lowest eigenvectors of the compression of `T` to a finite
-set of basis states; the estimate of `‖D x‖` does not depend on this set. The part of `x` outside
-`S_n` has norm at most `δ_n ‖D x‖`.
+upper bound for `T`. For the converse, take the lowest eigenvectors of the compression of `T` to a
+finite set of basis states; the estimate of `‖D x‖` does not depend on this set. The part of `x`
+outside `S_n` has norm at most `δ_n ‖D x‖`.
 
 This file mentions no gauge theory and moves together with `LGTLean/Examples/MinMaxLimit.lean`.
 -/

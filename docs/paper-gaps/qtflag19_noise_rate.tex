@@ -1,0 +1,81 @@
+\documentclass{article}
+
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\input{command}
+
+\title{The Rate of the Decay Caused by White Noise}
+\author{}
+\date{2026-12-24}
+
+\begin{document}
+\maketitle
+\gapnote{local-correction}{resolved}
+
+\section{Source}
+
+The review of Ba\~nuls et al.~\cite{Banuls2019Simulating}, file \texttt{20191031review.tex},
+lines 991--1000, describes the protection of a gauge symmetry by classical noise: sources
+$\xi^\alpha_x(t)$ are coupled to the generators $G^\alpha_x$ by
+\begin{align}
+    H_{\mathrm{micro}}=H_0+H_1+\sqrt{2\kappa}\sum_{x,\alpha}\xi^\alpha_x(t)G^\alpha_x ,
+    \label{eq:qtflag_nr_micro}
+\end{align}
+and for independent white noises the effective Hamiltonian of the master equation is
+printed as
+\begin{align}
+    H_{\mathrm{eff}}=H_0+H_1-i\kappa^2\sum_{x,\alpha}(G^\alpha_x)^2 .
+    \label{eq:qtflag_nr_printed}
+\end{align}
+The normalization of the noise is not given.
+
+\section{Corrected statement}
+
+Let $\langle\xi_a(t)\xi_b(t')\rangle=v\,\delta_{ab}\,\delta(t-t')$ with a number $v$; the
+usual choice is $v=1$. The integrals $W_a$ of the noises over a time $t$ are independent
+Gaussian variables of mean zero and variance $vt$. For generators $G_a$ that commute and a
+Hamiltonian $H$ that commutes with them,
+\begin{align}
+    \Bigl\langle e^{-itH}\,e^{-i\sqrt{2\kappa}\sum_aW_aG_a}\Bigr\rangle
+    =\exp\Bigl(-it\bigl(H-i\kappa v\sum_aG_a^2\bigr)\Bigr)
+    \label{eq:qtflag_nr_average}
+\end{align}
+for every time $t$.\footnote{Formal declaration: \leanid{ManyBody.integral_noisyEvolution}
+in \path{LGTLean/Net/NoiseAverage.lean}, for finite matrices.} For generators that need not
+commute, as in the source, the average of the second-order term of the exponential of the
+noise alone has the same form, since
+\begin{align}
+    \Bigl\langle\Bigl(\sqrt{2\kappa}\sum_aW_aG_a\Bigr)^2\Bigr\rangle
+    =2\kappa vt\sum_aG_a^2 .
+    \label{eq:qtflag_nr_second}
+\end{align}
+\footnote{Formal declaration: \leanid{ManyBody.integral_noise_mul_noise} in the same file.}
+With $v=1$ the effective Hamiltonian is therefore
+$H_0+H_1-i\kappa\sum_{x,\alpha}(G^\alpha_x)^2$.
+
+\section{The printed rate}
+
+The decay is linear in $\kappa$. No normalization $v$ that does not depend on $\kappa$ gives
+the factor $\kappa^2$ for all $\kappa>0$, in any amplitude in which some generator does not
+vanish.\footnote{Formal declaration: \leanid{ManyBody.noise_rate_ne_sq} in the same file.}
+
+\section{What is not formalized}
+
+The master equation itself is not formalized, nor is the average for an $H_1$ that does not
+commute with the generators. The conclusion of the source, that large $\kappa$ confines the
+dynamics to the gauge-invariant states, does not depend on the power.
+
+\section{Verdict}
+
+In line 999 the factor $\kappa^2$ is to be replaced by $\kappa$.
+
+\begin{thebibliography}{1}
+\bibitem{Banuls2019Simulating}
+M. C. Ba\~nuls et al.,
+\emph{Simulating Lattice Gauge Theories within Quantum Technologies},
+arXiv:1911.00003.
+\end{thebibliography}
+
+\end{document}

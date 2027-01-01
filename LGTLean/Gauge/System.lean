@@ -225,6 +225,47 @@ theorem gaugeMatter_mul_matterEmb (g : V → G) (v : V) (a : AM v) :
 
 end MatterPart
 
+section Unit
+
+/-! ### Units acting on the links as a gauge transformation
+
+On a finite lattice these are the gauge transformations `LGT.GaugeSystem.gauge`. On an infinite
+lattice the product over all links does not exist in the algebra of observables, but there may be
+units that act on every link algebra as a gauge transformation does
+(`LGT.GaugeSystem.tensorGauge`). -/
+
+variable {w : 𝒜ˣ} {g : V → G}
+
+theorem mapMatrix_conj_linkEmb
+    (hw : ∀ e a, conjAlgEquiv 𝕜 w (S.linkEmb e a) =
+      S.linkEmb e (conjAlgEquiv 𝕜 (S.linkAct e g) a)) (e : E) (M : Matrix n n (AL e)) :
+    (conjAlgEquiv 𝕜 w).mapMatrix ((S.linkEmb e).mapMatrix M) =
+      (S.linkEmb e).mapMatrix ((conjAlgEquiv 𝕜 (S.linkAct e g)).mapMatrix M) := by
+  ext i j
+  exact hw e (M i j)
+
+/-- A unit acting on the links as the gauge transformation `g` sends `U` to
+`D(g(src))⁻¹ U D(g(dst))`. -/
+theorem conj_U
+    (hw : ∀ e a, conjAlgEquiv 𝕜 w (S.linkEmb e a) =
+      S.linkEmb e (conjAlgEquiv 𝕜 (S.linkAct e g) a)) (e : E) :
+    (conjAlgEquiv 𝕜 w).mapMatrix (S.U e) =
+      liftMatrix 𝒜 (D (g (Λ.src e))⁻¹) * S.U e * liftMatrix 𝒜 (D (g (Λ.dst e))) := by
+  rw [U, S.mapMatrix_conj_linkEmb hw, linkAct_apply, (S.link e).leftRight_U, map_mul, map_mul,
+    mapMatrix_liftMatrix, mapMatrix_liftMatrix]
+
+/-- A unit acting on the links as the gauge transformation `g` sends `U⁻¹` to
+`D(g(dst))⁻¹ U⁻¹ D(g(src))`. -/
+theorem conj_Urev
+    (hw : ∀ e a, conjAlgEquiv 𝕜 w (S.linkEmb e a) =
+      S.linkEmb e (conjAlgEquiv 𝕜 (S.linkAct e g) a)) (e : E) :
+    (conjAlgEquiv 𝕜 w).mapMatrix (S.Urev e) =
+      liftMatrix 𝒜 (D (g (Λ.dst e))⁻¹) * S.Urev e * liftMatrix 𝒜 (D (g (Λ.src e))) := by
+  rw [Urev, S.mapMatrix_conj_linkEmb hw, linkAct_apply, (S.link e).leftRight_Urev, map_mul,
+    map_mul, mapMatrix_liftMatrix, mapMatrix_liftMatrix]
+
+end Unit
+
 section Gauge
 
 variable [Fintype V] [Fintype E]
@@ -283,26 +324,18 @@ theorem conj_gauge_matterEmb_of_mem_invariants (g : V → G) (v : V) {a : AM v}
   rw [conj_gauge_matterEmb, matterAct_apply,
     conjAlgEquiv_apply_of_commute ((S.matter v).mem_invariants_iff.mp ha _)]
 
-theorem mapMatrix_conj_gauge_linkEmb (g : V → G) (e : E) (M : Matrix n n (AL e)) :
-    (conjAlgEquiv 𝕜 (S.gauge g)).mapMatrix ((S.linkEmb e).mapMatrix M) =
-      (S.linkEmb e).mapMatrix ((conjAlgEquiv 𝕜 (S.linkAct e g)).mapMatrix M) := by
-  ext i j
-  exact S.conj_gauge_linkEmb g e (M i j)
-
 /-- Under the gauge transformation `g`, `U ↦ D(g(src))⁻¹ U D(g(dst))`.
 Source: arXiv:1409.3085v2, line 362. -/
 theorem conj_gauge_U (g : V → G) (e : E) :
     (conjAlgEquiv 𝕜 (S.gauge g)).mapMatrix (S.U e) =
-      liftMatrix 𝒜 (D (g (Λ.src e))⁻¹) * S.U e * liftMatrix 𝒜 (D (g (Λ.dst e))) := by
-  rw [U, mapMatrix_conj_gauge_linkEmb, linkAct_apply, (S.link e).leftRight_U, map_mul, map_mul,
-    mapMatrix_liftMatrix, mapMatrix_liftMatrix]
+      liftMatrix 𝒜 (D (g (Λ.src e))⁻¹) * S.U e * liftMatrix 𝒜 (D (g (Λ.dst e))) :=
+  S.conj_U (S.conj_gauge_linkEmb g) e
 
 /-- Under the gauge transformation `g`, `U⁻¹ ↦ D(g(dst))⁻¹ U⁻¹ D(g(src))`. -/
 theorem conj_gauge_Urev (g : V → G) (e : E) :
     (conjAlgEquiv 𝕜 (S.gauge g)).mapMatrix (S.Urev e) =
-      liftMatrix 𝒜 (D (g (Λ.dst e))⁻¹) * S.Urev e * liftMatrix 𝒜 (D (g (Λ.src e))) := by
-  rw [Urev, mapMatrix_conj_gauge_linkEmb, linkAct_apply, (S.link e).leftRight_Urev, map_mul,
-    map_mul, mapMatrix_liftMatrix, mapMatrix_liftMatrix]
+      liftMatrix 𝒜 (D (g (Λ.dst e))⁻¹) * S.Urev e * liftMatrix 𝒜 (D (g (Λ.src e))) :=
+  S.conj_Urev (S.conj_gauge_linkEmb g) e
 
 end Gauge
 

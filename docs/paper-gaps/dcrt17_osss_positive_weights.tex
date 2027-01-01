@@ -1,0 +1,34 @@
+\documentclass{article}
+
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\input{command}
+
+\title{OSSS Inequality for Monotonic Measures: Positive Weights}
+\author{}
+\date{2026-12-26}
+
+\begin{document}
+\maketitle
+\gapnote{scope-restriction}{open}
+
+\section{Source}
+
+H.~Duminil-Copin, A.~Raoufi and V.~Tassion,
+\emph{Sharp phase transition for the random-cluster and Potts models via decision trees},
+arXiv:1705.03104v2, Theorem~\texttt{thm:OSSS} (lines 278--290) and proof (lines 434--590).
+
+\section{Deviation}
+
+The source states Theorem~\texttt{thm:OSSS} for every monotonic probability measure on
+$\{0,1\}^E$ (finite $E$), allowing configurations of weight zero. In
+\texttt{LGTLean/Net/DecisionTree.lean}, \texttt{LGT.DecisionTree.IsMonotoneWeight} requires
+every subset $O\subseteq E$ to carry a strictly positive weight $\mu(O) > 0$, so that every
+conditional probability given $O\cap S=\eta$ is well-defined without conditioning on null
+events. The applications to random-cluster weights with $0 < p_e < 1$ satisfy $\mu(O) > 0$
+for all $O\subseteq E$; extending \texttt{LGT.DecisionTree.variance\_le} to monotonic
+measures with zero-weight configurations is open.
+
+\end{document}

@@ -31,7 +31,7 @@ an amount that the other one determines.
   `k_x(l) = q_x(m)` the matter goes to a fixed configuration `|0⟩` (`Utrans`). Operators that
   are functions of the links are unchanged, and if `u(x)` lowers the charge by one (`udef`), the
   charge `Q(x)` goes to `Q(x) + k_x` (`Qtrans`).
-* **Removal of the gauge field** in one space dimension (arXiv:1905.00652v2, lines 185–190): with
+* **Removal of the gauge field** in one space dimension (arXiv:1905.00652v2, lines 184–190): with
   flux in an additive group `F`, every link flux `l_e` is shifted by an amount `q_e(m)` fixed by
   the matter. A configuration with `l = q(m)` goes to the configuration with zero flux, a function
   `f(l_e)` of the flux goes to `f(l_e + q_e(m))`, and functions of the matter are unchanged.
@@ -171,7 +171,7 @@ def tensorDiag (f : TensorConfig XM XL → 𝕜) : Module.End 𝕜 (TensorState 
 theorem tensorDiag_tensorBasis (f : TensorConfig XM XL → 𝕜) (m : ∀ v, XM v) (l : ∀ e, XL e) :
     tensorDiag 𝕜 f (tensorBasis 𝕜 m l) = f (m, l) • tensorBasis 𝕜 m l := by
   rw [← tensorBasisBasis_apply (m, l)]
-  simp only [tensorDiag, LinearEquiv.conj_apply, LinearMap.comp_apply, LinearEquiv.coe_coe,
+  simp only [tensorDiag, LinearEquiv.conj_apply, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
     LinearEquiv.symm_symm, Module.Basis.repr_self, diagEnd_single, mul_one,
     Module.Basis.repr_symm_single]
 
@@ -189,8 +189,9 @@ theorem conj_tensorPerm_tensorDiag (σ : Equiv.Perm (TensorConfig XM XL))
     (tensorPerm 𝕜 σ).conj (tensorDiag 𝕜 f) = tensorDiag 𝕜 (f ∘ σ.symm) :=
   eq_tensorDiag_of_tensorBasis _ _ fun m l ↦ by
     have h : σ (σ.symm (m, l)) = (m, l) := σ.apply_symm_apply _
-    rw [LinearEquiv.conj_apply, LinearMap.comp_apply, LinearMap.comp_apply, LinearEquiv.coe_coe,
-      tensorPerm_symm, LinearEquiv.coe_coe, tensorPerm_tensorBasis, Equiv.Perm.inv_def,
+    rw [LinearEquiv.conj_apply, LinearMap.comp_apply, LinearMap.comp_apply,
+      LinearEquiv.coe_toLinearMap,
+      tensorPerm_symm, LinearEquiv.coe_toLinearMap, tensorPerm_tensorBasis, Equiv.Perm.inv_def,
       tensorDiag_tensorBasis, map_smul, tensorPerm_tensorBasis, Prod.mk.eta, h,
       Function.comp_apply]
 
@@ -201,7 +202,7 @@ variable (XL) in
 the matter configuration is moved by the `k_x(l)`-th power of the permutation `τ_x`, with `k_x`
 a function of the links. On the product basis this is `𝒰 = Π_x u(x)^{k_x}`, with `u(x)` the
 operator moving the basis of the matter at `x` along `τ_x`. Source: arXiv:1905.00652v2, `Uxdef`
-and `Udef`, lines 236–247. -/
+and `Udef`, lines 235–243. -/
 def controlledMatterPerm (τ : ∀ v, Equiv.Perm (XM v)) (k : V → (∀ e, XL e) → ℤ) :
     Equiv.Perm (TensorConfig XM XL) where
   toFun p := (fun v ↦ (τ v ^ k v p.2) (p.1 v), p.2)
@@ -252,7 +253,7 @@ omit [Finite V] [Finite E] in
 `u(x)^{q} |q⟩ = |0⟩` for every matter state of the vertex `x` with charge `q = n_x`
 (`udef0`), a configuration satisfying the Gauss law `k_x(l) = n_x(m_x)` at every vertex goes to
 the configuration with the matter in the state `0` and the same links.
-Source: arXiv:1905.00652v2, `udef0`, `Utrans`, lines 202–247. -/
+Source: arXiv:1905.00652v2, `udef0`, `Utrans`, lines 200–244. -/
 theorem controlledMatterPerm_apply_of_gaussLaw (τ : ∀ v, Equiv.Perm (XM v))
     (k : V → (∀ e, XL e) → ℤ) (n : ∀ v, XM v → ℤ) (m₀ : ∀ v, XM v)
     (hu : ∀ v x, (τ v ^ n v x) x = m₀ v) (m : ∀ v, XM v) (l : ∀ e, XL e)
@@ -288,7 +289,7 @@ theorem charge_zpow_apply {X : Type*} (τ : Equiv.Perm X) (Q : X → ℤ)
 /-- **The transformation of the charge** (`Qtrans`): if `u(x)` lowers the charge `Q(x)` by one
 (`udef`), the removal of the matter sends `Q(x)` to `Q(x) + k_x`. With `k_x = D(x)` the Gauss
 law `D(x) - Q(x)` goes to `-Q(x)`, so that the transformed states have no charge.
-Source: arXiv:1905.00652v2, `udef`, `Qtrans`, lines 249–257. -/
+Source: arXiv:1905.00652v2, `udef`, `Qtrans`, lines 247–257. -/
 theorem conj_controlledMatter_charge (τ : ∀ v, Equiv.Perm (XM v)) (k : V → (∀ e, XL e) → ℤ)
     (Q : ∀ v, XM v → ℤ) (hQ : ∀ v x, Q v (τ v x) = Q v x - 1) (x : V) :
     (tensorPerm 𝕜 (controlledMatterPerm XL τ k)).conj
@@ -319,7 +320,7 @@ variable {F : Type*} [AddCommGroup F]
 variable (XM) in
 /-- **The removal of the gauge field** as a permutation of the configurations: the flux of
 every link `e`, in an additive group `F`, is lowered by an amount `q_e(m)` fixed by the matter.
-Source: arXiv:1905.00652v2, lines 185–190, with the sign of the exponent such that the Gauss-law
+Source: arXiv:1905.00652v2, lines 184–190, with the sign of the exponent such that the Gauss-law
 configurations go to zero flux (`Wtrans`). -/
 def controlledLinkPerm (q : E → (∀ v, XM v) → F) :
     Equiv.Perm (TensorConfig XM fun _ : E ↦ F) where

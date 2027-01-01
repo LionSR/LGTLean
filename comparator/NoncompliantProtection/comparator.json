@@ -1,0 +1,14 @@
+{
+  "challenge_module": "NoncompliantProtection.Challenge",
+  "solution_module": "NoncompliantProtection.Solution",
+  "theorem_names": [
+    "LGTComparator.NoncompliantProtection.protection_up_to_order_V",
+    "LGTComparator.NoncompliantProtection.no_protection_beyond_order_V"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

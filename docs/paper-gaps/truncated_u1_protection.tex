@@ -1,0 +1,120 @@
+\documentclass{article}
+
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\input{command}
+
+\title{Protection of the Gauss Law of $U(1)$ with a Cutoff of the Flux}
+\author{}
+\date{2026-12-24}
+
+\begin{document}
+\maketitle
+\gapnote{scope-restriction}{resolved}
+
+\section{Source}
+
+Halimeh, Lang, Mildenberger, Jiang and Hauke, arXiv:2007.00668, file
+\texttt{main.tex}, lines 148--280, protect the Gauss laws $G_j$ of a lattice
+gauge theory by $V\sum_jG_j^2$ and by $V\sum_jc_jG_j$. The example is a
+$U(1)$ quantum link model in one dimension, whose links have two states; the
+argument is said to hold for arbitrary generators that commute with each other
+and with the ideal Hamiltonian (line 165).
+
+\section{Restriction}
+
+The first Lean statements for $U(1)$ (\texttt{Models/TruncatedU1}) require a link space with finitely many basis
+states and a link variable of norm at most one. This covers links with two
+states, as in the example of the source (related to the model here by a particle--hole
+transformation of every second site, which the source does not mention), and the Kogut--Susskind Hamiltonian truncated to the
+fluxes $-f,\dots,f$ (Zohar and Burrello, arXiv:1409.3085v2, lines 569--573),
+on any finite lattice in any dimension. On the untruncated link the electric
+term $\tfrac{e^2}{2}E^2$ and the generators
+$Q_v=n_v-s_v-\operatorname{div}_vE$ are unbounded, so that the strength
+$J(\kappa_0)$ of the Hamiltonian at a vertex and the norm $\|Q_v\|$ in
+\begin{equation}
+  \|\tau_t(Q_v)-Q_v\|\le2\|Q_v\|
+  \Bigl(\frac{\lambda_1}{\lambda}e^{\kappa_0-\kappa'}
+  +10|t|J(\kappa_0)e^{-\kappa'(R+1)}\Bigr)
+\end{equation}
+are infinite. With the cutoff, $J(\kappa_0)$ grows like $f^2$, and the
+coefficients satisfy $1\le c_v\le(2gf+2)^{N-1}$ for a lattice of degree $g$.
+
+\section{Unbounded flux}
+
+The restriction is removed for states of bounded flux
+(\texttt{Models/FluxMatter/GaussProtection.lean}). Let the state $x$ have
+fluxes $|E_e-\ell_e|\le rk$ for a background flux $\ell$, and let every term
+change the flux of a link by at most $r$. The theory restricted to the window
+$|E_e-\ell_e|\le w=r(k+m)$ is protected as above, and the evolution leaves the
+window with an amplitude
+\begin{equation}
+  \varepsilon_m(t)\le\sqrt{|E|}\,\frac{(\chi|t|)^{m+1}}{(m+1)!}
+  +|E|\,\frac{(\chi|t|)^{m+2}}{(m+2)!},
+\end{equation}
+where $\chi$ is the strength of the terms that change the flux of one link.
+It suffices that $m+1\ge e^2\chi|t|$ and $m+1\ge\ln(2|E|/\varepsilon)$. The
+number of links enters only through the logarithm. The electric energy enters
+through its variation on the window,
+\begin{equation}
+  \tfrac{g^2}{2}\bigl|l^2-\ell^2\bigr|\le\tfrac{g^2}{2}(2|\ell|w+w^2),
+  \qquad |l-\ell|\le w .
+\end{equation}
+Hence the threshold of $\lambda$ grows linearly in the background flux. Since
+$w$ grows like $\chi|t|$, the condition on $\lambda$ also limits the time to
+$|t|\lesssim\chi^{-1}\sqrt{\lambda}/g$.
+
+\section{The growth with the flux is necessary}
+
+Let the link $e$ point from $x$ to $y$, and let the perturbation be
+$\delta(|l\rangle\langle l+1|+|l+1\rangle\langle l|)$ on $e$. Its transition
+changes the energy $\lambda\sum_vc_vQ_v+\frac{g^2}{2}\sum_eE_e^2$ by
+$\lambda(c_x-c_y)+g^2(l+\frac12)$. For $c_x\ne c_y$ this vanishes for
+arbitrarily large $\lambda$ with $|l|$ of order $\lambda/g^2$. Then a state of
+flux $l$ is mapped after the time $\pi/(2\delta)$ to a state in which $Q_x$
+has increased by one, however small $\delta$ is
+(\texttt{Models/FluxMatter/GaussProtectionResonance.lean}). No threshold for
+$\lambda$ that is uniform in the flux exists for coefficients that distinguish
+the ends of a link.
+
+\section{A bound for all times}
+
+For the quadratic penalty $\lambda\sum_v(Q_v-n_v)^2$ the conservation of energy
+gives, for states with $Q_v=n_v$ and electric and mass energy at most $e_0$,
+\begin{equation}
+  \lambda\sum_v\|(1-P_v)e^{-itH}x\|^2\le
+  \Bigl(e_0+e_1+2\sum_a\|T_a\|\Bigr)\|x\|^2
+\end{equation}
+at all times, where $-e_1$ is a lower bound of the electric and mass energy and
+the $T_a$ are the other terms
+(\texttt{Models/FluxMatter/GaussProtectionEnergy.lean}). The mean violation for
+each vertex is of order $1/\lambda$, uniformly in the volume, the time and the
+flux.
+
+\section{Nonabelian compact groups}
+
+The source treats generators that commute with each other. For a compact group,
+abelian or not, the penalty and the linear protection hold with the commuting
+projections $1-P_v$, $P_v=\int\Theta_{g\text{ at }v}\,dg$, in place of the
+generators, for links with finitely many representations
+(\texttt{Reduction/CompactGroupProtection.lean}), in particular for $SU(2)$ with
+fermions and the spins $j\le N/2$
+(\texttt{Models/SU2Lattice/TruncatedFermions.lean}). The cutoff enters the
+strength only through the electric energy of a link, $g^2N(N+2)/8$ for $SU(2)$,
+which grows without bound with $N$. The protection of $SU(2)$ without a cutoff,
+for states of bounded spin, is not formalized.
+
+\section{What a further iteration could improve}
+
+The electric energy commutes with every $Q_v$. If the iteration treats it as a
+derivation and not as a part of the perturbation, only its commutators
+with the terms that change the flux enter; these are linear in the flux, of
+order $g^2(|\ell|+w)$, and the factor $w$ in $w^2$ is saved. The commutators of
+later steps involve the products of several terms, which change the flux by a
+larger amount, so that the local norms must also be graded by the change of the
+flux. This is not done; the resonance above shows that a linear
+growth remains in any case.
+
+\end{document}

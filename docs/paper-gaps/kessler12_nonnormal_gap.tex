@@ -1,0 +1,78 @@
+\documentclass{article}
+
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\input{command}
+
+\title{The Perturbative Limit of a Generator That Is Not Normal}
+\author{}
+\date{2026-12-24}
+
+\begin{document}
+\maketitle
+\gapnote{false-source}{resolved}
+
+\section{Source}
+
+Kessler, \emph{Generalized Schrieffer--Wolff formalism for dissipative
+systems}, Phys. Rev. A 86 (2012) 012126, arXiv:1205.5440, source file
+\texttt{Lindblad\_SW.tex}. Line 168 states that for
+$\Delta>2\epsilon\|\mathcal V\|$, with $\Delta=\min_{\lambda_i\neq0}|\lambda_i|$
+the smallest nonzero modulus of an eigenvalue of $\mathcal L_0$ (line 124), the
+eigenvalues of the effective operator $L_{\mathrm{eff}}=PLP$ reproduce the low
+excitation spectrum of $\mathcal L_0+\epsilon\mathcal V$. The condition is
+quoted from Bravyi, DiVincenzo and Loss, arXiv:1105.0675, who prove it for
+self-adjoint operators.
+
+\section{Counterexample}
+
+Let the Hilbert space have the basis $|0\rangle,\dots,|n\rangle$,
+$|b_1\rangle,|b_2\rangle$ with $n=20$. Let $\mathcal L_0$ have the jump operators
+$|i-1\rangle\langle i|$, $1\le i\le n$, and $\mathcal V$ the jump operators
+$|n\rangle\langle 1|$, $|b_1\rangle\langle b_2|$, $|b_2\rangle\langle b_1|$, both
+without a Hamiltonian. Then $\mathcal L_0$ and $\mathcal V$ generate
+trace-preserving completely positive evolutions. The nonzero eigenvalues of
+$\mathcal L_0$ are $-1$ and $-1/2$, the second one for the coherences of
+$|0\rangle,|b_1\rangle,|b_2\rangle$ with the other states, so that
+$\Delta=1/2$. In the trace norm and in the Hilbert--Schmidt norm
+$\|\mathcal V\|\le2$, and $\epsilon=1/10$ satisfies
+$2\epsilon\|\mathcal V\|\le2/5<\Delta$.
+
+The effective operator acts on the kernel of $\mathcal L_0$, spanned by
+$|0\rangle\langle0|$ and the operators $|x\rangle\langle y|$ with
+$x,y\in\{b_1,b_2\}$, $|0\rangle\langle b_j|$, $|b_j\rangle\langle0|$, of
+dimension $9$. The diagonal operators on $b_1$, $b_2$ are invariant under both
+generators, and contribute the eigenvalue $-2\epsilon=-1/5$. The diagonal
+operators on $|1\rangle,\dots,|n\rangle$, modulo $|0\rangle\langle0|$, are
+invariant as well, and $\lambda=\mu-1$ is an eigenvalue of
+$\mathcal L_0+\epsilon\mathcal V$ on them exactly if
+\begin{equation}
+  \mu^{n-1}(\mu+\epsilon)=\epsilon .
+\end{equation}
+The left side is less than $0.014$ at $\mu=0.8$ and larger than $0.13$ at
+$\mu=0.9$, so there is a solution between them, with $-1/5<\lambda<-1/10$. This
+eigenvalue belongs to the fast space, and its modulus is smaller than that of
+the eigenvalue $-1/5$ of $L_{\mathrm{eff}}$: the nine eigenvalues of
+$L_{\mathrm{eff}}$ are not the nine lowest ones of
+$\mathcal L_0+\epsilon\mathcal V$. The generator $\mathcal L_0$ has Jordan
+blocks. A small change of the rates makes the eigenvalues of the chain
+different from each other, as line 120 of the source requires, and the
+inequalities persist.
+
+\section{Correction}
+
+For an operator that is not normal the norm of the resolvent is not bounded by
+the inverse distance to the spectrum. The formal statement,
+\texttt{ManyBody.IsReducedResolvent.exists\_effectiveGenerator}, has the reduced
+resolvent $R$ in place of $1/\Delta$: the transformation exists if
+\begin{equation}
+  10\,(1+q)\,\|R\|\,\|P\|\,\|\epsilon\mathcal V\|\le1,\qquad
+  q=\max(1,2\|P\|\|1-P\|),
+\end{equation}
+in any Banach algebra, with the bound of the error of the third order. The
+formulas of the source for the first three orders, lines 275--281, are correct
+and are proved without its assumption of a complete set of eigenvectors.
+
+\end{document}

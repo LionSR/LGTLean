@@ -1,0 +1,14 @@
+{
+  "challenge_module": "OrbifoldLimit.Challenge",
+  "solution_module": "OrbifoldLimit.Solution",
+  "theorem_names": [
+    "LGTComparator.OrbifoldLimit.orbifoldMean_sub_wilsonMean_le",
+    "LGTComparator.OrbifoldLimit.orbifoldMean_det_tendsto_zero"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

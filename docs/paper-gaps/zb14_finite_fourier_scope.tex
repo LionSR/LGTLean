@@ -6,13 +6,13 @@
 
 \input{command}
 
-\title{The Non-Abelian Fourier Transform of a Finite Group: Scope}
+\title{The Non-Abelian Fourier Transform of a Finite or Compact Group: Scope}
 \author{}
-\date{2026-12-15}
+\date{2026-12-23}
 
 \begin{document}
 \maketitle
-\gapnote{scope-restriction}{open}
+\gapnote{scope-restriction}{resolved}
 
 \section{Source}
 
@@ -26,26 +26,45 @@ related by
 \]
 with $j$ running over the irreducible representations, the $D^j$ unitary. The
 normalization ``follows from the great orthogonality theorem'', and for a
-finite group $\sum_j(\dim j)^2=|G|$ (lines 97--101, citing Serre).
-Proposition~3 (lines 460--483) computes the link variable
+finite group $\sum_j(\dim j)^2=|G|$ (lines 98--101, citing Serre).
+Proposition~3 (lines 458--483) computes the link variable
 $\langle g|U^j_{mm'}|h\rangle=D^j_{mm'}(g)\delta_{gh}$ (\texttt{gUh}) in the
 representation basis. Its proof (lines 469--483) inserts \texttt{gUh} and
 \texttt{Fourier}, which gives, without being displayed,
 $\langle KNN'|U^j_{mm'}|JMM'\rangle=\frac{\sqrt{\dim J\dim K}}{|G|}
 \sum_g D^{K*}_{NN'}(g)D^j_{mm'}(g)D^J_{MM'}(g)$; the first display
-(lines 469--474) replaces $D^jD^J$ by the Clebsch--Gordan series, and
+(lines 470--478) replaces $D^jD^J$ by the Clebsch--Gordan series, and
 \texttt{Uj} (lines 480--482) evaluates the sum by orthogonality.
 
 \section{Deviation}
 
 \begin{enumerate}
-\item \emph{Finite groups.} The transform is formalized for a finite group,
-  where $|G|$ and $\sum_g$ have their literal meaning. For a compact Lie group
-  the source's $|G|$ and $\sum_g$ stand for the Haar measure; this case is
-  formalized only for $\mathrm{SU}(2)$, on finitely supported wave functions
-  and with the Haar measure of mass one (the note on
-  \texttt{LGTLean/Realization/SU2PeterWeyl.lean}). The general compact group is
-  not formalized.
+\item \emph{Compact groups} (resolved for one link). For a finite group $|G|$
+  and $\sum_g$ have their literal meaning, and the transform is formalized in
+  \texttt{LGTLean/Realization/FiniteFourier.lean}. For a compact Lie group the
+  source's $|G|$ and $\sum_g$ stand for the Haar measure, and the states
+  $|g\rangle$ for the space $L^2(G)$. With the Haar measure $\mu$ of mass one the
+  normalization is $\sqrt{\dim j}$. This case is formalized for every compact
+  topological group: if $D^j$ runs over continuous unitary irreducible matrix
+  representations, pairwise inequivalent, one equivalent to each such
+  representation, then the functions $\sqrt{\dim j}\,D^j_{mn}$ form a Hilbert
+  basis of $L^2(G,\mu)$, and
+  $\Psi\mapsto\sum_{jmn}\Psi^j_{mn}\sqrt{\dim j}\,D^j_{mn}$ is a unitary map of
+  the Hilbert sum $\bigoplus_j\mathbb C^{\dim j\times\dim j}$ onto $L^2(G,\mu)$
+  which intertwines the actions of the group on the blocks with the left and
+  right translations of functions
+  (\texttt{LGTLean/Realization/CompactFourier.lean}). Orthonormality is the great
+  orthogonality theorem, from averages over $\mu$. Completeness is the
+  Peter--Weyl theorem, proved without a faithful representation of $G$: for
+  continuous $\psi$ with $\psi(g^{-1})=\overline{\psi(g)}$ the convolution
+  $f\mapsto\int\psi(y^{-1}x)f(y)\,d\mu(y)$ is compact and self-adjoint and
+  commutes with the translations; its eigenspaces of nonzero eigenvalue are
+  invariant of finite dimension and so spanned by matrix coefficients, whence a
+  function orthogonal to all matrix coefficients is annihilated by every such
+  convolution and vanishes. A family $(D^j)$ with the stated properties exists
+  for every compact group. For $\mathrm{SU}(2)$ it is the family of Wigner
+  matrices of all spins
+  (\texttt{LGTLean/Realization/SU2RegularRep.lean}).
 \item \emph{The family of irreducible representations} (resolved). The sum
   over ``the irreducible representations $j$'' is formalized by a finite family
   of unitary matrix representations $D_J$ such that the map
@@ -94,24 +113,37 @@ $\langle KNN'|U^j_{mm'}|JMM'\rangle=\frac{\sqrt{\dim J\dim K}}{|G|}
   The proof is the source's: the twirl
   $X\mapsto\sum_gD^K(g)X(D^J\otimes D^j)(g^{-1})$ of a matrix unit is $|G|$
   times the orthogonal projection onto the intertwiners, expanded in the basis
-  $C_\alpha$. With a single $\alpha$ this is \texttt{Uj} as printed.
+  $C_\alpha$. With a single $\alpha$ this is \texttt{Uj} as printed. For a compact
+  group $U^j_{mm'}$ is the multiplication by $D^j_{mm'}$ on $L^2(G,\mu)$, a bounded
+  operator, and the same three statements hold with $\frac1{|G|}\sum_g$ replaced
+  by $\int d\mu(g)$ (\texttt{LGTLean/Realization/CompactLinkVariable.lean}).
+\item \emph{All links in the group-element basis} (resolved).
+  The extension of \texttt{Fourier} to all links, the gauge action in the
+  representation basis, and the spin-network basis of the gauge-invariant
+  subspace (not displayed in the source; Baez, gr-qc/9411007, Lemma
+  \texttt{lem2.5}, lines 305--320; cf.\ arXiv:1407.1025 line 171) are formalized for finite groups in the group-element basis
+  (\texttt{GroupElementLinkFourier.lean}, \texttt{GroupElementSpinNetwork.lean}).
+  For every compact group they are formalized on $L^2(G^{L})$, $L$ the set of
+  links, with the product of the Haar measures: the functions
+  $U\mapsto\prod_\ell\sqrt{\dim j_\ell}\,D^{j_\ell}_{m_\ell n_\ell}(U_\ell)$ form
+  a Hilbert basis, the finitely supported wave functions of the representation
+  basis are a dense subspace on which the gauge transformations agree, the
+  gauge-invariant functions are the closure of the gauge-invariant wave
+  functions (\texttt{CompactLatticeL2.lean}), and the spin networks of
+  orthonormal intertwiners form a Hilbert basis of the gauge-invariant functions
+  (\texttt{CompactSpinNetwork.lean}; for $SU(2)$ with all spins
+  \texttt{Models/SU2Lattice/SpinNetworkL2.lean}). On finitely supported wave
+  functions the statements hold for any group
+  (\texttt{RepresentationBasisSpinNetwork.lean}).
 \end{enumerate}
-
-The extension of \texttt{Fourier} to all links, the gauge action in the
-representation basis, and the spin-network basis of the gauge-invariant subspace
-(not displayed in the source; cf.\ arXiv:1407.1025 line 171 and Baez,
-gr-qc/9411007) are formalized for finite groups in the group-element basis
-(\texttt{GroupElementLinkFourier.lean}, \texttt{GroupElementSpinNetwork.lean}). In
-the representation basis, where states are finitely supported in the labelling,
-the gauge action by vertex representations and the spanning of the
-gauge-invariant subspace by spin networks hold for any group, in particular for
-$SU(2)$ with all spins (\texttt{RepresentationBasisSpinNetwork.lean},
-\texttt{Models/SU2Lattice/SpinNetwork.lean}); there the restriction does not
-apply.
 
 \section{Elimination}
 
-Items~2 and~3 are resolved. Item~1 remains: the general compact group, with
-$|G|$ and $\sum_g$ read as the Haar measure.
+All four items are resolved: \texttt{Fourier} (lines 93--101), on one link and
+on all links of a finite lattice, and Proposition~3 (lines 460--483) hold for
+every finite and every compact group. In item~4 the product basis is obtained
+from the Peter--Weyl bases of the links: products of complete families in the
+spaces $L^2(G)$ are complete in $L^2(G^{L})$
+(\texttt{LGTLean/Realization/ProductL2.lean}).
 
 \end{document}

@@ -55,7 +55,7 @@ finite-dimensional. Recorded in `docs/paper-gaps/zcr16_gauge_invariant_operators
 
 The gauge transformations in the group-element basis are those of Zohar and Burrello,
 arXiv:1409.3085v2, line 362 and lines 367–370 (`LGT.GroupElement.gauge_tensorBasis`), and on the
-matter those of lines 148–153; the twirl is that of arXiv:1407.1025v2, lines 119–123.
+matter those of lines 148–153; the twirl is that of arXiv:1407.1025v2, lines 119–124.
 
 ## Main definitions
 
@@ -125,11 +125,12 @@ theorem matrixSystem_gauge_apply (k : V → G) (q q' : (E → G) × (∀ v, XM v
         ∏ v, ((matter v).charge (k v) : Module.End 𝕜 (XM v →₀ 𝕜))
           (Finsupp.single (q'.2 v) 1) (q.2 v)
       else 0 := by
-  unfold matrixSystem
+  unfold matrixSystem configurationSystem
   rw [GaugeSystem.coe_map_gauge]
   change LinearMap.toMatrixAlgEquiv (configBasis 𝕜 G E XM)
     ((system Λ matter).gauge k : Module.End 𝕜 _) q q' = _
   rw [LinearMap.toMatrixAlgEquiv_apply, system_gauge_configBasis, configBasis,
+    configurationBasis,
     Module.Basis.repr_reindex_apply, tensorBasisBasis, ← basisVecBasis_apply,
     show (Equiv.prodComm _ _).symm q = (q.2, q.1) from rfl,
     Module.Basis.tensorProduct_repr_tmul_apply, Module.Basis.repr_self, basisVecBasis,
@@ -170,7 +171,7 @@ operators**: an operator commutes with every gauge transformation exactly when i
 combination of the twirls `𝒫[|q⟩⟨q'|]` over all the vertices, with
 `|q⟩⟨q'| = ⊗_e |g_e⟩⟨g'_e| ⊗ ⊗_v |m_v⟩⟨m'_v|` the product of link and matter operators of two
 configurations `q = (g, m)`, `q' = (g', m')`. The twirl is that of arXiv:1407.1025v2,
-lines 119–123. -/
+lines 119–124. -/
 theorem commute_gauge_iff_mem_span [Invertible (Fintype.card G : 𝕜)]
     (O : Matrix ((E → G) × (∀ v, XM v)) ((E → G) × (∀ v, XM v)) 𝕜) :
     (∀ k : V → G, Commute ((matrixSystem Λ matter).gauge k : Matrix _ _ 𝕜) O) ↔
@@ -266,15 +267,6 @@ variable (G Λ XM) in
 to the second: the orbits of the gauge group on pairs of configurations. -/
 abbrev configPairSetoid : Setoid (((E → G) × ∀ v, XM v) × ((E → G) × ∀ v, XM v)) :=
   @MulAction.orbitRel _ _ _ (@Prod.mulAction _ _ _ _ (configAction G Λ XM) (configAction G Λ XM))
-
-omit [Fintype G] [DecidableEq G] [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E]
-  [∀ v, Fintype (XM v)] [∀ v, DecidableEq (XM v)] in
-/-- Two pairs of configurations are in the same orbit when one gauge transformation maps the
-second to the first. -/
-theorem configPairSetoid_iff (x y : ((E → G) × ∀ v, XM v) × ((E → G) × ∀ v, XM v)) :
-    configPairSetoid G Λ XM x y ↔
-      ∃ k : V → G, (gaugeConfig (Λ := Λ) k y.1, gaugeConfig (Λ := Λ) k y.2) = x :=
-  Iff.rfl
 
 variable (hm : ∀ v (g : G) (x : XM v),
   ((matter v).charge g : Module.End 𝕜 (XM v →₀ 𝕜)) (Finsupp.single x 1) = Finsupp.single (g • x) 1)
@@ -376,8 +368,10 @@ together with a fixed matter state at every vertex. -/
 def fixedConfigEquiv (k : V → G) :
     {q : (E → G) × ∀ v, XM v // gaugeConfig (Λ := Λ) k q = q} ≃
       {g : E → G // gaugeAct (Λ := Λ) k g = g} × ∀ v, MulAction.fixedBy (XM v) (k v) where
-  toFun q := (⟨q.1.1, congrArg Prod.fst q.2⟩, fun v ↦ ⟨q.1.2 v, congrFun (congrArg Prod.snd q.2) v⟩)
-  invFun p := ⟨(p.1.1, fun v ↦ (p.2 v).1), Prod.ext p.1.2 (funext fun v ↦ (p.2 v).2)⟩
+  toFun q := (⟨q.val.1, congrArg Prod.fst q.property⟩, fun v ↦ ⟨q.val.2 v,
+    congrFun (congrArg Prod.snd q.property) v⟩)
+  invFun p := ⟨(p.1.val, fun v ↦ (p.2 v).val),
+    Prod.ext p.1.property (funext fun v ↦ (p.2 v).property)⟩
   left_inv _ := rfl
   right_inv _ := rfl
 

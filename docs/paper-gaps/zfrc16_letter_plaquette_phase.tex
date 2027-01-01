@@ -1,0 +1,83 @@
+\documentclass{article}
+
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\input{command}
+
+\title{The Rotation of the Control in the Sequence for a Plaquette}
+\author{}
+\date{2026-12-24}
+
+\begin{document}
+\maketitle
+\gapnote{local-correction}{resolved}
+
+\section{Source}
+
+Zohar, Farace, Reznik and Cirac~\cite{Zohar2016DigitalZ2}, file \texttt{Z2Sim.tex}, realize
+the interaction $\mathcal U_j=|\tilde0\rangle\langle\tilde0|+\sigma^x_j\,|\tilde1\rangle
+\langle\tilde1|$ of a link with the control, for the gauge group $\mathbb{Z}_2$, by the
+rotations $V_{\mathbf n}(\phi)=e^{-i\phi\sum\mathbf n\cdot\sigma}$ of all links,
+$\tilde V_{\mathbf n}(\phi)$ of the control, and the collision
+$\mathcal U_{ab}(\phi)=e^{-i\phi\sigma_z\tilde\sigma_z}$. For one link the sequence is, up to a
+global phase (lines 271--275),
+\begin{align}
+    \mathcal U=V_y^\dagger(\tfrac\pi4)\,\mathcal U_{a_jb}(\tfrac\pi4)\,V_y(\tfrac\pi4)\,
+    V_x(\tfrac\pi4)\,\tilde V_z(\tfrac\pi4).
+    \label{eq:zfrc16l_phase_one}
+\end{align}
+For a plaquette ``some of the steps may be shared by all the links'', and the printed sequence is
+(lines 277--280)
+\begin{align}
+    \mathcal U_\square=V_y^\dagger(\tfrac\pi4)\prod_{j=1}^4\mathcal U_{a_jb}(\tfrac\pi4)\,
+    V_y(\tfrac\pi4)\,V_x(\tfrac\pi4)\,\tilde V_z(\tfrac\pi4).
+    \label{eq:zfrc16l_phase_printed}
+\end{align}
+
+\section{Corrected statement}
+
+For $r$ links let
+$\mathcal U^{(r)}=|\tilde0\rangle\langle\tilde0|+\prod_j\sigma^x_j\,|\tilde1\rangle
+\langle\tilde1|$, the product of the $\mathcal U_j$.\footnote{Formal declaration:
+\leanid{LGT.PulseSequence.prod_controlled_eq_target} in
+\path{LGTLean/Examples/StatorPulseSequence.lean}.} Then
+\begin{align}
+    V_y^\dagger(\tfrac\pi4)\prod_{j=1}^r\mathcal U_{a_jb}(\tfrac\pi4)\,
+    V_y(\tfrac\pi4)\,V_x(\tfrac\pi4)
+    =|\tilde0\rangle\langle\tilde0|+(-i)^r\prod_j\sigma^x_j\,|\tilde1\rangle\langle\tilde1| .
+    \label{eq:zfrc16l_phase_links}
+\end{align}
+\footnote{Formal declaration: \leanid{LGT.PulseSequence.linkSequence_eq} in the same file.} A
+rotation $\tilde V_z(\pi/4)$ of the control multiplies the second term by $i$ relative to the
+first.\footnote{Formal declaration: \leanid{LGT.PulseSequence.fullSequence_eq} in the same file.}
+For $r=1$ this makes (\ref{eq:zfrc16l_phase_one}) correct up to a global
+phase.\footnote{Formal declaration: \leanid{LGT.PulseSequence.fullSequence_one} in the same
+file.} For $r=4$ the left-hand side of (\ref{eq:zfrc16l_phase_links}) is already
+$\mathcal U_\square$, without any phase.\footnote{Formal declaration:
+\leanid{LGT.PulseSequence.linkSequence_four} in the same file.}
+
+\section{The printed sequence}
+
+The right-hand side of (\ref{eq:zfrc16l_phase_printed}) is not a multiple of
+$\mathcal U_\square$.\footnote{Formal declaration:
+\leanid{LGT.PulseSequence.fullSequence_four_ne} in the same file.} The words ``up to a global
+phase'' of line 271 therefore do not cover it: the error is a relative phase $i$ of the two states
+of the control. The rotation of the control is not a step that the links share. Four links need it
+four times, and its fourth power is $-1$, a global phase.
+
+\section{Verdict}
+
+In the sequence of lines 277--280 the factor $\tilde V_z(\pi/4)$ is to be deleted, or replaced by
+its fourth power. The sequence for one link is correct.
+
+\begin{thebibliography}{1}
+\bibitem{Zohar2016DigitalZ2}
+E. Zohar, A. Farace, B. Reznik, and J. I. Cirac,
+\emph{Digital quantum simulation of $\mathbb{Z}_2$ lattice gauge theories with dynamical
+fermionic matter},
+arXiv:1607.03656.
+\end{thebibliography}
+
+\end{document}

@@ -86,7 +86,7 @@ theorem pureMatrixSystem_wilsonLoop {x : V} (p : Λ.Path x x) :
   have hmap : (pureMatrixSystem (𝕜 := 𝕜) D Λ).wilsonLoop p =
       LinearMap.toMatrixAlgEquiv (configBasis 𝕜 G E (fun _ : V ↦ Unit))
         ((pureSystem (𝕜 := 𝕜) D Λ).wilsonLoop p) := by
-    unfold pureMatrixSystem matrixSystem
+    unfold pureMatrixSystem matrixSystem configurationSystem
     rw [GaugeSystem.wilsonLoop, GaugeSystem.wilsonLoop, GaugeSystem.map_wilsonLine, Matrix.trace,
       Matrix.trace, map_sum]
     rfl

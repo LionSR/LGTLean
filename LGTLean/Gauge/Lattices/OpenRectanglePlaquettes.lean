@@ -11,7 +11,7 @@ import Mathlib.Tactic.Group
 /-!
 # The plaquettes of the open rectangle
 
-The open rectangle of arXiv:1805.05347, Fig. 3a (lines 372–375 and 399–405), has three kinds of
+The open rectangle of arXiv:1805.05347, Fig. 3a (lines 373–378 and 399–405), has three kinds of
 plaquettes: the `m × n` unit squares of the bulk, with four links; the plaquettes at the
 boundary, between two neighbouring dangling links and the link of the rectangle joining their
 ends, with three links; and the plaquettes at the four corners, between the two dangling links of
@@ -57,6 +57,8 @@ QICLean or Mathlib once the interface of lattices with plaquettes is settled the
 * `LGT.openRectanglePotential_mul` — a flat configuration is the coboundary of the potential.
 * `LGT.holonomy_eq_one_of_openRectanglePlaquette` — a configuration flat at the plaquettes has
   trivial holonomy around every closed path.
+* `LGT.Lattice.Path.exists_potential_iff_forall_holonomy_eq_one` — on every lattice the
+  coboundaries are the configurations with trivial holonomy around every closed path.
 * `LGT.holonomy_eq_of_openRectanglePlaquette` — in an abelian group, the holonomies around the
   plaquettes determine those around every closed path.
 -/
@@ -90,6 +92,27 @@ theorem holonomy_mul_eq_of_forall_holonomy_eq_one {o : V} (π : ∀ v, Λ.Path o
   have h := hg ((π (Λ.src e)).append (.forward e (π (Λ.dst e)).reverse))
   rwa [holonomy_append, holonomy_forward, holonomy_reverse, ← mul_assoc, mul_inv_eq_one] at h
 
+/-- **A configuration is a coboundary exactly when its holonomy around every closed path is
+trivial**, on every lattice, connected or not: `K(v)` is the holonomy along a path to `v` from a
+chosen vertex of its connected component. -/
+theorem exists_potential_iff_forall_holonomy_eq_one (g : E → G) :
+    (∃ K : V → G, ∀ e, K (Λ.src e) * g e = K (Λ.dst e)) ↔
+      ∀ (x : V) (p : Λ.Path x x), p.holonomy g = 1 := by
+  refine ⟨fun ⟨K, hK⟩ x p ↦ by simp [holonomy_eq_inv_mul_of_potential g K hK p], fun h ↦ ?_⟩
+  let r : Setoid V := ⟨fun x y ↦ Nonempty (Λ.Path x y),
+    ⟨fun x ↦ ⟨.nil x⟩, fun ⟨p⟩ ↦ ⟨p.reverse⟩, fun ⟨p⟩ ⟨q⟩ ↦ ⟨p.append q⟩⟩⟩
+  let o : V → V := fun v ↦ (Quotient.mk r v).out
+  have π : ∀ v, Λ.Path (o v) v := fun v ↦ (Quotient.exact (Quotient.out_eq (Quotient.mk r v))).some
+  refine ⟨fun v ↦ (π v).holonomy g, fun e ↦ ?_⟩
+  have ho : o (Λ.src e) = o (Λ.dst e) :=
+    congrArg Quotient.out (Quotient.sound (s := r) ⟨.forward e (.nil _)⟩)
+  have key : ∀ {a b : V} (_ : a = b) (p : Λ.Path a (Λ.src e)) (q : Λ.Path b (Λ.dst e)),
+      p.holonomy g * g e = q.holonomy g := by
+    rintro a _ rfl p q
+    have h := h a (p.append (.forward e q.reverse))
+    rwa [holonomy_append, holonomy_forward, holonomy_reverse, ← mul_assoc, mul_inv_eq_one] at h
+  exact key ho _ _
+
 end Lattice.Path
 
 variable {m n : ℕ}
@@ -97,12 +120,12 @@ variable {m n : ℕ}
 variable (m n) in
 /-- The links of the open rectangle `LGT.openRectangle m n`: the horizontal and vertical links
 of the rectangle, the dangling links leaving the right column and the top row, and those entering
-the left column and the bottom row (arXiv:1805.05347, Fig. 3a, lines 372–375). -/
+the left column and the bottom row (arXiv:1805.05347, Fig. 3a, lines 373–378). -/
 abbrev OpenRectangleLink : Type :=
   ((Fin m × Fin (n + 1)) ⊕ (Fin (m + 1) × Fin n)) ⊕
     (Fin (n + 1) ⊕ Fin (m + 1)) ⊕ (Fin (n + 1) ⊕ Fin (m + 1))
 
-/-- **The plaquettes of the open rectangle**, arXiv:1805.05347, Fig. 3a (lines 372–375 and
+/-- **The plaquettes of the open rectangle**, arXiv:1805.05347, Fig. 3a (lines 373–378 and
 399–405): the bulk plaquettes, the boundary plaquettes of the bottom and top rows and of the left
 and right columns, and the four corner plaquettes. -/
 inductive OpenRectanglePlaquette (m n : ℕ) : Type
@@ -128,7 +151,7 @@ inductive OpenRectanglePlaquette (m n : ℕ) : Type
   | topRight
 
 /-- **The plaquettes of the open rectangle as closed paths**, arXiv:1805.05347, Fig. 3a (lines
-372–375 and 399–405). A bulk plaquette is the unit square `LGT.rectanglePlaquette`; a boundary
+373–378 and 399–405). A bulk plaquette is the unit square `LGT.rectanglePlaquette`; a boundary
 plaquette follows the link of the rectangle and closes through the outside vertex along the two
 dangling links at its ends; a corner plaquette goes out along one dangling link of the corner
 vertex and back along the other. The dangling links are `inr (inl (inl y))` leaving `(m, y)`,

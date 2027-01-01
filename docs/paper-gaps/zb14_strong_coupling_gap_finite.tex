@@ -1,0 +1,55 @@
+\documentclass{article}
+
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\input{command}
+
+\title{The Gap at Strong Coupling for a Finite Gauge Group: Scope}
+\author{}
+\date{2026-12-23}
+
+\begin{document}
+\maketitle
+\gapnote{scope-restriction}{open}
+
+\section{Source}
+
+Zohar and Burrello, arXiv:1409.3085v2, file \texttt{LGT.tex}: the magnetic term
+is the sum over the plaquettes of
+$\operatorname{Tr}(U_1U_2U_3^\dagger U_4^\dagger)+\mathrm{h.c.}$ (\texttt{mag},
+lines 387--390), and the electric term is the sum over the links of
+$\sum_j\mathcal E(j)\Pi_j$ with $\Pi_j$ the projection onto the representation $j$
+(\texttt{electricp}, lines 403--407), for a finite or compact group. The source
+gives the Hamiltonian and does not state a gap at finite coupling.
+
+The argument is that of W.~Kirkwood and L.~Thomas, Comm.~Math.~Phys.~88 (1983)
+569. A general theorem on relatively bounded perturbations of gapped classical
+systems is D.~A.~Yarotsky, arXiv:math-ph/0412040.
+
+\section{Deviation}
+
+\begin{enumerate}
+\item \emph{Finite groups.} The unique gauge-invariant ground state and the gap,
+  uniform in the size of the lattice, are proved for a finite group $G$. The
+  electric operator of a link is $\sum_hc(h)\Theta_h$ with a class function $c$,
+  zero on the constants and at least $\gamma>0$ on the functions of mean zero.
+  These are all the operators $\sum_j\mathcal E(j)\Pi_j$ with real $\mathcal E(j)$, zero on the
+  trivial representation and at least $\gamma$ on the others. The constants involve
+  $C=\sum_{h\ne1}|c(h)|$. For a compact Lie group the electric operator is
+  unbounded and $C$ has no finite analogue, so the result does not follow by
+  approximation with finite subgroups.
+\item \emph{The range of the coupling.} For plaquettes with four links and a
+  unitary representation of dimension $d$, on the square lattice, the condition
+  is $2(\gamma+8C)|\beta|d^3\le\gamma^2$. It is sufficient and not sharp.
+\item \emph{Finite lattices.} The statements concern finite lattices with
+  constants independent of the size, not the infinite lattice.
+\end{enumerate}
+
+\section{Elimination}
+
+For a compact Lie group the bound on the one-link operator has to be replaced by
+one relative to the electric energy, as in the theorem of Yarotsky.
+
+\end{document}

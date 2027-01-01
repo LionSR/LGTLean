@@ -207,9 +207,9 @@ theorem massOp_smul (m : ℂ) (B : Matrix (Fin 2) (Fin 2) ℂ) : massOp χ (m �
   simp only [mul_assoc]
 
 /-- The Pauli matrices are Hermitian. -/
-theorem pauli_conjTranspose (k : Fin 3) : (SpinSite.pauli k)ᴴ = SpinSite.pauli k := by
+theorem pauli_conjTranspose (k : Fin 3) : (SpinCover.pauli k)ᴴ = SpinCover.pauli k := by
   ext i j
-  fin_cases k <;> fin_cases i <;> fin_cases j <;> simp [SpinSite.pauli]
+  fin_cases k <;> fin_cases i <;> fin_cases j <;> simp [SpinCover.pauli]
 
 /-- **The naive Hamiltonian of the source**, with spin-gauge links of spin `ℓ`, the Dirac
 matrices `α_k = σ_k` on the links of direction `k ∈ {x, y}` (`dir e = 0` for `x`, `1` for `y`),
@@ -218,7 +218,7 @@ line 1962. -/
 def sourceHamiltonian (ℓ : ℕ) (dir : E → Fin 2) (ε M : ℝ) :
     Module.End ℂ (StateSpace (V := V) (ML := fun _ : E ↦ ℤ →₀ ℂ)) :=
   hamiltonian χ Λ (fun _ ↦ SpinGauge.link χ ℓ) (fun _ ↦ Complex.I * ε)
-    (fun e ↦ SpinSite.pauli (dir e).castSucc) (fun _ ↦ (M : ℂ) • SpinSite.pauli 2)
+    (fun e ↦ SpinCover.pauli (dir e).castSucc) (fun _ ↦ (M : ℂ) • SpinCover.pauli 2)
 
 /-- **The Hamiltonian of the source**:
 `H_naive = iε Σ_e (ψ†_{src e} σ_k U_e ψ_{dst e} - ψ†_{dst e} σ_k U_e† ψ_{src e}) +
@@ -226,13 +226,13 @@ M Σ_v ψ†_v σ_z ψ_v`, the hopping minus its adjoint. Source: arXiv:1503.023
 theorem sourceHamiltonian_eq (ℓ : ℕ) (dir : E → Fin 2) (ε M : ℝ) :
     sourceHamiltonian χ Λ ℓ dir ε M =
       (Complex.I * ε) • ∑ e,
-          ((system χ Λ fun _ ↦ SpinGauge.link χ ℓ).diracHopping τ (SpinSite.pauli (dir e).castSucc)
+          ((system χ Λ fun _ ↦ SpinGauge.link χ ℓ).diracHopping τ (SpinCover.pauli (dir e).castSucc)
               (.forward e (.nil (Λ.dst e)) : Λ.Path (Λ.src e) (Λ.dst e)) -
             (system χ Λ fun _ ↦ SpinGauge.link χ ℓ).diracHopping τ
-              (SpinSite.pauli (dir e).castSucc)
+              (SpinCover.pauli (dir e).castSucc)
               (.backward e (.nil (Λ.src e)) : Λ.Path (Λ.dst e) (Λ.src e))) +
         (M : ℂ) • ∑ v, (system χ Λ fun _ ↦ SpinGauge.link χ ℓ).matterEmb v
-          (massOp χ (SpinSite.pauli 2)) := by
+          (massOp χ (SpinCover.pauli 2)) := by
   have hs : star (Complex.I * (ε : ℂ)) = -(Complex.I * ε) := by simp
   simp only [sourceHamiltonian, hamiltonian, pauli_conjTranspose, hs, massOp_smul, map_smul,
     Finset.smul_sum]

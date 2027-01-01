@@ -75,7 +75,7 @@ So the integrand of the `t`-integral is positive.
 
 ## Declarations
 
-All in `LGTLean/Torelon/`, namespace `LGT.Torelon`.
+All in `LGTLean/Models/Torelon/`, namespace `LGT.Torelon`.
 
 | File | Content |
 |------|---------|

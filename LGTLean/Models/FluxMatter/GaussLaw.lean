@@ -71,7 +71,7 @@ theorem gaussOp_tensorBasis (v : V) (occ : V → Bool) (l : E → ℤ) :
     · exact fluxOperator_tensorBasis _ _ _ Λ s e _ occ l
     · simp
   simp only [gaussOp, LinearMap.sub_apply, LinearMap.add_apply, hite, LinearMap.smul_apply,
-    Module.End.one_apply, number_tensorBasis, gaussCharge, Lattice.divergence]
+    one_apply_eq_self, number_tensorBasis, gaussCharge, Lattice.divergence]
   push_cast
   split_ifs <;> module
 
@@ -79,15 +79,15 @@ theorem gaussOp_tensorBasis (v : V) (occ : V → Bool) (l : E → ℤ) :
 theorem gaussOp_comp_embedFlux (v : V) : gaussOp c Λ s v ∘ₗ embedFlux 𝕜 Λ s = 0 := by
   refine Finsupp.lhom_ext fun l a ↦ ?_
   rw [LinearMap.comp_apply, embedFlux_single, map_smul, gaussOp_tensorBasis, LinearMap.zero_apply]
-  have h : gaussCharge Λ s l.1 v - (if occOf Λ s l.1 v then 1 else 0) = 0 := by
-    rcases l.2 v with h | h <;> simp [occOf, h]
+  have h : gaussCharge Λ s l.val v - (if occOf Λ s l.val v then 1 else 0) = 0 := by
+    rcases l.property v with h | h <;> simp [occOf, h]
   rw [h, Int.cast_zero, zero_smul, smul_zero]
 
 /-- **The states on which the Gauss law holds are the range of `W'`.** Over a field of
 characteristic zero, a state of the `U(1)` theory with hard-core matter that satisfies the Gauss
 law at every vertex is the image under `W'` of a state of the gauge field alone. With
 `LGT.FluxMatter.gaussOp_comp_embedFlux`, the range of `W'` is exactly the physical subspace.
-Source: arXiv:1905.00652v2, `GaussG` and lines 328–336. -/
+Source: arXiv:1905.00652v2, `GaussG` and lines 328–338. -/
 theorem mem_range_embedFlux_of_gaussLaw [Finite V] [IsDomain 𝕜] [CharZero 𝕜]
     (ψ : StateSpace 𝕜 ℤ V E)
     (hψ : ∀ v, gaussOp c Λ s v ψ = 0) : ψ ∈ LinearMap.range (embedFlux 𝕜 Λ s) := by

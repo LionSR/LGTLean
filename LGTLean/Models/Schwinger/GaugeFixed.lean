@@ -84,7 +84,7 @@ theorem gauge_tensorBasis (k : Fin (L + 1) → G) (occ : Fin (L + 1) → Bool) (
       ((c (k (Fin.castSucc e)) ^ (-l e) * c (k (Fin.succ e)) ^ l e : 𝕜ˣ) : 𝕜) •
         Finsupp.single (l e) 1 := by
     intro e
-    rw [GaugeLink.leftRight_apply, Units.val_mul, Module.End.mul_apply]
+    rw [GaugeLink.leftRight_apply, Units.val_mul, mul_apply_eq_comp]
     change diagEnd (fluxChar (integerPairing c) (k (Fin.castSucc e))⁻¹)
       (diagEnd (fluxChar (integerPairing c) (k (Fin.succ e))) (Finsupp.single (l e) 1)) = _
     simp [diagEnd_single, fluxChar, integerPairing, Finsupp.smul_single, mul_comm]
@@ -94,8 +94,8 @@ theorem gauge_tensorBasis (k : Fin (L + 1) → G) (occ : Fin (L + 1) → Bool) (
         (Finsupp.single (l e) 1) =
       ((c (k (Fin.castSucc e)) ^ (-l e) * c (k (Fin.succ e)) ^ l e : 𝕜ˣ) : 𝕜) •
         Finsupp.single (l e) 1 := hl
-  simp only [hm, hl', MultilinearMap.map_smul_univ, TensorProduct.smul_tmul',
-    TensorProduct.tmul_smul, smul_smul]
+  simp only [hm, hl', MultilinearMap.map_smul_univ, RingHom.id_apply,
+    TensorProduct.smul_tmul', TensorProduct.tmul_smul, smul_smul]
   congr 1
   rw [← Units.coe_prod, ← Units.coe_prod, ← Units.val_mul]
   congr 1

@@ -78,7 +78,8 @@ theorem flux_bccjBackground (ℓ : ℤ) (occ : Fin (L + 1) → Bool) (e : Fin L)
     intro k
     simp only [charge, chargeOf, bccjBackground]
     ring
-  rw [flux, Finset.sum_congr rfl fun k _ ↦ h k, Finset.sum_add_distrib, Finset.sum_ite_eq']
+  rw [flux, gaussFlux, Finset.sum_congr rfl fun k _ ↦ h k, Finset.sum_add_distrib,
+    Finset.sum_ite_eq']
   simp only [h0, ↓reduceIte]
   rw [add_comm]
 

@@ -115,4 +115,54 @@ theorem openRectangle_src_ne_dst (ℓ : OpenRectangleLink m n) :
     openDown (x, (0 : Fin (n + 1))) = .inr (.inr (.inr x)) := by
   simp [openDown, rectangleDown]
 
+/-- The link up is none of the horizontal links, of the links leaving to the right and of the
+links entering the rectangle. -/
+@[simp] theorem openUp_ne (x : Fin (m + 1) × Fin (n + 1)) :
+    (∀ e, openUp x ≠ .inl (.inl e)) ∧ (∀ y, openUp x ≠ .inr (.inl (.inl y))) ∧
+      ∀ z, openUp x ≠ .inr (.inr z) := by
+  simp only [openUp, rectangleUp]
+  split_ifs <;> simp
+
+/-- The link to the left is none of the vertical links, of the links leaving the rectangle and of
+the links entering it from below. -/
+@[simp] theorem openLeft_ne (x : Fin (m + 1) × Fin (n + 1)) :
+    (∀ e, openLeft x ≠ .inl (.inr e)) ∧ (∀ z, openLeft x ≠ .inr (.inl z)) ∧
+      ∀ a, openLeft x ≠ .inr (.inr (.inr a)) := by
+  simp only [openLeft, rectangleLeft]
+  split_ifs <;> simp
+
+/-- The link down is none of the horizontal links, of the links leaving the rectangle and of the
+links entering it from the left. -/
+@[simp] theorem openDown_ne (x : Fin (m + 1) × Fin (n + 1)) :
+    (∀ e, openDown x ≠ .inl (.inl e)) ∧ (∀ z, openDown x ≠ .inr (.inl z)) ∧
+      ∀ y, openDown x ≠ .inr (.inr (.inl y)) := by
+  simp only [openDown, rectangleDown]
+  split_ifs <;> simp
+
+/-- The link to the left of `(i, b)` is not the link from `(i, b')` to `(i + 1, b')`. -/
+@[simp] theorem openLeft_castSucc_ne (i : Fin m) (b b' : Fin (n + 1)) :
+    openLeft (i.castSucc, b) ≠ .inl (.inl (i, b')) := by
+  simp only [openLeft, rectangleLeft]
+  split_ifs with h
+  · simp only [Fin.val_castSucc] at h
+    simp [Fin.ext_iff]
+    omega
+  · simp
+
+/-- The link up from `(a, j + 1)` is not the link from `(a', j)` to `(a', j + 1)`. -/
+@[simp] theorem openUp_succ_ne (a a' : Fin (m + 1)) (j : Fin n) :
+    openUp (a, j.succ) ≠ .inl (.inr (a', j)) := by
+  simp only [openUp, rectangleUp]
+  split_ifs <;> simp [Fin.ext_iff]
+
+/-- The link down from `(a, j)` is not the link from `(a', j)` to `(a', j + 1)`. -/
+@[simp] theorem openDown_castSucc_ne (a a' : Fin (m + 1)) (j : Fin n) :
+    openDown (a, j.castSucc) ≠ .inl (.inr (a', j)) := by
+  simp only [openDown, rectangleDown]
+  split_ifs with h
+  · simp only [Fin.val_castSucc] at h
+    simp [Fin.ext_iff]
+    omega
+  · simp
+
 end LGT

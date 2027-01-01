@@ -1,0 +1,10 @@
+{
+  "challenge_module": "PhysicalDimension.Challenge",
+  "solution_module": "PhysicalDimension.Solution",
+  "theorem_names": [
+    "LGTComparator.PhysicalDimension.finrank_physicalSpace_ne_two_pow",
+    "LGTComparator.PhysicalDimension.physicalSpaceQubits_ne_clifford_fixed"
+  ],
+  "definition_names": [],
+  "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"]
+}

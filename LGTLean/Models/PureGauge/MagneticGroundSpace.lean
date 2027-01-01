@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Models.PureGauge.QuantumDouble
+import LGTLean.Rep.MatrixRepresentation
 import Mathlib.LinearAlgebra.Matrix.PosDef
 import QICLean.Algebra.Unitary.MatrixUnitaryBetween
 
@@ -28,11 +29,11 @@ recovers the toric code (`LGTLean/Examples/Z2Square/QuantumDouble.lean`).
 The Hermitian conjugate `W_p†` is taken with respect to the group-element basis, which is
 orthonormal in the source: it is the diagonal operator with the complex conjugate eigenvalues
 (`LGT.GroupElement.toMatrix_holonomyOp_star`), the operator of `h ↦ χ_D(h⁻¹)` for a unitary
-representation (`LGT.GroupElement.star_trace_eq_trace_inv`), which is the Wilson loop of the
+representation (`Matrix.trace_map_inv`), which is the Wilson loop of the
 reversed plaquette (`LGT.GroupElement.wilsonLoop_reverse`).
 
 Sources: Zohar and Burrello, arXiv:1409.3085v2, `mag` (lines 387–390), `HB` and `discmag`
-(lines 585–599), lines 600–601 (the identity is the only group element at which the character
+(lines 586–599), line 601 (the identity is the only group element at which the character
 attains `dim(j)`, so the ground state has every plaquette at the identity) and lines 603–605
 (in the gauge-invariant sector without matter this is the ground state of the quantum double).
 
@@ -135,7 +136,7 @@ theorem re_trace_le_card (hD : ∀ g, D g ∈ Matrix.unitaryGroup n ℂ) (h : G)
   Matrix.re_trace_le_card_of_mem_unitaryGroup (hD h)
 
 /-- For a unitary representation whose character attains the dimension only at the identity, as
-in arXiv:1409.3085v2, lines 600–601, also the real part of the character attains the dimension
+in arXiv:1409.3085v2, line 601, also the real part of the character attains the dimension
 only at the identity. -/
 theorem eq_one_of_re_trace_eq_card (hD : ∀ g, D g ∈ Matrix.unitaryGroup n ℂ)
     (hχ : ∀ h, (D h).trace = Fintype.card n → h = 1) {h : G}
@@ -144,22 +145,13 @@ theorem eq_one_of_re_trace_eq_card (hD : ∀ g, D g ∈ Matrix.unitaryGroup n �
     ((Matrix.re_trace_eq_card_iff_of_mem_unitaryGroup (hD h)).1 hh))
 
 /-- **A unitary representation is faithful exactly when its character attains the dimension only
-at the identity**, the condition of arXiv:1409.3085v2, lines 600–601. -/
+at the identity**, the condition of arXiv:1409.3085v2, line 601. -/
 theorem injective_iff_trace_eq_card (hD : ∀ g, D g ∈ Matrix.unitaryGroup n ℂ) :
     Function.Injective D ↔ ∀ h, (D h).trace = Fintype.card n → h = 1 := by
   refine ⟨fun hinj h hh ↦ hinj ?_, fun hχ ↦ (injective_iff_map_eq_one D).2 fun h hh ↦ hχ h ?_⟩
   · rw [map_one]
     exact (Matrix.trace_eq_card_iff_of_mem_unitaryGroup (hD h)).1 hh
   · rw [hh, Matrix.trace_one]
-
-/-- For a unitary representation, `χ_D(h)* = χ_D(h⁻¹)`. -/
-theorem star_trace_eq_trace_inv (hD : ∀ g, D g ∈ Matrix.unitaryGroup n ℂ) (h : G) :
-    star (D h).trace = (D h⁻¹).trace := by
-  have h1 : D h * D h⁻¹ = 1 := by rw [← map_mul, mul_inv_cancel, map_one]
-  have h2 : star (D h) = D h⁻¹ :=
-    calc star (D h) = star (D h) * (D h * D h⁻¹) := by rw [h1, mul_one]
-      _ = D h⁻¹ := by rw [← mul_assoc, (Matrix.mem_unitaryGroup_iff').1 (hD h), one_mul]
-  rw [← h2, Matrix.star_eq_conjTranspose, Matrix.trace_conjTranspose]
 
 end Character
 
@@ -179,8 +171,8 @@ def magneticEnergy (g : E → G) : ℝ :=
 variable {D}
 
 /-- **The energy of a configuration is at least `-2βn|P|`**, for `β ≥ 0` and a representation
-whose character has real part at most its dimension `n`. Source: arXiv:1409.3085v2, lines
-600–601. -/
+whose character has real part at most its dimension `n`. Source: arXiv:1409.3085v2, line
+601. -/
 theorem le_magneticEnergy (hβ : 0 ≤ β) (hle : ∀ h, (D h).trace.re ≤ Fintype.card n)
     (g : E → G) :
     -(2 * β * Fintype.card n * Fintype.card P) ≤ magneticEnergy plaq D β g := by
@@ -193,7 +185,7 @@ theorem le_magneticEnergy (hβ : 0 ≤ β) (hle : ∀ h, (D h).trace.re ≤ Fint
 
 /-- **The flat configurations are exactly those of least energy `-2βn|P|`**, for `β > 0` and a
 representation whose character has real part at most its dimension `n`, with equality only at
-the identity. Source: arXiv:1409.3085v2, lines 600–601. -/
+the identity. Source: arXiv:1409.3085v2, line 601. -/
 theorem magneticEnergy_eq_iff_isFlat (hβ : 0 < β) (hle : ∀ h, (D h).trace.re ≤ Fintype.card n)
     (hone : ∀ h, (D h).trace.re = Fintype.card n → h = 1) (g : E → G) :
     magneticEnergy plaq D β g = -(2 * β * Fintype.card n * Fintype.card P) ↔ IsFlat plaq g := by
@@ -234,7 +226,7 @@ theorem toMatrix_holonomyOp {x : V} (ℓ : Λ.Path x x) (f : G → ℂ) :
 
 variable [Fintype G] [DecidableEq G] [Fintype V] [Fintype E] in
 /-- **The Hermitian conjugate of the operator of a function of the holonomy** with respect to the
-group-element basis, orthonormal in arXiv:1409.3085v2 (lines 585–599), is the operator of its
+group-element basis, orthonormal in arXiv:1409.3085v2 (lines 586–599), is the operator of its
 complex conjugate. -/
 theorem toMatrix_holonomyOp_star {x : V} (ℓ : Λ.Path x x) (f : G → ℂ) :
     LinearMap.toMatrix (pureBasis ℂ G V E) (pureBasis ℂ G V E) (holonomyOp ℓ (star f)) =
@@ -252,21 +244,21 @@ plaquette term `Tr(U₁ U₂ U₃† U₄†)` of `mag` (arXiv:1409.3085v2, line
 theorem wilsonLoop_reverse (hD : ∀ g, D g ∈ Matrix.unitaryGroup n ℂ) {x : V} (ℓ : Λ.Path x x) :
     (pureSystem (𝕜 := ℂ) D Λ).wilsonLoop ℓ.reverse = holonomyOp ℓ fun h ↦ star (D h).trace := by
   rw [wilsonLoop_eq_holonomyOp, holonomyOp_reverse]
-  simp only [star_trace_eq_trace_inv hD]
+  simp only [Matrix.trace_map_inv D (hD _)]
 
 /-- **The magnetic Kogut–Susskind Hamiltonian** `H_B = -β Σ_p (W_p + W_p†)` of the pure gauge
 theory with links in the group-element basis: `W_p` is the Wilson loop of `D` around the
 plaquette `p`, and its Hermitian conjugate `W_p†` in the group-element basis is the operator of
 the complex conjugate character (`LGT.GroupElement.toMatrix_holonomyOp_star`). The coupling `β`
 is `1/(2g²)` of the source. Source: arXiv:1409.3085v2, `mag` (lines 387–390) and `HB`
-(lines 585–590). -/
+(lines 586–592). -/
 def magneticHamiltonian : Module.End ℂ (PureState ℂ G V E) :=
   -(β : ℂ) • ∑ i, ((pureSystem (𝕜 := ℂ) D Λ).wilsonLoop (plaq i).2 +
     holonomyOp (plaq i).2 fun h ↦ star (D h).trace)
 
 /-- **The magnetic Hamiltonian is diagonal in the group-element basis**, with eigenvalue the
 energy `-2β Σ_p Re χ_D(hol_p g)` of the configuration. Source: arXiv:1409.3085v2, `HB` and
-`discmag`, lines 585–601. -/
+`discmag`, lines 586–601. -/
 theorem magneticHamiltonian_pureBasis (p : (V → Unit) × (E → G)) :
     magneticHamiltonian plaq D β (pureBasis ℂ G V E p) =
       (magneticEnergy plaq D β p.2 : ℂ) • pureBasis ℂ G V E p := by
@@ -361,7 +353,7 @@ variable {G : Type*} [Group G] [DecidableEq G] {n : Type*} [Fintype n] [Decidabl
 quantum double**, for `β > 0` and a representation whose character has real part at most its
 dimension `n`, with equality only at the identity: the gauge-invariant eigenspace of `H_B` at
 `-2βn|P|` is `LGT.GroupElement.quantumDoubleGroundSpace`. Source: arXiv:1409.3085v2, lines
-600–605. -/
+601–605. -/
 theorem quantumDoubleGroundSpace_eq_physical_inf_eigenspace_of_re_trace (hβ : 0 < β)
     (hle : ∀ h, (D h).trace.re ≤ Fintype.card n)
     (hone : ∀ h, (D h).trace.re = Fintype.card n → h = 1) :
@@ -371,7 +363,7 @@ theorem quantumDoubleGroundSpace_eq_physical_inf_eigenspace_of_re_trace (hβ : 0
   rw [quantumDoubleGroundSpace_eq ℂ plaq D]
   ext ψ
   simp only [Submodule.mem_inf, Submodule.mem_iInf, LinearMap.mem_ker, LinearMap.sub_apply,
-    Module.End.one_apply, sub_eq_zero, flatProjector_apply_eq_self_iff,
+    one_apply_eq_self, sub_eq_zero, flatProjector_apply_eq_self_iff,
     mem_eigenspace_magneticHamiltonian_iff, Complex.ofReal_inj,
     magneticEnergy_eq_iff_isFlat plaq β hβ hle hone, IsFlat]
   exact and_congr_right fun _ ↦ ⟨fun h p hp i ↦ h i p hp, fun h i p hp ↦ h p hp i⟩
@@ -379,11 +371,11 @@ theorem quantumDoubleGroundSpace_eq_physical_inf_eigenspace_of_re_trace (hβ : 0
 variable (D) in
 /-- **The gauge-invariant ground space of the magnetic Hamiltonian is the ground space of the
 quantum double**, for `β > 0` and a unitary representation whose character attains the dimension
-`n` only at the identity, the condition of arXiv:1409.3085v2, lines 600–601. The eigenvalue
+`n` only at the identity, the condition of arXiv:1409.3085v2, line 601. The eigenvalue
 `-2βn|P|` is the least one (`LGT.GroupElement.le_re_of_hasEigenvalue_magneticHamiltonian`), and
 it is attained in the gauge-invariant sector
 (`LGT.GroupElement.physical_inf_eigenspace_magneticHamiltonian_ne_bot`). Source:
-arXiv:1409.3085v2, lines 600–605. -/
+arXiv:1409.3085v2, lines 601–605. -/
 theorem quantumDoubleGroundSpace_eq_physical_inf_eigenspace_magneticHamiltonian (hβ : 0 < β)
     (hD : ∀ g, D g ∈ Matrix.unitaryGroup n ℂ)
     (hχ : ∀ h, (D h).trace = Fintype.card n → h = 1) :
@@ -396,7 +388,7 @@ theorem quantumDoubleGroundSpace_eq_physical_inf_eigenspace_magneticHamiltonian 
 variable (D) in
 /-- **The gauge-invariant ground space of the magnetic Hamiltonian of a faithful unitary
 representation is the ground space of the quantum double**, for `β > 0`. Source:
-arXiv:1409.3085v2, lines 600–605. -/
+arXiv:1409.3085v2, lines 601–605. -/
 theorem quantumDoubleGroundSpace_eq_physical_inf_eigenspace_of_injective (hβ : 0 < β)
     (hD : ∀ g, D g ∈ Matrix.unitaryGroup n ℂ) (hinj : Function.Injective D) :
     quantumDoubleGroundSpace ℂ G Λ plaq = (pureSystem (𝕜 := ℂ) D Λ).physical ⊓
@@ -454,7 +446,7 @@ theorem regularRep_mem_unitaryGroup (g : G) : regularRep ℂ G g ∈ Matrix.unit
   exact Equiv.Perm.permMatrix_mem_unitaryGroup _
 
 /-- **The regular representation is faithful.** Its character `|G| δ_{g,1}` attains the dimension
-`|G|` only at the identity. Source: arXiv:1409.3085v2, lines 581–583. -/
+`|G|` only at the identity. Source: arXiv:1409.3085v2, line 584. -/
 theorem regularRep_injective : Function.Injective (regularRep ℂ G) := by
   refine (injective_iff_trace_eq_card (regularRep_mem_unitaryGroup G)).2 fun h hh ↦ ?_
   rw [trace_regularRep] at hh
@@ -466,8 +458,8 @@ variable {G} {V E : Type*} [DecidableEq V] [DecidableEq E] [Fintype V] [Fintype 
   {Λ : Lattice V E} {P : Type*} [Fintype P] (plaq : P → Σ x : V, Λ.Path x x) {β : ℝ}
 
 /-- **The magnetic Hamiltonian of the regular representation**: its gauge-invariant ground space
-is the ground space of the quantum double, for `β > 0`. Source: arXiv:1409.3085v2, lines
-581–583 and 600–605. -/
+is the ground space of the quantum double, for `β > 0`. Source: arXiv:1409.3085v2, line
+584 and lines 601–605. -/
 theorem quantumDoubleGroundSpace_eq_physical_inf_eigenspace_regularRep (hβ : 0 < β) :
     quantumDoubleGroundSpace ℂ G Λ plaq = (pureSystem (𝕜 := ℂ) (regularRep ℂ G) Λ).physical ⊓
       Module.End.eigenspace (magneticHamiltonian plaq (regularRep ℂ G) β)

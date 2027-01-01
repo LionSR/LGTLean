@@ -25,7 +25,7 @@ finitely supported wave functions, the link variable being the normalized Clebsc
   invariant (`LGT.SU2Lattice.spinNetwork_mem_physical`) and span the gauge-invariant subspace
   (`LGT.SU2Lattice.physical_eq_span_spinNetwork`);
 * in the sector of `j` the gauge-invariant states have dimension `Π_v dim Inv_v(j)`
-  (`LGT.SU2Lattice.finrank_physical_inf_labelSector`).
+  (`LGT.SU2Lattice.finrank_physical_inf_sector`).
 
 The gauge group is any group `G` mapped into `SL(2, ℂ)` by `D`, in particular `SU(2)` itself. The
 blocks are written in the monomial bases of `LGT.SU2Irreps`, so the intertwiners are tensors in
@@ -38,12 +38,12 @@ finite subgroup or a truncation. Sources: Zohar and Burrello, arXiv:1409.3085v2,
 representation basis `Fourier` (lines 93–101) and the gauge transformation `gaugetr` with the
 physical states (lines 356–370); Zohar, Cirac and Reznik, arXiv:1503.02312v2, lines 490–512 and
 2199–2251; Haegeman et al., arXiv:1407.1025v2, line 171 (spin networks, citing Baez,
-arXiv:gr-qc/9411007).
+arXiv:gr-qc/9411007, `main.tex`, lines 305–320).
 
 ## Main results
 
 * `LGT.SU2Lattice.spinNetwork_mem_physical`, `LGT.SU2Lattice.physical_eq_span_spinNetwork`,
-  `LGT.SU2Lattice.finrank_physical_inf_labelSector`, `LGT.SU2Lattice.mem_physical_iff_exists_sum`.
+  `LGT.SU2Lattice.finrank_physical_inf_sector`, `LGT.SU2Lattice.mem_physical_iff_exists_sum`.
 -/
 
 noncomputable section
@@ -81,16 +81,16 @@ theorem mem_physical_iff_exists_sum (Ψ : PureSpace (fun k : ℕ ↦ Fin (k + 1)
       ∃ (S : Finset (E → ℕ)) (c : ∀ j : E → ℕ, (∀ e, Fin (j e + 1) × Fin (j e + 1)) → ℂ),
         (∀ j, c j ∈
           (Matrix.mulVecRepresentation (sectorGauge (SU2Irreps.irrep D) Λ j)).invariants) ∧
-          Ψ = ∑ j ∈ S, sectorEmb _ V E j (c j) :=
+          Ψ = ∑ j ∈ S, SectorBasis.sectorEmb (labelBasis _ V E) j (c j) :=
   RepBasis.mem_physical_iff_exists_sum _ Λ Ψ
 
 /-- **The dimension of the gauge-invariant states with spins `j`** is `Π_v dim Inv_v(j)`, the
 product over the vertices of the numbers of independent intertwiners of `SU(2)`. -/
-theorem finrank_physical_inf_labelSector (j : E → ℕ) :
+theorem finrank_physical_inf_sector (j : E → ℕ) :
     Module.finrank ℂ ((pureSystem (SU2Irreps.normCoupling D hD) Λ).physical ⊓
-        labelSector (fun k : ℕ ↦ Fin (k + 1)) V E j : Submodule ℂ _) =
+        SectorBasis.sector (labelBasis (fun k : ℕ ↦ Fin (k + 1)) V E) j : Submodule ℂ _) =
       ∏ v, Module.finrank ℂ (intertwiners Λ (SU2Irreps.irrep D) j v) :=
-  RepBasis.finrank_physical_inf_labelSector _ Λ j
+  RepBasis.finrank_physical_inf_sector _ Λ j
 
 end SU2Lattice
 

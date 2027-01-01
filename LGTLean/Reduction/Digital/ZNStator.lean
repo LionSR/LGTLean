@@ -73,7 +73,7 @@ theorem zmodShift_mulVec_const (c : 𝕜) : zmodShift 𝕜 N *ᵥ (fun _ ↦ c) 
 
 theorem stator_ctrlPow_apply (Q : Matrix a a 𝕜) (c : 𝕜) (i : a) (m : ZMod N) (k : a) :
     stator (ctrlPow Q) (fun _ ↦ c) (i, m) k = c * (Q ^ m.val) i k := by
-  simp only [stator, mul_apply, ctrlPow, attachKet_apply, of_apply, Fintype.sum_prod_type]
+  simp only [stator, Matrix.mul_apply, ctrlPow, attachKet_apply, of_apply, Fintype.sum_prod_type]
   rw [Finset.sum_eq_single k (fun i' _ hi' ↦ Finset.sum_eq_zero fun m' _ ↦ by simp [hi'])
     (by simp)]
   rw [Finset.sum_eq_single m (fun m' _ hm' ↦ by simp [Ne.symm hm']) (by simp)]
@@ -103,12 +103,12 @@ theorem isStatorEigenpair_ctrlPow {Q : Matrix a a 𝕜} (hQ : Q ^ N = 1) (c : �
   ext ⟨i, m⟩ k
   have hL : (((1 : Matrix a a 𝕜) ⊗ₖ zmodShift 𝕜 N) * stator (ctrlPow Q) (fun _ ↦ c) :
       Matrix (a × ZMod N) a 𝕜) (i, m) k = c * (Q ^ (m - 1).val) i k := by
-    simp only [mul_apply, kroneckerMap_apply, one_apply, zmodShift, of_apply,
+    simp only [Matrix.mul_apply, kroneckerMap_apply, Matrix.one_apply, zmodShift, of_apply,
       Fintype.sum_prod_type, stator_ctrlPow_apply]
     rw [Finset.sum_eq_single i (fun i' _ hi' ↦ Finset.sum_eq_zero fun m' _ ↦ by
       simp [Ne.symm hi']) (by simp)]
     simp [← sub_eq_iff_eq_add]
-  rw [hL, pow_val_sub_one hQ, mul_apply, mul_apply, Finset.mul_sum]
+  rw [hL, pow_val_sub_one hQ, Matrix.mul_apply, Matrix.mul_apply, Finset.mul_sum]
   refine Finset.sum_congr rfl fun j _ ↦ ?_
   rw [stator_ctrlPow_apply, mul_assoc]
 

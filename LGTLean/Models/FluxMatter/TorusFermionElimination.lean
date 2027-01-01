@@ -25,7 +25,8 @@ vertex:
 
 The Jordan–Wigner strings of the global fermions wind around the torus, but the transformed
 Hamiltonian contains only the local hard-core bosons `η = c ψ` and the local operators `P`. The
-source does not discuss periodic boundary conditions; the torus is an extension.
+source discusses periodic boundary conditions only for the auxiliary `ℤ₂` field (line 446); the
+torus is an extension.
 
 The model has abelian links with one fermion per vertex, as in
 `LGTLean.Models.FluxMatter.FermionElimination`; the non-abelian instance on the torus is
@@ -33,7 +34,7 @@ The model has abelian links with one fermion per vertex, as in
 (`docs/paper-gaps/zc18_bulk_sign_factors.tex`).
 
 Source: Zohar and Cirac, arXiv:1805.05347, `Urtrans` and `sgnfactors` (lines 244–255), the
-transformed Hamiltonian (lines 275–302) and `HBtr` (lines 294–301), Fig. 2a, 2c, 2d.
+transformed Hamiltonian (lines 278–302) and `HBtr` (lines 294–301), Fig. 2a, 2c, 2d.
 
 ## Main results
 
@@ -61,7 +62,7 @@ projection `Ω` of the modes of type II, `𝒰 H 𝒰† Ω = H̃ Ω`, where `H�
 terms, multiplies the Wilson loop of the plaquette at `v` by `ξ_p = P_a P_b P_e P_f`, and
 replaces the hopping along and against every link `e` by `-i t_e ξ_e η†_x U_e η_y` and
 `i t'_e ξ_e η†_y U_e† η_x` with `ξ_e` the product of `P` over `torusXi e`. Source:
-arXiv:1805.05347, lines 275–302 (`H̃_M`, `H̃_E`, `H̃_hor`, `H̃_vert`, `HBtr`) and `sgnfactors`
+arXiv:1805.05347, lines 278–302 (`H̃_M`, `H̃_E`, `H̃_hor`, `H̃_vert`, `HBtr`) and `sgnfactors`
 (lines 250–253). -/
 theorem globalConj_fermionicHamiltonian_torus {z : G} (hcz : c z = -1) (hz : z * z = 1)
     (β : ZMod L × ZMod L → ℂ) (f : (ZMod L × ZMod L) × Bool → F → ℂ)

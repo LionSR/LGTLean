@@ -1,0 +1,75 @@
+\documentclass{article}
+
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\input{command}
+
+\title{The Boundary Value of the Flux on an Open Chain}
+\author{}
+\date{2026-12-24}
+
+\begin{document}
+\maketitle
+\gapnote{local-correction}{resolved}
+
+\section{Source}
+
+Saito, Ba\~nuls, Cichy, Cirac and Jansen~\cite{Saito2014Temperature}, file
+\texttt{201406LatticePoS\_saitouh.tex}, lines 123--139, consider the Schwinger model on
+the sites $0,\dots,N-1$ with the electric energy $\sum_{n=0}^{N-2}L(n)^2$. The flux is
+to be determined by
+\begin{align}
+    L(n+1)-L(n)&=q_{n+1},\qquad q_n=\tfrac12\bigl[(-1)^n+\sigma^z_n\bigr],
+    \label{eq:sbccj_bf_step}\\
+    L(0)&=0.
+    \label{eq:sbccj_bf_printed}
+\end{align}
+
+\section{Corrected statement}
+
+By (\ref{eq:sbccj_bf_step}) the charge between the links $n$ and $n+1$ is that of the
+site $n+1$, so $L(n)$ is the flux on the link to the right of the site $n$. The Gauss law
+at the site $0$ of an open chain, with vanishing field to its left, is
+\begin{align}
+    L(0)=q_0,\qquad\text{that is}\qquad L(-1)=0,
+    \label{eq:sbccj_bf_corrected}
+\end{align}
+and then $L(n)=\sum_{k=0}^nq_k$. This is the formula of the later paper of the same
+authors~\cite{Banuls2015Thermal}, lines 165--170, for the same Hamiltonian.
+
+\section{The printed value}
+
+With (\ref{eq:sbccj_bf_step}) and (\ref{eq:sbccj_bf_printed}) the flux is
+\begin{align}
+    L(n)=\sum_{k=0}^nq_k-q_0
+    \label{eq:sbccj_bf_difference}
+\end{align}
+on every link.\footnote{Formal declaration:
+\leanid{LGT.Schwinger.eq_gaussFlux_sub_of_zero} in
+\path{LGTLean/Models/Schwinger/ElectricExpansion.lean}.} The Gauss law at the site $0$ holds
+in a configuration exactly when this site is empty.\footnote{Formal declaration:
+\leanid{LGT.Schwinger.gaussLaw_first_iff_of_zero} in the same file.} Nor is
+(\ref{eq:sbccj_bf_printed}) the choice of a background field: for every constant boundary
+field there is a configuration with $L(0)\ne0$.\footnote{Formal declaration:
+\leanid{LGT.Schwinger.exists_flux_ne_zero} in the same file.}
+
+\section{Verdict}
+
+The value zero belongs to the field to the left of the first site, $L(-1)=0$. The source
+does not say which value the computations used.
+
+\begin{thebibliography}{2}
+\bibitem{Banuls2015Thermal}
+M. C. Ba\~nuls, K. Cichy, J. I. Cirac, K. Jansen and H. Saito,
+\emph{Thermal evolution of the Schwinger model with Matrix Product Operators},
+arXiv:1505.00279.
+\bibitem{Saito2014Temperature}
+H. Saito, M. C. Ba\~nuls, K. Cichy, J. I. Cirac and K. Jansen,
+\emph{The temperature dependence of the chiral condensate in the Schwinger model with
+Matrix Product States},
+arXiv:1412.0596.
+\end{thebibliography}
+
+\end{document}

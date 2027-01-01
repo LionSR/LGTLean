@@ -1,0 +1,87 @@
+\documentclass{article}
+
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\input{command}
+
+\title{Phases of the Parameters $x$ and $z$ of the $SU(2)$ State}
+\author{}
+\date{2026-12-24}
+
+\begin{document}
+\maketitle
+\gapnote{local-correction}{resolved}
+
+\section{Source}
+
+Zohar, Wahl, Burrello and Cirac~\cite{Zohar2016Projected}, file \texttt{SU2PEPS.tex}. The
+rotation of the virtual fermions contains two phases $\eta_u,\eta_r$ (lines 493--502), and the
+invariant matrices are $T_0(\eta_u,\eta_r;t,x,z)$ (\texttt{Tmatrix0}, lines 538--547). Appendix
+\texttt{app:phases}, lines 1958--2034, applies the phases $a_i^\dagger\to S_{ij}a_j^\dagger$,
+$b_i^\dagger\to S_{ij}b_j^\dagger$ with
+\begin{equation}
+  S=\operatorname{diag}\bigl(1,\omega,\omega\eta_u,\omega^{-1},\omega^{-1}\eta_u^{-1}\bigr),
+  \qquad \omega^2=\eta_r\eta_u^{-1},
+\end{equation}
+which leave the bonds invariant. It concludes that the most general matrix is
+$T(t,x,z)=T_0(1,1;t,x,z)$ with $t>0$, $z\ge0$, $x\in\mathbb C$, and for $t=0$ with $x,z\ge0$;
+``in particular, it implies that the signs of $x,z$ are not important'' (lines 1184 and 2033).
+
+\section{What the argument gives}
+
+The computation gives
+\begin{equation}
+  S^{\mathsf T}T_0(\eta_u,\eta_r;t,x,z)S=T(\omega t,\omega^2x,\eta_rz) .
+  \label{eq:zwbc16_ph_red}
+\end{equation}
+So $\eta_u$ and $\eta_r$ are redundant if $t,x,z$ are arbitrary complex numbers. To make $z$
+nonnegative the appendix sets $\phi_r=-\phi_z$ (line 2006). But $\eta_r=e^{i\phi_r}$ is given with
+the matrix $T_0$ and is not free. For $\eta_u=\eta_r=1$ equation (\ref{eq:zwbc16_ph_red}) with
+$\omega=\pm1$ changes the sign of $t$ only.
+
+\section{The phase of $z$}
+
+The phase of $z$ cannot be removed. The matrix $T(0,0,z)$ is invariant under the rotation for every
+complex $z$. For $t=x=0$ on the torus of side $L\ge3$ the state in a background field $\mathcal G$ is
+a polynomial $a_{\mathcal G}(z)$ times the vacuum of the fermions, with
+\begin{equation}
+  a_{\mathcal G}(z)=1+\frac{z^4}{4}\sum_P\operatorname{tr}\mathcal G(P)+O(z^5),
+\end{equation}
+the sum over the plaquettes $P$. For $z=e^{i\pi/4}r$ with small $r>0$ the plaquette term has the
+opposite sign from that for a real $z$. So the matrices $T(0,0,z)$ with $z\ge0$ do not give all
+states with $t=x=0$.
+
+\section{The signs of $x$ and $z$ for $t=0$}
+
+The statement on the signs is true. For $z\mapsto-z$ take $S=\operatorname{diag}(1,1,-1,1,-1)$. For
+$x\mapsto-x$ with $z$ fixed one needs $s_l^2=s_d^2=s_r^2=s_u^2=-1$ and
+$s_ls_d=s_ls_u=s_ds_r=s_rs_u=1$, hence $s_l=s_r=\pm i$ and $s_d=s_u=\mp i$. The bond between
+$\mathbf x$ and $\mathbf x+\hat{\mathbf e}_1$ is invariant only if
+$s_r(\mathbf x)s_l(\mathbf x+\hat{\mathbf e}_1)=1$, so no choice that is the same at every vertex
+works. The choice $s_l(\mathbf x)=\pm i$ with opposite signs on the two sublattices does.
+
+\section{Formal status}
+
+\begin{itemize}
+\item \texttt{LGT.FermionicPEPS.SU2.projectedState\_legState\_eq}: phases that cancel on every link
+  do not change the state; they may depend on the vertex.
+\item \texttt{LGT.FermionicPEPS.SU2.projectedState\_phaseMatrix}: equation
+  (\ref{eq:zwbc16_ph_red}).
+\item \texttt{LGT.FermionicPEPS.SU2.projectedState\_neg}: the signs of $x$ and $z$ for $t=0$.
+\item \texttt{LGT.FermionicPEPS.SU2.isSymmetry\_sourceState\_rotation}: the rotation, for all complex
+  $t,x,z$.
+\item \texttt{LGT.PlaquetteExpansion.torusState\_projectedState},
+  \texttt{LGT.PlaquetteExpansion.coeff\_amplitude\_four}: the polynomial $a_{\mathcal G}$ and its
+  coefficient of $z^4$.
+\end{itemize}
+
+\begin{thebibliography}{1}
+\bibitem{Zohar2016Projected}
+E. Zohar, T. B. Wahl, M. Burrello and J. I. Cirac,
+\emph{Projected entangled pair states with non-Abelian gauge symmetries: an
+$SU(2)$ study}, arXiv:1607.08115.
+\end{thebibliography}
+
+\end{document}

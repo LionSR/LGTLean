@@ -54,7 +54,7 @@ continuation from the derivation in the source.
 
 ## Declarations
 
-All in `LGTLean/Euclidean/WindingSums.lean`, namespace `LGT.Euclidean.WindingSums`. The theorems depend
+All in `LGTLean/Models/SubsetMethod/WindingSums.lean`, namespace `LGT.Euclidean.WindingSums`. The theorems depend
 only on the axioms `propext`, `Classical.choice` and `Quot.sound`.
 
 ## What is not formalized

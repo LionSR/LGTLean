@@ -41,38 +41,36 @@ abbrev torusUp (v : ZMod L × ZMod L) : (ZMod L × ZMod L) × Bool :=
   (v, true)
 
 /-- The link to the left of a vertex `v` of the torus, from `v - (1, 0)` to `v`. -/
-def torusLeft (v : ZMod L × ZMod L) : (ZMod L × ZMod L) × Bool :=
-  ((v.1 - 1, v.2), false)
+abbrev torusLeft (v : ZMod L × ZMod L) : (ZMod L × ZMod L) × Bool :=
+  rectLeft v
 
 /-- The link down from a vertex `v` of the torus, from `v - (0, 1)` to `v`. -/
-def torusDown (v : ZMod L × ZMod L) : (ZMod L × ZMod L) × Bool :=
-  ((v.1, v.2 - 1), true)
+abbrev torusDown (v : ZMod L × ZMod L) : (ZMod L × ZMod L) × Bool :=
+  rectDown v
 
 /-- The link to the left of `v + (1, 0)` is the link to the right of `v`. -/
-@[simp] theorem torusLeft_add_one (a b : ZMod L) : torusLeft (a + 1, b) = ((a, b), false) := by
-  simp [torusLeft]
+@[simp] theorem torusLeft_add_one (a b : ZMod L) : torusLeft (a + 1, b) = ((a, b), false) :=
+  rectLeft_add_one a b
 
 /-- The link down from `v + (0, 1)` is the link up from `v`. -/
-@[simp] theorem torusDown_add_one (a b : ZMod L) : torusDown (a, b + 1) = ((a, b), true) := by
-  simp [torusDown]
+@[simp] theorem torusDown_add_one (a b : ZMod L) : torusDown (a, b + 1) = ((a, b), true) :=
+  rectDown_add_one a b
 
 /-- **The four links are the links at the vertex**: a link is one of them exactly when the vertex
 is one of its ends. -/
 theorem torusLinks_iff (v : ZMod L × ZMod L) (e : (ZMod L × ZMod L) × Bool) :
     e ∈ [torusRight v, torusUp v, torusLeft v, torusDown v] ↔
-      (squareTorus L).src e = v ∨ (squareTorus L).dst e = v := by
-  obtain ⟨⟨a, b⟩, _ | _⟩ := e <;> obtain ⟨c, d⟩ := v <;>
-    simp [torusLeft, torusDown, Prod.ext_iff, eq_sub_iff_add_eq]
+      (squareTorus L).src e = v ∨ (squareTorus L).dst e = v :=
+  rectLinks_iff v e
 
 /-- **The four links at a vertex are distinct** for `L ≥ 2`. -/
 theorem nodup_torusLinks [Fact (1 < L)] (v : ZMod L × ZMod L) :
-    [torusRight v, torusUp v, torusLeft v, torusDown v].Nodup := by
-  obtain ⟨c, d⟩ := v
-  simp [torusLeft, torusDown, Prod.ext_iff, eq_sub_iff_add_eq]
+    [torusRight v, torusUp v, torusLeft v, torusDown v].Nodup :=
+  nodup_rectLinks v
 
 /-- A link of the torus joins two different vertices for `L ≥ 2`. -/
 theorem torus_src_ne_dst [Fact (1 < L)] (e : (ZMod L × ZMod L) × Bool) :
-    (squareTorus L).src e ≠ (squareTorus L).dst e := by
-  obtain ⟨⟨a, b⟩, _ | _⟩ := e <;> simp [Prod.ext_iff]
+    (squareTorus L).src e ≠ (squareTorus L).dst e :=
+  rect_src_ne_dst e
 
 end LGT

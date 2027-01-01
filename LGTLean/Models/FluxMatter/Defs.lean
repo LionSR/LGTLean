@@ -19,7 +19,7 @@ character `χ_l`, the link variable raises the flux by `u` with `χ_u = c`, and 
 The Hamiltonian has an electric term on every link, a function of its flux; a mass term on
 every vertex; a magnetic term for every chosen closed path (a plaquette), a multiple of its
 Wilson loop; and a hopping term on every link in both directions. For integer flux this is the
-`U(1)` theory with hard-core bosons of Zohar and Cirac, arXiv:1905.00652v2, lines 299–336
+`U(1)` theory with hard-core bosons of Zohar and Cirac, arXiv:1905.00652v2, lines 299–326
 (`Qdef`, `Gdef`, `GaussG`), on a general lattice; on the open chain it is the lattice Schwinger
 model.
 
@@ -159,7 +159,7 @@ theorem hopping_forward_tensorBasis (e : E) (he : Λ.src e ≠ Λ.dst e) (occ : 
         (tensorBasis 𝕜 occ l) =
       hopAmp 𝕜 (Λ.src e) (Λ.dst e) occ •
         tensorBasis 𝕜 (hopCfg (Λ.src e) (Λ.dst e) occ) (Function.update l e (l e + u)) := by
-  rw [hopping_forward, Module.End.mul_apply, Module.End.mul_apply, annihilate_tensorBasis,
+  rw [hopping_forward, mul_apply_eq_comp, mul_apply_eq_comp, annihilate_tensorBasis,
     map_smul, raise_tensorBasis, map_smul, create_tensorBasis, smul_smul,
     Function.update_of_ne he]
   rfl
@@ -170,7 +170,7 @@ theorem hopping_backward_tensorBasis (e : E) (he : Λ.src e ≠ Λ.dst e) (occ :
         (tensorBasis 𝕜 occ l) =
       hopAmp 𝕜 (Λ.dst e) (Λ.src e) occ •
         tensorBasis 𝕜 (hopCfg (Λ.dst e) (Λ.src e) occ) (Function.update l e (l e - u)) := by
-  rw [hopping_backward, Module.End.mul_apply, Module.End.mul_apply, annihilate_tensorBasis,
+  rw [hopping_backward, mul_apply_eq_comp, mul_apply_eq_comp, annihilate_tensorBasis,
     map_smul, lower_tensorBasis, map_smul, create_tensorBasis, smul_smul,
     Function.update_of_ne he.symm]
   rfl
@@ -194,7 +194,7 @@ theorem wilsonLine_tensorBasis : ∀ {x y : V} (p : Λ.Path x y) (occ : V → Bo
     simp [Lattice.Path.flow]
   | _, _, .forward e p, occ, l => by
     rw [GaugeSystem.wilsonLine_forward, Matrix.mul_apply, Finset.univ_unique, Finset.sum_singleton,
-      system_U_apply, Module.End.mul_apply, wilsonLine_tensorBasis p, raise_tensorBasis]
+      system_U_apply, mul_apply_eq_comp, wilsonLine_tensorBasis p, raise_tensorBasis]
     congr 1
     funext e'
     by_cases he : e' = e
@@ -203,7 +203,7 @@ theorem wilsonLine_tensorBasis : ∀ {x y : V} (p : Λ.Path x y) (occ : V → Bo
     · simp [Lattice.Path.flow, he]
   | _, _, .backward e p, occ, l => by
     rw [GaugeSystem.wilsonLine_backward, Matrix.mul_apply, Finset.univ_unique,
-      Finset.sum_singleton, system_Urev_apply, Module.End.mul_apply, wilsonLine_tensorBasis p,
+      Finset.sum_singleton, system_Urev_apply, mul_apply_eq_comp, wilsonLine_tensorBasis p,
       lower_tensorBasis]
     congr 1
     funext e'

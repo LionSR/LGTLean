@@ -59,6 +59,14 @@ theorem flow_eq_zero_of_notMem_links : ∀ {x y : V} (p : Λ.Path x y) {e : E},
     simp only [links, Finset.mem_insert, not_or] at he
     simp [flow, he.1, flow_eq_zero_of_notMem_links p he.2]
 
+theorem links_append : ∀ {x y z : V} (p : Λ.Path x y) (q : Λ.Path y z),
+    (p.append q).links = p.links ∪ q.links
+  | _, _, _, .nil _, q => by simp [append, links]
+  | _, _, _, .forward e p, q => by
+    simp [append, links, links_append p q, Finset.insert_union]
+  | _, _, _, .backward e p, q => by
+    simp [append, links, links_append p q, Finset.insert_union]
+
 theorem card_links_le_length : ∀ {x y : V} (p : Λ.Path x y), p.links.card ≤ p.length
   | _, _, .nil _ => by simp [links, length]
   | _, _, .forward e p => by
@@ -78,6 +86,24 @@ theorem notMem_links_of_card {x y : V} (p : Λ.Path x y) (e : E)
     exact ⟨he, by omega⟩
 
 variable [Fintype E]
+
+/-- The flow of a path has `Σ_e |flow_e| ≤ length`. -/
+theorem sum_abs_flow_le_length : ∀ {x y : V} (p : Λ.Path x y), ∑ e, |p.flow e| ≤ p.length
+  | _, _, .nil _ => by simp [flow, length]
+  | _, _, .forward e p => by
+    have h : ∑ e', |(Pi.single e 1 : E → ℤ) e'| = 1 := by
+      rw [Finset.sum_eq_single e (fun e' _ he' ↦ by simp [Pi.single_eq_of_ne he']) (by simp)]
+      simp
+    refine (Finset.sum_le_sum fun e' _ ↦ abs_add_le _ _).trans ?_
+    rw [Finset.sum_add_distrib, h, length, Nat.cast_succ, add_comm]
+    exact add_le_add_left (sum_abs_flow_le_length p) 1
+  | _, _, .backward e p => by
+    have h : ∑ e', |(-Pi.single e 1 : E → ℤ) e'| = 1 := by
+      rw [Finset.sum_eq_single e (fun e' _ he' ↦ by simp [Pi.single_eq_of_ne he']) (by simp)]
+      simp
+    refine (Finset.sum_le_sum fun e' _ ↦ abs_add_le _ _).trans ?_
+    rw [Finset.sum_add_distrib, h, length, Nat.cast_succ, add_comm]
+    exact add_le_add_left (sum_abs_flow_le_length p) 1
 
 /-- **A path that follows no link twice has `Σ_e flow_e² = length`.** -/
 theorem sum_flow_sq_eq_length : ∀ {x y : V} (p : Λ.Path x y),

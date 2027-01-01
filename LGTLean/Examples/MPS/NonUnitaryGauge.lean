@@ -7,6 +7,7 @@ import LGTLean.States.BNTExpansion
 import QICLean.Algebra.Cohomology.ProjectiveRepresentation
 import QICLean.Algebra.Matrix.MatrixReindex
 import QICLean.Algebra.Matrix.MatrixSingleSpan
+import QICLean.Algebra.SpinCover.Basic
 
 /-!
 # Without canonical form II of the copies the virtual action need not be unitary
@@ -16,9 +17,9 @@ gauge on every copy (arXiv:1708.00362v2, `eq:BNTexpansion`, lines 430–432),
 
   `A^i = ⊕_j ⊕_q μ_{j,q} V_{j,q}⁻¹ B_j^i V_{j,q}`,
 
-and state Lemma `thm:InvFieldTensor` (lines 1665–1693) and Theorem `thm:OnlyFieldGaugeGroup`
+and state Lemma `thm:InvFieldTensor` (lines 1665–1694) and Theorem `thm:OnlyFieldGaugeGroup`
 (line 849, `eq:XStruct1` at line 870) for a tensor in canonical form II (`def:CFII`, lines
-404–405), where the transfer map of every normal tensor of the expansion is trace preserving:
+404–406), where the transfer map of every normal tensor of the expansion is trace preserving:
 the virtual action `X` with `Σ_{i'} 𝓡_{ii'} A^{i'} = A^i X` is then unitary.
 `LGTLean/States/BNTExpansionUnitary.lean` proves this when the copies `A_{j,q}` are
 left-canonical. This file shows that the hypothesis cannot be dropped: if only the basis tensors
@@ -44,9 +45,9 @@ with `X X' = 1` gives two-site invariance of the matrix product vectors) belongs
 `trace_copyDiagonal` next to `LGT.MPS.copyDiagonal`.
 
 Source: Kull, Molnár, Zohar and Cirac, arXiv:1708.00362v2, `def:CF` (line 396), `def:CFII`
-(lines 404–405), `def:BNT` (line 424), `eq:BNTexpansion` (lines 430–432),
+(lines 404–406), `def:BNT` (line 424), `eq:BNTexpansion` (lines 430–432),
 `thm:OnlyFieldGaugeGroup` (line 849, `eq:XStruct1` at line 870) and `thm:InvFieldTensor`
-(lines 1665–1693).
+(lines 1665–1694).
 
 ## Main results
 
@@ -77,10 +78,6 @@ noncomputable def B : MPTensor (Fin 4) (Fin 2) :=
   ![!![1 / 2, 0; 0, 1 / 2], !![0, 1 / 2; 1 / 2, 0], !![1 / 2, 0; 0, -1 / 2],
     !![0, 1 / 2; -1 / 2, 0]]
 
-/-- **The virtual action of the basis tensor**, `X₁ = σˣ`: the matrix `X_j(g)` of
-`eq:XStruct1` (arXiv:1708.00362v2, line 870) for the nontrivial element of `ℤ₂`. -/
-def X₁ : Matrix (Fin 2) (Fin 2) ℂ := !![0, 1; 1, 0]
-
 /-- **The gauge of the copy**, `V = diag(1, 2)`, not a multiple of a unitary: the matrix
 `V_{j,q}` of `eq:BNTexpansion` (arXiv:1708.00362v2, lines 430–432). -/
 noncomputable def V : GL (Fin 2) ℂ :=
@@ -88,15 +85,15 @@ noncomputable def V : GL (Fin 2) ℂ :=
     by ext i j; fin_cases i <;> fin_cases j <;> simp⟩
 
 /-- **The physical action `𝓡`** of the nontrivial element of `ℤ₂`, exchanging the letters
-`0 ↔ 1` and `2 ↔ 3` (arXiv:1708.00362v2, `def:BBSymm`, lines 644–653). -/
+`0 ↔ 1` and `2 ↔ 3` (arXiv:1708.00362v2, `def:BBSymm`, lines 644–651). -/
 def R : Matrix (Fin 4) (Fin 4) ℂ := !![0, 1, 0, 0; 1, 0, 0, 0; 0, 0, 0, 1; 0, 0, 1, 0]
 
 /-- **The physical action `𝓛`** of the nontrivial element of `ℤ₂` on the right neighbour
-(arXiv:1708.00362v2, `def:BBSymm`, lines 644–653). -/
+(arXiv:1708.00362v2, `def:BBSymm`, lines 644–651). -/
 def L : Matrix (Fin 4) (Fin 4) ℂ := !![0, 1, 0, 0; 1, 0, 0, 0; 0, 0, 0, -1; 0, 0, -1, 0]
 
 /-- `B` is left-canonical, `Σ_i (B^i)† B^i = 1`: the trace preservation of canonical form II
-(arXiv:1708.00362v2, `def:CFII`, lines 404–405) for the basis tensor. -/
+(arXiv:1708.00362v2, `def:CFII`, lines 404–406) for the basis tensor. -/
 theorem B_isLeftCanonical : IsLeftCanonical B := by
   change ∑ i, (B i)ᴴ * B i = 1
   ext a b
@@ -123,17 +120,17 @@ line 424). -/
 theorem B_isNormalTensor : IsNormalTensor B :=
   isNormalTensor_of_isNormal_leftCanonical B B_isInjective.isNormal B_isLeftCanonical
 
-/-- `𝓡 · B = B σˣ` (arXiv:1708.00362v2, `eq:BLRTransformation`, line 1673). -/
-theorem sum_R_smul_B (i : Fin 4) : ∑ j, R i j • B j = B i * X₁ := by
+/-- `𝓡 · B = B σˣ` (arXiv:1708.00362v2, `eq:BLRTransformation`, line 1675). -/
+theorem sum_R_smul_B (i : Fin 4) : ∑ j, R i j • B j = B i * SpinCover.pauli 0 := by
   ext a b
   fin_cases i <;> fin_cases a <;> fin_cases b <;>
-    simp [R, B, X₁, Fin.sum_univ_four, Matrix.mul_apply, Matrix.sum_apply]
+    simp [R, B, SpinCover.pauli_zero, Fin.sum_univ_four, Matrix.mul_apply, Matrix.sum_apply]
 
-/-- `𝓛 · B = (σˣ)⁻¹ B = σˣ B` (arXiv:1708.00362v2, `eq:BLRTransformation`, line 1673). -/
-theorem sum_L_smul_B (i : Fin 4) : ∑ j, L i j • B j = X₁ * B i := by
+/-- `𝓛 · B = (σˣ)⁻¹ B = σˣ B` (arXiv:1708.00362v2, `eq:BLRTransformation`, line 1675). -/
+theorem sum_L_smul_B (i : Fin 4) : ∑ j, L i j • B j = SpinCover.pauli 0 * B i := by
   ext a b
   fin_cases i <;> fin_cases a <;> fin_cases b <;>
-    norm_num [L, B, X₁, Fin.sum_univ_four, Matrix.mul_apply, Matrix.sum_apply]
+    norm_num [L, B, SpinCover.pauli_zero, Fin.sum_univ_four, Matrix.mul_apply, Matrix.sum_apply]
 
 /-! ### The canonical form with one gauged copy -/
 
@@ -172,7 +169,7 @@ theorem isLeftCanonicalBNTExpansion : IsLeftCanonicalBNTExpansion P A where
 
 /-- **The copy is not in canonical form II**: `Σ_i (C^i)† C^i = diag(5/8, 5/2) ≠ 1`, so the
 transfer map of the normal tensor `C` is not trace preserving (arXiv:1708.00362v2, `def:CFII`,
-lines 404–405). This is the hypothesis `hA` of
+lines 404–406). This is the hypothesis `hA` of
 `LGT.MPS.IsLeftCanonicalBNTExpansion.copySum_exists_unitary_of_gauge_invariant`. -/
 theorem C_not_isLeftCanonical : ¬ IsLeftCanonical C := by
   intro h
@@ -184,19 +181,20 @@ theorem C_not_isLeftCanonical : ¬ IsLeftCanonical C := by
 `⊕_j ⊕_q V_{j,q}⁻¹ X_j V_{j,q}` (arXiv:1708.00362v2, `eq:XStruct1`, line 870, in the gauge of
 `eq:BNTexpansion`, lines 430–432). -/
 noncomputable def X : Matrix (Fin P.totalDim) (Fin P.totalDim) ℂ :=
-  copyDiagonal P fun _ ↦ (↑V⁻¹ : Matrix (Fin 2) (Fin 2) ℂ) * X₁ * (V : Matrix (Fin 2) (Fin 2) ℂ)
+  copyDiagonal P fun _ ↦ (↑V⁻¹ : Matrix (Fin 2) (Fin 2) ℂ) * SpinCover.pauli 0 *
+      (V : Matrix (Fin 2) (Fin 2) ℂ)
 
-/-- `𝓡 · A = A X` (arXiv:1708.00362v2, `eq:BLRTransformation`, line 1673). -/
+/-- `𝓡 · A = A X` (arXiv:1708.00362v2, `eq:BLRTransformation`, line 1675). -/
 theorem sum_R_smul_copySum (i : Fin 4) : ∑ j, R i j • copySum P A j = copySum P A i * X :=
   sum_smul_copySum_eq_mul_copyDiagonal R _ (fun _ i ↦ by
-    have h := sum_smul_phase_conj_eq_mul R B X₁ V 1 sum_R_smul_B i
+    have h := sum_smul_phase_conj_eq_mul R B (SpinCover.pauli 0) V 1 sum_R_smul_B i
     simp only [one_smul] at h
     exact h) i
 
-/-- `𝓛 · A = X A = X⁻¹ A` (arXiv:1708.00362v2, `eq:BLRTransformation`, line 1673). -/
+/-- `𝓛 · A = X A = X⁻¹ A` (arXiv:1708.00362v2, `eq:BLRTransformation`, line 1675). -/
 theorem sum_L_smul_copySum (i : Fin 4) : ∑ j, L i j • copySum P A j = X * copySum P A i :=
   sum_smul_copySum_eq_copyDiagonal_mul L _ (fun _ i ↦ by
-    have h := sum_smul_phase_conj_eq_mul_left L B X₁ V 1 sum_L_smul_B i
+    have h := sum_smul_phase_conj_eq_mul_left L B (SpinCover.pauli 0) V 1 sum_L_smul_B i
     simp only [one_smul] at h
     exact h) i
 
@@ -204,14 +202,14 @@ theorem sum_L_smul_copySum (i : Fin 4) : ∑ j, L i j • copySum P A j = X * co
 theorem X_mul_X : X * X = 1 := by
   rw [X, copyDiagonal_mul]
   convert copyDiagonal_one (P := P) using 2 with p
-  have hx : X₁ * X₁ = 1 := by ext a b; fin_cases a <;> fin_cases b <;> simp [X₁]
+  have hx : SpinCover.pauli 0 * SpinCover.pauli 0 = 1 := SpinCover.pauli_mul_eq 0 0
   simp only [Matrix.mul_assoc, Units.mul_inv_cancel_left]
-  rw [← Matrix.mul_assoc X₁, hx, Matrix.one_mul, Units.inv_mul]
+  rw [← Matrix.mul_assoc (SpinCover.pauli 0), hx, Matrix.one_mul, Units.inv_mul]
 
 /-- **A transformation law gives two-site invariance.** If `Σ_{i'} 𝓡_{ii'} T^{i'} = T^i Z` and
 `Σ_{i'} 𝓛_{ii'} T^{i'} = Z' T^i` with `Z Z' = 1`, then `𝓡 ⊗ 𝓛` on the first two sites fixes the
 matrix product vectors of `T` at every length: the converse direction of
-arXiv:1708.00362v2, `thm:InvFieldTensor` (lines 1665–1693). -/
+arXiv:1708.00362v2, `thm:InvFieldTensor` (lines 1665–1694). -/
 theorem pair_invariant_of_transform {α : Type*} [Fintype α] {D : ℕ} (T : MPTensor α (Fin D))
     (R L : Matrix α α ℂ) (Z Z' : Matrix (Fin D) (Fin D) ℂ)
     (hR : ∀ i, ∑ j, R i j • T j = T i * Z) (hL : ∀ i, ∑ j, L i j • T j = Z' * T i)
@@ -233,8 +231,8 @@ theorem pair_invariant_of_transform {α : Type*} [Fintype α] {D : ℕ} (T : MPT
         rw [← Matrix.mul_assoc Z, hZ, Matrix.one_mul]
 
 /-- **The matrix product vectors of the example are invariant under `𝓡 ⊗ 𝓛`** on the first two
-sites, at every length (arXiv:1708.00362v2, `def:BBSymm`, lines 644–653, and the hypothesis of
-`thm:InvFieldTensor`, lines 1665–1693). -/
+sites, at every length (arXiv:1708.00362v2, `def:BBSymm`, lines 644–651, and the hypothesis of
+`thm:InvFieldTensor`, lines 1665–1694). -/
 theorem pair_invariant (n : ℕ) (i k : Fin 4) (w : Fin n → Fin 4) :
     ∑ j, ∑ l, R i j * L k l * mpv (copySum P A) (Fin.cons j (Fin.cons l w)) =
       mpv (copySum P A) (Fin.cons i (Fin.cons k w)) :=
@@ -263,7 +261,7 @@ theorem copySum_zero : copySum P A 0 = (1 / 2 : ℂ) • 1 := by
   rw [copyDiagonal_smul, copyDiagonal_one]
 
 /-- **The virtual action is unique**: any `Z` with `𝓡 · A = A Z` is `X`, by the transformation
-law at the scalar letter `A^0` (arXiv:1708.00362v2, `eq:BLRTransformation`, line 1673). -/
+law at the scalar letter `A^0` (arXiv:1708.00362v2, `eq:BLRTransformation`, line 1675). -/
 theorem eq_X_of_transform (Z : Matrix (Fin P.totalDim) (Fin P.totalDim) ℂ)
     (hZ : ∀ i, ∑ j, R i j • copySum P A j = copySum P A i * Z) : Z = X := by
   have h := (hZ 0).symm.trans (sum_R_smul_copySum 0)
@@ -271,7 +269,7 @@ theorem eq_X_of_transform (Z : Matrix (Fin P.totalDim) (Fin P.totalDim) ℂ)
   exact smul_right_injective _ (by norm_num) h
 
 /-- **`X = V⁻¹ σˣ V` is not unitary**: `X = !![0, 2; 1/2, 0]` has `tr(X† X) = 17/4 ≠ 2`, against
-"`X` is a unitary matrix" in arXiv:1708.00362v2, `thm:InvFieldTensor` (lines 1665–1693). -/
+"`X` is a unitary matrix" in arXiv:1708.00362v2, `thm:InvFieldTensor` (lines 1665–1694). -/
 theorem X_not_mem_unitaryGroup : X ∉ unitaryGroup (Fin P.totalDim) ℂ := by
   intro h
   have h1 : star X * X = 1 := mem_unitaryGroup_iff'.mp h
@@ -279,12 +277,13 @@ theorem X_not_mem_unitaryGroup : X ∉ unitaryGroup (Fin P.totalDim) ℂ := by
     ← copyDiagonal_one] at h1
   have h2 := congrArg trace h1
   rw [trace_copyDiagonal, trace_copyDiagonal] at h2
-  have hM : ((↑V⁻¹ : Matrix (Fin 2) (Fin 2) ℂ) * X₁ * (V : Matrix (Fin 2) (Fin 2) ℂ))ᴴ *
-      ((↑V⁻¹ : Matrix (Fin 2) (Fin 2) ℂ) * X₁ * (V : Matrix (Fin 2) (Fin 2) ℂ)) =
+  have hM : ((↑V⁻¹ : Matrix (Fin 2) (Fin 2) ℂ) * SpinCover.pauli 0 * (V : Matrix (Fin 2) (Fin 2)
+      ℂ))ᴴ *
+      ((↑V⁻¹ : Matrix (Fin 2) (Fin 2) ℂ) * SpinCover.pauli 0 * (V : Matrix (Fin 2) (Fin 2) ℂ)) =
       !![1 / 4, 0; 0, 4] := by
     ext a b
     fin_cases a <;> fin_cases b <;>
-      norm_num [V, X₁, Matrix.mul_apply, Fin.sum_univ_two, map_ofNat]
+      norm_num [V, SpinCover.pauli_zero, Matrix.mul_apply, Fin.sum_univ_two, map_ofNat]
   have h3 : ∑ _s : Fin P.totalCopies, trace (!![1 / 4, 0; 0, 4] : Matrix (Fin 2) (Fin 2) ℂ) =
       ∑ _s : Fin P.totalCopies, trace (1 : Matrix (Fin 2) (Fin 2) ℂ) := by
     rw [← hM]
@@ -294,8 +293,8 @@ theorem X_not_mem_unitaryGroup : X ∉ unitaryGroup (Fin P.totalDim) ℂ := by
 
 /-- **No virtual action of the copy under `𝓡` is unitary**: every `Z` with `𝓡 · A = A Z` fails
 to be unitary, although `B` is a normal left-canonical basis tensor and `𝓡` is unitary
-(arXiv:1708.00362v2, `thm:InvFieldTensor`, lines 1665–1693, without canonical form II of the
-copy, `def:CFII`, lines 404–405). -/
+(arXiv:1708.00362v2, `thm:InvFieldTensor`, lines 1665–1694, without canonical form II of the
+copy, `def:CFII`, lines 404–406). -/
 theorem not_mem_unitaryGroup_of_transform (Z : Matrix (Fin P.totalDim) (Fin P.totalDim) ℂ)
     (hZ : ∀ i, ∑ j, R i j • copySum P A j = copySum P A i * Z) :
     Z ∉ unitaryGroup (Fin P.totalDim) ℂ := by
@@ -316,12 +315,12 @@ theorem R_mem_unitaryGroup : R ∈ unitaryGroup (Fin 4) ℂ := by
   fin_cases a <;> fin_cases b <;> simp [R, Matrix.mul_apply, Fin.sum_univ_four]
 
 /-- **The physical representation `𝓡(g)`** of `ℤ₂ = Multiplicative (ZMod 2)`: `1` at the unit
-and `𝓡` at the nontrivial element (arXiv:1708.00362v2, `def:BBSymm`, lines 644–653). -/
+and `𝓡` at the nontrivial element (arXiv:1708.00362v2, `def:BBSymm`, lines 644–651). -/
 noncomputable def Rg (g : Multiplicative (ZMod 2)) : Matrix (Fin 4) (Fin 4) ℂ :=
   if g = 1 then 1 else R
 
 /-- **The physical representation `𝓛(g)`** of `ℤ₂` on the right neighbour (arXiv:1708.00362v2,
-`def:BBSymm`, lines 644–653). -/
+`def:BBSymm`, lines 644–651). -/
 noncomputable def Lg (g : Multiplicative (ZMod 2)) : Matrix (Fin 4) (Fin 4) ℂ :=
   if g = 1 then 1 else L
 
@@ -329,7 +328,7 @@ noncomputable def Lg (g : Multiplicative (ZMod 2)) : Matrix (Fin 4) (Fin 4) ℂ 
 def γ : ScalarCocycle (Multiplicative (ZMod 2)) := fun _ ↦ 1
 
 /-- `𝓡` is a representation of `ℤ₂`: a projective representation with the trivial multiplier
-(arXiv:1708.00362v2, lines 457–463). -/
+(arXiv:1708.00362v2, lines 459–463). -/
 theorem Rg_mul (g h : Multiplicative (ZMod 2)) : Rg g * Rg h = (γ (g, h) : ℂ) • Rg (g * h) := by
   have hgh : ∀ g h : Multiplicative (ZMod 2), g ≠ 1 → h ≠ 1 → g * h = 1 := by decide
   simp only [γ, Units.val_one, one_smul, Rg]
@@ -347,7 +346,7 @@ theorem Rg_mem_unitaryGroup (g : Multiplicative (ZMod 2)) : Rg g ∈ unitaryGrou
   · exact R_mem_unitaryGroup
 
 /-- **The matrix product vectors of the example have the local `ℤ₂` symmetry**
-`𝓡(g) ⊗ 𝓛(g)` on the first two sites (arXiv:1708.00362v2, `def:BBSymm`, lines 644–653). -/
+`𝓡(g) ⊗ 𝓛(g)` on the first two sites (arXiv:1708.00362v2, `def:BBSymm`, lines 644–651). -/
 theorem gauge_invariant (g : Multiplicative (ZMod 2)) (n : ℕ) (i k : Fin 4) (w : Fin n → Fin 4) :
     ∑ j, ∑ l, Rg g i j * Lg g k l * mpv (copySum P A) (Fin.cons j (Fin.cons l w)) =
       mpv (copySum P A) (Fin.cons i (Fin.cons k w)) := by
@@ -361,10 +360,10 @@ theorem gauge_invariant (g : Multiplicative (ZMod 2)) (n : ℕ) (i k : Fin 4) (w
 /-- **Lemma `thm:InvFieldTensor` with gauges needs canonical form II of the copies.** The
 statement of `LGT.MPS.IsLeftCanonicalBNTExpansion.copySum_exists_unitary_of_pair_invariant`
 without its hypothesis `hA` (the copies left-canonical, arXiv:1708.00362v2, `def:CFII`, lines
-404–405), even with only the existence of a unitary virtual action as its conclusion, is false:
+404–406), even with only the existence of a unitary virtual action as its conclusion, is false:
 the example is a canonical form `eq:BNTexpansion` (lines 430–432) in a left-canonical basis of
 normal tensors, `𝓡` is unitary and `𝓡 ⊗ 𝓛` fixes its matrix product vectors, but no `X` with
-`𝓡 · A = A X` is unitary ("`X` is a unitary matrix", `thm:InvFieldTensor`, lines 1665–1693). -/
+`𝓡 · A = A X` is unitary ("`X` is a unitary matrix", `thm:InvFieldTensor`, lines 1665–1694). -/
 theorem not_forall_exists_unitary_of_pair_invariant :
     ¬ ∀ (α : Type) [Fintype α] [DecidableEq α] (P : SectorDecomposition α)
       (A : (p : Σ j, Fin (P.copies j)) → MPTensor α (Fin (P.basisDim p.1)))
@@ -383,11 +382,11 @@ theorem not_forall_exists_unitary_of_pair_invariant :
 /-- **Theorem `thm:OnlyFieldGaugeGroup` with gauges needs canonical form II of the copies.** The
 statement of `LGT.MPS.IsLeftCanonicalBNTExpansion.copySum_exists_unitary_of_gauge_invariant`
 without its hypothesis `hA` (the copies left-canonical, arXiv:1708.00362v2, `def:CFII`, lines
-404–405), even with only the existence of unitary virtual actions `X(g)` as its conclusion, is
+404–406), even with only the existence of unitary virtual actions `X(g)` as its conclusion, is
 false: for the canonical form of the example (`eq:BNTexpansion`, lines 430–432), the unitary
-representation `𝓡` of `ℤ₂` and the local symmetry `𝓡(g) ⊗ 𝓛(g)` (`def:BBSymm`, lines 644–653),
+representation `𝓡` of `ℤ₂` and the local symmetry `𝓡(g) ⊗ 𝓛(g)` (`def:BBSymm`, lines 644–651),
 no `X(g)` with `𝓡(g) · A = A X(g)` is unitary at the nontrivial `g`, against
-`thm:OnlyFieldGaugeGroup` (line 849, `eq:XStruct1` at line 870, unitary by lines 457–463). -/
+`thm:OnlyFieldGaugeGroup` (line 849, `eq:XStruct1` at line 870, unitary by lines 459–463). -/
 theorem not_forall_exists_unitary_of_gauge_invariant :
     ¬ ∀ (α : Type) [Fintype α] [DecidableEq α] (P : SectorDecomposition α)
       (A : (p : Σ j, Fin (P.copies j)) → MPTensor α (Fin (P.basisDim p.1)))

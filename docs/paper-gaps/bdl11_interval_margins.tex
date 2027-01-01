@@ -1,0 +1,53 @@
+\documentclass{article}
+
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\input{command}
+
+\title{The Perturbed Low-Energy Interval of the Schrieffer--Wolff Transformation}
+\author{}
+\date{2026-12-23}
+
+\begin{document}
+\maketitle
+\gapnote{local-correction}{resolved}
+
+\section{Source}
+
+Bravyi, DiVincenzo and Loss, \emph{Schrieffer--Wolff transformation for quantum
+many-body systems}, Ann. Phys. 326 (2011) 2793, arXiv:1105.0675, source file
+\texttt{longSWpaper\_v5.tex}, Section \texttt{sec:SW}, lines 773--799. There
+$\mathcal I_0\subseteq\mathbb R$ is any interval containing one or several
+eigenvalues of $H_0$, the gap $\Delta$ is a lower bound for $|\lambda-\eta|$
+over eigenvalues $\lambda\in\mathcal I_0$ and $\eta\notin\mathcal I_0$, and
+$P$ projects onto the eigenvectors of $H=H_0+\epsilon V$ with eigenvalue in the
+interval $\mathcal I$ obtained from $\mathcal I_0$ by margins of thickness
+$\Delta/2$. The text asserts that $P$ and $P_0$ have the same rank for
+$|\epsilon|<\epsilon_c=\Delta/(2\|V\|)$, and Lemma \texttt{lemma:per1} that
+$\|P-P_0\|\le 2\|\epsilon V\|/\Delta$.
+
+\section{Deviation}
+
+The gap is measured between eigenvalues, the margins from the end points of
+$\mathcal I_0$. If $\mathcal I_0$ extends beyond the eigenvalues in it, the
+statement is false. Take $H_0=\mathrm{diag}(0,\tfrac{21}{2})$,
+$\mathcal I_0=[0,10]$ and $\epsilon=0$. Then $\Delta=\tfrac{21}{2}$ and
+$\mathcal I=[-\tfrac{21}{4},\tfrac{61}{4}]$ contains both eigenvalues, so that
+$P=1$, while $P_0$ has rank one and $\|P-P_0\|=1$.
+
+The statement holds when the margins are taken around the eigenvalues in
+$\mathcal I_0$, equivalently when $\mathcal I_0$ is the smallest interval
+containing them, or when the gap is measured from $\mathcal I_0$.
+
+\section{Formal status}
+
+\texttt{ManyBody.nearSpectrum} is the set of points within $\delta$ of
+$\sigma(H_0)\cap s$, for any set $s$, and \texttt{ManyBody.HasSpectralGap} is
+the gap between eigenvalues of the source, for the spectrum of a self-adjoint
+element of a C*-algebra. The lemma is \texttt{ManyBody.norm\_spectralProj\_sub\_le}, with
+the bound $\|\epsilon V\|/(\Delta-\|\epsilon V\|)$, and
+\texttt{ManyBody.norm\_spectralProj\_sub\_le\_two\_mul} in the form of the source.
+
+\end{document}

@@ -19,7 +19,7 @@ term at every vertex.
 The Hamiltonian is gauge invariant, and a plaquette operator shifts the fluxes around its
 plaquette by one unit, modulo `N`.
 
-Sources: Zohar and Burrello, arXiv:1409.3085v2, lines 61 and 426 (the `ℤ_N` case); Zohar,
+Sources: Zohar and Burrello, arXiv:1409.3085v2, line 426 (`ℤ_N` as an Abelian group); Zohar,
 Farace, Reznik and Cirac, arXiv:1607.08121v2, Section 3 (the `ℤ₃` theory, lines 861–1453).
 
 ## Main results

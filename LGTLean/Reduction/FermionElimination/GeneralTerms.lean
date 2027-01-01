@@ -32,18 +32,17 @@ No hypothesis on the boundary of the lattice enters: at a vertex with fewer link
 shorter. For the order `h, v, h', v'` of the square lattice this gives the plaquette term `HBtr`
 at every plaquette, with `ξ_p = P_a P_b ∏ P` over the links between the upper and the left link
 of the plaquette at its upper left corner (`e` and `f` in the bulk, fewer at the left and upper
-boundary), and the meson `mestr` for every string whose outgoing link precedes the incoming one at
-every inner vertex, horizontal or vertical, with the coefficient `-i^L`.
+boundary). The strings are in `LGTLean.Reduction.FermionElimination.PathTerms`.
 
 The source states the transformation only for the link terms (`Urtrans`), the plaquette (`HBtr`)
 and the horizontal meson (`mestr`), on the bulk of the square lattice. It says that Wilson loops
 and mesons "transform similarly to the plaquette and link interactions" (line 304) and
 announces the transformation of other gauge invariant observables in appendix B (line 302), which
-treats only the plaquette (lines 591–615). The statements for vertical strings, general strings
+treats only the plaquette (lines 584–615). The statements for vertical strings, general strings
 and general Wilson loops are extensions of the source.
 
 Source: Zohar and Cirac, arXiv:1805.05347, `Urtrans` and `sgnfactors` (lines 244–255), `HBtr`
-(lines 294–301), `mes0` and `mestr` (lines 303–316), Fig. 2c–2e, and appendix B, lines 545–615.
+(lines 294–301), `mes0` and `mestr` (lines 303–316), Fig. 2c–2e, and appendix B, lines 543–615.
 
 ## Main definitions
 
@@ -60,12 +59,8 @@ Source: Zohar and Cirac, arXiv:1805.05347, `Urtrans` and `sgnfactors` (lines 244
 * `LGT.FermionElimination.Setup.globalConj_wilsonLoop` — the transformed Wilson loop of any closed
   path.
 * `LGT.FermionElimination.Setup.globalConj_string` — the transformed string of any open path.
-* `LGT.FermionElimination.LinkOrder.crossings_xiLinks_of_order` — a string whose outgoing link
-  precedes the incoming link at every inner vertex crosses `N - 1` times.
 * `LGT.FermionElimination.prod_range_xiHor` — the sign factors of a horizontal string in the bulk
   multiply to `ξ_𝓜`.
-* `LGT.FermionElimination.Setup.globalConj_string_of_order` — the transformed string whose
-  outgoing link precedes the incoming link at every inner vertex, with the coefficient `-i^N`.
 * `LGT.FermionElimination.Setup.globalConj_plaquette_of_order`,
   `LGT.FermionElimination.Setup.globalConj_plaquette_adjoint_of_order` — `HBtr` for every
   plaquette of a lattice with the order `h, v, h', v'`, at the boundary included.
@@ -156,7 +151,7 @@ omit [DecidableEq ι] [Algebra ℂ S] in
 /-- **The sign factors of a horizontal string multiply to `ξ_𝓜`**: for the order `h, v, h', v'`
 in the bulk, `∏_{0 ≤ j < L} ξ_{h_{j+1}} = ξ_𝓜`, the operators `P` of the lower links of the inner
 vertices occurring twice. Source: arXiv:1805.05347, `sgnfactors` (lines 250–253), `mestr`
-(lines 312–316) and Fig. 2e. -/
+(lines 310–315) and Fig. 2e. -/
 theorem prod_range_xiHor {P : ι → S} (hP : IsParityFamily P) (hor up down : ℕ → ι) {L : ℕ}
     (hL : L ≠ 0) :
     ((List.range L).map fun j ↦ xiHor P (up j) (hor j) (down j) (down (j + 1))).prod =
@@ -232,7 +227,7 @@ variable {Λ : Lattice V E} (O : LinkOrder Λ) [DecidableEq E]
 /-- **The links after `ℓ` in the order at `x`**: the list `A` with `O.links x = B ++ ℓ :: A`, empty
 if `ℓ` is not at `x`. For the order `h, v, h', v'` of the square lattice and a vertex `x` of the
 bulk, the links after the right link `h` are the upper, left and lower links. Source:
-arXiv:1805.05347, `Ulocdef` and `VVdef`, lines 225–236, and lines 545–551. -/
+arXiv:1805.05347, `Ulocdef` and `VVdef`, lines 226–236, and lines 543–551. -/
 def after (x : V) (ℓ : E) : List E :=
   ((O.links x).dropWhile fun e ↦ decide (e ≠ ℓ)).tail
 
@@ -269,44 +264,6 @@ theorem mem_links_of_mem_after {x : V} {ℓ e : E} (h : e ∈ O.after x ℓ) : e
 /-- A link that is not at `x` does not occur among the links after any link at `x`. -/
 theorem count_after_eq_zero {x : V} {ℓ e : E} (h : e ∉ O.links x) : (O.after x ℓ).count e = 0 :=
   List.count_eq_zero.2 fun he ↦ h (O.mem_links_of_mem_after he)
-
-/-- **The sign changes of a string whose outgoing link precedes its incoming link**: if the
-links `ℓ j` run from `v j` to `v (j + 1)`, the vertices `v 0, …, v N` are distinct, and at every
-inner vertex the outgoing link `ℓ (j + 1)` comes before the incoming link `ℓ j` in the order,
-then the sign factors cross the earlier links `N - 1` times, once at every inner vertex. For the
-order `h, v, h', v'` this holds for horizontal strings to the right and vertical strings
-upwards, at the boundary included. -/
-theorem crossings_xiLinks_of_order {N : ℕ} {v : ℕ → V} {ℓ : ℕ → E}
-    (hends : ∀ j < N, Λ.src (ℓ j) = v j ∧ Λ.dst (ℓ j) = v (j + 1))
-    (hinj : ∀ i ≤ N, ∀ j ≤ N, v i = v j → i = j)
-    (hord : ∀ j, j + 1 < N → ∃ B M A, O.links (v (j + 1)) = B ++ ℓ (j + 1) :: (M ++ ℓ j :: A)) :
-    crossings ℓ (fun j ↦ O.xiLinks (ℓ j)) N = N - 1 := by
-  have hnot : ∀ i k, i < N → k ≤ N → k ≠ i → k ≠ i + 1 → ℓ i ∉ O.links (v k) :=
-    fun i k hi hk h₁ h₂ ↦ O.notMem_links
-      (by rw [(hends i hi).1]; exact fun h ↦ h₁ (hinj k hk i (by omega) h))
-      (by rw [(hends i hi).2]; exact fun h ↦ h₂ (hinj k hk (i + 1) (by omega) h))
-  have hin : ∀ j < N,
-      ∑ i ∈ Finset.range j, (O.xiLinks (ℓ j)).count (ℓ i) = if j = 0 then 0 else 1 := by
-    intro j hj
-    rcases j with _ | j
-    · simp
-    rw [Finset.sum_range_succ, Finset.sum_eq_zero fun i hi ↦ ?_]
-    · obtain ⟨B, M, A, h⟩ := hord j hj
-      have hnd : (M ++ ℓ j :: A).Nodup := ((h ▸ O.nodup_links _).of_append_right).of_cons
-      rw [xiLinks, List.count_append, (hends (j + 1) hj).1, (hends (j + 1) hj).2, O.after_eq h,
-        O.count_after_eq_zero (hnot j (j + 1 + 1) (by omega) (by omega) (by omega) (by omega)),
-        List.count_eq_one_of_mem hnd (by simp)]
-      simp
-    · have hi := Finset.mem_range.mp hi
-      rw [xiLinks, List.count_append, (hends (j + 1) hj).1, (hends (j + 1) hj).2,
-        O.count_after_eq_zero (hnot i (j + 1) (by omega) (by omega) (by omega) (by omega)),
-        O.count_after_eq_zero (hnot i (j + 1 + 1) (by omega) (by omega) (by omega) (by omega))]
-      rfl
-  rw [crossings, Finset.sum_congr rfl fun j hj ↦ hin j (Finset.mem_range.mp hj)]
-  rcases N with _ | N
-  · simp
-  rw [Finset.sum_range_succ']
-  simp
 
 /-- The links of the sign factors at a plaquette with the order `h, v, h', v'`, and the links of
 the plaquette that do not occur in them. The corners are `x₀` (lower left), `x₁`, `x₂`, `x₃`, the
@@ -443,7 +400,7 @@ variable [DecidableEq E] [Fintype V]
 /-- **`Urtrans` with the links after `ℓ`**: an operator `w` on the link `ℓ` that commutes with
 the Majorana modes transforms as `Φ(w) = i ξ_ℓ (1 - 2 f_ℓ f_ℓ†) c_x w c_y`, with `ξ_ℓ` the
 product of the operators `P` of `O.xiLinks ℓ`, the links after `ℓ` in the orders at its two ends.
-Source: arXiv:1805.05347, `Urtrans`, lines 244–255, and lines 545–551. -/
+Source: arXiv:1805.05347, `Urtrans`, lines 244–255, and lines 543–551. -/
 theorem globalConj_linkOp_after {ℓ : E} {w : R} (hw : IsLinkOp S.P ℓ w)
     (hwm : S.CommutesWithModes w) :
     S.globalConj w = Complex.I • (((O.xiLinks ℓ).map S.P).prod * S.linkF ℓ *
@@ -511,7 +468,7 @@ on the boundary of the lattice enters.
 The source states this for the plaquette only (`HBtr`); the general Wilson loop is an extension,
 in line with the remark of line 304 that Wilson loops transform similarly to the plaquette.
 Source: arXiv:1805.05347, `Urtrans` (lines 244–255), `HBtr` (lines 294–302), line 304, and
-appendix B, lines 591–615. -/
+appendix B, lines 584–615. -/
 theorem globalConj_wilsonLoop {N : ℕ} {v : ℕ → V} {ℓ : ℕ → E} {rev : ℕ → Bool}
     (hends : ∀ j < N, Λ.src (ℓ j) = v (if rev j then j + 1 else j) ∧
       Λ.dst (ℓ j) = v (if rev j then j else j + 1)) (hclosed : v N = v 0)
@@ -609,32 +566,6 @@ theorem globalConj_string {N : ℕ} {v : ℕ → V} {ℓ : ℕ → E} {rev : ℕ
         congr 1
         ring
 
-/-- **The transformed string whose outgoing link precedes its incoming link.** For a string of
-`N ≥ 1` links `ℓ j` from `v j` to `v (j + 1)` through distinct vertices, with the outgoing link
-`ℓ (j + 1)` before the incoming link `ℓ j` in the order at every inner vertex,
-`Φ(ψ_x† W_0 ⋯ W_{N-1} ψ_y) Ω = -i^N ξ η_x† W_0 ⋯ W_{N-1} η_y Ω`, with `ξ` the product of the
-operators `P` over the lists `xiLinks (ℓ j)`. For the order `h, v, h', v'` this covers the
-horizontal meson `mestr` (strings to the right) and the vertical strings upwards, at the boundary
-included. Source: arXiv:1805.05347, `mes0` and `mestr`, lines 303–316; the strings other than the
-horizontal ones in the bulk are an extension of the source. -/
-theorem globalConj_string_of_order {N : ℕ} (hN : N ≠ 0) {v : ℕ → V} {ℓ : ℕ → E}
-    (hends : ∀ j < N, Λ.src (ℓ j) = v j ∧ Λ.dst (ℓ j) = v (j + 1))
-    (hinj : ∀ i ≤ N, ∀ j ≤ N, v i = v j → i = j)
-    (hord : ∀ j, j + 1 < N → ∃ B M A, O.links (v (j + 1)) = B ++ ℓ (j + 1) :: (M ++ ℓ j :: A))
-    {W : ℕ → Matrix n n R}
-    (hW : ∀ j < N, ∀ a b, IsLinkOp S.P (ℓ j) (W j a b) ∧ S.CommutesWithModes (W j a b))
-    {ψd ψ : n → R}
-    (hψ : ∀ m, S.AnticommutesWithModes (ψd m) ∧ S.AnticommutesWithModes (ψ m) ∧
-      ∀ ℓ, Commute (ψd m) (S.P ℓ) ∧ Commute (ψ m) (S.P ℓ))
-    {Ω : R} (hΩ : ∀ r, S.ffDag r * Ω = Ω) :
-    S.globalConj (ψd ⬝ᵥ (((List.range N).map W).prod *ᵥ ψ)) * Ω =
-      (-(Complex.I ^ N)) • ((((List.range N).flatMap fun j ↦ O.xiLinks (ℓ j)).map S.P).prod *
-        ((fun m ↦ ψd m * S.c (v 0)) ⬝ᵥ
-          (((List.range N).map W).prod *ᵥ fun m ↦ S.c (v N) * ψ m)) * Ω) := by
-  rw [S.globalConj_string (rev := fun _ ↦ false) (fun j hj ↦ by simpa using hends j hj) hW hψ hΩ,
-    O.crossings_xiLinks_of_order hends hinj hord, neg_one_pow_pred_mul_neg_I_pow hN]
-  simp
-
 omit [DecidableEq E] [DecidableEq n] in
 /-- **The transformed plaquette operator at every plaquette**, `HBtr`, for the order
 `h, v, h', v'` with links possibly missing at the boundary. The plaquette has corners `x₀` (lower
@@ -645,7 +576,7 @@ left links that exist). Then `Φ(Tr(U_a U_b W_c W_d)) Ω = ξ_p Tr(U_a U_b W_c W
 `ξ_p = P_a P_b ∏_{M₃} P`, for `W` the adjoint link variables (`W_ℓ = U_ℓ†` in the source). In the
 bulk `M₃ = [e, f]` and this is the `ξ_p` of Fig. 2d; at the left and upper boundary the missing
 links drop out. The source treats the bulk only. Source: arXiv:1805.05347, `HBtr`,
-lines 294–301, Fig. 2d, and lines 591–615. -/
+lines 294–301, Fig. 2d, and lines 584–615. -/
 theorem globalConj_plaquette_of_order {a b c d : E} {x₀ x₁ x₂ x₃ : V}
     (ha : Λ.src a = x₀ ∧ Λ.dst a = x₁) (hb : Λ.src b = x₁ ∧ Λ.dst b = x₂)
     (hc : Λ.src c = x₃ ∧ Λ.dst c = x₂) (hd : Λ.src d = x₀ ∧ Λ.dst d = x₃)
@@ -704,7 +635,7 @@ left links that exist). Then `Φ(Tr(U_a U_b W_c W_d)) Ω = ξ_p Tr(U_a U_b W_c W
 `ξ_p = P_a P_b ∏_{M₃} P`, for `W` the adjoint link variables (`W_ℓ = U_ℓ†` in the source). In the
 bulk `M₃ = [e, f]` and this is the `ξ_p` of Fig. 2d; at the left and upper boundary the missing
 links drop out. The source treats the bulk only. Source: arXiv:1805.05347, `HBtr`,
-lines 294–301, Fig. 2d, and lines 591–615. -/
+lines 294–301, Fig. 2d, and lines 584–615. -/
 theorem globalConj_plaquette_adjoint_of_order {a b c d : E} {x₀ x₁ x₂ x₃ : V}
     (ha : Λ.src a = x₀ ∧ Λ.dst a = x₁) (hb : Λ.src b = x₁ ∧ Λ.dst b = x₂)
     (hc : Λ.src c = x₃ ∧ Λ.dst c = x₂) (hd : Λ.src d = x₀ ∧ Λ.dst d = x₃)

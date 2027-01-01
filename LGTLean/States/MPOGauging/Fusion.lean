@@ -15,11 +15,11 @@ objects; nothing here redefines a matrix product operator representation or fusi
 
 | Source | TNLean |
 |--------|--------|
-| the tensors `T_g`, bond dimension `χ_g` (lines 449–466) | `MPOTensor.GroupFamily G α` |
-| `U_g U_h = U_{gh}` (line 466) | `GroupFamily.IsNormalRepresentation` |
+| the tensors `T_g`, bond dimension `χ_g` (lines 450–452) | `MPOTensor.GroupFamily G α` |
+| `U_g U_h = U_{gh}` (line 465) | `GroupFamily.IsNormalRepresentation` |
 | `T_g` injective (line 452) | `Kraus.IsInjective (F.tensor g)` |
-| `W_{g,h}`, `W⁻¹_{g,h}`, `W⁻¹ W = 1` (`orthoMPOG`, lines 476–503) | `GroupFamily.FusionData` |
-| the trees of `eq:3cocycle` (lines 504–513) | `FusionData.leftV`, `FusionData.rightV` |
+| `W_{g,h}`, `W⁻¹_{g,h}`, `W⁻¹ W = 1` (`orthoMPOG`, lines 465–503) | `GroupFamily.FusionData` |
+| the trees of `eq:3cocycle` (lines 504–517) | `FusionData.leftV`, `FusionData.rightV` |
 | `ω(g,h,k)` (`eq:3cocycle`) | `FusionData.omega` |
 
 The source's `W⁻¹_{g,h}` is `FusionData.V g h` and its `W_{g,h}` is `FusionData.W g h`.
@@ -44,7 +44,7 @@ The source's further hypotheses are:
 
 From the exact fusion identity, the trivial associator and injectivity of the tensors, the fusion
 trees of the tensors `W` coincide as well (`LGT.MPOGauging.leftW_eq_rightW`): the source uses
-this for the group law of the local operators (lines 710–772) without stating it.
+this for the group law of the local operators (lines 709–773) without stating it.
 
 The remaining results give the trees entrywise, with the products of group elements as
 variables, so that the identifications of the bond spaces of equal products are absorbed into the
@@ -58,7 +58,7 @@ of the product bond space `Fin (χ_g * χ_h)` is the leg `g`, drawn above the le
 In `eq:vectore` the source writes `⟨v|` on the leg of `W_{g,e}` that points to the left and `|v⟩`
 on the leg of `W⁻¹_{g,e}` that points to the right; both are read here as the contraction with
 the components `v_l`, which is how the vector `|v⟩` of the gauge field enters the gauging map
-(lines 852–857).
+(lines 850–852).
 
 Source: Garre-Rubio and Kull, arXiv:2209.07355v2, lines 447–679.
 
@@ -88,7 +88,7 @@ variable {G : Type} [Group G] {α : Type*} [Fintype α] {F : GroupFamily G α}
 
 /-! ### The hypotheses of the source -/
 
-/-- **Exact fusion tensors** (arXiv:2209.07355, `eq:fusiontensors`, lines 476–495): every letter
+/-- **Exact fusion tensors** (arXiv:2209.07355, `eq:fusiontensors`, lines 477–494): every letter
 of the stacked product of `T_g` and `T_h` is `W_{g,h} T_{gh} W⁻¹_{g,h}`, with `W⁻¹_{g,h} = V g h`.
 -/
 def IsExactFusion (fd : F.FusionData) : Prop :=
@@ -133,7 +133,7 @@ def IsZMatrix (fd : F.FusionData)
 /-! ### The trivial associator is a trivial three-cocycle -/
 
 /-- **The source's non-anomaly gives a trivial three-cocycle**: if the fusion trees coincide
-(`3cocytriv`, lines 650–666), the anomaly three-cochain `ω` of `eq:3cocycle` (lines 504–513),
+(`3cocytriv`, lines 650–666), the anomaly three-cochain `ω` of `eq:3cocycle` (lines 504–517),
 TNLean's `FusionData.omega`, is one. -/
 theorem omega_eq_one (hF : F.IsNormalRepresentation) {fd : F.FusionData}
     (htriv : IsTrivialAssociator fd) : fd.omega = 1 :=
@@ -297,9 +297,9 @@ theorem tripleTensor_eq_right (hfus : IsExactFusion fd) (g h k : G) (p : α × �
   simp only [Matrix.mul_assoc]
 
 /-- **The fusion trees of the tensors `W` coincide**: with exact fusion tensors, a trivial
-associator and injective tensors (arXiv:2209.07355, lines 452, 476–503 and 650–666),
+associator and injective tensors (arXiv:2209.07355, lines 452, 465–503 and 650–666),
 `(W_{g,h} ⊗ 1) W_{gh,k} = (1 ⊗ W_{h,k}) W_{g,hk}`. The source uses this in the group law of the
-local operators (lines 710–772). -/
+local operators (lines 709–773). -/
 theorem leftW_eq_rightW (hfus : IsExactFusion fd) (htriv : IsTrivialAssociator fd)
     (hinj : ∀ g, Kraus.IsInjective (F.tensor g)) (g h k : G) :
     fd.leftW g h k = fd.rightW g h k := by

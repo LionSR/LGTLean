@@ -68,7 +68,7 @@ def fluxBound : ℤ :=
 link. -/
 theorem abs_flux_le (occ : Fin (L + 1) → Bool) (e : Fin L) : |flux bg occ e| ≤ fluxBound bg :=
   calc |flux bg occ e| ≤ ∑ k ∈ Finset.Iic (Fin.castSucc e), |charge bg occ k| :=
-        Finset.abs_sum_le_sum_abs _ _
+        by rw [flux, gaussFlux]; exact Finset.abs_sum_le_sum_abs _ _
     _ ≤ ∑ k ∈ Finset.Iic (Fin.castSucc e), (|bg k| + 1) :=
         Finset.sum_le_sum fun k _ ↦ abs_chargeOf_le _ _
     _ ≤ fluxBound bg :=

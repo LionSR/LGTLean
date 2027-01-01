@@ -1,0 +1,71 @@
+\documentclass{article}
+
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\input{command}
+
+\title{Which Wilson Loops Follow the Area at Small $z$}
+\author{}
+\date{2026-12-24}
+
+\begin{document}
+\maketitle
+\gapnote{clarification}{resolved}
+
+\section{Source}
+
+Zohar, Wahl, Burrello and Cirac~\cite{Zohar2016Projected}, file \texttt{SU2PEPS.tex},
+lines 1584--1592, discuss the Wilson loops of the pure gauge $\mathrm{SU}(2)$ state with
+$t=x=0$ for small $z$. The rectangles $1\times l$ are of the order $z^{4l}$, and the
+$2\times2$ square is ``consistent with this behavior as well'', with
+$\langle\mathcal W(2\times2)\rangle\propto z^{16}$, the order $z^{4A}$ of the area $A$. ``The
+mechanism of obtaining larger loops from the product of single plaquette contributions breaks
+down, though, when considering larger loops'': there are configurations along the loop ``with an
+amplitude scaling roughly as $z^{4P_W}$, where $P_W$ is the perimeter'', which are ``less
+relevant'' for ``small loops, or loops of the kind $1\times l$'' and dominate for large ones.
+
+\section{Clarification}
+
+The source does not say at which size the area stops to determine the order. On the
+$L\times L$ torus with a staggering of the vertices the formalization finds, for real $z$,
+\begin{align}
+    \langle\mathcal W(2\times2)\rangle&=\tfrac{39}{512}\,z^{16}+O(z^{18}), & L&\ge4,\\
+    \langle\mathcal W(3\times3)\rangle&=\tfrac{81}{131072}\,z^{28}+O(z^{30}), & L&\ge5.
+\end{align}
+So the $2\times2$ square has the order of the source, and the $3\times3$ square is already one of
+the larger loops: its order is $28$, below $4A=36$.
+
+For $2\le l,w<L-1$ and the perimeter $P=2(l+w)$ also
+$\langle\mathcal W(l\times w)\rangle=O(z^{3P-8})$. The links of the loop carry an odd number of
+virtual fermions; at each of the $P-4$ vertices where the loop goes straight the state needs as
+many fermions on the links across the loop as along it, hence at least two more. For the two
+squares above the bound is the order. This is an upper bound on the size of the loop only. That
+the order grows at most linearly with the perimeter, as the source argues with its
+configurations along the loop, is not formalized.
+
+The statements of the source are not contradicted; it names only the rectangles $1\times l$ and
+the $2\times2$ square as following the area.
+
+\section{Formal status}
+
+\begin{itemize}
+  \item \texttt{LGT.SquareLoop.expect\_wilsonLoop\_square\_isBigO} in
+    \texttt{LGTLean/Examples/PEPS/SquareLoop.lean}: the $2\times2$ square.
+  \item \texttt{LGT.SquareLoopThree.expect\_wilsonLoop\_square\_isBigO} and
+    \texttt{LGT.SquareLoopThree.not\_isBigO\_of\_lt} in
+    \texttt{LGTLean/Examples/PEPS/SquareLoopThree.lean}: the $3\times3$ square, and that it is
+    not of a higher order than $28$.
+  \item \texttt{LGT.LoopOrder.expect\_wilsonLoop\_boxPath\_isBigO} in
+    \texttt{LGTLean/Examples/PEPS/LoopOrder.lean}: the bound for rectangles.
+\end{itemize}
+
+\begin{thebibliography}{1}
+\bibitem{Zohar2016Projected}
+E. Zohar, T. B. Wahl, M. Burrello and J. I. Cirac,
+\emph{Projected entangled pair states with non-Abelian gauge symmetries: an
+$SU(2)$ study}, arXiv:1607.08115.
+\end{thebibliography}
+
+\end{document}

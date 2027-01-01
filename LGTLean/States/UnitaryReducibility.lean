@@ -30,10 +30,11 @@ This file mentions no gauge theory; it belongs in QICLean next to `ProjectiveRep
 and moves there with the next QICLean pin, together with `LGTLean.States.CompactReducibility`
 and `LGTLean.States.CompleteReducibility`.
 
-Source: Kull, Molnár, Zohar and Cirac, arXiv:1708.00362v2, lines 457–463 (projective unitary
+Source: Kull, Molnár, Zohar and Cirac, arXiv:1708.00362v2, lines 459–463 (projective unitary
 representations; "all representations will be assumed to be unitary and finite dimensional"),
-and the proofs of `prop:HBsturct` (lines 1940–1949) and `lem:WigEckClassA` (lines 2320–2336),
-which quote complete reducibility from the literature.
+and the proofs of `prop:HBsturct` (lines 1940–1949), where complete reducibility (stated without
+proof at lines 481–486) is used, and of `lem:WigEckClassA` (lines 2320–2336), where the
+decomposition of a tensor product is used.
 
 ## Main definitions
 
@@ -100,7 +101,7 @@ theorem conjTranspose_mulVec_mem [DecidableEq ι] {U : Matrix ι ι ℂ} (hU : U
   obtain ⟨x, hx⟩ := (LinearMap.injective_iff_surjective.mp hf) ⟨w, hw⟩
   have hx' : U *ᵥ (x : ι → ℂ) = w := congrArg Subtype.val hx
   rw [← hx', mulVec_mulVec, hUU, one_mulVec]
-  exact x.2
+  exact x.property
 
 /-- **Complete reducibility of a unitary family.** For any family of unitary matrices, every
 subspace `S` invariant under all of them has an invariant complement, its orthogonal complement:

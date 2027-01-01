@@ -59,7 +59,7 @@ analysis for `N_f = 2`. arXiv:1310.6645, line 201, repeats the threshold as a fa
 `N_f = 3, 4, 5`, the last two at `P = diag(1,-1,-1)` up to a center element, `A = 2`, `μ = 0.962`, and `-0.270` for `N_f = 6`. So
 the claim appeared to be true, and `N_f = 5` is close to the boundary.
 
-**Status: proved in Lean** (`LGTLean/SubsetMethod/`), for `N_f = 1, …, 5`, with the Haar average not involved: the
+**Status: proved in Lean** (`LGTLean/Models/SubsetMethod/`), for `N_f = 1, …, 5`, with the Haar average not involved: the
 statement is pointwise in `P`.
 
 | Statement | Declaration |
@@ -95,7 +95,7 @@ found no later paper that settles the question; it was not exhaustive.
 | `N_f ≥ 4`: a negative weight on a `3 × 3` block, one baryon and three mesons | `resolvedWeight_ring_neg` |
 | `N_f ≥ 5`: a negative weight on a plaquette, two baryons and no mesons | `resolvedWeight_plaquette_neg`, `weight_plaquette_neg` |
 
-The files are `LGTLean/DualWeights/ScalarBaryons.lean` and `ScalarMesons.lean`. Both hold for every mass and chemical potential.
+The files are `LGTLean/Models/DualWeights/ScalarBaryons.lean` and `ScalarMesons.lean`. Both hold for every mass and chemical potential.
 
 **The example for `N_f ≥ 5`.** Two baryons run around one plaquette. Their flavors are `125, 345` on the first link, `135, 245` on
 the second and `145, 235` on the last two. After the integration over the scalar fields the weight is negative, for every
@@ -157,7 +157,7 @@ that they are positive for all values of q₁, …, q_{2v+1}. While we don't hav
 Monte-Carlo simulations with over 10¹⁴ Metropolis updates in total we have explicitly checked that the values of vertex
 function were always positive." The definition is in line 1690; for small momenta the source proves it in an appendix.
 
-**Status: proved in Lean** (`LGTLean/DualWeights/ChiralModelVertex.lean`: `vertex_eq`, `vertex_pos`), for every number of
+**Status: proved in Lean** (`LGTLean/Models/DualWeights/ChiralModelVertex.lean`: `vertex_eq`, `vertex_pos`), for every number of
 legs, every dimension and every bare mass `m₀ ≠ 0`; in the source `m₀² = λ/4`.
 
 *Proof.* With `S_j = q₁ + ⋯ + q_j` and `S₀ = 0` the vertex function is
@@ -173,7 +173,7 @@ The question whether the complexity can be reduced using a different parameteriz
 `P^ρ` are defined in `DecouplingOperators`, and their number `n_ρ` in `numberOfOperators` (line 298).
 
 **Answer: they are dependent**, and the number of terms can be reduced, for `N ≥ 2`, `q ≥ 1` and `(q, p) ≠ (1, 0)`.
-**Status: proved in Lean** (`LGTLean/DualWeights/DecouplingOperators.lean`), except for the formula at the end.
+**Status: proved in Lean** (`LGTLean/Models/DualWeights/DecouplingOperators.lean`), except for the formula at the end.
 
 | Statement | Declaration |
 |---|---|

@@ -1,0 +1,43 @@
+\documentclass{article}
+
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\input{command}
+
+\title{The $\mathbb{Z}_4$ Gauge Theory as Two Copies of the $\mathbb{Z}_2$ Theory: Scope}
+\author{}
+\date{2026-12-26}
+
+\begin{document}
+\maketitle
+\gapnote{scope-restriction}{open}
+
+\section{Source}
+
+Wu and Liu, arXiv:2503.20566v3, file \texttt{main\_v2.tex}, lines 246--247:
+``for the 3D classical gauge theories, the $\mathbb{Z}_4$ theory is proven to
+be equivalent to the $\mathbb{Z}_2\times\mathbb{Z}_2$ theory. While no proof
+is available in the quantum case, we \emph{conjecture} the equivalence
+here.'' The Hamiltonian is that of lines 150--160, without matter, and the
+lattices of the computations are square lattices with open boundaries. The
+source does not say what equivalence means.
+
+\section{Deviation}
+
+The formalized statement
+(\texttt{LGT.Z4Square.unitary\_physicalHamiltonian}) is for the open square
+lattice of a rectangle with any number of plaquettes and for the sector
+without charges: a unitary between the gauge-invariant spaces transforms the
+$\mathbb{Z}_4$ Hamiltonian into $\tfrac12 H_2\otimes1+1\otimes\tfrac12 H_2$,
+with the same couplings.
+
+On a torus this statement is false in the full gauge-invariant space: by
+exact diagonalization on the torus with $2\times2$ plaquettes, both spaces
+have dimension $1024$, the lowest eigenvalues agree and the spectra differ
+(\texttt{docs/conjectures/numerics/z4\_two\_copies\_of\_z2.py}). A statement for
+each sector of the fluxes around the torus is not treated. Sectors with
+charges and the theory with matter are not treated.
+
+\end{document}

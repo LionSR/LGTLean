@@ -14,9 +14,13 @@ or the matter field, and gauge-invariant tensor network states. It depends on
 **Scope.** Finite lattices; gauge groups that are finite, or compact with link
 spaces in the flux or representation basis, where operators act on finitely
 supported wave functions and the untruncated theory is algebra. Truncations
-come after the untruncated statements, as compressions of them. The Euclidean
-formulation, the continuum limit and the analytic theory of the untruncated
-Hamiltonian are out of scope. See `docs/plan.md` for the architecture, the staged plan and its sources.
+come after the untruncated statements, as compressions of them. Since 2026-12-23
+the scope also includes the analytic theory of the untruncated Hamiltonian on `L²`
+of the gauge group, infinite volume, the Euclidean formulation and the continuum
+limit (Stages 11–15). See `docs/plan.md` for the architecture, the staged plan and
+its sources, and `docs/mass_gap.md` for the gap theorems. The mass gap of the
+four-dimensional continuum theory is open: never present a conditional or
+strong-coupling statement as a proof of it.
 
 ## Build Commands and Mathlib Cache Policy
 
@@ -27,11 +31,17 @@ or cache-cleared worktree. Fetch and verify the prebuilt cache before any build.
 lake exe cache get
 test -f .lake/packages/mathlib/.lake/build/lib/lean/Mathlib.olean
 lake build
+lake build LGTComparator
 lake build LGTLean.Path.To.File
 
-# Check for sorrys/axioms in changed files
-rg -n "sorry|axiom" LGTLean/Path/To/File.lean || true
+# Architecture, paper-gap, citation, and integrity checks
+python3 scripts/check_import_layers.py
+python3 scripts/check_paper_gaps.py
+python3 scripts/check_citations.py
+rg -n "sorry|admit|native_decide|unsafeCast|^\s*axiom\b" LGTLean LGTLean.lean comparator/*/Solution.lean || true
 ```
+
+Standalone numerical and exact-arithmetic check scripts live in `scripts/numerics/`.
 
 QICLean and TNLean have no prebuilt cache: the modules of those libraries that
 LGTLean imports are compiled on the first build. Keep the import closure of
@@ -58,10 +68,11 @@ the layers below `States` small.
 | **Rep** | `LGTLean/Rep/` | Representations of the observable algebra, the gauge-invariant subspace, sectors, intertwiners | Gauge |
 | **Realization** | `LGTLean/Realization/` | Concrete link and matter algebras: finite groups, the flux basis of an abelian group, the representation basis of `SU(2)`, spins and hard-core bosons | Rep |
 | **Reduction** | `LGTLean/Reduction/` | Elimination of the gauge field and of the matter field, dualities, truncations | Realization |
-| **Models** | `LGTLean/Models/` | One directory for each model | Reduction |
+| **Models** | `LGTLean/Models/` | One directory for each model (no loose files directly under `Models/`) | Reduction |
 | **States** | `LGTLean/States/` | Gauge-invariant matrix product states and projected entangled pair states, the gauging map | all of the above, TNLean |
+| **Examples** | `LGTLean/Examples/` | Concrete instantiations, cross-model theorems, counterexamples, and paper-specific applications | all of the above |
 
-Imports point downward. Nothing below `States` imports TNLean. The design, the
+Imports point downward (enforced by `scripts/check_import_layers.py` in CI). Nothing below `States` imports TNLean. The design, the
 conventions (orientation, left and right translations, Gauss law) and the
 staged plan are in `docs/plan.md`; its Status section says what is done and
 what is next, and is updated in the same commit as the work.
@@ -106,7 +117,13 @@ this file is silent, TNLean's `CLAUDE.md` and `docs/` apply.
 - **Proof integrity blockers**: `sorry`, `admit`, `native_decide`,
   `unsafeCast`, `axiom`, circular reasoning.
 - **Paper references**: cite the source passage in docstrings by arXiv number
-  and equation, theorem or line range.
+  and equation, theorem or line range. Never cite from memory: open the source,
+  or confirm the bibliographic data and the statement by a search, and give a
+  theorem or section number only if it was seen. What cannot be checked is
+  described without a reference. Every cited arXiv source is listed in
+  `scripts/fetch_papers.py` and `Papers/NOTICE.md`; after fetching the sources
+  run `python3 scripts/check_citations.py`, which compares labels, versions and
+  line numbers with them, before a commit that changes a citation.
 - **No Lean test fixtures**: no test libraries and no per-theorem
   `#print axioms` or `#guard_msgs` files.
 
@@ -122,6 +139,18 @@ material includes the quantum double and toric code under
 `QICLean/Representation/GaussOperator.lean`, common fixed subspaces in
 `QICLean/Algebra/Module/CommonFixedSubmodule.lean`, and the Schur–Weyl modules
 under `QICLean/Representation/SchurWeyl/`.
+
+After adding several modules, compare the built library with itself and with its
+dependencies. The program is in QICLean, checked out next to this repository, and
+needs about 14 GB of memory:
+
+```bash
+lake env lean --run ../QICLean/scripts/redundant.lean LGTLean
+```
+
+It lists statements and definitions that occur more than once, statements that
+QICLean or TNLean already prove, and private declarations without use. Keep the
+proof in the lowest layer, make it public there, and delete the others.
 
 ### General rules
 

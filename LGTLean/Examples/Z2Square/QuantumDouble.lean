@@ -22,7 +22,7 @@ The sign representation of `ℤ₂` is faithful, its character `±1` attaining t
 at the identity. For `β > 0` the gauge-invariant ground space of the magnetic Hamiltonian
 `-β Σ_p (W_p + W_p†) = -2β Σ_p W_p` is therefore the ground space of the toric code.
 
-Source: Zohar and Burrello, arXiv:1409.3085v2, lines 600–605.
+Source: Zohar and Burrello, arXiv:1409.3085v2, lines 601–605.
 
 ## Main results
 
@@ -48,14 +48,10 @@ theorem quantumDoubleGroundSpace_eq_toricCodeGroundSpace :
   simp only [GroupElement.IsFlat, ← fluxMap_torus]
   rfl
 
-/-- The character of the sign representation is the sign. -/
-theorem trace_sign (u : ℤˣ) : (sign u).trace = ((u : ℤ) : ℂ) := by
-  simp [Matrix.trace, signChar]
-
 /-- **The gauge-invariant ground space of the magnetic Hamiltonian of `ℤ₂`** in the sign
 representation, for `β > 0`, is the ground space of the toric code: the gauge-invariant
 eigenspace of `-β Σ_p (W_p + W_p†)` at its least eigenvalue `-2βL²`. Source: arXiv:1409.3085v2,
-lines 600–605. -/
+lines 601–605. -/
 theorem toricCodeGroundSpace_eq_physical_inf_eigenspace_magneticHamiltonian {β : ℝ}
     (hβ : 0 < β) :
     toricCodeGroundSpace L = (system (L := L)).physical ⊓

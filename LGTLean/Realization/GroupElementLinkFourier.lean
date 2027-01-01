@@ -198,7 +198,7 @@ theorem star_fourierProd_dotProduct [DecidableEq ι] (hU : ∀ J g, D J g ∈ un
         simp [Matrix.mul_apply, conjTranspose_apply]
     _ = _ := by
         rw [h1]
-        simp only [one_apply, Fintype.prod_boole, forall_sigma_mk_eq_iff]
+        simp only [Matrix.one_apply, Fintype.prod_boole, forall_sigma_mk_eq_iff]
 
 variable (D) (Λ : Lattice V E)
 

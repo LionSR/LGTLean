@@ -1,0 +1,85 @@
+\documentclass{article}
+
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\input{command}
+
+\title{The Local Schrieffer--Wolff Transformation for a Nondegenerate Local Vacuum}
+\author{}
+\date{2026-12-23}
+
+\begin{document}
+\maketitle
+\gapnote{scope-restriction}{open}
+
+\section{Source}
+
+Bravyi, DiVincenzo and Loss, \emph{Schrieffer--Wolff transformation for quantum
+many-body systems}, Ann. Phys. 326 (2011) 2793, arXiv:1105.0675, source file
+\texttt{longSWpaper\_v5.tex}, lines 1799--2145. Theorem \texttt{thm:local}
+(line 1938) states that for $H_0$ a sum of terms on single spins with gap
+$\Delta$ and $V$ a sum of two-spin terms the ground state energy of the
+effective Hamiltonian of order $n$ approximates that of $H_0+\epsilon V$ up to
+$O(N|\epsilon|^{n+1})$ if $|\epsilon|<\epsilon_c=\Omega(\Delta n^{-2})$. Lemma
+\texttt{lemma:new} (line 1558) states that a block-diagonal perturbation of
+$H_0$ by terms on $k$ spins of strength $J$ with $2^{k+2}J<\Delta$ has a ground
+state in the ground space $\mathcal P_0$ of $H_0$.
+
+\section{Deviation}
+
+The formal statement on the ground state energy has three restrictions.
+\begin{itemize}
+\item Every site has a single ground state. The source has a ground space of
+any dimension at every site, and its effective Hamiltonian acts on their
+product.
+\item The order is $n=2$.
+\item The generator is a product of exponentials, one for each order, in place
+of the exponential of a sum. The effective Hamiltonians of the two forms agree
+at second order.
+\end{itemize}
+In other respects it is more general. The unperturbed operator may be unbounded
+on a Hilbert space of any dimension, and it need not be a sum of terms on
+single sites, only bounded below by $e_0+\Delta$ times the number of excited
+sites. The terms of $V$ act on any number of sites. The constants are explicit:
+the error is at most $8(ckJ)^2\sum_a\|V_a\|$ if $8J\le\Delta$ and $4ckJ\le1$,
+where $c$ is the inverse of the least energy created by a term.
+
+\section{The gap}
+
+Neither the source nor the formal development proves for a general $V$ that the
+gap above the ground state is bounded below uniformly in the number of sites.
+The proof gives for vectors orthogonal to the trial state the lower bound
+$E_2+\Delta-8J-\rho$ with $\rho=8(ckJ)^2\sum_a\|V_a\|$, which grows with the
+volume. If all terms are block-diagonal, the gap is at least $\Delta-2J$,
+uniformly in the volume.
+
+\section{The instances}
+
+The strong-coupling expansion of arXiv:1503.02312v2, lines 1077--1157, is
+proved for compact quantum electrodynamics without and with fermions or
+hard-core bosons, and for $SU(2)$ with static fermions only. With hopping
+$SU(2)$ fermions the vacuum is still nondegenerate for nonzero masses, but the
+operators that create the fermions outside a region from the vacuum have to be
+even, and this construction is not formalized.
+
+\section{Elimination}
+
+The transformation itself has no restriction on the ground space. With
+degenerate local ground spaces the diagonal blocks $P_aD_aP_a$ are operators
+in place of scalars, and the lower bound on the energy requires the argument of
+\texttt{lemma:new}. Higher orders repeat the splitting of the terms, for which
+\texttt{ManyBody.CommutatorSolution} contains the recursion if $H_0$ is
+bounded.
+
+\section{Formal status}
+
+\texttt{ManyBody.LocalStep.norm\_rotated\_sub\_le} and
+\texttt{ManyBody.LocalStep.norm\_rotated\_rotated\_sub\_le} are the
+transformations of first and second order,
+\texttt{ManyBody.IsLocalVacuum.abs\_lowestEnergy\_sub\_le} is the statement on
+the ground state energy, and
+\texttt{ManyBody.IsLocalVacuum.gap\_of\_blockDiagonal} is the uniform gap.
+
+\end{document}

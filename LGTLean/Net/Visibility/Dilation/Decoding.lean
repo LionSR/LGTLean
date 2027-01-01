@@ -1,0 +1,71 @@
+/-
+Copyright (c) 2026 LGTLean contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: LGTLean contributors
+-/
+import LGTLean.Net.Visibility.Dilation.Distortion
+import LGTLean.Net.Visibility.Dilation.Residual
+import LGTLean.Net.Visibility.Dilation.Privacy
+
+/-!
+# A coherent decoder implies privacy with arbitrary side information
+
+A decoder error bound on the system alone gives a bound with the
+same scale when the input is entangled with an arbitrary reference.
+Two states with identical reference marginal have one common ideal
+expectation.
+
+These finite-register lemmas belong with site placement and channels in QICLean.
+-/
+
+open Finset Matrix QuantumCircuit ManyBody.SpectralFlow
+open scoped InnerProductSpace Matrix.Norms.L2Operator
+
+noncomputable section
+
+namespace ManyBody.Visibility.Dilation
+
+variable {T R Z : Type} [Fintype T] [Fintype R] [Fintype Z]
+  {W : Submodule ℂ (EuclideanSpace ℂ T)}
+  {e : T × R ≃ Z} {v w : EuclideanSpace ℂ Z}
+
+local notation "ℍ" => EuclideanSpace ℂ T
+local notation "ℙ" => EuclideanSpace ℂ Z
+
+variable [DecidableEq T] [DecidableEq Z] {ι : Type} [Fintype ι]
+  {D : ι → Matrix T T ℂ} {b : ι → EuclideanSpace ℂ T} {z : EuclideanSpace ℂ T}
+  {ε : ℝ} {O : Matrix Z Z ℂ}
+
+theorem approximate (h : Decodes b D z ε) (hε : 0 ≤ ε) (ho : ‖O‖ ≤ 1)
+    (hc : ∀ r s i, Commute (D i) (block e O r s))
+    (hv : ∀ i, slice e v i ∈ Submodule.span ℂ (Set.range b)) (nv : ‖v‖ = 1) :
+    ‖⟪v, toEuclideanLin O v⟫_ℂ - reference e O v z‖ ≤ 2 * ε := by
+  choose c he using fun i ↦ (Submodule.mem_span_range_iff_exists_fun ℂ).1 (hv i)
+  have he' : ∀ i, slice e v i = ∑ j, c i j • b j := fun i ↦ (he i).symm
+  rw [← actual_test h.complete hc, ← ideal_test h he']
+  exact distortion ho (by rw [actual_norm _ h.complete, nv, one_pow])
+    (by rw [ideal_norm h he', nv, one_pow]) hε (joint_error h nv he')
+
+variable {V : Type} [Fintype V] [DecidableEq V] {X : V → Type}
+  [∀ i, Fintype (X i)] [∀ i, DecidableEq (X i)] {K : Finset V}
+  {Y : Submodule ℂ (EuclideanSpace ℂ (Config X))}
+
+/-- **Privacy against all joint tests**, with no factor for the
+logical dimension or the side information dimension. -/
+theorem Private.of_decoder (h : HasDecoder X ι Y K ε) (hε : 0 ≤ ε) :
+    Private X Y K (4 * ε) := by
+  obtain ⟨b, D, z, rfl, hD, hd⟩ := h
+  intro R Z _ _ _ e v w hp hv O ho S hs hO
+  have hc (r s : R) (i : ι) : Commute (D i) (block e O r s) :=
+    commute_of_mem_supportedOperators_of_disjoint (hD i) (hO r s) hs.symm
+  have hl := (Complex.abs_re_le_norm _).trans (approximate hd hε ho hc hp.left hv)
+  have hr := (Complex.abs_re_le_norm _).trans
+    (approximate hd hε ho hc hp.right (hp.norm_eq.symm.trans hv))
+  have he : reference e O v z = reference e O w z := by simp only [reference, hp.gram]
+  rw [he, Complex.sub_re, abs_le] at hl
+  rw [Complex.sub_re, abs_le] at hr
+  linarith
+
+end ManyBody.Visibility.Dilation
+
+end

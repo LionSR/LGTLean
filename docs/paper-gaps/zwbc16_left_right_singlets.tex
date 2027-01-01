@@ -1,0 +1,72 @@
+\documentclass{article}
+
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\input{command}
+
+\title{Exchange of Left and Right Transformations}
+\author{}
+\date{2026-12-23}
+
+\begin{document}
+\maketitle
+\gapnote{clarification}{resolved}
+
+\section{Source}
+
+Zohar, Wahl, Burrello and Cirac~\cite{Zohar2016Projected}, file \texttt{SU2PEPS.tex},
+lines 333--361, consider the transformation $\widehat\Theta_g$ of the fermions of a vertex
+that acts by $\alpha_m^\dagger\mapsto\alpha_n^\dagger D_{nm}(g^{-1})$ on some legs and by
+$\alpha_m^\dagger\mapsto D_{mn}(g)\alpha_n^\dagger$ on the others, and the transformation
+$\widehat\Theta'_g$ with the two rules exchanged. Statement~1 is
+\begin{align}
+    \widehat\Theta_gA\widehat\Theta_g^\dagger=A\ \text{ for all }g
+    \quad\Longleftrightarrow\quad
+    \widehat\Theta'_gA\widehat\Theta_g^{\prime\dagger}=A\ \text{ for all }g .
+    \label{eq:zwbc16_lr_statement}
+\end{align}
+The proof says that the singlets of right and of left rotations are the same states, and
+gives no reason.
+
+\section{Proof}
+
+For a unitary matrix $g$ with complex conjugate $\overline g$ one has
+$\overline g^{\,-1}=g^{\mathsf T}$, hence
+\begin{align}
+    \widehat\Theta'_g=\widehat\Theta_{\overline g} .
+    \label{eq:zwbc16_lr_conjugate}
+\end{align}
+If the group contains $\overline g$ with $g$, then (\ref{eq:zwbc16_lr_statement}) follows,
+for every operator $A$. This is the case for $SU(N)$ and
+$U(N)$.\footnote{Formal declarations, in
+\path{LGTLean/Examples/PEPS/LeftRightSinglets.lean}:
+\leanid{LGT.LeftRightSinglets.exchanged_eq},
+\leanid{LGT.LeftRightSinglets.commute_transform_iff_of_closed} and
+\leanid{LGT.LeftRightSinglets.commute_transform_iff}.}
+
+The condition is needed. The group $\{1,\sigma\}\subset U(2)$ with
+\begin{align}
+    \sigma=\begin{pmatrix}0&-i\\ i&0\end{pmatrix}
+    \label{eq:zwbc16_lr_subgroup}
+\end{align}
+does not contain $\overline\sigma=-\sigma$, and the operator
+$\alpha_1^\dagger+i\alpha_2^\dagger$ on one leg is invariant under $\widehat\Theta_g$ and
+not under $\widehat\Theta'_g$.\footnote{Formal declaration, in
+\path{LGTLean/Examples/PEPS/LeftRightSinglets.lean}:
+\leanid{LGT.LeftRightSinglets.exists_subgroup_commute_transform_not_exchanged}.}
+
+\section{Verdict}
+
+Statement~1 is correct for $SU(2)$, with the reason (\ref{eq:zwbc16_lr_conjugate}). It does
+not extend to every subgroup of $U(2)$.
+
+\begin{thebibliography}{1}
+\bibitem{Zohar2016Projected}
+E. Zohar, T. B. Wahl, M. Burrello and J. I. Cirac,
+\emph{Projected entangled pair states with non-Abelian gauge symmetries: an
+$SU(2)$ study}, arXiv:1607.08115.
+\end{thebibliography}
+
+\end{document}

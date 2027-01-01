@@ -1,0 +1,71 @@
+\documentclass{article}
+
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\input{command}
+
+\title{The Isospin Chemical Potential of Two Flavours}
+\author{}
+\date{2026-12-25}
+
+\begin{document}
+\maketitle
+\gapnote{local-correction}{resolved}
+
+\section{Source}
+
+Bender, Emonts and Cirac~\cite{Bender2023Variational}, file \texttt{main.tex},
+write the chemical potentials of two flavours in terms of $N=N_1+N_2$,
+$\Delta N=N_1-N_2$ and $\mu_\pm=\mu_1\pm\mu_2$ (lines 674--684):
+\begin{align}
+    \mu_1N_1+\mu_2N_2=\frac{\mu_+}{2}N-\frac{\mu_-}{2}\Delta N.
+    \label{eq:bec23_is_printed}
+\end{align}
+For $\mu_2=0$, $\mu_1=\mu$ the energy of a sector is then printed (lines
+690--694) as
+\begin{align}
+    E_{\Delta N,N}(\mu,m)=N\frac{\mu}{2}-\Delta N\frac{\mu}{2}+E_{0,\Delta N,N}(m).
+    \label{eq:bec23_is_energy}
+\end{align}
+
+\section{Corrected statement}
+
+Inserting the definitions,
+\begin{align}
+    \mu_1N_1+\mu_2N_2=\frac{\mu_+}{2}N+\frac{\mu_-}{2}\Delta N,
+    \label{eq:bec23_is_corrected}
+\end{align}
+and the term with $\Delta N$ in~(\ref{eq:bec23_is_energy}) is
+$+\Delta N\,\mu/2$. On every lattice with at least one site,
+(\ref{eq:bec23_is_printed}) holds for the operators $N_1$, $N_2$ if and only if
+$\mu_1=\mu_2$.\footnote{Formal declarations, in
+\path{LGTLean/Models/FluxMatter/CompactQEDFlavours.lean}:
+\path{LGT.CompactQED.fermionHamiltonian_eq_add_chemical},
+\path{LGT.CompactQED.chemical_two_flavours},
+\path{LGT.CompactQED.chemical_printed_iff} and
+\path{LGT.CompactQED.commute_flavourNumber}.}
+
+\section{Consequences}
+
+The Hamiltonian without chemical potentials is symmetric under the exchange of
+the two flavours, so that $E_{0,\Delta N,N}=E_{0,-\Delta N,N}$. The printed
+formula (\ref{eq:bec23_is_energy}) is therefore the energy of the sector
+$-\Delta N$, and the transitions between the sectors, as functions of $\mu$, are
+those of the source with $\Delta N$ counted as $N_2-N_1$.
+
+\section{Verdict}
+
+The sign in front of $\Delta N$ is reversed in (\ref{eq:bec23_is_printed}) and
+(\ref{eq:bec23_is_energy}), or $\Delta N$ is meant as $N_2-N_1$.
+
+\begin{thebibliography}{1}
+\bibitem{Bender2023Variational}
+J. Bender, P. Emonts and J. I. Cirac,
+\emph{A variational Monte Carlo algorithm for lattice gauge theories with
+continuous gauge groups: a study of (2+1)-dimensional compact QED with dynamical
+fermions at finite density}, arXiv:2304.05916v1.
+\end{thebibliography}
+
+\end{document}
