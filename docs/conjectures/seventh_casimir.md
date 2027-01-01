@@ -178,8 +178,23 @@ nonempty subset of the cubic modes is invariant under `Y`.
 [Consequently](../../LGTLean/Models/SU3Vertex/CubicCuts.lean), if all
 off-diagonal entries of `Y` are nonnegative then they are positive. Indeed,
 by the double commutator a zero entry rules out every two-step path
-between the same two indices. It remains to prove the weak signs for
-`Y` and the signs of `P,Q`.
+between the same two indices.
+
+**Continuation from large baryon magnitude.** The off-diagonal entries
+of `Y` are in fact [strictly positive](../../LGTLean/Models/SU3Vertex/CubicPartnerSigns.lean)
+at every `t ≥ 0`. Set `z = 1/(t+1)`. Rescale the eigenvalues by `z²` and
+replace `Y` by `M = z³(ρY − X²)`. At `z = 0` the [limit](../../LGTLean/Models/SU3Vertex/CubicCommutatorLimit.lean)
+of `M` is tridiagonal with positive entries on the two neighbouring
+diagonals. The double commutator gives an equation off the diagonal
+
+    dᵢⱼ(z) Mᵢⱼ = 6 z³ (M²)ᵢⱼ,      dᵢⱼ(0) = (i − j)² − 1.
+
+Thus `dᵢⱼ(0)` is positive at each initial off-diagonal zero. At a negative
+minimum among the off-diagonal entries, the equation would imply
+`dᵢⱼ(z) ≤ 6 z³ Σₖ (|Mᵢₖ| + |Mₖⱼ|)`. This is impossible near zero. The
+[continuation argument](../../LGTLean/Net/CommutingPencil/Continuation.lean)
+now applies, since at every positive `z` weak signs imply strict ones.
+The signs of `P,Q` remain open.
 
 *Evidence* (`numerics/seventh_casimir_total_positivity.py`): true in all 2033 sectors tested, with up to 13 kets and quanta up to about 70, by the criterion of Gasca and Peña, in floating point with 120 digits. In the sectors where all minors were computed, the matrix of the left eigenvectors of `X` in the naive basis, the inverse Gram matrix, and the Gram
 matrix after the signs `(-1)^{i+j}`, are strictly totally positive as well, after signs and, for the first, a reversal of the order.
