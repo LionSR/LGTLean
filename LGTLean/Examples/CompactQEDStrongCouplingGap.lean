@@ -281,6 +281,21 @@ theorem eq_zero_of_cutoff
   have h4 := tendsto_nhds_unique h1 tendsto_const_nhds
   simpa using h4
 
+include hΩ hδ hχ1 hgap hspan in
+/-- A common gap for the cutoff Hamiltonians passes to the untruncated
+Hamiltonian on all fluxes. -/
+theorem isGappedGroundState_of_cutoff :
+    (hopData Λ plaq g).IsGappedGroundState Ω E₀ δ := by
+  refine ⟨hΩ.norm_eq_one, act_eq_of_isGroundVector Λ plaq hΩ, fun y hy ↦ ?_⟩
+  -- The gap of the truncations passes to the limit.
+  have h1 := hΩ.gap_le_of_mem_closure
+    (fun M : ℕ ↦ (norm_finiteL2 (windowEmb E (Finset.Icc (-(M : ℤ)) M)) _).trans (hχ1 M))
+    (le_cutoff_energy hΩ hχ1 hspan) hδ (eventually_gap_of_cutoff hχ1 hgap hspan)
+    (subset_closure (Set.mem_range_self y))
+  rw [inner_toL2, inner_toL2_eq_zero hy, norm_zero, norm_toL2_sq_eq_tsum] at h1
+  rw [form_eq]
+  refine le_trans (le_of_eq (by ring)) h1
+
 end Cutoff
 
 /-- **The gap of compact QED without a cutoff at strong coupling.** Let every plaquette have at most
@@ -299,16 +314,8 @@ theorem exists_isGappedGroundState (hg : g ≠ 0) {k d : ℕ} (hk : 1 ≤ k)
   have hδ := strongGap_pos hg hk hstrong
   choose En χ hχ1 hgap hspan hneutral using
     exists_cutoff_groundVector Λ plaq hg hk hplaq hlink hstrong
-  refine ⟨Ω, E₀, ⟨hΩ.norm_eq_one, act_eq_of_isGroundVector Λ plaq hΩ, fun y hy ↦ ?_⟩,
+  exact ⟨Ω, E₀, isGappedGroundState_of_cutoff hΩ hδ hχ1 hgap hspan,
     eq_zero_of_cutoff hΩ hδ hχ1 hgap hspan hneutral⟩
-  -- The gap of the truncations passes to the limit.
-  have h1 := hΩ.gap_le_of_mem_closure
-    (fun M : ℕ ↦ (norm_finiteL2 (windowEmb E (Finset.Icc (-(M : ℤ)) M)) _).trans (hχ1 M))
-    (le_cutoff_energy hΩ hχ1 hspan) hδ (eventually_gap_of_cutoff hχ1 hgap hspan)
-    (subset_closure (Set.mem_range_self y))
-  rw [inner_toL2, inner_toL2_eq_zero hy, norm_zero, norm_toL2_sq_eq_tsum] at h1
-  rw [form_eq]
-  refine le_trans (le_of_eq (by ring)) h1
 
 end General
 

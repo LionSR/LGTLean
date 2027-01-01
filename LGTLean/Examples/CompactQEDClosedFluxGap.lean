@@ -80,40 +80,45 @@ variable {V E : Type*} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E] (
 def closedFluxGap (g τ : ℝ) (k d : ℕ) : ℝ :=
   g ^ 2 / 2 - d * ((1 + 2 * τ) * (1 + τ * (1 + τ)) ^ (k - 1)) / g ^ 2
 
-/-- **The ground state with a cutoff** `|l_e| ≤ M`: it is unique and has no charges, and it has the
-gap `m closedFluxGap` among the states without charges, for every `M`. -/
-theorem exists_cutoff_groundVector_of_closed (hg : g ≠ 0) {τ : ℝ} {k d m : ℕ} (hk : 1 ≤ k)
+/-- A common vacuum at cutoff `M`, with a gap `δ` on all fluxes and a
+possibly larger gap `γ` on the closed fluxes. -/
+def HasCutoffGaps (g δ γ : ℝ) (M : ℕ) : Prop :=
+  0 < δ ∧
+  ∃ (E₀ : ℝ) (χ : EuclideanSpace ℂ (Config fun _ : E ↦ ↥(Finset.Icc (-(M : ℤ)) M))), ‖χ‖ = 1 ∧
+    IsGapped (configMatrix (Finset.Icc (-(M : ℤ)) M) (hamiltonianKS Λ plaq g)) E₀ δ ∧
+    groundSpace (configMatrix (Finset.Icc (-(M : ℤ)) M) (hamiltonianKS Λ plaq g)) E₀ =
+      Submodule.span ℂ {χ} ∧
+    (∀ x, windowEmb E (Finset.Icc (-(M : ℤ)) M) x ∉ fluxSector Λ 0 → χ x = 0) ∧
+    ∀ φ : (Config fun _ : E ↦ ↥(Finset.Icc (-(M : ℤ)) M)) → ℂ,
+      (∀ x, windowEmb E (Finset.Icc (-(M : ℤ)) M) x ∉ fluxSector Λ 0 → φ x = 0) →
+      E₀ * ‖WithLp.toLp 2 φ‖ ^ 2 + γ *
+        (‖WithLp.toLp 2 φ‖ ^ 2 - ‖star (WithLp.ofLp χ) ⬝ᵥ φ‖ ^ 2) ≤
+      (star φ ⬝ᵥ (configMatrix (Finset.Icc (-(M : ℤ)) M) (hamiltonianKS Λ plaq g) *ᵥ φ)).re
+
+omit [Fintype V] in
+/-- The charge-preserving shifts of the cutoff Hamiltonian, with the
+geometric hypotheses separated from the bound on the coupling. -/
+theorem isShiftFamily_hamiltonianKS (hg : g ≠ 0) {K : Finset ℤ} (h0 : 0 ∈ K) {k d m : ℕ}
+    (hk : 1 ≤ k)
     (hplaq : ∀ p, (plaq p).2.links.card ≤ k)
     (hlink : ∀ e, (Finset.univ.filter fun p ↦ e ∈ (plaq p).2.links).card ≤ d)
     (hm : ∀ l : E → ℤ, Λ.IsDivergenceFree l → l ≠ 0 →
-      m ≤ (Finset.univ.filter fun e ↦ l e ≠ 0).card) (hm1 : 1 ≤ m) (hτ : 0 < τ)
-    (hstrong : 2 * d * ((1 + τ * (1 + τ)) ^ k +
-      (1 + 2 * τ) * (1 + τ * (1 + τ)) ^ (k - 1) * (m * τ)) ≤ g ^ 4 * (m * τ)) (M : ℕ) :
-    0 < closedFluxGap g τ k d ∧
-    ∃ (E₀ : ℝ) (χ : EuclideanSpace ℂ (Config fun _ : E ↦ ↥(Finset.Icc (-(M : ℤ)) M))), ‖χ‖ = 1 ∧
-      IsGapped (configMatrix (Finset.Icc (-(M : ℤ)) M) (hamiltonianKS Λ plaq g)) E₀
-        (closedFluxGap g τ k d) ∧
-      groundSpace (configMatrix (Finset.Icc (-(M : ℤ)) M) (hamiltonianKS Λ plaq g)) E₀ =
-        Submodule.span ℂ {χ} ∧
-      (∀ x, windowEmb E (Finset.Icc (-(M : ℤ)) M) x ∉ fluxSector Λ 0 → χ x = 0) ∧
-      ∀ φ : (Config fun _ : E ↦ ↥(Finset.Icc (-(M : ℤ)) M)) → ℂ,
-        (∀ x, windowEmb E (Finset.Icc (-(M : ℤ)) M) x ∉ fluxSector Λ 0 → φ x = 0) →
-        E₀ * ‖WithLp.toLp 2 φ‖ ^ 2 + closedFluxGap g τ k d * m *
-          (‖WithLp.toLp 2 φ‖ ^ 2 - ‖star (WithLp.ofLp χ) ⬝ᵥ φ‖ ^ 2) ≤
-        (star φ ⬝ᵥ (configMatrix (Finset.Icc (-(M : ℤ)) M) (hamiltonianKS Λ plaq g) *ᵥ φ)).re := by
-  classical
+      m ≤ (Finset.univ.filter fun e ↦ l e ≠ 0).card) (hm1 : 1 ≤ m) :
+    ProductVacuum.IsShiftFamily (fun _ : E ↦ (⟨0, h0⟩ : K))
+      (fun _ a ↦ g ^ 2 / 2 * ((a : ℤ) : ℝ) ^ 2)
+      (plaquetteShiftSupport fun p ↦ (plaq p).2.flow)
+      (plaquetteShift K (-((g ^ 2)⁻¹ / 2)) fun p ↦ (plaq p).2.flow)
+      (fun x ↦ Λ.divergence fun e ↦ (x e : ℤ)) (g ^ 2 / 2) ((g ^ 2)⁻¹ / 2) k (2 * d) m := by
   have hg2 : 0 < g ^ 2 := by positivity
   have habs : |(-((g ^ 2)⁻¹ / 2) : ℝ)| = (g ^ 2)⁻¹ / 2 := by
     rw [abs_neg, abs_of_pos (by positivity)]
-  set K := Finset.Icc (-(M : ℤ)) M with hK
-  have h0 : (0 : ℤ) ∈ K := by simp [hK]
   have hflow : ∀ p, (Finset.univ.filter fun e ↦ (plaq p).2.flow e ≠ 0) ⊆ (plaq p).2.links :=
     fun p e he ↦ by
       by_contra h
       exact (Finset.mem_filter.1 he).2 ((plaq p).2.flow_eq_zero_of_notMem_links h)
-  have hshift := isShiftPerturbation_plaquettes (K := K) Λ h0
+  have hshift := isShiftFamily_plaquettes (K := K) Λ h0
     (w := fun p ↦ (plaq p).2.flow) (c := -((g ^ 2)⁻¹ / 2))
-    (f := fun a : ℤ ↦ g ^ 2 / 2 * (a : ℝ) ^ 2) (Δ := g ^ 2 / 2) (τ := τ) (k := k) (d := d) (m := m)
+    (f := fun a : ℤ ↦ g ^ 2 / 2 * (a : ℝ) ^ 2) (Δ := g ^ 2 / 2) (k := k) (d := d) (m := m)
     (by simp)
     (fun a _ ha ↦ by
       have h1 : (1 : ℝ) ≤ (a : ℝ) ^ 2 := by
@@ -124,20 +129,16 @@ theorem exists_cutoff_groundVector_of_closed (hg : g ≠ 0) {τ : ℝ} {k d m : 
     (fun e ↦ (Finset.card_le_card fun p hp ↦ by
       rw [Finset.mem_filter] at hp ⊢
       exact ⟨hp.1, hflow p (Finset.mem_filter.2 ⟨Finset.mem_univ e, hp.2⟩)⟩).trans (hlink e))
-    hm hm1 hτ (by
-      rw [habs]
-      calc _ = (g ^ 2)⁻¹ / 2 * (2 * d * ((1 + τ * (1 + τ)) ^ k +
-            (1 + 2 * τ) * (1 + τ * (1 + τ)) ^ (k - 1) * (m * τ))) := by ring
-        _ ≤ (g ^ 2)⁻¹ / 2 * (g ^ 4 * (m * τ)) := by gcongr
-        _ = _ := by field_simp)
-  have hloss := hshift.loss_lt
-  have hδ : g ^ 2 / 2 - ((2 * d : ℕ) : ℝ) * |(-((g ^ 2)⁻¹ / 2) : ℝ)| *
-      ((1 + 2 * τ) * (1 + τ * (1 + τ)) ^ (k - 1)) = closedFluxGap g τ k d := by
-    rw [habs, closedFluxGap]
-    push_cast
-    field_simp
-  obtain ⟨E₀, ψ, hψ⟩ := hshift.exists_isDressedVacuum
-  have hmatrix := diagonal_add_sum_plaquetteShift (K := K) (w := fun p ↦ (plaq p).2.flow)
+    hm hm1
+  rwa [habs] at hshift
+
+/-- The cutoff Kogut–Susskind Hamiltonian in the product vacuum coordinates. -/
+theorem diagonal_add_sum_plaquetteShift_KS (K : Finset ℤ) :
+    Matrix.diagonal (fun x ↦ (ProductVacuum.energy
+      (fun _ : E ↦ fun a : K ↦ g ^ 2 / 2 * ((a : ℤ) : ℝ) ^ 2) x : ℂ)) +
+      ∑ i, plaquetteShift K (-((g ^ 2)⁻¹ / 2)) (fun p ↦ (plaq p).2.flow) i =
+        configMatrix K (hamiltonianKS Λ plaq g) := by
+  exact diagonal_add_sum_plaquetteShift (K := K) (w := fun p ↦ (plaq p).2.flow)
     (c := -((g ^ 2)⁻¹ / 2)) (f := fun a : ℤ ↦ g ^ 2 / 2 * (a : ℝ) ^ 2)
     (T := hamiltonianKS Λ plaq g) (by
       rw [hamiltonianKS_eq, ← diagEnd_const_mul]
@@ -145,7 +146,21 @@ theorem exists_cutoff_groundVector_of_closed (hg : g ≠ 0) {τ : ℝ} {k d m : 
       funext l
       push_cast
       rw [Finset.mul_sum])
-  rw [hδ, hmatrix] at hψ
+
+/-- Two spectral bounds for the same dressed vacuum give the two cutoff
+inequalities. -/
+theorem hasCutoffGaps_of_dressed {δ γ : ℝ} (hδ : 0 < δ) {M : ℕ}
+    {o : Config fun _ : E ↦ ↥(Finset.Icc (-(M : ℤ)) M)} {E₀ : ℂ}
+    {ψ : (Config fun _ : E ↦ ↥(Finset.Icc (-(M : ℤ)) M)) → ℂ}
+    (hψ : ProductVacuum.IsDressedVacuum o
+      (configMatrix (Finset.Icc (-(M : ℤ)) M) (hamiltonianKS Λ plaq g)) δ
+      (fun x ↦ Λ.divergence fun e ↦ (x e : ℤ)) E₀ ψ)
+    (hγ : ProductVacuum.HasGapOfCharge
+      (configMatrix (Finset.Icc (-(M : ℤ)) M) (hamiltonianKS Λ plaq g))
+      (fun x ↦ Λ.divergence fun e ↦ (x e : ℤ)) 0 E₀ γ) :
+    HasCutoffGaps Λ plaq g δ γ M := by
+  classical
+  let K := Finset.Icc (-(M : ℤ)) M
   have hHherm := isHermitian_configMatrix_hamiltonianKS Λ plaq (g := g) K
   obtain ⟨hgap, hspan⟩ := hψ.isGapped hHherm
   have hcharge : ∀ x y, configMatrix K (hamiltonianKS Λ plaq g) x y ≠ 0 →
@@ -161,35 +176,67 @@ theorem exists_cutoff_groundVector_of_closed (hg : g ≠ 0) {τ : ℝ} {k d m : 
   have hspan' : groundSpace (configMatrix K (hamiltonianKS Λ plaq g)) E₀.re =
       Submodule.span ℂ {χ} := by
     rw [hspan, hχ, Submodule.span_singleton_smul_eq (isUnit_iff_ne_zero.2 hr0)]
-  refine ⟨hδ ▸ sub_pos.2 hloss, E₀.re, χ, hχ1, hgap, hspan', fun x hx ↦ ?_, fun φ hφ ↦ ?_⟩
+  refine ⟨hδ, E₀.re, χ, hχ1, hgap, hspan', fun x hx ↦ ?_, fun φ hφ ↦ ?_⟩
   · rw [hχ, PiLp.smul_apply, show (WithLp.toLp 2 ψ : EuclideanSpace ℂ _) x = ψ x from rfl,
       hψ.neutral x hx, smul_zero]
-  · exact hψ.le_re_dotProduct_of_neutral hHherm hcharge hshift.le_card_excited hχ1 hspan' φ hφ
+  · exact hψ.le_re_dotProduct_of_charge_gap hHherm hcharge hγ hχ1 hspan' φ hφ
 
-/-- **The gap of compact QED without charges.** Let every plaquette have at most `k` links, let
-every link lie in at most `d` plaquettes, and let every nonzero closed flux occupy at least `m`
-links. If `2 d (q^k + (1 + 2 τ) q^{k-1} m τ) ≤ g⁴ m τ` for some `τ > 0`, `q = 1 + τ + τ²`, the
-Kogut–Susskind Hamiltonian on all integer fluxes has a ground state among the states without static
-charges, with the gap `m (g²/2 - d (1 + 2 τ) q^{k-1} / g²) > 0`. The gap does not depend on the
-lattice. -/
-theorem exists_isGappedGroundStateOn_of_closed (hg : g ≠ 0) {τ : ℝ} {k d m : ℕ} (hk : 1 ≤ k)
+/-- **The ground state with a cutoff** `|l_e| ≤ M`: it is unique and has no charges, and it has the
+gap `m closedFluxGap` among the states without charges, for every `M`. -/
+theorem exists_cutoff_groundVector_of_closed (hg : g ≠ 0) {τ : ℝ} {k d m : ℕ} (hk : 1 ≤ k)
     (hplaq : ∀ p, (plaq p).2.links.card ≤ k)
     (hlink : ∀ e, (Finset.univ.filter fun p ↦ e ∈ (plaq p).2.links).card ≤ d)
     (hm : ∀ l : E → ℤ, Λ.IsDivergenceFree l → l ≠ 0 →
       m ≤ (Finset.univ.filter fun e ↦ l e ≠ 0).card) (hm1 : 1 ≤ m) (hτ : 0 < τ)
     (hstrong : 2 * d * ((1 + τ * (1 + τ)) ^ k +
-      (1 + 2 * τ) * (1 + τ * (1 + τ)) ^ (k - 1) * (m * τ)) ≤ g ^ 4 * (m * τ)) :
-    ∃ (Ω : ℓ²(E → ℤ, ℂ)) (E₀ : ℝ), (hopData Λ plaq g).IsGappedGroundStateOn (fluxSector Λ 0) Ω E₀
-      (closedFluxGap g τ k d * m) := by
+      (1 + 2 * τ) * (1 + τ * (1 + τ)) ^ (k - 1) * (m * τ)) ≤ g ^ 4 * (m * τ)) (M : ℕ) :
+    HasCutoffGaps Λ plaq g (closedFluxGap g τ k d) (closedFluxGap g τ k d * m) M := by
+  classical
+  have hg2 : 0 < g ^ 2 := by positivity
+  set K := Finset.Icc (-(M : ℤ)) M with hK
+  have h0 : (0 : ℤ) ∈ K := by simp [hK]
+  have hfam := isShiftFamily_hamiltonianKS Λ plaq hg h0 hk hplaq hlink hm hm1
+  have hweak : ((2 * d : ℕ) : ℝ) * ((g ^ 2)⁻¹ / 2) * ((1 + τ * (1 + τ)) ^ k +
+      (1 + 2 * τ) * (1 + τ * (1 + τ)) ^ (k - 1) * (m * τ)) ≤ g ^ 2 / 2 * (m * τ) := by
+    push_cast
+    calc _ = (g ^ 2)⁻¹ / 2 * (2 * d * ((1 + τ * (1 + τ)) ^ k +
+          (1 + 2 * τ) * (1 + τ * (1 + τ)) ^ (k - 1) * (m * τ))) := by ring
+      _ ≤ (g ^ 2)⁻¹ / 2 * (g ^ 4 * (m * τ)) := by gcongr
+      _ = _ := by field_simp
+  have hshift := ProductVacuum.IsShiftPerturbation.mk hfam hτ hweak
+  have hloss := hshift.loss_lt
+  have hδ : g ^ 2 / 2 - ((2 * d : ℕ) : ℝ) * ((g ^ 2)⁻¹ / 2) *
+      ((1 + 2 * τ) * (1 + τ * (1 + τ)) ^ (k - 1)) = closedFluxGap g τ k d := by
+    rw [closedFluxGap]
+    push_cast
+    field_simp
+  obtain ⟨E₀, ψ, hψ⟩ := hshift.exists_isDressedVacuum
+  rw [hδ, diagonal_add_sum_plaquetteShift_KS] at hψ
+  exact hasCutoffGaps_of_dressed Λ plaq (hδ ▸ sub_pos.2 hloss) hψ
+    (hψ.charge_gap 0 m hshift.le_card_excited)
+
+/-- **Removal of the electric cutoff with two different gaps.** The gap `δ` on
+the full space suffices for convergence and simplicity. The better form
+bound `γ` on the neutral sector survives unchanged. -/
+theorem exists_gaps_of_cutoff (hg : g ≠ 0) {δ γ : ℝ}
+    (hcut : ∀ M, HasCutoffGaps Λ plaq g δ γ M) :
+    ∃ (Ω : ℓ²(E → ℤ, ℂ)) (E₀ : ℝ),
+      (hopData Λ plaq g).IsGappedGroundState Ω E₀ δ ∧
+      (hopData Λ plaq g).IsGappedGroundStateOn (fluxSector Λ 0) Ω E₀ γ ∧
+      ∀ u : ℓ²(E → ℤ, ℂ), (∀ x, (hopData Λ plaq g).act u x = E₀ * u x) →
+        u = ⟪Ω, u⟫_ℂ • Ω := by
   classical
   obtain ⟨E₀, Ω, hΩ⟩ := exists_groundVector_hamiltonianKS Λ plaq hg
-  have hcut := exists_cutoff_groundVector_of_closed Λ plaq hg hk hplaq hlink hm hm1 hτ hstrong
   have hδ := (hcut 0).1
   choose En χ hχ1 hgap hspan hneutral hform using fun M ↦ (hcut M).2
   have hle := le_cutoff_energy hΩ hχ1 hspan
   have hev := eventually_gap_of_cutoff hχ1 hgap hspan
-  refine ⟨Ω, E₀, ⟨hΩ.norm_eq_one, act_eq_of_isGroundVector Λ plaq hΩ,
-    eq_zero_of_cutoff hΩ hδ hχ1 hgap hspan hneutral, fun y hy0 hy ↦ ?_⟩⟩
+  have hfull := isGappedGroundState_of_cutoff hΩ hδ hχ1 hgap hspan
+  have hunique : ∀ u : ℓ²(E → ℤ, ℂ), (∀ x, (hopData Λ plaq g).act u x = E₀ * u x) →
+      u = ⟪Ω, u⟫_ℂ • Ω := fun u hu ↦
+    hfull.isGappedGroundState.eq_smul hδ (fun x ↦ by rw [← act_eq, hu])
+  refine ⟨Ω, E₀, hfull, ⟨hΩ.norm_eq_one, hfull.eigen,
+    eq_zero_of_cutoff hΩ hδ hχ1 hgap hspan hneutral, fun y hy0 hy ↦ ?_⟩, hunique⟩
   set f := toL2 (fluxBasis ℤ E) y with hf
   set χ' : ℕ → ℓ²(E → ℤ, ℂ) := fun M ↦
     finiteL2 (windowEmb E (Finset.Icc (-(M : ℤ)) M)) (WithLp.ofLp (χ M)) with hχ'
@@ -208,7 +255,7 @@ theorem exists_isGappedGroundStateOn_of_closed (hg : g ≠ 0) {τ : ℝ} {k d m 
     rwa [hf, inner_toL2_eq_zero hy, norm_zero, zero_pow two_ne_zero, ← hf] at h3
   -- the inequality with a cutoff
   have hineq : ∀ᶠ M : ℕ in atTop, En M * ‖f‖ ^ 2 +
-      closedFluxGap g τ k d * m * (‖f‖ ^ 2 - ‖⟪χ' M, f⟫_ℂ‖ ^ 2) ≤
+      γ * (‖f‖ ^ 2 - ‖⟪χ' M, f⟫_ℂ‖ ^ 2) ≤
         (basisInner (fluxBasis ℤ E) y (hamiltonianKS Λ plaq g y)).re := by
     filter_upwards [(eventually_all_finset ((fluxBasis ℤ E).repr y).support).2 fun l _ ↦
       eventually_mem_range_windowEmb l] with M hM
@@ -220,7 +267,7 @@ theorem exists_isGappedGroundStateOn_of_closed (hg : g ≠ 0) {τ : ℝ} {k d m 
       inner_finiteL2_left]
     simp only [finiteL2_apply]
     exact hform M _ fun x hx ↦ hy0 _ hx
-  have h3 : E₀ * ‖f‖ ^ 2 + closedFluxGap g τ k d * m * (‖f‖ ^ 2 - 0) ≤
+  have h3 : E₀ * ‖f‖ ^ 2 + γ * (‖f‖ ^ 2 - 0) ≤
       (basisInner (fluxBasis ℤ E) y (hamiltonianKS Λ plaq g y)).re := by
     refine le_of_tendsto (((hoverlap.const_sub (‖f‖ ^ 2)).const_mul _).const_add _) ?_
     filter_upwards [hineq] with M hM
@@ -230,6 +277,25 @@ theorem exists_isGappedGroundStateOn_of_closed (hg : g ≠ 0) {τ : ℝ} {k d m 
   rw [hf, norm_toL2_sq_eq_tsum] at h3
   rw [form_eq]
   refine le_trans (le_of_eq (by ring)) h3
+
+/-- **The gap of compact QED without charges.** Let every plaquette have at most `k` links, let
+every link lie in at most `d` plaquettes, and let every nonzero closed flux occupy at least `m`
+links. If `2 d (q^k + (1 + 2 τ) q^{k-1} m τ) ≤ g⁴ m τ` for some `τ > 0`, `q = 1 + τ + τ²`, the
+Kogut–Susskind Hamiltonian on all integer fluxes has a ground state among the states without static
+charges, with the gap `m (g²/2 - d (1 + 2 τ) q^{k-1} / g²) > 0`. The gap does not depend on the
+lattice. -/
+theorem exists_isGappedGroundStateOn_of_closed (hg : g ≠ 0) {τ : ℝ} {k d m : ℕ} (hk : 1 ≤ k)
+    (hplaq : ∀ p, (plaq p).2.links.card ≤ k)
+    (hlink : ∀ e, (Finset.univ.filter fun p ↦ e ∈ (plaq p).2.links).card ≤ d)
+    (hm : ∀ l : E → ℤ, Λ.IsDivergenceFree l → l ≠ 0 →
+      m ≤ (Finset.univ.filter fun e ↦ l e ≠ 0).card) (hm1 : 1 ≤ m) (hτ : 0 < τ)
+    (hstrong : 2 * d * ((1 + τ * (1 + τ)) ^ k +
+      (1 + 2 * τ) * (1 + τ * (1 + τ)) ^ (k - 1) * (m * τ)) ≤ g ^ 4 * (m * τ)) :
+    ∃ (Ω : ℓ²(E → ℤ, ℂ)) (E₀ : ℝ), (hopData Λ plaq g).IsGappedGroundStateOn (fluxSector Λ 0) Ω E₀
+      (closedFluxGap g τ k d * m) := by
+  obtain ⟨Ω, E₀, -, h, -⟩ := exists_gaps_of_cutoff Λ plaq hg
+    (exists_cutoff_groundVector_of_closed Λ plaq hg hk hplaq hlink hm hm1 hτ hstrong)
+  exact ⟨Ω, E₀, h⟩
 
 end General
 
