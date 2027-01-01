@@ -127,6 +127,19 @@ alternating sum in column `j` of the eigenbasis to be `(-1)^j`.
 [This gives](../../LGTLean/Models/SU3Vertex/CubicBasis.lean) a continuous
 eigenbasis and inverse, with the identity as the basis at `ζ = 0`.
 
+For the [physical coefficients](../../LGTLean/Models/SU3Vertex/CubicExcess.lean)
+take `ζ = 1`, `ρ = (|t|+1)(3n+a+b+c+d+|t|+2)`.
+Lean takes the magnitude and the species as separate arguments. The physical eigenvalues have
+an additional factor of four and a common shift. In the
+[ordered Fock basis](../../LGTLean/Models/SU3Vertex/CubicOrderedStates.lean)
+the coefficients of each state on all the naive kets are
+[strictly positive](../../LGTLean/Models/SU3Vertex/CubicSigns.lean).
+The inverse change of coordinates has sign `(-1)^{i+j}`. The theorem
+[`IsChain.create_state`](../../LGTLean/Models/SU3Vertex/CubicCreation.lean)
+identifies the matrix of the two creators with `Excess.creation` for
+either choice of the excess species. This leaves the signs of its minors
+to be proved.
+
 *Evidence* (`numerics/seventh_casimir_total_positivity.py`): true in all 2033 sectors tested, with up to 13 kets and quanta up to about 70, by the criterion of Gasca and Peña, in floating point with 120 digits. In the sectors where all minors were computed, the matrix of the left eigenvectors of `X` in the naive basis, the inverse Gram matrix, and the Gram
 matrix after the signs `(-1)^{i+j}`, are strictly totally positive as well, after signs and, for the first, a reversal of the order.
 

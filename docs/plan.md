@@ -5076,7 +5076,10 @@ For the stronger total positivity question, `Net/CommutingPencil/Order.lean` giv
 [matrix criterion](conjectures/seventh_casimir.md#a-stronger-statement-that-implies-the-claim)
 for positive eigenvectors of a pencil. In `CubicPascal.lean` and `CubicBasis.lean`
 the real cubic matrices have a continuous ordered eigenbasis with signs fixed by
-the alternating sums. The verification for the physical maps is open.
+the alternating sums. `CubicSigns.lean` and `CubicOrderedStates.lean` give its
+positive entries, the alternating signs of its inverse, and the ordered basis in
+the Fock space. `CubicCreation.lean` gives the determinant matrix in these bases.
+Strict positivity of its minors is open.
 `Net/PolynomialFock.lean` is to be moved to QICLean.
 
 Dimers on a cylinder (`Models/QuantumDimer/`, record in
