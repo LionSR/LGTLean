@@ -143,7 +143,7 @@ theorem le_card_words : 8289731 ≤ #(words 14) := by
 /-- The letter `k` of the word with the number `(i, j)`; it is `0` outside the words. -/
 def letterOf {q r : ℕ} (f : Fin q × Fin r → words 14) (i j k : ℤ) : Fin 5 :=
   if h : (1 ≤ i ∧ i ≤ q) ∧ (0 ≤ j ∧ j < r) ∧ 0 ≤ k ∧ k < 15 then
-    (f (⟨(i - 1).toNat, by omega⟩, ⟨j.toNat, by omega⟩)).1 ⟨k.toNat, by omega⟩ else 0
+    (f (⟨(i - 1).toNat, by omega⟩, ⟨j.toNat, by omega⟩)).val ⟨k.toNat, by omega⟩ else 0
 
 /-- The letters on the lattice: the word `(i, j)` begins at the site `(16 i, 8 j)`. -/
 def place {q r : ℕ} (f : Fin q × Fin r → words 14) (p : ℤ × ℤ) : Fin 5 :=
