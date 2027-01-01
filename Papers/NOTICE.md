@@ -465,6 +465,16 @@ their publishers. The top-level `LICENSE` does not apply to them.
 | [arXiv:1012.3857v2](https://arxiv.org/abs/1012.3857v2) | Localized endomorphisms in Kitaev's toric code on the plane | Pieter Naaijkens | `toric.tex` | non-exclusive-distrib 1.0 |
 | [arXiv:hep-th/9410229v1](https://arxiv.org/abs/hep-th/9410229v1) | Electrically and Magnetically Charged States and Particles in the 2+1-Dimensional Z_N-Higgs Gauge Model | Joao C. A. Barata, Florian Nill | `main.tex` | assumed 1991–2003 |
 | [arXiv:hep-lat/0309138v1](https://arxiv.org/abs/hep-lat/0309138v1) | Improvement and Analytic Techniques in Hamiltonian Lattice Gauge Theory | Jesse Carlsson | `thesis.tex`, `chap4.tex`, `chap7.tex` | assumed 1991–2003 |
+| [arXiv:1210.5601v3](https://arxiv.org/abs/1210.5601v3) | Topological order in PEPS: Transfer operator and boundary Hamiltonians | Norbert Schuch, Didier Poilblanc, J. Ignacio Cirac, David Perez-Garcia | `paper.tex` | non-exclusive-distrib 1.0 |
+| [arXiv:1710.04220v2](https://arxiv.org/abs/1710.04220v2) | Entanglement Entropy From Tensor Network States for Stabilizer Codes | Huan He, Yunqin Zheng, B. Andrei Bernevig, Nicolas Regnault | `TNS_StabilizerCode_Draft_20180213HHYQZ.tex` | non-exclusive-distrib 1.0 |
+| [arXiv:1904.01822v2](https://arxiv.org/abs/1904.01822v2) | Novel families of SU(N) AKLT states with arbitrary self-conjugate edge states | Samuel Gozel, Didier Poilblanc, Ian Affleck, Frédéric Mila | `aklt.tex` | non-exclusive-distrib 1.0 |
+| [arXiv:1904.07563v1](https://arxiv.org/abs/1904.07563v1) | Uniform matrix product states from an algebraic geometer's point of view | Adam Czapliński, Mateusz Michałek, Tim Seynnaeve | `uMPS-final.tex` | non-exclusive-distrib 1.0 |
+| [arXiv:2210.12750v2](https://arxiv.org/abs/2210.12750v2) | Symmetry-resolved entanglement of 2D symmetry-protected topological states | Daniel Azses, David F. Mross, Eran Sela | `main.tex` | non-exclusive-distrib 1.0 |
+| [arXiv:2311.18733v3](https://arxiv.org/abs/2311.18733v3) | Matrix product state fixed points of non-Hermitian transfer matrices | Wei Tang, Frank Verstraete, Jutho Haegeman | `nonhermitian.tex` | non-exclusive-distrib 1.0 |
+| [arXiv:2405.17379v1](https://arxiv.org/abs/2405.17379v1) | Classifying 2D topological phases: mapping ground states to string-nets | Isaac H. Kim, Daniel Ranard | `main.tex` | CC BY 4.0 |
+| [arXiv:2504.14380v2](https://arxiv.org/abs/2504.14380v2) | Gauging Quantum Phases: A Matrix Product State Approach | David Blanik, José Garre-Rubio, Norbert Schuch | `main.tex` | CC BY 4.0 |
+| [arXiv:2606.04470v2](https://arxiv.org/abs/2606.04470v2) | Multi-entropy in random tensor networks | Miao Hu, Simon Lin, Ion Nechita | `main.tex` | CC BY 4.0 |
+| [arXiv:2611.02785v1](https://arxiv.org/abs/2611.02785v1) | Quantized pumping of boundary Hilbert space in chiral Floquet phases | Ryota Nakai, Taozhi Guo, Shinsei Ryu | `main.tex` | non-exclusive-distrib 1.0 |
 
 arXiv:2410.18947, arXiv:2206.08909 and arXiv:2110.06942 are published under CC BY 4.0 and could be vendored with
 attribution; they are kept link only so that the directory has one rule.
