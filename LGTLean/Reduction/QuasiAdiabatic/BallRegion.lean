@@ -241,6 +241,46 @@ theorem card_filter_not_disjoint_ballRegion_le {b : ℕ} (hb : ∀ j, (near S j)
   (card_le_card fun _ hl ↦ mem_reach_of_not_disjoint (mem_filter.1 hl).2).trans
     (card_reach_support_le hb k (2 * r))
 
+/-- **The number of balls that meet a given one on a lattice.** Let the supports have positions in
+`ℤ^d`, such that the coordinates of the positions of two supports that meet differ by at most one,
+and let at most `N` supports have the same position. Then at most `N (4 r + 3)^d` balls of radius `r`
+meet a given one. -/
+theorem card_filter_not_disjoint_ballRegion_le_of_pos {ι : Type*} [Fintype ι] (pos : K → ι → ℤ)
+    (hpos : ∀ k l, ¬Disjoint (S k) (S l) → ∀ i, |pos k i - pos l i| ≤ 1) {N : ℕ}
+    (hN : ∀ x, (univ.filter fun k ↦ pos k = x).card ≤ N) (r : ℕ) (k : K) :
+    (univ.filter fun l ↦ ¬Disjoint (ballRegion S (S k) r) (ballRegion S (S l) r)).card ≤
+      N * (4 * r + 3) ^ Fintype.card ι := by
+  classical
+  have h1 : ∀ m : ℕ, ∀ l ∈ reach S (S k) m, ∀ i, |pos k i - pos l i| ≤ m + 1 := fun m ↦ by
+    induction m with
+    | zero =>
+      intro l hl i
+      rw [Nat.cast_zero, zero_add]
+      exact hpos k l (fun h ↦ mem_reach_zero.1 hl h.symm) i
+    | succ m ih =>
+      intro l hl i
+      obtain ⟨j, hj, hjl⟩ := mem_reach_succ.1 hl
+      have h2 := ih j hj i
+      have h3 := hpos j l (mem_near.1 hjl) i
+      have h4 := abs_sub_le (pos k i) (pos j i) (pos l i)
+      push_cast
+      linarith
+  set B : Finset (ι → ℤ) := Fintype.piFinset fun i ↦
+    Icc (pos k i - (2 * r + 1)) (pos k i + (2 * r + 1)) with hB
+  have h2 : (univ.filter fun l ↦ ¬Disjoint (ballRegion S (S k) r) (ballRegion S (S l) r)) ⊆
+      B.biUnion fun x ↦ univ.filter fun l ↦ pos l = x := fun l hl ↦ by
+    refine mem_biUnion.2 ⟨pos l, Fintype.mem_piFinset.2 fun i ↦ mem_Icc.2 ?_,
+      mem_filter.2 ⟨mem_univ l, rfl⟩⟩
+    have h3 := abs_le.1 (h1 (2 * r) l (mem_reach_of_not_disjoint (mem_filter.1 hl).2) i)
+    push_cast at h3
+    constructor <;> linarith [h3.1, h3.2]
+  have h3 : B.card = (4 * r + 3) ^ Fintype.card ι := by
+    rw [hB, Fintype.card_piFinset, prod_congr rfl fun i _ ↦ show _ = 4 * r + 3 by
+      rw [Int.card_Icc]
+      omega, prod_const, card_univ]
+  refine (card_le_card h2).trans (card_biUnion_le.trans ((sum_le_sum fun x _ ↦ hN x).trans ?_))
+  rw [sum_const, h3, smul_eq_mul, mul_comm]
+
 end Layers
 
 end LocalNet

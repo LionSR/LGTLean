@@ -25,7 +25,7 @@ namespace Interaction
 
 variable {𝒜 : Type*} [CStarAlgebra 𝒜] {V K : Type*} [Fintype V] [DecidableEq V] [Fintype K]
   [DecidableEq K] {𝔄 : LocalNet ℂ V 𝒜} {S : K → Finset V} {D : V → 𝒜} {Φ : 𝔄.Interaction S}
-  {n q : ℕ} {J Δ : ℝ} {E : ℝ → ℝ}
+  {n q : ℕ} {J Δ : ℝ} {E : ℝ → ℝ} {W : 𝒜}
 
 omit [Fintype V] in
 /-- The local generators are a family of local generators in the sense of
@@ -40,14 +40,15 @@ theorem isLocalFamily_localGenerator (hΦ : Φ.IsUniform n q J) (hD : ∀ v, D v
   norm_le k s _ := (norm_localGenerator_le hΦ.isSelfAdjoint_term hDs σ R k s).trans
     (mul_le_mul_of_nonneg_left (hΦ.norm_term_le k) σ.2)
 
-/-- **The flow as a circuit.** Let `H(s) = Σ_v D_v + s Σ_k h_k` have the gap `Δ` for `0 ≤ s ≤ 1`. For
-every width `σ` of the filter, every radius `R` of the local generators, every radius `r` of the
+/-- **The flow as a circuit.** Let `H(s) = W + Σ_v D_v + s Σ_k h_k` have the gap `Δ` for
+`0 ≤ s ≤ 1`, where the `h_k` are of finite range and `W`, for instance an energy for the violation
+of a conservation law, commutes with all `D_v` and `h_k`. For every width `σ` of the filter, every radius `R` of the local generators, every radius `r` of the
 gates and every `y > 0` there is a circuit `C` of range `ρ = (2 R + 1)(r + 1)` with the following
 properties.
 
 * Its depth is `m + 1`, if every ball of radius `ρ` meets at most `m` of these balls.
 * Its gates commute with everything that commutes with all `D_v` and `h_k`.
-* On the spectral subspace of the least point of `H(0)` it agrees with a unitary `W` that carries
+* On the spectral subspace of the least point of `H(0)` it agrees with a unitary that carries
   this subspace into the one of `H(1)`, up to an error that is linear in the number of terms:
 
 `|K| ((J/Δ) e^{-Δ² σ² / 2} + 4 a J² / y² (2 a² J / y)^R e^{y² σ² / 2}
@@ -57,7 +58,8 @@ properties.
 theorem exists_gateCircuit (hΦ : Φ.IsUniform n q J) (hD : ∀ v, D v ∈ 𝔄.region {v})
     (hDs : ∀ v, IsSelfAdjoint (D v)) (hcl : ∀ Y, IsClosed (𝔄.region Y : Set 𝒜))
     (hst : ∀ Y, ∀ A ∈ 𝔄.region Y, star A ∈ 𝔄.region Y)
-    (hgap : ∀ s ∈ Set.Icc (0 : ℝ) 1, HasGapAbove (Φ.pathHamiltonian D s) (E s) Δ) (σ : ℝ≥0)
+    (hWD : ∀ v, Commute W (D v)) (hWΦ : ∀ k, Commute W (Φ.term k))
+    (hgap : ∀ s ∈ Set.Icc (0 : ℝ) 1, HasGapAbove (W + Φ.pathHamiltonian D s) (E s) Δ) (σ : ℝ≥0)
     {R r b m : ℕ}
     (hb : ∀ k, (univ.filter fun l ↦
       ¬Disjoint (ballRegion S (S k) R) (ballRegion S (S l) R)).card ≤ b)
@@ -65,9 +67,9 @@ theorem exists_gateCircuit (hΦ : Φ.IsUniform n q J) (hD : ∀ v, D v ∈ 𝔄.
       (ballRegion S (S l) ((2 * R + 1) * (r + 1)))).card ≤ m) {y : ℝ} (hy : 0 < y) :
     ∃ C : GateCircuit 𝔄 S ((2 * R + 1) * (r + 1)), C.depth = m + 1 ∧
       (∀ B, (∀ v, Commute B (D v)) → (∀ k, Commute B (Φ.term k)) → ∀ k, Commute B (C.gate k)) ∧
-        ∃ W ∈ unitary 𝒜, W * gapProjection (Φ.pathHamiltonian D 0) (E 0) =
-            gapProjection (Φ.pathHamiltonian D 1) (E 1) * W ∧
-          ‖(C.op - W) * gapProjection (Φ.pathHamiltonian D 0) (E 0)‖ ≤
+        ∃ Y ∈ unitary 𝒜, Y * gapProjection (W + Φ.pathHamiltonian D 0) (E 0) =
+            gapProjection (W + Φ.pathHamiltonian D 1) (E 1) * Y ∧
+          ‖(C.op - Y) * gapProjection (W + Φ.pathHamiltonian D 0) (E 0)‖ ≤
             Fintype.card K * (J / Δ * Real.exp (-(Δ * σ) ^ 2 / 2) +
               4 * (q * n) * J ^ 2 / y ^ 2 * (2 * (q * n) ^ 2 * J / y) ^ R *
                 Real.exp ((y * σ) ^ 2 / 2) +
@@ -82,12 +84,12 @@ theorem exists_gateCircuit (hΦ : Φ.IsUniform n q J) (hD : ∀ v, D v ∈ 𝔄.
     (card_le_card fun l hl ↦ mem_filter.2 ⟨mem_univ l, mem_near.1 hl⟩).trans (hb j)
   obtain ⟨C, hC1, hC2, hC3⟩ := hfam.exists_gateCircuit (S := S) hcl hst hnear
     (fun k ↦ ballRegion_ballRegion_subset k r) hm hU'
-  obtain ⟨W, hW, hWP, hWU⟩ := exists_unitary_intertwining hΦ hDs hgap hU h1I
+  obtain ⟨Y, hY, hYP, hYU⟩ := exists_unitary_intertwining hΦ hDs hWD hWΦ hgap hU h1I
   refine ⟨C, hC1, fun B hBD hBΦ ↦ hC2 B fun k s _ ↦
-    commute_localGenerator hΦs hDs hBD hBΦ σ R k s, W, hW, hWP, ?_⟩
+    commute_localGenerator hΦs hDs hBD hBΦ σ R k s, Y, hY, hYP, ?_⟩
   have h1 := norm_propagator_sub_local_le hΦ hD hDs hU hU' h1I hy
-  rw [mul_one] at h1 hWU
-  set P := gapProjection (Φ.pathHamiltonian D 0) (E 0)
+  rw [mul_one] at h1 hYU
+  set P := gapProjection (W + Φ.pathHamiltonian D 0) (E 0)
   have hP : ‖P‖ ≤ 1 := IsStarProjection.norm_le _
     (hgap 0 ⟨le_rfl, zero_le_one⟩).isStarProjection_gapProjection
   have h2 : ‖C.op - U 1‖ ≤ Fintype.card K * (2 * (σ * J) * b *
@@ -96,14 +98,14 @@ theorem exists_gateCircuit (hΦ : Φ.IsUniform n q J) (hD : ∀ v, D v ∈ 𝔄.
           Real.exp ((y * σ) ^ 2 / 2)) := by
     rw [norm_sub_rev] at hC3 h1
     exact (norm_sub_le_norm_sub_add_norm_sub _ _ _).trans (add_le_add hC3 h1)
-  calc ‖(C.op - W) * P‖ = ‖(C.op - U 1) * P + (U 1 - W) * P‖ := by
+  calc ‖(C.op - Y) * P‖ = ‖(C.op - U 1) * P + (U 1 - Y) * P‖ := by
         rw [← add_mul, sub_add_sub_cancel]
-    _ ≤ ‖C.op - U 1‖ * 1 + ‖(U 1 - W) * P‖ :=
+    _ ≤ ‖C.op - U 1‖ * 1 + ‖(U 1 - Y) * P‖ :=
         (norm_add_le _ _).trans (add_le_add ((norm_mul_le _ _).trans
           (mul_le_mul_of_nonneg_left hP (norm_nonneg _))) le_rfl)
     _ ≤ _ := by
         rw [mul_one]
-        refine (add_le_add h2 hWU).trans (le_of_eq ?_)
+        refine (add_le_add h2 hYU).trans (le_of_eq ?_)
         ring
 
 /-! ### The choice of the parameters -/
@@ -134,8 +136,9 @@ private theorem exp_two_mul_sqrt_le : Real.exp 2 * (2 * √2) ≤ 21 := by
     nlinarith [Real.exp_pos 1]
   nlinarith [Real.exp_pos 2, Real.sqrt_nonneg 2]
 
-/-- **The ground states of a gapped path are connected by a circuit.** Let `H(s) = Σ_v D_v + s Σ_k
-h_k` have the gap `Δ` for `0 ≤ s ≤ 1`, with `‖h_k‖ ≤ J ≤ Δ` and `(2 e a² J)² ≤ κ Δ²`, `a = q n`, and let
+/-- **The ground states of a gapped path are connected by a circuit.** Let
+`H(s) = W + Σ_v D_v + s Σ_k h_k` have the gap `Δ` for `0 ≤ s ≤ 1`, `W` commuting with all `D_v` and
+`h_k`, with `‖h_k‖ ≤ J ≤ Δ` and `(2 e a² J)² ≤ κ Δ²`, `a = q n`, and let
 every ball of radius `R` meet at most `g(R)` of the balls of radius `R`. For every `ℓ ≥ 1` there is a
 circuit of range `ρ = flowRange κ g ℓ` and depth `g(ρ) + 1`, with gates that commute with everything
 that commutes with all `D_v` and `h_k`, that carries the ground space of `H(0)` into the ground space
@@ -144,15 +147,17 @@ with a power of `ℓ`, the logarithm of the number of terms and of the accuracy.
 theorem exists_gateCircuit_of_growth (hΦ : Φ.IsUniform n q J) (hD : ∀ v, D v ∈ 𝔄.region {v})
     (hDs : ∀ v, IsSelfAdjoint (D v)) (hcl : ∀ Y, IsClosed (𝔄.region Y : Set 𝒜))
     (hst : ∀ Y, ∀ A ∈ 𝔄.region Y, star A ∈ 𝔄.region Y) (hΔ : 0 < Δ)
-    (hgap : ∀ s ∈ Set.Icc (0 : ℝ) 1, HasGapAbove (Φ.pathHamiltonian D s) (E s) Δ) (hJΔ : J ≤ Δ)
+    (hWD : ∀ v, Commute W (D v)) (hWΦ : ∀ k, Commute W (Φ.term k))
+    (hgap : ∀ s ∈ Set.Icc (0 : ℝ) 1, HasGapAbove (W + Φ.pathHamiltonian D s) (E s) Δ)
+    (hJΔ : J ≤ Δ)
     {κ : ℕ} (hκ1 : 1 ≤ κ) (hκ : (2 * Real.exp 1 * (q * n) ^ 2 * J) ^ 2 ≤ κ * Δ ^ 2) {g : ℕ → ℕ}
     (hg : ∀ R k, (univ.filter fun l ↦
       ¬Disjoint (ballRegion S (S k) R) (ballRegion S (S l) R)).card ≤ g R) {ℓ : ℕ} (hℓ : 1 ≤ ℓ) :
     ∃ C : GateCircuit 𝔄 S (flowRange κ g ℓ), C.depth = g (flowRange κ g ℓ) + 1 ∧
       (∀ B, (∀ v, Commute B (D v)) → (∀ k, Commute B (Φ.term k)) → ∀ k, Commute B (C.gate k)) ∧
-        ∃ W ∈ unitary 𝒜, W * gapProjection (Φ.pathHamiltonian D 0) (E 0) =
-            gapProjection (Φ.pathHamiltonian D 1) (E 1) * W ∧
-          ‖(C.op - W) * gapProjection (Φ.pathHamiltonian D 0) (E 0)‖ ≤
+        ∃ Y ∈ unitary 𝒜, Y * gapProjection (W + Φ.pathHamiltonian D 0) (E 0) =
+            gapProjection (W + Φ.pathHamiltonian D 1) (E 1) * Y ∧
+          ‖(C.op - Y) * gapProjection (W + Φ.pathHamiltonian D 0) (E 0)‖ ≤
             3 * Fintype.card K * Real.exp (-ℓ) := by
   have hJ := hΦ.bound_nonneg
   have hκ0 : (0 : ℝ) < κ := by exact_mod_cast hκ1
@@ -162,9 +167,9 @@ theorem exists_gateCircuit_of_growth (hΦ : Φ.IsUniform n q J) (hD : ∀ v, D v
   set σ : ℝ≥0 := ⟨√(2 * ℓ) / Δ, by positivity⟩ with hσ
   have hσ' : (σ : ℝ) = √(2 * ℓ) / Δ := rfl
   have hy : 0 < √κ * Δ := by positivity
-  obtain ⟨C, h1, h2, W, h3, h4, h5⟩ := exists_gateCircuit hΦ hD hDs hcl hst hgap σ (R := R) (r := r)
-    (hg R) (hg ((2 * R + 1) * (r + 1))) hy
-  refine ⟨C, h1, h2, W, h3, h4, h5.trans ?_⟩
+  obtain ⟨C, h1, h2, Y, h3, h4, h5⟩ := exists_gateCircuit hΦ hD hDs hcl hst hWD hWΦ hgap σ (R := R)
+    (r := r) (hg R) (hg ((2 * R + 1) * (r + 1))) hy
+  refine ⟨C, h1, h2, Y, h3, h4, h5.trans ?_⟩
   have hs : √(2 * ℓ) ^ 2 = 2 * ℓ := Real.sq_sqrt (by positivity)
   -- the error of the filter
   have e1 : J / Δ * Real.exp (-(Δ * σ) ^ 2 / 2) ≤ Real.exp (-ℓ) := by

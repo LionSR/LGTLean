@@ -24,7 +24,7 @@ namespace Interaction
 
 variable {𝒜 : Type*} [CStarAlgebra 𝒜] {V K : Type*} [Fintype V] [DecidableEq V] [Fintype K]
   [DecidableEq K] {S : K → Finset V} {𝔄 : LocalNet ℂ V 𝒜} {D : V → 𝒜} {Φ : 𝔄.Interaction S}
-  {n q : ℕ} {J Δ : ℝ} {σ : ℝ≥0} {E : ℝ → ℝ} {U U' : ℝ → 𝒜}
+  {n q : ℕ} {J Δ : ℝ} {σ : ℝ≥0} {E : ℝ → ℝ} {U U' : ℝ → 𝒜} {W : 𝒜}
 
 omit [DecidableEq V] [DecidableEq K] in
 theorem hasDerivAt_pathHamiltonian (D : V → 𝒜) (Φ : 𝔄.Interaction S) (s : ℝ) :
@@ -35,20 +35,26 @@ theorem hasDerivAt_pathHamiltonian (D : V → 𝒜) (Φ : 𝔄.Interaction S) (s
   exact h1.const_add _
 
 omit [DecidableEq V] [DecidableEq K] in
-/-- The path `H(s) = Σ_v D_v + s Σ_k h_k` with a gap for all `0 ≤ s ≤ 1`. -/
+/-- The path `W + Σ_v D_v + s Σ_k h_k` with a gap for all `0 ≤ s ≤ 1`. -/
 theorem isGappedPath
-    (hgap : ∀ s ∈ Set.Icc (0 : ℝ) 1, HasGapAbove (Φ.pathHamiltonian D s) (E s) Δ) :
-    IsGappedPath (Φ.pathHamiltonian D) (fun _ ↦ Φ.hamiltonian) E Δ where
+    (hgap : ∀ s ∈ Set.Icc (0 : ℝ) 1, HasGapAbove (W + Φ.pathHamiltonian D s) (E s) Δ) :
+    IsGappedPath (fun s ↦ W + Φ.pathHamiltonian D s) (fun _ ↦ Φ.hamiltonian) E Δ where
   hasGapAbove := hgap
-  hasDerivWithinAt s _ := (hasDerivAt_pathHamiltonian D Φ s).hasDerivWithinAt
+  hasDerivWithinAt s _ := ((hasDerivAt_pathHamiltonian D Φ s).const_add W).hasDerivWithinAt
   continuousOn := continuousOn_const
 
 omit [DecidableEq V] [DecidableEq K] in
-/-- The generator of the flow along `H(s)` is the sum of the generators of the terms. -/
+/-- **The generator of the flow** along `W + H(s)`, `H(s) = Σ_v D_v + s Σ_k h_k`, is the sum of the
+generators of the terms, if `W` commutes with all `D_v` and `h_k`. -/
 theorem sum_termGenerator (hΦ : ∀ k, IsSelfAdjoint (Φ.term k)) (hDs : ∀ v, IsSelfAdjoint (D v))
-    (σ : ℝ≥0) (s : ℝ) : ∑ k, Φ.termGenerator D σ k s =
-      quasiAdiabaticGenerator σ (Φ.pathHamiltonian D s) Φ.hamiltonian :=
-  (quasiAdiabaticGenerator_sum univ (isSelfAdjoint_pathHamiltonian hΦ hDs s) Φ.term).symm
+    (hWD : ∀ v, Commute W (D v)) (hWΦ : ∀ k, Commute W (Φ.term k)) (σ : ℝ≥0) (s : ℝ) :
+    ∑ k, Φ.termGenerator D σ k s =
+      quasiAdiabaticGenerator σ (W + Φ.pathHamiltonian D s) Φ.hamiltonian := by
+  have h1 : Commute W Φ.hamiltonian := Commute.sum_right _ _ _ fun k _ ↦ hWΦ k
+  have h2 : Commute W (Φ.pathHamiltonian D s) :=
+    (Commute.sum_right _ _ _ fun v _ ↦ hWD v).add_right (h1.smul_right _)
+  rw [quasiAdiabaticGenerator_add_of_commute σ h2 h1]
+  exact (quasiAdiabaticGenerator_sum univ (isSelfAdjoint_pathHamiltonian hΦ hDs s) Φ.term).symm
 
 omit [DecidableEq V] [DecidableEq K] in
 theorem continuous_pathHamiltonian (D : V → 𝒜) (Φ : 𝔄.Interaction S) :
@@ -127,19 +133,21 @@ theorem norm_propagator_sub_local_le (hΦ : Φ.IsUniform n q J)
     (fun s hs ↦ norm_sum_termGenerator_sub_le hΦ hD hDs σ R hs hy) hs
 
 omit [DecidableEq V] [DecidableEq K] in
-/-- **The flow along the strength of an interaction.** Let `H(s) = Σ_v D_v + s Σ_k h_k` have the gap
-`Δ` above the least point of its spectrum for all `0 ≤ s ≤ 1`, and let `‖h_k‖ ≤ J`. The propagator
-`U` of `Σ_k K_k(s)` agrees on the spectral subspace of the least point `E(0)` with a unitary `W`
-that carries it into the one of `E(s)`, up to `s (|K| J / Δ) e^{-Δ² σ² / 2}`. -/
+/-- **The flow along the strength of an interaction.** Let `H(s) = Σ_v D_v + s Σ_k h_k` and let `W`
+commute with all `D_v` and `h_k`. Let `W + H(s)` have the gap `Δ` above the least point of its
+spectrum for all `0 ≤ s ≤ 1`, and let `‖h_k‖ ≤ J`. The propagator `U` of `Σ_k K_k(s)` agrees on the
+spectral subspace of the least point `E(0)` with a unitary that carries it into the one of `E(s)`,
+up to `s (|K| J / Δ) e^{-Δ² σ² / 2}`. -/
 theorem exists_unitary_intertwining (hΦ : Φ.IsUniform n q J) (hDs : ∀ v, IsSelfAdjoint (D v))
-    (hgap : ∀ s ∈ Set.Icc (0 : ℝ) 1, HasGapAbove (Φ.pathHamiltonian D s) (E s) Δ)
+    (hWD : ∀ v, Commute W (D v)) (hWΦ : ∀ k, Commute W (Φ.term k))
+    (hgap : ∀ s ∈ Set.Icc (0 : ℝ) 1, HasGapAbove (W + Φ.pathHamiltonian D s) (E s) Δ)
     (hU : IsPropagator (fun s ↦ ∑ k, Φ.termGenerator D σ k s) U)
     {s : ℝ} (hs : s ∈ Set.Icc (0 : ℝ) 1) :
-    ∃ W ∈ unitary 𝒜, W * gapProjection (Φ.pathHamiltonian D 0) (E 0) =
-        gapProjection (Φ.pathHamiltonian D s) (E s) * W ∧
-      ‖(U s - W) * gapProjection (Φ.pathHamiltonian D 0) (E 0)‖ ≤
+    ∃ Y ∈ unitary 𝒜, Y * gapProjection (W + Φ.pathHamiltonian D 0) (E 0) =
+        gapProjection (W + Φ.pathHamiltonian D s) (E s) * Y ∧
+      ‖(U s - Y) * gapProjection (W + Φ.pathHamiltonian D 0) (E 0)‖ ≤
         Fintype.card K * J / Δ * Real.exp (-(Δ * σ) ^ 2 / 2) * s := by
-  simp only [sum_termGenerator hΦ.isSelfAdjoint_term hDs] at hU
+  simp only [sum_termGenerator hΦ.isSelfAdjoint_term hDs hWD hWΦ] at hU
   refine (isGappedPath hgap).exists_unitary_intertwining hU (fun _ _ ↦ ?_) hs
   refine (norm_sum_le _ _).trans ((sum_le_sum fun j _ ↦ hΦ.norm_term_le j).trans_eq ?_)
   rw [sum_const, nsmul_eq_mul, card_univ]

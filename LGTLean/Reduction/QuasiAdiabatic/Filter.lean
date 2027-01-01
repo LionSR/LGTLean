@@ -204,6 +204,17 @@ theorem commute_quasiAdiabaticGenerator (σ : ℝ≥0) (hH : IsSelfAdjoint H) (h
   simp only [h1, integral_zero] at h2
   rwa [Ring.lie_def, sub_eq_zero] at h2
 
+/-- **Conserved terms do not contribute to the generator**: a self-adjoint element that commutes with
+`H` and `V` can be added to `H`. -/
+theorem quasiAdiabaticGenerator_add_of_commute (σ : ℝ≥0) {W : 𝒜} (hWH : Commute W H)
+    (hWV : Commute W V) :
+    quasiAdiabaticGenerator σ (W + H) V = quasiAdiabaticGenerator σ H V := by
+  have h1 : evolutionIntegral (W + H) V = evolutionIntegral H V := funext fun x ↦
+    intervalIntegral.integral_congr fun t _ ↦ by
+      rw [add_comm]
+      exact conjEvolution_add_eq (fun s ↦ commute_conjEvolution_of_commute hWH hWV s) t
+  rw [quasiAdiabaticGenerator, h1, quasiAdiabaticGenerator]
+
 theorem evolutionIntegral_sum {K : Type*} (F : Finset K) (H : 𝒜) (V : K → 𝒜) (x : ℝ) :
     evolutionIntegral H (∑ k ∈ F, V k) x = ∑ k ∈ F, evolutionIntegral H (V k) x := by
   simp only [evolutionIntegral]

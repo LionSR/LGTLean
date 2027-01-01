@@ -105,6 +105,62 @@ theorem exists_norm_eq_one_smul_eq {𝓔 : Type*} [NormedAddCommGroup 𝓔] [Nor
   rw [norm_smul, hψ, mul_one] at hφ
   exact ⟨z, hφ, rfl⟩
 
+/-- **Ground vectors under an approximate intertwiner.** Let the unitary `Y` carry the spectral
+subspace of `H₀` at `E₀` into the one of `H₁` at `E₁`, and let `C` agree with `Y` on the first of them
+up to `ε`. Then `C` carries every unit ground vector of `H₀` to within `ε` of a unit ground vector of
+`H₁`. -/
+theorem HasGapAbove.exists_mem_groundSpace_norm_sub_le {H₀ H₁ Y C : Matrix n n ℂ} {E₀ E₁ ε : ℝ}
+    (h : HasGapAbove H₁ E₁ Δ) (hY : Y ∈ unitary (Matrix n n ℂ))
+    (hYP : Y * gapProjection H₀ E₀ = gapProjection H₁ E₁ * Y)
+    (hC : ‖(C - Y) * gapProjection H₀ E₀‖ ≤ ε) {Ω₀ : EuclideanSpace ℂ n}
+    (hΩ₀ : Ω₀ ∈ groundSpace H₀ E₀) (h1 : ‖Ω₀‖ = 1) :
+    ∃ Ω ∈ groundSpace H₁ E₁, ‖Ω‖ = 1 ∧ ‖toEuclideanLin C Ω₀ - Ω‖ ≤ ε := by
+  have h2 := gapProjection_apply_of_mem hΩ₀
+  refine ⟨toEuclideanLin Y Ω₀, ?_, by rw [norm_toEuclideanLin_of_mem_unitary hY, h1], ?_⟩
+  · rw [← h2, ← toEuclideanLin_mul_apply, hYP, toEuclideanLin_mul_apply]
+    exact h.gapProjection_apply_mem _
+  · have h3 := norm_toEuclideanLin_le ((C - Y) * gapProjection H₀ E₀) Ω₀
+    rw [toEuclideanLin_mul_apply, h2, map_sub, LinearMap.sub_apply, h1, mul_one] at h3
+    exact h3.trans hC
+
+/-- The same for a unique ground vector `Ω` of `H₁`: `‖C Ω₀ - z Ω‖ ≤ ε` with a phase `z`. -/
+theorem HasGapAbove.exists_phase_norm_sub_le {H₀ H₁ Y C : Matrix n n ℂ} {E₀ E₁ ε : ℝ}
+    (h : HasGapAbove H₁ E₁ Δ) (hY : Y ∈ unitary (Matrix n n ℂ))
+    (hYP : Y * gapProjection H₀ E₀ = gapProjection H₁ E₁ * Y)
+    (hC : ‖(C - Y) * gapProjection H₀ E₀‖ ≤ ε) {Ω₀ Ω : EuclideanSpace ℂ n}
+    (hΩ₀ : Ω₀ ∈ groundSpace H₀ E₀) (h1 : ‖Ω₀‖ = 1) (hΩ : ‖Ω‖ = 1)
+    (hspan : groundSpace H₁ E₁ = Submodule.span ℂ {Ω}) :
+    ∃ z : ℂ, ‖z‖ = 1 ∧ ‖toEuclideanLin C Ω₀ - z • Ω‖ ≤ ε := by
+  obtain ⟨Ω', h2, h3, h4⟩ := h.exists_mem_groundSpace_norm_sub_le hY hYP hC hΩ₀ h1
+  rw [hspan] at h2
+  obtain ⟨z, hz, rfl⟩ := exists_norm_eq_one_smul_eq h3 hΩ h2
+  exact ⟨z, hz, h4⟩
+
+/-- **Expectation values of a vector prepared by a unitary**: for `‖C Ω₀ - z Ω‖ ≤ ε`, `C` unitary and
+`z` a phase, `|⟨Ω, A Ω⟩ - ⟨Ω₀, C* A C Ω₀⟩| ≤ 2 ε ‖A‖`. -/
+theorem norm_expectation_sub_le_of_phase {C : Matrix n n ℂ} (hC : C ∈ unitary (Matrix n n ℂ))
+    {Ω₀ Ω : EuclideanSpace ℂ n} (h1 : ‖Ω₀‖ = 1) (hΩ : ‖Ω‖ = 1) {z : ℂ} (hz : ‖z‖ = 1) {ε : ℝ}
+    (h : ‖toEuclideanLin C Ω₀ - z • Ω‖ ≤ ε) (A : Matrix n n ℂ) :
+    ‖⟪Ω, toEuclideanLin A Ω⟫_ℂ - ⟪Ω₀, toEuclideanLin (Cᴴ * A * C) Ω₀⟫_ℂ‖ ≤ 2 * ε * ‖A‖ := by
+  rw [norm_sub_rev] at h
+  have h4 := norm_inner_toEuclideanLin_sub_le A (by rw [norm_smul, hz, hΩ, one_mul])
+    (by rw [norm_toEuclideanLin_of_mem_unitary hC, h1]) h
+  have h5 : ⟪z • Ω, toEuclideanLin A (z • Ω)⟫_ℂ = ⟪Ω, toEuclideanLin A Ω⟫_ℂ := by
+    rw [map_smul, inner_smul_left, inner_smul_right, ← mul_assoc, ← Complex.normSq_eq_conj_mul_self,
+      Complex.normSq_eq_norm_sq, hz]
+    simp
+  rwa [h5, inner_toEuclideanLin_eq, ← toEuclideanLin_mul_apply, ← toEuclideanLin_mul_apply] at h4
+
+/-- The ground energy of a gapped Hamiltonian is unique. -/
+theorem HasGapAbove.eq {E' Δ' : ℝ} (h : HasGapAbove H E Δ) (h' : HasGapAbove H E' Δ') : E = E' := by
+  have h1 := h.pos
+  have h2 := h'.pos
+  rcases h.eq_or_le E' h'.mem_spectrum with h3 | h3
+  · exact h3.symm
+  · rcases h'.eq_or_le E h.mem_spectrum with h4 | h4
+    · exact h4
+    · linarith
+
 namespace IsGappedPath
 
 variable {H V U : ℝ → Matrix n n ℂ} {E : ℝ → ℝ} {Δ v : ℝ} {σ : ℝ≥0}
@@ -119,13 +175,7 @@ theorem exists_mem_groundSpace_norm_sub_le (h : IsGappedPath H V E Δ)
     ∃ Ω ∈ groundSpace (H s) (E s), ‖Ω‖ = 1 ∧
       ‖toEuclideanLin (U s) Ω₀ - Ω‖ ≤ v / Δ * Real.exp (-(Δ * σ) ^ 2 / 2) * s := by
   obtain ⟨W, hW, hWP, hWU⟩ := h.exists_unitary_intertwining hU hv hs
-  have h2 := gapProjection_apply_of_mem hΩ₀
-  refine ⟨toEuclideanLin W Ω₀, ?_, by rw [norm_toEuclideanLin_of_mem_unitary hW, h1], ?_⟩
-  · rw [← h2, ← toEuclideanLin_mul_apply, hWP, toEuclideanLin_mul_apply]
-    exact (h.hasGapAbove s hs).gapProjection_apply_mem _
-  · have h3 := norm_toEuclideanLin_le ((U s - W) * gapProjection (H 0) (E 0)) Ω₀
-    rw [toEuclideanLin_mul_apply, h2, map_sub, LinearMap.sub_apply, h1, mul_one] at h3
-    exact h3.trans hWU
+  exact (h.hasGapAbove s hs).exists_mem_groundSpace_norm_sub_le hW hWP hWU hΩ₀ h1
 
 /-- **The flow of a unique ground vector**: if the ground space of `H(s)` is spanned by the unit
 vector `Ω`, then `‖U(s) Ω₀ - z Ω‖ ≤ s (v/Δ) e^{-Δ² σ² / 2}` with a phase `z`. -/
@@ -137,10 +187,8 @@ theorem exists_phase_norm_sub_le (h : IsGappedPath H V E Δ)
     (hspan : groundSpace (H s) (E s) = Submodule.span ℂ {Ω}) :
     ∃ z : ℂ, ‖z‖ = 1 ∧
       ‖toEuclideanLin (U s) Ω₀ - z • Ω‖ ≤ v / Δ * Real.exp (-(Δ * σ) ^ 2 / 2) * s := by
-  obtain ⟨Ω', h2, h3, h4⟩ := h.exists_mem_groundSpace_norm_sub_le hU hv hΩ₀ h1 hs
-  rw [hspan] at h2
-  obtain ⟨z, hz, rfl⟩ := exists_norm_eq_one_smul_eq h3 hΩ h2
-  exact ⟨z, hz, h4⟩
+  obtain ⟨W, hW, hWP, hWU⟩ := h.exists_unitary_intertwining hU hv hs
+  exact (h.hasGapAbove s hs).exists_phase_norm_sub_le hW hWP hWU hΩ₀ h1 hΩ hspan
 
 /-- **The expectation values along the flow**:
 `|⟨Ω, A Ω⟩ - ⟨Ω₀, U* A U Ω₀⟩| ≤ 2 s (v/Δ) e^{-Δ² σ² / 2} ‖A‖` for every observable `A`. -/
@@ -153,15 +201,8 @@ theorem norm_expectation_sub_le (h : IsGappedPath H V E Δ)
     ‖⟪Ω, toEuclideanLin A Ω⟫_ℂ - ⟪Ω₀, toEuclideanLin ((U s)ᴴ * A * U s) Ω₀⟫_ℂ‖ ≤
       2 * (v / Δ * Real.exp (-(Δ * σ) ^ 2 / 2) * s) * ‖A‖ := by
   obtain ⟨z, hz, h2⟩ := h.exists_phase_norm_sub_le hU hv hΩ₀ h1 hs hΩ hspan
-  have h3 := hU.mem_unitary (h.continuousOn_generator σ) (h.isSelfAdjoint_generator σ) hs
-  rw [norm_sub_rev] at h2
-  have h4 := norm_inner_toEuclideanLin_sub_le A (by rw [norm_smul, hz, hΩ, one_mul])
-    (by rw [norm_toEuclideanLin_of_mem_unitary h3, h1]) h2
-  have h5 : ⟪z • Ω, toEuclideanLin A (z • Ω)⟫_ℂ = ⟪Ω, toEuclideanLin A Ω⟫_ℂ := by
-    rw [map_smul, inner_smul_left, inner_smul_right, ← mul_assoc, ← Complex.normSq_eq_conj_mul_self,
-      Complex.normSq_eq_norm_sq, hz]
-    simp
-  rwa [h5, inner_toEuclideanLin_eq, ← toEuclideanLin_mul_apply, ← toEuclideanLin_mul_apply] at h4
+  exact norm_expectation_sub_le_of_phase
+    (hU.mem_unitary (h.continuousOn_generator σ) (h.isSelfAdjoint_generator σ) hs) h1 hΩ hz h2 A
 
 end IsGappedPath
 
