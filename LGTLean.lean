@@ -4838,6 +4838,7 @@ import LGTLean.Reduction.ProductVacuum.SectorEnergy
 import LGTLean.Reduction.ProductVacuum.SelectionRule
 import LGTLean.Reduction.ProductVacuum.ShiftBound
 import LGTLean.Reduction.ProductVacuum.ShiftGap
+import LGTLean.Reduction.ProductVacuum.ShiftResidual
 import LGTLean.Reduction.ProductVacuum.SiteBasisChange
 import LGTLean.Reduction.ProductVacuum.SiteHamiltonian
 import LGTLean.Reduction.ProductVacuum.SiteOperator
