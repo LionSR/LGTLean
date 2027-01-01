@@ -1,15 +1,15 @@
 # The gap of compact QED in 2+1 dimensions at intermediate coupling
 
-**Status, 2026-12-25.** The version of Theorem 1 for `g⁴ ≥ 21` (section 5) is proved in Lean, `LGTLean/Examples/CompactQEDClosedFluxGap.lean`. The rest is on
-paper only, by us and unrefereed; nothing in this file is in Lean unless a declaration is named.
+**Status, 2027-01-01.** The version of Theorem 1 for `g⁴ ≥ 21` (section 5) is proved in Lean, `LGTLean/Examples/CompactQEDClosedFluxGap.lean`.
+Theorem 2 is proved in Lean for every nonempty open rectangle. The other arguments without a named declaration are unrefereed paper arguments.
 The proof of Theorem 1 was read a second time, independently and step by step, in both versions (`g⁴ ≥ 19`, and `g⁴ ≥ 21` in section 5),
 and the constants were recomputed in rational arithmetic; no error was found. (A) and (B) were also tested by enumeration for random `T` on
-2 to 4 plaquettes. Of Theorem 2 the argument with the FKG inequality was read, the limit to continuous time was not checked.
+2 to 4 plaquettes. The Lean proof of Theorem 2 works directly with the continuous-time semigroup.
 
 | | Statement |
 |---|---|
 | **Proved on paper** | A gap uniform in `L` for `g⁴ ≥ 19` (`g ≥ 2.09`), without static charges, at least `1.5 g²` (Theorem 1). **In Lean: `g⁴ ≥ 21`, at least `(5/4) g²`**, `LGT.CompactQED.exists_isGappedGroundStateOn_square_of_le` |
-| **Proved on paper** | At every `g ≠ 0` and every `L`, the gap is the rate of decay in time of the two-point function of the dual heights (Theorem 2) |
+| **Proved in Lean** | At every `g ≠ 0` and `L ≥ 2`, the gap is the decay rate of the sum of the two-time height correlations (Theorem 2), `LGT.CompactQED.exists_height_gap` |
 | **Proved on paper** | `H` is a limit of anisotropic Villain models, but the bare fugacity of the Göpfert–Mack expansion vanishes in this limit (section 3) |
 | **Known** | Euclidean isotropic Villain model at weak coupling: a lower bound of the mass is asserted by Göpfert and Mack, with the details left to the reader. Not at intermediate couplings, by their own words |
 | **Open** | A gap uniform in `L` for `g⁴ < 19`; so the area law has a hypothesis there |
@@ -138,6 +138,17 @@ Let `<·>` be the stationary process of the ground state, `P(h(0) = h, h(t) = h'
 **a gap `m` uniform in `L` is equivalent to**
 
 `∑_{p,q} <h_p(0) h_q(t)> ≤ C_L e^(-mt)` **for all `t ≥ 0`, with `m` independent of `L`; `C_L` may depend on `L` in any way.**
+
+**Lean statements.** The Hamiltonian in the library is `g²/2` times the operator in Section 0. Both the energy gap and the decay rate
+are in these physical units. A square with `L` vertices per side has `L − 1` plaquettes per side. In the namespace `LGT.CompactQED`,
+
+* [`RectangleSystem.heightLaw_sum`](../../LGTLean/Examples/CompactQEDHeightLaw.lean) gives the probability formula for the sum above.
+* [`RectangleSystem.height_gap`](../../LGTLean/Examples/CompactQEDHeightGap.lean) gives its positive leading coefficient. The same file
+  proves `uniform_gap_iff_height_decay` for squares of all sizes.
+* [`RectangleSystem.act_iff`](../../LGTLean/Examples/CompactQEDHeightOperator.lean) identifies the action on the real and imaginary parts
+  of a complex wave function supported on closed fluxes.
+* [`exists_height_gap`](../../LGTLean/Examples/CompactQEDHeightSector.lean) identifies the decay rate with the greatest constant in the
+  variational gap inequality on that sector. The proof gives no volume-independent positive rate at weak coupling.
 
 *Proof.* The weights of the path measure are products of `exp(-ε(h_p - h_q)²)`, for neighbours at equal times, and of the kernels of `exp(εκ(U + U†))`, for one plaquette at consecutive times. The
 latter are `I_{|n|}(2εκ)`, `n` the difference of the heights, and `I_n² ≥ I_{n-1} I_{n+1}`. Both are log-concave functions of a difference, so the weights are log-supermodular, and the

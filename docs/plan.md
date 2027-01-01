@@ -4820,6 +4820,14 @@ bounded below (`Models/YangMills/ChargeCost.lean`), and the cutoff of order `log
 that need not be permutations, of which compact QED is an instance too (`Reduction/{LocalCutoff,LocalTail}.lean`, to be
 moved to QICLean, and `States/PEPS/LogHeightCutoff.lean`). Left: the gap of compact QED for `g⁴ < 21` (on paper it is proved for
 `g⁴ ≥ 19`, `docs/conjectures/compact_qed_gap.md`; at every coupling it is open).
+
+**The height criterion for the neutral gap of compact QED is proved** on every nonempty open rectangle at every `g ≠ 0`.
+The decay rate of the sum of the two-time height correlations is the greatest constant in the gap inequality on
+complex wave functions satisfying Gauss' law (`LGT.CompactQED.exists_height_gap` in
+[CompactQEDHeightSector](../LGTLean/Examples/CompactQEDHeightSector.lean)). The [proof of Theorem 2](conjectures/compact_qed_gap.md)
+also gives the equivalence for a common rate on all squares, with a prefactor allowed to depend on the side length.
+A positive common rate at weak coupling remains open.
+
 **The area law without a cutoff for every compact matrix group on the square lattice, given a gap
 on the gauge-invariant states, is proved** (`States/PlanarAreaLaw.lean`, `Examples/CompactGroupAreaLaw.lean`); for `SU(N)` with
 `20 N ≤ g⁴ C_F` no hypothesis on a gap is needed (`LGT.YangMills.exists_configEntropy_le_specialUnitary`). The entropy does not
