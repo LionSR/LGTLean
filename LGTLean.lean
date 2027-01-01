@@ -2260,6 +2260,7 @@ import LGTLean.Models.YangMills.BandEdgeThree
 import LGTLean.Models.YangMills.BaryonOnset
 import LGTLean.Models.YangMills.BlochSymmetry
 import LGTLean.Models.YangMills.BlochVariation
+import LGTLean.Models.YangMills.BoundedInteraction
 import LGTLean.Models.YangMills.BoxComparison
 import LGTLean.Models.YangMills.BoxSites
 import LGTLean.Models.YangMills.BrokenString
