@@ -1478,6 +1478,7 @@ import LGTLean.Models.Digitization.VertexForm
 import LGTLean.Models.DipoleChain.Classification
 import LGTLean.Models.DipoleChain.Labels
 import LGTLean.Models.DipoleChain.LargestFragment
+import LGTLean.Models.DualMagneticTerm.WalshCoefficients
 import LGTLean.Models.DualWeights.AbsoluteResolution
 import LGTLean.Models.DualWeights.AverageSign
 import LGTLean.Models.DualWeights.BlockCount

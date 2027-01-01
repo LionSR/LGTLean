@@ -1125,7 +1125,16 @@ The four-spin relation is standard.
 
 ## Walsh coefficients of the maximally coupled magnetic term (arXiv:2211.10497v1)
 
-Found on 2027-01-01 in a search for gauge violation, energy penalties and Trotter errors. Not in Lean. Line numbers refer to `main_arxiv_submission_v1.tex`.
+Found on 2027-01-01 in a search for gauge violation, energy penalties and Trotter errors. Line numbers refer to `main_arxiv_submission_v1.tex`.
+**In Lean**, no hypotheses beyond the parameter ranges: `LGTLean/Models/DualMagneticTerm/WalshCoefficients.lean`, namespace `LGT.DualMagneticTerm`.
+
+| Statement | Theorem |
+|---|---|
+| the coefficients, for `0 < b ≤ π` | `abs_coeff` |
+| `(G^N - \|D\|^N)/2 ≤ ‖a‖₁ ≤ G^N` | `le_sum_abs_coeff`, `sum_abs_coeff_le` |
+| `1 < G` for `n ≥ 1`, `b/2^n < π/2`; `\|D\| ≤ 1` | `one_lt_growth`, `abs_smallRate_le` |
+| at most `(2 δt/(g² θ_min))²` rotations kept, for every `N`, `n` | `card_kept_le` |
+| none kept for large `N`, for `n ≥ 1`, `b/2^n < π/2` | `eventually_kept_eq_empty` |
 
 **The object.** In the `U(1)` theory in 2+1 dimensions with the magnetic Gauss law solved, `H_B` contains `cos(B_1 + … + B_N)`, `N = N_p` plaquettes. Each `B` has the `2^n` values `-b + 2 b l / 2^n` on `n = n_q` qubits, `b = b_max ≤ π`.
 The time step is written in Walsh functions `w_S` (products of `Z` over the set `S` of qubits), with the angles `2 δt a_S / g²`; rotations below a cutoff `θ_min` are dropped.
@@ -1136,7 +1145,7 @@ The time step is written in Walsh functions `w_S` (products of `Z` over the set 
    For each `n` studied it "grows at least as fast as `2^{(N_p n_q-5)/4}`".
 2. Line 953: with the cutoff "for values of `1/8 ≤ θ_min/δt < 1` the scaling appears to roughly follow between `O(N_p^{n_q})` and `O(N_p^{n_q+1})`" (`g = 0.1`, `n_q = 3`, plot for `N_p ≤ 6`). Line 591 has `N_p^{n_q-1}` to `N_p^{n_q}` for the transformed operators.
 
-**Exact coefficients (paper proof).** The qubits of one plaquette have `B = -b/2^n - Σ_m θ_m Z_m`, `θ_m = b / 2^m`, `m = 1, …, n`. The exponential of the sum is a product, so with `φ = N b / 2^n`
+**Exact coefficients.** The qubits of one plaquette have `B = -b/2^n - Σ_m θ_m Z_m`, `θ_m = b / 2^m`, `m = 1, …, n`. The exponential of the sum is a product, so with `φ = N b / 2^n`
 
 `|a_S| = ∏_{S} sin θ · ∏_{not S} cos θ · c_S`, where `c_S = |cos φ|` for `|S|` even and `|sin φ|` for `|S|` odd.
 
@@ -1144,8 +1153,10 @@ Three consequences:
 
 - **Claim 1 holds, with the exact rate.** Let `G = ∏_m (cos θ_m + sin θ_m) = ∏_m √(1 + sin 2θ_m)` and `D = ∏_m (cos θ_m - sin θ_m)`. Then `(G^N - |D|^N)/2 ≤ ||a||_1 ≤ G^N`. So the growth per plaquette is `G`, and `G > 1` for `0 < b ≤ π`
   except for `n = 1`, `b = π`, where the norm does not grow.
-- **The reference line is not a lower bound for large `N`.** `G` stays bounded in `n` (limit near `2.02` for `b = 0.3 π`), while `2^{n/4}` is unbounded. Already at `n = 4`, `b = 0.3 π` one has `G = 1.904 < 2`, and the norm is below the line from about `N = 11` (`N n = 44`); the plot ends at `N n = 20`.
-- **Claim 2 fails for large `N`.** By Parseval `Σ a_S² ≤ 1`, so at most `(2 δt / (g² θ_min))²` rotations are kept, **for every `N` and `n`**: no positive power of `N`. Moreover `|a_S| ≤ ρ^N` with `ρ = ∏_m max(cos θ_m, sin θ_m) < 1`, so from some `N` on **none** is kept: the cutoff removes the whole term.
+- **The reference line is not in general the asymptotic rate.** The source states it only for the range studied, so this is no contradiction. `G` stays bounded in `n`, while `2^{n/4}` is unbounded. For `b = 0.5 π`, the value in the caption, `G = 1.848, 2.173, 2.375, 2.489, 2.549` for `n = 2, …, 6`, against
+  `1.414, 1.682, 2, 2.378, 2.828`: the line stays below the norm for large `N` if `2 ≤ n ≤ 5`, and not for `n = 6`. For `b = 0.3 π`, the value that reproduces the plot, this happens already at `n = 4` (`G = 1.904`), from `N = 11` on. In the text of line 728 the exponent of the first line,
+  `N_p (n_q-5)/(4 n_q)`, is negative for `n_q = 3` and looks like a misprint of `(N_p n_q - 5)/(4 n_q)`, which is in the caption. (These comparisons are numerical.)
+- **The polynomial scaling of claim 2 does not persist for large `N`.** By Parseval `Σ a_S² ≤ 1`, so at most `(2 δt / (g² θ_min))²` rotations are kept, **for every `N` and `n`**: no positive power of `N`. Moreover `|a_S| ≤ ρ^N` with `ρ = ∏_m max(cos θ_m, sin θ_m) < 1`, so from some `N` on **none** is kept: the cutoff removes the whole term.
 
 **Numerics**, `scripts/numerics/walsh_cutoff_count.py`. The formula agrees with the fast Walsh transform to `6·10^{-16}`. It gives the points of the source's plot of the norm (`1.79`, `89`, `43`, `2.04`, `15.6`) for `b = 0.3 π`, as in the name of the figure file; the caption says `0.5 π`.
 For `g = 0.1`, `n = 3`, with `β_R/β_B = √2` (our reading of the prescription for `b`, which the source does not evaluate), `b = 0.50`. The number of rotations kept:

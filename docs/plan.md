@@ -2610,6 +2610,8 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   for all background charges at most `4√2 √N` on average, so the resonant hopping has a spectrum of width at most of the order `N^{1/4}`
 - [x] the rank of the short singlet scars of the `U(1)` quantum link model on `L_x × 4` tori, arXiv:2311.06773
   (`Models/QuantumLink/SingletRank.lean`): `3 + 2^{L_x/2+1}` for even `L_x ≥ 6`, and `10` for `4 × 4`
+- [x] Walsh coefficients of the magnetic term that couples all plaquettes, arXiv:2211.10497 (`Models/DualMagneticTerm/WalshCoefficients.lean`):
+  exact coefficients, exponential growth of their sum with the exact rate, and a bound on the rotations above a cutoff for every volume
 - [x] the bilayer dimer model on a cylinder, arXiv:2011.10055 (`Models/BilayerDimer/`): conservation of
   the flux and the chiral subcharges, and `2^n` frozen states with the same values on the cylinder of
   length `4n`, so that these labels do not determine the fragments; conservation of the
