@@ -3207,9 +3207,11 @@ import LGTLean.Net.Leakage.FirstOrderResonance
 import LGTLean.Net.Leakage.Generator
 import LGTLean.Net.Leakage.Isometry
 import LGTLean.Net.Leakage.KickedResonance
+import LGTLean.Net.Leakage.LatticeWeight
 import LGTLean.Net.Leakage.LightConeSimulation
 import LGTLean.Net.Leakage.LightConeTruncation
 import LGTLean.Net.Leakage.LightConeUnbounded
+import LGTLean.Net.Leakage.LinearMonomial
 import LGTLean.Net.Leakage.LinearRate
 import LGTLean.Net.Leakage.LinearTruncation
 import LGTLean.Net.Leakage.LocalObservable

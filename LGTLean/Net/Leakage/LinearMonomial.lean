@@ -68,8 +68,7 @@ theorem IsAdjointPair.norm_cutoff_add_le {A A' : Module.End ℂ M} {a a' : κ �
       fun k ↦ ?_
     · rw [mul_apply_eq_comp, h.left, map_smul, cutoffEnd_basis]
       split_ifs <;> simp
-    · dsimp only
-      split_ifs with hk
+    · split_ifs with hk
       · exact ha k hk
       · rwa [norm_zero]
   have h1 := (key h fun k hk ↦ ha k (.inr hk)).add (key h.symm fun k hk ↦ by
@@ -223,7 +222,7 @@ theorem norm_cross_le_of_adjointPairs (x : M) :
   refine norm_cross_le_sum rfl (fun k j hk hj ↦ ?_) hp (fun j k k' hk i hi hi' ↦ ?_)
     (fun j ↦ mul_nonneg zero_le_two (hC0 j)) (fun j ↦ (h j).norm_cutoff_add_le (hC0 j) (hC j)) x
   · rw [diagonalEnd_basis, map_smul, Finsupp.smul_apply, b.repr_self,
-      Finsupp.single_eq_of_ne (fun e ↦ hk (e ▸ hj)), smul_zero]
+      Finsupp.single_eq_of_ne (by rintro rfl; exact hk hj), smul_zero]
   · rcases (h j).of_repr_add_ne_zero hk with ⟨h1, rfl⟩ | ⟨h1, rfl⟩
     · exact (hS j k h1 i hi).mp hi'
     · obtain ⟨h2, h3⟩ := (h j).right_inv k h1
@@ -231,6 +230,7 @@ theorem norm_cross_le_of_adjointPairs (x : M) :
       rw [h2] at h4
       exact h4.mpr hi'
 
+omit [∀ i, DecidablePred (P i)] in
 /-- **The truncation error for a Hamiltonian with monomial terms that grow linearly.** Let
 `H = ω + ∑_j (A_j + A_j†)` have a self-adjoint closure, and let `p` be the intersection of the
 cutoffs `P_i`. Let `F_i ≥ 0` be functions of the configurations with `F_i ≥ Λ` outside `P_i` that
@@ -257,6 +257,7 @@ theorem IsGeneratedBy.truncation_of_adjointPairs [Nonempty I]
     (hΛ : 13 / 6 * Real.exp (γ * |t|) * (ℓ + β / γ + γ * |t| +
       Real.log (4 * Fintype.card I * (1 + c * |t|) / (3 * ε))) ≤ Λ + β / γ) :
     ‖U t x - U' t x‖ ≤ ε * ‖x‖ := by
+  classical
   -- the initial state is inside the cutoffs
   have h3 : ℓ < Λ := by
     have hN : (1 : ℝ) ≤ Fintype.card I := by exact_mod_cast Fintype.card_pos (α := I)

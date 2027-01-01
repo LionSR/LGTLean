@@ -116,9 +116,9 @@ theorem sum_mul_ends_le [Fintype V] [Fintype E] [DecidableEq V] {src dst : E →
     simp only [sum_mul, sum_filter]
     rw [sum_comm]
     refine sum_congr rfl fun e _ ↦ ?_
+    simp only [ite_mul, zero_mul]
     rw [← sum_filter, show ({v | src e = v ∨ dst e = v} : Finset V) = {src e, dst e} by
-      ext v; simp [eq_comm], sum_pair (hloop e)]
-    ring
+      ext v; simp [eq_comm], sum_pair (hloop e), mul_add]
   rw [← h1, mul_sum]
   exact sum_le_sum fun v _ ↦ mul_le_mul_of_nonneg_right (hT v) (hg v)
 
@@ -211,7 +211,7 @@ def torusShift {L D : ℕ} (v w : Fin D → ZMod L) : Fin D → ℤ := fun i ↦
 variable {L D : ℕ}
 
 theorem torusShift_injective (v : Fin D → ZMod L) : Function.Injective (torusShift v) :=
-  fun w w' h ↦ funext fun i ↦ sub_left_injective (ZMod.injective_valMinAbs (congrFun h i))
+  fun _ _ h ↦ funext fun i ↦ sub_left_injective (ZMod.injective_valMinAbs (congrFun h i))
 
 @[simp]
 theorem torusShift_self (v : Fin D → ZMod L) : torusShift v v = 0 :=
@@ -238,15 +238,17 @@ theorem natAbs_valMinAbs_add_one_le [NeZero L] (z : ZMod L) :
 theorem abs_sum_torusShift_sub_le [NeZero L] (v w : Fin D → ZMod L) (μ : Fin D) :
     |((∑ i, (torusShift v w i).natAbs : ℕ) : ℤ) -
       (∑ i, (torusShift v (w + Pi.single μ 1) i).natAbs : ℕ)| ≤ 1 := by
-  rw [← add_sum_erase _ _ (mem_univ μ), ← add_sum_erase _ (fun i ↦
-    (torusShift v (w + Pi.single μ 1) i).natAbs) (mem_univ μ), sum_congr rfl fun i hi ↦ by
-      rw [show torusShift v w i = torusShift v (w + Pi.single μ 1) i by
-        simp [torusShift, Pi.single_eq_of_ne (ne_of_mem_erase hi)]]]
+  have h0 : ∑ i ∈ univ.erase μ, (torusShift v w i).natAbs =
+      ∑ i ∈ univ.erase μ, (torusShift v (w + Pi.single μ 1) i).natAbs :=
+    sum_congr rfl fun i hi ↦ by simp [torusShift, Pi.single_eq_of_ne (ne_of_mem_erase hi)]
+  have h3 : ∀ w' : Fin D → ZMod L, ∑ i, (torusShift v w' i).natAbs =
+      (torusShift v w' μ).natAbs + ∑ i ∈ univ.erase μ, (torusShift v w' i).natAbs :=
+    fun w' ↦ (add_sum_erase _ _ (mem_univ μ)).symm
+  rw [h3 w, h3 (w + Pi.single μ 1), h0]
   have h1 := natAbs_valMinAbs_add_one_le (w μ - v μ)
   have h2 : torusShift v (w + Pi.single μ 1) μ = (w μ - v μ + 1).valMinAbs := by
     simp [torusShift, add_sub_right_comm]
-  rw [h2, torusShift, abs_le]
-  push_cast
+  rw [h2, torusShift, abs_le, Nat.cast_add, Nat.cast_add]
   omega
 
 end ManyBody
