@@ -1122,3 +1122,51 @@ common vector of both divisions depend only on the number of strips of one kind 
 
 **Earlier work.** The lower bound `2^{L_x/2}` is in Lean (`linearIndependent_stripState`). No later paper with the rank was found: one web search, one arXiv query, and the sources of arXiv:2202.03451 and arXiv:2603.03062.
 The four-spin relation is standard.
+
+## Walsh coefficients of the maximally coupled magnetic term (arXiv:2211.10497v1)
+
+Found on 2027-01-01 in a search for gauge violation, energy penalties and Trotter errors. Not in Lean. Line numbers refer to `main_arxiv_submission_v1.tex`.
+
+**The object.** In the `U(1)` theory in 2+1 dimensions with the magnetic Gauss law solved, `H_B` contains `cos(B_1 + … + B_N)`, `N = N_p` plaquettes. Each `B` has the `2^n` values `-b + 2 b l / 2^n` on `n = n_q` qubits, `b = b_max ≤ π`.
+The time step is written in Walsh functions `w_S` (products of `Z` over the set `S` of qubits), with the angles `2 δt a_S / g²`; rotations below a cutoff `θ_min` are dropped.
+
+**Claims.**
+
+1. Line 728: the `L_1` norm of the coefficients grows exponentially for `6 ≤ N n ≤ 21`. "While we were unable to show that `||a||_1` will grow exponentially analytically, we expect the exponential growth to continue".
+   For each `n` studied it "grows at least as fast as `2^{(N_p n_q-5)/4}`".
+2. Line 953: with the cutoff "for values of `1/8 ≤ θ_min/δt < 1` the scaling appears to roughly follow between `O(N_p^{n_q})` and `O(N_p^{n_q+1})`" (`g = 0.1`, `n_q = 3`, plot for `N_p ≤ 6`). Line 591 has `N_p^{n_q-1}` to `N_p^{n_q}` for the transformed operators.
+
+**Exact coefficients (paper proof).** The qubits of one plaquette have `B = -b/2^n - Σ_m θ_m Z_m`, `θ_m = b / 2^m`, `m = 1, …, n`. The exponential of the sum is a product, so with `φ = N b / 2^n`
+
+`|a_S| = ∏_{S} sin θ · ∏_{not S} cos θ · c_S`, where `c_S = |cos φ|` for `|S|` even and `|sin φ|` for `|S|` odd.
+
+Three consequences:
+
+- **Claim 1 holds, with the exact rate.** Let `G = ∏_m (cos θ_m + sin θ_m) = ∏_m √(1 + sin 2θ_m)` and `D = ∏_m (cos θ_m - sin θ_m)`. Then `(G^N - |D|^N)/2 ≤ ||a||_1 ≤ G^N`. So the growth per plaquette is `G`, and `G > 1` for `0 < b ≤ π`
+  except for `n = 1`, `b = π`, where the norm does not grow.
+- **The reference line is not a lower bound for large `N`.** `G` stays bounded in `n` (limit near `2.02` for `b = 0.3 π`), while `2^{n/4}` is unbounded. Already at `n = 4`, `b = 0.3 π` one has `G = 1.904 < 2`, and the norm is below the line from about `N = 11` (`N n = 44`); the plot ends at `N n = 20`.
+- **Claim 2 fails for large `N`.** By Parseval `Σ a_S² ≤ 1`, so at most `(2 δt / (g² θ_min))²` rotations are kept, **for every `N` and `n`**: no positive power of `N`. Moreover `|a_S| ≤ ρ^N` with `ρ = ∏_m max(cos θ_m, sin θ_m) < 1`, so from some `N` on **none** is kept: the cutoff removes the whole term.
+
+**Numerics**, `scripts/numerics/walsh_cutoff_count.py`. The formula agrees with the fast Walsh transform to `6·10^{-16}`. It gives the points of the source's plot of the norm (`1.79`, `89`, `43`, `2.04`, `15.6`) for `b = 0.3 π`, as in the name of the figure file; the caption says `0.5 π`.
+For `g = 0.1`, `n = 3`, with `β_R/β_B = √2` (our reading of the prescription for `b`, which the source does not evaluate), `b = 0.50`. The number of rotations kept:
+
+| `θ_min/δt` | `N = 6` | largest value found | none kept for |
+|---|---|---|---|
+| 1 | 157 | 3361 at `N = 28` | `N ≥ 128` |
+| 1/4 | 417 | 36594 at `N = 37` | `N ≥ 161` |
+| 1/8 | 942 | 171376 at `N = 45` | `N ≥ 178` |
+
+The last column is the bound `ρ^N`. For `N ≤ 6` and the ratio `1/8` the local exponent is between 3 and 4, as the source says. The source has in mind `N ≳ 1000` (line 466).
+
+**Limits.** The source reads a scaling from small lattices and says "appears to roughly follow"; it does not state an asymptotic theorem. We count rotations, the source counts CNOT gates; a kept rotation needs at most `2 (N n - 1)` of them, so the CNOT count is at most linear in `N`. The fixed quantities are `g`, `n`, `b` and `θ_min/δt`.
+For the transformed operators Parseval gives only `≤ (2 (N+1) δt/(g² θ_min))²` rotations; this does not contradict line 591 at `n_q = 3`. The conclusion of the source, that the change of operators is needed, is not affected; it is supported.
+
+**Earlier work.** Coefficients of a cosine of a sum and Parseval are standard. No paper with these statements for this term was found: three web searches, and the sources of arXiv:2208.03333v2, 2212.04619 and 2609.11350 by keyword.
+
+### Reserve: the Trotter error of a `ℤ₂` theory does depend on the size (arXiv:2604.07435v1)
+
+`main.tex` line 311: "both operator 2 error and infidelity doesn't show strong sensitivity against system size". The lower plots of the source show growth by a factor of about `2.5` from `L_x = 1` to `3`, as the number of links `4, 7, 10`.
+To leading order in the step the infidelity `1 - |tr U†V|/d` of one step is `(δt⁴/8) tr |[A, B]|²/d`, and the commutator is a sum of orthogonal Pauli strings, so it is proportional to the number of plaquettes and stars. Own check for the splitting of the source's formula: `0.0029, 0.0057, 0.0085` at `δt = 0.1`, `t = 0.4`.
+These values are about six times smaller than in the plot; the circuit of the plot was not reproduced. The claim is vague and the mechanism known, so this is weaker than the first.
+
+**Looked at and not pursued**: 2405.10416, 2206.00685, 2608.02756, 2612.25302, 2312.11637, 2310.13757, 2608.00165, 2212.14030, 2603.03799, 2010.07338, 2405.09462, 2402.16780, 2206.07444, 2112.05186, 2105.11548, 2110.08041, 2210.06489 (by keyword; no exponent, constant or count from numerics alone within reach).
