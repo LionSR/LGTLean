@@ -4305,6 +4305,8 @@ import LGTLean.Realization.MirrorPhase
 import LGTLean.Realization.MirrorVertex
 import LGTLean.Realization.MultilinearIntegral
 import LGTLean.Realization.NaiveFermion
+import LGTLean.Realization.OddRotation
+import LGTLean.Realization.OrthogonalLoop
 import LGTLean.Realization.ProductL2
 import LGTLean.Realization.QSixJ
 import LGTLean.Realization.QSixJHalf
@@ -5084,12 +5086,16 @@ import LGTLean.Rep.GaussProjectorNet
 import LGTLean.Rep.GroupAverage
 import LGTLean.Rep.Intertwiner
 import LGTLean.Rep.KetBraSector
+import LGTLean.Rep.LoopPolynomial
 import LGTLean.Rep.MatrixRepresentation
 import LGTLean.Rep.MatterVertexRepresentation
+import LGTLean.Rep.OddDeterminant
+import LGTLean.Rep.PairedSign
 import LGTLean.Rep.PiKroneckerRepresentation
 import LGTLean.Rep.SectorBasis
 import LGTLean.Rep.SectorDynamics
 import LGTLean.Rep.SectorSpectrum
+import LGTLean.Rep.SignDegree
 import LGTLean.Rep.SpecialUnitaryInvariants
 import LGTLean.Rep.StaticComponents
 import LGTLean.Rep.SystemCongr
