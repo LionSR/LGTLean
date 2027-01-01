@@ -3430,6 +3430,15 @@ Stage 16, started:
   (`Models/YangMills/LocalPair.lean`, `LGT.YangMills.hasPairPolynomial_of_hasLoopVector`).
   At distinct vertices, contraction with the static charges gives a physical state
   (`Models/YangMills/StaticQuarks.lean`, `LGT.YangMills.sum_insertMatter_mem_physical`).
+- [x] **Local screening at every coupling.** For a continuous unitary matrix representation
+  of a compact group with scalar Casimir `C > 0` and positive electric couplings, a nonzero
+  Wilson polynomial carrying the two static charges at distinct vertices gives
+  `0 ≤ E(x,y) − E₀ ≤ ∑ e ∈ S, (a e * C * (d e)^2 + 2 * w e)`, where `S` supports the polynomial,
+  `d e` bounds its degree in link `e` and `w e` bounds the sum of the incident plaquette bounds.
+  For a degree `r` vector on one loop, two nonempty loops at the charged sites, without
+  repeated or shared links, give a bound of `a₀ C r² + 2 w` per link in the two loops
+  (`Models/YangMills/PolynomialScreening.lean` and `LoopScreening.lean`,
+  `LGT.YangMills.staticPotential_mem_Icc_of_hasLoopVector`).
 - [ ] the static potential of `SO(N)` with `N` odd
 - [x] **the gap and the vacuum with dynamical fermions at strong coupling, uniform in the volume, without truncation of the
   links**: for a compact group with a continuous unitary matrix representation of dimension `N` and link gap `c`, on every
