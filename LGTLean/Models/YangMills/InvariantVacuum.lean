@@ -171,11 +171,14 @@ private theorem energy_le_of_norm_close {E₀ η e e' x : ℝ} (hη : 0 < η)
     linarith
   linarith [(abs_le.1 h4).1]
 
-/-- **The least energy of the pure theory is that of the gauge-invariant states**, for every compact
-gauge group, on every finite lattice and at every coupling. -/
-theorem minMaxValue_physical_zero_eq_leastEnergy :
+/-- A stable space containing the constant state already has the full infimum. For
+example, when the magnetic term omits some links, one may impose both Gauss' law
+and the constant state on each of the omitted links. -/
+theorem minMaxValue_zero_eq_leastEnergy_of_pureVacuum_mem
+    {L : Submodule ℂ ((⨂[ℂ] _ : V, ℂ) ⊗[ℂ] (⨂[ℂ] _ : E, Space D))}
+    (hst : IsStable Λ T (noMatter V D) β plaq L) (hv : pureVacuum D V E ∈ L) :
     minMaxValue (noMatterBasis V) μ (couplingHamiltonian Λ (noMatter V D) T a β plaq)
-        (system Λ (noMatter V D)).physical 0 =
+        L 0 =
       leastEnergy (noMatterBasis V) μ (couplingHamiltonian Λ (noMatter V D) T a β plaq) := by
   classical
   obtain ⟨κ, b, ev, hb, hev, hev0, hevfin, h⟩ :=
@@ -190,8 +193,6 @@ theorem minMaxValue_physical_zero_eq_leastEnergy :
     rwa [rayleighBounds_eq (noMatterBasis V) μ hD hU hb] at h1
   have hval : ∀ L k, minMaxValue (noMatterBasis V) μ H L k = minMaxValueOn B H L k :=
     fun L k ↦ by rw [minMaxValue, rayleighBounds_eq (noMatterBasis V) μ hD hU hb, minMaxValueOn]
-  have hv := pureVacuum_mem_physical (D := D) Λ
-  have hst := isStable_physical (Λ := Λ) (noMatter V D) β plaq hT
   have hne : ∀ L : Submodule ℂ ((⨂[ℂ] _ : V, ℂ) ⊗[ℂ] (⨂[ℂ] _ : E, Space D)),
       pureVacuum D V E ∈ L → (minMaxBoundsOn B H L 0).Nonempty := fun L hL ↦
     minMaxBoundsOn_zero_nonempty (h a).isAdjoint hL pureVacuum_ne_zero
@@ -199,7 +200,7 @@ theorem minMaxValue_physical_zero_eq_leastEnergy :
   refine le_antisymm ?_ (csInf_le_csInf (hbdd _ _) (hne _ hv) (minMaxBoundsOn_mono le_top))
   set E₀ := minMaxValueOn B H ⊤ 0 with hE₀
   obtain ⟨c, hc, hc'⟩ := exists_le_integral_norm_wave (Λ := Λ) μ hD hU hT ha β plaq (E₀ + 1)
-  refine le_of_forall_exists_overlap (H := H) (L := (system Λ (noMatter V D)).physical) (c := c)
+  refine le_of_forall_exists_overlap (H := H) (L := L) (c := c)
     (fun x ↦ minMaxValueOn_top_mul_le (hbdd _ _) x) (fun x y ↦ (h a).isAdjoint x y)
     (hst.hamiltonian a) (exists_finite_cutoff (a := a) (noMatterBasis V) hev hst fun s ↦ ?_)
     (fun x hx ↦ minMaxValueOn_mul_le (hbdd _ _) hx) hv hc fun η hη ↦ ?_
@@ -218,6 +219,15 @@ theorem minMaxValue_physical_zero_eq_leastEnergy :
   rw [hlat, hlat, re_basisInner_self, re_basisInner_self, hψ1, one_pow] at hf1 hf2
   rw [hlat, hlat] at hf3
   exact energy_le_of_norm_close hη hψe hf1 hf2 hf3
+
+/-- **The least energy of the pure theory is that of the gauge-invariant states**, for every compact
+gauge group, on every finite lattice and at every coupling. -/
+theorem minMaxValue_physical_zero_eq_leastEnergy :
+    minMaxValue (noMatterBasis V) μ (couplingHamiltonian Λ (noMatter V D) T a β plaq)
+        (system Λ (noMatter V D)).physical 0 =
+      leastEnergy (noMatterBasis V) μ (couplingHamiltonian Λ (noMatter V D) T a β plaq) :=
+  minMaxValue_zero_eq_leastEnergy_of_pureVacuum_mem μ hD hU hT ha β plaq
+    (isStable_physical (noMatter V D) β plaq hT) (pureVacuum_mem_physical Λ)
 
 end YangMills
 
