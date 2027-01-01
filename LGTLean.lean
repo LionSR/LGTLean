@@ -1109,8 +1109,10 @@ import LGTLean.Examples.Z2Square.StaticCharges
 import LGTLean.Examples.Z2Square.StrongCoupling
 import LGTLean.Examples.Z2Square.StrongCouplingGap
 import LGTLean.Examples.Z2Square.TopologicalOrder
+import LGTLean.Examples.Z2Square.ToricChargeEnergy
 import LGTLean.Examples.Z2Square.ToricCode
 import LGTLean.Examples.Z2Square.ToricCodeField
+import LGTLean.Examples.Z2Square.ToricCriticalPoint
 import LGTLean.Examples.Z2Square.ToricGeometry
 import LGTLean.Examples.Z2Square.ToricPath
 import LGTLean.Examples.Z2Square.TorusDuality
