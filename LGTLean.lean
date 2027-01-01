@@ -1846,6 +1846,8 @@ import LGTLean.Models.QuantumLink.CellComplex
 import LGTLean.Models.QuantumLink.Defs
 import LGTLean.Models.QuantumLink.LargeTorus
 import LGTLean.Models.QuantumLink.ShortSinglets
+import LGTLean.Models.QuantumLink.SingletColumns
+import LGTLean.Models.QuantumLink.SingletRank
 import LGTLean.Models.QuantumLink.SpinS
 import LGTLean.Models.QuantumLink.SublatticeScars
 import LGTLean.Models.QuantumLink.SublatticeTriangle

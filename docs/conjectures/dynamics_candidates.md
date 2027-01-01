@@ -493,7 +493,7 @@ by keyword, nor by two web searches. The searches do not exclude it.
 **Open:**
 
 - that `W` contains exactly one triplet on every such lattice other than `4 × 4`;
-- that the rank of the coverings on `(L_x, 4)` is `3 + 2^{L_x/2 + 1}` for `L_x > 4` (line 522); see "Rank of the short singlet
+- (proved since) that the rank of the coverings on `(L_x, 4)` is `3 + 2^{L_x/2 + 1}` for `L_x > 4` (line 522); see "Rank of the short singlet
   scars" at the end of this file.
 
 **Numerics.** The dimensions of the spaces of scars with `O_kin = 0, 2, 4` are:
@@ -1079,9 +1079,11 @@ The local limit theorem gives `√(24/(11π)) = 0.8334` for the first line. The 
 
 **No second candidate** was found in this search. The other sources had no precise claim within reach, for example towers of states and revival periods read from numerical values.
 
-## Rank of the short singlet scars (arXiv:2311.06773v1, lines 511–532), candidate
+## Rank of the short singlet scars (arXiv:2311.06773v1, lines 511–532)
 
-Found again on 2027-01-01 in a search for counts of zero modes and exact scars; it was already listed above as open. Nothing here is in Lean.
+Found again on 2027-01-01 in a search for counts of zero modes and exact scars; it was listed above as open.
+**The claim of the source is proved in Lean**: `LGT.QuantumLink.finrank_shortSinglets` (`3 + 2^{L_x/2+1}` for every even `L_x ≥ 6`) and `finrank_shortSinglets_four` (`10`), in
+`LGTLean/Models/QuantumLink/SingletRank.lean` and `SingletColumns.lean`.
 Line numbers refer to `main.tex`.
 
 **Claim.** A short singlet scar of one sublattice is a covering of the active plaquettes by parallel dimers in strips of width two, vertical or horizontal. There are
@@ -1115,7 +1117,8 @@ Line numbers refer to `main.tex`.
 
 **`L_x, L_y ≥ 6`, our extension, not a claim of the source: not proved.** For `6×6` and `8×6` each covering has a configuration on which all other coverings vanish (enumeration), which would give independence; the general construction is not written down.
 
-*For Lean.* Linear functionals instead of projections: in each column one of `ud - du`, `ud + du`, `uu`, `dd`. Estimated 450–600 lines: the coverings and their vectors on the torus, the evaluation on products of functionals, the relation, and the independence.
+*In Lean* the argument is shorter than above. Each `h_g` has a configuration with opposite spins only in the columns 0 and 3 on which all other coverings vanish, so steps 1 and 3 are not needed. For the vertical coverings the coefficients of a
+common vector of both divisions depend only on the number of strips of one kind modulo two, and one further configuration leaves one free number.
 
 **Earlier work.** The lower bound `2^{L_x/2}` is in Lean (`linearIndependent_stripState`). No later paper with the rank was found: one web search, one arXiv query, and the sources of arXiv:2202.03451 and arXiv:2603.03062.
 The four-spin relation is standard.
