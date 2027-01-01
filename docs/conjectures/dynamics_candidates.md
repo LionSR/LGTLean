@@ -864,7 +864,7 @@ circumference 6 from a program that is not in the repository:
 ## Fragments of the quantum drums (arXiv:2208.13800v3)
 
 Found on 2026-12-26 in a search for counts of Hilbert-space fragments argued by numerics or heuristics. Proposal 1 is
-proved in Lean, Proposal 2 is not. Line numbers refer to `2dmodel_v4.tex`.
+proved in Lean, Proposal 2 on paper. Line numbers refer to `2dmodel_v4.tex`.
 
 **Model.** Particles on an `L × L` square lattice with open boundary, no two on neighbouring sites, with ring exchange on
 elementary plaquettes. A "drum" is the fragment of a reference state: particles at `x - y ≡ c (mod 4)` for the
@@ -906,19 +906,43 @@ fluctuate in different regions.
 The reference state has particles at `x ≡ y (mod 3)`. The other two positions relative to the corner, the true growth rate and the
 printed lower bound are not treated. The sizes `L = 7, 8, 9` in the table are numerical; `L = 18` is the first size covered by a theorem.
 
-**Proposal 2: the checkerboard bound is false, and the drum is a quantum dimer model.** Colour the plaquettes of the infinite
-lattice by the parity of `x + y`. In this drum all moves occur on one colour. A move changes no particle
-number on the other colour, also on the plaquettes cut by the boundary, and there the number is `0` or `1`. Take the plaquettes with
-one particle as vertices and the sites as edges: the states become perfect matchings of a part of a square lattice, and
-the moves become the flips of two parallel dimers. This gives an injective map into matchings; that all matchings
-are reached is checked by search for `L = 4, …, 8`, not proved here.
+**Proposal 2: the checkerboard bound is false, and the drum is a quantum dimer model.** *Proved on paper, with one finite count; not
+in Lean.* Let the reference state have its particles at `x - y ≡ c (mod 4)`. Call a plaquette with the lower corner `(x, y)` even or odd with
+`x - y - c`, and include the plaquettes cut by the boundary, so that every site lies in exactly two odd plaquettes.
 
-- Counted as matchings, the fragment is above the printed upper bound for every even `L` computed from `14` to `34`:
-  `75303043200 > 6.96 · 10^{10}` at `L = 14`. At `L = 10` and `12` it is below.
-- If all matchings are reached, the growth rate for large `L` is that of dimers in the bulk, `G / (2π) = 0.1458` for each site (`G` Catalan's
-  constant), if the boundary has no influence; the printed one is `ln φ / 4 = 0.1203`. The factor is `1.157`, not `1.128`.
-- *Route to a proof.* A strip of two rows of vertices is the wire of the source and gives exactly `ln φ / 4`. Strips of four rows give a
-  larger rate (`4 × 10` vertices have 18061 matchings, and `ln 18061 / 80 = 0.1225`). So a product of strips suffices.
+1. *Conserved numbers.* In the reference state the even plaquettes have two particles or none, and every odd plaquette has one (a cut one: one
+   or none). A move on an even plaquette removes one particle from each of the four odd plaquettes around it and adds one to each. Moves on odd
+   plaquettes need two particles there. So all moves are on even plaquettes, and the particle number of every odd plaquette is conserved.
+2. *Independent squares.* Divide the plane into squares of `M × M` sites, `4 | M`, each with the reference state at the same position. Choose any
+   state of the drum of `M × M` in every square. Each odd plaquette on a border has in total one particle, as in the reference state, since each of its parts
+   keeps its number. Two neighbouring sites lie in a common odd plaquette, so the exclusion holds across the borders. Moves in
+   one square therefore never disturb another one, and `N(k M) ≥ N(M)^{k²}`. Here nothing has to be frozen.
+3. *The bound fails.* `N(12) = 52272725` for even `c`, and `φ^{36} = 33385281.99…`. So `N(12 k) ≥ 52272725^{k²}`, which is larger than the printed
+   `4 φ^{36 k²}` for every `k ≥ 2`, because `1.5657^4 > 6`. The growth rate is at least `ln N(12) / 144 = 0.1234 > ln φ / 4 = 0.1203`.
+   For other `L` and `c` keep the rest of the lattice in the reference state and shift the squares; the bound fails for all large `L`.
+
+The number `N(12)` is in the table of arXiv:2612.27851 (line 338) as the dimension of this fragment; here it was found as a number of matchings in two ways (determinant and
+transfer matrix), which gives the fragment by the next point.
+
+4. *Every matching is reached.* Take the odd plaquettes with one particle as unit squares of a lattice turned by 45°, and the sites as the edges between
+   them. By 1 the states become perfect matchings, that is domino tilings of a region `R`, and a move turns two parallel dominoes. All
+   odd plaquettes that are not cut belong to `R`; of the cut ones along one side every second one does, each attached to an uncut one. For `L ≥ 3` the region is connected,
+   and it has no hole, since a missing square lies at the boundary and is connected to the outside. No two squares of `R` touch only in a point: around the centre of an uncut
+   even plaquette at most two squares are cut ones, and they are neighbours of an uncut one; around a centre outside, one of the two cut
+   squares is missing, except at a corner, where the two squares share the corner site as an edge. So `R` is a simply connected region, and any two
+   domino tilings of it are connected by flips, by the known theorem on such regions (Thurston). Conversely every matching satisfies the
+   exclusion, since neighbouring sites share an odd plaquette. So `N` is the number of matchings. The search confirms it for `L = 4, …, 8`.
+5. *The growth rate* is `G / (2π) = 0.1458`, `G` Catalan's constant, a factor `1.157` and not `1.128`. Above: for `4 | L` a state continued periodically is, by 2, a
+   matching of a torus with `L²` edges and `L²/2` vertices, and these have the entropy `G / π` for each vertex. Below: the reference state is a set of strips
+   of two rows of vertices with all dimers across the strip, so the large rectangles of vertices can be filled with any matching while the rest stays in the reference state, and by 4
+   all these are reached. Rectangles have the same entropy. Other `L` lie between neighbouring multiples of `4`.
+
+- The fragment is above the printed upper bound for every even `L` computed from `14` to `34`: `75303043200 > 6.96 · 10^{10}` at `L = 14`. At
+  `L = 10` and `12` it is below.
+- *For Lean* points 1 and 2 and a finite family suffice, but the count is not small: in squares `8 × 8` there are `1625 < φ^{16} = 2207` states, `12 × 12` is the first square that is
+  sufficient. With `4 × 8` vertices (64 sites) there are `2245 > 2207` matchings, a margin of 2 %. Words of closed pieces of one, two and three columns in
+  a strip of four rows (1, 4 and 2 pieces) have a growth above `φ²` for each column, since `1/φ² + 4/φ⁴ + 2/φ⁶ = 1.077 > 1`; each piece is reached by
+  a few moves.
 
 **Not contradicted.** Strong fragmentation itself: the source compares with the entropy constant `κ ≈ 1.503` of hard squares (lines
 1974–1983), and `1.157 < 1.503`. That the checkerboard drum is the largest fragment is unproved: the argument compares
