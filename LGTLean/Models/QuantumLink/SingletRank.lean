@@ -72,8 +72,8 @@ theorem four_vertical : ∀ (k : Fin 3) (d : ZMod 2) (e : Left 4 d → ZMod 2),
     ∏ x : Left 4 d, pairing (e x) (fourTest k x.val) (fourTest k (x.val + 1)) = 0 := by
   decide +kernel
 
-theorem four_wrapping : ∀ k : Fin 3, (wrappingInt 0 0 (fourTest k), wrappingInt 0 1 (fourTest k),
-    wrappingInt 1 0 (fourTest k)) = (![(1, 0, 1), (0, 1, 0), (0, 0, 1)] : Fin 3 → ℤ × ℤ × ℤ) k := by
+theorem four_wrapping : ∀ k : Fin 3, wrappingInt 0 0 (fourTest k) = ![1, 0, 0] k ∧
+    wrappingInt 0 1 (fourTest k) = ![0, 1, 0] k ∧ wrappingInt 1 0 (fourTest k) = ![1, 0, 1] k := by
   decide +kernel
 
 end Four
@@ -184,27 +184,15 @@ def toColumns (c : ZMod 2) : Finset (Active M 4 c) ≃ Config M where
         pick b (decide (site c x 0 ∈ σ), decide (site c x 1 ∈ σ)) = decide (site c x b ∈ σ) := by
       rcases (by decide : ∀ a : ZMod 2, a = 0 ∨ a = 1) b with rfl | rfl <;> simp [pick]
     simp only [mem_filter, mem_univ, true_and, h, decide_eq_true_eq]
-    constructor
-    · rintro ⟨b', h1, h2⟩
-      rwa [h1]
-    · intro h1
-      exact ⟨b, hb, hb ▸ h1⟩
+    exact ⟨fun ⟨_, h1, h2⟩ ↦ h1 ▸ h2, fun h1 ↦ ⟨b, hb, hb ▸ h1⟩⟩
   right_inv τ := by
     have h (x : ZMod M) (b : ZMod 2) : (∃ b', site c x b = site c x b' ∧ pick b' (τ x) = true) ↔
-        pick b (τ x) = true := by
-      constructor
-      · rintro ⟨b', h1, h2⟩
-        rwa [(site_injective h1).2]
-      · exact fun h ↦ ⟨b, rfl, h⟩
+        pick b (τ x) = true :=
+      ⟨fun ⟨_, h1, h2⟩ ↦ (site_injective h1).2 ▸ h2, fun h ↦ ⟨b, rfl, h⟩⟩
     funext x
-    have h0 := h x 0
-    have h1 := h x 1
     simp only [mem_filter, mem_univ, true_and]
-    refine Prod.ext ?_ ?_
-    · rw [Bool.eq_iff_iff]
-      simpa [site, pick] using h0
-    · rw [Bool.eq_iff_iff]
-      simpa [site, pick] using h1
+    exact Prod.ext (Bool.eq_iff_iff.2 (by simpa [site, pick] using h x 0))
+      (Bool.eq_iff_iff.2 (by simpa [site, pick] using h x 1))
 
 omit hM in
 theorem up_toColumns (σ : Finset (Active M 4 c)) (x : ZMod M) (b : ZMod 2) :
@@ -314,26 +302,19 @@ theorem horizontal_site (d : ZMod 2) (e : ZMod 4 → ZMod 2) (x : ZMod M)
   have hrow : (site c x b).val.2 = baseRow c + offset b := by
     dsimp only [site]; rw [hx, zero_add]
   have hcast : (ZMod.cast (site c x b).val.2 : ZMod 2) = c := by rw [hrow, cast_row]
+  have hparity (i : ZMod 2) : (ZMod.cast (x + step M i) : ZMod 2) = 1 := by
+    rw [cast_add_step, hx, zero_add]
   by_cases hcd : c = d
   · subst hcd
-    rw [horizontalCovering, ite_eq_left hcast]
-    refine Subtype.ext (Prod.ext ?_ ?_)
-    · dsimp only
-      rw [hrow, direction, ite_eq_left rfl]
-      rfl
-    · dsimp only
-      rw [hrow, h1]
-      dsimp only [site]
-      rw [cast_add_step, hx, zero_add]
-  · rw [horizontalCovering, ite_eq_right (by rw [hcast]; exact hcd)]
-    refine Subtype.ext (Prod.ext ?_ ?_)
-    · dsimp only
-      rw [hrow, direction, ite_eq_right hcd, step_add_one, ← sub_eq_add_neg]
-      rfl
-    · dsimp only
-      rw [hrow, h2 c d b hcd]
-      dsimp only [site]
-      rw [cast_add_step, hx, zero_add]
+    rw [horizontalCovering, ite_eq_left hcast, direction, ite_eq_left rfl]
+    refine Subtype.ext (Prod.ext (by rw [← hrow]; rfl) ?_)
+    dsimp only [site] at *
+    rw [hrow, h1, hparity]
+  · rw [horizontalCovering, ite_eq_right (by rwa [hcast]), direction, ite_eq_right hcd,
+      step_add_one, ← sub_eq_add_neg]
+    refine Subtype.ext (Prod.ext (by rw [← hrow]; rfl) ?_)
+    dsimp only [site] at *
+    rw [hrow, h2 c d b hcd, sub_eq_add_neg, ← step_add_one, hparity]
 
 /-- The horizontal coverings in terms of the columns: two of them are vertical coverings, the other
 two wind around the torus. -/
@@ -431,9 +412,12 @@ theorem finrank_shortSinglets {M : ℕ} [Fact (2 ∣ M)] [NeZero M] (hM6 : 6 ≤
 theorem wrapping_four (i j : ZMod 2) (τ : Config 4) :
     wrapping i j τ = (wrappingInt i j τ : ℂ) := rfl
 
+/-- Three of the wrapping coverings. -/
+def threeWrapping : Fin 3 → Config 4 → ℂ := ![wrapping 0 0, wrapping 0 1, wrapping 1 0]
+
 /-- On the `4 × 4` torus one combination of the four wrapping coverings is vertical. -/
 theorem wrapping_mem_four : wrapping (M := 4) 1 1 ∈ verticalSpan 4 0 ⊔ verticalSpan 4 1 ⊔
-    Submodule.span ℂ {wrapping 0 0, wrapping 0 1, wrapping 1 0} := by
+    Submodule.span ℂ (Set.range threeWrapping) := by
   have h : wrapping (M := 4) 1 1 = ((vertical 0 fun _ ↦ 0) - (vertical 0 fun _ ↦ 1) +
       ((vertical 1 fun _ ↦ 0) - (vertical 1 fun _ ↦ 1))) +
         (wrapping 0 1 + wrapping 1 0 - wrapping 0 0) := by
@@ -450,92 +434,39 @@ theorem wrapping_mem_four : wrapping (M := 4) 1 1 ∈ verticalSpan 4 0 ⊔ verti
   refine add_mem (Submodule.mem_sup_left (add_mem
     (Submodule.mem_sup_left (sub_mem (hv _ _) (hv _ _)))
     (Submodule.mem_sup_right (sub_mem (hv _ _) (hv _ _))))) (Submodule.mem_sup_right ?_)
-  refine sub_mem (add_mem ?_ ?_) ?_ <;> exact Submodule.subset_span (by simp)
-
-/-- Three of the wrapping coverings. -/
-def threeWrapping : Fin 3 → Config 4 → ℂ := ![wrapping 0 0, wrapping 0 1, wrapping 1 0]
+  exact sub_mem (add_mem (Submodule.subset_span ⟨1, rfl⟩) (Submodule.subset_span ⟨2, rfl⟩))
+    (Submodule.subset_span ⟨0, rfl⟩)
 
 theorem coveringSpan_four : coveringSpan 4 = verticalSpan 4 0 ⊔ verticalSpan 4 1 ⊔
     Submodule.span ℂ (Set.range threeWrapping) := by
-  have hr : Set.range threeWrapping = {wrapping 0 0, wrapping 0 1, wrapping 1 0} := by
-    ext x
-    simp only [threeWrapping, Matrix.range_cons, Matrix.range_empty, Set.union_empty,
-      Set.mem_union, Set.mem_singleton_iff, Set.mem_insert_iff]
-  rw [hr]
+  have h (k : Fin 3) : threeWrapping k ∈ verticalSpan 4 0 ⊔ verticalSpan 4 1 ⊔
+      Submodule.span ℂ (Set.range threeWrapping) :=
+    Submodule.mem_sup_right (Submodule.subset_span ⟨k, rfl⟩)
   refine le_antisymm (sup_le le_sup_left (Submodule.span_le.2 ?_))
     (sup_le_sup_left (Submodule.span_mono ?_) _)
   · rintro _ ⟨⟨i, j⟩, rfl⟩
-    have h (x : Config 4 → ℂ) (hx : x ∈ ({wrapping 0 0, wrapping 0 1, wrapping 1 0} :
-        Set (Config 4 → ℂ))) : x ∈ verticalSpan 4 0 ⊔ verticalSpan 4 1 ⊔
-          Submodule.span ℂ {wrapping 0 0, wrapping 0 1, wrapping 1 0} :=
-      Submodule.mem_sup_right (Submodule.subset_span hx)
-    rcases (by decide : ∀ d : ZMod 2, d = 0 ∨ d = 1) i with rfl | rfl <;>
-      rcases (by decide : ∀ d : ZMod 2, d = 0 ∨ d = 1) j with rfl | rfl
-    · exact h _ (.inl rfl)
-    · exact h _ (.inr (.inl rfl))
-    · exact h _ (.inr (.inr rfl))
-    · exact wrapping_mem_four
-  · rintro x (rfl | rfl | rfl)
-    · exact ⟨(0, 0), rfl⟩
-    · exact ⟨(0, 1), rfl⟩
-    · exact ⟨(1, 0), rfl⟩
-
-theorem three_eq_zero (a : Fin 3 → ℂ) (h : ∀ k, (∑ l, a l • threeWrapping l) (fourTest k) = 0) :
-    ∀ l, a l = 0 := by
-  have h1 (k : Fin 3) := h k
-  have hw := four_wrapping
-  simp only [Fin.sum_univ_three, threeWrapping, Matrix.cons_val_zero, Matrix.cons_val_one,
-    Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons, Pi.add_apply, Pi.smul_apply,
-    wrapping_four, smul_eq_mul] at h1
-  have e0 := h1 0
-  have e1 := h1 1
-  have e2 := h1 2
-  have w0 := hw 0
-  have w1 := hw 1
-  have w2 := hw 2
-  simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val, Prod.mk.injEq] at w0 w1 w2
-  rw [w0.1, w0.2.1, w0.2.2] at e0
-  rw [w1.1, w1.2.1, w1.2.2] at e1
-  rw [w2.1, w2.2.1, w2.2.2] at e2
-  push_cast at e0 e1 e2
-  have a2 : a 2 = 0 := by linear_combination e2
-  have a1 : a 1 = 0 := by linear_combination e1
-  have a0 : a 0 = 0 := by linear_combination e0 - e2
-  intro l
-  fin_cases l
-  exacts [a0, a1, a2]
+    fin_cases i <;> fin_cases j
+    exacts [h 0, h 1, h 2, wrapping_mem_four]
+  · rintro _ ⟨k, rfl⟩
+    fin_cases k
+    exacts [⟨(0, 0), rfl⟩, ⟨(0, 1), rfl⟩, ⟨(1, 0), rfl⟩]
 
 /-- **On the `4 × 4` torus there are ten linearly independent short singlet scars** of one
 sublattice. -/
 theorem finrank_shortSinglets_four (c : ZMod 2) :
     finrank ℂ (Submodule.span ℂ (shortSinglets 4 4 c)) = 10 := by
-  rw [finrank_span_shortSinglets, coveringSpan_four]
-  have h1 : finrank ℂ (Submodule.span ℂ (Set.range threeWrapping)) = 3 := by
-    rw [finrank_span_eq_card (Fintype.linearIndependent_iff.2 fun a ha ↦
-      three_eq_zero a fun k ↦ by rw [ha]; rfl)]
-    rfl
-  have h2 : ∀ φ ∈ (verticalSpan 4 0 ⊔ verticalSpan 4 1 : Submodule ℂ (Config 4 → ℂ)),
-      ∀ k, φ (fourTest k) = 0 := by
-    intro φ hφ k
-    have h3 : verticalSpan 4 0 ⊔ verticalSpan 4 1 ≤
-        LinearMap.ker (LinearMap.proj (R := ℂ) (φ := fun _ : Config 4 ↦ ℂ) (fourTest k)) := by
-      refine sup_le ?_ ?_ <;>
-      · rw [verticalSpan, Submodule.span_le]
-        rintro _ ⟨e, rfl⟩
-        exact (congrArg (Int.cast : ℤ → ℂ) (four_vertical k _ e)).trans Int.cast_zero
-    exact h3 hφ
-  have h4 : (verticalSpan 4 0 ⊔ verticalSpan 4 1) ⊓
-      Submodule.span ℂ (Set.range threeWrapping) = ⊥ := by
-    rw [Submodule.eq_bot_iff]
-    rintro φ ⟨hφ, hw⟩
-    obtain ⟨a, rfl⟩ := (Submodule.mem_span_range_iff_exists_fun ℂ).1 hw
-    have h5 := three_eq_zero a fun k ↦ h2 _ hφ k
-    exact sum_eq_zero fun k _ ↦ by rw [h5 k, zero_smul]
-  have h5 := Submodule.finrank_sup_add_finrank_inf_eq (verticalSpan 4 0 ⊔ verticalSpan 4 1)
-    (Submodule.span ℂ (Set.range threeWrapping))
-  rw [h4, finrank_bot, h1] at h5
-  have h6 := finrank_sup (M := 4) le_rfl
-  norm_num at h6
-  omega
+  rw [finrank_span_shortSinglets, coveringSpan_four, finrank_sup_of_test _ _ fourTest
+    (fun φ hφ k ↦ eq_zero_of_mem_sup (fun d e ↦
+      (congrArg (Int.cast : ℤ → ℂ) (four_vertical k d e)).trans Int.cast_zero) φ hφ) fun a h ↦ ?_]
+  · have h6 := finrank_sup (M := 4) le_rfl
+    norm_num at h6 ⊢
+    omega
+  · have e (k : Fin 3) : a 0 * wrappingInt 0 0 (fourTest k) +
+        a 1 * wrappingInt 0 1 (fourTest k) + a 2 * wrappingInt 1 0 (fourTest k) = 0 := by
+      rw [← h k, Fin.sum_univ_three]
+      rfl
+    have e' : a 0 + a 2 = 0 ∧ a 1 = 0 ∧ a 2 = 0 := by
+      simpa [four_wrapping, Fin.forall_fin_succ] using e
+    simpa [Fin.forall_fin_succ, e'.2] using e'.1
 
 end LGT.QuantumLink

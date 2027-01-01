@@ -150,27 +150,32 @@ theorem fieldList_eq (s : Fin L → SignType) {i : ℕ} (hi : i + 2 < L) :
   rw [fieldList, h]
   simp
 
+/-- A move exchanges two neighbouring entries of the list of the values. -/
+theorem Move.exists_fieldList {s t : Fin L → SignType} (h : Move s t) : s = t ∨ ∃ A x y B,
+    (y = x + 1 ∨ y = x - 1) ∧ fieldList s = A ++ x :: y :: B ∧
+      fieldList t = A ++ y :: x :: B := by
+  refine h.field_eq.imp_right fun ⟨i, hi, hd, h1, h2, h3⟩ ↦ ⟨_, _, _, _, hd, fieldList_eq s hi, ?_⟩
+  rw [fieldList_eq t hi, h1, h2, List.map_congr_left (l := List.range (i + 1)) fun j hj ↦ ?_,
+    List.map_congr_left (l := List.range' _ _) fun j hj ↦ ?_]
+  · rfl
+  · have := List.mem_range'_1.1 hj
+    exact h3 j (by omega) (by omega)
+  · have := List.mem_range.1 hj
+    exact h3 j (by omega) (by omega)
+
 /-- The sequences of the even and of the odd values, and the total charge, are conserved. -/
 theorem Move.conserved {s t : Fin L → SignType} (h : Move s t) :
     (fieldList t).filter (Even ·) = (fieldList s).filter (Even ·) ∧
       (fieldList t).filter (¬Even ·) = (fieldList s).filter (¬Even ·) ∧
       field t L = field s L := by
-  rcases h.field_eq with rfl | ⟨i, hi, hd, h1, h2, h3⟩
+  have hL : field t L = field s L := by
+    rcases h.field_eq with rfl | ⟨i, hi, -, -, -, h3⟩
+    exacts [rfl, h3 L (by omega) (by omega)]
+  rcases h.exists_fieldList with rfl | ⟨A, x, y, B, hd, h1, h2⟩
   · exact ⟨rfl, rfl, rfl⟩
-  have ha : (List.range (i + 1)).map (field t) = (List.range (i + 1)).map (field s) :=
-    List.map_congr_left fun j hj ↦ by
-      have := List.mem_range.1 hj
-      exact h3 j (by omega) (by omega)
-  have hb : (List.range' (i + 3) (L - (i + 3))).map (field t) =
-      (List.range' (i + 3) (L - (i + 3))).map (field s) :=
-    List.map_congr_left fun j hj ↦ by
-      have := List.mem_range'_1.1 hj
-      exact h3 j (by omega) (by omega)
-  have hp : Even (field s (i + 2)) ↔ ¬Even (field s (i + 1)) := by
-    rcases hd with hd | hd <;> rw [hd] <;> simp [parity_simps]
-  refine ⟨?_, ?_, h3 L (by omega) (by omega)⟩ <;>
-  · rw [fieldList_eq s hi, fieldList_eq t hi, ha, hb, h1, h2]
-    by_cases he : Even (field s (i + 1)) <;> simp [List.filter_cons, hp, he]
+  have hp : Even y ↔ ¬Even x := by rcases hd with rfl | rfl <;> simp [parity_simps]
+  rw [h1, h2]
+  refine ⟨?_, ?_, hL⟩ <;> by_cases he : Even x <;> simp [List.filter_cons, hp, he]
 
 theorem conserved {s t : Fin L → SignType} (h : t ∈ fragment s) :
     (fieldList t).filter (Even ·) = (fieldList s).filter (Even ·) ∧

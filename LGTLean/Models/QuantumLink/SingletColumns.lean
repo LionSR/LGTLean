@@ -25,12 +25,11 @@ Results:
   `3 + 2 ^ (M / 2 + 1)`.
 
 **Proof.** The products for one `d` are linearly independent, since each has a configuration on
-which the others vanish (`test`). The exchange of the spins of a column changes one entry of `e`. On
-a common vector of both divisions all exchanges act in the same way, so its coefficients depend only
-on the parity of `e`, and one more configuration leaves one free number (`eq_zero_of_mem`). Each
-of the four wrapping coverings has a configuration on which all other coverings vanish
-(`wrappingTest`): opposite spins only in the columns `0` and `3`, which are not neighbours for
-`M ≥ 6`.
+which the others vanish (`test`). For equal spins in the two columns of one strip only two of them
+do not vanish, and the products of the other division do (`halfTest`). So the coefficients of a
+common vector of both divisions are determined up to a factor (`eq_zero_of_mem`). Each of the four
+wrapping coverings has a configuration on which all other coverings vanish (`wrappingTest`):
+opposite spins only in the columns `0` and `3`, which are not neighbours for `M ≥ 6`.
 -/
 
 open Finset Module
@@ -117,221 +116,103 @@ theorem linearIndependent_vertical (d : ZMod 2) :
     rw [Pi.smul_apply, not_not.1 fun h ↦ hne ((vertical_test d e e').1 h), smul_zero]] at h
   exact (mul_eq_zero.1 h).resolve_right ((vertical_test d e e).2 rfl)
 
-/-! ### The exchange of the two spins of a column -/
-
-/-- The exchange of the spins in the column `x`. -/
-def exchange (x : ZMod M) (τ : Config M) : Config M := Function.update τ x (τ x).swap
-
-theorem vertical_exchange (d : ZMod 2) (e : Left M d → ZMod 2) (x : ZMod M) (τ : Config M) :
-    vertical d e (exchange x τ) = vertical d (e + Pi.single (leftOf d x) 1) τ := by
-  unfold vertical
-  congr 1
-  refine prod_congr rfl fun y _ ↦ ?_
-  have h1 : ∀ (i : ZMod 2) (p q : Bool × Bool), pairing i p.swap q = pairing (i + 1) p q := by
-    decide
-  have h2 : ∀ (i : ZMod 2) (p q : Bool × Bool), pairing i p q.swap = pairing (i + 1) p q := by
-    decide
-  have hM1 : y.val + 1 ≠ y.val := fun h ↦ cast_succ_ne y (by rw [h]; exact y.property)
-  by_cases a : x = y.val
-  · subst a
-    rw [leftOf_left, exchange, Function.update_self, Function.update_of_ne hM1, h1]
-    simp
-  by_cases b : x = y.val + 1
-  · subst b
-    rw [leftOf_right, exchange, Function.update_self, Function.update_of_ne (Ne.symm hM1), h2]
-    simp
-  · have hne : leftOf d x ≠ y := by
-      rintro rfl
-      unfold leftOf at a b
-      split_ifs at a b <;> simp at a b
-    rw [exchange, Function.update_of_ne (Ne.symm a), Function.update_of_ne (Ne.symm b)]
-    simp [Pi.single_eq_of_ne' hne]
-
 /-- The span of the vertical coverings of one division. -/
 def verticalSpan (M : ℕ) [NeZero M] [Fact (2 ∣ M)] (d : ZMod 2) : Submodule ℂ (Config M → ℂ) :=
   Submodule.span ℂ (Set.range (vertical d))
-
-theorem exchange_exchange_of_mem {d : ZMod 2} {φ : Config M → ℂ} (h : φ ∈ verticalSpan M d)
-    (x : Left M d) (τ : Config M) : φ (exchange (x.val + 1) (exchange x.val τ)) = φ τ := by
-  induction h using Submodule.span_induction with
-  | mem φ h =>
-    obtain ⟨e, rfl⟩ := h
-    rw [vertical_exchange, vertical_exchange, leftOf_left, leftOf_right, add_assoc,
-      ← Pi.single_add, show (1 : ZMod 2) + 1 = 0 by decide, Pi.single_zero, add_zero]
-  | zero => rfl
-  | add φ ψ _ _ h1 h2 => rw [Pi.add_apply, Pi.add_apply, h1, h2]
-  | smul c φ _ h1 => rw [Pi.smul_apply, Pi.smul_apply, h1]
-
-/-! ### The common vectors of the two divisions -/
-
-omit [NeZero M] in
-omit hM in
-theorem exchange_exchange (x : ZMod M) (τ : Config M) : exchange x (exchange x τ) = τ := by
-  simp [exchange]
-
-/-- On a vector that belongs to both divisions all exchanges act in the same way. -/
-theorem exchange_eq_of_mem {φ : Config M → ℂ} (h0 : φ ∈ verticalSpan M 0)
-    (h1 : φ ∈ verticalSpan M 1) (x : ZMod M) (τ : Config M) :
-    φ (exchange x τ) = φ (exchange 0 τ) := by
-  have key (x : ZMod M) (τ : Config M) : φ (exchange (x + 1) τ) = φ (exchange x τ) := by
-    have h (d : ZMod 2) (hd : (ZMod.cast x : ZMod 2) = d) (hφ : φ ∈ verticalSpan M d) :
-        φ (exchange (x + 1) τ) = φ (exchange x τ) := by
-      have := exchange_exchange_of_mem hφ ⟨x, hd⟩ (exchange x τ)
-      rwa [exchange_exchange] at this
-    rcases (by decide : ∀ a : ZMod 2, a = 0 ∨ a = 1) (ZMod.cast x) with hd | hd
-    · exact h 0 hd h0
-    · exact h 1 hd h1
-  rw [← ZMod.natCast_zmod_val x]
-  induction x.val with
-  | zero => simp
-  | succ n ih => rw [Nat.cast_succ, key, ih]
-
-/-- A function of `e` that changes in the same way for every change of one entry depends only on the
-parity. -/
-theorem eq_of_parity {ι : Type*} [Fintype ι] [DecidableEq ι] (k : ι) (n : ℕ) :
-    ∀ (c : (ι → ZMod 2) → ℂ),
-      (∀ (e : ι → ZMod 2) (i : ι), c (e + Pi.single i 1) = c (e + Pi.single k 1)) →
-      ∀ e : ι → ZMod 2, #(univ.filter fun i ↦ e i ≠ 0) = n →
-        c e = if ∑ i, e i = 0 then c 0 else c (Pi.single k 1) := by
-  induction n with
-  | zero =>
-    intro c _ e he
-    have h : e = 0 := funext fun i ↦ by
-      by_contra hi
-      exact (card_eq_zero.1 he ▸ notMem_empty i : i ∉ univ.filter fun i ↦ e i ≠ 0)
-        (mem_filter.2 ⟨mem_univ _, hi⟩)
-    simp [h]
-  | succ n ih =>
-    intro c hc e he
-    obtain ⟨i, hi⟩ := card_pos.1 (by rw [he]; exact Nat.succ_pos n)
-    have hi1 : e i = 1 := by
-      have := (mem_filter.1 hi).2
-      revert this
-      generalize e i = a
-      revert a
-      decide
-    have h2 : e + Pi.single i 1 + Pi.single i 1 = e := by
-      rw [add_assoc, ← Pi.single_add, show (1 : ZMod 2) + 1 = 0 by decide, Pi.single_zero, add_zero]
-    have h3 : (univ.filter fun j ↦ (e + Pi.single i 1 : ι → ZMod 2) j ≠ 0) =
-        (univ.filter fun j ↦ e j ≠ 0).erase i := by
-      ext j
-      by_cases hj : j = i
-      · subst hj
-        simp [hi1, show (1 : ZMod 2) + 1 = 0 by decide]
-      · simp [hj]
-    have h4 := ih (fun e ↦ c (e + Pi.single k 1))
-      (fun e j ↦ by rw [add_right_comm, hc, add_right_comm e]) (e + Pi.single i 1)
-      (by rw [h3, card_erase_of_mem hi, he]; rfl)
-    have h5 : ∑ j, (e + Pi.single i 1 : ι → ZMod 2) j = ∑ j, e j + 1 := by
-      simp [sum_add_distrib]
-    have h6 : (Pi.single k 1 + Pi.single k 1 : ι → ZMod 2) = 0 := by
-      rw [← Pi.single_add, show (1 : ZMod 2) + 1 = 0 by decide, Pi.single_zero]
-    rw [← h2, hc, h4, h5, h2, zero_add, h6]
-    generalize ∑ j, e j = a
-    revert a
-    intro a
-    rcases (by decide : ∀ a : ZMod 2, a = 0 ∨ a = 1) a with rfl | rfl
-    · simp
-    · simp [show (1 : ZMod 2) + 1 = 0 by decide]
 
 omit [NeZero M] in
 theorem cast_ofNat' (n : ℕ) : (ZMod.cast (n : ZMod M) : ZMod 2) = n :=
   ZMod.cast_natCast hM.out n
 
-/-- A configuration with equal spins in every column, on which the coverings of the first division
-are `1` and those of the second vanish. -/
-def aligned (x : ZMod M) : Bool × Bool :=
-  let b := xor (decide ((ZMod.cast x : ZMod 2) = 0)) (decide (x = (2 : ℕ) ∨ x = (3 : ℕ)))
-  (b, b)
+omit [NeZero M] hM in
+theorem natCast_ne {a b : ℕ} (ha : a < M) (hb : b < M) (h : a ≠ b) : (a : ZMod M) ≠ b := fun h1 ↦
+  h (by simpa [ZMod.val_natCast, Nat.mod_eq_of_lt, ha, hb] using congrArg ZMod.val h1)
 
-theorem pairing_aligned : ∀ (i : ZMod 2) (b : Bool), pairing i (b, b) (!b, !b) = 1 ∧
-    pairing i (b, b) (b, b) = 0 := by decide
+/-! ### The common vectors of the two divisions -/
 
-omit [NeZero M] in
-omit hM in
-theorem natCast_ne {a b : ℕ} (ha : a < M) (hb : b < M) (h : a ≠ b) : (a : ZMod M) ≠ b := by
-  intro h1
-  have := congrArg ZMod.val h1
-  rw [ZMod.val_natCast_of_lt ha, ZMod.val_natCast_of_lt hb] at this
-  exact h this
+/-- The configuration `test 0 e`, with equal spins in the columns of the strip `k`. -/
+def halfTest (e : Left M 0 → ZMod 2) (k : Left M 0) (x : ZMod M) : Bool × Bool :=
+  if leftOf 0 x = k then (decide ((ZMod.cast x : ZMod 2) = 0), decide ((ZMod.cast x : ZMod 2) = 0))
+  else test 0 e x
 
-theorem vertical_zero_aligned (e : Left M 0 → ZMod 2) : vertical 0 e aligned = 1 := by
-  rw [vertical, prod_eq_one fun x _ ↦ ?_, Int.cast_one]
-  have h1 := x.property
-  have h2 := cast_succ_ne x
-  have h3 : x.val ≠ (3 : ℕ) := fun h ↦ by
-    rw [h, cast_ofNat'] at h1
-    exact absurd h1 (by decide)
-  have h4 : x.val + 1 ≠ (2 : ℕ) := fun h ↦ by
-    rw [h, cast_ofNat'] at h2
-    exact h2 (by decide)
-  have h5 : x.val + 1 = (3 : ℕ) ↔ x.val = (2 : ℕ) := by
-    rw [show ((3 : ℕ) : ZMod M) = ((2 : ℕ) : ZMod M) + 1 by push_cast; ring]
-    exact add_left_inj 1
-  simp only [Nat.cast_ofNat] at h3 h4 h5
-  have h6 : aligned (x.val + 1) = (!(aligned x.val).1, !(aligned x.val).1) := by
-    simp [aligned, h1, h2, h3, h4, h5]
-  rw [h6]
-  exact (pairing_aligned _ _).1
+theorem vertical_zero_halfTest (e e' : Left M 0 → ZMod 2) (k : Left M 0) :
+    vertical 0 e' (halfTest e k) = ((∏ x ∈ univ.erase k,
+      pairing (e' x) (test 0 e x.val) (test 0 e (x.val + 1)) : ℤ) : ℂ) := by
+  rw [vertical, ← mul_prod_erase _ _ (mem_univ k)]
+  have h : ∀ i : ZMod 2, pairing i (true, true) (false, false) = 1 := by decide
+  have h1 : pairing (e' k) (halfTest e k k.val) (halfTest e k (k.val + 1)) = 1 := by
+    simp [halfTest, leftOf_left, leftOf_right, k.property, cast_succ_ne k, h]
+  rw [h1, one_mul]
+  exact congrArg _ (prod_congr rfl fun x hx ↦ by
+    simp [halfTest, leftOf_left, leftOf_right, ne_of_mem_erase hx])
 
-theorem vertical_one_aligned (hM4 : 4 ≤ M) (e : Left M 1 → ZMod 2) : vertical 1 e aligned = 0 := by
-  rw [vertical, prod_eq_zero (mem_univ ⟨((1 : ℕ) : ZMod M), by rw [cast_ofNat']; decide⟩),
+theorem vertical_one_halfTest (hM4 : 4 ≤ M) (e : Left M 0 → ZMod 2) (k : Left M 0)
+    (e' : Left M 1 → ZMod 2) : vertical 1 e' (halfTest e k) = 0 := by
+  have h2 : (ZMod.cast (k.val + 1 + 1) : ZMod 2) = 0 := by
+    rw [cast_add_one, cast_add_one, k.property]; decide
+  have h3 : leftOf 0 (k.val + 1 + 1) ≠ k := fun h ↦ by
+    have h4 : k.val + 1 + 1 = k.val := congrArg Subtype.val ((leftOf_left ⟨_, h2⟩).symm.trans h)
+    rw [add_assoc, add_eq_left] at h4
+    exact natCast_ne (by omega : 2 < M) (by omega : 0 < M) (by decide)
+      (by push_cast; rw [← h4]; ring)
+  rw [vertical, prod_eq_zero (mem_univ ⟨k.val + 1, by rw [cast_add_one, k.property]; decide⟩),
     Int.cast_zero]
-  have h1 : ((1 : ℕ) : ZMod M) + 1 = (2 : ℕ) := by push_cast; ring
-  have h2 : aligned ((1 : ℕ) : ZMod M) = (false, false) := by
-    simp only [aligned, cast_ofNat', natCast_ne (by omega : 1 < M) (by omega : 2 < M) (by decide),
-      natCast_ne (by omega : 1 < M) (by omega : 3 < M) (by decide)]
-    decide
-  have h3 : aligned ((2 : ℕ) : ZMod M) = (false, false) := by
-    simp only [aligned, cast_ofNat', true_or]
-    decide
-  rw [h1, h2, h3]
-  exact (pairing_aligned _ _).2
+  simp only [halfTest, leftOf_right, ite_true, cast_succ_ne k, decide_false, h3, ite_false, test,
+    h2]
+  exact (by decide : ∀ i : ZMod 2, pairing i (false, false) (true, false) = 0) _
 
 /-- A common vector of both divisions is determined by one value. -/
 theorem eq_zero_of_mem (hM4 : 4 ≤ M) {φ : Config M → ℂ} (h0 : φ ∈ verticalSpan M 0)
     (h1 : φ ∈ verticalSpan M 1) (h : φ (test 0 0) = 0) : φ = 0 := by
-  obtain ⟨c, hc⟩ := (Submodule.mem_span_range_iff_exists_fun ℂ).1 h0
-  have happ (τ : Config M) : φ τ = ∑ e, c e * vertical 0 e τ := by
-    rw [← hc, Finset.sum_apply]; rfl
-  let k : Left M 0 := ⟨0, by simp⟩
-  have hex (x : Left M 0) (τ : Config M) :
-      φ (exchange x.val τ) = ∑ e, c (e + Pi.single x 1) * vertical 0 e τ := by
-    rw [happ, ← Equiv.sum_comp (Equiv.addRight (Pi.single x 1 : Left M 0 → ZMod 2))]
-    refine sum_congr rfl fun e _ ↦ ?_
-    rw [Equiv.coe_addRight, vertical_exchange, leftOf_left, add_assoc, ← Pi.single_add,
-      show (1 : ZMod 2) + 1 = 0 by decide, Pi.single_zero, add_zero]
-  have hpar (e : Left M 0 → ZMod 2) (x : Left M 0) :
-      c (e + Pi.single x 1) = c (e + Pi.single k 1) := by
-    have h2 := Fintype.linearIndependent_iff.1 (linearIndependent_vertical (M := M) 0)
-      (fun e ↦ c (e + Pi.single x 1) - c (e + Pi.single k 1)) (funext fun τ ↦ by
-        rw [Finset.sum_apply, Pi.zero_apply]
-        have h3 := exchange_eq_of_mem h0 h1 x.val τ
-        rw [show (0 : ZMod M) = k.val from rfl, hex, hex, ← sub_eq_zero, ← sum_sub_distrib] at h3
-        rw [← h3]
-        exact sum_congr rfl fun e _ ↦ by simp [sub_mul]) e
-    exact sub_eq_zero.1 h2
+  obtain ⟨c, rfl⟩ := (Submodule.mem_span_range_iff_exists_fun ℂ).1 h0
   have hc0 : c 0 = 0 := by
-    rw [happ, sum_eq_single_of_mem 0 (mem_univ _) fun e _ hne ↦ by
-      rw [not_not.1 fun h ↦ hne ((vertical_test 0 0 e).1 h), mul_zero]] at h
+    rw [Finset.sum_apply, sum_eq_single_of_mem 0 (mem_univ _) fun e _ hne ↦ by
+      rw [Pi.smul_apply, not_not.1 fun h ↦ hne ((vertical_test 0 0 e).1 h), smul_zero]] at h
     exact (mul_eq_zero.1 h).resolve_right ((vertical_test 0 0 0).2 rfl)
-  have hform (e : Left M 0 → ZMod 2) : c e = if ∑ i, e i = 0 then 0 else c (Pi.single k 1) := by
-    rw [eq_of_parity k _ c hpar e rfl, hc0]
-  have hal : φ aligned = 0 := by
-    obtain ⟨d, hd⟩ := (Submodule.mem_span_range_iff_exists_fun ℂ).1 h1
-    rw [← hd, Finset.sum_apply]
-    exact sum_eq_zero fun e _ ↦ by rw [Pi.smul_apply, vertical_one_aligned hM4, smul_zero]
-  have hk : c (Pi.single k 1) = 0 := by
-    rw [happ] at hal
-    simp only [vertical_zero_aligned, mul_one] at hal
-    rw [sum_congr rfl fun e _ ↦ hform e, sum_ite, sum_const_zero, zero_add, sum_const,
-      nsmul_eq_mul] at hal
-    refine (mul_eq_zero.1 hal).resolve_left (Nat.cast_ne_zero.2 (card_ne_zero_of_mem
-      (mem_filter.2 ⟨mem_univ (Pi.single k 1), ?_⟩)))
-    simp
-  funext τ
-  rw [happ]
-  exact sum_eq_zero fun e _ ↦ by rw [hform e, hk, ite_self, zero_mul]
+  have hstep (e : Left M 0 → ZMod 2) (k : Left M 0) : c (e + Pi.single k 1) = -c e := by
+    have h2 : (∑ e, c e • vertical 0 e) (halfTest e k) = 0 := by
+      obtain ⟨d, hd⟩ := (Submodule.mem_span_range_iff_exists_fun ℂ).1 h1
+      rw [← hd, Finset.sum_apply]
+      exact sum_eq_zero fun e' _ ↦ by rw [Pi.smul_apply, vertical_one_halfTest hM4, smul_zero]
+    have hoff (x : Left M 0) (hx : x ≠ k) : (e + Pi.single k 1 : Left M 0 → ZMod 2) x = e x := by
+      simp [hx]
+    have hne : e ≠ e + Pi.single k 1 := fun h ↦ by simpa using congrFun h k
+    have hpair : ∀ i j : ZMod 2, pairing j (true, false)
+        (if i = 0 then (false, true) else (true, false)) ≠ 0 ↔ j = i := by decide
+    have hf (x : Left M 0) (j : ZMod 2) :
+        pairing j (test 0 e x.val) (test 0 e (x.val + 1)) ≠ 0 ↔ j = e x := by
+      simpa only [test, x.property, cast_succ_ne x, leftOf_right, ite_true, ite_false] using
+        hpair (e x) j
+    rw [Finset.sum_apply, sum_eq_add e _ hne (fun e' _ he' ↦ ?_) (by simp) (by simp)] at h2
+    · simp only [Pi.smul_apply, smul_eq_mul, vertical_zero_halfTest] at h2
+      have hp : ∏ x ∈ univ.erase k, pairing ((e + Pi.single k 1 : Left M 0 → ZMod 2) x)
+          (test 0 e x.val) (test 0 e (x.val + 1)) =
+            ∏ x ∈ univ.erase k, pairing (e x) (test 0 e x.val) (test 0 e (x.val + 1)) :=
+        prod_congr rfl fun x hx ↦ by rw [hoff x (ne_of_mem_erase hx)]
+      rw [hp, ← add_mul] at h2
+      have h3 := (mul_eq_zero.1 h2).resolve_right (Int.cast_ne_zero.2
+        (prod_ne_zero_iff.2 fun x _ ↦ (hf x _).2 rfl))
+      linear_combination h3
+    · obtain ⟨x, hxk, hx⟩ : ∃ x ≠ k, e' x ≠ e x := by
+        by_contra! hall
+        have hk : e' k = e k ∨ e' k = e k + 1 :=
+          (by decide : ∀ a b : ZMod 2, a = b ∨ a = b + 1) _ _
+        rcases hk with hk | hk
+        · exact he'.1 (funext fun x ↦ if hx : x = k then hx ▸ hk else hall x hx)
+        · refine he'.2 (funext fun x ↦ ?_)
+          by_cases hx : x = k
+          · subst hx; simp [hk]
+          · rw [hoff x hx, hall x hx]
+      rw [Pi.smul_apply, vertical_zero_halfTest, prod_eq_zero (mem_erase.2 ⟨hxk, mem_univ x⟩)
+        (not_not.1 fun h ↦ hx ((hf x _).1 h)), Int.cast_zero, smul_zero]
+  refine sum_eq_zero fun e _ ↦ ?_
+  have hs (s : Finset (Left M 0)) : c (∑ i ∈ s, Pi.single i (e i)) = 0 := by
+    induction s using Finset.induction_on with
+    | empty => exact hc0
+    | insert i s hi ih =>
+      rw [sum_insert hi, add_comm]
+      rcases (by decide : ∀ a : ZMod 2, a = 0 ∨ a = 1) (e i) with h | h <;> simp [h, hstep, ih]
+  rw [← univ_sum_single e, hs, zero_smul]
 
 /-! ### The relation -/
 
@@ -441,8 +322,7 @@ theorem wrappingTest_even (i j : ZMod 2) {x : ZMod M} (h : (ZMod.cast x : ZMod 2
   rw [wrappingTest, ite_eq_right h0, ite_eq_right h3, ite_eq_right h1, ite_eq_right h2,
     ite_eq_left h]
 
-omit [NeZero M] in
-omit hM in
+omit [NeZero M] hM in
 theorem wrappingTest_values (hM6 : 6 ≤ M) (i j : ZMod 2) :
     wrappingTest (M := M) i j (0 : ℕ) = order i (true, false) ∧
     wrappingTest (M := M) i j (1 : ℕ) = (false, false) ∧
@@ -450,14 +330,9 @@ theorem wrappingTest_values (hM6 : 6 ≤ M) (i j : ZMod 2) :
     wrappingTest (M := M) i j (3 : ℕ) = order j (false, true) := by
   have h (a b : ℕ) (ha : a < 6) (hb : b < 6) (hab : a ≠ b) : (a : ZMod M) ≠ b :=
     natCast_ne (by omega) (by omega) hab
-  refine ⟨?_, ?_, ?_, ?_⟩
-  · rw [wrappingTest, ite_eq_left rfl]
-  · rw [wrappingTest, ite_eq_right (h 1 0 (by decide) (by decide) (by decide)),
-      ite_eq_right (h 1 3 (by decide) (by decide) (by decide)), ite_eq_left rfl]
-  · rw [wrappingTest, ite_eq_right (h 2 0 (by decide) (by decide) (by decide)),
-      ite_eq_right (h 2 3 (by decide) (by decide) (by decide)),
-      ite_eq_right (h 2 1 (by decide) (by decide) (by decide)), ite_eq_left rfl]
-  · rw [wrappingTest, ite_eq_right (h 3 0 (by decide) (by decide) (by decide)), ite_eq_left rfl]
+  simp only [wrappingTest, h 1 0, h 1 3, h 2 0, h 2 3, h 2 1, h 3 0, ite_true, ite_false,
+    Nat.ofNat_pos, Nat.one_lt_ofNat, Nat.reduceLT, ne_eq, OfNat.ofNat_ne_zero, one_ne_zero,
+    OfNat.one_ne_ofNat, OfNat.ofNat_ne_one, Nat.reduceEqDiff, not_false_eq_true, and_self]
 
 omit [NeZero M] in
 /-- The last column is odd, and neither the first nor the third one. -/
@@ -545,12 +420,30 @@ theorem vertical_wrappingTest (hM6 : 6 ≤ M) (i j d : ZMod 2) (e : Left M d →
 /-- The four wrapping coverings. -/
 def wrappingFamily (k : ZMod 2 × ZMod 2) : Config M → ℂ := wrapping k.1 k.2
 
-theorem eval_sum_wrapping (hM6 : 6 ≤ M) (c : ZMod 2 × ZMod 2 → ℂ) (k : ZMod 2 × ZMod 2)
-    (h : (∑ l, c l • wrappingFamily (M := M) l) (wrappingTest k.1 k.2) = 0) : c k = 0 := by
-  rw [Finset.sum_apply, sum_eq_single_of_mem k (mem_univ _) fun l _ hne ↦ by
-    rw [Pi.smul_apply, wrappingFamily, not_not.1 fun h ↦ hne (Prod.ext_iff.2
-      ((wrapping_wrappingTest hM6 _ _ _ _).1 h)), smul_zero]] at h
-  exact (mul_eq_zero.1 h).resolve_right ((wrapping_wrappingTest hM6 _ _ _ _).2 ⟨rfl, rfl⟩)
+/-- Vectors that are independent on some configurations on which `S` vanishes. -/
+theorem finrank_sup_of_test {X ι : Type*} [Finite X] [Fintype ι] (S : Submodule ℂ (X → ℂ))
+    (v : ι → X → ℂ) (t : ι → X) (hS : ∀ φ ∈ S, ∀ i, φ (t i) = 0)
+    (hv : ∀ a : ι → ℂ, (∀ i, (∑ l, a l • v l) (t i) = 0) → ∀ l, a l = 0) :
+    finrank ℂ (S ⊔ Submodule.span ℂ (Set.range v) : Submodule ℂ (X → ℂ)) =
+      finrank ℂ S + Fintype.card ι := by
+  have h1 := finrank_span_eq_card (Fintype.linearIndependent_iff.2 fun a ha ↦
+    hv a fun i ↦ by rw [ha]; rfl)
+  have h2 : S ⊓ Submodule.span ℂ (Set.range v) = ⊥ := by
+    rw [Submodule.eq_bot_iff]
+    rintro φ ⟨hφ, hw⟩
+    obtain ⟨a, rfl⟩ := (Submodule.mem_span_range_iff_exists_fun ℂ).1 hw
+    exact sum_eq_zero fun l _ ↦ by rw [hv a (hS _ hφ) l, zero_smul]
+  have h3 := Submodule.finrank_sup_add_finrank_inf_eq S (Submodule.span ℂ (Set.range v))
+  rwa [h2, finrank_bot, add_zero, h1] at h3
+
+theorem eq_zero_of_mem_sup {τ : Config M} (h : ∀ d e, vertical d e τ = 0) :
+    ∀ φ ∈ verticalSpan M 0 ⊔ verticalSpan M 1, φ τ = 0 := by
+  have h1 (d : ZMod 2) : verticalSpan M d ≤
+      LinearMap.ker (LinearMap.proj (R := ℂ) (φ := fun _ : Config M ↦ ℂ) τ) := by
+    rw [verticalSpan, Submodule.span_le]
+    rintro _ ⟨e, rfl⟩
+    exact h d e
+  exact fun φ hφ ↦ sup_le (h1 0) (h1 1) hφ
 
 /-- The span of all coverings. -/
 def coveringSpan (M : ℕ) [NeZero M] [Fact (2 ∣ M)] : Submodule ℂ (Config M → ℂ) :=
@@ -559,31 +452,13 @@ def coveringSpan (M : ℕ) [NeZero M] [Fact (2 ∣ M)] : Submodule ℂ (Config M
 /-- **The rank of all coverings of a torus of width four and even length at least six.** -/
 theorem finrank_coveringSpan (hM6 : 6 ≤ M) :
     finrank ℂ (coveringSpan M) = 3 + 2 ^ (M / 2 + 1) := by
-  have h1 : finrank ℂ (Submodule.span ℂ (Set.range (wrappingFamily (M := M)))) = 4 := by
-    rw [finrank_span_eq_card (Fintype.linearIndependent_iff.2 fun c hc k ↦
-      eval_sum_wrapping hM6 c k (by rw [hc]; rfl))]
-    rfl
-  have h2 : ∀ φ ∈ (verticalSpan M 0 ⊔ verticalSpan M 1 : Submodule ℂ (Config M → ℂ)),
-      ∀ i j, φ (wrappingTest i j) = 0 := by
-    intro φ hφ i j
-    have h3 : verticalSpan M 0 ⊔ verticalSpan M 1 ≤
-        LinearMap.ker (LinearMap.proj (R := ℂ) (φ := fun _ : Config M ↦ ℂ) (wrappingTest i j)) := by
-      refine sup_le ?_ ?_ <;>
-      · rw [verticalSpan, Submodule.span_le]
-        rintro _ ⟨e, rfl⟩
-        exact vertical_wrappingTest hM6 i j _ e
-    exact h3 hφ
-  have h4 : (verticalSpan M 0 ⊔ verticalSpan M 1) ⊓
-      Submodule.span ℂ (Set.range (wrappingFamily (M := M))) = ⊥ := by
-    rw [Submodule.eq_bot_iff]
-    rintro φ ⟨hφ, hw⟩
-    obtain ⟨c, rfl⟩ := (Submodule.mem_span_range_iff_exists_fun ℂ).1 hw
-    exact sum_eq_zero fun k _ ↦ by rw [eval_sum_wrapping hM6 c k (h2 _ hφ _ _), zero_smul]
-  have h5 := Submodule.finrank_sup_add_finrank_inf_eq (verticalSpan M 0 ⊔ verticalSpan M 1)
-    (Submodule.span ℂ (Set.range (wrappingFamily (M := M))))
-  rw [h4, finrank_bot, h1] at h5
-  have h6 := finrank_sup (M := M) (by omega)
-  rw [coveringSpan]
-  omega
+  rw [coveringSpan, finrank_sup_of_test _ _ (fun k : ZMod 2 × ZMod 2 ↦ wrappingTest k.1 k.2)
+    (fun φ hφ k ↦ eq_zero_of_mem_sup (vertical_wrappingTest hM6 _ _) φ hφ) fun a h k ↦ ?_]
+  · exact (congrArg (· + 3) (finrank_sup (M := M) (by omega))).trans (add_comm _ _)
+  · have h1 := h k
+    rw [Finset.sum_apply, sum_eq_single_of_mem k (mem_univ _) fun l _ hne ↦ by
+      rw [Pi.smul_apply, wrappingFamily, not_not.1 fun h ↦ hne (Prod.ext_iff.2
+        ((wrapping_wrappingTest hM6 _ _ _ _).1 h)), smul_zero]] at h1
+    exact (mul_eq_zero.1 h1).resolve_right ((wrapping_wrappingTest hM6 _ _ _ _).2 ⟨rfl, rfl⟩)
 
 end LGT.QuantumLink.Columns

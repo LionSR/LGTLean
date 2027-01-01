@@ -67,9 +67,13 @@ theorem SameOrders.of_cons {c : ℤ} {l m : List ℤ} (h : SameOrders (c :: l) (
     SameOrders l m := by
   intro a b hab
   have h1 := h a b hab
-  by_cases hc : c = a ∨ c = b
-  · simpa [List.filter_cons, hc] using h1
-  · simpa [List.filter_cons, hc] using h1
+  by_cases hc : c = a ∨ c = b <;> simpa [List.filter_cons, hc] using h1
+
+theorem SameOrders.append {l m l' m' : List ℤ} (h : SameOrders l m) (h' : SameOrders l' m') :
+    SameOrders (l ++ l') (m ++ m') := fun a b hab ↦ by
+  rw [List.filter_append, List.filter_append, h a b hab, h' a b hab]
+
+theorem sameOrders_refl (l : List ℤ) : SameOrders l l := fun _ _ _ ↦ rfl
 
 /-- Exchanging two values that commute does not change the orders. -/
 theorem sameOrders_swap {x y : ℤ} (h : |x - y| = 1) (A B : List ℤ) :
@@ -101,8 +105,9 @@ theorem eq_replicate {c d : ℤ} (hd : |d - c| = 1) : ∀ U : List ℤ, Valid (d
     obtain ⟨h1, h2⟩ := List.isChain_cons_cons.1 h
     have h3 := hU u List.mem_cons_self
     obtain rfl : u = d := by
-      rcases (abs_eq zero_le_one).1 hd with h | h <;> rcases (abs_eq zero_le_one).1 h3 with h' | h' <;>
-        have := abs_le.1 h1 <;> omega
+      have := abs_le.1 h1
+      rcases (abs_eq zero_le_one).1 hd with h | h <;>
+        rcases (abs_eq zero_le_one).1 h3 with h' | h' <;> omega
     rw [List.length_cons, List.replicate_succ]
     exact congrArg _ (eq_replicate hd U h2 fun v hv ↦ hU v (List.mem_cons_of_mem _ hv))
 
@@ -166,14 +171,8 @@ theorem connected_front {c d : ℤ} (hcd : |c - d| = 1) {x : ℤ} {w : List ℤ}
 theorem sameOrders_front {c d : ℤ} (hcd : |c - d| = 1) (w : List ℤ) : ∀ n : ℕ,
     SameOrders (List.replicate n d ++ c :: w) (c :: (List.replicate n d ++ w))
   | 0 => fun _ _ _ ↦ rfl
-  | n + 1 => by
-    have h1 : SameOrders (d :: (List.replicate n d ++ c :: w))
-        (d :: c :: (List.replicate n d ++ w)) := fun a b hab ↦ by
-      rw [List.filter_cons, List.filter_cons, sameOrders_front hcd w n a b hab]
-    have h2 := sameOrders_swap (x := d) (y := c) (by rw [abs_sub_comm]; exact hcd) []
-      (List.replicate n d ++ w)
-    rw [List.replicate_succ]
-    exact h1.trans h2
+  | n + 1 => ((sameOrders_refl [d]).append (sameOrders_front hcd w n)).trans
+    (sameOrders_swap (by rwa [abs_sub_comm]) [] (List.replicate n d ++ w))
 
 /-- The last value is not reached: if all other values are copies of `d`, and the other word ends
 with the same value, the value `c` stands first and last there. -/
@@ -181,22 +180,10 @@ theorem ne_nil_of_last {c d : ℤ} {p : List ℤ} {n : ℕ} {w : List ℤ} (hcd 
     (h : SameOrders (c :: p) (List.replicate (n + 1) d ++ c :: w))
     (hlast : (c :: p).getLast? = (List.replicate (n + 1) d ++ c :: w).getLast?) : w ≠ [] := by
   rintro rfl
-  have h1 := h.count_eq c
-  have h2 := h.perm.length_eq
-  have h3 : (List.replicate (n + 1) d).count c = 0 := List.count_eq_zero.2 fun h ↦
-    hcd (List.eq_of_mem_replicate h)
-  rw [List.count_append, h3] at h1
-  simp only [List.count_cons_self, List.count_nil, zero_add, Nat.add_eq_right] at h1
-  have h4 : p ≠ [] := by
-    rintro rfl
-    simp at h2
-  have h5 : c ∈ p := by
-    rw [List.getLast?_append, List.getLast?_singleton, Option.some_or, List.getLast?_cons] at hlast
-    rcases List.eq_nil_or_concat p with rfl | ⟨p', e, rfl⟩
-    · exact absurd rfl h4
-    · simp at hlast
-      simp [hlast]
-  exact List.count_eq_zero.1 h1 h5
+  rcases List.eq_nil_or_concat p with rfl | ⟨p', e, rfl⟩
+  · simpa using h.perm.length_eq
+  · obtain rfl : e = c := by simpa [List.getLast?_cons, List.getLast?_append] using hlast
+    simpa [List.count_replicate, Ne.symm hcd] using h.count_eq e
 
 /-- **Two words with the same orders and the same last value are connected.** -/
 theorem connected_of_sameOrders : ∀ (n : ℕ) (z : ℤ) (p q : List ℤ), p.length = n →
@@ -281,11 +268,13 @@ variable {L : ℕ}
 /-- The values of the field at the positions `1, …, L`. -/
 def word (s : Fin L → SignType) : List ℤ := (List.range L).map fun i ↦ field s (i + 1)
 
+theorem zero_cons_word_eq (s : Fin L → SignType) :
+    0 :: word s = (List.range (L + 1)).map (field s) := by
+  rw [List.range_succ_eq_map, List.map_cons, List.map_map]
+  rfl
+
 theorem zero_cons_word (s : Fin L → SignType) : 0 :: word s = fieldList s ++ [field s L] := by
-  have h1 : (List.range (L + 1)).map (field s) = 0 :: word s := by
-    rw [List.range_succ_eq_map, List.map_cons, List.map_map]
-    rfl
-  rw [← h1, List.range_succ, List.map_append]
+  rw [zero_cons_word_eq, List.range_succ, List.map_append]
   rfl
 
 theorem word_getElem? (s : Fin L → SignType) {i : ℕ} (hi : i < L) :
@@ -293,10 +282,7 @@ theorem word_getElem? (s : Fin L → SignType) {i : ℕ} (hi : i < L) :
   simp [word, hi]
 
 theorem valid_word (s : Fin L → SignType) : Valid (0 :: word s) := by
-  have h1 : (List.range (L + 1)).map (field s) = 0 :: word s := by
-    rw [List.range_succ_eq_map, List.map_cons, List.map_map]
-    rfl
-  rw [← h1, Valid, List.isChain_iff_getElem]
+  rw [zero_cons_word_eq, Valid, List.isChain_iff_getElem]
   intro i hi
   simp only [List.getElem_map, List.getElem_range, field_succ]
   have := charge_mem s i
@@ -396,20 +382,10 @@ theorem reflTransGen_move_of_word {p q : List ℤ} (h : ReflTransGen (Swap 0) p 
 
 theorem Move.sameOrders {s t : Fin L → SignType} (h : Move s t) :
     SameOrders (fieldList s) (fieldList t) := by
-  rcases h.field_eq with rfl | ⟨i, hi, hd, h1, h2, h3⟩
-  · exact fun _ _ _ ↦ rfl
-  have ha : (List.range (i + 1)).map (field t) = (List.range (i + 1)).map (field s) :=
-    List.map_congr_left fun j hj ↦ by
-      have := List.mem_range.1 hj
-      exact h3 j (by omega) (by omega)
-  have hb : (List.range' (i + 3) (L - (i + 3))).map (field t) =
-      (List.range' (i + 3) (L - (i + 3))).map (field s) :=
-    List.map_congr_left fun j hj ↦ by
-      have := List.mem_range'_1.1 hj
-      exact h3 j (by omega) (by omega)
-  rw [fieldList_eq s hi, fieldList_eq t hi, ha, hb, h1, h2]
-  refine sameOrders_swap ?_ _ _
-  rcases hd with hd | hd <;> rw [hd] <;> simp
+  rcases h.exists_fieldList with rfl | ⟨A, x, y, B, hd, h1, h2⟩
+  · exact sameOrders_refl _
+  · rw [h1, h2]
+    exact sameOrders_swap (by rcases hd with rfl | rfl <;> simp) A B
 
 /-- **The fragments**: two configurations are connected if and only if they have the same total
 charge and the same order of every two values of the field that do not differ by exactly one. -/

@@ -9,12 +9,13 @@ import LGTLean.Models.DipoleChain.Classification
 # The statistically localized quantities label the fragments of the dipole-conserving chain
 
 For the open spin-1 chain with the three-site terms `S⁺ (S⁻)² S⁺ + h.c.` (`H_3`), which connect
-exactly the configurations of `Move`, arXiv:1910.06341v2 (`sliom_0220.tex`) calls a charge with the same sign as the next charge on its
-left a **defect**, and finds these conserved quantities (line 730): the total charge and dipole
-moment, the signs of the leftmost and the rightmost charge, the number and the signs of the
-defects, and the dipole moment of every region between two successive defects, which includes the
-defect on its left. It continues (line 732): "We have numerically confirmed that these integrals of
-motion together *uniquely* label *all* the connected sectors of `H_3` in the local `S^z` basis."
+exactly the configurations of `Move`, arXiv:1910.06341v2 (`sliom_0220.tex`) calls a charge with
+the same sign as the next charge on its left a **defect**, and finds these conserved quantities
+(line 730): the total charge and dipole moment, the signs of the leftmost and the rightmost
+charge, the number and the signs of the defects, and the dipole moment of every region between two
+successive defects, which includes the defect on its left. It continues (line 732): "We have
+numerically confirmed that these integrals of motion together *uniquely* label *all* the connected
+sectors of `H_3` in the local `S^z` basis."
 
 This is proved here for every length (`mem_fragment_iff_label`): two configurations are in the same
 fragment if and only if they have the same `label`. The label has the signs of the leftmost and
@@ -77,16 +78,9 @@ theorem Label.next_move (S : Label) (j a c : ℤ) (ha : a = -1 ∨ a = 0) (hc : 
     ((S.next j a).next (j + 1) 1).next (j + 2) c =
       ((S.next j (a + 1)).next (j + 1) (-1)).next (j + 2) (c + 1) := by
   obtain ⟨f, l, D, m⟩ := S
-  by_cases h0 : l = 0
-  · subst h0
-    rcases ha with rfl | rfl <;> rcases hc with rfl | rfl <;> simp [Label.next] <;> ring
-  by_cases h1 : l = 1
-  · subst h1
-    rcases ha with rfl | rfl <;> rcases hc with rfl | rfl <;> simp [Label.next] <;> ring
-  by_cases h2 : l = -1
-  · subst h2
-    rcases ha with rfl | rfl <;> rcases hc with rfl | rfl <;> simp [Label.next] <;> ring
-  rcases ha with rfl | rfl <;> rcases hc with rfl | rfl <;> simp [Label.next, h0, h1, h2] <;> ring
+  rcases (by omega : l = 0 ∨ l = 1 ∨ l = -1 ∨ l ≠ 0 ∧ l ≠ 1 ∧ l ≠ -1) with
+    rfl | rfl | rfl | ⟨h0, h1, h2⟩ <;> rcases ha with rfl | rfl <;> rcases hc with rfl | rfl <;>
+      simp [Label.next, *] <;> ring
 
 theorem labelUpTo_eq_of_triple {s t : Fin L → SignType} {i : ℕ}
     (hout : ∀ j, j ≠ i → j ≠ i + 1 → j ≠ i + 2 → charge t j = charge s j)
@@ -116,28 +110,19 @@ theorem labelUpTo_eq_of_triple {s t : Fin L → SignType} {i : ℕ}
 
 /-- **A move does not change the label.** -/
 theorem Move.label_eq {s t : Fin L → SignType} (h : Move s t) : label t = label s := by
-  obtain ⟨i, hi, hout, hc, hd⟩ := h
-  have hd' : charge t (i + 1) + 2 * charge t (i + 2) =
-      charge s (i + 1) + 2 * charge s (i + 2) := by linear_combination hd - i * hc
-  have b0 := charge_mem s i
-  have b1 := charge_mem s (i + 1)
-  have c0 := charge_mem t i
-  have c1 := charge_mem t (i + 1)
-  have h3 : charge t i = charge s i ∨ charge t i = charge s i + 1 ∨
-      charge s i = charge t i + 1 := by omega
-  rcases h3 with h3 | h3 | h3
-  · have : t = s := charge_injective (funext fun j ↦ by
-      by_cases h1 : j = i
-      · rw [h1, h3]
-      by_cases h2 : j = i + 1
-      · rw [h2]; omega
-      by_cases h4 : j = i + 2
-      · rw [h4]; omega
-      exact hout j h1 h2 h4)
-    rw [this]
-  · exact labelUpTo_eq_of_triple hout h3 (by omega) (by omega) L hi
-  · exact (labelUpTo_eq_of_triple (fun j a b c ↦ (hout j a b c).symm) h3 (by omega) (by omega)
-      L hi).symm
+  rcases h.field_eq with rfl | ⟨i, hi, hd, h1, h2, h3⟩
+  · rfl
+  have hc (u : Fin L → SignType) (j : ℕ) : charge u j = field u (j + 1) - field u j := by
+    rw [field_succ]; ring
+  have hout (j : ℕ) (h4 : j ≠ i) (h5 : j ≠ i + 1) (h6 : j ≠ i + 2) : charge t j = charge s j := by
+    rw [hc, hc, h3 j h5 h6, h3 (j + 1) (by omega) (by omega)]
+  have k0 := h3 i (by omega) (by omega)
+  have k3 := h3 (i + 3) (by omega) (by omega)
+  rcases hd with hd | hd
+  · refine labelUpTo_eq_of_triple hout ?_ ?_ ?_ L hi <;>
+      simp only [hc, Nat.add_assoc, Nat.reduceAdd] <;> omega
+  · refine (labelUpTo_eq_of_triple (fun j a b c ↦ (hout j a b c).symm) ?_ ?_ ?_ L hi).symm <;>
+      simp only [hc, Nat.add_assoc, Nat.reduceAdd] <;> omega
 
 /-! ### The groups of equal values -/
 
@@ -168,12 +153,6 @@ def groups (S : Label) : Groups := S.defects.foldl Groups.next ⟨S.first, 0, 0,
 def Groups.values (K : Groups) : List ℤ :=
   K.closed.flatMap fun g ↦ List.replicate g.2.toNat g.1
 
-theorem SameOrders.append {l m l' m' : List ℤ} (h : SameOrders l m) (h' : SameOrders l' m') :
-    SameOrders (l ++ l') (m ++ m') := fun a b hab ↦ by
-  rw [List.filter_append, List.filter_append, h a b hab, h' a b hab]
-
-theorem sameOrders_refl (l : List ℤ) : SameOrders l l := fun _ _ _ ↦ rfl
-
 /-- Copies of two values that commute can be exchanged. -/
 theorem sameOrders_replicate {c d : ℤ} (hcd : |c - d| = 1) (n : ℕ) : ∀ k : ℕ,
     SameOrders (List.replicate n d ++ List.replicate k c)
@@ -185,8 +164,8 @@ theorem sameOrders_replicate {c d : ℤ} (hcd : |c - d| = 1) (n : ℕ) : ∀ k :
     exact (sameOrders_refl [c]).append (sameOrders_replicate hcd n k)
 
 /-- The values of the field in the word `l`, with `n + 1` values and the last value `e`, have the
-same orders as the complete groups of the label `S` followed by two open groups, whose sizes `a` and `b`
-are determined by `S` and `n`. -/
+same orders as the complete groups of the label `S` followed by two open groups, whose sizes `a` and
+`b` are determined by `S` and `n`. -/
 def OpenGroups (S : Label) (n : ℕ) (e : ℤ) (l : List ℤ) (a b : ℕ) : Prop :=
   ((groups S).sign = 1 ∨ (groups S).sign = -1) ∧ (groups S).total + a + b = n + 1 ∧
     (S.last = (groups S).sign ∧ e = (groups S).value + (groups S).sign ∧

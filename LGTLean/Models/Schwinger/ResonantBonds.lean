@@ -83,19 +83,6 @@ instance (q : ℕ → ℤ) (s : Finset ℕ) (i : ℕ) : Decidable (Condition q s
 
 /-! ### The energy -/
 
-theorem sum_weight (N : ℕ) (f : ℕ → ℤ) : ∑ k ∈ range N, ((N - (k + 1) : ℕ) : ℤ) * f k =
-    ∑ n ∈ range N, ∑ k ∈ range n, f k := by
-  induction N with
-  | zero => simp
-  | succ N ih =>
-    rw [sum_range_succ, sum_range_succ, ← ih, ← sum_add_distrib]
-    simp only [show N + 1 - (N + 1) = 0 by omega, Nat.cast_zero, zero_mul, add_zero]
-    refine sum_congr rfl fun k hk ↦ ?_
-    have := mem_range.1 hk
-    rw [show N + 1 - (k + 1) = N - (k + 1) + 1 by omega]
-    push_cast
-    ring
-
 theorem two_mul_sum_partialSpin (s : Finset ℕ) (n : ℕ) :
     2 * ∑ k ∈ range n, partialSpin s k * spin s k = partialSpin s n ^ 2 - n := by
   induction n with
@@ -116,6 +103,10 @@ theorem sum_tail (N : ℕ) (c f : ℕ → ℤ) :
     refine sum_congr rfl fun k hk ↦ ?_
     rw [sum_Ico_succ_top (by have := mem_range.1 hk; omega)]
     ring
+
+theorem sum_weight (N : ℕ) (f : ℕ → ℤ) : ∑ k ∈ range N, ((N - (k + 1) : ℕ) : ℤ) * f k =
+    ∑ n ∈ range N, ∑ k ∈ range n, f k := by
+  simpa using sum_tail N (fun _ ↦ 1) f
 
 theorem localField_eq (q : ℕ → ℤ) {N : ℕ} (hN : Even N) (k : ℕ) (hk : k ≤ N) :
     localField q N k =
@@ -193,15 +184,8 @@ theorem diagonalEnergy_exchange_iff (q : ℕ → ℤ) {N : ℕ} (hN : Even N) {s
       partialSpin s i + spin s i from sum_range_succ _ _]
     ring
   have h2 : spin s i ≠ 0 := by unfold spin; split_ifs <;> norm_num
-  unfold Condition
-  constructor
-  · intro h3
-    rw [h3, sub_self] at h1
-    have := (mul_eq_zero.1 h1.symm).resolve_left (by simpa using h2)
-    linarith
-  · intro h3
-    rw [h3, sub_self, mul_zero] at h1
-    linarith
+  rw [← sub_eq_zero, ← mul_right_inj' (two_ne_zero' ℤ), mul_sub, h1, mul_zero, mul_eq_zero,
+    or_iff_right (mul_ne_zero (by norm_num) h2), sub_eq_zero, Condition]
 
 /-! ### Binomial coefficients -/
 
