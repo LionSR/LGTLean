@@ -185,6 +185,8 @@ import LGTLean.Examples.CompactQEDGaussian
 import LGTLean.Examples.CompactQEDGradient
 import LGTLean.Examples.CompactQEDGram
 import LGTLean.Examples.CompactQEDHalfShift
+import LGTLean.Examples.CompactQEDHeightGap
+import LGTLean.Examples.CompactQEDHeightLaw
 import LGTLean.Examples.CompactQEDHypercubicLimit
 import LGTLean.Examples.CompactQEDInfiniteGap
 import LGTLean.Examples.CompactQEDInfiniteGroundState
