@@ -982,8 +982,27 @@ determined by the set of the `i` in `{1, …, L-1}` with `e_i` odd, which has a 
 `{0, 1}` every exchange is allowed, all sets are reached, and `k = ⌊(L-1)/2⌋` gives equality.
 
 - Search for `L = 3, …, 10`: the largest fragment is `2, 3, 6, 10, 20, 35, 70, 126`, as claimed. Another program gave the same up to `L = 15`.
-- The two sequences and the total charge also distinguish *all* fragments for `L ≤ 10` (23, 57, 139, … fragments). A proof that they always do would be a
-  complete classification; no proof yet.
+- The two sequences and the total charge distinguish all fragments for `L ≤ 10`, **but not for `L = 11`**: 27719 fragments, 27715 values. The fields
+  `0 -1 -1 0 1 0 -1 -2 -1 0 0 -1` and `0 0 0 -1 -2 -1 0 1 0 -1 -1 -1` have the same sequences, but `1` comes before `-2` only in the first one.
+
+*The labels of arXiv:1910.06341 are complete: proof on paper, not in Lean.* Let two values of the field *commute* if they differ by exactly one.
+
+(a) *Invariant.* A move exchanges two neighbouring values that commute. So the order of any two values that do not commute is fixed, equal values included. These orders and the
+total charge contain the two sequences.
+
+(b) *Two configurations with the same orders and the same charge are connected.* Let `P`, `Q` be their fields at `0, …, L`, equal up to some value `z`, and then `c` in `P` and `d ≠ c` in `Q`. Both are
+first among what remains, so they commute, `|c - d| = 1`. In `Q` only values commuting with `c` stand before the next `c`; they have one parity and are
+neighbours, so they are equal: `Q = z d^s c w…`, and in the same way `P = z c^r d w'…`. In `Q` the value `c` can be moved to the front by exchanges, `z d^{s-j} c d^j w`, unless `w` does not
+fit after `d`. That happens only for `w = 2c - d`. In `P` the value `d` can be moved to the front unless `w' = 2d - c`. Both cannot fail: `2c - d` and
+`2d - c` differ by three, so their order is fixed, but the first `2d - c` comes before the first `2c - d` in `P` and after it in `Q`. So one of them can be changed to agree with the other for
+one more place. The last value `e_L` never moves: if the first `c` of `Q` were the last place, all of `P` after `z` would consist of `d^s` and one `c`, with `c` both first and last.
+
+(c) *The labels of the source determine the orders.* Between two defects the field takes two values `h`, `h + 1`. Collect equal values into groups: a value shared by successive regions is one group, a value that occurs in one
+region only is its own group. The signs of the defects give the values and the order of the groups. The dipole moments give their sizes, one after the other: for a region that begins with a defect `+`, at the
+site `x`, the moment is minus the number of the values `h + 1` in it if the next defect is `-`; and if it is `+`, the moment is the number of all values up to the last `h` of this region.
+The other sign is the mirror image, and the two end regions are treated in the same way with the known length `L`.
+
+Search: for `L = 8, …, 12` and `14` the numbers of fragments, of values of the orders in (a), and of values of the labels of the source are equal (390049 for `L = 14`). Part (c) is the least detailed part.
 
 **2. Strong fragmentation of the confined PXP chain** (arXiv:2103.09773v1, `main.tex`), the strict-confinement limit of a `U(1)` gauge theory in one dimension. The fourth-order
 Hamiltonian `eq:Heff4` moves an excitation by two sites, `010001 ↔ 000101`, on a ring without neighbouring excitations. Claim: the largest fragment is an exponentially small

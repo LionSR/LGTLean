@@ -4,7 +4,10 @@
 that conserve charge and dipole moment. With e_i the sum of the first i charges, a move exchanges
 the values e_i and e_(i+1), which differ by 1. So the subsequences of the even and of the odd
 values are conserved. The script compares the largest fragment with binomial(L-1, (L-1)//2), and
-the fragments with the classes of equal subsequences and equal total charge.
+the number of fragments with the numbers of values of three sets of conserved quantities: the two
+subsequences with the total charge; the order of every two values that do not differ by 1; and the
+quantities of arXiv:1910.06341v2, that is, the signs of the first charge, the last charge and the
+defects, and the dipole moments of the regions between the defects.
 
 *Confined PXP chain* (arXiv:2103.09773v1, eq. Heff4). Ring of L sites, no two neighbouring
 excitations, hops 0 1 0 0 0 <-> 0 0 0 1 0. The script prints the largest fragment in the sector with
@@ -41,14 +44,38 @@ def dipole(L):
             for b in other[s[i:i + 3]]:
                 yield s[:i] + b + s[i + 3:]
 
-    def label(s):
-        e = [sum(s[:i]) for i in range(1, L)]
+    def fields(s):
+        return [sum(s[:i]) for i in range(L)]
+
+    def sequences(s):
+        e = fields(s)
         return (tuple(x for x in e if x % 2 == 0), tuple(x for x in e if x % 2), sum(s))
 
+    def orders(s):
+        e = fields(s)
+        v = sorted(set(e))
+        return sum(s), frozenset(tuple(x for x in e if x in (a, b))
+                                 for a in v for b in v if a <= b and b - a != 1)
+
+    def defects(s):
+        out, last, moment = [], 0, 0
+        for i, q in enumerate(s):
+            if q:
+                out += [q] if not last else []
+                if q == last:
+                    out += [moment, q]
+                    moment = 0
+                moment += (i + 1) * q
+                last = q
+        return tuple(out + [moment, last])
+
     parts = list(components(product((-1, 0, 1), repeat=L), moves))
-    labels = [{label(s) for s in c} for c in parts]
-    assert all(len(x) == 1 for x in labels)
-    return max(map(len, parts)), len(parts), len(set().union(*labels))
+    counts = []
+    for label in (sequences, orders, defects):
+        values = [{label(s) for s in c} for c in parts]
+        assert all(len(x) == 1 for x in values)
+        counts.append(len(set().union(*values)))
+    return max(map(len, parts)), len(parts), counts
 
 
 def confined(L):
@@ -71,7 +98,7 @@ def confined(L):
 
 
 if __name__ == "__main__":
-    for n in range(3, 11):
+    for n in range(3, 12):
         big, parts, labels = dipole(n)
         print(f"dipole L = {n}: largest {big}, binomial {comb(n - 1, (n - 1) // 2)}, "
               f"fragments {parts}, labels {labels}")
