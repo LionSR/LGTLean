@@ -560,6 +560,7 @@ import LGTLean.Examples.IsingGaugePlane
 import LGTLean.Examples.IsingGaugeWeakElectric
 import LGTLean.Examples.IsingGaugeZeroTemperature
 import LGTLean.Examples.IsingInfrared
+import LGTLean.Examples.IsingInfraredOrder
 import LGTLean.Examples.IsingLocalStates
 import LGTLean.Examples.IsingLongTime
 import LGTLean.Examples.IsingLowSpectrum
@@ -1069,6 +1070,7 @@ import LGTLean.Examples.Z2Square.HiggsLocalOrder
 import LGTLean.Examples.Z2Square.HiggsMacroscopicOrder
 import LGTLean.Examples.Z2Square.HiggsModel
 import LGTLean.Examples.Z2Square.HiggsPhases
+import LGTLean.Examples.Z2Square.InfraredUpperBound
 import LGTLean.Examples.Z2Square.InsertedTrace
 import LGTLean.Examples.Z2Square.IsolatedCharge
 import LGTLean.Examples.Z2Square.LightCone

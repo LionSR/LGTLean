@@ -3151,6 +3151,12 @@ Stage 16, started:
   The spin and its signed flip have equal total spectral weight and satisfy
   `LGT.Ising.transverseMean_sq_le` at each momentum. See
   `Examples/Ising{SpinMoments,FourierMoments}.lean`.
+- [x] On even square tori of side `L ≥ 50000`, `2b ≤ 5a` implies that the
+  mean square magnetization per site in the dual Ising model is at least `1/3000`.
+  See `LGT.Ising.magnetization_sq_of_infrared` (`Examples/IsingInfraredOrder.lean`).
+  Reversing any one plaquette then costs at most `6000b/L²`. Thus `344/625 ≤ l ≤ 4/5`,
+  with linear confinement for `4|β|/5 < a`. See `LGT.Z2.frustrationCost_mul_sq_le`
+  and `LGT.Z2.exists_topologicalOrder_iff_infrared` (`Examples/Z2Square/InfraredUpperBound.lean`).
 - [x] local indistinguishability of the four lowest states for all `a < l |β|`, for products of `X_e` and `W_p` with at
   most `n` factors: `LGT.Z2.exists_localIndistinguishability` (`Examples/Z2Square/LocalIndistinguishability.lean`,
   `Examples/{IsingLocalStates,BoxDecay}.lean`, `Net/BoundaryInfluence.lean`); open: a constant that is uniform for all
