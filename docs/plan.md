@@ -1356,8 +1356,18 @@ Stage 9:
   (`Net/ProductFormula/DrivenChargeOrder.lean`, `DrivenSymmetry.lean`, move to QICLean;
   `Reduction/Digital/DrivenGauge.lean`, `CouplingRamp.lean`, `Models/FluxMatter/Driven.lean`,
   `Models/SU2Lattice/Driven.lean`)
-- [ ] the adiabatic theorem with explicit constants for a ramp of the coupling from the
-  strong-coupling vacuum
+- [x] the adiabatic theorem with explicit constants for `H(t) = a(t) (T + B(t))`, `T` unbounded and
+  self-adjoint, in the norm of the state (`ManyBody.IsGappedPath.norm_sub_projection_le`,
+  `exists_isGappedPath`, `exists_isInteractionSolution`), for a ground state with a gap
+  (`LGT.FluxTail.norm_sub_groundState_le`), and for ramps of the pure gauge theory without a cutoff
+  of the links, inside the region of strong coupling: the magnetic energy switched on from the state
+  without flux, and a linear ramp of `g` (`LGT.YangMills.IsLinkBasis.exists_adiabatic_switch`,
+  `….exists_adiabatic_couplingRamp`), with gauge-invariant solutions. The bounds grow with the
+  volume: the time for a given error is of the order `|P|²`
+  (`Net/Adiabatic/SpectralProjection.lean`, `Evolution.lean`, `DiagonalOperator.lean`, move to
+  QICLean; `Reduction/AdiabaticGroundState.lean`, `AdiabaticRamp.lean`,
+  `Models/YangMills/AdiabaticRamp.lean`)
+- [ ] the adiabatic theorem for local observables with an error independent of the volume
 
 Examples (`docs/examples.md` is the index; every worked example of the sources gets a file):
 

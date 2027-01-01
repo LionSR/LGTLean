@@ -2253,6 +2253,7 @@ import LGTLean.Models.TruncatedU1.GaussRotation
 import LGTLean.Models.TruncatedU1.PowerProtection
 import LGTLean.Models.TruncatedU1.StrongCouplingEffective
 import LGTLean.Models.TruncatedU1.StrongCouplingSecondOrder
+import LGTLean.Models.YangMills.AdiabaticRamp
 import LGTLean.Models.YangMills.AxialHeight
 import LGTLean.Models.YangMills.AxisPermutation
 import LGTLean.Models.YangMills.AxisReflection
