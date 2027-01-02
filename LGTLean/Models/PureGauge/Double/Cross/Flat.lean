@@ -7,11 +7,34 @@ import LGTLean.Models.PureGauge.Double.Cross.Field
 import LGTLean.Models.PureGauge.QuantumDoubleTorus
 
 /-!
-# A rooted normal form at any cross
+# Flat configurations in the gauge adapted to a cross
 
-Translate the existing flat tree calculation and change the common
-gauge at the corner. The two windings are conjugated by the same
-group element. No abelian hypothesis enters.
+The links of the `L × L` torus `LGT.squareTorus L` are the horizontal ones `((x, y), false)` from
+`(x, y)` to `(x + 1, y)` and the vertical ones `((x, y), true)` from `(x, y)` to `(x, y + 1)`,
+`x, y : ZMod L`. Fix a vertex `r`. The cross `region r` consists of the `4 L - 2` links that start
+in the column or in the row of `r`. At the vertex `axis r b j`, which is `j` steps below `r` for
+`b = true` and `j` steps to the left of `r` for `b = false`, start the longitudinal link
+`line r b j` in the direction of the axis and the transverse link `bar r b j`. The transverse links
+are called marked; both links at `r` are among them (`LGTLean.Models.PureGauge.Double.Cross.Axes`).
+Let `u` be a gauge transformation with `u r = 1` and `i : Bool → G`. The configuration `field r u i`
+is the gauge transform by `u` of the one with the value `i b` on the marked links of the direction
+`b` and `1` on all others. The elements `i false` and `i true` are called the windings.
+
+Every flat configuration `x` on the torus with values in an arbitrary group is of the form
+`field r u i` with `u r = 1`. For the translate of the vertex `r` to `(-1, -1)` this is the known
+normal form `LGT.QuantumDouble.windingConfig` of a flat configuration in the gauge of the standard
+spanning tree. The condition `u r = 1` is obtained by multiplying `u` on the right with `(u r)⁻¹`,
+which conjugates both windings by `u r`.
+
+## Main definitions
+
+* `LGT.QuantumDouble.Cross.shift`: the translate of a configuration.
+
+## Main results
+
+* `LGT.QuantumDouble.Cross.shift_field`: the translate of `field r u i` is a gauge transform of
+  `windingConfig`.
+* `LGT.QuantumDouble.Cross.flat_field`: the normal form of a flat configuration.
 -/
 
 open Finset Matrix ManyBody ManyBody.Reversible LGT.GroupElement LGT.AbelianDuality
@@ -30,7 +53,8 @@ local notation "ℰ" => (ZMod L × ZMod L) × Bool
 local notation "𝕏" => (fun _ : ℰ ↦ G)
 local notation "𝕐" => (ℰ → G)
 
-/-- Translate a field so that the chosen seams are the standard ones. -/
+/-- The translate of the configuration `x` by `r + (1, 1)`. It moves the marked links of the
+cross at `r` to those of the cross at `(-1, -1)`. -/
 def shift (r : 𝒱) (x : 𝕐) (e : ℰ) : G := x ((r + (1, 1)) + e.1, e.2)
 
 omit [NeZero L] [Group G] in
@@ -41,6 +65,7 @@ theorem shift_inj (r : 𝒱) : Function.Injective (shift (G := G) r) := by
   rwa [shift, shift, add_sub_cancel] at h
 
 omit [NeZero L] in
+/-- The translate of a flat configuration is flat. -/
 theorem shift_flat {x : 𝕐} (hx : IsFlat (squareTorusPlaquettes L) x) :
     IsFlat (squareTorusPlaquettes L) (shift r x) := by
   rintro ⟨x, y⟩
@@ -50,6 +75,9 @@ theorem shift_flat {x : 𝕐} (hx : IsFlat (squareTorusPlaquettes L) x) :
   simpa [shift, add_assoc] using hh
 
 omit [NeZero L] in
+/-- The translate of `seed r i` is the configuration with the value `i false` on the horizontal
+links that end in the column `0`, `i true` on the vertical links that end in the row `0`, and `1`
+elsewhere. -/
 theorem shift_seed (i : Bool → G) :
     shift r (seed r i) = windingConfig (i false) (i true) := by
   have he (x y : ZMod L) : x + 1 + y = x ↔ y + 1 = 0 := by
@@ -60,6 +88,8 @@ theorem shift_seed (i : Bool → G) :
   cases b <;> simp [shift, seed, marked, windingConfig, he]
 
 omit [NeZero L] in
+/-- The translate of `field r u i` is the gauge transform of `windingConfig (i false) (i true)`
+by the translate of `u`. -/
 theorem shift_field (u : 𝒱 → G) (i : Bool → G) :
     shift r (field r u i) = gaugeAct (Λ := squareTorus L) (fun v ↦ u (r + (1, 1) + v))
       (windingConfig (i false) (i true)) := by
@@ -72,13 +102,16 @@ theorem shift_field (u : 𝒱 → G) (i : Bool → G) :
   cases b <;> simp [add_assoc]
 
 omit [NeZero L] in
+/-- The configuration `field r u i` does not change if `u` is multiplied on the right by
+`(u r)⁻¹` and both windings are conjugated by `u r`. -/
 theorem reroot (u : 𝒱 → G) (i : Bool → G) :
     field r u i = field r (fun v ↦ u v * (u r)⁻¹) (fun b ↦ u r * i b * (u r)⁻¹) := by
   funext e
   simp only [field, gaugeAct, seed]
   split <;> group
 
-/-- Every flat configuration has the rooted form understood by the reader. -/
+/-- Every flat configuration is `field r u i` for some gauge transformation `u` with `u r = 1`
+and some windings `i`. -/
 theorem flat_field (r : 𝒱) {x : 𝕐} (h : IsFlat (squareTorusPlaquettes L) x) :
     ∃ u : 𝒱 → G, u r = 1 ∧ ∃ i, x = field r u i := by
   let g := shift r x

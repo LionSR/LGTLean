@@ -7,11 +7,39 @@ import LGTLean.Models.PureGauge.Double.Cross.Field
 import LGTLean.Net.Routing.ChainRegion
 
 /-!
-# Recovering both lines of gauges in place
+# Reading the gauges along the two axes of a cross
 
-The inverse difference scan computes all gauges with the corner
-gauge fixed to one. Both corner links are left untouched, even
-though they occur as the initial slots of the chains.
+The links of the `L × L` torus `LGT.squareTorus L` are the horizontal ones `((x, y), false)` from
+`(x, y)` to `(x + 1, y)` and the vertical ones `((x, y), true)` from `(x, y)` to `(x, y + 1)`,
+`x, y : ZMod L`. Fix a vertex `r`. The cross `region r` consists of the `4 L - 2` links that start
+in the column or in the row of `r`. At the vertex `axis r b j`, which is `j` steps below `r` for
+`b = true` and `j` steps to the left of `r` for `b = false`, start the longitudinal link
+`line r b j` in the direction of the axis and the transverse link `bar r b j`. The transverse links
+are called marked; both links at `r` are among them (`LGTLean.Models.PureGauge.Double.Cross.Axes`).
+Let `u` be a gauge transformation with `u r = 1` and `i : Bool → G`. The configuration `field r u i`
+is the gauge transform by `u` of the one with the value `i b` on the marked links of the direction
+`b` and `1` on all others. The elements `i false` and `i true` are called the windings.
+
+On a longitudinal link `line r b (j + 1)` the configuration `field r u i` has the value
+`u (axis r b (j + 1)) * (u (axis r b j))⁻¹`. The first step of the computation replaces these
+differences by the gauges `u (axis r b (j + 1))` themselves, for `j < L - 1`, starting from
+`u r = 1`. Its inverse takes differences along two chains, so the circuit for differences along
+chains can be used in reverse. The links at `r` are the initial positions of the chains and are not
+changed.
+
+`Localized Γ S d n F` means that a unitary circuit of depth at most `d` and gate count at most `n`,
+acting only on the registers in `S`, realizes the map `F` of configurations on the basis vectors.
+Pairs of links of the cross at distance at most `t` are allowed as gates (`allowed`). With
+`2 ^ k ≤ t` the step has depth at most `Chain.depth (L - 1) k = (L - 1) / 2 ^ k + 2 k` and at most
+`2 (2 (L - 1) - (L - 1) / 2 ^ k)` gates, with quotients of natural numbers.
+
+## Main definitions
+
+* `LGT.QuantumDouble.Cross.allowed`: the pairs of links on which gates may act.
+
+## Main results
+
+* `LGT.QuantumDouble.Cross.recover`: the circuit from `field` to `lifted`.
 -/
 
 open Finset Matrix ManyBody ManyBody.Reversible LGT.GroupElement LGT.AbelianDuality
@@ -30,16 +58,20 @@ local notation "ℰ" => (ZMod L × ZMod L) × Bool
 local notation "𝕏" => (fun _ : ℰ ↦ G)
 local notation "𝕐" => (ℰ → G)
 
-/-- Only pairs in the cross, with a hard range limit. -/
+/-- The links `e` and `f` belong to the cross at `r` and have distance at most `t`. -/
 def allowed (r : 𝒱) (t : ℕ) (e f : ℰ) : Prop :=
   e ∈ region r ∧ f ∈ region r ∧ near t e f
 
+/-- For `2 ^ k ≤ t` the longitudinal links are two chains in which positions differing by at most
+`2 ^ k` are allowed pairs. -/
 theorem line_allowed (r : 𝒱) (ht : 2 ^ k ≤ t) :
     Chain.Fits (line r) (L - 1) k (allowed r t) where
   inj := (line_fit r ht).inj
   near b _ _ hl hu hk :=
     ⟨line_mem .., line_mem .., (line_fit r ht).near b _ _ hl hu hk⟩
 
+/-- For `2 ^ k ≤ t` the transverse links are two chains in which positions differing by at most
+`2 ^ k` are allowed pairs. -/
 theorem bar_allowed (r : 𝒱) (ht : 2 ^ k ≤ t) :
     Chain.Fits (bar r) (L - 1) k (allowed r t) where
   inj := (bar_fit r ht).inj
@@ -49,6 +81,9 @@ theorem bar_allowed (r : 𝒱) (ht : 2 ^ k ≤ t) :
 variable [Fintype G] [DecidableEq G]
 
 variable (G) in
+/-- For `2 ^ k ≤ t`, a circuit on the cross of depth at most `Chain.depth (L - 1) k` with at most
+`2 * Chain.work (L - 1) k` gates maps `field r u i` to `lifted r u i` for all `i` and all `u` with
+`u r = 1`. -/
 theorem recover (hΓ : HasBlocks Γ (Pair (allowed r t))) (ht : 2 ^ k ≤ t) :
     ∃ F : 𝕐 → 𝕐, Localized Γ (region r) (Chain.depth (L - 1) k)
       (2 * Chain.work (L - 1) k) F ∧

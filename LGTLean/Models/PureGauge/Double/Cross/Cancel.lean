@@ -6,10 +6,28 @@ Authors: LGTLean contributors
 import LGTLean.Models.PureGauge.Double.Cross.RecoverGauge
 
 /-!
-# Removing the transverse source gauges in a single layer
+# Removing the gauges at the sources of the marked links
 
-At each site of the cross away from the corner, the two co-located
-links interact. They do not touch a link at any other site.
+The links of the `L × L` torus `LGT.squareTorus L` are the horizontal ones `((x, y), false)` from
+`(x, y)` to `(x + 1, y)` and the vertical ones `((x, y), true)` from `(x, y)` to `(x, y + 1)`,
+`x, y : ZMod L`. Fix a vertex `r`. The cross `region r` consists of the `4 L - 2` links that start
+in the column or in the row of `r`. At the vertex `axis r b j`, which is `j` steps below `r` for
+`b = true` and `j` steps to the left of `r` for `b = false`, start the longitudinal link
+`line r b j` in the direction of the axis and the transverse link `bar r b j`. The transverse links
+are called marked; both links at `r` are among them (`LGTLean.Models.PureGauge.Double.Cross.Axes`).
+Let `u` be a gauge transformation with `u r = 1` and `i : Bool → G`. The configuration `field r u i`
+is the gauge transform by `u` of the one with the value `i b` on the marked links of the direction
+`b` and `1` on all others. The elements `i false` and `i true` are called the windings.
+
+In the configuration `lifted r u i` the longitudinal link at each vertex `v ≠ r` of the cross
+carries the gauge `u v`, and the transverse link at the same vertex carries `u v * i b * (u v')⁻¹`,
+where `v'` is its target. One gate on these two links multiplies the second value by `(u v)⁻¹`. This
+is done for the `2 (L - 1)` vertices in parallel. At `r` nothing has to be done, as `u r = 1`.
+
+## Main results
+
+* `LGT.QuantumDouble.Cross.strip`: a layer of at most `2 (L - 1)` gates maps `lifted r u i` to
+  `reduced r u i`, in which a marked link `e` of the direction `b` carries `i b * (u (dst e))⁻¹`.
 -/
 
 open Finset Matrix ManyBody ManyBody.Reversible LGT.GroupElement LGT.AbelianDuality
@@ -31,6 +49,9 @@ local notation "𝕐" => (ℰ → G)
 variable [Fintype G] [DecidableEq G]
 
 variable (G) in
+/-- If all pairs of links of the cross at distance at most `t` are allowed as gates, then a circuit
+on the cross of depth at most `1` with at most `2 (L - 1)` gates maps `lifted r u i` to
+`reduced r u i` for all `i` and all `u` with `u r = 1`. -/
 theorem strip (hΓ : HasBlocks Γ (Pair (allowed r t))) :
     ∃ F : 𝕐 → 𝕐, Localized Γ (region r) 1 (2 * (L - 1)) F ∧
       ∀ (u : 𝒱 → G), u r = 1 → ∀ i, F (lifted r u i) = reduced r u i := by

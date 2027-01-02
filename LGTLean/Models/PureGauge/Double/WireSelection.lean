@@ -7,10 +7,33 @@ import LGTLean.Models.PureGauge.Double.WireExponent
 import LGTLean.Models.PureGauge.Double.Selection
 
 /-!
-# Wire memory lower bounds for adaptive channels and selections
+# The weight in the ground space for adaptive circuits with bounded registers
 
-The threshold and its exponential tail hold for any mixture of
-products. The tests are against the entire code projector.
+The links of the `L × L` torus `LGT.squareTorus L` are the horizontal ones `((x, y), false)` from
+`(x, y)` to `(x + 1, y)` and the vertical ones `((x, y), true)` from `(x, y)` to `(x, y + 1)`,
+`x, y : ZMod L`. The ground space of the quantum double of a finite group `G`
+(`LGT.GroupElement.doubleCode`) consists of the functions of the configurations `links → G` that are
+gauge invariant and vanish unless the product around every plaquette is `1`.
+
+Let an adaptive circuit, whose gates may depend on earlier outcomes, be applied to a mixture of
+product states. Each sequence of outcomes, a branch, has a join count, the sum of `|b| - 1` over the
+cells `b` used. Let `a, b ≥ 1`, `L ≥ 40 a b`, and `N = 2 L²`, and let `S` be a set of branches whose
+gates act on at most `a` registers, whose intermediate registers have dimension at most `|G| ^ b`,
+and whose join count is at most `w`. Then the sum of the output states of the branches in `S` has
+weight in the ground space at most
+
+    |G| ^ (-⌈(N - 1 - w + ⌈N / (200 a b ^ 2)⌉) / 6⌉)
+
+times its trace, with the exponent `0` if the numerator is negative
+(`LGT.QuantumDouble.memoryExponent`). If all branches are kept and a cell of cost `c` has at most
+`c m + 1` registers, then a weight larger than `|G| ^ (-(k + 1))` requires
+
+    N + ⌈N / (200 a b ^ 2)⌉ ≤ (gate count) * m + 1 + 6 k.
+
+## Main results
+
+* `LGT.QuantumDouble.memory_selection_weight`, `LGT.QuantumDouble.memory_channel_weight`,
+  `LGT.QuantumDouble.memory_gate_lower`.
 -/
 
 open Finset Matrix ManyBody LGT.GroupElement LGT.SquareTorus
@@ -41,8 +64,11 @@ variable {Γ : QuantumCircuit.Geometry ((ZMod L × ZMod L) × Bool)}
 
 variable {a b k : ℕ} {ρ : Matrix (Config X) (Config X) ℂ}
 
-/-- Ground-space mass after selecting outcomes, relative to the
-probability of the selection. Only selected branches need fit. -/
+/-- Let `a, b ≥ 1` and `40 a b ≤ L`. Let `S` be a set of branches of an adaptive circuit with
+gates on at most `a` registers, intermediate registers of dimension at most `|G| ^ b` and
+join count at most `w`. On a mixture of product states, the sum of the output states of the
+branches in `S` has weight in the ground space at most `|G| ^ (-memoryExponent L a b w)`
+times its trace. -/
 theorem memory_selection_weight (ha : 0 < a) (hb : 0 < b) (hL : 40 * a * b ≤ L)
     (ev : Interpretation K) (c : Circuit Γ K X 𝕏) (S : Finset c.Index)
     (hc : ∀ z ∈ S, Fits a (Fintype.card G ^ b) c z)
@@ -53,6 +79,11 @@ theorem memory_selection_weight (ha : 0 < a) (hb : 0 < b) (hL : 40 * a * b ≤ L
   exact fun z hz α f _ he hu _ hv hn ↦
     memory_weight ha hb hL ev c z (hc z hz) (hw z hz) α f he hu hv hn
 
+/-- Let `a, b ≥ 1` and `40 a b ≤ L`. Let an adaptive circuit of trace-preserving gates on at
+most `a` registers, with intermediate registers of dimension at most `|G| ^ b`, in which a
+cell of cost `c` has at most `c m + 1` registers, be applied to a mixture of product states
+of trace one. Its output has weight at most `|G| ^ (-memoryExponent L a b (n m))` in the
+ground space, where `n` is the gate count. -/
 theorem memory_channel_weight (ha : 0 < a) (hb : 0 < b) (hL : 40 * a * b ≤ L)
     (ev : Interpretation K) (c : Circuit Γ K X 𝕏)
     (hc : ∀ z, Fits a (Fintype.card G ^ b) c z)
@@ -66,8 +97,10 @@ theorem memory_channel_weight (ha : 0 < a) (hb : 0 < b) (hL : 40 * a * b ≤ L)
   rw [selectBranches_univ] at h
   exact h.probability ((c.trace_map ev ht ρ).trans htr)
 
-/-- **Gate versus memory tradeoff for the full channel.** With one
-unit-cost two-site gate per interaction, take `a = 2` and `m = 1`. -/
+/-- **A lower bound on the gate count for bounded registers.** Under the hypotheses of
+`memory_channel_weight`, if the output has a weight larger than `|G| ^ (-(k + 1))` in the ground
+space, then the gate count `n` satisfies `memoryThreshold L a b ≤ n m + 1 + 6 k`. For two-site gates
+of cost one, `a = 2` and `m = 1`. -/
 theorem memory_gate_lower (ha : 0 < a) (hb : 0 < b) (hL : 40 * a * b ≤ L)
     (ev : Interpretation K) (c : Circuit Γ K X 𝕏)
     (hc : ∀ z, Fits a (Fintype.card G ^ b) c z)

@@ -7,11 +7,36 @@ import LGTLean.Models.PureGauge.Double.CornerConstraint
 import LGTLean.Net.Crossing.Elimination
 
 /-!
-# Many independently constrained gauge values
+# Many independent gauge transformations that are detected from one side of a cut
 
-Each cut corner determines one gauge value if the other three are
-fixed. Each vertex has at most one test per index. Selecting by
-elimination loses a factor of four times the number of indices.
+The links of the `L × L` torus `LGT.squareTorus L` are the horizontal ones `((x, y), false)` from
+`(x, y)` to `(x + 1, y)` and the vertical ones `((x, y), true)` from `(x, y)` to `(x, y + 1)`,
+`x, y : ZMod L`. At each vertex `v` there are three positions `s : LGT.SquareTorus.Bend` of a
+corner, a pair `s.links v` of a horizontal and a vertical link that meet at `v`, of which at most
+one ends there. Both are sides of the plaquette at `s.base v`.
+
+Let `D` be a set of links and `I` a finite index set, and choose for every vertex `v` and index `i`
+a position `b (v, i)` of a corner at `v`. Let `S` be a set of pairs `(v, i)` such that exactly one
+link of the corner `b (v, i)` at `v` lies in `D`. For `L > 1` there is a set `T` of vertices with
+
+    |S| ≤ 4 |I| |T|
+
+with the following property: let `t` and `u` be functions `T → G`, extended by `1` to gauge
+transformations of the torus, and take the gauge transforms of a configuration `x` by both on `D`
+and the same values `c` outside `D`. If both configurations are flat, then `t = u`.
+
+By `LGT.QuantumDouble.corner_force` each split corner determines the gauge at its vertex from the
+gauges at three other vertices. The vertices of `T` are chosen one after the other
+(`ManyBody.Crossing.triangular`), and each choice excludes at most `4 |I|` elements of `S`, since a
+plaquette has four vertices.
+
+## Main definitions
+
+* `LGT.QuantumDouble.signal`: a function on `T` as a gauge transformation.
+
+## Main results
+
+* `LGT.QuantumDouble.exists_signals`.
 -/
 
 open Finset ManyBody LGT.GroupElement LGT.SquareTorus
@@ -30,11 +55,16 @@ variable {k l : ZMod L × ZMod L → G} {x : (ZMod L × ZMod L) × Bool → G}
 
 variable {I : Type*} [Fintype I] {S : Finset ((ZMod L × ZMod L) × I)}
 
-/-- Apply the gauge transformation supported on `T`. -/
+/-- The gauge transformation with the values `t` on `T` and `1` at all other vertices. -/
 def signal (T : Finset 𝒱) (t : T → G) : 𝒱 → G :=
   fun v ↦ if h : v ∈ T then t ⟨v, h⟩ else 1
 
 variable (G) in
+/-- Let `L > 1`, and let `S` be a set of pairs `(v, i)` for which the set `D` contains exactly
+one link of the corner `b (v, i)` at `v`. Then there is a set `T` of vertices with
+`|S| ≤ 4 |I| |T|` such that a gauge transformation supported on `T` is determined by `x` and
+`c` if applying it to `x` on `D` and keeping the values `c` outside `D` gives a flat
+configuration. -/
 theorem exists_signals [Fact (1 < L)] (b : 𝒱 × I → Bend)
     (hS : ∀ i ∈ S, ¬ (((b i).links i.1).1 ∈ D ↔ ((b i).links i.1).2 ∈ D)) :
     ∃ T : Finset 𝒱, S.card ≤ 4 * Fintype.card I * T.card ∧

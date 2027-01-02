@@ -7,10 +7,31 @@ import LGTLean.Models.PureGauge.Double.GroupDifference
 import LGTLean.Models.PureGauge.SeamCoordinates
 
 /-!
-# Winding lines as two reversed chains
+# The two seams of the torus as chains of registers
 
-The corner positions are the untouched first slots. A backward
-step on a chain is the original forward step along a seam.
+The links of the `L × L` torus `LGT.squareTorus L` are the horizontal ones `((x, y), false)` from
+`(x, y)` to `(x + 1, y)` and the vertical ones `((x, y), true)` from `(x, y)` to `(x, y + 1)`,
+`x, y : ZMod L`. The seams are the horizontal links that start in the column `x = -1` and the
+vertical links that start in the row `y = -1`. After a gauge transformation along the standard
+spanning tree a flat configuration is constant on each seam and `1` off the seams, and taking
+differences of neighbors along a seam leaves its value only on one link, the one at the vertex
+`(-1, -1)`.
+
+In this file the links of each seam are numbered by `j = 0, …, L - 1`, backwards from the vertex
+`(-1, -1)` (`wrap b j`). A step from `j + 1` to `j` is the step `Seam.step` to the next link of the
+seam. For `2 ^ k ≤ t` the two seams are disjoint chains in which positions differing by at most
+`2 ^ k` have distance at most `t`, which is the hypothesis `Chain.Fits` of the circuits for
+differences along chains.
+
+## Main definitions
+
+* `LGT.QuantumDouble.TreeRegisters.Dyadic.wrap`.
+
+## Main results
+
+* `LGT.QuantumDouble.TreeRegisters.Dyadic.wrap_fit`: the chains.
+* `LGT.QuantumDouble.TreeRegisters.Dyadic.wrap_target`: every seam link except the two at `(-1, -1)`
+  has a position `j + 1 < L`.
 -/
 
 open Finset Matrix ManyBody ManyBody.Reversible LGT.GroupElement LGT.AbelianDuality
@@ -29,20 +50,26 @@ local notation "𝕏" => (fun _ : ℰ ↦ G)
 
 variable {k t : ℕ} {Γ : QuantumCircuit.Geometry ((ZMod L × ZMod L) × Bool)}
 
+/-- The link at distance `j` before the vertex `(-1, -1)` on the seam of the direction `b`. -/
 def wrap (b : Bool) (j : ℕ) : ℰ :=
   if b then ((-1 - j, -1), true) else ((-1, -1 - j), false)
 
 omit [NeZero L] in
+/-- The link `wrap b j` has the direction `b`, lies on the seam, and has the coordinate `-1 - j`
+along it. -/
 theorem wrap_spec (b : Bool) (j : ℕ) :
     (wrap (L := L) b j).2 = b ∧ normal (wrap (L := L) b j) + 1 = 0 ∧
       along (wrap (L := L) b j) + 1 = -(j : ZMod L) := by
   cases b <;> simp [wrap, normal, along] <;> abel
 
 omit [NeZero L] in
+/-- The link after `wrap b (j + 1)` on the seam is `wrap b j`. -/
 theorem wrap_step (b : Bool) (j : ℕ) :
     step (wrap (L := L) b (j + 1)) = wrap b j := by
   cases b <;> simp [step, wrap] <;> abel
 
+/-- For `2 ^ k ≤ t` the two seams are disjoint chains of `L` registers, in which positions
+differing by at most `2 ^ k` have distance at most `t`. -/
 theorem wrap_fit (ht : 2 ^ k ≤ t) : Chain.Fits (wrap (L := L)) (L - 1) k (near t) := by
   apply step_fits ht
   · intro i j u v hu hv he
@@ -57,6 +84,8 @@ theorem wrap_fit (ht : 2 ^ k ≤ t) : Chain.Fits (wrap (L := L)) (L - 1) k (near
   rw [wrap_step] at h
   exact inputs_dist h
 
+/-- Every link of a seam that does not start at `(-1, -1)` is `wrap b (j + 1)` for some
+`j < L - 1`. -/
 theorem wrap_target {e : ℰ} (h : normal e + 1 = 0 ∧ along e + 1 ≠ 0) :
     ∃ j, j < L - 1 ∧ e = wrap e.2 (j + 1) := by
   let a := -(along e + 1)

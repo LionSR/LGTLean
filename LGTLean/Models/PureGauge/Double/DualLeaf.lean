@@ -8,11 +8,28 @@ import LGTLean.Models.PureGauge.Double.GroundWave
 import LGTLean.Models.PureGauge.QuantumDoubleTorus
 
 /-!
-# A dual forest determines every missing link of a flat field
+# Flat configurations on the torus that agree off a forest of the dual lattice
 
-Flatness at a plaquette determines any one side from the other three.
-Thus two distinct flat fields cannot differ on a dual forest. This
-part needs neither commutativity nor finiteness of the group.
+The links of the `L × L` torus `LGT.squareTorus L` are the horizontal ones `((x, y), false)` from
+`(x, y)` to `(x + 1, y)` and the vertical ones `((x, y), true)` from `(x, y)` to `(x, y + 1)`,
+`x, y : ZMod L`. The dual lattice `LGT.squareDual L` has the plaquettes as vertices and the same
+links, where a link joins the two plaquettes on its sides.
+
+Let `G` be an arbitrary group and `D` a set of links without a cycle in the dual lattice. If two
+configurations with values in `G` are flat at all plaquettes except possibly one plaquette `o`, and
+agree on the links outside `D`, then they are equal. In particular a flat configuration is
+determined by its values outside `D` (`LGT.GroupElement.UniqueCompletion`).
+
+Proof. Let `S ⊆ D` be the set of links where the configurations differ. If `S` is not empty, it is a
+forest of the dual lattice, and some plaquette `v ≠ o` has exactly one side in `S`. At `v` both
+configurations are flat, and flatness determines each side from the other three, so they agree also
+on this side.
+
+## Main results
+
+* `LGT.QuantumDouble.FlatAway.unique`: uniqueness for configurations that are flat away from one
+  plaquette.
+* `LGT.QuantumDouble.uniqueCompletion_of_forest`: uniqueness for flat configurations.
 -/
 
 open Finset LGT.GroupElement LGT.SquareDual
@@ -29,6 +46,8 @@ local notation "ℰ" => (ZMod L × ZMod L) × Bool
 variable {G : Type*} [Group G] {D : Finset ((ZMod L × ZMod L) × Bool)}
   {x y : (ZMod L × ZMod L) × Bool → G}
 
+/-- A gauge transform of a configuration that is flat at all plaquettes except `o` has the same
+property. -/
 theorem FlatAway.gauge {o : 𝒱} (hx : FlatAway o x) (k : 𝒱 → G) :
     FlatAway o (gaugeAct (Λ := squareTorus L) k x) := by
   intro v hv
@@ -55,6 +74,8 @@ private theorem same_side (v : 𝒱) (hx : (squarePlaquette v).holonomy x = 1)
   · rw [h false false (by decide), h true false (by decide), h false true (by decide)] at h1
     exact mul_left_cancel (h1.trans h2.symm)
 
+/-- Two configurations that are flat at all plaquettes except `o` and agree outside a forest `D`
+of the dual lattice are equal. -/
 theorem FlatAway.unique [NeZero L] {o : 𝒱} (hx : FlatAway o x) (hy : FlatAway o y)
     (hD : (squareDual L).ForestOn D) (h : ∀ e ∉ D, x e = y e) : x = y := by
   classical
@@ -69,6 +90,8 @@ theorem FlatAway.unique [NeZero L] {o : 𝒱} (hx : FlatAway o x) (hy : FlatAway
   exact (hs _).1 h1 (same_side v (hx v hv) (hy v hv) s d fun s' d' h' ↦
     Classical.byContradiction fun h'' ↦ h' (h2 _ _ ((hs _).2 h'')))
 
+/-- If `D` is a forest of the dual lattice of the torus, then flat configurations with values in
+`G` are determined by their values outside `D`. -/
 theorem uniqueCompletion_of_forest [NeZero L] (hD : (squareDual L).ForestOn D) :
     UniqueCompletion (squareTorusPlaquettes L) G D := by
   intro x y hx hy h

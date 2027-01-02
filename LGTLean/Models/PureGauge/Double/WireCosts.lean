@@ -6,15 +6,37 @@ Authors: LGTLean contributors
 import LGTLean.Models.PureGauge.Double.WireGraph
 
 /-!
-# Extra joins forced by limited wire memory
+# A lower bound on the number of gates for registers of bounded size
 
-Write `N = 2 L²`. At arity at most `a` and at most `b` group symbols
-per wire, any branch above squared overlap `q^(-k-1)` pays at least
+The links of the `L × L` torus `LGT.squareTorus L` are the horizontal ones `((x, y), false)` from
+`(x, y)` to `(x + 1, y)` and the vertical ones `((x, y), true)` from `(x, y)` to `(x, y + 1)`,
+`x, y : ZMod L`. The ground space of the quantum double of a finite group `G`
+(`LGT.GroupElement.doubleCode`) consists of the functions of the configurations `links → G` that are
+gauge invariant and vanish unless the product around every plaquette is `1`.
 
-`N - 1 + ceil(N / (200 a b²)) - 6 k`
+In a branch of an adaptive circuit, given by a sequence of outcomes, the join count
+`work (joinCost Γ) c z` is the sum of `|b| - 1` over the cells `b` used. Let `u` be the normalized
+output of the branch on a product vector, and `v` a normalized ground state. Suppose that all gates
+of the branch act on at most `a ≥ 1` registers, that all intermediate registers have dimension at
+most `|G| ^ b`, `b ≥ 1`, and that `L ≥ 40 a b`. Let `N = 2 L²` be the number of links. If
+`|⟨u, v⟩|² > |G| ^ (-(k + 1))`, then the join count `w` of the branch satisfies
 
-joins for `L ≥ 40 a b`. This applies to arbitrary geometry and to
-outcomes of arbitrarily small nonzero probability.
+    w ≥ N - 1 + N / (200 a b ^ 2) - 6 k.
+
+The term `N - 1` is needed to connect all registers, and the next one is caused by the bounded size
+of the registers. The bound does not depend on the geometry of the cells, on the depth, or on the
+probability of the branch.
+
+The two bounds in `LGTLean.Models.PureGauge.Double.WireGraph` are combined, for classes of
+`(20 a b) ^ 2` output registers.
+
+## Main definitions
+
+* `LGT.QuantumDouble.blockCost`: the number `200 a b ^ 2`.
+
+## Main results
+
+* `LGT.QuantumDouble.memory_work`: the lower bound.
 -/
 
 open Finset Matrix ManyBody LGT.GroupElement LGT.SquareTorus
@@ -44,9 +66,12 @@ variable {Γ : QuantumCircuit.Geometry ((ZMod L × ZMod L) × Bool)}
 
 variable {a b k : ℕ} {d : Diagram ((ZMod L × ZMod L) × Bool)}
 
-/-- Number of output terminals per unit of excess work in the lower bound. -/
+/-- The number `200 a b ^ 2` of links for which one additional join is needed in the lower bound. -/
 def blockCost (a b : ℕ) := 200 * a * b ^ 2
 
+/-- Let `BoundaryCost d b k` hold, and let the diagram `d` have gates on at most `a` registers
+and join count at most `w`. If `a, b ≥ 1` and `40 a b ≤ L`, then
+`(B + 1) * 2 L² ≤ B (w + 1 + 6 k)` for `B = 200 a b ^ 2`. -/
 theorem BoundaryCost.work (h : BoundaryCost d b k) (hd : d.Budget a w)
     (ha : 0 < a) (hb : 0 < b) (hL : 40 * a * b ≤ L) :
     (blockCost a b + 1) * (2 * L ^ 2) ≤ blockCost a b * (w + 1 + 6 * k) := by
@@ -70,9 +95,12 @@ theorem BoundaryCost.work (h : BoundaryCost d b k) (hd : d.Budget a w)
   change t * (2 * L ^ 2 + C) ≤ t * (w + 1 + 4 * k) + 2 * L ^ 2 at hm
   linarith only [hm, hx]
 
-/-- **Join versus memory tradeoff.** The bounds on arity and intermediate
-dimension are branchwise. No depth restriction or lower bound on the
-probability of obtaining the selected outcome is required. -/
+/-- **A lower bound on the join count for bounded registers.** Let `a, b ≥ 1` and `40 a b ≤ L`.
+Let a branch of an adaptive circuit, with gates on at most `a` registers and intermediate
+registers of dimension at most `|G| ^ b`, map a product vector to a multiple of the unit
+vector `u`. If `|⟨u, v⟩|² > |G| ^ (-(k + 1))` for a normalized ground state `v`, then the
+join count `w` of the branch satisfies `(B + 1) * 2 L² ≤ B (w + 1 + 6 k)` with
+`B = 200 a b ^ 2`. -/
 theorem memory_work (ha : 0 < a) (hb : 0 < b) (hL : 40 * a * b ≤ L)
     (ev : Interpretation K) (c : Circuit Γ K X 𝕏) (z : c.Index)
     (hc : Fits a (Fintype.card G ^ b) c z) (α : ℂ) (f : ∀ i, X i → ℂ)

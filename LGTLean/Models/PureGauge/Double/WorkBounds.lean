@@ -7,11 +7,38 @@ import LGTLean.Models.PureGauge.Double.WorkOptimum
 import LGTLean.Models.PureGauge.Double.Physical
 
 /-!
-# Two-sided inverse-square memory law
+# The excess of the work over `2 L²` is of the order `L² / b²`
 
-Let `N = 2 L²` and let `w` be the minimum number of pair interactions.
-The excess `w + 1 - N` is between `N / (400 b²)` and `41 N / b²`,
-with no logarithmic losses. All constants are absolute.
+The links of the `L × L` torus `LGT.squareTorus L` are the horizontal ones `((x, y), false)` from
+`(x, y)` to `(x + 1, y)` and the vertical ones `((x, y), true)` from `(x, y)` to `(x, y + 1)`,
+`x, y : ZMod L`. The ground space of the quantum double of a finite group `G`
+(`LGT.GroupElement.doubleCode`) consists of the functions of the configurations `links → G` that are
+gauge invariant and vanish unless the product around every plaquette is `1`.
+
+`CanReach W b F post w` (`ManyBody.Routing.CanReach`) says that an adaptive circuit of two-site
+gates at arbitrary distance, with one site per link and intermediate registers of dimension at most
+`|G| ^ b`, turns a mixture of product states into a state of weight at least `F` in `W`, and that
+its work, the number of gates on two different sites, is at most `w`. For `post = true` one may
+condition on outcomes of positive total probability.
+
+Let `W ≠ 0` be a subspace of the ground space, `b ≥ 1`, `L ≥ 80 b` and `1 / |G| < F ≤ 1`, and let
+`w` be the least work with which the weight `F` in `W` is reached. With the number `N = 2 L²` of
+links
+
+    N / (400 b ^ 2) ≤ w + 1 - N ≤ 41 N / b ^ 2.
+
+The constants do not depend on `L`, `b`, `G`, `W` or `F`, and the bounds hold with and without
+conditioning on outcomes. The upper bound uses three circuits, depending on the size of the
+registers (`workUpper`).
+
+## Main definitions
+
+* `LGT.QuantumDouble.workUpper`: an upper bound on the least work for every `b ≥ 1`.
+
+## Main results
+
+* `LGT.QuantumDouble.optimum_exists`: the least work exists and is at most `workUpper L b`.
+* `LGT.QuantumDouble.optimum_inverse_square`: the displayed inequalities.
 -/
 
 open Finset LGT.GroupElement LGT.QuantumDouble.TreeRegisters ManyBody.Routing ManyBody.Crossing
@@ -40,6 +67,8 @@ private theorem width_budget (hb : 5 ≤ b) : sweepWidth ((b + 2) / 6) ≤ b := 
   omega
 
 omit [NeZero L] in
+/-- For `b ≥ 5`, `80 b ≤ L` and `r = ⌊(b + 2) / 6⌋` the number `w = sweepWork L r` satisfies
+`b ^ 2 (w + 1 - 2 L²) ≤ 41 * 2 L²`. -/
 theorem sweep_budget (hb : 5 ≤ b) (hL : 80 * b ≤ L) :
     b ^ 2 * (sweepWork L ((b + 2) / 6) + 1 - 2 * L ^ 2) ≤ 41 * (2 * L ^ 2) := by
   let r := (b + 2) / 6
@@ -61,13 +90,16 @@ theorem sweep_budget (hb : 5 ≤ b) (hL : 80 * b ≤ L) :
   rw [mul_pow] at h2
   omega
 
-/-- Upper bound at all memory sizes, including a single symbol.
-Only the intermediate capacities require the blocked construction. -/
+/-- The work of an explicit circuit with registers for `b ≥ 1` group elements: `2 L² - 1` for
+`b ≥ 2 L`, `3 L² + 2 L` for `b < 5`, and `sweepWork L r` with `r = ⌊(b + 2) / 6⌋` in all
+other cases. -/
 def workUpper (L b : ℕ) :=
   if 2 * L ≤ b then 2 * L ^ 2 - 1
   else if b < 5 then 3 * L ^ 2 + 2 * L
   else sweepWork L ((b + 2) / 6)
 
+/-- Let `W ≠ 0` be a subspace of the ground space, `b ≥ 1` and `F ≤ 1`. Then the weight `F` in
+`W` is reached with work `workUpper L b`. -/
 theorem upper_preparable (hW : W ≤ 𝓦) (hne : W ≠ ⊥) (hb : 0 < b) (hF : F ≤ 1) :
     CanReach W b F post (workUpper L b) := by
   rw [workUpper]
@@ -78,6 +110,8 @@ theorem upper_preparable (hW : W ≤ 𝓦) (hne : W ≠ ⊥) (hb : 0 < b) (hF : 
   exact sweep_preparable hW hne (by omega) (width_budget (by omega)) hF
 
 omit [NeZero L] in
+/-- For `b ≥ 1` and `80 b ≤ L` the number `w = workUpper L b` satisfies
+`b ^ 2 (w + 1 - 2 L²) ≤ 41 * 2 L²`. -/
 theorem workUpper_budget (hb : 0 < b) (hL : 80 * b ≤ L) :
     b ^ 2 * (workUpper L b + 1 - 2 * L ^ 2) ≤ 41 * (2 * L ^ 2) := by
   rw [workUpper, ite_eq_right (by omega)]
@@ -85,7 +119,8 @@ theorem workUpper_budget (hb : 0 < b) (hL : 80 * b ≤ L) :
   · exact physical_budget ‹_› hL
   exact sweep_budget (by omega) hL
 
-/-- The least work exists for all positive memories. -/
+/-- Let `W ≠ 0` be a subspace of the ground space, `b ≥ 1` and `F ≤ 1`. The least work with
+which the weight `F` in `W` is reached exists and is at most `workUpper L b`. -/
 theorem optimum_exists (hW : W ≤ 𝓦) (hne : W ≠ ⊥) (hb : 0 < b) (hF : F ≤ 1) (post : Bool) :
     ∃ w, IsLeast {w | CanReach W b F post w} w ∧ w ≤ workUpper L b := by
   classical
@@ -93,9 +128,10 @@ theorem optimum_exists (hW : W ≤ 𝓦) (hne : W ≠ ⊥) (hb : 0 < b) (hF : F 
   have he : ∃ w, CanReach W b F post w := ⟨_, hp⟩
   exact ⟨_, ⟨Nat.find_spec he, fun _ h ↦ Nat.find_min' he h⟩, Nat.find_min' he hp⟩
 
-/-- **The inverse-square law at the true optimum.** Either outcome
-model, any nonzero target subspace, any fidelity above inverse group
-order. The displayed inequalities are over naturals. -/
+/-- **The least work for bounded registers.** Let `W ≠ 0` be a subspace of the ground space,
+`b ≥ 1`, `80 b ≤ L` and `1 / |G| < F ≤ 1`. The least work `w` with which the weight `F` in
+`W` is reached satisfies `2 L² ≤ 400 b ^ 2 (w + 1 - 2 L²)` and
+`b ^ 2 (w + 1 - 2 L²) ≤ 41 * 2 L²`. The differences are those of natural numbers. -/
 theorem optimum_inverse_square (hW : W ≤ 𝓦) (hne : W ≠ ⊥)
     (hb : 0 < b) (hL : 80 * b ≤ L)
     (hf : (Fintype.card G : ℝ)⁻¹ < F) (hF : F ≤ 1) (post : Bool) :

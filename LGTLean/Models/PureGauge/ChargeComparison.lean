@@ -7,13 +7,31 @@ import LGTLean.Models.PureGauge.Double.VertexGauge
 import LGTLean.Realization.VertexComparison
 
 /-!
-# The cost of the charges of a complex wave function
+# The energy of charges in a gauge theory with a finite group
 
-Section 1 of `docs/conjectures/toric_code_critical_point.md` compares the
-energy of a state carrying charges with the physical ground energy. Here
-we bound the charge form on a finite lattice in terms of the excess energy.
-The coefficients of a wave function can be complex, and the vertex
-averages need not act on it by scalars.
+Setting: a finite lattice `Λ` with vertices `V` and links `E`, a finite group `G`, and complex
+functions `f` of the configurations `E → G`. Let `R_v` be the mean over the gauge transformations
+at the vertex `v` (`vertexAverage`), an orthogonal projection; `f` has no charge at `v` if
+`R_v f = f`. The charge form is `∑_v (‖f‖² - ‖R_v f‖²)` (`chargeForm`). Let `P_e` be the mean over
+the values of the link `e`, `U` a real function of the configuration, and suppose that
+`a ∑_e P_e + U`, `a > 0`, has a positive gauge-invariant eigenfunction with the eigenvalue `l`.
+This is the vacuum, and `l - a ∑_e P_e - U ≥ 0` is the energy above it.
+
+The main theorem bounds the charge form by this energy: if at most `d` links meet at a vertex, no
+link is a loop, and a change of one link raises `U` by at most `D`, then
+
+`a ρ^{d-1} ∑_v (‖f‖² - ‖R_v f‖²) ≤ 2 d ⟨f, (l - a ∑_e P_e - U) f⟩`, with `ρ = (a/q) / (a/q + D)`,
+`q = |G|`.
+
+The remaining results concern the Hamiltonian `twoFieldHamiltonian` without matter hopping, which
+commutes with all `R_v`. Section 1 of `docs/conjectures/toric_code_critical_point.md` uses them to
+compare the energy of a state carrying charges with the physical ground energy.
+
+## Main results
+
+* `LGT.GroupElement.chargeForm_le_inner`, `LGT.GroupElement.card_mul_le_chargeForm`
+* `LGT.GroupElement.twoFieldHamiltonian_commute_vertexAverage`
+* `LGT.GroupElement.center_fixed_of_no_pair`
 -/
 
 open Finset Function
@@ -31,8 +49,9 @@ variable {V E G : Type*} [DecidableEq V] [DecidableEq E] [Group G]
 local notation "𝓗" => EuclideanSpace ℂ (E → G)
 local notation "T" => gaugeAct (Λ := Λ)
 
-/-- The squared changes under all elements at all vertices give twice the
-order of the group times the quadratic form of the charge projections. -/
+/-- The sum over the vertices `v`, the elements `g ∈ G` and the configurations `x` of
+`|f(x) - f(g_v · x)|²`, with `g_v` the gauge transformation by `g` at `v`, is `2 |G|` times the
+charge form of `f`. -/
 theorem sum_sq_vertex_change (f : 𝓗) :
     ∑ v, ∑ g : G, ∑ x, ‖f x - f (T (Pi.mulSingle v g) x)‖ ^ 2 =
       2 * Fintype.card G * chargeForm Λ f := by
@@ -57,9 +76,12 @@ theorem sum_sq_vertex_change (f : 𝓗) :
     ← mul_sum, hnorm, hr, ← EuclideanSpace.norm_sq_eq, sum_const, card_univ, nsmul_eq_mul]
   ring
 
-/-- **Additive charge bound.** The real and imaginary parts of the wave function
-give the two real quadratic forms of `l - (a ∑ P_e + U)`. The comparison depends
-on the degree of the lattice and the oscillation of the potential at one link. -/
+/-- **The charge form is bounded by the energy**, written with the real and imaginary parts of
+`f`. Let no link be a loop, let at most `d` links meet at a vertex, and let `u > 0` be a
+gauge-invariant eigenfunction of `a ∑_e P_e + U`, `a > 0`, with the eigenvalue `l`, where a change
+of one link raises `U` by at most `D ≥ 0`. Then `a ρ^{d-1} chargeForm f` is at most `2 d` times
+the sum over `Re f` and `Im f` of the quadratic form of `l - (a ∑_e P_e + U)`, with
+`ρ = (a/|G|) / (a/|G| + D)`. -/
 theorem chargeForm_le_of_isTop {a D l : ℝ} {U u : (E → G) → ℝ} {d : ℕ}
     (hn : ∀ e, Λ.src e ≠ Λ.dst e) (hd : ∀ v, #(Λ.linksAt v) ≤ d)
     (hu : IsTop a U l u) (ha : 0 < a) (hD : 0 ≤ D)
@@ -82,8 +104,9 @@ theorem chargeForm_le_of_isTop {a D l : ℝ} {U u : (E → G) → ℝ} {d : ℕ}
   rw [hc] at h
   linarith only [h]
 
-/-- Inner-product version of the charge bound. Here `w` is the action of the
-operator at the energy measured from the positive eigenfunction. -/
+/-- **The charge form is bounded by the energy**: under the hypotheses of
+`chargeForm_le_of_isTop`, `a ρ^{d-1} ∑_v (‖f‖² - ‖R_v f‖²) ≤ 2 d Re ⟨f, w⟩` for
+`w = (l - a ∑_e P_e - U) f`. -/
 theorem chargeForm_le_inner {a D l : ℝ} {U u : (E → G) → ℝ} {d : ℕ}
     (hn : ∀ e, Λ.src e ≠ Λ.dst e) (hd : ∀ v, #(Λ.linksAt v) ≤ d)
     (hu : IsTop a U l u) (ha : 0 < a) (hD : 0 ≤ D)
@@ -106,8 +129,8 @@ theorem chargeForm_le_inner {a D l : ℝ} {U u : (E → G) → ℝ} {d : ℕ}
   rw [RCLike.inner_apply, Complex.mul_re, Complex.conj_re, Complex.conj_im, hr, hi]
   ring
 
-/-- Each vertex at which the gauge average vanishes contributes the full
-squared norm to the charge form. -/
+/-- If `R_v f = 0` for all vertices `v` in a set `s`, then the charge form of `f` is at least
+`|s| ‖f‖²`. -/
 theorem card_mul_le_chargeForm (f : 𝓗) (s : Finset V)
     (hs : ∀ v ∈ s, vertexAverage Λ v f = 0) : #s * ‖f‖ ^ 2 ≤ chargeForm Λ f := by
   classical
@@ -121,8 +144,8 @@ theorem card_mul_le_chargeForm (f : 𝓗) (s : Finset V)
         (vertexAverage_vertexAverage Λ v) f)
 
 omit [Fintype V] [Fintype E] in
-/-- The uniform mean on a link is unchanged by translating that link on
-either side. This includes a link incident to the chosen vertex. -/
+/-- The mean over the values of a link commutes with the mean over the gauge transformations at a
+vertex, also if the link ends at this vertex. -/
 theorem linkAverage_commute_vertexAverage (e : E) (v : V) :
     Commute (linkAverage (G := G) e) (vertexAverage Λ v) := by
   refine LinearMap.ext fun f ↦ PiLp.ext fun z ↦ ?_
@@ -141,8 +164,9 @@ theorem linkAverage_commute_vertexAverage (e : E) (v : V) :
     simp [gaugeAct, k]
   · simp [gaugeAct, h]
 
-/-- At zero matter hopping, the Hamiltonian preserves every vertex charge.
-The coefficient of the star term may have either sign. -/
+/-- With the coefficient `h = 0` of the matter term, the Hamiltonian
+`twoFieldHamiltonian Λ plaq a b J 0` commutes with the projection `R_v` of every vertex. The
+coefficients `a`, `b`, `J` may have any sign. -/
 theorem twoFieldHamiltonian_commute_vertexAverage [DecidableEq G]
     {P : Type*} [Fintype P] (plaq : P → Σ v : V, Λ.Path v v) (a b J : ℝ) (v : V) :
     Commute (twoFieldHamiltonian (G := G) Λ plaq a b J 0) (vertexAverage Λ v) := by
@@ -157,13 +181,15 @@ theorem twoFieldHamiltonian_commute_vertexAverage [DecidableEq G]
       (Commute.one_left _).sub_left (QuantumDouble.stars w v)
 
 omit [DecidableEq E] [Fintype E] [Fintype V] in
-/-- A state in which no two distinct vertices can be charged at once
-is invariant under all centre-valued gauge transformations. A single
-charge invisible to the centre is not excluded.
+/-- **A state without pairs of charges is invariant under central gauge transformations.** Suppose
+that for all vertices `v ≠ w` the component `R_v f - f`, charged at `v`, has no charge at `w`.
+Then `f(k · x) = f(x)` for every gauge transformation `k` with values in the centre of `G`. A
+single charge on which the centre acts trivially is not excluded.
 
-Write the state as its invariant part plus the individual charges. Each
-individual term is fixed off one vertex. A constant central gauge acts
-trivially, so the exceptional vertex can be removed from the gauge. -/
+*Proof.* `f` is the sum of a gauge-invariant part and of the components charged at one vertex.
+Each component is invariant under the gauge transformations off its vertex. A constant central
+gauge transformation acts trivially on the links, so `k` can be changed to be `1` at this vertex.
+-/
 theorem center_fixed_of_no_pair [Finite V] [Finite E] (f : 𝓗)
     (h : ∀ v w, w ≠ v → vertexAverage Λ w (vertexAverage Λ v f - f) = vertexAverage Λ v f - f)
     (k : V → G) (hk : ∀ v g, Commute (k v) g) (x : E → G) :
@@ -196,8 +222,8 @@ theorem center_fixed_of_no_pair [Finite V] [Finite E] (f : 𝓗)
   simp only [PiLp.add_apply, WithLp.ofLp_sum, Finset.sum_apply, hd] at hh
   exact add_right_cancel hh
 
-/-- Each component with a charge at a specified vertex stays in the same
-eigenspace. The component may vanish. -/
+/-- If `f` is an eigenfunction of the Hamiltonian with `h = 0`, then its component `R_v f - f`,
+charged at the vertex `v`, satisfies the same eigenvalue equation. It may be zero. -/
 theorem twoFieldHamiltonian_vertex_sub [DecidableEq G] {P : Type*} [Fintype P]
     (plaq : P → Σ v : V, Λ.Path v v) {a b J : ℝ} {μ : ℂ} {f : 𝓗}
     (he : twoFieldHamiltonian Λ plaq a b J 0 f = μ • f) (v : V) :

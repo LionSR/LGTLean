@@ -6,11 +6,24 @@ Authors: LGTLean contributors
 import LGTLean.Models.PureGauge.ConfigurationMatrices
 
 /-!
-# Testing support with single-link observables
+# A criterion for the support of a matrix on link configurations
 
-For any finite group it suffices to test commutation with one separating diagonal
-observable per complementary link and the translations on that link. This gives a
-dual test of finite propagation requiring only the forward action on generators.
+Setting: a finite group `G`, a finite set `V` (the links of a lattice), and matrices `A` with rows
+and columns indexed by the configurations `V → G`. For `S ⊆ V`, the algebra
+`supportedOperators (fun _ ↦ G) S` consists of the matrices that act only on the coordinates in
+`S`.
+
+The file proves that `A` belongs to this algebra if, for every `v ∉ S`, it commutes with
+
+* the multiplication by `f(g_v)`, for one fixed injective function `f : G → ℂ`, and
+* the translations `g_v ↦ a g_v` of the coordinate `v`, for all `a ∈ G`.
+
+*Idea of the proof.* The first condition makes `A(i, j)` vanish unless `i` and `j` agree outside
+`S`; by the second, `A(i, j)` does not change under a common translation outside `S`.
+
+## Main results
+
+* `LGT.GroupElement.mem_supportedOperators_of_commuting`
 -/
 
 open Matrix ManyBody Finset
@@ -58,16 +71,17 @@ private theorem commute_translation (u : V → G) (hu : ∀ v ∈ S, u v = 1)
       simp [hx' i hi, hs i hi]
     simpa only [← map_mul, mul_inv_cancel_left] using hc.mul_right hr
 
-/-- A matrix commuting with translations is invariant under simultaneous translation
-of the two indices. -/
+/-- If a matrix `B` commutes with the left translation by `u`, then `B(u i, u j) = B(i, j)`. -/
 theorem apply_mul_of_commute_regularRep {n : Type*} [Group n] [Fintype n] [DecidableEq n]
     {B : Matrix n n ℂ} {u : n} (h : Commute B (regularRep ℂ n u)) (i j : n) :
     B (u * i) (u * j) = B i j := by
   have h1 := congrFun (congrFun h.eq (u * i)) j
   simpa [Matrix.mul_apply, regularRep, mul_ite, ite_mul] using h1
 
-/-- **Single-link test for membership of the local algebra.** No commutativity assumption
-on the group, and no enumeration of a basis of the multi-link algebra. -/
+/-- **A criterion for the support with observables of single links.** Let `f : G → ℂ` be
+injective. If `A` commutes, for every `v ∉ S`, with the multiplication by `f(g_v)` and with all
+translations of the coordinate `v`, then `A` is supported in `S`. The group `G` need not be
+commutative. -/
 theorem mem_supportedOperators_of_commuting {f : G → ℂ} (hf : Function.Injective f)
     (hd : ∀ v ∉ S, Commute A (diagonal fun g ↦ f (g v)))
     (ht : ∀ v ∉ S, ∀ a : G, Commute A (regularRep ℂ (V → G) (Pi.mulSingle v a))) :

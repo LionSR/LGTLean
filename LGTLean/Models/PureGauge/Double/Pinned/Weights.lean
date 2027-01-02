@@ -7,11 +7,27 @@ import LGTLean.Models.PureGauge.Double.Pinned.Gauss
 import LGTLean.Net.Syndrome.Levels
 
 /-!
-# The joint defect law for arbitrary finite groups
+# The joint distribution of the violated constraints in a pinned state
 
-At a nonempty set of pins the observed process has independent
-proper marginals. The correction to the full moment costs only
-the group order. No commutative group structure is required.
+Let `Λ` be a lattice with finitely many vertices and links in which any two vertices are joined by a
+path, and `G` a finite group. For a set `S` of vertices, the pins, `Pinned.state G Λ S` is the
+normalized uniform superposition of the configurations that arise from the constant `1` by a gauge
+transformation equal to `1` on `S`, and `Pinned.density G Λ S` the projection onto it.
+
+Let `plaq` be any family of closed paths, which play the role of the plaquettes. The checks of the
+quantum double (`LGT.QuantumDouble.check`) are commuting projections: for each vertex the average
+over the gauge transformations there, and for each path of `plaq` the projection onto trivial
+holonomy. In a basis of common eigenvectors (`ManyBody.Syndrome.Outcomes`) each basis vector has a
+set of violated checks, and a state gives a probability distribution on the basis vectors. For the
+state with the nonempty set of pins `S`, only checks at vertices of `S` are violated, and the
+probability that no check at a vertex of `T` is violated is `|G| ^ (-|T|)` for every proper subset
+`T` of `S` and `|G| ^ (-(|S| - 1))` for `T = S`. This is the condition `ManyBody.Syndrome.Neutral`.
+It is the distribution of the nontrivial elements in a uniformly random family of `|S|` elements
+with product one in a group of order `|G|`. The group `G` need not be commutative.
+
+## Main results
+
+* `LGT.QuantumDouble.Pinned.neutral`.
 -/
 
 open Matrix Finset LGT.GroupElement ManyBody ManyBody.Syndrome
@@ -55,7 +71,10 @@ private theorem cancel (hs : S.Nonempty) (ht : T ⊆ S) :
   rw [mul_assoc, mul_inv_cancel₀ (pow_ne_zero _ hq), mul_one]
 
 omit [Fintype V] in
-/-- The full law in any simultaneous eigenbasis of the checks. -/
+/-- Let any two vertices be joined by a path, and let `S` be nonempty. In every basis of common
+eigenvectors of the checks, the distribution of the violated checks in the state with the pins `S`
+satisfies `Neutral` with the sites `S` and `q = |G|`: the probability that no check of a subset
+`T ⊆ S` is violated is `|G| ^ (-|T|)` for `T ≠ S`, and `|G| ^ (1 - |S|)` for `T = S`. -/
 theorem neutral [Finite V] (hΛ : ∀ i j, Nonempty (Λ.Path i j)) (hs : S.Nonempty)
     (y : Outcomes Q) : Neutral (prob y.U (density G Λ S)) y.bad (S.image sites) q := by
   refine ⟨Fintype.card_pos, y.support (checks G plaq) (fun _ hj ↦ off hj), ?_⟩

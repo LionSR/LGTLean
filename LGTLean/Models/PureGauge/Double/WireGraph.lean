@@ -8,11 +8,36 @@ import LGTLean.Gauge.WirePartition
 import LGTLean.Gauge.Lattices.TorusVariation
 
 /-!
-# Small output classes must communicate
+# Partitions of the wiring diagram of a circuit that prepares a ground state
 
-For a wiring carrying nonnegligible ground-space overlap, the angular
-comparisons control both the component count and the minimum number
-of wires crossing any partition into small blocks.
+The links of the `L × L` torus `LGT.squareTorus L` are the horizontal ones `((x, y), false)` from
+`(x, y)` to `(x + 1, y)` and the vertical ones `((x, y), true)` from `(x, y)` to `(x, y + 1)`,
+`x, y : ZMod L`. At each vertex `v` there are three positions `s : LGT.SquareTorus.Bend` of a
+corner, a pair `s.links v` of a horizontal and a vertical link that meet at `v`, of which at most
+one ends there. Both are sides of the plaquette at `s.base v`. A wiring diagram `d`
+(`QuantumCircuit.Wiring.Diagram`) is the graph of one branch of a circuit: the nodes are gates and
+terminals, the edges are wires, and `d.output` assigns a node to each link. For a labeling `p` of
+the nodes, `splits d.ends p` is the number of wires with different labels at their ends.
+
+The hypothesis is the inequality `LGT.QuantumDouble.BoundaryCost d b k`: for every position `s` of a
+corner and every labeling of the nodes with two labels, the number `n` of vertices at which the two
+links of the corner have different labels satisfies `4 n ≤ 5 (k + b m)`, where `m` is the number of
+wires with different labels at their ends. It holds if the branch has an output of sufficient
+overlap with a ground state (`LGT.QuantumDouble.boundary_cost`).
+
+* Let the gates act on at most `a ≥ 1` registers and let the join count be at most `w`
+  (`d.Budget a w`). For every `t ≥ 1` the nodes can be divided into classes which contain at most
+  `2 a t` output nodes each, such that the number `C` of wires between different classes satisfies
+  `t (2 L² + C) ≤ t (w + 1 + 4 k) + 2 L²`.
+* If each class of a partition of the nodes contains at most `r ^ 2` output nodes and `2 r ≤ L`,
+  then `2 L² ≤ 5 r (2 k + b C)`.
+
+The first bound divides a spanning forest of the graph into pieces, and the second is an
+isoperimetric inequality on the torus. Together they give a lower bound on `w`.
+
+## Main results
+
+* `LGT.QuantumDouble.BoundaryCost.partition`, `LGT.QuantumDouble.BoundaryCost.boundary`.
 -/
 
 open Finset Matrix ManyBody LGT.GroupElement LGT.SquareTorus
@@ -53,6 +78,10 @@ private theorem connected (p : ℰ → Bool)
   cases bend i
   exacts [hp (.inl i.1), hp (.inr (.inl i.1)), hp (.inr (.inr i.1))]
 
+/-- Let `BoundaryCost d b k` hold, let the diagram `d` have gates on at most `a ≥ 1` registers
+and join count at most `w`, and let `t ≥ 1`. Then the nodes can be labeled such that each
+label occurs on at most `2 a t` output nodes, and the number `C` of wires with different
+labels at their ends satisfies `t (2 L² + C) ≤ t (w + 1 + 4 k) + 2 L²`. -/
 theorem BoundaryCost.partition (h : BoundaryCost d b k) (hd : d.Budget a w)
     (ha : 0 < a) {t : ℕ} (ht : 0 < t) :
     ∃ g : d.Node → d.Node, (∀ x, load (g ∘ d.output) x ≤ 2 * a * t) ∧
@@ -76,6 +105,9 @@ theorem BoundaryCost.partition (h : BoundaryCost d b k) (hd : d.Budget a w)
   have := hb Bend.top
   omega
 
+/-- Let `BoundaryCost d b k` hold and `2 r ≤ L`. For a labeling of the nodes in which each label
+occurs on at most `r ^ 2` output nodes, the number `C` of wires with different labels at
+their ends satisfies `2 L² ≤ 5 r (2 k + b C)`. -/
 theorem BoundaryCost.boundary (h : BoundaryCost d b k)
     (g : d.Node → d.Node) {r : ℕ} (hL : 2 * r ≤ L)
     (hm : ∀ x, load (g ∘ d.output) x ≤ r ^ 2) :

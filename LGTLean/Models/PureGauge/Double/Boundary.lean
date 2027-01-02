@@ -8,10 +8,39 @@ import LGTLean.Net.Wiring.Contraction
 import LGTLean.Net.Wiring.BooleanCuts
 
 /-!
-# Fidelity implies a cut inequality for every labeling of the gates
+# The number of wires across a cut of a circuit that prepares a ground state
 
-The orientation loss is bounded by `5/4` for `L ≥ 10`. Only the additive
-term depends on the fidelity, even after passing to arbitrary labels.
+The links of the `L × L` torus `LGT.squareTorus L` are the horizontal ones `((x, y), false)` from
+`(x, y)` to `(x + 1, y)` and the vertical ones `((x, y), true)` from `(x, y)` to `(x, y + 1)`,
+`x, y : ZMod L`. The ground space of the quantum double of a finite group `G`
+(`LGT.GroupElement.doubleCode`) consists of the functions of the configurations `links → G` that are
+gauge invariant and vanish unless the product around every plaquette is `1`. At each vertex `v`
+there are three positions `s : LGT.SquareTorus.Bend` of a corner, a pair `s.links v` of a horizontal
+and a vertical link that meet at `v`, of which at most one ends there. Both are sides of the
+plaquette at `s.base v`. A wiring diagram `d` (`QuantumCircuit.Wiring.Diagram`) is the graph of one
+branch of a circuit: the nodes are gates and terminals, the edges are wires, and `d.output` assigns
+a node to each link. For a labeling `p` of the nodes, `splits d.ends p` is the number of wires with
+different labels at their ends.
+
+Let `L ≥ 10`, and let `u` be a unit vector whose Schmidt rank across every cut of the links that is
+induced by a labeling `p` of the nodes with two labels is at most `(|G| ^ b) ^ splits d.ends p`.
+This holds if `u` is the output of the branch and all wires have dimension at most `|G| ^ b`. If `u`
+has overlap `|⟨u, v⟩|² > |G| ^ (-(k + 1))` with a normalized ground state `v`, then for every
+position `s` and every such `p`
+
+    4 * splits s.links (p ∘ d.output) ≤ 5 * (k + b * splits d.ends p).
+
+On the left is the number of vertices at which the two links of the corner in the position `s` have
+different labels. The factor `5 / 4` comes from the omission of one row and one column in
+`LGT.QuantumDouble.sweep_rank`, which costs a factor of at most `(L / (L - 1)) ^ 2 ≤ 5 / 4`.
+
+The displayed inequality for all `s` and `p` is called `BoundaryCost d b k`.
+
+## Main results
+
+* `LGT.QuantumDouble.boundary_cost`: the inequality follows from the overlap.
+* `LGT.QuantumDouble.BoundaryCost.parts`: the same for any finite set of labels, with `2 k` in place
+  of `k`.
 -/
 
 open Finset Matrix ManyBody LGT.GroupElement LGT.SquareTorus
@@ -53,12 +82,18 @@ private theorem rank_exponent {F q : ℝ} (hq : 1 ≤ q) (hf : (q ^ (k + 1))⁻�
   rw [mul_one, mul_comm F, ← mul_assoc] at ht
   exact ht.not_ge ((mul_le_mul_of_nonneg_right hle hF.le).trans h)
 
-/-- A tradeoff between the number of cut corners and the wires crossing
-a labeling, with a shared budget for the whole lattice. -/
+/-- For each of the three positions `s` of a corner and each labeling `p` of the nodes of the
+diagram with two labels, the number `n` of vertices at which the two links in the position
+`s` have different labels satisfies `4 n ≤ 5 (k + b m)`, where `m` is the number of wires
+whose ends have different labels. -/
 def BoundaryCost (d : Diagram ℰ) (b k : ℕ) : Prop :=
   ∀ (s : Bend) (p : d.Node → Bool),
     4 * splits s.links (p ∘ d.output) ≤ 5 * (k + b * splits d.ends p)
 
+/-- Let `L ≥ 10`, and let `u` be a unit vector whose Schmidt rank across the cut given by a
+two-valued labeling `p` of the nodes is at most `(|G| ^ b) ^ m`, with `m` the number of
+wires whose ends have different labels. If `|⟨u, v⟩|² > |G| ^ (-(k + 1))` for a normalized
+ground state `v`, then `BoundaryCost d b k` holds. -/
 theorem boundary_cost (hL : 10 ≤ L)
     (h : ∀ p : d.Node → Bool, cutRank (side (p ∘ d.output)) u.ofLp ≤
       (Fintype.card G ^ b) ^ splits d.ends p)
@@ -88,6 +123,9 @@ theorem boundary_cost (hL : 10 ≤ L)
   rw [mul_left_comm _ 4, mul_left_comm _ 5, ← mul_assoc 5]
   exact (Nat.mul_le_mul_left 4 ht).trans (by rw [← mul_assoc]; exact Nat.mul_le_mul_right _ hl)
 
+/-- Under `BoundaryCost d b k`, for a labeling of the nodes by any finite set, the number `n` of
+split corners in the position `s` and the number `m` of wires with different labels at their
+ends satisfy `4 n ≤ 5 (2 k + b m)`. -/
 theorem BoundaryCost.parts (h : BoundaryCost d b k) (s : Bend)
     {A : Type*} [Finite A] [DecidableEq A] (g : d.Node → A) :
     4 * splits s.links (g ∘ d.output) ≤ 5 * (2 * k + b * splits d.ends g) := by

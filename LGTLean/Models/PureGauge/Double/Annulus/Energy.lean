@@ -6,11 +6,36 @@ Authors: LGTLean contributors
 import LGTLean.Models.PureGauge.Double.Annulus.Regions
 
 /-!
-# Energy lower bounds and spectral tails for noisy preparation
+# The energy of states prepared by shallow circuits
 
-Couplings are one for each vertex and plaquette violation, zero for
-the two fields. The Hamiltonian acts before imposing the Gauss law.
-All energy statements use the output of the actual protocol.
+The links of the `L × L` torus `LGT.squareTorus L` are the horizontal ones `((x, y), false)` from
+`(x, y)` to `(x + 1, y)` and the vertical ones `((x, y), true)` from `(x, y)` to `(x, y + 1)`,
+`x, y : ZMod L`. The Hamiltonian `twoFieldHamiltonian Λ plaq 0 1 1 0` counts violated constraints:
+it is the sum of `1 - Q_p` over the plaquettes, `Q_p` the projection onto trivial holonomy, and of
+`1 - R_v` over the vertices, `R_v` the average over the gauge transformations at `v`. It acts on all
+functions of the link configurations, without a constraint of gauge invariance.
+
+Let `G` be a nontrivial finite group, and let `Φ ρ` be the output of a protocol of depth `d` with
+gates of diameter at most `t`: a circuit of trace-preserving maps without feedforward
+(`IsProtocol Γ d Φ`), applied to a mixture `ρ` of product states with trace one. Put
+`A = ⌊L / (8 t d + 5)⌋ ^ 2` (`areaCount L (t * d)`). Then
+
+    Re tr (H Φ(ρ)) ≥ A / 3,
+    z ^ k * Re tr (P_{H ≤ k} Φ(ρ)) ≤ ((2 + z) / 3) ^ A   for 0 ≤ z ≤ 1 and k ∈ ℕ,
+
+where `P_{H ≤ k}` is the spectral projection. The torus contains `A` tiles with disjoint sets of
+checks, and each set is satisfied with probability at most `2 / 3`, jointly in the sense of
+`LGT.QuantumDouble.Annular.clean_bound`. The two bounds follow by
+`ManyBody.Syndrome.Checks.channel`.
+
+## Main definitions
+
+* `LGT.QuantumDouble.Annular.areaCount`: the number of tiles.
+
+## Main results
+
+* `LGT.QuantumDouble.Annular.energy`: the two displayed bounds.
+* `LGT.QuantumDouble.Annular.low_energy`: the second one for `z = 1 / 2`.
 -/
 
 open Finset Matrix ManyBody LGT.GroupElement LGT.SquarePatch LGT.AbelianDuality LGT.Annulus
@@ -46,12 +71,14 @@ variable {B : ((ZMod L × ZMod L) × Bool) → Type}
 local notation "𝓗" => twoFieldHamiltonian (G := G) (squareTorus L)
   (squareTorusPlaquettes L) 0 1 1 0
 
-/-- Number of tests available at propagation radius `r`. -/
+/-- The number `⌊L / (8 r + 5)⌋ ^ 2` of square tiles of side `8 r + 5` in the torus. In the
+bounds below `r` is the product of the range and the depth of a protocol. -/
 def areaCount (L r : ℕ) := (L / (8 * r + 5)) ^ 2
 
-/-- **Mean and lower-tail energy obstruction.** No aspect of the
-bounds depends on the group order, the dimension of the low-energy
-space, the ancillas, or the choice of local noise. -/
+/-- **Lower bounds on the energy.** Let `A = areaCount L (t * d)`. The output of a protocol of
+depth `d` and range `t` on a mixture of product states of trace one has mean energy at least
+`A / 3`, and its weight `p` in the spectral subspace of energies at most `k` satisfies
+`z ^ k * p ≤ ((2 + z) / 3) ^ A` for `0 ≤ z ≤ 1`. -/
 theorem energy (hΓ : RangeBound Γ (linkGeometry L) t) (h : IsProtocol Γ d Φ)
     (hp : Crossing.ProductMixture B ρ) (ht : ρ.trace = 1) :
     (areaCount L (t * d) : ℝ) / 3 ≤ (toEuclideanLin.symm 𝓗 * Φ ρ).trace.re ∧
@@ -72,9 +99,9 @@ theorem energy (hΓ : RangeBound Γ (linkGeometry L) t) (h : IsProtocol Γ d Φ)
   rw [show (2 + z) / 3 = (1 - z) * (2 / 3) + z by ring]
   exact hh.2 k z hz hz'
 
-/-- Example with no free parameter. The low-energy space may be
-exponentially large. The estimate already decays exponentially
-for `k` up to one sixth of the number of tiles. -/
+/-- The output of a protocol of depth `d` and range `t` on a mixture of product states of trace
+one has weight at most `2 ^ k * (5 / 6) ^ areaCount L (t * d)` in the spectral subspace of
+energies at most `k`. -/
 theorem low_energy (hΓ : RangeBound Γ (linkGeometry L) t) (h : IsProtocol Γ d Φ)
     (hp : Crossing.ProductMixture B ρ) (ht : ρ.trace = 1) (k : ℕ) :
     ((spectralSubspace 𝓗 (Set.Iic (k : ℝ))).starProjectionMatrix * Φ ρ).trace.re ≤
