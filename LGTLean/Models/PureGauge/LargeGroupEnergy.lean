@@ -41,9 +41,6 @@ The square and the hypercubic torus are in `LGTLean/Examples/LargeGroupCrossover
 open Finset
 open scoped InnerProductSpace
 
-set_option linter.unusedSectionVars false
-set_option linter.unusedDecidableInType false
-set_option linter.unusedFintypeInType false
 
 noncomputable section
 
