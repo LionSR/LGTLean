@@ -60,8 +60,9 @@ coefficients of at most `J`. If a ground state has a gap `Δ` on all states, the
 every set `A` of sites, with `C` a function of `Δ` and of the bounds
 `b, γ, c, a, β, Z, τ, R, n, N, J` only. The gap is a hypothesis.
 
-Lean: `LGT.LocalCutoff.exists_configEntropy_le` (`States/PlanarAreaLaw.lean`). Source: the proof for
-spins is that formalized in TNLean. Notes:
+Lean: `LGT.LocalCutoff.exists_configEntropy_le` (`States/PlanarAreaLaw.lean`); with Mathlib as the
+only import: [`comparator/PlanarAreaLaw/Challenge.lean`](../../comparator/PlanarAreaLaw/Challenge.lean).
+Source: the proof for spins is that formalized in TNLean. Notes:
 [area_law_general.md](../conjectures/area_law_general.md).
 
 ### The same from a gap on the functions invariant under a local symmetry
