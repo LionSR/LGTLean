@@ -130,14 +130,13 @@ import LGTLean.Examples.CircleLaw
 import LGTLean.Examples.CircleMonotone
 import LGTLean.Examples.CircleState
 import LGTLean.Examples.CircleTrace
+import LGTLean.Examples.ClassDensities
 import LGTLean.Examples.ClassPreservingWilsonLoops
 import LGTLean.Examples.ClusterDuality.Chain
 import LGTLean.Examples.ClusterDuality.SelfDual
 import LGTLean.Examples.ClusterDuality.TwistedAlgebra
 import LGTLean.Examples.ClusteringGap
 import LGTLean.Examples.CompactCorner
-import LGTLean.Examples.CompactCornerPure
-import LGTLean.Examples.CompactDensities
 import LGTLean.Examples.CompactEnergy
 import LGTLean.Examples.CompactEnergyDensity
 import LGTLean.Examples.CompactGroupAreaLaw
@@ -167,6 +166,7 @@ import LGTLean.Examples.CompactGroupStrongCouplingGap
 import LGTLean.Examples.CompactGroupSymmetricPEPS
 import LGTLean.Examples.CompactGroupThermal
 import LGTLean.Examples.CompactGroupThermalNetwork
+import LGTLean.Examples.CompactLimits
 import LGTLean.Examples.CompactQEDAreaLaw
 import LGTLean.Examples.CompactQEDAverages
 import LGTLean.Examples.CompactQEDBackground
@@ -271,6 +271,7 @@ import LGTLean.Examples.D3QuantumDouble
 import LGTLean.Examples.D3QuantumDoubleCubic
 import LGTLean.Examples.D4WilsonLoops
 import LGTLean.Examples.DensityCorner
+import LGTLean.Examples.DensityCornerPure
 import LGTLean.Examples.DensityLabelEnergy
 import LGTLean.Examples.DensityLimits
 import LGTLean.Examples.DensityOperatorNetwork
@@ -614,7 +615,6 @@ import LGTLean.Examples.IsingTwoTimes
 import LGTLean.Examples.IsingWalkCriterion
 import LGTLean.Examples.KernelCorner
 import LGTLean.Examples.KernelLaw
-import LGTLean.Examples.LabelCorner
 import LGTLean.Examples.LabelEnergy
 import LGTLean.Examples.LabelTiles
 import LGTLean.Examples.LargeAbelianBadChains

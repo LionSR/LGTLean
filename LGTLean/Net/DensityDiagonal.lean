@@ -4,7 +4,9 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Net.DensityForm
+import LGTLean.Net.ExcitedDensities
 import Mathlib.Analysis.InnerProductSpace.l2Space
+import Mathlib.MeasureTheory.Group.Integral
 
 /-!
 # The energy of an average with a density in a basis of eigenfunctions
@@ -18,6 +20,8 @@ one. The average of the transformations with the weight `ν` has the sesquilinea
 * `LGT.hasSum_densityForm`: **if the functions of a Hilbert basis `B` have this property with the
   numbers `c i`, then the energy `‖f‖² - ∫ dk ν(k) Re ⟨f, f ∘ act k⟩` of every `f ∈ L²` is
   `Σ_i (1 - c i) |⟨B i, f⟩|²`.**
+* `LGT.densityForm_one`: for `ν = 1` and a group of transformations with an invariant measure the
+  energy is `‖f - P f‖²`, `P` the projection on the invariant functions.
 -/
 
 open MeasureTheory
@@ -182,6 +186,63 @@ theorem averageInner_eq_mul [IsFiniteMeasure π] [SFinite μ] {act' : K → X �
   simp only
   rw [mul_left_comm, ← hc, ← integral_const_mul]
   exact integral_congr_ae (.of_forall fun k ↦ by ring)
+
+/-! ### The uniform density -/
+
+/-- **For the uniform density the energy is that of the projection** on the invariant functions, for
+an action of a group with an invariant probability measure. -/
+theorem densityForm_one {K : Type*} [Group K] [MeasurableSpace K] [MeasurableMul K] {μ : Measure K}
+    [IsProbabilityMeasure μ] [μ.IsMulRightInvariant] [SFinite π] {act : K → X → X}
+    (hact : ∀ k, MeasurePreserving (act k) π π) (hm : Measurable fun p : K × X ↦ act p.1 p.2)
+    (hmul : ∀ k j x, act k (act j x) = act (k * j) x) (h1 : ∀ x, act 1 x = x) (f : Lp ℂ 2 π) :
+    densityForm μ (fun _ ↦ 1) hact f =
+      ‖f - (invariantL2 hact).starProjection f‖ ^ 2 := by
+  have hν : ∫⁻ _ : K, 1 ∂μ = 1 := by simp
+  set T : K → Lp ℂ 2 π → Lp ℂ 2 π := fun k f ↦ Lp.compMeasurePreserving (act k) (hact k) f with hT
+  have hTT : ∀ k j f, T j (T k f) = T (k * j) f := fun k j f ↦ Lp.ext <| by
+    filter_upwards [Lp.coeFn_compMeasurePreserving (T k f) (hact j),
+      (hact j).quasiMeasurePreserving.ae (Lp.coeFn_compMeasurePreserving f (hact k)),
+      Lp.coeFn_compMeasurePreserving f (hact (k * j))] with x h2 h3 h4
+    rw [h2, h4]
+    simp only [Function.comp_apply] at h3 ⊢
+    rw [h3, hmul]
+  have hT1 : ∀ f, T 1 f = f := fun f ↦ Lp.ext <| by
+    filter_upwards [Lp.coeFn_compMeasurePreserving f (hact 1)] with x h2
+    rw [h2, Function.comp_apply, h1]
+  have hinner : ∀ j f g, ⟪T j f, T j g⟫_ℂ = ⟪f, g⟫_ℂ := fun j f g ↦
+    (Lp.compMeasurePreservingₗᵢ ℂ (act j) (hact j)).inner_map_map f g
+  have hK : ∀ g, g ∈ invariantL2 hact ↔ ∀ j, T j g = g := fun g ↦
+    mem_invariantL2_iff.trans (forall_congr' fun j ↦
+      ⟨fun h ↦ Lp.ext ((Lp.coeFn_compMeasurePreserving g (hact j)).trans h),
+        fun h ↦ (Lp.coeFn_compMeasurePreserving g (hact j)).symm.trans 
+          (.of_eq (congrArg (fun u : Lp ℂ 2 π ↦ (u : X → ℂ)) h))⟩)
+  have hA : ∀ g, averageInner μ (fun _ ↦ 1) hact f g = ∫ k, ⟪T k f, g⟫_ℂ ∂μ := fun g ↦ by
+    simp [averageInner, hT]
+  set w := (InnerProductSpace.toDual ℂ (Lp ℂ 2 π)).symm
+    (averageFunctional (μ := μ) hact hm hν measurable_const f) with hw
+  have hwg : ∀ g, ⟪w, g⟫_ℂ = ∫ k, ⟪T k f, g⟫_ℂ ∂μ := fun g ↦ by
+    rw [hw, InnerProductSpace.toDual_symm_apply, ← hA]; rfl
+  have hwj : ∀ j g, ⟪w, T j g⟫_ℂ = ⟪w, g⟫_ℂ := fun j g ↦ by
+    rw [hwg, hwg, ← integral_mul_right_eq_self _ j]
+    refine integral_congr_ae (.of_forall fun k ↦ ?_)
+    simp only
+    rw [← hTT, hinner]
+  have hwK : w ∈ invariantL2 hact := (hK w).2 fun j ↦ ext_inner_right ℂ fun g ↦ by
+    have h2 : T j (T j⁻¹ g) = g := by rw [hTT, inv_mul_cancel, hT1]
+    have h3 := hinner j w (T j⁻¹ g)
+    rw [h2] at h3
+    rw [h3, ← hwj j, h2]
+  have hwP : (invariantL2 hact).starProjection f = w := by
+    refine Submodule.eq_starProjection_of_mem_of_inner_eq_zero hwK fun u hu ↦ ?_
+    have h2 : ⟪w, u⟫_ℂ = ⟪f, u⟫_ℂ := by
+      rw [hwg]
+      have h3 : ∀ k, ⟪T k f, u⟫_ℂ = ⟪f, u⟫_ℂ := fun k ↦ by
+        rw [← hinner k f u, (hK u).1 hu k]
+      simp [h3]
+    rw [inner_sub_left, h2, sub_self]
+  rw [densityForm_eq_averageInner hact hm hν measurable_const, sq_norm_sub_projection, hA, ← hwg,
+    ← hwP]
+  exact congrArg (‖f‖ ^ 2 - ·) ((invariantL2 hact).re_inner_starProjection_eq_normSq f)
 
 end LGT
 

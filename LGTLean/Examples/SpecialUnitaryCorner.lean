@@ -3,7 +3,7 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
-import LGTLean.Examples.CompactDensities
+import LGTLean.Examples.DensityCornerPure
 import LGTLean.Models.Orbifold.InfiniteMass
 import LGTLean.Models.PureGauge.MagneticGroundSpace
 import LGTLean.Realization.SpecialUnitaryGroup
@@ -21,6 +21,9 @@ such that for all `δ ≤ δ₀` the lowest energy per vertex of the infinite sy
 function of the field `h`**, and the densities of the links with a value outside of `B_δ` are nearly
 one on one side of it and nearly zero on the other. The number `δ₀` depends on `N`, `d`, the error
 `ε` and a bound `K` of the quotients of the couplings. It is not computed.
+
+`LGT.CompactGroup.exists_specialUnitary_corner_pure`: **the same for the gauge-invariant functions
+without a field and the coupling `b` of the plaquettes.**
 
 **What is not proved.** The electric term is a sum of projections, not the Casimir operator, and the
 term of a plaquette is an indicator, not the Wilson term itself.
@@ -134,7 +137,7 @@ theorem exists_specialUnitary_corner [Nontrivial n] (μ : Measure (specialUnitar
         (∀ x y, 0 ≤ x → x < y → y < h_c → d * (1 - ε) * (y - x) ≤ e y - e x) ∧
         (∀ x y, h_c < x → x < y → e y - e x ≤ d * ε * (y - x)) ∧
         ∀ h δ', 0 ≤ h → h ≠ h_c → 0 < δ' → ∃ η : ℝ, 0 < η ∧ ∀ᶠ L : ℕ in atTop, ∀ [NeZero L]
-          (f : TorusL2 μ d L), IsNearlyLowest μ (traceBall n δ) a b J h η f →
+          (f : TorusL2 μ d L), IsNearlyLowest μ (traceBall n δ) (fun _ ↦ 1) a b J h η f →
             (h < h_c → 1 - ε - δ' ≤ fieldDensity μ (traceBall n δ) f) ∧
               (h_c < h → fieldDensity μ (traceBall n δ) f ≤ ε + δ') := by
   obtain ⟨θ, hθ, H⟩ := exists_compact_corner hd K hε hε4
@@ -150,7 +153,30 @@ theorem exists_specialUnitary_corner [Nontrivial n] (μ : Measure (specialUnitar
   choose e he using h1
   obtain ⟨c, hc, -, h2, h3⟩ := H _ μ _ hB (hμ δ hδ') a b J ha hb hJ hK e he
   exact ⟨e, he, c, hc, h2, h3, fun h δ' hh hne hδ' ↦
-    eventually_fieldDensity hd ha.le hb.le hJ.le he hc h2 h3 hh hne hδ'⟩
+    eventually_fieldDensity isClassDensity_one hd ha.le hb.le hJ.le
+      (fun h hh ↦ isClassEnergyDensity_one.2 (he h hh)) hc h2 h3 hh hne hδ'⟩
+
+/-- **A corner of the energy of the pure `SU(N)` theory**, `N ≥ 2`, for all small sets
+`Re tr (1 - g) < δ`. The number `δ₀` depends on `N`, `d` and `ε` only. -/
+theorem exists_specialUnitary_corner_pure [Nontrivial n]
+    (μ : Measure (specialUnitaryGroup n ℂ)) [IsProbabilityMeasure μ] [μ.IsMulLeftInvariant] {d : ℕ}
+    (hd : 2 ≤ d) {ε : ℝ} (hε : 0 < ε) (hε4 : ε ≤ 1 / 4) :
+    ∃ δ₀ : ℝ, 0 < δ₀ ∧ ∀ δ : ℝ, 0 < δ → δ ≤ δ₀ → ∀ a : ℝ, 0 < a →
+      ∃ e : ℝ → ℝ, (∀ b, 0 ≤ b → IsPureClassDensity μ (traceBall n δ) (fun _ ↦ 1) d a b (e b)) ∧
+        ∃ b_c : ℝ, 0 < b_c ∧
+        (∀ x y, 0 ≤ x → x < y → y < b_c →
+          squaresPerVertex d * (1 - ε) * (y - x) ≤ e y - e x) ∧
+        (∀ x y, b_c < x → x < y → e y - e x ≤ squaresPerVertex d * ε * (y - x)) ∧
+        ∀ b δ', 0 ≤ b → b ≠ b_c → 0 < δ' → ∃ η : ℝ, 0 < η ∧ ∀ᶠ L : ℕ in atTop, ∀ [NeZero L]
+          (f : TorusL2 μ d L), IsNearlyLowestPure μ (traceBall n δ) (fun _ ↦ 1) a b η f →
+            (b < b_c → 1 - ε - δ' ≤ plaquetteDensity μ (traceBall n δ) f) ∧
+              (b_c < b → plaquetteDensity μ (traceBall n δ) f ≤ ε + δ') := by
+  obtain ⟨θ, hθ, H⟩ := exists_class_corner_pure hd hε hε4
+  obtain ⟨δ₀, hδ₀, hμ⟩ := exists_measure_traceBall_le μ hθ
+  refine ⟨δ₀, hδ₀, fun δ hδ hδ' a ha ↦ ?_⟩
+  obtain ⟨e, he, c, hc, -, h1⟩ := H _ μ _ (isBall_traceBall hδ) 1
+    (by rw [one_mul]; exact hμ δ hδ') _ isClassDensity_one (fun _ ↦ by simp) a ha
+  exact ⟨e, he, c, hc, h1⟩
 
 end LGT.CompactGroup
 

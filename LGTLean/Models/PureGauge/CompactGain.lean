@@ -105,14 +105,10 @@ theorem twoFieldForm_eq (f : Lp ℂ 2 (Measure.pi fun _ : E ↦ μ)) :
 
 variable {f : (E → G) → ℝ≥0∞}
 
-/-- **A function `f ≥ 0` bounds the lowest energy from above**, also that of the functions in a
-subspace that contains it. -/
-theorem lowestEnergy_mul_le_of_mem {W : Submodule ℂ (Lp ℂ 2 (Measure.pi fun _ : E ↦ μ))}
-    (hW : ∀ u : Lp ℂ 2 (Measure.pi fun _ : E ↦ μ),
-      (∀ᵐ U ∂Measure.pi fun _ ↦ μ, u U = ((f U).toReal : ℂ)) → u ∈ W)
-    (hB : MeasurableSet B) (ha : 0 ≤ a) (hb : 0 ≤ b) (hJ : 0 ≤ J)
+/-- **A function `f ≥ 0` bounds the lowest energy from above.** -/
+theorem lowestEnergy_mul_le (hB : MeasurableSet B) (ha : 0 ≤ a) (hb : 0 ≤ b) (hJ : 0 ≤ J)
     (hh : 0 ≤ h) (hf : Measurable f) (hN : ∫⁻ U, f U ^ 2 ∂(Measure.pi fun _ ↦ μ) ≠ ∞) :
-    lowestEnergy μ Λ plaq B W a b J h * (∫⁻ U, f U ^ 2 ∂Measure.pi fun _ ↦ μ).toReal ≤
+    lowestEnergy μ Λ plaq B ⊤ a b J h * (∫⁻ U, f U ^ 2 ∂Measure.pi fun _ ↦ μ).toReal ≤
       totalWeight V E P a b J h * (∫⁻ U, f U ^ 2 ∂Measure.pi fun _ ↦ μ).toReal -
         linksGain μ Λ plaq B a b J h f := by
   set N := ∫⁻ U, f U ^ 2 ∂(Measure.pi fun _ ↦ μ) with hNd
@@ -147,19 +143,11 @@ theorem lowestEnergy_mul_le_of_mem {W : Submodule ℂ (Lp ℂ 2 (Measure.pi fun 
     fun e ↦ hle _
   have h2 := twoFieldForm_eq (μ := μ) (Λ := Λ) (plaq := plaq) (B := B) (a := a) (b := b) (J := J)
     (h := h) u
-  have h3 : lowestEnergy μ Λ plaq B W a b J h * ‖u‖ ^ 2 ≤ twoFieldForm μ Λ plaq B a b J h u :=
-    lowestValue_mul_le (twoFieldForm_nonneg ha hb hJ hh) (hW u hue)
+  have h3 : lowestEnergy μ Λ plaq B ⊤ a b J h * ‖u‖ ^ 2 ≤ twoFieldForm μ Λ plaq B a b J h u :=
+    lowestValue_mul_le (twoFieldForm_nonneg ha hb hJ hh) trivial
   rw [← hun']
   refine h3.trans (h2.le.trans ?_)
   exact sub_le_sub_left h1 _
-
-/-- A function `f ≥ 0` bounds the lowest energy of all functions from above. -/
-theorem lowestEnergy_mul_le (hB : MeasurableSet B) (ha : 0 ≤ a) (hb : 0 ≤ b) (hJ : 0 ≤ J)
-    (hh : 0 ≤ h) (hf : Measurable f) (hN : ∫⁻ U, f U ^ 2 ∂(Measure.pi fun _ ↦ μ) ≠ ∞) :
-    lowestEnergy μ Λ plaq B ⊤ a b J h * (∫⁻ U, f U ^ 2 ∂Measure.pi fun _ ↦ μ).toReal ≤
-      totalWeight V E P a b J h * (∫⁻ U, f U ^ 2 ∂Measure.pi fun _ ↦ μ).toReal -
-        linksGain μ Λ plaq B a b J h f :=
-  lowestEnergy_mul_le_of_mem (fun _ _ ↦ trivial) hB ha hb hJ hh hf hN
 
 /-- **Functions `f ≥ 0` come as near to the lowest energy as one wants.** -/
 theorem exists_linksGain_ge (hB : MeasurableSet B) (ha : 0 ≤ a) (hb : 0 ≤ b) (hJ : 0 ≤ J)

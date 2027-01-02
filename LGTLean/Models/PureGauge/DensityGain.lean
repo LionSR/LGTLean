@@ -5,7 +5,7 @@ Authors: LGTLean contributors
 -/
 import LGTLean.Models.PureGauge.ClassDensity
 import LGTLean.Models.PureGauge.CompactGain
-import LGTLean.Net.DensityForm
+import LGTLean.Net.DensityDiagonal
 
 /-!
 # The energy in two fields with the electric energy `1 - ν*`
@@ -18,7 +18,8 @@ identity, `C` the Casimir operator. On `L²` of the links take the energy
 
 (`LGT.CompactGroup.densityTwoFieldForm`), with `ν*_e` the average of the multiplications of `U_e`
 with the weight `ν`, and the other terms as in `LGTLean/Models/PureGauge/CompactTwoField.lean`. For
-`ν = 1` the operator `1 - ν*_e` is the projection `1 - P_e` of that file.
+`ν = 1` the operator `1 - ν*_e` is the projection `1 - P_e` of that file
+(`LGT.CompactGroup.densityTwoFieldForm_one`).
 
 * `LGT.CompactGroup.lowestDensityEnergy_mul_le`,
   `LGT.CompactGroup.exists_densityLinksGain_ge`: the lowest energy is that of the functions with
@@ -214,11 +215,30 @@ theorem le_twoFieldForm_linksGain (hB : MeasurableSet B) (ha : 0 ≤ a) (hb : 0 
     (fun v ↦ (isAveraging_vertex μ Λ v).averageGain_le hf)
     fun e ↦ setLIntegral_le_lintegral _ _) _
 
-/-- **A function `f ≥ 0` bounds the lowest energy from above.** -/
-theorem lowestDensityEnergy_mul_le (hν : IsClassDensity μ ν) (hB : MeasurableSet B) (ha : 0 ≤ a)
+/-- **For `ν = 1` the energy is that with the projections.** -/
+theorem densityTwoFieldForm_one (u : Lp ℂ 2 (Measure.pi fun _ : E ↦ μ)) :
+    densityTwoFieldForm μ (fun _ ↦ 1) Λ plaq B a b J h u = twoFieldForm μ Λ plaq B a b J h u := by
+  rw [densityTwoFieldForm, twoFieldForm]
+  congr 3
+  refine sum_congr rfl fun e _ ↦ ?_
+  exact densityForm_one _ (measurable_linkAct e)
+    (fun k j U ↦ by rw [Pi.mulSingle_mul, mul_assoc])
+    (fun U ↦ by rw [Pi.mulSingle_one, one_mul]) u
+
+theorem lowestDensityEnergy_one :
+    lowestDensityEnergy μ (fun _ ↦ 1) Λ plaq B a b J h = lowestEnergy μ Λ plaq B ⊤ a b J h :=
+  congrArg _ (funext densityTwoFieldForm_one)
+
+/-- **A function `f ≥ 0` bounds the lowest energy from above**, also that of the functions in a
+subspace that contains it. -/
+theorem lowestValue_density_mul_le {W : Submodule ℂ (Lp ℂ 2 (Measure.pi fun _ : E ↦ μ))}
+    (hW : ∀ u : Lp ℂ 2 (Measure.pi fun _ : E ↦ μ),
+      (∀ᵐ U ∂Measure.pi fun _ ↦ μ, u U = ((f U).toReal : ℂ)) → u ∈ W)
+    (hν : IsClassDensity μ ν) (hB : MeasurableSet B) (ha : 0 ≤ a)
     (hb : 0 ≤ b) (hJ : 0 ≤ J) (hh : 0 ≤ h) (hf : Measurable f)
     (hN : ∫⁻ U, f U ^ 2 ∂(Measure.pi fun _ ↦ μ) ≠ ∞) :
-    lowestDensityEnergy μ ν Λ plaq B a b J h * (∫⁻ U, f U ^ 2 ∂Measure.pi fun _ ↦ μ).toReal ≤
+    lowestValue W (densityTwoFieldForm μ ν Λ plaq B a b J h) *
+      (∫⁻ U, f U ^ 2 ∂Measure.pi fun _ ↦ μ).toReal ≤
       totalWeight V E P a b J h * (∫⁻ U, f U ^ 2 ∂Measure.pi fun _ ↦ μ).toReal -
         densityLinksGain μ ν Λ plaq B a b J h f := by
   have hmem := memLp_toReal hf hN.lt_top
@@ -232,9 +252,9 @@ theorem lowestDensityEnergy_mul_le (hν : IsClassDensity μ ν) (hB : Measurable
     rw [ofReal_sq_norm_L2]
     exact lintegral_congr_ae (hue'.mono fun U h1 ↦ congrArg (· ^ 2) h1)
   have h1 := twoFieldForm_le_linksGain (Λ := Λ) (plaq := plaq) hB le_rfl hb hJ hh hf hN hue hue' hun
-  have h2 : lowestDensityEnergy μ ν Λ plaq B a b J h * ‖u‖ ^ 2 ≤
+  have h2 : lowestValue W (densityTwoFieldForm μ ν Λ plaq B a b J h) * ‖u‖ ^ 2 ≤
       densityTwoFieldForm μ ν Λ plaq B a b J h u :=
-    lowestValue_mul_le (densityTwoFieldForm_nonneg hν ha hb hJ hh) trivial
+    lowestValue_mul_le (densityTwoFieldForm_nonneg hν ha hb hJ hh) (hW u hue)
   rw [← hun, ENNReal.toReal_ofReal (sq_nonneg _)]
   refine h2.trans ?_
   have h3 : ∀ e : E, densityForm (act := fun (k : G) (U : E → G) ↦ Pi.mulSingle e k * U) μ ν
@@ -246,6 +266,15 @@ theorem lowestDensityEnergy_mul_le (hν : IsClassDensity μ ν) (hB : Measurable
   simp only [h3, sum_sub_distrib, sum_const, card_univ, nsmul_eq_mul]
   simp only [totalWeight] at h1 ⊢
   linarith
+
+/-- A function `f ≥ 0` bounds the lowest energy of all functions from above. -/
+theorem lowestDensityEnergy_mul_le (hν : IsClassDensity μ ν) (hB : MeasurableSet B) (ha : 0 ≤ a)
+    (hb : 0 ≤ b) (hJ : 0 ≤ J) (hh : 0 ≤ h) (hf : Measurable f)
+    (hN : ∫⁻ U, f U ^ 2 ∂(Measure.pi fun _ ↦ μ) ≠ ∞) :
+    lowestDensityEnergy μ ν Λ plaq B a b J h * (∫⁻ U, f U ^ 2 ∂Measure.pi fun _ ↦ μ).toReal ≤
+      totalWeight V E P a b J h * (∫⁻ U, f U ^ 2 ∂Measure.pi fun _ ↦ μ).toReal -
+        densityLinksGain μ ν Λ plaq B a b J h f :=
+  lowestValue_density_mul_le (fun _ _ ↦ trivial) hν hB ha hb hJ hh hf hN
 
 /-- **Functions `f ≥ 0` come as near to the lowest energy as one wants.** -/
 theorem exists_densityLinksGain_ge (hν : IsClassDensity μ ν) (hB : MeasurableSet B) (ha : 0 ≤ a)

@@ -3,7 +3,7 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
-import LGTLean.Examples.CompactCorner
+import LGTLean.Examples.CompactLimits
 import LGTLean.Examples.DensityLabelEnergy
 import LGTLean.Models.PureGauge.DensityBounds
 import LGTLean.Net.TileLimit
@@ -384,10 +384,14 @@ theorem exists_classEnergyDensity (hν : IsClassDensity μ ν) (hC : ∀ g, ν g
   simp only [hx, sub_sub_cancel]
   rw [hE, classTorusEnergy_eq]
 
-/-- The energy per vertex is concave in `h`. -/
-theorem concaveOn_classDensity (hν : IsClassDensity μ ν) {e : ℝ → ℝ}
-    (he : ∀ h, 0 ≤ h → IsClassEnergyDensity μ B ν d a b J h (e h))
-    (ha : 0 ≤ a) (hb : 0 ≤ b) (hJ : 0 ≤ J) : ConcaveOn ℝ (Set.Ici 0) e := by
+/-- The energy per vertex is concave in a parameter on which the couplings `b` and `h` depend in an
+affine way. -/
+theorem concaveOn_classDensity (hν : IsClassDensity μ ν) {e b h : ℝ → ℝ}
+    (he : ∀ x, 0 ≤ x → IsClassEnergyDensity μ B ν d a (b x) J (h x) (e x)) (ha : 0 ≤ a)
+    (hb : ∀ x, 0 ≤ x → 0 ≤ b x) (hJ : 0 ≤ J) (hh : ∀ x, 0 ≤ x → 0 ≤ h x)
+    (hb' : ∀ x y s s' : ℝ, s + s' = 1 → b (s * x + s' * y) = s * b x + s' * b y)
+    (hh' : ∀ x y s s' : ℝ, s + s' = 1 → h (s * x + s' * y) = s * h x + s' * h y) :
+    ConcaveOn ℝ (Set.Ici 0) e := by
   refine ⟨convex_Ici 0, fun x hx y hy s s' hs hs' hss ↦ ?_⟩
   have hx0 : 0 ≤ x := hx
   have hy0 : 0 ≤ y := hy
@@ -402,18 +406,25 @@ theorem concaveOn_classDensity (hν : IsClassDensity μ ν) {e : ℝ → ℝ}
   rw [classTorusEnergy_eq, classTorusEnergy_eq, classTorusEnergy_eq]
   refine le_lowestValue (exists_ne_zero (μ := μ) (d := d) L) fun f _ ↦ ?_
   have h3 := lowestValue_mul_le (W := ⊤) (densityTwoFieldForm_nonneg (B := B)
-    (Λ := hypercubicTorus L d) (plaq := hypercubicSquares L d) hν ha hb hJ hx0) (f := f) trivial
+    (Λ := hypercubicTorus L d) (plaq := hypercubicSquares L d) hν ha (hb x hx) hJ (hh x hx))
+      (f := f) trivial
   have h4 := lowestValue_mul_le (W := ⊤) (densityTwoFieldForm_nonneg (B := B)
-    (Λ := hypercubicTorus L d) (plaq := hypercubicSquares L d) hν ha hb hJ hy0) (f := f) trivial
+    (Λ := hypercubicTorus L d) (plaq := hypercubicSquares L d) hν ha (hb y hy) hJ (hh y hy))
+      (f := f) trivial
   have h5 := add_le_add (mul_le_mul_of_nonneg_left h3 hs) (mul_le_mul_of_nonneg_left h4 hs')
   refine (le_of_eq ?_).trans (h5.trans (le_of_eq ?_))
   · simp only [lowestDensityEnergy]; ring
   · simp only [densityTwoFieldForm_eq, twoFieldForm]
+    rw [hb' x y s s' hss, hh' x y s s' hss]
     linear_combination (a * ∑ e : Link L d, densityForm
       (act := fun (k : G) (U : Link L d → G) ↦ Pi.mulSingle e k * U) μ ν
-        (fun _ ↦ measurePreserving_mul_left _ _) f + b * excitedForm (nearlyFlat μ
-      (hypercubicTorus L d) (hypercubicSquares L d) B) f + J * excitedForm
+        (fun _ ↦ measurePreserving_mul_left _ _) f + J * excitedForm
         (chargeFree μ (hypercubicTorus L d)) f) * hss
+
+/-- **The uniform density.** The limit is that for the energy with the projections. -/
+theorem isClassEnergyDensity_one {x : ℝ} :
+    IsClassEnergyDensity μ B (fun _ ↦ 1) d a b J h x ↔ IsCompactDensity μ B d a b J h x := by
+  simp only [IsClassEnergyDensity, IsCompactDensity, lowestDensityEnergy_one]
 
 /-! ### The energies of the labels -/
 

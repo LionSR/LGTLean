@@ -3,7 +3,8 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
-import LGTLean.Examples.LabelCorner
+import LGTLean.Examples.CubeCorner
+import LGTLean.Examples.LabelEnergy
 import LGTLean.Examples.LabelTiles
 
 /-!
@@ -17,13 +18,15 @@ reversed, with entries at most `n/|X|`. In the operator
 `a Σ_e K_e + J Σ_v P_v + (b and h times the numbers of the satisfied conditions)`
 
 the new value of a link has the law `K` of its old value, and the new value of a vertex is uniform
-(`LGT.Hypercubic.squareKernels`). For `K = 1/|X|` see `LGTLean/Examples/LabelCorner.lean`.
+(`LGT.Hypercubic.squareKernels`). For a group, `K = 1/|X|` and `κ = 1` see
+`LGTLean/Examples/CubeCorner.lean`.
 
-* `LGT.Hypercubic.exists_densities_kernel`: **the density of the aligned links in the slabs is
-  nearly zero or nearly one** if `n κ/|X|` is small. The numbers `n` and `|X|` do not enter in any
-  other way.
-* `LGT.Hypercubic.exists_jump_kernel_label`: so the limit of the largest eigenvalue per vertex along
-  any filter of sizes, as a function of the field `h`, has one jump of its slope.
+* `LGT.Hypercubic.exists_densities_kernel`: **the densities of the aligned links and of the flat
+  plaquettes in the slabs are nearly zero or nearly one** if `n κ/|X|` is small. The numbers `n` and
+  `|X|` do not enter in any other way.
+* `LGT.Hypercubic.exists_jump_kernel_label`, `LGT.Hypercubic.exists_jump_kernel_label_plaquette`: so
+  the limit of the largest eigenvalue per vertex along any filter of sizes has one jump of its
+  slope, as a function of the field `h` and as a function of the coupling `b` of the plaquettes.
 * `LGT.Hypercubic.mul_top_kernel_le`: the eigenvalues on tori of different sizes.
 -/
 
@@ -92,6 +95,18 @@ section Law
 
 variable {X : Type} [SquareValues X] [Fintype X] [DecidableEq X] {ℓ r : ℕ} [NeZero ℓ] [NeZero r]
 
+omit [Fintype X] [DecidableEq X] in
+theorem conWeight_eq_exp_label {s t : ℝ} (U : Link (2 * ℓ) d ⊕ (Fin d → ZMod (2 * ℓ)) → X) :
+    conWeight (Real.exp s) (Real.exp t) U = Real.exp (s * CircleLaw.count (squares (2 * ℓ) d).Flat U
+      + t * CircleLaw.count (squares (2 * ℓ) d).Aligned U) := by
+  classical
+  have h3 : ∀ (P : Prop) [Decidable P] (y : ℝ), (if P then Real.exp y else 1) =
+      Real.exp (y * if P then 1 else 0) := fun P _ y ↦ by split_ifs <;> simp
+  rw [conWeight, prod_conFactor, Squares.weight]
+  simp only [h3, ← Real.exp_sum, ← Real.exp_add, ← mul_sum]
+  unfold CircleLaw.count
+  congr!
+
 /-- The law of the histories in slabs of the length `τ`. -/
 theorem slabKernelLaw_eq {m : ℕ} [NeZero m] (hd : 2 ≤ d) (τ a b J h : ℝ) {K : X → X → ℝ}
     (g : Hist X d ℓ m r) :
@@ -137,9 +152,10 @@ theorem exists_allowed {N : ℕ} (hN : N ≠ 0) {q a ρ : ℝ} (hq : 0 < q) (hρ
     have h4 := mul_le_mul_of_nonneg_right htρ hq.le
     linarith
 
-/-- **The density of the aligned links in the slabs is nearly zero or nearly one** if the part
-`κ/|X|` of the values that a condition allows is small. The new values of the links have a
-stochastic matrix with entries at most `n/|X|`, and only the product `n κ/|X|` enters. -/
+/-- **The densities of the aligned links and of the flat plaquettes in the slabs are nearly zero or
+nearly one** if the part `κ/|X|` of the values that a condition allows is small. The new values of
+the links have a stochastic matrix with entries at most `n/|X|`, and only the product `n κ/|X|`
+enters. -/
 theorem exists_densities_kernel (hd : 2 ≤ d) {K : ℝ} (hK : 1 ≤ K) {η : ℝ} (hη : 0 < η) :
     ∃ θ : ℝ, 0 < θ ∧ ∃ T : ℝ, 0 < T ∧ ∀ (X : Type) [SquareValues X] [Fintype X] [DecidableEq X]
       (S : X → X → ℝ), IsStochastic S →
@@ -148,14 +164,22 @@ theorem exists_densities_kernel (hd : 2 ≤ d) {K : ℝ} (hK : 1 ≤ K) {η : �
       SquareValues.IsBounded X κ → n * κ ≤ θ * Fintype.card X →
       ∀ {μ a b J h : ℝ}, 0 < μ → μ ≤ a → μ ≤ b → μ ≤ J → a ≤ K * μ → J ≤ K * μ → 0 ≤ h →
       ∀ᶠ m : ℕ in atTop, ∀ᶠ r : ℕ in atTop, ∀ [NeZero r],
-        ∑ g : Hist X d (m + 1) (m + 1) r,
+        (∑ g : Hist X d (m + 1) (m + 1) r,
           CircleLaw.slabKernelLaw (T / μ) (Squares.rate a J)
             (squareKernels (2 * (m + 1)) d S) (labelPot (2 * (m + 1)) d b h) r g *
           (CircleLaw.density (squares (2 * (m + 1)) d).Aligned g *
             (1 - CircleLaw.density (squares (2 * (m + 1)) d).Aligned g)) ≤
           η ^ 2 / 2 * ∑ g : Hist X d (m + 1) (m + 1) r,
           CircleLaw.slabKernelLaw (T / μ) (Squares.rate a J)
-            (squareKernels (2 * (m + 1)) d S) (labelPot (2 * (m + 1)) d b h) r g := by
+            (squareKernels (2 * (m + 1)) d S) (labelPot (2 * (m + 1)) d b h) r g) ∧
+        (∑ g : Hist X d (m + 1) (m + 1) r,
+          CircleLaw.slabKernelLaw (T / μ) (Squares.rate a J)
+            (squareKernels (2 * (m + 1)) d S) (labelPot (2 * (m + 1)) d b h) r g *
+          (CircleLaw.density (squares (2 * (m + 1)) d).Flat g *
+            (1 - CircleLaw.density (squares (2 * (m + 1)) d).Flat g)) ≤
+          η ^ 2 / 2 * ∑ g : Hist X d (m + 1) (m + 1) r,
+          CircleLaw.slabKernelLaw (T / μ) (Squares.rate a J)
+            (squareKernels (2 * (m + 1)) d S) (labelPot (2 * (m + 1)) d b h) r g) := by
   have hp := peierls_pos d
   set u : ℝ := min (1 / (32 * Real.exp 1)) (η ^ 2 / (4 * peierls d)) with hu
   have hu0 : 0 < u := lt_min (by positivity) (by positivity)
@@ -206,10 +230,12 @@ theorem exists_densities_kernel (hd : 2 ≤ d) {K : ℝ} (hK : 1 ≤ K) {η : �
     sum_nonneg fun g _ ↦ kernelWeight_nonneg hS'.nonneg H.x_nonneg H.y_nonneg
       (Real.exp_pos _).le (pow_pos (Real.exp_pos _) _).le g
   simp only [slabKernelLaw_eq hd]
-  refine (aligned_density_kernel_le hS' (cubePays_kernel hd hS' hX H hκp) hd H hΛ hu0.le hu1
-    hcost hpos).trans ?_
-  calc _ = 2 * (peierls d * u) * _ := by ring
-    _ ≤ _ := mul_le_mul_of_nonneg_right hu2 hnn
+  have h3 : ∀ S : ℝ, 0 ≤ S → 2 * (peierls d * u * S) ≤ η ^ 2 / 2 * S := fun S hS ↦ by
+    calc _ = 2 * (peierls d * u) * S := by ring
+      _ ≤ _ := mul_le_mul_of_nonneg_right hu2 hS
+  have h4 := cubePays_kernel (ℓ := m + 1) (r := r) hd hS' hX H hκp
+  exact ⟨(aligned_density_kernel_le hS' h4 hd H hΛ hu0.le hu1 hcost hpos).trans (h3 _ hnn),
+    (flat_density_kernel_le hS' h4 hd H hΛ hu0.le hu1 hcost hpos).trans (h3 _ hnn)⟩
 
 /-- **One jump of the slope in the field** for any values, with a kernel for the links,
 along any filter of sizes. -/
@@ -253,6 +279,61 @@ theorem exists_jump_kernel_label (hd : 2 ≤ d) {X : Type} [SquareValues X] [Fin
       refine ((ht h hh).div_const _).congr fun m ↦ ?_
       rw [hcard, div_div, mul_comm])
   have h3 : ∀ x y, (t y / d - t x / d) * d = t y - t x := fun x y ↦ by field_simp
+  refine ⟨c, hc, fun x y hx hxy hy ↦ ?_, fun x y hx hxy hy ↦ ?_⟩
+  · have h4 := mul_le_mul_of_nonneg_right (h1 x y hx hxy hy) hd0.le
+    rw [h3] at h4
+    linarith
+  · have h4 := mul_le_mul_of_nonneg_right (h2 x y hx hxy hy) hd0.le
+    rw [h3] at h4
+    linarith
+
+/-- **One jump of the slope in the coupling of the plaquettes**, as
+`LGT.Hypercubic.exists_jump_kernel_label`. -/
+theorem exists_jump_kernel_label_plaquette (hd : 2 ≤ d) {X : Type} [SquareValues X] [Fintype X]
+    [DecidableEq X] {K : X → X → ℝ} (hK : IsStochastic K)
+    {F : Filter ℕ} [F.NeBot] (hF : F ≤ atTop) {a h J η τ A B : ℝ} (ha : 0 ≤ a) (hJ : 0 ≤ J)
+    (hη : 0 < η) (hη1 : η < 1 / 2) (hτ : 0 < τ) (hAB : A < B)
+    (hdens : ∀ b ∈ Set.Ioo A B, ∀ᶠ m : ℕ in atTop, ∀ᶠ r : ℕ in atTop, ∀ [NeZero r],
+      ∑ g : Hist X d (m + 1) (m + 1) r, CircleLaw.slabKernelLaw τ (Squares.rate a J)
+          (squareKernels (2 * (m + 1)) d K) (labelPot (2 * (m + 1)) d b h) r g *
+        (CircleLaw.density (squares (2 * (m + 1)) d).Flat g *
+          (1 - CircleLaw.density (squares (2 * (m + 1)) d).Flat g)) ≤
+        η ^ 2 / 2 * ∑ g : Hist X d (m + 1) (m + 1) r, CircleLaw.slabKernelLaw τ (Squares.rate a J)
+          (squareKernels (2 * (m + 1)) d K) (labelPot (2 * (m + 1)) d b h) r g)
+    {l : ℝ → ℕ → ℝ} (hl : ∀ b m, ∃ φ, KernelRates.IsTop (Squares.rate a J)
+      (squareKernels (2 * (m + 1)) d K) (labelPot (X := X) (2 * (m + 1)) d b h) (l b m) φ)
+    {t : ℝ → ℝ} (ht : ∀ b ∈ Set.Ioo A B,
+      Tendsto (fun m : ℕ ↦ l b m / ((2 * (m + 1) : ℕ) : ℝ) ^ d) F (𝓝 (t b))) :
+    ∃ c ∈ Set.Icc A B,
+      (∀ x y, A < x → x < y → y < c → t y - t x ≤ squaresPerVertex d * η * (y - x)) ∧
+      ∀ x y, c < x → x < y → y < B → squaresPerVertex d * (1 - η) * (y - x) ≤ t y - t x := by
+  have hd0 := squaresPerVertex_pos hd
+  have hcard : ∀ m : ℕ, (Fintype.card (Square (2 * (m + 1)) d) : ℝ) =
+      squaresPerVertex d * ((2 * (m + 1) : ℕ) : ℝ) ^ d :=
+    fun m ↦ (cards_hypercubic (L := 2 * (m + 1)) hd).2.2
+  have hpot : ∀ b (m : ℕ), (fun U ↦ h * CircleLaw.count (squares (2 * (m + 1)) d).Aligned U +
+      b * CircleLaw.count (squares (2 * (m + 1)) d).Flat U) =
+        labelPot (X := X) (2 * (m + 1)) d b h := fun b m ↦ funext fun U ↦ add_comm _ _
+  obtain ⟨c, hc, h1, h2⟩ := CircleLaw.exists_jump_kernel (X := X) hF
+    (ι := fun m ↦ Square (2 * (m + 1)) d)
+    (V := fun m ↦ Link (2 * (m + 1)) d ⊕ (Fin d → ZMod (2 * (m + 1))))
+    (fun m ↦ (squares (2 * (m + 1)) d).Flat) (a := fun m ↦ Squares.rate a J)
+    (fun m ↦ rate_nonneg ha hJ) (K := fun m ↦ squareKernels (2 * (m + 1)) d K)
+    (fun m ↦ hK.squareKernels_nonneg) (fun m ↦ hK.squareKernels_symm)
+    (fun m ↦ hK.sum_squareKernels)
+    (fun m U ↦ h * CircleLaw.count (squares (2 * (m + 1)) d).Aligned U) (κ := d + 1)
+    (fun m ↦ by
+      have h1 : (0 : ℝ) < Fintype.card (Square (2 * (m + 1)) d) := by rw [hcard]; positivity
+      exact_mod_cast h1)
+    (fun m ↦ card_variables_le hd (one_le_squaresPerVertex hd) m (hcard m)) hAB hτ hη hη1
+    (fun b hb ↦ by simp only [hpot]; exact hF (hdens b hb))
+    (g := fun b ↦ t b / squaresPerVertex d) (l := l) (fun b m ↦ by rw [hpot]; exact hl b m)
+    (fun b hb ↦ by
+      refine ((ht b hb).div_const _).congr fun m ↦ ?_
+      rw [hcard, div_div, mul_comm])
+  have h3 : ∀ x y, (t y / squaresPerVertex d - t x / squaresPerVertex d) *
+      squaresPerVertex d = t y - t x := fun x y ↦ by
+    rw [← sub_div, div_mul_cancel₀ _ hd0.ne']
   refine ⟨c, hc, fun x y hx hxy hy ↦ ?_, fun x y hx hxy hy ↦ ?_⟩
   · have h4 := mul_le_mul_of_nonneg_right (h1 x y hx hxy hy) hd0.le
     rw [h3] at h4
