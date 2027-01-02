@@ -695,8 +695,8 @@ There is also one corner in `h` for either order of `2a` and `b`, near `(2a + J 
 and one corner in `b` near `b* = min(2a, 2a + J - 2h)` if `b* > 0` and
 `max(a, J) ≤ q^{1/200} min(a, J, b*)`.
 
-Not proved: anything on gaps, on the number of low levels or on the energy of charges. `q₀` depends
-on `ε` and is not computed.
+Not proved: anything on the energy of charges. For the number of low levels see the entry after the
+next. `q₀` depends on `ε` and is not computed.
 
 Lean: `LGT.GroupElement.exists_confinement_higgs_rpow`, `LGT.GroupElement.exists_corner_field`,
 `LGT.GroupElement.exists_corner_plaquette` (`Examples/LargeGroupHiggsLine.lean`).
@@ -714,6 +714,22 @@ link has `g_e ≠ 1` with probability at least `1 - ε`, in the other with proba
 Not proved: that the two states are pure, or that there are no others.
 
 Lean: `LGT.GroupPlane.exists_confinement_higgs_states` (`Examples/LargeGroupHiggsStates.lean`).
+
+### At most two low levels at every field
+
+For every `K ≥ 1` there is `q₀` such that for every finite group with at least `q₀` elements,
+abelian or not, all couplings `a, b, J ≥ s > 0` with `a, J ≤ K s` and `2a - b ≥ s/K`, every `h ≥ 0`
+and every torus of even size, a space of states with energies below `E₀ + s/(2¹⁸ K)` has dimension
+at most two. Near the corner `h_c` one level is not enough: for every `g > 0` there are `h`
+arbitrarily near `h_c` and arbitrarily large tori without a gap `g` above one ground state.
+
+Not proved: that there is only one low level at a given `h ≠ h_c` on large tori; odd sizes. `q₀` is
+not computed; the numbers of this proof need more than `10^9000` elements.
+
+Lean: `LGT.GroupElement.exists_two_levels`, `LGT.GroupElement.exists_two_levels_and_no_gap`
+(`Examples/TwoFieldLevels.lean`).
+
+See [large_group_two_fields.md](../conjectures/large_group_two_fields.md), section 9.
 
 ### The line of first-order transitions ends
 

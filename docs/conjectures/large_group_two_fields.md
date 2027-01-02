@@ -1,6 +1,6 @@
 # First-order transitions of the theory with two fields, for gauge groups of large order: a check on paper
 
-**Status.** January 2027. Sections 1 to 7 are proved in Lean, with the declarations named in section 8; section 9 is an outline only. The argument on paper has been read by one independent AI reader, whose corrections to section 6 are included, and by no human expert. The two points marked *(numbers)* were tested on small examples by a program. The background is `large_group_quantum_transition.md`, section 3, which is in Lean; the notation is the one there.
+**Status.** January 2027. Sections 1 to 7 are proved in Lean, with the declarations named in section 8; of section 9, part A is in Lean (at most two low levels for every `h ≥ 0`), and part B is a paper argument. The argument on paper has been read by one independent AI reader, whose corrections to section 6 are included, and by no human expert. The two points marked *(numbers)* were tested on small examples by a program. The background is `large_group_quantum_transition.md`, section 3, which is in Lean; the notation is the one there.
 
 **Question.** On the links of the `L × L` torus, `N = L²`, with **all** states of the links and a finite group `G` with `q` elements, let
 
@@ -102,14 +102,17 @@ Between these bounds, where the line ends is not determined, and nothing is said
 | 6 | `Examples/MatterPressure.lean`, `Examples/MatterEnergyDensity.lean`, `Examples/LargeGroupHiggsLine.lean` | `LGT.MatterCells.exists_jump_aligned`, `LGT.MatterCells.exists_jump_flat`, `LGT.GroupElement.exists_corner_field`, `LGT.GroupElement.exists_corner_plaquette`, `LGT.GroupElement.exists_confinement_higgs` |
 | 6, two states | `Examples/GroupPlane/TwoFieldPotential.lean`, `Examples/LargeGroupHiggsStates.lean` | `LGT.GroupPlane.twoFieldPotential`, `LGT.GroupElement.exists_invariant_lowest`, `LGT.GroupPlane.exists_twoFieldState`, `LGT.GroupPlane.exists_confinement_higgs_states` |
 | 7 | `Net/GapCurvature.lean`, `Examples/GapDifferentiable.lean`, `Models/PureGauge/StrongFields.lean`, `Examples/StrongFieldTorus.lean`, `Examples/LargeGroupLineEnds.lean` | `LGT.GapCurvature.le_inner_of_gap`, `LGT.GroupElement.curvature_le`, `LGT.GroupElement.exists_hasDerivAt_energy`, `LGT.GroupElement.hasOneLevel_twoFieldHamiltonian`, `LGT.GroupElement.hasGap_of_mem_strongRegion`, `LGT.GroupElement.joinedIn_strongRegion`, `LGT.GroupElement.exists_line_ends`, in `Examples/LargeGroupLineLength.lean` `LGT.GroupElement.exists_line_length`, and for the observables `Reduction/ProductVacuum/SiteExpectation.lean`, `Models/PureGauge/StrongFieldExpectation.lean`, `Examples/StrongFieldPlane.lean` and `Examples/LargeGroupSmoothPath.lean` with `LGT.GroupElement.exists_smooth_path_around_jump` |
+| 9, part A | `Examples/TwoFieldLevels.lean`, with the files named in section 9 | `LGT.GroupElement.exists_two_levels`, `LGT.GroupElement.exists_two_levels_and_no_gap` |
 
 The jumps in `Examples/MatterPressure.lean` are for the theory with matter variables in `G` on the vertices, with no Gauss law; the theorems of `Examples/LargeGroupHiggsLine.lean` are for the links alone.
 
-Not proved: gaps and the number of the low levels near the line (an outline is in section 9), and where the line ends.
+Not proved: that there is only one low level on each side of the line (section 9, part B), and where the line ends.
 
-## 9. The low levels near the line: a check on paper
+## 9. The low levels near the line
 
-**Status.** January 2027. Not a proof. An independent AI reader found a gap in the first version, which used two copies of the history and the sea of each one, and proposed the argument below. Its author checked the identity of part A, which is now in Lean, and that the separating surface is connected. Step 2 of part A is in Lean for abstract histories. So is the connection with the gauge theory. The estimate of step 3 and part B are not in Lean; the exchange was also tested by a program, and no human expert has read it. What the first version did wrong: the improbable phase is not controlled by the estimate of bad cells, which holds for the whole measure only.
+**Status.** January 2027. **Part A is proved in Lean**, `LGT.GroupElement.exists_two_levels` (`Examples/TwoFieldLevels.lean`): *for every `K ≥ 1` there is `q₀` such that for every finite group with at least `q₀` elements, abelian or not, all couplings `a, b, J ≥ s > 0` with `a, J ≤ K s` and `2a - b ≥ s/K`, every `h ≥ 0` and every torus of even size `L ≥ 2`, a space of states with energies below `E₀ + s/(2¹⁸ K)` has dimension at most two.* **Part B is a paper argument**, not a proof.
+
+An independent AI reader found a gap in the first version, which used two copies of the history and the sea of each one, and proposed the argument of part A. What the first version did wrong: the improbable phase is not controlled by the estimate of bad cells, which holds for the whole measure only. The exchange was also tested by a program. No human expert has read the argument.
 
 Let `L` be even, `q ≥ q₀`, quotients at most `K`, and `2a - b ≥ min(a, b, J)/K`. Let `τ` be the length of a slab, `u = q^{-c}`. The history is the one of the ground state, as a limit of tori `L × L × m`, `m → ∞`.
 
@@ -122,7 +125,7 @@ A cell that satisfies one of these conditions is good, unless one of the neighbo
 
 ### Part A: at most two low levels, for every `h`, also at `h_c`
 
-**Claim.** There is `g = c min(a, b, J) > 0` such that for every `L ≥ L₀` and every `h` with the bounds above at most two eigenvalues of `H` are below `E₀ + g/2`.
+**Claim.** There is `g = c min(a, b, J) > 0` such that for every even `L` and every `h ≥ 0`, with the bounds above, at most two eigenvalues of `H` are below `E₀ + g/2`. In Lean, with `c` a constant divided by `K`.
 
 1. **An identity.** Take three independent copies `x₁, x₂, x₃` of the history, and for eigenstates `fΩ`, `f'Ω` with the energies `E₁`, `E₂` the function `F = det(1, f, f')(x₁, x₂, x₃)`. For orthonormal states `E[F(0) F(t)] = 6 e^{-t(E₁ + E₂ - 2E₀)}`. In Lean for any number of copies and every symmetric matrix with a positive ground state: `LGT.CopyLevels.sum_twoTime_det`.
 2. **The exchange.** Call a cell good if it is good in all three copies. Suppose that a connected surface of good cells separates the times `0` and `t`. On it each copy has one kind. There are two kinds, so **two of the three copies agree**. Exchange these two on the side of the time `0`. This preserves the law, since the weight factorizes along the surface; `F(0)` changes its sign and `F(t)` does not. So these histories contribute nothing.
@@ -157,15 +160,15 @@ That the new value in a clean cell is not one was added in the Lean proof: a mix
 * If the weight of three histories with a chain from the first slab to one of the last two is at most `C e^{3tl} e^{-gt}`, for arbitrarily large `t` and all short steps, then at most two eigenvalues of `M` are larger than `l - g/2`: `LGT.EventHistory.card_levels_le_two` (`Net/HistoryLevels.lean`).
 * The theory of section 1, for every finite group on every connected finite lattice with plaquettes, in any dimension, has this form with `M = C - H`: `LGT.GroupElement.twoFieldHamiltonian_ofReal`. So if the weight of the chains is small, then a space of states with energies below `E₀ + g/2` has dimension at most two: `LGT.GroupElement.finrank_le_two` (`Models/PureGauge/TwoFieldHistory.lean`). Here there is one cell for each plaquette and one for each link, and two cells are neighbours if each has a link at the same vertex.
 
-Not in Lean: **that the weight of the chains is small** (`LGT.EventHistory.ChainBound`). It is a hypothesis of the last two theorems.
+That the weight of the chains is small (`LGT.EventHistory.ChainBound`) is a hypothesis of the last two theorems. **On the square torus it is proved**: `LGT.MatterCells.chainBound_torus` (`Examples/TwoFieldChains.lean`), see the list below. On other lattices, and in three dimensions, it is not.
 
 **Test.** `scripts/numerics/check_copy_exchange.py`, for `G = S₃` on the `4 × 4` torus with 7 slabs of 4 steps: 2000 exchanges of random histories with a band of good cells that is not flat, about half of them for each kind, with cells of both kinds elsewhere. In all of them the surface is connected, the histories after the exchange are valid, the events are kept, the good cells and the kinds on `S` are the same, and the map is an involution. With one renewal in a slab, or without the condition on neighbours, the script finds failures. This is a test of the map, not of the estimate in step 3.
 
-**Consequence.** With section 6 and `LGT.GroupElement.exists_hasDerivAt_energy`: at most two levels below `E₀ + g/2` for every `h`, and no uniform gap above one level in any neighbourhood of `h_c`, since the energy has a corner there. So near `h_c` there are, for some couplings and arbitrarily large `L`, exactly two low levels.
+**Consequence, in Lean** (`LGT.GroupElement.exists_two_levels_and_no_gap`). At most two levels below `E₀ + s/(2¹⁸ K)` for every `h ≥ 0`. In every neighbourhood of `h_c` one level is not enough: for every `g > 0` there are couplings `h` there and arbitrarily large tori on which there is not one ground state with a gap `g`. Otherwise the energy would be differentiable at `h_c` (section 7), where it has a corner (section 6). In the second statement the size of the torus may be odd.
 
 ### Step 3 as a list of inequalities
 
-For the square torus with `L = 2ℓ`. The list is a plan; the last column says what is in Lean. `ℓ` is fixed and the time goes to infinity, so constants may depend on `L`, but the rate must not. Divide each slab of the surface argument into two halves, and call a plaquette in a half slab a *box*. A box is *value-good* if in `(g, φ)` it is in the confinement or in the Higgs regime, as in section 3, and *value-bad* otherwise; the boxes with topological order are value-bad here.
+For the square torus with `L = 2ℓ`. The last column names the proofs. `ℓ` is fixed and the time goes to infinity, so constants may depend on `L`, but the rate must not. Divide each slab of the surface argument into two halves, and call a plaquette in a half slab a *box*. A box is *value-good* if in `(g, φ)` it is in the confinement or in the Higgs regime, as in section 3, and *value-bad* otherwise; the boxes with topological order are value-bad here.
 
 | | statement | in Lean |
 |---|---|---|
@@ -173,15 +176,15 @@ For the square torus with `L = 2ℓ`. The list is a plan; the last column says w
 | A2 | **Counting, open in time.** The weight of the histories that are value-bad in a family of boxes without common variables. | yes, for any kinds of good cells: `LGT.LinkHistory.sum_badCells_le` |
 | A3 | **Reflections.** The factors of the boxes are reflection positive in space and time. | yes: `LGT.MatterCells.isReflective_off` |
 | A4 | **Chessboard, closed in time.** `P(all boxes in S are value-bad) ≤ u^{#S}`. | yes, on `L × L × 2m` for every even `L` and `2m ≥ 3120`, `u = 18 q^{-1/1024}`: `LGT.CellChessboard.longTotal_le_pow_mul`, `LGT.MatterCells.sum_off_le` (`Examples/LongChessboard.lean`, `Examples/MatterTwoKinds.lean`) |
-| B1 | **Events and values.** If a plaquette is in the confinement regime in both halves of a slab, the cell of each of its constraints is clean; if it is in the Higgs regime in both halves, the cell is fixed. | no |
-| B2 | **Not good means value-bad nearby.** If a cell is not good for three copies, then in one copy there is a value-bad box at a bounded distance. | no; neighbours of two value-good boxes: `LGT.MatterCells.phase_eq` |
-| B3 | **Lift.** The links `u` with moves at the vertices, as links `g` and matter `φ` that are renewed alone. The weight is the same, and the sum over the events for given values is the weight of the closed histories. | for the operators: `LGT.MatterCells.op_dress` |
-| C1 | **Chains.** A chain of cells that are not good over `M₀` slabs gives a self-avoiding chain of at least `M₀/κ` pairs (copy, value-bad box) with bounded steps. | no |
-| C2 | **Sum over the chains**, for three independent copies: at most `C_L (Δu)^{M₀/κ}`. | no |
-| D1 | **From open to closed.** One more slab joins the end with the beginning with a weight of at least `c₀ > 0`, for all short steps; `c₀` may depend on `L`, `q`. | no; the limit of short steps: `LGT.EventHistory.Rates.tendsto_matrix_pow` |
-| D2 | **The total weight** of the closed histories of the length `t` is at most `C_L e^{tl}`, with `l` the largest eigenvalue. | no; `l` is the same with and without `φ`: `LGT.MatterCells.exists_positive` |
+| B1 | **Events and values.** If a plaquette is in the confinement regime in both halves of a slab, the cell of each of its constraints is clean; if it is in the Higgs regime in both halves, the cell is fixed. | `LGT.MatterCells.isKind_of_hasPhase` (`Examples/TwoFieldGoodCells.lean`) |
+| B2 | **Not good means value-bad nearby.** If a cell is not good for three copies, then in one copy there is a value-bad box at a bounded distance. | `LGT.MatterCells.exists_off` |
+| B3 | **Lift.** The links `u` with moves at the vertices, as links `g` and matter `φ` that are renewed alone. The weight is the same, and the sum over the events for given values is the weight of the closed histories. | `LGT.MatterCells.sum_step`, `LGT.EventHistory.sum_weight_path_le` (`Examples/TwoFieldLift.lean`, `Net/HistoryPaths.lean`) |
+| C1 | **Chains.** A chain of cells that are not good over `M₀` slabs gives a self-avoiding chain of at least `M₀/κ` pairs (copy, value-bad box) with bounded steps. | `LGT.MatterCells.exists_chain_off`, `LGT.ChainCount.exists_isChain_of_below`; `κ = 7/2` |
+| C2 | **Sum over the chains**, for three independent copies: at most `C_L (Δu)^{M₀/κ}`. | `LGT.ChainCount.sum_chains_le` (`Net/ChainCount.lean`), `LGT.MatterCells.badWeight_le`; `Δ = 2205` |
+| D1 | **From open to closed.** One more slab joins the end with the beginning with a weight of at least `c₀ > 0`, for all short steps; `c₀` may depend on `L`, `q`. | `LGT.MatterCells.sum_weight_le_closed`; `c₀` is the product of `τa/q` over the links and `τJ/q` over the vertices |
+| D2 | **The total weight** of the closed histories of the length `t` is at most `C_L e^{tl}`, with `l` the largest eigenvalue. | `LGT.MatterCells.eventually_total_le` |
 
-With them `LGT.EventHistory.ChainBound` holds with `g = log(1/(Δu))/(κτ)`. By A4 `u` is a power of `1/q`, and `τ` is a multiple of `K log q/min(a, b, J)`. So `g` is a constant times `min(a, b, J)/K`, independent of `L`, `q` and `h`.
+So `LGT.EventHistory.ChainBound` holds with `g = log(1/(Δu))/(κτ)`. By A4 `u` is a power of `1/q`, and `τ` is a multiple of `K log q/min(a, b, J)`. So `g` is a constant times `min(a, b, J)/K`, independent of `L`, `q` and `h`.
 
 A cube is not enough in A4, since the time has to be long for a fixed `L`. A version for the trace of closed histories of the length `L` fails: without a Gauss law the Higgs regime has nearly `q^{L²}` states with almost the same energy, one for each gauge copy, and the trace counts them.
 
@@ -206,6 +209,7 @@ With `μτ = 100`, `y = 1.6 · 10⁻⁴`: **`q ≈ 10^{97} K⁶`**, from the fir
 * The length of the slab need not grow with `q`; the choice `τ ~ log q/μ` of section 5 was made to have powers of `1/q` everywhere.
 * **The step that costs it**: 76 of the 97 digits are `y^{-20}`, one power of `q` for 20 cells, each of which has to cost `10^{-3.8}`. The other 21 are for the places of the ends.
 * What would change the numbers: fewer spoiled cells for one `T_e`, as its two vertices have 16 of the 20; a better count than 342 for the chains; fewer copies. The corner uses the same bad cells and needs a cost of the same size.
+* **The proof in Lean** uses the older count with its weaker exponents: `u = 18 q^{-1/1024}`, and it needs `39690 ≤ q^{1/2048}`, that is `q` above `10^{9400}`, and `408 K² log q ≤ q^{1/128}`.
 * A first version of this estimate, without the places of the ends, gave `10^{95} K`.
 
 ### Part B: one level for `h ≠ h_c`
@@ -220,7 +224,7 @@ With `μτ = 100`, `y = 1.6 · 10⁻⁴`: **`q ≈ 10^{97} K⁶`**, from the fir
 
 **What could fail.** The last count: the boundary of the chain on the torus has to be connected, and runs and slices M have to be counted together. The reader is least sure of this point.
 
-**What exists in Lean.** The identity of part A and the count of levels. The bad cells and the phases for two times: `LGT.MatterCells.total_true_le_pow`, `LGT.MatterCells.phase_eq`. The densities on both sides up to `h_c`: `LGT.GroupElement.exists_confinement_higgs_rpow`. The energy of a state at another coupling: `LGT.GroupElement.IsLowest.energy_le_add`. Missing: the estimate of the chains, and for this part the history with the seas of two copies.
+**What exists in Lean.** The identity of part A and the count of levels. The bad cells and the phases for two times: `LGT.MatterCells.total_true_le_pow`, `LGT.MatterCells.phase_eq`. The densities on both sides up to `h_c`: `LGT.GroupElement.exists_confinement_higgs_rpow`. The energy of a state at another coupling: `LGT.GroupElement.IsLowest.energy_le_add`. The chains of bad cells for a long time: `LGT.MatterCells.chainBound_torus`. Missing: the rest of this argument, that is the seas of two copies and the three cases for the time slices.
 
 **Other dimensions.** The two-sided bound holds on `(ℤ/L)^d` for every `d ≥ 2` (`LGT.GroupElement.exists_groundEnergy_two_fields_dimensions`). The corners for `d ≥ 3` are an argument on paper: section 3.10 of `large_group_quantum_transition.md`.
 
