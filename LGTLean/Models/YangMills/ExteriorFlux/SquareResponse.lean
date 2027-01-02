@@ -11,7 +11,7 @@ import Mathlib.Algebra.Order.Ring.Pow
 # Uniform ordering beyond the first magnetic coefficient
 
 These are the scalar implications of a one-cell relative response
-estimate. The analysis in `docs/new-results/square_chain.md` obtains the
+estimate. The analysis in `docs/notes/square_chain.md` obtains the
 hypothesis on square chains by comparing the charged and vacuum Schur
 complements. The block inequalities are proved in
 `LGTLean.Net.QuadraticResponse`. The representation-theoretic reduction

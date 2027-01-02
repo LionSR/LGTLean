@@ -1,6 +1,6 @@
 # Instructions for agents
 
-LGTLean is a Lean 4 library on lattice gauge theory in the Hamiltonian formulation. Read [README.md](README.md) first: it lists what is proved and how the source is organized. [CLAUDE.md](CLAUDE.md) has the build commands and the proof standards.
+LGTLean is a Lean 4 library on lattice gauge theory in the Hamiltonian formulation. Read [README.md](README.md) first: it says how the source is organized. What is proved is listed by subject in [docs/results](docs/results/README.md). [CLAUDE.md](CLAUDE.md) has the build commands and the proof standards.
 
 ## Pick work
 
