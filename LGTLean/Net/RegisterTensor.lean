@@ -18,7 +18,7 @@ with the target tensored with **every** pure register vector bounds this
 probability, without a factor for the dimension of the registers.
 
 This uses the site splitting and operator inclusion of
-`LGTLean.Net.PoissonWordOmissionSites` and belongs with them in QICLean.
+`LGTLean.Net.PoissonWordOmissionSites`.
 -/
 
 open Matrix Finset

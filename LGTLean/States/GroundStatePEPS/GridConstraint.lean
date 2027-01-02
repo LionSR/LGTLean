@@ -27,8 +27,6 @@ theory at the vertices where they start, or the links and the matter.
 * `LGT.GroundStatePEPS.HasGridRange`,
   `LGT.GroundStatePEPS.isRangeSquareGroundState_of_card_le`: a Hamiltonian of the variables with
   terms of finite range as a Hamiltonian of the vertices of the square.
-
-The statements mention no gauge theory; the file moves to TNLean.
 -/
 
 open Finset ManyBody TNLean.PEPS TNLean.PEPS.Approximation

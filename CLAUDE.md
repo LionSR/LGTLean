@@ -38,6 +38,7 @@ lake build LGTLean.Path.To.File
 python3 scripts/check_import_layers.py
 python3 scripts/check_paper_gaps.py
 python3 scripts/check_citations.py
+python3 scripts/check_style.py
 rg -n "sorry|admit|native_decide|unsafeCast|^\s*axiom\b" LGTLean LGTLean.lean comparator/*/Solution.lean || true
 ```
 
@@ -82,7 +83,7 @@ Rules taken over from TNLean's `docs/many_body_circuit_architecture.md`:
 - **A declaration lives in the lowest layer whose objects suffice to state it.**
   A declaration that mentions no gauge theory belongs in QICLean; state it
   here only while its interface is unsettled, and list the file in
-  `docs/qiclean.md` unless it is in `Net/`. Docstrings do not say that a file
+  `docs/upstream.md` unless it is in `Net/`. Docstrings do not say that a file
   is to move: they are about the mathematics.
 - **One definition for each object.** A finite-dimensional model is an instance
   of the general definition and unfolds to it; it does not get a second

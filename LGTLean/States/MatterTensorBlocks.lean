@@ -37,10 +37,6 @@ source takes from the literature, is proved for compact groups and continuous re
 (finite groups with the discrete topology) in `LGTLean.States.CompleteReducibility`, which states
 the proposition without it.
 
-The first section mentions no gauge theory; like the Schur section of
-`LGTLean.States.GaugeTensorBlocks`, it belongs in QICLean next to `Matrix.IsIrreducibleAction`
-and moves there with the next QICLean pin.
-
 Source: Kull, Molnár, Zohar and Cirac, arXiv:1708.00362v2, `def:VecOp` (line 547),
 `thm:GenWigEck` (line 560), `rem:uniqueCoice` (line 583), `eq:AGroupTrans` (line 1146),
 Definition `def:ElementaryAblock` (line 1191) and Proposition `lem:WigEckClassA` (line 1200,

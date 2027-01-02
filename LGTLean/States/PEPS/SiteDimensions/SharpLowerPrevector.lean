@@ -31,9 +31,9 @@ the budget of the cuts. The dimensions `q v` enter only through this budget. The
 own labels `ι` and enters through `∑ i, E.term i = H ⊗ 1`.
 
 The statements and proofs are those of TNLean for one dimension at all sites
-(`TNLean/PEPS/AreaLaw/CollarEntropy/NormComparisons/ActualSharpLowerPrevector.lean`). The file
-belongs in TNLean, in place of it. The comparison is that of OpenAI, *A two-dimensional area law
-from a global spectral gap*, `07-comparators.tex` and `08-scanner.tex`, as cited there.
+(`TNLean/PEPS/AreaLaw/CollarEntropy/NormComparisons/ActualSharpLowerPrevector.lean`). The comparison
+is that of OpenAI, *A two-dimensional area law from a global spectral gap*, `07-comparators.tex` and
+`08-scanner.tex`, as cited there.
 -/
 
 noncomputable section

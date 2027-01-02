@@ -23,8 +23,8 @@ occurs, and the dimensions enter only through `Kmom` and `r`.
 
 The statement and proof are those of TNLean for one dimension at all sites
 (`TNLean/PEPS/AreaLaw/CollarEntropy/NormComparisons/ActualSharpUpper.lean`), whose second theorem,
-on the choice of the labels, is not generalized here. The file belongs in TNLean. The estimate is
-that of OpenAI, *A two-dimensional area law from a global spectral gap*, `07-comparators.tex`,
+on the choice of the labels, is not generalized here. The estimate is that of OpenAI, *A
+two-dimensional area law from a global spectral gap*, `07-comparators.tex`,
 `comparator:sharp-upper`, as cited there.
 -/
 

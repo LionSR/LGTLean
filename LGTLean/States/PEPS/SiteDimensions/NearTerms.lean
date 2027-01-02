@@ -22,8 +22,6 @@ its designated support meets the truncation set `S₀` (`LGT.SiteDimensions.IsNe
   `TNLean.PEPS.AreaLaw.Scan.CollarScan.actualRounds_transport_sites`.
 * `LGT.SiteDimensions.energyError_energyTerms_eq_near` — the error of the energy of all terms, in a
   round of the scan with the near labels, is that of the near terms.
-
-These statements mention no gauge theory and belong in TNLean.
 -/
 
 open Matrix ManyBody Entropy TensorPower TensorPower.ReplicaTransport

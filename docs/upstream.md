@@ -1,11 +1,13 @@
-# Declarations that belong in QICLean or Mathlib
+# Declarations that belong in QICLean, TNLean or Mathlib
 
 Everything in `LGTLean/Net/` mentions no gauge theory and is meant to move to QICLean; the order of the
 moves is the table in section 4.1 of [`plan.md`](plan.md). This page lists the files of the other layers
 that contain such material, with a remark where only a part of the file is meant or a place is known.
-A file records here, and not in its docstring, that it is to move. Delete the line when it has moved.
+That a file is to move is recorded here and not in its docstring. Delete the line when it has moved.
 
-## `Examples/OneLink/`
+## To QICLean or Mathlib
+
+### `Examples/OneLink/`
 
 * `ClosedForm.lean`: Nothing here mentions a gauge theory: `LGT.OneLink.mapCoeffDer` and
   `LGT.OneLink.exists_fixedPoint` belong in QICLean once a second use fixes their interface.
@@ -25,16 +27,16 @@ A file records here, and not in its docstring, that it is to move. Delete the li
   fixes its interface.
 * `WienerSeq.lean`
 
-## `Examples/StaggeredOnsager/`
+### `Examples/StaggeredOnsager/`
 
 * `Majorana.lean`
 
-## `Examples/WegnerDual/`
+### `Examples/WegnerDual/`
 
 * `ConstrainedGap.lean`: Nothing here refers to gauge theory: the file belongs in QICLean and moves
   there with the next change of the pin.
 
-## `Examples/`
+### `Examples/`
 
 * `AlternatingRing.lean`
 * `AnisotropicIsing.lean`
@@ -80,14 +82,14 @@ A file records here, and not in its docstring, that it is to move. Delete the li
   convergence of infima) states no gauge theory; it moves with `LGTLean.Realization.Compression` to
   QICLean, once its interface is settled.
 
-## `Gauge/Lattices/`
+### `Gauge/Lattices/`
 
 * `HypercubicDistanceSum.lean`
 * `OpenRectanglePlaquettes.lean`: The statements mention no gauge theory; they belong with
   `LGT.Lattice.FundamentalGroup` in QICLean or Mathlib once the interface of lattices with
   plaquettes is settled there.
 
-## `Gauge/`
+### `Gauge/`
 
 * `CycleDecomposition.lean`: This file mentions only graphs and abelian groups; it belongs in
   QICLean or Mathlib with `LGT.Lattice` once the interface of lattices is settled there.
@@ -107,25 +109,25 @@ A file records here, and not in its docstring, that it is to move. Delete the li
   or Mathlib, with `LGT.Lattice.FundamentalGroup`, once the interface of lattices with plaquettes is
   settled there.
 
-## `Models/DualWeights/`
+### `Models/DualWeights/`
 
 * `Blocks.lean`
 
-## `Models/HeavyDense/`
+### `Models/HeavyDense/`
 
 * `FermionInvariants.lean`
 
-## `Models/MirrorFermion/`
+### `Models/MirrorFermion/`
 
 * `Pfaffian.lean`
 * `QuaternionicDet.lean`
 
-## `Models/PlaquetteCircuit/`
+### `Models/PlaquetteCircuit/`
 
 * `UniformControl.lean`: It belongs in the circuit layer of QICLean and is stated here until the
   circuits for the plaquette terms are.
 
-## `Models/PureGauge/`
+### `Models/PureGauge/`
 
 * `AbelianDuality.lean`
 * `MagneticGroundSpace.lean`: The statements of this section mention no gauge theory; they move to
@@ -134,28 +136,28 @@ A file records here, and not in its docstring, that it is to move. Delete the li
   groups and graphs with faces; it belongs in QICLean or Mathlib, together with
   `LGT.Lattice.FundamentalGroup`, once the interface of lattices with plaquettes is settled there.
 
-## `Models/QubitEmbedding/`
+### `Models/QubitEmbedding/`
 
 * `RankTwo.lean`
 * `SkewAdjoint.lean`
 
-## `Models/ReducedStaggered/`
+### `Models/ReducedStaggered/`
 
 * `QuaternionicPfaffian.lean`
 
-## `Models/StrongCouplingQCD/`
+### `Models/StrongCouplingQCD/`
 
 * `Fermions.lean`
 
-## `Models/TimeEvolutionFermion/`
+### `Models/TimeEvolutionFermion/`
 
 * `Boost.lean`
 
-## `Models/TransferMatrix/`
+### `Models/TransferMatrix/`
 
 * `TranslateMean.lean`
 
-## `Models/YangMills/`
+### `Models/YangMills/`
 
 * `CasimirEquality.lean`
 * `CenterVisibleCharge.lean`
@@ -166,7 +168,7 @@ A file records here, and not in its docstring, that it is to move. Delete the li
 * `QuasiLocalBasisChange.lean`
 * `TwoLegs.lean`
 
-## `Realization/FermionGaussian/`
+### `Realization/FermionGaussian/`
 
 * `BCS.lean`: It belongs in QICLean, next to the fermionic Gaussian states, and is here until its
   interface is settled.
@@ -206,7 +208,7 @@ A file records here, and not in its docstring, that it is to move. Delete the li
 * `TwoBlockProjection.lean`: It belongs in QICLean, next to the compact singular value
   decomposition, and is here until its interface is settled.
 
-## `Realization/`
+### `Realization/`
 
 * `Bogoliubov.lean`
 * `CompactConvolution.lean`
@@ -272,14 +274,14 @@ A file records here, and not in its docstring, that it is to move. Delete the li
   the corresponding instances for the unitary group.
 * `VectorIntegral.lean`
 
-## `Reduction/Digital/`
+### `Reduction/Digital/`
 
 * `Stator.lean`: Nothing here mentions a gauge theory, and this module moves to QICLean, next to the
   circuit layer and `QICLean.Analysis.Exponential.KroneckerExponential`, once its interface has
   settled.
 * `StatorHilbert.lean`
 
-## `Reduction/FermionElimination/`
+### `Reduction/FermionElimination/`
 
 * `HardCoreIntertwiner.lean`: The hard-core families and the intertwiner mention no gauge theory;
   they are stated here while their interface is unsettled, and move to QICLean, next to the
@@ -288,7 +290,7 @@ A file records here, and not in its docstring, that it is to move. Delete the li
 * `LocalFermion.lean`: The local fermion families mention no gauge theory; they are stated here
   while their interface is unsettled, and move to QICLean, next to the fermionic modes, once it is.
 
-## `Reduction/ProductVacuum/`
+### `Reduction/ProductVacuum/`
 
 * `Analytic.lean`
 * `BlockNorm.lean`
@@ -332,7 +334,7 @@ A file records here, and not in its docstring, that it is to move. Delete the li
   while its interface is unsettled.
 * `TruncationSymmetry.lean`
 
-## `Reduction/Thermal/`
+### `Reduction/Thermal/`
 
 * `FluxEntropy.lean`: The file mentions no gauge theory and moves to QICLean with the other files on
   the entropy of sectors.
@@ -341,7 +343,7 @@ A file records here, and not in its docstring, that it is to move. Delete the li
 * `OnsiteEnergy.lean`
 * `SectorEntropy.lean`
 
-## `Reduction/UniformTrotter/`
+### `Reduction/UniformTrotter/`
 
 * `CommutingUnitaries.lean`
 * `DiagonalConjugation.lean`
@@ -353,7 +355,7 @@ A file records here, and not in its docstring, that it is to move. Delete the li
 * `TrialState.lean`
 * `TruncatedGates.lean`
 
-## `Reduction/`
+### `Reduction/`
 
 * `AddedTerms.lean`
 * `AdiabaticGroundState.lean`
@@ -678,7 +680,7 @@ A file records here, and not in its docstring, that it is to move. Delete the li
   `LGTLean.Examples.PenaltyPlaquetteRotorWindow`, and moves with the next QICLean pin, together with
   `LGT.Feshbach`.
 
-## `Rep/`
+### `Rep/`
 
 * `EntrywiseIntegral.lean`
 * `GroupAverage.lean`: This file mentions no gauge theory and belongs in QICLean; it is stated here
@@ -694,19 +696,19 @@ A file records here, and not in its docstring, that it is to move. Delete the li
   interface moves to QICLean.
 * `SpecialUnitaryInvariants.lean`
 
-## `States/GroundStateMPS/`
+### `States/GroundStateMPS/`
 
 * `SchwingerBox.lean`
 
-## `States/PEPS/Fermionic/`
+### `States/PEPS/Fermionic/`
 
 * `RowTransferInvariant.lean`
 
-## `States/PEPS/SiteDimensions/`
+### `States/PEPS/SiteDimensions/`
 
 * `SchmidtBellPrevector.lean`
 
-## `States/PEPS/`
+### `States/PEPS/`
 
 * `CutoffTranslations.lean`: The matrices of a representation on an invariant set of basis vectors
   (`LGT.YangMills.exists_cutoffRep`) mention no gauge theory; they belong in QICLean.
@@ -716,8 +718,19 @@ A file records here, and not in its docstring, that it is to move. Delete the li
   by a second consumer.
 * `SquareClosedLinks.lean`
 
-## `States/`
+### `States/`
 
+* `CompactReducibility.lean`: next to `ProjectiveRepresentation`, with `UnitaryReducibility` and
+  `CompleteReducibility`
+* `UnitaryReducibility.lean`
+* `InvariantDecomposition.lean`: next to `Matrix.IsIrreducibleAction`, with the reducibility files
+* `GaugeTensorBlocks.lean`: the first section, Schur's lemma for irreducible families, next to
+  `Matrix.IsIrreducibleAction`
+* `MatterTensorBlocks.lean`: the first section, next to `Matrix.IsIrreducibleAction`
+* `LocalSinglets.lean`: `QuantumCircuit.productSubmodule` and its membership lemma, next to
+  `QuantumCircuit.productVector`
+* `PureGaugeSymmetry.lean`: the lemmas on block-injective families and on unitary mixing, to the
+  `Kraus` layer
 * `BNTExpansionUnitary.lean`: `eq_smul_one_of_sum_conjTranspose_mul_mul_eq` mentions no gauge
   theory; it belongs in QICLean, next to `SchwarzMap.fixed_eq_scalar_of_irreducible_unital`.
 * `CompleteReducibility.lean`: The sections on complete reducibility and on
@@ -738,3 +751,35 @@ A file records here, and not in its docstring, that it is to move. Delete the li
 * `TensorProductIrreducibles.lean`: This file mentions no gauge theory; it belongs in QICLean next
   to `ProjectiveRepresentation`, and moves there with `LGTLean.States.InvariantDecomposition`.
 * `WordProducts.lean`
+
+## To TNLean
+
+* `Examples/MPS/NonUnitaryGauge.lean`: the lemma `pair_invariant_of_transform`
+* `States/GaugingGlobalSymmetry.lean`: `mpv_comp_add` and `sum_mul_mpv_update_update`, next to
+  `MPSTensor.mpv`
+* `States/GroundStateMPS/BondDimension.lean`
+* `States/GroundStateMPS/ConstrainedChain.lean`
+* `States/GroundStateMPS/InvariantProjection.lean`
+* `States/GroundStateMPS/OnsiteBond.lean`: where the private lemmas on families of interactions that
+  it uses are proved
+* `States/GroundStateMPS/UnconstrainedChain.lean`
+* `States/GroundStatePEPS/GridConstraint.lean`
+* `States/GroundStatePEPS/LocalConstraint.lean`
+* `States/PEPS/InvariantProjection.lean`
+* `States/PEPS/LocalOperator.lean`
+* `States/PEPS/SiteDimensions/AugmentedCoordinates.lean`: replaces the file of TNLean for one
+  dimension at all sites
+* `States/PEPS/SiteDimensions/MarginalTails.lean`: replaces the file of TNLean for one dimension at
+  all sites
+* `States/PEPS/SiteDimensions/NearTerms.lean`
+* `States/PEPS/SiteDimensions/RoughLowerPrevector.lean`: replaces the file of TNLean for one
+  dimension at all sites
+* `States/PEPS/SiteDimensions/ScanRounds.lean`: replaces the file of TNLean for one dimension at all
+  sites
+* `States/PEPS/SiteDimensions/SharpComparison.lean`: replaces the file of TNLean for one dimension
+  at all sites
+* `States/PEPS/SiteDimensions/SharpLowerPrevector.lean`: replaces the file of TNLean for one
+  dimension at all sites
+* `States/PEPS/SiteDimensions/SharpUpper.lean`
+* `States/PowerScales.lean`
+* `States/ScanTail.lean`

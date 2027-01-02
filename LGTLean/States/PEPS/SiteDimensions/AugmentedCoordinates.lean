@@ -27,9 +27,9 @@ passes from one to the other.
 
 The statements and proofs are those of TNLean for one dimension `q` at all sites
 (`AugmentedEnergyCoordinates`, `AugmentedReplicaPrevectorProperties` and `AugmentedRootCompression`
-in `TNLean/PEPS/AreaLaw/Scanner/Rounds/`), with `Fin (q v)` in place of `Fin q`. The file belongs in
-TNLean, in place of them. The construction for one `q` is that of OpenAI, *A two-dimensional area
-law from a global spectral gap*, `06-transport.tex` and `07-comparators.tex`, as cited there.
+in `TNLean/PEPS/AreaLaw/Scanner/Rounds/`), with `Fin (q v)` in place of `Fin q`. The construction
+for one `q` is that of OpenAI, *A two-dimensional area law from a global spectral gap*,
+`06-transport.tex` and `07-comparators.tex`, as cited there.
 -/
 
 noncomputable section

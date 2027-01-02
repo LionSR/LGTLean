@@ -22,8 +22,6 @@ operators on the other sites. **So the projection of a projected entangled pair 
 bond dimensions that are multiplied by `d²` for every `i` such that the edge is between `h i` and
 `N i`** (`LGT.PEPS.exists_invariant_tensor`). The projection does not increase the norm and does not
 change the inner products with invariant vectors.
-
-The statement mentions no gauge theory and belongs in TNLean.
 -/
 
 open Matrix ManyBody TNLean.PEPS

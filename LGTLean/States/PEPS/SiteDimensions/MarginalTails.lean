@@ -29,8 +29,7 @@ from the compact set `S₀` of the scanner may anchor `μ (d + 1)²` constraints
 cut `B ⊆ S₀` it is bounded with the dimensions within distance `2 r₀` of `B` and the number of
 constraints within distance `r₀` of `B` (`LGT.SiteDimensions.surprisalTail_le_of_near`).
 
-This file generalizes the file of TNLean and is to be moved there, in its place. It is a pilot for
-`docs/conjectures/area_law_site_dimensions.md`.
+It is a pilot for `docs/conjectures/area_law_site_dimensions.md`.
 
 ## Main results
 
