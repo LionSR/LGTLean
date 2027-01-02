@@ -402,6 +402,32 @@ One step of 2 alone gives already a time that is larger than that without dressi
 
 *Consequences, on paper.* For `h < h_c` all these limit states are related by quasi-local automorphisms, and the same for `h > h_c`. The argument does not show that the limit is the only ground state of `ℤ^d`, or the only translation invariant one: the transport starts from the limit of the tori. The gap is the same number for all `h ≠ h_c`. So the derivative in `h` of the mean of a local operator in the limit states is bounded up to `h_c`, and these states converge for `h → h_c` from each side. Therefore the two states at `h_c` do not depend on the sequence `h_n`, if `L_n` grows fast enough with `n`.
 
+### Part G: a fixed compact group, and a bound for the gap from above (paper, not in Lean)
+
+For a compact group the condition `g = 1` is replaced by `g ∈ B`, and a finite group by labels for which a condition allows the part `κ/q` of the values (`Gauge/SquareMatter.lean`). The question is which constants of the gap above depend on the order `q`.
+
+**What carries over.** In `LGT.Hypercubic.exists_offBound` the length `T/μ` of a half slab depends on `d` only. The order enters through `K⁸ ≤ c₀ q`, which becomes `K⁸ ≤ c₀ q/κ`, and through `d T K ≤ q`. The factors `q^{d+1}` are taken to a power `1/m`, and `m → ∞` at fixed `q`. So *cubes that are off are improbable, uniformly in `q`*. The same holds for the window of improbable densities, hence on paper for the distance `e^{-cL^d}` between the lowest energies with few and with many aligned links. Energies in the limit of fine labels are no problem: the conditional expectation is linear, so it maps a space of low states to one of the same dimension with nearly the same energies.
+
+**What does not carry over: the gap in the Higgs regime.** In the proof, two copies of the history can be exchanged at a surface of good cells. In a good Higgs cell both copies have the value one on every link. For `κ > 1` they can have two different values in `B`, and the exchange is not possible. This is not a defect of the proof:
+
+*Bound from above.* Let `Ω` be a normalized ground state, and let no value of `g_e` have positive probability in it, as for an infinite compact group. Then the gap is at most `a ⟨P_e⟩ + J (⟨R_v⟩ + ⟨R_{v'}⟩)`, `v` and `v'` the ends of `e`.
+
+*Proof.* There is a function `φ = ±1` of `g_e` with `∫ φ |Ω|² = 0`, so `φΩ` is orthogonal to `Ω`. Multiplication by `φ` commutes with all terms but `P_e`, `R_v` and `R_{v'}`. So `⟨φΩ, HφΩ⟩ - E₀ = a (⟨Ω, P_e Ω⟩ - ⟨φΩ, P_e φΩ⟩)` and the same for the two vertices, and the subtracted terms are not negative.
+
+In the Higgs regime the right side is small. A function with values of `g_e` in `B` only is nearly orthogonal to those that `P_e` or `R_v` preserve: the norm of the product of the projections is `√μ(B)`. For a link that is aligned with at least the probability `1 - ε` this gives
+
+`gap ≤ (a + 2J) (√μ(B) + √ε)²`,
+
+and `ε → 0` for `μ(B) → 0`. So *for `h > h_c` there is no lower bound of the gap that holds for all small `μ(B)`*, in contrast to finite groups with the condition `g = 1`, where the value one has a probability near one. The small energies belong to changes of the wave function of a link within `B`. A smoother kernel in place of `P_e` does not help if its density is at most `M`: then `M μ(B)` takes the place of `μ(B)`.
+
+*Numbers.* For a ring of three links with values in `ℤ_q`, `a = b = J = 1`, `h = 6`, the gap is `5.85` for `κ = 1` and `q = 15`, and `0.460`, `0.461`, `0.459` for `κ/q = 1/5` and `q = 15, 25, 45`. For `h = 0.3` it is `2.25` in the last three cases (`scripts/numerics/two_field_ball_gap.py`).
+
+**What may be true.**
+
+1. *Confinement*, `h` below the corner by a fixed part of `s`: only confined cells are allowed, no value is fixed in them, and the exchange works. So the gap `c s/K` should hold uniformly in `q`, and then for the compact group. For `h < h_c` near `h_c` the proof exchanges also at Higgs cells. Whether a rule that uses confined cells only is enough is not checked.
+2. *Higgs regime*: a gap of the order of `μ(B)` times the couplings is possible, and the numbers above are of this kind. The estimates here do not give it, since they see times of the order `1/s` only.
+3. *A term for the links with one state.* Replace the multiplication with the indicator of `B` in the field term by the projection on one normalized function `1_B/√μ(B)` of each link. Then a change within `B` costs the energy `h`, and the bound above does not apply. The kernel is still positive. It is another model, and the cells would need a new definition.
+
 ## 10. Earlier work
 
 The picture is not new; what is added is a proof, for every finite group of large order and in the Hamiltonian formulation.
