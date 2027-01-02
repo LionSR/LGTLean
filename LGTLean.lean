@@ -434,6 +434,7 @@ import LGTLean.Examples.HistoryTwistWindow
 import LGTLean.Examples.HistoryTwoTimes
 import LGTLean.Examples.HistoryWindow
 import LGTLean.Examples.HopParts
+import LGTLean.Examples.HoppingBand
 import LGTLean.Examples.HoppingNumbers
 import LGTLean.Examples.InvariantVacuumU1
 import LGTLean.Examples.IsingBoundary.Alternating
@@ -645,6 +646,7 @@ import LGTLean.Examples.MatterPressure
 import LGTLean.Examples.MatterReflections
 import LGTLean.Examples.MesonBand
 import LGTLean.Examples.MesonEnergies
+import LGTLean.Examples.MesonEnergyBand
 import LGTLean.Examples.MesonEnergySums
 import LGTLean.Examples.MesonFlatBand
 import LGTLean.Examples.MesonFrame
@@ -2805,8 +2807,10 @@ import LGTLean.Net.BasisL2
 import LGTLean.Net.BernoulliSets
 import LGTLean.Net.BesselSamples
 import LGTLean.Net.BlochGram
+import LGTLean.Net.BlochMatrix
 import LGTLean.Net.BlochMultiplier
 import LGTLean.Net.BlochSpace
+import LGTLean.Net.BlochWave
 import LGTLean.Net.BlockEntropy
 import LGTLean.Net.BlockLevels
 import LGTLean.Net.BlockSchurTest
@@ -3867,6 +3871,7 @@ import LGTLean.Net.SignedInfluence
 import LGTLean.Net.SignedIsing
 import LGTLean.Net.SimpleTopEigenvalue
 import LGTLean.Net.SimultaneousCutoff
+import LGTLean.Net.SingularPath
 import LGTLean.Net.SiteAction
 import LGTLean.Net.SiteAlgebra
 import LGTLean.Net.SiteAlgebras
