@@ -536,7 +536,7 @@ or replaces that declaration, and does not put a second one beside it.
 | 13 | `Net/SchriefferWolff/`: `Blocks`, `Coefficients`, `AdjointSeries`, `DirectRotation`, `SpectralProjection`, `DirectRotationProduct`, `EffectiveHamiltonian`, `ClosedDerivation`, `NestedCommutators`, `ConjugationStep`, `LocalTerms`, `GapInverse`, `GeneralGapInverse`, `Series`, `Perturbation`, `SecondOrder`, `Splitting`, `SplittingOrders`, `SplittingUniqueness`, `SplittingInvariance`, `SplittingComparison`, `SplittingBlocks`, `SplittingSpectral`, `EffectiveGenerator`, `Sylvester`, `SplittingSylvester`, `Bimodule`, `ResolventBimodule`, `PositiveSylvester`, `TriangularTruncation`, `LevelInverse`; `Net/`: `PeriodicKernel` | a new directory `Spectral/SchriefferWolff/` | 7, 12 | `sylvesterEquivOfQuadraticGap` (ordered spectra), `Spectral/Gap/InterlacedSylvester.lean` (constant one fails for interlaced spectra): matrices, to be derived from or placed beside `Sylvester` and `GeneralGapInverse` |
 | 14 | `Net/SchriefferWolff/`: `UnboundedOperator`, `LowestEnergy`, `VacuumEnergy`, `LocalBlocks`, `FoldyWouthuysen`; `Net/`: `KatoRellich`; `Net/SchriefferWolff/`: `DomainConjugation`, `GraphNorm`, `RelativelyBounded`, `ResolventOperator`, `HalfLines`, `Clusters`, `UnboundedFoldyWouthuysen`, `FactorizedResolvent`, `RelativeLevel`, `SeparatedLevels` | `Spectral/SchriefferWolff/`, `KatoRellich` `Analysis/UnboundedOperator/` | 7, 11, 13 | none |
 | 15 | `Net/Leakage/`: `Dyson`, `DysonSum`, `Evolution`, `Existence`, `Sublinear`, `ExponentialWeight`, `LinearRate`, `LinearTruncation`, `PairCreation`; `Net/ProductFormula/`: `GeneratorGraph` | `Analysis/Exponential/` | – | `dyson_series_eq` for semigroups of bounded maps on matrices, with no filtration |
-| 16 | `Net/Leakage/`: `Generator`, `DiagonalEnd`, `Resonance`, `Truncation`, `Configurations`, `Monomial`, `StepHeight`, `Adjoint`, `Comparison`, `Eigenstate`, `BoundedFlow`, `StrongLimit`, `Isometry`; `Net/ProductFormula/`: `Unbounded`, `ChargeCommutators`, `DiagonalCommutator`, `MomentGrowth`, `ChargeSteps`, `QuadraticCharges`; `Net/Leakage/`: `DigitalSimulation`; `Net/ProductFormula/`: `ChargeTerms`; `Net/Leakage/`: `LocalObservable`, `UnboundedObservable`; `Net/`: `ResolventFlow`, `GeneratorClosure`, `CutoffFlow`, `FixedProjection`, `EssentialSelfAdjoint`, `StoneTheorem`, `FlowConvergence`, `DynamicsSymmetry`, `MatrixSelfAdjoint`, `SemiboundedSelfAdjoint`, `JacobiCounterexample`, `QuadraticForm`, `FormCompactness`, `CosetLength`, `UnitaryTransport`, `MinMaxEigenvalues`; `Net/SchriefferWolff/`: `DiagonalOperator`, `ClusterGrowth`, `VacuumConfigurations`, `RelativeDiagonal`, `QuadraticLevels`, `MonomialFamily`, `SimpleLevels`; `Net/`: `BasisCompression` | a new directory `ManyBody/Configurations/` | 3, 6, 8, 11, 14, 15 | none; `Circuit/Simulation/TruncatedProductFormula.lean` truncates the region, not the configurations |
+| 16 | `Net/Leakage/`: `Generator`, `DiagonalEnd`, `Resonance`, `Truncation`, `Configurations`, `Monomial`, `StepHeight`, `Adjoint`, `Comparison`, `Eigenstate`, `BoundedFlow`, `StrongLimit`, `Isometry`; `Net/ProductFormula/`: `Unbounded`, `ChargeCommutators`, `DiagonalCommutator`, `MomentGrowth`, `ChargeSteps`, `QuadraticCharges`; `Net/Leakage/`: `DigitalSimulation`; `Net/ProductFormula/`: `ChargeTerms`; `Net/Leakage/`: `LocalObservable`, `UnboundedObservable`; `Net/`: `ResolventFlow`, `GeneratorClosure`, `CutoffFlow`, `FixedProjection`, `EssentialSelfAdjoint`, `StoneTheorem`, `FlowConvergence`, `DynamicsSymmetry`, `MatrixSelfAdjoint`, `SemiboundedSelfAdjoint`, `JacobiCounterexample`, `QuadraticForm`, `FormCompactness`, `CosetLength`, `UnitaryTransport`, `MinMaxEigenvalues`; `Net/SchriefferWolff/`: `DiagonalOperator`, `ClusterGrowth`, `VacuumConfigurations`, `RelativeDiagonal`, `QuadraticLevels`, `MonomialFamily`, `SimpleLevels`; `Net/`: `BasisCompression`; `Net/Leakage/`: `LatticeWeight`, `LinearMonomial`, `Energy`, `SublinearRate` | a new directory `ManyBody/Configurations/` | 3, 6, 8, 11, 14, 15 | none; `Circuit/Simulation/TruncatedProductFormula.lean` truncates the region, not the configurations |
 | 17 | `Net/`: `LocalNet`, `SiteAlgebras`, `GeneratedNet`, `TensorSites`, `MatrixNet`, `OperatorFlow` | `ManyBody/Sites/`, the interactions `ManyBody/Dynamics/`, `OperatorFlow` `Analysis/Calculus/` | – | `ManyBody.Interaction`, which becomes the interactions on `matrixNet X`; `Interaction.netEquiv` is deleted. The only row that changes a definition of QICLean |
 | 18 | `Net/`: `PeriodicFunctions` | `Analysis/Norm/`, with `LocalNet.periodic` in `ManyBody/Sites/` | 17 | none |
 | 19 | `Net/`: `ConnectedColouring`, `CommutingCharges` | `ManyBody/Dynamics/` | 12, 17 | the counts of connected sets it imports (`ConnectedSetCount`, `GraphGrowth`) |
@@ -2223,9 +2223,27 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   evolution of the vacuum under the creation of pairs shows that this growth is necessary, and the
   error of the truncated evolution has local constants and contains the number of cutoffs through a
   logarithm in the cutoff (`Net/Leakage/ExponentialWeight.lean`, `LinearRate.lean`,
-  `PairCreation.lean`, `LinearTruncation.lean`)
-- [ ] the same for the models with one boson or a charged scalar field at every vertex, a polynomial
-  cutoff for hopping only, and couplings linear in the fields (`r = 1/2`)
+  `PairCreation.lean`, `LinearTruncation.lean`); the conditions in terms of the coefficients of the
+  monomial terms, and weights with exponential decay on `ℤ^D` and on the torus
+  (`LinearMonomial.lean`, `LatticeWeight.lean`)
+- [x] the same for one boson at every vertex and any abelian flux group, for all electric and on-site
+  energies: the cutoffs grow like `|τ|^D` for the bosons and `|τ|^{D+1}` for the fluxes on a
+  `D`-dimensional lattice, and like the logarithm of the volume
+  (`Models/BoseMatter/Leakage.lean`); no lower bound that shows that the power `D` is needed
+- [x] the same for a charged scalar field at every vertex, where pairs are created, with the mass term
+  and for all electric and on-site energies: the leakage at one vertex without the volume, and
+  cutoffs that grow exponentially with the time and like the logarithm of the volume
+  (`Models/ChargedScalar/Leakage.lean`)
+- [x] leakage and truncation from the conservation of the energy: for `H ≥ F - C` the weight of the
+  configurations with `F ≥ Λ` is at most `(⟨x, H x⟩ + C ‖x‖²) / Λ` at all times, for matrix elements
+  of any growth, and for off-diagonal sums of at most `c F` there is a good cutoff in every interval
+  of length `4 d (c B t)² / ε⁴` (`Net/Leakage/Energy.lean`); the occupations and electric energies of
+  a charged scalar field with a quartic or Higgs potential at all times, and a good cutoff without
+  the quartic term (`Models/ChargedScalar/EnergyLeakage.lean`)
+- [x] rates `χ (F + 1)^r`, `r < 1`, without a decomposition of the Hamiltonian: cutoffs of the order
+  `(χ |t|)^(1/(1-r))` with explicit constants and an additive logarithm of `1/ε`, also for the error
+  of the truncated evolution (`Net/Leakage/SublinearRate.lean`)
+- [ ] a model with couplings linear in the fields (`r = 1/2`)
 - [ ] a truncation error for local observables that does not depend on the volume when pairs are
   created; this needs a bound on the propagation
 - [x] the cutoff links of `Realization/CutoffFlux.lean` as an instance of the truncated link
